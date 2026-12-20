@@ -108,12 +108,6 @@ theorem opCol_sub : s.opCol (r - r') = s.opCol r - s.opCol r' :=
   rw [opCol_sub]
   exact add_neg_arr _
 
-include hs ht in
-theorem map_opMat_box_le_iff (U : ι → C.Cut) (V : κ → C.Cut) :
-    (s.opMat t M).map (s.box U) ≤ t.box V ↔
-      ∀ i j, (M i j).arr.map (U j) ≤ V i :=
-  s.map_mat_box_le_iff t (matOn s t hs ht M) U V
-
 variable [DecidableEq ι]
 
 include hs in
@@ -167,18 +161,6 @@ theorem opCol_mulVec (M : Matrix ι κ W.End) (r : κ → W.End) :
   rw [Matrix.mulVec, dotProduct, Ob.Hom.arr_sumAll, hs]
   rfl
 
-include ht in
-theorem opRow_opCol (p q : κ → W.End) :
-    t.opRow p ⊚ t.opCol q = (dotProduct p q).arr := by
-  unfold opRow opCol
-  rw [t.desc_lift _ _ (colOn t ht q), dotProduct, Ob.Hom.arr_sumAll]
-  rfl
-
-include hv in
-theorem opCol_opRow (p : η → W.End) (q : ι → W.End) :
-    v.opCol p ⊚ s.opRow q = s.opMat v (Matrix.vecMulVec p q) :=
-  s.lift_desc v (colOn v hv p) _
-
 theorem pr_opMat_apply (s : C.Stack κ) (t : C.Stack ι)
     (hs : ∀ j, s.part j = W) (ht : ∀ i, t.part i = W)
     (M : Matrix ι κ W.End) (i : ι) (x : C.El) :
@@ -190,10 +172,6 @@ theorem opRow_apply (p : κ → W.End) (x : C.El) :
     t.opRow p x = ∑ j, (p j).arr (t.pr j x) :=
   t.desc_apply (rowOn t ht p) x
 
-include ht in
-theorem opRow_pack (p : κ → W.End) (x : κ → C.El) :
-    t.opRow p (t.pack x) = ∑ j, (p j).arr (x j) :=
-  t.desc_pack (rowOn t ht p) x
 end
 
 section
@@ -244,24 +222,6 @@ theorem opMat_natural (M : Matrix κ ι W.End) (N : Matrix κ ι V.End)
     t.diag t' g ⊚ s.opMat t M = s'.opMat t' N ⊚ s.diag s' f := by
   unfold opMat
   rw [s.diag_mat t t' hg, s.mat_diag t' s' _ hf]
-  simp_rw [h]
-
-theorem opRow_natural (p : ι → W.End) (q : ι → V.End)
-    (f : ι → C.Arr) (g : C.Arr)
-    (hf : ∀ j, f j :ₒ s.part j ⟶ s'.part j) (hg : g :ₒ W ⟶ V)
-    (h : ∀ j, g ⊚ (p j).arr = (q j).arr ⊚ f j) :
-    g ⊚ s.opRow p = s'.opRow q ⊚ s.diag s' f := by
-  unfold opRow
-  rw [s.comp_desc hg, s.desc_diag s' _ _ hf]
-  simp_rw [h]
-
-theorem opCol_natural (p : ι → W.End) (q : ι → V.End)
-    (f : C.Arr) (g : ι → C.Arr)
-    (hf : f :ₒ W ⟶ V) (hg : ∀ i, g i :ₒ s.part i ⟶ s'.part i)
-    (h : ∀ i, g i ⊚ (p i).arr = (q i).arr ⊚ f) :
-    s.diag s' g ⊚ s.opCol p = s'.opCol q ⊚ f := by
-  unfold opCol
-  rw [s.diag_lift s' hg, s'.lift_comp hf]
   simp_rw [h]
 
 end
