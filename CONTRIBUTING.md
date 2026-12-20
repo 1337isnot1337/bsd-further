@@ -36,11 +36,11 @@ For a larger change, [the verification notes](STATUS.md#reproduction) list focus
 
 ## What makes a useful reduction?
 
-Explain the step that became unnecessary. For example, [starting induction on a line](OAI/NumberTheory/HeckeWeil/Flats/Induction.lean) let us remove a separate construction of a plane. A clearer proof can be worthwhile even when no files disappear.
+Explain the step that became unnecessary. For example, [starting induction on a line](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean) let us remove a separate construction of a plane. A clearer proof can be worthwhile even when no files disappear.
 
 Two small changes by [aggie7375](https://github.com/aggie7375) show what that looks like. [PR #5](https://github.com/1337isnot1337/bsd-further/pull/5) picks a minimal set of primes, then removes one prime to bound the sum. [PR #6](https://github.com/1337isnot1337/bsd-further/pull/6) keeps two errors over a common denominator so the finite inequality follows in one step.
 
-Keep the theorem, the comparator challenge and the pinned dependencies intact. Preserve upstream notices and mark changes to upstream files. You can copy the first comment from [the induction example](OAI/NumberTheory/HeckeWeil/Flats/Induction.lean). Avoid proof holes, new axioms and new unproved hypotheses. The [endpoint check](checks/Proof.lean) allows only `propext`, `Classical.choice` and `Quot.sound`.
+Keep the theorem, the comparator challenge and the pinned dependencies intact. Preserve upstream notices and mark changes to upstream files. You can copy the first comment from [the induction example](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean). Avoid proof holes, new axioms and new unproved hypotheses. The [endpoint check](checks/Proof.lean) allows only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Open the PR
 

@@ -31,8 +31,8 @@ private theorem boxed [PairAPI] {c : Scale} (g : Data c) : Boxed c := by
     visited := g.visited f
   }
 
-public theorem boxAPI [PairAPI] [Stamp.API] [Euc.FrameAPI] : BoxAPI where
-  boxes _ hk fail :=
-    (data_large hk fail).mono fun _ _ ⟨g⟩ => boxed g
+public theorem boxes [PairAPI] [Stamp.API] [Euc.FrameAPI] {k : ℕ}
+    (hk : 1 ≤ k) (fail : ¬Euc.Flat (k + 1)) : Scale.Large k Boxed :=
+  (data_large hk fail).mono fun _ _ ⟨g⟩ => boxed g
 
 end OAI.NumberTheory.HeckeWeil.Flats.Speed.Box

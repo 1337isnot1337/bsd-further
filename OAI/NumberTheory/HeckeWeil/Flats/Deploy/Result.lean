@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Deploy.Divide
@@ -75,11 +76,5 @@ lemma deploy (c : Scale) : c.Deploy := by
   refine ⟨_, Player.taggable, fun t => ?_⟩
   obtain ⟨_, k⟩ := keypad t.dictionary
   exact ⟨_, Theater.schedule_eval t k Player.presents⟩
-
-instance deployAPI : DeployAPI where
-  large _ := by
-    unfold Large
-    exact .of_forall fun _ => .of_forall fun _ => .of_forall fun _ =>
-      .of_forall fun _ _ _ _ _ _ _ => deploy _
 
 end OAI.NumberTheory.HeckeWeil.Flats.Scale

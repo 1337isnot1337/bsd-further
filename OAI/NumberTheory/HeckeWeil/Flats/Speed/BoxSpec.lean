@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Common
-public import OAI.NumberTheory.HeckeWeil.Flats.Goal
+public import OAI.NumberTheory.HeckeWeil.Flats.TripSpec
+public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Frame
 
 @[expose] public section
 noncomputable section
@@ -50,8 +51,5 @@ structure Box where
 
 def Boxed (c : Scale) : Prop :=
   ∃ l : Layout c, ∀ f : Focus c, Nonempty (Box l f)
-
-class BoxAPI : Prop where
-  boxes (k : ℕ) : 1 ≤ k → ¬Euc.Flat (k + 1) → Scale.Large k Boxed
 
 end OAI.NumberTheory.HeckeWeil.Flats.Speed
