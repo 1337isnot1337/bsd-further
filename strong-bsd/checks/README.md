@@ -125,6 +125,17 @@ python3 -B tame-bockstein.py
 
 The [height calculation](tame-bockstein.py) uses [the 9,591 witnesses](prime-selmer.csv). It compares rational denominators and the finite section formula for the eight rows with auxiliary prime at most 103. It then checks the leading scalar at every row. For a quicker test pass `--limit 500 --direct 0` to the height calculation and `--skip-paths` to the Smith tests. The full checks use the cohomological comparisons as proposed mathematical inputs.
 
+## Rank-zero twists and a ramified cubic
+
+Run in this directory with Python 3.10 or later and assertions enabled. The [triples](tame-triples.py) test the local binary descent and all seven nonempty products of three explicit discriminants. The [cubic](tame-ramified.py) uses [the period table](cassels-period-table.txt) and [backward paths](prime-selmer.py).
+
+```sh
+python3 -B tame-triples.py
+python3 -B tame-ramified.py
+```
+
+The two half sums for the twist by 793 are 64 at conductor 793 and $`126+132\zeta_3+126\zeta_3^2`$ at conductor 15067. The code verifies these sums and the finite reduction and signature data. [The proposed order of Sha over the cubic field](../notes/tame-ramified.md) also uses the rational rank-zero formula, local duality and the integral Selmer comparison.
+
 ## Two cyclic cubic fields and their compositum
 
 Run `python3 -B tame-cubic.py` from this directory using Python 3.11 or later with cypari2 and PARI. The [driver](tame-cubic.py) uses the modular symbols from [the plane calculation](tame-plane.py) and the following three GP files.
