@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Layout
@@ -106,9 +107,17 @@ theorem debt_expect (p : P) : (𝔼 y, debt L y p) ≤ 1/16 := by
     _ = (2^17*(3/4)^64 : ℝ) ^ bits n := by
         rw [pow_mul, pow_mul, ← mul_pow, ← mul_pow, ← mul_pow]
         congr 1; ring
-    _ ≤ (1/16 : ℝ) ^ bits n := by gcongr; norm_num
+    _ ≤ (1/16 : ℝ) ^ bits n := by
+      gcongr
+      rw [show (16 : ℝ) = 2^4 by norm_num, le_div_iff₀ (by positivity),
+        mul_right_comm, ← pow_add]
+      calc
+        _ ≤ 2 ^ (3*8) * (3/4 : ℝ) ^ (8*8) := by gcongr <;> norm_num
+        _ ≤ 1 := by
+          rw [pow_mul, pow_mul, ← mul_pow]
+          exact pow_le_one₀ (by positivity) (by norm_num)
     _ ≤ 1/16 := by
-        have b : 1 ≤ bits n := le_trans (by have := L.large; omega) L.bits_ge
+        have b : 1 ≤ bits n := (Nat.one_le_pow 16 10 (by decide)).trans (L.large.trans L.bits_ge)
         simpa using pow_le_pow_of_le_one (by norm_num : (0:ℝ) ≤ 1/16) (by norm_num) b
 
 theorem debt_local (p : P) (i j) :
