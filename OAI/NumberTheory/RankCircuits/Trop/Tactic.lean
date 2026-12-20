@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Trop.Basic
@@ -31,32 +32,49 @@ public structure Config extends Parse.Config where
 
 private declare_config_elab elabConfig Config
 
-private def ensure (e : Expr) : MetaM Expr := do
+public def ensure (tag : String) (e : Expr) : MetaM Expr := do
   let e ← instantiateMVars e
-  if e.hasExprMVar then throwError "trop: got metavariables in {e}"
+  if e.hasExprMVar then throwError "{tag}: got metavariables in {e}"
   return e
 
-private def solve (hook : Parse.Hook) (cfg : Config) (auto : Bool) (goal : Expr) (type? : Option Expr)
-    (args : Array Expr) : MetaM Expr := do
-  unless ← isProp goal do throwError "trop: expected proposition"
+public def collectArgs (tag : String) (hook : Parse.Hook) (auto : Bool) (goal : Expr)
+    (args : Array Expr) : MetaM (Array (Expr × Expr) × Array Expr × Array Expr) := do
+  unless ← isProp goal do throwError "{tag}: expected proposition"
   let mut facts := #[]
   let mut hints := #[]
-  let mut firstHintType := none
+  let mut hintTypes := #[]
   for a in args do
-    let a ← ensure (← hook.arg (← ensure a))
-    let k ← ensure (← inferType a)
+    let a ← ensure tag (← hook.arg (← ensure tag a))
+    let k ← ensure tag (← inferType a)
     if ← isProp k then facts := facts.push (k,a)
     else
       hints := hints.push a
-      if firstHintType.isNone then firstHintType := some k
+      hintTypes := hintTypes.push k
   if auto then
     for d in ← getLCtx do
       if !d.isImplementationDetail then
         let t ← instantiateMVars d.type
         if !t.hasExprMVar && (← isProp t) then
           facts := facts.push (t,d.toExpr)
-  let f? ← if let some k := type? <|> firstHintType then
-      Parse.field? (← ensure k)
+  return (facts, hints, hintTypes)
+
+public def finishMeta (tag : String) (check : Bool) (goal : Expr) (runSolve : Expr → MetaM Expr) :
+    MetaM Expr := do
+  let goal ← ensure tag goal
+  let proof ← withNewMCtxDepth (runSolve goal)
+  let mctx ← getMCtx
+  if (proof.findLevelMVar? fun u => (mctx.findLevelDecl? u).isNone).isSome then
+    throwError "{tag}: unresolved level metavariables"
+  if check then
+    Meta.check proof
+    unless ← isDefEq (← inferType proof) goal do throwError "{tag}: invalid proof type"
+  return proof
+
+private def solve (hook : Parse.Hook) (cfg : Config) (auto : Bool) (goal : Expr) (type? : Option Expr)
+    (args : Array Expr) : MetaM Expr := do
+  let (facts, hints, hintTypes) ← collectArgs "trop" hook auto goal args
+  let f? ← if let some k := type? <|> hintTypes[0]? then
+      Parse.field? (← ensure "trop" k)
     else Parse.inferField? cfg.toConfig (goal :: facts.toList.map Prod.fst)
   let some f := f? | throwError "trop: could not infer a linearly ordered field; try `over K`"
   let neg := mkFVar (← mkFreshFVarId)
@@ -65,19 +83,11 @@ private def solve (hook : Parse.Hook) (cfg : Config) (auto : Bool) (goal : Expr)
   let p := if cfg.ring then Expand.expand s cfg.ringSteps else s.p
   let some pr ← refute p | throwError "trop: failed to find contradiction"
   let proof := lam #[mkNot goal] (pr.abstract #[neg])
-  ensure (mkApp2 (mkConst ``Classical.byContradiction) goal proof)
+  ensure "trop" (mkApp2 (mkConst ``Classical.byContradiction) goal proof)
 
 public def proveMeta (hook : Parse.Hook) (config : Config) (auto : Bool) (goal : Expr)
-    (k : Option Expr) (args : Array Expr) : MetaM Expr := do
-  let goal ← ensure goal
-  let proof ← withNewMCtxDepth (solve hook config auto goal k args)
-  let mctx ← getMCtx
-  if (proof.findLevelMVar? fun u => (mctx.findLevelDecl? u).isNone).isSome then
-    throwError "trop: unresolved level metavariables"
-  if config.check then
-    Meta.check proof
-    unless ← isDefEq (← inferType proof) goal do throwError "trop: invalid proof type"
-  return proof
+    (k : Option Expr) (args : Array Expr) : MetaM Expr :=
+  finishMeta "trop" config.check goal (solve hook config auto · k args)
 
 public def evalTropWith (hook : Parse.Hook) : Tactic := fun stx => withMainContext do
   let `(tactic| trop $cfg:optConfig $[over $k]? $[only%$onlyTk]? $[[$args,*]]?) := stx
