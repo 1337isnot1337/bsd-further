@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Action
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralTensor
@@ -7,9 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Action.Length
 /-!
 # Lengths of neutral evaluations
 
-Also registers that the
-action-forgetful functor is length preserving; thus
-the `Sheet.Action` API (such as `len_star_cut`) applies.
+The functor that forgets the action preserves length.
 -/
 
 public section
