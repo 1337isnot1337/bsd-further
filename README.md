@@ -4,7 +4,7 @@ Our rewrite of OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conje
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
-**Verification is incomplete.** Lean checked the full theorem at [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040) with the three permitted axioms. The latest changes still need a joint build and an independent comparator check. See [the checks and their scope](STATUS.md).
+**Verification covers an earlier revision.** At [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040), Lean checked the full theorem with the three permitted axioms. The comparator matched the compiled solution to the challenge and Lean’s default kernel accepted the exported proof. We reused compiled objects. The latest changes still need a joint build and comparison. See [verification details](STATUS.md).
 
 For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
 
