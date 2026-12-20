@@ -25,6 +25,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Generator comparisons, fffc969b | 14,296 | 1,990,015 | 76,168,993 | 98,953 (4.74%) |
 | Direct lattice approximation, c436bbb0 | 14,274 | 1,983,143 | 75,905,262 | 105,825 (5.07%) |
 | Real transference, 34315106 | 14,274 | 1,982,946 | 75,895,701 | 106,022 (5.08%) |
+| Translation invariance from scores, 9c1f4ba6 | 14,243 | 1,978,152 | 75,707,191 | 110,816 (5.30%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -66,6 +67,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The generator comparison interface no longer asks for a bound for arbitrary sums of local maps. This drops a factorial estimate. Lean checked Sum and GetsAPI in isolation. The implementation and its users still need a joint replay.
 * A dual ticket gives four bounded tables. Applying lattice transference to their columns yields the crossing rule directly and eliminates 22 modules. Lean checked the complete replacement in Square with its real imports. The axiom report on TensorPrice.of_estimates listed only propext, Classical.choice and Quot.sound. The final assembly with all diagonal estimates remains unchecked.
 * Both remaining applications of transference use the real theorem. Lean checked the revised declaration and proof modules. This removes a separate argument for complex periods.
+* Only translation invariance is needed from the nonarchimedean law. It follows by applying the score identity at each price. This drops the separate strip bound and 31 modules. Lean checked the new derivation and the revised interfaces together with the generator imports. The remaining volume implementation and its users still need a replay.
 
 ## Reproduction
 
