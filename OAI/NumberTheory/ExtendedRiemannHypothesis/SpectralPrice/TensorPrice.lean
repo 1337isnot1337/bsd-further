@@ -5,7 +5,6 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Defs
 public import OAI.NumberTheory.Transcendence.TensorRate.PriceLaws
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
-import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 
 /-!
 # From prices to spectral spaces

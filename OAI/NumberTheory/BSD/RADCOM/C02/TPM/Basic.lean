@@ -20,30 +20,8 @@ namespace OAI.NumberTheory.RankCircuits.Config.Flavor
 
 variable (v : Flavor K)
 
-section
-variable (p : FinPlace K) (σ : Arch K) (t : ℕ+)
-
-lemma cold_na : (cold : Flavor K).na = true := rfl
-lemma fin_na : (fin p).na = true := rfl
-lemma arch_na : (arch σ).na = false := rfl
-
 lemma cold_k : (cold : Flavor K).k = 0 := rfl
-lemma fin_k : (fin p).k = 1 := rfl
-lemma arch_k : (arch σ).k = 1 := rfl
-
-end
-
-lemma NA_iff : v.NA ↔ v.na := by
-  constructor
-  · intro h; cases h <;> rfl
-  · cases v
-    · exact fun _ => .cold
-    · exact fun _ => .fin
-    · exact fun h => Bool.noConfusion (show false = true from h)
-
 lemma k_nonneg : 0 ≤ v.k := by cases v; exact le_rfl; exact zero_le_one; exact zero_le_one
-
-lemma k_le : v.k ≤ 1 := by cases v; exact zero_le_one; exact le_rfl; exact le_rfl
 
 lemma tariff_arch (t) : (v.tariff t).arch ↔ ¬v.na := by
   cases v
@@ -114,23 +92,6 @@ lemma cost_dom (L : Layout D.S.Site X) (T : X → K) :
     p.cost L T ≤ P.cost L T + v.k / (t : ℝ) * v.mass (v.emb P.σ₀ ∘ T) :=
   p.dom L T
 
-lemma cost_dom_fin {q : FinPlace K} (p : Panel P (.fin q) t)
-    (L : Layout D.S.Site X) {T : X → K} (hT : ∀ x, IsIntegral ℤ (T x)) :
-    p.cost L T ≤ P.cost L T :=
-  (p.dom L T).trans (add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos
-    (div_nonneg zero_le_one (by positivity)) (Flavor.fin_mass_nonpos q hT)))
-
-lemma cost_dom_arch {σ : Arch K} (p : Panel P (.arch σ) t)
-    (L : Layout D.S.Site X) {T : X → K} (hT : T ≠ 0)
-    {a : ℝ} (h : ∀ x, ‖σ (T x)‖ ≤ Real.exp (t * a)) :
-    p.cost L T ≤ P.cost L T + a + Real.log (Nat.card X) / t := by
-  have hm := (Flavor.arch σ).mass_le (lift_ne σ hT) h
-  refine (p.cost_dom L T).trans ((add_le_add le_rfl
-    (mul_le_mul_of_nonneg_left hm (div_nonneg zero_le_one (by positivity)))).trans_eq ?_)
-  have : (t : ℝ) ≠ 0 := by positivity
-  field_simp
-  ring
-
 lemma cold_real (p : Panel P .cold t) (L : Layout D.S.Site X) (T) :
     p.price.real L T = P.cold.real L T :=
   p.cold rfl L T
@@ -147,8 +108,6 @@ lemma core_dist (x y : ℝ) :
   simp [Scene.xy, Real.sqrt_sq dist_nonneg]
 
 @[simp] lemma state_t : p.state.t = (t : ℕ) := rfl
-
-lemma state_price : p.state.price = p.price := rfl
 
 end Panel
 
@@ -168,10 +127,6 @@ lemma tendsto_u : Tendsto Sigma.fst s.f.toFilter u.toFilter := by
 
 lemma tendsto_rep : Tendsto (fun i : B.Packet v => i.2.state) s.f s.rep.f := le_rfl
 
-lemma eventually_rep {P : _ → Prop} :
-    (∀ᶠ x in s.rep.f, P x) ↔ ∀ᶠ i in s.f.toFilter, P i.2.state :=
-  Iff.rfl
-
 lemma tendsto_nat : Tendsto (fun i : B.Packet v => (i.1 : ℕ)) s.f atTop :=
   s.rep.good.temp.comp s.tendsto_rep
 
@@ -181,10 +136,6 @@ lemma tendsto_real : Tendsto (fun i : B.Packet v => (i.1 : ℝ)) s.f atTop :=
 def typical : Typical u (B.μ v) :=
   ⟨s.f, s.fst, s.nonnull⟩
 
-lemma tendsto_of_controlled {g : B.Packet v → ℝ} (hg : Controlled u g) :
-    Tendsto g s.f (𝓝 (limUnder s.f.toFilter g)) :=
-  hg.tendsto s.typical
-
 lemma tendsto_zero {g : B.Packet v → ℝ}
     (hb : ∀ᶠ t in u.toFilter, Mean.Bounded (fun p => g ⟨t,p⟩))
     (hn : ∀ᶠ t in u.toFilter, ∀ p, 0 ≤ g ⟨t,p⟩)
@@ -193,10 +144,6 @@ lemma tendsto_zero {g : B.Packet v → ℝ}
   s.typical.tendsto_zero hb hn hz
 
 end Sample
-
-lemma Controlled.sample_bounded {g : B.Packet v → ℝ} (hg : Controlled u g) :
-    Mean.Bounded (fun s : Sample B u v => limUnder s.f.toFilter g) :=
-  (hg.lim_bounded _).comp Sample.typical
 
 lemma Cloud.tendsto_mean (C : Cloud B u) {g : B.Packet v → ℝ} (hg : Controlled u g)
     {h : Sample B u v → ℝ} (hs : ∀ s : Sample B u v, Tendsto g s.f (𝓝 (h s))) :

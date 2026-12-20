@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Basic
-public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Limit
 
 @[expose] public section
 
@@ -153,10 +153,30 @@ theorem compact {Ws : I → Finset S → ℝ} (u : Ultrafilter I)
       Tendsto (fun i => (ps i).val L t) u (𝓝 (f L t)) := by
     obtain ⟨_,hh⟩ := eventually_val_le u ps hb L t
     exact hasLim isCompact_Icc (hh.mono fun _ hi => ⟨bot_le,hi⟩)
-  have m : Model (F := fun _ : I => K) u (fun _ => id) := by constructor <;> simp
+  -- The field and absolute value stay fixed, so take each price law to the limit.
+  obtain ⟨i, _⟩ := (eventually_true (f := u.toFilter)).exists
   refine ⟨w,{
-    toFlexPrice := m.flexPrice (w := fun _ => v) (fun _ => .of_forall fun _ => rfl)
-      (fun i => (ps i).toFlexPrice) f hf
+    val := f
+    ultra := (ps i).ultra
+    val_eq_bot := by
+      intro X _ L T
+      constructor
+      · intro hb
+        funext x
+        have h : logBot (v (T x)) ≤ f L T :=
+          ge_of_tendsto (hf L T) (.of_forall fun j => (ps j).entry_le_val L T x)
+        simpa [hb, logBot] using h
+      · rintro rfl
+        exact tendsto_nhds_unique_of_eventuallyEq (hf L 0) tendsto_const_nhds
+          (.of_forall fun j => (ps j).val_eq_bot.mpr rfl)
+    val_tmul L M T U := tendsto_nhds_unique_of_eventuallyEq (hf _ _)
+      ((hf L T).add (hf M U)) (.of_forall fun j => (ps j).val_tmul L M T U)
+    val_smul L c T := tendsto_nhds_unique_of_eventuallyEq (hf _ _) ((hf L T).const_add _)
+      (.of_forall fun j => (ps j).val_smul L c T)
+    mono_kernel := by
+      intro X Y _ _ L M T U g hg hv h
+      exact le_of_tendsto_of_tendsto (hf M U) (hf L T)
+        (.of_forall fun j => (ps j).mono_kernel hg hv h)
     width_nonneg := hn
     width_singleton a := tendsto_nhds_unique_of_eventuallyEq (hw _ (by simp))
       tendsto_const_nhds (.of_forall fun i => (ps i).width_singleton a)

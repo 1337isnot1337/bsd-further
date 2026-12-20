@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
-import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 
 public section
 
@@ -158,20 +158,5 @@ lemma move_le (L : Layout I X) (T : X → K) (f g : I → S)
     mul_le_mul_of_nonneg_right (hd i (by simpa using hi)) (log_card_nonneg _)
 
 end general
-
-/-- Continuity as placement varies. -/
-lemma continuous_real_map (p : PlanePrice v) (L : Layout I X) (T : X → K) :
-    Continuous fun f => p.real (L.map f) T := by
-  classical
-  apply continuous_iff_continuousAt.mpr
-  intro g
-  apply tendsto_iff_dist_tendsto_zero.mpr
-  simp only [Real.dist_eq]
-  refine squeeze_zero (fun _ => abs_nonneg _) (fun f => p.move L T f g) ?_
-  simp only [Flat.Cap.width_pair]
-  have h : Continuous fun f : I → Plane =>
-      ∑ i ∈ L.finite_supp.toFinset, dist (f i) (g i) * Real.log (Nat.card (L.Leg i)) := by
-    fun_prop
-  simpa using h.tendsto g
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Price
