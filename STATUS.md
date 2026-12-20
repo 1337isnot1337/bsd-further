@@ -91,6 +91,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Direct sector bounds and PRs #52–53 | 13,937 | 1,904,326 | 72,811,358 | 184,642 (8.84%) |
 | Radial Bose density, d4f25ce4 | 13,934 | 1,903,682 | 72,788,693 | 185,286 (8.87%) |
 | Region and pencil laws, local matrices and Cat.Stack | 13,934 | 1,902,805 | 72,748,909 | 186,163 (8.91%) |
+| Gaussian mixture and pruning in PR #56 | 13,928 | 1,902,319 | 72,730,485 | 186,649 (8.93%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -208,6 +209,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * Using the sector price bounds directly removed five modules and 937 lines. The focused Lean build covered 19 modules through Wire.Conclusion and PanelProof. TeranUpchurch removed unused slope lemmas in [PR #52](https://github.com/1337isnot1337/bsd-further/pull/52) and used GradeAPI directly in [PR #53](https://github.com/1337isnot1337/bsd-further/pull/53). The contributor reported focused Lean builds. The combined import check counted 2,023 fewer lines across the three changes.
 * At d4f25ce4 the affine bounds come from integrating the radial Bose density in three dimensions. This removes the separate piecewise linear construction and saves 644 lines across the proof. The focused Lean build reached Wire.Conclusion. It used the earlier ScoreSector dependency. The combined source passed the import check.
 * The region and pencil arguments now require 58 and 19 laws respectively. Lean checked the two smaller interfaces, their implementations and the direct callers. The region proof used only the three permitted axioms. The local matrix proofs also passed Lean through Vessel.Carry. TeranUpchurch removed 63 unused theorems in [PR #55](https://github.com/1337isnot1337/bsd-further/pull/55) and reported focused builds of the affected modules and their immediate callers. The combined import check counted 877 fewer lines.
+* Reweighting the Rayleigh variable in the Gaussian mixture gives the transverse moment bound directly. This removed two modules and 281 lines. The eight-module Lean check reached Wire.Conclusion. In [PR #56](https://github.com/1337isnot1337/bsd-further/pull/56), TeranUpchurch removed three unused modules and moved the remaining layered equality argument into BlockAlgebra. The contributor reported focused builds and an axiom check on BlockSystem.pair_eq. The combined import check counted six fewer modules and 486 fewer lines.
 
 ## Reproduction
 
