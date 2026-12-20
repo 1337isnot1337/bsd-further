@@ -214,30 +214,10 @@ lemma has_level_one [ModularFormClass F 𝒮ℒ k] (f : F) :
     HasExpansion 1 f (qExpansion 1 f) :=
   hasExpansion_one (weak_level_one f).period (ModularFormClass.holo f) (bounded f).infty
 
-variable [NeZero N]
-
-lemma weak_gamma [ModularFormClass F Γ(N) k] (f : F) : Weak N k f :=
-  (bounded f).weak (fixed f) (ModularFormClass.holo f)
-
-lemma weak_gamma1 [ModularFormClass F (Gamma1 N) k] (f : F) : Weak N k f :=
-  (bounded f).weak ((fixed f).mono (gamma_le_gamma1 N)) (ModularFormClass.holo f)
-
-lemma has_gamma [ModularFormClass F Γ(N) k] (f : F) :
-    HasExpansion N f (qExpansion N f) :=
-  hasExpansion_qExpansion (weak_gamma f).period (ModularFormClass.holo f) (bounded f).infty
-
-lemma has_gamma1 [ModularFormClass F (Gamma1 N) k] (f : F) :
-    HasExpansion 1 f (qExpansion 1 f) :=
-  hasExpansion_one (period_of_gamma1 (fixed f)) (ModularFormClass.holo f) (bounded f).infty
-
 end forms
 
 def Weak.bundleOne (hf : Weak 1 k f) (hb : IsBoundedAtImInfty f) : ModularForm 𝒮ℒ k :=
   (bundle hf.fixed hf.holo (fun γ => by rw [hf.slash_level_one]; exact hb)).copy f rfl
-    Gamma_one_coe_eq_SL.symm
-
-def Weak.bundleOneCusp (hf : Weak 1 k f) (hb : IsZeroAtImInfty f) : CuspForm 𝒮ℒ k :=
-  (bundleCusp hf.fixed hf.holo (fun γ => by rw [hf.slash_level_one]; exact hb)).copy f rfl
     Gamma_one_coe_eq_SL.symm
 
 /-! ## Finite-level action -/
