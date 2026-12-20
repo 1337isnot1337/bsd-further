@@ -408,6 +408,42 @@ Use Bash, Python 3.10 or later, and a compiler supporting the stated integer typ
 
 The final program should give periods 628, 130, 2,538, 130 and 1,170 at primes 71, 73, 89, 103 and 137 respectively. It also accepts a subset of these primes after the helper path. These checks concern the odd part of the new point index. The relative formula uses additional arithmetic inputs recorded in the notes.
 
+### Marked isogenies, CM specialization and four dyadic depths
+
+Use the programs in this directory with assertions enabled. The Python checks use Python 3.10 or later and the standard library. The graph code needs a C++17 compiler with support for 128-bit integers. The two Euler product bounds in [the finite list](../notes/dyadic-fifth.md) are also asserted in `dyadic-bridge.cc`.
+
+```bash
+(
+  set -e
+  build=$(mktemp -d)
+  trap 'rm -f "$build"/dyadic-{bridge,linear,reach,osculation,frames} && rmdir "$build"' EXIT
+  for name in bridge linear reach osculation frames
+  do
+    g++ -std=c++17 -O3 -Wall -Wextra -Wpedantic \
+      -fsanitize=undefined -fno-sanitize-recover=all \
+      "dyadic-$name.cc" -o "$build/dyadic-$name"
+  done
+  "$build/dyadic-bridge"
+  python3 -B dyadic-thirty-two.py "$build/dyadic-linear"
+  python3 -B dyadic-fifth.py
+  for name in reach osculation frames
+  do
+    python3 -B "dyadic-$name.py" "$build/dyadic-$name"
+  done
+  python3 -B dyadic-units.py
+)
+```
+
+| Calculation | Expected evidence |
+| --- | --- |
+| [The two primes 79 and 113](../notes/dyadic-thirty-two.md) | Cycles of lengths 380 and 501 |
+| [Simultaneous bound](../notes/dyadic-marked.md) and [candidate products](../notes/dyadic-fifth.md) | Finite order witnesses and eight composite possibilities |
+| [Reachability with a point of order 16](../notes/dyadic-reach.md) | The marked steps reach every target by depth 33 in the three cases |
+| [Common zeros](../notes/dyadic-osculation.md) and [additional frames](../notes/dyadic-frames.md) | Modular series rank checks at 108 and 171 primes respectively |
+| [Four depths at once](../notes/dyadic-units.md) | Vertices of the unit regions and positivity of the quadratic forms |
+
+The [split](../notes/dyadic-ordinary.md) and [inert](../notes/dyadic-deformations.md) specialization arguments also need the mathematical inputs specified there.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.
