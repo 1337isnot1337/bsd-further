@@ -93,6 +93,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Region and pencil laws, local matrices and Cat.Stack | 13,934 | 1,902,805 | 72,748,909 | 186,163 (8.91%) |
 | Gaussian mixture and pruning in PR #56 | 13,928 | 1,902,319 | 72,730,485 | 186,649 (8.93%) |
 | Nonvanishing from the collision bound | 13,905 | 1,900,625 | 72,668,557 | 188,343 (9.02%) |
+| Two tower sections and fewer height laws | 13,902 | 1,899,895 | 72,638,037 | 189,073 (9.05%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -212,6 +213,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The region and pencil arguments now require 58 and 19 laws respectively. Lean checked the two smaller interfaces, their implementations and the direct callers. The region proof used only the three permitted axioms. The local matrix proofs also passed Lean through Vessel.Carry. TeranUpchurch removed 63 unused theorems in [PR #55](https://github.com/1337isnot1337/bsd-further/pull/55) and reported focused builds of the affected modules and their immediate callers. The combined import check counted 877 fewer lines.
 * Reweighting the Rayleigh variable in the Gaussian mixture gives the transverse moment bound directly. This removed two modules and 281 lines. The eight-module Lean check reached Wire.Conclusion. In [PR #56](https://github.com/1337isnot1337/bsd-further/pull/56), TeranUpchurch removed three unused modules and moved the remaining layered equality argument into BlockAlgebra. The contributor reported focused builds and an axiom check on BlockSystem.pair_eq. The combined import check counted six fewer modules and 486 fewer lines.
 * At 716b6a45 the lower bound gets nonvanishing from the collision estimate. The upper bound now tests positive ranks only. Both use the same modular form and local polynomials. This removes 23 modules and 1,694 lines. With cached dependencies, Lean checked the changed modules through weakBSD, the explicit conclusion in checks/Proof.lean and the deduction from the three inputs. All 11 axiom reports contained only propext, Classical.choice and Quot.sound. These checks used the patch on 9c5d3743. On the merged source, the import check passed and the wiring check compared 253 declarations. A clean joint build remains open.
+* The division tower uses the x and z sections to form a pencil. Its callers never use the y section or its equation, so the construction now supplies just x and z. Lean checked the 42 tower modules and 32 direct callers of the changed files. The height and transverse arguments also drop unused constructions for ultraproduct costs, extension of embeddings and decoding. Lean checked 31 modules across those two changes. These were focused builds with cached imports. The combined import check counted three fewer modules and 730 fewer lines.
 
 ## Reproduction
 
