@@ -110,27 +110,6 @@ theorem push_layerCut_restrict (hl : a ≤ l) (he : h ≤ b) :
 
 end
 
-section
-variable {a b : L} [Fact (a ≤ b)] (l h : Set.Icc a b)
-variable [Fact (l ≤ h)]
-
-/-- Flatten nested intervals. -/
-def layerIso : RIso (Set.Icc l h) (Set.Icc (l : L) h) where
-  toOrderIso := {
-    toFun u := ⟨u.1.1, u.2⟩
-    invFun u := ⟨⟨u.1, l.2.1.trans u.2.1, u.2.2.trans h.2.2⟩, u.2⟩
-    left_inv _ := rfl
-    right_inv _ := rfl
-    map_rel_iff' := Iff.rfl
-  }
-  len_eq _ := (sub_sub_sub_cancel_right ..).symm
-
-theorem coe_layerIso (u) : (layerIso l h u : L) = u.val.val := rfl
-
-theorem coe_layerIso_symm (u) : ((layerIso l h).symm u).val.val = u.val := rfl
-
-end
-
 namespace RProd
 
 variable {ι : Type*} [Fintype ι] {M : ι → Type*} [∀ i, RankLat (M i)]
@@ -210,9 +189,6 @@ theorem grade_bot : c.grade ⊥ = ⊥ := c.push_grade.bot
 theorem total_gr : total c.Gr = total L := by
   rw [total, ← c.grade_top, len_grade]; rfl
 
-theorem dist_grade_le (U V : L) : dist (c.grade U) (c.grade V) ≤ dist U V :=
-  (c.push_grade.dist_le ..).trans_eq (one_mul _)
-
 theorem cut_gradeF (x : F L) (t : ℝ) : cut (c.gradeF x) t = c.grade (cut x t) :=
   c.push_grade.cut_pushF ..
 
@@ -235,8 +211,6 @@ theorem le_pair_gradeF (x y : F L) : pair x y ≤ pair (c.gradeF x) (c.gradeF y)
 theorem dist_gradeF_le (x y : F L) : dist (c.gradeF x) (c.gradeF y) ≤ dist x y :=
   (sq_le_sq₀ dist_nonneg dist_nonneg).mp
     ((c.push_grade.dist_pushF_sq_le x y).trans_eq (one_mul _))
-
-theorem continuous_gradeF : Continuous c.gradeF := c.push_grade.continuous_pushF
 
 theorem gradeF_anchor (s : ℝ) : c.gradeF (anchor s) = anchor s :=
   c.push_grade.pushF_anchor _
@@ -298,10 +272,6 @@ theorem push_tr : Push 1 r.tr := r.grade_tr.toPush
 theorem tr_grade (U : L) : r.tr (c.grade U) = d.grade U :=
   WProd.ext fun i => layerCut_layerCut (r.lo_le i) (r.le_hi i) U
 
-theorem tr_trans (s : Refine d e) (U : c.Gr) : (r.trans s).tr U = s.tr (r.tr U) :=
-  WProd.ext fun i =>
-    (layerCut_layerCut (s.lo_le i) (s.le_hi i) (U (r.parent (s.parent i)))).symm
-
 theorem cut_trF (x : F c.Gr) (t : ℝ) : cut (r.trF x) t = r.tr (cut x t) :=
   r.push_tr.cut_pushF ..
 
@@ -313,10 +283,6 @@ theorem get_trF (x : F c.Gr) (i) :
 
 theorem trF_gradeF (x : F L) : r.trF (c.gradeF x) = d.gradeF x :=
   cut_ext fun t => by rw [cut_trF, cut_gradeF, cut_gradeF, tr_grade]
-
-theorem trF_trans (s : Refine d e) (x : F c.Gr) :
-    (r.trans s).trF x = s.trF (r.trF x) :=
-  cut_ext fun t => by rw [cut_trF, cut_trF, cut_trF, tr_trans]
 
 theorem trF_center (s : c.ι → ℝ) : r.trF (c.center s) = d.center (s ∘ r.parent) := by
   refine WProd.get_ext fun i => ?_
