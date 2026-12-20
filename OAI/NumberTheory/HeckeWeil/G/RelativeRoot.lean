@@ -1,6 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.G.Refraction
 public import OAI.NumberTheory.HeckeWeil.G.TinyCLT
 public import OAI.NumberTheory.HeckeWeil.G.ReplicationCLT
 public import OAI.NumberTheory.HeckeWeil.G.Relative
