@@ -63,70 +63,45 @@ theorem tax (d : Recipe) (hj : d.η = jitter S.X) (hN : d.N ≤ S.X^13)
     exact h.trans (le_of_eq (by field_simp))
   cash [log_le_sub_one_of_pos (show 0 < S.P.period/q.ℓ by cash),S.big]
 
-def target (d : Recipe) := if d.rank then 20 else exp (100*S.X)
-
-theorem target_lb (d : Recipe) : 1 ≤ S.target d := by
-  unfold target
-  split
-  · norm_num
-  · exact one_le_exp (by cash [S.big])
-
 structure Regime (d : Recipe) : Prop where
   hj : d.η = jitter S.X
   rounds : d.N ≤ S.X^13
-  rank : d.rank = true → S.X^12 ≤ d.N ∧ ∀ a, 2*S.X^4 ≤ S.P.c a
+  rank : d.rank = true
+  enough : S.X^12 ≤ d.N
+  clip : ∀ a, 2*S.X^4 ≤ S.P.c a
 
 namespace Regime
 variable {S : Scene} {d : Recipe} (g : Regime S d)
 include g
 
-theorem budget_pace : S.X^12 ≤ d.N * S.target d := by
-  unfold target
-  split
-  next h => cash [(g.rank h).1]
-  · cash [power_exp S.big 12 (r:=100) (by norm_num),exp_pos (100*S.X), d.casts]
-
 private theorem tail (q : Strip) (a : ℝ) (hC : S.P.c a ≤ q.C) :
-    q.tail ≤ S.target d / S.X^8 := by
+    q.tail ≤ 20 / S.X^8 := by
   have hx := S.big
-  have hq := q.clip
-  unfold Strip.tail target
-  split
-  next he =>
-    have h : S.X^8 ≤ (1+q.C)^2 := by cash [(g.rank he).2 a]
-    cash
-  · refine le_trans (b := 1) ?_ ?_
-    · exact inv_le_one_of_one_le₀ (one_le_pow₀ (by cash))
-    · cash [power_exp S.big 8 (r:=100) (by norm_num)]
+  have h : S.X^8 ≤ (1+q.C)^2 := by cash [g.clip a,q.clip]
+  cash [q.clip] unfold [Strip.tail]
 
-private theorem fee : d.fee ≤ S.target d ^ 2 / exp (100*S.X) := by
-  have hx := S.big
-  have he : 1 ≤ exp (100*S.X) := one_le_exp (by cash)
-  unfold Recipe.fee target
-  split
-  · rw [g.hj]
-    cash [jitter_high S.X,jitter_pos S.X]
-  · cash
+private theorem fee : d.fee ≤ 20 ^ 2 / exp (100*S.X) := by
+  rw [Recipe.fee, g.rank, ite_eq_left rfl, g.hj]
+  cash [S.big,jitter_high S.X,jitter_pos S.X,one_le_exp (by cash [S.big] : 0 ≤ 100*S.X)]
 
 private theorem coeff (q : Strip) (hb : q.b ≤ bank S.X * 2) (a) (hc : S.P.c a ≤ q.C) :
-    q.b * (q.b/d.N + q.tail + √d.η) ≤ 10^12 * (S.target d / S.X^4) := by
+    q.b * (q.b/d.N + q.tail + √d.η) ≤ 10^12 * (20 / S.X^4) := by
   have hx := S.big
-  have ht := S.target_lb d
-  have hη : √d.η ≤ S.target d / S.X^8 := by
+  have hη : √d.η ≤ 20 / S.X^8 := by
     rw [g.hj]
     refine le_trans (b := 1/S.X^8) ?_ (by cash)
     rw [sqrt_le_iff]
     refine ⟨by cash,(jitter_high _).trans ?_⟩
     rw [div_pow,one_pow,←pow_mul]
     exact one_div_le_one_div_of_le (by cash) (power_exp hx _ (by norm_num))
-  have hN : q.b/d.N ≤ 2 * 10^5 * (S.target d / S.X^8) := by
+  have hN : q.b/d.N ≤ 2 * 10^5 * (20 / S.X^8) := by
     have hb' : q.b ≤ 2 * 10^5 * S.X^4 := by cash unfold [bank]
     have h := d.casts
     field_simp
-    cash [g.budget_pace]
+    cash [g.enough]
 
   calc
-    _ ≤ (bank S.X * 2) * (3 * 10^5 * (S.target d / S.X^8)) := by
+    _ ≤ (bank S.X * 2) * (3 * 10^5 * (20 / S.X^8)) := by
       exact mul_le_mul_of_nonneg_left (by cash [g.tail q a hc]) (by cash [q.bank_one]) |>.trans
         (mul_le_mul_of_nonneg_right hb (by cash))
     _ ≤ _ := by
@@ -137,12 +112,11 @@ private theorem coeff (q : Strip) (hb : q.b ≤ bank S.X * 2) (a) (hc : S.P.c a 
 private theorem unit (q : Strip) (hl : q.ℓ ≤ S.P.period) (hb : q.b ≤ bank S.X * 2)
     (m : ℝ) (hm : q.m ≤ m * 2) (a) (hc : S.P.c a ≤ q.C) :
     q.cost d ≤
-      S.P.period * (10^14 * d.N * S.X^9 * m^2 + 2 * 10^12 * (S.target d / S.X^4) * m)
-        + S.target d ^ 2 / exp (100*S.X) := by
+      S.P.period * (10^14 * d.N * S.X^9 * m^2 + 2 * 10^12 * (20 / S.X^4) * m)
+        + 20 ^ 2 / exp (100*S.X) := by
   rw [Strip.cost,mul_add S.P.period]
   have hp := S.P.period_pos
   have hx := S.big
-  have ht := S.target_lb d
   have hq := q.weight
   have bm := q.bank_one
   apply add_le_add _ g.fee
@@ -161,16 +135,16 @@ private theorem unit (q : Strip) (hl : q.ℓ ≤ S.P.period) (hb : q.b ≤ bank 
       _ ≤ _ := by cash [S.P.period * (S.X^9*m^2)] unfold [bank]
   · rw [Strip.lin,mul_assoc (q.ℓ*q.m)]
     calc
-      _ ≤ (q.ℓ*q.m) * (10^12 * (S.target d / S.X^4)) :=
+      _ ≤ (q.ℓ*q.m) * (10^12 * (20 / S.X^4)) :=
           mul_le_mul_of_nonneg_left (g.coeff q hb a hc) (by cash [q.pos])
-      _ ≤ (S.P.period*(m*2)) * (10^12 * (S.target d / S.X^4)) :=
+      _ ≤ (S.P.period*(m*2)) * (10^12 * (20 / S.X^4)) :=
           mul_le_mul_of_nonneg_right (by cash) (by cash)
       _ = _ := by ring
 
 theorem cell (C : Cell) (t m) (hm : C.m ≤ m) :
     ∑ u, (C.strip S t u).cost d ≤
-      (10^14 * d.N * S.X^9 * m^2 + 2 * 10^12 * (S.target d / S.X^4) * m)
-        + exp (3*S.X) * (S.target d ^ 2 / exp (100*S.X)) := by
+      (10^14 * d.N * S.X^9 * m^2 + 2 * 10^12 * (20 / S.X^4) * m)
+        + exp (3*S.X) * (20 ^ 2 / exp (100*S.X)) := by
   refine (Finset.sum_le_sum (fun u _ => g.unit (C.strip S t u)
     (C.strip_short ..) (C.strip_bank ..) m (le_trans (C.strip_amp ..) (by cash))
     C.a.2 (C.strip_C ..))).trans ?_
@@ -180,7 +154,6 @@ theorem cell (C : Cell) (t m) (hm : C.m ≤ m) :
   apply add_le_add
   · rw [← mul_assoc]
     have hm' : 0 ≤ m := by cash [C.pos]
-    have ht : 0 ≤ S.target d := by cash [S.target_lb d]
     have hx' : 0 < S.X := by cash
     exact mul_le_of_le_one_left (by positivity)
       (by cash [Tile.nper S.P,S.P.period_le,S.P.period_pos] unfold [width])
@@ -217,7 +190,7 @@ theorem reserve_terms :
   refine ⟨?_,?_,?_⟩ <;> cash [P.S.big,P.Q_nonneg]
 
 theorem cost_le (g : P.S.Regime P.d) (hu : P.U ≤ P.S.X ^ 90)
-    (hm : P.M = P.S.target P.d) :
+    (hm : P.M = 20) :
     P.plan.cost ≤ 10^15 * P.reserve := by
   change ∑ j, (P.plan.slot j).cost P.d ≤ _
   rw [P.sum_slot (fun q => q.cost P.d)]

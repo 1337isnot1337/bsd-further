@@ -38,9 +38,9 @@ private lemma near_pi {p : Nat.Primes} {x δ : ℝ} (ht : TraceAngle p x) (hd : 
   exact (lt_min hd zero_lt_one).not_ge hp
 
 lemma CellBound.gap {P : Palette} {X U D c : ℝ} {G : ℝ → Prop}
-    (h : CellBound S θ false P X U D c 1) (hS : Sᶜ.Finite)
+    (h : CellBound S θ P X U D c) (hS : Sᶜ.Finite)
     (ht : ∀ p ∈ S, TraceAngle p (θ p)) (hg : ∀ᶠ g in atTop, G g) :
-    ∃ g, G g ∧ LayoutBound S θ false P X U D c 1 g := by
+    ∃ g, G g ∧ LayoutBound S θ P X U D c g := by
   obtain ⟨T,δ,hδ,ha⟩ := h
   obtain ⟨V,hV⟩ := eventually_atTop.mp hg
   have high : ∀ᶠ p : Nat.Primes in cofinite, max V T < logp p :=

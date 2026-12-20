@@ -34,20 +34,18 @@ private lemma tiny_jitter {C : ℝ}
 lemma SepBound.weaken {U D : ℝ} {F G} (h : SepBound U D F)
     (hle : ∀ d, d ∈ Set.Icc 0 U → G d ≤ F d) :
     SepBound U D G := by
-  intro n s x m hx hs hm
-  apply le_trans _ (h n s x m hx hs hm)
+  intro n x hx hs
+  apply le_trans _ (h n x hx hs)
   apply Finset.sum_le_sum
   intro p hp
-  apply mul_le_mul_of_nonneg_left _ (mul_nonneg (hm _).le (hm _).le)
   apply hle
-  obtain ⟨hi,hj,-⟩ := Finset.mem_offDiag.mp hp
-  have ⟨hi,hi'⟩ := hx _ hi
-  have ⟨hj,hj'⟩ := hx _ hj
+  have ⟨hi,hi'⟩ := hx p.1
+  have ⟨hj,hj'⟩ := hx p.2
   exact ⟨abs_nonneg _, abs_le.mpr ⟨by linarith,by linarith⟩⟩
 
 private lemma CellBound.wide (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p))
     (hf : KernelFacts S) {C : ℝ} (hp : ∀ d, 0 ≤ d → MixedBound S θ d C)
-    {P X U D c} (h : CellBound S θ false P X U D c 1) (hx : 0 < X)
+    {P X U D c} (h : CellBound S θ P X U D c) (hx : 0 < X)
     (hj : ∀ d ≥ 0, |jitWeight X * P.mixedAvg S θ (jitter X) d| ≤ X⁻¹ / 4) :
     SepBound U D (Lap.profile S X (P.zCoeff X) (width^2*c) (P.angular S θ)) := by
   obtain ⟨B,_,hz⟩ := hf.bound_Z

@@ -24,8 +24,7 @@ structure Scenario {r} (G : Gear r) (K : ℝ) (S : Scene) (d : Recipe) (U D c : 
   length : U ≤ S.X^90
   diagonal : d.N * S.X^10 ≤ D
   target_nonneg : 0 ≤ c
-  rank : d.rank = true → G.charge - 4*G.g ≤ -2*c
-  test : d.rank = false → c = 0
+  rank : G.charge - 4*G.g ≤ -2*c
   large : 10^20 * (K + G.charge + G.g) ≤ S.X
 
 namespace Picture
@@ -55,17 +54,17 @@ private theorem stake_pay : P.stake ≤ 10^10 * P.reserve := by
   cash [P.stake_le,P.reserve_terms,P.Q_nonneg]
 
 private theorem round_small (g : P.S.Regime P.d)
-    (hm : P.M = P.S.target P.d) :
+    (hm : P.M = 20) :
     1 / P.d.N ≤ P.reserve := by
   have h : P.S.X^4 ≤ P.d.N * P.M^2 :=
     (pow_le_pow_right₀ P.S.big (show 4 ≤ 12 by decide)).trans
-      (g.budget_pace.trans (by cash [P.S.target_lb P.d]))
+      (g.enough.trans (by rw [hm]; cash [P.d.casts]))
   refine le_trans ?_ P.reserve_terms.2.2
   rw [div_le_div_iff₀ (by cash [P.d.casts]) (by cash [P.S.big])]
   cash
 
 private theorem core (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
-    (hm : P.M = P.S.target P.d) :
+    (hm : P.M = 20) :
     G.charge * (1 + 30 / P.d.N) - P.plan.debit G + width^2 * c * P.M^2 / 2 ≤
       (31*G.charge + 4*G.g) * P.reserve := by
   have hg := G.hg
@@ -73,24 +72,19 @@ private theorem core (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
   have he := P.round_small s.regime hm
   have hn := P.d.casts
   rw [Layout.debit, show P.plan.d = P.d by rfl]
-  cases hx : P.d.rank
-  · simp only [Bool.false_eq_true, ↓reduceIte, s.test hx]
-    have h : (P.d.N : ℝ) = 1 := by exact_mod_cast P.d.test hx
-    cash
-  · rw [ite_eq_left rfl]
-    have ht : P.M = 20 := by simp [hm,Scene.target,hx]
-    have hmass : 2 ≤ P.plan.mass := by
-      rw [P.mass,ht]
-      cash [exp_pos (-P.e.gap/2)] unfold [width]
-    rw [ht]
-    cash [s.rank hx] unfold [width]
+  rw [ite_eq_left s.regime.rank]
+  have hmass : 2 ≤ P.plan.mass := by
+    rw [P.mass,hm]
+    cash [exp_pos (-P.e.gap/2)] unfold [width]
+  rw [hm]
+  cash [s.rank] unfold [width]
 
 open Classical
 
 variable {R : Tracks A θ}
 
 private theorem account_raw (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
-    (hm : P.M = P.S.target P.d) (ha : P.e.Accurate P.d θ P.S.X P.U)
+    (hm : P.M = 20) (ha : P.e.Accurate P.d θ P.S.X P.U)
     (hk : 1 ≤ K) (b : P.plan.Bound G R K) :
     (∑ i, ∑ j, if i=j then 0 else P.pair R i j) + width^2 * c * P.M^2 ≤
       P.S.X/100 * P.reserve := by
@@ -126,7 +120,7 @@ private theorem spend (s : Scenario G K P.S P.d P.U D c) :
   cash unfold [reserve]
 
 theorem account (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
-    (hm : P.M = P.S.target P.d) (ha : P.e.Accurate P.d θ P.S.X P.U)
+    (hm : P.M = 20) (ha : P.e.Accurate P.d θ P.S.X P.U)
     (hk : 1 ≤ K) (b : Budget G R K) :
     (∑ i, ∑ j, if i=j then 0 else P.pair R i j +
         (P.C i).m * (P.C j).m * (width^2*c - P.S.X⁻¹/4))

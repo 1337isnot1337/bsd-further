@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Cell.Palette
-public import OAI.NumberTheory.RankCircuits.Window.Thin.Collapse
+public import OAI.NumberTheory.RankCircuits.Window.Thin.Spacing
 public import OAI.NumberTheory.RankCircuits.Window.Rail.Basic
 public import OAI.NumberTheory.RankCircuits.Window.Heat.Clip
 
@@ -93,33 +93,27 @@ def sortedScore (ζ g x y i t : ℝ) (a : Two) :=
 
 end Palette
 
-/-- spin=false in Rank; otherwise each cell has mark ±. -/
-def mark (spin a b : Bool) : ℝ :=
-  if spin = true ∧ a ≠ b then -1 else 1
-
 variable (S θ)
 
 /-- Layout inequality for a gap. -/
-def LayoutBound (spin : Bool) (P : Palette) (X U D c ζ g : ℝ) : Prop :=
+def LayoutBound (P : Palette) (X U D c g : ℝ) : Prop :=
   ∃ R : Tracks S θ,
-    ∀ (n : ℕ) (s : Finset (Fin n)) (x m : Fin n → ℝ) (σ : Fin n → Bool),
-    (∀ i ∈ s, x i ∈ Set.Icc 0 U) → Separated s x → (∀ i, 0 < m i) →
-      ∀ (t : ℝ) (a : Fin n → Style),
-        off s m (fun i j =>
-          P.sortedScore X R ζ g (x i) (x j) (mark spin (σ i) (σ j)) t (a i, a j) +
-          (width^2 * c - X⁻¹/4)) ≤
-          D * ∑ i ∈ s, m i ^ 2
+    ∀ (n : ℕ) (x : Fin (n+1) → ℝ), (∀ i, x i ∈ Set.Icc 0 U) → Separated x →
+      ∀ (t : ℝ) (a : Fin (n+1) → Style),
+        (∑ p ∈ (Finset.univ : Finset (Fin (n+1))).offDiag,
+          (P.sortedScore X R 1 g (x p.1) (x p.2) 1 t (a p.1, a p.2) +
+            (width^2 * c - X⁻¹/4))) ≤ D * (n+1)
 
-/-- Inequality for all sufficiently large and accurate echoes of sign ζ. -/
-def CellBound (spin : Bool) (P : Palette) (X U D c ζ : ℝ) : Prop :=
+/-- Inequality for all sufficiently large and accurate echoes of positive sign. -/
+def CellBound (P : Palette) (X U D c : ℝ) : Prop :=
   ∃ T : ℝ, ∃ δ : ℝ, 0 < δ ∧
-    ∀ p ∈ S, T < logp p → ∀ k : ℕ, 0 < k → |cos (2 * k * θ p) - -ζ| < δ →
-      LayoutBound S θ spin P X U D c ζ (2 * k * logp p)
+    ∀ p ∈ S, T < logp p → ∀ k : ℕ, 0 < k → |cos (2 * k * θ p) - -1| < δ →
+      LayoutBound S θ P X U D c (2 * k * logp p)
 
 /-- Wide-span rank tests. -/
 def CellTests (r : ℕ) : Prop :=
   ∀ c : ℝ, c < r → ∃ c' ≥ c,
     ∀ᶠ X in atTop, ∀ P : Palette, P.cap ≤ 4*X^4 → (∀ a, 2*X^4 ≤ P.c a) → P.n = 1 →
-      CellBound S θ false P X (X^90) (X^24) c' 1
+      CellBound S θ P X (X^90) (X^24) c'
 
 end OAI.NumberTheory.RankCircuits.Window

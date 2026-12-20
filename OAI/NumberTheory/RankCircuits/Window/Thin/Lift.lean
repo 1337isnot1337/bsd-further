@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Window.Thin.Collapse
+public import OAI.NumberTheory.RankCircuits.Window.Thin.Spacing
 public import OAI.NumberTheory.RankCircuits.Window.Lap.Exponential
 public import OAI.NumberTheory.RankCircuits.Window.Random
 
@@ -19,9 +19,9 @@ open Finset (univ)
 
 /-- Pair sum bound on separated layouts. -/
 def SepBound (U D : ℝ) (F : ℝ → ℝ) : Prop :=
-  ∀ (n : ℕ) (t : Finset (Fin n)) (x m : Fin n → ℝ),
-    (∀ i ∈ t, x i ∈ Set.Icc 0 U) → Separated t x → (∀ i, 0 < m i) →
-    off t m (fun i j => F |x i - x j|) ≤ D * ∑ i ∈ t, m i ^ 2
+  ∀ (n : ℕ) (x : Fin (n+1) → ℝ),
+    (∀ i, x i ∈ Set.Icc 0 U) → Separated x →
+    (∑ p ∈ (univ : Finset (Fin (n+1))).offDiag, F |x p.1 - x p.2|) ≤ D * (n+1)
 
 namespace Thin
 
@@ -131,7 +131,7 @@ private lemma rare (ht : 0 < t) (hu : 0 ≤ U) :
     exact le_of_eq (by ring)
 
 private lemma good {x : Fin n → ℝ} (h : x ∉ bad n U) (hp : ∀ i, 0 < x i) :
-    (∀ i ∈ (univ : Finset (Fin n)), x i ∈ Icc 0 U) ∧ Separated univ x := by
+    (∀ i, x i ∈ Icc 0 U) ∧ Separated x := by
   have far (i j k : Fin n) (hij : i ≠ j) (hik : i ≠ k) (a b : Fin 9) :
       100 < |(a.val*x j+b.val*x k)/((a.val:ℝ)+b.val) - x i| := by
     by_contra! hb
@@ -139,9 +139,9 @@ private lemma good {x : Fin n → ℝ} (h : x ∉ bad n U) (hp : ∀ i, 0 < x i)
       by dsimp; constructor <;> linarith only [abs_le.mp hb]⟩))
   have apart (i j) (hij : i ≠ j) : 100 < |x i - x j| := by
     simpa using far j i i hij.symm hij.symm 1 0
-  refine ⟨fun i _ => ⟨(hp i).le,le_of_not_gt fun hi => h (.inl (mem_iUnion.mpr ⟨i,hi⟩))⟩,
-    fun i _ j _ hij => apart i j hij, ?_⟩
-  intro i _ j _ k _ hij a b ha hb hab
+  refine ⟨fun i => ⟨(hp i).le,le_of_not_gt fun hi => h (.inl (mem_iUnion.mpr ⟨i,hi⟩))⟩,
+    apart, ?_⟩
+  intro i j k hij a b ha hb hab
   have ha' : (1:ℝ) ≤ a := by exact_mod_cast ha
   have hb' : (1:ℝ) ≤ b := by exact_mod_cast hb
   by_cases hi : k = i
@@ -202,7 +202,7 @@ theorem sample (ht : 0 < t) (hu : 0 ≤ U) {D M : ℝ} (hd : 0 ≤ D) (hm : 0 �
       rw [Finset.sum_const,nsmul_eq_mul,hc]
     rw [indicator_of_notMem hbad,mul_zero,add_zero]
     obtain ⟨hx',hsep⟩ := good hbad hx
-    simpa [s,F,off] using h _ univ x (fun _ => 1) hx' hsep (fun _ => zero_lt_one)
+    exact h n x hx' hsep
   have hpos : ∀ᵐ x ∂μ, ∀ i, 0 < x i :=
     ae_all_iff.mpr fun i =>
       (measurePreserving_eval (fun _ : Fin (n+1) => expo t) i).quasiMeasurePreserving.tendsto_ae.eventually (ae_expo t)

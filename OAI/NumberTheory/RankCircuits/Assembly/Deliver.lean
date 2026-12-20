@@ -15,114 +15,83 @@ open Window MeasureTheory
 
 open Classical
 
-private theorem normalize {ι : Type} {M D : ℝ} (hM : 0 < M) (s : Finset ι)
-    (F : ι → ι → ℝ)
-    (h : ∀ m : s → ℝ, (∀ i, 0 < m i) → ∑ i, m i = M →
-      (∑ i, ∑ j, if i=j then 0 else m i*m j*F i j) ≤ D*∑ i, (m i)^2)
-    {m : ι → ℝ} (hm : ∀ i, 0 < m i) :
-    off s m F ≤ D*∑ i ∈ s, (m i)^2 := by
-  rcases s.eq_empty_or_nonempty with rfl|hs
-  · simp [off]
-  let k := M / ∑ i ∈ s, m i
-  have hsum := Finset.sum_pos (fun i (_ : i ∈ s) => hm i) hs
-  have hk : 0 < k := div_pos hM hsum
-  have hn : ∑ i : s, k * m i = M := by
-    rw [← Finset.mul_sum]
-    rw [show (∑ i : s, m i) = ∑ i ∈ s, m i from s.sum_attach m]
-    cash
-  have h₁ : (∑ i ∈ s, ∑ j ∈ s, if i=j then 0 else k*m i*(k*m j)*F i j) ≤
-      D * ∑ i ∈ s, (k*m i)^2 := by
-    have r := h (fun i => k*m i) (fun i => mul_pos hk (hm _)) hn
-    simp_rw [← Finset.sum_attach s]
-    simpa using r
-  apply le_of_mul_le_mul_left _ (pow_pos hk 2)
-  calc
-    _ = ∑ i ∈ s, ∑ j ∈ s, if i=j then 0 else k*m i*(k*m j)*F i j := by
-      have he : s.offDiag = (s ×ˢ s).filter (fun p => p.1 ≠ p.2) := by ext; simp [and_assoc]
-      rw [off, he, Finset.mul_sum, Finset.sum_filter, ← Finset.sum_product']
-      refine Finset.sum_congr rfl fun i _ => ?_
-      by_cases h : i.1=i.2
-      · rw [ite_eq_right (not_not.mpr h),ite_eq_left h]
-      · rw [ite_eq_left h,ite_eq_right h]; cash
-    _ ≤ _ := h₁.trans (by rw [mul_left_comm (k^2)]; simp [mul_pow,← Finset.mul_sum])
-
 variable {A : Set Nat.Primes} {θ : Nat.Primes → ℝ} {R : Tracks A θ}
-variable {r K U D c : ℝ} {G : Gear r} {S : Scene} {d : Recipe} {spin : Bool}
+variable {r K U D c : ℝ} {G : Gear r} {S : Scene} {d : Recipe}
 
 private theorem layout (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R K)
     (hs : Scenario G K S d U D c) (e : Return)
     (hp : e.p ∈ A) (hl : 100 * (U+1) < logp e.p)
     (ha : e.Accurate d θ S.X U)
-    (hrk : d.rank = true → spin = false ∧ e.ζ = 1) :
-    LayoutBound A θ spin S.P S.X U D c e.ζ e.gap := by
+    (he : e.ζ = 1) :
+    LayoutBound A θ S.P S.X U D c e.gap := by
   refine ⟨R, ?_⟩
-  intro n s x m σ hx sep hm t a
-  refine normalize (lt_of_lt_of_le zero_lt_one (S.target_lb d)) s _ ?_ hm
-  intro M hM hn
-  let f (i : s) : ℝ := if spin && σ i then -1 else 1
-  let cells (i : s) : Cell :=
-    ⟨x i,a i,M i,hM i,f i,by unfold f; split; exact .inr rfl; exact .inl rfl⟩
-  let P : Picture s A := {
+  intro n x hx sep t a
+  let m : ℝ := 20 / (n+1)
+  have hm : 0 < m := by unfold m; positivity
+  let cells (i : Fin (n+1)) : Cell := ⟨x i,a i,m,hm,1,.inl rfl⟩
+  let P : Picture (Fin (n+1)) A := {
     S := S, t := t, d := d, e := e, U := U, C := cells
     jitter_ok := hs.regime.hj
-    inside := fun i => hx i i.property
-    apart := fun i j h => sep.spaced i i.property j j.property
-      (fun he => h (Subtype.ext he))
-    avoid := fun i j k h => sep.avoid i i.property j j.property k k.property
-      (fun he => h (Subtype.ext he))
-    rank := fun h => ⟨(hrk h).2, fun i => by simp [cells,f,(hrk h).1]⟩
+    inside := hx
+    apart := sep.spaced
+    avoid := sep.avoid
+    rank := fun _ => ⟨he,fun _ => rfl⟩
     span := hl
     prime := hp }
-  refine le_trans (le_of_eq ?_) (P.account hr hs hn ha hk b)
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  have he : mark spin (σ i) (σ j) = (P.C i).σ * (P.C j).σ := by
-    change _ = f i * f j
-    dsimp [mark,f]
-    cases σ i <;> cases σ j <;> by_cases h : spin = true <;> simp [h]
-  rw [mul_add,he]
-  split <;> rfl
+  have hn : P.M = 20 := by
+    change ∑ _ : Fin (n+1), m = 20
+    simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_add,
+      Nat.cast_one,m]
+    field_simp
+  apply le_of_mul_le_mul_left _ (mul_pos hm hm)
+  have eq : (Finset.univ : Finset (Fin (n+1))).offDiag =
+      (Finset.univ ×ˢ Finset.univ).filter (fun i => i.1 ≠ i.2) := by ext; simp
+  refine le_trans ?_ ((P.account hr hs hn ha hk b).trans ?_)
+  · rw [eq,Finset.sum_filter,Finset.sum_product,Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro i _
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro j _
+    by_cases hij : i = j
+    · simp [hij]
+    · simp only [hij,ne_eq,not_false_eq_true,ite_true,ite_false,Picture.pair,P,cells,he,mul_one,mul_add]
+      exact le_rfl
+  · change D * (∑ _ : Fin (n+1), m^2) ≤ _
+    simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
+    push_cast
+    exact le_of_eq (by ring)
 
-theorem Scenario.deliver {ζ : ℝ} (hs : Scenario G K S d U D c) (hr : 0 < r)
-    (hk : 1 ≤ K) (b : Budget G R K)
-    (hz : ζ = 1 ∨ (ζ = -1 ∧ U ≤ S.X))
-    (hrk : d.rank = true → spin = false ∧ ζ = 1) :
-    CellBound A θ spin S.P S.X U D c ζ := by
+theorem Scenario.deliver (hs : Scenario G K S d U D c) (hr : 0 < r)
+    (hk : 1 ≤ K) (b : Budget G R K) :
+    CellBound A θ S.P S.X U D c := by
   let a := 1 / exp (U/2+12*S.X)
   have hp : 0 < a := by unfold a; positivity
   refine ⟨max (100*(U+1)) (U/2+12*S.X), a^2, by positivity, ?_⟩
   intro p hA hl k hK hc
-  let e : Return := ⟨p,k,ζ,hK,hz.imp_right And.left⟩
+  let e : Return := ⟨p,k,1,hK,.inl rfl⟩
   obtain ⟨h₁,h₂⟩ := max_lt_iff.mp hl
-  refine layout hr hk b hs e hA h₁ ?_ hrk
+  refine layout hr hk b hs e hA h₁ ?_ rfl
   constructor
   · rw [exp_neg]
     have : U/2+12*S.X ≤ e.gap :=
       le_trans (by cash [logp_pos p, show p=e.p from rfl]) e.large
     cash [exp_le_exp.mpr this, exp_pos (U/2+12*S.X)]
-  · change √(1+ζ*cos (2*k*θ p)) + (1-ζ)/2*d.η ≤ _
-    have hsqrt : √(1+ζ*cos (2*k*θ p)) ≤ a := by
-      rw [sqrt_le_iff]; exact ⟨hp.le,by cash -zeta only [hz.imp_right And.left,hc]⟩
-    have he : (1-ζ)/2*d.η ≤ a := by
-      rcases hz with h|⟨h,hu⟩
-      · cash
-      have he : d.η ≤ a := by
-        rw [hs.regime.hj]
-        exact (jitter_high _).trans (one_div_le_one_div_of_le (exp_pos _)
-          (exp_le_exp.mpr (by cash [S.big])))
-      cash
+  · change √(1+1*cos (2*k*θ p)) + (1-1)/2*d.η ≤ _
+    have hsqrt : √(1+cos (2*k*θ p)) ≤ a := by
+      rw [sqrt_le_iff]
+      exact ⟨hp.le, by linarith [(abs_lt.mp hc).2]⟩
     cash
 
 namespace Scene
 
-def recipe (S : Scene) (rank : Bool) : Recipe where
-  rank := rank
-  N := if rank then ⌈S.X^12⌉₊ else 1
+def recipe (S : Scene) : Recipe where
+  rank := true
+  N := ⌈S.X^12⌉₊
   η := jitter S.X
   pos := by
-    split
-    · cash [one_le_pow₀ (n:=12) S.big] over ℝ
-    · exact le_rfl
-  test := by intro h; simp [h]
+    cash [one_le_pow₀ (n:=12) S.big] over ℝ
+  test := by simp
   jitter := jitter_pos _
   small := by cash [S.big,jitter_high S.X,add_one_le_exp (100*S.X)]
   integer := ⟨_,rfl⟩
@@ -142,13 +111,12 @@ theorem Budgets.deliver (b : Budgets A θ r) (hr : 0 < r)
   obtain ⟨hx₂,hx⟩ := max_le_iff.mp h
   have hx₁ : 1 ≤ X := by cash
   let S : Scene := ⟨X,hx₁,P,hp,by rw [hn]; push_cast; exact one_le_exp (by cash)⟩
-  have hn : ((S.recipe true).N : ℝ) ≤ X^13 := by
+  have hn : (S.recipe.N : ℝ) ≤ X^13 := by
     change (⌈X^12⌉₊ : ℝ) ≤ _
     cash [one_le_pow₀ (n:=12) hx₁]
-  have hs : Scenario g k S (S.recipe true) (X^90) (X^24) (max c 0) := by
-    refine ⟨⟨rfl,hn,fun _ => ⟨Nat.le_ceil _,hl⟩⟩,le_rfl,?_,le_max_right _ _,fun _ => hg.le,
-      by simp [Scene.recipe],hx⟩
-    change ((S.recipe true).N : ℝ) * X^10 ≤ _
+  have hs : Scenario g k S S.recipe (X^90) (X^24) (max c 0) := by
+    refine ⟨⟨rfl,hn,rfl,Nat.le_ceil _,hl⟩,le_rfl,?_,le_max_right _ _,hg.le,hx⟩
+    change (S.recipe.N : ℝ) * X^10 ≤ _
     exact (mul_le_mul_of_nonneg_right hn (by cash)).trans
       (by rw [←pow_add]; exact pow_le_pow_right₀ hx₁ (by decide))
-  exact hs.deliver hr hk' hb (.inl rfl) (fun _ => ⟨rfl,rfl⟩)
+  exact hs.deliver hr hk' hb
