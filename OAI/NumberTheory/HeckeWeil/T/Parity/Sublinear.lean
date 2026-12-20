@@ -55,9 +55,9 @@ lemma height_zero (V : View I X) (T : X → K) :
 
 lemma height_ghz [Nonempty X] {s : Finset E} (hs : s.Nonempty) :
     H.heightReal (ghzView s X) 1 = width s * Real.log (Nat.card X) := by
-  change (H.book.ghz s X).unbotD 0 = _
-  rw [H.rules.ghz_eq hs, (H.split hs).rate H.rules]
-  simp
+  let := Fintype.ofFinite X
+  rw [heightReal, (H.split hs).ghz H.rules]
+  simp [OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const, Nat.card_eq_fintype_card]
 
 end ExactPrice
 
