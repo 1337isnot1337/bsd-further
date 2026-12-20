@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic
 
@@ -87,27 +88,16 @@ theorem product_bot (U : C.Cut) : t.product U ⊥ = ⊥ := by
 
 theorem sup_product (U V W : C.Cut) :
     t.product (U ⊔ V) W = t.product U W ⊔ t.product V W := by
-  apply eq_of_forall_ge_iff
-  intro T
-  rw [sup_le_iff, product_le, product_le, product_le, ← forall_and]
-  apply forall_congr'
-  intro X
-  rw [← forall_and]
-  apply forall_congr'
-  intro Y
-  rw [sup_inf_full_distrib, t.sup inf_le_right inf_le_right inf_le_right, sup_le_iff]
+  refine extend_sup _ (t.extend_bot_left W) (fun X A B ha hb => ?_) _ _
+  simp only [extend, ← Finset.sup_sup]
+  exact Finset.sup_congr rfl fun Y _ => t.sup (X := X) (Y := Y) ha hb inf_le_right
 
 theorem product_sup (U V W : C.Cut) :
     t.product U (V ⊔ W) = t.product U V ⊔ t.product U W := by
-  apply eq_of_forall_ge_iff
-  intro T
-  rw [sup_le_iff, product_le, product_le, product_le, ← forall_and]
-  apply forall_congr'
-  intro X
-  rw [← forall_and]
-  apply forall_congr'
-  intro Y
-  rw [sup_inf_full_distrib, t.sup_right inf_le_right inf_le_right inf_le_right, sup_le_iff]
+  simp only [product, extend, ← Finset.sup_sup]
+  refine Finset.sup_congr rfl fun X _ => ?_
+  exact extend_sup _ (t.bot_right inf_le_right)
+    (fun Y A B ha hb => t.sup_right (X := X) (Y := Y) inf_le_right ha hb) V W
 
 theorem product_assoc (U V W : C.Cut) :
     t.product (t.product U V) W = t.product U (t.product V W) := by
