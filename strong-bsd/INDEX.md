@@ -403,6 +403,10 @@ The first draft of a calculation may use different notation from its review. A l
 - [A common-zero bound in the split case](notes/dyadic-osculation.md)
 - [Simultaneous vanishing from earlier CM parents](notes/dyadic-frames.md)
 - [A simultaneous lower bound from four dyadic depths](notes/dyadic-units.md)
+- [Primitive character moments at the seventh layer](notes/dyadic-seventh.md)
+- [A lower height bound with three linear factors](notes/dyadic-green.md)
+- [Four nested Poisson sums at the seventh layer](notes/dyadic-packing.md)
+- [Identifying an explicit point with the CM orbit in degree 64](notes/dyadic-rank-thirty-three.md)
 
 ## CM traces over fields of degrees three, five and seven
 

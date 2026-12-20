@@ -444,6 +444,31 @@ Use the programs in this directory with assertions enabled. The Python checks us
 
 The [split](../notes/dyadic-ordinary.md) and [inert](../notes/dyadic-deformations.md) specialization arguments also need the mathematical inputs specified there.
 
+### Degree 64 and the seventh layer
+
+Use Python 3.10 or newer with assertions enabled, cypari2, a C++20 compiler and FLINT 3 with GMP and MPFR. Keep the earlier dyadic programs in this directory. The pipeline supplies prime traces from PARI for the interval program to verify.
+
+```bash
+(
+  set -eo pipefail
+  build=$(mktemp -d)
+  trap 'rm -f "$build"/dyadic-{seventh,rank-thirty-three} && rmdir "$build"' EXIT
+  for name in seventh rank-thirty-three
+  do
+    g++ -std=c++20 -O3 -Wall -Wextra -Wpedantic \
+      -fsanitize=undefined -fno-sanitize-recover=all \
+      "dyadic-$name.cc" -o "$build/dyadic-$name" -lflint -lgmp -lmpfr
+  done
+  python3 -B dyadic-seventh.py | "$build/dyadic-seventh"
+  python3 -B dyadic-green.py
+  python3 -B dyadic-packing.py
+  python3 -B dyadic-rank-thirty-three.py
+  "$build/dyadic-rank-thirty-three"
+)
+```
+
+The [moments](../notes/dyadic-seventh.md) use 281,402 supplied traces. The program checks bounds of 29.74, 24.33 and 18.31 for the three grouped means. The [archimedean bound](../notes/dyadic-green.md) and [four Poisson sums](../notes/dyadic-packing.md) restrict the prime divisors of the index. The [point calculation](../notes/dyadic-rank-thirty-three.md) checks a field tower, the coordinates of sixteen points, four CM arguments and the abscissa comparison using 32,768 Fourier coefficients.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.
