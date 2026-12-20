@@ -4,7 +4,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Tour
 public import OAI.NumberTheory.RankCircuits.Assembly.Bank
-public import OAI.NumberTheory.RankCircuits.Collision.Rich
 
 noncomputable section
 
@@ -23,18 +22,16 @@ open ScaleSeq St Filter SQ Eng Collision
 
 variable {F : Cab z} {G : Gear z.rankR} {K : ℝ}
 
-variable {I E : Type} (L : Layout I E) {ε : ℝˢ}
-
-variable [Fintype I] [Fintype E] {ξ : ℝˢ} (M : Compass F ξ ε)
+variable {ε ξ : ℝˢ} (M : Compass F ξ ε)
 
 variable [Soundness] [Engine] [Tight] [Setup.Resonance]
 
-theorem Clutch.race (c : F.Clutch G ε K)
-    (leg : L.Legal (airspace z))
-    (stops : ∀ j, TourStop L M j) :
-    L.Bound G M.tracks (1024*K) := by
+theorem Clutch.budget (c : F.Clutch G ε K)
+    (u : Por.Span F ξ ε) :
+    Budget G M.tracks (1024*K) := by
+  intro I E _ _ L leg
   choose B b using c.bank L leg
-  choose P t using fun j => c.tour L M j leg (stops j)
+  choose P t using fun j => c.tour L M j leg u
   let refs (i) : L.d.Reg → (z.main.X ((L.slot i).slot ε)).Flag :=
     fun j => Option.elim j (B i) (fun j => P j i)
   have r (i) : Entrance L.d (L.slot i) F (refs i) := by
@@ -51,11 +48,3 @@ theorem Clutch.race (c : F.Clutch G ε K)
       (fun i => (played i).1 j) (fun i => (played i).2.1 j)
   }
   exact log.bound z.rankR_pos c.charge
-
-theorem Clutch.budget (c : F.Clutch G ε K)
-    (u : Por.Span F ξ ε) :
-    Budget G M.tracks (1024*K) := by
-  intro I' E' _ _ L' leg
-  refine c.race L' M leg fun j =>
-    ⟨M.rich u L' j leg, M.trips L' leg j, fun i => clean_test (leg.edges i).1, ?_⟩
-  exact M.takes L' leg j fun _ => M.ticketed _ u _ _ j

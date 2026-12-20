@@ -6,6 +6,8 @@ public import OAI.NumberTheory.RankCircuits.Assembly.Clutch
 public import OAI.NumberTheory.RankCircuits.Assembly.Scoreboard
 public import OAI.NumberTheory.RankCircuits.Assembly.Postage
 public import OAI.NumberTheory.RankCircuits.Echo.Dancehall
+public import OAI.NumberTheory.RankCircuits.Collision.ReplayChart
+public import OAI.NumberTheory.RankCircuits.Collision.Takes
 
 noncomputable section
 
@@ -31,14 +33,6 @@ local notation "Q" j:max => L.board z j ε
 variable [Fintype I] [Fintype E] {ξ : ℝˢ} (M : Compass F ξ ε)
     (j : L.d.Run)
 
-/-- Collision result with clean courses. -/
-def TourStop :=
-  Dividend M L j ∧
-  ∃ r : (Q j).Routes z.torque E,
-    (∀ i, TestPrime z.E (r.edge i).p) ∧
-    std (L.d.load j ^ 2 * L.reward M.tracks) ≤ₐ[2]
-      (r.reward (L.center F j ε) (L.ideals F j ε)).val / ε ^ 2
-
 /-- Main game receipt. -/
 structure Tour (G : Gear z.rankR) (K : ℝ) (R : (Q j).Flags) : Prop where
   invite (i) : Invite L.d (L.slot i) F j (R i)
@@ -59,13 +53,15 @@ private lemma debit {x y : ℝˢ} {s t} (h : Capped (x+y) s) (g : std t ≤ₐ[2
   trop only [h,g]
 
 theorem Clutch.tour [Soundness] [Engine] [Tight] [Setup.Resonance]
-    (leg : L.Legal (airspace z)) (c : F.Clutch G ε K) (d : TourStop L M j) :
+    (leg : L.Legal (airspace z)) (c : F.Clutch G ε K) (u : Por.Span F ξ ε) :
     ∃ R, Tour L M j G K R := by
-  obtain ⟨D,r,route,get⟩ := d
+  let r := M.trips L leg j
+  have route (i) : TestPrime z.E (r.edge i).p := clean_test (leg.edges i).1
+  have get := M.takes L leg j fun _ => M.ticketed _ u _ _ j
   let q : Strip := ⟨0,1/10,1,1,2000, by norm_num,le_rfl,zero_lt_one,zero_lt_one,
     by norm_num⟩
   let m := F.seal L.d q j c.pace.eps
-  obtain ⟨ideal,echo⟩ := D.resonance leg (F.dawn_ret (ns_std (G.east 0)))
+  obtain ⟨ideal,echo⟩ := M.resonance (j := j) u leg (F.dawn_ret (ns_std (G.east 0)))
     ((std_strictMono (zero_lt_one.trans_le G.hm)).le) (by trop only) c.hoard.sectionFloor
   obtain ⟨_,ec,v,R,a⟩ := (echo.and (c.prize L q j leg)).exists
   let X := m.localFlags (F.lamps (G.east 0) (Q j))
