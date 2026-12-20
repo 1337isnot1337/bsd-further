@@ -4,6 +4,7 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Topology.ContinuousMap.Compact
+import Mathlib.Topology.ContinuousMap.Units
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
 
@@ -59,12 +60,10 @@ def denom (r : ℝ) (w : ℂ) : C(Bdy r, ℂ) :=
 lemma denom_apply (w : ℂ) (z : Bdy r) : denom r w z = z.val - w := by simp [denom]
 
 lemma denom_isUnit {w : ℂ} (hw : w ∈ ball 0 r) : IsUnit (denom r w) := by
-  have h (z : Bdy r) : denom r w z ≠ 0 := by
-    rw [denom_apply, sub_ne_zero]
-    rintro rfl
-    exact (mem_ball.1 hw).ne z.property
-  refine IsUnit.of_mul_eq_one ⟨_, (denom r w).continuous.inv₀ h⟩ ?_
-  exact ContinuousMap.ext fun z ↦ mul_inv_cancel₀ (h z)
+  refine (ContinuousMap.isUnit_iff_forall_isUnit _).2 fun z ↦ isUnit_iff_ne_zero.2 ?_
+  rw [denom_apply, sub_ne_zero]
+  rintro rfl
+  exact (mem_ball.1 hw).ne z.property
 
 lemma inverse_denom_apply {w : ℂ} (hw : w ∈ ball 0 r) (z : Bdy r) :
     Ring.inverse (denom r w) z = (z.val - w)⁻¹ := by
