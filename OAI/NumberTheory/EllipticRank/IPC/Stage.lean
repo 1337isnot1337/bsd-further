@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Expedition
 public import OAI.NumberTheory.EllipticRank.Inv.Bank
-public import OAI.NumberTheory.EllipticRank.LEX.API
+public import OAI.NumberTheory.EllipticRank.LEX.Relabel
+public import OAI.NumberTheory.EllipticRank.LEX.Deploy
 
 @[expose] public section
 noncomputable section

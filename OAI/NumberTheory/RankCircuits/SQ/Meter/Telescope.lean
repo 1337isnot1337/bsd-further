@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Meter.Lattice
-public import OAI.NumberTheory.RankCircuits.NSA.Chain
+public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
 
 @[expose] public section
 noncomputable section

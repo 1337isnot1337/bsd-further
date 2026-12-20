@@ -3,7 +3,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Passage
-public import OAI.NumberTheory.RankCircuits.Square.STA
+public import OAI.NumberTheory.RankCircuits.Square.STA.Radial
 
 @[expose] public section
 noncomputable section

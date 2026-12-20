@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.Flats.Sort
+public import OAI.NumberTheory.HeckeWeil.Flats.Sort.Batch
 public import OAI.NumberTheory.HeckeWeil.Flats.Diag.Slide
 
 /-!

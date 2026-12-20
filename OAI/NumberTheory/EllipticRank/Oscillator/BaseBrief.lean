@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Terse
 public import OAI.NumberTheory.RankCircuits.Lantern.Perusal
-public import OAI.NumberTheory.EllipticRank.Brief
+public import OAI.NumberTheory.EllipticRank.Brief.Capture
 import all OAI.NumberTheory.RankCircuits.ScaleSeq
 import all OAI.NumberTheory.EllipticRank.Scale
 

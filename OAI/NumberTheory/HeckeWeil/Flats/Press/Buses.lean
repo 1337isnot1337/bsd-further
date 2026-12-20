@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Block
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Stencil
-public import OAI.NumberTheory.HeckeWeil.Flats.Sort
+public import OAI.NumberTheory.HeckeWeil.Flats.Sort.Batch
 
 /-! Circuit library instances for the planner types. -/
 

@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Task
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Existence
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Charge
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Product

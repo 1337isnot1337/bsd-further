@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.AbelUpTo
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Task
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.UpToIso
 

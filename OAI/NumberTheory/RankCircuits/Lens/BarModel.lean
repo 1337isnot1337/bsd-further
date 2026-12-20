@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Eye
-public import OAI.NumberTheory.RankCircuits.HX.BarAPI
+public import OAI.NumberTheory.RankCircuits.HX.BarSaturation
+public import OAI.NumberTheory.RankCircuits.HX.BarProduct
 
 @[expose] public section
 noncomputable section

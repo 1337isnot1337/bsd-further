@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.FieldTag
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Fields
 import OAI.NumberTheory.BSD.RADCOM.C04.First.FieldOK
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Frob
 import OAI.NumberTheory.RankCircuits.Place.API
