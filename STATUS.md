@@ -86,6 +86,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Tensor, matching and interval simplifications, 8a4ef91d | 13,962 | 1,909,755 | 73,037,831 | 179,213 (8.58%) |
 | Rotation, clock and ramp estimates, b2b1beca | 13,961 | 1,909,418 | 73,024,511 | 179,550 (8.60%) |
 | Price increments and quarter bound, bdc77f2f | 13,961 | 1,909,341 | 73,021,371 | 179,627 (8.60%) |
+| Shared thermal formula, 855345a3 | 13,946 | 1,906,410 | 72,901,957 | 182,558 (8.74%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -197,6 +198,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * [The build at 3968add4](https://github.com/1337isnot1337/bsd-further/actions/runs/50594011357) caught a missing import for the affine distance formulas in Flats.Euc.Parallel. The formulas are imported directly at de761c67.
 * At bdc77f2f, submodularity bounds a price increment directly. The quarter bound uses the square of the element supplied by the outside condition. The focused checks covered the tensor price argument through its application in TPM and the quarter bound through Center. The seven axiom reports used only the three permitted axioms.
 * [The focused rebuild](https://github.com/1337isnot1337/bsd-further/actions/runs/50597651900) passed for Parallel, Beacon, Orientation and Flats.Proof with the affine import on top of 3968add4. The edited file matches de761c67.
+* The Prism proof now compares the price of a finite box with its sector price in both directions. The two Bose measures agree on single hinges, so the rank proof’s thermal formula applies to each wire. This removes 15 modules and 2,931 lines. Lean checked the price conversion, the shared formula and the eight wire modules through `Wire.Conclusion` with the removed files absent. The import check passed on the merged sources.
 
 ## Reproduction
 
