@@ -32,59 +32,57 @@ namespace Scene
 
 variable (S : Scene)
 
-private theorem period_low : 1 ≤ S.P.period * exp (12*S.X) := by
-  rw [show 12*S.X = 10*S.X + 2*S.X by cash, exp_add]
-  cash [add_one_le_exp (10*S.X),S.big,S.count,S.P.n_real] unfold [Palette.period,width]
-
 private theorem tax_base (N : ℕ) (hN : N ≤ S.X^13) :
-    2 * N ≤ jitter S.X * S.P.period * exp (136*S.X) := by
+    2 * N ≤ jitter S.X * width * exp (136*S.X) := by
   calc
     _ ≤ exp S.X * exp (13*S.X) := by
       cash [power_exp S.big 13 (r:=13) (by norm_num), S.big,add_one_le_exp S.X]
     _ ≤ (exp S.X * exp (13*S.X)) * ((jitter S.X * exp (110*S.X)) *
-          (S.P.period * exp (12*S.X))) := by
-      exact le_mul_of_one_le_right (by positivity) (one_le_mul_of_one_le_of_one_le (jitter_low S.big) S.period_low)
+          (width * exp (12*S.X))) := by
+      exact le_mul_of_one_le_right (by positivity) (one_le_mul_of_one_le_of_one_le (jitter_low S.big)
+        (by cash [add_one_le_exp (12*S.X),S.big] unfold [width]))
     _ = _ := by
       rw [show 136*S.X = (S.X+13*S.X)+(110*S.X+12*S.X) by cash,exp_add,exp_add,exp_add]
       cash
 
 theorem tax (d : Recipe) (hj : d.η = jitter S.X) (hN : d.N ≤ S.X^13)
-    (q : Strip) (hq : q.ℓ ≤ S.P.period) :
-    q.ℓ * q.taxLog d ≤ S.P.period * (137*S.X) := by
+    (q : Strip) :
+    q.ℓ * q.taxLog d ≤ width * (137*S.X) := by
   have hp := q.pos
-  have hw := S.P.period_pos
+  have hq : q.ℓ ≤ width := q.short
+  have hw := width_pos
   have he := exp_pos (136*S.X)
-  have h : q.taxLog d ≤ 136*S.X + log (S.P.period/q.ℓ) := by
+  have h : q.taxLog d ≤ 136*S.X + log (width/q.ℓ) := by
     apply exp_le_exp.mp
     rw [exp_add,exp_log (by cash), Strip.taxLog,exp_log (by cash [d.casts,d.jitter])]
     rw [div_le_iff₀ (by cash [d.jitter])]
     have h := S.tax_base _ hN
     rw [← hj] at h
     exact h.trans (le_of_eq (by field_simp))
-  cash [log_le_sub_one_of_pos (show 0 < S.P.period/q.ℓ by cash),S.big]
+  cash [log_le_sub_one_of_pos (show 0 < width/q.ℓ by cash),S.big]
 
 structure Regime (d : Recipe) : Prop where
   hj : d.η = jitter S.X
   rounds : d.N ≤ S.X^13
   rank : d.rank = true
   enough : S.X^12 ≤ d.N
-  clip : ∀ a, 2*S.X^4 ≤ S.P.c a
 
 namespace Regime
 variable {S : Scene} {d : Recipe} (g : Regime S d)
 include g
 
-private theorem tail (q : Strip) (a : ℝ) (hC : S.P.c a ≤ q.C) :
+omit g in
+private theorem tail (q : Strip) (hC : 2*S.X^4 ≤ q.C) :
     q.tail ≤ 20 / S.X^8 := by
   have hx := S.big
-  have h : S.X^8 ≤ (1+q.C)^2 := by cash [g.clip a,q.clip]
+  have h : S.X^8 ≤ (1+q.C)^2 := by cash [q.clip]
   cash [q.clip] unfold [Strip.tail]
 
 private theorem fee : d.fee ≤ 20 ^ 2 / exp (100*S.X) := by
   rw [Recipe.fee, g.rank, ite_eq_left rfl, g.hj]
   cash [S.big,jitter_high S.X,jitter_pos S.X,one_le_exp (by cash [S.big] : 0 ≤ 100*S.X)]
 
-private theorem coeff (q : Strip) (hb : q.b ≤ bank S.X * 2) (a) (hc : S.P.c a ≤ q.C) :
+private theorem coeff (q : Strip) (hb : q.b ≤ bank S.X * 2) (hc : 2*S.X^4 ≤ q.C) :
     q.b * (q.b/d.N + q.tail + √d.η) ≤ 10^12 * (20 / S.X^4) := by
   have hx := S.big
   have hη : √d.η ≤ 20 / S.X^8 := by
@@ -102,42 +100,43 @@ private theorem coeff (q : Strip) (hb : q.b ≤ bank S.X * 2) (a) (hc : S.P.c a 
 
   calc
     _ ≤ (bank S.X * 2) * (3 * 10^5 * (20 / S.X^8)) := by
-      exact mul_le_mul_of_nonneg_left (by cash [g.tail q a hc]) (by cash [q.bank_one]) |>.trans
+      exact mul_le_mul_of_nonneg_left (by cash [tail (S := S) q hc]) (by cash [q.bank_one]) |>.trans
         (mul_le_mul_of_nonneg_right hb (by cash))
     _ ≤ _ := by
       unfold bank
       field_simp
       cash
 
-private theorem unit (q : Strip) (hl : q.ℓ ≤ S.P.period) (hb : q.b ≤ bank S.X * 2)
-    (m : ℝ) (hm : q.m ≤ m * 2) (a) (hc : S.P.c a ≤ q.C) :
+private theorem unit (q : Strip) (hb : q.b ≤ bank S.X * 2)
+    (m : ℝ) (hm : q.m ≤ m * 2) (hc : 2*S.X^4 ≤ q.C) :
     q.cost d ≤
-      S.P.period * (10^14 * d.N * S.X^9 * m^2 + 2 * 10^12 * (20 / S.X^4) * m)
+      width * (10^14 * d.N * S.X^9 * m^2 + 2 * 10^12 * (20 / S.X^4) * m)
         + 20 ^ 2 / exp (100*S.X) := by
-  rw [Strip.cost,mul_add S.P.period]
-  have hp := S.P.period_pos
+  rw [Strip.cost,mul_add width]
+  have hp := width_pos
   have hx := S.big
   have hq := q.weight
+  have hl : q.ℓ ≤ width := q.short
   have bm := q.bank_one
   apply add_le_add _ g.fee
   apply add_le_add
-  · suffices q.diag d ≤ S.P.period * (10^14 * S.X^9 * m^2) by
+  · suffices q.diag d ≤ width * (10^14 * S.X^9 * m^2) by
       linear_combination (d.N : ℝ) * this
     calc
       _ = (q.b*q.m)^2 * (q.ℓ * q.taxLog d) := by rw [Strip.diag]; ring
-      _ ≤ (q.b*q.m)^2 * (S.P.period * (137*S.X)) := by
-        exact mul_le_mul_of_nonneg_left (S.tax d g.hj g.rounds q hl) (sq_nonneg _)
-      _ ≤ ((bank S.X * 2)*(m*2))^2 * (S.P.period * (137*S.X)) := by
+      _ ≤ (q.b*q.m)^2 * (width * (137*S.X)) := by
+        exact mul_le_mul_of_nonneg_left (S.tax d g.hj g.rounds q) (sq_nonneg _)
+      _ ≤ ((bank S.X * 2)*(m*2))^2 * (width * (137*S.X)) := by
         have pb := bank_nonneg S.X
         have h : 0 ≤ q.b := by cash
         have h₁ : 0 ≤ S.X := by cash
         gcongr
-      _ ≤ _ := by cash [S.P.period * (S.X^9*m^2)] unfold [bank]
+      _ ≤ _ := by cash [width * (S.X^9*m^2)] unfold [bank]
   · rw [Strip.lin,mul_assoc (q.ℓ*q.m)]
     calc
       _ ≤ (q.ℓ*q.m) * (10^12 * (20 / S.X^4)) :=
-          mul_le_mul_of_nonneg_left (g.coeff q hb a hc) (by cash [q.pos])
-      _ ≤ (S.P.period*(m*2)) * (10^12 * (20 / S.X^4)) :=
+          mul_le_mul_of_nonneg_left (g.coeff q hb hc) (by cash [q.pos])
+      _ ≤ (width*(m*2)) * (10^12 * (20 / S.X^4)) :=
           mul_le_mul_of_nonneg_right (by cash) (by cash)
       _ = _ := by ring
 
@@ -146,20 +145,19 @@ theorem cell (C : Cell) (t m) (hm : C.m ≤ m) :
       (10^14 * d.N * S.X^9 * m^2 + 2 * 10^12 * (20 / S.X^4) * m)
         + exp (3*S.X) * (20 ^ 2 / exp (100*S.X)) := by
   refine (Finset.sum_le_sum (fun u _ => g.unit (C.strip S t u)
-    (C.strip_short ..) (C.strip_bank ..) m (le_trans (C.strip_amp ..) (by cash))
-    C.a.2 (C.strip_C ..))).trans ?_
+    (C.strip_bank ..) m (le_trans (C.strip_amp ..) (by cash))
+    (C.strip_C ..))).trans ?_
   rw [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,mul_add]
-  have hn : Fintype.card (C.Tiles S) ≤ S.P.n + 1 := Tile.card
+  have hn : Fintype.card C.Tiles ≤ 2 := Tile.card
   have hx := S.big
   apply add_le_add
   · rw [← mul_assoc]
     have hm' : 0 ≤ m := by cash [C.pos]
     have hx' : 0 < S.X := by cash
     exact mul_le_of_le_one_left (by positivity)
-      (by cash [Tile.nper S.P,S.P.period_le,S.P.period_pos] unfold [width])
+      (by cash [hn] unfold [width])
   · apply mul_le_mul_of_nonneg_right _ (by positivity)
-    rw [show 3*S.X = S.X + 2*S.X by cash,exp_add]
-    cash [add_one_le_exp S.X,S.count,S.P.n_real]
+    cash [add_one_le_exp (3*S.X),hn]
 
 end Regime
 end Scene

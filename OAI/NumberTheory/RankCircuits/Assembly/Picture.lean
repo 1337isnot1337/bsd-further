@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Tiles
@@ -43,7 +44,7 @@ def On (i j : I) (h : Bool) : Prop :=
 
 open Classical
 
-abbrev Page (i : I) := (P.C i).Tiles P.S
+abbrev Page (i : I) := (P.C i).Tiles
 
 abbrev StripIdx := Σ i, P.Page i
 

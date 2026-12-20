@@ -23,7 +23,7 @@ private theorem layout (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R K)
     (hp : e.p ∈ A) (hl : 100 * (U+1) < logp e.p)
     (ha : e.Accurate d θ S.X U)
     (he : e.ζ = 1) :
-    LayoutBound A θ S.P S.X U D c e.gap := by
+    LayoutBound A θ S.X U D c e.gap := by
   refine ⟨R, ?_⟩
   intro n x hx sep t a
   let m : ℝ := 20 / (n+1)
@@ -64,7 +64,7 @@ private theorem layout (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R K)
 
 theorem Scenario.deliver (hs : Scenario G K S d U D c) (hr : 0 < r)
     (hk : 1 ≤ K) (b : Budget G R K) :
-    CellBound A θ S.P S.X U D c := by
+    CellBound A θ S.X U D c := by
   let a := 1 / exp (U/2+12*S.X)
   have hp : 0 < a := by unfold a; positivity
   refine ⟨max (100*(U+1)) (U/2+12*S.X), a^2, by positivity, ?_⟩
@@ -107,15 +107,15 @@ theorem Budgets.deliver (b : Budgets A θ r) (hr : 0 < r)
   obtain ⟨g,hg⟩ := Gear.choose hr hr'
   obtain ⟨T,k,hk',hb⟩ := b g
   refine ⟨max c 0,le_max_left _ _,?_⟩
-  filter_upwards [eventually_ge_atTop (threshold g k)] with X h P hp hl hn
+  filter_upwards [eventually_ge_atTop (threshold g k)] with X h
   obtain ⟨hx₂,hx⟩ := max_le_iff.mp h
   have hx₁ : 1 ≤ X := by cash
-  let S : Scene := ⟨X,hx₁,P,hp,by rw [hn]; push_cast; exact one_le_exp (by cash)⟩
+  let S : Scene := ⟨X,hx₁⟩
   have hn : (S.recipe.N : ℝ) ≤ X^13 := by
     change (⌈X^12⌉₊ : ℝ) ≤ _
     cash [one_le_pow₀ (n:=12) hx₁]
   have hs : Scenario g k S S.recipe (X^90) (X^24) (max c 0) := by
-    refine ⟨⟨rfl,hn,rfl,Nat.le_ceil _,hl⟩,le_rfl,?_,le_max_right _ _,hg.le,hx⟩
+    refine ⟨⟨rfl,hn,rfl,Nat.le_ceil _⟩,le_rfl,?_,le_max_right _ _,hg.le,hx⟩
     change (S.recipe.N : ℝ) * X^10 ≤ _
     exact (mul_le_mul_of_nonneg_right hn (by cash)).trans
       (by rw [←pow_add]; exact pow_le_pow_right₀ hx₁ (by decide))

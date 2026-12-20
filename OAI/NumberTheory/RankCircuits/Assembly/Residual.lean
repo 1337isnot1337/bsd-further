@@ -66,7 +66,7 @@ variable {θ} (R : Tracks A θ)
 
 def cellFee (F G : Cell) :=
   F.m * G.m *
-    P.S.P.cellScore P.S.X R F.x G.x (F.σ*G.σ) P.t (F.a,G.a) +
+    Palette.cellScore P.S.X R F.x G.x (F.σ*G.σ) P.t (F.a,G.a) +
     (F.moment P.S (-1/2)*G.moment P.S (1/2) + G.moment P.S (-1/2)*F.moment P.S (1/2))
 
 def bill (i j : I) :=
@@ -85,7 +85,7 @@ theorem reward :
   let G := P.C j
   let arcPay (p : PPIdx) :=
     F.m * G.m *
-      (weight p * P.S.P.reward P.S.X R p F.x G.x (F.σ * G.σ) P.t (F.a,G.a))
+      (weight p * Palette.reward P.S.X R p F.x G.x (F.σ * G.σ) P.t (F.a,G.a))
   refine Eq.trans (b := ∑ p ∈ P.arc i j h, arcPay p) ?_ ?_
   · rw [← Finset.sum_attach _ arcPay]
     refine Finset.sum_congr (by ext; simp) fun p _ => ?_
@@ -99,7 +99,7 @@ theorem reward :
 
 def pair (i j : I) :=
   (P.C i).m * (P.C j).m *
-    P.S.P.sortedScore P.S.X R P.e.ζ P.e.gap
+    Palette.sortedScore P.S.X R P.e.ζ P.e.gap
       (P.C i).x (P.C j).x ((P.C i).σ*(P.C j).σ) P.t ((P.C i).a,(P.C j).a)
 
 omit [Fintype I] in
