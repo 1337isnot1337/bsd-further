@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import OAI.NumberTheory.RankCircuits.Cash.L.Box
@@ -373,7 +374,8 @@ structure BaseState where
   heat : Heat := {}
   learned : List Learned := []
 
-def runTier (start : BaseState) (depth limit : Nat) :
+def runTier (start : BaseState) (depth limit : Nat)
+    (pick : DB → Node → Heat → Work (Option (Nat × Nat)) := choice) :
     Register (Except Cert (BaseState × Unsolved)) := do
   let mut s := start.root
   let mut heat := start.heat
@@ -396,7 +398,7 @@ def runTier (start : BaseState) (depth limit : Nat) :
         ls := lemmaPf :: ls
         heat := heat'
     | .ok _ =>
-      let cut ← choice (← get) t heat
+      let cut ← pick (← get) t heat
       if cut.isNone || t.level >= depth || choices >= limit then
         trace[lcash] "paused ({choices} splits, model {cut.isNone})"
         return .ok (⟨stack[0]?.getD t, heat, ls⟩, ⟨t, cut.isSome⟩)
