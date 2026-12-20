@@ -125,6 +125,34 @@ python3 -B tame-bockstein.py
 
 The [height calculation](tame-bockstein.py) uses [the 9,591 witnesses](prime-selmer.csv). It compares rational denominators and the finite section formula for the eight rows with auxiliary prime at most 103. It then checks the leading scalar at every row. For a quicker test pass `--limit 500 --direct 0` to the height calculation and `--skip-paths` to the Smith tests. The full checks use the cohomological comparisons as proposed mathematical inputs.
 
+### Higher powers of 11 and the ordinary coefficient
+
+Use Python 3.11 or newer with assertions enabled, cypari2 and a C++17 compiler supporting 128-bit integers. The [strict point lattice](../notes/tame-border.md), [two finite Tate pairings](../notes/tame-blocks.md), [higher moments](../notes/tame-precision.md) and [ordinary computation](../notes/tame-ordinary.md) all use the connected real period convention. From this directory run the following in Bash.
+
+```bash
+(
+  set -e
+  build=$(mktemp -d)
+  trap 'rm -f "$build"/tame-{border,precision,ordinary} && rmdir "$build"' EXIT
+  for name in border precision ordinary
+  do
+    g++ -std=c++17 -O3 -Wall -Wextra -Wpedantic \
+      -fsanitize=undefined -fno-sanitize-recover=all \
+      "tame-$name.cc" -o "$build/tame-$name"
+  done
+  python3 -B tame-border.py --program "$build/tame-border"
+  python3 -B tame-blocks.py
+  python3 -B tame-precision.py --program "$build/tame-precision"
+  python3 -B tame-sigma.py --pari
+  python3 -B tame-splitting.py
+  python3 -B tame-ordinary.py --program "$build/tame-ordinary" --depth 4
+  # Optional, can take hours
+  # python3 -B tame-precision.py --program "$build/tame-precision" --first 8 --last 9
+)
+```
+
+Omit the `--program` arguments for quick checks against the recorded values. The [ordinary data](tame-ordinary.txt) contain 180 moments, checked also by independent direct sums. The standard-library [height calculation](tame-sigma.py) can run without `--pari`. The [separate coefficient check](tame-splitting.py) computes the ordinary slope without a Frobenius matrix. The optional PARI comparison tests the short equation and ten coordinate changes, including the discrepancy seen with PARI 2.19.1 and explained in [the height note](../notes/tame-sigma.md).
+
 ## Norms and the degree-nine field of conductor 19
 
 From this directory, run Python 3.10 or later with assertions enabled. The first program recomputes both half sums for the twist by 4937 from [the real period table](cassels-period-table.txt). The second checks the local data, recorded signed sums, determinants and valuations for [the auxiliary CM extensions](../notes/tame-hilbert.md).
