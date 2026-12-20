@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.TraSpot
@@ -183,15 +184,6 @@ lemma charge_left (a : Tra (rad d)) (s : ℝ) (b : Tra (hR.dir d)) :
   rw [dil_slide ht.le, slide_sun hR hd, pair_slide, add_div, mul_assoc,
     mul_div_cancel_left₀ _ ht.ne']
 
-lemma charge_right (a : Tra (rad d)) (b : Tra (hR.dir d)) (s : ℝ) :
-    charge (sun hR d) a (slide b s) = charge (sun hR d) a b + s * longitude a := by
-  have g := solar_sun hR hd
-  apply tendsto_nhds_unique_of_eventuallyEq (g.tendsto_pair ..) ((g.tendsto_pair ..).add_const _)
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-  rw [pair_comm, pair_slide, pair_comm, longitude_of_sun hR hd, add_div]
-  unfold longitude
-  rw [pair_dil_left ht.le, mul_left_comm s, mul_div_cancel_left₀ _ ht.ne']
-
 end
 
 lemma axial [AxialCone X] [Axial Y] {R : X → Y} (hR : AxialSolar R)
@@ -213,22 +205,12 @@ end Spot
 open Spot
 
 lemma sunTheory (X Y : Type*) [Cone X] [Cat Y] : SunTheory X Y where
-  gain_le := fun hR => gain hR
-  fee_nonneg := fun hR => fee_pos hR
-  fee_mono := fun hR => fee_inc hR
-  lit_dil := fun hR => fun hx => lit_scale hR hx
-  lit_zero := fun hR => lit_origin hR
-  lit_self := fun hR => lit_d hR
-  tendsto_fee := fun hR => fun hx => limit_fee hR hx
   corr_nonneg := fun hR => fun hx => corr_pos hR hx
-  lim_sun := fun hR => fun hx => fun _ => lim_dil hR hx _
   tendsto_charge := fun hR => fun hx => fun hz => charge_rebase hR hx hz
-  isSolar_sun := fun hR => fun hd => solar_sun hR hd
   lim_sun_dense := fun hR => fun hd => lim_dense hR hd
   sun_slide := fun hR => fun hd => slide_sun hR hd
   longitude_sun := fun hR => fun hd => longitude_of_sun hR hd
   charge_sun_slide := fun hR => fun hd => charge_left hR hd
-  charge_sun_slide_right := fun hR => fun hd => charge_right hR hd
 
 end Tra
 
@@ -236,7 +218,6 @@ theorem transverseAPI : TransverseAPI where
   longitude := Tra.longitudeTheory
   solar := Tra.sunTheory
   axialSolar_sun := fun hR => fun hd => Tra.Spot.axial hR hd
-  slide_eq_cadd := Tra.slide_cone
   tendsto_pair_tra := Tra.tendsto_pair_proj
 
 end OAI.NumberTheory.HeckeWeil.AR

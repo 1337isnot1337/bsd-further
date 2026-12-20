@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Flags
@@ -19,8 +20,7 @@ def specialize {X : Type*} [Flags X] {Y : Type*}
 
 universe u v
 
-/-- Arithmetic data with flag presentation of generic. See `ArithReg`
-for passage to `Register`. -/
+/-- Arithmetic data with a flag presentation of the generic space. -/
 structure Arith {ι : Type v} (ν : ι → ℝ) where
   X : Type u
   Y : ι → Type u
