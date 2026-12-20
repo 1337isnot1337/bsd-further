@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Arrow
 
@@ -105,13 +106,6 @@ theorem len_map_eq {x} : len (r.map x) = len x ↔ Disjoint x r.ker := by
 theorem len_map_eq_of_le {x y} (h : x ≤ y) (hy : len (r.map y) = len y) :
     len (r.map x) = len x :=
   r.len_map_eq.mpr ((r.len_map_eq.mp hy).mono_left h)
-
-/-- If map loses no length on z, reflects order inside z. -/
-theorem map_le_iff_of_le {z x y} (h : len (r.map z) = len z) (hx : x ≤ z) (hy : y ≤ z) :
-    r.map x ≤ r.map y ↔ x ≤ y := by
-  refine ⟨fun hmap => sup_eq_right.mp (eq_of_len_eq le_sup_right ?_).symm, fun h => r.map_mono h⟩
-  rw [← r.len_map_eq_of_le hy h, ← r.len_map_eq_of_le (sup_le hx hy) h, r.map_sup,
-    sup_eq_right.mpr hmap]
 
 theorem map_congr {r r' : Pull L L'} (h : ∀ x, r.map x = r'.map x) (y) :
     r.comap y = r'.comap y :=

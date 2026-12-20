@@ -55,11 +55,6 @@ theorem equiv_weave_nd :
   · exact fun _ _ => (equiv_weave_nowe hs i hi X Y _).ge
   · exact fun _ _ => (equiv_weave_nowe hs i hi Y X _).ge
 
-theorem equiv_weave_nd₁ :
-    (z.weave s (i.move X)).nd₁ (z.weave s (i.move Y)) =
-      (z.weave s X).nd₁ (z.weave s Y) := by
-  exact congrArg₂ (·+·) (equiv_weave_nowe hs i hi X Y 0) (equiv_weave_nowe hs i hi Y X 0)
-
 theorem equiv_weave_ntr :
     (z.weave s (i.move X)).ntr = (z.weave s X).ntr := by
   rw [Flag.ntr_eq,Flag.ntr_eq]

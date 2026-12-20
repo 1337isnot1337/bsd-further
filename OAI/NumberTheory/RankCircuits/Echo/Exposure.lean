@@ -102,11 +102,6 @@ theorem panelBar_toBar :
     (u.panelBar ha).comp ((z.Vy r.w r.p).toBar a) = r.panel z := by
   ext; simp [panelBar]
 
-theorem panelBar_surj : (u.panelBar ha).Surjective := by
-  apply epi_outer (f := (z.Vy r.w r.p).toBar a)
-  rw [u.panelBar_toBar ha]
-  exact r.panel_surj z
-
 end OK
 
 namespace Fits
@@ -152,10 +147,6 @@ theorem plate_over (F G) : (r.plate z F).over (r.plate z G) ≤ r.depth z * F.ov
   layer t
   rw [u.cut_plate, u.cut_plate]
   exact u.plateCut_leak _ _
-
-theorem plate_d₁ (F G) : (r.plate z F).d₁ (r.plate z G) ≤ r.depth z * F.d₁ G := by
-  rw [Obj.Flag.d₁, Obj.Flag.d₁, mul_add]
-  exact add_le_add (u.plate_over ..) (u.plate_over ..)
 
 end OK
 

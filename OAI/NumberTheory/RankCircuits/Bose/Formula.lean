@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Represent
@@ -110,19 +111,6 @@ theorem thermal_formula {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
       thermal p σ T r F = ∫ k, gain r F k ∂ν E T :=
   let ⟨hi,ht⟩ := (Air.const p σ h).formula hp tendsto_const_nhds hf
   ⟨hi,tendsto_nhds_unique tendsto_const_nhds ht⟩
-
-/-- Model value, on Euclidean space at unit temperature. -/
-theorem model_formula {W : Finset E → ℝ} {v : AbsoluteValue K ℝ}
-    (p : Price W v) (h : ∀ x y, p.d x y = dist x y)
-    {r F} (hf : Good r F) :
-    model p r F = (↑(∫ k, gain r F k ∂ν E 1) : EReal) := by
-  rw [← (thermal_formula p id h hf zero_lt_one).2,
-    coe_thermal _ hf _ zero_lt_one]
-  have e : billPair (id : E → E) 1 = id := by
-    funext p
-    simp [billPair]
-  rw [e, Finset.image_id]
-  rfl
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 lemma gain_le_iff (r : Pair E) (F : Finset (Pair E)) (k : E) (s : ℝ) :

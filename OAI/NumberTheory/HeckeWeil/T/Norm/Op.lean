@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Norm.Scalar
 
@@ -113,12 +114,6 @@ lemma cold_feeOp {A : Matrix Y X K} (h : A ≠ 0) : (cold K).feeOp A = 0 := by
 
 lemma feeOp_one [DecidableEq X] : C.feeOp (1 : Matrix X X K) ≤ 0 :=
   (C.feeOp_le ..).mpr (by simp)
-
-lemma feeOp_mul {I : Type} [Fintype I] (B : Matrix Y I K) (A : Matrix I X K) :
-    C.feeOp (B * A) ≤ C.feeOp A + C.feeOp B := by
-  refine (C.feeOp_le ..).mpr fun T => ?_
-  rw [mul_mv, ← add_assoc]
-  exact (C.mass_mv B _).trans (add_le_add (C.mass_mv A _) le_rfl)
 
 /-- One nonzero per column ⇒ operator cost bounded by maximum row mass. -/
 lemma feeOp_rows {A : Matrix Y X K} (h : ∀ i j x, A i x ≠ 0 → A j x ≠ 0 → i = j)

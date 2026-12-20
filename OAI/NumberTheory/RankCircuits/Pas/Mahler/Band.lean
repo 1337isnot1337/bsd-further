@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Matrix
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
@@ -84,23 +85,6 @@ end
 
 section
 variable [Ring R] [DecidableEq ι]
-
-/--
-Rank defect formulation convenient even over noncommutative rings:
-an interpolation commutator with multiplier degree `< d` kills the first
-`m+1-d` Newton columns.
--/
-lemma interp_comm_col {f : ℤ → R} (hf : IsMahler d f) (z : ι → ℤ) (i : ι)
-    (j : Fin m) (h : j.val + d ≤ m) :
-    ((icast R (interpM m z) * diagonal (fun a : Fin m => f a) -
-      diagonal (fun a => f (z a)) * icast R (interpM m z)) *
-      icast R (pasM m)) i j = 0 := by
-  rw [Matrix.sub_mul, Matrix.sub_apply, sub_eq_zero, Matrix.mul_assoc, Matrix.mul_assoc,
-    ← icast_mul, interpM_mul_pasM, diagonal_mul, Matrix.mul_apply]
-  simp only [diagonal_mul]
-  have hg : IsMahler m (fun x => f x * ((Ring.choose x j : ℤ) : R)) :=
-    (hf.mul ((isMahler_choose j).cast R)).mono (by omega)
-  exact hg.interp_mul (z i)
 
 end
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsWt
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Mat
@@ -111,10 +112,6 @@ theorem comap_cols_box (h : f :ₒ X ⟶ Y) (U : ι → C.Cut) :
     (f.cols ι).comap ((Y.colsStack ι).box U) = (X.colsStack ι).box (fun i => f.comap (U i)) := by
   rw [cols_eq ι h]
   exact Stack.comap_diag_box _ _ (f := fun _ => f) (fun _ => h) U
-
-theorem im_cols (f : C.Arr) :
-    (f.cols ι).im = (f.tgt.colsStack ι).box (fun _ => f.im) :=
-  (f.src.colsStack ι).im_diag (f.tgt.colsStack ι) (f := fun _ => f) (fun _ => ⟨rfl,rfl⟩)
 
 theorem ker_cols (f : C.Arr) :
     (f.cols ι).ker = (f.src.colsStack ι).box (fun _ => f.ker) :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Weight
 
@@ -57,10 +58,6 @@ theorem ker_zero {U : C.Zone A} (hu : w U = 0) (f : kx.Arr A B) :
 
 theorem prod_zero {U : C.Zone A} {V : C.Zone B} (hu : w U = 0) (hv : w V = 0) :
     w (U.prod V) = 0 := by rw [hw.prod,hu,hv,add_zero]
-
-theorem whereIn_zero {U : C.Zone A} {V : C.Zone B} (hu : w U = 0) (hv : w V = 0)
-    (f : kx.Arr A B) : w (U.whereIn f V) = 0 :=
-  (hw.nonneg _).antisymm' ((hw.whereIn_le ..).trans_eq (by rw [hu,hv,add_zero]))
 
 theorem inf_zero {U V : C.Zone A} (hu : w U = 0) (hv : w V = 0) : w (U ⊓ V) = 0 :=
   (hw.nonneg _).antisymm' ((hw.inf_le ..).trans_eq (by rw [hu,hv,add_zero]))

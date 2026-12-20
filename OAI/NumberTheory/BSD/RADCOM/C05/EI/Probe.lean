@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
@@ -229,10 +230,6 @@ theorem bonus_swap (g h X Y : Form v) : g.bonus h X Y = X.bonus Y g h := by
   refine Finset.sum_congr rfl fun i _ => congrArg (B.κ i * ·) ?_
   rw [Matrix.trace_mul_comm]
   simp only [Matrix.mul_assoc]
-
-theorem Q_swap (g h X Y : Form v) : g.Q h X Y = X.Q Y g h := by
-  rw [Q_eq, Q_eq, bonus_swap, X.dot_comm, Y.dot_comm, X.dot_comm, Y.dot_comm]
-  rw [mul_comm (h.dot X)]
 
 end Form
 end OAI.NumberTheory.BSD.RADCOM.Energy

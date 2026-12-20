@@ -140,14 +140,6 @@ theorem eval_arrow_self (x : n → ℝ) (t : ℝ) :
     (p.arrow x t).eval x = exp t * p.eval x := by
   rw [eval, mulVec_arrow_self, dotProduct_smul]; rfl
 
-theorem arrow_smul {c : ℝ} (hc : c ≠ 0) (x : n → ℝ) (t : ℝ) :
-    p.arrow (c • x) t = p.arrow x t := by
-  apply ext_eval
-  intro y
-  rw [eval_arrow, eval_arrow, eval_smul, mulVec_smul, dotProduct_smul, smul_eq_mul]
-  simp only [div_eq_mul_inv, mul_inv]
-  field_simp
-
 end
 
 theorem arrow_diagE (u : n → ℝ) (i : n) (t : ℝ) :
@@ -192,9 +184,6 @@ theorem dsq_arrow (hx : x ≠ 0) (s t : ℝ) :
 theorem dist_arrow (hx : x ≠ 0) (s t : ℝ) :
     dist (p.arrow x s) (p.arrow x t) = |t-s| := by
   rw [dist_eq, dsq_arrow p hx, Real.sqrt_sq_eq_abs]
-
-theorem dist_arrow_right (hx : x ≠ 0) (t : ℝ) :
-    dist p (p.arrow x t) = |t| := by simpa using p.dist_arrow hx 0 t
 
 open Filter Topology
 

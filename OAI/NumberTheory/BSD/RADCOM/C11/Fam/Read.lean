@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Maps
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.Coeff
@@ -124,11 +125,6 @@ theorem unit_readVal_iff (hs : P.LFrame L s) (ht : P.LFrame M t) (hf : f ∈ (M-
     IsUnit (P.readVal s t f) ↔ IsUnit (P.y.comap f) := by
   rw [← Spec.isUnit_coord_iff k, P.coord_readVal hs ht hf]
   simp [ht.inv.unit, hs.unit]
-
-theorem readVal_change_unit (hs : P.LFrame L s) (ht : P.LFrame L t) :
-    IsUnit (P.readVal s t 1) := by
-  rw [P.unit_readVal_iff hs ht (by rw [sub_self]; exact Line.one_mem), map_one]
-  exact isUnit_one
 
 theorem readVal_prod {L' M' : Line X} {s' t' : P.aff.Fn}
     (hs : P.LFrame L s) (ht : P.LFrame M t) (hs' : P.LFrame L' s') (ht' : P.LFrame M' t')

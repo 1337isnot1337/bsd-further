@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Gallery
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
@@ -69,10 +70,6 @@ theorem valid_joint (R : Type) [Fintype R] [Nonempty R] :
 theorem eval_sup_finset {ι : Type*} (t : Finset ι) (f : ι → g.Tpl C y) :
     g.eval y (t.sup f) = t.sup (fun i => g.eval y (f i)) :=
   Finset.apply_sup_eq_sup_comp _ (g.eval_sup y) (g.eval_bot y)
-
-theorem eval_inf' {ι : Type*} {t : Finset ι} (ht : t.Nonempty) (f : ι → g.Tpl C y) :
-    g.eval y (t.inf' ht f) = t.inf' ht (fun i => g.eval y (f i)) :=
-  Finset.apply_inf'_eq_inf'_comp ht _ (g.eval_inf y)
 
 theorem ends_mix {Λ : Type} [Fintype Λ] (e : Λ → Ends (g.Tpl C y)) :
     g.ends y (.mix e) = .mix (fun i => g.ends y (e i)) :=

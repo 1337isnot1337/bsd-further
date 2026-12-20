@@ -90,15 +90,6 @@ lemma Product.boxQuotmodel
 
 variable [C.Coker]
 
-lemma Product.crossCut_quot
-    (p : H.Product F G) (q : K.Product (F.quot X) (G.quot Y))
-    (df : Domain F.supp F.dom) (dg : Domain G.supp G.dom)
-    (hh : H.Ex) (hk : K.Ex) (hx : F.Stable X) (hy : G.Stable Y) :
-    H.BoxQuotmodel F.dom G.dom (H.crossCut F G X Y)
-      (fun u v => (F.obj u).cross (G.obj v) (X u) (Y v))
-      K (H.jointMap K F G (F.quot X) (G.quot Y) (F.proj X) (G.proj Y)) :=
-  p.boxQuotmodel q df dg hh hk hx.quotmodel hy.quotmodel
-
 lemma Product.cylR_quot
     (p : H.Product F G) (q : K.Product (F.quot X) G)
     (df : Domain F.supp F.dom) (dg : Domain G.supp G.dom)

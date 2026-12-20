@@ -53,10 +53,6 @@ lemma blade_apply (A : s.Op i R) (x y : s.idx) :
       if x.1 = y.1 ∧ ∀ j, j ≠ i → x.2 j = y.2 j then A (x.2 i) (y.2 i) else 0 := by
   simp [blade, prod_update, Matrix.one_apply, Finset.prod_ite_zero, ite_and]
 
-lemma blade_smul (a : R) (A : s.Op i R) :
-    s.blade i (a • A) = a • s.blade i A := by
-  ext; simp only [blade_apply, Matrix.smul_apply]; split <;> simp
-
 lemma prod_blade_entry (J : s.Ops R) (A : s.Op i R) (x y : s.idx) (z : R)
     (h : (J i * A) (x.2 i) (y.2 i) = z * J i (x.2 i) (y.2 i)) :
     (s.prod J * s.blade i A) x y = z * s.prod J x y := by

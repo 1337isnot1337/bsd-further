@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Continuous
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Envelope.Extract
@@ -58,8 +59,6 @@ open Schanuel.TensorPrice (Obj Raw)
 open OAI.NumberTheory.ExtendedRiemannHypothesis.Envelope
 
 lemma normOut_zero (w) : normOut w 0 = 1 := by simp [normOut]
-
-lemma normOut_bot (w) : normOut w ⊥ = 0 := by simp [normOut]
 
 lemma normOut_nsmul (w) (n : ℕ) (x) : normOut w (n • x) = normOut w x ^ n := by
   induction n with

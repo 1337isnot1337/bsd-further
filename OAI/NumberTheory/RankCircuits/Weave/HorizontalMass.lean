@@ -52,11 +52,6 @@ theorem radMass_weave_over :
   rw [Flag.over_eq,mul_sub,z.arcFlags_sup hs sub.le,z.weave_sup]
   trop
 
-theorem radMass_weave_d₁ :
-    s.RadMass g (fun v => z.weftRate v * (z.weaveArc s v X).d₁ (z.weaveArc s v Y)) := by
-  simp only [Flag.d₁,mul_add]
-  exact (z.radMass_weave_over hs w x y hx hy).add (z.radMass_weave_over hs w y x hy hx)
-
 theorem radMass_weave_owe {t : z.G.R} (m : g.Mod t) :
     s.RadMass g (fun v => z.weftRate v * (z.weaveArc s v X).owe (z.weaveArc s v Y) t) := by
   refine (z.radMass_weave_over hs w (x.shift t t.mod) y (hx.shift m) hy).congr ?_

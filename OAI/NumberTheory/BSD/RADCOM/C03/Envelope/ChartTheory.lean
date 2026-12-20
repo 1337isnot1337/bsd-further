@@ -63,11 +63,6 @@ theorem chart_integral_iff :
   ⟨W.tautological.integral,
    fun h => (W.tautological.integral_iff h.left h.right).mp h⟩
 
-theorem chart_rational_iff :
-    W.chart.Rational A B g ↔ W.Rational A B g :=
-  ⟨W.tautological.rational,
-   fun h => (W.tautological.rational_iff h.left h.right).mp h⟩
-
 theorem chart_tight_iff :
     W.chart.Tight A B g ↔ W.Integral A B g ∧ W.Saturated B (W.lift A B g).im :=
   ⟨fun h => (W.tautological.tight_iff h.ok_src h.ok_tgt).mp h,

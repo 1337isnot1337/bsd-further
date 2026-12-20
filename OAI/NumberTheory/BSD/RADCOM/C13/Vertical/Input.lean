@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Vertical.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
@@ -82,11 +83,6 @@ lemma oldHom (ha : A ∈ I.left) (ha' : A' ∈ I.left) (hs : s ∈ T.H (A'-A)) :
     rw [Pen.src_map, Pen.tgt_map, I.actions.obj ha, I.actions.obj ha'] at h
     exact h
   proj B w _ hm := I.masks.proj_map ha ha' hs B w hm
-
-lemma V₀_map (A A' : HMat ℕ) (s : T.A) (B w) :
-    (I.V₀ B w).map A A' s =
-      I.i.g.arr (W.η.arr (I.oldMap A A' s (.slot B w))) :=
-  rfl
 
 lemma J_ex : I.J.gen.Ex :=
   I.valid.neutral.toEx.pushT _

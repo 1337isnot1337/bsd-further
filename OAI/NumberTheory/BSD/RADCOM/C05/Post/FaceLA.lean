@@ -206,56 +206,5 @@ theorem IsFace.replace (h : D.IsFace (insert p F)) (hp : p ∉ F)
   have hv : ¬q.v.RowLE F.cost.mat := by rw [e]; exact h.not_rowLE_of_insert hp
   exact ⟨h.of_insert.notMem hv, h.of_insert.addWall hq ht hv⟩
 
-/-- Forward propagation to all refinements by adding and shrinking.
-One can include “`H.Refines F`” in the predicate if needed. -/
-theorem IsFace.refines_induction (h : D.IsFace F) (g : D.IsFace G)
-    (le : G.Refines F) {P : Face → Prop}
-    (base : P F)
-    (add : ∀ {H p}, p ∉ H → D.IsFace (insert p H) → G.Refines (insert p H) →
-      P H → P (insert p H))
-    (shrink : ∀ {H p q}, p ∉ H → q ∉ H → D.IsFace (insert p H) →
-      D.IsFace (insert q H) → q.Thinner p → G.Refines (insert q H) →
-      P (insert p H) → P (insert q H)) : P G := by
-  induction hm : (G \ F).card using Nat.strong_induction_on generalizing F with
-  | h n ih =>
-    have dec {H : Face} (lt : G \ H ⊂ G \ F) (hH : D.IsFace H)
-        (le' : G.Refines H) (a : P H) : P G :=
-      ih _ ((Finset.card_lt_card lt).trans_eq hm) hH le' a rfl
-    by_cases sub : F ⊆ G
-    · by_cases sup : G ⊆ F
-      · rwa [Finset.Subset.antisymm sup sub]
-      obtain ⟨p, hp, ne⟩ := Finset.not_subset.mp sup
-      have sub' := Finset.insert_subset hp sub
-      have ref := Face.Refines.of_subset sub'
-      have valid := g.subset sub'
-      refine dec ?_ valid ref (add ne valid ref base)
-      constructor
-      · exact Finset.sdiff_subset_sdiff (by rfl) (Finset.subset_insert ..)
-      · intro z
-        exact (Finset.mem_sdiff.mp (z (Finset.mem_sdiff.mpr ⟨hp, ne⟩))).2
-          (Finset.mem_insert_self ..)
-    obtain ⟨p, hp, missing⟩ := Finset.not_subset.mp sub
-    obtain ⟨q, hq, thin⟩ := le hp
-    let H := F.erase p
-    have e : insert p H = F := Finset.insert_erase hp
-    have pn : p ∉ H := Finset.notMem_erase _ _
-    have old : D.IsFace (insert p H) := e.symm ▸ h
-    obtain ⟨qn, valid⟩ := old.replace pn (g.step hq) (g.pos hq) thin.1
-    have ref : G.Refines (insert q H) := by
-      intro r hr
-      rcases Finset.mem_insert.mp hr with rfl|hr
-      · exact ⟨_, hq, .refl _⟩
-      exact le ((Finset.erase_subset ..) hr)
-    refine dec ?_ valid ref (shrink pn qn old valid thin ref (by rwa [e]))
-    constructor
-    · intro r hr
-      obtain ⟨rm, rn⟩ := Finset.mem_sdiff.mp hr
-      exact Finset.mem_sdiff.mpr ⟨rm, fun rf => rn (Finset.mem_insert_of_mem
-        (Finset.mem_erase.mpr ⟨by rintro rfl; contradiction, rf⟩))⟩
-    · intro z
-      have nf : q ∉ F := fun qf => missing (h.eq_of_v_eq qf hp thin.1 ▸ hq)
-      exact (Finset.mem_sdiff.mp (z (Finset.mem_sdiff.mpr ⟨hq, nf⟩))).2
-        (Finset.mem_insert_self ..)
-
 end WallDom
 end OAI.NumberTheory.BSD.RADCOM

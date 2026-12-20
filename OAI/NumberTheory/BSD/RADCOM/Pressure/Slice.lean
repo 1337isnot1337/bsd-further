@@ -160,14 +160,6 @@ lemma H_post (t : ℝ) :
     restrict_Icc_full] at e
   exact e
 
-lemma pull_lo_post (t : ℝ) :
-    (W.η.arr (W.proj A x)).comap ((W.D (W.post A x)).lo t) =
-      ((W.D A).restrict (x ≤ ·)).lo t := by
-  have e := hx.postSlice.pull_lo t
-  rw [obj_postSlice, host_postSlice, hx.eta_lo_postSlice, hx.eta_hi_postSlice,
-    hx.eta_pull_postSlice, restrict_Icc_full] at e
-  exact e
-
 section
 variable (hy : W.Reg A y) (l : x ≤ y)
 include hy l
@@ -177,13 +169,6 @@ lemma H_cell (t : ℝ) :
       ((W.D A).restrict (· ∈ Icc x y)).H t -
         (W.D A).score t x := by
   have e := (hx.slice hy l).H t
-  rw [obj_slice, host_slice, hx.eta_lo_slice hy l, hx.eta_hi_slice hy l] at e
-  exact e
-
-lemma pull_lo_cell (t : ℝ) :
-    (W.η.slice (W.slice A x y)).pull ((W.D (W.cell A x y)).lo t) =
-      ((W.D A).restrict (· ∈ Icc x y)).lo t := by
-  have e := (hx.slice hy l).pull_lo t
   rw [obj_slice, host_slice, hx.eta_lo_slice hy l, hx.eta_hi_slice hy l] at e
   exact e
 

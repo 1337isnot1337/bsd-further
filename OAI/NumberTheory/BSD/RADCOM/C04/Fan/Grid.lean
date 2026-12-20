@@ -254,11 +254,6 @@ theorem rank_grid (n c) :
     nsmul_eq_mul, ← ncard_eq_toFinset_card, frac, div_eq_mul_inv,
     div_eq_mul_inv, mul_left_comm]
 
-theorem rank_sup_grid (hu : FamStable lo hi I a P u) (n c) :
-    r hi - r (u ⊔ ker lo hi a P I n c) = (r hi - r u) * frac c := by
-  rw [← h.grid_upper hu]
-  exact (h.upper hu).rank_grid (hr.above hu.mem) n c
-
 theorem gap_grid (hu : FamStable lo hi I a P u) (n c) :
     rankGap r u (ker lo hi a P I n c) = (r u - r lo) * frac c := by
   rw [rankGap, ← h.grid_lower hu]

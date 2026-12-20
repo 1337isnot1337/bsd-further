@@ -31,9 +31,6 @@ theorem cast_mono {U V : Term s P A} (h : U ≤ V) (e : A = B) :
 theorem cast_inf (U V : Term s P A) (e : A = B) :
     (U ⊓ V).cast e = U.cast e ⊓ V.cast e := by cases e; rfl
 
-theorem cast_eq_iff {U : Term s P A} {V : Term s P B} (e : A = B) :
-    U.cast e = V ↔ U = V.cast e.symm := by cases e; rfl
-
 theorem amp_cast (U : Term s P A) (e : A = B) (C : s.N.Ob) :
     (U.cast e).amp C = (U.amp C).cast (by rw [e]) := rfl
 

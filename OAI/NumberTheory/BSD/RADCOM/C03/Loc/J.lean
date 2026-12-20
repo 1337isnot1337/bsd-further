@@ -124,12 +124,6 @@ theorem J_shift_right (b : v.Lat A B) (t) :
 theorem J_shift (t) : v.J A (v.shift t A) X = t * len X := by
   rw [x.J_shift_right (v.lat_refl x.bundle), x.J_self, zero_add]
 
-theorem J_gap_le (b : v.Lat A B) (c : v.Lat A C) :
-    v.weight * (v.J A B X - v.J A C X) ≤ W.formGap B C := by
-  obtain ⟨l,u,b,c⟩ := b.common c
-  rw [mul_sub, x.J_gap b, x.J_gap c]
-  linarith only [((x.hi_panel b.le).comm_left b.hi).gap_triangle (b.hi.comm_left c.hi)]
-
 theorem J_sub_le (y : v.Dom A Y) (b : v.Bound l u A B) :
     v.J A B X - v.J A B Y ≤ u * gap X Y - l * gap Y X := by
   apply (mul_le_mul_iff_right₀ v.pos).mp

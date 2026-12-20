@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Width
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Ren.Defs
@@ -116,11 +117,6 @@ private lemma color_swap {a b} (h : color a = color b) (i) :
   rw [Equiv.swap_apply_def]
   split_ifs <;> simp_all
 
-
-lemma color_perm (h : e.shape = f.shape) (i) : color (e.perm f i) = color i :=
-  let h₁ : color e.a = color f.a := congrArg Shape.src h
-  let h₂ : color e.b = color f.b := congrArg Shape.tgt h
-  (color_swap ((color_swap h₁ _).trans h₂) _).trans (color_swap h₁ i)
 
 namespace Maps
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Zonal
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
@@ -158,19 +159,6 @@ lemma part_compl (a : (W.place r).Local A) (u : U ≤ A.full) :
 lemma sup_part_sector (F : NF) (a : (W.place r).Local A) (u : U ≤ A.full) :
     Finset.univ.sup (fun s : Sector F r => W.part s.zone A U) = U := by
   rw [← W.part_zone_finset_sup a, AV.sup_zone, W.part_zone_top a u]
-
-lemma le_iff_part_sector (F : NF) (a : (W.place r).Local A) (u : U ≤ A.full) :
-    U ≤ V ↔ ∀ s : Sector F r, W.part s.zone A U ≤ W.part s.zone A V := by
-  refine ⟨fun h s => W.part_mono _ _ h, fun h => ?_⟩
-  rw [← W.sup_part_sector F a u]
-  exact Finset.sup_le fun s _ => (h s).trans (W.part_le _ a V)
-
-lemma eq_iff_part_sector (F : NF) (a : (W.place r).Local A)
-    (u : U ≤ A.full) (v : V ≤ A.full) :
-    U = V ↔ ∀ s : Sector F r, W.part s.zone A U = W.part s.zone A V := by
-  refine ⟨by rintro rfl _; rfl, fun h => ?_⟩
-  rw [← W.sup_part_sector F a u, ← W.sup_part_sector F a v]
-  exact Finset.sup_congr rfl fun s _ => h s
 
 /-! ## Functoriality -/
 

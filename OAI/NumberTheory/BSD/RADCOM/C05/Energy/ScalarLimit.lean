@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Flow
@@ -259,19 +260,6 @@ theorem lower_penalty
     (h.tendsto_s_charge hx ht.le) (he _ ht)
   refine le_trans ?_ (h.fin.penalty_antitone x hs hst)
   rw [penalty, le_div_iff₀ ht, add_mul, div_mul_cancel₀ _ ht.ne']
-  linarith
-
-/-- Flag lower bounds also pass to the limit. -/
-theorem lower_fd
-    (hx : C.BRep xs x) {rs : ι → ℝ} {r : ℝ}
-    (hr : Tendsto rs u (𝓝 r))
-    (he : ∀ᶠ i in u, (d i).Adm (xs i) ∧ rs i ≤ (d i).fd (xs i)) :
-    D.Adm x ∧ r ≤ D.fd x := by
-  refine h.lower_penalty hx (tendsto_const_nhds (x := 0)) hr (hx.size.pow 2) ?_
-  intro t ht
-  filter_upwards [h.net.fin, he] with i hi hx
-  have le := hx.2.trans (hi.fd_le_penalty hx.1 ht)
-  rw [penalty, le_div_iff₀ ht] at le
   linarith
 
 end ELimit

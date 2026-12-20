@@ -84,10 +84,6 @@ theorem atCut_boxFlag (t : ℝ) :
   rw [boxFlag_eq_push, atCut_pushF s.embed_ungrade.toPush, WProd.cut_join]
   rfl
 
-theorem map_pr_boxFlag (t : ℝ) (i : ι) :
-    (s.pr i).map ((s.boxFlag x).atCut t) = (x i).atCut t := by
-  rw [atCut_boxFlag, map_pr_box _ (fun j => (x j).atCut_le t)]
-
 theorem boxFlag_le : s.boxFlag x ≤ s.boxFlag y ↔ ∀ i, x i ≤ y i := by
   simp only [le_iff_atCut, atCut_boxFlag,
     box_le_box_iff _ (fun i => (x i).atCut_le _)]

@@ -115,9 +115,6 @@ omit dc in
 theorem act_singleton (hA : D.Valid A) (hp : D.Step p) : W.act [p] A = W.d p A := by
   rw [act_cons, act_nil, id_comp (t.on hA hp).tgt]
 
-theorem actInto_singleton (hA : D.Valid A) (hp : D.Step p) : W.actInto [p] A = W.into p A := by
-  rw [actInto_cons, actInto_nil, weight_nil, sub_zero, id_comp (t.into dc hA hp).tgt]
-
 theorem act_append (hA : D.Valid A) (h₁ : D.Steps l₁) (h₂ : D.Steps l₂) :
     W.act (l₁ ++ l₂) A = W.act l₂ (A + weight l₁) ⊚ W.act l₁ A := by
   induction l₁ generalizing A with

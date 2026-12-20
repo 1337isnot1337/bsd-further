@@ -204,10 +204,6 @@ lemma square_left_of_mul (h : (a*b).Square) (hb : b ≠ 0) : a.Square := by
     integrable_map_measure (by fun_prop) (by fun_prop)]
   exact hy
 
-lemma moment2_restrict_le (a : SLaw) (s : Set ℝ) :
-    (a.restrict s).moment2 ≤ a.moment2 :=
-  lintegral_mono' Measure.restrict_le_self le_rfl
-
 lemma Square.restrict (ha : a.Square) (s : Set ℝ) : (a.restrict s).Square :=
   ha.integrable.restrict
 

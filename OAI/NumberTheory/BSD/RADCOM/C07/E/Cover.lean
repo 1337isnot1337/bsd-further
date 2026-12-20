@@ -25,9 +25,6 @@ namespace Intensity
 
 variable (i : Intensity G) (P Q R : Profile G)
 
-lemma δ_triangle : i.δ P R ≤ i.δ P Q + i.δ Q R :=
-  measureReal_symmDiff_le _ (i.finite _) (i.finite _)
-
 lemma finite_symmDiff : i.μ (symmDiff P.hypo Q.hypo) ≠ ⊤ :=
   ((P.isBounded_hypo.union Q.isBounded_hypo).subset symmDiff_subset_union).measure_lt_top.ne
 

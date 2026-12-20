@@ -134,10 +134,6 @@ lemma over_sz : (E.sz KB).Over F :=
 
 variable {ι κ : Type} (c : ι → Color)
 
-lemma twist_axis (i : ι) :
-    (E.axis KB c i).twist σ = E.axis KB c i :=
-  Hom.twist_proj σ i
-
 lemma over_axis (i : ι) : (E.axis KB c i).Over F :=
   Hom.Over.proj i
 

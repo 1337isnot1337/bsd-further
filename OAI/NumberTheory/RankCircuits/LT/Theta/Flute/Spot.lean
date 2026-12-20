@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Flute.Reed
 public import OAI.NumberTheory.RankCircuits.LT.Base.Degree
@@ -118,13 +119,6 @@ lemma ψ_nontrivial : ∃ x, v.ψ x ≠ 1 := by
   rw [ψ_scalar, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr v.deg_pos.ne')]
   exact hx
 
-
-lemma ψ_real (v : Spot K none) (h : v.deg = 1) (x : v.F) :
-    v.ψ x = Complex.exp ((v.real h x : ℂ) * (2 * Real.pi * Complex.I)) := by
-  obtain ⟨y, rfl⟩ := (v.ground h).symm.surjective x
-  rw [v.real_def, RingEquiv.apply_symm_apply, ground_symm, ψ_scalar]
-  simp only [h, Nat.cast_one, one_mul]
-  rfl
 
 lemma ψ_cplx (v : Spot K none) (h : v.deg = 2) (x : v.F) :
     v.ψ x = Complex.exp ((v.cplx h x).re * (4 * Real.pi * Complex.I)) := by

@@ -146,19 +146,6 @@ lemma tendsto_sum (hp : Lands P f d Q)
     simp only [List.map_cons, List.sum_cons]
     exact (hp.real _ (hb _ (.head ..))).add (ih fun _ ht => hb _ (.tail _ ht))
 
-/-- Replace a mixed list at a fixed thermal index. -/
-lemma lands_mixed (hp : Lands P f d Q)
-    (hb : ∀ t ∈ m, air f d Q t.base ≠ ⊤ ∧ air f d Q t.base ≠ ⊥)
-    (hm : air f d Q (blend a m) ≠ ⊤ ∧ air f d Q (blend a m) ≠ ⊥)
-    (j : ℕ → I) (h : ∀ k, List.Forall₂ (Models (j k) k) m l) :
-    Tendsto (fun k => Ticket.mixed a l (j k) P * d) atTop
-      (𝓝 ((air f d Q (blend a m)).toReal - rent a (layout m) * d -
-        (m.map fun t => (air f d Q t.base).toReal).sum)) := by
-  refine (((hp.real _ hm).sub_const _).sub (tendsto_sum hp hb)).congr fun k => ?_
-  have hl : layout m = Ticket.layout l := congrArg Sigma.fst (card_list (h k))
-  rw [hl, sum_base P d (h k), quote_blend a P (h k), Ticket.mixed, sub_mul, sub_mul]
-  rfl
-
 end AirTicket
 end Stamp
 end OAI.NumberTheory.BSD.RADCOM

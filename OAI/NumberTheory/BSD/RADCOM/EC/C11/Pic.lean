@@ -112,10 +112,6 @@ lemma pic_Psum_nsmul_right (n : ℕ) (x : X ⟶ mp I) :
     (Psum z (n • x)).pic = n • (Psum z x).pic :=
   map_nsmul (pic_PsumHom_right z) n x
 
-lemma pic_Psum_zsmul_right (n : ℤ) (x : X ⟶ mp I) :
-    (Psum z (n • x)).pic = n • (Psum z x).pic :=
-  map_zsmul (pic_PsumHom_right z) n x
-
 lemma pic_Psum_neg_left (x : X ⟶ mp I) (z : X ⟶ mp I) :
     (Psum (-x) z).pic = -(Psum x z).pic :=
   map_neg (pic_PsumHom_left z) x

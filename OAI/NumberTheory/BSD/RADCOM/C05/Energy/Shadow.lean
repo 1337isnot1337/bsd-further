@@ -307,16 +307,6 @@ lemma opt_eq_of_support {p : F L} (hp : size p ≤ d.sigma)
   rw [← h.size_opt] at hp
   exact eq_of_pair ha ((pow_le_pow_left₀ (size_nonneg _) hp 2).trans ha)
 
-/-- Check the optimizer just on cuts. -/
-lemma opt_eq_of_support_deg {p : F L} (hp : size p ≤ d.sigma)
-    (hs : ∀ ⦃U⦄, d.Reg U → d.deg U ≤ pair p (indic U))
-    (ht : d.deg ⊤ = len p) : d.opt = p := by
-  refine h.opt_eq_of_support hp (fun x hx => ?_)
-  rw [← fd_pairDeg]
-  refine (h.adm hx).fd_mono (adm_pairDeg ..) hs ?_
-  rw [ht, deg_pairDeg, indic_top, pair_anchor]
-  ring
-
 lemma isOpt_iff : d.IsOpt x ↔ d.Adm x ∧ d.obj x = d.s :=
   ⟨fun hopt => ⟨hopt.adm, EReal.coe_eq_coe_iff.mp (hopt.eq.symm.trans h.coe_s.symm)⟩,
     fun ⟨ha,he⟩ => ⟨ha, by rw [he, h.coe_s]⟩⟩
@@ -366,17 +356,6 @@ lemma growth_of_unit {c : ℝ} (hc : ∀ x, d.FinReg x → size x ≤ 1 → d.fd
   exact (div_le_iff₀ hp).mp ha
 
 end EBase
-
-lemma EFin.sigma_le_iff_unit (h : d.EFin) {c : ℝ} :
-    d.sigma ≤ c ↔ ∀ x, d.FinReg x → size x ≤ 1 → d.fd x ≤ c := by
-  constructor
-  · intro hle x hx hx'
-    exact (h.fd_le (h.adm hx)).trans
-      ((mul_le_of_le_one_right d.sigma_nonneg hx').trans hle)
-  · intro hc
-    have ha := hc _ h.finReg_zero (by simp)
-    rw [h.fd_zero] at ha
-    exact (h.sigma_le_iff ha).mpr (h.growth_of_unit hc)
 
 lemma IsOpt.small (hx : d.IsOpt x) : d.Small := small_of_le hx.eq.le
 

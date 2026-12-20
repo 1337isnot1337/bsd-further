@@ -380,9 +380,4 @@ lemma restrict_eq_self {S} (h : ∀ᵐ x ∂a.μ, x ∈ S) : a.restrict S = a :=
 
 variable {a b}
 
-lemma Lower.mass_le_Ici_add (ha : a.Lower t) (b : SLaw) :
-    a.mass ≤ (a + b).μ.real (Ici t) := by
-  rw [← mass_restrict, restrict_add, a.restrict_eq_self (S := Ici t) ha, mass_add]
-  exact le_add_of_nonneg_right (mass_nonneg _)
-
 end OAI.NumberTheory.BSD.RADCOM.SLaw

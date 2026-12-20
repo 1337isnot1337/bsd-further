@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Stable
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Post
@@ -136,10 +137,6 @@ lemma proj_sub (h : L.Stable U) (s) :
 lemma cut_sub (h : L.Stable U) (s) :
     (L.sub U).cut s = (X.incl U).comap (L.cut s) :=
   (h.incl.comap_cut_mono (by wt) s).symm
-
-lemma map_cut_sub (h : L.Stable U) (s) :
-    (X.incl U).map ((L.sub U).cut s) = U ⊓ L.cut s := by
-  rw [h.incl.map_cut, Ob.im_incl h.le_full]
 
 lemma law_sub_real (h : L.Stable U) {s} (hs : MeasurableSet s) :
     (L.sub U).law.real s = len (U ⊓ L.cut s) := by

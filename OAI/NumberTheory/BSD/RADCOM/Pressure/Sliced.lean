@@ -321,15 +321,6 @@ lemma lo_push_le (b : C.Cut) (t : ℝ) :
   (h.cover_le b t).lo (hd.restrict_Icc ⟨_,h.lo,le_rfl,s.lo_le_pull _⟩)
     (fun _ _ _ _ hxy => s.push_mono hxy)
 
-lemma pull_lo_le (b : C.Cut) (t : ℝ) :
-    s.pull ((E.restrict (· ≤ b)).lo t) =
-      (D.restrict (· ∈ Icc s.lo (s.pull b))).lo t := by
-  rw [h.lo_push_le hd b t]
-  have h' : (D.restrict (· ∈ Icc s.lo (s.pull b))).ClosedLaw :=
-    hd.restrict_Icc ⟨_,h.lo,le_rfl,s.lo_le_pull _⟩
-  obtain ⟨l,u⟩ := (h'.lo_reg t).2
-  exact h.valid.pull_push l (u.trans (s.pull_le_hi _))
-
 lemma lo_push_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b)
     (t : ℝ) :
     (E.restrict (· ∈ Icc a b)).lo t =

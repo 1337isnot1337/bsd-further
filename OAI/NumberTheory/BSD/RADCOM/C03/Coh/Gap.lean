@@ -137,14 +137,4 @@ theorem d1_mul_left (u : U ≤ A.full) (v : V ≤ A.full)
   rw [Charge.d1, Charge.d1, mul_add]
   exact add_le_add (W.gap_mul_left hp d ep u v e.le z) (W.gap_mul_left hp d ep v u e.ge z)
 
-theorem charge_mul_right (u : U ≤ A.full) (e : W.η.cut U = ⊥) (z : Z ≤ B.full) :
-    W.charge (U * Z) ≤ W.charge U * W.r D := by
-  simpa only [Cut.bot_mul_cut, Charge.gap, inf_bot_eq, W.charge.zero, sub_zero] using
-    W.gap_mul_right hp d ep u bot_le (le_of_eq (e.trans W.η.cut_bot.symm)) z
-
-theorem charge_mul_left (u : U ≤ A.full) (e : W.η.cut U = ⊥) (z : Z ≤ B.full) :
-    W.charge (Z * U) ≤ W.r D * W.charge U := by
-  simpa only [Cut.mul_bot_cut, Charge.gap, inf_bot_eq, W.charge.zero, sub_zero] using
-    W.gap_mul_left hp d ep u bot_le (le_of_eq (e.trans W.η.cut_bot.symm)) z
-
 end OAI.NumberTheory.BSD.RADCOM.Coh

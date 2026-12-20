@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Norm.Mixed
 
@@ -18,13 +19,6 @@ open scoped Classical
 namespace Tariff
 
 variable {K X : Type} [Field K] (C : Tariff K)
-
-lemma uncharge_soft_arch [Fintype X] (h : C.arch) (f : X → WithBot ℝ) :
-    C.uncharge (soft C.c f) = Real.sqrt (∑ x, (C.uncharge (f x)) ^ 2) := by
-  calc
-    _ = Real.sqrt (C.uncharge (soft C.c f) ^ 2) :=
-      (Real.sqrt_sq (C.uncharge_nonneg _)).symm
-    _ = _ := by rw [← C.expBot_c h, OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_soft (C.c_pos h).ne']; simp_rw [C.expBot_c h]
 
 lemma scalar_sum [Fintype X] (f : X → K) :
     C.scalar (∑ x, f x) ≤ soft (C.c + C.c) (fun x => C.scalar (f x)) := by
@@ -92,9 +86,6 @@ def mvLinear [Finite X] (A : Matrix Y X K) : (X → K) →ₗ[K] (Y → K) where
   map_smul' := by
     let := Fintype.ofFinite X
     simp [mv_eq_mulVec, Matrix.mulVec_smul]
-
-lemma mv_add [Finite X] (A : Matrix Y X K) (T U) : mv A (T + U) = mv A T + mv A U :=
-  (mvLinear A).map_add ..
 
 lemma mv_sum [Finite X] (A : Matrix Y X K) (s : Finset Z) (f : Z → X → K) :
     mv A (∑ i ∈ s, f i) = ∑ i ∈ s, mv A (f i) :=

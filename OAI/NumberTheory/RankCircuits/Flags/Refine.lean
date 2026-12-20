@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
@@ -184,13 +185,6 @@ theorem drop_onto (p : V.Pt) :
   exact ⟨_,V.fits_refine e ((V.refine e).projects_project _ _) f,V.drop_project e f⟩
 
 variable (W : (C.views g).Obj)
-
-theorem drop_leak {z : (W.refine e).Pt} (p : x.Fits g)
-    (u : V.carrier ⟶ₕ W.carrier) (q : z.Fits g) :
-    Tracks (x.leak u z) ((V.drop e x).leak u (W.drop e z)) := by
-  obtain ⟨_,a,f⟩ := V.drops e p
-  obtain ⟨_,b,k⟩ := W.drops e q
-  exact (V.jointUnit W).tracks_refine e (a.leak (V := V.refine e) (W := W.refine e) u b) (f.leak u k)
 
 theorem drop_move (p : x.Fits g) (u : V.carrier ≃ₕ W.carrier) (d : V.unit = W.unit) :
     W.drop e ((V.refine e).move (W.refine e) u d x) = V.move W u d (V.drop e x) := by

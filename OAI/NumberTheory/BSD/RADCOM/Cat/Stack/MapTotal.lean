@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Map
 
@@ -82,18 +83,6 @@ variable [F.StrictAdd]
 theorem map_stack (X : ι → C.Ob) :
     (stack X).map F = stack (fun i => F.ob (X i)) :=
   F.send_stack X fun _ => F.dom_all _
-
-theorem ob_stackT (X : ι → C.Ob) :
-    F.ob (stack X).total = (stack fun i => F.ob (X i)).total :=
-  F.ob_stack X fun _ => F.dom_all _
-
-theorem arr_stack_incT (X : ι → C.Ob) (i) :
-    F.arr ((stack X).inc i) = (stack fun i => F.ob (X i)).inc i :=
-  F.arr_stack_inc X (fun _ => F.dom_all _) i
-
-theorem arr_stack_prT (X : ι → C.Ob) (i) :
-    F.arr ((stack X).pr i) = (stack fun i => F.ob (X i)).pr i :=
-  F.arr_stack_pr X (fun _ => F.dom_all _) i
 
 end Map
 end OAI.NumberTheory.BSD.RADCOM.Sheet

@@ -41,9 +41,6 @@ lemma measurable_unaryLabel : Measurable (unaryLabel α) := measurable_pi_apply 
 lemma measurable_unaryLabel_symm : Measurable (unaryLabel α).symm :=
   Measurable.of_eval (fun _ => measurable_id)
 
-lemma measurable_renameLabel (e : J ≃ I) : Measurable (renameLabel e α) :=
-  Measurable.of_eval fun j => measurable_pi_apply (e j)
-
 lemma measurable_splitLabel (e : J ⊕ K ≃ I) : Measurable (splitLabel e α) :=
   (Measurable.of_eval fun j => measurable_pi_apply (e (.inl j))).prodMk
     (Measurable.of_eval fun k => measurable_pi_apply (e (.inr k)))
@@ -55,9 +52,6 @@ lemma measurable_splitLabel_symm (e : J ⊕ K ≃ I) : Measurable (splitLabel e 
       (measurable_pi_apply j (X := fun _ => α)).comp (measurable_fst (β := K → α))
   · simpa [Function.comp_def] using
       (measurable_pi_apply k (X := fun _ => α)).comp (measurable_snd (α := J → α))
-
-lemma measurable_groupLabel (e : J × K ≃ I) : Measurable (groupLabel e α) :=
-  Measurable.of_eval fun j => Measurable.of_eval fun k => measurable_pi_apply (e (j,k))
 
 end C11.Word
 

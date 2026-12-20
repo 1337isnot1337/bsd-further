@@ -211,12 +211,6 @@ theorem hi : s.hi ≤ t.hi := by
   have e := h.span.hi
   rwa [h.host_src, Ob.map_id, inf_eq_left.mpr h.src.hi_le] at e
 
-theorem pull_map_id (U : C.Cut) : t.pull (g.map U) = s.pull U ⊔ t.lo := by
-  rw [h.pull_map, h.host_src, Ob.map_id, inf_eq_left.mpr (h.src.pull_le _)]
-
-theorem pull_comap_id (U : C.Cut) : s.pull (g.comap U) = t.pull U ⊓ s.hi := by
-  rw [h.pull_comap, h.host_tgt, Ob.comap_id, inf_eq_left.mpr (h.tgt.pull_le _)]
-
 theorem map_eq_push_id (U : C.Cut) : g.map U = t.push (s.pull U) := by
   rw [h.map_eq_push, h.host_src, Ob.map_id, inf_eq_left.mpr (h.src.pull_le _)]
 

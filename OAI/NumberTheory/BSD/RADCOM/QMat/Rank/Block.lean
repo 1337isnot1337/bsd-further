@@ -40,14 +40,6 @@ theorem RowLE.vcat (ha : A.RowLE C) (hb : B.RowLE C) :
 @[simp] theorem rowLE_vcat_right (A : QMat ι κ) (B : QMat η κ) :
     B.RowLE (vcat A B) := (vcat_rowLE.mp (.refl _)).2
 
-theorem rowLE_vcat_iff :
-    C.RowLE (vcat A B) ↔ ∃ (X : QMat δ ι) (Y : QMat δ η), C = X * A + Y * B := by
-  constructor
-  · rintro ⟨Z,rfl⟩
-    exact ⟨Z.left, Z.right, by rw [mul_split, top_vcat, bot_vcat]⟩
-  · rintro ⟨X,Y,rfl⟩
-    exact ⟨hcat X Y, (hcat_mul_vcat ..).symm⟩
-
 theorem rank_vcat_eq_add :
     (vcat A B).rank = A.rank + B.rank ↔ Disjoint A.rowSpace B.rowSpace :=
   rank_eq_add_iff_of_rowSpace_eq_sup (rowSpace_vcat A B)
@@ -147,15 +139,6 @@ theorem colLE_hcat_iff :
     exact ⟨Z.top, Z.bot, by rw [mul_split, left_hcat, right_hcat]⟩
   · rintro ⟨X,Y,rfl⟩
     exact ⟨vcat X Y, (hcat_mul_vcat ..).symm⟩
-
-theorem colLE_hcat_iff_add :
-    C.ColLE (hcat A B) ↔ ∃ X Y : QMat κ δ, X.ColLE A ∧ Y.ColLE B ∧ C = X + Y := by
-  rw [colLE_hcat_iff]
-  constructor
-  · rintro ⟨X,Y,rfl⟩
-    exact ⟨_, _, ⟨X,rfl⟩, ⟨Y,rfl⟩, rfl⟩
-  · rintro ⟨_,_,⟨X,rfl⟩,⟨Y,rfl⟩,rfl⟩
-    exact ⟨X,Y,rfl⟩
 
 theorem rank_hcat_eq_add :
     (hcat A B).rank = A.rank + B.rank ↔ Disjoint A.colSpace B.colSpace :=

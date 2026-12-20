@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Declare
@@ -34,10 +35,6 @@ lemma ready_feed (c : E.Chart) (v : E.Mode) {u : ℝ} (T)
       c.atQ v t T + ∑ p ∈ c, (t p - u)*p.e := by
   rw [add_comm]
   simpa [feed] using ready c v u T h
-
-lemma read_le_feed (c : E.Chart) (d) : tap c.read d ≤ c.feed (fun _ => d) :=
-  Test.exact_le.mpr fun _ _ a => funext fun p => a.eq (Test.le_sum
-    (T := fun p => Test.exact d p.sym) p.2)
 
 /-- Anything using only ordinary support in chart can be read from feed. -/
 lemma le_feed {c : E.Chart} {X : Exact E.Ω} (h : Scoped c X) (d) :
@@ -192,10 +189,6 @@ lemma good_start {A} (h : Based s A) (l : rootsTest s 0 ≤ A.stamp 0) :
 lemma valid_start {T} (h : Based s T) (l : widen (rootsTest s 0) ≤ T.stamp 0) :
     (start s).Valid v T :=
   (good_roots s 0).contains ((start s).knows_based (Based.solid_iff.mpr h) _) (by simpa)
-
-lemma good_feed (s : Finset E.Root) (t) :
-    (start s).Good ((Chart.roots s).feed t) :=
-  good_start (Chart.scoped_feed _ _).roots_based (by simp)
 
 end Trace
 

@@ -164,21 +164,6 @@ theorem diag_add_single_y (i : Fin d) (c : ℚ) :
       c • (unitRow (M.Y i)).sq := by
   rw [diag, diag, diagWidth_add_single, add_right_comm]
 
-theorem diag_add_single_z (i : Fin d) (c : ℚ) :
-    M.diag a (w + Pi.single i c) = M.diag a w +
-      c • (unitRow (M.Z i)).sq := by
-  rw [diag, diag, diagWidth_add_single, add_assoc]
-
-theorem center_add_single_y (i : Fin d) (c : ℚ) :
-    M.center (a + Pi.single i c) w t = M.center a w t +
-      c • (unitRow (M.Y i) - t i • unitRow M.vl).sq := by
-  rw [center, center, centerWidth_add_single, add_right_comm]
-
-theorem center_add_single_z (i : Fin d) (c : ℚ) :
-    M.center a (w + Pi.single i c) t = M.center a w t +
-      c • (unitRow (M.Z i) - t i • unitRow (M.vr i)).sq := by
-  rw [center, center, centerWidth_add_single, add_assoc]
-
 theorem center_update_t (i : Fin d) (c : ℚ) :
     M.center a w (update t i c) = M.center a w t +
       (a i • ((unitRow (M.Y i) - c • unitRow M.vl).sq -

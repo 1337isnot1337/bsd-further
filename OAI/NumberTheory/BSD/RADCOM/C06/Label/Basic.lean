@@ -49,9 +49,6 @@ lemma rr_add_le (x y : R) : rr (x+y) ≤ rr x + rr y := by
 lemma rr_sub_le (x y : R) : rr (x-y) ≤ rr x + rr y := by
   rw [sub_eq_add_neg]; simpa using rr_add_le x (-y)
 
-lemma rr_le_one (x : R) : rr x ≤ rr (1 : R) := by
-  simpa using rr_mul_le_left 1 x
-
 namespace RankedRing
 
 lemma dist_mul_right_le (x y z : R) : dist (x*z) (y*z) ≤ dist x y := by
@@ -138,10 +135,6 @@ lemma event_mul_of_subset (h : s ⊆ t) (ht : MeasurableSet t) :
   by_cases hs : MeasurableSet s
   · rw [← L.event_inter hs ht, inter_eq_left.mpr h]
   · rw [L.event_nonmeas hs, zero_mul]
-
-lemma event_mul_of_subset' (h : s ⊆ t) (ht : MeasurableSet t) :
-    L.event t * L.event s = L.event s :=
-  (L.event_commute t s).eq.trans (L.event_mul_of_subset h ht)
 
 lemma event_symmDiff (hs : MeasurableSet s) (ht : MeasurableSet t) :
     L.event (s ∆ t) = L.event (s \ t) + L.event (t \ s) :=

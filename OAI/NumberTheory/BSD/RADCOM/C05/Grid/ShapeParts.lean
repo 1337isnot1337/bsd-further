@@ -408,13 +408,6 @@ theorem Valid.cap_empty_parts {rw' : Bool} (ha : (s.part c).Valid rw A)
   classical
   simpa only [Finset.empty_union] using (face_empty _).cap_parts (face_empty _) ha hb
 
-theorem IsFace.cap_split (hf : s.IsFace F) (ha : s.Valid rw A) (c) :
-    s.cap F A = (s.part c).cap (k.facePart c F) (A.onSet (k ⁻¹' {c})) *
-      (s.part (!c)).cap (k.facePart (!c) F) (A.onSet (k ⁻¹' {!c})) := by
-  classical
-  rw [← (hf.part c).cap_parts (hf.part _) (ha.onSet _) (ha.onSet _),
-    k.facePart_union_facePart, ha.add_onSet]
-
 end Capacity
 
 /-! ## Orthogonality -/

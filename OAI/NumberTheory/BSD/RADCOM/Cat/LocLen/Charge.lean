@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Defs
@@ -137,10 +138,5 @@ theorem strict_full_iff (f : C.Arr) :
   rintro ⟨hk,hi⟩
   rw [← f.comap_im]
   exact hi.comap_of_ker hk
-
-theorem strict_of_shortExact {f g : C.Arr} (h : ShortExact f g) :
-    q.Strict g.src.full ↔ q.Strict f.src.full ∧ q.Strict g.tgt.full := by
-  rw [strict_full_iff g, strict_full_iff f, h.mono, h.epi, ← h.eq]
-  simp only [strict_bot, true_and]
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Charge

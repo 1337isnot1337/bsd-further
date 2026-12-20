@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.MarkBasic
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Regular
@@ -199,12 +200,6 @@ theorem MarkLaws.markHom (h : W.MarkLaws D P m) {s : T.A} (hb : P B) (hs : s ∈
     W.Hom D (W.shift B) (fun A => m B A s) where
   on hA := by rw [shift_X, add_comm]; exact h.on hA hb hs
   comm hA hp := by rw [shift_d, add_comm B]; exact h.comm hA hb hs hp
-
-theorem MarkLaws.markIntertwine (h : W.MarkLaws D P m) {s : T.A}
-    (hb : P B) (hs : s ∈ T.H B) :
-    m.Intertwine D P (m.shift B) (fun A => m B A s) := by
-  intro A H t hA hH ht
-  rw [MarkMap.shift_apply, add_comm B, h.swap hA hH hb ht hs]
 
 end WallRep
 end OAI.NumberTheory.BSD.RADCOM

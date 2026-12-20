@@ -93,11 +93,6 @@ lemma patch_paid (p : 0 ≤ h) (ha : A.Good ⊤)
   exact (W.specializes_patch_top p (ha.global hp)
     (ha.loc hp (by simp))).unique (i.specializes (W.place r) p)
 
-lemma patch_paid_zero (r : RP) (p : 0 ≤ h) (ha : A.Good ⊤) (hp : Pays 0 (entries A)) :
-    W.patch (⊤ : Zone r) h 0 A =
-      (W.place r).redArr h (W.lift (W.lit.obj X) (W.lit.obj Y) (W.lit.map A)) := by
-  simpa using W.patch_paid (r := r) (c := 0) p ha (by simpa)
-
 lemma patch_down (p : 0 ≤ k) (le : k ≤ h) (ha : A.Local S c) :
     W.patch S k c A ⊚ (W.place r).down h k (W.lit.obj X) =
       (W.place r).down h k ((W.place r).shift c (W.lit.obj Y)) ⊚ W.patch S h c A := by

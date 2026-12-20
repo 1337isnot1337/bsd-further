@@ -112,9 +112,6 @@ theorem support_cube {a} : a ∈ (cube F e w).deck.support ↔ Box e w a := by
   · rintro ⟨_,rfl⟩; exact ⟨_,rfl⟩
   · rintro ⟨b,rfl⟩; obtain ⟨_,rfl⟩ := h b; exact ⟨_,rfl⟩
 
-theorem small_cube : Small e.toAddMonoidHom (exp w) (cube F e w).deck :=
-  fun _ m i => ((support_cube ..).mp m i).abs.le
-
 end
 
 end Tin

@@ -125,14 +125,6 @@ end Obj.Sub
 namespace Hom
 variable {X Y : C.Obj}
 
-theorem travel_image_le (f : X ⟶ₕ Y) (U V : X.Sub) :
-    (f.image U).travel (f.image V) ≤ U.travel V :=
-  add_le_add (leak_image_le ..) (leak_image_le ..)
-
-theorem travel_preimage_le (f : X ⟶ₕ Y) (U V : Y.Sub) :
-    (f.preimage U).travel (f.preimage V) ≤ U.travel V :=
-  add_le_add (leak_preimage_le ..) (leak_preimage_le ..)
-
 theorem Injective.travel_image {f : X ⟶ₕ Y} (h : f.Injective) (U V : X.Sub) :
     (f.image U).travel (f.image V) = U.travel V := by
   simp [Obj.Sub.travel,h.leak_image]

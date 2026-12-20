@@ -27,10 +27,6 @@ include k
 @[wt] theorem mul : W.Rational (A * C) (B * D) (f * g) :=
   (h.below.mul k.below).rational (h.integral.mul k.integral)
 
-theorem below_domain_mul :
-    W.Below (W.domain A B f * W.domain C D g) (W.domain (A * C) (B * D) (f * g)) :=
-  (h.below.mul k.below).below_domain (h.integral.mul k.integral)
-
 theorem pole_mul :
     W.pole (A * C) (B * D) (f * g) ≤ W.r A * W.pole C D g + W.pole A B f * W.r C := by
   refine ((h.below.mul k.below).pole_le (h.integral.mul k.integral)).trans_eq ?_

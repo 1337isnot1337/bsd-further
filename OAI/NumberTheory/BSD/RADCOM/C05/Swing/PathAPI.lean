@@ -89,20 +89,4 @@ lemma path_grade (hU : P.Named U) {n : ℕ} (hu : O.Fresh (P.stage n) U) :
   funext a
   simp only [grade, hm]
 
-lemma path_grade_sum (hU : P.Named U) :
-    ∑ a, O.grade P.r U a = P.r U := by
-  obtain ⟨n, hu⟩ := (P.fresh hU).exists
-  rw [← h.path_r hU hu, ← h.path_grade hU hu]
-  exact h.grade_sum h.toSetup _ _
-
-lemma path_grade_nonneg (hU : P.Named U) (a : O.Lane) : 0 ≤ O.grade P.r U a := by
-  obtain ⟨n, hu⟩ := (P.fresh hU).exists
-  rw [← h.path_grade hU hu]
-  exact h.grade_nonneg h.toSetup _ _ _
-
-lemma path_grade_le (hU : P.Named U) (a : O.Lane) : O.grade P.r U a ≤ O.w a := by
-  obtain ⟨n, hu⟩ := (P.fresh hU).exists
-  rw [← h.path_grade hU hu]
-  exact h.grade_le h.toSetup _ _ _
-
 end OAI.NumberTheory.BSD.RADCOM.Orchard.Basic

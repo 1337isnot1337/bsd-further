@@ -299,25 +299,6 @@ theorem kerSet_eval (i : I) (t) :
     kerSet hi (cellKer lo x I) {g | g i ∈ t} = kerSet hi (x i) t :=
   kerSet_preimage (fun g : I → G => g i) (h.kerSet_eval_singleton hI i) t
 
-/-- Cylinder formula (also allows permuting or repeating coordinates). -/
-theorem kerSet_cylinder {y : κ → G → L} {J : Finset κ}
-    (f : J → I) (hf : ∀ j : J, ∀ a, x (f j) a = y j a) (c) :
-    kerSet hi (cellKer lo x I) {g | g ∘ f ∈ c} = kerSet hi (cellKer lo y J) c := by
-  apply kerSet_preimage (fun g : I → G => g ∘ f)
-  intro g'
-  apply le_antisymm
-  · apply h.cells_le hI (lo_le_cellKer ..)
-    intro g hg
-    obtain ⟨i, he⟩ : ∃ i, g (f i) ≠ g' i := not_forall.mp (mt funext hg)
-    exact (cellAtom_le_of_ne _ _ _ _ _ he).trans ((hf ..).le.trans (le_cellKer _ _ _ _ i))
-  · rw [cellKer_le_iff]
-    refine ⟨(h.stable_cells hI _).mem.1, fun j => ?_⟩
-    rw [← hf]
-    apply le_kerSet ((h.part (hI (f j).property)).mem _).2
-    intro g hg
-    rw [← show g ∘ f = g' from hg]
-    exact le_cellKer _ _ _ _ (f j)
-
 theorem kerSet_lower (hu : FamKerStable lo hi s x u) (c) :
     kerSet u (cellKer lo (fun i a => u ⊓ x i a) I) c =
       u ⊓ kerSet hi (cellKer lo x I) c := by

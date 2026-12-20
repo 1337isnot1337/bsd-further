@@ -214,9 +214,5 @@ theorem ship_d : (t.ship x).d (t.ship z) ≤ x.d z := by
   rw [← (t.ticket x).d (t.ticket z)]
   exact t.envelope.d ..
 
-theorem ship_d₁ : (t.ship x).d₁ (t.ship z) ≤ x.d₁ z := by
-  rw [← (t.ticket x).d₁ (t.ticket z)]
-  exact t.envelope.d₁ ..
-
 end Tube
 end OAI.NumberTheory.RankCircuits.Arena

@@ -21,12 +21,6 @@ def rear (f : ℝ → ℝ) (z : ℝ × ℝ) : ℝ := f z.2
 
 lemma energy_rear (f : ℝ → ℝ) (z) : energy (rear f) z = z.1 * f (z.2 / z.1) := rfl
 
-lemma energy_rear_affine (a b : ℝ) {z} (hz : z ∈ cone cell) :
-    energy (rear fun x => a * x + b) z = a * z.2 + b * z.1 := by
-  rcases hz with rfl | ⟨hz, -⟩
-  · simp
-  · rw [energy_rear]; field_simp
-
 lemma energy_rear_smul (f : ℝ → ℝ) (a : ℝ) (z : ℝ × ℝ) :
     energy (rear f) (a • z) = a * energy (rear f) z := by
   rcases eq_or_ne a 0 with rfl | h

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Direct.Restr
@@ -22,10 +23,6 @@ theorem restr_inf (f g : F L) : restr C (f ⊓ g) = restr C f ⊓ restr C g := b
   rw [cut_restr, cut_inf, cut_inf, cut_restr, cut_restr]
   refine Subtype.ext (show C ⊓ (cut f t ⊓ cut g t) = (C ⊓ cut f t) ⊓ (C ⊓ cut g t) from ?_)
   rw [inf_inf_inf_comm, inf_idem]
-
-theorem restr_gap (f g : F L) : gap (restr C f) (restr C g) ≤ gap f g := by
-  simpa only [one_mul] using!
-    ((push_meetSub C).gap_push_le (Y := F (Set.Iic C)) f g)
 
 theorem lipschitz_restr : LipschitzWith 1 (restr C) := by
   simpa only [Real.sqrt_one, Real.toNNReal_one] using!

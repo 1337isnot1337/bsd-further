@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
@@ -78,10 +79,6 @@ lemma model_increment (r q : Pair S) (F G H : Finset (Pair S)) :
       model P r (H∪insert q F) + model P q (F∪G) := by
   rw [← model_reader, ← model_reader P r]
   exact universal ..
-
-lemma model_subadd (r : Pair S) (F G : Finset (Pair S)) :
-    model P r (F∪G) ≤ model P r F + model P r G := by
-  simpa [model_empty,model_insert] using model_increment P r r ∅ G F
 
 lemma model_via (r q : Pair S) (H : Finset (Pair S)) (hq : q ∈ H) (G) :
     model P r (H∪G) ≤ model P r H + model P q G := by

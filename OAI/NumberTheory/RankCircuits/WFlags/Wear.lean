@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -131,16 +132,6 @@ lemma Shrink.mod_dg {a} (h : Shrink a a₀ i s) {F} (hf : F.Fits t.r) :
   rtrop only [d]
 
 end
-
-/-- Hot wear domination for a fixed pair of subobjects follows if a
-change of variables sends both the first reduction into the second
-and the worn lattice image to itself. -/
-lemma wear_le {u v : X.Sub} {p} (g : (X' p).Aut)
-    (rigid : g.image (i p).range = (i p).range)
-    (map : g.image (a.red p u) ≤ a.red p v) :
-    a.wear i u p ≤ a.wear i v p := by
-  rw [wear,←g.leak_image,rigid]
-  exact Sub.leak_mono_left map _
 
 lemma lift_fee_le [W.Sound] {a} (h : Shrink a a₀ i s)
     {F B : X.Flag} (δ : ℝˢ)

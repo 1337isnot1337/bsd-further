@@ -128,10 +128,6 @@ lemma sub_push_map (h : IsCompact (K : Set G)) {p : G →* H} (c : Continuous p)
     (sub K).push p = sub (K.map p) :=
   ((avg_sub h).push c).unique (avg_sub (h.image c))
 
-lemma sub_prod_eq {J : Subgroup H} (h : IsCompact (K : Set G)) (j : IsCompact (J : Set H)) :
-    sub (K.prod J) = (sub K).prod (sub J) :=
-  (avg_sub (h.prod j)).unique ((avg_sub h).prod (avg_sub j))
-
 variable {J L : Subgroup G}
 
 lemma sub_mul_smaller (h : IsCompact (K : Set G)) (e : K ≤ L) :

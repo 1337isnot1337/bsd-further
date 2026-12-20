@@ -237,11 +237,6 @@ theorem map_packetMeet (s d) :
   obtain ⟨_, _, hs, _, _⟩ := h.exists_splitMap_packetMeet s d
   exact hs.map
 
-theorem comap_packetMeet (s d) :
-    f.comap (packetMeet Y.full Q s d) = f.ker ⊔ packetMeet X.full P s d := by
-  obtain ⟨_, _, hs, _, _⟩ := h.exists_splitMap_packetMeet s d
-  exact hs.comap
-
 end Meet
 end FanMap
 

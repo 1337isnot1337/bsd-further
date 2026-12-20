@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Spread
@@ -111,15 +112,6 @@ theorem SimpleOn.spread_cadd_le (hx : SimpleOn D x) (hy : SimpleOn D y)
   rw [e] at h
   rw [cadd_eq, spread_dil hf (by norm_num), two_mul]
   exact h
-
-/-- The layer extension of a submodular function is convex on simple flags.
-Only requires submodularity on a sublattice covering the inputs. -/
-theorem SimpleOn.spread_chord_le (hx : SimpleOn D x) (hy : SimpleOn D y)
-    (hD : IsSublattice D) (hf : f ⊥ = 0)
-    (hs : ∀ a ∈ D, ∀ b ∈ D, f (a ⊓ b) + f (a ⊔ b) ≤ f a + f b) (t : I) :
-    spread f (OAI.NumberTheory.HeckeWeil.AR.chord x y t) ≤ (1 - (t : ℝ)) * spread f x + t * spread f y := by
-  rw [chord_eq_cadd, ← spread_dil hf (sub_nonneg.mpr t.prop.2), ← spread_dil hf t.prop.1]
-  exact (hx.dil _).spread_cadd_le (hy.dil _) hD hf hs
 
 theorem SimpleOn.le_spread_cadd (hx : SimpleOn D x) (hy : SimpleOn D y)
     (hD : IsSublattice D) (hf : f ⊥ = 0)

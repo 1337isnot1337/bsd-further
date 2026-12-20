@@ -56,15 +56,6 @@ theorem mapsTo_zcl_of_polynomial {κ : Type*}
   rw [← MvPolynomial.eval_assoc]
   exact hp _ (hf hy)
 
-/-- Fixed coordinate scalings preserving a set also preserve its closure. -/
-theorem mapsTo_zcl_of_mul (s : ι → K) {S : Set (ι → K)}
-    (hs : Set.MapsTo (fun x i ↦ s i * x i) S S) :
-    Set.MapsTo (fun x i ↦ s i * x i) (zcl S) (zcl S) := by
-  let f (i : ι) : MvPolynomial ι K := MvPolynomial.C (s i) * MvPolynomial.X i
-  have heval (x : ι → K) (i : ι) : MvPolynomial.eval x (f i) = s i * x i := by simp [f]
-  simpa only [heval] using mapsTo_zcl_of_polynomial f (S := S) (T := S)
-    (by simpa only [heval] using hs)
-
 /-- A polynomial curve contained in `S` away from zero specializes to a point
 of its Zariski closure. This also applies to curves arising from local Laurent
 weights when their total exponents on the support are nonnegative. -/
@@ -98,12 +89,6 @@ theorem zcl_eq_zeroLocus (S : Set (ι → K)) :
 @[simp] theorem zcl_empty : zcl (∅ : Set (ι → K)) = ∅ := by
   simp [zcl_eq_zeroLocus, vanishingIdeal_empty]
 
-theorem isClosed_zcl [TopologicalSpace K] [IsTopologicalRing K] [T1Space K] (S : Set (ι → K)) :
-    IsClosed (zcl S) := by
-  simp only [zcl, Set.ofPred_forall]
-  exact isClosed_iInter fun p ↦ isClosed_iInter fun _ ↦
-    isClosed_singleton.preimage (continuous_eval p)
-
 theorem zcl_pi (s : ι → Set K) (hs : ∀ i, (s i).Infinite) :
     zcl (Set.univ.pi s) = Set.univ := by
   refine Set.eq_univ_of_forall fun x p hp ↦ ?_
@@ -116,24 +101,6 @@ theorem mem_zcl_of_grid {σ : Type*} {S : Set (ι → K)} (P : ι → MvPolynomi
   apply mapsTo_zcl_of_polynomial P (S := Set.univ.pi s)
   · exact fun x hx ↦ h x (fun i ↦ hx i (Set.mem_univ i))
   · simp [zcl_pi s hs]
-
-/-- For example `k` may be the algebraic numbers and the grid may consist of all roots of
-unity. We interpolate over `K`, using the original grid embedded in `K`. -/
-theorem mem_zcl_of_map_grid {k σ : Type*} [Field k] {S : Set (ι → K)} (φ : k →+* K)
-    (P : ι → MvPolynomial σ k) (s : σ → Set k) (hs : ∀ i, (s i).Infinite)
-    (h : ∀ x : σ → k, (∀ i, x i ∈ s i) → (φ ∘ eval x ∘ P) ∈ S) (y : σ → K) :
-    (eval₂Hom φ y ∘ P) ∈ zcl S := by
-  have he : eval₂Hom φ y ∘ P = eval y ∘ (map φ ∘ P) :=
-    funext fun i ↦ (eval_map φ y (P i)).symm
-  rw [he]
-  refine mem_zcl_of_grid _ (fun i ↦ φ '' s i)
-    (fun i ↦ (hs i).image φ.injective.injOn) ?_ _
-  rintro z hz
-  choose x hx hxz using hz
-  rw [← show φ ∘ x = z from funext hxz,
-    ← show φ ∘ eval x ∘ P = eval (φ ∘ x) ∘ (map φ ∘ P) from
-      funext fun i ↦ map_eval φ x (P i)]
-  exact h x hx
 
 variable (K) in
 theorem infinite_roots [CharZero K] [IsAlgClosed K] :

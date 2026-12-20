@@ -117,11 +117,5 @@ theorem vy₂_wire {x y A} (h : z.Pass x y A) :
       z.vy₂ p x y A = (z.red₂ p (z.v x)).map (z.red₂ p (z.v y)) (z.track A) e :=
   ⟨(z.vy₂_descent hp h).num_image,(z.vy₂_desc hp h).choose_spec⟩
 
-theorem vy₂_val {x y A} (h : z.Pass x y A)
-    {s} (a : (z.red₂ p (z.v x)).obj.El s) :
-    (z.red₂ p (z.v y)).val (z.vy₂ p x y A a) = z.H.act (z.track A) ((z.red₂ p (z.v x)).val a) := by
-  obtain ⟨_,eq⟩ := z.vy₂_wire hp h
-  rw [eq, Zone.val_map]
-
 end Plates
 end OAI.NumberTheory.RankCircuits.Square

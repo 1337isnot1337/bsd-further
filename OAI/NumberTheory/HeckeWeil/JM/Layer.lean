@@ -160,28 +160,4 @@ theorem raise (x : Obj X) (t : ℝ) :
 
 end Supports
 
-/-- Tail estimate, in normalized temperature units. -/
-theorem value_tail {b k a H R : ℝ} (hk : 0 ≤ k) (ha : 0 ≤ a) (hr : 1 ≤ R)
-    (h : ∀ t, 1 ≤ t → k * upper x p (b + t) ≤ a + H / t) :
-    k * value x (p ⊓ anchor (b + R)) ≤
-      (b + 1) * (k * len x) + R * a + H * Real.log R := by
-  refine (mul_le_mul_of_nonneg_left
-    (value_mono x (show p ⊓ _ ≤ clip p (b + 1) (b + R) from le_sup_left)) hk).trans ?_
-  rw [cap_formula _ _ (by linarith), ← intervalIntegral.integral_comp_add_left]
-  have i1 : Antitone (fun t => upper x p (b + t)) := fun _ _ le => upper_anti x p (by linarith)
-  have i2 : IntervalIntegrable (fun t => H * t⁻¹) volume 1 R := by
-    apply ContinuousOn.intervalIntegrable
-    rw [Set.uIcc_of_le hr]
-    exact continuousOn_const.mul (continuousOn_id.inv₀
-      (fun t ht => (zero_lt_one.trans_le ht.1).ne'))
-  have u : k * (∫ t in (1 : ℝ)..R, upper x p (b + t)) ≤
-      ∫ t in (1 : ℝ)..R, a + H * t⁻¹ := by
-    rw [← intervalIntegral.integral_const_mul]
-    exact intervalIntegral.integral_mono_on hr (i1.intervalIntegrable.const_mul _)
-      (intervalIntegrable_const.add i2) (fun t ht => by rw [← div_eq_mul_inv]; exact h t ht.1)
-  rw [intervalIntegral.integral_add intervalIntegrable_const i2,
-    intervalIntegral.integral_const_mul, integral_inv_of_pos zero_lt_one (zero_lt_one.trans_le hr),
-    div_one, intervalIntegral.integral_const, smul_eq_mul] at u
-  linear_combination u + ha
-
 end OAI.NumberTheory.HeckeWeil.JM

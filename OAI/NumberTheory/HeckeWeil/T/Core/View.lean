@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Book
 
@@ -69,11 +70,6 @@ lemma vval_push {V : View E X} {W : View E Y} {f : X → Y} {T : X → K}
 lemma vval_comap (W : View E Y) (f : X → Y) (T) :
     p.vval (W.comap f) T = p.vval W (View.push f T) :=
   h.vval_push fun _ _ _ _ _ => Iff.rfl
-
-lemma vval_congr {V W : View E X} {T : X → K}
-    (r : ∀ x, T x ≠ 0 → ∀ y, T y ≠ 0 → ∀ a, V.rel a x y ↔ W.rel a x y) :
-    p.vval V T = p.vval W T := by
-  rw [h.vval_push (W := W) (f := id) r, View.push_id]
 
 lemma vval_embed {V : View E X} {W : View E Y} {T : X → K} {U : Y → K}
     (f : X → Y) (hf : Function.Injective f)

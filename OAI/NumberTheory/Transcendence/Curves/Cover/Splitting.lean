@@ -461,15 +461,6 @@ theorem dot_zero [IsDomain S] {x y : Sol σ A} (h : x ≠ y) :
 
 end Dual
 
-theorem etale_iff_discr [Fintype I] [DecidableEq I] (b : Basis I R A) :
-    Algebra.Etale R A ↔ IsUnit (Algebra.discr R b) := by
-  constructor
-  · intro h
-    exact isUnit_discr b
-  · intro h
-    obtain ⟨_,hd⟩ := exists_dual_of_discr b h
-    exact hd.etale
-
 end EtaleTrace
 
 namespace Sol.IsSplitting

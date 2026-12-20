@@ -197,12 +197,6 @@ theorem eventually_canCatF_translate (hx : Capped x) (hs : StrictAnti s) :
     · exact .of_forall (fun _ h' => (hij h').elim)
   exact e.mono fun _ sep => canCatF_translate h (fun {i j} => sep i j)
 
-theorem Refine.trF_translate {d : FChain L} (r : c.Refine d) (s : c.ι → ℝ) (x : F c.Gr) :
-    r.trF (translate s x) = translate (s ∘ r.parent) (r.trF x) := by
-  refine WProd.get_ext fun i => ?_
-  rw [r.get_trF, WProd.get_translate, WProd.get_translate, r.get_trF,
-      (r.push_child i).pushF_shift, Function.comp_apply]
-
 /-! ## Admissible cuts -/
 
 variable {D : Set L}

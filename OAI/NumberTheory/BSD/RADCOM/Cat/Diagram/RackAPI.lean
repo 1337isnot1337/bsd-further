@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Rack
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Basic
@@ -164,10 +165,6 @@ theorem exists_cut {S : N.V → C.Cut} (hs : (R.table X).IsCut S)
   funext i
   rwₒ [slice_apply, Map.cut_im, hf', Table.incl_apply, im_incl (hs.le i)]
 
-theorem sub_property (hu : U ≤ X.full) : P ((R.table X).sub (R.slice U)) := by
-  rw [← R.table_sub hu]
-  exact R.property _
-
 theorem exists_cut_quot {S : N.V → C.Cut} (hs : (R.table X).IsCut S)
     (hp : P ((R.table X).quot S)) : ∃ U, U ≤ X.full ∧ R.slice U = S := by
   have h := hs.isHom_proj (R.valid X)
@@ -177,10 +174,6 @@ theorem exists_cut_quot {S : N.V → C.Cut} (hs : (R.table X).IsCut S)
   refine ⟨f.ker, by wt, ?_⟩
   funext i
   rwₒ [slice_apply, Map.cut_ker, hf', Table.proj_apply, ker_proj (hs.le i)]
-
-theorem quot_property (hu : U ≤ X.full) : P ((R.table X).quot (R.slice U)) := by
-  rw [← R.table_quot hu]
-  exact R.property _
 
 theorem eq_id {f : R.cat.Arr} (h : ∀ i, (R.pt i).arr f = ((R.pt i).ob X).id)
     (hx : f.src = X ∨ f.tgt = X) : f = X.id := by

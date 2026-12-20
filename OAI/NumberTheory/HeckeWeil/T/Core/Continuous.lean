@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Compact
 
@@ -27,8 +28,6 @@ lemma normOut_add (w : ℝ) (x y : WithBot ℝ) :
   simp [normOut, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_add, OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_add]
 
 lemma normOut_nonneg (w) (x) : 0 ≤ normOut w x := OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_nonneg _
-
-lemma normOut_pos (w) (x) : 0 < normOut w x ↔ x ≠ ⊥ := by simp [normOut]
 
 lemma normOut_strictMono {w} (h : 0 < w) : StrictMono (normOut w) :=
   OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_strictMono.comp (OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_strictMono (inv_pos.mpr h))

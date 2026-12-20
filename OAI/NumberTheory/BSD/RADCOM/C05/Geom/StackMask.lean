@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackGrade
@@ -73,13 +74,6 @@ theorem le_mask_iff {A : Set ι} {U : C.Cut} (h : U ≤ s.total.full) :
     exact iff_of_true (by simpa only [tgt_pr] using (s.pr i).map_le_full U)
       (fun h => (h hi).elim)
   · simp [hi]
-
-theorem mask_reindex {κ : Type*} [Finite κ] (e : κ ≃ ι) (A : Set ι) :
-    (s.reindex e).mask (e ⁻¹' A) = s.mask A := by
-  rw [mask, mask, ← s.reindex_box e]
-  apply congrArg
-  funext i
-  simp
 
 end
 

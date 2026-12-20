@@ -297,12 +297,4 @@ theorem Lex.ex_of_grid [C.Reg] (hf : F.Lex)
   · have h : F.dom = ∅ := by rw [← hd, Set.not_nonempty_iff_eq_empty.mp hn, hull_empty]
     exact { hf with epi := fun hu => by rw [h] at hu; exact hu.elim }
 
-/-- Uniqueness of extension. -/
-theorem Hom.eqOn_extend (ha : F.Hom G a)
-    (hf : F.Act) (hg : G.Lex) (hd : D ⊆ F.dom ∩ G.dom) (hc : Cofinal G.supp D)
-    (he : Set.EqOn a b D) :
-    Set.EqOn a (F.extend G b D) (F.dom ∩ G.dom) := by
-  obtain ⟨hb, h⟩ := ((ha.mono hd).congr he).extend hf hg hd hc
-  exact ha.eq_of_cofinal hb hg Set.inter_subset_right hd hc (he.trans h.symm)
-
 end OAI.NumberTheory.BSD.RADCOM.Pen

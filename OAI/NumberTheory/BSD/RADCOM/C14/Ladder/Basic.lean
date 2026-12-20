@@ -266,14 +266,6 @@ theorem Ladder.telescope (hf : Ladder X f) (k : α → ℝ) :
     ∑ t ∈ jumps f, (k (f t) - k (after f t)) = k X - k ⊥ :=
   hf.step.grid.telescope hf.full hf.nil k
 
-/-- Recover a pay from the values at rejigged thresholds. -/
-theorem Ladder.pay_reindex (hf : Ladder X f) (k : α → ℝ) {u v : ℝ → ℝ}
-    (h : GaloisConnection u v) :
-    pay (fun t => k (f (u t))) =
-      ∑ t ∈ jumps f, v t * (k (f t) - k (after f t)) := by
-  rw [pay_congr (fun t => hf.step.grid.expand hf.nil k (u t)), pay_add, pay_const, zero_add]
-  simp only [h _ _, pay_sum, pay_le_ite]
-
 end Pay
 
 end OAI.NumberTheory.BSD.RADCOM.C14

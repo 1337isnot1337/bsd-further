@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Leaf.RV
@@ -20,12 +21,6 @@ theorem entropy_nonneg (p : Prob A) : 0 ≤ p.entropy :=
     neg_nonneg.mpr (Real.log_nonpos (p.mass_nonneg x) (p.mass_le_one x)))
 
 variable [Finite A]
-
-theorem entropy_map_le (p : Prob A) (f : A → B) :
-    (p.map f).entropy ≤ p.entropy := by
-  rw [entropy, entropy, avg_map]
-  exact p.avg_mono_support fun x hx =>
-    neg_le_neg (Real.log_le_log hx (p.mass_map_ge f x))
 
 /-- Gibbs inequality. -/
 theorem entropy_le_cross (p q : Prob A)

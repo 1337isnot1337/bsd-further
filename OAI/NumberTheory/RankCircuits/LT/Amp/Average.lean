@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Smooth
@@ -58,9 +59,6 @@ lemma Avg.mul_of_right (h : A.Avg K) (e : ∀ x ∈ K, B * point x = B) :
 
 lemma Avg.mul_eq_iff (h : A.Avg K) : A * B = B ↔ ∀ x ∈ K, point x * B = B :=
   ⟨fun e x hx => by rw [← e, ← mul_assoc,h.left x hx], h.mul_of_left⟩
-
-lemma Avg.rightMul_eq_iff (h : A.Avg K) : B * A = B ↔ ∀ x ∈ K, B * point x = B :=
-  ⟨fun e x hx => by rw [← e,mul_assoc,h.right x hx], h.mul_of_right⟩
 
 lemma Avg.idem (h : A.Avg K) : A * A = A := h.mul_of_left h.left
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Defs
 
@@ -50,9 +51,6 @@ lemma finrank_sects : finrank F L.sects = h0 d a := (Unary.sections h).2
 
 lemma finrank_pos (hd : 0 < d) : finrank F L.sects = d.toNat := by
   simp [finrank_sects h, h0, hd.ne']
-
-lemma finrank_pos' (hd : 0 < d) : (finrank F L.sects : ℤ) = d := by
-  rw [finrank_pos h hd, Int.toNat_of_nonneg hd.le]
 
 lemma subsingleton_neg (hd : d < 0) : Subsingleton L.sects := by
   have := finite h

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Volume.Band
 
@@ -23,10 +24,6 @@ variable {C : Tariff K} {r : ℝ} {s : Finset Plane} {g h : Gen K R} {c : ℝ}
 namespace Price
 
 variable (P : Price Site C) (r)
-
-lemma band_get {r} (p : Gets C r s c g h) (a : Site) (w : R → ℝ) :
-    P.band r g a w ≤ P.band r h a w + ↑c :=
-  p.k_solo P (View.separates_atom ..) (Ctx.slotScore ..)
 
 /-! Also allow arbitrary fixed sites, needed when left sent to infinity
 with right fixed in strip comparison. -/

@@ -55,10 +55,6 @@ theorem Place.comm_shift :
 
 namespace Place
 
-theorem saturated_shift :
-    W.Saturated (v.shift t A) (v.shiftCut t U) ↔ W.Saturated A U :=
-  ⟨fun h => by simpa using h.shift v (-t), fun h => h.shift v t⟩
-
 theorem pre_shift (x : W.Reg A X) :
     W.pre (v.shift t A) X = v.shift t (W.pre A X) :=
   (v.isLine t).pre_mul x

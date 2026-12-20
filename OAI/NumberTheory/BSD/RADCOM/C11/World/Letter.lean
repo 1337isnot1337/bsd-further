@@ -93,10 +93,6 @@ theorem rebase_integral_iff (e : X = Y) (f : C.Arr) :
     (c.rebase e).Integral Y.oneCol Y.oneCol f ↔ c.Integral X.oneCol X.oneCol f := by
   subst Y; rfl
 
-theorem rebase_rational_iff (e : X = Y) (f : C.Arr) :
-    (c.rebase e).Rational Y.oneCol Y.oneCol f ↔ c.Rational X.oneCol X.oneCol f := by
-  subst Y; rfl
-
 variable [C.Tensor] [C.Length] [C.Rectangle]
 
 theorem Boxed.rebase {d : Chart Y.columnShell ℝ} {b : Chart Z.columnShell ℝ}

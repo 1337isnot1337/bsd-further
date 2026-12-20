@@ -59,10 +59,6 @@ lemma A_anti : Antitone p.A :=
 lemma w_anti : Antitone p.w :=
   fun _ _ h => sub_le_sub_left (DI.wt_strictMono.monotone h.2) _
 
-lemma ρ_anti : Antitone p.ρ :=
-  fun _ _ h => mul_le_mul_of_nonneg_left
-    (HMat.detP_mono (HMat.restr_mono _ (p.A_anti h))) p.scale_pos.le
-
 lemma ρ_nonneg (x) : 0 ≤ p.ρ x :=
   mul_nonneg p.scale_pos.le (HMat.detP_nonneg _)
 
@@ -171,9 +167,6 @@ lemma wall'_neg (hv : v.EntriesIn qRat) (j) : wall' (-v) j = wall' v j := by
   ext t : 1
   simpa using wall'_smul hv h RatReal.one.neg (neg_ne_zero.mpr one_ne_zero) j t
 
-lemma wall'_mono (v : QRow ℕ) (j) : Monotone (wall' v j) :=
-  fun _ _ h => wall_mono _ _ (mul_le_mul_of_nonneg_right h (sq_nonneg _))
-
 end TI
 end OAI.NumberTheory.BSD.RADCOM.C04
 
@@ -200,11 +193,6 @@ lemma span_pos (hv : Probe p.axes v) : 0 < p.span x v :=
 lemma span_iff (hv : v.Cols p.axes) (hne : v ≠ 0) :
     (p.A x - t • v.sq).PosDefOn p.axes ↔ t < p.span x v :=
   hx.pd.posDefOn_sub_iff hv hne
-
-lemma ρ_wall' (v) (j) (t) :
-    p.ρ (x + TI.wall' v j t) = p.ρ x * max (1 - t / p.span x v) 0 := by
-  rw [ρ, A_wall', hx.pd.detP_restr_sub, ← mul_assoc]
-  rfl
 
 lemma ρ_wall (v) (j) (t) :
     p.ρ (x + TI.wall v j t) = p.ρ x * max (1 - t / p.span x v) 0 := by

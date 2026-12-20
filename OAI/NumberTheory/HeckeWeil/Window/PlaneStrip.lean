@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -50,12 +51,5 @@ lemma integrableOn_strip {L : ℝ} (hL : 0 < L) (U : ℝ) :
       simpa [-mem_Icc, indicator, h, plane_norm_sq,
         abs_of_nonneg (add_nonneg (sq_nonneg x) (sq_nonneg y))] using hxy
     · simp [-mem_Icc, indicator, h]
-
-lemma integrableOn_strip_beta {L : ℝ} (hL : 0 < L) (U : ℝ) :
-    IntegrableOn (fun z : Plane => ‖z‖ ^ 2 * (1 / (π * ‖z‖ ^ 4))) {z : Plane | z 1 ∈ Icc L U} := by
-  refine ((integrableOn_strip hL U).integrable.mul_const π⁻¹).congr (.of_forall fun z => ?_)
-  by_cases h : ‖z‖ = 0
-  · simp [h]
-  · field_simp
 
 end OAI.NumberTheory.HeckeWeil.Win.Phys

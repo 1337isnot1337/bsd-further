@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Obj
 
@@ -73,9 +74,6 @@ lemma le_δ (P Q : Obj E A L) : v Q - v P ≤ δ v P Q :=
 lemma δ_move (e : Iso A B) (r : L.Hom M) (P Q : Obj E A L) :
     δ v (move e r P) (move e r Q) = δ v P Q := by
   rw [δ, ← move_sup, h.move_eq, h.move_eq, δ]
-
-lemma δ_lift (P Q : Obj E A L) (t) : δ v (P.lift t) (Q.lift t) = δ v P Q := by
-  rw [δ, ← lift_sup, h.lift_eq, h.lift_eq, add_sub_add_right_eq_sub, δ]
 
 lemma δ_tail (P Q : Obj E A L) {y : X B M} (hy : E.Gen y) :
     δ v (ten P (atom hy)) (ten Q (atom hy)) = δ v P Q := by

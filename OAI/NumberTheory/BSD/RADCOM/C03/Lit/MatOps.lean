@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Mold
 
@@ -164,17 +165,9 @@ lemma pair_sub (A A' : X.Mat Y) (B B' : X.Mat Z) :
     (A-A').pair (B-B') = A.pair B - A'.pair B' := by
   ext D (i|i) <;> rfl
 
-lemma copair_sub (A A' : X.Mat Z) (B B' : Y.Mat Z) :
-    (A-A').copair (B-B') = A.copair B - A'.copair B' := by
-  ext D i (j|j) <;> rfl
-
 lemma pair_smul (x : ℕ → KB) (A : X.Mat Y) (B : X.Mat Z) :
     (x • A).pair (x • B) = x • A.pair B := by
   ext D (i|i) <;> rfl
-
-lemma copair_smul (x : ℕ → KB) (A : X.Mat Z) (B : Y.Mat Z) :
-    (x • A).copair (x • B) = x • A.copair B := by
-  ext D i (j|j) <;> rfl
 
 /-- Block diagonal. -/
 def both (A : X.Mat Y) (B : Z.Mat T) : (X+Z).Mat (Y+T) :=

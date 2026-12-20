@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Split
@@ -98,8 +99,6 @@ def spot : Equiv.Perm E.Spot where
   right_inv p := by rw [← mapSpot_mul, mul_inv_cancel, mapSpot_one]
 
 lemma spot_mul (p) : (π * ρ).spot p = π.spot (ρ.spot p) := mapSpot_mul ..
-
-lemma spot_inv : (π⁻¹).spot = π.spot.symm := Equiv.ext fun _ => rfl
 
 @[simp] lemma spot_root (r) : π.spot (.root r) = .root (π.root r) := rfl
 @[simp] lemma spot_key (a) : π.spot (.key a) = .key (π.key a) := rfl

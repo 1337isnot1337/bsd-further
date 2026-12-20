@@ -74,14 +74,6 @@ lemma query_capacity [r.Atoms] [r.TrialLaw]
     exact (r.kit x).atom_le ..
   · constructor <;> intro i <;> exact Empty.elim i
 
-lemma query_capacity_one [r.Atoms] [r.TrialLaw]
-    (x) (t : I ↪ ℕ) {A B : Atom I} {v : Ind I} {k : ℕ} (g : A.Grow B v k)
-    (q : I → Pulse) (hq : ∀ i, (v.ask i).val x = q i) :
-    ((W.D ((r.kit x).board t A).widen).restrict (· ≤ r.query x t A q)).P
-      .empty (v.b + r.due x q) = len ((r.kit x).atom t B) := by
-  simpa only [W.νη.ob_one, Ob.full_one, Ob.rk_one, mul_one] using
-    r.query_capacity x t g q hq 1
-
 variable [UPTheory] [r.Atoms]
 
 local notation "Rob" => UP.RepOb (U := NW.ul) (C := fun _ => W.N)

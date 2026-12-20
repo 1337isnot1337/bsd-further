@@ -50,23 +50,4 @@ theorem shift_tag (A : W.C.Ob) (r) :
     v.shift t (A.tag r) = (v.shift t A).tag r :=
   (v.shiftMap t).ob_tagT A r
 
-theorem redArr_enter (h) (A : W.C.Ob) (r) :
-    v.redArr h (A.enter r) = (v.red h A).enter r := by
-  rcases lt_or_ge h 0 with n|p
-  · rw [v.redArr_of_neg n, v.red_of_neg n]
-  have on := v.redArr_on h (enter_on A r)
-  have i := v.iso_redArr h (iso_enter A r)
-  apply W.force_enter on i
-  · have k : W.Tor ((v.red h A).tag r) :=
-      (v.tor_red p A).of_epi (enter_on ..) (epi_enter ..)
-    rw [← W.η.arr_enterT, k.eta_arr_zero (tgt_enter ..),
-      (v.tor_red p _).eta_arr_zero on.tgt, on.src, src_enter]
-  · intro n
-    rw [v.roof_red h n, v.roof_red h ((W.bundle_iso on i).not.mp n),
-      src_comp, src_comp]
-    obtain ⟨s, eq⟩ := W.roof_tag A r
-    refine ⟨s, ?_⟩
-    rw [comp_assoc, eq, ← comp_assoc (v.redArr h _),
-      v.redArr_reduce h (enter_on ..), comp_assoc]
-
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

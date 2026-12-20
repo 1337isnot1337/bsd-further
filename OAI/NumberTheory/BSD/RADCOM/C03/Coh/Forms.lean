@@ -108,9 +108,6 @@ theorem Below.formDist (h : W.Below A B) : W.formDist A B = W.d B - W.d A := by
 
 theorem Bundle.formGap_self (a : W.Bundle A) : W.formGap A A = 0 := a.below.formGap
 
-theorem Bundle.formDist_self (a : W.Bundle A) : W.formDist A A = 0 := by
-  rw [a.below.formDist,sub_self]
-
 theorem Comm.eq_of_dist_le (h : W.Comm A B) (le : W.formDist A B ≤ 0) : A = B := by
   have k := h.gap_le_iff.mp (h.gap_le_dist.trans le)
   rw [W.formDist_comm] at le
@@ -280,15 +277,6 @@ theorem d1_im :
   rw [Charge.d1, h.gap_im k, k.gap_im h, Coh.formDist]
 
 end Below
-
-/-- Pole of an integral map with respect to smaller forms. -/
-theorem Below.pole_between (h : W.Below A C) (k : W.Below B D) (i : W.Integral C D f) :
-    W.pole A B f = W.charge.gap ((W.lift C D f).map (W.incl A C).im) (W.incl B D).im := by
-  have b := k.comm.symm
-  have j := i.shrink h
-  have eq := b.pole_precomp j
-  have meet : W.meet D B = B := b.meet_right.antisymm (k.meet k.left.below)
-  rwa [Arr.id_comp j.on.tgt, b.domain_eq, meet, ← i.lift_incl h, Arr.im_comp] at eq
 
 namespace FullCut
 variable {U V : W.C.Cut} (h : W.FullCut A U) (k : W.FullCut A V)

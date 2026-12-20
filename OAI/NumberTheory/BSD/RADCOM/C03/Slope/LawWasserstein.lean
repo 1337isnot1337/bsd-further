@@ -309,22 +309,4 @@ lemma continuous_integral_of_growth {φ : ℝ → ℝ} (hφ : Continuous φ)
   simpa only [ContinuousAt, eF, zero_add, sub_add_cancel] using ht
 
 
-lemma continuous_map_of_growth {φ : ℝ → ℝ} (hφ : Continuous φ)
-    {A B : ℝ} (h : ∀ x, |φ x| ≤ A + B * |x|) :
-    Continuous (fun a : SLaw ↦ a.map φ (a.integrable_of_growth hφ.measurable h)) := by
-  rw [continuous_iff]
-  constructor
-  · intro t; simp only [call_map]
-    apply continuous_integral_of_growth (A := A + |t|) (B := B) (by fun_prop)
-    intro x
-    rw [abs_of_nonneg (le_max_right ..)]
-    exact max_le (by linarith [h x, le_abs_self (φ x), neg_le_abs t])
-      (by linarith [h x, abs_nonneg (φ x), abs_nonneg t])
-  · intro t; simp only [put_map]
-    apply continuous_integral_of_growth (A := A + |t|) (B := B) (by fun_prop)
-    intro x
-    rw [abs_of_nonneg (le_max_right ..)]
-    exact max_le (by linarith [h x, neg_le_abs (φ x), le_abs_self t])
-      (by linarith [h x, abs_nonneg (φ x), abs_nonneg t])
-
 end OAI.NumberTheory.BSD.RADCOM.SLaw

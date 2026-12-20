@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.RawSheet
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Arr
@@ -285,17 +286,6 @@ theorem ker_arrow :
 theorem im_arrow :
     (r.arrow f hf).im = r.cut _ (hf.map (r.good_top A)) :=
   (r.cut_map f hf _ (r.good_top A)).symm
-
-theorem mono_arrow : (r.arrow f hf).Mono ↔ Function.Injective f := by
-  rw [Arr.Mono, ker_arrow, ← r.cut_bot A, cut_inj, ← le_bot_iff, injective_iff_map_eq_zero]
-  exact ⟨fun h x hx => h (show x ∈ _ from hx), fun h x hx => h x hx⟩
-
-theorem epi_arrow : (r.arrow f hf).Epi ↔ Function.Surjective f := by
-  rw [Arr.Epi, im_arrow, tgt_arrow, ← cut_top, cut_inj]
-  refine ⟨fun h y => ?_, AddSubgroup.map_top_of_surjective f⟩
-  have hy : y ∈ (⊤ : AddSubgroup (E A)).map f := by rw [h]; trivial
-  obtain ⟨x,_,e⟩ := hy
-  exact ⟨x,e⟩
 
 theorem Admits.both {r : Raw O E} {f : E A →+ E B} (hf : r.Admits f) {g : E A →+ E C} (hg : r.Admits g) :
     r.Admits (r.both f g) := by

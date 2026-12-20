@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsBasic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Sigma
@@ -66,15 +67,6 @@ theorem colsJoin_cols {f : C.Arr} (h : f :ₒ X ⟶ Y) :
     Y.colsJoin ι κ ⊚ (f.cols κ).cols ι = f.cols (ι × κ) ⊚ X.colsJoin ι κ := by
   rw [Arr.cols_eq ι (h.cols κ), Arr.cols_eq κ h, Arr.cols_eq (ι × κ) h,
     X.colsJoin_colsMap Y]
-
-theorem map_colsJoin_box (U : ι × κ → C.Cut) :
-    (X.colsJoin ι κ).map
-      (((X.cols κ).colsStack ι).box fun i => (X.colsStack κ).box fun j => U (i,j)) =
-        (X.colsStack (ι × κ)).box U := by
-  have h := (X.colsPair ι κ).map_compare_box (X.colsStack _) rfl U
-  unfold colsPair at h
-  rw [Stack.prod_box] at h
-  exact h
 
 end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet

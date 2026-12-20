@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Box
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
@@ -82,11 +83,6 @@ theorem dist_box_le (U V : ι → C.Cut) :
     dist (s.box U) (s.box V) ≤ ∑ i, dist (U i) (V i) := by
   simp only [Cut.dist_eq, d1, Finset.sum_add_distrib]
   exact add_le_add (s.gap_box_le U V) (s.gap_box_le V U)
-
-theorem len_le_sum_len_pr {W : C.Cut} (h : W ≤ s.total.full) :
-    len W ≤ ∑ i, len ((s.pr i).map W) :=
-  (len_mono ((s.le_box_iff (U := fun i => (s.pr i).map W) h).mpr
-    (fun _ => le_rfl))).trans (s.len_box_le _)
 
 theorem gap_box_right_le {W : C.Cut} (h : W ≤ s.total.full) (U : ι → C.Cut) :
     gap W (s.box U) ≤ ∑ i, gap ((s.pr i).map W) (U i) :=

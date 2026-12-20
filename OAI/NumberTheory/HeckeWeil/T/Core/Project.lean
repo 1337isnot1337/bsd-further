@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Times
 
@@ -72,10 +73,6 @@ lemma box_at (a : S) (h : ∀ x y, V.rel a x y → y ∈ A → x ∈ A) : Box V 
 lemma box_has {Z : Type*} {a : S} {f : X → Z} (h : V.Has a f) (b : Set Z) :
     Box V (f ⁻¹' b) :=
   box_at a fun _ _ e => by simp [h e]
-
-lemma box_fiber {Z : Type*} {a : S} {f : X → Z} (h : V.Has a f) (z : Z) :
-    Box V {x | f x = z} :=
-  box_has h {z}
 
 end Box
 

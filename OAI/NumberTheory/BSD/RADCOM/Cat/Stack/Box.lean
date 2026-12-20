@@ -88,17 +88,6 @@ theorem mem_box : x ∈ s.box U ↔ x ∈ s.total.full ∧ ∀ i, s.pr i x ∈ U
     rw [← s.pack_pr_of_mem hx]
     exact s.pack_mem_box h
 
-theorem mem_box' : x ∈ s.box U ↔ ∃ y, (∀ i, y i ∈ U i) ∧ s.pack y = x := by
-  constructor
-  · exact fun hx => ⟨_,s.pr_mem_of_mem_box hx,s.pack_pr_of_mem (s.box_le_full U hx)⟩
-  · rintro ⟨y,h,rfl⟩
-    exact s.pack_mem_box h
-
-theorem pack_mem_box_iff {x : ι → C.El} (hx : ∀ i, x i ∈ (s.part i).full) :
-    s.pack x ∈ s.box U ↔ ∀ i, x i ∈ U i := by
-  rw [mem_box, and_iff_right (s.pack_mem x)]
-  simp only [pr_pack_of_mem s hx]
-
 theorem inc_mem_box_iff {i : ι} (hx : x ∈ (s.part i).full) :
     s.inc i x ∈ s.box U ↔ x ∈ U i := by
   refine ⟨fun h => ?_,s.inc_mem_box⟩
@@ -124,10 +113,6 @@ theorem le_box_iff (h : W ≤ s.total.full) :
   simp only [map_le_iff]
   exact ⟨fun le i _ hx => s.pr_mem_of_mem_box (le hx) i,
     fun k x hx => s.mem_box.mpr ⟨h hx,fun i => k i x hx⟩⟩
-
-theorem box_le_box_iff' : s.box U ≤ s.box V ↔ ∀ i, U i ⊓ (s.part i).full ≤ V i := by
-  rw [le_box_iff s (s.box_le_full U)]
-  simp only [map_pr_box']
 
 theorem box_le_box_iff (h : ∀ i, U i ≤ (s.part i).full) :
     s.box U ≤ s.box V ↔ ∀ i, U i ≤ V i := by

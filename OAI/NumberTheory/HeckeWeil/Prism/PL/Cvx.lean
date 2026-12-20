@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.PL.Basic
@@ -53,10 +54,6 @@ lemma cvx_zero : Cvx (0 : PL V) :=
 
 lemma Cvx.sup (hf : f.Cvx) (hg : g.Cvx) : (f ⊔ g).Cvx :=
   (cvx_iff_convexOn _).mpr (hf.convexOn.sup hg.convexOn)
-
-lemma cvx_sup' {ι : Type*} {s : Finset ι} (hs : s.Nonempty) {f : ι → PL V}
-    (hf : ∀ i ∈ s, (f i).Cvx) : (s.sup' hs f).Cvx :=
-  Finset.sup'_induction hs _ (fun _ h _ k => h.sup k) hf
 
 lemma Cvx.add (hf : f.Cvx) (hg : g.Cvx) : (f + g).Cvx :=
   (cvx_iff_convexOn _).mpr (hf.convexOn.add hg.convexOn)

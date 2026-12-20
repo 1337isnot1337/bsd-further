@@ -56,9 +56,4 @@ theorem isom_groupTen (e : J × K ≃ I) :
       (Ob.groupTen X e) := by
   simpa using W.isom_route (fun i _ => h i) (Ob.route_groupTen X e)
 
-theorem isom_groupTen' {κ : J → Type*} [∀ j, Fintype (κ j)] (e : (Σ j, κ j) ≃ I) :
-    W.Isom (univ.ten A) (univ.ten fun j => univ.ten fun k => A (e ⟨j,k⟩))
-      (Ob.groupTen' X e) := by
-  simpa using W.isom_route (fun i _ => h i) (Ob.route_groupTen' X e)
-
 end OAI.NumberTheory.BSD.RADCOM.Coh

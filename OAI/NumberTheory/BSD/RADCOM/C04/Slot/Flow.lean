@@ -286,9 +286,6 @@ theorem hasRate_qdeg :
 theorem rate_nonneg : 0 ≤ X.rate x := by
   rw [← s.speed_pre]; exact (h.pre s).speed_nonneg
 
-theorem qrate_nonneg : 0 ≤ X.qrate x := by
-  rw [← s.speed_post]; exact (h.post s).speed_nonneg
-
 theorem len_eq (u v : ℝ) : len (x u) = len (x v) := by
   rw [← (s.reg u).r_pre, ← (s.reg v).r_pre]
   exact (h.pre s).r_eq u v

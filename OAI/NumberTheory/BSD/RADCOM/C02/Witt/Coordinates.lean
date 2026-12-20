@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowLength
@@ -200,11 +201,6 @@ lemma Tight.shift (h : Tight L ⊤) (hD : Primary p D) (ha : Attain p a) :
 lemma shift_inf (hD : Primary p D) (ha : Attain p a) :
     shift (L ⊓ U) a = shift L a ⊓ shift U a :=
   Submodule.map_inf _ (hD.shift_inj ha)
-
-/-- A useful criterion: bounded f.g. lattice. -/
-lemma tight_of_fg (hD : Primary p D) (ha : Attain p a)
-    (hle : shift ⊤ a ≤ L) (hfg : L.FG) : Tight L ⊤ :=
-  ((Tight.refl ⊤).shift hD ha).upper hle le_top hfg
 
 namespace Rows
 

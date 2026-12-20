@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Cash.Play
 public import OAI.NumberTheory.EllipticRank.Gate.Contract
@@ -31,8 +32,6 @@ abbrev cast : Cast t r where
     | .aux a => (t.side r).packet a
   score j := (q.m.bill j).receipt.award
 
-lemma match_bill (j) : q.supplier.bill (q.cast.award j) = q.m.bill j := rfl
-
 lemma honors {d} (h : q.cast.Accept d) : q.supplier.honors d := by
   cases h with
   | award j =>
@@ -44,8 +43,6 @@ lemma honors {d} (h : q.cast.Accept d) : q.supplier.honors d := by
       q.supplier.pad_award _ _⟩
     change (Fintype.card Empty : ℝ) ≤ _
     simp
-
-lemma win_near (j) : (q.supplier.invoice (q.cast.award j)).Near (q.win j) := q.near j
 
 variable (C : t.Rolling)
 include C

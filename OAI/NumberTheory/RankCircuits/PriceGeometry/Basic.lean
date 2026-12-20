@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Movement
@@ -173,10 +174,6 @@ def scalePow (p : Price W v) {r : ℝ} (hr : 0 < r) {v' : AbsoluteValue K ℝ}
 def scale_triv (p : Price W (trivAV K)) {r : ℝ} (hr : 0 < r) :
     Price (r • W) (trivAV K) :=
   scalePow p hr (by intro x; rw [trivAV_apply]; split <;> simp [hr.ne'])
-
-lemma scale_triv_val (p : Price W (trivAV K)) {r : ℝ} (hr : 0 < r)
-    [Finite X] (L : Layout S X) (t : X → K) :
-    (p.scale_triv hr).val L t = scaleBot r (p.val L t) := rfl
 
 @[simp] lemma scale_triv_d (p : Price W (trivAV K)) {r : ℝ} (hr : 0 < r) (a b : S) :
     (p.scale_triv hr).d a b = r * p.d a b := rfl

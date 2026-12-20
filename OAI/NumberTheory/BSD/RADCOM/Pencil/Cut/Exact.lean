@@ -249,14 +249,6 @@ lemma FlatCut.quot (h : F.FlatCut X) (hf : F.Ex) : (F.quot X).Ex :=
   h.proj.ex_of_epi (fun _ _ => F.epi_proj ..) hf.toDomain (fun _ hu => hu) hf
     (h.congr (fun _ hu => (h.ker_proj hu).symm))
 
-lemma Separated.lexCut_iff_quot (hf : F.Separated) (h : F.Stable X) :
-    F.LexCut X ↔ (F.quot X).Separated :=
-  ⟨fun hx => hx.quot hf, h.lexCut_of_quot⟩
-
-lemma Ex.flatCut_iff_quot (hf : F.Ex) (h : F.Stable X) :
-    F.FlatCut X ↔ (F.quot X).Ex :=
-  ⟨fun hx => hx.quot hf, fun hq => h.flatCut_of_quot hf hq.toLex⟩
-
 end
 
 /-! ## Cell -/

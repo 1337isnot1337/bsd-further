@@ -122,14 +122,6 @@ theorem red_plus [L.CutLaws] (hh : 0 ≤ h) (a b : L.BLink) :
       (v i).reduce_plus h (ha.live _) (hb.live _))
     (w.reduce_plus h (a.bundle_tgt.live _) (b.bundle_tgt.live _))
 
-theorem red_plus_eq (hh : 0 ≤ h) (ha : ∀ i, (W i).Bundle (a.src i))
-    (hb : ∀ i, (W i).Bundle (b.src i)) :
-    p.red hh (a.plus b) = (p.red hh a).plus (p.red hh b) :=
-  TLink.ext (funext fun i => (v i).red_plus h ((ha i).live _) ((hb i).live _))
-    (w.red_plus h (a.bundle_tgt.live _) (b.bundle_tgt.live _)) rfl
-    (funext fun i => (v i).reduce_plus h ((ha i).live _) ((hb i).live _))
-    (w.reduce_plus h (a.bundle_tgt.live _) (b.bundle_tgt.live _))
-
 end Lines
 
 omit [∀ i, (W i).Strict] [V.Strict]

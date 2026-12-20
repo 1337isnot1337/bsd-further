@@ -165,13 +165,6 @@ lemma pair_projected (x : G (A ×ₑ B)) (a : G A) (b : G B) :
   unfold pair at ht'
   nlinarith
 
-lemma size_variance_projected_eq (x : G (A ×ₑ B)) :
-    dist x (projected x) ^ 2 + size (projected x) ^ 2 = size x ^ 2 := by
-  refine (size_variance_projected x).antisymm ?_
-  have h : pair x (projected x) ≤ pair (projected x) (projected x) := pair_projected x ..
-  rw [pair, pair, dist_self] at h
-  linarith
-
 end
 
 /-! ## Split projection with tests -/

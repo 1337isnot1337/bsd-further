@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Chains
@@ -192,12 +193,6 @@ lemma modular (h : Sized L ⊤) (g : Sized U ⊤) :
   rw [sup_comm, add_comm (colength L), ← sub_eq_sub_iff_add_eq_add,
     (h.inf g).colength_sub inf_le_left, g.colength_sub le_sup_left]
   exact (Link.swap L U).len_eq_of_right (g.below le_sup_left)
-
-/-- When U together with kernel maps onto the target interval. -/
-lemma comap_len_of_onto (h : Sized L' ⊤) (f : M →ₗ[Ainf p] N)
-    (ho : ∀ y : N, ∃ x ∈ U, y - f x ∈ L') :
-    len (U ⊓ L'.comap f) U = colength L' :=
-  (Link.onto f ho).len_eq_of_right h
 
 lemma comap_eq (h : Sized L' ⊤) (f : M →ₗ[Ainf p] N) (hf : Function.Surjective f) :
     colength (L'.comap f) = colength L' :=

@@ -281,11 +281,6 @@ theorem Rows.rank_le {s} (h : A.Rows s) : A.rank ≤ s.card :=
 theorem rank_col {v : QCol κ} (hv : v ≠ 0) : v.rank = 1 := by
   rw [(isFullCol_col.mpr hv).rank_eq]; simp
 
-theorem rank_col_le_one (v : QCol κ) : v.rank ≤ 1 := by
-  obtain rfl | h := eq_or_ne v 0
-  · simp
-  rw [rank_col h]
-
 variable {C : QMat κ δ}
 
 theorem rank_eq_add_iff_of_colSpace_eq_sup (he : C.colSpace = A.colSpace ⊔ B.colSpace) :
@@ -360,11 +355,6 @@ theorem exists_select_row_basis (h : A.rank = Nat.card η) :
     ∃ f : η ↪ ι, (select f * A).IsFullRow ∧ A.RowLE (select f * A) :=
   let ⟨f, hf⟩ := exists_select_row h.ge
   ⟨f, hf, rank_mul_eq_right_iff.mp (hf.rank_eq.trans h.symm)⟩
-
-theorem exists_select_col_basis (h : A.rank = Nat.card η) :
-    ∃ f : η ↪ κ, (A * (select f).adj).IsFullCol ∧ A.ColLE (A * (select f).adj) :=
-  let ⟨f, hf⟩ := exists_select_col h.ge
-  ⟨f, hf, rank_mul_eq_left_iff.mp (hf.rank_eq.trans h.symm)⟩
 
 end Selection
 

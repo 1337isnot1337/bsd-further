@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.AffineBundle
@@ -184,32 +185,6 @@ def ΓevalReg {R} (x : X R) :
   toFun := V.Γeval x
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-
-lemma isBC_ΓevalReg (a : X.IsAffine) {R} (x : X R) : IsBC (V.ΓevalReg x) := by
-  obtain ⟨n,f,hf,g,hg,e⟩ := V.retract a
-  let u : Matrix (Fin n) Unit R ≃ₗ[R] (Fin n → R) :=
-    { toFun := fun v i => v i ()
-      invFun := fun v => Matrix.of fun i _ => v i
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-  have freeBC : IsBC ((free X (Fin n)).ΓevalReg x) :=
-    IsBC.of_pi (fun _ => IsBC.ringHom (evalReg x).toRingHom)
-      (freeSectReg X (Fin n)) u (fun _ _ => rfl)
-  let L {i j : Type} [Fintype j] (b : Matrix i j X.Fn) :
-      Matrix j Unit R →ₗ[R] Matrix i Unit R := {
-    toFun := (b.map (Fn.eval x) * ·)
-    map_add' := Matrix.mul_add _
-    map_smul' := fun _ _ => Matrix.mul_smul ..
-  }
-  refine freeBC.retract (ΓmapReg hg) (ΓmapReg hf) (L g) (L f)
-    (Γmap_left_inverse hf hg e) ?_ ?_ ?_
-  · intro y
-    change f.map _ * (g.map _ * y) = y
-    rw [← Matrix.mul_assoc, ← Matrix.map_mul,e,Mat.map_one,Matrix.one_mul]
-  · exact fun s => (Matrix.map_mul (L := g) (M := s.val) (f := Fn.eval x)).symm
-  · exact fun s => (Matrix.map_mul (L := f) (M := s.val) (f := Fn.eval x)).symm
 
 end Bundle
 

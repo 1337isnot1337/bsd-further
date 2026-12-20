@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.MakePair
@@ -274,41 +275,6 @@ thus `retag` above applies immediately.
 
 variable [Finite I] {t : PinSplit P R Q} {α β : R.J ↪ ℕ} {c c' : Ctx P} {d d' : Ctx Q}
     (j : t.Pair α c d) (j' : t.Pair β c' d')
-
-/-- Extend an isomorphism on the left. -/
-theorem exists_iso_right (e : c.Iso c') :
-    ∃ g : d.Iso d', j.toPinEmb.trans g.toPinEmb = e.toPinEmb.trans j'.toPinEmb := by
-  let a := Equiv.ofBijective j.anc ⟨j.anc.injective, j.anc_surj⟩
-  let p := e.toPinEmb.trans j'.toPinEmb
-  let q := t.right.trans d'.incl
-  let u := a.symm.toEmbedding.trans p.anc
-  have hl : j.anc.trans u = p.anc :=
-    Function.Embedding.ext fun i => congrArg p.anc (a.symm_apply_apply i)
-  have hinc : d.incl.anc.trans u = d'.incl.anc := by
-    have he := congrArg PinEmb.anc e.comm
-    rw [PinEmb.trans_anc] at he
-    rw [← j.incl_anc, ← j'.incl_anc, ← he]
-    exact congrArg c.incl.anc.trans hl
-  have hr : (t.right.trans d.incl).anc.trans u = q.anc := by
-    simpa [q] using hinc
-  have hs : Sep p.pin q.pin := fun _ _ => j'.split.disj _ _
-  let z := PinEmb.glue j.toPinEmb (t.right.trans d.incl) j.split p q hs u hl hr
-  have zl : j.toPinEmb.trans z = p := PinEmb.trans_glue_left _ _ _ _ _ hs u hl hr
-  have zr : (t.right.trans d.incl).trans z = q :=
-    PinEmb.trans_glue_right _ _ _ _ _ hs u hl hr
-  refine ⟨⟨⟨z, ?_, ?_⟩, ?_⟩, zl⟩
-  · exact (j'.anc_surj.comp e.anc_surj).comp a.symm.surjective
-  · intro i
-    rcases j'.split.cover i with ⟨i, rfl⟩ | ⟨i, rfl⟩
-    · obtain ⟨i, rfl⟩ := e.pin_surj i
-      exact ⟨j.pin i, congrArg (fun w => w.pin i) zl⟩
-    · exact ⟨d.incl.pin (t.right.pin i), congrArg (fun w => w.pin i) zr⟩
-  · change d.incl.trans z = _
-    apply t.emb_ext
-    · rw [← PinEmb.trans_assoc, ← j.comm, ← j'.comm, PinEmb.trans_assoc, zl]
-      change c.incl.trans (e.toPinEmb.trans _) = _
-      rw [← PinEmb.trans_assoc, e.comm]
-    · exact zr
 
 /-- Restrict an isomorphism on the right. -/
 theorem exists_iso_left (g : d.Iso d') :

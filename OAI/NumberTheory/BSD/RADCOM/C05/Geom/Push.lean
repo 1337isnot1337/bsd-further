@@ -144,9 +144,6 @@ variable (e : RIso L M)
 lemma isometry_pushF : Isometry (pushF e) :=
   e.isometry_push (X := F L) (Y := F M)
 
-lemma symm_pushF_pushF (x : F L) : pushF e.symm (pushF e x) = x :=
-  e.symm_push_push (X := F L) (Y := F M) x
-
 end RIso
 
 lemma Simple.pushF {x : F L} (hx : Simple x) (p : Push c f) : Simple (pushF f x) :=

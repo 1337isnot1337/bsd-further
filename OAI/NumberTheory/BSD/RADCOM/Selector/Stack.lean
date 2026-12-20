@@ -96,12 +96,6 @@ theorem intertwines_lift {f : ι → C.Arr} (h : ∀ i, R.Intertwines (P i) (f i
   rw [cut_diagSelector, s.map_lift_le_box_iff (fun i => (h i).on)]
   exact fun i => (h i).map_cut_le _
 
-theorem intertwines_mat {κ : Type*} [Finite κ] (t : C.Stack κ)
-    {Q : ∀ j, Selector (t.part j).End α} {f : κ → ι → C.Arr}
-    (h : ∀ j i, (P i).Intertwines (Q j) (f j i)) :
-    (s.diagSelector P).Intertwines (t.diagSelector Q) (s.mat t f) :=
-  t.intertwines_lift (fun j => s.intertwines_desc (h j))
-
 end Diag
 
 section Selector

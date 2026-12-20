@@ -65,12 +65,6 @@ instance : (late : Filter (Z G)).IsCountablyGenerated := by
 lemma tendsto_inv_late : Tendsto (fun z : Z G => z⁻¹) late early :=
   tendsto_early_iff.mpr (tendsto_neg_atTop_atBot.comp tendsto_t_late)
 
-lemma tendsto_mul_left_late (z : Z G) : Tendsto (z * ·) late late :=
-  tendsto_late_iff.mpr (tendsto_atTop_add_const_left _ z.t tendsto_t_late)
-
-lemma tendsto_mul_right_late (z : Z G) : Tendsto (· * z) late late :=
-  tendsto_late_iff.mpr (tendsto_atTop_add_const_right _ z.t tendsto_t_late)
-
 end Z
 
 namespace Profile

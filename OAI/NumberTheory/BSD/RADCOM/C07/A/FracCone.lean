@@ -18,14 +18,6 @@ open MeasureTheory Set
 
 variable {t : Test} {x : ℝ × ℝ} {h k : ℕ → ℝ} {H K : ℕ → ℝ → ℝ} {i : ℕ}
 
-theorem share_cone_congr (hh : ∀ j ∈ t.s, h j = k j) :
-    (cone t).share h x = (cone t).share k x := by
-  apply share_eq
-  intro u _
-  rw [holds_cone, holds_cone, Test.Holds, Test.Holds]
-  rw [Finset.sum_congr (s₁ := t.s) (h := rfl) (f := fun j => u j * h j)
-    (g := fun j => u j * k j) fun j hj => by rw [hh j hj]]
-
 theorem share_cone_zero (hh : ∀ j ∈ t.s, 0 ≤ h j) (hx : t.price.surplus x < 0) :
     (cone t).share h x = 0 := by
   apply share_zero

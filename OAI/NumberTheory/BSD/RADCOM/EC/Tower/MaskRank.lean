@@ -143,17 +143,6 @@ theorem rowsOn_mul₃ (h : A.rowsOn s = A.colsOn t) {B : QMat κ γ}
     A.rowsOn s * B.rowsOn t * D.rowsOn u = (A * B * D).rowsOn s := by
   rw [mul_assoc, rowsOn_mul_rowsOn hb, rowsOn_mul_rowsOn h, mul_assoc]
 
-theorem pinv_rowsOn (h : A.rowsOn s = A.colsOn t) :
-    (A.rowsOn s).pinv = A.pinv.rowsOn t :=
-  IsPinv.pinv_eq {
-    aba := by rw [rowsOn_mul₃ h (blocks_pinv h), mul_pinv_mul]
-    bab := by rw [rowsOn_mul₃ (blocks_pinv h) h, pinv_mul_pinv]
-    adj_ab := by rw [rowsOn_mul_rowsOn h, mul_pinv_self, adj_rowsOn, adj_colProj,
-      blocks_colProj h]
-    adj_ba := by rw [rowsOn_mul_rowsOn (blocks_pinv h), pinv_mul_self, adj_rowsOn, adj_rowProj,
-      blocks_rowProj h]
-  }
-
 end Blocks
 
 theorem Colored.pinv {A : QMat ι κ} {c : ι → C} {d : κ → C} (h : A.Colored c d) :

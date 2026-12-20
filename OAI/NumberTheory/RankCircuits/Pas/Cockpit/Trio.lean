@@ -41,9 +41,6 @@ include h
 lemma yaw_neg (x) : y (-x) = (y x)⁻¹ := by
   rw [eq_inv_iff_mul_eq_one,← h.yaw_add,neg_add_cancel,h.yaw_zero]
 
-lemma gun_eq' (hk : LoadsRaw k) : g k = m k * y k := by
-  rw [h.gun_eq hk,(h.mast_yaw hk hk).eq]
-
 lemma gun_mul (hk : LoadsRaw k) (hl : LoadsRaw l) :
     g k * g l = y (k+l) * (m k * m l) := by
   rw [h.gun_eq hk,h.gun_eq hl,mul_assoc,(h.mast_yaw hk hl).left_comm,h.yaw_add,mul_assoc]

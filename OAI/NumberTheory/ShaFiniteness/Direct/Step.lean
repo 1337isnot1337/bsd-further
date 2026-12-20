@@ -75,23 +75,4 @@ lemma cap_step (hm : Monotone T) (h : ∀ t, T (shift (b.flag s) t) = shift (b.f
   ⟨(b.step_anchor _ _ _ (h _)).ge.trans (b.mono_step s T hm hx.1),
     (b.mono_step s T hm hx.2).trans (b.step_anchor _ _ _ (h _)).le⟩
 
-/-- Descent with the comparison offset reduced to `η • s`. -/
-lemma step_energy (hT : Isometry T) {x y} (hx : b.Fits x) (hy : b.Fits y) (η : ℝ)
-    {ε} (hε : dist (T (b.add y (η • s))) (b.add y (η • s)) ≤ ε) :
-    dist (b.step s T x) y ^ 2 +
-      2 * (1 - η) * (pair (b.step s T x) (b.flag s) - pair x (b.flag s)) +
-      dist (T (b.add x s)) (b.add x s) ^ 2 / 4 ≤
-    dist x y ^ 2 + ε * (dist (b.add x s) (b.add y (η • s)) + ε / 2) := by
-  have hd := (b.fits_step s T x).dist_sq_add_diff hx hy s η
-  rw [add_step] at hd
-  set X := b.add x s
-  set Y := b.add y (η • s)
-  have hg := b.dist_sq_grF (halfChord X (T X)) Y
-  rw [show b.grF Y = Y from (b.fits_add _ _).grF, dist_comm (halfChord ..)] at hg
-  have hm := hg.trans (half_cn ..)
-  rw [dist_comm Y X, dist_comm Y (T X), dist_comm X (T X)] at hm
-  have he : dist (T X) Y ≤ dist X Y + ε :=
-    (dist_triangle _ (T Y) _).trans (add_le_add (hT.dist_eq ..).le hε)
-  linarith only [hd, hm, pow_le_pow_left₀ dist_nonneg he 2]
-
 end OAI.NumberTheory.ShaFiniteness.Blocks

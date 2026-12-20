@@ -266,11 +266,6 @@ lemma tendsto_PHi_single (ne : ∃ x, D.Reg x ∧ x ≤ a) (t : ℝ) :
     Tendsto (fun w => D.PHi (.single w a) t) atTop (𝓝 ((D.restrict (· ≤ a)).hi (-t))) := by
   simpa [Pens.push,PHi,penalize_append] using h.tendsto_PHi_push Pens.empty_nonneg ne t
 
-lemma tendsto_P_single' (ne : ∃ x, D.Reg x ∧ a ≤ x) (t : ℝ) :
-    Tendsto (fun w => D.P (.single w a) (t+w) - w * len a) atTop
-      (𝓝 ((D.restrict (a ≤ ·)).H (-t))) := by
-  simpa [Pens.push,P_append] using h.tendsto_P_push' Pens.empty_nonneg ne t
-
 /-! ### Upper semicontinuity -/
 
 variable {α : Type*} [TopologicalSpace α] {f : α → Pens ι L} {g : α → L} {t : α → ℝ}

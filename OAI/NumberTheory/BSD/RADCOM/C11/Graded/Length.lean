@@ -61,10 +61,6 @@ theorem len_push (i : γ) (U : C.Cut) :
     len ((f.cell i).push U) = len (U ⊓ f.hi i) - len (U ⊓ f.lo i) :=
   hf.charge_push (Length.charge C) i U
 
-theorem len_cut_sum [Fintype γ] (U : C.Cut) :
-    len (f.cut U) = ∑ i, (len (U ⊓ f.hi i) - len (U ⊓ f.lo i)) :=
-  hf.charge_cut_sum (Length.charge C) U
-
 end Valid
 
 namespace Chain

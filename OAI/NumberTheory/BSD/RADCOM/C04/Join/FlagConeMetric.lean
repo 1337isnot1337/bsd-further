@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.FlagCone
 import OAI.NumberTheory.BSD.RADCOM.ALE
@@ -209,21 +210,9 @@ lemma tendsto_len_limF' (hx : Uniform l x) :
     Tendsto (fun i => len (x i)) l (𝓝 (len (c.limF x))) := by
   simpa only [one_mul] using c.tendsto_len_limF hx
 
-lemma tendsto_gap_limF' (hx : Uniform l x) (hy : Uniform l y) :
-    Tendsto (fun i => gap (x i) (y i)) l (𝓝 (gap (c.limF x) (c.limF y))) := by
-  simpa only [one_mul] using c.tendsto_gap_limF hx hy
-
 lemma tendsto_call_limF' (hx : Uniform l x) (hy : Uniform l y) (t : ℝ) :
     Tendsto (fun i => call (x i) (y i) t) l (𝓝 (call (c.limF x) (c.limF y) t)) := by
   simpa only [one_mul] using c.tendsto_call_limF hx hy t
-
-lemma tendsto_d1_limF' (hx : Uniform l x) (hy : Uniform l y) :
-    Tendsto (fun i => d1 (x i) (y i)) l (𝓝 (d1 (c.limF x) (c.limF y))) := by
-  simpa only [one_mul] using c.tendsto_d1_limF hx hy
-
-lemma tendsto_dist_sq_limF' (hx : Uniform l x) (hy : Uniform l y) :
-    Tendsto (fun i => dist (x i) (y i)^2) l (𝓝 (dist (c.limF x) (c.limF y)^2)) := by
-  simpa only [one_mul] using c.tendsto_dist_sq_limF hx hy
 
 lemma tendsto_size_sq_limF' (hx : Uniform l x) :
     Tendsto (fun i => size (x i)^2) l (𝓝 (size (c.limF x)^2)) := by
@@ -241,14 +230,6 @@ lemma tendsto_size_limF' (hx : Uniform l x) :
 lemma tendsto_pair_limF' (hx : Uniform l x) (hy : Uniform l y) :
     Tendsto (fun i => pair (x i) (y i)) l (𝓝 (pair (c.limF x) (c.limF y))) := by
   simpa only [one_mul] using c.tendsto_pair_limF hx hy
-
-lemma limF_le_iff' (hx : Uniform l x) (hy : Uniform l y) :
-    c.limF x ≤ c.limF y ↔ Tendsto (fun i => gap (x i) (y i)) l (𝓝 0) := by
-  simpa only [one_mul] using c.limF_le_iff hx hy
-
-lemma limF_eq_iff' (hx : Uniform l x) (hy : Uniform l y) :
-    c.limF x = c.limF y ↔ Tendsto (fun i => d1 (x i) (y i)) l (𝓝 0) := by
-  simpa only [one_mul] using c.limF_eq_iff hx hy
 
 end Unit
 

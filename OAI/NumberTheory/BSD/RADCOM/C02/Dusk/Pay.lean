@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Folio
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowAPI
@@ -137,19 +138,6 @@ lemma ask_eq (hl : l.OK) (hk : k.OK)
     ask F x f l = ask F x f k :=
   le_antisymm (ask_weaken F x f hk hl (e.mono fun _ => Eq.ge))
     (ask_weaken F x f hl hk (e.mono fun _ => Eq.le))
-
-/-- Pay difference for a kernel inclusion. -/
-lemma ask_raise [RowAPI] (hl : l.OK) (hk : k.OK)
-    (e : ∀ᵐ u ∂Λ F.M, (k.eval u).ker ≤ (l.eval u).ker) :
-    ask F x f l + ask F x f k ≤ ask F x f l +
-      cash ((∫ u, (k.eval u).len ∂Λ _) - ∫ u, (l.eval u).len ∂Λ _) := by
-  rw [← integral_sub hk.len_integrable hl.len_integrable]
-  apply (PayAPI.pay F x f hl hk).trans
-  apply le_of_eq
-  congr 2
-  apply integral_congr_ae
-  filter_upwards [e] with u hu
-  simp [Rows.len, Rows.ker_append,inf_eq_right.mpr hu]
 
 end
 

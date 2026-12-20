@@ -381,19 +381,6 @@ theorem sort_monotone {α : Type*} [LinearOrder α] (b : ℕ) (x : Wires b α) :
   simp [cut, orderedBits] at hi hj
   exact hj.mpr (hi.trans (Nat.add_le_add_right hij k))
 
-/-- Odd-numbered intermediate blocks are sorted in descending order. -/
-theorem sort_antitone {α : Type*} [LinearOrder α] (b : ℕ) (x : Wires b α) :
-    Antitone (sort b false x) := by
-  intro i j hij
-  let cut := fun a : α ↦ decide (sort b false x j ≤ a)
-  have hmap := sort_map cut (cut_mono _) b false x
-  obtain ⟨k, _, hbits⟩ := sort_bits b false (cut ∘ x)
-  rw [hbits] at hmap
-  have hi := congrFun hmap i
-  have hj := congrFun hmap j
-  simp [cut, orderedBits] at hi hj
-  exact hi.mpr (lt_of_le_of_lt hij hj)
-
 end Correct
 
 /-!

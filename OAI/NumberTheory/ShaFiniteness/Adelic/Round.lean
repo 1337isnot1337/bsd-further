@@ -85,27 +85,4 @@ theorem exists_budget_divisor (f : Place K → ℝ)
         exact h
       · simp
 
-/-- Scale so an adelic quantity bounded above by `exp (f v)` becomes at
-most one at finite places, and bounded according to total cost at infinity. -/
-theorem exists_budget_scaling (f : Place K → ℝ)
-    (hf : ∀ᶠ v in cofinite, f v = 0)
-    (hc : ∀ v w : Place K, v.abs = w.abs → f v = f w)
-    (S : Finset Nat.Primes)
-    (hr : ∀ p ∉ S, ∀ e : FinEmb K p, ∃ x : K, ‖e x‖ = exp (f (.fin ⟨p,e⟩))) :
-    ∃ x : K, x ≠ 0 ∧
-      (∀ p (e : FinEmb K p), ‖e x‖ * exp (f (.fin ⟨p,e⟩)) ≤ 1) ∧
-      ∀ σ : Arch K, ‖σ x‖ * exp (f (.arch σ)) ≤
-        exp (adelicCost K + psum f + ∑ p ∈ S, log p.val) := by
-  obtain ⟨D,hD,hdeg⟩ := exists_budget_divisor f hf hc S hr
-  let B := arch (K := K) (adelicCost K + psum f + ∑ p ∈ S, log p.val)
-  have hDB : adelicCost K ≤ (B - D).deg := by
-    rw [deg_sub, show B.deg = adelicCost K + psum f + ∑ p ∈ S, log p.val from deg_arch _]
-    linarith
-  have := placeAPI
-  obtain ⟨x,hx,h⟩ := (B - D).small hDB
-  have ht (v : Place K) : v.abs x * exp (f v) ≤ exp (B v) := by
-    refine (mul_le_mul (h v) (exp_le_exp.mpr (hD v)) (exp_pos _).le (exp_pos _).le).trans ?_
-    rw [← exp_add, Divisor.sub_apply, sub_add_cancel]
-  exact ⟨x,hx,fun p e => by simpa [B] using ht (.fin ⟨p,e⟩), fun σ => ht (.arch σ)⟩
-
 end OAI.NumberTheory.ShaFiniteness

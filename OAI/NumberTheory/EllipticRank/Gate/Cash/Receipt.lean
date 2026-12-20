@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Ramp
 
@@ -82,11 +83,6 @@ lemma merit_replace {m} (h : ∀ i, m i ≤ q.mist i) (x) :
   refine Finset.expect_le_expect (fun i _ => ?_)
   exact div_le_div_of_nonneg_right
     (Deck.ent_mono (add_le_add_left (h i) _)) (t.E_pos r).le
-
-lemma merit_congr {m} (h : ∀ i, m i = q.mist i) (x) :
-    (q.replace m).merit x = q.merit x := by
-  cases funext h
-  rfl
 
 lemma ask_lift (u : Shard.Lift r s) (i) (x : Deck t.P.flow q.src.Label)
     (y : (q.lift u).Entry) (h : y.pile ≤ u.copy q.src x) :

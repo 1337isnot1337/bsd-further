@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
@@ -95,29 +96,6 @@ lemma tracks_triv (m : Model l φ) :
   rw [trivAV_apply, trivAV_apply]
   classical
   exact if_congr h rfl rfl
-
-lemma track_of_stable [l.NeBot] (m : Model l φ)
-    (h : ∀ x, ∃ a, ∀ᶠ i in l, w i (φ i x) = a) :
-    ∃ v, Tracks l φ w v := by
-  choose f hf using h
-  refine ⟨⟨⟨f, ?_⟩, ?_, ?_, ?_⟩, hf⟩
-  · intro x y
-    obtain ⟨i, hx, hy, hxy, e⟩ := ((hf x).and ((hf y).and ((hf (x*y)).and (m.mul x y)))).exists
-    rw [← hxy, ← hx, ← hy, e, map_mul]
-  · intro x
-    obtain ⟨i, hi⟩ := (hf x).exists
-    change 0 ≤ f x
-    rw [← hi]
-    exact (w i).nonneg _
-  · intro x
-    obtain ⟨i, hi, e⟩ := ((hf x).and (m.eq_zero x)).exists
-    change f x = 0 ↔ _
-    rw [← hi, (w i).eq_zero, e]
-  · intro x y
-    obtain ⟨i, hx, hy, hxy, e⟩ := ((hf x).and ((hf y).and ((hf (x+y)).and (m.add x y)))).exists
-    change f (x + y) ≤ f x + f y
-    rw [← hxy, ← hx, ← hy, e]
-    exact (w i).add_le _ _
 
 /-- Flex prices are closed under pointwise limits along a model. -/
 def flexPrice [l.NeBot] (m : Model l φ) (tr : Tracks l φ w v)

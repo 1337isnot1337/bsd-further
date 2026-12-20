@@ -70,9 +70,6 @@ theorem crop_add (f g : X ⟶ₕ Y) :
   apply (Y.rollIm a).inc_injective
   simp [onCrop]
 
-theorem crop_zero : (0 : X ⟶ₕ Y).crop a b = 0 := by
-  simpa using crop_add a b (0 : X ⟶ₕ Y) 0
-
 theorem Injective.quo_prefix {B m n} {f : X ⟶ₕ Y} (hf : f.Injective)
     (hx : X.Free B m) (hy : Y.Free B n) :
     (f.quoMap _ _ (f.carries_rollIm b)).Injective := by

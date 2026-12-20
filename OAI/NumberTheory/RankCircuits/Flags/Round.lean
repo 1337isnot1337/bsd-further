@@ -212,10 +212,6 @@ theorem Within.round {a b} (hx : X.Within a b) (ha : a ∈ s) (hb : b ∈ s) :
     ⟨by simpa [(on_const ha).round] using round_mono p l,
      by simpa [(on_const hb).round] using round_mono p r⟩
 
-theorem round_sup (X X' : V.Flag) :
-    (X ⊔ X').round p = X.round p ⊔ X'.round p :=
-  (round_on ..).ext ((X.round_on p).sup (X'.round_on p)) fun i => by simp
-
 theorem _root_.OAI.NumberTheory.RankCircuits.HX.CutMap.map_round (f : CutMap V W) (X : V.Flag) (p : s.Pick) :
     f.map (X.round p) = (f.map X).round p :=
   ((X.round_on p).map f).ext (round_on ..) fun i => by simp

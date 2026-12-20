@@ -359,16 +359,6 @@ theorem cost_comap_proj (x : W.Regular A X) (y : W.Regular (W.bpost A X) Y) :
     W.cost A (((W.H A).proj X).comap Y) = W.cost A X + W.cost (W.bpost A X) Y := by
   rw [← x.Harr_bproj, x.cost_comap_bproj y]
 
-theorem cost_comap_incl (x : W.Regular A X) (y : W.Regular A Y) :
-    W.cost (W.bpre A X) (((W.H A).incl X).comap Y) = W.cost A (X ⊓ Y) := by
-  rw [← x.cost_map_incl (x.comap_incl y), map_comap, im_incl x.le]
-
-theorem cost_map_proj (x : W.Regular A X) (y : W.Regular A Y) :
-    W.cost (W.bpost A X) (((W.H A).proj X).map Y) = W.cost A (X ⊔ Y) - W.cost A X := by
-  have e := x.cost_comap_proj (x.map_proj y)
-  rw [comap_map, ker_proj x.le, src_proj, inf_of_le_left y.le] at e
-  rw [e, add_sub_cancel_left]
-
 /-! ### Tensor -/
 
 theorem im_binc_mul (x : W.Regular A X) (y : W.Regular B Y) :

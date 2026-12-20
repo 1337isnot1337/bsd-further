@@ -134,9 +134,6 @@ lemma size_proj (D : Tits X) (x : X) : size (proj D x) = size x :=
     simp_rw [flow_eq_cadd, dist_cadd_right]
     exact tendsto_const_nhds)
 
-lemma isSolar_proj (D : Tits X) : IsSolar (proj D) :=
-  ⟨size_proj D, dist_proj_le D⟩
-
 end
 
 instance [AxialCone X] {D : Tits X} : AxialCone (Tra D) where

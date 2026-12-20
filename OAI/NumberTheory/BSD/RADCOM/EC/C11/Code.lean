@@ -115,9 +115,6 @@ lemma mem_codeP : u ∈ codeP L ↔ ∃ s ∈ L.sects, evalTs s = u := Iff.rfl
 
 lemma evalTs_mem {s : (mp I).Fn} (h : s ∈ L.sects) : evalTs s ∈ codeP L := ⟨s,h,rfl⟩
 
-lemma codeP_one : (1 : (I → Γ) → KB) ∈ codeP 0 :=
-  ⟨_,Line.one_mem,map_one evalTs⟩
-
 def evalTsLin (L : Line (mp I)) : L.sects →ₗ[KB] codeP L where
   toFun s := ⟨evalTs s.val, evalTs_mem s.property⟩
   map_add' s t := Subtype.ext (map_add evalTs s.val t.val)

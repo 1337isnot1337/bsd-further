@@ -116,13 +116,6 @@ theorem prod_lift (X : C.Ob) (f : (ι × κ) → C.Arr) :
     (s.prod t h).lift X f = s.lift X fun i => (t i).lift X fun j => f ⟨i,j⟩ :=
   Arr.ext rfl rfl fun x => by simp [lift_apply', prod_pack]
 
-theorem prod_desc (Y : C.Ob) (f : (ι × κ) → C.Arr) :
-    (s.prod t h).desc Y f = s.desc Y fun i => (t i).desc Y fun j => f ⟨i,j⟩ :=
-  Arr.ext rfl rfl fun x => by
-    let := Fintype.ofFinite ι
-    let := Fintype.ofFinite κ
-    simp [desc_apply', Fintype.sum_prod_type]
-
 theorem prod_diag (s' : C.Stack ι) (t' : ι → C.Stack κ)
     (h' : ∀ i, s'.part i = (t' i).total) (f : (ι × κ) → C.Arr) :
     (s.prod t h).diag (s'.prod t' h') f =

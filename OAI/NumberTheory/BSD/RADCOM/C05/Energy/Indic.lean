@@ -35,11 +35,6 @@ lemma indic_inj : indic U = indic V ↔ U = V := ind_inj
 
 lemma indic_mono : Monotone (indic (L := L)) := ind_mono
 
-lemma indic_le_iff : indic U ≤ indic V ↔ U ≤ V := by
-  rw [← inf_eq_left, ← indic_inf, indic_inj, inf_eq_left]
-
-lemma indic_nonneg : 0 ≤ indic U := ind_nonneg _
-
 lemma len_indic : len (indic U) = len U := len_ind _
 
 lemma size_sq_indic : size (indic U) ^ 2 = len U := size_sq_ind _

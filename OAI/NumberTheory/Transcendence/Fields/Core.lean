@@ -53,9 +53,6 @@ end
 theorem adjoinSet_le_iff : K.adjoinSet s ≤ L ↔ K ≤ L ∧ s ⊆ L := by
   rw [adjoinSet_eq, sup_le_iff, adjoin_le_iff]
 
-theorem adjoinSet_mono (h : K ≤ L) (hst : s ⊆ t) : K.adjoinSet s ≤ L.adjoinSet t :=
-  adjoinSet_le_iff.mpr ⟨h.trans (le_adjoinSet ..), hst.trans (subset_adjoinSet ..)⟩
-
 /-! ## Change of base -/
 
 section
@@ -106,10 +103,6 @@ theorem ai_sum_comm : AlgebraicIndependent F (Sum.elim a b) ↔
 theorem ai_sum_iff : AlgebraicIndependent F (Sum.elim a b) ↔
     AlgebraicIndependent F a ∧ AlgebraicIndependent (adjoin F (range a)) b := by
   rw [ai_sum_comm, AlgebraicIndependent.sumElim_iff, algebraicIndependent_adjoin_iff]
-
-theorem ai_sum_iff' : AlgebraicIndependent K (Sum.elim a b) ↔
-    AlgebraicIndependent K a ∧ AlgebraicIndependent (K.adjoinSet (range a)) b :=
-  ai_sum_iff
 
 end
 
@@ -192,18 +185,6 @@ theorem exists_of_finite_mem {J : Type*} [Finite J] (a : J → E) (h : ∀ j, a 
   choose f hf using fun j => (mem_directed_iSup hA).mp (h j)
   obtain ⟨i, hi⟩ := hA.finite_le f
   exact ⟨i, fun j => hi j (hf j)⟩
-
-theorem ai_iSup {J : Type*} {a : J → E} :
-    AlgebraicIndependent ↥(iSup A) a ↔ ∀ i, AlgebraicIndependent (A i) a := by
-  refine ⟨fun h i => h.mono_base (le_iSup ..), fun h => algebraicIndependent_iff.mpr ?_⟩
-  intro p hp
-  obtain ⟨i, hi⟩ := exists_of_finite_mem hA (fun x : p.coeffs => x.1.1) (fun x => x.1.2)
-  let f := (inclusion (le_iSup A i)).toRingHom
-  have hm : p ∈ range (MvPolynomial.map f) :=
-    MvPolynomial.mem_range_map_iff_coeffs_subset.mpr fun x hx => ⟨⟨x, hi ⟨x, hx⟩⟩, rfl⟩
-  obtain ⟨q, rfl⟩ := hm
-  rw [(h i).eq_zero_of_aeval_eq_zero q
-    ((MvPolynomial.eval₂_map f a (algebraMap _ E) q).symm.trans hp), map_zero]
 
 end
 

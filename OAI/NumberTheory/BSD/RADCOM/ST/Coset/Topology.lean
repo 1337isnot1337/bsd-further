@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.ST.Z
@@ -51,23 +52,6 @@ end Cosets
 section Tapers
 
 variable {X : Type*} [TopologicalSpace X] [T2Space X]
-
-/-- Simultaneous compactly supported tapers covering a compact set. -/
-lemma two_tapers [LocallyCompactSpace X]
-    {K U V : Set X} (hK : IsCompact K) (hU : IsOpen U) (hV : IsOpen V)
-    (h : K ⊆ U ∪ V) :
-    ∃ b b' : C(X, ℝ),
-      HasCompactSupport b ∧ tsupport b ⊆ U ∧ (∀ x, b x ∈ Icc 0 1) ∧
-      HasCompactSupport b' ∧ tsupport b' ⊆ V ∧ (∀ x, b' x ∈ Icc 0 1) ∧
-      ∀ x ∈ K, b x = 1 ∨ b' x = 1 := by
-  obtain ⟨A, B, hA, hB, hau, hbv, heq⟩ := hK.binary_compact_cover hU hV h
-  obtain ⟨b, one, cb, sb, rb⟩ := exists_continuousMap_one_of_isCompact_subset_isOpen hA hU hau
-  obtain ⟨b', one', cb', sb', rb'⟩ := exists_continuousMap_one_of_isCompact_subset_isOpen hB hV hbv
-  refine ⟨b, b', cb, sb, rb, cb', sb', rb', ?_⟩
-  rw [heq]
-  rintro x (hx | hx)
-  · exact .inl (one hx)
-  · exact .inr (one' hx)
 
 end Tapers
 

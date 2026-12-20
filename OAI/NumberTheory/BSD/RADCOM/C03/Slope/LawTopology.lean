@@ -279,22 +279,6 @@ lemma eventually_lt_Ioi (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
     hg.eventually (eventually_lt_nhds hts')] with i hi hi'
   exact hi.trans_le ((f i).call_secant hi').2
 
-lemma tendsto_Ici (h : Tendsto f l (𝓝 a)) {g : ι → ℝ} (hg : Tendsto g l (𝓝 t))
-    (ht : a.μ {t} = 0) :
-    Tendsto (fun i ↦ (f i).μ.real (Ici (g i))) l (𝓝 (a.μ.real (Ici t))) := by
-  refine tendsto_order.mpr ⟨fun r hr ↦ ?_, fun _ ↦ eventually_Ici_lt h hg⟩
-  rw [(a.Ici_eq_Ioi_iff _).mpr ht] at hr
-  filter_upwards [eventually_lt_Ioi h hg hr] with i hi
-  exact hi.trans_le ((f i).Ioi_le_Ici _)
-
-lemma tendsto_Ioi (h : Tendsto f l (𝓝 a)) {g : ι → ℝ} (hg : Tendsto g l (𝓝 t))
-    (ht : a.μ {t} = 0) :
-    Tendsto (fun i ↦ (f i).μ.real (Ioi (g i))) l (𝓝 (a.μ.real (Ioi t))) := by
-  refine tendsto_order.mpr ⟨fun _ ↦ eventually_lt_Ioi h hg, fun r hr ↦ ?_⟩
-  rw [← (a.Ici_eq_Ioi_iff _).mpr ht] at hr
-  filter_upwards [eventually_Ici_lt h hg hr] with i hi
-  exact ((f i).Ioi_le_Ici _).trans_lt hi
-
 /-! Restrictions with moving boundary. -/
 
 lemma call_restrict_Ici (a : SLaw) (t s : ℝ) :
@@ -304,34 +288,12 @@ lemma call_restrict_Ici (a : SLaw) (t s : ℝ) :
     ← integral_add (a.call_int _) ((integrable_const _).indicator measurableSet_Ici)]
   congr 1; funext; simp [indicator_apply]; grind
 
-lemma moment_restrict_Ici (a : SLaw) (t : ℝ) :
-    (a.restrict (Ici t)).moment = a.call t + a.μ.real (Ici t) * t := by
-  have := (a.restrict (Ici t)).parity t
-  rw [(a.lower_restrict_Ici t).put, call_restrict_Ici, mass_restrict] at this
-  simp only [max_self, sub_self, mul_zero, add_zero, sub_zero] at this
-  linarith
-
 lemma call_restrict_Ioi (a : SLaw) (t s : ℝ) :
     (a.restrict (Ioi t)).call s = a.call (max s t) + a.μ.real (Ioi t) * max (t - s) 0 := by
   rw [call, μ_restrict, ← integral_indicator measurableSet_Ioi,
     call, ← smul_eq_mul, ← integral_indicator_const _ measurableSet_Ioi,
     ← integral_add (a.call_int _) ((integrable_const _).indicator measurableSet_Ioi)]
   congr 1; funext; simp [indicator_apply]; grind
-
-lemma moment_restrict_Ioi (a : SLaw) (t : ℝ) :
-    (a.restrict (Ioi t)).moment = a.call t + a.μ.real (Ioi t) * t := by
-  have := (a.restrict (Ioi t)).parity t
-  rw [(show (a.restrict (Ioi t)).Lower t from
-    (ae_restrict_mem measurableSet_Ioi).mono (fun _ hx ↦ le_of_lt hx)).put, call_restrict_Ioi, mass_restrict] at this
-  simp only [max_self, sub_self, mul_zero, add_zero, sub_zero] at this
-  linarith
-
-lemma tendsto_add_cancel_left {g : ι → SLaw} (h : Tendsto f l (𝓝 a))
-    (h' : Tendsto (fun i ↦ f i + g i) l (𝓝 (a + b))) : Tendsto g l (𝓝 b) := by
-  rw [tendsto_iff]
-  constructor
-  · intro t; simpa using (h'.slCall t).sub (h.slCall t)
-  · intro t; simpa using (h'.slPut t).sub (h.slPut t)
 
 lemma call_error (a : SLaw) (s t) :
     |a.call s - a.mass * max (t - s) 0| ≤ a.dev t := by

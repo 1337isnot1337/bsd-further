@@ -67,12 +67,6 @@ theorem mul_adj_selectOn_apply (A : QMat ι δ) (g : κ → δ)
   rw [← adj_adj (A * _), adj_mul, adj_adj, adj_apply, selectOn_mul_apply hj,
     adj_apply, star_star]
 
-theorem diagId_mul_selectOn [DecidableEq ι] (s s' : Finset ι) (f : ι → κ) :
-    diagId s * selectOn s' f = selectOn (s ∩ s') f := by
-  classical
-  refine ext fun i j => ?_
-  by_cases hi : i ∈ s <;> simp [diagId_mul_apply, selectOn_apply, hi]
-
 @[simp] theorem renR_select [Finite ι] (f : ι → κ) (g : κ → γ) :
     (select f).renR g = select (g ∘ f) := by
   classical

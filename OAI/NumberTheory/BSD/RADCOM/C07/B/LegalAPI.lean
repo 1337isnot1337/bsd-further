@@ -120,12 +120,6 @@ lemma legal_const {u : Finset ℕ} {t l : ℝ} (h1 : ∀ i ∈ u, 0 < A.diagonal
   legal_cone.mpr fun i hi _ hx =>
     (h i hi).trans_le (cap_mono (h1 i hi) (h2 i hi) le_rfl le_rfl hx.1)
 
-lemma tail_sup_left : tail (.sup e f) s B p ⊆ e.tail s B p :=
-  tail_mono Set.subset_union_left
-
-lemma tail_sup_right : tail (.sup e f) s B p ⊆ f.tail s B p :=
-  tail_mono Set.subset_union_right
-
 lemma tail_inf_left : tail (.inf e f) s B p ⊆ e.tail s B p :=
   tail_mono Set.subset_union_left
 

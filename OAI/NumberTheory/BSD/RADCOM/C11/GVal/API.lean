@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Coupled
@@ -38,17 +39,6 @@ variable {S : Finset TBin} {I J K : Type} [DecidableEq I] [DecidableEq J] [Decid
 
 theorem wordBin_symm (h : ∀ T ∈ S, T.IsSymm) (t : I → S) : (wordBin t).IsSymm :=
   blocks_isSymm (fun i => h _ (t i).property)
-
-theorem wordBin_unary (t : S) :
-    (wordBin ((unaryLabel S).symm t)).submatrix (unaryCoord _) (unaryCoord _) = t.val := by
-  ext i j
-  simp [wordBin, unaryCoord_apply, unaryLabel_symm_apply]
-
-theorem wordBin_rename (e : I ≃ J) (t : I → S) :
-    (wordBin ((renameLabel e S).symm t)).submatrix (renameCoord e _) (renameCoord e _) =
-      wordBin t := by
-  ext p q
-  simp [wordBin, renameLabel_symm, renameCoord_apply]
 
 theorem wordBin_split (e : I ⊕ J ≃ K) (t : I → S) (u : J → S) :
     (wordBin ((splitLabel e S).symm (t,u))).submatrix (splitCoord e _) (splitCoord e _) =

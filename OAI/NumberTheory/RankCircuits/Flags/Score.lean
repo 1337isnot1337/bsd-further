@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Pair
@@ -148,10 +149,6 @@ theorem over_sup_sup : (X ⊔ Z).over (Y ⊔ T) ≤ X.over Y + Z.over T :=
 theorem d₁_add_add : (X + Z).d₁ (Y + T) ≤ X.d₁ Y + Z.d₁ T := by
   unfold d₁; rw [add_add_add_comm (X.over Y)]
   exact add_le_add (over_add_add ..) (over_add_add ..)
-
-theorem d₁_inf_inf : (X ⊓ Z).d₁ (Y ⊓ T) ≤ X.d₁ Y + Z.d₁ T := by
-  unfold d₁; rw [add_add_add_comm (X.over Y)]
-  exact add_le_add (over_inf_inf ..) (over_inf_inf ..)
 
 theorem d₁_sup_sup : (X ⊔ Z).d₁ (Y ⊔ T) ≤ X.d₁ Y + Z.d₁ T := by
   unfold d₁; rw [add_add_add_comm (X.over Y)]

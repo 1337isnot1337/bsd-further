@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
@@ -147,10 +148,6 @@ lemma toll_le {a : ℝ} (ha : 0 ≤ a) (A : Matrix Y X K) (s : X → ℝ) (t : Y
 @[simp] lemma toll_zero_score (A : Matrix Y X K) :
     C.toll 0 0 A = C.charge (C.op A) := by simp [toll, op]
 
-lemma F_le_of_nonarch (h : ¬ C.arch) {a : ℝ} (ha : 0 ≤ a) {T : X → K}
-    (hT : ∀ x, C.abv (T x) ≤ a) : C.F T ≤ a := by
-  rw [F, magnitude, ite_eq_right h]; exact Real.iSup_le hT ha
-
 lemma toll_le_of_nonarch [Finite X] (h : ¬ C.arch) (A : Matrix Y X K)
     (s : X → ℝ) (t : Y → ℝ) {c : ℝ}
     (he : ∀ y x, C.scalar (A y x) + ↑(t y) ≤ ↑(c + s x)) :
@@ -192,12 +189,6 @@ lemma _root_.OAI.NumberTheory.HeckeWeil.T.tariffUnit_nonneg (r : ℝ) {t : ℝ} 
 
 lemma unit_nonneg (r : ℝ) (s : Finset Plane) : 0 ≤ C.unit r s :=
   tariffUnit_nonneg r C.c_nonneg s
-
-lemma unit_mono (r : ℝ) {s t : Finset Plane} (h : s ⊆ t) : C.unit r s ≤ C.unit r t := by
-  unfold unit tariffUnit
-  gcongr
-  · exact width_mono (Finset.insert_subset_insert _ h)
-  · exact C.c_nonneg
 
 end
 

@@ -104,17 +104,6 @@ lemma pad_commute_of_singleton {A : Amp G}
   b.pad_induct (P := (Commute · A)) (Commute.one_left _) h (fun _ _ => Commute.mul_left)
     (fun _ _ c a => c.commute (Eventually.of_forall a))
 
-lemma pad_mul_eq_iff {A : Amp G} :
-    b.pad s * A = A ↔ ∀ i ∈ s, b.pad {i} * A = A := by
-  constructor
-  · intro e i hi
-    rw [← e, ← mul_assoc, ← pad_union, Set.union_eq_right.mpr (by simpa)]
-  · intro h
-    exact b.pad_induct (P := fun B => B * A = A) (one_mul _) h
-      (fun _ _ e e' => by rw [mul_assoc,e',e])
-      (fun _ _ c a =>
-        ((c.mul_right A).congr (Eventually.of_forall a)).unique (converges_const A))
-
 lemma pad_commute_window {A : Amp G} (h : A.Within (b.window s)) (d : Disjoint s t) :
     Commute A (b.pad t) := by
   apply h.commute_of_point

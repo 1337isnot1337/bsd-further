@@ -24,11 +24,6 @@ instance : PartialOrder (SPD n) where
 
 theorem le_iff_eval : p ≤ q ↔ ∀ x, p.eval x ≤ q.eval x := Iff.rfl
 
-theorem le_iff_posSemidef : p ≤ q ↔ (q.mat - p.mat).PosSemidef := by
-  rw [le_iff_eval, posSemidef_iff_dotProduct_mulVec]
-  rw [and_iff_right (q.posDef.isHermitian.sub p.posDef.isHermitian)]
-  simp [sub_mulVec, dotProduct_sub, eval]
-
 theorem scale_mono {p q : SPD n} {s t : ℝ} (h : p ≤ q) (le : s ≤ t) :
     p.scale s ≤ q.scale t := by
   intro x

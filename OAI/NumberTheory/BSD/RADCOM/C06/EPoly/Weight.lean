@@ -335,19 +335,6 @@ lemma op_of_disjoint (hp : p.Weight t k) (ha : A.On s) (hd : Disjoint s t) :
 
 end Weight
 
-/-- Parity test assuming only invariance under block sign. -/
-lemma op_apply_zero_of_odd
-    (hp : ∀ W, p (W.scale t (-1)) = p W)
-    (ha : A.Weight t l) (hl : Odd l) (hw : W.On s) (hd : Disjoint s t) :
-    (A • p) W = 0 := by
-  have he : scaleBlk t (-1) p = p := by ext; rw [scaleBlk_apply, hp]
-  have h := smul_scaleBlk ha p (-1)
-  rw [he] at h
-  have h' := DFunLike.congr_fun h W
-  rw [smul_apply, scaleBlk_apply, hw.scale_disjoint hd, Rat.cast_neg, Rat.cast_one,
-    hl.neg_one_pow, neg_one_mul] at h'
-  linarith
-
 lemma weight_iff_on (hp : p.Pins s) :
     p.Weight t k ↔ ∀ (r : ℚ) W, W.On s → p (W.scale t r) = (r:ℝ)^k * p W := by
   refine ⟨fun h r W _ => h r W, fun h => weight_iff.mpr fun r =>

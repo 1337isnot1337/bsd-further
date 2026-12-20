@@ -133,14 +133,6 @@ theorem det_le_prod_diagonal [Fintype ι] (ha : 0 ≤ A) :
   exact Finset.prod_le_prod₀ (fun i _ => ldlD_nonneg ha _ i)
     (fun i _ => diagonal_mono (peelSet_le ha _) i)
 
-theorem detP_le_prod_diagonal [Fintype ι] (A : HMat ι) :
-    A.detP ≤ ∏ i, max (A.diagonal i) 0 := by
-  by_cases ha : A.PosDef
-  · simp only [max_eq_left (diagonal_nonneg ha.nonneg _), ha.detP_eq]
-    exact det_le_prod_diagonal ha.nonneg
-  rw [detP_of_not_posDef ha]
-  exact Finset.prod_nonneg fun _ _ => le_max_right _ _
-
 theorem detP_block_le [Finite ι] [Finite κ] (A : HMat ι) (X : QMat ι κ) (C : HMat κ) :
     (A.block X C).detP ≤ A.detP * C.detP := by
   rw [detP_block]

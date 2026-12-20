@@ -14,11 +14,6 @@ lemma pinCost_of_host (hy : ∀ ⦃x⦄, D.Reg x → x ≤ y) (t s : ℝ) :
   rw [pinCost, ← P_empty]
   exact congrArg (_ - ·) (D.P_loss_congr fun _ hx ↦ by simp [gap_of_le (hy hx)])
 
-lemma pinCost_restrict_le (D : Deg L ℝ) (y : L) (t s : ℝ) :
-    (D.restrict (· ≤ y)).pinCost y t s =
-      t * len y - (D.restrict (· ≤ y)).H (-t) :=
-  pinCost_of_host (D := D.restrict (· ≤ y)) (fun _ hx ↦ hx.2) _ _
-
 variable [OrderBot L] [LenZero L]
 
 namespace Feasible
@@ -83,9 +78,6 @@ lemma concaveOn_pinCost (x : L) : ConcaveOn ℝ univ (Function.uncurry (D.pinCos
   rw [h.le_pinCost_iff]
   intro y hy
   linear_combination a * h.pinCost_le x t s hy + b * h.pinCost_le x u v hy - D.deg y * hab
-
-lemma concaveOn_pinCost_diag (x : L) : ConcaveOn ℝ univ (fun t ↦ D.pinCost x t t) :=
-  ⟨convex_univ, fun {a} _ {b} _ ↦ (h.concaveOn_pinCost x).2 (mem_univ (a,a)) (mem_univ (b,b))⟩
 
 variable [TopologicalSpace L] [ContinuousLen L] [ContinuousInf L] {α : Type*}
 

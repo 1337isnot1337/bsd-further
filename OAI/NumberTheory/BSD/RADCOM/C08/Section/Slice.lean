@@ -125,9 +125,6 @@ lemma code_pull_PLo (u : ℝ) :
 
 end
 
-lemma code_pull_lo (u : ℝ) : Φ.Code A ((W.η.slice s).pull ((W.D s.obj).lo u)) := by
-  simpa using h.code_pull_PLo Pens.empty_nonneg (by simp) (-u)
-
 end Slice
 
 namespace MoveSlice
@@ -162,12 +159,6 @@ lemma tr_pull_PLo (u : ℝ) :
     m.lower, m.upper, eq]
 
 end
-
-lemma tr_pull_lo (u : ℝ) :
-    Φ.tr A ((W.η.slice s).pull ((W.D s.obj).lo u)) z =
-      (W.η.slice t).pull ((W.D t.obj).lo (z.R * u)) := by
-  simpa using m.tr_pull_PLo (q := .empty) Pens.empty_nonneg (by simp)
-    (by simp [Φ.trPens_empty]) (-u)
 
 end MoveSlice
 end CoreAction

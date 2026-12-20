@@ -310,10 +310,6 @@ lemma path_torpt (a : I → Γ) (w : I → ℤ) (x : Γ) :
     path a w (torpt x) = torspt (pathT a w x) := by
   rw [← value_tor, ← value_comp, tor_path, value_tors]
 
-lemma aff_torspt [Fintype J] (a : I → Γ) (A : Matrix I J ℤ) (x : J → Γ) :
-    aff a A (torspt x) = torspt (affT a A x) := by
-  rw [← value_tors, ← value_comp, tors_aff, value_tors]
-
 /-! Composition. -/
 
 lemma stepM_stepM (b : Γ) (n : ℤ) (c : Γ) (m : ℤ) :

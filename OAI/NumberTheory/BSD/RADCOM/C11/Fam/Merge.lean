@@ -50,10 +50,6 @@ theorem mergeLine_of_eq (hu : R.LFrame (L.pull l + M.pull r) u)
     j.mergeLine s t u = f := by
   rw [mergeLine, he, R.val_one hu, Ob.Hom.arr_one, id_comp j.on.tgt]
 
-theorem mergeLine_zero : j.mergeLine 1 1 1 = f :=
-  j.mergeLine_of_eq (L := 0) (M := 0)
-    (by simpa using R.lframe_one) (by simp)
-
 theorem natural (a : P.A) (b : Q.A) :
     f ⊚ ((P.act a).arr * (Q.act b).arr) =
       (R.act (j.left.φ a * j.right.φ b)).arr ⊚ f := by

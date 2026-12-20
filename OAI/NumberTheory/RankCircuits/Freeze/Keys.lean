@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Freeze.Candle
 public import OAI.NumberTheory.RankCircuits.Spectral.Change
@@ -147,11 +148,5 @@ theorem mat_tilt [Fintype L] (c : ℕ) (y : Fin E.r → Z) (σ : J.Gal) (j : ℤ
     mat A (tilt J c y σ j) =
       mat A (chip J (j • gauge J y σ)) * mat A (mark J c (j • y)) :=
   mat_mul ..
-
-/-- Chip matrix is exactly a permutation. -/
-theorem mulVec_chip [Fintype L] (q : Board J) (x : L → J.K) (i : L) :
-    (mat A (chip J q) *ᵥ x) (A.go q i) = x i := by
-  classical
-  simp [mulVec,dotProduct,mat_chip,A.eq]
 
 end OAI.NumberTheory.RankCircuits.Igneous.Freeze.Keys

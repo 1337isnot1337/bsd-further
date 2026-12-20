@@ -191,12 +191,6 @@ theorem IsCost.tle_iff_tcompress (h : I.IsCost C)
    fun hle => (teq_tcompress C hw).symm.tle.trans
      ((TLe.of_le hle).trans (teq_tcompress C hz).tle)⟩
 
-theorem IsCost.teq_iff_tcompress (h : I.IsCost C)
-    (hw : W.mat.RowLE I.mat) (hz : Z.mat.RowLE I.mat) :
-    C.TEq W Z ↔ I.tcompress C W = I.tcompress C Z :=
-  ⟨h.tcompress_congr, fun he => ((h.tle_iff_tcompress hw hz).mpr he.le).antisymm
-    ((h.tle_iff_tcompress hz hw).mpr he.ge)⟩
-
 theorem teq_zero_cost : (0 : HMat ι).TEq W Z ↔ W = Z := by
   constructor
   · intro h

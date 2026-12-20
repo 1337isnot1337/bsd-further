@@ -111,12 +111,4 @@ lemma le_ker_finset_sup {ι : Type*} (s : Finset ι) (P : ι → Profile G)
   | insert _ _ _ ih =>
     rw [Finset.sup_insert, h.ker_sup, le_inf_iff, ih, Finset.forall_mem_insert]
 
-lemma ker_finset_sup' {ι : Type*} (s : Finset ι) (hne : s.Nonempty) (P : ι → Profile G) :
-    T.ker (s.sup P) = s.inf' hne (fun i => T.ker (P i)) := by
-  obtain ⟨i, hi⟩ := hne
-  apply le_antisymm
-  · exact Finset.le_inf' _ _ fun _ hm => h.ker_anti (Finset.le_sup hm)
-  · exact (h.le_ker_finset_sup _ _ ((Finset.inf'_le _ hi).trans (h.ker_le _))).mpr
-      fun _ hm => Finset.inf'_le _ hm
-
 end OAI.NumberTheory.BSD.RADCOM.Kernel.Basic

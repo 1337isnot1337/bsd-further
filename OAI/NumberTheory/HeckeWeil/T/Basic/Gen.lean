@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Compare
 
@@ -279,11 +280,6 @@ lemma Tiled.left [Fintype R] (h : g.Tiled k) (A : Matrix D R K) :
     (g.left A).Tiled k := by
   obtain ⟨b, h⟩ := h; exact ⟨b, h.tiles, h.tag, h.const⟩
 
-lemma tiled_wire (K R : Type) [Field K] [Finite R] (a : Plane) : (wire K R a).Tiled 1 :=
-  ⟨fun _ => 0,
-    fun _ x h => ⟨x a, h a, by rintro _ rfl; rfl⟩,
-    fun _ _ _ => rfl, fun _ _ _ => rfl⟩
-
 lemma tilesBy_sum [Finite I] {B J : I → Type} {g : ∀ i, Gen K (B i)}
     {b : ∀ i, (g i).X → J i} (h : ∀ i, (g i).TilesBy (b i)) (s : Finset Plane) :
     (sum s g).TilesBy (fun x => (⟨x.1, b _ x.2⟩ : Σ i, J i)) where
@@ -307,12 +303,6 @@ lemma tilesBy_sum [Finite I] {B J : I → Type} {g : ∀ i, Gen K (B i)}
     have he : i = j := congrArg Sigma.fst e
     subst j
     exact (h i).const (eq_of_heq (Sigma.mk.inj e).2)
-
-lemma tiled_sum [Fintype I] {B : I → Type} {g : ∀ i, Gen K (B i)} {k : I → ℕ}
-    (h : ∀ i, (g i).Tiled (k i)) (s : Finset Plane) :
-    (sum s g).Tiled (∑ i, k i) := by
-  choose b hb using h
-  simpa [Nat.card_eq_fintype_card] using (tilesBy_sum hb s).tiled
 
 end Gen
 

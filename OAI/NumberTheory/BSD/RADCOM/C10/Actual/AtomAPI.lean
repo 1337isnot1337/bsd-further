@@ -78,9 +78,4 @@ lemma atom_full (t' : I' ↪ ℕ) (h : e.Full) (p : e.Preserving) :
       cover := fun i => or_iff_not_imp_left.mpr fun hn => ⟨⟨i,hn⟩,rfl⟩ }
   rw [s.atom_slot_free t' h p sp, s.ancOn_split t' sp]
 
-lemma atom_full_map (t t') (h : e.Full) :
-    s.atom t' B =
-      (s.boardMap t t' e).map (s.atom t A) * (s.ancOn t' (offRange f)).full := by
-  rw [s.atom_full t' h.colored e.colored_preserving, s.atom_colored t t' e]
-
 end OAI.NumberTheory.BSD.RADCOM.C10.Kit

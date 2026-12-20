@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Direct
 public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
@@ -61,10 +62,6 @@ lemma compact_upper (b : Price.Coord E K → WithBot ℝ) :
   homeo.isCompact_preimage.mpr
     (isCompact_pi_infinite (s := fun x => Set.Iic (b x)) fun _ => by
       rw [← Set.Icc_bot]; exact isCompact_Icc)
-
-lemma continuous_vval [Field K] (V : View E X) (T) :
-    Continuous (fun p : Book E K => p.vval V T) :=
-  continuous_val V.layout _
 
 end Book
 

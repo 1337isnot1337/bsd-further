@@ -56,28 +56,4 @@ theorem cone_subbox (ht : t.Valid B p.s) (hA : A ≤ B) :
   have hb : r.b ≤ A := hr.2.2
   exact h.cone_le_rect hA ht.sub (hr.1.self.mono_box hb) hr.2.1
 
-/-- Likewise for any event whose box atoms are inside the subbox. -/
-theorem event_subbox (he : e.Valid B p.s) (hA : A ≤ B) (he' : e.Valid A p.s) :
-    n.event A p e = n.event B p e ⊔ n.box A := by
-  induction e with
-  | var a =>
-    cases a with
-    | cone => exact h.cone_subbox (Event.valid_cone.mp he) hA
-    | box => exact (sup_eq_left.mpr (h.grid.anti (Event.valid_box.mp he') hA)).symm
-  | top => exact (sup_eq_right.mpr (h.grid.anti hA le_rfl)).symm
-  | bot => exact (sup_eq_left.mpr (h.grid.bound hA).2).symm
-  | sup e f ih jh =>
-    obtain ⟨he,hf⟩ := Event.valid_sup.mp he
-    obtain ⟨he',hf'⟩ := Event.valid_sup.mp he'
-    rw [event_sup, ih he he', jh hf hf']
-    have ha : (Event.box A).Valid B p.s := Event.valid_box.mpr hA
-    have l := (he.inf ha).sup (hf.inf ha)
-    have r := (he.sup hf).inf ha
-    exact (h.event_le_of_implies l r (fun _ => or_and_right.mp)).antisymm
-      (h.event_le_of_implies r l (fun _ => or_and_right.mpr))
-  | inf _ _ ih jh =>
-    obtain ⟨he,hf⟩ := Event.valid_inf.mp he
-    obtain ⟨he',hf'⟩ := Event.valid_inf.mp he'
-    rw [event_inf, event_inf, ih he he', jh hf hf', sup_sup_sup_comm, sup_idem]
-
 end OAI.NumberTheory.BSD.RADCOM.Cones.Net.Law

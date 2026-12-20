@@ -151,10 +151,6 @@ lemma rk_pinWindows (hpos : ∀ j, 0 < r j) (h : r ≤ 1) :
   exact Finset.prod_congr rfl
     (fun j _ => s.rk_plug_spr _ (s.one_le_sprWidth P j) (hpos j) (h j))
 
-lemma rk_plate : (s.plate P c).rk = 1 := by
-  change (s.pinWindows P c 1).rk = 1
-  simpa using s.rk_pinWindows P c 1 (fun _ => zero_lt_one) le_rfl
-
 end
 
 /-! ## Tray arrays -/

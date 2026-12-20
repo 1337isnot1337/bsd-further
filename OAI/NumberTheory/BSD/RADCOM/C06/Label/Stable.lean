@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Sheet
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Induction
@@ -70,12 +71,6 @@ lemma mkStable (hle : U ≤ X.full)
     by_cases hs : MeasurableSet s
     · exact h s hs
     rw [L.proj_nonmeas hs]; simp⟩
-
-lemma stable_iff_split (hle : U ≤ X.full) :
-    L.Stable U ↔ ∀ s, MeasurableSet s → U ⊓ L.cut s ⊔ U ⊓ L.cut sᶜ = U :=
-  ⟨fun h _ hs ↦ h.split hs,
-   fun h ↦ mkStable hle fun s hs ↦ ((L.isProj s).stable_iff hle).mpr
-    (by rw [L.ker_proj hs]; exact h s hs)⟩
 
 lemma mkIntertwines (hf : f :ₒ X ⟶ Y)
     (h : ∀ s, MeasurableSet s → f ⊚ L.proj s = M.proj s ⊚ f) : L.Intertwines M f :=

@@ -88,19 +88,6 @@ theorem Graded.colsOn_mul_eq {B : QMat κ γ} (h : B.Graded K d e)
     (A * B).colsOn (e ⁻¹' s) = A.colsOn (d ⁻¹' s) * B := by
   rw [colsOn_mul, ← h.rowsOn_eq_colsOn, mul_rowsOn]
 
-theorem Graded.colsOn_mul_eq_both {B : QMat κ γ} (h : B.Graded K d e)
-    (A : QMat ι κ) (s : Set C) :
-    (A * B).colsOn (e ⁻¹' s) = A.colsOn (d ⁻¹' s) * B.colsOn (e ⁻¹' s) := by
-  rw [← colsOn_mul, ← h.colsOn_mul_eq, colsOn_idem]
-
-theorem Graded.onSet_pull_eq (h : A.Graded K c d) (H : HMat ι) (s : Set C) :
-    (H.pull A).onSet (d ⁻¹' s) = (H.onSet (c ⁻¹' s)).pull A := by
-  rw [HMat.onSet_pull, HMat.pull_onSet, h.rowsOn_eq_colsOn]
-
-theorem Graded.onSet_push_eq (h : A.Graded K c d) (H : HMat κ) (s : Set C) :
-    (H.push A).onSet (c ⁻¹' s) = (H.onSet (d ⁻¹' s)).push A := by
-  rw [HMat.onSet_push, HMat.push_onSet, h.rowsOn_eq_colsOn]
-
 end QMat
 
 namespace HMat

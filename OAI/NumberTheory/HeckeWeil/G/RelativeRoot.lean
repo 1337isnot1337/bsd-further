@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Refraction
 public import OAI.NumberTheory.HeckeWeil.G.TinyCLT
@@ -100,29 +101,6 @@ lemma relative (hx : x ∈ U.X.set A₀) (hy : y ∈ U.X.set A₀) :
   obtain ⟨_, c, p, e⟩ := h x hx
   obtain ⟨_, d, q, f⟩ := h y hy
   exact ⟨_, g, _, _, c, d, p.both_le q, e, f⟩
-
-lemma eval_relative (D : Refraction U.T) (v ω)
-    (hx : x ∈ U.X.set A₀) (hy : y ∈ U.X.set A₀) :
-    RelativeGaussian (D.R v ω x) (D.R v ω y) := by
-  apply relative_of_roots
-  intro n hn
-  obtain ⟨B, g, h⟩ := U.refine_all A₀ n hn
-  obtain ⟨a, c, p, rfl⟩ := h x hx
-  obtain ⟨b, d, q, rfl⟩ := h y hy
-  have rpow (z : U.T.X B) (k : ℕ) :
-      D.R v ω (powPt z k) = powPt (D.R v ω z) k := by
-    induction k with
-    | zero => exact (D.solar ..).zero
-    | succ k ih => rw [powPt_succ, powPt_succ, D.R_ten, ih]
-  refine ⟨B, g, D.R v ω a, D.R v ω b, by rw [center_iff_len, (D.solar ..).len, c.len_zero],
-    by rw [center_iff_len, (D.solar ..).len, d.len_zero], ?_, ?_, ?_⟩
-  · intro t
-    rw [(D.solar ..).size, (D.solar ..).size]
-    refine le_trans ?_ (p.both_le q t)
-    rw [both_displ, both_displ]
-    exact add_le_add ((D.solar ..).call_le ..) ((D.solar ..).call_le ..)
-  · rw [D.R_act, rpow]
-  · rw [D.R_act, rpow]
 
 end Upgrade
 

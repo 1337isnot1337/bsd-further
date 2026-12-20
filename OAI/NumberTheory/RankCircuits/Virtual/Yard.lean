@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Completion
@@ -35,8 +36,6 @@ lemma neg (h : Y.High z a) : Y.High (-z) a := by simpa using Y.sub (Y.high_zero 
 
 lemma add (h : Y.High z a) (g : Y.High w a) : Y.High (z+w) a := by
   simpa using Y.sub h (Y.neg g)
-
-lemma high_one : Y.High 1 0 := by simpa using Y.scalar 1 0 (by simp)
 
 end Yard
 

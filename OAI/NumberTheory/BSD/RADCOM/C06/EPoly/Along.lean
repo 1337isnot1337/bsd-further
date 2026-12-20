@@ -186,9 +186,4 @@ theorem eval_add_sum (h : ∀ i ∈ s, p.Along (v i)) (x : E) :
     p (x + ∑ i ∈ s, v i) = ((∏ i ∈ s, (1 + d (v i))) • p) x := by
   rw [← shift_apply, shift_sum h]
 
-theorem eval_add_sum_smul (h : ∀ i ∈ s, p.Along (v i)) (x : E) (t : ι → ℝ) :
-    p (x + ∑ i ∈ s, t i • v i) = ((∏ i ∈ s, (1 + t i • d (v i))) • p) x := by
-  rw [eval_add_sum (v := fun i => t i • v i) (fun i hi => (h i hi).smul_dir _)]
-  simp
-
 end OAI.NumberTheory.BSD.RADCOM.Eul.Poly

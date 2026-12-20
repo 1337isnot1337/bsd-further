@@ -149,16 +149,9 @@ theorem swap_shift_left (X Y) :
     (v.shift t X).swap Y = v.shiftArr t (X.swap Y) :=
   (v.central_line t).swap_mul_left ..
 
-theorem swap_shift_right (X Y : W.C.Ob) :
-    X.swap (v.shift t Y) = v.shiftArr t (X.swap Y) :=
-  (v.central_line t).swap_mul_right ..
-
 theorem apart_shift_left : (v.shift t A).Apart B ↔ A.Apart B := by
   rw [Apart, swap_shift_left, ← shift_mul, ← shiftArr_id, shiftArr_inj]
   rfl
-
-theorem apart_shift_right : A.Apart (v.shift t B) ↔ A.Apart B := by
-  rw [apart_comm, apart_shift_left, apart_comm]
 
 end Place
 

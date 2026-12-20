@@ -237,19 +237,4 @@ lemma Stable.push_quot [C.Coker] [D.Coker] [L.StrictQuot] (hx : F.Stable X)
 
 variable [C.Ab] [D.Ab] [L.StrictSub] [L.StrictQuot] {Y : HMat ℕ → C.Cut}
 
-lemma Stable.push_cell (hx : F.Stable X) (hy : F.Stable Y)
-    (hd : F.All L.Dom) (hs : (F.sub Y).All L.Dom) (hc : (F.cell X Y).All L.Dom) :
-    ((F.cell X Y).push L).EqOn
-      ((F.push L).cell (fun u => L.cut (X u)) (fun u => L.cut (Y u))) F.dom := by
-  refine ((hx.comap_incl hy).push_quot L hs hc).trans
-    ((hy.push_sub L hd hs).quot ?_)
-  intro u hu
-  change L.cut ((F.incl Y u).comap (X u)) =
-    ((L.ob (F.obj u)).incl (L.cut (Y u))).comap (L.cut (X u))
-  rw [L.cut_comap, ← L.arr_incl (hd hu) (hs hu) (hy.le hu)]
-  · rfl
-  · rw [src_incl]; exact hs hu
-  · rw [tgt_incl]; exact hd hu
-  · rw [tgt_incl]; exact hx.le hu
-
 end OAI.NumberTheory.BSD.RADCOM.Pen

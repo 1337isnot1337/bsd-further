@@ -280,8 +280,4 @@ variable [F.Total]
 
 variable [Fintype ι] [Fintype κ] [Fintype ν] {τ : κ → Type*} [∀ i, Fintype (τ i)]
 
-theorem arr_groupTen'T (X : ι → C.Ob) (e : (Σ i : κ, τ i) ≃ ι) :
-    F.arr (groupTen' X e) = groupTen' (fun i => F.ob (X i)) e :=
-  F.arr_groupTen' e (fun _ => F.dom_all _)
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

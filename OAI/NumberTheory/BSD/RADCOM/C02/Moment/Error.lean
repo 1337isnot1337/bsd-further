@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Path
 
@@ -127,29 +128,6 @@ lemma Gen.lift (hx : D.Gen x) (t : ℝ) : D.Gen (X.lift x t) := by
   apply (hx.toGood.lift t).gen (C := c)
   filter_upwards [eventually_gt_atTop 0, h] with J hJ h
   rwa [hx.toGood.q_lift D.rev.good_o hJ, hx.toGood.v_lift, add_sub_add_right_eq_sub]
-
-/-- Quantitative convergence estimate used for centered comparisons. -/
-lemma Good.qerr_le_of_speed (hx : D.Good x) {C : ℝ} (hJ : 0 < J)
-    (h : ∀ H, J ≤ H → D.q x Y.o J ≤ D.q x Y.o H + C / J) :
-    J * (D.q x Y.o J - D.v x) ≤ C := by
-  have hv := ge_of_tendsto (hx.q_v.add_const (C/J))
-    ((eventually_ge_atTop J).mono h)
-  rwa [add_comm, ← sub_le_iff_le_add, le_div_iff₀ hJ, mul_comm] at hv
-
-/-- Comparison with centered origin. -/
-lemma control_of_bounds (D : Desk X Y) [D.Laws] {b : ℝ} (hb : 0 ≤ b)
-    {x : X} (lo : X.lift X.o (-b) ≤ x) (hi : x ≤ X.lift X.o b) :
-    D.Control (Real.exp (2*b)) x := by
-  have he : Real.exp (b / (1/2)) = Real.exp (2*b) :=
-    congrArg Real.exp (by ring)
-  have hp := D.align_o.lift (-b)
-  rw [neg_neg] at hp
-  have hj : (0:ℝ) < 1/2 := by norm_num
-  refine ⟨Real.one_le_exp (mul_nonneg zero_le_two hb), (D.fair_o.lift b).down hi, ?_,
-    _, _, lo, hp, ?_⟩
-  · refine ((D.fair_o.lift b).R_mono D.rev.fair_o hj hi le_rfl).trans_eq ?_
-    rw [R_lift_left _ hj, D.align_o.R_eq hj, mul_one, he]
-  · rw [R_lift_right _ hj, D.align_o.R_eq hj, mul_one, he]
 
 /-- Directed exponential bound on all strikes (not just nonnegative). -/
 lemma Align.rawCall_le (p : D.Align x y) (ha : D.Good a) (hJ : 0 < J) (t : ℝ) :

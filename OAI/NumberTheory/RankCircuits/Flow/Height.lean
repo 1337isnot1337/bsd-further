@@ -183,28 +183,6 @@ private theorem packet_bound (hm : 0 < m) (hs : 0 ≤ S)
     charge_mk ..] at cost
   linarith only [im, ker, grade, cost, g.budget]
 
-/-- The quantitative grade inequality for individual terms of
-height regularization. -/
-theorem b_grade (hm : 0 < m) (hs : 0 ≤ S)
-    (r : Request F) (f : A →+ B) (x : Deck F A) (hx : x.Full)
-    {k} (hk : Kernel x f k) :
-    b m S k + b m S (x.map f) + charge r x f ≤
-      b (m + m) (S + r.mass) x + 2 * S * x.defect := by
-  rw [← sub_le_iff_le_add]
-  apply le_b
-  intro h d q
-  induction q generalizing B with
-  | basic budget l =>
-    obtain ⟨p, lo, eq, -, hp⟩ := budget.pack
-    exact (packet_bound hm hs r f _ hx hk p).trans
-      (add_le_add hp (mul_le_mul_of_nonneg_left
-        ((gap_le_of_dom _ _ lo eq.ge).trans l) (add_nonneg hs r.mass_nonneg)))
-  | divide I _ ih =>
-    have ind := ih (rows f I) (hx.block I) (hk.block I)
-    rw [map_rows, b_block hm hs, b_block hm hs, charge_block, defect_block] at ind
-    apply le_of_mul_le_mul_left _ (card_pos I)
-    linarith only [ind]
-
 end
 
 end OAI.NumberTheory.RankCircuits.Flow.Deck

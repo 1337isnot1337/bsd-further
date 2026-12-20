@@ -159,9 +159,4 @@ theorem fixed_iff [CharZero F] (x : E) :
 
 variable {F}
 
-theorem fixed_iff_mem [CharZero E] (K : IntermediateField F E) (x : E) :
-    (∀ σ : E ≃ₐ[K] E, σ x = x) ↔ x ∈ K := by
-  rw [fixed_iff]
-  exact ⟨fun ⟨y,hy⟩ => hy ▸ y.2, fun h => ⟨⟨x,h⟩,rfl⟩⟩
-
 end OAI.NumberTheory.Transcendence.Fields

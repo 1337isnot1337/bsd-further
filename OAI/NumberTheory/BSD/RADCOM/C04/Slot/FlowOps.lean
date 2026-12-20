@@ -18,10 +18,6 @@ open Arr OAI.NumberTheory.HeckeWeil.AR Coh
 
 variable {W : Coh} {X Y : W.C.Radial} {Q : Set Nat.Primes} {B : Box} {A : W.C.Ob}
 
-theorem speed_plus (X Y : W.C.Radial) : (X ⊞ Y).speed = X.speed + Y.speed := by
-  simp only [speed, obj_plus, W.d_plus]
-  ring
-
 variable [W.Here]
 
 theorem IsFlow.plus (h : X.IsFlow Q) (k : Y.IsFlow Q) : (X ⊞ Y).IsFlow Q where

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Adds
@@ -119,11 +120,6 @@ def pair_install {α : R.J ↪ ℕ} {c : Ctx P} (hs : c.Fresh α) :
     change _ = (t.install α c).paint ((t.install α c).incl.pin (t.right.pin i))
     rw [install_incl_right]
     exact (stitch'_inr hs i).symm
-
-/-- Forward existence of installation pair. -/
-theorem exists_pair_right {α : R.J ↪ ℕ} {c : Ctx P} (hs : c.Fresh α) :
-    ∃ d : Ctx Q, Nonempty (t.Pair α c d) :=
-  ⟨_, ⟨t.pair_install hs⟩⟩
 
 section
 

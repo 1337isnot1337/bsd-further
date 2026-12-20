@@ -127,9 +127,6 @@ lemma dist_heat_self (ht : 0 ≤ t) :
     dist (heat x t) x = t * Real.sqrt A.rate := by
   simpa [abs_of_nonneg ht] using dist_heat_time x ht le_rfl
 
-lemma heat_ray : IsRay (heat x) :=
-  isRay_of_dist (fun _ _ => dist_heat_time x)
-
 lemma heat_shift (a t : ℝ) : heat (shift x a) t = shift (heat x t) a := by
   rw [heat_eq_flow, heat_eq_flow, flow_shift]
 

@@ -39,10 +39,6 @@ theorem over_arcFlags_le (X Y) :
   rw [z.cut_arcFlags hs ht, z.cut_arcFlags hs ht]
   exact Hom.leak_image_le ..
 
-theorem d₁_arcFlags_le (X Y) :
-    (z.arcFlags s t X).d₁ (z.arcFlags s t Y) ≤ X.d₁ Y :=
-  add_le_add (z.over_arcFlags_le hs ht X Y) (z.over_arcFlags_le hs ht Y X)
-
 theorem over_arcFlags_eq (X Y) :
     (z.arcFlags s t X).over Y = X.leak (z.res s t) Y := by
   layer i

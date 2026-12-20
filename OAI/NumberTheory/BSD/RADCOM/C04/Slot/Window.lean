@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
@@ -50,12 +51,6 @@ theorem cross_window (h : A.h ≤ B.h) {p : Nat.Primes} (hp : p ∈ B.window A) 
   have hv : (A.band.translate (-logPrime p)).nuLo ≤ A.nuLo :=
     Real.exp_le_exp.mpr (by simp [(logPrime_pos p).le])
   rw [min_eq_right hv, windowDepth_eq]
-
-/-- For fixed high box, windows of disjoint low boxes are disjoint. -/
-theorem disjoint_window_left {C : Box} (h : B.band.Disj C.band) (A : Box) :
-    Disjoint (B.window A) (C.window A) :=
-  Finset.disjoint_left.mpr fun _ hb hc ↦ Band.not_disj_self _
-    (h.mono ((mem_window ..).mp hb) ((mem_window ..).mp hc))
 
 variable (B A)
 

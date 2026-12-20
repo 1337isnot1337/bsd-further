@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Pins
@@ -34,9 +35,6 @@ abbrev point : Samples where
 abbrev power (Ω : Samples) (C : Type) [Fintype C] : Samples where
   carrier := C → Ω
   μ := Measure.pi (fun _ => Ω.μ)
-
-theorem power_μ (Ω : Samples) (C : Type) [Fintype C] :
-    (Ω.power C).μ = Measure.pi (fun _ : C => Ω.μ) := rfl
 
 end Samples
 

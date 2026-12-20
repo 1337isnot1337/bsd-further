@@ -83,10 +83,6 @@ theorem tensor_commute {a a' : X.End} {b b' : Y.End} (ha : Commute a a') (hb : C
   show _ * _ = _ * _
   rw [tensor_mul_tensor, tensor_mul_tensor, ha.eq, hb.eq]
 
-theorem tensor_assoc_arr {Z Z' : C.Ob} (h : Z.Hom Z') :
-    ((f.tensor g).tensor h).arr = (f.tensor (g.tensor h)).arr :=
-  mul_assoc _ _ _
-
 end Hom
 
 /-- Tensor on right with identity. -/

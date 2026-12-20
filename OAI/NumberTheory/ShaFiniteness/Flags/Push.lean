@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Calculus
@@ -161,9 +162,6 @@ lemma dist_push_sq_le (x y : X) : dist (push f x : Y) (push f y) ^ 2 ≤ c * dis
     dsimp only
     rw [mul_add]
     exact add_le_add (p.call_push_le ..) (p.call_push_le ..)
-
-lemma size_push_sq_le (x : X) : size (push f x : Y) ^ 2 ≤ c * size x ^ 2 := by
-  simpa only [size, p.push_zero] using p.dist_push_sq_le x 0
 
 lemma lipschitz_push : LipschitzWith (Real.sqrt c).toNNReal (push f : X → Y) := by
   refine .of_dist_le_mul fun x y => (sq_le_sq₀ dist_nonneg (by positivity)).mp ?_
@@ -441,9 +439,6 @@ lemma isometry_push : Isometry (push e : X → Y) := by
 lemma symm_push_push (x : X) : push e.symm (push e x : Y) = x := by
   apply cut_ext; intro t
   rw [e.symm.toPush.cut_push, e.toPush.cut_push, e.symm_apply_apply]
-
-lemma push_symm_push (y : Y) : push e (push e.symm y : X) = y :=
-  e.symm.symm_push_push y
 
 end RIso
 end OAI.NumberTheory.ShaFiniteness

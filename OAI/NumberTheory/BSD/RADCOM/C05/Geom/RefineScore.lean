@@ -121,29 +121,6 @@ theorem Anti.comp_parent {e : FChain L} (hs : r.Anti s) (r' : d.Refine e) :
     (r.trans r').Anti (s ∘ r'.parent) :=
   fun _ _ h l => hs h (r'.mono l)
 
-theorem Anti.scoreFlag_comp_parent {e : FChain L} (hs : r.Anti s) (r' : d.Refine e) :
-    (r.trans r').scoreFlag (s ∘ r'.parent) = r.scoreFlag s :=
-  (hs.comp_parent r').eq_of_trF (by rw [trF_trans, hs.trF_scoreFlag, trF_center])
-
-/-- Every simple graded flag becomes central in a refinement.
-If its cuts are admissible so are all refined edges. -/
-theorem exists_scoreFlag {x : F c.Gr} {D : Set L} (bot : ⊥ ∈ D)
-    (hx : SimpleOn (c.grOn D) x) :
-    ∃ (d : FChain L) (r : c.Refine d) (s : d.ι → ℝ),
-      d.Strict ∧ r.Anti s ∧ r.scoreFlag s = x ∧ ∀ u, d.Edge u → u ∈ D := by
-  choose g t hg ht e using fun i => ((WProd.simple_get_iff _).mp hx.simple i).exists_fchain
-  let d := c.lex g
-  let r := c.lexRefine g
-  let s (u : d.ι) := t (ofLex u).1 (ofLex u).2
-  let w := c.rowsLex g
-  have hs : r.Anti s := w.anti_iff.mpr fun i => (ht i).antitone
-  refine ⟨d,r,s,w.strict.mpr hg,hs,WProd.get_ext (fun i => (w.get_scoreFlag hs i).trans (e i)),
-    fun _ h => w.edge_cases h bot ?_⟩
-  intro i u hu
-  obtain ⟨a,eq⟩ := (edge_iff_flag (ht i)).mp hu
-  rw [← eq, e, WProd.cut_get]
-  exact hx.mem a i
-
 end OAI.NumberTheory.BSD.RADCOM.FChain.Refine
 
 namespace OAI.NumberTheory.BSD.RADCOM.FChain

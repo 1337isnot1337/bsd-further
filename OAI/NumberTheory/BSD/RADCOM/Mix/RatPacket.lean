@@ -129,16 +129,6 @@ end
 variable [W.Zonal] [M.Action] [M.Transfer] (P : T.E.dyadic)
 variable {p : Nat.Primes} {h : ℝ}
 
-lemma bar_dualPacket_add_rat [BackAPI] (hp : T.E.Good p) (hh : 0 ≤ h)
-    (hv : b.Row v) (hr : 0 ≤ r) (hs : 0 ≤ s) (hf : b.Fits Q ((r+s) • v.sq)) :
-    (W.place p).bar h (M.obj b Q) (M.dualPacket b Q v P (r+s : ℚ)) =
-      (M.redShort (W.place p) h b Q (r • v.sq) (wall T.E .E v P.val r)).comap
-        ((W.place p).bar h (M.obj b (Q - r • v.sq)) (M.dualPacket b (Q - r • v.sq) v P s)) := by
-  have j := hf.wall_mono hv (le_add_of_nonneg_right hs)
-  rw [M.dualPacket_add_rat P hv hr hs hf]
-  exact (M.spec_mult p hh j (hv.adm P hr)).bar_back_comap
-    (W.extended p) (M.wall_red_mono P hp hh hv hr j) _
-
 lemma spec_packet_rat (hp : T.E.Good p) (hh : 0 ≤ h)
     (hv : b.Row v) (hr : 0 ≤ r) (hf : b.Fits Q (r • v.sq)) :
     (W.place p).spec h (M.obj b Q) (M.packet b Q v P r) =

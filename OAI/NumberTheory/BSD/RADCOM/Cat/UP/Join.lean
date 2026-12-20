@@ -42,12 +42,6 @@ theorem join_cut [G.PP] (ha : FitsCut W A) :
       G.cut (cut U (fun i => (F i).cut (cut (V i) (fun j => A (z i j))))) := by
   rw [Map.comp_cut, Map.comp_cut, fubini_cut ha, map_cut F ha.outer]
 
-theorem join_cutSurj (hz : fubiniOn.Inj z)
-    [G.PP] [G.CutSurj] [∀ i, (F i).CutSurj] : (join z C G F).CutSurj := by
-  have := fubini_isEquiv (C := C) (U := U) (V := V) hz
-  unfold join
-  infer_instance
-
 theorem join_isEquiv (hz : fubiniOn.Inj z)
     [G.PP] [G.IsEquiv] [∀ i, (F i).IsEquiv] : (join z C G F).IsEquiv := by
   have := fubini_isEquiv (C := C) (U := U) (V := V) hz

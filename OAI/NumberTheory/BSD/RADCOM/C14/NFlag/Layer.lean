@@ -103,20 +103,6 @@ theorem mean_layer (h : x.host = X) (hx : x.InCap a b) :
   simp_rw [show ∀ t, x.cut t ⊓ X.full = x.cut t from fun _ => inf_of_le_left (by wt)]
   rfl
 
-theorem d₁_layer (hx : x.host = X) (hy : y.host = X)
-    (hx' : x.InCap a b) (hy' : y.InCap a b) :
-    X.rk * x.d₁ y = ∫ t in Set.Ioc a b, dist (x.cut t) (y.cut t) := by
-  rw [← integral_dist hx hy, ← integral_indicator measurableSet_Ioc]
-  congr 1
-  ext t
-  rcases le_or_gt t a with ha | ha
-  · rw [Set.indicator_of_notMem (fun hm => ha.not_gt hm.1),
-      hx'.cut_top ha, hy'.cut_top ha, hx, hy, dist_self]
-  rcases le_or_gt t b with hb | hb
-  · rw [Set.indicator_of_mem (show t ∈ Set.Ioc a b from ⟨ha,hb⟩)]
-  rw [Set.indicator_of_notMem (fun hm => hb.not_ge hm.2),
-    hx'.cut_bot hb, hy'.cut_bot hb, dist_self]
-
 theorem mean_lipschitz (h : x.host = y.host) : |x.mean - y.mean| ≤ x.d₁ y := by
   flag_at x.host; exact abs_sub_le_d1 ..
 

@@ -44,9 +44,6 @@ def axes (f : κ → ι) : E.powX A c ⟶ E.powX A (c ∘ f) :=
 theorem axes_axis (f : κ → ι) (j : κ) :
     E.axes A c f ≫ E.axis A (c ∘ f) j = E.axis A c (f j) := rfl
 
-theorem axes_axisLine (f : κ → ι) (j : κ) :
-    (E.axisLine A (c ∘ f) j).pull (E.axes A c f) = E.axisLine A c (f j) := rfl
-
 theorem axes_id : E.axes A c id = 𝟙 (E.powX A c) := rfl
 
 theorem axes_comp {μ : Type} (f : κ → ι) (g : μ → κ) :

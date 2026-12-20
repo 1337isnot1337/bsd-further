@@ -61,10 +61,6 @@ theorem map_colsStack [F.Total] (X : C.Ob) :
 @[wt] theorem ob_cols (d : F.Dom X) : F.ob (X.cols ι) = (F.ob X).cols ι :=
   congrArg Stack.total (F.send_colsStack ι d)
 
-theorem arr_cols_inc (d : F.Dom X) (i) :
-    F.arr ((X.colsStack ι).inc i) = ((F.ob X).colsStack ι).inc i :=
-  F.arr_stack_inc (fun _ => X) (fun _ => d) i
-
 theorem arr_colsMap (d : F.Dom X) (e : F.Dom Y) (hf : f :ₒ X ⟶ Y) :
     F.arr (X.colsMap Y ι f) = (F.ob X).colsMap (F.ob Y) ι (F.arr f) := by
   unfold Ob.colsMap

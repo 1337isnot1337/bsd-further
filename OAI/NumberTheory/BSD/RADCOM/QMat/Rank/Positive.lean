@@ -76,11 +76,6 @@ theorem pull_pinv_le_pull_pinv_iff (ha : A.mat.RowLE X) (hb : B.mat.RowLE X) :
 theorem pull_pinv_nonneg_iff (ha : A.mat.RowLE X) : 0 ≤ A.pull X.pinv ↔ 0 ≤ A := by
   rw [← pull_pinv_le_pull_pinv_iff (by simp) ha, zero_pull]
 
-theorem rank_pull_pinv (h : A.mat.RowLE X) : (A.pull X.pinv).mat.rank = A.mat.rank :=
-  le_antisymm (rank_pull_le ..) <| calc
-    _ = ((A.pull X.pinv).pull X).mat.rank := by rw [pull_pinv_pull h]
-    _ ≤ _ := rank_pull_le ..
-
 end Pull
 end HMat
 
@@ -170,12 +165,6 @@ theorem posDef_pull_pinv_iff (hx : X.IsFullRow) (h : A.mat.RowLE X) :
     exact posDef_pull_pinv ha hx (rowSpace_eq_iff.mp he).2
 
 
-theorem posDefOn_iff_rowSpace {s : Finset ι} (h : A.On s) :
-    A.PosDefOn s ↔ 0 ≤ A ∧ A.mat.rowSpace = (pick s).rowSpace := by
-  rw [← posDef_pull_pinv_iff (isFullRow_pick s) (rowLE_pick.mpr h.cols),
-    pinv_of_mul_adj _ (by simp), pull_adj, ← posDef_restr_iff]
-  rfl
-
 section Order
 
 theorem rowLE_of_le (ha : 0 ≤ A) (h : A ≤ B) : A.mat.RowLE B.mat := by
@@ -209,10 +198,6 @@ theorem exists_le_rat_smul_of_rowLE (hb : 0 ≤ B) (h : A.mat.RowLE B.mat) :
   refine ⟨q, by exact_mod_cast hc.trans hq, hc'.trans ?_⟩
   simpa only [Rat.cast_smul_eq_qsmul] using smul_le_smul_of_nonneg_right hq.le hb
 
-theorem rowLE_iff_exists_le_smul (ha : 0 ≤ A) (hb : 0 ≤ B) :
-    A.mat.RowLE B.mat ↔ ∃ c : ℝ, 0 < c ∧ A ≤ c • B :=
-  ⟨exists_le_smul_of_rowLE hb, fun ⟨_,_,h⟩ => rowLE_of_le_smul ha h⟩
-
 theorem exists_smul_le_of_rowLE (hb : 0 ≤ B) (h : A.mat.RowLE B.mat) :
     ∃ c : ℝ, 0 < c ∧ c • A ≤ B := by
   obtain ⟨x,hx,hx'⟩ := exists_le_smul_of_rowLE hb h
@@ -237,11 +222,6 @@ theorem add_rowLE_iff (ha : 0 ≤ A) (hb : 0 ≤ B) :
     (A+B).mat.RowLE X ↔ A.mat.RowLE X ∧ B.mat.RowLE X := by
   simp only [rowLE_iff_space_le, rowSpace_add ha hb, sup_le_iff]
 
-/-- Explicit split, preserving entry division rings. -/
-theorem rowLE_add_split (h : X.RowLE (A+B).mat) :
-    X * (A+B).mat.pinv * A.mat + X * (A+B).mat.pinv * B.mat = X := by
-  rw [← QMat.mul_add, ← mat_add, h.factor]
-
 variable {α : Type*} {s : Finset α} {f : α → HMat ι}
 
 theorem rowLE_sum (h : ∀ i ∈ s, 0 ≤ f i) {i : α} (hi : i ∈ s) :
@@ -256,19 +236,6 @@ theorem rowSpace_sum (h : ∀ i ∈ s, 0 ≤ f i) :
   | @insert i s hi ih =>
     rw [Finset.forall_mem_insert] at h
     rw [Finset.sum_insert hi, rowSpace_add h.1 (Finset.sum_nonneg h.2), ih h.2, Finset.iSup_insert]
-
-theorem sum_rowLE_iff (h : ∀ i ∈ s, 0 ≤ f i) :
-    (∑ i ∈ s, f i).mat.RowLE X ↔ ∀ i ∈ s, (f i).mat.RowLE X := by
-  simp only [rowLE_iff_space_le, rowSpace_sum h, iSup_le_iff]
-
-theorem rowLE_sum_iff (h : ∀ i ∈ s, 0 ≤ f i) :
-    X.RowLE (∑ i ∈ s, f i).mat ↔
-      ∃ Y : α → QMat κ ι, (∀ i ∈ s, (Y i).RowLE (f i).mat) ∧ X = ∑ i ∈ s, Y i := by
-  constructor
-  · rintro ⟨T,rfl⟩
-    exact ⟨fun i => T * (f i).mat, fun _ _ => mul_rowLE .., by rw [mat_sum, QMat.mul_sum]⟩
-  · rintro ⟨Y,hY,rfl⟩
-    exact sum_rowLE fun i hi => (hY i hi).trans (rowLE_sum h hi)
 
 end Sum
 

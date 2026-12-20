@@ -297,10 +297,6 @@ theorem red_mul_red_min {h k} (p : 0 ≤ h) (q : 0 ≤ k) (A B) :
     v.red h A * v.red k B = v.red (min h k) (A * B) := by
   rw [← red_mul, ← mul_red, v.red_red p q]
 
-theorem redArr_mul_redArr_min {h k} (p : 0 ≤ h) (q : 0 ≤ k) (f g) :
-    v.redArr h f * v.redArr k g = v.redArr (min h k) (f * g) := by
-  rw [← redArr_mul, ← mul_redArr, v.redArr_redArr p q]
-
 theorem reduce_mul_reduce_min {h k} (p : 0 ≤ h) (q : 0 ≤ k) (A B) :
     v.reduce h A * v.reduce k B = v.reduce (min h k) (A * B) := by
   rw [mul_eq_comp, tgt_reduce, src_reduce, ← reduce_mul,

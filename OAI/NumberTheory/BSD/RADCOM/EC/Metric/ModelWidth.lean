@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Model
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Defs
@@ -87,13 +88,6 @@ local notation "Z" => E.powX KB c
 private theorem baseWidth :
     (E.width J c W).base φ = E.width I c W :=
   E.base_width J c W φ
-
-/-- Metric factor at a model-valued point. -/
-theorem width_gauge_mapValue (x : (Y) (.self v.V)) :
-    v.abs ((E.width J c W).mapAct φ x) *
-      (E.width I c W).gauge v ((Y).mapValue φ x) = 1 := by
-  rw [← baseWidth E v]
-  exact (E.width_modeled ..).weight x
 
 theorem width_size_extend {s : (Y).Fn} (hs : s ∈ (E.width J c W).sects)
     (x : (Y) (.self v.V)) :

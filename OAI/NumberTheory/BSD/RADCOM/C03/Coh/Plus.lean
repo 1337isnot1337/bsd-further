@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 
@@ -102,48 +103,17 @@ theorem sat_map_inl (h : W.Reg A X) (b : W.Bundle B) :
       (A.inl B).map (W.sat A X) := by
   rw [← Ob.box_bot_right, h.sat_box b.reg_bot, b.sat_bot, Ob.box_bot_right]
 
-theorem deg_map_inl (h : W.Reg A X) (b : W.Bundle B) :
-    W.deg (A ⊞ B) (((W.η.ob A).inl (W.η.ob B)).map X) = W.deg A X := by
-  rw [← Ob.box_bot_right, h.deg_box b.reg_bot, b.deg_bot, add_zero]
-
 theorem comap_fst (h : W.Reg A X) (b : W.Bundle B) :
     W.Reg (A ⊞ B) (((W.η.ob A).fst (W.η.ob B)).comap X) := by
   rw [← Ob.box_full_right]; exact h.box b.reg_full
-
-theorem sat_comap_fst (h : W.Reg A X) (b : W.Bundle B) :
-    W.sat (A ⊞ B) (((W.η.ob A).fst (W.η.ob B)).comap X) =
-      (A.fst B).comap (W.sat A X) := by
-  rw [← Ob.box_full_right, h.sat_box b.reg_full, W.sat_full, Ob.box_full_right]
-
-theorem deg_comap_fst (h : W.Reg A X) (b : W.Bundle B) :
-    W.deg (A ⊞ B) (((W.η.ob A).fst (W.η.ob B)).comap X) = W.deg A X + W.d B := by
-  rw [← Ob.box_full_right, h.deg_box b.reg_full, W.deg_full]
 
 theorem map_inr (h : W.Reg B X) (b : W.Bundle A) :
     W.Reg (A ⊞ B) (((W.η.ob A).inr (W.η.ob B)).map X) := by
   rw [← Ob.box_bot_left]; exact b.reg_bot.box h
 
-theorem sat_map_inr (h : W.Reg B X) (b : W.Bundle A) :
-    W.sat (A ⊞ B) (((W.η.ob A).inr (W.η.ob B)).map X) =
-      (A.inr B).map (W.sat B X) := by
-  rw [← Ob.box_bot_left, b.reg_bot.sat_box h, b.sat_bot, Ob.box_bot_left]
-
-theorem deg_map_inr (h : W.Reg B X) (b : W.Bundle A) :
-    W.deg (A ⊞ B) (((W.η.ob A).inr (W.η.ob B)).map X) = W.deg B X := by
-  rw [← Ob.box_bot_left, b.reg_bot.deg_box h, b.deg_bot, zero_add]
-
 theorem comap_snd (h : W.Reg B X) (b : W.Bundle A) :
     W.Reg (A ⊞ B) (((W.η.ob A).snd (W.η.ob B)).comap X) := by
   rw [← Ob.box_full_left]; exact b.reg_full.box h
-
-theorem sat_comap_snd (h : W.Reg B X) (b : W.Bundle A) :
-    W.sat (A ⊞ B) (((W.η.ob A).snd (W.η.ob B)).comap X) =
-      (A.snd B).comap (W.sat B X) := by
-  rw [← Ob.box_full_left, b.reg_full.sat_box h, W.sat_full, Ob.box_full_left]
-
-theorem deg_comap_snd (h : W.Reg B X) (b : W.Bundle A) :
-    W.deg (A ⊞ B) (((W.η.ob A).snd (W.η.ob B)).comap X) = W.deg B X + W.d A := by
-  rw [← Ob.box_full_left, b.reg_full.deg_box h, W.deg_full, add_comm]
 
 end Reg
 

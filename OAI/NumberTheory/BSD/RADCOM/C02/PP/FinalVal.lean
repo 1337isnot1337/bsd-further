@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.First
 
@@ -218,10 +219,6 @@ lemma regular_final (E : Env X) [E.Laws] : Regular (finalVal E) :=
 lemma final_ten (P : Obj E A L) (Q : Obj E B M) :
     finalVal E (ten P Q) = finalVal E P + finalVal E Q :=
   sub_eq_iff_eq_add'.mp (congrArg (fun v : Value E => v Q) (fixed_final E P))
-
-lemma final_δ_ten (P : Obj E A L) (Q Q' : Obj E B M) :
-    δ (finalVal E) (ten P Q) (ten P Q') = δ (finalVal E) Q Q' := by
-  rw [← δ_spin, fixed_final E P]
 
 /-! ## Symmetry via simultaneous upper bound -/
 

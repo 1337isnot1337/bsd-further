@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Data
@@ -133,11 +134,5 @@ lemma log_coeff [CharZero K] {v : AbsoluteValue K ℝ} (hv : IsNonarchimedean v)
     (v.pos (Nat.cast_ne_zero.mpr j.factorial_ne_zero)).ne', map_pow,
     av_natCast hv hv' j.factorial_ne_zero, Real.log_pow, Real.log_pow, log_pi, defect]
   ring
-
-lemma av_coeff [CharZero K] {v : AbsoluteValue K ℝ} (hv : IsNonarchimedean v) (hv' : v p < 1)
-    (j : ℕ) :
-    v (D.coeff j) ≤ 1 := by
-  rw [← Real.log_nonpos_iff (v.nonneg _), D.log_coeff hv hv']
-  exact mul_nonpos_of_nonneg_of_nonpos (defect_nonneg _) (Real.log_nonpos (v.nonneg _) hv'.le)
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.LocalData

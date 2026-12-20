@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
@@ -44,10 +45,6 @@ theorem bundle_list_ten (h : ∀ i ∈ l, W.Bundle (A i)) :
 theorem bundle_ten (h : ∀ i ∈ s, W.Bundle (A i)) :
     W.Bundle (s.ten A) :=
   W.bundle_list_ten (l := s.toList) (fun i hi => h i (Finset.mem_toList.mp hi))
-
-theorem bundle_ten_univ [Fintype ι] (h : ∀ i, W.Bundle (A i)) :
-    W.Bundle (Finset.univ.ten A) :=
-  W.bundle_ten (fun i _ => h i)
 
 variable [W.Strict]
 
@@ -101,10 +98,6 @@ theorem isom_ten (h : ∀ i ∈ s, W.Isom (A i) (B i) (f i)) :
     W.Isom (s.ten A) (s.ten B) (s.ten f) :=
   W.isom_list_ten (l := s.toList) (fun i hi => h i (Finset.mem_toList.mp hi))
 
-theorem isom_ten_univ [Fintype ι] (h : ∀ i, W.Isom (A i) (B i) (f i)) :
-    W.Isom (Finset.univ.ten A) (Finset.univ.ten B) (Finset.univ.ten f) :=
-  W.isom_ten (fun i _ => h i)
-
 theorem below_list_ten (h : ∀ i ∈ l, W.Below (A i) (B i)) :
     W.Below (l.ten A) (l.ten B) := by
   induction l with
@@ -118,10 +111,6 @@ theorem below_list_ten (h : ∀ i ∈ l, W.Below (A i) (B i)) :
 theorem below_ten (h : ∀ i ∈ s, W.Below (A i) (B i)) :
     W.Below (s.ten A) (s.ten B) :=
   W.below_list_ten (l := s.toList) (fun i hi => h i (Finset.mem_toList.mp hi))
-
-theorem below_ten_univ [Fintype ι] (h : ∀ i, W.Below (A i) (B i)) :
-    W.Below (Finset.univ.ten A) (Finset.univ.ten B) :=
-  W.below_ten (fun i _ => h i)
 
 theorem lift_list_ten (h : ∀ i ∈ l, W.Integral (A i) (B i) (f i)) :
     W.lift (l.ten A) (l.ten B) (l.ten f) =

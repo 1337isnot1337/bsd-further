@@ -193,11 +193,6 @@ theorem splitTen_of_apart (e : J ⊕ K ≃ I) (h : Pairwise fun i j => (X i).Apa
     splitTen X e = (univ.ten X).id :=
   (route_splitTen ..).eq_id_of_apart (pairwise_univ _ h)
 
-theorem groupTen'_of_apart {τ : J → Type*} [∀ j, Fintype (τ j)]
-    (e : (Σ j : J, τ j) ≃ I) (h : Pairwise fun i j => (X i).Apart (X j)) :
-    groupTen' X e = (univ.ten X).id :=
-  (route_groupTen' ..).eq_id_of_apart (pairwise_univ _ h)
-
 end Ob
 
 namespace Route

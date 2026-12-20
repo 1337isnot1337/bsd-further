@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Support
@@ -85,9 +86,6 @@ lemma emb_at (m : p ∈ c) (x) : p.sym (c.emb x) = x ⟨p,m⟩ :=
 
 @[simp] lemma read_emb (c : E.Chart) (x) : c.read (c.emb x) = x :=
   funext fun p => emb_at p.2 _
-
-lemma uses_read (c : E.Chart) : Uses c c.read :=
-  fun _ _ h => funext fun p => h _ p.2
 
 lemma sound_empty : Sound (∅ : E.Chart) := by simp [Sound]
 lemma within_empty : Within ∅ s := by simp [Within]

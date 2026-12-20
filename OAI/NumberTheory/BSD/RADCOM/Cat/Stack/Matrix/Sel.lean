@@ -190,28 +190,4 @@ theorem mem_ker_colsRes (h : S ⊆ T) (x : C.El) :
   exact and_congr_right fun _ =>
     ⟨fun hh i hi => hh ⟨i,hi⟩, fun hh i => hh _ i.property⟩
 
-theorem inf_comap_colsRes_box (h : S ⊆ T) {U V : C.Cut} (huv : U ≤ V)
-    [DecidableEq α] :
-    (W.colsStack T).box (fun _ => V) ⊓
-        (W.colsRes h).comap ((W.colsStack S).box (fun _ => U))
-    = (W.colsStack T).box (fun i => if i.val ∈ S then U else V) := by
-  refine Cut.ext (fun x => ?_)
-  rw [Cut.mem_inf, mem_comap, Stack.mem_box, Stack.mem_box, Stack.mem_box]
-  simp only [pr_sel_apply]
-  constructor
-  · rintro ⟨⟨hx,hv⟩,_,_,hu⟩
-    refine ⟨hx, fun i => ?_⟩
-    split
-    · exact hu ⟨i, ‹_›⟩
-    · exact hv i
-  · rintro ⟨hx, hx'⟩
-    refine ⟨⟨hx, fun i => ?_⟩, hx, (W.colsRes_on h).apply_mem _, fun i => ?_⟩
-    · specialize hx' i
-      split at hx'
-      · exact huv hx'
-      · exact hx'
-    · specialize hx' ⟨i, h i.property⟩
-      rw [ite_eq_left (show (⟨i, h i.property⟩ : T).val ∈ S from i.property)] at hx'
-      exact hx'
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Ob

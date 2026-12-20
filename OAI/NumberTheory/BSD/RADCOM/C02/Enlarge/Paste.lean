@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Input
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Algebra
@@ -143,10 +144,6 @@ lemma paste_mono {x x' : base W A} {y y' : W (B ⌢ₘ L)}
     (hx : x ≤ x') (hy : y ≤ y') : paste x y ≤ paste x' y' := by
   rw [paste_eq, paste_eq, le_act_iff]
   exact ten_mono (show raw x ≤ raw x' from hx) hy
-
-lemma pad_length (x : base W A) :
-    len (pad L x) = len x := by
-  rw [pad_eq, len_act, paste_length, len_zero, add_zero]
 
 lemma raw_inf (x x' : base W A) : raw (x ⊓ x') = raw x ⊓ raw x' := rfl
 

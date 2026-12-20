@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Rows
@@ -20,12 +21,6 @@ open scoped Matrix
 
 namespace Curve
 variable (E : Curve) (F : NF) (P : E.Point KB) (S : Finset Nat.Primes) (n : ℕ)
-
-/-- Default rows use field of definition. -/
-theorem adapt_def (n : ℕ) (P : E.Point KB) :
-    E.adapt n P = E.jetRows (E.pointField P) P ∅ n := by
-  unfold adapt
-  rfl
 
 theorem adapt_field {F : NF} {P : E.Point KB} (hp : P ∈ E.rational F) (i j) :
     E.adapt n P i j ∈ F :=

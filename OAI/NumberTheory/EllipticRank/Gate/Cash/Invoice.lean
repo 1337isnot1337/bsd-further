@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Cash.Bill
 
@@ -44,10 +45,6 @@ abbrev invoice := (m.bill d).receipt
 
 abbrev msg (x : (m.bill d).stack.Ω) : d.noise.ctx.Ω :=
   d.noise.ctx.symbols.symm (fun j => (m (d.noise.l.slot j)).packet.signal (x j))
-
-lemma bill_eat (i) (x : d.src.Label) (z : (m.bill d).stack.Ω) :
-    (m.bill d).eat i (x, (m.bill d).sign z) =
-      fun r => d.test i (x r,m.msg d z r) := rfl
 
 variable {J : Type} [Fintype J]
 

@@ -141,25 +141,6 @@ lemma prod_d {ι : Type*} (s : Finset ι) (v : ι → E) (hp : p.Homog k) :
     rw [Finset.prod_insert hi, mul_smul, Finset.card_insert_of_notMem hi, ← Nat.sub_sub]
     exact ih.d' _
 
-lemma prod_d_zero {ι : Type*} {s : Finset ι} (v : ι → E)
-    (hp : p.Homog k) (hlt : k < s.card) :
-    (∏ i ∈ s, Eul.d (v i)) • p = 0 := by
-  classical
-  cases s using Finset.induction_on with
-  | empty => simp at hlt
-  | @insert i s hi =>
-    rw [Finset.prod_insert hi, mul_smul]
-    rw [Finset.card_insert_of_notMem hi] at hlt
-    have h := hp.prod_d s v
-    rw [Nat.sub_eq_zero_of_le (by omega)] at h
-    exact h.d_eq_zero _
-
-lemma d₂_quadratic (hp : p.Homog 2) (x y : E) :
-    (Eul.d x ^ 2 • p) y = 2 * p x := by
-  have h : (Eul.d x • p).Homog 1 := hp.d _
-  rw [pow_two, mul_smul, (h.d x).const]
-  simpa [tangent_apply, hp.d_self] using (h.eq_tangent x).symm
-
 end Homog
 
 lemma d_pow_apply (p : Poly E) (v x : E) (n : ℕ) :

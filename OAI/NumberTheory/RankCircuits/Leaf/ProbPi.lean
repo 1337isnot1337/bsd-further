@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Leaf.Prob
 public import Mathlib.Algebra.BigOperators.Expect
@@ -49,14 +50,6 @@ theorem bind_congr (p : Prob A) {f g : A → Prob B} (h : ∀ x, f x = g x) :
 theorem avg_pull {p : Prob A} {g : A → B} {q : Prob B}
     (h : p.map g = q) (f : B → ℝ) : p.avg (fun x => f (g x)) = q.avg f := by
   cases h; rfl
-
-theorem bind_prod [Finite B] (p : Prob A) (q : Prob B)
-    (r : A → Prob C) (s : B → Prob D) :
-    ((p.prod q).bind fun z => (r z.1).prod (s z.2)) = (p.bind r).prod (q.bind s) := by
-  apply ext
-  intro f
-  simp only [avg_bind, avg_prod]
-  exact p.avg_congr fun x => q.avg_comm (r x) _
 
 section
 variable {ι : Type*} {α β : ι → Type*} [∀ i, Finite (α i)] [∀ i, Finite (β i)]
@@ -168,13 +161,6 @@ theorem eval_pi [Finite ι] (i : ι) : (pi p).map (· i) = p i := by
   intro f
   simp [avg_bind]
 
-
-theorem zip_pi [Finite ι] (q : ∀ i, Prob (β i)) :
-    (((pi p).prod (pi q)).map fun z i => (z.1 i, z.2 i)) =
-      pi (fun i => (p i).prod (q i)) := by
-  change ((pi p).bind fun x => (pi q).map (fun y i => (x i,y i))) = _
-  refine (bind_congr _ (fun x => map_pi q (fun i => Prod.mk (x i)))).trans ?_
-  exact bind_pi p (fun i x => (q i).map (Prod.mk x))
 
 end
 end Prob

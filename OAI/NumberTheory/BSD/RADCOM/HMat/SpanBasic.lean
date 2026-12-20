@@ -76,13 +76,6 @@ lemma nonneg_sub_rat_iff (ha : A.PosDefOn s) (ha' : A.On s) (hv : v.Cols s) (hne
     0 ≤ A - r • v.sq ↔ (r : ℝ) ≤ A.span s v := by
   rw [← Rat.cast_smul_eq_qsmul ℝ, ha.nonneg_sub_iff ha' hv hne]
 
-lemma smul_span_le (ha : A.PosDefOn s) (ha' : A.On s) (hv : v.Cols s) :
-    A.span s v • v.sq ≤ A := by
-  by_cases h : v = 0
-  · rw [h, span_zero, zero_smul]
-    exact ha.nonneg ha'
-  rw [← sub_nonneg, ha.nonneg_sub_iff ha' hv h]
-
 lemma span_sub (ha : A.PosDefOn s) (hv : v.Cols s) (hne : v ≠ 0) (hr : r < A.span s v) :
     (A - r • v.sq).span s v = A.span s v - r := by
   have hb := (ha.posDefOn_sub_iff hv hne).2 hr
@@ -123,10 +116,6 @@ lemma inv_smul [Finite ι] (r : ℝ) (A : HMat ι) :
 lemma smul_span (r : ℝ) (A : HMat ι) (s : Finset ι) (v : QRow ι) :
     (r • A).span s v = r * A.span s v := by
   rw [span, span, smul_restr, inv_smul, smul_quad, mul_inv, inv_inv]
-
-lemma rat_smul_span (r : ℚ) (A : HMat ι) (s : Finset ι) (v : QRow ι) :
-    (r • A).span s v = r * A.span s v := by
-  rw [← Rat.cast_smul_eq_qsmul ℝ, smul_span]
 
 lemma span_congr (h : A.restr s = B.restr s) (v : QRow ι) :
     A.span s v = B.span s v := by

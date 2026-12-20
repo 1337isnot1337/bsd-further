@@ -52,13 +52,6 @@ lemma sum_mass_of [Nonempty A] (f : A → α) {s : Finset α} (hs : ∀ a, f a �
 lemma sum_mass [Nonempty A] [Fintype α] (f : A → α) : ∑ i, mass f i = 1 :=
   sum_mass_of f (fun _ => mem_univ _)
 
-lemma sum_mass_le (f : A → α) (s : Finset α) : ∑ i ∈ s, mass f i ≤ 1 := by
-  cases isEmpty_or_nonempty A
-  · simp [mass, prob]
-  · rw [← sum_mass_of f (s := s ∪ (Set.finite_range f).toFinset) (by simp)]
-    exact sum_le_sum_of_subset_of_nonneg subset_union_left
-      (fun _ _ _ => mass_nonneg _ _)
-
 lemma prob_or (p q : A → Prop) :
     prob (fun a => p a ∨ q a) ≤ prob p + prob q := by
   let := Fintype.ofFinite A

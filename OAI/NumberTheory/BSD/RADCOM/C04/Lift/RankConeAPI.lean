@@ -84,10 +84,6 @@ theorem tendsto_len' :
     Tendsto (fun i => len (x i)) l (𝓝 (len (c.lim x))) := by
   simpa only [one_mul] using c.tendsto_len x
 
-theorem tendsto_d1' :
-    Tendsto (fun i => d1 (x i) (y i)) l (𝓝 (d1 (c.lim x) (c.lim y))) := by
-  simpa only [one_mul] using c.tendsto_d1 x y
-
 theorem tendsto_gap' :
     Tendsto (fun i => gap (x i) (y i)) l (𝓝 (gap (c.lim x) (c.lim y))) := by
   simpa only [one_mul] using c.tendsto_gap x y

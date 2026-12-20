@@ -265,9 +265,6 @@ theorem canon_trans (h : (M-L).Ready o) (k : (N-M).Ready o) :
     (N-L).canon o = (N-M).canon o * (M-L).canon o :=
   (h.rigid.trans k.rigid).eq_canon.symm
 
-theorem canon_nsmul (h : L.Ready o) (n : ℕ) :
-    (n • L).canon o = L.canon o ^ n := (h.rigid.pow n).eq_canon.symm
-
 end Ready
 
 @[simp] theorem ready_neg : (-L).Ready o ↔ L.Ready o :=
@@ -304,14 +301,6 @@ theorem cpull_def : L.cpull f P y s = (P - L.pull f).canon y * f.comap s := rfl
 
 theorem cpull_apply {R} (u : Y R) :
     L.cpull f P y s u = (P - L.pull f).canon y u * s (f u) := rfl
-
-theorem cpull_apply_zero_iff {R} (u : Y R) :
-    L.cpull f P y s u = 0 ↔ s (f u) = 0 := by
-  rw [cpull_apply]
-  exact (canon_isUnit_apply _ _ _).mul_right_eq_zero
-
-theorem cpull_zero_iff : L.cpull f P y s = 0 ↔ f.comap s = 0 := by
-  rw [cpull_def]; exact (canon_isUnit _ _).mul_right_eq_zero
 
 @[simp] theorem cpull_pull : L.cpull f (L.pull f) y s = f.comap s := by
   rw [cpull_def, sub_self, canon_zero, one_mul]

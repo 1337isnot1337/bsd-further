@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Generator
 import OAI.NumberTheory.HeckeWeil.T.Core.Local
@@ -50,18 +51,6 @@ def restrict : Price E (Tariff.cold K) where
     exact P.direct hs hL (fun a ha i j x y r hx hy =>
       hT a ha i j x y r (by simpa using hx) (by simpa using hy))
   move L a b T := P.move L a b _
-
-lemma restrict_score {X : Type} [Finite X] (V : View E X) (s : X → ℝ) (T : X → K) :
-    (P.restrict f).score V s T = P.score V s (f ∘ T) := by
-  have hp (n) : tpow (f ∘ T) n = f ∘ tpow T n := by ext; simp [tpow]
-  have h (n) (B : Set (Fin n → X)) :
-      (P.restrict f).vval (V.pow n) (B.indicator (tpow T n)) =
-        P.vval (V.pow n) (B.indicator (f ∘ tpow T n)) := by
-    change P.val _ (f ∘ _) = P.val _ _
-    congr 1
-    let := Fintype.ofFinite X
-    ext; simp [View.expand, View.push_apply, Set.indicator, apply_ite f]
-  simp only [score, hp, h, Function.comp_apply, ne_eq, map_eq_zero]
 
 end Price
 

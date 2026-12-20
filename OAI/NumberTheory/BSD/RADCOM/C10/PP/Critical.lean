@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Geometry
@@ -256,15 +257,6 @@ theorem rk_ker_critical :
 theorem rk_exit_critical :
     (M.exit t α W p).rk X = (R.res X).det ^ s.a * M.rk (R.after X) := by
   rw [M.rk_exit t α h hp (s.tgt_pinProject ..), M.rk_ker_critical t α h hp, sub_zero]
-
-/-- Rank can only drop upon lift installing pins. -/
-theorem rk_lift_le (U : Term s P Y) :
-    (U.lift t.left).rk (R.after X) ≤ U.rk X := by
-  obtain ⟨α,_⟩ := freshColors (Set.finite_empty (α := ℕ)) R.J
-  have := rk_mono h (U.exit_lift_le t α (s.pinProject_on _ _ r))
-  rw [rk_exit_critical t α _ h hp, rk_lamp h,
-    s.rk_res_windows R _ h.pos.nonneg hp] at this
-  exact le_of_mul_le_mul_left this (pow_pos hp.det_pos _)
 
 end Term
 end OAI.NumberTheory.BSD.RADCOM.C10
