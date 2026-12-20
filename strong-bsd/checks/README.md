@@ -160,6 +160,18 @@ python3 -B tame-ramified.py
 
 The two half sums for the twist by 793 are 64 at conductor 793 and $`126+132\zeta_3+126\zeta_3^2`$ at conductor 15067. The code verifies these sums and the finite reduction and signature data. [The proposed order of Sha over the cubic field](../notes/tame-ramified.md) also uses the rational rank-zero formula, local duality and the integral Selmer comparison.
 
+## Actions in towers ramified at one prime
+
+From this directory run the following with Python 3.10 or later and assertions enabled.
+
+```sh
+python3 -B tame-symmetric.py
+python3 -B tame-13790-action.py
+python3 -B tame-excess.py
+```
+
+The first checks the [cochain calculation](../notes/tame-symmetric.md), matrix counts and finite models of [the growth formula](../notes/tame-single.md). The second uses both coefficient rows of the interval program below to recover [the two actions at conductor 13790](../notes/tame-13790-action.md). To recompute the rows, replace the final invocation of the compiled program below by `python3 -B tame-13790-action.py --program "$build/lift13790"`. The last script uses [the integral table](cassels-period-table.txt) to check the [fourth-order examples](../notes/tame-excess.md) at 7019 and 122453. Its output includes 99 modulo 121 and 1111 modulo 1331 for the action parameter. The scripts do not verify the cohomological or analytic comparisons.
+
 ## Prescribed cyclic towers and a nontrivial rational group
 
 From this directory, use Python 3.10 or later with assertions enabled.
