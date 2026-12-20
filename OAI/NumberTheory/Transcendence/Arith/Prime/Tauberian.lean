@@ -333,10 +333,6 @@ theorem cheb_eq (x : ℝ) : Chebyshev.theta x = ∑ p ∈ primes ⌊x⌋₊, log
   erw [Chebyshev.theta_eq_sum_primesLE, ← val_primes, Finset.sum_map]
   rfl
 
-theorem card_primes (n : ℕ) : (primes n).card = n.primeCounting := by
-  rw [← Nat.primesLE_card_eq_primeCounting, ← val_primes]
-  exact (Finset.card_map _).symm
-
 theorem log_nn (p : Nat.Primes) : 0 ≤ log p.val := Real.log_nonneg (by
   exact_mod_cast p.prop.pos)
 
@@ -533,60 +529,6 @@ theorem theta_tendsto (h : Boundary m) :
   simp [error, g, div_eq_mul_inv, Real.log_nonneg hx,
     Real.exp_neg, Real.exp_log (zero_lt_one.trans_le hx)]
 
-def diff (m : Nat.Primes → ℝ) (x : ℝ) :=
-  (∑ p ∈ primes ⌊x⌋₊, m p) * log x - theta m x
-
-omit w in
-theorem diff_unit :
-    Tendsto (fun x => diff (fun _ => 1) x / x) atTop (𝓝 0) := by
-  apply Chebyshev.integral_theta_div_log_sq_isLittleO.tendsto_div_nhds_zero.congr'
-  filter_upwards [eventually_ge_atTop 2] with x hx
-  have hp : 0 < x := by linarith
-  have hl := Real.log_pos (show 1 < x by linarith)
-  simp [diff, theta, card_primes, ← cheb_eq]
-  rw [Chebyshev.primeCounting_eq_theta_div_log_add_integral hx]
-  field_simp
-  ring
-
-theorem diff_tendsto :
-    Tendsto (fun x => diff m x / x) atTop (𝓝 0) := by
-  have he (m' : Nat.Primes → ℝ) x :
-      diff m' x = ∑ p ∈ primes ⌊x⌋₊, m' p * (log x - log p.val) := by
-    simp [diff, theta, mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
-  have hp {x : ℝ} (hx : 0 ≤ x) {p} (hp : p ∈ primes ⌊x⌋₊) :
-      0 ≤ log x - log p.val :=
-    sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr p.prop.pos)
-      ((Nat.le_floor_iff hx).mp (mem_primes.mp hp)))
-  have h := diff_unit.const_mul C
-  rw [mul_zero] at h
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
-  · filter_upwards [eventually_ge_atTop 0] with x hx
-    rw [he]
-    exact div_nonneg (Finset.sum_nonneg fun _ h => mul_nonneg (w.nn _) (hp hx h)) hx
-  · filter_upwards [eventually_ge_atTop 0] with x hx
-    rw [he, he, ← mul_div_assoc, Finset.mul_sum]
-    apply div_le_div_of_nonneg_right _ hx
-    apply Finset.sum_le_sum
-    intro p h
-    rw [one_mul]
-    exact mul_le_mul_of_nonneg_right (w.bound _) (hp hx h)
-
 end Tauberian.Weight
-
-/-- Normalization chosen so no prior rational prime number theorem needed. -/
-@[expose] public def HasMean (m : Nat.Primes → ℝ) (a : ℝ) : Prop :=
-  Tendsto (fun n : ℕ => log n / n * ∑ p ∈ primes n, m p) atTop (𝓝 a)
-
-/-- Tauberian criterion for bounded nonnegative rational-prime weights. -/
-public theorem Boundary.hasMean {m : Nat.Primes → ℝ} {C : ℝ} (h : Boundary m)
-    (nn : ∀ p, 0 ≤ m p) (bound : ∀ p, m p ≤ C) :
-    HasMean m 1 := by
-  have w : Tauberian.Weight m C := ⟨nn, bound, (nn ⟨2,Nat.prime_two⟩).trans (bound _)⟩
-  have hl := ((w.theta_tendsto h).add w.diff_tendsto).comp tendsto_natCast_atTop_atTop
-  rw [add_zero] at hl
-  apply hl.congr'
-  filter_upwards with n
-  simp only [Function.comp_apply, Tauberian.Weight.diff, Nat.floor_natCast]
-  ring
 
 end OAI.NumberTheory.Transcendence.Arith.Prime.PIT
