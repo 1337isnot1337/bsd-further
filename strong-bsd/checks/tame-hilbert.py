@@ -86,6 +86,8 @@ def local():
         print(q, "degree", f, "local tests", pairs)
     for p, a, f in ((449,-10,6), (6317,-18,18)):
         check(trace(p,-3) == a and a % p and degree(p) == f, p)
+        k = -1303*D if p == 449 else -3*D
+        check(character(k,p) == character(-59,p) == 1, ("CM type",p))
         alpha = pow(a,f,p)
         check(alpha == {449:77, 6317:5083}[p] and alpha**2 % p != 1, (p,f))
 
