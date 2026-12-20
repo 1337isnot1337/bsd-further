@@ -87,6 +87,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Rotation, clock and ramp estimates, b2b1beca | 13,961 | 1,909,418 | 73,024,511 | 179,550 (8.60%) |
 | Price increments and quarter bound, bdc77f2f | 13,961 | 1,909,341 | 73,021,371 | 179,627 (8.60%) |
 | Shared thermal formula, 855345a3 | 13,946 | 1,906,410 | 72,901,957 | 182,558 (8.74%) |
+| Forecast and cyclotomic lift, b2d11e1b | 13,945 | 1,906,349 | 72,899,773 | 182,619 (8.74%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -199,6 +200,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * At bdc77f2f, submodularity bounds a price increment directly. The quarter bound uses the square of the element supplied by the outside condition. The focused checks covered the tensor price argument through its application in TPM and the quarter bound through Center. The seven axiom reports used only the three permitted axioms.
 * [The focused rebuild](https://github.com/1337isnot1337/bsd-further/actions/runs/50597651900) passed for Parallel, Beacon, Orientation and Flats.Proof with the affine import on top of 3968add4. The edited file matches de761c67.
 * The Prism proof now compares the price of a finite box with its sector price in both directions. The two Bose measures agree on single hinges, so the rank proof’s thermal formula applies to each wire. This removes 15 modules and 2,931 lines. Lean checked the price conversion, the shared formula and the eight wire modules through `Wire.Conclusion` with the removed files absent. The import check passed on the merged sources.
+* The forecast now supplies just the box and optimality estimate used by its callers. The inertia argument reuses the one-step cyclotomic lift from the prime-density proof. The contributor reported focused Lean checks through `Fired` and `Backpost.Fulfill`, builds of `Scouts`, `Swoop` and `ChebotProof`, and two axiom checks. The merged import graph contains one fewer module and 61 fewer lines.
 
 ## Reproduction
 
