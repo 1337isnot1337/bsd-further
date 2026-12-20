@@ -36,9 +36,6 @@ theorem diagHom_add : s.diagHom t (f + f') = s.diagHom t f + s.diagHom t f' :=
 @[simp] theorem diagHom_neg : s.diagHom t (-f) = -(s.diagHom t f) :=
   Ob.Hom.ext (s.diag_neg t (fun i => (f i).arr))
 
-theorem diagHom_sub : s.diagHom t (f - f') = s.diagHom t f - s.diagHom t f' :=
-  Ob.Hom.ext (s.diag_sub t (fun i => (f i).par (f' i)))
-
 @[simp] theorem diagHom_one : s.diagHom s 1 = 1 := Ob.Hom.ext s.diag_id
 
 theorem diagHom_comp :
@@ -72,12 +69,6 @@ theorem diagEnd_center (z : C.Center) :
   exact z.natural_on (s.inc_on i)
 
 variable {K : Type*} [Field K] [C.Linear K]
-
-theorem diagHom_smul (c : K) : s.diagHom t (c • f) = c • s.diagHom t f := by
-  apply Ob.Hom.ext
-  refine s.inc_ext (Ob.Hom.on _) (Ob.Hom.on _) (fun i => ?_)
-  rw [Ob.Hom.arr_smul, Arr.smul_comp, diagHom_inc, diagHom_inc, ← Arr.comp_smul]
-  rfl
 
 theorem diagEnd_algebraMap (c : K) :
     s.diagEnd (algebraMap K _ c) = algebraMap K _ c :=
@@ -142,9 +133,6 @@ def endCols (X : C.Ob) (ι : Type*) [Finite ι] : X.End →+* (X.cols ι).End wh
   map_one' := Hom.cols_one ι
   map_add' := Hom.cols_add ι
   map_mul' := Hom.cols_mul ι
-
-variable (X)
-theorem endCols_apply (a : X.End) : X.endCols ι a = a.cols ι := rfl
 
 def endColsAlg (X : C.Ob) (ι : Type*) [Finite ι] (K : Type*) [Field K] [C.Linear K] :
     X.End →ₐ[K] (X.cols ι).End where
