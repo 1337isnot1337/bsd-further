@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flow.TestLemmas
@@ -10,7 +11,7 @@ then recovering any readings from the combined rows. -/
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Flow.Test
-variable {P Q : Ports} {Ω X : Type}
+variable {P Q : Ports} {Ω : Type*} {X : Type}
 
 /-- Stitch the two input tests `A` (possibly with probes) and `B` (used for
 exact recovery only) to read the output test, adding depths of readings. -/
@@ -32,7 +33,7 @@ theorem up {A' B'} (h : Stitch A B T) (a : A ≤ A') (b : B ≤ B') :
   | add _ _ i j => exact i.add j
   | down _ l i => exact i.down l
 
-theorem pull (h : Stitch A B T) (f : X → Ω) :
+theorem pull {X : Type*} (h : Stitch A B T) (f : X → Ω) :
     Stitch (A.pull f) (B.pull f) (T.pull f) := by
   induction h with
   | @give k g d e l r => exact give (band := k) (f := g ∘ f) d e (l.pull f) (pull_mono r f)

@@ -85,7 +85,7 @@ or legal applicability.
 -/
 
 /-- Key names at level n, by their function arguments. -/
-def Name (E : Env) (n : ℕ) (k : E.Kind) : Type :=
+def Name (E : Env) (n : ℕ) (k : E.Kind) : Type 1 :=
   ((∀ r : E.Root, r.Sym) × (∀ (i : Fin n) (j : E.Kind), E.Name i j → E.Pad j)) → E.Arg k
 termination_by n
 decreasing_by exact Fin.isLt i

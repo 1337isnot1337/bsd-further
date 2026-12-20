@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Raw
@@ -31,7 +32,7 @@ abbrev plain : Ports where
     }
 
 /-- Exact read tests. -/
-abbrev Exact := Test plain
+abbrev Exact (Ω : Type*) := Test plain Ω
 
 /-- Archimedean read tests for the coupon mechanism. -/
 abbrev Ticket (K α : Type) [Field K] := Arch K → Exact α
@@ -111,17 +112,17 @@ abbrev Dom (f : α → A) (y : Desk P β) (g : β → A) : Prop :=
 end Desk
 
 /-- Regard a plain read as a read in the possibly richer language. -/
-def widenRead {J : Ports} : Read plain α → Read J α
+def widenRead {α : Type*} {J : Ports} : Read plain α → Read J α
   | ⟨d, .exact _, f⟩ => .exact d f
   | ⟨_, .probe p, _⟩ => p.elim
 
-def widen {J : Ports} : Exact α →+ Test J α where
+def widen {α : Type*} {J : Ports} : Exact α →+ Test J α where
   toFun t := t.reads.map widenRead
   map_zero' := rfl
   map_add' _ _ := Multiset.map_add _ _ _
 
 @[simp]
-lemma widen_exact {J : Ports} (d : ℝ) (f : α → A) :
+lemma widen_exact {α : Type*} {J : Ports} (d : ℝ) (f : α → A) :
     widen (Test.exact d f) = (Test.exact d f : Test J α) := rfl
 
 /-! ## Probe soundness -/
