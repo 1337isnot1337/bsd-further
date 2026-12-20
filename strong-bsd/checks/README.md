@@ -111,6 +111,20 @@ The [imaginary period program](companion-three.cc) checks 13,824 intervals, the 
 
 The [real calculation](../notes/cassels-companion-analytic.md) gives separate commands for the point lattice, the prime traces and the second derivative. The intermediate prime file has 3,113,842 lines and takes about 42 MiB. Its expected SHA-256 digest is in that note.
 
+## Tame characters and determinants
+
+Run in this directory with Python 3 and the standard library. The [augmentation calculation](tame-augmentation.py) checks exact orders and the ranks of two interpolation matrices over the field of three elements. The [binary forms](tame-plane.py) use the same [period table](cassels-period-table.txt) with independent backward paths. The [Smith tests](tame-towers.py) work modulo explicit powers of the coefficient prime. The last test in that script sums the paths at conductor 501877.
+
+```bash
+set -e
+python3 -B tame-augmentation.py
+python3 -B tame-plane.py
+python3 -B tame-towers.py
+python3 -B tame-bockstein.py
+```
+
+The [height calculation](tame-bockstein.py) uses [the 9,591 witnesses](prime-selmer.csv). It compares rational denominators and the finite section formula for the eight rows with auxiliary prime at most 103. It then checks the leading scalar at every row. For a quicker test pass `--limit 500 --direct 0` to the height calculation and `--skip-paths` to the Smith tests. The full checks use the cohomological comparisons as proposed mathematical inputs.
+
 ## Auxiliary primes and cyclic extensions
 
 Run from this directory. The [finite field examples](prime-selmer-fields.py) need only Python 3, the neighboring [checker](prime-selmer.py) and the [period table](cassels-period-table.txt). They use backward paths, exact determinants and arithmetic in the 29th cyclotomic field. The last line gives unit rank 7 and descent rank 18.
