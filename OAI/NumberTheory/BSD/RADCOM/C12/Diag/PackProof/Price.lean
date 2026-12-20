@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Base
@@ -47,7 +48,7 @@ private theorem price_pair {xs ys : ι → W.G.Cut} {ts : ι → ℝ}
     cutQ (lim.sub hu.lim) (ev.mono fun _ h => sub_le_iff_le_add'.mpr h.2.2.2.2)
 
 omit [D.Here] in
-private theorem price_inf_sup (hx : P.Price x s) (hy : P.Price y t) :
+public theorem price_inf_sup (hx : P.Price x s) (hy : P.Price y t) :
     ∃ u v, P.Price (x ⊓ y) u ∧ P.Price (x ⊔ y) v ∧ s + t ≤ u + v := by
   obtain ⟨xs,_,a,ha⟩ := hx.exists_quote
   obtain ⟨ys,_,b,hb⟩ := hy.exists_quote
@@ -61,7 +62,7 @@ private theorem price_inf_sup (hx : P.Price x s) (hy : P.Price y t) :
     exact ⟨ac.inf bc, ac.sup bc, ar.inf br, ar.sup br, V.supermod ar br⟩
 
 omit [D.Here] in
-private theorem price_mul (hx : P.Price x s) (hy : Q.Price y t) :
+public theorem price_mul (hx : P.Price x s) (hy : Q.Price y t) :
     (P * Q).Price (x * y) (s * len y + len x * t) := by
   obtain ⟨xs,u,a,ha⟩ := hx.exists_quote
   obtain ⟨ys,v,b,hb⟩ := hy.exists_quote
@@ -84,7 +85,7 @@ private theorem price_mul (hx : P.Price x s) (hy : Q.Price y t) :
 
 variable [Laws F L]
 
-private theorem price_box (hx : P.Price x s) (hy : Q.Price y t) :
+public theorem price_box (hx : P.Price x s) (hy : Q.Price y t) :
     (P + Q).Price (P.base.box Q.base x y) (s+t) := by
   obtain ⟨xs,u,a,ha⟩ := hx.exists_quote
   obtain ⟨ys,v,b,hb⟩ := hy.exists_quote
@@ -120,7 +121,7 @@ private theorem clear_project {A B : W.C.Ob} (ha : W.Neutral A) (hb : W.Neutral 
     h.reg.comap_inr.clear_of_nonneg hb
       (e.trans (add_le_of_nonpos_right (ha.le h.reg.map_fst)))⟩
 
-private theorem price_project (hx : (P + Q).Price x s) :
+public theorem price_project (hx : (P + Q).Price x s) :
     ∃ u v, P.Price ((P.base.fst Q.base).map x) u ∧
       Q.Price ((P.base.inr Q.base).comap x) v ∧ s ≤ u + v := by
   obtain ⟨zs,_,a,ha⟩ := hx.exists_quote
@@ -147,22 +148,6 @@ private theorem price_project (hx : (P + Q).Price x s) :
     rw [e.1,e.2]
     exact ⟨cp,cq,r.map_fst,r.comap_inr,r.deg_le_inr_fst.trans_eq (add_comm _ _)⟩
 
-private theorem price_shift [Shifted L] (hx : P.Price x s) (u) :
-    (P.shift u).Price x (s + u * len x) := by
-  have h : (line F L u).Price 1 u := by
-    have hd : D.d (line F L u).tgt = u :=
-      ((D.place none).d_line u).trans (by simp)
-    simpa only [base_line, hd, Ob.full_one] using (line F L u).price_full
-  rw [add_comm]
-  simpa only [ProductLength.len_one, one_mul, shift] using price_mul h hx
-
-public theorem lawsPrice : Price.Laws F L where
-  box := price_box
-  mul := price_mul
-  inf_sup := price_inf_sup
-  project := price_project
-  shift := price_shift
-
 omit [Laws F L] [D.Here] in
 public theorem Price.wit_pair (hx : P.Price x s) (hy : Q.Price y t)
     (le : D.deg P.tgt x + D.deg Q.tgt y ≤ s + t) :
@@ -172,34 +157,28 @@ public theorem Price.wit_pair (hx : P.Price x s) (hy : Q.Price y t)
    hy.wit (le_of_add_le_add_left
     (le.trans (add_le_add hx.le le_rfl)))⟩
 
-variable [Price.Laws F L]
-
-omit [Laws F L] in
 private theorem wit_box (hx : P.Wit x) (hy : Q.Wit y) :
     (P + Q).Wit (P.base.box Q.base x y) :=
-  (hx.price.box hy.price).wit (hx.reg.deg_box hy.reg).le
+  (price_box hx.price hy.price).wit (hx.reg.deg_box hy.reg).le
 
 omit [Laws F L] in
 private theorem wit_mul (hx : P.Wit x) (hy : Q.Wit y) :
     (P * Q).Wit (x * y) :=
-  (hx.price.mul hy.price).wit ((hx.reg.deg_mul hy.reg).trans (add_comm _ _)).le
+  (price_mul hx.price hy.price).wit ((hx.reg.deg_mul hy.reg).trans (add_comm _ _)).le
 
 private theorem wit_shift [Shifted L] (hx : P.Wit x) (u) :
     (P.shift u).Wit x := by
-  simpa only [base_line, Ob.full_one, one_mul, shift] using wit_mul (line F L u).wit_full hx
+  simpa only [base_line_pf, Ob.full_one, one_mul, shift] using wit_mul (line F L u).wit_full hx
 
 public theorem lawsWit : Wit.Laws F L where
   box := wit_box
   mul := wit_mul
-  inf_sup hx hy le :=
-    let ⟨_,_,a,b,h⟩ := hx.price.inf_sup hy.price
-    a.wit_pair b (le.trans h)
   project hx le :=
-    let ⟨_,_,a,b,h⟩ := hx.price.project
+    let ⟨_,_,a,b,h⟩ := price_project hx.price
     a.wit_pair b (le.trans h)
   box_iff hx hy := by
     refine ⟨fun h => ?_, fun ⟨a,b⟩ => wit_box a b⟩
-    obtain ⟨_,_,a,b,h'⟩ := h.price.project
+    obtain ⟨_,_,a,b,h'⟩ := price_project h.price
     rw [Ob.map_fst_box, inf_eq_left.mpr hx] at a
     rw [Ob.comap_inr_box, inf_eq_left.mpr hy] at b
     exact a.wit_pair b ((a.reg.deg_box b.reg).ge.trans h')
