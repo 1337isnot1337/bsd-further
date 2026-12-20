@@ -26,18 +26,6 @@ lemma mass (h : UI f l) : ∃ M, ∀ᶠ i in l, (f i).mass ≤ M := h.1
 lemma tails (h : UI f l) {ε : ℝ} (hε : 0 < ε) :
     ∃ t, ∀ᶠ i in l, (f i).call t ≤ ε ∧ (f i).put (-t) ≤ ε := h.2 ε hε
 
-lemma tails_eventually (h : UI f l) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ t in atTop, ∀ᶠ i in l, (f i).call t ≤ ε ∧ (f i).put (-t) ≤ ε := by
-  obtain ⟨s, hs⟩ := h.tails hε
-  filter_upwards [eventually_ge_atTop s] with t ht
-  filter_upwards [hs] with i hi
-  exact ⟨((f i).call_antitone ht).trans hi.1,
-    ((f i).put_monotone (neg_le_neg ht)).trans hi.2⟩
-
-lemma mass_pos (h : UI f l) : ∃ M, 0 < M ∧ ∀ᶠ i in l, (f i).mass ≤ M := by
-  obtain ⟨M,H⟩ := h.mass
-  exact ⟨max 1 M, lt_max_of_lt_left zero_lt_one, H.mono fun _ hi ↦ le_max_of_le_right hi⟩
-
 lemma mk' (hm : ∃ M, ∀ᶠ i in l, (f i).mass ≤ M)
     (hc : ∀ ε : ℝ, 0 < ε → ∃ t, ∀ᶠ i in l, (f i).call t ≤ ε)
     (hp : ∀ ε : ℝ, 0 < ε → ∃ t, ∀ᶠ i in l, (f i).put t ≤ ε) : UI f l := by
@@ -264,68 +252,11 @@ lemma UI.tendsto_of_call (h : UI f l)
   h.tendsto_of_unique fun _ hu _ hb ↦ call_ext fun t ↦
     tendsto_nhds_unique (hb.slCall t) ((hc t).mono_left hu)
 
-lemma UI.of_error (h : UI g l)
-    (hc : ∀ t ε, 0 < ε → ∀ᶠ i in l, (f i).call t ≤ (g i).call t + ε)
-    (hp : ∀ t ε, 0 < ε → ∀ᶠ i in l, (f i).put t ≤ (g i).put t + ε) :
-    UI f l := by
-  refine ⟨?_, fun ε he ↦ ?_⟩
-  · obtain ⟨M,hM⟩ := h.call 0
-    obtain ⟨N,hN⟩ := h.put 1
-    refine ⟨M + N + 2, ?_⟩
-    filter_upwards [hM,hN,hc 0 1 zero_lt_one,hp 1 1 zero_lt_one] with i hi hj hc' hp'
-    linarith [(f i).parity 0, (f i).parity 1, (f i).call_nonneg 1, (f i).put_nonneg 0]
-  obtain ⟨t,ht⟩ := h.tails (half_pos he)
-  refine ⟨t, ?_⟩
-  filter_upwards [ht, hc t _ (half_pos he), hp (-t) _ (half_pos he)] with i hi hc' hp'
-  exact ⟨by linarith [hi.1], by linarith [hi.2]⟩
-
 lemma UI.of_bounds {g₁ g₂ : ι → SLaw} (h₁ : UI g₁ l) (h₂ : UI g₂ l)
     (he : ∀ᶠ i in l, (f i).CallLE (g₁ i) ∧ (f i).PutLE (g₂ i)) : UI f l :=
   (h₁.add h₂).of_dom (he.mono fun i hi ↦
     ⟨hi.1.trans (by simp [CallLE, call_nonneg]),
      hi.2.trans (by simp [PutLE, put_nonneg])⟩)
-
-lemma tail_dev_le (a : SLaw) {t : ℝ} :
-    (a.restrict {x | 2 * t ≤ |x|}).dev 0 ≤ 2 * (a.call t + a.put (-t)) := by
-  classical
-  have hS : MeasurableSet {x : ℝ | 2 * t ≤ |x|} := measurableSet_le
-    measurable_const (by fun_prop)
-  rw [dev, μ_restrict, ← integral_indicator hS, call, put,
-    ← integral_add (a.call_int _) (a.put_int _), ← integral_const_mul]
-  refine integral_mono ((a.dev_int 0).indicator hS)
-    (((a.call_int t).add (a.put_int (-t))).const_mul 2) ?_
-  intro x
-  simp only [indicator_apply, sub_zero, mem_ofPred_eq]
-  grind
-
-lemma calls_le_tail_dev (a : SLaw) (ht : 0 ≤ t) :
-    a.call t + a.put (-t) ≤ (a.restrict {x | t ≤ |x|}).dev 0 := by
-  classical
-  have hS : MeasurableSet {x : ℝ | t ≤ |x|} := measurableSet_le measurable_const (by fun_prop)
-  rw [dev, μ_restrict, ← integral_indicator hS, call, put, ← integral_add (a.call_int _) (a.put_int _)]
-  refine integral_mono ((a.call_int t).add (a.put_int (-t))) ((a.dev_int 0).indicator hS) ?_
-  intro x
-  simp only [indicator_apply, sub_zero, mem_ofPred_eq]
-  grind
-
-lemma UI.tail_dev (h : UI f l) {ε : ℝ} (he : 0 < ε) :
-    ∃ t : ℝ, 0 < t ∧ ∀ᶠ i in l, ((f i).restrict {x | t ≤ |x|}).dev 0 ≤ ε := by
-  obtain ⟨t,ht,hcp⟩ := ((eventually_gt_atTop 0).and
-    (h.tails_eventually (show 0 < ε / 4 by positivity))).exists
-  refine ⟨2 * t, by positivity, ?_⟩
-  filter_upwards [hcp] with i hi
-  exact (tail_dev_le _).trans (by linarith [hi.1,hi.2])
-
-lemma UI.of_tail_dev (hm : ∃ M, ∀ᶠ i in l, (f i).mass ≤ M)
-    (h : ∀ ε : ℝ, 0 < ε → ∃ t : ℝ, 0 < t ∧
-      ∀ᶠ i in l, ((f i).restrict {x | t ≤ |x|}).dev 0 ≤ ε) : UI f l := by
-  refine ⟨hm, fun ε he ↦ ?_⟩
-  obtain ⟨t,ht,hdev⟩ := h ε he
-  refine ⟨t, ?_⟩
-  filter_upwards [hdev] with i hi
-  have hh := ((f i).calls_le_tail_dev ht.le).trans hi
-  exact ⟨(le_add_of_nonneg_right (put_nonneg ..)).trans hh,
-    (le_add_of_nonneg_left (call_nonneg ..)).trans hh⟩
 
 lemma UI.dilate (hf : UI f l) {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, |x i| ≤ C) :
     UI (fun i ↦ (f i).dilate (x i)) l := by
