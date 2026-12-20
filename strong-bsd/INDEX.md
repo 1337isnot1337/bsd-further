@@ -122,6 +122,14 @@ The first draft of a calculation may use different notation from its review. A l
 - [Logarithmic energy of the split pencil and one height on every Selmer model](notes/incidence-character-pencil-energy.md)
 - [Coherent Selmer classes in the local height integrals](notes/incidence-character-pencil-coherent.md)
 - [Convolving the local singular kernel with the Green function](notes/incidence-character-pencil-heat.md)
+- [The Jordan divisor of the rational height ball](notes/incidence-character-pencil-divisor-law.md)
+- [Reduction indices and the rank-two variance](notes/incidence-character-pencil-divisor-index.md)
+- [A common divisor for the analytic coefficient and the Selmer multiplicity](notes/incidence-character-pencil-divisor-heat.md)
+- [A dyadic difference of arithmetic torsor masses](notes/incidence-character-pencil-divisor-duality.md)
+- [Real modular fibers over the rational rank-two lattice](notes/incidence-character-pencil-modular-fibers.md)
+- [A conserved integral weight and the real period](notes/incidence-character-pencil-modular-denominators.md)
+- [The torsor difference as sums of squares on actual congruence classes](notes/incidence-character-pencil-modular-transfer.md)
+- [The conserved integer is a denominator on one Kummer coset](notes/incidence-character-pencil-modular-coset.md)
 
 ## Plane cubic congruences
 

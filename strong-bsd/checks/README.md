@@ -675,6 +675,31 @@ Use Python 3.10 or later with assertions enabled. The pair comparison uses `cypa
 
 The calculations illustrate separate local and global limits. They do not establish the conjectured equality.
 
+### Denominators and the difference of two torsor sums
+
+Use Python 3.10 or later with the standard library and assertions enabled.
+
+```bash
+(
+  set -e
+  for test in divisor-law divisor-index divisor-heat divisor-duality \
+              modular-fibers modular-denominators modular-transfer modular-coset
+  do
+    python3 -B "incidence-character-pencil-$test-check.py"
+  done
+)
+```
+
+| Calculation | Scope |
+| --- | --- |
+| [Jordan divisors](../notes/incidence-character-pencil-divisor-law.md), [indices](../notes/incidence-character-pencil-divisor-index.md) and [conditioning](../notes/incidence-character-pencil-divisor-heat.md) | Denominator divisibility, covariance, rational reduction and discrete expectations |
+| [Local duality](../notes/incidence-character-pencil-divisor-duality.md) | Composite moduli and group models for two possible localization images |
+| [Real fibers](../notes/incidence-character-pencil-modular-fibers.md) | A rational coefficient certificate and numerical integration on the two branches |
+| [Integral weights](../notes/incidence-character-pencil-modular-denominators.md) and [congruence sums](../notes/incidence-character-pencil-modular-transfer.md) | Rational identities on points, torsion translations, class sums and numerical theta comparisons |
+| [Denominator formulas](../notes/incidence-character-pencil-modular-coset.md) | The four translates under duplication and fiber multiplicities for several moduli |
+
+The infinite comparisons still need a separate arithmetic argument. The finite group tests do not compute all locally admissible global torsors.
+
 ## Plane cubic congruences
 
 Use Python 3.10 or later from this directory, with assertions enabled. All six programs use the standard library.
