@@ -2,6 +2,8 @@
 
 Our rewrite of OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ uses **597 fewer project modules (4.06%)** and 147,620 fewer lines (7.07%). We aim to shorten the proof by 90% through simpler arguments.
 
+[Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
+
 **Verification is incomplete.** Several new arguments have passed Lean. The full proof and the independent comparator still need a complete replay. See [the checks and their scope](STATUS.md).
 
 For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
