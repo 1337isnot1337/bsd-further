@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.API
@@ -171,26 +172,15 @@ private lemma shifted' (h : L.Scored D s) (hd : D.Law)
 public theorem apiService : API where
   full h := h.full'
   deg_full h := h.deg_full'
-  bdd h := h.bdd'
-  le h := h.le'
   H h := h.H'
-  put h := h.put'
   slope h := h.slope'
-  opt_lt h := h.opt_lt'
-  opt_le h := h.opt_le'
   lo h := h.lo'
   hi h := h.hi'
-  least h := h.least'
-  greatest h := h.greatest'
   event_bound h := h.event_bound'
   congr h := h.congr'
-  same h := h.same'
-  sameLabel h := h.sameLabel'
-  uniq h := h.uniq'
   map h := h.map'
   add h := h.add'
   mul h := h.mul'
-  shift h := h.shift'
   charges h := h.charges'
   shifted h hd _ _ _ _ _ _ hf k := h.shifted' hd hf k
 
