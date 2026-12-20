@@ -18,31 +18,25 @@ open Arr Cut
 
 variable {C : Sheet} [C.Tensor]
 
-def tensorLeft (X : C.Ob) : C.Map C where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob Y := X*Y
-  arr f := X.id * f
-  src_arr _ := src_mul ..
-  tgt_arr _ := tgt_mul ..
-  arr_id' _ _ := (id_mul ..).symm
-  arr_add' _ _ p _ _ := mul_add_arr _ p
-  arr_comp' _ _ t _ _ _ := id_mul_comp _ t
+def tensorLeft (X : C.Ob) : C.Map C :=
+  Sheet.Map.ofTotal
+    (fun Y => X*Y)
+    (fun f => X.id * f)
+    (fun _ => src_mul ..)
+    (fun _ => tgt_mul ..)
+    (fun _ => (id_mul ..).symm)
+    (fun _ _ p => mul_add_arr _ p)
+    (fun _ _ t => id_mul_comp _ t)
 
-def tensorRight (X : C.Ob) : C.Map C where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob Y := Y*X
-  arr f := f * X.id
-  src_arr _ := src_mul ..
-  tgt_arr _ := tgt_mul ..
-  arr_id' _ _ := (id_mul ..).symm
-  arr_add' _ _ p _ _ := add_mul_arr p _
-  arr_comp' _ _ t _ _ _ := comp_mul_id t _
+def tensorRight (X : C.Ob) : C.Map C :=
+  Sheet.Map.ofTotal
+    (fun Y => Y*X)
+    (fun f => f * X.id)
+    (fun _ => src_mul ..)
+    (fun _ => tgt_mul ..)
+    (fun _ => (id_mul ..).symm)
+    (fun _ _ p => add_mul_arr p _)
+    (fun _ _ t => comp_mul_id t _)
 
 instance (X : C.Ob) : X.tensorLeft.Total := ⟨fun _ => trivial⟩
 instance (X : C.Ob) : X.tensorRight.Total := ⟨fun _ => trivial⟩

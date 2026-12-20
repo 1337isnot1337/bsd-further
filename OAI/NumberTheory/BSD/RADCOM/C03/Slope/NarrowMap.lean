@@ -12,18 +12,11 @@ open Ob Arr Cut
 
 variable {C : Sheet} [C.Ab]
 
-def narrowIncl (C : Sheet) [C.Ab] (P : C.Ob → Prop) [Wide P] : (C.narrow P).Map C where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob := Ob.widen
-  arr := Arr.widen
-  src_arr _ := rfl
-  tgt_arr _ := rfl
-  arr_id' _ _ := rfl
-  arr_add' _ _ _ _ _ := rfl
-  arr_comp' _ _ _ _ _ _ := rfl
+def narrowIncl (C : Sheet) [C.Ab] (P : C.Ob → Prop) [Wide P] : (C.narrow P).Map C :=
+  Sheet.Map.ofTotal Ob.widen Arr.widen (fun _ => rfl) (fun _ => rfl)
+    (fun _ => rfl)
+    (fun _ _ _ => rfl)
+    (fun _ _ _ => rfl)
 
 variable {P : C.Ob → Prop} [Wide P]
 

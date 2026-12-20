@@ -35,18 +35,15 @@ variable (C)
 
 /-- Constant map. Preserves `PP` and length; strict additive, tensor,
 tags (not strict sub/quot). -/
-def diag : C.Map (UP U (fun _ => C)) where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob X := ob U (fun _ => X)
-  arr f := arr U (fun _ => f)
-  src_arr _ := src_arr ..
-  tgt_arr _ := tgt_arr ..
-  arr_id' X _ := arr_id (Fits.const U X)
-  arr_add' f g _ _ _ := arr_add (FitsArr.const U f) (FitsArr.const U g)
-  arr_comp' g f _ _ _ _ := arr_comp (FitsArr.const U g) (FitsArr.const U f)
+def diag : C.Map (UP U (fun _ => C)) :=
+  Sheet.Map.ofTotal
+    (fun X => ob U (fun _ => X))
+    (fun f => arr U (fun _ => f))
+    (fun _ => src_arr ..)
+    (fun _ => tgt_arr ..)
+    (fun X => arr_id (Fits.const U X))
+    (fun f g _ => arr_add (FitsArr.const U f) (FitsArr.const U g))
+    (fun g f _ => arr_comp (FitsArr.const U g) (FitsArr.const U f))
 
 instance : (diag U C).Total := ⟨fun _ => trivial⟩
 
