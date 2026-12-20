@@ -46,9 +46,6 @@ lemma logp_pos (p : Nat.Primes) : 0 < logp p := by linarith [half_le_logp p]
 lemma logp_le_shift (q : PPIdx) : logp q.1 ≤ shift q :=
   le_mul_of_one_le_left (logp_pos q.1).le (by unfold ppow; split <;> norm_num)
 
-lemma width_lt_shift (q : PPIdx) : width < shift q :=
-  width_lt_half.trans_le ((half_le_logp q.1).trans (logp_le_shift q))
-
 lemma weight_pos (q : PPIdx) : 0 < weight q :=
   mul_pos (logp_pos _) (exp_pos _)
 

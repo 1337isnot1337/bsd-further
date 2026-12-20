@@ -43,12 +43,6 @@ theorem fly_zero [FlightPage z] : z.fly s p m n 0 = 0 := by
   exact add_left_cancel (e.symm.trans (add_zero _).symm)
 
 
-theorem fly_neg [FlightPage z] {A} (h : z.Flies s p m n A) :
-    z.fly s p m n (-A) = -z.fly s p m n A := by
-  rw [eq_neg_iff_add_eq_zero, ← z.fly_add hs hp hm hn (z.flies_neg h) h,
-    show -A+A=0 by standardize; simp, z.fly_zero hs hp hm hn]
-
-
 theorem brY_mul (ho : z.Valid o) {A B} (h : z.FliesB s p n o A) (j : z.FliesB s p m n B) :
     z.brY s p m o (A*B) = (z.brY s p n o A).comp (z.brY s p m n B) := by
   rw [brY, atPrime_mul]; exact z.fly_mul hs hp hm hn ho h j
