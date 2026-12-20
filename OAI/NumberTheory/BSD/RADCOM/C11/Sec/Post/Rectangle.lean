@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Scores
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Compare
+import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.ParaSym
 
 /-!
 Cancel the rectangle occupancy terms in the section surface inequality.
@@ -212,67 +213,18 @@ theorem parallelogram (hW : (g.dLat A).Reg W) :
 
 end SurfaceData
 
-/-- Parallelogram functions on an integer lattice come from a quadratic form. -/
-private lemma polarization (f : (I → ℤ) → ℝ)
-    (hf : ∀ x y, f (x+y) + f (x-y) = 2*f x + 2*f y) :
-    ∃ D : (1 : Beta).Form I, ∀ x : I → ℤ,
-      D.quad (fun i ↦ x i) = f x := by
-  have zero : f 0 = 0 := by
-    have hp := hf 0 0
-    rw [zero_add, sub_zero] at hp
-    linarith
-  let b := fun x y ↦ (f (x+y) - (f x + f y))/2
-  have comm (x y) : b x y = b y x := by
-    dsimp only [b]; rw [add_comm x, add_comm (f x)]
-  have bz (x) : b x 0 = 0 := by simp [b, zero]
-  have diag (x) : b x x = f x := by
-    have hp := hf x x
-    rw [sub_self, zero] at hp
-    dsimp only [b]
-    linarith
-  have jensen (x y z) :
-      b x (y+z) + b x (y-z) = 2 * b x y := by
-    dsimp only [b]
-    rw [← add_assoc, ← add_sub_assoc]
-    linarith only [hf (x+y) z, hf y z]
-  have double (x y) : b x (y+y) = 2 * b x y := by
-    simpa only [sub_self, bz, add_zero] using jensen x y y
-  let L (x) : (I → ℤ) →+ ℝ :=
-    { toFun := b x
-      map_zero' := bz x
-      map_add' := by
-        intro y z
-        have hp := jensen x (y+z) (y-z)
-        rw [show y+z+(y-z) = y+y by abel, show y+z-(y-z) = z+z by abel,
-          double, double] at hp
-        linarith only [hp] }
-  let e (i : I) : I → ℤ := Pi.single i 1
-  have expansion (x y) : b x y = ∑ i, b x (e i) * y i := by
-    have he : ∑ i, y i • e i = y := by
-      ext j
-      simp [e, Finset.sum_apply, Pi.single_apply]
-    calc
-      _ = L x (∑ i, y i • e i) := by rw [he]; rfl
-      _ = _ := by
-        rw [map_sum]
-        exact Finset.sum_congr rfl (fun i _ ↦ by
-          rw [map_zsmul, zsmul_eq_mul, mul_comm]
-          rfl)
-  let M : SymMat I := {
-    mat := Matrix.of fun i j ↦ b (e i) (e j)
-    isSymm := Matrix.ext (fun i j ↦ comm (e j) (e i)) }
-  refine ⟨(1 : Beta).form M, fun x ↦ ?_⟩
-  change (∑ i, (x i : ℝ) * ∑ j, b (e i) (e j) * x j) = _
-  rw [← diag, expansion]
-  exact Finset.sum_congr rfl fun i _ ↦ by
-    rw [comm x, expansion, mul_comm]
-
 theorem provide_deltaQuad [SurfaceTheorem] : DeltaQuad := by
   constructor
   intro C _ _ _ _ V I Λ _ _ _ g A Y hY x
   obtain ⟨h⟩ := (SurfaceTheorem.surface g A).data
-  have hp := polarization (fun z ↦ (g.delta A z).deg Y)
-    (fun u v ↦ h.parallelogram u v (W := ⟨Y,d_le hY⟩) hY)
-  exact Classical.epsilon_spec hp x
+  have hpara : Para (fun z : I → ℤ ↦ (g.delta A z).deg Y) := fun u v ↦ by
+    have hp := h.parallelogram u v (W := ⟨Y, d_le hY⟩) hY
+    rw [smul_eq_mul, mul_add]
+    exact hp
+  obtain ⟨M, hM⟩ := hpara.represent
+  have hquad : ∃ D : (1 : Beta).Form I, ∀ z : I → ℤ,
+      D.quad (fun i ↦ z i) = (g.delta A z).deg Y :=
+    ⟨(1 : Beta).form M, fun z ↦ (hM z).symm⟩
+  exact Classical.epsilon_spec hquad x
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Grid
