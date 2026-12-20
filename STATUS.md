@@ -19,6 +19,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Unused helper lemmas, 9e449597 | 14,301 | 1,995,490 | 76,388,662 | 93,478 (4.47%) |
 | Unreferenced statements, 4c4eeb91 | 14,301 | 1,993,700 | 76,311,006 | 95,268 (4.56%) |
 | Mellin zero bound, e0ddb669 | 14,301 | 1,993,639 | 76,309,049 | 95,329 (4.56%) |
+| Unused lemmas by import graph, 871e428e | 14,301 | 1,991,349 | 76,219,286 | 97,619 (4.67%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -54,6 +55,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * A follow-up scan after the earlier cuts removed 236 further unreferenced declarations. Lean parsed them individually. The import headers stayed unchanged, so the count uses the previous list of reachable modules. Downstream elaboration remains unchecked.
 * A scan of the remaining source identified 285 further unreferenced lemmas. Each deletion parsed as one declaration, including any attached documentation. The final name searches covered the entire solution, tests and scripts. No imports changed.
 * The upper argument supplies nonvanishing for the given L-function to the right of the critical line. The lower argument uses the functional equation for the chosen Mellin transform. This removes an extra argument for arbitrary completions. Lean checked the two analytic arguments and the conditional endpoint.
+* For this batch Lean parsed 549 deletions as single declarations and confirmed all 36,924 distinct local import edges. Each name was absent from the rest of its module, all transitive importers, tests and scripts. Other modules can still use unrelated lemmas of the same name. This is a static check.
 
 ## Reproduction
 
