@@ -50,6 +50,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Minimal prime set by aggie7375, 6f393623 | 14,071 | 1,933,701 | 73,987,618 | 155,267 (7.43%) |
 | Single Behrend error by aggie7375, f97a18ca | 14,071 | 1,933,700 | 73,987,590 | 155,268 (7.43%) |
 | Three primes in one interval, 168f424a | 14,071 | 1,933,655 | 73,986,643 | 155,313 (7.43%) |
+| Unused C14 lemmas, 2c103ffb | 14,071 | 1,933,442 | 73,976,825 | 155,526 (7.45%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -118,6 +119,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * In [PR #5](https://github.com/1337isnot1337/bsd-further/pull/5), [aggie7375](https://github.com/aggie7375) chose a minimal finite set whose weighted prime sum exceeds the threshold. Removing any one term bounds the excess by one. The full SmallPolynomial module passed Lean and exists_many used only the three permitted axioms.
 * In [PR #6](https://github.com/1337isnot1337/bsd-further/pull/6), [aggie7375](https://github.com/aggie7375) kept both error terms over a common denominator until the limit step. Lean checked Triangle and its direct caller FlatLaw. Both Triple.tri and WidthConvex.flat used only the three permitted axioms.
 * The prime number theorem already gives enough primes in a single log interval for three to share an integral trace and a phase ball. This removes the separate summability argument. Lean checked the changed Triple module and its Density caller with cached dependencies. Both axiom checks passed.
+* Removed 36 unused lemmas and two unused fields of Drum.Primitives, including their exports and proofs. Lean parsed the affected declarations and the reference audit found no consumers. The changed C14 modules still need elaboration.
 
 ## Reproduction
 
