@@ -39,7 +39,7 @@ lemma ports (v) : P.K.ports v = E.port (D.mode v) := by
   · rfl
   · exact D.ports_eq _
 
-def test {Ω : Type} (v : Option P.K.V) (T : Test (P.K.ports v) Ω) :
+def test {Ω : Type*} (v : Option P.K.V) (T : Test (P.K.ports v) Ω) :
     Test (E.port (D.mode v)) Ω :=
   cast (congrArg (Test · Ω) (D.ports v)) T
 

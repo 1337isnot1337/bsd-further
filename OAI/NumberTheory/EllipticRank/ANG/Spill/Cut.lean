@@ -19,26 +19,26 @@ open LEX.Env Filter
 
 variable {k : Sector ι} {f : Face ι} {m : ℕ} [NeZero m]
 
-abbrev modSignal {α : Type} (m : ℕ) (x : α → ℤ) : α → ZMod m :=
+abbrev modSignal {α : Type*} (m : ℕ) (x : α → ℤ) : α → ZMod m :=
   fun u => (x u : ZMod m)
 
-abbrev onPaper {m : ℕ} {α : Type} (x : α → ZMod m) : α → ℤ :=
+abbrev onPaper {m : ℕ} {α : Type*} (x : α → ZMod m) : α → ℤ :=
   fun u => ((x u).val : ℤ)
 
-def fits {α : Type} (x : α → ℤ) (w : ℝ) : Prop :=
+def fits {α : Type*} (x : α → ℤ) (w : ℝ) : Prop :=
   ∀ u, |(x u : ℝ)| ≤ w
 
-lemma onPaper_fits {α : Type} (x : α → ZMod m) : fits (onPaper x) m :=
+lemma onPaper_fits {α : Type*} (x : α → ZMod m) : fits (onPaper x) m :=
   fun u => by
     rw [onPaper,Int.cast_natCast,abs_of_nonneg (by positivity)]
     exact_mod_cast (x u).val_lt.le
 
-lemma fits.mono {α : Type} {x : α → ℤ} {w v} (h : fits x w) (l : w ≤ v) :
+lemma fits.mono {α : Type*} {x : α → ℤ} {w v} (h : fits x w) (l : w ≤ v) :
     fits x v :=
   fun u => (h u).trans l
 
 omit [NeZero m] in
-lemma fits.mod_eq {α : Type} {x : α → ℤ} {w} (h : fits x w)
+lemma fits.mod_eq {α : Type*} {x : α → ℤ} {w} (h : fits x w)
     (l : 2 * w < m) (u v : α) (eq : modSignal m x u = modSignal m x v) :
     x u = x v := by
   have b : |x u - x v| < m := by

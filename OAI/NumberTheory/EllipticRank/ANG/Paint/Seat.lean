@@ -25,8 +25,10 @@ variable {E : LEX.Env}
 
 lemma spot_carries (tr : E.kit.Traffic) {p : E.Spot} {c : E.Chart} (m : p ∈ c) :
     (E.kit.box p.st).Carries id c.gallery (p.sym ∘ c.emb) := by
-  rw [show p.sym ∘ c.emb = c.ctx.sym ⟨p,m⟩ from funext (Chart.emb_at m)]
-  exact tr.inlet p.st.ready _ (XKit.rig_zero_inlet c.ctx ⟨p,m⟩)
+  obtain ⟨i, hi⟩ := c.enum.surjective ⟨p,m⟩
+  obtain rfl : (c.enum i).val = p := congrArg Subtype.val hi
+  rw [show (c.enum i).val.sym ∘ c.emb = c.ctx.sym i from funext (Chart.emb_enum c · i)]
+  exact tr.inlet (c.enum i).val.st.ready _ (XKit.rig_zero_inlet c.ctx i)
 
 lemma seat_carries (tr : E.kit.Traffic) {d : XStation E.C A} (s : E.Seat d) :
     ∀ᶠ c in E.charts, (E.kit.box d).Carries id c.gallery (s.sym ∘ c.emb) := by

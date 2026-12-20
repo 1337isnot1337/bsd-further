@@ -26,29 +26,34 @@ open scoped Pointwise
 abbrev two : Nat.Primes := ⟨2, Nat.prime_two⟩
 
 /-- Input bits and exterior bits. -/
-structure Cabin (C : B.Coast) (α : Type) where
+structure Cabin (C : B.Coast) (α : Type*) where
   wire : A.Wire → α → ZMod 2
   echo : (j : B.F.Entry) → (k : C.sea j) → α → ZMod 2
 
 namespace Cabin
 
-variable (P : Cabin C α)
+section
+variable {Ω : Type*} (P : Cabin C Ω)
 
 /-- Literal raw-minus-exterior. -/
 def air [Fintype A.Wire] (j : B.F.Entry) :=
   chord (B.joins j) P.wire - ∑ k, P.echo j k
 
-variable {β : Type}
+variable {β : Type*}
 
-def comp (f : β → α) : Cabin C β where
+def comp (f : β → Ω) : Cabin C β where
   wire i := P.wire i ∘ f
   echo j k := P.echo j k ∘ f
 
-lemma air_comp [Fintype A.Wire] (f : β → α) (j) :
+lemma air_comp [Fintype A.Wire] (f : β → Ω) (j) :
     (P.comp f).air j = P.air j ∘ f := by
   ext
   simp [air,chord,comp]
 
+end
+
+variable (P : Cabin C α)
+variable {β : Type}
 variable (K) [Fintype A.Wire]
 
 def In : XCfg S K α := ∑ i, XCfg.record (S.core (B.depth i)) (P.wire i)
@@ -77,14 +82,19 @@ def color : C.Port → Sector ι
 end Coast
 
 namespace Cabin
-variable (P : Cabin C α)
+section
+variable {Ω : Type*} (P : Cabin C Ω)
 
-def send : C.Port → α → ZMod 2
+def send : C.Port → Ω → ZMod 2
   | .inl i => P.wire i
   | .inr q => P.echo q.1 q.2
 
-lemma send_comp {β : Type} (f : β → α) (q) : (P.comp f).send q = P.send q ∘ f := by
+lemma send_comp {β : Type*} (f : β → Ω) (q) : (P.comp f).send q = P.send q ∘ f := by
   cases q <;> rfl
+
+end
+
+variable (P : Cabin C α)
 
 /-- Taps at zero and along faces to ensure halo confinement. -/
 structure Shield (d : ℝ) (c : XCfg S K α) : Prop where
