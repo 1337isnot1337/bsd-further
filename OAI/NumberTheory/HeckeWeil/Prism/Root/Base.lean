@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Root.Model
@@ -101,17 +102,6 @@ lemma scalar_base (c : PairS) (a : I → PairS) (h : ∀ i, a i = c) : scalar P 
   refine cost_mono P fun i => ?_
   rw [lin_unit, h i]
   exact model_row P (fun _ => c) _ _ ()
-
-lemma scalar_increment (c : PairS) (a : I → PairS) (b : J → PairS)
-    (x : Bell P D) (z : D) (w : Feat (D →ₗ[K] K))
-    (hc : x.Has z c) (ha : ∀ i, x.Has z (a i)) :
-    (x * pipe P b (fun _ => z)).eval w + scalar P c a ≤
-      x.eval w + scalar P c (Sum.elim a b) := by
-  have h := incremental_cost (fun _ : Unit => c) a (fun _ _ => 1) b (fun _ _ => 1)
-    x (fun _ => z) (fun _ => hc) (by simpa using ha) w
-  have he : (Sum.elim (fun _ _ => 1) (fun _ _ => 1) : I ⊕ J → Unit → ℤ) =
-      (fun _ _ => 1) := by funext i; cases i <;> rfl
-  simpa only [scalar, he, lin_unit] using h
 
 variable {P} in
 lemma _root_.OAI.NumberTheory.HeckeWeil.Prism.Bell.price_prod {ι : Type*} (s : Finset ι) (x : ι → Bell P K) :

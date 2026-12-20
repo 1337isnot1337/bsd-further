@@ -53,9 +53,6 @@ lemma mul_left (z) (h : R x y) : R (z * x) (z * y) := by
 lemma mul (h : R x a) (g : R y b) : R (x * y) (a * b) :=
   hR.trans (hR.mul_right _ h) (hR.mul_left _ g)
 
-lemma sup (h : R x a) (g : R y b) : R (x ⊔ y) (a ⊔ b) :=
-  hR.sup_le (hR.trans h (hR.of_le le_sup_left)) (hR.trans g (hR.of_le le_sup_right))
-
 lemma le_mul_right (x y) : R x (x * y) := by
   simpa only [mul_one] using hR.mul_left x (hR.one_le y)
 
@@ -68,15 +65,6 @@ lemma pow_mono (x) {m n : ℕ} (h : m ≤ n) : R (x ^ m) (x ^ n) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
   rw [pow_add]
   exact hR.le_mul_right _ _
-
-lemma prod {ι : Type*} {s : Finset ι} {f g : ι → A} (h : ∀ i ∈ s, R (f i) (g i)) :
-    R (∏ i ∈ s, f i) (∏ i ∈ s, g i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.prod_empty, Finset.prod_empty]; exact hR.refl _
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.prod_insert hi]
-    exact hR.mul (h i (Finset.mem_insert_self _ _)) (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
 lemma reuse {c} (h : R (x * c) (y * c)) (n : ℕ) : R (x ^ n * c) (y ^ n * c) := by
   induction n with

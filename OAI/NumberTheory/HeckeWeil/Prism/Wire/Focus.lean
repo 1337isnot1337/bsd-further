@@ -109,12 +109,12 @@ lemma focus_limit (f : PL Site) :
       unfold F; rw [posPart_eq_self.mpr this, posPart_eq_self.mpr (by linarith)]; ring
 
 /-- Tap envelope plus offset. -/
-def signal (x) c := v.chart x + PL.const c
+def signal (x) c := chart x + PL.const c
 
 lemma amount_limit (x) (c) :
-    Tendsto (fun J => v.amount x J (v.t J + c) - J * v.Rlog) atTop
-      (𝓝 (v.d * ∫ z in v.cut, v.signal x c z ∂bose 0)) := by
-  refine ((v.focus_limit (v.signal x c)).const_mul _).congr fun J => ?_
+    Tendsto (fun J => amount (R := R) x J (v.t J + c) - J * v.Rlog) atTop
+      (𝓝 (v.d * ∫ z in v.cut, signal x c z ∂bose 0)) := by
+  refine ((v.focus_limit (signal x c)).const_mul _).congr fun J => ?_
   rw [amount, Rlog, mul_left_comm J v.d, mul_sub]
   congr 2
   refine integral_congr_ae (.of_forall fun z => congrArg posPart ?_)

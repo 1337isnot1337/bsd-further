@@ -79,6 +79,8 @@ The first local commit contains that source unchanged. The pinned environment us
 | Tensor prices, places and analytic proofs, 7c8c78dd | 13,982 | 1,917,054 | 73,328,833 | 171,914 (8.23%) |
 | Further unused lemmas by EpsilonPhoenix, integrated at e37b244d | 13,982 | 1,916,837 | 73,319,781 | 172,131 (8.24%) |
 | Restore the affine distance import, 570d0bc8 | 13,982 | 1,916,838 | 73,319,836 | 172,130 (8.24%) |
+| Finite tap envelope and replay fixes by AntDX316, 63df57a0 | 13,980 | 1,916,468 | 73,306,723 | 172,500 (8.26%) |
+| Wire price over the rationals by EpsilonPhoenix, 60ce680e | 13,980 | 1,916,371 | 73,303,614 | 172,597 (8.26%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -176,6 +178,8 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * [PR #30](https://github.com/1337isnot1337/bsd-further/pull/30) by EpsilonPhoenix removed 57 unused lemmas. The place-value rewrite had already removed ten of them. The other 47 saved 217 lines across Grid.SPD and three matrix modules. The contributor reported builds of the edited modules and callers.
 * At 371cb8cd a Lake build of the changed arguments and selected callers passed, including TPM.Capacity, Sep.PanelProof, Gaussian.Focus, Comparison, Partition, Embers and both elliptic curve expansion modules. The call to Gaussian.Focus.api used in Join also compiled. All 22 axiom reports at this revision used only `propext`, `Classical.choice` and `Quot.sound`. Later changes to these dependencies have separate focused checks.
 * After 74611cf8 removed the import of Cube.Plane, Cube.Base lost the lemmas for distances along an affine line. Lean checked Cube.Base after we imported Mathlib.Analysis.Normed.Affine.AddTorsor directly.
+* In [PR #33](https://github.com/1337isnot1337/bsd-further/pull/33), [AntDX316](https://github.com/AntDX316) took the supremum over the finite set of placements and used convexity to obtain each tap. The same PR repaired callers in Padding, Song, TPM.Seed, the permutation estimates and Join. The contributor reported a successful incremental build of WeakBSD and a three-axiom endpoint check on e3ca2442, based on 70a78b29. That build predates the later changes on main. We updated the comparison script for the renamed Haar trace helper. Its abstract wiring check passed for 253 declarations.
+* The only caller of the wire estimate uses the cold tariff over ℚ at unit scale and zero offsets. In [PR #32](https://github.com/1337isnot1337/bsd-further/pull/32), EpsilonPhoenix specialized the proof to those parameters. The contributor reported builds through PanelProof and three axiom checks. The combined source passed the import check. The full theorem on this revision and the independent comparator remain unchecked.
 
 ## Reproduction
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.T.Sum
@@ -13,13 +14,10 @@ class WireAPI : Prop where
   vol_sub_call :
     ∃ C : ℝ, 0 ≤ C ∧ ∀
       (R : Type) [Finite R] [Nonempty R]
-      {K : Type} [Field K] {t : Tariff K}, ¬ t.arch →
-      ∀ (P : Price Site t) {r : ℝ}, 0 < r →
-      ∀ (a b : Plane) (s : ℝ),
+      (P : Price Site (Tariff.cold ℚ)) (a : Plane),
       let L := log (Nat.card R)
-      |P.vol r (Gen.concat ∅ (fun i : Bool =>
-          if i then (Gen.wire K R b).shift (-s) else Gen.wire K R a))
-        - ∫ z : ℝ, (r * dist a b * √L * z - s)⁺ ∂gaussianReal 0 1| ≤
-        C * r * (‖a‖ + ‖b‖) * log (2 + L)
+      |P.vol 1 (Gen.concat ∅ (fun i : Bool => Gen.wire ℚ R (if i then 0 else a)))
+        - ∫ z : ℝ, (‖a‖ * √L * z)⁺ ∂gaussianReal 0 1| ≤
+        C * ‖a‖ * log (2 + L)
 
 end OAI.NumberTheory.HeckeWeil.Prism

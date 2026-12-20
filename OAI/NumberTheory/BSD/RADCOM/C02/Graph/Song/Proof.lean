@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.SampleGoal
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.LatticeGoal
@@ -265,27 +266,29 @@ lemma surf {I n} (c : Code F I n) :
 def sample :
     Sample F (fun v : Local F A => fun x => ‖v.val.2 x‖)
       (fun a : R.Beat => a.v) (R.zoom (B.room G)) P.r where
-  U := P.filter
-  fine := P.fine
   A := P.A
-  signal c := ⟨_,_,_,surf B G P acc h c⟩
-  bound _ := le_rfl
-  laws a t ht := by
-    have ha := R.pos a.i
-    have g := scaleLaws ((h a).laws (mul_pos ha ht).le) (R.rate a.i)⁻¹
-    rw [Rescale.factor_eq (inv_pos.mpr ha),inv_mul_cancel_left₀ ha.ne'] at g
-    exact g
-  rank c c' := by
-    obtain ⟨x,hx⟩ := P.overlap_exists c c'
-    refine ⟨x,P.allowance c c',hx,?_⟩
-    intro a t ht
-    have ha := (h a).rank c c' hx ht
-    change |Rescale.factor (R.rate a.i)⁻¹ * len
-      (P.pt (B a) (σ a.i a.v) c (R.rate a.i * t) ⊔ P.pt (B a) (σ a.i a.v) c' (R.rate a.i * t))
-      + t * x| ≤ _
-    rw [Rescale.factor_eq (inv_pos.mpr (R.pos a.i))]
-    exact ha
-  spec a _ _ _ _ _ _ e ht hd := Rescale.ext ((h a).spec e ht hd)
+  general := {
+    U := P.filter
+    fine := P.fine
+    signal c := ⟨_,_,_,surf B G P acc h c⟩
+    bound _ := le_rfl
+    laws a t ht := by
+      have ha := R.pos a.i
+      have g := scaleLaws ((h a).laws (mul_pos ha ht).le) (R.rate a.i)⁻¹
+      rw [Rescale.factor_eq (inv_pos.mpr ha),inv_mul_cancel_left₀ ha.ne'] at g
+      exact g
+    rank c c' := by
+      obtain ⟨x,hx⟩ := P.overlap_exists c c'
+      refine ⟨x,P.allowance c c',hx,?_⟩
+      intro a t ht
+      have ha := (h a).rank c c' hx ht
+      change |Rescale.factor (R.rate a.i)⁻¹ * len
+        (P.pt (B a) (σ a.i a.v) c (R.rate a.i * t) ⊔ P.pt (B a) (σ a.i a.v) c' (R.rate a.i * t))
+        + t * x| ≤ _
+      rw [Rescale.factor_eq (inv_pos.mpr (R.pos a.i))]
+      exact ha
+    spec a _ _ _ _ _ _ e ht hd := Rescale.ext ((h a).spec e ht hd)
+  }
 
 end Build
 

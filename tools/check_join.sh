@@ -63,7 +63,7 @@ esac
   if [[ -z ${2:-} ]]; then
     echo 'namespace OAI.NumberTheory.BSD.RADCOM'
     # The full check elaborates the actual new proof once, under a shared name.
-    awk '/^private theorem Join[.]haarTraces / {take=1; n++; sub(/Join[.]/,"")}
+    awk '/^private theorem haarTraces / {take=1; n++}
          /^public theorem Join[.]arithmetic / {take=0}
          take
          END { if (n!=1 || take) exit 1 }' "$new"
@@ -79,9 +79,9 @@ esac
     }
     /^\/-!/ { emit=1 }
     emit && /^ +TPM[.]supply$/ { printf "    (\n%s    )\n", body; n++; next }
-    /^private theorem Join[.]haarTraces / { helper=1; next }
+    /^private theorem haarTraces / { helper=1; next }
     /^public theorem Join[.]arithmetic / { helper=0 }
-    emit && !helper { uses+=sub(/@Join[.]haarTraces /,"@haarTraces "); print }
+    emit && !helper { if (/@haarTraces /) uses++; print }
     END { if (n!=1 || !body || uses!=1) exit 1 }
   ' "$service" "$new"
   n=$(grep -Ec '^(public )?theorem ' "$new")
