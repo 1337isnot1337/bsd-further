@@ -25,7 +25,6 @@ structure RPack where
   rack : W.RRack P
   [length : rack.cat.Length]
   [ranked : rack.cat.Ranked]
-  [complete : rack.cat.Complete]
   rho (X : rack.cat.Ob) : (rack.table X).ρ = X.rk
 
 /-- Exactness and rigidity in the given system. -/
@@ -50,7 +49,6 @@ abbrev R : Sheet := (W.rack P).cat
 
 instance : (W.R P).Length := (W.rpack P).length
 instance : (W.R P).Ranked := (W.rpack P).ranked
-instance : (W.R P).Complete := (W.rpack P).complete
 
 /-- Vertex functor (strict, exact). -/
 abbrev vertex (i : SlotV) : (W.R P).Map W.C := (W.rack P).pt i
