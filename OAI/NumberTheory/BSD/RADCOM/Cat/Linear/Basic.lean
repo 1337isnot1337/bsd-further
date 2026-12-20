@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Algebra.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Defs
@@ -163,10 +164,6 @@ theorem sca_mul (X : C.Ob) (a b : K) : X.sca (a*b) = X.sca a ⊚ X.sca b :=
 
 @[simp] theorem sca_neg (X : C.Ob) (a : K) : X.sca (-a) = -X.sca a := by
   rw [← scalar_app, map_neg, Center.neg_app, scalar_app]
-
-theorem sca_sub (X : C.Ob) (a b : K) : X.sca (a-b) = X.sca a - X.sca b := by
-  rw [sub_eq_add_neg, sca_add, sca_neg]
-  rfl
 
 theorem sca_mem {U : C.Cut} (hu : U ≤ X.full) (a : K) {x : C.El} (hx : x ∈ U) :
     X.sca a x ∈ U :=

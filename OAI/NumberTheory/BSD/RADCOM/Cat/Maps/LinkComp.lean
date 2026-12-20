@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 
@@ -186,16 +187,6 @@ theorem uniq_right (p' : l.Seq m' n) : m = m' := by
   exact i.epi.cancel (by rw [Map.tgt_arr, tgt_iso, p.mid, src_iso])
     (by rw [Map.tgt_arr, tgt_iso, p'.mid, src_iso]) (p.iso.symm.trans p'.iso)
 
-theorem uniq_left [G.Faithful] (p' : l'.Seq m n) : l = l' := by
-  have h := p.src.symm.trans p'.src
-  apply ext h
-  have d := dom_comp p.mid
-  have d' := dom_comp p'.mid
-  have k := p.mid
-  have k' := p'.mid
-  apply Faithful.inj (F := G) (by wt) (by wt) (by wt)
-  exact m.isIso.mono.cancel (by wt) (by wt) (p.iso.symm.trans p'.iso)
-
 theorem plus (p' : l'.Seq m' n') : (l ⊞ l').Seq (m ⊞ m') (n ⊞ n') := by
   refine ⟨by rw [tgt_plus, src_plus, p.mid, p'.mid], ?_⟩
   rw [comp_plus p.mid p'.mid, p.comp, p'.comp]
@@ -255,14 +246,5 @@ theorem Seq.factor (p : l.Seq m n) : n.factor l = m :=
   (seq_factor p.src).uniq_right p
 
 end Link
-
-theorem comp_link {X : C.Ob} (d : (G.comp F).Dom X) :
-    (G.comp F).link X = (G.link (F.ob X)).comp (F.link X) := by
-  apply Link.ext (by wt)
-  rwₒ [iso_link, Link.iso_comp, iso_link, iso_link, arr_id, comp_ob, id_comp]
-
-theorem seq_link {X : C.Ob} (d : (G.comp F).Dom X) :
-    (F.link X).Seq (G.link (F.ob X)) ((G.comp F).link X) :=
-  ⟨by wt, (comp_link d).symm⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

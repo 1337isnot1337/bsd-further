@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Graph
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Cancel
@@ -260,32 +261,6 @@ theorem ShortExact.plus (p : ShortExact f a) (q : ShortExact g b) :
   ⟨p.toExact.plus q.toExact, p.mono.plus q.mono, p.epi.plus q.epi⟩
 
 namespace Arr
-
-theorem mono_copair (h : f.tgt = g.tgt) :
-    (f.copair g).Mono ↔ f.Mono ∧ g.Mono ∧ Disjoint f.im g.im := by
-  constructor
-  · intro m
-    have hl : f.im = (f.copair g).map (f.src.inl g.src).im := by
-      rw [← im_comp, copair_inl rfl rfl]
-    have hr : g.im = (f.copair g).map (f.src.inr g.src).im := by
-      rw [← im_comp, copair_inr rfl rfl h]
-    refine ⟨?_, ?_, ?_⟩
-    · simpa using m.comp (mono_inl f.src g.src) rfl
-    · simpa only [copair_inr rfl rfl h] using m.comp (mono_inr f.src g.src) rfl
-    · rw [disjoint_iff, hl, hr, ← m.map_inf, disjoint_iff.mp (disjoint_im_inl_inr ..), map_bot]
-  · rintro ⟨mf, mg, hd⟩
-    apply mono_iff.mpr
-    intro z hz he
-    rw [src_copair] at hz
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_zip hz
-    rw [copair_zip rfl rfl h] at he
-    have hxy : f x ∈ f.im ⊓ g.im := by
-      refine ⟨f.apply_mem_im x, ?_⟩
-      rw [eq_neg_of_add_eq_zero_left he]
-      exact Cut.neg_mem _ (g.apply_mem_im y)
-    rw [disjoint_iff.mp hd, Cut.mem_bot] at hxy
-    rw [hxy, zero_add] at he
-    rw [mono_iff.mp mf hx hxy, mono_iff.mp mg hy he, zip_zero_zero]
 
 theorem epi_pair (h : f.src = g.src) :
     (f.pair g).Epi ↔ f.Epi ∧ g.Epi ∧ f.ker ⊔ g.ker = f.src.full := by

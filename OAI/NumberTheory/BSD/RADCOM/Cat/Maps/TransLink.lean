@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Trans
 
@@ -66,9 +67,6 @@ theorem cmp_plus (h : l.src = m.src) (h' : l'.src = m'.src) :
       Link.arr_snd_of]
 
 end
-
-theorem refl_cmp (l l' : F.Link) : (refl F).cmp l l' = l.cmp l' := by
-  rwₒ [cmp, refl_app, id_comp, Link.cmp]
 
 theorem comp_cmp (θ : G.Trans H) (η : F.Trans G) (h : l.src = m.src) (n : H.Link) :
     (θ.comp η).cmp l n = θ.cmp m n ⊚ η.cmp l m := by

@@ -86,9 +86,6 @@ theorem arr_bijective : Function.Bijective F.arr :=
 @[simp] theorem inverse_arr (f) : F.inverse.arr (F.arr f) = f :=
   F.arr_bijective.injective (F.arr_inverse _)
 
-theorem comp_inverse : F.comp F.inverse = D.idMap := ext_total F.arr_inverse
-theorem inverse_comp : F.inverse.comp F = C.idMap := ext_total F.inverse_arr
-
 instance [F.StrictAdd] : F.inverse.StrictAdd where
   zero := F.ob_bijective.injective (by rw [ob_inverse, ob_zero])
   fst _ _ _ _ := F.arr_bijective.injective (by rwₒ [arr_inverse, arr_fst, ob_inverse, ob_inverse])
@@ -144,16 +141,6 @@ theorem inverse_unit : F.inverse.unit ⊚ F.inverse.arr F.unit = 1 := by
   rwₒ [arr_comp, arr_inverse, ← id_one, arr_id]
   apply F.iso_unit.mono.cancel (by wt) (by wt)
   rwₒ [← comp_assoc, unit_inverse, ← id_one, id_comp, comp_id]
-
-theorem inverse_split (X Y) :
-    F.inverse.split (F.ob X) (F.ob Y) ⊚ F.inverse.arr (F.split X Y) = (X * Y).id := by
-  apply F.arr_bijective.injective
-  rwₒ [arr_comp, arr_inverse, arr_id]
-  have i := F.iso_split (F.dom_all X) (F.dom_all Y)
-  apply i.mono.cancel (by wt) (by wt)
-  have e := F.split_inverse (F.ob X) (F.ob Y)
-  rw [inverse_ob, inverse_ob] at e
-  rwₒ [← comp_assoc, e, id_comp, comp_id]
 
 instance [F.StrictMul] : F.inverse.StrictMul where
   unit_one := by

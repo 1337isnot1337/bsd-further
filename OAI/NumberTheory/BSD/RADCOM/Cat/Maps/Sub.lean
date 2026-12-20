@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
@@ -359,12 +360,6 @@ theorem arr_cls (d : F.Dom X) (e : F.Dom (X.sub V)) (k : F.Dom (X.cell U V))
     (u : U ≤ X.full) (v : V ≤ X.full) :
     F.ob (X.cell U V) = (F.ob X).cell (F.cut U) (F.cut V) := by
   simpa using congrArg Arr.tgt (F.arr_cls d e k u v)
-
-theorem link_cell (d : F.Dom X) (e : F.Dom (X.sub V)) (k : F.Dom (X.cell U V))
-    (v : V ≤ X.full) :
-    F.link (X.cell U V) = (F.link X).cell U V := by
-  unfold Ob.cell at k
-  rwₒ [Ob.cell, link_quot, link_sub, Link.cell, src_link]
 
 end
 

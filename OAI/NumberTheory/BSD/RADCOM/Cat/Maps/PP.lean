@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Link
 
@@ -208,10 +209,6 @@ theorem addator_box (d : F.Dom X) (e : F.Dom Y) (u : U ≤ X.full) (v : V ≤ Y.
     (F.addator X Y).map (F.cut (X.box Y U V)) =
       (F.ob X).box (F.ob Y) (F.cut U) (F.cut V) := by
   rwₒ [← iso_plus_link, ← Link.cut_eq, Link.cut_box, link_cut, link_cut, tgt_link, tgt_link]
-
-theorem addator_graph (d : F.Dom f.src) (e : F.Dom f.tgt) :
-    (F.addator f.src f.tgt).map (F.cut f.graph) = (F.arr f).graph := by
-  rwₒ [← iso_plus_link, ← Link.cut_eq, Link.cut_graph, link_arr]
 
 variable [F.StrictAdd]
 

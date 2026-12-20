@@ -151,13 +151,5 @@ lemma of_sup (hs : univ.sup U = X.full) (hl : ∑ i, len (U i) ≤ X.rk) :
     Direct X U :=
   ⟨Finset.supIndep_of_len_le (by rw [hs]; exact hl), hs⟩
 
-/-- If independent and sum-rank at least ambient rank, spanning. -/
-lemma of_indep (hi : univ.SupIndep U) (ht : ∀ i, U i ≤ X.full)
-    (hl : X.rk ≤ ∑ i, len (U i)) : Direct X U := by
-  refine ⟨hi, ?_⟩
-  rw [← hi.len_sup] at hl
-  by_contra ne
-  exact (strictMono_len ((Finset.sup_le (fun i _ => ht i)).lt_of_ne ne)).not_ge hl
-
 end Direct
 end OAI.NumberTheory.BSD.RADCOM.Sheet

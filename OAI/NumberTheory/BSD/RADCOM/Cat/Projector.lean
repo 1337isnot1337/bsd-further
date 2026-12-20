@@ -46,10 +46,6 @@ theorem On.rest_apply (hp : p :ₒ X ⟶ X) (x : C.El) :
 theorem On.sign_apply (hp : p :ₒ X ⟶ X) (x : C.El) :
     p.sign x = X.id x - (p x + p x) := by rwₒ [Arr.sign, hp.src, sub_apply, add_apply]
 
-theorem On.add_rest (hp : p :ₒ X ⟶ X) : p + p.rest = X.id :=
-  Arr.ext (by wt) (by wt) fun x => by
-    rwₒ [add_apply, hp.rest_apply, add_sub_cancel]
-
 theorem On.rest_rest (hp : p :ₒ X ⟶ X) : p.rest.rest = p :=
   Arr.ext (by wt) (by wt) fun x => by
     rw [hp.rest.rest_apply, hp.rest_apply, sub_sub_cancel]
@@ -118,9 +114,6 @@ theorem sup : p.im ⊔ p.ker = X.full := by
   rw [← hp.im_rest]
   intro x hx
   exact hp.split hx ▸ Cut.add_mem_sup (p.apply_mem_im x) (p.rest.apply_mem_im x)
-
-theorem exact_rest : Exact p p.rest := ⟨by wt, hp.ker_rest.symm⟩
-theorem rest_exact : Exact p.rest p := ⟨by wt, hp.im_rest⟩
 
 theorem eq_comp_iff (mid : f.src = X) :
     f ⊚ p = f ↔ p.ker ≤ f.ker := by

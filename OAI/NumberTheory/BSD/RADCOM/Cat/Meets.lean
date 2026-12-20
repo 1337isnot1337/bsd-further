@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Order.ConditionallyCompleteLattice.Indexed
 
@@ -61,24 +62,6 @@ theorem meets_comp_surjective (x : α) (f : ι → α) {p : κ → ι} (hp : Sur
 theorem meets_inf_left (x y : α) (f : ι → α) :
     meets (x ⊓ y) f = x ⊓ meets y f :=
   eq_of_forall_le_iff (by simp [and_assoc])
-
-theorem meets_inf_meets (x y : α) (f g : ι → α) :
-    meets x f ⊓ meets y g = meets (x ⊓ y) (fun i => f i ⊓ g i) :=
-  eq_of_forall_le_iff (by simp [forall_and, and_assoc, and_left_comm])
-
-theorem meets_inf (x : α) (f g : ι → α) :
-    meets x (fun i => f i ⊓ g i) = meets x f ⊓ meets x g := by
-  rw [meets_inf_meets, inf_idem]
-
-theorem meets_clip (x : α) (f : ι → α) :
-    meets x (fun i => x ⊓ f i) = meets x f :=
-  eq_of_forall_le_iff fun z => by
-    rw [le_meets_iff, le_meets_iff]
-    exact and_congr_right fun h => by simp [h]
-
-theorem meets_comm (x : α) (f : ι → α) (g : κ → α) :
-    meets (meets x f) g = meets (meets x g) f :=
-  eq_of_forall_le_iff (by simp [and_assoc, and_comm, and_left_comm])
 
 theorem meets_sum {I J : Type*} (x : α) (f : I ⊕ J → α) :
     meets x f = meets (meets x (fun i => f (.inl i))) (fun j => f (.inr j)) :=

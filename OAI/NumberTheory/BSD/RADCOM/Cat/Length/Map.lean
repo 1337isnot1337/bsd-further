@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.MapDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
@@ -134,11 +135,6 @@ theorem dist_cut (l : F.Link) (u : U ≤ l.src.full) (v : V ≤ l.src.full) :
 theorem gap_cut_le (l : F.Link) (U V : C.Cut) : gap (l.cut U) (l.cut V) ≤ gap U V := by
   rw [← l.cut_inf_src U, ← l.cut_inf_src V, l.gap_cut inf_le_right]
   exact gap_inf_right_le ..
-
-theorem lipschitz_cut (l : F.Link) : LipschitzWith 1 l.cut :=
-  .of_dist_le_mul fun u v => by
-    rw [NNReal.coe_one, one_mul]
-    exact add_le_add (l.gap_cut_le u v) (l.gap_cut_le v u)
 
 end Link
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

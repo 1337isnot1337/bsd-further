@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Fork
 
@@ -63,12 +64,6 @@ theorem p0_mat (h : s.Fits t a b c d) :
     t.p0 ⊚ s.mat t a b c d = a ⊚ s.p0 + b ⊚ s.p1 := by
   refine Arr.ext (by wt) (by wt) fun z => ?_
   rwₒ [comp_apply, mat_apply, p0_zip, id_apply, add_apply, comp_apply, comp_apply]
-
-theorem mat_i1 (h : s.Fits t a b c d) :
-    s.mat t a b c d ⊚ s.i1 = t.i0 ⊚ b + t.i1 ⊚ d := by
-  refine Arr.ext (by wt) (by wt) fun x => ?_
-  rwₒ [comp_apply, ← zip_zero_left, mat_zip h,
-    map_zero, map_zero, zero_add, zero_add, add_apply, comp_apply, comp_apply, zip]
 
 theorem p1_mat (h : s.Fits t a b c d) :
     t.p1 ⊚ s.mat t a b c d = c ⊚ s.p0 + d ⊚ s.p1 := by
