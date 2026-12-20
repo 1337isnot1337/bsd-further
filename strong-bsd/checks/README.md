@@ -490,6 +490,24 @@ Keep the programs for the preceding layers in this directory. Use Python 3.10 or
 
 Expect 323 accepted polynomial subintervals, 16 nonzero projections at 4507, and 2,859 candidates with 36 direct counts, one alternate addition and one referral to the separate check. No prime in that range is unresolved. For a full run, omit both pairs of range arguments or use matching, disjoint half-open intervals covering $`[2,3\,633\,047\,000)`$. The full check is substantial. A production build can omit the sanitizer flags and add `-fopenmp` with `OMP_NUM_THREADS` set to the intended thread count. The verifier returns status 2 for any unresolved case. An input or arithmetic error also prevents success.
 
+### Two congruence classes in the dyadic tower
+
+Use Python 3.10 or later and a C++17 compiler with assertions enabled. Run in this directory. The earlier frame calculation uses the same executable.
+
+```bash
+(
+  set -eu
+  build=$(mktemp -d)
+  trap 'rm -f "$build/frames" && rmdir "$build"' EXIT
+  g++ -std=c++17 -O2 -Wall -Wextra dyadic-frames.cc -o "$build/frames"
+  python3 -B dyadic-combined.py "$build/frames"
+  python3 -B dyadic-forward.py
+  python3 -B dyadic-rigidity.py
+)
+```
+
+The [height bounds](../notes/dyadic-combined.md) use two sets of 144 vertices, a norm search and frame ranks at 42 primes with both cusp choices. The [walk estimate](../notes/dyadic-forward.md) checks four polynomial inequalities by exact subdivision. It also checks the six remaining norm cases at level 43. The [derivative criterion](../notes/dyadic-rigidity.md) has separate checks of the trace multipliers and two relative density bounds. The scripts do not supply a nonvanishing witness for the criterion.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.

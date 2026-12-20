@@ -442,6 +442,9 @@ The first draft of a calculation may use different notation from its review. A l
 - [A rank-sixteen packing bound with reductions at three and seven](notes/dyadic-ternary.md)
 - [Three local norms for testing a missing divisor](notes/dyadic-screen.md)
 - [Testing the odd index by the Frobenius relation](notes/dyadic-sieve-local.md)
+- [Green bounds on four simultaneous divisions](notes/dyadic-combined.md)
+- [A forward-walk estimate for the first inert class](notes/dyadic-forward.md)
+- [A simultaneous derivative criterion for the relative index](notes/dyadic-rigidity.md)
 
 ## CM traces over fields of degrees three, five and seven
 

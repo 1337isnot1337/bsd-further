@@ -116,7 +116,7 @@ int main() {
     for(int j=0;j<m;j++) {
         Test s;
         std::cin>>s.p>>s.b>>s.d>>s.h>>s.n>>s.t;
-        assert(std::cin && 5000<s.p && s.p<40000 && s.p%32==17);
+        assert(std::cin && 1777<=s.p && s.p<40000 && s.p%32==17);
         s.run(1,coeff);
         s.run(3,coeff);
     }
