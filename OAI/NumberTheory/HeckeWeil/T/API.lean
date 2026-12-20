@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.FeeAPI
 public import OAI.NumberTheory.HeckeWeil.T.GetsAPI
@@ -14,8 +15,7 @@ class TargetAPI : Prop where
   arithmeticPrices : ArithmeticPrices
   bigArithmeticPrices : BigArithmeticPrices
 
-/-- Interface for use by applications; see `api`. -/
-class API : Prop extends TargetAPI, SystemAPI, WidthAPI, ScoreAPI, GetsAPI, VolAPI, StripAPI,
-    ReductionAPI, FeeAPI
+/-- The arithmetic prices, width, score and volume estimates used in the rank proof. -/
+class API : Prop extends TargetAPI, WidthAPI, ScoreAPI, GetsAPI, VolAPI, StripAPI
 
 end OAI.NumberTheory.HeckeWeil.T
