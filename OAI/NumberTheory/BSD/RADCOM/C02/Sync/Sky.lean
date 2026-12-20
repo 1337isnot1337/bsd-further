@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sound
 
@@ -206,12 +207,5 @@ instance : Blocks (sky W) where
   mix_only I {_} g i j hg x u h := sky_ext fun t => by
     simp only [atTime_mix, atTime_stack, atTime_only]
     exact Blocks.mix_only I g i j hg _ _ (atTime_mono h t)
-  shear_elim x y u v h₁ h₂ h₃ h₄ := by
-    have l := ((seen x).pairStack (seen y)).mix .two Slots.boolShear
-    have r := (seen v).pairStack (seen u)
-    have e (t) := Blocks.shear_elim _ _ _ _ (atTime_mono h₁ t) (atTime_mono h₂ t)
-      (atTime_mono h₃ t) (atTime_mono h₄ t)
-    exact ⟨(l.inf r).eq (((seen x).inf (seen y)).pairStack (seen u)) (fun t => (e t).1),
-      (l.sup r).eq ((seen v).pairStack ((seen x).sup (seen y))) (fun t => (e t).2)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C02.Sync

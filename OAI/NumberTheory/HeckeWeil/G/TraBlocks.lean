@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.TraWeb
 
@@ -80,39 +81,7 @@ private lemma lo (hx : Lim x a) (hy : Lim y b) (I : Slots) (j : I) :
   · simpa [h] using hx
   · simpa [h] using hy
 
-private lemma lp (hx : Lim x a) (hy : Lim y b) :
-    Lim (fun i => x i ⊕ᵍ y i) (a ⊕ᵍ b) := by
-  apply lim_stack
-  intro k
-  cases k
-  · exact hx
-  · exact hy
-
-private lemma ls (hx : Lim x a) (hy : Lim y b) :
-    Lim (fun i => shear (x i) (y i)) (shear a b) :=
-  (lp H hx hy).gmix H _ _
 end
-
-lemma elim_web (a b u v : H.web A)
-    (h₁ : u ≤ a) (h₂ : u ≤ b) (h₃ : a ≤ v) (h₄ : b ≤ v) :
-    shear a b ⊓ (v ⊕ᵍ u) = ((a ⊓ b) ⊕ᵍ u) ∧
-    shear a b ⊔ (v ⊕ᵍ u) = (v ⊕ᵍ (a ⊔ b)) := by
-  let x := fun i => u.rep i ⊓ (a.rep i ⊓ b.rep i)
-  let y := fun i => v.rep i ⊔ (a.rep i ⊔ b.rep i)
-  have hx : Lim x u := by
-    have e := u.lim_rep.inf (a.lim_rep.inf b.lim_rep)
-    exact (inf_eq_left.mpr (le_inf h₁ h₂)) ▸ e
-  have hy : Lim y v := by
-    have e := v.lim_rep.sup (a.lim_rep.sup b.lim_rep)
-    exact (sup_eq_left.mpr (sup_le h₃ h₄)) ▸ e
-  have h := fun i => Blocks.shear_elim (a.rep i) (b.rep i) (x i) (y i)
-    (inf_le_right.trans inf_le_left) (inf_le_right.trans inf_le_right)
-    (le_sup_left.trans le_sup_right) (le_sup_right.trans le_sup_right)
-  constructor
-  · exact ((ls H a.lim_rep b.lim_rep).inf (lp H hy hx)).eq
-      (lp H (a.lim_rep.inf b.lim_rep) hx) fun i => (h i).1
-  · exact ((ls H a.lim_rep b.lim_rep).sup (lp H hy hx)).eq
-      (lp H hy (a.lim_rep.sup b.lim_rep)) fun i => (h i).2
 
 instance : Blocks (H.web) where
   stack_inf I _ a b := (lim_stack H I fun j => (a j).lim_rep.inf (b j).lim_rep).eq
@@ -161,7 +130,6 @@ instance : Blocks (H.web) where
     rw [inf_eq_left.mpr h] at hb
     exact ((lo H a.lim_rep hb I j).gmix H I g).eq (lo H a.lim_rep hb I k) fun _ =>
       Blocks.mix_only I g j k hg _ _ inf_le_right
-  shear_elim := elim_web H
 
 lemma project_stack (I : Slots) (x : I → W A) :
     H.project (stack I x) = stack I (fun i => H.project (x i)) :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Goal
 import OAI.NumberTheory.BSD.RADCOM.C02.PP.Arrays
@@ -204,10 +205,6 @@ lemma based : (cell E A L).Based (fun I => array I) := by
   rw [fuse_array I singleSlot (fun i _ => x i), perm_array]
   rfl
 
-lemma basedLat : BasedLat (array (E := E) (A := A) (L := L)) where
-  inf x y := array_inf _ (fun _ => x) (fun _ => y)
-  sup x y := array_sup _ (fun _ => x) (fun _ => y)
-
 lemma looseWin : Mark.LooseWindow (web E) := fun _ => win
 
 local instance : Mark.Loose (web E) where
@@ -233,8 +230,6 @@ local instance : Mark.Loose (web E) where
 
   lmix_only I _ g i j hg x u h :=
     (win u x h).mix_only based I g i j hg
-  lshear_elim x y u v h₁ h₂ h₃ h₄ :=
-    (win u v (h₁.trans h₃)).shear_elim based basedLat x y h₁ h₂ h₃ h₄
 
 public theorem realizes : Goal where
   realizes E :=
