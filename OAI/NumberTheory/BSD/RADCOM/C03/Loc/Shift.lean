@@ -215,18 +215,11 @@ theorem shiftCut_im (f : W.C.Arr) :
 noncomputable section
 
 /-- Shift as a functor. -/
-def shiftMap : W.C.Map W.C where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob := v.shift t
-  arr := v.shiftArr t
-  src_arr := v.src_shiftArr t
-  tgt_arr := v.tgt_shiftArr t
-  arr_id' _ _ := shiftArr_id ..
-  arr_add' _ _ e _ _ := v.shiftArr_add_arr t e
-  arr_comp' _ _ e _ _ _ := v.shiftArr_comp t e
+def shiftMap : W.C.Map W.C :=
+  Sheet.Map.ofTotal (v.shift t) (v.shiftArr t) (v.src_shiftArr t) (v.tgt_shiftArr t)
+    (fun _ => shiftArr_id ..)
+    (fun _ _ e => v.shiftArr_add_arr t e)
+    (fun _ _ e => v.shiftArr_comp t e)
 
 instance : (v.shiftMap t).Total := ⟨fun _ => trivial⟩
 
