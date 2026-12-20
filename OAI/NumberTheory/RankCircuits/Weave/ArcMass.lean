@@ -2,7 +2,9 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Weave.TrailMass
-public import OAI.NumberTheory.RankCircuits.Weave.ArcPair
+public import OAI.NumberTheory.RankCircuits.Weave.Arcs
+public import OAI.NumberTheory.RankCircuits.Weave.Closures
+public import OAI.NumberTheory.RankCircuits.Weave.Widen
 
 @[expose] public section
 noncomputable section
@@ -19,6 +21,46 @@ namespace Station
 open Params Chassis Sheets Plates Trial Factory
 
 variable (z : Station)
+section
+variable {s t u : Slot}
+
+theorem arcFlags_self (hs : z.Live s) (X) : z.arcFlags s s X = X := by
+  ext1
+  rw [z.cut_arcFlags hs le_rfl, z.res_self hs]
+  ext; simp [Hom.mem_image]
+
+theorem arcFlags_arcFlags (hs : z.Live s) (ht : t ≤ s) (hu : u ≤ t) (X) :
+    z.arcFlags t u (z.arcFlags s t X) = z.arcFlags s u X := by
+  ext1
+  rw [z.cut_arcFlags (hs.mono ht) hu, z.cut_arcFlags hs ht,
+      z.cut_arcFlags hs (hu.trans ht), ←Hom.image_comp, z.res_comp hs ht hu]
+
+variable (hs : z.Live s) (ht : t ≤ s)
+include hs ht
+
+theorem leak_arcFlags_eq {V : z.C.Obj} (f : z.X t ⟶ₕ V) (X Y) :
+    (z.arcFlags s t X).leak f Y = X.leak (f.comp (z.res s t)) Y := by
+  layer i
+  rw [z.cut_arcFlags hs ht, Hom.image_comp]
+
+theorem leak_arcFlags_le {f : z.X s ⟶ₕ z.X s} {g : z.X t ⟶ₕ z.X t}
+    (e : (z.res s t).comp f = g.comp (z.res s t)) (X Y) :
+    (z.arcFlags s t X).leak g (z.arcFlags s t Y) ≤ X.leak f Y := by
+  rw [z.leak_arcFlags_eq hs ht, ←e]
+  layer i
+  rw [z.cut_arcFlags hs ht, Hom.image_comp]
+  exact Hom.leak_image_le ..
+
+variable {g : Scale} {X : (z.X s).Flag}
+open Obj.Flag
+attribute [local trop_trigger leak] leak_nonneg
+
+theorem pieced_arcFlags (x : (z.rad s).Pieced g X) :
+    (z.rad t).Pieced g (z.arcFlags s t X) := by
+  intro i; rtrop [x i,z.leak_arcFlags_le hs ht (z.res_rad hs ht i) X X]
+
+end
+
 variable {s l r : Slot} {g : Scale}
 
 theorem arcFlags_sup (hs : z.Live s) (hl : l ≤ s) (X Y) :
@@ -62,7 +104,7 @@ theorem sisters_tr (hs : z.Live s) (p : s.Sisters l r) (X) :
   simp only [Obj.Flag.cut_zero]
   split <;> simp <;> linarith
 
-variable {X Y : (z.X s).Flag} (hs : z.Live s)
+variable {X : (z.X s).Flag} (hs : z.Live s)
 include hs
 
 theorem radMass_tr (x : (z.rad s).Pieced g X) :
@@ -73,36 +115,6 @@ theorem radMass_tr (x : (z.rad s).Pieced g X) :
     rw [z.arcFlags_arcFlags hs sub.le p.left.le,
         z.arcFlags_arcFlags hs sub.le p.right.le] at e
     rtrop only [e,z.pieced_arcFlags hs sub.le x l.b]
-
-theorem radMass_over (x : (z.rad s).Pieced g X) (y : (z.rad s).Pieced g Y) :
-    s.RadMass g (fun v => (z.arcFlags s v X).over (z.arcFlags s v Y)) := by
-  refine ((z.radMass_tr hs (x.sup y)).sub (z.radMass_tr hs y)).congr ?_
-  intro v sub
-  rw [Obj.Flag.over_eq,z.arcFlags_sup hs sub.le]
-  trop
-
-theorem radMass_d₁ (x : (z.rad s).Pieced g X) (y : (z.rad s).Pieced g Y) :
-    s.RadMass g (fun v => (z.arcFlags s v X).d₁ (z.arcFlags s v Y)) :=
-  (z.radMass_over hs x y).add (z.radMass_over hs y x)
-
-theorem radMass_owe (x : (z.rad s).Pieced g X) (y : (z.rad s).Pieced g Y) (t : z.G.R) :
-    s.RadMass g (fun v => (z.arcFlags s v X).owe (z.arcFlags s v Y) t) := by
-  refine (z.radMass_over hs (x.shift t t.mod) y).congr ?_
-  intro v sub
-  rw [Obj.Flag.owe_eq_val,z.arcFlags_shift hs sub.le]
-  trop
-
-theorem d₁_arcFlags_sum {I : NSA.Obj} [Testable I] [z.G.Small I]
-    (x : (z.rad s).Pieced g X) (y : (z.rad s).Pieced g Y)
-    (v : I → Slot)
-    (small : g.Mod (hcard I))
-    (sub : ∀ i, (v i).RadSub s)
-    (disj : ∀ i j, i ≠ j → (v i).Apart (v j))
-    (lv : Legal v := by legal) :
-    (Scale.sum (fun i => (z.arcFlags s (v i) X).d₁ (z.arcFlags s (v i) Y))).val ≤ₐ[g.v] (X.d₁ Y).val := by
-  simpa only [z.arcFlags_self hs] using (z.radMass_d₁ hs x y).sum_le
-    (fun t _ => by rtrop only [(z.arcFlags s t X).d₁_nonneg (z.arcFlags s t Y)])
-    v small sub disj
 
 end Station
 end OAI.NumberTheory.RankCircuits.Square
