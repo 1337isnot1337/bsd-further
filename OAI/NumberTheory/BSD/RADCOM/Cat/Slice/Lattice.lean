@@ -134,9 +134,13 @@ theorem push_full : s.push s.host.full = s.obj.full := by
 theorem push_sup_lo (U : C.Cut) : s.push (U ⊔ s.lo) = s.push U := by
   rw [s.push_sup s.lo_le_hi, h.push_lo, sup_bot_eq]
 
+/-- On cuts below `s.hi`, pushing forward is left adjoint to pulling back. -/
 theorem push_le_iff (hu : U ≤ s.hi) : s.push U ≤ V ↔ U ≤ s.pull V := by
-  rw [← h.pull_le_pull_iff (h.push_le _), h.pull_push', inf_eq_left.mpr hu, sup_le_iff,
-      and_iff_left (s.lo_le_pull V)]
+  have hp : s.i.comap U ≤ s.p.src.full := by
+    rw [h.p_src]
+    exact s.i.comap_le_full U
+  rw [push, Arr.map_le_iff_le_comap hp, ← h.comap_pull,
+    ← Arr.map_le_iff_le_comap (s.i.comap_le_full U), Arr.map_comap_of_le hu]
 
 theorem push_eq_bot_iff (hu : U ≤ s.hi) : s.push U = ⊥ ↔ U ≤ s.lo := by
   rw [← le_bot_iff, h.push_le_iff hu, pull_bot]
