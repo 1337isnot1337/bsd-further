@@ -58,22 +58,19 @@ private theorem hemisphere_hinge_limit (ρ : Measure Sph) [IsFiniteMeasure ρ] (
   apply tendsto_integral_filter_of_dominated_convergence (fun x : Sph => |⟪(x:E), w⟫|)
   · exact .of_forall fun a => by fun_prop
   · refine .of_forall fun a => ae_of_all _ fun x => ?_
-    rw [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr (le_max_left _ _))]
-    calc
-      _ ≤ max 0 ⟪(x:E), w⟫ := by grind
-      _ ≤ _ := max_le (abs_nonneg _) (le_abs_self _)
+    rw [Real.norm_eq_abs, max_comm (max 0 (a * ⟪(x:E), v⟫)) ⟪(x:E), w⟫]
+    simpa only [max_eq_right (le_max_left 0 (a * ⟪(x:E), v⟫)), sub_zero] using
+      (abs_max_sub_max_le_abs ⟪(x:E), w⟫ 0 (max 0 (a * ⟪(x:E), v⟫)))
   · exact integrable_sphere (by fun_prop)
-  · refine ae_of_all _ fun x => ?_
+  · refine ae_of_all _ fun x => tendsto_const_nhds.congr' ?_
     by_cases hx : ⟪(x:E), v⟫ ≤ 0
-    · rw [indicator_of_mem (show x ∈ H from hx)]
-      apply tendsto_const_nhds.congr'
-      filter_upwards [eventually_ge_atTop (0:ℝ)] with a ha
-      simp [max_eq_left (mul_nonpos_of_nonneg_of_nonpos ha hx)]
-    · rw [indicator_of_notMem (show x ∉ H from hx)]
-      apply tendsto_const_nhds.congr'
-      filter_upwards [eventually_ge_atTop (⟪(x:E), w⟫ / ⟪(x:E), v⟫)] with a ha
+    · filter_upwards [eventually_ge_atTop (0:ℝ)] with a ha
+      simp [indicator_of_mem (show x ∈ H from hx),
+        max_eq_left (mul_nonpos_of_nonneg_of_nonpos ha hx)]
+    · filter_upwards [eventually_ge_atTop (⟪(x:E), w⟫ / ⟪(x:E), v⟫)] with a ha
       have hle := (div_le_iff₀ (lt_of_not_ge hx)).mp ha
-      simp [max_eq_left (hle.trans (le_max_right 0 _))]
+      simp [indicator_of_notMem (show x ∉ H from hx),
+        max_eq_left (hle.trans (le_max_right 0 _))]
 
 private theorem hinge_eq {μ ν : Measure Sph} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (h : ∀ v w : E, (∫ x : Sph, max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂μ) =
