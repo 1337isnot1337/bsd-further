@@ -117,6 +117,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 6a68c721 | 13,753 | 1,845,329 | 70,551,750 | 243,639 (11.66%) |
 | Main, f2d793bd | 13,753 | 1,845,206 | 70,549,044 | 243,762 (11.67%) |
 | Main, 6268d0a2 | 13,753 | 1,845,034 | 70,546,247 | 243,934 (11.68%) |
+| Main, 86da715c | 13,753 | 1,844,910 | 70,541,925 | 244,058 (11.68%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -136,7 +137,9 @@ These are cumulative physical source counts, including blank lines and comments.
 
 ## Verification boundary
 
-We checked the full build and compared the exported proof at [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). The current revision still needs a joint build and an independent Comparator run. The unproved declaration in the separate comparator challenge is the original specification. It is never imported by the solution.
+At [d28fc4c4](https://github.com/1337isnot1337/bsd-further/commit/d28fc4c4eb7122bf98d0dabb381e32166e69471c), the [Lean build](https://github.com/1337isnot1337/bsd-further/actions/runs/50665788213/job/156367568744) produced valid objects for all 13,753 modules. The final job reused those objects to check `WeierstrassCurve.Affine.Rat.weakBSD`. Lean reported only `propext`, `Classical.choice` and `Quot.sound`. Two optional analysis steps lacked the scripts for the reference graph and duplicate theorem search.
+
+The latest independent comparison covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). Comparator matched the exported proof to the challenge and Lean’s default kernel accepted it. The newer build did not repeat that comparison. The unproved declaration in the separate comparator challenge is the original specification. It is never imported by the solution.
 
 The local checks used the pinned Lean compiler directly with cached Mathlib artifacts. Lake resolved the target and sample imports with local package overrides. The clean Lake build commands below describe reproduction, and were not run end to end.
 

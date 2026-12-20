@@ -6,7 +6,7 @@ Please avoid code golf. Keep helpful intermediate lemmas and explanations, even 
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
-**Verification covers an earlier revision.** At [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040), Lean checked the full theorem with the three permitted axioms. The comparator matched the compiled solution to the challenge and Lean’s default kernel accepted the exported proof. We reused compiled objects. The latest changes still need a joint build and comparison. See [verification details](STATUS.md).
+Lean [checked the full theorem](https://github.com/1337isnot1337/bsd-further/actions/runs/50665788213/job/156367568744) at [d28fc4c4](https://github.com/1337isnot1337/bsd-further/commit/d28fc4c4eb7122bf98d0dabb381e32166e69471c) with the three permitted axioms. The latest [independent comparison](STATUS.md#verification-boundary) covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). The changes since those checks still need verification.
 
 For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
 
@@ -14,12 +14,12 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 
 We hope simpler arguments will eventually reduce the size of the proof by 90% (stretch goal). That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
 
-At [6268d0a2](https://github.com/1337isnot1337/bsd-further/commit/6268d0a283ffcfa7e3f0fc2c5a5e111c921570fc), the proof uses **941 fewer project modules (6.40%)** and 243,934 fewer lines (11.68%) than the original.
+At [86da715c](https://github.com/1337isnot1337/bsd-further/commit/86da715c15114afca607d122149b1e0366f67e5e), the proof uses **941 fewer project modules (6.40%)** and 244,058 fewer lines (11.68%) than the original.
 
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,753 | 1,845,034 |
+| bsd-further | 13,753 | 1,844,910 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
 
@@ -35,6 +35,7 @@ We count every local module the theorem imports, directly or indirectly. The lin
 * [Directional derivatives](OAI/NumberTheory/BSD/RADCOM/C06/EPoly/Line.lean). In [PR #187](https://github.com/1337isnot1337/bsd-further/pull/187), Ricardo Pinho (rpinho) simplified the proof that directional derivatives commute. Their commutator is a derivation, so it suffices to check linear generators. On each generator the first derivative is constant, so both orders give zero.
 * [Harmonic numbers](OAI/NumberTheory/RankCircuits/Analytic/Zeta/Arch.lean). In [PR #205](https://github.com/1337isnot1337/bsd-further/pull/205), EpsilonPhoenix replaced a separate definition of harmonic numbers and an induction on the digamma function with Mathlib’s `harmonic` and `Complex.digamma_nat_add_one`.
 * [Gram matrices](OAI/NumberTheory/RankCircuits/LT/Arch/Triangle.lean). In [PR #208](https://github.com/1337isnot1337/bsd-further/pull/208), Rudy Alvarez (rudygt) shortened the last step of a matrix equality. Three entries already agree, and the determinant fixes the fourth because the lower right entry is nonzero. [The commit](https://github.com/1337isnot1337/bsd-further/commit/5e86e823baa73a1094b0106605105abe70e134af) credits Claude Opus 4.8 as a coauthor.
+* [Quadratic functions](OAI/NumberTheory/RankCircuits/EC/Quadratic.lean). In [PR #215](https://github.com/1337isnot1337/bsd-further/pull/215), EpsilonPhoenix removed a second induction on multiples of a point. The [parallelogram law](OAI/NumberTheory/BSD/RADCOM/C11/Spectrum/Para.lean) already gives `f (n • x) = n² * f x`. Taking `n = 2` gives the doubling formula.
 
 ## Contributors
 
