@@ -63,9 +63,6 @@ class RowAPI : Prop where
     |Rows.len ((r,a) :: l) - Rows.len ((r,b) :: l)| ≤ r.k * |a-b|
   len_append {p : Nat.Primes} {D : Type} [AddCommGroup D] (l k : Rows p D) :
     Rows.len (l ++ k) + colength (l.ker ⊔ k.ker) = l.len + k.len
-  len_comp_le {p : Nat.Primes} {D : Type} [AddCommGroup D] {E : Type} [AddCommGroup E]
-      (l : Rows p D) (f : E →+ D) :
-    (l.comp f).len ≤ l.len
   len_comp_equiv {p : Nat.Primes} {D : Type} [AddCommGroup D] {E : Type} [AddCommGroup E]
       (l : Rows p D) (f : E ≃+ D) :
     (l.comp f.toAddMonoidHom).len = l.len
@@ -96,13 +93,6 @@ class RowAPI : Prop where
 
 /-- Row forcing over a general Witt algebra. -/
 class TransferAPI : Prop where
-  force {p : Nat.Primes} {D : Type} [AddCommGroup D]
-      {B : Type u} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
-      {ι : Type} [Fintype ι]
-      (l : Rows p D) (x : ι → D) (y : ι → W p B)
-      (h : ∀ z ∈ l, W.Deep z.1.k z.2 (∑ i, y i * W.scalar B (z.1.val (x i))))
-      (r : Row p D) (a : ℝ) (hr : l.ker ≤ r.ker a) :
-    W.Deep r.k a (∑ i, y i * W.scalar B (r.val (x i)))
   one_digit {p : Nat.Primes} {D : Type} [AddCommGroup D]
       {B : Type u} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
       {ι : Type} [Fintype ι]

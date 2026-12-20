@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowAPI
@@ -21,7 +22,6 @@ public theorem rowAPI : RowAPI where
   len_anti := fun h => (Rows.sized _).colength_le h
   len_cons := Rows.len_cons
   len_append := Rows.len_append
-  len_comp_le := Rows.len_comp_le
   len_comp_equiv l f := l.len_comp_surj _ f.surjective
   len_prod := Rows.len_prod
   ker_full_le := Rows.full_le
@@ -197,7 +197,6 @@ lemma reduced (l : Rows p D) (r : Row p D) (a : ℝ) :
 end Transfer
 
 public theorem transferAPI : TransferAPI where
-  force := Transfer.force
   one_digit l x y h r a := Transfer.force l x y h r _ (Transfer.reduced l r a)
 
 end OAI.NumberTheory.BSD.RADCOM.Witt
