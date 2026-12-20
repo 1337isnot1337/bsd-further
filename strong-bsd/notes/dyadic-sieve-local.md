@@ -121,4 +121,4 @@ where the quotient denotes polynomial division before evaluation. Reduce each ve
 
 ## 5. Reproduction
 
-Run the [local divisibility checks](../checks/README.md#local-divisibility-in-degree-64) with the companion programs in one directory. A range summary counts all primes, direct trace counts, uses of the alternate chart, referrals to §4 and unresolved cases. Only complete coverage with no unresolved cases, together with §4, would prove $`J_7=1`$.
+Run the [local divisibility checks](../checks/README.md#local-divisibility-in-degree-64) with the companion programs in one directory. A range summary counts all primes, direct trace counts, uses of the alternate chart, referrals to §4 and unresolved cases. The [complete calculation](dyadic-sieve-replay.md) covers all ranges with zero unresolved cases and combines them with §4 to give $`J_7=1`$ under the stated inputs.
