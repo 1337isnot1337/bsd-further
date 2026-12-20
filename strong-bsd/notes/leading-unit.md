@@ -177,6 +177,8 @@ Over the rational function field this puts $`Z_j`$ in the one-dimensional radica
 
 If $`d`$ is even, use the same full mixed rank open set. The restricted second form now has even size. The submersion argument achieves an invertible second form over the function field, with the empty form allowed. The two displayed equations force $`Z_j=0`$. With no multiple to subtract, the same lifting argument gives $`Z=0`$ through degree $`k`$. This includes $`d=0`$.
 
+The two-degree loss per step can be necessary even for an alternating matrix. For $`J=(p+x^2)\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)`$, the vector with first component $`\sum_{i=0}^{m-1}(-p)^i x^{2(m-1-i)}`$ and second component zero is in the kernel modulo $`(p^m,x^{2m})`$. Its constant coefficient is nonzero modulo $`p^m`$. A bound using just degrees through $`2m-1`$ would therefore fail at $`k=0`$.
+
 ## 5. Passing to actual points
 
 The weighted Kummer corestriction of $`P_s`$ gives a class in degree one of this complex. At each fixed place the character is trivial, and the local sum is a sum of Kummer traces. To see this at the integral level, first trace $`P_s`$ to the subfield cut out by the $`\lambda_j`$. Each fixed place splits completely in that field, so in a local coset basis the Kummer classes are ordinary point classes, with all torsion retained. Shapiro and substitution of the character give the asserted class. On restriction back to $`H_s`$, the resulting unrestricted class is the unnormalized sum of conjugates with weights $`\chi(\sigma)`$, by the corestriction formula. In particular its $`\mathbf u^\alpha`$ coefficient is the ordinary Kummer class of $`Y_{\alpha,s}`$ modulo $`p^m`$.
@@ -265,5 +267,18 @@ For example, when $`r=2`$ and the plus exponents are $`1,3`$ and the minus expon
 ## 8. Checks and scope
 
 An exhaustive check of the matching calculation used $`2\le r\le5`$, each sign list of length zero, one or two with entries in $`\{1,2,4\}`$ including repetitions, and every degree cutoff from zero through $`\max(d_+,d_-)+1`$. For each omitted coordinate it enumerated pairings recursively by matching the first unused vertex with each possible partner. It allowed a constant edge with its indicated valuation on the Smith blocks, a degree-one edge across signs and degree-two edges within signs. Across 400 profiles and 3,451 cutoffs, the minimum valuation from this enumeration agreed with (1), including infinity below $`r-1`$. The differences gave the plus list in reverse order. This checks the combinatorics only.
+
+For (5) I also checked 162 finite kernel projections directly. With two variables $`x,y`$, the following are the nonzero upper triangular entries of the alternating test matrices.
+
+| Size | Entries $`ij\mapsto J_{ij}`$ |
+|---|---|
+| 3 | $`12\mapsto p+xy,\ 13\mapsto x,\ 23\mapsto y`$ |
+| 3 | $`12\mapsto p+xy,\ 13\mapsto x^2,\ 23\mapsto y^2`$ |
+| 5 | $`12\mapsto p,\ 34\mapsto p^2+xy,\ 15\mapsto x,\ 25\mapsto y,\ 13\mapsto y^2,\ 24\mapsto x^2`$ |
+| 5 | $`12\mapsto p,\ 45\mapsto p^2,\ 14\mapsto x,\ 25\mapsto x,\ 24\mapsto y,\ 35\mapsto y`$ |
+| 2 | $`12\mapsto p+x^2`$ |
+| 4 | $`12\mapsto p^2,\ 34\mapsto p,\ 13\mapsto x,\ 24\mapsto y`$ |
+
+For $`p=3,5,7`$, $`m=1,2,3`$ and $`k=0,1,2`$, use multiplication matrices through degree $`k+2m`$ modulo $`p^m`$. Divide the size of the kernel by that of the kernel restricted to inputs supported above degree $`k`$. This gives the size of the projection through degree $`k`$. It agreed with the size of the image of multiplication by the signed Pfaffian column through degree $`k`$, or one for the even matrices. I computed image sizes by unit pivots followed by division of the remaining block by $`p`$ and reduction of the modulus, and checked that counting routine against full enumeration on 80 small matrices. The largest jet matrix had size 225. These finite checks do not test the Galois constructions or (6).
 
 The source conventions are those of the October 7 low-Selmer-corank manuscript at commit `da599f2cecbc41da346df8a6f7af76ef37f27771`, §§2–4, 6 and 9–10. The first and second cup tests build on [`mixed.md`](mixed.md) §§2–4. The coprimality argument adapts [`heegner.md`](heegner.md) §4 to the full residual Selmer space, including the two torsion lists. For comparison with a strict presentation and its point-lattice index see [`integral-jets.md`](integral-jets.md) §4. A proof of strong BSD would still have to connect this arithmetic information to $`L^{(r)}(E,1)/(r!\,\Omega_E\operatorname{Reg}_E)`$ with its precise normalization.

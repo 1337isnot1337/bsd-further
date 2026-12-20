@@ -32,6 +32,9 @@ For a single prime, the columns after the order are the relation matrix in colum
 | Argument | Programs and inputs |
 | --- | --- |
 | [Twists, prime sums and heights](../notes/numerics.md) | Section 9 gives commands for rebuilding the CSV files from the [retained numerical inputs](../numerics/). Use a working copy of that directory since these programs overwrite their tables. The run used Python 3.14, cypari2 2.2.9, PARI 2.19.1 and mpmath 1.4.1. Regenerating the prime arrays is optional. |
+| [Pfaffian valuations](../notes/leading-unit.md) | [Matching costs and finite kernel projections](determinant-check.py). These checks concern the finite algebra used in section 8. |
+| [Prescribed Selmer pairings](../notes/cassels-signs.md) | [Finite models](cassels-signs-check.cc) for conjugation, alternating matrices and the [transfer argument](../notes/cassels-transfer.md). |
+| [Local normalization](../notes/incidence-verification.md) | [Exact coefficient test](incidence-check.py) for an unramified family, through bidegree (6, 6). |
 | [Local incidence](../notes/incidence-audit.md) | [Coefficient checks](../numerics/incidence-audit/coeff.py) and [sample values](../numerics/incidence-audit/nums.py) for comparison with [the recorded output](../numerics/incidence-audit/numbers). |
 | [Moving Kummer condition](../notes/selmer-sign-trace.md) | [Finite algebra](selmer-sign-check.cc) and [critical scale](kummer-critical-check.cc). Both use Boost headers. The Gaussian test uses a rounded Gram matrix. |
 | [Spectral modes](../notes/modes-audit.md) | [Polynomial identities](modes_alg.py), [spectral checks](modes_check.py) and [prime sums](p2check.py). Some scripts use NumPy. |

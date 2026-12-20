@@ -75,3 +75,69 @@ More generally $`D\cap\operatorname{rad}B=0`$, by nonsingularity of $`B'`$. Thus
 \max_{B'\ {\rm nonsingular}}\dim L[2]=s+{\rm rank}B .        \tag{4}
 ```
 In particular the maximum can be attained in a single fixed Frobenius condition. These tests of the first layer by themselves do not recover the sizes of the higher cyclic factors. The term $`|G|`$ in (1) remains an input.
+
+## 5. Corestriction and the higher layers
+
+There are two further identities. First,
+```math
+\operatorname{cor} W=D\quad\text{in }U.    \tag{5}
+```
+Indeed the two corestrictions of any $`w\in W`$ give the same element $`u`$ of $`U`$. The corresponding pair $`(\pi u,\pi'u)`$ belongs to $`N_0\cap N_0^\perp`$, so $`u\in D`$. Conversely any such pair lifts by $`f^*`$ from $`L[2]`$, hence from $`W`$ by the Kummer sequence. This realizes every class in $`D`$ up to $`A\cap C`$, and the matching-halves argument of §2 realizes the latter by corestriction as well. The inclusion $`\operatorname{cor}W\subset U`$ uses the trace of local Kummer representatives on both curves, independently of the global Kummer sequence.
+
+Second, put $`X_0=\pi C`$ and assume $`X_0`$ isotropic, automatic when $`c\le1`$. Then
+```math
+4L\simeq 2(X_0^\perp/X_0).                \tag{6}
+```
+In the second line of (1) the kernel of the map from $`2X_0^\perp`$ onto $`4L`$ is $`2X_0^\perp\cap\pi D`$. It equals $`2X_0^\perp\cap X_0`$. In fact any $`v\in V`$ with $`\pi v\in2G`$ belongs to $`\operatorname{rad} B`$ by bilinearity. On those $`v\in U`$, membership in $`D`$ is the same as membership in $`C`$, by the radical condition on $`B'`$. This proves (6). In particular changes of the nonsingular part of the prescribed pairing can alter the numbers of cyclic factors of orders 2 and 4, but the group $`4L`$ is fixed once the rational twist line is fixed.
+
+### The height of a class in the finite group
+
+Suppose now $`c=1`$ and $`X_0=\langle x\rangle`$. If $`x\ne0`$, write
+```math
+j(x)=1+\max\{a\ge0:x\in 2^aG\}.
+```
+In the elementary symplectic decomposition of $`G`$, $`X_0^\perp/X_0`$ replaces one pair of order $`2^{j(x)}`$ by a pair of order $`2^{j(x)-1}`$, omitting trivial factors. Here is a proof without any transitivity assumption. Choose $`y`$ with $`2^{j-1}y=x`$; its order is $`2^j`$. The annihilator of $`G[2^j]`$ is $`2^jG`$ by perfection. Since $`x\notin2^jG`$, some $`z\in G[2^j]`$ pairs nontrivially with $`x`$. Therefore $`y,z`$ form a perfect plane of exponent $`2^j`$, splitting orthogonally. Within that plane the quotient takes $`\langle y,2z\rangle/\langle2^{j-1}y\rangle`$, as asserted.
+
+As a consequence, fix a reference prime twist with $`C`$ a rational Kummer line in $`V`$, and denote the resulting group over the quadratic field by $`L_0`$. For the twist with line $`C`$ as above, for every $`k\ge1`$,
+```math
+\frac{|(4L)[2^k]|}{|(4L_0)[2^k]|}=
+ \begin{cases}
+  1/4 & x\ne0,\quad 2\le j(x)\le k+1,\\
+  1   & \text{otherwise}.
+ \end{cases}                                                       \tag{7}
+```
+This is the ratio of the contributions of the affected pairs after multiplying by 2 as in (6). For a nonzero $`x`$, $`j(x)=1`$ is already detected by $`B`$: its representative is outside the radical. The case $`x=0`$ is detected by membership in $`A`$. In the remaining cases the first $`k`$ giving $`1/4`$ determines $`j(x)`$. These counts can also be written at finite levels as
+```math
+|(4L)[2^k]|=|L[2^{k+2}]|/|L[4]|.
+```
+For each of these two groups the order follows from the ordinary Selmer order over $`K`$ on division by the size of the rational Kummer image there, namely $`2^{a(r+c)}`$ at level $`2^a`$, since there is no 2-torsion over $`K`$. Under the prime prescriptions in §7 of [`cassels-signs.md`](cassels-signs.md) a line can be any prescribed nonzero line of $`V`$ in positive rank: for even $`m`$ use a hyperplane containing it, and for odd $`m`$ use $`V`$. The same hypotheses on $`p_0`$ and the low-corank inputs apply.
+
+This gives an arithmetic way to read off the whole filtration of $`G[2]`$ by $`G[2]\cap 2^aG`$. Knowing it would give $`\log_2|G|=\sum_{a\ge0}\dim(G[2]\cap2^aG)`$ by counting cyclic factors. Formula (7) requires **additional Selmer data over the quadratic fields**, not just the central evaluations in the pairing note.
+
+## 6. Prime densities when the twist pairing is nonsingular
+
+Here take $`U=V,\ m`$ even, as in §4. The full law of $`L[2]`$ within the nonsingular family is a finite count depending on $`m`$ and $`b={\rm rank}\,B`$. Write $`{a\brack k}_2`$ for a Gaussian binomial and $`N(a)`$ for the number of nonsingular alternating forms on a fixed space of dimension $`a`$, including $`N(0)=1`$. For even $`a`$,
+```math
+N(a)=|{\rm GL}_a(2)|/|{\rm Sp}_a(2)|,\qquad
+ |{\rm Sp}_{2l}(2)|=2^{l^2}\prod_{i=1}^l(2^{2i}-1).
+```
+The second identity follows by successively choosing a nonzero vector, a partner pairing to one, and a basis of the orthogonal complement.
+
+For $`B'`$ uniform on the nonsingular alternating forms, let $`p_j=\Pr(\dim D=j)`$ and $`M_k=\mathbb E[{\dim D\brack k}_2]`$. For indices $`t,l\ge0`$ with $`l=k-2t`$ and $`2l+2t\le b`$, put
+```math
+I(b,l)=\prod_{i=0}^{l-1}\frac{2^{b-i}-2^i}{2^l-2^i},\qquad
+ A(b,k,t)=I(b,l)
+    \frac{|{\rm Sp}_{b-2l}(2)|}
+         {|{\rm Sp}_{2t}(2)|\,|{\rm Sp}_{b-2l-2t}(2)|}.
+```
+Then
+```math
+M_k=\frac{2^{k(m-b)}}{N(m)}
+       \sum_t A(b,k,t)\,
+       2^{\binom{m-k}2-\binom{m-2k+2t}2}N(m-2k+2t),              \tag{8}
+```
+with only the stated indices included. Recover $`p_j`$ by descending substitution in $`M_k=\sum_{j\ge k}{j\brack k}_2p_j`$.
+
+Indeed a $`k`$-space in $`D`$ projects injectively to $`V/\operatorname{rad}B`$, and each projected subspace has $`2^{k(m-b)}`$ lifts. For a restriction of rank $`2t`$, its radical is an isotropic $`l`$-space. Choosing it by successive orthogonal vectors costs $`I(b,l)`$ possibilities. In its symplectic quotient one chooses a nonsingular $`2t`$-space, counted by the remaining factor in $`A`$ from symplectic bases. For the chosen lift $`Y`$, the condition $`Y\subseteq D`$ prescribes all rows on $`Y`$ of $`B'`$ to equal those of $`B`$. They are independent. Split off a nonsingular $`2t`$-subspace of $`Y`$; in its orthogonal complement pair the $`l`$ remaining vectors with dual partners using the prescribed rows. There remains a subspace of dimension $`m-2k+2t`$ perpendicular to the original $`Y`$ and complementary to its radical in $`Y^\perp`$. On this subspace the free alternating block must be nonsingular. This is sufficient as well, by eliminating the $`l`$ dual partners against the radical. Every other free entry among the $`\binom{m-k}2`$ positions is arbitrary. This proves (8).
+
+By (1), $`p_j`$ is the relative prime density of $`\dim L[2]=s+j`$ within the unit-residue family of (3) of the pairing note. For example if $`m=4,\ b=2`$, the possible values are $`s,s+2`$; the probability of $`s+2`$ is $`4/7`$. In this family $`|L|`$ stays fixed. By (6) all cyclic orders above four are fixed as well.
