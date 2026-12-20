@@ -29,16 +29,6 @@ def market (r : ℝ) (s : Finset Plane) (a : Site) := insert a (zone r s)
 lemma market_ne (r : ℝ) (s : Finset Plane) (a : Site) : (market r s a).Nonempty :=
   Finset.insert_nonempty ..
 
-lemma cloud0 (r : ℝ) : cloud r 0 = 0 := by simp [cloud]
-
-lemma zone_base (r : ℝ) (s : Finset Plane) : (0 : Site) ∈ zone r s :=
-  Finset.mem_image.mpr ⟨0, Finset.mem_insert_self .., cloud0 _⟩
-
-lemma market_low (r : ℝ) (s : Finset Plane) (a : Site) :
-    ‖a‖ ≤ width (market r s a) := by
-  rw [← dist_zero_right a, ← width_pair]
-  exact width_mono (Finset.insert_subset_insert _ (Finset.singleton_subset_iff.mpr (zone_base ..)))
-
 omit [Field K] [Finite R]
 
 lemma zone_supp (ig : g.In s) (r : ℝ) :
@@ -73,10 +63,6 @@ lemma row_hub (g : Gen K R) (a : Site) (l : R → I) :
 
 lemma band_empty [IsEmpty R] (g : Gen K R) (a : Site) (w : R → ℝ) :
     P.band r g a w = ⊥ := by rw [band, Subsingleton.elim g.tensor 0, P.sc_zero]
-
-lemma band_const (g : Gen K R) (J c : ℝ) :
-    P.band r g (hub J) (fun _ => c) = P.hubPrice r g J + ↑c := by
-  simpa [hub_band] using P.band_add r g (hub J) 0 c
 
 end Price
 
