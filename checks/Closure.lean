@@ -7,7 +7,8 @@ open Lean
 
 def main (args : List String) : IO Unit := do
   let base := System.FilePath.mk (args.headD ".")
-  let mut todo := [`OAI.NumberTheory.BSD.WeakBSD]
+  let mut todo := if args.contains "--lower" then [`OAI.NumberTheory.BSD.RADCOM.Join.Part24]
+                  else [`OAI.NumberTheory.BSD.WeakBSD]
   let mut seen : Std.HashSet Name := {}
   let mut lines := 0
   let mut bytes := 0

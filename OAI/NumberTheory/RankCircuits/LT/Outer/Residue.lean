@@ -29,23 +29,13 @@ lemma score_residue {m : ℕ} [NeZero m] {a : ZMod m} (ha : IsUnit a) :
     Score (fun p => if (p : ZMod m) = a then 1 else 0) (m.totient : ℂ)⁻¹ := by
   let E : Echo := ⟨fun q => if (ppn q : ZMod m) = a then 1 else 0,
     ⟨1, zero_le_one, fun q => by dsimp; split <;> simp⟩⟩
-  have X : Tendsto (fun x : ℝ => (x:ℂ)) (𝓝[>] 1) (𝓝 1) := by
-    simpa using (Complex.continuous_ofReal.tendsto (1:ℝ)).mono_left
-      (nhdsWithin_le_nhds (s := Set.Ioi _))
-  have aux := (continuousOn_LFunctionResidueClassAux a _ (show 1 ≤ (1:ℂ).re from le_rfl)).tendsto.comp
-    (tendsto_nhdsWithin_iff.mpr ⟨X,
-      eventually_mem_nhdsWithin.mono (fun _ (h : (_:ℝ) < _) => h.le)⟩)
-  have dx := ((X.sub_const 1).mul aux).add_const (m.totient : ℂ)⁻¹
-  rw [sub_self,zero_mul,zero_add] at dx
   have ee (q) : E q = if (ppn q : ZMod m) = a then 1 else 0 := rfl
-  refine ⟨E, dx.congr' ?_, Eventually.of_forall fun p => by simp [ee,ppn,PP.p,PP.k]⟩
-  filter_upwards [self_mem_nhdsWithin] with x hx
-  change 1 < (x:ℂ).re at hx
-  simp only [Function.comp_apply, eqOn_LFunctionResidueClassAux ha hx, mul_sub,
-    mul_div_cancel₀ _ (show (x:ℂ)-1 ≠ 0 from sub_ne_zero.mpr (ne_of_apply_ne _ hx.ne')), sub_add_cancel]
-
+  refine ⟨E, ⟨_, continuousOn_LFunctionResidueClassAux a, ?_⟩,
+    Eventually.of_forall fun p => by simp [ee,ppn,PP.p,PP.k]⟩
+  intro x hx
+  rw [eqOn_LFunctionResidueClassAux ha hx, sub_add_cancel]
   rw [LSeries, ← reindex, ← (E.slope_hasSum hx).tsum_eq]
-  · refine congrArg _ (tsum_congr fun q => ?_)
+  · refine tsum_congr fun q => ?_
     rw [LSeries.term, ite_eq_right (ppn_pos q).ne', Complex.cpow_def_of_ne_zero (by
       exact_mod_cast (ppn_pos q).ne'),ee]
     by_cases h : (ppn q : ZMod m) = a

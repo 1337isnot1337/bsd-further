@@ -80,7 +80,7 @@ private lemma growth {E : Echo} {z : ℂ} (h : E.Load z) (hz : 1 < z.re) :
     Tendsto (fun x : ℝ => Real.exp (total E.logWt x).re * (x-1)) (𝓝[>] 1) atTop := by
   obtain ⟨d,d1,dz⟩ := exists_between hz
   have ev : ∀ᶠ x : ℝ in 𝓝[>] 1, d < (x-1)*(E.slope x).re := by
-    unfold Echo.Load at h
+    have h := h.limit
     simpa using ((Complex.continuous_re.tendsto z).comp h).eventually (lt_mem_nhds dz)
   obtain ⟨b,b1,bh⟩ := mem_nhdsGT_iff_exists_Ioc_subset.mp ev
   let g (x : ℝ) := (total E.logWt x).re + d * log (x-1)

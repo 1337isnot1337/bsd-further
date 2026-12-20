@@ -1,5 +1,6 @@
 module
 
+import OAI.NumberTheory.RankCircuits.Analytic.DirSeries.Edge
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Load
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Torsion
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -48,12 +49,30 @@ private lemma bright_load {I : Type*} [Fintype I] [Zero I]
     (h : ∀ i, Clears (F i) (i = 0)) (i : I) :
     (F i).Load (if i = 0 then 1 else 0) := by
   choose g d z e using h
-  have n : (∏ j, g j 1) ≠ 0 := shines _ pos (f := fun s ↦ ∏ j, g j s) (by fun_prop)
-    (Finset.prod_eq_zero (Finset.mem_univ 0) (z 0)) (fun s hs ↦ by
-      simp_rw [fun j ↦ e j s hs]
-      rw [Echo.L_sum _ _ hs, Finset.prod_mul_distrib]; simp)
-  exact load_entire _ _ (d i)
-    (fun eq ↦ n (Finset.prod_eq_zero (Finset.mem_univ _) eq)) (e i)
+  let E := ∑ i, F i
+  let f (s : ℂ) := ∏ j, g j s
+  have diff : Differentiable ℂ f := by unfold f; fun_prop
+  have form : ∀ s : ℂ, 1 < s.re → f s = E.L s * (s - 1) := by
+    intro s hs
+    unfold f E
+    simp_rw [fun j ↦ e j s hs]
+    rw [Echo.L_sum _ _ hs, Finset.prod_mul_distrib]
+    simp
+  have n : f 1 ≠ 0 := shines _ pos diff
+    (Finset.prod_eq_zero (Finset.mem_univ 0) (z 0)) form
+  -- Orthogonality makes the logarithmic coefficients of the product
+  -- nonnegative. Nonvanishing of this single product controls every factor.
+  let c (q : PP) := (E q).re / q.k
+  have nn (q) : 0 ≤ c q := div_nonneg (Complex.nonneg_iff.mp (pos q)).1 (by positivity)
+  have ce : (fun q => (c q : ℂ)) = E.logWt := by
+    funext q
+    have hi : (E q).im = 0 := (Complex.nonneg_iff.mp (pos q)).2.symm
+    have hq : ((E q).re : ℂ) = E q := Complex.ext rfl hi.symm
+    simp [c, Echo.logWt, hq]
+  refine load_entire _ _ (d i) (fun s hs eq => ?_) (e i)
+  apply DirSeries.edge c nn (by rw [ce]; exact E.log_abs) (fun {_} _ => diff _) n
+    (fun {z} hz => by rw [form z hz, mul_comm, ce]; rfl) hs
+  exact Finset.prod_eq_zero (Finset.mem_univ i) eq
 
 private lemma Clears.erase {E : Echo} {P : Prop} (h : Clears E P) (a : Leaf) :
     Clears (E - a.echo) P :=

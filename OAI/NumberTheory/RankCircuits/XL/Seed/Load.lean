@@ -16,24 +16,41 @@ namespace Echo
 
 variable {E F : Echo} {z w : ℂ}
 
+/-- A continuous remainder on the closed half-plane keeps the information
+needed for prime counts in intervals, as well as the residue at one. -/
 def Load (E : Echo) (z : ℂ) :=
-  Tendsto (fun x : ℝ ↦ (x - 1 : ℂ) * E.slope x) (𝓝[>] 1) (𝓝 z)
+  ∃ F : ℂ → ℂ, ContinuousOn F {s | 1 ≤ s.re} ∧
+    ∀ s : ℂ, 1 < s.re → E.slope s = F s + z / (s - 1)
+
+lemma Load.limit (h : E.Load z) :
+    Tendsto (fun x : ℝ ↦ (x - 1 : ℂ) * E.slope x) (𝓝[>] 1) (𝓝 z) := by
+  obtain ⟨F, hc, e⟩ := h
+  have t : Tendsto Complex.ofReal (𝓝[>] 1) (𝓝 1) := by
+    simpa [ContinuousWithinAt] using
+      (Complex.continuous_ofReal.continuousWithinAt (x := 1) (s := Set.Ioi 1))
+  have u : Tendsto Complex.ofReal (𝓝[>] 1) (𝓝[{s : ℂ | 1 ≤ s.re}] 1) :=
+    tendsto_nhdsWithin_iff.mpr ⟨t, by filter_upwards [self_mem_nhdsWithin] with x (hx : 1 < x) using hx.le⟩
+  have ht := ((t.sub_const 1).mul ((hc 1 (by simp)).tendsto.comp u)).add_const z
+  rw [sub_self, zero_mul, zero_add] at ht
+  refine ht.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with x (hx : 1 < x)
+  have nx : (x:ℂ)-1 ≠ 0 := by exact_mod_cast sub_ne_zero.mpr hx.ne'
+  rw [Function.comp_apply, e x hx, mul_add, mul_div_cancel₀ _ nx]
 
 lemma Load.add (h : E.Load z) (g : F.Load w) : (E+F).Load (z+w) := by
-  refine (Tendsto.add h g).congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with x (hx : 1 < x)
-  have hx' : 1 < (x:ℂ).re := hx
-  rw [← mul_add]
-  exact congrArg _ ((E.slope_hasSum hx').add (F.slope_hasSum hx') |>.unique
-    ((slope_hasSum (E+F) hx').congr_fun fun _ ↦ by simp [add_mul]))
+  obtain ⟨f,hf,ef⟩ := h
+  obtain ⟨k,hk,ek⟩ := g
+  refine ⟨_,hf.add hk,fun s hs => ?_⟩
+  rw [Pi.add_apply, add_div, add_add_add_comm, ← ef s hs, ← ek s hs]
+  exact (slope_hasSum (E+F) hs).unique
+    (((E.slope_hasSum hs).add (F.slope_hasSum hs)).congr_fun fun _ ↦ by simp [add_mul])
 
 lemma Load.mul (h : E.Load z) (c : ℂ) : (c • E).Load (c*z) := by
-  refine (Tendsto.const_mul c h).congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with x (hx : 1 < x)
-  have hx' : 1 < (x:ℂ).re := hx
-  rw [mul_left_comm]
-  exact congrArg _ (((E.slope_hasSum hx').mul_left c).unique
-    ((slope_hasSum (c • E) hx').congr_fun fun _ ↦ by simp [mul_assoc]))
+  obtain ⟨f,hf,ef⟩ := h
+  refine ⟨_,hf.const_mul c,fun s hs => ?_⟩
+  rw [mul_div_assoc, ← mul_add, ← ef s hs]
+  exact (slope_hasSum (c • E) hs).unique
+    (((E.slope_hasSum hs).mul_left c).congr_fun fun _ ↦ by simp [mul_assoc])
 
 lemma Load.sub (h : E.Load z) (g : F.Load w) : (E-F).Load (z-w) := by
   simpa [sub_eq_add_neg] using h.add (g.mul (-1))
@@ -56,14 +73,12 @@ lemma load_small (h : ∀ᶠ p in cofinite, E (p,1) = 0) : E.Load 0 := by
     · subst k
       exact ⟨p,fun (he : E (p,1) = 0) ↦ hn (by simp [logWt,he]),rfl⟩
     · exact (hn (by simp [PP.k,hk])).elim
-  have hc : ContinuousAt E.slope 1 :=
-    ((ha.diff (by norm_num : (2:ℝ)/3 < 3/4)).hasDerivAt (by norm_num)).continuousAt
-  have t : Tendsto Complex.ofReal (𝓝[>] 1) (𝓝 1) := by
-    simpa [ContinuousWithinAt] using (Complex.continuous_ofReal.continuousWithinAt (x := 1) (s := Set.Ioi 1))
-  simpa [Load] using (t.sub_const 1).mul (hc.tendsto.comp t)
+  refine ⟨E.slope,fun s hs => ?_,fun s _ => by simp⟩
+  exact ((ha.diff (by norm_num : (2:ℝ)/3 < 3/4)).hasDerivAt
+    (lt_of_lt_of_le (by norm_num) (show 1 ≤ s.re from hs))).continuousAt.continuousWithinAt
 
 lemma Load.nn_all (h : E.Load z) (hn : ∀ q, 0 ≤ (E q).re) : 0 ≤ z.re := by
-  refine ge_of_tendsto (Complex.continuous_re.continuousAt.tendsto.comp h) ?_
+  refine ge_of_tendsto (Complex.continuous_re.continuousAt.tendsto.comp h.limit) ?_
   filter_upwards [self_mem_nhdsWithin] with x (hx : 1 < x)
   have hs := Complex.reCLM.hasSum (E.slope_hasSum (show 1 < (x:ℂ).re from hx))
   have hp : 0 ≤ (E.slope x).re := hs.nonneg (fun q ↦ by
@@ -127,30 +142,35 @@ lemma freq (h : Score f z) (pos : 0 < z.re) : ∃ᶠ p in cofinite, f p ≠ 0 :=
 
 end Score
 
-lemma load_entire (P : Prop) (E : Echo) {f : ℂ → ℂ} (d : Differentiable ℂ f) (n : f 1 ≠ 0)
+lemma load_entire (P : Prop) (E : Echo) {f : ℂ → ℂ} (d : Differentiable ℂ f)
+    (n : ∀ s : ℂ, s.re = 1 → f s ≠ 0)
     (h : ∀ s : ℂ, 1 < s.re → f s = E.L s * (if P then s-1 else 1)) :
     E.Load (if P then 1 else 0) := by
-  have t : Tendsto Complex.ofReal (𝓝[>] 1) (𝓝 1) := by
-    simpa [ContinuousWithinAt] using
-      (Complex.continuous_ofReal.continuousWithinAt (x := 1) (s := Set.Ioi 1))
-  let c : ℂ := if P then 1 else 0
-  have tz : Tendsto (fun x : ℝ ↦ c - (x-1) * (deriv f x / f x)) (𝓝[>] 1) (𝓝 c) := by
-    have dc : ContinuousAt (deriv f) 1 := (d.analyticAt 1).deriv.continuousAt
-    simpa [Function.comp_def] using ((t.sub_const 1).mul
-      ((dc.div (d 1).continuousAt n).tendsto.comp t)).const_sub c
-  refine tz.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with x (hx : 1 < x)
-  have he : f =ᶠ[𝓝 (x:ℂ)] (fun s ↦ E.L s * (if P then s-1 else 1)) :=
-    (show ∀ᶠ s in 𝓝 (x:ℂ), 1 < s.re from
-      (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hx).mono h
-  have hp := E.hasDerivAt (s := x) hx
-  have ne := E.L_ne x
-  have nx : (x:ℂ)-1 ≠ 0 := by exact_mod_cast sub_ne_zero.mpr hx.ne'
-  rw [he.self_of_nhds,he.deriv_eq]
+  have ne (s : ℂ) (hs : 1 < s.re) : s-1 ≠ 0 :=
+    sub_ne_zero.mpr (fun e => by simp [e] at hs)
+  refine ⟨fun s => -(deriv f s / f s),fun s hs => ?_, fun s hs => ?_⟩
+  · have nz : f s ≠ 0 := by
+      rcases (show 1 ≤ s.re from hs).eq_or_lt with h'|h'
+      · exact n s h'.symm
+      rw [h s h']
+      apply mul_ne_zero (E.L_ne _)
+      split
+      · exact ne _ h'
+      · exact one_ne_zero
+    exact (((d.analyticAt s).deriv.continuousAt.div (d s).continuousAt nz).neg).continuousWithinAt
+  have he : f =ᶠ[𝓝 s] (fun z ↦ E.L z * (if P then z-1 else 1)) :=
+    (show ∀ᶠ z in 𝓝 s, 1 < z.re from (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs).mono h
+  have hp := E.hasDerivAt hs
+  have hx := E.L_ne s
+  have hn := ne s hs
+  dsimp only
+  rw [he.self_of_nhds, he.deriv_eq]
   by_cases hc : P
-  · simp only [c, hc, ite_true]
+  · simp only [hc, ite_true]
     rw [(hp.fun_mul ((hasDerivAt_id' _).sub_const 1)).deriv]
-    field_simp; ring
-  · simp only [c, hc, ite_false,mul_one]
+    field_simp
+    ring
+  · simp only [hc, ite_false,mul_one]
     rw [hp.deriv]
-    field_simp; ring
+    field_simp
+    ring
