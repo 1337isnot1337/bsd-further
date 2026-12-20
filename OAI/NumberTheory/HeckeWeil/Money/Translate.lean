@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Money.Arena
 
@@ -111,9 +112,7 @@ theorem n_eq (a b : ℕ) (x y : ℝ)
 theorem n_gap (a b : ℕ) (x y : ℝ)
     (hx : (a : ℝ) = x) (hy : (b : ℝ) = y) (h : x < y) : x + 1 ≤ y := by
   subst x y
-  have : a < b := by exact_mod_cast h
-  have : a + 1 ≤ b := by omega
-  exact_mod_cast this
+  exact_mod_cast (Nat.cast_lt.mp h : a + 1 ≤ b)
 
 theorem z_le (a b : ℤ) (x y : ℝ)
     (hx : (a : ℝ) = x) (hy : (b : ℝ) = y) : a ≤ b ↔ x ≤ y := by
@@ -133,9 +132,8 @@ theorem z_eq (a b : ℤ) (x y : ℝ)
 theorem z_gap (a b : ℤ) (x y : ℝ)
     (hx : (a : ℝ) = x) (hy : (b : ℝ) = y) (h : x < y) : x + 1 ≤ y := by
   subst x y
-  have : a < b := by exact_mod_cast h
-  have : a + 1 ≤ b := by omega
-  exact_mod_cast this
+  have hab : a < b := by exact_mod_cast h
+  exact_mod_cast Int.add_one_le_of_lt hab
 
 theorem yes (p q : Prop) (e : p ↔ q) (h : p) : q := e.mp h
 theorem no (p q : Prop) (e : p ↔ q) (h : ¬p) : ¬q := e.not.mp h
