@@ -17,7 +17,7 @@ public section
 namespace OAI.NumberTheory.RankCircuits.LT
 
 open scoped XL.Assembly in
-theorem might [XL.Seed.Cottage] : XL.Seed.Might := by
+theorem might : XL.Seed.Might := by
   have : Kernel.GroundFloor := Kernel.groundFloor
   have : CFT.Post := CFT.donePost
   have : CFT.Global := CFT.doneGlobal

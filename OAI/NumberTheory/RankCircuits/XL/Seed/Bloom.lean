@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Might
-public import OAI.NumberTheory.RankCircuits.XL.Seed.Cottage
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Lantern
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Octagon
 
 import OAI.NumberTheory.RankCircuits.XL.Seed.Seedling
@@ -15,7 +16,7 @@ namespace OAI.NumberTheory.RankCircuits.XL.Seed
 open scoped Classical
 
 /-- Starting the lifting machine. -/
-theorem octagon [Might] [Cottage] : Octagon := by
+theorem octagon [Might] [Analytic.Lantern] : Octagon := by
   have := swoop.2.2
   apply Frond.octagon_of
   intro r ad

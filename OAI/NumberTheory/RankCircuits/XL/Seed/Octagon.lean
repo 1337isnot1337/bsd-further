@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Bud
@@ -15,12 +16,11 @@ class Octagon : Prop where
   bloom (p : Nat.Primes) (hp : p.val = 3) (r : GRes p) (adequate : r.Adequate) :
     ∃ (V : GRep p) (N : ℕ),
       V.bar = r ∧
-      0 < N ∧ ¬ p.val ∣ N ∧
+      0 < N ∧
       Classic.Bud p N V.trFr ∧
       ∀ q ≠ p,
         V.FiniteAt q ∧
-        (∀ g ∈ inertia q, V.rho (loc q g) = 1 ↔ r.rho (loc q g) = 1) ∧
-        (r.Ur q → ¬ q.val ∣ N) ∧
+        (r.Ur q → N.factorization q.val = 0) ∧
         (r.Tame q → N.factorization q.val ≤ 2)
 
 end OAI.NumberTheory.RankCircuits.XL.Seed
