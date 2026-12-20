@@ -87,22 +87,4 @@ lemma entropy_both (x : G (A ×ₑ B)) :
   rw [reading, ← Gate.act_swap, Gate.dist_act, Gate.dist_act]
   exact dist_grade_left ..
 
-lemma entropy_sub_fst (x : G ((A ×ₑ B) ×ₑ C)) :
-    entropy (grade x).1 ≤ entropy ((Gate.assoc _ _ _).act x) := by
-  rw [← entropy_pad (grade x).1 (grade x).2]
-  refine entropy_le _ _ (fun t => ?_)
-  rw [show reading G A (B ×ₑ C) t =
-    (Gate.assoc _ _ _).act (reading G A B t ⊗ₑ 0) by simp [reading],
-    Gate.dist_act, Gate.dist_act]
-  exact dist_grade_left ..
-
-lemma entropy_cross_fst (x : G (A ×ₑ B ×ₑ C)) :
-    entropy (grade x).2 - len (grade x).1 ≤ entropy ((Gate.assoc _ _ _).symm.act x) := by
-  rw [← entropy_extend]
-  refine entropy_le _ _ (fun t => ?_)
-  rw [show reading G (A ×ₑ B) C t =
-    (Gate.assoc _ _ _).symm.act (anchor t ⊗ₑ reading G B C t) by simp [reading],
-    Gate.dist_act, Gate.dist_act]
-  exact dist_grade_left ..
-
 end OAI.NumberTheory.HeckeWeil.Ent.ENProof
