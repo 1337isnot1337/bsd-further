@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Soundings
@@ -105,11 +106,13 @@ lemma halve (nd : Near d) (n : P ≠ 0) (a : IsSquare P.x)
   have dn : (d : K) ≠ 0 := Nat.cast_ne_zero.mpr nd.pos.ne'
   obtain ⟨Q,_,x,y⟩ := sail nd ((r+s)*(r+t)) ((r+s)*(r+t)*(s+t))
     (by kron_ideal [er,es,et])
-  have q : Q.y ≠ 0 := by kron_ideal [y,er,es,et,dn]
+  -- The three squares differ by nonzero multiples of d, so no pair of roots sums to zero.
+  have q : Q.y ≠ 0 := by kron_ideal [y, er, es, et, dn]
+  have numerator : Q.x^2 - 400*(d : K)^2 = 2*r*Q.y := by
+    kron_ideal [x, y, er, es, et]
   have nq := double.not.mpr q
   have u := twin nq
-  rw [← rod, show Q.x^2-400*(d : K)^2 = 2*r*Q.y by
-    kron_ideal [x,y,er,es,et]] at u
+  rw [← rod, numerator] at u
   rcases (Pt.x_eq_iff nq n).mp (by kron_ideal [u,er,q]) with h|h
   · exact ⟨Q,h⟩
   · exact ⟨-Q,by rw [smul_neg,h,neg_neg]⟩
@@ -304,6 +307,7 @@ lemma join (Q : Sail K 1) : Bank Q.x ∨ Isle Q.x := by
     unfold Bank
     kron_ideal [e, t]
   right
+  -- When the double has x-coordinate 20, the two signs of √5 give the four candidates in Isle.
   refine Or.elim ?_ (fun m => ⟨G.d, G.root, m⟩)
     (fun m => ⟨-G.d, by rw [neg_sq, G.root], m⟩)
   kron_ideal [e, t, G.root]
