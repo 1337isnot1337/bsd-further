@@ -234,7 +234,7 @@ theorem productive {S} {K : Type} [Field K] (v : P → K → ℝ)
   graph := by
     intro r hr
     obtain ⟨w⟩ := h.graph r hr
-    refine ⟨{ w with spec := ?_ }⟩
+    refine ⟨⟨w.A, { w.general with spec := ?_ }⟩⟩
     intro p I n c c' d t hp hc ht hlt
     let q : Subtype active := ⟨p, hp⟩
     rw [← embed_R pos S q, ← embed_R pos S q]
