@@ -33,6 +33,16 @@ The [period argument](notes/cassels-period-proof.md) starts from interval enclos
 
 The [two-descent](notes/cassels-full-two.md) and the [calculation over a quadratic extension](notes/cassels-tower.md) supply the arithmetic side. For $`D=15121`$ there is also a [three-descent](notes/cassels-three.md) producing two independent classes in the minus eigenspace. This accounts for a subgroup of order nine. It gives no upper bound on its own.
 
+## A proposed upper bound and a second rank-two curve
+
+The [odd-prime bound](notes/three-bound.md) uses Kato's integral Euler system inequality to bound the order on each rational twist by the odd part of its central value ratio, prime by prime away from two. If this argument and the descents above hold, the full orders on the rational twists are 4, 4 and 144. Over each field the additional group beyond the rational base then has exactly the order in the ratio column. This uses the two-primary field computation and the splitting of the odd parts under the quadratic isogeny.
+
+For $`D=15121`$ write $`A=E_D`$ and $`B=E_{-3D}`$. The [rational points on the companion](notes/cassels-companion.md) give two independent classes. The [conductor-27 calculation](notes/companion-three.md) seeks the matching upper bound on the three-Selmer dimension. Its finite check is an odd modular symbol sum of valuation four. Two powers come from a local norm calculation and one from the finite local image of every residual global class. The remaining power bounds the size of a matrix for global cohomology. If the comparison holds, $`\mathrm{Ш}(B)[3^\infty]=0`$.
+
+The [strict three-descent](notes/cassels-lines.md), [unit calculation](notes/cassels-units.md), [explicit ideal classes](notes/cassels-incidence.md) and [order-nine decomposition](notes/cassels-nine.md) relate these two bounds to the three-primary class groups of two octic fields. The proposed groups are $`(\mathbb Z/3)^2`$ and $`\mathbb Z/3\oplus\mathbb Z/9`$. The implication from the Selmer bounds is independent of the conditional outputs of the two large class group computations. A [smaller field calculation](notes/cassels-base-three.md) gives a separate three-descent on the base.
+
+Over $`K=\mathbb Q(\sqrt{-45363})`$ the [rank-four comparison](notes/cassels-four.md) gives two interpretations of the same six-dimensional two-Selmer space. On $`E/K`$ the rank is four. On $`A/K`$ it is zero and the proposed two-primary group is $`(\mathbb Z/4)^4`$. The odd-prime bound would give a full order of 2304 on $`A/K`$ and a relative factor of 144 for $`E`$ on passing from $`K`$ to $`K(\sqrt{15121})`$.
+
 ## What remains
 
 The [real interval calculation](notes/cassels-full-analytic.md) gives $`|B_{\mathbb Q}-1|<10^{-49}`$. Its integrality is unknown. Every equation in the table remains unchanged if all four leading terms are scaled by the same positive number. Certifying the central twist values therefore leaves an absolute comparison with the rational regulator and the odd part of the rational Tate–Shafarevich group.

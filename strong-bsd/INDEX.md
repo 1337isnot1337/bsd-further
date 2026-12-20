@@ -14,6 +14,7 @@ The first draft of a calculation may use different notation from its review. A l
 - [Higher pairings and quadratic signs](#higher-pairings-and-quadratic-signs)
 - [Twist averages and field tests](#twist-averages-and-field-tests)
 - [Quadratic towers and explicit descents](#quadratic-towers-and-explicit-descents)
+- [Descent at three and the rank-four comparison](#descent-at-three-and-the-rank-four-comparison)
 - [Heegner points and determinants](#heegner-points-and-determinants)
 - [Spectral arguments and heights](#spectral-arguments-and-heights)
 - [Lattices and torsors](#lattices-and-torsors)
@@ -190,6 +191,19 @@ The first draft of a calculation may use different notation from its review. A l
 - [An exact relative leading term with both orders two and four](notes/cassels-period-field.md)
 - [An odd relative factor over the field of discriminant 15121](notes/cassels-odd.md)
 - [Two independent classes at three for the twist at 15121](notes/cassels-three.md)
+
+## Descent at three and the rank-four comparison
+
+- [An odd-prime upper bound for all three twists at conductor 19040](notes/three-bound.md)
+- [The strict three-Selmer group as a quotient of two class groups](notes/cassels-lines.md)
+- [Rank two on the other side of the incidence correspondence](notes/cassels-companion.md)
+- [A class number ratio from relaxed three-descent](notes/cassels-units.md)
+- [Direct summands in the two octic class groups](notes/cassels-incidence.md)
+- [An element of exact order nine and the remaining common summand](notes/cassels-nine.md)
+- [A conductor-27 test on the rank-two companion](notes/companion-three.md)
+- [Trivial three-primary Sha on the rational rank-two base](notes/cassels-base-three.md)
+- [The real leading coefficient on the rank-two companion](notes/cassels-companion-analytic.md)
+- [Rank four, an unramified quadratic twist and two different sources of the same Selmer classes](notes/cassels-four.md)
 
 ## Heegner points and determinants
 

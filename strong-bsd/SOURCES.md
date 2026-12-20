@@ -17,6 +17,10 @@ The calculations use the [OpenAI Math snapshot at `da599f2cecbc41da346df8a6f7af7
 
 Numbering is local to each note. A link to a TeX source uses the line numbers of that source at the pinned commit. A reference to a `.txt` file gives line numbers in a layout-preserving text extraction of the corresponding PDF. To reproduce one, run `pdftotext -layout paper.pdf paper.txt` using the PDF linked in the table. Text extraction can vary by Poppler version. Section numbers and TeX labels help locate the same argument across versions.
 
+## Integral bound and reciprocity
+
+[Kazuya Kato, *p-adic Hodge theory and values of zeta functions of modular forms*, Astérisque 295 (2004), 117–290](https://www.numdam.org/article/AST_2004__295__117_0.pdf) is the source for the [odd-prime bound](notes/three-bound.md) and [conductor-27 test](notes/companion-three.md). The page numbers in the notes use the printed pagination. In particular see the period normalization on pp. 149 and 161, the dual exponential on pp. 187–188, the zeta map on p. 221, the integral inequality for the kernel of localization on p. 226, and duality and specialization on pp. 239–243. These applications of the article are research arguments subject to review.
+
 ## Computational data
 
 The minimal models and points in [gens.txt](numerics/gens.txt) and [pair.txt](numerics/pair.txt) are selected records from [John Cremona’s ecdata table](https://raw.githubusercontent.com/JohnCremona/ecdata/master/allgens/allgens.00000-09999). The identifiers use Cremona’s labeling. The [numerical note](notes/numerics.md) distinguishes the input points from the height calculations and the [descent argument](notes/descent-radii.md).
