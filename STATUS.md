@@ -40,6 +40,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Gaussian shifts, 2ead76fb | 14,153 | 1,949,140 | 74,595,832 | 139,828 (6.69%) |
 | Tensor widths from label prices, e055d68f | 14,117 | 1,943,886 | 74,385,860 | 145,082 (6.95%) |
 | Cartesian Gaussian density, 13544990 | 14,105 | 1,942,423 | 74,334,154 | 146,545 (7.02%) |
+| Direct sums of tensor prices, f28507a9 | 14,097 | 1,941,348 | 74,292,711 | 147,620 (7.07%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -96,6 +97,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The contributor compiled Bessel, Poisson, Lattice, Point and Theta in order against cached dependencies. The four checked declarations used only the three permitted axioms.
 * Lean checked the exact mask, triangle, Gaussian tie and width arguments together and tested the two applications with the flat and joint width laws supplied as hypotheses. The five axiom checks found only the three permitted axioms. Integration is still in progress.
 * The contributor compiled Density and tested the three arguments from its caller in isolation. The ideal evaluation used only the three permitted axioms. The whole caller still needs a replay.
+* Lean checked the conversion to logarithmic prices with the existing flat equality as a hypothesis. The axiom check showed only the standard three. The new import for the shared expansion and downstream users still need a replay.
 
 ## Reproduction
 
