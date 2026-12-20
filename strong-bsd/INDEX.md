@@ -279,6 +279,11 @@ The first draft of a calculation may use different notation from its review. A l
 - [A common ordinary determinant series and a limit of algebraic period areas](notes/marked-59-theta.md)
 - [Rational torsion norms, period areas and the integral tame determinant](notes/marked-59-norm.md)
 - [Integral Frobenius matrices and a Dirichlet series of rational torsion norms](notes/marked-59-euler.md)
+- [Two height variables, flat Poisson error and a rational series with two central orders](notes/marked-59-poisson.md)
+- [Four calibrations and one Frobenius class](notes/marked-59-calibration.md)
+- [Direct descent for the real quadratic comparison](notes/marked-59-descent.md)
+- [A genus-character trace at the primes of its class number](notes/marked-59-genus.md)
+- [A rank-four field with a fixed class outside all lower restriction images](notes/marked-59-four.md)
 
 ## Twists and auxiliary fields
 
