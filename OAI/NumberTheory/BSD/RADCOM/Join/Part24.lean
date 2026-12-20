@@ -1385,7 +1385,7 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
        Join.ST.CosetService) (@ST.provideRankinService RankCircuits.LT.modularity)
     Join.PhaseRF.PushThm rfTransport Join.PhaseV.OperationTheory
 
-private theorem Join.haarTraces [EvalTheory] [Tower.Existence] [C04.Construction]
+private theorem haarTraces [EvalTheory] [Tower.Existence] [C04.Construction]
     [C06.Stage] [C07.Stage] : RankCircuits.Window.Echo.HaarTraces := by
   classical
   intro E
@@ -1406,7 +1406,7 @@ private theorem Join.haarTraces [EvalTheory] [Tower.Existence] [C04.Construction
   exact ⟨_, G, R, hG, haar, trc⟩
 
 public theorem Join.arithmetic : RankCircuits.Arithmetic :=
-  EllipticRank.arithmetic (@Join.haarTraces Coh.Place.Evaluation.eval
+  EllipticRank.arithmetic (@haarTraces Coh.Place.Evaluation.eval
     (@Tower.Construction.existence cubeLaw Join.UnaryCover Join.Curve.WidthRank)
     Join.C04.Construction Join.C06.Stage Join.C07.Stage)
 
