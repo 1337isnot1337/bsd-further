@@ -149,6 +149,6 @@ public theorem WidthConvex.flat [Infinite K] [NormedAddCommGroup E]
     {s : Finset E} (hs : s.Nonempty) (hsc : (s : Set E) ⊆ C) :
     p.width (fun i : s => f i) = W s := by
   rw [W_eq hs]
-  exact flatDiagonalLaw (wid_laws p jc f C hc hd) hc s hs hsc
+  exact flatDiagonalLaw (WidthConvex.wid_laws p jc f C hc hd) hc s hs hsc
 
 end OAI.NumberTheory.Transcendence.TensorRate
