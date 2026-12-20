@@ -30,6 +30,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Induction from a line, 12c50e92 | 14,243 | 1,978,122 | 75,706,038 | 110,846 (5.31%) |
 | Single-price volume law, 0b6d7c98 | 14,241 | 1,977,825 | 75,693,673 | 111,143 (5.32%) |
 | Direct construction of a line, 068b9e98 | 14,164 | 1,952,629 | 74,734,793 | 136,339 (6.53%) |
+| Octahedral representation, 3b87f2bc | 14,164 | 1,952,589 | 74,733,440 | 136,379 (6.53%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -76,6 +77,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The box construction needs only positive dimension. Lowering the induction threshold lets the proof take a line as its base case. This revision still obtains the line by restricting a plane. Lean checked the induction and restriction with the actual price definitions and a simplified model of the scale hypotheses.
 * The only law used for these volume estimates is a point mass. Evaluation at that price eliminates the bounded-function and continuity arguments. Lean checked the interfaces and selected volume identities. Several inequality checks used the underlying price bounds as hypotheses.
 * A pigeonhole argument gives an edge of positive length. Rescaling segments through its endpoints and taking a limit gives the real line. Induction now gives all finite dimensions without constructing a plane separately. This supersedes the lattice argument in c436bbb0. Lean checked the new line proof and the price laws and reported only the three standard axioms. The check in [Line.lean](checks/Line.lean) makes the wire geometry input explicit. A separate induction test used simplified scale hypotheses. The full assembly remains unchecked.
+* The modularity argument uses the kernel, trace and determinant. Embedding the coefficients in the complex numbers preserves all three, so the proof can omit conjugation to a unitary representation. Lean checked Silk and Might and the changed constructor in Fern. The rest of Fern was outside the test.
 
 ## Reproduction
 
