@@ -119,16 +119,17 @@ lemma splice {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : �
     {site : Knot → S} {C η : ℝ} (hn : Near p.dist site t length η)
     (s : ℝ) {X : Type} [Fintype X] [Nonempty X] (hx : vol X ≤ C) :
     ∃ (Y : Type) (_ : Fintype Y) (_ : Nonempty Y) (V V' : Quad X Y → K),
-      V + V' = tmul (wire X K) (wire Y K) ∧
-      Routes p V site t s (6 * exp C * η) L ∧ Routes p V' site t s (6 * exp C * η) R := by
+      V + V' = tmul (wire X K) (wire Y K) ∧ Sparse V ∧ Sparse V' ∧
+      vol Y ≤ exp C ∧ Routes p V site t s (6 * exp C * η) L ∧ Routes p V' site t s (6 * exp C * η) R := by
   classical
   have hX : vol X ≤ exp C := hx.trans ((le_add_of_nonneg_right zero_le_one).trans (add_one_le_exp C))
+  have hu : vol Unit ≤ exp C := by simp [vol, (exp_pos C).le]
   rcases le_or_gt (vol X * length) s with he|he
-  · exact ⟨Unit, inferInstance, inferInstance, _,0, add_zero _,
+  · exact ⟨Unit, inferInstance, inferInstance, _,0, add_zero _, sparseWire, sparseZero, hu,
       routes_id p ht (.inl ⟨rfl,he⟩) hn (exp_pos C).le hX, routes_zero p _ _ _ _ _⟩
   rcases le_or_gt (vol X * length) (-s) with he'|he'
-  · exact ⟨Unit, inferInstance, inferInstance, 0,_, zero_add _, routes_zero p _ _ _ _ _,
-      routes_id p ht (.inr ⟨rfl,he'⟩) hn (exp_pos C).le hX⟩
+  · exact ⟨Unit, inferInstance, inferInstance, 0,_, zero_add _, sparseZero, sparseWire, hu,
+      routes_zero p _ _ _ _ _, routes_id p ht (.inr ⟨rfl,he'⟩) hn (exp_pos C).le hX⟩
   let Q := Nat.card X
   let e : X ≃ Fin Q := Finite.equivFin X
   obtain ⟨b,hb,hp,hm⟩ := exists_level Q Nat.card_pos
@@ -139,7 +140,8 @@ lemma splice {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : �
   have hQ : (Q : ℝ) ≤ exp C := (log_le_iff_le_exp (by exact_mod_cast Nat.card_pos)).mp hx
   have bound (i : ℕ) [Nonempty (Level Q i)] := (levelVol Q i).trans hQ
   rw [mul_comm] at hp hm
-  refine ⟨Level Q (b+1), inferInstance, inferInstance, _, _, cut_sum v e, ?_, ?_⟩
+  refine ⟨Level Q (b+1), inferInstance, inferInstance, _, _, cut_sum v e,
+    (sparse_cuts v e).1, (sparse_cuts v e).2, bound _, ?_, ?_⟩
   · exact by_charge p ht (.inl ⟨rfl,rfl,hp⟩) hn (exp_pos C).le hX (bound _)
       (vol_nonneg _) (bound (b+2)) (fun _ _ => estimate p (plus v e) ..)
   · exact by_charge p ht (.inr ⟨rfl,rfl,hm⟩) hn (exp_pos C).le hX (bound _)
