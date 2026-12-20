@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Controls
-import all OAI.NumberTheory.RankCircuits.PriceGeometry.Landscape
+import OAI.NumberTheory.RankCircuits.PriceGeometry.Landscape
 import all OAI.NumberTheory.RankCircuits.PriceGeometry.Grid
 
 set_option autoImplicit false
