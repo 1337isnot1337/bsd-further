@@ -11,6 +11,9 @@ The first draft of a calculation may use different notation from its review. A l
 - [Characters and Selmer conditions](#characters-and-selmer-conditions)
 - [Periods and complex derivatives](#periods-and-complex-derivatives)
 - [Twists and auxiliary fields](#twists-and-auxiliary-fields)
+- [Higher pairings and quadratic signs](#higher-pairings-and-quadratic-signs)
+- [Twist averages and field tests](#twist-averages-and-field-tests)
+- [Quadratic towers and explicit descents](#quadratic-towers-and-explicit-descents)
 - [Heegner points and determinants](#heegner-points-and-determinants)
 - [Spectral arguments and heights](#spectral-arguments-and-heights)
 - [Lattices and torsors](#lattices-and-torsors)
@@ -142,6 +145,51 @@ The first draft of a calculation may use different notation from its review. A l
 - [A sieve for twists of 2-Selmer dimension at most two](notes/rough-two.md)
 - [Sparse deletions preserving the character tests and positivity](notes/deletion.md)
 - [Strong BSD in every prescribed rank over cubic-radical fields](notes/descent.md)
+
+## Higher pairings and quadratic signs
+
+- [Higher Cassels–Tate layers by a quadratic norm](notes/cassels-higher.md)
+- [A mixed difference of the second Cassels–Tate pairing](notes/cassels-cube.md)
+- [Prescribing a higher two-primary pairing while retaining the lower Selmer classes](notes/cassels-induction.md)
+- [A finite Selmer presentation across quadratic twists](notes/cassels-matrix.md)
+- [Comparing two higher pairings by one twisted cup](notes/cassels-cross.md)
+- [Recovering a higher pairing by interpolation on nontrivial twists](notes/cassels-recovery.md)
+- [Varying a finite Selmer matrix in the presence of a further twist](notes/cassels-uniform.md)
+- [Fixed-precision distribution on twists supported on three-cycle primes](notes/cassels-density.md)
+- [An auxiliary-free construction of the successive pairing law](notes/cassels-intrinsic.md)
+- [A common twisting parameter and several higher pairings](notes/cassels-joint.md)
+- [A comparison with the Selmer determinant through two further grades](notes/cassels-symbol.md)
+- [Combining the Selmer determinants for all three Frobenius types](notes/cassels-patch.md)
+- [A third power on the quadratic quotient](notes/quadratic-third-power.md)
+- [Checks of the integral fiber pairing and its first connecting map](notes/cassels-pairing-audit.md)
+
+## Twist averages and field tests
+
+- [A count over quadratic fields one level above the twist](notes/cassels-quadratic.md)
+- [Real twist weights and finite Selmer conditions to the right of the center](notes/cassels-mean.md)
+- [Completed derivatives in two twist averages](notes/cassels-boundary.md)
+- [A rank-one average with a quadratic Selmer denominator](notes/cassels-double-mean.md)
+- [A divisor-weighted twist sum with finite Selmer denominators](notes/cassels-divisors.md)
+- [The twist and its own quadratic field in one real average](notes/cassels-same-twist.md)
+- [A single twist limit testing both ranks, finiteness and the leading term](notes/cassels-rank-test.md)
+- [A finite count version using two fixed curves over quadratic fields](notes/cassels-field-test.md)
+- [Recovering the normalized count from one curve over four fields](notes/cassels-biquadratic.md)
+
+## Quadratic towers and explicit descents
+
+- [The trace kernel and its pairing over a quadratic extension](notes/cassels-tower.md)
+- [Many cyclic factors of exact order in quadratic towers](notes/cassels-staircase.md)
+- [A direct descent check with four rational two-torsion points](notes/cassels-congruent.md)
+- [The exact two-primary group in towers for the congruent number curve](notes/cassels-congruent-tower.md)
+- [Paired primes starting with the congruent number 5](notes/cassels-congruent-five.md)
+- [Rank two over the field of discriminant 42009](notes/cassels-congruent-analytic.md)
+- [Paired primes for a curve with full rational two-torsion](notes/cassels-full-two.md)
+- [A pair of order-four factors above a rank-two rational curve](notes/cassels-full-pair.md)
+- [The real coefficient over a quadratic field with an order-four pair](notes/cassels-full-analytic.md)
+- [From rounded odd-denominator periods to exact central values](notes/cassels-period-proof.md)
+- [An exact relative leading term with both orders two and four](notes/cassels-period-field.md)
+- [An odd relative factor over the field of discriminant 15121](notes/cassels-odd.md)
+- [Two independent classes at three for the twist at 15121](notes/cassels-three.md)
 
 ## Heegner points and determinants
 
