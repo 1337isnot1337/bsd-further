@@ -238,6 +238,18 @@ The first draft of a calculation may use different notation from its review. A l
 - [Recovering the base Fourier coefficients from the cutoff oscillations](notes/marked-jumps.md)
 - [When the prime logarithms vanish term by term](notes/marked-kernel.md)
 - [The mean of a multiplicative-prime correction on one fixed curve](notes/marked-fixed.md)
+- [Rational products for principal Hecke combinations of the CM divisors](notes/marked-norms.md)
+- [A uniform finite set of exceptional primes in the local comparison](notes/marked-exceptions.md)
+- [The local comparison at good primes](notes/marked-good.md)
+- [The division primes of exponent one](notes/marked-division.md)
+- [The prime ramified in the CM field](notes/marked-three-local.md)
+- [Scaling on the core of a division-prime cover](notes/marked-core.md)
+- [Vanishing of the split bad-prime symbols](notes/marked-split.md)
+- [A canonical-height series for the large inert prime powers](notes/marked-height-tail.md)
+- [The tower at the ramified prime in the height series](notes/marked-three-tower.md)
+- [A finite-group calculation for the nonsplit Cartan orders](notes/marked-cartan.md)
+- [Integral comparison of the two Cartan quotients in positive depth](notes/marked-cartan-integral.md)
+- [Removing all four exceptional towers from the real height formula](notes/marked-telescope.md)
 
 ## Twists and auxiliary fields
 
