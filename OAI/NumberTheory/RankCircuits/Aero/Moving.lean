@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Aero.Hub
+public import OAI.NumberTheory.RankCircuits.Aero.Raw
 public import OAI.NumberTheory.RankCircuits.Aero.Lift
 
 /-! # Convexity of inner costs -/
@@ -91,16 +92,3 @@ lemma couple (hx : x.Good) (hy : y.Good) (h : Mix t x y z) :
       ⟨by simpa using (d.gap_tendsto ht p h).mul_const (rangeLog f), .of_forall fun i => ?_⟩⟩
     rw [raw_record,raw_record,raw_record]
     exact convoy_stamp (d.lane ht i l r) f m
-
-
-include ht in
-lemma toll_convex (m : Mean (d.Rep S)) (hx : x.Valid) (hy : y.Valid) (h : Mix t x y z) :
-    d.toll m z ≤ (1-t)*d.toll m x + t*d.toll m y := by
-  obtain ⟨fee,hf⟩ := d.couple ht hx.good hy.good h
-  have hz := h.valid ht hx hy
-  refine ((d.quote_spot m hz).le' ((((d.quote_spot m hx).const_mul _).add
-    ((d.quote_spot m hy).const_mul _)).add (quote m fun p => (hf p).1)) ?_).trans_eq (add_zero _)
-  intro p
-  filter_upwards [(hf p).2] with i g
-  rw [← EReal.coe_le_coe_iff,d.spot_coe hz]
-  exact g.le _ (d.spot_coe hx i).ge (d.spot_coe hy i).ge

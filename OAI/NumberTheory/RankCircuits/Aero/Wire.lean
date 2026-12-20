@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Aero.Hub
+public import OAI.NumberTheory.RankCircuits.Aero.Raw
 public import OAI.NumberTheory.RankCircuits.Aero.Copy
 
 /-! # Wire routing -/
@@ -20,7 +20,7 @@ variable {S : Scene} {K L α β : Type} [Field K] [Field L]
 
 namespace Inner
 scoped instance decSite : DecidableEq S.Site := fun _ _ => Classical.propDecidable _
-variable (d : Inner K L) (m : Mean (d.Rep S))
+variable (d : Inner K L)
 
 section
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -43,21 +43,10 @@ end
 
 variable [Finite α] [Nonempty α]
 
-lemma toll_wire {I : Type} [Fintype I] [Nonempty I] (a : I → S.Site)
-    {w} (hw : Quote m (fun i => i.price.width (Finset.univ.image a)) w) :
-    d.toll m (∑ j, record (a j) (@id α)) = w * Real.log (Nat.card α) := by
-  refine (Quote.rate ?_)
-  refine (hw.mul_const _).congr (fun i => ?_)
-  simp only [spot,map_sum,raw_record,cost_stamps,EReal.toReal_coe]
-  exact congrArg (· * _) (d.width i (Finset.univ_nonempty.image a)).symm
-
-
-lemma toll_pair {p q : S.Site} {w} (h : Scene.Step p q w) :
-    d.toll m (record p (@id α) + record q id) = w * Real.log (Nat.card α) := by
-  let a (b : Bool) := if b then p else q
-  have hw : Quote m (fun i => i.price.width (Finset.univ.image a)) w := by
-    simpa [a,QPrice.dist] using step_quote m h
-  simpa [a] using d.toll_wire (α:=α) m a hw
+lemma raw_move (i : d.State S) (x : Config S K α) {B : Type} (f : α → B) (p q : S.Site) :
+    d.raw i (x + record q f) ≤ d.raw i (x + record p f) + coin (i.price.dist p q * rangeLog f) := by
+  rw [map_add,map_add,raw_record,raw_record,add_assoc,← d.dist_market]
+  exact add_le_add le_rfl (stamp_move ..)
 
 lemma raw_copy (i : d.State S) {x : Config S K α} {I : Type} (a : I → S.Site)
     {s r : Finset I} (hs : s.Nonempty) (hr : s ⊆ r)
@@ -74,26 +63,3 @@ lemma raw_copy (i : d.State S) {x : Config S K α} {I : Type} (a : I → S.Site)
     (Finset.image_subset_image hr) f))
   exact (stock_sum (fun _ _ => stock_stamp ..)).gather (fun _ hj =>
     Finset.single_le_sum (f:=fun k => stamp (d.market i) k f) (fun _ _ => (stock_stamp ..).pos) (Finset.mem_image_of_mem a hj))
-
-
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] (a : S.Apt E)
-
-lemma toll_diag {s : Finset (FloorSpace E)} (hs : s.Nonempty) :
-    d.toll m (∑ j ∈ s, record (a.site j) (@id α)) =
-      gwidth s * Real.log (Nat.card α) := by
-  have := hs.to_subtype
-  rw [← Finset.sum_coe_sort]
-  apply d.toll_wire
-  refine quote m (fun p => ?_)
-  rw [show Finset.univ.image (fun j : s => a.site j) = s.image a.site by ext; simp]
-  exact d.limit_width p a hs
-
-lemma toll_copy {x : Config S K α} (hx : x.Valid)
-    {s r : Finset (FloorSpace E)} (hs : s.Nonempty) (hr : s ⊆ r)
-    {B : Type} {f : α → B} (h : ∀ j ∈ s, x.Holds (a.site j) f) :
-    d.toll m (x + ∑ j ∈ r, record (a.site j) f)
-      ≤ d.toll m x + (gwidth r - gwidth s) * rangeLog f :=
-  d.toll_le_pay m (hx.add (by simp)) hx
-    (quote m fun p => ((d.limit_width p a (hs.mono hr)).sub (d.limit_width p a hs)).mul_const _)
-    (fun i => d.raw_copy i a.site hs hr h)

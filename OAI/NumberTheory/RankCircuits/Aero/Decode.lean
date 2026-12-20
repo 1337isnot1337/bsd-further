@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Loss
-public import OAI.NumberTheory.RankCircuits.Aero.Hub
+public import OAI.NumberTheory.RankCircuits.Aero.Raw
 
 /-! # Newton record recovery -/
 
@@ -121,29 +122,6 @@ lemma decode_lens (hz : 0 ≤ z.size) :
   dsimp [dust]
   exact Finset.single_le_sum (f:=fun a => |d.k * Real.log (d.v (delta (fun b : Set.range z.read => d.σ b.val) a))|)
     (fun _ _ => abs_nonneg _) (Finset.mem_univ a)
-
-variable (m : Mean (d.Rep S)) {x : Config S K α}
-
-lemma toll_decode (hx : x.Valid) (hz : 0 ≤ z.size) :
-    d.toll m (x + record (S.core z.plus) z.read) ≤ d.toll m (x + sensor z) + d.tollLoss z :=
-  d.toll_le_pay m hx.record (hx.add (good_sensor.mpr hz))
-    (quote m (d.spill_tendsto hz)) (fun i => by
-      rw [map_add,map_add,raw_record,raw_sensor,add_assoc]
-      exact add_le_add le_rfl (d.decode_lens i hz))
-
-lemma toll_encode (hx : x.Valid) (hz : 0 ≤ z.size) :
-    d.toll m (x + sensor z) ≤ d.toll m (x + record (S.core z.plus) z.read) := by
-  rw [← d.toll_held m hz holds_record.add_left,add_right_comm]
-  exact d.toll_mono m (hx.add (good_sensor.mpr hz)) good_record
-
-lemma toll_mask_zero (hx : x.Valid) (b f c) :
-    d.toll m (x + Config.mask b f c 0) = d.toll m (x + record (S.core c) f) := by
-  let z : Sensor K α := ⟨b,f,c,0⟩
-  have h : 0 ≤ z.size := le_rfl
-  have := d.toll_decode m hx h
-  rw [show d.tollLoss z = 0 from loss_zero _,add_zero] at this
-  simpa [z,Sensor.plus] using le_antisymm (d.toll_encode m hx h) this
-
 
 lemma decode_bit (hz : 0 ≤ z.size) (f : α → Bool)
     (he : z.read = fun i => if f i then 1 else 0) :
