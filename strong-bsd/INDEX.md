@@ -228,6 +228,16 @@ The first draft of a calculation may use different notation from its review. A l
 - [A direct summand in tensor comparisons of a marked elliptic curve](notes/marked-tensors.md)
 - [A cuspidal logarithmic expansion for the real rank-two coefficient](notes/marked-eisenstein.md)
 - [Degree-zero Green pairings in the logarithmic projection](notes/marked-green.md)
+- [The shifted sum in the Green pairing expansion](notes/marked-shifts.md)
+- [A range of unconditional cancellation for the shifted Green terms](notes/marked-dispersion.md)
+- [Transporting the divisor variance between two lengths](notes/marked-variance.md)
+- [Three smooth factors and the inert-prime sum](notes/marked-three.md)
+- [Separating the varying newforms in the Green series](notes/marked-spectrum.md)
+- [The individual prime logarithms in the varying-level series](notes/marked-local.md)
+- [The moving positive-definite counts and their prime cutoffs](notes/marked-moving.md)
+- [Recovering the base Fourier coefficients from the cutoff oscillations](notes/marked-jumps.md)
+- [When the prime logarithms vanish term by term](notes/marked-kernel.md)
+- [The mean of a multiplicative-prime correction on one fixed curve](notes/marked-fixed.md)
 
 ## Twists and auxiliary fields
 
