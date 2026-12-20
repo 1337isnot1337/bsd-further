@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.HeckeWeil.T.Cube.Base
 public import OAI.NumberTheory.HeckeWeil.T.Norm.Op
-public import OAI.NumberTheory.Transcendence.TensorRate.Basic
 public import OAI.NumberTheory.HeckeWeil.T.Width.Basic
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 public import OAI.NumberTheory.RankCircuits.QPrice.Direct

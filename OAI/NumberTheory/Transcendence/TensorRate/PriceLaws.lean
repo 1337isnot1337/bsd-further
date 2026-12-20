@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.Transcendence.TensorRate.Basic
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
 @[expose] public noncomputable section
@@ -52,14 +51,6 @@ lemma mul_le (x y) : p (x*y) ≤ p x + p y := by
   · simpa [hy] using p.nonneg x
   exact (p.mul hx hy).le
 
-@[simp] lemma pow (x) (n : ℕ) : p (x^n) = n * p x := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    by_cases h : x = 0
-    · simp [h]
-    rw [pow_succ, p.mul (pow_ne_zero _ h) h, ih, Nat.cast_succ, add_mul, one_mul]
-
 def d (a b : S) := p (Raw.edge K a b (Fin 2)).obj
 
 def width [Finite I] (g : I → S) := p (Raw.label K g (Fin 2)).obj
@@ -82,15 +73,5 @@ lemma edge [Finite X] [Nonempty X] (a b : S) :
   rfl
 
 end LabelPrice
-
-/-- Copy cost. -/
-class LabelCopyBound : Prop where
-  copy {K S X J A B : Type} [Field K] [Infinite K]
-    [Finite X] [Fintype J] [Nonempty J] [Finite A] [Finite B] [Nonempty A]
-    (p : LabelPrice K S)
-    (L : Layout S X) (t : J → X → K) (a : A → S) (b : B → S)
-    (read : ∀ i, Reads L t (a i)) :
-    p (stamp L t b).obj ≤ p (Raw.of L (∑ j, t j)).obj +
-      (p.width (Sum.elim a b) - p.width a) * bits J
 
 end OAI.NumberTheory.Transcendence.TensorRate

@@ -5,7 +5,7 @@ public import OAI.NumberTheory.Transcendence.TensorRate.Width
 public import OAI.NumberTheory.Transcendence.TensorRate.PriceLaws
 import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 import OAI.NumberTheory.Transcendence.TensorRate.Triangle
-import OAI.NumberTheory.Transcendence.TensorRate.LabelCopyBound
+import OAI.NumberTheory.Transcendence.TensorRate.Copy.LabelMask
 import OAI.NumberTheory.Transcendence.TensorRate.FlatDiagonal
 
 /-!
@@ -33,14 +33,6 @@ variable {K S I E : Type} [Field K]
 
 namespace WidthConvex
 
-/-- Expanding shared labels in coordinates. -/
-lemma shared_expansion (I X : Type) [Finite I] [Nonempty I] [Fintype X] [DecidableEq (I → X)] :
-    shared I X K = ∑ x, (fun y => if y = (fun _ => x) then 1 else 0) := by
-  let := Fintype.ofFinite I
-  let := Fintype.ofFinite (I → X)
-  funext y
-  simpa using Layout.sum_shared_mul (fun z => if y = z then (1 : K) else 0)
-
 /-- Evaluate via a map f (fixed through the application of flatDiagonalLaw). -/
 def wid (p : LabelPrice K S) (f : E → S) (s : Finset E) : ℝ :=
   p.width (fun i : s => f i)
@@ -60,46 +52,89 @@ lemma wid_mono (p : LabelPrice K S) (f : E → S) :
     Monotone (wid p f) := fun _ _ h =>
   p.width_mono (by rintro _ ⟨x,rfl⟩; exact ⟨⟨_,h x.property⟩,rfl⟩)
 
-/-- Copy a bit from sites A, charging the price increment from A∩B to B.
-`Reads` calculation via TensorClass.diag; cf. also Raw.label_pow.
--/
+lemma homogenize (c : ℝ) {x y : ℝ}
+    (h : ∀ ε : ℝ, 0 < ε → ∃ d : ℝ, ∀ n : ℕ, n*x ≤ n*(y+ε*c) + d) : x ≤ y := by
+  by_contra! hx
+  obtain ⟨ε,hε,e⟩ : ∃ ε : ℝ, 0 < ε ∧ ε*c < x-y := by
+    obtain ⟨ε,hε,e⟩ := exists_between (div_pos (sub_pos.mpr hx)
+      (show 0 < |c|+1 by positivity))
+    exact ⟨ε,hε,(mul_le_mul_of_nonneg_left
+      (show c ≤ |c|+1 by linarith only [le_abs_self c]) hε.le).trans_lt <|
+        (lt_div_iff₀ (by positivity)).mp e⟩
+  obtain ⟨d,hd⟩ := h ε hε
+  obtain ⟨n,hn⟩ := exists_nat_gt (d/(x-y-ε*c))
+  linarith only [(div_lt_iff₀ (by linarith only [e])).mp hn, hd n]
+
+open Copy.LabelMask
+
+/-- Copy a shared label from the intersection to B. Arbitrarily large labels
+let the additive cost of the mask disappear after normalization. -/
 lemma wid_submodular [Infinite K] (p : LabelPrice K S) (f : E → S) :
     IntersectingSubmodular (wid p f) := by
   intro A B hn
   let i : ↥(A ∩ B : Finset E) → E := Subtype.val
   let a : A → E := Subtype.val
   let b : B → E := Subtype.val
+  let ia (k : ↥(A ∩ B : Finset E)) : A := ⟨_,(Finset.mem_inter.mp k.property).1⟩
+  let c := Sum.elim a b
   have := hn.to_subtype
   have := (hn.mono Finset.inter_subset_left).to_subtype
-  let L := Layout.shared (f ∘ a) (Fin 2)
-  let t (j : Fin 2) (x : A → Fin 2) : K := if x = (fun _ => j) then 1 else 0
-  have read (k) : Reads L t ((f ∘ i) k) := by
-    intro j ℓ x y hx hy h
-    simp [t] at hx hy
-    subst x; subst y
-    exact h ⟨_,(Finset.mem_inter.mp k.property).1⟩ rfl
-  let c := Sum.elim a b
-  have stamp' : (stamp L t (f ∘ b)).obj = (Raw.label K (f ∘ c) (Fin 2)).obj := by
-    symm
-    rw [Raw.obj_eq]
-    refine .inl ⟨Equiv.sumArrowEquivProdArrow .., fun _ _ _ h =>
-      ⟨fun k => h (.inl k), fun k => h (.inr k)⟩, ?_⟩
-    intro x
-    simp only [Raw.label, stamp, Raw.of, shared_expansion, Finset.sum_apply]
-    apply Finset.sum_congr rfl
-    intro j _
-    simp only [tmul_apply, t, ite_mul, one_mul, zero_mul, ← ite_and]
-    simp [funext_iff]
-  let := LabelCopyBound.holds
-  have h := LabelCopyBound.copy p L t (f ∘ i) (f ∘ b) read
-
-  have join : Sum.elim (f ∘ i) (f ∘ b) = f ∘ Sum.elim i b := funext (by rintro (_|_) <;> rfl)
-  have range : Set.range (Sum.elim i b) = B := by simp [i,b]; exact fun _ h => h.2
-  rw [stamp', show ∑ j, t j = shared A (Fin 2) K from (shared_expansion ..).symm,
-    join, ← wid_eq p f _ range, bits_two, mul_one] at h
-  change p.width (f ∘ c) ≤ wid p f A + (wid p f B - wid p f (A ∩ B)) at h
+  let o : ↥(A ∩ B : Finset E) := Classical.ofNonempty
   rw [wid_eq p f c (by simp [c,a,b])]
-  linarith
+  apply homogenize (wid p f B)
+  intro ε hε
+  obtain ⟨d,hd⟩ := masks K (f ∘ i) (f ∘ b) hε
+  refine ⟨wid p f B*d, fun n => ?_⟩
+  let J := Fin n → Fin 2
+  obtain ⟨P,chk,hP⟩ := hd J
+  let s := B.image f
+  have hi (k) : (f ∘ i) k ∈ s := Finset.mem_image_of_mem f (Finset.mem_inter.mp k.property).2
+  have hb (k) : (f ∘ b) k ∈ s := Finset.mem_image_of_mem f k.property
+  have : Nonempty s := ⟨⟨_,hi o⟩⟩
+  have budget := hP.cost (sites_supp hi hb) p
+  have e : wid p f B = p.width (Subtype.val : s → S) := by
+    rw [wid_eq p f b (by simp [b])]
+    have eq : Set.range (f ∘ b) = Set.range (Subtype.val : s → S) := by
+      ext; simp [s,b,Set.range_comp]
+    exact le_antisymm (p.width_mono eq.le) (p.width_mono eq.ge)
+  rw [← e] at budget
+  let mask := Raw.of (sites (f ∘ i) (f ∘ b) J) (fun x => if P x then (1:K) else 0)
+  have get : ((Raw.label K (f ∘ a) J).obj * mask.obj).Res
+      ((Raw.label K (f ∘ c) J).obj * (Raw.label K (f ∘ i) J).obj) := by
+    let R := fun z : ((↥A ⊕ ↥B) → J) × (↥(A ∩ B : Finset E) → J) =>
+      (z.1 ∘ Sum.inl, fun k => z.1 (.inl (ia k)), z.1 ∘ Sum.inr, z.2)
+    change ((Layout.shared (f ∘ a) J).prod (sites (f ∘ i) (f ∘ b) J)).Res
+      (tmul (shared A J K) (fun x => if P x then (1:K) else 0))
+      ((Layout.shared (f ∘ c) J).prod (Layout.shared (f ∘ i) J))
+      (tmul (shared _ J K) (shared _ J K))
+    have hR : ((Layout.shared (f ∘ c) J).prod (Layout.shared (f ∘ i) J)).Local
+        ((Layout.shared (f ∘ a) J).prod (sites (f ∘ i) (f ∘ b) J)) R :=
+      fun _ _ _ h => ⟨fun k => h.1 (.inl k), fun k => h.1 (.inl (ia k)), fun k => h.1 (.inr k), h.2⟩
+    convert Layout.res_pull (tmul (shared A J K) (fun x => if P x then (1:K) else 0)) hR using 1
+    funext ⟨z,u⟩
+    simp only [tmul_apply, shared, R, Function.comp_apply, ite_mul, one_mul, zero_mul, ← ite_and]
+    congr 1
+    apply propext
+    have aux (h : ∀ k l : A, z (.inl k) = z (.inl l)) :
+        (fun k => z (.inl (ia k))) = fun _ => z (.inl (ia o)) := funext fun k => h _ _
+    constructor
+    · rintro ⟨hz, hu⟩
+      refine ⟨fun _ _ => hz _ _, ?_⟩
+      rw [aux (fun _ _ => hz _ _), chk]
+      exact ⟨fun _ => hz _ _, hu⟩
+    · rintro ⟨hz, hm⟩
+      rw [aux hz, chk] at hm
+      have hall (k) : z k = z (.inl (ia o)) := by
+        cases k with
+        | inl k => exact hz _ _
+        | inr k => exact hm.1 k
+      exact ⟨fun k l => (hall k).trans (hall l).symm, hm.2⟩
+  have pay := (p.res get).trans ((p.mul_le ..).trans (add_le_add le_rfl budget))
+  rw [p.mul (Raw.label_ne _ _ _) (Raw.label_ne _ _ _), p.label, p.label, p.label] at pay
+  have ej : bits J = n := by simp [J, bits_fun, bits_two]
+  rw [ej] at pay
+  change _ + wid p f _ * _ ≤ wid p f _ * _ + _ at pay
+  linarith only [pay]
 
 lemma width_pair (p : LabelPrice K S) (a b : S) : p.width (cond · a b) = p.d a b := by
   rw [p.d_symm,LabelPrice.d,Raw.edge_label,LabelPrice.width,
