@@ -343,6 +343,25 @@ For the two primitive derivative means use the same libraries as for the quartic
 
 The partial means lie in the intervals $`(15,16)`$ and $`(21,22)`$. The programs check finite arithmetic and bounds. They do not check the Gross–Zagier input or the Selmer theorems.
 
+### Rank seventeen
+
+The [degree-32 field](../notes/dyadic-rank-seventeen.md) uses an explicit point, eight height intervals, [447 residue fields](dyadic-rank-seventeen.txt) and a primitive derivative mean. Use Python 3.10 or newer with assertions enabled, a C++20 compiler and FLINT 3 with GMP and MPFR. The programs reuse the octic, quartic and degree-sixteen calculations in this directory.
+
+```bash
+(
+  set -e
+  build=$(mktemp -d)
+  trap 'rm -f "$build/mean" && rmdir "$build"' EXIT
+  python3 -B dyadic-rank-seventeen.py
+  g++ -std=c++20 -O3 -Wall -Wextra -Wpedantic \
+    -fsanitize=undefined -fno-sanitize-recover=all \
+    dyadic-rank-seventeen.cc -o "$build/mean" -lflint -lmpfr -lgmp
+  "$build/mean"
+)
+```
+
+The first program checks the field and point equations, the covolume interval, all 3,531 tests at 445 possible prime factors of the odd index and the two derivative tail bounds. It certifies each finite point count directly or by point orders and the Hasse interval. The second program encloses the partial mean strictly between 26 and 27 using 5,416 traces and 12,497 nonzero terms. The analytic and Selmer inputs remain separate.
+
 ### The supersingular graph and the height bounds
 
 Run from this directory with Python 3.10 or later and a C++17 compiler. Keep assertions enabled. For example, in Bash use
