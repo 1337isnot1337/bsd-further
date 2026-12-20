@@ -15,16 +15,7 @@ namespace OAI.NumberTheory.RankCircuits.HW
 open Filter
 open scoped Topology
 
-variable {E : WeierstrassCurve ℚ} {L L' : ℂ → ℂ}
-
-private theorem logDeriv_congr {z : ℂ} (h : L =ᶠ[𝓝 z] L') : logDeriv L z = logDeriv L' z := by
-  simp [logDeriv, h.deriv_eq, h.self_of_nhds]
-
-theorem halfOpen (c : ℝ) : IsOpen {s : ℂ | c < s.re} :=
-  isOpen_lt continuous_const Complex.continuous_re
-
-theorem halfConvex (c : ℝ) : Convex ℝ {s : ℂ | c < s.re} :=
-  convex_halfSpace_gt Complex.reCLM.isLinear c
+variable {E : WeierstrassCurve ℚ} {L : ℂ → ℂ}
 
 private theorem le_order_of_estimate {r a : ℕ} (h : IsLFunction E L) (ha : analyticOrderAt L 1 = a) :
     Estimate L r → r ≤ a := by
@@ -45,7 +36,8 @@ private theorem le_order_of_estimate {r a : ℕ} (h : IsLFunction E L) (ha : ana
     have hx0 : (x:ℂ) ≠ 0 := by exact_mod_cast (show 0 < x from hx).ne'
     have hpow : ((1+(x:ℂ))-1) ^ a ≠ 0 := by simpa using pow_ne_zero a hx0
     simp only [smul_eq_mul] at e
-    rw [logDeriv_congr e, logDeriv_fun_mul (f := fun z : ℂ => (z-1)^a) _ hpow n (by fun_prop) d.differentiableAt,
+    rw [(logDeriv_congr_nhds e).self_of_nhds,
+      logDeriv_fun_mul (f := fun z : ℂ => (z-1)^a) _ hpow n (by fun_prop) d.differentiableAt,
       logDeriv_fun_pow (by fun_prop)]
     simp [logDeriv]
     field_simp
@@ -66,10 +58,8 @@ theorem bounds_of_estimates (hL : IsLFunction E L)
   have nz := (h 0 (by simp)).1
   refine ⟨nz, ?_⟩
   have htop : analyticOrderAt L 1 ≠ ⊤ := by
-    intro ht
-    have e : L = fun _ => 0 := AnalyticOnNhd.eq_of_eventuallyEq (fun z _ => hL.1.analyticAt z)
-      (fun _ _ => analyticAt_const) (analyticOrderAt_eq_top.mp ht)
-    exact nz 2 (by norm_num) (by rw [e])
+    rw [ne_eq, AnalyticOnNhd.analyticOrderAt_eq_top_iff_eq_zero _ hL.1.analyticAt]
+    exact fun e => nz 2 (by norm_num) (congrFun e 2)
   obtain ⟨a,ha⟩ := ENat.ne_top_iff_exists.mp htop
   refine ⟨a, ha.symm, ?_⟩
   by_contra! hlt

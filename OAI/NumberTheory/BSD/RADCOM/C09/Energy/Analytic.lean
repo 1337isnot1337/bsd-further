@@ -134,26 +134,13 @@ open Complex
 
 def factor (c z : ℂ) : ℂ := exp (c*z) * Gamma z
 
-lemma gamma_diff {z : ℂ} (hz : 0 < z.re) : DifferentiableAt ℂ Gamma z := by
-  refine differentiableAt_Gamma z (fun m he => ?_)
-  rw [he, neg_re, natCast_re] at hz
-  exact (neg_nonpos.mpr (Nat.cast_nonneg m)).not_gt hz
-
-lemma factor_analytic (c : ℂ) : AnalyticOnNhd ℂ (factor c) {z | 0 < z.re} := by
-  refine DifferentiableOn.analyticOnNhd (fun z hz => ?_) (DirSeries.half_open _)
-  exact (DifferentiableAt.mul (by fun_prop) (gamma_diff hz)).differentiableWithinAt
-
-lemma factor_ne (c : ℂ) {z : ℂ} (hz : 0 < z.re) : factor c z ≠ 0 :=
-  mul_ne_zero (exp_ne_zero _) (Gamma_ne_zero_of_re_pos hz)
-
-lemma factor_log (c : ℂ) {z : ℂ} (hz : 0 < z.re) :
-    logDeriv (factor c) z = c + digamma z := by
-  have hd := ((hasDerivAt_id' z).const_mul c).cexp
-  unfold factor
-  erw [logDeriv_mul (f := fun x => exp (c*x)) z (exp_ne_zero _) (Gamma_ne_zero_of_re_pos hz)
-      hd.differentiableAt (gamma_diff hz),
-    logDeriv_apply, hd.deriv, mul_div_cancel_left₀ _ (exp_ne_zero _), mul_one,
-    digamma_def]
+lemma factor_jet (c : ℂ) {z : ℂ} (hz : 0 < z.re) :
+    Zeta.Jet (factor c) (c + digamma z) z := by
+  have hd := differentiableAt_Gamma z fun m e => by
+    rw [e, neg_re, natCast_re] at hz
+    exact (neg_nonpos.mpr (Nat.cast_nonneg m)).not_gt hz
+  exact (Zeta.Jet.of_exp (((hasDerivAt_id' z).const_mul c).congr_deriv (mul_one _))).mul
+    (Zeta.Jet.of_deriv hd.hasDerivAt (Gamma_ne_zero_of_re_pos hz))
 
 /-- Reflection and nonvanishing on the right locate every zero of this Mellin
 transform. Its gamma factor preserves the central order. -/
@@ -172,7 +159,7 @@ lemma complete {N : ℕ} [NeZero N] {f : CuspForm (CongruenceSubgroup.Gamma0 N) 
   have right {z : ℂ} (h : 1 < z.re) : completed f z ≠ 0 := by
     have hz : 0 < z.re := by linarith
     rw [(norm z hz).self_of_nhds]
-    exact mul_ne_zero (factor_ne c hz) (hn _ h)
+    exact mul_ne_zero (factor_jet c hz).nz (hn _ h)
   have zeros (z : ℂ) (h : completed f z = 0) : z.re = 1 := by
     rcases lt_trichotomy z.re 1 with hl|he|hr
     · exact (right (z := 2-z) (by simp; linarith) (by rw [hf, h, mul_zero])).elim
@@ -188,19 +175,19 @@ lemma complete {N : ℕ} [NeZero N] {f : CuspForm (CongruenceSubgroup.Gamma0 N) 
     rw [hf]
     rcases hw with rfl|rfl <;> simp
   · have hs : 0 < (1:ℂ).re := by simp
-    have ha := factor_analytic c 1 hs
+    have ha : AnalyticAt ℂ (factor c) 1 :=
+      DifferentiableOn.analyticOnNhd (fun _ h => (factor_jet c h).hd.differentiableAt.differentiableWithinAt)
+        (DirSeries.half_open 0) 1 hs
     change analyticOrderNatAt (completed f ∘ (fun s => s+1)) 0 = _
     rw [analyticOrderNatAt, analyticOrderAt_comp_of_deriv_ne_zero (by fun_prop) (by simp),
       zero_add, analyticOrderAt_congr (norm _ hs), analyticOrderAt_mul ha ((plain_diff hd).analyticAt 1),
-      ha.analyticOrderAt_eq_zero.mpr (factor_ne c hs), zero_add, ho, ENat.toNat_natCast]
+      ha.analyticOrderAt_eq_zero.mpr (factor_jet c hs).nz, zero_add, ho, ENat.toNat_natCast]
   have hz : 0 < ((s:ℂ)+1).re := by simp; linarith [hs.gt_one]
   obtain ⟨hn',hd'⟩ := ht s (by simpa using (by linarith [hs.gt_one] : (1:ℝ)/2 < s))
   have hdx : logDeriv (fun s => completed f (s+1)) s = c + digamma ((s:ℂ)+1) - T.tone s := by
-    rw [logDeriv_apply, deriv_comp_add_const, (norm _ hz).deriv_eq,
-      (norm _ hz).self_of_nhds, ← logDeriv_apply]
-    change logDeriv (fun z => factor c z * plain f z) _ = _
-    erw [logDeriv_mul _ (factor_ne c hz) hn'
-      (factor_analytic c _ hz).differentiableAt (plain_diff hd _), factor_log c hz, hd', sub_eq_add_neg]
+    have j := (factor_jet c hz).mul (Zeta.Jet.of_deriv (plain_diff hd _).hasDerivAt hn')
+    rw [logDeriv_apply, deriv_comp_add_const, ← logDeriv_apply,
+      (j.congr (norm _ hz)).logDeriv_eq, ← logDeriv_apply, hd', sub_eq_add_neg]
   rw [hdx, arch]
   simp
 

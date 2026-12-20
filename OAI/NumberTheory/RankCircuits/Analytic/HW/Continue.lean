@@ -20,23 +20,21 @@ private lemma continue_log {F G : ℂ → ℂ} (d : Differentiable ℂ F)
     (s : ℂ) (hs : 0 < s.re) : F s ≠ 0 ∧ logDeriv F s = G s := by
   let U := {z : ℂ | 0 < z.re}
   have hg : AnalyticOnNhd ℂ G U :=
-    DifferentiableOn.analyticOnNhd (fun z hz => (g z hz).differentiableWithinAt) (halfOpen _)
+    DifferentiableOn.analyticOnNhd (fun z hz => (g z hz).differentiableWithinAt) (half_open _)
   have eq : EqOn (deriv F) (G * F) U := by
     refine AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq
       (fun z _ => (d.analyticAt z).deriv) (fun z hz => (hg z hz).mul (d.analyticAt z))
-      (halfConvex 0).isPreconnected (show (1:ℂ) ∈ U by simp [U]) ?_
-    filter_upwards [(halfOpen (1/2)).mem_nhds (show 1/2 < (1:ℂ).re by norm_num)] with z hz
+      (half_conn 0) (show (1:ℂ) ∈ U by simp [U]) ?_
+    filter_upwards [(half_open (1/2)).mem_nhds (show 1/2 < (1:ℂ).re by norm_num)] with z hz
     exact (div_eq_iff (right z hz).1).mp (right z hz).2
   have n : F s ≠ 0 := by
     intro hz
     have ht : analyticOrderAt F s ≠ ⊤ := by
-      intro h
-      have e : F = fun _ => 0 := AnalyticOnNhd.eq_of_eventuallyEq
-        (fun z _ => d.analyticAt z) (fun _ _ => analyticAt_const) (analyticOrderAt_eq_top.mp h)
-      exact (right 1 (by norm_num)).1 (by rw [e])
+      rw [ne_eq, AnalyticOnNhd.analyticOrderAt_eq_top_iff_eq_zero _ d.analyticAt]
+      exact fun e => (right 1 (by norm_num)).1 (congrFun e 1)
     have h : analyticOrderAt (deriv F) s + 1 = analyticOrderAt F s := by
       simpa [hz] using (d.analyticAt s).analyticOrderAt_deriv_add_one
-    rw [analyticOrderAt_congr (eq.eventuallyEq_of_mem ((halfOpen _).mem_nhds hs)),
+    rw [analyticOrderAt_congr (eq.eventuallyEq_of_mem ((half_open _).mem_nhds hs)),
       analyticOrderAt_mul (hg s hs) (d.analyticAt s)] at h
     obtain ⟨k,hk⟩ := ENat.ne_top_iff_exists.mp ht
     rw [← hk] at h
