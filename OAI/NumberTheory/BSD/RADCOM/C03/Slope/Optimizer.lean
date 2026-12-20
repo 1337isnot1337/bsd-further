@@ -91,20 +91,6 @@ lemma RelativeLaw.opt_atTop (h : D.RelativeLaw) (hx : D.Reg x)
   rw [score] at k ⊢
   linear_combination k + h.tangent_of_opt hi (z i - 1)
 
-lemma RelativeLaw.opt_atBot (h : D.RelativeLaw) (hx : D.Reg x)
-    (up : ∀ ⦃y⦄, D.Reg y → y ≤ x) (tz : Tendsto z l atBot)
-    (hp : ∀ᶠ i in l, D.Opt (z i) (p i)) :
-    Tendsto p l (𝓝 x) := by
-  have tu : Tendsto (fun i ↦ z i + 1) l atBot := tendsto_atBot_add_const_right _ _ tz
-  rw [DistRank.tendsto_iff]
-  apply squeeze_zero' (Eventually.of_forall fun _ ↦ d1_nonneg ..) _
-    ((h.H_tail_atBot hx up).comp tu)
-  filter_upwards [hp] with i hi
-  rw [d1_of_le (up hi.1), Function.comp_apply]
-  have k := h.score_le_H (z i) hx
-  rw [score] at k ⊢
-  linear_combination k + h.tangent_of_opt hi (z i + 1)
-
 end Tail
 
 section
