@@ -37,6 +37,8 @@ build and an independent comparison. See [STATUS.md](STATUS.md) for the verifica
 Run `pre-commit run --all-files` and `scripts/lint-style.sh` as described in
 [CONTRIBUTING.md](CONTRIBUTING.md#pull-request-checks). Resolve failing formatting,
 style and import checks before merging. Review any new lint exception and its reason.
+Follow the [Lean layout guidance](CONTRIBUTING.md#lean-layout) for new code.
+If formatting changes a proof, restore the original and review the proof separately.
 These checks run on pull requests. Direct pushes remain available.
 
 Read the [technical debt summary](CONTRIBUTING.md#reviewing-technical-debt).
