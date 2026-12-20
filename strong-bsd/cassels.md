@@ -43,6 +43,18 @@ The [strict three-descent](notes/cassels-lines.md), [unit calculation](notes/cas
 
 Over $`K=\mathbb Q(\sqrt{-45363})`$ the [rank-four comparison](notes/cassels-four.md) gives two interpretations of the same six-dimensional two-Selmer space. On $`E/K`$ the rank is four. On $`A/K`$ it is zero and the proposed two-primary group is $`(\mathbb Z/4)^4`$. The odd-prime bound would give a full order of 2304 on $`A/K`$ and a relative factor of 144 for $`E`$ on passing from $`K`$ to $`K(\sqrt{15121})`$.
 
+## Cyclic extensions
+
+The [single-prime bound](notes/prime-selmer.md) uses a prime $`q\equiv1\pmod p`$ and a character of order $`p`$ to test the residual Selmer group of the original curve. A nonzero quadratic coefficient in the character sum is enough in rank two when the constant term vanishes and the linear term is zero modulo $`p`$. The [local correction](notes/prime-selmer-local.md) also treats unramified characters at a coefficient prime where the reduction has points of order $`p`$. The [integral field argument](notes/prime-selmer-fields.md) carries the same test through every layer of $`p`$-power degree at this conductor.
+
+For each of the 9,591 odd primes below 100,000 the [table](checks/prime-selmer.csv) gives an auxiliary prime and a nonzero quadratic coefficient. If the integral bound holds, the two-descent and these witnesses exclude every prime below 100,000 from the rational Tate–Shafarevich group. The bound gives no cutoff on possible larger prime divisors.
+
+The [eleven small fields](notes/prime-selmer-exact.md) have degrees 3, 5, 7, 9 and 11. Their exact period products give $`\mathcal B_F/\mathcal B_{\mathbb Q}=1`$. One two-descent uses an 18-column binary matrix because unit signatures have rank four in the degree-seven field of conductor 29. With the integral odd-prime argument, restriction would identify the entire Tate–Shafarevich groups in all eleven examples.
+
+The [cyclotomic calculation at three](notes/cassels-cyclotomic.md) works with the ramified character at the coefficient prime. It gives a proposed [group structure](notes/cassels-cyclotomic-groups.md) on the companion and a [four-twist comparison](notes/cassels-cyclotomic-four.md) after adjoining the two square roots. In the [first real cubic layer](notes/cassels-cyclotomic-cubic.md) the negative twist by three gains two points. The combined field has rank six from that layer on. The [two-descent](notes/cassels-cyclotomic-two.md) gives stability at two, with the starting layer depending on the twist.
+
+For the base curve the [first cubic layer](notes/cassels-cyclotomic-exact.md) has proposed relative factor one. The [degree-nine field](notes/cassels-cyclotomic-odd.md) has relative factor nine and a proposed additional group $`(\mathbb Z/3)^2`$. The same argument gives a rank-zero comparison with full order 11664 for the twist by 15121 over the real cubic field. These statements use the cohomology and period comparisons, whose proof status is recorded in the notes.
+
 ## What remains
 
 The [real interval calculation](notes/cassels-full-analytic.md) gives $`|B_{\mathbb Q}-1|<10^{-49}`$. Its integrality is unknown. Every equation in the table remains unchanged if all four leading terms are scaled by the same positive number. Certifying the central twist values therefore leaves an absolute comparison with the rational regulator and the odd part of the rational Tate–Shafarevich group.
