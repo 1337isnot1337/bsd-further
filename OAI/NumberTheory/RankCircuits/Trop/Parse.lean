@@ -28,18 +28,22 @@ structure Config where
   triggers : Bool := true
   maxRounds : Nat := 4
 
-def step? (cfg : Config) (e : Expr) : MetaM (Option Expr) := do
-  let f := e.getAppFn
-  match f with
+def stepHead? (zeta : Bool) (e : Expr) : MetaM (Option Expr) := do
+  match e.getAppFn with
   | .mdata _ g => return some (mkAppN g e.getAppArgs)
   | .letE _ _ val body _ => return some (mkAppN (body.instantiate1 val) e.getAppArgs)
   | .lam .. => return if e.isApp then some e.headBeta else none
   | .fvar id =>
-    if cfg.zetaDelta then
+    if zeta then
       if let some v := (← id.getDecl).value? then
         let v ← instantiateMVars v
         if !v.hasExprMVar then return some (mkAppN v e.getAppArgs)
     return none
+  | _ => return none
+
+def step? (cfg : Config) (e : Expr) : MetaM (Option Expr) := do
+  if let some r ← stepHead? cfg.zetaDelta e then return some r
+  match e.getAppFn with
   | .const n _ =>
     if [``Growth.Much, ``Growth.AlmostEq, ``Growth.AlmostLE, ``Ne].contains n ||
         (unfolds.getState (← getEnv)).contains n then
@@ -217,19 +221,31 @@ private def atomic (e : Expr) : M Var := do
   modify fun s => { s with atoms := s.atoms.insert key v }
   return v
 
-private def readNat? (e : Expr) : M (Option Nat) := do
+/-- Read a literal natural number without evaluating large closed expressions. -/
+def readNatLit? {m : Type → Type} [Monad m] [MonadLiftT MetaM m] (e : Expr)
+    (eq : Expr → Expr → m Bool := fun a b => liftM (withTransparency .default (isDefEq a b))) :
+    m (Option Nat) := do
   if e.isConstOf ``Nat.zero then return some 0
   let some n ← getNatValue? e | return none
-  if ← checkEq e (mkRawNatLit n) .default then return some n
+  if ← eq e (mkRawNatLit n) then return some n
   return none
 
-private def readInt? (e : Expr) : M (Option Int) := do
+/-- Read a literal integer without evaluating large closed expressions. -/
+def readIntLit? {m : Type → Type} [Monad m] [MonadLiftT MetaM m] (e : Expr)
+    (eq : Expr → Expr → m Bool := fun a b => liftM (withTransparency .default (isDefEq a b))) :
+    m (Option Int) := do
   let some n ← getIntValue? e | return none
   let ctor := match n with
     | .ofNat m => mkApp (mkConst ``Int.ofNat) (mkRawNatLit m)
     | .negSucc m => mkApp (mkConst ``Int.negSucc) (mkRawNatLit m)
-  if ← checkEq e ctor .default then return some n
+  if ← eq e ctor then return some n
   return none
+
+private def readNat? (e : Expr) : M (Option Nat) :=
+  readNatLit? e (checkEq · · .default)
+
+private def readInt? (e : Expr) : M (Option Int) :=
+  readIntLit? e (checkEq · · .default)
 
 def unaryOK (e : Expr) (op : Name) : M Bool := do checkEq e.appFn! (← fn op)
 def binaryOK (e : Expr) (op : Name) : M Bool := do checkEq e.appFn!.appFn! (← fn op)
@@ -363,7 +379,7 @@ private def parseScale (cb : Callbacks) (g : Expr) : M Scale := do
       return (← get).dag.p.unitScale
   input (Input.scaleFor (← parseK cb g))
 
-def propBin (e p q : Expr) (a b : Lit) (kind : Form) : Input.M Lit := do
+def propBin (e p q : Expr) (a b : Lit) (kind : Form) (choices := true) : Input.M Lit := do
   let c ← Input.atom e
   let rule n := mkApp2 (mkConst n) p q
   match kind with
@@ -371,24 +387,25 @@ def propBin (e p q : Expr) (a b : Lit) (kind : Form) : Input.M Lit := do
     Input.fact #[c] a (rule ``And.left)
     Input.fact #[c] b (rule ``And.right)
     Input.fact #[a,b] c (rule ``And.intro)
-    Input.choice c.flip #[a.flip,b.flip]
+    if choices then Input.choice c.flip #[a.flip,b.flip]
   | .or .. =>
     Input.fact #[a] c (rule ``Or.inl)
     Input.fact #[b] c (rule ``Or.inr)
     Input.fact #[c,a.flip] b (rule ``Op.orElim)
-    Input.choice c #[a,b]
+    if choices then Input.choice c #[a,b]
   | .imp .. =>
     Input.fact #[a.flip] c (rule ``Op.impLeft)
     Input.fact #[b] c (rule ``Op.impRight)
     Input.fact #[c,a] b (rule ``Op.impApp)
-    Input.choice c #[a.flip,b]
+    if choices then Input.choice c #[a.flip,b]
   | _ => -- iff
     Input.fact #[c,a] b (rule ``Iff.mp)
     Input.fact #[c,b] a (rule ``Iff.mpr)
     Input.fact #[a,b] c (rule ``Op.iffPos)
     Input.fact #[a.flip,b.flip] c (rule ``Op.iffNeg)
-    Input.choice c #[a,a.flip]
-    Input.choice c.flip #[a,a.flip]
+    if choices then
+      Input.choice c #[a,a.flip]
+      Input.choice c.flip #[a,a.flip]
   return c
 
 private def parseForm (cb : Callbacks) (recP : Expr → M Lit) (e : Expr) : M Lit := do

@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Mist.Lift
 public meta import OAI.NumberTheory.RankCircuits.Mist.Lower
 public meta import OAI.NumberTheory.RankCircuits.Mist.Trigger
-public meta import OAI.NumberTheory.RankCircuits.Trop.Canon
+public meta import OAI.NumberTheory.RankCircuits.Trop.Parse
 
-/-! Parser for mist. Also draws on patterns of Trop.Parse. -/
+/-! Parser for mist, reusing shared head-step, literal, and Boolean helpers from `Trop.Parse`. -/
 
 @[expose] public noncomputable def OAI.NumberTheory.RankCircuits.Mist.kit : OAI.NumberTheory.RankCircuits.Tropic.Kit := {K := ℝ}
 
@@ -57,21 +58,12 @@ private def atom (e : Expr) : M Var := do
   return x
 
 private def step? (e : Expr) (surface := true) : M (Option Expr) := do
-  match e.getAppFn with
-  | .mdata _ f => return some (mkAppN f e.getAppArgs)
-  | .lam .. => return if e.isApp then some e.headBeta else none
-  | .letE _ _ v b _ => return some (mkAppN (b.instantiate1 v) e.getAppArgs)
-  | .fvar id =>
-    if (← read).cfg.zeta then
-      if let some v := (← id.getDecl).value? then
-        let v ← instantiateMVars v
-        if !v.hasExprMVar then return some (mkAppN v e.getAppArgs)
-    return none
-  | .const n _ =>
-    if surface && (n == ``Ne || (← read).unfolds.contains n) then
-      withTransparency .all <| unfoldDefinition? e
-    else return none
-  | _ => return none
+  if let some r ← Parse.stepHead? (← read).cfg.zeta e then return some r
+  if surface then
+    if let .const n _ := e.getAppFn then
+      if n == ``Ne || (← read).unfolds.contains n then
+        return ← withTransparency .all <| unfoldDefinition? e
+  return none
 
 private partial def head (e : Expr) (surface := true) : M Expr := do
   Core.checkSystem "mist"
@@ -83,19 +75,10 @@ private def defeq (x y : Expr) : M Bool :=
   if x == y then pure true else withTransparency .instances (isDefEq x y)
 
 private def readNat (e : Expr) : M (Option Nat) := do
-  let e ← head e false
-  -- literals only (avoid running large closed expressions)
-  let some n := (e.rawNatLit? <|> e.nat?) | return none
-  return if ← isDefEq e (mkRawNatLit n) then some n else none
+  Parse.readNatLit? (← head e false)
 
 private def readInt (e : Expr) : M (Option Int) := do
-  let e ← head e false
-  let some n := e.int? | return none
-  let z := match n with
-    | .ofNat k => mkApp (mkConst ``Int.ofNat) (mkRawNatLit k)
-
-    | .negSucc k => mkApp (mkConst ``Int.negSucc) (mkRawNatLit k)
-  return if ← isDefEq e z then some n else none
+  Parse.readIntLit? (← head e false)
 
 private def onScalar (e : Expr) (k : Expr → M Var) : M Var := do
   let bin a b x y op := do
@@ -179,57 +162,25 @@ private def cmp (p type x y : Expr) (op : Kind) : M Lit := do
     if ← defeq type (mkConst ``Int) then return ← discreteCmp p x y false op
   opaqueProp p
 
-private inductive Bin where | and | or | imp | iff
-
-open Lower in
-private def logic (p x y : Expr) (op : Bin) (a b : Lit) : Lower.M Lit := do
-  let d ← Lower.atom p
-  let r n := mkApp2 (mkConst n) x y
-  match op with
-  | .and =>
-    fact #[a,b] d (r ``And.intro)
-    fact #[d] a (r ``And.left)
-    fact #[d] b (r ``And.right)
-  | .or =>
-    fact #[a] d (r ``Or.inl)
-    fact #[b] d (r ``Or.inr)
-    fact #[d,a.flip] b (r ``Op.orElim)
-
-  | .imp =>
-    fact #[a.flip] d (r ``Op.impLeft)
-    fact #[b] d (r ``Op.impRight)
-    fact #[d,a] b (r ``Op.impApp)
-  | .iff =>
-    fact #[d,a] b (r ``Iff.mp)
-    fact #[d,b] a (r ``Iff.mpr)
-    fact #[a,b] d (r ``Op.iffPos)
-    fact #[a.flip,b.flip] d (r ``Op.iffNeg)
-  return d
-
 private def onProp (p : Expr) (k : Expr → M Lit) : M Lit := do
-  let bin (x y : Expr) (op : Bin) := do putLower (logic p x y op (← k x) (← k y))
-  if let .forallE _ x y _ := p then
-    if !y.hasLooseBVars && (← isProp x) then return ← bin x y .imp
-  match_expr p with
-  | True =>
+  let kind ← Parse.form p
+  match kind with
+  | .tt =>
     let a ← opaqueProp p
     putLower (Lower.unit a (mkConst ``True.intro))
     return a
-  | False =>
+  | .ff =>
     let a ← opaqueProp p
     putLower (Lower.unit a.flip (lam #[p] (mkBVar 0)))
     return a
-  | Not x => putLower (Lower.connected p (← k x).flip (mkApp (mkConst ``Iff.refl) p))
-  | And x y => bin x y .and
-  | Or x y => bin x y .or
-  | Iff x y => bin x y .iff
-
-  | Eq t x y => cmp p t x y .eq
-  | LE.le t _ x y => cmp p t x y .le
-  | LT.lt t _ x y => cmp p t x y .lt
-  | GE.ge t _ x y => cmp p t y x .le
-  | GT.gt t _ x y => cmp p t y x .lt
-  | _ => opaqueProp p
+  | .un x => putLower (Lower.connected p (← k x).flip (mkApp (mkConst ``Iff.refl) p))
+  | .and x y | .or x y | .imp x y | .iff x y =>
+    putLower (Lower.input (Parse.propBin p x y (← k x) (← k y) kind false))
+  | .eq t x y => cmp p t x y .eq
+  | .order t strict flip _ x y =>
+    let op := if strict then .lt else .le
+    if flip then cmp p t y x op else cmp p t x y op
+  | .cmp .. | .atom => opaqueProp p
 
 private partial def proposition (p : Expr) : M Lit := do
   let p ← head p
