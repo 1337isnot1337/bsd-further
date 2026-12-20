@@ -1,10 +1,28 @@
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Table
+public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Defs
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Board
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Capacity
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Foundation
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Grow
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Parity
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Roll
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Seed
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Symmetry
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Table
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Warmup
+import OAI.NumberTheory.HeckeWeil.T.Proof
 
-namespace OAI.NumberTheory.BSD.RADCOM.TPM
+namespace OAI.NumberTheory.BSD.RADCOM
 
-public theorem assemble (h₁ : BoardTheorem) (h₂ : TableTheorem) : Theorem :=
+public theorem TPM.assemble (h₁ : TPM.BoardTheorem) (h₂ : TPM.TableTheorem) : TPM.Theorem :=
   ⟨h₁, h₂⟩
 
-end OAI.NumberTheory.BSD.RADCOM.TPM
+/-- Use the same deck and table existence theorems for both rank estimates. -/
+public theorem TPM.supply : TPM.Theorem :=
+  @TPM.assemble
+    (@TPM.board_done (@TPM.Seed.done (@HeckeWeil.T.API.toTargetAPI HeckeWeil.T.api))
+      (@TPM.grow (@TPM.foundation (@TPM.Shear.bonus TPM.Tile.capacity))) TPM.warmup
+      TPM.symmetrize TPM.parity) @TPM.table_done
+
+end OAI.NumberTheory.BSD.RADCOM

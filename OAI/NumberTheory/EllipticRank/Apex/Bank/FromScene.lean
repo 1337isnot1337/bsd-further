@@ -1,10 +1,9 @@
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Bank.API
-public import OAI.NumberTheory.RankCircuits.Scene.Prices
+public import OAI.NumberTheory.RankCircuits.PF.Menu
 import OAI.NumberTheory.EllipticRank.Apex.Bank.Earn
 import OAI.NumberTheory.EllipticRank.Apex.Burn.Hot
 import OAI.NumberTheory.RankCircuits.Aero.Result
-import OAI.NumberTheory.RankCircuits.PF
 
 public section
 set_option autoImplicit false
@@ -19,10 +18,9 @@ open Virtual Aero Aero.Inner
 variable {S : Scene}
 
 /-- Build costs with Bank arenas at every finite place. -/
-theorem from_scene (K : Type) [Field K] [NumberField K] (h : S.ModularPrices) :
+theorem from_formula {K : Type} [Field K] [NumberField K] (F : PF.Formula S K) :
     ∃ C : Config.Costs S K, ∀ (p : Nat.Primes) (v : FinEmb K p),
       ∃ R : Arena C v, Bank R := by
-  obtain ⟨F⟩ := PF.exists_formula h K
   let C := AeroCost.costs F
   refine ⟨C, fun p v => ?_⟩
   -- Aero.Inner.agree construction, retaining engine witness

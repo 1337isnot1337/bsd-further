@@ -74,16 +74,7 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Slice.Stage
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Transfer
 import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Proof
-import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Board
-import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Capacity
-import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Foundation
-import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Grow
-import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Parity
-import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Roll
-import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Seed
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Service
-import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Symmetry
-import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Warmup
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact.Representation
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Preserve
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxProvider
@@ -800,10 +791,7 @@ theorem Join.CT.TradeAPI : CT.TradeAPI :=
 
 theorem Join.CT.ArithmeticAPI : CT.ArithmeticAPI :=
   @CT.arithmeticAPI
-    (@TPM.assemble
-       (@TPM.board_done (@TPM.Seed.done (@HeckeWeil.T.API.toTargetAPI HeckeWeil.T.api))
-          (@TPM.grow (@TPM.foundation (@TPM.Shear.bonus TPM.Tile.capacity))) TPM.warmup
-          TPM.symmetrize TPM.parity) @TPM.table_done)
+    TPM.supply
     (@TPM.LandingProof.provide Join.HW.T.ScoreAPI) Stamp.coldTransfer Join.Rostrum.MarketTheorem
     (@CT.Deliver.delivery Join.HW.T.ScoreAPI Join.CT.TradeAPI Charge.charge
        (@Stamp.ticketRegularity Join.HW.T.ScoreAPI Join.HW.T.WidthAPI Join.HW.T.GetsAPI))

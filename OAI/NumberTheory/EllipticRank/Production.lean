@@ -5,7 +5,7 @@ public import OAI.NumberTheory.EllipticRank.Desk.Luxury
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
 
 import OAI.NumberTheory.EllipticRank.Apex.Hospitality
-import OAI.NumberTheory.EllipticRank.Star.Main
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Service
 import OAI.NumberTheory.EllipticRank.Ambient.Fees
 import OAI.NumberTheory.EllipticRank.Ambient.Perform
 import OAI.NumberTheory.EllipticRank.Particle.Ready
@@ -29,7 +29,7 @@ public theorem production (lux : Desk.Luxury) : Zeta.RH ℚ ∧ Desk.Arranges :=
   have := Spectrum.wapi_of_prism
 
   -- Prices to tensor geometry, inventory and uniform fees
-  have host := Apex.hospitality Star.star_done
+  have host := Apex.hospitality BSD.RADCOM.TPM.supply
   have gate := Gate.fullAudience
   obtain ⟨fees,rh⟩ := Casting.fees host
 

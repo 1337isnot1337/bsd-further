@@ -6,6 +6,8 @@ set -euo pipefail
 src=${1:?pass the original lean source directory}
 join=OAI/NumberTheory/BSD/RADCOM/Join
 new=$join/Part24.lean
+# Inline the common board and table argument in the new proof terms.
+service=OAI/NumberTheory/BSD/RADCOM/C02/TPM/Service.lean
 work=$(mktemp -d "${TMPDIR:-.}/join-check-XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 export LEAN_PATH="$(realpath "$work"):${LEAN_PATH:-}"
@@ -29,13 +31,25 @@ case "${2:-}" in
     ;;
   '')
     sed '/^\/-!/,$d' "$new" > "$work/Compare.lean"
+    grep '^import ' "$service" >> "$work/Compare.lean"
     ;;
   *) echo 'unknown option' >&2; exit 2 ;;
 esac
 {
   echo 'import Lean'
   sed 's/^public theorem/theorem/;s/OAI.NumberTheory.BSD.RADCOM.Join\./OAI.NumberTheory.BSD.RADCOM.OldJoin./g' "$work/original"
-  sed -n '/^\/-!/,$p' "$new"
+  awk '
+    NR==FNR {
+      if (/^public theorem TPM.supply /) take=1
+      else if (take && !NF) take=0
+      else if (take) body=body "    " $0 "\n"
+      next
+    }
+    /^\/-!/ { emit=1 }
+    emit && /^ +TPM[.]supply$/ { printf "    (\n%s    )\n", body; n++; next }
+    emit { print }
+    END { if (n!=1 || !body) exit 1 }
+  ' "$service" "$new"
   n=$(grep -Ec '^(public )?theorem ' "$new")
   sed "s/NUMBER_REDUCED/$n/" tools/join_compare.lean.in
 } >> "$work/Compare.lean"

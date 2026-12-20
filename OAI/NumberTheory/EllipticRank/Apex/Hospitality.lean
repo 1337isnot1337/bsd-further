@@ -1,6 +1,7 @@
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Host
-public import OAI.NumberTheory.EllipticRank.Star.Spec
+public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Defs
+import OAI.NumberTheory.RankCircuits.Sharp.Protocols.IField
 import OAI.NumberTheory.EllipticRank.Apex.Leak.Spirit
 import OAI.NumberTheory.EllipticRank.Apex.Relay.Call
 import OAI.NumberTheory.EllipticRank.Apex.Bank.FromScene
@@ -14,25 +15,24 @@ namespace OAI.NumberTheory.EllipticRank.Apex
 
 open OAI.NumberTheory.RankCircuits Spectrum
 
-private def chart (ι : Type) [Fintype ι] : Wind.Chart Star.scene ι :=
-  ⟨_,Star.flat_chart ((Fintype.equivFin ι).toEmbedding.trans
-    ⟨Fin.val, Fin.val_injective⟩)
-    (r := fun _ => 0) (s := fun _ => 1) (fun _ => show (0 : Star.Ray) ≠ 1 by decide)⟩
-
 /-- Supplies one host (costs, desk, etc.) with activation in every
 normalization. The main Apex deliverable; uses arenas over two. -/
-theorem hospitality [WAPI] (h : Star.Goal) : Casting.Hospitality := by
-  intro K _ _ _ _ d
-  obtain ⟨C,f⟩ := from_scene K h
+theorem hospitality [WAPI] (h : BSD.RADCOM.TPM.Theorem) : Casting.Hospitality := by
+  intro K _ _ _ hi d
+  have := Sharp.Protocols.tc_of_i hi
+  obtain ⟨D, boards⟩ := h.1 (EuclideanSpace ℝ (Housing.Axis d))
+  obtain ⟨B⟩ := boards K
+  obtain ⟨T⟩ := h.2 B (Ultrafilter.of Filter.atTop) (Ultrafilter.of_le _)
+  obtain ⟨C,f⟩ := from_formula T.formula
   choose R bank using f
   obtain ⟨k,⟨e⟩⟩ := DeskTheory.Proof.exists_estate (C := C) R
   let v : FinEmb K Beacon.two := Classical.ofNonempty
   exact ⟨{
-    scene := Star.scene
+    scene := D.S
     costs := C
     desk := k
-    chart := chart _
-    tripods := Star.tripods
+    chart := D.a
+    tripods := D.tripods
     estate := e
     spirit := fun _ _ => by
       apply Call.spirit
