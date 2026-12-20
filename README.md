@@ -1,6 +1,6 @@
 # bsd-further
 
-This project shortens OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ. The current source uses **139,741 fewer lines (6.69%)** across the full import graph. The goal is a 90% reduction.
+Our rewrite of OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ uses **541 fewer project modules**. We aim to shorten the proof by 90% through simpler arguments.
 
 **Verification is incomplete.** Several new arguments have passed Lean. The full proof and the independent comparator still need a complete replay. See [the checks and their scope](STATUS.md).
 
@@ -9,7 +9,7 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 14,154 | 1,949,227 |
+| bsd-further | 14,153 | 1,949,140 |
 
 Both counts start at the solution and include every local module it imports, directly or indirectly. They include comments and blank lines. Mathlib and the test suite are outside both counts.
 
