@@ -49,14 +49,15 @@ python3 -B selmer-recovery-check.py
 
 [The rank-two calculation](../notes/selmer-triangle.md) uses two levels of checks. From this directory run `python3 -B triangle-arithmetic.py` for the short test. It uses only the standard library in Python 3.10 or later, with assertions enabled. It verifies the cubic relation, the local bits, the auxiliary point, the small height search and rational error bounds for the two recorded integer sums. It uses the recorded bounds for the real period.
 
-For the second arithmetic proof, run the two independent finite checks with Python 3.10 or later.
+For the second arithmetic proof, run the following finite checks with Python 3.10 or later.
 
 ```sh
+python3 -B triangle-small.py
 python3 -B triangle-descent.py
 python3 -B triangle-pairing.py
 ```
 
-[The ideal calculation](triangle-descent.py) bounds the class group modulo doubles by 1,789 independent relations among 1,792 generators. [The pairing check](triangle-pairing.py) tests independence at seven and the additive reductions of fourteen translated sections. These are the finite parts of the [cubic descent](../notes/triangle-descent.md) and [pairing computation](../notes/triangle-pairing.md).
+[The short induction](triangle-small.py) expresses each degree-one prime above seven in terms of smaller primes, through the Minkowski bound. [The ideal calculation](triangle-descent.py) bounds the class group modulo doubles by 1,789 independent relations among 1,792 generators. [The pairing check](triangle-pairing.py) tests independence at seven and the additive reductions of fourteen translated sections. These are the finite parts of the [cubic descent](../notes/triangle-descent.md) and [pairing computation](../notes/triangle-pairing.md).
 
 To generate the sums and the real interval, use cypari2 with PARI, a 64-bit GNU C++20 compiler with 128-bit integers, FLINT 3 and GMP. The prime traces require the most time. The auxiliary binary file takes about 62 MiB and the main array takes about 1.12 GiB. The following commands use a new temporary directory and leave the output there.
 

@@ -36,7 +36,13 @@ Work in the class group modulo doubles. The following rows are relations on thes
 ```
 of $`a-b\theta`$. Use it only when all factors are at most 16000. At each factor $`p`$, the exponent is assigned to the single column $`(p,a/b\bmod p)`$. Indeed $`p\nmid b`$, and a prime ideal dividing the element must have $`\theta\equiv a/b`$. Monogeneity gives residue degree one. Thus the ideal exponent equals the norm exponent even at ramified primes.
 
-The finite computation [`triangle-descent.py`](../checks/triangle-descent.py) uses a sieve for $`b=1,\ -80000\le a\le80000`$. For each nonpivot column $`(p,r)`$ with $`p>7`$, it then tries $`1\le b\le127`$ with $`a`$ the least absolute residue of $`br\bmod p`$. The extra row is retained if the norm factors through $`p`$ and the column is its highest set bit. Columns are ordered first by prime, then by root.
+**Eliminating one prime at a time.** For each of the 1786 pairs $`(p,r)`$ with $`7<p\le16000`$ and $`f(r)=0\bmod p`$, one of the thirty choices
+```math
+1\le b\le6,\qquad a=(br\bmod p)+kp,\qquad -3\le k\le1
+```
+has $`\gcd(a,b)=1`$, odd norm valuation at $`p`$, and all other prime factors of the norm strictly below $`p`$. The residue is taken between zero and $`p-1`$. The check [`triangle-small.py`](../checks/triangle-small.py) verifies this by direct trial division. Thus the class of $`(p,\theta-r)`$ modulo doubles is a sum of classes over smaller primes. At $`2,3,5,7`$ the root sets are $`\{0\},\{0,1\},\varnothing,\{2,3,4\}`$ respectively. The simple root at three is zero. The rational prime relations therefore leave at most three generators. This is already enough for the upper bound.
+
+**Independent matrix check.** The finite computation [`triangle-descent.py`](../checks/triangle-descent.py) uses a sieve for $`b=1,\ -80000\le a\le80000`$. For each nonpivot column $`(p,r)`$ with $`p>7`$, it then tries $`1\le b\le127`$ with $`a`$ the least absolute residue of $`br\bmod p`$. The extra row is retained if the norm factors through $`p`$ and the column is its highest set bit. Columns are ordered first by prime, then by root.
 
 | Step | Rows added | Rank after elimination |
 | --- | ---: | ---: |
