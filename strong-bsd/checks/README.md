@@ -45,6 +45,44 @@ python3 -B selmer-recovery-check.py
 
 [The calculation](descent-radii.cc) prints enclosures for the periods, regulators, leading coefficients and both ratios. For 389 and 5077 it reports `both absolute errors below 10^-90`. The interpretation requires the point bases and bounds discussed in [the descent note](../notes/descent-radii.md).
 
+## Pairings, descents and periods
+
+Run the examples from this directory. The Python scripts use the standard library and require assertions to be enabled. Several of them import a neighboring script. The C++ models test finite algebra. The proof that a chosen model describes a Selmer complex is a separate question.
+
+```bash
+set -e
+build=$(mktemp -d)
+for name in higher patch quadratic uniform
+do
+    g++ -std=c++20 -O3 -Wall -Wextra "cassels-$name-check.cc" -o "$build/$name"
+    "$build/$name"
+done
+for name in biquadratic-check tower-check congruent congruent-tower congruent-five full-two full-pair period-field odd
+do
+    python3 -B "cassels-$name.py"
+done
+python3 -B quadratic-third-check.py
+gp -fq -s 200000000 cassels-three.gp
+```
+
+The last program should print `Both certificates passed`. It checks the two octic fields, the cubic identities, valuations and local tests used in [the three-descent](../notes/cassels-three.md). It makes no assertion about the order of the full three-primary group.
+
+The following commands continue in the same shell. They use FLINT with Arb, GMP and MPFR. They regenerate the period table in the temporary directory and compare it with the retained table before the longer integer path sums. Run the last command from this directory so it can open [the table](cassels-period-table.txt).
+
+```bash
+for name in congruent-analytic full-analytic
+do
+    g++ -std=c++20 -O3 -Wall -Wextra "cassels-$name.cc" -o "$build/$name" -lflint -lgmp -lmpfr
+done
+"$build/congruent-analytic"
+"$build/full-analytic" --table "$build/edges.txt"
+cmp "$build/edges.txt" cassels-period-table.txt
+g++ -std=c++20 -O3 -Wall -Wextra cassels-period-path.cc -o "$build/paths"
+"$build/paths" 4822161 86367369 15121
+```
+
+See the [period argument and its hypotheses](../cassels.md) for the meaning of the final three integers. The path count for 86367369 exceeds 1.8 billion on the half list. The original table contains 13,824 entries.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.
