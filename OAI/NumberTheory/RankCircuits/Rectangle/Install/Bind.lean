@@ -1,4 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
+/- Changed for OAI.NumberTheory.EllipticRank: install on a fair Boat. -/
+/- Changed for OAI.NumberTheory.EllipticRank: geometric layer Station→Params -/
+/- Changed for OAI.NumberTheory.EllipticRank: fair boat, sparse, mass scaling -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Wide
@@ -251,14 +254,13 @@ variable {k₀ : StationField} {p : Nat.Primes} {n : ℕ} {b : ℝ}
 namespace Atlas
 variable (A : Atlas k₀ p n b)
 
-lemma spring_chip (s : Stamp) (q : ℕ)
-    (e : (s.notch n q).m n = min (s.m n) (max q 1)) (c : A.Chip) :
+lemma spring_chip (s : Stamp) (q : ℕ) (c : A.Chip) :
     (c.room (s.notch n q)).ghost = (c.room s).spring q := by
   rw [Cabin.ghost,Cabin.code,Cabin.spring]
   have j : (c.room (s.notch n q)).j = (c.room s).j := rfl
   rw [j]
   by_cases l : c.Lit s
-  · rw [Chip.room_on (s := s.notch n q) l,e,Chip.room_on l]
+  · rw [Chip.room_on (s := s.notch n q) l, Stamp.notch_m, Chip.room_on l]
   · rw [Chip.room_off (s := s.notch n q) l,Chip.room_off l,Nat.zero_min]
 
 def trim {I J : Type} [Fintype I] (s : Stamp) (f : J → Gal(k₀.K/ℚ) → k₀.K)
@@ -301,11 +303,10 @@ lemma boost_ghost {A B h} (uh : z.HasOrder A B l k h) (s) {r}
     (z.nib (z.fromInt A) * (z.trim s p f l k * (r * z.nib (z.fromInt B)))).Sends
       (z.ghost (z.notch s q)) (z.ghost (z.notch s (q + h))) := by
   rw [← Rod.pull_iff]
-  have m := z.notch_m s
-  astd with u uh w m
+  astd with u uh w
   intro c
   change lanes _ (c.room _).ghost ≤ (lanes _ (c.room _).ghost).comap _
-  rw [Atlas.spring_chip _ _ _ (m _),Atlas.spring_chip _ _ _ (m _)]
+  rw [Atlas.spring_chip, Atlas.spring_chip]
   exact Cabin.boost_ghost _ uh u q (w c)
 
 end Params
@@ -346,12 +347,10 @@ lemma bij_trim : (z.sail s s p .sep .sep (z.trim s p f l k)).Bijective := by
   have g := z.plot_trim f l k hp hs
   have h := z.plot_trim f l (z.antiskew k) hp hs
   have m := (z.model_hull hp hs z.valid_sep).idPlot
+  -- The source and target are the same hull, so a right inverse suffices.
   have c := (g.comp h).eq m (z.trim_cancel ..)
-  have e := z.trim_cancel f l (z.antiskew k) s p
-  rw [show z.antiskew (z.antiskew k) = k by standardize; simp] at e
-  apply Hom.bijective_of_inverse (z.sail s s p .sep .sep (z.trim s p f l (z.antiskew k)))
-  · intro; rw [← Hom.comp_apply,(h.comp g).eq m e,Hom.id_apply]
-  · intro; rw [← Hom.comp_apply,c,Hom.id_apply]
+  exact Hom.Surjective.bijective (fun _ y =>
+    ⟨z.sail s s p .sep .sep (z.trim s p f l (z.antiskew k)) y, by simpa using Hom.congr c y⟩) le_rfl
 
 end
 

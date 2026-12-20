@@ -1,4 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
+/- Changed for OAI.NumberTheory.EllipticRank: geometric layer. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Rectangle.Dock.Berth
@@ -47,7 +48,7 @@ lemma fee_P : StepCost P.pp X.lat
 lemma link_rack (i) : Linked X.lat (X.rack i) := by
   have h : Linked X.lat X.sep := P.linked_sep ..
   have g := ((X.fee_P.of_link h).pow X.m).1
-  have k : P.pp ^ X.m ◉ X.ratio ≤ X.sep := P.ratio_clear ..
+  have k := P.ratio_clear X.j X.m
   have t := (g.sub le_rfl (P.pp_le _ _) (shift_mono _ (P.sep_ratio ..)) k).shift (P.pp ^ X.m)⁻¹
   rw [shift_inv,shift_inv] at t
   rw [rack]
