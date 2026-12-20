@@ -45,6 +45,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Finite height inequality, f7892cbf | 14,082 | 1,939,110 | 74,201,713 | 149,858 (7.17%) |
 | Fixed coordinates, 99a584db | 14,071 | 1,934,204 | 74,013,868 | 154,764 (7.41%) |
 | Analytic limits, 1c530da1 | 14,071 | 1,934,049 | 74,006,336 | 154,919 (7.42%) |
+| Pullback of scores, e4f1318b | 14,071 | 1,933,988 | 74,002,329 | 154,980 (7.42%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -108,6 +109,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * Both pricing arguments now use a finite height inequality directly. A combined Lean test checked Anchor.balance, Barrier.obstruction and Seed.done with the existing width bounds supplied as hypotheses. All three used only the permitted axioms. The production imports and remaining consumers still need verification.
 * A dual basis replaces the general construction of frames on covers. The contributor compiled the new theorem and its full caller MCurveGalois with cached dependencies. The theorem uses only the three permitted axioms.
 * Only the weighted prime estimate and the locally uniform limit are needed. The contributor compiled both edited modules and their two direct callers against cached dependencies.
+* The contributor compiled both score and width interfaces and checked the four proof bodies together with their dependencies. The pullback theorem used only the three permitted axioms. The previous reductions also passed full module checks for Triangle, FlatLaw and Convert before the score update.
 
 ## Reproduction
 
