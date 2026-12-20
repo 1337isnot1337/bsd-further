@@ -315,6 +315,22 @@ Use Python 3 with assertions enabled. The four-coordinate and spectral mean test
 )
 ```
 
+## Counting points and quadratic phases
+
+Run these checks with Python 3.10 or later, assertions enabled, from this directory.
+
+```sh
+(
+  set -e
+  for name in circle-389 circle-local circle-sieve circle-density circle-intercept spectrum-interval
+  do
+    python3 -B "$name.py"
+  done
+)
+```
+
+[The real calculation](circle-389.py) uses integer enclosures for the completed function near its center and rational Bernstein coefficients for the real modular arc. [The local calculation](circle-local.py) checks complete sums and successive lattice minima. [The sieve](circle-sieve.py) tests local projections and shifts. Keep [the integral slope test](circle-intercept.py) next to [the order coefficients](circle-density.py). The latter includes floating-point reflection tests alongside exact identities. [The spectrum check](spectrum-interval.py) tests rational matrices and the endpoint formulas. For the two limits, their different normalizations and the open question see [the notes](../INDEX.md#counting-points-and-quadratic-phases).
+
 ## Quadratic twists and point lattices
 
 The [twist calculations](../INDEX.md#angular-measures-and-quadratic-characters) and [field comparisons](../INDEX.md#point-lattices-over-multiquadratic-fields) use the Python standard library. Run in this directory with assertions enabled.
