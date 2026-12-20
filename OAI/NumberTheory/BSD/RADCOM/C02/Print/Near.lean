@@ -294,7 +294,7 @@ theorem concat {g : J → Slip K A} (hy : Near S.u y) (h : ∀ j, Before S (g j)
   refine .of_pouch fun ε hε => ?_
   filter_upwards [hy.in_pouch, eventually_all.mpr (fun j => (h j).in_pouch (half_pos hε)),
     hs.in_pouch, loss_pouch S (Real.log (Nat.card J)) hε] with _ a b c d
-  exact (Gen.Gets.fork a b c).mono d
+  exact (Gen.Gets.fork (S.na _) a b c).mono d
 
 omit [Finite J] in
 theorem of_sum [Fintype J] (hx : Near S.u x) (hy : Near S.u y)
@@ -305,7 +305,7 @@ theorem of_sum [Fintype J] (hx : Near S.u x) (hy : Near S.u y)
   filter_upwards [hx.in_pouch, hy.in_pouch, pouch_lift he,
     eventually_all.mpr (fun j => (h j).in_pouch (half_pos hε)),
     loss_pouch S (Real.log (Nat.card J)) hε] with _ a b c d e
-  exact (Gen.Gets.of_sum a b _ c d).mono e
+  exact (Gen.Gets.of_sum (S.na _) a b _ c d).mono e
 
 end Printer.Before
 end OAI.NumberTheory.BSD.RADCOM.Print
