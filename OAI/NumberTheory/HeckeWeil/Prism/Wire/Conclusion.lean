@@ -19,7 +19,7 @@ lemma universal_nonneg : 0 ≤ universal := by
   unfold universal
   linarith [readingC_nonneg, moment_nonneg]
 
-variable [WidthRules] [SaleAPI] [Price.ScoreRules] [Law.VolRules]
+variable [WidthRules] [Price.ScoreRules] [Law.VolRules]
 variable (P : Price Site (Tariff.cold ℚ))
 
 lemma wire_pair (pos : 0 < v.W) {x y : Plane} (hx : v.Covers x) (hy : v.Covers y) :

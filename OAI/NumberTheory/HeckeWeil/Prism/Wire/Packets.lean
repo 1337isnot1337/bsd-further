@@ -10,6 +10,7 @@ set_option backward.isDefEq.respectTransparency false
 
 namespace OAI.NumberTheory.HeckeWeil.Prism.Wire.Studio
 
+open SaleProof
 open T OAI.NumberTheory.Transcendence.Tensor
 
 variable {R : Type} [Fintype R]
@@ -256,7 +257,7 @@ lemma Cne : v.C.Nonempty := ⟨_, v.zero⟩
 /-- Message GHZ. -/
 @[reducible] def postage (B b) := ghz ℚ v.Cne (bill (R := R) B b)
 
-variable [SaleAPI] (P : Price Site (Tariff.cold ℚ))
+variable [Price.ScoreRules] (P : Price Site (Tariff.cold ℚ))
 
 lemma reels_sale : sale P (reels (R := R) x J t) = sale P (tape (R := R) x J t) :=
   sale_congr P play play_surj (fun _ _ _ => Iff.rfl) (fun _ => rfl) (fun _ => rfl)
@@ -280,7 +281,7 @@ lemma tape_le (hx : v.Covers x) (B b) :
   · exact fun _ _ h => let ⟨_, e, f⟩ := h 0 v.zero; (v.duplex_msg e).trans f
   · rw [← v.account, bill_neg, neg_add_cancel_right]; exact le_rfl
 
-variable [Nonempty R] [Price.ScoreRules]
+variable [Nonempty R]
 
 lemma duplex_mass (hx : v.Covers x) (pos : 0 < v.w J) :
     mass (v.w J) (sale P (v.duplex x J t k)) =

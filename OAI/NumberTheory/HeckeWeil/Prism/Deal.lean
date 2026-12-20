@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.Prism.Trace
+public import OAI.NumberTheory.HeckeWeil.Prism.Mux
 public import OAI.NumberTheory.HeckeWeil.Prism.Sale.Soft
 public import OAI.NumberTheory.HeckeWeil.T.FeeAPI
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
@@ -27,7 +27,7 @@ def seat (r : ℝ) (g : Gen K R) : Feat (R → K) :=
 /-- Include row query. -/
 @[reducible]
 def stub (r : ℝ) (g : Gen K R) (J : ℝ) (u : R → ℝ := 0) : Feat K :=
-  (podium K J u).onF (seat r g)
+  (Feature.atom (hub J) u id).both (seat r g) fun i f => f i
 
 variable [Quiet T] [Price.ScoreRules] [Finite R] [Nonempty R]
 

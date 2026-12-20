@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.Prism.Bell.Extra
+public import OAI.NumberTheory.HeckeWeil.Prism.Sale.Laws
 public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
@@ -9,11 +9,12 @@ import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 namespace OAI.NumberTheory.HeckeWeil.Prism
 
+open SaleProof
 open T Filter Topology
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View soft)
 
 variable {u : Finset Site} {K I : Type} [Field K]
-variable {T : Tariff K} [Quiet T] [Price.ScoreRules] [SaleAPI]
+variable {T : Tariff K} [Quiet T] [Price.ScoreRules]
 
 /-- Single index shared across sites. -/
 @[reducible] def ghz (K : Type) [One K] (hu : u.Nonempty) (s : I → ℝ) : Feat K where
@@ -58,12 +59,12 @@ lemma ghz_hasSum [Nonempty I] (hw : 0 < width u) {s : I → ℝ} {v : ℝ}
   · refine iSup_le fun b => ge_of_tendsto lim ?_
     filter_upwards [eventually_ge_atTop (b.val : Finset I)] with t ht
     change costEmb _ ≤ _
-    rw [← sale_finite, ← Bell.scalar_le]
-    refine Bell.select (fun x => ⟨x.1, ht x.2⟩)
+    rw [← sale_finite]
+    refine sale_select P (fun x => ⟨x.1, ht x.2⟩)
       (fun _ _ _ h ha => Subtype.mk.inj (h ha)) ?_ (fun _ => rfl) (fun _ _ => le_rfl)
     exact fun _ _ h => let ⟨x, e⟩ := h hu.choose; ⟨x, (e hu.choose_spec).symm⟩
-  · refine le_of_tendsto lim (Eventually.of_forall fun t => Bell.scalar_le.mp ?_)
-    refine Bell.select Subtype.val
+  · refine le_of_tendsto lim (Eventually.of_forall fun t => ?_)
+    refine sale_select P Subtype.val
       (fun _ _ _ h ha => Subtype.ext (h ha)) ?_ (fun _ => rfl) (fun _ _ => le_rfl)
     exact fun _ _ h => let ⟨x, e⟩ := h hu.choose; ⟨x, (e hu.choose_spec).symm⟩
 

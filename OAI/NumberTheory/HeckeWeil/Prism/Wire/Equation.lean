@@ -128,7 +128,7 @@ private lemma sandwich {w : ℝ} (hw : 0 < w) {DX DY : EReal}
   exact add_le_add_left sx _
 
 variable [Fintype R]
-variable [SaleAPI] [Price.ScoreRules]
+variable [Price.ScoreRules]
 variable (P : Price Site (Tariff.cold ℚ))
 
 lemma stamp_price (h : 0 < v.W) :

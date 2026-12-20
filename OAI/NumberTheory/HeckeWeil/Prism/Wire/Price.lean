@@ -12,6 +12,7 @@ set_option backward.isDefEq.respectTransparency false
 
 namespace OAI.NumberTheory.HeckeWeil.Prism.Wire.Studio
 
+open SaleProof
 open T OAI.NumberTheory.Transcendence.Tensor MeasureTheory
 open OAI.NumberTheory.RankCircuits ScoreSector
 open OAI.NumberTheory.ExtendedRiemannHypothesis (trivAV trivAV_ultra)
@@ -72,7 +73,7 @@ private lemma sale_le {r : ℝ} (hw : L.IsScore F.s)
     exact nsmul_le_nsmul_right h n
 
 -- The words read by a flat trial form a finite box in the product layout.
-private lemma sector_le_sale [SaleAPI] [Price.ScoreRules] :
+private lemma sector_le_sale [Price.ScoreRules] :
     (coldPrice P).sector L F.s F.val ≤ sale P F := by
   let Q := coldPrice P
   refine Q.sector_le fun t ht a ha => ?_
@@ -166,12 +167,12 @@ private def single (J t : ℝ) : Feat ℚ where
   val n := if ∑ i, n.1 i = n.2 then 1 else 0
 
 -- Separate the tape by wire coordinate, with the total degree visible at the hub.
-private lemma sale_tape [SaleAPI] (J t : ℝ) :
+private lemma sale_tape [Price.ScoreRules] (J t : ℝ) :
     sale P (tape (R := R) x J t) =
       ∑ _ : R, sale P (single x J t) := by
-  rw [← sale_prod (F := fun _ : R => single x J t)]
+  rw [← sale_prod P (F := fun _ : R => single x J t)]
   let f (n : Notes R) (z : R) := (fun i => n i z, row n z)
-  refine sale_match id f ⟨?_, fun n _ => ⟨n,rfl⟩, ?_, ?_, ?_⟩
+  refine sale_match P id f ⟨?_, fun n _ => ⟨n,rfl⟩, ?_, ?_, ?_⟩
   · intro a n m
     change ((a = hub J → row n = row m) ∧ (∀ i, a = posn x i → n i = m i)) ↔
       ∀ z, (∀ i, a = posn x i → n i z = m i z) ∧ (a = hub J → row n z = row m z)
@@ -237,7 +238,7 @@ private lemma model_quote (J : ℝ) {t : ℝ} (ht : ready t) :
     simp [inner_sub_left, r, u, base, chart, pair, Pair.eval] at ha hc ⊢
     grind
 
-lemma tape_price [SaleAPI] [WidthRules] [Price.ScoreRules] (J : ℝ) {t : ℝ} (ht : ready t) :
+lemma tape_price [WidthRules] [Price.ScoreRules] (J : ℝ) {t : ℝ} (ht : ready t) :
     sale P (tape (R := R) x J t) = (amount (R := R) x J t : ℝ) := by
   let F := single x J t
   let L := Bose.modelLayout (hub J) (posn x)
