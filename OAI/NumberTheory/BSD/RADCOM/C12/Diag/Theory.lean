@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Shape
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.LinearDefs
@@ -352,19 +353,6 @@ class Laws : Prop where
     Stable t P Q → Stable t P R → Q.Same R
   congr {I : Type} [Finite I] {P P' : I → Packs} {t Q Q'} :
     Stable t P Q → (∀ i, (P i).Same (P' i)) → Q.Same Q' → Stable t P' Q'
-  shift [Shifted L] {I : Type} [Finite I] {P : I → Packs} {t Q} :
-    Stable t P Q → ∀ u, Stable t (fun i => (P i).shift u) (Q.shift u)
-
-  tight_inc {I : Type} [Finite I] {P : I → Packs} {t Q} : Stable t P Q →
-    ∀ i, (P i).Tight Q (t.inc i)
-  tight_pr {I : Type} [Finite I] {P : I → Packs} {t Q} : Stable t P Q →
-    ∀ i, Q.Tight (P i) (t.pr i)
-  graph_of_inc {I : Type} [Finite I] {P : I → Packs} {Q R : Packs} {t f} :
-    Stable t P Q → (f :ₒ t.total ⟶ R.base) →
-    (∀ i, (P i).Graph R (f ⊚ t.inc i)) → Q.Graph R f
-  graph_of_pr {I : Type} [Finite I] {P : I → Packs} {Q R : Packs} {t f} :
-    Stable t P Q → (f :ₒ R.base ⟶ t.total) →
-    (∀ i, R.Graph (P i) (t.pr i ⊚ f)) → R.Graph Q f
   lift {I : Type} [Finite I] {P : I → Packs} {Q R : Packs} {t} {f : I → D.G.Arr} :
     Stable t P Q → (∀ i, R.Graph (P i) (f i)) → R.Graph Q (t.lift R.base f)
   desc {I : Type} [Finite I] {P : I → Packs} {Q R : Packs} {t} {f : I → D.G.Arr} :
@@ -375,14 +363,11 @@ class Laws : Prop where
 
   price_box {I : Type} [Fintype I] {P : I → Packs} {t Q} {x : I → D.G.Cut} {u : I → ℝ} :
     Stable t P Q → (∀ i, (P i).Price (x i) (u i)) → Q.Price (t.box x) (∑ i, u i)
-  box {I : Type} [Finite I] {P : I → Packs} {t Q} {x : I → D.G.Cut} :
-    Stable t P Q → (∀ i, (P i).Wit (x i)) → Q.Wit (t.box x)
   box_iff {I : Type} [Finite I] {P : I → Packs} {t Q} {x : I → D.G.Cut} :
     Stable t P Q → (∀ i, x i ≤ (t.part i).full) →
     (Q.Wit (t.box x) ↔ ∀ i, (P i).Wit (x i))
 
-export Laws (tgt unique congr shift tight_inc tight_pr graph_of_inc graph_of_pr lift desc diag
-  price_box box box_iff)
+export Laws (tgt unique congr lift desc diag price_box box_iff)
 
 end Stable
 

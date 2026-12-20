@@ -163,18 +163,6 @@ theorem compare {t : D.G.Stack I} (h : Stable s p P) (k : Stable t p Q) :
   rw [← h.part]
   exact .id _
 
-section Slice
-
-variable {t : D.G.Stack I} {q : I → Pack F L} {c : I → D.G.Slice} {d : D.G.Slice}
-
-theorem sliceOK (h : Stable s p P) (hb : Slice.Bundle c d s t)
-    (hp : ∀ i, (p i).SliceOK (c i)) : P.SliceOK d where
-  valid := hb.total
-  host := (h.total.trans hb.host).symm
-  lo := by rw [hb.lo]; exact h.box fun i => (hp i).lo
-  hi := by rw [hb.hi]; exact h.box fun i => (hp i).hi
-
-end Slice
 end Stable
 
 theorem Same.total {q : I → Pack F L} (s : D.G.Stack I)

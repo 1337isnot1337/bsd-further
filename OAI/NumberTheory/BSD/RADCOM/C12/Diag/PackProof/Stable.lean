@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Graph
@@ -129,18 +130,10 @@ public theorem lawsStable : Stable.Laws F L where
     ⟨e'.base.symm.trans h.total, fun i => (e i).base.symm.trans (h.part i),
       fun i => (e i).graph_congr e' (h.inc i),
       fun i => e'.graph_congr (e i) (h.pr i)⟩
-  shift h u :=
-    ⟨(base_shift ..).trans h.total, fun i => (base_shift ..).trans (h.part i),
-      fun i => (h.inc i).shift u, fun i => (h.pr i).shift u⟩
-  tight_inc h i := .of_split_mono (h.inc i) (h.pr i) (by rw [Stack.pr_inc,h.part])
-  tight_pr h i := .of_split_epi (h.pr i) (h.inc i) (by rw [Stack.pr_inc,h.part])
-  graph_of_inc h on g := by rw [← Stack.desc_comp_inc _ on]; exact desc h g
-  graph_of_pr h on g := by rw [← Stack.lift_pr_comp _ on]; exact lift h g
   lift h := lift h
   desc h := desc h
   diag h k := diag h k
   price_box h := price_box h
-  box h := box h
   box_iff h := box_iff h
 
 variable [Sat.Laws F L] [NL.Laws F L] [Isom.Laws F L]
