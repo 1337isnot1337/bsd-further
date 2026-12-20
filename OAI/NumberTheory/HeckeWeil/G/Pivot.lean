@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Shear
 public import OAI.NumberTheory.HeckeWeil.G.Clock
@@ -14,14 +15,17 @@ open scoped Topology
 
 variable {F : Frame} [Copies F] {W : Web F} [Lat W] [Blocks W] [Conic W] {A : F}
 
-lemma clocked_stack (J : Slots) (r : J → ℝ) (y : J → W A) :
-    Clocked (stack J (fun j => anchor (r j))) (stack J y) := by
-  intro t ht ε hε
-  refine ⟨J, inferInstance, fun f => stack J (fun j => anchor (f j)), fun j => t * r j,
-    ?_, ?_, ?_⟩
-  · simp [← Blocks.stack_shift, shift_anchor]
-  · simpa [← stack_dil, dil_anchor ht] using hε
-  intro I e f
+lemma clocked_stack (y : Slots.two → W A) :
+    Clocked (anchor 1 ⊕ᵍ anchor (-1)) (stack Slots.two y) := by
+  refine ⟨fun a b => anchor a ⊕ᵍ anchor b, ?_, ?_, ?_⟩
+  · intro a b s
+    simp only [pairStack_eq, ← Blocks.stack_shift]
+    exact stack_congr Slots.two (by intro i; cases i <;> exact (shift_anchor _ _).symm)
+  · intro t ht
+    rw [dil_pairStack, dil_anchor ht, dil_anchor ht, mul_one, mul_neg_one]
+  intro I σ f
+  let J := Slots.two
+  let e : J → Equiv.Perm I := Slots.lr σ (Equiv.refl _)
   let zip := (F.assoc ..)⁻¹ᵍ ≫ᵍ F.fuse I J ⊠ᵍ F.id A
   let E : Equiv.Perm (I.prod J) :=
     ⟨fun p => (e p.2 p.1, p.2), fun p => ((e p.2).symm p.1, p.2),
@@ -35,7 +39,11 @@ lemma clocked_stack (J : Slots) (r : J → ℝ) (y : J → W A) :
       Blocks.fuse_stack I J (fun i j => x (e j i) j), Blocks.perm_stack]
     rfl
   refine ⟨g, by simpa only [Blocks.stack_const] using k (fun _ => y), ?_⟩
-  simpa using k (fun i _ => anchor (f i))
+  have h := k (fun i _ => anchor (f i))
+  simp only [Blocks.stack_const, anchor, ten_shift, Web.ten_zero] at h ⊢
+  refine h.trans (stack_congr I ?_)
+  intro i
+  exact stack_congr Slots.two (by intro j; cases j <;> rfl)
 
 lemma shear_cadd (x y u v : W A) (h₁ : u ≤ x) (h₂ : u ≤ y) (h₃ : x ≤ v) (h₄ : y ≤ v) :
     cadd (v ⊕ᵍ u) (shear x y) = cadd (v ⊕ᵍ u) ((x ⊓ y) ⊕ᵍ (x ⊔ y)) := by

@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Increment
-public import OAI.NumberTheory.HeckeWeil.G.Unwrap
+public import OAI.NumberTheory.HeckeWeil.G.Clock
 
 @[expose] public section
 noncomputable section
@@ -9,6 +10,45 @@ namespace OAI.NumberTheory.HeckeWeil.G
 
 open OAI.NumberTheory.HeckeWeil.AR Filter Finset
 open scoped Topology BigOperators
+
+namespace Clocked
+
+variable {F : Frame} [Copies F] {W : Web F} [Lat W] [Conic W] [Blocks W]
+variable {A : F} {D y : W A}
+
+/-- Cycle one coordinate through an arithmetic progression of step `2 * t`.
+Every term except the last is a scalar shift of the desired point. -/
+lemma unwrap (h : Clocked D y) {f : W A → ℝ}
+    (hs : ∀ x t, f (shift x t) = f x) {b c : ℝ} (lo : ∀ x, b ≤ f x)
+    (bound : ∀ (I : Slots) (g : F.copy I ▣ A ⟶ᵍ F.copy I ▣ A)
+        (z : I → ℝ) (p : I → W A),
+      g ▷ᵍ (0 ⊗ᵍ y) = (0 ⊗ᵍ y) →
+      g ▷ᵍ stack I (fun i => anchor (z i)) = stack I p →
+      𝔼 i, f (p i) ≤ c)
+    {t : ℝ} (ht : 0 ≤ t) : f (dil t D) ≤ c := by
+  obtain ⟨p, hp, hd, k⟩ := h
+  by_contra! pos
+  obtain ⟨n, hn⟩ := exists_nat_gt ((c - b) / (f (dil t D) - c))
+  rw [div_lt_iff₀ (sub_pos.mpr pos)] at hn
+  let a (i : Fin (n + 1)) : ℝ := 2 * i.val * t
+  let z (i : Fin (n + 1)) := p (a (finRotate _ i)) (a i)
+  have key (i : Fin n) : f (z i.castSucc) = f (dil t D) := by
+    rw [← hd t ht, ← hs (p t (-t)) (2 * i.val * t + t), ← hp]
+    unfold z a
+    rw [Fin.castSucc_mk, finRotate_of_lt i.isLt]
+    simp only [Nat.cast_add, Nat.cast_one]
+    congr 2 <;> ring
+  let I := Slots.of (Fin (n + 1))
+  obtain ⟨g, gy, gp⟩ := k I (finRotate _) a
+  have h := bound I g a z gy gp
+  rw [Fintype.expect_eq_sum_div_card, div_le_iff₀ (Nat.cast_pos.mpr Fintype.card_pos)] at h
+  change ∑ i, f (z i) ≤ c * (Fintype.card (Fin (n + 1)) : ℝ) at h
+  rw [Fin.sum_univ_castSucc] at h
+  simp only [key, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_add,
+    Nat.cast_one] at h
+  linarith [lo (z (Fin.last n))]
+
+end Clocked
 
 namespace Touch
 variable {X : Type*} [Cone X] {D x y : X}
@@ -72,9 +112,7 @@ private lemma estimate (h : ChargeBound T s x a) (hc : Clocked D y)
     (f := fun p => (L - 1) * S.gain s x p -
       (∑ i ∈ s, 2 * ν i) * dist (cadd p u) (cadd p v) ^ 2)
     (b := 0 - (∑ i ∈ s, 2 * ν i) * dist u v ^ 2)
-    ?_ ?_ ?_ ?_ ht
-  · have := S.continuous_gain s x
-    fun_prop
+    ?_ ?_ ?_ ht
   · intros; simp [S.gain_shift, cadd_shift_left]
   · intro p
     exact sub_le_sub

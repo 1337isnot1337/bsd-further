@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.SplitCharge
 public import OAI.NumberTheory.HeckeWeil.G.Pivot
@@ -25,6 +26,7 @@ include H
 
 lemma aug_reduction (I : Slots) (x : S.X (S.F.copy I ▣ A)) (y : I → S.X A)
     (r : I → ℝ)
+    (hc : Clocked (stack I (fun i => AR.anchor (r i))) (stack I y))
     (hg : Touch (stack I (fun i => AR.anchor (r i))) x (stack I y))
     (s : Finset P) (z : I → ∀ v, S.Y v A) :
     let Z := fun v => stack I (fun i => z i v)
@@ -42,7 +44,7 @@ lemma aug_reduction (I : Slots) (x : S.X (S.F.copy I ▣ A)) (y : I → S.X A)
   intro L hL
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   have e := (add_le_add hb.le le_rfl).trans
-    ((H.degenerate (clocked_stack I r y) hg ht s).trans ha.le)
+    ((H.degenerate hc hg ht s).trans ha.le)
   rw [← WithTop.coe_add, WithTop.coe_le_coe] at e
   simp only [← stack_dil, dil_anchor ht] at e ⊢
   -- restore dilation of second endpoint
@@ -77,8 +79,10 @@ theorem submod : Submod (aug ν S.R h s z 0) := by
   have f : (AR.anchor 1 ⊕ᵍ AR.anchor (-1)) =
       stack two (fun i => (AR.anchor (lr 1 (-1) i) : S.X A)) := by
     rw [stack_two]; rfl
+  have hc := clocked_stack (lr (x ⊓ y) (x ⊔ y))
+  rw [f] at hc
   rw [f, pairStack_eq] at ht
-  have e := H.aug_reduction two _ _ _ ht s (fun _ => z)
+  have e := H.aug_reduction two _ _ _ hc ht s (fun _ => z)
   dsimp only [shear] at e
   rw [H.aug_mix s z, pairStack_eq, H.aug_stack s two _ (fun _ => z),
     H.aug_stack s two _ (fun _ => z),

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Fee
 
@@ -94,10 +95,6 @@ lemma gain_subset {t} (h : s ⊆ t) (x p : S.X A) :
     S.gain s x p ≤ S.gain t x p :=
   sum_le_sum_of_subset_of_nonneg h fun v _ _ =>
     mul_nonneg (S.pos v).le (sub_nonneg.mpr ((S.solar v).pair_le_charge ..))
-
-lemma continuous_gain (x : S.X A) : Continuous (S.gain s x) :=
-  continuous_iff_continuousAt.mpr fun p =>
-    S.tendsto_fee s tendsto_const_nhds tendsto_id (fun v => (S.solar v).continuous.tendsto p)
 
 lemma gain_zero (p : S.X A) : S.gain s 0 p = 0 := S.fee_zero ..
 

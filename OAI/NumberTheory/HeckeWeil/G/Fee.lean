@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Beam
 public import OAI.NumberTheory.HeckeWeil.G.Reset
@@ -102,14 +103,6 @@ lemma fee_dil {t : ℝ} (ht : 0 ≤ t) (x m : S.X A) (z : ∀ v, S.Y v A) :
 
 lemma fee_nonneg (x m : S.X A) : 0 ≤ S.fee s x m (fun v => S.R v m) :=
   sum_nonneg fun v _ => mul_nonneg (S.pos v).le (sub_nonneg.mpr ((S.solar v).pair_le_charge ..))
-
-lemma tendsto_fee {ι : Type*} {l : Filter ι} {x m : ι → S.X A}
-    {z : ι → ∀ v, S.Y v A} {x' m' z'}
-    (hx : Tendsto x l (𝓝 x')) (hm : Tendsto m l (𝓝 m'))
-    (hz : ∀ v, Tendsto (fun i => z i v) l (𝓝 (z' v))) :
-    Tendsto (fun i => S.fee s (x i) (m i) (z i)) l (𝓝 (S.fee s x' m' z')) :=
-  tendsto_finsetSum s fun v _ =>
-    (((S.solar v).tendsto_charge hx (hz v)).sub (hx.pair hm)).const_mul _
 
 lemma fee_sub_le (x y m : S.X A) (z : ∀ v, S.Y v A) :
     S.fee s x m z - S.fee s y m z ≤
