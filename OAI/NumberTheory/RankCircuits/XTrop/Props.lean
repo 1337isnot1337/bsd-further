@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public meta import OAI.NumberTheory.RankCircuits.XTrop.Scalar
 
@@ -69,40 +70,12 @@ private def liftComparison (e : Expr) (a : Adapter) (x y : Expr) (how : Via) : M
   | .weak => iffLink e d.np (mk ``Map.weak)
   | .strict => iffLink e d.np.flip (mk ``Map.strict)
 
-private def propBin (e p q : Expr) (a b : Lit) (kind : Parse.Form) : Input.M Lit := do
-  let c ← Input.atom e
-  let rule n := mkApp2 (mkConst n) p q
-  match kind with
-  | .and .. =>
-    Input.fact #[c] a (rule ``And.left)
-    Input.fact #[c] b (rule ``And.right)
-    Input.fact #[a,b] c (rule ``And.intro)
-    Input.choice c.flip #[a.flip,b.flip]
-  | .or .. =>
-    Input.fact #[a] c (rule ``Or.inl)
-    Input.fact #[b] c (rule ``Or.inr)
-    Input.fact #[c,a.flip] b (rule ``Op.orElim)
-    Input.choice c #[a,b]
-  | .imp .. =>
-    Input.fact #[a.flip] c (rule ``Op.impLeft)
-    Input.fact #[b] c (rule ``Op.impRight)
-    Input.fact #[c,a] b (rule ``Op.impApp)
-    Input.choice c #[a.flip,b]
-  | _ => -- iff
-    Input.fact #[c,a] b (rule ``Iff.mp)
-    Input.fact #[c,b] a (rule ``Iff.mpr)
-    Input.fact #[a,b] c (rule ``Op.iffPos)
-    Input.fact #[a.flip,b.flip] c (rule ``Op.iffNeg)
-    Input.choice c #[a,a.flip]
-    Input.choice c.flip #[a,a.flip]
-  return c
-
 private def parseForm (recP : Expr → M Lit) (e : Expr) : M Lit := do
   let atomic : M Lit := do
     let key ← canonical e true
     if let some l := (← get).parsed[key]? then return l
     input (Input.atom e)
-  let kind ← form e
+  let kind ← Parse.form e
   match kind with
   | .tt =>
     let l ← atomic
@@ -116,7 +89,7 @@ private def parseForm (recP : Expr → M Lit) (e : Expr) : M Lit := do
     let a ← recP p
     iffLink e a.flip (mkApp (mkConst ``Iff.refl) e)
   | .and p q | .or p q | .imp p q | .iff p q =>
-    input <| propBin e p q (← recP p) (← recP q) kind
+    input <| Parse.propBin e p q (← recP p) (← recP q) kind
   | .eq k x y =>
     if ← checkK k then eqLit e (← parseK x) (← parseK y)
     else if let some a ← adapter k then liftComparison e a x y .eq

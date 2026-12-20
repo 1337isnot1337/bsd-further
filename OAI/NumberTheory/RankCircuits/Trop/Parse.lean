@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import OAI.NumberTheory.RankCircuits.Trop.Attr
@@ -75,7 +76,7 @@ inductive Form where
   | cmp (type g x y : Expr)
   | atom
 
-private def form (e : Expr) : MetaM Form := do
+def form (e : Expr) : MetaM Form := do
   if let .forallE _ p q _ := e then
     if !q.hasLooseBVars && (← isProp p) then return .imp p q
     return .atom
@@ -301,7 +302,7 @@ private def parseScale (g : Expr) : M Scale := do
       return (← get).dag.p.unitScale
   input (Input.scaleFor (← parseK g))
 
-private def propBin (e p q : Expr) (a b : Lit) (kind : Form) : Input.M Lit := do
+def propBin (e p q : Expr) (a b : Lit) (kind : Form) : Input.M Lit := do
   let c ← Input.atom e
   let rule n := mkApp2 (mkConst n) p q
   match kind with

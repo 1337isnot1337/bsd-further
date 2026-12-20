@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import OAI.NumberTheory.RankCircuits.Trop.Parse
@@ -59,25 +60,6 @@ def step? (flags : Flags) (e : Expr) : MetaM (Option Expr) := do
   if let some t ← Parse.step? flags.parsing e then return some t
   explicit? flags e
 
-def form (e : Expr) : MetaM Parse.Form := do
-  if let .forallE _ p q _ := e then
-    if !q.hasLooseBVars && (← isProp p) then return .imp p q
-    return .atom
-  return match_expr e with
-    | Not p => .un p
-    | And p q => .and p q
-    | Or p q => .or p q
-    | Iff p q => .iff p q
-    | True => .tt
-    | False => .ff
-    | Eq k x y => .eq k x y
-    | LE.le k _ x y => .order k false false ``Op.le x y
-    | LT.lt k _ x y => .order k true false ``Op.lt x y
-    | GE.ge k _ x y => .order k false true ``Op.ge x y
-    | GT.gt k _ x y => .order k true true ``Op.gt x y
-    | Growth.Grow k _ _ g x y => .cmp k g x y
-    | _ => .atom
-
 private def field? (cfg : Flags) (k : Expr) : MetaM (Option FieldCtx) := do
   if cfg.cash then
     if let some l ← Cash.preferred? k then
@@ -97,7 +79,7 @@ where
     if seen.contains e then return ← go rest seen tried
     let seen := seen.insert e
     if let some e' ← step? cfg e then return ← go (e'::rest) seen tried
-    match ← form e with
+    match ← Parse.form e with
     | .un p => go (p::rest) seen tried
     | .and p q | .or p q | .iff p q => go (p::q::rest) seen tried
     | .imp p q => go (q::p::rest) seen tried
