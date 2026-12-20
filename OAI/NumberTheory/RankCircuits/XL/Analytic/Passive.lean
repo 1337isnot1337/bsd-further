@@ -163,7 +163,6 @@ target, not declared here as an instance. -/
 class Passive : Prop where
   based_fg (f : X) : ∃ s : Set ℂ, s.Finite ∧ f ∈ based (Subfield.closure s)
   jX_mem (K : Subfield ℂ) : jX ∈ fiber 1 K
-  jX_transcendental : Transcendental ℂ jX
 
   residue {w} (hw : XPlace w) {f} (hf : w f ≤ 1) :
     ∃ c, w (f - constX c) < 1
@@ -185,7 +184,6 @@ class Passive : Prop where
     haupt b ∈ fiber b K
   tips_mem {b} (hb : Pedestal b) {K} (hK : HasRoots K b) {c} (hc : c ∈ tips b) : c ∈ K
   tips_zero {b} (hb : Pedestal b) : 0 ∈ tips b
-  tips_finite {b} (hb : Pedestal b) : (tips b).Finite
   cusp_iff {b} (hb : Pedestal b) {w} (hw : XPlace w) :
     Cusp w ↔ ∃ t, Edge b t ∧ w t < 1
 
@@ -202,20 +200,12 @@ class Passive : Prop where
   tips_diff {b} (hb : Pedestal b) {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b)
       {c d} (hc : c ∈ tips b) (hd : d ∈ tips b) (hne : c ≠ d) :
     v (c-d) = 1
-  gauss_edge {b} (hb : Pedestal b) {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b)
-      {t} (ht : Edge b t) :
-    gaussV v t = 1 ∧ ∀ c, 1 ≤ gaussV v (t - constX c)
 
   tooth_mem {b} (hb : Pedestal b) {q : Primes} (hq : ¬ q.val ∣ b)
       (n : ℕ) {K} (hK : HasRoots K (b * q.val ^ n)) (T) :
     tooth b q n T ∈ fiber (b * q.val ^ n) K
   tooth_zero {b} (hb : Pedestal b) {q : Primes} (hq : ¬ q.val ∣ b) (n : ℕ) :
     tooth b q n 0 = 0
-  tooth_step {b} (hb : Pedestal b) {q : Primes} (hq : ¬ q.val ∣ b) (n : ℕ) (T) :
-    tooth b q (n+1) (q.val • T) = tooth b q n T
-  gauss_tooth {b} (hb : Pedestal b) {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b)
-      (n : ℕ) (S T) :
-    gaussV v (tooth b q n S - tooth b q n T) = v (dew q n (S - T))
   tooth_unit {b} (hb : Pedestal b) {q : Primes} (hq : ¬ q.val ∣ b)
       (n : ℕ) (S T) (h : dew q n (S - T) ≠ 0) {w} (hw : XPlace w) (hc : ¬ Cusp w) :
     w (tooth b q n S - tooth b q n T) = 1

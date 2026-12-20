@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Stout
@@ -43,16 +44,6 @@ lemma sail_rootCol (q : Primes) (n : ℕ) (k) (T) :
   rw [sail,KA.res_prime_power]
   ext <;> simp [rootCol, spin_fst, spin_snd, column, Kq.res]
 
-lemma rootCol_step (q : Primes) (n : ℕ) (T) :
-    rootCol q (n+1) (q.val • T) =
-      hoist (pow_dvd_pow q.val (Nat.le_succ n)) (rootCol q n T) := by
-  have e : rootCol q n T =
-      lower (pow_dvd_pow q.val (Nat.le_succ n)) (rootCol q (n+1) T) :=
-    (Prod.ext (castHom_residue q (Nat.le_succ n) _) (castHom_residue q (Nat.le_succ n) _)).symm
-  have d : q.val ^ (n+1) / q.val ^ n = q.val := by
-    rw [pow_succ,Nat.mul_div_cancel_left _ (pow_pos q.prop.pos n)]
-  rw [map_nsmul,e,hoist_lower,d]
-
 lemma col_blend {b} [NeZero b] {q : Primes} (hq : ¬ q.val ∣ b) (n : ℕ)
     {P : Col b} (hP : P ≠ 0) (T : Col (q.val^n)) :
     Stout q (hoist (dvd_mul_right b (q.val ^ n)) P + hoist (dvd_mul_left _ b) T) := by
@@ -80,12 +71,6 @@ lemma teeth (n : ℕ) (T) :
 
 lemma teeth_zero (n : ℕ) : tooth b q n 0 = 0 := by
   rw [teeth,map_zero,map_zero,add_zero,ratio_self]
-
-lemma teeth_step (n : ℕ) (T) : tooth b q (n+1) (q.val • T) = tooth b q n T := by
-  have d := Nat.mul_dvd_mul_left b (pow_dvd_pow q.val (Nat.le_succ n))
-  rw [teeth,teeth]
-  conv_rhs => rw [← ratio_hoist d]
-  simp only [rootCol_step,map_add,hoist_trans]
 
 variable [Weighted] (hb : Pedestal b) (hq : ¬ q.val ∣ b)
 include hb hq
@@ -142,12 +127,6 @@ lemma teeth_action_gauss {v} (hv : Reduces v q) (n : ℕ) (S T)
   rw [e, smul_ratio ha hP.ne hQ.ne d.apart,
     gauss_ratio_dew hv (hP.rotate _) (hQ.rotate _) g (d.rotate _),
     ← map_sub, f, sail_hoist, sail_rootCol, dewdrop_hoist]
-  rfl
-
-lemma teeth_gauss {v} (hv : Reduces v q) (n : ℕ) (S T) :
-    gaussV v (tooth b q n S - tooth b q n T) = v (dew q n (S-T)) := by
-  obtain ⟨_,_,_,_,hP,hQ,hs,d,f,e⟩ := teeth_pair hb hq n S T
-  rw [e, gauss_ratio_dew hv hP hQ hs d, f, dewdrop_hoist]
   rfl
 
 end FieldChart

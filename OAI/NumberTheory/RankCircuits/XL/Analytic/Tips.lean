@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Rod
@@ -104,15 +105,6 @@ lemma cusp_iff (hb : Pedestal b) (hw : XPlace w) :
   · rintro ⟨t,ht,l⟩
     obtain ⟨_,_,h⟩ := edge_bar hb ht
     exact of_not_not fun hc => l.ne (h.inside hw hc)
-
-lemma tip_finite (hb : Pedestal b) : (tips b).Finite := by
-  have : NeZero b := ⟨by have := hb.large; omega⟩
-  apply ((finite_sg_orbit (haupt b)).image (fun x => (qxp x).coeff 0)).subset
-  intro c hc
-  obtain ⟨γ,h⟩ := tip_bar hb hc
-  have l := h.zero_lt
-  rw [map_sub,sg_const] at l
-  exact ⟨_,⟨γ,rfl⟩,res_at_far l⟩
 
 lemma edge_coord (hb : Pedestal b) (h : Edge b x) : Coordinate b x := by
   obtain ⟨_,_,r⟩ := edge_bar hb h

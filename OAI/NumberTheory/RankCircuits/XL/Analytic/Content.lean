@@ -83,7 +83,6 @@ open FieldChart OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 theorem passive [Weighted] : Passive where
   based_fg := based_fg
   jX_mem := jX_mem
-  jX_transcendental := jX_transc
   residue hw _ hf := residue hw hf
   nontriv_full := nontriv_full
   uniformizer {w} hw {N} hN {K} hK h := by
@@ -100,7 +99,6 @@ theorem passive [Weighted] : Passive where
     simpa only [inv_inv] using inv_mem (edge_mem hb Edge.inv_haupt hK)
   tips_mem hb _ hK _ hc := tip_mem hb hK hc
   tips_zero := tip_zero
-  tips_finite := tip_finite
   cusp_iff hb _ hw := cusp_iff hb hw
   edge_transcendental hb _ ht := (edge_coord hb ht).transc
   polynomial hb _ ht _ hK _ hf h :=
@@ -109,11 +107,8 @@ theorem passive [Weighted] : Passive where
     have := hb.nz
     exact (edge_coord hb ht).rational (mem_fiber.mp (edge_mem hb ht hK)).2 hf
   tips_diff hb _ _ hv hq _ _ hc hd h := tip_diff hb hv hq hc hd h
-  gauss_edge hb _ _ hv hq _ ht := by simpa only [one_smul] using edge_safe hb hv hq ht 1
   tooth_mem hb _ hq n _ hK T := by have := hb.nz; exact teeth_mem hb hq n hK T
   tooth_zero hb _ _ n := by have := hb.nz; exact teeth_zero n
-  tooth_step hb _ _ n T := by have := hb.nz; exact teeth_step n T
-  gauss_tooth hb _ _ hv hq n := by have := hb.nz; exact teeth_gauss hb hq hv n
   tooth_unit hb _ hq n := by have := hb.nz; exact teeth_unit hb hq n
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic
