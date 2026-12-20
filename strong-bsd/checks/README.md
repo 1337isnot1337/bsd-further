@@ -755,6 +755,10 @@ The scripts check individual identities and finite examples. The asymptotic esti
 
 Run `python3 -B marked-eisenstein.py` from this directory with cypari2 installed and assertions enabled. The [normalization argument](../notes/marked-eisenstein.md) uses the area ratio 3,072 and the factor 8 for the twist by −3. The script computes the area from 56 closed polygons and checks the twist by an edge between cusps. It uses PARI to generate the integer Hecke coefficients. The [independent interval computation](../notes/incidence-character-degree.md) also tests the area ratio.
 
+### Coefficients of the Green series
+
+Run `python3 -B marked-kernel.py` with assertions enabled. The script uses only the standard library. It tests 897 entries of the inert-prime table, 45 finite systems at split primes, the coefficient examples and the theta products in [the criterion for separate convergence](../notes/marked-kernel.md). The six transfers at inert primes and 30 changes at split primes use direct convolutions through index 768. The finite examples do not test the analytic convergence estimates in [the prime summation argument](../notes/marked-three.md).
+
 ## Other programs
 
 | Argument | Programs and inputs |
