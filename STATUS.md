@@ -41,6 +41,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Tensor widths from label prices, e055d68f | 14,117 | 1,943,886 | 74,385,860 | 145,082 (6.95%) |
 | Cartesian Gaussian density, 13544990 | 14,105 | 1,942,423 | 74,334,154 | 146,545 (7.02%) |
 | Direct sums of tensor prices, e6a0022e | 14,097 | 1,941,348 | 74,292,723 | 147,620 (7.07%) |
+| Direct submodularity, 5ca675c0 | 14,094 | 1,941,163 | 74,285,645 | 147,805 (7.08%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -100,6 +101,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * Lean checked the conversion to logarithmic prices with the existing flat equality as a hypothesis. The axiom check showed only the standard three. The new import for the shared expansion and downstream users still need a replay.
 
 * Lean checked the new line construction together with the actual dimension induction in `checks/Assembly.lean`. This check assumes the price geometry, feedback, speed, diagonal and barrier interfaces. The combined theorem, induction and line used only the three permitted axioms. The full replay must still construct those interfaces.
+* The new proof uses a mask on shared labels. Lean checked the submodularity proof in isolation and compiled the label price conversion and both checks in checks/Rates.lean. The full flat law and its callers still need a replay.
 
 ## Reproduction
 
