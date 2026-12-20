@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Gauss
-public import OAI.NumberTheory.RankCircuits.XL.Seed.Shifted
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Point
 
 @[expose] public section
@@ -50,12 +50,7 @@ lemma fleck_dual {I J : D K} (e : I.fi = dual J.fi) (t : Y K) (x : K) :
   rw [e]
   simp_rw [buzz_wave _ t, map_add]
   have := countable_field K
-  have hinj : Function.Injective (fun y σ ↦ lat (dual J.fi) (-t) y (star σ)) := by
-    intro a b h
-    apply lat_inj _ (-t)
-    funext σ
-    simpa using congrFun h (star σ)
-  have h := shifted_poisson (lat_tile J.fi t).some _ hinj (pairing _ _) (by
+  have h := (poisson_lattice (lat_tile J.fi t).some _ (lat_star_inj (dual J.fi) (-t)) (pairing J.fi t)).2 (by
     simp_rw [gau_star]
     rw [theta_eq J.fi, exp_neg, mul_inv_cancel_left₀ (exp_pos _).ne']
     exact (theta_conv ..).hasSum) (smear t x)

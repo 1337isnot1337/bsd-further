@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Ideals
@@ -96,15 +97,15 @@ lemma qf_lat (J : FI K) (y : Y K) (x) :
   exact sum_weight_hart_sq x.val (fun σ ↦ exp (y (.mk σ)) ^ 2)
     (fun σ ↦ by rw [arch_mk_star])
 
-lemma lat_inj (J : FI K) (y : Y K) : Function.Injective (lat J y) := by
-  refine (injective_iff_map_eq_zero _).mpr fun x hx ↦ ?_
-  by_contra hn
-  have hv : x.val ≠ 0 := fun h ↦ hn (Subtype.ext h)
-  have : 0 < qf (lat J y x) := by
-    rw [qf_lat, sumArch_eq]
-    exact Finset.sum_pos (fun σ _ ↦ pow_pos
-      (mul_pos (exp_pos _) ((InfinitePlace.mk σ).val.pos hv)) _) Finset.univ_nonempty
-  simp [hx, qf] at this
+lemma lat_star_inj (J : FI K) (y : Y K) :
+    Function.Injective (fun i σ ↦ lat J y i (star σ)) := by
+  intro a b h
+  obtain ⟨T⟩ := lat_tile J y
+  obtain ⟨g,hg⟩ := (T.partitions 0).exists
+  have e : lat J y a = lat J y b := funext fun σ ↦ by simpa using congrFun h (star σ)
+  refine (T.partitions (0 - lat J y g + lat J y a)).unique ?_ ?_
+  · rwa [add_sub_cancel_right]
+  · rwa [e, add_sub_cancel_right]
 
 lemma pairing (J : FI K) (y : Y K) (i : Node (dual J)) (g : Node J) :
     ∃ n : ℤ, (fun σ ↦ lat (dual J) (-y) i (star σ)) ⬝ᵥ lat J y g = n := by
@@ -129,12 +130,7 @@ lemma theta_dual_le (J : FI K) (y : Y K) :
     theta (lat (dual J) (-y)) ≤ exp (deg J y) * theta (lat J y) := by
   have := countable_field K
   obtain ⟨T⟩ := lat_tile J y
-  have hinj : Function.Injective (fun i σ ↦ lat (dual J) (-y) i (star σ)) := by
-    intro a b h
-    apply lat_inj (dual J) (-y)
-    funext σ
-    simpa using congrFun h (star σ)
-  simpa only [gau_star, theta] using poisson_ge T _ hinj (pairing J y)
+  simpa only [gau_star, theta] using (poisson_lattice T _ (lat_star_inj (dual J) (-y)) (pairing J y)).1
 
 lemma theta_eq (J : FI K) (y : Y K) :
     theta (lat J y) = exp (-deg J y) * theta (lat (dual J) (-y)) := by

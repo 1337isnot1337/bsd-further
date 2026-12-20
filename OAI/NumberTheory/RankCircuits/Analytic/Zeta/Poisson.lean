@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Period
@@ -14,8 +15,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Zeta
 
-open Real Set MeasureTheory
-open scoped ComplexConjugate
+open Real Set MeasureTheory Filter
+open scoped ComplexConjugate InnerProductSpace
 
 variable {ι : Type*} [Fintype ι]
 
@@ -157,28 +158,29 @@ lemma P_bound : ∃ C, ∀ x, ‖P e x‖ ≤ C := by
   rw [P, Real.norm_of_nonneg (tsum_nonneg (fun _ ↦ (gau_pos _ _).le))]
   exact (h x).2
 
-lemma P_energy :
-    (∫ x in T.base, ‖(P e x : ℂ)‖^2) = (1/2 : ℝ)^Fintype.card ι * theta e := by
-  simp_rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
+private lemma P_corr (z : ι → ℝ) :
+    (∫ x in T.base, P e (x+z) * P e x) =
+      (1/2 : ℝ)^Fintype.card ι * ∑' g, gau 1 (z + e g) := by
   obtain ⟨C,hC⟩ := P_bound T
-  have hi : Integrable (fun x ↦ P e x * gau 2 x) :=
-    (int_gau (by norm_num)).bdd_mul P_meas.aestronglyMeasurable
-      (Filter.Eventually.of_forall hC)
+  have hi : Integrable (fun x ↦ P e (x+z) * gau 2 x) :=
+    (int_gau (by norm_num)).bdd_mul
+      (P_meas.comp (measurable_id'.add_const z)).aestronglyMeasurable
+      (Eventually.of_forall fun _ ↦ hC _)
   calc
-    _ = ∫ x, P e x * gau 2 x := by
+    _ = ∫ x, P e (x+z) * gau 2 x := by
         rw [← T.integral_period hi]
-        simp_rw [pow_two, P_period, tsum_mul_left]
+        simp_rw [add_right_comm _ (e _) z, P_period, tsum_mul_left]
         rfl
-    _ = ∑' g, ∫ x, gau 2 (x + e g) * gau 2 x := by
-        simp_rw [P, ← tsum_mul_right]
+    _ = ∑' g, ∫ x, gau 2 (x + (z + e g)) * gau 2 x := by
+        simp_rw [P, ← tsum_mul_right, add_assoc]
         symm
         apply integral_tsum_of_summable_integral_norm
         · intro g
           simp_rw [gau_corr]
           exact ((int_gau (by norm_num)).comp_add_right _).mul_const _
         · simp_rw [norm_mul, Real.norm_of_nonneg (gau_pos ..).le, integral_corr]
-          exact (summable_theta T).mul_left _
-    _ = _ := by simp_rw [integral_corr, tsum_mul_left]; rfl
+          exact ((bounded T zero_lt_one).choose_spec z).1.mul_left _
+    _ = _ := by simp_rw [integral_corr, tsum_mul_left]
 
 lemma wave_P (y : ι → ℝ) (hy : ∀ g, wave y (e g) = 1) :
     ‖∫ x in T.base, (P e x : ℂ) * conj (wave y x)‖^2 =
@@ -200,30 +202,75 @@ lemma wave_zero (y : ι → ℝ) (hy : ∀ g, wave y (e g) = 1) (hne : y ≠ 0) 
   simp_rw [wave_shift, hz, mul_neg_one, integral_neg] at h
   exact neg_eq_self.mp h
 
-/-- One direction of Poisson summation for a lattice; apply also with the
-dual lattice for equality. -/
-theorem poisson_ge {I : Type*} (y : I → ι → ℝ) (hy : Function.Injective y)
+private lemma cross (y : ι → ℝ) (hy : ∀ g, wave y (e g) = 1) (z : ι → ℝ) :
+    conj (∫ x in T.base, (P e x : ℂ) * conj (wave y x)) *
+      (∫ x in T.base, (P e (x+z) : ℂ) * conj (wave y x)) =
+      ↑((1/2 : ℝ)^Fintype.card ι) * (wave y z * gau 1 y) := by
+  have hi : IntegrableOn (fun x ↦ (P e x : ℂ) * conj (wave y x)) T.base := by
+    obtain ⟨C,hC⟩ := P_bound T
+    exact (integrableOn_const (C := C) T.vol_lt_top.ne).mono'
+      (P_meas.complex_ofReal.mul (wave_cont y).star.measurable).aestronglyMeasurable
+      (Eventually.of_forall fun x ↦ by simpa [wave_norm] using hC x)
+  have h := HR.Tiling.integral_shift_invariant e T hi
+    (fun x g ↦ by rw [P_period, wave_shift, hy, mul_one]) z
+  simp_rw [wave_shift, map_mul, ← mul_assoc, integral_mul_const] at h
+  have hz : conj (wave y z) * wave y z = 1 := by
+    rw [mul_comm, Complex.mul_conj, ← Complex.sq_norm, wave_norm]; simp
+  rw [← mul_one (∫ x in T.base, (P e (x+z) : ℂ) * _), ← hz, ← mul_assoc _ (conj _), h,
+    ← mul_assoc, mul_comm (conj _), Complex.mul_conj, ← Complex.sq_norm, wave_P T y hy,
+    Complex.ofReal_mul]
+  ring
+
+/-- The bound for a lattice and its dual, with the translated summation formula
+when the bound is sharp. -/
+theorem poisson_lattice {I : Type*} (y : I → ι → ℝ) (hy : Function.Injective y)
     (pairing : ∀ i g, ∃ n : ℤ, y i ⬝ᵥ e g = n) :
-    ∑' i, gau 1 (y i) ≤ exp v * theta e := by
+    (∑' i, gau 1 (y i)) ≤ exp v * theta e ∧
+    (HasSum (fun i ↦ gau 1 (y i)) (exp v * theta e) → ∀ z : ι → ℝ,
+      HasSum (fun i ↦ wave (y i) z * gau 1 (y i))
+        ((exp v : ℂ) * ↑(∑' g, gau 1 (z + e g)))) := by
   classical
   have hp (i g) : wave (y i) (e g) = 1 := wave_integer (pairing i g)
-  have ho (i j) : (∫ x in T.base, wave (y j) x * conj (wave (y i) x)) =
-      if i = j then (exp v : ℂ) else 0 := by
+  let μ := volume.restrict T.base
+  have : IsFiniteMeasure μ := ⟨by simpa [μ] using T.vol_lt_top⟩
+  have W (i) : MemLp (wave (y i)) 2 μ :=
+    .of_bound (wave_cont _).aestronglyMeasurable 1
+      (Eventually.of_forall fun _ ↦ (wave_norm ..).le)
+  have ho (i j) : ⟪(W i).toLp _, (W j).toLp _⟫_ℂ = if i = j then (exp v : ℂ) else 0 := by
+    rw [inner_two]
     simp_rw [wave_sub]
     split
     · subst j
-      simp [wave, T.vol_real]
+      simp [μ, wave, T.vol_real]
     · rename_i h
       exact wave_zero T _ (fun g ↦ by rw [← wave_sub, hp, hp]; simp)
         (sub_ne_zero.mpr (fun he ↦ h (hy he.symm)))
-  have : IsFiniteMeasure (volume.restrict T.base) := ⟨by simpa using T.vol_lt_top⟩
   obtain ⟨C,hC⟩ := P_bound T
-  have h := bessel (exp_pos v) (fun i ↦ wave (y i))
-    (fun i ↦ .of_bound (wave_cont _).aestronglyMeasurable 1
-      (Filter.Eventually.of_forall fun _ ↦ (wave_norm ..).le)) ho
-    (fun x ↦ (P e x : ℂ)) (.of_bound P_meas.complex_ofReal.aestronglyMeasurable C
-      (Filter.Eventually.of_forall fun x ↦ by rw [Complex.norm_real]; exact hC x))
-  simp_rw [fun i ↦ wave_P T _ (hp i), tsum_mul_left, P_energy T] at h
-  cash
+  have hq (u) : MemLp (fun x ↦ (P e (x+u) : ℂ)) 2 μ :=
+    .of_bound (P_meas.complex_ofReal.comp
+      (measurable_id'.add_const u)).aestronglyMeasurable C
+      (Eventually.of_forall fun _ ↦ (Complex.norm_real _).trans_le (hC _))
+  have hf : MemLp (fun x ↦ (P e x : ℂ)) 2 μ := by simpa using hq 0
+  have energy : ‖hf.toLp _‖^2 = (1/2 : ℝ)^Fintype.card ι * theta e := by
+    simp_rw [norm_two, Complex.norm_real, Real.norm_eq_abs, sq_abs, pow_two]
+    simpa only [μ, theta, add_zero, zero_add] using P_corr T 0
+  obtain ⟨hle, heq⟩ := bessel (exp_pos v) ho (hf.toLp _)
+  constructor
+  · simp_rw [inner_two, μ, fun i ↦ wave_P T _ (hp i), tsum_mul_left] at hle
+    rw [energy, mul_left_comm (exp v)] at hle
+    exact le_of_mul_le_mul_left hle (by positivity)
+  intro sat z
+  have heq := heq (by
+    rw [energy]
+    simp_rw [inner_two, μ, fun i ↦ wave_P T _ (hp i)]
+    rw [mul_left_comm (exp v)]
+    exact sat.mul_left _) ((hq z).toLp _)
+  simp_rw [inner_two, μ, fun i ↦ cross T _ (hp i) z, Complex.conj_ofReal,
+    ← Complex.ofReal_mul, integral_complex_ofReal, P_corr T] at heq
+  have hc : (↑((1/2 : ℝ)^Fintype.card ι) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (by positivity)
+  rw [Complex.ofReal_mul, mul_left_comm (exp v : ℂ)] at heq
+  simpa only [inv_mul_cancel_left₀ hc] using heq.mul_left
+    ((↑((1/2 : ℝ)^Fintype.card ι) : ℂ))⁻¹
 
 end OAI.NumberTheory.RankCircuits.Zeta

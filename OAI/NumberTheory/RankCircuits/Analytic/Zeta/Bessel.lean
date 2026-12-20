@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.Analysis.InnerProductSpace.Orthonormal
 public import OAI.NumberTheory.RankCircuits.Cash
 
-/-! Bessel inequality for an orthogonal family of waves. -/
+/-! Bessel’s inequality and its equality case from the same projection identity. -/
 
 @[expose] public section
 
@@ -12,27 +13,54 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Zeta
 
-open MeasureTheory
+open MeasureTheory Filter Topology
 open scoped InnerProductSpace ComplexConjugate
 
 variable {X I : Type*} [MeasurableSpace X] {μ : Measure X}
 
-private lemma bessel_abstract {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [DecidableEq I] {V : ℝ} (hV : 0 < V) (w : I → E)
+lemma bessel {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [DecidableEq I] {V : ℝ} (hV : 0 < V) {w : I → E}
     (hw : ∀ i j, ⟪w i, w j⟫_ℂ = if i = j then (V:ℂ) else 0) (p : E) :
-    ∑' i, ‖⟪w i, p⟫_ℂ‖^2 ≤ V * ‖p‖^2 := by
-  have ho : Orthonormal ℂ (fun i ↦ (↑(√V) : ℂ)⁻¹ • w i) := by
-    rw [orthonormal_iff_ite]
-    intro i j
-    rw [inner_smul_left, inner_smul_right, hw, map_inv₀, Complex.conj_ofReal]
-    split
-    · exact_mod_cast show (√V)⁻¹ * ((√V)⁻¹ * V) = 1 by cash
-    · simp
-  have h := ho.tsum_inner_products_le p
-  simp_rw [inner_smul_left, map_inv₀, Complex.conj_ofReal, norm_mul, norm_inv,
-    Complex.norm_of_nonneg (Real.sqrt_nonneg _), mul_pow, inv_pow, Real.sq_sqrt hV.le,
-    tsum_mul_left] at h
-  exact (inv_mul_le_iff₀ hV).mp h
+    (∑' i, ‖⟪w i, p⟫_ℂ‖^2) ≤ V * ‖p‖^2 ∧
+    (HasSum (fun i ↦ ‖⟪w i, p⟫_ℂ‖^2) (V * ‖p‖^2) → ∀ q : E,
+      HasSum (fun i ↦ conj (⟪w i, p⟫_ℂ) * ⟪w i, q⟫_ℂ) (V * ⟪p, q⟫_ℂ)) := by
+  let S (s : Finset I) := ∑ i ∈ s, ⟪w i, p⟫_ℂ • w i
+  let u := (V:ℂ) • p
+  have hz (s) (i) (hi : i ∈ s) : ⟪w i, u - S s⟫_ℂ = 0 := by
+    unfold u
+    rw [inner_sub_right, inner_smul_right]
+    simp [S, inner_smul_right, inner_sum, hw, hi, mul_comm]
+  have key (s) : dist (S s) u ^ 2 =
+      V * (V * ‖p‖^2 - ∑ i ∈ s, ‖⟪w i, p⟫_ℂ‖^2) := by
+    have H : ⟪S s, u - S s⟫_ℂ = 0 := by
+      unfold S
+      rw [sum_inner]
+      exact Finset.sum_eq_zero fun i hi ↦ by rw [inner_smul_left, hz s i hi, mul_zero]
+    rw [dist_comm, dist_eq_norm, ← Complex.ofReal_inj]
+    push_cast
+    refine (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (u - S s)).symm.trans ?_
+    rw [inner_sub_left, H, sub_zero]
+    unfold u
+    rw [inner_smul_left]
+    simp only [S, inner_sub_right, inner_smul_right, inner_sum,
+      Complex.conj_ofReal, inner_self_eq_norm_sq_to_K]
+    simp_rw [← inner_conj_symm p (w _), Complex.mul_conj, ← Complex.sq_norm]
+    push_cast; rfl
+  constructor
+  · refine Real.tsum_le_of_sum_le (fun i ↦ sq_nonneg _) (fun s ↦ sub_nonneg.mp ?_)
+    exact nonneg_of_mul_nonneg_right ((key s) ▸ sq_nonneg (dist (S s) u)) hV
+  intro sat q
+  have ht : Tendsto S atTop (𝓝 u) := by
+    rw [tendsto_iff_dist_tendsto_zero]
+    change Tendsto (fun s ↦ ∑ i ∈ s, ‖⟪w i, p⟫_ℂ‖^2) atTop (𝓝 (V * ‖p‖^2)) at sat
+    have hh : Tendsto (fun s ↦ dist (S s) u ^ 2) atTop
+        (𝓝 (V * (V * ‖p‖^2 - V * ‖p‖^2))) := by
+      simp_rw [key]
+      exact tendsto_const_nhds.mul (tendsto_const_nhds.sub sat)
+    simpa [Real.sqrt_sq dist_nonneg] using hh.sqrt
+  change Tendsto _ atTop _
+  simpa only [S, sum_inner, inner_smul_left, u, Complex.conj_ofReal] using
+    ht.inner (𝕜 := ℂ) (tendsto_const_nhds (x := q))
 
 lemma inner_two {f g : X → ℂ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
     ⟪hf.toLp _, hg.toLp _⟫_ℂ = ∫ x, g x * conj (f x) ∂μ := by
@@ -48,14 +76,5 @@ lemma norm_two {f : X → ℂ} (hf : MemLp f 2 μ) :
   rw [inner_two,
     ← integral_complex_ofReal]
   simp_rw [Complex.mul_conj, Complex.sq_norm]
-
-lemma bessel [DecidableEq I] {V : ℝ} (hV : 0 < V)
-    (w : I → X → ℂ) (hw : ∀ i, MemLp (w i) 2 μ)
-    (ho : ∀ i j, (∫ x, w j x * conj (w i x) ∂μ) = if i = j then (V:ℂ) else 0)
-    (f : X → ℂ) (hf : MemLp f 2 μ) :
-    ∑' i, ‖∫ x, f x * conj (w i x) ∂μ‖^2 ≤ V * ∫ x, ‖f x‖^2 ∂μ := by
-  have h := bessel_abstract hV (fun i ↦ (hw i).toLp _)
-    (fun i j ↦ (inner_two ..).trans (ho i j)) (hf.toLp _)
-  simpa only [inner_two, norm_two] using h
 
 end OAI.NumberTheory.RankCircuits.Zeta
