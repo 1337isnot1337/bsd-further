@@ -112,6 +112,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Diagonal covariance and quotient restrictions, ff9e4834 | 13,813 | 1,886,836 | 72,160,099 | 202,132 (9.68%) |
 | Cone separation, block matrices and transport, aa9500a9 | 13,812 | 1,886,458 | 72,145,485 | 202,510 (9.69%) |
 | Direct emitter proofs and tensor links, 8a7e5554 | 13,805 | 1,885,780 | 72,119,984 | 203,188 (9.73%) |
+| TeranUpchurch on C03.Lit, ef6210bf | 13,805 | 1,885,575 | 72,111,316 | 203,393 (9.74%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -254,6 +255,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * Through aa9500a9, [#87](https://github.com/1337isnot1337/bsd-further/pull/87) gets both measures from one separating functional. [#88](https://github.com/1337isnot1337/bsd-further/pull/88) distributes tensor products over the four matrix entries. The deleted label lemmas in [#90](https://github.com/1337isnot1337/bsd-further/pull/90) had no outside callers in the compiled reference graph. [#91](https://github.com/1337isnot1337/bsd-further/pull/91) uses Mathlib’s equivalence lemma at all three call sites. Moving a helper in [#89](https://github.com/1337isnot1337/bsd-further/pull/89) saves 28 imports in the Laplace calculation and adds five lines to the whole proof. All five contributions passed the import check. Their authors reported focused Lean checks. Seven modules passed a separate Lean check of the smaller packet transport interface.
 * Through 8a7e5554, [#93](https://github.com/1337isnot1337/bsd-further/pull/93) imports the price shift lemmas directly and [#94](https://github.com/1337isnot1337/bsd-further/pull/94) removes 18 unused lemmas. Their authors checked the affected modules and callers. Lean also checked the tensor link change in seven modules and the emitter changes in 53 modules. The latter replay included Join and the final theorem against cached dependencies. The axiom check passed, as did 79 expanded declaration comparisons. The old integral interface no longer exists.
 * On a separate branch, the [pruning build](https://github.com/1337isnot1337/bsd-further/actions/runs/50630766681) at [f211673e](https://github.com/1337isnot1337/bsd-further/commit/f211673e3c3be00cce97f00ca86a18c38dc912fd) checked 13,825 reachable modules, including 13,628 reused objects. Its final report shows zero failures and no objects built through errors. Lean reported only the three permitted axioms. That run predates the latest changes on main.
+* [#95](https://github.com/1337isnot1337/bsd-further/pull/95) removed 17 lemmas in C03.Lit. The dependency graph showed no callers outside that set. TeranUpchurch reported focused Lean checks. Main lost 205 lines, 197 of which also occur in the separate pruning experiment.
 
 ## Reproduction
 
