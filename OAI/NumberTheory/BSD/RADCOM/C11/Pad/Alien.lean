@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.ShadowPair
+public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Shadow
+import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Amp
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Unzip
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Split
@@ -159,7 +160,7 @@ public theorem shadow {R : W.G.Cut → Prop} (hv : W.ShadowStack s S A B)
     W.Shadowing S A B R := by
   let := Fintype.ofFinite γ
   obtain ⟨a,p,h,hp,k⟩ := hv
-  apply Shadowing.build
+  constructor
   · intro x hx
     rw [← (hs hx : s.box _ = _)]
     exact cut_box h hp k (h.reg_pr (hr hx))
