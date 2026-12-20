@@ -1,11 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.Transcendence.TensorRate.CopyLaw
+public import OAI.NumberTheory.Transcendence.TensorRate.Width
 public import OAI.NumberTheory.Transcendence.TensorRate.PriceLaws
-public import OAI.NumberTheory.Transcendence.TensorRate.Space
-public import OAI.NumberTheory.Transcendence.TensorRate.Patch
 import OAI.NumberTheory.Transcendence.TensorRate.Spectrum
-import OAI.NumberTheory.Transcendence.TensorRate.CopyCost
+import OAI.NumberTheory.Transcendence.TensorRate.Triangle
+import OAI.NumberTheory.Transcendence.TensorRate.LabelCopyBound
 import OAI.NumberTheory.Transcendence.TensorRate.FlatDiagonal
 
 /-!
@@ -22,33 +22,41 @@ open Tensor OAI.NumberTheory.Transcendence.Schanuel TensorPrice
 open DiagonalPrice
 open scoped Classical
 
-namespace Rates
-
 variable {K S I E : Type} [Field K]
 
+/-- Joint convexity is only needed for widths of nonempty finite configurations. -/
+@[expose] public def WidthConvex (p : LabelPrice K S) : Prop :=
+  ∀ {I : Type} [Finite I] [Nonempty I] (f g h : I → S) (t : ℝ), t ∈ Set.Icc (0:ℝ) 1 →
+    (∀ i, p.d (f i) (h i) = t * p.d (f i) (g i) ∧
+      p.d (h i) (g i) = (1 - t) * p.d (f i) (g i)) →
+    p.width h ≤ (1 - t) * p.width f + t * p.width g
+
+namespace WidthConvex
+
 /-- Evaluate via a map f (fixed through the application of flatDiagonalLaw). -/
-def wid (p : Rates K S) (f : E → S) (s : Finset E) : ℝ :=
+def wid (p : LabelPrice K S) (f : E → S) (s : Finset E) : ℝ :=
   p.width (fun i : s => f i)
 
-lemma wid_eq [Finite I] (p : Rates K S) (f : E → S)
+lemma wid_eq [Finite I] (p : LabelPrice K S) (f : E → S)
     {s : Finset E} (i : I → E) (h : Set.range i = s) :
-    p.wid f s = p.width (f ∘ i) :=
-  p.width_congr (show Set.range (f ∘ (Subtype.val : s → E)) = Set.range (f ∘ i) by
-    simp [Set.range_comp,h])
+    wid p f s = p.width (f ∘ i) := by
+  have e : Set.range (f ∘ (Subtype.val : s → E)) = Set.range (f ∘ i) := by
+    simp [Set.range_comp, h]
+  exact le_antisymm (p.width_mono e.le) (p.width_mono e.ge)
 
-lemma wid_image (p : Rates K S) (f : E → S) (r : Finset I) (i : I → E) :
-    p.wid f (r.image i) = p.width (f ∘ i ∘ (Subtype.val : r → I)) :=
-  p.wid_eq f _ (by simp [Set.range_comp])
+lemma wid_image (p : LabelPrice K S) (f : E → S) (r : Finset I) (i : I → E) :
+    wid p f (r.image i) = p.width (f ∘ i ∘ (Subtype.val : r → I)) :=
+  wid_eq p f _ (by simp [Set.range_comp])
 
-lemma wid_mono (p : Rates K S) (f : E → S) :
-    Monotone (p.wid f) := fun _ _ h =>
-  (rates_rules p).width_mono _ _ (by rintro _ ⟨x,rfl⟩; exact ⟨⟨_,h x.property⟩,rfl⟩)
+lemma wid_mono (p : LabelPrice K S) (f : E → S) :
+    Monotone (wid p f) := fun _ _ h =>
+  p.width_mono (by rintro _ ⟨x,rfl⟩; exact ⟨⟨_,h x.property⟩,rfl⟩)
 
 /-- Copy a bit from sites A, charging the price increment from A∩B to B.
 `Reads` calculation via TensorClass.diag; cf. also Raw.label_pow.
 -/
-lemma wid_submodular [LabelCopyBound] (p : Rates K S) (f : E → S) :
-    IntersectingSubmodular (p.wid f) := by
+lemma wid_submodular [Infinite K] (p : LabelPrice K S) (f : E → S) :
+    IntersectingSubmodular (wid p f) := by
   intro A B hn
   let i : ↥(A ∩ B : Finset E) → E := Subtype.val
   let a : A → E := Subtype.val
@@ -74,83 +82,65 @@ lemma wid_submodular [LabelCopyBound] (p : Rates K S) (f : E → S) :
     intro j _
     simp only [tmul_apply, t, ite_mul, one_mul, zero_mul, ← ite_and]
     simp [funext_iff]
-  have h := p.copy_cost L t (f ∘ i) (f ∘ b) read
+  let := LabelCopyBound.holds
+  have h := LabelCopyBound.copy p L t (f ∘ i) (f ∘ b) read
 
   have join : Sum.elim (f ∘ i) (f ∘ b) = f ∘ Sum.elim i b := funext (by rintro (_|_) <;> rfl)
   have range : Set.range (Sum.elim i b) = B := by simp [i,b]; exact fun _ h => h.2
   rw [stamp', show ∑ j, t j = shared A (Fin 2) K from (shared_expansion ..).symm,
-    join, ← p.wid_eq f _ range, bits_two, mul_one] at h
-  change p.width (f ∘ c) ≤ p.wid f A + (p.wid f B - p.wid f (A ∩ B)) at h
-  rw [p.wid_eq f c (by simp [c,a,b])]
+    join, ← wid_eq p f _ range, bits_two, mul_one] at h
+  change p.width (f ∘ c) ≤ wid p f A + (wid p f B - wid p f (A ∩ B)) at h
+  rw [wid_eq p f c (by simp [c,a,b])]
   linarith
 
-lemma map_coin [Finite I] (p : Rates K S) (f : I → S) :
-    p (Obj.map f ((Raw.label K id (Fin 2)).obj)) = p.width f := by
-  rw [← Raw.map_obj, Raw.map_label]
-  rfl
+lemma width_pair (p : LabelPrice K S) (a b : S) : p.width (cond · a b) = p.d a b := by
+  rw [p.d_symm,LabelPrice.d,Raw.edge_label,LabelPrice.width,
+    show (cond · a b) = (fun i : Bool => if i then a else b)
+      from funext fun i => by cases i <;> rfl]
 
 variable [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-lemma wid_laws [LabelCopyBound] (jc : JointConvexity) (tri : TriangleWidthLaw)
-    (p : Rates K S) (f : E → S) (C : Set E) (hc : Convex ℝ C)
+lemma wid_laws [Infinite K] (p : LabelPrice K S) (jc : WidthConvex p) (f : E → S) (C : Set E) (hc : Convex ℝ C)
     (hd : ∀ x ∈ C, ∀ y ∈ C, p.d (f x) (f y) = dist x y) :
-    DiagonalPriceLawsOn C (p.wid f) where
-  monotone := p.wid_mono f
-  submodular := p.wid_submodular f
+    DiagonalPriceLawsOn C (wid p f) where
+  monotone := wid_mono p f
+  submodular := wid_submodular p f
   wire x hx y hy := by
-    rw [p.wid_eq f (cond · x y) (by ext; simp [or_comm,eq_comm]),
+    rw [wid_eq p f (cond · x y) (by ext; simp [or_comm,eq_comm]),
       show f ∘ (cond · x y) = (cond · (f x) (f y)) from funext (by rintro (_|_) <;> rfl),
-      (rates_rules p).width_pair, hd x hx y hy]
+      width_pair p, hd x hx y hy]
   triangle_le x hx y hy z hz := by
-    rw [p.wid_eq f ![x,y,z] (by ext; simp [eq_comm]; tauto)]
+    rw [wid_eq p f ![x,y,z] (by ext; simp [eq_comm]; tauto)]
     rw [le_div_iff₀' (by norm_num : (0:ℝ) < 2),
       ← hd x hx y hy, ← hd y hy z hz, ← hd z hz x hx]
-    exact tri p (f ∘ ![x,y,z])
+    exact Triple.tri p (f ∘ ![x,y,z])
   -- Uses also code/material from Chevron.Pricing (total_convex).
   jointlyConvex := by
-    intro P _ h a b ha hb he
+    intro P hn h a b ha hb he
+    have := hn.to_subtype
     obtain rfl : a = 1-b := by linarith
-    rw [wid_image,wid_image,wid_image, ← map_coin, ← map_coin, ← map_coin]
+    rw [wid_image,wid_image,wid_image]
     have both (x : P) := h x.1 x.2
     have mid (x : P) := hc (both x).1 (both x).2 ha hb he
-    apply jc _ _ _ _ _ _ ⟨hb,by linarith⟩
-    · intro x
-      simp only [Function.comp_apply]
+    apply jc _ _ _ _ ⟨hb,by linarith⟩
+    intro x
+    constructor
+    · simp only [Function.comp_apply]
       rw [hd _ (both x).1 _ (mid x), hd _ (both x).1 _ (both x).2,
         ← AffineMap.lineMap_apply_module, dist_comm, dist_lineMap_left, Real.norm_of_nonneg hb]
-    · intro x
-      simp only [Function.comp_apply]
+    · simp only [Function.comp_apply]
       rw [hd _ (mid x) _ (both x).2, hd _ (both x).1 _ (both x).2,
         ← AffineMap.lineMap_apply_module, dist_lineMap_right, Real.norm_of_nonneg ha]
 
-end Rates
+end WidthConvex
 
-public theorem FlatLaw.of_prerequisites [LabelCopyBound] (jc : JointConvexity) (tri : TriangleWidthLaw) :
-    FlatLaw := by
-  intro K S E _ _ _ _ _ _ d p C hc g hd I _ i
-  cases Subsingleton.elim (show DecidableEq E from fun _ _ => Classical.propDecidable _) d
-  cases isEmpty_or_nonempty I with
-  | inl h => simp [p.width_empty]
-  | inr h =>
-    have : Nonempty C := h.map i
-    obtain ⟨f,hf⟩ := (Subtype.val_injective (p := fun x => x ∈ C)).hasLeftInverse
-    let e := g ∘ f
-    have ei : g ∘ i = e ∘ (fun a => (i a : E)) := funext fun a => congrArg g (hf (i a)).symm
-    have laws := p.wid_laws jc tri e C hc (by
-      intro x hx y hy
-      simp only [e, Function.comp_apply, hd,
-        show f x = _ from hf ⟨x,hx⟩, show f y = _ from hf ⟨y,hy⟩]
-      rfl)
-    let s := Finset.univ.image (fun a => (i a : E))
-    have hs : s.Nonempty := Finset.univ_nonempty.image _
-    have range : Set.range (fun a => (i a : E)) = s := by simp [s]
-    rw [ei, ← p.wid_eq _ _ range, W_eq hs]
-    exact flatDiagonalLaw laws hc s hs (by rw [← range]; rintro _ ⟨a,rfl⟩; exact (i a).property)
-
--- As in Chevron.Pricing.
-public theorem Patch.of_prerequisites [PriceCorrespondence] (fl : FlatLaw) : Patch where
-  width p hd g :=
-    fl ⟨_,PriceCorrespondence.rates p⟩ Set.univ convex_univ Subtype.val
-      (fun x y => congrFun (congrFun hd x) y) (fun i => ⟨g i,trivial⟩)
+public theorem WidthConvex.flat [Infinite K] [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (p : LabelPrice K S) (jc : WidthConvex p) {C : Set E} (hc : Convex ℝ C)
+    (f : E → S) (hd : ∀ x ∈ C, ∀ y ∈ C, p.d (f x) (f y) = dist x y)
+    {s : Finset E} (hs : s.Nonempty) (hsc : (s : Set E) ⊆ C) :
+    p.width (fun i : s => f i) = W s := by
+  rw [W_eq hs]
+  exact flatDiagonalLaw (wid_laws p jc f C hc hd) hc s hs hsc
 
 end OAI.NumberTheory.Transcendence.TensorRate

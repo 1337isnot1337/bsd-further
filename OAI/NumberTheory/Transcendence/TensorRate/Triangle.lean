@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.Transcendence.TensorRate.CopyLaw
-import OAI.NumberTheory.Transcendence.TensorRate.BaseChange
+public import OAI.NumberTheory.Transcendence.TensorRate.PriceLaws
 import Mathlib.Combinatorics.Additive.AP.Three.Behrend
 
 /-!
@@ -67,7 +67,7 @@ lemma pull {n : ℕ} {s : Finset ℕ}
 
 open Real Filter Topology
 
-lemma tri (p : Price K S) (a : Fin 3 → S) :
+public lemma tri (p : LabelPrice K S) (a : Fin 3 → S) :
     2 * p.width a ≤ p.d (a 0) (a 1) + p.d (a 1) (a 2) + p.d (a 2) (a 0) := by
   let D := p.d (a 0) (a 1) + p.d (a 1) (a 2) + p.d (a 2) (a 0)
   let w := p.width a
@@ -87,10 +87,10 @@ lemma tri (p : Price K S) (a : Fin 3 → S) :
   have : NeZero n := ⟨hn'.ne'⟩
   have : Nonempty (s : Type) := (Finset.card_pos.mp (by exact_mod_cast spos)).to_subtype
   have h : w * bits (Fin n × s) ≤ D * bits (Fin (3*n)) := by
-    rw [show w = p.width a from rfl, ← Price.label]
+    rw [show w = p.width a from rfl, ← LabelPrice.label]
     refine (p.res (Triple.pull hs free a)).trans ((p.mul_le ..).trans
       ((add_le_add (p.mul_le ..) le_rfl).trans ?_))
-    rw [Price.edge, Price.edge, Price.edge, ← add_mul, ← add_mul]
+    rw [LabelPrice.edge, LabelPrice.edge, LabelPrice.edge, ← add_mul, ← add_mul]
   simp only [bits_eq, Fintype.card_prod, Fintype.card_fin, Fintype.card_coe,
     Nat.cast_mul, Nat.cast_ofNat, Real.logb, ← mul_div_assoc] at h
   rw [div_le_div_iff_of_pos_right (log_pos (by norm_num)),
@@ -103,12 +103,5 @@ lemma tri (p : Price K S) (a : Fin 3 → S) :
   linarith only [h, mul_le_mul_of_nonneg_left logS (show 0 ≤ w from p.width_nonneg _)]
 
 end Triple
-
-public theorem TriangleWidthLaw.of_prerequisites : TriangleWidthLaw := by
-  intro K S _ p a
-  obtain ⟨E,_,σ,_,_,q,g⟩ := p.big
-  unfold Rates.width Rates.d
-  rw [← g.width, ← g.d, ← g.d, ← g.d]
-  exact Triple.tri q a
 
 end OAI.NumberTheory.Transcendence.TensorRate

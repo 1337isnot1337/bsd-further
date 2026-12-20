@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.Transcendence.TensorRate.Copy.OperatorBounds
+public import OAI.NumberTheory.Transcendence.TensorRate.PriceLaws
+public import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 public import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
@@ -13,7 +15,7 @@ Parts moved/generalized from LabelMask (where see credits).
 
 namespace OAI.NumberTheory.Transcendence.TensorRate.Copy.LabelMask
 
-open Tensor Interpolation
+open Tensor
 open scoped Classical
 
 def SeparableMask (K : Type) [Field K] {S X : Type}
@@ -23,6 +25,8 @@ def SeparableMask (K : Type) [Field K] {S X : Type}
       ∀ x, ∑ i, f i x = if P x then 1 else 0
 
 variable {K S X I : Type} [Field K]
+
+abbrev stations (a : Finset S) (D : Type) := Layout.shared ((↑) : a → S) D
 
 namespace SeparableMask
 
@@ -76,13 +80,12 @@ lemma supply (h : SeparableMask K L P c) (hL : L.supp ⊆ s) :
 
 open OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 
-lemma cost (h : SeparableMask K L P c) (hL : L.supp ⊆ s) (p : Price K S) :
-    Fits p (tensorObj L (fun x => if P x then 1 else 0)) (wid p s * c) := by
+lemma cost [Nonempty s] (h : SeparableMask K L P c) (hL : L.supp ⊆ s) (p : LabelPrice K S) :
+    p (Raw.of L (fun x => if P x then 1 else 0)).obj ≤ p.width (Subtype.val : s → S) * c := by
   obtain ⟨D,_,_,m,g⟩ := h.supply hL
-  apply Fits.res _ (show (tensorObj (stations s D) (shared _ _ K)).Res
-    (tensorObj L _) from g)
-  intro _
-  exact (p.label _).trans_le (mul_le_mul_of_nonneg_left m (wid_nonneg p s))
+  refine (p.res (show (Raw.label K (Subtype.val : s → S) D).obj.Res
+    (Raw.of L _).obj from g)).trans ?_
+  exact (p.label _).trans_le (mul_le_mul_of_nonneg_left m (p.width_nonneg _))
 
 end SeparableMask
 
@@ -116,20 +119,5 @@ lemma array (K : Type) [Field K] [Infinite K] (r : ℕ) :
   obtain ⟨a,h⟩ := stencil r (fun i => (e i).1)
     (Subtype.val_injective.comp (e.injective.comp Fin.val_injective)) (fun i => (e i).2)
   exact ⟨_,a,fun i => (e i).2,h⟩
-
-lemma detector : Detector where
-  stencil _ _ := stencil
-  separate K _ _ I _ _ r := by
-    let o : I := Classical.ofNonempty
-    obtain ⟨z,a,nz,h⟩ := array K r
-    refine ⟨fun j i l => (if i = o then a j else 1) * z j ^ l, fun x hx => ?_⟩
-    rw [← h _ hx]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.prod_mul_distrib]
-    have e (s : Finset I) : ∏ i ∈ s, z j ^ x i = z j ^ ∑ i ∈ s, x i := by
-      induction s using Finset.induction_on with
-      | empty => simp
-      | @insert i s hi ih => rw [Finset.prod_insert hi,Finset.sum_insert hi,zpow_add₀ (nz _),ih]
-    simp [e]
 
 end OAI.NumberTheory.Transcendence.TensorRate.Copy.LabelMask

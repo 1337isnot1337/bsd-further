@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.Transcendence.TensorRate.Rank
+public import OAI.NumberTheory.Transcendence.TensorRate.Spectrum
+public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
 /-!
 # Full-width prices
@@ -93,26 +95,17 @@ lemma add (hp : p.width id = 1) (x y : TensorClass K S) :
     (remove_linear (add_nonneg (nn p _) (nn p _)) fun n => (pair n).1)
     (remove_linear (nn p _) fun n => (pair n).2)
 
-lemma isPoint (hp : p.width id = 1) : IsPoint p.ρ where
-  zero := p.ρ_zero
-  one := p.ρ_one
-  nonneg := p.nonneg_ρ
-  mul := p.ρ_mul
-  res := p.ρ_res
-  direct L t h := by
-    simp only [← value_tensorClass,direct L t h]
-    exact map_sum (⟨⟨value p,map_zero _⟩,add p hp⟩ : TensorClass K S →+ ℝ) ..
+lemma direct_unit (hp : p.width id = 1) [Fintype J] [Finite X]
+    (L : Layout S X) (t : J → X → K) (h : ∀ s, Reads L t s) :
+    p.ρ (Raw.of L (∑ j, t j)).obj = ∑ j, p.ρ (Raw.of L (t j)).obj := by
+  simp only [← value_tensorClass,direct L t h]
+  exact map_sum (⟨⟨value p,map_zero _⟩,add p hp⟩ : TensorClass K S →+ ℝ) ..
 
 end Full
 
 namespace Full
 
 variable (p : Price K S)
-
-lemma log (x) : Real.logb 2 (p.ρ x) = p x := by
-  by_cases hx : x = 0
-  · simp [hx]
-  rw [p.ρ_of hx,Real.logb_rpow (by norm_num) (by norm_num)]
 
 lemma scale (r : ℝ) (hr : 0 < r) (x) :
     (p.scale r hr.le).ρ x = p.ρ x ^ r := by
@@ -129,28 +122,11 @@ section
 
 variable [Finite S]
 
-lemma collapsed (hw : p.width id = 0) (x) : p x = 0 := by
-  obtain ⟨n,hn⟩ := (coin_large x).exists
-  refine le_antisymm ((p.res hn).trans ?_) (p.nonneg x)
-  rw [Price.pow,show p (coin K S) = 0 from hw,mul_zero]
-
 def normalized (hw : 0 < p.width id) :=
   p.scale _ (inv_pos.mpr hw).le
 
 lemma norm_width (hw) : (normalized p hw).width id = 1 :=
   inv_mul_cancel₀ hw.ne'
-
-lemma norm_un (hw) (x) :
-    p.width id * normalized p hw x = p x :=
-  mul_inv_cancel_left₀ hw.ne' _
-
-lemma scaled : Scaled (p : Obj K S → ℝ) := by
-  cases isEmpty_or_nonempty S
-  · exact Or.inl p.empty_sites
-  rcases (p.width_nonneg id).eq_or_lt with hw | hw
-  · exact Or.inl (collapsed p hw.symm)
-  · refine Or.inr ⟨⟨_,isPoint _ (norm_width p hw)⟩,_,hw, fun x => ?_⟩
-    rw [show Real.logb 2 _ = normalized p hw x from log _ x, norm_un]
 
 open TensorClass in
 lemma soft [Nonempty S] [Fintype J] [Finite X]
@@ -160,7 +136,7 @@ lemma soft [Nonempty S] [Fintype J] [Finite X]
   split
   next hw =>
     simpa only [normalized,scale p _ (inv_pos.mpr hw)] using
-      (isPoint _ (norm_width p hw)).direct L t read
+      direct_unit _ (norm_width p hw) L t read
   next h =>
     have z := le_antisymm (not_lt.mp h) (p.width_nonneg id)
     intro b
@@ -180,9 +156,6 @@ lemma soft [Nonempty S] [Fintype J] [Finite X]
     exact hj.trans (hb' j)
 
 end
-
-lemma rates : IsRates (p : Obj K S → ℝ) :=
-  fun _ => scaled (p.pull _)
 
 lemma direct [Finite I] [Nonempty I] [Fintype J] [Finite X]
     (L : Layout S X) (t : J → X → K) (g : I → S)

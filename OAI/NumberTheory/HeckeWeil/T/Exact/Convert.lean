@@ -1,10 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Cube.Base
 public import OAI.NumberTheory.HeckeWeil.T.Norm.Op
-public import OAI.NumberTheory.Transcendence.TensorRate.ProfileSpanProofs
+public import OAI.NumberTheory.Transcendence.TensorRate.Basic
 public import OAI.NumberTheory.HeckeWeil.T.Width.Basic
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
-import OAI.NumberTheory.Transcendence.TensorRate.JointConvexityProofs
+import OAI.NumberTheory.Transcendence.TensorRate.FullWidth
+import OAI.NumberTheory.Transcendence.TensorRate.FlatLaw
+import OAI.NumberTheory.Transcendence.Schanuel.Cube.Geodesic
 
 /-!
 # TensorPrice flat homogeneous price as exact price
@@ -120,21 +123,19 @@ lemma soft_eq {I : Type} [Fintype I] {w : ℝ} (hw : 0 ≤ w) (y : WithBot ℝ) 
         rw [← Real.exp_mul, mul_comm]
     simpa only [OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_soft hw.ne', e] using h
 
-variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NumberField K] [Laws]
 
-lemma flat (hd : p.d = dist) (s : Finset E) :
+lemma flat (hd : p.d = dist) {s : Finset E} (hs : s.Nonempty) :
     p.width (Subtype.val : s → E) = width s := by
   let := borel E
   let : BorelSpace E := ⟨rfl⟩
-  let : PriceCorrespondence := PriceCorrespondence.holds
-  let q : Rates K E := ⟨_, PriceCorrespondence.rates p⟩
-  let f : ↥(Set.univ : Set E) → E := Subtype.val
-  let g (x : s) : (Set.univ : Set E) := ⟨x, trivial⟩
-  change q.width (f ∘ g) = _
-  rw [FlatLaw.holds q Set.univ (convex_univ) f
-    (by intro x y; change p.d _ _ = _; rw [hd]; rfl) g]
-  rw [show Finset.univ.image (fun x => (g x : E)) = s from by ext; simp [g]]
-  exact (width_W s).symm
+  let := Cube.Geodesic.geometry (Classical.arbitrary (K →+* ℂ))
+  have jc : WidthConvex (LabelPrice.ofPrice p) := by
+    intro I _ _ f g h t ht he
+    have j := Cube.Geodesic.joint p f g h ht he (Raw.label K id (Fin 2)).obj
+    simpa only [Price.pull_apply, ← Raw.map_obj, Raw.map_label, Function.comp_id] using! j
+  rw [width_W]
+  exact WidthConvex.flat (LabelPrice.ofPrice p) jc convex_univ id (fun x _ y _ => congrFun (congrFun hd x) y) hs (Set.subset_univ _)
 
 /-- Convert a flat price to `Price`. -/
 def price (hd : p.d = dist) : Price E (Tariff.cold K) where
@@ -147,11 +148,10 @@ def price (hd : p.d = dist) : Price E (Tariff.cold K) where
   direct := by
     intro X I _ _ s L T hs hL hT
     have := hs.to_subtype
-    rw [show (Tariff.cold K).c = 0 by simp, add_zero, ← flat p hd]
+    rw [show (Tariff.cold K).c = 0 by simp, add_zero, ← flat p hd hs]
     apply soft_eq (p.nonneg _)
     simp_rw [v, OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_logBot (p.nonneg_ρ _)]
-    let : PriceCorrespondence := PriceCorrespondence.holds
-    exact PriceCorrespondence.direct _ _ _ _ (fun x hx => ⟨⟨x, hL hx⟩, rfl⟩)
+    exact Full.direct _ _ _ _ (fun x hx => ⟨⟨x, hL hx⟩, rfl⟩)
       fun i _ _ _ _ hx hy e => hT _ i.2 _ _ _ _ e hx hy
 
 omit [FiniteDimensional ℝ E] in
@@ -164,10 +164,12 @@ lemma subadd (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p)
   have k (i : I) : h i = AffineMap.lineMap (f i) (g i) t := by
     rw [AffineMap.lineMap_apply_module, show 1 - t = t by norm_num [t], ← smul_add]
     rfl
-  let : PriceHull := PriceHull.holds
-  have j := PriceHull.joint p x f g h t ht
-    (by intro i; rw [hd, k, dist_left_lineMap, Real.norm_of_nonneg ht.1])
-    (by intro i; rw [hd, k, dist_lineMap_right, Real.norm_of_nonneg (sub_nonneg.mpr ht.2)])
+  let := Cube.Geodesic.geometry (Classical.arbitrary (K →+* ℂ))
+  have j := Cube.Geodesic.joint p f g h ht (fun i => by
+    rw [hd, k]
+    exact ⟨by rw [dist_left_lineMap, Real.norm_of_nonneg ht.1],
+      by rw [dist_lineMap_right, Real.norm_of_nonneg (sub_nonneg.mpr ht.2)]⟩) x
+  simp only [Price.pull_apply] at j
   unfold h at j
   rw [← Obj.map_map, show p (Obj.map (t • ·) _) = _ from hp _ ht.1 _] at j
   unfold t at j

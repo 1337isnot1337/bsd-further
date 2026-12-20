@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Gaussian
@@ -111,7 +112,7 @@ lemma σ_xor (i k : Sign m) (j : Axis m) :
 
 variable {K S : Type} [Field K] [DecidableEq S]
 
-public lemma cube (hm : 0 < m) (p : Ice S K) (f : Box m → S)
+public lemma cube [Infinite K] (hm : 0 < m) (p : Ice S K) (f : Box m → S)
     (hd : ∀ x y, p.dist (f x) (f y) = dist x y)
     (s : Finset (Box m)) (v : Sign m → Box m) (hv : ∀ i, v i ∈ s) :
     2 * m * ∑ i, ⟪dir i, v i⟫ ≤ Nat.card (Sign m) * p.width (s.image f) := by

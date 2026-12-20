@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.TensorRate.Copy.SeparableMask
@@ -78,6 +79,12 @@ variable {A B J : Type}
 abbrev Table (A B J : Type) := (A → J) × (B → J) × (A → J)
 abbrev sites (a : A → S) (b : B → S) (J : Type) : Layout S (Table A B J) :=
   (Layout.shared a J).prod ((Layout.shared b J).prod (Layout.shared a J))
+
+lemma legs_supp {x : I → S} {s : Set S} (h : ∀ i, x i ∈ s) :
+    (Layout.shared x J).supp ⊆ s := by
+  rintro z ⟨_,_,g⟩
+  by_contra n
+  exact g (fun i e => (n (e ▸ h i)).elim)
 
 lemma sites_supp {a : A → S} {b : B → S} {s : Finset S}
     (ha : ∀ i, a i ∈ s) (hb : ∀ j, b j ∈ s) : (sites a b J).supp ⊆ s :=

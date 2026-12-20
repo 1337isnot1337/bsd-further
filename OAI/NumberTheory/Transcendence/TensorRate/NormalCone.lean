@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.TensorRate.DiagonalLaw
@@ -5,7 +6,6 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Topology.Order.LiminfLimsup
 public import Mathlib.Analysis.Convex.Hull
-import OAI.NumberTheory.Transcendence.TensorRate.GaussianLimit
 
 /-
 Modified port from OpenAI's November release,
@@ -33,6 +33,18 @@ section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
+private theorem regular {x : E} (hx : x ≠ 0) : ∀ᵐ g ∂stdGaussian E, ⟪x, g⟫ ≠ 0 := by
+  let L : StrongDual ℝ E := innerSL ℝ x
+  have : NullSingletonClass ((stdGaussian E).map L) := by
+    rw [IsGaussian.map_eq_gaussianReal]
+    apply nullSingletonClass_gaussianReal
+    rw [variance_dual_stdGaussian, ne_eq, Real.toNNReal_eq_zero, not_le]
+    simpa only [L, innerSL_apply_norm] using sq_pos_of_pos (norm_pos_iff.mpr hx)
+  have hzero := measure_singleton (μ := (stdGaussian E).map L) (0 : ℝ)
+  rw [Measure.map_apply L.continuous.measurable (measurableSet_singleton _)] at hzero
+  simp only [ae_iff, not_not]
+  exact hzero
+
 /-- Almost every Gaussian direction separates every pair in a finite point set. -/
 theorem ae_no_ties (S : Finset E) :
     ∀ᵐ u ∂stdGaussian E, ∀ x ∈ S, ∀ y ∈ S, ⟪u, x⟫ = ⟪u, y⟫ → x = y := by
@@ -44,7 +56,7 @@ theorem ae_no_ties (S : Finset E) :
   · exact Filter.Eventually.of_forall fun _ _ ↦ hxy
   have h : ∀ᵐ u ∂stdGaussian E, ⟪u, x⟫ ≠ ⟪u, y⟫ := by
     simpa only [← real_inner_comm (x - y), inner_sub_right, Ne, sub_eq_zero]
-      using Pole.regular (sub_ne_zero.mpr hxy)
+      using regular (sub_ne_zero.mpr hxy)
   filter_upwards [h] with u hu heq using False.elim (hu heq)
 
 end
