@@ -12,6 +12,24 @@ The [verifier](verify.py) compiles [the single-prime program](moment-check.cc) a
 
 For a single prime, the columns after the order are the relation matrix in column order, the integer translates and the residue matrix in row order. For a pair, compare the last two entries modulo the third. See the [single-prime argument](../notes/finite-tests.md) and the [mixed terms](../notes/mixed-tests.md) for the normalizations. The underlying [Manin paths](fricke-check.cc) and [rational point arithmetic](rational-check.cc) are included directly by the C++ programs.
 
+## Quadratic characters and two-Selmer groups
+
+```sh
+(
+  set -eu
+  tmp=$(mktemp -d)
+  trap 'rm -f "$tmp/quadratic-check" && rmdir "$tmp"' EXIT
+  g++ -O2 -std=c++20 -fsanitize=undefined -fno-sanitize-recover=all \
+      quadratic-check.cc -lflint -lgmpxx -lgmp -o "$tmp/quadratic-check"
+  "$tmp/quadratic-check"
+)
+python3 -B selmer-recovery-check.py
+```
+
+[The curve computation](quadratic-check.cc) uses the same interval-certified Manin edges as the [earlier check](moment-check.cc). It computes quadratic character sums and checks the predicted parity against finite-field halves and rational point denominators. The [results table](../notes/shifted-moments.md) gives the counts by curve and number of prime factors.
+
+[The Python check](selmer-recovery-check.py) requires Python 3.10 or later with assertions enabled. It exhausts ambient dimensions one through four for the [binary reconstruction and distance bounds](../notes/selmer-recovery.md) and tests larger examples with a fixed seed. It uses a finite linear algebra model. Constructing the governing fields and finding primes with the prescribed Frobenius elements are separate steps in the proposed arithmetic argument.
+
 ## Interval estimates
 
 ```sh
