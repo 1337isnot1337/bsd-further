@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Focus
@@ -109,7 +110,7 @@ lemma catch_limit (x y) (k l) :
     unfold t δ L d; ring
   exact v.slopes (h x k) (h y l)
 
-lemma range [SaleAPI] [Price.ScoreRules] [MaskAPI]
+lemma range [SaleAPI] [Price.ScoreRules]
     (pos : 0 < v.W) {x y} (hx : v.Covers x) (hy : v.Covers y) :
     v.V P x - v.V P y + 2 * (v.B - v.b) ≤ v.readout x y + 12 * rexp v.Rlog * v.W := by
   have lim := le_of_tendsto_of_tendsto (v.catch_limit P x y (v.B - v.b) (-v.B - -v.b))

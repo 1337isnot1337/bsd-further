@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Packets
-public import OAI.NumberTheory.HeckeWeil.Prism.MaskAPI
-public import OAI.NumberTheory.HeckeWeil.Prism.Mask.Basic
+public import OAI.NumberTheory.HeckeWeil.Prism.Root.Scalar
 
 @[expose] public noncomputable section
 
@@ -15,7 +15,7 @@ open T
 variable {R : Type}
 variable (v : Studio R)
 
-open Bell MvPolynomial
+open Bell MvPolynomial MeasureTheory Insertion
 
 /-- Tap endpoint. -/
 def pair (x : Setting) (i : Bool) : Pair Site := ⟨v.posn x i, v.strike i⟩
@@ -33,22 +33,6 @@ def amount (x : Setting) (J t : ℝ) := Nat.card R * excess (v.chart x) (base J 
 def ready (t : ℝ) := ∀ i, v.strike i < -t
 
 variable (x : Setting)
-
-/-- Two-tap bank. -/
-def cache : Bank Site :=
-  (Bank.nil.cons (.tap (v.pair x false))).cons (.tap (v.pair x true))
-
-lemma cache_good : (v.cache x).Good := by
-  rw [cache, Bank.good_cons, Bank.good_cons]
-  exact ⟨Mask.good_tap _, Mask.good_tap _, fun i => Fin.elim0 i⟩
-
-lemma cache_low {t} (h : v.ready t) : (v.cache x).Below (-t) := by
-  rw [cache, Bank.below_cons, Bank.below_cons]; exact ⟨h true, h false, fun i => Fin.elim0 i⟩
-
-lemma cache_excess (f) : excess ((v.cache x).raise f) f = excess (v.chart x) f := by
-  rw [cache, Bank.raise_cons, Bank.raise_cons, Bank.raise_nil, sup_assoc,
-    Mask.profile_tap, Mask.profile_tap]
-  simp [chart, excess, posPart, ← max_sub_sub_right, max_comm]
 
 variable [Fintype R]
 
@@ -70,17 +54,13 @@ lemma rack_coeff (n : Notes R) (d : R → ℕ) :
   rw [e, coeff_monomial]
   simp
 
-variable {K} {T : Tariff K} [Quiet T] [SaleAPI] [MaskAPI] (P : Price Site T)
+variable {K} {T : Tariff K} [Quiet T] [SaleAPI] (P : Price Site T)
 
-lemma rack_bell : bell P (v.rack x K) = ∏ z : R, (v.cache x).packet P (X z) := by
-  rw [cache]
-  simp_rw [Bank.packet_cons, Bank.packet_nil, MaskRules.packet_tap, one_mul]
+lemma rack_bell : bell P (v.rack x K) = ∏ z : R, pipe P (v.pair x) (fun _ => X z) := by
   simp_rw [rack, bell_prod]
   rw [Finset.prod_comm]
-  refine Finset.prod_congr rfl fun z _ => ?_
-  rw [Fintype.prod_bool, mul_comm]; rfl
+  rfl
 
-omit [MaskAPI] in
 lemma tape_bell (J t : ℝ) :
     bell P (v.tape K x J t) =
     via (roots K K (fun _ : R => base J t)) (bell P (v.rack x K)) := by
@@ -105,10 +85,44 @@ lemma tape_bell (J t : ℝ) :
     rw [← deg_row]
     simp [deg, charge, Finset.sum_mul]
 
-lemma tape_price (J) {t} (ht : v.ready t) :
+lemma tape_price [WidthRules] [Price.ScoreRules] [KernelAPI] (J) {t} (ht : v.ready t) :
     sale P (v.tape K x J t) = (v.amount x J t : ℝ) := by
-  rw [← price_bell, tape_bell, rack_bell,
-    MaskRules.via_roots _ (fun _ => v.cache_good x) (fun _ => v.cache_low x ht), price_cash]
-  simp [cache_excess, amount, Nat.card_eq_fintype_card]
+  let a : Option Bool → Pair Site := fun i => i.elim (base J t) (v.pair x)
+  have htop : TopTap a (base J t) :=
+    ⟨⟨none, rfl⟩, fun | none => .refl _ | some i => .inr (ht i)⟩
+  have henv : env a = (base J t).pl ⊔ v.chart x := by
+    apply le_antisymm
+    · refine finSup_le ?_
+      rintro (_ | (_ | _))
+      · exact le_sup_left
+      · exact le_sup_left.trans le_sup_right
+      · exact le_sup_right.trans le_sup_right
+    · exact sup_le (le_env a none) (sup_le (le_env a (some false)) (le_env a (some true)))
+  have hscalar : cost P (fun _ : Unit => base J t) a (fun _ _ => 1) =
+      (↑(excess (v.chart x) (base J t).pl) : EReal) := by
+    change scalar P (base J t) a = _
+    rw [scalar_eq P htop, henv]
+    congr 1; unfold excess
+    refine integral_congr_ae (.of_forall fun p => ?_)
+    change max ((base J t).pl p) (v.chart x p) - (base J t).pl p =
+      max (v.chart x p - (base J t).pl p) 0
+    rw [← max_sub_sub_right, sub_self, max_comm]
+  have hone : Prism.bill (fun _ : Unit => base J t)
+        (pipe P (v.pair x) (fun _ => (X () : MvPolynomial Unit K))) =
+      cash (excess (v.chart x) (base J t).pl) := by
+    rw [← bill_tap (fun _ : Unit => base J t) ()]
+    have hpipe : pipe P (v.pair x) (fun _ => (X () : MvPolynomial Unit K)) *
+        tap P (X ()) (base J t) = model P K a (fun _ _ => 1) := by
+      simp only [model, lin_unit, pipe, Fintype.prod_option, a, Option.elim, mul_comm]
+    rw [hpipe]
+    exact model_cash (fun _ : Unit => base J t) a (fun _ _ => 1) hscalar
+  rw [← price_bell, tape_bell, rack_bell, ← Prism.bill]
+  have hdiag : (∏ z : R, pipe P (v.pair x) (fun _ => (X z : MvPolynomial R K))) =
+      ∏ z : R, (pipe P (v.pair x) (fun _ => (X () : MvPolynomial Unit K))).send (plant K K z) :=
+    Finset.prod_congr rfl fun z _ => by simp [pipe_send]
+  rw [hdiag, bill_diagonal]
+  simp_rw [hone]
+  rw [← cash_sum, price_cash]
+  simp [amount, Nat.card_eq_fintype_card]
 
 end OAI.NumberTheory.HeckeWeil.Prism.Wire.Studio
