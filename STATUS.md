@@ -53,6 +53,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Unused C14 lemmas, 2c103ffb | 14,071 | 1,933,442 | 73,976,825 | 155,526 (7.45%) |
 | Scalar extension, 30439d19 | 14,071 | 1,933,412 | 73,975,545 | 155,556 (7.45%) |
 | Zeta from the trivial character, 560dea43 | 14,069 | 1,933,130 | 73,965,630 | 155,838 (7.46%) |
+| Principal minors by EpsilonPhoenix, f100a96c | 14,068 | 1,932,842 | 73,954,881 | 156,126 (7.47%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -124,6 +125,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * Removed 36 unused lemmas and two unused fields of Drum.Primitives, including their exports and proofs. Lean parsed the affected declarations and the reference audit found no consumers. The changed C14 modules still need elaboration.
 * The composite now follows by cancelling two successive extensions of scalars. The linearization acts on pure tensors by definition. Lean checked the complete IsBC module with the pinned Mathlib cache.
 * The trivial character gives the zeta moment from the existing ideal sum. Two modules of independent Euler product machinery disappear. Lean checked the twelve retained changed modules and five callers, including Poisson and Xi, with cached dependencies.
+* In [PR #10](https://github.com/1337isnot1337/bsd-further/pull/10), [EpsilonPhoenix](https://github.com/EpsilonPhoenix) derived the principal minor formula directly from two Mathlib determinant identities. The separate Compound module is gone. We compiled Fermion and checked the axioms of its 22 public theorems. The contributor also built Energy and Wick.
 
 ## Reproduction
 
