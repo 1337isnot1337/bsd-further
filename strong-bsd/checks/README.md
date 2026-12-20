@@ -651,6 +651,30 @@ Use Python 3.10 or later with the standard library and assertions enabled.
 
 The finite tests illustrate the formulas. They do not establish the asymptotic estimates or the equality with the period.
 
+### Local heights and Selmer classes
+
+Use Python 3.10 or later with assertions enabled. The pair comparison uses `cypari2` for reduction data, root numbers and torsion. The other four tests use the standard library.
+
+```bash
+(
+  set -e
+  for test in weight pair energy coherent heat
+  do
+    python3 -B "incidence-character-pencil-$test-check.py"
+  done
+)
+```
+
+| Calculation | Finite evidence |
+| --- | --- |
+| [Bounded weights](../notes/incidence-character-pencil-weight.md) | Degree-five fibers, branch counts and a numerical local integral |
+| [Two twists](../notes/incidence-character-pencil-pair.md) | Central-value intervals, normalized Euler coefficients and sign labels |
+| [Logarithmic energy](../notes/incidence-character-pencil-energy.md) | Projective directions, reduction disks and finite Kummer sums |
+| [Coherent classes](../notes/incidence-character-pencil-coherent.md) | Matrix groups at 4, 8 and 16, orbit counts at 2 and sample products through 5,000 |
+| [The inverse kernel](../notes/incidence-character-pencil-heat.md) | Formal group identities and a numerical test on the log-sine kernel |
+
+The calculations illustrate separate local and global limits. They do not establish the conjectured equality.
+
 ## Plane cubic congruences
 
 Use Python 3.10 or later from this directory, with assertions enabled. All six programs use the standard library.
