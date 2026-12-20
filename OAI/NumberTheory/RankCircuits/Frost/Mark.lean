@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Core
@@ -29,9 +30,6 @@ namespace Mark
 
 variable (m : Mark P A)
 
-def accepts (p : Flow.Packet P.flow A) : Prop :=
-  m.check p.desk.2 p.signal
-
 variable {x : Desk P α} {f g : α → A}
 
 lemma neg (h : m.check x f) : m.check x (-f) := by
@@ -39,9 +37,6 @@ lemma neg (h : m.check x f) : m.check x (-f) := by
 
 lemma add (h : m.check x f) (k : m.check x g) : m.check x (f+g) := by
   simpa using m.sub h (m.neg k)
-
-lemma of_sub (h : m.check x g) (k : x.Vanish (f-g)) : m.check x f := by
-  simpa using m.add (m.vanish k) h
 
 variable {I : Type}
 
@@ -74,22 +69,8 @@ def all (M : I → Mark P A) : Mark P A where
   vanish h i := (M i).vanish h
   zero i := (M i).zero
 
-def both (m' : Mark P A) : Mark P A where
-  check x f := m.check x f ∧ m'.check x f
-  sub hf hg := ⟨m.sub hf.1 hg.1, m'.sub hf.2 hg.2⟩
-  carry hf h := ⟨m.carry hf.1 h, m'.carry hf.2 h⟩
-  vanish h := ⟨m.vanish h, m'.vanish h⟩
-  zero := ⟨m.zero, m'.zero⟩
-
 def Stronger (n : Mark P A) : Prop :=
   ∀ {α : Type} {x : Desk P α} {f : α → A}, m.check x f → n.check x f
-
-def any : Mark P A where
-  check _ _ := True
-  sub _ _ := trivial
-  carry _ _ := trivial
-  vanish _ := trivial
-  zero := trivial
 
 end Mark
 

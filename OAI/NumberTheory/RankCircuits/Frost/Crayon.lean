@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Frost.Shade
@@ -114,17 +115,5 @@ lemma act_palette {shades : Gal(K/ℚ) → L → Shade P}
 lemma act_crayon (A : Gal(K/ℚ) → Matrix L L K) (n : ℕ) (s : Stamp) :
     (crayon P L n s).Stronger ((crayon P L n s).pull (act A)) :=
   act_palette fun _ _ _ _ => rfl
-
-variable {A : Gal(K/ℚ) → Matrix L L K} {n : ℕ} {s : Stamp} {x : Desk P α}
-
-lemma dyeMask_vanish {u v : α → L → 𝓞 K} (h : x.Vanish u) :
-    (dyeMask P n s A).check x (fun a => (u a, v a)) ↔
-    ∀ σ i, x.Tagged (entry n s σ) (fun a => v a i) := by
-  let m := crayon P L n s
-  rw [← spray_iff]
-  let f := act A ∘ spray ∘ u
-  change m.check x ((spray ∘ v) - f) ↔ m.check x (spray ∘ v)
-  have hf : m.check x f := m.vanish ((h.comp _).comp _)
-  exact ⟨fun hg => by simpa using m.add hg hf, fun hg => m.sub hg hf⟩
 
 end OAI.NumberTheory.RankCircuits.Frost

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: import Packets directly. -/
 module
 
@@ -20,7 +21,6 @@ open Real Square NumberField Module
 variable {L : Type}
 
 local notation "D" => (finrank ℚ K : ℝ)
-local notation "C" => (D * Nat.card L)
 local notation "ΣK" => Gal(K/ℚ)
 
 open Sharp
@@ -122,33 +122,5 @@ lemma batch_units {I : Type} [Fintype I] [Nonempty I] (b : Batch.On P K (I × L)
   simp only [Nat.card_eq_fintype_card,Fintype.card_prod,Nat.cast_mul]
   have : (0 : ℝ) < Fintype.card L := by positivity
   field_simp
-
-variable (k s)
-include pack
-
-lemma direct_load (hn : 0 < s.m n) (hw : 0 ≤ w) (hg : 1 ≤ g)
-    (a : ΣK → Matrix L L K) :
-    ∃ p : Load (dyeMask P n s a) (Bounds k 0 w),
-      C * (w - bill s n g 1) ≤ p.floor ∧ p.price ≤ C * duty s n c g w 0 := by
-  obtain ⟨a',sw,en,ht⟩ := all_paint pack k s hn hw hg
-  let b := a'.spread (Equiv.refl (a'.I × L))
-  have copy : a'.Copy b.batch := a'.copy_spread _
-  have sw' (σ) := (sw σ).copy copy
-  let f (x : b.α) (i : a'.I) : Rod K L × Rod K L := (0,fun j => b.signal x (i,j))
-  have inj : Function.Injective f := fun _ _ h => b.inj
-    (funext fun i => congrFun (congrArg Prod.snd (congrFun h i.1)) i.2)
-  refine ⟨⟨a'.I,b.α,b.desk,f,?_,?_⟩,?_,?_⟩
-  · intro i
-    unfold f
-    apply (dyeMask_vanish (b.desk.vanish_const _)).mpr
-    exact fun σ j => (sw' σ).tag (i,j)
-  · intro i x
-    exact ⟨by simp [f,Fits], fun j => ((sw' 1).mem x (i,j.1) j.2).abs.le⟩
-  · change _ ≤ b.desk.H f / Nat.card a'.I
-    rw [b.desk.H_inj inj,batch_units L b,mul_comm D, mul_assoc]
-    exact mul_le_mul_of_nonneg_left (en.trans_eq copy.e.symm) (by positivity)
-  · change b.desk.ht / Nat.card a'.I ≤ _
-    rw [batch_units L b,mul_comm D,mul_assoc (Nat.card L : ℝ) D]
-    exact mul_le_mul_of_nonneg_left (copy.h.trans ht) (by positivity)
 
 end OAI.NumberTheory.RankCircuits.Frost

@@ -18,8 +18,6 @@ variable {P : Setup K S} {α β A B : Type}
 open Real Square NumberField Module
 variable {L : Type}
 
-local notation "D" => (finrank ℚ K : ℝ)
-local notation "C" => (D * Nat.card L)
 local notation "ΣK" => Gal(K/ℚ)
 
 
@@ -68,46 +66,5 @@ lemma twist_tag [PrismAPI] [IsGalois ℚ K]
   refine forall_congr' fun σ => forall_congr' fun i => ?_
   apply (hue P n s σ).pass_iff (d := (d : 𝓞 K))
   exact ⟨Nat.cast_ne_zero.mpr hd.1.ne', fun _ => twist_K hd _ _ _⟩
-
-def flare (k : Kit K) (a : Fork K L) (d : ℕ) (g u v : ℝ) :=
-  max (u + ⨆ σ, rowHt ((d:K) • a σ)) (v + log d) + 2*k.surcharge + g+10
-
-variable {k : Kit K} {g u v : ℝ}
-
-omit [Fintype L] in
-lemma flare_v (hd : Denomu a d) :
-    v + g + 10 ≤ flare k a d g u v := by
-  have h := log_nonneg (show (1 : ℝ) ≤ d by exact_mod_cast hd.1)
-  unfold flare
-  linarith [k.surcharge_nonneg,
-    le_max_right (u + ⨆ σ, rowHt ((d:K) • a σ)) (v + log d)]
-
-omit [Fintype L] in
-lemma flare_one :
-    flare k a 1 g u v =
-      max (u + ⨆ σ, rowHt (a σ)) v + 2*k.surcharge + g+10 := by
-  simp [flare]
-
-lemma twist_size (hd : Denomu a d) {p : Rod K L × Rod K L} (hp : Bounds k u v p)
-    (σ : ΣK) :
-    Fits k (flare k a d g u v - g - 4) (twist a d σ p) := by
-  let H (σ : ΣK) := rowHt ((d:K) • a σ)
-  have hs : H σ ≤ ⨆ σ, H σ := le_ciSup (Set.finite_range H).bddAbove σ
-  intro i
-  rw [twist, map_sub, map_nsmul, Pi.sub_apply, Pi.smul_apply, nsmul_eq_mul]
-  push_cast
-  apply (abs_sub ..).trans
-  let q := max (u + ⨆ σ, H σ) (v + log d) + 2*k.surcharge
-  rw [show flare k a d g u v - g - 4 = q + 6 by unfold flare q H; ring,exp_add]
-  refine le_trans (b := exp q + exp q) (add_le_add ?_ ?_) ?_
-  · rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
-    calc
-      _ ≤ d * exp v := mul_le_mul_of_nonneg_left (hp.2 i) (Nat.cast_nonneg _)
-      _ = exp (v + log d) := by rw [exp_add,exp_log (Nat.cast_pos.mpr hd.1), mul_comm]
-      _ ≤ exp q := exp_le_exp.mpr
-        ((le_max_right _ _).trans (le_add_of_nonneg_right (by linarith [k.surcharge_nonneg])))
-  · exact (k.size_act (hd.2 σ) hp.1 i).trans (exp_le_exp.mpr
-      (add_le_add ((add_le_add le_rfl hs).trans (le_max_left ..)) le_rfl))
-  · nlinarith [add_one_le_exp 6,exp_pos q]
 
 end OAI.NumberTheory.RankCircuits.Frost
