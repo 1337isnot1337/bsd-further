@@ -29,7 +29,7 @@ With Lean 4.34.1 installed, run the following from the repository root. The coun
 lean --run checks/Closure.lean
 ```
 
-The [original subset](https://github.com/1337isnot1337/bsd-further/tree/8ba50cc1611ea809033a20e2b382a9972ad6be52) comes from [OpenAI Math result 386](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md). OpenAI and the original contributors wrote the upstream formalization. OpenAI Codex worked under Cinna Davis’s guidance to shorten the proof. The Lean source is distributed under [Apache 2.0](LICENSE).
+The [original subset](https://github.com/1337isnot1337/bsd-further/tree/8ba50cc1611ea809033a20e2b382a9972ad6be52) comes from [OpenAI Math result 386](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md). OpenAI and the original contributors wrote the upstream formalization. OpenAI Codex worked to shorten the proof. The Lean source is distributed under [Apache 2.0](LICENSE).
 
 ## Strong BSD
 
