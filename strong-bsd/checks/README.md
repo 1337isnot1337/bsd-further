@@ -83,6 +83,34 @@ g++ -std=c++20 -O3 -Wall -Wextra cassels-period-path.cc -o "$build/paths"
 
 See the [period argument and its hypotheses](../cassels.md) for the meaning of the final three integers. The path count for 86367369 exceeds 1.8 billion on the half list. The original table contains 13,824 entries.
 
+## Three-descent and the conductor-27 test
+
+Run from this directory in Bash. The GP scripts use PARI/GP 2.19.1. Each GP command starts a fresh session and several read a neighboring script. The [finite comparison](three-bound-check.py) accepts a period-path log as an optional argument. For that check, save the output of the preceding three-argument command in the section on pairings.
+
+```bash
+set -e
+python3 -B three-bound-check.py
+python3 -B cassels-companion.py
+python3 -B cassels-four.py
+for name in lines units incidence nine base-three
+do
+    gp -fq -s 240000000 "cassels-$name.gp"
+done
+gp -fq -s 240000000 cassels-class.gp
+```
+
+The units and order-nine programs use the proposed class data to find products of generators and then check fractional ideal equalities by prime factorization. The last command separately checks the common quartic field and gives **conditional** data on the two larger octic fields. It does not certify either octic class number. In the smaller line field for the rational base, `bnfcertify(bn,1)` establishes an upper bound on the class group by proving it is a quotient of the proposed group.
+
+```bash
+build=$(mktemp -d)
+g++ -std=c++20 -Wall -Wextra -O3 companion-three.cc -o "$build/odd" -lflint -lgmp -lmpfr
+"$build/odd"
+```
+
+The [imaginary period program](companion-three.cc) checks 13,824 intervals, the path from zero to one third and 5,697,288 edges after pairing opposite numerators. The output vector shifted by one begins `0 648 4848 18216 31472`. See [the proof attempt](../notes/companion-three.md) for why the last number being a unit at three matters. The computation alone cannot bound a Selmer group.
+
+The [real calculation](../notes/cassels-companion-analytic.md) gives separate commands for the point lattice, the prime traces and the second derivative. The intermediate prime file has 3,113,842 lines and takes about 42 MiB. Its expected SHA-256 digest is in that note.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.
