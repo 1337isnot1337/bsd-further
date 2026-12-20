@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Score
-public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.FD
+import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+import Mathlib.NumberTheory.ModularForms.NormTrace
 
 /-! Finite detection of forms by positive coefficients. -/
 
@@ -13,7 +15,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Classic
 theorem finite_tests {ι V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
     (l : ι → (V →ₗ[ℂ] ℂ)) (sep : ∀ v, (∀ i, l i v = 0) → v = 0) :
     ∃ s : Finset ι, ∀ v, (∀ i ∈ s, l i v = 0) → v = 0 := by
-  -- As in FD.sample_one
   classical
   let K (s : Finset ι) : Submodule ℂ V := ⨅ i ∈ s, LinearMap.ker (l i)
   have mem (s) (v) : v ∈ K s ↔ ∀ i ∈ s, l i v = 0 := by simp [K]
@@ -44,13 +45,29 @@ def stage (Γ : Subgroup SL(2, ℤ)) : Submodule ℂ Tone where
 
 theorem finite (Γ : Subgroup SL(2, ℤ)) [(Γ : Subgroup (GL (Fin 2) ℝ)).IsArithmetic] :
     FiniteDimensional ℂ (stage Γ) := by
-  let i : stage Γ →ₗ[ℂ] ModularForm Γ 2 :=
-    { toFun := fun f => f.val.form f.property
-      map_add' := fun _ _ => DFunLike.coe_injective rfl
-      map_smul' := fun _ _ => DFunLike.coe_injective rfl }
-  have := OAI.NumberTheory.Transcendence.MixedTate.Elliptic.finiteDim_ModularForm Γ 2
-  exact FiniteDimensional.of_injective i fun _ _ h =>
-    Subtype.ext (val_inj (congrArg DFunLike.coe h))
+  -- A finite set detecting the level-one norm also detects the original form.
+  let H : Subgroup (GL (Fin 2) ℝ) := Γ
+  let k := (2 : ℤ) * Nat.card (𝒮ℒ ⧸ H.subgroupOf 𝒮ℒ)
+  let ev (z : ℍ) : ModularForm 𝒮ℒ k →ₗ[ℂ] ℂ :=
+    { toFun f := f z
+      map_add' _ _ := rfl
+      map_smul' _ _ := rfl }
+  obtain ⟨s, test⟩ := finite_tests ev (fun _ h => DFunLike.ext _ _ h)
+  let sample : stage Γ →ₗ[ℂ] (s → ℂ) :=
+    { toFun f z := f.val.val z
+      map_add' _ _ := rfl
+      map_smul' _ _ := rfl }
+  apply FiniteDimensional.of_injective sample
+  rw [injective_iff_map_eq_zero]
+  intro f hf
+  let g : ModularForm H 2 := f.val.form f.property
+  have hg : ModularForm.norm 𝒮ℒ g = 0 := by
+    apply test
+    intro z hz
+    change ModularForm.norm 𝒮ℒ g z = 0
+    have h : g z = 0 := congrFun hf ⟨z, hz⟩
+    simpa [Finset.prod_eq_zero_iff, QuotientGroup.exists_mk] using ⟨1, by simpa⟩
+  exact Subtype.ext (val_inj ((ModularForm.norm_eq_zero_iff _ _).mp hg))
 
 theorem const {f : Tone} {c : ℂ} (h : ∀ z, f.val z = c) : f = 0 := by
   suffices c = 0 by exact val_inj (by rw [map_zero]; ext; simp [h, this])

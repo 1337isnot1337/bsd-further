@@ -1,11 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurveTaylor
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurveLevel
-public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurveArithmeticSpec
-public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.BoundedDen
 
 /-!
 # The torsion modular forms of weights two and three
@@ -17,9 +16,7 @@ public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.BoundedDen
   the level-one weak forms.
 * We prove a coefficient theorem for T[k,v] with dependence on v₁ made
   explicit via the standard additive character, using the padded Lambert
-  expansions.
-* As consequences we have the padding theorem for Γ₁(N), and weak
-  arithmetic (bounded denominators).
+  expansions. The coefficients of each weak form lie in a finitely generated ℤ-module.
 -/
 
 @[expose] public section
@@ -320,63 +317,6 @@ theorem Closed.generate_torsion {P : ℤ → (ℍ → ℂ) → Prop} (h : Closed
   · refine ⟨_, _, weak_torsion (.inl rfl) hv, tor _ (.inl rfl) _ hv, fun z => ?_⟩
     rw [act_torsion (.inl rfl), Ne, torsionX_eq hv hw]; exact not_or.mpr ⟨hne, hm⟩
 
-/-! ## Padding at Γ₁ level -/
-
-omit [Weighted] in
-lemma fixed_torsion_gamma1 (hk : k = 2 ∨ k = 3) (hv₀ : v 0 = 0) :
-    InvAt k (Gamma1 N) (torsion k v) := by
-  intro γ hγ
-  obtain ⟨-, hd, hc⟩ := (Gamma1_mem ..).mp hγ
-  have e : v ᵥ* (red N γ).val = v := by
-    apply row_ext <;> simp [Matrix.vecMul, dotProduct, Fin.sum_univ_two, hv₀, hc, hd]
-  rw [slash_torsion hk, e]
-
-private lemma padForm_exists (N : ℕ) [NeZero N] (hk : k = 2 ∨ k = 3) (A : ℂ) :
-    ∃ f : ModularForm (Gamma1 N) k, ∀ v : Row N, v ≠ 0 → v 0 = 0 → stdAddChar (v 1) = A →
-      (f : ℍ → ℂ) = (12 : ℂ) • torsion k v := by
-  by_cases h : ∃ v : Row N, v ≠ 0 ∧ v 0 = 0 ∧ stdAddChar (v 1) = A
-  · obtain ⟨v, hv, hv₀, rfl⟩ := h
-    refine ⟨(12 : ℂ) • bundle (fixed_torsion_gamma1 hk hv₀) (holo_torsion k hv)
-      (bounded_torsion hk hv), ?_⟩
-    intro w _ hw₀ e
-    have : w = v := row_ext (hw₀.trans hv₀.symm) (ZMod.injective_stdAddChar e)
-    subst w
-    rfl
-  · exact ⟨0, fun v h₁ h₂ h₃ => (h ⟨v, h₁, h₂, h₃⟩).elim⟩
-
-theorem TorsionPad.assemblyStep : TorsionPad where
-  forms N _ k hk := by
-    choose f hf using padForm_exists N hk
-    choose p hp using torsion_coeff hk (0 : ZMod N)
-    refine ⟨f, fun n => p (N * n), ?_, ?_⟩
-    · intro n
-      have e := (hp (N * n)).1 rfl
-      simp only [mul_eq_zero, Nat.cast_eq_zero, NeZero.ne, false_or] at e
-      rw [← map_one (algebraMap ℤ ℂ), aeval_algebraMap_apply_eq_algebraMap_eval,
-        algebraMap_int_eq, Int.coe_castRingHom] at e
-      dsimp only at e
-      exact_mod_cast e
-    · intro A hA hne
-      obtain ⟨v, hv₀, hv, rfl⟩ : ∃ v : Row N, v 0 = 0 ∧ v ≠ 0 ∧ stdAddChar (v 1) = A := by
-        obtain ⟨b, hb⟩ := char_surj hA
-        refine ⟨![0,b], rfl, fun e => hne ?_, hb⟩
-        rw [← hb, show b = 0 from congrFun e 1, AddChar.map_zero_eq_one]
-      constructor
-      · intro γ hγ
-        rw [hf _ _ hv hv₀ rfl, SL_smul_slash, slash_torsion hk]
-        symm
-        apply hf _ _ (deck_ne hv _)
-        · simp [Matrix.vecMul, dotProduct, Fin.sum_univ_two, hv₀, Gamma0_mem.mp hγ]
-        · rw [← AddChar.map_zsmul_eq_zpow]
-          simp [Matrix.vecMul, dotProduct, Fin.sum_univ_two, hv₀, mul_comm]
-      · intro n
-        have e := (has_gamma1 (f (stdAddChar (v 1)))).expand_coeff N n
-        rw [coeff_coe_powerSeries] at e
-        dsimp only
-        rw [(hp _).2 v hv hv₀, ← e, hf _ _ hv hv₀ rfl,
-          ((weak_torsion hk hv).has.smul _).eq, HahnSeries.coeff_smul]
-        simp [padFactor, mul_assoc]
-
 /-! ## Bounded denominators -/
 
 /-- Coefficients lie in a finitely generated ℤ-module. -/
@@ -447,77 +387,5 @@ lemma Weak.small {l : ℤ} {f : ℍ → ℂ} (hf : Weak N l f) : Small (expansio
   ((smallClosed N).generate_torsion
     (fun _ _ h e => ⟨h.of_one, (e.level h).small⟩)
     (fun _ hk _ hv => ⟨weak_torsion hk hv, small_torsion hk hv⟩) hf).2
-
-theorem WeakArithmetic.assemblyStep : WeakArithmetic where
-  bounded f := by
-    obtain ⟨L, h, m⟩ := (weak_gamma f).small
-    refine ⟨_, h, fun n => ?_⟩
-    rw [← coeff_coe_powerSeries, ← (has_gamma f).eq]
-    exact m _
-
-omit [Weighted] in section
-
-private lemma common {M : Submodule ℤ ℂ} {L : Submodule ℤ ℂ} (hL : L.FG)
-    (h : ∀ x ∈ L, ∃ d : ℤ, d ≠ 0 ∧ d • x ∈ M) :
-    ∃ d : ℤ, d ≠ 0 ∧ ∀ x ∈ L, d • x ∈ M := by
-  induction L, hL using Submodule.fg_induction with
-  | singleton x =>
-    obtain ⟨d, hd, hm⟩ := h x (Submodule.mem_span_singleton_self x)
-    refine ⟨d, hd, fun y hy => ?_⟩
-    obtain ⟨i, rfl⟩ := Submodule.mem_span_singleton.mp hy
-    rw [smul_comm]
-    exact M.smul_mem _ hm
-  | sup L L' _ _ ih ih' =>
-    obtain ⟨d, hd, hm⟩ := ih (fun x hx => h x (Submodule.mem_sup_left hx))
-    obtain ⟨d', hd', hm'⟩ := ih' (fun x hx => h x (Submodule.mem_sup_right hx))
-    refine ⟨d' * d, mul_ne_zero hd' hd, fun x hx => ?_⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hx
-    rw [mul_smul, smul_add, smul_add, smul_comm d' d b]
-    exact add_mem (M.smul_mem _ (hm _ ha)) (M.smul_mem _ (hm' _ hb))
-
-private theorem Small.common (hs : Small s) (S R : Subring ℂ)
-    (h : ∀ x ∈ S, ∃ d : ℤ, d ≠ 0 ∧ d • x ∈ R) :
-    ∃ D : ℕ, 0 < D ∧ ∀ i, s.coeff i ∈ S → D * s.coeff i ∈ R := by
-  obtain ⟨L, hL, m⟩ := hs
-  obtain ⟨d, hd, hm⟩ := MCurve.common (M := R.toAddSubgroup.toIntSubmodule)
-    (hL.of_le (S := L ⊓ S.toAddSubgroup.toIntSubmodule) inf_le_left)
-    (fun x hx => h x hx.2)
-  refine ⟨(d^2).toNat, by have := sq_pos_of_ne_zero hd; omega, fun i hi => ?_⟩
-  rw [← Int.cast_natCast, ← zsmul_eq_mul, Int.toNat_of_nonneg (sq_nonneg _), sq, mul_smul]
-  exact R.toAddSubgroup.toIntSubmodule.smul_mem _ (hm _ ⟨m i, hi⟩)
-
-lemma Small.algebraic (hs : Small s) :
-    ∃ D : ℕ, 0 < D ∧ ∀ i, s.coeff i ∈ qbar → IsIntegral ℤ ((D:ℂ) * s.coeff i) := by
-  apply hs.common qbar.toSubalgebra.toSubring (integralClosure ℤ ℂ).toSubring
-  intro x hx
-  have := IsLocalization.isAlgebraic ℚ (nonZeroDivisors ℤ)
-  exact ((mem_algebraicClosure_iff.mp (show x ∈ qbar from hx)).restrictScalars ℤ).exists_integral_multiple
-
-lemma Small.rational (hs : Small s) :
-    ∃ D : ℕ, 0 < D ∧ ∀ i, s.coeff i ∈ rats → D * s.coeff i ∈ (⊥ : Subring ℂ) := by
-  apply hs.common
-  intro x hx
-  obtain ⟨q, rfl⟩ := mem_rats.mp hx
-  refine ⟨q.den, by exact_mod_cast q.den_ne_zero, Subring.mem_bot.mpr ⟨q.num, ?_⟩⟩
-  rw [zsmul_eq_mul, Int.cast_natCast]
-  exact_mod_cast (Rat.den_mul_eq_num q).symm
-
-lemma Small.good (hs : Small s) (hr : Over rats s) :
-    ∃ D : ℕ, 0 < D ∧ Over (Algebra.adjoin ℤ {(D : ℂ)⁻¹}).toSubring s := by
-  obtain ⟨D, hd, hm⟩ := hs.rational
-  refine ⟨D, hd, fun i => ?_⟩
-  rw [← inv_mul_cancel_left₀ (show (D:ℂ) ≠ 0 by exact_mod_cast hd.ne') (s.coeff i)]
-  exact mul_mem (show _ ∈ Algebra.adjoin ℤ _ from Algebra.subset_adjoin (by simp))
-    ((bot_le : ⊥ ≤ (Algebra.adjoin ℤ {(D : ℂ)⁻¹}).toSubring) (hm i (hr i)))
-
-end
-
-theorem assemblyStepBoundedDen : BoundedDen where
-  bounded {N} _ _ f hf := by
-    obtain ⟨D, hd, hm⟩ := (weak_gamma1 f).small.algebraic
-    refine ⟨D, hd, fun n => ?_⟩
-    have h := hm (N * n)
-    rw [(has_gamma1 f).expand_coeff N, coeff_coe_powerSeries] at h
-    exact h (hf n)
 
 end OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve

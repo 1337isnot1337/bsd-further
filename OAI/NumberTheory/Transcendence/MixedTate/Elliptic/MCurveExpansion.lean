@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.ModularForms.QExpansion
@@ -299,10 +300,5 @@ lemma hasExpansion_one (hp : Period 1 f) (hd : MDiff f) (hb : IsBoundedAtImInfty
 lemma HasExpansion.expand_one (hs : HasExpansion 1 f s) (N : ℕ) [NeZero N] :
     HasExpansion N f (LaurentSeries.expand ⟨N, NeZero.pos N⟩ s) := by
   simpa using hs.expand ⟨N, NeZero.pos N⟩
-
-lemma HasExpansion.expand_coeff (hs : HasExpansion 1 f s) (N : ℕ) [NeZero N] (i : ℤ) :
-    (expansion N f).coeff (N * i) = s.coeff i := by
-  rw [(hs.expand_one N).eq]
-  exact coeff_expand_mul ⟨N, NeZero.pos N⟩ _ _
 
 end OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve
