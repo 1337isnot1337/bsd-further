@@ -90,6 +90,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Forecast and cyclotomic lift, b2d11e1b | 13,945 | 1,906,349 | 72,899,773 | 182,619 (8.74%) |
 | Direct sector bounds and PRs #52–53 | 13,937 | 1,904,326 | 72,811,358 | 184,642 (8.84%) |
 | Radial Bose density, d4f25ce4 | 13,934 | 1,903,682 | 72,788,693 | 185,286 (8.87%) |
+| Region and pencil laws, local matrices and Cat.Stack | 13,934 | 1,902,805 | 72,748,909 | 186,163 (8.91%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -206,6 +207,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * [The build at fd534782](https://github.com/1337isnot1337/bsd-further/actions/runs/50598656643) compiled the proof. A local check matched the source and object hashes for all 13,980 reachable modules and ran `checks/Proof.lean` against those objects. The theorem gave the stated equality with only `propext`, `Classical.choice` and `Quot.sound`. This check covers fd534782. Later revisions still need a joint build and the independent comparator check.
 * Using the sector price bounds directly removed five modules and 937 lines. The focused Lean build covered 19 modules through Wire.Conclusion and PanelProof. TeranUpchurch removed unused slope lemmas in [PR #52](https://github.com/1337isnot1337/bsd-further/pull/52) and used GradeAPI directly in [PR #53](https://github.com/1337isnot1337/bsd-further/pull/53). The contributor reported focused Lean builds. The combined import check counted 2,023 fewer lines across the three changes.
 * At d4f25ce4 the affine bounds come from integrating the radial Bose density in three dimensions. This removes the separate piecewise linear construction and saves 644 lines across the proof. The focused Lean build reached Wire.Conclusion. It used the earlier ScoreSector dependency. The combined source passed the import check.
+* The region and pencil arguments now require 58 and 19 laws respectively. Lean checked the two smaller interfaces, their implementations and the direct callers. The region proof used only the three permitted axioms. The local matrix proofs also passed Lean through Vessel.Carry. TeranUpchurch removed 63 unused theorems in [PR #55](https://github.com/1337isnot1337/bsd-further/pull/55) and reported focused builds of the affected modules and their immediate callers. The combined import check counted 877 fewer lines.
 
 ## Reproduction
 
