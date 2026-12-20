@@ -47,5 +47,5 @@ $1 ~ /^public theorem / {
   print "theorem " p binders " : " type[name] " := ⟨" rhs "True.intro⟩"
   count++
 }
-# 737 retained upstream interfaces plus the explicit Haar input.
-END { if (count != 738) exit 1 }
+# 732 retained upstream interfaces plus the explicit Haar input.
+END { if (count != 733) exit 1 }

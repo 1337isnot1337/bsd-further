@@ -104,6 +104,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Weight raising, capacity and binary matching | 13,826 | 1,888,134 | 72,205,629 | 200,834 (9.61%) |
 | Real Gram rank and determinant cancellation | 13,826 | 1,887,944 | 72,201,714 | 201,024 (9.62%) |
 | Witt laws and interval scores | 13,826 | 1,887,691 | 72,191,438 | 201,277 (9.64%) |
+| Direct extension, fee and spectator lemmas | 13,819 | 1,887,441 | 72,181,754 | 201,527 (9.65%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -236,6 +237,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The capacity and binary matching changes passed focused Lean builds and a combined replay of the final theorem with cached dependencies. The comparison checked 80 expanded declarations against the adapted upstream statements and proof terms. The theorem used only `propext`, `Classical.choice` and `Quot.sound`. A joint rebuild and independent comparison of this revision are still pending.
 * At f8dfba00, the real rank estimate tests the Gram inequality on preimages of an orthonormal basis of the column space. Seven modules and two axiom probes passed. The five-by-five determinant proof keeps its integer multiplier in the quotient and cancels it only after acting on the vector. Lean checked that proof and its use in the frame argument. For [#75](https://github.com/1337isnot1337/bsd-further/pull/75), the contributor reported compiling all 23 changed modules. I checked the declaration headers and reviewed the proof changes, including proofs inside definitions. The import count includes all three changes.
 * Through eb6c8063, the interval score changes passed Lean in the seven edited modules and three C11 callers. The axiom checks covered the clamp, section product and section interval results. The Witt change removes unused fields and lemmas. A search of compiled references found no surviving callers of the 37 removed declarations and fields. PR #76 restores the freshness proof used by width recognition. A full rebuild is pending. A separate experiment removing unused declarations across the proof failed its first build and is excluded from these counts.
+* At 4d530b1b the carpet construction extends the abelianization directly. The cone estimate uses the fee bound and the C10 and C11 arguments apply spectator stability and grid installation directly. These edits remove seven modules and 256 lines. The three imports restored in 9b792988 and their notices add six lines. Focused builds of the three reductions, their combined Join and the endpoint passed. The comparison checked 80 expanded declarations. Lean reported only `propext`, `Classical.choice` and `Quot.sound` for the endpoint. This check reused compiled dependencies. The full rebuild and comparator remain open.
 
 ## Reproduction
 

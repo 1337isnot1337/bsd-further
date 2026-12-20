@@ -1,7 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Transport
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Extend
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Natural
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.MonoCheck
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.ExtendSym
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Realization
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
@@ -223,13 +227,11 @@ structure Good (H : W.C.Map V.C) [H.Sym] : Prop where
   unit : H.unit = 1
   split {A B : W.C.Ob} : W.Bundle A → W.Bundle B → H.split A B = (H.ob A * H.ob B).id
 
-open AbelTheory
-
-theorem good [AbelTheory] :
+theorem good :
     ∃ (H : W.C.Map V.C) (_ : H.Total) (_ : H.PP) (_ : H.Sym), r.Good H := by
-  obtain ⟨H, _, _, h⟩ := AbelTheory.extend (j W) r.F
+  obtain ⟨H, _, _, h⟩ := Sheet.Abel.extend (j W) r.F
     (fun _ _ _ _ e => e) (fun _ d => d)
-  obtain ⟨_, k⟩ := AbelTheory.extend_sym h
+  obtain ⟨_, k⟩ := Sheet.Abel.extend_sym h
   have o {A : W.C.Ob} (a : W.Bundle A) : H.ob A = r.F.ob A := h.ob A a
   refine ⟨H, inferInstance, inferInstance, inferInstance,
     ⟨o, fun {f} => h.arr f, ?_, ?_⟩⟩
@@ -303,10 +305,10 @@ theorem split_id {A B : W.C.Ob} (a : W.Bundle A) (b : W.Bundle B) :
   rw [split_eta, h.split a b, V.η.arr_idT, V.η.ob_mulT]
   rfl
 
-theorem monoidal [AbelTheory] (n : (V.η.comp H).Trans (g.comp W.η))
+theorem monoidal (n : (V.η.comp H).Trans (g.comp W.η))
     (e : ∀ A, W.Bundle A → n.app A = ((V.η.comp H).ob A).id) :
     n.Monoidal := by
-  apply AbelTheory.monoidal (j W) n
+  apply Sheet.Abel.monoidal (j W) n
   · rw [e _ W.bundle_one, h.eta W.bundle_one, (g.comp W.η).unit_eq_one,
       (g.comp W.η).ob_one, h.unit_one, ← id_one, comp_id (by wt)]
   · intro X Y x y
@@ -316,9 +318,9 @@ theorem monoidal [AbelTheory] (n : (V.η.comp H).Trans (g.comp W.η))
     rw [(g.comp W.η).split_idT, h.split_id x y, e _ (x.mul y), e _ x, e _ y,
       h.eta (x.mul y), h.eta x, h.eta y, (g.comp W.η).ob_mulT, ← id_mul]
 
-theorem adjust [AbelTheory] (rk : ∀ X, (g.ob X).rk = X.rk) :
+theorem adjust (rk : ∀ X, (g.ob X).rk = X.rk) :
     ∃ i, Coh.CanAdjust H g i ∧ ∀ A, W.Bundle A → i A = (V.η.ob (H.ob A)).id := by
-  obtain ⟨n, iso, e⟩ := AbelTheory.extend_iso h.genIso
+  obtain ⟨n, iso, e⟩ := Sheet.Abel.extend_iso h.genIso
   have m := h.monoidal n e
   refine ⟨n.app, ⟨rk, h.bundle, h.d, n.on, fun A => iso _ (by wt),
     fun f => (n.natural' f (by wt) (by wt)).symm, ?_, ?_⟩, e⟩
@@ -331,7 +333,7 @@ theorem adjust [AbelTheory] (rk : ∀ X, (g.ob X).rk = X.rk) :
 
 end Good
 
-theorem move [AbelTheory] [Coh.Strictifier] (rk : ∀ X, (g.ob X).rk = X.rk) :
+theorem move [Coh.Strictifier] (rk : ∀ X, (g.ob X).rk = X.rk) :
     ∃ K : W.Map V, K.Over g ∧ ∀ ⦃A B⦄, r.rel A B → K.c.ob A = B := by
   obtain ⟨H, _, _, _, h⟩ := r.good
   obtain ⟨i, k, id⟩ := h.adjust rk
@@ -348,7 +350,7 @@ end Move
 
 public section
 
-theorem transports [Sheet.AbelTheory] [Coh.Strictifier] : Transports where
+theorem transports [Coh.Strictifier] : Transports where
   extend h rk pres := by
     obtain ⟨r, incl⟩ := Move.enlarge h pres
     obtain ⟨K, over, eq⟩ := r.move rk
