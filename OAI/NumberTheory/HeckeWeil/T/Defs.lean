@@ -227,30 +227,13 @@ structure Thermal (H : ExactPrice E K) (k : ∀ v : Place K, Coeff v)
 
 attribute [instance] Thermal.prob Thermal.radon
 
-/-- Coefficients in the completion. At infinity we take ℂ via `InfinitePlace.embedding`
-(as we use this only for totally imaginary K). -/
-def completion : (v : Place K) → Coeff v
+/-- Use the complex embedding at infinity and an algebraic closure of the completion at finite places. -/
+def big : (v : Place K) → Coeff v
   | .inf v => {
     F := ℂ
     emb := v.embedding
     isom := v.norm_embedding_eq
     ultra := fun h => False.elim (h rfl) }
-  | .fin v => {
-    F := v.place.Completion
-    emb := algebraMap K _
-    isom := v.place.norm_algebraMap
-    ultra := v.place.isUltrametricDist }
-
-/-- Target proposition: arithmetic tensor prices. -/
-def ArithmeticPrices : Prop :=
-  ∀ (K : Type) [Field K] [NumberField K] [NumberField.IsTotallyComplex K]
-    (d : ℕ) (_ : 2 ≤ d),
-    ∃ H : ExactPrice (EuclideanSpace ℝ (Fin d)) K,
-      ∀ (t : ℝ) (ht : 0 < t), Nonempty (Thermal H completion ht)
-
-/-- Like `completion`, but use algebraic closure of completion at finite places. -/
-def big : (v : Place K) → Coeff v
-  | .inf v => completion (.inf v)
   | .fin v =>
     let F := AlgebraicClosure v.place.Completion
     letI : NontriviallyNormedField F :=

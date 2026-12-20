@@ -10,9 +10,8 @@ public import OAI.NumberTheory.HeckeWeil.T.ReductionAPI
 
 namespace OAI.NumberTheory.HeckeWeil.T
 
-/-- Both headline theorems about prices. -/
+/-- Arithmetic prices with extended coefficients. -/
 class TargetAPI : Prop where
-  arithmeticPrices : ArithmeticPrices
   bigArithmeticPrices : BigArithmeticPrices
 
 /-- The arithmetic prices, width, score and volume estimates used in the rank proof. -/
