@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Polynomial.Homogenize
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -34,32 +35,27 @@ private lemma mass {P : Nat.Primes → Prop} (hP : ∀ᶠ q in cofinite, P q) (L
       (∑ q ∈ S, Real.log q.val / q.val) ∈ Set.Icc ((L:ℝ) ^ 2) (L ^ 2 + 1 : ℝ) := by
   classical
   let w (q : Nat.Primes) := Real.log q.val / q.val
-  by_contra! hn
-  have bd (S : Finset Nat.Primes) (h : ∀ q ∈ S, P q) :
-      ∑ q ∈ S, w q ≤ (L:ℝ) ^ 2 := by
-    induction S using Finset.cons_induction with
-    | empty => simp
-    | cons q S hq ih =>
-      by_contra! hgt
-      refine hn _ h ⟨hgt.le, ?_⟩
-      rw [sum_cons, add_comm]
-      refine add_le_add (ih (fun p hp => h p (mem_cons.mpr (.inr hp)))) ?_
-      have hq' := q.property.pos
-      rw [div_le_one (by positivity)]
-      exact Real.log_le_self (by positivity)
-  have ht : Summable fun q => if P q then w q else 0 := by
-    refine summable_of_sum_le (c := (L:ℝ) ^ 2) ?_ (fun S => ?_)
-    · intro q
-      have hq : (1:ℝ) ≤ q.val := by exact_mod_cast q.property.one_lt.le
-      exact ite_nonneg (div_nonneg (Real.log_nonneg hq) (by positivity)) le_rfl
-    · rw [← sum_filter]
-      exact bd _ fun _ h => (mem_filter.mp h).2
-  have hw : Summable w := ht.congr_cofinite (hP.mono fun _ h => ite_eq_left h)
-  apply Nat.Primes.not_summable_one_div
-  refine (hw.div_const (Real.log 2)).of_nonneg_of_le (fun q => by positivity) (fun q => ?_)
-  have hq : (2:ℝ) ≤ q.val := by exact_mod_cast q.property.two_le
-  rw [le_div_iff₀ (Real.log_pos (by norm_num)), one_div, inv_mul_eq_div]
-  exact div_le_div_of_nonneg_right (Real.log_le_log (by norm_num) hq) (by positivity)
+  have large : ∃ S : Finset Nat.Primes, (L:ℝ) ^ 2 < ∑ q ∈ S with P q, w q := by
+    by_contra! bd
+    have ht : Summable fun q => if P q then w q else 0 := by
+      refine summable_of_sum_le (c := (L:ℝ) ^ 2) ?_ (fun S => by simpa only [sum_filter] using bd S)
+      intro q
+      exact ite_nonneg (div_nonneg (Real.log_natCast_nonneg _) (by positivity)) le_rfl
+    have hw : Summable w := ht.congr_cofinite (hP.mono fun _ h => ite_eq_left h)
+    apply Nat.Primes.not_summable_one_div
+    refine (hw.div_const (Real.log 2)).of_nonneg_of_le (fun q => by positivity) (fun q => ?_)
+    have hq : (2:ℝ) ≤ q.val := by exact_mod_cast q.property.two_le
+    rw [le_div_iff₀ (Real.log_pos (by norm_num)), one_div, inv_mul_eq_div]
+    exact div_le_div_of_nonneg_right (Real.log_le_log (by norm_num) hq) (by positivity)
+  -- Removing any prime from a minimal witness leaves at most L².
+  obtain ⟨S, hS⟩ := exists_minimal_of_wellFoundedLT _ large
+  refine ⟨S.filter P, fun _ h => (mem_filter.mp h).2, hS.prop.le, ?_⟩
+  obtain ⟨q, hq⟩ := nonempty_of_sum_ne_zero (ne_of_gt (lt_of_le_of_lt (sq_nonneg _) hS.prop))
+  have hrest := le_of_not_gt (hS.not_prop_of_lt (erase_ssubset (mem_filter.mp hq).1))
+  rw [← sum_erase_add _ _ hq, ← filter_erase]
+  refine add_le_add hrest ?_
+  have hpos := q.property.pos
+  exact (div_le_one (by positivity)).2 (Real.log_le_self (by positivity))
 
 /-- The first `q*r` coefficients of the remainder, recorded modulo `q^r`. -/
 private def transcript (q r : ℕ) (g : ℤ[X]) (i : Fin (q*r)) : ZMod (q^r) :=
