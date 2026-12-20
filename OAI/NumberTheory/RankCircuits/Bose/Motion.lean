@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Basic
-public import OAI.NumberTheory.RankCircuits.PriceGeometry.Interface
+public import OAI.NumberTheory.RankCircuits.PriceGeometry.Assembly
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Split
 
 /-! # Convexity of sector prices and of the scalar model -/
@@ -127,7 +127,7 @@ lemma model_convex {I : Type} [Fintype I]
     simp_rw [add_mul, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum] at ha
     linarith
 
-lemma model_approx [Price.Geometry] {I : Type} [Fintype I]
+lemma model_approx {I : Type} [Fintype I]
     (P : Price W v) (r : Pair S) (p q m : I → Pair S)
     {t : ℝ} (ht : t ∈ Set.Icc 0 1)
     (he : ∀ i, (m i).score < (1-t)*(p i).score+t*(q i).score) :
@@ -139,13 +139,13 @@ lemma model_approx [Price.Geometry] {I : Type} [Fintype I]
         (↑(1-t):EReal)*model P r (Finset.univ.image p) +
         t*model P r (Finset.univ.image q) +
         ↑(∑ i, hingeCost (d i) ((1-t)*(p i).score+t*(q i).score-(m i).score)) := by
-  obtain ⟨_,Q,hQ,hj⟩ := Price.Geometry.insert_many P
+  obtain ⟨_,Q,hQ,hj⟩ := Price.insert_many P
     (fun i => (p i).site) (fun i => (q i).site) _ (fun _ => ht)
   let f : S → S ⊕ I := Sum.inl
   refine ⟨fun i => Q.d (f (m i).site) (.inr i), fun i => ⟨Q.d_nonneg .., ?_⟩, ?_⟩
   · dsimp only
     rw [Q.d_comm]
-    simpa only [f,hQ.d] using Price.Geometry.cat Q ht (hj i) (f (m i).site)
+    simpa only [f,hQ.d] using OAI.NumberTheory.RankCircuits.Geo.price_cat Q ht (hj i) (f (m i).site)
 
   rw [← model_extend hQ, ← model_extend hQ r (Finset.univ.image p),
     ← model_extend hQ r (Finset.univ.image q),

@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Bose.Represent
 public import OAI.NumberTheory.RankCircuits.Bose.Hinge
 public import OAI.NumberTheory.RankCircuits.Momentum
-import OAI.NumberTheory.RankCircuits.PriceGeometry.Assembly
 
 @[expose] public section
 noncomputable section
@@ -15,7 +14,6 @@ open scoped Classical RealInnerProductSpace
 section Real
 
 open Set Real
-
 
 private lemma kernel_integrable :
     IntegrableOn (fun x => -log (1 - exp (-x))) (Ioi 0) := by
@@ -59,7 +57,6 @@ variable {ι : Type*} {K S : Type} [Field K]
 theorem momentum_of_hinge {μ : Measure E} [SFinite μ] {T : ℝ} (ht : 0 < T)
     (h : Hinge.Transform μ (fun x a => hingeCost ‖x‖ (a / T))) :
     μ = ν E T := by
-  have := Geo.geometry
   have dd (a b c : ℝ) : a / b / c = a / (b*c) := by ring
   apply h.unique
 
@@ -82,7 +79,6 @@ theorem momentum_of_hinge {μ : Measure E} [SFinite μ] {T : ℝ} (ht : 0 < T)
 theorem Heat.formula (L : Heat ι E K S) {r F} (hf : Good r F) :
     Integrable (gain r F) (ν E L.T) ∧
       L.U r F = (∫ k, gain r F k ∂ν E L.T) := by
-  have := Geo.geometry
   obtain ⟨μ,hμ,h0,hi,hg,hh⟩ := L.represent hf
   suffices e : μ = ν E L.T by rw [← e]; exact ⟨hi,hg.symm⟩
   apply momentum_of_hinge L.pos
@@ -108,7 +104,6 @@ def Air.const {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
   width := fun _ => W
   price := fun _ => p
   metric := fun x y => by simpa only [h] using tendsto_const_nhds
-
 
 /-- Web price formula on any Euclidean slice of a wire price. -/
 theorem thermal_formula {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}

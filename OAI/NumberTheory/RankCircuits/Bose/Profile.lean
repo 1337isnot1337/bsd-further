@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Extrusion
@@ -90,13 +91,13 @@ lemma Good.gain_zero (hf : Good r F) : ∃ ε : ℝ, 0 < ε ∧
 
 namespace Heat
 
-variable {ι : Type*} {K S : Type} [Field K] (L : Heat ι E K S) [Price.Geometry]
+variable {ι : Type*} {K S : Type} [Field K] (L : Heat ι E K S)
 
 private def free (r : Pair E) (F : Finset (Pair E)) (p : Pair E) : Prop :=
   (p.score < r.score ∨ p = r) ∧
   ∀ G, Good r G → F ⊆ G → L.U r (insert p G) ≤ L.U r G
 
-omit [InnerProductSpace ℝ E] [Price.Geometry] in
+omit [InnerProductSpace ℝ E] in
 private lemma free_mem (hf : Good r F) (hp : p ∈ insert r F) : L.free r F p := by
   refine ⟨hf.insert _ hp,fun G _ h => ?_⟩
   rcases Finset.mem_insert.mp hp with rfl | h'
@@ -191,7 +192,6 @@ lemma U_excess_mono {G : Finset (Pair E)} (hf : Good r F) (hg : Good r G)
       (ih hh fun q hq => h q (Finset.mem_insert_of_mem hq))
 
 end Heat
-
 
 lemma excess_sweep (hr : r ∈ F) (u : Pair E) (k : E) (a : ℝ) :
     excess r (F ∪ F.image (sweep u 1)) k a =

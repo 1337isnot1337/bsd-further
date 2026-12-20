@@ -29,4 +29,4 @@ public theorem OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Laws.hwAssemb
       simp [eq_comm]
     exact le_antisymm (p.width_mono h.le) (p.width_mono h.ge)
   rw [← hd]
-  exact OAI.NumberTheory.RankCircuits.Geo.geometry.laws q
+  exact OAI.NumberTheory.RankCircuits.Geo.price_laws q
