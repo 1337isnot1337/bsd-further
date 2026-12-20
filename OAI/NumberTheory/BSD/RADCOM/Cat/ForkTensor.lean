@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.ForkMat
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
@@ -153,8 +154,6 @@ theorem twice_eq : X.twice = ((1 : C.Ob).fork 1).mulLeft X := Fork.relabel_eq ..
 
 theorem twice_i0 : X.twice.i0 = X.id * (1 : C.Ob).inl 1 := rfl
 theorem twice_i1 : X.twice.i1 = X.id * (1 : C.Ob).inr 1 := rfl
-theorem twice_p0 : X.twice.p0 = X.id * (1 : C.Ob).fst 1 := rfl
-theorem twice_p1 : X.twice.p1 = X.id * (1 : C.Ob).snd 1 := rfl
 
 variable {X} {Y : C.Ob}
 

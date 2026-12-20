@@ -165,16 +165,6 @@ theorem exists_cut {S : N.V → C.Cut} (hs : (R.table X).IsCut S)
   funext i
   rwₒ [slice_apply, Map.cut_im, hf', Table.incl_apply, im_incl (hs.le i)]
 
-theorem exists_cut_quot {S : N.V → C.Cut} (hs : (R.table X).IsCut S)
-    (hp : P ((R.table X).quot S)) : ∃ U, U ≤ X.full ∧ R.slice U = S := by
-  have h := hs.isHom_proj (R.valid X)
-  obtain ⟨Y, hy⟩ := R.exists_ob hp
-  rw [← hy] at h
-  obtain ⟨f, hf, hf'⟩ := R.full h
-  refine ⟨f.ker, by wt, ?_⟩
-  funext i
-  rwₒ [slice_apply, Map.cut_ker, hf', Table.proj_apply, ker_proj (hs.le i)]
-
 theorem eq_id {f : R.cat.Arr} (h : ∀ i, (R.pt i).arr f = ((R.pt i).ob X).id)
     (hx : f.src = X ∨ f.tgt = X) : f = X.id := by
   have hs i : (R.table f.src).obj i = (R.pt i).ob X := by

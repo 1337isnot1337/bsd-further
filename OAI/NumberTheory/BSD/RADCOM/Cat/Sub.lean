@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Cancel
 
@@ -133,10 +134,6 @@ theorem proj_eq_zero (hx : x ∈ X.full) :
 theorem proj_apply_eq_zero (X : C.Ob) (hx : x ∈ U) : X.proj U x = 0 := by
   rw [← Arr.apply_id (f := X.proj U) (src_proj ..)]
   exact (proj_eq_zero (X.id_mem x)).mpr (id_mem_of_mem X hx)
-
-theorem proj_eq_proj (hx : x ∈ X.full) (hy : y ∈ X.full) :
-    X.proj U x = X.proj U y ↔ x - y ∈ U := by
-  rw [← sub_eq_zero, ← map_sub, proj_eq_zero (Cut.sub_mem _ hx hy)]
 
 @[simp] theorem map_proj_self (X : C.Ob) (U : C.Cut) : (X.proj U).map U = ⊥ :=
   bot_unique (map_le_iff.mpr fun _ hx => mem_bot.mpr (proj_apply_eq_zero _ hx))

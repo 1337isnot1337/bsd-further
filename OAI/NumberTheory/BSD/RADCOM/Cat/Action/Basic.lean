@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Action.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
@@ -40,9 +41,6 @@ theorem assoc_arr (f : R.Arr) (g h : N.Arr) :
 
 theorem on_star (hf : f :ₒ X ⟶ X') (hg : g :ₒ Y ⟶ Y') :
     f ⋆[a] g :ₒ X ⋆[a] Y ⟶ X' ⋆[a] Y' := by wt
-
-theorem par_star (hf : f.Par f') (hg : g.Par g') :
-    (f ⋆[a] g).Par (f' ⋆[a] g') := by wt
 
 theorem id_star (X : R.Ob) (Y : N.Ob) :
     (X ⋆[a] Y).id = X.id ⋆[a] Y.id := by
@@ -91,11 +89,6 @@ theorem star_add (f : R.Arr) (p : g.Par g') :
     f ⋆[a] (g + g') = f ⋆[a] g + f ⋆[a] g' := by
   refine a.ext_arr (by wt) ?_
   rwₒ [Map.arr_add, arr_star, arr_star, arr_star, mul_add_arr]
-
-theorem sub_star (p : f.Par f') (g : N.Arr) :
-    (f - f') ⋆[a] g = f ⋆[a] g - f' ⋆[a] g := by
-  refine a.ext_arr (by wt) ?_
-  rwₒ [Map.arr_sub, arr_star, arr_star, arr_star, Map.arr_sub, sub_mul_arr]
 
 theorem star_sub (f : R.Arr) (p : g.Par g') :
     f ⋆[a] (g - g') = f ⋆[a] g - f ⋆[a] g' := by
@@ -171,9 +164,5 @@ def leftTrans (f : R.Arr) : (a.left f.src).Trans (a.left f.tgt) where
 @[wt] theorem iso_star (hf : f.Iso) (hg : g.Iso) : (f ⋆[a] g).Iso := by
   rw [a.star_eq_comp]
   exact ((a.right _).iso_arr hf (by wt)).comp ((a.left _).iso_arr hg (by wt)) (by wt)
-
-theorem inv_star (hf : f.Iso) (hg : g.Iso) : (f ⋆[a] g).inv = f.inv ⋆[a] g.inv := by
-  refine (a.iso_star hf hg).inv_eq_of_left (by wt) ?_
-  rwₒ [← comp_star_comp, hf.inv_comp, hg.inv_comp, src_star, id_star]
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Action

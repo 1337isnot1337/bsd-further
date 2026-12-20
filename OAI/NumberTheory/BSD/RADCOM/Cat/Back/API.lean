@@ -291,17 +291,9 @@ theorem On.perp_map (h : f :ₒ X ⟶ Y) (U) :
     Y.perp (f.map U) = f.back.comap (X.perp U) :=
   h.src ▸ h.tgt ▸ f.perp_map U
 
-theorem On.perp_map_front (h : g :ₒ Y.back ⟶ X.back) (U) :
-    Y.perp (g.front.map U) = g.comap (X.perp U) := by
-  simpa only [back_front] using h.front_eq.perp_map U
-
 theorem On.perp_comap (h : f :ₒ X ⟶ Y) (U) :
     X.perp (f.comap U) = f.back.map (Y.perp U) :=
   h.src ▸ h.tgt ▸ f.perp_comap U
-
-theorem On.perp_comap_front (h : g :ₒ Y.back ⟶ X.back) (U) :
-    X.perp (g.front.comap U) = g.map (Y.perp U) := by
-  simpa only [back_front] using h.front_eq.perp_comap U
 
 theorem On.orth_map (h : f :ₒ X ⟶ Y) (U) :
     X.orth (f.back.map U) = f.comap (Y.orth U) :=
@@ -315,41 +307,21 @@ theorem On.orth_comap (h : f :ₒ X ⟶ Y) (U) :
     Y.orth (f.back.comap U) = f.map (X.orth U) :=
   h.src ▸ h.tgt ▸ f.orth_comap U
 
-theorem On.orth_comap_front (h : g :ₒ Y.back ⟶ X.back) (U) :
-    Y.orth (g.comap U) = g.front.map (X.orth U) := by
-  simpa only [back_front] using h.front_eq.orth_comap U
-
 theorem On.perp_im (h : f :ₒ X ⟶ Y) :
     Y.perp f.im = f.back.ker :=
   h.tgt ▸ f.perp_im
-
-theorem On.perp_im_front (h : g :ₒ Y.back ⟶ X.back) :
-    Y.perp g.front.im = g.ker := by
-  simpa only [back_front] using h.front_eq.perp_im
 
 theorem On.perp_ker (h : f :ₒ X ⟶ Y) :
     X.perp f.ker = f.back.im :=
   h.src ▸ f.perp_ker
 
-theorem On.perp_ker_front (h : g :ₒ Y.back ⟶ X.back) :
-    X.perp g.front.ker = g.im := by
-  simpa only [back_front] using h.front_eq.perp_ker
-
 theorem On.orth_im (h : f :ₒ X ⟶ Y) :
     X.orth f.back.im = f.ker :=
   h.src ▸ f.orth_im
 
-theorem On.orth_im_front (h : g :ₒ Y.back ⟶ X.back) :
-    X.orth g.im = g.front.ker := by
-  simpa only [back_front] using h.front_eq.orth_im
-
 theorem On.orth_ker (h : f :ₒ X ⟶ Y) :
     Y.orth f.back.ker = f.im :=
   h.tgt ▸ f.orth_ker
-
-theorem On.orth_ker_front (h : g :ₒ Y.back ⟶ X.back) :
-    Y.orth g.ker = g.front.im := by
-  simpa only [back_front] using h.front_eq.orth_ker
 
 end
 
@@ -560,14 +532,6 @@ theorem map_le_orth_iff (hf : f :ₒ X ⟶ Y) (Q P) :
     f.map (X.orth Q) ≤ Y.orth P ↔ f.back.map P ≤ Q := by
   rw [← hf.orth_comap, ← Ob.perp_le_iff, Ob.perp_orth_inf,
     map_le_iff_inf_le_comap, hf.back.src]
-
-theorem front_map_le_iff (hg : g :ₒ Y.back ⟶ X.back) (Q P) :
-    g.front.map (X.orth Q) ≤ Y.orth P ↔ g.map P ≤ Q := by
-  simpa only [back_front] using hg.front_eq.map_le_orth_iff Q P
-
-theorem map_le_perp_iff (hg : g :ₒ Y.back ⟶ X.back) (V U) :
-    g.map (Y.perp V) ≤ X.perp U ↔ g.front.map U ≤ V := by
-  simpa only [back_front] using hg.front_eq.back_map_le_iff U V
 
 end Arr.On
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 
@@ -42,9 +43,6 @@ theorem natural (d : F.Dom f.src) (e : F.Dom f.tgt) :
 theorem natural_on (h : f :ₒ X ⟶ Y) (d : F.Dom X) (e : F.Dom Y) :
     G.arr f ⊚ η.app X = η.app Y ⊚ F.arr f := by
   rwₒ [← h.src, ← h.tgt, natural]
-
-theorem natural_src (h : f.src = X) (d : F.Dom X) (e : F.Dom f.tgt) :
-    G.arr f ⊚ η.app X = η.app f.tgt ⊚ F.arr f := by subst X; rwₒ [natural]
 
 theorem natural_tgt (h : f.tgt = Y) (d : F.Dom f.src) (e : F.Dom Y) :
     G.arr f ⊚ η.app f.src = η.app Y ⊚ F.arr f := by subst Y; rwₒ [natural]
@@ -184,8 +182,6 @@ variable (F : C.Map D)
 
 @[simp] theorem refl_app (X) : (refl F).app X = (F.ob X).id := rfl
 theorem isId_refl : (refl F).IsId := fun _ _ => rfl
-theorem respects_refl [F.PP] : (refl F).Respects :=
-  (isId_refl F).respects (by intros; rfl)
 theorem monoidal_refl [C.Tensor] [D.Tensor] [F.Sym] : (refl F).Monoidal :=
   (isId_refl F).monoidal rfl (by intros; rfl)
 end
