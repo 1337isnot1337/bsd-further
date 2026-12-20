@@ -33,7 +33,4 @@ lemma ws_le {s : Finset ι} {f : ι → α} {a : α} :
     rw [ws_insert h, sup_le_iff, ih, Finset.forall_mem_insert]
     exact and_left_comm
 
-lemma le_ws (f : ι → α) {s : Finset ι} {i : ι} (hi : i ∈ s) : f i ≤ ws s f :=
-  (ws_le.mp (le_refl (ws s f))).2 i hi
-
 end OAI.NumberTheory.HeckeWeil.AR

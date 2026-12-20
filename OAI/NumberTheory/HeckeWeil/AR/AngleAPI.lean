@@ -100,13 +100,5 @@ theorem gap_bound (hx : A.ht x ≤ ↑a) (hy : A.ht y ≤ ↑b)
   have := (A.defect_le x y {i} (fun _ => t) (fun _ _ => ht)).trans (add_le_add hx hy)
   rwa [Finset.sum_singleton, ← WithTop.coe_add, WithTop.coe_le_coe] at this
 
-theorem dist_bound (hx : A.ht x ≤ ↑a) (hy : A.ht y ≤ ↑b)
-    (i : ι) (hi : 0 < ν i) (ht : 0 ≤ t) :
-    t * dist x y ≤ d1 (A.spec i x t) (A.spec i y t) + 2 * ((a + b) / ν i) := by
-  have h := A.gap_bound hy hx i hi ht
-  rw [add_comm b a] at h
-  rw [dist_eq_d1, d1, d1]
-  linarith [A.gap_bound hx hy i hi ht]
-
 end Arith
 end OAI.NumberTheory.HeckeWeil.AR

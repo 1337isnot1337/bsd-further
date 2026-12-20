@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.WBT
@@ -118,14 +119,12 @@ instance : Lattice (Region S) :=
 end
 
 instance [Len X] : Len (Region S) := ⟨fun x => len x.val⟩
-lemma len_val_coe [Len X] (x : Region S) : len x.val = len x := rfl
 
 instance [ValLat X] [Lat S] : ValLat (Region S) where
   len_mono _ _ h := len_mono (le_val.mpr h)
   len_val x y := ValLat.len_val x.val y.val
 
 lemma gap_val [ValLat X] [Lat S] (x y : Region S) : gap x.val y.val = gap x y := rfl
-lemma d1_val [ValLat X] [Lat S] (x y : Region S) : d1 x.val y.val = d1 x y := rfl
 
 instance [Shift X] [ShiftClosed S] : Shift (Region S) where
   shift x t := ⟨shift x.val t, ShiftClosed.shift_mem x.mem t⟩

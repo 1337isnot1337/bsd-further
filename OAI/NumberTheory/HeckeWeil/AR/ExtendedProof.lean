@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.AreaCat
@@ -254,14 +255,11 @@ lemma geometry [Full X] (o : X) : ∃ _ : BT (Part o), PartSpec o :=
 lemma theory (X : Type*) [ELat X] : Theory X where
   eD_triangle := triangle
   eD_zero := zero_iff
-  eD1_le := linear_bound
   eD_inf_right_le := inf_le
-  eD_sup_right_le := sup_le'
   eD_move := move_both
   eD_move_self := move_self
   continuous_eCall := eCall_cont
   eD_le_of_calls := compare
-  eD_le_liminf := liminf_bound
   full_of_full1 := full1
 
 end ELat.Raw
