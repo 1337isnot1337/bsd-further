@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.T.Core
+public import OAI.NumberTheory.HeckeWeil.T.Core.Shift
 
 /-!
 # Calculus of marked norms and tensor toll
