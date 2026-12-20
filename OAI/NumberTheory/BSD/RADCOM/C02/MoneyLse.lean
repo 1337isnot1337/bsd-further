@@ -44,17 +44,6 @@ public theorem lse_bill (hs : 0 ≤ s) (p : A → I → WithBot ℝ) :
   le_antisymm (mono0 hs fun _ => (bill_surj U _).choose_spec.le)
     (mono0 hs fun _ => (bill_surj U _).choose_spec.ge)
 
-/-- Cf. `OAI.NumberTheory.HeckeWeil.T.Price.soft_raise`. -/
-private theorem raise {t d : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hd : 0 ≤ d) (h : s ≤ t + d)
-    (f : A → WithBot ℝ) :
-    soft s f ≤ soft t f + ↑(d * Real.log (Fintype.card A)) := by
-  have k := OAI.NumberTheory.HeckeWeil.T.soft_subadditive ht hd f (fun _ => 0)
-  simp only [add_zero] at k
-  refine (OAI.NumberTheory.HeckeWeil.T.soft_mono_width hs h f).trans (k.trans (add_le_add_right ?_ _))
-  cases isEmpty_or_nonempty A
-  · simp
-  · simp [OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const]
-
 omit [Fintype A] in
 public theorem joint_bill (p : A → WithBot (Money U)) :
     ∃ q : A → I → WithBot ℝ, p = fun a => bill U (q a) :=
