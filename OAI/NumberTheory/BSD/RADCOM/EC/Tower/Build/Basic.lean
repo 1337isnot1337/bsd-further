@@ -100,12 +100,8 @@ public lemma basic [CubeLaw] : T.BasicLaws where
   pull_pull := Seeds.pull_pull
   pull_diagId := pull_diag
   sx_mem i := T.level_le _ _ (sx_one T i).1
-  sy_mem i := T.level_le _ _ (sy_one T i).1
   sz_mem i := T.level_le _ _ (sz_one T i).1
   sx_bpf i := sx_bpf T i
-  sy_bpf i := sy_bpf T i
-  s_equation i := equation T i
-  pull_coords := pull_coords
   tensorMul_range := range_eq
   tensorMul_injective := injective
 

@@ -118,20 +118,6 @@ lemma Pencil.ren (h : T.Pencil W s t) (hf : ∀ i, color (f i) = color i) :
     T.Pencil (W.ren f) (T.ren f s) (T.ren f t) :=
   let ⟨_,hI⟩ := W.exists_on; h.ren_on hI (fun i _ => hf i)
 
-lemma ren_coords {i} (hi : color (f i) = color i) :
-    T.ren f (T.sx i) = T.sx (f i) ∧ T.ren f (T.sy i) = T.sy (f i) ∧
-    T.ren f (T.sz i) = T.sz (f i) := by
-  have hf : ∀ j ∈ ({i} : Finset ℕ), color (f j) = color j := by simpa
-  let hw := HMat.Width.diagId {i}
-  rw [T.ren_eq (T.sx_mem i) (hw.nsmul 2).on hf,
-      T.ren_eq (T.sy_mem i) (hw.nsmul 3).on hf,
-      T.ren_eq (T.sz_mem i) hw.on hf]
-  exact T.pull_coords (.selectOn hf)
-    (QMat.unitRow_mul_selectOn (Finset.mem_singleton_self i) f)
-
-lemma ren_sy {i} (hi : color (f i) = color i) :
-    T.ren f (T.sy i) = T.sy (f i) := (T.ren_coords hi).2.1
-
 lemma ren_inv (hs : s ∈ T.H W) (hI : W.On I)
     (hf : ∀ i ∈ I, color (f i) = color i) (hg : Set.LeftInvOn g f I) :
     T.ren g (T.ren f s) = s := by

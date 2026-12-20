@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Levels
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.RenDefs
@@ -101,25 +102,11 @@ class Bridge extends T.CoreBridge where
   levelSection_transition {D n W s} : 0 < n → s ∈ T.level D W →
     levelSection (D * n) W s =
       T.E.widthPullN kbI color (D ^ 2 • W) n (levelSection D W s)
-  pull_level {D D' P W} {B : QMat ℕ ℕ} {s} :
-    0 < D' → (D ^ 2 • W).Doubled True color → B.Integral True color color →
-    D' • P = D • B → s ∈ T.level D W →
-    T.pull P s ∈ T.level D' (W.pull P)
   levelSection_pull {D D' P W} {B : QMat ℕ ℕ} {s} :
     0 < D' → (D ^ 2 • W).Doubled True color → B.Integral True color color →
     D' • P = D • B → s ∈ T.level D W →
     levelSection D' (W.pull P) (T.pull P s) =
       T.E.widthPull kbI color color (D ^ 2 • W) B (levelSection D W s)
-
-  sx_level {D} : 0 < D → ∀ i, T.sx i ∈ T.level D ((2:ℕ) • HMat.diagId {i})
-  sy_level {D} : 0 < D → ∀ i, T.sy i ∈ T.level D ((3:ℕ) • HMat.diagId {i})
-  sz_level {D} : 0 < D → ∀ i, T.sz i ∈ T.level D (.diagId {i})
-  levelSection_sx (i) : levelSection 1 ((2:ℕ) • HMat.diagId {i}) (T.sx i) =
-    (T.E.axis KB color i).comap ((T.curve i).sx KB)
-  levelSection_sy (i) : levelSection 1 ((3:ℕ) • HMat.diagId {i}) (T.sy i) =
-    (T.E.axis KB color i).comap ((T.curve i).sy KB)
-  levelSection_sz (i) : levelSection 1 (.diagId {i}) (T.sz i) =
-    (T.E.axis KB color i).comap ((T.curve i).sz KB)
 
   levelSection_congr {D} {W : HMat ℕ} {I s} {Y : Space KB} {f g : Y ⟶ T.X} :
     W.On I → (∀ i ∈ I, f ≫ T.E.axis KB color i = g ≫ T.E.axis KB color i) →
@@ -131,9 +118,6 @@ class Bridge extends T.CoreBridge where
     (∀ i ∈ I, ∀ c,
       f ≫ T.E.axisAt KB c color i = g ≫ T.E.axisAt KB c color (σ i)) →
     (T.levelLine D (W.ren σ)).pull g = (T.levelLine D W).pull f
-  ren_level {D} {W : HMat ℕ} {I s} {σ : ℕ → ℕ} :
-    W.On I → (∀ i ∈ I, color (σ i) = color i) → Set.InjOn σ I → s ∈ T.level D W →
-    T.ren σ s ∈ T.level D (W.ren σ)
   levelSection_ren {D} {W : HMat ℕ} {I s} {σ : ℕ → ℕ} {Y : Space KB} {f g : Y ⟶ T.X} :
     W.On I → (∀ i ∈ I, color (σ i) = color i) → Set.InjOn σ I →
     (∀ i ∈ I, ∀ c,
@@ -141,8 +125,7 @@ class Bridge extends T.CoreBridge where
     s ∈ T.level D W →
     g.comap (levelSection D (W.ren σ) (T.ren σ s)) = f.comap (levelSection D W s)
 
-export Bridge (levelSection_transition pull_level levelSection_pull sx_level sy_level sz_level
-  levelSection_sx levelSection_sy levelSection_sz levelSection_congr levelLine_ren ren_level
+export Bridge (levelSection_transition levelSection_pull levelSection_congr levelLine_ren
   levelSection_ren)
 
 class Existence : Prop where

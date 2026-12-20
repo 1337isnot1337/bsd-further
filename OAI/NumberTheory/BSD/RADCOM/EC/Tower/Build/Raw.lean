@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Sections
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Represent
@@ -34,8 +35,6 @@ public structure Raw (T : Tower) where
   mem {W s} : s ∈ T.H W ↔ ∀ᶠ D in divFilter, s ∈ T.level D W
   sx (i) : T.sx i = send 1 (T.levelLine 1 ((2:ℕ) • HMat.diagId {i}))
     ((T.E.axis KB color i).comap ((T.curve i).sx KB))
-  sy (i) : T.sy i = send 1 (T.levelLine 1 ((3:ℕ) • HMat.diagId {i}))
-    ((T.E.axis KB color i).comap ((T.curve i).sy KB))
   sz (i) : T.sz i = send 1 (T.levelLine 1 (HMat.diagId {i}))
     ((T.E.axis KB color i).comap ((T.curve i).sz KB))
 
@@ -100,7 +99,7 @@ private lemma view_pull {P : QMat ℕ ℕ} (h : P.Allowed) (s : A) :
   exact congrArg Subtype.val
     (e.apply_symm_apply ⟨pre h (view e s), pre_total h (e s).property⟩)
 
-variable [Nontrivial A] [Countable A]
+variable [Nontrivial A]
 
 private def model : Tower where
   E := E
@@ -111,8 +110,6 @@ private def model : Tower where
   pts := Set.range fun p => (Pi.evalAlgHom KB _ p).comp (view e)
   sx i := atWidth e 1 ((2:ℕ) • HMat.diagId {i})
     ((E.axis KB color i).comap (((color i).curve E).sx KB))
-  sy i := atWidth e 1 ((3:ℕ) • HMat.diagId {i})
-    ((E.axis KB color i).comap (((color i).curve E).sy KB))
   sz i := atWidth e 1 (HMat.diagId {i})
     ((E.axis KB color i).comap (((color i).curve E).sz KB))
 
@@ -132,7 +129,6 @@ private def raw : Raw (model e) where
   level_bot h := ite_eq_right h
   mem := Iff.rfl
   sx _ := rfl
-  sy _ := rfl
   sz _ := rfl
 
 public lemma exists_raw [UnaryCover] [Curve.WidthRank] (E : Curve) :
@@ -140,7 +136,6 @@ public lemma exists_raw [UnaryCover] [Curve.WidthRank] (E : Curve) :
   have := compatible_nonempty E
   have := total_countable E
   let e := Shrink.algEquiv.{0} KB (total E)
-  have := e.injective.countable
   have := e.symm.injective.nontrivial
   exact ⟨model e,rfl,⟨raw e⟩⟩
 
