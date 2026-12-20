@@ -180,15 +180,10 @@ omit [NumberField K] in
 end
 
 lemma deg_pos : 0 < v.deg := by
-  cases v with
-  | inf _ => exact InfinitePlace.mult_pos
-  | fin w => exact w.deg_pos
+  cases v <;> first | exact InfinitePlace.mult_pos | exact FinPlace.deg_pos _
 
-lemma weight_pos : 0 < v.weight := by
-  rw [weight]
-  have := v.deg_pos
-  have : 0 < Module.finrank ℚ K := Module.finrank_pos
-  positivity
+lemma weight_pos : 0 < v.weight :=
+  div_pos (Nat.cast_pos.mpr v.deg_pos) (Nat.cast_pos.mpr Module.finrank_pos)
 
 lemma isNonarchimedean (h : ¬v.IsInf) : IsNonarchimedean v.abv := by
   cases v with

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Matrix.Normed
@@ -123,12 +124,10 @@ def ev : SymMat ι →ₗ[ℝ] (ι → ℝ) →ₗ[ℝ] (ι → ℝ) →ₗ[ℝ]
       (by intros; rw [mulVec_add, dotProduct_add])
       (by intros; rw [mulVec_smul, dotProduct_smul])
   map_add' A B := by
-    apply LinearMap.ext; intro x
-    apply LinearMap.ext; intro y
+    ext x y
     simp only [LinearMap.add_apply, LinearMap.mk₂_apply, mat_add, add_mulVec, dotProduct_add]
   map_smul' c A := by
-    apply LinearMap.ext; intro x
-    apply LinearMap.ext; intro y
+    ext x y
     simp only [LinearMap.smul_apply, LinearMap.mk₂_apply, mat_smul, smul_mulVec, dotProduct_smul,
       RingHom.id_apply]
 
@@ -189,10 +188,7 @@ instance : OrderClosedTopology (SymMat ι) where
 def PD (A : SymMat ι) : Prop := ∀ x : ι → ℝ, x ≠ 0 → 0 < A.ev x x
 
 theorem PD.nonneg {A : SymMat ι} (h : A.PD) : 0 ≤ A :=
-  nonneg_iff.mpr fun x => by
-    by_cases hx : x = 0
-    · rw [hx, map_zero]
-    · exact (h x hx).le
+  nonneg_iff.mpr fun x => (eq_or_ne x 0).elim (fun hx => by simp [hx]) fun hx => (h x hx).le
 
 theorem PD.mono {A B : SymMat ι} (h : A.PD) (h' : A ≤ B) : B.PD :=
   fun x hx => (h x hx).trans_le (le_iff.mp h' x)
@@ -240,10 +236,8 @@ theorem dot_pull (B : SymMat ι') (P : Matrix ι ι' ℝ) (A : SymMat ι) :
     trace_mul_comm]
   simp only [Matrix.mul_assoc]
 
-theorem pull_mono (P : Matrix ι ι' ℝ) : Monotone (pull P) := by
-  intro _ _ h; refine le_iff.mpr fun x => ?_
-  rw [ev_pull, ev_pull]
-  exact le_iff.mp h _
+theorem pull_mono (P : Matrix ι ι' ℝ) : Monotone (pull P) :=
+  fun _ _ h => le_iff.mpr fun x => by simpa only [ev_pull] using le_iff.mp h _
 
 theorem pull_nonneg (P : Matrix ι ι' ℝ) {A : SymMat ι} (h : 0 ≤ A) :
     0 ≤ pull P A := (map_zero (pull P)) ▸ pull_mono P h

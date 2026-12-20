@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Algebra.Operations
@@ -24,19 +25,13 @@ theorem pull_mem (p : Y → X) {f} (hf : f ∈ U) :
     (fun y => f (p y)) ∈ pull p U := mem_pull.mpr ⟨_, hf, rfl⟩
 
 theorem pull_mono (p : Y → X) (h : U ≤ V) : pull p U ≤ pull p V := by
-  intro u hu
-  obtain ⟨f,hf,rfl⟩ := mem_pull.mp hu
+  rintro _ ⟨f,hf,rfl⟩
   exact pull_mem p (h hf)
 
 theorem pull_pull {Z : Type*} (q : Z → Y) (p : Y → X) (U : Submodule ℂ (X → ℂ)) :
     pull q (pull p U) = pull (p ∘ q) U := by
   ext
-  simp only [mem_pull]
-  constructor
-  · rintro ⟨_, ⟨f,hf,rfl⟩, rfl⟩
-    exact ⟨f,hf,rfl⟩
-  · rintro ⟨f,hf,rfl⟩
-    exact ⟨_, ⟨f,hf,rfl⟩, rfl⟩
+  simp [mem_pull]
 
 private def pullFn (p : Y → X) : (X → ℂ) →ₗ[ℂ] (Y → ℂ) where
   toFun f := f ∘ p

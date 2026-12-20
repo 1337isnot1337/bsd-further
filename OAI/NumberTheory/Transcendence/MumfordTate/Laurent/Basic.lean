@@ -152,10 +152,7 @@ lemma mem_range_mapHom {y : S⸨X⸩} :
     · exact fun i hi e => hi (ite_eq_left e)
     · ext i
       change f (if y.coeff i = 0 then 0 else a i) = y.coeff i
-      split
-      · rename_i h
-        exact (map_zero f).trans h.symm
-      · exact ha i
+      split_ifs with h <;> simp [h, ha]
 
 /-! ## Expansion `X ↦ X^e` -/
 
@@ -174,9 +171,7 @@ lemma coeff_expand_mul (x : R⸨X⸩) (i : ℤ) :
 
 lemma coeff_expand_of_not_dvd (x : R⸨X⸩) {i : ℤ} (hi : ¬ (e : ℤ) ∣ i) :
     (expand e x).coeff i = 0 := by
-  apply HahnSeries.embDomain_of_notMem_range
-  rintro ⟨j,h⟩
-  exact hi ⟨j,h.symm⟩
+  exact HahnSeries.embDomain_of_notMem_range fun ⟨j, h⟩ => hi ⟨j, h.symm⟩
 
 lemma coeff_expand (x : R⸨X⸩) (i : ℤ) :
     (expand e x).coeff i = if (e : ℤ) ∣ i then x.coeff (i / (e : ℤ)) else 0 := by
@@ -225,11 +220,10 @@ def rescale (u : Rˣ) : R⸨X⸩ →ₐ[R] R⸨X⸩ where
   map_mul' x y := by
     ext i
     rw [coeff_aux, coeff_mul, coeff_mul, Finset.mul_sum]
-    refine Finset.sum_congr ?_ fun j hj => ?_
-    · ext
-      simp only [Finset.mem_antidiagonal, support_aux]
-    · rw [coeff_aux, coeff_aux, mul_mul_mul_comm _ (x.coeff j.1),
-        ← Units.val_mul, ← zpow_add, (Finset.mem_antidiagonal.mp hj).2.2]
+    refine Finset.sum_congr (by ext; simp only [Finset.mem_antidiagonal, support_aux])
+      fun j hj => ?_
+    rw [coeff_aux, coeff_aux, mul_mul_mul_comm _ (x.coeff j.1), ← Units.val_mul, ← zpow_add,
+      (Finset.mem_antidiagonal.mp hj).2.2]
 
 variable (u : Rˣ)
 

@@ -127,12 +127,8 @@ theorem mul_of_bdd (hfg : f ≤ᵃ[l] g)
   obtain ⟨hbc,hc⟩ := max_lt_iff.mp hc
   intro ε hε
   filter_upwards [hfg _ (div_pos hε hc), hn, hb] with x hx hnx hbx
-  calc
-    _ ≤ h x * (g x + ε/c) := mul_le_mul_of_nonneg_left hx hnx
-    _ ≤ h x * g x + c * (ε/c) := by
-      rw [mul_add]
-      exact add_le_add le_rfl (mul_le_mul_of_nonneg_right (hbx.trans hbc.le) (div_pos hε hc).le)
-    _ = _ := by rw [mul_div_cancel₀ _ hc.ne']
+  nlinarith [mul_le_mul_of_nonneg_left hx hnx, mul_div_cancel₀ ε hc.ne',
+    mul_nonneg (sub_nonneg.2 (hbx.trans hbc.le)) (div_pos hε hc).le]
 
 theorem const_mul (hfg : f ≤ᵃ[l] g) (ha : 0 ≤ a) :
     (fun x => a * f x) ≤ᵃ[l] (fun x => a * g x) :=

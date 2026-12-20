@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.LinearAlgebra.Finsupp.LSum
 public import Mathlib.Algebra.GroupWithZero.Units.Basic
@@ -41,21 +42,18 @@ lemma inv (hx : Good x c) : Good x⁻¹ (fun i ↦ - c i) := by
   exact ⟨-f, rfl, fun h ↦ by simp [hf (by simpa using h)]⟩
 
 lemma div (hx : Good x c) (hy : Good y d) : Good (x/y) (fun i ↦ c i + - d i) := by
-  rw [div_eq_mul_inv]
-  exact mul hx (inv hy)
+  simpa [div_eq_mul_inv] using mul hx (inv hy)
 
 lemma int_pow (hx : Good x c) (n : ℤ) : Good (x ^ n) (fun i ↦ n * c i) := by
   obtain ⟨f, rfl, hf⟩ := hx
   refine ⟨n • f, ?_, fun h ↦ ?_⟩
   · funext; simp
-  by_cases hn : n = 0
-  · simp [hn]
-  rw [Ne, zpow_eq_zero_iff hn] at h
-  simp [hf h]
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp
+  simp [hf (by simpa [zpow_eq_zero_iff hn] using h)]
 
 lemma nat_pow (hx : Good x c) (n : ℕ) : Good (x ^ n) (fun i ↦ (n : ℤ) * c i) := by
-  rw [← zpow_natCast]
-  exact int_pow hx _
+  exact_mod_cast int_pow hx n
 
 lemma prove (hx : Good x c) (hy : Good y d) (h : ∀ i, c i = d i) (h0 : x = 0 ↔ y = 0) : x = y := by
   obtain ⟨f, rfl, hf⟩ := hx
@@ -73,9 +71,7 @@ end
 
 lemma int_pow_eq_zero {M : Type*} [CommGroupWithZero M] {x : M} {n : ℤ} :
     x ^ n = 0 ↔ x = 0 ∧ n ≠ 0 := by
-  by_cases hn : n = 0
-  · simp [hn]
-  · rw [zpow_eq_zero_iff hn]; simp [hn]
+  by_cases hn : n = 0 <;> simp [hn, zpow_eq_zero_iff]
 
 open Lean Meta in
 meta partial def parse (x : Expr) : MetaM Expr := do

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 
@@ -43,14 +44,10 @@ def ofNS (h : E.toAffine.Nonsingular u v) : Pt E :=
 @[simp] lemma ofNS_ne (h : E.toAffine.Nonsingular u v) : ofNS h ≠ 0 := Point.some_ne_zero h
 
 lemma ns (hp : P ≠ 0) : E.toAffine.Nonsingular P.x P.y := by
-  rcases P with _ | ⟨_,_,h⟩
-  · exact (hp rfl).elim
-  · exact h
+  rcases P with _ | ⟨_,_,h⟩ <;> first | exact (hp rfl).elim | exact h
 
 lemma ofNS_ns (hp : P ≠ 0) : ofNS (ns hp) = P := by
-  cases P
-  · exact (hp rfl).elim
-  · rfl
+  cases P <;> first | exact (hp rfl).elim | rfl
 
 lemma eqn (hp : P ≠ 0) :
     P.y^2 + E.a₁*P.x*P.y + E.a₃*P.y = P.x^3 + E.a₂*P.x^2 + E.a₄*P.x + E.a₆ :=
@@ -76,9 +73,8 @@ lemma eq_of_xy (hp : P ≠ 0) (hq : Q ≠ 0) (hx : P.x = Q.x) (hy : P.y = Q.y) :
   exact ⟨hx, hy⟩
 
 lemma ext (hz : P = 0 ↔ Q = 0) (hx : P.x = Q.x) (hy : P.y = Q.y) : P = Q := by
-  by_cases hp : P = 0
-  · exact hp.trans (hz.mp hp).symm
-  exact eq_of_xy hp (hz.not.mp hp) hx hy
+  rcases eq_or_ne P 0 with hp | hp
+  exacts [hp.trans (hz.mp hp).symm, eq_of_xy hp (hz.not.mp hp) hx hy]
 
 lemma x_eq_iff (hp : P ≠ 0) (hq : Q ≠ 0) : P.x = Q.x ↔ P = Q ∨ P = -Q := by
   rw [← ofNS_ns hp, ← ofNS_ns hq]
