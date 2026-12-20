@@ -97,6 +97,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Direct calls in modularity and restriction proofs | 13,896 | 1,899,151 | 72,608,923 | 189,817 (9.09%) |
 | Uniform kernel bound and shorter assembly | 13,884 | 1,897,121 | 72,527,394 | 191,847 (9.18%) |
 | Direct degrees, Hecke actions and Gibbs sums | 13,881 | 1,896,247 | 72,493,658 | 192,721 (9.23%) |
+| Direct lane construction, splitting and rank tests | 13,869 | 1,895,221 | 72,457,846 | 193,747 (9.27%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -220,6 +221,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * At 8608f1c1 the modularity proof applies the holomorphicity and dihedral theta theorems directly. The restriction proof cancels a common nonzero multiplier and handles zero separately. We also removed unused lens products and transport laws and applied Mathlib’s convergence theorem to the tail of the block averages. Focused Lean checks with cached imports covered the modularity theorem, restriction service, packet construction, lens users and block averages. The import check found all tracked modules reachable.
 * At d9cd7611 the two rank proofs use the same uniform estimate for the prime kernel. Using cached imports, Lean rebuilt 44 modules and then 17 in a follow-up run. Both runs reached the weak BSD theorem and checked its statement and three permitted axioms. Both assembly comparisons passed for all 80 declarations, first with abstract signatures and then with the imported providers. A joint build is still pending.
 * Through 27515f86, Lean checked 62 clients of the degree calculation, 17 modules through the modularity proof, ten modules using the ultrametric bound and seven through the tagged row sum. The two Hecke identities now use the same tuple of eigenvalues. The Gibbs calculation averages over the rows directly. The phase and geometric test checks also reported only the three permitted axioms. These were focused runs with cached imports.
+* Through 88cca034, the lane construction passed 15 focused Lean checks and the flag changes passed six. The rank argument now uses a single phase and jitter. The splitting proof takes its four inputs directly, removing eight modules. Both assembly checks compared 80 expanded declarations. Lean rebuilt the assembly and the weak BSD theorem with cached dependencies for that change, then checked the statement and reported only `propext`, `Classical.choice` and `Quot.sound`. The changes still need a joint build.
 
 ## Reproduction
 
