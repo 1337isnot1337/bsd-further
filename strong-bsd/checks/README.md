@@ -219,6 +219,32 @@ cat "$build/output-cubic"
 
 The [cubic calculation](../notes/cassels-cyclotomic-cubic.md) checks a normalized interval for the twist by −3. The interval does not certify exact equality. The [all-layer claim](../notes/cassels-cyclotomic-four.md) requires the separate integral proof.
 
+## The dyadic tower at conductor 389
+
+From this directory, use Python 3.10 or later with assertions enabled.
+
+```sh
+python3 -B dyadic-depth.py
+python3 -B dyadic-control.py
+python3 -B dyadic-derivative.py
+python3 -B dyadic-quartic.py
+```
+
+The first three check the interval bounds, small layers and a finite adjacency relation for [the tower](../notes/dyadic-tower.md). The fourth checks the height inequalities, small-coordinate exclusion, explicit point and tail estimates in [the quartic calculation](../notes/dyadic-quartic.md). To recompute the truncated derivative, use C++20 with FLINT 3, GMP and MPFR. In Bash run
+
+```bash
+(
+  set -e
+  build=$(mktemp -d)
+  trap 'rm -f "$build/quartic" && rmdir "$build"' EXIT
+  g++ -std=c++20 -O3 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all \
+    dyadic-quartic.cc -o "$build/quartic" -lflint -lmpfr -lgmp
+  "$build/quartic"
+)
+```
+
+The sum uses 5,795 traces and 9,278 nonzero terms. Its enclosure lies strictly between 19 and 20. The calculations do not verify the Selmer arguments or the height formula for character sums.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.

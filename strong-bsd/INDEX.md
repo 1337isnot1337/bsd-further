@@ -21,6 +21,7 @@ The first draft of a calculation may use different notation from its review. A l
 - [Selmer bounds and cyclic fields](#selmer-bounds-and-cyclic-fields)
 - [Tame characters and determinants](#tame-characters-and-determinants)
 - [Heegner points and determinants](#heegner-points-and-determinants)
+- [The dyadic tower at conductor 389](#the-dyadic-tower-at-conductor-389)
 - [CM traces over fields of degrees three, five and seven](#cm-traces-over-fields-of-degrees-three-five-and-seven)
 - [Spectral arguments and heights](#spectral-arguments-and-heights)
 - [Lattices and torsors](#lattices-and-torsors)
@@ -307,6 +308,13 @@ The first draft of a calculation may use different notation from its review. A l
 - [A real comparison on the conductor 1088 tower](notes/tower-real.md)
 - [The index of the CM traces, a positive inverse system and two Eisenstein residues](notes/projective-1088.md)
 - [An exact ordinary logarithm of the integral antiderivative](notes/ordinary-log-1088.md)
+
+## The dyadic tower at conductor 389
+
+- [Rational CM derivatives and the two-primary Selmer groups of a ring class tower](notes/dyadic-tower.md)
+- [Odd reflections and relative real leading coefficients at conductor 389](notes/dyadic-reflection.md)
+- [Exact initial values for the dyadic tower at 389](notes/dyadic-base.md)
+- [The quartic field and an explicit primitive CM point](notes/dyadic-quartic.md)
 
 ## CM traces over fields of degrees three, five and seven
 
