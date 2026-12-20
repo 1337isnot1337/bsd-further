@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
@@ -78,21 +79,9 @@ lemma abv_eq_val (x : K) : v.abv x = v.valToReal (v.valuation K x) := by
   rw [← exp_log hz, toNNReal_exp, valToReal_exp, ← zpow_natCast, ← zpow_mul, mul_comm,
     zpow_mul, zpow_natCast, step_pow_deg, NNReal.coe_natCast]
 
-lemma abv_eq_step {x : K} (hx : x ≠ 0) :
-    v.abv x = v.step ^ log (v.valuation K x) := by
-  rw [abv_eq_val, ← valToReal_exp, exp_log (by simpa)]
-
 lemma abv_eq_step_zpow_iff (x : K) (n : ℤ) :
     v.abv x = v.step ^ n ↔ v.valuation K x = exp n := by
   rw [abv_eq_val, ← valToReal_exp, v.valToReal_strictMono.injective.eq_iff]
-
-lemma abv_le_step_zpow_iff (x : K) (n : ℤ) :
-    v.abv x ≤ v.step ^ n ↔ v.valuation K x ≤ exp n := by
-  rw [abv_eq_val, ← valToReal_exp, v.valToReal_strictMono.le_iff_le]
-
-lemma exists_abv_eq_step_zpow (n : ℤ) : ∃ x, v.abv x = v.step ^ n := by
-  simp_rw [abv_eq_step_zpow_iff]
-  exact v.valuation_surjective K _
 
 lemma abv_le_iff (x y : K) : v.abv x ≤ v.abv y ↔ v.valuation K x ≤ v.valuation K y := by
   rw [abv_eq_val, abv_eq_val, v.valToReal_strictMono.le_iff_le]
@@ -105,11 +94,6 @@ lemma abv_le_one (x : 𝓞 K) : v.abv (x:K) ≤ 1 :=
 
 lemma abv_eq_one_iff (x : 𝓞 K) : v.abv (x:K) = 1 ↔ x ∉ v.asIdeal := by
   rw [← abv_lt_one_iff, not_lt, (v.abv_le_one x).ge_iff_eq]
-
-lemma mem_pow_iff (x : 𝓞 K) (n : ℕ) :
-    x ∈ v.asIdeal ^ n ↔ v.abv (x:K) ≤ v.step ^ (-(n:ℤ)) := by
-  rw [abv_le_step_zpow_iff, RingOfIntegers.coe_eq_algebraMap,
-    HeightOneSpectrum.valuation_of_algebraMap, v.intValuation_le_pow_iff_mem]
 
 lemma isIntegral_iff (x : K) :
     IsIntegral ℤ x ↔ ∀ v : FinPlace K, v.abv x ≤ 1 := by
@@ -341,12 +325,6 @@ lemma comap_comp {M : Type*} [Field M] [NumberField M]
     (f : L →+* K) (g : M →+* L) : v.comap (f.comp g) = (v.comap f).comap g :=
   ext (by simp)
 
-lemma rat_base_injective : Function.Injective (base (K := ℚ)) := by
-  intro v w h
-  cases v <;> cases w <;> simp at h
-  · exact congrArg inf (Subsingleton.elim ..)
-  · exact congrArg fin (FinPlace.rat_resPrime_injective h)
-
 lemma finite_isInf : {v : Place K | v.IsInf}.Finite := by
   apply (Set.finite_range (inf (K := K))).subset
   intro v h
@@ -355,9 +333,6 @@ lemma finite_isInf : {v : Place K | v.IsInf}.Finite := by
   · exact False.elim (not_isInf_fin _ h)
 
 open Filter
-
-lemma eventually_not_isInf : ∀ᶠ v : Place K in cofinite, ¬v.IsInf := by
-  simpa [eventually_cofinite] using finite_isInf (K := K)
 
 lemma eventually_iff_fin {P : Place K → Prop} :
     (∀ᶠ v in cofinite, P v) ↔ ∀ᶠ w in cofinite, P (fin w) := by
@@ -384,35 +359,7 @@ lemma hasFiniteMulSupport {x : K} (hx : x ≠ 0) :
     Function.HasFiniteMulSupport (fun v : Place K => v.abv x) :=
   eventually_cofinite.mp (eventually_one hx)
 
-lemma eventually_le_one (x : K) :
-    ∀ᶠ v : Place K in cofinite, v.abv x ≤ 1 := by
-  by_cases hx : x = 0
-  · simp [hx]
-  exact (eventually_one hx).mono fun _ h => h.le
-
-lemma eventually_log (x : K) :
-    ∀ᶠ v : Place K in cofinite, Real.log (v.abv x) = 0 := by
-  by_cases hx : x = 0
-  · simp [hx]
-  filter_upwards [eventually_one hx] with v hv
-  rw [hv, Real.log_one]
-
-lemma hasFiniteSupport_log (x : K) :
-    Function.HasFiniteSupport (fun v : Place K => Real.log (v.abv x)) :=
-  eventually_cofinite.mp (eventually_log x)
-
 end Place
-
-lemma FinPlace.abv_lt_step_iff (v : FinPlace K) (x : K) :
-    v.abv x < v.step ↔ v.abv x ≤ 1 := by
-  refine ⟨?_, fun h => h.trans_lt v.one_lt_step⟩
-  by_cases hx : x = 0
-  · simp [hx]
-  rw [v.abv_eq_step hx]
-  generalize log (v.valuation K x) = n
-  intro h
-  rw [← zpow_zero v.step, zpow_le_zpow_iff_right₀ v.one_lt_step]
-  exact Int.le_of_lt_add_one ((zpow_lt_zpow_iff_right₀ v.one_lt_step).mp (by simpa using h))
 
 lemma FinPlace.finite_resPrime (K : Type*) [Field K] [NumberField K] (p : ℕ) :
     {v : FinPlace K | v.resPrime.val = p}.Finite := by
