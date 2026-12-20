@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
 
@@ -6,8 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
 
 `open Ob Arr`. `Biexact` supplies `RightExact` and object flatness.
 `Flat` is closed under tensor, retracts, finite sums.
-In the Reg case, under right exactness it suffices to test preservation
-of monos.
 
 This file also defines the enough-flat hypothesis.
 -/
@@ -55,10 +54,6 @@ theorem Exact.mul_flip (p : Exact (f*f') (g*g'))
     (by wt) (by wt) (by wt)
 
 namespace Ob.Flat
-
-theorem exact_mul_id (h : X.Flat) (p : Exact f g) :
-    Exact (f * X.id) (g * X.id) :=
-  h p
 
 theorem exact_id_mul (h : X.Flat) (p : Exact f g) :
     Exact (X.id * f) (X.id * g) :=
@@ -169,10 +164,6 @@ theorem Arr.cylinder_comm (f u : C.Arr) :
     f * u.tgt.id ⊚ f.src.id * u = f.tgt.id * u ⊚ f * u.src.id :=
   (mul_eq_comp ..).symm.trans (mul_eq_comp' ..)
 
-theorem Arr.cylinder_comm_on (hf : f :ₒ X ⟶ Y) {W : C.Ob} (hu : u :ₒ Z ⟶ W) :
-    f * W.id ⊚ X.id * u = Y.id * u ⊚ f * Z.id := by
-  rw [← hu.tgt, ← hu.src, ← hf.src, ← hf.tgt, cylinder_comm]
-
 theorem Arr.map_cylinder_ker_le (f u : C.Arr) :
     (f.src.id * u).map (f * u.src.id).ker ≤ (f * u.tgt.id).ker := by
   rwₒ [map_le_iff_le_comap, ← ker_comp, cylinder_comm]
@@ -241,11 +232,6 @@ theorem Ob.mulPlus_nat_id (f : C.Arr) (X Y : C.Ob) :
       (f * X.id ⊞ f * Y.id) ⊚ mulPlus f.src X Y := by
   simpa only [src_id,tgt_id,id_plus_id] using mulPlus_nat f X.id Y.id
 
-theorem Ob.plusMul_nat_id (X Y : C.Ob) (f : C.Arr) :
-    plusMul X Y f.tgt ⊚ (X ⊞ Y).id * f =
-      (X.id * f ⊞ Y.id * f) ⊚ plusMul X Y f.src := by
-  simpa only [src_id,tgt_id,id_plus_id] using plusMul_nat X.id Y.id f
-
 @[wt] theorem Ob.Flat.plus (h : X.Flat) (k : Y.Flat) : (X ⊞ Y).Flat := by
   intro f g p
   apply ((h p).plus (k p)).of_epi_mono_mono
@@ -281,29 +267,6 @@ theorem Arr.exists_epi_mono_fact [C.Reg] (f : C.Arr) :
   obtain ⟨u,tu,e,c⟩ := (mono_incl f.tgt f.im).exists_epi_over (f := f) (by wt)
     (im_incl f.im_le_full).symm
   exact ⟨u, _, tu, e, mono_incl .., c⟩
-
-theorem Ob.flat_iff_mono [C.Reg] [C.RightExact] :
-    X.Flat ↔ ∀ f : C.Arr, f.Mono → (f * X.id).Mono := by
-  refine ⟨fun h _ => h.mono_mul_id, ?_⟩
-  intro h f g p
-  obtain ⟨u,v,t,e,m,rfl⟩ := g.exists_epi_mono_fact
-  have q : Exact f u := ⟨p.mid, p.eq.trans (m.ker_comp t)⟩
-  rw [comp_mul_id t]
-  exact (q.mul_id_of_epi e X).post (h v m) (by wt)
-
-/-- Construct right exact tensor by testing on epis and one kernel per epi. -/
-theorem rightExact_of_kernels
-    (epi : ∀ g : C.Arr, g.Epi → ∀ X : C.Ob, (g * X.id).Epi)
-    (test : ∀ g : C.Arr, g.Epi → ∀ X : C.Ob, ∃ f : C.Arr, Exact f g ∧ f.Mono ∧
-      Exact (f * X.id) (g * X.id)) :
-    C.RightExact where
-  epi X g e := epi g e X
-  exact X f g p e := by
-    obtain ⟨v,q,m,h⟩ := test g e X
-    obtain ⟨u,t,d,rfl⟩ :=
-      m.exists_epi_over (p.mid.trans q.mid.symm) (p.eq.trans q.eq.symm)
-    rw [comp_mul_id t]
-    exact h.pre (epi _ d _) (by wt)
 
 /-- Also try splitting a cut-product typing problem further along
 the object factors. -/

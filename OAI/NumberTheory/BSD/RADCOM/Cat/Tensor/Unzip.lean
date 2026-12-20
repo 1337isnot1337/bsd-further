@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Perm
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Interchange
@@ -8,8 +9,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Interchange
 `unzipWord` and `unzipTen` split the tensor of rows, taking the
 tensor down each column, then the product of the columns.
 We prove associativity both in rows (append) and columns (mul),
-commutativity in columns, unit laws, naturality, and action on
-rectangles. Compatibility with row permutation will follow later.
+commutativity in columns, unit laws and naturality. Compatibility with row permutation will follow later.
 -/
 
 @[expose] public section
@@ -128,11 +128,6 @@ theorem unzipWord_swap :
     rw [← comp_assoc, interchange_swap_cols, comp_assoc, ← comp_mul_comp, comp_id,
       ih, comp_assoc, ← comp_mul_comp, id_comp] <;> simp
 
-theorem unzipTen_swap :
-    (s.ten X).swap (s.ten Y) ⊚ unzipTen s X Y =
-      unzipTen s Y X ⊚ s.ten (fun i => (X i).swap (Y i)) :=
-  unzipWord_swap ..
-
 theorem unzipWord_nat (f g : ι → C.Arr) :
     unzipWord l (fun i => (f i).tgt) (fun i => (g i).tgt) ⊚ l.ten (fun i => f i * g i) =
       l.ten f * l.ten g ⊚ unzipWord l (fun i => (f i).src) (fun i => (g i).src) := by
@@ -159,12 +154,6 @@ theorem unzipWord_congr {l : List ι} {X' Y' : ι → C.Ob}
       List.ten_congr hx.2, List.ten_congr hy.2]
 
 variable {X Y} in
-theorem unzipTen_congr {s : Finset ι} {X' Y' : ι → C.Ob}
-    (hx : ∀ i ∈ s, X i = X' i) (hy : ∀ i ∈ s, Y i = Y' i) :
-    unzipTen s X Y = unzipTen s X' Y' :=
-  unzipWord_congr (l := s.toList) (by simpa using hx) (by simpa using hy)
-
-variable {X Y} in
 theorem unzipWord_nat_on {l : List ι} {X' Y' : ι → C.Ob} {f g : ι → C.Arr}
     (hf : ∀ i ∈ l, f i :ₒ X i ⟶ X' i) (hg : ∀ i ∈ l, g i :ₒ Y i ⟶ Y' i) :
     unzipWord l X' Y' ⊚ l.ten (fun i => f i * g i) =
@@ -172,11 +161,6 @@ theorem unzipWord_nat_on {l : List ι} {X' Y' : ι → C.Ob} {f g : ι → C.Arr
   have h := unzipWord_nat l f g
   rwa [unzipWord_congr (fun i hi => (hf i hi).src) (fun i hi => (hg i hi).src),
       unzipWord_congr (fun i hi => (hf i hi).tgt) (fun i hi => (hg i hi).tgt)] at h
-
-theorem unzipTen_nat (f g : ι → C.Arr) :
-    unzipTen s (fun i => (f i).tgt) (fun i => (g i).tgt) ⊚ s.ten (fun i => f i * g i) =
-      s.ten f * s.ten g ⊚ unzipTen s (fun i => (f i).src) (fun i => (g i).src) :=
-  unzipWord_nat ..
 
 variable {X Y} in
 theorem unzipTen_nat_on {s : Finset ι} {X' Y' : ι → C.Ob} {f g : ι → C.Arr}
@@ -191,17 +175,6 @@ theorem unzipTen_nat_on {s : Finset ι} {X' Y' : ι → C.Ob} {f g : ι → C.Ar
   | nil => simp
   | cons i l ih => rw [List.map_cons, unzipWord_cons, unzipWord_cons, ih,
       List.ten_map, List.ten_map]
-
-theorem unzipWord_flatMap {κ : Type*} (l : List κ) (f : κ → List ι) :
-    unzipWord (l.flatMap f) X Y =
-      unzipWord l (fun j => (f j).ten X) (fun j => (f j).ten Y) ⊚
-        l.ten (fun j => unzipWord (f j) X Y) := by
-
-  induction l with
-  | nil => simp
-  | cons i l ih =>
-    rw [List.flatMap_cons, unzipWord_append, ih, unzipWord_cons, List.ten_flatMap,
-      List.ten_flatMap, List.ten_cons, comp_assoc, ← comp_mul_comp, id_comp] <;> simp
 
 theorem unzipWord_assoc :
     unzipWord l X Y * (l.ten Z).id ⊚ unzipWord l (fun i => X i * Y i) Z =
@@ -246,36 +219,4 @@ variable {l : List ι} {s : Finset ι} {X Y : ι → C.Ob} {U V : ι → C.Cut}
     s.ten U ≤ (s.ten X).full :=
   list_ten_le_full (l := s.toList) (by simpa using h)
 
-namespace Ob
-
-theorem map_unzipWord (hu : ∀ i ∈ l, U i ≤ (X i).full) (hv : ∀ i ∈ l, V i ≤ (Y i).full) :
-    (unzipWord l X Y).map (l.ten fun i => U i * V i) = l.ten U * l.ten V := by
-  induction l with
-  | nil =>
-    rw [unzipWord_nil, ← id_one, map_id, inf_of_le_left (by wt)]
-    simp
-  | cons i l ih =>
-    rw [List.forall_mem_cons] at hu hv
-    rw [unzipWord_cons]
-    simp only [List.ten_cons]
-    rw [map_comp, map_id_mul (mul_le_full hu.1 hv.1), ih hu.2 hv.2,
-      map_interchange hu.1 hv.1 (list_ten_le_full hu.2) (list_ten_le_full hv.2)]
-    rw [src_unzipWord]
-    exact list_ten_le_full (fun i hi => mul_le_full (hu.2 i hi) (hv.2 i hi))
-
-theorem comap_unzipWord (hu : ∀ i ∈ l, U i ≤ (X i).full) (hv : ∀ i ∈ l, V i ≤ (Y i).full) :
-    (unzipWord l X Y).comap (l.ten U * l.ten V) = l.ten fun i => U i * V i := by
-  rw [← map_unzipWord hu hv, (iso_unzipWord ..).mono.comap_map]
-  rw [src_unzipWord]
-  exact list_ten_le_full (fun i hi => mul_le_full (hu i hi) (hv i hi))
-
-theorem map_unzipTen (hu : ∀ i ∈ s, U i ≤ (X i).full) (hv : ∀ i ∈ s, V i ≤ (Y i).full) :
-    (unzipTen s X Y).map (s.ten fun i => U i * V i) = s.ten U * s.ten V :=
-  map_unzipWord (l := s.toList) (by simpa using hu) (by simpa using hv)
-
-theorem comap_unzipTen (hu : ∀ i ∈ s, U i ≤ (X i).full) (hv : ∀ i ∈ s, V i ≤ (Y i).full) :
-    (unzipTen s X Y).comap (s.ten U * s.ten V) = s.ten fun i => U i * V i :=
-  comap_unzipWord (l := s.toList) (by simpa using hu) (by simpa using hv)
-
-end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet

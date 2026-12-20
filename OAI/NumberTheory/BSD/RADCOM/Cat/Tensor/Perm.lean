@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Ten
@@ -210,10 +211,6 @@ theorem groupTen_on (e : κ × ν ≃ ι) :
     (groupTen' X e).tgt =
       univ.ten (fun i => univ.ten (fun j => X (e ⟨i,j⟩))) := by
   simp [groupTen']
-
-theorem groupTen'_on (e : (Σ i : κ, τ i) ≃ ι) :
-    groupTen' X e :ₒ univ.ten X ⟶
-      univ.ten (fun i => univ.ten (fun j => X (e ⟨i,j⟩))) := by wt
 
 end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet

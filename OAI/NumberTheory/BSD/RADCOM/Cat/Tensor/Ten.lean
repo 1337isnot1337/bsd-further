@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.Finset.NoncommProd
 
@@ -92,20 +93,6 @@ lemma map_ten {F : Type*} [FunLike F A B] [MonoidHomClass F A B]
 lemma commute_ten (a : A) (h : ∀ i ∈ s, Commute a (f i)) :
     Commute a (s.ten f) :=
   ten_induction (Commute a) (fun _ _ => Commute.mul_right) (Commute.one_right a) h
-
-lemma ten_mul_ten
-    (h : (s : Set ι).Pairwise fun i j => Commute (f i) (g j)) :
-    s.ten f * s.ten g = s.ten (fun i => f i * g i) := by
-  refine s.toList_induction (fun l =>
-    (l.map f).prod * (l.map g).prod = (l.map (fun i => f i * g i)).prod) (by simp) ?_
-  intro i hi l hs hn ih
-  simp only [List.map_cons, List.prod_cons, ← ih]
-  have hc : Commute (g i) (l.map f).prod := by
-    apply Commute.list_prod_right
-    intro x hx
-    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hx
-    exact (h (hs j hj) hi (ne_of_mem_of_not_mem hj hn)).symm
-  rw [hc.symm.mul_mul_mul_comm]
 
 lemma ten_eq_noncommProd (hc : (s : Set ι).Pairwise (Commute on f)) :
     s.ten f = s.noncommProd f hc := by

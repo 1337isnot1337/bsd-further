@@ -49,17 +49,6 @@ lemma Ob.flat_ten (h : ∀ i ∈ s, (X i).Flat) : (s.ten X).Flat :=
 
 variable {f : ι → C.Arr}
 
-lemma Arr.mono_list_ten_of_flat (hs : ∀ i ∈ l, (f i).src.Flat)
-    (ht : ∀ i ∈ l, (f i).tgt.Flat) (hm : ∀ i ∈ l, (f i).Mono) :
-    (l.ten f).Mono := by
-  induction l with
-  | nil => exact mono_one
-  | cons i l ih =>
-    simp only [List.forall_mem_cons] at hs ht hm
-    have k : (l.ten f).tgt.Flat := by rw [tgt_list_ten]; exact flat_list_ten ht.2
-    rw [List.ten_cons, mul_eq_comp]
-    exact (k.mono_mul_id hm.1).comp (hs.1.mono_id_mul (ih hs.2 ht.2 hm.2)) (by wt)
-
 variable [C.Rectangle] {U : ι → C.Cut}
 
 lemma Ob.full_list_ten (l : List ι) (X : ι → C.Ob) :

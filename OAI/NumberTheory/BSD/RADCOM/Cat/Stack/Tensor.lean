@@ -87,14 +87,6 @@ theorem tensorRight_lift {f : ι → C.Arr} {g : C.Arr}
   · rwₒ [tensorRight_pr, ← comp_mul_comp, pr_lift s hf, id_comp hg.tgt]
   · exact fun j => by wt
 
-theorem tensorRight_desc {f : ι → C.Arr} {g : C.Arr}
-    (hf : ∀ i, f i :ₒ s.part i ⟶ Y) (hg : g :ₒ V ⟶ W) :
-    ((s.tensorRight V).desc (Y * W) fun i => f i * g) = s.desc Y f * g := by
-  refine (s.tensorRight V).inc_ext (desc_on ..) (by wt) fun i => ?_
-  rw [desc_inc]
-  · rwₒ [tensorRight_inc, ← comp_mul_comp, desc_inc s hf, comp_id hg.src]
-  · exact fun j => by wt
-
 theorem tensorRight_diag {f : ι → C.Arr} {g : C.Arr}
     (hf : ∀ i, f i :ₒ s.part i ⟶ s'.part i) (hg : g :ₒ V ⟶ W) :
     ((s.tensorRight V).diag (s'.tensorRight W) fun i => f i * g) = s.diag s' f * g := by
@@ -208,30 +200,7 @@ theorem tensor_eq_prod :
   rwₒ [tensor_inc, prod_inc, tensorRight_inc, tensorLeft_inc,
     ← comp_mul_comp, comp_id, id_comp]
 
-theorem tensor_reindex_comm_eq_prod :
-    (s.tensor t).reindex (Equiv.prodComm _ _) =
-      (t.tensorLeft s.total).prod (fun j => s.tensorRight (t.part j)) (fun _ => rfl) := by
-  refine ext_inc _ _ rfl rfl (funext fun p => ?_)
-  simp only [reindex_inc, tensor_inc, Equiv.prodComm_apply, Prod.fst_swap, Prod.snd_swap]
-  rwₒ [prod_inc, tensorLeft_inc, tensorRight_inc, ← comp_mul_comp, id_comp, comp_id]
-
 variable {f : ι → C.Arr} {g : κ → C.Arr}
-
-theorem tensor_lift
-    (hf : ∀ i, f i :ₒ Y ⟶ s.part i) (hg : ∀ j, g j :ₒ V ⟶ t.part j) :
-    ((s.tensor t).lift (Y * V) fun p => f p.1 * g p.2) = s.lift Y f * t.lift V g := by
-  refine (s.tensor t).pr_ext (lift_on ..) (by wt) fun p => ?_
-  rw [pr_lift]
-  · rwₒ [tensor_pr, ← comp_mul_comp, pr_lift s hf, pr_lift t hg]
-  · exact fun q => by wt
-
-theorem tensor_desc
-    (hf : ∀ i, f i :ₒ s.part i ⟶ Y) (hg : ∀ j, g j :ₒ t.part j ⟶ V) :
-    ((s.tensor t).desc (Y * V) fun p => f p.1 * g p.2) = s.desc Y f * t.desc V g := by
-  refine (s.tensor t).inc_ext (desc_on ..) (by wt) fun p => ?_
-  rw [desc_inc]
-  · rwₒ [tensor_inc, ← comp_mul_comp, desc_inc s hf, desc_inc t hg]
-  · exact fun q => by wt
 
 theorem tensor_diag
     (hf : ∀ i, f i :ₒ s.part i ⟶ s'.part i) (hg : ∀ j, g j :ₒ t.part j ⟶ t'.part j) :
@@ -267,38 +236,9 @@ theorem tensorLeft_tensorRight (Y : C.Ob) :
     (s.tensorLeft X).tensorRight Y = (s.tensorRight Y).tensorLeft X := by
   refine ext_inc _ _ (funext fun i => ?_) ?_ (funext fun i => ?_) <;> simp [mul_assoc]
 
-theorem tensorRight_tensor :
-    (s.tensorRight X).tensor t = s.tensor (t.tensorLeft X) := by
-  refine ext_inc _ _ (funext fun i => ?_) ?_ (funext fun i => ?_) <;> simp [mul_assoc]
-
 theorem tensor_assoc {α : Type*} [Finite α] (u : C.Stack α) :
     (s.tensor t).tensor u = (s.tensor (t.tensor u)).reindex (Equiv.prodAssoc _ _ _) := by
   refine ext_inc _ _ (funext fun i => ?_) ?_ (funext fun i => ?_) <;> simp [mul_assoc]
-
-theorem diag_swap_right :
-    ((s.tensorRight X).diag (s.tensorLeft X) fun i => (s.part i).swap X) =
-      s.total.swap X := by
-  refine (s.tensorRight X).inc_ext (diag_on ..) (by wt) fun i => ?_
-  rw [diag_inc]
-  · exact (Ob.swap_nat_on (s.inc_on i) (on_self X.id)).symm
-  · exact fun j => by wt
-
-theorem diag_swap_left :
-    ((s.tensorLeft X).diag (s.tensorRight X) fun i => X.swap (s.part i)) =
-      X.swap s.total := by
-  refine (s.tensorLeft X).inc_ext (diag_on ..) (by wt) fun i => ?_
-  rw [diag_inc]
-  · exact (Ob.swap_nat_on (on_self X.id) (s.inc_on i)).symm
-  · exact fun j => by wt
-
-theorem diag_swap :
-    ((s.tensor t).diag ((t.tensor s).reindex (Equiv.prodComm _ _))
-      fun p => (s.part p.1).swap (t.part p.2)) = s.total.swap t.total := by
-  refine (s.tensor t).inc_ext (diag_on ..) (by simp) fun p => ?_
-  rw [diag_inc]
-  · simp only [reindex_inc, tensor_inc, Equiv.prodComm_apply, Prod.fst_swap, Prod.snd_swap]
-    exact (Ob.swap_nat_on (s.inc_on p.1) (t.inc_on p.2)).symm
-  · simp
 
 end Stack
 end OAI.NumberTheory.BSD.RADCOM.Sheet

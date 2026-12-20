@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Defs
@@ -96,10 +97,6 @@ theorem copair_plusMul :
 @[simp, wt] theorem iso_plusMul : (plusMul X Y Z).Iso :=
   ⟨mono_plusMul .., epi_plusMul ..⟩
 
-theorem inv_plusMul :
-    (plusMul X Y Z).inv = (X.inl Y * Z.id).copair (X.inr Y * Z.id) :=
-  (iso_plusMul ..).inv_eq_of_right (by wt) (by rw [plusMul_copair, tgt_plusMul])
-
 end
 
 section
@@ -175,44 +172,15 @@ theorem plusMul_nat_on {X' Y' Z' : C.Ob} {h : C.Arr}
       (f * h ⊞ g * h) ⊚ plusMul X Y Z := by
   rw [← nf.tgt, ← ng.tgt, ← nh.tgt, plusMul_nat, nf.src, ng.src, nh.src]
 
-theorem tgt_plusMul_ext (nf : f.tgt = (X ⊞ Y) * Z) (ng : g.tgt = (X ⊞ Y) * Z)
-    (hl : X.fst Y * Z.id ⊚ f = X.fst Y * Z.id ⊚ g)
-    (hr : X.snd Y * Z.id ⊚ f = X.snd Y * Z.id ⊚ g) : f = g := by
-  apply (mono_plusMul X Y Z).cancel (by wt) (by wt)
-  rwₒ [plusMul, pair_comp, pair_comp, hl, hr]
-
-theorem src_plusMul_ext (nf : f.src = (X ⊞ Y) * Z) (ng : g.src = (X ⊞ Y) * Z)
-    (hl : f ⊚ X.inl Y * Z.id = g ⊚ X.inl Y * Z.id)
-    (hr : f ⊚ X.inr Y * Z.id = g ⊚ X.inr Y * Z.id) : f = g := by
-  apply (iso_plusMul X Y Z).inv.epi.cancel (by wt) (by wt)
-  rwₒ [inv_plusMul, comp_copair, comp_copair, hl, hr]
-
 theorem mulPlus_nat_on {X' Y' Z' : C.Ob} {h : C.Arr}
     (nf : f :ₒ X ⟶ X') (ng : g :ₒ Y ⟶ Y') (nh : h :ₒ Z ⟶ Z') :
     mulPlus Z' X' Y' ⊚ h * (f ⊞ g) =
       (h * f ⊞ h * g) ⊚ mulPlus Z X Y := by
   rw [← nf.tgt, ← ng.tgt, ← nh.tgt, mulPlus_nat, nf.src, ng.src, nh.src]
 
-theorem tgt_mulPlus_ext (nf : f.tgt = Z * (X ⊞ Y)) (ng : g.tgt = Z * (X ⊞ Y))
-    (hl : Z.id * X.fst Y ⊚ f = Z.id * X.fst Y ⊚ g)
-    (hr : Z.id * X.snd Y ⊚ f = Z.id * X.snd Y ⊚ g) : f = g := by
-  apply (mono_mulPlus Z X Y).cancel (by wt) (by wt)
-  rwₒ [mulPlus, pair_comp, pair_comp, hl, hr]
-
-theorem src_mulPlus_ext (nf : f.src = Z * (X ⊞ Y)) (ng : g.src = Z * (X ⊞ Y))
-    (hl : f ⊚ Z.id * X.inl Y = g ⊚ Z.id * X.inl Y)
-    (hr : f ⊚ Z.id * X.inr Y = g ⊚ Z.id * X.inr Y) : f = g := by
-  apply (iso_mulPlus Z X Y).inv.epi.cancel (by wt) (by wt)
-  rwₒ [inv_mulPlus, comp_copair, comp_copair, hl, hr]
-
 theorem im_copair_mul (t : f.tgt = g.tgt) (h : C.Arr) :
     ((f.copair g) * h).im = (f * h).im ⊔ (g * h).im := by
   rwₒ [copair_mul rfl rfl rfl t, (epi_plusMul ..).im_comp, im_copair]
-
-theorem ker_pair_mul (s : f.src = g.src) (h : C.Arr) :
-    ((f.pair g) * h).ker = (f * h).ker ⊓ (g * h).ker := by
-  rwₒ [← (mono_plusMul f.tgt g.tgt h.tgt).ker_comp,
-       plusMul_pair, ker_pair]
 
 theorem map_plusMul_box [C.Rectangle] (hu : U ≤ X.full) (hv : V ≤ Y.full)
     (hw : W ≤ Z.full) :
@@ -233,50 +201,10 @@ theorem ker_mul_pair (s : f.src = g.src) (h : C.Arr) :
   rwₒ [← (mono_mulPlus h.tgt f.tgt g.tgt).ker_comp,
        mulPlus_pair, ker_pair]
 
-theorem map_mulPlus_box [C.Rectangle] (hu : U ≤ X.full) (hv : V ≤ Y.full)
-    (hw : W ≤ Z.full) :
-    (mulPlus Z X Y).map (W * (X.box Y U V)) =
-      (Z * X).box (Z * Y) (W * U) (W * V) := by
-  rw [box, mul_sup_cut, map_sup,
-      ← map_id_mul hw hu,
-      ← map_id_mul hw hv,
-      ← map_comp, ← map_comp, mulPlus_inl, mulPlus_inr]
-  rfl
-
-theorem mulPlus_swap (X Y Z : C.Ob) :
-    mulPlus Z X Y ⊚ (X ⊞ Y).swap Z =
-      (X.swap Z ⊞ Y.swap Z) ⊚ plusMul X Y Z := by
-  rwₒ [mulPlus, pair_comp, plusMul, plus_pair,
-       swap_nat_of_tgt, swap_nat_of_tgt, src_fst, src_id, src_snd]
-
-theorem plusMul_swap (Z X Y : C.Ob) :
-    plusMul X Y Z ⊚ Z.swap (X ⊞ Y) =
-      (Z.swap X ⊞ Z.swap Y) ⊚ mulPlus Z X Y := by
-  rwₒ [plusMul, pair_comp, mulPlus, plus_pair,
-       swap_nat_of_tgt, swap_nat_of_tgt, src_id, src_fst, src_snd]
-
 @[simp] theorem plusMul_one (X Y : C.Ob) :
     plusMul X Y 1 = (X ⊞ Y).id := by simp [plusMul,id_one]
 
 @[simp] theorem one_mulPlus (X Y : C.Ob) :
     mulPlus 1 X Y = (X ⊞ Y).id := by simp [mulPlus,id_one]
-
-theorem plusMul_mul (X Y Z T : C.Ob) :
-    plusMul X Y (Z*T) =
-      plusMul (X*Z) (Y*Z) T ⊚ plusMul X Y Z * T.id := by
-  rwₒ [plusMul.eq_def X Y Z, plusMul_pair, plusMul, id_mul,
-       mul_assoc, mul_assoc]
-
-theorem mul_mulPlus (T Z X Y : C.Ob) :
-    mulPlus (T*Z) X Y =
-      mulPlus T (Z*X) (Z*Y) ⊚ T.id * mulPlus Z X Y := by
-  rwₒ [mulPlus.eq_def Z X Y, mulPlus_pair, mulPlus, id_mul,
-       mul_assoc, mul_assoc]
-
-theorem plusMul_mulPlus (T X Y Z : C.Ob) :
-    plusMul (T*X) (T*Y) Z ⊚ mulPlus T X Y * Z.id =
-      mulPlus T (X*Z) (Y*Z) ⊚ T.id * plusMul X Y Z := by
-  rwₒ [mulPlus.eq_def T X Y, plusMul_pair, plusMul, mulPlus_pair,
-       mul_assoc, mul_assoc]
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Ob

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic
 
@@ -180,12 +181,6 @@ theorem ker_id_mul (X : C.Ob) (g : C.Arr) :
 
 end Arr
 
-/-- Biexactness follows from flat rectangles. Not an instance. -/
-theorem biexact_of_flatRects : C.Biexact where
-  flat Y _ _ h :=
-    ⟨by rw [tgt_mul, src_mul, tgt_id, src_id, h.mid],
-     by rw [im_mul, im_id, h.eq, ker_mul_id]⟩
-
 end
 
 section
@@ -229,19 +224,4 @@ theorem inf'_of_local_inf {α β ι : Type*} [SemilatticeInf α] [SemilatticeInf
     obtain ⟨j,hj⟩ := hs
     exact (Finset.inf'_le f hj).trans (hf' j hj)
 
-namespace Cut
-
-variable [C.FlatRects] {ι : Type*} {s : Finset ι}
-
-theorem finset_inf'_mul {U : ι → C.Cut} (hs : s.Nonempty)
-    (hu : ∀ i ∈ s, U i ≤ X.full) (hv : V ≤ Y.full) :
-    s.inf' hs U * V = s.inf' hs (fun i => U i * V) :=
-  inf'_of_local_inf (· * V) (fun _ _ h k => inf_mul_cut h k hv) hs hu
-
-theorem mul_finset_inf' {V : ι → C.Cut} (hs : s.Nonempty)
-    (hu : U ≤ X.full) (hv : ∀ i ∈ s, V i ≤ Y.full) :
-    U * s.inf' hs V = s.inf' hs (fun i => U * V i) :=
-  inf'_of_local_inf (U * ·) (fun _ _ h k => mul_inf_cut hu h k) hs hv
-
-end Cut
 end OAI.NumberTheory.BSD.RADCOM.Sheet
