@@ -30,11 +30,6 @@ lemma moveSlice (h : s.Shows Φ c P B) (z) :
     with i e a f b l u l' u'
   exact ⟨⟨a, e, l, u⟩, b, f, l', u'⟩
 
-public lemma slopeInterval [Φ.Optimal] (h : s.Shows Φ c P B) (z) :
-    ∀ᶠ i in U, W.slope (s.slice z i).obj =
-      (W.slope (s.slice 1 i).obj).dilate (z i).R :=
-  (moveSlice h z).mono fun _ m => m.slope
-
 structure Stance (h : s.Shows Φ c P B) (x : D.G.Cut)
     (u : ι → W.G.Cut) (v : ZSeq G ι → ι → W.G.Cut) : Prop where
   clear : ∀ᶠ i in U, W.Clear (s.clear i).obj (u i)
