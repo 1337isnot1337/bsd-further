@@ -101,13 +101,7 @@ def invariants (s : Set AutC) : Amb where
   inv_mem' _ hx g hg := by rw [map_inv₀, hx g hg]
   algebraMap_mem' x g _ := by simp
 
-lemma mem_invariants {s : Set AutC} {x} :
-    x ∈ invariants s ↔ ∀ g ∈ s, g x = x := Iff.rfl
-
 variable {L : Amb} {g h : AutC}
-
-lemma fixes_iff_le : Fixes g K ↔ K ≤ invariants {g} := by
-  simp [Fixes, SetLike.le_def, mem_invariants]
 
 lemma Fixes.mono (hg : Fixes g L) (e : K ≤ L) : Fixes g K :=
   fun x hx => hg x (e hx)

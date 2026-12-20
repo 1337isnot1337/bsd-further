@@ -170,10 +170,6 @@ theorem chord_flat (g : GL n ℝ) (a b : n → ℝ) (t : ℝ) :
 
 /-! ## Formulas -/
 
-theorem chord_diagE (a b : n → ℝ) (t : ℝ) :
-    (diagE a).chord (diagE b) t = diagE ((1-t) • a + t • b) := by
-  simpa using chord_flat 1 a b t
-
 theorem dsq_diagE (a b : n → ℝ) :
     (diagE a).dsq (diagE b) = ∑ i, (b i - a i) ^ 2 := by
   simpa using dsq_flat 1 a b

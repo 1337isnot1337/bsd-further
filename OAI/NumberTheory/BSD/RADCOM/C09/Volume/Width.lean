@@ -237,9 +237,6 @@ end
     vaug k t - atOne (.inr u) s = vaug k (t-s) := by
   simp only [sub_eq_add_neg, ← atOne_neg, vaug_add_atOne_inr]
 
-lemma vaug_sub [Sub α] (k l : ι → α) (s t : α) :
-    vaug (k-l) (s-t) = vaug k s - vaug l t := by funext i; cases i <;> rfl
-
 @[simp] lemma Edges.aug_add_single (E : Edges ι M) (p : ι → M) (x : ι) (q : M) (u : Unit) :
     E.aug p + single (.inl x) (.inr u) q = E.aug (p + atOne x q) := by
   apply ext; rintro (_|_) (_|_) <;> simp [single_apply, atOne, apply_ite star]

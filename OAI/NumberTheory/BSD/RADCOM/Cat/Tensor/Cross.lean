@@ -237,12 +237,6 @@ theorem Ob.Flat.cross_finset_inf'_left (h : (Y.quot V).Flat)
     X.cross Y (s.inf' hs U) V = s.inf' hs (fun i => X.cross Y (U i) V) :=
   inf'_of_local_inf (fun P => X.cross Y P V) (fun _ _ a b => h.cross_inf_left a b hv) hs hu
 
-theorem Ob.Flat.cross_finset_inf'_right (h : (X.quot U).Flat)
-    {ι : Type*} {s : Finset ι} {V : ι → C.Cut} (hs : s.Nonempty)
-    (hu : U ≤ X.full) (hv : ∀ i ∈ s, V i ≤ Y.full) :
-    X.cross Y U (s.inf' hs V) = s.inf' hs (fun i => X.cross Y U (V i)) :=
-  inf'_of_local_inf (X.cross Y U) (fun _ _ => h.cross_inf_right hu) hs hv
-
 end
 
 section
@@ -318,11 +312,6 @@ theorem cross_finset_inf'_left {ι : Type*} {s : Finset ι} {U : ι → C.Cut} (
     (hu : ∀ i ∈ s, U i ≤ X.full) (hv : V ≤ Y.full) :
     X.cross Y (s.inf' hs U) V = s.inf' hs (fun i => X.cross Y (U i) V) :=
   inf'_of_local_inf (fun P => X.cross Y P V) (fun _ _ a b => cross_inf_left a b hv) hs hu
-
-theorem cross_finset_inf'_right {ι : Type*} {s : Finset ι} {V : ι → C.Cut} (hs : s.Nonempty)
-    (hu : U ≤ X.full) (hv : ∀ i ∈ s, V i ≤ Y.full) :
-    X.cross Y U (s.inf' hs V) = s.inf' hs (fun i => X.cross Y U (V i)) :=
-  inf'_of_local_inf (X.cross Y U) (fun _ _ => cross_inf_right hu) hs hv
 
 end Ob
 
