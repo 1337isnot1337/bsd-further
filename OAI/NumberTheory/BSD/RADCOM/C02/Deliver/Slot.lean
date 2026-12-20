@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Deliver.Matrix
 import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Hit
@@ -18,6 +19,28 @@ yield exactly the tapeout in the compilation invariant.
 
 open OAI.NumberTheory.RankCircuits Bose Filter Topology
 open scoped Classical
+namespace OAI.NumberTheory.BSD.RADCOM.Flight
+open OAI.NumberTheory.Transcendence.Tensor (Plane)
+open OAI.NumberTheory.HeckeWeil.T
+open ScoreSector
+
+variable {S K R : Type}
+
+/-- Expose row at a site as a record. -/
+abbrev expose (x : Flight S (R → K)) [Finite R] (o : S) : Flight S K :=
+  (atom o (fun _ => 0) (id : R → R)).join x (fun r u => u r)
+
+variable [Field K] {C : Tariff K}
+
+private lemma quote_expose (P : Price Site C) (dir : Plane) (H : ℝ)
+    (x : Flight Plane (R → K)) [Finite R] (k : ℕ) :
+    ((x.move (· - H • dir)).expose 0).quote P k = (x.gene k).exposed P dir H := by
+  exact congrArg (fun w => P.score (((OAI.NumberTheory.ExtendedRiemannHypothesis.View.atom 0 R).prod
+    ((x.gene k).view.map (· - H • dir))).map (cloud 1)) w (x.gene k).tensor)
+    (funext fun _ => zero_add _)
+
+end OAI.NumberTheory.BSD.RADCOM.Flight
+
 namespace OAI.NumberTheory.BSD.RADCOM.CT.Deliver
 open Dusk
 open Fan Stamp
