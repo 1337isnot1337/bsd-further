@@ -137,9 +137,6 @@ variable [Nonempty α] (hx : l.src = X) (L : Label X.End α)
 lemma mapsLabel (hx : l.src = X) (L : Label X.End α) : l.MapsLabel L (l.label L) :=
   l.mapsLabel_of_continuous l.isometry_mapEnd.continuous hx L
 
-lemma label_eq_post (L : Label l.src.End α) : l.label L = L.post l.mapEnd :=
-  (l.mapsLabel rfl L).eq_post
-
 include hx
 
 lemma proj_label (s) : (l.label L).proj s = l.arr l (L.proj s) :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.MeasureTheory.Measure.Map
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
@@ -110,16 +111,6 @@ def Commutes (M : Label R β) : Prop :=
 
 @[symm] lemma Commutes.symm {L : Label R α} {M : Label R β}
     (h : L.Commutes M) : M.Commutes L := fun _ _ ↦ (h _ _).symm
-
-lemma mkCommutes {L : Label R α} {M : Label R β}
-    (h : ∀ s t, MeasurableSet s → MeasurableSet t → Commute (L.event s) (M.event t)) :
-    L.Commutes M := by
-  intro s t
-  by_cases hs : MeasurableSet s
-  · by_cases ht : MeasurableSet t
-    · exact h s t hs ht
-    · rw [M.event_nonmeas ht]; exact .zero_right _
-  · rw [L.event_nonmeas hs]; exact .zero_left _
 
 /-- Construct from Projector/Law data on measurable sets only. -/
 def ofEvent (e : Set α → R) (μ : Measure α) (h1 : e univ = 1)

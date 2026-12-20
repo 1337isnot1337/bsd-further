@@ -86,9 +86,6 @@ lemma proj_map_cut_le (s t) : (L.proj s).map (L.cut t) ≤ L.cut t := by
   rw [mem_cut] at *
   simpa [hx] using Arr.congr_apply (L.proj_comm t s) x
 
-lemma proj_map_cut (s t) : (L.proj s).map (L.cut t) = L.cut t ⊓ L.cut s :=
-  (L.isProj s).map_eq_inf (L.proj_map_cut_le s t)
-
 @[simp] lemma len_cut (s) : len (L.cut s) = len (L.proj s) := rfl
 
 lemma rr_event (s) : rr (L.event s) = len (L.proj s) := Ob.Hom.rr_eq _

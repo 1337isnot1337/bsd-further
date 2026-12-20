@@ -65,13 +65,6 @@ lemma sup_inf_cut (h : L.Stable U) (k : L.Stable V) (s) :
     (U ⊔ V) ⊓ L.cut s = U ⊓ L.cut s ⊔ V ⊓ L.cut s := by
   rw [← h.map_proj, ← k.map_proj, ← (h.sup k).map_proj, Arr.map_sup]
 
-lemma mkStable (hle : U ≤ X.full)
-    (h : ∀ s, MeasurableSet s → (L.proj s).map U ≤ U) : L.Stable U :=
-  ⟨hle, fun s ↦ by
-    by_cases hs : MeasurableSet s
-    · exact h s hs
-    rw [L.proj_nonmeas hs]; simp⟩
-
 lemma mkIntertwines (hf : f :ₒ X ⟶ Y)
     (h : ∀ s, MeasurableSet s → f ⊚ L.proj s = M.proj s ⊚ f) : L.Intertwines M f :=
   ⟨hf, fun s ↦ by
