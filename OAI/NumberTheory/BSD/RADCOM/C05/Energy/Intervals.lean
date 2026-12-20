@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Boundary
@@ -203,14 +204,6 @@ theorem tendsto_H_side_restrict :
   rw [side, he]
   exact hl.tendsto_H_restrict (hs.recover (hx.side (fun j => (hf j).rep) hz))
     (hs.recover (hy.side (fun j => (hf j).rep) hz)) le hr
-
-theorem tendsto_H_side_interval :
-    Tendsto (fun i =>
-      (((d i).side (f i) (z i)).interval (xs i) (ys i)).H (rs i)) u
-      (𝓝 (((D.side g Z).interval x y).H r)) :=
-  interval_of_restrict (h.side_flow hf hz hn)
-    (hx.side (fun j => (hf j).rep) hz) (hy.side (fun j => (hf j).rep) hz)
-    le hr (h.tendsto_H_side_restrict hf hz hn hx hy le hr)
 
 end
 

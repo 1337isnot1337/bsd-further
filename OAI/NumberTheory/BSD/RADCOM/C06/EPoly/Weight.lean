@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Sunny
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Homog
@@ -174,16 +175,6 @@ lemma On.weight (ha : A.On s) (hd : Disjoint s t) : A.Weight t 0 := by
   intro r
   rw [pow_zero, one_smul]
   exact ha fun X hx => by rw [HMat.scaleL_apply, hx.scale_disjoint hd]
-
-lemma weight_br (t : Finset ℕ) (i j : ℕ) :
-    (br i j).Weight t ((if i ∈ t then 1 else 0) + (if j ∈ t then 1 else 0)) := by
-  by_cases hi : i ∈ t <;> by_cases hj : j ∈ t <;> simp only [hi, hj, ↓reduceIte]
-  · exact .bra_in (QMat.cols_unitRow hi) (QMat.cols_unitRow hj)
-  · exact .bra_left (QMat.cols_unitRow hi) (QMat.cols_unitRow (Finset.mem_singleton_self _))
-      (Finset.disjoint_singleton_left.mpr hj)
-  · exact .bra_right (QMat.cols_unitRow (Finset.mem_singleton_self _)) (QMat.cols_unitRow hj)
-      (Finset.disjoint_singleton_left.mpr hi)
-  · exact (br_on (s := {i,j}) (by simp) (by simp)).weight (by simp [hi,hj])
 
 end DiffOp
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
@@ -139,11 +140,6 @@ theorem group_unit (S : C.Weave ι) (p : κ → Finset ι) :
 @[simp] theorem group_singletons (S : C.Weave ι) :
     S.group (fun i => {i}) = S := by
   ext <;> simp [group_unit, group_obj, group_mul]
-
-theorem group_group {τ : Type*} [DecidableEq ι] (S : C.Weave ι)
-    (p : κ → Finset ι) (q : τ → Finset κ) :
-    (S.group p).group q = S.group (fun i => (q i).biUnion p) := by
-  ext <;> simp [group_unit, group_obj, group_mul, biUnion_biUnion]
 
 private theorem disj [DecidableEq ι] {p : κ → Finset ι} (hp : Pairwise (Disjoint on p))
     {s t : Finset κ} (d : Disjoint s t) :

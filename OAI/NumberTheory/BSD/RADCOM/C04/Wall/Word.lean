@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Ops
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Shift
@@ -213,15 +214,6 @@ theorem actInto_perm (hA : D.Valid A) (h₁ : D.Steps l₁) (h : l₁.Perm l₂)
     W.actInto l₁ A = W.actInto l₂ A := by
   rw [actInto, actInto, ← weight_perm h]
   exact w.act_perm dc (dc.backs hA h₁) h₁ h
-
-theorem act_replicate (hA : D.Valid A) (hp : D.Step p) (n : ℕ) :
-    W.act (List.replicate n p) A = W.d (n • p) A := by
-  induction n generalizing A with
-  | zero =>
-    rw [List.replicate_zero, act_nil, w.zero hA (dc.step_nsmul hp 0) (by simp)]
-  | succ n ih =>
-    have e : (n+1) • p = p + n • p := Wall.ext rfl rfl (by simp [add_mul, add_comm])
-    rw [List.replicate_succ, act_cons, ih (dc.step hA hp), e, w.add hA hp (dc.step_nsmul hp n) ⟨rfl, rfl⟩]
 
 theorem actInto_im_le (hA : D.Valid A) (hl : D.Steps l) (hp : p ∈ l) :
     (W.actInto l A).im ≤ W.im p A := by

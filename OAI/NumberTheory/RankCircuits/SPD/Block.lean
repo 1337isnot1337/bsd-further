@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SPD.Chord
@@ -177,23 +178,11 @@ theorem block_flat (g : GL n ℝ) (h : GL m ℝ) (a : n → ℝ) (b : m → ℝ)
     (flat g a).block (flat h b) = flat (glBlock g h) (Sum.elim a b) := by
   unfold flat; rw [← pull_block, block_diagE]
 
-theorem chord_block (p' : SPD n) (q' : SPD m) (t : ℝ) :
-    (p.block q).chord (p'.block q') t = (p.chord p' t).block (q.chord q' t) := by
-  obtain ⟨g,a,a',rfl,rfl⟩ := exists_flat p p'
-  obtain ⟨h,b,b',rfl,rfl⟩ := exists_flat q q'
-  simp only [block_flat, chord_flat]
-  congr 1
-  ext (_|_) <;> rfl
-
 theorem dsq_block (p' : SPD n) (q' : SPD m) :
     (p.block q).dsq (p'.block q') = p.dsq p' + q.dsq q' := by
   obtain ⟨g,a,a',rfl,rfl⟩ := exists_flat p p'
   obtain ⟨h,b,b',rfl,rfl⟩ := exists_flat q q'
   simp [block_flat, dsq_flat]
-
-theorem logdet_block : (p.block q).logdet = p.logdet + q.logdet := by
-  unfold logdet
-  rw [mat_block, det_fromBlocks_zero₂₁, Real.log_mul p.det_pos.ne' q.det_pos.ne']
 
 /-! ## Upper block coordinates -/
 variable (E : SPD (n ⊕ m))

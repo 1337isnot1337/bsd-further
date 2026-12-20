@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Unary
@@ -99,10 +100,6 @@ lemma inl_fst_add_inr_snd (x : J) : inl S (fst x) + inr β R (snd x) = x := by
 lemma dot_split (x y : J) : x.dot y = (fst x).dot (fst y) + (snd x).dot (snd y) := by
   rw [Form.dot_block, Form.dot_block, Form.dot_eq]
   rw [Fintype.sum_bool, add_comm]; rfl
-
-lemma dot_both (x : J) (y : L₁) (z : L₂) :
-    x.dot (both y z) = (fst x).dot y + (snd x).dot z :=
-  dot_split x _
 
 @[simp] lemma inl_dot (x : L₁) (y : J) : (inl S x).dot y = x.dot (fst y) := by
   rw [dot_split]; simp

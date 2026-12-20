@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Part
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.WinSpec
@@ -83,10 +84,6 @@ lemma charge_part_le (a : (W.place r).Local A) (u : U ≤ A.full) :
 lemma charge_part_sup {S T : Zone r} (a : (W.place r).Local A) (U) (d : Disjoint S T) :
     W.charge (W.part (S ⊔ T) A U) = W.charge (W.part S A U) + W.charge (W.part T A U) := by
   rw [W.part_zone_sup _ _ a, W.charge.sup (W.part_disjoint a d U U)]
-
-lemma charge_part_add_compl (a : (W.place r).Local A) (u : U ≤ A.full) :
-    W.charge (W.part S A U) + W.charge (W.part Sᶜ A U) = W.charge U := by
-  rw [← W.charge_part_sup a U disjoint_compl_right, sup_compl_eq_top, W.part_zone_top a u]
 
 lemma charge_part_finset_sup {ι : Type*} (a : (W.place r).Local A)
     (s : Finset ι) (f : ι → Zone r) (d : (s : Set ι).PairwiseDisjoint f) (U) :

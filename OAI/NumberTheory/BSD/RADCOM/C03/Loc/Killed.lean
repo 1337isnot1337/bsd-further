@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Step
 
@@ -78,10 +79,6 @@ theorem eta_power {h} (p : 0 ≤ h) (A) :
     W.η.cut (v.power h A) = (W.η.ob A).full := by
   rw [power, W.η.cut_imT, v.eta_incoming p, im_id]
 
-theorem power_shift (w : W.Place) (t) (A) :
-    v.power h (w.shift t A) = w.shiftCut t (v.power h A) :=
-  v.mul_power h _ _
-
 /-! ## Killed and Local -/
 
 variable {h}
@@ -159,11 +156,6 @@ theorem of_epi (a : v.Killed h A) (hf : f :ₒ A ⟶ B) (e : f.Epi) : v.Killed h
 @[wt] theorem shift (a : v.Killed h A) (w : W.Place) (t) :
     v.Killed h (w.shift t A) :=
   a.mul_left _
-
-theorem power_one_mul_eq (a : v.Killed h A) (u : U ≤ A.full) :
-    v.power h 1 * U = ⊥ := by
-  exact le_bot_iff.mp ((mul_le_mul_right u _).trans_eq
-    ((v.power_one_mul h A).trans a.power))
 
 end Killed
 

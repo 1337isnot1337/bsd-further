@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Exact
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
@@ -123,13 +124,6 @@ lemma map_le_cofinal (ha : F.HomOn G a F.dom) (hx : F.Stable X) (hy : G.LexCut Y
     ∀ w ∈ F.dom, (a w).map (X w) ≤ Y w :=
   fun _ hw => (ha.map_iff hx hw).mpr (hx.le_cofinal (hy.comap hs ha) hd hD hc
     (fun _ hv => (ha.map_iff hx (hD hv)).mp (h _ hv)) _ hw)
-
-lemma map_le_all (ha : F.HomOn G a F.dom) (hx : F.FlatCut X) (hy : G.LexCut Y)
-    (hd : Domain F.supp F.dom) (hs : F.dom ⊆ G.dom)
-    (hu : u ∈ F.dom) (h : (a u).map (X u) ≤ Y u) :
-    ∀ w ∈ F.dom, (a w).map (X w) ≤ Y w :=
-  fun _ hw => (ha.map_iff hx.toStable hw).mpr
-    (hx.le_all (hy.comap hs ha) hd hu ((ha.map_iff hx.toStable hu).mp h) _ hw)
 
 end HomOn
 

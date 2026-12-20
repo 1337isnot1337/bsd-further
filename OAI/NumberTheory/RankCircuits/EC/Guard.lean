@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Fiber
 public import OAI.NumberTheory.RankCircuits.EC.Coin
@@ -75,11 +76,6 @@ lemma reduce_grid_ne (J : Job E) (clean : p ∉ E.bad)
   by_contra ne
   exact (h.reduce_ne e Q).mpr
     (E.rho_grid_unit _ (J.clean_unit _ clean) hq ne) hz
-
-lemma reduce_grid_inj (J : Job E) (clean : p ∉ E.bad)
-    (h : E.Good p) (e) (hp : P ∈ grid J.fullN) (hq : Q ∈ grid J.fullN) :
-    h.reduce e P = h.reduce e Q ↔ P = Q := by
-  rw [←sub_eq_zero, ← map_sub, J.reduce_grid_ne clean h e ((grid _).sub_mem hp hq), sub_eq_zero]
 
 /-- Protected by a high-order torsion point. -/
 def Buoy (J : Job E) (P : Pt) : Prop :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Width
@@ -24,11 +25,6 @@ theorem flag_reindex (e : ι ≃ κ) (s : ι → ℝ) :
     (b.coarsen e).flag (s ∘ e.symm) = b.flag s := by
   rw [flag_coarsen]
   exact congrArg _ (by ext; simp)
-
-theorem block_reindex (e : ι ≃ κ) (i : ι) :
-    (b.coarsen e).block (e i) = b.block i := by
-  change b.mask {j | e j = e i} = _
-  simp
 
 theorem flag_const (a : ℝ) : b.flag (fun _ => a) = anchor a :=
   (b.fits_anchor _).mix_const

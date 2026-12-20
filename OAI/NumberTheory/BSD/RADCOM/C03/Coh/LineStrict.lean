@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Line
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Force
@@ -69,10 +70,6 @@ theorem mul_enter (A) (r) :
 theorem strictTag : L.tensorLeft.StrictTag where
   enter _ _ _ := l.mul_enter ..
 
-theorem mul_tag (A) (r) : L * A.tag r = (L * A).tag r :=
-  have := l.strictTag
-  L.tensorLeft.ob_tagT A r
-
 private theorem eta_mulPlus (A B) :
     W.η.arr (L.mulPlus A B) = (W.η.ob (L * A ⊞ L * B)).id := by
   rwₒ [mulPlus, W.η.arr_pairT, l.eta_arr, l.eta_arr,
@@ -109,11 +106,6 @@ theorem mul_plus (A B) :
     L * (A ⊞ B) = L * A ⊞ L * B :=
   have := l.strictAdd
   L.tensorLeft.ob_plusT A B
-
-theorem mul_plus_arr (f g) :
-    L.id * (f ⊞ g) = L.id * f ⊞ L.id * g :=
-  have := l.strictAdd
-  L.tensorLeft.arr_plusT f g
 
 variable {U : W.C.Cut}
 

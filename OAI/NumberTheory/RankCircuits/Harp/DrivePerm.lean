@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: Ukulele. -/
 module
 
@@ -41,9 +42,6 @@ theorem permActor_mul (f g) : z.permActor (f*g) = z.permActor f * z.permActor g 
 theorem permActor_inv (f) : z.permActor f⁻¹ = (z.permActor f)⁻¹ :=
   eq_inv_of_mul_eq_one_left (by rw [← permActor_mul,inv_mul_cancel,permActor_one])
 
-theorem permActor_eq (f) : z.permActor f = z.permAux (pprod f 1) :=
-  congrArg z.driveAux (z.k.strand_pm _ f)
-
 /-- Motion by marker-group action on Sharp. -/
 def motion (s : Move) := z.permActor (moveActor z.E s)
 
@@ -53,8 +51,5 @@ def motion (s : Move) := z.permActor (moveActor z.E s)
 
 theorem motion_mul (s t) : z.motion (s*t) = z.motion s * z.motion t := by
   simp [motion,moveActor_mul,permActor_mul]
-
-theorem motion_inv (s) : z.motion s⁻¹ = (z.motion s)⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← motion_mul,inv_mul_cancel,motion_one])
 
 end OAI.NumberTheory.RankCircuits.Archive

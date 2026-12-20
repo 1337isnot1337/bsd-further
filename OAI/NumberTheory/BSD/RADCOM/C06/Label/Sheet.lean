@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.SheetDefs
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Basic
@@ -168,10 +169,6 @@ lemma cut_eq_iff (hs : MeasurableSet s) (ht : MeasurableSet t) :
     L.cut s = L.cut t ↔ s =ᵐ[L.law] t := by
   rw [le_antisymm_iff, L.cut_le_iff hs ht, L.cut_le_iff ht hs]
   exact ⟨fun h ↦ h.1.antisymm h.2, fun h ↦ ⟨h.le,h.ge⟩⟩
-
-lemma proj_eq_iff (hs : MeasurableSet s) (ht : MeasurableSet t) :
-    L.proj s = L.proj t ↔ s =ᵐ[L.law] t :=
-  Ob.Hom.arr_injective.eq_iff.trans (L.event_eq_event hs ht)
 
 lemma cut_eq_bot (hs : MeasurableSet s) : L.cut s = ⊥ ↔ L.law s = 0 := by
   rw [← L.cut_empty, L.cut_eq_iff hs .empty, ae_eq_empty]

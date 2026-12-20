@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Grid
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Defs
@@ -100,10 +101,6 @@ theorem Uniform.amount_box (U : G.Uniform B r m) (Gd : G.Basic B) (hD : D.box �
     ← U.mass hD, ← U.mass (D.floor_le.trans hD)]
   ring
 
-theorem Basic.amount_hi (Gd : G.Basic B) (hD : D.box ≤ B) :
-    G.amount r (fun _ => G.hi) D = 0 := by
-  rw [amount, Gd.onCell_hi hD, sub_self]
-
 theorem Nested.amount_cell (hx : G.Nested B x) (Gd : G.Basic B) (h : A ≤ B) :
     G.amount r x A.cell = r G.hi - r (x A) := by
   rw [amount, Gd.cell_floor h, hx.onCell_cell Gd h]
@@ -120,11 +117,6 @@ theorem amount_anti (hx : G.Nested B x) (hy : G.Nested B y) (hD : D.box ≤ B)
 theorem amount_nonneg (hx : G.Nested B x) (hD : D.box ≤ B) :
     0 ≤ G.amount r x D :=
   sub_nonneg.mpr <| v.mono (hx.onCell_mem Gd hD) (Gd.bound (D.floor_le.trans hD)) onCell_le
-
-theorem amount_le_area (hx : G.Nested B x) (U : G.Uniform B r m) (hD : D.box ≤ B) :
-    G.amount r x D ≤ m * D.area := by
-  rw [← U.amount_box Gd hD]
-  exact amount_anti Gd v Gd.nested hx hD (hx.bound hD).1
 
 omit Gd v in
 private theorem sup_le_hi_mem {p q : L} (hp : p ∈ Icc G.lo G.hi) (hq : q ∈ Icc G.lo G.hi) :

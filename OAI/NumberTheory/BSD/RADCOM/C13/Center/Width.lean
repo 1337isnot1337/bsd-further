@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.CenterDefs
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Mask
@@ -192,10 +193,6 @@ lemma Frame.double_half (f : Frame Y l) (ha : Pos a) (h : Neighbor t u i) (r : �
     Double Y l (width Y l (update a i (a i / 2)) t r)
       (width Y l a u (r + a i*(u i - t i)^2)) := by
   simpa [mul_div_cancel₀] using f.double ha (half_pos (ha i)) h r
-
-lemma Frame.double_self (f : Frame Y l) (ha : Pos a) (t r i) :
-    Double Y l (width Y l (update a i (a i / 2)) t r) (width Y l a t r) := by
-  simpa using f.double_half ha (Neighbor.refl t i) r
 
 lemma width_upper (Y : Fin d → ℕ) (l : ℕ) (ha : Pos a) (t) :
     centerWidth Y (fun _ => l) a t ≤

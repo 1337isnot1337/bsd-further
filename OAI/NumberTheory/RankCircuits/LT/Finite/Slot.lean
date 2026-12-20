@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Stamp
@@ -30,9 +31,6 @@ lemma plate_traceDet (x : GL2 v.F) :
   by_cases hw : w = v
   · subst w; simp
   · simp [read_post_of_ne hw]
-
-lemma read_plate (z : v.F × v.F) :
-    Prod.map v.read v.read (v.plate z) = z := by simp [plate]
 
 end Place
 

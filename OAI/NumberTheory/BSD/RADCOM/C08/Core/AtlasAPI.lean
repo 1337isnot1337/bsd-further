@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
@@ -91,9 +92,6 @@ lemma tendsto_udist (hy : W.VisibleSeq A y) (u : Ultrafilter ℝ) :
 lemma ulen_nonneg (u : Ultrafilter ℝ) : 0 ≤ ulen u x :=
   ge_of_tendsto' (hx.tendsto_ulen u) fun _ => Cut.len_nonneg _
 
-lemma ulen_le (u : Ultrafilter ℝ) : ulen u x ≤ W.r A :=
-  le_of_tendsto' (hx.tendsto_ulen u) fun n => len_mono (hx.le n)
-
 lemma ugap_eq_sup (hy : W.VisibleSeq A y) (u : Ultrafilter ℝ) :
     ugap u x y = ulen u (x ⊔ y) - ulen u y :=
   tendsto_nhds_unique ((hx.tendsto_ugap hy u).congr fun n => gap_eq_sup (x n) (y n))
@@ -109,11 +107,6 @@ include hb
 lemma shorter_mono {L : ℝ} (h : b ≤ L) (a : W.Bundle A) :
     Monotone (shorter b : Lat g L A → _) :=
   fun _ _ huv => le_of_gap ((gap_shorter hb h a ..).trans_eq (gap_of_le huv))
-
-lemma pin_bot (a : W.Bundle A) :
-    pin g b A (fun _ => ⊥) = ⊥ := by
-  rw [← len_eq_zero, len_pin g hb a.visible_bot.seq, ulen_const,
-    Cut.len_bot, mul_zero]
 
 lemma len_pin_const (hx : W.Visible A X) :
     len (pin g b A (fun _ => X)) = b * len X := by
@@ -149,10 +142,6 @@ lemma disc_eq_gap_sup :
     hx.ugap_eq_sup hy, len_pin g hb hy, len_pin g hb (hx.sup hy)]
   ring
 
-lemma disc_comm :
-    R.disc g b A x y = R.disc g b A y x := by
-  rw [disc_eq_gap_inf g hb hx hy, disc_eq_gap_inf g hb hy hx, inf_comm, inf_comm x y]
-
 lemma disc_nonneg : 0 ≤ R.disc g b A x y := by
   rw [disc_eq_gap_inf g hb hx hy]
   exact gap_nonneg ..
@@ -177,9 +166,6 @@ lemma pin_sup (e : R.disc g b A x y = 0) :
 lemma leak_nonneg : 0 ≤ R.leak g b A x y := by
   rw [← gap_pin g hb hx hy]
   exact gap_nonneg ..
-
-lemma leak_le_miss : R.leak g b A x y ≤ R.miss g b A x y :=
-  le_add_of_nonneg_right (leak_nonneg g hb hy hx)
 
 lemma leak_le : R.leak g b A x y ≤ b * ugap g.U x y :=
   sub_nonneg.mp (disc_nonneg g hb hx hy)

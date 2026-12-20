@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Real
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Euler
@@ -73,13 +74,6 @@ theorem qForm_sq (A : QMat ι R) (e : QEuler ι) (x y : R → ℝ) :
 
 theorem qForm_symm (A : QMat ι R) {e : QEuler ι} (he : e.IsSymm) :
     (β.qForm A e).IsSymm := fun _ _ => he _ _
-
-theorem qReal_monotone (A : QMat ι R) : Monotone (β.qReal A) := by
-  intro g h hgh
-  rw [Energy.Form.le_iff_quad]
-  intro x
-  rw [qReal_quad, qReal_quad]
-  exact HMat.quad_le hgh _
 
 theorem qLift_monotone (A : QMat ι R) : Monotone (β.qLift A) := by
   intro X Y hXY
@@ -172,9 +166,6 @@ theorem realify_injective : Function.Injective (β.realify (ι := ι)) := by
 
 theorem ease_monotone : Monotone (β.ease (ι := ι)) := β.qLift_monotone _
 
-theorem ease_nonneg {X : β.Form (ι × Fin 4)} (h : 0 ≤ X) : 0 ≤ β.ease X := by
-  simpa using β.ease_monotone h
-
 @[simp] theorem realify_pd (g : HMat ι) : (β.realify g).PD ↔ g.PosDef := by
   rw [Energy.Form.pd_iff_quad]
   constructor
@@ -232,10 +223,6 @@ theorem realSubst_act (A : QMat ι R) (x : R × Fin 4 → ℝ) :
 theorem realSubst_pull (A : QMat ι R) (g : HMat ι) :
     (β.realSubst A).pull (β.realify g) = β.realify (g.pull A) := by
   rw [realSubst, pull_realify β _ _ (β.split_fromQ _), realify, qReal_pull]
-
-theorem realSubst_push (A : QMat ι R) (X : β.Form (R × Fin 4)) :
-    β.ease ((β.realSubst A).push X) = (β.ease X).push A := by
-  rw [realSubst, ease_push β _ _ (β.split_fromQ _), ease, push_qLift]
 
 theorem realSubst_euler (A : QMat ι R) (e : QEuler ι) :
     (β.realSubst A).euler (β.qe e) = β.qe (QEuler.pull A e) := by

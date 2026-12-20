@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Canonical
@@ -65,9 +66,5 @@ lemma isInd_indic : IsInd (indic U) := isInd_ind _
 lemma cut_indic (t : ℝ) :
     (cut (indic U) t : L) = if t ≤ 0 then ⊤ else if t ≤ 1 then U else ⊥ :=
   cut_ind ..
-
-lemma cut_indic_of_mem {t : ℝ} (h : 0 < t) (h' : t ≤ 1) :
-    (cut (indic U) t : L) = U :=
-  cut_ind_of_mem _ h h'
 
 end OAI.NumberTheory.BSD.RADCOM

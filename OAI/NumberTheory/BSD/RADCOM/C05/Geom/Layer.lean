@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.ChainOrder
@@ -53,11 +54,6 @@ theorem layerCut_inf (V : L) (u : Set.Icc a b) :
     layerCut a b (V ⊓ u) = layerCut a b V ⊓ u := by
   apply Subtype.ext
   rw [coe_layerCut, Set.Icc.coe_inf, coe_layerCut, sup_inf_assoc_of_le _ u.2.1, inf_assoc]
-
-theorem layerCut_sup (V : L) (u : Set.Icc a b) :
-    layerCut a b (V ⊔ u) = layerCut a b V ⊔ u := by
-  apply Subtype.ext
-  rw [coe_layerCut', Set.Icc.coe_sup, coe_layerCut', inf_sup_assoc_of_le _ u.2.2, sup_assoc]
 
 theorem len_layerCut_inf (V : L) (u : Set.Icc a b) :
     len (layerCut a b V ⊓ u) = len (V ⊓ u) - len (V ⊓ a) := by

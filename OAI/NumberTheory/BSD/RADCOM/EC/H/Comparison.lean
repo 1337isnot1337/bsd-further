@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Clear
 
@@ -118,9 +119,6 @@ theorem toH_bijective (h : Atlas T) (n : ℕ) : Bijective (toH V T n) := by
 /-- The comparison is an isomorphism on every atlas. -/
 def toHEquiv (h : Atlas T) (n : ℕ) : HC V T n ≃ₗ[A] V.H n :=
   LinearEquiv.ofBijective _ (toH_bijective V h n)
-
-lemma toHEquiv_apply (h : Atlas T) (x : HC V T n) :
-    toHEquiv V h n x = toH V T n x := rfl
 
 variable {V}
 

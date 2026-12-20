@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Group
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Space
@@ -56,8 +57,6 @@ instance [E.Smooth A] : Space.Group (E.X A) where
   pts R := inferInstanceAs (AddCommGroup (E.Proj R))
   map_add g P Q := Proj.grid_add g P Q
 
-theorem origin_eq_zero [E.Smooth A] : E.origin A = 0 := rfl
-
 @[simp] theorem pull_zero_theta [E.Smooth A] (Y : Space A) :
     (E.theta A).pull (0 : Y ⟶ E.X A) = 0 := by
   change ((E.theta A).pull (E.origin A)).pull (Y.toPt) = 0
@@ -84,12 +83,6 @@ theorem points_apply (P : E.Point F) {R : LR F} (o : pt F R) :
 @[simp] theorem toProj_points_symm (p : pt F ⟶ E.X F) :
     ((E.points F).symm p).toProj = value p :=
   toProj_project_symm (value p)
-
-theorem points_affine_apply (x y : F) (h : E.On x y) {R : LR F} (o : pt F R) :
-    E.points F (E.affine x y h) o =
-      Proj.affine (algebraMap F R x) (algebraMap F R y)
-        (Proj.on_map (algebraMap F R) x y h) :=
-  Proj.map_affine _ x y h
 
 theorem base_points [E.Smooth L] (φ : F →+* L) (P : E.Point F) :
     (E.points F P).base φ = E.points L (E.map φ P) := by

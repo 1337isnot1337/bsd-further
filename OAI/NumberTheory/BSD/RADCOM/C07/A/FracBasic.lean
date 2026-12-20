@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Fraction
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.SyntaxBasic
@@ -193,10 +194,6 @@ theorem Valid.share_anti (he : e.Valid B s) (hh : ∀ i ∈ s, h i ≤ k i) :
 theorem Valid.share_congr (he : e.Valid B s) (hh : ∀ i ∈ s, h i = k i) :
     e.share h x = e.share k x :=
   share_eq fun _ _ => he.holds_congr fun i hi => by rw [hh i hi]
-
-theorem Valid.frac_anti (he : e.Valid B s) (hh : ∀ i ∈ s, H i x.1 ≤ K i x.1) :
-    e.frac K x ≤ e.frac H x :=
-  he.share_anti hh
 
 theorem Valid.frac_congr (he : e.Valid B s) (hh : ∀ i ∈ s, H i x.1 = K i x.1) :
     e.frac H x = e.frac K x :=

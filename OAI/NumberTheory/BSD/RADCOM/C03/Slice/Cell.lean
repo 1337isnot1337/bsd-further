@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Lift
 
@@ -27,13 +28,6 @@ theorem cell_iso_pull (x : W.Reg s.obj X) (y : W.Reg s.obj Y) (l : X ≤ Y) :
   have e := (h.valid.flatten t.valid rfl).map W.η
   rw [e.lo,e.hi,x.eta_lo_slice y l,x.eta_hi_slice y l] at o
   exact ⟨g, o.obj, i⟩
-
-theorem cell_iso_push (x : W.Reg s.host X) (y : W.Reg s.host Y)
-    (lo : (W.η.slice s).lo ≤ X) (l : X ≤ Y) (hi : Y ≤ (W.η.slice s).hi) :
-    ∃ g, (g :ₒ W.cell s.obj ((W.η.slice s).push X) ((W.η.slice s).push Y) ⟶
-        W.cell s.host X Y) ∧ g.Iso := by
-  have p := h.cell_iso_pull (h.reg_push x) (h.reg_push y) ((W.η.slice s).push_mono l)
-  rwa [h.eta.pull_push lo (l.trans hi),h.eta.pull_push (lo.trans l) hi] at p
 
 end Sat
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
 import OAI.NumberTheory.RankCircuits.EC.Parameter
@@ -124,18 +125,6 @@ theorem contact_nsmul {P} (h : 0 < E.contact v P)
   · rw [h0, disk, ite_eq_left rfl] at e
     exact ((Real.exp_ne_zero _) e.symm).elim
   rwa [E.disk_eq _ hne, Real.exp_eq_exp, neg_inj] at e
-
-theorem contact_zsmul {P} (h : 0 < E.contact v P)
-    {n : ℤ} (hn : ¬(p.val : ℤ) ∣ n) :
-    E.contact v (n • P) = E.contact v P := by
-  cases n with
-  | ofNat n =>
-    change ¬ (p.val : ℤ) ∣ (n : ℤ) at hn
-    simpa using E.contact_nsmul v h (n := n) (by exact_mod_cast hn)
-  | negSucc n =>
-    have : ¬(p.val : ℤ) ∣ ((n+1 : ℕ) : ℤ) := by simpa using hn
-    rw [negSucc_zsmul, contact_neg]
-    exact E.contact_nsmul v h (by exact_mod_cast this)
 
 theorem contact_param {P} (h : 0 < E.contact v P) :
     v.abs (P.x / P.y) = Real.exp (-E.contact v P) := by

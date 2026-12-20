@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Sample
@@ -54,10 +55,6 @@ theorem Blue.inv_ward {t : Pick E} (h : Blue t) (p) :
 theorem Blue.shield {t : Pick E} (h : Blue t) (u : Rod E) :
     Shielded (pebble E) 0 (probeLine u t) :=
   fun _ => by rw [probeLine,pluck_apply]; exact h.ward _
-
-theorem Blue.shield_inv {t : Pick E} (h : Blue t) (u : Rod E) :
-    Shielded (pebble E) 0 (probeLine u t)⁻¹ :=
-  fun _ => by rw [NF.row_inv,probeLine,pluck_apply]; exact h.inv_ward _
 
 theorem dew_ward (p : GridM E) : Ward E (pebble E) 0 (dew E p) := by
   have := placeAPI

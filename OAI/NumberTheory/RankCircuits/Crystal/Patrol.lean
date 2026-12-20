@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Crystal.Motorway
@@ -157,10 +158,5 @@ lemma sticker_rally (f) : z.Sticker (z.rally s f) (fun i => f i) :=
 
 lemma poolMotion_one : z.poolMotion s 1 = 1 :=
   (z.sticker_poolMotion l _).eq (z.sticker_one l) fun _ _ => moveActor_one _
-
-lemma poolMotion_mul (m n) :
-    z.poolMotion s (m*n) = z.poolMotion s m * z.poolMotion s n :=
-  (z.sticker_poolMotion l _).eq ((z.sticker_poolMotion l _).mul (z.sticker_poolMotion l _))
-    fun _ _ => moveActor_mul ..
 
 end OAI.NumberTheory.RankCircuits.Archive

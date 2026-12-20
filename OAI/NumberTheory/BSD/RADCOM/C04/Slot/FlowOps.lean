@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Stable
@@ -56,12 +57,6 @@ theorem FlowsIn.right (h : X.FlowsIn Q B) (a : W.Bundle A) : (X.right A).FlowsIn
   toIsFlow := h.toIsFlow.right a
   sharp hp _ _ hu := (h.sharp hp hu).mul_id a
 
-theorem IsFlow.speed_right (h : X.IsFlow Q) (A : W.C.Ob) :
-    (X.right A).speed = W.r A * X.speed := by
-  unfold speed
-  rw [obj_right, obj_right, W.d_mul (h.bundle _), W.d_mul (h.bundle _), h.r_eq 1 0]
-  ring
-
 theorem IsFlow.left (h : X.IsFlow Q) (a : W.Bundle A) : (X.left A).IsFlow Q where
   valid := h.valid.map A.tensorLeft
   two := h.two
@@ -77,11 +72,5 @@ theorem IsFlow.left (h : X.IsFlow Q) (a : W.Bundle A) : (X.left A).IsFlow Q wher
 theorem FlowsIn.left (h : X.FlowsIn Q B) (a : W.Bundle A) : (X.left A).FlowsIn Q B where
   toIsFlow := h.toIsFlow.left a
   sharp hp _ _ hu := (h.sharp hp hu).id_mul a
-
-theorem IsFlow.speed_left (h : X.IsFlow Q) (A : W.C.Ob) :
-    (X.left A).speed = W.r A * X.speed := by
-  unfold speed
-  rw [obj_left, obj_left, W.d_mul' A (h.bundle _), W.d_mul' A (h.bundle _), h.r_eq 1 0]
-  ring
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Table

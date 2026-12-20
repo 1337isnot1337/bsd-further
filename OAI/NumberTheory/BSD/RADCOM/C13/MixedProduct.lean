@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.MixedBasic
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdDefs
@@ -38,14 +39,6 @@ theorem hull_eq {D : Set (HMat ℕ)} (h : D ⊆ mixedDom m u t)
   Set.Subset.antisymm
     (fun _ ⟨ha,_,hb,hle⟩ => upper (h hb) ha hle)
     (fun _ ha => ⟨ha.1,hlo _ ha⟩)
-
-theorem hull_eq_of_tail {D : Set (HMat ℕ)} (h : D ⊆ mixedDom m u t)
-    (ht : t.On (m ∪ u))
-    (hlo : ∀ q r : ℚ, 0 < q → 0 < r → t + q • HMat.diagId m - r • HMat.diagId u ∈ D) :
-    hull (m ∪ u) D = mixedDom m u t := by
-  refine hull_eq h fun A ha => ?_
-  obtain ⟨_,_,hq,hr,hle⟩ := exists_tail_minus_le ha ht
-  exact ⟨_,hlo _ _ hq hr,hle⟩
 
 theorem product (hd : Disjoint (m ∪ u) (n ∪ v))
     (hmu : Disjoint m u) (hnv : Disjoint n v)
@@ -90,17 +83,6 @@ theorem slice_free (h : F.dom = mixedDom m u t)
   change _ ∧ B + A ∈ F.dom ↔ _
   rw [h, add_comm]
   exact ⟨fun hh => hh.1,fun hb => ⟨hb,add_free ha hd hb⟩⟩
-
-theorem slice_product (h : F.dom = mixedDom (m ∪ n) (u ∪ v) (t+s))
-    (hd : Disjoint (m ∪ u) (n ∪ v))
-    (ht : t.On (m ∪ u)) (hs : s.On (n ∪ v))
-    {B} (hb : B ∈ mixedDom n v s) :
-    (F.slice (m ∪ u) B).dom = mixedDom m u t := by
-  refine Set.ext fun A => ?_
-  change _ ∧ A + B ∈ F.dom ↔ _
-  rw [h]
-  exact ⟨fun hh => ((add_union_iff hd ht hs hh.1.on hb.1.on).mp hh.2).1,
-    fun ha => ⟨ha.1,add_union hd ht hs ha hb⟩⟩
 
 theorem slice_fewer_free (h : F.dom = mixedDom m u t)
     (hv : v ⊆ u)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Goal
 import OAI.NumberTheory.BSD.RADCOM.C02.PP.TileBasic
@@ -141,11 +142,6 @@ lemma stack_lift (t : ℝ) :
   simp_rw [stack, X.push_lift]
   exact (Finset.apply_sup'_eq_sup'_comp _ (fun z => (X _ _).lift z t)
     (fun u v => (X _ _).lift_sup u v t)).symm
-
-lemma stack_rel {M} (r : Layout.Hom L M) :
-    X.stack I (fun i => X.rel r (x i)) = X.rel r (X.stack I x) := by
-  simp_rw [stack, ← X.rel_push]
-  exact (Finset.apply_sup'_eq_sup'_comp _ _ (X.rel_sup r)).symm
 
 private lemma gate_o {B} (g : A.Gate B) :
     X.push (.gate g) (X A L).o = (X B L).o :=

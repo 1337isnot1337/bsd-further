@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Dictionary
 public import OAI.NumberTheory.RankCircuits.Crystal.Pull
@@ -111,14 +112,6 @@ theorem center_pull {f'}
   have z := Pack.pow_of_le y jb
   rw [one_smul,pow_one] at z
   exact (hx i (by omega)).mul z
-
-theorem center_pull_coarse
-    (hd : d < s.M^2)
-    (hx : S.Fr u (s.X a ∘ k))
-    (hy : S.Fr v (s.Y a ∘ k)) :
-    (center a).Pull d k S (d • u + v) := by
-  obtain ⟨_,h⟩ := hx
-  exact center_pull hd (fun i hi => Pack.pow_of_le h (by omega)) hy
 
 theorem center_pull_sharp {n} {w : D}
     (hd : d < s.M^2)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Sensor
@@ -23,9 +24,6 @@ def PL.phys (f : PL Plane) (r B : ℝ) : PL Site :=
           WithLp.prod_inner_apply, real_inner_smul_left]
     | sup _ _ i j => exact i.sup j
     | inf _ _ i j => exact i.inf j⟩
-
-lemma PL.phys_apply (f : PL Plane) (r B : ℝ) (x) :
-    f.phys r B x = (r / B) * f (B • x.ofLp.2) := rfl
 
 variable {L M V K : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Ade
 
@@ -211,16 +212,6 @@ lemma compact_place_box (s : ∀ v : Place K, Set v.F) (hs : ∀ v, IsCompact (s
   ext x
   exact ⟨fun h => ⟨fun v => ⟨_, h v⟩, ext_place (fun v => hf _ v)⟩,
     by rintro ⟨z,rfl⟩ v; rw [hf]; exact (z v).property⟩
-
-lemma open_place_box (s : ∀ v : Place K, Set v.F) (hs : ∀ v, IsOpen (s v))
-    (he : ∀ᶠ v in cofinite, ∀ x ∈ v.int, x ∈ s v) :
-    IsOpen {x : Ade K | ∀ v : Place K, v.read x ∈ s v} := by
-  rw [isOpen_iff_mem_nhds]
-  intro x hx
-  obtain ⟨h,hf⟩ := tendsto_place.mp (tendsto_id (x:=𝓝 x))
-  exact eventually_all_cofinite (l:=𝓝 x) (P:=fun x (v:Place K) => v.read x ∈ s v)
-    (fun v => h v ((hs v).mem_nhds (hx v)))
-    ((hf.and (tendsto_snd.eventually he)).mono fun _ h => h.2 _ h.1)
 
 lemma precompact_place {s : Set (Ade K)}
     (h : ∀ v : Place K, IsCompact (closure (v.read '' s)))

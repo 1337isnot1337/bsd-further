@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.SliceDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
@@ -255,14 +256,6 @@ theorem exists_slices_link (l : F.UPLink)
     ∃ m : F.UPLink, m.src = (fun i => (s i).obj) ∧ ∃ t, l.Slices m s t :=
   ⟨F.upLink ((l.fits.congr a).of_le (v.mono fun _ vi => vi.rk_obj_le)), rfl,
     l.exists_slices _ v a (.of_forall fun _ => rfl)⟩
-
-theorem Slices.same_src (h : l.Slices m s t)
-    (e : ∀ᶠ i in (U : Filter ι), (s i).Same (s' i)) :
-    l.Slices m s' t := by
-  obtain ⟨t', k⟩ := l.exists_slices m (e.mono fun _ ei => ei.tgt)
-    ((h.src_host.and e).mono fun _ hi => hi.1.trans hi.2.host)
-    ((h.src_obj.and e).mono fun _ hi => hi.1.trans hi.2.obj)
-  exact k.same_tgt (h.same k e).symm
 
 end
 variable [F.Total] [F.PP]

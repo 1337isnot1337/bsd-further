@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateBasic
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
@@ -32,9 +33,6 @@ def right (d : State W P E) (Y : W.N.Ob) : State W P E where
   ob A := d.ob A ⋆[a₀] Y
   arrow u A := d.arrow u A ⋆[a₀] Y.id
   cut A B w v g b := d.cut A B w v g b * (W.νη.ob Y).full
-
-theorem right_window (d : State W P E) Y s :
-    (d.right Y).window s = (d.window s).right Y := rfl
 
 namespace Valid
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.Pi
@@ -28,10 +29,6 @@ lemma atOne_nonneg (i : ι) {x : ℝ} (h : 0 ≤ x) : 0 ≤ atOne i x := by
   intro j
   by_cases h' : j = i <;> simp [h', h]
 
-lemma atOne_mono (i : ι) : Monotone (atOne i (α := ℝ)) := by
-  intro x y h j
-  by_cases h' : j = i <;> simp [h', h]
-
 @[simp] lemma atOne_neg (i : ι) (x : ℝ) : atOne i (-x) = -atOne i x := by
   funext j; by_cases h : j = i <;> simp [h]
 
@@ -46,9 +43,6 @@ lemma atOne_sub (i : ι) (x y : ℝ) : atOne i (x-y) = atOne i x - atOne i y := 
 
 lemma sum_atOne {M : Type} [AddCommMonoid M] [Fintype ι] (k : ι → M) :
     (∑ i, atOne i (k i)) = k := by funext; simp [atOne]
-
-lemma vaug_mono {k l : ι → ℝ} (h : k ≤ l) {s t : ℝ} (h' : s ≤ t) :
-    vaug k s ≤ vaug l t := by rintro (i|u); exact h i; exact h'
 
 lemma continuous_vaug : Continuous (fun p : (ι → ℝ) × ℝ => vaug p.1 p.2) := by
   apply continuous_pi

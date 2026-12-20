@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Price
 import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Layer
@@ -125,9 +126,6 @@ theorem price_integrable (u : ∀ i, W.StepF A (x i)) :
   integrable_batch (fun i => (u i).host) (fun i => (u i).simple)
     (Z.price v T A) p.price_bot p.price_full
 
-theorem priceF_nonneg (u : ∀ i, W.StepF A (x i)) : 0 ≤ Z.priceF v T A x :=
-  integral_nonneg fun t => p.price_nonneg (fun i => (u i).regular t)
-
 theorem priceF_eq (u : ∀ i, W.StepF A (x i)) {f : W.G.Back.NFlag}
     (hf : ∀ t, f.cut t = Z.sum (fun i => (x i).cut t)) :
     Z.priceF v T A x = v.liftPriceF T (A * Z.E) f + W.deltaF T A x := by
@@ -166,10 +164,6 @@ theorem priceF_act (u : ∀ i, W.StepF A (x i)) {f : W.C.Back.Arr}
 theorem priceF_ll (u : ∀ i, W.StepF A (x i)) (b : W.Register B) :
     Z.priceF v T (B * A) (fun i => (x i).ll (W.H B)) = Z.priceF v T A x := by
   simp_rw [priceF, cut_ll, p.price_ll (fun i => (u i).regular _) b]
-
-theorem priceF_rr (u : ∀ i, W.StepF A (x i)) (b : W.Register B) :
-    Z.priceF v T (A * B) (fun i => (x i).rr (W.H B)) = Z.priceF v T A x := by
-  simp_rw [priceF, cut_rr, p.price_rr (fun i => (u i).regular _) b]
 
 end
 end Panel

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Split
@@ -92,9 +93,6 @@ lemma dual_twist (L : Line X) : (V.twist L).dual = V.dual.twist (-L) := by
   have k : (((-L).act t).val • (V.act t)⁻¹) * ((L.act t).val • V.act t) = 1 := by
     rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, e, one_smul, Mat.inv_mul (V.unit t)]
   rw [Matrix.inv_eq_left_inv k, Matrix.transpose_smul]
-
-lemma _root_.OAI.NumberTheory.BSD.RADCOM.AG.Line.dual_bundle (L : Line X) : L.bundle.dual = (-L).bundle := by
-  rw [← Line.free_twist, dual_twist, dual_free, Line.free_twist]
 
 variable {V W} {f : Matrix n m X.Fn}
 
@@ -253,12 +251,6 @@ lemma splitEpi_mapOne (h : f ∈ V.hom W) {R S : LR A} (φ : R →ₐ[A] S) (x :
     have a := (Mat.SplitEpi.of_unit (W.unit (.one φ x))).mul k
     rw [← e] at a
     exact a.of_mul
-
-lemma splitMono_mapOne (h : f ∈ V.hom W) {R S : LR A} (φ : R →ₐ[A] S) (x : X R) :
-    Mat.SplitMono (f.map (Fn.eval (X.mapOne φ x))) ↔
-      Mat.SplitMono ((f.map (Fn.eval x)).map φ) := by
-  have e := splitEpi_mapOne (dual_mem h) φ x
-  exact ⟨fun k => (e.mp k.transpose).transpose, fun k => (e.mpr k.transpose).transpose⟩
 
 open IsLocalRing in
 lemma splitEpi_of_field (h : f ∈ V.hom W)

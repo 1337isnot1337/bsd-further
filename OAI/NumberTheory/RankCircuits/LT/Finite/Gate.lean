@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Hinge
@@ -32,8 +33,6 @@ lemma weft_sq : v.weft * v.weft = 1 := by ext <;> simp [weft]
 lemma weft_inv : v.weft⁻¹ = v.weft := (eq_inv_of_mul_eq_one_left v.weft_sq).symm
 
 lemma weft_diagA (x : v.Fˣ) : v.weft * diagA x = diagD x * v.weft := by ext <;> simp [weft]
-
-lemma weft_diagD (x : v.Fˣ) : v.weft * diagD x = diagA x * v.weft := by ext <;> simp [weft]
 
 lemma weft_mem : v.weft ∈ v.ballG := by simp [mem_ballG, val_det, weft]
 

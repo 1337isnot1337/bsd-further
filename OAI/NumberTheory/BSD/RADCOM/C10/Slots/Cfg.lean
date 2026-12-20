@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.WaveCfg
 public import OAI.NumberTheory.BSD.RADCOM.C12.ZSeq
@@ -45,9 +46,6 @@ theorem value_V_one (q) : value (G := G) U (.V q 1) = q := by
 
 @[simp] theorem actual_V (i : ι) (q) (z : ZSeq G ι) :
     actual i (.V q z) = q * (z i).s := rfl
-
-theorem actual_V_one (i : ι) (q) : actual (G := G) i (.V q 1) = q := by
-  rw [actual_V, ZSeq.one_apply, Z.s_one, mul_one]
 
 variable (x : Cfg G ι)
 

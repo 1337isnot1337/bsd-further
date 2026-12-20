@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Rift
 
@@ -171,9 +172,6 @@ abbrev postU := Units.map (t.post v)
 
 @[fun_prop] lemma continuous_postU : Continuous (t.postU v) :=
   Units.continuous_map (t.continuous_post v)
-
-lemma earU_postU (x : (t.J v)ˣ) : t.earU v (t.postU v x) = x :=
-  Units.ext (t.ear_post ..)
 
 lemma post_ι (x : v.F) :
     t.post v (t.ι v x) = Ade.map t.i (v.place.post x) := by

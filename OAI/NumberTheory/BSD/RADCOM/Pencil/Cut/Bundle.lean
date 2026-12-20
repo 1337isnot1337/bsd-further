@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BundleDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Functor
@@ -126,10 +127,6 @@ lemma Bun.regCut_bot (h : F.Bun) : F.RegCut ⊥ :=
 lemma Bun.regCut_full (h : F.Bun) : F.RegCut F.gen.full :=
   fun _ hu => (h hu).reg_full
 
-lemma Stable.regCut_gen {U} (hx : F.Stable U) (h : F.Bun) :
-    F.RegCut (fun u => W.η.cut (U u)) :=
-  fun _ hu => (h hu).reg (hx.le hu)
-
 namespace RegCut
 
 variable (hx : F.RegCut X)
@@ -155,11 +152,6 @@ lemma congr (he : Set.EqOn X Y F.dom) : F.RegCut Y := by
   intro u hu
   rw [← he hu]
   exact hx hu
-
-lemma congr_pen (he : F.EqOn G G.dom) (hd : G.dom ⊆ F.dom) : G.RegCut X := by
-  intro u hu
-  rw [← he.obj hu]
-  exact hx (hd hu)
 
 lemma map {a} (hg : G.Bun) (ha : F.HomOn G a G.dom) (hd : G.dom ⊆ F.dom) :
     G.RegCut (fun u => (W.η.arr (a u)).map (X u)) :=

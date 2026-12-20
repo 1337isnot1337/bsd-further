@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Limit
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Generic
@@ -21,12 +22,6 @@ variable {l m : (L.rf P).UPLink}
 theorem Cut.gv {A b} (h : l.Cut A b) (j : SlotV) :
     (l.vertex j).g.Cut (fun i => (W.gv P j).cut (A i)) ((V.gv P j).cut b) :=
   (L.rfSquare P j).cut h
-
-theorem vertex_ext {j : SlotV} (hj : 0 < j.scale)
-    (hs : l.src = m.src) (ht : l.tgt = m.tgt)
-    (e : (l.vertex j).g = (m.vertex j).g) : l = m := by
-  have := V.reflects_gv P hj
-  exact (L.rfSquare P j).injective_on hs ht e
 
 theorem arr_of_gv {f g}
     (hs : ∀ᶠ i in U, f i :ₒ l.src i ⟶ m.src i)

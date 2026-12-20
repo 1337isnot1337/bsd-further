@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Atom
@@ -284,10 +285,6 @@ def toWithInd (A : Atom I) (v : Ind I) (k : ℕ) :
   verts _ := (Ind.map_refl _).symm
   edges _ _ := rfl
 
-theorem preserving_toWithInd (A : Atom I) (v : Ind I) (k : ℕ) :
-    (A.toWithInd v k).Preserving :=
-  ⟨fun _ => rfl, stitch'_inl A.ink (v.atom k).ink⟩
-
 def inclInd (A : Atom I) (v : Ind I) (k : ℕ) :
     AtomEmb (.refl _) (v.atom k) (A.withInd v k) where
   spr := show Empty ↪ _ from Function.Embedding.ofIsEmpty
@@ -295,11 +292,6 @@ def inclInd (A : Atom I) (v : Ind I) (k : ℕ) :
   cols := QMat.ext fun _ j => Empty.elim j
   verts _ := (Ind.map_refl _).symm
   edges _ _ := rfl
-
-theorem preserving_inclInd {A : Atom I} (v : Ind I) {k : ℕ} (hk : k ∉ Set.range A.ink) :
-    (A.inclInd v k).Preserving := by
-  have hs : Sep A.ink (v.atom k).ink := fun _ _ he => hk ⟨_, he⟩
-  exact ⟨fun j => Empty.elim j, stitch'_inr hs⟩
 
 /-- Lift with no other changes. -/
 def mapEmb (A : Atom I) (f : I ↪ I') : AtomEmb f A (A.map f) where

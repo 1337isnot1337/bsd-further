@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.ShaFiniteness.Green.World
 public import OAI.NumberTheory.RankCircuits.Place.Product
@@ -60,8 +61,6 @@ lemma asum_spec :
 
 lemma asum_congr (h : ∀ w, f w = g w) : asum f = asum g :=
   congrArg _ (funext h)
-
-lemma asum_zero : asum (fun _ => 0) = 0 := map_zero _
 
 lemma asum_add (f g) :
     asum (fun w => f w + g w) = asum f + asum g := map_add ..
@@ -162,8 +161,5 @@ def winf (x : ℝ) : World → ℝ := wbase x fun _ => 0
 
 lemma WFinite.winf (x : ℝ) : WFinite (winf x) :=
   .wbase _ (Eventually.of_forall fun _ => rfl)
-
-lemma asum_winf (x : ℝ) : asum (winf x) = x := by
-  rw [winf, asum_wbase _ ∅ (fun _ _ => rfl), Finset.sum_empty, add_zero]
 
 end OAI.NumberTheory.ShaFiniteness

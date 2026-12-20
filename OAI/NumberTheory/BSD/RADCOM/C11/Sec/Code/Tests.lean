@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Code.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Box
@@ -100,9 +101,6 @@ theorem map_via {t} (ht : t ∈ S) : (s.ev t).map (s.via S Y) ≤ Y :=
 theorem map_through (t) : (s.ev t).map (s.through Y) ≤ Y :=
   ((s.le_through_iff Y).mp le_rfl).2 t
 
-theorem ev_mem_tests (i) {x} (hx : x ∈ s.tests e U) : s.ev (e i) x ∈ U i :=
-  Arr.map_le_iff.mp (s.map_tests e U i) x hx
-
 theorem ev_mem_via {t} (ht : t ∈ S) {x} (hx : x ∈ s.via S Y) : s.ev t x ∈ Y :=
   Arr.map_le_iff.mp (s.map_via S Y ht) x hx
 
@@ -118,10 +116,6 @@ theorem tests_inf (U' : ι → C.Cut) :
 theorem via_inf (Z : C.Cut) :
     s.via S (Y ⊓ Z) = s.via S Y ⊓ s.via S Z :=
   s.tests_inf (fun t : S ↦ t.val) (fun _ ↦ Y) (fun _ ↦ Z)
-
-theorem through_inf (Z : C.Cut) :
-    s.through (Y ⊓ Z) = s.through Y ⊓ s.through Z :=
-  s.via_inf _ Y Z
 
 theorem tests_mono : Monotone (s.tests e) :=
   fun _ _ h ↦ (s.le_tests_iff _ _).mpr ⟨by wt, fun i ↦ (s.map_tests _ _ i).trans (h i)⟩
@@ -171,10 +165,6 @@ private theorem le_comap_iff (f : C.Arr) :
   refine eq_of_forall_le_iff fun _ ↦ ?_
   simp [le_via_iff, le_comap_iff]
 
-theorem via_insert (t : T) :
-    s.via (insert t S) Y = (s.ev t).comap Y ⊓ s.via S Y := by
-  rw [← Set.singleton_union, via_union, via_singleton]
-
 theorem tests_eq [Finite ι] :
     s.tests e U = (s.evs e).comap ((V.colsStack ι).box U) := by
   refine eq_of_forall_le_iff fun Z ↦ ?_
@@ -207,8 +197,5 @@ theorem Detects.via_bot (h : s.Detects S) : s.via S ⊥ = ⊥ := by
   rw [Cut.mem_bot]
   exact h (s.via_le_full _ _ hx)
     (fun _ ht ↦ Cut.mem_bot.mp (s.ev_mem_via _ _ ht hx))
-
-theorem Detects.through_bot (h : s.Detects S) : s.through ⊥ = ⊥ :=
-  (h.mono (Set.subset_univ _)).via_bot
 
 end OAI.NumberTheory.BSD.RADCOM.C11.SectCode

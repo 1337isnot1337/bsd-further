@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Eval
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.PP
@@ -103,10 +104,6 @@ lemma Map.post_sub (m : P.Map s f Q) (hu : P.Sub s u) :
 
 lemma Map.ker_valid (m : P.Map s f Q) : (P.ker f Q).Valid s :=
   m.src.upto (m.pre_sub m.tgt.bottom)
-
-lemma Map.coker_valid (m : P.Map s f Q) : (P.coker f Q).Valid s :=
-  let h := m.post_sub m.src.top
-  ⟨h.term, m.tgt.upper, h.high⟩
 
 lemma Valid.cover (h : P.Valid s) :
     ∃ c u f, Kernel W s c u ∧ (term W c u).Map s f P ∧ (term W c u).Onto s f P := by

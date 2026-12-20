@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Spell
 
@@ -158,10 +159,6 @@ lemma move_inf (e : Iso A B) (r : L.Hom M) (P Q : Obj E A L) :
 lemma move_trans (e : Iso A B) (r : L.Hom M) (f : Iso B C) (s : M.Hom N) (P : Obj E A L) :
     move (e.trans f) (r.trans s) P = move f s (move e r P) :=
   ext (by simp [Form.im_comp, Form.rel_trans, Form.rel_im])
-
-lemma move_refl_left (r : L.Hom M) (P : Obj E A L) :
-    move (.refl A) r P = rel r P :=
-  ext (by simp)
 
 lemma move_refl_right (e : Iso A B) (P : Obj E A L) :
     move e (.refl L) P = iso e P :=

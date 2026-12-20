@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.KPoly
 public import OAI.NumberTheory.RankCircuits.EC.Coin
@@ -89,16 +90,6 @@ lemma froben_char {P} (hp : P ∈ J.full) :
   rw [←(good).reduce_zero,map_add,map_sub,map_zsmul,map_nsmul,
     J.reduce_froben clean hg hf, J.reduce_froben clean hg hp]
   exact (good).frob_char _
-
-lemma froben_char_grid {P} (hp : P ∈ grid J.fullN) :
-    F (F P) - E.tr p • F P + p.val • P = 0 := by
-  by_contra ne
-  have hf := (E.auto_grid (J.act g)).mpr hp
-  have h := J.froben_char clean hg (E.grid_level _ hp)
-  rw [E.rho_grid_unit _ (J.clean_unit _ clean)
-    ((grid _).add_mem ((grid _).sub_mem ((E.auto_grid _).mpr hf)
-      ((grid _).zsmul_mem hf _)) ((grid _).nsmul_mem hp _)) ne] at h
-  exact h.not_gt (inv_lt_one_of_one_lt₀ (by exact_mod_cast p.prop.one_lt))
 
 omit clean hg [PlaceAPI] in
 lemma v_coeff_map (V : FinEmb J.K p) (A : ℤ[X]) (n : ℕ) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.ProductSystem
@@ -195,11 +196,6 @@ lemma charges_interval (l h : L) [Fact (l ≤ h)] :
       Finset.sum_sub_distrib]
     abel
 
-lemma charge_interval (y : F L) (v : V) (l h : L) [Fact (l ≤ h)] :
-    (d.charge y v).interval l h =
-      (d.interval l h).charge (layerFlag l h y) v := by
-  simp only [charge_eq_charges, charges_interval]
-
 lemma charges_grade (c : FChain L) :
     (d.charges x a).grade c = (d.grade c).charges (fun i => c.gradeF (x i)) a := by
   simp only [grade, charges_interval, wprod_charges, FChain.get_gradeF]
@@ -309,18 +305,11 @@ lemma finReg_grade {x} (hx : d.FinReg x) :
     (d.grade c).FinReg (c.gradeF x) :=
   (h.improve_grade hc).finReg hx
 
-lemma finReg_tr (r : b.Refine c) {x} (hx : (d.grade b).FinReg x) :
-    (d.grade c).FinReg (r.trF x) := (h.improve_tr hc r).finReg hx
-
 variable [ClosedIciTopology V]
 
 lemma le_fd_grade {x} (hx : d.FinReg x) :
     d.fd x ≤ (d.grade c).fd (c.gradeF x) :=
   (h.improve_grade hc).le_fd hx
-
-lemma le_fd_tr (r : b.Refine c) {x} (hx : (d.grade b).FinReg x) :
-    (d.grade b).fd x ≤ (d.grade c).fd (r.trF x) :=
-  (h.improve_tr hc r).le_fd hx
 
 variable [CompleteSpace V]
 
@@ -347,10 +336,6 @@ include hc
 
 lemma energy_le_grade : d.energy ≤ (d.grade c).energy :=
   (h.improve_grade hc).energy_le
-
-lemma energy_grade_le_grade (r : b.Refine c) :
-    (d.grade b).energy ≤ (d.grade c).energy :=
-  (h.improve_tr hc r).energy_le
 
 lemma opt_grade_of_eq (g : (d.grade c).Small) (he : d.energy = (d.grade c).energy) :
     (d.grade c).opt = c.gradeF d.opt :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Oom.Rules
 public import Mathlib.Data.ZMod.Basic
@@ -47,9 +48,6 @@ lemma top_add (x y : Vec k) : top u (x + y) = top u x + top u y := by
 @[simp] lemma top_end (x : Vec k) : top k x = 0 := by ext i; simp [top, i.isLt.not_ge]
 
 lemma top_top {u v : ℕ} (h : u ≤ v) (x : Vec k) : top v (top u x) = top v x := by
-  ext i; simp only [top]; split_ifs <;> first | rfl | omega
-
-lemma top_minor {u v : ℕ} (h : u ≤ v) (x : Vec k) : top u (top v x) = top v x := by
   ext i; simp only [top]; split_ifs <;> first | rfl | omega
 
 /-- Valid packet heads. -/

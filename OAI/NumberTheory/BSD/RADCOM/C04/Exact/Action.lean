@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Generic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Tensor
@@ -86,8 +87,6 @@ def ract : (W.R P).Action N₀ where
     rw [table_ob, table_ob, table_ob, Table.right_right, Ob.widen_mul])
   unit' X := (W.rack P).table_injective (by
     rw [table_ob, Ob.widen_one, Table.right_one])
-
-theorem ract_forget : (W.ract P).forget = W.neutralV P 1 := rfl
 
 theorem rf_star (X : (W.R P).Ob) (Y : (N₀).Ob) :
     W.rf (X ⋆[W.ract P] Y) = (W.rf X).right Y.widen :=

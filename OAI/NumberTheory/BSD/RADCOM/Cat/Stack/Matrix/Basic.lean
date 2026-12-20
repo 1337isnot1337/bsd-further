@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Defs
 public import Mathlib.Data.Matrix.Basic
@@ -79,9 +80,6 @@ theorem opMat_inc (j) :
 
 theorem opMat_add : s.opMat t (M + N) = s.opMat t M + s.opMat t N :=
   s.mat_add t (fun i j => (M i j).par (N i j))
-
-theorem opMat_neg : s.opMat t (-M) = -(s.opMat t M) :=
-  s.mat_neg t (fun i j => (M i j).arr)
 
 theorem opMat_sub : s.opMat t (M - N) = s.opMat t M - s.opMat t N :=
   s.mat_sub t (fun i j => (M i j).par (N i j))
@@ -198,12 +196,6 @@ theorem pr_opMat_apply (s : C.Stack κ) (t : C.Stack ι)
     (M : Matrix ι κ W.End) (i : ι) (x : C.El) :
     t.pr i (s.opMat t M x) = ∑ j, (M i j).arr (s.pr j x) :=
   s.pr_mat_apply t (matOn s t hs ht M) i x
-
-theorem pr_opMat_pack (s : C.Stack κ) (t : C.Stack ι)
-    (hs : ∀ j, s.part j = W) (ht : ∀ i, t.part i = W)
-    (M : Matrix ι κ W.End) (i : ι) (x : κ → C.El) :
-    t.pr i (s.opMat t M (s.pack x)) = ∑ j, (M i j).arr (x j) :=
-  s.pr_mat_pack t (matOn s t hs ht M) i x
 
 include ht in
 theorem opRow_apply (p : κ → W.End) (x : C.El) :
@@ -351,10 +343,6 @@ variable [DecidableEq ι]
 theorem opMat_diagonal :
     W.opMat (Matrix.diagonal p) = (W.colsStack ι).diag (W.colsStack ι) (fun i => (p i).arr) :=
   (W.colsStack ι).opMat_diagonal (fun _ => rfl) _ (fun _ => rfl) p
-
-theorem opMat_diagonal_const (x : W.End) :
-    W.opMat (Matrix.diagonal (fun _ : ι => x)) = (x.cols ι).arr :=
-  W.opMat_diagonal _
 
 theorem opMat_one :
     W.opMat (1 : Matrix ι ι W.End) = (W.cols ι).id :=

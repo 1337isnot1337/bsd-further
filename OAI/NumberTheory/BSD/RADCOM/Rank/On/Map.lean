@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Basic
 
@@ -71,12 +72,6 @@ theorem pull (hs : IsValOn c d s) (hab : a ≤ b) : IsValOn a b (s ∘ f) where
     simp only [Function.comp_apply]
     rw [h.inf hx hy, h.sup hx hy]
     exact hs.val (h.mem hx) (h.mem hy)
-
-theorem pull_strict (hs : IsStrictOn c d s) (hab : a ≤ b) (hinj : InjOn f (Icc a b)) :
-    IsStrictOn a b (s ∘ f) :=
-  ⟨h.pull hs.toIsValOn hab, fun _ hx _ hy hxy =>
-    hs.strict (h.mem hx) (h.mem hy) ((h.mono hx hy hxy.le).lt_of_ne
-      (fun he => hxy.ne (hinj hx hy he)))⟩
 
 end LatMapOn
 

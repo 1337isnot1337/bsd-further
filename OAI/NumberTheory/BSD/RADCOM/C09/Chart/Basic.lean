@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
@@ -406,9 +407,6 @@ end Corr
 
 theorem Law.isom_id (hc : c.Law) (a : S.Ok A) : c.Isom A A (S.η A).id :=
   (hc.integral_id a).isom hc (iso_id _) le_rfl
-
-theorem Law.match_id (hc : c.Law) (a : S.Ok A) : c.Match A A (S.η A).id :=
-  (hc.isom_id a).toMatch hc
 
 section Id
 

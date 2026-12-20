@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Steps
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -88,9 +89,6 @@ theorem pay_add (f g : ℝ → ℝ) : pay (fun t => f t + g t) = pay f + pay g :
 
 theorem pay_sub (f g : ℝ → ℝ) : pay (fun t => f t - g t) = pay f - pay g :=
   map_sub exists_pay.choose f g
-
-theorem pay_neg (f : ℝ → ℝ) : pay (fun t => - f t) = - pay f :=
-  map_neg exists_pay.choose f
 
 theorem pay_const_mul (c : ℝ) (f : ℝ → ℝ) : pay (fun t => c * f t) = c * pay f :=
   map_smul exists_pay.choose c f

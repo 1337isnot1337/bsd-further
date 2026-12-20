@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Neutral
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.SquareBasic
@@ -99,12 +100,6 @@ variable (L) in
     L.ofNeutral (l.plus m) = (L.ofNeutral l).plus (L.ofNeutral m) :=
   BLink.ext rfl rfl (L.nSquare.send_plus l m)
 
-theorem ofNeutral_injective : Function.Injective L.ofNeutral := by
-  intro l m h
-  apply L.nSquare.injective_on _ _ (congrArg BLink.g h)
-  · exact funext fun _ => Ob.widen_injective (congrFun (congrArg BLink.src h) _)
-  · exact Ob.widen_injective (congrArg BLink.tgt h)
-
 theorem ofNeutral_arr {f g} : l.Arr m f g ↔
     (L.ofNeutral l).Arr (L.ofNeutral m) (fun i => (f i).widen) g.widen := by
   refine ⟨fun h => ⟨h.host.mono (fun i hi => (W i).NIncl.arr_on hi),
@@ -125,11 +120,5 @@ theorem exists_nBind (e : g.src = fun i => (W i).νη.ob (A i))
     rw [← V.νη.iso_arr_iffT, k]
     exact g.isIso
   exact ⟨⟨h,L.neutral.dom_all _,f,on,t⟩, Sheet.Map.UPLink.ext e.symm k⟩
-
-theorem exists_nBind_iff :
-    (∃ b : L.neutral.Bind A B, L.nSquare.send b.link = g) ↔
-      g.src = (fun i => (W i).νη.ob (A i)) ∧ L.Pass (fun i => (A i).widen) g B.widen :=
-  ⟨fun ⟨b,e⟩ => e ▸ ⟨rfl,(L.ofNeutral b.link).pass⟩,
-    fun ⟨e,p⟩ => exists_nBind e p⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra

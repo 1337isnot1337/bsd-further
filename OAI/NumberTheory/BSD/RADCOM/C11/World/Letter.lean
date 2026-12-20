@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Iso
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Repart
@@ -65,9 +66,6 @@ theorem row_rebase (h : X = Y) :
 theorem row_unword [C.Tensor] (d : Chart (X.word Unit).columnShell V) :
     d.unword.row = d.row :=
   d.row_rebase _
-
-theorem map_rebase {V' : Type*} (f : V → V') (h : X = Y) :
-    (c.rebase h).map f = (c.map f).rebase h := rfl
 
 end
 

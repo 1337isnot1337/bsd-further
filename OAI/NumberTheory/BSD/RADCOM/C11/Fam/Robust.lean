@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Good
 
@@ -27,8 +28,6 @@ variable (P : Op W X)
 
 /-- Change the action (possibly also the object). -/
 abbrev withAct (a : P.A →ₐ[k] V.End) : Op V X := ⟨P.toSpot, a⟩
-
-theorem withAct_self : P.withAct P.act = P := rfl
 
 variable [C.Ab] {S : Shell C}
 

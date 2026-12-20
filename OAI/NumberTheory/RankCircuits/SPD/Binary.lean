@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SPD.Topology
@@ -47,10 +48,6 @@ theorem hv_origin : hv 0 0 0 = 1 := by
 
 theorem logdet_hv : (hv a b θ).logdet = a + b := by
   simp [hv, logdet_flat, val_shear, Fin.sum_univ_two]
-
-theorem eval_hv (x : B → ℝ) :
-    (hv a b θ).eval x = exp a * x 0^2 + exp b * (θ*x 0 + x 1)^2 := by
-  simp [hv, eval_flat, val_shear, mulVec, dotProduct, Fin.sum_univ_two]
 
 theorem mat_hv :
     (hv a b θ).mat = !![exp a + exp b * θ^2, exp b * θ; exp b * θ, exp b] := by

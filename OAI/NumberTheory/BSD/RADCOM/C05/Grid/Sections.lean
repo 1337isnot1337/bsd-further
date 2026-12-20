@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Foundations
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.CompleteCongr
@@ -39,9 +40,6 @@ theorem agree_sections (s : Shape k) : (W.sections s).AgreeNodes s.Node W :=
 theorem sections_X (hf : s.Node F) : (W.sections s).X F = W.X F :=
   (W.agree_sections s).X hf
 
-theorem sections_wall (hf : s.Node F) : (W.sections s).wall F = W.wall F :=
-  (W.agree_sections s).wall hf
-
 theorem sections_d (hf : s.Node F) : (W.sections s).d F = W.d F :=
   (W.agree_sections s).d_eq hf
 
@@ -65,10 +63,6 @@ variable [C.Length]
 theorem vol_nonneg (W : Grid T C) (s : Shape k) (F : Face) (A : HMat ℕ) :
     0 ≤ W.vol s F A := Ob.rk_nonneg _
 
-theorem ratio_eq_one_iff (hm : 0 < m) (hp : 0 < s.cap F A) :
-    W.ratio s m F A = 1 ↔ W.vol s F A = m * s.cap F A := by
-  rw [ratio, div_eq_one_iff_eq (mul_pos hm hp).ne']
-
 variable [T.Laws] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB] [SectionsTheory]
 
 namespace IsGrid
@@ -91,11 +85,6 @@ theorem isLimit (hf : s.IsFace F) (ha : s.Valid rw A) :
     W.IsLimit (Star s.Node F) A ((W.sections s).X F A)
       (fun G => (W.sections s).res F G A) :=
   (SectionsTheory.spec g).limit hf ha
-
-theorem sections_isLimit (hf : s.IsFace F) (ha : s.Valid rw A) :
-    (W.sections s).IsLimit (Star s.Node F) A ((W.sections s).X F A)
-      (fun G => (W.sections s).res F G A) := by
-  simpa only [sections_idem] using g.sections.isLimit hf ha
 
 theorem res_mono (large : s.Large F P A) (ha : s.Valid rw A) :
     ((W.sections s).res F P A).Mono :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C14.Returns
@@ -88,9 +89,6 @@ lemma rank (h : 0 < w) : W.r (S.aob p w) = w :=
 
 lemma reg_cup (h : 0 < w) (i : ℝ) : W.Reg (S.aob p w) (S.cup p w i) :=
   M.packets.reg_packet (S.ok p h).ok p.row
-
-lemma regular_origin (h : 0 < w) (i : ℝ) : W.Regular (S.aob p w) (M.origin S.c p w i) :=
-  M.packets.regular_dualPacket (S.ok p h).ok p.row
 
 variable [BackAPI]
 

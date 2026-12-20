@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
@@ -190,11 +191,6 @@ theorem Cofinal.inter_domain (h : Cofinal S D) (he : Domain S E) (hne : E.Nonemp
     Cofinal S (D ∩ E) := by
   rw [Set.inter_comm]
   exact he.inter_cofinal hne h
-
-theorem Domain.inter_nonempty (h : Domain S D) (he : Domain S E)
-    (hd' : D.Nonempty) (he' : E.Nonempty) :
-    (D ∩ E).Nonempty :=
-  (h.inter_cofinal hd' (he.cofinal he')).nonempty
 
 /-! ## Propagation by steps -/
 

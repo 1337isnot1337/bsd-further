@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
@@ -60,8 +61,5 @@ theorem iso_arr_iffT (f : C.Arr) : (F.arr f).Iso ↔ f.Iso :=
 
 theorem exact_arr_iffT (m : f.tgt = g.src) : Exact (F.arr f) (F.arr g) ↔ Exact f g :=
   F.exact_arr_iff m (F.dom_all _) (F.dom_all _) (F.dom_all _)
-
-theorem shortExact_arr_iffT (m : f.tgt = g.src) : ShortExact (F.arr f) (F.arr g) ↔ ShortExact f g :=
-  F.shortExact_arr_iff m (F.dom_all _) (F.dom_all _) (F.dom_all _)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

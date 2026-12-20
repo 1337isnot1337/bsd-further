@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Sat
 public import OAI.NumberTheory.RankCircuits.Aero.Trim
@@ -90,9 +91,6 @@ lemma pieces_taps (x y : A) :
 
 lemma mask_le_left (x : A) : mask p d.tool x ≤ tap p d.left x := by
   simpa [d.pieces_taps] using mask_le (p:=p) d.tool x 0
-
-lemma mask_le_right (x : A) : mask p d.tool x ≤ tap p d.right x :=
-  mask_right d.tool x
 
 lemma mask_scope (z : A) :
     mask p d.tool z = pack (fun i =>

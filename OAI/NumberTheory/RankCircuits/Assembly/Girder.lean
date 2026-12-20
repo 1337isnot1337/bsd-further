@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -59,10 +60,6 @@ lemma girder_gun :
 lemma girder_mast :
     (T.girder s δ).Amity (T.mast s) :=
   fun _ _ a b => (T.rigged hs).commute (T.safe_girder h a) (b.safe_flag T)
-
-lemma girder_yaw (hk : LoadsRaw k) (l) :
-    Commute (T.girder s δ k) (T.yaw s l) :=
-  (T.rigged hs).commute (T.safe_girder h hk) (T.pivot_safe _)
 
 omit hs in
 lemma girder_freight (hs : s.Mod gS) (ht : θ ≼ₐ[pasFuel] 1)

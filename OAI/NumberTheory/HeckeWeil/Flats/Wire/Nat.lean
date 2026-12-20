@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Wire.Bus
@@ -337,11 +338,6 @@ def ofBits (b : Bits n) : ℕ := ((bitsEquiv n).symm b).val
 
 lemma ofBits_bits (x : ℕ) (h : x < 2 ^ n) : ofBits (bits n x) = x :=
   congrArg Fin.val ((bitsEquiv n).symm_apply_apply ⟨x, h⟩)
-
-lemma ofBits_bits_mod (x n : ℕ) : ofBits (bits n x) = x % 2 ^ n := by
-  have h : bits n x = bits n (x % 2 ^ n) := by
-    funext i; simp [bits, Nat.testBit_mod_two_pow]
-  rw [h, ofBits_bits _ (Nat.mod_lt _ (by positivity))]
 
 @[wire_rule] lemma Gates.toBits : Gates (bits n) 0 :=
   Makes.sub (by rintro _ ⟨⟨i, _⟩, rfl⟩; exact ⟨i.val, rfl⟩)

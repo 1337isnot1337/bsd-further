@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
@@ -96,8 +97,6 @@ public def ofLink : WordEndMap l.src l.tgt where
     unfold wordSplit at *
     rwₒ [alg_arr, alg_arr, alg_arr, ← arr_splitTen (fun _ => l), ← arr_inv, ← arr_mul,
       ← arr_comp, ← arr_comp, h]
-
-public theorem ofLink_letter (a) : ((ofLink l).letter a).arr = l.arr l a.arr := by rfl
 
 public theorem ofLink_word (a) :
     ((ofLink l).word I a).arr = L(I).arr L(I) a.arr :=

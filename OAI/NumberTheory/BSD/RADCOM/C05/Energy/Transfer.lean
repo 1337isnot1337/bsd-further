@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TransferDefs
@@ -269,11 +270,6 @@ lemma adm {x : F L} (ht : d.Reg ⊤) :
   · intro hx
     exact ⟨by simpa only [h.toPush.cut_pushF, h.iff] using hx.ae,
       (hx.integrable.smul c).congr (hx.ae.mono fun _ h' => (h.slab ht h').symm)⟩
-
-lemma exists_adm {y : F M} (ht : d.Reg ⊤) (hy : e.Adm y) :
-    ∃ x, d.Adm x ∧ pushF f x = y := by
-  obtain ⟨x,rfl⟩ := h.mem_range_pushF_of_ae h.pos (hy.ae.mono fun t => h.range)
-  exact ⟨x,(h.adm ht).mp hy,rfl⟩
 
 variable [One V] [Preorder V] [PosSMulMono ℝ V]
 

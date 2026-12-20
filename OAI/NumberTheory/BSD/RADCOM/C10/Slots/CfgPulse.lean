@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Cfg
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Signal
@@ -31,11 +32,6 @@ variable (x : Cfg G ι)
 @[simp] theorem pulse_comp (f : κ → ι) (j : κ) (t : ℝ) :
     (x.comp f).pulse j t = x.pulse (f j) t := by
   cases x <;> rfl
-
-theorem pulse_eq_of_isV (h : x.IsV) (i : ι) (t : ℝ) : x.pulse i t = x.pulse i 0 := by
-  cases x with
-  | blank | V => rfl
-  | H => cases h
 
 theorem pulse_eq_of_isH (U : Ultrafilter ι) (h : x.IsH) (i : ι) (t : ℝ) :
     x.pulse i t = .make (x.value U) t := by

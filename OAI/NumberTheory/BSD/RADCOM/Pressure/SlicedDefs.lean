@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Defs
@@ -23,10 +24,5 @@ structure Sliced (D : Deg C.Cut V) (s : C.Slice) (E : Deg C.Cut V) : Prop where
 @[expose] noncomputable def slice (D : Deg C.Cut V) (s : C.Slice) : Deg C.Cut V where
   Reg x := x ≤ s.obj.full ∧ D.Reg (s.pull x)
   deg x := D.deg (s.pull x) - D.deg s.lo
-
-lemma sliced_slice {D : Deg C.Cut V} {s : C.Slice} (hs : s.Valid)
-    (hlo : D.Reg s.lo) (hhi : D.Reg s.hi) :
-    D.Sliced s (D.slice s) :=
-  ⟨hs, hlo, hhi, fun _ => .rfl, fun _ => rfl⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Deg

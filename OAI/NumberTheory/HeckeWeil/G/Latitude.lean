@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Center
 public import OAI.NumberTheory.HeckeWeil.AR.WBT
@@ -132,11 +133,6 @@ lemma dist_sq_dev (x x' : W A) :
   unfold dev
   rw [dist_sq_shift_both, Lat.rate_one]; ring
 
-lemma dist_dev_le (x x' : W A) : dist (dev x) (dev x') ≤ dist x x' := by
-  apply le_of_sq_le_sq _ dist_nonneg
-  rw [dist_sq_dev]
-  exact sub_le_self _ (sq_nonneg _)
-
 lemma dist_sq_ten_dev (hx : Center (dev x)) (hx' : Center (dev x')) (y y' : W B) :
     dist (x ⊗ᵍ y) (x' ⊗ᵍ y') ^ 2 =
       dist x x' ^ 2 + dist y y' ^ 2 + 2 * (len x - len x') * (len y - len y') := by
@@ -144,12 +140,6 @@ lemma dist_sq_ten_dev (hx : Center (dev x)) (hx' : Center (dev x')) (y y' : W B)
   rw [← dev_ten, ← dev_ten, dist_sq_dev, dist_sq_dev, dist_sq_dev,
     len_ten, len_ten] at h
   linarith
-
-lemma drift_eq_len (hx : Center (dev x)) (hx' : Center (dev x')) :
-    drift x x' = |len x - len x'| := by
-  rw [← sq_eq_sq₀ (drift_nonneg ..) (abs_nonneg _), sq_abs, (short ..).drift_sq,
-      coupling, dist_sq_ten_dev hx hx']
-  ring
 
 lemma pair_ten_left_dev (hx : Center (dev x)) (hy : Center (dev y))
     (x' : W A) (y' : W B) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -46,10 +47,6 @@ theorem mute_pegs (P : Pool z.E I) (i) :
     Loss.Mute z.sounds (z.plunk P (P.pegs i)) := by
   rw [plunk,pegs_apply,peg_test]
   exact z.mute_peep _ (priced_basic _ _) _
-
-theorem mute_poolLoad [topS.Small I] (P : Pool z.E I) :
-    Loss.Mute z.sounds (z.poolLoad P) :=
-  .rsum (z.mute_pegs P)
 
 theorem Venue.prox {z : Archive} [z.Ukulele] {Z : Pin → z.Z.Pt} {L}
     (s : z.Venue g Z) (m : Loss.Mute z.sounds L) (w) :

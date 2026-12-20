@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorEst
@@ -101,12 +102,6 @@ lemma P_le_mul_le_left (t u : ℝ) :
   rw [hx.P_le_mul_left hy hp hle, ← hx.r_pre, ← hx.bundle_pre.slope_mass,
     hx.cap_eq, ← hx.bundle_pre.slope_call]
   exact (hy.bundle.good.restrict_le y).feasible.integral_P_le (fun _ h => h.2) _ _ _ _
-
-lemma P_le_mul_le_right (t u : ℝ) :
-    ((W.D (B * A)).restrict (· ≤ y * x)).P (p.map (· * (W.η.ob A).full)) (t + u) ≤
-      len x * ((W.D B).restrict (· ≤ y)).P p u + len y * W.cap A x t := by
-  rw [hx.toHost.P_le_swap hy hle]
-  exact hx.P_le_mul_le_left hy hp hle t u
 
 end
 

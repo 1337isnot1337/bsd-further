@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Topology.Algebra.Group.ContinuousDiv
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Window
@@ -54,14 +55,5 @@ theorem exists_upper_limit {ι : Type*} [Preorder ι] [Nonempty ι] [IsDirectedO
   · intro c hc
     exact ge_of_tendsto (h.tendsto_rank_iInf hg anti)
       (hc.mono fun i hci => hci.trans (h.mono (hf i) (hg i) (le le_rfl)))
-
-theorem exists_lower_bound {ι : Type*} (f : ι → L) (c : ℝ)
-    (hfin : ∀ s : Finset ι, ∃ x ∈ Icc a b, (∀ i ∈ s, x ≤ f i) ∧ c ≤ r x) :
-    ∃ x ∈ Icc a b, (∀ i, x ≤ f i) ∧ c ≤ r x := by
-  classical
-  choose x hx le ge using hfin
-  obtain ⟨y,hy,h₁,h₂⟩ := h.exists_upper_limit hx
-  refine ⟨y,hy,fun i => h₁ _ ?_, h₂ _ (.of_forall ge)⟩
-  exact (eventually_ge_atTop ({i} : Finset ι)).mono fun s hs => le s i (hs (by simp))
 
 end OAI.NumberTheory.BSD.RADCOM.IsRankOn

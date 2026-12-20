@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Selector.StackDefs
 public import OAI.NumberTheory.BSD.RADCOM.Selector.Sheet
@@ -89,14 +90,6 @@ theorem stable_diagSelector_box {U : ι → C.Cut} (h : ∀ i, (P i).Stable (U i
     rw [arr_diagSelector, s.map_diag_box s (fun i => (P i e).on)]
     exact s.box_mono (fun i => (h i).map_le _)
 
-theorem glue_diagSelector_box [Finite α] (U : α → ι → C.Cut) :
-    (s.diagSelector P).glue (fun a => s.box (U a)) =
-      s.box (fun i => (P i).glue (fun a => U a i)) := by
-  let := Fintype.ofFinite α
-  simp only [Selector.glue_eq, arr_diagSelector]
-  rw [box_finset_sup]
-  exact Finset.sup_congr rfl (fun a _ => s.map_diag_box s (fun i => (P i {a}).on) _)
-
 variable {P} {Q : ∀ i, Selector (t.part i).End α} {R : Selector X.End α}
 
 theorem intertwines_diag {f : ι → C.Arr}
@@ -139,11 +132,6 @@ theorem cut_selector (e : Set ι) [DecidablePred (· ∈ e)] :
     s.selector.cut e = s.box (fun i => if i ∈ e then (s.part i).full else ⊥) := by
   rw [selector,cut_diagSelector]
   exact congrArg _ (funext fun i => Selector.cut_atPoint _ i e)
-
-theorem map_selector (f : ι → α) :
-    s.selector.map f = s.diagSelector (fun i => .atPoint _ (f i)) := by
-  rw [selector,map_diagSelector]
-  simp only [Selector.map_atPoint]
 
 theorem intertwines_inc_selector (i) :
     (Selector.atPoint (s.part i).End i).Intertwines s.selector (s.inc i) :=
@@ -217,14 +205,6 @@ theorem diag_of_intertwines {f : C.Arr} (h : s.selector.Intertwines t.selector f
       comp_assoc, selector_inc, ite_eq_left (Set.mem_singleton i)]
   exact fun j => (t.pr_on j).comp (h.on.comp (s.inc_on j))
 
-theorem commutes_selector_iff (a : s.total.End) :
-    s.selector.Commutes a ↔ a ∈ Set.range s.diagEnd := by
-  constructor
-  · intro h
-    refine ⟨fun i => ⟨_,(s.pr_on i).comp (a.on.comp (s.inc_on i))⟩, Ob.Hom.ext ?_⟩
-    exact s.diag_of_intertwines s ((s.selector.commutes_iff_intertwines _).mp h)
-  · rintro ⟨_,rfl⟩; exact s.commutes_selector_diagEnd _
-
 end Selector
 
 end Sheet.Stack
@@ -269,11 +249,6 @@ theorem glue_eq_box (U : ι → C.Cut) :
     P.glue U = P.stack.box (fun i => (P.stack.pr i).map (U i)) :=
   (congrArg (fun p : Selector X.End ι => p.glue U) P.selector_stack.symm).trans
     (P.stack.glue_selector U)
-
-theorem stable_iff_box (Z : C.Cut) :
-    P.Stable Z ↔ P.stack.box (fun i => (P.stack.pr i).map Z) = Z :=
-  (iff_of_eq (congrArg (fun p : Selector X.End ι => p.Stable Z)
-    P.selector_stack.symm)).trans (P.stack.stable_selector_iff Z)
 
 end Split
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Sphere
@@ -69,11 +70,6 @@ lemma point_mul_eI {x} (hx : x ∈ v.iw) :
 lemma eI_mul_point {x} (hx : x ∈ v.iw) :
     v.eI * point (v.place.postG x) = v.eI :=
   v.eI_avg.right _ ⟨x,hx,rfl⟩
-
-lemma eI_act_fixed {f : GL2 (Ade K) → ℂ} (hf : Continuous f) :
-    v.eI.act f = f ↔ ∀ g, ∀ k ∈ v.iw, f (g * v.place.postG k) = f g := by
-  rw [v.eI_avg.fixed_iff hf]
-  simp
 
 @[simp] lemma eI_mul_U : v.eI * v.U = v.U := by
   rw [U, mul_smul_comm, ← mul_assoc, ← mul_assoc, eI_mul_self]

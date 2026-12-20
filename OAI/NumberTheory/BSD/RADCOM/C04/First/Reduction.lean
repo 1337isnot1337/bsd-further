@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Pull
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Independent
@@ -57,10 +58,6 @@ lemma total_win (ht : 0 ≤ t) : total (Win (A.Y i) t) = t * total A.L := by
 lemma gap_red_le (x y) (ht : 0 ≤ t) :
     gap (A.red i t x) (A.red i t y) ≤ t * gap x y :=
   (A.isSpec i).gap_le x y ht
-
-lemma dist_red_le (x y) (ht : 0 ≤ t) :
-    dist (A.red i t x) (A.red i t y) ≤ t * dist x y :=
-  (A.isSpec i).d1_le x y ht
 
 lemma widen_red_le (x) (h : s ≤ t) :
     Win.widen h (A.red i s x) ≤ A.red i t x :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Bare
@@ -34,13 +35,6 @@ theorem Near.record {A : I → Type} [∀ i, Finite (A i)]
   rcases (Classical.not_imp.mp h).1 with rfl | rfl
   · simpa using hε.le
   · simpa using hi.le
-
-theorem record_shows {R : Type} [Finite R] (v : Plane) (s : ℝ) :
-    Shows (record K R v s) := by
-  intro a b x y hx hy h
-  rw [record_rel] at h
-  simp only [record_T, ne_eq, ite_eq_right_iff, one_ne_zero, imp_false, not_not] at hx hy
-  exact hx.trans ((h (.inl rfl)).trans hy.symm)
 
 /-- If the row is visible at zero, adjoining a wire at zero and controlling
 its value doesn't change the represented tensor up to a relabeling on support. -/

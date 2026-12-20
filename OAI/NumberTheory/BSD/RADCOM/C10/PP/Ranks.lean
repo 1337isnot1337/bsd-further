@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Law
@@ -144,10 +145,6 @@ omit [s.PPRank] in
 @[expose] noncomputable def rankVal (h : P.Legal X) : Val (Term s P Y) :=
   ⟨fun U => U.rk X, fun _ _ e => rk_mono h e, rk_val h⟩
 
-theorem rdist_eq (h : P.Legal X) (U V : Term s P Y) :
-    rdist X U V = (rankVal h).d1 U V :=
-  ((rankVal h).d1_eq_sub U V).symm
-
 theorem rdist_nonneg (h : P.Legal X) (U V : Term s P Y) :
     0 ≤ rdist X U V :=
   sub_nonneg.mpr (rk_mono h (inf_le_left.trans le_sup_left))
@@ -172,12 +169,6 @@ theorem dist_eval (w : c.Weighs X) (h : P.Legal X) (U V : Term s P Y) :
 theorem eval_eq (w : c.Weighs X) (h : P.Legal X) (U V : Term s P Y) :
     U.eval c = V.eval c ↔ Term.rdist X U V = 0 := by
   rw [← dist_eq_zero, w.dist_eval h, mul_eq_zero, or_iff_right (w.pos_core s).ne']
-
-theorem eval_le_iff (w : c.Weighs X) (h : P.Legal X) (U V : Term s P Y) :
-    U.eval c ≤ V.eval c ↔ (U ⊓ V).rk X = U.rk X := by
-  rw [← inf_eq_left, ← Term.eval_inf, w.eval_eq h, Term.rdist,
-    sup_eq_right.mpr inf_le_left, inf_eq_left.mpr inf_le_left,
-    sub_eq_zero, eq_comm]
 
 end Ctx.Weighs
 end OAI.NumberTheory.BSD.RADCOM.C10

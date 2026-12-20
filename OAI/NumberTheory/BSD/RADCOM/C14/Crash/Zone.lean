@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Crash.Defs
@@ -15,8 +16,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14.Crash
 variable {A B C : Set ℕ} {s t : Finset ℕ} {π : Equiv.Perm ℕ} {c d : Load}
 
 lemma zone_mono : Monotone zone := fun _ _ h _ => h (a := _)
-
-lemma zone_union (A B) : zone (A ∪ B) = zone A ∪ zone B := rfl
 
 lemma zone_disj (h : Disjoint A B) : Disjoint (zone A) (zone B) :=
   Set.disjoint_left.mpr fun _ hi hj => Set.disjoint_left.mp h hi hj

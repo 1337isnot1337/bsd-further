@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.TiltDefs
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
@@ -43,12 +44,6 @@ lemma deg_tilt_of_le {X : C.Cut} (h : X ≤ U) :
     (D.tilt x).deg X = D.deg X + ∑ i, pair (x i) (indic ⟨X,h⟩) := by
   have e : U.bound X = ⟨X,h⟩ := Subtype.ext (inf_eq_left.mpr h)
   simp only [deg_tilt, e]
-
-lemma deg_tilt_host :
-    (D.tilt x).deg U = D.deg U + ∑ i, len (x i) := by
-  rw [deg_tilt_of_le _ _ le_rfl]
-  change _ + ∑ i, pair (x i) (indic ⊤) = _
-  simp [indic_top]
 
 lemma dist_deg_tilt (X : C.Cut) :
     dist ((D.tilt x).deg X) ((D.tilt y).deg X) ≤

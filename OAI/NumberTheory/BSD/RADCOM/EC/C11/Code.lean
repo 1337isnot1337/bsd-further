@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Twist
@@ -62,12 +63,6 @@ lemma IsTwist.comap_tor {L : Line M} {d : ℤ} (h : IsTwist L d)
     (tor x).comap s = algebraMap KB X.Fn (evalT s x) := by
   rw [evalT_apply, ← value_tor]
   exact comap_const (tor x) (h.pull_tor x) hs
-
-lemma IsMat.comap_tors [Fintype I] {L : Line (mp I)} {T : Matrix I I ℤ}
-    (h : IsMat L T) {s : (mp I).Fn} (hs : s ∈ L.sects) (x : I → Γ) :
-    (tors x).comap s = algebraMap KB X.Fn (evalTs s x) := by
-  rw [evalTs_apply, ← value_tors]
-  exact comap_const (tors x) (h.pull_tors x) hs
 
 def code (L : Line M) : Submodule KB (Γ → KB) :=
   (L.sects.restrictScalars KB).map evalT.toLinearMap

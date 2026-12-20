@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Information.Law
 
@@ -33,10 +34,6 @@ lemma info_map_le (f : A → α) (g : α → β) :
 lemma info_map (f : A → α) {g : α → β} (h : Function.Injective g) :
     info (fun a => g (f a)) = info f :=
   (info_map_le ..).antisymm (info_mono (fun _ _ hx => h hx))
-
-lemma info_neg [AddGroup α] (f : A → α) :
-    info (fun a => -(f a)) = info f :=
-  info_map f neg_injective
 
 lemma info_const [Nonempty A] (i : α) : info (fun _ : A => i) = 0 := by
   let := Fintype.ofFinite A

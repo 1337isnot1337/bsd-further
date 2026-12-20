@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.VarianceDefs
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Product
@@ -78,16 +79,9 @@ theorem Same.withinV (h : d.Same e) (hc : d.ChainReg c) :
     d.withinV c = e.withinV c := by
   rw [Deg.withinV, Deg.withinV, h.betweenV hc, (h.grade hc).energy]
 
-theorem betweenV_nonneg (d : Deg L ℝ) (c : FChain L) :
-    0 ≤ d.betweenV c :=
-  Finset.sum_nonneg (fun _ _ => mul_nonneg (c.mass_nonneg _) (sq_nonneg _))
-
 theorem withinV_add (d : Deg L ℝ) (c : FChain L) :
     d.withinV c + (d.betweenV c : EReal) = 2 * (d.grade c).energy :=
   EReal.sub_add_cancel
-
-theorem withinV_ne_top : d.withinV c ≠ ⊤ ↔ (d.grade c).Small :=
-  two_sub_coe_ne ..
 
 theorem EBase.withinV_eq (h : d.EBase) (hc : d.ChainReg c) :
     d.withinV c = ∑ i, (d.layerD c i).variance := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
 
@@ -57,10 +58,6 @@ theorem iso_step (c : v.Coprime w) (le : h ≤ k) (a : w.Local A) :
     (v.step h k A).Iso := by
   rw [step_eq_incoming]
   exact c.iso_incoming (sub_nonneg.mpr le) (a.shift _ _)
-
-theorem iso_outgoing (c : v.Coprime w) (p : 0 ≤ h) (a : w.Local A) :
-    (v.outgoing h A).Iso := by
-  rw [outgoing_eq]; exact c.iso_step p a
 
 theorem iso_redArr_step (c : v.Coprime w) (p : 0 ≤ h) {s t} (le : s ≤ t) (A) :
     (v.redArr h (w.step s t A)).Iso := by

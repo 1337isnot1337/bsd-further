@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Game.Play
@@ -15,9 +16,6 @@ def volume : P.Cargo →+ ℝ := dot fun t => t.shape.vol
 
 theorem volume_mono : Monotone (volume (P := P)) :=
   dot_mono fun t => t.shape.vol_nonneg
-
-theorem volume_nn (a : P.Cargo) : 0 ≤ volume a :=
-  dot_nn fun t _ => t.shape.vol_nonneg
 
 theorem volume_bundle {α} (a : Bundle P.C.tokens α) :
     volume a.l.bag = α.vol :=

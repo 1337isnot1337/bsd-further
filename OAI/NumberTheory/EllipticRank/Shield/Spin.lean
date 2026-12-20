@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Shield.Return
@@ -65,10 +66,6 @@ lemma hw_gw : (t.hw s).comp (t.gw s) = Hom.id _ := by
 
 lemma hw_bij : (t.hw s).Bijective :=
   Hom.Bijective.of_comp_outer (g := t.gw s)
-    (by rw [t.hw_gw hs]; exact (1 : (t.sep s).Aut).bijective)
-
-lemma gw_bij : (t.gw s).Bijective :=
-  Hom.Bijective.of_comp_inner (f := t.hw s)
     (by rw [t.hw_gw hs]; exact (1 : (t.sep s).Aut).bijective)
 
 lemma hw_proj (c) : (t.hw s).comp (t.proj s .sep c) = (t.proj s .sep c).comp (t.hw s) := by

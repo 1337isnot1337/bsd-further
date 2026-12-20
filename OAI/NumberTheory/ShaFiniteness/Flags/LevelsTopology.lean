@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.LevelsPush
@@ -73,11 +74,5 @@ end Levels
 lemma Simple.push (hx : Simple x) (hf : Push c f) : Simple (push f x : Y) := by
   obtain ⟨_, h⟩ := hx.levels
   exact (h.push hf).simple
-
-lemma Push.push_flag (hf : Push c f) {a : Fin g.n → Obj X} (ha : Antitone a) :
-    push f (g.flag a : X) = (g.flag (fun i => f (a i)) : Y) := by
-  refine ((g.supports_flag _).push hf).ext (g.supports_flag _) (fun i => ?_)
-  rw [hf.cut_push, g.cut_flag ha]
-  exact (g.cut_flag (hf.mono.comp_antitone ha) i).symm
 
 end OAI.NumberTheory.ShaFiniteness

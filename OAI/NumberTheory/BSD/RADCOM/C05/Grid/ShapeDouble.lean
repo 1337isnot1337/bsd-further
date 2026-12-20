@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeCap
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
@@ -169,9 +170,6 @@ theorem scale_injective (hn : 0 < n) : Function.Injective (fun w : Wall ℤ => n
   fun _ _ h => Wall.ext (by simpa using congrArg Wall.v h)
     (by simpa using congrArg Wall.j h)
     (nsmul_right_injective hn.ne' (congrArg Wall.t h))
-
-theorem card_scale (F : Face) (hn : 0 < n) : (F.scale n).card = F.card :=
-  Finset.card_image_of_injective _ (scale_injective hn)
 
 theorem cost_scale (F : Face) (hn : 0 < n) :
     (F.scale n).cost = (n : ℝ) • F.cost := by

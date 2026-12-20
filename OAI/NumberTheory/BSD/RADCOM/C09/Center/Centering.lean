@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.BaseLaw
@@ -181,15 +182,6 @@ lemma aug (h : Centering a l r A k D) (R : ℕ) (x : QCol ι) {T : α → ℝ} {
     (fun i _ => hq i) (fun i _ => he i) (fun i _ => hl i) (fun i _ => hr i)
 
 end Centering
-
-lemma centering_iff (ha : 0 < a) :
-    Centering a l r A k D ↔
-      Tendsto k l (𝓝 (widths a D)) ∧
-      (∀ i j, i ≠ j → Tendsto (fun n => (A n i j).q) l (𝓝 (D j i))) ∧
-      (∀ i j, Tendsto (fun n => (A n i j).δ) l (𝓝 0)) ∧
-      (∀ i j, r i ≤ r j → Tendsto (fun n => (A n i j).comass) l (𝓝 0)) :=
-  ⟨fun h => ⟨h.tendsto_widths ha, fun _ _ => h.q, h.δ, fun _ _ => h.comass⟩,
-    fun ⟨hk,hq,he,hm⟩ => .of_entries ha hk hq he hm⟩
 
 lemma exists_higher_rank (r : ι → ℕ) : ∃ s, ∀ i, r i < s := by
   let := Fintype.ofFinite ι

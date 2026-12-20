@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Mix
 
@@ -26,9 +27,6 @@ lemma avg_two (f : two → ℝ) : 𝔼 i, f i = (f false + f true) / 2 := by
   change (𝔼 i : Bool, f i) = _
   rw [Fintype.expect_eq_sum_div_card]
   simp [add_comm]
-
-lemma Slots.only_left {X : Sort*} (x u : X) : two.only false x u = lr x u := by
-  funext i; cases i <;> simp [only]
 
 lemma Slots.only_right {X : Sort*} (x u : X) : two.only true x u = lr u x := by
   funext i; cases i <;> simp [only]
@@ -71,9 +69,6 @@ lemma pairStack_inf : (x ⊕ᵍ y) ⊓ (z ⊕ᵍ w) = (x ⊓ z) ⊕ᵍ (y ⊓ w)
 
 lemma pairStack_sup : (x ⊕ᵍ y) ⊔ (z ⊕ᵍ w) = (x ⊔ z) ⊕ᵍ (y ⊔ w) := by
   rw [pairStack_eq, pairStack_eq, ← stack_sup, stack_two]; rfl
-
-lemma shift_pairStack (t : ℝ) : shift (x ⊕ᵍ y) t = shift x t ⊕ᵍ shift y t := by
-  rw [pairStack_eq, ← stack_shift, stack_two]; rfl
 
 lemma dil_pairStack [Conic W] (t : ℝ) : dil t (x ⊕ᵍ y) = dil t x ⊕ᵍ dil t y := by
   rw [pairStack_eq, ← stack_dil, stack_two]; rfl

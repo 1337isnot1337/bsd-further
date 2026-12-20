@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Width
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
@@ -66,9 +67,6 @@ lemma isClosed_graded (K : C → S) (c : ι → C) (d : κ → C)
       (hA.mono fun _ hx => hx.mem i j) (continuous_entry i j).continuousAt
 
 lemma isClosed_tint : IsClosed {A : QMat ℕ ℕ | A.Tint} :=
-  isClosed_graded _ _ _ Color.isClosed_tintCoeff
-
-lemma isClosed_tintRay (c : Color) : IsClosed {v : QRow ℕ | v.TintRay c} :=
   isClosed_graded _ _ _ Color.isClosed_tintCoeff
 
 variable {s : Finset ι} {t : Finset κ}

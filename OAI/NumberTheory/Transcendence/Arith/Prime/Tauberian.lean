@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -387,8 +388,6 @@ theorem g_nn (t) : 0 ≤ g m t := mul_nonneg (w.theta_nn _) (Real.exp_pos _).le
 theorem g_le (t) : g m t ≤ C * log 4 := by
   rw [g, Real.exp_neg, mul_inv_le_iff₀ (Real.exp_pos _)]
   exact w.theta_le (Real.exp_pos _).le
-
-theorem upper_nn : 0 ≤ C * log 4 := (w.g_nn 0).trans (w.g_le 0)
 
 theorem error_bound (t) : |error m t| ≤ C * log 4 + 1 := by
   rw [error, Set.indicator, abs_le]

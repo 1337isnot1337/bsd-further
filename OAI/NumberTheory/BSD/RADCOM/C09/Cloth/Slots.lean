@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Cloth.Edge
@@ -124,9 +125,6 @@ omit [Finite ι] in
 
 theorem kAll_false : c.kAll false = c.kernels := rfl
 theorem kAll_true : c.kAll true = c.shades := rfl
-
-theorem kAt_peel [Finite J] (b : Bool) {i} (d : Removes i f) (P) :
-    c.kAt b i P = c.needle b i P * (c.pull f).full := c.cyl_peel d _
 
 theorem kAt_split [Finite J] [Finite K] (b : Bool) (d : Divides f g) (i P) :
     c.kAt b (f i) P = (c.pull f).kAt b i P * (c.pull g).full :=
@@ -294,10 +292,6 @@ theorem shades_reindex [Finite J] (h : Function.Surjective f) (F) :
 theorem shades_split [Finite J] [Finite K] (d : Divides f g) (F) :
     c.shades F = (c.pull f).shades (F ∘ f) * (c.pull g).shades (F ∘ g) :=
   c.kAll_split true d F
-
-theorem shades_peel [Finite J] {i} (d : Removes i f) (F) :
-    c.shades F = (c.shade i).ker (F i) * (c.pull f).shades (F ∘ f) :=
-  c.kAll_peel true d F
 
 end Cloth
 end Weaver

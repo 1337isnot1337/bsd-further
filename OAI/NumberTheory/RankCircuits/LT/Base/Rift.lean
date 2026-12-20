@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Fixed
 
@@ -67,16 +68,6 @@ lemma split_inj (h : w.under t.i = v) (hs : t.Split v) :
   rw [Finset.coe_range, ← t.split_period h hs]
   simp_rw [under_deck]
   exact Function.iterate_injOn_Iio_minimalPeriod
-
-lemma split_card (hs : t.Split v) :
-    (Finset.univ.filter (fun (w : Spot L r) => w.under t.i = v)).card = t.d := by
-  obtain ⟨w,h⟩ := Spot.under_surjective t.i v
-  have : Finset.univ.filter (fun (w : Spot L r) => w.under t.i = v) =
-      (Finset.range t.d).image (fun j => w.under (t.deck j)) := by
-    ext y
-    simp
-    exact ⟨fun hy => t.under_trans (h.trans hy.symm), by rintro ⟨_,_,rfl⟩; rw [under_deck_i,h]⟩
-  rw [this, Finset.card_image_iff.mpr (t.split_inj h hs), Finset.card_range]
 
 variable (h : w.under t.i = v)
 

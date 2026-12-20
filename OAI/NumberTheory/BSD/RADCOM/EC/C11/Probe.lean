@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Twist
@@ -81,9 +82,6 @@ def pathRow (x : Γ) : Matrix Unit (Fin q.toNat) (mp I).Fn :=
 
 def pathRows (S : Finset Γ) : Matrix S (Fin q.toNat) (mp I).Fn :=
   Matrix.of fun x => pathRow a w L q x ()
-
-lemma pathRows_apply (S : Finset Γ) (x : S) (i) :
-    pathRows a w L q S x i = pathRow a w L q x () i := rfl
 
 lemma pathRow_apply (x : Γ) (i) (y : mp I R) :
     pathRow a w L q x () i y =

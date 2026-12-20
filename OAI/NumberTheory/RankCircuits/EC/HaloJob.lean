@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Flame
 public import OAI.NumberTheory.RankCircuits.EC.HaloDisk
@@ -33,10 +34,5 @@ lemma halo_lamp {x : Grid n} (hx : x.val ∈ J.full) {y : Z} (hy : pr (n • y) 
     sub_eq_add_neg,Theta.psi_zero_right,Theta.psi_zero_right]
 
   rfl
-
-lemma halo_gate {y} (hy : pr y ∈ J.main) (x) :
-    E.T.halo x (-J.b) (pr y) = J.incl (J.gate 1 y x / J.gate 1 y 0) := by
-  simpa [gate] using J.halo_lamp (y:=y) (J.main_full (J.grid_main x))
-    (by rw [map_nsmul]; exact J.full.nsmul_mem (J.main_full hy) _)
 
 end OAI.NumberTheory.RankCircuits.EC.Job

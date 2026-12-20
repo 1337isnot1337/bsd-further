@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Paint
 import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Bounds
@@ -82,10 +83,6 @@ lemma small_digits (hx : 0 ≤ x) : (digitsMat d x).Small K (DI.wt x) := by
 
 lemma full_digits (x : DI) : (digitsMat d x).Full :=
   full_scalar (combined_ne x)
-
-lemma full_radix (p s) : (radixMat d p s).Full := by
-  rw [← digits_single]
-  exact full_digits _
 
 lemma digits_comm (x) (A : IMat d e) :
     (digitsMat d x).mul A = A.mul (digitsMat e x) :=

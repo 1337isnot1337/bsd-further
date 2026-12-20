@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Page
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.GalCongr
@@ -82,8 +83,6 @@ lemma rho_nonneg : 0 ≤ p.rho :=
 lemma scale_nonneg (C) : 0 ≤ p.scale C :=
   mul_nonneg p.dim.ratio_nonneg (Nat.cast_nonneg _)
 
-lemma scale_singleton (g) : p.scale {g} = p.dim.ratio := by simp [scale]
-
 lemma scale_univ : p.scale univ = p.rho := by
   rw [scale, Nat.card_congr (Equiv.Set.univ T.Color), IsGalois.card_aut_eq_finrank]
   rfl
@@ -106,9 +105,6 @@ lemma packet_iUnion {κ : Sort*} (C : κ → Set T.Color) :
 lemma event_iUnion {κ : Sort*} (C : κ → Set T.Color) (P U) :
     p.event w B (⋃ i, C i) P U = ⨆ i, p.event w B (C i) P U :=
   iSup_iUnion C (fun g => T.paint w B g (p.rows (P g) U))
-
-lemma packet_singleton (g) : p.packet w B {g} = T.slot p.dim w B g := by
-  simp [packet]
 
 lemma event_singleton (g P U) :
     p.event w B {g} P U = T.paint w B g (p.rows (P g) U) := by

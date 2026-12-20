@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Information.Basic
 
@@ -23,9 +24,6 @@ lemma expect_prod [Fintype B] (f : A × B → ℝ) :
 lemma expect_equiv [Fintype B] (e : A ≃ B) (f : B → ℝ) :
     𝔼 a, f (e a) = 𝔼 b, f b := Fintype.expect_equiv e _ _ (fun _ => rfl)
 
-lemma expect_mass (f : A → α) (i : α) [DecidablePred (fun a => f a = i)] :
-    (𝔼 a, if f a = i then (1 : ℝ) else 0) = mass f i := (prob_eq_expect _).symm
-
 lemma mass_eq_expect (f : A → α) (i : α) [DecidablePred (fun a => f a = i)] :
     mass f i = 𝔼 a, if f a = i then (1 : ℝ) else 0 := prob_eq_expect _
 
@@ -34,10 +32,6 @@ lemma expect_of_mass (f : A → α) (g : α → ℝ) {s : Finset α} (hs : ∀ a
   simp_rw [mass_eq_expect, expect_mul]
   rw [← expect_sum_comm]
   simp [ite_mul, hs]
-
-lemma expect_range (f : A → α) (g : α → ℝ) :
-    (𝔼 a, g (f a)) = ∑ i ∈ (Set.finite_range f).toFinset, mass f i * g i :=
-  expect_of_mass f g (by simp)
 
 end
 

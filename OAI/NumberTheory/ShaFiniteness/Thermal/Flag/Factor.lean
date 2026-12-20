@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Flag.Mass
@@ -72,12 +73,6 @@ lemma mass_factor (h : Disjoint A B) (hx : S.On A x) (hy : S.On B y)
   rw [Seg.res, inf_comm V]
   unfold Seg.d
   linarith
-
-lemma mass_total_factor (h : Disjoint A B) (hx : S.On A x) (hy : S.On B y)
-    {I : Seg L} (hl : I.fst ∈ S.lattice A) (hu : I.snd ∈ S.lattice A)
-    (cx : Capped x) (cy : Capped y) (ha : a ≠ 0) :
-    I.d (mass a (cadd x y)) = I.d (mass a x) * mass a y ⊤ := by
-  simpa [Seg.d] using mass_factor S h hx hy hl hu (S.lattice B).top_mem cx cy ha
 
 lemma mass_res (h : Disjoint A B) (hx : S.On A x)
     {I : Seg L} (hl : I.fst ∈ S.lattice A) (hu : I.snd ∈ S.lattice A)

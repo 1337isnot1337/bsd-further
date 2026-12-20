@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Sections
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Arrows
@@ -36,10 +37,6 @@ def sectionsMap (W : Grid T C) (s : Shape k) (Z : Grid T C)
 
 theorem liftSections_node (W Z : Grid T C) (f) (hf : s.Node F) (A) :
     W.liftSections s Z f F A = f F A :=
-  ite_eq_left hf
-
-theorem sectionsMap_node (W Z : Grid T C) (f) (hf : s.Node F) (A) :
-    W.sectionsMap s Z f F A = f F A :=
   ite_eq_left hf
 
 theorem AgreeNodes.arrow {d} (a : W.AgreeNodes d Z) {e : Edge T} (h : d e.srcF) :

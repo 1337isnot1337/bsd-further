@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Orchard
@@ -50,11 +51,6 @@ variable {O} {i j : O.Stage} {A B : O.Term} {z : Probe v} {t : ℝ}
 theorem Interval.further (h : O.Interval i A B) (s : O.Setup) (hij : i ≤ j) :
     O.Interval j A B :=
   ⟨h.le, s.fresh_mono hij h.lower, s.fresh_mono hij h.upper⟩
-
-theorem pay_stable (basic : O.Basic) (h : O.Interval i A B) (hij : i ≤ j) :
-    O.pay j A B z t = O.pay i A B z t := by
-  simp only [pay, basic.r_stable hij h.upper, basic.r_stable hij h.lower,
-    basic.d_stable hij h.upper, basic.d_stable hij h.lower]
 
 theorem Interval.zero_mem (h : O.Interval i A B) :
     0 ∈ O.profits i A B z t :=

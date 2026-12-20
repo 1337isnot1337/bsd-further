@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Curves.Cover.Splitting
@@ -183,10 +184,6 @@ theorem coeff_subst_none_ne {i : ℤ} (hi : ∀ n : ℕ, i ≠ -(n : ℤ) * e) :
 theorem subst_poly_eq_zero :
     L.subst ι x e (algebraMap k[X] L.R f) = 0 ↔ f = 0 := by
   simp [(L.injective_subst ι x e).eq_iff' (map_zero _), L.injective.eq_iff' (map_zero _)]
-
-theorem coeff_subst_zero (y : K) :
-    (L.subst ι (some y) e (algebraMap k[X] L.R f)).coeff 0 = f.eval₂ ι y := by
-  simpa [taylor_coeff_zero, eval_map] using L.coeff_subst_some ι e f y 0
 
 theorem order_of_coeff {s : K⸨X⸩} {j : ℤ} (h : s.coeff j ≠ 0)
     (h' : ∀ i < j, s.coeff i = 0) :
@@ -388,12 +385,6 @@ def rescale (u : Kˣ) (hu : u ^ (e : ℕ) = 1) : A.Branch ι x e :=
 @[simp] theorem rescale_apply (u : Kˣ) (hu) (a : A) :
     (p.rescale u hu).val a = LaurentSeries.rescale u (p.val a) := rfl
 
-theorem rescale_bijective (u : Kˣ) (hu) :
-    Function.Bijective (fun p : A.Branch ι x e => p.rescale u hu) :=
-  (Finite.injective_iff_bijective).mp fun _ _ h =>
-    ext fun a => LaurentSeries.rescale_injective u
-      (DFunLike.congr_fun (congrArg Subtype.val h) a)
-
 end Branch
 
 theorem splitting_branches_of_injective {I : Type} [Fintype I]
@@ -425,10 +416,6 @@ theorem of_dvd {d : ℕ+} (hd : e ∣ d) : A.Unwinds ι x d := by
   rw [mul_comm]
   exact h.expand c
 
-theorem bijective_map (f : K →+* F) :
-    Function.Bijective (fun p : A.Branch ι x e => p.map f) :=
-  (h.splitting_map f).bijective
-
 theorem bijective_expand (d : ℕ+) :
     Function.Bijective (fun p : A.Branch ι x e => p.expand d) :=
   (h.splitting_expand d).bijective
@@ -446,13 +433,6 @@ theorem ext {a b : A} (hab : ∀ p : A.Branch ι x e, p.val a = p.val b) : a = b
   h.isSplitting.sol.isChange.injective (L.injective_subst ι x e) (funext hab)
 
 end Unwinds
-
-theorem exists_unwinds_of_finite [CharZero K] [IsAlgClosed K]
-    (A : Cover L) (ι : k →+* K) {S : Set (Option K)} (hS : S.Finite) :
-    ∃ e, ∀ x ∈ S, A.Unwinds ι x e := by
-  choose e he using A.exists_unwinds ι
-  exact ⟨∏ x ∈ hS.toFinset, e x, fun x hx =>
-    (he x).of_dvd (Finset.dvd_prod_of_mem _ (hS.mem_toFinset.mpr hx))⟩
 
 namespace Change
 variable {M : Line F} {B : Cover M}
@@ -681,11 +661,6 @@ theorem Unwinds.mem_W_iff (h : A.Unwinds ι none e) :
       ∀ p : A.Branch ι none e, HasOrder (p.val a) (-n * e) :=
   ⟨fun ha => ⟨ha.1, fun p => p.hasOrder_none ha⟩,
    fun ha => mem_W_of_charpoly <| h.bdd ha.1 ha.2⟩
-
-theorem natDegree_chi (ha : a ∈ A.W n) (i : ℕ) (hi : i ≤ A.deg)
-    (h : A.chi a i ≠ 0) :
-    ((A.chi a i).natDegree : ℤ) ≤ i*n :=
-  L.poly_degree (mem_W_iff_charpoly.mp ha i hi) h
 
 omit [CharZero k] in
 @[simp] theorem chi_zero_index (a : A) : A.chi a 0 = 1 := by

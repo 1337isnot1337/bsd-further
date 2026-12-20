@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Basic.Finite.Sigma
@@ -47,10 +48,6 @@ theorem tab_eq_sum [Fintype I] (f : I → X) : tab f = ∑ i, ({f i} : Multiset 
 @[to_additive]
 theorem prod_tab [Fintype I] [CommMonoid X] (f : I → X) : (tab f).prod = ∏ i, f i := by
   rw [tab_def]; rfl
-
-theorem bind_tab [Fintype I] (f : I → X) (g : X → Multiset Y) :
-    (tab f).bind g = ∑ i, g (f i) := by
-  rw [tab_def, bind_map]; rfl
 
 variable [Finite I] [Finite J]
 

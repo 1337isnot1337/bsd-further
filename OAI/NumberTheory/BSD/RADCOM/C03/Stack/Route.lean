@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Ten
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Univ
@@ -35,11 +36,6 @@ theorem isom_route {l k : List I} {f} (h : ∀ i ∈ l, W.Form (A i) (X i))
     exact (p h.1).mul (q h.2)
   | comp _ r p q =>
     exact (p fun i hi => h i (r.perm.mem_iff.mpr hi)).comp (q h)
-
-theorem isom_weave {l k : List I} (h : ∀ i ∈ l, W.Form (A i) (X i))
-    (p : l.Perm k) (hl : l.Nodup) :
-    W.Isom (l.ten A) (k.ten A) (weave X l k) :=
-  W.isom_route h (route_weave X p hl)
 
 variable [Fintype I] {J K : Type*} [Fintype J] [Fintype K]
   (h : ∀ i, W.Form (A i) (X i))

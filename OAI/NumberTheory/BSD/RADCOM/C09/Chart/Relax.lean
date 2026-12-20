@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Basic
@@ -276,23 +277,6 @@ theorem tight_iff (ha : L A a l) (hb : L B b m) (p : l.Arr m fs f)
     exact ⟨h.integral ha hb p (ev.mono fun _ hi => hi.toIntegral),
       tendsto_nhds_unique (rk.lim.add ri.lim)
         ((h.tendsto_d ha).congr' (ev.mono fun _ hi => hi.deg_ker_im.symm))⟩
-
-theorem recover_box (ha : L A a l) (hb : L B b m) {xs ys}
-    (rx : c.Recover ci A a l xs X) (ry : c.Recover ci B b m ys Y) :
-    c.Recover ci (S.plus A B) (fun i => (Si i).plus (a i) (b i)) (l.plus m)
-      (fun i => ((Si i).η (a i)).box ((Si i).η (b i)) (xs i) (ys i))
-      ((S.η A).box (S.η B) X Y) := by
-  have r := rx.rep.box ry.rep
-  rw [h.tgt ha, h.tgt hb] at r
-  have ev := h.laws.and (rx.ev.and ry.ev)
-  refine ⟨r.congr ?_, h.law.box rx.reg ry.reg,
-    ev.mono (fun _ hi => hi.1.box hi.2.1 hi.2.2), ?_⟩
-  · filter_upwards [h.src ha, h.src hb] with i sa sb
-    rw [sa,sb]
-  · change Tendsto _ _ (𝓝 (c.deg _ _))
-    rw [h.law.deg_box rx.reg ry.reg]
-    exact (rx.lim.add ry.lim).congr'
-      (ev.mono fun _ hi => (hi.1.deg_box hi.2.1 hi.2.2).symm)
 
 end Relax
 end Chart

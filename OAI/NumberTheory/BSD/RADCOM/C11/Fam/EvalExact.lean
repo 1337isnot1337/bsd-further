@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Eval
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Split
@@ -186,12 +187,6 @@ theorem arr_iso (hs : ∀ i, s.part i = W) (ht : ∀ i, t.part i = W)
     (hf : f ∈ U.hom V) (hm : Mat.SplitMono f) (hp : Mat.SplitEpi f) :
     (P.arr s t e e' f).Iso :=
   ⟨P.arr_mono hs ht he he' hf hm, P.arr_epi hs ht he he' hf hp⟩
-
-theorem arr_change_iso {s' : C.Stack ι} {d : Matrix ι ι P.aff.Fn}
-    (hs : ∀ i, s.part i = W) (hs' : ∀ i, s'.part i = W)
-    (he : P.Frame U e) (hd : P.Frame U d) :
-    (P.arr s s' e d 1).Iso :=
-  P.arr_iso hs hs' he hd U.one_mem (.of_unit isUnit_one) (.of_unit isUnit_one)
 
 theorem arr_exact (hs : ∀ i, s.part i = W) (ht : ∀ i, t.part i = W)
     (hr : ∀ i, r.part i = W)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 
@@ -50,12 +51,6 @@ lemma eventually_findUF :
 lemma eventually_findUF_of_forall (h : ∀ j, ∀ᶠ n in atTop, p (j, n)) :
     ∀ᶠ x in (findUF D).toFilter, p x :=
   eventually_findUF.mpr (Eventually.of_forall fun j => (h j).filter_mono Nat.hyperfilter_le_atTop)
-
-lemma eventually_findUF_of_pos (h : ∀ j : Fin D → ℕ, (∀ i, 0 < j i) → ∀ᶠ n in atTop, p (j, n)) :
-    ∀ᶠ x in (findUF D).toFilter, p x := by
-  apply eventually_findUF.mpr
-  filter_upwards [eventually_axisUF_ge 1] with j hj
-  exact (h j hj).filter_mono Nat.hyperfilter_le_atTop
 
 lemma tendsto_snd_findUF_hyper :
     Tendsto Prod.snd (findUF D).toFilter (hyperfilter ℕ) := by

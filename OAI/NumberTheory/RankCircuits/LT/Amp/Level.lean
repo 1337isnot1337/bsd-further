@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.GL
@@ -63,10 +64,5 @@ lemma archTexture_prod
   rw [← Set.image_univ, ← Finset.coe_univ]
   exact Bank.texture_noncommProd _ _ (by intro v w e; simpa using e) _
     (fun v _ => (placeG K).texture_singleton v.place (h v)) c
-
-lemma smooth_postG_mul {U : Amp (GL2 (B K none))} (h : U.Smooth)
-    (l : leftLevel K (U.push (postG none)*D)) : (U.push (postG none)*D).Smooth :=
-  ((rowG K).texture_singleton none h).smooth_of_left
-    ((level_iff.mp l).mono fun _ hg z => hg (z none (by simp)))
 
 end OAI.NumberTheory.RankCircuits.LT.Ade

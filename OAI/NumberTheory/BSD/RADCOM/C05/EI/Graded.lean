@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
@@ -48,11 +49,6 @@ end Single
 section Product
 variable {ι : Type*} [Fintype ι] {L : ι → Type u} [∀ i, RankLat (L i)]
     (w : ι → {r : ℝ // 0 < r}) (d : ∀ i, Deg (L i) (Form v))
-
-theorem shiftEuler_eq (e : Euler v) (h : ι → Form v) (hbot : ∀ i, (d i).deg ⊥ = 0) :
-    shiftEuler w d e h =
-      e + ∑ i, (w i).1 • ((2:ℝ) • (h i).Q ((d i).deg ⊤) + total (L i) • (h i).Q (h i)) := by
-  simp_rw [shiftEuler, shiftIncrement_eq (hbot := hbot _)]
 
 theorem bonusEuler_symm : (bonusEuler w d).IsSymm :=
   .sum fun _ _ => .smul _ (.smul _ (Form.bonus_symm _ _))

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Places
@@ -191,10 +192,6 @@ theorem specIso_eta (vs : ι → W.Place) (a : W.Bundle A)
     W.SpecIso vs A B (W.η.arr q) :=
   (W.isom_eta a hq i).specIso vs
 
-theorem specIso_id (vs : ι → W.Place) (a : W.Bundle A) :
-    W.SpecIso vs A A (W.η.ob A).id :=
-  (W.isom_id a).specIso vs
-
 namespace SpecIso
 
 theorem comp (t : W.SpecIso vs B C g) (s : W.SpecIso vs A B f)
@@ -246,12 +243,6 @@ theorem shadow_inv (s : W.SpecIso vs A B f)
     (i : ι) (e : (vs i).Extended) {h} (p : 0 ≤ h) :
     (vs i).shadow h B A f.inv = ((vs i).shadow h A B f).inv :=
   ((s.specializes i p).inv e s.iso (s.shadow_iso i p)).shadow
-
-theorem shadow_mul (s : W.SpecIso vs A B f) (t : W.SpecIso vs C D g)
-    (i : ι) (e : (vs i).Extended) {h} (p : 0 ≤ h) :
-    (vs i).shadow h (A * C) (B * D) (f * g) =
-      (vs i).shadow h A B f * (vs i).shadow h C D g :=
-  ((s.specializes i p).mul (t.specializes i p) e).shadow
 
 end SpecIso
 

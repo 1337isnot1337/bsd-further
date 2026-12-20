@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.DeckTheta
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pull
@@ -24,10 +25,6 @@ variable (E : Curve) {A : Type} [CommRing A] [E.Smooth A] (I : OptI A)
 
 @[simp] theorem deck_zero_width (t : pt A ⟶ E.powX A c) (s : (E.powX A c).Fn) :
     E.deck I c 0 t s = (translate t).comap s := by simp [deck]
-
-theorem deck_injective (W : HMat ι) (t : pt A ⟶ E.powX A c) :
-    Function.Injective (E.deck I c W t) :=
-  Line.shift_injective ..
 
 variable [CubeLaw] {c} {d : κ → Color} {W V : HMat ι} {g : Prop}
   {n : ℕ} {t u : pt A ⟶ E.powX A c}

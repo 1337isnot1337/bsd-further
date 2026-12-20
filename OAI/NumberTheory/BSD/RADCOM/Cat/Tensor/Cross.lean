@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Extra
@@ -46,9 +47,6 @@ theorem cross_full_left (X : C.Ob) (hv : V ≤ Y.full) :
 theorem cross_full_right (hu : U ≤ X.full) (Y : C.Ob) :
     X.cross Y U Y.full = (X*Y).full := by
   rw [cross, full_mul, sup_of_le_right (mul_le_mul_left hu _)]
-
-theorem cross_unit_left (Y : C.Ob) (V : C.Cut) :
-    (1 : C.Ob).cross Y ⊥ V = V := by rw [cross_bot_left, full_one, one_mul]
 
 theorem cross_unit_right (X : C.Ob) (U : C.Cut) :
     X.cross 1 U ⊥ = U := by rw [cross_bot_right, full_one, mul_one]
@@ -127,10 +125,6 @@ theorem cross_le_comap_mul (f g : C.Arr) (U V : C.Cut) :
   refine (map_mul_cross_le (by wt) (by wt)).trans ?_
   rw [map_comap,map_comap]
   exact cross_mono _ _ inf_le_right inf_le_right
-
-theorem cross_le_ker_mul (f g : C.Arr) :
-    f.src.cross g.src f.ker g.ker ≤ (f*g).ker :=
-  sup_le (ker_mul_le ..) (mul_ker_le ..)
 
 namespace Epi
 

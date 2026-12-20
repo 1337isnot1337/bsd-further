@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.API.Clamp
@@ -42,9 +43,6 @@ variable {C : P.Cabinet} {μ : P.Mask} {x : State W} {d : ℝ} {f : P.C.Fork}
 
 @[slot_simp] theorem slots_printBlock (f : P.C.Fork) (b) :
     (printBlock f b).slots = f.input.slots := rfl
-
-theorem map_printBlock (μ : P.Mask) (f : P.C.Fork) (b) :
-    (printBlock f b).map μ.play = blueprint (μ.portfolio f.input) b := rfl
 
 theorem value_false (μ : P.Mask) (x : State W) (f : P.C.Fork) :
     x.value μ (printBlock f false) = x.w.q.proj (μ.portfolio f.input) := rfl

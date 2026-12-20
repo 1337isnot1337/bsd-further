@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Slice
 import Mathlib.Logic.Equiv.Fintype
@@ -149,9 +150,6 @@ end Row
 
 class Polished (W : Web F) [Lat W] [Blocks W] : Prop where
   has (A : F) (d : Band) : Nonempty (Glass W A d)
-
-theorem polished_of [Cell.ExactTheory] (w : W.Windows) (k : W.Corner) :
-    Polished W := ⟨has_glass w k⟩
 
 def mirror (W : Web F) [Lat W] [Blocks W] [Polished W]
     (A : F) (d : Band) : Glass W A d := (Polished.has A d).some

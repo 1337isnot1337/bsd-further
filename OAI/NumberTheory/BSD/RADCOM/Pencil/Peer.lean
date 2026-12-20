@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 
@@ -103,11 +104,6 @@ variable [C.Reg] [C.Compatible KB]
 private lemma penProd (f : F.Fine) (g : G.Fine) (r : F.Ready G) :
     (F.prod G).Fine :=
   ⟨r.ex f.ex g.ex, r.linear, r.product.nonempty f.nonempty g.nonempty⟩
-
-lemma prod_ready (p : F.Peer F') (q : G.Peer G') (r : F.Ready G) (r' : F'.Ready G') :
-    (F.prod G).Peer (F'.prod G') :=
-  p.joint q r.product.toJoint r'.product.toJoint (penProd p.left q.left r)
-    (penProd p.right q.right r')
 
 variable [C.Biexact]
 

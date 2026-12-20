@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
@@ -121,10 +122,6 @@ lemma _root_.Finset.len_sup_le (s : Finset ι) (U : ι → C.Cut) :
 lemma _root_.Finset.supIndep_of_len_le [C.Ranked]
     (h : ∑ i ∈ s, len (U i) ≤ len (s.sup U)) : s.SupIndep U :=
   Finset.supIndep_of_len_le_of_bot (Length.charge C).zero h
-
-lemma _root_.Finset.supIndep_iff_len_sup [C.Ranked] :
-    s.SupIndep U ↔ len (s.sup U) = ∑ i ∈ s, len (U i) :=
-  ⟨fun h => h.len_sup, fun h => Finset.supIndep_of_len_le h.ge⟩
 
 namespace Direct
 variable [Fintype ι] {X : C.Ob}

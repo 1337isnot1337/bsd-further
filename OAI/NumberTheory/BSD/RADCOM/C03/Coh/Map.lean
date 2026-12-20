@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.MapDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
@@ -167,10 +168,6 @@ theorem saturated_iff (u : U ≤ A.full) :
 theorem cut_sat (h : W.Reg A X) :
     F.c.cut (W.sat A X) = V.sat (F.c.ob A) (F.g.cut X) :=
   ((F.saturated h.saturated).sat_eq (by rw [F.eta_cut, h.eta_sat])).symm
-
-theorem cut_sat_bot (A) : F.c.cut (W.sat A ⊥) = V.sat (F.c.ob A) ⊥ :=
-  ((F.saturated (W.saturated_sat_bot A)).sat_eq
-    (by rw [F.eta_cut, W.eta_sat_bot, F.g.cut_bot])).symm
 
 theorem deg (h : W.Reg A X) : V.deg (F.c.ob A) (F.g.cut X) = W.deg A X := by
   rw [Coh.deg, ← F.cut_sat h, F.charge h.sat_le, W.charge_sat]

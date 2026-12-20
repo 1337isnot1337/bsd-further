@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.AmpDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Ops
@@ -49,10 +50,6 @@ theorem stable_cols (h : W.Form A X) (ι : Type*) [Finite ι] :
 theorem cols (h : W.Form A X) (ι : Type*) [Finite ι] :
     W.Form (A.cols ι) (X.cols ι) :=
   (h.stable_cols ι).toForm
-
-theorem amp_colsCol (h : W.Form A X) (ι : Type) [Finite ι] :
-    W.amp (X.colsCol ι) A = A.cols ι :=
-  (h.stable_cols ι).total_eq
 
 theorem amp_tensor (h : W.Form A X) (k : W.Form B Y)
     (p : X.Col) (q : Y.Col) :

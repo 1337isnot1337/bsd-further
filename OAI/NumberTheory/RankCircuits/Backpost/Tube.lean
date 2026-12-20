@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Solo
@@ -203,9 +204,6 @@ theorem link (e : t.envelope.D x = 0) : t.Link x (t.ship x) :=
 
 @[simp] theorem ship_shift (a) : t.ship (x.shift a) = (t.ship x).shift a :=
   ((t.ticket _).eq_iff ((t.ticket x).shift a)).mp (t.envelope.P_shift x a)
-
-theorem ship_mono : Monotone t.ship :=
-  fun _ _ h => ((t.ticket _).le_iff (t.ticket _)).mp (t.envelope.mono h)
 
 @[simp] theorem ship_tr : (t.ship x).tr = x.tr := by rw [← (t.ticket x).tr,t.envelope.tr]
 

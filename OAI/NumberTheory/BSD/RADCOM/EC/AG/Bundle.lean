@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Line
@@ -317,9 +318,6 @@ lemma twist_twist (L M : Line X) : (V.twist L).twist M = V.twist (L+M) := by
 lemma pull_twist (L : Line X) (u : Y ⟶ X) :
     (V.twist L).pull u = (V.pull u).twist (L.pull u) := rfl
 
-lemma base_twist (L : Line X) (φ : A →+* B) :
-    (V.twist L).base φ = (V.base φ).twist (L.base φ) := rfl
-
 variable {V}
 
 lemma twist_mem (L : Line X) (hf : f ∈ V.hom W) :
@@ -371,9 +369,6 @@ lemma bundle_zero : (0 : Line X).bundle = free X Unit := rfl
 
 lemma pull_bundle (u : Y ⟶ X) :
     L.bundle.pull u = (L.pull u).bundle := rfl
-
-lemma base_bundle (φ : A →+* B) :
-    L.bundle.base φ = (L.base φ).bundle := rfl
 
 lemma twist_bundle : L.bundle.twist M = (M+L).bundle := rfl
 

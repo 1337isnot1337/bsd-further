@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Topology.MetricSpace.Lipschitz
 public import Mathlib.Algebra.Ring.Subring.Basic
@@ -170,11 +171,6 @@ lemma event_eq_event (hs : MeasurableSet s) (ht : MeasurableSet t) :
   exact ⟨fun h ↦ by rw [h]; simp, fun h ↦
     h.1.symm.trans ((L.event_commute s t).eq.trans h.2)⟩
 
-lemma event_eq_one (hs : MeasurableSet s) :
-    L.event s = 1 ↔ ∀ᵐ x ∂L.law, x ∈ s := by
-  rw [← L.event_univ, L.event_eq_event hs .univ, ae_eq_univ]
-  rfl
-
 lemma map_congr {f g : α → β} (hf : Measurable f) (hg : Measurable g)
     (he : f =ᵐ[L.law] g) : L.map f = L.map g := by
   ext s hs
@@ -217,13 +213,6 @@ lemma ae_map_iff {f : α → β} (hf : Measurable f) {p : β → Prop}
     (∀ᵐ y ∂(L.map f).law, p y) ↔ ∀ᵐ x ∂L.law, p (f x) := by
   rw [L.law_map hf, MeasureTheory.ae_map_iff hf.aemeasurable hp]
 
-lemma commutes_const (x : β) : L.Commutes (const R x) :=
-  mkCommutes fun s t _ ht ↦ by
-    rw [event_const _ ht]
-    split
-    · exact .one_right _
-    · exact .zero_right _
-
 section Prob
 
 lemma law_univ_pos [Nontrivial R] : 0 < L.law univ := by
@@ -257,11 +246,6 @@ instance : IsZeroOrProbabilityMeasure L.prob := by
   · rw [prob_eq_zero]
     infer_instance
   · infer_instance
-
-lemma smul_prob : L.law univ • L.prob = L.law := by
-  rcases subsingleton_or_nontrivial R with _|_
-  · rw [prob_eq_zero, smul_zero, law_eq_zero]
-  · rw [prob, smul_smul, ENNReal.mul_inv_cancel L.law_univ_pos.ne' (measure_ne_top _ _), one_smul]
 
 lemma ae_prob : ae L.prob = ae L.law := by
   ext s

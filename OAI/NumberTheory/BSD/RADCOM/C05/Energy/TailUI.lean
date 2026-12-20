@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Tail
@@ -81,21 +82,6 @@ lemma fee_le_tailReal (ha : a.Square) (h : r ≤ s) :
       measurableSet_Ioc fun _ ht => a.fee_antitone ht.2
   _ ≤ _ := setIntegral_mono_set (ha.int_fee r) (.of_forall fun t => a.fee_nonneg t)
     (Eventually.of_forall Ioc_subset_Ioi_self)
-
-lemma ui_of_ms (hm : ∃ M, ∀ᶠ i in l, (f i).mass ≤ M)
-    (hs : ∃ C, ∀ᶠ i in l, (f i).Square ∧ (f i).ms ≤ C) : UI f l := by
-  refine ⟨hm, fun ε hε => ?_⟩
-  obtain ⟨C, hC⟩ := hs
-  obtain ⟨t, ht⟩ := exists_gt (max 0 ((C/2)/ε))
-  obtain ⟨ht0, hCt⟩ := max_lt_iff.mp ht
-  use t
-  filter_upwards [hC] with i hi
-  have hc := fee_le_tailReal hi.1 ht0.le
-  rw [tailReal_zero, sub_zero] at hc
-  have bound : (f i).fee t ≤ ε := le_of_mul_le_mul_left (by
-    linarith [hi.2, (div_lt_iff₀ hε).mp hCt]) ht0
-  exact ⟨(le_add_of_nonneg_right ((f i).put_nonneg (-t))).trans bound,
-    (le_add_of_nonneg_left ((f i).call_nonneg t)).trans bound⟩
 
 namespace UI2
 

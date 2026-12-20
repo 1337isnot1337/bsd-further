@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Region.Defs
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
@@ -170,10 +171,6 @@ theorem IsCost.tcompress_rowLE (h : I.IsCost C) (W : HMat ι) :
 theorem IsCost.disjoint_tcompress (h : I.IsCost C) (W : HMat ι) :
     Disjoint C.mat.rowSpace (I.tcompress C W).mat.rowSpace :=
   h.disjoint_tproj.mono_right (tcompress_rowLE_tproj ..).space_le
-
-theorem IsCost.tcompress_orthogonal (h : I.IsCost C) (W : HMat ι) :
-    (I.tcompress C W).mat * C.mat = 0 :=
-  (tcompress_rowLE_tproj ..).mul_eq_zero h.tproj_orthogonal
 
 theorem IsCost.tcompress_idem (h : I.IsCost C) (W : HMat ι) :
     I.tcompress C (I.tcompress C W) = I.tcompress C W := by

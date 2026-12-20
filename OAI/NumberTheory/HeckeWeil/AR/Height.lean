@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Augment
@@ -207,9 +208,6 @@ lemma dil_clean (hx : h x = 0) (t : ℝ) : h (dil t x) = 0 := by
   rcases le_total 0 t with ht | ht
   · rw [H.homog ht, hx, mul_zero]
   · rw [dil_nonpos ht, H.zero]
-
-lemma cadd_clean (hx : h x = 0) (hy : h y = 0) : h (cadd x y) = 0 :=
-  le_antisymm ((H.cadd_le ..).trans (by rw [hx, hy, add_zero])) (H.nonneg _)
 
 lemma isClosed_clean : IsClosed {x | h x = 0} := by
   have w x : h x ≤ 0 ↔ h x = 0 := ⟨fun hx => hx.antisymm (H.nonneg _), le_of_eq⟩

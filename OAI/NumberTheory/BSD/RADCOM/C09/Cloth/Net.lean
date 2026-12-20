@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Cloth.Slots
@@ -48,11 +49,6 @@ theorem incident_meets (T P) :
       (fun i => T.diag (c.slot i) (P i) * (c.erase i).full) :=
   eq_of_forall_le_iff fun _ => c.le_incident.trans le_meets_iff.symm
 
-theorem incident_anti (T) : Antitone (c.incident T) := by
-  intro P Q h
-  refine c.le_incident.mpr ⟨c.incident_le ..,fun i => (c.incident_le_slot T Q i).trans ?_⟩
-  exact mul_le_mul' (T.diag_antitone _ (h i)) le_rfl
-
 theorem net_diag (hu : U ≤ (W.η.ob T.obj).full) (hm : M ≤ c.full) (P) :
     (c.net M).diag T U P = c.incident T P ⊓ U * M := by
   refine eq_of_forall_le_iff fun X => ?_
@@ -83,10 +79,6 @@ theorem sec_peel_incident {i} (d : Removes i f) (E) :
     c.sec E = (c.pull f).incident (c.slot i) (fun j => E i (f j)) ⊓
       (c.fiber i).full * (c.pull f).sec (E.submatrix f) :=
   (c.sec_peel d E).trans ((c.pull f).net_diag le_rfl ((c.pull f).sec_le _) _)
-
-theorem sec_le_incident {i} (d : Removes i f) (E) :
-    c.sec E ≤ (c.pull f).incident (c.slot i) (fun j => E i (f j)) :=
-  (c.sec_peel_incident d E).le.trans inf_le_left
 
 theorem sec_inf_peel {i} (d : Removes i f) (E)
     (hu : U ≤ (c.fiber i).full) (hm : M ≤ (c.pull f).full) :

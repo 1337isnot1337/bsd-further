@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -109,18 +110,6 @@ lemma cross (h : z.Pairing s t p k) : 0 ≤ (lo h).flag.npair (hi h).flag := by
   rw [ker_dim (focus_surj h l r e),dim_right (left h x) b,dim_left h a] at d
   change ((lo h).tail x ⊔ (hi h).tail y).dim ≤ _ at d
   linear_combination d
-
-lemma focus_natural (h : z.Pairing s t p k) (l : r ≤ s) (m : u ≤ t)
-    (g : z.Pairing r u p k)
-    (b : (z.Lens s t p) ⟶ₕ (z.Lens s t p)) (d : (z.Lens r u p) ⟶ₕ (z.Lens r u p))
-    (e : (z.Y s p .canon) ⟶ₕ (z.Y s p .canon)) (f : (z.Y r p .canon) ⟶ₕ (z.Y r p .canon))
-    (hb : b.comp (z.lo s t p) = (z.lo s t p).comp e)
-    (hd : d.comp (z.lo r u p) = (z.lo r u p).comp f)
-    (hef : (z.resY s r p .canon).comp e = f.comp (z.resY s r p .canon)) :
-    (z.focus s t r u p).comp b = d.comp (z.focus s t r u p) := by
-  apply Aperture.cancel_epi (z.lo_surj h)
-  rw [Hom.comp_assoc,hb,← Hom.comp_assoc,(z.focus_comm h l m g).1,Hom.comp_assoc,hef,
-      ← Hom.comp_assoc,← hd,Hom.comp_assoc,← (z.focus_comm h l m g).1,Hom.comp_assoc]
 
 end InclineLens
 end OAI.NumberTheory.RankCircuits.Collision

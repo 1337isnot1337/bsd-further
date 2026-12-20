@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Mono
@@ -32,9 +33,6 @@ variable (E : Curve) (n : ℕ)
 def monoFrame : Frame (E.X KB) (Pole n) :=
   Frame.ofSec (E.mono KB)
 
-theorem monoFrame_sec : (E.monoFrame n).sec = E.mono KB := by
-  unfold monoFrame; rfl
-
 theorem monoFrame_basis : (E.monoFrame n).Basis :=
   Frame.basis_of_linearIndependent (E.mono_linearIndependent KB n)
 
@@ -57,10 +55,6 @@ variable {n} {s : (E.X KB).Fn}
 theorem sum_monoFrame_coord (hs : s ∈ (n • E.theta KB).sects) :
     ∑ p, (E.monoFrame n).coord s p • E.mono KB p = s :=
   (E.monoFrame_for n).synth_coord hs
-
-theorem monoFrame_coord_sum (c : Pole n → KB) :
-    (E.monoFrame n).coord (∑ p, c p • E.mono KB p) = c :=
-  (E.monoFrame_basis n).coord_synth c
 
 theorem monoFrame_coord_mem (hs : s ∈ (n • E.theta KB).sects) (hF : s.Over F) (p) :
     (E.monoFrame n).coord s p ∈ F :=

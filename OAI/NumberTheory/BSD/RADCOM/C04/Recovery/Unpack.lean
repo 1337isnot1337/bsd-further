@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Hamper
@@ -36,9 +37,6 @@ def recover (H : Hamper W Ps E) : PacketRF W Ps E where
 lemma cut_le (H : Hamper W Ps E) (A B w v g d) :
     H.recover.cut A B w v g d ≤ (H.recover.gS A B w).full :=
   Deck.petal_le
-
-lemma recover_shift (H : Hamper W Ps E) (A : HMat ℕ) :
-    (H.shift A).recover = H.recover.shift A := rfl
 
 namespace Valid
 variable {H : Hamper W Ps E} (h : H.Valid s C)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Bank
@@ -24,9 +25,6 @@ theorem Port.not_native_of_source {t : P.Port} (h : t.stamp.source = none) :
 
 @[slot_simp] theorem Mask.l_portfolio (m : P.Mask) (x : Bundle P.C.tokens α) :
     (m.portfolio x).l = x.l.map m.port := rfl
-
-theorem Mask.slots_portfolio (m : P.Mask) (x : Bundle P.C.tokens α) :
-    (m.portfolio x).slots = x.slots.map m.play.slot := rfl
 
 @[slot_simp] theorem Mask.slot_key (m : P.Mask) (t : P.C.Tok) :
     m.play.slot (.key t) = .key (m.port t) := rfl

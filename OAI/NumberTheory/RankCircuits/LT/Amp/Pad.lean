@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Finite
@@ -40,11 +41,6 @@ lemma clip_within (s) (A : Amp G) : (A.push (b.clip s)).Within (b.zone s) :=
 lemma send_within {i} (hi : i ∈ s) (A : Amp (X i)) :
     (A.push (b.send i)).Within (b.zone s) :=
   ((within_univ A).push _).mono (by rintro _ ⟨_,_,rfl⟩; exact b.send_mem hi _)
-
-lemma within_zone_iff {A : Amp G} : A.Within (b.zone s) ↔ A.push (b.clip s) = A :=
-  ⟨fun h => (h.push_eq (b.continuous_clip s) continuous_id
-    (fun _ hx => b.clip_of_mem hx)).trans A.push_id,
-    fun e => e ▸ b.clip_within s A⟩
 
 variable [IsTopologicalGroup G]
 
@@ -96,12 +92,6 @@ lemma converges_finite_pad (s : Set ι) :
     Converges atTop (fun t : Finset ι => b.pad (s ∩ t)) (b.pad s) :=
   b.converges_pad (fun i => (eventually_ge_atTop ({i} : Finset ι)).mono
     fun _ h => ⟨fun e => e.1,fun e => ⟨e,h (Finset.mem_singleton_self i)⟩⟩)
-
-lemma converges_tail_pad :
-    Converges atTop (fun s : Finset ι => b.pad (s : Set ι)ᶜ) 1 := by
-  rw [← b.pad_empty]
-  exact b.converges_pad (fun i => (eventually_ge_atTop ({i} : Finset ι)).mono
-    fun _ h => iff_of_false (not_not.mpr (h (Finset.mem_singleton_self i))) id)
 
 lemma pad_induct {P : Amp G → Prop}
     (unit : P 1) (loc : ∀ i ∈ s, P (b.pad {i}))

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Wall
 public import OAI.NumberTheory.BSD.RADCOM.C15.Brkt
@@ -22,9 +23,6 @@ def bracket (i j q : ℕ) (r : ℚ) : LitMult E :=
 
 def brWidth (i j q : ℕ) (r : ℚ) : HMat ℕ :=
   d.width i r + d.width j (r*q)
-
-theorem bracket_apply (i j q r D) :
-    d.bracket E i j q r D = brkt (d.pencil E i) (d.pencil E j ^ q) ^ k r D := rfl
 
 theorem bracket_one (i j r) :
     d.bracket E i j 1 r = bake (brkt (d.pencil E i) (d.pencil E j)) r := by

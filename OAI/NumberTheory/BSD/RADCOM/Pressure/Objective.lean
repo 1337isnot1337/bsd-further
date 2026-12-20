@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Pens
 
@@ -120,10 +121,6 @@ lemma P_append (t : ℝ) :
 @[simp] lemma P_reindex_equiv (t : ℝ) (e : κ ≃ ι) :
     D.P (p.reindex e) t = D.P p t :=
   D.P_loss_congr fun _ _ ↦ p.loss_reindex_equiv ..
-
-lemma P_push_zero (y : L) (t : ℝ) :
-    D.P (p.push 0 y) t = D.P p t :=
-  D.P_loss_congr fun _ _ ↦ by simp
 
 lemma P_push_host {y : L} (hy : ∀ ⦃x⦄, D.Reg x → x ≤ y) (w t : ℝ) :
     D.P (p.push w y) t = D.P p t :=

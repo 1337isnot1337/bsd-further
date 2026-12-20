@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Pack
@@ -81,11 +82,6 @@ lemma tgt_realize (l) : (o.realize l).tgt = o.obj l := by
 
 lemma base_realize (l) : (o.realize l).base = l.tgt := by
   rw [← o.tgt_link, o.link_realize]
-
-lemma wit_realize (l : o.g.Link) {x} (hx : x ≤ l.src.full) :
-    (o.realize l).Wit (l.cut x) := by
-  rw [o.wit_iff (o.nl_realize l), o.link_realize]
-  exact ⟨_,hx,rfl⟩
 
 lemma graph_realize (l m : o.g.Link) {f} (hf : f :ₒ l.src ⟶ m.src) :
     (o.realize l).Graph (o.realize m) (l.arr m f) := by

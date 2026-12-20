@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.PP.Transport
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
@@ -131,11 +132,6 @@ theorem cost_copair (ha : a.Valid) (hb : b.Valid) (hc : c.Valid)
     (h : ∀ x, ((m x).copair (n x)).Iso) (t) :
     c.cost t = a.cost t + b.cost t :=
   ((hm.copair hn ha hb).cost_eq (ha.plus hb) hc h t).symm.trans (ha.cost_plus hb t)
-
-theorem rk_of_cost {d : Rep Q D} [D.Length]
-    {k : ℝ} (h : ∀ t, d.cost t = k * a.cost t) (X : Tree Q) :
-    (d.obj X).rk = k * (a.obj X).rk := by
-  simpa [cost] using h ⟨X, X, .id X⟩
 
 end Rep
 

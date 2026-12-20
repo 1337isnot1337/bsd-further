@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Anchor
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Extend
@@ -113,26 +114,6 @@ lemma Cover.detect (hc : Cover T S d c) (hx : F.LexCut X)
   · intro i
     rw [map_sub, hx.incl.natural_apply hu hv (hc.mem i), h, eq, sub_self]
 
-lemma Cover.comap_column [Finite ι] (hc : Cover T S d c) (hx : F.LexCut X)
-    (hf : F.Lex) (hs : S ⊆ F.supp)
-    (hu : u ∈ F.dom) (he : v-u = d) :
-    (F.column u v c).comap (((F.obj v).colsStack ι).box (fun _ => X v)) = X u := by
-  subst d
-  have hv := hc.next hf.toDomain hs hu rfl
-  ext x
-  rw [Arr.mem_comap, src_column]
-  constructor
-  · rintro ⟨hm,hi⟩
-    apply hc.detect hx hf hs hu rfl hm
-    intro i
-    rw [← pr_column_apply]
-    exact Stack.pr_mem_of_mem_box _ hi i
-  · intro hm
-    refine ⟨hx.le hu hm, ?_⟩
-    rw [column_apply]
-    exact Stack.pack_mem_box _ fun i => hx.action hu hv (hc.mem i)
-      (Arr.mem_map_of_mem _ hm)
-
 lemma GenCover.generate [Fintype ι] (hc : GenCover T S q d c) (hx : F.FlatCut X)
     (hf : F.Lex) (hs : S ⊆ F.supp)
     (hr : u - q • diagId S ∈ F.dom) (he : v-u = d) :
@@ -152,24 +133,5 @@ lemma GenCover.generate [Fintype ι] (hc : GenCover T S q d c) (hx : F.FlatCut X
     exact Arr.apply_mem_im ..
   · rw [map_sum]
     exact Finset.sum_congr rfl fun i _ => hx.incl.natural_apply hu hv (hc.mem i) _
-
-lemma GenCover.map_spanRow [Fintype ι] (hc : GenCover T S q d c) (hx : F.FlatCut X)
-    (hf : F.Lex) (hs : S ⊆ F.supp)
-    (hr : u - q • diagId S ∈ F.dom) (he : v-u = d) :
-    (F.spanRow u v c).map (((F.obj u).colsStack ι).box (fun _ => X u)) = X v := by
-  subst d
-  have hu := hf.toDomain.grid.of_reserve hs hc.pos.le hr
-  have hv : v ∈ F.dom := hf.upper hu
-    (by simpa using (hc.width.mono hs).add (hf.width hu)) (sub_nonneg.mp hc.nonneg)
-  ext y
-  rw [Arr.mem_map]
-  constructor
-  · rintro ⟨x,hm,rfl⟩
-    rw [spanRow_apply]
-    exact Cut.sum_mem _ (fun i _ => hx.action hu hv (hc.mem i)
-      (Arr.mem_map_of_mem _ (Stack.pr_mem_of_mem_box _ hm i)))
-  · intro hm
-    obtain ⟨x,hi,rfl⟩ := hc.generate hx hf hs hr rfl y hm
-    exact ⟨_, Stack.pack_mem_box _ hi, spanRow_pack ..⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Pen

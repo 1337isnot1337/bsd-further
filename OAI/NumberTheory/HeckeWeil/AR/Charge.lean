@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Busemann
@@ -68,10 +69,6 @@ lemma abs_charge_sub_left (x y : X) (z : Y) :
   · rw [dist_comm]
     simpa [hR.charge_zero_right, dist_origin] using hR.four_point_charge y x z 0
 
-lemma abs_charge_sub_right (x : X) (z w : Y) :
-    |charge R x z - charge R x w| ≤ AR.size x * dist z w := by
-  simpa [hR.rayPair_dir, hR.size] using abs_rayPair_sub (hR.dir x) z w
-
 lemma charge_dil {s : ℝ} (hs : 0 ≤ s) (x : X) (z : Y) :
     charge R (dil s x) z = s * charge R x z := by
   rcases hs.eq_or_lt with he | hs
@@ -81,10 +78,6 @@ lemma charge_dil {s : ℝ} (hs : 0 ≤ s) (x : X) (z : Y) :
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
   dsimp
   rw [← dil_mul ht.le hs.le, div_mul_eq_div_div, mul_div_cancel₀ _ hs.ne']
-
-lemma charge_chord (x : X) (z w : Y) (u : I) :
-    (1 - (u : ℝ)) * charge R x z + u * charge R x w ≤ charge R x (chord z w u) :=
-  rayPair_chord (hR.dir x) ..
 
 /-- Flowing toward y increases charge against x by at least the rate `pair x y`. -/
 lemma charge_flow_ge (x y : X) (z : Y) {s : ℝ} (hs : 0 ≤ s) :

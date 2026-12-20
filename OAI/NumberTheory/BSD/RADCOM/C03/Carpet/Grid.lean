@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Cylinder
 
@@ -141,11 +142,6 @@ lemma deg_right {x : P.Cut A} (hx : P.Reg x) (B) :
     P.deg (P.right x B) = P.deg x * P.rk B + len x * P.total B := by
   rw [← box_top]
   exact g.deg_box hx (P.reg_top _)
-
-lemma deg_left {y : P.Cut B} (hy : P.Reg y) (A) :
-    P.deg (P.left A y) = P.total A * len y + P.rk A * P.deg y := by
-  rw [← top_box]
-  exact g.deg_box (P.reg_top _) hy
 
 lemma total_mul (A B) :
     P.total (A * B) = P.total A * P.rk B + P.rk A * P.total B := by

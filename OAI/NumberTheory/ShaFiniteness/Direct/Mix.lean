@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Direct.Blocks
@@ -134,18 +135,10 @@ lemma shift_mix (x : ι → F L) (s : ℝ) :
     shift (b.mix x) s = b.mix (fun i => shift (x i) s) := by
   apply cut_ext; intro _; simp [cut_shift, cut_mix]
 
-lemma add_mix (x : ι → F L) (s : ι → ℝ) :
-    b.add (b.mix x) s = b.mix fun i => shift (x i) (s i) := by
-  simp [add, shift_mix, mix_mix]
-
 lemma add_add (x : F L) (s t : ι → ℝ) : b.add (b.add x s) t = b.add x (s+t) := by
   unfold add; simp [shift_mix, mix_mix, shift_shift]
 
 lemma Fits.add_zero {b : Blocks L ι} {x} (hx : b.Fits x) : b.add x 0 = x := by
   simp [add, hx.mix_const]
-
-lemma mix_cap {x : ι → F L} {s t : ℝ} (h : ∀ i, InCap s t (x i)) : InCap s t (b.mix x) :=
-  ⟨(b.fits_anchor _).mix_const.ge.trans (b.mono_mix fun i => (h i).1),
-   (b.mono_mix (fun i => (h i).2)).trans (b.fits_anchor _).mix_const.le⟩
 
 end OAI.NumberTheory.ShaFiniteness.Blocks

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.Tunnel.Deck
@@ -35,8 +36,6 @@ theorem unit_Z : z.Z.unit = z.main.G.res hiSlot.mu :=
 
 @[simp] theorem mass_Z : z.Z.mass = 1 :=
   HX.Obj.mass_volView _ _ (z.main.volumeUnit_X_eq_dim z.main_slots)
-
-theorem unit_Zg : z.Zg.unit = z.main.G.res hiSlot.mu := z.unit_Z
 
 @[simp] theorem mass_Zg : z.Zg.mass = 1 :=
   HX.Obj.mass_volView _ _ (z.main.volumeUnit_X_eq_dim z.main_slots)

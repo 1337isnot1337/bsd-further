@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Iris
 
@@ -69,8 +70,6 @@ lemma linv_full (h : B*A = 1) : Full A ∧ A⁻¹ = B := by
   let := Fintype.ofFinite I
   exact ⟨Matrix.mulVec_injective_iff_isUnit.mpr
     ⟨⟨A,B,mul_eq_one_comm.mp h,h⟩,rfl⟩, Matrix.inv_eq_left_inv h⟩
-
-lemma Full.inv_facts (h : Full A) : Full A⁻¹ ∧ A⁻¹⁻¹ = A := linv_full h.mul_inv
 
 lemma Full.prod_facts (h : Full A) (g : Full B) : Full (A*B) ∧ (A*B)⁻¹ = B⁻¹ * A⁻¹ := by
   have ha := h.inv_mul

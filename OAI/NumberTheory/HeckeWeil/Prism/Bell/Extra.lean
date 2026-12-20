@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Bell
@@ -123,12 +124,6 @@ lemma detach_cash (F : Feat K) {c : ℝ} (h : sale P F = c) :
     bell P (F.map (algebraMap K A)) = cash c := by
   have e : bell P F = cash c := by rw [← price_inj, price_bell, price_cash, h]
   exact (send_bell (Algebra.ofId K A) F).symm.trans (by rw [e, send_cash])
-
-lemma scalar_attach (G : Feat A) (F : Feat K) {c : ℝ} (h : sale P F = c) :
-    bell P (F.both G (· • ·)) = bell P G * cash c := by
-  rw [← detach_cash F h, mul_comm, ← bell_mul]
-  exact eq_congr id Function.surjective_id (fun _ _ _ => Iff.rfl)
-    (fun _ => rfl) (fun i => Algebra.smul_def (F.val i.1) (G.val i.2))
 
 omit [Quiet T] [SaleAPI] in
 private lemma contextRoute (L : Feat (A →ₗ[K] K)) {F G : Feat A}

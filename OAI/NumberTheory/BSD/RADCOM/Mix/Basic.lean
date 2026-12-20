@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Defs
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Mask
@@ -53,9 +54,6 @@ lemma mult_on (b Q d m) :
 
 @[simp] lemma tgt_mult (b Q d m) : (M.mult b Q d m).tgt = W.η.ob (M.obj b Q) :=
   M.tgt_act ..
-
-lemma act_eq_mult (b Q R m) : M.act b Q R m = M.mult b R (R-Q) m := by
-  rw [mult, sub_sub_cancel]
 
 @[ext] structure Post (a : ℕ) where
   idx : ℕ

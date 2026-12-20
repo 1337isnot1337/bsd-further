@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.NF
 public import Mathlib.FieldTheory.Galois.Basic
@@ -34,15 +35,6 @@ def liftGal (g : Gal(K/ℚ)) : Gal(KB/ℚ) :=
 theorem liftGal_coe (g : Gal(K/ℚ)) (x : K) :
     liftGal g x = (g x : KB) :=
   g.liftNormal_commutes KB x
-
-theorem restrictGal_trans {L : NF} (h : F ≤ K) (h' : K ≤ L)
-    [Normal ℚ F] [Normal ℚ K] (g : Gal(L/ℚ)) :
-    restrictGal h (restrictGal h' g) = restrictGal (h.trans h') g := by
-  apply AlgEquiv.ext; intro x
-  apply (incl h').injective.comp (incl h).injective
-  change incl h' (incl h _) = incl (h.trans h') _
-  rw [incl_restrictGal, incl_restrictGal]
-  rw [incl_restrictGal]; rfl
 
 theorem restrictGal_refl [Normal ℚ F] (g : Gal(F/ℚ)) :
     restrictGal (le_refl F) g = g := by

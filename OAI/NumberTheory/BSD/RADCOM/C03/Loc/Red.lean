@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Reduction
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.EnoughFlat
@@ -49,10 +50,6 @@ theorem redArr_add (e : f.Par g) :
 @[simp] theorem redArr_neg (f) :
     v.redArr h (-f) = -v.redArr h f :=
   mul_neg_arr ..
-
-theorem redArr_sub (e : f.Par g) :
-    v.redArr h (f - g) = v.redArr h f - v.redArr h g :=
-  mul_sub_arr _ e
 
 theorem redArr_comp (mid : f.tgt = g.src) :
     v.redArr h (g ⊚ f) = v.redArr h g ⊚ v.redArr h f :=
@@ -193,10 +190,6 @@ theorem redArr_step (w : W.Place) (s t) (A) :
 theorem redArr_incoming (w : W.Place) (t) (A) :
     v.redArr h (w.incoming t A) = w.incoming t (v.red h A) := by
   rw [incoming_eq, redArr_step, incoming_eq]
-
-theorem redArr_outgoing (w : W.Place) (t) (A) :
-    v.redArr h (w.outgoing t A) = w.outgoing t (v.red h A) := by
-  rw [outgoing_eq, redArr_step, outgoing_eq]
 
 /-! ## Commutation of reductions -/
 

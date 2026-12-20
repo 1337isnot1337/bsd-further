@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagT
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Places
@@ -77,19 +78,10 @@ omit [L.FractionLaws] in
 theorem const_places (p : L.Lines (fun _ => z) w) : D.Places z w :=
   D.places p (.of_forall fun _ => Coh.Map.places_id z)
 
-theorem const_specPlaces [L.CutLaws] (p : L.Specializes (fun _ => z) w) :
-    D.SpecPlaces z w :=
-  D.specPlaces p (p.left.mono fun _ hi => Coh.Map.specPlaces_id hi)
-
 theorem const_isT_red (p : L.Lines (fun _ => z) w)
     {h : ℝ} (hh : 0 ≤ h) (ha : Z.Bundle A) :
     D.IsT (p.red hh (D.blink ha)) (z.red h A) :=
   D.isT_red p (.of_forall fun _ => Coh.Map.places_id z) hh ha
-
-theorem const_isT_win (p : L.Lines (fun _ => z) w)
-    {l u : ℝ} (e : l ≤ u) (ha : Z.Bundle A) :
-    D.IsT (p.win e (D.blink ha)) (z.win l u A) :=
-  D.isT_win p (.of_forall fun _ => Coh.Map.places_id z) e ha
 
 end Const
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra

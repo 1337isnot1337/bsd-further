@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Grid
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.KerRank
@@ -151,15 +152,6 @@ theorem ker_singleton' (g) :
     ker lo hi a P I n {g} = cell lo a P I n g ⊓ hi :=
   kerSet_singleton ..
 
-theorem cell_one (i) (g : ({i} : Finset ι) → E.grid (2 ^ n)) :
-    cell lo a P {i} n g = single (a i) (P i) n (g ⟨i, by simp⟩) ⊔ lo :=
-  eq_of_forall_ge_iff fun _ => by
-    rw [cell_le_iff, sup_le_iff, and_comm]
-    refine and_congr ⟨fun h => h ⟨i, by simp⟩, fun h => ?_⟩ Iff.rfl
-    rintro ⟨j,hj⟩
-    obtain rfl := Finset.mem_singleton.mp hj
-    exact h
-
 end Raw
 
 /-- Fraction of cells selected. -/
@@ -226,16 +218,9 @@ theorem gridCell_stable (hu : FamStable lo hi I a P u) (n) :
 theorem grid_univ (n) : ker lo hi a P I n univ = lo :=
   (h.gridCell n).univ
 
-theorem grid_singleton (n g) : ker lo hi a P I n {g} = cell lo a P I n g :=
-  (h.gridCell n).singleton g
-
 theorem grid_inter (n c d) :
     ker lo hi a P I n (c ∩ d) = ker lo hi a P I n c ⊔ ker lo hi a P I n d :=
   (h.gridCell n).inter c d
-
-theorem grid_compl (n c) :
-    IsComplOn lo hi (ker lo hi a P I n c) (ker lo hi a P I n cᶜ) :=
-  (h.gridCell n).compl c
 
 theorem grid_fiber (n) (i : I) (x) :
     ker lo hi a P I n {g | g i = x} = single (a i) (P i) n x :=

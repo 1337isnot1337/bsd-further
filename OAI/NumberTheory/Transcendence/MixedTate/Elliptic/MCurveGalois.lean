@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurveTorsion
@@ -229,12 +230,6 @@ variable {σ : ℂ ≃+* ℂ}
 lemma Conjugates.infinity (h : Conjugates N σ k f g) :
     auto σ (expansion N f) = expansion N g := by
   simpa only [twist_one, cuspExp, h.left.act_one, h.right.act_one] using h.rule 1
-
-lemma Weak.conjugates_self [Weighted] (hf : Weak N k f) (hr : Over rats (expansion N f))
-    (σ : ℂ ≃+* ℂ) : Conjugates N σ k f f := by
-  obtain ⟨g, h⟩ := hf.exists_conjugate σ
-  have := hf.ext h.right ((rats_iff_auto.mp hr σ).symm.trans h.infinity)
-  subst g; exact h
 
 def Matches (N : ℕ) [NeZero N] (σ : ℂ ≃+* ℂ) (γ δ : SL(2, ℤ)) : Prop :=
   twist (cyc N σ) (red N γ) = red N δ

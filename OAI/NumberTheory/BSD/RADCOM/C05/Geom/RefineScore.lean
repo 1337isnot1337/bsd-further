@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.ChainRows
@@ -71,12 +72,6 @@ theorem simpleOn {D : Set L} (h : ∀ u, d.Edge u → u ∈ D) :
   refine ⟨hs.simple, fun t i => h _ (r.rowsFiber.edge i ?_)⟩
   rw [← WProd.cut_get, get_scoreFlag]
   exact edge_cut_flag (r.rowsFiber.anti hs i) t
-
-theorem len_scoreFlag : len (r.scoreFlag s) = ∑ u, d.mass u * s u :=
-  calc
-    _ = len (r.trF (r.scoreFlag s)) :=
-      ((r.grade_tr.len_pushF _).trans (one_mul _)).symm
-    _ = _ := by rw [hs.trF_scoreFlag, len_center]
 
 theorem size_scoreFlag_sq : size (r.scoreFlag s) ^ 2 = ∑ u, d.mass u * s u ^ 2 :=
   calc
@@ -179,11 +174,6 @@ open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 variable {L : Type*} [RankLat L] (c : FChain L)
 
 def IsTrivial : Prop := ∀ ⦃u⦄, c.Edge u → u = ⊥ ∨ u = ⊤
-
-theorem isTrivial_single : (single L).IsTrivial := by
-  rintro _ (rfl|⟨i,rfl⟩)
-  · exact .inl rfl
-  · exact .inr rfl
 
 def refineSingle : (single L).Refine c :=
   .of (fun _ => ()) monotone_const (fun _ => bot_le) (fun _ => le_top)

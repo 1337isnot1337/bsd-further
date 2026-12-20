@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Algebra.BigOperators.Group.Finset.Lemmas
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Canon
@@ -106,10 +107,6 @@ theorem sum_map_le (X Y : C.Ob) (h : ∀ i ∈ s, (f i).map U ≤ V) :
   rw [sum_apply']
   exact V.sum_mem fun i hi =>
     Y.id_mem_of_mem (h i hi ((f i).mem_map_of_mem (X.id_mem_of_mem hx)))
-
-theorem sum_map_le_sup (X Y : C.Ob) (s : Finset ι) (f : ι → C.Arr) (U : C.Cut) :
-    (X.sum Y s f).map U ≤ s.sup fun i => (f i).map U :=
-  sum_map_le X Y fun _ hi => Finset.le_sup (f := fun i => (f i).map U) hi
 
 theorem sum_comm (X Y : C.Ob) (s : Finset ι) (t : Finset κ) (a : ι → κ → C.Arr) :
     X.sum Y s (fun i => X.sum Y t fun j => a i j) =

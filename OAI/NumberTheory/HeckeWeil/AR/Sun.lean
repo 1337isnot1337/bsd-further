@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Solar
@@ -45,11 +46,6 @@ lemma IsSolar.chord_of_dist {x y : X}
   apply eq_chord
   · rw [h, ← dist_chord_left]; exact hR.dist_le ..
   · rw [h, ← dist_chord_right]; exact hR.dist_le ..
-
-lemma IsSolar.dil_unit (x : X) (t : I) :
-    R (dil t x) = chord 0 (R x) t := by
-  rw [← chord_zero_left, hR.chord_of_dist, hR.zero]
-  rw [hR.zero, dist_origin_left, dist_origin_left, hR.size]
 
 lemma IsSolar.dist_self {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (x : X) :
     dist (R (dil s x)) (R (dil t x)) = |s - t| * AR.size x := by

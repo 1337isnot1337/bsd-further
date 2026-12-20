@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Subweb
 public import Mathlib.Algebra.Order.BigOperators.Expect
@@ -160,10 +161,5 @@ lemma center_dev_stack {x : I → W A} (h : ∀ i, Center (dev (x i))) :
   rw [stack_zero]
   refine (expect_congr rfl fun i _ => coupling_dev _ 0 (h i) (by simp) _ _).trans ?_
   simp [len_stack, ← expect_mul, ← mul_expect]
-
-lemma center_stack {x : I → W A} (h : ∀ i, Center (x i)) :
-    Center (stack I x) :=
-  (center_iff_dev _).mpr ⟨center_dev_stack I (fun i => (h i).dev_center),
-    by simp [len_stack, fun i => (h i).len_zero]⟩
 
 end OAI.NumberTheory.HeckeWeil.G

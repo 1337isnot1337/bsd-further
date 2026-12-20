@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Span
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Block
@@ -98,11 +99,6 @@ lemma span_sub (ha : A.PosDefOn s) (hv : v.Cols s) (hne : v ≠ 0) (hr : r < A.s
   rw [← hb.posDefOn_sub_iff hv hne, sub_sub, ← add_smul, ha.posDefOn_sub_iff hv hne,
     add_comm, lt_sub_iff_add_lt]
 
-lemma span_sub_rat (ha : A.PosDefOn s) (hv : v.Cols s) (hne : v ≠ 0)
-    {r : ℚ} (hr : (r : ℝ) < A.span s v) :
-    (A - r • v.sq).span s v = A.span s v - r := by
-  rw [← Rat.cast_smul_eq_qsmul ℝ, ha.span_sub hv hne hr]
-
 end PosDefOn
 
 lemma span_smul (A : HMat ι) (s : Finset ι) (r : ℝ) (v : QRow ι) :
@@ -197,10 +193,6 @@ theorem restr_eq_zero (ha : A.On s) (h : Disjoint s t) :
   intro i j
   rw [restr_apply, ha.rows.eq_zero (Finset.disjoint_left.mp h.symm i.property)]
   rfl
-
-theorem restr_add_left (ha : A.On s) (h : Disjoint s t) (B : HMat ι) :
-    (A + B).restr t = B.restr t := by
-  rw [add_restr, ha.restr_eq_zero h, zero_add]
 
 theorem restr_add_right (hb : B.On t) (h : Disjoint s t) (A : HMat ι) :
     (A + B).restr s = A.restr s := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.BlockAlgebra
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
@@ -24,12 +25,6 @@ def QMat.cross (X Y : QMat ι κ) : HMat κ :=
   abel
 
 namespace QMat
-
-theorem cross_eq_herm :
-    X.cross Y = (2 : ℝ) • (X.adj * Y).herm := by
-  apply HMat.ext
-  rw [HMat.mat_cross, HMat.mat_smul, HMat.mat_herm, adj_mul, adj_adj]
-  module
 
 theorem sq_add : (X + Y).sq = X.sq + Y.sq + X.cross Y := by
   unfold cross
@@ -104,11 +99,6 @@ theorem cross_sum {α : Type*} (s : Finset α) (f : α → QMat ι κ) :
 theorem sum_cross {α : Type*} (s : Finset α) (f : α → QMat ι κ) :
     (∑ i ∈ s, f i).cross X = ∑ i ∈ s, (f i).cross X :=
   map_sum (crossLinear.flip X) _ _
-
-theorem mul_cross_mul {γ : Type} (A : QMat κ γ) :
-    (X * A).cross (Y * A) = (X.cross Y).pull A := by
-  unfold cross
-  rw [← add_mul, sq_mul, sq_mul, sq_mul, HMat.sub_pull, HMat.sub_pull]
 
 theorem cross_le : X.cross Y ≤ X.sq + Y.sq := by
   rw [← sub_nonneg, ← sq_sub]

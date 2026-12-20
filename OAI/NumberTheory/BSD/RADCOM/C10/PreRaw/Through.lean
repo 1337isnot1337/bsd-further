@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Live
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Slice
@@ -94,11 +95,6 @@ theorem eq_obj (hx : E.At a c x) (t) :
     E.obj p c t = E.obj q c t := by
   have l := h.isom k hx i t
   exact Coh.chart_isom_eq E.D ((show X = E.D.η.ob _ from l.on.src) ▸ l)
-
-theorem same_pack (hx : E.At a c x) (hc : ∀ j, (c j).IsH) (t) :
-    (E.pack p c t).Same (E.pack q c t) := by
-  have l := h.pack_isom k hx hc i t
-  exact Pack.Same.of_isom ((show X = _ from l.graph.on.src) ▸ l)
 
 theorem same_v (g) : (E.vertical p a g).Same (E.vertical q a g) := by
   have r (u) : E.Regular p a u ↔ E.Regular q a u := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthDefs
@@ -48,8 +49,6 @@ lemma clip01_mono : Monotone clip01 := fun _ _ h =>
 
 lemma clip01_nonneg (x : ℝ) : 0 ≤ clip01 x :=
   le_min (le_max_right ..) zero_le_one
-
-lemma clip01_le_one (x : ℝ) : clip01 x ≤ 1 := min_le_right ..
 
 lemma clip01_eq {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1) : clip01 x = x := by
   rw [clip01, max_eq_left hx, min_eq_left hx']

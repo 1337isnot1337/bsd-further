@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
 import OAI.NumberTheory.BSD.RADCOM.Pencil.MapAdd
@@ -198,10 +199,6 @@ theorem Lex.tensR_product (hf : F.Lex) (lf : F.Linear) (lg : G.Linear)
   ⟨hf.tensR_joint lf lg hs hd,
     by simp [hs, hd, boxDom_zero, hf.toDomain.hull_eq]⟩
 
-theorem Lex.product_constant_right (hf : F.Lex) (lf : F.Linear) (X : C.Ob) :
-    (F.tensR X).Product F (constant T X) :=
-  hf.tensR_product lf (constant_linear _ _) rfl rfl
-
 theorem IsOne.joint_right (hg : G.IsOne) (hf : F.Act) (lf : F.Linear) : F.Joint F G := by
   have h := hf.tensR_joint lf hg.toLinear hg.supp hg.dom
   rwa [hg.obj, tensR_one] at h
@@ -216,10 +213,6 @@ theorem Lex.tensL_product (hf : F.Lex) (lf : F.Linear) (lg : G.Linear)
     (F.tensL (G.obj 0)).Product G F :=
   ⟨hf.tensL_joint lf lg hs hd,
     by simp [hs, hd, zero_boxDom, hf.toDomain.hull_eq]⟩
-
-theorem Lex.product_constant_left (hf : F.Lex) (lf : F.Linear) (X : C.Ob) :
-    (F.tensL X).Product (constant T X) F :=
-  hf.tensL_product lf (constant_linear _ _) rfl rfl
 
 theorem IsOne.joint_left (hg : G.IsOne) (hf : F.Act) (lf : F.Linear) : F.Joint G F := by
   have h := hf.tensL_joint lf hg.toLinear hg.supp hg.dom

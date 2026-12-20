@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Permit
@@ -34,10 +35,6 @@ theorem changeY_fly (ho : z.Valid o) {A} (h : z.Sub s p n o) (j : z.Flies s p m 
 theorem fly_changeY (ho : z.Valid o) {A} (h : z.Flies s p n o A) (j : z.Sub s p m n) :
     (z.fly s p n o A).comp (z.changeY s p m n) = z.fly s p m o A := by
   rw [changeY, ← z.fly_mul hs hp hm hn ho h j, mul_oneL]
-
-theorem changeY_comp (ho : z.Valid o) (h : z.Sub s p m n) (j : z.Sub s p n o) :
-    (z.changeY s p n o).comp (z.changeY s p m n) = z.changeY s p m o :=
-  z.changeY_fly hs hp hm hn ho j h
 
 theorem fly_zero [FlightPage z] : z.fly s p m n 0 = 0 := by
   have h := z.flies_zero s p m n
@@ -92,10 +89,6 @@ theorem verY_zero [FlightPage z] : z.verY s p m n 0 = 0 := by
 theorem verY_add {A B} (h : z.FliesV s p m n A) (j : z.FliesV s p m n B) :
     z.verY s p m n (A+B) = z.verY s p m n A + z.verY s p m n B := by
   rw [verY, vertical_add]; exact z.fly_add hs hp hm hn h j
-
-theorem verY_neg [FlightPage z] {A} (h : z.FliesV s p m n A) :
-    z.verY s p m n (-A) = -z.verY s p m n A := by
-  rw [verY, vertical_neg]; exact z.fly_neg hs hp hm hn h
 
 theorem verY_mul (ho : z.Valid o) {A B} (h : z.FliesV s p n o A) (j : z.FliesV s p m n B) :
     z.verY s p m o (A*B) = (z.verY s p n o A).comp (z.verY s p m n B) := by

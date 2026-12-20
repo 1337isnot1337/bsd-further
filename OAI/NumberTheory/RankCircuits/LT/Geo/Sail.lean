@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Prism
@@ -135,11 +136,6 @@ theorem whirl_one (δ) : whirl σ δ 1 = δ := by simp [whirl]
 
 theorem whirl_mul (δ x y) : whirl σ δ (x*y) = whirl σ (whirl σ δ x) y := by
   simp [whirl,mul_assoc]
-
-theorem whirl_map {τ : S →+* S} (j : R →+* S) (h : ∀ x, j (σ x) = τ (j x)) (δ g) :
-    GL2.map j (whirl σ δ g) = whirl τ (GL2.map j δ) (GL2.map j g) := by
-  have : GL2.map j (GL2.map σ g) = GL2.map τ (GL2.map j g) := by ext <;> simp [h]
-  rw [whirl,whirl,map_mul,map_mul,map_inv,this]
 
 @[fun_prop]
 theorem continuous_whirl [TopologicalSpace R] [IsTopologicalRing R] (h : Continuous σ) (δ) :

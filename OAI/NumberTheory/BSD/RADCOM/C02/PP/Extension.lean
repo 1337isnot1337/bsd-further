@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Metric
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.OnForms
@@ -199,10 +200,6 @@ lemma motion_dist (e : Iso A B) (r : L.Hom M) :
   · exact continuous_fst.dist continuous_snd
   · intro P Q
     rw [motion_put, motion_put, dist_put, dist_put, Reach.d_move]
-
-lemma motion_isometry (e : Iso A B) (r : L.Hom M) :
-    Isometry (motion (E := E) e r) :=
-  Isometry.of_dist_eq (motion_dist e r)
 
 lemma motion_inf (e : Iso A B) (r : L.Hom M) :
     ∀ x y : Space E A L, motion e r (x ⊓ y) = motion e r x ⊓ motion e r y := by

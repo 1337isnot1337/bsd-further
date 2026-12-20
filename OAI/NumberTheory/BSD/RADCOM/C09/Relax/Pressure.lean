@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Slope
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Objective
@@ -125,11 +126,6 @@ theorem penalize (hp : Pens.Pass U R ps p) :
   refine ⟨c, ?_⟩
   filter_upwards [hc, h.host] with i hc hi
   exact fun x hx => (neg_le_abs _).trans (hc x (hi hx))
-
-theorem tendsto_pObj (hp : Pens.Pass U R ps p) (ht : Tendsto ts U (𝓝 t))
-    (hx : Recover U R d D xs x) :
-    Tendsto (fun i => (d i).pObj (ps i) (ts i) (xs i)) U (𝓝 (D.pObj p t x)) :=
-  (hx.lim.add (ht.mul (h.cone.tendsto_len_one hx.rep))).sub (hp.loss h.cone hx.rep)
 
 variable [∀ i, LenZero (L i)] [LenZero M]
 

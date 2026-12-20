@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.TileBasic
 
@@ -196,11 +197,6 @@ def sum (P : Form X A L) (Q : Form X B L) : Form X (A.sum B) L :=
 
 lemma mem_sum {P : Form X A L} {Q : Form X B L} {m : Model X L Z} {a} :
     a ∈ sum P Q m ↔ Mat.fst ⋄ a ∈ P m ∧ Mat.snd ⋄ a ∈ Q m := Iff.rfl
-
-lemma pair_mem_sum {P : Form X A L} {Q : Form X B L} {m : Model X L Z}
-    {a : Mat Z A} {b : Mat Z B} :
-    a.pair b ∈ sum P Q m ↔ a ∈ P m ∧ b ∈ Q m := by
-  rw [mem_sum, Mat.fst_pair, Mat.snd_pair]
 
 lemma inl_mem_sum {P : Form X A L} {Q : Form X B L} {m : Model X L Z} {a} :
     Mat.inl ⋄ a ∈ sum P Q m ↔ a ∈ P m := by simp [mem_sum]

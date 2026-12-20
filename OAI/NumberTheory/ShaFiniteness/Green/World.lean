@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.ShaFiniteness.Green.Embeddings
 public import OAI.NumberTheory.ShaFiniteness.Green.Base
@@ -19,9 +20,6 @@ variable {K L : Amb} {α : Type*}
 
 @[simp] lemma v_wact (w : World) (g : AutC) (x) : (wact w g).v x = w.v (g x) := by
   cases w <;> rfl
-
-lemma wact_mul (w : World) (g h : AutC) :
-    wact w (g*h) = wact (wact w g) h := by cases w <;> rfl
 
 @[simp] lemma wact_one (w : World) : wact w 1 = w := by cases w <;> rfl
 

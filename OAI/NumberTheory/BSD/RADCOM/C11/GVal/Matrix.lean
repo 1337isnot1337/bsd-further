@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Defs
@@ -25,11 +26,6 @@ theorem realM_zero : realM (0 : Matrix ι κ ℤ) = 0 := by ext; simp
 theorem realM_add (A B : Matrix ι κ ℤ) :
     realM (A + B) = realM A + realM B := by ext; simp
 
-theorem realM_sum {τ : Type*} (s : Finset τ) (f : τ → Matrix ι κ ℤ) :
-    realM (∑ t ∈ s, f t) = ∑ t ∈ s, realM (f t) := by
-  ext
-  simp [Matrix.sum_apply]
-
 theorem realM_det [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℤ) :
     (realM A).det = (A.det : ℝ) := by
   exact ((Int.castRingHom ℝ).map_det A).symm
@@ -51,10 +47,6 @@ def quadL (u : ι → α) : Matrix ι ι α →ₗ[α] α where
 
 @[simp] theorem quadL_apply (A : Matrix ι ι α) (u : ι → α) :
     quadL u A = quadM A u := rfl
-
-theorem quadM_sum {τ : Type*} (s : Finset τ) (f : τ → Matrix ι ι α) (u : ι → α) :
-    quadM (∑ t ∈ s, f t) u = ∑ t ∈ s, quadM (f t) u :=
-  map_sum (quadL u) f s
 
 end Quad
 

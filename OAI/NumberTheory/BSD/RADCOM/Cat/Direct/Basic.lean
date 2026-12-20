@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Cut
 public import Mathlib.Order.SupIndep
@@ -62,28 +63,12 @@ lemma sup_inf_component (h : s.SupIndep U)
     (sup_mono_fun (fun j hj => ha j (mem_of_mem_erase hj)))
   rw [hd.eq_bot, sup_bot_eq]
 
-lemma sup_inf_sub_sum (h : s.SupIndep U)
-    (ha : ∀ i ∈ s, A i ≤ U i) {t : Finset ι} (ht : t ⊆ s) :
-    s.sup A ⊓ t.sup U = t.sup A := by
-  classical
-  have ha' i hi := ha i (ht hi)
-  have hd := (h.disjoint_sup_sup sdiff_subset ht sdiff_disjoint).mono_left
-    (sup_mono_fun (fun j hj => ha j (sdiff_subset hj)))
-  rw [← union_sdiff_of_subset ht, sup_union, sup_inf_assoc_of_le _ (sup_mono_fun ha'),
-    hd.eq_bot, sup_bot_eq]
-
 lemma sup_le_sup_iff (h : s.SupIndep U)
     (ha : ∀ i ∈ s, A i ≤ U i) (hb : ∀ i ∈ s, B i ≤ U i) :
     s.sup A ≤ s.sup B ↔ ∀ i ∈ s, A i ≤ B i := by
   refine ⟨fun hh i hi => ?_, fun hh => sup_mono_fun hh⟩
   rw [← h.sup_inf_component ha hi, ← h.sup_inf_component hb hi]
   exact inf_le_inf_right _ hh
-
-lemma sup_eq_sup_iff (h : s.SupIndep U)
-    (ha : ∀ i ∈ s, A i ≤ U i) (hb : ∀ i ∈ s, B i ≤ U i) :
-    s.sup A = s.sup B ↔ ∀ i ∈ s, A i = B i := by
-  refine ⟨fun hh i hi => ?_, fun hh => sup_congr rfl hh⟩
-  rw [← h.sup_inf_component ha hi, ← h.sup_inf_component hb hi, hh]
 
 end Finset.SupIndep
 

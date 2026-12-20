@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Call
 import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Profile
@@ -37,10 +38,6 @@ theorem jointSlope_moment (x : QCol (R × Bool)) :
 
 theorem jointSlope_lower (x : QCol (R × Bool)) : (g.jointSlope x).Lower 0 :=
   (g.hinge_joint R).lower x
-
-theorem jointSlope_upper (x : QCol (R × Bool)) :
-    (g.jointSlope x).Upper (s.a * ‖x‖ ^ 2) :=
-  (g.hinge_joint R).upper x
 
 omit [Fintype D] in
 theorem quad_driver_zero (x : QCol D) :

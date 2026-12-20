@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Showpiece
@@ -12,9 +13,6 @@ set_option synthInstance.maxSize 4096
 
 theorem Playhouse.mesh (z : Playhouse) (v : View) : MeshParameters (z.raw v) :=
   ⟨le_trans (by norm_num) z.size.bound_K0.1, by trop [z.sound.facts]⟩
-
-theorem Playhouse.mesh_finish (z : Playhouse) : MeshParameters z.finish :=
-  ⟨(z.mesh .mid).large,(z.mesh .mid).low_bar⟩
 
 theorem Playhouse.rebate (z : Playhouse) (v : View) :
     letI : (z.raw v).G.Light (z.raw v).primes := (z.raw v).g_small

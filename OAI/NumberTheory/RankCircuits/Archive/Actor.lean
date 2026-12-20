@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank: sparse cardinal estimate.
 public import OAI.NumberTheory.RankCircuits.Marker.Move
@@ -30,9 +31,6 @@ def actorShift (x : r.Stroke u) : Equiv.Perm (r.Actor u) :=
 
 theorem actorShift_apply (x : r.Stroke u) (a : r.Actor u) :
     actorShift x a = (a.1, x a.1 + a.2.1, a.2.2) := rfl
-
-theorem actorShift_zero : actorShift (0 : r.Stroke u) = 1 := by
-  apply Equiv.ext; intro a; simp [actorShift_apply]
 
 theorem actorShift_add (x y : r.Stroke u) :
     actorShift (x+y) = actorShift x * actorShift y := by

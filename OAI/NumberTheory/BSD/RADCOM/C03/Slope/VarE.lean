@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Moment2
 public import Mathlib.Data.EReal.Operations
@@ -59,9 +60,6 @@ theorem VarE_eq {m : ℝ} (h : a.moment = a.mass * m) :
   · have : (a.moment2 : EReal) = ⊤ :=
       EReal.coe_ennreal_eq_top_iff.mpr (not_ne_iff.mp (mt square_iff.mpr ha))
     rw [VarE_eq_top ha, this, EReal.top_sub_coe]
-
-theorem VarE_eq_moment2 (h : a.moment = 0) : a.VarE = a.moment2 := by
-  simp [VarE, h]
 
 @[simp] theorem VarE_zero : VarE 0 = 0 := by simp [VarE]
 

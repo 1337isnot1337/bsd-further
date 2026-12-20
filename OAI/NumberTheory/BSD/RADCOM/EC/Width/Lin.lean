@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Scalar
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Coords
@@ -267,11 +268,6 @@ theorem row_sub (h : v.Integral g (fun _ => a) c) :
     E.row I a c (u-v) = E.row I a c u - E.row I a c v := by
   unfold row
   rw [E.lin_sub I h, (E.axis_additive ..).sub_comp]
-
-theorem row_nsmul (h : v.Integral g (fun _ => a) c) (n : ℕ) :
-    E.row I a c (n • v) = n • E.row I a c v := by
-  unfold row
-  rw [E.lin_nsmul I h, (E.axis_additive ..).nsmul_comp]
 
 theorem row_zsmul (h : v.Integral g (fun _ => a) c) (n : ℤ) :
     E.row I a c (n • v) = n • E.row I a c v := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Graph
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Shear
@@ -191,10 +192,6 @@ private theorem plus_aux (hf : c.Rational A B f) (hc : c.Law) (hg : c.Rational C
 theorem plus (hf : c.Rational A B f) (hc : c.Law) (hg : c.Rational C D g) :
     c.Rational (S.plus A C) (S.plus B D) (f ⊞ g) :=
   (hf.plus_aux hc hg).1
-
-theorem pole_plus_le (hf : c.Rational A B f) (hc : c.Law) (hg : c.Rational C D g) :
-    c.pole (S.plus A C) (S.plus B D) (f ⊞ g) ≤ c.pole A B f + c.pole C D g :=
-  (hf.plus_aux hc hg).2
 
 private theorem add_aux (hf : c.Rational A B f) (hc : c.Law) (hg : c.Rational A B g) :
     c.Rational A B (f + g) ∧ c.pole A B (f + g) ≤ c.pole A B f + c.pole A B g := by

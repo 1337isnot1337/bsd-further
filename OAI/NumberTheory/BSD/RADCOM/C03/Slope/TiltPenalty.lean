@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.TiltCompat
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Via
@@ -108,20 +109,6 @@ lemma penalize_right (hp : p.Nonneg) (le : ∀ i, p.tgt i ≤ (W.η.ob B).full) 
   rw [h.slope_penalize_tilt (hp.map _), hb.fullOn.slope_penalize_tilt hp,
     p.asFlags_map (Ob.via_rFlag _ _).toVia le]
   exact right ha hb rfl rfl _
-
-lemma penalize_mixed {q : Pens κ W.G.Cut}
-    (hp : p.Nonneg) (hq : q.Nonneg)
-    (le : ∀ i, p.tgt i ≤ (W.η.ob A).full) (le' : ∀ j, q.tgt j ≤ (W.η.ob B).full) :
-    ((W.D (A * B)).penalize
-      ((p.map (· * (W.η.ob B).full)).append (q.map ((W.η.ob A).full * ·)))).slope =
-      ((W.D A).penalize p).slope * ((W.D B).penalize q).slope := by
-  have h := (ha.mul hb).fullOn' (W.η.ob_mulT A B)
-  rw [h.slope_penalize_tilt ((hp.map _).append (hq.map _)),
-    ha.fullOn.slope_penalize_tilt hp, hb.fullOn.slope_penalize_tilt hq,
-    Pens.asFlags_append,
-    p.asFlags_map (Ob.via_lFlag _ _).toVia le,
-    q.asFlags_map (Ob.via_rFlag _ _).toVia le']
-  exact mixed ha hb rfl rfl _ _
 
 end Coh.TiltCompat
 end OAI.NumberTheory.BSD.RADCOM

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.ShaFiniteness.Flags.Levels
 import OAI.NumberTheory.ShaFiniteness.Flags.LevelsLaw
@@ -56,10 +57,6 @@ def scale (hc : 0 < c) : Levels where
 
 lemma scale_val (hc : 0 < c) (i : Fin (g.n+1)) :
     g.scale hc i = c * g i := rfl
-
-lemma jump_scale (hc : 0 < c) (i : Fin g.n) :
-    (g.scale hc).jump i = c * g.jump i :=
-  (mul_sub ..).symm
 
 omit [CutTheory X] [ScoreTheory X] in
 lemma Supports.scale {g} (h : Supports g x) (hc : 0 < c) :

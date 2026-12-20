@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Code
@@ -69,11 +70,6 @@ def evalTsEquiv (L : Line (mp I)) : L.sects ≃ₗ[KB] codeP L :=
 lemma sect_ext {L : Line M} {s t : M.Fn} (hs : s ∈ L.sects) (ht : t ∈ L.sects)
     (h : evalT s = evalT t) : s = t := by
   have e : (⟨s,hs⟩ : L.sects) = ⟨t,ht⟩ := evalT_injective L (Subtype.ext h)
-  exact congrArg Subtype.val e
-
-lemma sectP_ext {L : Line (mp I)} {s t : (mp I).Fn} (hs : s ∈ L.sects) (ht : t ∈ L.sects)
-    (h : evalTs s = evalTs t) : s = t := by
-  have e : (⟨s,hs⟩ : L.sects) = ⟨t,ht⟩ := evalTs_injective L (Subtype.ext h)
   exact congrArg Subtype.val e
 
 lemma code_ext {L : Line M} {d} (h : IsTwist L d)
@@ -152,14 +148,6 @@ lemma code_pencil {H L : Line M} {d} (h : IsTwist (L-H) d) (hd : 0 < d)
   obtain ⟨s,hs',rfl⟩ := mem_code.mp hs
   obtain ⟨u,hu,v,hv,rfl⟩ := sections_pencil h hd hp hq hpq hs'
   exact ⟨_,evalT_mem hu,_,evalT_mem hv,by rw [map_add, map_mul, map_mul]⟩
-
-lemma codeP_pencil {H L : Line surf} {B} (h : IsMat (L-H) B) (hd : BinPos B)
-    {p q : surf.Fn} (hp : p ∈ H.sects) (hq : q ∈ H.sects) (hpq : IsCoprime p q)
-    {s} (hs : s ∈ codeP (L+H)) :
-    ∃ u ∈ codeP L, ∃ v ∈ codeP L, evalTs p * u + evalTs q * v = s := by
-  obtain ⟨s,hs',rfl⟩ := mem_codeP.mp hs
-  obtain ⟨u,hu,v,hv,rfl⟩ := surf_pencil h hd hp hq hpq hs'
-  exact ⟨_,evalTs_mem hu,_,evalTs_mem hv,by rw [map_add, map_mul, map_mul]⟩
 
 lemma code_boost {L : Line M} {d} (h : IsTwist L d) (hd : 2 ≤ d) (S : Finset Γ) :
     ∃ D : Finset Γ, (D.card : ℤ) = d ∧ Disjoint D S ∧

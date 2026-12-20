@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Direct.Step
@@ -61,10 +62,5 @@ variable [LinearOrder ι]
 
 lemma simpleOn_grF {x} (hx : SimpleOn D x) : SimpleOn D (b.grF x) :=
   hx.push b.grade_grade.toPush fun _ => b.grade_mem hD hb
-
-lemma simpleOn_step (s) {T : F L → F L} (hT : ∀ x, SimpleOn D x → SimpleOn D (T x))
-    {x} (hx : SimpleOn D x) : SimpleOn D (b.step s T x) := by
-  have hx' := b.simpleOn_add hD hb hx s
-  exact b.simpleOn_add hD hb (b.simpleOn_grF hD hb (hx'.chord (hT _ hx') hD.toIsSublattice _)) _
 
 end OAI.NumberTheory.ShaFiniteness.Blocks

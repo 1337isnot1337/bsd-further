@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Skeleton.Thread
 import OAI.NumberTheory.BSD.RADCOM.C06.Loop.Transport
@@ -26,8 +27,6 @@ lemma turn_sq : (turn x).sq = x.sq := by
   rw [QMat.adj_mul,QMat.adj_scalar,QMat.mul_assoc, ← QMat.mul_assoc _ _ x,
     ← QMat.scalar_mul]
   simp
-
-lemma ux_turn : ux (turn x) = ux x := by rw [ux,turn_sq]; rfl
 
 lemma bra_turn : bra (turn x) y = -bra x (turn y) := by
   unfold turn; rw [bra_slide,star_qi]; simp

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Dimension
@@ -357,10 +358,6 @@ theorem disjoint_rowSpace_iff :
     Disjoint A.rowSpace B.rowSpace ↔ ∀ v : QRow κ, v.RowLE A → v.RowLE B → v = 0 := by
   simp only [rowLE_iff_mem, Submodule.disjoint_def]
 
-theorem eq_zero_of_disjoint_rowSpace {X : QMat δ κ} (h : Disjoint A.rowSpace B.rowSpace)
-    (ha : X.RowLE A) (hb : X.RowLE B) : X = 0 :=
-  rowSpace_eq_bot.mp (le_bot_iff.mp (h ha.space_le hb.space_le))
-
 theorem disjoint_rowSpace_iff_split :
     Disjoint A.rowSpace B.rowSpace ↔ ∃ T : QMat κ κ, A * T = A ∧ B * T = 0 := by
   constructor
@@ -442,10 +439,6 @@ theorem rowLE_hcat {X : QMat δ (ι ⊕ η)} (h : Disjoint A.colSpace B.colSpace
 theorem disjoint_colSpace_iff :
     Disjoint A.colSpace B.colSpace ↔ ∀ v : QCol κ, v.ColLE A → v.ColLE B → v = 0 := by
   simp only [colLE_iff_mem, Submodule.disjoint_def]
-
-theorem eq_zero_of_disjoint_colSpace {X : QMat κ δ} (h : Disjoint A.colSpace B.colSpace)
-    (ha : X.ColLE A) (hb : X.ColLE B) : X = 0 :=
-  colSpace_eq_bot.mp (le_bot_iff.mp (h ha.space_le hb.space_le))
 
 theorem disjoint_colSpace_iff_split :
     Disjoint A.colSpace B.colSpace ↔ ∃ T : QMat κ κ, T * A = A ∧ T * B = 0 := by

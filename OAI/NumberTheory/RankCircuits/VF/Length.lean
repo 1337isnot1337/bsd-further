@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Expense
@@ -44,12 +45,6 @@ theorem send_length {U} (h : z.main.Stable r.slot pin U) :
         (HitSide.lo.reads_of_good (by trop only [r.low.good]) r.slot_good)
         (pool_logs z r.low) h
   trop only [e,pool_error_tiny z r.low]
-
-theorem volume_unit :
-    (z.main.X r.slot).volumeUnit = z.main.G.res r.slot.mu := by
-  cases a
-  · exact (z.poolCross r.low).low_unit
-  · exact (z.poolCross r.low).high_unit
 
 theorem base_tiny :
     r.base / (z.Pool r.s).unit =ₐ[z.main.G.res brisk.v] 0 := by

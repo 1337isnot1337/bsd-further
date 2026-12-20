@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.RankDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Exact
@@ -126,9 +127,6 @@ lemma cell [C.Ab] (X Y) : (F.cell X Y).IsLocal ℓ := fun u hu => (hl hu).cell (
 lemma cut (hx : F.Stable X) (hu : u ∈ F.dom) : ℓ.Local (X u) :=
   (hl hu).of_le (hx.le hu)
 
-lemma cut_nonneg (hx : F.Stable X) (hu : u ∈ F.dom) : 0 ≤ ℓ (X u) :=
-  ℓ.nonneg (hl.cut hx hu)
-
 lemma cut_le (hx : F.Stable X) (hu : u ∈ F.dom) : ℓ (X u) ≤ ℓ.obj (F.obj u) :=
   ℓ.mono (hl hu) (hx.le hu)
 
@@ -180,12 +178,6 @@ lemma LexCut.gap_mono [C.Ab] (hx : F.LexCut X) (hy : F.Stable Y)
   dsimp
   rw [← hl.cell_gap hy hu, ← hl.cell_gap hy hv]
   exact (hx.cell hy hf).rank_mono (hl.cell X Y) hu hv huv
-
-lemma LexCut.distance_mono [C.Ab] (hx : F.LexCut X) (hy : F.LexCut Y)
-    (hf : F.Separated) (hl : F.IsLocal ℓ) :
-    MonotoneOn (fun u => ℓ.d1 (X u) (Y u)) F.dom :=
-  fun _ hu _ hv huv => add_le_add (hy.gap_mono hx.toStable hf hl hu hv huv)
-    (hx.gap_mono hy.toStable hf hl hu hv huv)
 
 end Monotone
 

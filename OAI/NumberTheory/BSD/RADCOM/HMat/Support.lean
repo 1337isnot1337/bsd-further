@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Entries
@@ -177,19 +178,9 @@ theorem On.pull_diagId (ha : A.On s) : A.pull (.diagId s) = A := by
   apply ext
   rw [mat_pull, QMat.adj_diagId, ha.rows.diagId_mul, ha.cols.mul_diagId]
 
-theorem pull_diagId_eq_self : A.pull (.diagId s) = A ↔ A.On s :=
-  ⟨fun h => h ▸ on_pull_diagId A s, On.pull_diagId⟩
-
 @[simp] theorem pull_diagId_self (A : HMat ι) (s : Finset ι) :
     (A.pull (.diagId s)).pull (.diagId s) = A.pull (.diagId s) :=
   (on_pull_diagId A s).pull_diagId
-
-theorem norm_pull_diagId_le (A : HMat ι) (s : Finset ι) :
-    ‖A.pull (.diagId s)‖ ≤ ‖A‖ := by
-  have h : ‖A.pull (.diagId s)‖^2 ≤ ‖A‖ * ‖A.pull (.diagId s)‖ := by
-    rw [← real_inner_self_eq_norm_sq, inner_pull, ← pull_adj, QMat.adj_diagId, pull_diagId_self]
-    exact real_inner_le_norm _ _
-  nlinarith [norm_nonneg A]
 
 end Projection
 
@@ -279,9 +270,6 @@ theorem restr_mono (s : Finset ι) : Monotone (fun A => restr A s) :=
 
 theorem restr_nonneg (h : 0 ≤ A) (s : Finset ι) : 0 ≤ A.restr s :=
   select_nonneg h _
-
-theorem norm_restr_le (A : HMat ι) (s : Finset ι) : ‖A.restr s‖ ≤ ‖A‖ :=
-  norm_select_le _ Subtype.val_injective
 
 @[simp] theorem pull_pick_restr (A : HMat s) : (A.pull (.pick s)).restr s = A :=
   pull_push_eq _ (QMat.pick_mul_adj s)

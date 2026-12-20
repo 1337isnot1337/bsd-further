@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.WeakLimit.Defs
 public import Mathlib.MeasureTheory.Measure.Portmanteau
@@ -196,17 +197,6 @@ lemma integral_bcf [OpensMeasurableSpace α] (h : WeakLimit l μ ν) (f : α →
   have hm := (h.congr he).tendsto (n := ⟨ν,h.finite⟩)
   refine (FiniteMeasure.tendsto_iff_forall_integral_tendsto.mp hm f).congr' ?_
   exact he.symm.mono fun _ eq ↦ by dsimp only at eq ⊢; rw [eq]
-
-lemma of_integral_bcf [PseudoMetrizableSpace α] [BorelSpace α] [IsFiniteMeasure ν]
-    (hfin : ∀ᶠ i in l, IsFiniteMeasure (μ i))
-    (hint : ∀ f : α →ᵇ ℝ,
-      Tendsto (fun i ↦ ∫ x, f x ∂(μ i)) l (𝓝 (∫ x, f x ∂ν))) :
-    WeakLimit l μ ν := by
-  obtain ⟨m,he⟩ := exists_finiteMeasure hfin
-  refine (of_finiteMeasure (m := m) (n := ⟨ν,inferInstance⟩) ?_).congr he.symm
-  refine FiniteMeasure.tendsto_iff_forall_integral_tendsto.mpr fun f ↦
-    (hint f).congr' (he.mono fun _ eq ↦ ?_)
-  rw [eq]
 
 lemma integral_compact [OpensMeasurableSpace α] [CompactSpace α]
     (h : WeakLimit l μ ν) {f : α → ℝ} (hf : Continuous f) :

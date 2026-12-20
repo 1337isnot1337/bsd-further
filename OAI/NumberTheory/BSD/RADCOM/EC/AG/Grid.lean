@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Bundle
@@ -124,16 +125,6 @@ lemma Space.exists_lift_grid (g : Grid R S) (x : ∀ i, X (R i)) :
   choose y hy using this
   exact ⟨j, _, Subtype.val, d, y, e, (funext hy).symm⟩
 
-lemma Space.natural_of_cover (f : ∀ {T}, X T → Y T) (F : ∀ j, W j ⟶ Y)
-    (h : ∀ j {T} (y : W j T), f (u j y) = F j y)
-    (g : Grid R S) (x : ∀ i, X (R i)) :
-    f (X.map g x) = Y.map g (fun i => f (x i)) := by
-  obtain ⟨j,k,a,d,y,rfl,e⟩ := exists_lift_grid u cov g x
-  rw [map_pre, map_pre, e, ← (u j).natural, h, (F j).natural]
-  congr 1
-  funext i
-  exact (h j (y i)).symm.trans (congrArg f (congrFun e i).symm)
-
 variable {n : Type} [Fintype n] [DecidableEq n] {V : Bundle X m} {P : Bundle X n}
 
 lemma Bundle.mem_hom_of_family {f : Matrix n m X.Fn}
@@ -170,12 +161,6 @@ lemma Bundle.mem_hom_of_surjective (u : Y ⟶ X)
   Bundle.mem_hom_of_family (W := fun _ : Unit => Y) (fun _ => u)
     (fun T x => ⟨(), h T x⟩) (fun _ => hf)
 
-lemma Line.mem_sects_of_surjective (u : Y ⟶ X)
-    (h : ∀ T, Function.Surjective (u (R := T)))
-    (hs : u.comap s ∈ (L.pull u).sects) : s ∈ L.sects :=
-  Line.mem_sects_of_family (W := fun _ : Unit => Y) (fun _ => u)
-    (fun T x => ⟨(), h T x⟩) (fun _ => hs)
-
 variable {J : Type*} (U : J → X.Sub)
   (cov : ∀ ⦃T⦄ (x : X T), ∃ j, U j x)
 include cov
@@ -210,8 +195,6 @@ def image (u : Y ⟶ X) : X.Sub where
   map_mem g _ h := by
     choose y e using h
     exact ⟨Y.map g y, (u.natural g y).trans (congrArg _ (funext e))⟩
-
-lemma image_apply (u : Y ⟶ X) {T} (x : X T) : image u x ↔ ∃ y, u y = x := Iff.rfl
 
 /-- Equalizer. -/
 def equalizer (u v : X ⟶ Y) : X.Sub where

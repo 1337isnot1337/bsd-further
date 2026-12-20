@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Spread
@@ -105,9 +106,6 @@ theorem ll_avg_noise {E : Type*} [NormedAddCommGroup E] [LocallyCompactSpace E]
 
 @[expose] def family (U : S.Tpl) (X : HMat S.I) : ℝ :=
   S.avg (fun ω => U.rk (X + S.noise ω))
-
-theorem family_base (U : S.Tpl) (Z : HMat D) :
-    S.family U (S.base Z) = S.ρ Z U := rfl
 
 variable [s.PPLL]
 

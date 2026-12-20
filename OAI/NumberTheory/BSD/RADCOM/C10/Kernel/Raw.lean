@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.OfSky
@@ -174,9 +175,6 @@ namespace Atom
 variable {I I' : Type} [Finite I] [Finite I']
 
 lemma asks_apply (A : Atom I) (i k) : A.asks i k = ((A.ind k).ask i).q := rfl
-
-lemma asks_withPins (A : Atom I) (P : Pins I) (t : P.J ↪ Shade) :
-    (A.withPins P t).asks = A.asks := rfl
 
 lemma asks_map (A : Atom I) (f : I ↪ I') :
     (A.map f).asks = (QMat.select f).adj * A.asks := by

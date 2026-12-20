@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cover
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
@@ -295,10 +296,6 @@ theorem Lex.ex_of_grid [C.Reg] (hf : F.Lex)
     exact (hi.left ed.symm.subset).ex_congr hg rfl ed.symm
   · have h : F.dom = ∅ := by rw [← hd, Set.not_nonempty_iff_eq_empty.mp hn, hull_empty]
     exact { hf with epi := fun hu => by rw [h] at hu; exact hu.elim }
-
-theorem Lex.ex_over_hull [C.Reg] (hf : F.Lex)
-    (he : (F.over D).RawEx) (hd : D ⊆ F.dom) : (F.over (hull F.supp D)).Ex :=
-  (hf.over (hf.hull_subset hd) he.hull).ex_of_grid he rfl
 
 /-- Uniqueness of extension. -/
 theorem Hom.eqOn_extend (ha : F.Hom G a)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Leaf.RV
@@ -154,8 +155,6 @@ variable [Finite P] [Nonempty P] (K L : P → Prob A)
 @[simp] theorem TV_self : TV K K = 0 := by
   simp [TV]
 
-theorem TV_le_one : TV K L ≤ 1 := (unif P).avg_le fun _ => Prob.tv_le_one ..
-
 variable [Finite A]
 
 theorem TV_nonneg : 0 ≤ TV K L := (unif P).le_avg fun _ => Prob.tv_nonneg ..
@@ -170,12 +169,6 @@ theorem TV_triangle (R : P → Prob A) : TV K R ≤ TV K L + TV L R := by
 theorem TV_map (f : P → A → B) :
     TV (fun p => (K p).map (f p)) (fun p => (L p).map (f p)) ≤ TV K L :=
   (unif P).avg_mono fun _ => Prob.tv_map ..
-
-theorem TV_prod [Finite B] (R T : P → Prob B) :
-    TV (fun p => (K p).prod (R p)) (fun p => (L p).prod (T p)) ≤ TV K L + TV R T := by
-  unfold TV
-  rw [← Prob.avg_add]
-  exact (unif P).avg_mono fun _ => Prob.tv_prod ..
 
 end
 

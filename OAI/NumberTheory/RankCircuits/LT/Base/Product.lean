@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Scale
 public import OAI.NumberTheory.RankCircuits.LT.Base.Boxes
@@ -88,25 +89,6 @@ lemma mass_near_one :
   simp only [div_self', Units.val_one, one_apply, B.mass_one, one_mul] at l
   refine l.congr' ((h.eventually mass_near_one).mono fun y e => ?_)
   rw [← e, ← mass_mul, div_mul_cancel]
-
-lemma mass_places (x : (Ade K)ˣ) :
-    mass x = ∏ᶠ v : Place K, v.spot.mass (v.read x.val) := by
-  have hp : ∀ᶠ r in cofinite, ∀ v : Spot K r, v.mass (v.place.read x.val) = 1 :=
-    cofinite_row.mpr ((cofinite_row.mp (lateU x)).mono fun p h v => by
-      have he : ‖v.place.read x.val‖ = 1 := Spot.intU_iff.mp (B.intU_iff.mp h v)
-      simp [Spot.mass, he])
-  have hc := eventually_cofinite.mp hp
-  obtain ⟨s,e,hs⟩ := ((mass_head x).and (eventually_ge_atTop hc.toFinset)).exists
-  let t := s.sigma (fun r => Finset.univ (α:=Spot K r))
-  let f (y : Σ r, Spot K r) := y.2.place
-  have inj : Function.Injective f := Function.LeftInverse.injective
-    (g:=fun v => ⟨v.row,v.spot⟩) (fun _ => rfl)
-  rw [e, finprod_eq_prod_of_mulSupport_subset _ (s:=t.image f), Finset.prod_image inj.injOn]
-  · rw [Finset.prod_sigma]
-    exact Finset.prod_congr rfl fun _ _ => B.mass_spots _
-  · intro v hv
-    have : v.row ∈ s := hs (hc.mem_toFinset.mpr fun h => hv (h v.spot))
-    exact Finset.mem_image.mpr ⟨⟨v.row,v.spot⟩, Finset.mem_sigma.mpr ⟨this,Finset.mem_univ _⟩,rfl⟩
 
 private lemma prime_pf (p : Nat.Primes) :
     ∀ᶠ s : Finset Row in atTop, ∏ r ∈ s, ‖(p.val : Ground r)‖ = 1 := by

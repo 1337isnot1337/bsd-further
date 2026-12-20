@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Algebra
 public import OAI.NumberTheory.BSD.RADCOM.ST.QField
@@ -137,10 +138,6 @@ def ofRat [Finite κ] (A : Matrix ι κ ℚ) : QMat ι κ :=
     ofRat (1 : Matrix ι ι ℚ) = 1 :=
   ofMap_one _
 
-theorem ofRat_mul [Fintype κ] [Finite γ] (A : Matrix ι κ ℚ) (B : Matrix κ γ ℚ) :
-    ofRat (A * B) = ofRat A * ofRat B :=
-  ofMap_mul _ _ _
-
 variable [Finite κ]
 
 @[simp] theorem ofRat_apply (A : Matrix ι κ ℚ) (i j) :
@@ -245,10 +242,6 @@ def ofComplex [Finite κ] (A : Matrix ι κ ℂ) : QMat ι κ :=
     ofComplex (1 : Matrix ι ι ℂ) = 1 :=
   ofMap_one _
 
-theorem ofComplex_mul [Fintype κ] [Finite γ] (A : Matrix ι κ ℂ) (B : Matrix κ γ ℂ) :
-    ofComplex (A * B) = ofComplex A * ofComplex B :=
-  ofMap_mul _ _ _
-
 variable [Finite κ]
 
 @[simp] theorem ofComplex_apply (A : Matrix ι κ ℂ) (i j) :
@@ -302,10 +295,6 @@ theorem ofReal_map_rat (A : Matrix ι κ ℚ) :
 theorem ofReal_map_int (A : Matrix ι κ ℤ) :
     ofReal (A.map (↑)) = ofInt A :=
   ext fun i j => map_intCast (algebraMap ℝ ℍ) (A i j)
-
-theorem ofRat_map_int (A : Matrix ι κ ℤ) :
-    ofRat (A.map (↑)) = ofInt A :=
-  ext fun i j => map_intCast (Rat.castHom ℍ) (A i j)
 
 @[simp] theorem ofReal_smul (r : ℝ) (A : Matrix ι κ ℝ) :
     ofReal (r • A) = r • ofReal A :=

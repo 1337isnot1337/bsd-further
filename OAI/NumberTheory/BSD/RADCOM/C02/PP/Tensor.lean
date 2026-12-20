@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Form
 
@@ -236,9 +237,6 @@ lemma im_ten_atom (f : Mat A C) (P : Form X A L) (y : X B M) :
 
 lemma ten_inf (P : Form X A L) (Q Q' : Form X B M) :
     ten P (Q ⊓ Q') = ten P Q ⊓ ten P Q' := rfl
-
-lemma inf_ten_atom (P P' : Form X A L) (y : X B M) :
-    ten (P ⊓ P') (atom y) = ten P (atom y) ⊓ ten P' (atom y) := rfl
 
 lemma ten_sup (P : Form X A L) (Q Q' : Form X B M) :
     ten P (Q ⊔ Q') = ten P Q ⊔ ten P Q' := by

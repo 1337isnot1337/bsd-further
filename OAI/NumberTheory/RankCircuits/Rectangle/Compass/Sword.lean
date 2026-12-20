@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: fair boat, sparse, mass scaling -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Compass.True
@@ -35,12 +36,6 @@ lemma marks_fishtail (q) :
       (z.stern (p := p) s .sep ⊔ z.ghost (z.notch s q)) := by
   have m := (z.plot_clipHull hp hs z.valid_sep (z.notch_le s q)).ker
   rwa [Rod.one_pull,stern,← z.berth_pad (z.notch_le s q),Wind.sup,z.ghost_wind] at m
-
-lemma true_tail (q) :
-    (z.trueGlass s p f l k).hom.image (z.fishtail s p q) = z.fishtail s p q :=
-  z.fix_true f l k hp hs (z.marks_fishtail hp hs q) le_sup_left
-    (((z.plot_trueGlass f l k hp hs).low.to le_sup_left).sup
-      ((z.ghost_sends ..).to le_sup_right))
 
 lemma raise_tail {r : z.Pen p} {g : (z.hull s p .sep).obj.End} (c : z.Cruise g r)
     {a b} (d : r.Sends (z.ghost (z.notch s a)) (z.ghost (z.notch s b))) :

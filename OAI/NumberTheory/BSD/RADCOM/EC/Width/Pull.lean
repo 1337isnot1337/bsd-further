@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pic
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Rename
@@ -76,11 +77,6 @@ theorem widthPull_mem (h : W.Doubled I.isSome c) (hb : B.Integral I.isSome c d)
     {s} (hs : s ∈ (E.width I c W).sects) :
     E.widthPull I c d W B s ∈ (E.width I d (W.pull B)).sects :=
   (E.ready_lin I h hb).cpull_mem hs
-
-theorem widthPullN_mem (h : W.Standard g c)
-    {s} (hs : s ∈ (E.width I c W).sects) (n : ℕ) :
-    E.widthPullN I c W n s ∈ (E.width I c ((n ^ 2) • W)).sects :=
-  (E.ready_width_nsmul I h n).cpull_mem hs
 
 theorem widthPull_mul [(E.powX A d).ProperConnected]
     (h : W.Doubled I.isSome c) (k : V.Doubled I.isSome c) (hb : B.Integral I.isSome c d)

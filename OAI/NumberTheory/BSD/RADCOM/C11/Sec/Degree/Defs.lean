@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Defs
@@ -24,8 +25,6 @@ lemma cost_quad (x : I → ℤ) : (A.cost i).quad (fun j ↦ x j) = A.width i x 
 
 def costHom (i : Λ) : Atlas I Λ →+ (1 : Beta).Form I :=
   (1 : Beta).form.toLinearMap.toAddMonoidHom.comp (lHom i)
-
-lemma costHom_apply : costHom i A = A.cost i := rfl
 
 @[simp] lemma zero_cost : (0 : Atlas I Λ).cost i = 0 :=
   map_zero (costHom (I := I) i)

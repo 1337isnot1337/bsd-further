@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Column
@@ -115,12 +116,6 @@ lemma label_commutes {M : ∀ i, Label (s.part i).End β}
   rw [s.proj_label M]
   exact ((s.label_diag L fun i => (h i).intertwines_proj F).comm E).symm
 
-lemma label_box {U} (h : ∀ i, (L i).Stable (U i)) :
-    (s.label L).Stable (s.box U) := by
-  refine ⟨s.box_le_full _, fun E => ?_⟩
-  rw [s.proj_label, s.map_diag_box s (fun i => (L i).on_proj E)]
-  exact s.box_mono (fun i => (h i).map_le E)
-
 end
 
 lemma law_label [Fintype ι] (s : C.Stack ι) (L : ∀ i, Label (s.part i).End α) :
@@ -193,9 +188,6 @@ variable (A : X.Col)
 
 lemma column_inc (i) : L.Intertwines (L.column A) (A.inc i) :=
   (A.stack.label_inc (fun _ => L.rehost _) i).congr_same (L.rehost_same (A.part i).symm) (.refl _)
-
-lemma column_pr (i) : (L.column A).Intertwines L (A.pr i) :=
-  (A.stack.label_pr (fun _ => L.rehost _) i).congr_same (.refl _) (L.rehost_same (A.part i).symm)
 
 lemma column_eq {M : Label A.total.End α}
     (h : ∀ i, L.Intertwines M (A.inc i)) : L.column A = M :=

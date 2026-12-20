@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Line
@@ -77,10 +78,6 @@ def extendPic (X : Space A) (φ : A →+* B) : X.Pic →+ (X.base φ).Pic :=
     (g ≫ f).pic x = g.pic (f.pic x) :=
   Pic.induction x (fun _ => rfl)
 
-lemma extendPic_comp (φ : A →+* B) (ψ : B →+* C) (x : X.Pic) :
-    X.extendPic (ψ.comp φ) x = (X.base φ).extendPic ψ (X.extendPic φ x) :=
-  Pic.induction x (fun _ => rfl)
-
 lemma extendPic_pull (φ : A →+* B) (f : Y ⟶ X) (x : X.Pic) :
     Y.extendPic φ (f.pic x) = (f.base φ).pic (X.extendPic φ x) :=
   Pic.induction x (fun _ => rfl)
@@ -132,10 +129,6 @@ def Γequiv (hs : s ∈ (M-L).sects) (u : IsUnit s) : L.sects ≃ₗ[A] M.sects 
     exact inv_mem hs))
     (LinearMap.ext fun t => Subtype.ext (Units.mul_inv_cancel_left u.unit t.val))
     (LinearMap.ext fun t => Subtype.ext (Units.inv_mul_cancel_left u.unit t.val))
-
-lemma nonempty_equiv (h : L.pic = M.pic) : Nonempty (L.sects ≃ₗ[A] M.sects) := by
-  obtain ⟨_,hs,u⟩ := pic_eq.mp h
-  exact ⟨Γequiv hs u⟩
 
 def Γmul (L M : Line X) : L.sects →ₗ[A] M.sects →ₗ[A] (L+M).sects where
   toFun s := Γmap (s := s.val) (by rw [add_sub_cancel_right]; exact s.property)

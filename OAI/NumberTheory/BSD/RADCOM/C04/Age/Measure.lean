@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Age.Defs
@@ -55,21 +56,10 @@ lemma law_restrict_u (he : A.band = B.band) (h : A.h ≤ B.h) (a : ι → ℝ) :
   filter_upwards [ae_rectangle B a, ae_u_ne B a A.h] with r hr hne
   exact propext ⟨fun hu => ⟨hr.1, hr.2.1.1, le_of_lt hu⟩, fun hu => hu.2.2.lt_of_ne hne⟩
 
-lemma law_restrict_x (hh : A.h = B.h) (h : A.band ≤ B.band) (a : ι → ℝ) :
-    (law B a).restrict {r | r.x ∈ A.oc} = law A a := by
-  rw [← law_restrict (show A ≤ B from ⟨h, hh.le⟩), hh]
-  refine Measure.restrict_congr_set ?_
-  filter_upwards [ae_rectangle B a] with r hr
-  exact propext ⟨fun hx => ⟨hx, hr.2.1⟩, And.left⟩
-
 lemma law_real_u (he : A.band = B.band) (h : A.h ≤ B.h) (ha : ∀ i, 0 < a i) :
     (law B a).real {r | r.u < A.h} = A.mass := by
   rw [← law_real_univ A ha, ← law_restrict_u he h]
   simp [Measure.real]
-
-lemma law_mono (h : A ≤ B) (a : ι → ℝ) : law A a ≤ law B a := by
-  rw [← law_restrict h]
-  exact Measure.restrict_le_self
 
 lemma law_real (B : Box) (a : ι → ℝ) (X T : Set ℝ) (Y : ι → Set ℝ) :
     (law B a).real {r | r.x ∈ X ∧ r.u ∈ T ∧ ∀ i, r.y i ∈ Y i} =

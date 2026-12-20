@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Lift
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Ext
@@ -109,9 +110,6 @@ instance : F.inverse.IsEquiv := inferInstanceAs F.inverseData.lift.IsEquiv
   | single X U u =>
     rwₒ [← F.cut_inj (F.dom_all X), cut_inverse]
   | sup _ _ h k => rw [cut_sup, cut_sup, h, k]
-
-theorem cut_bijective : Function.Bijective F.cut :=
-  ⟨Function.LeftInverse.injective F.inverse_cut, fun _ => ⟨_, F.cut_inverse _⟩⟩
 
 instance [C.Reg] [D.Reg] [F.StrictSub] : F.inverse.StrictSub where
   incl _ _ _ _ _ :=

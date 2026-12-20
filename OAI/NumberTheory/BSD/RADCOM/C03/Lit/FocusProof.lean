@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Focus
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Here
@@ -158,11 +159,6 @@ lemma len_im_project (a : (W.place r).Local A) (h : ω.focus ∉ S) :
   subst v
   exact le_antisymm (le_of_not_gt fun p => h (hv S a p))
     (ω.len.nonneg ((ω.local_full a).of_le (by wt)))
-
-lemma len_ker_project (a : (W.place r).Local A) (h : ω.focus ∈ S) :
-    ω.len (W.project S A).ker = 0 := by
-  rw [W.ker_project S a]
-  exact ω.len_im_project a (by simpa)
 
 lemma len_im_project_of_mem (a : (W.place r).Local A) (h : ω.focus ∈ S) :
     ω.len (W.project S A).im = ω.len.obj A := by

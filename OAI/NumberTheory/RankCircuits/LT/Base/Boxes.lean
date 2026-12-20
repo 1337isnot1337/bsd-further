@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Units
 
@@ -108,19 +109,11 @@ variable {K : Type} [Field K] [NumberField K]
 lemma rip : Rip (fun r x => get (K:=K) r x) (fun r => B.int K r) :=
   fun {_ _ _ _} => tendsto
 
-lemma rip_place : Rip (fun v : Place K => ⇑v.read) (fun v => v.int) :=
-  fun {_ _ _ _} => tendsto_place
-
 lemma ripU : Rip (fun r => ⇑(getU (K:=K) r)) (fun r => B.intU K r) :=
   fun {_ _ _ _} => tendstoU
 
 lemma ripU_place : Rip (fun v : Place K => ⇑v.readU) (fun v => v.intU) :=
   fun {_ _ _ _} => tendstoU_place
-
-lemma compactU_box (s : ∀ r, Set (B K r)ˣ) (hs : ∀ r, IsCompact (s r))
-    (he : ∀ᶠ r in cofinite, s r ⊆ B.intU K r) :
-    IsCompact {x | ∀ r, getU r x ∈ s r} :=
-  ripU.compact_box mkU s hs he
 
 lemma nhdsU {x : (Ade K)ˣ} {s : Set (Ade K)ˣ} :
     s ∈ 𝓝 x ↔ ∃ u : ∀ r, Set (B K r)ˣ,

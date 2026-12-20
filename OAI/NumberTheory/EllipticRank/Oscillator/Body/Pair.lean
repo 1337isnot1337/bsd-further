@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Clay.Quarry
 
@@ -84,8 +85,6 @@ def Warm (X : Source E ⟶ᵢ B) (r : V.Pt) : Prop :=
 
 theorem warm_pos (X : Source E ⟶ᵢ B) (x : WideArrow X) :
     q.Warm X (q.pos X) := fun _ h => h _ _ (.refl _) x
-
-theorem warm_zero (X : Source E ⟶ᵢ B) : q.Warm X 0 := fun _ _ => by simp
 
 variable {q} {X : Source E ⟶ᵢ B} {Y : Source E ⟶ᵢ C} {r s : V.Pt}
 

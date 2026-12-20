@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank: cast interface.
 public import OAI.NumberTheory.RankCircuits.Tunnel.Printer
@@ -99,17 +100,8 @@ def shadowMT (h : IPred Bit) := z.enact (z.shadowCast h)
 @[legal] theorem legal_shadowMT : Legal z.shadowMT := by
   unfold shadowMT; legal
 
-theorem box_shadowMT (h : IPred Bit) : (z.shadowMT h).box visor :=
-  z.box_enact_one _
-
 @[simp] theorem shadowCast_apply (h : IPred Bit) (a) :
     z.shadowCast h a = z.penShadow h (ifst a) (seen a) := by standardize; rfl
-
-theorem penShadow_eq {p}
-    (bin : Binned p)
-    (h : IPred Bit) (b : Tile) (ω) :
-    z.penShadow h b (hitEar p ω) = z.penShadow h b ω :=
-  Printer.mask_eq bin h b ω
 
 @[internal] def penSeed (b : Tile) : Ear z.E ⟶ᵢ z.Ink :=
   Printer.ignition b
@@ -136,10 +128,6 @@ variable {X : Packet z.E ⟶ᵢ B} {Y : Packet z.E ⟶ᵢ C}
 theorem ray_congr (h : hSame X Y) : z.ray X = z.ray Y := by
   unfold ray; apply congrArg; apply arr_ext
   intro a; rw [rayCast_apply,rayCast_apply,penRay,penRay,strokesheet_same h]
-
-theorem back_congr (h : hSame X Y) : z.back X = z.back Y := by
-  unfold back; apply congrArg; apply arr_ext
-  intro a; rw [backCast_apply,backCast_apply,penBack,penBack,strokesheet_same h]
 
 /-- Two tables (indexed by Ear) agree in RMS through pressS. -/
 def Hum (f g : Ear z.E → z.Ink) :=

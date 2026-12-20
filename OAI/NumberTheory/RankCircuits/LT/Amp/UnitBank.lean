@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Base.Units
@@ -62,13 +63,6 @@ abbrev spotU (K : Type) [Field K] [NumberField K] (r : Row) :
   tendsto' := by
     intro α l f g
     rw [tendstoU]; simp
-
-lemma ballU_iff {x : (B K r)ˣ} :
-    x ∈ ballU K r ↔ ∀ v : Spot K r, v.readU x ∈ v.ballU := by
-  cases r
-  · simp only [ballU_none, Spot.ballU_none, Subgroup.mem_bot]
-    exact ⟨by rintro rfl; simp, fun h => (spotU K none).ext fun v => by rw [map_one]; exact h v⟩
-  simp only [ballU_some, Spot.ballU_some, intU_iff]
 
 lemma ballU_late : ∀ᶠ r in cofinite, ballU K r = intU K r :=
   cofinite_row.mpr (Eventually.of_forall fun _ => ballU_some)

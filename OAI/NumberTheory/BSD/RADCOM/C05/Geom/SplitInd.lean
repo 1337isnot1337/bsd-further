@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackSign
@@ -69,9 +70,6 @@ theorem map_diagInd_compl_le (u : U ≤ s.total.full) (uv : U ≤ V)
 structure SplitInd (U : C.Cut) (A : Set ι) : Prop where
   le : U ≤ s.total.full
   map_le : (s.diagInd A).map U ≤ U
-
-theorem splitInd_univ (u : U ≤ s.total.full) : s.SplitInd U Set.univ :=
-  ⟨u, by simp [Ob.map_id]⟩
 
 theorem splitInd_empty (u : U ≤ s.total.full) : s.SplitInd U ∅ :=
   ⟨u, by simp⟩

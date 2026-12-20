@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Ops
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
@@ -50,10 +51,6 @@ lemma scale_union (d : Disjoint p q) (u v t) :
 
 lemma radial_union (d : Disjoint p q) (t) :
     radial (p ∪ q) t = radial p t + radial q t := by simpa using scale_union d 0 0 t
-
-lemma ren_scale (h : Set.InjOn f p) (u t) :
-    (scale p u t).ren (axisMap f) = scale (p.image f) (u.ren (axisMap f)) t := by
-  simp [scale, ren_base h]
 
 lemma ren_radial (h : Set.InjOn f p) (t) :
     (radial p t).ren (axisMap f) = radial (p.image f) t := by simp [radial, ren_base h]
@@ -153,11 +150,6 @@ lemma pair (hu : Good Ω u) (hv : Good Ω v) :
   obtain ⟨q,hq,hv⟩ := hv
   obtain ⟨p,hp,hu,h⟩ := hu.bigger hq
   exact ⟨p,hp,hu,hv.mono h⟩
-
-lemma bigger_swap (hu : Good Ω u) (s : Sw Ω x y) :
-    ∃ p : Finset Pos, (↑p : Set Pos) ⊆ Ω ∧ Ok p u ∧ Sw p x y := by
-  obtain ⟨p,hp,hu,h⟩ := hu.bigger (q := {x,y}) (by simp [Set.insert_subset_iff,s.left,s.right])
-  exact ⟨p,hp,hu,h (by simp), h (by simp), s.kind⟩
 
 lemma shift (hu : Good Ω u) (hf : Shift Ω Ω' f) : Good Ω' (u.ren (axisMap f)) := by
   obtain ⟨p,hp,h⟩ := hu

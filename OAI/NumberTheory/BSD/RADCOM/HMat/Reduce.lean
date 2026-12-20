@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
@@ -149,11 +150,6 @@ theorem inv_pull (A : HMat I) (hx : X * Z = 1) (hz : Z * X = 1) :
   · exact QMat.inv_eq_of_mul_eq_one (mul_inv_pull h hx hz)
   rw [QMat.inv_eq_zero_of_not_isUnit (mt (isUnit_pull hx hz).mp h),
     mat_push, mat_inv, QMat.inv_eq_zero_of_not_isUnit h, QMat.mul_zero, QMat.zero_mul]
-
-theorem inv_select (A : HMat I) (e : K ≃ I) :
-    (A.select e)⁻¹ = A⁻¹.select e := by
-  rw [select, ← pull_adj]
-  exact inv_pull _ (QMat.adj_select_mul_select e.bijective) (QMat.select_mul_adj e.injective)
 
 omit [Finite I] [Finite K] in
 theorem ul_pull_block_upper (D : HMat (I ⊕ J)) (X : QMat I K) (W : QMat I L) (Y : QMat J L) :

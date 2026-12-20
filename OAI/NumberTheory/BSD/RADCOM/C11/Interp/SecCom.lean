@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecService
 public import OAI.NumberTheory.BSD.RADCOM.Selector.StackDefs
@@ -34,10 +35,6 @@ theorem Comm.gaugedArr_comm (h : P.Comm p) {J : Type} [Fintype J]
     (p.cols S).arr ⊚ P.gaugedArr t e row =
       P.gaugedArr t e row ⊚ (p.cols J).arr :=
   W.commute_opMat _ _ (h.gaugedMat_comm _ _ _)
-
-theorem Comm.secMat_comm (h : P.Comm p) (a w L q x j) :
-    Commute p (P.secMat a w L q x j) :=
-  h.gaugedMat_comm ..
 
 theorem Comm.secArr_comm (h : P.Comm p) (a w L q) (S : Finset Γ) :
     (p.cols S).arr ⊚ P.secArr a w L q S =

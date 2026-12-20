@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Stage
 public import OAI.NumberTheory.EllipticRank.Gate.Bound
@@ -68,9 +69,6 @@ theorem cen_off (i j c) {k} (h : k ≠ t.Haxis) : t.cen i c k = t.cen j c k := b
   | inr a =>
     have : a ≠ 0 := fun e => h (by rw [e])
     simp [cen,node,Cell.center,this]
-
-theorem cen_tag (i c a) : |t.cen i c (.inr a)| ≤ t.d :=
-  (t.goodNode i c).tag_bdd _
 
 theorem cen_prev (i c k) : t.cen i c k = t.cen (t.prev i) c k + t.hop i k := by
   unfold hop; split

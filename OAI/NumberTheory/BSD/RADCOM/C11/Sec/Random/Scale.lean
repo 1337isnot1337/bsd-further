@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -41,9 +42,6 @@ lemma count_le {c} (hc : 0 ≤ c) (n) : (count c n : ℝ) ≤ c * vol n :=
   Nat.floor_le (mul_nonneg hc (vol_pos n).le)
 
 lemma lt_count (c n) : c * vol n < (count c n : ℝ) + 1 := Nat.lt_floor_add_one _
-
-lemma count_natCast (k : ℕ) (n) : count k n = k * den n := by
-  rw [count, vol, ← Nat.cast_mul, Nat.floor_natCast]
 
 variable {J : Type}
 

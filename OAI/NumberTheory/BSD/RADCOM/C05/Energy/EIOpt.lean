@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.SystemClosed
@@ -163,10 +164,6 @@ lemma eventually_dot_lt (hX : 0 ≤ X) (hx : d.Adm x) {r} (hr : X.dot (d.fd x) <
   filter_upwards [h.eventually_fd_test_lt hX hx hr] with y hy ha
   rw [← ha.fd_test]
   exact hy (ha.test _)
-
-lemma upper_dot (hX : 0 ≤ X) :
-    UpperSemicontinuousOn (fun x => X.dot (d.fd x)) {x | d.Adm x} :=
-  fun _ hx _ hr => eventually_nhdsWithin_iff.mpr (h.eventually_dot_lt hX hx hr)
 
 lemma usc_test (hX : 0 ≤ X) : UpperSemicontinuousOn (d.test X).deg {u | d.Reg u} := by
   intro U hu r hr

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
@@ -69,10 +70,6 @@ lemma arr_eval (a : I → C.Ob) (f : OAI.NumberTheory.BSD.RADCOM.Log.Hom x y) :
   rw [← F.link_arr (f.on_eval a) (F.dom_all _) (F.dom_all _), F.link_eval, F.link_eval]
   exact Link.arr_eval _
     (fun i => F.src_link (F.dom_all (a i))) (fun i => F.tgt_link (F.dom_all (a i))) f
-
-lemma arr_eval_wire (a : I → C.Ob) {f : Wire I} (h : f.Valid) :
-    F.arr (f.eval a) = f.eval (F.ob ∘ a) := by
-  simpa [Hom.eval_hom] using F.arr_eval a (f.hom ⟨h,rfl,rfl⟩)
 
 end Strict
 end Sheet.Map

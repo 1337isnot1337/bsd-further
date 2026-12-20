@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -41,8 +42,6 @@ lemma leak_copair (f : V ⟶ₕ U) (g : W ⟶ₕ U) :
   exact ⟨_, Hom.mem_image.mpr ⟨_,hw.1,rfl⟩, _, Hom.mem_image.mpr ⟨_,hw.2,rfl⟩, rfl⟩
 
 def dbl (X : V.Flag) := X.prod X
-
-lemma dbl_prod (X : V.Flag) : X.dbl = X.prod X := rfl
 
 end HX.Obj.Flag
 

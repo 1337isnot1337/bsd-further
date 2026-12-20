@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.Monoid.Prod
@@ -198,16 +199,6 @@ lemma charges (f : ι → F L) (hm : ∀ i, 0 ≤ m i) :
     (d.charges f m).EBound (c + ∑ i, ‖m i‖ * size (f i)) :=
   h.charges_of_norm Form.le_norm_one f hm
 
-lemma norm_deg_top_le : ‖d.deg ⊤‖ ≤ c * √(total L) * ‖(1 : Form v)‖ := by
-  let M := (c * √(total L)) • (1 : Form v)
-  have hm : -d.deg ⊤ ≤ M := by
-    have ht := h.sub_deg_top_le h.bot
-    rw [h.deg_bot, zero_sub] at ht
-    simpa using ht
-  have hu := Form.norm_le_of_sandwich (neg_le.mp hm) (h.deg_le h.top)
-  dsimp [M] at hu
-  rwa [norm_smul, Real.norm_of_nonneg (mul_nonneg h.nonneg (Real.sqrt_nonneg _))] at hu
-
 end EBound
 
 lemma EBase.eBound_iff (h : d.EBase) (hc : 0 ≤ c) :
@@ -253,12 +244,6 @@ lemma test (hX : 0 ≤ X) : (d.test X).EFin := by
 
 lemma side (f : ι → F L) (ha : 0 ≤ a) : (d.side f a).EFin :=
   (h.test ha.1).charges f ha.2
-
-lemma convexOn_test : ConvexOn ℝ (Ici 0) (fun X => (d.test X).s) := by
-  refine ⟨convex_Ici _, fun X hX Y hY s t hs ht hst => ?_⟩
-  dsimp only
-  rw [test_add, test_smul, test_smul]
-  exact (h.test hX).s_convex (h.test hY) hs ht hst
 
 lemma convexOn_side (f : ι → F L) : ConvexOn ℝ (Ici 0) (fun a => (d.side f a).s) := by
   refine ⟨convex_Ici _, fun a ha b hb s t hs ht hst => ?_⟩

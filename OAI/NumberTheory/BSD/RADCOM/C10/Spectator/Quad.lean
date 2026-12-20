@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Defs
 public import Mathlib.MeasureTheory.Integral.Pi
@@ -41,11 +42,6 @@ lemma pi_pt (q : Quad Ω) (C : Type) [Fintype C] (t : C → q.I) :
 
 lemma pi_wt (q : Quad Ω) (C : Type) [Fintype C] (t : C → q.I) :
     (q.pi C).wt t = ∏ c, q.wt (t c) := rfl
-
-lemma pi_avg (q : Quad Ω) (C : Type) [Fintype C] [DecidableEq C]
-    (f : (C → Ω) → ℝ) :
-    (q.pi C).avg f = ∑ t : C → q.I, (∏ c, q.wt (t c)) * f (q.pt ∘ t) := by
-  exact Finset.sum_congr (by ext; simp) (fun _ _ => rfl)
 
 /-- Mesh certificate via a continuous partition (literally subordinate;
 sum possibly deficient on a null set). -/

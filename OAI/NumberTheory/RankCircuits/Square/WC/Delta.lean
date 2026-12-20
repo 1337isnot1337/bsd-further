@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Leak
@@ -122,9 +123,6 @@ theorem image_le_pass : f.image U ≤ f.pass U V := le_sup_left
 @[simp] theorem id_pass : (id X).pass U U' = U ⊔ U' := by
   have h : (id X).image U = U := by ext; simp [hx_mem]
   rw [pass,h]
-
-theorem delta_image_le : (f.image U).delta (f.image U') ≤ U.delta U' :=
-  add_le_add (f.leak_image_le ..) (f.leak_image_le ..)
 
 theorem Injective.delta_image {f : X ⟶ₕ Y} (h : f.Injective) :
     (f.image U).delta (f.image U') = U.delta U' := by simp [Sub.delta, h.leak_image]

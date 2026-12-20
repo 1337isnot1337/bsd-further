@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Wt
@@ -95,10 +96,6 @@ theorem ker_red_proj (v : W.Place) (p : 0 ≤ h) :
 theorem spec_mul_killed (p : 0 ≤ h) (b : v.Killed h B) (u : U ≤ B.full) :
     v.spec h A X * U = W.sat A X * U := by
   rw [a.spec_eq v p, (v.central_tape h).full_comm, mul_assoc, b.tape_mul u]
-
-theorem killed_mul_spec (p : 0 ≤ h) (b : v.Killed h B) (u : U ≤ B.full) :
-    U * v.spec h A X = U * W.sat A X := by
-  rw [a.spec_eq v p, ← mul_assoc, ← (v.central_tape h).full_comm, b.tape_mul u]
 
 end Reg
 

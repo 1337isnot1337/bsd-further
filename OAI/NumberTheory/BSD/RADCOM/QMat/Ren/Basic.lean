@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Ren.Defs
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Entries
@@ -127,11 +128,6 @@ theorem ren_diagId [DecidableEq γ] (hf : Set.InjOn f s) :
   rw [diagId_eq_sum_single, ren_sum, diagId_eq_sum_single, Finset.sum_image hf]
   simp only [ren_single]
 
-theorem adj_mul_selectOn [DecidableEq γ] (hf : Set.InjOn f s) :
-    (selectOn s f).adj * selectOn s f = diagId (s.image f) := by
-  rw [← ren_diagId hf, (on_diagId s).ren_eq, mul_assoc,
-    (rows_selectOn s f).diagId_mul]
-
 theorem Cols.renR_mul_adj_selectOn (h : A.Cols t) (hg : Set.InjOn g t) :
     A.renR g * (selectOn t g).adj = A := by
   rw [h.renR_eq, mul_assoc, selectOn_mul_adj hg, h.mul_diagId]
@@ -236,13 +232,6 @@ theorem renR_mul_renL (A : QMat ι κ) (B : QMat κ γ) (hg : Function.Injective
     A.renR g * B.renL g = A * B := by
   obtain ⟨t, h, k⟩ := (A.eventually_cols.and B.eventually_rows).exists
   exact renR_mul_renL_of_injOn h k hg.injOn
-
-theorem ren_mul_ren_of_injOn {ζ : Type} {B : QMat κ ε}
-    (h : A.Cols t) (k : B.Rows t) (hg : Set.InjOn g t)
-    (f : ι → γ) (f' : ε → ζ) :
-    A.ren f g * B.ren g f' = (A * B).ren f f' := by
-  rw [ren, ← renL_renR, ren_mul]
-  exact renR_mul_renL_of_injOn (h.renL f) (k.renR f') hg
 
 theorem ren_mul_ren {ζ : Type} (A : QMat ι κ) (B : QMat κ ε)
     (hg : Function.Injective g) (f : ι → γ) (f' : ε → ζ) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.WinSpec
@@ -31,10 +32,6 @@ theorem comm_shift_right (a : W.Bundle A) (t) :
   rcases le_total t 0 with p | p
   · simpa using (v.shift_mono p a).comm.symm
   · exact (v.below_outgoing p a).comm
-
-theorem meet_shift (t) (h : W.Comm A B) :
-    W.meet (v.shift t A) (v.shift t B) = v.shift t (W.meet A B) :=
-  h.mul_meet (v.bundle_line t)
 
 theorem join_shift (t) (h : W.Comm A B) :
     W.join (v.shift t A) (v.shift t B) = v.shift t (W.join A B) :=

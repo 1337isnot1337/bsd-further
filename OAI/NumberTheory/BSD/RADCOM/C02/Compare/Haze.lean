@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Gets
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Price
@@ -73,10 +74,6 @@ def Haze.pre (f : β → α) : Haze S p α →+o Haze S p β :=
 @[gcongr] lemma Haze.pre_mono (f : β → α) {x y : Haze S p α} (h : x ≤ y) :
     Haze.pre f x ≤ Haze.pre f y :=
   (Haze.pre f).monotone' h
-
-lemma blur_sum {I : Type*} (s : Finset I) (f : Clock → I → Ledger S p α) :
-    blur (fun j => ∑ i ∈ s, f j i) = ∑ i ∈ s, blur (fun j => f j i) :=
-  Fog.of_sum _ _ (fun i j => f j i)
 
 lemma blur_le {x y : Clock → Ledger S p α} :
     blur x ≤ blur y ↔ ∀ ε : ℝ, 0 < ε → ∀ᶠ j in horizon, x j ≤ y j + cash ε :=

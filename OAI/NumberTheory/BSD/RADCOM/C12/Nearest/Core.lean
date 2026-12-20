@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Defs
@@ -58,16 +59,6 @@ theorem exists_nearestClear (h : W.Neutral A) (X) :
 theorem clearDist_isLUB (h : W.Neutral A) (X) :
     IsLUB ((fun t => (W.D A).pinCost X t t / t) '' Ioi 0) (W.clearDist A X) :=
   (attainment W h X).2
-
-theorem clearDist_eq_zero (h : W.Neutral A) :
-    W.clearDist A X = 0 ↔ W.Clear A X := by
-  constructor
-  · intro h0
-    obtain ⟨Y, clear, eq⟩ := W.exists_nearestClear h X
-    rwa [dist_eq_zero.mp (eq.trans h0)]
-  · intro clear
-    exact le_antisymm ((W.clearDist_le clear X).trans_eq (dist_self _))
-      (W.clearDist_nonneg A X)
 
 theorem clearDist_of_pinCost {V : Coh} [V.Metric] {B : V.C.Ob} {Y : V.G.Cut}
     {c : ℝ} (hA : W.Neutral A) (hB : V.Neutral B) (hc : 0 ≤ c)

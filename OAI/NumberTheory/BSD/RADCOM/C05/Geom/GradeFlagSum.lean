@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.GradeFlag
@@ -29,12 +30,6 @@ theorem grade_toGr : Grade 1 s.toGr where
     rw [s.embed_ungrade.len_eq, one_mul] at h
     rw [h, one_mul]
 
-theorem pushF_toGr (x : s.total.Flag) :
-    pushF s.toGr x = WProd.join (s.gradeFlag x) :=
-  cut_ext fun t => by
-    rw [s.grade_toGr.toPush.cut_pushF, WProd.cut_join]
-    exact funext fun i => Subtype.ext (s.atCut_gradeFlag x i t).symm
-
 variable (x y : s.total.Flag)
 
 theorem pair_chargeFlag_eq {c : ι → ℝ} (hc : Antitone c) :
@@ -48,9 +43,6 @@ theorem sum_len_gradeFlag : ∑ i, len (s.gradeFlag x i) = len x := by
 theorem pair_chargeFlag_le (c : ι → ℝ) :
     pair x (s.chargeFlag c) ≤ ∑ i, c i * len (s.gradeFlag x i) := by
   simpa only [gradedFlag, pair_chargeFlag] using s.pair_charge_le x c
-
-theorem le_sum_pair_gradeFlag : pair x y ≤ ∑ i, pair (s.gradeFlag x i) (s.gradeFlag y i) := by
-  simpa only [gradedFlag, pair_boxFlag, one_mul] using s.via_gradedFlag.le_pair_map x y
 
 theorem sum_dist_gradeFlag :
     ∑ i, dist (s.gradeFlag x i) (s.gradeFlag y i) ^ 2 ≤ dist x y ^ 2 := by

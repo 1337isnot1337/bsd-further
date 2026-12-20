@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Ren.Defs
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Ren.Basic
@@ -134,13 +135,6 @@ theorem posDef_ren (hf : Function.Bijective f) :
 theorem PosDef.ren (h : A.PosDef) (hf : Function.Bijective f) :
     (A.ren f).PosDef :=
   (posDef_ren hf).mpr h
-
-theorem posDef_select_of_bijective [Finite ι] {B : HMat κ}
-    (hf : Function.Bijective f) :
-    (B.select f).PosDef ↔ B.PosDef := by
-  let e := Equiv.ofBijective f hf
-  change (B.select e).PosDef ↔ _
-  rw [← ren_equiv_symm, posDef_ren e.symm.bijective]
 
 section Restr
 

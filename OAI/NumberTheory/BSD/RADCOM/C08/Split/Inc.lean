@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Slot
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Group
@@ -79,12 +80,6 @@ theorem inc_union [DecidableEq ι] (d : Disjoint s t) :
     inc g (s := s) (t := s ∪ t) Finset.subset_union_left =
       (ofIso _ (g.mul_on s t) (g.mul_iso d)).comp (right _ _) :=
   inc_eq g _ d rfl
-
-theorem inc_union_right [DecidableEq ι] (d : Disjoint s t) :
-    inc g (s := t) (t := s ∪ t) Finset.subset_union_right =
-      (ofIso _ (g.mul_on s t) (g.mul_iso d)).comp (left _ _) := by
-  rw [inc_eq g _ d.symm (Finset.union_comm ..), left, ← comp_assoc, swap, comp_ofIso]
-  exact byFactor_congr rfl (g.comm d.symm).symm
 
 theorem inc_refl :
     inc g (s := s) (t := s) (by rfl) = ofEq rfl := by

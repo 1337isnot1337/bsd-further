@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Card
@@ -138,16 +139,6 @@ lemma push_airProd (g : D.Air S K L) (h : D.Air S K M) :
 lemma push_airMarkAt (o b : S) (g : D.Air S K L) :
     (D.airMarkAt o b g).push f d = D.airMarkAt (f o) (f b) (g.push f d) := by
   simp only [airMarkAt, Flight.push_join, Flight.push_atom, mul_zero]
-
-lemma push_airList (o : S) {E : Type*} (leg : E → Layout τ)
-    (g : ∀ e, D.Air S K (leg e)) (l : List E) :
-    (D.airList o leg g l).push f d =
-      D.airList (f o) leg (fun e => (g e).push f d) l := by
-  induction l with
-  | nil => exact Flight.push_wire ..
-  | cons e l ih =>
-    rw [airList, airList.eq_2, ← ih]
-    exact D.push_airProd ..
 
 end Stamp.Decor
 end OAI.NumberTheory.BSD.RADCOM

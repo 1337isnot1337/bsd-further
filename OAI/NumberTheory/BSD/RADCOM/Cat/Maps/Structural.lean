@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Plus
@@ -43,20 +44,10 @@ theorem arr_plusMul (l m n : F.Link) :
       l.tgt.plusMul m.tgt n.tgt := by
   rwₒ [plusMul, arr_pair, arr_mul, arr_mul, arr_fst, arr_snd, arr_id, plusMul]
 
-theorem arr_plusMul_of (l m n : F.Link) (x : X = l.src) (y : Y = m.src) (z : Z = n.src) :
-    ((l ⊞ m) * n).arr (l * n ⊞ m * n) (X.plusMul Y Z) =
-      l.tgt.plusMul m.tgt n.tgt := by
-  rw [x, y, z, arr_plusMul]
-
 theorem arr_mulPlus (l m n : F.Link) :
     (l * (m ⊞ n)).arr (l * m ⊞ l * n) (l.src.mulPlus m.src n.src) =
       l.tgt.mulPlus m.tgt n.tgt := by
   rwₒ [mulPlus, arr_pair, arr_mul, arr_mul, arr_fst, arr_snd, arr_id, mulPlus]
-
-theorem arr_mulPlus_of (l m n : F.Link) (x : X = l.src) (y : Y = m.src) (z : Z = n.src) :
-    (l * (m ⊞ n)).arr (l * m ⊞ l * n) (X.mulPlus Y Z) =
-      l.tgt.mulPlus m.tgt n.tgt := by
-  rw [x, y, z, arr_mulPlus]
 
 end Link
 

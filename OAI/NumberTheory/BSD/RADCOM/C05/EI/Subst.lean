@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Probe
@@ -250,11 +251,6 @@ theorem norm_le_iff {c : ℝ} (hc : 0 ≤ c) :
     simpa only [mat_transpose, frobenius_norm_transpose] using S.norm_mat_le
   · rw [norm_le_iff _ (norm_nonneg _)]
     simpa only [mat_transpose, frobenius_norm_transpose] using S.transpose.norm_mat_le
-
-theorem norm_comp_le : ‖S.comp T‖ ≤ ‖S‖ * ‖T‖ :=
-  (norm_le_iff _ (by positivity)).mpr fun i =>
-    (frobenius_norm_mul _ _).trans
-      (mul_le_mul (norm_mat_le _ _) (norm_mat_le _ _) (norm_nonneg _) (norm_nonneg _))
 
 theorem norm_pull_le (A : Form v) : ‖S.pull A‖ ≤ ‖S‖ ^ 2 * ‖A‖ := by
   rw [pow_two, mul_right_comm, Form.norm_le_iff (by positivity)]

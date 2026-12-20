@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Internal
 public import Mathlib.GroupTheory.Perm.Basic
@@ -69,8 +70,6 @@ instance : Group (HPerm A) where
 
 @[simp] theorem HPerm.inv_apply_self (f : HPerm A) (x : A) :
     f⁻¹ (f x) = x := hsymm_apply_apply ..
-
-theorem HPerm.hsymm_eq_inv (f : HPerm A) : hsymm f = f⁻¹ := rfl
 
 instance [a : HFinite A] [b : HFinite B] : HFinite (HEquiv A B) := by
   standardize with a b

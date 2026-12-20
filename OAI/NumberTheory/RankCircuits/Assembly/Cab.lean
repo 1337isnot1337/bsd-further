@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -103,9 +104,6 @@ theorem lamp_box (s) (hp : NS p) : (F.lamp s p).box amplitude :=
 
 theorem move_box (s w) (hp : NS p) : (F.move s w p).box amplitude :=
   (F.lamp_box s hp).move _
-
-theorem orbit_box (s) (hp : NS p) : (F.orbit s p).box amplitude :=
-  F.move_box _ _ hp
 
 theorem glide_zero (hs : z.main.Live s) : F.glide s 0 = 1 := by
   have h : Pas.tickMany (iconst z.Spect 0) = 0 := by

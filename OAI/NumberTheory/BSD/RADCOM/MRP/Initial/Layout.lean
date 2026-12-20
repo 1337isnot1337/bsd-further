@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Plot
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Cell
@@ -366,10 +367,6 @@ theorem site_obj (w e) :
     (L.test W w).V.obj {e} = Cell.obj W (L.sites w e) := by
   change Cell.obj W (∑ d ∈ ({e} : Finset _), L.sites w d) = _
   rw [sum_singleton]
-
-theorem pair_obj (w i j) :
-    (L.test W w).V.obj (Weave.pairSites i j) = Cell.obj W ((L.pair i j).base w) :=
-  congrArg (Cell.obj W) (L.sum_pairSites i j w)
 
 theorem sample_lane (w m p) (A : C.Ob) :
     (L.plot W).sample w ((L.lane σ m p A).X W) =

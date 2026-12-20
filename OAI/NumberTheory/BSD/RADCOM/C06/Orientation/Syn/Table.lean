@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Single
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Skeleton.Basis
@@ -93,9 +94,6 @@ lemma word_pd (p : Pattern l) : (word l).PD (foot l) := by
 
 lemma word_one (x : TK) : (word [x]).Peer (ink x) :=
   Peer.prod_unit (ink_single x).fine word_nil
-
-lemma word_home (k : K) : (word [k.home]).Peer k.pen :=
-  (word_one _).trans (ink_home k)
 
 lemma word_pair (d : Disjoint x.supp y.supp) :
     (word [x,y]).Peer ((ink x).prod (ink y)) :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Shapes
@@ -51,12 +52,6 @@ theorem Law.integral_sum (h : ∀ i ∈ s, d.Integral A B (f i)) :
 theorem Law.rational_sumAll [Finite ι] (h : ∀ i, d.Rational A B (f i)) :
     d.Rational A B ((S.η A).sumAll (S.η B) f) :=
   hd.rational_sum a b (fun i _ => h i)
-
-theorem Law.pole_sumAll [Fintype ι] (h : ∀ i, d.Rational A B (f i)) :
-    d.pole A B ((S.η A).sumAll (S.η B) f) ≤ ∑ i, d.pole A B (f i) := by
-  unfold Ob.sumAll
-  rw [Subsingleton.elim (Fintype.ofFinite ι) inferInstance]
-  exact hd.pole_sum a b (fun i _ => h i)
 
 theorem Law.integral_sumAll [Finite ι] (h : ∀ i, d.Integral A B (f i)) :
     d.Integral A B ((S.η A).sumAll (S.η B) f) :=

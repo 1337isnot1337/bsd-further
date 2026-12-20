@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Play
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -221,8 +222,6 @@ lemma pair_subset : σ.pair ⊆ p :=
   Finset.insert_subset σ.x_mem (Finset.singleton_subset_iff.mpr σ.y_mem)
 
 lemma card_pair : σ.pair.card = 2 := by simp [pair, σ.ne]
-
-lemma rest_subset : σ.rest ⊆ p := Finset.sdiff_subset
 
 lemma disjoint : Disjoint σ.pair σ.rest := Finset.disjoint_sdiff
 

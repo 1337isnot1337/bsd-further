@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Sky
@@ -273,10 +274,6 @@ lemma v_aug_secant (k : ι → ℝ) (p : ι → Packet) {s t : ℝ} (h : s ≤ t
 lemma v_aug_le (k : ι → ℝ) (p : ι → Packet) {t : ℝ} (ht : 0 ≤ t) :
     S.v (B.aug p) (vaug k t) ≤ t * S.v B k := by
   simpa using (S.v_aug_secant B k p ht).2
-
-lemma v_aug_convex (k : ι → ℝ) (p : ι → Packet) :
-    ConvexOn ℝ Set.univ (fun t => S.v (B.aug p) (vaug k t)) := by
-  simpa using S.v_convex (B.aug p) (vaug k 0) (.inr ())
 
 lemma v_as_aug (k : ι → ℝ) (x : ι) :
     S.v B k = S.v ((B.erase x).aug fun j => B j x) (vaug (verase k x) (k x)) := by

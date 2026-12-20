@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Basic.Real.Basic
@@ -32,9 +33,6 @@ lemma plus_two_polar (f : G → V) (x y : G) :
 lemma polar_comm (f : G → V) (x y : G) : polar f x y = polar f y x := by
   unfold polar
   rw [add_comm x, sub_right_comm]
-
-lemma polar_map (L : V →ₗ[ℝ] W) (f : G → V) (x y : G) :
-    polar (fun x => L (f x)) x y = L (polar f x y) := by simp [polar]
 
 namespace Para
 
@@ -113,10 +111,6 @@ lemma polar_sub_left (h : Para f) (x y z : G) :
     polar f (x - y) z = polar f x z - polar f y z :=
   map_sub (h.polarLeft z) x y
 
-lemma polar_sub_right (h : Para f) (z x y : G) :
-    polar f z (x - y) = polar f z x - polar f z y :=
-  map_sub (h.polarRight z) x y
-
 lemma polar_nsmul_left (h : Para f) (n : ℕ) (x z : G) :
     polar f (n • x) z = n • polar f x z :=
   map_nsmul (h.polarLeft z) n x
@@ -190,13 +184,6 @@ lemma add_null (h : Para p) (hp : ∀ x, 0 ≤ p x) {y} (hy : p y = 0) (x : G) :
 lemma eq_of_sub_null (h : Para p) (hp : ∀ x, 0 ≤ p x) {x y} (hy : p (x-y) = 0) :
     p x = p y := by
   simpa using h.add_null hp hy y
-
-lemma sum_null (h : Para p) (hp : ∀ x, 0 ≤ p x)
-    {ι : Type*} {s : Finset ι} {x : ι → G}
-    (hx : ∀ i ∈ s, p (x i) = 0) :
-    p (∑ i ∈ s, x i) = 0 := by
-  rw [h.sum]
-  exact Finset.sum_eq_zero fun _ _ => Finset.sum_eq_zero fun j hj => h.polar_zero hp (hx j hj) _
 
 end Nonneg
 

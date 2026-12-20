@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Lift
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TransLift
@@ -30,9 +31,6 @@ def quasiData : D.idMap.LiftData F :=
 variable [F.Full] [F.Faithful]
 
 abbrev quasi : D.Map C := F.quasiData.lift
-
-theorem dom_quasi_ob (X) : F.Dom (F.quasi.ob X) :=
-  F.quasiData.dom_lift_ob X
 
 instance : (F.comp F.quasi).Total := ⟨fun _ => by wt⟩
 

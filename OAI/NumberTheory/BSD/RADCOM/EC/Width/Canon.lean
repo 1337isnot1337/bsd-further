@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Pic
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Const
@@ -205,10 +206,6 @@ def canonUnit (L : Line X) (o : pt A ⟶ X) : X.Fnˣ := (L.canon_isUnit o).unit
     (L.canonUnit o).val = L.canon o := rfl
 
 theorem Ready.canon_mem (h : L.Ready o) : L.canon o ∈ L.sects := h.rigid.mem
-
-theorem canon_mem_iff : L.canon o ∈ L.sects ↔ L.Ready o :=
-  ⟨fun h => Rigid.ready ⟨h, L.canon_isUnit _, L.canon_comap_basepoint _⟩,
-   Ready.canon_mem⟩
 
 theorem Rigid.eq_canon [X.ProperConnected] (h : L.Rigid o s) : s = L.canon o :=
   h.unique h.ready.rigid

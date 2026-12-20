@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Event
 public import OAI.NumberTheory.BSD.RADCOM.C04.Age.Defs
@@ -249,11 +250,6 @@ lemma law_simplex_sub_le (B : Box) {a : ι → ℝ} (ha : ∀ i, 0 < a i)
       B.ell * (t - s) := by
   rw [law_simplex, law_simplex, ← mul_sub]
   exact mul_le_mul_of_nonneg_left (fiber_levelTest_sub_le _ ha b hst) B.ell_pos.le
-
-lemma continuous_law_simplex (B : Box) {a : ι → ℝ} (ha : ∀ i, 0 < a i)
-    (b : ι → ℝ) : Continuous (fun t => (Age.law B a).real (Age.simplex t b)) := by
-  simp only [law_simplex]
-  exact continuous_const.mul (lipschitz_fiber_levelTest _ ha b).continuous
 
 lemma law_ae_affine_ne (B : Box) (a : ι → ℝ) {c : ℝ} {b : ι → ℝ}
     (ne : c ≠ 0 ∨ b ≠ 0) (t : ℝ) :

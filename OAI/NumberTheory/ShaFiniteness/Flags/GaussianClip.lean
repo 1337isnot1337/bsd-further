@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
@@ -107,12 +108,5 @@ lemma gaussian_clip {x : X} {a : ℝ} {v : ℝ≥0}
   rw [dist_sq_clip, h]
   exact clip_bound _ ha
 
-
-lemma gaussian_clip_weighted {x : X} {a c : ℝ} {v : ℝ≥0}
-    (h : displ 0 x = ENNReal.ofReal c • gaussianReal 0 v)
-    (hc : 0 ≤ c) (ha : 0 < a) :
-    dist x (clip x (-a) a) ^ 2 ≤ c * (1e6 * (v : ℝ)^4 / a^6) := by
-  rw [dist_sq_clip, h, integral_smul_measure, ENNReal.toReal_ofReal hc, smul_eq_mul]
-  exact mul_le_mul_of_nonneg_left (clip_bound _ ha) hc
 
 end OAI.NumberTheory.ShaFiniteness

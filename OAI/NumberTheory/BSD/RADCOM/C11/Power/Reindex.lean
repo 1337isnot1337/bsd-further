@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.BundleMk
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Chain
@@ -51,9 +52,6 @@ variable {f e}
 theorem Valid.reindex (hf : f.Valid) (e : α ≃ γ) : (f.reindex e).Valid :=
   ⟨fun _ => hf.cell _, fun _ => hf.host _, fun _ => hf.obj _⟩
 
-theorem valid_reindex_iff : (f.reindex e).Valid ↔ f.Valid :=
-  ⟨fun h => by simpa using h.reindex e.symm, fun h => h.reindex e⟩
-
 theorem Over.reindex {g : C.Fil γ} {x y : C.Arr} (h : f.Over g x y) (e : α ≃ γ) :
     (f.reindex e).Over (g.reindex e) x y :=
   (h.src.reindex e).over_of_inc (h.tgt.reindex e) h.arr h.gr
@@ -97,8 +95,5 @@ theorem Valid.chainable (hf : f.Valid) (c : FChain (Set.Iic f.base.full)) (e : �
 theorem Chainable.reindex (hf : f.Chainable) (e : α ≃ γ) : (f.reindex e).Chainable := by
   obtain ⟨_, h⟩ := hf
   exact (h.toValid.reindex e).chainable h.fchain e (fun _ => rfl) (fun _ => rfl)
-
-theorem chainable_reindex_iff : (f.reindex e).Chainable ↔ f.Chainable :=
-  ⟨fun h => by simpa using h.reindex e.symm, fun h => h.reindex e⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Fil

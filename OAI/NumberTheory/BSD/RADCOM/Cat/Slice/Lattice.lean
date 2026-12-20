@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Sub
@@ -58,9 +59,6 @@ theorem Rel.sub {x' y' : C.El} (h : s.Rel x y) (h' : s.Rel x' y') :
   exact ⟨(z - z'), Cut.sub_mem _ hz hz', map_sub _ _ _, map_sub _ _ _⟩
 
 
-theorem rel_of_mem (hz : x ∈ s.mid.full) : s.Rel (s.i x) (s.p x) :=
-  ⟨x, hz, rfl, rfl⟩
-
 namespace Valid
 
 variable (h : s.Valid)
@@ -82,9 +80,6 @@ theorem p_src : s.p.src = s.i.src := h.p.src.trans h.i.src.symm
 
 theorem pull_full : s.pull s.obj.full = s.hi := by
   rw [pull, Arr.comap_full h.p.tgt, h.p_src]; rfl
-
-theorem pull_inf_full (U : C.Cut) : s.pull (U ⊓ s.obj.full) = s.pull U := by
-  rw [pull, ← h.p.tgt, Arr.comap_inf_tgt]; rfl
 
 theorem pull_inf (U V : C.Cut) : s.pull (U ⊓ V) = s.pull U ⊓ s.pull V := by
   rw [pull, Arr.comap_inf, h.mono.map_inf]; rfl
@@ -285,11 +280,6 @@ theorem pull_subSlice (X : C.Ob) (U V : C.Cut) :
   rw [pull, i_subSlice, p_subSlice, comap_id]
   exact Arr.map_inf_src _ _
 
-theorem push_subSlice (X : C.Ob) (U V : C.Cut) :
-    (X.subSlice U).push V = (X.incl U).comap V := by
-  rw [push, i_subSlice, p_subSlice, map_id]
-  exact inf_eq_left.mpr (Arr.comap_le_full _ _)
-
 @[simp] theorem lo_subSlice (X : C.Ob) (U : C.Cut) : (X.subSlice U).lo = ⊥ := by
   rw [lo, pull_subSlice, Arr.map_bot]
 
@@ -322,11 +312,6 @@ theorem pull_quotSlice (X : C.Ob) (U V : C.Cut) :
     (X.quotSlice U).pull V = (X.proj U).comap V := by
   rw [pull, i_quotSlice, p_quotSlice, map_id, ← show (X.proj U).src.full = X.full by simp]
   exact inf_eq_left.mpr (Arr.comap_le_full _ _)
-
-theorem push_quotSlice (X : C.Ob) (U V : C.Cut) :
-    (X.quotSlice U).push V = (X.proj U).map V := by
-  rw [push, i_quotSlice, p_quotSlice, comap_id]
-  simpa only [src_proj] using Arr.map_inf_src (X.proj U) V
 
 theorem lo_quotSlice (h : U ≤ X.full) : (X.quotSlice U).lo = U := by
   rw [lo, pull_quotSlice, Arr.comap_bot, ker_proj h]

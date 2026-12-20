@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.TCmp
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Subdivision
@@ -50,11 +51,6 @@ theorem Lines.arr_incoming (hh : 0 ≤ h) (a : L.BLink) :
       (fun i => (v i).incoming h (a.src i)) (w.incoming h a.tgt) := by
   have k := p.arr_step (neg_nonpos.mpr hh) a
   simpa only [Lines.shift_zero, Place.step, Place.zero, Place.incoming] using k
-
-theorem Lines.arr_outgoing (hh : 0 ≤ h) (a : L.BLink) :
-    a.Arr (p.shift h a)
-      (fun i => (v i).outgoing h (a.src i)) (w.outgoing h a.tgt) := by
-  simpa only [Lines.shift_zero, Place.step, Place.zero, Place.outgoing] using p.arr_step hh a
 
 end
 

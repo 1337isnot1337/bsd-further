@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.RingTheory.Idempotents
@@ -113,10 +114,6 @@ theorem on_natCast (s : Set ℕ) (n : ℕ) : On s (n : R) := by
   induction n with
   | zero => simpa using (on_zero (R := R) s)
   | succ n ih => rw [Nat.cast_succ]; exact ih.add (on_one _)
-
-theorem finite_on (f : R) : ∃ t : Set ℕ, t.Finite ∧ On t f := by
-  obtain ⟨t, _, h⟩ := shrink (on_univ f)
-  exact ⟨t, h⟩
 
 @[simp] theorem symm_ren (σ : Equiv.Perm ℕ) (f : R) : ren σ.symm (ren σ f) = f := by
   rw [← ren_trans, Equiv.self_trans_symm, ren_refl]

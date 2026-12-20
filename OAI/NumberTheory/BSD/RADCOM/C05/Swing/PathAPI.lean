@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Basic
@@ -36,10 +37,6 @@ lemma path_r_ext (hU : P.Named U) {n : ℕ} (hu : O.Fresh (P.stage n) U)
     {i : O.Stage} (hi : P.stage n ≤ i) : O.r i U = P.r U :=
   (h.r_stable hi hu).trans (h.path_r hU hu)
 
-lemma path_d_ext (hU : P.Named U) {n : ℕ} (hu : O.Fresh (P.stage n) U)
-    {i : O.Stage} (hi : P.stage n ≤ i) : O.d i U = P.d U :=
-  (h.d_stable hi hu).trans (h.path_d hU hu)
-
 variable (P)
 
 lemma path_r_bot : P.r ⊥ = 0 := by
@@ -51,10 +48,6 @@ lemma path_r_top : P.r ⊤ = 1 := by
 lemma path_r_piece (a : O.Lane) : P.r (O.piece {a}) = O.w a := by
   rw [← h.path_r (P.named_piece _) (h.fresh_piece (P.stage 0) _), h.r_piece]
 
-lemma path_r_piece_sum (s : Finset O.Lane) :
-    P.r (O.piece s) = ∑ a ∈ s, O.w a := by
-  rw [← h.path_r (P.named_piece _) (h.fresh_piece (P.stage 0) _), h.r_piece_sum h.toSetup]
-
 lemma path_d_bot : P.d ⊥ = 0 := by
   rw [← h.path_d P.named_bot (h.fresh_bot (P.stage 0)), h.d_bot]
 
@@ -63,10 +56,6 @@ lemma path_d_top : P.d ⊤ = ∑ a, O.w a • O.g a := by
 
 lemma path_d_piece (a : O.Lane) : P.d (O.piece {a}) = O.w a • O.g a := by
   rw [← h.path_d (P.named_piece _) (h.fresh_piece (P.stage 0) _), h.d_piece]
-
-lemma path_d_piece_sum (s : Finset O.Lane) :
-    P.d (O.piece s) = ∑ a ∈ s, O.w a • O.g a := by
-  rw [← h.path_d (P.named_piece _) (h.fresh_piece (P.stage 0) _), h.d_piece_sum]
 
 variable {P}
 

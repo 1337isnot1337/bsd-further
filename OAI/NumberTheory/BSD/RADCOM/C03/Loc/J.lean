@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Panel
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Places
@@ -264,13 +265,6 @@ theorem J_bot : v.J A B ⊥ = 0 := by
   have e := b.left.reg_bot.deg_lat b
   rw [b.left.deg_bot, b.right.deg_bot, zero_add] at e
   exact (mul_eq_zero.mp e.symm).resolve_left v.pos.ne'
-
-theorem J_full : v.J A B (W.η.ob A).full = v.val A B := by
-  unfold val
-  rw [eq_div_iff v.pos.ne', mul_comm]
-  have e := b.left.reg_full.deg_lat b
-  rw [deg_full, b.comm.eta, deg_full, ← b.comm.eta] at e
-  exact (eq_sub_iff_add_eq').mpr e.symm
 
 end Place.Lat
 

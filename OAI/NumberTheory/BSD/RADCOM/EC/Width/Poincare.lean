@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Gauss
 
@@ -120,10 +121,6 @@ theorem pic_poincare_zsmul_right (n : ℤ) :
 theorem pic_poincare_sum_right {ι : Type*} (s : Finset ι) (f : ι → (Y ⟶ E.X A)) :
     (E.poincare x (∑ i ∈ s, f i)).pic = ∑ i ∈ s, (E.poincare x (f i)).pic :=
   map_sum (poincareRight E x) f s
-
-theorem pic_poincare_neg_left :
-    (E.poincare (-x) y).pic = -(E.poincare x y).pic :=
-  map_neg (poincareLeft E y) x
 
 theorem pic_poincare_nsmul_left (n : ℕ) :
     (E.poincare (n • x) y).pic = n • (E.poincare x y).pic :=

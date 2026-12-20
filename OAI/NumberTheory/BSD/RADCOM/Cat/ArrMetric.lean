@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Topology.MetricSpace.Isometry
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Hom
@@ -71,9 +72,6 @@ lemma eventually_par (f : C.Arr) : ∀ᶠ g in 𝓝 f, g.Par f :=
 lemma On.eventually (h : f :ₒ X ⟶ Y) : ∀ᶠ g in 𝓝 f, g :ₒ X ⟶ Y :=
   (eventually_par f).mono fun _ e ↦ ⟨e.src.trans h.src, e.tgt.trans h.tgt⟩
 
-lemma isOpen_on (X Y : C.Ob) : IsOpen {f | f :ₒ X ⟶ Y} :=
-  isOpen_iff_mem_nhds.mpr fun _ h ↦ On.eventually h
-
 lemma isClosed_on (X Y : C.Ob) : IsClosed {f | f :ₒ X ⟶ Y} := by
   rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
   intro f hf
@@ -86,8 +84,6 @@ end Arr
 namespace Ob.Hom
 
 instance : PseudoMetricSpace (X.Hom Y) := .induced arr inferInstance
-
-lemma dist_eq_arr (f g : X.Hom Y) : dist f g = dist f.arr g.arr := rfl
 
 lemma isometry_arr : Isometry (arr : X.Hom Y → _) := fun _ _ ↦ rfl
 

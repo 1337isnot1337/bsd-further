@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -91,13 +92,6 @@ theorem ink_clear : F.ink Window.clear = 1 := by
 theorem twist_hom {s} (hs : z.main.Live s) (χ) :
     (F.twist χ s).hom = z.main.br s (F.ink χ) :=
   z.main.pilot_hom hs (F.ink_ready χ)
-
-theorem twist_clear (s) : F.twist Window.clear s = 1 := by
-  by_cases hs : z.main.Live s
-  · apply Iso.hom_injective
-    rw [F.twist_hom hs,F.ink_clear,z.main.br_one hs]
-    rfl
-  · simp [twist, Station.pilot,hs]
 
 theorem twist_sq (χ s) : F.twist χ s * F.twist χ s = 1 := by
   by_cases hs : z.main.Live s

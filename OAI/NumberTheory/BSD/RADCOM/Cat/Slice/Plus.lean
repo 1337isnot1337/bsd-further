@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Box
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Flatten
@@ -75,16 +76,6 @@ theorem rel_zip {x' y' : C.El} (r : s.Rel x y) (r' : t.Rel x' y') :
   exact ⟨s.mid.zip t.mid z z', Ob.zip_mem ..,
     hs.i.plus_zip ht.i _ _, hs.p.plus_zip ht.p _ _⟩
 
-theorem rel_plus_iff : (s ⊞ t).Rel x y ↔
-    ∃ a b c d, s.Rel a c ∧ t.Rel b d ∧ s.host.zip t.host a b = x ∧
-      s.obj.zip t.obj c d = y := by
-  constructor
-  · intro r
-    exact ⟨_,_,_,_,(hs.over_fst ht).rel r, (hs.over_snd ht).rel r,
-      Ob.unzip ((hs.plus ht).host_mem r), Ob.unzip ((hs.plus ht).obj_mem r)⟩
-  · rintro ⟨_,_,_,_,rs,rt,rfl,rfl⟩
-    exact hs.rel_zip ht rs rt
-
 theorem over_inl : Over s (s ⊞ t) (s.host.inl t.host) (s.obj.inl t.obj) := by
   refine hs.over (hs.plus ht) ⟨rfl,rfl⟩ ⟨rfl,rfl⟩ fun _ _ r => ?_
   simpa only [Ob.zip_zero_right] using hs.rel_zip ht r t.rel_zero
@@ -149,9 +140,5 @@ theorem Over.push_graph (h : Over s t f g) : (s ⊞ t).push f.graph = g.graph :=
     obtain rfl := (h.obj.zip_mem_graph hy).mp hz
     obtain ⟨a,r⟩ := h.src.exists_rel hx
     exact v.mem_push.mpr ⟨_, h.arr.mem_graph_apply a, h.src.rel_zip h.tgt r (h.rel r)⟩
-
-theorem Over.pull_graph (h : Over s t f g) :
-    (s ⊞ t).pull g.graph = f.graph ⊓ (s ⊞ t).hi ⊔ (s ⊞ t).lo := by
-  rw [← h.push_graph, (h.src.plus h.tgt).pull_push']
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Slice

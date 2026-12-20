@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Scaling
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
@@ -42,12 +43,6 @@ lemma slope_tr_pre (ha : Φ.Code A a) (z : Z G) :
   refine scale ha.reg.bundle_pre (ha.tr z).reg.bundle_pre z fun t => ?_
   rw [(ha.tr z).reg.H_pre, ha.reg.H_pre, ha.H_tr_le]
 
-
-lemma slope_tr_post (ha : Φ.Code A a) (z : Z G) :
-    W.slope (W.post A (Φ.tr A a z)) =
-      (W.slope (W.post A a)).dilate z.R := by
-  refine scale ha.reg.bundle_post (ha.tr z).reg.bundle_post z fun t => ?_
-  rw [(ha.tr z).reg.H_post, ha.reg.H_post, ha.H_tr_ge, ha.score_tr, mul_sub]
 
 end CoreAction.Code
 

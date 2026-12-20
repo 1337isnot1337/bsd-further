@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.MixedDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
@@ -267,14 +268,6 @@ theorem det (h : SqConcave (m ∪ u) (mixedDom m u 0) f) {c : ℝ}
     (ha : A ∈ mixedDom m u 0) :
     f A = c * (A.restr m).det := by
   simpa using h.det_tail (c := c) .zero (by simpa using scalar) ha
-
-theorem det_pd (h : SqConcave m (Pen.pdDom m) f) {c : ℝ}
-    (scalar : ∀ q : ℚ, 0 < q → f (q • diagId m) = c * (q : ℝ)^m.card)
-    (ha : A.PD m) :
-    f A = c * (A.restr m).det := by
-  have hh : SqConcave (m ∪ ∅) (mixedDom m ∅ 0) f := by
-    rwa [Finset.union_empty, mixedDom.empty_right_zero]
-  exact hh.det scalar ((mixedDom.empty_right_zero m).symm.subset ha)
 
 end SqConcave
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawWasserstein
 
@@ -229,12 +230,6 @@ lemma sum {F : κ → ι → SLaw} {s : Finset κ} (h : ∀ j ∈ s, UI (F j) l)
 
 end UI
 
-lemma ui_add_iff : UI (fun i ↦ f i + g i) l ↔ UI f l ∧ UI g l := by
-  refine ⟨fun h ↦ ⟨h.of_dom ?_, h.of_dom ?_⟩, fun h ↦ h.1.add h.2⟩
-  all_goals
-    filter_upwards with i
-    simp [CallLE, PutLE, call_nonneg, put_nonneg]
-
 lemma isCompact_iff {S : Set SLaw} :
     IsCompact S ↔ IsClosed S ∧ UI id (𝓟 S) := by
   refine ⟨fun h ↦ ⟨h.isClosed, UI.of_compact h (mem_principal_self S)⟩, fun h ↦ ?_⟩
@@ -254,21 +249,6 @@ lemma isCompact_supported (M l u : ℝ) :
     · exact ⟨M, eventually_principal.mpr fun _ ha ↦ ha.1⟩
     · exact fun _ he ↦ ⟨u, eventually_principal.mpr fun a ha ↦ ha.2.2.call.trans_le he.le⟩
     · exact fun _ he ↦ ⟨l, eventually_principal.mpr fun a ha ↦ ha.2.1.put.trans_le he.le⟩
-
-lemma isCompact_closure_range (h : UI f ⊤) : IsCompact (closure (range f)) := by
-  refine isCompact_iff.mpr ⟨isClosed_closure, ?_⟩
-  have lift {p : SLaw → Prop} (hp : IsClosed {a | p a})
-      (hf : ∀ᶠ i in (⊤ : Filter ι), p (f i)) :
-      ∀ᶠ a in 𝓟 (closure (range f)), p a :=
-    mem_principal.mpr (closure_minimal (range_subset_iff.mpr (eventually_top.mp hf)) hp)
-  constructor
-  · obtain ⟨M,hM⟩ := h.mass
-    exact ⟨M,lift (isClosed_le continuous_mass continuous_const) hM⟩
-  · intro ε he
-    obtain ⟨t,ht⟩ := h.tails he
-    refine ⟨t,lift ?_ ht⟩
-    exact (isClosed_le (continuous_call _) continuous_const).inter
-      (isClosed_le (continuous_put _) continuous_const)
 
 lemma UI.tendsto_of_unique (h : UI f l)
     (hu : ∀ u : Ultrafilter ι, (u : Filter ι) ≤ l → ∀ b, Tendsto f u (𝓝 b) → b = a) :

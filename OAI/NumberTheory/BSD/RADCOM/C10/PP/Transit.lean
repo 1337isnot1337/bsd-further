@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ops
@@ -169,11 +170,6 @@ theorem exit_mono {M N : Term s Q X} (h : M ≤ N) (W : s.N.Ob) (p : s.N.Arr) :
     M.exit t α W p ≤ N.exit t α W p :=
   map_mono (demote_mono _ _ h) _ _
 
-theorem exit_sup (M N : Term s Q X) (W : s.N.Ob) (p : s.N.Arr) :
-    (M ⊔ N).exit t α W p = M.exit t α W p ⊔ N.exit t α W p := by
-  rw [exit, demote_sup, map_sup]
-  rfl
-
 variable [s.PlugLaw]
 
 theorem demote_lift_le (U : Term s P X) :
@@ -230,10 +226,6 @@ theorem lift_ker (M : Term s Q X) (p : s.N.Arr) :
     (M.ker t α p).lift f = (M.lift f).ker t' β p := by
   rw [Term.ker, Term.ker, Term.lift_inf, k.lift_promote h, Term.lift_comap,
     Term.lift_bot, Term.cast_comap]
-
-theorem lift_exit (M : Term s Q X) (W : s.N.Ob) (p : s.N.Arr) :
-    (M.exit t α W p).lift e = (M.lift f).exit t' β W p := by
-  rw [Term.exit, Term.exit, Term.lift_map, ← k.lift_demote h M, Term.map_cast]
 
 end PinSplit.Square
 

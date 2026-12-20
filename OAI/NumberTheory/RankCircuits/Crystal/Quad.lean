@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Center
 
@@ -78,9 +79,6 @@ theorem quad_left {F} (h : s.T.Sec d z F) :
 theorem quad_right {F} (h : s.T.Sec d z F) :
     s.Quad 0 d 0 0 z (fun t => F t.2.val.up) :=
   (quad_left h).swap
-
-theorem quad_const (c : ℂ) : s.Quad 0 0 0 0 0 (fun _ => c) :=
-  quad_left (s.T.sec_const c)
 
 theorem Fiber.sample (h : s.Fiber d 0 z f) (bd : ∀ t, s.p.B 0 (f t)) (t : s.G) :
     s.Sample d z (fun x => f (x,t)) :=

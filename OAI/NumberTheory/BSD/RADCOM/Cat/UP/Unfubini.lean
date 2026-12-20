@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.FubiniTensor
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.InverseLength
@@ -41,10 +42,5 @@ theorem unfubini_arr (hf : FitsArr W f) :
     (unfubini U V z C).arr (arr U (fun i => arr (V i) (fun j => f (z i j)))) = arr W f := by
   rw [← fubini_arr hf]
   exact Map.inverse_arr ..
-
-theorem unfubini_cut (ha : FitsCut W A) :
-    (unfubini U V z C).cut (cut U (fun i => cut (V i) (fun j => A (z i j)))) = cut W A := by
-  rw [← fubini_cut ha]
-  exact Map.inverse_cut ..
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP

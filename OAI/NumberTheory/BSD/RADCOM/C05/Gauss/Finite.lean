@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Avg
@@ -81,13 +82,6 @@ theorem uniform_prod :
   rw [uniform_singleton, ← Set.singleton_prod_singleton, Measure.prod_prod,
     uniform_singleton, uniform_singleton, Nat.card_prod, Nat.cast_mul]
   exact ENNReal.mul_inv (Or.inr (by simp)) (Or.inl (by simp))
-
-theorem uniform_pi (ι : Type*) [Fintype ι] :
-    uniform (ι → X) = Measure.pi (fun _ ↦ uniform X) := by
-  apply Measure.ext_of_singleton
-  intro f
-  rw [uniform_singleton, Measure.pi_singleton]
-  simp [uniform_singleton, Nat.card_fun, ENNReal.inv_pow]
 
 end
 

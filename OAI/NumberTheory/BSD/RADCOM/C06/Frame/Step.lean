@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Raw
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Basic
@@ -21,8 +22,6 @@ open QMat
 /-- Row giving the step. -/
 def stepRow (i j : ℕ) (q : ℍ) : QRow ℕ :=
   unitRow j + scalar q * unitRow i
-
-lemma sq_stepRow (i j q) : (stepRow i j q).sq = step i j q := rfl
 
 variable {i j : ℕ} {s : Finset ℕ} {q : ℍ}
 

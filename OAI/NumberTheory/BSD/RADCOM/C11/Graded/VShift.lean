@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.VRelax
 
@@ -38,19 +39,5 @@ theorem VRelax.shift :
     exact hd.lower hs.rep ev (by simpa using hs.lim.sub (hδ hs.rep ev))
   exact ⟨⟨fun hx => (h₁ hx).1,fun hx => (h₂ hx).1⟩,
     fun hx => (h₁ hx).2.antisymm' (h₂ (h₁ hx).1).2⟩
-
-theorem VRelax.shift_vrecover_iff :
-    VRecover l rep d D xs x ↔ VRecover l rep e E xs x := by
-  obtain ⟨r,f⟩ := hd.shift he hr hδ
-  constructor
-  · intro hs
-    refine ⟨hs.rep,r.mp hs.reg,(hs.ev.and hr).mono fun _ hi => (hi.2 _).mp hi.1,?_⟩
-    rw [sub_eq_iff_eq_add.mp (f hs.reg)]
-    simpa using (hδ hs.rep hs.ev).add hs.lim
-  · intro hs
-    have ev := (hs.ev.and hr).mono fun _ hi => (hi.2 _).mpr hi.1
-    refine ⟨hs.rep,r.mpr hs.reg,ev,?_⟩
-    rw [show D.deg x = E.deg x - δ by rw [← f (r.mpr hs.reg)]; abel]
-    simpa using hs.lim.sub (hδ hs.rep ev)
 
 end OAI.NumberTheory.BSD.RADCOM.Deg

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Rank.FMeet
@@ -186,17 +187,6 @@ theorem gap_fmeet_right (hf : ∀ i ∈ s, f i ∈ Icc a b) :
     rw [fmeet_insert, Finset.sum_insert hi, add_left_comm]
     rw [Finset.forall_mem_insert] at hf
     exact (h.gap_inf_right hx hf.1 (fmeet_mem_Icc hy hf.2)).trans
-      (add_le_add le_rfl (ih hf.2))
-
-theorem gap_fjoin_left (hf : ∀ i ∈ s, f i ∈ Icc a b) :
-    rankGap r (fjoin x s f) y ≤ rankGap r x y + ∑ i ∈ s, rankGap r (f i) y := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s hi ih =>
-    rw [fjoin_insert, Finset.sum_insert hi, add_left_comm]
-    rw [Finset.forall_mem_insert] at hf
-    exact (h.gap_sup_left hf.1 (fjoin_mem_Icc hx hf.2) hy).trans
       (add_le_add le_rfl (ih hf.2))
 
 end

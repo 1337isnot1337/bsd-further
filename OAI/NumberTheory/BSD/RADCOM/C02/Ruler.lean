@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.MoneyLse
@@ -133,17 +134,6 @@ public theorem ruler_add_cast (hJ : 0 < J) (x : WithBot (Money U)) (r : ℝ) :
   · left
     rw [ruler_cast hJ]
     exact (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'
-
-public theorem ruler_pow (hJ : 0 < J) (x : WithBot (Money U)) :
-    ruler J x ^ J = ruler 1 x := by
-  cases x with
-  | bot => rw [ruler_bot, ruler_bot, ENNReal.zero_rpow_of_pos hJ]
-  | coe x =>
-    obtain ⟨f,rfl⟩ := mk_surj U x
-    refine tendsto_nhds_unique ((ruler_mk hJ U f).ennrpow_const J) ?_
-    exact (ruler_mk one_pos U f).congr fun _ => by
-      rw [div_one, ENNReal.ofReal_rpow_of_pos (Real.exp_pos _), ← Real.exp_mul,
-        div_mul_cancel₀ _ hJ.ne']
 
 public theorem ruler_lse {A : Type*} [Fintype A] (hJ : 0 < J) (p : A → WithBot (Money U)) :
     ruler J (lse J p) = ∑ a, ruler J (p a) := by

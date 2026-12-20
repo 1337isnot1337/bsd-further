@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Wt
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Window
@@ -169,10 +170,6 @@ variable {h : ℝ} {U V : W.C.Cut}
 @[wt] theorem modifCut_le (h A B) : v.modifCut h A B ≤ (v.red h A).full := by
   unfold modifCut; wt
 
-theorem modifCut_mono (h) (b : W.Below B C) (c : W.Below C A) :
-    v.modifCut h A B ≤ v.modifCut h A C :=
-  map_mono _ (b.im_mono c)
-
 theorem modifCut_mul (h) (b : W.Below B A) (d : W.Below D C) :
     v.modifCut h (A * C) (B * D) = v.modifCut h A B * v.modifCut h C D := by
   unfold modifCut
@@ -256,11 +253,6 @@ theorem below_modif_iff (p : 0 ≤ h) (b : W.Below B A) (U) :
     W.Below B (v.modif h A U) ↔ v.modifCut h A B ≤ U := by
   rwₒ [b.below_iff (v.modif_below p b.right U), v.im_modif p b.right, modifCut,
     map_le_iff_le_comap]
-
-theorem modif_le_modif (p : 0 ≤ h) (a : W.Bundle A)
-    (u : U ≤ (v.red h A).full) (V) :
-    W.Below (v.modif h A U) (v.modif h A V) ↔ U ≤ V := by
-  rw [v.below_modif_iff p (v.modif_below p a _), v.modifCut_modif p a u]
 
 theorem modif_modifCut (p : 0 ≤ h)
     (lo : W.Below (v.shift (-h) A) B) (hi : W.Below B A) :
@@ -467,20 +459,11 @@ theorem charge_latticeCut :
     W.charge (v.latticeCut l u A B) = W.d B - W.d (v.shift l A) := by
   rw [v.latticeCut_eq_bandCut b.le b.bundle, b.lo.charge_bandCut b.hi]
 
-theorem latticeCut_le_latticeCut (c : v.Bound l u A C) :
-    v.latticeCut l u A B ≤ v.latticeCut l u A C ↔ W.Below B C := by
-  rw [v.latticeCut_eq_bandCut b.le b.bundle, v.latticeCut_eq_bandCut b.le b.bundle]
-  exact b.hi.bandCut_le_bandCut c.lo c.hi
-
 theorem latticeCut_inj (c : v.Bound l u A C) :
     v.latticeCut l u A B = v.latticeCut l u A C ↔ B = C :=
   ⟨fun e => by rw [← b.latticeOf_latticeCut, e, c.latticeOf_latticeCut], congrArg _⟩
 
 end Bound
-
-theorem below_latticeOf_iff (p : l ≤ u) (b : W.Below B (v.shift u A)) (U) :
-    W.Below B (v.latticeOf l u A U) ↔ v.latticeCut l u A B ≤ U := by
-  rw [latticeOf_eq_modif, latticeCut_eq_modifCut, v.below_modif_iff (sub_nonneg.mpr p) b]
 
 theorem integral_latticeOf_iff {g} (p : l ≤ u) (i : W.Integral A B g)
     (s : U ≤ (v.win l u A).full) (V) :
@@ -495,11 +478,6 @@ theorem latticeOf_winDown {m} (p : l ≤ m) (q : m ≤ u) (A U) :
     v.latticeOf l u A ((v.winDown l m u A).comap U) = v.latticeOf m u A U := by
   rw [latticeOf_eq_modif, winDown_eq_down, latticeOf_eq_modif]
   exact v.modif_down (sub_nonneg.mpr q) (sub_le_sub_left p u) _ _
-
-theorem winDown_latticeCut {m} (p : l ≤ m) (q : m ≤ u) (A B) :
-    (v.winDown l m u A).map (v.latticeCut l u A B) = v.latticeCut m u A B := by
-  rw [winDown_eq_down, latticeCut_eq_modifCut, latticeCut_eq_modifCut]
-  exact v.down_modifCut (sub_nonneg.mpr q) (sub_le_sub_left p u) _ _
 
 theorem winUp_latticeCut {m} (q : m ≤ u) (b : W.Below B (v.shift m A)) (l) :
     (v.winUp l m u A).map (v.latticeCut l m A B) = v.latticeCut l u A B := by

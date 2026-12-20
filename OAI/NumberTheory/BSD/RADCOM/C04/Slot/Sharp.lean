@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Local
@@ -166,9 +167,6 @@ theorem localIso (c : w.Coprime v) : w.LocalIso f := by
 
 theorem iso_of_localIso (k : v.LocalIso f) : f.Iso := by
   obtain ⟨_,_,h⟩ := hf; exact h.iso_of_localIso k
-
-theorem iso_of_coprime (c : v.Coprime w) (k : w.IsSharp A B f) : f.Iso :=
-  hf.iso_of_localIso (k.localIso c)
 
 end IsSharp
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

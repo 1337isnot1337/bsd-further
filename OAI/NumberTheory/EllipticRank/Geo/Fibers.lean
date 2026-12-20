@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Lanes
@@ -22,9 +23,6 @@ theorem card_rest : Fintype.card f.Rest = f.r.bypass := by
 
 theorem bypass_src : f.r.bypass * f.r.I = f.s.lanes := by
   rw [←card_lane,f.source.card,f.card_rest]
-
-theorem bypass_dst : f.r.bypass * (2*f.r.I) = f.t.lanes := by
-  rw [←card_lane,f.target.card,f.card_rest]
 
 instance : NeZero f.r.bypass := ⟨left_ne_zero_of_mul (f.bypass_src ▸ f.s.lanes_pos.ne')⟩
 

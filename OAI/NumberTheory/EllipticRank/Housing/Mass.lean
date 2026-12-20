@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Housing.Cell
@@ -136,10 +137,6 @@ theorem core_mass {s t : ℝ} (hs : s ∈ Icc (0:ℝ) e.guard) (ht : t ∈ Icc (
     rw [one_pow, one_mul, one_mul] at H
     exact H.widen (by housing v)
   exact (((hx.mass_close v).up.trans hclose.down).widen (by housing v)).lower
-
-theorem guard_mass : (1 - e.s^3) * (cellSector e x).mass ≤ (cellSector e x e.guard).mass := by
-  simpa only [Cell.core_zero] using
-    hx.core_mass v ⟨le_refl _, v.guard_pos.le⟩ ⟨v.guard_pos.le, le_refl _⟩
 
 theorem mass_lower (h : e.M ^ (100000 * e.d) ≤ e.eps⁻¹) :
     e.eps^100 ≤ (cellSector e x).mass := by

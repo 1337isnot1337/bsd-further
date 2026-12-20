@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Direct
 
@@ -46,8 +47,6 @@ theorem maps_restore : i.gate.Maps j.gate F (i.restore j F w e) :=
 
 @[legal] theorem legal_restore : Legal (@restore b ℓ) := by
   unfold restore Band.product; legal
-
-theorem restore_zone : (i.restore j F w e).graph.zone = w := rfl
 
 end Lit
 end Lamp

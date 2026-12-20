@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: station refactoring. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.FlightPage
@@ -171,11 +172,6 @@ theorem fliesV_mul {s p m n o A B}
     z.FliesV s p m o (A*B) := by
   rw [FliesV, vertical_mul]
   exact z.flies_mul h j
-
-theorem fliesV_neg {s p m n A} (h : z.FliesV s p m n A) :
-    z.FliesV s p m n (-A) := by
-  rw [FliesV, vertical_neg]
-  exact z.flies_neg h
 
 end Plates
 end OAI.NumberTheory.RankCircuits.Square

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Job
 public import OAI.NumberTheory.RankCircuits.EC.Metric
@@ -146,9 +147,5 @@ lemma psi_twoWay {z u} (hp : pr u + pr z ∈ grid J.fullN) (ne : pr u + pr z ≠
     E.TwoWay ((J.k:ℝ)^4) (E.T.psi z u) :=
   ⟨(E.T.psi_eq_zero ..).not.mpr ne,J.psi_clear hp,
    fun w ↦ by mist only [J.psi_lower w hp ne,J.coin_pow w]⟩
-
-lemma sigma_twoWay {z} (hp : pr z ∈ grid J.fullN) (ne : pr z ≠ 0) :
-    E.TwoWay ((J.k:ℝ)^4) (E.T.sigma z) := by
-  simpa using J.psi_twoWay (u := z) (z := 0) (by simpa) (by simpa)
 
 end OAI.NumberTheory.RankCircuits.EC.Job

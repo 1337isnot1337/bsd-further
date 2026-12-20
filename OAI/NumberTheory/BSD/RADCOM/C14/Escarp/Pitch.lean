@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.Bonus
 public import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.LocalMask
@@ -41,8 +42,6 @@ def posted (e : ℝ) : ℝ → Thread W :=
   fun t => L.over F (e+t) ⊔ L.over F t ⊓ L.maskThread D
 
 theorem over_apply (t B w) : L.over F t B w = L.pad (F t B w) := rfl
-
-theorem maskThread_apply (B w) : L.maskThread D B w = L.mask (D.S B w) 0 := rfl
 
 theorem posted_apply (e t B w) :
     L.posted D F e t B w =

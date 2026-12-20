@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Study
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
@@ -225,9 +226,6 @@ private lemma simplex_iUnion {T : First} {J : Type} [Fintype J] [DecidableEq J]
   exact p.event_iUnion ..
 
 lemma colors_all (T : First) : colorsOf (E := E) T .all = Set.univ := rfl
-
-lemma colors_single (T : First) (k) (σ : FA.Color E k) :
-    colorsOf T (.single k σ) = colorsOver T σ := rfl
 
 private lemma colors_split (c : Find.Color E) {k} (hk : c.depth ≤ k) :
     ∃ (I : Type) (_ : Finite I) (f : I → FA.Color E k),

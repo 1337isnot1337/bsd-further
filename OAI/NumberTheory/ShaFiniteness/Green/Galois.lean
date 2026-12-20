@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Algebra.Hom.Rat
 public import OAI.NumberTheory.ShaFiniteness.Green.Amb
@@ -108,14 +109,8 @@ variable {L : Amb} {g h : AutC}
 lemma fixes_iff_le : Fixes g K ↔ K ≤ invariants {g} := by
   simp [Fixes, SetLike.le_def, mem_invariants]
 
-lemma fixes_bot (g : AutC) : Fixes g ⊥ := fixes_iff_le.mpr bot_le
-
 lemma fixes_sup : Fixes g (K ⊔ L) ↔ Fixes g K ∧ Fixes g L := by
   simp [fixes_iff_le]
-
-lemma fixes_adjoin {s : Set ℂ} :
-    Fixes g (adjoin ℚ s) ↔ ∀ x ∈ s, g x = x := by
-  simp [fixes_iff_le, adjoin_le_iff, Set.subset_def, mem_invariants]
 
 lemma Fixes.mono (hg : Fixes g L) (e : K ≤ L) : Fixes g K :=
   fun x hx => hg x (e hx)

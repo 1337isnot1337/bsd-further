@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Lift
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Register
@@ -66,11 +67,6 @@ theorem liftPrice_formula (u : U ≤ (v.bred T A).full) :
   have h := (v.bundle_toward r.tnonneg r.bundle u).good.score_le_H (T/2) y.reg
   have := r.den_pos
   gcongr
-
-theorem exists_liftPrice (u : U ≤ (v.bred T A).full) :
-    ∃ X, W.Regular A X ∧ v.liftBill T A U X = v.liftPrice T A U := by
-  rw [r.liftPrice_formula u]
-  exact r.exists_attain u
 
 variable [W.TensorCompat] {B : W.C.Ob}
 

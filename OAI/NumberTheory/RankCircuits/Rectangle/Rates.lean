@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.BarSaturation
@@ -82,11 +83,6 @@ theorem change_bar (h : z.Sub s p m n) :
   apply le_trans _ (z.change_suffix hs hp hm hn h)
   have aux {x} (hx : z.d.Mod x) : z.G.res x ≤ z.B / 10 := by unfold Params.B; rtrop
   exact HX.Obj.rollIm_anti _ (aux (z.mod_changeDepth hs hp hm hn))
-
-theorem change_ker_suffix (h : z.Sub s p m n) :
-    (z.changeY s p m n).ker ≤
-      (z.Y s p m).rollIm (z.B - z.G.res (z.changeDepth s p m n)) :=
-  Hom.ker_suffix (z.free_Y_mass hs hp hm) (z.free_Y_mass hs hp hn) (z.change_suffix hs hp hm hn h)
 
 end Plates
 end OAI.NumberTheory.RankCircuits.Square

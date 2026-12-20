@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnBox
@@ -94,11 +95,6 @@ theorem embed_stable {ι : Type*} [Finite ι] {t : G.Stack ι} {a : ι → S.F} 
     exact ⟨(FreeTheory.embed_ok hc).mp h.ok, h.total,
       fun i => hc.embed_integral.mpr (h.inc i),
       fun i => hc.embed_integral.mpr (h.pr i)⟩
-
-theorem embed_sliced {s : G.Slice} (h : c.Sliced A s B) :
-    c.free.Sliced (S.embed A) s (S.embed B) :=
-  let ⟨_, hi, hp⟩ := h.tight
-  ⟨h.valid, _, hc.embed_tight.mpr hi, hc.embed_tight.mpr hp⟩
 
 end Law
 

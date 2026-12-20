@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.BankDefs
@@ -137,12 +138,6 @@ lemma compact_patch (s) : IsCompact (b.patch s : Set G) := by
   ext
   simp [hi]
   rintro rfl; exact one_mem _
-
-lemma closedEmbedding_send [∀ i, T1Space (X i)] (i) : IsClosedEmbedding (b.send i) := by
-  refine ⟨b.embedding_send i,?_⟩
-  have := b.closed_zone {i}
-  rw [b.zone_singleton] at this
-  exact this
 
 lemma eventually_outside {P : ι → Prop} (h : ∀ᶠ i in cofinite, P i) :
     ∀ᶠ s : Finset ι in atTop, ∀ i ∉ s, P i := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Escarp.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Generic
@@ -47,10 +48,6 @@ lemma len_K [W.Strict] (r) :
   have x := l.regular.le
   rw [K, (l.shift_iso r).mono.len_map (by wt), Cut.len_mul le_rfl x,
     Ob.len_full, rk_H, l.len_X, ← mul_assoc, ← r_mul]
-
-lemma map_shift_K (s r) :
-    (L.shift s).map (L.K r) = L.K (s + r) := by
-  rw [K, K, l.shift_add, Arr.map_comp]
 
 variable [W.Metric] [W.TensorCompat]
 

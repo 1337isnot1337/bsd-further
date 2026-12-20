@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Bay
@@ -44,10 +45,6 @@ theorem trail_run (X : V.Pt) (h : e.Good) (d : Damp r) (b : Warm f)
     (m : ∀ i, f.Uses i → i ∈ p.rows) (v : Site) :
     D.Trail p X (D.run e r f X v) :=
   ⟨_,by trop,D.reach_run X h d b m v⟩
-
-theorem trail_stage (X : V.Pt) (b : Centered f)
-    (m : ∀ i, f.Uses i → i ∈ p.rows) : D.Trail p X (D.stage f X) :=
-  D.trail_run X Zoom.final_good damp_zero b.warm m _
 
 variable {D} {S X : V.Pt}
 

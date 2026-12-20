@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Tensor.BlockAlgebra
@@ -80,15 +81,6 @@ lemma indepFun {μ} (hX : MaxFlat X) (law : ScoreLaw X μ) (h : Disjoint A B)
     (hf : Measurable[S.info X A] f) (hg : Measurable[S.info X B] g) :
     IndepFun f g μ :=
   indep_of_indep_of_le (S.indep_info hX law h) hf.comap_le hg.comap_le
-
-lemma indepFun_pair {μ} (hX : MaxFlat X) (law : ScoreLaw X μ) (h : Disjoint A B)
-    {x x' y y' : F L}
-    (xf : x ∈ X) (xf' : x' ∈ X) (yf : y ∈ X) (yf' : y' ∈ X)
-    (xa : S.On A x) (xa' : S.On A x') (yb : S.On B y) (yb' : S.On B y') :
-    IndepFun (fun ω => (ω x, ω x')) (fun ω => (ω y, ω y')) μ :=
-  S.indepFun hX law h
-    ((S.measurable_score xf xa).prodMk (S.measurable_score xf' xa'))
-    ((S.measurable_score yf yb).prodMk (S.measurable_score yf' yb'))
 
 lemma displ_add (h : Disjoint A B) {x x' y y' : F L}
     (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y') :

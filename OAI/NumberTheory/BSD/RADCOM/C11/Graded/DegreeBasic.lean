@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Degree
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Split
@@ -52,19 +53,6 @@ theorem gradeFil_deg_full_zero [LinearOrder γ] (hf : f.Chain) :
   let := Fintype.ofFinite γ
   simp only [gradeFil_deg_zero, hf.pull_full]
   exact hf.telesc d.deg
-
-theorem gradeFil_deg_cut [Fintype γ] (hf : f.Valid) (X : C.Cut) :
-    (d.gradeFil f s).deg (f.cut X) =
-      ∑ i, (d.deg (X ⊓ f.hi i ⊔ f.lo i) - d.deg (f.lo i) +
-        (len (X ⊓ f.hi i) - len (X ⊓ f.lo i)) • s i) := by
-  rw [gradeFil_deg]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [hf.pull_cut]
-  have h := len_val (X ⊓ f.hi i) (f.lo i)
-  rw [inf_assoc, inf_of_le_right (f.lo_le_hi i)] at h
-  rw [show len (X ⊓ f.hi i ⊔ f.lo i) - len (f.lo i) =
-    len (X ⊓ f.hi i) - len (X ⊓ f.lo i) from sub_eq_sub_iff_add_eq_add.mpr
-      ((add_comm ..).trans h)]
 
 end Basic
 

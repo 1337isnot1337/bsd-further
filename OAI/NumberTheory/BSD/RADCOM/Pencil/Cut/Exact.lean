@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Diagram
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Submodule
@@ -266,11 +267,6 @@ variable [T.BasicLaws] [C.Ab]
 lemma LexCut.cell (hx : F.LexCut X) (hy : F.Stable Y) (hf : F.Separated) :
     (F.cell X Y).Separated :=
   (hx.comap_incl hy).quot (hf.sub hy)
-
-lemma FlatCut.cell_lex (hx : F.FlatCut X) (hy : F.LexCut Y)
-    (hle : ∀ u ∈ F.dom, X u ≤ Y u) (hf : F.Lex) :
-    (F.cell X Y).Lex :=
-  (hx.comap_incl hy.toStable hle).quot_lex (hy.sub hf)
 
 lemma FlatCut.cell (hx : F.FlatCut X) (hy : F.FlatCut Y)
     (hle : ∀ u ∈ F.dom, X u ≤ Y u) (hf : F.Lex) :

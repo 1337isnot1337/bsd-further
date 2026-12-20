@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Det
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Space
@@ -45,11 +46,6 @@ theorem pinv_mul_of_rowProj_eq (he : A.rowProj = B.colProj) :
       by rw [ha, adj_colProj],
       by rw [hb, adj_rowProj]⟩
 
-theorem pinv_mul_of_full (ha : A.IsFullCol) (hb : B.IsFullRow) :
-    (A * B).pinv = B.pinv * A.pinv :=
-  have := ha.finite
-  pinv_mul_of_rowProj_eq ((rowProj_eq_one.mpr ha).trans (colProj_eq_one.mpr hb).symm)
-
 /-- Left factor satisfies an isometry relation on the column space of the right factor. -/
 theorem pinv_mul_of_adj_mul_mul (h : A.adj * A * B = B) :
     (A * B).pinv = B.pinv * A.adj := by
@@ -63,11 +59,6 @@ theorem pinv_mul_of_adj_mul_mul (h : A.adj * A * B = B) :
   · rw [hb, ← mul_assoc, rowProj_mul_pinv]
   · rw [ha, adj_mul, adj_mul, adj_colProj, adj_adj, mul_assoc]
   · rw [hb, adj_rowProj]
-
-theorem pinv_mul_of_mul_mul_adj (h : A * B * B.adj = A) :
-    (A * B).pinv = B.adj * A.pinv := by
-  rw [← adj_eq_iff, ← pinv_adj, adj_mul, adj_mul, pinv_mul_of_adj_mul_mul, pinv_adj]
-  rw [mul_assoc, ← adj_mul, ← adj_mul, h]
 
 end Product
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Rational
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
@@ -160,12 +161,6 @@ theorem isClosed_deg (A) :
 theorem isClosed_deg_ge (A) (r) :
     IsClosed {X | W.Reg A X ∧ r ≤ W.deg A X} :=
   (W.isClosed_deg A).preimage (continuous_id.prodMk continuous_const)
-
-theorem reg_of_limit {ι : Type*} {l : Filter ι} [l.NeBot]
-    {u : ι → W.G.Cut} (t : Tendsto u l (𝓝 X))
-    (r : ℝ) (h : ∀ᶠ i in l, W.Reg A (u i) ∧ r ≤ W.deg A (u i)) :
-    W.Reg A X ∧ r ≤ W.deg A X :=
-  (W.isClosed_deg_ge A r).mem_of_tendsto t h
 
 theorem isClosed_pole (A B) :
     IsClosed {p : W.G.Arr × ℝ | W.Rational A B p.1 ∧ W.pole A B p.1 ≤ p.2} := by

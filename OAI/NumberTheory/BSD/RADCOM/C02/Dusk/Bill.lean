@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Mask
 import OAI.NumberTheory.RankCircuits.Aero.Rent
@@ -36,9 +37,6 @@ lemma IsChart.shift {c : E → S.Site} (hc : IsChart c) (x : E) :
 
 lemma frame_isChart (F : Spectrum.Frame S) : IsChart F.site :=
   fun x y => .apt F.apt x y
-
-lemma chart_isChart (F : Spectrum.Frame S) (x : F.M) : IsChart (chart F x) :=
-  (frame_isChart F).shift _
 
 lemma row_mem {X : Type} (D : Book X) : D.row ∈ D.pairs := Aero.Inner.row_mem D
 

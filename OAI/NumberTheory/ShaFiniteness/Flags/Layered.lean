@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Push
@@ -81,16 +82,6 @@ theorem pair_right (y : X) : Layered (fun x => pair y x) := by
 
 theorem len : Layered (fun x : X => len x) := by
   simpa only [pair_anchor, one_mul] using (pair_left (anchor 1 : X))
-
-theorem comp_push {c : ℝ} {p : Obj Y → Obj X} (hf : Layered f) (hp : Push c p) :
-    Layered (fun y => f (push p y)) := by
-  intro y
-  have e : layer (fun U => f (push p (ind U))) y =
-      layer (fun U => f (ind U)) (push p y) := by
-    funext t
-    rw [layer, layer, hp.cut_push, hp.push_ind, hp.push_ind, hp.top]
-  rw [e]
-  exact hf _
 
 end Layered
 end OAI.NumberTheory.ShaFiniteness

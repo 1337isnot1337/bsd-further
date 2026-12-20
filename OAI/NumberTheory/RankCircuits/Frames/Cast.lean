@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Instances.Matrix
@@ -71,10 +72,6 @@ def zg : GL n ℤ →* GL n ℝ :=
   GeneralLinearGroup.map (Int.castRingHom ℝ)
 
 theorem val_zg (g : GL n ℤ) : (zg g).val = zm g.val := rfl
-
-theorem zg_injective : Function.Injective (zg (n := n)) := by
-  intro g h e
-  exact Units.ext (zm_injective congr(($e).val))
 
 theorem zg_star (g : GL n ℤ) : zg (star g) = star (zg g) := by
   apply Units.ext

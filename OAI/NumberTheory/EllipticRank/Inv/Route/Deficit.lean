@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Route.Cargo
@@ -103,9 +104,6 @@ theorem priced : ∃ h, P.Cap h ∧ r.debts h = r.burden := by
   rw [r.debts_eq,burden,deficit,e,out]
   simp only [map_add,map_nsmul,nsmul_eq_mul,Nat.cast_sub (show 1 ≤ P.s.l by pay)]
   pay
-
-theorem burden_nn : 0 ≤ r.burden :=
-  div_nonneg (dot_nn (fun _ _ => P.cap.nn _)) (Nat.cast_nonneg _)
 
 end Book.Play
 end OAI.NumberTheory.EllipticRank.Inv.Palette

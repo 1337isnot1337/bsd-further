@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.LimDefs
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Stable
@@ -158,10 +159,6 @@ lemma exists_lim_isCompact [T2Space α] {K : Set α} (hK : IsCompact K)
 lemma exists_lim_compact [T2Space α] [CompactSpace α]
     (L : ∀ i, Label (X i).End α) : ∃ M : Label l.tgt.End α, l.Lim L M :=
   l.exists_lim_isCompact hx isCompact_univ (by simp)
-
-lemma lim_label_isCompact [Nonempty α] [T2Space α] {K : Set α} (hK : IsCompact K)
-    (ha : ∀ᶠ i in U, ∀ᵐ x ∂(L i).law, x ∈ K) : l.Lim L (l.label L) :=
-  Label.pick_spec (l.exists_lim_isCompact hx hK ha)
 
 lemma lim_label [Nonempty α] [T2Space α] [CompactSpace α]
     (L : ∀ i, Label (X i).End α) : l.Lim L (l.label L) :=

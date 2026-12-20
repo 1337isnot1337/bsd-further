@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid
@@ -34,8 +35,5 @@ def stageSites : p.Labels (E.grid p.D) →+ p.Labels E.dyadic where
 
 @[simp] theorem stageSites_apply (r : p.Labels (E.grid p.D)) (i) :
     E.stageSites p r i = E.stageLabel p (r i) := rfl
-
-theorem stageSites_injective : Function.Injective (E.stageSites p) :=
-  fun _ _ h => funext (fun i => E.stageLabel_injective p (congrFun h i))
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

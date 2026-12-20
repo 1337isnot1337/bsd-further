@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Relations
@@ -73,8 +74,6 @@ variable (X Y : C.Radial) (F G : C.RF)
 
 theorem rad_plus (p u v) : (X ⊞ Y).rad p u v = X.rad p u v ⊞ Y.rad p u v := rfl
 
-theorem tape_plus : (F ⊞ G).tape = F.tape ⊞ G.tape := rfl
-
 theorem slot_plus (B) : (F ⊞ G).slot B = F.slot B ⊞ G.slot B := rfl
 
 theorem eval_plus (B w) : (F ⊞ G).eval B w = F.eval B w ⊞ G.eval B w := rfl
@@ -91,8 +90,6 @@ section
 variable (φ : C.Map D) (X : C.Radial) (F : C.RF)
 
 theorem rad_table (p u v) : (φ.table X).rad p u v = φ.arr (X.rad p u v) := rfl
-
-theorem tape_table : (φ.table F).tape = φ.table F.tape := rfl
 
 theorem slot_table (B) : (φ.table F).slot B = φ.table (F.slot B) := rfl
 

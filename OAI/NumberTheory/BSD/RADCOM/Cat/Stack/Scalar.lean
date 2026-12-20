@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
@@ -44,11 +45,6 @@ theorem sumAll_const_smul [Finite ι] (a : K) (f : ι → C.Arr) :
   rw [sumAll_eq, sumAll_eq, sum_const_smul]
 
 end Ob
-
-theorem Arr.sum_smul_arr (s : Finset ι) (a : ι → K) (f : C.Arr) :
-    (∑ i ∈ s, a i) • f = f.src.sum f.tgt s (fun i => a i • f) := by
-  rw [← Arr.sca_comp _ rfl, Ob.sca_sum, Ob.sum_comp _ (a := f) ⟨rfl,rfl⟩]
-  rfl
 
 namespace Stack
 

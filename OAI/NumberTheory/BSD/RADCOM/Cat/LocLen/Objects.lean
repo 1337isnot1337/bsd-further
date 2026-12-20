@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Box
@@ -17,9 +18,6 @@ theorem obj_nonneg (h : ℓ.Local X.full) : 0 ≤ ℓ.obj X := ℓ.nonneg h
 
 theorem arr_add_ker (f : C.Arr) (h : ℓ.Local f.src.full) : ℓ.arr f + ℓ f.ker = ℓ.obj f.src :=
   (add_comm _ _).trans (ℓ.ker_add_im f h)
-
-theorem local_tgt_iff (hf : f.Iso) : ℓ.Local f.tgt.full ↔ ℓ.Local f.src.full :=
-  ⟨ℓ.local_of_mono hf.mono, ℓ.local_of_epi hf.epi⟩
 
 theorem sup (hu : ℓ.Local U) (hv : ℓ.Local V) (hd : Disjoint U V) :
     ℓ (U ⊔ V) = ℓ U + ℓ V := by
@@ -63,11 +61,6 @@ theorem Local.box {ℓ : C.LocLen} (hu : ℓ.Local U) (hv : ℓ.Local V) (X Y : 
 theorem Local.plus {ℓ : C.LocLen} (hx : ℓ.Local X.full) (hy : ℓ.Local Y.full) :
     ℓ.Local (X ⊞ Y).full := by
   simpa using hx.box hy X Y
-
-theorem local_plus_iff :
-    ℓ.Local (X ⊞ Y).full ↔ ℓ.Local X.full ∧ ℓ.Local Y.full :=
-  ⟨fun h => ⟨ℓ.local_of_mono (X.mono_inl Y) h, ℓ.local_of_mono (X.mono_inr Y) h⟩,
-    fun h => h.1.plus h.2⟩
 
 theorem obj_plus (hx : ℓ.Local X.full) (hy : ℓ.Local Y.full) :
     ℓ.obj (X ⊞ Y) = ℓ.obj X + ℓ.obj Y :=

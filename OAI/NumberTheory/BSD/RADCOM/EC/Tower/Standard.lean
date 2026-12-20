@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Integral
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.DiagPart
@@ -190,10 +191,6 @@ lemma eventually_doubled_of_eventually_integral
 lemma Graded.eventually_doubled (h : A.Graded Color.coeff c) :
     ∀ᶠ n in divFilter, (n • A).Doubled True c :=
   eventually_doubled_of_eventually_integral h.eventually_integral
-
-lemma Graded.eventually_doubled_real (h : A.Graded Color.coeff c) (hr : A.EntriesIn qReal) :
-    ∀ᶠ n in divFilter, (n • A).Doubled False c :=
-  eventually_doubled_of_eventually_integral (h.eventually_integral_real hr)
 
 lemma Graded.eventually_doubled_sq (h : A.Graded Color.coeff c) :
     ∀ᶠ n in divFilter, ((n ^ 2) • A).Doubled True c := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Solo
@@ -132,9 +133,5 @@ theorem nearest_owe (x y : W.Pt) (a) :
     (h.nearest hf x).owe (h.nearest hf y) a ≤ x.owe y a := by
   rw [← h.owe]
   exact (h.rangeEnvelope hf).owe x y a
-
-theorem nearest_box {x : W.Pt} {a} (b : x.box a) : (h.nearest hf x).box a := by
-  rw [← h.box]
-  exact (h.rangeEnvelope hf).box b
 
 end OAI.NumberTheory.RankCircuits.Arena.Embeds

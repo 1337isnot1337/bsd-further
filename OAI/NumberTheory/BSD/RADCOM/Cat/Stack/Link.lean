@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Map
 
@@ -138,12 +139,6 @@ theorem cmp (k : LinkedStack s t' p' w') :
 theorem unique (k : LinkedStack s t p w') : w = w' := by
   refine Link.eq_of_cmp (by rw [h.src, k.src]) ?_
   simp [h.cmp k, h.tgt, h.part_tgt, Stack.diag_id]
-
-theorem part_unique (k : LinkedStack s t p' w) : p = p' := by
-  funext i
-  apply Link.ext_mono (by rw [h.part_src, k.part_src]) ((h.arr_inc i).trans (k.arr_inc i).symm)
-  rw [k.arr_inc]
-  exact t.mono_inc i
 
 end LinkedStack
 

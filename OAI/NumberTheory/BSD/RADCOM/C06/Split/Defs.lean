@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.SheetDefs
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
@@ -56,10 +57,6 @@ theorem IsProd.map [Mul G] [MeasurableMul₂ G] {H : Type*} [MeasurableSpace H]
     map_map _ hk measurable_mul]
   exact J.isProd_map (hf.comp measurable_fst) (hg.comp measurable_snd) (fun _ => he _ _)
 
-theorem event_inv [Inv G] [MeasurableInv G] (L : Label R G) {s : Set G} (hs : MeasurableSet s) :
-    L.inv.event s = L.event ((·⁻¹) ⁻¹' s) :=
-  L.event_map measurable_inv hs
-
 @[simp]
 theorem inv_inv_label [InvolutiveInv G] [MeasurableInv G] (L : Label R G) : L.inv.inv = L := by
   unfold inv
@@ -81,14 +78,8 @@ theorem IsProd.inv_right (h : IsProd L M N) : IsProd N M.inv L := by
   exact J.isProd_map measurable_mul (measurable_inv.comp measurable_snd)
     (fun x => mul_inv_cancel_right _ _)
 
-theorem IsProd.inv_all (h : IsProd L M N) : IsProd M.inv L.inv N.inv :=
-  h.inv_left.inv_right.inv_left
-
 theorem isProd_inv_left_iff : IsProd L.inv M N ↔ IsProd L N M :=
   ⟨fun h => by simpa only [inv_inv_label] using h.inv_left, IsProd.inv_left⟩
-
-theorem isProd_inv_right_iff : IsProd L M.inv N ↔ IsProd N M L :=
-  ⟨fun h => by simpa only [inv_inv_label] using h.inv_right, IsProd.inv_right⟩
 
 end
 

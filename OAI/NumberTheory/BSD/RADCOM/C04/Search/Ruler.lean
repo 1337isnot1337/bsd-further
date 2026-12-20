@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Slice
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Tune
@@ -325,9 +326,6 @@ lemma core_apron : r.core.event ⊆ r.apron.event :=
 
 lemma core_pre (b t) : r.core.event ⊆ (r.pre b t).event :=
   Shape.subset (fun _ => (h.heart_column b).subset) (h.tick_mono t.zero_le)
-
-lemma core_outer : r.core.event ⊆ r.outer.event :=
-  h.core_apron.trans h.apron_outer
 
 lemma pre_outer (b) {t} (le : t ≤ k) : (r.pre b t).event ⊆ r.outer.event :=
   Shape.subset (fun _ => (h.column_wide b).subset) (h.tick_outer le)

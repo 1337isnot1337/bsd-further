@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
 
@@ -26,8 +27,6 @@ namespace fubiniOn
 /-- Joint injectivity condition. -/
 def Inj (z : ∀ i, κ i → Ω) : Prop :=
   Function.Injective (fun x : Sigma κ => z x.1 x.2)
-
-theorem inj_sigma : Inj (@Sigma.mk ι κ) := fun _ _ h => h
 
 theorem inj_prod {α : Type*} : Inj (@Prod.mk ι α) := by
   rintro ⟨_, _⟩ ⟨_, _⟩ h

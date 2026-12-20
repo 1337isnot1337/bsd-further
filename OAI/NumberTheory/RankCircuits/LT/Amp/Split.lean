@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Clip
@@ -19,9 +20,6 @@ lemma agree_zone {x y} (hx : x ∈ b.zone s) (hy : y ∈ b.zone s)
   by_cases hi : i ∈ s
   · exact h i hi
   rw [hx i hi,hy i hi]
-
-lemma clip_smaller (h : s ⊆ t) (x) : b.clip s (b.clip t x) = b.clip s x := by
-  rw [clip_clip, Set.inter_eq_left.mpr h]
 
 def localZone (i) : b.zone {i} ≃ₜ* X i where
   toFun g := b.get i g

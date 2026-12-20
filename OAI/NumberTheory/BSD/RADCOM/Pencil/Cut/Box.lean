@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.ProductDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Product
@@ -121,9 +122,6 @@ lemma overHull : (H.over (F.prod G).dom).Product F G where
   dom := rfl
 
 lemma overHull_lex (hh : H.Lex) : (H.over (F.prod G).dom).Lex :=
-  hh.over (j.prod_dom_subset hh.toDomain) ((j.overHull df dg).domain df dg)
-
-lemma overHull_ex (hh : H.Ex) : (H.over (F.prod G).dom).Ex :=
   hh.over (j.prod_dom_subset hh.toDomain) ((j.overHull df dg).domain df dg)
 
 variable [T.Laws] [Laws] [C.Reg]

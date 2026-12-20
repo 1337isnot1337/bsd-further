@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.MapTensor
@@ -101,10 +102,6 @@ theorem sat_ells :
     x.eta_lo_slice x' a,x.eta_hi_slice x' a,y.eta_lo_slice y' b,y.eta_hi_slice y' b,
     x.lo_slice x' a,x'.hi_slice,y.lo_slice y' b,y'.hi_slice] at h
   exact h
-
-theorem sat_sup_ells :
-    W.sat (A*B) (X*Y' ⊔ X'*Y) = W.sat (A*B) (X*Y') ⊔ W.sat (A*B) (X'*Y) := by
-  rw [x.sat_ells x' y y' a b, x.sat_mul y', x'.sat_mul y]
 
 theorem deg_ells :
     W.deg (A*B) (X*Y' ⊔ X'*Y) =

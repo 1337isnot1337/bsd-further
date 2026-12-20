@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.SymMat
@@ -174,14 +175,6 @@ theorem PD.boundary [DecidableEq ι] {A : SymMat ι} (h : A.PD) :
         inv_mul_cancel₀ hp.ne']
     , smul_nonneg (inv_nonneg.mpr hp.le) (sq_nonneg x)⟩
   rwa [map_smul, smul_eq_mul, inv_mul_eq_div, le_div_iff₀ hp] at t
-
-theorem abs_entry_le (A : SymMat ι) (i j : ι) : |A.mat i j| ≤ ‖A‖ := by
-  apply le_of_sq_le_sq _ (norm_nonneg _)
-  rw [sq_abs, ← dot_self, dot_entries, pow_two]
-  exact (Finset.single_le_sum (f := fun k => A.mat i k * A.mat i k)
-    (fun _ _ => mul_self_nonneg _) (Finset.mem_univ j)).trans <|
-    Finset.single_le_sum (fun _ _ => Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
-      (Finset.mem_univ i)
 
 @[fun_prop]
 theorem continuous_mat : Continuous (mat (ι := ι)) :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Backpost.Carries
 public import OAI.NumberTheory.RankCircuits.Backpost.Inflate
@@ -64,12 +65,6 @@ theorem paid (w : Weights) {X : Pin → V.Pt} {Y : Pin → W.Pt} {c : Pin → g.
     L (L.prox w X) + fid w X (L.prox w X) = M (M.prox w Y) + fid w Y (M.prox w Y) :=
   le_antisymm (h.symm.return_trip w (fun i => (inps i).flip) (L.prox_le w X) _)
     (h.return_trip w inps (M.prox_le w Y) _)
-
-theorem envelope_paid {x y c} (k : t.Ticket x y c) :
-    L.envelope.D x = M.envelope.D y := by
-  rw [L.envelope_eq,M.envelope_eq]
-  simpa only [fid_diag,Loss.prox_diag] using h.paid .unary (X := fun _ => x) (Y := fun _ => y)
-    (c := fun _ => c) (fun _ => k)
 
 end Stows
 end OAI.NumberTheory.RankCircuits.Arena.Tube

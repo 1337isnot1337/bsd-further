@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Exhaust
@@ -90,10 +91,5 @@ lemma profile_shrink_le (n : ℕ) : (p.shrink n).profile G ≤ p.profile G := by
 lemma shrink_compactlyBelow (n : ℕ) :
     (p.shrink n).profile G ≪ₚ p.profile G :=
   (p.compactlyBelow_shrink_shrink G (lt_add_one n)).trans_le (p.profile_shrink_le G _)
-
-lemma shrink_exhausts :
-    Profile.Exhausts (fun n => (p.shrink n).profile G) (p.profile G) :=
-  ⟨fun _ => lsc_profile G _, p.shrink_compactlyBelow G, p.monotone_profile_shrink G,
-    p.tendsto_profile_shrink⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Packet

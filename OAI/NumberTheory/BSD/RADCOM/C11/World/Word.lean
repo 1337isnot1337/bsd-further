@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Column
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Perm
@@ -90,9 +91,6 @@ def unword [C.Tensor] (c : Chart (W.word Unit).columnShell V) :
 
 theorem unword_D [C.Tensor] (c : Chart (W.word Unit).columnShell V) (A : W.Col) :
     c.unword.D A = c.D A.asWord := rfl
-
-theorem unword_lat [C.Tensor] (c : Chart (W.word Unit).columnShell V) (A : W.Col) :
-    c.unword.lat A = c.lat A.asWord := rfl
 
 end Chart
 

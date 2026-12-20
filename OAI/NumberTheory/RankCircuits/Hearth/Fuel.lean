@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Marker.Live
 
@@ -117,9 +118,6 @@ theorem shift_shift (a b) : (f.shift a).shift b = f.shift (a+b) := by
   cases f using Fuel.cases <;> simp [add_assoc]
 
 @[simp] theorem uses_shift (a) : (f.shift a).Uses r ↔ f.Uses r := by
-  cases f using Fuel.cases <;> simp
-
-theorem has_shift (a) : (f.shift a).Has r (t+a) ↔ f.Has r t := by
   cases f using Fuel.cases <;> simp
 
 variable {α : Type*}

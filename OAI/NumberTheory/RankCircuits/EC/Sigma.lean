@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Section
 
@@ -147,8 +148,6 @@ lemma lead_period {l} (hl : pr l = 0) (x) :
   · rw [lead_of_period T h, lead_of_period T (by simp [hl,h]), eps_add hl h, mult]
     ac_rfl
   · rw [T.lead_of_ne h, T.lead_of_ne (by simp [hl,h]), sigma_period T hl]
-
-lemma period_lead : Period 1 T.lead := fun _ hl x ↦ by rw [lead_period T hl,zpow_one]
 
 end Theta
 

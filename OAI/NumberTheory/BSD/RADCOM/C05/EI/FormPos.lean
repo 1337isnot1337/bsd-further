@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Q
@@ -349,13 +350,6 @@ theorem tendsto_nhds_iff_probe {S : Type*} {l : Filter S} {f : S → Euler v} {e
   exact (LinearMap.isClosedEmbedding_of_injective
     (LinearMap.ker_eq_bot.mpr hi)).isEmbedding.tendsto_nhds_iff.trans <|
       tendsto_pi_nhds.trans <| forall_congr' fun _ => tendsto_pi_nhds
-
-theorem isSymm_iff_probe {e : Euler v} :
-    e.IsSymm ↔ ∀ p q : Probe v, e p.sq q.sq = e q.sq p.sq := by
-  refine ⟨fun h _ _ => h _ _, fun h X Y => ?_⟩
-  have he : e = e.flip := ext_probe h
-  conv_lhs => rw [he]
-  rfl
 
 end Euler
 end OAI.NumberTheory.BSD.RADCOM.Energy

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
@@ -107,12 +108,6 @@ lemma tendsto_deg : Tendsto deg high atTop := tendsto_comap
 
 lemma high_ge (d : ℤ) : ∀ᶠ H in high, d ≤ H.deg :=
   tendsto_deg.eventually (eventually_ge_atTop d)
-
-lemma eventually_high {p : Twist → Prop} :
-    (∀ᶠ H in high, p H) ↔ ∃ d, ∀ H : Twist, d ≤ H.deg → p H := by
-  rw [high, eventually_comap, eventually_atTop]
-  exact ⟨fun ⟨d,h⟩ ↦ ⟨d,fun H hH ↦ h _ hH H rfl⟩,
-    fun ⟨d,h⟩ ↦ ⟨d,by rintro e he H rfl; exact h H he⟩⟩
 
 lemma tendsto_along (b) {n : ℤ} (hn : n ≠ 0) :
     Tendsto (fun H : Twist ↦ H.along b n) high high := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.SetTheory.Cardinal.NatCard
 public import Mathlib.Data.Fintype.BigOperators
@@ -66,9 +67,6 @@ def env (L : V → α) (v : V) : Env α := ⟨L v, fun i => onDart L (G.flip (v,
 
 @[simp] theorem env_nbr (L : V → α) (v : V) (i : Port) :
     (G.env L v).nbr i = (L (G.flip (v, i)).1, (G.flip (v, i)).2) := rfl
-
-theorem env_map (L : V → α) (f : α → β) (v : V) :
-    (G.env L v).map f = G.env (fun v => f (L v)) v := rfl
 
 def Adj (x y : V) := ∃ i, (G.flip (x, i)).1 = y
 
@@ -147,10 +145,6 @@ theorem rename_flip (G : Map V) (e : V ≃ W) (d : Dart W) :
 
 theorem rename_flip_apply (G : Map V) (e : V ≃ W) (d : Dart V) :
     (G.rename e).flip (e d.1, d.2) = onDart e (G.flip d) := by simp [rename_flip]
-
-theorem rename_env (G : Map V) (e : V ≃ W) (L : W → α) (v : V) :
-    (G.rename e).env L (e v) = G.env (L ∘ e) v := by
-  simp [env, rename_flip, onDart]
 
 theorem Preconn.rename (h : G.Preconn) (e : V ≃ W) : (G.rename e).Preconn := by
   intro x y

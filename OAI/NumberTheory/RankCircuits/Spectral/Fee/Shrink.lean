@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -114,10 +115,6 @@ lemma tight_join {s : Set V.Pt} (lub : IsLUB s X) (h : ∀ W ∈ s, L.Tight a W)
     exact le_sup_left.trans (Pt.eq_of_le_of_tr_ge le_sup_right b).ge
   have eq := e.antisymm r; subst Z
   cash [m Y le_rfl le]
-
-lemma tight_hull {I : NSA.Obj.{0}} [G.Small I] [Nonempty I] {x : I → V.Pt}
-    (lx : Legal x) (h : ∀ i, L.Tight a (x i)) : L.Tight a (Pt.hull x) :=
-  tight_join (Pt.hull_spec lx) (Set.forall_mem_range.mpr h)
 
 end Loss
 end OAI.NumberTheory.RankCircuits.Arena

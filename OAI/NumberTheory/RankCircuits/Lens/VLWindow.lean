@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.VLStep
@@ -35,11 +36,6 @@ theorem weaken (w : VLWindow s E Q lo hi)
   lower ax xb := (w.lower ax xb).trans (Y.rollIm_anti (mul_le_mul_of_nonneg_right l (by rtrop)))
   upper ax xb := le_trans
     (Hom.image_mono _ (Y.rollIm_anti (mul_le_mul_of_nonneg_right h (by rtrop)))) (w.upper ax xb)
-
-theorem lower_all (w : VLWindow s E Q lo hi) (hot : E.On s.a s.b) :
-    Q ≤ Y.rollIm (lo * G.res s.b⁻¹) := by
-  intro a x hx
-  simpa [hot.right] using Hom.map_mem (w.lower s.lt.le le_rfl) hx
 
 theorem upper_all (w : VLWindow s E Q lo hi) (hot : E.On s.a s.b) :
     Y.rollIm (hi * G.res s.a⁻¹) ≤ Q := by

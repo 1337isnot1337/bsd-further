@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.GroupSpace
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Pic
@@ -47,9 +48,6 @@ lemma theta : (E.theta F).HasDiv 1 0 :=
   zero_iff.mpr (one_smul ℤ _).symm
 
 lemma nsmul_theta (n : ℕ) : (n • E.theta F).HasDiv n 0 := by
-  simp [zero_iff]
-
-lemma zsmul_theta (d : ℤ) : (d • E.theta F).HasDiv d 0 := by
   simp [zero_iff]
 
 lemma zero : (0 : Line (E.X F)).HasDiv 0 0 := by

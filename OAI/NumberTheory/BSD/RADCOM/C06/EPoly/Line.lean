@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Poly
@@ -59,13 +60,6 @@ def scalar : Poly ℝ ≃ₐ[ℝ] Polynomial ℝ :=
 @[simp] theorem eval_scalar (p : Poly ℝ) (t : ℝ) : (scalar p).eval t = p t := by
   rw [← scalar_symm_apply, AlgEquiv.symm_apply_apply]
 
-theorem ext_infinite {p q : Poly ℝ} {s : Set ℝ} (hs : s.Infinite)
-    (h : Set.EqOn p q s) : p = q := by
-  apply scalar.injective
-  apply Polynomial.eq_of_infinite_eval_eq
-  simp only [eval_scalar]
-  exact hs.mono h
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Restriction to a line, `t ↦ p (x + t • v)`. -/
@@ -103,11 +97,6 @@ theorem ext_nhds {p q : Poly E} {x : E} (h : p =ᶠ[𝓝 x] q) : p = q := by
       simpa using hc.tendsto 0
     exact ht.eventually h
   simpa using congrArg (eval (1 : ℝ)) hh
-
-theorem ext_eqOn {p q : Poly E} {s : Set E} (hs : (interior s).Nonempty)
-    (h : Set.EqOn p q s) : p = q := by
-  obtain ⟨x, hx⟩ := hs
-  exact ext_nhds (Filter.eventually_of_mem (mem_interior_iff_mem_nhds.mp hx) h)
 
 /-- Line coefficients are polynomial in both arguments (or any polynomial parameters). -/
 theorem isPoly_coeff_line {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Affine
@@ -70,10 +71,6 @@ private lemma prod_aux (hX : X.IsAffine) (hY : Y.IsAffine) :
 
 lemma IsAffine.prod (hX : X.IsAffine) (hY : Y.IsAffine) : (X.prod Y).IsAffine :=
   (prod_aux hX hY).1
-
-lemma IsAffine.prodReg_bijective (hX : X.IsAffine) (hY : Y.IsAffine) :
-    Bijective (prodReg X Y) :=
-  (prod_aux hX hY).2
 
 section
 

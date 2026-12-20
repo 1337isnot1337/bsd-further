@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LineStrict
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
@@ -60,10 +61,6 @@ theorem shiftArr_copair (s : f.tgt = g.tgt) :
 theorem shift_sub (u : U ≤ A.full) :
     v.shift t (A.sub U) = (v.shift t A).sub (v.shiftCut t U) :=
   (v.shiftMap t).ob_subT u
-
-theorem shiftArr_incl (u : U ≤ A.full) :
-    v.shiftArr t (A.incl U) = (v.shift t A).incl (v.shiftCut t U) :=
-  (v.shiftMap t).arr_inclT u
 
 theorem shift_quot (u : U ≤ A.full) :
     v.shift t (A.quot U) = (v.shift t A).quot (v.shiftCut t U) :=

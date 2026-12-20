@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Curve
 public import OAI.NumberTheory.RankCircuits.EC.Coord
@@ -133,11 +134,6 @@ lemma auto_eq_map (g) (P) : E.auto g P = E.curve.map E.curve g.toRingHom P :=
 
 lemma auto_mul (g h) (P) : E.auto (g*h) P = E.auto g (E.auto h P) := by
   apply E.curve.ext <;> simp
-
-lemma auto_inv (g) : E.auto g⁻¹ = (E.auto g).symm := by
-  ext P : 1
-  apply (E.auto g).injective
-  rw [←auto_mul,mul_inv_cancel,auto_one, AddEquiv.apply_symm_apply]
 
 lemma auto_congr {g h : ℂ ≃+* ℂ} {P}
     (hx : g (E.T.x P) = h (E.T.x P)) (hy : g (E.T.y P) = h (E.T.y P)) :

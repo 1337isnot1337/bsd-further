@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Along
@@ -99,10 +100,6 @@ end Depends
 theorem depends_aff (L : X →L[ℝ] Y) (y : Y) (p : Poly Y) : (aff L y p).Depends L := by
   intro x z e
   rw [aff_apply, aff_apply, e]
-
-theorem depends_comp (L : X →L[ℝ] Y) (p : Poly Y) : (comp L p).Depends L := by
-  rw [comp_eq_aff]
-  exact depends_aff ..
 
 end Poly
 

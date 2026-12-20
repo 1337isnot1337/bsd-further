@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Hearth.Permit
 public import OAI.NumberTheory.RankCircuits.Harp.Range
@@ -59,11 +60,6 @@ theorem Fuel.fire_uses :
     (f.fire E).Uses (fun i => ∃ r, f.Uses r ∧ SingleRow r i) :=
   f.total_uses E _ _ (fun r t h =>
     (uses_ign E r t).mono fun _ s => ⟨r,h.uses,s⟩)
-
-theorem Fuel.mock_uses :
-    (f.mock E).Uses (fun i => ∃ r, f.Uses r ∧ SingleRow r i) :=
-  f.total_uses E _ _ (fun r t h =>
-    (uses_proxy E r t).mono fun _ s => ⟨r,h.uses,s⟩)
 
 namespace Tag
 def score (d : Tag) (E : EC.Env) : Score E :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Width
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
@@ -99,10 +100,6 @@ variable (s : Finset ℕ)
 lemma tintProj_nonneg {A : HMat ℕ} (h : 0 ≤ A) : 0 ≤ tintProj s A :=
   add_nonneg (avg_nonneg _ _ h) (avg_nonneg _ _ h)
 
-lemma tintProj_mono : Monotone (tintProj s) := by
-  intro A B h
-  simpa only [map_sub, sub_nonneg] using tintProj_nonneg s (sub_nonneg.mpr h)
-
 variable (A : HMat ℕ)
 
 lemma tintProj_entry (i j) :
@@ -159,9 +156,6 @@ lemma tintProj_eq_self (hA : A.Tint) (hs : A.On s) : tintProj s A = A := by
   · rfl
   · next h => exact (not_ne_iff.mp fun hn => h ⟨hs.1 hn,hs.2 hn⟩).symm
 
-lemma tintProj_eq_self_iff : tintProj s A = A ↔ A.Tint ∧ A.On s :=
-  ⟨fun h => h ▸ ⟨tint_tintProj s A, on_tintProj s A⟩, fun ⟨h,hs⟩ => tintProj_eq_self h hs⟩
-
 variable (s A)
 
 @[simp] lemma tintProj_idem : tintProj s (tintProj s A) = tintProj s A :=
@@ -176,13 +170,6 @@ lemma inner_tintProj (B : HMat ℕ) : ⟪tintProj s A, B⟫ = ⟪A, tintProj s B
   split
   · exact Color.inner_tint _ _ _
   · simp
-
-lemma norm_tintProj_le : ‖tintProj s A‖ ≤ ‖A‖ := by
-  rcases (norm_nonneg (tintProj s A)).eq_or_lt with h|h
-  · exact h ▸ norm_nonneg _
-  · apply le_of_mul_le_mul_right _ h
-    rw [← pow_two, ← real_inner_self_eq_norm_sq, inner_tintProj, tintProj_idem]
-    exact real_inner_le_norm _ _
 
 end
 end HMat

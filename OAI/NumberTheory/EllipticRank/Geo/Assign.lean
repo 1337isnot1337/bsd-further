@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Engine
@@ -71,12 +72,6 @@ theorem state_succ (a j) (i : Fin p.e.d) :
     | emit => rfl
     | keep => rfl
 
-theorem advance_ok (i s k b) : r.advance i s k b < r.width (i+1) := by
-  rw [width_succ,advance]
-  have := r.digit_ok i s k
-  have := b.isLt
-  cases r.mode i <;> dsimp [Turn.mainNext,Turn.main] <;> omega
-
 variable {j j' : RID p}
 
 theorem state_prefix (a : r.Pass) {i : ℕ} (h : i ≤ p.e.d)
@@ -91,13 +86,6 @@ theorem state_prefix (a : r.Pass) {i : ℕ} (h : i ≤ p.e.d)
     have e : r.state a j k.val = r.state a j' k.val :=
       ih (by omega) (fun l lt => g l (by omega))
     rw [e]
-
-theorem assign_mono (a : r.Pass) {i : Fin p.e.d}
-    (g : ∀ k, k < i → j k = j' k) (le : j i ≤ j' i) :
-    r.assign a j i ≤ r.assign a j' i := by
-  unfold assign
-  rw [r.state_prefix a i.isLt.le g]
-  exact r.send_mono _ _ le
 
 theorem assign_inj {a b : r.Pass} (e : r.assign a j = r.assign b j')
     (g : r.reg a j p.e.d = r.reg b j' p.e.d) : a = b ∧ j = j' := by

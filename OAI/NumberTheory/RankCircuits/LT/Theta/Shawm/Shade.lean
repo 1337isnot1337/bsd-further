@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Rim
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Seam
@@ -28,9 +29,6 @@ lemma swell_one : t.swell v 1 = 1 := div_self (t.strike_ne v one_ne_zero)
 
 lemma strike_swell (a : v.F) : t.strike v a = t.swell v a * t.strike v 1 :=
   (div_mul_cancel₀ _ (t.strike_ne v one_ne_zero)).symm
-
-lemma swell_ne {a : v.F} (ha : a ≠ 0) : t.swell v a ≠ 0 :=
-  div_ne_zero (t.strike_ne v ha) (t.strike_ne v one_ne_zero)
 
 variable [CFT.Post]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Hearth.Play
 
@@ -28,9 +29,6 @@ theorem Fuel.rename_self {f : Fuel} (h : ∀ x, f.Uses x → g x = x) : f.rename
   cases f using Fuel.cases
   · rw [rename_one,h _ (by simp)]
   rw [rename_pair,h _ (by simp),h _ (by simp)]
-
-theorem Fuel.ok_rename (f : Fuel) (h : Function.Injective g) : (f.rename g).OK ↔ f.OK := by
-  cases f using Fuel.cases <;> simp [h.eq_iff]
 
 theorem Fuel.total_rename {α : Type*} [Add α] (f : Fuel) (g) (k : Row → ℝˢ → α) :
     (f.rename g).total k = f.total (fun r => k (g r)) := by
@@ -77,10 +75,6 @@ variable [A.BoxCompact]
 theorem prox_cost (h : D.Recycles S g i) (d : Tag) (w X) :
     i ((D.cost d).prox w X) = (D.cost (d.rename g)).prox w (fun k => i (X k)) :=
   Loss.map_prox _ _ _ _ _ (h.cost d)
-
-theorem prox_fire (h : D.Recycles S g i) (f : Fuel) (w X) :
-    i ((D.fire f).prox w X) = (D.fire (f.rename g)).prox w (fun k => i (X k)) :=
-  Loss.map_prox _ _ _ _ _ (h.fire f)
 
 theorem fixes (h : D.Recycles S g i) {p Y} (hy : D.Trail p S Y)
     (e : ∀ r, r ∈ p.rows → g r = r) :

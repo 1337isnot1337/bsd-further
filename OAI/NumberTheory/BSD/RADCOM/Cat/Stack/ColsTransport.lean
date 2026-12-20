@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsBasic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Link
@@ -34,11 +35,6 @@ theorem arr_cols (hf : f :ₒ l.src ⟶ m.src) :
   rw [Arr.cols_eq ι hf,Arr.cols_eq ι (l.arr_on m f)]
   exact (l.linkedStack_cols ι).arr_diag (m.linkedStack_cols ι)
     (f := fun _ => f) (fun _ => hf)
-
-theorem cmp_cols (h : l.src = m.src) :
-    (l.cols ι).cmp (m.cols ι) = (l.cmp m).cols ι := by
-  rw [← l.arr_id_cmp m (X := l.src) rfl, ← l.arr_cols m ι (by simp [h]),
-      Arr.cols_id, ← src_cols, arr_id_cmp _ _ rfl]
 
 theorem cut_cols_box [F.PP] (h : l.src = X) (U : ι → C.Cut) :
     (l.cols ι).cut ((X.colsStack ι).box U) =
@@ -98,9 +94,6 @@ variable [F.Total]
 
 theorem ob_colsT (X : C.Ob) : F.ob (X.cols ι) = (F.ob X).cols ι :=
   F.ob_cols ι (F.dom_all X)
-
-theorem arr_colsT (f : C.Arr) : F.arr (f.cols ι) = (F.arr f).cols ι :=
-  F.arr_cols ι (F.dom_all _) (F.dom_all _)
 
 end Map
 end OAI.NumberTheory.BSD.RADCOM.Sheet

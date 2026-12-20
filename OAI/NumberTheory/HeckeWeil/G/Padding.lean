@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Pad
 public import OAI.NumberTheory.HeckeWeil.G.Latitude
@@ -64,9 +65,5 @@ lemma mono : Monotone (p.flow (W := W)) := by
 
 lemma capped {x : W A} (hx : Capped x) : Capped (p.flow x) :=
   (hx.gten capped_zero).gact _
-
-lemma flow_dil [Conic W] (t : ℝ) (x : W A) :
-    p.flow (dil t x) = dil t (p.flow x) := by
-  simp [flow, ← act_dil, ← ten_dil]
 
 end OAI.NumberTheory.HeckeWeil.G.Dup.Pad

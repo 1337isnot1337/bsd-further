@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Rank
 public import OAI.NumberTheory.HeckeWeil.AR.WindowSum
@@ -155,14 +156,5 @@ lemma span : |len (s.sup x) - ∑ i ∈ s, w i| ≤ e := by
   exact le_trans (add_le_add (Finset.abs_sum_le_sum_abs ..) le_rfl) h
 
 end Nominal
-
-lemma Nominal.inf_univ [Fintype α] {w : α → ℝ} {e : ℝ} (h : Nominal Finset.univ x w e)
-    (hd : Disjoint s t) :
-    len (s.sup x ⊓ t.sup x) ≤ e := by
-  classical
-  have g := (h.subset (Finset.subset_univ (s ∪ t))).direct
-  rw [redundancy_union hd] at g
-  exact le_trans (le_add_of_nonneg_left
-    (add_nonneg (redundancy_nonneg ..) (redundancy_nonneg ..))) g
 
 end OAI.NumberTheory.HeckeWeil.AR

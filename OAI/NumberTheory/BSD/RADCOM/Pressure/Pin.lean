@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 
@@ -39,10 +40,6 @@ lemma le_pinCost_iff :
       c ≤ -D.deg y + t * gap x y + s * gap y x := by
   simp only [pinCost, ← D.pinCost_pObj, le_sub_comm (a := c), h.P_le_iff]
 
-lemma pinCost_lt_iff :
-    D.pinCost x t s < c ↔ ∃ y, D.Reg y ∧ -D.deg y + t * gap x y + s * gap y x < c := by
-  simp [← not_le, h.le_pinCost_iff]
-
 lemma pinCost_le (x : L) (t s : ℝ) (hy : D.Reg y) :
     D.pinCost x t s ≤ -D.deg y + t * gap x y + s * gap y x :=
   h.le_pinCost_iff.mp le_rfl y hy
@@ -58,12 +55,6 @@ lemma pinCost_le_d1 (x : L) (t : ℝ) (hy : D.Reg y) :
 lemma le_pinCost_diag_iff :
     c ≤ D.pinCost x t t ↔ ∀ y, D.Reg y → c ≤ -D.deg y + t * d1 x y := by
   simp only [h.le_pinCost_iff, d1, mul_add, ← add_assoc]
-
-lemma pinCost_nonneg (hn : ∀ y, D.Reg y → D.deg y ≤ 0) (x : L)
-    (ht : 0 ≤ t) (hs : 0 ≤ s) : 0 ≤ D.pinCost x t s :=
-  h.le_pinCost_iff.mpr fun y hy ↦ add_nonneg
-    (add_nonneg (neg_nonneg.mpr (hn y hy)) (mul_nonneg ht (gap_nonneg ..)))
-    (mul_nonneg hs (gap_nonneg ..))
 
 lemma pinCost_mono (x : L) {u v : ℝ} (ht : t ≤ u) (hs : s ≤ v) :
     D.pinCost x t s ≤ D.pinCost x u v :=
@@ -128,12 +119,6 @@ lemma continuous_pinCost' [TopologicalSpace α] {f : α → L} {g k : α → ℝ
     (hf : Continuous f) (hg : Continuous g) (hk : Continuous k) :
     Continuous (fun i ↦ D.pinCost (f i) (g i) (k i)) :=
   (hg.mul hf.len).sub (h.continuous_P' (Pens.continuous_single (hg.add hk) hf) hg)
-
-lemma tendsto_pinCost_params {l : Filter α} {f : α → L} {g k : α → ℝ}
-    (hf : Tendsto f l (𝓝 x)) (hg : Tendsto g l (𝓝 t)) (hk : Tendsto k l (𝓝 s)) :
-    Tendsto (fun i ↦ D.pinCost (f i) (g i) (k i)) l (𝓝 (D.pinCost x t s)) :=
-  ((h.continuous_pinCost' (α := L × ℝ × ℝ) continuous_fst continuous_snd.fst
-    continuous_snd.snd).tendsto _).comp (hf.prodMk_nhds (hg.prodMk_nhds hk))
 
 end Feasible
 

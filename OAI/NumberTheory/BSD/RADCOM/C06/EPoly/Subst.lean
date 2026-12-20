@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Shell
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
@@ -112,12 +113,6 @@ lemma op_eq_pull_on (b : HMat ℕ) (h : ∀ W, W.On s → p W = q (W.pull P + b)
     (A • p) W = (DiffOp.via P A • q) (W.pull P + b) := by
   simpa [smul_pull, smul_shift] using
     op_eq_on (p := p) (q := pull P (shift b q)) (by simpa) ha hw
-
-lemma op_eq_shift_on (b : HMat ℕ) (h : ∀ W, W.On s → p W = q (W + b))
-    (ha : A.On s) (hw : W.On s) :
-    (A • p) W = (A • q) (W + b) := by
-  simpa [smul_shift] using
-    op_eq_on (p := p) (q := shift b q) (by simpa) ha hw
 
 variable {ι : Type*}
 

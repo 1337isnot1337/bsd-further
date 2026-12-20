@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Geo.QC.BaseChangeExact
@@ -72,10 +73,6 @@ lemma spanMap_span (s : Set M) :
     (span R s).spanMap f = span S (f '' s) :=
   eq_of_forall_ge_iff fun _ => by
     rw [spanMap_le_iff_le_comap, span_le, span_le, Set.image_subset_iff]; rfl
-
-lemma spanMap_span_range {ι : Sort*} (v : ι → M) :
-    (span R (Set.range v)).spanMap f = span S (Set.range (f ∘ v)) := by
-  rw [spanMap_span, Set.range_comp]
 
 lemma spanMap_spanMap {ρ : R →+* T} [RingHomCompTriple σ τ ρ] (g : N →ₛₗ[τ] P)
     (p : Submodule R M) :
@@ -312,10 +309,6 @@ lemma restrict_iff_spanMap (h : IsBC σ f) {p : Submodule K M} {q : Submodule L 
   | smul s x hx ih =>
     change v (s • ⟨x, hx⟩) = u (s • ⟨x, hx⟩)
     simp [ih]
-
-lemma restrict_spanMap (h : IsBC σ f) (p : Submodule K M) :
-    IsBC σ (f.restrict (p := p) (fun _ => mem_spanMap_of_mem f)) :=
-  (h.restrict_iff_spanMap _).mpr rfl
 
 lemma apply_mem_span_image_iff {f : M → N} (h : IsBC σ f) {x} {s : Set M} :
     f x ∈ Submodule.span L (f '' s) ↔ x ∈ Submodule.span K s := by

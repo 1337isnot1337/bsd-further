@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Gram
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointPull
@@ -77,10 +78,6 @@ lemma ext_eq_tensL (hf : F.Fine) (hs : Fresh F.supp S)
     (hb : (F.tensL X).Sound P) (hc : ((F.prod (Y S)).tensL X).Sound P) :
     (F.tensL X).extSys Y ν S = ((F.prod (Y S)).tensL X).ep ν :=
   h.ext_joint hb hs ((h.prod_joint hf hs).vary_tens X) hc
-
-lemma gram_tens_iso (hl : (F.tensL X).Sound P) (hr : (F.tensR X).Sound P) (W) :
-    (F.tensR X).gram Y ν W = (F.tensL X).gram Y ν W :=
-  (h.gram_iso hl hr rfl (F.tens_iso X) W).symm
 
 section
 variable (hf : F.Sound P) (x : Pen.Scaler P ν X r)

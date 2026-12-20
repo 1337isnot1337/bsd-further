@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomLaws
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.UPRep
@@ -153,10 +154,6 @@ lemma rep_trayRetag (A : Atom I) (d) :
 lemma rep_panelRetag (A : Atom I) (c d) :
     Rarr (fun x => (r.kit x).panelRetag A c d) (r.limit.panelRetag A c d) :=
   (r.rep_plateRetag ..).mul (r.rep_trayRetag A d)
-
-lemma rep_boardRetag (t : I ↪ ℕ) (s) (A : Atom I) (c d) :
-    Rarr (fun x => (r.kit x).boardRetag t s A c d) (r.limit.boardRetag t s A c d) :=
-  (r.rep_ancRetag ..).mul (r.rep_panelRetag A c d)
 
 omit [Fintype I'] in
 lemma rep_panelMap {A : Atom I} {B : Atom I'} {f : I ↪ I'} (e : AtomEmb f A B) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Reach
@@ -73,12 +74,6 @@ lemma eK_split_push :
     (w.place.continuous_postG.comp ((continuous_mapG ..).comp v.place.continuous_readG))
     (fun x => congrArg w.place.postG (congrArg (mapG f h) (v.place.readG_postG x)))
 
-lemma T_split_push :
-    v.T.push (fun x => w.place.postG (mapG f h (v.place.readG x))) = w.T :=
-  T_nat f h e (w.place.postG.comp ((mapG f h).comp v.place.readG))
-    (w.place.continuous_postG.comp ((continuous_mapG ..).comp v.place.continuous_readG))
-    (fun x => congrArg w.place.postG (congrArg (mapG f h) (v.place.readG_postG x)))
-
 end
 
 variable {w : Spot K (some p)} (f : K →+* K) (h : w.under f = v)
@@ -89,9 +84,6 @@ lemma eK_auto : v.eK.push (Ade.mapG f) = w.eK :=
 
 lemma T_auto : v.T.push (Ade.mapG f) = w.T :=
   T_nat f h (deg_endo f h) _ (Ade.continuous_mapG f) (mapG_post_endo f h)
-
-lemma eI_auto : v.eI.push (Ade.mapG f) = w.eI :=
-  eI_nat f h (deg_endo f h) _ (Ade.continuous_mapG f) (mapG_post_endo f h)
 
 lemma U_auto : v.U.push (Ade.mapG f) = w.U :=
   U_nat f h (deg_endo f h) _ (Ade.continuous_mapG f) (mapG_post_endo f h)

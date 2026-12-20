@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Wt
@@ -164,10 +165,6 @@ theorem map_swap_rmul (hu : U ≤ A.full) (hv : V ≤ B.full) :
   rwₒ [rmul_eq hu hv, rmul_eq hv hu, ← back_swap, ← (swap_on Y X).perp_comap,
     comap_swap, map_sup, map_swap_mul, map_swap_mul, sup_comm]
 
-theorem comap_swap_rmul (hu : U ≤ A.full) (hv : V ≤ B.full) :
-    (A.swap B).comap (V ⊛ U) = U ⊛ V := by
-  rw [comap_swap, map_swap_rmul hv hu]
-
 theorem Apart.rmul_comm (p : A.Apart B) (hu : U ≤ A.full) (hv : V ≤ B.full) :
     U ⊛ V = V ⊛ U := by
   rw [← map_swap_rmul hu hv, p.swap, map_id, inf_of_le_left (rmul_le_full hu hv)]
@@ -252,14 +249,6 @@ theorem comap_rmul {f : C.Back.Arr} (hu : U ≤ f.tgt.full) (hv : V ≤ B.full) 
     simpa only [comap_id, inf_of_le_left hv] using comap_rmul_le (f := f) (g := B.id) U V
   rw [← exchange_rmul (comap_le_full ..) hv, ← comap_rmul_full hu B]
   exact le_inf (inf_le_of_right_le (comap_mono _ (rmul_mono le_rfl hv))) inf_le_left
-
-theorem rmul_comap {g : C.Back.Arr} (hu : U ≤ A.full) (hv : V ≤ g.tgt.full) :
-    U ⊛ g.comap V = U ⊛ g.src.full ⊓ (A.id * g).comap (U ⊛ V) := by
-  apply le_antisymm
-  · refine le_inf (rmul_mono le_rfl (comap_le_full ..)) ?_
-    simpa only [comap_id, inf_of_le_left hu] using comap_rmul_le (f := A.id) (g := g) U V
-  rw [← exchange_rmul hu (comap_le_full ..), ← comap_full_rmul A hv]
-  exact le_inf inf_le_left (inf_le_of_right_le (comap_mono _ (rmul_mono hu le_rfl)))
 
 theorem Iso.map_rmul {f g : C.Back.Arr} (hf : f.Iso) (hg : g.Iso)
     (hu : U ≤ f.src.full) (hv : V ≤ g.src.full) :

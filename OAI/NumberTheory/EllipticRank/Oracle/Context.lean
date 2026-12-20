@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oracle.AutoInt
 public import OAI.NumberTheory.RankCircuits.NSA.Sections
@@ -29,11 +30,6 @@ theorem IsInternal.opack_apply {J : Obj} {f : I → J} (h : IsInternal f) (i : I
 
 @[internal] def IsInternal.sec (h : IsInternal D) (x : ISections D) (i : I) : D i :=
   itransport _ _ (h.opack_apply i) (deval (B := opack D) x i)
-
-theorem IsInternal.sec_ext (h : IsInternal D) {x y : ISections D}
-    (e : ∀ i, h.sec x i = h.sec y i) : x = y := by
-  refine darr_ext (B := opack D) fun i => ibox_inj ?_
-  simpa [sec] using congrArg ibox (e i)
 
 variable {x : ∀ i, D i}
 

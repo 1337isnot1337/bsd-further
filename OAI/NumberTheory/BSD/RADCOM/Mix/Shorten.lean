@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Transfer
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Action
@@ -126,11 +127,6 @@ lemma short_mul (hd : b.Fits Q d) (he : b.Fits (Q-d) e)
   rw [short, M.mult_mul hd he hm hn, Arr.back_comp]
   rfl
 
-lemma short_zero (hf : b.Fits Q d) :
-    M.short b Q d 0 = (M.H b Q).zero (M.H b (Q-d)) := by
-  rw [short, M.mult_zero hf, Ob.back_zero_arr]
-  rfl
-
 lemma short_one (hq : b.OK Q) :
     M.short b Q 0 1 = (M.H b Q).id := by
   rw [short, M.mult_one hq, Ob.back_id]
@@ -148,12 +144,6 @@ lemma short_left (ha : b.Apart c) (hd : b.Fits Q d) (hr : c.OK R)
     M.short (b ⊔ c) (Q+R) d m = M.short b Q d m * (M.H c R).id := by
   simpa only [add_zero, mul_one, M.short_one hr] using
     M.short_tensor ha hd hr.fits_zero hm .one
-
-lemma short_right (ha : b.Apart c) (hq : b.OK Q) (he : c.Fits R e)
-    (hn : Adm e n) :
-    M.short (b ⊔ c) (Q+R) e n = (M.H b Q).id * M.short c R e n := by
-  simpa only [zero_add, one_mul, M.short_one hq] using
-    M.short_tensor ha hq.fits_zero he .one hn
 
 end
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Chart
@@ -26,9 +27,6 @@ variable (P : Mesh)
 @[internal] def rail (i : P.I) (n : ℤ) := P.arc i ((n:ℝˢ)*std P.d)
 
 lemma arc_ell (i x) : (P.arc i x).ell = P.ℓ := fence.ell P.short.1
-
-lemma arc_scale (i x y) : (P.arc i x).scale (hexp y) = P.arc i (x+y) := by
-  rw [arc,arc,fence.scale P.short.1,add_assoc]
 
 lemma arc_subset (i x) : P.arc i x ⊆ fence x (std P.d) :=
   fence.subset P.short.1 (by trop [P.placement i]) (by trop [P.placement i])

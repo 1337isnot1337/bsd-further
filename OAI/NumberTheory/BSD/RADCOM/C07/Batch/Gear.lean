@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Functors
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
@@ -234,9 +235,6 @@ theorem On.comm (p : g.On X) (q : h.On Y) :
 
 @[simp] theorem after_one (g : Gear C) : g.after 1 = g := by
   ext1; funext i j; simp [Tensor.id_one]
-
-theorem before_mul (g : Gear C) (X Y) : g.before (X*Y) = (g.before Y).before X := by
-  ext1; funext i j; simp [Tensor.id_mul, mul_assoc]
 
 theorem after_mul (g : Gear C) (X Y) : g.after (X*Y) = (g.after X).after Y := by
   ext1; funext i j; simp [Tensor.id_mul, mul_assoc]

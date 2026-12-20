@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Lives
@@ -29,9 +30,6 @@ lemma livesProj_projects (x : X) : Projects {x | Lives D x} x (livesProj D x) :=
 
 lemma livesProj_lives (x : X) : Lives D (livesProj D x) :=
   (livesProj_projects D x).mem
-
-lemma livesProj_lip (x y : X) : dist (livesProj D x) (livesProj D y) ≤ dist x y :=
-  (livesProj_projects D x).contract (livesProj_projects D y)
 
 lemma livesProj_fixed (hx : Lives D x) : livesProj D x = x :=
   project_self hx

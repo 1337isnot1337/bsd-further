@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Span
 public import OAI.NumberTheory.BSD.RADCOM.ST.QField
@@ -25,9 +26,5 @@ lemma EntriesIn.span {S : Type} [SetLike S ℍ] [SubringClass S ℍ]
 lemma EntriesIn.ratReal_span (ha : A.EntriesIn qRat) (hv : v.EntriesIn qRat) (s : Finset ι) :
     RatReal (A.span s v) :=
   ratReal_iff_mem_qRat.mpr (ha.span hv s)
-
-lemma EntriesIn.ratReal_spanH (ha : A.EntriesIn qRatH) (hv : v.EntriesIn qRatH) (s : Finset ι) :
-    RatReal (A.span s v) :=
-  coe_mem_qRatH.mp (ha.span hv s)
 
 end OAI.NumberTheory.BSD.RADCOM.HMat

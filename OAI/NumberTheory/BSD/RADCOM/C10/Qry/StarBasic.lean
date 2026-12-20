@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
@@ -59,15 +60,6 @@ theorem lift_session [s.PPLaw] (e : PinEmb P P') (v : Ind I) (k : ℕ) (Y : s.N.
   apply Term.ext; intro c
   rw [Term.eval_cast, Term.eval_lift, eval_session, eval_session, eval_query, eval_query, full_map,
     ← Ind.map_trans]
-  rfl
-
-theorem lift_constraint [s.PlugLaw] (e : PinEmb P P') (v : Ind I) (k : ℕ) (l r : ℝ)
-    (U : Term s P Y) :
-    (s.constraint v k l r U).lift e =
-      (s.constraint (v.map e.anc) k l r (U.lift e)).cast (by rw [full_map]) := by
-  apply Term.ext; intro c
-  rw [Term.eval_cast, Term.eval_lift, eval_constraint, eval_constraint,
-    full_map, project_map, window_map]
   rfl
 
 variable [Fintype ι]

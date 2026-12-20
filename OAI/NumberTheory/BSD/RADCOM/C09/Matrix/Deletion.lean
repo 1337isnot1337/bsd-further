@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.BaseLaw
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Width
@@ -102,10 +103,6 @@ theorem center_isEmpty [IsEmpty ι] (B : Edges ι Packet) (D : HMat ι) :
   have hb : B = 0 := Edges.ext fun i => isEmptyElim i
   have hd : D = wdiag a 0 := HMat.ext_apply fun i => isEmptyElim i
   rw [hb, hd, S.center_wdiag_zero]; simp
-
-theorem without_nonneg (B : Edges ι Packet) (D : HMat ι) (i : ι) :
-    0 ≤ S.without B D i :=
-  S.center_nonneg ..
 
 theorem without_reindex [Finite κ] (B : Edges ι Packet) (D : HMat ι)
     (e : κ ≃ ι) (i : κ) :

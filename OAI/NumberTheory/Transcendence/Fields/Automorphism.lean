@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Fields.Core
@@ -70,16 +71,6 @@ theorem equiv_trdeg [IsAlgClosed E] [IsAlgClosed D]
   rw [← hs.cardinalMk_eq_trdeg, ← ht.cardinalMk_eq_trdeg] at h
   obtain ⟨e⟩ := Cardinal.lift_mk_eq'.mp h
   obtain ⟨f, _⟩ := exists_equiv_tb hs ((isTranscendenceBasis_equiv e).mpr ht)
-  exact ⟨f⟩
-
-theorem algHom_trdeg [IsAlgClosed D]
-    (h : Cardinal.lift.{v} (Algebra.trdeg F E) ≤ Cardinal.lift.{u} (Algebra.trdeg F D)) :
-    Nonempty (E →ₐ[F] D) := by
-  obtain ⟨s, hs⟩ := exists_isTranscendenceBasis F E
-  obtain ⟨t, ht⟩ := exists_isTranscendenceBasis F D
-  rw [← hs.cardinalMk_eq_trdeg, ← ht.cardinalMk_eq_trdeg] at h
-  obtain ⟨e⟩ := Cardinal.lift_mk_le'.mp h
-  obtain ⟨f, _⟩ := exists_algHom_tb hs (ht.1.comp e e.injective)
   exact ⟨f⟩
 
 private theorem cancel_small {x y z t : Cardinal.{u}} (h₁ : x + y = t) (h₂ : x + z = t)

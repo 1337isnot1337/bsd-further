@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Curve.Move
@@ -182,12 +183,6 @@ theorem boost_cut (h : H.deg + 2 ≤ G.deg) (hX : X ≤ (S H).obj.full) (t : Γ)
   obtain ⟨_,hd,ht⟩ := Twist.step_miss h t
   obtain ⟨X',hx,l,le,-,eq⟩ := g.step_cut A x hd hX
   exact ⟨X',hx,l,le,eq t ht⟩
-
-theorem boost_via (h : H.deg + 2 ≤ G.deg) (J Y) :
-    len ((S H).via J Y) ≤ len ((S G).via J Y) := by
-  obtain ⟨X,hX,l,le,-⟩ := g.boost_cut A x h ((S H).via_le_full J Y) 0
-  rw [← l]
-  exact len_mono ((via_iff hX).mpr fun t ht ↦ (le t).trans ((S H).valAt_via_le _ _ ht))
 
 /-- Rank gain on boosting: in addition to the input rank, get evaluation
 rank per site in T, by choosing which sites to vanish on. -/

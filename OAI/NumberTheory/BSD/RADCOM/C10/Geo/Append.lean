@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Half
@@ -36,9 +37,6 @@ theorem enlarge_mat (P : Pins I) (J : Type) [Finite J] :
 abbrev addEmb (P : Pins I) [Finite J] (a : I ↪ J) (R : Pins J) :
     PinEmb P ((P.map a).cat R) :=
   (P.mapEmb a).trans ((P.map a).inl R)
-
-theorem addEmb_anc (P : Pins I) [Finite J] (a : I ↪ J) (R : Pins J) :
-    (P.addEmb a R).anc = a := rfl
 
 theorem free_addEmb (P : Pins I) [Finite J] (a : I ↪ J) (R : Pins J)
     (Y : QMat R.J J)
@@ -153,14 +151,6 @@ theorem colored_vcat {x : QMat I D} {y : QMat J D}
   · exact hx.color h
   · exact hy.color h
 
-theorem colored_hcat {x : QMat D I} {y : QMat D J}
-    (hx : x.Colored d a) (hy : y.Colored d b) :
-    (x.hcat y).Colored d (Sum.elim a b) := by
-  refine ⟨?_, fun _ _ => trivial⟩
-  rintro k (i|j) h
-  · exact hx.color h
-  · exact hy.color h
-
 theorem colored_block {x : HMat I} {y : HMat J} {z : QMat I J}
     (hx : x.mat.Colored a a) (hz : z.Colored a b) (hy : y.mat.Colored b b) :
     (x.block z y).mat.Colored (Sum.elim a b) (Sum.elim a b) := by
@@ -267,8 +257,6 @@ def extension : Ext G A.geo where
     change ((G.noise ω).block 0 0 : HMat (G.I ⊕ J)) =
       (G.noise ω).pull (QMat.select Sum.inl)
     hmat
-
-theorem extension_pe : A.extension.pe = p.pe := rfl
 
 end Addon
 

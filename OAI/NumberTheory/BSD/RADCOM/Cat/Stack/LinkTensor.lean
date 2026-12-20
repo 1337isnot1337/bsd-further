@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Link
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
@@ -59,11 +60,6 @@ theorem tensorLeft (l : F.Link) :
     have d : l.src.id :ₒ l.src ⟶ l.src := by simp
     rw [Stack.tensorLeft_inc, Link.arr_mul _ _ _ _ d (h.inc_on _),
       h.arr_inc, Link.arr_id, Stack.tensorLeft_inc]
-
-theorem tensorLeft_of (l : F.Link) {X Y} (x : l.src = X) (y : l.tgt = Y) :
-    LinkedStack (s.tensorLeft X) (t.tensorLeft Y) (fun i => l * p i) (l * w) := by
-  subst X Y
-  exact h.tensorLeft l
 
 end Map.LinkedStack
 end OAI.NumberTheory.BSD.RADCOM.Sheet

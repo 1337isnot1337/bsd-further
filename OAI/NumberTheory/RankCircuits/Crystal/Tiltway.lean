@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Crystal.Patrol
@@ -86,10 +87,6 @@ lemma sticker_lunge (a k) : z.Sticker (z.lunge s a k) (latch a k) := by
   convert z.sticker_rally l (latchR a k) using 1
   funext i; standardize; rfl
 
-lemma fChase_slot {a b} (h : duetRow a 0 = duetRow b 0) :
-    z.fChase s a = z.fChase s b :=
-  (z.sticker_fChase l a).eq (z.sticker_fChase l b) fun _ _ => chase_slot h _
-
 lemma lunge_chase (a k) :
     z.lunge s a k * z.fChase s a = z.fChase s a * z.poolSlam s a k :=
   ((z.sticker_lunge l a k).mul (z.sticker_fChase l a)).eq
@@ -104,20 +101,12 @@ lemma poolSlam_add (a k j) :
 lemma poolSlam_zero (a) : z.poolSlam s a 0 = 1 :=
   (z.sticker_poolSlam l a _).eq (z.sticker_one l) fun _ _ => rivet_zero ..
 
-lemma lunge_add (a k j) : z.lunge s a (k+j) = z.lunge s a k * z.lunge s a j := by
-  refine mul_right_cancel (b := z.fChase s a) ?_
-  rw [z.lunge_chase l,mul_assoc,z.lunge_chase l,← mul_assoc (z.lunge ..),z.lunge_chase l,
-    z.poolSlam_add l,mul_assoc]
-
 lemma thrust_zero (a b) : z.thrust s a b 0 = 1 := by
   unfold thrust; rw [shearAmount_zero,shearAmount_zero,z.poolSlam_zero l]
   split
   · refine mul_right_cancel (b := z.fChase s a) ?_
     rw [z.lunge_chase l,z.poolSlam_zero l, mul_one,one_mul]
   · rfl
-
-lemma fChase_motion (a m) : Commute (z.fChase s a) (z.poolMotion s m) :=
-  (z.sticker_fChase l a).commute (z.sticker_poolMotion l m) fun _ _ => spiral_move ..
 
 lemma lunge_motion (a k m) : Commute (z.lunge s a k) (z.poolMotion s m) :=
   (z.sticker_lunge l a k).commute (z.sticker_poolMotion l m) fun _ _ => spiral_move ..

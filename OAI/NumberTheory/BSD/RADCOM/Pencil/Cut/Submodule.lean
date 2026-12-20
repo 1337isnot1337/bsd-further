@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.SubMap
@@ -172,8 +173,6 @@ lemma quot_obj (u) : (F.quot X).obj u = (F.obj u).quot (X u) := rfl
 
 lemma quot_map (u v s) : (F.quot X).map u v s = (F.map u v s).quotMap (X u) (X v) := rfl
 
-lemma over_quot (D) : (F.quot X).over D = (F.over D).quot X := rfl
-
 lemma proj_on (u) : F.proj X u :ₒ F.obj u ⟶ (F.quot X).obj u :=
   ⟨Ob.src_proj .., Ob.tgt_proj ..⟩
 
@@ -258,8 +257,6 @@ variable (F X Y)
 @[simp] lemma cell_dom : (F.cell X Y).dom = F.dom := rfl
 
 lemma cell_obj (u) : (F.cell X Y).obj u = (F.obj u).cell (X u) (Y u) := rfl
-
-lemma over_cell (D) : (F.cell X Y).over D = (F.over D).cell X Y := rfl
 
 lemma cls_on (u) : F.cls X Y u :ₒ (F.sub Y).obj u ⟶ (F.cell X Y).obj u :=
   ⟨Ob.src_cls .., Ob.tgt_cls ..⟩

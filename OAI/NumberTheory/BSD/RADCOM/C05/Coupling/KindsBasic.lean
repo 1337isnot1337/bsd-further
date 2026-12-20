@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Kinds
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
@@ -355,8 +356,5 @@ theorem valid_empty : k.Valid ∅ rw A ↔ A = 0 := by
 @[simp]
 theorem allows_empty : k.Allows ∅ H ↔ H = 0 :=
   ⟨fun h => valid_empty.mp (h.valid false), by rintro rfl; exact .zero⟩
-
-theorem Mono.allows_iff (hs : k.Mono false s) : k.Allows s H ↔ H = 0 := by
-  rw [allows_congr (t := ∅) (by rw [part_empty, hs.part_eq_empty (by decide)]), allows_empty]
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Kinds

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -54,9 +55,5 @@ lemma chord_balance : (1-chord P Q)*P.D = chord P Q * Q.D := by
 lemma amount_nn : 0 ≤ amount P Q :=
   add_nonneg (mul_nonneg (chord_ok P Q).compl.1 P.amp_nn)
     (mul_nonneg (chord_ok P Q).1 Q.amp_nn)
-
-lemma audible_hum (X : V.Flag) {Y} (b : Flag.box Y (1/2)) :
-    Audible (X + hum P Q Y) X :=
-  audible (Stage.nudged_add_right _ (b.scale _ _))
 
 end OAI.NumberTheory.RankCircuits.Collision

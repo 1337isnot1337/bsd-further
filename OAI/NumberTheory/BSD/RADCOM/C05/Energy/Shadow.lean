@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Charges
@@ -109,11 +110,6 @@ lemma obj_chord (hx : d.FinReg x) (hy : d.FinReg y) (t : I) :
       (1 - (t : ℝ)) * t * (dist x y ^ 2 / 2) ≤ d.obj (chord x y t) := by
   simp only [obj, size_sq_chord]
   linarith only [h.le_fd_chord hx hy t]
-
-lemma obj_dil {t : ℝ} (ht : 0 ≤ t) (x : F L) :
-    d.obj (dil t x) = t * d.obj x + t * (1-t) * size x ^ 2 / 2 := by
-  rw [obj, obj, h.fd_dil ht, smul_eq_mul, size_dil ht]
-  ring
 
 end EBase
 

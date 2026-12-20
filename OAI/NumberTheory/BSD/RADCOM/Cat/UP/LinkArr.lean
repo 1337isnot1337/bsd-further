@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
 
@@ -183,12 +184,6 @@ theorem iso_cmp (h : ∀ᶠ i in (U : Filter _), l.src i = m.src i) :
 theorem eq_of_cmp (h : l.src = m.src) (e : l.cmp m = l.tgt.id) :
     l = m :=
   ext_link h (Link.eq_of_cmp (by simp only [src_toLink,h]) e)
-
-theorem toLink_eq
-    (h : ∀ᶠ i in (U : Filter _), l.src i = m.src i)
-    (e : l.iso = m.iso) :
-    l.toLink = m.toLink :=
-  Link.ext (src_ae_iff.mp h) e
 
 /-- Equality of links by comparing arrows to a common target. -/
 theorem eq_of_mono (h : l.src = m.src) (i : l.Arr n f a) (j : m.Arr n f a)

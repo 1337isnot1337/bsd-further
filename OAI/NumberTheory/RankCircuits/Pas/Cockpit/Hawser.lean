@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vertical
@@ -147,10 +148,6 @@ lemma hot_covers (hs : z.Live s) (hp : z.Has p) (hm : z.PilotMode m) :
     refine z.pilotY_hom hs hp hm ⟨w.flies ..,_,w.flies _ _ _ Q,?_⟩
     rw [← vert_mul, ← w.map_mul, h, w.map_one, vert_one]
 
-
-lemma hot_fueled (hs : z.Live s) (hp : z.Has p) (hm : z.PilotMode m) :
-    (w.hot s p m).Fueled :=
-  ⟨(w.hot_covers hs hp hm).weaken LoadsMat.of_limited (fun _ => trivial)⟩
 
 end Hawser
 end OAI.NumberTheory.RankCircuits.Pas

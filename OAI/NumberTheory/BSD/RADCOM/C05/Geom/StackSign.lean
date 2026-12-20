@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackMask
@@ -61,10 +62,6 @@ theorem pr_diagSign_apply (i : ι) (x : C.El) :
     s.pr i (s.diagSign a x) = if a i = 0 then s.pr i x else -(s.pr i x) := by
   rw [← comp_apply, pr_diagSign]; split <;> simp
 
-theorem diagSign_inc_apply (i : ι) (x : C.El) :
-    s.diagSign a (s.inc i x) = if a i = 0 then s.inc i x else -(s.inc i x) := by
-  rw [← comp_apply, diagSign_inc]; split <;> simp
-
 theorem pr_diagInd (i : ι) [Decidable (i ∈ A)] :
     s.pr i ⊚ s.diagInd A =
       if i ∈ A then s.pr i else s.total.zero (s.part i) := by
@@ -86,10 +83,6 @@ theorem diagInd_inc (i : ι) [Decidable (i ∈ A)] :
 theorem pr_diagInd_apply (i : ι) [Decidable (i ∈ A)] (x : C.El) :
     s.pr i (s.diagInd A x) = if i ∈ A then s.pr i x else 0 := by
   rw [← comp_apply, pr_diagInd]; split <;> simp
-
-theorem diagInd_inc_apply (i : ι) [Decidable (i ∈ A)] (x : C.El) :
-    s.diagInd A (s.inc i x) = if i ∈ A then s.inc i x else 0 := by
-  rw [← comp_apply, diagInd_inc]; split <;> simp
 
 @[simp] theorem diagSign_zero : s.diagSign 0 = s.total.id := by
   simp [diagSign]
@@ -123,10 +116,6 @@ theorem map_diagSign_box (U : ι → C.Cut) :
     · rw [Ob.map_id]
     · rw [map_neg_arr, Ob.map_id]
   · intro i; split <;> wt
-
-theorem map_diagSign_mask :
-    (s.diagSign a).map (s.mask A) = s.mask A :=
-  s.map_diagSign_box a _
 
 theorem diagInd_mem (x : C.El) : s.diagInd A x ∈ s.mask A := by
   refine s.mem_mask.mpr ⟨by wt, fun i hi => ?_⟩

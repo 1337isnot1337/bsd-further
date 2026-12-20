@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Root.Shift
@@ -97,10 +98,6 @@ lemma pipe_send (a : I → Pair Site) (y : I → A) (f : A →ₐ[K] B) :
     (pipe P a y).send f = pipe P a (fun i => f (y i)) := by
   simp [pipe, send_prod, tap_send]
 
-lemma pipe_sum (a : I → Pair Site) (b : J → Pair Site) (y : I → A) (z : J → A) :
-    pipe P (Sum.elim a b) (Sum.elim y z) = pipe P a y * pipe P b z := by
-  rw [pipe, Fintype.prod_sum_type]; rfl
-
 lemma pipe_has (a : I → Pair Site) (y : I → A) (i : I) :
     (pipe P a y).Has (y i) (a i) := by
   classical
@@ -114,13 +111,6 @@ lemma pipe_eq {a : I → Pair Site} {y : I → A} {x : Bell P A}
   induction (Finset.univ : Finset I) using Finset.induction_on with
   | empty => simp
   | insert i s hi ih => rw [Finset.prod_insert hi, ← mul_assoc, (h i).tap_eq, ih]
-
-lemma pipe_mono {a : I → Pair Site} {b : J → Pair Site} {y : I → A} {z : J → A}
-    (h : ∀ i, (pipe P b z).Has (y i) (a i)) : pipe P a y ≤ pipe P b z :=
-  calc
-    _ = 1 * pipe P a y := (one_mul _).symm
-    _ ≤ pipe P b z * pipe P a y := mul_le_mul_left (pipe_ge b z) _
-    _ = _ := pipe_eq h
 
 lemma bill_basis (r : Y → Pair Site) (w : Bell P (MvPolynomial Y A)) :
     bill r (w * pipe P r X) = bill r w := by
@@ -268,10 +258,6 @@ lemma incremental_cost (x : Bell P A) (z : Y → A) (hr : ∀ i, x.Has (z i) (r 
   have hh := le_def.mp h u
   rw [det, det] at hh
   exact hh
-
-lemma cost_model_eq :
-    (model P K a L).eval (roots K K r) = cost P r a L := by
-  rw [cost, bill, price_via]
 
 end Insertion
 

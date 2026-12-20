@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Form
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Repeat
@@ -24,10 +25,6 @@ def roll : Play c α →+ Play c (I → α) where
 
 lemma roll_eq (x : Play c α) :
     roll I x = ∑ i, pull (· i) x := rfl
-
-lemma roll_pull (f : β → α) (x : Play c α) :
-    roll I (pull f x) = pull (fun g => f ∘ g) (roll I x) := by
-  simp only [roll_eq, map_sum, pull_pull]; rfl
 
 lemma get_roll (x : Play c α) (l v) :
     get l v (roll I x) = repeatBy I (get l v x) := by

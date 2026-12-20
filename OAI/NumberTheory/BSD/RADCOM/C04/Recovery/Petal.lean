@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Rib
@@ -161,18 +162,6 @@ lemma petal_anti (hP : P ∈ E.labels) (le : d ≤ d') (B : Box) (w : ℝ) :
   filter_upwards [eventually_gt_atTop 0] with β hβ
   exact h.rib_compare hP hβ hβ (mul_nonneg hβ.le hd) (mul_nonneg hβ.le hd')
     (fun _ _ _ _ => by gcongr) w
-
-lemma continuous_petal (hP : P ∈ E.labels) (B : Box) (w : ℝ) :
-    Continuous (fun d => D.petal Ps v P d B w) := by
-  rw [continuous_iff_continuousAt]
-  intro d
-  apply comparable_limit (A := D.slot B w)
-  · simp only [h.petal_codim hP]
-    exact (continuous_const.mul (continuous_clip01.comp
-      (continuous_id'.div_const a))).tendsto d
-  · exact Eventually.of_forall fun t =>
-      (le_total d t).imp (fun le => h.petal_anti hP le B w)
-        (fun le => h.petal_anti hP le B w)
 
 /-- Prefix barrier comparison. -/
 lemma petal_escape (hP : P ∈ E.labels) (hβ : 0 < β) (ht : 0 ≤ t) (ht' : t ≤ B.h)

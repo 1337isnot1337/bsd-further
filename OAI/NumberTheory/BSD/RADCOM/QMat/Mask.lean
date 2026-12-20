@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Algebra
 import OAI.NumberTheory.BSD.RADCOM.QMat.Coords
@@ -120,13 +121,6 @@ theorem EntriesIn.rowsOn {S : Type} [SetLike S ℍ] [ZeroMemClass S ℍ] {U : S}
   · exact h _ _
   · exact zero_mem _
 
-theorem Rows.rowsOn_eq_filter {t : Finset ι} (h : A.Rows t)
-    [DecidablePred (· ∈ s)] :
-    A.rowsOn s = A.rowsOn (t.filter (· ∈ s)) := by
-  rw [Finset.coe_filter]
-  change _ = A.rowsOn (↑t ∩ s)
-  rw [← rowsOn_rowsOn, (rowsOn_eq_self_coe ..).mpr h]
-
 end
 
 section
@@ -237,13 +231,6 @@ theorem EntriesIn.colsOn {S : Type} [SetLike S ℍ] [ZeroMemClass S ℍ] {U : S}
   · exact h _ _
   · exact zero_mem _
 
-theorem Cols.colsOn_eq_filter {t : Finset κ} (h : A.Cols t)
-    [DecidablePred (· ∈ s)] :
-    A.colsOn s = A.colsOn (t.filter (· ∈ s)) := by
-  rw [Finset.coe_filter]
-  change _ = A.colsOn (↑t ∩ s)
-  rw [← colsOn_colsOn, (colsOn_eq_self_coe ..).mpr h]
-
 end
 
 section
@@ -284,10 +271,6 @@ theorem mul_rowsOn (B : QMat κ γ) :
   congr 1
   ext1 k
   by_cases h : k ∈ t <;> simp [rowsOn_apply, colsOn_apply, h]
-
-theorem tr_rowsOn (B : QMat ι ι) :
-    (B.rowsOn s).tr = (B.colsOn s).tr := by
-  simp [tr, rowsOn_apply, colsOn_apply]
 
 end
 

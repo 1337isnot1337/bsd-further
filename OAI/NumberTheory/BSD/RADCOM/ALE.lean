@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Algebra.Ring.Real
@@ -175,10 +176,6 @@ theorem tendsto_sub (hfg : f ≤ᵃ[l] g) (hgf : g ≤ᵃ[l] f) :
     Tendsto (fun x => f x - g x) l (𝓝 0) :=
   tendsto (hgf.mono_sub' fun _ => by simp) (hfg.mono_sub' fun _ => by simp)
 
-theorem of_tendsto_sub (h : Tendsto (fun x => f x - g x) l (𝓝 0)) :
-    f ≤ᵃ[l] g :=
-  h.ale.mono_sub' fun _ => by simp
-
 /-- Positive part of discrepancy tends to zero. -/
 theorem tendsto_max_zero (hfg : f ≤ᵃ[l] g) :
     Tendsto (fun x => Max.max (f x - g x) 0) l (𝓝 0) :=
@@ -186,10 +183,6 @@ theorem tendsto_max_zero (hfg : f ≤ᵃ[l] g) :
     (hfg ε hε).mono fun _ hx => by
       rw [zero_add]
       exact max_le (sub_le_iff_le_add'.mpr hx) hε.le
-
-theorem of_tendsto_max_zero (h : Tendsto (fun x => Max.max (f x - g x) 0) l (𝓝 0)) :
-    f ≤ᵃ[l] g :=
-  h.ale.mono_sub' fun _ => by simp
 
 theorem curry {F G : α × β → ℝ}
     (h : ∀ᶠ x in l, (fun y => F (x,y)) ≤ᵃ[m] (fun y => G (x,y))) :
@@ -199,10 +192,6 @@ theorem curry {F G : α × β → ℝ}
 theorem curry_fst (hfg : f ≤ᵃ[l] g) :
     (fun p => f p.1) ≤ᵃ[l.curry m] (fun p => g p.1) :=
   hfg.comp_tendsto (tendsto_fst.mono_left curry_le_prod)
-
-theorem of_curry_fst [m.NeBot] (hfg : (fun p => f p.1) ≤ᵃ[l.curry m] (fun p => g p.1)) :
-    f ≤ᵃ[l] g :=
-  fun ε hε => (eventually_curry_iff.mp (hfg ε hε)).mono fun _ hx => hx.exists.choose_spec
 
 theorem const_left_limit [m.NeBot] {v : β → ℝ}
     (hv : Tendsto v m (𝓝 a)) (h : ∀ᶠ i in m, (fun _ => v i) ≤ᵃ[l] f) :
@@ -257,15 +246,5 @@ theorem Tendsto.curry_nhds (hg : Tendsto g l (𝓝 x))
     Tendsto f (l.curry m) (𝓝 x) :=
   fun _ hs => eventually_curry_iff.mpr
     ((hf.and (hg.eventually (eventually_eventually_nhds.mpr hs))).mono fun _ hi => hi.1 hi.2)
-
-theorem Tendsto.of_curry_nhds [RegularSpace X] [m.NeBot]
-    (h : Tendsto f (l.curry m) (𝓝 x))
-    (hf : ∀ᶠ i in l, Tendsto (fun j => f (i,j)) m (𝓝 (g i))) :
-    Tendsto g l (𝓝 x) := by
-  intro s hs
-  obtain ⟨t, ht, htc, hts⟩ := exists_mem_nhds_isClosed_subset hs
-  have : ∀ᶠ i in l, ∀ᶠ j in m, f (i,j) ∈ t :=
-    eventually_curry_iff.mp (h.eventually ht)
-  exact (hf.and this).mono fun _ hi => hts (htc.mem_of_tendsto hi.1 hi.2)
 
 end Filter

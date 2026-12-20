@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Space
 
@@ -36,11 +37,6 @@ theorem isFullRow_pick_mul_iff :
   · intro h x he
     rw [← mul_assoc] at he
     exact isFullRow_pick s _ (h _ ((cols_pick _).mul _) he)
-
-theorem isFullRow_pick_mul_subset (h : (pick t * A).IsFullRow) (hst : s ⊆ t) :
-    (pick s * A).IsFullRow := by
-  rw [isFullRow_pick_mul_iff] at *
-  exact fun v hv => h v (hv.mono hst)
 
 theorem isFullRow_pick_mul_insert [DecidableEq ι] (h : (pick s * A).IsFullRow)
     {i : ι} (hi : ¬ (unitRow i * A).RowLE (pick s * A)) :
@@ -175,11 +171,6 @@ theorem rank_eq_of_colSpace_eq {C : QMat ι δ} (h : A.colSpace = C.colSpace) :
   have he : 4 * A.rank = 4 * C.rank := by rw [← finrank_colSpace, h, finrank_colSpace]
   omega
 
-theorem tr_of_idem {p : QMat ι ι} (h : p * p = p) : p.tr = p.rank := by
-  calc
-    _ = (p.rowProj * p).tr := by rw [tr_mul_comm p.rowProj, mul_rowProj]
-    _ = _ := by rw [rowProj, mul_assoc, h, pinv_mul_self, tr_rowProj]
-
 end Trace
 
 section Rules
@@ -201,10 +192,6 @@ theorem IsFullCol.rank_eq (h : A.IsFullCol) : A.rank = Nat.card κ := by
 @[simp] theorem rank_pick (s : Finset ι) : (pick s).rank = s.card := by
   rw [(isFullRow_pick s).rank_eq]
   simp
-
-theorem rank_select [Finite ι] {f : ι → κ} (hf : Function.Injective f) :
-    (select f).rank = Nat.card ι :=
-  (isFullRow_select hf).rank_eq
 
 @[simp] theorem rank_diagId (s : Finset ι) : (diagId s).rank = s.card := by
   apply Nat.cast_injective (R := ℝ)
@@ -378,11 +365,6 @@ variable {A : QMat ι κ}
 theorem rank_eq_card_of_row_basis {s : Finset ι} (hf : (pick s * A).IsFullRow)
     (he : A.RowLE (pick s * A)) : A.rank = s.card := by
   rw [← rank_mul_eq_right_iff.mpr he, hf.rank_eq]
-  simp
-
-theorem rank_eq_card_of_col_basis {t : Finset κ} (hf : (A * (pick t).adj).IsFullCol)
-    (he : A.ColLE (A * (pick t).adj)) : A.rank = t.card := by
-  rw [← rank_mul_eq_left_iff.mpr he, hf.rank_eq]
   simp
 
 variable [Finite η]

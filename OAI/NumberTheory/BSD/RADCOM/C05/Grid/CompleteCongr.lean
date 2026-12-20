@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Core
 
@@ -113,13 +114,6 @@ theorem AgreeNodes.complete (h : W.AgreeNodes d Z) :
     split
     · exact h.res ‹_›
     · rfl
-
-theorem complete_eq_iff_agreeNodes :
-    W.complete d = Z.complete d ↔ W.AgreeNodes d Z := by
-  refine ⟨fun h => ?_, fun h => h.complete⟩
-  exact ⟨fun n => by rw [← W.complete_wall n, h, Z.complete_wall n],
-    fun n => by rw [← W.complete_mark n, h, Z.complete_mark n],
-    fun n => by rw [← W.complete_res n, h, Z.complete_res n]⟩
 
 theorem complete_idem (W : Grid T C) (d) :
     (W.complete d).complete d = W.complete d :=

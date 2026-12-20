@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
@@ -44,9 +45,6 @@ include h
 
 theorem obj_full_nonpos {w : ℝ} (hw : w ≤ 0) : (X.obj w).full = ⊥ :=
   (h.bundle w).full_eq_bot (by rw [Coh.Tor, h.rank, max_eq_right hw, mul_zero])
-
-theorem obj_nonpos [W.Strict] {w : ℝ} (hw : w ≤ 0) : X.obj w = 0 :=
-  StrictZero.eq_zero _ (h.obj_full_nonpos hw)
 
 theorem mult_eq_zero_iff [W.Strict] : X.mult = 0 ↔ X = 0 :=
   ⟨fun e ↦ table_eq_zero h.valid fun i ↦

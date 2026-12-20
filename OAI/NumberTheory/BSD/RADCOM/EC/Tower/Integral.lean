@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Width
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.DivFilter
@@ -68,17 +69,9 @@ lemma QMat.Graded.int_re (hA : A.Integral g c d) (i j) :
     ∃ b : ℤ, (b:ℝ) = (A i j).re :=
   (mem_qIntI_iff.mp (Color.intCoeff_le _ (hA.mem i j))).1
 
-lemma QMat.Graded.int_imI (hA : A.Integral g c d) (i j) :
-    ∃ b : ℤ, (b:ℝ) = (A i j).imI :=
-  (mem_qIntI_iff.mp (Color.intCoeff_le _ (hA.mem i j))).2.1
-
 lemma QMat.Graded.rat_re (hA : A.Graded Color.coeff c d) (i j) :
     ∃ b : ℚ, (b:ℝ) = (A i j).re :=
   (mem_qRatI_iff.mp (Color.coeff_le_qRatI _ (hA.mem i j))).1
-
-lemma QMat.Graded.rat_imI (hA : A.Graded Color.coeff c d) (i j) :
-    ∃ b : ℚ, (b:ℝ) = (A i j).imI :=
-  (mem_qRatI_iff.mp (Color.coeff_le_qRatI _ (hA.mem i j))).2.1
 
 variable {W : HMat ι}
 

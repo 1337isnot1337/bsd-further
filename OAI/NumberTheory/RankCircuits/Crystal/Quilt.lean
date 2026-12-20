@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Round
 public import OAI.NumberTheory.RankCircuits.EC.Torus
@@ -207,9 +208,6 @@ def project {n : ℕ} (m s : ℕ) (h : n = m*s) : Grid n →ₗ[ℤ] Grid m wher
   toFun x := ⟨s • x.val, mem_grid.mpr (by rw [← mul_smul, ← h, x.val_killed])⟩
   map_add' x y := Subtype.ext (smul_add s x.val y.val)
   map_smul' k x := Subtype.ext (smul_comm s k x.val)
-
-lemma project_val {n m s : ℕ} (h : n = m*s) (x : Grid n) :
-    (project m s h x : Pt) = s • x.val := rfl
 
 lemma project_surj {n m s : ℕ} [NeZero n] (h : n = m*s) :
     Surjective (project m s h) := by

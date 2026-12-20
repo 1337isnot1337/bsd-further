@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lab.Metric
 
@@ -83,8 +84,6 @@ variable {p : G.R}
 theorem wall_eq {a b : E.Cut} :
     wall p a = wall p b ↔ Below p a b ∧ Below p b a :=
   Quotient.eq
-
-theorem wall_rep (a : E.Wall p) : ∃ x, wall p x = a := Quotient.exists_rep a
 
 @[elab_as_elim, cases_eliminator] theorem wall_induction
     {motive : E.Wall p → Prop} (a : E.Wall p) (wall : ∀ x, motive (wall p x)) : motive a :=

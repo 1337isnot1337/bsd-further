@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
@@ -24,10 +25,6 @@ lemma rev_flip (E : Edges ι (Profile G)) (i j : ι) : (E i j).rev = E j i := E.
 
 lemma cost_eq [Fintype ι] (B : Edges ι (Profile G)) (i : ι) :
     B.cost i = ∑ j, (B j i).mass := finsum_eq_sum_of_fintype _
-
-lemma cost_eq_comass [Fintype ι] (B : Edges ι (Profile G)) (i : ι) :
-    B.cost i = ∑ j, (B i j).comass := by
-  simp only [cost_eq, ← Profile.mass_rev, rev_flip]
 
 @[simp] lemma cost_zero : (0 : Edges ι (Profile G)).cost = 0 := by
   funext; simp [cost]

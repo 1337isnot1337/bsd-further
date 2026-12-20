@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Twist
@@ -36,8 +37,6 @@ lemma radius_base (x : S) : dist 0 (P.base x) = dist 0 x := by
     ← sq_eq_sq₀ dist_nonneg dist_nonneg, Duet.dist_sq]
   change dist 0 x ^ 2 + dist (0:ℝ) 0 ^ 2 = _
   simp
-
-lemma zero_base : P.base 0 = 0 := by simpa [eq_comm] using P.radius_base 0
 
 def place (f : I → Duet S ℝ) : Option (P.J × I) → P.Y
   | none => 0

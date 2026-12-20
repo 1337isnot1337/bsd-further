@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: freeze a bounded history. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Stage
@@ -186,10 +187,5 @@ def activate (h : Hist) (f : Fuel) := D.stage f (D.start S h)
 theorem start_tap {h : Hist} {r t} (o : (h.snoc (.tap r t)).OK) (b : |t| ≤ horizon) :
     D.start S (h.snoc (.tap r t)) = D.activate S h (.one r t) := by
   rw [D.start_snoc S o,D.advance_tap _ _ _ b,activate]
-
-theorem start_pulse {h : Hist} {r t} (o : (h.snoc (.pulse r t)).OK) (b : |t| ≤ horizon) :
-    D.start S (h.snoc (.pulse r t)) =
-      D.pulse r t (wick h.retire) (D.activate S h (.one r t)) := by
-  rw [D.start_snoc S o,D.advance_pulse _ _ _ b,activate]
 
 end OAI.NumberTheory.RankCircuits.Harp.Instrument

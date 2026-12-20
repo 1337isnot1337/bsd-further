@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SPD.Basic
@@ -208,12 +209,6 @@ theorem pull_chord (t : ℝ) (h : GL n ℝ) :
   obtain ⟨g,a,b,rfl,rfl⟩ := exists_flat p q
   simp only [pull_flat, chord_flat]
 
-theorem inv_chord (t : ℝ) : (p.chord q t)⁻¹ = p⁻¹.chord q⁻¹ t := by
-  obtain ⟨g,a,b,rfl,rfl⟩ := exists_flat p q
-  simp only [inv_flat, chord_flat]
-  congr 1
-  module
-
 theorem chord_scale (r s t : ℝ) :
     (p.scale r).chord (q.scale s) t = (p.chord q t).scale ((1-t)*r+t*s) := by
   obtain ⟨g,a,b,rfl,rfl⟩ := exists_flat p q
@@ -292,12 +287,6 @@ theorem logdet_diagE (a : n → ℝ) : (diagE a).logdet = ∑ i, a i := by
 theorem logdet_flat (g : GL n ℝ) (a : n → ℝ) :
     (flat g a).logdet = 2 * Real.log g.val.det + ∑ i, a i := by
   rw [flat, logdet_pull, logdet_diagE]
-
-theorem logdet_scale (r : ℝ) :
-    (p.scale r).logdet = Fintype.card n * r + p.logdet := by
-  obtain ⟨g,rfl⟩ := exists_pull_one p
-  rw [← flat_zero]
-  simp [scale_flat, logdet_flat, add_comm]
 
 theorem logdet_chord (t : ℝ) :
     (p.chord q t).logdet = (1-t)*p.logdet+t*q.logdet := by

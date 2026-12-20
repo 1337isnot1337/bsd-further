@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Defs
@@ -88,9 +89,6 @@ lemma charge_loc_local_iff {A : W.C.Ob} : W.charge.loc.Local A.full ↔ W.Tor A 
   have : W.Tor (A.sub U) := (W.tor_sub hu).mpr hzero
   have hq := bundle _ hb (LocLen.Local.quot h U)
   simpa using (W.tor_shortExact (A.shortExact U)).mpr ⟨by simpa, by simpa⟩
-
-lemma charge_strict_iff {A : W.C.Ob} : W.charge.Strict A.full ↔ W.Tor A :=
-  v.charge_loc_local_iff
 
 end Place
 end Coh

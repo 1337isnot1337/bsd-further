@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalSub
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
@@ -123,8 +124,5 @@ theorem arr_enterT (X : C.Ob) (r : ℝ) : F.arr (X.enter r) = (F.ob X).enter r :
 
 theorem ob_tagT (X : C.Ob) (r : ℝ) : F.ob (X.tag r) = (F.ob X).tag r :=
   F.ob_tag (F.dom_all _) r
-
-theorem link_tagT (X : C.Ob) (r : ℝ) : F.link (X.tag r) = (F.link X).tag r :=
-  F.link_tag (F.dom_all _) r
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

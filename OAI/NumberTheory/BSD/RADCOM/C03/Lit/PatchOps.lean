@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Patch
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Places
@@ -70,10 +71,6 @@ lemma patch_comp_zero {B : Z.Mat X} (p : 0 ≤ h) (ha : A.Local S c) (hb : B.Loc
     W.patch S h c (A ⊚ₘ B) = W.patch S h c A ⊚ W.patch S h 0 B := by
   simpa using W.patch_comp p ha hb
 
-lemma patch_ten_zero {B : Z.Mat T} (p : 0 ≤ h) (ha : A.Local S c) (hb : B.Local S 0) :
-    W.patch S h c (A.ten B) = W.patch S h c A * W.patch S h 0 B := by
-  simpa using W.patch_ten p ha hb
-
 lemma patch_specializes (S : Zone r) (ha : A.Global ⊤)
     (hl : A.Local (⊤ : Zone r) c) {g : W.C.Arr}
     (s : (W.place r).Specializes h (W.lit.obj X) ((W.place r).shift c (W.lit.obj Y))
@@ -119,12 +116,6 @@ lemma patch_down (p : 0 ≤ k) (le : k ≤ h) (ha : A.Local S c) :
   obtain ⟨_,m⟩ := ha.masked (p.trans le)
   exact (W.specializes_patch (p.trans le) m).down
     (W.specializes_patch p (m.down le)) (W.extended r) le
-
-lemma red_patch (p : 0 ≤ k) (le : k ≤ h) (ha : A.Local S c) :
-    (W.place r).redArr k (W.patch S h c A) = W.patch S k c A := by
-  obtain ⟨_,m⟩ := ha.masked (p.trans le)
-  exact (W.patch_eq (m.down le)
-    ((W.specializes_patch (p.trans le) m).red (W.extended r) p le)).symm
 
 lemma patch_down_zero (p : 0 ≤ k) (le : k ≤ h) (ha : A.Local S 0) :
     W.patch S k 0 A ⊚ (W.place r).down h k (W.lit.obj X) =

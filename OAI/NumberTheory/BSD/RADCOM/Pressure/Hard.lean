@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Optimizer
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Optimizer
@@ -161,13 +162,6 @@ lemma antitoneOn_PHi_push (a : L) (t : ℝ) :
   exact (h.sortLe_push hp hw l a).hi (h.penalize (hp.push hw a))
     (h.penalize (hp.push hv a)) (by linarith)
 
-lemma monotoneOn_PHi_push (a : L) (t : ℝ) :
-    MonotoneOn (fun w => D.PHi (p.push w a) (t+w)) (Ici 0) := by
-  intro v hv w hw l
-  unfold PHi
-  exact (h.sortLe_push' hp hv l a).hi (h.penalize (hp.push hv a))
-    (h.penalize (hp.push hw a)) (by linarith)
-
 lemma hard_le_PHi (ne : ∃ x, D.Reg x ∧ x ≤ a) (t : ℝ) {w : ℝ} (hw : 0 ≤ w) :
     (D.restrict (· ≤ a)).PHi p t ≤ D.PHi (p.push w a) t := by
   unfold PHi
@@ -192,12 +186,6 @@ lemma monotoneOn_PLo_push (a : L) (t : ℝ) :
   intro v hv w hw l
   unfold PLo
   exact (h.sortLe_push' hp hv l a).lo (h.penalize (hp.push hv a))
-    (h.penalize (hp.push hw a)) (by linarith)
-
-lemma hard_le_PLo (ne : ∃ x, D.Reg x ∧ x ≤ a) (t : ℝ) {w : ℝ} (hw : 0 ≤ w) :
-    (D.restrict (· ≤ a)).PLo p t ≤ D.PLo (p.push w a) t := by
-  unfold PLo
-  exact (h.sortLe_hard hp a w).lo ((h.restrict_le ne).penalize hp)
     (h.penalize (hp.push hw a)) (by linarith)
 
 lemma PLo_le_hard (ne : ∃ x, D.Reg x ∧ a ≤ x) (t : ℝ) {w : ℝ} (hw : 0 ≤ w) :

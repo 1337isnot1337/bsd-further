@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.ScalingDefs
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
@@ -41,9 +42,6 @@ lemma trPens_reindex (p : Pens ι W.G.Cut) (f : κ → ι) (z : Z G) :
 lemma trPens_empty (z : Z G) : Φ.trPens A .empty z = .empty := by
   rw [trPens, Pens.map_empty, Pens.scale_empty]
 
-lemma trPens_single (w : ℝ) (x : W.G.Cut) (z : Z G) :
-    Φ.trPens A (.single w x) z = .single (z.R * w) (Φ.tr A x z) := rfl
-
 lemma trPens_append (p : Pens ι W.G.Cut) (q : Pens κ W.G.Cut) (z : Z G) :
     Φ.trPens A (p.append q) z = (Φ.trPens A p z).append (Φ.trPens A q z) := by
   rw [trPens, Pens.map_append, Pens.scale_append]
@@ -52,10 +50,6 @@ lemma trPens_append (p : Pens ι W.G.Cut) (q : Pens κ W.G.Cut) (z : Z G) :
 lemma trPens_push (p : Pens ι W.G.Cut) (w : ℝ) (x : W.G.Cut) (z : Z G) :
     Φ.trPens A (p.push w x) z = (Φ.trPens A p z).push (z.R * w) (Φ.tr A x z) :=
   Φ.trPens_append A p (.single w x) z
-
-lemma mass_trPens [Fintype ι] (p : Pens ι W.G.Cut) (z : Z G) :
-    (Φ.trPens A p z).mass = z.R * p.mass := by
-  simp [Pens.mass,w_trPens,Finset.mul_sum]
 
 lemma _root_.OAI.NumberTheory.BSD.RADCOM.Pens.Nonneg.tr (hp : p.Nonneg) (z : Z G) : (Φ.trPens A p z).Nonneg :=
   (hp.map _).scale z.R_pos.le
@@ -66,10 +60,6 @@ lemma trPens_one (hc : ∀ i, Φ.Core A (p.tgt i)) : Φ.trPens A p 1 = p :=
   Pens.ext (funext fun _ => by rw [w_trPens,Z.R_one,one_mul])
     (funext fun i => (hc i).tr_one)
 
-
-lemma trPens_eq_scale (hc : ∀ i, W.Clear A (p.tgt i)) [Φ.Basic] (z : Z G) :
-    Φ.trPens A p z = p.scale z.R :=
-  Pens.ext rfl (funext fun i => (hc i).tr Φ z)
 
 variable [Φ.Basic]
 

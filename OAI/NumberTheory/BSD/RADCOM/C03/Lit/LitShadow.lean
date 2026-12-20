@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.LitOps
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Coords
@@ -94,11 +95,6 @@ lemma lit_specializable {c : ℝ} (p : 0 ≤ h) (ha : A.Global ⊤)
       (W.lit.map A) := by
   rw [Place.shift, ← W.lit_line]
   exact W.lit_specializable_bill p ha (fun v => by simpa using hl.low_all v)
-
-lemma lit_specializable_zero (p : 0 ≤ h) (ha : A.Global ⊤)
-    (hl : A.Local (⊤ : Zone r) 0) :
-    (W.place r).Specializable h (W.lit.obj X) (W.lit.obj Y) (W.lit.map A) := by
-  simpa using W.lit_specializable p ha hl
 
 end Coh
 end OAI.NumberTheory.BSD.RADCOM

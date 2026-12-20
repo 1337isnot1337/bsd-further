@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Rules
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Pull
@@ -237,13 +238,6 @@ lemma complemented_slot (d : Dim T.M) (hw : 0 ≤ w) (B g) :
 lemma complemented_iSup_slot (d : Dim T.M) (hw : 0 ≤ w) (B) :
     IsComplemented (⨆ g, T.slot d w B g) :=
   T.complemented_slots d hw (fun _ => B) (fun g => g) (fun _ _ h h' => (h h').elim)
-
-lemma complemented_iSup_paint [Canvas T] (hw : B.mass ≤ w)
-    {P : T.Color → ℝ → Row d} (hP : ∀ g, Portrait T.K B.h (P g)) :
-    IsComplemented (⨆ g, T.paint w B g (P g)) :=
-  (T.indep_slot d hw).complemented_iSup (T.complemented_iSup_slot d (B.mass_nonneg.trans hw) B)
-    (fun g => T.paint_le hw g (hP g))
-    (fun g => T.complemented_paint hw g (hP g))
 
 end Complements
 

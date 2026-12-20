@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Reduction
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Cut
@@ -123,11 +124,6 @@ lemma red_iSup_slot (hw : B.h * logPrime v.1 ≤ w) (t) :
     (T.arith d w).red v t (⨆ g, T.slot d w B g) =
       ⨆ g, (T.arith d w).red v t (T.slot d w B g) :=
   (T.arith d w).red_iSup v (T.indep_red_slot d v hp hw t)
-
-lemma indep_beta (hw : B.h * logPrime v.1 ≤ w) (t) :
-    iSupIndep (fun g => T.beta d w B g v t) := by
-  simp_rw [← T.red_slot d v hp hw]
-  exact T.indep_red_slot d v hp hw t
 
 lemma indep_red_slot_bare {ι : Type} [Finite ι] {X : ι → Box}
     (hX : Box.Period v.1 h X) (hw : h * logPrime v.1 ≤ w) (t) :

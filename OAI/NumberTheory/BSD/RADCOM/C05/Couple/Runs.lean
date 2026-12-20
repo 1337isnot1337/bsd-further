@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Tail
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Slot
@@ -56,8 +57,6 @@ def after : Grid T C := W.freeze L.anchor L.width
 
 /-- Value at anchor. -/
 abbrev anchorOb : C.Ob := W.X L.anchor L.width
-
-theorem anchorOb_after : (W.after L).anchorOb R = W.anchorOb (L+R) := rfl
 
 /-- Evaluation of empty sections at anchor. -/
 def evalAt : C.Arr :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Shapes
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
@@ -357,10 +358,6 @@ theorem same (e : s.Same t) :
     ⟨e.tgt, e.host.symm.trans hs.host, e.lo ▸ hs.lo hc, e.hi ▸ hs.hi hc⟩
   have ht := hf.slice hc ok
   exact ht.change_tgt hc (ht.isom_same hc hs e.symm)
-
-theorem isom_slice :
-    c.Isom (q.slice A s) B s.obj.id :=
-  (hf.slice hc (hs.ok hc)).unique hc hs
 
 end Sliced
 

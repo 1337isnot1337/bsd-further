@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Rect
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
@@ -80,9 +81,6 @@ theorem Harr_add (p : f.Par g) : W.Harr (f + g) = W.Harr f + W.Harr g := by
 theorem Harr_comp (mid : f.tgt = g.src) :
     W.Harr (g ⊚ f) = W.Harr g ⊚ W.Harr f := by
   rwₒ [Harr, Harr, Harr, front_comp, W.η.arr_compT, back_comp]
-
-theorem exact_Harr (e : Exact f g) : Exact (W.Harr f) (W.Harr g) :=
-  (exact_back ..).mpr <| W.η.exact_arrT <| (exact_front ..).mpr e
 
 @[wt] theorem mono_Harr (e : f.Mono) : (W.Harr f).Mono :=
   (mono_back _).mpr <| W.η.epi_arrT <| (epi_front _).mpr e
@@ -313,10 +311,6 @@ theorem Harr_bproj (x : W.Regular A X) :
 theorem r_bpre (x : W.Regular A X) : W.r (W.bpre A X) = len X := by
   rw [← rk_H, x.H_bpre, rk_sub x.le]
 
-theorem r_bpost (x : W.Regular A X) :
-    W.r (W.bpost A X) = W.r A - len X := by
-  rw [← rk_H, x.H_bpost, rk_quot x.le, rk_H]
-
 theorem im_Harr_binc (x : W.Regular A X) :
     (W.Harr (W.binc A X)).im = X := by
   rw [x.Harr_binc, im_incl x.le]
@@ -487,12 +481,6 @@ theorem Tor.strict_back (a : W.Tor A) : W.bmass.Strict A.back.full := by
   apply sub_lt_sub_left
   apply a.strict (orth_le ..) (orth_le ..)
   exact lt_of_le_of_ne (A.orth_anti h.le) ((orth_inj v u).not.mpr h.ne.symm)
-
-theorem Tor.bmass_rmul_full (a : W.Tor A) {U} (hu : U ≤ A.back.full) (b : W.Bundle B) :
-    W.bmass (U ⊛ B.back.full) = W.bmass U * W.r B := by
-  rw [bmass_orth (rmul_le_back hu le_rfl), W.d_mul' A b, a.r_eq,
-    orth_rmul_full hu, W.charge_mul_full (orth_le ..) b, a.cut (orth_le ..),
-    Cut.len_bot, bmass_orth hu, zero_mul, zero_add, zero_add, sub_mul]
 
 theorem Tor.bmass_full_rmul (b : W.Tor B) {V} (a : W.Bundle A) (hv : V ≤ B.back.full) :
     W.bmass (A.back.full ⊛ V) = W.r A * W.bmass V := by

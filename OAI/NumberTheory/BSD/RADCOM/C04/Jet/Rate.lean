@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Draw
 
@@ -131,11 +132,6 @@ lemma small_full (hp : p.Valid) (q I) {P} (hP : ∀ i, P i ∈ E.rational T.K)
     (S : ∀ k, Set (p.dim.idx k)) :
     (p.slice q I P S).Small T.K (∑ i ∈ I, rate E (p.span i) (P i) (p.span i)) :=
   hp.small_slice q I hP le_rfl (fun k x _ i _ => ((p.slot k).ages_indoor hp.pos x i).2.le)
-
-lemma small_frame (hp : p.Valid) (q I) {P} (hP : ∀ i, P i ∈ E.rational T.K) :
-    (p.frame q I P).Small T.K (∑ i ∈ I, rate E (p.span i) (P i) (p.span i)) := by
-  rw [← slice_univ]
-  exact hp.small_full q I hP _
 
 lemma rows_good (hp : p.Valid) {P} (hP : ∀ i, P i ∈ E.rational T.K) (U u) :
     (p.rows P U u).Good T.K := by

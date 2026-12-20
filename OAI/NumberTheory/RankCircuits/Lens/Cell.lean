@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.Stamp
 public import OAI.NumberTheory.RankCircuits.Cash.NSA
@@ -142,10 +143,6 @@ theorem Cell.trim (c : s.Cell l r) (h : l < r) :
 theorem Cell.trim_mu (c : s.Cell l r) (h : l < r) :
     (s.trim l r).mu = s.muOn l r := by
   rw [← muOn_full,(full _).muOn,c.muOn,(c.trim h).1,(c.trim h).2,trim_t]
-
-theorem Cell.trim_nu (c : s.Cell l r) (h : l < r) :
-    (s.trim l r).nu = s.nuOn l r := by
-  rw [nu,c.nuOn,(c.trim h).1,(c.trim h).2,trim_t]
 
 theorem Mod.trim {g : Scale} (hs : s.Mod g) (l r : ℝˢ) :
     (s.trim l r).Mod g := by

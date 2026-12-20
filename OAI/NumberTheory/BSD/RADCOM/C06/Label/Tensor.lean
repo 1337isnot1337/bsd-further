@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Cylinder
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Joint
@@ -96,12 +97,6 @@ lemma Commutes.tensor [StandardBorelSpace γ] [StandardBorelSpace δ]
   · simpa using L'.commutes_cylinders M
   · simpa using (L.commutes_cylinders M').symm
   · simpa using k.symm.tensorLeft X
-
-lemma tensor_const (x : α) (y : β) :
-    (const X.End x).tensor (const Y.End y) = const (X*Y).End (x,y) := by
-  apply ext_prod
-  · rw [fst_tensor, const_tensorRight, fst, const_map measurable_fst]
-  · rw [snd_tensor, const_tensorLeft, snd, const_map measurable_snd]
 
 omit [C.Tensor] [C.Rectangle] [C.ProductLength] [Nonempty α] [Nonempty β]
   [StandardBorelSpace α] [StandardBorelSpace β] in

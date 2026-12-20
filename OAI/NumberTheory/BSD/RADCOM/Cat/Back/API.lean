@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Mirror
@@ -278,10 +279,6 @@ theorem back_plus (f g : C.Arr) : (f ⊞ g).back = f.back ⊞ g.back := by
 @[simp] theorem iso_front (f : C.Back.Arr) : f.front.Iso ↔ f.Iso := by
   rw [← iso_back, back_front]
 
-theorem par_front (f g : C.Back.Arr) :
-    f.front.Par g.front ↔ f.Par g := by
-  rw [← par_back, back_front, back_front]
-
 @[simp] theorem exact_front (f g : C.Back.Arr) :
     Exact g.front f.front ↔ Exact f g := by
   rw [← exact_back, back_front, back_front]
@@ -366,9 +363,6 @@ theorem front_comp (g f : C.Back.Arr) : (g ⊚ f).front = f.front ⊚ g.front :=
 theorem front_add (f g : C.Back.Arr) : (f + g).front = f.front + g.front :=
   front_eq_iff.mpr (by rw [back_add, back_front, back_front])
 
-theorem front_neg (f : C.Back.Arr) : (-f).front = -f.front :=
-  front_eq_iff.mpr (by rw [back_neg, back_front])
-
 theorem front_sub (f g : C.Back.Arr) : (f - g).front = f.front - g.front :=
   front_eq_iff.mpr (by rw [back_sub, back_front, back_front])
 
@@ -438,10 +432,6 @@ theorem front_proj [C.Ab] (X : C.Back.Ob) (V) :
 theorem front_sub [C.Ab] (X : C.Back.Ob) (V) :
     (X.sub V).front = X.front.quot (X.front.orth V) :=
   front_eq_iff.mpr (by rw [back_quot, perp_orth_inf, back_front, sub_inf])
-
-theorem front_quot [C.Ab] (X : C.Back.Ob) (V) :
-    (X.quot V).front = X.front.sub (X.front.orth V) :=
-  front_eq_iff.mpr (by rw [back_sub, perp_orth_inf, back_front, quot_inf])
 
 end Ob
 

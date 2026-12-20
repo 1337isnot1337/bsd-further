@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Manifold
@@ -382,13 +383,5 @@ lemma isMat_P_axis [DecidableEq I] (i j : I) :
     IsMat (P (axis i) (axis j)) (Matrix.single i j 1 + Matrix.single j i 1) := by
   simp only [← row_axis, Matrix.single_eq_single_vecMulVec_single]
   exact isMat_P ..
-
-lemma isMat_torLine (a : I → Γ) : IsMat (torLine a) 0 := by
-  classical
-  simp only [torLine, Psum, tors_axis, Category.id_comp]
-  rw [show (0 : Matrix I I ℤ) = ∑ _i : I, 0 by simp]
-  apply IsMat.sum
-  intro i _
-  simpa [pull_P] using (isTwist_P_tor (a i)).pull_axis i
 
 end OAI.NumberTheory.BSD.RADCOM.C11EC

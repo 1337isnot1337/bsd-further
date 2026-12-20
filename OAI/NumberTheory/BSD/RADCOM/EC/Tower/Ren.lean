@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.RenDefs
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
@@ -106,12 +107,6 @@ lemma ren_mul (hs : s ∈ T.H W) (ht : t ∈ T.H V) (f : ℕ → ℕ) :
 
 @[simp] lemma ren_one (f : ℕ → ℕ) : T.ren f 1 = 1 := by
   rw [T.ren_eq_fix T.one_mem (HMat.on_zero ∅), map_one]
-
-lemma ren_pow (hs : s ∈ T.H W) (f : ℕ → ℕ) (n : ℕ) :
-    T.ren f (s^n) = T.ren f s ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, pow_succ, T.ren_mul (T.pow_mem hs n) hs, ih]
 
 lemma Pencil.ren_on (h : T.Pencil W s t) (hI : W.On I)
     (hf : ∀ i ∈ I, color (f i) = color i) :

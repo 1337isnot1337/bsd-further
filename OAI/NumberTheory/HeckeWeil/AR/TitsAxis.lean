@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.TitsCone
@@ -46,10 +47,6 @@ instance : Axis (Tits X) where
   shift_shift a r s := by ext t; simp only [shift_formula, shift_shift, mul_add]
   len_zero := len_zero (X := X)
   len_shift a s := by rw [len_eq, shift_apply _ _ zero_le_one, one_mul, len_shift, len_eq, rate_eq]
-
-lemma anchor_apply (r : ℝ) {t : ℝ} (ht : 0 ≤ t) :
-    (anchor r : Tits X) t = anchor (t * r) := by
-  rw [anchor, anchor, shift_apply _ _ ht, zero_apply]
 
 end Tits
 

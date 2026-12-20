@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tower
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
@@ -41,11 +42,6 @@ lemma Arr.qsmul_rat [s : C.Linear ℚ] (q : ℚ) (f : C.Arr) : f.qsmul q = q •
 instance [Algebra ℚ K] [C.Linear K] [s : C.Linear ℚ] : C.Tower ℚ K := by
   rw [Subsingleton.elim s (C.restrictLinear ℚ K)]
   exact C.tower_restrictLinear ℚ K
-
-lemma Arr.qsmul_eq [CharZero K] [C.Linear K] (q : ℚ) (f : C.Arr) : f.qsmul q = (q : K) • f := by
-  let := C.restrictLinear ℚ K
-  rw [qsmul_rat]
-  rfl
 
 instance [C.Linear K] : C.Tower K K := ⟨fun _ _ => rfl⟩
 

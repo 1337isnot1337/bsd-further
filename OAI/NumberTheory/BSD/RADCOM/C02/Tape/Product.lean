@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Maps
 
@@ -76,12 +77,5 @@ lemma crtMap_injective (h : (N.val i).Coprime (L.val i)) :
   obtain ⟨x,rfl⟩ := encode_surjective _ x
   rw [crtMap_encode]
   exact fun hx => encode_times_zero h (congrArg Prod.fst hx) (congrArg Prod.snd hx)
-
-lemma crtMap_bijective (h : (N.val i).Coprime (L.val i)) :
-    Bijective (crtMap F d N L i) := by
-  rw [Nat.bijective_iff_injective_and_card]
-  refine ⟨crtMap_injective h, ?_⟩
-  change Nat.card (Cell F d (N.times L) i) = Nat.card (Cell F d N i × Cell F d L i)
-  simp only [Nat.card_prod, card_cell, Modulus.times_val, mul_pow]
 
 end OAI.NumberTheory.BSD.RADCOM.Tape

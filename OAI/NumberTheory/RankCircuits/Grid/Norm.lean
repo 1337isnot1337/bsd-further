@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SPD.Metric
@@ -50,9 +51,6 @@ theorem vnorm_add (x y : n → ℝ) : vnorm (x+y) ≤ vnorm x + vnorm y := by
 theorem vnorm_smul (a : ℝ) (x : n → ℝ) : vnorm (a • x) = |a| * vnorm x := by
   simp only [vnorm_frob]
   exact norm_smul a (replicateCol Unit x)
-
-theorem vnorm_euclidean (x : n → ℝ) : vnorm x = ‖WithLp.toLp 2 x‖ := by
-  simpa using vnorm_frob x
 
 theorem vnorm_single [DecidableEq n] (i : n) (a : ℝ) : vnorm (Pi.single i a) = |a| := by
   simp [vnorm,← sq, Real.sqrt_sq_eq_abs]

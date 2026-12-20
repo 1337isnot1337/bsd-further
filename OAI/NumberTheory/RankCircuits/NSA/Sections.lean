@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Opack
@@ -74,11 +75,6 @@ variable [Testable I]
   apply ibox_inj
   unfold evalSec packSec
   rw [ibox_itransport, Dyn.unpack_apply, opack_apply hx.boxed]
-
-theorem evalSec_ext (h : Legal A) {x y : ISections A}
-    (e : ∀ i, evalSec x h i = evalSec y h i) : x = y := by
-  refine darr_ext (B := opack A) fun i => ibox_inj ?_
-  simpa [evalSec] using congrArg ibox (e i)
 
 theorem Legal.sections {x : ∀ i, A i} (hx : Legal x) :
     ∃ y : ISections A, ∃ h, x = evalSec y h :=

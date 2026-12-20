@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.BigOperators.Expect
@@ -84,9 +85,6 @@ theorem freq_mono (h : ∀ a, P a → Q a) : freq P ≤ freq Q :=
 
 theorem freq_nonneg (P : α → Prop) : 0 ≤ freq P :=
   expect_nonneg (fun _ _ => yn_nonneg _)
-
-theorem freq_le_one [Nonempty α] (P : α → Prop) : freq P ≤ 1 :=
-  expect_le univ_nonempty fun _ _ => yn_le_one _
 
 @[simp] theorem freq_true [Nonempty α] : freq (fun _ : α => True) = 1 := by simp [freq]
 

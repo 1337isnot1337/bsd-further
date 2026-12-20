@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Bridge
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
@@ -91,23 +92,11 @@ lemma ofLevel_pow (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color)
     rw [succ_nsmul, pow_succ, pow_succ, T.ofLevel_mul hD _ hW (T.pow_levelLine hW hs n) hs, ih]
     rw [smul_comm]; exact hW.nsmul n
 
-lemma ofLevel_inj (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color) :
-    Set.InjOn (T.ofLevel D W) (T.levelLine D W).sects :=
-  T.ofSection_inj hD (T.levelLine_strict hW)
-
 lemma ofLevel_bpf (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color)
     (hV : (D ^ 2 • V).Standard True color)
     (hs : s ∈ (T.levelLine D W).sects) (ht : t ∈ (T.levelLine D V).sects) :
     T.Bpf (T.ofLevel D W s) (T.ofLevel D V t) ↔ AG.Bpf s t :=
   T.ofSection_bpf hD (T.levelLine_strict hW) (T.levelLine_strict hV) hs ht
-
-lemma ofLevel_range (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color) :
-    (T.ofLevel D W).range = T.level D W := by
-  ext a
-  constructor
-  · rintro ⟨s,rfl⟩
-    exact T.ofLevel_mem hD hW s
-  · exact fun ha => ⟨_, T.ofLevel_levelSection ha⟩
 
 lemma levelSection_one (hD : 0 < D) : T.levelSection D 0 1 = 1 := by
   nth_rw 1 [← T.ofLevel_one hD]
@@ -117,10 +106,6 @@ lemma levelSection_inj : Set.InjOn (T.levelSection D W) (T.level D W) := by
   intro a ha b hb e
   exact (T.ofLevel_levelSection ha).symm.trans
     ((congrArg (T.ofLevel D W) e).trans (T.ofLevel_levelSection hb))
-
-lemma levelSection_eq_zero (ha : a ∈ T.level D W) :
-    T.levelSection D W a = 0 ↔ a = 0 := by
-  simpa only [map_zero] using (levelSection_inj.eq_iff ha (T.level D W).zero_mem)
 
 lemma ofLevel_eq_iff (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color)
     (hs : s ∈ (T.levelLine D W).sects) (ha : a ∈ T.level D W) :
@@ -164,13 +149,6 @@ lemma levelSection_mul (ha : a ∈ T.level D W) (hb : b ∈ T.level D V) :
   apply (T.ofLevel_eq_iff hD (by rw [smul_add]; exact hW.add hV)
     (T.mul_levelLine hW hV hs ht) (T.mul_level ha hb)).mp
   rw [T.ofLevel_mul hD hW hV hs ht, T.ofLevel_levelSection ha, T.ofLevel_levelSection hb]
-
-lemma levelSection_pow (hD : 0 < D) (ha : a ∈ T.level D W) (n : ℕ) :
-    T.levelSection D (n • W) (a ^ n) = T.levelSection D W a ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, zero_smul, T.levelSection_one hD]
-  | succ n ih =>
-    rw [succ_nsmul, pow_succ, pow_succ, T.levelSection_mul (T.pow_level hD ha n) ha, ih]
 
 private lemma levelSection_bpf_aux {D'} (e : D' = max D 1)
     (ha : a ∈ T.level D W) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Quote
 public import OAI.NumberTheory.RankCircuits.Freeze.Candle
@@ -28,10 +29,6 @@ lemma candle_quote (hz : pr z ∈ J.main) (hu : pr u ∈ grid J.mainN) :
     rw [sub_eq_add_neg,map_add,E.height_add_tors _ t]
   rw [←ht]
   exact (g.quote_at hu).div (h.inv_at t hu)
-
-lemma candle_stamp (hz : pr z ∈ J.main) (hu : pr u ∈ grid J.mainN) :
-    J.Stamp (E.height (pr z)) (J.candle z u) :=
-  (J.candle_quote hz hu).stamp
 
 lemma lamp_quote (hz : pr z ∈ J.main) {P} (hp : P ∈ grid J.mainN) :
     J.Quote 3 (E.height (pr z)) (J.incl (J.lamp z P)) :=

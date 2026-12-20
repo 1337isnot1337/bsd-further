@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Entropy
@@ -51,10 +52,6 @@ lemma push_fixed {s : Finset E.Root} (h : Set.EqOn π.root id s) : π.push s = s
 @[simp] lemma push_singleton (r) : π.push {r} = {π.root r} := by simp [push]
 @[simp] lemma push_union [DecidableEq E.Root] (s t) :
     π.push (s ∪ t) = π.push s ∪ π.push t := Finset.map_union ..
-
-lemma rootsTest_pull (s : Finset E.Root) (d) :
-    (rootsTest s d).pull π.act = rootsTest (π.push s) d := by
-  simp [rootsTest,push]
 
 lemma chart_q (c : E.Chart) (v u) (T : Test (E.port v) E.Ω) :
     (π.chart c).q v u (T.pull π.act) = c.q v u T := by

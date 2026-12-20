@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.NetMap
@@ -27,9 +28,6 @@ theorem vertical_le_iff :
   fjoin_le_iff
 
 theorem box_le_vertical : n.box b ≤ n.vertical b s g d := (vertical_le_iff.mp le_rfl).1
-
-theorem y_le_vertical {i : ℕ} (hi : i ∈ s) : n.y i (g i) (d i) ≤ n.vertical b s g d :=
-  (vertical_le_iff.mp le_rfl).2 i hi
 
 theorem Basic.vertical_mem (h : n.Basic B sh) (hs : s ⊆ sh.Y)
     (hb : b ≤ B) : n.vertical b s g d ∈ Icc n.lo n.hi :=

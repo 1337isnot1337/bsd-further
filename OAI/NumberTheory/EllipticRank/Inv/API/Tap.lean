@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.API.Tape
@@ -49,22 +50,6 @@ theorem tap_snd (c : Ctx α) (a : ℝ) (g : d.Ω → Y) :
 theorem tap_noop (a : ℝ) (f : c.Ω → X) (h : ∀ u v, f u = f v) :
     (c.tap (P := P) a f).Same (.noop c) :=
   ⟨.refl c,fun _ => rfl,Test.exact_le.mpr fun _ _ _ => h _ _,Test.nonneg⟩
-
-theorem tap_prod (a : ℝ) (f : c.Ω → X) (g : d.Ω → Y) :
-    ((c.prod d).tap (P := P) a (fun v => (f v.1,g v.2))).Same
-      ((c.tap a f).prod (d.tap a g)) := by
-  refine ⟨.refl (c.prod d),by rintro (_|_) <;> rfl,?_⟩
-  let z (v : c.Ω × d.Ω) := (f v.1,g v.2)
-  change AntisymmRel (· ≤ ·) (Test.exact (P := P) a z)
-    ((Test.exact a (f ∘ Prod.fst) + Test.exact a (g ∘ Prod.snd)).pull id)
-
-  rw [Test.pull_id]
-  constructor
-  · exact Test.exact_le.mpr fun _ _ h => Prod.ext
-      (h.eq (f := f ∘ Prod.fst) Test.fst_le) (h.eq (f := g ∘ Prod.snd) Test.snd_le)
-  · exact Test.add_le.mpr
-      ⟨Test.exact_le.mpr fun _ _ h => congrArg Prod.fst (h.eq (f := z) le_rfl),
-       Test.exact_le.mpr fun _ _ h => congrArg Prod.snd (h.eq (f := z) le_rfl)⟩
 
 theorem tap_pi [Fintype ι] (a : ℝ) (c : ι → Ctx α)
     {X : ι → Type} (f : ∀ i, (c i).Ω → X i) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Concat
@@ -33,11 +34,6 @@ theorem simpleOn_get_iff (D : ∀ i, Set (L i)) :
       fun t => by rw [cut_get]; exact h.mem t i⟩
   · exact fun h => ⟨(simple_get_iff _).mpr (fun i => (h i).simple),
       fun t i => cut_get x i t ▸ (h i).mem t⟩
-
-theorem supports_get_iff (g : Levels) :
-    g.Supports x ↔ ∀ i, g.Supports (get x i) := by
-  refine ⟨fun h i => h.pushF (push_eval i), fun h _ _ k => WProd.ext fun i => ?_⟩
-  rw [← cut_get, ← cut_get, h i k]
 
 theorem get_indic (U : WProd L w) (i) :
     get (indic U) i = indic (U i) :=
@@ -126,12 +122,6 @@ theorem get_translate (i) : get (translate s x) i = shift (get x i) (s i) := by
 theorem cut_translate (a) (i) : cut (translate s x) a i = cut x (a - s i) i := by
   rw [← cut_get, get_translate, cut_shift, cut_get]
 
-theorem simple_translate {x : F (WProd L w)} (h : Simple x) : Simple (translate s x) := by
-  rw [simple_get_iff] at *
-  intro i
-  rw [get_translate]
-  exact (h i).shift _
-
 theorem simpleOn_translate (D : ∀ i, Set (L i)) {x : F (WProd L w)}
     (h : SimpleOn (X := F (WProd L w)) {U : WProd L w | ∀ i, U i ∈ D i} x) :
     SimpleOn (X := F (WProd L w)) {U : WProd L w | ∀ i, U i ∈ D i} (translate s x) := by
@@ -139,9 +129,6 @@ theorem simpleOn_translate (D : ∀ i, Set (L i)) {x : F (WProd L w)}
   intro i
   rw [get_translate]
   exact (h i).shift _
-
-theorem translate_const (a : ℝ) : translate (fun _ => a) x = shift x a := by
-  rw [translate, central_const, cadd_anchor]
 
 theorem translate_zero : translate s (0 : F (WProd L w)) = central s := by
   simp [translate]
@@ -152,26 +139,14 @@ theorem zero_translate : translate 0 x = x := by
 theorem translate_translate : translate t (translate s x) = translate (s + t) x :=
   get_ext fun i => by rw [get_translate, get_translate, shift_shift, get_translate, Pi.add_apply]
 
-theorem cadd_translate :
-    cadd (translate s x) (translate t y) = translate (s + t) (cadd x y) :=
-  get_ext fun i => by
-    rw [get_cadd, get_translate, get_translate, cadd_shift, get_translate, get_cadd, Pi.add_apply]
-
 theorem dist_translate : dist (translate s x) (translate s y) = dist x y := by
   apply (sq_eq_sq₀ dist_nonneg dist_nonneg).mp
   rw [dist_sq_get, dist_sq_get x]
   simp only [get_translate, dist_shift]
 
-theorem gap_translate : gap (translate s x) (translate s y) = gap x y := by
-  rw [gap_get, gap_get x]
-  simp only [get_translate, gap_shift]
-
 theorem pair_translate : pair x (translate s y) = pair x y + pair x (central s) := by
   rw [pair_central, pair_get, pair_get x y]
   simp only [get_translate, pair_shift_right, mul_add, Finset.sum_add_distrib]
-
-theorem len_translate : len (translate s x) = len x + len (central s : F (WProd L w)) :=
-  len_cadd ..
 
 theorem size_translate_sq : size (translate s x) ^ 2 =
     size x ^ 2 + size (central s : F (WProd L w)) ^ 2 + 2 * pair x (central s) :=
@@ -249,15 +224,6 @@ variable {D : Set L}
 theorem CanCatF.simpleOn_catF (h : c.CanCatF x) (hx : SimpleOn (c.grOn D) x) (bot : ⊥ ∈ D) :
     SimpleOn D (c.catF x) :=
   ⟨h.simple_catF hx.simple, fun t => by rw [h.cut_catF]; exact cat_mem bot (hx.mem t)⟩
-
-theorem simpleOn_center (s : c.ι → ℝ)
-    (lo : ∀ i, c.lo i ∈ D) (hi : ∀ i, c.hi i ∈ D) :
-    SimpleOn (c.grOn D) (c.center s) := by
-  refine ⟨c.simple_center s, fun t i => ?_⟩
-  rw [center, WProd.cut_central]
-  split
-  · exact hi i
-  · exact lo i
 
 variable (b : IsBasisLattice D) (lo : ∀ i, c.lo i ∈ D) (hi : ∀ i, c.hi i ∈ D)
 include b lo hi

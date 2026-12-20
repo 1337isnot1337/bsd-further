@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Const
 
@@ -27,9 +28,6 @@ theorem Valid.mono (h : t.Valid B s) (hs : s ⊆ s') : t.Valid B s' :=
 
 theorem Valid.self (h : t.Valid B s) : t.Valid B t.s :=
   ⟨Finset.Subset.refl _, h.price⟩
-
-theorem Valid.mono_band (h : t.Valid B s) (hb : B'.band ≤ B.band) : t.Valid B' s :=
-  ⟨h.sub, h.price.mono hb⟩
 
 @[simp] theorem valid_mk {pr : Price} : Valid ⟨s, pr⟩ B s' ↔ s ⊆ s' ∧ pr.Valid B.band :=
   ⟨fun h => ⟨h.sub, h.price⟩, fun h => ⟨h.1,h.2⟩⟩

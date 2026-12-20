@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Blend
@@ -191,10 +192,6 @@ lemma continuousOn_s_side (hf : ∀ i, d.Adm (f i)) :
 lemma continuous_opt_sq (k : B) :
     Continuous (fun z => (d.test (Form.sq v k z)).opt) :=
   h.continuousOn_opt_test.comp_continuous (Form.continuous_sq ..) (fun _ => Form.sq_nonneg _ _)
-
-lemma continuous_s_sq (k : B) :
-    Continuous (fun z => (d.test (Form.sq v k z)).s) :=
-  h.continuousOn_s_test.comp_continuous (Form.continuous_sq ..) (fun _ => Form.sq_nonneg _ _)
 
 end EI
 

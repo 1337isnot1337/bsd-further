@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Route
 
@@ -57,9 +58,6 @@ theorem perm_groupTen' (e : (Σ i : κ, τ i) ≃ ι) :
 theorem perm_groupTen (e : κ × ν ≃ ι) :
     univ.toList.Perm (univ.toList.flatMap fun i => univ.toList.map fun j => e (i,j)) :=
   perm_groupTen' ((Equiv.sigmaEquivProd _ _).trans e)
-
-theorem groupTen_eq (X : ι → C.Ob) (e : κ × ν ≃ ι) :
-    groupTen X e = groupTen' X ((Equiv.sigmaEquivProd _ _).trans e) := rfl
 
 section
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 
@@ -277,18 +278,10 @@ def diagOnL : (ι → ℝ) →L[ℝ] HMat ι where
 @[simp] theorem diagOn_smul (t : ℝ) (A : (ι → ℝ)) :
     diagOn s (t • A) = t • diagOn s A := map_smul (diagOnL s) t A
 
-theorem diagOn_sum {α : Type*} (u : Finset α) (a : α → (ι → ℝ)) :
-    diagOn s (∑ i ∈ u, a i) = ∑ i ∈ u, diagOn s (a i) := map_sum (diagOnL s) _ _
-
 end
 
 @[fun_prop] theorem continuous_diagOn (s : Finset ι) : Continuous (diagOn s) :=
   (diagOnL s).continuous
-
-theorem diagOn_nonneg {s : Finset ι} {d : ι → ℝ} :
-    0 ≤ diagOn s d ↔ ∀ i ∈ s, 0 ≤ d i := by
-  rw [← (on_diagOn s d).restr_nonneg_iff, restr_diagOn, diag_nonneg]
-  simp
 
 theorem posDefOn_diagOn {s : Finset ι} {d : ι → ℝ} :
     (diagOn s d).PosDefOn s ↔ ∀ i ∈ s, 0 < d i := by

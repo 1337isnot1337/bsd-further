@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Dock
 
@@ -156,8 +157,6 @@ lemma pile_mono (i x) : Monotone (p.pile r i x) := fun _ _ => stack_mono
 
 lemma le_pile (i x) {t} {s : Finset (Token n k)} (mem : t ∈ s) :
     p.showToken r i x t ≤ p.pile r i x s := le_stack mem
-
-lemma baseline_tip (i x t) : p.baseline r i x ≤ p.tip r i x t := le_sup_left
 
 lemma tip_roof (i x t) : p.tip r i x t ≤ (p.win r x).roof :=
   sup_le (p.pile_roof ..) (Window.view_le ..)

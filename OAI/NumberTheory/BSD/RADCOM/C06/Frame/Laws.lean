@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Action
 public import OAI.NumberTheory.BSD.RADCOM.Cat.ArrMetric
@@ -87,22 +88,5 @@ lemma exists_rank_bound (T : Tower) (C : Sheet) [C.Linear KB] [C.Tensor] [C.Leng
   refine ⟨(t:ℝ) ^ p.card, pow_pos (Rat.cast_pos.mpr ht) _, fun F h => ?_⟩
   rw [← h.tame hp t ht]
   exact h.valid.r_mono (hok.good hp) ((ok_radial _ ht).good hp) hle
-
-lemma _root_.OAI.NumberTheory.BSD.RADCOM.SF.Sample.isClosed_realized
-    (T : Tower) (C : Sheet) [C.Linear KB] [C.Tensor] [C.Length] [Laws T C] (Ω : Set Pos) :
-    IsClosed {s : Sample | s.Realized T C Ω} := by
-  have he : {s : Sample | s.Realized T C Ω} =
-      {s | ∃ F : Frame T C, F.Ready Ω ∧ F.sample Ω = s} ∩
-      ({s : Sample | s.v 0 = 1} ∩ {s : Sample | s.Multiplicative Ω}) := by
-    ext s
-    simp only [Set.mem_ofPred_eq, Set.mem_inter_iff]
-    constructor
-    · rintro ⟨F,h,rfl⟩
-      exact ⟨⟨F,h.ready,rfl⟩, (F.v_sample .zero).trans h.one, h.mult⟩
-    · rintro ⟨⟨F,h,rfl⟩,h1,hm⟩
-      exact ⟨F, ⟨h, (F.v_sample .zero).symm.trans h1, hm⟩, rfl⟩
-  rw [he]
-  exact (Laws.closed_sample Ω).inter ((isClosed_eq (Sample.continuous_v 0)
-    continuous_const).inter (Sample.isClosed_multiplicative Ω))
 
 end OAI.NumberTheory.BSD.RADCOM.SF.Frame

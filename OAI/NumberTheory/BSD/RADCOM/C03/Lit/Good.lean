@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.MatOps
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.BudgetMatrix
@@ -120,10 +121,6 @@ lemma ent_both [Stable P] {B : Z.Mat T}
     P (entries (A.both B)) := by
   rw [Mat.both_pair]
   exact ent_pair (ent_copair ha ent_zero) (ent_copair ent_zero hb)
-
-lemma ent_perm [Stable P] (e : ∀ D, X.ix D ≃ Y.ix D)
-    (h : P (entries X.id)) : P (entries (Mat.perm e)) :=
-  ent_submatrix h (fun D => (e D).symm) (fun _ => _root_.id)
 
 lemma Good.based (h : X.Good g) : Based g (entries X.id) := by
   induction X with
@@ -274,10 +271,6 @@ lemma sandwich_add (A A' : X.Mat Y) :
 lemma sandwich_sub (A A' : X.Mat Y) :
     (A - A').sandwich = A.sandwich - A'.sandwich := by
   simp [sandwich, sub_comp, comp_sub]
-
-lemma sandwich_smul (x : ℕ → KB) (A : X.Mat Y) :
-    (x • A).sandwich = x • A.sandwich := by
-  simp [sandwich, smul_comp, comp_smul]
 
 end Mat
 end OAI.NumberTheory.BSD.RADCOM.Mold

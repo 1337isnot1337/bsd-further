@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Naturality
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Integrality
@@ -207,12 +208,6 @@ theorem tight_domain_twist (mf : f.Mono) (r : c.Reg F f.im)
     c.Tight ((P.withAct b).objL q (q.domain F f) L u) (P.objL q F L u) f :=
   h.tight_mono_twist (h.domainAct mf r i) i
     (h.good.full.domain h.good.law mf (i.on.tgt.trans h.good.eta.symm) r) mf hu
-
-theorem tight_range_twist (ef : f.Epi) (r : c.Reg F f.ker)
-    (i : Intertwines P.act b f) (hu : P.LFrame L u) :
-    c.Tight (P.objL q F L u) ((P.withAct b).objL q (q.range F f) L u) f :=
-  h.tight_epi_twist (h.rangeAct ef r i) i
-    (h.good.full.range h.good.law ef (i.on.src.trans h.good.eta.symm) r) ef hu
 
 theorem rational_objL (hu : P.LFrame L u) :
     c.Rational (P.objL q F L u) F W.id :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Ledger
@@ -78,13 +79,6 @@ abbrev spotA (K : Type) [Field K] [NumberField K] (r : Row) :
   ext := (spotDisplay K r).extA
   fill := (spotDisplay K r).fillA (by simp)
   tendsto' := (spotDisplay K r).tendstoA (by simp)
-
-lemma ballA_iff {x : B K r} :
-    ofAdd x ∈ ballA K r ↔ ∀ v : Spot K r, ofAdd (v.read x) ∈ v.ballA := by
-  cases r
-  · simp only [ballA_none, Spot.ballA_none, Subgroup.mem_bot, ofAdd_eq_one]
-    exact ⟨by rintro rfl; simp, fun h => ext_spot (by simp [h])⟩
-  simp only [ballA_some, Spot.ballA_some, group_mem]; exact int_iff
 
 lemma ballA_late : ∀ᶠ r in cofinite, ballA K r =
     AddSubgroup.toSubgroup (int K r).toAddSubgroup :=

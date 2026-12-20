@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
@@ -26,12 +27,6 @@ lemma det_precision_sub (h : A.PosDef) :
     (A - R.mat.cov).det = A.det * (R.res A⁻¹).det := by
   change _ = _ * (A.schur R.mat 1).det
   rw [← HMat.det_block h.isUnit, HMat.det_block' HMat.posDef_one.isUnit, swap_schur]
-  simp
-
-lemma detP_precision_sub (A : HMat I) :
-    (A - R.mat.cov).detP = A.detP * (R.res A⁻¹).detP := by
-  change _ = _ * (A.schur R.mat 1).detP
-  rw [← HMat.detP_block, HMat.detP_block', swap_schur]
   simp
 
 end Pins

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Lift
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reassociate
@@ -35,8 +36,6 @@ def liftData : F.LiftData D.idMap where
   tgt d := congrArg F.ob (s.src d)
 
 abbrev replace : C.Map D := s.liftData.lift
-
-theorem dom_replace (X) : s.replace.Dom X ↔ F.Dom X := Iff.rfl
 
 theorem ob_replace (X) : s.replace.ob X = (s.l X).tgt := rfl
 

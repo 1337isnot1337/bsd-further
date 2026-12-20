@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
@@ -20,8 +21,6 @@ variable {C : Sheet} {W : C.Ob} (A : W.Col)
 
 def rep (x : W.Lat) : A.total.Lat :=
   ⟨A.stack.box (fun _ => x.val), A.stack.box_le_full _⟩
-
-lemma rep_val (x : W.Lat) : (A.rep x).val = A.stack.box (fun _ => x.val) := rfl
 
 lemma rep_top : A.rep ⊤ = ⊤ := Subtype.ext (by
   change A.stack.box (fun _ => W.full) = A.stack.total.full

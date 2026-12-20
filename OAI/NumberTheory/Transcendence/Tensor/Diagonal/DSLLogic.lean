@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSL
@@ -470,8 +471,6 @@ theorem fast_bool : bool.Fast w 1 where
   change Nat.card Empty = 0
   simp
 
-theorem easy_trivial [Subsingleton α] : (Codec.trivial α).Easy w S k x := fun i => Empty.elim i
-
 theorem fast_trivial (α : Type) [Subsingleton α] : (Codec.trivial α).Fast w 0 where
   len_le := len_trivial.le
   test := (Test.const (Nonempty α)).congr
@@ -488,9 +487,6 @@ theorem easy_restrict_iff {f : β → α} {hf} {z : σ → β} :
 
 theorem easy_equiv_iff {e : β ≃ α} {z : σ → β} :
     (c.equiv e).Easy w S k z ↔ c.Easy w S k (fun s => e (z s)) := Iff.rfl
-
-theorem easy_subtype_iff {p : α → Prop} {z : σ → {a // p a}} :
-    (c.subtype p).Easy w S k z ↔ c.Easy w S k (fun s => (z s).val) := Iff.rfl
 
 theorem Easy.val {p : α → Prop} {z : σ → {a // p a}} (h : (c.subtype p).Easy w S k z) :
     c.Easy w S k (fun s => (z s).val) := h

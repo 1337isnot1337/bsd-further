@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Drum.Space
 public import OAI.NumberTheory.EllipticRank.Gate.Drum.Form
@@ -60,11 +61,6 @@ lemma ear_agree (h : ∀ x, Agree (t.ear a x f) (t.ear a x g)) : Agree f g := by
   refine ear_held fun x => ?_
   rw [ear_sub]
   exact h x R p
-
-lemma agree_ear (h : Agree f g) (x) : Agree (t.ear a x f) (t.ear a x g) := by
-  intro R p
-  rw [← ear_sub]
-  exact held_ear (h R p) _
 
 variable {b : Shape (t.g r)}
 

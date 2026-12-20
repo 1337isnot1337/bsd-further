@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Small
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
@@ -24,10 +25,6 @@ abbrev sum (d e : Dim M) : Dim M where
     filter_upwards [ha,hb] with i ha' hb'
     rw [Fintype.card_sum, Nat.cast_add, add_div]
     exact add_le_add ha' hb'
-
-lemma ratio_sum (d e : Dim M) : (d.sum e).ratio = d.ratio + e.ratio := by
-  apply tendsto_nhds_unique (d.sum e).tendsto_ratio
-  simpa [sum, add_div] using d.tendsto_ratio.add e.tendsto_ratio
 
 end Tape.Dim
 

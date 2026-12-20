@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.GroupSpace
 
@@ -93,20 +94,10 @@ theorem square_xx :
       Kum.g (E.a : R) E.b P.kum Q.kum :=
   (P.col_pair Q false false).symm
 
-theorem square_xu :
-    (P.sqFactor Q : R) * ((P+Q).x * (P-Q).z ^ 2) =
-      Kum.h (E.a : R) E.b P.kum Q.kum - 2 * ((P.y * P.z) * (Q.y * Q.z)) :=
-  (P.col_pair Q false true).symm
-
 theorem square_ux :
     (P.sqFactor Q : R) * ((P+Q).z ^ 2 * (P-Q).x) =
       Kum.h (E.a : R) E.b P.kum Q.kum + 2 * ((P.y * P.z) * (Q.y * Q.z)) :=
   (P.col_pair Q true false).symm
-
-theorem square_uu :
-    (P.sqFactor Q : R) * ((P+Q).z ^ 2 * (P-Q).z ^ 2) =
-      (P.x * Q.z ^ 2 - Q.x * P.z ^ 2)^2 :=
-  (P.col_pair Q true true).symm
 
 theorem dup_x :
     (P.sqFactor P : R) * (P+P).x =

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -55,10 +56,6 @@ lemma showPlay_packs (d q) (hy : Spot ε y s) (hx : Spot ε x s) :
   wrap := (F.sound hy).Ps.wrapped (F.venue hy.good)
   y := F.actor_packs hy
   x := F.actor_packs hx
-
-lemma showPlay_vote (d q x j) :
-    (F.showPlay d q ε y x s).vote j =
-      (F.stage ε y s).vote d q j ε (iid lane) := rfl
 
 end Assembly.Cab
 end OAI.NumberTheory.RankCircuits

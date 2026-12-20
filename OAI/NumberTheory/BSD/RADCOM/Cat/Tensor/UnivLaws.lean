@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Univ
 
@@ -184,16 +185,6 @@ theorem groupTen_unique_left [Subsingleton J] (e : J × K ≃ I)
     (j : J) (a : K ≃ I) (h : ∀ k, e (j,k) = a k) :
     groupTen X e = reTen X a :=
   (route_groupTen ..).eq_univ (route_reTen ..) (by simp [univ_toList_unique j,h])
-
-theorem groupTen_unique_right [Subsingleton K] (e : J × K ≃ I)
-    (k : K) (a : J ≃ I) (h : ∀ j, e (j,k) = a j) :
-    groupTen X e = reTen X a :=
-  (route_groupTen ..).eq_univ (route_reTen ..) (by
-    simp [univ_toList_unique k,h]
-    generalize (univ : Finset J).toList = l
-    induction l with
-    | nil => simp
-    | cons j l ih => simp [ih])
 
 private theorem pairwise_univ (h : Pairwise fun i j => (X i).Apart (X j)) :
     univ.toList.Pairwise fun i j => (X i).Apart (X j) :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: geometric layer. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Dock.Fares
@@ -89,10 +90,6 @@ lemma wharf_follows {a} (ha : z.Valid a) :
 
 lemma wharf_canon : z.wharf s p .canon = 0 := by
   rtrop [z.wharf_follows hp hs z.valid_canon, z.drag_canon s p]
-
-lemma wharf_sep :
-    z.wharf s p .sep = z.G.res (s.t * s.nu * z.k.diff p / 2) :=
-  (Scale.res_eq ((z.debt_sep hp hs).symm.trans (z.wharf_follows hp hs z.valid_sep))).symm
 
 lemma wharf_twist {a e} (ha : z.Valid a) (me : z.d.Mod (z.load e)) :
     z.wharf s p (a.twist e) = z.wharf s p a - z.G.res (z.fare p e * s.nu) := by

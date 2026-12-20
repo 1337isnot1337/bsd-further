@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
@@ -119,10 +120,6 @@ lemma det_add_smul_outer_perp (B : BMat) (n : ℤ) (w : BVec) :
     outer_apply, perp_zero, perp_one, qval_expand, Fin.sum_univ_two]
   ring
 
-lemma det_add_outer_perp (B : BMat) (w : BVec) :
-    (B + outer (perp w)).det = B.det + qval B w := by
-  simpa using det_add_smul_outer_perp B 1 w
-
 lemma det_sub_outer_perp (B : BMat) (w : BVec) :
     (B - outer (perp w)).det = B.det - qval B w := by
   simpa [sub_eq_add_neg] using det_add_smul_outer_perp B (-1) w
@@ -136,9 +133,6 @@ lemma qval_complete {B : BMat} (hs : B.IsSymm) (w : BVec) :
     B 0 0 * qval B w =
       (B 0 0 * w 0 + B 0 1 * w 1)^2 + B.det * w 1 ^ 2 := by
   rw [qval_fin_two hs, det_fin_two, hs.apply 0 1]; ring
-
-lemma det_neg_two (B : BMat) : (-B).det = B.det := by
-  simp [det_fin_two]
 
 /-- Sylvester positivity conditions. Pair with symmetry. -/
 def BinPos (B : BMat) : Prop := 0 < B 0 0 ∧ 0 < B.det
@@ -254,10 +248,6 @@ lemma ne_zero_of_primitive (h : IsCoprime (w 0) (w 1)) : w ≠ 0 := by
   rintro rfl
   obtain ⟨a,b,h⟩ := h
   simp at h
-
-lemma perp_primitive (h : IsCoprime (w 0) (w 1)) :
-    IsCoprime (perp w 0) (perp w 1) :=
-  h.symm.neg_left
 
 lemma exists_perp_dot_one (h : IsCoprime (w 0) (w 1)) :
     ∃ v : BVec, perp w ⬝ᵥ v = 1 := by

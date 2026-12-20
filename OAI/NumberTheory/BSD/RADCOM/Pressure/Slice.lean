@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Sliced
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.CapDefs
@@ -158,14 +159,6 @@ lemma pull_hi_pre (t : ℝ) :
     hx.eta_pull_preSlice] at e
   simpa using e
 
-lemma pull_lo_pre (t : ℝ) :
-    (W.η.arr (W.inc A x)).map ((W.D (W.pre A x)).lo t) =
-      ((W.D A).restrict (· ≤ x)).lo t := by
-  have e := hx.preSlice.pull_lo t
-  rw [obj_preSlice, host_preSlice, hx.eta_lo_preSlice, hx.eta_hi_preSlice,
-    hx.eta_pull_preSlice] at e
-  simpa using e
-
 lemma H_post (t : ℝ) :
     (W.D (W.post A x)).H t =
       ((W.D A).restrict (x ≤ ·)).H t -
@@ -255,13 +248,6 @@ end
 
 lemma cap_eq (t : ℝ) : W.cap A x t = (W.D (W.pre A x)).H (-t) :=
   (hx.H_pre _).symm
-
-lemma cap_pre (y : W.G.Cut) (t : ℝ) :
-    W.cap (W.pre A x) y t = W.cap A ((W.η.arr (W.inc A x)).map y) t := by
-  have e := hx.preSlice.sliced.H_le hx.bundle.good.feasible y (-t)
-  rw [obj_preSlice, host_preSlice, hx.eta_lo_preSlice, hx.eta_pull_preSlice,
-    hx.bundle.score_bot, sub_zero] at e
-  simpa [cap, Deg.cap] using e
 
 lemma cap_post (y : W.G.Cut) (t : ℝ) :
     W.cap (W.post A x) y t =

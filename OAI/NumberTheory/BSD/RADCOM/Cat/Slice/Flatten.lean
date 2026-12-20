@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Basic
 
@@ -56,16 +57,6 @@ theorem over (h' : Flatten s' t' u') (l : Over s s' f g) (r : Over t t' g k) :
   rw [h.rel, h'.rel]
   rintro ⟨y, h₁, h₂⟩
   exact ⟨g y, l.rel h₁, r.rel h₂⟩
-
-theorem over_right (h' : Flatten s' t' u') (l : Over s s' f g) (tot : Over u u' f k) :
-    Over t t' g k := by
-  refine h.snd.over h'.snd (by rw [← h.mid, ← h'.mid]; exact l.obj)
-    (by rw [← h.obj, ← h'.obj]; exact tot.obj) ?_
-  intro y z r
-  obtain ⟨x, rx⟩ := h.fst.exists_rel (y := y) (by rw [h.mid]; exact h.snd.host_mem r)
-  have rt := tot.rel ((h.rel _ _).mpr ⟨_, rx, r⟩)
-  obtain ⟨_, ry, rz⟩ := (h'.rel _ _).mp rt
-  exact h'.fst.unique ry (l.rel rx) ▸ rz
 
 theorem replace (l : Same s s') (r : Same t t') (tot : Same u u') : Flatten s' t' u' := by
   exact ⟨l.tgt, r.tgt, tot.tgt, tot.host.symm.trans (h.host.trans l.host),

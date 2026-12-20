@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.UniformSpace.Equiv
@@ -67,10 +68,6 @@ lemma pair_val [Zero X] (x y : Rescale c X) :
     pair x y = factor c ^ 2 * pair x.val y.val := by
   rw [pair, pair, size_eq, size_eq, dist_eq]
   ring
-
-lemma pair_rescale [Zero X] (c : ℝ) (x y : X) :
-    pair (rescale c x) (rescale c y) = factor c ^ 2 * pair x y :=
-  pair_val ..
 
 lemma uniformContinuous_rescale (c : ℝ) : UniformContinuous (rescale c (X := X)) :=
   LipschitzWith.uniformContinuous (K := ⟨factor c, (factor_pos _).le⟩)
@@ -227,10 +224,6 @@ instance : ShiftLat (Rescale c X) where
 
 lemma call_eq (x y : Rescale c X) (t : ℝ) :
     call x y t = factor c * call x.val y.val (t / factor c) := gap_eq ..
-
-lemma call_rescale (c : ℝ) (x y : X) (t : ℝ) :
-    call (rescale c x) (rescale c y) (factor c * t) = factor c * call x y t := by
-  rw [call_eq, mul_div_cancel_left₀ _ (factor_pos _).ne']; rfl
 
 lemma capped_iff {x : Rescale c X} : Capped x ↔ Capped x.val := by
   constructor

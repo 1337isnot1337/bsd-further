@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Block
 
@@ -102,11 +103,6 @@ lemma right_inf (x y : P.Cut A) (B) : P.right (x ⊓ y) B = P.right x B ⊓ P.ri
 lemma dist_right (x y : P.Cut A) (B) :
     dist (P.right x B) (P.right y B) = dist x y * P.rk B :=
   (P.scales_right A B).dist_eq x y
-
-lemma right_comap (f : S.Hom A B) (y) (C) :
-    P.right (P.comap f y) C = P.comap (S.tensor f (S.id C)) (P.right y C) :=
-  (P.scales_right A C).comap P (P.scales_right B C) (P.right_top A C)
-    f _ (fun x => P.right_map f x C) y
 
 lemma map_whisker_right {f : S.Hom B C} (h : S.IsIso f) (x : P.Cut A) :
     P.map (S.whisker A f) (P.right x B) = P.right x C := by

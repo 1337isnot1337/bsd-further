@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -200,13 +201,6 @@ theorem costs_plunk (r : z.Resonates g P X) {u} (h : P.Valid g u) :
       standardize; simp [FMeasure.eval_count]
     rw [e]
     trop
-
-theorem costs_zero (r : z.Resonates g P X) : r.Costs 0 (fun _ _ _ => 0) := by
-  have := r.ready.small
-  have : topS.Small I := r.ready.small.mono r.ready.scope.lt_top
-  have := r.ready.small.finite
-  simpa only [zero_mul] using
-    (r.costs_plays P.peg r.ready.peg).scale 0
 
 end Resonates
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxDefs
@@ -152,9 +153,6 @@ def score (t : ℝ) (β : ι → ℝ) (r : Age ι) : ℝ :=
 def normScore (h : ℝ) (a c : ι → ℝ) (r : Age ι) : ℝ :=
   max (1 - r.u / h - ∑ i, c i * (r.y i / a i)) 0
 
-lemma uniform_one : uniform 1 = volume.restrict (Ioc 0 (1 : ℝ)) := by
-  simp [uniform]
-
 lemma uniform_univ {a : ℝ} (ha : 0 < a) : uniform a univ = 1 := by
   rw [uniform, Measure.smul_apply, smul_eq_mul, Measure.restrict_apply_univ,
     Real.volume_Ioc, sub_zero, ← ENNReal.ofReal_mul (by positivity)]
@@ -187,12 +185,6 @@ lemma ae_rectangle (B : Box) (a : ι → ℝ) : ∀ᵐ r ∂law B a, r ∈ recta
     (Measure.quasiMeasurePreserving_snd.ae <|
       (Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Ioc)).and
         (Measure.quasiMeasurePreserving_snd.ae hy))
-
-lemma measurableSet_rectangle (B : Box) (a : ι → ℝ) : MeasurableSet (rectangle B a) := by
-  simp only [rectangle, ofPred_and, ofPred_forall]
-  exact (measurable_fst measurableSet_Ioc).inter
-    ((measurable_snd.fst measurableSet_Ioc).inter
-      (.iInter fun i => ((measurable_pi_apply i).comp measurable_snd.snd) measurableSet_Ioc))
 
 lemma measurableSet_simplex (t : ℝ) (β : ι → ℝ) : MeasurableSet (simplex t β) := by
   unfold simplex Age.u Age.y

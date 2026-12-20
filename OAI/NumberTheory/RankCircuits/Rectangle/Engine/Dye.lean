@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: fair boat, sparse, mass scaling -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Basin.Fair
@@ -56,8 +57,6 @@ def Tint (K : z.soil p) (a b : z.Dye p o) := Hue (a-b) K
 lemma Tint.mono (h : Tint K a b) (l : K ≤ L) : Tint L a b := Hue.mono h l
 
 lemma tint_zero : Tint K a 0 ↔ Hue a K := by rw [Tint,sub_zero]
-
-lemma tint_refl : Tint K a a := by rw [Tint,sub_self]; exact hue_zero
 
 lemma Tint.symm (h : Tint K a b) : Tint K b a := by
   simpa [Tint] using hue_zero.sub h

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Energy
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Defs
@@ -52,13 +53,6 @@ theorem OK.energy_le (hq : b.OK Q) {X : QMat ℕ (Fin a × Fin 4)}
     b.energy Q ≤ (Q.pull X).tr := by
   rw [energy, inner_gram_eq_tr, ← hq.elimOn_on.pull_congr hx]
   exact HMat.tr_mono (HMat.pull_mono _ hq.pd.elimOn_le)
-
-theorem OK.energy_attains (hq : b.OK Q) :
-    ∃ X : QMat ℕ (Fin a × Fin 4), (∀ i ∈ b.aux, ∀ j, X i j = b.incidence i j) ∧
-      b.energy Q = (Q.pull X).tr := by
-  obtain ⟨X,hx,he⟩ := hq.pd.elimOn_attains b.incidence
-  exact ⟨X, fun i hi => hx i (Finset.disjoint_left.mp hq.valid.disj.symm hi),
-    by rw [energy, inner_gram_eq_tr, he]⟩
 
 theorem OK.energy_mono (hq : b.OK Q) (hp : b.OK P) (hle : Q ≤ P) :
     b.energy Q ≤ b.energy P :=

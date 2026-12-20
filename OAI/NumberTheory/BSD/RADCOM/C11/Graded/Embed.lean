@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Chain
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
@@ -33,9 +34,6 @@ theorem lo_le_val (i : γ) : f.lo i ≤ (W i).val.val := (W i).property.1
 
 theorem val_le_hi (i : γ) : (W i).val.val ≤ f.hi i := (W i).property.2
 
-theorem coe_embed :
-    (hf.embed W : C.Cut) = f.stack.box fun i => (f.cell i).push (W i).val.val := rfl
-
 theorem pr_embed (i : γ) :
     (f.stack.pr i).map (hf.embed W) = (f.cell i).push (W i).val.val :=
   f.stack.map_pr_box (fun j => hf.push_le (W j).val.val j) i
@@ -51,14 +49,9 @@ theorem embed_pullGr (V : C.Cut) :
     (hf.embed (hf.pullGr V) : C.Cut) = f.stack.box (fun i => (f.stack.pr i).map V) :=
   congrArg f.stack.box (funext fun i => hf.push_pull i V)
 
-theorem pullGr_mono : Monotone hf.pullGr := fun _ _ h i => f.pull_mono i h
-
 theorem embed_mono : Monotone hf.embed := by
   intro U V h
   exact f.stack.box_mono fun i => (f.cell i).push_mono (h i)
-
-theorem embed_injective : Function.Injective hf.embed :=
-  Function.LeftInverse.injective (g := fun x : Iic f.gr.full => hf.pullGr x) (hf.pullGr_embed)
 
 @[simp] theorem embed_top : hf.embed ⊤ = ⊤ := by
   apply Subtype.ext

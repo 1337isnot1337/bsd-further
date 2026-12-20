@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Regular
@@ -69,10 +70,6 @@ theorem RegularF.feeF_nonneg (hx : W.RegularF A x) (a : W.Register A) (ht : 0 < 
 omit [BackAPI] in
 theorem FreeF.feeF (hx : W.FreeF A x) (T) : W.feeF T A x = 0 := by
   simp [Coh.feeF, (hx.free _).fee]
-
-theorem Neutral.feeF_anchor (a : W.Neutral A) (t T) :
-    W.feeF T A ((W.H A).anchor t) = 0 :=
-  (a.test_anchor t).feeF T
 
 theorem StepF.fee_integrable (hx : W.StepF A x) (a : W.Neutral A) (T) :
     Integrable (fun t => W.fee T A (x.cut t)) :=

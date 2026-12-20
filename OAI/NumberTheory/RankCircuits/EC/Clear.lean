@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.EC.Relief
@@ -80,13 +81,6 @@ lemma TwoWay.pow (h : E.TwoWay r x) (n : ℕ) : E.TwoWay (n * r) (x ^ n) :=
 
 lemma twoWay_zero_iff : E.TwoWay 0 x ↔ ∀ w : World, w.v x = 1 := by
   simp [twoWay_iff, le_antisymm_iff, and_comm]
-
-lemma twoWay_roots (E : Base) {x : ℂ} {n : ℕ} (hn : n ≠ 0) (h : x ^ n = 1) :
-    E.TwoWay 0 x := by
-  rw [twoWay_zero_iff]
-  intro w
-  apply (pow_left_inj₀ (w.v.nonneg x) zero_le_one hn).mp
-  rw [← map_pow, h, map_one, one_pow]
 
 lemma twoWay_phase (E : Base) (x y) : E.TwoWay 0 (phase x y) := by
   simp [twoWay_zero_iff]

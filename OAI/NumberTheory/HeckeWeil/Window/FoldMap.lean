@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Window.ConePL
@@ -49,10 +50,6 @@ variable (c : Cell)
 
 lemma tangent_apply (z) :
     c.tangent z = (z 0 - c.a * z 1) / c.b := rfl
-
-lemma tangent_lift : c.tangent (c.lift r y) = r * y := by
-  simp only [tangent_apply, lift_hor, lift_vert, coord, div_eq_iff c.slope]
-  ring
 
 end Cell
 

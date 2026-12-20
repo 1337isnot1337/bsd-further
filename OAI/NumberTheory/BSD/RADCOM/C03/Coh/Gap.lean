@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
@@ -81,11 +82,6 @@ theorem gap_mul_swap (u : U ≤ A.full) (v : V ≤ A.full)
     W.charge.gap (U * P) (V * Q) = W.charge.gap (P * U) (Q * V) := by
   rw [← Ob.map_swap_mul u p, ← Ob.map_swap_mul v q,
     W.charge.gap_map _ (by wt), (A.mono_swap B).comap_map (by wt)]
-
-theorem gap_full_mul (u : U ≤ A.full) (v : V ≤ A.full)
-    (e : W.η.cut U ≤ W.η.cut V) (b : W.Bundle B) :
-    W.charge.gap (B.full * U) (B.full * V) = W.r B * W.charge.gap U V := by
-  rw [W.gap_mul_swap le_rfl le_rfl u v, W.gap_mul_full u v e b, mul_comm]
 
 theorem eta_mul_le {P Q : W.C.Cut} (u : U ≤ A.full) (v : V ≤ A.full)
     (p : P ≤ B.full) (q : Q ≤ B.full)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Lin
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
@@ -239,10 +240,5 @@ theorem width_diagId_singleton_smul (i : ι) (r : ℝ) :
   rw [E.width_of_diag I c ((HMat.on_diagId {i}).smul _)]
   · simp [HMat.diagonal, QMat.diagId_apply]
   · intro j k h; simp [QMat.diagId_apply, h]
-
-theorem width_scalar (c : Unit → Color) (r : ℝ) :
-    E.width I c (.scalar r) = ⌊r⌋ • E.axisLine A c () := by
-  rw [width_fintype, Fintype.sum_unique, Fintype.sum_unique, widthTerm_diag]
-  simp [gaussRe, QMat.one_apply]
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Study
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.TripleBasic
@@ -142,9 +143,6 @@ lemma span_row (i) : s.p.span x (h.r.row i) = h.r.a i := by
     rw [← h.live.span_iff (h.r.row_cols i) (h.row_ne i), pd_update_iff h.live h.ready]
   exact le_antisymm (not_lt.mp (by rw [e]; exact lt_irrefl _))
     (not_lt.mp (by rw [← e]; exact lt_irrefl _))
-
-lemma span_row_page (k i) : (h.page k).span i = s.p.span x (h.r.row i) := by
-  rw [h.span, h.span_row]
 
 end Hatch
 

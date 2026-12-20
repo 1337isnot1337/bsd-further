@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Spectator
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
@@ -117,8 +118,6 @@ lemma lower : m.q.t ≤ (m.lens hw).price :=
 
 lemma upper : (m.lens hw).price ≤ m.p.t :=
   (m.lens hw).price_upper m.p.opt
-
-lemma lens_width : (m.lens hw).width = m.width := rfl
 
 end Step
 

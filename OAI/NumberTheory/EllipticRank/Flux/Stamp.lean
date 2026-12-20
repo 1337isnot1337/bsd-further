@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.IndexLaw
 public import OAI.NumberTheory.EllipticRank.Flux.Normalize
@@ -28,10 +29,6 @@ theorem meanRoll_const (x : z.G.R) : z.meanRoll (fun _ => x) = x := by
 theorem meanRoll_add (hf : Legal f) (hg : Legal g) :
     z.meanRoll (fun t => f t + g t) = z.meanRoll f + z.meanRoll g := by
   rw [Input.meanRoll,Scale.sum_add hf hg,add_div]; rfl
-
-theorem meanRoll_sub (hf : Legal f) (hg : Legal g) :
-    z.meanRoll (fun t => f t - g t) = z.meanRoll f - z.meanRoll g := by
-  rw [Input.meanRoll,Scale.sum_sub hf hg,sub_div]; rfl
 
 theorem meanRoll_mul (x : z.G.R) (hf : Legal f) :
     z.meanRoll (fun t => x*f t) = x*z.meanRoll f := by

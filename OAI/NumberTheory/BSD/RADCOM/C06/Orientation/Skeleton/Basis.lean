@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Skeleton.Gap
 
@@ -100,9 +101,6 @@ lemma vector_ib : a.vector P .ib = qi * a.vector P .b :=
   h.vector_lit (i:=.b) rfl
 
 lemma norm_b : ‖a.vector P .b‖ = 1 := h.alive.val_unit _ h.alive.b_back
-
-lemma vector_norm (i) : ‖a.vector P i‖ = 1 := by
-  cases i <;> simp [h.vector_a,h.vector_ia,h.norm_b,h.vector_ib]
 
 lemma pins_value (i j) : a.val P (a.pins i j) = a.vector P j * star (a.vector P i) := by
   have row (k) : a.val P (a.pins .a k) = a.vector P k := rfl

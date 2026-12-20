@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Act
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Bessel
@@ -54,10 +55,6 @@ lemma crown_full {g} (h : Rooted (sky ℚ) g) : ∃ x, crown x = g := by
 def staff : ℚˣ →* (Ade ℚ)ˣ := Ade.diagU / crest.comp liftU
 
 lemma split (a : ℚˣ) : Ade.diagU a = staff a * crest (liftU a) := by simp [staff]
-
-lemma crest_zen (u) :
-    (zen.place.readU (crest u)).val = algebraMap ℝ zen.F u.val := by
-  simp [crest]
 
 lemma staff_zen (a) : zen.place.readU (staff a) = 1 := by
   simp [staff, crest, liftU, div_eq_one]

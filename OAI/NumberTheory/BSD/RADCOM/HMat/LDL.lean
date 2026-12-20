@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
@@ -319,9 +320,6 @@ variable [LinearOrder ι]
 
 def ldlMat (A : HMat ι) (s : Finset ι) : QMat ι ι :=
   QMat.stackRows s (A.ldlRow s)
-
-theorem on_ldlMat (h : 0 ≤ A) (ha : A.On s) : (A.ldlMat s).On s :=
-  ⟨QMat.rows_stackRows .., QMat.cols_stackRows fun _ => cols_ldlRow h ha⟩
 
 theorem ldlMat_apply (A : HMat ι) (s : Finset ι) (i j) :
     A.ldlMat s i j = if i ∈ s then A.ldlRow s i () j else 0 :=

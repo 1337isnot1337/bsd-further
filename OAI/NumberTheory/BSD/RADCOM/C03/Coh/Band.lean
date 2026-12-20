@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.MapDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
@@ -213,9 +214,6 @@ theorem bandCut_right (h : W.Below A B) :
     W.bandCut A B B = (W.band A B).full := by
   rwₒ [bandCut, W.incl_self h.right, Ob.im_id, Arr.map_full, (W.epi_bandProj A B).im,
     W.tgt_bandProj]
-
-theorem bandCut_mono (h : W.Below C D) (k : W.Below D B) (A) :
-    W.bandCut A B C ≤ W.bandCut A B D := Arr.map_mono _ (h.im_mono k)
 
 theorem comap_bandCut (h : W.Below A C) (k : W.Below C B) :
     (W.bandProj A B).comap (W.bandCut A B C) = (W.incl C B).im :=

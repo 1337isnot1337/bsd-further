@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.GL2
@@ -40,8 +41,6 @@ lemma pivot_factor [Pivot R] (g : GL2 R) :
 
 lemma turn_factor : (turn : GL2 R) = upper (-1) * lower 1 * upper (-1) := by
   ext <;> simp
-
-lemma turn_four : (turn : GL2 R) * turn * turn * turn = 1 := by ext <;> simp
 
 lemma lower_factor (x : R) :
     lower x = turn * upper (-x) * (turn * turn * turn) := by

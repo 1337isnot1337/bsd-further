@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.PL.Cvx
@@ -63,12 +64,6 @@ lemma pull_id : s.pull id = s := rfl
 
 lemma pull_pull (f : M → L) (g : N → M) : (s.pull f).pull g = s.pull (f ∘ g) := rfl
 
-lemma pull_full_inj (h e : PL V) (y : L → K) {f : M → L}
-    (hf : Function.Injective f) :
-    (full h e y).pull f = .full h e (y ∘ f) := by
-  refine Sensor.ext ?_ rfl rfl rfl
-  exact Setoid.ext fun _ _ => hf.eq_iff
-
 lemma Chord.refl (t) (s : Sensor V L K) : Chord t s s s where
   q₁ := rfl
   q₂ := rfl
@@ -83,9 +78,6 @@ lemma Chord.pull {t} {a b c : Sensor V L K} (h : Chord t a b c)
     congrArg (· ∘ f) h.y₁, congrArg (· ∘ f) h.y₂, h.h, h.e⟩
 
 end
-
-lemma pull_label (q : Setoid L) (h : PL V) (f : M → L) :
-    Sensor.pull (K := K) (.label q h) f = .label (Setoid.comap f q) h := rfl
 
 variable {s}
 
@@ -244,12 +236,6 @@ lemma Good.pull (h : a.Good v) (f : M → L) : (a.pull f).Good v := by
 lemma Good.pair (h : a.Good v) (i : d.Good v) : (a.pair d).Good v :=
   (h.pull Prod.fst).union (i.pull Prod.snd)
 
-lemma ok_singleton (hs : s.Good v) (hq : s.q = ⊥) : OK {s} v := by
-  refine ⟨good_singleton.mpr hs, fun x y e => ?_⟩
-  have h := e s (Finset.mem_singleton_self s)
-  rw [hq] at h
-  exact h
-
 lemma OK.insert (h : a.OK v) (i : s.Good v) : OK (insert s a) v :=
   ⟨h.good.insert i, h.sep.mono (Finset.subset_insert ..)⟩
 
@@ -299,10 +285,6 @@ lemma Detects.pull (z : a.Detects q h) (f : M → L) :
 lemma Detects.exposes (z : a.Detects q h) (has : SetoidHas q y) {r}
     (hy : ∀ x, ValGE v (y x) r) : a.Exposes v y (h + PL.const r) :=
   .basic (.detects z has hy)
-
-lemma Detects.exposes_base (z : a.Detects q h) (has : SetoidHas q y)
-    (hy : ∀ x, ValGE v (y x) 0) : a.Exposes v y h := by
-  simpa using z.exposes has hy
 
 lemma Detects.replace (z : a.Detects q h) {g} (e : a.Exposes v y g) {y'}
     (has : SetoidHas q (y - y')) {r} (cost : ∀ x, ValGE v (y x - y' x) r)
@@ -364,18 +346,10 @@ lemma Exposes.subset (z : a.Exposes v y h) (sub : a ⊆ b) : b.Exposes v y h :=
 lemma Covers.subset (h : a.Covers b v) (sub : a ⊆ c) : c.Covers b v :=
   (covers_subset _ sub).trans h
 
-lemma covers_singleton :
-    a.Covers {s} v ↔ a.Detects s.q s.h ∧ a.Exposes v s.y s.e := by
-  simp [Covers]
-
 lemma covers_union :
     a.Covers (b ∪ c) v ↔ a.Covers b v ∧ a.Covers c v := by
   simp only [Covers, Finset.mem_union, or_imp, forall_and]
   tauto
-
-lemma covers_insert :
-    a.Covers (insert s b) v ↔ (a.Detects s.q s.h ∧ a.Exposes v s.y s.e) ∧ a.Covers b v :=
-  Finset.forall_mem_insert ..
 
 lemma Covers.pull (h : a.Covers b v) (f : M → L) : (a.pull f).Covers (b.pull f) v := by
   intro t ht
@@ -413,9 +387,6 @@ lemma Scores.smul {u} (h : a.Scores u) (r : ℝ) : a.Scores (r • u) := by
   | const => exact .const _
   | basic m k => exact .basic m fun _ _ e => congrArg (r • ·) (k e)
   | add _ _ i j => rw [smul_add]; exact i.add j
-
-lemma scores_all (m : s ∈ a) (hq : s.q = ⊥) (u) : a.Scores u :=
-  .basic m (by rw [hq]; exact setoidHas_bot _)
 
 lemma Chord.refl (t) (a : Kit V L K) : Chord t a a a :=
   ⟨a, inferInstance, Subtype.val, Subtype.val, Subtype.val,

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -128,9 +129,6 @@ theorem base_under_pad (s e) : z.Under s k.base (k.pad e) := by
   · simpa only [← Mode.twist_add, neg_add_cancel, Mode.twist_zero] using
       z.sub_twist s p ((k.base p).twist (-(e : ℤˢ))) e
   · exact z.sub_refl ..
-
-theorem under_coat (s) : z.Under s .canon k.coat :=
-  (k.under_base s).trans (k.base_under_pad s k.offset)
 
 end Setup
 

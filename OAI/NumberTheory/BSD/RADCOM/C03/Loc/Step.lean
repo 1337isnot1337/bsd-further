@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
 
@@ -108,10 +109,6 @@ theorem incoming_shift (w : W.Place) (k) (A) :
     v.incoming h (w.shift k A) = w.shiftArr k (v.incoming h A) :=
   v.mul_incoming h _ _
 
-theorem outgoing_mul (A B : W.C.Ob) :
-    v.outgoing h (A * B) = v.outgoing h A * B.id := by
-  rw [outgoing_eq, step_mul, outgoing_eq]
-
 theorem mul_outgoing (A B : W.C.Ob) :
     v.outgoing h (A * B) = A.id * v.outgoing h B := by
   rw [outgoing_eq, mul_step, outgoing_eq]
@@ -156,10 +153,6 @@ theorem incoming_one :
     v.incoming h 1 = W.incl (v.line (-h)) 1 := by
   rw [incoming, id_one, mul_one]
 
-theorem outgoing_one :
-    v.outgoing h 1 = W.incl 1 (v.line h) := by
-  rw [outgoing, id_one, mul_one]
-
 variable {s t h}
 
 /-! ## Ordered transitions -/
@@ -187,10 +180,6 @@ theorem eta_incoming (p : 0 ≤ h) (A) :
     W.η.arr (v.incoming h A) = (W.η.ob A).id := by
   rw [incoming_eq, v.eta_step (neg_nonpos.mpr p)]
 
-theorem eta_outgoing (p : 0 ≤ h) (A) :
-    W.η.arr (v.outgoing h A) = (W.η.ob A).id := by
-  rw [outgoing_eq, v.eta_step p]
-
 theorem shift_mono (p : s ≤ t) (a : W.Bundle A) :
     W.Below (v.shift s A) (v.shift t A) :=
   (v.mono p).mul a.below
@@ -211,10 +200,6 @@ theorem below_outgoing (p : 0 ≤ h) (a : W.Bundle A) :
 theorem incoming_eq_incl (p : 0 ≤ h) (a : W.Bundle A) :
     v.incoming h A = W.incl (v.shift (-h) A) A := by
   rw [incoming_eq, v.step_eq_incl (neg_nonpos.mpr p) a, shift_zero]
-
-theorem outgoing_eq_incl (p : 0 ≤ h) (a : W.Bundle A) :
-    v.outgoing h A = W.incl A (v.shift h A) := by
-  rw [outgoing_eq, v.step_eq_incl p a, shift_zero]
 
 @[wt] theorem mono_step (p : s ≤ t) (a : W.Bundle A) :
     (v.step s t A).Mono := by

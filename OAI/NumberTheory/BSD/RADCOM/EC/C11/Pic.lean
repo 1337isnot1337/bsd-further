@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Twist
@@ -41,10 +42,6 @@ lemma pic_theta_zsmul (n : ℤ) (x : X ⟶ M) :
     (theta.pull (n • x)).pic = n^2 • (theta.pull x).pic :=
   Curve.aux.pic_theta_zsmul x n
 
-lemma pic_P_self (x : X ⟶ M) :
-    (P x x).pic = 2 • (theta.pull x).pic :=
-  Curve.aux.pic_poincare_self x
-
 section
 
 lemma pic_P_add_right (x y z : X ⟶ M) :
@@ -86,10 +83,6 @@ lemma pic_P_sum_right {ι : Type*} (s : Finset ι) (x : ι → (X ⟶ M)) :
 lemma pic_P_neg_left (x : X ⟶ M) (z : X ⟶ M) :
     (P (-x) z).pic = -(P x z).pic :=
   map_neg (pic_PHom_left z) x
-
-lemma pic_P_sub_left (x y : X ⟶ M) (z : X ⟶ M) :
-    (P (x-y) z).pic = (P x z).pic - (P y z).pic :=
-  map_sub (pic_PHom_left z) x y
 
 lemma pic_P_nsmul_left (n : ℕ) (x : X ⟶ M) (z : X ⟶ M) :
     (P (n • x) z).pic = n • (P x z).pic :=
@@ -147,10 +140,6 @@ lemma pic_Psum_neg_left (x : X ⟶ mp I) (z : X ⟶ mp I) :
     (Psum (-x) z).pic = -(Psum x z).pic :=
   map_neg (pic_PsumHom_left z) x
 
-lemma pic_Psum_sub_left (x y : X ⟶ mp I) (z : X ⟶ mp I) :
-    (Psum (x-y) z).pic = (Psum x z).pic - (Psum y z).pic :=
-  map_sub (pic_PsumHom_left z) x y
-
 lemma pic_Psum_nsmul_left (n : ℕ) (x : X ⟶ mp I) (z : X ⟶ mp I) :
     (Psum (n • x) z).pic = n • (Psum x z).pic :=
   map_nsmul (pic_PsumHom_left z) n x
@@ -158,10 +147,6 @@ lemma pic_Psum_nsmul_left (n : ℕ) (x : X ⟶ mp I) (z : X ⟶ mp I) :
 lemma pic_Psum_zsmul_left (n : ℤ) (x : X ⟶ mp I) (z : X ⟶ mp I) :
     (Psum (n • x) z).pic = n • (Psum x z).pic :=
   map_zsmul (pic_PsumHom_left z) n x
-
-lemma pic_Psum_sum_left {ι : Type*} (s : Finset ι) (x : ι → (X ⟶ mp I)) (z : X ⟶ mp I) :
-    (Psum (∑ i ∈ s, x i) z).pic = ∑ i ∈ s, (Psum (x i) z).pic :=
-  map_sum (pic_PsumHom_left z) x s
 
 end
 

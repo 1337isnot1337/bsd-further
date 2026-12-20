@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.AtCut
@@ -102,11 +103,6 @@ theorem d1_map_le (x y : U.Flag) : d1 (F x) (F y) ≤ c * d1 x y := by
   rw [h.function_eq]
   apply h.push.d1_pushF_le
 
-theorem call_map_le (x y : U.Flag) (s : ℝ) :
-    call (F x) (F y) s ≤ c * call x y s := by
-  rw [h.function_eq]
-  apply h.push.call_pushF_le
-
 theorem dist_map_sq_le (x y : U.Flag) : dist (F x) (F y) ^ 2 ≤ c * dist x y ^ 2 := by
   rw [h.function_eq]
   apply h.push.dist_pushF_sq_le
@@ -177,12 +173,6 @@ theorem le_pair_map (x y : U.Flag) :
     c * pair x y ≤ pair (F x) (F y) := by
   rw [h.function_eq]
   apply h.grade.le_pair_pushF
-
-theorem displ_map_of_dist {x y : U.Flag}
-    (e : dist (F x) (F y) ^ 2 = c * dist x y ^ 2) :
-    displ (F x) (F y) = ENNReal.ofReal c • displ x y := by
-  rw [h.function_eq] at e ⊢
-  apply h.grade.displ_pushF_of_dist e
 
 end ViaGrade
 
@@ -284,13 +274,5 @@ theorem viaEmbed_id (U : C.Cut) : ViaEmbed 1 id (id : U.Flag → U.Flag) where
   eq x := (Cut.ofCuts_atCut x).symm
   len_f _ := by simp
   inf_f _ _ := rfl
-
-theorem Ob.Flag.via_rebase {X Y : C.Ob} (e : X = Y) :
-    ViaEmbed 1 _root_.id (fun x : X.Flag => x.rebase Y) := by
-  subst Y
-  have h : (fun x : X.Flag => x.rebase X) = _root_.id :=
-    funext fun x => Cut.ofCuts_atCut x
-  rw [h]
-  exact viaEmbed_id _
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

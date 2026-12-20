@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Optimize
@@ -53,9 +54,6 @@ theorem dist_Y (a b : F) :
 
 theorem lip_Y : LipschitzWith 1 (A.Y h X) :=
   LipschitzWith.of_dist_le_mul fun _ _ => by rw [NNReal.coe_one, one_mul]; exact A.dist_Y h hX ..
-
-theorem norm_G_Y (a : F) : ‖A.G h X‖ ≤ dist (A.Y h X a) a :=
-  A.norm_uncharge h hX 0 0 a
 
 theorem drop_bounds {t : ℝ} (ht : 0 < t) (a b q : F)
     (hd : dist b a ≤ t * ‖q‖) :

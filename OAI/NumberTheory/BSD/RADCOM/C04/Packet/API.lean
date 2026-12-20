@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.MarkBasic
@@ -128,10 +129,5 @@ lemma Full.map (h : q.Full s c K) : (q.map F).Full s c K where
   toBasic := h.toBasic.map F
   K_nonneg := h.K_nonneg
   priceBound _ r := (h.price_map F r).le.trans (h.priceBound r)
-
-lemma full_map_iff (t : q.Typed s) : (q.map F).Full s c K ↔ q.Full s c K := by
-  refine ⟨fun h => ?_, Full.map F⟩
-  have b := (Transport.basic_map_iff F t).mp h.toBasic
-  exact ⟨b, h.K_nonneg, fun _ r => (b.price_map F r).ge.trans (h.priceBound r)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.PacketRF

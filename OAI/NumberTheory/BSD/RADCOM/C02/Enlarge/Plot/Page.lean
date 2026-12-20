@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Plot.Travel
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Core
@@ -271,9 +272,5 @@ lemma Grove.mirror_apex (p : Grove r D) (g : X ⟶ᵍ Y) (h : Hom X.lay Y.lay) (
     mirror g h ▷ᵍ p.apex X a = p.apex Y a := by
   apply ((r a).W.act_isometry (fit Y)⁻¹ᵍ).injective
   rw [mirror_inv_fit, p.apex_inv, p.apex_inv, p.gate_hat, act_zero]
-
-lemma Grove.still_apex (p : Grove r D) (X : 𝓔) (a : σ) :
-    Still X (p.apex X a) :=
-  fun h => p.mirror_apex _ h _
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

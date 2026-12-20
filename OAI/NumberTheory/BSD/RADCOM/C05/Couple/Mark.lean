@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Ledger
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Freeze
@@ -57,8 +58,6 @@ variable (W)
 /-- Image of empty sections in a node. -/
 def atNode (s : Shape k) (P : Face) (A : HMat ℕ) : C.Cut :=
   ((W.sections s).res ∅ P A).im
-
-theorem atNode_ref (L : Slot k) : W.atNode L.shape L.anchor L.width = W.sectionCut L := rfl
 
 theorem markedCut_sub (L : Slot k) (D) : W.markedCut L D ≤ W.sectionCut L :=
   Arr.map_le_im ..

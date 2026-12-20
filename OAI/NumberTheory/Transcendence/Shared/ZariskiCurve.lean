@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.RingTheory.Nullstellensatz
@@ -165,9 +166,5 @@ theorem infinite_roots [CharZero K] [IsAlgClosed K] :
   have h : f ⟨-1, hneg⟩ = f ⟨1, IsOfFinOrder.one⟩ := by simp [f]
   have hn : (-1 : K) = 1 := congrArg Subtype.val (hf h)
   exact (by norm_num : (-1 : K) ≠ 1) hn
-
-lemma isIntegral_root {x : K} (hx : IsOfFinOrder x) : IsIntegral ℤ x := by
-  obtain ⟨n, hn, h⟩ := hx.exists_pow_eq_one
-  exact IsIntegral.of_pow hn (h.symm ▸ isIntegral_one)
 
 end OAI.NumberTheory.Transcendence

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Mat
@@ -102,8 +103,6 @@ def outer : Form v →L[ℝ] Form v →L[ℝ] Euler v :=
     (fun _ _ _ => Euler.ext fun _ _ => by simp [outerAux_eq, mul_assoc])
     (fun _ _ _ => Euler.ext fun _ _ => by simp [outerAux_eq, mul_add])
     (fun _ _ _ => Euler.ext fun _ _ => by simp [outerAux_eq, mul_left_comm]))
-
-theorem outer_eq (g h X Y : Form v) : g.outer h X Y = X.dot g * Y.dot h := rfl
 
 def Q : Form v →L[ℝ] Form v →L[ℝ] Euler v :=
   (1/2:ℝ) • (outer + outer.flip) - bonus

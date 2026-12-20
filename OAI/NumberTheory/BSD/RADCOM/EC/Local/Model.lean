@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.V
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Green
@@ -48,9 +49,6 @@ theorem liftV_sub (P Q) : E.liftV v (P-Q) = E.liftV v P - E.liftV v Q :=
   (Proj.map_val_bijective _).injective (by simp [map_liftV])
 
 end
-
-theorem liftV_z_ne {P} (hne : P ≠ 0) : (E.liftV v P).z ≠ 0 := by
-  rwa [Ne, Proj.z_eq_zero, ← E.liftV_zero v, Equiv.apply_eq_iff_eq]
 
 theorem int_xz (Q : E.Proj v.V) :
     max (v.abs Q.x) (v.abs Q.z ^ 2) = 1 := by

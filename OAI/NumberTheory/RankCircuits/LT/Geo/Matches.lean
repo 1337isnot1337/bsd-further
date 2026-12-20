@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Bfold
@@ -51,10 +52,6 @@ theorem spin_period (x : Ade E) : (Ade.map t.job)^[t.d] x = x := by
 theorem castUp_mul (x y : GL2 (Ade E)) :
     t.castUp (x*y) = t.castUp (y * GL2.map (Ade.map t.job) x) :=
   bfold_traceDet_mul _ t.spin_period ..
-
-theorem castUp_fixed (x : GL2 (Ade E)) :
-    Prod.map (Ade.map t.job) (Ade.map t.job) (t.castUp x) = t.castUp x :=
-  bfold_traceDet_fixed _ t.spin_period _
 
 theorem castDown_mul (x y : GL2 (Ade F)) :
     t.castDown (x*y) = t.castDown (y*x) := by

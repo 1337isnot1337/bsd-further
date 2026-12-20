@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
@@ -174,10 +175,6 @@ theorem deg_mul (h : W.Reg A X) (k : W.Reg B Y) :
     W.deg (A * B) (X * Y) = len X * W.deg B Y + W.deg A X * len Y := by
   rwₒ [deg, h.sat_mul k, W.charge_mul h.bundle k.bundle, h.eta_sat, k.eta_sat,
     W.charge_sat, W.charge_sat]
-
-theorem sat_mul_full (h : W.Reg A X) (b : W.Bundle B) :
-    W.sat (A * B) (X * (W.η.ob B).full) = W.sat A X * B.full := by
-  rw [h.sat_mul b.reg_full, W.sat_full]
 
 theorem sat_full_mul (h : W.Reg B Y) (a : W.Bundle A) :
     W.sat (A * B) ((W.η.ob A).full * Y) = A.full * W.sat B Y := by

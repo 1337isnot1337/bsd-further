@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.BarExact
@@ -81,12 +82,6 @@ theorem saturation (x : X.Free B k) (y : Y.Free B k) (u : U.Free B m) (v : V.Fre
     rw [← y.im] at e'
     simpa using f.range.add_mem (h e') (f.apply_mem_range r)
   · exact le_trans (Sub.roll_le_rollIm ..) (by rw [y.kill]; exact bot_le)
-
-theorem saturated_preimage (x : X.Free B k) (y : Y.Free B k) (u : U.Free B m) (v : V.Free B m)
-    (cb : c < B) (h : Y.rollIm c ≤ f.range) (e : f.image U ≤ V) :
-    f.preimage V = f.ker ⊔ U := by
-  rw [← preimage_image,saturation x y u v cb h e]
-  ext; simp
 
 /-- **Tiling** the projection length through two stages of fee.
 The downstream kernel f is controlled down to time c; upstream quotient

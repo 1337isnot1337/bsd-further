@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.DescPP
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.FitsCut
@@ -41,14 +42,6 @@ theorem Uniform.of_scaling (c : ℝ)
   filter_upwards [h] with i hi X A B hAB hB
   rw [hi X B hB, hi X A (hAB.trans hB), ← mul_sub]
   exact mul_le_mul_of_nonneg_right (le_max_left ..) (sub_nonneg.mpr (len_mono hAB))
-
-theorem Uniform.of_scaling_rk [∀ i, (C i).Reg] (c : ℝ)
-    (h : ∀ᶠ i in (U : Filter ι), ∀ X, ((F i).ob X).rk = c * X.rk) :
-    Uniform U F := by
-  apply of_scaling c
-  filter_upwards [h] with i hi X A hA
-  rw [← Ob.im_incl hA, Map.cut_imT, Arr.len_im, Arr.len_im,
-    ((F i).mono_arrT (Ob.mono_incl ..)).len_eq, (Ob.mono_incl ..).len_eq, Map.src_arr, hi]
 
 instance [∀ i, (F i).LengthPreserving] : Uniform U F :=
   Uniform.of_scaling 1 (.of_forall fun i _ _ h => by
@@ -155,17 +148,6 @@ theorem map_cut (ha : FitsCut U A) :
   | single X A hx h =>
     rw [← im_arr_incl hx h, Map.cut_imT, map_arr F hx.incl, ← cut_im (hx.incl.arr F)]
     exact cut_congr (h.mono fun i hi => by rw [← Map.cut_imT, Ob.im_incl hi])
-
-theorem len_map_cut_of_scaling (c : ℝ)
-    (h : ∀ᶠ i in (U : Filter ι), ∀ (X : (C i).Ob) (A : (C i).Cut), A ≤ X.full →
-      len ((F i).cut A) = c * len A) {x : (UP U C).Ob} {a} (ha : a ≤ x.full) :
-    len ((map U F).cut a) = c * len a := by
-  obtain ⟨X,hx,rfl⟩ := ob_lift x
-  obtain ⟨A,hA,rfl⟩ := cut_lift_on hx ha
-  have t := hx.cut (.of_forall hA)
-  rw [map_cut F t]
-  exact tendsto_nhds_unique (cut_len (t.cut F))
-    (((cut_len t).const_mul c).congr' (h.mono fun i hi => (hi _ _ (hA i)).symm))
 
 instance [∀ i, (F i).StrictAdd] : (map U F).StrictAdd where
   zero := by

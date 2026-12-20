@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Normalization
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear
@@ -234,9 +235,6 @@ lemma estimate (hJ : 0 < J) :
       ((eventually_ge_atTop J).mono fun _ h => (g.shear F hJ h).1)
   · exact ge_of_tendsto ((g.tendsto F).add_const _)
       ((eventually_ge_atTop J).mono fun _ h => (g.shear F hJ h).2)
-
-lemma abs_limit : |g.limit F| ≤ g.b :=
-  le_of_tendsto (g.tendsto F).abs ((eventually_gt_atTop 0).mono fun _ => g.bound F)
 
 end Reed
 end OAI.NumberTheory.BSD.RADCOM.Stamp

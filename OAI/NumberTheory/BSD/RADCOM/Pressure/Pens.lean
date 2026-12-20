@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Defs
 
@@ -211,10 +212,6 @@ lemma loss_map_sup (p : Pens ι L) {a x : L} (h : a ≤ x) :
   simp only [loss_eq, w_map, tgt_map, ← Finset.sum_sub_distrib, ← mul_sub, gap_eq_sup]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [sup_comm (p.tgt i) a, ← sup_assoc, sup_eq_left.mpr h, sub_sub_sub_cancel_right]
-
-lemma loss_map_clamp (p : Pens ι L) {a x b : L} (ha : a ≤ x) (hb : x ≤ b) :
-    (p.map (fun y ↦ (y ⊔ a) ⊓ b)).loss x = p.loss x - p.loss a :=
-  ((p.map (· ⊔ a)).loss_map_inf hb).trans (p.loss_map_sup ha)
 
 end Interval
 

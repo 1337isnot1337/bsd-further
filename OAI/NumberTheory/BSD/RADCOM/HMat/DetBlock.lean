@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Update
 public import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
@@ -134,10 +135,6 @@ theorem detP_block' (A : HMat ι) (B : QMat ι κ) (C : HMat κ) :
 
 theorem detP_block_diag (A : HMat ι) (C : HMat κ) :
     (A.block 0 C).detP = A.detP * C.detP := by rw [detP_block, schur_zero]
-
-theorem det_aug (h : IsUnit A.mat) (x : QCol ι) (y : ℝ) :
-    (A.aug x y).det = A.det * |y - A⁻¹.quad x| := by
-  rw [aug, det_block h, schur_scalar, det_scalar]
 
 theorem detP_aug (A : HMat ι) (x : QCol ι) (y : ℝ) :
     (A.aug x y).detP = A.detP * max (y - A⁻¹.quad x) 0 := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Box
 
@@ -48,9 +49,6 @@ theorem le_comap_sub (f g : C.Arr) (U : C.Cut) :
     f.comap U ⊓ g.comap U ≤ (f - g).comap U := by
   rw [← comap_neg_arr g]
   exact le_comap_add ..
-
-theorem le_ker_add (f g : C.Arr) : f.ker ⊓ g.ker ≤ (f + g).ker :=
-  le_comap_add ..
 
 theorem le_ker_sub (f g : C.Arr) : f.ker ⊓ g.ker ≤ (f - g).ker :=
   le_comap_sub ..

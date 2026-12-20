@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Cfg
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Defs
@@ -11,9 +12,6 @@ variable {G : QGroup} {ι : Type*} {C : Type}
 
 def allV (x : QCol C) : C → Cfg G ι := fun i => .V (x i ()) 1
 def allH (x : QCol C) : C → Cfg G ι := fun i => .H (x i ())
-
-theorem isV_allV (x : QCol C) (i : C) :
-    (allV (G := G) (ι := ι) x i).IsV := trivial
 
 theorem isH_allH (x : QCol C) (i : C) :
     (allH (G := G) (ι := ι) x i).IsH := trivial

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Basic
@@ -70,13 +71,6 @@ variable (d : Deg L (Form v)) (e : Euler v)
 theorem chargeEuler_symm (he : e.IsSymm) (x : F L) (M : Form v) :
     (d.chargeEuler e x M).IsSymm :=
   (he.add (.smul _ (M.Q_symm _))).add (.smul _ (M.Q_symm _))
-
-theorem chargesEuler_symm (he : e.IsSymm) (f : ι → F L) (m : ι → Form v) :
-    (d.chargesEuler e f m).IsSymm :=
-  by
-    refine Euler.IsSymm.add (.add he ?_) ?_
-    · exact .sum fun _ _ => .smul _ (Form.Q_symm _ _)
-    · exact .sum fun _ _ => .sum fun _ _ => .smul _ (Form.Q_symm _ _)
 
 theorem charge_side (x : F L) (M : Form v) (f : ι → F L) (a : Side v ι) :
     (d.charge x M).side f a = d.side (prepend x f) (Side.flatten M a) := by

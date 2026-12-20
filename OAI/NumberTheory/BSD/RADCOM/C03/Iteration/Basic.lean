@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Flatten
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
@@ -373,12 +374,6 @@ theorem lines_iff
     (h : ∀ i, (K i).Lines (fun j => p (z i j)) (q i)) :
     M.Lines p r ↔ L.Lines q r :=
   ν.lines_iff_ae (.of_forall h)
-
-theorem bglue_line
-    (h : ∀ i, (K i).Lines (fun j => p (z i j)) (q i))
-    (k : L.Lines q r) (u : M.Lines p r) (t : ℝ) :
-    ν.BGlue (fun i => (h i).line t) (k.line t) (u.line t) :=
-  ⟨ν.glue_one, .of_forall fun _ => rfl, .of_forall fun _ => .of_forall fun _ => rfl⟩
 
 end Lines
 

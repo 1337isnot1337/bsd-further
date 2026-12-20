@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Galois
@@ -217,11 +218,6 @@ lemma coord_mem (hF : F.Over K) (hL : F.For L)
     F.coord s i ∈ K := by
   rw [K.mem_iff_fix]; intro σ hσ
   rw [← hF.coord_twist hL hσ hs, h σ hσ]
-
-lemma iff_coord (hF : F.Over K) (hL : F.For L)
-    {s : X.Fn} (hs : s ∈ L.sects) :
-    s.Over K ↔ ∀ i, F.coord s i ∈ K :=
-  ⟨hF.coord_mem hL hs, fun h => (hL.synth_coord hs) ▸ hF.synth_over h⟩
 
 lemma mat_mem [Fintype κ] (hF : F.Over K) (hG : G.Over K)
     (hL : F.For L) (hM : G.For M)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ops
@@ -24,14 +25,8 @@ variable {s : Kit} {I : Type} [Fintype I] {P : Pins I}
 
 section Transport
 
-theorem cast_le_cast_iff {U V : Term s P A} (e : A = B) :
-    U.cast e ≤ V.cast e ↔ U ≤ V := Iff.rfl
-
 theorem cast_mono {U V : Term s P A} (h : U ≤ V) (e : A = B) :
     U.cast e ≤ V.cast e := h
-
-theorem cast_le_iff {U : Term s P A} {V : Term s P B} (e : A = B) :
-    U.cast e ≤ V ↔ U ≤ V.cast e.symm := Iff.rfl
 
 theorem cast_inf (U V : Term s P A) (e : A = B) :
     (U ⊓ V).cast e = U.cast e ⊓ V.cast e := by cases e; rfl
@@ -49,14 +44,8 @@ theorem cast_eq_iff {U : Term s P A} {V : Term s P B} (e : A = B) :
 theorem amp_cast (U : Term s P A) (e : A = B) (C : s.N.Ob) :
     (U.cast e).amp C = (U.amp C).cast (by rw [e]) := rfl
 
-theorem lamp_cast (U : Term s P A) (e : A = B) (C : s.N.Ob) :
-    (U.cast e).lamp C = (U.lamp C).cast (by rw [e]) := by cases e; rfl
-
 theorem amp_congr_arg (U : Term s P A) (e : B = C) :
     U.amp B = (U.amp C).cast (by rw [e]) := by cases e; rfl
-
-theorem lamp_congr_arg (U : Term s P A) (e : B = C) :
-    U.lamp B = (U.lamp C).cast (by rw [e]) := by cases e; rfl
 
 theorem map_id_cast (U : Term s P A) (e : A = B) :
     U.map B A.id = U.cast e := by cases e; rw [map_id, cast_refl]

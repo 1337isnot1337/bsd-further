@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -152,9 +153,6 @@ theorem FixedFlag.deficit_nonneg [Tight] (h : k.FixedFlag X) :
     rtrop only [debt_nonneg (h.cut t), m]
   · rw [h.fits.far m, sub_self]
     left; exact le_rfl
-
-theorem CleanFlag.mod_deficit (h : k.CleanFlag C X) : k.f.Mod (k.deficit X).val :=
-  h.fits.mod_lift k.debt (fun t => (h.cut t).mod_debt)
 
 theorem CleanFlag.mod_height (h : k.CleanFlag C X) : k.f.Mod (k.height X).val := by
   have b := h.fits.mod_lift (fun W => k.globalSec.d W / z.G.res k.len)

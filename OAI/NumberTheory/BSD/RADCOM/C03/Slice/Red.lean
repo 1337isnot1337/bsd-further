@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.TensorDefs
@@ -42,10 +43,6 @@ variable (v : W.Place) (h : ℝ)
   have e : ShortExact s.i (s.host.proj s.hi) :=
     ⟨⟨by rw [hs.valid.i.tgt, Ob.src_proj], (Ob.ker_proj hs.hi.le).symm⟩, hs.valid.mono, Ob.epi_proj ..⟩
   exact (v.shortExact_redArr h e (by rw [Ob.tgt_proj]; exact hs.hi.bundle)).mono
-
-theorem over_reduce : s.Over (v.redSlice h s) (v.reduce h s.host) (v.reduce h s.obj) :=
-  ⟨hs.valid, hs.red v h, v.reduce_on .., v.reduce_on ..,
-   _, v.reduce_on .., (v.redArr_reduce h hs.valid.i).symm, (v.redArr_reduce h hs.valid.p).symm⟩
 
 theorem red_over (ht : W.Sat t) {f g} (k : s.Over t f g) :
     (v.redSlice h s).Over (v.redSlice h t) (v.redArr h f) (v.redArr h g) := by
@@ -99,14 +96,6 @@ theorem spec_hi (v : W.Place) :
   change v.spec h _ ((W.η.slice s).pull (W.η.ob s.obj).full) = _
   rw [hs.spec_pull hh (hs.obj.dom_full v), v.spec_full hh hs.obj]
   rfl
-
-theorem spec_push (x : v.Dom s.host X)
-    (le : (W.η.slice s).lo ≤ X) (le' : X ≤ (W.η.slice s).hi) :
-    v.spec h s.obj ((W.η.slice s).push X) =
-      (v.redSlice h s).push (v.spec h s.host X) := by
-  rw [← hs.eta.pull_push le le', hs.eta.push_pull (hs.eta.push_le _),
-    hs.spec_pull hh (hs.dom_push x),
-    (hs.red v h).push_pull ((hs.dom_push x).spec_le hh)]
 
 end Sat
 end OAI.NumberTheory.BSD.RADCOM.Coh

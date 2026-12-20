@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Basic
@@ -182,9 +183,6 @@ theorem map_cast (U : Term s P X) (h : X = Y) (Z : s.N.Ob) (f : s.N.Arr) :
 
 theorem cast_map (U : Term s P X) (h : Y = Z) (f : s.N.Arr) :
     (U.map Y f).cast h = U.map Z f := by cases h; rfl
-
-theorem comap_cast (U : Term s P X) (h : X = Y) (Z : s.N.Ob) (f : s.N.Arr) :
-    (U.cast h).comap Z f = U.comap Z f := by cases h; rfl
 
 theorem cast_comap (U : Term s P X) (h : Y = Z) (f : s.N.Arr) :
     (U.comap Y f).cast h = U.comap Z f := by cases h; rfl

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Objective
 
@@ -16,9 +17,6 @@ variable (p : Pens ι L)
 
 lemma map_reindex (f : L → M) (g : κ → ι) :
     (p.reindex g).map f = (p.map f).reindex g := rfl
-
-lemma scale_reindex (c : ℝ) (g : κ → ι) :
-    (p.reindex g).scale c = (p.scale c).reindex g := rfl
 
 end Pens
 

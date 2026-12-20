@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.EchelonDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Split
@@ -49,9 +50,6 @@ theorem pinch_disjoint (U : C.Cut) : Disjoint (U ⊓ p.ker) (p.map U) :=
 theorem charge_pinch (q : C.Charge) (hu : U ≤ X.full) : q (p.pinch U) = q U := by
   rw [pinch, q.sup (hp.pinch_disjoint _), q.map_eq_gap (by rwa [hp.src]),
     Charge.gap, add_sub_cancel]
-
-theorem len_pinch [C.Length] (hu : U ≤ X.full) : len (p.pinch U) = len U :=
-  hp.charge_pinch (Length.charge C) hu
 
 /-- Pinching preserves arrow compatibility if projectors intertwine. -/
 theorem pinch_preserves {q f : C.Arr} {Y : C.Ob} (hq : q.Proj Y)

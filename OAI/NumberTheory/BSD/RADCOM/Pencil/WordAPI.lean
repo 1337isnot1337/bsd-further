@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Word
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
@@ -261,18 +262,6 @@ theorem StrictOn.of_nonempty [T.BasicLaws] [C.Compatible KB]
   · rw [Finset.union_empty]
     exact u.product_right (h a ha).1.toLex (h a ha).2.1
   exact prod ha hb hd na nb
-
-theorem StrictOn.congr_nonempty [T.BasicLaws] [C.Compatible KB]
-    (h : StrictOn P color S) (u : (Q ∅).IsOne)
-    (e : ∀ a ⊆ S, a.Nonempty → Q a = P a) :
-    StrictOn Q color S := by
-  refine .of_nonempty u ?_ ?_
-  · intro a ha na
-    rw [e a ha na]
-    exact ⟨h.ex ha, h.linear ha, h.colors ha⟩
-  · intro a b ha hb hd na nb
-    rw [e _ (Finset.union_subset ha hb) (na.mono Finset.subset_union_left), e a ha na, e b hb nb]
-    exact h.product ha hb hd
 
 theorem WordInput.strict_small [T.BasicLaws] [C.Compatible KB]
     (h : WordInput P color S V) (hs : S.card ≤ 1) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.RingTheory.LaurentSeries
@@ -217,17 +218,6 @@ lemma HasOrder.exists_coe_eq (hx : HasOrder x 0) :
     ∃ f : R⟦X⟧, (f : R⸨X⸩) = x :=
   hasOrder_zero_iff.mp hx
 
-lemma hasOrder_single_one_mul_iff :
-    HasOrder (single m 1 * x) n ↔ HasOrder x (n-m) := by
-  constructor
-  · intro h
-    have := (hasOrder_single (-m) 1).mul h
-    rw [← mul_assoc, single_mul_single, neg_add_cancel, one_mul,
-        show single (0:ℤ) (1:R) = 1 from rfl, one_mul] at this
-    exact this.mono (by omega)
-  · intro h
-    exact ((hasOrder_single _ _).mul h).mono (by omega)
-
 lemma HasOrder.exists_single_mul_eq (hx : HasOrder x m) :
     ∃ f : R⟦X⟧, single m 1 * (f : R⸨X⸩) = x := by
   obtain ⟨f,h⟩ := (((hasOrder_single (-m) 1).mul hx).mono (m := 0) (by omega)).exists_coe_eq
@@ -340,10 +330,6 @@ lemma mem_range_mapHom {y : S⸨X⸩} :
   · intro h
     obtain ⟨x, -, hx⟩ := (hasOrder_order y).exists_mapHom h
     exact ⟨x,hx⟩
-
-lemma mapHom_surjective (hf : Function.Surjective f) :
-    Function.Surjective (mapHom f) :=
-  fun _ => mem_range_mapHom.mpr fun _ => hf _
 
 /-- Algebra hom version of `mapHom`. -/
 def mapAlgHom [Algebra T R] [Algebra T S] (φ : R →ₐ[T] S) :
@@ -469,17 +455,6 @@ lemma coeff_contract (x : R⸨X⸩) (i : ℤ) :
 @[simp]
 lemma contract_expand (x : R⸨X⸩) : contract e (expand e x) = x := by
   ext; rw [coeff_contract, coeff_expand_mul]
-
-lemma mem_range_expand :
-    x ∈ Set.range (expand e) ↔ ∀ i, ¬ (e : ℤ) ∣ i → x.coeff i = 0 := by
-  constructor
-  · rintro ⟨x,rfl⟩ i; exact coeff_expand_of_not_dvd e x
-  · intro h
-    refine ⟨contract e x, ?_⟩
-    ext i; rw [coeff_expand]
-    split
-    · rw [coeff_contract, Int.mul_ediv_cancel' ‹_›]
-    · exact (h i ‹_›).symm
 
 /-! ## Rescaling `X ↦ u * X` -/
 

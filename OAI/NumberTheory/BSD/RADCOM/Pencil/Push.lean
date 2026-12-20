@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
@@ -252,10 +253,6 @@ theorem push_homOn (η : L.Trans K) (hf : F.All L.Dom) :
     have e := η.natural' (F.map u v s) (by wt) (by wt)
     rw [src_map, tgt_map] at e
     exact e
-
-theorem push_isoOn (η : L.Trans K) (hi : η.IsIso) (hf : F.All L.Dom) :
-    (F.push L).IsoOn (F.push K) (fun u => η.app (F.obj u)) F.dom :=
-  ⟨push_homOn η hf, fun hu => hi _ (hf hu)⟩
 
 end
 

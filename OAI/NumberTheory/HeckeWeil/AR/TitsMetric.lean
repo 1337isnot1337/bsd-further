@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Flow
@@ -29,9 +30,6 @@ instance : Zero (Tits X) where
 
 instance : Dist (Tits X) where
   dist a b := limUnder atTop (fun t => dist (a t) (b t) / t)
-
-lemma chord_mul (a : Tits X) {t : ℝ} (ht : 0 ≤ t) (u : I) :
-    chord 0 (a t) u = a (u * t) := by simpa using a.isRay.chord le_rfl ht u
 
 lemma ratio_mono (a b : Tits X) {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
     dist (a s) (b s) / s ≤ dist (a t) (b t) / t := by
@@ -216,9 +214,6 @@ lemma size (hx : Heads x a) :
   hx.dist (heads_const 0)
 
 end Heads
-
-lemma Tits.heads_flow (a : Tits X) (p : X) : Heads (flow a p) a :=
-  a.heads.of_bounded (.of_forall fun _ => dist_flow_apply ..)
 
 /-- Asymptotic direction, for a `Rayed` path. -/
 def heading (x : ℝ → X) : Tits X := by

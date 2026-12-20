@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Atlas
 public import OAI.NumberTheory.RankCircuits.Mist.Absolute
@@ -31,8 +32,6 @@ instance : Mist.Ultra (fin e).v :=
 
 lemma not_ultra : ¬ Mist.Ultra (inf g).v := by
   intro h; mist only [(inf g).v 2]
-
-lemma v_rat_inf (q : ℚ) : (inf g).v (q:ℂ) = |(q:ℝ)| := by rw [v_inf]; simp
 
 lemma v_rat_fin (q : ℚ) : (fin e).v (q:ℂ) = ‖(q:ℚ_[p.val])‖ := by
   rw [v_fin,map_ratCast,←PadicComplex.norm_extends']

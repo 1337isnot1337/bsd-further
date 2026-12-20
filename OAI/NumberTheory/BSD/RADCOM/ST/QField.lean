@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.QScalar
 public import Mathlib.Algebra.Field.Subfield.Basic
@@ -105,12 +106,6 @@ lemma mem_qComplex_iff_comm {x : ℍ} : x ∈ qComplex ↔ qi * x = x * qi := by
 lemma commute_of_mem_qReal {x : ℍ} (hx : x ∈ qReal) (y : ℍ) : Commute x y := by
   obtain ⟨_, rfl⟩ := mem_qReal.mp hx
   exact Quaternion.coe_commute _ _
-
-lemma commute_of_mem_qComplex {x y : ℍ} (hx : x ∈ qComplex) (hy : y ∈ qComplex) :
-    Commute x y := by
-  obtain ⟨_, rfl⟩ := mem_qComplex.mp hx
-  obtain ⟨_, rfl⟩ := mem_qComplex.mp hy
-  exact (Commute.all _ _).map Quaternion.ofComplex
 
 namespace QField
 

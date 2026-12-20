@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Hard
@@ -79,10 +80,6 @@ lemma cap_loss (l : f.map x ≤ z) (ly : y ≤ z) (t : ℝ) :
 lemma cap_le (x : W.G.Cut) (t : ℝ) :
     W.cap A x t ≤ W.cap A (x ⊓ f.ker) t + W.cap B (f.map x) t := by
   simpa [h.right.cap_bot] using h.cap_supermod x ⊥ t
-
-lemma cap_le_map (m : f.Mono) (x : W.G.Cut) (t : ℝ) :
-    W.cap A x t ≤ W.cap B (f.map x) t := by
-  simpa [m.ker,h.left.cap_bot] using h.cap_le x t
 
 end Integral
 
@@ -177,12 +174,6 @@ lemma cap (x : W.G.Cut) (t : ℝ) :
 lemma P (p : Pens ι W.G.Cut) (t : ℝ) :
     (W.D B).P (p.map f.map) t = (W.D A).P p t := by
   have e := h.capMono.P_le (W.η.ob A).full p t
-  rwa [Arr.map_full h.on.src,h.iso.epi.im,h.on.tgt,
-    restrict_le_full,restrict_le_full] at e
-
-lemma P_comap (q : Pens ι W.G.Cut) (t : ℝ) :
-    (W.D A).P (q.map f.comap) t = (W.D B).P q t := by
-  have e := (h.capMono.P_le_comap (W.η.ob A).full q t).symm
   rwa [Arr.map_full h.on.src,h.iso.epi.im,h.on.tgt,
     restrict_le_full,restrict_le_full] at e
 

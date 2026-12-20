@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Block
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Coords
@@ -26,8 +27,6 @@ def mold (A : HMat ℕ) : Mold :=
 
 abbrev frame (A : HMat ℕ) (D : ℕ) : Frame X ((F.mold A).ix D) :=
   (F.data A D).frame
-
-lemma grade_mold (A) : (F.mold A).grade = grade A := rfl
 
 lemma projector (A D) : (F.mold A).id D = (F.frame A D).proj := rfl
 

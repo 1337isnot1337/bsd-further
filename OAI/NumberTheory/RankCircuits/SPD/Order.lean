@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SPD.Topology
@@ -115,13 +116,5 @@ omit [DecidableEq n] in
 theorem entry_sq_le (i j : n) : p.mat i j ^ 2 ≤ p.mat i i * p.mat j j := by
   classical
   simpa using p.eval_cauchy (Pi.single i 1) (Pi.single j 1)
-
-theorem eval_dual (x y : n → ℝ) :
-    (x ⬝ᵥ y)^2 ≤ p.eval x * p⁻¹.eval y := by
-  have e : p.mat *ᵥ (p⁻¹.mat *ᵥ y) = y := by
-    rw [← val_gl, ← val_gl, gl_inv, mulVec_mulVec, Units.mul_inv, one_mulVec]
-  have h := p.eval_cauchy x (p⁻¹.mat *ᵥ y)
-  unfold eval at h
-  rwa [e, dotProduct_comm (_ *ᵥ _) y] at h
 
 end OAI.NumberTheory.RankCircuits.SPD

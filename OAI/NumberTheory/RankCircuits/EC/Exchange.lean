@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Read
 
@@ -64,9 +65,6 @@ namespace Job
 variable {E : Env}
 
 def Clean (J : Job E) (w : World) : Prop := J.coin w = 1
-
-lemma clean_fin (J : Job E) {p} (hp : p ∉ E.bad) (e : ℂ ≃+* Cp p) :
-    J.Clean (.fin e) := by rw [Clean,coin,E.allow_fin,ite_eq_right hp]
 
 namespace Clean
 

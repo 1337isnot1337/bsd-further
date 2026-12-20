@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Arith.Place.Padic
@@ -289,10 +290,6 @@ lemma weight_le_one (v : Place K) : v.weight ≤ 1 := by
     split
     · exact u.weight_pos.le
     · exact le_rfl
-
-lemma inv_finrank_le_weight (v : Place K) : (Module.finrank ℚ K : ℝ)⁻¹ ≤ v.weight := by
-  rw [weight, ← one_div]
-  exact div_le_div_of_nonneg_right (by exact_mod_cast v.deg_pos) (by positivity)
 
 lemma deg_le_finrank (v : Place K) : v.deg ≤ Module.finrank ℚ K := by
   have hd : 0 < (Module.finrank ℚ K : ℝ) := by exact_mod_cast Module.finrank_pos

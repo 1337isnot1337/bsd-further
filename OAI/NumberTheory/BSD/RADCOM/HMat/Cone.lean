@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
@@ -112,10 +113,6 @@ theorem tr_push_le [Finite κ] (ha : 0 ≤ A) {X : QMat κ ι} (hx : X * X.adj =
   rw [tr_push, ← ha'.inner_diagId]
   exact inner_mono_right ha (sq_le_diagId_of_mul_adj hx hx')
 
-theorem tr_le_push [Finite κ] (ha : A ≤ 0) {X : QMat κ ι} (hx : X * X.adj = 1) :
-    A.tr ≤ (A.push X).tr := by
-  simpa using tr_push_le (neg_nonneg.mpr ha) hx
-
 theorem tr_select_le [Finite κ] (ha : 0 ≤ A) {f : κ → ι} (hf : Function.Injective f) :
     (A.select f).tr ≤ A.tr :=
   tr_push_le ha (QMat.select_mul_adj hf)
@@ -147,12 +144,6 @@ instance : CompactIccSpace (HMat ι) where
     rintro C ⟨hl, hu⟩
     refine ⟨ha.of_between hb hl hu, (norm_le_norm_sub_add C A).trans ?_⟩
     exact add_le_add_left (norm_mono (sub_nonneg.mpr hl) (sub_le_sub_right hu A)) _
-
-theorem isCompact_nonneg_tr_le [Finite ι] (c : ℝ) :
-    IsCompact {A : HMat ι | 0 ≤ A ∧ A.tr ≤ c} :=
-  (isCompact_closedBall 0 c).of_isClosed_subset
-    (isClosed_Ici.inter (isClosed_le continuous_tr continuous_const))
-    (by rintro A ⟨ha, hc⟩; simpa using (norm_le_tr ha).trans hc)
 
 end Compact
 

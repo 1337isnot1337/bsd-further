@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.UWeb
 public import OAI.NumberTheory.HeckeWeil.G.Embed
@@ -64,9 +65,6 @@ open Aux
 
 lemma recode_gate (p : Patch U) (g : Sections p A B) :
     (recode U r).map (gate p g) = gate p (fun i hi => (r i).map (g i hi)) := rfl
-
-lemma recode_total (g : ∀ i, A i ⟶ᵍ B i) :
-    (recode U r).map (total U g) = total U (fun i => (r i).map (g i)) := rfl
 
 lemma recode_zip (A B : frame U F) :
     (recode U r).zip A B = total U (fun i => (r i).zip (A i) (B i)) := rfl
@@ -168,10 +166,6 @@ abbrev embInto (U : Ultrafilter ι) (r : ∀ i, Recode E (G i))
       (fun i => (r i).zip A B)) fun i => (j i).run_ten ..
   act g x := (bound_in r j (g ▷ᵍ x)).lim_pt.eq
     ((bound_in r j x).lim_pt.gact (fun i => (r i).map g)) fun i => (j i).run_act ..
-
-lemma lim_embInto {C : E} (x : X C) :
-    Lim (fun i => (j i).run x) ((embInto U r j).run x) :=
-  (bound_in r j x).lim_pt
 
 end
 

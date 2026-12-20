@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Extension
 
@@ -73,11 +74,6 @@ variable {L : Label R α} {M : Label S α}
 
 lemma law_eq_of_rr (h : ∀ s, rr (L.event s) = rr (M.event s)) : L.law = M.law :=
   Measure.ext fun s hs ↦ by rw [L.law_apply hs, M.law_apply hs, h]
-
-lemma law_le_of_rr (h : ∀ s, rr (L.event s) ≤ rr (M.event s)) : L.law ≤ M.law := by
-  refine Measure.le_iff.mpr fun s hs ↦ ?_
-  rw [L.law_apply hs, M.law_apply hs]
-  exact ENNReal.ofReal_le_ofReal (h _)
 
 lemma law_smul_of_rr (c : ℝ) (h : ∀ s, rr (L.event s) = c * rr (M.event s)) :
     L.law = ENNReal.ofReal c • M.law :=
@@ -192,11 +188,6 @@ lemma fst_post (J : Label R (α × β)) (hf : Continuous f) :
 
 lemma snd_post (J : Label R (α × β)) (hf : Continuous f) :
     (J.post f).snd = J.snd.post f := (J.post_map hf measurable_snd).symm
-
-lemma coord_post {ι : Type*} {X : ι → Type*} [∀ i, MeasurableSpace (X i)]
-    (J : Label R (∀ i, X i)) (hf : Continuous f) (i) :
-    (J.post f).coord i = (J.coord i).post f :=
-  (J.post_map hf (measurable_pi_apply i)).symm
 
 end Label
 end OAI.NumberTheory.BSD.RADCOM

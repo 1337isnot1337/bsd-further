@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.HullDefs
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
@@ -37,10 +38,6 @@ namespace PDOpen
 lemma holds (hp : PDOpen s p) (ha : A ∈ dpHull s p) : p A := by
   obtain ⟨B, hb, hle⟩ := ha.2
   exact hp.upper hb.1.toPD hb.2 (pd_of_mem_dpHull ha) hle
-
-lemma mem_dpHull_iff (hp : PDOpen s p) (ha : A.DP s) :
-    A ∈ dpHull s p ↔ p A :=
-  ⟨hp.holds, fun h => ha.mem_dpHull h⟩
 
 lemma exists_lt (hp : PDOpen s p) (ha : A.PD s) (h : p A) :
     ∃ r : ℚ, 0 < r ∧ r < 1 ∧ p (r • A) := by

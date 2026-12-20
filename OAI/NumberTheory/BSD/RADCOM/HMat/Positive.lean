@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Det
@@ -56,9 +57,6 @@ theorem posDef_sq_iff : M.sq.PosDef ↔ M.IsFullCol := by
   · intro h x hx
     rw [QMat.sq_quad]
     exact pow_pos (norm_pos_iff.mpr (mt (h x) hx)) _
-
-theorem posDef_cov_iff : M.cov.PosDef ↔ M.IsFullRow := by
-  rw [← QMat.sq_adj, posDef_sq_iff, QMat.isFullCol_adj]
 
 theorem posDef_iff_nonneg_and_isFullCol :
     A.PosDef ↔ 0 ≤ A ∧ A.mat.IsFullCol := by
@@ -247,11 +245,6 @@ theorem PosDefOn.exists_pos_lower (h : A.PosDefOn s) (ha : A.On s) :
   rw [smul_restr, restr_diagId]
   exact hle
 
-theorem posDefOn_iff_exists_pos_lower (ha : A.On s) :
-    A.PosDefOn s ↔ ∃ ε : ℝ, 0 < ε ∧ ε • diagId s ≤ A :=
-  ⟨fun h => h.exists_pos_lower ha, fun ⟨_, hr, hle⟩ =>
-    ((posDefOn_diagId _).smul hr).of_le hle⟩
-
 theorem PosDefOn.exists_rat_pos_lower (h : A.PosDefOn s) (ha : A.On s) :
     ∃ ε : ℚ, 0 < ε ∧ ε • diagId s ≤ A := by
   obtain ⟨r, hr, hle⟩ := h.exists_pos_lower ha
@@ -259,11 +252,6 @@ theorem PosDefOn.exists_rat_pos_lower (h : A.PosDefOn s) (ha : A.On s) :
   refine ⟨q, by exact_mod_cast hq, le_trans ?_ hle⟩
   rw [← Rat.cast_smul_eq_qsmul ℝ]
   exact smul_le_smul_of_nonneg_right hqr.le (diagId_nonneg _)
-
-theorem posDefOn_iff_exists_rat_pos_lower (ha : A.On s) :
-    A.PosDefOn s ↔ ∃ ε : ℚ, 0 < ε ∧ ε • diagId s ≤ A :=
-  ⟨fun h => h.exists_rat_pos_lower ha, fun ⟨_, hr, hle⟩ =>
-    ((posDefOn_diagId _).rat_smul hr).of_le hle⟩
 
 theorem PosDefOn.exists_sub_rat_smul (h : A.PosDefOn s) (B : HMat ι) :
     ∃ ε : ℚ, 0 < ε ∧ (A - ε • B).PosDefOn s := by
@@ -283,10 +271,6 @@ theorem PosDefOn.exists_le_rat_smul (h : A.PosDefOn s) (ha : A.On s) (hb : B.On 
   refine ⟨q, by exact_mod_cast hr.trans hq, ?_⟩
   rw [← Rat.cast_smul_eq_qsmul ℝ, ← hb.restr_le_restr_iff (ha.smul _), smul_restr]
   exact hle.trans (smul_le_smul_of_nonneg_right hq.le h.restr.nonneg)
-
-theorem posDefOn_add_smul_diagId (h : 0 ≤ A) (s : Finset ι) {t : ℝ} (ht : 0 < t) :
-    (A + t • diagId s).PosDefOn s :=
-  ((posDefOn_diagId _).smul ht).of_le (le_add_of_nonneg_left h)
 
 end PosDefOn
 

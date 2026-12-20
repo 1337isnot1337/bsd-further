@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeAdd
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
@@ -417,11 +418,6 @@ theorem Large.cap_cut (h : s.Large F P A) (hf : F ⊆ G)
   rw [(h.point.face.subset hg).cap_cut hw, h.point.cap_cost hGP A, h.point.cap_cost hg A,
     sub_self, max_self]
 
-theorem Large.cap_erase (h : s.Large F P A) (hw : w ∈ P) (hn : w ∉ F) :
-    s.cap (P.erase w) (A - w.wt) = 0 :=
-  h.cap_cut (Finset.subset_erase.mpr ⟨h.subset, hn⟩) (Finset.notMem_erase _ _)
-    (Finset.insert_erase hw).le
-
 end Insert
 
 /-! ### Existence -/
@@ -460,16 +456,6 @@ theorem exists_point (s : Shape k) : ∃ P, s.Point P ∧ P.cost = s.I := by
   have h := face_empty s
   obtain ⟨P, hc⟩ := h.exists_critical (s.valid_self _) h.cap_self_pos
   exact ⟨P, critical_empty.mp hc⟩
-
-theorem Curve.exists_insert [DecidableEq (Wall ℤ)] (h : s.Curve F) :
-    ∃ w, w ∉ F ∧ s.Point (Insert.insert w F) := by
-  obtain ⟨P, hp, le⟩ := h.face.exists_point
-  have : ¬ P ⊆ F := fun l => by
-    have := Finset.card_le_card l
-    rw [hp.card, ← h.card] at this
-    omega
-  obtain ⟨w, wm, wn⟩ := Finset.not_subset.mp this
-  exact ⟨w, wn, h.node.point_insert (hp.face.subset (Finset.insert_subset wm le)) wn⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Shape
 
@@ -510,12 +496,6 @@ theorem Valid.mem_closure (h : s.Valid true A) : A ∈ closure {B | s.Valid fals
   refine Set.MapsTo.closure ?_ hc h0
   rintro B ⟨hb, -⟩
   exact ⟨QMat.rowLE_rowProj.mp (B.pull_rowLE _), hb.pull s.width.mat.rowProj⟩
-
-theorem closure_valid (s : Shape k) :
-    closure {B | s.Valid false B} = {B | s.Valid true B} :=
-  Set.Subset.antisymm
-    (closure_minimal (fun _ h => h.real) s.space.closed_of_finiteDimensional)
-    (fun _ h => h.mem_closure)
 
 private theorem interior_closure_subset {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [FiniteDimensional ℝ V] {U : Set V} (h : Convex ℝ U) :
@@ -577,14 +557,6 @@ theorem Valid.frequently_above (ha : s.Valid true A) :
     (hc.continuousAt.eventually (lt_mem_nhds hp))).mono ?_
   rintro B ⟨hB, hp⟩
   exact ⟨hB, (hB.real.sub ha).cap_empty_pos.mp hp⟩
-
-theorem Valid.frequently_below (ha : s.Valid true A) :
-    ∃ᶠ B in 𝓝 A, s.Valid false B ∧ s.I.Strict (A - B) := by
-  have ht : Tendsto Neg.neg (𝓝 (-A)) (𝓝 A) := by simpa using continuous_neg.tendsto (-A)
-  apply ht.frequently
-  refine ha.neg.frequently_above.mono ?_
-  rintro B ⟨hb, hs⟩
-  exact ⟨hb.neg, by simpa [add_comm] using hs⟩
 
 variable {F : Face} {rw : Bool}
 

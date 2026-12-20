@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Defs
@@ -28,20 +29,10 @@ lemma map_bar_back_le (Y) :
   rw [bar, bar, ← s.on'.perp_comap, s.on.orth_map]
   exact Ob.perp_anti _ (s.spec_comap_le e (Ob.orth_le ..))
 
-lemma bar_back_comap_le (X) :
-    v.bar h B (f.back.comap X) ≤ g.back.comap (v.bar h A X) := by
-  rw [bar, bar, ← s.on'.perp_map, s.on.orth_comap]
-  exact Ob.perp_anti _ (s.map_spec_le e (Ob.orth_le ..))
-
 lemma bar_back_ker :
     v.bar h B f.back.ker ≤ g.back.ker := by
   rw [bar, ← s.on'.perp_im, s.on.orth_ker]
   exact Ob.perp_anti _ (s.im_le_spec e)
-
-lemma back_im_le_bar :
-    g.back.im ≤ v.bar h A f.back.im := by
-  rw [bar, ← s.on'.perp_ker, s.on.orth_im]
-  exact Ob.perp_anti _ (s.spec_ker_le e)
 
 lemma bar_back_map (hg : g.Epi) (Y) :
     v.bar h A (f.back.map Y) = g.back.map (v.bar h B Y) := by
@@ -56,12 +47,6 @@ lemma bar_back_ker_eq (hg : g.Mono) :
   have j := s.spec_map_of_mono e hg le_rfl
   rwₒ [Arr.map_full, v.spec_full s.nonneg s.left, Arr.map_full] at j
   rw [bar, ← s.on'.perp_im, s.on.orth_ker, j]
-
-lemma bar_back_im_eq (hg : g.Epi) :
-    v.bar h A f.back.im = g.back.im := by
-  have j := s.spec_comap_of_epi e hg bot_le
-  rw [Arr.comap_bot, v.spec_bot s.nonneg s.right, Arr.comap_bot] at j
-  rw [bar, ← s.on'.perp_ker, s.on.orth_im, j]
 
 end Place.Specializes
 

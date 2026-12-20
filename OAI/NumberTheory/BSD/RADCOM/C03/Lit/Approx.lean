@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.BudgetLocal
 import OAI.NumberTheory.ShaFiniteness.Adelic.Round
@@ -213,15 +214,5 @@ lemma exists_realizes (ha : a.Over g) (hd : a.deg = 0) :
     ∃ z, Realizes g a z := by
   obtain ⟨z,h,-⟩ := exists_realizes_finite ha hd
   exact ⟨z,h⟩
-
-lemma exists_realizes_whole (ha : a.Over g) (hd : a.deg = 0)
-    (hn : ∀ ⦃p⦄ (v : Abs (some p)), a v ≤ 0) :
-    ∃ z, Realizes g a z ∧ Whole (scalar z) := by
-  obtain ⟨z,h,k⟩ := exists_realizes_finite ha hd
-  refine ⟨z,h,whole_iff.mpr ?_⟩
-  filter_upwards with D
-  simp only [mem_scalar, forall_eq, Abs.integral_iff]
-  exact fun _ v => (k D _ v).trans (exp_le_one_iff.mpr
-    (mul_nonpos_of_nonneg_of_nonpos (dsq_nonneg D) (hn v)))
 
 end OAI.NumberTheory.BSD.RADCOM.Budget

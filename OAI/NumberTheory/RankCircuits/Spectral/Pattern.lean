@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -14,9 +15,6 @@ variable {K X I J C : Type} [Field K]
 /-- Total weight of the active word. -/
 def accent (w : I → ℕ) (s r : I → Prop) :=
   ∑ᶠ i, if s i ∧ r i then w i else 0
-
-lemma accent_empty (w : I → ℕ) (r) :
-    accent w (fun _ => False) r = 0 := by simp [accent]
 
 lemma accent_next [Finite I] (w : I → ℕ) (s r) (i : I) (hi : ¬ s i) :
     accent w (fun j => j = i ∨ s j) r =

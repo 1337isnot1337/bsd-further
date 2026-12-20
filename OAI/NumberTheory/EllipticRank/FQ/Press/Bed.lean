@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Press.Slab
 public import OAI.NumberTheory.EllipticRank.FQ.Press.Marginal
@@ -82,9 +83,6 @@ theorem Ready.pi {x : I ⟶ᵢ beds z} (h : ∀ i, Ready (x i)) :
 variable (ω : Oracle.Eye)
 
 abbrev rate (x : Bed z) := x.stage.rate ω
-
-theorem rate_late (x : Bed z) (d) : (x.late d).rate ω = x.rate ω := by
-  rw [rate,stage_late]
 
 theorem rate_prod (hx : x.Ready) (hy : y.Ready) :
     (x.prod y).rate ω = x.rate ω + y.rate ω := by

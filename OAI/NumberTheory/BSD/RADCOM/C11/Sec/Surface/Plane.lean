@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Atlas
@@ -158,13 +159,6 @@ lemma total_hor (i) :
     p.total A i 0 0 = p.k + Fintype.card J + A.width i p.x := by
   have h := p.total_qval A i hor
   rw [matrix_hor, fee_hor, show hor = Pi.single 0 1 by ext k; fin_cases k <;> rfl,
-    qval_single] at h
-  exact h
-
-lemma total_ver (i) :
-    p.total A i 1 1 = p.k + (∑ j, (p.r j)^2) + A.width i p.y := by
-  have h := p.total_qval A i ver
-  rw [matrix_ver, fee_ver, show ver = Pi.single 1 1 by ext k; fin_cases k <;> rfl,
     qval_single] at h
   exact h
 

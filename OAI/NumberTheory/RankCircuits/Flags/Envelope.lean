@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Prox
@@ -296,12 +297,6 @@ theorem prox_diag (w : Weights) :
   rw [fid_diag,fid_diag,← envelope_eq]
   exact L.envelope_le ..
 
-theorem prox_unary (Z : Pin → V.Pt) :
-    L.prox .unary Z = L.envelope.P (Z .a) := by
-  apply prox_eq
-  rw [fid_unary,fid_unary,← envelope_eq]
-  exact L.envelope_le ..
-
 section
 variable {B : Arena g} [B.BoxCompact] {U : B.Obj}
     (M : Loss U) (i : V.Iso U) (e : ∀ Y, M (i Y) = L Y)
@@ -309,9 +304,6 @@ include e
 
 theorem envelope_P_map : M.envelope.P (i X) = i (L.envelope.P X) :=
   (L.map_prox .unary (fun _ => X) M i e).symm
-
-theorem envelope_map : M.envelope.D (i X) = L.envelope.D X := by
-  rw [envelope_eq,envelope_eq,L.envelope_P_map _ _ _ e,e,i.d]
 
 end
 end Loss

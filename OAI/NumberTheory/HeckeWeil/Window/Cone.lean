@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Window.Angle
@@ -23,9 +24,6 @@ open Real
 
 theorem measurableSet_region : MeasurableSet region :=
   MeasurableSet.univ.prod measurableSet_cell
-
-theorem isClosed_region : IsClosed region :=
-  isClosed_univ.prod isClosed_Icc
 
 variable {S T : Set ℝ} {x y z : ℝ × ℝ} {r c θ : ℝ}
 
@@ -110,10 +108,6 @@ theorem radialPt_mem (hx : x ∈ region) : radialPt x ∈ cone cell :=
 @[fun_prop] theorem continuous_radialPt : Continuous radialPt := by
   unfold radialPt mom; fun_prop
 
-theorem radialPt_smul {c : ℝ} (hc : 0 < c) (x : ℝ × ℝ) :
-    radialPt (x.1 - log c, x.2) = c • radialPt x := by
-  ext <;> simp [radialPt, neg_sub, exp_sub, exp_neg, exp_log hc] <;> ring
-
 @[simp] theorem fst_polar (z) : (polar z).1 = -log z.1 := rfl
 
 @[simp] theorem snd_polar (z) : (polar z).2 = z.2 / z.1 := rfl
@@ -122,9 +116,6 @@ theorem polar_mem (hz : z ∈ cone cell) : polar z ∈ region := by
   rcases hz with rfl | ⟨_, hz⟩
   · simp [cell]
   · simpa
-
-theorem continuousAt_polar (hz : z.1 ≠ 0) : ContinuousAt polar z := by
-  unfold polar; fun_prop (disch := assumption)
 
 @[fun_prop] theorem measurable_polar : Measurable polar := by
   unfold polar; fun_prop

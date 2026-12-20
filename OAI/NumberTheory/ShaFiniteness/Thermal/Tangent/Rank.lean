@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Tangent.Basic
@@ -100,9 +101,6 @@ lemma lim_ν (l) (x) :
 lemma ν_nn (l) (x) : 0 ≤ r.ν l x := (r.ν_bot l).symm.trans_le ((r.ν l).mono bot_le)
 
 lemma ν_avg (x) : (𝔼 i, r.ν (some i) x) = r.ν none x := r.balance x
-
-lemma d1_avg (x y) : (𝔼 i, (r.ν (some i)).d1 x y) = (r.ν none).d1 x y := by
-  simp only [Val.d1_eq_sub, Finset.expect_sub_distrib, ν_avg]
 
 lemma d_avg (I : Seg r.Tan) : (𝔼 i, I.d (r.ν (some i))) = I.d (r.ν none) := by
   simp [Seg.d, Finset.expect_sub_distrib, ν_avg]

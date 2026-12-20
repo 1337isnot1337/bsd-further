@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Interchange
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Zip
@@ -38,9 +39,6 @@ theorem mul_mul_map (S T : C.Weave ι) (s t) :
 
 @[simp] theorem one_group (p : κ → Finset ι) :
     (1 : C.Weave ι).group p = 1 := rfl
-
-theorem mul_group (S T : C.Weave ι) (p : κ → Finset ι) :
-    (S*T).group p = S.group p * T.group p := rfl
 
 namespace Good
 

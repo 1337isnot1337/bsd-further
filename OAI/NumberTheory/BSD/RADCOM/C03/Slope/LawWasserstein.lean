@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTopology
 
@@ -173,19 +174,6 @@ lemma _root_.Filter.Tendsto.slQdist (h : Tendsto f l (𝓝 a)) :
     Tendsto (fun i ↦ (f i).qdist a) l (𝓝 0) :=
   (qdist_lim a).comp h
 
-lemma tendsto_of_qdist (hm : Tendsto (fun i ↦ (f i).mass) l (𝓝 a.mass))
-    (hq : Tendsto (fun i ↦ (f i).qdist a) l (𝓝 0)) :
-    Tendsto f l (𝓝 a) := by
-  apply tendsto_of_call hm
-  · rw [tendsto_iff_dist_tendsto_zero]
-    simp only [Real.dist_eq]
-    exact squeeze_zero (fun _ ↦ abs_nonneg _) (fun _ ↦ moment_qdist ..) hq
-  · intro t
-    rw [tendsto_iff_dist_tendsto_zero]
-    simp only [Real.dist_eq]
-    refine squeeze_zero (fun _ ↦ abs_nonneg _) (fun _ ↦ call_qdist ..) ?_
-    simpa using hq.add ((hm.sub_const a.mass).abs.mul_const (max (-t) 0))
-
 @[fun_prop] lemma continuous_qdist {X : Type*} [TopologicalSpace X] {f g : X → SLaw}
     (hf : Continuous f) (hg : Continuous g) : Continuous (fun x ↦ (f x).qdist (g x)) := by
   apply continuous_iff_continuousAt.mpr
@@ -194,11 +182,6 @@ lemma tendsto_of_qdist (hm : Tendsto (fun i ↦ (f i).mass) l (𝓝 a.mass))
   simp only [Real.dist_eq]
   refine squeeze_zero (fun _ ↦ abs_nonneg _) (fun _ ↦ qdist_four ..) ?_
   simpa using (hf.tendsto x).slQdist.add (hg.tendsto x).slQdist
-
-lemma qdist_eq_zero_iff (hm : a.mass = b.mass) : a.qdist b = 0 ↔ a = b := by
-  refine ⟨fun h ↦ call_ext fun t ↦ ?_, by rintro rfl; simp⟩
-  have := a.call_qdist b t
-  rwa [h, hm, sub_self, abs_zero, zero_mul, add_zero, abs_nonpos_iff, sub_eq_zero] at this
 
 lemma tendsto_mul (h : Tendsto f l (𝓝 a)) {g : ι → SLaw} (k : Tendsto g l (𝓝 b)) :
     Tendsto (fun i ↦ f i * g i) l (𝓝 (a * b)) := by

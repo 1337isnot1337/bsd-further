@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -49,9 +50,6 @@ theorem cut_barDy (hp : p ∈ t.primes) (r) :
     (a.barDy p h F).cut r = a.barRed p h (F.cut r) := by
   simp [barDy, a.cut_dy hp, barRed]
 
-theorem barDye_apply (hp : p ∈ t.primes) (U) :
-    (a.barDye hp h) U = a.barRed p h U := rfl
-
 theorem barDy_eq (hp : p ∈ t.primes) :
     a.barDy p h F = (a.barDye hp h).map F := by
   ext1; exact a.cut_barDy _ _ hp _
@@ -63,12 +61,6 @@ theorem Spec.barRed_maps (s : a.Spec b p f f') (h : G.R) {U V} (i : f.image U �
     (f'.bar h).image (a.barRed p h U) ≤ b.barRed p h V := by
   rw [barRed, f'.bar_image_toBar]
   exact Hom.image_mono _ (s.red_maps i)
-
-theorem Spec.barDy_via (s : a.Spec b p f f') (h : G.R) {L} (i : F.Via f L) :
-    (a.barDy p h F).Via (f'.bar h) (b.barDy p h L) := by
-  intro r
-  rw [a.cut_barDy _ _ s.mem, b.cut_barDy _ _ s.mem]
-  exact s.barRed_maps _ (i _)
 
 variable [w.IsFree]
 variable (a)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Ops
@@ -398,9 +399,6 @@ theorem Iso.swapRight (w : W.Typed D) (X : C.Ob) :
 
 theorem tensorRight_freeze (W : Grid T C) (X F A) :
     (W.tensorRight X).freeze F A = (W.freeze F A).tensorRight X := rfl
-
-theorem tensorRight_shift (W : Grid T C) (X A) :
-    (W.tensorRight X).shift A = (W.shift A).tensorRight X := rfl
 
 theorem tensorRight_tensorRight (W : Grid T C) (X Y) :
     (W.tensorRight X).tensorRight Y = W.tensorRight (X * Y) := by

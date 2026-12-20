@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
@@ -248,13 +249,6 @@ lemma integral_abs_quant_eq : (∫ r, |a.quant r|) = a.dev 0 := by
   rw [a.integral_quant_full a.integrable.abs (by simp)]
   simp [dev]
 
-lemma quant_shift (hr : r ∈ Ioo 0 a.mass) (t) :
-    (a.shift t).quant r = a.quant r + t := by
-  apply eq_of_forall_le_iff
-  intro x
-  rw [(a.shift t).le_quant_iff (by simpa), Ici_shift,
-    ← a.le_quant_iff hr, sub_le_iff_le_add]
-
 variable {a b}
 
 lemma Upper.quant (h : a.Upper t) (hr : r ∈ Ioo 0 a.mass) : a.quant r ≤ t := by
@@ -284,17 +278,6 @@ lemma tailLE_of_lt
 lemma TailLE.quant (h : a.TailLE b) (hr : r ∈ Ioo 0 a.mass) : a.quant r ≤ b.quant r :=
   (b.le_quant_iff ⟨hr.1,hr.2.trans_le h.mass⟩).mpr ((a.quant_mem hr).2.trans (h _))
 
-lemma tailLE_of_quant (hm : a.mass ≤ b.mass)
-    (h : ∀ r ∈ Ioo 0 a.mass, a.quant r ≤ b.quant r) : a.TailLE b := by
-  intro t
-  by_contra! hh
-  obtain ⟨r, hr, hr'⟩ := exists_between hh
-  have hra : r ∈ Ioo 0 a.mass :=
-    ⟨measureReal_nonneg.trans_lt hr, hr'.trans_le (a.measureReal_le_mass _)⟩
-  apply hr.not_ge
-  rw [← b.le_quant_iff ⟨hra.1,hra.2.trans_le hm⟩]
-  exact ((a.le_quant_iff hra).mpr hr'.le).trans (h r hra)
-
 lemma TailLE.reflect (h : a.TailLE b) (hm : a.mass = b.mass) :
     b.reflect.TailLE a.reflect := by
   intro t; rw [Ici_reflect, Ici_reflect, hm]; exact sub_le_sub_left (h.Ioi _) _
@@ -314,14 +297,6 @@ lemma TailLE.integral_nonneg_test (h : a.TailLE b) {f : ℝ → ℝ} (hf : Monot
   exact setIntegral_mono_on (a.integrable_quant ha)
     (IntegrableOn.mono_set (b.integrable_quant hb) hsub) measurableSet_Ioo
     (fun _ hr ↦ hf (h.quant hr))
-
-lemma TailLE.integral_test (h : a.TailLE b) (hm : a.mass = b.mass)
-    {f : ℝ → ℝ} (hf : Monotone f) (ha : Integrable f a.μ) (hb : Integrable f b.μ) :
-    ∫ x, f x ∂a.μ ≤ ∫ x, f x ∂b.μ := by
-  rw [← a.integral_quant ha, ← b.integral_quant hb, ← hm]
-  refine setIntegral_mono_on (a.integrable_quant ha) ?_ measurableSet_Ioo
-    (fun _ hr ↦ hf (h.quant hr))
-  rw [hm]; exact b.integrable_quant hb
 
 lemma TailLE.callLE (h : a.TailLE b) : a.CallLE b := fun t ↦
   h.integral_nonneg_test (fun _ _ he ↦ max_le_max (sub_le_sub_right he _) le_rfl)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Ledger
 public import OAI.NumberTheory.RankCircuits.LT.Match.Disjoint
@@ -188,11 +189,6 @@ def word {τ : Type*} (x : τ → Parcel E) (y : τ → Parcel F)
     rintro _ _ _ _ _ _ ⟨l,rfl,rfl⟩ ⟨m,rfl,rfl⟩ _
     exact ⟨l ++ m, by simp⟩
   check := by rintro _ _ _ ⟨l,rfl,rfl⟩; exact h l
-
-lemma word_take {τ : Type*} {x : τ → Parcel E} {y : τ → Parcel F}
-    {h : ∀ l : List τ, Stamp t s (l.map x).prod (l.map y).prod} {c : Set α} (i : τ) :
-    (word x y h).takes c (x i) (y i) :=
-  ⟨[i], by simp⟩
 
 end Rule
 

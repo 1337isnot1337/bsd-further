@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Map
 
@@ -75,9 +76,6 @@ lemma block_top_left (y) : P.block i j ⊤ y = P.comap q y := by
 
 lemma map_left_top : P.map i ⊤ = P.comap q ⊥ := by
   simpa only [block_bot_right] using P.block_top_left d ⊥
-
-lemma map_right_top : P.map j ⊤ = P.comap p ⊥ :=
-  P.map_left_top d.swap
 
 lemma len_block (x y) : len (P.block i j x y) = len x + len y := by
   have h := len_val (P.block i j x ⊥) (P.block i j ⊥ y)

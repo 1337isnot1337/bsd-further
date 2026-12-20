@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Shear
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
@@ -27,10 +28,6 @@ def weather (i : G.Tree W) (X : Form v) : Stage :=
 
 theorem weather_border (i : G.Tree W) (X : Form v) :
     (weather i X).border = i.border.flow G.coords.axes (G.coords.lift X) :=
-  rfl
-
-theorem weather_axes (i : G.Tree W) (X : Form v) :
-    (weather i X).axes = i.axes :=
   rfl
 
 variable [C.Tensor] [C.Length]

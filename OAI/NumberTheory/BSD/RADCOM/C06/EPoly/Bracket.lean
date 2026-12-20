@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Shell
@@ -79,9 +80,6 @@ lemma bra_smul_left (r : ℝ) : bra (r • x) y = r • bra x y := by
 
 lemma ux_rat_smul (r : ℚ) : ux (r • x) = (r:ℝ)^2 • ux x := by
   rw [← Rat.cast_smul_eq_qsmul ℝ, ux_smul]
-
-lemma bra_rat_smul_right (r : ℚ) : bra x (r • y) = (r:ℝ) • bra x y := by
-  rw [← Rat.cast_smul_eq_qsmul ℝ, bra_smul_right]
 
 lemma bra_rat_smul_left (r : ℚ) : bra (r • x) y = (r:ℝ) • bra x y := by
   rw [← Rat.cast_smul_eq_qsmul ℝ, bra_smul_left]
@@ -190,11 +188,6 @@ lemma eval_add_rat_smul_sq (hx : x.TintRay c) (W) (r : ℚ) :
 lemma eval_add_sq (hx : x.TintRay c) (W) :
     p (W + x.sq) = p W + (ux x • p) W :=
   (hp.along hx).eval_add W
-
-lemma eval_ux_add (hx : x.TintRay c) (W) (r : ℝ) :
-    (ux x • p) (W + r • x.sq) = (ux x • p) W := by
-  rw [(hp.op _).eval_add_smul_sq hx, ← mul_smul, ← sq, hp.ux_sq hx]
-  simp
 
 lemma eval_endpoint (hx : x.TintRay c) (hy : y.TintRay c) (W) (r : ℝ) :
     (bra x y • p) (W + r • x.sq) = (bra x y • p) W := by

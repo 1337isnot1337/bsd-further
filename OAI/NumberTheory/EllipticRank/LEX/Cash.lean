@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Pairing
@@ -33,11 +34,6 @@ lemma Good.mint_range (g : τ.Good X) (l : τ.Live X f) :
     ∀ᶠ d in E.charts, ∃ y, τ.Coin X (wrap f) y ∧ d.Colors (wrap f) y :=
   g.mint l.wrap (wrap_onto _)
 
-lemma Good.H_wrap (g : τ.Good X) (l : τ.Live X f) :
-    τ.H X (wrap f) = τ.H X f :=
-  le_antisymm (g.H_mono l (fun _ _ e => Subtype.ext e))
-    (g.H_mono l.wrap (fun _ _ e => congrArg Subtype.val e))
-
 namespace Coin
 
 variable {x : Station E.C α} (h : τ.Coin X f x)
@@ -69,14 +65,6 @@ lemma H_ctx {z : Ctx E.flow} (r : E.Roster z) (l : Disjoint τ.roots r.roots)
   have t := i.H (x.ready.prod (Kit.rig_ready z)).roll k
   rw [Kit.ent_eq]
   exact le_trans (mul_eq_mul_right_iff.mpr (.inl t)).le (h.H_roster r l k)
-
-lemma H_seat {β : Type} {y : Station E.C β} (s : E.Seat y)
-    (m : s.root ∉ τ.roots) {F : Type} (k : α × β → F) :
-    (x.reel.prod y.reel).H k * (E.D / E.Z) ≤
-      (τ.enlarge {s.root}).H (X + tap s.sym) (fun w => k (f w, s.sym w)) := by
-  have i := (Reel.Iso.refl x.reel).prod (Kit.single_iso (E.kit.box y))
-  rw [← i.H (x.ready.prod y.ready).roll k,← s.roots_roster]
-  exact h.H_roster s.roster (by simpa [s.roots_roster]) k
 
 end Coin
 end Trace

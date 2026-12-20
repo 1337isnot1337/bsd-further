@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Factor
 
@@ -167,9 +168,6 @@ lemma chord {P Q} (hP : P ≠ 0) (hQ : Q ≠ 0) (h : P+Q ≠ 0) : T.ChordData P 
   · intro e; unfold A; linear_combination c.tangent e / 2
   · rw [c.X]; ring
   · linear_combination c.Y / 2
-
-lemma slope_swap (P Q) : T.slope P Q = T.slope Q P := by
-  rw [slope,slope,add_comm]; ring
 
 @[simp] lemma slope_neg (P Q) : T.slope (-P) (-Q) = -T.slope P Q := by
   rw [slope,slope,←neg_add,zeta_neg,zeta_neg,zeta_neg]; ring

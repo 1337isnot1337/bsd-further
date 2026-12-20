@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Algebra.BigOperators.Ring.Finset
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Family
@@ -176,16 +177,6 @@ theorem rank_packetRect (hu : FamStable lo hi C w F u) (hs : ↑S ⊆ C) (g f) :
     have hv := h.packetRect_stable hs.1 (hu.stable hs.1) hs.2 hne g f
     rw [packetRect_insert, Finset.prod_insert hne, sup_comm,
       (h.fan hs.1).rank_sup hr hv, ih hs.2, mul_right_comm, mul_assoc]
-
-theorem gap_packetRect (hu : FamStable lo hi C w F u)
-    (hv : FamStable lo hi C w F v) (hs : ↑S ⊆ C) (g f) :
-    rankGap r v (packetRect u F S g f) =
-      rankGap r v u * ∏ i ∈ S, (min (max (f i) 0) (w i) / w i) := by
-  rw [hr.gap_eq_sup hv.mem (h.packetRect_mem hu.mem hs g f),
-    ← packetRect_sup, hr.gap_eq_sup hv.mem hu.mem,
-    ← sub_sub_sub_cancel_left (r u) (r (v ⊔ u)) (r hi),
-    sub_mul, ← h.rank_packetRect hr hu hs g f,
-    ← h.rank_packetRect hr (hv.sup hu) hs g f, sub_sub_sub_cancel_left]
 
 end IsFanFam
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Face
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Positive
@@ -173,10 +174,6 @@ theorem not_rowLE_erase (h : D.IsFace F) (hp : p ∈ F) :
     ¬p.v.RowLE (Face.cost (F.erase p)).mat := by
   have h' : D.IsFace (insert p (F.erase p)) := by rw [Finset.insert_erase hp]; exact h
   exact h'.not_rowLE_of_insert (Finset.notMem_erase _ _)
-
-theorem rowSpace_insert (h : D.IsFace (insert p F)) :
-    (Face.cost (insert p F)).mat.rowSpace = p.v.rowSpace ⊔ F.cost.mat.rowSpace := by
-  rw [h.rowSpace_cost, h.of_insert.rowSpace_cost, Finset.sup_insert]
 
 theorem addWall (h : D.IsFace F) (hp : D.Step p) (ht : 0 < p.t)
     (hv : ¬p.v.RowLE F.cost.mat) : D.IsFace (insert p F) := by

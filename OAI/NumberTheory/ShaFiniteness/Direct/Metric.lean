@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Direct.Mix
@@ -182,14 +183,6 @@ lemma Fits.sup (hx : b.Fits x) (hy : b.Fits y) : b.Fits (x ⊔ y) := by
     b.embed_assembleCut.push_sup x y]
   apply fits_incl
 
-lemma Fits.restr_sup (hx : b.Fits x) (hy : b.Fits y) (i : ι) :
-    restr (b.block i) (x ⊔ y) = restr (b.block i) x ⊔ restr (b.block i) y := by
-  obtain ⟨x, rfl⟩ := hx.exists_incl
-  obtain ⟨y, rfl⟩ := hy.exists_incl
-  rw [← show b.incl (x ⊔ y) = b.incl x ⊔ b.incl y from
-    b.embed_assembleCut.push_sup x y]
-  simp
-
 lemma Fits.cadd (hx : b.Fits x) (hy : b.Fits y) : b.Fits (cadd x y) := by
   obtain ⟨x, rfl⟩ := hx.exists_incl
   obtain ⟨y, rfl⟩ := hy.exists_incl
@@ -211,14 +204,6 @@ lemma Fits.chord (hx : b.Fits x) (hy : b.Fits y) (t : I) : b.Fits (chord x y t) 
   rw [← show b.incl (chord x y t) = chord (b.incl x) (b.incl y) t from
     b.embed_assembleCut.push_chord x y t]
   apply fits_incl
-
-lemma Fits.restr_chord (hx : b.Fits x) (hy : b.Fits y) (t : I) (i : ι) :
-    restr (b.block i) (OAI.NumberTheory.HeckeWeil.AR.chord x y t) = OAI.NumberTheory.HeckeWeil.AR.chord (restr (b.block i) x) (restr (b.block i) y) t := by
-  obtain ⟨x, rfl⟩ := hx.exists_incl
-  obtain ⟨y, rfl⟩ := hy.exists_incl
-  rw [← show b.incl (OAI.NumberTheory.HeckeWeil.AR.chord x y t) = OAI.NumberTheory.HeckeWeil.AR.chord (b.incl x) (b.incl y) t from
-    b.embed_assembleCut.push_chord x y t]
-  simp
 
 lemma Fits.dil (hx : b.Fits x) (s : ℝ) : b.Fits (dil s x) := by
   obtain ⟨x, rfl⟩ := hx.exists_incl

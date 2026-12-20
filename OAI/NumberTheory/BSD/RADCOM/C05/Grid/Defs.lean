@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Face
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Defs
@@ -170,9 +171,6 @@ def make (X : Face → HMat ℕ → C.Ob) (a : Edge T → C.Arr) : Grid T C wher
   wall F := { X := X F, d := fun p A => a (.wall F p A) }
   mark F H A t := a (.mark F H A t)
   res F G A := a (.res F G A)
-
-theorem make_X (X : Face → HMat ℕ → C.Ob) (a : Edge T → C.Arr) :
-    (make X a).X = X := rfl
 
 theorem make_arrow (X : Face → HMat ℕ → C.Ob) (a : Edge T → C.Arr) :
     (make X a).arrow = a := funext fun e => by cases e <;> rfl

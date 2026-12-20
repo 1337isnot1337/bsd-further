@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Algebra.Group.Basic
@@ -161,14 +162,6 @@ lemma basis_box (g : G) : (𝓝 g).HasBasis
     · exact v (show p x ∈ V from i (fun j hj => (hx j).2 hj)) (fun j hj => (hx j).1 hj)
   · rintro ⟨W,⟨w,t⟩,s⟩
     exact mem_of_superset (b.box_mem_nhds w (t.mono fun _ e => by rw [e]; exact fun _ => id)) s
-
-lemma compact_of_closed {S : Set G} (h : IsClosed S)
-    (c : ∀ i, IsCompact (closure (b.get i '' S)))
-    (e : ∀ᶠ i in cofinite, ∀ x ∈ S, b.get i x ∈ b.std i)
-    [∀ i, T2Space (X i)] : IsCompact S := by
-  have cp := b.compact_box c (e.mono fun i hi x hx =>
-    closure_minimal (Set.image_subset_iff.mpr hi) (b.compact_std i).isClosed hx)
-  exact cp.of_isClosed_subset h (fun g hg _ => subset_closure ⟨g,hg,rfl⟩)
 
 end Bank
 end OAI.NumberTheory.RankCircuits.LT

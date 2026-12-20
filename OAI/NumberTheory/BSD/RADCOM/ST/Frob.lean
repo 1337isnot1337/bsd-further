@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Sector
 public import OAI.NumberTheory.RankCircuits.Place.Frobenius
@@ -115,11 +116,6 @@ lemma IsFrob.commutes {v : AV K (some p)} {g : Gal(K/ℚ)} (hg : v.IsFrob g)
   calc g (i x)
     _ = i ((g.restrictNormal E) x) := (g.restrictNormal_commutes E x).symm
     _ = _ := by rw [(hg.restrict E).unique hu]; rfl
-
-lemma frob_down {F G : NF} [IsGalois ℚ F] [IsGalois ℚ G] (v : Sector G (some p))
-    (h : F ≤ G) (hu : Unram F p) (x : F) :
-    v.frob (NF.incl h x) = NF.incl h ((v.down h).frob x) :=
-  v.isFrob_frob.commutes (NF.incl h).toRingHom hu x
 
 lemma frob_restr (v : Abs (some p)) {F : NF} [IsGalois ℚ F] (hu : Unram F p) (x : F) :
     v.frob x = (v.restr F).frob x :=

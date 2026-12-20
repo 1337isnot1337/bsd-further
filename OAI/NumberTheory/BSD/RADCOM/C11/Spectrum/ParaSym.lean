@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Para
@@ -63,11 +64,6 @@ lemma le_of_ev_int
       A.ev (fun i => x i) (fun i => x i) ≤ B.ev (fun i => x i) (fun i => x i)) : A ≤ B := by
   apply sub_nonneg.mp
   exact nonneg_of_ev_int (fun x => by simpa using h x)
-
-lemma ext_ev_int
-    (h : ∀ x : ι → ℤ,
-      A.ev (fun i => x i) (fun i => x i) = B.ev (fun i => x i) (fun i => x i)) : A = B :=
-  le_antisymm (le_of_ev_int fun x => (h x).le) (le_of_ev_int fun x => (h x).ge)
 
 end Energy.SymMat
 

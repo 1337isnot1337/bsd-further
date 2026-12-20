@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
@@ -44,10 +45,6 @@ theorem stable_stack_canon (h : ∀ i, W.Form (a i) (x i)) :
   have k := W.stable_stack (stack a) (fun i => (h i).bundle)
   rw [W.η.map_stack, funext (fun i => (h i).eta)] at k
   exact k
-
-theorem form_stack (h : ∀ i, W.Form (a i) (x i)) :
-    W.Form (stack a).total (stack x).total :=
-  (W.stable_stack_canon h).toForm
 
 theorem total_stack (h : ∀ i, W.Form (a i) (x i)) :
     W.total (stack x) a = (stack a).total :=

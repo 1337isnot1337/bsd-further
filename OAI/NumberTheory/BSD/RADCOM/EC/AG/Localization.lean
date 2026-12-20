@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.AffineOps
@@ -271,13 +272,6 @@ lemma exists_extend_sect (b : X.Bounded) (hs : s ∈ L.sects)
 end Bundle
 
 namespace Line
-
-lemma exists_pow_mul_eq_zero (hs : s ∈ L.sects) {M : Line X}
-    {f : X.Fn} (hf : f ∈ M.sects) (z : (L.D hs).ι.comap f = 0) :
-    ∃ n : ℕ, s^n * f = 0 := by
-  obtain ⟨n,e⟩ := Bundle.exists_pow_smul_eq_zero hs (f := Matrix.of fun _ _ => f)
-    (M.mem_bundle_sects.mpr hf) (Matrix.ext fun _ _ => z)
-  exact ⟨n,Matrix.ext_iff.mpr e () ()⟩
 
 lemma exists_extend (b : X.Bounded) (hs : s ∈ L.sects)
     (M : Line X) {f : (L.D hs).space.Fn}

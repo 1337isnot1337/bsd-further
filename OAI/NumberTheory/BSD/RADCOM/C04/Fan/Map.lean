@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Family
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Map
@@ -180,15 +181,6 @@ theorem IsFanFam.rescale (h : IsFanFam lo hi C w F)
   stable hi hj hne g t := by
     rw [← hp _ hj, fanStable_rescale_iff (hk _ hi) (hw _ hi) (hp _ hi)]
     exact h.stable hi hj hne ..
-
-theorem famStable_rescale_iff
-    (hk : ∀ i ∈ C, 0 < k i) (hw : ∀ i ∈ C, k i * w' i = w i)
-    (hp : ∀ i ∈ C, ∀ g t, F i g (k i * t) = F' i g t) :
-    FamStable lo hi C w' F' u ↔ FamStable lo hi C w F u :=
-  ⟨fun h => ⟨h.mem, fun hi =>
-    (fanStable_rescale_iff (hk _ hi) (hw _ hi) (hp _ hi)).mp (h.stable hi)⟩,
-    fun h => ⟨h.mem, fun hi =>
-      (fanStable_rescale_iff (hk _ hi) (hw _ hi) (hp _ hi)).mpr (h.stable hi)⟩⟩
 
 end Rescale
 end OAI.NumberTheory.BSD.RADCOM

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Kernel
 
@@ -400,16 +401,6 @@ theorem eq_of_point (u : W.StableGrid s false n U)
   le_antisymm (u.le_of_point v g hp hb h.le hf ha) (v.le_of_point u g hp hb h.ge hf ha)
 
 end StableGrid
-
-theorem Hom.map_le_of_point (h : W.Hom (s.dom false) Z f)
-    (g : W.IsGrid s false m) (z : Z.IsGrid s false n) {l' : ℝ}
-    (u : W.StableGrid s false l U) (v : Z.StableGrid s false l' V)
-    (hp : s.Point P) (hb : s.Valid false B)
-    (hle : (f P B).map (U P B) ≤ V P B)
-    (hf : s.Node F) (ha : s.Valid false A) :
-    (f F A).map (U F A) ≤ V F A := by
-  obtain ⟨_, k⟩ := h.stableGrid_map g z u
-  exact k.le_of_point v z hp hb hle hf ha
 
 theorem Hom.map_eq_of_point (h : W.Hom (s.dom false) Z f)
     (g : W.IsGrid s false m) (z : Z.IsGrid s false n) {l' : ℝ}

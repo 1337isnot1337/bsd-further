@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkDefs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Column
@@ -69,10 +70,6 @@ opaque ultraChoice (l : F.UPLink) (d : ∀ i, Chart (l.src i).columnShell V) :
 def ultra (l : F.UPLink) (d : ∀ i, Chart (l.src i).columnShell V) :
     Chart l.tgt.columnShell V :=
   (ultraChoice l d).val
-
-theorem ultraLink_ultra_of_exists (l : F.UPLink) (d : ∀ i, Chart (l.src i).columnShell V)
-    (h : ∃ c : Chart l.tgt.columnShell V, UltraLink l d c) : UltraLink l d (ultra l d) :=
-  (ultraChoice l d).property h
 
 end Chart
 end OAI.NumberTheory.BSD.RADCOM

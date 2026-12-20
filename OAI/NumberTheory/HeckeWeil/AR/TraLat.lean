@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.TraSlide
@@ -105,10 +106,6 @@ lemma slide_inf (a b : Tra D) (s : ℝ) :
 lemma Lim.sup (hp : Lim p a) (hq : Lim q b) :
     Lim (fun t => p t ⊔ q t) (a ⊔ b) :=
   ⟨hp.good.sup hq.good, hp.ultra.sup hq.ultra⟩
-
-lemma slide_sup (a b : Tra D) (s : ℝ) :
-    slide (a ⊔ b) s = slide a s ⊔ slide b s :=
-  ((a.lim_rep.sup b.lim_rep).slide s).unique ((a.lim_rep.slide s).sup (b.lim_rep.slide s))
 
 lemma Lim.le (hp : Lim p a) (hq : Lim q b) (h : ∀ᶠ t in atTop, p t ≤ q t) :
     a ≤ b := hp.ultra.le hq.ultra (sky_le h)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Frost.Mark
@@ -91,16 +92,9 @@ variable (f : A →+ B)
 def slice : Packet P.flow A :=
   ⟨(p.desk.2.reveal (f ∘ p.signal)).k.bundle, p.signal, p.inj⟩
 
-lemma slice_vanish :
-    (slice p f).desk.2.Vanish (f ∘ (slice p f).signal) :=
-  (p.desk.2.reveal _).kernel.vanish
-
 lemma slice_under : (slice p f).deck.Under p.deck :=
   (Deck.under_mk ..).mpr
     ((p.desk.2.reveal (f ∘ p.signal)).kernel.dom.comp p.signal)
-
-lemma slice_mark (m : Mark P A) (h : m.accepts p) : m.accepts (slice p f) :=
-  m.carry h ((p.desk.2.reveal _).kernel.carry.comp _)
 
 lemma slice_kernel : Deck.Kernel p.deck f (slice p f).deck where
   le := (slice_under ..).le

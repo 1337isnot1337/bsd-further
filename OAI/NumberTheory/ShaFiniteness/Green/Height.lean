@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.ShaFiniteness.Green.Local
 public import OAI.NumberTheory.ShaFiniteness.Green.Asum
@@ -81,11 +82,6 @@ lemma height_auto (g : AutC) (hp : P ∈ Algebraic E) :
   simp_rw [← green_wact]
   rw [asum_wact (.log_green hp) g]
 
-lemma algebraic_of_tors (E : Geo) (hp : IsOfFinAddOrder P) : P ∈ Algebraic E := by
-  obtain ⟨n,hn,h⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hp
-  have : NeZero n := ⟨hn.ne'⟩
-  exact grid_algebraic E n h
-
 lemma height_add_grid {n} [NeZero n] (hp : P ∈ Algebraic E) (hq : Q ∈ grid n) :
     height E (P+Q) = height E P := by
   have := Nat.pos_of_neZero n
@@ -98,9 +94,6 @@ lemma height_add_tors (hp : P ∈ Algebraic E) (hq : IsOfFinAddOrder Q) :
   obtain ⟨n,hn,h⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hq
   have : NeZero n := ⟨hn.ne'⟩
   exact height_add_grid hp (mem_grid.mpr h)
-
-lemma height_grid (E : Geo) {n} [NeZero n] (hp : P ∈ grid n) :
-    height E P = 0 := by simpa using height_add_grid (Algebraic E).zero_mem hp
 
 lemma height_tors (E : Geo) (hp : IsOfFinAddOrder P) :
     height E P = 0 := by simpa using height_add_tors (Algebraic E).zero_mem hp

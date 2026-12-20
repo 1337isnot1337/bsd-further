@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Defs
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Coord
@@ -197,10 +198,6 @@ lemma form_some (x) :
       (denom (some x) : KB) • (d.pencil E i true - x • d.pencil E i false) := by
   rw [form, un_some, map_smul, map_sub, map_smul]
   rfl
-
-lemma pencil_false :
-    d.pencil E i false = ((E.projE i).comap (theta E KB)) ^ d.deg := by
-  rw [← form_none, form, un_none, map_pow]
 
 lemma ell_apply (a r D) : d.ell E i a r D = d.form E i a ^ k r D := rfl
 

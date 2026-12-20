@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Curves.Cover.BaseChange
@@ -566,10 +567,6 @@ theorem dual (b : Basis J L.R A) : EtaleTrace.Dual b (A.traceDual b) :=
   letI := Module.Finite.finite_basis b
   EtaleTrace.dual_spec b
 
-theorem trace_traceDual (b : Basis J L.R A) (a : A) (i : J) :
-    Algebra.trace L.R A (a * A.traceDual b i) = b.repr a i :=
-  A.dual b a i
-
 theorem fiber_algebraMap (p : A.Fiber ι z) (hz : IsUnit (L.d.eval₂ ι z)) (r : L.R) :
     p.val (algebraMap L.R A r) = L.eval ι z hz r :=
   (A.fiberEquiv _ hz p).commutes _
@@ -737,16 +734,6 @@ theorem traceDual (b : Basis J L.R A) :
     B.traceDual (e.basis b) = e.basis (A.traceDual b) :=
   letI := Module.Finite.finite_basis b
   (B.dual _).unique ((A.dual b).change e.isChangeR)
-
-theorem isSplitting_iff {τ : K →+* S} (x : I → B.Fiber τ z) :
-    A.IsSplitting (fun i => e.fiber τ z (x i)) ↔ B.IsSplitting x := by
-  constructor
-  · intro h
-    refine .of_basis (by rw [e.line.eval₂_d]; exact h.good)
-      (e.basis A.basis) (h.basis A.basis) (by simp)
-  · intro h
-    refine .of_basis (by rw [← e.line.eval₂_d]; exact h.good)
-      A.basis (h.basis (e.basis A.basis)) (by simp)
 
 end Change
 

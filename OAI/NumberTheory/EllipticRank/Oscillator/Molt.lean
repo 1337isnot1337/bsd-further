@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Shed
 
@@ -12,8 +13,6 @@ variable {z : Station} (p : z.Scope)
 
 /-- Full as seen by the masks. -/
 def Solid (s : IPred z.coords) := p.shade s = 1
-
-theorem solid_all (s : IPred z.coords) (h : ∀ i, i ∈ s) : p.Solid s := p.shade_all s h
 
 theorem tint_slice {σ τ : HPerm z.coords} (s : IPred z.coords)
     (e : ∀ i, i ∈ s → σ i = τ i) :

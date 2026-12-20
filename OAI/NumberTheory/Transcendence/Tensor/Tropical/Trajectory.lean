@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Tropical.Separation
@@ -489,8 +490,6 @@ def asStrict (b : Basket S .mod I) : Basket S .strict I where
   allowed _ := Obj.allowed_strict _
   weight := b.weight
   pos := b.pos
-
-lemma traj_asStrict (b : Basket S .mod I) : b.asStrict.traj = Traj.lift b.traj := rfl
 
 /-! #### Stability -/
 

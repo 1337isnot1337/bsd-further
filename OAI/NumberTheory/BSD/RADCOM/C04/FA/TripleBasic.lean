@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Context
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDLDet
@@ -91,9 +92,6 @@ lemma Live.ρ_pos {p} (h : Live p E x) : 0 < p.ρ x := p.ρ_pos_iff.mpr h.pd
 
 lemma Live.mono {p} (hy : Live p E y) (hx : p.Index E x) (h : x ≤ y) : p.Live E x :=
   ⟨hx, hy.pd.of_le (p.A_anti h), hy.pos.trans_le (p.w_anti h)⟩
-
-lemma Live.wall_only {p} (hx : Live p E x) : p.Live E (x.1, 0) :=
-  hx.mono ⟨hx.index.wi, .zero⟩ ⟨le_rfl, hx.index.nonneg.2⟩
 
 variable (x) (l : Nat.Primes) (v : QRow ℕ) (j : ℤ) (t : ℝ)
 

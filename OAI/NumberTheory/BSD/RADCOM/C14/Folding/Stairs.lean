@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Folding.Prefix
 public import OAI.NumberTheory.BSD.RADCOM.C14.Folding.Project
@@ -180,9 +181,6 @@ theorem induction {P : W.C.Back.Cut → Prop} (bot : P ⊥)
   suffices Q R from this.2
   exact Finset.sup_induction q f (fun i _ => Finset.sup_induction q f
     (fun j _ => ⟨r.term_le _ _, one i _ ((r.mesh i).mem j)⟩))
-
-theorem retain_le {U} (one : ∀ i s, s ∈ Icc b (b+h) → T i s ≤ U) : R ≤ U :=
-  r.induction (P := (· ≤ U)) bot_le (fun _ _ _ _ => sup_le) one
 
 theorem le_retain (i) (hs : s ∈ Icc b (b+h)) : T i s ≤ R := by
   obtain ⟨j,p,e⟩ := (r.mesh i).snap hs

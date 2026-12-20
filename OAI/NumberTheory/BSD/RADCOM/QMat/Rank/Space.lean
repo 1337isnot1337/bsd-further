@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Basic
 
@@ -122,9 +123,6 @@ theorem rowLE_iff_kernel : A.RowLE B ↔ ∀ v : QCol κ, B * v = 0 → A * v = 
   rw [mul_assoc, ← sub_eq_zero, ← mul_sub]
   exact h _ (by rw [mul_sub, ← mul_assoc, mul_rowProj, sub_self])
 
-theorem rowLE_iff_ker_le : A.RowLE B ↔ LinearMap.ker B.colMap ≤ LinearMap.ker A.colMap :=
-  rowLE_iff_kernel.trans (by rfl)
-
 variable {v : QRow κ}
 
 theorem mem_rowSpace : v ∈ A.rowSpace ↔ ∃ x : QRow ι, x * A = v := Iff.rfl
@@ -208,11 +206,6 @@ theorem ColLE.smul (h : A.ColLE B) (x : ℝ) : (x • A).ColLE B := by
 
 @[simp] theorem colLE_one [Finite κ] (A : QMat κ ι) : A.ColLE (1 : QMat κ κ) := by
   rw [colLE_iff_colProj_mul, colProj_one, one_mul]
-
-theorem sum_colLE {α : Type*} {s : Finset α} {f : α → QMat κ ι}
-    (h : ∀ i ∈ s, (f i).ColLE B) : (∑ i ∈ s, f i).ColLE B := by
-  rw [colLE_iff_colProj_mul, mul_sum]
-  exact Finset.sum_congr rfl (fun i hi => (h i hi).colProj_mul)
 
 theorem ColLE.mul_eq (h : A.ColLE B) {X Y : QMat δ κ} (he : X * B = Y * B) :
     X * A = Y * A := by
@@ -527,10 +520,6 @@ theorem rowSpace_smul {x : ℝ} (hx : x ≠ 0) (A : QMat ι κ) :
 
 @[simp] theorem rowSpace_neg (A : QMat ι κ) : (-A).rowSpace = A.rowSpace :=
   rowSpace_eq_iff_proj.mpr (rowProj_neg _)
-
-theorem colSpace_smul {x : ℝ} (hx : x ≠ 0) (A : QMat ι κ) :
-    (x • A).colSpace = A.colSpace :=
-  colSpace_eq_iff_proj.mpr (colProj_smul hx _)
 
 @[simp] theorem colProj_neg (A : QMat ι κ) : (-A).colProj = A.colProj := by
   rw [← neg_one_smul ℝ, colProj_smul (neg_ne_zero.mpr one_ne_zero)]

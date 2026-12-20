@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Reader
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Mills
@@ -74,11 +75,6 @@ lemma scan_upper (ht : 0 ≤ T) (hu : T ≤ u) (h : ∀ i, S.c (Y i) (Y i) ≤ 1
       Finset.sum_le_sum (fun i _ => spike_upper ht hu (h i) m
         (fun ω g => inc i ω g.2))
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-
-lemma scan_tail (h : ∀ i, S.c (Y i) (Y i) = 1) :
-    S.P.real (scan Y u) ≤ Fintype.card J * tail u := by
-  refine (measureReal_iUnion_fintype_le _).trans ?_
-  simp [fun i => spike_eq (h i)]
 
 /-- Common-signal concentration given scan. -/
 lemma scan_conc (ht : 0 ≤ T) (hu : T ≤ u) (h : ∀ i, S.c (Y i) (Y i) ≤ 1)

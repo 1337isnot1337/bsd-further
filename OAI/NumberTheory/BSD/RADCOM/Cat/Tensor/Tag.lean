@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Extra
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Ten
@@ -33,10 +34,6 @@ variable {ι : Type*} {A : ι → C.Ob} {t : Finset ι}
 
 theorem colors_ten (h : ∀ i ∈ t, (A i).Colors s) : (t.ten A).Colors s :=
   Finset.ten_induction (fun x : C.Ob => x.Colors s) (fun _ _ => Colors.mul) (.one s) h
-
-theorem colors_ten_union {f : ι → Set ℝ} (h : ∀ i ∈ t, (A i).Colors (f i)) :
-    (t.ten A).Colors (⋃ i ∈ t, f i) :=
-  colors_ten fun i hi => (h i hi).mono (Set.subset_biUnion_of_mem hi)
 
 end Ob
 

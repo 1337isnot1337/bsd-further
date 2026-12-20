@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.GapSum
 public import Mathlib.Order.SupIndep
@@ -91,12 +92,6 @@ lemma inf_iSup_component (h : iSupIndep z) (hx : ∀ i, x i ≤ z i) (i : ι) :
   have hd : Disjoint r (z i) :=
     (h i).symm.mono_left (iSup₂_mono fun j _ => hx j)
   rw [he, inf_comm, sup_inf_assoc_of_le _ (hx i), hd.eq_bot, sup_bot_eq]
-
-lemma iSup_le_iff_of_le (h : iSupIndep z) (hx : ∀ i, x i ≤ z i) (hy : ∀ i, y i ≤ z i) :
-    (⨆ i, x i) ≤ ⨆ i, y i ↔ ∀ i, x i ≤ y i := by
-  refine ⟨fun he i => ?_, iSup_mono⟩
-  rw [← h.inf_iSup_component hx, ← h.inf_iSup_component hy]
-  exact inf_le_inf le_rfl he
 
 variable {κ : Type*} {u : ι × κ → L}
 

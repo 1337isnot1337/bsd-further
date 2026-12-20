@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Paths
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Basic
@@ -233,10 +234,6 @@ theorem cut_after_left : W.sectionCut (L+R) ≤ (W.after R).sectionCut L := by
 theorem dens_after : W.dens (L+R) ≤ (W.after L).dens R := by
   rw [dens, dens, massAt_after, ← g.cut_len g.ind, ← g.after.cut_len g.after.ind]
   exact div_le_div_of_nonneg_right (len_mono g.cut_after) (W.massAt_nonneg _)
-
-theorem dens_le_response : W.dens (L+R) ≤ W.response L R := by
-  rw [add_comm]
-  exact g.flip.dens_after
 
 /-! ## Trips and paths in rectangles -/
 

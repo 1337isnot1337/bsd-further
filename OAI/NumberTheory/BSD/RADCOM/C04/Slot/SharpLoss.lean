@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.SharpCut
@@ -76,16 +77,6 @@ theorem d_mem :
   rwₒ [map_full, hf.generic.epi.im, (W.η.arr_on hf.on).tgt,
     W.deg_full, W.deg_full] at this
   exact this
-
-theorem deg_eq_ker (u : hi ≤ d)
-    (hx : W.Reg A X) (e : (W.η.arr f).map X = Y) :
-    W.deg B Y - W.deg A X =
-      W.charge (v.spec d A X ⊓ (v.redArr d f).ker) := by
-  have p := hf.hi_nonneg.trans u
-  rw [← e, hf.deg_map_diff hx, ← hf.cutDefect_eq_loss u hx hf.target.reg_bot bot_le,
-    v.cutDefect_eq_inf p hf.on (hx.dom v) (hf.target.reg_bot.dom v),
-    v.spec_bot p hf.target, comap_bot, comap_bot, hf.generic.mono.ker,
-    inf_bot_eq, v.spec_bot p hf.source, W.charge.zero, sub_zero]
 
 end Sharp
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Pencil
@@ -27,9 +28,6 @@ theorem mem_series_of {f} (hf : T.Sec d z f) (x : X → Z) :
 
 theorem series_zero : series T 0 0 x = 1 := by
   rw [series, space_zero, map_one]
-
-theorem pull_series (p : Y → X) :
-    pull p (series T d z x) = series T d z (x ∘ p) := pull_pull ..
 
 theorem series_mul :
     series T d z x * series T e w x ≤ series T (d+e) (z+w) x := by

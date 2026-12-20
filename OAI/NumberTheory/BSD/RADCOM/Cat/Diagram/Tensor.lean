@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
@@ -85,10 +86,5 @@ theorem Valid.swapLeft (hx : X.Valid) (A : C.Ob) :
     (X.left A).IsHom (X.right A) fun i => A.swap (X.obj i) where
   on i := swap_on ..
   comm e := swap_nat_on (by wt) (hx e)
-
-theorem Valid.right_eq_left (hx : X.Valid) (h : ∀ i, (X.obj i).Apart A) :
-    X.right A = X.left A := by
-  apply ext_of_id (hx.right A) (hx.left A)
-  simpa only [obj_right, fun i => (h i).swap] using hx.swapRight A
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Table

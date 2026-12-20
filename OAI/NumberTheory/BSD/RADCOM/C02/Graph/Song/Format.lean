@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Song.Join
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Paid
@@ -165,9 +166,6 @@ abbrev leaf (y : Y) (t : ℝ) : Flat K (P.page I n y) :=
   (sheet c (P.D y) t).pull (P.read y I n)
 
 abbrev src (y : Y) (i : P.page I n y) := c.src i.1
-
-lemma leaf_wt (y : Y) (t : ℝ) (i) :
-    (P.leaf c y t).wt i = if P.src c y i then -t else 0 := rfl
 
 lemma leaf_mat (y : Y) (t : ℝ) (i j) :
     (P.leaf c y t).mat i j =

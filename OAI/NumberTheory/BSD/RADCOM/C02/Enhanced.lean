@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.IntegralAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Arrow
@@ -81,10 +82,6 @@ def winPull (hf : Quasi f) (t : ℝ) :
   map x := ⟨pull 0 f x.val, hf.pull_cap (le_max_right ..) x.cap⟩
   comap y := ⟨push (max t 0) f y.val, hf.push_cap (le_max_right ..) y.cap⟩
   gap_map x y := hf.gap_pull_push y.cap.1 x.cap.2
-
-lemma val_winPull (hf : Quasi f) (t : ℝ) (x : Win (Em G B) t) :
-    ((hf.winPull t).map x).val = pull 0 f x.val :=
-  rfl
 
 end Quasi
 

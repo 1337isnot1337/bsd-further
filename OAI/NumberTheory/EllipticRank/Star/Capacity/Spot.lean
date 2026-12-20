@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Star.Capacity.Cone
@@ -64,9 +65,6 @@ def bank : Spot S where
       refine mul_le_mul_of_nonneg_left ?_ (expBot_nonneg _)
       rw [expBot_strictMono.monotone.map_max]
       exact max_le (le_add_of_nonneg_right (expBot_nonneg _)) (le_add_of_nonneg_left (expBot_nonneg _))
-
-lemma bank_lot [Finite X] (L : Layout S X) (t : X → ℚ) :
-    (bank p).q (lot L t) = expBot (p.val L t) := rfl
 
 end
 

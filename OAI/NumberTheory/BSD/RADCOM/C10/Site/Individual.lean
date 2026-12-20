@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.RankLaw
@@ -248,12 +249,6 @@ theorem lift_term [s.PPLaw] (A : Individuals I K) {Q : Pins I}
   rw [Term.eval_lift, eval_term, eval_term]
   change s.atom c.shade (A.adjoin c.toDesk (e.anc.trans _)) = _
   rw [he]; rfl
-
-theorem eval_install_le [s.PPLaw] (A : Individuals I K)
-    {R Q : Pins I} {t : PinSplit P R Q} {α c d} (j : t.Pair α c d) :
-    (A.term s Q).eval d ≤ (s.plate R (pinTint α)).full * (A.term s P).eval c := by
-  rw [← A.lift_term s t.left (by simp)]
-  exact j.eval_lift_le _
 
 def single (v : Ind I) (k : ℕ) : Individuals I Unit :=
   ⟨fun _ => v, ⟨fun _ => k, fun _ _ _ => Subsingleton.elim ..⟩, 0⟩

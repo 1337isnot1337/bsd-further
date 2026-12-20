@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Quotient.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -83,9 +84,6 @@ lemma codim_eq_zero_iff [C.Ranked] (hu : U ≤ X.full) :
 lemma continuous_codim (X : C.Ob) : Continuous X.codim :=
   continuous_const.sub Cut.len_lipschitz.continuous
 
-lemma len_add_codim (X : C.Ob) (U : C.Cut) : len U + X.codim U = X.rk :=
-  (Length.charge C).add_codim X U
-
 lemma codim_val (X : C.Ob) (U V : C.Cut) :
     X.codim (U ⊓ V) + X.codim (U ⊔ V) = X.codim U + X.codim V :=
   (Length.charge C).codim_val X U V
@@ -144,11 +142,6 @@ lemma gap_cross_left (hu : U ≤ X.full) (hv : V ≤ Y.full) (hv' : V' ≤ Y.ful
     gap (X.cross Y U V) (X.cross Y U V') = X.codim U * gap V V' := by
   rw [gap_cross_cross hu hu hv hv', sup_idem, sup_comm V, codim_sup]
   ring
-
-lemma dist_cross_right (hu : U ≤ X.full) (hu' : U' ≤ X.full) (hv : V ≤ Y.full) :
-    dist (X.cross Y U V) (X.cross Y U' V) = dist U U' * Y.codim V := by
-  rw [Cut.dist_eq, d1_eq, Cut.dist_eq, d1_eq, gap_cross_right hu hu' hv,
-    gap_cross_right hu' hu hv, add_mul]
 
 lemma dist_cross_left (hu : U ≤ X.full) (hv : V ≤ Y.full) (hv' : V' ≤ Y.full) :
     dist (X.cross Y U V) (X.cross Y U V') = X.codim U * dist V V' := by

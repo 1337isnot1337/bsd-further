@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Weave.HLRes
@@ -65,13 +66,6 @@ theorem radMass_weave_owe {t : z.G.R} (m : g.Mod t) :
   unfold weave
   rw [CutMap.map_shift]
   trop
-
-theorem radMass_weave_tail_sq {b : z.G.R} (mb : g.Mod b) :
-    s.RadMass g (fun v => z.weftRate v * ((z.weaveArc s v X).tail (z.weaveArc s v Y) b)^2) :=
-  Slot.RadMass.of_trail
-    (fun _ sub => (Trailing.trail_tail (z.fits_weaveArc hs hx sub)
-      (z.fits_weaveArc hs hy sub)).mul (z.weftRate _))
-    (fun _ m => z.radMass_weave_owe hs w x y hx hy m) mb
 
 theorem radMass_weave_d_sq :
     s.RadMass g (fun v => z.weftRate v * ((z.weaveArc s v X).d (z.weaveArc s v Y))^2) :=

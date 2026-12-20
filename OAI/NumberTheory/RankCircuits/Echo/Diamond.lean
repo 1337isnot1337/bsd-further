@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Shutter
@@ -84,11 +85,6 @@ theorem Sees.iris_hi (h : r.Sees z s t) :
   obtain ⟨y,e⟩ := h.lo_surj (z.hi s t r.p x)
   rw [Hom.comp_apply, ←e, ←Hom.comp_apply, h.iris_lo]
   exact h.matched e
-
-theorem Sees.iris_surj (h : r.Sees z s t) : (r.iris z s t).Surjective := by
-  apply epi_outer (f := z.lo s t r.p)
-  rw [h.iris_lo]
-  exact h.1.shutter_surj
 
 end Aperture
 end OAI.NumberTheory.RankCircuits.Square

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rocket.Receiver
@@ -17,11 +18,6 @@ section
 /-- Listening in main cold. -/
 def stageHarp (s : Slot) : Instrument z.E (z.stageView s) :=
   Instrument.receive le_rfl (fun i => z.stageOp s (play (noteLine i)))
-
-lemma stage_note_apply (s i X) :
-    (z.stageHarp s).note i X =
-      (z.stageOp s (play (noteLine i)) X).owe X (-gS.res (offset i)) :=
-  Instrument.receive_note ..
 
 end
 

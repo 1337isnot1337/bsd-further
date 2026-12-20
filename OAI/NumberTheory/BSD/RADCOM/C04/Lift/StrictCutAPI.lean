@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.StrictCut
@@ -97,26 +98,6 @@ theorem strictCut_zero (t : ℝ) :
     strictCut (0 : X) t = if t < 0 then ⊤ else ⊥ := by
   rw [← anchor_zero (X := X), strictCut_anchor]
 
-theorem strictCut_ind (U : Obj X) (t : ℝ) :
-    strictCut (ind U) t = if t < 0 then ⊤ else if t < 1 then U else ⊥ := by
-  split
-  next h =>
-    apply top_unique
-    simpa [cut_ind] using cut_le_strictCut (ind U) h
-  next h =>
-    have he (s : ℝ) (hs : t < s) :
-        cut (ind U) s = if s ≤ 1 then U else ⊥ := by
-      rw [cut_ind, ite_eq_right ((le_of_not_gt h).trans_lt hs).not_ge]
-    split
-    next ht =>
-      apply le_antisymm (iSup₂_le fun s hs => ?_)
-      · simpa only [cut_ind_one, strictCut] using cut_le_strictCut (ind U) ht
-      · rw [he s hs]
-        split <;> [exact le_rfl; exact bot_le]
-    next ht =>
-      apply bot_unique (iSup₂_le fun s hs => ?_)
-      rw [he s hs, ite_eq_right ((le_of_not_gt ht).trans_lt hs).not_ge]
-
 theorem strictCut_shift (x : X) (s t : ℝ) :
     strictCut (shift x s) t = strictCut x (t - s) := by
   apply le_antisymm
@@ -150,12 +131,6 @@ theorem strictCut_inf (x y : X) (t : ℝ) :
   tendsto_nhds_unique (tendsto_cut_right _ t)
     (((tendsto_cut_right x t).inf_nhds (tendsto_cut_right y t)).congr
       (fun u => (cut_inf x y u).symm))
-
-theorem strictCut_clip (x : X) (a b t : ℝ) :
-    strictCut (clip x a b) t =
-      if t < a then ⊤ else if t < b then strictCut x t else ⊥ := by
-  rw [clip, strictCut_sup, strictCut_inf, strictCut_anchor, strictCut_anchor]
-  split_ifs <;> simp
 
 variable {Y : Type*} [Flags Y]
 

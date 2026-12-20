@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLLogic
@@ -178,14 +179,6 @@ theorem realize {c : Codec α} (h : c.Fast w k)
   refine ⟨P, ?_⟩
   rw [hP]
   exact ⟨by simp [z], fun a j => congrFun (he j) a⟩
-
-theorem realize_easy {c : Codec α} (h : c.Fast w k)
-    {d : Codec β} {y : α → β} (hy : d.Easy w c.src l y)
-    (hm : k+d.len*l ≤ m) :
-    ∃ P : WirePlan c.idx (Option d.idx) w m,
-      (∀ u, P.eval u none = true ↔ u ∈ Set.range c.val) ∧
-      ∀ a j, P.eval (c.val a) (some j) = d.val (y a) j :=
-  h.realize (fun a => d.val (y a)) hy.make hm
 
 end Codec.Fast
 

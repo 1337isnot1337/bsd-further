@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Grade
 
@@ -34,8 +35,6 @@ theorem prim_prod (x : Bundle F.C a) (y : Bundle F.C b) :
 def offerTwo (x : Bundle F.C a) :
     Ctx.Reindex ((prim F x).ctx.prod (prim F x).ctx) (F.C.offer.ctx (x.ctx.prod x.ctx)) :=
   ⟨.refl _,.refl _,by rintro (_|_) <;> rfl, by rintro (_|_) _ <;> rfl⟩
-
-theorem prim_ctx (x : Bundle F.C a) : (prim F x).ctx = F.C.offer.ctx x.ctx := rfl
 
 theorem prim_project {x : Bundle F.C a} {y : Bundle F.C b} {f : a.Hom b}
     (h : Projects x y f) :

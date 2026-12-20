@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 
@@ -208,9 +209,6 @@ theorem lift_approx (le : G ≤ H) (μ : Mix G I) {f : I → G.R} {g : I → H.R
 
 theorem add_supp (μ ν : Mix G I) :
     (μ + ν).supp = μ.supp ∪ ν.supp := HMeasure.supp_add ..
-
-theorem scale_supp (c) (μ : Mix G I) (mc) :
-    (μ.scale c mc).supp ⊆ μ.supp := HMeasure.supp_scale ..
 
 @[simp] theorem atom_supp (i : I) : (atom (G := G) i).supp = {i} := HMeasure.supp_dirac i
 

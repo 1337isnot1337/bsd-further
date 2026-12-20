@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Curve.Defs
@@ -86,13 +87,6 @@ theorem curve_rk (hH : IsTwist H h) (hp : ∀ i, 0 < h + A.width i x) :
   obtain ⟨S, hS, hd⟩ := A.curve_separable x a hH
   exact (g.curve_model A x a hH).rk_obj hS hd _ _ Prod.fst_surjective g.lane_eq_mask
     (fun i ↦ _) (A.curve_finrank x a hH hp)
-
-theorem curve_rk_const (hH : IsTwist H h) {n : ℤ} (hn : 0 < n)
-    (he : ∀ i, h + A.width i x = n) :
-    (g.curve A x a H).obj.rk = n * V.rk := by
-  rw [g.curve_rk A x a hH (fun i ↦ (he i).symm ▸ hn), ← g.lane.sum_len_cut, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [← Int.cast_add, he]
 
 theorem curve_through_im (hH : IsTwist H h) (hp : ∀ i, 0 < h + A.width i x)
     {p : V.End} (hc : g.Commutes p) (he : p * p = p) :

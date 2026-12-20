@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Sorted
@@ -52,10 +53,6 @@ lemma clamped_le_iff :
 lemma clampedObj_le (p : Pens ι L) (t : ℝ) (a b : L) (R : ℝ) (hx : D.Reg x) :
     D.clampedObj p t a b R x ≤ D.clamped p t a b R :=
   h.clamped_le_iff.mp le_rfl x hx
-
-lemma lt_clamped_iff :
-    c < D.clamped p t a b R ↔ ∃ x, D.Reg x ∧ c < D.clampedObj p t a b R x := by
-  simp [← not_le, h.clamped_le_iff]
 
 lemma antitone_clamped (p : Pens ι L) (t : ℝ) (a b : L) : Antitone (D.clamped p t a b) := by
   intro r s hrs

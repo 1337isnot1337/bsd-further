@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Frame
@@ -60,13 +61,6 @@ lemma isUnit_coord_iff (A : Type) [CommRing A] [Algebra A B] (b : B) :
     rw [map_mul, hc, map_one]
     exact Units.mul_inv h.unit)
   exact ⟨⟨b,c,e,(mul_comm _ _).trans e⟩,rfl⟩
-
-lemma isUnit_map_coord_iff [Fintype m] [DecidableEq m]
-    (A : Type) [CommRing A] [Algebra A B] (M : Matrix m m B) :
-    IsUnit (M.map (coord A B)) ↔ IsUnit M := by
-  rw [Matrix.isUnit_iff_isUnit_det, Matrix.isUnit_iff_isUnit_det M]
-  exact (show IsUnit ((coord A B).mapMatrix M).det ↔ _ by
-    rw [← AlgHom.map_det, isUnit_coord_iff])
 
 end Spec
 

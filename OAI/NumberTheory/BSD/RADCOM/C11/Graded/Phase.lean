@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.UltraPD
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
@@ -87,17 +88,6 @@ lemma VRelax.trace (h : VRelax u rep d D) (hb : PhaseBound u d)
     tr (D.deg x p) = tr (D.deg x q) := by
   obtain ⟨_,hr⟩ := h.upper hx
   exact hb.trace_lim p q hr.ev hr.lim
-
-lemma VRelax.vrecover_phase_iff (h : VRelax u rep d D) (hb : PhaseBound u d) (p : P) :
-    VRecover u rep (fun i => (d i).phase p) (D.phase p) xs x ↔
-      VRecover u rep d D xs x := by
-  refine ⟨fun hr => ?_, fun hr => hr.phase p⟩
-  obtain ⟨t,ht,e⟩ := hb.finite_limit_of_phase p hr.ev hr.lim
-  change t p = D.deg x p at e
-  have le := (h.lower hr.rep hr.ev ht).2
-  have eq : t = D.deg x := funext fun q => Form.pd_one.eq_of_le_of_dot (le q) (by
-    rw [hb.trace_lim q p hr.ev ht, e, ← h.trace hb q p hr.reg])
-  exact ⟨hr.rep,hr.reg,hr.ev,eq ▸ ht⟩
 
 lemma PhaseBound.exists_vRelax [Nonempty P] (hb : PhaseBound u d)
     (h : ∀ p, ∃ D, VRelax u rep (fun i => (d i).phase p) D) :

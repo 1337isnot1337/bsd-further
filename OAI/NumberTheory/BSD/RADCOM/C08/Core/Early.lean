@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionDefs
@@ -27,9 +28,6 @@ lemma tendsto_t_late : Tendsto (t : Z G → _) late atTop :=
 lemma tendsto_R_early : Tendsto (R : Z G → _) early (𝓝 0) :=
   Real.tendsto_exp_atBot.comp tendsto_t_early
 
-lemma tendsto_R_late : Tendsto (R : Z G → _) late atTop :=
-  Real.tendsto_exp_atTop.comp tendsto_t_late
-
 variable {α : Type*} {f : α → Z G} {l : Filter α}
 
 lemma tendsto_early_iff :
@@ -52,20 +50,11 @@ instance : (early : Filter (Z G)).IsCountablyGenerated := by
   unfold early
   infer_instance
 
-lemma tendsto_inv_early : Tendsto (fun z : Z G => z⁻¹) early late :=
-  tendsto_late_iff.mpr (tendsto_neg_atBot_atTop.comp tendsto_t_early)
-
 lemma tendsto_mul_left_early (z : Z G) : Tendsto (z * ·) early early :=
   tendsto_early_iff.mpr (tendsto_atBot_add_const_left _ z.t tendsto_t_early)
 
-lemma tendsto_mul_right_early (z : Z G) : Tendsto (· * z) early early :=
-  tendsto_early_iff.mpr (tendsto_atBot_add_const_right _ z.t tendsto_t_early)
-
 lemma tendsto_tau_late : Tendsto (tau : ℝ → Z G) atTop late :=
   tendsto_late_iff.mpr tendsto_id
-
-lemma tendsto_tau_neg_late : Tendsto (fun x => tau (-x) : ℝ → Z G) atBot late :=
-  tendsto_tau_late.comp tendsto_neg_atBot_atTop
 
 instance : (late : Filter (Z G)).NeBot := tendsto_tau_late.neBot
 
@@ -110,10 +99,6 @@ lemma eventually_disjoint_support_late (P Q : Profile G) :
 lemma eventually_disjoint_early (P Q : Profile G) :
     ∀ᶠ z in Z.early, Disjoint P (Q.rt z) := by
   simpa only [disjoint_iff_support_disjoint] using eventually_disjoint_support_early P Q
-
-lemma eventually_disjoint_late (P Q : Profile G) :
-    ∀ᶠ z in Z.late, Disjoint P (Q.rt z) := by
-  simpa only [disjoint_iff_support_disjoint] using eventually_disjoint_support_late P Q
 
 end Profile
 end OAI.NumberTheory.BSD.RADCOM

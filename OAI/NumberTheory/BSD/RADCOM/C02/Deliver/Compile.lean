@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Deliver.Trial
 public import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Ticket
@@ -59,9 +60,6 @@ abbrev one (x : Ticket D (K v) Coord) : Sheet D v where
 abbrev many (xs : List (Ticket D (K v) Coord)) : Sheet D v where
   card p := ⟨Ticket.layout xs, D.prodList Ticket.L (fun x => x.card p) xs⟩
   base p _ P := (xs.map (fun x => x.base p P)).sum
-
-lemma many_cons (x : Ticket D (K v) Coord) (xs) :
-    many (x :: xs) = (one x).prod (many xs) := rfl
 
 /-- Local base earnings in physical units. -/
 def earned (s : Sheet D v) (R : Trial M) (l : Bool) (p : Session c v) : ℝ :=

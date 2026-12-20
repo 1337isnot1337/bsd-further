@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Twist
@@ -105,10 +106,6 @@ lemma thetaMat_diagonal [DecidableEq I] (d : I → ℤ) :
     · simp [upperCoeff, hn]
   simp [thetaMat, h]
 
-lemma thetaMat_one [DecidableEq I] :
-    thetaMat (1 : Matrix I I ℤ) = ∑ i, theta.pull (axis i) := by
-  simpa using thetaMat_diagonal (1 : I → ℤ)
-
 /-- Contribution of a principal submatrix. -/
 lemma pull_thetaMat_submatrix {T : Matrix J J ℤ} {S : Matrix I I ℤ} (h : T.IsSymm)
     (f : I → J) (hf : Function.Injective f) (he : T.submatrix f f = S) :
@@ -162,11 +159,6 @@ lemma adj_path_zero {T : Matrix I I ℤ} (h : T.IsSymm) (a : I → Γ) :
     adj a 0 T = 0 := by
   rw [adj, path_zero]
   exact (isMat_thetaMat h).pull_tors _
-
-lemma pull_adj_stepM (a : I → Γ) (w : I → ℤ) (T : Matrix I I ℤ)
-    (b : Γ) (n : ℤ) :
-    (adj a w T).pull (stepM b n) = adj (pathT a w b) (n • w) T := by
-  rw [adj, adj, ← Line.pull_comp, stepM_path]
 
 lemma adj_reindex {T : Matrix J J ℤ} {T₁ : Matrix I I ℤ} (h : T.IsSymm)
     (e : I ≃ J) (he : T.submatrix e e = T₁) (a : J → Γ) (w : J → ℤ) :

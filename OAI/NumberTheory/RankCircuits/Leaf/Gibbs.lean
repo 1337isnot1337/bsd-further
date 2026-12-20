@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Leaf.Channel
@@ -125,9 +126,6 @@ def noise [Add A] (q : Prob A) (x : A) : Prob A := q.map (x+·)
 
 def Channel.noisy [Finite A] [Add A] (q : Prob A) (X : P → A) : Channel P :=
   ⟨A, fun p => noise q (X p)⟩
-
-theorem noise_prod [Add A] [Add B] (q : Prob A) (r : Prob B) (z : A × B) :
-    noise (q.prod r) z = (noise q z.1).prod (noise r z.2) := rfl
 
 theorem noise_gibbs [AddCommGroup A] [Finite A] (c : A → ℝ) (x : A) :
     noise (gibbs c) x = gibbs (fun y => c (y-x)) := by

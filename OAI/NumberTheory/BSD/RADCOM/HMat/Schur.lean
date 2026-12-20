@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 public import OAI.NumberTheory.BSD.RADCOM.HMat.BlockBasic
@@ -38,10 +39,6 @@ theorem pull_block (h : IsUnit A.mat) (X : QMat ι γ) (Y : QMat κ γ) :
     (A.block B C).pull (X.vcat Y) =
       A.pull (X - A.correction B * Y) + (A.schur B C).pull Y := by
   hmat [mat_schur_eq_add A B C, mul_correction h B]
-
-theorem pull_block_correction (h : IsUnit A.mat) (Y : QMat κ γ) :
-    (A.block B C).pull ((A.correction B * Y).vcat Y) = (A.schur B C).pull Y := by
-  rw [pull_block h, sub_self, pull_zero, zero_add]
 
 theorem quad_block (h : IsUnit A.mat) (x : QCol ι) (y : QCol κ) :
     (A.block B C).quad (x.vcat y) =
@@ -96,16 +93,6 @@ theorem schur_mono (h : A.PosDef) {A' : HMat ι} {B' : QMat ι κ} {C' : HMat κ
 
 theorem schur_le (h : A.PosDef) : A.schur B C ≤ C :=
   sub_le_self _ (pull_nonneg h.inv.nonneg _)
-
-theorem schur_superadd (h : A.PosDef) {A' : HMat ι} (h' : A'.PosDef)
-    (B B' : QMat ι κ) (C C' : HMat κ) :
-    A.schur B C + A'.schur B' C' ≤ (A+A').schur (B+B') (C+C') := by
-  rw [le_schur_iff (h.of_le (le_add_of_nonneg_right h'.nonneg))]
-  have h₁ := (le_schur_iff h (A.schur B C)).mp le_rfl
-  have h₂ := (le_schur_iff h' (A'.schur B' C')).mp le_rfl
-  have e := add_le_add h₁ h₂
-  rw [add_block, add_block, add_zero, add_zero] at e
-  exact e
 
 theorem schur_pull (Y : QMat κ γ) :
     A.schur (B * Y) (C.pull Y) = (A.schur B C).pull Y := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Embed
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
@@ -106,11 +107,6 @@ theorem embed_embed : Embed 1 hf.embed where
   mono := hf.embed_mono
   len_eq W := by rw [hf.len_embed, one_mul]
   inf := hf.embed_inf
-
-theorem len_pullGr (hv : f.stack.Split V) : len (hf.pullGr V) = len V := by
-  rw [← hf.len_embed]
-  change len (hf.embed _).val = len V
-  rw [hf.embed_pullGr_of_split hv]
 
 end Chain
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ValConeAPI
@@ -54,11 +55,6 @@ theorem lim_finset_sup {κ : Type*} (s : Finset κ) (f : κ → ∀ i, L i) :
     c.lim (fun i => s.sup fun j => f j i) = s.sup fun j => c.lim (f j) := by
   simp_rw [← Finset.sup_apply]
   exact map_finset_sup c.hom s f
-
-theorem lim_finset_inf {κ : Type*} (s : Finset κ) (f : κ → ∀ i, L i) :
-    c.lim (fun i => s.inf fun j => f j i) = s.inf fun j => c.lim (f j) := by
-  simp_rw [← Finset.inf_apply]
-  exact map_finset_inf c.hom s f
 
 section
 variable [l.NeBot]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Tame
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.ValProper
@@ -320,14 +321,6 @@ theorem gauge_sub : (L-M).gauge v x = L.gauge v x / M.gauge v x := by
 theorem gauge_nsmul (n : ℕ) : (n • L).gauge v x = L.gauge v x ^ n := by
   rw [gauge, map_nsmul, nsmul_eq_mul, Real.exp_nat_mul]
   rfl
-
-theorem gauge_zsmul (n : ℤ) : (n • L).gauge v x = L.gauge v x ^ n := by
-  cases n with
-  | ofNat n =>
-    rw [show Int.ofNat n = (n : ℤ) from rfl, natCast_zsmul, zpow_natCast, gauge_nsmul]
-  | negSucc n =>
-    rw [show Int.negSucc n = -(↑(n+1 : ℕ) : ℤ) from rfl, neg_smul, gauge_neg,
-      natCast_zsmul, zpow_neg, zpow_natCast, gauge_nsmul]
 
 theorem gauge_sum {ι : Type*} (S : Finset ι) (L : ι → Line X) :
     (∑ i ∈ S, L i).gauge v x = ∏ i ∈ S, (L i).gauge v x := by

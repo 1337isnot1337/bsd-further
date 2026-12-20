@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Mask
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Width
@@ -31,10 +32,6 @@ theorem sum_rowsOn [Fintype C] (c : ι → C) : ∑ a, A.rowsOn (c ⁻¹' {a}) =
 theorem sum_colsOn [Fintype C] (d : κ → C) : ∑ a, A.colsOn (d ⁻¹' {a}) = A := by
   refine ext fun i j => ?_
   simp [colsOn_apply]
-
-theorem add_rowsOn_bool (c : ι → Bool) :
-    A.rowsOn (c ⁻¹' {false}) + A.rowsOn (c ⁻¹' {true}) = A := by
-  simpa only [Fintype.sum_bool, add_comm] using A.sum_rowsOn c
 
 theorem add_colsOn_bool (d : κ → Bool) :
     A.colsOn (d ⁻¹' {false}) + A.colsOn (d ⁻¹' {true}) = A := by
@@ -124,13 +121,6 @@ theorem Graded.onSet_push_eq (h : A.Graded K c d) (H : HMat κ) (s : Set C) :
 end QMat
 
 namespace HMat
-
-theorem colored_onSet (A : HMat ι) (c : ι → C) (a : C) :
-    (A.onSet (c ⁻¹' {a})).Colored c := by
-  refine ⟨?_, fun _ _ => trivial⟩
-  intro i j p
-  obtain ⟨hi : c i = a, hj : c j = a, -⟩ := (onSet_ne_zero_iff ..).mp p
-  exact hi.trans hj.symm
 
 namespace Graded
 

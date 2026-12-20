@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.ScalarLimit
@@ -223,14 +224,5 @@ lemma FlagRec.test {C : RankCone l L M}
     rw [(hD.adm hx.reg).fd_test]
     refine (Form.tendsto_dot ha hx.lim).congr' ?_
     exact (hd.and hx.ev).mono fun _ hi => ((hi.1.adm hi.2).fd_test _).symm
-
-lemma ENet.charges_form [l.NeBot] {C : RankCone l L M}
-    {J : Type*} [Fintype J] {f : ∀ i, J → F (L i)} {g : J → F M}
-    {w : ι → J → Form v} {W}
-    (h : ENet l d)
-    (hf : ∀ j, C.BRep (fun i => f i j) (g j)) (hw : Tendsto w l (𝓝 W))
-    (hn : ∀ᶠ i in l, 0 ≤ w i) :
-    ENet l (fun i => (d i).charges (f i) (w i)) :=
-  h.charges_of_norm hf hw Form.le_norm_one hn
 
 end OAI.NumberTheory.BSD.RADCOM.Deg

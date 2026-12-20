@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Box
 
@@ -38,10 +39,6 @@ theorem Split.comap_inc (h : s.Split U) (i : ι) :
     (s.inc i).comap U = (s.pr i).map U := by
   obtain ⟨_, rfl⟩ := split_iff_box.mp h
   rw [comap_inc_box', map_pr_box']
-
-theorem Split.box_comap (h : s.Split U) : s.box (fun i => (s.inc i).comap U) = U := by
-  simp only [h.comap_inc]
-  exact h.box_eq
 
 theorem Split.project (h : s.Split U) (i : ι) : (s.inc i ⊚ s.pr i).map U ≤ U := by
   rw [map_comp]

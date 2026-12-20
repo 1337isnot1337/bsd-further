@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Probe
@@ -230,17 +231,6 @@ theorem cross_empty [IsEmpty ι] :
 theorem cross_euler :
     d.cross e f a b = e a.1 b.1 + d.cross 0 f a b := by
   simp [cross_apply, add_assoc]
-
-theorem cross_fd_left (hf : ∀ i, d.Adm (f i)) :
-    d.cross e f a b =
-      d.cross e f (a.1, 0) b + ∑ i, a.2 i * (d.side f b).fd (f i) := by
-  rw [cross_test_left, cross_apply]
-  simp only [fun i => (hf i).fd_side f b, mul_add,
-    Finset.sum_add_distrib, Finset.mul_sum]
-  rw [add_right_comm (e _ _), ← add_assoc]
-  congr 1
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [pair_comm]; ring
 
 theorem cross_fd_right (hf : ∀ i, d.Adm (f i)) :
     d.cross e f a b =

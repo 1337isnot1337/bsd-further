@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Cyl.Saturation
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
@@ -32,10 +33,6 @@ variable {W : Coh} (v : W.Place)
 theorem dress_mono (h : ℝ) (A B : W.C.Ob) (Y : W.G.Cut) :
     Monotone (v.dress h A B Y) :=
   fun _ _ h => Ob.cross_mono _ _ h le_rfl
-
-theorem dress_sup (h : ℝ) (A B : W.C.Ob) (Y : W.G.Cut) (U V : W.C.Cut) :
-    v.dress h A B Y (U ⊔ V) = v.dress h A B Y U ⊔ v.dress h A B Y V :=
-  Ob.cross_sup_left ..
 
 variable [W.Strict]
 
@@ -97,12 +94,6 @@ theorem dress_inf (hy : v.Dom B Y) (p : 0 ≤ h) (a : W.Bundle A)
     (hu : U ≤ (v.red h A).full) (hv : V ≤ (v.red h A).full) :
     v.dress h A B Y (U ⊓ V) = v.dress h A B Y U ⊓ v.dress h A B Y V :=
   hy.cross_inf' p a hu hv
-
-theorem gap_dress (hy : v.Dom B Y) (p : 0 ≤ h) (a : W.Bundle A)
-    (hu : U ≤ (v.red h A).full) (hv : V ≤ (v.red h A).full) :
-    W.charge.gap (v.dress h A B Y U) (v.dress h A B Y V) =
-      W.charge.gap U V * (W.r B - len Y) :=
-  (hy.gap_cross' p a hu hv).trans (mul_comm ..)
 
 theorem dress_spec (hx : v.Dom A X) (p : 0 ≤ h) (hy : v.Dom B Y) :
     v.dress h A B Y (v.spec h A X) =

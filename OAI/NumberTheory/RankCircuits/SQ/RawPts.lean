@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 
@@ -66,9 +67,6 @@ abbrev finePt := V.fine.project X X.fits_same
 
 theorem finePt_const (m : G.Mod a) : (V.const a m).finePt = V.fine.const (G.res a) :=
   V.fine.project_const m
-
-theorem finePt_inf : (X ⊓ Y).finePt = X.finePt ⊓ Y.finePt :=
-  V.fine.project_inf X.fits_same Y.fits_same
 
 theorem finePt_sup : (X ⊔ Y).finePt = X.finePt ⊔ Y.finePt :=
   V.fine.project_sup X.fits_same Y.fits_same
@@ -158,10 +156,6 @@ theorem unitPt_shift (m : G.Mod a) :
 theorem unitPt_seg (m : G.Mod a) :
     (X.seg Y a).unitPt = X.unitPt.seg Y.unitPt (G.res a) :=
   V.unitView.project_seg X.fits_same Y.fits_same m
-
-theorem unitPt_clip (m : G.Mod a) (n : 0 ≤ a) :
-    (X.clip a m).unitPt = X.unitPt.clip (G.res a) :=
-  V.unitView.project_clip X.fits_same m n
 
 theorem unitPt_mono : Monotone (@unitPt G κ C V) :=
   fun _ _ => V.unitView.project_mono

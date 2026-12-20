@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Defs
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
@@ -121,11 +122,6 @@ lemma of_ren_of_bijOn (h : (u.ren f).PD t) (hu : u.Width s) (hb : Set.BijOn f s 
   of_ren ((img hb).symm ▸ h) hu hb.injOn
 
 end PD
-
-lemma pd_add_union (hu : u.On s) (hv : v.On t) (hd : Disjoint s t) :
-    (u+v).PD (s ∪ t) ↔ u.PD s ∧ v.PD t :=
-  ⟨fun w => ⟨w.of_add_left hu hv hd, w.of_add_right hu hv hd⟩,
-    fun h => h.1.add_union h.2⟩
 
 @[simp] lemma pd_empty : u.PD ∅ ↔ u = 0 :=
   ⟨fun h => by simpa using h.on.onSet_eq.symm, by rintro rfl; exact .zero⟩

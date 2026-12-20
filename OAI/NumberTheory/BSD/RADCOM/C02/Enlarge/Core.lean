@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Gray
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Paste
@@ -216,9 +217,6 @@ lemma plain_hat (x : base (r a).W A) :
     fit (plain D A) ▷ᵍ g.hat a .empty x = raw x := by
   erw [hat, g.empty]
   exact fit_plain _
-
-lemma apex_capped (X : 𝓔) : Capped (g.apex X a) :=
-  (paste_capped capped_zero (g.capped _ _)).gact _
 
 lemma apex_inv (X : 𝓔) :
     (fit X)⁻¹ᵍ ▷ᵍ g.apex X a = g.hat a X.lay (A := X.spine) 0 :=

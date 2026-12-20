@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
 public import Mathlib.Topology.Order.MonotoneConvergence
@@ -210,14 +211,6 @@ theorem pred_iInf {P : α → Prop} (hc : IsClosed {x | P x})
   inhabit ι
   rw [← meets_eq_iInf f default]
   exact pred_meets hc (h default) step
-
-theorem rel_iInf {R : α → β → Prop} (hc : IsClosed {p : α × β | R p.1 p.2})
-    {g : ι → β} (h : ∀ i, R (f i) (g i))
-    (step : ∀ i, ∀ ⦃z z'⦄, R z z' → R (z ⊓ f i) (z' ⊓ g i)) :
-    R (⨅ i, f i) (⨅ i, g i) := by
-  inhabit ι
-  rw [← meets_eq_iInf f default, ← meets_eq_iInf g default]
-  exact rel_meets hc (h default) step
 
 theorem map_iInf_bounded [T2Space β] {φ : α → β} (hc : ContinuousOn φ (Iic x))
     (hx : ∀ i, f i ≤ x)

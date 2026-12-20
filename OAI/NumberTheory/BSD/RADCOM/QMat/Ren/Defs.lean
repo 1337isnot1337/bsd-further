@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Coords
 
@@ -139,10 +140,6 @@ theorem Cols.renR [DecidableEq γ] (h : A.Cols t) (g : κ → γ) :
 theorem Cols.renL (h : A.Cols t) (f : ι → γ) : (A.renL f).Cols t :=
   (h.adj.renR f).adj
 
-theorem Rows.renL_of_mapsTo (h : A.Rows s) {f : ι → γ} {s' : Finset γ}
-    (hf : Set.MapsTo f s s') : (A.renL f).Rows s' :=
-  (h.adj.renR_of_mapsTo hf).adj
-
 theorem Rows.renL [DecidableEq γ] (h : A.Rows s) (f : ι → γ) :
     (A.renL f).Rows (s.image f) :=
   (h.adj.renR f).adj
@@ -150,10 +147,6 @@ theorem Rows.renL [DecidableEq γ] (h : A.Rows s) (f : ι → γ) :
 theorem Cols.renR_congr (h : A.Cols t) {f g : κ → γ} (hf : Set.EqOn f g t) :
     A.renR f = A.renR g := by
   rw [h.renR_eq, h.renR_eq, selectOn_congr hf]
-
-theorem Rows.renL_congr (h : A.Rows s) {f g : ι → γ} (hf : Set.EqOn f g s) :
-    A.renL f = A.renL g :=
-  congrArg QMat.adj (h.adj.renR_congr hf)
 
 @[simp] theorem adj_renR (A : QMat ι κ) (g : κ → γ) :
     (A.renR g).adj = A.adj.renL g := by rw [renL, adj_adj]

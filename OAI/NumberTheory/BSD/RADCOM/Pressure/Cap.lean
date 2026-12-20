@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.CapDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.PinLimit
@@ -49,11 +50,6 @@ lemma cap_inf (D : Deg L ℝ) (hy : ∀ z, D.Reg z → z ≤ y) (x : L) :
 lemma Same.cap {E : Deg L ℝ} (h : D.Same E) (x : L) (t : ℝ) :
     D.cap x t = E.cap x t := by
   rw [cap_eq_H, cap_eq_H, (h.restrict _).H]
-
-lemma cap_shift (D : Deg L ℝ) (u : ℝ) (x : L) (t : ℝ) :
-    (D.shift u).cap x t = D.cap x (t+u) := by
-  rw [cap_eq_P, cap_eq_P]
-  exact P_shift (D.restrict (· ≤ x)) .empty u t
 
 variable [OrderBot L] [LenZero L]
 

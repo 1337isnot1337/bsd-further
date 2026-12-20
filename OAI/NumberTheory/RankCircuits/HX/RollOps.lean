@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Roll
@@ -95,10 +96,6 @@ theorem leak_roll_le (t : G.R) : (U.roll t).leak (V.roll t) ≤ U.leak V := by
   rw [leak_roll]
   exact leak_anti_right _ (roll_le.mp le_rfl)
 
-
-theorem leak_back_le (t : G.R) : (U.back t).leak (V.back t) ≤ U.leak V := by
-  rw [← leak_roll]
-  exact leak_mono_left (roll_le.mpr le_rfl) _
 
 end Obj.Sub
 
@@ -202,10 +199,6 @@ theorem image_rollIm (f : X ⟶ₕ Y) (t : G.R) :
 theorem preimage_rollKer (f : X ⟶ₕ Y) (t : G.R) :
     f.preimage (Y.rollKer t) = f.ker.back t :=
   f.preimage_back ⊥ t
-
-theorem apply_mem_rollKer (f : X ⟶ₕ Y) {x : X.El s} (h : x ∈ₕ X.rollKer t) :
-    f x ∈ₕ Y.rollKer t := by
-  rw [mem_rollKer, ← apply_roll, mem_rollKer.mp h]; simp
 
 theorem apply_mem_rollIm (f : X ⟶ₕ Y) {x : X.El s} (h : x ∈ₕ X.rollIm t) :
     f x ∈ₕ Y.rollIm t := by

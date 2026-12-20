@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.AmpDefs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnSide
@@ -41,8 +42,6 @@ theorem post_obj {m} (h : WaveCfg.IsH m) :
   cases m with
   | blank | H => rfl
   | V => exact False.elim h
-
-theorem post_pack (m) : (p.post r).pack m = p.spectator * r.pack m := by cases m <;> rfl
 
 variable (X : D.G.Ob) {I : Type} [Fintype I]
 

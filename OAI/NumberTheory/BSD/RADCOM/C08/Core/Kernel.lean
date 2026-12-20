@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.KernelDefs
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
@@ -64,9 +65,6 @@ lemma gap_ker_le : gap (T.ker P) (T.ker Q) ≤ T.ρ * (Q - P).mass := by
   rw [h.gap_ker]
   exact mul_le_mul_of_nonneg_left (min_le_left ..) h.ρ_pos.le
 
-lemma gap_ker_add_le : gap (T.ker P) (T.ker (P + Q)) ≤ T.ρ * Q.mass := by
-  simpa using h.gap_ker_le P (P + Q)
-
 lemma dist_ker_le : dist (T.ker P) (T.ker Q) ≤ T.ρ * dist P Q := by
   rw [Cut.dist_eq, d1_eq, dist_comm, Profile.dist_eq_mass_sub_add_mass_sub, mul_add]
   exact add_le_add (h.gap_ker_le P Q) (h.gap_ker_le Q P)
@@ -84,10 +82,6 @@ lemma ker_le_of_ae {P Q : Profile G} (hle : P.toFun ≤ᵐ[kappa G] Q) : T.ker Q
 lemma len_ker_of_le (hle : P.mass ≤ T.width) :
     len (T.ker P) = T.ρ * (T.width - P.mass) := by
   rw [h.len_ker, max_eq_left (sub_nonneg.mpr hle)]
-
-lemma gap_full_ker_of_le (hle : P.mass ≤ T.width) :
-    gap (W.η.ob T.obj).full (T.ker P) = T.ρ * P.mass := by
-  rw [h.gap_full_ker, min_eq_left hle]
 
 lemma ker_inf (hmass : (P ⊔ Q).mass ≤ T.width) :
     T.ker (P ⊓ Q) = T.ker P ⊔ T.ker Q := by

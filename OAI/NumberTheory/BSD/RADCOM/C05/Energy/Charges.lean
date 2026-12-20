@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Basic
@@ -59,10 +60,6 @@ lemma eBase_pairDeg (y : F L) : (pairDeg y).EBase where
 lemma continuous_pairDeg (y : F L) : Continuous (pairDeg y).deg :=
   continuous_const.pair (show Continuous (indic : L → F L) from continuous_ind)
 
-lemma eClosed_pairDeg (y : F L) : (pairDeg y).EClosed := by
-  simp only [EClosed, reg_pairDeg, true_and]
-  exact isClosed_le continuous_snd ((continuous_pairDeg y).comp continuous_fst)
-
 omit [RankLat L] in
 private lemma eq_degrees {d e : Deg L V} (hr : d.Reg = e.Reg)
     (he : ∀ U, d.deg U = e.deg U) : d = e :=
@@ -109,18 +106,9 @@ lemma charge_eq_charges (y : F L) (b : V) :
 lemma charges_empty [IsEmpty ι] : d.charges f a = d :=
   eq_degrees rfl (by intro U; simp [deg_charges])
 
-lemma charges_add (b : ι → V) :
-    d.charges f (fun i => a i + b i) = (d.charges f a).charges f b :=
-  eq_degrees rfl (by intro U; simp only [deg_charges, smul_add,
-    Finset.sum_add_distrib, add_assoc])
-
 lemma charges_sumElim (g : κ → F L) (b : κ → V) :
     d.charges (Sum.elim f g) (Sum.elim a b) = (d.charges f a).charges g b :=
   eq_degrees rfl (by intro U; simp [deg_charges, Fintype.sum_sum_type, add_assoc])
-
-lemma charges_comm (g : κ → F L) (b : κ → V) :
-    (d.charges f a).charges g b = (d.charges g b).charges f a :=
-  eq_degrees rfl (by intro U; simp only [deg_charges]; exact add_right_comm ..)
 
 lemma add_charges (e : Deg L V) (b : ι → V) :
     d.charges f a + e.charges f b = (d + e).charges f (fun i => a i + b i) :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Coord
 
@@ -38,11 +39,6 @@ lemma X_period {u} (hu : pr u = 0) : T.X u = 1 := ite_eq_left hu
 @[simp] lemma X_neg (u) : T.X (-u) = T.X u := by
   classical
   simp [X]
-
-lemma X_cover (u) : T.sigma u ≠ 0 ∨ T.X u ≠ 0 := by
-  by_cases h : pr u = 0
-  · exact .inr (by rw [T.X_period h]; exact one_ne_zero)
-  · simp [h]
 
 private lemma add_period_right {l} (hl : pr l = 0) (u) :
     T.sigma (u+l) * T.sigma (u-l) = T.sigma u ^ 2 := by

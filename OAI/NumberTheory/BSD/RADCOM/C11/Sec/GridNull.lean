@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Grid
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
@@ -56,20 +57,6 @@ theorem B_eq_of_ae {u v} (h : u =ᶠ[g.ae] v) : g.B u = g.B v := by
   have hs : g.mask s = 1 := h
   have ht : s.indicator u = s.indicator v := indicator_congr fun _ he ↦ he
   simpa only [← g.B_mask_mul, hs, one_mul] using congrArg (fun f ↦ g.B f) ht
-
-theorem B_eq_iff_ae {u v} : g.B u = g.B v ↔ u =ᶠ[g.ae] v := by
-  refine ⟨fun h ↦ ?_, g.B_eq_of_ae⟩
-  let s := {w | u w = v w}
-  suffices g.mask sᶜ = 0 from show s ∈ g.ae by
-    rw [← compl_compl s]
-    exact g.compl_mem_ae.mpr this
-  let t := fun w ↦ (u w - v w)⁻¹
-  have ht : (sᶜ.indicator 1 : GridBase I Λ → KB) = (u - v) * t := by
-    funext w
-    by_cases e : u w = v w
-    · simp [s, e]
-    · simp [s, e, t, sub_ne_zero.mpr e]
-  rw [mask_apply, ht, map_mul, map_sub, h, sub_self, zero_mul]
 
 theorem σ_mul_mask (a s) :
     g.σ a * g.mask s = g.mask ((fun w ↦ (w.1, w.2 - a)) ⁻¹' s) * g.σ a := by

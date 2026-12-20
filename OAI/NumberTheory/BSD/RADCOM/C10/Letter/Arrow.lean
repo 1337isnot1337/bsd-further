@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Letter
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.UnivLaws
@@ -165,10 +166,6 @@ theorem peel_assoc (e : L ⊕ K ≃ N) (a : I ⊕ J ≃ L)
   rwₒ [comp_assoc, ← comp_assoc (_ * (_ * _)), id_mul,
     ← interchange_nat_on (id_on _) (splitTen_on (fun _ => X) b) (id_on _) (id_on _),
     comp_assoc, ← id_mul, ← id_mul, ← comp_mul_id, ← comp_assoc]
-
-theorem peel_empty_left [IsEmpty I] (e : I ⊕ J ≃ K) (a : J ≃ K)
-    (h : ∀ j, e (.inr j) = a j) (Z : C.Ob) : X.peel e 1 Z = X.rename a Z := by
-  rw [peel_one, splitTen_empty_left _ e a h]; rfl
 
 theorem peel_empty_right [IsEmpty J] (e : I ⊕ J ≃ K) (a : I ≃ K)
     (h : ∀ i, e (.inl i) = a i) (Y Z : C.Ob) : X.peel e Y Z = X.rename a (Y*Z) := by

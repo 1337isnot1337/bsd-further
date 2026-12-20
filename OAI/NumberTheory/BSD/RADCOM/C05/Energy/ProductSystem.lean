@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Product
@@ -276,14 +277,6 @@ lemma EBase.grade_translate (h : d.EBase) (hc : d.ChainReg c) (g : (d.grade c).E
     (d.grade c).Adm (translate a x) ∧
     (d.grade c).fd (translate a x) = (d.grade c).fd x + (d.grade c).fd (c.center a) := by
   have hx' := (adm_wprod_iff (h.eSystem_layerD hc g)).mp hx
-  exact ⟨adm_translate (h.eBase_layerD hc) hx' a, fd_translate (h.eBase_layerD hc) hx' a⟩
-
-lemma EBase.grade_translate_real {d : Deg L ℝ}
-    (h : d.EBase) (hc : d.ChainReg c) (g : (d.grade c).EGood)
-    {x : F c.Gr} (hx : (d.grade c).Adm x) (a : c.ι → ℝ) :
-    (d.grade c).Adm (translate a x) ∧
-    (d.grade c).fd (translate a x) = (d.grade c).fd x + (d.grade c).fd (c.center a) := by
-  have hx' := (adm_wprod_real_iff (h.eGood_layerD hc g)).mp hx
   exact ⟨adm_translate (h.eBase_layerD hc) hx' a, fd_translate (h.eBase_layerD hc) hx' a⟩
 
 end Grade

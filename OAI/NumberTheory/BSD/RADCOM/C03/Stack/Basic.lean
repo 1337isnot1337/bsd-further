@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
@@ -238,12 +239,6 @@ theorem below_iff (h : W.Stable s a A) (k : W.Stable s b B) :
 theorem unique [W.Strict] (h : W.Stable s a A) (k : W.Stable s a B) :
     A = B :=
   (h.isom_compare h).tgt_unique (h.isom_compare k)
-
-theorem parts_unique [W.Strict] (h : W.Stable s a A) (k : W.Stable s b A) :
-    a = b := by
-  have h1 := (h.below_iff k).mp h.bundle.below
-  have h2 := (k.below_iff h).mp h.bundle.below
-  exact funext fun i => (h1 i).antisymm (h2 i)
 
 theorem stable_total (h : W.Stable s a A) :
     W.Stable s a (W.total s a) :=

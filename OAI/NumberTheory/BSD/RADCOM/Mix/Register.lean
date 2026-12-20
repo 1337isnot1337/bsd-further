@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.EnergySpec
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Width
@@ -71,10 +72,6 @@ lemma register_marker (h : b.OK Q) (hq : Q.On b.mark) :
 lemma register_ray (p : Post a) (c : ℚ) {w : ℚ} (h : 0 < w) :
     W.Register (M.obj p.fr (w • p.ray c)) :=
   M.register (p.ok_ray c h).ok (p.energy_ray c h)
-
-lemma register_sq (p : Post a) {w : ℚ} (h : 0 < w) :
-    W.Register (M.obj p.fr (w • p.sq)) := by
-  simpa only [p.ray_zero] using M.register_ray p 0 h
 
 end Mix
 end OAI.NumberTheory.BSD.RADCOM

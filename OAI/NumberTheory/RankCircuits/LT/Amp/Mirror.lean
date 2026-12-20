@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Product
@@ -78,12 +79,5 @@ lemma mirror_prod (A : Amp X) (B : Amp Y) :
     mirror_apply _ (by fun_prop)]
   simp only [star_mul']
   exact (congrArg star (prod_apply_mul A B hf.star hg.star)).trans (star_mul' ..)
-
-lemma mirror_weigh (A : Amp X) (hf : Continuous f) :
-    (A.weigh f).mirror = A.mirror.weigh (fun x => star (f x)) := by
-  ext g hg
-  rw [mirror_apply _ hg,weigh_apply _ hf (by fun_prop),
-    weigh_apply _ (by fun_prop) hg,mirror_apply _ (by fun_prop)]
-  simp only [star_mul',star_star]
 
 end OAI.NumberTheory.RankCircuits.LT.Amp

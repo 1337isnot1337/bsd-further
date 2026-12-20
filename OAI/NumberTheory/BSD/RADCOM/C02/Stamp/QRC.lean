@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Box
@@ -169,13 +170,6 @@ theorem card_supp : (x.card K H).supp ⊆ {D.spot H, 0} := by
   rw [card_rel] at h
   by_contra! hn
   exact h ⟨fun e => (hn (.inl e)).elim, fun e => (hn (.inr e)).elim⟩
-
-theorem caged_card {I : Type 1} (u : Ultrafilter I) :
-    Caged u (fun _ => x.card K H) := by
-  refine ⟨‖D.spot H‖, .of_forall fun _ p hp => ?_⟩
-  rcases x.card_supp K H hp with h|h
-  · rw [h]
-  · rw [show p = 0 from h, norm_zero]; exact norm_nonneg _
 
 theorem card_ne [CharZero K] : (x.card K H).T ≠ 0 := by
   intro h

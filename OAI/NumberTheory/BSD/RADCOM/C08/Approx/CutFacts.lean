@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Cut
 import Mathlib.Tactic.Linarith
@@ -119,16 +120,6 @@ theorem local_inf_finset {s : Set ℕ} (hs : s.Nonempty) (h : ∀ i ∈ w, (F i)
   | @insert i w hi ih =>
     rw [Finset.inf_insert]
     exact (h i (Finset.mem_insert_self ..)).inf
-      (ih fun j hj => h j (Finset.mem_insert_of_mem hj)) hs
-
-theorem local_sup_finset {s : Set ℕ} (hs : s.Nonempty) (h : ∀ i ∈ w, (F i).Local s) :
-    (w.sup F).Local s := by
-  classical
-  induction w using Finset.induction_on with
-  | empty => exact local_bot
-  | @insert i w hi ih =>
-    rw [Finset.sup_insert]
-    exact (h i (Finset.mem_insert_self ..)).sup
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj)) hs
 
 theorem mass_sup_finset_le (w : Finset I) (F : I → Cut R) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.TorConv
@@ -162,10 +163,5 @@ theorem Places.specPlaces [W.Dense] (c : F.Places v w) (e : v.Extended) (f : w.E
   ⟨c, e, f, fun p a => c.spec_visible e f p a.visible⟩
 
 end Map
-
-theorem Place.Extended.spec_unique {w : W.Place} (e : v.Extended) (f : w.Extended)
-    (l : v.line = w.line) (p : 0 ≤ h) (a : W.Visible A X) :
-    v.spec h A X = w.spec h A X :=
-  Map.Places.spec_visible (F := Map.id W) ⟨fun t => congrFun l t⟩ e f p a
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

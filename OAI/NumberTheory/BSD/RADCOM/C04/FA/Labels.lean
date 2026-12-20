@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Fields
@@ -65,7 +66,5 @@ instance : Infinite E.labels := by
 variable [PacketFields]
 
 def pGoodSet : GoodSet := ⟨{p | E.PGood p}, E.eventually_pgood⟩
-
-theorem mem_pGoodSet {p} : p ∈ E.pGoodSet ↔ E.PGood p := .rfl
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

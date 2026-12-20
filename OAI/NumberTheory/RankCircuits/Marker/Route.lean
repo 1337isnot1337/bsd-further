@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank: extracted from Hearth.Rebox for exact laws with sparse actors.
 public import OAI.NumberTheory.RankCircuits.Archive.Actor
@@ -113,9 +114,6 @@ def Binned (p : Equiv.Perm (r.Packet j)) :=
 namespace Route
 
 instance : One (Route r) := ⟨⟨1, fun _ => rfl⟩⟩
-
-theorem inbox_one : (1 : Route r).inbox j = 1 :=
-  Equiv.ext fun _ => rfl
 
 theorem pile_one : (1 : Route r).pile j = 1 :=
   Equiv.ext fun _ => rfl

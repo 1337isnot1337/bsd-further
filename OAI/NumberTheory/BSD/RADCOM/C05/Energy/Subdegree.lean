@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Grade
@@ -105,10 +106,6 @@ lemma energy_eq_of_opt (h : d.Subdegree e) (hd : d.EBase)
 lemma isOpt (h : d.Subdegree e) (hd : d.EBase)
     (hx : d.Adm x) (ho : e.IsOpt x) : d.IsOpt x :=
   ⟨hx, by rw [h.energy_eq_of_opt hd hx ho, h.obj hd.top hx, ho.eq]⟩
-
-lemma of_isOpt (h : d.Subdegree e) (ht : d.Reg ⊤) (he : d.energy = e.energy)
-    (ho : d.IsOpt x) : e.IsOpt x :=
-  ⟨h.adm ht ho.adm, by rw [← he, ho.eq, h.obj ht ho.adm]⟩
 
 lemma opt (h : d.Subdegree e) (hd : d.EBase) (he : e.EFin)
     (heq : d.energy = e.energy) : d.opt = e.opt := by

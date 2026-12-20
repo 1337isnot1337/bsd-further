@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -379,14 +380,6 @@ theorem contents_equiv {I' : Type*} [Fintype I'] (e : I' ≃ I) (v : I → Optio
     contents (v ∘ e) = contents v := by
   unfold contents
   exact e.sum_comp (fun i => (v i).elim (0 : Multiset α) (fun a => {a}))
-
-theorem card_contents_le (v : I → Option α) :
-    (contents v).card ≤ Fintype.card I := by
-  rw [contents, Multiset.card_sum]
-  apply (Finset.sum_le_sum (g := fun _ => 1) ?_).trans
-  · simp
-  intro i _
-  cases v i <;> simp
 
 theorem total_contents {A : Type*} [AddCommMonoid A] (f : α → A) (v : I → Option α) :
     Jobs.total f (contents v) = ∑ i, (v i).elim 0 f := by

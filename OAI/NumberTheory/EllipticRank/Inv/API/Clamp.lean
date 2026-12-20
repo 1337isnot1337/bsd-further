@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.API.Mix
@@ -20,10 +21,6 @@ theorem clamp_nil : (nil : Block α P).Clamp d :=
 theorem Clamp.prod (h : A.Clamp d) (k : B.Clamp d) : (A.prod B).Clamp d :=
   ⟨by rintro (i|i); exact h.1 i; exact k.1 i,
     Test.bounded_add.mpr ⟨Test.bounded_pull.mpr h.bounded,Test.bounded_pull.mpr k.bounded⟩⟩
-
-theorem clamp_pi [Fintype ι] {X : ι → Block α P} (h : ∀ i, (X i).Clamp d) :
-    (pi X).Clamp d :=
-  ⟨fun i => (h i.1).1 _, Test.bounded_sum.mpr fun i _ => Test.bounded_pull.mpr (h i).bounded⟩
 
 end Block
 

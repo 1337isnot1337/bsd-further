@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLLogic
@@ -410,11 +411,6 @@ theorem eq (h : NDigits w S k x) (g : NDigits w S l y) (n : ℕ)
   simpa using h.cast.eq g.cast n (by simpa) (by simpa)
 
 end NDigits
-
-theorem Codec.Easy.gate_ndigits {c : Codec α} {x : σ → α}
-    (h : c.Easy w S k x) (hw : c.len ≤ max 4 w) (f : α → ℕ) :
-    NDigits w S (c.len*k+1) (fun s => f (x s)) :=
-  h.gate_digits hw (fun a => f a)
 
 theorem Digits.toNat {x : σ → ℤ} (h : Digits w S k x) (n : ℕ)
     (bd : ∀ s, (x s).natAbs ≤ 2^n) :

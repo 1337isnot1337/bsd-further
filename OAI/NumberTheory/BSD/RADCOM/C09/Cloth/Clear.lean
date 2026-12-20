@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Cloth.Net
@@ -87,10 +88,6 @@ theorem reg_kernels (h : L.Link R S) {F} (hF : ∀ i, S.regular (F i)) :
     W.Reg c.obj (c.kernels F) :=
   c.reg_batch fun i => c.reg_slot h i (hF i)
 
-theorem reg_kAll (h : L.Link R S) (b : Bool) {F} (hF : b = false → ∀ i, S.regular (F i)) :
-    W.Reg c.obj (c.kAll b F) :=
-  c.reg_batch fun i => c.reg_needle h b i (fun e => hF e i)
-
 variable [W.Metric] [W.TensorCompat]
 
 theorem clear_batch {u} (h : ∀ i, W.Clear (c.slot i).obj (u i)) :
@@ -167,11 +164,6 @@ theorem input_net (h : L.Normal R) (hm : W.Reg c.obj M) : (c.net M).Input R wher
   input i := (c.normal h i).toInput
 
 end
-
-theorem reg_kAt (h : L.Link R S) (b : Bool) (i) {P} (hp : b = false → S.regular P) :
-    W.Reg c.obj (c.kAt b i P) := by
-  have := h.ready
-  exact c.reg_cyl (c.reg_needle h b i hp)
 
 end Cloth
 end Weaver

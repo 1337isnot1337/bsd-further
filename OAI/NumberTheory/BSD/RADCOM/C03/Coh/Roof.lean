@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
@@ -67,10 +68,6 @@ theorem roof_quot (u : U ≤ A.full) (h : ¬ W.Bundle (A.quot U)) :
 theorem roof_sub (u : U ≤ A.full) (h : ¬ W.Bundle (A.sub U)) :
     A.incl U ⊚ W.roof (A.sub U) = W.roof A ⊚ (W.roof A).src.incl ((W.roof A).comap U) :=
   Strict.roof_sub u h
-
-theorem roof_sub_src (u : U ≤ A.full) (h : ¬ W.Bundle (A.sub U)) :
-    (W.roof (A.sub U)).src = (W.roof A).src.sub ((W.roof A).comap U) := by
-  simpa using congrArg Arr.src (W.roof_sub u h)
 
 theorem roof_detect (s : (W.roof A).src = (W.roof B).src)
     (k : (W.roof A).ker = (W.roof B).ker)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Basic
@@ -67,11 +68,6 @@ lemma split_base (ht : Fresh s T) (hw : W.On s) (hu : U.On (footprint T)) :
 lemma split_single (he : Disjoint s e.supp) (hw : W.On s) (hu : U.On e.supp) :
     P {e} (W+U) = P ∅ W * J {e} U :=
   h.split_base (Fresh.singleton.mpr he) hw (by simpa)
-
-lemma split_base_op (ht : Fresh s T) (ha : A.On s) (hb : B.On (footprint T))
-    (hw : W.On s) (hu : U.On (footprint T)) :
-    ((A*B) • P T) (W+U) = (A • P ∅) W * (B • J T) U :=
-  Poly.split_on (fun _ _ => h.split_base ht) ha hb hw hu
 
 lemma split_single_op (he : Disjoint s e.supp) (ha : A.On s) (hb : B.On e.supp)
     (hw : W.On s) (hu : U.On e.supp) :

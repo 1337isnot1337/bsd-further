@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Product
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Sound
@@ -248,9 +249,6 @@ theorem Joint.symm (j : H.Joint F G) (p : F.Apart G) : H.Joint G F where
 
 theorem Product.symm (j : H.Product F G) (p : F.Apart G) : H.Product G F :=
   ⟨j.toJoint.symm p, by rw [j.dom, Finset.union_comm, boxDom_comm]⟩
-
-theorem prod_dom_comm (F G : Pen T C) : (F.prod G).dom = (G.prod F).dom := by
-  rw [prod_dom, prod_dom, Finset.union_comm, boxDom_comm]
 
 def jointSwap (H K F G : Pen T C) : HMat ℕ → C.Arr :=
   H.extendBox K (fun u v => (F.obj u).swap (G.obj v)) F.dom G.dom

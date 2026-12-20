@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Backpost.Tube
 
@@ -16,8 +17,6 @@ namespace Track
 
 def Couples (t : Track V W) (i : V.Aut) (j : W.Aut) :=
   ∀ x y c, t.Ticket (i x) (j y) c ↔ t.Ticket x y c
-
-theorem couples_one (t : Track V W) : t.Couples 1 1 := fun _ _ _ => Iff.rfl
 
 namespace Couples
 variable {t : Track V W} {i i' : V.Aut} {j j' : W.Aut} (h : t.Couples i j)
@@ -66,10 +65,6 @@ theorem map_D : t.envelope.D (i x) = t.envelope.D x := by
 theorem owe_P (a) : (i (t.envelope.P x)).owe (t.envelope.P x) a ≤ (i x).owe x a := by
   rw [← t.map_P h]
   exact t.envelope.owe ..
-
-theorem owe_ship (a) : (j (t.ship x)).owe (t.ship x) a ≤ (i x).owe x a := by
-  rw [← t.map_ship h]
-  exact t.ship_owe ..
 
 end Tube
 end OAI.NumberTheory.RankCircuits.Arena

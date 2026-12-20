@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Tango.Panel
 
@@ -22,9 +23,6 @@ variable {n : ι}
 /-- Standard full marks on K. -/
 def standard (K : Finset ι) : Mark ι :=
   fun i => if i ∈ K then unit i else 0
-
-lemma standard_empty : standard (∅ : Finset ι) = 0 := by
-  funext i; simp [standard]
 
 lemma in_standard (R : Subring ℝ) (i j : ι) : standard K i j ∈ R := by
   rw [standard]
@@ -177,10 +175,6 @@ def step (u : ℝ) (n : ι) (v : Axis K) (t : ℝ) : Cell ι :=
 lemma flow_empty (u t : ℝ) :
     flow u (∅ : Finset ι) t = center u := by
   simp [flow, center, pick]
-  rfl
-
-lemma flow_start (u : ℝ) (K : Finset ι) : flow u K 0 = center u := by
-  simp [flow, center]
   rfl
 
 lemma step_a (u t : ℝ) (n : ι) (K : Finset ι) :

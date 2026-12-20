@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Trial
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
@@ -40,12 +41,6 @@ lemma add_of_w_zero (h : t.w = 0) (D : Deg L ℝ) : t.add D = D := by
 @[simp] lemma add_zero_tint (D : Deg L ℝ) : (0 : Tint L).add D = D :=
   add_of_w_zero _ rfl D
 
-lemma add_commute (s : Tint L) (D : Deg L ℝ) : t.add (s.add D) = s.add (t.add D) := by
-  ext
-  · rfl
-  · simp only [add_deg]
-    exact add_right_comm ..
-
 lemma monotone : Monotone t.val := fun _ _ h =>
   mul_le_mul_of_nonneg_left (add_le_add (len_mono (inf_le_inf_right _ h))
     (len_mono (inf_le_inf_right _ h))) t.nonneg
@@ -81,16 +76,6 @@ lemma full {D : Deg L ℝ} (h : D.Full) : (t.add D).Full where
   toGood := h.toGood.plus _ t.val_bot t.supermod t.continuous
     ⟨_, fun _ _ => t.monotone le_top⟩
   top := h.top
-
-lemma abs_val_sub (x y) : |t.val x - t.val y| ≤ 2 * t.w * dist x y := by
-  rw [dist_eq_d1]
-  unfold val
-  rw [← mul_sub, add_sub_add_comm, abs_mul, abs_of_nonneg t.nonneg]
-  calc
-    _ ≤ t.w * (d1 x y + d1 x y) := mul_le_mul_of_nonneg_left
-      ((abs_add_le ..).trans (add_le_add ((abs_sub_le_d1 ..).trans (d1_inf_right_le ..))
-        ((abs_sub_le_d1 ..).trans (d1_inf_right_le ..)))) t.nonneg
-    _ = _ := by ring
 
 lemma ref_dist {s : Tint L} (h : s.w = t.w) (x) :
     |t.val x - s.val x| ≤ t.w * (dist t.u s.u + dist t.v s.v) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Arrows
@@ -199,10 +200,6 @@ lemma trayProject_comp (h : ∀ k, Set.Ico (l k) (r k) ⊆ Set.Ico 0 (A.ind k).h
     s.trayBetween A l r l' r' ⊚ s.trayProject A l r = s.trayProject A l' r' :=
   s.trayBetween_comp A (l := 0) (r := fun k => (A.ind k).h) h h'
 
-lemma trayProject_epi (h : ∀ k, Set.Ico (l k) (r k) ⊆ Set.Ico 0 (A.ind k).h) :
-    (s.trayProject A l r).Epi :=
-  s.trayBetween_epi A (l := 0) (r := fun k => (A.ind k).h) h
-
 variable (l r l' r')
 
 lemma trayWindowsRetag_self :
@@ -253,10 +250,6 @@ lemma rk_tray (hb : ∀ k, (A.ind k).h = (A.ind k).b) :
     (s.tray A).rk = ∏ k, (A.ind k).b := by
   rw [tray, s.rk_ten]
   exact Finset.prod_congr rfl (fun k _ => s.rk_full _ _ (hb k))
-
-lemma rk_tray_le : (s.tray A).rk ≤ ∏ k, (A.ind k).h := by
-  rw [tray, s.rk_ten]
-  exact Finset.prod_le_prod₀ (fun _ _ => rk_nonneg _) (fun _ _ => s.rk_full_le ..)
 
 end
 

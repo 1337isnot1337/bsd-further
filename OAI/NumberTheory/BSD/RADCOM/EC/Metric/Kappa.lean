@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Sector
 public import OAI.NumberTheory.BSD.RADCOM.Prime
@@ -127,9 +128,6 @@ theorem archLoss_mono : Monotone (archLoss r) := by
   intro x y h
   cases r <;> simp [h]
 
-theorem one_le_archLoss {x : ℝ} (hx : 1 ≤ x) : 1 ≤ archLoss r x := by
-  simpa using archLoss_mono r hx
-
 theorem archLoss_le {x : ℝ} (hx : 1 ≤ x) : archLoss r x ≤ x := by cases r <;> simp [hx]
 
 theorem archLoss_mul (x y : ℝ) :
@@ -215,11 +213,6 @@ theorem int_some (z : ℤ) : v.abs z = ‖(z : ℚ_[p.val])‖ := by
   obtain ⟨σ,hσ⟩ := v.isEmb
   rw [hσ, map_intCast]
   exact OAI.NumberTheory.RankCircuits.cp_norm_int ..
-
-theorem rat_some [CharZero K] (q : ℚ) : v.abs q = ‖(q : ℚ_[p.val])‖ := by
-  obtain ⟨σ,hσ⟩ := v.isEmb
-  rw [hσ, map_ratCast]
-  exact OAI.NumberTheory.RankCircuits.cp_norm_rat ..
 
 theorem nat_unit (n : ℕ) : v.abs n = 1 ↔ ¬ p.val ∣ n := by
   rw [v.nat_some, ← OAI.NumberTheory.RankCircuits.cp_norm_nat]

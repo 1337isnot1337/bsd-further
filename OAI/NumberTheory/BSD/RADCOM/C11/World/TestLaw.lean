@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Test
@@ -107,11 +108,6 @@ theorem isom (hx : 0 ≤ X) (hf : ∀ p, (c.probe p).Isom A B f) :
     (c.test X).Isom A B f :=
   let ⟨_, _, _, _, b⟩ := h.exists_blend hx
   b.isom fun _ => hf _
-
-theorem full_test [C.Ab] (hx : 0 ≤ X) {q} (k : ∀ p, (c.probe p).Full q) :
-    (c.test X).Full q :=
-  let ⟨_, _, _, _, b⟩ := h.exists_blend hx
-  b.full fun _ => k _
 
 theorem test_sq (p : Probe v) : (c.test p.sq).Law := by
   rw [Chart.test_sq]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.BudgetOps
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
@@ -76,18 +77,9 @@ lemma ent_sum {ι : Type*} {S : Finset ι} {A : ι → ∀ D, Matrix (m D) (n D)
   Finset.sum_induction _ (fun B => P (entries B))
     (fun _ _ => ent_add) ent_zero h
 
-lemma ent_transpose (h : P (entries A)) : P (entries (fun D => (A D).transpose)) :=
-  ent_of h (Eventually.of_forall fun _ _ _ => entry_mem ..)
-
 lemma ent_submatrix (h : P (entries A)) (i : ∀ D, l D → m D) (j : ∀ D, k D → n D) :
     P (entries (fun D => (A D).submatrix (i D) (j D))) :=
   ent_of h (Eventually.of_forall fun _ _ _ => entry_mem ..)
-
-lemma ent_diagonal [∀ D, DecidableEq (m D)] {x : ∀ D, m D → KB}
-    (h : P (values x)) : P (entries (fun D => Matrix.diagonal (x D))) := by
-  apply ent_of (binsert h)
-  filter_upwards with D i j
-  by_cases hij : i = j <;> simp [hij, value_mem]
 
 lemma ent_rows {B : ∀ D, Matrix (l D) (n D) KB}
     (ha : P (entries A)) (hb : P (entries B)) :
@@ -106,14 +98,6 @@ lemma ent_cols {B : ∀ D, Matrix (m D) (k D) KB}
   rintro i (j|j)
   · exact Or.inl (entry_mem ..)
   · exact Or.inr (entry_mem ..)
-
-lemma ent_blocks {B : ∀ D, Matrix (m D) (k D) KB} {C : ∀ D, Matrix (l D) (n D) KB}
-    {E : ∀ D, Matrix (l D) (k D) KB}
-    (ha : P (entries A)) (hb : P (entries B)) (hc : P (entries C)) (he : P (entries E)) :
-    P (entries (fun D => Matrix.fromBlocks (A D) (B D) (C D) (E D))) := by
-  apply ent_congr (ent_rows (ent_cols ha hb) (ent_cols hc he))
-  filter_upwards with D
-  ext (i|i) (j|j) <;> rfl
 
 end
 

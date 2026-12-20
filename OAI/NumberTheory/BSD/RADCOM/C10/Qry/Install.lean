@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
@@ -126,10 +127,6 @@ lemma before_mono (h : X.PosDef) (hxy : X ≤ Y) :
     R.before X ≤ R.before Y :=
   (R.precision_add_pos (h.of_le hxy)).inv_anti (by gcongr; exact h.inv_anti hxy)
 
-lemma after_mono (h : X.PosDef) (hxy : X ≤ Y) (hR : (R.res Y).PosDef) :
-    R.after X ≤ R.after Y :=
-  (R.precision_sub_pos (h.of_le hxy) hR).inv_anti (by gcongr; exact h.inv_anti hxy)
-
 section Map
 
 variable (f : I ↪ I') {X' Y' : HMat I'}
@@ -174,10 +171,6 @@ lemma base_pos_iff :
     Q.base.PosDef ↔ P.base.PosDef ∧ (R.res P.floor).PosDef := by
   rw [t.base_eq]
   exact R.precision_sub_iff
-
-lemma floor_before (h : Q.base.PosDef) :
-    P.floor = R.before Q.floor := by
-  rw [Pins.before, Pins.floor, Pins.floor, h.inv_inv, t.base_eq, sub_add_cancel]
 
 lemma floor_after (h : P.base.PosDef) :
     Q.floor = R.after P.floor := by

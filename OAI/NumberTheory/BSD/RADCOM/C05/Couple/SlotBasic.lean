@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Slot
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeParts
@@ -237,11 +238,6 @@ theorem bare_same {t} (h : s.Same t) : (bare s).Same (bare t) :=
 theorem independent_add_bare (hi : L.Independent) (ha : L.shape.Apart s) :
     (L + bare s).Independent :=
   hi.add (independent_bare _) (by rw [shape_bare]; exact ha)
-
-theorem bare_add {t} (h : s.Apart t) : (bare (s+t)).Same (bare s + bare t) :=
-  (same_bare (independent_add_bare (independent_bare _) (by rw [shape_bare]; exact h))
-    (by rw [shape_add, shape_bare, shape_bare])
-    (by rw [pair_add, pair_bare, pair_bare, add_zero])).symm
 
 namespace Independent
 

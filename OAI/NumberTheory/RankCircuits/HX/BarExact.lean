@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.BarDepth
@@ -95,9 +96,6 @@ theorem free_image_iff {f : X ⟶ₕ Y} (h : f.Injective) :
 
 theorem free_obj : U.obj.Free B m ↔ U.Free B m := by
   rw [Obj.Free, ← free_image_iff U.inc_injective, Hom.image_top,inc_range]
-
-theorem depth_obj (U : X.Sub) (t : G.R) : U.obj.depth t = U.depth t := by
-  rw [Obj.depth, ← U.inc_injective.dim_image, Hom.image_rollIm,inc_range,dim_obj]; rfl
 
 theorem depth_quo (U : X.Sub) (t : G.R) :
     U.quo.depth t = (⊤ : X.Sub).leak (U ⊔ X.rollIm t) := by

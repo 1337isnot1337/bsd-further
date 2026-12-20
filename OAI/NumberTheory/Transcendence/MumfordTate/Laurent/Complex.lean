@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.MumfordTate.Laurent.Basic
@@ -444,18 +445,6 @@ lemma Represents.expand (hs : Represents s (r ^ (e:ℕ)) f) :
   rw [norm_pow]
   exact pow_lt_pow_left₀ h (norm_nonneg _) e.pos.ne'
 
-lemma Represents.of_expand (hs : Represents (LaurentSeries.expand e s) r f) (hr : 0 ≤ r) :
-    Represents s (r ^ (e:ℕ)) s.sumAt := by
-  intro z hz h
-  obtain ⟨w, rfl⟩ := IsAlgClosed.exists_pow_nat_eq z e.pos
-  have hw : w ≠ 0 := by
-    rintro rfl
-    exact hz (zero_pow e.pos.ne')
-  rw [norm_pow] at h
-  have := hs hw (lt_of_pow_lt_pow_left₀ _ hr h)
-  rw [hasSumAt_expand] at this
-  rwa [this.sumAt]
-
 /-! ### Differentiation -/
 
 lemma coeff_derivative_complex (s : ℂ⸨X⸩) (n : ℤ) :
@@ -526,8 +515,6 @@ def convergentField : Subfield ℂ⸨X⸩ where
   neg_mem' {_} hs := (AtZero.neg hs).converges
   mul_mem' {_ _} hs ht := (AtZero.mul hs ht).converges
   inv_mem' {_} hs := (AtZero.inv hs).converges
-
-lemma mem_convergentField : s ∈ convergentField ↔ s.Converges := Iff.rfl
 
 /-- Primitive for Euler derivative, skipping constant coefficient. -/
 def eulerPrim (s : ℂ⸨X⸩) : ℂ⸨X⸩ :=

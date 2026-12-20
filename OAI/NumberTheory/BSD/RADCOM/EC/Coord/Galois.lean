@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Line
@@ -119,11 +120,6 @@ lemma twist_mul : twist (σ * τ) L = twist σ (twist τ L) :=
 
 @[simp] lemma twist_twist_inv : twist σ (twist σ⁻¹ L) = L := by
   rw [← twist_mul, mul_inv_cancel, twist_one]
-
-lemma twist_mem_iff {s : X.Fn} :
-    X.twist σ s ∈ (twist σ L).sects ↔ s ∈ L.sects := by
-  refine ⟨fun h => ?_, twist_mem σ L⟩
-  simpa using twist_mem σ⁻¹ _ h
 
 end Line
 

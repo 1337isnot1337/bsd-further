@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Basic
@@ -144,14 +145,6 @@ lemma Within.lift {p : Y → X} {t : Set Y}
   obtain ⟨_,_,_,b⟩ := A.bounded
   obtain ⟨B,bB,e⟩ := (b.restrict h).lift hp ht
   exact ⟨B,bB.within,e⟩
-
-lemma Within.lift_closed [NormalSpace X] [T2Space X] {p : Y → X}
-    (h : A.Within (Set.range p)) (hp : IsClosedEmbedding p) :
-    ∃ B : Amp Y, B.push p = A := by
-  obtain ⟨s,hs,cs,h⟩ := h.compact hp.isClosed_range
-  rw [← Set.image_preimage_eq_of_subset hs] at h
-  obtain ⟨B,_,e⟩ := h.lift hp.continuous (hp.isCompact_preimage cs)
-  exact ⟨B,e⟩
 
 lemma eq_of_test [NormalSpace X] [T2Space X] {x y : X}
     (h : ∀ f : X → ℂ, Continuous f → f x = f y) : x = y := by

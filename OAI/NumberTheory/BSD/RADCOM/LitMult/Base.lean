@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.PowX
 public import OAI.NumberTheory.BSD.RADCOM.KB
@@ -95,11 +96,6 @@ lemma bake_add_exp (hr : 0 ≤ r) (hs : 0 ≤ s) (f : E.world.Fn) :
     bake f (r+s) =ᶠ[divFilter] bake f r * bake f s := by
   filter_upwards [eventually_k_add hr hs] with D h
   rw [bake_apply, h, pow_add]; rfl
-
-lemma bake_mul_exp (hr : 0 ≤ r) (n : ℕ) (f : E.world.Fn) :
-    bake f (r*n) =ᶠ[divFilter] bake f r ^ n := by
-  filter_upwards [eventually_k_mul hr n] with D h
-  rw [bake_apply, h, pow_mul]; rfl
 
 end LitMult
 end OAI.NumberTheory.BSD.RADCOM

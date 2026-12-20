@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Set.Finite.Basic
@@ -97,21 +98,6 @@ variable {X : Type*} [Max X] [Min X]
 @[simp] lemma eval_map (one zero : X) (p : β → X) (f : α → β) (e : PosExpr α) :
     (e.map f).eval one zero p = e.eval one zero (fun a => p (f a)) := by
   simp only [map, eval_bind, eval]
-
-lemma eval_prop (R : X → Prop) (e : PosExpr α)
-    {one zero : X} {p : α → X} (htop : R one) (hbot : R zero)
-    (hsup : ∀ ⦃a b⦄, R a → R b → R (a ⊔ b))
-    (hinf : ∀ ⦃a b⦄, R a → R b → R (a ⊓ b))
-    (hp : ∀ a ∈ e.vars, R (p a)) :
-    R (e.eval one zero p) := by
-  induction e with
-  | var => exact hp _ (Set.mem_singleton _)
-  | top => exact htop
-  | bot => exact hbot
-  | sup _ _ he hf =>
-    exact hsup (he fun a ha => hp a (.inl ha)) (hf fun a ha => hp a (.inr ha))
-  | inf _ _ he hf =>
-    exact hinf (he fun a ha => hp a (.inl ha)) (hf fun a ha => hp a (.inr ha))
 
 lemma eval_rel {Y : Type*} [Max Y] [Min Y] (R : X → Y → Prop) (e : PosExpr α)
     {one zero : X} {p : α → X} {one' zero' : Y} {p' : α → Y}

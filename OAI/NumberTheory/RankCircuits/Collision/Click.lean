@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -31,10 +32,6 @@ lemma click_anti (h : Y ≤ X) (k : Z ≤ T) :
       inf_eq_right.mpr q,sup_eq_left.mpr q] at l
   unfold click Flag.nd
   linear_combination l / 2
-
-lemma click_move (i : V ≃ₕ W) (X Y Z) :
-    click (i.move X) (i.move Y) (i.move Z) = click X Y Z := by
-  simp only [click,i.nd_move]
 
 lemma click_congr {X' Y' Z' : V.Flag}
     (x : Unison X X') (y : Unison Y Y') (z : Unison Z Z')

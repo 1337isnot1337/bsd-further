@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Order.Group.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Defs
@@ -35,9 +36,6 @@ theorem packetMeet_congr (h : ∀ g ∈ s, d g = e g) :
     packetMeet hi P s d = packetMeet hi P s e :=
   fmeet_congr fun g hg => congrArg (P g) (h g hg)
 
-theorem packetMeet_subset (h : s ⊆ t) : packetMeet hi P t d ≤ packetMeet hi P s d :=
-  fmeet_subset h
-
 variable (hi P s t d)
 
 theorem packetMeet_le {s : Finset Λ} (h : i ∈ s) : packetMeet hi P s d ≤ P i (d i) :=
@@ -58,10 +56,6 @@ theorem packetMeet_union [DecidableEq Λ] :
 theorem packetMeet_image [DecidableEq Λ] (f : Λ' → Λ) (u : Finset Λ') :
     packetMeet hi P (u.image f) d = packetMeet hi (P ∘ f) u (d ∘ f) :=
   fmeet_image ..
-
-theorem packetMeet_map (f : Λ' ↪ Λ) (u : Finset Λ') :
-    packetMeet hi P (u.map f) d = packetMeet hi (P ∘ f) u (d ∘ f) :=
-  fmeet_map ..
 
 variable {hi P s t d}
 

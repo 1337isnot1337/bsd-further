@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.API.Functor
@@ -43,8 +44,6 @@ def blank (s : c.I → ℝ) : Tape c P := ⟨s,0⟩
 def step (a : ℝ) : Tape c P := blank c fun _ => a
 
 instance : Zero (Tape c P) := ⟨step c 0⟩
-
-theorem zero_block : (0 : Tape c P).block = .noop c := rfl
 
 /-- Zero starts. -/
 def play (t : Test P c.Ω) : Tape c P := ⟨0,t⟩

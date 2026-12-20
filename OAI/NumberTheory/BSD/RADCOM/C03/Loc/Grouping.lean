@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Groups
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Includes
@@ -63,13 +64,6 @@ theorem charge_spec_sup (a : W.Reg A X) (b : W.Reg A Y) :
       ∑ i ∈ s, W.charge ((w i).spec h A X ⊔ (w i).spec h A Y) := by
   simp_rw [a.spec_eq_reduce _ p, b.spec_eq_reduce _ p, ← map_sup]
   exact g.charge_reduce p a.bundle (sup_le a.sat_le b.sat_le)
-
-theorem charge_spec_inf (a : W.Reg A X) (b : W.Reg A Y) :
-    W.charge (v.spec h A X ⊓ v.spec h A Y) =
-      ∑ i ∈ s, W.charge ((w i).spec h A X ⊓ (w i).spec h A Y) := by
-  have e := g.gap_spec p a b
-  simp_rw [Charge.gap, Finset.sum_sub_distrib, g.charge_spec p a] at e
-  exact sub_right_injective e
 
 theorem map_reduce_le_iff (a : W.Bundle A) (u : U ≤ A.full) (y : V ≤ A.full) :
     (v.reduce h A).map U ≤ (v.reduce h A).map V ↔

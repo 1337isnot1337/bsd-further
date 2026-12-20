@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Ten
 
@@ -79,15 +80,5 @@ lemma ten_univ_split [Fintype ν] (e : κ ↪ ι) (e' : ν ↪ ι)
     · rintro ⟨n,rfl⟩ ⟨k,heq⟩
       exact hd k n heq
   rw [ten_univ_emb e h he, eq, ten_map_embedding _ _ h (fun n _ => he' n)]
-
-lemma ten_univ_peel_emb (i : ι) (e : κ ↪ ι)
-    (hr : ∀ j, j ∈ Set.range e ↔ j ≠ i)
-    (h : Pairwise (Commute on g)) (he : ∀ k, g (e k) = f k) :
-    univ.ten g = g i * univ.ten f := by
-  have eq : univ.filter (· ≠ i) = univ.map e := by
-    ext j
-    simp only [mem_filter, mem_univ, true_and, mem_map]
-    exact (hr j).symm
-  rw [ten_peel i (mem_univ i) h, eq, ten_map_embedding _ _ h (fun k _ => he k)]
 
 end Finset

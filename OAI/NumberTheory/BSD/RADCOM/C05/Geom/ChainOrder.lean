@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.ChainAPI
@@ -161,10 +162,6 @@ theorem telescSteps {w : A} (step : ∀ {i j}, i ⋖ j → g i = f j)
 
 end
 
-theorem telesc_hi (f : L → A) (j) :
-    ∑ i with i ≤ j, (f (c.hi i) - f (c.lo i)) = f (c.hi j) - f ⊥ :=
-  telescHiSteps (fun h => congrArg f (c.step h)) (fun h => congrArg f (c.first h)) j
-
 theorem telesc' (f : L → A) :
     ∑ i, (f (c.hi i) - f (c.lo i)) = f ⊤ - f ⊥ :=
   telescSteps (fun h => congrArg f (c.step h)) (fun h => congrArg f (c.first h))
@@ -318,12 +315,6 @@ theorem refine_of_edges (hd : d.Strict) (h : ∀ u, c.Edge u → d.Edge u) :
 
 @[ext] theorem Refine.ext (r s : Refine c d) (h : ∀ i, r.parent i = s.parent i) : r = s := by
   cases r; cases s; congr; exact funext h
-
-theorem refine_unique (hd : d.Strict) : Subsingleton (Refine c d) := by
-  have le (r s : Refine c d) (i) : r.parent i ≤ s.parent i :=
-    le_of_not_gt fun h => (hd i).not_ge <|
-      (s.le_hi i).trans <| (c.disjoint h).trans (r.lo_le i)
-  exact ⟨fun r s => Refine.ext r s fun i => (le r s i).antisymm (le s r i)⟩
 
 variable (c)
 

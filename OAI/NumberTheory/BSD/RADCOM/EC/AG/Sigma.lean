@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Biprod
@@ -288,16 +289,6 @@ lemma mem_lines_right {f : Matrix ι n X.Fn} :
 lemma mem_lines_lines {M : n → Line X} {f : Matrix n ι X.Fn} :
     f ∈ (lines L).hom (lines M) ↔ ∀ i j, f i j ∈ (M i - L j).sects := by
   simp only [mem_lines_right, mem_lines_left, Line.mem_bundle_hom, Mat.col_apply, Mat.row_apply]
-
-lemma diagonal_lines_mem {M : ι → Line X} {f : ι → X.Fn}
-    (hf : ∀ i, f i ∈ (M i - L i).sects) :
-    Matrix.diagonal f ∈ (lines L).hom (lines M) := by
-  rw [mem_lines_lines]
-  intro i j
-  rw [Matrix.diagonal_apply]
-  split
-  · subst j; exact hf i
-  · exact Submodule.zero_mem _
 
 lemma mem_free_lines {f : Matrix ι n X.Fn} :
     f ∈ (free X n).hom (lines L) ↔ ∀ i j, f i j ∈ (L i).sects := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Gaussian
 public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
@@ -118,11 +119,6 @@ lemma continuous_strike_gauss (s : ℝ) :
 variable {X : Type*} [WBT X] {x : X}
 
 lemma normal_iff : Normal x ↔ ∀ t, call 0 x t = strike (gauss (size x)) t := Iff.rfl
-
-lemma isClosed_normal : IsClosed {x : X | Normal x} := by
-  simp only [normal_iff, Set.ofPred_forall]
-  apply isClosed_iInter
-  exact fun _ => isClosed_eq (by fun_prop) ((continuous_strike_gauss _).comp continuous_size)
 
 lemma Normal.displ_eq [LawTheory X] [StrikeAPI] (h : Normal x) :
     displ 0 x = gauss (size x) :=

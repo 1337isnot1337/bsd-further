@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Canonical
@@ -69,10 +70,6 @@ lemma lipschitz_pushF : LipschitzWith (Real.sqrt c).toNNReal (pushF f) :=
 
 lemma continuous_pushF : Continuous (pushF f) :=
   p.continuous_push (X := F L) (Y := F M)
-
-lemma pushF_comp {g : M → N} (q : Push d g) (x : F L) :
-    pushF (g ∘ f) x = pushF g (pushF f x) :=
-  p.push_comp (X := F L) (Y := F M) (Z := F N) q x
 
 lemma pushF_chord {x y : F L}
     (h : dist (pushF f x) (pushF f y) ^ 2 = c * dist x y ^ 2) (t : I) :
@@ -208,9 +205,6 @@ def canonicalEquiv (X : Type*) [Flags X] : X ≃o F (Obj X) where
 theorem canonical_surjective : Function.Surjective (canonical (X := X)) :=
   (canonicalEquiv X).surjective
 
-theorem canonical_injective : Function.Injective (canonical (X := X)) :=
-  (canonicalEquiv X).injective
-
 theorem isometry_canonical : Isometry (canonical (X := X)) :=
   RIso.isometry_push (X := X) (Y := F (Obj X)) (RIso.refl _)
 
@@ -228,10 +222,6 @@ theorem canonical_anchor (s : ℝ) :
 theorem canonical_shift (x : X) (s : ℝ) :
     canonical (shift x s) = shift (canonical x) s :=
   Push.id.push_shift (X := X) (Y := F (Obj X)) x s
-
-theorem canonical_clip (x : X) (a b : ℝ) :
-    canonical (clip x a b) = clip (canonical x) a b :=
-  Push.id.push_clip (X := X) (Y := F (Obj X)) x a b
 
 theorem canonical_dil (s : ℝ) (x : X) :
     canonical (dil s x) = dil s (canonical x) :=
@@ -252,10 +242,6 @@ theorem canonical_sup (x y : X) :
 theorem canonical_cadd (x y : X) :
     canonical (cadd x y) = cadd (canonical x) (canonical y) :=
   Embed.id.push_cadd (X := X) (Y := F (Obj X)) x y
-
-theorem canonical_chord (x y : X) (t : I) :
-    canonical (chord x y t) = chord (canonical x) (canonical y) t :=
-  Embed.id.push_chord (X := X) (Y := F (Obj X)) x y t
 
 theorem gap_canonical (x y : X) :
     gap (canonical x) (canonical y) = gap x y :=

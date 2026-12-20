@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Marker.Linear
 
@@ -120,11 +121,6 @@ theorem plane_off {p : IPred I} (hi : i ∈ p) (hj : j ∈ p) :
 theorem plane_turn : Turn (plane i j c s) := by
   rw [turn_iff, hm_plane ne h, Window2.trans _ _ _ _ ne]
   simpa using Window2.detone c s (-s) c ne (by linear_combination h)
-
-theorem plane_inv : (plane i j c s)⁻¹ = plane i j c (-s) := by
-  apply hm_injective
-  rw [← (plane_turn ne h), hm_plane ne h, Window2.trans _ _ _ _ ne,
-    hm_plane ne (by simpa using h),neg_neg]
 
 variable (x : I ⟶ᵢ ℝˢ)
 

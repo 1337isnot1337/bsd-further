@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LineSat
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Strict
@@ -35,17 +36,9 @@ theorem Place.reg_shift :
     W.Visible (v.shift t A) X :=
   (v.isLine t).visible h
 
-theorem Place.visible_shift :
-    W.Visible (v.shift t A) X ↔ W.Visible A X :=
-  ⟨fun h => by simpa only [shift_neg_shift] using h.shift v (-t), fun h => h.shift v t⟩
-
 @[wt] theorem Rational.shift (h : W.Rational A B g) :
     W.Rational (v.shift t A) (v.shift t B) g :=
   (v.isLine t).rational h
-
-theorem Place.rational_shift :
-    W.Rational (v.shift t A) (v.shift t B) g ↔ W.Rational A B g :=
-  ⟨fun h => by simpa only [shift_neg_shift] using h.shift v (-t), fun h => h.shift v t⟩
 
 @[wt] theorem Comm.shift (h : W.Comm A B) :
     W.Comm (v.shift t A) (v.shift t B) :=

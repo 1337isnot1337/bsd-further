@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Bench
@@ -106,8 +107,6 @@ lemma mono_res {L : Layout S X} {M : Layout S Y} {T U} (h : L.Res T M U) :
 def bid : Obj K S → ℝ :=
   Quotient.lift (fun r => p.real r.lay r.val)
     (fun _ _ (h : Raw.Rel _ _) => le_antisymm (p.mono_res h.symm.res) (p.mono_res h.res))
-
-lemma bid_entry (L : Layout S X) (T) : p.bid (entry L T) = p.real L T := rfl
 
 lemma bid_res {x y} (h : Obj.Res x y) : p.bid y ≤ p.bid x := by
   obtain ⟨r,rfl⟩ := x.exists_rep

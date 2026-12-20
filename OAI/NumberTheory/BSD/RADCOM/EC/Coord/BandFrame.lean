@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Lax
@@ -180,11 +181,6 @@ theorem axisFrame_synth (x) :
     (E.axisFrame i n).synth x =
       (E.axis KB color i).comap (((color i).curve E).bandSec KB n x) := by
   rw [axisFrame, Frame.along_synth, bandFrame_synth]
-
-theorem axisFrame_coord_comap (s) :
-    (E.axisFrame i n).coord ((E.axis KB color i).comap s) =
-      (((color i).curve E).bandFrame n).coord s :=
-  Frame.along_coord_comap _ (E.axisInsert_axis i) s
 
 variable [BandBasis]
 

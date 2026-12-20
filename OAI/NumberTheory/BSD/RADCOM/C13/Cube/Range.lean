@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Axes
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Joint
@@ -43,11 +44,6 @@ lemma yWidth_dp (ha : ∀ i, 0 < a i) : (yWidth a).DP (Y d) :=
   ⟨⟨diagWidth_width .., (posDefOn_diagWidth y_injective).mpr ha⟩, diagWidth_isDiag ..⟩
 
 lemma diag : (marks p).diag a w = yWidth a + zWidth p w := rfl
-
-lemma diag_tail {ta tw : ℚ} :
-    (marks p).tail ta tw =
-    yWidth (d := d) (fun _ => ta) + zWidth p (fun _ => tw) :=
-  diag p
 
 lemma refFrame_ok {x : HMat ℕ} :
     (refFrame p).OK x ↔ x.Width (marks p).refs := by

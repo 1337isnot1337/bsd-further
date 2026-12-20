@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.World
 public import OAI.NumberTheory.RankCircuits.EC.Model
@@ -34,8 +35,6 @@ lemma rho_inf (g) (P) : E.rho (.inf g) P = ‖E.auto g P‖ := rfl
 @[simp, mist_rule] lemma rho_neg (P) : E.rho w (-P) = E.rho w P := by
   cases w <;> simp [rho]
   split <;> rename_i h <;> rw [neg_eq_zero] at h <;> simp [h]
-
-lemma rho_sub_swap (P Q) : E.rho w (P-Q) = E.rho w (Q-P) := by rw [←rho_neg,neg_sub]
 
 @[mist_rule rhs] lemma rho_basic (P) :
     0 ≤ E.rho w P ∧ E.rho w P ≤ 1 ∧ (E.rho w P = 0 ↔ P = 0) := by

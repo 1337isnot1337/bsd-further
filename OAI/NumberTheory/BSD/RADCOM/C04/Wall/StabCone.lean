@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Shift
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Descend
@@ -30,10 +31,6 @@ theorem stage_add (r : Wall J) (A B : HMat ℕ) (n : ℕ) :
 theorem stage_succ (r : Wall J) (A : HMat ℕ) (n : ℕ) :
     stage r A (n+1) = stage r A n + r.wt := by
   unfold stage; rw [succ_nsmul, add_right_comm]
-
-theorem stage_add_nsmul (r : Wall J) (A : HMat ℕ) (k n : ℕ) :
-    stage r (stage r A k) n = stage r A (n+k) := by
-  simp [stage, add_nsmul, add_assoc]
 
 theorem shift (dc : D.Closed) (hr : D.Step r) (n : ℕ) : D.Shift D (n • r.wt) := by
   simpa only [Wall.wt_smul] using dc.shift (dc.step_nsmul hr n)

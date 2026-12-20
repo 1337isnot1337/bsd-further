@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Point
@@ -236,10 +237,6 @@ def evalHom (L : Line (T.prod Y)) :
     (L.sectionFam.pull (snd T Y)).Hom L.bundle.fam where
   app q := rowTarget L q
   natural _ _ _ := rfl
-
-lemma evalHom_val (L : Line (T.prod Y)) (q : FiberPt (T.prod Y) R)
-    (s : ((q.post (snd T Y)).fiber L).sects) :
-    ((evalHom L).app q s).val () () = (q.post (fst T Y)).y.comap s.val := rfl
 
 end Line
 

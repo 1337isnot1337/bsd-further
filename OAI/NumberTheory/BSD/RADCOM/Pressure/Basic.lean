@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Objective
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
@@ -162,18 +163,11 @@ lemma P_le_H (hp : p.Nonneg) (t : ℝ) : D.P p t ≤ D.H (-t) := by
   rw [← P_empty]
   exact h.P_le_of_loss (fun x _ ↦ by simp [hp.loss_nonneg]) t
 
-lemma H_le_P (hp : p.Nonneg) (t : ℝ) : D.H (p.mass - t) ≤ D.P p t := by
-  simpa only [P_empty, neg_sub, P_append, penalize_empty] using h.le_P_append .empty hp t
-
 variable {w : ℝ}
 
 lemma P_push_le (p : Pens ι L) (hw : 0 ≤ w) (a : L) (t : ℝ) :
     D.P (p.push w a) t ≤ D.P p t :=
   h.P_append_le p ((Pens.single_nonneg w a).mpr hw) t
-
-lemma le_P_push (p : Pens ι L) (hw : 0 ≤ w) (a : L) (t : ℝ) :
-    D.P p (t - w) ≤ D.P (p.push w a) t := by
-  simpa only [Pens.mass_single, Pens.push] using h.le_P_append p ((Pens.single_nonneg w a).mpr hw) t
 
 lemma P_push_change (p : Pens ι L) (hw : 0 ≤ w) (a b : L) (t : ℝ) :
     D.P (p.push w a) t - D.P (p.push w b) t ≤ w * gap a b := by
@@ -184,13 +178,6 @@ lemma P_push_change (p : Pens ι L) (hw : 0 ≤ w) (a b : L) (t : ℝ) :
 lemma P_push_mono (p : Pens ι L) (hw : 0 ≤ w) {a b : L} (hab : a ≤ b) (t : ℝ) :
     D.P (p.push w a) t ≤ D.P (p.push w b) t := by
   simpa [gap_of_le hab] using h.P_push_change p hw a b t
-
-lemma P_push_anti (p : Pens ι L) {v : ℝ} (hw : v ≤ w) (a : L) (t : ℝ) :
-    D.P (p.push w a) t ≤ D.P (p.push v a) t := by
-  refine h.P_anti (p := p.push v a) (q := p.push w a) ?_ rfl t
-  rintro (i|_)
-  · exact le_rfl
-  · exact hw
 
 end Compare
 
@@ -222,10 +209,6 @@ lemma P_restrict_le_iff (ne : ∃ x, D.Reg x ∧ r x) :
     (D.restrict r).P p t ≤ c ↔ ∀ x, D.Reg x → r x → D.pObj p t x ≤ c := by
   rw [(h.restrict ne).P_le_iff]
   exact forall_congr' fun _ ↦ and_imp
-
-lemma lt_P_restrict_iff (ne : ∃ x, D.Reg x ∧ r x) :
-    c < (D.restrict r).P p t ↔ ∃ x, D.Reg x ∧ r x ∧ c < D.pObj p t x := by
-  simp [← not_le, h.P_restrict_le_iff ne]
 
 end Restrict
 

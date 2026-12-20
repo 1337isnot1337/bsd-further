@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Smear
@@ -113,11 +114,7 @@ lemma compact_kernel (A : Amp G) : HasCompactSupport A.kernel := by
 /-- Amp of a test function against the default Haar. -/
 def test (φ : G → ℂ) : Amp G := ofDensity Measure.haar φ
 
-lemma smooth_test (φ : G → ℂ) : (test φ).Smooth := smooth_ofDensity _ _
-
 lemma has_test (c : Continuous φ) (k : HasCompactSupport φ) : (test φ).Has φ :=
   density_ofDensity _ c k
-
-lemma Smooth.test_kernel (h : A.Smooth) : test A.kernel = A := h.has.eq_ofDensity.symm
 
 end OAI.NumberTheory.RankCircuits.LT.Amp

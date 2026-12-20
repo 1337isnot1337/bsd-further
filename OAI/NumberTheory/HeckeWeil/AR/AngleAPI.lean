@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Arith
@@ -52,14 +53,6 @@ theorem defect_inf (x y : L) (ht : 0 ≤ t) :
     defect S x y t = gap (S x t ⊓ S y t) (S (x ⊓ y) t) := by
   rw [defect, gap, ← h.len _ ht, inf_eq_right.mpr
     (le_inf (h.mono inf_le_left _) (h.mono inf_le_right _))]
-
-theorem defect_sup (x y : L) (ht : 0 ≤ t) :
-    defect S x y t = gap (S (x ⊔ y) t) (S x t ⊔ S y t) := by
-  rw [defect, gap, inf_eq_right.mpr (sup_le (h.mono le_sup_left _) (h.mono le_sup_right _)),
-    h.len _ ht]
-  have hv := len_val (S x t) (S y t)
-  rw [h.len x ht, h.len y ht] at hv
-  linear_combination hv - t * len_val x y
 
 theorem defect_nonneg (x y : L) (ht : 0 ≤ t) : 0 ≤ defect S x y t := by
   rw [h.defect_inf _ _ ht]

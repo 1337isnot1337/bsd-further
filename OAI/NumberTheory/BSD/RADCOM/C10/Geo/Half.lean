@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Word
@@ -30,9 +31,6 @@ abbrev half {J : Type} [Fintype J] (f : J ↪ I) : Pins I :=
 
 def Half (P : Pins I) (f : P.J ↪ I) : Prop :=
   P.mat = (1/2 : ℝ) • (QMat.select f).adj
-
-theorem half_mat {J : Type} [Fintype J] (f : J ↪ I) :
-    (half f).mat = (1/2 : ℝ) • (QMat.select f).adj := rfl
 
 theorem half_half {J : Type} [Fintype J] (f : J ↪ I) :
     (half f).Half f := rfl

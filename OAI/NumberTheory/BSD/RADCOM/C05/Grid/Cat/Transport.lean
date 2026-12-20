@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Stack
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Equation
@@ -225,9 +226,6 @@ theorem Stable.tensorLeft [C.Rectangle] {U} (u : W.Stable D U) (w : W.Typed D)
     (X : C.Ob) [X.FlatCylinder] :
     (W.tensorLeft X).Stable D (fun F A => X.full * U F A) :=
   u.functor X.tensorLeft w
-
-theorem tensorRight_eq_map (W : Grid T C) (X : C.Ob) : W.tensorRight X = W.map X.tensorRight :=
-  rfl
 
 theorem Cuts.tensorRight (c : W.Cuts D) (X : C.Ob) [Fact X.Flat] :
     (W.tensorRight X).Cuts D := c.map X.tensorRight

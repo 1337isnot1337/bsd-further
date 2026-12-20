@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Routes
@@ -108,14 +109,6 @@ lemma mapG_ballG (f : K →+* L) {x : GL2 (B K r)} :
   · simp only [ballG_none, Subgroup.mem_bot]
     exact map_eq_one_iff _ (GL2.map_injective _ (map_isometry _ f).injective)
   · simp only [ballG_some, GL.mem_integral, GL.invdet_map, map_a, map_b, map_c, map_d, map_int]
-
-lemma ballG_iff {x : GL2 (B K r)} :
-    x ∈ ballG K r ↔ ∀ v : Spot K r, v.readG x ∈ v.ballG := by
-  cases r
-  · simp only [ballG_none, Spot.ballG_none, Subgroup.mem_bot]
-    exact ⟨by rintro rfl; simp, fun h => ext_readG (by simp [h])⟩
-  simp only [ballG_some, Spot.ballG_some, GL.mem_integral, GL.invdet_map, map_a, map_b,
-    map_c, map_d, int_iff, forall_and]
 
 end B
 

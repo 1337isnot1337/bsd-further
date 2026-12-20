@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Desk
 public import OAI.NumberTheory.RankCircuits.LT.Match.Beam
@@ -31,14 +32,6 @@ lemma ray_post {v} (e : w.under t.i = v) (g) :
 
 def shine : Parcel F →⋆ₐ[ℂ] Parcel E :=
   pushHom (ray t w) (continuous_ray t w)
-
-lemma shine_post {v} (e : w.under t.i = v) (A : Amp (GL2 v.F)) :
-    shine t w (A.push v.place.postG) =
-      (A.push (Spot.mapG t.i e)).push w.place.postG := by
-  rw [shine, pushHom_apply,
-      push_push _ v.place.continuous_postG (continuous_ray t w),
-      push_push _ (Spot.continuous_mapG t.i e) w.place.continuous_postG]
-  exact congrArg (fun f => A.push f) (funext (ray_post t w e))
 
 lemma shine_root (A) : (shine t w A).Local {w.place} :=
   (A.within_univ.push _).mono (by rintro _ ⟨g,_,rfl⟩; exact (beam_ray t w g).root)

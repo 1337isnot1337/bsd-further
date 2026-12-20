@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.CanonCode
@@ -59,11 +60,6 @@ def actual (L : Line M) : Line PathSpace :=
 def gen (L : Line M) (q : ℤ) : Fin q.toNat → (PathSpace).Fn :=
   ((testEval (path a w) L q.toNat).map (param P).comap *
     (P.frame (pathVB a w L q)).map (snd M _).comap) ()
-
-lemma actual_pull {L : Line M} {q} (h : IsTwist L q) (r) :
-    (actual P a w L).pull (atPoint (tor r)) =
-      (torLine (pathT a w r)).pull P.y := by
-  rw [← family_path_at a w h]; rfl
 
 lemma gen_spec [PathFacts] {L : Line M} {q} (h : IsTwist L q) (hq : 0 < q) :
     (∀ i, gen P a w L q i ∈ (actual P a w L).sects) ∧

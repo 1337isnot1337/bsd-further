@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.TrayProducts
@@ -47,10 +48,6 @@ lemma Preserving.tintEq (h : e.Preserving) : e.spr.trans A.tint = A₁.tint :=
 lemma Preserving.inkEq (h : e.Preserving) : e.ind.trans A.ink = A₁.ink :=
   Function.Embedding.ext h.ink
 
-lemma Preserving.colored_eq (h : e.Preserving) : e.colored = A₁ := by
-  rw [colored, h.tintEq, h.inkEq]
-  rfl
-
 end AtomEmb
 
 namespace Kit
@@ -60,10 +57,6 @@ variable {e₁ : AtomEmb f₁ A₁ A} {e₂ : AtomEmb f₂ A₂ A}
 lemma panelRest_full (h : e₁.Full) : s.panelRest e₁ = 1 := by
   rw [panelRest, offRange_empty h.spr, offRange_empty h.ind, plateOn, trayOn,
     Finset.ten_empty, Finset.ten_empty, mul_one]
-
-lemma boardRest_full (t : I ↪ ℕ) (h : e₁.Full) :
-    s.boardRest t e₁ = s.ancOn t (offRange f₁) := by
-  rw [boardRest, s.panelRest_full h, mul_one]
 
 variable [s.PlugLaw]
 
@@ -267,13 +260,6 @@ lemma panelMap_split (e : AtomEmb g A B) (h : AuxSplit e₁ e₂)
     s.panelMap e =
       s.panelMap (e₁.trans e) * s.panelMap (e₂.trans e) :=
   s.panelRetag_split (e.spr.trans B.tint) (e.ind.trans B.ink) h p₁ p₂
-
-lemma boardMap_split (t t') (e : AtomEmb g A B)
-    (ha : Split f₁ f₂) (h : AuxSplit e₁ e₂)
-    (p₁ : e₁.Preserving) (p₂ : e₂.Preserving) :
-    s.boardMap t t' e =
-      s.boardMap (f₁.trans t) t' (e₁.trans e) * s.boardMap (f₂.trans t) t' (e₂.trans e) :=
-  s.boardRetag_split t (g.trans t') (e.spr.trans B.tint) (e.ind.trans B.ink) ha h p₁ p₂
 
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.C10

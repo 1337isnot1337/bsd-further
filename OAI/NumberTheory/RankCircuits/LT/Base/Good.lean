@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Signal
 public import OAI.NumberTheory.RankCircuits.XL.North.Chill
@@ -72,9 +73,6 @@ lemma pi_mass : v.mass v.pi = (v.size : ℝ)⁻¹ := by
 
 lemma one_lt_size : 1 < v.size :=
   one_lt_pow₀ p.prop.one_lt v.deg_pos.ne'
-
-lemma p_le_size : p.val ≤ v.size :=
-  le_self_pow₀ p.prop.one_lt.le v.deg_pos.ne'
 
 end Spot
 

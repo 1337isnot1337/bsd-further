@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.RowHt
 
@@ -126,9 +127,6 @@ theorem commonPrice_neg : commonPrice (fun i => -F i) = commonPrice F := by
   apply le_antisymm (le F)
   simpa using le (fun i => -F i)
 
-theorem rowPrice_neg (A : Matrix ι κ K) : rowPrice (-A) = rowPrice A :=
-  commonPrice_neg (fun (_:Unit) => A)
-
 omit [NumberField K] [Finite ι] [Finite κ] in
 theorem commonPrice_const (α : Type*) [Nonempty α] (A : Matrix ι κ K) :
     commonPrice (fun (_:α) => A) = rowPrice A := by
@@ -138,9 +136,6 @@ theorem rowPrice_zero : rowPrice (0 : Matrix ι κ K) = 0 :=
   le_antisymm (integral_zero.rowPrice_le.trans_eq rowHt_zero) (rowPrice_nonneg _)
 
 end
-
-theorem rowPrice_one [DecidableEq ι] : rowPrice (1 : Matrix ι ι K) = 0 :=
-  le_antisymm (integral_one.rowPrice_le.trans_eq rowHt_one) (rowPrice_nonneg _)
 
 variable [Fintype κ] [Finite ρ]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Defs
@@ -74,9 +75,6 @@ variable {S} {T : Stage s Ω a}
 def Ext.shift (e : Ext S T) : Ext (S.shift z hz) (T.shift z hz) :=
   ⟨e.geo.shift z hz, e.amp⟩
 
-theorem Ext.shift_lift (e : Ext S T) (U : S.Tpl) :
-    (e.shift z hz).lift U = e.lift U := rfl
-
 end
 
 section
@@ -106,25 +104,14 @@ theorem reprobe_dist (U V : S.Tpl) :
     (S.reprobe L).dist Z U V = S.dist (Z.push L) U V := by
   rw [dist, dist, reprobe_ρ, reprobe_ρ]
 
-theorem reprobe_W (x : QCol D') (p : Pens ι S.Tpl) (t : ℝ) :
-    (S.reprobe L).W Z x p t = S.W (Z.push L) (L * x) p t := by
-  simp only [W, reprobe_cov, reprobe_B, QMat.mul_assoc]; rfl
-
 theorem reprobe_F (x : QCol D') (U : S.Tpl) (t r : ℝ) :
     (S.reprobe L).F Z x U t r = S.F (Z.push L) (L * x) U t r := by
   simp only [F, reprobe_cov, reprobe_B, QMat.mul_assoc]; rfl
-
-theorem reprobe_h (x : QCol D') (U : S.Tpl) :
-    (S.reprobe L).h Z x U = S.h (Z.push L) (L * x) U := by
-  simp only [h, reprobe_cov, reprobe_B, QMat.mul_assoc]; rfl
 
 variable {S} {T : Stage s Ω a}
 
 def Ext.reprobe (e : Ext S T) : Ext (S.reprobe L) (T.reprobe L) :=
   ⟨e.geo.reprobe L, e.amp⟩
-
-theorem Ext.reprobe_lift (e : Ext S T) (U : S.Tpl) :
-    (e.reprobe L).lift U = e.lift U := rfl
 
 end
 

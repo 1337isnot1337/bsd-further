@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Tile
 public import OAI.NumberTheory.BSD.RADCOM.C03.StageRef
@@ -106,9 +107,6 @@ def act (σ : ι ≃ κ) (g : ι → (A ⟶ᵍ B)) (d : Dye S A ι) : Dye S B κ
   hue v := Tile.act σ g (d.hue v)
   rare := d.rare.mono fun v h => by simp [h]
 
-lemma hue_act (σ : ι ≃ κ) (g : ι → (A ⟶ᵍ B)) (d : Dye S A ι) (v) :
-    (act σ g d).hue v = Tile.act σ g (d.hue v) := rfl
-
 lemma act_seq (σ : ι ≃ κ) (g : ι → (A ⟶ᵍ B)) (e : κ ≃ τ) (f : κ → (B ⟶ᵍ C))
     (d : Dye S A ι) :
     act e f (act σ g d) = act (σ.trans e) (fun i => g i ≫ᵍ f (σ i)) d :=
@@ -125,9 +123,6 @@ variable (z : A ▣ B ⟶ᵍ C)
 def tensor (d : Dye S A ι) (e : Dye S B κ) : Dye S C (ι × κ) where
   hue v := Tile.tensor z (d.hue v) (e.hue v)
   rare := (d.rare.and e.rare).mono fun v h => by simp [h.1,h.2]
-
-lemma hue_tensor (d : Dye S A ι) (e : Dye S B κ) (v) :
-    (tensor z d e).hue v = Tile.tensor z (d.hue v) (e.hue v) := rfl
 
 @[simp] lemma tensor_zero : tensor z (0 : Dye S A ι) (0 : Dye S B κ) = 0 :=
   Dye.ext (funext fun _ => Tile.tensor_zero _)

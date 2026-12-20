@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Fintype.BigOperators
@@ -205,13 +206,6 @@ lemma len_mask (s : Set ι) [DecidablePred (· ∈ s)] :
     len (b.mask s) = ∑ i, if i ∈ s then len (b.block i) else 0 := by
   rw [(b.split_mask _).len_eq]
   simp [block_inf_mask, apply_ite len]
-
-lemma mask_inf_split {A : L} (h : b.Split A) (s : Set ι) :
-    b.mask s ⊓ A = ⨆ i ∈ s, b.block i ⊓ A := by
-  classical
-  rw [mask_eq_glue, ← h, glue_inf, h]
-  unfold glue
-  exact iSup_congr fun i => by by_cases i ∈ s <;> simp [*]
 
 variable {κ : Type*} [Fintype κ]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Panel
@@ -21,9 +22,6 @@ theorem cue_prod {S T : z.Shape} {x : z.Ore S} {y : z.Ore T} (h : z.Cue x) (g : 
   rintro (i|j)
   · exact h i
   · exact g j
-
-theorem cue_pi {I : Type} [Fintype I] {S : I → z.Shape} {x : ∀ i, z.Ore (S i)}
-    (h : ∀ i, z.Cue (x i)) : z.Cue (Bundle.pi x) := fun _ => h _ _
 
 /-- The actual mask demo. -/
 abbrev sample (k : z.U) : z.Demo z.shard :=

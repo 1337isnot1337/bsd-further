@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Cold
@@ -194,10 +195,6 @@ lemma gun_eq_yaw (k) : K.gun T k = K.yaw T k * K.mast T k :=
 lemma retag_tuned [PlaceAPI] (j) : K.helm.Tuned ((K.retag j).gun T) := by
   rw [← K.retag_helm j]
   exact ((K.retag j).trio T).gun
-
-lemma retag_roll [PlaceAPI] (j) {m} (x : HP z.Spect (HFin m)) (k) :
-    (K.retag j).roll T x k = K.helm.move ((K.retag j).gun T) x k := by
-  rw [roll,K.retag_helm]
 
 end Pas.Deck
 

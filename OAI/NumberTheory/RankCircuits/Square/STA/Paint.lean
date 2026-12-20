@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.STA.Slot
@@ -103,11 +104,6 @@ theorem home_spec_br (hs : z.Live s) (hp : z.Has p)
     (ha : z.CheapB A) (hf : z.FliesB s p m n A) :
     (z.home s m).Spec (z.home s n) p (z.br s A) (z.brY s p m n A) :=
   z.slot_spec_br (M := .const m) (N := .const n) hs hp 0 0 hm hn ha hf
-
-theorem home_spec_change (hs : z.Live s) (hp : z.Has p)
-    {m n : Mode} (hm : z.Valid m) (hn : z.Valid n) (h : z.Sub s p m n) :
-    (z.home s m).Spec (z.home s n) p (Hom.id _) (z.changeY s p m n) :=
-  z.slot_spec_change (M := .const m) (N := .const n) hs hp 0 0 hm hn h
 
 theorem home_spec_res (hs : z.Live s) (ht : t ≤ s) (hp : z.Has p)
     {m : Mode} (hm : z.Valid m) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Arrow.Home
 
@@ -66,10 +67,5 @@ theorem beat_bank (k M) :
     change ((z.tower v).byMap (z.tower v) (Knobs.block fun _ => z.strut v M)).Links _ _
     rw [Hom.byMap_many]
     exact h.many_maps Chorus
-
-theorem beat_eval (k) (i : Chorus) :
-    (Hom.eval (fun _ => z.box v) i).Links (z.beat v .big k) (z.boxBeat v k) := by
-  rw [beat_big]; unfold Hom.Links
-  ext; simp
 
 end OAI.NumberTheory.EllipticRank.Casting.Playhouse

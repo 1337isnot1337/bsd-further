@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.MixedBasic
 public import OAI.NumberTheory.BSD.RADCOM.C13.MarkerWidth
@@ -157,8 +158,6 @@ theorem width_tail (ta tw) : (M.tail ta tw).Width M.markers := M.width_diag ..
 
 theorem width_diag_all (a w) : (M.diag a w).Width M.all :=
   (M.width_diag a w).mono M.markers_subset_all
-
-theorem width_tail_all (ta tw) : (M.tail ta tw).Width M.all := M.width_diag_all ..
 
 @[simp] theorem tail_zero : M.tail 0 0 = 0 := M.diag_zero
 

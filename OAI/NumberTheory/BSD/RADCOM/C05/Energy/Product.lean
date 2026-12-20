@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Perturb
@@ -272,12 +273,6 @@ lemma s_charge_central (h : ∀ i, (d i).EFin) (a : ι → ℝ) :
     ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by rw [(h i).s_shift, smul_eq_mul, smul_eq_mul]; ring
 
-lemma opt_charge_central (h : ∀ i, (d i).EFin) (a : ι → ℝ) :
-    ((wprod w d).charge (central a) 1).opt = translate a (wprod w d).opt := by
-  rw [charge_central]
-  refine get_ext fun i => ?_
-  rw [get_opt_wprod w fun i => (h i).shift _, (h i).opt_shift, get_translate, get_opt_wprod w h]
-
 lemma pair_opt_central (h : ∀ i, (d i).EFin) (a : ι → ℝ) :
     pair (wprod w d).opt (central a) = (wprod w d).fd (central a) := by
   rw [pair_central, fd_central w fun i => (h i).toEBase]
@@ -346,9 +341,6 @@ lemma energy_grade :
     (d.grade c).energy = ∑ i, (d.layerD c i).energy := by
   simpa only [EReal.coe_one, one_mul] using!
     energy_wprod (fun _ => ⟨1, one_pos⟩) (h.eBase_layerD hc)
-
-lemma small_grade_iff : (d.grade c).Small ↔ ∀ i, (d.layerD c i).Small :=
-  small_wprod_iff _ (h.eBase_layerD hc)
 
 variable (g : (d.grade c).Small)
 include g

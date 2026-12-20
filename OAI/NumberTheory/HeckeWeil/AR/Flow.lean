@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Sun
@@ -172,13 +173,6 @@ lemma dist_flow_self (x : X) (ht : 0 ≤ t) :
   simpa [abs_of_nonneg ht] using dist_flow_time D x ht le_rfl
 
 lemma flow_ray (x : X) : IsRay (flow D x) := isRay_of_dist fun _ _ => dist_flow_time D x
-
-lemma dist_flow_chord (x : X) (hs : 0 ≤ s) (hst : s ≤ t) :
-    dist (flow D x s) (chord x (D t) (fraction s t)) ≤ s / t * size x := by
-  rw [← (flow_ray D x).chord_fraction hs hst, flow_time_zero,
-    ← fraction_eq hs hst]
-  exact (dist_chord_tip ..).trans
-    (mul_le_mul_of_nonneg_left (dist_flow_apply ..) (fraction s t).property.1)
 
 lemma IsRay.eq_flow (hp : IsRay p) {C : ℝ}
     (h : ∀ᶠ t in atTop, dist (p t) (D t) ≤ C) (hs : 0 ≤ s) :

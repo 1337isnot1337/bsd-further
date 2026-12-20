@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Sharp
@@ -21,9 +22,6 @@ include p
 
 theorem localIso_iff (f) : w.LocalIso (F.c.arr f) ↔ v.LocalIso f := by
   simp only [Place.LocalIso, ← p.redArr, F.c.iso_arr_iffT]
-
-theorem localEpi_iff (f) : w.LocalEpi (F.c.arr f) ↔ v.LocalEpi f := by
-  simp only [Place.LocalEpi, ← p.redArr, F.c.epi_arr_iffT]
 
 theorem sharp_iff (on : f :ₒ A ⟶ B) :
     w.Sharp (F.c.ob A) (F.c.ob B) (F.c.arr f) lo hi ↔ v.Sharp A B f lo hi := by

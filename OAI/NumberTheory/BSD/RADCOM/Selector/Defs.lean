@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Ring.Pi
 public import Mathlib.Algebra.Notation.Indicator
@@ -143,8 +144,6 @@ def pi (R α : Type*) [Ring R] : Selector (α → R) α where
   event_inter s t := by
     funext a
     by_cases h : a ∈ s <;> by_cases h' : a ∈ t <;> simp [h, h']
-
-theorem pi_event (s : Set α) : pi R α s = s.indicator 1 := rfl
 
 variable {F : Type*} [FunLike F (α → R) S] [RingHomClass F (α → R) S]
   (φ : F)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Shadow
@@ -204,18 +205,6 @@ lemma EBase.small_iff_int (h : d.EBase) (hd : d.Feasible) :
     have hf : d.EFin := ⟨h, hs⟩
     exact ⟨hf.int_H _, hf.int_put _⟩
   · exact fun hi => small_of_le (h.energy_le_integral hd (hi.1.add hi.2))
-
-lemma EBase.small_of_dom (h : d.EBase) (hd : d.Feasible) {a : SLaw} (ha : a.Square)
-    (hc : ∀ t, d.H t ≤ a.call t) (hp : ∀ t, d.put t ≤ a.put t) : d.Small := by
-  rw [h.small_iff_int hd]
-  constructor
-  · exact (ha.int_call _).mono' hd.continuous_H.aestronglyMeasurable (.of_forall fun t => by
-      rw [Real.norm_of_nonneg (h.H_nonneg hd t)]
-      exact hc t)
-  · exact (ha.int_put_neg _).mono'
-      ((hd.continuous_put.comp continuous_neg).aestronglyMeasurable) (.of_forall fun t => by
-        rw [Real.norm_of_nonneg (put_nonneg hd h.top (-t))]
-        exact hp _)
 
 namespace EFin
 

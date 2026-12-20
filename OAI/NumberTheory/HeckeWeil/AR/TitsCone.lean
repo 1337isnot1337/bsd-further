@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Rayed
@@ -121,11 +122,6 @@ instance : Cone (Tits X) where
 
 /-- Canonical solar map to the original space. -/
 def evalOne (a : Tits X) : X := a 1
-
-lemma evalOne_dil (a : Tits X) (t : ℝ) : evalOne (dil t a) = a t := by
-  rcases le_total t 0 with ht | ht
-  · rw [dil_nonpos ht, a.nonpos ht]; rfl
-  · rw [evalOne, dil_apply ht, mul_one]
 
 lemma isSolar_evalOne : IsSolar (evalOne : Tits X → X) where
   size a := a.size_eq.symm

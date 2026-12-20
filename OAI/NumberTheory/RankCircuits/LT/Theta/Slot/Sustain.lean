@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Pulse
 public import OAI.NumberTheory.RankCircuits.LT.Base.Scale
@@ -69,16 +70,6 @@ lemma scale_integral (u : (t.J v)ˣ) (f : t.J v → ℂ) :
     (∫ x, f x ∂(t.breath v)) =
       v.mass (t.q v u.val) * ∫ x, f (u.val * x) ∂(t.breath v) := by
   simpa using t.scale_setIntegral v u Set.univ f
-
-lemma scale_integrable (u : (t.J v)ˣ) {f : t.J v → ℂ}
-    (hf : Integrable f (t.breath v)) :
-    Integrable (fun x => f (u.val*x)) (t.breath v) := by
-  have hm : MeasurableEmbedding (u.val * ·) :=
-    (Homeomorph.smul (α:=t.J v) u).measurableEmbedding
-  rw [t.scale v u,integrable_smul_measure
-    (ENNReal.ofReal_pos.mpr (t.mass_unit v u)).ne' ENNReal.ofReal_ne_top,
-    hm.integrable_map_iff] at hf
-  exact hf
 
 end Duet
 end Theta

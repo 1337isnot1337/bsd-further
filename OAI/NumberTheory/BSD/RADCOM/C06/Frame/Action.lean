@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Ren.Defs
@@ -197,17 +198,6 @@ lemma recopy_pen (F : Frame T C) (σ : Equiv.Perm ℕ) (p) :
   ext u
   rw [mem_pen_dom, Pen.mem_ren_dom, mem_pen_dom, ok_recopy]
   exact (and_iff_right_of_imp Ok.width).symm
-
-lemma sample_recopy [C.Length] (F : Frame T C) (hm : Set.MapsTo (Pos.recopy σ) Ω Ω')
-    (hm' : Set.MapsTo (Pos.recopy σ.symm) Ω' Ω) :
-    (F.recopy σ).sample Ω = (F.sample Ω').recopy σ := by
-  refine Sample.ext fun u => ?_
-  rw [Sample.v_recopy]
-  by_cases hu : Good Ω u
-  · rw [v_sample _ hu, v_sample _ (hu.recopy hm)]
-    rfl
-  · rw [supported_sample _ _ hu,
-        supported_sample _ _ (mt (good_recopy hm hm').mp hu)]
 
 lemma Tame.recopy [C.Length] (h : F.Tame Ω') (hm : Set.MapsTo (Pos.recopy σ) Ω Ω') :
     (F.recopy σ).Tame Ω := by

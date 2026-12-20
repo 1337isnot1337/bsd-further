@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Root
@@ -35,13 +36,6 @@ theorem cyl_sup (i : I ↪ J) (U V : r.Tpl I Y) :
 theorem cyl_inf [s.N.FlatRects] (i : I ↪ J) (U V : r.Tpl I Y) :
     r.cyl i (U ⊓ V) = r.cyl i U ⊓ r.cyl i V := by
   rwₒ [cyl, Term.lift_inf, Term.amp_inf, Term.map_inf_of_mono]; rfl
-
-theorem cyl_finset_sup (i : I ↪ J) {α : Type*} (a : Finset α) (U : α → r.Tpl I Y) :
-    r.cyl i (a.sup U) = a.sup (fun k => r.cyl i (U k)) := by
-  classical
-  induction a using Finset.induction with
-  | empty => simp
-  | insert _ _ _ ih => rw [sup_insert, sup_insert, cyl_sup, ih]
 
 theorem cyl_finset_inf [s.N.FlatRects] (i : I ↪ J) {α : Type*}
     (a : Finset α) (U : α → r.Tpl I Y) :

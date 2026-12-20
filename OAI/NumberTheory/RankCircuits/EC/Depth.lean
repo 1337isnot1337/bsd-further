@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Postage
 
@@ -99,11 +100,6 @@ lemma pool_exp (hp : P ∈ J.full) (ne : P ≠ 0) {v} (f : J.Fair v) :
   have h := (J.fair_iff v).mp f
   simp only [pool,h,ite_true]
   mist only [h,J.depth_exp hp ne v,f.coin]
-
-lemma pool_small (hp : P ∈ J.full) (ne : P ≠ 0) {v} (h : 0 < J.pool P v) :
-    E.rho (J.world v) P < 1 := by
-  rw [J.pool_exp hp ne (J.fair_of_pool h),exp_lt_one_iff,neg_lt_zero]
-  exact h
 
 def Tempered (A : ℝ) (P : Pt) : Prop :=
   ∃ d : Divisor J.K, 0 ≤ d ∧ d.deg ≤ A ∧

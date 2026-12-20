@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Average
@@ -56,11 +57,6 @@ lemma density_haar [MeasurableSpace G] [BorelSpace G]
     (haar G).Density μ (fun _ => 1) := by
   rw [avg_haar.unique (avg_prob μ)]
   exact density_ofDensity μ continuous_const (.of_compactSpace _)
-
-lemma haar_apply [MeasurableSpace G] [BorelSpace G]
-    (μ : Measure G) [μ.IsMulLeftInvariant] [IsProbabilityMeasure μ] (hf : Continuous f) :
-    haar G f = ∫ x, f x ∂μ := by
-  simpa using (density_haar μ).eval hf
 
 lemma bound_haar : (haar G).Bound 1 Set.univ := by
   let : MeasurableSpace G := borel G

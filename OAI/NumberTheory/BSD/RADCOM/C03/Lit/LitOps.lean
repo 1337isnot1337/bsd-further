@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.TwistOps
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Transfer
@@ -95,11 +96,6 @@ lemma realizes_shift (hd : d.Over g) (he : e.Over g) (hx : Realizes g (e-d) x) :
 
 lemma realizes (hx : Realizes g d x) : W.Isom 1 (L.line d) (L.map (num x)) := by
   simpa using L.realizes_shift Bill.over_zero hx.over (by simpa)
-
-lemma iso_line (hd : d.Over g) (he : e.Over g) (h : d.deg = e.deg) :
-    ∃ f, W.Isom (L.line d) (L.line e) f := by
-  obtain ⟨x,hx⟩ := exists_realizes (he.sub hd) (by simp [h])
-  exact ⟨_,L.realizes_shift hd he hx⟩
 
 lemma all_integral (L : W.Lit ⊤) (ha : A.Global ⊤) (hp : Pays d (entries A)) :
     W.Integral (L.obj X) (L.line d * L.obj Y) (L.map A) :=

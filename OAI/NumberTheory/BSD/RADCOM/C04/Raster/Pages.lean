@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Signature
@@ -137,8 +138,6 @@ def target (hr : r.Valid) (m : ℕ) : s.Pages :=
 
 lemma target_valid (hr : r.Valid) (m n) : (s.target hr m n).Valid :=
   ⟨s.targetShape_valid hr m n⟩
-
-lemma target_span (hr : r.Valid) (m n i) : (s.target hr m n).span i = r.a i := rfl
 
 lemma target_rho (hr : r.Valid) (m n) :
     (s.target hr m n).rho = s.p.scale * r.b * ∏ i, r.a i :=

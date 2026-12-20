@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Defs
@@ -204,9 +205,6 @@ lemma ofSES_eval (hu : U ≤ X.full) :
 @[simp] lemma ofSES_obj (hx : P X) :
     (ofSES P d h hn).obj X = d X := h.eval_full hx
 
-lemma ofSES_eval_eq (U : C.Cut) :
-    ofSES P d h hn U = AdditiveOn.eval d U := rfl
-
 end LocLen
 
 namespace Charge
@@ -235,9 +233,6 @@ lemma ofSES_eval {U : C.Cut} {X : C.Ob} (hu : U ≤ X.full) :
 
 @[simp] lemma ofSES_obj (X : C.Ob) : (ofSES d h).obj X = d X :=
   (globalAdditiveOn d h).eval_full trivial
-
-lemma ofSES_mono (hn : ∀ X, 0 ≤ d X) : Monotone (ofSES d h).eval := fun _ _ =>
-  (globalAdditiveOn d h).eval_mono (fun X _ => hn X) (fun _ => trivial)
 
 end Charge
 end OAI.NumberTheory.BSD.RADCOM.Sheet

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Freeze.Reel
 public import OAI.NumberTheory.RankCircuits.Freeze.Render
@@ -63,10 +64,6 @@ def vertical (u : Pad J → J.K) := render (threadTone J) R.vAct u
 theorem woven_mul [Fintype L] (u v : Web J → J.K) :
     R.woven (u*v) = R.woven u * R.woven v :=
   render_mul (web_perfect J) u v
-
-theorem woven_wave (z : Web J) :
-    R.woven (fun x => webTone J x z) = pm J.K (R.ago z) :=
-  render_wave (web_perfect J) _ _ (fun _ => rfl)
 
 theorem woven_h (u : Pad J → J.K) :
     R.woven (fun x => u (x 0)) = R.horizontal u :=

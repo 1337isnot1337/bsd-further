@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Atlas
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Cech
@@ -88,11 +89,6 @@ lemma basic_sum (h : BasicCover T) (k : BasicCover S) :
   refine ⟨inferInstance, ?_, (Refines.inl T S).covers h.covers⟩
   rintro (i|j); exact h.basic i; exact k.basic j
 
-lemma atlas_sum (h : Atlas T) (k : Atlas S) :
-    Atlas (Sum.elim T S) := by
-  refine ⟨basic_sum h.toBasicCover k.toBasicCover, ?_⟩
-  rintro (i|j); exact h.affine i; exact k.affine j
-
 variable {n m : ℕ}
 
 def meet (T : ι → X.Sub) (w : Word ι n) : X.Sub where
@@ -117,9 +113,6 @@ lemma meet_anti (T : ι → X.Sub) {v : Word ι m} {w : Word ι n}
 lemma Refines.meet_le {g : κ → ι} (h : Refines S T g) (w : Word κ n) :
     meet S w ≤ meet T (g ∘ w) :=
   le_meet fun j => (Cech.meet_le S w j).trans (h _)
-
-lemma meet_comp (T : ι → X.Sub) (g : κ → ι) (w : Word κ n) :
-    meet T (g ∘ w) = meet (T ∘ g) w := rfl
 
 lemma meet_pre (f : Y' ⟶ X.base φ) (w : Word ι n) :
     meet (pre T f) w = ((meet T w).base φ).pull f := rfl

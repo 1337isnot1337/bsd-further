@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Fin.Tuple.Basic
@@ -412,11 +413,6 @@ def partner (j x : ℕ) : ℕ := x ^^^ 2 ^ j
 @[simp] theorem partner_partner (j x : ℕ) : partner j (partner j x) = x :=
   Nat.xor_xor_cancel_right x (2 ^ j)
 
-theorem partner_ne (j x : ℕ) : partner j x ≠ x := by
-  intro heq
-  have h := congrArg (fun y ↦ x ^^^ y) heq
-  simp [partner] at h
-
 /-- A comparator partner is a valid position in the same power-of-two array. -/
 theorem partner_lt {b j x : ℕ} (hx : x < 2 ^ b) (hj : j < b) : partner j x < 2 ^ b :=
   Nat.xor_lt_two_pow hx (Nat.pow_lt_pow_right (by decide) hj)
@@ -696,17 +692,5 @@ theorem logbook_succ (x : Wires b α) (i : Fin (layers b).length) :
   simp only [logbook, Fin.val_succ, Fin.val_castSucc,
     List.take_succ_eq_append_getElem i.isLt, List.foldl_append]
   rfl
-
-theorem eq_logbook_iff (x : Wires b α) (w : Fin ((layers b).length + 1) → Wires b α) :
-    w = logbook x ↔ w 0 = x ∧
-      ∀ i : Fin (layers b).length, w i.succ = advance (w i.castSucc) ((layers b).get i) := by
-  constructor
-  · rintro rfl
-    exact ⟨logbook_first x, logbook_succ x⟩
-  · rintro ⟨h₀,h⟩
-    funext j
-    induction j using Fin.induction with
-    | zero => simp [h₀]
-    | succ i ih => rw [h,logbook_succ,ih]
 
 end OAI.NumberTheory.Transcendence.Batcher

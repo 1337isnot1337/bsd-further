@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.WeakIwa
@@ -31,10 +32,6 @@ lemma level_iff {P : GL2 (Ade K) → Prop} :
 lemma level_mono {P Q : GL2 (Ade K) → Prop}
     (h : level K P) (m : ∀ h, P h → Q h) : level K Q :=
   level_iff.mpr <| (level_iff.mp h).mono fun x hx e => m x (hx e)
-
-lemma level_and {P Q : GL2 (Ade K) → Prop}
-    (h : level K P) (k : level K Q) : level K (fun x => P x ∧ Q x) :=
-  level_iff.mpr <| ((level_iff.mp h).and (level_iff.mp k)).mono fun _ p e => ⟨p.1 e,p.2 e⟩
 
 variable {D : Amp (GL2 (Ade K))}
 

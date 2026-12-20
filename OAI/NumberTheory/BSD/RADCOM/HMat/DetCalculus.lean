@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Smooth
 public import OAI.NumberTheory.BSD.RADCOM.HMat.LDLDet
@@ -188,16 +189,6 @@ theorem lipschitzOnWith_detP (C : HMat ι) :
   intro A hA B hB
   rw [Real.dist_eq, abs_sub_le_iff]
   exact ⟨h A B hA, by rw [dist_comm]; exact h B A hB⟩
-
-theorem locallyLipschitz_detP : LocallyLipschitz (detP (ι := ι)) := by
-  intro A
-  refine ⟨_, _, ?_, lipschitzOnWith_detP (A + 1)⟩
-  apply Metric.mem_nhds_iff.mpr
-  refine ⟨1, zero_lt_one, fun B hB => ?_⟩
-  rw [Metric.mem_ball, dist_eq_norm] at hB
-  change B ≤ A + 1
-  rw [add_comm, ← sub_le_iff_le_add]
-  exact (B - A).le_norm_smul_one.trans (smul_le_of_le_one_left zero_le_one hB.le)
 
 end HMat
 end OAI.NumberTheory.BSD.RADCOM

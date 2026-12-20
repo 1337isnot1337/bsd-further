@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelDefs
@@ -80,9 +81,6 @@ lemma stairs_mono : Monotone (B.stairs P) := fun _ _ h => Finset.sup_mono h
 
 lemma stairs_le (s) : B.stairs P s ≤ P :=
   Finset.sup_le (fun _ _ => B.layer_le P _)
-
-lemma stairs_le_profile (s) : B.stairs P s ≤ B.profile :=
-  Finset.sup_le (fun x _ => B.layer_le_profile P x.2.2)
 
 lemma layer_le_stairs {x : Icc 0 B.h} {s : Finset (Icc 0 B.h)} (h : x ∈ s) :
     B.layer P x ≤ B.stairs P s :=
@@ -211,16 +209,6 @@ lemma hypo_piece (P : Profile G) {M : Set (Z G)} (hm : MeasurableSet M) :
   by_cases h : x.1 ∈ M
   · rw [and_iff_left h, P.piece_apply_of_mem hm h]
   · rw [P.piece_apply_of_notMem h]
-    simp [h]
-
-lemma hypo_step {M : Set (Z G)} (hm : MeasurableSet M)
-    (hb : Bornology.IsBounded M) {x : ℝ} (hx : 0 ≤ x) :
-    (step M x).hypo = M ×ˢ Ico 0 x := by
-  ext p
-  simp only [mem_hypo, mem_prod, mem_Ico]
-  by_cases h : p.1 ∈ M
-  · rw [and_iff_right h, step_apply_of_mem hm hb hx h]
-  · rw [step_apply_of_notMem h]
     simp [h]
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Q
 
@@ -134,10 +135,6 @@ theorem act_eq (s : β.Subst R S) : s.act = (s.mat ()).toLin' := rfl
 
 @[simp] theorem ofLinear_act (s : β.Subst R S) : ofLinear β s.act = s :=
   Subst.ext (funext fun _ => LinearMap.toMatrix'_toLin' _)
-
-theorem ext_act {s t : β.Subst R S} (h : ∀ x, s.act x = t.act x) : s = t := by
-  have : s.act = t.act := LinearMap.ext h
-  rw [← ofLinear_act s, ← ofLinear_act t, this]
 
 theorem bilin_pull (s : β.Subst R S) (g : β.Form R) (x y : S → ℝ) :
     (s.pull g).bilin x y = g.bilin (s.act x) (s.act y) :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.BaseBrief
 public import OAI.NumberTheory.RankCircuits.Leaf.Pairing
@@ -93,10 +94,6 @@ theorem wide_scale : wideBudget.q = QS 50000000 := lists.scale
 
 abbrev Briefly {I : Obj} (x : I) := Brief normalBudget x
 abbrev Broad {I : Obj} (x : I) := Brief wideBudget x
-
-theorem briefly_info {I : Obj} (h : Briefly I) [HFinite I]
-    (s : (QS 20000000).Mod (info I)) (x : I) : Briefly x :=
-  Brief.small h s x
 
 theorem broad_info {I : Obj} (h : Broad I) [HFinite I]
     (s : (QS 50000000).Mod (info I)) (x : I) : Broad x :=

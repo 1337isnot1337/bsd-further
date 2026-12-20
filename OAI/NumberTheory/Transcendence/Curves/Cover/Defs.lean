@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.AffineSol
@@ -166,10 +167,6 @@ def res {ι : k →+* M} (p : A.Pt ι) : Sol ι L.R :=
 
 theorem eval_isUnit {ι : k →+* M} (p : A.Pt ι) :
     IsUnit (L.d.eval₂ ι (A.z p)) := L.eval_isUnit (A.res p)
-
-theorem z_notMem_poles {ι : k →+* ℂ} (p : A.Pt ι) :
-    A.z p ∉ L.poles ι :=
-  mt (L.mem_poles ..).mp (A.eval_isUnit p).ne_zero
 
 @[fun_prop] theorem continuous_z [TopologicalSpace M] (ι : k →+* M) :
     Continuous (A.z (ι := ι)) := Sol.continuous_apply _

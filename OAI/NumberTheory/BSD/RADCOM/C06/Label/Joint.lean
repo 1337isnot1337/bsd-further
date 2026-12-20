@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Extension
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
@@ -253,11 +254,6 @@ lemma commutes_pair {N : Label R γ} (h : L.Commutes M)
 
 lemma map_fst_pair (h : L.Commutes M) : (L.pair M).map Prod.fst = L := fst_pair h
 lemma map_snd_pair (h : L.Commutes M) : (L.pair M).map Prod.snd = M := snd_pair h
-
-lemma map_swap_pair (h : L.Commutes M) :
-    (L.pair M).map Prod.swap = M.pair L :=
-  (pair_eq ((map_map _ measurable_fst measurable_swap).trans (snd_pair h))
-    ((map_map _ measurable_snd measurable_swap).trans (fst_pair h))).symm
 
 lemma map_prodMap_pair {δ : Type*} [MeasurableSpace δ]
     (h : L.Commutes M) {f : α → γ} {g : β → δ} (hf : Measurable f) (hg : Measurable g) :

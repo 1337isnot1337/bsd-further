@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Mirror
@@ -207,18 +208,10 @@ lemma prod_commute (A : Amp G) (B : Amp H) :
   show (x,1)*(1,y)=(1,y)*(x,1)
   simp
 
-lemma prod_one_one : (1 : Amp G).prod (1 : Amp H) = 1 :=
-  point_prod_point 1 1
-
 lemma prod_mul (A D : Amp G) (B E : Amp H) :
     (A*D).prod (B*E) = A.prod B * D.prod E := by
   rw [prod_eq_mul,push_mul _ _ (cont_inl (G := G) (H := H)),push_mul _ _ (cont_inr (G := G) (H := H)),prod_eq_mul,prod_eq_mul,
     mul_assoc, (prod_commute D B).left_comm, ← mul_assoc]
-
-lemma prod_star (A : Amp G) (B : Amp H) :
-    (star A).prod (star B) = star (A.prod B) := by
-  rw [prod_eq_mul,(prod_commute ..).eq,push_star _ (cont_inl (G := G) (H := H)),push_star _ (cont_inr (G := G) (H := H)),
-    prod_eq_mul,star_mul]
 
 end product
 
@@ -240,11 +233,6 @@ lemma mass_smul (c : ℂ) (A : Amp X) : (c • A).mass = c*A.mass := rfl
 
 lemma mass_push (A : Amp X) {p : X → Y} (hp : Continuous p) :
     (A.push p).mass = A.mass := A.push_apply hp continuous_const
-
-lemma mass_weigh (A : Amp X) (hf : Continuous f) :
-    (A.weigh f).mass = A f := by
-  rw [mass,weigh_apply _ hf continuous_const]
-  simp only [mul_one]
 
 lemma mass_mirror (A : Amp X) : A.mirror.mass = star A.mass := by
   rw [mass,mirror_apply _ continuous_const]; simp only [star_one, mass]

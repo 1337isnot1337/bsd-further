@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -48,9 +49,6 @@ def «seal» (he : Eps ε) : Marker z.main (QS 30000) where
   cheap := F.daub_cost d q j he
   atSlot := F.mark d q (d.number j) ε
   eq_ver h := F.torch.mast_hom h (F.word_load d q _ _ he)
-
-lemma seal_eq (he : Eps ε) :
-    (F.seal d q j he).atSlot = F.mark d q (d.number j) ε := rfl
 
 lemma main_seal (k : d.Run) (he : Eps ε) (q' : Strip) :
     (F.seal d q (some k) he).atSlot = F.mark d q' (k.val + 1) ε :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Defs
@@ -35,9 +36,6 @@ def centered (g : HMat D) (q : Space D) : Space D :=
 def wind (a : ℝ) (g Y : HMat D) (p : Pair D) : Pair D :=
   (a⁻¹ • (Y.mat * (g.mat * p.1)), a⁻¹ * Y.quad (g.mat * p.1))
 
-
-lemma raw_centered (g : HMat D) (q : Space D) : raw g (centered g q) = q := by
-  simp [raw, centered]
 
 lemma centered_raw (g : HMat D) (q : Space D) : centered g (raw g q) = q := by
   simp [raw, centered]

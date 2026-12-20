@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Space
 
@@ -63,9 +64,6 @@ def around (x : X R) : pt R ⟶ X.base (algebraMap A R) where
       exact g.commutes (a ())
     rw [mapOne, ← h, map_thenMap]
     rfl
-
-theorem around_apply (x : X R) {S : LR R} (o : pt R S) :
-    around x o = X.mapOne (R.up S) x := rfl
 
 section Local
 

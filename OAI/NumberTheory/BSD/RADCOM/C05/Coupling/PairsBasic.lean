@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
 
@@ -55,10 +56,6 @@ theorem axes_mono : Monotone p.axes :=
 theorem axisSet_succ (c n) :
     p.axisSet c (n+1) = insert (p.axis c n) (p.axisSet c n) := by
   simp [axisSet, Finset.range_add_one]
-
-theorem axes_succ (n) :
-    p.axes (n+1) = insert (p.axis false n) (insert (p.axis true n) (p.axes n)) := by
-  rw [axes, axes, axisSet_succ, axisSet_succ, Finset.insert_union, Finset.union_insert]
 
 theorem range_axis_fin (c n) :
     Set.range (fun i : Fin n => p.axis c i) = ↑(p.axisSet c n) :=
@@ -137,9 +134,6 @@ theorem disjoint_axes_pad (n) : Disjoint (p.axes n) p.pad := by
   obtain ⟨_, _, _, rfl⟩ := mem_axes_iff.mp hi
   exact hp.axis_notMem_pad _ _
 
-theorem disjoint_axisSet_pad (c n) : Disjoint (p.axisSet c n) p.pad :=
-  (hp.disjoint_axes_pad n).mono_left (p.axisSet_subset_axes ..)
-
 theorem card_axisSet (c n) : (p.axisSet c n).card = n := by
   rw [axisSet, Finset.card_image_of_injective _ (hp.axis_injective _), Finset.card_range]
 
@@ -191,9 +185,6 @@ theorem entries_pairing (n) (F : QField) : (p.pairing n).EntriesIn F :=
 theorem on_form (n) : (p.form n).On (p.axes n) :=
   (p.on_pairing n).add (p.on_pairing n).adj
 
-theorem entries_form (n) (F : QField) : (p.form n).EntriesIn F :=
-  (p.entries_pairing n F).add (p.entries_pairing n F).adj
-
 variable {p}
 
 namespace Valid
@@ -209,14 +200,6 @@ theorem kind_of_pairing_ne (hn : p.pairing n i j ≠ 0) :
     k i = false ∧ k j = true :=
   ⟨hp.mono_axisSet _ _ (p.rows_pairing n hn),
    hp.mono_axisSet _ _ (p.cols_pairing n hn)⟩
-
-theorem form_apply_of_same (n) (h : k i = k j) : p.form n i j = 0 := by
-  have h₀ : ∀ a b, k a = k b → p.pairing n a b = 0 := by
-    intro a b hab
-    by_contra ne
-    obtain ⟨ha, hb⟩ := hp.kind_of_pairing_ne ne
-    simp [ha, hb] at hab
-  rw [mat_form, QMat.add_apply, QMat.adj_apply, h₀ _ _ h, h₀ _ _ h.symm, star_zero, add_zero]
 
 /-! ## Products of projections and pairing -/
 
@@ -265,19 +248,10 @@ theorem proj_mul_form (c) (h : m ≤ n) :
   · rw [hp.proj_mul_pairing h, hp.proj_mul_adj_pairing_eq_zero, add_zero]; rfl
   · rw [hp.proj_mul_pairing_eq_zero, hp.proj_mul_adj_pairing h, zero_add]; rfl
 
-theorem form_mul_adj_proj (c) (h : m ≤ n) :
-    (p.form n).mat * (p.proj c m).adj = (p.proj (!c) m).adj := by
-  rw [← hp.proj_mul_form _ h, QMat.adj_mul, HMat.adj_mat]
-
 theorem pairing_mul_adj (n) :
     p.pairing n * (p.pairing n).adj = QMat.diagId (p.axisSet false n) := by
   rw [pairing, QMat.adj_mul, QMat.adj_adj, QMat.mul_assoc,
     ← QMat.mul_assoc (p.proj true n), hp.proj_mul_adj, QMat.one_mul, hp.adj_mul_proj]
-
-theorem adj_mul_pairing (n) :
-    (p.pairing n).adj * p.pairing n = QMat.diagId (p.axisSet true n) := by
-  rw [pairing, QMat.adj_mul, QMat.adj_adj, QMat.mul_assoc,
-    ← QMat.mul_assoc (p.proj false n), hp.proj_mul_adj, QMat.one_mul, hp.adj_mul_proj]
 
 theorem diagId_axes (n) :
     QMat.diagId (p.axes n) = QMat.diagId (p.axisSet false n) + QMat.diagId (p.axisSet true n) :=
@@ -315,11 +289,6 @@ theorem form_mul_form (h : m ≤ n) :
   rw [mat_form, pairing, QMat.add_mul, QMat.adj_mul, QMat.adj_adj,
     QMat.mul_assoc, QMat.mul_assoc, hp.proj_mul_form _ h, hp.proj_mul_form _ h,
     Bool.not_true, Bool.not_false, hp.adj_mul_proj, hp.adj_mul_proj, hp.diagId_axes]
-
-theorem form_apply_axis (n c) (h : i < n) (j) :
-    p.form n (p.axis c i) j = if p.axis (!c) i = j then 1 else 0 := by
-  let a : Fin n := ⟨i,h⟩
-  rw [← p.proj_mul_apply c n _ a j, hp.proj_mul_form _ le_rfl, proj_apply]
 
 theorem pairing_apply_axis (n) (h : i < n) (j) :
     p.pairing n (p.axis false i) j = if p.axis true i = j then 1 else 0 := by

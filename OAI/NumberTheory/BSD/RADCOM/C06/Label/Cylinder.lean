@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Stable
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Post
@@ -118,11 +119,6 @@ lemma const_tensorRight (X Y : C.Ob) (x : α) :
 lemma law_tensorLeft (Y : C.Ob) :
     (L.tensorLeft Y).law = ENNReal.ofReal Y.rk • L.law :=
   law_smul_of_rr _ (fun s ↦ by simp [rr_event, Arr.len_mul])
-
-lemma ae_tensorLeft (Y : C.Ob) :
-    ae (L.tensorLeft Y).law ≤ ae L.law := by
-  rw [tensorLeft_eq_post]
-  exact (L.law_post_ac (Ob.continuous_whiskerEndLeft _ _)).ae_le
 
 lemma map_tensorLeft [Nonempty β] (Y : C.Ob) {f : α → β} (hf : Measurable f) :
     (L.tensorLeft Y).map f = (L.map f).tensorLeft Y := by

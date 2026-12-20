@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Draw
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Blade
@@ -31,12 +32,6 @@ def thumb (P : E.Point KB) (d : ℝ) : IMat p.dim p.dim :=
 
 lemma thumb_none (P d) : (p.thumb i none P d).row = p.finger i P d :=
   p.slice_none (readsOnly_axisTest (Finset.mem_singleton_self i) d) _ _
-
-lemma Valid.thumb_row [JetRowThm] {p : Page T E ι} (hp : p.Valid)
-    {P} (hP : P ∈ E.rational T.K) (d) :
-    (p.thumb i q P d).row = p.finger i P d :=
-  hp.slice_pick q (lower_axisTest ..) (readsOnly_axisTest (Finset.mem_singleton_self i) d)
-    (fun _ => hP) 0
 
 variable {κ : Type} [Fintype κ] [DecidableEq κ]
 variable (P : κ → E.Point KB) (d : κ → ℝ)

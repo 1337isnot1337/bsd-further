@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Pair
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Low
@@ -132,9 +133,6 @@ theorem Valid.sum_mass {t : Test C J} (ht : t.Valid) (π) :
     ∑ r, t.mass π r = t.Z.rk := by
   rw [Z_eq, ht.good.rk_total π]
   simpa [sum_weight] using t.sum_mass_prod π (fun _ _ => 1)
-
-theorem Valid.rk_Z_pos {t : Test C J} (ht : t.Valid) (hl : t.Live) : 0 < t.Z.rk :=
-  ht.good.rk_total_pos hl
 
 end
 

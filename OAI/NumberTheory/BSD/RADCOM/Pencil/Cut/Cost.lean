@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.CostDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.MonoBin
@@ -23,11 +24,6 @@ lemma Reg.put_post_le (x : W.Reg A U) (t) :
     (W.slope (W.post A U)).put t ≤ (W.slope A).put t := by
   rw [x.slope_post, slope, ← x.bundle.fullOn.seg]
   exact x.leftSeg.put_mono x.rightSeg t
-
-lemma Reg.call_pre_le (x : W.Reg A U) (t) :
-    (W.slope (W.pre A U)).call t ≤ (W.slope A).call t := by
-  rw [x.slope_pre, slope, ← x.bundle.fullOn.seg]
-  exact x.leftSeg.call_mono x.rightSeg t
 
 lemma Bundle.d_le_call_zero (a : W.Bundle A) :
     W.d A ≤ (W.slope A).call 0 := by

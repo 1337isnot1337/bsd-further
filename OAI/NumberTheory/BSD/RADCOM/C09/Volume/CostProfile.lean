@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Cost
@@ -41,15 +42,6 @@ lemma v_aug_eq_raw [Fintype ι] (p : ι → Packet) (k : ι → ℝ) (t : ℝ) :
       S.raw ((B.profile G).aug (fun i => (p i).profile G))
         (vaug (k + B.fee + fun i => (p i).comass) (t + ∑ i, (p i).mass)) := by
   rw [v_eq_raw, Edges.profile_aug, Edges.fee_aug, ← vaug_add, add_assoc]
-
-lemma v_add_pay_le [Finite ι] (A : Edges ι Packet) (k : ι → ℝ) :
-    S.v (B + A) (k - A.fee) ≤ S.v B k := by
-  rw [v_eq_raw, Edges.fee_add, add_comm B.fee, ← add_assoc, sub_add_cancel, v_eq_raw]
-  apply Basic.raw_le (B.profile_lsc _) ((B+A).profile_lsc _)
-  rw [Edges.profile_add]
-  intro i j
-  rw [Edges.add_apply]
-  exact le_self_add
 
 end Sky
 end OAI.NumberTheory.BSD.RADCOM.C09

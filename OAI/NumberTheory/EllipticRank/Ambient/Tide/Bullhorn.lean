@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Mayday
@@ -37,10 +38,6 @@ abbrev bull : Voice F.Sock where
   cast_code v := by funext i; apply F.spool_ext; intro a; rw [wind_spool,F.record_replay]
 
 abbrev music (a : P.Path) : F.bull.Band →+ F.Line := Pi.evalAddMonoidHom _ a
-
-lemma music_code (u a) :
-    F.music a (F.bull.code u) = F.replay (fun i => F.spool a (u i)) :=
-  rfl
 
 open Real
 lemma audible {f : Flyer P.toScenery} {k : P.U}

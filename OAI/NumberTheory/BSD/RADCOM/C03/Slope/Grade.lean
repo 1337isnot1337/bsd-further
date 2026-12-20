@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Telesc
@@ -209,15 +210,6 @@ lemma grade_shift (d : Deg L ℝ) (t : ℝ) (c : FChain L) :
     refine Finset.sum_congr rfl fun i _ => ?_
     simp [len_Icc]
     ring
-
-lemma Good.H_le_grade (h : d.Good) (r : d.ChainReg c) (t : ℝ) :
-    d.H t ≤ (d.grade c).H t := by
-  rw [h.H_le_iff]
-  intro x hx
-  apply le_trans _ ((h.grade r).score_le_H t (h.grade_reg r hx))
-  have := (h.shift (-t)).le_grade (c := c) ⟨r.lo, r.hi⟩ hx
-  rw [grade_shift] at this
-  simpa only [score, sub_eq_add_neg, deg_shift, neg_mul] using this
 
 end Scalar
 

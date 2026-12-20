@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Zone
 
@@ -21,10 +22,6 @@ lemma bill_compl (S : Zone r) : Sᶜ.bill = Bill.atRP r - S.bill := by
 lemma weight_val (S T : Zone r) :
     (S ⊓ T).weight + (S ⊔ T).weight = S.weight + T.weight := by
   simp only [weight, bill_inf, bill_sup, ← Bill.deg_add, inf_add_sup]
-
-lemma weight_sup_disjoint (h : Disjoint S T) :
-    (S ⊔ T).weight = S.weight + T.weight := by
-  simp only [weight, bill_sup_disjoint h, Bill.deg_add]
 
 lemma weight_compl (S : Zone r) : Sᶜ.weight = 1 - S.weight := by
   simp only [weight, bill_compl, Bill.deg_sub, Bill.deg_atRP]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Tor
@@ -193,17 +194,9 @@ lemma torpt_sub (x y : Γ) :
     torpt (x-y) = torpt x - torpt y :=
   map_sub torptAddHom x y
 
-lemma torpt_nsmul (n : ℕ) (x : Γ) :
-    torpt (n • x) = n • torpt x :=
-  map_nsmul torptAddHom n x
-
 lemma torpt_zsmul (n : ℤ) (x : Γ) :
     torpt (n • x) = n • torpt x :=
   map_zsmul torptAddHom n x
-
-lemma torpt_sum {ι : Type*} (s : Finset ι) (a : ι → Γ) :
-    torpt (∑ i ∈ s, a i) = ∑ i ∈ s, torpt (a i) :=
-  map_sum torptAddHom a s
 
 @[simp] lemma torspt_zero : torspt (I := I) 0 = 0 :=
   map_zero (torsptAddHom I)

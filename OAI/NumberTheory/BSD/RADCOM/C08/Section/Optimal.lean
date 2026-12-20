@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Scaling
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
@@ -193,11 +194,6 @@ omit [W.Metric] in
 lemma code_lo_Icc (t : ℝ) : Φ.Code A (((W.D A).restrict (· ∈ Icc a b)).lo t) := by
   simpa using ha.code_PLo_Icc hb hab Pens.empty_nonneg (by simp) (-t)
 
-lemma tr_lo_Icc (z : Z G) (t : ℝ) :
-    Φ.tr A (((W.D A).restrict (· ∈ Icc a b)).lo t) z =
-      ((W.D A).restrict (· ∈ Icc (Φ.tr A a z) (Φ.tr A b z))).lo (z.R * t) := by
-  simpa [Φ.trPens_empty] using ha.tr_PLo_Icc hb hab Pens.empty_nonneg (by simp) z (-t)
-
 end
 
 omit [W.Metric] in
@@ -205,20 +201,10 @@ lemma code_hi_le (hb : Φ.Code A b) (t : ℝ) :
     Φ.Code A (((W.D A).restrict (· ≤ b)).hi t) := by
   simpa using hb.code_PHi_le Pens.empty_nonneg (by simp) (-t)
 
-lemma tr_hi_le (hb : Φ.Code A b) (z : Z G) (t : ℝ) :
-    Φ.tr A (((W.D A).restrict (· ≤ b)).hi t) z =
-      ((W.D A).restrict (· ≤ Φ.tr A b z)).hi (z.R * t) := by
-  simpa [Φ.trPens_empty] using hb.tr_PHi_le Pens.empty_nonneg (by simp) z (-t)
-
 omit [W.Metric] in
 lemma code_lo_le (hb : Φ.Code A b) (t : ℝ) :
     Φ.Code A (((W.D A).restrict (· ≤ b)).lo t) := by
   simpa using hb.code_PLo_le Pens.empty_nonneg (by simp) (-t)
-
-lemma tr_lo_le (hb : Φ.Code A b) (z : Z G) (t : ℝ) :
-    Φ.tr A (((W.D A).restrict (· ≤ b)).lo t) z =
-      ((W.D A).restrict (· ≤ Φ.tr A b z)).lo (z.R * t) := by
-  simpa [Φ.trPens_empty] using hb.tr_PLo_le Pens.empty_nonneg (by simp) z (-t)
 
 end Code
 end CoreAction

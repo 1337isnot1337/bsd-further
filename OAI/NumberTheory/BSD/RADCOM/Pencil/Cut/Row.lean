@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Koszul
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Stack.Defs
@@ -106,10 +107,6 @@ lemma homOn_row (hD : D ⊆ F.dom ∩ (F.shift d).dom) (hs : s ∈ T.H d) (ht : 
     on hu := (h.on hu).neg
     natural hu hv hr := by rw [Arr.comp_neg, Arr.neg_comp, h.natural hu hv hr] }
   exact h'.copair (hf.homOn_map hD hs)
-
-lemma hom_row (hs : s ∈ T.H d) (ht : t ∈ T.H d) :
-    (F.plus F).Hom (F.shift d) (fun u => F.rowMap u (u+d) s t) :=
-  hf.homOn_row (fun _ hu => ⟨hu.1.1, hu.2⟩) hs ht
 
 end Act
 

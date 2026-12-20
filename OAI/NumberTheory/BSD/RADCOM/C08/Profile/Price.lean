@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.PriceDefs
@@ -134,10 +135,6 @@ lemma layerable : Layerable k.Regular where
       exact mul_le_mul_of_nonneg_left (P.le_height _) hc.le
     · rw [rt_apply, ← hxz, mul_inv_cancel_right, scale_apply_of_nonneg _ hc.le]
       exact (div_lt_iff₀' hc).mp hx
-
-lemma exhaust_regular {P : Profile G} (h : P.Lsc) :
-    ∃ s, Exhausts s P ∧ ∀ n, k.Regular (s n) :=
-  k.layerable.exhaust h
 
 lemma dense_regular : Dense {P : Profile G | k.Regular P} :=
   k.layerable.dense.mono fun _ h => h.1

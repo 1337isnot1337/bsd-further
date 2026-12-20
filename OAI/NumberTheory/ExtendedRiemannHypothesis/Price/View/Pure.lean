@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
@@ -158,8 +159,5 @@ theorem pure_eq [CommMonoidWithZero K] [DecidableEq Y] (hs : W.Separates)
 end OAI.NumberTheory.ExtendedRiemannHypothesis.View
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Layout
-
-theorem pure_view_iff {S X K : Type} [CommMonoid K] [Finite X] (L : Layout S X) (T : X → K) :
-    L.view.Pure T ↔ L.Pure T := Iff.rfl
 
 end OAI.NumberTheory.Transcendence.Tensor.Layout

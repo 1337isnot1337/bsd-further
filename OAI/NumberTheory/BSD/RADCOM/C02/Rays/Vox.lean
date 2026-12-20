@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Drops
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Recode
@@ -119,12 +120,6 @@ lemma bound_wire [Finite α] {s : ℝ} (h : |s| ≤ c) : (wire p α s).Bound c :
 lemma Bound.tensor {y : Line p β} (h : x.Bound c) (g : y.Bound c) :
     (x.tensor y).Bound c :=
   (h.preimage Prod.fst).prod (g.preimage Prod.snd)
-
-lemma bound_many {x : σ → Line p α} (h : ∀ i, (x i).Bound c) :
-    (many x).Bound c := by
-  intro t z hz
-  obtain ⟨i,hi⟩ := Set.mem_iUnion.mp (Layout.supp_pi (fun i => (x i t).loc) hz)
-  exact h i t z hi
 
 lemma Bound.copies (h : x.Bound c) : (copies σ x).Bound c := by
   intro t z hz

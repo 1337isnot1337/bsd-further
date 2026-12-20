@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Single
 public import OAI.NumberTheory.HeckeWeil.EN.Split
@@ -121,11 +122,6 @@ lemma tag_prod (hf : Uniform f) {w : B () → β} (hw : Uniform w) :
   · intro a; exact Prod.ext (hg _) (hk _)
   · rw [Gate.act_trans, Gate.act_prod, act_tag G g hg, act_tag G k hk, Gate.act_inter,
       tensor_anchor, tensor_zero]
-
-lemma len_tag (hf : Uniform f) : len (tag G A f) = log (Nat.card α) := by
-  obtain ⟨_, g, hg⟩ := coords hf
-  rw [← g.len_act, act_tag G g hg, len_tensor, len_zero, add_zero, len_anchor, Geo.rate_eq,
-    Reg.rate_single, mul_one]
 
 lemma size_sq_tag (hf : Uniform f) : size (tag G A f) ^ 2 = log (Nat.card α) := by
   obtain ⟨_, g, hg⟩ := coords hf

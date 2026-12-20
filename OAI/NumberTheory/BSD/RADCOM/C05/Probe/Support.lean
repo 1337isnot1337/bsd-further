@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Border
@@ -81,24 +82,6 @@ theorem Fits.col_read (hp : P.Fits k) {i : Bool} {x} (hx : k.Pin P.axes i x) :
     · rw [col_apply_of_ne _ h]
       exact (hx.graded.eq_zero (by rw [hp]; exact Ne.symm h)).symm
   rw [(P.col_rows ..).eq_zero ha, hx.rows.eq_zero ha]
-
-theorem Fits.frame_real (hp : P.Fits k) (hq : Q.Fits k)
-    {M} (hM : k.Cross P.axes Q.axes M) :
-    P.frame Q (fun i => Matrix.of fun a b =>
-      (M (P.axis i a) (Q.axis i b)).re) = M := by
-  apply QMat.ext; intro a b
-  by_cases ha : a ∈ P.axes
-  · by_cases hb : b ∈ Q.axes
-    · obtain ⟨i,x,rfl⟩ := (P.mem_axes _).mp ha
-      obtain ⟨j,y,rfl⟩ := (Q.mem_axes _).mp hb
-      by_cases h : i = j
-      · subst j
-        rw [frame_apply, Matrix.of_apply]
-        exact coe_re_of_real (hM.graded.mem ..)
-      · rw [frame_apply_of_ne _ _ _ h]
-        exact (hM.graded.eq_zero (by rw [hp, hq]; exact h)).symm
-    rw [(P.frame_cols ..).eq_zero hb, hM.cols.eq_zero hb]
-  rw [(P.frame_rows ..).eq_zero ha, hM.rows.eq_zero ha]
 
 theorem exists_fits (v : Dims kindBlocks) (pool : Set ℕ)
     (hinf : ∀ i, {a ∈ pool | k a = i}.Infinite) :

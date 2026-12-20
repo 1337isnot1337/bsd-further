@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Mask
@@ -144,10 +145,6 @@ theorem push_onSet (M : QMat κ ι) : (A.onSet s).push M = A.push (M.colsOn s) :
 theorem onSet_sq (M : QMat ι κ) : M.sq.onSet t = (M.colsOn t).sq := by
   apply ext
   rw [mat_onSet, mat_sq, mat_sq, QMat.rowsOn_mul, QMat.colsOn_mul, QMat.adj_colsOn]
-
-theorem onSet_cov (M : QMat ι κ) : M.cov.onSet s = (M.rowsOn s).cov := by
-  apply ext
-  rw [mat_onSet, mat_cov, mat_cov, QMat.rowsOn_mul, QMat.colsOn_mul, QMat.adj_rowsOn]
 
 theorem quad_onSet (x : QCol ι) : (A.onSet s).quad x = A.quad (x.rowsOn s) :=
   congrArg tr (pull_onSet s A x)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Shadow
@@ -193,13 +194,6 @@ lemma tendsto_s_charges
   rw [(h.charges f ha).s_eq_size]
   exact (((h.tendsto_opt_charges ha hb hg ht).size.pow 2).div_const 2).congr'
     (hb.mono (fun j hj => (h.charges _ hj).s_eq_size.symm))
-
-lemma s_charges_gap (f : ι → F L) (ha : ∀ i, 0 ≤ a i) :
-    d.s + (∑ i, pair (f i) d.opt * a i) + dist (d.charges f a).opt d.opt ^ 2 / 2
-      ≤ (d.charges f a).s :=
-  h.compare_opt (h.charges f ha) (fun _ => id)
-    (g := fun x => ∑ i, pair (f i) x * a i)
-    (by fun_prop) (fun _ hx => (h.adm hx).fd_charges f a |>.ge)
 
 /-- Upper bound by the affine prediction at `opt` plus a quadratic term. -/
 lemma s_charge_upper (u : F L) {r : ℝ} (hr : 0 ≤ r) :

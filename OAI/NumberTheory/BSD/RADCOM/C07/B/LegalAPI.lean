@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Legal
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Const
@@ -58,10 +59,6 @@ lemma Legal.level (h : q.Legal B p A) {i} (hi : i ∈ q.s) {t} (ht : t ∈ B.cc)
     q.price.level t < cap (A.diagonal i) (A.diagonal (p.j i)) t :=
   h i hi t ht
 
-lemma Legal.level_left (h : q.Legal B p A) {i} (hi : i ∈ q.s) :
-    q.price.level B.lo < harm (B.nuLo * A.diagonal i) (A.diagonal (p.j i)) :=
-  h i hi _ (Set.left_mem_Icc.mpr B.lo_lt_hi.le)
-
 end Test
 
 lemma Atom.Valid.pdOpen_legal {v : Atom} (hv : v.Valid B p.s) (hp : p.Valid s s) :
@@ -91,10 +88,6 @@ lemma Legal.mem_tail (h : e.Legal B p A) (ha : A.DP s) : A ∈ e.tail s B p :=
 
 lemma tail_mono (h : e.vars ⊆ f.vars) : f.tail s B p ⊆ e.tail s B p :=
   Pen.dpHull_mono fun _ _ hf v hv => hf v (h hv)
-
-lemma tail_subset_var {v : Atom} (h : v ∈ e.vars) :
-    e.tail s B p ⊆ tail (.var v) s B p :=
-  tail_mono (by simpa)
 
 @[simp] lemma legal_var {v : Atom} : Legal (.var v) B p A ↔ v.Legal B p A := by
   simp [Legal]
@@ -135,9 +128,6 @@ lemma tail_sup_right : tail (.sup e f) s B p ⊆ f.tail s B p :=
 
 lemma tail_inf_left : tail (.inf e f) s B p ⊆ e.tail s B p :=
   tail_mono Set.subset_union_left
-
-lemma tail_inf_right : tail (.inf e f) s B p ⊆ f.tail s B p :=
-  tail_mono Set.subset_union_right
 
 end Event
 

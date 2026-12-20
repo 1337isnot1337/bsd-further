@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Neutral
@@ -110,9 +111,6 @@ lemma Valid.r_c (h : Y.Valid) (hs : Batch S) (hu : u ∈ (Y.c S).dom) :
     W.r ((Y.c S).obj u) = Y.J S u := by
   rw [← c_ep_r]
   exact ((h.valid_c.fine hs).ep_r_eq hu).symm
-
-lemma Valid.ep_d_c (h : Y.Valid) (hs : Batch S) : (Y.c S).ep W.d = 0 :=
-  (h.valid_c.fine hs).sound_true.eq_zero_ep W.additiveOn_d fun _ _ => (Y.neutral ..).eq
 
 namespace Good
 variable (h : Y.Good)

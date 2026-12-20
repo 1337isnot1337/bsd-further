@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Defs
@@ -119,8 +120,6 @@ def Ext.shift (e : Ext G H) : Ext (G.shift z hz) (H.shift z hz) where
   __ := e
   X_eq := e.base_eq _
 
-theorem Ext.shift_pe (e : Ext G H) : (e.shift z hz).pe = e.pe := rfl
-
 end Shift
 
 section Reprobe
@@ -156,8 +155,6 @@ def Ext.reprobe (e : Ext G H) : Ext (G.reprobe L) (H.reprobe L) where
   B_eq := by
     change QMat.select e.pe.anc * (H.B * L) = G.B * L
     rw [← QMat.mul_assoc, e.B_eq]
-
-theorem Ext.reprobe_pe (e : Ext G H) : (e.reprobe L).pe = e.pe := rfl
 
 end Reprobe
 end OAI.NumberTheory.BSD.RADCOM.C10.Geo

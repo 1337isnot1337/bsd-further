@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Strong
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
@@ -50,13 +51,6 @@ theorem exists_rf [F.c.Full] (Y : (V.R P).Ob)
   obtain ⟨T, ht, e, f⟩ := F.c.exists_table ((V.rack P).valid Y) x hx
   obtain ⟨X, rfl⟩ := (W.rack P).exists_ob (RFTransport.reflect F ht (by rw [f]; exact V.isRF Y))
   exact ⟨X, congrFun e, (V.rack P).table_injective ((F.rf_rf P X).trans f)⟩
-
-theorem rf_inj [F.c.Faithful] {X Y : (W.R P).Ob}
-    (h : ∀ i, (W.vertex P i).ob X = (W.vertex P i).ob Y)
-    (e : (F.rf P).ob X = (F.rf P).ob Y) : X = Y :=
-  (W.rack P).table_injective (F.c.table_inj
-    ((W.rack P).valid X) ((W.rack P).valid Y) (funext h)
-    ((F.rf_rf P X).symm.trans ((congrArg V.rf e).trans (F.rf_rf P Y))))
 
 variable [F.c.Full]
 

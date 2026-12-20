@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.RadSize
@@ -51,10 +52,6 @@ theorem widen_inj : (z.widen s t).Injective := by
   intro i x y e
   have l := congrArg (z.res s t).apply e
   simpa only [←Hom.comp_apply, z.res_widen hs ht, Hom.id_apply] using l
-
-theorem widen_range : (z.widen s t).range = ((z.rad s).slice t.a t.b).range := by
-  rw [←z.widen_res hs ht, ←Hom.image_top ((z.widen s t).comp _), Hom.image_comp,
-      Hom.image_top, (z.res_surj hs ht.le).range, Hom.image_top]
 
 /-- Naturality with endomorphisms commuting with the radial projections.
 Use with vertical, branch, etc. -/

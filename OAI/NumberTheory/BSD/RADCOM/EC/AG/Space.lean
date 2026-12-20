@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Algebra.Pi
@@ -185,9 +186,6 @@ lemma base_base (X : Space A) (φ : A →+* B) (ψ : B →+* C) :
 
 def Hom.base (f : X ⟶ Y) (φ : A →+* B) : X.base φ ⟶ Y.base φ :=
   ⟨fun {R} => @Hom.app _ _ X Y f (R.restrict φ), fun g => f.natural (g.restrict φ)⟩
-
-lemma Hom.base_apply (f : X ⟶ Y) (φ : A →+* B) {R} (x : X.base φ R) :
-    f.base φ x = f (R := R.restrict φ) x := rfl
 
 def baseIso (e : X ≅ Y) (φ : A →+* B) : X.base φ ≅ Y.base φ where
   hom := e.hom.base φ

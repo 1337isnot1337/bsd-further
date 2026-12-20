@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Code.Columns
 
@@ -104,26 +105,6 @@ theorem via_bot_le [C.Length] [C.Complete] {S : Set T} (hS : S.Finite) {Z : C.Cu
   rw [via, tests_bot]
   apply h.ker_le
   exact fun v hv h0 ↦ hz v hv (fun w t ht ↦ h0 w ⟨t, ht⟩)
-
-theorem epi_evs [Finite J] (e : J → T)
-    (he : ∀ w (x : J → K), ∃ v ∈ D w, ∀ j, v (e j) = x j) :
-    (s.evs e).Epi := by
-  classical
-  choose v hv hδ using fun j w ↦ he w (fun k ↦ if k = j then 1 else 0)
-  choose g hg using fun j ↦ h.generate _ (hv j)
-  rw [h.evs_eq]
-  refine (h.iso_returns e).epi.comp (epi_of_right_inv (g := cdesc g) ?_) (by simp)
-  apply cinc_ext; intro j
-  apply cproj_ext; intro k
-  rw [comp_assoc (s.raws ρ e), cdesc_cinc, h.raws_gen e (hg j), one_comp, cproj_col,
-    cproj_cinc]
-  have hz : (fun w ↦ v j w (e k)) = if k = j then 1 else 0 := by
-    funext w; rw [hδ]
-    split <;> rfl
-  rw [hz]
-  split
-  · exact map_one B
-  · exact map_zero B
 
 end IsModel
 end OAI.NumberTheory.BSD.RADCOM.C11.SectCode

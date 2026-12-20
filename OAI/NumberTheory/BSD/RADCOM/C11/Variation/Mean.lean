@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Match
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
@@ -88,13 +89,6 @@ lemma av_nonneg [Finite Λ] {w : Λ → ℝ} (hw : ∀ l, 0 ≤ w l)
     {f : Λ → ℝ} (h : ∀ l, 0 ≤ f l) :
     0 ≤ av w f :=
   (av_zero w).symm.trans_le (av_mono hw h)
-
-lemma abs_av_le [Finite Λ] {w : Λ → ℝ} (hw : ∀ l, 0 ≤ w l) (f : Λ → ℝ) :
-    |av w f| ≤ av w (fun l => |f l|) := by
-  cases nonempty_fintype Λ
-  rw [av_eq_sum', av_eq_sum']
-  simpa only [abs_mul, abs_of_nonneg (hw _)] using
-    Finset.abs_sum_le_sum_abs (fun l => w l * f l) Finset.univ
 
 namespace Match
 
@@ -202,9 +196,6 @@ namespace PairData
 variable {R Λ I : Type} {β : ℝ} (P : PairData β) [Finite R]
   (M : Match R Λ)
 
-theorem mean_eq_sum [Fintype Λ] :
-    P.mean M = ∑ l, M.wt l • P.slope M l := finsum_eq_sum_of_fintype _
-
 theorem mean_eq_av : P.mean M = av M.wt (P.slope M) := rfl
 
 theorem wordSlope_eq_block [Finite I] (l : I → Λ) :
@@ -242,10 +233,6 @@ theorem wordHess_eq_sum [Nonempty R] (I : Type)
 /-- One-letter covariance. -/
 def corr : QEuler (R × Bool) :=
   av M.wt (fun l => QEuler.corr β (P.centered M l))
-
-theorem corr_eq_sum [Fintype Λ] :
-    P.corr M = ∑ l, M.wt l • QEuler.corr β (P.centered M l) :=
-  av_eq_sum ..
 
 private def half {D : Type} (β : ℝ) (X Y : HMat D) :
     HMat D →ₗ[ℝ] HMat D →ₗ[ℝ] ℝ :=

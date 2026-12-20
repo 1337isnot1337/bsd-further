@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Generic
@@ -137,10 +138,6 @@ theorem le_deg_map (hx : W.Reg A X) :
     W.deg A X ≤ W.deg B ((W.η.arr f).map X) :=
   hx.le_deg_map hf.on hf.mono
 
-theorem deg_comap_le (hy : W.Reg B Y) :
-    W.deg A ((W.η.arr f).comap Y) ≤ W.deg B Y := by
-  simpa only [hf.map_comap hy.toHost] using hf.le_deg_map (hf.reg_comap hy)
-
 theorem deg_map_diff (hx : W.Reg A X) :
     W.deg B ((W.η.arr f).map X) - W.deg A X = W.cutLoss f X ⊥ := by
   rw [W.cutLoss_eq hf.on, Arr.comap_bot, hf.generic.mono.ker, inf_bot_eq, sup_bot_eq,
@@ -160,16 +157,6 @@ theorem deg_map_diff_mono {X' : W.G.Cut} (hx : W.Reg A X) (hx' : W.Reg A X') (le
       W.deg B ((W.η.arr f).map X') - W.deg A X' := by
   rw [← sub_nonneg, hf.deg_map_diff_sub hx hx' le]
   exact W.cutLoss_nonneg hf.on hx' (hf.reg_map hx)
-
-theorem loss_split (hx : W.Reg A X) (e : (W.η.arr f).map X = Y) :
-    W.loss f = W.loss (W.preMap f X Y) + W.loss (W.postMap f X Y) := by
-  subst Y
-  have hy := hf.reg_map hx
-  rw [hx.loss_preMap hy hf.on le_rfl, hx.loss_postMap hy hf.on le_rfl,
-    ← W.cutLoss_full_bot hf.on hf.target,
-    W.cutLoss_split' hx.le _ (hf.on.src.symm ▸ hx.le), sup_bot_eq]
-  rw [Arr.comap_bot, hf.generic.mono.ker, inf_bot_eq]
-  exact bot_le
 
 theorem preMap [W.Strict] (hx : W.Reg A X) (e : (W.η.arr f).map X = Y) :
     W.Isogeny (W.pre A X) (W.pre B Y) (W.preMap f X Y) := by
@@ -197,10 +184,5 @@ theorem Integral.isogeny {u : W.G.Arr} (h : W.Integral A B u) (hi : u.Iso) :
 theorem Below.isogeny (h : W.Below A B) :
     W.Isogeny A B (W.incl A B) :=
   h.toIntegral.isogeny (by wt)
-
-theorem Below.deg_diff_mono (h : W.Below A B) (hx : W.Reg A X) (hy : W.Reg A Y) (le : X ≤ Y) :
-    W.deg B X - W.deg A X ≤ W.deg B Y - W.deg A Y := by
-  simpa only [h.eta_incl, Ob.map_id, inf_of_le_left hx.le, inf_of_le_left hy.le]
-    using h.isogeny.deg_map_diff_mono hx hy le
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

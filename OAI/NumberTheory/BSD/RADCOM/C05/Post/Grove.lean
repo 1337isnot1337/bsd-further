@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Border
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Term
@@ -111,9 +112,6 @@ theorem r_eq (i : G.Tree W) (u : G.Terms W) :
 
 theorem d_eq (i : G.Tree W) (u : G.Terms W) :
     (G.orchard W).d i u = i.border.deg G.coords i.axes u.val := rfl
-
-theorem piece_val (S) :
-    ((G.orchard W).piece S).val = G.carrier.piece W S := rfl
 
 theorem w_eq (a) :
     (G.orchard W).w a =

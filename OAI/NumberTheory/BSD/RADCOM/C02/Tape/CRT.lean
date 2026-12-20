@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.HeckeWeil.AR.Shift
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.ImageRate
@@ -57,13 +58,5 @@ lemma onto_digit {N : Modulus} (p : Nat.Primes)
     Onto (digit F d N p u) :=
   onto_eval_id ((width_radix p hu).le.trans hw)
 
-
-lemma len_pull_digit {N : Modulus} (p : Nat.Primes)
-    {u : ℝ} (hu : 0 ≤ u) (hw : u ≤ N.width) {t : ℝ} (ht : 0 ≤ t) :
-    len (pull 0 (digit F d N p u) (anchor t) : Em G (label F d N))
-      = d.ratio * absDeg F * u * t := by
-  rw [(onto_digit p hu hw).len_inflate_zero, len_anchor, Em.rate_eq,
-    rate_label, width_radix p hu]
-  rw [← anchor_zero]; exact anchor_mono ht
 
 end OAI.NumberTheory.BSD.RADCOM.Tape

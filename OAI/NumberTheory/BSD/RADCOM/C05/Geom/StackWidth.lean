@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackBox
@@ -102,12 +103,6 @@ theorem chargeFlag_add (c r : ι → ℝ) :
   let := Fintype.ofFinite ι
   simp only [chargeFlag_eq]
   exact s.blocks.flag_add c r
-
-theorem chargeFlag_smul {a : ℝ} (ha : 0 ≤ a) (c : ι → ℝ) :
-    s.chargeFlag (a • c) = dil a (s.chargeFlag c) := by
-  let := Fintype.ofFinite ι
-  simp only [chargeFlag_eq]
-  exact s.blocks.flag_smul ha c
 
 @[simp] theorem size_chargeFlag_neg (c : ι → ℝ) :
     size (s.chargeFlag (-c)) = size (s.chargeFlag c) := by

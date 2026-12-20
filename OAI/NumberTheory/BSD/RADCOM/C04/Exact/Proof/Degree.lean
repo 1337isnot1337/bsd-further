@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Rates
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Affine
@@ -19,16 +20,6 @@ lemma WeakRF.defect_rel (f : F.WeakRF P) (g : G.WeakRF P) (B w) :
       W.d (F.S B w) * G.ρ - W.d (G.S B w) * F.ρ := by
   unfold defect
   linear_combination Coh.deg_evalKer_prop f g B w
-
-lemma WeakRF.full_of_defect (f : F.WeakRF P) (g : G.IsRF P) (p : G.ρ ≠ 0)
-    (rel : ∀ B w, W.d (F.S B w) * G.ρ = W.d (G.S B w) * F.ρ) :
-    F.IsRF P := by
-  refine ⟨f, fun B => ?_⟩
-  have e : F.defect B = fun w => G.defect B w * F.ρ / G.ρ := by
-    funext w
-    rw [eq_div_iff p, ← sub_eq_zero, f.defect_rel g.toWeakRF, rel, sub_self]
-  rw [e]
-  simpa using ((g.full B).mul_const F.ρ).div_const G.ρ
 
 lemma sd_of_kd [SlotAffine] : W.SD P := by
   intro F G f g i

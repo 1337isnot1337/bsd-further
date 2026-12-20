@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Age.Measure
@@ -152,12 +153,6 @@ lemma law_real_y (B : Box) (a : ι → ℝ) (Y : Set (ι → ℝ)) :
   refine (Jet.law_snd B a (Prod.snd ⁻¹' Y)).trans ?_
   rw [Jet.fiber_real_snd B.h_nonneg, Box.mass]
   ring
-
-lemma law_mass_triangle (B : Box) (ha : ∀ i, 0 < a i) (hne : i ≠ j)
-    (hd : 0 ≤ d) (hi : d ≤ a i) (hj : d ≤ a j) :
-    (law B a).real {r | r.y i + r.y j < d} = B.mass * (d ^ 2 / (2 * a i * a j)) := by
-  rw [← Jet.axes_mass_triangle ha hne hd hi hj, ← law_real_y]
-  rfl
 
 lemma law_pair_lower (B : Box) (ha : ∀ i, 0 < a i) (hne : i ≠ j) (hβ : 0 < β) (s t : ℝ) :
     B.mass * clip01 ((s-B.h)/(β*a i)) * clip01 ((t-B.h)/(β*a j)) ≤

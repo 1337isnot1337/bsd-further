@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Canonical
@@ -49,9 +50,6 @@ lemma put_eq : (flagLaw x).put t = call x 0 (-t) := by
 
 lemma call_dist : |(flagLaw x).call t - (flagLaw y).call t| ≤ d1 x y := by
   simpa [call_eq] using call_distance 0 x 0 y t
-
-lemma put_dist : |(flagLaw x).put t - (flagLaw y).put t| ≤ d1 x y := by
-  simpa [put_eq] using call_distance x 0 y 0 (-t)
 
 lemma continuous : Continuous (flagLaw (L := L)) := by
   apply continuous_iff_continuousAt.mpr

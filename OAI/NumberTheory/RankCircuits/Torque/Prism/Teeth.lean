@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Prism.Rail
@@ -110,11 +111,6 @@ lemma jitter_abs (h : Teeth m r) (i : Fin m) : |jitter r i| ≤ 1 := by
   norm_num at p
   rw [jitter, abs_le]
   constructor <;> linarith [center_nonneg m r i]
-
-lemma jitter_mono (m r : ℕ) : Monotone (jitter (m := m) r) := by
-  intro i j l
-  unfold jitter
-  linarith [center_mono m r (show i.val ≤ j.val from l)]
 
 lemma jitter_rev (h : Teeth m r) (i : Fin m) : jitter r i.rev = - jitter r i := by
   have e := h.center_flip (i := i.rev) (j := i) (k := 1) (by rw [Fin.val_rev]; omega)

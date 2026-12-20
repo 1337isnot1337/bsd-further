@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Stable
 
@@ -68,9 +69,6 @@ end CompatibleFans
 theorem packetRect_le (hxy : x ≤ y) (h : ∀ i ∈ S, F i (g i) (f i) ≤ y) :
     packetRect x F S g f ≤ y :=
   fjoin_le hxy h
-
-theorem packetRect_subset (h : S ⊆ T) : packetRect x F S g f ≤ packetRect x F T g f :=
-  fjoin_subset h
 
 variable (x F S T g f)
 
@@ -206,10 +204,6 @@ theorem packetRect_anti (hs : ↑S ⊆ C) {f' : ι → ℝ} (hle : ∀ i ∈ S, 
     packetRect x F S g f' ≤ packetRect x F S g f :=
   fjoin_mono le_rfl fun _ hi => (h.fan (hs hi)).anti _ (hle _ hi)
 
-theorem packetRect_clip (hs : ↑S ⊆ C) (x g f) :
-    packetRect x F S g (fun i => min (max (f i) 0) (w i)) = packetRect x F S g f :=
-  fjoin_congr fun _ hi => (h.fan (hs hi)).clip ..
-
 end
 
 variable [IsModularLattice L] (h : IsFanFam lo hi C w F)
@@ -234,20 +228,6 @@ theorem upper (hu : FamStable lo hi C w F u) :
     IsFanFam u hi C w (fun i g t => u ⊔ F i g t) :=
   ⟨hu.mem.2, fun hi => (h.fan hi).upper (hu.stable hi), fun hi hj hne =>
     ((h.compat hi hj hne).upper (hu.stable hi) (hu.stable hj)).stable_right⟩
-
-theorem packetRect_lower [Nontrivial Λ] (hu : FamStable lo hi C w F u)
-    (hv : FamStable lo hi C w F v) (hs : ↑S ⊆ C) (g f) :
-    packetRect (u ⊓ v) (fun i g t => u ⊓ F i g t) S g f =
-      u ⊓ packetRect v F S g f := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => rfl
-  | @insert i S hne ih =>
-    rw [Finset.coe_insert, Set.insert_subset_iff] at hs
-    have hi := hs.1
-    have hstab := h.packetRect_stable hi (hv.stable hi) hs.2 hne g f
-    rw [packetRect_insert, packetRect_insert, ih hs.2,
-      sup_comm (F ..), (h.fan hi).inf_sup_left (hu.stable hi) hstab, sup_comm]
 
 theorem pair_stable (hi' : i ∈ C) (hj : j ∈ C) (hne : i ≠ j)
     (hp : FanPair hi (w j) (F j) x y) :

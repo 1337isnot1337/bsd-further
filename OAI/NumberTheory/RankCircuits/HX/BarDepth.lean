@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
@@ -63,13 +64,6 @@ theorem depth_concave (U : X.Sub) {a b x : G.R}
 theorem depth_ratio (U : X.Sub) (s0 : 0 ≤ s) (st : s ≤ t) :
     s * U.depth t ≤ t * U.depth s := by
   simpa only [depth_zero,mul_zero,zero_add,sub_zero] using U.depth_concave le_rfl s0 st
-
-theorem depth_image_le (f : X ⟶ₕ Y) (U : X.Sub) (t : G.R) :
-    (f.image U).depth t ≤ U.depth t := by
-  have := f.leak_image_le U (U.roll t)
-  rw [f.image_roll,leak,inf_eq_right.mpr (roll_le_self ..), leak,
-    inf_eq_right.mpr (roll_le_self ..)] at this
-  exact this
 
 /-- Nakayama, basic form. -/
 theorem eq_bot_of_full_roll (nilp : U.roll B = ⊥) (pos : 0 < s)

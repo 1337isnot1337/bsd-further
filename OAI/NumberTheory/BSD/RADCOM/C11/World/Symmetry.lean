@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Sim
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Iso
@@ -36,11 +37,6 @@ theorem ampObj_asWord (A : X.Col) (m) :
   rw [ampObj, r.wordObj_unary m ()]
   rfl
 
-theorem ampPack_asWord (A : X.Col) (m) :
-    r.ampPack A.asWord m = (r.pack (m ())).amp A := by
-  rw [ampPack, r.wordPack_unary m ()]
-  rfl
-
 end AsWord
 
 namespace Valid
@@ -69,10 +65,6 @@ theorem form_amp (A : (X.word I).Col) : D.Form (r.ampObj A m) A.total :=
 
 theorem ampObj_oneCol : r.ampObj (X.word I).oneCol m = r.wordObj m :=
   (h.form_word m).amp_oneCol
-
-theorem ampObj_plus (A B : (X.word I).Col) :
-    r.ampObj (A.plus B) m = r.ampObj A m ⊞ r.ampObj B m :=
-  (h.form_word m).amp_plus A B
 
 theorem horizontal_oneCol :
     r.horizontal (X.word I).oneCol m = D.D (r.wordObj m) :=
@@ -115,12 +107,6 @@ theorem wordObj_append (e : J ⊕ Unit ≃ I) :
       (X.wordSplit e) := by
   simpa only [r.wordObj_unary (m ∘ e ∘ Sum.inr) ()] using! h.wordObj_split m e
 
-theorem wordObj_pair (e : Unit ⊕ Unit ≃ I) :
-    D.Isom (r.wordObj m)
-      (r.obj (m (e (.inl ()))) * r.obj (m (e (.inr ()))))
-      (X.wordSplit e) := by
-  simpa only [r.wordObj_unary (m ∘ e ∘ Sum.inl) ()] using! h.wordObj_append m e
-
 end Bundle
 
 section Pack
@@ -159,10 +145,6 @@ theorem ampPack_plus (A B : (X.word I).Col) :
 theorem wordPack_rename (e : J ≃ I) :
     (r.wordPack m).Isom (r.wordPack (m ∘ e)) (X.wordRename e) :=
   Pack.Isom.reTen (fun i => h.pack_base (m i)) e
-
-theorem ampPack_rename (e : J ≃ I) (A : (X.word J).Col) :
-    (r.ampPack (A.rename e) m).Same (r.ampPack A (m ∘ e)) :=
-  (h.wordPack_rename m e).amp_repart A (X.wordRename_on e) (X.wordRename_iso e)
 
 theorem wordPack_split (e : J ⊕ K ≃ I) :
     (r.wordPack m).Isom

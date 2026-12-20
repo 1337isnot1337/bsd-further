@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Early
@@ -191,10 +192,6 @@ lemma tr_le_tr (h : Φ.Core A X) (h' : Φ.Core A Y) (z) :
     Φ.tr A X z ≤ Φ.tr A Y z ↔ X ≤ Y := by
   simpa only [h.tr_one, h'.tr_one] using h.orbit.le_iff h'.orbit z
 
-lemma tr_eq_tr (h : Φ.Core A X) (h' : Φ.Core A Y) (z) :
-    Φ.tr A X z = Φ.tr A Y z ↔ X = Y := by
-  rw [← dist_eq_zero, h.dist_tr h', dist_eq_zero]
-
 lemma tr_tr_inv (h : Φ.Core A X) (z) : Φ.tr A (Φ.tr A X z) z⁻¹ = X := by
   rw [h.tr_tr, mul_inv_cancel, h.tr_one]
 
@@ -223,17 +220,6 @@ lemma core_iSup (h : ∀ i, Φ.Core A (F i)) : Φ.Core A (⨆ i, F i) :=
 
 lemma core_iInf (h : ∀ i, Φ.Core A (F i)) : Φ.Core A (⨅ i, F i) :=
   closed_ciInf (Φ.isClosed_core A) (fun _ _ => Core.inf) ⟨⊥, fun _ _ => bot_le⟩ h
-
-lemma tr_iSup (h : ∀ i, Φ.Core A (F i)) (z) :
-    Φ.tr A (⨆ i, F i) z = ⨆ i, Φ.tr A (F i) z := by
-  apply le_antisymm
-  · have hc := core_iSup (fun i => (h i).tr z)
-    rw [← hc.tr_inv_tr z, (core_iSup h).tr_le_tr (hc.tr _)]
-    refine ciSup_le fun i => ?_
-    rw [← (h i).tr_le_tr (hc.tr _) z, hc.tr_inv_tr]
-    exact le_ciSup (bddAbove_range (fun i => (h i).tr z)) i
-  · exact ciSup_le (fun i => ((h i).tr_le_tr (core_iSup h) _).mpr
-      (le_ciSup (bddAbove_range h) i))
 
 lemma tr_iInf (h : ∀ i, Φ.Core A (F i)) (z) :
     Φ.tr A (⨅ i, F i) z = ⨅ i, Φ.tr A (F i) z := by
@@ -284,12 +270,6 @@ lemma deg_tr (h : Φ.Code A X) (z) : W.deg A (Φ.tr A X z) = z.R * W.deg A X :=
   Scaling.deg h z
 
 end Code
-
-lemma Core.reg_tr_iff [Φ.Scaling] (h : Φ.Core A X) (z) :
-    W.Reg A (Φ.tr A X z) ↔ W.Reg A X := by
-  refine ⟨fun h' => ?_, fun h' => Scaling.reg ⟨h, h'⟩ z⟩
-  rw [← h.tr_tr_inv z]
-  exact Scaling.reg ⟨h.tr z, h'⟩ _
 
 end CoreAction
 end OAI.NumberTheory.BSD.RADCOM

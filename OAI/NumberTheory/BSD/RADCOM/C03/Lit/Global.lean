@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Domains
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.BudgetLocal
@@ -83,12 +84,6 @@ lemma Global.sub (ha : A.Global g) (ha' : A'.Global g) :
 lemma Global.smul {x : ℕ → KB} (ha : A.Global g) (hx : (num x).Global g) :
     (x • A).Global g :=
   Domains.smul (adm := fun A => A.Global g) hx ha
-
-lemma global_sum {ι : Type*} {s : Finset ι} {A : ι → X.Mat Y}
-    (hx : X.Good g) (hy : Y.Good g) (hd : X.grade = Y.grade)
-    (h : ∀ i ∈ s, (A i).Global g) :
-    (∑ i ∈ s, A i).Global g :=
-  Domains.sum (adm := fun A => A.Global g) hx hy hd h
 
 lemma Global.both {B : Z.Mat T} (ha : A.Global g) (hb : B.Global g)
     (hd : X.grade = Z.grade) :
@@ -217,12 +212,6 @@ lemma Prim.sub (ha : A.Prim g) (ha' : A'.Prim g) :
 lemma Prim.smul {x : ℕ → KB} (ha : A.Prim g) (hx : (num x).Prim g) :
     (x • A).Prim g :=
   Domains.smul (adm := fun A => A.Prim g) hx ha
-
-lemma prim_sum {ι : Type*} {s : Finset ι} {A : ι → X.Mat Y}
-    (hx : X.Basic) (hy : Y.Basic) (hd : X.grade = Y.grade)
-    (h : ∀ i ∈ s, (A i).Prim g) :
-    (∑ i ∈ s, A i).Prim g :=
-  Domains.sum (adm := fun A => A.Prim g) hx hy hd h
 
 lemma Prim.both {B : Z.Mat T} (ha : A.Prim g) (hb : B.Prim g)
     (hd : X.grade = Z.grade) :

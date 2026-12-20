@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Defs
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Entries
@@ -175,9 +176,6 @@ theorem IsPinv.unique (hx : A.IsPinv X) (hy : A.IsPinv Y) : X = Y := by
 
 theorem IsPinv.pinv_eq (hx : A.IsPinv X) : A.pinv = X := (isPinv_pinv _).unique hx
 
-theorem isPinv_iff : A.IsPinv X ↔ A.pinv = X :=
-  ⟨IsPinv.pinv_eq, fun h => h ▸ isPinv_pinv A⟩
-
 theorem IsPinv.symm (hx : A.IsPinv X) : X.IsPinv A :=
   ⟨hx.bab, hx.aba, hx.adj_ba, hx.adj_ab⟩
 
@@ -203,9 +201,6 @@ theorem pinv_of_mul_adj_mul (h : A * A.adj * A = A) : A.pinv = A.adj := by
 
 theorem pinv_of_mul_adj [Finite ι] (h : A * A.adj = 1) : A.pinv = A.adj :=
   pinv_of_mul_adj_mul A (by rw [h, one_mul])
-
-theorem pinv_of_adj_mul [Finite κ] (h : A.adj * A = 1) : A.pinv = A.adj :=
-  pinv_of_mul_adj_mul A (by rw [mul_assoc, h, mul_one])
 
 @[simp] theorem pinv_one [Finite ι] : (1 : QMat ι ι).pinv = 1 := by
   rw [pinv_of_mul_adj _ (by simp), adj_one]

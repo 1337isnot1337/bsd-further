@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Square
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.GeoBound
@@ -65,9 +66,6 @@ lemma den_toProj (P : E.Point KB) :
     den E P.toProj.x (P.toProj.z ^ 2) = E.dupScalar P * ((2:ℕ) • P).toProj.z ^ 2 := by
   rw [two_nsmul, Point.toProj_add, dupScalar, Proj.dup_u, den]
   linear_combination -(4 * P.toProj.z ^ 2) * P.toProj.eqn
-
-lemma dupScalar_ne (P : E.Point KB) : E.dupScalar P ≠ 0 :=
-  Units.ne_zero _
 
 lemma greenV_dupScalar (P : E.Point KB) :
     E.greenV v ((2:ℕ) • P) ^ 2 = v.abs (E.dupScalar P) * E.greenV v P ^ 8 :=

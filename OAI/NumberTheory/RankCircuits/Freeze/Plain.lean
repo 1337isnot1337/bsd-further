@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vertical
@@ -27,9 +28,6 @@ theorem plain_mul : plain z (u*v) = plain z u * plain z v := by standardize; rfl
 
 theorem plain_signal {r} (h : Watch r u) : Signal r (plain z u) :=
   signal_uniform fun i => by rw [steady_apply]; exact h
-
-theorem plain_safe {r} (h : Watch r u) (m : r ≤ Q 100000000) : Safe (plain z u) :=
-  (plain_signal h).safe m
 
 namespace Torch
 

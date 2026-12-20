@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Quotient.Basic
@@ -101,9 +102,6 @@ include p a
 
 lemma below_qmod (S : W.C.Cut) : W.Below A (v.qmod h A S) := by
   simpa [qmod] using (v.below_modif p a S).shift v h
-
-lemma bound_qmod (S : W.C.Cut) : v.Bound 0 h A (v.qmod h A S) :=
-  ⟨p, a, by simpa using v.below_qmod p a S, (v.modif_below p a S).shift v h⟩
 
 lemma bundle_qmod (S : W.C.Cut) : W.Bundle (v.qmod h A S) :=
   (v.below_qmod p a S).right

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Rules
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
@@ -112,9 +113,6 @@ theorem grade (i : IntervalRule W) (hp : ∀ k, Lex F (p k)) (hX : Lex F X)
   i.grade ((hp _).reg hb) ((hp _).reg hb) (hX.reg hb) (h.step k hb) s
 
 end Chain
-
-theorem cellLen_slice (p : ℕ → HMat ℕ → W.G.Cut) (b a : HMat ℕ) (k : ℕ) :
-    cellLen (atSlice p b) k a = cellLen p k (a+b) := rfl
 
 theorem cutDeg_slice (X : HMat ℕ → W.G.Cut) (b a : HMat ℕ) (s) :
     (F.slice s b).cutDeg (fun u => X (u+b)) a = F.cutDeg X (a+b) := rfl

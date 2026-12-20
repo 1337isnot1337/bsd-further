@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 
@@ -47,10 +48,6 @@ theorem batch_d_sq : X.d Y ^ 2 = ravg fun i => (X.atIdx i).d (Y.atIdx i) ^ 2 := 
   rw [batch_norm_sq,batch_norm_sq,batch_pair, ← ravg_mul.{0}, ← ravg_add.{0}, ← ravg_sub.{0}]
   all_goals legal
 
-
-theorem batch_tail_sq :
-    X.tail Y a ^ 2 = ravg fun i => (X.atIdx i).tail (Y.atIdx i) a ^ 2 :=
-  batch_d_sq (X.shift a ⊔ Y) Y
 
 end Pt
 

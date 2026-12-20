@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Reading
 public import OAI.NumberTheory.HeckeWeil.AR.Flow
@@ -145,11 +146,6 @@ lemma heat_approx (ht : 0 ≤ t) (r : I) :
 
 lemma heat_shift (a t : ℝ) : heat (shift x a) t = shift (heat x t) a := by
   rw [heat_eq_flow, heat_eq_flow, flow_shift]
-
-lemma dil_heat [Conical G] {r : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) :
-    dil r (heat x t) = heat (dil r x) (r * t) := by
-  rw [heat_eq_flow, heat_eq_flow]
-  exact dil_flow _ hr x ht
 
 lemma len_heat (ht : 0 ≤ t) : len (heat x t) = len x + A.rate * t := by
   apply tendsto_nhds_unique ((axialLen_lipschitz.continuous.tendsto _).comp (tendsto_heat x t))

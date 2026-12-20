@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
@@ -50,9 +51,6 @@ theorem IsCut.image [F.PP] [F.Total] (hu : X.IsCut U) (hx : X.Valid) :
 end Table
 
 namespace Map
-
-theorem comp_table {E : Sheet} (G : D.Map E) (X : C.Table N) :
-    (G.comp F).table X = G.table (F.table X) := rfl
 
 theorem table_zero [F.StrictAdd] : F.table (0 : C.Table N) = 0 := by
   apply Table.ext_obj

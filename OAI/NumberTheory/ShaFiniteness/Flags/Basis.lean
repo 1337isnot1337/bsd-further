@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Sub
@@ -51,8 +52,6 @@ theorem ofClosure : IsBasisLattice (closure D) where
 def complete (h : IsBasisLattice D) : CompleteSublattice L :=
   .ofClosed (closure D) h.ofClosure.bot_mem h.ofClosure.top_mem
     h.ofClosure.sup_mem h.ofClosure.inf_mem isClosed_closure
-
-theorem mem_complete {x : L} : x ∈ h.complete ↔ x ∈ closure D := Iff.rfl
 
 theorem subset_complete : D ⊆ h.complete := subset_closure
 

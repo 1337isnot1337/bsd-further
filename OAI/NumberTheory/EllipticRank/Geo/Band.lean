@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Recipe
@@ -149,11 +150,6 @@ theorem band_part {k : ℕ} (h : band (i*w) w k) : k/w = i := by
   have pos : 0 < w := Nat.zero_le _ |>.trans_lt l
   conv_lhs => rw [← Nat.add_sub_of_le e,mul_comm i,add_comm (w*i),Nat.add_mul_div_left _ _ pos]
   rw [mul_comm w,Nat.div_eq_of_lt l,zero_add]
-
-theorem band_has {k m : ℕ} (h : k < m*w) : ∃ i : Fin m, band (i.val*w) w k := by
-  have pos : 0 < w := pos_of_mul_pos_right ((Nat.zero_le k).trans_lt h) (Nat.zero_le _)
-  refine ⟨⟨k/w,(Nat.div_lt_iff_lt_mul pos).mpr h⟩,Nat.div_mul_le_self _ _,?_⟩
-  simpa [Nat.mod_eq_sub_mul_div,mul_comm] using Nat.mod_lt k pos
 
 theorem band_fit (m : ℕ) (i : Fin m) : i.val*w + w ≤ m*w := by
   rw [←Nat.succ_mul]; exact Nat.mul_le_mul_right _ i.isLt

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.SelDefs
@@ -88,9 +89,6 @@ variable [C.Linear K] (M : Matrix ι κ K)
 
 theorem opMat_algebraMap :
     W.opMat (M.map (algebraMap K W.End)) = W.mtrx M := rfl
-
-theorem opRow_algebraMap (p : ι → K) :
-    W.opRow (fun i => algebraMap K W.End (p i)) = W.row p := rfl
 
 theorem opCol_algebraMap (p : ι → K) :
     W.opCol (fun i => algebraMap K W.End (p i)) = W.col p := rfl

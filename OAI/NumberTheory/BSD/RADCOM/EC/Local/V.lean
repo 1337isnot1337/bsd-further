@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.Algebra.Order.MultiplicationBounds
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Kappa
@@ -66,8 +67,6 @@ theorem V_unit (x : v.V) : IsUnit x ↔ v.abs x = 1 := by
   rw [map_one]
   exact (v.V_le x).ge_iff_eq
 
-theorem V_unit_abs (x : (v.V)ˣ) : v.abs (x : v.V) = 1 := (v.V_unit _).mp x.isUnit
-
 open IsLocalRing
 
 theorem V_nonunit (x : v.V) : ¬IsUnit x ↔ v.abs x < 1 := by
@@ -77,11 +76,6 @@ theorem V_nonunit (x : v.V) : ¬IsUnit x ↔ v.abs x < 1 := by
 theorem V_residue_zero (x : v.V) :
     residue v.V x = 0 ↔ v.abs x < 1 := by
   rw [← not_ne_iff, residue_ne_zero_iff_isUnit, V_nonunit]
-
-theorem V_residue_eq (x y : v.V) :
-    residue v.V x = residue v.V y ↔ v.abs ((x:K) - y) < 1 := by
-  rw [← sub_eq_zero, ← map_sub]
-  exact v.V_residue_zero _
 
 theorem V_nat_unit (n : ℕ) : IsUnit (n : v.V) ↔ ¬p.val ∣ n := by
   rw [V_unit, ← v.nat_unit, ← map_natCast v.V.subtype]

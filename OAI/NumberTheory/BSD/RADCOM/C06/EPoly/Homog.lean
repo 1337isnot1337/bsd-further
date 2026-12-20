@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Along
 import Mathlib.Analysis.Polynomial.Basic
@@ -30,9 +31,6 @@ variable [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 @[simp] lemma tangent_apply (p : Poly E) (x v : E) :
     p.tangent x v = (d v • p) x := rfl
-
-lemma eq_tangent_of_along {p : Poly E} (h : ∀ v, p.Along v) (x : E) :
-    p x = p 0 + p.tangent 0 x := by simpa using (h x).eval_add 0
 
 @[expose] def Homog (p : Poly E) (k : ℕ) : Prop :=
   ∀ (r : ℝ) (x : E), p (r • x) = r^k * p x

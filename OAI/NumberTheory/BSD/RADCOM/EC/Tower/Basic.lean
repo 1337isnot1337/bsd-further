@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Defs
 import OAI.LinearAlgebra.TensorProduct.Induction
@@ -78,20 +79,10 @@ def kunneth (hW : W.Width I) (hV : V.Width J) (h : Disjoint I J) :
   (LinearEquiv.ofInjective (T.tensorMul W V) (T.tensorMul_injective hW hV h)).trans
     (LinearEquiv.ofEq _ _ (T.tensorMul_range hW hV h))
 
-lemma coe_kunneth (hW : W.Width I) (hV : V.Width J) (h : Disjoint I J) (x) :
-    (T.kunneth hW hV h x : T.A) = T.tensorMul W V x := rfl
-
 @[simp]
 lemma kunneth_tmul (hW : W.Width I) (hV : V.Width J) (h : Disjoint I J)
     (x : T.H W) (y : T.H V) :
     (T.kunneth hW hV h (x ⊗ₜ y) : T.A) = (x : T.A) * y := T.tensorMul_tmul x y
-
-lemma kunneth_symm_mul (hW : W.Width I) (hV : V.Width J) (h : Disjoint I J)
-    (hs : s ∈ T.H W) (ht : t ∈ T.H V) :
-    (T.kunneth hW hV h).symm ⟨s*t, T.mul_mem hs ht⟩ = ⟨s,hs⟩ ⊗ₜ ⟨t,ht⟩ := by
-  apply (T.kunneth hW hV h).injective
-  rw [LinearEquiv.apply_symm_apply]
-  exact Subtype.ext (T.kunneth_tmul hW hV h ⟨s,hs⟩ ⟨t,ht⟩).symm
 
 /-- Prove something additive on a split width by testing products. -/
 @[elab_as_elim]
@@ -237,9 +228,5 @@ end Pencil
 lemma sx_pencil [T.BasicLaws] (i : ℕ) :
     T.Pencil ((2:ℕ) • HMat.diagId {i}) (T.sx i) (T.sz i ^ 2) :=
   ⟨T.sx_mem i, T.pow_mem (T.sz_mem i) 2, (T.sx_bpf i).pow_right 2⟩
-
-lemma sy_pencil [T.BasicLaws] (i : ℕ) :
-    T.Pencil ((3:ℕ) • HMat.diagId {i}) (T.sy i) (T.sz i ^ 3) :=
-  ⟨T.sy_mem i, T.pow_mem (T.sz_mem i) 3, (T.sy_bpf i).pow_right 3⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Tower

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
@@ -26,8 +27,6 @@ variable (f f' : ∀ i, (s.part i).Hom (t.part i)) (g : ∀ i, (t.part i).Hom (v
 /-- Bundled diagonal. -/
 def diagHom : s.total.Hom t.total :=
   ⟨s.diag t (fun i => (f i).arr), ⟨rfl,rfl⟩⟩
-
-theorem arr_diagHom : (s.diagHom t f).arr = s.diag t (fun i => (f i).arr) := rfl
 
 @[simp] theorem diagHom_zero : s.diagHom t 0 = 0 := Ob.Hom.ext (s.diag_zero t)
 
@@ -109,8 +108,6 @@ def diagAlg : (∀ i, (s.part i).End) →ₐ[K] s.total.End where
   __ := s.diagEnd
   commutes' := s.diagEnd_algebraMap
 
-theorem diagAlg_apply : s.diagAlg K a = s.diagEnd a := rfl
-
 end Stack
 
 namespace Ob
@@ -187,16 +184,10 @@ def endCols (X : C.Ob) (ι : Type*) [Finite ι] : X.End →+* (X.cols ι).End wh
 variable (X)
 theorem endCols_apply (a : X.End) : X.endCols ι a = a.cols ι := rfl
 
-theorem endCols_injective [Nonempty ι] : Function.Injective (X.endCols ι) :=
-  Hom.cols_injective ι
-
 def endColsAlg (X : C.Ob) (ι : Type*) [Finite ι] (K : Type*) [Field K] [C.Linear K] :
     X.End →ₐ[K] (X.cols ι).End where
   __ := X.endCols ι
   commutes' := Hom.cols_algebraMap ι
-
-theorem endColsAlg_apply (K : Type*) [Field K] [C.Linear K] (a : X.End) :
-    X.endColsAlg ι K a = a.cols ι := rfl
 
 end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Amp
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.CohDefs
@@ -91,10 +92,6 @@ theorem ampChart_integral {p q : X.Col} {f : W.G.Arr} :
     (W.ampChart X A).Integral p q f ↔ W.Integral (W.amp p A) (W.amp q A) f :=
   h.ampChart_restriction.integral.symm.trans (chart_integral W)
 
-theorem ampChart_isom {p q : X.Col} {f : W.G.Arr} :
-    (W.ampChart X A).Isom p q f ↔ W.Isom (W.amp p A) (W.amp q A) f :=
-  h.ampChart_restriction.isom.symm.trans (chart_isom W)
-
 theorem ampChart_law :
     (W.ampChart X A).Law :=
   h.ampChart_restriction.law (chart_law W)
@@ -107,10 +104,6 @@ theorem ampChart_columns :
   pr p i := by
     rw [h.ampChart_integral, h.amp_oneCol]
     exact (h.stable_amp p).pr i
-
-theorem ampChart_closed [W.Metric] :
-    (W.ampChart X A).Closed :=
-  h.ampChart_restriction.closed (chart_closed W)
 
 theorem ampChart_boxed (k : W.Form B Y)
     {f : W.G.Arr} (hf : f :ₒ Z ⟶ X * Y) (hi : f.Iso)

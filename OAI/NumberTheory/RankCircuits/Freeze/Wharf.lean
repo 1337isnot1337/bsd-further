@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -64,9 +65,6 @@ def reefAt (T : Torch z) (hs : z.main.Live s) (l : g ≤ Camp.main.G) :
 
 abbrev reef (T : Torch z) (hs : z.main.Live s) :
     Reef z.E (wharf z s) := T.reefAt hs le_rfl
-
-theorem reefAt_act (l : g ≤ Camp.main.G) (u) :
-    (T.reefAt hs l).act u = T.dock s l (plain z u) := rfl
 
 theorem reef_act (u) :
     (T.reef hs).act u = T.dock s le_rfl (plain z u) := rfl

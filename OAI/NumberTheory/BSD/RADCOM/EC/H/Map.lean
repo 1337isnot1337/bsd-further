@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Defs
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Pic
@@ -89,11 +90,6 @@ lemma Hmap_bijective (ha : a ∈ V.hom W) {c : Matrix m p X.Fn}
   let hc := inv_mem ha h k
   ⟨(Hmap_leftInverse ha hc h n).injective, (Hmap_leftInverse hc ha k n).surjective⟩
 
-lemma Hmap_bijective_unit {V' : Bundle X m} {f : Matrix m m X.Fn}
-    (hf : f ∈ V.hom V') (u : IsUnit f) (n : ℕ) :
-    Bijective (Hmap hf n) :=
-  Hmap_bijective hf u.unit.inv_val u.unit.val_inv n
-
 /-- Congruence of cohomology under literal equality of bundles. -/
 def Hcongr {V' : Bundle X m} (e : V = V') (n : ℕ) : V.H n ≃ₗ[A] V'.H n :=
   e ▸ LinearEquiv.refl _ _
@@ -179,9 +175,6 @@ lemma Hmap_bijective (hs : s ∈ (M-L).sects) (hu : IsUnit s) (n : ℕ) :
 def Hequiv (hs : s ∈ (M-L).sects) (u : IsUnit s) (n : ℕ) :
     L.H n ≃ₗ[A] M.H n :=
   LinearEquiv.ofBijective _ (Hmap_bijective hs u n)
-
-lemma Hequiv_apply (hs : s ∈ (M-L).sects) (u : IsUnit s) (x : L.H n) :
-    Hequiv hs u n x = Hmap hs n x := rfl
 
 lemma nonempty_H_equiv (h : L.pic = M.pic) (n : ℕ) :
     Nonempty (L.H n ≃ₗ[A] M.H n) := by

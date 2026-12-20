@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Height
 
@@ -160,9 +161,6 @@ abbrev cleanTrim : Emb S.cleanX S.trimX where
   dist _ _ := rfl
   ten _ _ := rfl
   act _ _ := rfl
-
-lemma law_cleanTrim : S.cleanTrim.Law :=
-  ⟨fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl⟩
 
 end Stage
 

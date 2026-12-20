@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Plus
 
@@ -44,9 +45,6 @@ theorem zero_make (x : Empty → C.Ob) :
 /-- Singleton stacks. -/
 def single : C.StackShape Unit :=
   ⟨fun x => .single (x ()), fun _ => rfl⟩
-
-theorem single_make (x : Unit → C.Ob) :
-    single.make x = Stack.single (x ()) := rfl
 
 /-- Binary sum of recipes. -/
 def plus (s : C.StackShape ι) (t : C.StackShape κ) : C.StackShape (ι ⊕ κ) :=

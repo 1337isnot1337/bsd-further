@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Real.Sqrt
 
@@ -97,12 +98,6 @@ theorem eval_eq (f) : μ.eval f = ∑ i ∈ μ.supp, μ.weight i * f i := by
   intro x hx
   simp [s, hx]
 
-theorem eval_eq_of_subset {s : Finset I} (hs : μ.supp ⊆ s) (f) :
-    μ.eval f = ∑ i ∈ s, μ.weight i * f i := by
-  rw [eval_eq]
-  exact Finset.sum_subset hs fun i _ hi => by
-    rw [mem_supp_iff, not_not] at hi; rw [hi,zero_mul]
-
 theorem mono_on {f g} (h : ∀ i ∈ μ.supp, f i ≤ g i) : μ.eval f ≤ μ.eval g := by
   rw [eval_eq, eval_eq]
   exact Finset.sum_le_sum (fun i hi => mul_le_mul_of_nonneg_left (h i hi) (μ.weight_nonneg i))
@@ -143,12 +138,6 @@ theorem cs (f g : I → ℝ) :
 
 end
 
-
-theorem eq_of_weight {μ ν : FMeasure I} (h : ∀ i, μ.weight i = ν.weight i) : μ = ν := by
-  have e : μ.supp = ν.supp := Finset.ext fun i => by simp only [mem_supp_iff, h]
-  ext f
-  rw [eval_eq, eval_eq, e]
-  simp_rw [h]
 
 def count (s : Finset I) : FMeasure I where
   eval f := ∑ i ∈ s, f i

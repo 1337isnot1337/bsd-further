@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Pay
 
@@ -250,10 +251,6 @@ theorem Ladder.pay_bump (hf : Ladder X f) (k : α → ℝ) (a : ℝ) :
   (hf.step.map k).pay_shift
     (hf.full.mono fun _ h => congrArg k h)
     (hf.nil.mono fun _ h => congrArg k h) _
-
-theorem Ladder.pay_stretch (hf : Ladder X f) (k : α → ℝ) (ha : 0 < a) :
-    pay (fun t => k (stretch f a t)) = a * pay (fun t => k (f t)) :=
-  (hf.step.map k).pay_dilate ha
 
 theorem Ladder.pay_formula (hf : Ladder X f) (ha : f a = X) (hb : Ceil f b) (k : α → ℝ) :
     pay (fun t => k (f t)) = a * k X + (∫ t in a..b, k (f t)) - b * k ⊥ :=

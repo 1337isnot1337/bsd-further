@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
@@ -396,12 +397,6 @@ theorem rate_mem (u : ℝ) :
     X.rate x ∈ Set.Icc (B.nuLo * len (x u)) (B.nuHi * len (x u)) := by
   rw [← s.speed_pre, ← (s.reg u).r_pre]
   exact (h.pre s).speed_mem u
-
-theorem qrate_mem (u : ℝ) :
-    X.qrate x ∈ Set.Icc (B.nuLo * (W.r (X.obj u) - len (x u)))
-      (B.nuHi * (W.r (X.obj u) - len (x u))) := by
-  rw [← s.speed_post, ← (s.reg u).r_post]
-  exact (h.post s).speed_mem u
 
 theorem rate_interval (k : X.Stable Q y) (le : x ≤ y) (u : ℝ) :
     X.rate y - X.rate x ∈ Set.Icc (B.nuLo * (len (y u) - len (x u)))

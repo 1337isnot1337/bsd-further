@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Arrow.Booth
 public import OAI.NumberTheory.EllipticRank.Arrow.Concert
@@ -52,11 +53,6 @@ theorem link_pick (i k) :
 
 private theorem simplify {X : m.C.Obj} (f : z.booth m ⟶ₕ X) (i) :
     (f.comp (z.solo m i)).comp (z.returnTo m i) = f := by ext; simp
-
-theorem link_poke (i k) :
-    (z.returnTo m i).Links (z.act m k) (z.strike m k) := by
-  rw [← z.simplify m (z.returnTo m i) 0]
-  exact (z.rect_lane m i 0 k).comp (z.link_zero m k)
 
 theorem link_strut (M k) :
     ((z.booth m).byMap (z.booth m) (z.strut M)).Links (z.act m k) (z.act m k) := by

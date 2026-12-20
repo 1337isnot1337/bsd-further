@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Caps
 
@@ -117,10 +118,6 @@ lemma split_act_prod (g : Gate A C) (h : Gate B D) (x : G (A ×ₑ B)) :
   intro c d
   rw [← Gate.act_prod, Gate.dist_act, Gate.dist_act_eq, Gate.symm_prod, Gate.act_prod]
   exact projected_min ..
-
-lemma projected_act_prod (g : Gate A C) (h : Gate B D) (x : G (A ×ₑ B)) :
-    projected ((g.prod h).act x) = (g.prod h).act (projected x) := by
-  simp [projected, split_act_prod]
 
 lemma split_swap (x : G (A ×ₑ B)) :
     split ((Gate.swap _ _).act x) = ((split x).2, (split x).1) := by

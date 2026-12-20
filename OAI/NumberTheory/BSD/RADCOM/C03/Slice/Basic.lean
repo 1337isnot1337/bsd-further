@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
@@ -99,11 +100,6 @@ theorem sat_pull (x : W.Reg s.obj X) :
     W.sat s.host ((W.η.slice s).pull X) = s.pull (W.sat s.obj X) :=
   (h.pull x.saturated).sat_eq (h.eta_pull_sat x)
 
-theorem sat_push (x : W.Reg s.host X) (l : (W.η.slice s).lo ≤ X) :
-    W.sat s.obj ((W.η.slice s).push X) = s.push (W.sat s.host X) :=
-  (h.push x.saturated (by rw [← h.sat_lo]; exact h.reg_lo.sat_mono x l)).sat_eq
-    (h.eta_push_sat x)
-
 theorem deg_pull (x : W.Reg s.obj X) :
     W.deg s.host ((W.η.slice s).pull X) =
       W.deg s.obj X + W.deg s.host (W.η.slice s).lo := by
@@ -135,8 +131,6 @@ theorem r_obj : W.r s.obj = len (W.η.slice s).hi - len (W.η.slice s).lo :=
   h.eta.rk_obj
 
 theorem r_mid : W.r s.mid = len (W.η.slice s).hi := h.eta.rk_mid
-
-theorem r_obj_le : W.r s.obj ≤ W.r s.host := h.eta.rk_obj_le
 
 theorem same (e : s.Same t) : W.Sat t := by
   refine ⟨e.tgt, e.host ▸ h.host, e.obj ▸ h.obj, ?_⟩

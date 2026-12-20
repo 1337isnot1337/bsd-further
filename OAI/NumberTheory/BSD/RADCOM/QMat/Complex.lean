@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Cast
 
@@ -147,13 +148,6 @@ end
 
 @[simp] theorem complex_ofReal [Finite ι] [Finite κ] (A : Matrix ι κ ℝ) :
     (ofReal A).complex = A.map (↑) := rfl
-
-theorem complex_of_real {A : QMat ι κ} (h : A.EntriesIn qReal) :
-    A.complex = A.real.map (↑) := by
-  refine Matrix.ext fun i j => ?_
-  obtain ⟨x,hx⟩ := mem_qReal.mp (h i j)
-  rw [complex_apply, Matrix.map_apply, real_apply, ← hx]
-  rfl
 
 section Mul
 

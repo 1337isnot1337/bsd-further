@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxDefs
@@ -214,9 +215,6 @@ lemma nuHi_translate (t : ℝ) : (I.translate t).nuHi = I.nuHi * Real.exp t :=
 
 lemma dNu_translate (t : ℝ) : (I.translate t).dNu = I.dNu * Real.exp t := by
   rw [dNu, dNu, nuLo_translate, nuHi_translate, sub_mul]
-
-lemma avgNu_translate (t : ℝ) : (I.translate t).avgNu = I.avgNu * Real.exp t := by
-  rw [avgNu, avgNu, dNu_translate, ell_translate, div_mul_eq_mul_div]
 
 /-- Useful constraints to feed inequality tactics. -/
 lemma bounds : 0 < I.ell ∧ I.ell ≤ 0.54 ∧ 0 < I.nuLo ∧ I.nuLo < I.avgNu ∧

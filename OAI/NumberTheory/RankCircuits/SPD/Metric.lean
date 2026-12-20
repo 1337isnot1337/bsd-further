@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SPD.Chord
@@ -66,12 +67,6 @@ theorem defect_trace :
     p.defect q = (p.ratio q).trace + (q.ratio p).trace - 2 * Fintype.card n := by
   simp [defect, sub_mul, mul_sub, ratio]; ring
 
-theorem defect_quadratic :
-    p.defect q = (p.mat⁻¹ * (p.mat - q.mat) * q.mat⁻¹ * (p.mat - q.mat)).trace := by
-  have e : p.mat⁻¹ * (p.mat - q.mat) * q.mat⁻¹ = q.mat⁻¹ - p.mat⁻¹ := by
-    rw [mul_sub, inv_mul_mat, sub_mul, mul_assoc, mat_mul_inv, mul_one, one_mul]
-  rw [e]; rfl
-
 theorem defect_flat (g : GL n ℝ) (a b : n → ℝ) :
     (flat g a).defect (flat g b) =
       ∑ i, (exp (b i - a i) + exp (-(b i - a i)) - 2) := by
@@ -111,10 +106,6 @@ theorem defect_le : p.defect q ≤ exp (dist p q) * p.dsq q := by
   rw [defect_flat, dsq_flat, Finset.mul_sum]
   exact Finset.sum_le_sum fun i _ => (exp_bounds _).2.trans
     (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (coord_le_dist g a b i)) (sq_nonneg _))
-
-theorem defect_pull (h : GL n ℝ) : (p.pull h).defect (q.pull h) = p.defect q := by
-  obtain ⟨g,a,b,rfl,rfl⟩ := exists_flat p q
-  simp only [pull_flat, defect_flat]
 
 /-! ## Spectral functions at the identity -/
 

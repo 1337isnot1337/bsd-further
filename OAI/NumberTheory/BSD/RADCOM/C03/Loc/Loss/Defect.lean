@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Basic
@@ -65,17 +66,6 @@ theorem cutDefect_le : v.cutDefect h f X Y ≤
     v.weight * h * gap ((W.η.arr f).map X) Y := by
   rw [v.cutDefect_eq h hf, Charge.gap, sub_le_self_iff, sub_nonneg]
   exact (v.tor_red p B).strict.mono_le (by wt) inf_le_left
-
-theorem cutDefect_zero_sup :
-    v.cutDefect h f X Y = 0 ↔
-      v.spec h B ((W.η.arr f).map X ⊔ Y) =
-        (v.redArr h f).map (v.spec h A X) ⊔ v.spec h B Y := by
-  rw [v.cutDefect_eq_sup p hf a b, _root_.sub_eq_zero]
-  refine ⟨fun e => ?_, congrArg _⟩
-  by_contra n
-  exact ((v.tor_red p B).strict.mono_lt
-    (((a.map b.bundle hf).sup b).spec_le p)
-    ((v.cutDefect_sup_le p hf a b).lt_of_ne (Ne.symm n))).ne' e
 
 theorem cutDefect_zero_inf :
     v.cutDefect h f X Y = 0 ↔

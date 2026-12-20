@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Perm
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
@@ -35,10 +36,6 @@ theorem list_ten_apart (h : ∀ i ∈ l, (X i).Apart Y) :
     rw [List.ten_cons]
     exact (h i List.mem_cons_self).mul_left
       (ih fun _ hj => h _ (List.mem_cons_of_mem _ hj))
-
-theorem apart_list_ten (h : ∀ i ∈ l, Y.Apart (X i)) :
-    Y.Apart (l.ten X) :=
-  (list_ten_apart fun i hi => (h i hi).symm).symm
 
 theorem ten_apart (h : ∀ i ∈ s, (X i).Apart Y) : (s.ten X).Apart Y :=
   list_ten_apart (l := s.toList) (fun _ hi => h _ (Finset.mem_toList.mp hi))

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Widen
@@ -14,11 +15,6 @@ namespace Sheet.Stack
 theorem widen_diagSign (a : ι → ZMod 2) :
     s.widen.diagSign a = s.diagSign (fun i => a i) := by
   simp only [diagSign, widen_diag, widen_part]
-
-theorem widen_diagInd (U : Set ι) :
-    s.widen.diagInd U = s.diagInd (Subtype.val ⁻¹' U) := by
-  simp only [diagInd, widen_diag, widen_part]
-  rfl
 
 variable [C.Length] [C.Complete]
 

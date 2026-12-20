@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.BandStable
@@ -229,11 +230,6 @@ theorem invariant_cone (ht : t ⊆ p.s) (hs : q.s ⊆ p.s)
     (hd : Disjoint q.s t) (hb : b ≤ B) :
     n.Invariant B sh p t (n.cone b p q) :=
   (h.sideline_cone (h.pairing.axes ht) hs (h.pairing.axes_disjoint hs ht hd) hb).invariant
-
-theorem invariant_event (ht : t ⊆ p.s) (hs : s ⊆ p.s)
-    (hd : Disjoint s t) (he : e.Valid B s) :
-    n.Invariant B sh p t (n.event B p e) :=
-  (h.sideline_event (h.pairing.axes ht) hs (h.pairing.axes_disjoint hs ht hd) he).invariant
 
 theorem band_event (he : e.Valid B p.s) :
     n.toGrid.BandStable B (n.event B p e) :=

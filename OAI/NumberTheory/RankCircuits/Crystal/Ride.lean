@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Headlight
@@ -98,13 +99,6 @@ lemma lensDrive_mul (hw : w.Ignites p) (hw' : w'.Ignites p) :
     ← Hom.comp_assoc, ← z.lensDrive_lo r hw, Hom.comp_assoc, ← z.lensDrive_lo r hw',
     ← Hom.comp_assoc]
   rfl
-
-lemma lensDrive_back (hw : w.Ignites p) :
-    z.lensDrive s t p w.back = (z.lensDrive s t p w)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← z.lensDrive_mul r hw.back hw, ← z.lensDrive_one r]
-  apply z.lensDrive_congr r (hw.back.mul hw) (.one _)
-  intro i e σ
-  rw [Cab.mul_apply,Cab.back_apply,Cab.one_apply,(hw i e σ).1.inv_mul]
 
 end Station
 end OAI.NumberTheory.RankCircuits.Square

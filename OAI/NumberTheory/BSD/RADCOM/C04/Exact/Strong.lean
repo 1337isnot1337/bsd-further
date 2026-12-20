@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Generic
@@ -52,10 +53,6 @@ theorem ob_vertex_rf (i X) :
 theorem arr_vertex_rf (i X) :
     (V.vertex P i).arr ((F.rf P).arr X) = F.c.arr ((W.vertex P i).arr X) :=
   (F.allows P).pt_map_arr X i
-
-theorem cut_vertex_rf (i X) :
-    (V.vertex P i).cut ((F.rf P).cut X) = F.c.cut ((W.vertex P i).cut X) :=
-  (F.allows P).pt_map_cut X i
 
 theorem ob_gv_rf (i X) :
     (V.gv P i).ob ((F.rf P).ob X) = F.g.ob ((W.gv P i).ob X) := by

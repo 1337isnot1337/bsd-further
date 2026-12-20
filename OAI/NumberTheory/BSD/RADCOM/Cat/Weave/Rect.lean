@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Assembly
@@ -145,15 +146,6 @@ theorem rect_full_of (hs : S.Good)
     (hg : ∀ i ∈ s, g i = (S.obj {i}).full) :
     S.rect g s = (S.obj s).full :=
   (hs.isRect_full.eq_rect hs fun i hi => (hg i hi).symm).symm
-
-theorem rect_mul (hs : S.Good) (ht : T.Good)
-    (hg : ∀ i ∈ s, g i ≤ (S.obj {i}).full)
-    (hg' : ∀ i ∈ s, g' i ≤ (T.obj {i}).full) :
-    (S*T).rect (fun i => g i * g' i) s = S.rect g s * T.rect g' s := by
-  symm
-  apply ((hs.isRect g).tensor (ht.isRect g') hs ht).eq_rect (hs.mul ht)
-  intro i hi
-  rw [hs.rect_singleton g (hg i hi), ht.rect_singleton g' (hg' i hi)]
 
 theorem rect_inf [C.PureRects] (hs : S.Good)
     (hg : ∀ i ∈ s, g i ≤ (S.obj {i}).full)

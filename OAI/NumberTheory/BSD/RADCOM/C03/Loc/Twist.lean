@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Shift
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Line
@@ -108,10 +109,6 @@ theorem incl_shift (A B) :
     W.incl (v.shift t A) (v.shift t B) = v.shiftArr t (W.incl A B) := by
   rw [incl, incl, eta_shift, lift_shift]
 
-theorem roof_shift (A) :
-    W.roof (v.shift t A) = v.shiftArr t (W.roof A) :=
-  (v.isLine t).roof_mul A
-
 theorem central_line : (v.line t).Central :=
   (v.isLine t).central
 
@@ -143,10 +140,6 @@ theorem shift_comm (w : W.Place) (s) (X) :
 theorem shift_mul_shift (s) (X Y : W.C.Ob) :
     v.shift t X * v.shift s Y = v.shift (t+s) (X * Y) := by
   rw [← shift_mul, ← mul_shift, ← shift_add]
-
-theorem shiftArr_comm (w : W.Place) (s) (X) :
-    v.shiftArr t (w.shiftArr s X) = w.shiftArr s (v.shiftArr t X) := by
-  rw [w.shiftArr_eq_right, shiftArr_mul, w.shiftArr_eq_right]
 
 theorem shiftArr_mul_shiftArr (s) (X Y : W.C.Arr) :
     v.shiftArr t X * v.shiftArr s Y = v.shiftArr (t+s) (X * Y) := by

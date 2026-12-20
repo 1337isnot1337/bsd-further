@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Bound
@@ -132,8 +133,6 @@ lemma eFin : d.EFin := ⟨h.toEBase, h.growth.small⟩
 
 lemma sigma_le : d.sigma ≤ c :=
   (h.eFin.sigma_le_iff h.nonneg).mpr (fun x hx => by simpa using h.bound x hx)
-
-lemma size_opt_le : size d.opt ≤ c := h.eFin.size_opt.le.trans h.sigma_le
 
 lemma s_le : d.s ≤ c^2 / 2 := by
   have ha := pow_le_pow_left₀ d.sigma_nonneg h.sigma_le 2

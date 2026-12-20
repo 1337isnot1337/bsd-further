@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Frames
@@ -99,10 +100,6 @@ variable {a b : Block} {x y : Celluloid p}
 theorem wipe_eq_iff : a.wipe x = a.wipe y ↔ a.put (a.read y) x = y :=
   ⟨fun e => by rw [←a.put_wipe _ x,e,put_wipe,put_read],
    fun e => (a.wipe_put _ _).symm.trans (congrArg a.wipe e)⟩
-
-theorem wipe_ext (e : a.wipe x = a.wipe y) (g : a.read x = a.read y) : x = y := by
-  rw [wipe_eq_iff,←g,put_read] at e
-  exact e
 
 theorem Compat.apart (h : a.Compat b) (l) (x : Celluloid p) :
     a.read (b.put l x) = a.read x := (medium p).apart h ..

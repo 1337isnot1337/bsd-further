@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Family
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Bounds
@@ -68,11 +69,6 @@ theorem fanStable_sSup (hn : s.Nonempty) (hs : ∀ z ∈ s, FanStable lo hi a P 
   have hm : s ⊆ Icc lo hi := fun _ hx => (hs _ hx).mem
   ⟨h.sSup_mem hn hm, fun hp =>
     .of_lub hn (fun _ hx => (hs _ hx).splits hp) (h.lub hn hm)⟩
-
-theorem famStable_sSup (hn : s.Nonempty) (hs : ∀ z ∈ s, FamStable lo hi C w F z) :
-    FamStable lo hi C w F (sSup s) :=
-  ⟨h.sSup_mem hn (fun _ hx => (hs _ hx).mem),
-    fun hi => h.fanStable_sSup hn (fun _ hx => (hs _ hx).stable hi)⟩
 
 variable [IsModularLattice L]
 

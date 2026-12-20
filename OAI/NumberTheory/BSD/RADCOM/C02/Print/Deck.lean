@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Stack
@@ -186,10 +187,6 @@ theorem deck_mixY (P : Slots) (g : P.GLQ) {x : Slip K (D.rows (copies P A) L)}
 
 theorem pad_o (L : Layout τ) : F.pad L (F.X A).o = (F.Y A L).o :=
   F.prod_o
-
-theorem pad_deck (L : Layout τ) {x : Slip K A} (hx : Near S.u x) :
-    F.pad L (F.deck A x) = F.deck _ (fun i => (x i).prod (Gen.wire K _ 0)) := by
-  rw [pad, ← Ink.deck_wire, ← Ink.deck_prod hx .wire]
 
 theorem pad_lift (L : Layout τ) (x : F.X A) (r : ℝ) :
     F.pad L ((F.X A).lift x r) = (F.Y A L).lift (F.pad L x) r :=

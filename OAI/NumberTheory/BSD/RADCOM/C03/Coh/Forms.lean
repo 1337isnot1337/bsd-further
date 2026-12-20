@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Rational
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Codomain
@@ -182,9 +183,6 @@ include h
 
 theorem below_meet : W.Below C (W.meet A B) ↔ W.Below C A ∧ W.Below C B :=
   ⟨fun x => ⟨x.trans h.meet_left, x.trans h.meet_right⟩, fun x => x.1.meet x.2⟩
-
-theorem join_below : W.Below (W.join A B) C ↔ W.Below A C ∧ W.Below B C :=
-  ⟨fun x => ⟨h.join_left.trans x, h.join_right.trans x⟩, fun x => x.1.join x.2⟩
 
 theorem meet_comm : W.meet A B = W.meet B A :=
   (h.meet_right.meet h.meet_left).antisymm (h.symm.meet_right.meet h.symm.meet_left)
@@ -409,12 +407,6 @@ theorem deg_le_gap : W.deg A X - W.deg B X ≤ W.formGap A B := by
   rw [h.gap_meet]
   have y := h.meet_left.reg_iff.mpr x
   linarith [h.meet_left.deg_diff_le y, h.meet_right.deg_le y]
-
-theorem deg_le_dist : |W.deg A X - W.deg B X| ≤ W.formDist A B := by
-  have l := (h.deg_le_gap x).trans h.gap_le_dist
-  have r := (h.symm.deg_le_gap (h.reg_iff.mp x)).trans h.symm.gap_le_dist
-  rw [W.formDist_comm] at r
-  exact abs_le.mpr ⟨by linarith,l⟩
 
 end Comm
 end OAI.NumberTheory.BSD.RADCOM.Coh

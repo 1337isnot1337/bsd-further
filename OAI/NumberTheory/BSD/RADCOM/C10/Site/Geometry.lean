@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Word
@@ -273,9 +274,6 @@ abbrev fixed (C : Type) [Fintype C] : Geo .point (id : C → C) where
 def region (C : Type) [Fintype C] : Set (HMat C) := {S | (P C).Legal (X S)}
 
 theorem fixed_dom (S : HMat C) : S - base C ∈ (fixed C).dom ↔ S ∈ region C := Iff.rfl
-
-theorem fixed_cov (S : HMat C) (ω) : (fixed C).cov (S - base C) ω = X S :=
-  add_zero _
 
 theorem isOpen_region : IsOpen (region C) :=
   (fixed C).isOpen_dom.preimage (continuous_id.sub continuous_const)

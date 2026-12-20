@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Plane
@@ -51,9 +52,6 @@ variable [C.Tensor] {W : C.Ob} {w : Plane β W} [Nonempty I]
 theorem phase_test (w : Plane β W) (q : I → UQuat) (X) :
     (w.phase q).test X = w.test q X := rfl
 
-theorem phase_probe (w : Plane β W) (q : I → UQuat) (p) :
-    (w.phase q).probe p = w.probe q p.vec := rfl
-
 theorem test_sq (w : Plane β W) (q : I → UQuat) (x) :
     w.test q (β.sq x) = w.probe q x := (w.phase q).test_sq (β.probe x)
 
@@ -74,9 +72,6 @@ theorem phase_zero_total (A) : (w.phase q).d A = 0 := by
 
 theorem test (hX : 0 ≤ X) : (w.test q X).Law :=
   (h.matrixLaw q).test hX
-
-theorem test_zero_total (X) (A) : (w.test q X).d A = 0 := by
-  rw [← phase_test, Chart.d_test, h.phase_zero_total, map_zero]
 
 theorem test_columns (hX : 0 ≤ X) : (w.test q X).Columns :=
   (h.matrixLaw q).columns hX fun p => h.law.columns (PProbe.arr q p.vec)

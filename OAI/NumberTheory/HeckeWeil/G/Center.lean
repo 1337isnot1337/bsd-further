@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Drift
 
@@ -30,12 +31,6 @@ lemma drift_triangle (x y z : W A) : drift x z ≤ drift x y + drift y z :=
 lemma drift_ten_le (x x' : W A) (y y' : W B) :
     drift (x ⊗ᵍ y) (x' ⊗ᵍ y') ≤ drift x x' + drift y y' :=
   Short.drift_ten (short ..) (short ..)
-
-lemma drift_lipschitz (x y z : W A) : |drift x z - drift y z| ≤ dist x y := by
-  have h := drift_triangle y x z
-  rw [drift_comm y x] at h
-  rw [abs_le]
-  constructor <;> linarith [drift_triangle x y z, drift_le x y]
 
 lemma tendsto_drift (x y : W A) :
     Tendsto (fun n => dist (powPt x n) (powPt y n) / n) atTop (𝓝 (drift x y)) :=

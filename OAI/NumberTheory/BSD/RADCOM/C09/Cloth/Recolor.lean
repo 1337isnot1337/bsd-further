@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
@@ -102,8 +103,6 @@ theorem iso_dye (i) : (c.dye d i).Iso := L.iso_retag ..
 theorem dyeG_on (i) : c.dyeG d i :ₒ c.fiber i ⟶ (c.recolor d).fiber i :=
   W.η.arr_on (c.dye_on ..)
 
-theorem iso_dyeG (i) : (c.dyeG d i).Iso := W.η.iso_arrT (c.iso_dye ..)
-
 theorem pairwise_dye : Pairwise (Commute on c.dye d) := by
   intro i j hij
   apply commute_of_apart
@@ -111,10 +110,6 @@ theorem pairwise_dye : Pairwise (Commute on c.dye d) := by
     exact c.apart hij
   · rw [(c.dye_on d i).tgt, (c.dye_on d j).tgt]
     exact (c.recolor d).apart hij
-
-theorem dyeG_mask (i l h) :
-    (c.dyeG d i).map (c.mask i l h) = (c.recolor d).mask i l h :=
-  L.retagG_mask ..
 
 theorem dyeG_needle (b i P) :
     (c.dyeG d i).map (c.needle b i P) = (c.recolor d).needle b i P := by
@@ -217,10 +212,6 @@ theorem paintG_kAll (b) [L.Mode b] (F) :
 theorem paintG_kernels (F) :
     (c.paintG d).map (c.kernels F) = (c.recolor d).kernels F :=
   c.paintG_kAll d false F
-
-theorem paintG_shades [L.Shaded] (F) :
-    (c.paintG d).map (c.shades F) = (c.recolor d).shades F :=
-  c.paintG_kAll d true F
 
 theorem paintG_edge {i j} (h : i ≠ j) (P) :
     (c.paintG d).map (c.edge i j P) = (c.recolor d).edge i j P := by

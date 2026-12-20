@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Label
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Triangle
@@ -74,9 +75,6 @@ theorem lab_fst {H : Type*} [MeasurableSpace H] (s : Slot X Y) (J : Label X.End 
 
 theorem lab_snd {H : Type*} [MeasurableSpace H] (s : Slot X Y) (J : Label X.End (G × H)) :
     s.lab J.snd = (s.lab J).snd := s.lab_map _ measurable_snd
-
-theorem lab_inv [Inv G] [MeasurableInv G] (s : Slot X Y) (L : Label X.End G) :
-    s.lab L.inv = (s.lab L).inv := s.lab_map _ measurable_inv
 
 theorem lab_prod [Mul G] [MeasurableMul₂ G] (s : Slot X Y)
     {L M N : Label X.End G} (h : IsProd L M N) :

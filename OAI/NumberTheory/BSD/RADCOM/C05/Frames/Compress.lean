@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Compass
@@ -53,9 +54,6 @@ def xplug (w : Col r m) : Half m →ₗ[ℝ] Half r :=
 def yplug (w : Col r m) : Half m →ₗ[ℝ] Half r :=
   (LinearMap.snd ..).comp <| (evalLin w).comp <|
     (Real.sqrt m)⁻¹ • (LinearMap.inr ..)
-
-theorem plug_pair (w : Col r m) (z : Param m) :
-    (xplug w z.1, yplug w z.2) = plug w z := rfl
 
 /-- Radial moment correction for bi-homogeneous averages. -/
 def correction (m k : ℕ) :=

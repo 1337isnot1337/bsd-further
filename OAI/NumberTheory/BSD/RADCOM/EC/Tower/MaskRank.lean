@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Mask
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Dimension
@@ -207,9 +208,6 @@ theorem disjoint_rowSpace_onSet (A B : HMat ι) {s t : Set ι} (hd : Disjoint s 
     Disjoint (A.onSet s).mat.rowSpace (B.onSet t).mat.rowSpace :=
   QMat.disjoint_rowSpace_colsOn _ _ hd
 
-theorem rank_onSet_le (A : HMat ι) (s : Set ι) : (A.onSet s).mat.rank ≤ A.mat.rank :=
-  (QMat.rank_colsOn_le ..).trans (QMat.rank_rowsOn_le ..)
-
 variable [SetLike S ℍ] {A : HMat ι} {K : C → S} {c : ι → C}
 
 theorem Graded.onSet_rowLE (hA : A.Graded K c) (s : Set C) :
@@ -227,11 +225,6 @@ theorem Graded.rowLE_onSet (hA : A.Graded K c) {B : HMat ι}
     (B.onSet (c ⁻¹' s)).mat.RowLE (A.onSet (c ⁻¹' s)).mat := by
   rw [mat_onSet, QMat.colsOn_rowsOn]
   exact (hA.colsOn_rowLE h s).rowsOn _
-
-theorem Graded.sum_rank_onSet [Fintype C] (hA : A.Graded K c) :
-    ∑ a, (A.onSet (c ⁻¹' {a})).mat.rank = A.mat.rank := by
-  simp_rw [hA.onSet_eq_rowsOn]
-  exact QMat.Graded.sum_rank_rowsOn hA
 
 end HMat
 

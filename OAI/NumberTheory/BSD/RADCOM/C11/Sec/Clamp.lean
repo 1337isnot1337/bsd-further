@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
@@ -28,14 +29,8 @@ def addCuts {ι : Type*} [Fintype ι] (F : ι → L) (a : ι → ℝ) : Deg L �
 def penalizeSeg (A B : L) (r : ℝ) : Deg L ℝ :=
   (d.addCuts (fun i : Bool ↦ if i then B else A) (fun _ ↦ r)).shift (-r)
 
-lemma addCuts_reg {ι : Type*} [Fintype ι] (F : ι → L) (a : ι → ℝ) :
-    (d.addCuts F a).Reg = d.Reg := rfl
-
 lemma addCuts_deg {ι : Type*} [Fintype ι] (F : ι → L) (a : ι → ℝ) (Y) :
     (d.addCuts F a).deg Y = d.deg Y + ∑ i, a i * len (Y ⊓ F i) := rfl
-
-lemma penalizeSeg_reg (A B : L) (r : ℝ) :
-    (d.penalizeSeg A B r).Reg = d.Reg := rfl
 
 end Deg
 

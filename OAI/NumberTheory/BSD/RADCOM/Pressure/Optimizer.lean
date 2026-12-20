@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Topology.Algebra.Group.Order
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
@@ -179,10 +180,6 @@ lemma popt_right (tz : Tendsto z l (𝓝[>] t)) (hw : ∀ᶠ i in l, D.POpt p (z
     Tendsto w l (𝓝 (D.PHi p t)) :=
   (h.penalize hp).opt_left (tendsto_neg_nhdsGT.comp tz) (hw.mono fun _ hi => hi.toOpt)
 
-lemma hasDerivWithinAt_P_right (t : ℝ) :
-    HasDerivWithinAt (D.P p) (len (D.PHi p t)) (Ioi t) t :=
-  reflect_deriv ((h.penalize hp).hasDerivWithinAt_H_left (-t)) fun y hy => neg_lt_neg (show t < y from hy)
-
 lemma PLo_opt (t : ℝ) : D.POpt p t (D.PLo p t) :=
   (popt_iff_opt ..).mpr ((h.penalize hp).lo_opt _)
 
@@ -191,9 +188,6 @@ lemma PLo_reg (t : ℝ) : D.Reg (D.PLo p t) :=
 
 lemma PLo_le (hx : D.POpt p t x) : D.PLo p t ≤ x :=
   (h.penalize hp).lo_le hx.toOpt
-
-lemma monotone_PLo : Monotone (D.PLo p) :=
-  fun _ _ le => (h.penalize hp).antitone_lo (neg_le_neg le)
 
 lemma popt_left (tz : Tendsto z l (𝓝[<] t)) (hw : ∀ᶠ i in l, D.POpt p (z i) (w i)) :
     Tendsto w l (𝓝 (D.PLo p t)) :=

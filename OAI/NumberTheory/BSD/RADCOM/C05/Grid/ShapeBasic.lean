@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.HMat.Countable
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Shape
@@ -252,9 +253,6 @@ theorem wall_coord (k : Kinds) (p : Finset ℕ) (rw : Bool) : (k.coord p).wall r
 
 theorem step_coord {w : Wall ℤ} : (k.coord p).Step rw w ↔ (k.dom p rw).Step w := by
   rw [Shape.Step, wall_coord]
-
-theorem face_coord {F : Face} : (k.coord p).IsFace F ↔ (k.dom p false).IsFace F := by
-  rw [Shape.IsFace, wall_coord]
 
 end Kinds
 

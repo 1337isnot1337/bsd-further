@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 
@@ -232,10 +233,6 @@ theorem back_add_of_par {f g : C.Arr} (h : f.Par g) :
 
 theorem back_mul [C.Tensor] (f g : C.Arr) : (f * g).back = f.back * g.back :=
   (BackAPI.laws C).arr_mul f g
-
-theorem perp_comap_of_le (f : C.Arr) {U : C.Cut} (h : U ≤ f.tgt.full) :
-    f.src.perp (f.comap U) = f.back.map (f.tgt.perp U) :=
-  (BackAPI.laws C).perp_comap f h
 
 end Arr
 end OAI.NumberTheory.BSD.RADCOM.Sheet

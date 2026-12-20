@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 public import Mathlib.Order.Filter.Germ.Basic
@@ -132,9 +133,6 @@ theorem le_iff {s t : Stage} :
 
 theorem total (s t : Stage) : s ≤ t ∨ t ≤ s :=
   Ultrafilter.eventually_or.mp (Filter.Eventually.of_forall fun _ => le_total _ _)
-
-theorem le_next (s : Stage) : s ≤ s.next :=
-  Filter.Eventually.of_forall fun _ => Nat.le_succ _
 
 def first : Stage := fun _ => 0
 

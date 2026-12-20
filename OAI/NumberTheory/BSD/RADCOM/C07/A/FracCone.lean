@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.FracSlice
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -67,13 +68,6 @@ theorem share_cone_change (hi : i ∈ t.s)
   exact share_cone_congr fun j hj =>
     eq j (Finset.mem_of_mem_erase hj) (Finset.ne_of_mem_erase hj)
 
-theorem frac_cone_change (hi : i ∈ t.s)
-    (hh : ∀ j ∈ t.s, 0 ≤ H j x.1)
-    (eq : ∀ j ∈ t.s, j ≠ i → H j x.1 = K j x.1)
-    (h₁ : t.price.q x ≤ H i x.1) (h₂ : t.price.q x ≤ K i x.1) :
-    H i x.1 * (cone t).frac H x = K i x.1 * (cone t).frac K x :=
-  share_cone_change hi hh eq h₁ h₂
-
 private theorem le_surplus {P : Price} {d : ℝ} (hd : 0 < d) (hq : d ≤ P.q x) :
     d ≤ P.surplus x :=
   (le_max_iff.mp hq).resolve_right hd.not_ge
@@ -95,11 +89,6 @@ theorem share_singleton (ht : t.s = {i}) (hi : 0 < h i) :
 theorem frac_singleton (ht : t.s = {i}) (hi : 0 < H i x.1) :
     (cone t).frac H x = min 1 (t.price.q x / H i x.1) :=
   share_singleton ht hi
-
-theorem frac_singleton_cap {Λ : Type*} {sh : Shape} {p : Pairing Λ}
-    (ht : t.s = {i}) (ha : 0 < sh.a i) (hc : 0 < sh.c (p.j i)) :
-    (cone t).frac (sh.cap p) x = t.price.frac (sh.a i) (sh.c (p.j i)) x :=
-  frac_singleton ht (cap_pos ha hc _)
 
 private theorem simplex {n : ℕ} (hn : t.s.card = n)
     (hx : n = 0 → 0 ≤ t.price.surplus x)

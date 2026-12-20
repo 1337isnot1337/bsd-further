@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Lesson.Wings
 
@@ -28,8 +29,6 @@ lemma pairRoster_roots (h) : (pairRoster x y h).roots = x.roots ∪ y.roots := b
   ext
   rw [Finset.mem_union, Batch.mem_iff, Batch.mem_iff, Batch.mem_iff, Sum.exists]
   rfl
-
-lemma pairRoster_vec (h) : (pairRoster x y h).vec = fun u => (x.vec u,y.vec u) := rfl
 
 lemma from_roots (t) : tap x.vec t ≤ rootsTest x.roots t :=
   le_trans (Test.exact_le.mpr fun _ _ e => congrArg c.symbols.symm (e.eq le_rfl))

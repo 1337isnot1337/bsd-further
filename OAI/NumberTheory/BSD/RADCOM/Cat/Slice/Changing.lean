@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Map
 
@@ -62,9 +63,6 @@ theorem pull_postHost (U : C.Cut) : (s.postHost f).pull U = f.map (s.pull U) :=
 theorem lo_postHost : (s.postHost f).lo = f.map s.lo := s.pull_postHost f ⊥
 
 theorem hi_postHost : (s.postHost f).hi = f.map s.hi := Arr.im_comp ..
-
-theorem push_postObj (U : C.Cut) : (s.postObj f).push U = f.map (s.push U) :=
-  Arr.map_comp ..
 
 @[simp] theorem hi_postObj : (s.postObj f).hi = s.hi := rfl
 end

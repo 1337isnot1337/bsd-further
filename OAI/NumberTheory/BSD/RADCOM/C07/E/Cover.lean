@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.BoxProfile
@@ -142,10 +143,6 @@ lemma δ_clips (P : Profile G) :
     i.δ (P ⊓ B.profile) (Finset.univ.sup fun a => P ⊓ (B.withBand (f a)).profile) = 0 := by
   rw [← Finset.sup_inf_distrib_left]
   exact ((i.δ_inf_left ..).trans (p.δ_profile i).le).antisymm (i.δ_nonneg ..)
-
-lemma m_clips (P : Profile G) :
-    i.m (P ⊓ B.profile) = ∑ a, i.m (P ⊓ (B.withBand (f a)).profile) :=
-  (i.m_congr (p.δ_clips i P)).trans (i.m_sup_disjoint (p.disjoint_clips P) _)
 
 lemma M_clips (P : Profile G) :
     i.M (P ⊓ B.profile) = ∑ a, i.M (P ⊓ (B.withBand (f a)).profile) :=

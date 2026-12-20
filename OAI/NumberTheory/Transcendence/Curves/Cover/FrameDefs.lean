@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Curves.Cover.Defs
@@ -48,10 +49,6 @@ theorem mem_Bdd {n : ℤ} {a : L.R} :
 @[simp] theorem algebraMap_mem_Bdd {n : ℤ} {p : k[X]} :
     algebraMap k[X] L.R p ∈ L.Bdd n ↔ (p ≠ 0 → (p.natDegree : ℤ) ≤ n) := by
   simp [L.mem_Bdd, L.injective.eq_iff]
-
-theorem Bdd_mono : Monotone L.Bdd := fun _ _ h _ ha => by
-  obtain ⟨p, hp, rfl⟩ := L.mem_Bdd.mp ha
-  exact L.algebraMap_mem_Bdd.mpr fun e => (hp e).trans h
 
 theorem Bdd_neg {n : ℤ} (hn : n < 0) : L.Bdd n = ⊥ := by
   refine le_bot_iff.mp fun a ha => ?_
@@ -317,11 +314,6 @@ def regBasis : Basis ι k[X] A.reg :=
 @[simp] theorem regBasis_apply (i : ι) : (F.regBasis i : A) = F i := by
   let := F.finiteIndex
   erw [regBasis, BuildBasis.basis_apply]
-
-theorem regBasis_repr (x : A.reg) (i : ι) :
-    F.regBasis.repr x i = F.coordPoly i x := by
-  let := F.finiteIndex
-  erw [regBasis, BuildBasis.basis_repr]
 
 variable (n)
 

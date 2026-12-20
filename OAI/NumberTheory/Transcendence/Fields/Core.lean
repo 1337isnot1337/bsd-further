@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
@@ -169,9 +170,6 @@ theorem acl_eq_self (K : IntermediateField F E) [IsAlgClosed K] : K.acl = K := b
   rw [acl, eq_bot_of_isAlgClosed_of_isAlgebraic (algebraicClosure K E)]
   rintro _ ⟨x, rfl⟩
   exact x.2
-
-theorem isAlgebraic_iff_mem [IsAlgClosed K] : IsAlgebraic K x ↔ x ∈ K := by
-  rw [← mem_acl, acl_eq_self]
 
 instance (K : IntermediateField F E) [IsAlgClosed E] : IsAlgClosed K.acl :=
   show IsAlgClosed (algebraicClosure K E) from IsAlgClosure.isAlgClosed K

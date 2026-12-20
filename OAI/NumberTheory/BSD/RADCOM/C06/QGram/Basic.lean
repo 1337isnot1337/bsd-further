@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Defs
 
@@ -87,9 +88,6 @@ def gramLinear (s : Finset ℕ) (W : HMat ℕ) : PSys →ₗ[ℝ] HMat ℕ where
 
 @[simp]
 lemma gramLinear_apply (s P W) : gramLinear s W P = gram s P W := rfl
-
-lemma gram_zero (h : ∀ S, Fresh s S → P S = 0) (W) : gram s P W = 0 :=
-  (gram_congr (Q := 0) h W).trans (map_zero (gramLinear s W))
 
 lemma gram_add {R : PSys} (h : ∀ S, Fresh s S → P S = Q S + R S) (W) :
     gram s P W = gram s Q W + gram s R W :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Basic
@@ -282,9 +283,6 @@ lemma deg_zsmul_ne {z : ℤ} (hz : z ≠ 0) {Y} (hy : (g.delta A x).Reg Y) :
   refine Lower.le ((g.lower_zsmul A x hz Y _).mp ?_)
   rw [mul_div_cancel₀ _ hp.ne']
   exact deg_lower hy'
-
-lemma reg_nsmul (Y) : (g.delta A (n • x)).Reg Y ↔ (g.delta A x).Reg Y := by
-  simpa only [natCast_zsmul] using g.reg_zsmul A x (z := n) (by exact_mod_cast NeZero.ne n) Y
 
 lemma deg_nsmul {Y} (hy : (g.delta A x).Reg Y) :
     (g.delta A (n • x)).deg Y = (n : ℝ)^2 * (g.delta A x).deg Y := by

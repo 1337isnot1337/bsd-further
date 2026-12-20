@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Ticket
 public import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Stamp
@@ -26,10 +27,6 @@ variable {S S' K R : Type}
 /-- Expose row at a site as a record. -/
 abbrev expose (x : Flight S (R → K)) [Finite R] (o : S) : Flight S K :=
   (atom o (fun _ => 0) (id : R → R)).join x (fun r u => u r)
-
-lemma push_expose (f : S → S') (d : ℝ) (x : Flight S (R → K)) [Finite R] (o : S) :
-    (x.expose o).push f d = (x.push f d).expose (f o) := by
-  simp only [expose, push_join, push_atom, mul_zero]
 
 variable [Field K] {C : Tariff K}
 

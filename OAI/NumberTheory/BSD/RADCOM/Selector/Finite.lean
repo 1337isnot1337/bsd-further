@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.RingTheory.Idempotents
 public import Mathlib.Algebra.Algebra.Pi
@@ -60,9 +61,6 @@ def ofCOI (he : CompleteOrthogonalIdempotents e) : Selector R α where
 @[simp] theorem ofCOI_singleton (he : CompleteOrthogonalIdempotents e) (a) :
     ofCOI he {a} = e a := by
   simp [ofCOI]
-
-theorem ofCOI_coi : ofCOI P.coi = P :=
-  ext_finite fun _ ↦ ofCOI_singleton _ _
 
 end COI
 
@@ -151,8 +149,6 @@ def combine (h : ∀ x, P.Commutes (B x)) : (α → S) →ₐ[k] R where
 
 theorem combine_apply (f) : P.combine B h f = P.mix (fun a ↦ B (f a)) := rfl
 
-theorem combine_const (x) : P.combine B h (fun _ ↦ x) = B x := P.mix_const _
-
 theorem combine_indicator (s : Set α) (f) :
     P.combine B h (s.indicator f) = P s * P.combine B h f := by
   rw [P.combine_apply, P.combine_apply, ← P.mix_indicator]
@@ -184,19 +180,6 @@ theorem eval_const (x) : P.eval k (fun _ ↦ x) = algebraMap k R x := P.mix_cons
 theorem left_eval (f a) : P {a} * P.eval k f = P {a} * algebraMap k R (f a) :=
   P.left_mix _ _
 
-theorem eval_ofPi (D : (α → k) →ₐ[k] R) : (ofPi D).eval k = D := by
-  apply AlgHom.ext
-  intro f
-  apply (ofPi D).eq_of_left
-  intro a
-  rw [left_eval, ← D.commutes, ofPi_mul, ofPi_mul]
-  congr 1
-  funext b
-  by_cases h : b ∈ ({a} : Set α)
-  · obtain rfl : b = a := h
-    simp
-  · simp only [indicator_of_notMem h]
-
 end Selector
 
 namespace MatrixUnits
@@ -212,12 +195,6 @@ def selector : Selector R α := Selector.ofCOI μ.coi
 
 @[simp] theorem selector_singleton (a) : μ.selector {a} = μ.e a a :=
   Selector.ofCOI_singleton _ _
-
-theorem selector_map {F : Type*} [FunLike F R S] [RingHomClass F R S] (φ : F) :
-    (μ.map φ).selector = μ.selector.post φ :=
-  Selector.ext_finite fun _ ↦ by
-    rw [selector_singleton, Selector.post_event, selector_singleton]
-    rfl
 
 end MatrixUnits
 end OAI.NumberTheory.BSD.RADCOM

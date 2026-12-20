@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Complex.ExponentialBounds
 
@@ -81,8 +82,6 @@ lemma log_two_lower : ¬(100000 • log 2 - 69314 • (1:ℝ)) ≤ 0 := by
 lemma log_two_upper : ¬0 ≤ (100000 • log 2 - 69315 • (1:ℝ)) := by
   norm_num
   linarith [Real.log_two_lt_d9]
-
-lemma log_two_pos : ¬log 2 ≤ 0 := (Real.log_pos (by norm_num : (1:ℝ)<2)).not_ge
 
 lemma log_lower (n p m : ℕ) (h : decide (2^m < (n+2)^p) = true) :
     ¬(p • log ((n+2 : ℕ) : ℝ) - m • log 2) ≤ 0 := by

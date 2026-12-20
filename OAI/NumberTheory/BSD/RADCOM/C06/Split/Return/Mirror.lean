@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Anchors
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Cylinder
@@ -74,9 +75,6 @@ theorem eta_image (x) : V.η.ob (image A F x) = fiber A F x := F.eta_ob _
 
 theorem fiber_mul (x y) : fiber A F (x*y) = fiber A F x * fiber A F y := by
   rwₒ [fiber, A.host_mul, F.g.ob_mul]
-
-theorem limit_mul (x y) : limitCut A F (x*y) = limitCut A F x * limitCut A F y := by
-  rw [limitCut, fiber_mul, Ob.full_mul]
 
 theorem limit_top (x) : F.g.cut (A.top x) = limitCut A F x :=
   F.g.cut_full (by wt)

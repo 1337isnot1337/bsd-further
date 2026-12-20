@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rocket.Radio
@@ -115,11 +116,5 @@ theorem forward_prox (μ : Mix gS (Note z.E))
     z.forward ((z.harp.loss (μ.lift (by trop))).prox w X) =
       (z.hiHarp.loss μ).prox w (fun i => z.forward (X i)) := by
   exact (z.relays_loss μ).prox w X t
-
-theorem forward_band_prox {b} (s : Sparse b) (c)
-    (w : Weights) (X : Pin → z.Z.Pt) (t : ∀ i, (X i).Fits gS) :
-    z.forward ((z.harp.band (topAudible b) c).prox w X) =
-      (z.hiHarp.band s.audible c).prox w (fun i => z.forward (X i)) :=
-  z.forward_prox (c.sparse s) w X t
 
 end OAI.NumberTheory.RankCircuits.Archive

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: station refactoring. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Track
@@ -43,13 +44,6 @@ theorem vx_add {x y A B} (h : z.Pass x y A) (j : z.Pass x y B) :
   ext a; induction a using Obj.El.ind
   rw [z.vx_view (h.add j), Hom.add_apply, z.vx_view h, z.vx_view j, Obj.add_view,
     Obj.view_eq,z.track_add h.ok j.ok, act_add_map,sub_self]
-  exact Zone.zero_mem _
-
-theorem vx_neg {x y A} (h : z.Pass x y A) :
-    z.vx x y (-A) = -(z.vx x y A) := by
-  ext a; induction a using Obj.El.ind
-  rw [z.vx_view h.neg, Hom.neg_apply, z.vx_view h, Obj.neg_view,
-    Obj.view_eq, z.track_neg h.ok, act_neg_map,sub_self]
   exact Zone.zero_mem _
 
 theorem vx_zero {x y} (h : z.Pass x y 0) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Local
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Global
@@ -25,11 +26,6 @@ lemma low_sandwich (hx : X.Good g) (hy : Y.Good g) {v : Abs r}
     (h : Low v c (entries A)) :
     Low v c (entries A.sandwich) := by
   simpa [sandwich] using ent_comp (hy.low v) (ent_comp h (hx.low v) hx) hy
-
-lemma local_sandwich (hx : X.Good ⊤) (hy : Y.Good ⊤) (hd : X.grade = Y.grade)
-    (h : Based ⊤ (entries A)) (l : ∀ v ∈ S, Low v c (entries A)) :
-    A.sandwich.Local S c :=
-  ⟨good_sandwich hx hy hd h, fun v hv => low_sandwich hx hy (l v hv)⟩
 
 lemma local_zero (hx : X.Good ⊤) (hy : Y.Good ⊤) (hd : X.grade = Y.grade) :
     (0 : X.Mat Y).Local S c :=

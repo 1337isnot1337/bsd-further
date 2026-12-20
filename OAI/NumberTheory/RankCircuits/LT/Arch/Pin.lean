@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Probe
@@ -65,9 +66,6 @@ lemma flip_tri (z t : ℝ) (u) :
   ext <;> simp [flip,tri_a,tri_b,tri_c,tri_d]
 
 lemma d_tri (x z t : ℝ) (u) : d x * tri z t u = tri z (x+t) u := by simp [d,tri_mul]
-
-lemma globe_d (x : ℝ) : globe (d x) = Real.exp (x/2) := by
-  simpa [d] using globe_tri 0 x (0:ℂ) (one_mem _)
 
 structure Good (ψ : AddChar ℂ ℂ) (W : GL2 ℂ → ℂ) : Prop where
   psi : Continuous ψ

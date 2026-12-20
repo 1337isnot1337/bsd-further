@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Read
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Plus
@@ -145,12 +146,6 @@ theorem mat_twist (he : P.Frame U e) (he' : P.Frame V e') (hf : f ∈ U.hom V)
     {L : Line X} {t : P.aff.Fn} (ht : P.LFrame L t) :
     P.mat (t • e) (t • e') f = P.mat e e' f := by
   rw [mat, P.readMat_twist he he' hf ht]
-  rfl
-
-theorem arr_twist (he : P.Frame U e) (he' : P.Frame V e') (hf : f ∈ U.hom V)
-    {L : Line X} {u : P.aff.Fn} (hu : P.LFrame L u) :
-    P.arr s t (u • e) (u • e') f = P.arr s t e e' f := by
-  rw [arr, P.mat_twist he he' hf hu]
   rfl
 
 end Op

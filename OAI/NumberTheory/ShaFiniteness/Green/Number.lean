@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.ShaFiniteness.Green.Galois
 public import Mathlib.NumberTheory.NumberField.Basic
@@ -25,11 +26,6 @@ instance [NumberField K] (f : ℂ →ₐ[ℚ] ℂ) : NumberField (K.map f) :=
 
 instance {ι : Type*} [Finite ι] (K : ι → Amb) [∀ i, NumberField (K i)] :
     NumberField ↥(⨆ i, K i) :=
-  NumberField.of_module_finite ℚ _
-
-lemma numberField_mono [NumberField L] (h : K ≤ L) : NumberField K :=
-  have : FiniteDimensional ℚ K :=
-    FiniteDimensional.of_injective (inclusion h).toLinearMap (inclusion h).injective
   NumberField.of_module_finite ℚ _
 
 lemma numberField_adjoin {s : Set ℂ} (hs : s.Finite) (h : ∀ x ∈ s, x ∈ alg) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Defs
@@ -55,10 +56,6 @@ lemma Sound.ready_bundle (hf : F.Sound W.Bundle) (hg : G.Sound W.Bundle)
     (hd : Disjoint F.supp G.supp) : F.Ready G :=
   .of_flat hd hf.lex hg.lex hf.linear hg.linear
     (fun _ hu => (hf.all hu).flat) (fun _ hu => (hg.all hu).flat)
-
-lemma Sound.ready_bundle_left (hf : F.Sound W.Bundle) (hg : G.Fine)
-    (hd : Disjoint F.supp G.supp) : F.Ready G :=
-  .of_flat_left hd hf.ex hg.lex hf.linear hg.linear (fun _ hu => (hf.all hu).flat)
 
 lemma Fine.ready_bundle_right (hf : F.Fine) (hg : G.Sound W.Bundle)
     (hd : Disjoint F.supp G.supp) : F.Ready G :=

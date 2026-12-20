@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Shadow
@@ -46,9 +47,6 @@ lemma slab_smul (d : Deg L V) (a : ℝ) (x : F L) :
 lemma Adm.smul (hx : d.Adm x) (a : ℝ) : (a • d).Adm x :=
   ⟨hx.ae, by rw [slab_smul]; exact hx.integrable.smul a⟩
 
-lemma adm_smul (ha : a ≠ 0) : (a • d).Adm x ↔ d.Adm x :=
-  ⟨fun hx => by simpa [smul_smul, ha] using hx.smul (a⁻¹), fun hx => hx.smul _⟩
-
 lemma fd_smul (d : Deg L V) (a : ℝ) (x : F L) : (a • d).fd x = a • d.fd x := by
   rw [fd, slab_smul, integral_smul]
   rfl
@@ -92,13 +90,6 @@ lemma sigma_smul (ha : 0 ≤ a) : (a • d).sigma = a * d.sigma := by
     exact sigma_nonneg _
   · have hi := (h.smul ha).sigma_smul_le (inv_nonneg.mpr ha)
     rwa [← mul_smul, inv_mul_cancel₀ hap.ne', one_smul, le_inv_mul_iff₀ hap] at hi
-
-lemma opt_smul (ha : 0 ≤ a) : (a • d).opt = dil a d.opt := by
-  refine (h.smul ha).opt_eq_of_support ?_ ?_
-  · rw [size_dil ha, h.size_opt, h.sigma_smul ha]
-  · intro x hx
-    rw [fd_smul, smul_eq_mul, pair_dil_left ha]
-    exact mul_le_mul_of_nonneg_left (h.support (h.adm hx)) ha
 
 lemma s_smul (ha : 0 ≤ a) : (a • d).s = a^2 * d.s := by
   have hs := (h.smul ha).sigma_sq

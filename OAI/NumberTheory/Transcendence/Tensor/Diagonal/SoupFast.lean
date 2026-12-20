@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Soup
@@ -483,11 +484,6 @@ theorem load_sum_elim [Finite D] (q : C → ℤ) (q' : D → ℤ) :
   let := Fintype.ofFinite D
   simp only [load_eq_sum, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
   rfl
-
-theorem load_prod [Fintype D] (q : D × C → ℤ) :
-    load q = ∑ i, load (fun a => q (i,a)) := by
-  let := Fintype.ofFinite C
-  simp [load_eq_sum, Fintype.sum_prod_type]
 
 end support
 

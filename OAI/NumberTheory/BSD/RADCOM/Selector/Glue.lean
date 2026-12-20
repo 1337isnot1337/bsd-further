@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Selector.SheetDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
@@ -70,9 +71,6 @@ theorem glue_eq_glue_iff :
     P.glue U = P.glue V ↔ ∀ b, (P {b}).arr.map (U b) = (P {b}).arr.map (V b) := by
   simp only [le_antisymm_iff, glue_le_glue_iff, forall_and]
 
-theorem glue_mono : Monotone P.glue :=
-  fun _ _ h => (P.glue_le_glue_iff ..).mpr fun b => Arr.map_mono _ (h b)
-
 variable {Z Z' : C.Cut}
 
 variable {P} in
@@ -124,11 +122,6 @@ theorem Stable.eq_iff_map (h : P.Stable Z) (h' : P.Stable Z') :
 
 @[simp] theorem glue_full : P.glue (fun _ => X.full) = X.full :=
   P.stable_full.glue_const
-
-theorem glue_sup : P.glue (fun b => U b ⊔ V b) = P.glue U ⊔ P.glue V := by
-  rw [(P.stable_glue _).eq_iff_map ((P.stable_glue U).sup (P.stable_glue V))]
-  intro b
-  simp [Arr.map_sup]
 
 variable {P} in
 omit [Finite α] in

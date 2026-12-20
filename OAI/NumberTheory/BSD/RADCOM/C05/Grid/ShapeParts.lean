@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeCap
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeColor
@@ -333,11 +334,6 @@ theorem Valid.onSet_parts_left (ha : (s.part c).Valid rw A)
   rw [Bool.not_not] at this
   rw [HMat.onSet_add, (mono_part ..).onSet ha, this, add_zero]
 
-theorem Valid.onSet_parts_right (ha : (s.part c).Valid rw A)
-    (hb : (s.part (!c)).Valid rw B) :
-    (A+B).onSet (k ⁻¹' {!c}) = B := by
-  rw [HMat.onSet_add, (mono_part ..).onSet_not ha, (mono_part ..).onSet hb, zero_add]
-
 theorem IsFace.cost_part (h : s.IsFace F) (c) :
     (k.facePart c F).cost = F.cost.onSet (k ⁻¹' {c}) :=
   (cost_facePart_add k c F) ▸ ((h.part c).valid_cost.onSet_parts_left
@@ -453,10 +449,6 @@ theorem Node.ortho (hn : s.Node F) (h : s.Pairing A) : F.Ortho A := by
 
 theorem IsFace.ortho_of_subset (hg : s.IsFace G) (le : F ⊆ G) (ho : F.Ortho A) :
     G.Ortho A := ho.mono (hg.subset_rowLE le)
-
-theorem IsFace.ortho_of_refines (hg : s.IsFace G) (hf : s.IsFace F)
-    (r : G.Refines F) (ho : F.Ortho A) : G.Ortho A :=
-  ho.mono (hf.refines_rowLE hg r)
 
 theorem IsFace.ortho_union [DecidableEq (Wall ℤ)] (h : s.IsFace (F ∪ G))
     (hf : F.Ortho A) (hg : G.Ortho B) : (F ∪ G).Ortho (A+B) := by

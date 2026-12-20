@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Admissibility
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Probe
@@ -52,10 +53,6 @@ def probe (z : ℍ) : PProbe := ⟨polarQ z, fun j => fstDir j * ‖z‖⟩
   apply PProbe.ext
   · exact polarQ_zero
   · funext j; simp [probe]
-
-theorem probe_quat (z : ℍ) (j) :
-    (probe z).x j • ((probe z).q : ℍ) = (fstDir j : ℝ) • z := by
-  simp only [probe, mul_smul, norm_smul_polarQ]
 
 def unaryProbe (z : ℍ) : I → PProbe := fun _ => probe z
 

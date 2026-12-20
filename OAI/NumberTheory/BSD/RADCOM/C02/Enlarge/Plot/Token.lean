@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Shape
 
@@ -202,9 +203,6 @@ lemma plain_emit (a : F.L A ω) (u) :
     (plainToken D a).emit u = plainLab D a :=
   Prod.ext rfl (funext fun i => Empty.elim i)
 
-lemma plain_pack_lab (a : F.L A ω) (b : F.L B ω) :
-    plainLab D (F.pack (a,b)) = (𝓔).pack (plainLab D a, plainLab D b) := rfl
-
 lemma plain_along (g : A ⟶ᵍ B) (a : F.L A ω) :
     Along (plainGate D g) (.refl empty) (plainToken D a) (plainToken D (F.eval g ω a)) :=
   ⟨fun _ => rfl, rfl⟩
@@ -266,10 +264,6 @@ lemma prefix_id (q : Along g h x y) (a : F.L A ω) :
   have t := q.pre (F.id A) a
   rw [Frame.eval_id] at t
   exact t
-
-lemma pre_same {x' : Token X M ω} (q : Along ((𝓔).id X) h x x') (a : F.L A ω) :
-    Along ((𝓔).id _) h (x.pre a) (x'.pre a) :=
-  Frame.par_id (plain D A) X ▸ q.prefix_id a
 
 lemma ctrl (I : Slots) (f : I → (X ⟶ᵍ Y)) (i : I) (q : Along (f i) h x y) :
     Along ((𝓔).ctrl I f) h (x.pre (F.write I ω i)) (y.pre (F.write I ω i)) := by

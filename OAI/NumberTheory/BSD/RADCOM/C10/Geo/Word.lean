@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Defs
@@ -82,9 +83,6 @@ theorem PinEmb.Free.repeat {e : PinEmb P P'} (he : e.Free) (C : Type) [Fintype C
     simp [← QMat.blockDiag_mul, ha]
   · rw [PinEmb.repeat_pin, select_prod]
     simp [← QMat.blockDiag_mul, hp, QMat.blockDiag_sub]
-
-theorem PinEmb.slot_natural (e : PinEmb P P') [Fintype C] (c : C) :
-    (P.slot c).trans (e.repeat C) = e.trans (P'.slot c) := rfl
 
 /-- Inclusion of slots along `u`. -/
 def Pins.repeatEmb (P : Pins I) [Fintype C] [Fintype D] (u : C ↪ D) :

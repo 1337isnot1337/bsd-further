@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 
@@ -112,11 +113,6 @@ namespace HMat
 variable [Finite ι] {A : HMat ι}
 
 theorem det_eq_zero : A.det = 0 ↔ ¬ IsUnit A.mat := QMat.gdet_eq_zero
-
-theorem detP_le_det (A : HMat ι) : A.detP ≤ A.det := by
-  rw [detP]; split
-  · exact le_rfl
-  exact A.det_nonneg
 
 theorem detP_of_nonneg (ha : 0 ≤ A) : A.detP = A.det := by
   by_cases h : A.PosDef
@@ -242,12 +238,6 @@ theorem det_sq (X : QMat κ ι) : X.sq.det = X.vol := rfl
 
 @[simp] theorem detP_sq (X : QMat κ ι) : X.sq.detP = X.vol :=
   HMat.detP_of_nonneg X.sq_nonneg
-
-theorem vol_mul [Finite γ] (X : QMat κ ι) (Y : QMat ι γ)
-    (h : Nat.card ι = Nat.card γ) :
-    (X * Y).vol = X.vol * Y.vol := by
-  rw [vol, sq_mul, HMat.det_pull _ _ h]
-  rfl
 
 end QMat
 

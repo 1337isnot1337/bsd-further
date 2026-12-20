@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Fields
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Sector
@@ -96,9 +97,6 @@ theorem greenV_of_ne {P} (h : P ≠ 0) : E.greenV v P = E.deltaV v P :=
   E.green_of_ne _ (by simpa)
 
 theorem deltaV_nonneg : 0 ≤ E.deltaV v P := E.geo.delta_nonneg ..
-
-theorem deltaV_pos {P} (h : P ≠ 0) : 0 < E.deltaV v P :=
-  E.geo.delta_pos _ (by simpa)
 
 theorem greenV_pos : 0 < E.greenV v P := E.green_pos ..
 

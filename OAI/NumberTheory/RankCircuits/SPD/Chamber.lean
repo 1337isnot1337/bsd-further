@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SPD.Double
@@ -306,9 +307,6 @@ theorem abs_a_sub_le : |p.a - q.a| ≤ dist p q := by
   rw [sq_abs, dist_sq, dsq_comm, dsq]
   linarith [q.c.dsq_nonneg p.c, sq_nonneg (p.b-q.b)]
 
-theorem abs_b_sub_le : |p.b - q.b| ≤ dist p q := by
-  simpa only [dist_eq, dsq_swap] using! p.swap.abs_a_sub_le q.swap
-
 theorem dist_c : dist p.c q.c ≤ 2 * dist p q := (p.chamber 0).dist_c (q.chamber 0)
 
 /-! ## Vertical prices and their gradient flow lines -/
@@ -346,10 +344,6 @@ end
 theorem dsq_flow {x : n → ℝ} (hx : x ≠ 0) (s t : ℝ) :
     (p.flow x s).dsq (p.flow x t) = 3 * (t-s)^2 := by
   simp [flow, dsq, SPD.dsq_arrow p.c hx]; ring
-
-theorem chord_flow (x : n → ℝ) (s t u : ℝ) :
-    (p.flow x s).chord (p.flow x t) u = p.flow x ((1-u)*s+u*t) := by
-  simp only [flow, chord, SPD.chord_arrow]; ring_nf
 
 @[fun_prop] theorem continuous_price {p : α → Panel n} {x : α → n → ℝ}
     (hp : Continuous p) (hx : Continuous x) : Continuous fun i => (p i).price (x i) := by

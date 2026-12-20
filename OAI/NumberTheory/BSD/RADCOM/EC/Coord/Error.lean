@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
@@ -66,11 +67,6 @@ lemma jetErr_mono (hx : 0 ≤ x) (hxy : x ≤ y) (ha : y ≤ a) :
       add_le_add (jetErr_upper hx hy) (mul_le_mul_of_nonneg_right hxy hl)
     _ = jetErr a y := by unfold jetErr; ring
 
-lemma jetErr_mono_left (hx : 0 ≤ x) (ha : 0 < a) (hab : a ≤ b) :
-    jetErr a x ≤ jetErr b x := by
-  rw [← sub_nonneg, jetErr_diff ha (ha.trans_le hab)]
-  exact mul_nonneg hx (Real.log_nonneg ((one_le_div ha).mpr hab))
-
 lemma jetErr_add_left_le (hx : 0 ≤ x) (ha : x ≤ a) (hb : 0 ≤ b) :
     jetErr (a+b) x ≤ jetErr a x + b := by
   obtain rfl|h := hx.eq_or_lt
@@ -104,12 +100,5 @@ lemma jetErr_tendsto {ι : Type*} {l : Filter ι}
     ((Real.continuous_mul_log.tendsto _).comp hg)).congr' ?_
   filter_upwards [hf.eventually_ne ha] with i hi
   exact (jetErr_eq hi _).symm
-
-lemma continuous_jetErr (a : ℝ) : Continuous (jetErr a) := by
-  by_cases ha : a = 0
-  · rw [show jetErr a = id by funext; simp [ha, jetErr]]
-    exact continuous_id
-  exact continuous_iff_continuousAt.mpr fun _ =>
-    jetErr_tendsto tendsto_const_nhds tendsto_id ha
 
 end OAI.NumberTheory.BSD.RADCOM

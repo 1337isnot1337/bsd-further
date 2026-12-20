@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
@@ -148,13 +149,6 @@ lemma lo_notMem (i j : ι) : (f i).lo ∉ (f j).carrier := by
   · have := (f i).lo_lt_hi
     rcases p.disj h with h' | h' <;> grind only
 
-lemma hi_notMem (i j : ι) : (f i).hi ∉ (f j).carrier := by
-  rw [mem_carrier]
-  rcases eq_or_ne i j with rfl|h
-  · simp
-  · have := (f i).lo_lt_hi
-    rcases p.disj h with h' | h' <;> grind only
-
 variable [Fintype ι]
 
 lemma endpoint_sum {G : Type*} [AddCommMonoid G] (hab : a ≤ b) (u : ℝ → G) :
@@ -222,10 +216,6 @@ omit p
 lemma sum_withBand_mass {B : Box} (q : B.band.Subdivision f) :
     ∑ i, (B.withBand (f i)).mass = B.mass := by
   simp only [Box.mass, Box.h_withBand, Box.band_withBand, ← Finset.mul_sum, q.sum_ell]
-
-lemma sum_withBand_vol {B : Box} (q : B.band.Subdivision f) :
-    ∑ i, (B.withBand (f i)).vol = B.vol := by
-  simp only [Box.vol, Box.h_withBand, Box.band_withBand, ← Finset.mul_sum, q.sum_dNu]
 
 end Subdivision
 end Sums

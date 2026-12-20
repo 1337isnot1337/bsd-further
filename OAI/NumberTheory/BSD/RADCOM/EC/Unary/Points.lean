@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Basic
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cube
@@ -40,18 +41,5 @@ lemma prod_zAt_eq_zero_point (S : Finset ι) (x : ι → E.Point F) (y : E.Point
   exact exists_congr fun _ => and_congr_right fun _ => zAt_eq_zero_point _ _
 
 end Curve
-
-lemma AG.Line.HasDiv.exists_section_points [CubeLaw]
-    {L : Line (E.X F)} (S : Finset ι) (x : ι → E.Point F)
-    (h : L.HasDiv S.card (∑ i ∈ S, x i)) :
-    ∃ s ∈ L.sects, ∀ y : E.Point F,
-        s (R := .of F F) y.toProj = 0 ↔ ∃ i ∈ S, y = x i := by
-  obtain ⟨u, hu, hu'⟩ := Line.pic_eq.mp ((sum_thetaAt S x).pic_eq h)
-  refine ⟨_, Line.mul_mem_sub hu (Line.prod_mem S _ (fun i _ => E.zAt_mem (x i).toProj)), ?_⟩
-  intro y
-  rw [Fn.mul_apply]
-  have unit : IsUnit (u (R := .of F F) y.toProj) :=
-    hu'.map (Fn.eval (X := E.X F) (R := .of F F) y.toProj)
-  rw [unit.mul_right_eq_zero, Curve.prod_zAt_eq_zero_point]
 
 end OAI.NumberTheory.BSD.RADCOM

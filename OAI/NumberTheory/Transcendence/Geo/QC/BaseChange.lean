@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.RingTheory.IsTensorProduct
@@ -63,10 +64,6 @@ theorem equiv_apply (h : IsBC (algebraMap R S) f) (x : M) :
     h.equiv (s ⊗ₜ[R] x) = s • f x := by
   rw [← h.equiv_apply, ← map_smul, smul_tmul', smul_eq_mul, mul_one]
 
-theorem equiv_symm_apply (h : IsBC (algebraMap R S) f) (x : M) :
-    h.equiv.symm (f x) = 1 ⊗ₜ[R] x := by
-  rw [← h.equiv_apply, LinearEquiv.symm_apply_apply]
-
 variable [Module R N] [IsScalarTower R S N]
 
 theorem isBaseChange {f : M →ₗ[R] N} (h : IsBC (algebraMap R S) f) :
@@ -76,10 +73,6 @@ theorem isBaseChange {f : M →ₗ[R] N} (h : IsBC (algebraMap R S) f) :
 theorem _root_.IsBaseChange.isBC {f : M →ₗ[R] N} (h : IsBaseChange S f) :
     IsBC (algebraMap R S) f :=
   of_equiv h.equiv (fun x => (h.equiv_tmul _ _).trans (one_smul S (f x)))
-
-theorem iff_isBaseChange (f : M →ₗ[R] N) :
-    IsBC (algebraMap R S) f ↔ IsBaseChange S f :=
-  ⟨isBaseChange, IsBaseChange.isBC⟩
 
 end Algebra
 

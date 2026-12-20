@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Simple
@@ -58,21 +59,6 @@ theorem Simple.finite_displ [ScoreTheory X] (hx : Simple x) :
   refine ⟨S, ?_⟩
   rw [← e]
   exact (ae_map_iff (measurable_pi_apply x).aemeasurable S.measurableSet).mpr hS
-
-theorem Simple.of_finite_displ [CutTheory X] {S : Set ℝ} (hs : S.Finite)
-    (h : ∀ᵐ a ∂displ 0 x, a ∈ S) : Simple x := by
-  apply Set.Finite.of_finite_image (f := len)
-  · refine (hs.powerset.image (displ 0 x).real).subset ?_
-    rintro _ ⟨_,⟨t,rfl⟩,rfl⟩
-    rw [← tail_displ]
-    refine ⟨S ∩ Ici t, inter_subset_left, measureReal_congr ?_⟩
-    filter_upwards [h] with a ha
-    exact propext (and_iff_right ha)
-  · rintro _ ⟨s,rfl⟩ _ ⟨t,rfl⟩ he
-    by_contra ne
-    rcases le_total s t with hst|hts
-    · exact (strictMono_len ((antitone_cut x hst).lt_of_ne (Ne.symm ne))).ne he.symm
-    · exact (strictMono_len ((antitone_cut x hts).lt_of_ne ne)).ne he
 
 namespace Coalesce
 open Fold

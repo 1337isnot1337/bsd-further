@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
 public import Mathlib.Algebra.Algebra.Hom
@@ -46,9 +47,6 @@ theorem add_tensor : (f + f').tensor g = f.tensor g + f'.tensor g :=
 
 theorem tensor_sub : f.tensor (g - g') = f.tensor g - f.tensor g' :=
   ext (mul_sub_arr _ (g.par g'))
-
-theorem sub_tensor : (f - f').tensor g = f.tensor g - f'.tensor g :=
-  ext (sub_mul_arr (f.par f') _)
 
 section
 variable {ι : Type*}
@@ -145,12 +143,6 @@ namespace Hom
   apply (mono_swap X Y).cancel (by simp) (by simp)
   rw [swap_nat_on (show X.id :ₒ X ⟶ X from ⟨rfl,rfl⟩) (Y.sca_on a), ← Compatible.tensor,
       comp_sca a (src_swap X Y), sca_comp a (tgt_swap X Y)]
-
-theorem algebraMap_tensor_algebraMap (a b : K) :
-    (algebraMap K X.End a).tensor (algebraMap K Y.End b) =
-      algebraMap K (X * Y).End (a * b) := by
-  rw [← endRight_mul_endLeft, endRight_apply, endLeft_apply, algebraMap_tensor_one,
-      one_tensor_algebraMap, map_mul]
 
 variable (f : X.Hom X') (g : Y.Hom Y')
 

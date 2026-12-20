@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
@@ -34,9 +35,6 @@ variable [BackAPI]
 theorem bred_eq (A) : v.bred h A = (v.tape h).back * A.back :=
   Ob.back_mul ..
 
-theorem bred_mul_right (A B) : v.bred h (A*B) = v.bred h A * B.back := by
-  rw [bred_eq, Ob.back_mul, ← mul_assoc, ← bred_eq]
-
 theorem bredArr_eq (f) : v.bredArr h f = (v.tape h).back.id * f := by
   rw [bredArr, redArr, Arr.back_mul, back_id, Arr.back_front]
 
@@ -55,10 +53,6 @@ theorem bredArr_id (A) : v.bredArr h A.back.id = (v.bred h A).id := by
 theorem bredArr_comp (mid : f.tgt = g.src) :
     v.bredArr h (g ⊚ f) = v.bredArr h g ⊚ v.bredArr h f := by
   rw [bredArr_eq, bredArr_eq, bredArr_eq, id_mul_comp _ mid]
-
-theorem bredArr_mul_right (f g) :
-    v.bredArr h (f * g) = v.bredArr h f * g := by
-  rw [bredArr_eq, bredArr_eq, mul_assoc]
 
 @[wt] theorem mono_bredArr (m : f.Mono) : (v.bredArr h f).Mono := by
   rw [bredArr_eq]

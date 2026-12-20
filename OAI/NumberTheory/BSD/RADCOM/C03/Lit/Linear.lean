@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.LitOps
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Coords
@@ -42,11 +43,6 @@ lemma lit_smul (W : Coh) [W.Coords] {X Y : Mold} {A : X.Mat Y}
     W.lit.map (x • A) = x • W.lit.map A := by
   change W.lit.map ((fun _ : ℕ => x) • A) = _
   rw [W.lit.map_smul (global_constant x) ha, W.lit_scalar, Arr.smul_eq_unit]
-
-lemma lit_scalar_id (W : Coh) [W.Coords] {X : Mold} (hx : X.Good ⊤) (x : KB) :
-    W.lit.map (x • X.id) = (W.η.ob (W.lit.obj X)).sca x := by
-  rw [W.lit_smul (global_id hx), W.lit.map_id hx]
-  simp
 
 end Coh
 end OAI.NumberTheory.BSD.RADCOM

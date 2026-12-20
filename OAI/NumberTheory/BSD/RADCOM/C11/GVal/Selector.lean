@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Selector.Defs
@@ -77,9 +78,6 @@ variable (S : Finset TBin) [Nonempty S]
 
 def gradeSel : Selector W.End S :=
   L.selOf _ (GVal.bin_measurable S)
-
-theorem gradeSel_apply (E) :
-    L.gradeSel S E = L.event (GVal.bin S ⁻¹' E) := rfl
 
 variable [C.Tensor] (I : Type) [Fintype I]
 

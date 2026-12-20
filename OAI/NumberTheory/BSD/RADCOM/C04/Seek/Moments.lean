@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -129,14 +130,6 @@ lemma score_le_one (hc : ∀ i ∈ s, 0 ≤ c i) (hu : 0 ≤ u)
     {x} (hx : ∀ i, 0 ≤ x i) : score s c u x ≤ 1 :=
   max_le ((sub_le_self _ (Finset.sum_nonneg fun i hi => mul_nonneg (hc i hi) (hx i))).trans
     (sub_le_self _ hu)) zero_le_one
-
-lemma moment_le_one (hc : ∀ i ∈ s, 0 ≤ c i) (hu : 0 ≤ u) :
-    moment r s c u ≤ 1 := by
-  have hm : moment r s c u ≤ ∫ _, (1 : ℝ) ∂cube ι :=
-    integral_mono_ae integrable_pow (integrable_const _) <|
-      (ae_cube ι).mono fun _ hx =>
-        pow_le_one₀ (le_max_right ..) (score_le_one hc hu fun i => (hx i).1.le)
-  simpa using hm
 
 lemma moment_congr {d : ι → ℝ} (h : ∀ i ∈ s, c i = d i) :
     moment r s c u = moment r s d u := by

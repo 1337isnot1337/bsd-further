@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Polynomial.Taylor
@@ -49,11 +50,6 @@ lemma coeff_taylorSeries (x f) (n : ℕ) :
 @[simp] lemma coeff_one_taylorSeries (x f) :
     coeff 1 (taylorSeries x f) = deriv f x := by
   simp [coeff_taylorSeries]
-
-lemma iteratedDeriv_eq_factorial_mul_coeff_taylorSeries (n : ℕ) (f) (x) :
-    iteratedDeriv n f x = n.factorial * coeff n (taylorSeries x f) := by
-  rw [coeff_taylorSeries]
-  field_simp [Nat.factorial_ne_zero]
 
 lemma taylorSeries_congr (h : f =ᶠ[𝓝 x] g) : taylorSeries x f = taylorSeries x g := by
   ext

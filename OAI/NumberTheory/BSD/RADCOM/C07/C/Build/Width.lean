@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.System
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -21,10 +22,6 @@ lemma width_step (c q) :
 lemma width_step' {i} (h : i ≠ s.y) (c q) :
     s.width (step c i q) = s.width c := by
   rw [width, width, diag_step' (by simpa)]
-
-lemma cable_obj (B c) :
-    (s.cable B).obj c = Γ.place.red Γ.d ((s.v.vertical B s.w).obj (s.width c)) :=
-  rfl
 
 lemma cable_map (B c q r) :
     (s.cable B).map c s.y q r = Γ.place.redArr Γ.d

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
@@ -27,9 +28,6 @@ abbrev Fork (K L : Type) [Field K] [NumberField K] := Gal(K/ℚ) → Matrix L L 
 
 def Denomu (a : Fork K L) (d : ℕ) :=
   0 < d ∧ ∀ σ, Integral ((d : K) • a σ)
-
-lemma one_denom (a : Fork K L) (h : ∀ σ, Integral (a σ)) : Denomu a 1 :=
-  ⟨one_pos, fun σ => by simpa using h σ⟩
 
 variable [Fintype L]
 

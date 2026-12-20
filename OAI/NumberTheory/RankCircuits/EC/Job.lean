@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Model
 public import OAI.NumberTheory.RankCircuits.EC.Extend
@@ -190,9 +191,6 @@ lemma incl_mem (x : J.K) : J.incl x ∈ J.S := x.2
 lemma incl_read {x} (hx : x ∈ J.S) : J.incl (J.read x) = x := by
   rw [read,dite_eq_left hx]
   rfl
-
-lemma read_incl (x : J.K) : J.read (J.incl x) = x :=
-  J.incl.injective (J.incl_read (J.incl_mem x))
 
 instance : Countable J.K :=
   Cardinal.mk_le_aleph0_iff.mp

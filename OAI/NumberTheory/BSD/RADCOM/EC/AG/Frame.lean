@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Grid
@@ -187,15 +188,6 @@ lemma piFrame_proj (i : ι) :
 lemma frame_piFrame : V.Frame (piFrame R V) where
   mem := mem_from_free.mpr fun _ t => V.comp t.x t.grid (Grid.proj R)
   unit := Mat.isUnit_fn.mpr fun _ _ => V.unit _
-
-lemma piFrame_unique {e : Matrix m m (Spec A (∀ i, R i)).Fn}
-    (he : e ∈ (free _ m).hom V) (h : ∀ i, e.map (Fn.eval (Grid.proj R i)) = 1) :
-    e = piFrame R V := by
-  apply Mat.fn_ext
-  intro S g
-  have k := mem_hom_grid.mp he g (Grid.proj R)
-  simp only [free_act, Matrix.mul_one, h, Grid.mat_one] at k
-  exact k
 
 end product
 

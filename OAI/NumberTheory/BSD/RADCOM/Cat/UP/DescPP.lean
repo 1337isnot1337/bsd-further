@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.DescExact
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Exact
@@ -26,12 +27,6 @@ variable {D : Sheet} (p : PreFun U C D) [p.Inverts] [p.MidExact]
 @[instance_reducible, no_expose, instance] def descPP : p.desc.PP :=
   let := p.desc_midExact
   p.desc.canonicalPP
-
-theorem desc_cut (hx : Fits U X)
-    (h : ∀ᶠ i in (U : Filter ι), A i ≤ (X i).full) :
-    p.desc.cut (UP.cut U A) = (p.arr (fun i => (X i).incl (A i))).im := by
-  rw [← im_arr_incl hx h, p.desc.cut_im (Map.dom_all ..) (Map.dom_all ..),
-    p.desc_arr hx.incl]
 
 instance [D.Length] [p.LengthPreserving] : p.desc.LengthPreserving := by
   apply Map.LengthPreserving.of_rk

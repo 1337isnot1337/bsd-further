@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Det
 
@@ -95,8 +96,6 @@ theorem Strict.smul (h : I.Strict W) {r : ℝ} (hr : 0 < r) : I.Strict (r • W)
 
 theorem Strict.tstrict (h : I.Strict W) (C : HMat ι) : I.TStrict C W :=
   ⟨0, by simpa only [zero_smul, add_zero]⟩
-
-theorem tstrict_self (I C : HMat ι) : I.TStrict C I := (strict_self I).tstrict C
 
 theorem tstrict_zero : I.TStrict 0 W ↔ I.Strict W := by simp [TStrict]
 

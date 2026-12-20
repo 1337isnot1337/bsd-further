@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Mark
 
@@ -234,10 +235,6 @@ abbrev plain (D : τ → Slots) (A : F) : frame F D := Reg.plain D A
 abbrev plainGate (D : τ → Slots) {A B : F} (g : A ⟶ᵍ B) :
     plain D A ⟶ᵍ plain D B :=
   ⟨g, fun _ _ => Hom.refl empty⟩
-
-lemma pack_left_plain (A : F) (B : (frame F D)) (ω : F.Ω)
-    (x : (frame F D).L (plain D A) ω) (y : (frame F D).L B ω) :
-    (frame F D).pack (x,y) = (F.pack (x.1,y.1), y.2) := rfl
 
 lemma eval (A B : (frame F D)) (g : A ⟶ᵍ B) (ω : (frame F D).Ω) (x : (frame F D).L A ω) :
     (frame F D).eval g ω x = (F.eval g.row ω x.1, (g.reindex ω x.1).relabel _ x.2) := rfl

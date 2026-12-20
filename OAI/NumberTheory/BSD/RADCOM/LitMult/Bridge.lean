@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.BridgeAPI
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Defs
@@ -22,8 +23,6 @@ variable [T.CoreBridge]
 /-- Represent a tower multiplier literally. -/
 def baseMult (d : HMat ℕ) : T.A →ₗ[KB] LitMult T.E :=
   LinearMap.pi fun D => T.levelSection D d
-
-lemma baseMult_apply (d s D) : T.baseMult d s D = T.levelSection D d s := rfl
 
 lemma baseMult_one : T.baseMult 0 1 =ᶠ[divFilter] 1 :=
   divFilter.eventually_pos.mono fun _ h => T.levelSection_one h

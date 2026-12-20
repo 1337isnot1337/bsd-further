@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Division
 
@@ -44,10 +45,5 @@ theorem Van.jet_dvd (h : E.Van Q r s) (hs : s ∈ L.sects) (P : E.Proj A) (i : �
   apply pow_dvd_pow_of_dvd
   rw [constantCoeff_taylor, ← zAt_self_apply]
   exact (associated_jet_zero P (E.zAt_mem _)).symm.dvd
-
-theorem Van.jet_mem_pow (h : E.Van Q r s) (hs : s ∈ L.sects) {P : E.Proj A}
-    {I : Ideal A} (hI : (P-Q).z ∈ I) (i : ℕ) :
-    E.jet P i s ∈ I^(r-i) :=
-  Ideal.mem_of_dvd _ (h.jet_dvd hs P i) (Ideal.pow_mem_pow hI _)
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

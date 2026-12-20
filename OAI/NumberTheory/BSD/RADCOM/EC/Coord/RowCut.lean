@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Matrix.Mul
@@ -39,12 +40,6 @@ lemma cutRows_apply_le (h : k ≤ n) (i : Fin k) (j : κ) :
 @[simp] lemma cutRows_self : cutRows n M = M := by
   ext i j
   exact cutRows_apply_lt M i j i.isLt
-
-lemma cutRows_cutRows (h : k ≤ m) :
-    cutRows k (cutRows m M) = cutRows k M := by
-  ext i j
-  rw [cutRows_apply_le _ h]
-  rfl
 
 end
 

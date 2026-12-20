@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.WidthBasic
@@ -47,11 +48,6 @@ theorem width_add_const (a : ℝ) : b.width x (fun i => c i + a) = b.width x c :
     flag_add_const, pair_shift_right, pair_shift_right, width]
   ring
 
-theorem width_submodular_left (y : F L) :
-    b.width (x ⊓ y) c + b.width (x ⊔ y) c ≤ b.width x c + b.width y c := by
-  unfold width
-  linarith [pair_supermod x y (b.flag c), pair_supermod x y (b.flag (-c))]
-
 theorem len_flag_neg : len (b.flag (-c)) = -len (b.flag c) := by
   have h := congrArg len (b.flag_add c (-c))
   simp [len_cadd] at h
@@ -63,11 +59,6 @@ private theorem layer_sub (t : ℝ) :
     b.width (indic (cut x t)) c := by
   simp only [layer, ind_top, pair_comm (anchor _), pair_anchor, len_flag_neg, width, indic]
   split <;> ring
-
-theorem integrable_width :
-    Integrable (fun t => b.width (indic (cut x t)) c) volume := by
-  simp_rw [← layer_sub]
-  exact (integrable_layer_pair ..).neg.sub (integrable_layer_pair ..)
 
 theorem integral_width : ∫ t, b.width (indic (cut x t)) c = b.width x c := by
   simp_rw [← layer_sub]

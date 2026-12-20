@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Matrix
@@ -98,11 +99,6 @@ lemma split (ha : A.DP (s ∪ t)) (h : Disjoint s t) :
   · rw [ite_eq_right (Finset.disjoint_right.mp h hi), ite_eq_left hi, zero_add]
 
 end DP
-
-lemma PD.diagPart_dp (ha : A.PD s) : A.diagPart.DP s := by
-  apply DP.of_pos ⟨ha.allowed.diagPart, ha.on.diagPart⟩ (diagPart_diagonal _)
-  rw [diagonal_diagPart]
-  exact fun _ => ha.pd.diagonal_pos
 
 lemma PD.exists_dp_le (ha : A.PD s) : ∃ B : HMat ℕ, B.DP s ∧ B ≤ A := by
   obtain ⟨q, hq, h⟩ := ha.pd.exists_rat_pos_lower ha.on

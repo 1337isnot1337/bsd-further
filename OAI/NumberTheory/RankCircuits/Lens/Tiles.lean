@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Stencil
 
@@ -157,11 +158,6 @@ theorem low_ell : (n.low L H p).ell = (n.nar L H).ell := by
 
 theorem high_ell : (n.high L H p).ell = (n.nar L H).ell :=
   e.align.ell.symm.trans e.low_ell
-
-theorem tile_ell : (n.tile L H p).ell = (n.nar L H).ell := by
-  cases n with
-  | lo => exact e.high_ell
-  | hi => exact e.low_ell
 
 theorem num : hitRatio L H / 2 ≤ p.num ∧ p.num ≤ 2 * hitRatio L H := by
   cases n <;>

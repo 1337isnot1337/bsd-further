@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
@@ -38,14 +39,6 @@ theorem le_event (hs : s ⊆ p.s) (he : e.Valid B s) (hw : w ≤ n.hi)
     w ≤ n.event B p e := by
   rw [h.event_eq_span hs he]
   exact h.le_span hs (fun _ hr => hr.1) hw hg
-
-theorem le_event_of_sites (hs : s ⊆ p.s) (he : e.Valid B s)
-    {U : ℕ → Set Λ} (hU : ∀ i ∈ s, (U i).Infinite) (hw : w ≤ n.hi)
-    (hg : ∀ r : Grant Λ, e.Generator B s r →
-      (∀ i ∈ s, r.g i ∈ U i) → w ≤ n.rect p s r) :
-    w ≤ n.event B p e := by
-  rw [h.paired.generation hs he hU]
-  exact h.le_span hs (fun _ hr => hr.1.1) hw (fun r hr => hg r hr.1 hr.2)
 
 theorem event_le_of_implies (he : e.Valid B p.s) (hf : f.Valid B p.s)
     (himp : f.Implies e) :

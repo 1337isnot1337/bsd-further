@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Marker.Cross
 
@@ -24,9 +25,6 @@ theorem Passage.reverse (p : Passage k s t x) : Passage k t s (-x) := by
   obtain ⟨ok,u,v,a,b,c,d,e⟩ := p
   exact ⟨ok.neg,v⁻¹,u⁻¹,c.inv,d.inv,a.inv,b.inv, by
     simpa only [← wide_inv,dil_neg,mul_inv_rev,inv_inv,mul_assoc] using e.inv⟩
-
-theorem passage_strike (h : ScoreOK k scoreBudget x) : Passage k 1 (strike x) x :=
-  passage_dil h (by simpa using strike_realizes h)
 
 theorem realizes_follow_turn {u : HGL Marker ℝ} (a : Turn u) :
     Realizes (follow u) (wide u) :=

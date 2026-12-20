@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Lin
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.Frame
@@ -106,13 +107,6 @@ private theorem pad_axis_eq (i : ι) :
       if h : ∃ j, f j = i then E.axisAt A (c i) (c ∘ f) h.choose else 0 := by
   unfold pad; rfl
 
-theorem pad_additive (f : κ → ι) : (E.pad A c f).Additive := by
-  refine E.additive_axes_iff.mpr fun i => ?_
-  rw [pad_axis_eq]
-  split
-  · exact E.axisAt_additive ..
-  · exact .zero
-
 theorem pad_axis (hf : Function.Injective f) (j : κ) :
     E.pad A c f ≫ E.axis A c (f j) = E.axis A (c ∘ f) j := by
   have h : ∃ k, f k = f j := ⟨j,rfl⟩
@@ -137,11 +131,6 @@ theorem pad_apply (hf : Function.Injective f)
     {R} (x : E.powX A (c ∘ f) R) (j : κ) :
     E.pad A c f x (f j) = x j :=
   congrArg (fun v => Hom.app v x) (E.pad_axis A c hf j)
-
-theorem pad_apply_of_notMem {i : ι} (hi : i ∉ Set.range f)
-    {R} (x : E.powX A (c ∘ f) R) :
-    E.pad A c f x i = 0 :=
-  congrArg (fun v => Hom.app v x) (E.pad_axis_of_notMem A c hi)
 
 end
 

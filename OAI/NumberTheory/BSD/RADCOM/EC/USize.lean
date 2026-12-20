@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Order.Filter.AtTopBot.Archimedean
 import Mathlib.Topology.Algebra.Group.ContinuousDiv
@@ -18,9 +19,6 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open Filter Topology
 
 def usize (w : ℝ) (D : ℕ) : ℕ := 8 * ⌊w * D ^ 2 / 8⌋₊
-
-theorem usize_dvd (w : ℝ) (D : ℕ) : 8 ∣ usize w D :=
-  Nat.dvd_mul_right 8 _
 
 theorem usize_even (w : ℝ) (D : ℕ) : Even (usize w D) :=
   (show Even 8 from ⟨4, rfl⟩).mul_right _

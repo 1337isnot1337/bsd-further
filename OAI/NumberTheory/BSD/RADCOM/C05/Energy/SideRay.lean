@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
@@ -102,14 +103,6 @@ lemma Adm.tendsto_obj_side {x : F L} (hx : d.Adm x)
     (hg : Tendsto g l (𝓝 f)) (ha : Tendsto a' l (𝓝 a)) :
     Tendsto (fun j => (d.side (g j) (a' j)).obj x) l (𝓝 ((d.side f a).obj x)) :=
   (hx.tendsto_fd_side hg ha).sub_const _
-
-lemma EBase.eventually_lt_energy_side (h : d.EBase)
-    (hg : Tendsto g l (𝓝 f)) (ha : Tendsto a' l (𝓝 a))
-    {r : EReal} (hr : r < (d.side f a).energy) :
-    ∀ᶠ j in l, r < (d.side (g j) (a' j)).energy := by
-  obtain ⟨x,hx,hxr⟩ := lt_energy_iff.mp hr
-  exact ((EReal.tendsto_coe.mpr ((h.adm hx).tendsto_obj_side hg ha)).eventually
-    (lt_mem_nhds hxr)).mono (fun j hj => lt_energy_iff.mpr ⟨x,hx,hj⟩)
 
 lemma EBase.tendsto_energy_side (h : d.EBase) (ha : 0 ≤ a)
     (hg : Tendsto g l (𝓝 f)) :

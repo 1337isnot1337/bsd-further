@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Defs
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Defs
@@ -64,11 +65,6 @@ lemma finrank_sects (hp : W.PosDef) :
     (finrank F L.sects : ℝ) = W.det := by
   obtain ⟨a,b⟩ := RR.fields h (.pos hp)
   rwa [b]
-
-lemma finite_sects_field (hp : W.PosDef) : Module.Finite F L.sects := by
-  have hp' : 0 < (finrank F L.sects : ℝ) :=
-    (h.finrank_sects hp).symm ▸ hp.det_pos
-  exact Module.finite_of_finrank_pos (Nat.cast_pos.mp hp')
 
 end HasWidth
 end OAI.NumberTheory.BSD.RADCOM.Curve

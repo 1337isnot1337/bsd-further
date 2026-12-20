@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Heat
 public import OAI.NumberTheory.HeckeWeil.EN.Caps
@@ -86,10 +87,6 @@ lemma Emit.heat_right {x : G A} {f : Value A (B ×ₑ C)} {y : G (B ×ₑ C)}
     (h : Emit x f y) (ht : 0 ≤ t) :
     Emit (AR.shift x t) f (heat y t) :=
   (disp_nonpos ..).mp ((disp_heat_right _ _ _ ht).trans h.disp.le)
-
-lemma Emit.heat_id {x y : G (A ×ₑ B)} (h : Emit x (Value.id _) y) (t : ℝ) :
-    Emit (heat x t) (Value.id _) (heat y t) :=
-  (disp_nonpos ..).mp ((disp_heat_both x (Value.id A) (Value.snd A B) y t).trans h.disp.le)
 
 lemma Lower.heat {x : G (A ×ₑ B)} {a} (h : Lower x a) (t : ℝ) :
     Lower (heat x t) a :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Reel.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
@@ -118,13 +119,6 @@ theorem Book.len_step (h : R.Book H) (hh : R.Good)
   rw [sub_sub_cancel] at e
   exact e.symm.le.trans (add_le_add (len_mono (h.pre_le (by linarith) (by linarith))) le_rfl)
 
-theorem Book.len_subadd (h : R.Book H) (hh : R.Good) (hu : 0 ≤ u) (hv : 0 ≤ v) :
-    len (H (u+v)) ≤ len (H u) + len (H v) := by
-  have hw := le_add_of_nonneg_left (a := v) hu
-  have hstep := h.len_step hh hv hw
-  rw [add_sub_cancel_right] at hstep
-  exact hstep.trans (add_le_add le_rfl (len_mono (h.last_le hh hv hw)))
-
 theorem Tree.len_mono (h : R.Tree H) (hu : 0 ≤ u) (huw : u ≤ w) :
     len (H u) ≤ len (H w) := by
   rw [← h.pre_eq hu huw]
@@ -169,9 +163,6 @@ theorem le_lang_iff : U ≤ R.lang H t w ↔ U ≤ R.full w ∧
 
 @[wt] theorem lang_bound (R : Reel C) (H : ℝ → C.Cut) (t w) :
     R.lang H t w ≤ R.full w := (le_lang_iff.mp le_rfl).1
-
-theorem lang_mono (R : Reel C) (w) (hle : H t ≤ J t) : R.lang H t w ≤ R.lang J t w :=
-  meets_mono le_rfl fun _ => Arr.comap_mono _ hle
 
 namespace Good
 variable (h : R.Good)

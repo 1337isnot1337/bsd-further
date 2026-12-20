@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Convex
@@ -43,11 +44,6 @@ lemma isFil_iff (u : ℝ → L) : IsFil (f ∘ u) ↔ IsFil u := by
       simp only [tailLen, Function.comp_apply, p.len_eq, p.total_eq, mul_sub, mul_ite, mul_zero]
     dsimp
     rw [this, mul_left_comm _ c, inv_mul_cancel_left₀ hc.ne']
-
-lemma pushF_injective : Function.Injective (pushF f) := by
-  intro x y h
-  refine cut_ext fun t => p.injective hc ?_
-  rw [← p.toPush.cut_pushF, ← p.toPush.cut_pushF, h]
 
 lemma mem_range_pushF {y : F M} : y ∈ range (pushF f) ↔ ∀ t, cut y t ∈ range f := by
   constructor

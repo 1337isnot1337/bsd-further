@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedPlus
 
@@ -54,9 +55,6 @@ def pair (A B) : m.El A × m.El B ≃+ m.El (P.plus A B) where
 
 theorem pair_apply (A B z) :
     m.pair A B z = m.act (P.inl A B) z.1 + m.act (P.inr A B) z.2 := rfl
-
-theorem pair_symm_apply (A B z) :
-    (m.pair A B).symm z = (m.act (P.fst A B) z, m.act (P.snd A B) z) := rfl
 
 @[simp] theorem fst_pair (A B z) : m.act (P.fst A B) (m.pair A B z) = z.1 :=
   congrArg Prod.fst ((m.pair A B).symm_apply_apply z)

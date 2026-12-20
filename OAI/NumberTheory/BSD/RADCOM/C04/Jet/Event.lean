@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -89,9 +90,6 @@ lemma readsOnly_axisTest {i : ι} {I : Set ι} (hi : i ∈ I) (d : ℝ) :
   intro u y z e
   simp [mem_axisTest, e hi]
 
-lemma readsOnly_ageTest (I : Set ι) (t : ℝ) : ReadsOnly (ageTest t) I :=
-  fun _ _ _ _ => id
-
 lemma lower_axisTest (i : ι) (d : ℝ) : IsLowerSet (axisTest i d) :=
   fun _ _ h => le_trans (h.2 i)
 
@@ -99,9 +97,6 @@ lemma lower_ageTest (t : ℝ) : IsLowerSet (ageTest t : Event ι) :=
   fun _ _ h => le_trans h.1
 
 lemma monotone_axisTest (i : ι) : Monotone (axisTest i) :=
-  fun _ _ h _ m => le_trans m h
-
-lemma monotone_ageTest : Monotone (ageTest (ι := ι)) :=
   fun _ _ h _ m => le_trans m h
 
 variable [Fintype ι] {b : ι → ℝ}
@@ -117,11 +112,6 @@ lemma bill_congr {I : Set ι} (h : ∀ i, b i ≠ 0 → i ∈ I) {y z : ι → �
   · simp [hi]
   · rw [e (h i hi)]
 
-lemma readsOnly_pureTest {I : Set ι} (h : ∀ i, b i ≠ 0 → i ∈ I) (t) :
-    ReadsOnly (pureTest b t) I := by
-  intro u y z e
-  simp [mem_pureTest, bill_congr h e]
-
 lemma readsOnly_levelTest {I : Set ι} (h : ∀ i, b i ≠ 0 → i ∈ I) (t) :
     ReadsOnly (levelTest b t) I := by
   intro u y z e
@@ -136,9 +126,6 @@ lemma lower_pureTest (hb : 0 ≤ b) (t) : IsLowerSet (pureTest b t) :=
 
 lemma lower_levelTest (hb : 0 ≤ b) (t) : IsLowerSet (levelTest b t) :=
   fun _ _ h => lt_of_le_of_lt (add_le_add h.1 (bill_mono hb h.2))
-
-lemma monotone_pureTest (b : ι → ℝ) : Monotone (pureTest b) :=
-  fun _ _ h _ m => lt_of_lt_of_le m h
 
 lemma monotone_levelTest (b : ι → ℝ) : Monotone (levelTest b) :=
   fun _ _ h _ m => lt_of_lt_of_le m h

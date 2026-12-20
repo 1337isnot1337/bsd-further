@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
 
@@ -302,12 +303,6 @@ lemma earn_mono (s : Step L) (f : F L) {g g'} (h : g ≤ g') : s.earn f g ≤ s.
 
 def Exact (s : Step L) (f g : F L) : Prop :=
   ∀ t ∈ UnitBand, ∀ u ∈ UnitBand, s.Clean (cut f t) (cut g u)
-
-lemma exact_self (s : Step L) (f : F L) : s.Exact f f := by
-  intro t _ u _
-  rcases le_total t u with h | h
-  · exact (clean_le ((isFil_cut f).anti h)).symm
-  · exact clean_le ((isFil_cut f).anti h)
 
 /-- g has cuts (through (0,1]) comparable with step bottom. -/
 def Sorted (s : Step L) (g : F L) : Prop :=

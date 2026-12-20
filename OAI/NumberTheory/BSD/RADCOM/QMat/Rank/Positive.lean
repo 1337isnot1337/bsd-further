@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Block
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
@@ -72,12 +73,6 @@ theorem pull_rowProj_eq_self : A.pull X.rowProj = A ↔ A.mat.RowLE X :=
 theorem pull_pinv_pull (h : A.mat.RowLE X) : (A.pull X.pinv).pull X = A := by
   rw [← pull_mul, pinv_mul_self, pull_rowProj h]
 
-theorem rowLE_iff_exists_pull :
-    A.mat.RowLE X ↔ ∃ C : HMat κ, A = C.pull X := by
-  constructor
-  · exact fun h => ⟨_, (pull_pinv_pull h).symm⟩
-  · rintro ⟨_,rfl⟩; exact pull_rowLE ..
-
 theorem pull_pinv_le_pull_pinv_iff (ha : A.mat.RowLE X) (hb : B.mat.RowLE X) :
     A.pull X.pinv ≤ B.pull X.pinv ↔ A ≤ B := by
   refine ⟨fun h => ?_, fun h => pull_mono _ h⟩
@@ -148,12 +143,6 @@ theorem pull_eq_zero_iff (ha : 0 ≤ A) :
     A.pull X = 0 ↔ A.mat * X = 0 := by
   rw [← mat_inj, mat_zero, ← rank_eq_zero, rank_pull ha, rank_eq_zero]
 
-theorem pull_rowLE_pull (hb : 0 ≤ B) (h : A.mat.RowLE B.mat) (X : QMat ι κ) :
-    (A.pull X).mat.RowLE (B.pull X).mat := by
-  rw [rowLE_iff_space_le, rowSpace_pull hb, ← rowLE_iff_space_le]
-  rw [mat_pull, QMat.mul_assoc]
-  exact (h.mul_right X).mul_left _
-
 theorem posDef_pull_iff (ha : 0 ≤ A) :
     (A.pull X).PosDef ↔ (A.mat * X).IsFullCol := by
   rw [posDef_iff_nonneg_and_isFullCol, and_iff_right (pull_nonneg ha X),
@@ -168,11 +157,6 @@ theorem posDef_select_iff (ha : 0 ≤ A) [Finite κ] (f : κ → ι) :
     (A.select f).PosDef ↔ (QMat.select f * A.mat).IsFullRow := by
   rw [← isFullCol_adj, adj_mul, adj_mat, ← posDef_pull_iff ha, pull_adj]
   rfl
-
-theorem posDefOn_iff_isFullRow (ha : 0 ≤ A) {s : Finset ι} :
-    A.PosDefOn s ↔ (pick s * A.mat).IsFullRow := by
-  rw [← posDef_restr_iff]
-  exact posDef_select_iff ha _
 
 end PSD
 
@@ -223,9 +207,6 @@ theorem rowLE_of_between {C : HMat ι} (ha : A.mat.RowLE X) (hb : B.mat.RowLE X)
 theorem rowLE_of_le_smul (ha : 0 ≤ A) {c : ℝ} (h : A ≤ c • B) : A.mat.RowLE B.mat :=
   (rowLE_of_le ha h).trans ((RowLE.refl _).smul c)
 
-theorem on_of_rowLE (h : A.mat.RowLE B.mat) {s} (hb : B.On s) : A.On s :=
-  on_of_cols (h.cols hb.cols)
-
 theorem exists_le_smul_of_rowLE (hb : 0 ≤ B) (h : A.mat.RowLE B.mat) :
     ∃ c : ℝ, 0 < c ∧ A ≤ c • B := by
   obtain ⟨s,hx,hbx⟩ := B.mat.exists_row_basis
@@ -266,11 +247,6 @@ theorem exists_smul_le_of_rowLE (hb : 0 ≤ B) (h : A.mat.RowLE B.mat) :
   obtain ⟨x,hx,hx'⟩ := exists_le_smul_of_rowLE hb h
   exact ⟨x⁻¹, inv_pos.mpr hx, (inv_smul_le_iff_of_pos hx).mpr hx'⟩
 
-theorem exists_rat_smul_le_of_rowLE (hb : 0 ≤ B) (h : A.mat.RowLE B.mat) :
-    ∃ c : ℚ, 0 < c ∧ c • A ≤ B := by
-  obtain ⟨x,hx,hx'⟩ := exists_le_rat_smul_of_rowLE hb h
-  exact ⟨x⁻¹, inv_pos.mpr hx, (inv_smul_le_iff_of_pos hx).mpr hx'⟩
-
 end Order
 
 section Sum
@@ -289,11 +265,6 @@ theorem rowSpace_add (ha : 0 ≤ A) (hb : 0 ≤ B) :
 theorem add_rowLE_iff (ha : 0 ≤ A) (hb : 0 ≤ B) :
     (A+B).mat.RowLE X ↔ A.mat.RowLE X ∧ B.mat.RowLE X := by
   simp only [rowLE_iff_space_le, rowSpace_add ha hb, sup_le_iff]
-
-theorem rowLE_add_iff (ha : 0 ≤ A) (hb : 0 ≤ B) :
-    X.RowLE (A+B).mat ↔ ∃ Y Z : QMat κ ι, Y.RowLE A.mat ∧ Z.RowLE B.mat ∧ X = Y + Z := by
-  rw [rowLE_iff_space_le, rowSpace_add ha hb, ← rowSpace_vcat,
-    ← rowLE_iff_space_le, rowLE_vcat_iff_add]
 
 /-- Explicit split, preserving entry division rings. -/
 theorem rowLE_add_split (h : X.RowLE (A+B).mat) :

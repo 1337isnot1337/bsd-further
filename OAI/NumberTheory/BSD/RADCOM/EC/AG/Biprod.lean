@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Split
@@ -68,15 +69,8 @@ lemma col_mul (j) : col (g*f) j = g * col f j := rfl
 lemma rows_mul (x : p → Matrix Unit n R) :
     rows x * f = rows (fun i => x i * f) := rfl
 
-lemma mul_cols (x : m → Matrix n Unit R) :
-    g * cols x = cols (fun j => g * x j) := rfl
-
 lemma sum_col_mul_row : ∑ i, col g i * row f i = g*f := by
   ext; simp [Matrix.sum_apply, Matrix.mul_apply]
-
-lemma cols_mul_rows (x : n → Matrix p Unit R) (y : n → Matrix Unit m R) :
-    cols x * rows y = ∑ i, x i * y i :=
-  (sum_col_mul_row (cols x) (rows y)).symm
 
 end
 
@@ -224,10 +218,6 @@ lemma cols_mem {a : m → Matrix n Unit X.Fn} (h : ∀ j, a j ∈ W.sects) :
 
 lemma rows_mem {a : n → Matrix Unit m X.Fn} (h : ∀ i, a i ∈ V.hom (free X Unit)) :
     Mat.rows a ∈ V.hom (free X n) := mem_to_free_iff_row.mpr h
-
-lemma mem_from_twist_free (L : Line X) :
-    f ∈ ((free X m).twist L).hom W ↔ ∀ j, Mat.col f j ∈ L.bundle.hom W := by
-  rw [L.hom_bundle_left, twist_left, mem_from_free_iff_col]
 
 lemma mem_to_twist_free (L : Line X) :
     f ∈ V.hom ((free X n).twist L) ↔ ∀ i, Mat.row f i ∈ V.hom L.bundle := by

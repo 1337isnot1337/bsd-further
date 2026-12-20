@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Base
 
@@ -126,13 +127,6 @@ variable {B : Type} [CommRing B] (φ : A →+* B)
 lemma extend_num : (E.X A).extend φ (d.num E A) = d.num E B := by cases d <;> rfl
 lemma extend_den : (E.X A).extend φ (d.den E A) = d.den E B := by
   rw [den, map_pow, den]
-  rfl
-
-lemma extend_lin (a : Option A) :
-    (E.X A).extend φ (d.lin E a) = d.lin E (a.map φ) := by
-  cases a
-  · exact d.extend_den E φ
-  rw [lin_some, map_sub, Space.extend_smul, extend_num, extend_den]
   rfl
 
 end Extend

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: station refactoring. -/
 module
 public import OAI.NumberTheory.EllipticRank.QBar.Flat
@@ -21,10 +22,6 @@ variable {plain : Bool} (z : Plates plain) [SectionPage z]
 theorem free_V₂_mass {p x} (hp : z.Has p) (hx : z.Width x) :
     (z.V₂ x p).Free (2*z.B) (z.unit * z.G.res x) := by
   rw [← z.dim_V_mass hx]; exact z.free_V₂_dim hp _
-
-theorem free_Vy_mass {p x} (hp : z.Has p) (hx : z.Width x) :
-    (z.Vy x p).Free z.B (z.unit * z.G.res x) := by
-  rw [← z.dim_V_mass hx]; exact z.free_Vy_dim hp _
 
 variable {p : HPrime} (hp : z.Has p)
 include hp

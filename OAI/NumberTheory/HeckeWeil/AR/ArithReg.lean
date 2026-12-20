@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Bnd
@@ -38,8 +39,5 @@ abbrev reg : Register ν where
     sup_anchor := fun x _ _ hs hst => Region.ext ((A.isSpec i).sup_anchor x hs hst)
   }
   angle := A.angle
-
-lemma reg_spec_val (i : ι) (x : A.L) (t : ℝ) :
-    (A.reg.spec i x t).val = A.spec i x t := rfl
 
 end OAI.NumberTheory.HeckeWeil.AR.Arith

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Defs
 public import OAI.NumberTheory.BSD.RADCOM.KB
@@ -179,9 +180,6 @@ theorem nat_card_grid : Nat.card (E.grid n) = n ^ 2 := by
 
 @[no_expose] instance : Fintype (E.gridOf ℂ n) :=
   Fintype.ofEquiv _ (E.gridPairC n).symm.toEquiv
-
-theorem card_gridOf_complex : Fintype.card (E.gridOf ℂ n) = n ^ 2 := by
-  simp [Fintype.card_congr (E.gridPairC n).toEquiv, ZMod.card, pow_two]
 
 instance : Infinite E.dyadic := by
   by_contra! h

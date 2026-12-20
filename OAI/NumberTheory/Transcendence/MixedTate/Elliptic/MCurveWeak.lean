@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurveExpansion
@@ -264,11 +265,6 @@ lemma act_add (k : ℤ) (α : Deck N) (f g : ℍ → ℂ) :
 lemma act_sub (k : ℤ) (α : Deck N) (f g : ℍ → ℂ) :
     act k α (f - g) = act k α f - act k α g := by
   unfold act; rw [sub_eq_add_neg, SlashAction.add_slash, SlashAction.neg_slash, sub_eq_add_neg]
-
-lemma act_ne_zero (hf : ∀ z, f z ≠ 0) (k : ℤ) (α : Deck N) (z : ℍ) :
-    act k α f z ≠ 0 := by
-  rw [act, SL_slash_apply]
-  exact mul_ne_zero (hf _) (zpow_ne_zero _ (denom_ne_zero _ z))
 
 namespace Weak
 
