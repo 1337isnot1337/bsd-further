@@ -36,22 +36,15 @@ def tensor (A B M : Type*) [CommRing A] [CommRing B] [Algebra A B]
 
 @[simp] lemma tensor_apply (x : M) : tensor A B M x = 1 ⊗ₜ x := rfl
 
-lemma linearize_exists (f : M →ₛₗ[algebraMap A B] N) :
-    ∃ g : B ⊗[A] M →ₗ[B] N, ∀ b x, g (b ⊗ₜ x) = b • f x := by
-  let := Module.compHom N (algebraMap A B)
-  let : IsScalarTower A B N :=
-    ⟨fun a b n => (congrArg (· • n) (Algebra.smul_def a b)).trans (mul_smul _ _ _)⟩
-  let l : M →ₗ[A] N := { f with map_smul' := f.map_smul' }
-  exact ⟨AlgebraTensorModule.lift (LinearMap.toSpanSingleton B _ l),
-    fun _ _ => AlgebraTensorModule.lift_tmul ..⟩
-
 /-- Linearization of a semilinear map. -/
 def linearize (f : M →ₛₗ[algebraMap A B] N) : B ⊗[A] M →ₗ[B] N :=
-  (linearize_exists f).choose
+  let := Module.compHom N (algebraMap A B)
+  let : IsScalarTower A B N := IsScalarTower.of_compHom A B N
+  let l : M →ₗ[A] N := { f with map_smul' := f.map_smul' }
+  AlgebraTensorModule.lift (LinearMap.toSpanSingleton B _ l)
 
 @[simp] lemma linearize_tmul (f : M →ₛₗ[algebraMap A B] N) (b : B) (x : M) :
-    linearize f (b ⊗ₜ x) = b • f x :=
-  (linearize_exists f).choose_spec _ _
+    linearize f (b ⊗ₜ x) = b • f x := rfl
 
 variable {f : M →ₛₗ[algebraMap A B] N}
 
@@ -71,13 +64,12 @@ lemma iff_linearize : IsBC f ↔ Bijective (linearize f) := by
   · intro h
     obtain ⟨e,he⟩ := h.model rfl
     have : linearize f = e.toLinearMap := by
-      apply LinearMap.ext
-      intro z
-      induction z using TensorProduct.inductionOn with
-      | add _ _ hx hy => rw [map_add,map_add,hx,hy]
-      | tmul b x =>
-        rw [linearize_tmul, ← he, ← map_smul, smul_tmul', smul_eq_mul, mul_one]
-        rfl
+      let := Module.compHom N (algebraMap A B)
+      let : IsScalarTower A B N := IsScalarTower.of_compHom A B N
+      apply AlgebraTensorModule.ext
+      intro b x
+      rw [linearize_tmul, ← he, ← map_smul, smul_tmul', smul_eq_mul, mul_one]
+      rfl
     exact this ▸ e.bijective
   · intro h
     apply of_equiv (LinearEquiv.ofBijective _ h)
@@ -138,40 +130,18 @@ end
 
 section
 
-lemma exists_lift (h : IsBC f) (ψ : B →+* C) (hψ : ψ.comp φ = χ)
-    (g : M →ₛₗ[χ] P) :
-    ∃ k : N →ₛₗ[ψ] P, ∀ x, k (f x) = g x := by
-  subst χ
-  let := Module.compHom P ψ
-  let g' : M →ₛₗ[φ] P := { g with map_smul' := g.map_smul' }
-  exact ⟨{ h.lift g' with map_smul' := (h.lift g').map_smul' }, h.lift_apply g'⟩
-
 variable [RingHomCompTriple φ ψ χ]
 
 lemma comp {g : N →ₛₗ[ψ] P} (hg : IsBC g) (h : IsBC f) :
     IsBC (g.comp f : M →ₛₗ[χ] P) := by
+  let := φ.toAlgebra
+  let := ψ.toAlgebra
   let := χ.toAlgebra
-  let t : M →ₛₗ[χ] C ⊗[A] M := tensor A C M
-  obtain ⟨k,hk⟩ := h.exists_lift ψ RingHomCompTriple.comp_eq t
-  let l := linearize (g.comp f : M →ₛₗ[χ] P)
-  have hl (x) : l (t x) = g (f x) :=
-    (linearize_tmul _ _ _).trans (one_smul _ _)
-  have e₁ : l.comp (hg.lift k) = LinearMap.id := by
-    apply hg.ext
-    have e : l.comp k = g := h.ext (fun x => by rw [LinearMap.comp_apply,hk,hl])
-    intro y
-    rw [LinearMap.comp_apply,lift_apply]
-    exact DFunLike.congr_fun e y
-
-  have e₂ : (hg.lift k).comp l = LinearMap.id := by
-    have ht : IsBC t := tensor_isBC
-    apply ht.ext
-    intro x
-    rw [LinearMap.comp_apply,hl,lift_apply,hk,LinearMap.id_apply]
-  apply iff_linearize.mpr
-  change Bijective l
-  exact ⟨(show LeftInverse (hg.lift k) l from DFunLike.congr_fun e₂).injective,
-    (show RightInverse (hg.lift k) l from DFunLike.congr_fun e₁).surjective⟩
+  let : IsScalarTower A B C := IsScalarTower.of_algebraMap_eq' RingHomCompTriple.comp_eq.symm
+  apply of_equiv ((AlgebraTensorModule.cancelBaseChange A B C C M).symm ≪≫ₗ
+    LinearEquiv.baseChange B C _ _ h.equiv ≪≫ₗ hg.equiv)
+  intro x
+  simp
 
 lemma comp_iff (g : N →ₛₗ[ψ] P) (h : IsBC f) :
     IsBC (g.comp f : M →ₛₗ[χ] P) ↔ IsBC g := by
