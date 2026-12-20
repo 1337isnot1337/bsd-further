@@ -469,6 +469,27 @@ Use Python 3.10 or newer with assertions enabled, cypari2, a C++20 compiler and 
 
 The [moments](../notes/dyadic-seventh.md) use 281,402 supplied traces. The program checks bounds of 29.74, 24.33 and 18.31 for the three grouped means. The [archimedean bound](../notes/dyadic-green.md) and [four Poisson sums](../notes/dyadic-packing.md) restrict the prime divisors of the index. The [point calculation](../notes/dyadic-rank-thirty-three.md) checks a field tower, the coordinates of sixteen points, four CM arguments and the abscissa comparison using 32,768 Fourier coefficients.
 
+### Local divisibility in degree 64
+
+Keep the programs for the preceding layers in this directory. Use Python 3.10 or later with assertions enabled, cypari2 for the trace supply and a little-endian C++20 compiler with 128-bit integer support. From Bash, the following checks the [packing bound](../notes/dyadic-ternary.md), all 16 factors at 127, the matrix and an initial range of the [local test](../notes/dyadic-sieve-local.md).
+
+```bash
+(
+  set -eo pipefail
+  build=$(mktemp -d)
+  trap 'rm -f "$build/verify" && rmdir "$build"' EXIT
+  python3 -B dyadic-ternary.py
+  python3 -B dyadic-sieve-127.py
+  python3 -B dyadic-sieve-local.py --matrix | cmp - dyadic-sieve-matrix.inc
+  g++ -std=c++20 -O3 -Wall -Wextra -Wpedantic \
+    -fsanitize=undefined -fno-sanitize-recover=all \
+    dyadic-sieve-local.cc -o "$build/verify"
+  python3 -B dyadic-sieve-local.py 2 500000 | "$build/verify" 2 500000
+)
+```
+
+Expect 323 accepted polynomial subintervals, 16 nonzero projections at 4507, and 2,859 candidates with 36 direct counts, one alternate addition and one referral to the separate check. No prime in that range is unresolved. For a full run, omit both pairs of range arguments or use matching, disjoint half-open intervals covering $`[2,3\,633\,047\,000)`$. The full check is substantial. A production build can omit the sanitizer flags and add `-fopenmp` with `OMP_NUM_THREADS` set to the intended thread count. The verifier returns status 2 for any unresolved case. An input or arithmetic error also prevents success.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.
@@ -733,6 +754,43 @@ The scripts check individual identities and finite examples. The asymptotic esti
 ### Periods and the Eisenstein integral
 
 Run `python3 -B marked-eisenstein.py` from this directory with cypari2 installed and assertions enabled. The [normalization argument](../notes/marked-eisenstein.md) uses the area ratio 3,072 and the factor 8 for the twist by −3. The script computes the area from 56 closed polygons and checks the twist by an edge between cusps. It uses PARI to generate the integer Hecke coefficients. The [independent interval computation](../notes/incidence-character-degree.md) also tests the area ratio.
+
+### Coefficients of the Green series
+
+Run `python3 -B marked-kernel.py` with assertions enabled. The script uses only the standard library. It tests 897 entries of the inert-prime table, 45 finite systems at split primes, the coefficient examples and the theta products in [the criterion for separate convergence](../notes/marked-kernel.md). The six transfers at inert primes and 30 changes at split primes use direct convolutions through index 768. The finite examples do not test the analytic convergence estimates in [the prime summation argument](../notes/marked-three.md).
+
+### Integral Cartan comparison
+
+Use `python3 -B marked-cartan-integral.py` with assertions enabled and the standard library. The [comparison](../notes/marked-cartan-integral.md) concerns the kernels of the last traces at depth at least two. The script checks 7,306 residual orbits, 6,148 commutators and the permutation identity on 1,080 group elements, including all elements at levels 4, 8 and 9 modulo scalar units. It does not check the geometric inputs to the separate [height formula](../notes/marked-telescope.md).
+
+### Discriminant minus 59 at conductor 19040
+
+Use Python 3.10 or newer with assertions enabled, cypari2 and a C++20 compiler. Run from this directory in Bash.
+
+```bash
+(
+  set -eo pipefail
+  build=$(mktemp -d)
+  trap 'rm -f "$build/coefficients" && rmdir "$build"' EXIT
+  g++ -std=c++20 -O3 -Wall -Wextra -Wpedantic \
+    -fsanitize=undefined -fno-sanitize-recover=all \
+    marked-coefficients.cc -o "$build/coefficients"
+  python3 -B - <<'PY' | "$build/coefficients"
+from cypari2 import Pari
+p = Pari()
+p("default(nbthreads,1)")
+p.allocatemem(64 << 20,512 << 20,silent=True)
+e = p.ellinit([0,-27,0,170,0])
+for a in p.ellan(e,12*19040):
+    print(int(a))
+PY
+  python3 -B marked-59.py
+  python3 -B marked-59-norm.py
+  python3 -B marked-59-euler.py
+)
+```
+
+The first calculation checks the Hecke coefficients in [the period calculation](../notes/marked-eisenstein.md) and [the twist calculation](../notes/marked-59.md) against 20,301 direct prime counts and the Hecke recursion. The normalized twist value is 32 and the Fourier test scalar is −1,554,432. The [torsion norm](../notes/marked-59-norm.md) tests include the case of 308 points over the field with 331 elements. Its small real diagnostics use floating point. The [integral Frobenius matrices](../notes/marked-59-euler.md) give two lattices of determinant 90,832,896. The divisor convolution is checked through 4,096. These calculations leave the independent evaluation of the Laurent coefficient open.
 
 ## Other programs
 
