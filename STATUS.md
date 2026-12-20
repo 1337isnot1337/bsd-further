@@ -16,6 +16,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Shared pricing formula, 5b50e122 | 14,359 | 2,017,245 | 77,203,280 | 71,723 (3.43%) |
 | With source notices, d6e72c44 | 14,359 | 2,018,374 | 77,284,568 | 70,594 (3.38%) |
 | Shared analytic and tensor arguments, 74611cf8 | 14,301 | 1,996,886 | 76,447,978 | 92,082 (4.41%) |
+| Unused helper lemmas, 9e449597 | 14,301 | 1,995,490 | 76,388,662 | 93,478 (4.47%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -48,6 +49,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The scalar estimate, triangular window bound and continuation equation passed Lean. The shared tensor rate conversion and width formula passed with the same three axioms. The price restriction and pointwise estimate were tested with parts of their inputs supplied as hypotheses. Their complete integration remains unchecked.
 * Lean checked both tropical solvers through their shared certificate code, the general grid proof and the local tensor argument. It also checked the Fricke transform and its callers through the score formula. The revised local model passed focused checks. Two lemmas about the reduction at a prime were tested with an existing bad-reduction lemma as a hypothesis.
 * Two static passes (845972b5 and 81919fa4) removed 2,434 lemmas. Each name occurred only in its own declaration. Lean parsed every removed declaration as one command. The passes excluded attributed declarations. After 1,095 new source notices the net saving was 10,752 lines. This check cannot detect a use through a dynamically constructed name.
+* A follow-up scan after the earlier cuts removed 236 further unreferenced declarations. Lean parsed them individually. The import headers stayed unchanged, so the count uses the previous list of reachable modules. Downstream elaboration remains unchecked.
 
 ## Reproduction
 
