@@ -38,92 +38,111 @@ public lemma exists_chart (s : Finset ℕ) :
       (∀ (x : HMat ℕ), x.Allowed → ∀ j, ∃ r : ℚ, c j x = (r : ℝ)) ∧
       ∀ x, tintProj s x = ∑ j, c j x • (v j).sq := by
   classical
-  -- Use the upper triangle for real coordinates and the lower for imaginary ones.
-  -- The adjoint supplies the other half, so halve the diagonal.
-  let u (i j : ℕ) : ℍ :=
-    if color i = color j then (if i ≤ j then 1 else if color i = .M then qi else 0) else 0
+  -- Use one square for each independent coordinate. Its diagonal contributions
+  -- are subtracted from the coefficients of the two corresponding unit rows.
+  let active (i j : ℕ) := color i = color j ∧ (i < j ∨ (j < i ∧ color i = .M))
+  let u (i j : ℕ) : ℍ := if i < j then 1 else qi
   let w (i j : ℕ) := QMat.scalar (u i j) * QMat.unitRow j
-  let a (i j : ℕ) : D :=
-    if i = j then (2 : ℝ)⁻¹ • cr i j else if i < j then cr i j else ci i j
-  let v (i j : ℕ) (t : Bool) :=
-    if t then QMat.unitRow i + w i j else QMat.unitRow i - w i j
-  let c (i j : ℕ) (t : Bool) : D := (if t then (2 : ℝ)⁻¹ else -2⁻¹) • a i j
-  -- Discard missing directions and the zero row from the negative diagonal sign.
-  let S := Finset.univ.filter fun p : ↥s × ↥s × Bool =>
-    u p.1 p.2.1 ≠ 0 ∧ v p.1 p.2.1 p.2.2 ≠ 0
-  refine ⟨↥S, inferInstance, fun ⟨(i,j,t),_⟩ => v i j t,
-    fun ⟨(i,j,t),_⟩ => c i j t, ?_, ?_, ?_, ?_⟩
-  · rintro ⟨⟨i,j,t⟩,_⟩
-    have hw : (w i j).Cols s := (QMat.cols_unitRow j.property).mul _
-    cases t
-    · exact (QMat.cols_unitRow i.property).sub hw
-    · exact (QMat.cols_unitRow i.property).add hw
-  · rintro ⟨⟨i,j,t⟩,hp⟩
-    have h : color i = color j := by
-      by_contra hn
-      exact (Finset.mem_filter.mp hp).2.1 (by simp [u, hn])
-    have hu : u i j ∈ (color i).coeff := by
-      simp only [u, ite_eq_left h]
-      split <;> cases color i <;> simp
-    have hw : (w i j).Ray (color i) :=
-      (QMat.Graded.scalar hu).mul (by rw [h]; exact QMat.Graded.unitRow _)
-    have hi : (QMat.unitRow i.val).Ray (color i) := .unitRow _
-    exact ⟨color i, by cases t; exact hi.sub hw; exact hi.add hw⟩
-  · rintro x hx ⟨⟨i,j,t⟩,_⟩
-    obtain ⟨⟨p,hp⟩, ⟨q,hq⟩, _⟩ := mem_qRatI_iff.mp (Color.coeff_le_qRatI _ (hx.mem i j))
-    refine ⟨(if t then (2 : ℚ)⁻¹ else -2⁻¹) *
-      (if i.val = j.val then 2⁻¹ * p else if i.val < j.val then p else q), ?_⟩
-    change c i j t x = _
-    unfold c a
-    split_ifs <;> simp [hp, hq] <;> rfl
+  let v (i j : ℕ) := QMat.unitRow i + w i j
+  let a (i j : ℕ) : D := if active i j then (if i < j then cr i j else ci i j) else 0
+  let d (i : ℕ) : D := cr i i - ∑ j : ↥s, (a i j + a j i)
+  let S := Finset.univ.filter fun p : ↥s × ↥s => active p.1 p.2
+  refine ⟨↥s ⊕ ↥S, inferInstance,
+    Sum.elim (fun i => QMat.unitRow i.val) (fun p => v p.val.1 p.val.2),
+    Sum.elim (fun i => d i) (fun p => a p.val.1 p.val.2), ?_, ?_, ?_, ?_⟩
+  · rintro (i | ⟨⟨i,j⟩,_⟩)
+    · exact QMat.cols_unitRow i.property
+    · exact (QMat.cols_unitRow i.property).add ((QMat.cols_unitRow j.property).mul _)
+  · rintro (i | ⟨⟨i,j⟩,hp⟩)
+    · exact ⟨color i, QMat.Graded.unitRow _⟩
+    · have h : active i j := (Finset.mem_filter.mp hp).2
+      have hu : u i j ∈ (color i).coeff := by
+        unfold u
+        split
+        · exact one_mem _
+        next hn => simp [(h.2.resolve_left hn).2]
+      have hw : (w i j).Ray (color i) :=
+        (QMat.Graded.scalar hu).mul (by rw [h.1]; exact QMat.Graded.unitRow _)
+      exact ⟨color i, (QMat.Graded.unitRow _).add hw⟩
+  · intro x hx
+    have rat (i j) : ∃ q : ℚ, a i j x = (q : ℝ) := by
+      obtain ⟨⟨p,hp⟩, ⟨q,hq⟩, _⟩ := mem_qRatI_iff.mp (Color.coeff_le_qRatI _ (hx.mem i j))
+      unfold a
+      split_ifs
+      · exact ⟨p, hp.symm⟩
+      · exact ⟨q, hq.symm⟩
+      · exact ⟨0, by simp⟩
+    rintro (i | p)
+    · obtain ⟨⟨r,hr⟩, _⟩ := mem_qRatI_iff.mp (Color.coeff_le_qRatI _ (hx.mem i i))
+      choose q hq using rat
+      refine ⟨r - ∑ j : ↥s, (q i j + q j i), ?_⟩
+      change d i x = _
+      simp [d, hq, hr]
+      rfl
+    · exact rat _ _
   · intro x
     let A (i j : ℕ) := a i j x • QMat.single i j (u i j)
-    -- Polarize each direction, then recombine transposed pairs entrywise.
-    have pair (i j : ℕ) :
-        (∑ t, if u i j ≠ 0 ∧ v i j t ≠ 0 then c i j t x • (v i j t).sq else 0).mat =
-          A i j + (A i j).adj := by
-      by_cases h : u i j = 0
-      · simp [A, h, QMat.single_eq]
-      have drop (t) : (if u i j ≠ 0 ∧ v i j t ≠ 0 then c i j t x • (v i j t).sq else 0) =
-          c i j t x • (v i j t).sq := by
-        by_cases e : v i j t = 0 <;> simp [h, e]
-      rw [mat_sum, Fintype.sum_bool, drop, drop, mat_smul, mat_smul]
-      simp only [v, c, A, Bool.false_eq_true, ↓reduceIte, smul_apply, smul_eq_mul, mat_sq,
-        QMat.adj_add, QMat.adj_sub, QMat.add_mul, QMat.sub_mul, QMat.mul_add, QMat.mul_sub,
-        QMat.adj_smul, QMat.single_eq, QMat.adj_unitRow, QMat.adj_mul, w,
-        QMat.mul_assoc, QMat.adj_unitCol]
+    let R (i : ℕ) := (QMat.unitRow i).sq.mat
+    have square (i j : ℕ) :
+        a i j x • (v i j).sq.mat = (A i j + (A i j).adj) + a i j x • (R i + R j) := by
+      have hu : star (u i j) * u i j = 1 := by unfold u; split <;> simp
+      have hw : (w i j).adj * w i j = R j := by
+        unfold w R
+        rw [QMat.adj_mul, QMat.adj_scalar, QMat.mul_assoc, ← QMat.mul_assoc (QMat.scalar _),
+          ← QMat.scalar_mul, hu, QMat.scalar_one, QMat.one_mul, mat_sq]
+      have eq : (QMat.unitRow i).adj * w i j = QMat.single i j (u i j) := by
+        rw [QMat.single_eq, QMat.adj_unitRow, QMat.mul_assoc]
+      have eq' := congrArg QMat.adj eq
+      rw [QMat.adj_mul, QMat.adj_adj] at eq'
+      unfold v
+      rw [mat_sq, QMat.adj_add, QMat.add_mul,
+        QMat.mul_add, QMat.mul_add, hw, eq, eq']
+      simp only [A, R, mat_sq, QMat.adj_smul]
       module
     have cell (i j : ℕ) (hi : i ∈ s) (hj : j ∈ s) :
-        A i j + (A j i).adj = QMat.single i j (tintProj s x i j) := by
+        A i j + (A j i).adj + (if i = j then cr i i x • R i else 0) =
+          QMat.single i j (tintProj s x i j) := by
+      have er (m n) : cr m n x = (x m n).re := rfl
+      have ei (m n) : ci m n x = (x m n).imI := rfl
+      have diag : R i = QMat.single i i 1 := by simp [R, mat_sq, QMat.single_eq]
       apply QMat.ext
       intro k l
-      simp only [A, QMat.adj_smul, QMat.adj_single, QMat.add_apply, QMat.smul_apply,
-        QMat.single_apply, tintProj_entry]
-      split
-      · by_cases h : color i = color j
-        · rw [ite_eq_left ⟨hi,hj,h⟩]
-          simp only [u, ite_eq_left h, ite_eq_left h.symm]
-          have er (m n) : cr m n x = (x m n).re := rfl
-          have ei (m n) : ci m n x = (x m n).imI := rfl
-          rcases eq_or_ne i j with rfl|hne
-          · have hd : (x i i).imI = 0 := by rw [← x.coe_diagonal i]; rfl
-            cases color i <;> simp [a, er, hd, Color.tint] <;>
-              rw [← add_smul, ← add_mul, show (2:ℝ)⁻¹ + 2⁻¹ = 1 by norm_num, one_mul,
-                ← Quaternion.coe_mul_eq_smul, mul_one]
-          · rw [← h]
+      rcases eq_or_ne i j with rfl|hne
+      · have hd : (x i i).imI = 0 := by rw [← x.coe_diagonal i]; rfl
+        simp [A, a, active, diag, tintProj_entry, hi, QMat.single_apply, er]
+        cases color i <;> split <;> simp [Color.tint, hd, ← Quaternion.coe_mul_eq_smul]
+      · rw [ite_eq_right hne, add_zero]
+        simp only [A, QMat.adj_smul, QMat.adj_single, QMat.add_apply, QMat.smul_apply,
+          QMat.single_apply, tintProj_entry]
+        split
+        · by_cases h : color i = color j
+          · rw [ite_eq_left ⟨hi,hj,h⟩]
+            unfold a active u
+            rw [← h]
             rcases hne.lt_or_gt with lt|lt <;> cases color i <;>
-              simp [a, hne, hne.symm, lt, lt.le, lt.not_ge, lt.not_gt, er, ei,
-                ← x.star_apply i j, Color.tint, ← Quaternion.coe_mul_eq_smul, add_comm]
-        · simp [u, h, Ne.symm h]
-      · simp
+              simp [lt, lt.not_gt, er, ei, ← x.star_apply i j, Color.tint,
+                ← Quaternion.coe_mul_eq_smul, add_comm]
+          · simp [a, active, h, Ne.symm h]
+        · simp
     apply mat_injective
-    let F (p : ↥s × ↥s × Bool) := c p.1 p.2.1 p.2.2 x • (v p.1 p.2.1 p.2.2).sq
-    change _ = (∑ p : ↥S, F p.val).mat
-    rw [Finset.univ_eq_attach, Finset.sum_attach, Finset.sum_filter]
-    simp only [F, Fintype.sum_prod_type, mat_sum (γ := ↥s), pair, Finset.sum_add_distrib]
-    rw [Finset.sum_comm (f := fun i j : ↥s => (A i j).adj)]
-    simp only [← Finset.sum_add_distrib, cell _ _ (Subtype.property _) (Subtype.property _)]
-    simpa only [Finset.univ_eq_attach, ← Finset.sum_attach s] using
-      (QMat.sum_single (on_tintProj s x).1 (on_tintProj s x).2).symm
+    let F (p : ↥s × ↥s) := a p.1 p.2 x • (v p.1 p.2).sq
+    rw [Fintype.sum_sum_type]
+    change _ = (∑ i : ↥s, d i x • (QMat.unitRow i.val).sq + ∑ p : ↥S, F p.val).mat
+    have nz (p) (h : F p ≠ 0) : p ∈ S :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, by by_contra hn; exact h (by simp [F,a,hn])⟩
+    rw [Finset.univ_eq_attach S, Finset.sum_attach, Fintype.sum_subset nz, Fintype.sum_prod_type]
+    simp only [mat_add, mat_sub, mat_sum, mat_smul, F, square, d, sub_apply,
+      sum_apply, add_apply, sub_smul, Finset.sum_smul,
+      add_smul, smul_add, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    rw [Finset.sum_comm (f := fun i j : ↥s => (A i j).adj),
+      Finset.sum_comm (f := fun i j : ↥s => a i j x • R j)]
+    have he := QMat.sum_single (on_tintProj s x).1 (on_tintProj s x).2
+    have hh : (∑ i : ↥s, ∑ j : ↥s, QMat.single i.val j.val (tintProj s x i j)) =
+        (tintProj s x).mat := by
+      simpa only [Finset.univ_eq_attach, ← Finset.sum_attach s] using he
+    rw [← hh]
+    simp only [← cell _ _ (Subtype.property _) (Subtype.property _), Finset.sum_add_distrib,
+      Subtype.val_inj, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, R]
+    abel
 
 end OAI.NumberTheory.BSD.RADCOM.HMat
