@@ -376,11 +376,12 @@ theorem L_div_up (x y z : ℕ) (h : z = x / y) :
     (N(0; -1, L z; 1, L x; -1, L y) → N(-1; -1, L z) → False) ∧
     (N(0; -1, L z; 1, L x) → False) ∧
     (N(-1; -1, L z) → N(0; 1, L x; -1, L y) → False) := by
-  have r := L_le (show z ≤ x by rw [h]; exact Nat.div_le_self ..)
-  rcases z.eq_zero_or_pos with hz | hz
+  subst z
+  have r := L_le (Nat.div_le_self x y)
+  rcases (x / y).eq_zero_or_pos with hz | hz
   · rows <;> linarith [L_zero, congrArg L hz]
-  have hy : 0 < y := Nat.pos_of_ne_zero (by intro e; rw [e, Nat.div_zero] at h; omega)
-  have r' := L_le (show z * y ≤ x by rw [h]; exact Nat.div_mul_le_self ..)
+  have hy : 0 < y := Nat.pos_of_ne_zero fun e => by simp [e] at hz
+  have r' := L_le (Nat.div_mul_le_self x y)
   rw [L_mul hz hy] at r'
   have := L_nonneg hz
   rows <;> linarith
@@ -392,31 +393,27 @@ theorem L_div_lo (x y z : ℕ) (h : z = x / y) :
   · rows <;> linarith [L_zero]
   rcases lt_or_ge x y with k | k
   · rows <;> linarith [strictMono_L k, L_floor z]
-  have hz : 0 < z := by rw [h]; exact Nat.div_pos k hy
-  have k : x ≤ 2 * (z * y) := by
-    have := Nat.div_add_mod x y
-    rw [← h, Nat.mul_comm] at this
-    have := Nat.mod_lt x hy
-    have : y ≤ z * y := Nat.le_mul_of_pos_left y hz
-    omega
-  have := L_double (z * y)
-  rw [L_mul hz hy] at this
-  rows <;> linarith [L_nonneg hz, L_le k]
+  have hz : 0 < z := h.symm ▸ Nat.div_pos k hy
+  have bound : x < 2 * z * y := (Nat.div_lt_iff_lt_mul hy).mp (by omega)
+  have upper := L_double (z * y)
+  rw [← Nat.mul_assoc, L_mul hz hy] at upper
+  rows <;> linarith [L_nonneg hz, strictMono_L bound]
 
 theorem L_div_exact (x y z : ℕ) (h : z = x / y) (bx : Binary x) (by' : Binary y) :
     N(0; 1, L z; -1, L x; 1, L y) → N(-1; -1, L y) → False := by
-  subst z
+  rows
+  have := L_floor z
   rcases by' with rfl | ⟨n, rfl⟩
-  · rows; linarith [L_zero]
+  · linarith [L_zero]
+  rw [L_two_pow] at *
   rcases bx with rfl | ⟨m, rfl⟩
-  · rw [Nat.zero_div]; rows
-    linarith [L_nonneg (show 0 < 2 ^ n by positivity)]
+  · linarith [L_zero, Nat.cast_nonneg (α := ℝ) n]
+  rw [L_two_pow] at *
   rcases lt_or_ge m n with k | k
-  · rows
-    have k' : (m : ℝ) + 1 ≤ n := by exact_mod_cast (show m + 1 ≤ n from k)
-    linarith [L_floor (2 ^ m / 2 ^ n), L_two_pow m, L_two_pow n]
-  rw [Nat.pow_div k (by decide)]; rows
-  linarith [L_two_pow (m - n), L_two_pow m, L_two_pow n, Nat.cast_sub (R := ℝ) k]
+  · have : (m : ℝ) + 1 ≤ n := by exact_mod_cast Nat.succ_le_of_lt k
+    linarith
+  rw [h, Nat.pow_div k (by decide), L_two_pow, Nat.cast_sub k] at *
+  linarith
 
 theorem V_clog_up (x z : ℕ) (h : z = Nat.clog 2 x) :
     S(1; -1, V z; 1, L x) → N(0; -1, V z) → False := by
