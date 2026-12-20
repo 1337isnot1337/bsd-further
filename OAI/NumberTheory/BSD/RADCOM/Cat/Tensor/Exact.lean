@@ -252,22 +252,6 @@ class EnoughFlat (C : Sheet) [C.Tensor] : Prop where
 instance [C.Biexact] : C.EnoughFlat where
   cover X := ⟨X.id, rfl, epi_id _, X.flat⟩
 
-omit [C.Tensor] in
-theorem Arr.Mono.exists_epi_over (m : g.Mono) (t : f.tgt = g.tgt) (e : f.im = g.im) :
-    ∃ u : C.Arr, u.tgt = g.src ∧ u.Epi ∧ g ⊚ u = f := by
-  obtain ⟨u,h,rfl⟩ := (exists_comp_eq_iff m t).mpr e.le
-  refine ⟨u,h.tgt,?_,rfl⟩
-  rw [Epi,h.tgt]
-  apply (m.map_inj (by wt) le_rfl).mp
-  rw [map_full rfl, ← im_comp, e]
-
-omit [C.Tensor] in
-theorem Arr.exists_epi_mono_fact [C.Reg] (f : C.Arr) :
-    ∃ u v : C.Arr, u.tgt = v.src ∧ u.Epi ∧ v.Mono ∧ v ⊚ u = f := by
-  obtain ⟨u,tu,e,c⟩ := (mono_incl f.tgt f.im).exists_epi_over (f := f) (by wt)
-    (im_incl f.im_le_full).symm
-  exact ⟨u, _, tu, e, mono_incl .., c⟩
-
 /-- Also try splitting a cut-product typing problem further along
 the object factors. -/
 @[wt 100] theorem Cut.wt_mul_rotation [C.Rectangle] {U V : C.Cut}

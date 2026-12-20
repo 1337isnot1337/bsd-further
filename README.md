@@ -14,12 +14,12 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 
 We hope simpler arguments will eventually reduce the size of the proof by 90% (stretch goal). That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
 
-The current proof uses **941 fewer project modules (6.40%)** and 243,639 fewer lines (11.66%) than the original.
+At [f2d793bd](https://github.com/1337isnot1337/bsd-further/commit/f2d793bd0eca5b1d0e4b0f42fcb3daf80413b5e4), the proof uses **941 fewer project modules (6.40%)** and 243,762 fewer lines (11.67%) than the original.
 
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,753 | 1,845,329 |
+| bsd-further | 13,753 | 1,845,206 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
 
@@ -32,12 +32,13 @@ We count every local module the theorem imports, directly or indirectly. The lin
 * [Euclidean distances](OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Square.lean). The old proof built a plane before starting induction on dimension. The [induction step](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean) works in dimension one. A pigeonhole argument gives a segment of positive length, and limits of rescaled segments give a line. The [change to the induction](https://github.com/1337isnot1337/bsd-further/commit/12c50e922278486a16da6b0b83c7e1aecce4e3c7) added one line overall. The [direct construction of the line](https://github.com/1337isnot1337/bsd-further/commit/068b9e9836edc04bdf0e42f6e66f84a8e68de861) then removed 77 modules and 25,196 lines.
 * [Euler factors](OAI/NumberTheory/BSD/AtlasEuler.lean). The modular form already supplies the local polynomials. Comparing coefficients at prime powers and using multiplicativity gives the full L-series identity.
 * [Prime densities](OAI/NumberTheory/BSD/RADCOM/ST/ChebotProof.lean). The modularity argument counts primes for certain cyclic subgroups. Adding a cyclotomic coordinate modulo a power of two leaves at most one uncontrolled lift in each fiber. The fibers grow without bound, so that exception disappears from the density estimate.
+* [Directional derivatives](OAI/NumberTheory/BSD/RADCOM/C06/EPoly/Line.lean). In [PR #187](https://github.com/1337isnot1337/bsd-further/pull/187), rpinho simplified the proof that directional derivatives commute. Their commutator is a derivation, so it suffices to check linear generators. On each generator the first derivative is constant, so both orders give zero.
 
 ## Contributors
 
 This is a shared effort. Thank you to everyone who has sent a pull request, listed by first contribution:
 
-[aggie7375](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaggie7375) · [EpsilonPhoenix](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AEpsilonPhoenix) · [ahrazzle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aahrazzle) · [AntDX316](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AAntDX316) · [TeranUpchurch](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ATeranUpchurch) · [aksbhaskar](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaksbhaskar) · [kdreagle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akdreagle) · [orda-aska](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aorda-aska) · [kian1s](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akian1s) · [ChaloupeMusic](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AChaloupeMusic) · [aadrianvv](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaadrianvv) · [trentmeta](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Atrentmeta) · [555tery](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3A555tery) · [Deicyde](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ADeicyde)
+[aggie7375](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaggie7375) · [EpsilonPhoenix](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AEpsilonPhoenix) · [ahrazzle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aahrazzle) · [AntDX316](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AAntDX316) · [TeranUpchurch](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ATeranUpchurch) · [aksbhaskar](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaksbhaskar) · [kdreagle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akdreagle) · [orda-aska](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aorda-aska) · [kian1s](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akian1s) · [ChaloupeMusic](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AChaloupeMusic) · [aadrianvv](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaadrianvv) · [trentmeta](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Atrentmeta) · [555tery](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3A555tery) · [Deicyde](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ADeicyde) · [rpinho](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Arpinho)
 
 Each name links to that person's pull requests. To join in, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

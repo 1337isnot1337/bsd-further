@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 
 public import Mathlib.Order.ModularLattice
@@ -43,7 +44,11 @@ def Val.gap {L : Type*} [Lattice L] (v : Val L) (x y : L) : ℝ := v x - v (x �
 class RankLat (L : Type*) extends CompleteLattice L, ValLat L, MetricSpace L where
   len_bot : len (⊥ : L) = 0
   dist_eq_d1 (x y : L) : dist x y = d1 x y
-  strict : Strict L
+  strict : Strict L := ⟨fun {x y} hxy => by
+    have hp : 0 < dist x y := dist_pos.mpr hxy.ne
+    rw [dist_eq_d1 x y] at hp
+    simpa only [d1, gap, inf_eq_left.mpr hxy.le, inf_eq_right.mpr hxy.le,
+      sub_self, zero_add, sub_pos] using hp⟩
   complete : CompleteSpace L
 attribute [instance] RankLat.strict RankLat.complete
 export RankLat (len_bot dist_eq_d1)

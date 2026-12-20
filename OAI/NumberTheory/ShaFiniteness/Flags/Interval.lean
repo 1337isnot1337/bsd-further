@@ -24,7 +24,6 @@ instance : ValLat (Iic a) where
 instance : RankLat (Iic a) where
   len_bot := len_bot (L := L)
   dist_eq_d1 x y := dist_eq_d1 (x : L) y
-  strict := ⟨fun _ _ h => strictMono_len (L := L) h⟩
   complete := isClosed_Iic.completeSpace_coe
 
 lemma len_Iic (x : Iic a) : len x = len (x : L) := rfl
@@ -59,7 +58,6 @@ instance : RankLat (Ici a) :=
 instance [Fact (a ≤ b)] : RankLat (Icc a b) where
   len_bot := sub_self _
   dist_eq_d1 x y := by rw [Subtype.dist_eq, dist_eq_d1, d1, d1, gap_Icc, gap_Icc]
-  strict := ⟨fun _ _ h => (sub_lt_sub_iff_right _).mpr (strictMono_len (L := L) h)⟩
   complete := isClosed_Icc.completeSpace_coe
 
 end OAI.NumberTheory.ShaFiniteness

@@ -71,24 +71,24 @@ instance : (mapPre U F).Sym where
     rw [← ob_one (C := D) (U := U)]
     exact arr_on (.of_forall fun _ => Map.unit_on _)
   split_on hx hy := by
-    simp only [mapPre]
+    simp only [mapPre, PreFun.ofTotalFamily]
     rw [← ob_mul (hx.ob F) (hy.ob F)]
     exact arr_on (.of_forall fun _ => Map.split_on ..)
   unit_iso := arr_iso (fits_unit F) (.of_forall fun _ => Map.iso_unit _)
   split_iso hx hy := arr_iso (fits_split F hx hy)
     (.of_forall fun _ => Map.iso_split _ (Map.dom_all ..) (Map.dom_all ..))
   split_one_mul hx := by
-    simp only [mapPre]
+    simp only [mapPre, PreFun.ofTotalFamily]
     rw [← arr_id (hx.ob F), ← arr_mul (fits_unit F) (hx.ob F).id,
       ← arr_comp ((fits_unit F).mul (hx.ob F).id) (fits_split F fits_one hx)]
     exact arr_congr (.of_forall fun _ => Map.split_one_mul _ (Map.dom_all ..))
   split_mul_one hx := by
-    simp only [mapPre]
+    simp only [mapPre, PreFun.ofTotalFamily]
     rw [← arr_id (hx.ob F), ← arr_mul (hx.ob F).id (fits_unit F),
       ← arr_comp ((hx.ob F).id.mul (fits_unit F)) (fits_split F hx fits_one)]
     exact arr_congr (.of_forall fun _ => Map.split_mul_one _ (Map.dom_all ..))
   split_assoc hx hy hz := by
-    simp only [mapPre]
+    simp only [mapPre, PreFun.ofTotalFamily]
     rw [← arr_id (hx.ob F), ← arr_id (hz.ob F),
       ← arr_mul (fits_split F hx hy) (hz.ob F).id,
       ← arr_mul (hx.ob F).id (fits_split F hy hz),
@@ -97,14 +97,14 @@ instance : (mapPre U F).Sym where
     exact arr_congr (.of_forall fun _ => Map.split_assoc _
       (Map.dom_all ..) (Map.dom_all ..) (Map.dom_all ..))
   natural hf hg := by
-    simp only [mapPre]
+    simp only [mapPre, PreFun.ofTotalFamily]
     rw [← arr_mul (hf.arr F) (hg.arr F),
       ← arr_comp ((hf.arr F).mul (hg.arr F)) (fits_split F hf.src hg.src),
       ← arr_comp (fits_split F hf.tgt hg.tgt) ((hf.mul hg).arr F)]
     exact arr_congr (.of_forall fun _ => Map.split_nat _
       (Map.dom_all ..) (Map.dom_all ..) (Map.dom_all ..) (Map.dom_all ..))
   swap hx hy := by
-    simp only [mapPre]
+    simp only [mapPre, PreFun.ofTotalFamily]
     rw [← arr_swap (hx.ob F) (hy.ob F),
       ← arr_comp ((hx.ob F).swap (hy.ob F)) (fits_split F hx hy),
       ← arr_comp (fits_split F hy hx) ((hx.swap hy).arr F)]
