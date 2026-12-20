@@ -31,3 +31,14 @@ In the PR, explain the old argument and the new idea in ordinary mathematical la
 Say what the new proof still needs, including any work transferred to another module.
 List the checks you ran and any gaps. Distinguish a focused build from a full theorem
 build and an independent comparison. See [STATUS.md](STATUS.md) for the verification steps.
+
+## Review a pull request
+
+Run `pre-commit run --all-files` and `scripts/lint-style.sh` as described in
+[CONTRIBUTING.md](CONTRIBUTING.md#pull-request-checks). Resolve failing formatting,
+style and import checks before merging. Review any new lint exception and its reason.
+These checks run on pull requests. Direct pushes remain available.
+
+For a proof change, trace the new argument through its helpers. Can you explain which
+hypothesis, case or construction it saves, or why the proof is easier to follow?
+Ask for a clearer proof if a smaller diff hides the same work in dense tactic chains.

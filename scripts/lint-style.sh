@@ -4,14 +4,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# lint-style checks the imports of the module it is given, so a temporary root imports them all.
-if [[ -e OAI.lean ]]; then
-  echo 'OAI.lean already exists; remove it first.' >&2
-  exit 1
-fi
-trap 'rm -f OAI.lean' EXIT
+# Mathlib checks only direct imports in the root's own top-level namespace.
+# Keep the root inside OAI and give each invocation its own file.
+root=$(mktemp OAI/StyleLintXXXXXXXX.lean)
+trap 'rm -f -- "$root"' EXIT
 git -c core.quotePath=false ls-files -- 'OAI/*.lean' |
-  sed -e 's/\.lean$//' -e 's|/|.|g' -e 's/^/import /' > OAI.lean
+  sed -e 's/\.lean$//' -e 's|/|.|g' -e 's/^/import /' > "$root"
 
 # Building lint-style needs only about 150 Mathlib modules, so skip the full cache download.
-MATHLIB_NO_CACHE_ON_UPDATE=1 lake exe lint-style "$@" OAI
+module=${root%.lean}
+MATHLIB_NO_CACHE_ON_UPDATE=1 lake exe lint-style "$@" "${module//\//.}"

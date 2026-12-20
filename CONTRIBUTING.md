@@ -34,8 +34,6 @@ git grep -F 'import OAI.NumberTheory.BSD.RADCOM.C15.SmallPolynomial' -- OAI
 
 For a larger change, [the verification notes](STATUS.md#reproduction) list focused checks, the full build and the independent comparator. A focused check is enough to open a PR. Say which commands passed, which failed and what you couldn't run. If you found a failure, include your commit, the command and the first error.
 
-The Style check runs Mathlib's text-based linters on every module. It flags trailing whitespace, a space before a semicolon, Windows line endings and characters outside Mathlib's unicode allowlist. To run it locally, use `scripts/lint-style.sh`. Add `--fix` to apply the automatic fixes. If a new symbol is intentional, copy the error into [`scripts/nolints-style.txt`](scripts/nolints-style.txt) in the format used there.
-
 ## What makes a useful reduction?
 
 Explain the step that became unnecessary. For example, [starting induction on a line](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean) let us remove a separate construction of a plane. A clearer proof can be worthwhile even when no files disappear.
@@ -48,6 +46,21 @@ Keep the theorem, the comparator challenge and the pinned dependencies intact. P
 
 Describe the old and new arguments and link any related issue. Keep unrelated formatting changes separate. You can leave the shared README counts and history to the maintainer.
 
-The formatting check runs Mathlib's [pre-commit](https://pre-commit.com) hooks for trailing whitespace, final newlines and line endings. With pre-commit installed, `pre-commit run --all-files` fixes these in place and `pre-commit install` runs them on each commit.
+## Pull request checks
 
-The PR check compares reachable project modules, lines and bytes before and after your changes. It also flags missing imports, unreachable tracked modules and changes to the comparator challenge. To run it locally after committing, use `scripts/check-imports.sh`. To include a comparison, pass a local base commit, for example `scripts/check-imports.sh main`. The check parses the imports. Only a Lean build checks the proofs.
+Fix failing checks before merging. Reviewers also read the proof and any new helpers together.
+A green check cannot tell whether a reader can follow the argument.
+
+* **Formatting** uses Mathlib's [pre-commit](https://pre-commit.com) hooks.
+  Run `pre-commit run --all-files` to remove trailing whitespace, use LF line endings
+  and put a single newline at the end of each nonempty text file. Review the edits before committing.
+* **Style** runs Mathlib's text linters on every tracked Lean file under `OAI/`.
+  Run `scripts/lint-style.sh` to check spacing before semicolons, Unicode characters
+  and module names. Use `scripts/lint-style.sh --fix` for automatic fixes, then rerun
+  the check. If the mathematics calls for a symbol outside the Unicode allowlist,
+  explain why in the PR and limit the [exception](scripts/nolints-style.txt) to that
+  symbol and file.
+* **Lean imports** compares reachable modules, lines and bytes. It flags missing imports,
+  unreachable tracked modules and changes to the comparator challenge. After committing,
+  run `scripts/check-imports.sh` or use `scripts/check-imports.sh main` to compare
+  with a local base. Only a Lean build checks the proofs.
