@@ -170,8 +170,6 @@ instance : Blocks (sky W) where
   stack_inf I {_} x y := (sees_stack I (fun i => (seen (x i)).inf (seen (y i)))).eq
     ((sees_stack I fun i => seen (x i)).inf (sees_stack I fun i => seen (y i)))
     (fun _ => Blocks.stack_inf ..)
-  stack_shift I {_} x s := sky_ext fun t => by
-    simp only [atTime_stack, atTime_shift, Blocks.stack_shift]
   dist_stack I {_} x y := by
     refine tendsto_nhds_unique_of_eventuallyEq
       (((seen (stack I x)).dist (seen (stack I y))).pow 2)
@@ -192,8 +190,6 @@ instance : Blocks (sky W) where
   mix_trans I {_} g h x := sky_ext fun t => Blocks.mix_trans I g h (atTime t x)
   mix_inf I {_} g x y := (((seen x).inf (seen y)).mix I g).eq
     (((seen x).mix I g).inf ((seen y).mix I g)) (fun _ => Blocks.mix_inf ..)
-  mix_shift I {_} g x s := sky_ext fun t => by
-    simp only [atTime_mix, atTime_shift, Blocks.mix_shift]
   dist_mix I {_} g x y := dist_transport fun t =>
     Blocks.dist_mix I g (atTime t x) (atTime t y)
   mix_act I {_ _} g e x := sky_ext fun t => Blocks.mix_act I g e (atTime t x)

@@ -116,7 +116,6 @@ lemma val_stack_only (I : Slots) (i : I) (x u : W.scaled c A) :
 
 instance : Blocks (W.scaled c) where
   stack_inf I _ x y := Rescale.ext (Blocks.stack_inf I (fun i => (x i).val) (fun i => (y i).val))
-  stack_shift I _ x _ := Rescale.ext (Blocks.stack_shift I (fun i => (x i).val) _)
   dist_stack I _ x y := by
     simp only [dist_eq, val_stack, mul_pow, Blocks.dist_stack, ← Finset.mul_sum, mul_div_assoc]
   stack_const I _ x := Rescale.ext (Blocks.stack_const I x.val)
@@ -127,7 +126,6 @@ instance : Blocks (W.scaled c) where
   mix_id I _ x := Rescale.ext (Blocks.mix_id I x.val)
   mix_trans I _ g h x := Rescale.ext (Blocks.mix_trans I g h x.val)
   mix_inf I _ g x y := Rescale.ext (Blocks.mix_inf I g x.val y.val)
-  mix_shift I _ g x _ := Rescale.ext (Blocks.mix_shift I g x.val _)
   dist_mix I _ g x y := congrArg (factor c * ·) (Blocks.dist_mix I g x.val y.val)
   mix_act I _ _ g e x := Rescale.ext (Blocks.mix_act I g e x.val)
   mix_ten I _ _ g x y := Rescale.ext (Blocks.mix_ten I g x.val y.val)

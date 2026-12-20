@@ -150,7 +150,6 @@ variable [Copies F] [Blocks W] [ArrayClosed s]
 
 instance : Blocks (W.sub s) where
   stack_inf I _ x y := Region.ext (Blocks.stack_inf I (fun i => (x i).val) (fun i => (y i).val))
-  stack_shift I _ x t := Region.ext (Blocks.stack_shift I (fun i => (x i).val) t)
   dist_stack I _ x y := Blocks.dist_stack I (fun i => (x i).val) (fun i => (y i).val)
   stack_const I _ x := Region.ext (Blocks.stack_const I x.val)
   stack_ten I _ _ x y := Region.ext (Blocks.stack_ten I (fun i => (x i).val) y.val)
@@ -160,7 +159,6 @@ instance : Blocks (W.sub s) where
   mix_id I _ x := Region.ext (Blocks.mix_id I x.val)
   mix_trans I _ g h x := Region.ext (Blocks.mix_trans I g h x.val)
   mix_inf I _ g x y := Region.ext (Blocks.mix_inf I g x.val y.val)
-  mix_shift I _ g x t := Region.ext (Blocks.mix_shift I g x.val t)
   dist_mix I _ g x y := Blocks.dist_mix I g x.val y.val
   mix_act I _ _ g e x := Region.ext (Blocks.mix_act I g e x.val)
   mix_ten I _ _ g x y := Region.ext (Blocks.mix_ten I g x.val y.val)
