@@ -84,6 +84,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Hecke–Weil interfaces, grid interpolation and arithmetic, b76a93a9 | 13,963 | 1,911,838 | 73,120,759 | 177,130 (8.48%) |
 | Interleaving finite states and sparse grids, 93482c82 | 13,962 | 1,911,273 | 73,095,137 | 177,695 (8.51%) |
 | Tensor, matching and interval simplifications, 8a4ef91d | 13,962 | 1,909,755 | 73,037,831 | 179,213 (8.58%) |
+| Rotation, clock and ramp estimates, b2b1beca | 13,961 | 1,909,418 | 73,024,511 | 179,550 (8.60%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -189,6 +190,10 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * [PR #41](https://github.com/1337isnot1337/bsd-further/pull/41) shortened local proofs across 82 files. The files match the [successful build](https://github.com/1337isnot1337/bsd-further/actions/runs/50594059851). In [PR #42](https://github.com/1337isnot1337/bsd-further/pull/42), kdreagle removed 97 unused tensor lemmas. They reported builds of 39 targets and checked the axioms of 530 retained theorems.
 * orda-aska pruned unused lemmas about [intervals](https://github.com/1337isnot1337/bsd-further/pull/43), [profiles](https://github.com/1337isnot1337/bsd-further/pull/44), [atlases](https://github.com/1337isnot1337/bsd-further/pull/45) and [tray products](https://github.com/1337isnot1337/bsd-further/pull/46). They reported successful builds of each edited file and its direct callers. The matching argument now handles zero copies, so the proof of balance can use it directly. The norm identity follows by density from the estimate at differentiability points. These changes passed focused Lean checks and the combined import check.
 * In [PR #38](https://github.com/1337isnot1337/bsd-further/pull/38), aksbhaskar changed the conditional endpoint check to inspect the theorem’s axioms directly. It rejected a test with an extra axiom even when a clean report appeared first. The generated theorem passed with the three permitted axioms after rebuilding the arithmetic and continuation dependencies. It still takes modularity and both rank inputs as hypotheses. [PR #39](https://github.com/1337isnot1337/bsd-further/pull/39) fixed the counter’s option parsing. The list of reachable files matched the tracked sources.
+* [PR #47](https://github.com/1337isnot1337/bsd-further/pull/47) removed eight unused lemmas about measure tails. orda-aska reported Lean builds of the file and all 13 direct callers. The import check passed.
+* The midpoint proof now uses the limit of the folding process. The complex tent transform follows from the real ramp transform by analytic continuation. Two clock readings suffice for the fee estimate. Focused Lean checks passed, including the clock argument through ResetProof.
+* The upper rank argument only needs infinitely many rotations. A finite group would force the identity to occur and give a rational square root of a prime. The lower bound still uses the Rankin estimate. The Haar and moment proofs passed Lean, and the abstract comparison covered 253 declarations. The revised C07 and lower bound still need a joint build.
+* [The build at 3968add4](https://github.com/1337isnot1337/bsd-further/actions/runs/50594011357) caught a missing import for the affine distance formulas in Flats.Euc.Parallel. The formulas are imported directly at de761c67.
 
 ## Reproduction
 
