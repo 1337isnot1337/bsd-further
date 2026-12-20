@@ -26,7 +26,7 @@ namespace Price
 variable (P : Price E C)
 
 /-- Use earlier OAI.NumberTheory.ExtendedRiemannHypothesis price results. -/
-private def toERH (hc : ¬ C.arch) {w : AbsoluteValue K ℝ}
+def toERH (hc : ¬ C.arch) {w : AbsoluteValue K ℝ}
     (hw : IsNonarchimedean w) (e : ∀ c, C.scalar c = logBot (w c)) :
     OAI.NumberTheory.ExtendedRiemannHypothesis.Price (width (E := E)) w where
   val := P.val
