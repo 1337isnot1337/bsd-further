@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.HeckeWeil.EN.RankFusion
 public import OAI.NumberTheory.HeckeWeil.EN.FunctorOps
 public import OAI.NumberTheory.HeckeWeil.EN.ImageAPI
-public import OAI.NumberTheory.HeckeWeil.EN.ProvePromotion
+public import OAI.NumberTheory.HeckeWeil.EN.ProveGrade
 
 /-!
 # Assembly of ImageAPI
@@ -54,9 +54,9 @@ lemma miscImages (G : Geo s) [EA G] : ImageMiscResults G where
   pull_id := ENProof.pull_id
   pull_zero := ENProof.pull_zero
 
-/-- ImageAPI, including PromotionAPI. -/
+/-- ImageAPI, including GradeAPI. -/
 theorem imageAPI : ImageAPI where
-  toPromotionAPI := promotionAPI
+  toGradeAPI := gradeAPI
   image G _ _ f _ _ := images G f
   imageMisc G _ _ := miscImages G
 

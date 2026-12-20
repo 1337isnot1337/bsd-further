@@ -328,19 +328,6 @@ lemma TailLE.mul {c d : SLaw} (h : a.TailLE b) (k : c.TailLE d) :
   (h.mul_right _).trans (k.mul_left _)
 
 variable (a b)
-lemma real_mul {S : Set ℝ} (hS : MeasurableSet S) :
-    (a * b).μ.real S = ∫ x, b.μ.real ((x + ·) ⁻¹' S) ∂a.μ := by
-  classical
-  have hi := (integrable_const (μ := (a * b).μ) (1 : ℝ)).indicator hS
-  have H (x : ℝ) : (∫ y, S.indicator (fun _ ↦ (1 : ℝ)) (x + y) ∂b.μ) =
-      b.μ.real ((x + ·) ⁻¹' S) := by
-    simp only [show ∀ y, S.indicator (fun _ ↦ (1 : ℝ)) (x + y) =
-        ((x + ·) ⁻¹' S).indicator (fun _ ↦ (1 : ℝ)) y by simp [indicator_apply]]
-    rw [integral_indicator_const _ (hS.preimage (by fun_prop)), smul_eq_mul, mul_one]
-  have E := a.integral_mul_iter b hi
-  rw [integral_indicator_const _ hS, smul_eq_mul, mul_one] at E
-  simpa only [H] using E
-
 lemma restrict_add (S) : (a + b).restrict S = a.restrict S + b.restrict S :=
   ext (Measure.restrict_add ..)
 

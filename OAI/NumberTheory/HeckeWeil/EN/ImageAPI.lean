@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.EN.PromotionAPI
+public import OAI.NumberTheory.HeckeWeil.EN.GradeAPI
 public import OAI.NumberTheory.HeckeWeil.EN.Tiny
 public import OAI.NumberTheory.HeckeWeil.EN.Image
 
@@ -121,8 +121,8 @@ export ImageMiscResults (pull_id pull_zero)
 
 attribute [simp] ImageMiscResults.pull_id ImageMiscResults.pull_zero
 
-/-- Pull, push, probe API. Extends the grading, promotion etc. API. -/
-class ImageAPI : Prop extends PromotionAPI where
+/-- Pull, push, probe API. Extends GradeAPI. -/
+class ImageAPI : Prop extends GradeAPI where
   image : ∀ {s : Scale} (G : Geo s) {A B : Reg s} (f : Value A B) [ProjLaw G] [EA G],
       ImageResults G f
   imageMisc : ∀ {s : Scale} (G : Geo s) [ProjLaw G] [EA G], ImageMiscResults G
