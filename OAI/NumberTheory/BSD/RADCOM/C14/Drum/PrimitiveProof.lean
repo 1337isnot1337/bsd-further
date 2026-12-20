@@ -85,9 +85,6 @@ private theorem primitives [BackLocal] [SlotTheory] : Primitives W where
   ev_cross {_} h {_} hp {_} hd {_ _} hab w := by
     rw [bev, cross, Place.bredArr_back, ← Arr.back_comp,
       (h.rf.isCross hp hd hab).eval, bev, Place.bredArr_back]
-  del_cross {_} h {_} hp {_} hd {_ _} hab q w u := by
-    rw [bdel, cross, Place.bredArr_back, ← Arr.back_comp,
-      (h.rf.isCross hp hd hab).rad, Arr.back_comp, cross, bdel, Place.bredArr_back]
   extend {_} h {_} x :=
     ⟨h.rf.right x.neutral, by rw [ρ_extend]; exact mul_pos h.pos x.pos, h.p_mem, h.q_mem, h.ne⟩
   cross_extend {D} h {X} x {p} hp {d} hd {A B} hab w := by

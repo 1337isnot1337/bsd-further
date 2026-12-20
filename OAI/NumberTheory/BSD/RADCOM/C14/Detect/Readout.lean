@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Defs
@@ -25,14 +26,10 @@ def Sends (A : W.C.Ob) (U : W.G.Back.Cut)
 
 /-- Acoustic rules at a normal place and a positive duration h. -/
 structure EchoRules (v : W.Place) (h : ℝ) : Prop where
-  /-- A cheap nonzero target supplies a trivial echo. -/
-  target {A U r} (x : W.Regular A U)
-      (pos : 0 < len U) (cost : W.cost A U < r * len U) :
-      Echo v h A U r
   map {A U B V r} (x : W.BHost A U) (y : W.BHost B V) :
       Sends A U B V → Echo v h A U r → Echo v h B V r
-  mul {A U B V r s} (x : W.BHost A U) (y : W.BHost B V) :
-      Echo v h A U r → Echo v h B V s → Echo v h (A*B) (U*V) (r+s)
+  adjoin {A U B Y r s} (x : W.BHost A U) (y : W.Regular B Y) :
+      Echo v h A U r → len Y = 1 → W.cost B Y < s → Echo v h (A*B) (U*Y) (r+s)
   cancel {A B V r} (a : W.Neutral A) (y : W.BHost B V) :
       Echo v h (A*B) ((W.H A).full*V) r → Echo v h B V r
 

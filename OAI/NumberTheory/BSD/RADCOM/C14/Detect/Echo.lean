@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Readout
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
@@ -17,61 +18,29 @@ variable [BackAPI] [BackLocal]
 variable {W : Coh} {v : W.Place}
 variable {A B : W.C.Ob} {U V X Y : W.G.Back.Cut} {r s h : ℝ}
 
-omit [BackAPI] [BackLocal] in
-theorem target (x : W.Regular A U)
-    (pos : 0 < len U) (cost : W.cost A U < r * len U) :
-    Echo v h A U r :=
-  ⟨U, x, pos, by simpa [bill, Charge.gap_self]⟩
-
 variable [W.Strict]
 
 theorem cost_le (hh : 0 ≤ h) :
     W.cost A X ≤ bill v h A U X :=
   le_add_of_nonneg_right ((v.strict_bred hh A).gap_nonneg (v.bar_le ..) _)
 
-theorem gap_bound (e : v.Extended) (hh : 0 ≤ h)
-    (u : W.BHost A U) (w : W.BHost B V)
-    (x : W.BHost A X) (y : W.BHost B Y) :
-    W.bmass.gap (v.bar h (A*B) (X*Y)) (v.bar h (A*B) (U*V)) ≤
-      W.bmass.gap (v.bar h A X) (v.bar h A U) * len Y +
-        len X * W.bmass.gap (v.bar h B Y) (v.bar h B V) := by
-  have xx := v.bar_le h A X
-  have yy := v.bar_le h B Y
-  have uu := v.bar_le h A U
-  have vv := v.bar_le h B V
-  have zz := (v.bar_le h (A*B) (X*Y))
-  rw [e.bar_mul hh x y] at zz
-  have k := (v.strict_bred hh (A*B)).gap_inf_le zz zz
-    (v.bar h A U ⊛ (v.bred h B).full)
-    ((v.bred h A).full ⊛ v.bar h B V)
-  rw [inf_idem, Cut.exchange_rmul uu vv] at k
-  rw [e.bar_mul hh x y, e.bar_mul hh u w]
-  refine k.trans_eq (congrArg₂ (· + ·) ?_ ?_)
-  · rw [Charge.gap, Charge.gap, Cut.rmul_inf_rmul xx yy uu le_rfl, inf_of_le_left yy,
-      e.bmass_rmul_bar hh x.bundle xx y, e.bmass_rmul_bar hh x.bundle (inf_le_left.trans xx) y,
-      sub_mul]
-  · rw [Charge.gap, Charge.gap, Cut.rmul_inf_rmul xx yy le_rfl vv, inf_of_le_left xx,
-      e.bmass_bar_rmul hh x y.bundle yy, e.bmass_bar_rmul hh x y.bundle (inf_le_left.trans yy),
-      mul_sub]
-
-theorem mul (e : v.Extended) (hh : 0 ≤ h)
-    (u : W.BHost A U) (w : W.BHost B V)
-    (l : Echo v h A U r) (l' : Echo v h B V s) :
-    Echo v h (A*B) (U*V) (r+s) := by
+/-- Tensoring with the same unit-length cut on both sides preserves the gap. -/
+theorem adjoin (e : v.Extended) (hh : 0 ≤ h)
+    (u : W.BHost A U) (y : W.Regular B Y)
+    (l : Echo v h A U r) (hy : len Y = 1) (cheap : W.cost B Y < s) :
+    Echo v h (A*B) (U*Y) (r+s) := by
   obtain ⟨X,x,xpos,hx⟩ := l
-  obtain ⟨Y,y,ypos,hy⟩ := l'
   refine ⟨X*Y,x.mul y, ?_⟩
-  rw [Cut.len_mul x.le y.le]
-  refine ⟨mul_pos xpos ypos, ?_⟩
-  calc
-    _ ≤ bill v h A U X * len Y + len X * bill v h B V Y := by
-      rw [bill, x.cost_mul y]
-      refine (add_le_add le_rfl (gap_bound e hh u w x.toBHost y.toBHost)).trans_eq ?_
-      unfold bill
-      ring
-    _ < r * len X * len Y + len X * (s * len Y) := add_lt_add
-      (mul_lt_mul_of_pos_right hx ypos) (mul_lt_mul_of_pos_left hy xpos)
-    _ = _ := by ring
+  rw [Cut.len_mul x.le y.le, hy, mul_one]
+  refine ⟨xpos, ?_⟩
+  have xx := v.bar_le h A X
+  rw [bill, x.cost_mul y, e.bar_mul hh x.toBHost y.toBHost, e.bar_mul hh u y.toBHost,
+    Charge.gap, ← Cut.inf_rmul xx (v.bar_le h A U) (v.bar_le h B Y),
+    e.bmass_rmul_bar hh x.bundle xx y.toBHost,
+    e.bmass_rmul_bar hh x.bundle (inf_le_left.trans xx) y.toBHost]
+  simp only [hy, mul_one]
+  rw [bill, Charge.gap] at hx
+  linarith only [hx, mul_lt_mul_of_pos_left cheap xpos]
 
 /-! Modification toward a generic target -/
 
@@ -303,9 +272,8 @@ end Echo
 
 public theorem echoTheory [Sheet.BackAPI] [Coh.BackLocal] : EchoTheory where
   rules n hh :=
-    { target := Echo.target
-      map := Echo.map n.toExtended hh.le
-      mul := Echo.mul n.toExtended hh.le
+    { map := Echo.map n.toExtended hh.le
+      adjoin := Echo.adjoin n.toExtended hh.le
       cancel := Echo.cancel n.toExtended hh.le
       project := Echo.project n hh }
 

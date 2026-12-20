@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
@@ -44,10 +45,6 @@ class Primitives (W : Coh) [W.Here] : Prop where
   ev_cross {D : Drum W} (h : D.Good) {p} (hp : p ∈ D.primes) {d} (hd : 0 ≤ d)
       {A B} (hab : Box.Cross p d B A) (w) :
     (W.place p).bredArr d (D.bev B w) ⊚ D.cross p d A B w = (W.place p).bredArr d (D.bev A w)
-  del_cross {D : Drum W} (h : D.Good) {p} (hp : p ∈ D.primes) {d} (hd : 0 ≤ d)
-      {A B} (hab : Box.Cross p d B A) (q w u) :
-    (W.place p).bredArr d (D.bdel q B w u) ⊚ D.cross p d A B w =
-      D.cross p d A B u ⊚ (W.place p).bredArr d (D.bdel q A w u)
   extend {D : Drum W} (h : D.Good) {X} (x : W.Register X) :
     (D.extend X).Good
   cross_extend {D : Drum W} (h : D.Good) {X} (x : W.Register X)
@@ -58,7 +55,7 @@ class Primitives (W : Coh) [W.Here] : Prop where
 namespace Good
 
 export Primitives (mono_ev epi_ev direct_ev mono_up direct_up del_low del_high
-  mono_cross cross_of_le cross_comp ev_cross del_cross extend cross_extend)
+  mono_cross cross_of_le cross_comp ev_cross extend cross_extend)
 
 attribute [wt] Primitives.mono_ev Primitives.epi_ev Primitives.mono_up
   Primitives.extend
