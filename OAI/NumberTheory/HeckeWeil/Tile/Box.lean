@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.ZMod.ValMinAbs
 public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.Basic
-public import OAI.NumberTheory.HeckeWeil.Interp.Common
 
 /-!
 # Integral boxes
@@ -12,7 +12,21 @@ noncomputable section
 
 open NumberField Real
 open scoped Classical
-namespace OAI.NumberTheory.HeckeWeil.Tile
+namespace OAI.NumberTheory.HeckeWeil
+
+section
+variable (K : Type*) [Field K] [NumberField K]
+
+/-- Absolute degree of `K` as a real number. -/
+def absDeg : ℝ := Module.finrank ℚ K
+
+theorem one_le_absDeg : 1 ≤ absDeg K := by
+  unfold absDeg; exact_mod_cast (Module.finrank_pos : 0 < Module.finrank ℚ K)
+
+theorem absDeg_pos : 0 < absDeg K := zero_lt_one.trans_le (one_le_absDeg K)
+end
+
+namespace Tile
 variable {K : Type} [Field K] [NumberField K]
 
 /-- Integral basis indices. -/
@@ -183,4 +197,5 @@ lemma quotient (f : 𝓞 K →+ ZMod m) (h : m ∣ n) :
   simpa only [AddMonoidHom.coe_comp, Function.comp_apply, code_read] using
     (DFunLike.congr_fun H (read a)).symm
 
-end OAI.NumberTheory.HeckeWeil.Tile
+end Tile
+end OAI.NumberTheory.HeckeWeil
