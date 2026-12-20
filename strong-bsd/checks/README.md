@@ -304,6 +304,25 @@ Use Python 3 with assertions enabled. The four-coordinate and spectral mean test
 )
 ```
 
+## Quadratic twists and point lattices
+
+The [twist calculations](../INDEX.md#angular-measures-and-quadratic-characters) and [field comparisons](../INDEX.md#point-lattices-over-multiquadratic-fields) use the Python standard library. Run in this directory with assertions enabled.
+
+```sh
+(
+  set -e
+  for name in height selmer-mass discriminant height-law second-order twisted-volume \
+    character-zero character-law character-transfer character-genus character-ratios \
+    character-central character-cancellation character-derivative character-overlap \
+    character-lattice character-twelve character-quartic
+  do
+    python3 -B "incidence-$name-check.py"
+  done
+)
+```
+
+[The twelfth cyclotomic field check](incidence-character-twelve-check.py) includes the four projections, point searches for saturation and integer bounds on the derivatives. [The four-prime check](incidence-character-quartic-check.py) tests both possible values of a quadratic symbol in the descent and the local sign counts at small primes. The numerical samples in this series illustrate the limiting expressions. They cannot certify a limit, an assumed prime estimate or the rank-one leading formula.
+
 ## Other programs
 
 | Argument | Programs and inputs |
