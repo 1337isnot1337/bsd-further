@@ -34,12 +34,9 @@ variable {s : Finset ℕ} {c : ℝ}
 theorem integral_reindex {τ : Ω → Ω} (hτ : MeasurePreserving τ μ μ)
     {f : Ω → ℝ} (hf : AEMeasurable f μ) {g : Ω → ℝ}
     (hg : ∀ ω, f (τ ω) = g ω) : ∫ ω, f ω ∂μ = ∫ ω, g ω ∂μ := by
-  calc
-    _ = ∫ ω, f ω ∂(Measure.map τ μ) := by rw [hτ.map_eq]
-    _ = ∫ ω, f (τ ω) ∂μ := integral_map hτ.measurable.aemeasurable <| by
-      rw [hτ.map_eq]
-      exact hf.aestronglyMeasurable
-    _ = _ := by simp_rw [hg]
+  simpa only [hτ.map_eq, hg] using
+    (integral_map hτ.measurable.aemeasurable
+      (show AEStronglyMeasurable f (Measure.map τ μ) by rw [hτ.map_eq]; exact hf.aestronglyMeasurable))
 
 theorem ev_avoid (s : Finset ℕ) : ∀ᶠ n in atTop, ∀ i ∈ block n, i ∉ s := by
   apply eventually_block
@@ -103,31 +100,23 @@ theorem covariance_diff (i n m : ℕ)
       rw [Pi.mul_apply, he, he, Equiv.swap_apply_of_ne_of_ne hne.symm (Ne.symm hj.1),
           Equiv.swap_apply_left]
   have bd (k : ℕ) : ‖a k‖ ≤ c^2 := by
-    calc
-      _ ≤ c^2 * μ.real Set.univ := norm_integral_le_of_norm_le_const <| by
-        filter_upwards with ω
-        rw [norm_mul, sq]
-        exact mul_le_mul (hf.bound i ω) (hf.bound k ω) (norm_nonneg _)
-          ((norm_nonneg _).trans (hf.bound i ω))
-      _ = _ := by simp
-
+    simpa [a, sq] using (norm_integral_le_of_norm_le_const (μ := μ)
+      (f := fun ω => f i ω * f k ω) (.of_forall fun ω =>
+        norm_mul_le_of_le (hf.bound i ω) (hf.bound k ω)))
   have close (r : ℕ) (hr : ∀ k ∈ block r, k ∉ s) :
       ‖blockAvg a r - a j‖ ≤ ((4:ℝ)^r)⁻¹ * (c^2 + c^2) := by
-    rw [← blockAvg_const (a j) r, ← blockAvg_sub]
-    refine (norm_blockAvg ..).trans ?_
-    calc
-      _ ≤ blockAvg (fun k => if k = i then c^2 + c^2 else 0) r := blockAvg_le <| by
-        intro k hk
-        split
-        · exact (norm_sub_le ..).trans (add_le_add (bd k) (bd j))
-        · rename_i hne
-          rw [off k (hr k hk) hne, sub_self, norm_zero]
-      _ ≤ _ := by
-        rw [blockAvg, smul_eq_mul, sum_ite_eq']
-        apply mul_le_mul_of_nonneg_left _ (by positivity)
-        split
-        · exact le_rfl
-        · positivity
+    have diag : blockAvg (fun k => a k - a j) r =
+        blockAvg (fun k => if k = i then a i - a j else 0) r :=
+      blockAvg_congr fun k hk => by
+        by_cases h : k = i
+        · simp [h]
+        · simp [h, off k (hr k hk) h]
+    rw [← blockAvg_const (a j) r, ← blockAvg_sub, diag, blockAvg, sum_ite_eq',
+      norm_smul, Real.norm_of_nonneg (by positivity)]
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    split
+    · exact (norm_sub_le ..).trans (add_le_add (bd i) (bd j))
+    · rw [norm_zero]; positivity
   change ‖blockAvg a n - blockAvg a m‖ ≤ _
   rw [← sub_sub_sub_cancel_right _ _ (a j)]
   exact (norm_sub_le ..).trans (add_le_add (close n hn) (close m hm))
