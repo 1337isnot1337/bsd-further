@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Extension
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Auxiliary
@@ -42,7 +43,6 @@ instance : Lat (web E) where
   act_inf _ := act_inf _ _
   act_shift _ := motion_shift _ _
   inf_ten := inf_tensor
-  sup_ten := sup_tensor
   shift_ten := tensor_shift
 
 instance : AllTight (web E) where
