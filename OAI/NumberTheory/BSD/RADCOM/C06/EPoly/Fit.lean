@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Subst
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Interp
@@ -5,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Tint
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.TintChart
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.TintDensity
+import Mathlib.Algebra.Polynomial.Roots
 
 @[expose] public section
 noncomputable section
@@ -110,10 +112,24 @@ lemma inter (hE : IsCone s E) : IsCone s (D ∩ E) := by
   exact ⟨fun h => hD.width h.1, fun h k l => ⟨hD.upper h.1 k l, hE.upper h.2 k l⟩, _, h⟩
 
 lemma ext (hp : p.Pins s) (hq : q.Pins s) (h : Set.EqOn p q D) : p = q := by
-  obtain ⟨_, _, v, f, hs, hx, _, hf⟩ := HMat.exists_chart s
-  refine Poly.ext_ray hD.nonempty (HMat.tintProj_idem s) ?_
-    (fun W => ⟨fun i => f i W, hf W⟩) hp.depends hq.depends h
-  exact fun i => hD.rayUpper_sq (hx i).choose_spec (hs i)
+  obtain ⟨W, hw⟩ := hD.nonempty
+  -- Every width reaches D by translating far enough along the diagonal.
+  have he : Set.EqOn p q {V : HMat ℕ | V.Width s} := by
+    intro V hv
+    change V.Width s at hv
+    obtain ⟨r, hr⟩ := eventually_atTop.mp (eventually_le_diagId ((hD.on hw).sub hv.on))
+    have hl : Poly.line V (HMat.diagId s) p = Poly.line V (HMat.diagId s) q := by
+      apply Polynomial.eq_of_infinite_eval_eq
+      refine Set.infinite_of_injOn_mapsTo (Rat.cast_injective (α := ℝ)).injOn ?_ (Set.Ici_infinite r)
+      intro t ht
+      rw [Set.mem_ofPred_eq, Poly.eval_line, Poly.eval_line, Rat.cast_smul_eq_qsmul]
+      exact h (hD.upper hw (hv.add ((HMat.Width.diagId s).rat_smul t))
+        (sub_le_iff_le_add'.mp (hr t ht)))
+    simpa using congrArg (Polynomial.eval 0) hl
+  ext X
+  rw [← hp.apply_tintProj X, ← hq.apply_tintProj X]
+  exact he.closure p.continuous q.continuous
+    ((HMat.tint_tintProj s X).mem_closure_width (HMat.on_tintProj s X))
 
 lemma shell (hp : p.Pins s) (hf : StepMid s D f) (he : Set.EqOn p f D) :
     p.Shell s := by
