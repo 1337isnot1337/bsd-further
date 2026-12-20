@@ -1,12 +1,20 @@
 # bsd-further
 
-Our rewrite of OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ uses **941 fewer project modules (6.40%)** and 243,639 fewer lines (11.66%). We aim to shorten the proof by 90% through simpler arguments.
+**Our goal is to simplify the mathematics in OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ.** We want readers to see why the proof works. A longer proof can be an improvement if it makes a key idea easier to follow.
+
+Please avoid code golf. Keep helpful intermediate lemmas and explanations, even when a dense tactic sequence would take fewer lines.
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
 **Verification covers an earlier revision.** At [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040), Lean checked the full theorem with the three permitted axioms. The comparator matched the compiled solution to the challenge and Lean’s default kernel accepted the exported proof. We reused compiled objects. The latest changes still need a joint build and comparison. See [verification details](STATUS.md).
 
 For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
+
+## Measuring progress
+
+We hope simpler arguments will eventually reduce the size of the proof by 90%. That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
+
+The current proof uses **941 fewer project modules (6.40%)** and 243,639 fewer lines (11.66%) than the original.
 
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
@@ -21,7 +29,7 @@ We count every local module the theorem imports, directly or indirectly. The lin
 * [Wick expansion](OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Wick.lean). To exchange two blocks of fermion fields, expand at the first field of either block. The two sums over contracted positions commute. The unpaired fields change sign when exchanged. This removes the need to reverse each matching and track the sign of that reversal.
 * [Choosing the lanes](OAI/NumberTheory/BSD/RADCOM/C13/BuildMix/SeedProof.lean). The spectrum realizes the prescribed vectors directly on each lane. The translation proof only needs their values and support, so we can skip the coordinate changes that identified lanes on the same axis.
 * [Nonvanishing](OAI/NumberTheory/BSD/RADCOM/C09/Energy/Nonvanishing.lean). We [average over Gaussian directions](OAI/NumberTheory/BSD/RADCOM/C09/Energy/ClippedControl.lean) to bound a weighted sum over primes. Clipping the projections keeps each term small. A single tail estimate controls the error as the clipping thresholds grow. The resulting uniform bound works for both rank arguments.
-* [Euclidean distances](OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Square.lean). The old proof built a plane before starting induction on dimension. The [induction step](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean) works in dimension one. A pigeonhole argument gives a segment of positive length, and limits of rescaled segments give a line. Starting there removes 77 modules.
+* [Euclidean distances](OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Square.lean). The old proof built a plane before starting induction on dimension. The [induction step](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean) works in dimension one. A pigeonhole argument gives a segment of positive length, and limits of rescaled segments give a line. The [change to the induction](https://github.com/1337isnot1337/bsd-further/commit/12c50e922278486a16da6b0b83c7e1aecce4e3c7) added one line overall. The [direct construction of the line](https://github.com/1337isnot1337/bsd-further/commit/068b9e9836edc04bdf0e42f6e66f84a8e68de861) then removed 77 modules and 25,196 lines.
 * [Euler factors](OAI/NumberTheory/BSD/AtlasEuler.lean). The modular form already supplies the local polynomials. Comparing coefficients at prime powers and using multiplicativity gives the full L-series identity.
 * [Prime densities](OAI/NumberTheory/BSD/RADCOM/ST/ChebotProof.lean). The modularity argument counts primes for certain cyclic subgroups. Adding a cyclotomic coordinate modulo a power of two leaves at most one uncontrolled lift in each fiber. The fibers grow without bound, so that exception disappears from the density estimate.
 
