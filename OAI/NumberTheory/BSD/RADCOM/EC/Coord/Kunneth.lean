@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
-import OAI.LinearAlgebra.TensorProduct.Induction
 public import OAI.NumberTheory.BSD.RADCOM.KB
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Detect
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Rename
@@ -87,8 +87,7 @@ private lemma kunneth_aux (hX : X.Dense Set.univ) (L M : Line X)
   constructor
   · refine Function.LeftInverse.injective (g := inv) ?_
     intro v
-    induction v using TensorProduct.inductionWithZero with
-    | zero => simp [inv]
+    induction v using TensorProduct.inductionOn with
     | add x y hx hy =>
         refine Eq.trans ?_ (congrArg₂ (· + ·) hx hy)
         simp only [inv, map_add, TensorProduct.tmul_add, Finset.sum_add_distrib]
@@ -113,10 +112,7 @@ lemma sects_mul_of_kunneth (h : Function.Surjective (TensorProduct.lift (L.Γmul
   refine le_antisymm ?_ (Submodule.mul_le.mpr (fun _ hs _ ht => mul_mem hs ht))
   have mem (v) : (TensorProduct.lift (L.Γmul M) v).val ∈
       L.sects.restrictScalars k * M.sects.restrictScalars k := by
-    induction v using TensorProduct.inductionWithZero with
-    | zero =>
-        rw [map_zero]
-        exact Submodule.zero_mem _
+    induction v using TensorProduct.inductionOn with
     | add _ _ hs ht =>
         rw [map_add]
         exact add_mem hs ht

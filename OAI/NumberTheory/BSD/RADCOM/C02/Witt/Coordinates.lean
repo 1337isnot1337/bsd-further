@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowLength
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 set_option autoImplicit false
 
@@ -61,8 +60,7 @@ lemma sum_gen (x : D) :
 
 lemma exists_sum (z : Amb p D) :
     ∃ s : Fin c.d → Ainf p, z = ∑ i, s i • c.gen i := by
-  induction z using TensorProduct.inductionWithZero with
-  | zero => exact ⟨0,by simp⟩
+  induction z using TensorProduct.inductionOn with
   | tmul r x =>
     refine ⟨fun i => r * (c.row i).val x, ?_⟩
     simp only [mul_smul, ← Finset.smul_sum, sum_gen]

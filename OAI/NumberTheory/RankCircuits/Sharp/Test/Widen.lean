@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectrum.Action
-public import OAI.LinearAlgebra.TensorProduct.Induction
 
 @[expose] public section
 noncomputable section
@@ -28,12 +28,10 @@ lemma times {U V W : Set F.M} (hu : IsCell U) (hv : IsCell V)
     (hw : IsCell W) (h : U + V ⊆ W) (a b) :
     op K p F W (op K p F U a * op K p F V b) =
       op K p F U a * op K p F V b := by
-  induction a using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction a using TensorProduct.inductionOn with
   | add _ _ ha hb => rw [map_add,add_mul,map_add,ha,hb]
   | tmul =>
-    induction b using TensorProduct.inductionWithZero with
-    | zero => simp
+    induction b using TensorProduct.inductionOn with
     | add _ _ ha hb => rw [map_add,mul_add,map_add,ha,hb]
     | tmul =>
       rw [op_tmul,op_tmul,Algebra.TensorProduct.tmul_mul_tmul,op_tmul,
@@ -42,8 +40,7 @@ lemma times {U V W : Set F.M} (hu : IsCell U) (hv : IsCell V)
 lemma crossing {G : Frame S} {U V}
     (h : Tandem false F G U V) (a) :
     op K p G V (op K p F U a) = op K p F U a := by
-  induction a using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction a using TensorProduct.inductionOn with
   | add _ _ ha hb => rw [map_add,map_add,ha,hb]
   | tmul => rw [op_tmul,op_tmul,p.cross h (p.idempotent F h.cell _)]
 
@@ -51,18 +48,17 @@ lemma crossing {G : Frame S} {U V}
 def action : Action S K (K ⊗[ℤ] A) where
   e := op K p
   univ F a := by
-    induction a using TensorProduct.inductionWithZero <;> simp_all [p.univ]
+    induction a using TensorProduct.inductionOn <;> simp_all [p.univ]
   empty F a := by
-    induction a using TensorProduct.inductionWithZero <;> simp_all [p.empty]
+    induction a using TensorProduct.inductionOn <;> simp_all [p.empty]
   cut F _ _ _ h a := by
-    induction a using TensorProduct.inductionWithZero with
-    | zero => simp
+    induction a using TensorProduct.inductionOn with
     | tmul => simp only [op_tmul, ← TensorProduct.tmul_add,p.cut F h]
     | add _ _ ha hb =>
       simp only [map_add]
       rw [add_add_add_comm,ha,hb]
   inter F _ _ hU hV a := by
-    induction a using TensorProduct.inductionWithZero <;> simp_all [p.inter F hU hV]
+    induction a using TensorProduct.inductionOn <;> simp_all [p.inter F hU hV]
   one F _ h h0 := by rw [Algebra.TensorProduct.one_def,op_tmul,p.one F h h0]
   one_zero F _ h h0 := by
     rw [Algebra.TensorProduct.one_def,op_tmul,p.one_zero F h h0,TensorProduct.tmul_zero]

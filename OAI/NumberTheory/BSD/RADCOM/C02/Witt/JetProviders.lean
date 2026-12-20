@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
-import OAI.LinearAlgebra.TensorProduct.Induction
 public import OAI.NumberTheory.RankCircuits.Prism
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetLength
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Equations
@@ -149,15 +149,13 @@ lemma twist_tmul (j : ℤ) (r : Ainf p) (y : 𝓞 F) :
 
 lemma twist_ev (σ : F →+* Cp p) (j k : ℤ) (x : T) :
     W.branchEval σ k (twist j x) = W.branchEval σ (k+j) x := by
-  induction x using TensorProduct.inductionWithZero with
+  induction x using TensorProduct.inductionOn with
   | tmul x y => simp [twist_tmul]
-  | zero => simp
   | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]
 
 lemma twist_neg (j : ℤ) (x : T) : twist (-j) (twist j x) = x := by
-  induction x using TensorProduct.inductionWithZero with
+  induction x using TensorProduct.inductionOn with
   | tmul x y => simp [twist_tmul, W.phi_phi]
-  | zero => simp
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
 lemma twist_jet (j k : ℤ) (ha : Attain p a) (h : x ∈ jet σ (k+j) q a) :
@@ -294,8 +292,7 @@ lemma read_tmul (x : W p B) (y : 𝓞 F) :
 
 lemma read_map (x : Over F (Ainf p)) :
     read B r a (Over.map (W.scalar B) x) = scalarMap p B r.k a (r.readLin a x) := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
   | tmul x y =>
     rw [Over.map_tmul, read_tmul, ← map_mul, r.read_tmul]
@@ -310,8 +307,7 @@ lemma generator (σ : F →+* Cp p) (q : ℕ) :
   let i : WPrism.Node F 0 := (⟨0,le_rfl⟩,1)
   have he (x : P.T) :
       Over.map (W.scalar B) (P.overMap (Cp p) x) = P.overMap B x := by
-    induction x using TensorProduct.inductionWithZero with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]
     | tmul x y =>
       simp only [WPrism.overMap, WPrism.wmap, Over.map_tmul, RingHom.comp_apply, W.scalar_self]
@@ -328,8 +324,7 @@ lemma read_zero (hr : jet σ 0 q a ≤ r.ker a)
   obtain ⟨g, hg, hd⟩ := generator B σ q
   obtain ⟨u,rfl⟩ := hd z hz
   clear hz
-  induction u using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction u using TensorProduct.inductionOn with
   | add x y hx hy => rw [mul_add, map_add, hx, hy, add_zero]
   | tmul x y =>
     have he : x ⊗ₜ[ℤ] y = x • Over.map (W.scalar B) (Over.ofR (Ainf p) y) := by

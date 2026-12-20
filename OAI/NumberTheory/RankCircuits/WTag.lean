@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.World
 public import OAI.NumberTheory.RankCircuits.Over
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 public section
 noncomputable section
@@ -57,7 +57,7 @@ lemma coord_oe (b : Basis ι ℤ (𝓞 K)) (i : ι) (F : Frame S) (U : Set F.M)
 lemma branchEval_oe (v : FinEmb K p) (F : Frame S) {U : Set F.M}
     (h : IsCell U) (x : Over K (W p M.A)) :
     W.branchEval v 0 (M.oe F U x) = M.act.e F U (W.branchEval v 0 x) := by
-  induction x using TensorProduct.inductionWithZero with
+  induction x using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [oe, Over.lmap_tmul, LinearMap.toAddMonoidHom_coe, W.branchEval_tmul,
       ghost_e M F h]
@@ -83,8 +83,7 @@ lemma branchEval_overVal (v : FinEmb K p) (j : ℤ) (f : α → Over K (Ainf p))
     W.branchEval v j (w.overVal f) = w.x.val (fun a => W.branchEval v j (f a)) := by
   obtain ⟨z,rfl⟩ := (Over.pi _ _ _).surjective f
   simp [overVal,Over.pi_apply]
-  induction z using TensorProduct.inductionWithZero with
-  | zero => simp; exact (map_zero _).symm
+  induction z using TensorProduct.inductionOn with
   | add _ _ hx hy =>
     simp [hx,hy]
     rw [← map_add]

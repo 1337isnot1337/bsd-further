@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Prism
 public import OAI.NumberTheory.RankCircuits.Over.Embeddings
 public import OAI.NumberTheory.RankCircuits.W.Xi
 public import OAI.NumberTheory.RankCircuits.WTag
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 public section
 noncomputable section
@@ -71,7 +71,7 @@ variable (A) in
 lemma color_eval (i : Node K J) (x : P.T) :
     W.branchEval (color v i) i.1.val (P.overMap A x) =
       algebraMap (Cp p) A (P.eval i x) := by
-  induction x using TensorProduct.inductionWithZero with
+  induction x using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [overMap, Over.map_tmul, W.branchEval_tmul, PrismRaw.eval, Over.lift_tmul,
       wmap, RingHom.comp_apply, W.ghost_scalar, map_mul]
@@ -94,7 +94,7 @@ lemma overMap_beta_regular (i : Node K J) :
 private lemma color_at (i : Node K J) (x : Over K (W p A)) :
     W.branchEval (color v i) i.1.val x =
       Over.atColor (W.ghost i.1.val) ((algebraMap (Cp p) A).comp v) i.2 x := by
-  induction x using TensorProduct.inductionWithZero with
+  induction x using TensorProduct.inductionOn with
   | tmul x y => rw [W.branchEval_tmul, Over.atColor_tmul]; rfl
   | _ => simp_all
 

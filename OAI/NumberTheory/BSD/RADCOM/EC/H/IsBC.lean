@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 /-! # Scalar extension property of semilinear maps -/
 
@@ -74,8 +73,7 @@ lemma iff_linearize : IsBC f ↔ Bijective (linearize f) := by
     have : linearize f = e.toLinearMap := by
       apply LinearMap.ext
       intro z
-      induction z using TensorProduct.inductionWithZero with
-      | zero => simp
+      induction z using TensorProduct.inductionOn with
       | add _ _ hx hy => rw [map_add,map_add,hx,hy]
       | tmul b x =>
         rw [linearize_tmul, ← he, ← map_smul, smul_tmul', smul_eq_mul, mul_one]
@@ -102,8 +100,7 @@ variable {f : M →ₛₗ[φ] N}
     (add : ∀ u v, P u → P v → P (u + v)) : P y := by
   let := φ.toAlgebra
   obtain ⟨x,rfl⟩ := h.equiv.surjective y
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simpa using gen 0 0
+  induction x using TensorProduct.inductionOn with
   | tmul => rw [equiv_tmul]; apply gen
   | add _ _ hx hy => rw [map_add]; exact add _ _ hx hy
 

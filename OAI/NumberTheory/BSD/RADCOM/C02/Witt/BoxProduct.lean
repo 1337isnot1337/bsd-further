@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxAPI
-import OAI.LinearAlgebra.TensorProduct.Induction
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetLength
 
 set_option autoImplicit false
@@ -213,8 +213,7 @@ variable {j : ℤ} {q : ℕ} {a : ℝ}
 lemma ambMap_mul (g : 𝓞 F →+ 𝓞 F) (r : 𝓞 F) (hg : ∀ x, g x = r*x)
     (x : Over F (Ainf p)) :
     ambMap p g x = Over.ofR _ r * x := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add, mul_add, hx, hy]
   | tmul x y => rw [ambMap_tmul, hg, Over.ofR_apply, Algebra.TensorProduct.tmul_mul_tmul,
       one_mul]
@@ -231,8 +230,7 @@ lemma overField_tmul (x : Ainf p) (y : 𝓞 F) :
 
 lemma overField_ev (τ : FinEmb G p) (x : Over F (Ainf p)) :
     W.branchEval τ j (overField f x) = W.branchEval (τ.comp f) j x := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]
   | tmul x y => rw [overField_tmul, W.branchEval_tmul, W.branchEval_tmul]; rfl
 
@@ -242,8 +240,7 @@ lemma jet_semilinear (τ : FinEmb G p) (g : 𝓞 F →+ 𝓞 G)
     ambMap p g x ∈ jet τ j q a := by
   have he (y : Over F (Ainf p)) :
       ambMap p g y = overField f y * Over.ofR _ (g 1) := by
-    induction y using TensorProduct.inductionWithZero with
-    | zero => simp
+    induction y using TensorProduct.inductionOn with
     | add x y hx hy => rw [map_add, map_add, add_mul, hx, hy]
     | tmul x y =>
       rw [ambMap_tmul, overField_tmul, Over.ofR_apply, Algebra.TensorProduct.tmul_mul_tmul,
@@ -319,8 +316,7 @@ lemma sing_tmul (i : ι) (r : Ainf p) (x : D) :
 
 lemma proj_sing (i j : ι) (x : Amb p D) :
     proj i (sing j x) = if i = j then x else 0 := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add, map_add, hx, hy]; split <;> simp
   | tmul x y =>
     rw [sing_tmul, proj_tmul, Pi.single_apply]
@@ -328,8 +324,7 @@ lemma proj_sing (i j : ι) (x : Amb p D) :
 
 lemma sum_sing [Fintype ι] (x : Amb p (ι → D)) :
     ∑ i, sing i (proj i x) = x := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, Finset.sum_add_distrib, hx, hy]
   | tmul x y =>
     have h : (∑ i, Pi.single i (y i)) = y := by
@@ -422,8 +417,7 @@ lemma pack_surj : Function.Surjective (packMap p F d N i) :=
 
 lemma proj_pack (x : Amb p (Vec F d i)) (j : d.idx i) :
     proj j (packMap p F d N i x) = codeMap p F (N.val i) (proj j x) := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
   | tmul x y =>
     rw [packMap, codeMap, ambMap_tmul, proj_tmul, proj_tmul, ambMap_tmul]
@@ -449,8 +443,7 @@ lemma packed_lift {L : Lat p (𝓞 F)} {x} (hx : x ∈ packed d N i L) :
 lemma packed_reduce (C : Op F d G e) (h : N'.val i ∣ N.val i) (x : Amb p (Vec F d i)) :
     ambMap p (C.reduce N N' i) (packMap p F d N i x) =
       packMap p G e N' i (ambMap p (C i) x) := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
   | tmul x y => simp only [packMap, ambMap_tmul, C.reduce_encode h]
 
@@ -500,8 +493,7 @@ lemma ambMap_scalar (p : Nat.Primes) (F : Type) [Field F] [NumberField F]
     (d : Dim M) (N : Modulus) (i : ℕ) (b : ℕ → ℕ) :
     ambMap p ((Op.scalar F d b).reduce N N i) = b i • LinearMap.id := by
   refine LinearMap.ext fun x => ?_
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add, map_add, hx, hy]
   | tmul x y =>
     rw [ambMap_tmul, Op.reduce_scalar, LinearMap.smul_apply, LinearMap.id_apply,

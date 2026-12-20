@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
-import OAI.LinearAlgebra.TensorProduct.Induction
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Padded
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Input
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Tri
@@ -161,8 +161,7 @@ theorem kunneth [T.Laws] (hs : ↑s ⊆ G.pool) (ht : ↑t ⊆ G.pool) (st : Dis
         (Submodule.inclusion_injective hA) (Submodule.inclusion_injective hB))
   have fm x y : f (x ⊗ₜ y) = (x : T.A) * (y : T.A) := by simp [f]
   let g := f.codRestrict (G.V n (s ∪ t) (A+B)) fun z ↦ by
-    induction z using TensorProduct.inductionWithZero with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul x y => rw [fm]; exact m _ x.property _ y.property
     | add _ _ h k => rw [map_add]; exact Submodule.add_mem _ h k
 

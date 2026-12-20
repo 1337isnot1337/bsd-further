@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 public section
 noncomputable section
@@ -59,10 +59,10 @@ def map (f : R →+* S) : Over K R →+* Over K S :=
 
 lemma map_map (f : R →+* S) (g : S →+* T) (x : Over K R) :
     map g (map f x) = map (g.comp f) x := by
-  induction x using TensorProduct.inductionWithZero <;> simp_all
+  induction x using TensorProduct.inductionOn <;> simp_all
 
 @[simp] lemma map_id (x : Over K R) : map (RingHom.id _) x = x := by
-  induction x using TensorProduct.inductionWithZero <;> simp_all
+  induction x using TensorProduct.inductionOn <;> simp_all
 
 variable (b : Basis ι ℤ (𝓞 K))
 
@@ -88,7 +88,7 @@ lemma ext {x y : Over K R} (h : ∀ i, coord b i x = coord b i y) : x = y :=
 
 @[simp] lemma coord_map (i) (f : R →+* S) (x : Over K R) :
     coord b i (map f x) = f (coord b i x) := by
-  induction x using TensorProduct.inductionWithZero <;> simp_all
+  induction x using TensorProduct.inductionOn <;> simp_all
 
 lemma surj [Finite ι] (c : ι → R) : ∃ x, ∀ i, coord b i x = c i := by
   classical
@@ -159,7 +159,7 @@ omit [NumberField K] in
 omit [NumberField K] in
 @[simp] lemma coord_lmap (f : R →+ S) (x : Over K R) (i) :
     coord b i (lmap f x) = f (coord b i x) := by
-  induction x using TensorProduct.inductionWithZero with
+  induction x using TensorProduct.inductionOn with
   | tmul r y =>
     rw [lmap_tmul,coord_tmul,coord_tmul,mul_comm,mul_comm r,
       ← zsmul_eq_mul, ← zsmul_eq_mul,map_zsmul]

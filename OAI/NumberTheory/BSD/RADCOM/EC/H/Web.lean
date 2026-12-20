@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.AffineBC
-import OAI.LinearAlgebra.TensorProduct.Induction
 import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
@@ -203,8 +202,7 @@ def tensor (U V : Web A) : Web A where
   fiber {B} _ φ := U.fiber φ ⊗[B] V.fiber φ
   send φ := IsBC.tensorSL (U.send φ) (V.send φ)
   send_id x := by
-    induction x using TensorProduct.inductionWithZero with
-    | zero => exact map_zero _
+    induction x using TensorProduct.inductionOn with
     | add _ _ h k => rw [map_add,h,k]
     | tmul => rw [IsBC.tensorSL_tmul,U.send_id,V.send_id]
 

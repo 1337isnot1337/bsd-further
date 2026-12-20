@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-import OAI.LinearAlgebra.TensorProduct.Induction
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Coordinates
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
 public import OAI.NumberTheory.RankCircuits.W.Branch
@@ -76,8 +75,7 @@ lemma ev_smul (r : Ainf p) (x : T) :
   rfl
 
 lemma ev_norm (x : T) : ‖W.branchEval σ j x‖ ≤ 1 := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add _ _ hx hy =>
     rw [map_add]
     exact (IsUltrametricDist.norm_add_le_max ..).trans (max_le hx hy)

@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Length
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 set_option autoImplicit false
 
@@ -20,8 +20,7 @@ variable {p : Nat.Primes} {D E F : Type} [AddCommGroup D] [AddCommGroup E] [AddC
 lemma amb_sum (z : Amb p D) :
     ∃ (ι : Type) (_ : Fintype ι) (r : ι → Ainf p) (x : ι → D),
       z = ∑ i, r i ⊗ₜ[ℤ] x i := by
-  induction z using TensorProduct.inductionWithZero with
-  | zero => exact ⟨Empty, inferInstance, 0, 0, by simp⟩
+  induction z using TensorProduct.inductionOn with
   | tmul r x => exact ⟨Unit, inferInstance, fun _ => r, fun _ => x, by simp⟩
   | add _ _ ih ih' =>
     obtain ⟨ι,inst,r,x,rfl⟩ := ih

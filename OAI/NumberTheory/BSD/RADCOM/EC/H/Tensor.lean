@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Cx
-import OAI.LinearAlgebra.TensorProduct.Induction
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.IsBC
 public import Mathlib.RingTheory.Flat.Basic
 import Mathlib.LinearAlgebra.TensorProduct.Pi
@@ -58,8 +58,7 @@ lemma iff_bijective (f : M ⊗[R] U →+ U') (k : ∀ x y, f (x ⊗ₜ y) = u x 
   rintro ⟨e,he⟩
   have eq : ⇑f = ⇑e := by
     funext z
-    induction z using TensorProduct.inductionWithZero with
-    | zero => rw [map_zero,map_zero]
+    induction z using TensorProduct.inductionOn with
     | add _ _ h₁ h₂ => rw [map_add,map_add,h₁,h₂]
     | tmul => rw [k,he]
   rw [eq]
@@ -88,8 +87,7 @@ lemma equiv_tmul (h : Paired R u) (x y) : h.equiv (x ⊗ₜ y) = u x y := h.choo
 lemma natural (hu : Paired R u) (hv : Paired R v) (f : U →ₗ[R] V) (f' : U' →+ V')
     (comm : ∀ x y, f' (u x y) = v x (f y)) (z) :
     f' (hu.equiv z) = hv.equiv (f.lTensor M z) := by
-  induction z using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | add _ _ h k => simp only [map_add,h,k]
   | tmul => rw [equiv_tmul,comm,LinearMap.lTensor_tmul,equiv_tmul]
 
@@ -174,21 +172,18 @@ lemma retract (hu : Paired R u)
     rw [LinearMap.lTensor_tmul, equiv_tmul, cr, ri]
   refine (iff_bijective _ tmul).mpr ⟨?_,?_⟩
   · have h (z) : i' (a z) = hu.equiv (i.lTensor M z) := by
-      induction z using TensorProduct.inductionWithZero with
-      | zero => simp
+      induction z using TensorProduct.inductionOn with
       | add _ _ h k => simp only [map_add,h,k]
       | tmul => rw [tmul,ci,LinearMap.lTensor_tmul,equiv_tmul]
     have k : LeftInverse (r.lTensor M) (i.lTensor M) := by
       intro z
-      induction z using TensorProduct.inductionWithZero with
-      | zero => simp
+      induction z using TensorProduct.inductionOn with
       | add _ _ e d => simp only [map_add,e,d]
       | tmul => rw [LinearMap.lTensor_tmul,LinearMap.lTensor_tmul,ri]
     intro x y e
     exact k.injective (hu.equiv.injective (by rw [← h, ← h, e]))
   · have h (z) : a (r.lTensor M z) = r' (hu.equiv z) := by
-      induction z using TensorProduct.inductionWithZero with
-      | zero => simp
+      induction z using TensorProduct.inductionOn with
       | add _ _ h k => simp only [map_add,h,k]
       | tmul => rw [LinearMap.lTensor_tmul,tmul,equiv_tmul,cr]
     intro y

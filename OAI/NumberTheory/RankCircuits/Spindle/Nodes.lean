@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spindle.Loom
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 /-! # Branch nodes and overlap exponents -/
 
@@ -43,8 +43,7 @@ lemma eval_zero (i) : P.eval i (P.β i) = 0 := by
   simp
 
 private lemma at_eval (i) (x) : Over.atColor (P.ζ i.1) v i.2 x = P.eval i x := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y h g => simp [h,g]
   | tmul a b => rw [Over.atColor_tmul,eval,Over.lift_tmul]; rfl
 
@@ -72,8 +71,7 @@ lemma p_not (i) : ¬ P.β i ∣ (p.val:T) := by
   rw [P.beta_dvd,map_natCast]; exact (W.p_unit p).ne_zero
 
 lemma eval_range (i) (x) : P.eval i x ∈ (P.ζ i.1).range := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y h g => rw [map_add]; exact add_mem h g
   | tmul a b =>
     rw [← Over.ofL_mul_ofR,map_mul,eval_ofL,eval_ofR]

@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Coords
-import OAI.LinearAlgebra.TensorProduct.Induction
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Kunneth
 
 /-!
@@ -29,8 +29,7 @@ private lemma in_range (h : Valid D W) (s : T.H W) (hs : s.val ∈ T.level D W) 
 private lemma tensor_in_range (x : T.H W ⊗[KB] T.H V) :
     ∀ᶠ D in divFilter, ∀ (h : Valid D W) (k : Valid D V),
       x ∈ (TensorProduct.map (incl T h) (incl T k)).range := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => exact Eventually.of_forall fun _ _ _ => Submodule.zero_mem _
+  induction x using TensorProduct.inductionOn with
   | add _ _ hx hy => exact (hx.and hy).mono fun _ ha h k =>
       Submodule.add_mem _ (ha.1 h k) (ha.2 h k)
   | tmul s t =>
@@ -45,8 +44,7 @@ private lemma diagram (h : Valid D W) (k : Valid D V)
     T.tensorMul W V (TensorProduct.map (incl T h) (incl T k) x) =
       T.ofSection D (T.levelLine D W + T.levelLine D V)
         (TensorProduct.lift ((T.levelLine D W).Γmul (T.levelLine D V)) x).val := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add _ _ hx hy => simp only [map_add, Submodule.coe_add, hx, hy]
   | tmul s t =>
     rw [TensorProduct.map_tmul, tensorMul_tmul, TensorProduct.lift.tmul]
@@ -76,8 +74,7 @@ private lemma range_eq (hW : W.Width I) (hV : V.Width J) (hd : Disjoint I J) :
     (T.tensorMul W V).range = T.H (W+V) := by
   refine le_antisymm ?_ ?_
   · rintro _ ⟨x,rfl⟩
-    induction x using TensorProduct.inductionWithZero with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | add _ _ h k => rw [map_add]; exact Submodule.add_mem _ h k
     | tmul s t => rw [tensorMul_tmul]; exact mul_mem s.property t.property
   · intro a ha

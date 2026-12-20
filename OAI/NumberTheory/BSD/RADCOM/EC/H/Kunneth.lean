@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.BoxAffine
-import OAI.LinearAlgebra.TensorProduct.Induction
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Comparison
 
 /-!
@@ -128,8 +128,7 @@ def pairedLinear {M U P : Type*}
     map_smul' := by
       intro a z
       change Paired.equiv h (a • z) = a • Paired.equiv h z
-      induction z using TensorProduct.inductionWithZero with
-      | zero => simp only [smul_zero,map_zero]
+      induction z using TensorProduct.inductionOn with
       | add _ _ ih ih' => rw [smul_add,map_add,map_add,ih,ih',smul_add]
       | tmul x y =>
         rw [← tmul_smul, Paired.equiv_tmul, Paired.equiv_tmul]
@@ -171,8 +170,7 @@ private lemma bc_tensor {M U P M' U' P' : Type*}
     IsBC k := by
   refine (hf.tensorSL_bc hg).square e.toLinearMap e'.toLinearMap ?_ e.bijective e'.bijective
   intro z
-  induction z using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | add _ _ h₁ h₂ => simp only [map_add,h₁,h₂]
   | tmul => rw [IsBC.tensorSL_tmul]; exact (h ..).symm
 
@@ -263,8 +261,7 @@ private lemma surj_critical (s : Step V P Q) (z : Subsingleton (V.H 1))
     Surjective (Hmap (act L s.hj) n) := by
   intro x
   obtain ⟨y,rfl⟩ := w.equiv.surjective x
-  induction y using TensorProduct.inductionWithZero with
-  | zero => exact ⟨0,by rw [map_zero,map_zero]⟩
+  induction y using TensorProduct.inductionOn with
   | add _ _ h k =>
     obtain ⟨x,hx⟩ := h
     obtain ⟨y,hy⟩ := k

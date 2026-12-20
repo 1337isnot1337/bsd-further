@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Branch
 public import OAI.NumberTheory.RankCircuits.WAPI
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 public section
 
@@ -39,12 +39,10 @@ lemma oe_inter {U V : Set F.M} (hU : IsCell U) (hV : IsCell V) (x : Over K (W p 
 lemma oe_scalar_mul (U : Set F.M) (c : Over K (Ainf p)) (x : Over K (W p M.A)) :
     M.oe F U (Over.map (W.scalar M.A) c * x) =
       Over.map (W.scalar M.A) c * M.oe F U x := by
-  induction c using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction c using TensorProduct.inductionOn with
   | add _ _ h g => simp [add_mul,h,g]
   | tmul a b =>
-    induction x using TensorProduct.inductionWithZero with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | add _ _ h g => simp only [map_add,mul_add,h,g]
     | tmul d e =>
       rw [Over.map_tmul, Algebra.TensorProduct.tmul_mul_tmul,
@@ -212,14 +210,14 @@ variable {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
 omit [NumberField K] in
 lemma overPhi_neg (i) (x : Over K (W p A)) :
     overPhi (-i) (overPhi i x) = x := by
-  induction x using TensorProduct.inductionWithZero with
+  induction x using TensorProduct.inductionOn with
   | tmul a b => simp [overPhi, phi_phi]
   | _ => simp_all
 
 omit [NumberField K] in
 lemma overPhi_eval (v : FinEmb K p) (i j) (x : Over K (W p A)) :
     branchEval v j (overPhi i x) = branchEval v (j+i) x := by
-  induction x using TensorProduct.inductionWithZero with
+  induction x using TensorProduct.inductionOn with
   | tmul a b => simp [overPhi]
   | _ => simp_all
 
@@ -249,7 +247,7 @@ variable {S : Scene} {α : Type} (M : Model S (Cp p)) (w : World S p α)
 
 lemma Model.oe_phi (F : Frame S) {U} (h : IsCell U) (i : ℤ) (x : Over K (W p M.A)) :
     W.overPhi i (M.oe F U x) = M.oe F (((p.val:ℝ)^i) • U) (W.overPhi i x) := by
-  induction x using TensorProduct.inductionWithZero with
+  induction x using TensorProduct.inductionOn with
   | tmul a b => simp [W.overPhi, M.phi_e F h]
   | _ => simp_all
 

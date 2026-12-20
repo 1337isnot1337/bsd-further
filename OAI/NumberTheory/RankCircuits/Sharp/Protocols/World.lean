@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.WTag
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 @[expose] public section
 noncomputable section
@@ -65,8 +65,7 @@ lemma Tag.map [Finite α] (hf : w.Tag F U v n f)
     dsimp only [φ]
     rw [Over.lift_tmul, RingHom.comp_apply, Over.ofL_mul_ofR]
   have eval (x) : W.branchEval v' 0 (φ x) = W.branchEval (v'.comp ι) 0 x := by
-    induction x using TensorProduct.inductionWithZero with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | add _ _ hx hy => rw [map_add, map_add, map_add, hx, hy]
     | tmul => rw [tmul, W.branchEval_tmul, W.branchEval_tmul]; rfl
   have br : (W.branch (v'.comp ι) 0).map φ ≤ W.branch v' 0 :=

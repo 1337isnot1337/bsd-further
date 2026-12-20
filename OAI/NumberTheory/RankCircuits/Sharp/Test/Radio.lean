@@ -49,7 +49,7 @@ lemma inc_ofR (b : 𝓞 K) :
 
 lemma spectrum_inc (F : Frame S) (U : Set F.M) (x : u.B) :
     u.spectrum.e F U (u.inc x) = u.inc (u.w.M.oe F U x) := by
-  induction x using TensorProduct.inductionWithZero with
+  induction x using TensorProduct.inductionOn with
   | tmul => rw [inc_tmul, spectrum, Widen.tmul, Model.oe_tmul, inc_tmul]
   | _ => simp_all
 
@@ -59,8 +59,7 @@ lemma atColor_zero (v : K →+* u.w.M.A) (j : ℤ) {x : u.B} (h : u.inc x = 0) (
     Algebra.TensorProduct.lift (v.comp σ.toAlgHom.toRingHom).toIntAlgHom
       (W.ghost j).toIntAlgHom (fun _ _ => Commute.all ..)
   have e (y : u.B) : Over.atColor (W.ghost j) v σ y = f (u.inc y) := by
-    induction y using TensorProduct.inductionWithZero with
-    | zero => simp
+    induction y using TensorProduct.inductionOn with
     | add _ _ ha hb => rw [map_add,map_add,map_add,ha,hb]
     | tmul => rw [Over.atColor_tmul,inc_tmul,mul_comm]; simp [f]
   rw [e,h,map_zero]
@@ -87,8 +86,7 @@ def rational (I : Ideal u.B) : AddSubgroup u.Q where
         rw [map_add,map_nsmul,map_nsmul,← e, ← f,smul_add,← mul_smul,← mul_smul,mul_comm n m]⟩
 
 lemma rational_full (x : u.Q) : x ∈ u.rational ⊤ := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => exact zero_mem _
+  induction x using TensorProduct.inductionOn with
   | add _ _ ha hb => exact add_mem ha hb
   | tmul b a =>
     have := IsLocalization.isAlgebraic ℚ (nonZeroDivisors ℤ)

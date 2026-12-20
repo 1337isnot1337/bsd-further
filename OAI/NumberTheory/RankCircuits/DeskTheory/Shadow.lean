@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Tag
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 @[expose] public section
 noncomputable section
@@ -26,8 +25,7 @@ variable {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
 omit [NumberField K] in
 lemma eval_le_one (v : FinEmb K p) (j : ℤ) (x : Over K (W p A)) :
     ‖W.branchEval v j x‖ ≤ 1 := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul x y =>
     rw [W.branchEval_tmul, Algebra.algebraMap_eq_smul_one]
     exact (norm_mul_le ..).trans (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (W.norm_ghost_le _ _) (norm_nonneg _)

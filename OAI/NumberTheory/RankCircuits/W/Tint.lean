@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Quiet
 public import OAI.NumberTheory.RankCircuits.Over.Embeddings
 public import OAI.NumberTheory.RankCircuits.Place.Uniformizer
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 @[expose] public section
 
@@ -176,8 +176,7 @@ lemma dvd_residue (b : 𝓞 K) : I ϖ ∣ I (b ^ p.val ^ padF K p - b) := by
 
 lemma dvd_shift (x : T) :
     I ϖ ∣ x ^ p.val ^ padF K p - Over.map (Tint.shift (padF K p)) x := by
-  induction x using TensorProduct.inductionWithZero with
-  | zero => simp [p.prop.ne_zero]
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy =>
     obtain ⟨z,e⟩ := exists_add_pow_prime_pow_eq p.prop x y (padF K p)
     rw [e,map_add,add_sub_right_comm,add_sub_add_comm]

@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Defs
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 /-!
 # Elementary division tower API
@@ -96,8 +95,7 @@ lemma kunneth_induction (hW : W.Width I) (hV : V.Width J) (h : Disjoint I J)
     obtain ⟨z,hz⟩ := e.surjective ⟨x,hx⟩
     simpa only [hz] using this z
   intro z
-  induction z using TensorProduct.inductionWithZero with
-  | zero => simpa using mul 0 0 (zero_mem _) (zero_mem _)
+  induction z using TensorProduct.inductionOn with
   | tmul s t => simpa [e] using mul s t s.property t.property
   | add a b ha hb => simpa using add _ _ _ _ ha hb
 

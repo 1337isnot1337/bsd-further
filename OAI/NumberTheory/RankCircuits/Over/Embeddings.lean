@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Over
 public import Mathlib.NumberTheory.NumberField.Discriminant.Defs
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 public section
 
@@ -35,8 +35,7 @@ lemma coord_zero_of_colors (f : R →+* S) (v : K →+* S) (x : Over K R)
   suffices ∀ y, f (coord (RingOfIntegers.basis K) i y) =
       ∑ σ, atColor f v σ y * v (σ d) by simp [this, hx]
   intro y
-  induction y using TensorProduct.inductionWithZero with
-  | zero => simp
+  induction y using TensorProduct.inductionOn with
   | add _ _ h g => simp [h,g, add_mul, Finset.sum_add_distrib]
   | tmul a b =>
     have h := (integralBasis K).traceDual.traceDual_repr_apply
