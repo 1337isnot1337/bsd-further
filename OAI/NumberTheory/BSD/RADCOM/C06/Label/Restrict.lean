@@ -179,22 +179,6 @@ variable [C.Coker]
 lemma Stable.proj (h : L.Stable U) : L.Intertwines (L.quot U) (X.proj U) :=
   Stable.push (by rwa [Ob.ker_proj h.le_full]) (by wt) (by wt)
 
-lemma proj_quot (h : L.Stable U) (s) :
-    (L.quot U).proj s = (L.proj s).quotMap U U := by
-  apply (X.epi_proj U).cancel (by wt) (by wt)
-  rw [← h.proj.comm]
-  simpa only [src_proj,tgt_proj] using (Arr.quotMap_proj (h.map_le s)).symm
-
-lemma cut_quot (h : L.Stable U) (s) :
-    (L.quot U).cut s = (X.proj U).map (L.cut s) :=
-  (h.proj.map_cut_epi (by wt) s).symm
-
-lemma law_quot_le (h : L.Stable U) : (L.quot U).law ≤ L.law := h.proj.law_ge (by wt)
-
-lemma map_quot [Nonempty β] (h : L.Stable U) {k : α → β} (hk : Measurable k) :
-    (L.quot U).map k = (L.map k).quot U :=
-  ((h.proj.map hk).push_eq (by wt)).symm
-
 lemma Intertwines.quot (h : L.Intertwines M f)
     (hU : L.Stable U) (hV : M.Stable V) (huv : f.map U ≤ V) :
     (L.quot U).Intertwines (M.quot V) (f.quotMap U V) := by
@@ -207,11 +191,6 @@ lemma Intertwines.quot (h : L.Intertwines M f)
 
 end Quot
 
-lemma law_sub_add_quot [C.Reg] [C.Coker] (h : L.Stable U) :
-    (L.sub U).law + (L.quot U).law = L.law :=
-  (h.incl.law_add h.proj (by wt) (by wt)
-    (by rw [Ob.im_incl h.le_full, Ob.ker_proj h.le_full])).symm
-
 section Cell
 variable [C.Ab]
 
@@ -219,24 +198,10 @@ lemma Stable.cls (hV : L.Stable V) (hU : L.Stable U) :
     (L.sub V).Intertwines (L.cell U V) (X.cls U V) :=
   (hV.incl.comap_stable hU).proj
 
-lemma law_sub_add_cell (hU : L.Stable U) (hV : L.Stable V) (hle : U ≤ V) :
-    (L.sub U).law + (L.cell U V).law = (L.sub V).law := by
-  have e : X.id.map U = U := by rw [Ob.map_id, inf_of_le_left hU.le_full]
-  have m := e.le.trans hle
-  refine ((L.intertwines_id.sub hU hV m).law_add (hV.cls hU)
-    (Arr.Mono.subMap (by wt) m) (by wt) ?_).symm
-  rw [Arr.im_subMap m, e, Ob.ker_cls]
-  rfl
-
 lemma cut_cell (hU : L.Stable U) (hV : L.Stable V) (s) :
     (L.cell U V).cut s = (X.cls U V).map ((X.incl V).comap (L.cut s)) := by
   rw [← (hV.cls hU).map_cut_epi (by wt), cut_sub hV]
 
-lemma map_cell [Nonempty β] (hU : L.Stable U) (hV : L.Stable V)
-    {k : α → β} (hk : Measurable k) :
-    (L.cell U V).map k = (L.map k).cell U V := by
-  exact (map_quot (hV.incl.comap_stable hU) hk).trans
-    (congrArg (fun J ↦ Label.quot J _) (map_sub hV hk))
 end Cell
 
 section Commutes
