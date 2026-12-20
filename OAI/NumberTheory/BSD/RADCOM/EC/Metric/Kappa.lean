@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Sector
 public import OAI.NumberTheory.BSD.RADCOM.Prime
 import OAI.NumberTheory.RankCircuits.Place.Basic
@@ -247,6 +248,55 @@ theorem integral_le_one (v : AV K (some p)) {x : K} (h : IsIntegral ℤ x) :
   obtain ⟨σ,hσ⟩ := v.isEmb
   rw [hσ]
   exact OAI.NumberTheory.RankCircuits.finEmb_norm_le_one σ ⟨x,h⟩
+
+private theorem frequency (v : AV K r) (m : ℕ) :
+    ∃ n : ℕ, m < n ∧ v.abs n = archLoss r n := by
+  cases r with
+  | none => exact ⟨_, Nat.lt_succ_self _, by rw [v.nat_none, archLoss_none]⟩
+  | some p =>
+    obtain ⟨n, hn, hp⟩ := Nat.exists_infinite_primes (max m p.val + 1)
+    exact ⟨n, by omega, by
+      rw [archLoss_some, v.nat_unit, Nat.prime_dvd_prime_iff_eq p.prop hp]
+      omega⟩
+
+/-- Extract a coefficient by averaging over a sufficiently large group of roots
+of unity. At a finite place we choose the order coprime to its residue characteristic. -/
+theorem cauchy [CharZero K] [IsAlgClosed K] {ι : Type*} (v : AV K r) (s : Finset ι) (p : ι → ℕ) (c : ι → K)
+    (inj : Set.InjOn p s) (x : K) {A : ℝ}
+    (h : ∀ z, v.abs z = v.abs x → v.abs (∑ i ∈ s, c i * z^p i) ≤ A)
+    {i} (hi : i ∈ s) :
+    v.abs (c i * x^p i) ≤ A := by
+  obtain ⟨n,l,r⟩ := frequency v (s.sup p)
+  have pos : 0 < n := by omega
+  have sm {j} (hj : j ∈ s) : p j < n := lt_of_le_of_lt (Finset.le_sup (f := p) hj) l
+  have : NeZero n := ⟨pos.ne'⟩
+  obtain ⟨ζ,hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot K n
+  have vζ : v.abs ζ = 1 := by
+    rw [← pow_left_inj₀ (v.abs.nonneg _) zero_le_one pos.ne', ← map_pow, hζ.pow_eq_one,
+      map_one, one_pow]
+  let F (k : ℕ) := ∑ j ∈ s, c j * x ^ p j * (ζ ^ p j / ζ ^ p i) ^ k
+  have sum : ∑ k ∈ Finset.range n, F k = c i * x ^ p i * n := by
+    have nz : ζ ^ p i ≠ 0 := pow_ne_zero _ (by rintro rfl; simp at vζ)
+    unfold F
+    rw [Finset.sum_comm]
+    simp_rw [←Finset.mul_sum]
+    rw [Finset.sum_eq_single_of_mem i hi]
+    · simp [div_self nz]
+    · intro j hj ne
+      have u : ζ ^ p j / ζ ^ p i ≠ 1 := mt (div_eq_one_iff_eq nz).mp
+        (mt (hζ.pow_inj (sm hj) (sm hi)) (mt (inj hj hi) ne))
+      rw [geom_sum_eq u, div_pow, pow_right_comm ζ _ n,pow_right_comm ζ (p i) n,
+        hζ.pow_eq_one]
+      simp
+  have b (k : ℕ) : v.abs (F k) ≤ A := by
+    have a : F k = (∑ j ∈ s, c j * (x*ζ^k)^p j) / (ζ ^ p i)^k := by
+      rw [Finset.sum_div]
+      exact Finset.sum_congr rfl (fun j _ ↦ by rw [div_pow,mul_pow,pow_right_comm ζ k]; ring)
+    rw [a,map_div₀,map_pow,map_pow,vζ,one_pow,one_pow,div_one]
+    exact h _ (by simp [vζ])
+  have ub := v.sum_le (Finset.range n) ((v.abs.nonneg _).trans (b 0)) (fun k _ ↦ b k)
+  rw [sum,map_mul,r,Finset.card_range,mul_comm] at ub
+  exact le_of_mul_le_mul_left ub (archLoss_pos _ (by positivity))
 
 variable [NumberField K]
 

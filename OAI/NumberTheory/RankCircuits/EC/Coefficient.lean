@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import Mathlib.RingTheory.RootsOfUnity.Complex
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Kappa
 public import OAI.NumberTheory.RankCircuits.EC.DiskMax
 public import OAI.NumberTheory.RankCircuits.EC.Weierstrass
 
@@ -17,48 +18,15 @@ namespace OAI.NumberTheory.RankCircuits.EC
 
 namespace World
 
-lemma exists_count (w : World) (m : ℕ) : ∃ n : ℕ, m < n ∧ w.v (n:ℂ) = w.loss n := by
-  cases w with
-  | inf => exact ⟨_,m.lt_succ_self,by mist only⟩
-  | @fin p e =>
-    obtain ⟨q,l,qpr⟩ := Nat.exists_infinite_primes (max (m+1) (p.val+1))
-    exact ⟨q,by omega,(v_nat_unit ..).mpr
-      (mt (Nat.prime_dvd_prime_iff_eq p.prop qpr).mp (by omega))⟩
-
+open OAI.NumberTheory.BSD.RADCOM in
 lemma cauchy (w : World) {ι : Type*} (s : Finset ι) (p : ι → ℕ) (c : ι → ℂ)
     (inj : Set.InjOn p s) (x : ℂ) {A : ℝ}
     (h : ∀ z, w.v z = w.v x → w.v (∑ i ∈ s, c i * z^p i) ≤ A)
     {i} (hi : i ∈ s) :
     w.v (c i * x^p i) ≤ A := by
-  obtain ⟨n,l,r⟩ := w.exists_count (s.sup p)
-  have pos : 0 < n := by omega
-  have sm {j} (hj : j ∈ s) : p j < n := lt_of_le_of_lt (Finset.le_sup (f := p) hj) l
-  obtain ⟨ζ,hζ⟩ : ∃ ζ : ℂ, IsPrimitiveRoot ζ n := ⟨_,Complex.isPrimitiveRoot_exp _ pos.ne'⟩
-  have vζ := w.v_of_pow pos hζ.pow_eq_one
-
-  let F (k : ℕ) := ∑ j ∈ s, c j * x ^ p j * (ζ ^ p j / ζ ^ p i) ^ k
-  have sum : ∑ k ∈ Finset.range n, F k = c i * x ^ p i * n := by
-    have nz : ζ ^ p i ≠ 0 := pow_ne_zero _ (by mist +canonProp only [vζ])
-    unfold F
-    rw [Finset.sum_comm]
-    simp_rw [←Finset.mul_sum]
-    rw [Finset.sum_eq_single_of_mem i hi]
-    · simp [div_self nz]
-    · intro j hj ne
-      have u : ζ ^ p j / ζ ^ p i ≠ 1 := mt (div_eq_one_iff_eq nz).mp
-        (mt (hζ.pow_inj (sm hj) (sm hi)) (mt (inj hj hi) ne))
-      rw [geom_sum_eq u, div_pow, pow_right_comm ζ _ n,pow_right_comm ζ (p i) n,
-        hζ.pow_eq_one]
-      simp
-  have b (k : ℕ) : w.v (F k) ≤ A := by
-    have a : F k = (∑ j ∈ s, c j * (x*ζ^k)^p j) / (ζ ^ p i)^k := by
-      rw [Finset.sum_div]
-      exact Finset.sum_congr rfl (fun j _ ↦ by rw [div_pow,mul_pow,pow_right_comm ζ k]; ring)
-    rw [a,map_div₀,map_pow,map_pow,vζ,one_pow,one_pow,div_one]
-    exact h _ (by simp [vζ])
-  have ub := w.v_sum (Finset.range n) F ((w.v.nonneg _).trans (b 0)) (fun k _ ↦ b k)
-  rw [sum,map_mul,r,Finset.card_range,mul_comm] at ub
-  exact le_of_mul_le_mul_left ub (by mist only [pos])
+  cases w with
+  | inf g => exact (Emb.av (r := none) g.toRingHom).cauchy s p c inj x h hi
+  | @fin q e => exact (Emb.av (r := some q) e.toRingHom).cauchy s p c inj x h hi
 
 end World
 
