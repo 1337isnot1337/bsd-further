@@ -15,6 +15,7 @@ The first draft of a calculation may use different notation from its review. A l
 - [Twist averages and field tests](#twist-averages-and-field-tests)
 - [Quadratic towers and explicit descents](#quadratic-towers-and-explicit-descents)
 - [Descent at three and the rank-four comparison](#descent-at-three-and-the-rank-four-comparison)
+- [Selmer bounds and cyclic fields](#selmer-bounds-and-cyclic-fields)
 - [Heegner points and determinants](#heegner-points-and-determinants)
 - [Spectral arguments and heights](#spectral-arguments-and-heights)
 - [Lattices and torsors](#lattices-and-torsors)
@@ -204,6 +205,20 @@ The first draft of a calculation may use different notation from its review. A l
 - [Trivial three-primary Sha on the rational rank-two base](notes/cassels-base-three.md)
 - [The real leading coefficient on the rank-two companion](notes/cassels-companion-analytic.md)
 - [Rank four, an unramified quadratic twist and two different sources of the same Selmer classes](notes/cassels-four.md)
+
+## Selmer bounds and cyclic fields
+
+- [Testing a rank-two Selmer group with a single auxiliary prime](notes/prime-selmer.md)
+- [Unramified local corrections for the character bound](notes/prime-selmer-local.md)
+- [One coefficient for a whole cyclic extension](notes/prime-selmer-fields.md)
+- [Eleven cyclic fields with the same rank-two comparison](notes/prime-selmer-exact.md)
+- [Relative leading terms in the real cyclotomic tower at three](notes/cassels-cyclotomic.md)
+- [Elementary divisors and restriction in the companion tower](notes/cassels-cyclotomic-groups.md)
+- [A relative three-part calculation in a tower of rank six](notes/cassels-cyclotomic-four.md)
+- [A rank jump at conductor nine and one twisted derivative](notes/cassels-cyclotomic-cubic.md)
+- [Two-descent at every real cyclotomic layer](notes/cassels-cyclotomic-two.md)
+- [The full relative formula at the first real cubic layer](notes/cassels-cyclotomic-exact.md)
+- [The degree-nine field and a rank-zero cubic with all primary orders](notes/cassels-cyclotomic-odd.md)
 
 ## Heegner points and determinants
 

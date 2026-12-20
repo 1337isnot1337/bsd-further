@@ -160,7 +160,7 @@ in table order. These conclusions use the bounds for all odd primes, without a s
 
 At every odd prime restriction and the sum of the two twist maps give the direct sum of the two rational groups on passing to $`K`$, since the two compositions with the dual maps are multiplication by two. At two the base group vanishes and the field groups have been computed separately. This proves (2). For $`D=15121`$ it also supplies the hypothesis $`\dim_{\mathbb F_3}\mathrm{Ш}(A)[3]=2`$ of [`cassels-incidence.md`](cassels-incidence.md) §3, independently of bounds on either octic class group.
 
-The elementary finite data can be checked by running `python3 -B [`three-bound-check.py`](../checks/three-bound-check.py). Pass the output file of the period path program as an optional argument to check the three inputs against it. The script checks finite residue and factor calculations. It cannot certify the cohomological comparisons, the period proof or the descent arguments.
+The elementary finite data can be checked by running [`python3 -B three-bound-check.py`](../checks/three-bound-check.py). Pass the output file of the period path program as an optional argument to check the three inputs against it. The script checks finite residue and factor calculations. It cannot certify the cohomological comparisons, the period proof or the descent arguments.
 
 ## 5. The unramified quadratic step above a field of rank four
 

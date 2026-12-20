@@ -111,6 +111,55 @@ The [imaginary period program](companion-three.cc) checks 13,824 intervals, the 
 
 The [real calculation](../notes/cassels-companion-analytic.md) gives separate commands for the point lattice, the prime traces and the second derivative. The intermediate prime file has 3,113,842 lines and takes about 42 MiB. Its expected SHA-256 digest is in that note.
 
+## Auxiliary primes and cyclic extensions
+
+Run from this directory. The [finite field examples](prime-selmer-fields.py) need only Python 3, the neighboring [checker](prime-selmer.py) and the [period table](cassels-period-table.txt). They use backward paths, exact determinants and arithmetic in the 29th cyclotomic field. The last line gives unit rank 7 and descent rank 18.
+
+```bash
+set -e
+python3 -B prime-selmer-fields.py
+build=$(mktemp -d)
+g++ -std=c++20 -O3 -Wall -Wextra prime-selmer.cc -o "$build/prime"
+"$build/prime" 500 > "$build/start.csv"
+python3 -B prime-selmer.py --limit 500 --sample 500 "$build/start.csv"
+```
+
+The [complete table](prime-selmer.csv) contains 9,591 rows and has SHA-256 `2a1191d13ae89da885923d4713dd42538211128c1947508964e73b3f79976288`. The short check below uses cypari2 for all traces and recomputes every symbol sum through 500 with a different path algorithm. Omit `--pari` to run the remaining checks with the standard library.
+
+```bash
+sha256sum prime-selmer.csv
+python3 -B prime-selmer.py --pari --sample 500
+```
+
+For the complete search use the executable from the first block. It evaluates 2,978,661,915 paths, counting each pair of opposite numerators once. The executable also accepts two bounds for a subrange.
+
+```bash
+"$build/prime" 100000 > "$build/full.csv"
+cmp prime-selmer.csv "$build/full.csv"
+```
+
+For the real cyclotomic tower, the C++ programs include [the conductor-27 calculation](companion-three.cc). Use FLINT with Arb, GMP, MPFR and PARI/GP for the separate point computation. The two determinant scripts check finite data and evaluate the proposed growth identities through layer 100.
+
+```bash
+set -e
+build=$(mktemp -d)
+for suffix in '' -four -cubic
+do
+    g++ -std=c++20 -O3 -Wall -Wextra "cassels-cyclotomic$suffix.cc" \
+        -o "$build/levels$suffix" -lflint -lgmp -lmpfr
+    "$build/levels$suffix" > "$build/output$suffix"
+done
+python3 -B cassels-cyclotomic.py "$build/output"
+python3 -B cassels-cyclotomic-groups.py "$build/output"
+python3 -B cassels-cyclotomic-four.py "$build/output-four"
+python3 -B cassels-cyclotomic-cubic.py
+python3 -B cassels-cyclotomic-two.py
+gp -fq cassels-cyclotomic-cubic.gp
+cat "$build/output-cubic"
+```
+
+The [cubic calculation](../notes/cassels-cyclotomic-cubic.md) checks a normalized interval for the twist by −3. The interval does not certify exact equality. The [all-layer claim](../notes/cassels-cyclotomic-four.md) requires the separate integral proof.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.
