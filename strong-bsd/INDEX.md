@@ -6,6 +6,7 @@ The first draft of a calculation may use different notation from its review. A l
 
 - [Overview and normalization](#overview-and-normalization)
 - [Two pencils and three residues](#two-pencils-and-three-residues)
+- [Counting points and quadratic phases](#counting-points-and-quadratic-phases)
 - [Angular measures and quadratic characters](#angular-measures-and-quadratic-characters)
 - [Point lattices over multiquadratic fields](#point-lattices-over-multiquadratic-fields)
 - [Functional equations and reflections](#functional-equations-and-reflections)
@@ -64,6 +65,22 @@ The first draft of a calculation may use different notation from its review. A l
 - [Incidence over splitting fields and a Gaussian ratio for arbitrary-period torsors](notes/incidence-tower.md)
 - [Continuing the simultaneous series and comparing two polar families](notes/joint-continuation.md)
 - [Adelic translations and the phase of the finite Selmer transform](notes/adelic-translations.md)
+
+## Counting points and quadratic phases
+
+- [Two sums on the affine cone of a rank-two elliptic curve](notes/circle.md)
+- [Slopes on the quadratic cone and the second moment at growing levels](notes/circle-local.md)
+- [One angular measure at every place and a transition at a moving prime](notes/circle-real.md)
+- [A weighted slope sieve and the two collective transitions](notes/circle-sieve.md)
+- [An exact square test from the complete angular sums](notes/circle-density.md)
+- [Two rational point terms in one sum over integral slopes](notes/circle-intercept.md)
+- [Reciprocity for the nonzero frequencies at the square-root scale](notes/circle-midpoint.md)
+- [The finite angular spectrum up to the midpoint](notes/spectrum-interval.md)
+- [A uniform prime cutoff for the positive angular eigenfunctions](notes/spectrum-cutoff.md)
+- [Exact positive square tests and their normalization](notes/spectrum-square.md)
+- [Exponential growth of the total variation of the angular sums](notes/spectrum-variation.md)
+- [Positive reduction probabilities and the real coefficient in rank two](notes/kernel-volume.md)
+- [An unweighted count of rational coordinates and real modular lifts](notes/flag-volume.md)
 
 ## Angular measures and quadratic characters
 
