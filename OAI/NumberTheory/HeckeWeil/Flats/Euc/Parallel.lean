@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import Mathlib.Analysis.Normed.Affine.AddTorsor
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Cube
 
 set_option autoImplicit false
