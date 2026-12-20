@@ -30,6 +30,7 @@ variable {ι : Type} {ν : ι → ℝ} (S : Sys s ν)
 lemma lattice (G : Geo s) : LatticeResults G where
   val_box := ENProof.val_box
   box_le_box := ENProof.box_le_box
+  fresh := ENProof.fresh
 
 lemma sysResults : S.Results where
   arithmetic A := arithmetic S A
