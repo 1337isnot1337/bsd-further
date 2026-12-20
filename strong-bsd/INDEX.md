@@ -8,6 +8,7 @@ The first draft of a calculation may use different notation from its review. A l
 - [Two pencils and three residues](#two-pencils-and-three-residues)
 - [Counting points and quadratic phases](#counting-points-and-quadratic-phases)
 - [Angular measures and quadratic characters](#angular-measures-and-quadratic-characters)
+- [Plane cubic congruences](#plane-cubic-congruences)
 - [Point lattices over multiquadratic fields](#point-lattices-over-multiquadratic-fields)
 - [Functional equations and reflections](#functional-equations-and-reflections)
 - [Finite comparisons and rational lifts](#finite-comparisons-and-rational-lifts)
@@ -100,6 +101,15 @@ The first draft of a calculation may use different notation from its review. A l
 - [A central polynomial and a moving shift on restricted prime pairs](notes/incidence-character-central.md)
 - [A centered rank-zero numerator against a reciprocal approaching the center](notes/incidence-character-cancellation.md)
 - [Recovering the central Taylor series from relative arithmetic masses](notes/incidence-character-derivative.md)
+
+## Plane cubic congruences
+
+- [A common double pole for the plane cubic and all of its rational lines](notes/incidence-character-lines.md)
+- [A finite test with split lines on one side and no point of the cubic on the other](notes/incidence-character-lines-finite.md)
+- [A divisor sum for the rank-two normalization](notes/incidence-character-divisibility.md)
+- [A ratio of two rational congruence counts in every rank](notes/incidence-character-geometric.md)
+- [Removing the zero hypothesis by inverting one congruence count](notes/incidence-character-reciprocal.md)
+- [A single-prime discrepancy for the rational regulator](notes/incidence-character-single-prime.md)
 
 ## Point lattices over multiquadratic fields
 
