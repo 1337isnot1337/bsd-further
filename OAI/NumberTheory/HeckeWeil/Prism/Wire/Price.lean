@@ -130,18 +130,6 @@ def ready (t : ℝ) := 0 < -t
 
 variable (x : Plane)
 
-private lemma bose_eq : bose = Momentum.ν Site 1 := by
-  have : SFinite bose := by unfold bose; infer_instance
-  apply Bose.momentum_of_hinge one_pos
-  constructor
-  · rw [ae_iff]
-    apply withDensity_absolutelyContinuous
-    simp
-  intro u a ha
-  simp_rw [max_comm (0 : ℝ), ← posPart_def]
-  refine ⟨integrable_hinge _ ha, ?_⟩
-  rw [bose_hinge _ ha, Bose.hingeCost, div_one, neg_div]
-
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 
 private def single (J t : ℝ) : Feat ℚ where
@@ -192,7 +180,6 @@ private lemma model_quote (J : ℝ) {t : ℝ} (ht : ready t) :
     let : DecidableEq Site := Classical.typeDecidableEq _
     exact width_pair a b
   have h := (Bose.thermal_formula Q id hdist hg one_pos).2
-  rw [← bose_eq] at h
   have hc := Bose.coe_thermal Q hg id one_pos
   rw [h] at hc
   have hid : Bose.billPair (id : Site → Site) 1 = id := by

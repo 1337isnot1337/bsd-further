@@ -31,7 +31,7 @@ lemma measurableSet_cut : MeasurableSet v.cut :=
 lemma focal_ne : ∀ᵐ z ∂bose, v.focal z ≠ 0 := by
   rw [ae_iff]
   simp only [not_not, ne_eq]
-  apply withDensity_absolutelyContinuous
+  apply OAI.NumberTheory.RankCircuits.Momentum.ac_ν Site 1
   rw [volume_site, Measure.map_apply (by fun_prop)
       (measurableSet_eq_fun v.continuous_focal.measurable measurable_const)]
   refine measure_mono_null (t := {-v.δ} ×ˢ Set.univ) ?_ (by simp)
