@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Algebra
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.PreFun
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Defs
+import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Localization
 
 /-!
@@ -41,14 +42,15 @@ object families to bounded object families. -/
     ob_congr _ h := UP.ob_congr (h.mono fun _ => congrArg _)
     arr_congr _ h := UP.arr_congr (h.mono fun _ => congrArg _)
     arr_on _ := UP.arr_on (.of_forall fun _ => ⟨Map.src_arr .., Map.tgt_arr ..⟩)
-    arr_id hx :=
-      (UP.arr_congr (.of_forall fun i => (F i).arr_id' _ (Map.Total.all (F := F i) _))).trans (UP.arr_id (fits hx))
+    arr_id hx := by
+      simp only [Map.arr_idT]
+      exact UP.arr_id (fits hx)
     arr_add hf hg h := by
       rw [← UP.arr_add (fitArr hf) (fitArr hg)]
-      exact UP.arr_congr (h.mono fun i p => (F i).arr_add' _ _ p (Map.Total.all (F := F i) _) (Map.Total.all (F := F i) _))
+      exact UP.arr_congr (h.mono fun i => (F i).arr_addT)
     arr_comp hg hf h := by
       rw [← UP.arr_comp (fitArr hg) (fitArr hf)]
-      exact UP.arr_congr (h.mono fun i p => (F i).arr_comp' _ _ p (Map.Total.all (F := F i) _) (Map.Total.all (F := F i) _) (Map.Total.all (F := F i) _)) }
+      exact UP.arr_congr (h.mono fun i => (F i).arr_compT) }
 end
 
 /-! ## Denominators -/
