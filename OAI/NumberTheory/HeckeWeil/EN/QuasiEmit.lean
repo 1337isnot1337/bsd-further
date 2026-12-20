@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.EN.PromoteBasic
+public import OAI.NumberTheory.HeckeWeil.EN.EmLaws
 public import OAI.NumberTheory.HeckeWeil.EN.Tiny
 
 @[expose] public section
