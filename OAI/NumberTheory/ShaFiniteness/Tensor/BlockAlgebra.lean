@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-import OAI.NumberTheory.ShaFiniteness.Flags.LayeredEq
+import OAI.NumberTheory.ShaFiniteness.Flags.Layered
 public import OAI.NumberTheory.ShaFiniteness.Tensor.Block
 
 @[expose] public section
@@ -9,6 +10,18 @@ noncomputable section
 namespace OAI.NumberTheory.ShaFiniteness
 
 open OAI.NumberTheory.HeckeWeil.AR MeasureTheory
+
+private lemma pair_eq_prod {X : Type*} [Flags X] (hr : rate X = 1) (x y : X)
+    (h : ∀ t, pair (ind (cut x t)) y = len (cut x t) * len y) :
+    pair x y = len x * len y := by
+  have hf : Layered (fun z : X => pair z y) := Layered.pair_left y
+  have hg : Layered (fun z : X => len y * len z) := Layered.len.const_mul (len y)
+  have ht : pair (ind (⊤ : Obj X)) y = len y * len (ind (⊤ : Obj X)) := by
+    simp [ind_top, pair_comm _ y, pair_anchor, len_anchor, hr]
+  rw [mul_comm]
+  exact le_antisymm
+    (hf.le hg ht x fun t => by simpa only [len_ind, mul_comm] using (h t).le)
+    (hg.le hf ht.symm x fun t => by simpa only [len_ind, mul_comm] using (h t).ge)
 
 namespace BlockSystem
 
@@ -21,8 +34,11 @@ lemma normalized : rate (F L) = 1 := (rate_F L).trans S.total_eq
 variable {A B : Set ℕ} {x x' y y' : F L}
 
 lemma pair_eq (h : Disjoint A B) (hx : S.On A x) (hy : S.On B y) :
-    pair x y = len x * len y :=
-  pair_eq_prod₂ S.normalized x y fun _ _ => S.indep h (hx _) (hy _)
+    pair x y = len x * len y := by
+  refine pair_eq_prod S.normalized x y fun s => ?_
+  rw [pair_comm, mul_comm, ← len_ind]
+  exact pair_eq_prod S.normalized _ _ fun t => by
+    rw [pair_ind, len_ind, inf_comm, S.indep h (hx s) (hy t), mul_comm]
 
 lemma rotates (h : Disjoint A B) (hx : S.On A x) (hx' : S.On A x') (hy : S.On B y) :
     Rotates x x' y := by

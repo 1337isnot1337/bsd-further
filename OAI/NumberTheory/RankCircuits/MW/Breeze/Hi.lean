@@ -1,9 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
 public import OAI.NumberTheory.RankCircuits.MW.Breeze.Unit
 public import OAI.NumberTheory.RankCircuits.Freeze.Turntable
-public import OAI.NumberTheory.RankCircuits.MW.Breeze.Notice
 
 @[expose] public section
 noncomputable section
