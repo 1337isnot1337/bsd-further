@@ -55,6 +55,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Zeta from the trivial character, 560dea43 | 14,069 | 1,933,130 | 73,965,630 | 155,838 (7.46%) |
 | Principal minors by EpsilonPhoenix, f100a96c | 14,068 | 1,932,842 | 73,954,881 | 156,126 (7.47%) |
 | One Gaussian tower by aggie7375, 5ad815f8 | 14,061 | 1,931,800 | 73,915,890 | 157,168 (7.52%) |
+| Summing a relation by EpsilonPhoenix, 71c56ad3 | 14,061 | 1,931,797 | 73,915,839 | 157,171 (7.52%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -128,6 +129,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The trivial character gives the zeta moment from the existing ideal sum. Two modules of independent Euler product machinery disappear. Lean checked the twelve retained changed modules and five callers, including Poisson and Xi, with cached dependencies.
 * In [PR #10](https://github.com/1337isnot1337/bsd-further/pull/10), [EpsilonPhoenix](https://github.com/EpsilonPhoenix) derived the principal minor formula directly from two Mathlib determinant identities. The separate Compound module is gone. We compiled Fermion and checked the axioms of its 22 public theorems. The contributor also built Energy and Wick.
 * [PR #9](https://github.com/1337isnot1337/bsd-further/pull/9) by [aggie7375](https://github.com/aggie7375) removed seven modules. The admissible tower already provides the two factors needed for each flip. The contributor rebuilt Gaussian.Focus and reported only the three permitted axioms for Dup.factor, Gaussian.upgrade and Focus.api. The merged import graph passed our checks.
+* In [PR #11](https://github.com/1337isnot1337/bsd-further/pull/11), [EpsilonPhoenix](https://github.com/EpsilonPhoenix) used the membership proofs in Finset.attach to apply the Mathlib sum lemma directly. Lean checked SectionEval, and the axiom checks for sum and decompose passed.
 
 ## Reproduction
 
