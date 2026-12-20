@@ -18,6 +18,7 @@ The first draft of a calculation may use different notation from its review. A l
 - [Selmer bounds and cyclic fields](#selmer-bounds-and-cyclic-fields)
 - [Tame characters and determinants](#tame-characters-and-determinants)
 - [Heegner points and determinants](#heegner-points-and-determinants)
+- [CM traces over fields of degrees three, five and seven](#cm-traces-over-fields-of-degrees-three-five-and-seven)
 - [Spectral arguments and heights](#spectral-arguments-and-heights)
 - [Lattices and torsors](#lattices-and-torsors)
 - [Divisors and secants](#divisors-and-secants)
@@ -252,6 +253,15 @@ The first draft of a calculation may use different notation from its review. A l
 - [A real comparison on the conductor 1088 tower](notes/tower-real.md)
 - [The index of the CM traces, a positive inverse system and two Eisenstein residues](notes/projective-1088.md)
 - [An exact ordinary logarithm of the integral antiderivative](notes/ordinary-log-1088.md)
+
+## CM traces over fields of degrees three, five and seven
+
+- [A relative point index throughout finite ordinary and tame quotients](notes/mixed-index-1088.md)
+- [Norms, saturation and both signs in the conductor 11 tower](notes/signed-index-1088.md)
+- [The degree-five field at conductor 11 and a rank-three formula](notes/tame-quintic.md)
+- [An unramified cubic trace, the primary group at three, and a rank-two formula](notes/cubic-trace.md)
+- [The Hilbert class field of discriminant minus 151 and a rank-four formula](notes/septic-trace.md)
+- [The degree-35 compositum and an odd-primary index bound](notes/mixed-35.md)
 
 ## Spectral arguments and heights
 

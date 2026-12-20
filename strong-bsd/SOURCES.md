@@ -21,6 +21,10 @@ Numbering is local to each note. A link to a TeX source uses the line numbers of
 
 [Kazuya Kato, *p-adic Hodge theory and values of zeta functions of modular forms*, Astérisque 295 (2004), 117–290](https://www.numdam.org/article/AST_2004__295__117_0.pdf) is the source for the [odd-prime bound](notes/three-bound.md) and [conductor-27 test](notes/companion-three.md). The page numbers in the notes use the printed pagination. In particular see the period normalization on pp. 149 and 161, the dual exponential on pp. 187–188, the zeta map on p. 221, the integral inequality for the kernel of localization on p. 226, and duality and specialization on pp. 239–243. These applications of the article are research arguments subject to review.
 
+## Heegner trace formulas
+
+The split character identity uses [Cai, Shu and Tian, *Explicit Gross–Zagier and Waldspurger Formulae*, version 2](https://arxiv.org/pdf/1408.1733v2), Theorems 1.1 and 1.5, Special case 1. See also the [published article](https://doi.org/10.2140/ant.2014.8.2523). The [normalization calculation](notes/tame-quintic.md) specifies the unnormalized character sums and the conversion to the absolute Poincaré height. The [three field examples](1088.md#three-fields-and-two-twists) use this identity for their analytic comparisons. Checking the normalizations and the finite data leaves the descent arguments to be reviewed independently.
+
 ## Computational data
 
 The minimal models and points in [gens.txt](numerics/gens.txt) and [pair.txt](numerics/pair.txt) are selected records from [John Cremona’s ecdata table](https://raw.githubusercontent.com/JohnCremona/ecdata/master/allgens/allgens.00000-09999). The identifiers use Cremona’s labeling. The [numerical note](notes/numerics.md) distinguishes the input points from the height calculations and the [descent argument](notes/descent-radii.md).
