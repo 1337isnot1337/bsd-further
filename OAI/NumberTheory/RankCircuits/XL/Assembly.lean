@@ -13,7 +13,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Cross.FanProof
 public import OAI.NumberTheory.RankCircuits.XL.DL.Tempest
 public import OAI.NumberTheory.RankCircuits.XL.EC.Endgame
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Geometry
-public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Coda
 public import OAI.NumberTheory.RankCircuits.XL.GK.Exposure
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Fork
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Pale
@@ -55,7 +54,6 @@ scoped instance : Analytic.FiberAPI := Analytic.fiberAPI
 scoped instance : Analytic.Sparks := Analytic.sparks
 scoped instance : GK.Envelope := GK.envelope
 scoped instance (F : Type*) [Field F] : Silk.MicAPI F := Silk.micAPI F
-scoped instance : Fiber.Geometry := Fiber.geometry
 scoped instance : Fiber.Spec := Fiber.spec
 
 -- Arithmetic
