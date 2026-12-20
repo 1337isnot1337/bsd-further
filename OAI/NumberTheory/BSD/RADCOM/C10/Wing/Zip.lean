@@ -113,9 +113,6 @@ theorem zip_top (B : s.N.Ob) :
 theorem top_zip (A : s.N.Ob) :
     (⊤ : Term s P A).zip V = V.lamp A := by simp [zip]
 
-theorem zip_bot (B : s.N.Ob) :
-    U.zip (⊥ : Term s P B) = ⊥ := by simp [zip]
-
 theorem zip_cast {A' B' : s.N.Ob} (e : A = A') (g : B = B') :
     (U.cast e).zip (V.cast g) = (U.zip V).cast (by rw [e,g]) := by
   cases e; cases g; rfl

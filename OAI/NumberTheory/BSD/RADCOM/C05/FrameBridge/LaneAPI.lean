@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Lane
@@ -46,15 +47,6 @@ theorem read_pack_apply {w : ι → ℝ} (f : ι → ℝ) {i} (hi : 0 < w i) :
 
 theorem read_pack {w : ι → ℝ} (hw : ∀ i, 0 < w i) (f : ι → ℝ) :
     read w (pack w f) = f := funext fun i ↦ read_pack_apply f (hw i)
-
-theorem pack_eq {w : ι → ℝ} {f g : ι → ℝ} :
-    pack w f = pack w g ↔ ∀ i, 0 < w i → f i = g i := by
-  constructor
-  · intro h i hi
-    rw [← read_pack_apply f hi, ← read_pack_apply g hi, h]
-  · intro h
-    ext i
-    rw [pack_apply, pack_apply, h _ i.prop]
 
 variable [Fintype ι] {w : ι → ℝ}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Map
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Sheet
@@ -39,19 +40,6 @@ theorem ScaleOn.of_sup
   rw [sup hx hy] at hu
   linarith only [hu, hs.val (mem hx) (mem hy), scale hx, scale hy, scale hi,
     congrArg (k * ·) (hr.val hx hy)]
-
-theorem ScaleOn.of_inf
-    (hr : IsValOn a b r) (hs : IsStrictOn c d s) (lo : f a = c) (hi : f b = d)
-    (inf : ∀ ⦃x y⦄, x ∈ Icc a b → y ∈ Icc a b → f (x ⊓ y) = f x ⊓ f y)
-    (hk : 0 ≤ k) (scale : ∀ ⦃x⦄, x ∈ Icc a b → s (f x) - s c = k * (r x - r a)) :
-    ScaleOn a b r c d s f k := by
-  have h := ScaleOn.of_sup (f := fun x => OrderDual.toDual (f (OrderDual.ofDual x))) hr.dual hs.dual hi lo
-    (fun _ _ hx hy => inf ⟨hx.2,hx.1⟩ ⟨hy.2,hy.1⟩) hk (by
-      intro x hx
-      change -s (f x) - -s d = k * (-r x - -r b)
-      rw [← hi]
-      linarith only [scale (x := x) ⟨hx.2,hx.1⟩, scale (x := b) ⟨hr.le,le_rfl⟩])
-  exact ⟨h.toLatMapOn.dual, hk, @scale⟩
 
 end
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Residue
 public import OAI.NumberTheory.RankCircuits.EC.Good
@@ -110,9 +111,6 @@ lemma reduce_ne (P) : h.reduce e P ≠ 0 ↔ d P = 1 :=
 
 lemma reduce_zero (P) : h.reduce e P = 0 ↔ d P < 1 :=
   not_iff_not.mp ((h.reduce_ne e P).trans (by mist only))
-
-lemma reduce_eq (P Q) : h.reduce e P = h.reduce e Q ↔ d (P-Q) < 1 := by
-  rw [←reduce_zero h, map_sub, sub_eq_zero]
 
 lemma red_x {P} (hp : d P = 1) :
     Red e (E.T.x P) (h.fiber.x (h.reduce e P)) := ((h.exists_reduce e).choose_spec.2 P hp).1

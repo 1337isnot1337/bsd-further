@@ -43,10 +43,6 @@ theorem get_anchor (a : ℝ) (i) :
     get (anchor a : F (WProd L w)) i = anchor a :=
   (push_eval (w := w) (L := L) i).pushF_anchor _
 
-theorem get_clip (a b) (i) :
-    get (clip x a b) i = clip (get x i) a b :=
-  (push_eval i).pushF_clip x _ _
-
 theorem inCap_get_iff (a b) : InCap a b x ↔ ∀ i, InCap a b (get x i) := by
   unfold InCap
   rw [le_get_iff, le_get_iff x]
@@ -213,12 +209,5 @@ theorem basis_grOn : IsBasisLattice (c.grOn D) where
   top_mem i := hi i
   infClosed _ hu _ hv i := b.inf_mem (hu i) (hv i)
   supClosed _ hu _ hv i := b.sup_mem (hu i) (hv i)
-
-theorem grade_mem : Set.MapsTo c.grade D (c.grOn D) :=
-  fun _ hu i => b.sup_mem (lo i) (b.inf_mem (hi i) hu)
-
-theorem Refine.tr_mem {d : FChain L} (r : d.Refine c) :
-    Set.MapsTo r.tr (d.grOn D) (c.grOn D) :=
-  fun _ hu i => b.sup_mem (lo i) (b.inf_mem (hi i) (hu (r.parent i)))
 
 end OAI.NumberTheory.BSD.RADCOM.FChain

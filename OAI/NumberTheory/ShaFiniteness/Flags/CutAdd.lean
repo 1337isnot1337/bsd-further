@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
@@ -24,9 +25,6 @@ variable {X : Type*} [Flags X] {S : Set X}
 def MaxFlat.lattice [CutTheory X] (h : MaxFlat S) : CompleteSublattice (Obj X) :=
   .ofClosed {U | ind U ∈ S} h.patch.bot_mem h.patch.top_mem
     (fun {_ _} => h.patch.sup_mem) (fun {_ _} => h.patch.inf_mem) (h.closed.preimage continuous_ind)
-
-lemma MaxFlat.mem_lattice [CutTheory X] (h : MaxFlat S) {U : Obj X} :
-    U ∈ h.lattice ↔ ind U ∈ S := Iff.rfl
 
 namespace ScoreLaw
 

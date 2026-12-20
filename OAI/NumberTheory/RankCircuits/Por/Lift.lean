@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -92,10 +93,6 @@ lemma push_owe (A B : X.Flag) (t : G.R) :
 lemma push_tail (A B : X.Flag) (t : G.R) :
     (e.push A).tail (e.push B) t ≤ A.tail B t :=
   Pt.tail_le_of_owe_le _ _ _ _ _ fun _ _ => push_owe e ..
-
-lemma push_d (A B : X.Flag) :
-    (e.push A).d (e.push B) ≤ A.d B :=
-  Pt.d_le_of_owe_le _ _ _ _ (fun _ _ => push_owe e ..) (fun _ _ => push_owe e ..)
 
 lemma push_gentle (vol : X.volumeUnit ≼ Y.volumeUnit) : Gentle e.cutMap := by
   intro A B t

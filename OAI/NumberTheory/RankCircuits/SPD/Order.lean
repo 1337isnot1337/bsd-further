@@ -24,12 +24,6 @@ instance : PartialOrder (SPD n) where
 
 theorem le_iff_eval : p ≤ q ↔ ∀ x, p.eval x ≤ q.eval x := Iff.rfl
 
-theorem scale_mono {p q : SPD n} {s t : ℝ} (h : p ≤ q) (le : s ≤ t) :
-    p.scale s ≤ q.scale t := by
-  intro x
-  simpa only [eval_scale] using
-    mul_le_mul (Real.exp_le_exp.mpr le) (h x) (p.eval_nonneg _) (Real.exp_pos _).le
-
 end
 
 theorem pull_mono (g : GL n ℝ) {p q : SPD n} (h : p ≤ q) : p.pull g ≤ q.pull g := by

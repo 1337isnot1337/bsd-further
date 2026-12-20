@@ -43,13 +43,6 @@ lemma zone_clip {s : ℝ} (hs : s ≤ B.h) :
   refine and_congr_right (fun hz => ?_)
   rw [B.profile_of_mem hz, and_iff_left hs]
 
-lemma zone_sup (Q : Profile G) (s : ℝ) :
-    B.zone (P ⊔ Q) s = B.zone P s ∪ B.zone Q s := by
-  ext; simp [zone, and_or_left]
-
-lemma zone_mono {P Q : Profile G} (h : P ≤ Q) (s : ℝ) : B.zone P s ⊆ B.zone Q s :=
-  fun z hz => ⟨hz.1, hz.2.trans (h z)⟩
-
 /-- Layer at a level in a box. -/
 def layer (s : ℝ) : Profile G := Profile.step (B.zone P s) s
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Induction
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Sheet
@@ -98,9 +99,6 @@ public def label (h : CutData X ν u) : Label X.End α :=
 public lemma cut_label (hs : MeasurableSet s) : h.label.cut s = u s := by
   rw [cut, Label.proj, label, event_ofEvent hs]
   exact (h.proj hs).im
-
-public lemma law_label : h.label.law = ν := by
-  rw [label]; rfl
 
 end CutData
 

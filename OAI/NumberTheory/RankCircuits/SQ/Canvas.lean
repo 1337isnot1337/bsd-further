@@ -119,8 +119,6 @@ theorem height_shift (X) (m : z.G.Mod r) : k.height (X.shift r m) = k.height X :
   unfold height
   rw [k.globalSec.dg_shift X r m, k.globalSec_vol, mul_zero, add_zero]
 
-theorem height_zero : k.height 0 = 0 := by simp [height, Bundle.dg]
-
 theorem height_nonneg (X) : 0 ≤ k.height X := by
   refine div_nonneg (neg_nonneg.mpr ?_) (by rtrop only)
   layer t
@@ -153,8 +151,5 @@ theorem CleanFlag.mod_height (h : k.CleanFlag C X) : k.f.Mod (k.height X).val :=
   rw [X.lift_div (fun W => k.globalSec.d W) (z.G.res k.len)] at b
   unfold height Bundle.dg; rw [neg_div]
   rtrop only [b]
-
-theorem PaidFlag.mod_dg (h : k.PaidFlag s U) : k.f.Mod ((k.body s 0).dg U).val :=
-  h.fits.mod_lift (fun W => (k.body s 0).d W) (fun t => h.cut t)
 
 end OAI.NumberTheory.RankCircuits.SQ.Setup

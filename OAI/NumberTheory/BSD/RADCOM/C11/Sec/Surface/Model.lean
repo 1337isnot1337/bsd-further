@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Plane
@@ -121,8 +122,6 @@ omit [Fintype I]
 theorem deg_row (z) : (p.row z).deg = p.k + Fintype.card J := p.fee_hor
 
 theorem deg_column (s) : (p.column s).deg = p.k + ∑ j, (p.r j)^2 := p.fee_ver
-
-theorem deg_diagonal (b j) : (p.diagonal b j).deg = qval p.fee (p.dir j) := rfl
 
 end
 

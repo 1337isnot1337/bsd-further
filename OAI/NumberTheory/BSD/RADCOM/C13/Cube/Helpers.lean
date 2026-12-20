@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Panel
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Range
@@ -79,10 +80,6 @@ lemma add_diag_mem {u : HMat ℕ} (hu : u.Width {va}) :
     u + (marks p).diag a w ∈ A.dom := by
   rw [add_comm]
   exact h.core.mem (mixedDom.add_free (h.core.mixed (h.diag_mem ha hw)) h.core.disjoint hu)
-
-lemma slice_mem {u : HMat ℕ} (hu : u.Width {va}) :
-    u ∈ (A.slice {va} ((marks p).diag a w)).dom :=
-  ⟨hu,h.add_diag_mem ha hw hu⟩
 
 lemma add_diag_obj {u : HMat ℕ} (hu : u.Width {va}) :
     A.obj (u + (marks p).diag a w) =

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Band
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Plus
@@ -310,10 +311,6 @@ theorem pole_add (k : W.Rational A B q) :
 
 theorem sub (k : W.Rational A B q) : W.Rational A B (p - q) :=
   h.add k.neg
-
-theorem pole_sub (k : W.Rational A B q) :
-    W.pole A B (p - q) ≤ W.pole A B p + W.pole A B q :=
-  (h.pole_add k.neg).trans_eq (by rw [k.pole_neg])
 
 end Rational
 end OAI.NumberTheory.BSD.RADCOM.Coh

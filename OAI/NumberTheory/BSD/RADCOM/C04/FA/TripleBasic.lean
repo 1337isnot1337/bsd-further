@@ -74,10 +74,6 @@ lemma ρ_eq_zero_iff : p.ρ x = 0 ↔ ¬ (p.A x).PosDefOn p.axes := by
     HMat.detP_one, Nat.card_eq_fintype_card, Fintype.card_coe, axes_card]
   rw [mul_one, mul_inv, mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hR.ne'), mul_one]
 
-lemma live_zero : p.Live E 0 :=
-  ⟨.zero, by rw [← p.ρ_pos_iff, p.ρ_zero, inv_pos]; exact Nat.cast_pos.mpr p.Wpos,
-    by rw [w_zero]; exact Nat.cast_pos.mpr p.Wpos⟩
-
 lemma live_iff (hx : p.Index E x) :
     p.Live E x ↔ 0 < p.ρ x * max (p.w x) 0 := by
   rw [mul_pos_iff, or_iff_left_of_imp (fun h => ((p.ρ_nonneg x).not_gt h.1).elim), p.ρ_pos_iff]

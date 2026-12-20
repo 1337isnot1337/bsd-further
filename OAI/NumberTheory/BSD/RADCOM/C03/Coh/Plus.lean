@@ -103,17 +103,9 @@ theorem sat_map_inl (h : W.Reg A X) (b : W.Bundle B) :
       (A.inl B).map (W.sat A X) := by
   rw [← Ob.box_bot_right, h.sat_box b.reg_bot, b.sat_bot, Ob.box_bot_right]
 
-theorem comap_fst (h : W.Reg A X) (b : W.Bundle B) :
-    W.Reg (A ⊞ B) (((W.η.ob A).fst (W.η.ob B)).comap X) := by
-  rw [← Ob.box_full_right]; exact h.box b.reg_full
-
 theorem map_inr (h : W.Reg B X) (b : W.Bundle A) :
     W.Reg (A ⊞ B) (((W.η.ob A).inr (W.η.ob B)).map X) := by
   rw [← Ob.box_bot_left]; exact b.reg_bot.box h
-
-theorem comap_snd (h : W.Reg B X) (b : W.Bundle A) :
-    W.Reg (A ⊞ B) (((W.η.ob A).snd (W.η.ob B)).comap X) := by
-  rw [← Ob.box_full_left]; exact b.reg_full.box h
 
 end Reg
 

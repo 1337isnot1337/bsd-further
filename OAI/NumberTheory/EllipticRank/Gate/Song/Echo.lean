@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Song.Band
 public import OAI.NumberTheory.EllipticRank.Arrow.Lyric
@@ -33,11 +34,6 @@ def render (L : Lyric (t.S r)) (x y a b c d : F.Duet) : F.Track (Report (t.S r))
   let sd := d.fst - b.snd
   let out := x.map L.x + a.snd.map L.a + b.snd.map L.b + c.snd.map L.c + d.snd.map L.d
   ((sa.pair sb).pair (sc.pair sd)).pair (y + out)
-
-lemma render_eq (L : Lyric (t.S r)) (x y a b c d : F.Duet) (u i) :
-    (render L x y a b c d).sig u i =
-      L.matrix (Col.tuple (x.sig u i) (y.sig u i) (a.sig u i) (b.sig u i) (c.sig u i) (d.sig u i)) :=
-  rfl
 
 /-- True response using actual gate calls. -/
 def response (L : Lyric (t.S r)) (a b c d : t.stock.Table) (x : F.Duet) : F.Duet :=

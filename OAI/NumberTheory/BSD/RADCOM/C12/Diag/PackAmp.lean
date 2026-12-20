@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnBox
@@ -44,10 +45,5 @@ theorem amp_tensorLeft (p : X.Col) :
     ((Q * P).amp (p.tensorLeft Y)).Same (Q * P.amp p) := by
   apply (stable_amp _ _ (by rw [base_mul, h, k])).unique
   exact (P.stable_amp p h).tensorLeft k
-
-theorem amp_tensorRight (p : X.Col) :
-    ((P * Q).amp (p.tensorRight Y)).Same (P.amp p * Q) := by
-  apply (stable_amp _ _ (by rw [base_mul, h, k])).unique
-  exact (P.stable_amp p h).tensorRight k
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack

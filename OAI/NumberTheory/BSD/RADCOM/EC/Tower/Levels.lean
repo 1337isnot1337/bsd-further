@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.DivFilter
@@ -41,8 +42,5 @@ lemma pow_level (hD : 0 < D) (h : s ∈ T.level D W) (n : ℕ) :
   induction n with
   | zero => rw [pow_zero, zero_smul]; exact T.one_level hD
   | succ n ih => rw [pow_succ, succ_nsmul]; exact T.mul_level ih h
-
-lemma exists_level (h : s ∈ T.H W) : ∃ D > 0, s ∈ T.level D W :=
-  (divFilter.eventually_pos.and (T.eventually_level h)).exists
 
 end OAI.NumberTheory.BSD.RADCOM.Tower

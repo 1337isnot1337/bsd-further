@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.ChargeMoment
@@ -21,9 +22,6 @@ def extend (z : Signs J) : Signs I :=
 
 @[simp] theorem restrict_extend (z : Signs J) : restrict l r (extend l r z) = z :=
   Prod.ext (funext fun _ => l.injective.extend_apply ..) (funext fun _ => r.injective.extend_apply ..)
-
-theorem restrict_add (x y : Signs I) :
-    restrict l r (x + y) = restrict l r x + restrict l r y := rfl
 
 theorem expect_comp_surjective {G H : Type*} [Fintype G] [AddGroup G]
     [Fintype H] [AddGroup H] (p : G → H) (surj : Function.Surjective p)

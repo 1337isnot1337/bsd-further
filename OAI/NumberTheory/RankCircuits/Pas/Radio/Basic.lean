@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Hot
@@ -98,10 +99,6 @@ lemma play_mul (h : Ringing u) (g : Ringing w) : K.play T (u*w) = K.play T u * K
 lemma play_comm (h : Ringing u) (g : Ringing w) : Commute (K.play T u) (K.play T w) := by
   show _ * _ = _ * _
   rw [← play_mul T K h g,← play_mul T K g h,show u*w=w*u by standardize; exact mul_comm ..]
-
-lemma play_inv (h : Ringing u) : K.play T u⁻¹ = (K.play T u)⁻¹ := by
-  apply (inv_eq_of_mul_eq_one_right _).symm
-  rw [← play_mul T K h h.inv,h.cancel,K.play_one]
 
 lemma play_hom (h : Ringing u) : (K.play T u).hom = K.spin (tuner T u) :=
   K.unit_hom (h.unit T K.test)

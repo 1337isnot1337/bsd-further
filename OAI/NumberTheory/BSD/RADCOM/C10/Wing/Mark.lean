@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Loss
@@ -37,11 +38,6 @@ theorem mark_mono {U U' : Term s P A} (h : U ≤ U') (V : Term s P B)
 theorem mark_le (U : Term s P A) (V : Term s P B) (C : s.N.Ob) (f : s.N.Arr) :
     U.mark V C f ≤ V.lamp A :=
   inf_le_left
-
-theorem lift_mark {I' : Type} [Fintype I'] {P' : Pins I'}
-    (e : PinEmb P P') (U : Term s P A) (V : Term s P B) (C : s.N.Ob) (f : s.N.Arr) :
-    (U.mark V C f).lift e = (U.lift e).mark (V.lift e) C f :=
-  rfl
 
 variable [s.PPRank] (hx : P.Legal X)
 include hx

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.KerCell
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Map
@@ -105,12 +106,6 @@ theorem rank (s : Set G) :
     rw [kerSet_insert, Finite.toFinset_insert, Finset.sum_insert (by simpa), ← ih]
     rw [eq_sub_iff_add_eq.mpr he]
     ring
-
-theorem rank_sup [IsModularLattice L] (hu : KerStable lo hi x u) (s : Set G) :
-    r hi - r (u ⊔ kerSet hi x s) =
-      ∑ i ∈ s.toFinite.toFinset, (r hi - r (u ⊔ x i)) := by
-  rw [← h.upper_kerSet hu]
-  exact (h.upper hu).rank (hr.above hu.mem) s
 
 theorem gap (hu : KerStable lo hi x u) (s : Set G) :
     rankGap r u (kerSet hi x s) =

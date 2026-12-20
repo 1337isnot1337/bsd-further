@@ -27,9 +27,6 @@ def ker (U : V.Sub) (f : V ⟶ₕ V) := U ⊓ f.preimage U
 
 theorem ker_le (U : V.Sub) (f) : ker U f ≤ U := inf_le_left
 
-theorem image_ker (U : V.Sub) (f : V ⟶ₕ V) : f.image (ker U f) ≤ U :=
-  Hom.image_le.mpr inf_le_right
-
 theorem leak_eq {D U : V.Sub} (d : D ≤ U) (f : V ⟶ₕ V) :
     ((f.image D) ⊔ U).dim = U.dim + D.dim - (ker U f ⊓ D).dim := by
   have h := (f.image D).leak_eq U

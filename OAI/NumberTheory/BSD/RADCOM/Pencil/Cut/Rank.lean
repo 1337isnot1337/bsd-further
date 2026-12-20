@@ -142,10 +142,6 @@ lemma cell_gap [C.Ab] (hy : F.Stable Y) (hu : u ∈ F.dom) :
     ℓ.obj ((F.cell X Y).obj u) = ℓ.gap (Y u) (X u) :=
   ℓ.cell_gap _ (hl.cut hy hu) (hy.le hu)
 
-lemma rank_cell [C.Ab] (hy : F.Stable Y) (hu : u ∈ F.dom) (hle : X u ≤ Y u) :
-    ℓ.obj ((F.cell X Y).obj u) = ℓ (Y u) - ℓ (X u) :=
-  ℓ.obj_cell hle (hl.cut hy hu) (hy.le hu)
-
 end IsLocal
 
 section Monotone

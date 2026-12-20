@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Map
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Tensor
@@ -34,23 +35,12 @@ lemma pair_right (h : l.MapsLabel J.fst M) (h' : l.MapsLabel J.snd N) :
   rw [Label.pair_eq (hj.fst.same h).eq (hj.snd.same h').eq]
   exact hj
 
-lemma of_fst_snd (h : l.MapsLabel J.fst J'.fst) (h' : l.MapsLabel J.snd J'.snd) :
-    l.MapsLabel J J' := by
-  have := h.pair_right h'
-  rwa [Label.pair_eq (J := J') rfl rfl] at this
-
 lemma pair [CompleteSpace X.End] [StandardBorelSpace α] [StandardBorelSpace β]
     (h : l.MapsLabel L M) (h' : l.MapsLabel K N) (hc : L.Commutes K) :
     l.MapsLabel (L.pair K) (M.pair N) :=
   pair_right (by rwa [Label.fst_pair hc]) (by rwa [Label.snd_pair hc])
 
 end Link.MapsLabel
-
-lemma label_pair (F : C.Map D) [F.PP] [F.LengthPreserving]
-    [Nonempty α] [Nonempty β] [CompleteSpace X.End] [StandardBorelSpace α] [StandardBorelSpace β]
-    (dx : F.Dom X) (hc : L.Commutes K) :
-    F.label (L.pair K) = (F.label L).pair (F.label K) :=
-  ((F.link_mapsLabel dx _).same ((F.link_mapsLabel dx L).pair (F.link_mapsLabel dx K) hc)).eq
 
 variable [Nonempty α]
 variable [C.Tensor] [C.Rectangle] [C.ProductLength]

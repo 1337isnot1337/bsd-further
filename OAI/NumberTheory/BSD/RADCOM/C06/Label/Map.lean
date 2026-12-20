@@ -64,17 +64,6 @@ lemma link_mapsLabel : (F.link X).MapsLabel L (F.label L) where
 lemma cut_label (s) : (F.label L).cut s = F.cut (L.cut s) := by
   rw [← (F.link_mapsLabel dx L).cut, F.link_cut dx (L.cut_le_full s)]
 
-lemma law_label : (F.label L).law = L.law := (F.link_mapsLabel dx L).law
-
-lemma label_map [Nonempty β] {f : α → β} (hf : Measurable f) :
-    F.label (L.map f) = (F.label L).map f :=
-  ((F.link_mapsLabel dx _).same ((F.link_mapsLabel dx L).map hf)).eq
-
-lemma label_surjective [F.Full] : Function.Surjective (F.label (X := X) (α := α)) := by
-  intro M
-  obtain ⟨L, h⟩ := M.exists_post (F.isometry_mapEnd dx) fun s ↦ F.mapEnd_surjective dx _
-  exact ⟨L, (F.label_eq_post dx L).trans h⟩
-
 end
 
 lemma intertwines_label_iff (dx' : F.Dom X') {f : C.Arr} (hf : f :ₒ X ⟶ X') :

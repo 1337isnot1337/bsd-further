@@ -112,11 +112,5 @@ theorem loss_comp (hg : W.Isogeny B D g) (hf : W.Isogeny A B f) :
     W.loss (g ⊚ f) = W.loss f + W.loss g :=
   W.loss_comp_eq_add hf.on hg.on hf.target hg.target hf.generic.epi hg.generic.mono
 
-theorem loss_mul {E : W.C.Ob} (hf : W.Isogeny A B f) (hg : W.Isogeny D E g) :
-    W.loss (f * g) = W.r A * W.loss g + W.loss f * W.r D := by
-  rw [(hf.mul hg).loss, hf.loss, hg.loss, W.d_mul hf.target, W.d_mul hf.source,
-    hf.r_eq, hg.r_eq, mul_sub, sub_mul]
-  abel
-
 end Isogeny
 end OAI.NumberTheory.BSD.RADCOM.Coh

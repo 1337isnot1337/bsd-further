@@ -134,9 +134,4 @@ theorem zip_mul (hs : S.Good) (ht : T.Good) (hu : U.Good) (hv : V.Good)
   intro i hi
   rw [hs.zip_singleton hu f (hf i hi), ht.zip_singleton hv g (hg i hi)]
 
-theorem zip_swap (hs : S.Good) (ht : T.Good) (s) :
-    (S*T).zip (T*S) (fun i => (S.obj {i}).swap (T.obj {i})) s =
-      (S.obj s).swap (T.obj s) :=
-  ((hs.hom_swap ht).eq_zip (hs.mul ht) (ht.mul hs) (fun _ _ => rfl)).symm
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Weave

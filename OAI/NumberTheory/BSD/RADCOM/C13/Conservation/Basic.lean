@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Fiber
 public import OAI.NumberTheory.BSD.RADCOM.C13.MixedBasic
@@ -33,11 +34,6 @@ theorem add_diff (b x : V) :
 theorem sub_diff (b x : V) :
     diff (fun a => f a - g a) b x = diff f b x - diff g b x := by
   exact sub_sub_sub_comm ..
-
-theorem add_d2 (b x y : V) :
-    d2 (fun a => f a + g a) b x y = d2 f b x y + d2 g b x y := by
-  rw [d2, add_diff, add_diff]
-  exact add_sub_add_comm ..
 
 theorem sub_d2 (b x y : V) :
     d2 (fun a => f a - g a) b x y = d2 f b x y - d2 g b x y := by
@@ -244,8 +240,6 @@ theorem width_induction (hx : x.Width s) (P : HMat ℕ → Prop)
   · have h : Row s (color i) (w i) := ⟨hw i,hc i⟩
     exact ⟨h.sq.width.rat_smul _,sq h _⟩
 
-
-theorem mem_shifts : x ∈ shifts m u ↔ x.Width (m ∪ u) ∧ x.onSet m = 0 := Iff.rfl
 
 theorem free_shift (hd : Disjoint m u) (hx : x.Width u) : x ∈ shifts m u :=
   ⟨hx.mono subset_union_right,hx.on.onSet_eq_zero hd.symm⟩

@@ -120,10 +120,6 @@ lemma tendsto_up (n : ℕ) [NeZero n] :
     Tendsto (fun H : Twist ↦ H.up n) high high :=
   tendsto_along 0 (by exact_mod_cast NeZero.ne n)
 
-lemma tendsto_add : Tendsto (fun H ↦ H + G) high high :=
-  tendsto_comap_iff.mpr (tendsto_atTop.2 fun d ↦
-    (high_ge (d - G.deg)).mono fun _ h ↦ sub_le_iff_le_add.mp h)
-
 end high
 
 /-- A simple-zero boost. -/

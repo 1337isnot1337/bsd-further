@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Comparison
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Boundary
@@ -191,10 +192,6 @@ lemma les_core (e : ChartSESFamily ha u hb) :
 lemma family_iff (e : ChartSESFamily ha u hb) :
     BoundaryFamily ha u hb x y ↔ boundaryFamily ha u hb n x = y :=
   (e.spec (atlas_fam X)).2.1 n x y
-
-lemma on_iff (e : ChartSESFamily ha u hb) (h : Atlas T) :
-    BoundaryOn ha u hb T x y ↔ boundaryFamily ha u hb n x = y :=
-  (e.spec h).2.2 n x y
 
 end ChartSESFamily
 end Bundle

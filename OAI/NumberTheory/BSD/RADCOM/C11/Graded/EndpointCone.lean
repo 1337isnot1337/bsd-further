@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Endpoint
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.LinkCone
@@ -85,13 +86,6 @@ theorem lift_rep {a : ∀ i, (C i).Cut} {A : Iic X.full} (ha : l.Cut a A) :
     ∃ b : ∀ i, Iic (x i).full, (∀ᶠ i in (U : Filter ι), a i = (b i).val) ∧ h.rankCone.Rep b A := by
   obtain ⟨b,e,hb⟩ := h.lift_cut ha
   exact ⟨b,e,h.rep_iff.mpr hb⟩
-
-theorem rankCone_surjective [F.CutSurj] : Function.Surjective h.rankCone.lim := by
-  intro A
-  have hA : A.val ≤ l.tgt.full := by rw [h.tgt]; exact A.property
-  obtain ⟨a,-,ha⟩ := l.cut_surj_all hA
-  obtain ⟨b,-,hb⟩ := h.lift_rep ha
-  exact ⟨b,hb⟩
 
 end Endpoints
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink

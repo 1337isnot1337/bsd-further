@@ -78,11 +78,6 @@ theorem push (q : l.Cut A u) : m.Cut (fun i => (s i).push (A i)) (t.push u) := b
   obtain ⟨_, a, b⟩ := h.mid
   exact b.map (a.comap q)
 
-theorem cut_pull (A) : l.cut (fun i => (s i).pull (A i)) = t.pull (m.cut A) := by
-  obtain ⟨_, a, b⟩ := h.mid
-  unfold Slice.pull
-  rw [a.cut_map, b.cut_comap]
-
 theorem cut_push (A) : m.cut (fun i => (s i).push (A i)) = t.push (l.cut A) := by
   obtain ⟨_, a, b⟩ := h.mid
   unfold Slice.push

@@ -78,10 +78,6 @@ theorem comap_swap_cross (hu : U ≤ X.full) (hv : V ≤ Y.full) :
     (X.swap Y).comap (Y.cross X V U) = X.cross Y U V := by
   rw [comap_swap, map_swap_cross hv hu]
 
-theorem Apart.cross_comm (p : X.Apart Y) (hu : U ≤ X.full) (hv : V ≤ Y.full) :
-    X.cross Y U V = Y.cross X V U := by
-  rw [← map_swap_cross hu hv, p.swap, map_id, inf_of_le_left (cross_le_full hu hv)]
-
 end Ob
 
 namespace Arr

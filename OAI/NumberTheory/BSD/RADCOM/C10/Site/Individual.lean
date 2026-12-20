@@ -169,10 +169,6 @@ theorem eval_le {P : Pins I} {Q : Pins I'} (g : PinEmb P Q) (hf : g.anc = f)
   have k := s.atom_emb c.shade (h.preserving c.toDesk c.incl.anc)
   rwa [boardRest] at k
 
-theorem le_term {P : Pins I} {Q : Pins I'} (g : PinEmb P Q) (hf : g.anc = f) :
-    B.term s Q ≤ (((A.term s P).lift g).amp _).cast (h.tray_eq s) :=
-  h.eval_le s g hf
-
 end Sub
 
 /-- Two-part individual system. -/

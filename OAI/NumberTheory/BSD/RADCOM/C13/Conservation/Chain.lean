@@ -25,10 +25,6 @@ variable {p : ℕ → HMat ℕ → W.G.Cut} {n : ℕ}
 theorem Lex.inf (h : Lex F L) (k : Lex F H) : Lex F (L ⊓ H) :=
   ⟨fun _ hb => (h.reg hb).inf (k.reg hb),h.lex.inf k.lex⟩
 
-theorem Flat.of_inf (h : Flat F L) (k : Flat F H) (hk : F.gen.FlatCut (L ⊓ H)) :
-    Flat F (L ⊓ H) :=
-  ⟨(h.lex.inf k.lex).reg,hk⟩
-
 theorem Lex.cap {k : ℕ} (h : Lex F (p k)) (h' : Lex F X) : Lex F (cap p X k) :=
   h.inf h'
 
@@ -80,13 +76,6 @@ theorem cap_len (hX : Lex F X) (hb : b ∈ F.dom) :
   unfold cellLen
   rw [Finset.sum_range_sub' (fun k => len (cap p X k b)), h.cap_initial hX hb,
     h.cap_final X hb,Cut.len_bot,sub_zero]
-
-theorem sum_deg (bun : F.Bun) (hb : b ∈ F.dom) :
-    ∑ k ∈ Finset.range n, cellDeg F p k b = F.cutDeg F.gen.full b := by
-  unfold cellDeg
-  rw [Finset.sum_range_sub' (fun k => F.cutDeg (p k) b)]
-  unfold Pen.cutDeg
-  rw [h.initial hb,h.final hb,(bun hb).deg_bot,sub_zero]
 
 theorem cap_deg (bun : F.Bun) (hX : Lex F X) (hb : b ∈ F.dom) :
     ∑ k ∈ Finset.range n, cellDeg F (cap p X) k b = F.cutDeg X b := by

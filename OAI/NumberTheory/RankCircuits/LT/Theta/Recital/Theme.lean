@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Rush
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Tempo
@@ -32,9 +33,6 @@ lemma gain_def (h : (Ade L)ˣ) : b.gain h = Real.sqrt (Ade.mass h) * b.χ h := b
 
 lemma gain_prin (a : Lˣ) : b.gain (Ade.diagU a) = 1 := by
   simp [gain_def,Ade.mass_diag,b.prin]
-
-lemma gain_ne (h : (Ade L)ˣ) : b.gain h ≠ 0 :=
-  ((Group.isUnit _).map b.gain).ne_zero
 
 variable [CFT.Post]
 

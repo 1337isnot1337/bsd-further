@@ -151,11 +151,6 @@ lemma H_perm (A : Exact E.Ω) {F : Type} (f : E.Ω → F) :
   unfold H
   rw [← τ.p_perm π,Test.add_pull,Test.exact_pull,Test.pull_stamp]
 
-lemma gain_perm (A : Exact E.Ω) :
-    (τ.perm π).gain (A.pull π.act) = τ.gain A := by
-  funext v
-  simp only [gain,gap,Test.pull_dil,← Test.widen_pull,q_perm]
-
 lemma perm_enlarge (s) :
     (τ.enlarge s).perm π = (τ.perm π).enlarge (π.push s) := by
   classical

@@ -56,10 +56,6 @@ theorem ell_mul_allowance_le : B.ell * B.allowance ≤ B.h := by
 @[simp] theorem allowance_translate (t : ℝ) :
     (B.translate t).allowance = B.allowance := by simp [allowance]
 
-theorem allowance_mono (h : A.h ≤ B.h) (g : B.ell ≤ A.ell) : A.allowance ≤ B.allowance :=
-  mul_le_mul h (Real.log_le_log (by positivity) (by gcongr))
-    (zero_lt_one.trans A.one_lt_log).le B.h_nonneg
-
 theorem mass_le_period (p : Nat.Primes) : B.mass ≤ B.h * logPrime p :=
   mul_le_mul_of_nonneg_left (B.ell_lt_logPrime p).le B.h_nonneg
 
@@ -191,9 +187,6 @@ theorem sum_dNu : ∑ i, (X i).dNu = B.dNu := h.part.sum_dNu
 
 theorem sum_mass : ∑ i, (X i).mass = B.mass := by
   simp only [mass, h.thick, ← Finset.mul_sum, h.sum_ell]
-
-theorem sum_vol : ∑ i, (X i).vol = B.vol := by
-  simp only [vol, h.thick, ← Finset.mul_sum, h.sum_dNu]
 
 end Split
 

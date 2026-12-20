@@ -113,12 +113,6 @@ lemma cadd_bound (hx : d.Adm x) (hy : d.Adm y) :
   rw [map_add, ← hx.fd_test, ← hy.fd_test, ← ha.fd_test]
   exact ((h.testPD hX).cadd_bound (hx.test _) (hy.test _)).2
 
-lemma chord_bound (hx : d.Adm x) (hy : d.Adm y) (t : I) :
-    d.Adm (chord x y t) ∧
-    (1 - (t : ℝ)) • d.fd x + (t : ℝ) • d.fd y ≤ d.fd (chord x y t) := by
-  rw [chord_eq_cadd, ← h.fd_dil (sub_nonneg.mpr t.2.2), ← h.fd_dil t.2.1]
-  exact h.cadd_bound (h.adm_dil hx _) (h.adm_dil hy _)
-
 lemma measurableSet_adm [MeasurableSpace (F L)] [OpensMeasurableSpace (F L)] :
     MeasurableSet {x | d.Adm x} := by
   simp_rw [← h.adm_testPD Form.pd_one]

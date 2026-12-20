@@ -134,12 +134,6 @@ lemma split_inl :
   · exact ⟨Matrix.fromRows 0 1, by simp [Matrix.fromCols_mul_fromRows]⟩
   · exact Fintype.card_sum
 
-lemma split_inr :
-    Split (Matrix.fromRows (0 : Matrix m p R) (1 : Matrix p p R))
-      (Matrix.fromCols (1 : Matrix m m R) (0 : Matrix m p R)) := by
-  simpa [Matrix.transpose_fromRows, Matrix.transpose_fromCols]
-    using (split_inl (m := m) (p := p) (R := R)).transpose
-
 end
 
 /-- Matrix transporting basis along an equivalence. -/
@@ -328,8 +322,6 @@ lemma reindex_free : (free X m).reindex e = free X p :=
 
 lemma reindex_twist (L : Line X) :
     (V.twist L).reindex e = (V.reindex e).twist L := rfl
-
-lemma reindex_refl : V.reindex (Equiv.refl m) = V := rfl
 
 lemma perm_mem : Mat.perm X.Fn e ∈ V.hom (V.reindex e) := by
   intro S t

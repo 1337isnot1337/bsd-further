@@ -101,10 +101,6 @@ lemma cut_flag (s : ι → ℝ) (t : ℝ) : cut (b.flag s) t = b.mask {i | t ≤
   classical
   simp [flag, cut_mix, cut_anchor, mask_eq_glue]
 
-lemma cut_add (x : F L) (s : ι → ℝ) (t : ℝ) :
-    cut (b.add x s) t = b.glue fun i => cut x (t - s i) := by
-  simp [add, cut_mix, cut_shift]
-
 @[simp] lemma fits_anchor (t : ℝ) : b.Fits (anchor t) := by
   intro _; rw [cut_anchor]; split <;> simp
 

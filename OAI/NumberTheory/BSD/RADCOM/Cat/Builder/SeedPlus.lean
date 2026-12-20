@@ -97,9 +97,6 @@ theorem map_inr (A) (v : Cut B) :
 theorem comap_fst (B) (u : Cut A) :
     s.comap (P.fst A B) u = s.box u ⊤ := by simp [box]
 
-theorem comap_snd (A) (v : Cut B) :
-    s.comap (P.snd A B) v = s.box ⊤ v := by simp [box]
-
 @[simp] theorem box_le_box (u u' : Cut A) (v v' : Cut B) :
     s.box u v ≤ s.box u' v' ↔ u ≤ u' ∧ v ≤ v' := by simp [le_box]
 

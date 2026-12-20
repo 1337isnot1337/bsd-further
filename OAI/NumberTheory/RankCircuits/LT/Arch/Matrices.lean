@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Basic
@@ -66,8 +67,6 @@ instance : Components ℂ where
     exact isClopen_univ
 
 lemma mat_inv_mul (g : GL2 𝕜) : mat (g⁻¹) * mat g = 1 := by rw [← map_mul]; simp
-
-lemma mat_mul_inv (g : GL2 𝕜) : mat g * mat (g⁻¹) = 1 := by rw [← map_mul]; simp
 
 def orth (𝕜 : Type) [RCLike 𝕜] : Subgroup (GL2 𝕜) where
   carrier := {g | mat g ∈ Matrix.unitaryGroup (Fin 2) 𝕜}

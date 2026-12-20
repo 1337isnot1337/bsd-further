@@ -41,8 +41,6 @@ theorem comap_inf (x y) : r.comap (x ⊓ y) = r.comap x ⊓ r.comap y := r.adj.u
 
 theorem map_iSup (f : ι → L) : r.map (⨆ i, f i) = ⨆ i, r.map (f i) := r.adj.l_iSup
 
-theorem comap_iInf (f : ι → L') : r.comap (⨅ i, f i) = ⨅ i, r.comap (f i) := r.adj.u_iInf
-
 theorem gap_map_le (x y) : gap (r.map x) (r.map y) ≤ gap x y := by
   rw [r.gap_map]
   exact gap_anti_right x (r.le_comap_map y)
@@ -58,12 +56,6 @@ theorem dist_map_le (x y) : dist (r.map x) (r.map y) ≤ dist x y := by
 theorem dist_comap_le (x y) : dist (r.comap x) (r.comap y) ≤ dist x y := by
   rw [dist_eq_d1, dist_eq_d1]
   exact add_le_add (r.gap_comap_le ..) (r.gap_comap_le ..)
-
-theorem lipschitz_map : LipschitzWith 1 r.map :=
-  LipschitzWith.of_dist_le_mul (by simpa using r.dist_map_le)
-
-theorem lipschitz_comap : LipschitzWith 1 r.comap :=
-  LipschitzWith.of_dist_le_mul (by simpa using r.dist_comap_le)
 
 theorem len_map (x) : len (r.map x) = len x - len (x ⊓ r.ker) := by
   have := r.gap_map x ⊥

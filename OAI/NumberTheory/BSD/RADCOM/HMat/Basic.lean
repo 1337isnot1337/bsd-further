@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
 
@@ -415,9 +416,6 @@ def scalarL : ℝ →L[ℝ] HMat Unit where
 
 theorem scalar_mul (t A : ℝ) :
     scalar (t * A) = t • scalar A := map_smul scalarL t A
-
-theorem scalar_sum {α : Type*} (s : Finset α) (a : α → ℝ) :
-    scalar (∑ i ∈ s, a i) = ∑ i ∈ s, scalar (a i) := map_sum scalarL _ _
 
 end
 

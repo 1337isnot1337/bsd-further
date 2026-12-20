@@ -87,10 +87,6 @@ lemma comass_nonneg : 0 ≤ P.comass := by rw [← mass_rev]; exact P.rev.mass_n
 @[simp] lemma comass_add : (P + Q).comass = P.comass + Q.comass := by
   rw [← mass_rev, rev_add, mass_add, mass_rev, mass_rev]
 
-lemma comass_sum (s : Finset ι) (f : ι → Profile G) :
-    (∑ i ∈ s, f i).comass = ∑ i ∈ s, (f i).comass :=
-  map_sum (⟨⟨comass, comass_zero⟩, comass_add⟩ : Profile G →+ ℝ) f s
-
 lemma comass_scale (c : ℝ) : (P.scale c).comass = max 0 c * P.comass := by
   rw [← mass_rev, rev_scale, mass_scale, mass_rev]
 

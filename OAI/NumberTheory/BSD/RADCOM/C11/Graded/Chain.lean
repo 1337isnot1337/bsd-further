@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.OfChain
@@ -78,14 +79,6 @@ theorem push_hi (i j : γ) :
     apply bot_unique
     rw [← (hf.cell i).push_lo]
     exact (f.cell i).push_mono (hf.disjoint (lt_of_not_ge h))
-
-theorem cut_lo (j : γ) :
-    f.cut (f.lo j) = f.stack.box fun i => if i < j then (f.stack.part i).full else ⊥ :=
-  congrArg f.stack.box (funext fun i => hf.push_lo i j)
-
-theorem cut_hi (j : γ) :
-    f.cut (f.hi j) = f.stack.box fun i => if i ≤ j then (f.stack.part i).full else ⊥ :=
-  congrArg f.stack.box (funext fun i => hf.push_hi i j)
 
 end Sheet.Fil.Chain
 

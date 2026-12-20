@@ -17,10 +17,6 @@ lemma line_nonpos (hd : d.Over g) (h : d ≤ 0) :
     W.Below (T.line d) 1 := by
   simpa using T.monotone hd Bill.over_zero h
 
-lemma line_nonneg (hd : d.Over g) (h : 0 ≤ d) :
-    W.Below 1 (T.line d) := by
-  simpa using T.monotone Bill.over_zero hd h
-
 lemma neg_mul_line (hd : d.Over g) : T.line (-d) * T.line d = 1 := by
   rw [← T.line_add hd.neg hd, neg_add_cancel, T.line_zero]
 
@@ -73,11 +69,6 @@ lemma below_iff (hd : d.Over g) (he : e.Over g) :
   rcases (le_sup_right (a := d) (b := e)).eq_or_lt with k|k
   · exact sup_eq_right.mp k.symm
   · exact ((Bill.deg_strictMono k).ne eq.symm).elim
-
-lemma line_inj (hd : d.Over g) (he : e.Over g) : T.line d = T.line e ↔ d = e := by
-  have a := (T.isLine hd).bundle.below
-  refine ⟨fun h => le_antisymm ((T.below_iff hd he).mp ?_) ((T.below_iff he hd).mp ?_),
-    congrArg T.line⟩ <;> rwa [← h]
 
 lemma formGap (hd : d.Over g) (he : e.Over g) :
     W.formGap (T.line d) (T.line e) = ((d-e) ⊔ 0).deg := by

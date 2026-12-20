@@ -208,11 +208,6 @@ lemma mul_left (A B) (z : P.Cut C) :
     (P.map_transport_eq ..).mpr (P.right_left A z B), ← right_map,
     P.braid_left, P.right_mul]
 
-lemma right_block (i : S.Hom A C) (j : S.Hom B C) (x y) (D) :
-    P.right (P.block i j x y) D =
-      P.block (S.tensor i (S.id D)) (S.tensor j (S.id D)) (P.right x D) (P.right y D) := by
-  rw [block, block, right_sup, right_map, right_map]
-
 lemma left_block (D) (i : S.Hom A C) (j : S.Hom B C) (x y) :
     P.left D (P.block i j x y) =
       P.block (S.whisker D i) (S.whisker D j) (P.left D x) (P.left D y) := by

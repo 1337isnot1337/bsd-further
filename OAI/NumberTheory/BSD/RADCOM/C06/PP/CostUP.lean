@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.PP.Cost
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Algebra
@@ -68,31 +69,6 @@ theorem Fits.tendsto (h : Fits U e) (t) :
   unfold cost
   rw [h.eval_ul]
   apply UP.arr_len (h.eval _)
-
-theorem tendsto_cost {D : Sheet} [D.Length] {d : Rep Q D}
-    {F : (UP U C).Map D} [F.Total] [F.PP] [F.LengthPreserving]
-    (l : Q.Lane → F.UPLink)
-    (valid : ∀ᶠ i in (U : Filter ι), (e i).Valid) (hd : d.Valid)
-    (src : ∀ x, (l x).src = fun i => (e i).ob x)
-    (tgt : ∀ x, (l x).tgt = d.ob x)
-    (arr : ∀ {x y} (p : Q.Edge x y), (l x).Arr (l y) (fun i => (e i).arr p) (d.arr p))
-    (t) : Tendsto (fun i => (e i).cost t) U (𝓝 (d.cost t)) := by
-  have h : Fits U e := ⟨fun x => src x ▸ (l x).fits, valid⟩
-  have eq : (((ul U e).map F).cost t) = (ul U e).cost t := by
-    rw [h.valid_ul.cost_map_len, F.len_arr] <;> simp [cost]
-  have m : ((ul U e).map F).Hom d (fun x => (l x).iso) := by
-    constructor
-    · intro x
-      simpa [ul, src, tgt] using (l x).iso_on
-    · intro x y p
-      rw [← (arr p).eq]
-      have ex : (l x).toLink.src = (ul U e).ob x := by
-        change UP.ob U (l x).src = _
-        rw [src]
-        rfl
-      exact (l x).toLink.arr_iso (l y).toLink ((h.valid_ul p).src.trans ex.symm)
-  rw [← m.cost_eq (h.valid_ul.map F) hd (fun x => (l x).isIso) t, eq]
-  exact h.tendsto t
 
 end Rep
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Press.Window
 public import OAI.NumberTheory.EllipticRank.FQ.Bounded
@@ -45,10 +46,6 @@ theorem Slot.Awake.reads {s : Slot z} (h : s.Awake) :
       simp only [iconst_apply]; exact Tok.rate_margin _ hw)
 
 theorem Tok.Active.awake (h : t.Active) : t.slot.Awake := ⟨_,h,rfl⟩
-
-theorem Tok.Active.rate_nn (h : t.Active) : 0 ≤ t.slot.rate ω :=
-  reads_zero.le (h.awake.reads ω) (Stage.sound_single h.awake).on
-    fun w hw => by rw [iconst_apply]; exact (Tok.rate_margin _ hw).1
 
 theorem Tok.Active.rate_le (h : t.Active) : t.slot.rate ω ≤ z.G.res t.size :=
   (h.awake.reads ω).le (reads_const h.size) (Stage.sound_single h.awake).on

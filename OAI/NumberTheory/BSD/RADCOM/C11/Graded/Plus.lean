@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.BundleMk
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Plus
@@ -90,12 +91,6 @@ theorem plus_hi (i : γ) :
   rw [(hf.bundle_pair hg).hi, Stack.pair_box]
   rfl
 
-theorem plus_cut (U V : C.Cut) :
-    (f ⊞ g).cut (f.base.box g.base U V) = f.gr.box g.gr (f.cut U) (g.cut V) := by
-  have h := (hf.bundle_pair hg).cut_box (fun b => cond b V U)
-  rw [Stack.pair_box, Stack.pair_box] at h
-  exact h
-
 theorem plus_pull (U V : C.Cut) (i : γ) :
     (f ⊞ g).pull i (f.gr.box g.gr U V) = f.base.box g.base (f.pull i U) (g.pull i V) := by
   have h := (hf.bundle_pair hg).pull_box (fun b => cond b V U) i
@@ -146,13 +141,6 @@ theorem im_le_cut (h : f.Over g x y) : y.im ≤ g.cut x.im := by
 theorem cut_le_ker (h : f.Over g x y) : f.cut x.ker ≤ y.ker := by
   apply (Arr.map_eq_bot_iff (h.gr.src ▸ f.cut_le _)).mp
   exact bot_unique ((h.map_cut_le x.map_ker.le).trans h.tgt.cut_bot.le)
-
-theorem cut_graph (h : f.Over g x y) : (f ⊞ g).cut x.graph = y.graph := by
-  apply le_antisymm
-  · rw [x.graph_eq_ker, y.graph_eq_ker, h.arr.tgt, h.gr.tgt]
-    exact (h.copair h.tgt.over_id.neg).cut_le_ker
-  · rw [Arr.graph, Arr.graph, h.arr.src, h.gr.src]
-    exact (h.src.over_id.pair h).im_le_cut
 
 end Over
 

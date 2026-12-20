@@ -51,10 +51,6 @@ lemma colMap_eq_col : F.colMap u v s t = F.col u (v-u) s t := by
 lemma rowMap_eq_row : F.rowMap u v s t = F.row (u-(v-u)) (v-u) s t := by
   rw [row_eq_rowMap, sub_add_cancel, add_sub_cancel]
 
-lemma colMap_apply (x) :
-    F.colMap u v s t x = (F.obj v).zip (F.obj v) (F.map u v s x) (F.map u v t x) := by
-  rw [colMap_eq_col, col_apply, add_sub_cancel]
-
 lemma rowMap_zip (x y) :
     F.rowMap u v s t ((F.obj u).zip (F.obj u) x y) =
       -F.map u v t x + F.map u v s y := by

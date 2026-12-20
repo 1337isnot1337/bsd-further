@@ -158,11 +158,6 @@ end Raw
 @[expose] noncomputable def frac {I : Finset ι} {n : ℕ} (c : Set (I → E.grid (2 ^ n))) : ℝ :=
   c.ncard / ((2 ^ n)^2)^I.card
 
-theorem frac_eq {I : Finset ι} {n : ℕ} (c : Set (I → E.grid (2 ^ n))) :
-    frac c = c.ncard / (Nat.card (I → E.grid (2 ^ n)) : ℝ) := by
-  rw [frac, Nat.card_fun, Curve.nat_card_grid]
-  simp
-
 end PacketGrid
 
 open PacketGrid
@@ -230,10 +225,6 @@ theorem grid_lower (hu : FamStable lo hi I a P u) (n c) :
     ker lo u a (fun i g t => u ⊓ P i g t) I n c = u ⊓ ker lo hi a P I n c :=
   (h.gridFam n).kerSet_lower (Subset.refl _) (h.gridFam_stable hu n) c
 
-theorem grid_upper (hu : FamStable lo hi I a P u) (n c) :
-    ker u hi a (fun i g t => u ⊔ P i g t) I n c = u ⊔ ker lo hi a P I n c :=
-  (h.gridFam n).kerSet_upper (Subset.refl _) (h.gridFam_stable hu n) c
-
 variable {r : L → ℝ} (hr : IsValOn lo hi r)
 include hr
 
@@ -253,11 +244,6 @@ theorem rank_grid (n c) :
   rw [Finset.sum_congr rfl (fun g _ => h.rank_gridCell hr n g), Finset.sum_const,
     nsmul_eq_mul, ← ncard_eq_toFinset_card, frac, div_eq_mul_inv,
     div_eq_mul_inv, mul_left_comm]
-
-theorem gap_grid (hu : FamStable lo hi I a P u) (n c) :
-    rankGap r u (ker lo hi a P I n c) = (r u - r lo) * frac c := by
-  rw [rankGap, ← h.grid_lower hu]
-  exact (h.lower hu).rank_grid (hr.below hu.mem) n c
 
 end IsFanFam
 

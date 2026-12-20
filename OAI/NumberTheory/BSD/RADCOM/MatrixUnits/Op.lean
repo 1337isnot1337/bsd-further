@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.MatrixUnits
@@ -151,16 +152,5 @@ lemma e_mul_act_mul_e (A : Matrix I I S) (i j k l : I) :
 lemma entry_from_act (A : Matrix I I S) (j k : I) :
     ∑ i, m.e i j * m.act B hc A * m.e k i = B (A j k) :=
   m.entry_from_op (A.map B) (fun _ _ _ _ => hc ..) j k
-
-lemma act_injective (hb : Function.Injective B) :
-    Function.Injective (m.act B hc) := by
-  intro A D h
-  ext i j
-  apply hb
-  rw [← m.entry_from_act B hc A, ← m.entry_from_act B hc D, h]
-
-lemma commute_act (A : Matrix I I S) {x : R} (he : ∀ i j, Commute x (m.e i j))
-    (h : ∀ i j, Commute x (B (A i j))) : Commute x (m.act B hc A) :=
-  m.commute_op (A.map B) he h
 
 end OAI.NumberTheory.BSD.RADCOM.MatrixUnits

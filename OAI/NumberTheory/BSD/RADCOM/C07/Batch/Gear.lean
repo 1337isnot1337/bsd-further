@@ -111,13 +111,6 @@ theorem Stable.inf (p : g.Stable U) (q : g.Stable V) : g.Stable (U ⊓ V) :=
 theorem Square.apply_eq {f : C.Arr} (p : g.Square h f) (i j x) :
     h.e i j (f x) = f (g.e i j x) := by rw [← comp_apply, p i j, comp_apply]
 
-theorem Square.stable_ker {f : C.Arr} (s : g.Square h f) (p : g.On f.src) :
-    g.Stable f.ker := by
-  refine fun i j => map_le_iff.mpr fun x hx => ?_
-  obtain ⟨hx, h0⟩ := mem_ker.mp hx
-  refine mem_ker.mpr ⟨p.stable.act hx _ _, ?_⟩
-  rw [← s.apply_eq, h0, map_zero]
-
 def push (g : Gear C) (F : C.Map D) : Gear D where
   e i j := F.arr (g.e i j)
 
@@ -238,10 +231,6 @@ theorem On.comm (p : g.On X) (q : h.On Y) :
 
 theorem after_mul (g : Gear C) (X Y) : g.after (X*Y) = (g.after X).after Y := by
   ext1; funext i j; simp [Tensor.id_mul, mul_assoc]
-
-theorem before_after (g : Gear C) (X Y) :
-    (g.after Y).before X = (g.before X).after Y := by
-  ext1; funext i j; simp [mul_assoc]
 
 theorem On.stable_before [C.Rectangle] (p : g.On Y) (u : U ≤ X.full) :
     (g.before X).Stable (U * Y.full) := by

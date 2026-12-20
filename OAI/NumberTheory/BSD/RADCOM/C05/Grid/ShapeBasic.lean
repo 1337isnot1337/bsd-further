@@ -269,9 +269,6 @@ theorem Allows.coord (h : (k.coord p).Allows A) : k.Allows p A := Kinds.allows_c
 theorem Ray.unitRow {i : ℕ} (hi : i ∈ p) : (k.coord p).Ray (QMat.unitRow i) :=
   (Kinds.RayOn.unitRow hi).coord
 
-theorem valid_zero_iff : (0 : Shape k).Valid rw A ↔ A = 0 := by
-  rw [← k.coord_empty, Kinds.valid_coord, Kinds.valid_empty]
-
 theorem allows_zero_iff : (0 : Shape k).Allows A ↔ A = 0 := by
   rw [← k.coord_empty, Kinds.allows_coord, Kinds.allows_empty]
 

@@ -69,10 +69,6 @@ lemma same (h : l.Lim L M) (h' : l.Lim L M') : M.Same M' := by
   change ContinuitySet _ _ at hs
   exact Ob.Hom.ext ((h.proj hs.left).unique (h'.proj hs.right))
 
-lemma same_label [Nonempty α] (h : l.Lim L M) : M.Same (l.label L) := by
-  obtain rfl := h.tgt
-  exact h.same (Label.pick_spec ⟨M,h⟩)
-
 lemma stable [F.PP] (h : l.Lim L M)
     {a : ∀ i, (C i).Cut} {b} (hc : l.Cut a b) (ha : ∀ᶠ i in U, (L i).Stable (a i)) :
     M.Stable b := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Stack
@@ -215,11 +216,6 @@ lemma gain_mix (hx : x.Full) (y : QBox A F) (g : (A → ℚ) ≃ₗ[ℚ] (A → 
   rw [gain, gain, ← f.w_iso (x.iso_tag_mix ..), w_mix _ (hx.tag _), w_mix _ hx]
 
 variable [Price.ScoreRules]
-
-lemma gain_nonneg (hx : x.Full) (y : QBox A F) : 0 ≤ f.gain x y := by
-  rw [gain, sub_nonneg]
-  exact f.w_pass hx (.funLeft ℚ ℚ Sum.inl) (le_of_columns fun c =>
-    ((x.tag y).pass _).column (.inl c))
 
 lemma w_from_tag {w : QBox A G} (hw : w.Full)
     (p : (E → ℚ) →ₗ[ℚ] (G → ℚ)) (q : (F → ℚ) →ₗ[ℚ] (G → ℚ))

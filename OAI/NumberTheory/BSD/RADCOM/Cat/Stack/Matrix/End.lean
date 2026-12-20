@@ -110,16 +110,6 @@ theorem cols_add : (f + f').cols ι = f.cols ι + f'.cols ι :=
 @[simp] theorem cols_neg : (-f).cols ι = -(f.cols ι) :=
   (X.colsStack ι).diagHom_neg (Y.colsStack ι) (fun _ => f)
 
-theorem cols_sub : (f - f').cols ι = f.cols ι - f'.cols ι :=
-  (X.colsStack ι).diagHom_sub (Y.colsStack ι) (fun _ => f) (fun _ => f')
-
-theorem cols_sum {α : Type*} (u : Finset α) (a : α → X.Hom Y) :
-    (∑ i ∈ u, a i).cols ι = ∑ i ∈ u, (a i).cols ι := by
-  classical
-  induction u using Finset.induction_on with
-  | empty => simp
-  | insert _ _ hi ih => rw [Finset.sum_insert hi, cols_add, ih, Finset.sum_insert hi]
-
 @[simp] theorem cols_one : (1 : X.End).cols ι = 1 :=
   (X.colsStack ι).diagHom_one
 
@@ -138,9 +128,6 @@ theorem pr_cols (i) :
   (X.colsStack ι).pr_diagHom (Y.colsStack ι) (fun _ => f) i
 
 variable {K : Type*} [Field K] [C.Linear K]
-
-theorem cols_smul (c : K) : (c • f).cols ι = c • f.cols ι :=
-  (X.colsStack ι).diagHom_smul (Y.colsStack ι) (fun _ => f) c
 
 theorem cols_algebraMap (c : K) :
     (algebraMap K X.End c).cols ι = algebraMap K _ c :=

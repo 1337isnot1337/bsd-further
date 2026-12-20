@@ -81,17 +81,6 @@ lemma code_mul (h : u ∈ code L) (h' : v ∈ code L') :
   obtain ⟨t,ht,rfl⟩ := mem_code.mp h'
   exact ⟨_,Line.mul_mem hs ht,map_mul evalT _ _⟩
 
-lemma code_prod {ι : Type*} (S : Finset ι) (L : ι → Line M) {u : ι → Γ → KB}
-    (h : ∀ i ∈ S, u i ∈ code (L i)) :
-    ∏ i ∈ S, u i ∈ code (∑ i ∈ S, L i) := by
-  classical
-  induction S using Finset.induction with
-  | empty => rw [Finset.prod_empty, Finset.sum_empty]; exact code_one
-  | @insert i S hn ih =>
-    simp only [Finset.forall_mem_insert] at h
-    rw [Finset.prod_insert hn, Finset.sum_insert hn]
-    exact code_mul h.1 (ih h.2)
-
 def evalTLin (L : Line M) : L.sects →ₗ[KB] code L where
   toFun s := ⟨evalT s.val, evalT_mem s.property⟩
   map_add' s t := Subtype.ext (map_add evalT s.val t.val)

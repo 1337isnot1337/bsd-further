@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Compact
 public import OAI.NumberTheory.HeckeWeil.Money
@@ -73,9 +74,6 @@ lemma pop_lt [Finite Ω] {p : Ω → Prop} (h : pop p < Nat.card Ω) : ∃ ω, �
 
 /-- Density. For probability use nonempty finite `Ω`. -/
 def prob (p : Ω → Prop) : ℝ := pop p / (Nat.card Ω : ℝ)
-
-lemma prob_mono [Finite Ω] {p q : Ω → Prop} (h : p ≤ q) : prob p ≤ prob q := by
-  unfold prob; gcongr; exact pop_mono h
 
 lemma prob_lt [Finite Ω] [Nonempty Ω] {p : Ω → Prop} (h : prob p < 1) : ∃ ω, ¬ p ω := by
   unfold prob at h

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Probe
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Tensor
@@ -112,10 +113,6 @@ end Score
 
 theorem toneAxis_on {j} (hj : j ∈ s) (y) : (toneAxis j y).On s :=
   ((HMat.on_diagId _).rat_smul y).mono (Finset.singleton_subset_iff.mpr hj)
-
-theorem Draw.bump_add (t : Draw) (x y x' y') :
-    t.bump x y + t.bump x' y' = t.bump (x+x') (y+y') := by
-  simp only [bump, toneAxis, add_smul]; abel
 
 @[simp] theorem Draw.bump_zero (t : Draw) : t.bump 0 0 = 0 := by simp [bump]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Gauge
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Shift
@@ -14,11 +15,6 @@ open CategoryTheory Space
 
 variable {X Y : Space KB} [X.Group] [Y.Group] {L M : Line X}
 variable {s : X.Fn} {r : RP}
-
-theorem Canonical.of_pic (h : L.Canonical) (e : L.pic = M.pic) : M.Canonical := by
-  rw [← sub_add_cancel M L]
-  obtain ⟨s,hs,u⟩ := pic_eq_zero.mp (show (M-L).pic = 0 by rw [map_sub, e, sub_self])
-  exact (of_unit hs u).add h
 
 theorem Canonical.finsum {ι : Type*} {L : ι → Line X} (h : ∀ i, (L i).Canonical) :
     (∑ᶠ i, L i).Canonical := by

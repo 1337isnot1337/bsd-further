@@ -21,9 +21,6 @@ lemma gen_size (x : S.G A) : size (g.gen x) = size x := by
 lemma loc_size (v) (x : S.L v A) : size (g.loc v x) = size x := by
   rw [size, ← (g.loc v).zero, (g.loc v).dist]; rfl
 
-lemma gen_pair (x y : S.G A) : pair (g.gen x) (g.gen y) = pair x y := by
-  rw [pair, gen_size, gen_size, g.gen.dist]; rfl
-
 lemma gen_dil (t : ℝ) (x : S.G A) : g.gen (dil t x) = dil t (g.gen x) :=
   similarity_dil (c := 1) g.gen.zero (by simp) ..
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.PP
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackMask
@@ -21,12 +22,6 @@ variable {T : Tower} {C : Sheet} [C.Tensor]
 namespace Carrier
 
 variable (c : Carrier C) (W : World T C)
-
-theorem piece_apply (S : Set c.idx) (t F A) :
-    c.piece W S t F A = (c.stack W t F A).mask S := rfl
-
-theorem piece_mono : Monotone (c.piece W) :=
-  fun _ _ h t F A => (c.stack W t F A).mask_mono h
 
 @[simp] theorem piece_empty : c.piece W ∅ = ⊥ := by
   funext t F A
@@ -68,15 +63,6 @@ variable [LinearOrder c.idx]
 /-- Graded cut family. -/
 def grade (u : Ev C.Cut) (i : c.idx) : Ev C.Cut :=
   fun t F A => (c.pr W i t F A).map (u t F A ⊓ c.piece W (Set.Iic i) t F A)
-
-theorem grade_apply (u : Ev C.Cut) (i : c.idx) (t F A) :
-    c.grade W u i t F A = (c.stack W t F A).gradeCut (u t F A) i := rfl
-
-theorem grade_le (u : Ev C.Cut) (i : c.idx) :
-    c.grade W u i ≤ (c.lane i).full W :=
-  fun t F A => by
-    rw [Lane.full_apply, ← (c.pr_on W i t F A).tgt, grade]
-    exact Arr.map_le_full ..
 
 end Carrier
 

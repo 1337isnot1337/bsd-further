@@ -102,8 +102,6 @@ def map (f : α → β) : Selector R β where
   event_compl _ := P.event_compl _
   event_inter _ _ := P.event_inter _ _
 
-theorem map_event (f : α → β) (s) : P.map f s = P (f ⁻¹' s) := rfl
-
 @[simp] theorem map_id : P.map id = P := rfl
 
 theorem map_map (f : α → β) (g : β → γ) : (P.map f).map g = P.map (g ∘ f) := rfl

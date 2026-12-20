@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Regular
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.GridBasic
@@ -29,9 +30,6 @@ theorem Side.scale_pos (s : Side) (t : ℝ) : 0 < s.scale t := by
 
 theorem Side.continuous_scale (s : Side) : Continuous s.scale := by
   cases s <;> simp [scale, Real.continuous_exp, continuous_const]
-
-theorem Side.coord_le {y z y' z' : ℝ} (s : Side) (hy : y ≤ y') (hz : z ≤ z') :
-    s.coord y z ≤ s.coord y' z' := by cases s <;> assumption
 
 theorem bump_valid {I : Band} (h : P.Valid I) (s : Side) (d : ℝ) :
     (bump P s d).Valid I :=

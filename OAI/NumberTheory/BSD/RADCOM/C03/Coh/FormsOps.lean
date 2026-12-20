@@ -18,10 +18,6 @@ variable {W : Coh} [W.Strict] {A B C D : W.C.Ob} {X : W.G.Cut} {f : W.G.Arr}
 
 namespace Below
 
-theorem meet_eq (h : W.Below C A) (k : W.Below C B)
-    (le : W.d A - W.formGap A B ≤ W.d C) : W.meet A B = C :=
-  Eq.symm ((h.meet k).eq_of_d (by rwa [(h.comm_right k).d_meet]))
-
 theorem join_eq (h : W.Below A C) (k : W.Below B C)
     (le : W.d C ≤ W.d B + W.formGap A B) : W.join A B = C :=
   (h.join k).eq_of_d (by rwa [(h.comm_left k).d_join])
@@ -47,12 +43,6 @@ theorem plus : W.Comm (A ⊞ C) (B ⊞ D) := by
 theorem gap_plus : W.formGap (A ⊞ C) (B ⊞ D) = W.formGap A B + W.formGap C D := by
   rw [formGap,W.η.ob_plusT, ← Arr.id_plus_id]
   exact h.pole_plus k.toRational
-
-theorem join_plus :
-    W.join (A ⊞ C) (B ⊞ D) = W.join A B ⊞ W.join C D := by
-  apply (h.join_left.plus k.join_left).join_eq (h.join_right.plus k.join_right)
-  rw [W.d_plus, W.d_plus, h.d_join, k.d_join, h.gap_plus k]
-  exact le_of_eq (by ring)
 
 /-! ## Products -/
 
@@ -86,14 +76,6 @@ theorem gap_mul_left :
     W.formGap (C * A) (C * B) = W.r C * W.formGap A B := by
   rw [formGap,W.η.ob_mulT, Ob.id_mul]
   exact h.pole_id_mul c
-
-theorem dist_mul_right :
-    W.formDist (A * C) (B * C) = W.formDist A B * W.r C := by
-  rw [formDist, h.gap_mul_right c, h.symm.gap_mul_right c, ← add_mul, formDist]
-
-theorem dist_mul_left :
-    W.formDist (C * A) (C * B) = W.r C * W.formDist A B := by
-  rw [formDist, h.gap_mul_left c, h.symm.gap_mul_left c, ← mul_add, formDist]
 
 theorem mul_meet :
     W.meet (C * A) (C * B) = C * W.meet A B := by
@@ -154,10 +136,6 @@ include h
 theorem gap_congr :
     W.formGap A C = W.formGap B D := by
   rw [← j.pole_left h, i.pole_right ((i.comm_congr j).mp h)]
-
-theorem dist_congr :
-    W.formDist A C = W.formDist B D := by
-  rw [formDist, formDist, i.gap_congr j h, j.gap_congr i h.symm]
 
 theorem meet : W.Isom (W.meet A C) (W.meet B D) f := by
   have k := (i.comm_congr j).mp h

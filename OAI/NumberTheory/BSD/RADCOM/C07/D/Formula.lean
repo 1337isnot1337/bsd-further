@@ -66,14 +66,6 @@ lemma mem_vars_bind (f : α → PosExpr β) (e : PosExpr α) (b : β) :
   ext
   simp [map, mem_vars_bind, eq_comm]
 
-lemma bind_congr {f g : α → PosExpr β} (e : PosExpr α)
-    (h : Set.EqOn f g e.vars) : e.bind f = e.bind g := by
-  induction e with
-  | var => exact h (Set.mem_singleton _)
-  | top | bot => rfl
-  | sup _ _ he hk | inf _ _ he hk =>
-    rw [bind, bind, he (by intro a ha; exact h (.inl ha)), hk (by intro a ha; exact h (.inr ha))]
-
 @[simp] lemma bind_id (e : PosExpr α) : e.bind var = e := by induction e <;> simp [*]
 
 lemma bind_bind (f : α → PosExpr β) (g : β → PosExpr γ) (e : PosExpr α) :

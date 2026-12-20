@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Ultra
@@ -296,9 +297,6 @@ lemma Good.lim_point (hp : Good D p) : Lim p (point D p) := by
 
 lemma Lim.dist_zero (hp : Lim p a) (hq : Lim q a) :
     Tendsto (fun t => Dist.dist (p t) (q t)) atTop (𝓝 0) := by simpa using hp.dist hq
-
-lemma Lim.point_eq (hp : Lim p a) : point D p = a :=
-  hp.good.lim_point.unique hp
 
 lemma Lim.chord (hp : Lim p a) (hq : Lim q b) (u : I) :
     Lim (fun t => chord (p t) (q t) u) (chord a b u) :=

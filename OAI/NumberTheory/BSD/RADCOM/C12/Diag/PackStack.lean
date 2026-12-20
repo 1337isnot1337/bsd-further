@@ -174,20 +174,6 @@ theorem sliceOK (h : Stable s p P) (hb : Slice.Bundle c d s t)
   lo := by rw [hb.lo]; exact h.box fun i => (hp i).lo
   hi := by rw [hb.hi]; exact h.box fun i => (hp i).hi
 
-theorem sliced_iff (h : Stable s p P) (hb : Slice.Bundle c d s t)
-    (hp : ∀ i, (p i).Sliced (c i) (q i)) :
-    P.Sliced d Q ↔ Stable t q Q := by
-  have aux {R} (hs : P.Sliced d R) : Stable t q R := {
-    total := (hb.obj.trans hs.obj).symm
-    part := fun i => ((hb.obj_part i).trans (hp i).obj).symm
-    inc := fun i => (hp i).over hs (hb.inc i) (h.inc i)
-    pr := fun i => hs.over (hp i) (hb.pr i) (h.pr i)
-  }
-  refine ⟨aux, ?_⟩
-  intro hs
-  have ds := (h.sliceOK hb fun i => (hp i).ok).sliced
-  exact ds.congr (.refl _) ((aux ds).unique hs)
-
 end Slice
 end Stable
 
@@ -209,10 +195,5 @@ theorem amp_plus (c d : X.Col) (hx : P.base = X) :
   refine (P.stable_amp _ hx).unique ?_
   exact ((P.stable_amp c hx).plus (P.stable_amp d hx)).congr
     (by rintro (i|j) <;> exact .refl _) (.refl _)
-
-theorem shift_total [Shifted L] (s : D.G.Stack I) (hp : ∀ i, (p i).base = s.part i) (u) :
-    ((total s p).shift u).Same (total s fun i => (p i).shift u) :=
-  ((stable_total s hp).shift u).unique
-    (stable_total s fun i => (base_shift ..).trans (hp i))
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack

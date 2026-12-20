@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.ST.Z
@@ -62,8 +63,6 @@ def sub (G H : QGroup) : Subgroup G where
   one_mem' := one_mem H
   mul_mem' ha hb := H.mul_mem' ha hb
   inv_mem' ha := H.inv_mem' ha
-
-lemma mem_sub (g : G) : g ∈ sub G H ↔ (g : ℍ) ∈ H := Iff.rfl
 
 instance sub_closed (G H : QGroup) : IsClosed (sub G H : Set G) :=
   H.isClosed.preimage continuous_subtype_val

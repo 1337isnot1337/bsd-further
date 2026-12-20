@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
 import OAI.LinearAlgebra.TensorProduct.Induction
@@ -193,10 +194,6 @@ lemma comp_iff_of_eq (h : IsBC f) (e : ψ.comp φ = χ)
   let : RingHomCompTriple φ ψ χ := ⟨e⟩
   rw [← show g.comp f = k from LinearMap.ext he]
   exact h.comp_iff g
-
-lemma comp_of_eq (h : IsBC f) {g : N →ₛₗ[ψ] P} (hg : IsBC g) (e : ψ.comp φ = χ)
-    {k : M →ₛₗ[χ] P} (he : ∀ x, g (f x) = k x) : IsBC k :=
-  (h.comp_iff_of_eq e he).mpr hg
 
 lemma id : IsBC (LinearMap.id : M →ₗ[A] M) :=
   of_equiv (TensorProduct.lid A M) (fun _ => one_smul _ _)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.TArr
 
@@ -80,12 +81,6 @@ theorem Same.of_pres (num : x.num.Same y.num)
   · rw [← q, id_comp tx.tgt, comp_id tx.src]
 
 variable [L.ArrowLaws]
-
-theorem inv_cmp (h : ∀ᶠ i in U, x.src i = y.src i) :
-    (x.cmp y).inv = y.cmp x := by
-  have k := h.mono fun _ hi => hi.symm
-  apply (iso_cmp h).epi.cancel (by simp) ((cmp_on h).tgt.trans (cmp_on k).src.symm)
-  rw [(iso_cmp h).inv_comp, cmp_cmp h k, cmp_self, (cmp_on h).src]
 
 theorem Arr.cmp (h : x.Arr y f f') (k : z.Arr w f g') :
     g' ⊚ x.cmp z = y.cmp w ⊚ f' := by

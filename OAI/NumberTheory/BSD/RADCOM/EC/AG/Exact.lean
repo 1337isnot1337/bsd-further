@@ -37,9 +37,6 @@ lemma mat_inv_mul (h : ∀ i, IsUnit (M i)) :
     g.mat (fun i => (M i)⁻¹) * g.mat M = 1 := by
   simp_rw [← mat_mul, Mat.inv_mul (h _), mat_one]
 
-lemma mat_unit (h : ∀ i, IsUnit (M i)) : IsUnit (g.mat M) :=
-  Mat.SplitMono.unit ⟨_, mat_inv_mul g h⟩
-
 lemma mat_inv (h : ∀ i, IsUnit (M i)) :
     g.mat (fun i => (M i)⁻¹) = (g.mat M)⁻¹ :=
   (Matrix.inv_eq_left_inv (mat_inv_mul g h)).symm

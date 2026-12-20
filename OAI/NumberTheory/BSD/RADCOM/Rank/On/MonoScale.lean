@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Map
 
@@ -104,12 +105,6 @@ theorem inf_of_sup (hr : IsValOn a b r) (hs : IsStrictOn c d s)
   rw [sup] at hsu
   linarith only [hsu, congrArg (k * ·) (hr.val hx hy), hs.val (h.mem hx) (h.mem hy),
     h.scale hx, h.scale hy, h.scale (inf_mem_Icc hx hy)]
-
-theorem sup_of_inf (hr : IsValOn a b r) (hs : IsStrictOn c d s)
-    (hx : x ∈ Icc a b) (hy : y ∈ Icc a b)
-    (inf : f (x ⊓ y) = f x ⊓ f y) :
-    f (x ⊔ y) = f x ⊔ f y :=
-  h.dual.inf_of_sup hr.dual hs.dual (dual_mem_Icc hx) (dual_mem_Icc hy) inf
 
 end MonoScaleOn
 end OAI.NumberTheory.BSD.RADCOM

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
@@ -141,8 +142,6 @@ theorem pieces_shortExact : Pieces U W B (fun i => ((W i).η.arr (f i)).im) wher
     filter_upwards [hf,hg,ex,a.bundle,c.bundle] using fun _ => pre_shortExact)
   post := c.of_iso (by
     filter_upwards [hf,hg,ex,a.bundle,c.bundle] using fun _ => post_shortExact)
-
-theorem of_shortExact : Adm U W B := (a.pieces_shortExact c hf hg ex).adm
 
 end
 

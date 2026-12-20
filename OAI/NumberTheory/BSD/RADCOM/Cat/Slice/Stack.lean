@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.StackDefs
@@ -128,19 +129,6 @@ theorem over_compare {a' b' : C.Stack ι} (hb' : Bundle f h a' b') :
     g.Over h (a.compare a') (b.compare b') := by
   rw [Stack.compare_eq_lift, Stack.compare_eq_lift, hb.host, hb.obj]
   exact hb'.over_lift hb.total hb.pr
-
-theorem push_compare {a' b' : C.Stack ι} (hb' : Bundle f h a' b')
-    (U : C.Cut) :
-    (b.compare b').map (g.push U) = h.push ((a.compare a').map U) := by
-  apply le_antisymm ((hb.over_compare hb').map_push_le le_rfl)
-  have h1 : (a'.compare a).map ((a.compare a').map U) ≤ U := by
-    rw [← Arr.map_comp, Stack.compare_comp_compare, Stack.compare_self, Ob.map_id]
-    · exact inf_le_left
-    · exact funext fun i => (hb.host_part i).trans (hb'.host_part i).symm
-  have h2 := (b.compare b').map_mono ((hb'.over_compare hb).map_push_le h1)
-  rw [← Arr.map_comp, Stack.compare_comp_compare, Stack.compare_self, Ob.map_id] at h2
-  · exact (le_inf le_rfl (hb'.obj ▸ hb'.total.push_le _)).trans h2
-  · exact funext fun i => (hb'.obj_part i).trans (hb.obj_part i).symm
 
 theorem reindex {κ : Type*} [Finite κ] (e : κ ≃ ι) :
     Bundle (fun i => f (e i)) g (a.reindex e) (b.reindex e) where

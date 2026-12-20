@@ -95,8 +95,6 @@ theorem comp_assoc {a : Dims B} (U : Subst u a) :
     (S.comp T).comp U = S.comp (T.comp U) :=
   mat_injective (funext fun _ => Matrix.mul_assoc _ _ _)
 
-theorem vec_apply (i : B) (x : w i → ℝ) : S.vec i x = S.mat i *ᵥ x := rfl
-
 @[simp] theorem vec_id (v : Dims B) (i : B) : (id v).vec i = LinearMap.id :=
   LinearMap.ext fun x => one_mulVec x
 

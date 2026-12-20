@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
@@ -82,22 +83,5 @@ lemma Direction.weight_ge (h : Direction D) : 1 / 2 ≤ weight D :=
 
 lemma Direction.weight_pos (h : Direction D) : 0 < weight D :=
   lt_of_lt_of_le (by norm_num) h.weight_ge
-
-lemma continuous_weight (hB : HP B) (hC : HP C) :
-    Continuous fun t : ℝ => weight (B + t • C) := by
-  let u := ∫ z, B z * C z ∂stdGaussian Plane
-  have : (fun t : ℝ => weight (B + t • C)) =
-      (fun t => weight B + t ^ 2 * weight C + 2 * t * u) := by
-    ext t
-    rw [← weight_smul]
-    unfold weight u
-    rw [← integral_add hB.integrable_sq (hC.smul t).integrable_sq, ← integral_const_mul,
-      ← integral_add (by exact hB.integrable_sq.add (hC.smul t).integrable_sq)
-        (by exact (hB.memLp_two.integrable_mul hC.memLp_two).const_mul _)]
-    congr 1
-    ext
-    simp
-    ring
-  rw [this]; fun_prop
 
 end OAI.NumberTheory.HeckeWeil.Win.Phys

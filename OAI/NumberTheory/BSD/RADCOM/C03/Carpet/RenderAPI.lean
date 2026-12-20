@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Render
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Cylinder
@@ -42,9 +43,6 @@ lemma arr_zero : R.arr l m 0 = (R.ob l).zero (R.ob m) :=
 lemma arr_neg (f) : R.arr l m (-f) = - R.arr l m f :=
   Arr.ext (by simp) (by simp) fun x => map_neg (R.arrRun l m x) f
 
-lemma arr_sub (f g) : R.arr l m (f - g) = R.arr l m f - R.arr l m g := by
-  rw [sub_eq_add_neg, arr_add, arr_neg]; rfl
-
 lemma arr_fst : R.arr (R.plus l m) l (S.fst A B) = (R.ob l).fst (R.ob m) := by
   apply Arr.src_plus_ext ((R.src ..).trans (R.ob_plus ..)) rfl
   · rw [Ob.fst_inl, ← R.arr_inl, ← R.arr_comp, S.fst_inl, R.arr_id]
@@ -82,11 +80,6 @@ lemma arr_iso {f} (h : S.IsIso f) : (R.arr l m f).Iso := by
     rw [← arr_comp, h.inv_comp, arr_id, src]
   · apply Arr.epi_of_right_inv (g := R.arr m l h.inv)
     rw [← arr_comp, h.comp_inv, arr_id, tgt]
-
-lemma arr_inv {f : S.Hom A B} (h : S.IsIso f) : R.arr m l h.inv = (R.arr l m f).inv := by
-  symm
-  apply (R.arr_iso l m h).inv_eq_of_left (by simp)
-  rw [← arr_comp, h.inv_comp, arr_id, src]
 
 lemma link_ext {m m' : R.Link B} {f} (h : S.IsIso f)
     (e : R.arr l m f = R.arr l m' f) : m = m' := by
@@ -219,10 +212,6 @@ lemma cut_graph (f) :
 lemma cut_right (x) :
     R.cut (R.mul l m) (P.right x B) = R.cut l x * (R.ob m).full := by
   rw [← box_top, cut_box, cut_top]
-
-lemma cut_left (y) :
-    R.cut (R.mul l m) (P.left A y) = (R.ob l).full * R.cut m y := by
-  rw [← top_box, cut_box, cut_top]
 
 lemma cut_elbow (x x' y y') :
     R.cut (R.mul l m) (P.elbow x x' y y') =

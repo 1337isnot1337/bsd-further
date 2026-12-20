@@ -105,43 +105,5 @@ private lemma same_prod {J : Label X.End (α × β)} {K : Label Y.End (α × β)
   cases h.obj
   exact .of_eq (ext_prod h.eq k.eq)
 
-lemma tensor_assoc [StandardBorelSpace γ] (N : Label Z.End γ) :
-    (((L.tensor M).tensor N).map MeasurableEquiv.prodAssoc).Same (L.tensor (M.tensor N)) := by
-  let J := (L.tensor M).tensor N
-  let J' := J.map MeasurableEquiv.prodAssoc
-  have e₁ : J'.fst = J.fst.fst :=
-    (J.map_map measurable_fst (MeasurableEquiv.measurable _)).trans
-      (J.map_map measurable_fst measurable_fst).symm
-  apply same_prod
-  · rw [show ((J.map MeasurableEquiv.prodAssoc)).fst = _ from e₁]
-    unfold J
-    rw [fst_tensor, fst_tensor, fst, map_tensorRight _ _ measurable_fst,
-      ← fst, fst_tensor]
-    exact L.tensorRight_mul _ _
-  · rw [snd_tensor]
-    apply same_prod
-    · have e : J'.snd.fst = J.fst.snd := by
-        unfold fst snd J'
-        rw [map_map _ measurable_snd (MeasurableEquiv.measurable _),
-          map_map _ measurable_fst (measurable_snd.comp (MeasurableEquiv.measurable _)),
-          map_map _ measurable_snd measurable_fst]
-        rfl
-      change J'.snd.fst.Same _
-      rw [e]
-      unfold J
-      rw [fst_tensor, fst, map_tensorLeft _ _ measurable_fst, ← fst, fst_tensor,
-        snd, map_tensorRight _ _ measurable_snd, ← snd, snd_tensor]
-      exact M.tensorLeft_tensorRight _ _
-    · have e : J'.snd.snd = J.snd := by
-        unfold snd J'
-        rw [map_map _ measurable_snd (MeasurableEquiv.measurable _),
-          map_map _ measurable_snd (measurable_snd.comp (MeasurableEquiv.measurable _))]
-        rfl
-      change J'.snd.snd.Same _
-      rw [e]
-      unfold J
-      rw [snd_tensor, snd, map_tensorLeft _ _ measurable_snd, ← snd, snd_tensor]
-      exact (N.tensorLeft_mul _ _).symm
-
 end Label
 end OAI.NumberTheory.BSD.RADCOM

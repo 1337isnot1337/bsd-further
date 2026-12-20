@@ -36,11 +36,6 @@ theorem deg_map {U} (h : W.Reg A U) : W.deg B (i.map U) = W.deg A U := by
   rw [← R.inc.eta_lift]
   exact h.deg_map_of_mono R.lift.left R.lift.mono R.saturated
 
-theorem reg_map_iff {U : W.G.Cut} (hu : U ≤ (W.η.ob A).full) :
-    W.Reg B (i.map U) ↔ W.Reg A U :=
-  ⟨fun h => (R.gen.mono.comap_map (R.inc.on.src.symm ▸ hu)) ▸ R.inc.reg_comap h,
-    R.inc.reg_map⟩
-
 theorem reg_im : W.Reg B i.im := by
   rw [← map_full R.inc.on.src]
   exact R.inc.reg_map R.left.reg_full

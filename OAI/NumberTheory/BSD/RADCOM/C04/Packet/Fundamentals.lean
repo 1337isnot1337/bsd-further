@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Local
@@ -202,17 +203,6 @@ lemma spec_packetRect (B w) {I : Finset ℕ} (hi : I ⊆ s) (g b) :
     (W.place p).spec d (q.S A B w) (packetRect ⊥ (fun i => q.axes A i B w) I g b) =
       packetRect ⊥ (fun i => q.spec p d A B w (QMat.unitRow i)) I g b :=
   (h.axes a pd diag).spec_packetRect hp hd (q.bundle_S ..) hi g b
-
-lemma pair_spec {i j} {z : ℤ} (hi : i ∈ s) (hj : j ∈ s) (ne : i ≠ j) (hz : z = 1 ∨ z = -1)
-    (B w g g') {b b' : ℝ} (hb : 0 ≤ b) (hb' : 0 ≤ b') :
-    q.spec p d A B w (QMat.unitRow i + z • QMat.unitRow j) (g + z • g') (b + b') ≤
-      q.spec p d A B w (QMat.unitRow i) g b ⊔ q.spec p d A B w (QMat.unitRow j) g' b' :=
-  le_trans
-    (((W.extended _).dom (h.host a (.pair hi hj ne hz) ..)).mono hd
-      (((W.extended _).dom (h.host a (.axis hi) ..)).sup
-        ((W.extended _).dom (h.host a (.axis hj) ..)))
-      (h.pair a pd diag hi hj ne hz B w g g' hb hb'))
-    ((h.axes a pd diag).spec_sup hp hd (q.bundle_S ..) hi hj ne g b g' b').le
 
 end PacketRF.Laws
 end OAI.NumberTheory.BSD.RADCOM

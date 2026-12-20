@@ -81,14 +81,4 @@ theorem cut_send (l : F.UPLink) {A}
 
 variable [G.Total]
 
-theorem send_sub [∀ i, (C' i).Reg] [D'.Reg]
-    [∀ i, (S i).StrictSub] [T.StrictSub] (l : F.UPLink) {A}
-    (h : ∀ i, A i ≤ (l.src i).full) :
-    q.send (l.sub A) = (q.send l).sub (fun i => (S i).cut (A (φ i))) := by
-  refine eq_sub (funext fun i => (S i).ob_subT (h _)) ?_
-  rw [q.cut_send l (Eventually.of_forall h)]
-  have e := q.arr (Map.UPLink.Arr.incl l A)
-  rw [T.arr_inclT (l.cut_le_full A)] at e
-  exact e.congr (Eventually.of_forall fun i => (S i).arr_inclT (h _))
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP.Square

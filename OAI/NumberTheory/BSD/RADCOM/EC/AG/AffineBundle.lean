@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Localization
@@ -189,17 +190,6 @@ lemma Γmap_surjective (a : X.IsAffine) (hf : f ∈ V.hom W) (e : Mat.SplitEpi f
   obtain ⟨g,hg,k⟩ := exists_right_inverse a hf e
   exact fun t => ⟨Γmap hg t, Subtype.ext (by
     rw [Γmap_val, Γmap_val, ← Matrix.mul_assoc, k, Matrix.one_mul])⟩
-
-lemma exists_split (a : X.IsAffine) (hf : f ∈ V.hom W)
-    {P : Bundle X p} {g : Matrix p n X.Fn} (hg : g ∈ W.hom P)
-    (h : Mat.Split f g) :
-    ∃ r ∈ W.hom V, ∃ s ∈ P.hom W, r*f=1 ∧ g*s=1 ∧ f*r+s*g=1 := by
-  obtain ⟨s,hs,k⟩ := exists_right_inverse a hg h.epi
-  obtain ⟨r,hr,e⟩ := lift hf h ((W.hom W).sub_mem W.one_mem (mul_mem hs hg))
-    (by rw [Matrix.mul_sub, Matrix.mul_one, ← Matrix.mul_assoc, k, Matrix.one_mul, sub_self])
-  refine ⟨r,hr,s,hs,h.mono.cancel ?_,k,by rw [e, sub_add_cancel]⟩
-  rw [← Matrix.mul_assoc, e, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_assoc,
-    h.zero, Matrix.mul_zero, sub_zero, Matrix.mul_one]
 
 variable (V)
 

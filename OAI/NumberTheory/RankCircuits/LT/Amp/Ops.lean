@@ -57,10 +57,6 @@ lemma push_add (p : X → Y) (A B : Amp X) :
     push p (A+B) = push p A + push p B :=
   map_add (pushLinear p) A B
 
-lemma push_neg (p : X → Y) (A : Amp X) :
-    push p (-A) = -push p A :=
-  map_neg (pushLinear p) A
-
 lemma push_sub (p : X → Y) (A B : Amp X) :
     push p (A-B) = push p A - push p B :=
   map_sub (pushLinear p) A B

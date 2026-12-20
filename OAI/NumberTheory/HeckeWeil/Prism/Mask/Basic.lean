@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Mask.Lift
@@ -26,8 +27,6 @@ variable (m : Mask S)
 lemma le_pair (i) : m.profile ≤ (m.pair i).pl := finInf_le _ (i : Option (Fin m.n))
 
 lemma le_main : m.profile ≤ m.main.pl := m.le_pair none
-
-lemma le_branch (i) : m.profile ≤ (m.branch i).pl := m.le_pair (some i)
 
 lemma le_profile (p : S) {r : ℝ} (hh : r ≤ m.main p) (hs : ∀ i, r ≤ m.branch i p) :
     r ≤ m.profile p := by

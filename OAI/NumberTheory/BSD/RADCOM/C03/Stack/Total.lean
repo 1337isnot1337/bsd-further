@@ -54,12 +54,6 @@ theorem stable_total (s : W.G.Stack ι) (h : ∀ i, W.Form (a i) (s.part i)) :
     W.Stable s a (W.total s a) :=
   (W.stable_stack_canon h).total_compare rfl
 
-theorem stable_iff {s : W.G.Stack ι} :
-    W.Stable s a A ↔ (∀ i, W.Form (a i) (s.part i)) ∧ W.total s a = A := by
-  constructor
-  · exact fun h => ⟨h.part, h.total_eq⟩
-  · rintro ⟨h, rfl⟩; exact W.stable_total s h
-
 end
 
 /-! ## The lifted stack -/
@@ -74,30 +68,6 @@ theorem eta_stack (h : W.Stable s a A) : h.stack.map W.η = s := by
   · exact h.eta
   · exact funext h.eta_inc
   · exact funext h.eta_pr
-
-theorem lift_diag (h : W.Stable s a A) (k : W.Stable t b B)
-    {f : ι → W.G.Arr} (hf : ∀ i, W.Integral (a i) (b i) (f i)) :
-    W.lift A B (s.diag t f) =
-      h.stack.diag k.stack (fun i => W.lift (a i) (b i) (f i)) := by
-  refine W.lift_eq h.bundle k.bundle (h.stack.diag_on k.stack _) ?_
-  rw [W.η.arr_diagT, h.eta_stack, k.eta_stack, funext (fun i => (hf i).eta_lift)]
-  exact fun _ => W.lift_on ..
-
-theorem lift_lift (h : W.Stable s a A) (k : W.Form B X)
-    {f : ι → W.G.Arr} (hf : ∀ i, W.Integral B (a i) (f i)) :
-    W.lift B A (s.lift X f) =
-      h.stack.lift B (fun i => W.lift B (a i) (f i)) := by
-  refine W.lift_eq k.bundle h.bundle (h.stack.lift_on ..) ?_
-  rw [W.η.arr_liftT, h.eta_stack, k.eta, funext (fun i => (hf i).eta_lift)]
-  exact fun _ => W.lift_on ..
-
-theorem lift_desc (h : W.Stable s a A) (k : W.Form B X)
-    {f : ι → W.G.Arr} (hf : ∀ i, W.Integral (a i) B (f i)) :
-    W.lift A B (s.desc X f) =
-      h.stack.desc B (fun i => W.lift (a i) B (f i)) := by
-  refine W.lift_eq h.bundle k.bundle (h.stack.desc_on ..) ?_
-  rw [W.η.arr_descT, h.eta_stack, k.eta, funext (fun i => (hf i).eta_lift)]
-  exact fun _ => W.lift_on ..
 
 theorem lift_mat (h : W.Stable s a A) (k : W.Stable u c B)
     {f : κ → ι → W.G.Arr} (hf : ∀ j i, W.Integral (a i) (c j) (f j i)) :

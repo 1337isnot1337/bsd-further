@@ -77,15 +77,6 @@ theorem cone_congr
     exact fjoin_congr fun i hi => by rw [hj i hi, hg i hi]
   simp only [cone, span, hr]
 
-theorem event_congr (he : e.Valid B s)
-    (hj : ∀ i ∈ s, p.j i = p'.j i) (hg : ∀ i ∈ s, p.tag i = p'.tag i) :
-    n.event B p e = n.event B p' e := by
-  refine PosExpr.eval_congr (X := Lᵒᵈ) e ?_
-  rintro (t|b) ha
-  · have ht := (Atom.valid_cone.mp (he _ ha)).sub
-    exact cone_congr (L := L) (fun i hi => hj i (ht hi)) (fun i hi => hg i (ht hi))
-  · rfl
-
 variable [SupSet L] {sh : Shape} {rank : L → ℝ} {m : ℝ}
 
 theorem Uniform.regular_of_pair (h : n.Uniform B sh rank m)
@@ -136,11 +127,6 @@ theorem le_span (hu : u ≤ n.hi) (hle : ∀ r, ok r → u ≤ n.rect p s r) :
   rintro _ (rfl | ⟨r,hr,rfl⟩)
   · exact hu
   · exact hle r hr
-
-theorem span_anti {ok' : Grant Λ → Prop} (hh : ∀ r, ok' r → ok r) :
-    n.span p s ok ≤ n.span p s ok' :=
-  h.le_span hs (fun r hr => ho r (hh r hr))
-    (h.span_mem hs ho).2 (fun r hr => h.span_le_rect hs ho (hh r hr))
 
 end Span
 

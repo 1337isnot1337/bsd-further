@@ -105,11 +105,6 @@ lemma Fits.exists_incl {b : Blocks L ι} {x} (hx : b.Fits x) :
     ∃ x', b.incl x' = x :=
   ⟨_, (b.incl_join _).trans hx.mix_const⟩
 
-lemma continuous_mix : Continuous b.mix := by
-  rw [← funext b.incl_join]
-  refine b.isometry_incl.continuous.comp (WProd.continuous_join.comp ?_)
-  exact continuous_pi fun i => (continuous_restr _).comp (continuous_apply i)
-
 section
 variable {b} {x y : F L}
 
@@ -161,14 +156,6 @@ lemma Fits.inf (hx : b.Fits x) (hy : b.Fits y) : b.Fits (x ⊓ y) := by
   rw [← show b.incl (x ⊓ y) = b.incl x ⊓ b.incl y from
     b.embed_assembleCut.push_inf x y]
   apply fits_incl
-
-lemma Fits.restr_inf (hx : b.Fits x) (hy : b.Fits y) (i : ι) :
-    restr (b.block i) (x ⊓ y) = restr (b.block i) x ⊓ restr (b.block i) y := by
-  obtain ⟨x, rfl⟩ := hx.exists_incl
-  obtain ⟨y, rfl⟩ := hy.exists_incl
-  rw [← show b.incl (x ⊓ y) = b.incl x ⊓ b.incl y from
-    b.embed_assembleCut.push_inf x y]
-  simp
 
 lemma Fits.sup (hx : b.Fits x) (hy : b.Fits y) : b.Fits (x ⊔ y) := by
   obtain ⟨x, rfl⟩ := hx.exists_incl
@@ -231,16 +218,6 @@ lemma Fits.dist_add (hx : b.Fits x) (hy : b.Fits y) (s : ι → ℝ) :
   rw [(b.fits_add _ _).dist_sq (b.fits_add _ _), hx.dist_sq hy]
   simp
 
-lemma Fits.gap_add (hx : b.Fits x) (hy : b.Fits y) (s : ι → ℝ) :
-    gap (b.add x s) (b.add y s) = gap x y := by
-  rw [(b.fits_add _ _).gap_eq (b.fits_add _ _), hx.gap_eq hy]
-  simp
-
-lemma Fits.pair_add (hx : b.Fits x) (hy : b.Fits y) (s : ι → ℝ) :
-    pair (b.add x s) y = pair x y + pair (b.flag s) y := by
-  rw [(b.fits_add _ _).pair_eq hy, hx.pair_eq hy, (b.fits_flag _).pair_eq hy]
-  simp [pair_shift_left, Finset.sum_add_distrib]
-
 end
 
 lemma add_anchor (t : ℝ) (s : ι → ℝ) : b.add (anchor t) s = shift (b.flag s) t := by
@@ -248,13 +225,6 @@ lemma add_anchor (t : ℝ) (s : ι → ℝ) : b.add (anchor t) s = shift (b.flag
 
 lemma mono_add (s : ι → ℝ) : Monotone (fun x => b.add x s) :=
   fun _ _ h => b.mono_mix fun _ => shift_mono _ h
-
-lemma mono_flag : Monotone b.flag :=
-  fun _ _ h => b.mono_mix fun i => anchor_mono (h i)
-
-lemma add_shift (x : F L) (t : ℝ) (s : ι → ℝ) :
-    b.add (shift x t) s = shift (b.add x s) t := by
-  simp [add, shift_shift, shift_mix, add_comm]
 
 lemma size_flag_sq (s : ι → ℝ) :
     size (b.flag s) ^ 2 = ∑ i, len (b.block i) * s i ^ 2 := by

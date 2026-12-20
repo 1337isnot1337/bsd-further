@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.ResTest
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Stack
@@ -140,11 +141,6 @@ end Valid
 section
 
 variable [C.Length] {U : Face → HMat ℕ → C.Cut}
-
-theorem Valid.len_sub_le [C.Reg] (h : τ.Valid D.Node)
-    (w : W.Typed D) (a : D.Valid A) (u : W.Stable D U) :
-    τ.len (W.sub U) A ≤ τ.len W A :=
-  h.len_le ((u.incl w).resHom a) (fun _ _ => Ob.mono_incl ..)
 
 theorem Valid.len_le_add_quot [C.Ab] (h : τ.Valid D.Node)
     (w : W.Typed D) (a : D.Valid A) (u : W.Stable D U) :

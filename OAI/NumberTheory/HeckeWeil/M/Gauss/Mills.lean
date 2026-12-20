@@ -128,11 +128,6 @@ lemma excess_lower (t : ℝ) : dens t / (t ^ 2 + 3) ≤ excess t 1 := by
   -- slack equals excess t 3
   linear_combination excess_nonneg t 3 - excess_rec0 t - t * excess_rec1 t + excess_rec2 t
 
-lemma excess_upper (ht : 0 < t) : excess t 1 ≤ dens t / t ^ 2 := by
-  have e : t * excess t 1 ≤ tail t := by linarith [excess_rec1 t, excess_nonneg t 2]
-  rw [sq, ← div_div, le_div_iff₀ ht, mul_comm]
-  exact e.trans (tail_upper ht)
-
 lemma prob_Icc {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
     (gaussianReal 0 1).real (Icc a b) ≤ (b - a) * dens a := by
   rw [Measure.real, gaussianReal_apply_eq_integral _ one_ne_zero,
@@ -143,14 +138,5 @@ lemma prob_Icc {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
       measurableSet_Icc (fun _ hx => dens_anti ha (ha.trans hx.1) hx.1)
     _ = _ := by
       rw [setIntegral_const, volume_real_Icc, max_eq_left (sub_nonneg.mpr hab), smul_eq_mul]
-
-lemma tail_anti : Antitone tail :=
-  fun _ _ h => measureReal_mono (Ici_subset_Ici.mpr h)
-
-lemma tail_sub {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
-    tail a - tail b ≤ (b - a) * dens a := by
-  rw [tail, tail, ← measureReal_sdiff (Ici_subset_Ici.mpr hab) measurableSet_Ici]
-  exact (measureReal_mono (show Ici a \ Ici b ⊆ Icc a b from
-    fun _ h => ⟨h.1, le_of_not_ge h.2⟩)).trans (prob_Icc ha hab)
 
 end OAI.NumberTheory.HeckeWeil.M.Gauss

@@ -92,10 +92,6 @@ lemma after_eq (h : X.PosDef) (hR : (R.res X).PosDef) :
   unfold res at h1 ⊢
   hmat [h.inv_mul, h1]
 
-lemma le_after (h : X.PosDef) (hR : (R.res X).PosDef) : X ≤ R.after X := by
-  rw [R.after_eq h hR]
-  exact le_add_of_nonneg_right (HMat.push_nonneg hR.inv.nonneg _)
-
 lemma before_eq (h : Y.PosDef) :
     R.before Y = Y - (1 + Y.pull R.mat)⁻¹.push (Y.mat * R.mat) := by
   have hR : (1 + Y.pull R.mat).PosDef :=

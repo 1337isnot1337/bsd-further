@@ -51,19 +51,6 @@ theorem isClosed_visible (W : Coh) (A) :
 
 theorem Host.visible [W.Dense] (h : W.Host A X) : W.Visible A X := Dense.visible h
 
-theorem dense_iff (W : Coh) :
-    W.Dense ↔ ∀ ⦃A⦄, W.Bundle A →
-      closure {Y | W.Reg A Y} = Set.Iic (W.η.ob A).full := by
-  constructor
-  · intro _ A a
-    rw [W.closure_reg]
-    exact Set.ext (fun _ => ⟨fun v => (Visible.toHost v).le, fun l => Host.visible ⟨a,l⟩⟩)
-  · intro h
-    constructor
-    intro A X x
-    rw [visible_iff,h x.bundle]
-    exact x.le
-
 namespace Visible
 
 theorem induction {P : W.G.Cut → Prop} (h : W.Visible A X)

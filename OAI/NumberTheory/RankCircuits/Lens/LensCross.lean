@@ -86,9 +86,6 @@ theorem goodSlots : L.Good z.d ∧ H.Good z.d :=
 theorem pairing (hp : p ∈ S) : z.Pairing (n.low L H p) (n.high L H p) p 1 :=
   (lc.hit hp).pairing lc.low lc.high (lc.has hp)
 
-theorem light_u : z.u.Light S :=
-  Scale.light_of_subset lc.has
-
 theorem light_G : z.G.Light S :=
   Scale.light_of_subset lc.has
 

@@ -105,11 +105,4 @@ lemma prod_left [Finite ι] [Finite κ] (h : iSupIndep u) :
   rw [iSupIndep_iff_len, ← iSup_prod, h.len_iSup, Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun i _ => (h.prod_right i).len_iSup.symm
 
-lemma of_prod [Finite ι] [Finite κ] (hl : iSupIndep (fun i => ⨆ j, u (i,j)))
-    (hr : ∀ i, iSupIndep (fun j => u (i,j))) : iSupIndep u := by
-  cases nonempty_fintype ι
-  cases nonempty_fintype κ
-  rw [iSupIndep_iff_len, iSup_prod, hl.len_iSup, Fintype.sum_prod_type]
-  exact Finset.sum_congr rfl fun i _ => (hr i).len_iSup
-
 end iSupIndep

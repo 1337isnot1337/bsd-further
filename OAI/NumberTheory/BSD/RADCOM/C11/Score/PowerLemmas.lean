@@ -133,11 +133,6 @@ lemma law_power (I : Type) [Fintype I] : (L.power I).law = Measure.pi (fun _ => 
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [L.law_apply (hE i), rr_event]
 
-lemma cut_power {E : I → Set α} (hE : ∀ i, MeasurableSet (E i)) :
-    (L.power I).cut (univ.pi E) = Finset.univ.ten (fun i => L.cut (E i)) := by
-  rw [cut, proj_power L hE, Finset.map_ten' Arr.im (by rw [← Ob.id_one]; simp [Ob.full_one]) Arr.im_mul]
-  rfl
-
 lemma proj_coord_power [DecidableEq I] (i : I) {E : Set α} (hE : MeasurableSet E) :
     ((L.power I).coord i).proj E =
       Finset.univ.ten (fun j => if j = i then L.proj E else X.id) := by
@@ -194,17 +189,6 @@ lemma Intertwines.power {L : Label X.End α} {M : Label Y.End α} {f : I → C.A
     Arr.ten_comp_ten (fun i _ => by rw [tgt_proj, (h i).on.src]),
     Arr.ten_comp_ten (fun i _ => by rw [(h i).on.tgt, src_proj])]
   exact Finset.ten_congr' fun i _ => (h i).comm _
-
-lemma map_power (I : Type) [Fintype I]
-    {β : Type*} [MeasurableSpace β] [Nonempty β] [StandardBorelSpace β]
-    {f : α → β} (hf : Measurable f) :
-    (L.power I).map (fun y i => f (y i)) = (L.map f).power I := by
-  have hg : Measurable (fun y : I → α => fun i => f (y i)) :=
-    Measurable.of_eval fun i => hf.comp (measurable_pi_apply i)
-  refine Same.eq (Same.of_proj_pi fun E hE => ?_)
-  have eq : (fun y i => f (y i)) ⁻¹' (univ.pi E) = univ.pi (fun i => f ⁻¹' E i) := rfl
-  rw [proj_map _ hg (.univ_pi hE), eq, proj_power L (fun i => (hE i).preimage hf), proj_power _ hE]
-  exact Finset.ten_congr' fun i _ => (proj_map _ hf (hE i)).symm
 
 end Label
 end OAI.NumberTheory.BSD.RADCOM

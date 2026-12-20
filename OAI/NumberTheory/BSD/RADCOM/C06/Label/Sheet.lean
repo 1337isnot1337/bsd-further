@@ -77,8 +77,6 @@ lemma projOn (s) : (L.proj s).ProjOn X (L.cut s) := (L.isProj s).on_im
 
 lemma mem_cut {s x} : x ∈ L.cut s ↔ L.proj s x = x := (L.projOn s).mem_iff
 
-lemma proj_mem (s x) : L.proj s x ∈ L.cut s := (L.projOn s).mem x
-
 lemma proj_comm (s t) : L.proj s ⊚ L.proj t = L.proj t ⊚ L.proj s :=
   congrArg Ob.Hom.arr (L.event_commute s t).eq
 
@@ -250,10 +248,6 @@ lemma cut_prod {t : Set β} (hs : MeasurableSet s) (ht : MeasurableSet t) :
 lemma proj_const (x : α) (hs : MeasurableSet s) :
     (const X.End x).proj s = if x ∈ s then X.id else X.zero X := by
   rw [proj, event_const _ hs]; split <;> rfl
-
-lemma cut_const (x : α) (hs : MeasurableSet s) :
-    (const X.End x).cut s = if x ∈ s then X.full else ⊥ := by
-  rw [cut, proj_const _ hs]; split <;> simp
 
 end Label
 end OAI.NumberTheory.BSD.RADCOM

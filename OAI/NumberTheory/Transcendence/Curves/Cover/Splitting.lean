@@ -455,10 +455,6 @@ theorem idempotent (x y : Sol σ A) : IsIdempotentElem (∑ i, x (b i) * y (c i)
     rw [← mul_assoc, d.eq_mul x y (b i), mul_assoc]
   rw [← Finset.mul_sum, d.dot_self, mul_one]
 
-theorem dot_zero [IsDomain S] {x y : Sol σ A} (h : x ≠ y) :
-    ∑ i, x (b i) * y (c i) = 0 :=
-  by_contra fun hn => h (Sol.ext fun a => mul_left_cancel₀ hn (d.eq_mul x y a))
-
 end Dual
 
 end EtaleTrace

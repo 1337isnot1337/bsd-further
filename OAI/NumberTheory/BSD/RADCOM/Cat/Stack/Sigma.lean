@@ -65,10 +65,6 @@ theorem sigma_pack (x : (Σ i, J i) → C.El) :
   let (i : ι) := Fintype.ofFinite (J i)
   simp only [pack_eq, Fintype.sum_sigma, sigma_inc, comp_apply, map_sum]
 
-theorem sigma_lift (X : C.Ob) (f : (Σ i, J i) → C.Arr) :
-    (s.sigma t h).lift X f = s.lift X fun i => (t i).lift X fun j => f ⟨i,j⟩ :=
-  Arr.ext rfl rfl fun x => by simp [lift_apply', sigma_pack]
-
 theorem sigma_diag (s' : C.Stack ι) (t' : ∀ i, C.Stack (J i))
     (h' : ∀ i, s'.part i = (t' i).total) (f : (Σ i, J i) → C.Arr) :
     (s.sigma t h).diag (s'.sigma t' h') f =
@@ -111,10 +107,6 @@ theorem prod_box (U : (ι × κ) → C.Cut) :
     (s.prod t h).box U = s.box fun i => (t i).box fun j => U ⟨i,j⟩ :=
   eq_of_forall_ge_iff fun W => by
     simp only [box_le_iff, map_box_le_iff, prod_inc, Prod.forall]
-
-theorem prod_lift (X : C.Ob) (f : (ι × κ) → C.Arr) :
-    (s.prod t h).lift X f = s.lift X fun i => (t i).lift X fun j => f ⟨i,j⟩ :=
-  Arr.ext rfl rfl fun x => by simp [lift_apply', prod_pack]
 
 theorem prod_diag (s' : C.Stack ι) (t' : ι → C.Stack κ)
     (h' : ∀ i, s'.part i = (t' i).total) (f : (ι × κ) → C.Arr) :

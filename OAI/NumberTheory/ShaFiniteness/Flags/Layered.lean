@@ -77,9 +77,6 @@ theorem sum {ι : Type*} {s : Finset ι} {g : ι → X → ℝ}
 theorem pair_left (y : X) : Layered (fun x => pair x y) :=
   fun x => ⟨integrable_layer_pair x y, integral_layer_pair x y⟩
 
-theorem pair_right (y : X) : Layered (fun x => pair y x) := by
-  simpa only [pair_comm _ y] using (pair_left y)
-
 theorem len : Layered (fun x : X => len x) := by
   simpa only [pair_anchor, one_mul] using (pair_left (anchor 1 : X))
 

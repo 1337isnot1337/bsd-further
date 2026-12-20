@@ -135,8 +135,6 @@ lemma body_self (t : ℝ) : Body D (t • D) := by
   rw [← add_smul]
   exact h.convex.smul (by linarith : 0 ≤ s + t)
 
-lemma body_zero : Body D 0 := by simpa using h.body_self 0
-
 end Direction
 
 lemma Body.add (hB : Body D B) (hC : Body D C) : Body D (B + C) := by

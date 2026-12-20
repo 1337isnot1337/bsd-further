@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Rows
@@ -139,12 +140,6 @@ lemma dir_eq (l k : Rows p D) (t : ℝ) :
     l.dir k t = l.len - colength (l.ker ⊔ (k.shift t).ker) := by
   rw [dir, sub_eq_sub_iff_add_eq_add]
   exact RowAPI.len_append ..
-
-lemma ker_prod {E : Type} [AddCommGroup E] (l : Rows p D) (k : Rows p E) :
-    (l.prod k).ker =
-      l.ker.comap (ambMap p (AddMonoidHom.fst D E)) ⊓
-      k.ker.comap (ambMap p (AddMonoidHom.snd D E)) := by
-  rw [prod,ker_append, RowAPI.ker_comp, RowAPI.ker_comp]
 
 section
 variable [Finite D] (hD : Primary p D)

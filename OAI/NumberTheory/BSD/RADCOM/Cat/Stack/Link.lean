@@ -236,10 +236,6 @@ theorem eq_link : w = s.link t p :=
 theorem dom (i) : F.Dom (s.part i) :=
   (h.part_src i) ▸ (p i).dom
 
-theorem iso_eq :
-    w.iso = (s.send F h.dom).diag t (fun i => (p i).iso) :=
-  congrArg Link.iso (h.unique (s.linkedStack_linkOf t p h.part_src h.part_tgt))
-
 end LinkedStack
 
 namespace Link

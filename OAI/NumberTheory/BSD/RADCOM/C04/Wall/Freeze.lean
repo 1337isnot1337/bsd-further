@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Ray
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
@@ -210,13 +211,6 @@ theorem len {a c : ℝ} (hA : D.Valid A) (prof : W.Profile D ℓ A p.v a c) :
   rw [Nat.cast_smul_eq_nsmul] at p1
   rw [e, p1.len dc, Wall.wt, (p1.sub dc hp.scalar).len dc,
     max_eq_left (by linarith [hp.nonneg]), max_eq_left (by linarith)]
-  ring
-
-theorem epi_of_le {a c : ℝ} (hA : D.Valid A) (prof : W.Profile D ℓ A p.v a c)
-    (le : p.t ≤ a) : (f A).Epi := by
-  rw [fz.epi_iff dc hp loc l cv t' hA (prof.growsAt dc loc hA hp.ray),
-    fz.len dc hp loc l cv t' hA prof, prof.len dc, Wall.wt, (prof.sub dc hp.scalar).len dc,
-    max_eq_left (hp.nonneg.trans le), max_eq_left (sub_nonneg.mpr le)]
   ring
 
 end

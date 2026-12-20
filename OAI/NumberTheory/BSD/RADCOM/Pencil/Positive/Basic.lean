@@ -95,11 +95,6 @@ lemma of_add_left (w : (u+v).PD (s ∪ t)) (hu : u.On s) (hv : v.On t)
   have := w.onSet Finset.subset_union_left
   rwa [onSet_add, hu.onSet_eq, hv.onSet_eq_zero hd.symm, add_zero] at this
 
-lemma of_add_right (w : (u+v).PD (s ∪ t)) (hu : u.On s) (hv : v.On t)
-    (hd : Disjoint s t) : v.PD t := by
-  have := w.onSet Finset.subset_union_right
-  rwa [onSet_add, hv.onSet_eq, hu.onSet_eq_zero hd, zero_add] at this
-
 variable {f : ℕ → ℕ}
 
 lemma ren (hu : u.PD s) (hf : ∀ i ∈ s, color (f i) = color i) (hi : Set.InjOn f s) :

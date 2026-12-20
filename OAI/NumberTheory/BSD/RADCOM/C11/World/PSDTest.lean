@@ -83,10 +83,6 @@ theorem test_integral (hX : 0 ≤ X) (hf : ∀ x, (w.probe q x).Integral A B f) 
     (w.test q X).Integral A B f :=
   (h.matrixLaw q).integral hX fun p => hf p.vec
 
-theorem test_isom (hX : 0 ≤ X) (hf : ∀ x, (w.probe q x).Isom A B f) :
-    (w.test q X).Isom A B f :=
-  (h.matrixLaw q).isom hX fun p => hf p.vec
-
 end
 
 section
@@ -138,11 +134,6 @@ theorem phase_nonpos (hx : (w.phase q).Reg A x) : (w.phase q).deg A x ≤ 0 := b
   refine Form.le_iff_quad.mpr fun y => ?_
   rw [← β.sq_dot _ 0, map_zero]
   exact h.nonpos (PProbe.arr q y) hx
-
-theorem test_nonpos {X} (hX : 0 ≤ X) (hx : (w.test q X).Reg A x) :
-    (w.test q X).deg A x ≤ 0 := by
-  rw [← phase_test, Chart.deg_test]
-  simpa only [map_zero] using Form.monotone_dot hX (h.phase_nonpos (q := q) hx)
 
 end Valid
 end C11.Plane

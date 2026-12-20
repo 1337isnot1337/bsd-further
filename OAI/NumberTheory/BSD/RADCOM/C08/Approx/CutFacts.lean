@@ -60,9 +60,6 @@ theorem vanishes (h : V ≤ U) (hk : V ≤ ker f) : out f U ≤ mass U - mass V 
 theorem ker_anti (U : Cut R) (h : ker f ≤ ker g) : out g U ≤ out f U := by
   linarith only [nullity f U, nullity g U, mass_mono (inf_le_inf_left U h)]
 
-theorem ker_congr (U : Cut R) (h : ker f = ker g) : out f U = out g U :=
-  (ker_anti U h.ge).antisymm (ker_anti U h.le)
-
 /-- Cancel left factor at cost of kernel loss. -/
 theorem cancel (f : R) (h : U.map g ≤ W) :
     out g U ≤ mass (W ⊓ ker f) + out (f * g) U := by

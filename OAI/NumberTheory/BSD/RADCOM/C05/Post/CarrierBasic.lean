@@ -228,12 +228,6 @@ theorem full_shift (A) :
   rw [X_shift]
   rfl
 
-theorem inc_shift (i : c.idx) (A) :
-    (c.shift A).inc W i = (c.inc W i).shift A := by
-  unfold inc
-  rw [stack_shift]
-  rfl
-
 variable (i : c.idx) (t : Finset ℕ) (F : Face) (A : HMat ℕ)
 
 theorem full_apply : c.full W t F A = (c.X W t F A).full := rfl

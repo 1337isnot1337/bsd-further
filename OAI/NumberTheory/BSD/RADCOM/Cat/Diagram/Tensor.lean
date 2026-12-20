@@ -68,15 +68,6 @@ theorem right_right (X : C.Table N) (A B : C.Ob) :
     (X.right A).right B = X.right (A * B) := by
   apply ext_obj <;> simp only [obj_right, arr_right, id_mul, mul_assoc, implies_true]
 
-theorem left_left (X : C.Table N) (A B : C.Ob) :
-    (X.left A).left B = X.left (B * A) := by
-  apply ext_obj <;> simp only [obj_left, arr_left, id_mul, mul_assoc, implies_true]
-
-theorem left_right (X : C.Table N) (A B : C.Ob) :
-    (X.left A).right B = (X.right B).left A := by
-  apply ext_obj <;>
-    simp only [obj_left, arr_left, obj_right, arr_right, mul_assoc, implies_true]
-
 theorem Valid.swapRight (hx : X.Valid) (A : C.Ob) :
     (X.right A).IsHom (X.left A) fun i => (X.obj i).swap A where
   on i := swap_on ..

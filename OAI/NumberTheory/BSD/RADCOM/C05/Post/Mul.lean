@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.CarrierBasic
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldGood
@@ -211,16 +212,6 @@ theorem arrow_plus (t e) :
 theorem d_plus (t F p A) :
     ((c ⊞ d).grid W t).d F p A = (c.grid W t).d F p A ⊞ (d.grid W t).d F p A :=
   arrow_plus c d W t (.wall F p A)
-
-theorem mark_plus (t F H A z) :
-    ((c ⊞ d).grid W t).mark F H A z =
-    (c.grid W t).mark F H A z ⊞ (d.grid W t).mark F H A z :=
-  arrow_plus c d W t (.mark F H A z)
-
-theorem res_plus (t F G A) :
-    ((c ⊞ d).grid W t).res F G A =
-    (c.grid W t).res F G A ⊞ (d.grid W t).res F G A :=
-  arrow_plus c d W t (.res F G A)
 
 theorem mul_plus (t u F G A B) :
     (c ⊞ d).mul W t u F G A B =

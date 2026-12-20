@@ -251,12 +251,6 @@ namespace Space
 
 def Test.one (f : D →ₐ[A] S) (x : X D) : X.Test S := ⟨.one f,fun _ => x⟩
 
-lemma Test.src_one (f : D →ₐ[A] S) (x : X D) (s : X.Fn) :
-    (Test.one f x).src s = f (s x) := rfl
-
-lemma Test.tgt_one (f : D →ₐ[A] S) (x : X D) (s : X.Fn) :
-    (Test.one f x).tgt s = s (X.mapOne f x) := rfl
-
 end Space
 
 namespace Bundle

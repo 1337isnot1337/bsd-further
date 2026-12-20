@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Good
 public import OAI.NumberTheory.RankCircuits.LT.Base.Rift
@@ -81,15 +82,6 @@ lemma fix_iff (a : Emb K) (m : ℕ) :
 
 lemma fix_deg (a : Emb K) : loc p (frob p) ^ (Spot.of (some p) a).deg • a = a :=
   (h.fix_iff _ _).mpr dvd_rfl
-
-lemma pow_size {v : Spot K (some p)} {x : v.F} (hx : ‖x‖ ≤ 1) : ‖x - x ^ v.size‖ < 1 := by
-  obtain ⟨x,rfl⟩ := v.read_surjective x
-  rw [← v.norm_embed, map_sub, map_pow, v.embed_read]
-  have hx' : ‖x v.rep‖ ≤ 1 := by rwa [← v.embed_read, v.norm_embed]
-  have he : airLoc (some p) (frob p ^ v.deg) • v.rep = v.rep := by
-    rw [airLoc_some, map_pow, h.fix_iff, Spot.of_rep]
-  have := frob_close hx' v.deg
-  rwa [← x.equiv, he] at this
 
 end Good
 

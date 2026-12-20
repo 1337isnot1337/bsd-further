@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -77,9 +78,6 @@ theorem reply_box (i d) : (u.reply i d).box q.A :=
 
 theorem floor_le (i d) : u.floor i ≤ u.reply i d :=
   (q.circle i).under _ _
-
-theorem ceiling_ge (i d) : u.reply i d ≤ u.ceiling i :=
-  (q.circle i).over_clamp _ _
 
 theorem vert_bound (i d) : |u.vertical i d| ≤ q.r i :=
   (q.circle i).swing_bound ..

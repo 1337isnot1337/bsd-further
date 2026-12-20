@@ -220,8 +220,6 @@ end Split
 
 variable (P : Selector X.End α) (ι)
 
-theorem cols_eq : P.cols ι = (X.colsStack ι).diagSelector (fun _ => P) := rfl
-
 theorem cols_event (e) : P.cols ι e = (P e).cols ι := rfl
 
 theorem arr_cols (e) : (P.cols ι e).arr = X.colsMap X ι (P e).arr := rfl

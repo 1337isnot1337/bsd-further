@@ -208,12 +208,6 @@ theorem pole_pair (k : W.Rational A D g) :
 theorem copair (k : W.Rational C B g) : W.Rational (A ⊞ C) B (f.copair g) :=
   (h.below.plus k.below).rational (h.integral.copair k.integral)
 
-theorem pole_copair (k : W.Rational C B g) :
-    W.pole (A ⊞ C) B (f.copair g) ≤ W.pole A B f + W.pole C B g := by
-  refine ((h.below.plus k.below).pole_le (h.integral.copair k.integral)).trans_eq ?_
-  rw [h.pole_eq, k.pole_eq, W.d_plus, W.d_plus]
-  ring
-
 /-! ## Rational cancellation -/
 
 theorem cancel_epi (e : f.Epi) (hs : g.src = W.η.ob B) :

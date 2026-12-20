@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Gain
@@ -62,12 +63,6 @@ lemma tint_inter (s t) : (g.tint (s ∩ t)).space = (g.tint s).space ⊓ (g.tint
 
 @[simp] lemma tint_empty : (g.tint ∅).space = ⊥ :=
   Subtype.ext ((g.tint_space _).trans g.lane.cut_empty)
-
-lemma tint_mono : Monotone (fun s => (g.tint s).space) := by
-  intro s t h
-  rw [Subtype.mk_le_mk]
-  rw [tint_space, tint_space]
-  exact g.lane.cut_mono h
 
 def Zoned (Y : Lat V) : Prop := ∀ f, Stable (g.zone f) Y
 

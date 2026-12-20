@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Param
@@ -185,9 +186,6 @@ variable {p}
 
 lemma Wide.slack_pos (h : Wide p w c H) : 0 < slack p w c :=
   add_pos h.pos (mul_pos (mul_pos (by norm_num) h.weight) (A_pos p))
-
-lemma Wide.stretch_pos (h : Wide p w c H) : 0 < stretch p w c :=
-  pow_pos (div_pos h.slack_pos h.pos) _
 
 lemma Wide.stretch_le (h : Wide p w c H) :
     stretch p w c ≤ 1 + 3 * loss p w c := by

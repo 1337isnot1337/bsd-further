@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
 
@@ -16,8 +17,6 @@ theorem ext {e f : QEuler ι} (h : ∀ X Y, e X Y = f X Y) : e = f :=
   ContinuousLinearMap.ext fun X => ContinuousLinearMap.ext (h X)
 
 def IsSymm (e : QEuler ι) : Prop := ∀ X Y, e X Y = e Y X
-
-theorem isSymm_zero : IsSymm (0 : QEuler ι) := fun _ _ => rfl
 
 theorem IsSymm.add {e f : QEuler ι} (he : e.IsSymm) (hf : f.IsSymm) : IsSymm (e + f) :=
   fun X Y => congrArg₂ (·+·) (he X Y) (hf X Y)

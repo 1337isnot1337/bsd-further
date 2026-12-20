@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.ColAmp
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
@@ -41,27 +42,12 @@ theorem over_mtrx (M : Matrix κ ι K) :
   (hf.cols_spec ι).toBundle.over_mat (hf.cols_spec κ).toBundle
     (fun j i => hf.over_sca (M j i))
 
-theorem over_row (u : ι → K) :
-    (f.cols ι).Over f (f.base.row u) (f.gr.row u) :=
-  (hf.cols_spec ι).toBundle.over_desc hf (fun i => hf.over_sca (u i))
-
-theorem over_col (u : ι → K) :
-    f.Over (f.cols ι) (f.base.col u) (f.gr.col u) :=
-  (hf.cols_spec ι).toBundle.over_lift hf (fun i => hf.over_sca (u i))
-
 end Valid
 end Sheet.Fil
 
 namespace Chart.GradeLink
 variable [C.Length] {W V : C.Ob} {d : Chart W.columnShell ℝ}
     {c : Chart V.columnShell ℝ} {s : γ → ℝ}
-
-theorem integral_sca (h : GradeLink f d s c) (hd : d.Law) {k : K}
-    (hi : d.Integral W.oneCol W.oneCol (W.sca k)) :
-    c.Integral V.oneCol V.oneCol (V.sca k) := by
-  apply h.integral hd h.one h.one hi
-  rw [← h.base, ← h.gr]
-  exact h.filters.valid.over_sca k
 
 end Chart.GradeLink
 end OAI.NumberTheory.BSD.RADCOM

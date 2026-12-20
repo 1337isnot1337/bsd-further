@@ -374,11 +374,6 @@ lemma isMat_axis [DecidableEq I] (i : I) :
   rw [← row_axis, ← outer_single]
   exact .row ..
 
-lemma IsTwist.pull_axis [DecidableEq I] {L : Line M} {d : ℤ} (h : IsTwist L d) (i : I) :
-    IsMat (L.pull (axis i)) (Matrix.single i i d) := by
-  have g := h.pull_row 0 (Pi.single i 1)
-  rwa [row_axis, outer_single, Matrix.smul_single, smul_eq_mul, mul_one] at g
-
 lemma isMat_P_axis [DecidableEq I] (i j : I) :
     IsMat (P (axis i) (axis j)) (Matrix.single i j 1 + Matrix.single j i 1) := by
   simp only [← row_axis, Matrix.single_eq_single_vecMulVec_single]

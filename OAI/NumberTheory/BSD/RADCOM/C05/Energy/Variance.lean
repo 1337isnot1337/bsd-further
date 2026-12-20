@@ -38,10 +38,6 @@ private theorem two_add (x y : EReal) :
     2 * (x + y) = 2*x + 2*y :=
   EReal.left_distrib_of_nonneg_of_ne_top (by norm_num) (by norm_cast) x y
 
-theorem variance_add (d : Deg L ℝ) :
-    d.variance + ((total L * d.avg ^ 2 : ℝ) : EReal) = 2 * d.energy :=
-  EReal.sub_add_cancel
-
 theorem EBase.variance_eq_energy (h : d.EBase) :
     d.variance = 2 * (d.shift (-d.avg)).energy := by
   rw [variance, h.energy_shift, two_add, sub_eq_add_neg]

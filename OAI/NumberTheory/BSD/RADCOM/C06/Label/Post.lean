@@ -145,11 +145,6 @@ lemma post_map (hf : Continuous f) {g : α → β} (hg : Measurable g) :
     (L.map g).post f = (L.post f).map g :=
   ext fun s hs ↦ by rw [event_post _ hf, event_map _ hg hs, event_map _ hg hs, event_post _ hf]
 
-lemma post_post {T : Type*} [Ring T] [MetricSpace T] [RankedRing T]
-    (hf : Continuous f) {g : S →+* T} (hg : Continuous g) :
-    (L.post f).post g = L.post (g.comp f) :=
-  (post_eq fun _ ↦ by rw [event_post _ hg, event_post _ hf]; rfl).symm
-
 lemma Commutes.post {L : Label R α} {M : Label R β} (h : L.Commutes M) (hf : Continuous f) :
     (L.post f).Commutes (M.post f) :=
   fun s t ↦ by rw [event_post _ hf, event_post _ hf]; exact (h s t).map f

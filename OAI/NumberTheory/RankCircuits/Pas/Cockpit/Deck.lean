@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Table
@@ -153,10 +154,6 @@ variable {Y Z : z.main.H.Obj}
 def Link (L : Deck z p Y) (f : X ⟶ₕ Y) : Prop :=
   ∀ ⦃A⦄, z.main.OkLocal A → f.comp (K.spin A) = (L.spin A).comp f
 
-lemma link_id : K.Link K (Hom.id X) := by
-  intro A _
-  simp
-
 lemma link_depth (e : ℕˢ) : K.Link K (K.depth e) :=
   fun _ h => K.depth_comm _ h
 
@@ -263,9 +260,6 @@ private theorem ker_range_of_square {G : Scale} {κC : HX.Sig G} {C : HX G κC} 
     obtain ⟨z,rfl⟩ := Hom.mem_range.mp hy
     rw [← Hom.comp_apply,← e,Hom.comp_apply]
     exact Hom.mem_range.mpr ⟨_,rfl⟩
-
-lemma Link.closed_ker (h : K.Link L f) : K.Closed f.ker :=
-  fun _ ha => (ker_range_of_square (h ha)).1
 
 lemma Link.closed_range (h : K.Link L f) : L.Closed f.range :=
   fun _ ha => (ker_range_of_square (h ha)).2

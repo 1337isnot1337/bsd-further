@@ -69,12 +69,6 @@ theorem eq_of_left [Finite α] {x y : R}
   let := Fintype.ofFinite α
   exact eq_of_coi P.coi h
 
-theorem eq_of_right [Finite α] {x y : R}
-    (h : ∀ a, x * P {a} = y * P {a}) : x = y := by
-  let := Fintype.ofFinite α
-  rw [← mul_one x, ← mul_one y, ← P.sum_event, Finset.mul_sum, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ ↦ h i
-
 theorem event_sum [Finite α] (s : Set α) :
     P s = ∑ i ∈ s.toFinite.toFinset, P {i} :=
   (congrArg P s.toFinite.coe_toFinset.symm).trans (P.event_finset _)
@@ -119,10 +113,6 @@ theorem commutes_mix {f : α → R} (hf : ∀ a, P.Commutes (f a)) :
   let := Fintype.ofFinite α
   rw [P.mix_eq]
   exact Commute.sum_right _ _ _ fun i _ ↦ (P.commute _ _).mul_right (hf i s)
-
-theorem mix_right {f : α → R} (hf : ∀ a, P.Commutes (f a)) (a) :
-    P.mix f * P {a} = f a * P {a} := by
-  rw [← (P.commutes_mix hf _).eq, P.left_mix, (hf a _).eq]
 
 theorem mix_indicator (s : Set α) (f : α → R) :
     P.mix (s.indicator f) = P s * P.mix f :=

@@ -20,10 +20,6 @@ variable {W : Coh} [W.Strict] (v : W.Place) (t : ℝ)
     W.Host (v.shift t A) X :=
   (v.isLine t).host_mul.mpr h
 
-theorem Place.host_shift :
-    W.Host (v.shift t A) X ↔ W.Host A X :=
-  ⟨fun h => by simpa only [shift_neg_shift] using h.shift v (-t), fun h => h.shift v t⟩
-
 @[wt] theorem Reg.shift (h : W.Reg A X) :
     W.Reg (v.shift t A) X :=
   (v.isLine t).reg h
@@ -63,21 +59,9 @@ theorem post_shift (x : W.Reg A X) :
     W.post (v.shift t A) X = v.shift t (W.post A X) :=
   (v.isLine t).post_mul x
 
-theorem inc_shift (x : W.Reg A X) :
-    W.inc (v.shift t A) X = v.shiftArr t (W.inc A X) :=
-  (v.isLine t).inc_mul x
-
-theorem proj_shift (x : W.Reg A X) :
-    W.proj (v.shift t A) X = v.shiftArr t (W.proj A X) :=
-  (v.isLine t).proj_mul x
-
 theorem deg_shift (x : W.Reg A X) :
     W.deg (v.shift t A) X = W.deg A X + v.weight * t * len X := by
   rw [shift, (v.isLine t).deg_mul x, v.d_line]
-
-theorem domain_shift (h : W.Rational A B g) :
-    W.domain (v.shift t A) (v.shift t B) g = v.shift t (W.domain A B g) :=
-  (v.isLine t).domain_mul h
 
 theorem formGap_shift (h : W.Comm A B) :
     W.formGap (v.shift t A) (v.shift t B) = W.formGap A B :=

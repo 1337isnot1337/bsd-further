@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Ratio
 
@@ -140,13 +141,6 @@ lemma halo_zero (x : Grid n) {b} (hb : b ≠ 0) (hx : x.val + b ≠ 0) :
   obtain ⟨b,rfl⟩ := pr_surjective b
   rw [←map_zero pr,T.halo_eq x.pr_up,smul_zero,beam,zero_add,
     div_self (by simpa),div_self (by simpa),div_one]
-
-lemma zero_halo {b y} (hb : b ≠ 0) (hy : n • y + b ≠ 0) :
-    T.halo (0 : Grid n) b y = 1 := by
-  obtain ⟨b,rfl⟩ := pr_surjective b
-  obtain ⟨y,rfl⟩ := pr_surjective y
-  rw [T.halo_eq (u:=0) (by simp),beam,psi_zero_right,psi_zero_right,
-    div_self (div_ne_zero (by simpa) (by simpa))]
 
 lemma beam_swap (x b z) :
     T.beam x b z = T.beam z b x * phase z x ^ 2 := by

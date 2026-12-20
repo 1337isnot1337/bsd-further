@@ -216,12 +216,5 @@ theorem ent_dpi (y x : Deck F A) (b : Deck F B) (f : A →+ B) :
           (sub_le_sub_right (ent_mono (add_le_add_left h _)) _))
         (sub_le_sub_right (ent_mono (add_le_add_left h _)) _)
 
-theorem defect_map (x : Deck F A) (f : A →+ B) :
-    (x.map f).defect ≤ 2 * x.defect := by
-  have h := x.ent_dpi x 0 f
-  rw [zero_add] at h
-  unfold defect at *
-  linarith
-
 end Deck
 end OAI.NumberTheory.RankCircuits.Flow

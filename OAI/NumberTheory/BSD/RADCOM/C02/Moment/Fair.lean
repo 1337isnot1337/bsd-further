@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Desk
 
@@ -382,11 +383,6 @@ lemma Good.q_v (hx : D.Good x) : Tendsto (D.q x Y.o) atTop (𝓝 (D.v x)) :=
 lemma v_o (D : Desk X Y) [D.Laws] : D.v X.o = 0 :=
   tendsto_nhds_unique D.good_o.T_v
     (tendsto_const_nhds.congr' ((eventually_gt_atTop 0).mono fun _ h => (D.align_o.T_eq h).symm))
-
-lemma Good.v_mono (hx : D.Good x) (hx' : D.Good x') (h : x ≤ x') :
-    D.v x ≤ D.v x' :=
-  le_of_tendsto_of_tendsto hx.T_v hx'.T_v
-    ((eventually_gt_atTop 0).mono fun _ hJ => hx'.fair.T_mono D.rev.fair_o hJ h le_rfl)
 
 lemma Good.q_lift (hx : D.Good x) (hy : D.rev.Good y) (hJ : 0 < J) (t : ℝ) :
     D.q (X.lift x t) y J = D.q x y J + t := by

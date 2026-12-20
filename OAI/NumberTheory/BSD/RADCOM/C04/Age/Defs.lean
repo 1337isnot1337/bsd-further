@@ -190,10 +190,6 @@ lemma measurableSet_simplex (t : ℝ) (β : ι → ℝ) : MeasurableSet (simplex
   unfold simplex Age.u Age.y
   exact measurableSet_lt (by fun_prop) measurable_const
 
-lemma continuous_score (t : ℝ) (β : ι → ℝ) : Continuous (score t β) := by
-  unfold score Age.u Age.y
-  fun_prop
-
 lemma score_nonneg (t : ℝ) (β : ι → ℝ) (r : Age ι) : 0 ≤ score t β r :=
   le_max_right _ _
 

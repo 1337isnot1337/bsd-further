@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Kernel
 
@@ -246,9 +247,6 @@ theorem cost_affine (w u) :
 theorem kernel (w) {s} (hs : 0 ≤ s) {d} (hd : B.highDepth D.p s ≤ d) :
     W.bmass (D.bar D.p d B w (U w) ⊓ D.ker D.p d B w s) = s * D.rate B U :=
   by rw [kernel_eq_sub x h _ hs hd, x.cost_affine h w (w-s)]; ring
-
-theorem rate_mono (y : D.Stable B V) (l : U ≤ V) : D.rate B U ≤ D.rate B V :=
-  x.cost_sub_mono h y.toPinned l zero_le_one
 
 theorem rate_nonneg : 0 ≤ D.rate B U :=
   sub_nonneg.mpr (x.cost_mono h zero_le_one)

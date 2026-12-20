@@ -349,13 +349,6 @@ theorem tensorLeft_tensorLeft (W : Grid T C) (X Y) :
   · funext e
     simp only [tensorLeft_arrow, Ob.id_mul, mul_assoc]
 
-theorem tensorLeft_one (W : Grid T C) : W.tensorLeft 1 = W := by
-  apply ext
-  · funext F A
-    simp
-  · funext e
-    simp [tensorLeft_arrow, id_one]
-
 theorem Typed.tensorRight (w : W.Typed D) (X) : (W.tensorRight X).Typed D := by
   intro e s
   rw [tensorRight_arrow, tensorRight_X, tensorRight_X]

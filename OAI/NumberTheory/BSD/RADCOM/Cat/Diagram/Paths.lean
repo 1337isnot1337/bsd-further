@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Cancel
@@ -43,9 +44,6 @@ def path (X : C.Table N) : {i j : N.V} → N.Path i j → C.Arr
 
 def Models (X : C.Table N) (r : N.Rel) : Prop :=
   X.path r.lhs = X.path r.rhs
-
-theorem models_mk (X : C.Table N) (p q : N.Path i j) :
-    X.Models (.mk p q) ↔ X.path p = X.path q := Iff.rfl
 
 variable {X Y : C.Table N}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Algebra
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
@@ -145,20 +146,5 @@ theorem upStack_stack (P : ∀ i, J → (C i).Ob) (h : ∀ j, Fits U (fun i => P
   obtain ⟨_, t⟩ := up_fin (fun i j => P i (e.symm j)) (fun j => h (e.symm j))
   exact Stack.ext_inc _ _ rfl (congrArg Stack.total t : _)
     (funext fun j => (congrArg (fun s => s.inc (e j)) t : _))
-
-theorem ob_stack (P : ∀ i, J → (C i).Ob) (h : ∀ j, Fits U (fun i => P i j)) :
-    ob U (fun i => (stack (P i)).total) =
-      (stack (fun j => ob U (fun i => P i j))).total :=
-  congrArg Stack.total (upStack_stack P h)
-
-theorem arr_stack_inc (P : ∀ i, J → (C i).Ob) (h : ∀ j, Fits U (fun i => P i j)) (j) :
-    arr U (fun i => (stack (P i)).inc j) =
-      (stack (fun j => ob U (fun i => P i j))).inc j :=
-  congrArg (fun s => s.inc j) (upStack_stack P h)
-
-theorem arr_stack_pr (P : ∀ i, J → (C i).Ob) (h : ∀ j, Fits U (fun i => P i j)) (j) :
-    arr U (fun i => (stack (P i)).pr j) =
-      (stack (fun j => ob U (fun i => P i j))).pr j :=
-  congrArg (fun s => s.pr j) (upStack_stack P h)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP

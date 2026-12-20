@@ -60,10 +60,6 @@ lemma mem_supp (i) : i ∈ e.supp ↔ i = e.a ∨ i = e.b := by simp [supp]
 @[simp] lemma diag_rv (x y) : e.rv.diag x y = e.diag y x := by
   simp [diag, add_comm]
 
-lemma ne_of_disjoint {e f : Face} (d : Disjoint e.supp f.supp) : e ≠ f := by
-  rintro rfl
-  exact Finset.disjoint_left.mp d e.a_mem e.a_mem
-
 lemma disjoint_left {s : Finset ℕ} : Disjoint e.supp s ↔ e.a ∉ s ∧ e.b ∉ s := by
   simp [supp]
 

@@ -219,18 +219,6 @@ theorem exists_le_tendsto (haf : (fun _ => a) ≤ᵃ[l] f) :
     (by simpa using haf.min (.refl (fun _ => a)))
     (of_forall fun _ => min_le_right _ _), fun _ => min_le_left _ _⟩
 
-theorem map_upper (hfa : f ≤ᵃ[l] (fun _ => a)) {v : ℝ → ℝ}
-    (hc : ContinuousAt v a) (hv : Monotone v) :
-    (fun x => v (f x)) ≤ᵃ[l] (fun _ => v a) := by
-  obtain ⟨u, hu, hlu⟩ := hfa.exists_ge_tendsto
-  exact (of_forall fun x => hv (hlu x)).trans (hc.tendsto.comp hu).ale
-
-theorem map_lower (haf : (fun _ => a) ≤ᵃ[l] f) {v : ℝ → ℝ}
-    (hc : ContinuousAt v a) (hv : Monotone v) :
-    (fun _ => v a) ≤ᵃ[l] (fun x => v (f x)) := by
-  obtain ⟨u, hu, hlu⟩ := haf.exists_le_tendsto
-  exact (hc.tendsto.comp hu).ge_ale.trans (of_forall fun x => hv (hlu x))
-
 end ALE
 end OAI.NumberTheory.BSD.RADCOM
 

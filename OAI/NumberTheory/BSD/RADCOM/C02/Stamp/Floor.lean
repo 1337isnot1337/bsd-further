@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.PileTurn
 
@@ -230,12 +231,6 @@ lemma Stage.superadd [WidthAPI] (h : Stage E a) (x y : Pile S D) :
   rw [floor, floor, add_add_add_comm, ← WithBot.coe_add, ← neg_add]
   refine (add_le_add q le_rfl).trans ?_
   rw [add_assoc, ← WithBot.coe_add, add_neg_cancel, WithBot.coe_zero, add_zero]
-
-lemma Stage.floor_one [WidthAPI] (h : Stage E a) : E.floor a 1 = 0 := by
-  apply le_antisymm
-  · rw [← WithBot.add_le_add_iff_right ((E.floor_ne_bot a 1).mpr Pile.live_one), zero_add]
-    simpa only [mul_one] using h.superadd 1 1
-  · rw [← E.price_one]; exact h.le _
 
 omit [ScoreAPI] in
 lemma fee_le_iff {A : Type*} [AddCommGroup A] [PartialOrder A] [IsOrderedAddMonoid A]

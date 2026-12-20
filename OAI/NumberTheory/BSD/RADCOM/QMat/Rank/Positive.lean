@@ -90,16 +90,6 @@ theorem IsFullRow.pull_pinv (h : X.IsFullRow) (A : HMat ι) :
   have := h.finite
   rw [← pull_mul, h.mul_pinv_self, pull_one]
 
-theorem IsFullRow.pull_injective (h : X.IsFullRow) :
-    Function.Injective (fun A => HMat.pull A X) :=
-  Function.LeftInverse.injective (g := fun A => HMat.pull A X.pinv) (h.pull_pinv)
-
-theorem IsFullRow.pull_le_pull_iff (h : X.IsFullRow) :
-    A.pull X ≤ B.pull X ↔ A ≤ B := by
-  refine ⟨fun he => ?_, fun he => pull_mono _ he⟩
-  rw [← h.pull_pinv A, ← h.pull_pinv B]
-  exact pull_mono _ he
-
 theorem IsFullRow.rank_pull (h : X.IsFullRow) (A : HMat ι) :
     (A.pull X).mat.rank = A.mat.rank := by
   rw [mat_pull, h.rank_mul, h.adj.rank_mul]
@@ -173,9 +163,6 @@ theorem rowLE_of_le (ha : 0 ≤ A) (h : A ≤ B) : A.mat.RowLE B.mat := by
   rw [← quad_eq_zero (ha.trans h)] at hv
   rw [← quad_eq_zero ha]
   exact le_antisymm ((quad_le h v).trans_eq hv) (quad_nonneg ha v)
-
-theorem rank_mono (ha : 0 ≤ A) (h : A ≤ B) : A.mat.rank ≤ B.mat.rank :=
-  (rowLE_of_le ha h).rank_le
 
 theorem rowLE_of_le_smul (ha : 0 ≤ A) {c : ℝ} (h : A ≤ c • B) : A.mat.RowLE B.mat :=
   (rowLE_of_le ha h).trans ((RowLE.refl _).smul c)

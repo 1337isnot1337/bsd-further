@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Runs
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.SlotBasic
@@ -173,10 +174,6 @@ theorem IsGrid.dens_deficit_change (g : W.IsGrid L.shape rw m) (hi : L.Independe
     (h : L.Same R) :
     L.width.relDelta R.width * (1 - W.dens R) = W.deficit L.shape m ∅ R.width := by
   rw [h.shape.deficit L.shape.face_empty, dens_deficit, g.massAt_change hi h]
-
-theorem Sound.dens_eq (g : W.Sound L) (h : L.Same R) (he : L.width = R.width) :
-    W.dens L = W.dens R := by
-  rw [g.dens_ratio_change g.ind h, dens_ratio, he]
 
 theorem Runs.dens_full (g : W.Runs L) (h : L.pair = 0) : W.dens L = 1 := by
   have ho : (∅ : Face).Ortho L.pair := h ▸ HMat.TEq.refl _ _

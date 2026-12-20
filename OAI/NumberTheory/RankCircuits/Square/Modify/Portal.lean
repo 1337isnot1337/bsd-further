@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.WC.Delta
@@ -188,11 +189,6 @@ theorem send_sup (U V : X.Sub) (hu : U ≤ P.lattice) :
 theorem image_preimage (U : X.Sub) :
     P.i.image (P.i.preimage U) = P.cross U := by
   rw [P.i.image_preimage, inf_comm]; rfl
-
-theorem dim_send (hi : P.i.Injective) (U : X.Sub) :
-    (P.send U).dim = (P.cross U).leak (P.i.image P.j.ker) := by
-  rw [send,← Sub.leak_bot,P.j.leak_image,
-    ← P.image_preimage,P.i.leak_image,hi.preimage_image]; rfl
 
 theorem leak_send_eq (U V : X.Sub) (hv : P.i.image P.j.ker ≤ V) :
     (P.send U).leak (P.send V) = (P.cross U).leak V := by

@@ -22,8 +22,6 @@ def count : ℕˢ := if G.Mod (Q 400000) then QN 400000 else 1
 
 lemma count_of (h : G.Mod (Q 400000)) : count G = QN 400000 := by simp [count,h]
 
-lemma count_pos : 0 < count G := by unfold count; split; exact QN_pos _; simp
-
 @[trop_trigger hnatCast]
 lemma count_spec : 1 ≤ (count G : ℝˢ) ∧ G.Mod (count G : ℝˢ) := by
   unfold count; split

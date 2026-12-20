@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Attain
 public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Call
@@ -41,9 +42,6 @@ variable {a b c : G.Terms W}
 lemma frame_valid (p : (G.orchard W).Interval i a b) :
     (frame a b).Valid i.axes :=
   ⟨p.lower,p.upper,fun {_ _ _} _ => p.le _ _ _⟩
-
-lemma frame_mass :
-    mass i (frame a b) = (G.orchard W).r i b - (G.orchard W).r i a := rfl
 
 lemma frame_sub (h : (G.orchard W).Fresh i c) (u : a ≤ c) (v : c ≤ b) :
     (frame a b).Sub i.axes c.val :=

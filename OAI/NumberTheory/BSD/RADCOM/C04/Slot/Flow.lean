@@ -343,11 +343,6 @@ theorem rate_inf_add_sup :
     ((h.hasRate_deg (h.stable_inf s t)).add (h.hasRate_deg (h.stable_sup s t)))
     (fun w ↦ W.supermod (s.reg w) (t.reg w))).symm
 
-theorem rate_mono (le : x ≤ y) : X.rate x ≤ X.rate y := by
-  obtain ⟨p,hp⟩ := h.two.nonempty
-  rw [rate, rate, ← s.map_eq hp zero_le_one, ← t.map_eq hp zero_le_one]
-  exact (h.isogeny hp zero_le_one).deg_map_diff_mono (s.reg 0) (t.reg 0) (le 0)
-
 end IsFlow
 
 omit [W.Here] in

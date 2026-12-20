@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Axes
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Branch
@@ -24,17 +25,6 @@ def gamma (M q : ℕ) :=
 def bill (M q : ℕ) (Ω : Set E) (v : E) (g b : E → ℝ) :=
   ∫ u in Ω, gamma p K M q * (⟪v,u⟫ - (g u)⁺)⁺ +
     q * (⟪v,u⟫ - (max (g u) (b u))⁺)⁺ ∂Λ _
-
-lemma gamma_nonneg {M q : ℕ} (pos : 0 < M) (dvd : p.val ^ q ∣ M) :
-    0 ≤ gamma p K M q := by
-  have one : (1:ℝ) ≤ Module.finrank ℚ K :=
-    by exact_mod_cast (Module.finrank_pos (R:=ℚ) (M:=K))
-  have hm := Real.log_nonneg (show (1:ℝ) ≤ M by exact_mod_cast pos)
-  rw [gamma, sub_nonneg, le_div_iff₀ (W.log_pos _), ← Real.log_pow]
-  apply le_trans _ (le_mul_of_one_le_left hm one)
-  apply Real.log_le_log
-  · exact pow_pos (by exact_mod_cast p.property.pos) _
-  · exact_mod_cast Nat.le_of_dvd pos dvd
 
 end
 

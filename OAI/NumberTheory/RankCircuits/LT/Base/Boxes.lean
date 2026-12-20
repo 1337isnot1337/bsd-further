@@ -39,10 +39,6 @@ lemma box_mem {s : ∀ i, Set (Y i)} {x : X} (hs : ∀ i, s i ∈ 𝓝 (r i x))
     (fun i => ht i (hs i))
     ((hf.and (tendsto_snd.eventually he)).mono fun _ h => h.2 h.1)
 
-lemma open_box (s : ∀ i, Set (Y i)) (hs : ∀ i, IsOpen (s i))
-    (he : ∀ᶠ i in cofinite, C i ⊆ s i) : IsOpen {x | ∀ i, r i x ∈ s i} :=
-  isOpen_iff_mem_nhds.mpr fun _ hx => h.box_mem (fun i => (hs i).mem_nhds (hx i)) he
-
 lemma refine_box {x : X} (hc : ∀ᶠ i in cofinite, IsOpen (C i)) {s : Set X} (hs : s ∈ 𝓝 x) :
     ∃ u : ∀ i, Set (Y i),
       (∀ i, IsOpen (u i)) ∧ (∀ i, r i x ∈ u i) ∧

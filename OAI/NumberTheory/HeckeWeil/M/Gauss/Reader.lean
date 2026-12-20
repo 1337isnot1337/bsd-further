@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Tilt
 
@@ -60,12 +61,6 @@ lemma independent (Y : K → RV ι) (h : ∀ i j, S.c (X i) (Y j) = 0)
   obtain ⟨_, b, rfl⟩ := hB
   simp only [measureReal_def, (S.indep X Y h).measure_inter_preimage_eq_mul _ _ a b,
     ENNReal.toReal_mul]
-
-lemma shift_iff (Y : RV ι) (h : ∀ i, S.c (X i) Y = 0)
-    (hA : MeasurableSet[sees X] A) (ω : Sample ι) :
-    S.shift Y ω ∈ A ↔ ω ∈ A := by
-  obtain ⟨_, _, rfl⟩ := hA
-  simp [h]
 
 end Model
 end OAI.NumberTheory.HeckeWeil.M.Gauss

@@ -135,23 +135,8 @@ theorem inCap_flag {a b : ℝ} (hs : Antitone s) (lo : ∀ i, a ≤ s i) (hi : �
   ⟨(c.flag_const a).symm.trans_le (flag_le_flag antitone_const hs lo),
    (flag_le_flag hs antitone_const hi).trans_eq (c.flag_const b)⟩
 
-theorem flag_add {s' : c.ι → ℝ} (hs : Antitone s) (hs' : Antitone s') :
-    c.flag (s + s') = cadd (c.flag s) (c.flag s') := by
-  refine flag_eq_of_grade (hs.add hs') ?_
-  rw [(alignedF_flag hs).gradeF_cadd, gradeF_flag hs, gradeF_flag hs']
-  exact (WProd.central_add ..).symm
-
-theorem flag_smul {r : ℝ} (hr : 0 ≤ r) (hs : Antitone s) :
-    c.flag (r • s) = dil r (c.flag s) := by
-  refine flag_eq_of_grade (fun _ _ h => mul_le_mul_of_nonneg_left (hs h) hr) ?_
-  rw [gradeF_dil, gradeF_flag hs]
-  exact (WProd.central_smul _ hr).symm
-
 theorem len_flag (hs : Antitone s) : len (c.flag s) = ∑ i, c.mass i * s i := by
   rw [← c.len_gradeF, gradeF_flag hs, len_center]
-
-theorem size_flag_sq (hs : Antitone s) : size (c.flag s) ^ 2 = ∑ i, c.mass i * s i ^ 2 := by
-  rw [← c.size_gradeF, gradeF_flag hs, size_center_sq]
 
 theorem pair_flag_gradeF (hs : Antitone s) (x : F L) :
     pair x (c.flag s) = pair (c.gradeF x) (c.center s) := by
@@ -279,15 +264,6 @@ theorem exists_uniform_gap (hs : StrictAnti s) :
     · exact .of_forall (fun _ h' => (h h').elim)
   obtain ⟨δ,h,k⟩ := (eventually_mem_nhdsWithin.and ev).exists
   exact ⟨δ,h,k⟩
-
-theorem exists_separation (hs : StrictAnti s) :
-    ∃ δ > (0 : ℝ), ∀ A, c.Edge A → ∃ t, ∀ U,
-      δ * dist A U ≤ (pair (c.flag s) (indic A) - t * len A) -
-        (pair (c.flag s) (indic U) - t * len U) := by
-  obtain ⟨δ,hδ,h⟩ := exists_uniform_gap hs
-  refine ⟨δ,hδ,fun A ha => ?_⟩
-  obtain ⟨t,g⟩ := ha.exists_gap hs.antitone h
-  exact ⟨t,separate hs.antitone g⟩
 
 /-! ## Representing arbitrary simple flags -/
 

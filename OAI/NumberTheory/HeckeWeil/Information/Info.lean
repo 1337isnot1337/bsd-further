@@ -119,18 +119,6 @@ lemma info_map₂_le (f : A → α) (g : A → β) (k : α → β → γ) :
     info (fun a => k (f a) (g a)) ≤ info f + info g :=
   (info_map_le (fun a => (f a, g a)) (fun p => k p.1 p.2)).trans (info_pair ..)
 
-lemma info_prod [Finite B] [Nonempty B] (f : A → α) (g : B → β) :
-    info (fun x : A × B => (f x.1, g x.2)) = info f + info g := by
-  let := Fintype.ofFinite A
-  let := Fintype.ofFinite B
-  rw [info_eq_expect, info_eq_expect, info_eq_expect, expect_prod]
-  simp_rw [mass_prod]
-  have hadd (a : A) (b : B) :
-      -log (mass f (f a) * mass g (g b)) =
-      -log (mass f (f a)) + -log (mass g (g b)) := by
-    rw [log_mul (mass_pos f a).ne' (mass_pos g b).ne', neg_add]
-  simp_rw [hadd, expect_add_distrib, Fintype.expect_const]
-
 /-- If the event `bad` is rare and there are at most `u` possible values
 otherwise, pay log u plus a correction based on a bound `v` on total range.
 `δ` can be tuned, e.g., set to the probability if nonzero. -/

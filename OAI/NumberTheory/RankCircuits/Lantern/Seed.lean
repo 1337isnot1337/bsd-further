@@ -57,9 +57,6 @@ def back (X : Packet z.E ⟶ᵢ B) := z.enact (z.backCast X)
 @[legal] theorem legal_back : Legal (fun B x => z.back (B:=B) x) := by
   unfold back; legal
 
-theorem box_back (X : Packet z.E ⟶ᵢ B) : (z.back X).box visor :=
-  z.box_enact_one _
-
 @[simp] theorem backCast_apply (X : Packet z.E ⟶ᵢ B) (a) :
     z.backCast X a = z.penBack X (seen a) := by standardize; rfl
 

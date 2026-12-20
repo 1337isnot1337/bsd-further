@@ -95,9 +95,6 @@ theorem vol_eq (X : QMat ι ι) : X.vol = X.gdet ^ 2 := by
     and_iff_right X.sq_nonneg]
   rfl
 
-theorem vol_eq_zero {X : QMat κ ι} : X.vol = 0 ↔ ¬ X.IsFullCol := by
-  rw [← vol_pos, not_lt, le_antisymm_iff, and_iff_left X.vol_nonneg]
-
 theorem vol_adj [Finite κ] (X : QMat ι κ)
     (h : Nat.card ι = Nat.card κ) :
     X.adj.vol = X.vol := by
@@ -233,8 +230,6 @@ variable [Finite ι]
 
 @[fun_prop] theorem continuous_vol : Continuous (vol (κ := κ) (ι := ι)) := by
   unfold vol; fun_prop
-
-theorem det_sq (X : QMat κ ι) : X.sq.det = X.vol := rfl
 
 @[simp] theorem detP_sq (X : QMat κ ι) : X.sq.detP = X.vol :=
   HMat.detP_of_nonneg X.sq_nonneg

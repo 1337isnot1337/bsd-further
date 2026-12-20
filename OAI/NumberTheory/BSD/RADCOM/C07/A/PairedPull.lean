@@ -56,18 +56,6 @@ theorem drop_subset (hs : s ⊆ sh.Y) (hr : r.b ≤ B) :
 theorem drop_mem (hs : s ⊆ sh.Y) (hr : r.b ≤ B) : n.drop s r D ∈ Icc n.lo n.hi :=
   h.isRank.sInf_mem (insert_nonempty ..) (h.drop_subset hs hr)
 
-theorem drop_le (hs : s ⊆ sh.Y) (hr : r.b ≤ B) (hd : Drops s r.y D d) :
-    n.drop s r D ≤ n.vertical r.b s r.g d :=
-  h.isRank.sInf_le (h.drop_subset hs hr) (.inr ⟨d,hd,rfl⟩)
-
-theorem le_drop (hs : s ⊆ sh.Y) (hr : r.b ≤ B) (hu : u ≤ n.hi)
-    (hle : ∀ d, Drops s r.y D d → u ≤ n.vertical r.b s r.g d) :
-    u ≤ n.drop s r D := by
-  refine h.isRank.le_sInf (insert_nonempty ..) (h.drop_subset hs hr) ?_
-  rintro _ (rfl | ⟨d,hd,rfl⟩)
-  · exact hu
-  · exact hle d hd
-
 theorem map_drop (c : n.Carries n' B sh f)
     (hf : ScaleOn n.lo n.hi rank n'.lo n'.hi rank' f k)
     (hr' : IsRankOn n'.lo n'.hi rank')

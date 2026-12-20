@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Box
@@ -91,12 +92,6 @@ theorem box_mono {U U' : Term s P X} {V V' : Term s Q Y} (hu : U ≤ U') (hv : V
     box e f U V ≤ box e f U' V' :=
   inf_le_inf (amp_mono (lift_mono hu _) _) (map_mono (amp_mono (lift_mono hv _) _) _ _)
 
-theorem box_bot_left : box e f (⊥ : Term s P X) V = ⊥ := by
-  rw [box, lift_bot, amp_bot, bot_inf_eq]
-
-theorem box_bot_right : box e f U (⊥ : Term s Q Y) = ⊥ := by
-  rw [box, lamp, lift_bot, amp_bot, map_bot, inf_bot_eq]
-
 theorem box_top_left : box e f (⊤ : Term s P X) V = (V.lift f).lamp X := by
   rw [box, lift_top, amp_top, top_inf_eq]
 
@@ -116,10 +111,6 @@ theorem map_swap_box :
     (box e f U V).map (Y * X) (X.swap Y) = box f e V U := by
   unfold box lamp
   rwₒ [map_inf_of_mono, map_map, swap_swap, map_id, inf_comm]
-
-theorem box_top_top :
-    box e f (⊤ : Term s P X) (⊤ : Term s Q Y) = ⊤ := by
-  rw [box_top_right, lift_top, amp_top]
 
 variable [s.AtomLaw] [s.PPLaw] [s.PPRank]
   {U V e f} {u : Term s P X} {v : Term s Q Y} {A : HMat I} {B : HMat J}

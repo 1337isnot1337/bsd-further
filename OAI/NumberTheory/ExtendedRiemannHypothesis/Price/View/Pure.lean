@@ -119,10 +119,6 @@ theorem Pure.tmul (h : V.Pure T) {U : Y → K} (k : W.Pure U) :
     (V.prod W).Pure (tmul T U) :=
   ((h.comap Prod.fst).mono le_sup_left).mul ((k.comap Prod.snd).mono le_sup_right)
 
-theorem pure_tpi {I : Type} [Fintype I] {A : I → Type} {V : ∀ i, View S (A i)}
-    {T : ∀ i, A i → K} (h : ∀ i, (V i).Pure (T i)) : (pi V).Pure (tpi T) :=
-  pure_prod (fun i _ => ((h i).comap (fun x : ∀ i, A i => x i)).mono (le_join _ i))
-
 theorem Pure.hom {K' : Type} [CommMonoid K'] {F : Type*} [FunLike F K K'] [MonoidHomClass F K K']
     (h : V.Pure T) (f : F) : V.Pure (fun x => f (T x)) := by
   obtain ⟨s, c, g, hg, e⟩ := h

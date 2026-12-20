@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.SQ.RawPts
@@ -36,10 +37,6 @@ theorem nd₁ :
     (f.map X).nd₁ (f.map Y) ≤ d * X.nd₁ Y := by
   simpa only [Flag.nowe,Arena.Pt.d₁,Flag.nd₁,mul_add]
     using add_le_add (h.nowe X Y 0) (h.nowe Y X 0)
-
-theorem ntail_sq (t : G.R) :
-    (f.map X).ntail (f.map Y) t ^ 2 ≤ d * X.ntail Y t ^ 2 :=
-  Arena.Pt.tail_sq_le_of_owe_le_mul _ _ _ _ h.nonneg _ (fun _ _ => h.nowe ..)
 
 theorem nd_sq :
     (f.map X).nd (f.map Y) ^ 2 ≤ d * X.nd Y ^ 2 :=

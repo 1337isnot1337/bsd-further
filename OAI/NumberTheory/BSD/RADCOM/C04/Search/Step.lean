@@ -40,8 +40,6 @@ variable {s t r : Step L} {x y : L}
 
 lemma full_valid : (full : Step L).Valid := bot_le
 
-lemma inside_full (s : Step L) : s.Inside full := ⟨bot_le, le_top⟩
-
 lemma inside_self (s : Step L) : s.Inside s := ⟨le_rfl, le_rfl⟩
 
 lemma Inside.trans (h : s.Inside t) (k : t.Inside r) : s.Inside r :=
@@ -71,8 +69,6 @@ lemma full_grade (x : L) : full.grade x = x := by simp [full, grade]
 
 lemma grade_low (h : x ≤ s.lo) : s.grade x = s.lo :=
   sup_eq_left.mpr (inf_le_right.trans h)
-
-lemma grade_bot (s : Step L) : s.grade ⊥ = s.lo := grade_low bot_le
 
 lemma Valid.grade_comp (h : s.Valid) (k : s.Inside t) (x) :
     s.grade (t.grade x) = s.grade x := by

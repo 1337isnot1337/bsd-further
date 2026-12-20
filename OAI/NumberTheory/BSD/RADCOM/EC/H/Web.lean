@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.AffineBC
 import OAI.LinearAlgebra.TensorProduct.Induction
@@ -113,10 +114,6 @@ lemma Good.extend (h : U.Good) (f : U.root →ₗ[A] V.root) :
     (h.bc φ).lift_apply _ _
   have e : g (.id A) = f := LinearMap.ext fun x => by simpa only [send_id] using c (.id A) x
   exact ⟨⟨g, fun φ x => by rw [c, e]⟩,e⟩
-
-lemma Good.extend_eq (h : U.Good) {f g : Hom U V} (e : f.root = g.root) (φ : A →+* B) :
-    f.app φ = g.app φ :=
-  (h.bc φ).ext fun x => by rw [f.comm, g.comm, show f.app _ = _ from e]
 
 def Hom.inverse (f : Hom U V)
     (hf : ∀ {B} [CommRing B] (φ : A →+* B), Bijective (f.app φ)) : Hom V U where

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Studio
 
@@ -70,9 +71,6 @@ lemma dist_map_le (x y) : dist (P.map f x) (P.map f y) ≤ dist x y := by
 lemma dist_comap_le (x y) : dist (P.comap f x) (P.comap f y) ≤ dist x y := by
   rw [dist_eq_d1, dist_eq_d1]
   exact add_le_add (P.gap_comap_le ..) (P.gap_comap_le ..)
-
-lemma lipschitz_map : LipschitzWith 1 (P.map f) :=
-  LipschitzWith.of_dist_le_mul fun x y => by simpa using P.dist_map_le f x y
 
 lemma lipschitz_comap : LipschitzWith 1 (P.comap f) :=
   LipschitzWith.of_dist_le_mul fun x y => by simpa using P.dist_comap_le f x y
@@ -156,9 +154,6 @@ lemma map_top (h : S.IsIso f) : P.map f ⊤ = ⊤ :=
 
 lemma rk_iso (h : S.IsIso f) : P.rk A = P.rk B := by
   rw [rk, rk, ← P.len_map_iso h, P.map_top h]
-
-lemma comap_iso (h : S.IsIso f) (x) : P.comap f x = P.map h.inv x := by
-  rw [← P.comap_map_cancel h.inv_comp (P.map h.inv x), P.map_map_inv]
 
 lemma dist_map_iso (h : S.IsIso f) (x y) :
     dist (P.map f x) (P.map f y) = dist x y :=

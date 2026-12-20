@@ -87,14 +87,6 @@ theorem cols_add (p : f.Par g) :
   simp only [cols,src_add,tgt_add,p.src,p.tgt]
   exact Ob.colsMap_add _ _ _ p
 
-theorem cols_sub (p : f.Par g) :
-    (f - g).cols ι = f.cols ι - g.cols ι := by
-  simp only [cols,src_sub,tgt_sub,p.src,p.tgt]
-  exact Ob.colsMap_sub _ _ _ p
-
-theorem cols_neg (f : C.Arr) : (-f).cols ι = -f.cols ι :=
-  Ob.colsMap_neg _ _ _ _
-
 theorem cols_inc (h : f :ₒ X ⟶ Y) (i : ι) :
     f.cols ι ⊚ (X.colsStack ι).inc i = (Y.colsStack ι).inc i ⊚ f := by
   rw [cols_eq ι h, Ob.colsMap_inc ι h]

@@ -90,10 +90,6 @@ lemma label_eq_of_inc {M : Label s.total.End α}
     s.inc_ext ((s.label L).on_proj E) (M.on_proj E) fun i => ?_
   rw [← (s.label_inc L i).comm, (h i).comm]
 
-lemma map_label {f : α → β} (hf : Measurable f) :
-    (s.label L).map f = s.label (fun i => (L i).map f) :=
-  (s.label_eq_of_inc _ fun i => (s.label_inc L i).map hf).symm
-
 lemma label_diag {t : C.Stack ι} {M : ∀ i, Label (t.part i).End α}
     {f} (h : ∀ i, (L i).Intertwines (M i) (f i)) :
     (s.label L).Intertwines (t.label M) (s.diag t f) := by
@@ -143,10 +139,6 @@ def plus : Label (X ⊞ Y).End α :=
 lemma proj_plus (E) : (L.plus M).proj E = L.proj E ⊞ M.proj E :=
   ((Stack.pair X Y).proj_label (L.pairParts M) E).trans
     (Stack.pair_diag _ _ _ _ (fun i => (L.pairParts M i).on_proj E))
-
-lemma cut_plus (E) : (L.plus M).cut E = X.box Y (L.cut E) (M.cut E) := by
-  rw [cut, proj_plus, Arr.im_plus, tgt_proj, tgt_proj]
-  rfl
 
 lemma map_plus {f : α → β} (hf : Measurable f) :
     (L.plus M).map f = (L.map f).plus (M.map f) := by
@@ -215,13 +207,6 @@ lemma column_plus (B : X.Col) :
   | inr i => exact (intertwines_inr _ _).comp (L.column_inc B i)
 
 variable (ι : Type) [Finite ι]
-
-lemma proj_cols (E) : (L.cols ι).proj E = (L.proj E).cols ι := by
-  rw [Arr.cols, src_proj, tgt_proj]
-  exact L.proj_column (X.colsCol ι) E
-
-lemma cut_cols (E) : (L.cols ι).cut E = (X.colsStack ι).box (fun _ => L.cut E) :=
-  L.cut_column (X.colsCol ι) E
 
 lemma law_cols : (L.cols ι).law = Nat.card ι • L.law :=
   L.law_column (X.colsCol ι)

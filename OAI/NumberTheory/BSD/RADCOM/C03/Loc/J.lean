@@ -197,9 +197,6 @@ theorem J_cocycle (b : v.Lat A B) (c : v.Lat B C) :
   rw [x.J_shift_right b] at eq
   linarith only [eq]
 
-theorem J_symm (b : v.Lat A B) : v.J B A X = -v.J A B X :=
-  eq_neg_of_add_eq_zero_right ((x.J_cocycle b b.symm).symm.trans x.J_self)
-
 end Dom
 end Place
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Slices
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Page
@@ -70,10 +71,6 @@ def slice (q : Option Nat.Primes) (I : Finset ι) (P : ι → E.Point KB)
 lemma slice_row (q I P S k) :
     (p.slice q I P S).row k = rs (p.frame q I P k) (S k) :=
   span_mask ..
-
-lemma slice_univ (q I P) :
-    p.slice q I P (fun _ => univ) = p.frame q I P :=
-  funext fun _ => mask_univ _
 
 lemma rs_none {I : Finset ι} {U : Event ι} (hu : ReadsOnly U I) (P u k) :
     rs (p.frame none I P k) (p.pick U u k) = p.rows P U u k :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Oom
@@ -129,16 +130,6 @@ theorem mono (h : Near m x y) (le : n ≤ m) : Near n x y := by
   obtain ⟨d, hd⟩ := h
   refine cert d (Int.ofNat_le.mpr le) ?_
   rw [zpow_natCast]; exact hd.trans (pow2_zmono (by omega))
-
-theorem mul_coeff {a : ℚ} {k : ℕ} (h : Near m x y) (c : Coeff k a)
-    (le : n + k ≤ m) : Near n (a * x) (a * y) := by
-  obtain ⟨b, rfl⟩ := c.whole
-  obtain ⟨d, hd⟩ := h
-  refine cert (b * d) (e := m) (by omega) ?_
-  rw [zpow_natCast, Int.cast_mul, mul_left_comm (2 ^ m : ℚ) (b : ℚ), ← mul_sub, ← mul_sub, abs_mul]
-  refine (mul_le_mul c.bound hd (by positivity) (by positivity)).trans ?_
-  rw [← zpow_natCast, ← zpow_add₀ (by norm_num : (2 : ℚ) ≠ 0)]
-  exact pow2_zmono (by omega)
 
 theorem shift (h : Near m x y) (i : ℤ) (le : n + i.natAbs ≤ m) :
     Near n (2 ^ i * x) (2 ^ i * y) := by

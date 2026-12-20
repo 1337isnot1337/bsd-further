@@ -98,11 +98,6 @@ lemma le_snap_iff (i : Fin g.n) {s t} (l : g i.castSucc < s) (r : s ≤ g i.succ
 
 variable [CutTheory X] {D : Set X} {x : X}
 
-lemma round_mem [ScoreTheory X] (h : MaxFlat D) (hx : x ∈ D) : g.round x ∈ D := by
-  apply h.of_cuts
-  exact (g.supports_round x).cases_cut h.patch.top_mem h.patch.bot_mem
-    fun i => by rw [cut_round]; exact h.cut_mem hx _
-
 lemma round_score {μ : Measure (X → ℝ)} {c : ℝ} (h : ScoreLaw D μ c)
     (hx : x ∈ D) (hy : g.round x ∈ D) :
     ∀ᵐ ω ∂μ, ω (g.round x) = g.snap (ω x) := by

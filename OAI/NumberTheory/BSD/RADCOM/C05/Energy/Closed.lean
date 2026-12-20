@@ -165,11 +165,6 @@ lemma cut_opt (t) : cut d.opt t = d.hi t := by
 
 lemma opt_cut (t) : d.Opt t (cut d.opt t) := by rw [h.cut_opt]; exact h.full.hi_opt _
 
-lemma deg_cut (t) : d.deg (cut d.opt t) = pair d.opt (ind (cut d.opt t)) := by
-  have he := (h.opt_cut t).2
-  rw [score, h.H_cut] at he
-  exact sub_left_inj.mp he
-
 lemma cadd_bound (hx : d.Adm x) (hy : d.Adm y) :
     d.Adm (cadd x y) ∧ d.fd x + d.fd y ≤ d.fd (cadd x y) := by
   obtain ⟨u, hu, htu, hdu⟩ := h.approx hx

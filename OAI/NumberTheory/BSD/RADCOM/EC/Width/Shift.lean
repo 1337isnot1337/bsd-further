@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Canon
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Group
@@ -65,10 +66,6 @@ theorem shift_canon_mul (s : X.Fn) :
 theorem shift_add (u : pt A ⟶ X) (s : X.Fn) :
     L.shift M (t+u) s = L.shift M t (L.shift M u s) := by
   rw [shift_def', L.shift_def' M u, shift_canon_mul, translate_add, comp_comap]
-
-theorem shift_injective : Function.Injective (L.shift M t) :=
-  Function.LeftInverse.injective (g := L.shift M (-t))
-    (fun _ => by rw [← shift_add, neg_add_cancel, shift_zero])
 
 end
 

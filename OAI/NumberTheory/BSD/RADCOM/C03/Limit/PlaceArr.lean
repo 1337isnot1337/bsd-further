@@ -111,10 +111,6 @@ theorem red_mul_red_min (hh : 0 ≤ h) (hk : 0 ≤ k) (a b : L.BLink) :
   TLink.ext (funext fun i => (v i).red_mul_red_min hh hk _ _) (w.red_mul_red_min hh hk _ _) rfl
     (funext fun i => (v i).reduce_mul_reduce_min hh hk _ _) (w.reduce_mul_reduce_min hh hk _ _)
 
-theorem red_shift (hh : 0 ≤ h) {v' w'} (q : L.Lines v' w') (t : ℝ) (a : L.BLink) :
-    p.red hh (q.shift t a) = q.shiftT t (p.red hh a) :=
-  p.mul_red hh _ _
-
 theorem red_plus [L.CutLaws] (hh : 0 ≤ h) (a b : L.BLink) :
     (p.red hh (a.plus b)).Same ((p.red hh a).plus (p.red hh b)) :=
   TLink.Same.of_pres (.refl _)
@@ -130,12 +126,6 @@ variable [L.CutLaws]
 theorem BLink.Same.red (hh : 0 ≤ h) (s : a.Same b) : (p.red hh a).Same (p.red hh b) :=
   TLink.Same.of_pres s (s.src.mono fun i hi => congrArg ((v i).reduce h) hi)
     (congrArg (w.reduce h) s.tgt)
-
-theorem Lines.winSpec_reg [L.PlaceLaws] (e : l ≤ u) (a : L.BLink) {X Y}
-    (c : a.g.Cut X Y) (d : ∀ᶠ i in U, (v i).Dom (a.src i) (X i)) (r : V.Reg a.tgt Y) :
-    (p.win e a).Cut
-      (fun i => (v i).winSpec l u (a.src i) (X i)) (w.winSpec l u a.tgt Y) :=
-  (p.spec_reg (sub_nonneg.mpr e) a c d r).shift p u
 
 theorem Specializes.winSpec (q : L.Specializes v w) (e : l ≤ u)
     (a : L.BLink) {X Y} (c : a.g.Cut X Y) :

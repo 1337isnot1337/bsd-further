@@ -190,17 +190,6 @@ variable {d : Deg L ℝ} {c : FChain L}
 lemma Good.grade (h : d.Good) (r : d.ChainReg c) : (d.grade c).Full :=
   full_wprod _ fun i => h.full_interval (r.lo i) (r.hi i)
 
-lemma score_grade (t : ℝ) (x : c.Gr) :
-    (d.grade c).score t x =
-      ∑ i, (d.score t (x i) - d.score t (c.lo i)) := by
-  unfold grade
-  rw [score_wprod]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [show (⟨1, zero_lt_one⟩ : {r : ℝ // 0 < r}).val = 1 from rfl, one_mul]
-  unfold score
-  rw [deg_interval, len_Icc]
-  ring
-
 lemma grade_shift (d : Deg L ℝ) (t : ℝ) (c : FChain L) :
     (d.shift t).grade c = (d.grade c).shift t := by
   ext x

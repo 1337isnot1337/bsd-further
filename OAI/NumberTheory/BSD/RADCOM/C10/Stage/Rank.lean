@@ -186,9 +186,6 @@ theorem dist_triangle (h : Z ∈ S.dom) (U V W : S.Tpl) :
 
 end Stage
 
-theorem Scale.total_nonneg (m : Scale s) : 0 ≤ m.total :=
-  div_nonneg m.Y.rk_nonneg m.r_pos.le
-
 theorem Scale.Amp.total_eq {m n : Scale s} (u : m.Amp n) :
     n.total = m.total := by
   have e := u.f_iso.rk_eq

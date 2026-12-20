@@ -38,11 +38,6 @@ theorem val_mul (hs : P.LFrame L s) (ht : P.LFrame M t) (hu : P.LFrame N u)
     P.val s u (g * f) = P.val t u g * P.val s t f := by
   rw [val, P.readVal_mul hs ht hu hf hg, map_mul]; rfl
 
-theorem val_unit (hs : P.LFrame L s) (ht : P.LFrame M t)
-    (hf : f ∈ (M-L).sects) (u : IsUnit (P.y.comap f)) :
-    IsUnit (P.val s t f) :=
-  ((P.unit_readVal_iff hs ht hf).mpr u).map P.act
-
 theorem commute_val (s t s' t' : P.aff.Fn) (f g : X.Fn) :
     Commute (P.val s t f) (P.val s' t' g) :=
   (Commute.all ..).map P.act
@@ -94,12 +89,6 @@ theorem mat_smul (he : P.Frame U e) (he' : P.Frame V e') (hf : f ∈ U.hom V) (c
   rw [mat, P.readMat_smul he he' hf, Matrix.map_smul _ c (map_smul _ _)]
   rfl
 
-theorem mat_scalar (d : Matrix κ ι k) :
-    P.mat 1 1 (d.map (algebraMap k X.Fn)) = d.map (algebraMap k W.End) := by
-  rw [mat, Spot.readMat_scalar]
-  ext i j : 1
-  simp
-
 theorem mat_mul (he : P.Frame U e) (he' : P.Frame V e') (he'' : P.Frame Z e'')
     (hf : f ∈ U.hom V) (hg : g ∈ V.hom Z) :
     P.mat e e'' (g * f) = P.mat e' e'' g * P.mat e e' f := by
@@ -149,10 +138,6 @@ end Op
 section Pi
 
 variable {Ω : Type} (x : Ω → X (LR.of k k)) (act : (Ω → k) →ₐ[k] W.End)
-
-theorem pi_val {L M : Line X} {f : X.Fn} (hf : f ∈ (M-L).sects) :
-    (piOp x act).val (piLFrame x L) (piLFrame x M) f = act (fun ω => f (x ω)) :=
-  congrArg act (funext (pi_readVal x hf))
 
 theorem pi_mat {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
     {U : Bundle X ι} {V : Bundle X κ} {f : Matrix κ ι X.Fn} (hf : f ∈ U.hom V) (i : κ) (j : ι) :

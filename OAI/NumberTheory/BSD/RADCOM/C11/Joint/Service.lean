@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Raw
@@ -54,10 +55,6 @@ abbrev primary := (w.realLetter β).single
 /-- Joint degree on intersection domain. -/
 def joint : Deg W.Lat (Form (Two.dims β (σ × Fin 4) I)) :=
   Two.degree (w.primary β) (g.centered A)
-
-lemma joint_reg (x) :
-    (w.joint β g A).Reg x ↔ (w.primary β).Reg x ∧ (g.dLat A).Reg x :=
-  .rfl
 
 lemma joint_finReg (x) :
     (w.joint β g A).FinReg x ↔ (w.primary β).FinReg x ∧ (g.dLat A).FinReg x :=

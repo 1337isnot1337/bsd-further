@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Bed
@@ -52,8 +53,6 @@ include h
 
 theorem generic_horizontal : IsFanFam ⊥ (W.η.ob l.Z).full sh.Z sh.c l.packZ :=
   h.horizontal .gen
-
-theorem bundle_obj : W.Bundle (l.obj B w) := (h.rf.bundle_S B w).mul h.bundle
 
 theorem grid :
     (l.view s B w).toGrid = (l.R.loomBed B w).mixed s l.Z := by

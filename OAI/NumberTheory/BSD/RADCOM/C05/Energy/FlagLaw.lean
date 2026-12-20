@@ -137,11 +137,6 @@ lemma tailReal_dist {r : ℝ} (hr : 0 ≤ r) :
   · exact ((measurable_pi_apply x).sub (measurable_pi_apply y)).aemeasurable
   · fun_prop
 
-lemma shift_eq : flagLaw (shift x t) = (flagLaw x).shift t := by
-  apply SLaw.ext
-  rw [SLaw.μ_shift]
-  exact displ_shift_right ..
-
 lemma dil_eq {t : ℝ} (ht : 0 ≤ t) : flagLaw (dil t x) = (flagLaw x).dilate t := by
   obtain ⟨S, hS, hx, hd⟩ := exists_maxFlat_pair x (dil t x)
   obtain ⟨m, h⟩ := hS.scores

@@ -227,15 +227,6 @@ lemma mesh_quad (Ω : Samples) (δ : Ω → ℝ) (k : ℕ) :
 
 variable {ι Z : Type*} [TopologicalSpace Z] {C : Type} [Fintype C]
 
-lemma tendsto_quad (Ω : Samples) (δ : Ω → ℝ)
-    {l : Filter ι} {k : ι → ℕ} (hk : Tendsto k l atTop)
-    {z : ι → Z} {x : Z} (hz : Tendsto z l (𝓝 x))
-    {f : Z → (C → Ω) → ℝ} (hf : Continuous (Function.uncurry f)) :
-    Tendsto (fun i => ((Ω.quad δ (k i)).pi C).avg (f (z i))) l
-      (𝓝 (∫ ω, f x ω ∂(Ω.power C).μ)) :=
-  Quad.tendsto_avg (tendsto_one_div_add_atTop_nhds_zero_nat.comp hk)
-    (fun _ => (mesh_quad Ω δ _).pi (by positivity) C) hz hf
-
 end Samples
 
 end OAI.NumberTheory.BSD.RADCOM.C10

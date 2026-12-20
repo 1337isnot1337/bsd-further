@@ -134,9 +134,4 @@ lemma bill_nonneg (hb : 0 ≤ b) {y : ι → ℝ} (hy : 0 ≤ y) :
     0 ≤ ∑ i, b i * y i :=
   Finset.sum_nonneg fun i _ => mul_nonneg (hb i) (hy i)
 
-lemma le_bill (hb : 0 ≤ b) {y : ι → ℝ} (hy : 0 ≤ y) (i : ι) :
-    b i * y i ≤ ∑ j, b j * y j :=
-  Finset.single_le_sum (f := fun j => b j * y j)
-    (fun j _ => mul_nonneg (hb j) (hy j)) (Finset.mem_univ i)
-
 end OAI.NumberTheory.BSD.RADCOM.Jet

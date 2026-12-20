@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Display
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedPlus
@@ -119,14 +120,6 @@ theorem arr_eq (f g : Hom A B) :
 
 theorem arr_eq_of (G : Display s D) {f g : Hom A B} (e : F.arr f = F.arr g) :
     G.arr f = G.arr g := by rw [G.arr_eq, (h.arr_eq ..).mp e, cut_bot]
-
-theorem mono_arr (f : Hom A B) :
-    (F.arr f).Mono ↔ s.comap f ⊥ = ⊥ := by
-  rw [Arr.Mono, ker_arr, ← h.cut_inj _ (⊥ : Cut A), cut_bot]
-
-theorem epi_arr (f : Hom A B) :
-    (F.arr f).Epi ↔ s.map f ⊤ = ⊤ := by
-  rw [Arr.Epi, im_arr, tgt_arr, ← F.cut_top, h.cut_inj]
 
 /-- Inverse cut, clamped. -/
 def back (h : F.ExactCopy) (A) (U : C.Cut) : Cut A :=

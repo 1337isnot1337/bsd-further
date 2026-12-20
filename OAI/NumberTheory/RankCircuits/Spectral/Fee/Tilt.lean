@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -28,12 +29,6 @@ lemma toll_apply {a : G.R} (ha : 0 ≤ a) (i : V.Aut) (X) :
 
 lemma mute_toll {S : Set V.Aut} {i} (hi : i ∈ S) (a) :
     Mute S (toll i a) := mute_owe hi _
-
-lemma toll_mul {a b : G.R} (ha : 0 ≤ a) (hb : 0 ≤ b) (i j : V.Aut) (X) :
-    toll (i*j) (a+b) X ≤ toll i a X + toll j b X := by
-  rw [toll_apply (add_nonneg ha hb),toll_apply ha,toll_apply hb,
-    ← i.owe (j X) X (-b), add_comm ((i X).owe _ _), add_comm a b, neg_add]
-  exact Pt.owe_triangle ..
 
 lemma toll_sort {a : G.R} (ha : 0 ≤ a) (i : V.Aut) (X) :
     let U := (i X).shift (-a)

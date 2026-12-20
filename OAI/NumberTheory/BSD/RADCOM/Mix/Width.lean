@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Basic
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
@@ -248,8 +249,6 @@ lemma step_ray (c) : (p.ray c).Step := by
   have hz : (QMat.unitRow p.z).Ray .E := p.color_z ▸ QMat.Graded.unitRow _
   have hu : (QMat.unitRow p.u).Ray .E := p.color_u ▸ QMat.Graded.unitRow _
   exact HMat.Step.sq (hz.sub (hu.rat_smul c))
-
-lemma ray_nonneg (c) : 0 ≤ p.ray c := (p.step_ray c).nonneg
 
 lemma width_ray (c) : (p.ray c).Width p.fr.axes := by
   apply (p.step_ray c).width

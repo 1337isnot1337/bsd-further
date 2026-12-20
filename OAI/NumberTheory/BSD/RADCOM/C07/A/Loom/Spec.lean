@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.NetSpec
@@ -47,11 +48,6 @@ theorem spec_event {e : Event} (he : e.Valid B m.s) :
       (l.locNet B w p d).event B m e :=
   (h.generic B w).spec_event (h.loc B w hp hd)
     (carries_spec sh b p hd) (Coh.monoScaleOn_spec p hd b) he
-
-theorem spec_cone {t : Test} (ht : t.Valid B m.s) :
-    (W.place p).spec d (l.obj B w) ((l.net B w).cone B m t) =
-      (l.locNet B w p d).cone B m t :=
-  h.spec_event b hp hd (Event.valid_cone.mpr ht)
 
 theorem spec_subbox {t : Test} (ht : t.Valid B m.s) (ha : A ≤ B) :
     (W.place p).spec d (l.obj B w) ((l.net B w).cone A m t) =

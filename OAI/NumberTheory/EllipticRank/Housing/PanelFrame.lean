@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Housing.Frame
@@ -21,9 +22,6 @@ include ha v
 theorem t_pos : 0 < A.t := v.s_pos.trans_le ha.t_lo
 theorem z_pos : 0 < A.z := v.z_pos.trans_le ha.z_lo
 theorem w_pos (i) : 0 < A.w i := by housing v [ha.w_lo i]
-
-theorem payload_pos : 0 < A.payload :=
-  div_pos (Finset.prod_pos (fun i _ => ha.w_pos v i)) (pow_pos (ha.z_pos v) _)
 
 theorem gx (j) : Frame.Good e (A.rx j) A.z where
   z_lo := by housing v [ha.z_lo]

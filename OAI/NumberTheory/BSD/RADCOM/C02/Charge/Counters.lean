@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Counter
 
@@ -100,9 +101,6 @@ variable {t : ℝ} (u : Arch S t)
 
 lemma glow_norm (t x : ℝ) : ‖glow t x‖ = exp (t * x) := by
   rw [glow, Complex.norm_real, Real.norm_of_nonneg (exp_pos _).le]
-
-lemma glow_ne (t x : ℝ) : glow t x ≠ 0 := by
-  rw [← norm_pos_iff, glow_norm]; positivity
 
 lemma glow_zero (t : ℝ) : glow t 0 = 1 := by simp [glow]
 

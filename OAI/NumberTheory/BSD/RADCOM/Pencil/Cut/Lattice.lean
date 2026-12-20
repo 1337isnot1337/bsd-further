@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Exact
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
@@ -89,11 +90,6 @@ lemma FlatCut.comap_of_epi (hy : G.FlatCut Y) (ha : F.HomOn G a F.dom)
     apply le_trans (Arr.comap_mono _ him)
     rw [Arr.comap_map]
     exact sup_le hker inf_le_left
-
-lemma FlatCut.comap_proj [C.Coker] (hx : (F.quot Y).FlatCut X) (hy : F.FlatCut Y) :
-    F.FlatCut (fun u => (F.proj Y u).comap (X u)) :=
-  hx.comap_of_epi hy.proj (fun _ hu => hu) (fun _ _ => F.epi_proj ..)
-    (hy.congr fun _ hu => (hy.ker_proj hu).symm)
 
 /-! ## Images into a lex module -/
 

@@ -25,9 +25,6 @@ variable [BackAPI]
 omit [BackAPI] in
 lemma theta_nonneg : 0 ≤ L.theta := div_nonneg (by simpa using len_mono (bot_le : ⊥ ≤ L.X)) l.sep.pos.le
 
-lemma theta_le : L.theta ≤ 1 :=
-  (div_le_one l.sep.pos).mpr (by simpa using len_mono l.regular.le)
-
 lemma shift_on (r) :
     L.shift r :ₒ W.H (L.pkt * L.sep) ⟶ W.H (L.pkt * L.sep) :=
   W.Harr_on (l.on r)

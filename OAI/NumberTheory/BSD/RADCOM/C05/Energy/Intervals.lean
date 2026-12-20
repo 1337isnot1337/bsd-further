@@ -176,9 +176,6 @@ lemma side_weak {g : J → F M} {z : Side v J} (hz : 0 ≤ z) :
   exact (hs.charges g z.2).weak (h.base.side g hz).toLaw
     (ht.good.charges g hz.2).full.toGood.weak
 
-lemma test_weak (hA : 0 ≤ A) : (D.test A).Weak := by
-  simpa only [side_test] using h.side_weak (g := fun _ : Unit => 0) (z := (A,0)) ⟨hA,le_rfl⟩
-
 section
 
 variable {f : ∀ i, J → F (L i)} {g : J → F M}

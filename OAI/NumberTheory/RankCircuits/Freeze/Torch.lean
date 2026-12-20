@@ -52,8 +52,6 @@ theorem y_good : Stringed T.y := labels_stringed _
 
 theorem c_dvd : T.c ∣ masterN z.E := levelC_dvd ..
 
-theorem eta_pos : 0 < T.eta := levelPrice_pos ..
-
 @[internal] def vertical (v : Vibe z) : z.main.mat := T.keys.cast v
 
 @[internal] def branch (u : Swarm z) : z.main.branch :=

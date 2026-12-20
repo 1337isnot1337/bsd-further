@@ -161,14 +161,6 @@ lemma copair_add (A A' : X.Mat Z) (B B' : Y.Mat Z) :
     (A+A').copair (B+B') = A.copair B + A'.copair B' := by
   ext D i (j|j) <;> rfl
 
-lemma pair_sub (A A' : X.Mat Y) (B B' : X.Mat Z) :
-    (A-A').pair (B-B') = A.pair B - A'.pair B' := by
-  ext D (i|i) <;> rfl
-
-lemma pair_smul (x : ℕ → KB) (A : X.Mat Y) (B : X.Mat Z) :
-    (x • A).pair (x • B) = x • A.pair B := by
-  ext D (i|i) <;> rfl
-
 /-- Block diagonal. -/
 def both (A : X.Mat Y) (B : Z.Mat T) : (X+Z).Mat (Y+T) :=
   fun D => Matrix.fromBlocks (A D) 0 0 (B D)
@@ -209,9 +201,6 @@ open Mat
 
 lemma pair_fst_snd (X Y : Mold) : (X.fst Y).pair (X.snd Y) = (X+Y).id :=
   (both_pair ..).symm
-
-lemma copair_inl_inr (X Y : Mold) : (X.inl Y).copair (X.inr Y) = (X+Y).id :=
-  (both_copair ..).symm
 
 lemma fst_comp_pair (A : X.Mat Y) (B : X.Mat Z) :
     Y.fst Z ⊚ₘ A.pair B = Y.id ⊚ₘ A := by simp [fst, copair_comp_pair]

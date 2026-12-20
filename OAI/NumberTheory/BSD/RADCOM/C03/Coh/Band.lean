@@ -143,9 +143,6 @@ theorem im_inj (h : W.Below A C) (k : W.Below B C) :
 theorem sub_im (h : W.Below A B) : B.sub (W.incl A B).im = A :=
   (h.fullCut.below.im_inj h).mp h.fullCut.im_incl
 
-theorem incl_im (h : W.Below A B) : B.incl (W.incl A B).im = W.incl A B := by
-  rw [← h.fullCut.incl, h.sub_im]
-
 end Below
 
 namespace FullCut
@@ -154,10 +151,6 @@ variable [W.Strict]
 theorem below_iff (h : W.FullCut C U) (k : W.FullCut C V) :
     W.Below (C.sub U) (C.sub V) ↔ U ≤ V := by
   rw [h.below.below_iff k.below, h.im_incl, k.im_incl]
-
-theorem sub_inj (h : W.FullCut C U) (k : W.FullCut C V) :
-    C.sub U = C.sub V ↔ U = V := by
-  rw [← h.below.im_inj k.below, h.im_incl, k.im_incl]
 
 theorem integral_iff (h : W.FullCut A U) (k : W.FullCut B V)
     {p : W.G.Arr} (i : W.Integral A B p) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Rect
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.SyntaxBasic
@@ -261,17 +262,6 @@ theorem rect_mono (hs : s ⊆ p.s) (hb : r.b ≤ B)
   · intro i hi
     rw [hg i hi]
     exact ((h.horiz (hs hi)).anti _ (hz i hi)).trans (z_le_rect (hs' hi))
-
-theorem rank_rect [Infinite Λ] (hs : s ⊆ p.s) (hr : r.Valid B s) :
-    rank n.hi - rank (n.rect p s r) = m * r.b.mass *
-      ∏ i ∈ s, (min (r.y i) (sh.a i) / sh.a i) *
-        (min (r.z i) (sh.c (p.j i)) / sh.c (p.j i)) := by
-  rw [h.rect_eq hs, h.rank_anyRect (hr.toRect h.pairing hs), Grant.b_toRect, Grant.axes_toRect,
-    h.pairing.prod_axes hs]
-  congr 1
-  exact Finset.prod_congr rfl fun i hi => by
-    rw [Grant.d_toRect_inr h.pairing (hs hi)]
-    rfl
 
 end Law
 end Net

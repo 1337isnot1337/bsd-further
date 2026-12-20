@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Rectangle
@@ -99,9 +100,5 @@ theorem eq_tag {r : ℝ} (h : m.src = fun i => (l.src i).tag r)
     (e : l.Arr m (fun i => (l.src i).enter r) (l.tgt.enter r)) :
     m = l.tag r :=
   eq_of_epi h e (Arr.enter ..) (by wt)
-
-theorem tag_commute [F.Sym] (l m : F.UPLink) {r s : ℝ} (h : r ≠ s) :
-    Commute (l.tag r) (m.tag s) :=
-  commute_of_apart _ _ (fun _ => Ob.tag_apart _ _ h) (Ob.tag_apart _ _ h)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink

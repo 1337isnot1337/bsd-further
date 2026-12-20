@@ -49,9 +49,6 @@ lemma of_cofinal [T.Laws] [Steps] {D : Set (HMat ℕ)}
     (y.toLexCut.comap dom.le (dom ▸ hom)).eq_cofinal x.toLexCut source.toDomain
       (dom ▸ sub) cof (fun u => pull u) (dom.ge hu)⟩
 
-lemma src_mem (e : Exchanges F G X Y a) (hu : u ∈ G.dom) :
-    u ∈ F.dom := e.dom.ge hu
-
 lemma lex [C.Coker] [T.BasicLaws]
     (e : Exchanges F G X Y a) : G.LexCut (augment Y a) := by
   have c := e.y.proj.comp e.hom

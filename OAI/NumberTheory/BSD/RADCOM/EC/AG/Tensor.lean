@@ -43,8 +43,6 @@ lemma vec_injective : Function.Injective (vec : Matrix n m R → _) :=
 
 lemma vec_map (f : Matrix n m R) (φ : R → S) : (vec f).map φ = vec (f.map φ) := rfl
 
-lemma vec_smul [SMul S R] (r : S) (f : Matrix n m R) : vec (r • f) = r • vec f := rfl
-
 variable [CommRing R] [CommRing S]
 
 lemma kron_map {F : Type*} [FunLike F R S] [RingHomClass F R S] (φ : F)
@@ -152,10 +150,6 @@ lemma tensor_twist (L : Line X) : V.tensor (W.twist L) = (V.tensor W).twist L :=
 lemma tensor_comm :
     (V.tensor W).reindex (Equiv.prodComm m n) = W.tensor V :=
   ext fun _ => Matrix.ext fun _ _ => mul_comm _ _
-
-lemma tensor_assoc (P : Bundle X p) :
-    ((V.tensor W).tensor P).reindex (Equiv.prodAssoc m n p) = V.tensor (W.tensor P) :=
-  ext fun _ => Matrix.ext fun _ _ => mul_assoc _ _ _
 
 lemma tensor_bundle_right (L : Line X) :
     (V.tensor L.bundle).reindex (Equiv.prodPUnit m) = V.twist L :=

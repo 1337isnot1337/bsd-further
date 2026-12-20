@@ -90,16 +90,6 @@ lemma Supported.ext {s t : Sample} (hs : Supported s Ω) (ht : Supported t Ω)
   · exact h _ hW
   · rw [hs hW, ht hW]
 
-lemma trim_trim (s : Sample) {Ω' : Set Pos} (h : Ω' ⊆ Ω) :
-    trim (s.trim Ω) Ω' = s.trim Ω' :=
-  (supported_trim _ _).ext (supported_trim _ _) fun _ hW => by
-    simp [v_trim, hW, hW.mono h]
-
-lemma trim_eq_self {s : Sample} : s.trim Ω = s ↔ Supported s Ω := by
-  constructor
-  · intro h; rw [← h]; exact supported_trim _ _
-  · intro h; exact (supported_trim ..).ext h fun _ hW => by rw [v_trim, ite_eq_left hW]
-
 /-- Disjoint probes multiply at this sample. -/
 def Multiplicative (s : Sample) (Ω : Set Pos) : Prop :=
   ∀ ⦃p q : Finset Pos⦄, (↑p : Set Pos) ⊆ Ω → (↑q : Set Pos) ⊆ Ω → Disjoint p q →
@@ -125,10 +115,6 @@ lemma supported_sample (Ω) : Sample.Supported (F.sample Ω) Ω :=
 
 lemma v_sample {W} (h : Good Ω W) : (F.sample Ω).v W = F.r W := by
   rw [sample, Sample.v_trim, ite_eq_left h, Sample.v_of_allowed _ h.allowed]
-
-lemma sample_eq {s : Sample} (hs : s.Supported Ω)
-    (hr : ∀ W, Good Ω W → F.r W = s.v W) : F.sample Ω = s :=
-  (F.supported_sample _).ext hs fun _ h => (F.v_sample h).trans (hr _ h)
 
 /-- A unit-rank ready frame with multiplicative probes. -/
 structure Pure [C.Linear KB] (Ω : Set Pos) : Prop extends F.Ready Ω where

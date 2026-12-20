@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Measure.Defs
@@ -25,11 +26,6 @@ open scoped Topology
 @[expose] public def potential (t x : ℝ) : ℝ := -log (1 - exp (-(x / t)))
 
 variable {t x : ℝ}
-
-public theorem kernel_nonneg (ht : 0 < t) (hx : 0 ≤ x) : 0 ≤ kernel t x := by
-  unfold kernel
-  have : 0 ≤ sinh (x / (2 * t)) := sinh_nonneg_iff.mpr (by positivity)
-  positivity
 
 public theorem hasDerivAt_neg_axis (ht : 0 < t) (hx : 0 < x) :
     HasDerivAt (fun x => -axis t x) (2 * π * x * kernel t x) x := by
@@ -115,14 +111,5 @@ private theorem mul_cosh_le (hx : 0 ≤ x) : x ^ 3 * cosh x ≤ sinh x ^ 3 := by
   simp only [sinh_zero, zero_div, sub_zero, sub_nonneg] at h
   rw [← rc, ← mul_pow]
   exact pow_le_pow_left₀ (mul_nonneg hx (rp x).le) ((le_div_iff₀ (rp x)).mp h) _
-
-public theorem kernel_le (ht : 0 < t) (hx : 0 < x) :
-    kernel t x ≤ 1 / (π * x ^ 4) := by
-  have hy : 0 < x / (2 * t) := by positivity
-  have : 0 < sinh (x / (2 * t)) := sinh_pos_iff.mpr hy
-  have h := mul_cosh_le hy.le
-  unfold kernel
-  field_simp at h ⊢
-  linear_combination h
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.BoseMeasure

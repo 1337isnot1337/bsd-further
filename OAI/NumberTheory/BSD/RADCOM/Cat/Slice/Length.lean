@@ -86,10 +86,6 @@ theorem lipschitz_pull (s : C.Slice) : LipschitzWith 1 s.pull :=
 
 theorem continuous_pull (s : C.Slice) : Continuous s.pull := s.lipschitz_pull.continuous
 
-theorem gap_push_le (s : C.Slice) (U V : C.Cut) :
-    gap (s.push U) (s.push V) ≤ gap U V :=
-  (s.p.gap_map_le _ _).trans (s.i.gap_comap_le U V)
-
 theorem dist_push_le (s : C.Slice) (U V : C.Cut) :
     dist (s.push U) (s.push V) ≤ dist U V :=
   (s.p.dist_map_le _ _).trans (s.i.dist_comap_le U V)

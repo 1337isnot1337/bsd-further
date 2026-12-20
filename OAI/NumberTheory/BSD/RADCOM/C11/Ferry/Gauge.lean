@@ -42,8 +42,6 @@ def dag (f : C.Arr) : C.Arr := g.link.arr g.link f
 
 def send : W.End →+* V.End := g.link.mapEnd
 
-theorem arr_send (f : W.End) : (g.send f).arr = g.dag f.arr := rfl
-
 theorem dag_on (f : C.Arr) : g.dag f :ₒ V ⟶ V :=
   g.link.arr_on _ _
 

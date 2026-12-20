@@ -264,11 +264,6 @@ lemma UI.tendsto_of_call (h : UI f l)
   h.tendsto_of_unique fun _ hu _ hb ↦ call_ext fun t ↦
     tendsto_nhds_unique (hb.slCall t) ((hc t).mono_left hu)
 
-lemma UI.tendsto_zero (h : UI f l)
-    (hm : Tendsto (fun i ↦ (f i).mass) l (𝓝 0)) : Tendsto f l (𝓝 0) :=
-  h.tendsto_of_unique fun _ hu b hb ↦
-    b.mass_eq_zero.mp (tendsto_nhds_unique hb.slMass (hm.mono_left hu))
-
 lemma UI.of_error (h : UI g l)
     (hc : ∀ t ε, 0 < ε → ∀ᶠ i in l, (f i).call t ≤ (g i).call t + ε)
     (hp : ∀ t ε, 0 < ε → ∀ᶠ i in l, (f i).put t ≤ (g i).put t + ε) :

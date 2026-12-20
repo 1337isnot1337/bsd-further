@@ -124,11 +124,6 @@ theorem lift_list_ten (h : ∀ i ∈ l, W.Integral (A i) (B i) (f i)) :
     simp only [List.ten_cons]
     rw [(h i List.mem_cons_self).lift_mul (W.integral_list_ten h'), ih h']
 
-theorem lift_ten (h : ∀ i ∈ s, W.Integral (A i) (B i) (f i)) :
-    W.lift (s.ten A) (s.ten B) (s.ten f) =
-      s.ten (fun i => W.lift (A i) (B i) (f i)) :=
-  W.lift_list_ten (l := s.toList) (fun i hi => h i (Finset.mem_toList.mp hi))
-
 end
 
 variable [W.Strict]

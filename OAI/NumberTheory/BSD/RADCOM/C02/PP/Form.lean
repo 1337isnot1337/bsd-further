@@ -342,9 +342,6 @@ lemma lift_im (f : Mat A B) (P : Form X A L) (t) :
 lemma lift_pre (f : Mat A B) (P : Form X B L) (t) :
     lift (pre f P) t = pre f (lift P t) := rfl
 
-lemma lift_sum (P : Form X A L) (Q : Form X B L) (t) :
-    lift (sum P Q) t = sum (lift P t) (lift Q t) := rfl
-
 lemma rel_atom (r : L.Hom M) (x : X A L) :
     rel r (atom x) = atom (X.rel r x) := rfl
 
@@ -359,9 +356,6 @@ lemma rel_im (r : L.Hom M) (f : Mat A B) (P : Form X A L) :
 
 lemma rel_pre (r : L.Hom M) (f : Mat A B) (P : Form X B L) :
     rel r (pre f P) = pre f (rel r P) := rfl
-
-lemma rel_sum (r : L.Hom M) (P : Form X A L) (Q : Form X B L) :
-    rel r (sum P Q) = sum (rel r P) (rel r Q) := rfl
 
 lemma rel_lift (r : L.Hom M) (P : Form X A L) (t) :
     rel r (lift P t) = lift (rel r P) t :=

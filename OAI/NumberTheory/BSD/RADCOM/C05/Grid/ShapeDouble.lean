@@ -159,9 +159,6 @@ theorem scale_mul (F : Face) (m n : ℕ) : F.scale (m * n) = (F.scale n).scale m
   refine Finset.image_congr fun w _ => ?_
   exact Wall.ext rfl rfl (mul_smul m n _)
 
-theorem scale_union (F G : Face) (n : ℕ) : (F ∪ G).scale n = F.scale n ∪ G.scale n :=
-  Finset.image_union ..
-
 theorem scale_insert (F : Face) (w : Wall ℤ) (n : ℕ) :
     scale (insert w F) n = insert (n • w) (F.scale n) :=
   Finset.image_insert ..

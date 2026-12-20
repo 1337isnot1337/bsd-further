@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Ops
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Descend
@@ -55,14 +56,6 @@ theorem intertwine_ker (h : W.Hom D W' f) (i : m.Intertwine D P m' f)
 theorem Laws.im_subsys (h : W.Laws D) (dc : D.Closed) (hp : D.Step p) :
     W.Subsys D (W.im p) :=
   ⟨fun hA => h.im_le dc hA hp, fun hA hq => h.map_im_le dc hA hp hq⟩
-
-theorem MarkLaws.stable_im (h : W.MarkLaws D P m) (dc : D.Closed) (hp : D.Step p) :
-    m.Stable D P (W.im p) := by
-  intro A H x hA hH hx
-  have := h.comm (dc.back hA hp) hH hx hp
-  rw [sub_add_cancel, sub_add_eq_add_sub] at this
-  rw [im, into, ← im_comp, this]
-  exact im_comp_le_im ..
 
 section
 

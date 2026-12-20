@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Pixel
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Inking
@@ -75,8 +76,6 @@ structure Prints (lens : Lens ext N) (col : Collage a.islands) : Prop where
 omit [Φ.PP] [Φ.Sym] in section
 
 theorem link_src : a.link.src = a.srcStack.total := rfl
-
-theorem link_tgt : a.link.tgt = a.tgtStack.total := rfl
 
 theorem linked : Map.LinkedStack a.srcStack a.tgtStack a.e a.link :=
   Map.Link.linkedStack_sum a.e

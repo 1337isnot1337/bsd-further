@@ -31,21 +31,8 @@ theorem avg_bind (p : Prob A) (q : A → Prob B) (f : B → ℝ) :
 theorem mass_bind (p : Prob A) (q : A → Prob B) (b : B) :
     (p.bind q).mass b = p.avg fun x => (q x).mass b := rfl
 
-theorem bind_bind (p : Prob A) (q : A → Prob B) (r : B → Prob C) :
-    (p.bind q).bind r = p.bind fun x => (q x).bind r := rfl
-
-theorem map_bind (p : Prob A) (q : A → Prob B) (f : B → C) :
-    (p.bind q).map f = p.bind fun x => (q x).map f := rfl
-
-theorem bind_map (p : Prob A) (f : A → B) (q : B → Prob C) :
-    (p.map f).bind q = p.bind fun x => q (f x) := rfl
-
 theorem map_congr (p : Prob A) {f g : A → B} (h : ∀ x, f x = g x) :
     p.map f = p.map g := congrArg _ (funext h)
-
-theorem bind_congr (p : Prob A) {f g : A → Prob B} (h : ∀ x, f x = g x) :
-    p.bind f = p.bind g := congrArg _ (funext h)
-
 
 theorem avg_pull {p : Prob A} {g : A → B} {q : Prob B}
     (h : p.map g = q) (f : B → ℝ) : p.avg (fun x => f (g x)) = q.avg f := by

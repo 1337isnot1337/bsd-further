@@ -156,10 +156,6 @@ lemma qval_nonneg (h : BinPos B) (hs : B.IsSymm) (w : BVec) : 0 ≤ qval B w := 
   · simp
   exact (h.qval_pos hs hne).le
 
-lemma diag_pos (h : BinPos B) (hs : B.IsSymm) (i : Fin 2) : 0 < B i i := by
-  rw [← qval_single B]
-  exact h.qval_pos hs (by simp)
-
 lemma of_qval_pos (hs : B.IsSymm) (h : ∀ x : BVec, x ≠ 0 → 0 < qval B x) : BinPos B := by
   have hb : 0 < B 0 0 := by rw [← qval_single B]; exact h _ (by simp)
   refine ⟨hb, ?_⟩

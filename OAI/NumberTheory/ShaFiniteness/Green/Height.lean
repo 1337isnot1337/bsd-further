@@ -130,10 +130,6 @@ lemma height_add_le (hp : P ∈ Algebraic E) (hq : Q ∈ Algebraic E) :
     height E (P+Q) ≤ 2 * (height E P + height E Q) := by
   linarith [height_parallelogram hp hq,height_nonneg ((Algebraic E).sub_mem hp hq)]
 
-lemma height_sub_le (hp : P ∈ Algebraic E) (hq : Q ∈ Algebraic E) :
-    height E (P-Q) ≤ 2 * (height E P + height E Q) := by
-  simpa [sub_eq_add_neg] using height_add_le hp ((Algebraic E).neg_mem hq)
-
 lemma sqrt_height_sum {ι : Type*} {f : ι → Pt} {s : Finset ι}
     (h : ∀ i ∈ s, f i ∈ Algebraic E) :
     √(height E (∑ i ∈ s, f i)) ≤ ∑ i ∈ s, √(height E (f i)) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Ops
@@ -23,10 +24,6 @@ def relabel (s : CosetGauge G H) : Relabel G H :=
 
 def event (s : CosetGauge G H) (m : Set G) : Set (Z G) :=
   Z.g ⁻¹' (s.r ⁻¹' m)
-
-theorem measurableSet_event (s : CosetGauge G H) {m : Set G} (hm : MeasurableSet m) :
-    MeasurableSet (s.event m) :=
-  Z.measurable_g (s.measurable hm)
 
 end CosetGauge
 

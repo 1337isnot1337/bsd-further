@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Weave.Rate
@@ -46,14 +47,6 @@ theorem nowe (x : z.G.R) :
   · layer t; exact (z.weaver_leak_bounds hw.1 ..).1
   · layer t; exact (z.weaver_leak_bounds hw.1 ..).2
 
-theorem ntail_sq (x : z.G.R) :
-    (z.weave s X).ntail (z.weave s Y) x ^ 2 ≤ z.G.res (s.b/s.a) * X.ntail Y x ^ 2 ∧
-    X.ntail Y x ^ 2 ≤ z.G.res (s.b/s.a) * (z.weave s X).ntail (z.weave s Y) x ^ 2 := by
-  constructor <;> apply Arena.Pt.tail_sq_le_of_owe_le_mul _ _ _ _
-    (le_trans zero_le_one ratio_one)
-  · exact fun _ _ => (hw.nowe X Y _).1
-  · exact fun _ _ => (hw.nowe X Y _).2
-
 theorem nd_sq :
     (z.weave s X).nd (z.weave s Y) ^ 2 ≤ z.G.res (s.b/s.a) * X.nd Y ^ 2 ∧
     X.nd Y ^ 2 ≤ z.G.res (s.b/s.a) * (z.weave s X).nd (z.weave s Y) ^ 2 := by
@@ -101,10 +94,6 @@ theorem abs_ntr :
   unfold Flag.nd₁ Arena.Pt.d₁
   rw [mul_add]
   exact (abs_sub _ _).trans (add_le_add (hw.abs_nowe X Y 0) (hw.abs_nowe Y X 0))
-
-theorem unit_mass :
-    (z.weft s).unitView.mass = 1 := by
-  rw [mass_unitView,hw.unit_weft,div_self hw.pos_weft.ne']
 
 end WeftOK
 end Station

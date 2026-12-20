@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Stack
 
@@ -68,9 +69,6 @@ lemma mix_dil [Conic W] (s : ℝ) : mix I g (dil s x) = dil s (mix I g x) := by
     (fun _ h => inv_dil_dil h) (mix I g) ?_ s x
   intro t z
   rw [← chord_zero_left, mix_chord, mix_zero, chord_zero_left]
-
-lemma mix_cadd [Conic W] : mix I g (cadd x y) = cadd (mix I g x) (mix I g y) := by
-  simp [cadd_eq, mix_dil, mix_chord]
 
 lemma clip_mix (a b : ℝ) : clip (mix I g x) a b = mix I g (clip x a b) := by
   simp [clip, mix_sup, mix_inf]

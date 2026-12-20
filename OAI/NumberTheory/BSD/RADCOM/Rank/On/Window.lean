@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Map
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Bounds
@@ -223,16 +224,6 @@ theorem map_sInf {u : Set α} (hn : u.Nonempty) (hu : u ⊆ Icc a b) :
     f (sInf u) = sInf (f '' u) :=
   (hf.map_glb hr hs.toIsStrictOn hn hu).unique
     (hs.glb (hn.image _) (image_subset_iff.mpr (fun _ hx => hf.mem (hu hx))))
-
-theorem map_iSup {ι : Sort*} [Nonempty ι] {p : ι → α} (hp : ∀ i, p i ∈ Icc a b) :
-    f (⨆ i, p i) = ⨆ i, f (p i) := by
-  rw [iSup, hf.map_sSup hr hs (range_nonempty _) (range_subset_iff.mpr hp), ← range_comp]
-  rfl
-
-theorem map_iInf {ι : Sort*} [Nonempty ι] {p : ι → α} (hp : ∀ i, p i ∈ Icc a b) :
-    f (⨅ i, p i) = ⨅ i, f (p i) := by
-  rw [iInf, hf.map_sInf hr hs (range_nonempty _) (range_subset_iff.mpr hp), ← range_comp]
-  rfl
 
 end ScaleOn
 end OAI.NumberTheory.BSD.RADCOM

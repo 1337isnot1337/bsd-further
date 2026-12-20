@@ -45,9 +45,6 @@ lemma monotone : Monotone t.val := fun _ _ h =>
   mul_le_mul_of_nonneg_left (add_le_add (len_mono (inf_le_inf_right _ h))
     (len_mono (inf_le_inf_right _ h))) t.nonneg
 
-lemma val_nonneg (x) : 0 ≤ t.val x :=
-  mul_nonneg t.nonneg (add_nonneg (len_nonneg _) (len_nonneg _))
-
 @[simp] lemma val_bot : t.val ⊥ = 0 := by simp [val, len_bot_eq]
 
 lemma val_top : t.val ⊤ = t.w * (len t.u + len t.v) := by simp [val]

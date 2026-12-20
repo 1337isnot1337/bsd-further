@@ -297,16 +297,6 @@ lemma RawFlatCut.flatCut (h : F.RawFlatCut X) (hf : F.RawLex) :
     F.FlatCut X :=
   ((h.closeCut_up hf).change hf.subset_up hf.up_eqOn).congr (h.toRawLexCut.closeCut_eq hf)
 
-lemma RawLex.lexCut_iff (hf : F.RawLex) (hx : F.Stable X) :
-    F.LexCut X ↔ (F.sub X).RawLex := by
-  rw [← hf.rawLexCut_iff hx]
-  exact ⟨fun h => h.rawLexCut hf.toGrid, fun h => h.lexCut hf⟩
-
-lemma RawLex.flatCut_iff (hf : F.RawLex) (hx : F.Stable X) :
-    F.FlatCut X ↔ (F.sub X).RawEx := by
-  rw [← hf.rawFlatCut_iff hx]
-  exact ⟨fun h => h.rawFlatCut hf.toGrid, fun h => h.flatCut hf⟩
-
 /-- For a lex cut, flatness on the hull of a grid can be tested
 on the grid. -/
 lemma LexCut.flatCut_hull (hx : F.LexCut X) (hf : F.Lex) (hD : D ⊆ F.dom)

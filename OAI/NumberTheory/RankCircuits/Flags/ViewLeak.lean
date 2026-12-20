@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Reads
@@ -212,12 +213,6 @@ theorem leak_clip : (p.clip a).leak f (q.clip a) ≤ p.leak f q := by
   have m := V.up_val a
   exact ((hp.scale e m).leak f (hq.scale e m)).eq
     ((hp.leak f hq).mul (by rtrop [V.le])) (Flag.leak_scale ..)
-
-theorem leak_seg {a : g.R} (l : 0 ≤ a) (u : a ≤ 1) :
-    (p.seg p' a).leak f (q.seg q' a) ≤ (1-a)*p.leak f q + a*p'.leak f q' := by
-  unfold seg; rw [max_eq_left l, min_eq_left u]
-  refine (leak_add_add ..).trans ?_
-  rw [leak_smul,leak_smul,max_eq_left l,max_eq_left (sub_nonneg.mpr u)]
 
 end Pt
 end OAI.NumberTheory.RankCircuits.Arena

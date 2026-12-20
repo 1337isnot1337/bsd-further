@@ -124,10 +124,6 @@ lemma Split.swap {P : Carpet S} {i : S.Hom A C} {j : S.Hom B C} (hs : P.Split i 
   reg _ _ := by rw [P.block_swap, hs.reg, and_comm]
   deg hx hy := by rw [P.block_swap, hs.deg hy hx, add_comm]
 
-lemma len_plus (x : P.Cut A) (y : P.Cut B) :
-    len (P.plus x y) = len x + len y :=
-  P.len_block (S.double A B) x y
-
 lemma rk_plus (A B) : P.rk (S.plus A B) = P.rk A + P.rk B := by
   rw [rk, ← P.block_top (S.double A B), P.len_block (S.double ..)]
 

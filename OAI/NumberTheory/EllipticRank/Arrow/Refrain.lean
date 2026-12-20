@@ -49,10 +49,6 @@ abbrev chorus (x y a b c d : t.Mark) : Bundle (t.cat r) (Six (t.S r)) :=
   let n := t.note r
   ((n x).prod (n y)).prod (((n a).prod (n b)).prod ((n c).prod (n d)))
 
-theorem full_note (p : t.Price r) (x : t.Mark) :
-    (t.first r p).ent (t.note r x).ctx ((LinearMap.id (R := (t.g r).𝕜)).compLeft _) =
-    (t.lyr r p).rate x := rfl
-
 private abbrev idx : ((Unit ⊕ Unit) ⊕ ((Unit ⊕ Unit) ⊕ Unit ⊕ Unit)) ≃ Col where
   toFun := let h i j := Sum.elim (fun _ => i) (fun _ => j)
            Sum.elim (h .x .y) (Sum.elim (h .a .b) (h .c .d))

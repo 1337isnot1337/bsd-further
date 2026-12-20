@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Map
@@ -22,9 +23,6 @@ theorem over_split (h : s.Valid) (k : t.Valid)
     (F.split_nat_on h.p k.p a.mid a.obj b.mid b.obj).symm⟩
 
 variable [F.StrictMul]
-
-theorem slice_one : F.slice 1 = 1 :=
-  Slice.ext F.ob_one F.ob_one F.ob_one F.arr_one F.arr_one
 
 theorem slice_mul (h : s.Valid) (k : t.Valid)
     (a : F.SliceDom s) (b : F.SliceDom t) :

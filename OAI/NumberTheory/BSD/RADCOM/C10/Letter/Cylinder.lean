@@ -138,11 +138,6 @@ theorem cyl_coeff (i : I ↪ J) (Z : s.N.Ob) (U : r.Tpl I 1) :
     r.cyl i (r.coeff Z U) = r.coeff Z (r.cyl i U) := by
   rw [coeff, cyl_cast r _ _ (one_mul Z), cyl_amp]; rfl
 
-theorem cyl_pair [s.N.FlatRects] {L : Type} [Fintype L]
-    (i : I ↪ K) (j : J ↪ K) (k : K ↪ L) (U : r.Tpl I 1) (V : r.Tpl J Y) :
-    r.cyl k (r.pair i j U V) = r.pair (i.trans k) (j.trans k) U V := by
-  rw [pair, pair, cyl_inf, cyl_coeff, cyl_trans, cyl_trans]
-
 section
 variable (e : I ⊕ J ≃ K)
 local notation "L" => Function.Embedding.inl.trans e.toEmbedding

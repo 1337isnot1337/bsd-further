@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.LocLen
@@ -84,11 +85,6 @@ lemma summable_ker (hu : u ∈ F.dom) (hl : ℓ.Local (F.obj u).full)
     Summable (fun i => ℓ (F.map u (u+d) (s i)).ker) :=
   summable_of_sum_le (fun _ => ℓ.nonneg (hl.of_le (by wt)))
     (fun _ => hf.sum_ker_le hon hd hu hl (fun _ _ _ _ hij => hp hij))
-
-lemma tendsto_ker (hu : u ∈ F.dom) (hl : ℓ.Local (F.obj u).full)
-    (hp : Pairwise (fun i j => T.Pencil d (s i) (s j))) :
-    Tendsto (fun i => ℓ (F.map u (u+d) (s i)).ker) cofinite (nhds 0) :=
-  (hf.summable_ker hon hd hu hl hp).tendsto_cofinite_zero
 
 end Separated
 end OAI.NumberTheory.BSD.RADCOM.Pen

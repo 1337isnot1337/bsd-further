@@ -51,12 +51,6 @@ theorem comap_stable (hv : KerStable ⊥ Y.full y v) :
     KerStable ⊥ X.full x (f.comap v) :=
   ⟨⟨bot_le, h.typed.src ▸ f.comap_le_full _⟩, fun i => (h.pair i).comap_splits (hv.splits i)⟩
 
-theorem im_stable : KerStable ⊥ Y.full y f.im :=
-  Arr.map_full h.typed.src ▸ h.map_stable h.source.stable_hi
-
-theorem ker_stable : KerStable ⊥ X.full x f.ker :=
-  h.comap_stable h.target.stable_lo
-
 theorem map (i) : f.map (x i) = f.im ⊓ y i :=
   (h.pair i).map
 

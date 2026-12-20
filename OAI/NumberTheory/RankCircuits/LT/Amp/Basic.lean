@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Ring
@@ -63,8 +64,6 @@ lemma add_act (A B : Amp G) (f : G → ℂ) : (A+B).act f = A.act f + B.act f :=
 
 lemma smul_act (c : ℂ) (A : Amp G) (f : G → ℂ) : (c • A).act f = c • A.act f := rfl
 
-lemma neg_act (A : Amp G) (f : G → ℂ) : (-A).act f = -A.act f := rfl
-
 lemma sub_act (A B : Amp G) (f : G → ℂ) : (A-B).act f = A.act f - B.act f := rfl
 
 @[simp] lemma act_zero (A : Amp G) : A.act 0 = 0 := funext fun _ => A.eval_zero
@@ -77,10 +76,6 @@ lemma act_add (A : Amp G) (hf : Continuous f) (hg : Continuous g) :
 lemma act_smul (A : Amp G) (c : ℂ) (hf : Continuous f) :
     A.act (c • f) = c • A.act f := funext fun _ =>
   A.eval_left c (hf.comp (continuous_const.mul continuous_id))
-
-lemma act_neg (A : Amp G) (hf : Continuous f) :
-    A.act (-f) = -A.act f := funext fun _ =>
-  A.eval_neg (hf.comp (continuous_const.mul continuous_id))
 
 lemma act_sub (A : Amp G) (hf : Continuous f) (hg : Continuous g) :
     A.act (f-g) = A.act f - A.act g := funext fun _ =>
@@ -100,8 +95,5 @@ def action : Amp G →ₐ[ℂ] Module.End ℂ C(G,ℂ) where
   commutes' c := LinearMap.ext fun f => DFunLike.coe_injective (by
     change (algebraMap ℂ (Amp G) c).act f = c • (f : G → ℂ)
     rw [Algebra.algebraMap_eq_smul_one, smul_act, one_act f.continuous])
-
-lemma action_apply (A : Amp G) (f : C(G,ℂ)) :
-    ⇑(action A f) = A.act f := rfl
 
 end OAI.NumberTheory.RankCircuits.LT.Amp

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.StampSpec
 
@@ -104,9 +105,6 @@ lemma via_at (s) : M.At s (M.via s) := (M.exists_at s).choose_spec.2
 /-- Supply for a public channel of d bits. -/
 def publicLen (d : ℕ) (a : M.A) := if M.Live a then d else 0
 
-lemma public_add (d e) : M.publicLen (d + e) = M.publicLen d + M.publicLen e := by
-  ext; simp [publicLen]; split <;> simp
-
 lemma public_sum {I : Type} [Fintype I] (d : I → ℕ) :
     M.publicLen (∑ i, d i) = ∑ i, M.publicLen (d i) := by
   ext a; by_cases h : M.Live a <;> simp [publicLen, h]
@@ -141,9 +139,6 @@ lemma mark_public (d) : M.markHom (M.publicLen d) = 0 := by
 lemma charge_eq (q) : M.charge q = ∑ a, q a * (M.cost a : ℝ) := rfl
 
 lemma costs_nn (a) : 0 ≤ (M.cost a : ℝ) := by exact_mod_cast M.nn a
-
-lemma charge_nn (q) : 0 ≤ M.charge q :=
-  Finset.sum_nonneg fun _ _ => mul_nonneg (Nat.cast_nonneg _) (M.costs_nn _)
 
 lemma charge_single [DecidableEq M.A] (a : M.A) (d) :
     M.charge (Pi.single a d) = d * (M.cost a : ℝ) := by

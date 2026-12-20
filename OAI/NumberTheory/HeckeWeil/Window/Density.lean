@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Window.Weight
@@ -96,8 +97,6 @@ lemma weight_ray {B} (h : HP B) (hs : ∀ z : Plane, z 1 ≤ 0 → B z = 0) :
   simp [e']
   ring
 
-lemma density_pos (x) : 0 < density x := by unfold density; positivity
-
 @[fun_prop] lemma continuous_density : Continuous density := by
   unfold density
   exact continuous_const.div (by fun_prop) (fun x => by positivity)
@@ -107,8 +106,5 @@ lemma integral_density : ∫ x, density x = 1 := by
   rw [weight_seg] at this
   simp [seg] at this
   linarith
-
-lemma integrable_density : Integrable density :=
-  of_not_not fun h => one_ne_zero (integral_density.symm.trans (integral_undef h))
 
 end OAI.NumberTheory.HeckeWeil.Win.Phys

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Plot.Weave
 
@@ -235,8 +236,6 @@ instance [TrivialCenter W] : TrivialCenter p.web where
   center := center_point
 
 lemma display_inj : Function.Injective (display : p.web X → _) := inj
-
-lemma display_zero : display (0 : p.web X) = p.tip X := rfl
 
 lemma display_length (x : p.web X) : len x = len (display x) - len (p.tip X) := rfl
 

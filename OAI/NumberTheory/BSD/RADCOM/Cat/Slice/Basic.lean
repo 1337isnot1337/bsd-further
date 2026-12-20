@@ -107,11 +107,6 @@ theorem over_whole (h : f :ₒ X ⟶ Y) : Over X.whole Y.whole f f := by
   rw [Ob.rel_whole_iff] at *
   exact ⟨by rw [r.1], h.apply_mem _⟩
 
-theorem Valid.over_mid (h : s.Valid) : Over s.mid.whole s s.i s.p := by
-  refine s.mid.valid_whole.over h h.i h.p fun _ _ r => ?_
-  obtain ⟨rfl, _⟩ := Ob.rel_whole_iff.mp r
-  exact h.rel _
-
 namespace Over
 
 variable (h : Over s t f g)

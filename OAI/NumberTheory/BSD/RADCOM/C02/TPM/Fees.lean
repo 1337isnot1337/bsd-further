@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Bench
@@ -114,8 +115,6 @@ lemma fee_letters (l) : logsize t.A ≤ t.fee l :=
 lemma fee_bulk (l) :
     Nat.card P.J * t.sum (fun d => overhead (l d)) ≤ t.fee l :=
   le_add_of_nonneg_left (logsize_nn _)
-
-lemma fee_nn (l) : 0 ≤ t.fee l := (logsize_nn _).trans (t.fee_letters l)
 
 lemma fee_units (l) : t.sum (fun _ => 1) ≤ t.fee l := by
   refine le_trans ?_ (t.fee_bulk l)

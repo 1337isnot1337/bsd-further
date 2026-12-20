@@ -64,25 +64,10 @@ theorem row_zero : X.row (0 : ι → K) = (X.cols ι).zero X := by
   simp only [row, Pi.zero_apply, sca_zero]
   exact Stack.desc_zero ..
 
-theorem row_neg (a : ι → K) : X.row (-a) = -X.row a := by
-  simp only [row, Pi.neg_apply, sca_neg, Stack.desc_neg]
-
 theorem row_add (a b : ι → K) : X.row (a+b) = X.row a + X.row b := by
   simp only [row, Pi.add_apply, sca_add]
   rw [Stack.desc_add]
   simp
-
-theorem row_sub (a b : ι → K) : X.row (a-b) = X.row a - X.row b := by
-  simp only [row, Pi.sub_apply, sca_sub]
-  rw [Stack.desc_sub]
-  simp
-
-theorem row_smul (x : K) (a : ι → K) : X.row (x • a) = x • X.row a := by
-  simp only [row, Pi.smul_apply, smul_eq_mul, ← smul_sca, Stack.desc_smul]
-
-theorem col_zero : X.col (0 : ι → K) = X.zero (X.cols ι) := by
-  simp only [col, Pi.zero_apply, sca_zero]
-  exact Stack.lift_zero ..
 
 theorem col_neg (a : ι → K) : X.col (-a) = -X.col a := by
   simp only [col, Pi.neg_apply, sca_neg, Stack.lift_neg]

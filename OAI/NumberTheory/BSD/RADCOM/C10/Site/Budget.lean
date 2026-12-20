@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Defs
@@ -24,9 +25,6 @@ variable (Ω : Samples) {C C' C₁ C₂ : Type} [Fintype C] [Fintype C'] [Fintyp
 def rename (e : C ≃ C') : Ω.power C' ≃ᵐ Ω.power C :=
   (MeasurableEquiv.piCongrLeft (fun _ => Ω) e).symm
 
-theorem rename_apply (e : C ≃ C') (ω : Ω.power C') :
-    Ω.rename e ω = fun c => ω (e c) := rfl
-
 theorem measurePreserving_rename (e : C ≃ C') :
     MeasurePreserving (Ω.rename e) (Ω.power C').μ (Ω.power C).μ :=
   (measurePreserving_piCongrLeft (fun _ => Ω.μ) e).symm
@@ -39,9 +37,6 @@ theorem integral_rename (e : C ≃ C') (f : Ω.power C → ℝ) :
 /-- Split slot samples. -/
 def split (e : C₁ ⊕ C₂ ≃ C) : Ω.power C ≃ᵐ Ω.power C₁ × Ω.power C₂ :=
   (Ω.rename e).trans (MeasurableEquiv.sumPiEquivProdPi (fun _ => Ω))
-
-theorem split_apply (e : C₁ ⊕ C₂ ≃ C) (ω : Ω.power C) :
-    Ω.split e ω = (fun c => ω (e (.inl c)), fun c => ω (e (.inr c))) := rfl
 
 theorem measurePreserving_split (e : C₁ ⊕ C₂ ≃ C) :
     MeasurePreserving (Ω.split e) (Ω.power C).μ

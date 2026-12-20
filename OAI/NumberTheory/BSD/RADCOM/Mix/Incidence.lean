@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Energy
 import OAI.NumberTheory.BSD.RADCOM.HMat.Support
@@ -41,9 +42,6 @@ theorem unitRow_mul_incidence {l : Lane a} (h : l ∈ b.slots) (j) :
     QMat.unitRow (μ l j) * b.incidence = QMat.unitRow (l.1,j) := by
   refine QMat.ext fun _ _ => ?_
   rw [QMat.unitRow_mul_apply, incidence_μ b h, QMat.unitRow_apply]
-
-theorem gram_nonneg : 0 ≤ b.gram :=
-  b.incidence.cov_nonneg
 
 theorem gram_on : b.gram.On b.aux :=
   b.rows_incidence.cov

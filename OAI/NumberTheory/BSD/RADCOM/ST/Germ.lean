@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.RotationFacts
 import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
@@ -237,15 +238,6 @@ public theorem integral_upper
     H.integral_lower hl (obs := fun n x ↦ -obs n x) (f := fun z ↦ -f z)
       (hi.mono fun _ hn ↦ hn.neg) (C := C) (by simpa) hf.neg hle' (-r)
       (by rwa [integral_neg, neg_lt_neg_iff])
-
-public theorem integral_limit
-    (heq : ∀ g : R.Germ, g.U.toFilter ≤ l → g.z.t ∈ Ioo a b →
-      limUnder g.u.toFilter (uncurry obs) = f g.z) :
-    Tendsto (fun n ↦ ∫ x in B.band n a b, obs n x ∂B.β) l
-      (𝓝 (∫ z in Z.t ⁻¹' Icc a b, f z ∂kappa G)) :=
-  tendsto_order.mpr
-    ⟨H.integral_lower hl hi hb hf (fun g hg hz ↦ (heq g hg hz).ge),
-     H.integral_upper hl hi hb hf (fun g hg hz ↦ (heq g hg hz).le)⟩
 
 end Haar
 

@@ -68,10 +68,6 @@ theorem pair_apply (A B z) :
 @[simp] theorem pair_zero_left (A B y) :
     m.pair A B (0, y) = m.act (P.inr A B) y := by simp [pair_apply]
 
-theorem act_pair (f : Hom C A) (g : Hom C B) (x) :
-    m.act (P.pair f g) x = m.pair A B (m.act f x, m.act g x) := by
-  simp [Preadd.pair, m.act_add, m.act_comp, pair_apply]
-
 @[simp] theorem act_copair (f : Hom A C) (g : Hom B C) (z) :
     m.act (P.copair f g) (m.pair A B z) = m.act f z.1 + m.act g z.2 := by
   simp [Preadd.copair, m.act_add, m.act_comp]

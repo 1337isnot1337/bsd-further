@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Ren.Defs
@@ -45,10 +46,6 @@ lemma slice (h : F.PD (s ∪ t)) (d : Disjoint s t) (hb : b.PD t) : (F.slice s b
   ext u
   rw [mem_slice, mem_pdDom, h.mem_iff]
   exact ⟨fun w => w.2.of_add_left w.1.on hb.on d, fun hu => ⟨hu.width, hu.add_union hb⟩⟩
-
-lemma slice_right (h : F.PD (s ∪ t)) (d : Disjoint s t) (hb : b.PD s) : (F.slice t b).PD t := by
-  rw [Finset.union_comm] at h
-  exact h.slice d.symm hb
 
 lemma prod_dom [C.Tensor] (h : F.PD s) (hg : G.PD t) (d : Disjoint s t) :
     (F.prod G).dom = pdDom (s ∪ t) := by

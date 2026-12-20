@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TailDefs
@@ -197,12 +198,6 @@ lemma Square.head_add_tailReal (ha : a.Square) (hr : 0 ≤ r) :
   have h := congrArg ENNReal.toReal (a.head_add_tail hr)
   simpa [ENNReal.toReal_add ENNReal.ofReal_ne_top (ha.tail_ne_top r),
     ENNReal.toReal_ofReal (a.head_nonneg _), toReal_tail] using h
-
-lemma Square.tendsto_head (ha : a.Square) : Tendsto a.head atTop (𝓝 (a.ms/2)) := by
-  simpa using ((tendsto_const_nhds (x := a.ms/2)).sub ha.tendsto_tailReal).congr'
-    (show (fun r => a.ms/2 - a.tailReal r) =ᶠ[atTop] a.head from by
-      filter_upwards [eventually_ge_atTop 0] with r hr
-      linarith [ha.head_add_tailReal hr])
 
 lemma tendsto_ofReal_head (a : SLaw) :
     Tendsto (fun r => ENNReal.ofReal (a.head r)) atTop (𝓝 (a.moment2/2)) := by

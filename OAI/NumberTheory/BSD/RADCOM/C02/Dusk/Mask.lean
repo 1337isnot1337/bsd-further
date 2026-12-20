@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Tap
 public import OAI.NumberTheory.RankCircuits.Bose.Flat
@@ -162,9 +163,6 @@ lemma mask_le (x y : A) : mask p t (x + y) ≤ pieces p t x y := by
 
 lemma mask_left (x : A) : mask p t x ≤ bank p t.upper x := by
   simpa [pieces] using mask_le (p:=p) t x 0
-
-lemma mask_right (x : A) : mask p t x ≤ tap p t.low x := by
-  simpa [pieces] using mask_le (p:=p) t 0 x
 
 @[simp] lemma mask_zero : mask p t (0:A) = 0 :=
   le_antisymm (by simpa using mask_left (p:=p) t (0:A)) (mask_nn ..)

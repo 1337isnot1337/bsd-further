@@ -37,11 +37,6 @@ lemma cash_sum {I : Type*} (s : Finset I) (f : I → ℝ) :
 lemma cash_cancel (x : Bell P A) (a : ℝ) : x * cash a * cash (-a) = x := by
   rw [mul_assoc, ← cash_add, add_neg_cancel, cash_zero, mul_one]
 
-lemma cash_le {a b : ℝ} (h : a ≤ b) : (cash a : Bell P A) ≤ cash b := by
-  rw [← one_mul (cash a), ← one_mul (cash b), le_def]
-  intro; rw [eval_cash, eval_cash]
-  exact add_le_add_right (EReal.coe_le_coe h) _
-
 lemma pay_le_pay_iff {x y : Bell P A} (a : ℝ) : x * cash a ≤ y * cash a ↔ x ≤ y :=
   ⟨fun h => by simpa only [cash_cancel] using mul_le_mul_left h (cash (-a)),
    fun h => mul_le_mul_left h _⟩
@@ -67,11 +62,6 @@ lemma send_cash (f : A →ₐ[K] B) (c : ℝ) :
   rw [cash, cash, send_bell]
   exact eq_congr id Function.surjective_id (fun _ _ _ => Iff.rfl) (fun _ => rfl)
     (fun _ => map_one _)
-
-lemma through_cash (f : A →ₗ[K] B) (x : Bell P A) (c : ℝ) :
-    through f (x * cash c) = through f x * cash c := by
-  cases x
-  rw [← bell_shift, through_bell, through_bell, ← bell_shift]
 
 lemma via_cash (f : Feat (A →ₗ[K] B)) (x : Bell P A) (c : ℝ) :
     via f (x * cash c) = via f x * cash c := by

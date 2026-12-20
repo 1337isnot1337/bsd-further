@@ -99,9 +99,6 @@ theorem height_zsmul (n : ℤ) (P) : E.height (n • P) = n^2 * E.height P :=
 theorem height_tors {P} (h : P ∈ E.tors) : E.height P = 0 :=
   E.quadratic_height.tors h
 
-theorem height_add_tors (P) {Q} (h : Q ∈ E.tors) : E.height (P+Q) = E.height P :=
-  E.quadratic_height.add_tors _ h
-
 theorem height_sum_le {ι : Type*} (s : Finset ι) (f : ι → E.Point KB) :
     E.height (∑ i ∈ s, f i) ≤ s.card * ∑ i ∈ s, E.height (f i) := by
   unfold height

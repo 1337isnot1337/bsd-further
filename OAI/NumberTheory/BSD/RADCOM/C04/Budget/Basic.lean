@@ -39,18 +39,6 @@ theorem eval_mem (h : lo ≤ hi) (hx : ∀ i j, x i j ∈ Set.Icc lo hi)
     (fun _ _ ha hb => ⟨ha.1.trans le_sup_left, sup_le ha.2 hb.2⟩)
     (fun _ _ ha hb => ⟨le_inf ha.1 hb.1, inf_le_left.trans ha.2⟩) t
 
-theorem eval_rel {L' : Type*} [Lattice L'] {lo' hi' : L'} {x' : I → J → L'}
-    (R : L → L' → Prop) (hlo : R lo lo') (hhi : R hi hi') (hx : ∀ i j, R (x i j) (x' i j))
-    (hsup : ∀ a a' b b', R a a' → R b b' → R (a ⊔ b) (a' ⊔ b'))
-    (hinf : ∀ a a' b b', R a a' → R b b' → R (a ⊓ b) (a' ⊓ b'))
-    (t : Term I J) : R (eval lo hi x t) (eval lo' hi' x' t) := by
-  induction t with
-  | bot => exact hlo
-  | top => exact hhi
-  | atom i j => exact hx i j
-  | sup a b ha hb => exact hsup _ _ _ _ ha hb
-  | inf a b ha hb => exact hinf _ _ _ _ ha hb
-
 private theorem eval_foldl_le_iff {K : Type*} (a : K → Term I J) (l : List K)
     (t : Term I J) (z : L) :
     eval lo hi x (l.foldl (fun s k => s.sup (a k)) t) ≤ z ↔

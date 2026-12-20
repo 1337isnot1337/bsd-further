@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -59,9 +60,6 @@ lemma send_def : h.send p X = (h.relay p).move (X.prod X) := rfl
 
 lemma send_add : h.send p (X+Y) = h.send p X + h.send p Y := by
   simp only [send_def, ← Iso.move_add, Flag.add_prod]
-
-lemma send_shift (a ma) : h.send p (X.shift a ma) = (h.send p X).shift a ma := by
-  simp only [send_def, ← Iso.move_shift, Flag.shift_prod]
 
 lemma send_scale (a ma) : h.send p (X.scale a ma) = (h.send p X).scale a ma := by
   simp only [send_def, ← Iso.move_scale, Flag.scale_prod]

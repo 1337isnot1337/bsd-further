@@ -252,10 +252,6 @@ theorem mat_add (hp : ∀ i j, (M i j).Par (N i j)) :
   rw [lift_add]
   exact fun _ => by wt
 
-theorem mat_neg (M : κ → ι → C.Arr) :
-    s.mat t (fun i j => -M i j) = -s.mat t M := by
-  simp only [mat_eq_lift, desc_neg, lift_neg]
-
 theorem mat_sub (hp : ∀ i j, (M i j).Par (N i j)) :
     s.mat t (fun i j => M i j - N i j) = s.mat t M - s.mat t N := by
   simp only [mat_eq_lift, desc_sub s _ (hp _)]

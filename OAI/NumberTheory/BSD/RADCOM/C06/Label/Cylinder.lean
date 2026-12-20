@@ -184,12 +184,6 @@ lemma commutes_cylinders [Nonempty β] (M : Label Y.End β) :
     ← comp_mul_comp (by wt) (by wt)]
   simp
 
-lemma tensorRight_one : (L.tensorRight 1).Same L :=
-  Same.mk' fun s _ ↦ by rw [proj_tensorRight, Ob.id_one, mul_one]
-
-lemma tensorLeft_one : (L.tensorLeft 1).Same L :=
-  Same.mk' fun s _ ↦ by rw [proj_tensorLeft, Ob.id_one, one_mul]
-
 lemma tensorRight_mul (Y Z : C.Ob) :
     ((L.tensorRight Y).tensorRight Z).Same (L.tensorRight (Y * Z)) :=
   Same.mk' fun s _ ↦ by simp [Ob.id_mul, mul_assoc]

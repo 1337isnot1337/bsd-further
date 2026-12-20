@@ -116,10 +116,6 @@ theorem gap_nonneg : 0 ≤ rankGap r x y :=
 theorem sub_le_gap : r x - r y ≤ rankGap r x y :=
   h.toVal.sub_le_gap ⟨_,hx⟩ ⟨_,hy⟩
 
-theorem gap_dual :
-    rankGap (fun z => -r (ofDual z)) (toDual x) (toDual y) = rankGap r y x := by
-  rw [rankGap, neg_sub_neg, h.gap_eq_sup hy hx, sup_comm y x]; rfl
-
 theorem gap_triangle (hz : z ∈ Icc a b) :
     rankGap r x z ≤ rankGap r x y + rankGap r y z :=
   h.toVal.gap_triangle ⟨_,hx⟩ ⟨_,hy⟩ ⟨_,hz⟩
@@ -159,18 +155,6 @@ theorem dist_triangle (hz : z ∈ Icc a b) :
     rankDist r x z ≤ rankDist r x y + rankDist r y z := by
   rw [h.dist_eq_gap hx hz, h.dist_eq_gap hx hy, h.dist_eq_gap hy hz]
   exact h.toVal.d1_triangle ⟨_,hx⟩ ⟨_,hy⟩ ⟨_,hz⟩
-
-theorem dist_inf_le (hz : z ∈ Icc a b) (hw : w ∈ Icc a b) :
-    rankDist r (x ⊓ y) (z ⊓ w) ≤ rankDist r x z + rankDist r y w := by
-  rw [h.dist_eq_gap (inf_mem_Icc hx hy) (inf_mem_Icc hz hw),
-    h.dist_eq_gap hx hz, h.dist_eq_gap hy hw]
-  exact h.toVal.d1_inf_le ⟨_,hx⟩ ⟨_,hy⟩ ⟨_,hz⟩ ⟨_,hw⟩
-
-theorem dist_sup_le (hz : z ∈ Icc a b) (hw : w ∈ Icc a b) :
-    rankDist r (x ⊔ y) (z ⊔ w) ≤ rankDist r x z + rankDist r y w := by
-  rw [h.dist_eq_gap (sup_mem_Icc hx hy) (sup_mem_Icc hz hw),
-    h.dist_eq_gap hx hz, h.dist_eq_gap hy hw]
-  exact h.toVal.d1_sup_le ⟨_,hx⟩ ⟨_,hy⟩ ⟨_,hz⟩ ⟨_,hw⟩
 
 variable {s : Finset ι} {f : ι → α}
 

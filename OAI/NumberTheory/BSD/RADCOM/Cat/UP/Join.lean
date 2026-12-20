@@ -32,16 +32,6 @@ variable (z C) in
 /-- The joined map, flat to iterated to interpreted. -/
 abbrev join : (UP W C).Map E := G.comp ((map U F).comp (fubini U V z C))
 
-theorem join_arr (hf : FitsArr W f) :
-    (join z C G F).arr (arr W f) =
-      G.arr (arr U (fun i => (F i).arr (arr (V i) (fun j => f (z i j))))) := by
-  rw [join, Map.comp_arr, Map.comp_arr, fubini_arr hf, map_arr F hf.outer]
-
-theorem join_cut [G.PP] (ha : FitsCut W A) :
-    (join z C G F).cut (cut W A) =
-      G.cut (cut U (fun i => (F i).cut (cut (V i) (fun j => A (z i j))))) := by
-  rw [Map.comp_cut, Map.comp_cut, fubini_cut ha, map_cut F ha.outer]
-
 theorem join_isEquiv (hz : fubiniOn.Inj z)
     [G.PP] [G.IsEquiv] [∀ i, (F i).IsEquiv] : (join z C G F).IsEquiv := by
   have := fubini_isEquiv (C := C) (U := U) (V := V) hz

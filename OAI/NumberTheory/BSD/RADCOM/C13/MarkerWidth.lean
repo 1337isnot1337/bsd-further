@@ -131,23 +131,10 @@ theorem diag_sub :
   simp only [diag, diagWidth_sub]
   exact sub_add_sub_comm ..
 
-theorem diag_smul (s : ℚ) :
-    M.diag (s • a) (s • w) = s • M.diag a w := by
-  simp only [diag, diagWidth_smul, smul_add]
-
-theorem center_add :
-    M.center (a+a') (w+w') t = M.center a w t + M.center a' w' t := by
-  simp only [center, centerWidth_add]
-  exact add_add_add_comm ..
-
 theorem center_sub :
     M.center (a-a') (w-w') t = M.center a w t - M.center a' w' t := by
   simp only [center, centerWidth_sub]
   exact sub_add_sub_comm ..
-
-theorem center_smul (s : ℚ) :
-    M.center (s • a) (s • w) t = s • M.center a w t := by
-  simp only [center, centerWidth_smul, smul_add]
 
 theorem diag_update_y (i : Fin d) (c : ℚ) :
     M.diag (update a i c) w = M.diag a w +

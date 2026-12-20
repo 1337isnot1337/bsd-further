@@ -108,18 +108,10 @@ theorem exists_le (hs : Function.Surjective c.lim) {y : M} (hy : y ≤ c.lim x) 
   obtain ⟨z, rfl⟩ := hs y
   exact ⟨_, (c.lim_inf z x).trans (inf_eq_left.mpr hy), fun _ => inf_le_right⟩
 
-theorem exists_ge (hs : Function.Surjective c.lim) {y : M} (hy : c.lim x ≤ y) :
-    ∃ z, c.lim z = y ∧ x ≤ z := by
-  obtain ⟨z, rfl⟩ := hs y
-  exact ⟨_, (c.lim_sup x z).trans (sup_eq_right.mpr hy), fun _ => le_sup_left⟩
-
 end Surjective
 
 section Free
 variable [FreeUl U] (c : RankCone U L M r)
-
-theorem isClosed_range : IsClosed (Set.range c.lim) :=
-  (c.valCone.isComplete dist_eq_d1).isClosed
 
 /-- Closed constraints on a cut in the limit plus an observable in the limit. -/
 theorem isClosed_graph {T : Type*} [PseudoMetricSpace T]

@@ -139,10 +139,6 @@ theorem isom_word :
 theorem form_word : D.Form (p.word r X m) (p.base.word I * X.word I) :=
   (h.isom_word hv m).form_right (Ob.tgt_unzipTen ..)
 
-theorem form_column (A : (X.word I).Col) :
-    D.Form (p.column r m A) (p.base.word I * A.total) :=
-  (h.form_word hv m).amp _
-
 end
 
 include hv

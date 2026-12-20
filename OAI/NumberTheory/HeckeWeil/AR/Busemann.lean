@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Flow
@@ -220,14 +221,6 @@ lemma Tits.len_apply {t : ℝ} (ht : 0 ≤ t) : len (D t) = t * len (D 1) := by
     ring
   · rw [← D.chord_fraction zero_le_one h, len_chord, len_zero, mul_zero, zero_add, ← mul_assoc,
       mul_comm t, fraction_mul zero_le_one h, one_mul]
-
-lemma len_flow (x : X) {s : ℝ} (hs : 0 ≤ s) :
-    len (flow D x s) = len x + s * len (D 1) := by
-  have h := (((tendsto_fraction s).const_sub 1).mul_const (len x)).add_const (s * len (D 1))
-  rw [sub_zero, one_mul] at h
-  apply tendsto_nhds_unique_of_eventuallyEq (tendsto_flow D x s).len h
-  filter_upwards [eventually_ge_atTop s] with t ht
-  rw [len_chord, D.len_apply (hs.trans ht), ← mul_assoc _ t, fraction_mul hs ht]
 
 lemma rayPair_shift (x : X) (s : ℝ) :
     rayPair D (shift x s) = rayPair D x + s * len (D 1) := by

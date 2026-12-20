@@ -102,10 +102,6 @@ lemma heat_tensor (a : G A) (b : G B) (ht : 0 ≤ t) :
     heat (a ⊗ₑ b) t = shift a t ⊗ₑ b :=
   (drift_heat ..).unique ((drift_shift a ht).tensor (drift_zero b t))
 
-lemma heat_zero (ht : 0 ≤ t) :
-    heat (0 : G (A ×ₑ B)) t = reading G A B t := by
-  simpa [reading, anchor] using heat_tensor (0 : G A) (0 : G B) ht
-
 section
 variable (x : G (A ×ₑ B))
 

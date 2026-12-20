@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Cross
@@ -96,13 +97,6 @@ Use when `EGrowth`. -/
 /-- Pure bound with first test a probe. -/
 @[expose] def Forward (d : Deg L (Form v)) (e : Euler v) (f : ι → F L) : Prop :=
   ∀ (p : Probe v) {m : ι → ℝ}, 0 ≤ m → ∀ {b}, 0 ≤ b → d.Pure e f (p.sq, m) b
-
-theorem EGrowth.pure_iff (hd : d.EGrowth) (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    d.Pure e f a b ↔
-      (d.side f a).energy + (d.cross e f a b : EReal) ≤ (d.side f (a+b)).energy := by
-  rw [← (hd.side f ha).coe_s, ← (hd.side f (add_nonneg ha hb)).coe_s,
-    ← EReal.coe_add, EReal.coe_le_coe_iff]
-  exact Iff.rfl
 
 private theorem pure_rev (hd : d.EGrowth) (he : e.IsSymm)
     (h : ∀ ⦃x⦄, d.FinReg x → d.Forward e (prepend x f))

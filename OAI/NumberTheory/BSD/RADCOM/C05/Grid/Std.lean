@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Output
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeCap
@@ -21,8 +22,5 @@ theorem cost_std : s.std.cost = s.I :=
 
 theorem cap_std (A) : s.cap s.std A = 1 :=
   (s.critical_std.cap_eq A).symm.trans s.cap_empty_self
-
-theorem std_zero : (0 : Shape k).std = ∅ :=
-  face_zero_iff.mp (point_std _).face
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Shape

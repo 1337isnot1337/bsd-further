@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.FrameSet
@@ -42,10 +43,6 @@ lemma read_apply (z : ℍ) (l : S.Fine) (x : I → ℝ) :
 lemma read_apply' (z : ℍ) (l : S.Fine) (x : I → ℝ) :
     S.read z l x = l.2.val * (l.1.val.vec x * QMat.scalar z) := by
   rw [read_apply, frame, QMat.mul_vec, QMat.mul_assoc]
-
-lemma read_one (l : S.Fine) (x : I → ℝ) :
-    S.read 1 l x = (S.frame l).vec x := by
-  rw [read_apply, QMat.scalar_one, QMat.mul_one]
 
 lemma read_smul (r : ℝ) (z : ℍ) (l : S.Fine) (x : I → ℝ) :
     S.read (r • z) l x = r • S.read z l x := by

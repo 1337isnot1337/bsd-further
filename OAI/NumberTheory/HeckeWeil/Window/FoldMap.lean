@@ -81,10 +81,6 @@ lemma angle_coord (i) (hy : y ∈ cell) :
     F.angle ((F.chart i).coord y) = y := by
   exact (F.lifts i zero_le_one hy).trans (one_mul _)
 
-lemma map_lift (i) (hr : 0 ≤ r) (hy : y ∈ cell) :
-    F.map ((F.chart i).lift r y) = mom r y := by
-  rw [Cell.lift, F.map_ray hr, F.angle_coord _ hy]
-
 lemma map_defect (x y : Plane) :
     dist (F.map (x + y)) (F.map x + F.map y) ≤
       max 1 F.K * (F.D x + F.D y - F.D (x + y)) := by

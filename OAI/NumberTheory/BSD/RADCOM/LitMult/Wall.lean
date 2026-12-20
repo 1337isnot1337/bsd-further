@@ -142,10 +142,6 @@ lemma pencilCost_nonneg : 0 ≤ pencilCost E := by
   have := wallCost_nonneg E
   unfold pencilCost; positivity
 
-lemma labelCost_nonneg (a) : 0 ≤ labelCost E a := by
-  have := wallCost_nonneg E
-  unfold labelCost; positivity
-
 end
 namespace Coord
 

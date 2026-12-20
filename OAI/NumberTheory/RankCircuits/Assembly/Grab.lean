@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flags.Hinge
@@ -111,8 +112,6 @@ theorem gap_grab (k : g.R) :
   exact (gap_sup ..).trans (gap_inf ..)
 
 theorem grab_le (h : 0 ≤ c) : X.grab Y c ≤ X.shift c := by unfold grab; flat X Y; cash
-
-theorem le_grab : X.shift (-c) ≤ X.grab Y c := le_sup_left
 
 theorem grab_close (h : 0 ≤ c) : Z.grab X c ≤ (Z.grab Y c).shift (2*c) := by
   apply (Z.grab_le _ _ h).trans

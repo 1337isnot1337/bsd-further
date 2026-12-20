@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Housing.Panel
@@ -50,8 +51,6 @@ theorem weight_pos {X : Set S.slot} (h : X.Nonempty) : 0 < S.weight X := by
   have hh := FS.single_le (hf.indicator_nonneg v X) x
   rw [Set.indicator_of_mem hx] at hh
   exact (hf.payload_pos v x).trans_le hh
-
-theorem full_pos : 0 < S.weight Set.univ := hf.weight_pos v ⟨hf.inhabited.some, Set.mem_univ _⟩
 
 theorem weight_mono : Monotone S.weight := by
   intro X Y h

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Picture
@@ -144,8 +145,6 @@ theorem residual :
   rw [reward, cover]
   have h : (∑ i, ∑ j, P.bill R χ j i) = ∑ i, ∑ j, P.bill R χ i j := Finset.sum_comm
   cash unfold [area,stake]
-
-theorem M_nonneg : 0 ≤ P.M := Finset.sum_nonneg fun i _ => (P.C i).pos.le
 
 theorem Q_nonneg : 0 ≤ P.Q := Finset.sum_nonneg fun _ _ => sq_nonneg _
 

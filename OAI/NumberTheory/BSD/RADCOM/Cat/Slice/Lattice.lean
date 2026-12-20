@@ -147,10 +147,6 @@ theorem push_le_push_iff (hu : U ≤ s.hi) (hl : s.lo ≤ V) :
   rw [h.push_le_iff hu, h.pull_push',
       sup_eq_left.mpr (le_inf hl s.lo_le_hi), le_inf_iff, and_iff_left hu]
 
-theorem push_inj (lu : s.lo ≤ U) (hu : U ≤ s.hi) (lv : s.lo ≤ V) (hv : V ≤ s.hi) :
-    s.push U = s.push V ↔ U = V := by
-  rw [le_antisymm_iff, h.push_le_push_iff hu lv, h.push_le_push_iff hv lu, ← le_antisymm_iff]
-
 theorem rel (z : C.El) : s.Rel (s.i z) (s.p z) :=
   ⟨s.mid.id z, Ob.id_mem _ _, Arr.apply_id h.i.src z, Arr.apply_id h.p.src z⟩
 

@@ -233,11 +233,6 @@ theorem recover
     rw [← hm]
     exact hi.lim.congr' (hs.mono fun j hj => by dsimp; rw [hj])
 
-theorem recover_iff
-    (hde : ∀ᶠ i in U, (a i).Recover (fun j => d (z i j)) (e i)) :
-    c.Recover d f ↔ b.Recover e f :=
-  ⟨h.recover_outer (hde.mono fun _ hi => hi.cut), h.recover hde⟩
-
 end BGlue
 
 variable (ν)

@@ -134,9 +134,5 @@ lemma local_snd (hx : X.Good ⊤) (hy : Y.Good ⊤) (hd : X.grade = Y.grade) :
     (snd X Y).Local S 0 :=
   Domains.snd (adm := fun A => A.Local S 0) hx hy hd
 
-lemma local_swap (hx : X.Good ⊤) (hy : Y.Good ⊤) :
-    (swap X Y).Local S 0 :=
-  Domains.swap (adm := fun A => A.Local S 0) hx hy
-
 end Mat
 end OAI.NumberTheory.BSD.RADCOM.Mold

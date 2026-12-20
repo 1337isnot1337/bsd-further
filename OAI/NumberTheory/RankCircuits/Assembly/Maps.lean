@@ -36,9 +36,6 @@ theorem push_mono : Monotone e.push := e.cutMap.map_mono
 theorem push_le : e.push F ≤ H ↔ F.Via f H := Iff.rfl
 theorem via_push : F.Via f (e.push F) := (e.push_le ..).mp le_rfl
 
-theorem push_comp {g : Y ⟶ₕ Z} (e' : g.Surjective) :
-    (e'.comp e).push F = e'.push (e.push F) := by ext1; simp [image_comp]
-
 @[simp] theorem push_zero : e.push 0 = 0 := e.cutMap.map_zero
 @[simp] theorem push_const (a m) : e.push (X.const a m) = Y.const a m := e.cutMap.map_const ..
 @[simp] theorem push_shift (a m) : e.push (F.shift a m) = (e.push F).shift a m :=

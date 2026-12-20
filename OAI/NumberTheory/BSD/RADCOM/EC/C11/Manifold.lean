@@ -136,10 +136,6 @@ lemma tor_neg (x : Γ) :
     tor (X := X) (-x) = -tor x :=
   map_neg (torAddHom X) x
 
-lemma tor_sub (x y : Γ) :
-    tor (X := X) (x-y) = tor x - tor y :=
-  map_sub (torAddHom X) x y
-
 lemma tor_nsmul (n : ℕ) (x : Γ) :
     tor (X := X) (n • x) = n • tor x :=
   map_nsmul (torAddHom X) n x
@@ -223,9 +219,6 @@ lemma comp_row [Fintype I] (x : X ⟶ mp I) (b : Γ) (v : I → ℤ) :
 lemma row_apply [Fintype I] (b : Γ) (v : I → ℤ) (z : mp I R) :
     row b v z = tor b z + ∑ i, v i • z i := by
   simp [row]
-
-lemma aff_apply [Fintype J] (a : I → Γ) (A : Matrix I J ℤ) (z : mp J R) (i : I) :
-    aff a A z i = row (a i) (A i) z := rfl
 
 lemma pathT_apply (a : I → Γ) (w : I → ℤ) (x : Γ) (i : I) :
     pathT a w x i = a i + w i • x := rfl

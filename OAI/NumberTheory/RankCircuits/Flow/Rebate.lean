@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Pi
@@ -234,15 +235,6 @@ theorem y_ent : g.y.deck.ent = ((p.deck.map f).block g.I).ent := by
 end Grade
 
 namespace Deck
-
-theorem exists_kernel [Good F] {A B : Type} [AddCommGroup A] [AddCommGroup B]
-    (x : Deck F A) (f : A →+ B) :
-    ∃ k, Kernel x f k := by
-  obtain ⟨p, le, eq, -⟩ := x.pack
-  obtain ⟨g⟩ := Good.grade p.desk (f ∘ p.signal) (.nil F) _ zero_lt_one
-  have hk := g.k_kernel p f
-  exact ⟨g.kDeck p f, hk.le.trans le, hk.zero,
-    eq.ge.trans (hk.size.trans (add_le_add_right (ent_mono (map_mono f le)) _))⟩
 
 end Deck
 end OAI.NumberTheory.RankCircuits.Flow

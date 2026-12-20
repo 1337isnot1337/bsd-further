@@ -63,8 +63,6 @@ theorem single_eval_of_mem {x} (hx : x ∈ (r.obj A).full) :
 theorem mem_full (A x) : x ∈ (r.obj A).full ↔ ∃ y, r.single A y = x :=
   ⟨fun h => ⟨_, r.single_eval_of_mem h⟩, by rintro ⟨y,rfl⟩; exact r.single_mem A y⟩
 
-theorem eval_ext {x y} (h : ∀ A, r.eval A x = r.eval A y) : x = y := r.amb_ext h
-
 theorem obj_zip (A B x y) :
     (r.obj A).zip (r.obj B) x y = r.single _ (r.pair A B (r.eval A x, r.eval B y)) :=
   r.block_pair A B x y
@@ -196,10 +194,6 @@ theorem arrow_add (g : E A →+ E B) (hg : r.Admits g) :
   rw [Arr.add_apply ((r.arrow_on f hf).par (r.arrow_on g hg))]
   simp [arrow_apply]
 
-theorem arrow_neg : r.arrow _ hf.neg = -r.arrow f hf := by
-  refine Arr.ext rfl rfl fun x => ?_
-  simp [arrow_apply]
-
 theorem arrow_comp (g : E C →+ E A) (hg : r.Admits g) :
     r.arrow _ (hf.comp hg) = r.arrow f hf ⊚ r.arrow g hg := by
   refine Arr.ext rfl rfl fun x => ?_
@@ -216,8 +210,6 @@ theorem arrow_comp (g : E C →+ E A) (hg : r.Admits g) :
 
 @[simp] theorem arrow_inr (A B) :
     r.arrow _ (r.admits_wire (r.inr_wire A B)) = (r.obj A).inr (r.obj B) := rfl
-
-theorem hom_apply (A B a x) : r.hom A B a x = r.eval B (a (r.single A x)) := rfl
 
 @[simp] theorem hom_arrow : r.hom A B (r.arrow f hf) = f := r.entry_block f
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Calibrate
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Goal
@@ -160,9 +161,6 @@ lemma lit (h : x.Echo D M 1 v) : b.F.Lit (b.key x) where
     rw [← b.key_origin]
     exact ⟨_, (b.err Vox.echo_origin h h.right).eventually_le_const
       (lt_add_of_pos_right _ one_pos)⟩
-
-lemma len_pt (h : x.Echo D M 1 v) : len (b.pt x) = 0 :=
-  (b.F.len_point (b.lit h)).trans (b.rv h)
 
 lemma dist_pt (hx : x.Echo D M 1 u) (hy : y.Echo D M 1 v) (h : x.Cross D M 1 y w) :
     dist (b.pt x) (b.pt y) ^ 2 = rate i ^ 2 * w := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Geometry
 public import OAI.NumberTheory.HeckeWeil.AR.Axial
@@ -265,9 +266,6 @@ def first (A B C : Reg s) :
 
 lemma symm_prod (g : Gate A C) (h : Gate B D) :
     (g.prod h).symm = g.symm.prod h.symm := rfl
-
-lemma symm_trans (g : Gate A B) (h : Gate B C) :
-    (g.trans h).symm = h.symm.trans g.symm := rfl
 
 instance : Subsingleton (G (Reg.unit s)) where
   allEq x y := by

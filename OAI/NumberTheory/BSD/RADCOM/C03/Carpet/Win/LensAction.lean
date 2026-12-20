@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Lens
 
@@ -151,10 +152,6 @@ lemma val_map (f : S.Hom A B) (x) :
 lemma val_map_iso {f : S.Hom A B} (hf : S.IsIso f) (x) :
     (L.Q.map f x).val = T.Q.map (S.whisker H f) x.val :=
   L.val_push_iso hf x
-
-lemma val_comap (f : S.Hom A B) (y) :
-    (L.Q.comap f y).val = T.Q.right L.b A ⊓ T.Q.comap (S.whisker H f) y.val :=
-  L.val_pull ..
 
 lemma val_right (x : L.Q.Cut A) (B) :
     (L.Q.right x B).val =

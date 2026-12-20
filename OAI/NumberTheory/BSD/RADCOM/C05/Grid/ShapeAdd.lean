@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeBasic
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.FaceLA
@@ -58,12 +59,6 @@ theorem smaller_left (h : s.Apart t) (hs : u.Fits s) : u.Apart t :=
 
 theorem smaller_right (h : s.Apart t) (ht : v.Fits t) : s.Apart v :=
   h.mono_fits (.refl _) ht
-
-theorem of_add_left (h : (s + t).Apart u) : s.Apart u :=
-  h.smaller_left (fits_add_left ..)
-
-theorem of_add_right (h : (s + t).Apart u) : t.Apart u :=
-  h.smaller_left (fits_add_right ..)
 
 theorem left (h : s.Apart (t + u)) : s.Apart t := h.smaller_right (fits_add_left ..)
 

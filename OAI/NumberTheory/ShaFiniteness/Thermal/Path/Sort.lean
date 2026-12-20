@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Path.Basic
@@ -28,8 +29,6 @@ lemma int_error : Integrable (fun z => v.d1 (X z) (Y z)) := X.cross Y _ (by simp
 
 private lemma int_slip : Integrable (fun z => v.gap (X z) (Y z)) :=
   X.cross Y _ (by simp) (by simp)
-
-lemma error_nn : 0 ≤ error v X Y := integral_nonneg fun _ => v.d1_nonneg ..
 
 lemma error_symm : error v X Y = error v Y X :=
   integral_congr_ae (Eventually.of_forall fun _ => v.d1_comm ..)

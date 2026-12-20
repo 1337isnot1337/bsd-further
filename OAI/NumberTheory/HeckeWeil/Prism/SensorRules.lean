@@ -35,8 +35,6 @@ lemma Body.subadd (hf : f.Body) (x y) : f (x + y) ≤ f x + f y := by
   rw [← smul_add, hf.homog _ (by norm_num), smul_eq_mul, smul_eq_mul] at h
   linarith
 
-lemma body_zero : Body (0 : PL V) := ⟨cvx_zero, homog_zero⟩
-
 end PL
 
 lemma setoidHas_bot (y : L → K) : SetoidHas ⊥ y :=
@@ -83,10 +81,6 @@ variable {s}
 
 lemma Good.pull (hs : s.Good v) (f : M → L) : (s.pull f).Good v :=
   ⟨hs.body, hs.le, hs.near, hs.has.pull f, fun _ => hs.int _⟩
-
-lemma good_full {h e : PL V} {y : L → K} (hh : h.Body)
-    (he : h ≤ e) (near : h =ᶠ[𝓝 0] e) (hy : ∀ x, ValGE v (y x) 0) :
-    (full h e y).Good v := ⟨hh, he, near, setoidHas_bot y, hy⟩
 
 end Sensor
 
@@ -137,10 +131,6 @@ lemma pull_id (a : Kit V L K) : a.pull id = a :=
 lemma pull_pull (a : Kit V L K) (f : M → L) (g : N → M) :
     (a.pull f).pull g = a.pull (f ∘ g) :=
   Finset.image_image
-
-lemma pull_insert (a : Kit V L K) (s) (f : M → L) :
-    Kit.pull (insert s a) f = insert (s.pull f) (a.pull f) :=
-  Finset.image_insert ..
 
 lemma mem_pull (hs : s ∈ a) (f : M → L) :
     s.pull f ∈ a.pull f := Finset.mem_image_of_mem _ hs

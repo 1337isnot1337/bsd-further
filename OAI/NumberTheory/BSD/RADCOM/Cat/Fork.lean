@@ -115,10 +115,6 @@ theorem zip_add (x x' y y' : C.El) :
 theorem zip_neg (x y : C.El) : s.zip (-x) (-y) = -s.zip x y := by
   rw [zip, zip, map_neg, map_neg, neg_add]
 
-theorem zip_sub (x x' y y' : C.El) :
-    s.zip (x - x') (y - y') = s.zip x y - s.zip x' y' := by
-  simp only [sub_eq_add_neg, zip_add, zip_neg]
-
 def box (U V : C.Cut) : C.Cut := s.p0.comap U ⊓ s.p1.comap V
 
 theorem mem_box : z ∈ s.box U V ↔ z ∈ s.total.full ∧ s.p0 z ∈ U ∧ s.p1 z ∈ V := by

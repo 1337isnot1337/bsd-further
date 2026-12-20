@@ -150,10 +150,6 @@ lemma smul_prod (c : ℂ) (A : Amp X) (B : Amp Y) :
     (c • A).prod B = c • A.prod B :=
   map_smul (prodBilin.flip B) c A
 
-lemma sub_prod (A A' : Amp X) (B : Amp Y) :
-    (A - A').prod B = A.prod B - A'.prod B :=
-  map_sub (prodBilin.flip B) A A'
-
 @[simp] lemma prod_zero (A : Amp X) :
     A.prod (0 : Amp Y) = 0 :=
   map_zero (prodBilin A : Amp Y →ₗ[ℂ] _)
@@ -165,10 +161,6 @@ lemma prod_add (A : Amp X) (B B' : Amp Y) :
 lemma prod_smul (c : ℂ) (A : Amp X) (B : Amp Y) :
     A.prod (c • B) = c • A.prod B :=
   map_smul (prodBilin A) c B
-
-lemma prod_neg (A : Amp X) (B : Amp Y) :
-    A.prod (-B) = -A.prod B :=
-  map_neg (prodBilin A) B
 
 lemma prod_sub (A : Amp X) (B B' : Amp Y) :
     A.prod (B - B') = A.prod B - A.prod B' :=

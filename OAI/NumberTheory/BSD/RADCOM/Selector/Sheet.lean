@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Selector.SheetDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
@@ -207,9 +208,6 @@ theorem commutes_iff_intertwines (f : X.End) :
   ⟨fun h ↦ ⟨f.on, fun s ↦ congrArg Ob.Hom.arr (h s).symm.eq⟩,
     fun h s ↦ Ob.Hom.ext (h.comm s).symm⟩
 
-theorem intertwines_id : P.Intertwines P X.id :=
-  (P.commutes_iff_intertwines 1).mp fun _ ↦ Commute.one_right _
-
 namespace Intertwines
 variable {P Q}
 
@@ -257,9 +255,6 @@ theorem stable_im (h : P.Intertwines Q f) : Q.Stable f.im := by
   have k := h.stable_map P.stable_full
   rw [← h.on.src] at k
   exact k
-
-theorem stable_ker (h : P.Intertwines Q f) : P.Stable f.ker :=
-  h.stable_comap Q.stable_bot
 
 theorem inv (h : P.Intertwines Q f) (e : f.Iso) : Q.Intertwines P f.inv := by
   have hf := h.on

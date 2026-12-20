@@ -79,10 +79,6 @@ theorem roll_roll (ht : 0 ≤ t) (hu : 0 ≤ u) :
   ext; simp [hx_mem,El.roll_roll _ ht hu]
 
 
-theorem back_back (ht : 0 ≤ t) (hu : 0 ≤ u) :
-    (U.back t).back u = U.back (t+u) := by
-  ext; simp [El.roll_roll _ hu ht,add_comm]
-
 theorem roll_anti (h : t ≤ u) : U.roll u ≤ U.roll t := by
   rcases le_total t 0 with ht|ht
   · rw [roll_nonpos _ ht]; exact roll_le_self ..

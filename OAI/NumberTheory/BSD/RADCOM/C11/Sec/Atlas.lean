@@ -81,8 +81,6 @@ def THom (i : Λ) : Atlas I Λ →+ Matrix I I ℤ where
   map_zero' := rfl
   map_add' _ _ := rfl
 
-lemma LHom_apply : LHom i A = A.L i := rfl
-
 @[simp] lemma zero_L : (0 : Atlas I Λ).L i = 0 :=
   map_zero (LHom (I := I) i)
 
@@ -156,10 +154,6 @@ lemma sum_l {J : Type*} (s : Finset J) (f : J → Atlas I Λ) :
 
 @[simp] lemma neg_width : (-A).width i x = -A.width i x :=
   map_neg (widthHom i x) A
-
-lemma sum_width {J : Type*} (s : Finset J) (f : J → Atlas I Λ) :
-    (∑ j ∈ s, f j).width i x = ∑ j ∈ s, (f j).width i x :=
-  map_sum (widthHom i x) f s
 
 section reindex
 variable (A₁ : Atlas I₁ Λ₁) (e : I₁ ≃ I) (s : Λ → Λ₁)

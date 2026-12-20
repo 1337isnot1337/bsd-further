@@ -100,9 +100,4 @@ lemma coords_comp_map :
     coords ∘ GL2.map f = Prod.map f (Prod.map f (Prod.map f (Prod.map f f))) ∘ coords := by
   ext; all_goals simp [coords]
 
-lemma embedding_map (h : IsEmbedding f) : IsEmbedding (GL2.map f) := by
-  apply IsEmbedding.of_comp (GL2.continuous_map h.continuous) continuous_coords
-  rw [coords_comp_map]
-  exact (h.prodMap (h.prodMap (h.prodMap (h.prodMap h)))).comp embedding_coords
-
 end OAI.NumberTheory.RankCircuits.LT.GL

@@ -98,9 +98,6 @@ theorem ρ_eq_zero_iff : F.ρ = 0 ↔ F = 0 :=
     (h.bundle i).eq_zero (by rw [Coh.Tor, h.rank, e, zero_mul]),
    fun e ↦ by rw [e, ρ_zero]⟩
 
-theorem S_zero {B : Box} (hB : B.h = 0) (w : ℝ) : F.S B w = 0 :=
-  (h.bundle_S B w).eq_zero (by rw [Coh.Tor, h.rank_S, Box.mass, hB, zero_mul, mul_zero])
-
 theorem bundle_slots {ι : Type*} [Finite ι] (A : ι → Box) (w : ℝ) :
     W.Bundle (F.slots A w).total :=
   (W.bundle_stack_iff _).mpr fun _ ↦ h.bundle_S _ _

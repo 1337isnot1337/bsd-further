@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.PDEuler
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Theory
@@ -22,22 +23,10 @@ lemma diag_rat (e : Face) (x y : ℚ) :
     e.diag x y = x • HMat.diagId {e.a} + y • HMat.diagId {e.b} := by
   simp [diag,Rat.cast_smul_eq_qsmul]
 
-lemma width_diag (e : Face) (x y : ℚ) : (e.diag x y).Width e.supp := by
-  rw [diag_rat]
-  exact (((HMat.Width.diagId {e.a}).rat_smul x).mono (by simp)).add
-    (((HMat.Width.diagId {e.b}).rat_smul y).mono (by simp))
-
 lemma pd_diag (e : Face) {x y : ℚ} (hx : 0 < x) (hy : 0 < y) :
     (e.diag x y).PD e.supp := by
   rw [diag_rat, ← pair_supp]
   exact ((HMat.PD.diagId _).rat_smul hx).add_union ((HMat.PD.diagId _).rat_smul hy)
-
-lemma diag_add (e : Face) (x y z w) :
-    e.diag (x+z) (y+w) = e.diag x y + e.diag z w := by
-  simp only [diag,add_smul]; exact add_add_add_comm ..
-
-lemma diag_smul (e : Face) (x y a : ℝ) : e.diag (a*x) (a*y) = a • e.diag x y := by
-  rw [diag,diag,smul_add,smul_smul,smul_smul]
 
 variable {e f : Face}
 

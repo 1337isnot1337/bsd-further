@@ -57,12 +57,6 @@ theorem highRead (gd : g ≤ z.d) (rd : n.Reads L H g)
 
 variable {p : HPrime}
 
-theorem low_mono (hp : p ∈ S) : Monotone (z.lensLowAt n L H p) :=
-  fun _ _ h => Hom.image_mono _ ((z.barModel L (lc.has hp) .canon).mono h)
-
-theorem high_bot (hp : p ∈ S) : z.lensHighAt n L H p ⊥ = ⊥ := by
-  simp [lensHighAt,(z.barModel H (lc.has hp) .canon).bot]
-
 theorem low_lip (hp : p ∈ S) (U V : (z.X L).Sub) :
     (z.lensLowAt n L H p U).leak (z.lensLowAt n L H p V) ≤
       z.G.res (n.depth L H p) * U.leak V :=

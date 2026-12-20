@@ -23,11 +23,6 @@ variable {S : Studio} (P : Carpet S) {A B C D : S.Obj}
 def strip (x x' : P.Cut A) (y : P.Cut B) :=
   P.right x B ⊔ P.box x' y
 
-lemma strip_mono {u v u' v' : P.Cut A} {y y' : P.Cut B}
-    (hu : u ≤ u') (hv : v ≤ v') (hy : y ≤ y') :
-    P.strip u v y ≤ P.strip u' v' y' :=
-  sup_le_sup (P.monotone_right A B hu) (P.box_mono hv hy)
-
 @[simp] lemma bot_strip (x : P.Cut A) (y : P.Cut B) : P.strip ⊥ x y = P.box x y := by
   simp [strip]
 

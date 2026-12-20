@@ -40,8 +40,6 @@ def probe : Chart S ℝ :=
 theorem test_sq : c.test p.sq = c.probe p :=
   congrArg c.map (funext fun g => Form.sq_dot p.idx p.vec g)
 
-theorem reg_test : (c.test X).Reg = c.Reg := rfl
-
 theorem deg_test (A x) : (c.test X).deg A x = X.dot (c.deg A x) := rfl
 
 theorem d_test (A) : (c.test X).d A = X.dot (c.d A) := rfl

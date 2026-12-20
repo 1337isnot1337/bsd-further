@@ -20,9 +20,6 @@ theorem tag_eq_zero [C.Ab] [C.StrictZero] (r : ℝ) : X.tag r = 0 ↔ X = 0 := b
   have h := (iso_enter X r).mono.src_full_eq_bot
   rwa [(iso_enter X r).epi.im, src_enter, tgt_enter, full_eq_bot, full_eq_bot, Iff.comm] at h
 
-theorem tag_zero [C.Ab] [C.StrictZero] (r : ℝ) : tag (C := C) 0 r = 0 :=
-  (tag_eq_zero _).mpr rfl
-
 theorem Colors.pow (h : X.Colors s) (n : ℕ) : (X ^ n).Colors s := by
   induction n with
   | zero => simp

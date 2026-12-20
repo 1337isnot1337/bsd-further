@@ -102,14 +102,6 @@ lemma stable (h : l.MapsLabel L M) (hu : L.Stable u) : M.Stable (l.cut u) := by
   rw [← h.proj, ← l.cut_map l _ (L.on_proj _)]
   exact l.cut_mono (hu.map_le s)
 
-lemma stable_iff [F.Reflects] (h : l.MapsLabel L M) (hu : u ≤ X.full) :
-    M.Stable (l.cut u) ↔ L.Stable u := by
-  obtain rfl := h.src
-  refine ⟨fun hm ↦ ⟨hu, fun s ↦ ?_⟩, h.stable⟩
-  rw [← l.cut_le_cut (by simpa using (L.proj s).map_le_full u),
-      l.cut_map l _ (L.on_proj _), h.proj]
-  exact hm.map_le _
-
 end MapsLabel
 
 variable (l)

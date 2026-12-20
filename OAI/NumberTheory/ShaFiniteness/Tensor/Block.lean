@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Lives
@@ -40,8 +41,6 @@ lemma on_indic {A : Set ℕ} {x : L} : S.On A (indic x) ↔ x ∈ S.lattice A :=
 lemma on_closed (A : Set ℕ) : IsClosed {x | S.On A x} := lives_closed_F _
 
 lemma on_zero (A : Set ℕ) : S.On A 0 := lives_zero _
-
-lemma on_anchor (A : Set ℕ) (s : ℝ) : S.On A (anchor s) := lives_anchor _ _
 
 namespace On
 variable {S} {A : Set ℕ} {x y : F L}

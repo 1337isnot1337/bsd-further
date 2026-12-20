@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Slot
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -77,10 +78,6 @@ theorem cut_inj [C.Ranked] (hY : 0 < Y.rk) (hU : U ≤ X.full) (hV : V ≤ X.ful
     s.cut U = s.cut V ↔ U = V := by
   rw [← dist_eq_zero, s.dist_cut hU hV, mul_eq_zero,
     or_iff_left (div_pos hY (s.pos hY)).ne', dist_eq_zero]
-
-theorem cut_le_iff [C.Ranked] (hY : 0 < Y.rk) (hU : U ≤ X.full) (hV : V ≤ X.full) :
-    s.cut U ≤ s.cut V ↔ U ≤ V := by
-  rw [← sup_eq_right, ← cut_sup, s.cut_inj hY (sup_le hU hV) hV, sup_eq_right]
 
 theorem len_op (f : X.End) : len (s.op f).arr = len f.arr * (Y.rk / X.rk) := by
   rwₒ [← len_im, ← cut_im, len_cut, len_im]

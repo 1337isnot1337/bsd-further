@@ -38,10 +38,6 @@ theorem tr_eq_zero (h : 0 ≤ A) : A.tr = 0 ↔ A = 0 := by
   rintro rfl
   exact tr_zero
 
-theorem eq_of_le_of_tr_ge (h : A ≤ B) (ht : B.tr ≤ A.tr) : A = B :=
-  (sub_eq_zero.mp ((tr_eq_zero (sub_nonneg.mpr h)).mp (by
-    rw [tr_sub, le_antisymm ht (tr_mono h), sub_self]))).symm
-
 theorem inner_nonneg (ha : 0 ≤ A) (hb : 0 ≤ B) : 0 ≤ ⟪A, B⟫ := by
   obtain ⟨X, rfl⟩ := exists_sq hb
   rw [← tr_push]

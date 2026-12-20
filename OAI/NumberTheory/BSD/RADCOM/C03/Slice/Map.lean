@@ -34,10 +34,6 @@ theorem slice_slice (x : W.Reg A X) (y : W.Reg A Y) :
     F.c.slice (W.slice A X Y) = V.slice (F.c.ob A) (F.g.cut X) (F.g.cut Y) := by
   rw [slice, slice, F.c.slice_slice x.sat_le y.sat_le, F.cut_sat x, F.cut_sat y]
 
-theorem ob_cell (x : W.Reg A X) (y : W.Reg A Y) :
-    F.c.ob (W.cell A X Y) = V.cell (F.c.ob A) (F.g.cut X) (F.g.cut Y) :=
-  congrArg Slice.obj (F.slice_slice x y)
-
 end Map
 
 theorem Sat.map (h : W.Sat s) : V.Sat (F.c.slice s) := F.sat h

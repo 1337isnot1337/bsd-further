@@ -170,8 +170,6 @@ def iso (h : c.IsTrivial) : RIso L c.Gr where
   }
   len_eq := c.len_grade
 
-theorem iso_apply (u : L) : h.iso u = c.grade u := rfl
-
 theorem alignedF (x : F L) : c.AlignedF x := fun _ => h.aligned _
 
 theorem canCatF (x : F c.Gr) : c.CanCatF x := fun _ => h.canCat _

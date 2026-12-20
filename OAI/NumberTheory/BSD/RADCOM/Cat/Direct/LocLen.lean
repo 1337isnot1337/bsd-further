@@ -39,11 +39,6 @@ lemma _root_.Finset.SupIndep.loc_d1_sup (h : s.SupIndep U)
 namespace Direct
 variable [Fintype ι] {X : C.Ob}
 
-lemma loc_eq (h : Direct X U) (hl : ℓ.Local X.full) :
-    ℓ.obj X = ∑ i, ℓ (U i) := by
-  unfold LocLen.obj
-  rw [← h.sup_eq, h.indep.loc_sup ℓ (hl.of_le h.sup_eq.le)]
-
 lemma loc_sup (h : Direct X U)
     (hl : ℓ.Local X.full) (ha : ∀ i, A i ≤ U i) :
     ℓ (univ.sup A) = ∑ i, ℓ (A i) :=

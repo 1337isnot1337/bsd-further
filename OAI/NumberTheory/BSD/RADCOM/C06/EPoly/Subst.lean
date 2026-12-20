@@ -145,12 +145,6 @@ lemma split_left {l r : Poly (HMat ℕ)}
     (A • p) (W+U) = (A • l) W * r U := by
   simpa using split_on h ha .one hw hu
 
-lemma split_right {l r : Poly (HMat ℕ)}
-    (h : ∀ W U : HMat ℕ, W.On s → U.On t → p (W+U) = l W * r U)
-    (hb : B.On t) (hw : W.On s) (hu : U.On t) :
-    (B • p) (W+U) = l W * (B • r) U := by
-  simpa using split_on h .one hb hw hu
-
 variable {P : QMat ℕ ℕ}
 
 open scoped RealInnerProductSpace

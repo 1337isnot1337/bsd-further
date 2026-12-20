@@ -84,19 +84,9 @@ lemma map_test (q : FiberPt Y R) {S : ι → LR R} {T} (g : Grid S T) :
 def of {R} (x : Y R) : FiberPt Y R :=
   ⟨algebraMap A R, around x⟩
 
-lemma of_post (g : Y ⟶ X) {R} (x : Y R) :
-    (of x).post g = of (g x) :=
-  congrArg (FiberPt.mk (algebraMap A R)) (around_map g x).symm
-
 lemma of_value [IsLocalRing R] (q : FiberPt Y R) :
     of (q.test (LR.self R)) = q :=
   congrArg (FiberPt.mk q.φ) (ofValue_value q.y)
-
-lemma of_test (q : FiberPt Y R) (S : LR R) :
-    q.map (algebraMap R S) = of (q.test S) := by
-  induction S using LR.induction_self with
-  | step S f =>
-    exact (of_value (q.map f)).symm
 
 /-- A grid spread out. -/
 def grid {R : ι → LR A} (x : ∀ i, Y (R i)) : FiberPt Y (∀ i, R i) where

@@ -258,11 +258,6 @@ theorem Allows.part (h : s.Allows A) : (s.part true).Allows A :=
 theorem Mono.allows_zero (hm : s.Mono false) (h : s.Allows A) : A = 0 :=
   h.mark.onSet.symm.trans (hm.onSet_not (h.valid false))
 
-theorem allows_congr (h : (s.part true).Same (t.part true)) :
-    s.Allows = t.Allows :=
-  funext fun _ => propext ⟨fun ha => (h.allows.mp ha.part).mono (part_fits ..),
-    fun ha => (h.allows.mpr ha.part).mono (part_fits ..)⟩
-
 /-! ## Parts of faces -/
 
 theorem Ray.part (h : s.Ray x) : (s.part (k.rayKind x)).Ray x :=

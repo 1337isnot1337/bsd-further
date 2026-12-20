@@ -146,9 +146,6 @@ def diagL : (ι → ℝ) →L[ℝ] HMat ι where
 @[simp] theorem diag_smul (t : ℝ) (A : (ι → ℝ)) :
     diag (t • A) = t • diag A := map_smul diagL t A
 
-theorem diag_sum {α : Type*} (s : Finset α) (a : α → (ι → ℝ)) :
-    diag (∑ i ∈ s, a i) = ∑ i ∈ s, diag (a i) := map_sum diagL _ _
-
 end
 
 @[simp] theorem diag_one : diag (1 : ι → ℝ) = 1 := by

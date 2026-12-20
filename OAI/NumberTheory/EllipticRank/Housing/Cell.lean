@@ -113,10 +113,6 @@ theorem sector :
 theorem cone : p ∈ (cellSector e x).cone ↔ CellCone e x p :=
   (hx.solid v).cone v zero_lt_one
 
-theorem guard_le : cellSector e x e.guard ≤ cellSector e x := by
-  simpa only [Cell.core_zero] using
-    (hx.solid v).core_le v ⟨le_refl _, zero_lt_one⟩ ⟨v.guard_pos.le, v.guard_lt⟩
-
 variable {q : Slope (Axis e.d)}
 
 theorem center_mem : x.center ∈ cellSector e x :=

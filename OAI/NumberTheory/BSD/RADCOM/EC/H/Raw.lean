@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Groups
 
@@ -69,15 +70,7 @@ lemma read_map {a : Matrix p m X.Fn} (ha : a ∈ V.hom W) :
 
 lemma read_zero : read (0 : (complex V T).obj n) w x hx = 0 := rfl
 
-lemma read_add (e : (complex V T).obj n) :
-    read (d+e) w x hx = read d w x hx + read e w x hx := rfl
-
 lemma read_neg : read (-d) w x hx = - read d w x hx := rfl
-
-lemma read_sub (e : (complex V T).obj n) :
-    read (d-e) w x hx = read d w x hx - read e w x hx := rfl
-
-lemma read_smul (a : A) : read (a • d) w x hx = a • read d w x hx := rfl
 
 end
 

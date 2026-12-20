@@ -126,10 +126,6 @@ theorem profile (hf : s.IsFace F) : s.CapProfile rw (W.vol s F) m F where
   nonneg _ _ := W.vol_nonneg ..
   le _ := g.vol_le hf
 
-theorem vol_congr (hf : s.IsFace F) (ha : s.Valid rw A) (hb : s.Valid rw B)
-    (heq : F.cost.TEq A B) : W.vol s F A = W.vol s F B :=
-  (g.profile hf).congr ha hb heq
-
 theorem vol_eq_zero (hf : s.IsFace F) (ha : s.Valid rw A)
     (hz : s.cap F A = 0) : W.vol s F A = 0 :=
   (g.profile hf).eq_zero ha hz
@@ -144,10 +140,6 @@ theorem deficit_nonneg (hf : s.IsFace F) (ha : s.Valid rw A) :
 omit [T.Laws] [C.Complete] [C.HonestMeets] [C.Ab] [SectionsTheory] in
 theorem ratio_nonneg (hf : s.IsFace F) (A) : 0 ≤ W.ratio s m F A :=
   div_nonneg (W.vol_nonneg ..) (mul_nonneg g.mass_nonneg (hf.cap_nonneg A))
-
-theorem ratio_le (hf : s.IsFace F) (ha : s.Valid rw A) :
-    W.ratio s m F A ≤ 1 :=
-  div_le_one_of_le₀ (g.vol_le hf ha) (mul_nonneg g.mass_nonneg (hf.cap_nonneg _))
 
 theorem deficit_mono (hf : s.IsFace F) (ha : s.Valid rw A) (hb : s.Valid rw B)
     (hle : F.cost.TLe A B) : W.deficit s m F A ≤ W.deficit s m F B := by

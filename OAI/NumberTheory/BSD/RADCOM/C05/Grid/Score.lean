@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Scales
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Sections
@@ -130,10 +131,6 @@ namespace ScoreTest
 /-- Positive bound on absolute score. -/
 def bound (S : ScoreTest) (s : Shape k) : ℝ :=
   |S.scale| * |S.test.capSum s S.A| + |S.offset| + 1
-
-theorem bound_pos (S : ScoreTest) (s : Shape k) : 0 < S.bound s := by
-  unfold bound
-  positivity
 
 namespace Balanced
 

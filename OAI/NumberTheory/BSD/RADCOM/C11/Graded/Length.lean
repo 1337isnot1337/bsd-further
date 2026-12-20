@@ -57,10 +57,6 @@ theorem len_split_sub [Fintype γ] (hu : f.stack.Split U) (hv : f.stack.Split V)
   rw [hf.len_split hu, hf.len_split hv, ← Finset.sum_sub_distrib]
   simp only [sub_sub_sub_cancel_right]
 
-theorem len_push (i : γ) (U : C.Cut) :
-    len ((f.cell i).push U) = len (U ⊓ f.hi i) - len (U ⊓ f.lo i) :=
-  hf.charge_push (Length.charge C) i U
-
 end Valid
 
 namespace Chain

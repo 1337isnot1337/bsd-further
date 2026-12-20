@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.Modify.PortalProd
@@ -171,9 +172,6 @@ theorem arrow {f g f'} (h : a.root.Arrow b.root f g)
 
 theorem arrow_label {f f'} :
     a.label.Arrow b.label f f' ↔ ∃ g, a.root.Arrow b.root f g ∧ a.Passes b g f' := Iff.rfl
-
-theorem exists_label (a : W.modified.Bundle X X') :
-    ∃ c : Cover W X X', a = c.label := ⟨a,rfl⟩
 
 end Cover
 end Curve

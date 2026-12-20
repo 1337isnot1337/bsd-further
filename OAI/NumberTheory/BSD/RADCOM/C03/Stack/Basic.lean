@@ -161,11 +161,6 @@ theorem integral_diag (h : W.Stable s a A) (k : W.Stable t b B)
   W.integral_sumAll h.toForm k.toForm fun i =>
     (k.inc i).comp ((hg i).comp (h.pr i))
 
-theorem integral_mat (h : W.Stable s a A) (k : W.Stable u c B)
-    {g : κ → ι → W.G.Arr} (hg : ∀ j i, W.Integral (a i) (c j) (g j i)) :
-    W.Integral A B (s.mat u g) :=
-  k.integral_lift h.toForm fun j => h.integral_desc (k.part j) (hg j)
-
 theorem integral_proj (h : W.Stable s a A) (i : ι) :
     W.Integral A A (s.inc i ⊚ s.pr i) :=
   (h.inc i).comp (h.pr i)
@@ -218,10 +213,6 @@ theorem compare (h : W.Stable s a A) (hp : s.part = t.part)
     rw [← s.pr_compare t hp i] at v
     rwₒ [Arr.comp_assoc, k.iso.comp_inv, Arr.comp_id] at v
     exact v
-
-theorem compare_iff (h : W.Stable s a A) (hp : s.part = t.part) :
-    W.Stable t a B ↔ W.Isom A B (s.compare t) :=
-  ⟨h.isom_compare, h.compare hp⟩
 
 theorem below_iff (h : W.Stable s a A) (k : W.Stable s b B) :
     W.Below A B ↔ ∀ i, W.Below (a i) (b i) := by

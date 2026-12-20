@@ -59,13 +59,6 @@ lemma prob_or (p q : A → Prop) :
   refine expect_le_expect fun a _ => ?_
   by_cases hp : p a <;> by_cases hq : q a <;> norm_num [hp, hq]
 
-lemma prob_not [Nonempty A] (p : A → Prop) :
-    prob (fun a => ¬ p a) = 1 - prob p := by
-  let := Fintype.ofFinite A
-  rw [prob_eq_expect, prob_eq_expect, eq_sub_iff_add_eq, ← expect_add_distrib]
-  exact (expect_congr rfl (g := fun _ => 1) (fun a _ => by by_cases h : p a <;> simp [h]))
-    |>.trans (Fintype.expect_const _)
-
 lemma prob_exists {ι : Type*} [Fintype ι] (p : ι → A → Prop) :
     prob (fun a => ∃ i, p i a) ≤ ∑ i, prob (p i) := by
   let := Fintype.ofFinite A

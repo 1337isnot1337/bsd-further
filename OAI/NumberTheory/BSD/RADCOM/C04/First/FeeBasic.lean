@@ -59,9 +59,6 @@ lemma fee_comap_le : fee U T (fun i => (r i).comap (y i)) ≤ fee U T y := by
   simp only [top_inf_eq, fee_top, zero_add] at this
   exact le_self_add.trans this
 
-lemma fee_ker : fee U T (fun i => (r i).ker) = 0 :=
-  nonpos_iff_eq_zero.mp ((fee_comap_le U r (fun _ => ⊥)).trans_eq (fee_bot U))
-
 lemma fee_map (h : ∀ᶠ i in U, (r i).Mono) :
     fee U T (fun i => (r i).map (x i)) = fee U T x := by
   refine le_antisymm (fee_map_le U r x) (le_trans ?_ (fee_comap_le U r _))

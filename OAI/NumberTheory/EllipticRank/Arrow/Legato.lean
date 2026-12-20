@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Factor
 public import OAI.NumberTheory.EllipticRank.HX.Lucid
@@ -50,10 +51,6 @@ theorem graph (h : f.Links a b) :
     (a.prod b).image f.graph ≤ f.graph := by
   rw [Hom.image_le_iff]
   simp [El.forall_pair,h.app]
-
-theorem of_graph (h : (a.prod b).image f.graph ≤ f.graph) : f.Links a b := by
-  unfold Links; ext x
-  simpa using (image_le_iff.mp h (show x.pair (f x) ∈ₕ f.graph by simp))
 
 theorem epi_graph (h : f.Links a b) (hf : f.Surjective) :
     (f.prod f).image a.graph = b.graph := by

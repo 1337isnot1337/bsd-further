@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Width
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
@@ -71,9 +72,6 @@ lemma diagId (s : Finset ℕ) : (diagId s).Width s :=
   ⟨.diagId _, on_diagId _⟩
 
 end Width
-
-lemma Graded.exists_width (h : A.Allowed) : ∃ s, A.Width s :=
-  let ⟨s,hs⟩ := exists_on A; ⟨s,h,hs⟩
 
 open Filter in
 lemma Graded.eventually_width (h : A.Allowed) :

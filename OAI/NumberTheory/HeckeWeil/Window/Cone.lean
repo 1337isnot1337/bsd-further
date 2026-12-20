@@ -156,14 +156,6 @@ theorem energy_le (h : ∀ x ∈ region, f x ≤ g x) (hz : z ∈ cone cell) :
     energy f z ≤ energy g z :=
   mul_le_mul_of_nonneg_left (h _ (polar_mem hz)) (fst_nonneg hz)
 
-theorem energy_le_iff :
-    (∀ z ∈ cone cell, energy f z ≤ energy g z) ↔ (∀ x ∈ region, f x ≤ g x) := by
-  refine ⟨fun h x hx => ?_, fun h _ => energy_le h⟩
-  simpa only [energy_radialPt, mul_le_mul_iff_right₀ (exp_pos _)] using h _ (radialPt_mem hx)
-
-theorem Profile.energy_nonneg (hf : Profile f) (hz : z ∈ cone cell) : 0 ≤ energy f z :=
-  mul_nonneg (fst_nonneg hz) (hf.nonneg _ (polar_mem hz))
-
 theorem energy_sup (f g : Heat) (hz : z ∈ cone cell) :
     energy (f ⊔ g) z = max (energy f z) (energy g z) :=
   mul_max_of_nonneg _ _ (fst_nonneg hz)

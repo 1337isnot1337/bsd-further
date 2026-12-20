@@ -110,14 +110,6 @@ lemma val_stack (I : Slots) (x : I → W.rev A) :
 lemma val_mix (I : Slots) (g : I.GLQ) (x : W.rev (F.copy I ▣ A)) :
     (mix I g x).val = mix I (I.dual g) x.val := rfl
 
-lemma val_pairStack (x y : W.rev A) :
-    (x ⊕ᵍ y).val = (x.val ⊕ᵍ y.val) := by
-  unfold pairStack
-  rw [val_stack]
-  congr 1
-  funext i
-  cases i <;> rfl
-
 lemma val_stack_only (I : Slots) (i : I) (x u : W.rev A) :
     (stack I (I.only i x u)).val = stack I (I.only i x.val u.val) := by
   rw [val_stack]

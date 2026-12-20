@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Leaf.Channel
@@ -88,10 +89,6 @@ def miss (X Y : P → B) := (unif P).event fun p => X p ≠ Y p
 
 theorem miss_comm (X Y : P → B) : miss X Y = miss Y X :=
   congrArg (unif P).event (funext fun _ => propext ne_comm)
-
-theorem miss_nonneg (X Y : P → B) : 0 ≤ miss X Y := Prob.event_nonneg ..
-
-theorem miss_le (X Y : P → B) : miss X Y ≤ 1 := Prob.event_le_one ..
 
 theorem sparse_H [Finite B] [Nonempty B] (X : P → Option B) {x : ℝ}
     (r : (unif P).event (fun p => X p ≠ none) ≤ x) :

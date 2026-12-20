@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Base
@@ -92,8 +93,6 @@ instance : PosLat D.Pos where
 
 lemma le_iff (x y : D.Pos) :
     x ≤ y ↔ ∀ᶠ i in limFilter, ∀ m, y.val i m ≤ x.val i m := .rfl
-
-lemma rate_def : PosLat.rate D.Pos = D.reg.rate := rfl
 
 lemma val_bot (i) (m) : (⊥ : D.Pos).val i m = ⊤ := rfl
 

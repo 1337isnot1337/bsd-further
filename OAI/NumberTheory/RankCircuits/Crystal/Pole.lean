@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Factor
 public import OAI.NumberTheory.RankCircuits.Crystal.Hull
@@ -56,11 +57,6 @@ def den (A : s.Basket) (x : Z) : ℂ := (A.map fun a => s.T.psi a.u x).prod
 @[simp] theorem label_single (a : s.Pole) : label {a} = a.u := by simp [label]
 @[simp] theorem label_repl (a : s.Pole) (n) :
     label (replicate n a) = n • a.u := by simp [label]
-
-theorem label_mem (A : s.Basket) : pr (label A) ∈ s.L := by
-  induction A using Multiset.induction_on with
-  | empty => simp
-  | @cons a A ih => simpa using s.L.add_mem a.mem ih
 
 theorem sec_den (A : s.Basket) : s.T.Sec (card A) (label A) (den A) := by
   induction A using Multiset.induction_on with

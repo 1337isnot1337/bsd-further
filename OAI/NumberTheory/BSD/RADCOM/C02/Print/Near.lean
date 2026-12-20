@@ -134,11 +134,6 @@ theorem Near.caged (hx : Near u x) : Caged u x :=
 
 namespace Near
 
-theorem supp_subset {y : ∀ i, Gen K (B i)} (hx : Near u x)
-    (h : ∀ᶠ i in u, (y i).supp ⊆ (x i).supp) : Near u y := by
-  intro ε hε
-  filter_upwards [hx ε hε, h] with i hi sub p hp using hi p (sub hp)
-
 theorem rows (hx : Near u x) (f : ∀ i, B i → A i) :
     Near u (fun i => (x i).rows (f i)) := hx
 

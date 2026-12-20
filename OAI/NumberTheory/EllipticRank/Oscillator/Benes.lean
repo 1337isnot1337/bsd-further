@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Combinatorics.Hall.Finite
@@ -18,9 +19,6 @@ def toggle (z : X → Bool) : Perm (X × Bool) where
   invFun x := (x.1,x.2 ^^ z x.1)
   left_inv _ := Prod.ext rfl (by simp)
   right_inv _ := Prod.ext rfl (by simp)
-
-theorem toggle_twice (z : X → Bool) (x) : toggle z (toggle z x) = x :=
-  (toggle z).left_inv _
 
 variable [Fintype X]
 

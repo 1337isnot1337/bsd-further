@@ -208,15 +208,6 @@ theorem tr_pull_eq (A : HMat ι) (h : M * M.adj = 1) :
   rw [tr, mat_pull, QMat.mul_assoc, QMat.tr_mul_comm, QMat.mul_assoc, h, QMat.mul_one]
   rfl
 
-theorem norm_push_le (A : HMat κ) (h : M * M.adj = 1) :
-    ‖A.push M‖ ≤ ‖A‖ := by
-  have e : ‖A.push M‖ ^ 2 ≤ ‖A.push M‖ * ‖A‖ := by
-    calc
-      _ = inner ℝ ((A.push M).pull M) A := by rw [inner_pull, real_inner_self_eq_norm_sq]
-      _ ≤ ‖(A.push M).pull M‖ * ‖A‖ := real_inner_le_norm ..
-      _ = ‖A.push M‖ * ‖A‖ := by rw [norm_pull_eq _ h]
-  nlinarith [norm_nonneg A]
-
 end Coisometry
 
 section

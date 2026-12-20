@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Strip
 
@@ -74,11 +75,6 @@ theorem Good.len_split (h : D.Good) (s : B.Split F) {w}
     len (Finset.univ.sup (fun i => (D.up (F i) B w).map (Y i))) = ∑ i, len (Y i) := by
   rw [(h.direct_up s w).len_sup (fun _ => map_le_im ..)]
   exact Finset.sum_congr rfl (fun i _ => (h.mono_up (s.le i) w).len_map (by wt))
-
-theorem Splits.len_sum (x : D.Splits B U) (h : D.Good) (s : B.Split F) (w) :
-    len (U B w) = ∑ i, len (U (F i) w) := by
-  rw [← x.split s]
-  exact h.len_split s _ (fun i => ((x.part s i).regular w).le)
 
 theorem Stitched.splits {a} (x : D.Stitched U a) (h : D.Good) (B) :
     D.Splits B U where

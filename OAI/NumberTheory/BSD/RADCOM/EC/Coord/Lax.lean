@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Condition
@@ -147,11 +148,6 @@ lemma via_coord (s) : (F.via f g).coord s = F.coord (f s) := rfl
 
 lemma via_synth [Fintype ι] (x) : (F.via f g).synth x = g (F.synth x) := by
   simp only [synth_apply, via_sec, map_sum, map_smul]
-
-lemma via_proj (h : ∀ i, f (g (F.sec i)) = F.sec i) :
-    (F.via f g).proj = F.proj := by
-  ext i j
-  rw [proj_apply, proj_apply, via_sec, via_coord, h]
 
 lemma Lax.via [X.GalStable] [Y.GalStable] [Fintype ι]
     (h : F.Lax L K 1)

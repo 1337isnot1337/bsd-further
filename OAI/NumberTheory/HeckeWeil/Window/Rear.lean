@@ -41,10 +41,4 @@ lemma IsTap.energy_add {f} (hf : IsTap f) {x y} (hx : x ∈ cone cell) (hy : y �
   field_simp at h
   exact h
 
-lemma IsTap.energy_convex {f} (hf : IsTap f) :
-    ConvexOn ℝ (cone cell) (energy (rear f)) := by
-  refine ⟨convex_cone_cell, ?_⟩
-  intro x hx y hy _ _ ha hb _
-  simpa [energy_rear_smul] using hf.energy_add (smul_mem_cone ha hx) (smul_mem_cone hb hy)
-
 end OAI.NumberTheory.HeckeWeil.Win

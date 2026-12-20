@@ -162,14 +162,6 @@ theorem tail_mono {ta tw ta' tw' : ℚ} (ha : ta ≤ ta') (hw : tw ≤ tw') :
     M.tail ta tw ≤ M.tail ta' tw' :=
   M.diag_mono (fun _ => ha) (fun _ => hw)
 
-theorem center_mono (t) {a w a' w'} (ha : a ≤ a') (hw : w ≤ w') :
-    M.center a w t ≤ M.center a' w' t :=
-  add_le_add (centerWidth_mono _ _ _ ha) (centerWidth_mono _ _ _ hw)
-
-theorem center_nonneg {a w : Fin d → ℚ} (ha : ∀ i, 0 ≤ a i) (hw : ∀ i, 0 ≤ w i) (t) :
-    0 ≤ M.center a w t :=
-  add_nonneg (centerWidth_nonneg _ _ ha _) (centerWidth_nonneg _ _ hw _)
-
 theorem mem_dom {ta tw : ℚ} {A : HMat ℕ} :
     A ∈ M.dom ta tw ↔ A.Width M.all ∧ (A - M.tail ta tw).PosDefOn M.markers := Iff.rfl
 

@@ -237,9 +237,6 @@ variable {A B : Box} {I : Band} {t : ℝ}
 lemma mass_eq_zero : A.mass = 0 ↔ A.h = 0 :=
   mul_eq_zero.trans (or_iff_left A.ell_pos.ne')
 
-lemma vol_eq_zero : A.vol = 0 ↔ A.h = 0 :=
-  mul_eq_zero.trans (or_iff_left A.dNu_pos.ne')
-
 @[simp] lemma translate_le_translate_iff (t : ℝ) : A.translate t ≤ B.translate t ↔ A ≤ B := by
   simp [le_def]
 
@@ -263,9 +260,6 @@ lemma box_le : I.box t ≤ B ↔ I ≤ B.band ∧ t ≤ B.h := by
 
 @[gcongr] lemma box_le_box {J : Band} {u : ℝ} (h : I ≤ J) (g : t ≤ u) :
     I.box t ≤ J.box u := ⟨h, max_le_max g le_rfl⟩
-
-lemma box_le_box_iff {J : Band} {u : ℝ} (hu : 0 ≤ u) :
-    I.box t ≤ J.box u ↔ I ≤ J ∧ t ≤ u := by simp [box_le, max_eq_left hu]
 
 lemma band_box_le (g : t ≤ B.h) : B.band.box t ≤ B := box_le.mpr ⟨le_rfl, g⟩
 

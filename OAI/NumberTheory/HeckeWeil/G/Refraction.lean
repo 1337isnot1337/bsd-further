@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Stage
 public import OAI.NumberTheory.HeckeWeil.AR.Sun
@@ -77,13 +78,6 @@ lemma read_mono (v ω) : Monotone (D.read (A := A) v ω) := by
   intro x y h
   rw [← inf_eq_left, ← D.read_inf, inf_eq_left.mpr h]
 
-lemma read_zero (v ω) : D.read (A := A) v ω 0 = 0 := by
-  have hzero : T.R v (0 : T.X A) = 0 := (T.solar v).zero
-  let x : Bnd (T.Y v A) := ⟨T.R v 0, by rw [hzero]; exact capped_zero⟩
-  have e : x = 0 := Region.ext hzero
-  rw [← e]
-  exact (D.read_solar v ω 0 _).trans (D.solar v ω).zero
-
 /-- Length valuation at an evaluation. -/
 def val (v) (ω : (D.Γ v).Ω) : Val (Bnd (T.Y v A)) where
   eval x := len (D.read v ω x)
@@ -117,12 +111,6 @@ abbrev reg (A : T.F) : EvalRegister ν D.Γ where
   eval_spec v ω x _ ht := by
     rw [D.val_eq, D.read_spec, specialize, (D.solar v ω).len, ← (T.solar v).len]
     exact ((T.arch A).isSpec v).len x ht
-
-lemma gap_spec (v ω) (x y : (D.reg A).L) (t : ℝ) :
-    ((D.reg A).eval v ω).gap ((D.reg A).spec v x t) ((D.reg A).spec v y t) =
-      gap (specialize (D.R v ω) x t) (specialize (D.R v ω) y t) := by
-  change (D.val v ω).gap ((T.arch A).reg.spec ..) ((T.arch A).reg.spec ..) = _
-  rw [D.gap_eq, D.read_spec, D.read_spec]
 
 end Refraction
 

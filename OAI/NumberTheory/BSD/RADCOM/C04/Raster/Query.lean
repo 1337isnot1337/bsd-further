@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Frame
 
@@ -77,9 +78,6 @@ lemma label_pair_right {i j : Fin g} (h : i ≠ j) (p q : P) : (pair i j p q).la
 
 lemma score_pair {i j : Fin g} (h : i ≠ j) (p q : P) (y) :
     (pair i j p q).score y = y i + y j := by simp [score, h]
-
-lemma map_empty {f : P → P'} (hf : f 0 = 0) : (empty : Mask g P).map f = empty :=
-  Mask.ext rfl (funext fun _ => hf)
 
 lemma map_single {f : P → P'} (hf : f 0 = 0) (i : Fin g) (p) :
     (single i p).map f = single i (f p) := by

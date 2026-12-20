@@ -29,11 +29,6 @@ theorem hasFDerivAt_inv {X : QMat ι ι} (h : IsUnit X) :
   rw [← Ring.inverse_unit] at h'
   exact h'
 
-theorem _root_.HasDerivAt.qmat_inv {f : ℝ → QMat ι ι} {f' : QMat ι ι} {x : ℝ}
-    (hf : HasDerivAt f f' x) (h : IsUnit (f x)) :
-    HasDerivAt (fun y => (f y)⁻¹) (-((f x)⁻¹ * f' * (f x)⁻¹)) x :=
-  (hasFDerivAt_inv h).comp_hasDerivAt x hf
-
 private theorem smooth_col_det : ContDiff ℝ n (fun X : QMat ι ι => X.colMap.det) := by
   let b := Module.finBasis ℝ (QCol ι)
   conv => arg 3; ext X; rw [← LinearMap.det_toMatrix b, Matrix.det_apply']

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.CutAdd
@@ -61,10 +62,5 @@ lemma int_two (hs : MaxFlat S) (hx : x ∈ S) (hy : y ∈ S) (cx : Capped x) (cy
     exact (hf.measurable.comp hm).aestronglyMeasurable
   · filter_upwards [m.ae_cap hs hx h, m.ae_cap hs hy h'] with ω hx hy
     exact hC (ω x, ω y) ⟨hx,hy⟩
-
-lemma int_one (hs : MaxFlat S) (hx : x ∈ S) (cx : Capped x)
-    {f : ℝ → ℝ} (hf : Continuous f) :
-    Integrable (fun ω => f (ω x)) μ :=
-  m.int_two hs hx hx cx cx (f := fun s _ => f s) (hf.comp continuous_fst)
 
 end OAI.NumberTheory.HeckeWeil.AR.ScoreLaw

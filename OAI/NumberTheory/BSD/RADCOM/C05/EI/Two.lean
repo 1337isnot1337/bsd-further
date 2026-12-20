@@ -63,9 +63,6 @@ lemma le_iff {x y : J} : x ≤ y ↔ fst x ≤ fst y ∧ snd x ≤ snd y :=
 
 lemma nonneg_iff {x : J} : 0 ≤ x ↔ 0 ≤ fst x ∧ 0 ≤ snd x := le_iff
 
-lemma pd_iff {x : J} : x.PD ↔ (fst x).PD ∧ (snd x).PD :=
-  ⟨fun h => ⟨fun _ => h false, fun _ => h true⟩, fun ⟨hl,hr⟩ => Bool.rec (hl ()) (hr ())⟩
-
 variable (S) in
 def inl : L₁ →L[ℝ] J :=
   LinearMap.toContinuousLinearMap {
@@ -93,9 +90,6 @@ variable (β R) in
 
 lemma inl_add_inr (x : L₁) (y : L₂) : inl S x + inr β R y = both x y := by
   apply ext <;> simp
-
-lemma inl_fst_add_inr_snd (x : J) : inl S (fst x) + inr β R (snd x) = x := by
-  rw [inl_add_inr, both_fst_snd]
 
 lemma dot_split (x y : J) : x.dot y = (fst x).dot (fst y) + (snd x).dot (snd y) := by
   rw [Form.dot_block, Form.dot_block, Form.dot_eq]

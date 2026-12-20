@@ -127,9 +127,6 @@ theorem pinv (f : R) : ∃ y, f * y * f = f :=
   let ⟨y, _, h⟩ := (Lab.on_univ f).pinv Set.univ_nonempty
   ⟨y, h⟩
 
-theorem rk_le_one (f : R) : rk f ≤ 1 := by
-  simpa using Lab.mul_le_l 1 f
-
 @[simp] theorem rk_neg (f : R) : rk (-f) = rk f := by
   apply le_antisymm
   · simpa using Lab.mul_le_r (-1) f

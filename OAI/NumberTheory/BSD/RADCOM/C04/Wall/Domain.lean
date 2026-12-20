@@ -37,9 +37,6 @@ namespace Wall
 theorem wt_add (h : p.v = q.v) : (p + q).wt = p.wt + q.wt := by
   simp [wt, h, add_smul]
 
-theorem wt_sub (h : p.v = q.v) : (p - q).wt = p.wt - q.wt := by
-  simp [wt, h, sub_smul]
-
 @[simp] theorem wt_smul [SMul R (HMat ℕ)] [IsScalarTower R ℝ (HMat ℕ)]
     (a : R) (p : Wall J) : (a • p).wt = a • p.wt :=
   smul_assoc ..

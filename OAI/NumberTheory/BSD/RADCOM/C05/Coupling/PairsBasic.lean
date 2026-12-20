@@ -149,10 +149,6 @@ theorem proj_mul_apply (c n) (A : QMat ℕ α) (a : Fin n) (i) :
     (p.proj c n * A) a i = A (p.axis c a) i :=
   QMat.select_mul_apply ..
 
-theorem mul_adj_proj_apply (A : QMat α ℕ) (c n) (i) (a : Fin n) :
-    (A * (p.proj c n).adj) i a = A i (p.axis c a) :=
-  QMat.mul_adj_select_apply ..
-
 theorem select_proj (c) (h : m ≤ n) :
     QMat.select (Fin.castLE h) * p.proj c n = p.proj c m :=
   QMat.select_mul ..

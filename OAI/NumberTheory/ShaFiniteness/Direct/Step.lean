@@ -70,9 +70,4 @@ lemma step_anchor (t : ℝ) (h : T (shift (b.flag s) t) = shift (b.flag s) t) :
   rw [step, h, halfChord_self, (b.fits_add _ _).grF,
     add_add, add_neg_cancel, (b.fits_anchor _).add_zero]
 
-lemma cap_step (hm : Monotone T) (h : ∀ t, T (shift (b.flag s) t) = shift (b.flag s) t)
-    {x : F L} {a c} (hx : InCap a c x) : InCap a c (b.step s T x) :=
-  ⟨(b.step_anchor _ _ _ (h _)).ge.trans (b.mono_step s T hm hx.1),
-    (b.mono_step s T hm hx.2).trans (b.step_anchor _ _ _ (h _)).le⟩
-
 end OAI.NumberTheory.ShaFiniteness.Blocks

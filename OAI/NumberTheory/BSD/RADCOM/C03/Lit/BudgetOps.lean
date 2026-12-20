@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Budget
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Kappa
@@ -310,10 +311,6 @@ section Values
 
 variable {ι κ : ℕ → Sort*} {f f' : ∀ D, ι D → KB}
 
-lemma val_congr [Stable P] (h : P (values f)) (e : ∀ᶠ D in divFilter, f D = f' D) :
-    P (values f') :=
-  bcongr h (e.mono fun _ => congrArg Set.range)
-
 lemma val_of [Stable P] (hs : P s) (h : ∀ᶠ D in divFilter, ∀ i, f D i ∈ s D) :
     P (values f) :=
   bsubset hs (by simpa)
@@ -345,19 +342,11 @@ lemma val_mul [Times P Q R] [Stable R] (h : P (values f)) (k : Q (values f')) :
   val_of (bmul h k) (Eventually.of_forall fun _ _ =>
     Set.mul_mem_mul (value_mem _ _) (value_mem _ _))
 
-lemma Based.val_inv (h : Based g (values f)) :
-    Based g (values (fun D i => (f D i)⁻¹)) :=
-  val_of h.inv (Eventually.of_forall fun _ _ => Set.inv_mem_inv.mpr (value_mem _ _))
-
 end Values
 
 section Scalar
 
 variable {x y : ℕ → KB}
-
-lemma sc_congr [Stable P] (h : P (scalar x)) (e : x =ᶠ[divFilter] y) :
-    P (scalar y) :=
-  bcongr h (e.mono fun _ => congrArg (fun z : KB => ({z} : Set KB)))
 
 lemma sc_of [Stable P] (hs : P s) (h : ∀ᶠ D in divFilter, x D ∈ s D) :
     P (scalar x) :=

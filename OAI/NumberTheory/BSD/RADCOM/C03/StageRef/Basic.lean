@@ -190,10 +190,6 @@ theorem prize_inc {u : S.Ref A} (hz : S.Valid z) (hu : S.Valid u) (hle : z ≤ u
   apply mul_le_mul_of_nonneg_left _ (S.pos v).le
   linarith only [(S.arith.ordered v).charge_mono_diff h (hle v)]
 
-theorem prize_mono {u : S.Ref A} (hz : S.Valid z) (hu : S.Valid u) (hle : z ≤ u)
-    {x : S.X A} (h : 0 ≤ x) : S.prize z x ≤ S.prize u x := by
-  simpa using S.prize_inc hz hu hle h
-
 /-- Uniform-in-cut continuity bound. -/
 theorem prize_sub_le (hz : S.Valid z) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x y : S.X A, S.prize z x - S.prize z y ≤ C * dist x y := by

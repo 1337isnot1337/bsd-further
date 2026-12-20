@@ -272,8 +272,6 @@ def child (i) (u : c.Layer (r.parent i)) : d.Layer i :=
 theorem push_child (i) : Push 1 (r.child i) :=
   push_layerCut_restrict (r.lo_le i) (r.le_hi i)
 
-theorem tr_apply (U : c.Gr) (i) : r.tr U i = r.child i (U (r.parent i)) := rfl
-
 theorem sum_mass (j) : ∑ i with r.parent i = j, d.mass i = c.mass j := r.telesc j len
 
 theorem sum_len_tr (U : c.Gr) (j) :

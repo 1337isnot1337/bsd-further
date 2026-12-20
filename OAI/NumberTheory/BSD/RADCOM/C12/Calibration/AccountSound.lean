@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Rigidity
@@ -85,10 +86,6 @@ public theorem mass_nonneg (E) : 0 ≤ g.mass E := by
 public theorem weight_nonneg (J) : 0 ≤ g.weight J := by
   rw [ha.weight]
   exact Cut.len_nonneg _
-
-public theorem weight_add {J K} (hJ : MeasurableSet J) (hK : MeasurableSet K)
-    (h : Disjoint J K) : g.weight (J ∪ K) = g.weight J + g.weight K := by
-  rw [ha.weight, ha.weight, ha.weight, L.cut_union hJ hK, Cut.len_sup (L.cut_disjoint h)]
 
 variable [D.Core]
 

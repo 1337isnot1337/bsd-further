@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Pad.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
@@ -152,10 +153,6 @@ theorem shift_neg (f) : S.shift b (fun a => -f a) = (S.shift b f).inv :=
     (by rw [← shift_add]; simp)).symm
 
 variable [W.Strict]
-
-theorem shift_const (r : G) :
-    S.shift b (fun _ => r) = (W.H b.box).id * W.Harr (S.slide r) := by
-  rw [shift, move_const, W.Harr_mul, W.Harr_id]
 
 theorem shift_snd (f : β → G) :
     S.shift (b.prod c) (fun z => f z.2) = (W.H b.box).id * S.shift c f := by

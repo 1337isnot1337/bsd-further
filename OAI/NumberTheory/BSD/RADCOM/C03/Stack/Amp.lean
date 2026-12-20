@@ -60,10 +60,6 @@ theorem amp_tensorLeft (h : W.Form A X) (k : W.Form B Y) (p : X.Col) :
     W.amp (p.tensorLeft Y) (B * A) = B * W.amp p A :=
   ((h.stable_amp p).tensorLeft k).total_eq
 
-theorem amp_tensorRight (h : W.Form A X) (k : W.Form B Y) (p : X.Col) :
-    W.amp (p.tensorRight Y) (A * B) = W.amp p A * B :=
-  ((h.stable_amp p).tensorRight k).total_eq
-
 theorem r_amp (h : W.Form A X) (p : X.Col) :
     W.r (W.amp p A) = Nat.card p.I * W.r A := by
   let := Fintype.ofFinite p.I

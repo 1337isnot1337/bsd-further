@@ -37,9 +37,6 @@ theorem gen_sq : gen m ^ 2 = incl m m := by
 
 variable {m}
 
-theorem incl_injective : Function.Injective (incl m) :=
-  fun _ _ h => congrArg QuadraticAlgebra.re h
-
 theorem incl_regular {x : R} (h : x ∈ nonZeroDivisors R) :
     incl m x ∈ nonZeroDivisors (Double m) :=
   QuadraticAlgebra.algebraMap_mem_nonZeroDivisors_iff.mpr h

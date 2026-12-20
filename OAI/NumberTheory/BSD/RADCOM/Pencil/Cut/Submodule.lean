@@ -104,8 +104,6 @@ lemma sub_obj (u) : (F.sub X).obj u = (F.obj u).sub (X u) := rfl
 
 lemma sub_map (u v s) : (F.sub X).map u v s = (F.map u v s).subMap (X u) (X v) := rfl
 
-lemma over_sub (D) : (F.sub X).over D = (F.over D).sub X := rfl
-
 lemma incl_on (u) : F.incl X u :ₒ (F.sub X).obj u ⟶ F.obj u :=
   ⟨Ob.src_incl .., Ob.tgt_incl ..⟩
 

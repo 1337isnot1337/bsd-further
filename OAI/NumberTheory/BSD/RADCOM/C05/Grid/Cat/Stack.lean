@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Restrict
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Arrows
@@ -48,9 +49,6 @@ theorem stack_stacked (s : C.StackShape ι) (h : ∀ i, (Z i).Typed D) :
     simp only [stack_arrow, Sheet.StackShape.block,
       fun i => (h i he).src, fun i => (h i he).tgt]
     rfl
-
-theorem stack_freeze (s : C.StackShape ι) (Z : ι → Grid T C) (F A) :
-    (stack s Z).freeze F A = stack s (fun i => (Z i).freeze F A) := rfl
 
 theorem stack_shift (s : C.StackShape ι) (Z : ι → Grid T C) (A) :
     (stack s Z).shift A = stack s (fun i => (Z i).shift A) := rfl

@@ -35,12 +35,6 @@ lemma simple_mix {x : ι → F L} (hx : ∀ i, Simple (x i)) : Simple (b.mix x) 
   rintro _ ⟨t, rfl⟩
   exact ⟨_, fun i => ⟨t, rfl⟩, (cut_mix ..).symm⟩
 
-lemma simple_flag (s : ι → ℝ) : Simple (b.flag s) :=
-  b.simple_mix fun _ => simple_anchor _
-
-lemma simple_add {x} (hx : Simple x) (s) : Simple (b.add x s) :=
-  b.simple_mix fun _ => hx.shift _
-
 variable {D : Set L} (hD : IsBasisLattice D) (hb : ∀ i, b.block i ∈ D)
 include hD hb
 
@@ -48,9 +42,6 @@ lemma simpleOn_mix {x : ι → F L} (hx : ∀ i, SimpleOn D (x i)) : SimpleOn D 
   refine ⟨b.simple_mix fun i => (hx i).simple, fun t => ?_⟩
   rw [cut_mix]
   exact b.glue_mem hD hb fun i => (hx i).mem t
-
-lemma simpleOn_flag (s : ι → ℝ) : SimpleOn D (b.flag s) :=
-  b.simpleOn_mix hD hb fun _ => hD.simpleOn_anchor _
 
 variable [LinearOrder ι]
 

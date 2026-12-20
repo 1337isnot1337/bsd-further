@@ -26,9 +26,6 @@ lemma named_horiz {P : ι → E.Point KB} (hP : ∀ i, P i ∈ E.rational T.K) :
     Named T (horiz T P) :=
   fun _ i => E.gal_rational_normal _ (hP i)
 
-lemma horiz_zero : horiz T (0 : ι → E.Point KB) = 0 :=
-  funext fun _ => funext fun _ => map_zero _
-
 section
 variable {F K : NF} [Normal ℚ F]
 

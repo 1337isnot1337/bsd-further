@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.LedgerMap
 
@@ -72,9 +73,6 @@ def prod (C : Chart X a I) (D : Chart Y b J) (h : a*b=d) :
   only k := by
     obtain ⟨a',b',p,i,j,_⟩ := X.cat_cover Y k
     rw [← p,C.only i,D.only j,h]
-
-lemma lab_prod (C : Chart X a I) (D : Chart Y b J) (h : a*b=d) (i j) :
-    (C.prod D h).lab (i,j) = X.cat Y h (C.lab i,D.lab j) := rfl
 
 def atGrade {M : c.g.G → Type*} (z : ∀ b, M b) (a) (x : M a) (b) : M b :=
   open Classical in if h : a = b then h ▸ x else z b

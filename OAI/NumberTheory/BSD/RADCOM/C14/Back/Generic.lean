@@ -33,10 +33,6 @@ theorem regular_iff :
     W.Regular A X ↔ W.BHost A X ∧ W.Reg A ((W.η.ob A).orth X) :=
   ⟨fun h => ⟨h.toBHost, h.reg⟩, fun h => ⟨h.1, h.2⟩⟩
 
-theorem free_iff :
-    W.Free A X ↔ W.Regular A X ∧ W.Neutral A ∧ W.cost A X = 0 :=
-  ⟨fun h => ⟨h.toRegular, h.neutral, h.cost⟩, fun h => ⟨h.1, h.2.1, h.2.2⟩⟩
-
 attribute [wt_fwd]
   BHost.bundle BHost.le Regular.toBHost Regular.reg
   Free.toRegular Free.neutral Register.neutral Register.bundle Register.pos

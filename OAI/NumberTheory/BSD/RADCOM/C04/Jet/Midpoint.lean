@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Measure
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Rack
@@ -196,9 +197,6 @@ variable (s : Slot κ)
 /-- Number of positions through depth d. -/
 def count (i : κ) (d : ℝ) : ℕ :=
   if 0 < s.span i then min (s.deg i) ⌊d * s.deg i / s.span i + 1/2⌋₊ else 0
-
-lemma count_le (i : κ) (d : ℝ) : s.count i d ≤ s.deg i := by
-  unfold count; split <;> simp
 
 lemma pos_le_iff (i : κ) (ha : 0 < s.span i) (d : ℝ) (j : Fin (s.deg i)) :
     s.pos i j ≤ d ↔ j.val < s.count i d := by

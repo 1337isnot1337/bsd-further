@@ -25,9 +25,6 @@ lemma codim_bot (X : C.Ob) : q.codim X ⊥ = q.obj X := by simp [codim]
 
 lemma codim_full (X : C.Ob) : q.codim X X.full = 0 := sub_self _
 
-lemma add_codim (X : C.Ob) (U : C.Cut) : q U + q.codim X U = q.obj X := by
-  unfold codim; ring
-
 lemma codim_val (X : C.Ob) (U V : C.Cut) :
     q.codim X (U ⊓ V) + q.codim X (U ⊔ V) = q.codim X U + q.codim X V := by
   unfold codim

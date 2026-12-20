@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Grading
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Fork
@@ -145,8 +146,6 @@ instance : Monoid (Shape c) where
     apply Shape.ext
     simp only [keys_mul]
     exact Set.image2_assoc (by simp [catKey,mul_assoc])
-
-lemma dot_one : dot (1 : c.g.G) = 1 := rfl
 
 lemma dot_mul (h : a * b = d) : dot a * dot b = dot d := by
   subst d

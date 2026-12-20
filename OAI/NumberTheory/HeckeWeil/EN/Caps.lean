@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Shear
 
@@ -63,9 +64,6 @@ lemma lower_anchor (h : u ≤ t) : Lower (anch G A t) u :=
 @[simp] lemma lower_zero : Lower (0 : G A) 0 := by
   simpa using lower_anchor_self (G := G) (A := A) 0
 
-lemma isClosed_lower : IsClosed {x : G A | Lower x t} :=
-  (isClosed_emit (Value.id A)).preimage (f := fun x => (x, anchor t)) (by fun_prop)
-
 namespace Lower
 variable (h : Lower x t)
 include h
@@ -106,9 +104,6 @@ lemma upper_anchor (h : t ≤ u) : Upper (anch G A t) u :=
 
 @[simp] lemma upper_zero : Upper (0 : G A) 0 := by
   simpa using upper_anchor_self (G := G) (A := A) 0
-
-lemma isClosed_upper : IsClosed {x : G A | Upper x t} :=
-  (isClosed_emit (Value.id A)).preimage (f := fun x => (anchor t, x)) (by fun_prop)
 
 namespace Upper
 variable (h : Upper x t)

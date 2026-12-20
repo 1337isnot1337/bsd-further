@@ -48,12 +48,6 @@ theorem charge_reduce (a : W.Bundle A) (u : U ≤ A.full) :
     W.charge ((v.reduce h A).map U) = ∑ i ∈ s, W.charge (((w i).reduce h A).map U) := by
   simpa [Charge.gap] using g.gap_reduce p a u bot_le
 
-theorem gap_spec (a : W.Reg A X) (b : W.Reg A Y) :
-    W.charge.gap (v.spec h A X) (v.spec h A Y) =
-      ∑ i ∈ s, W.charge.gap ((w i).spec h A X) ((w i).spec h A Y) := by
-  simp_rw [a.spec_eq_reduce _ p, b.spec_eq_reduce _ p]
-  exact g.gap_reduce p a.bundle a.sat_le b.sat_le
-
 theorem charge_spec (a : W.Reg A X) :
     W.charge (v.spec h A X) = ∑ i ∈ s, W.charge ((w i).spec h A X) := by
   simp_rw [a.spec_eq_reduce _ p]
@@ -105,10 +99,6 @@ theorem includes_iff : z.Includes v ↔ ∀ i ∈ s, z.Includes (w i) := by
 
 theorem line_eq (e : z.Groups s w) : v.line = z.line :=
   funext ((e.includes_iff.mpr fun _ hi => g.includes hi).line_eq (g.weight.trans e.weight.symm).le)
-
-theorem coprime_iff : v.Coprime z ↔ ∀ i ∈ s, (w i).Coprime z :=
-  ⟨fun c _ hi => (g.includes hi).coprime c, fun c _ _ p q =>
-    (g.sup_power_iff p W.bundle_one (z.power_le ..)).mpr (fun i hi => c i hi p q)⟩
 
 end Groups
 

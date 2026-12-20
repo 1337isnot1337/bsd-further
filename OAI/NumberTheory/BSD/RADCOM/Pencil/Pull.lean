@@ -263,15 +263,6 @@ theorem slice_slice (F : Pen T C) (b) (hs : S ⊆ U) (hc : c.Width U) :
   · intros; simp only [slice_obj, add_assoc]
   · intros; simp only [slice_map, add_assoc]
 
-theorem pull_slice (F : Pen T C) (Q b) (hs : S ⊆ U) (hc : c.Width U) :
-    (F.pull U Q b).slice S c = F.pull S Q (c.pull Q+b) := by
-  refine ext rfl ?_ ?_ ?_
-  · ext u
-    simp only [mem_slice, mem_pull, HMat.add_pull, add_assoc]
-    exact and_congr_right (fun hu => and_iff_right ((hu.mono hs).add hc))
-  · intros; simp only [slice_obj, pull_obj, HMat.add_pull, add_assoc]
-  · intros; simp only [slice_map, pull_map, HMat.add_pull, add_assoc]
-
 theorem pull_pull [T.BasicLaws] (F : Pen T C) (b)
     (hp : FitsPull S U P) (hq : Q.Allowed) (hc : c.Width U) :
     (F.pull U Q b).pull S P c = F.pull S (P*Q) (c.pull Q+b) := by

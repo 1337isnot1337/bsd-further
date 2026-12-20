@@ -207,13 +207,6 @@ lemma comap_spanMap (h : IsBC σ f) (p : Submodule K M) :
 lemma spanMap_injective (h : IsBC σ f) : Injective (spanMap f) :=
   LeftInverse.injective h.comap_spanMap
 
-lemma field_injective {f : M → N} (h : IsBC σ f) : Injective f := by
-  have h' : IsBC σ h.linearMap := h
-  rw [show f = (h.linearMap : M → N) from rfl, injective_iff_map_eq_zero]
-  intro x hx
-  rw [← mem_bot K, ← h'.apply_mem_spanMap_iff, hx]
-  exact Submodule.zero_mem _
-
 variable {M' : Type*} [AddCommGroup M'] [Module K M']
 variable {N' : Type*} [AddCommGroup N'] [Module L N']
 variable {g : M' →ₛₗ[σ] N'}
@@ -273,12 +266,6 @@ lemma apply_mem_span_image_iff {f : M → N} (h : IsBC σ f) {x} {s : Set M} :
     f x ∈ Submodule.span L (f '' s) ↔ x ∈ Submodule.span K s := by
   rw [show f = (h.linearMap : M → N) from rfl, ← spanMap_span]
   exact (show IsBC σ h.linearMap from h).apply_mem_spanMap_iff
-
-lemma map_injective_iff (h : IsBC σ f) (h' : IsBC σ g)
-    (hs : ∀ x, a' (f x) = g (a x)) :
-    Injective a' ↔ Injective a := by
-  rw [← LinearMap.ker_eq_bot, ← LinearMap.ker_eq_bot, ← h.spanMap_injective.eq_iff,
-    h.spanMap_ker h' hs, spanMap_bot]
 
 end
 end OAI.NumberTheory.Transcendence.IsBC

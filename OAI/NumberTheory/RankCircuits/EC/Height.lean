@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Coin
 
@@ -39,9 +40,6 @@ lemma height_sub_le (P Q) : E.height (P-Q) ≤ 2 * (E.height P + E.height Q) := 
   linarith only [E.height_quad P Q,E.height_nonneg (P+Q)]
 
 variable {n : ℕ} [NeZero n] {P : Pt}
-
-lemma height_auto (g) (hp : P ∈ E.level n) :
-    E.height (E.auto g P) = E.height P := by rw [height,height,E.vec_auto g hp]
 
 lemma logN_inf (g) (hp : P ∈ E.level n) :
     E.logN (.inf g) P = E.height P := by

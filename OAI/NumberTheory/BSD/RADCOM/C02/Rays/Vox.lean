@@ -91,10 +91,6 @@ lemma bill_tensor (y : Line p β) :
       pre Prod.fst (x.bill D ι a) + pre Prod.snd (y.bill D ι a) := by
   simp only [bill, tensor, Flight.push_tensor, Flight.ledger_tensor]
 
-lemma bill_many (x : σ → Line p α) :
-    (many x).bill D ι a = ∑ i, (x i).bill D ι a := by
-  simp only [bill, many, Flight.push_pi, Flight.ledger_pi]
-
 lemma bill_copies :
     (copies σ x).bill D ι a = repeatBy σ (x.bill D ι a) := by
   simp only [bill, copies, Flight.push_pack, Flight.ledger_pack, repeatBy_apply]

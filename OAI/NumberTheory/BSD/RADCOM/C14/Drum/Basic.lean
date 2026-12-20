@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
@@ -20,10 +21,6 @@ theorem extend_extend (A B) : (D.extend A).extend B = D.extend (A * B) := by
   refine Table.ext ?_ ?_ <;> funext i
   · simp only [Table.obj_right, mul_assoc]
   · simp only [Table.arr_right, Tensor.id_mul, mul_assoc]
-
-theorem extend_one : D.extend 1 = D := by
-  suffices D.Y.right 1 = D.Y by simp [extend, this]
-  refine Table.ext ?_ ?_ <;> funext i <;> simp [Tensor.id_one]
 
 section Extend
 variable [BackAPI] (X : W.C.Ob)

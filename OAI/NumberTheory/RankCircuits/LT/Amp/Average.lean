@@ -48,17 +48,11 @@ lemma Avg.mirror_eq (h : A.Avg K) : A.mirror = A := by
   intro x hx
   rw [← mirror_point x, ← mirror_mul,h.right x hx]
 
-lemma Avg.push_inv (h : A.Avg K) : A.push (·⁻¹) = A := by
-  have := h.star_eq; rwa [star_def,h.mirror_eq] at this
-
 lemma Avg.mul_of_left (h : A.Avg K) (e : ∀ x ∈ K, point x * B = B) :
     A * B = B := by rw [h.within.mul_of_point_mul e,h.mass,one_smul]
 
 lemma Avg.mul_of_right (h : A.Avg K) (e : ∀ x ∈ K, B * point x = B) :
     B * A = B := by rw [h.within.mul_of_mul_point e,h.mass,one_smul]
-
-lemma Avg.mul_eq_iff (h : A.Avg K) : A * B = B ↔ ∀ x ∈ K, point x * B = B :=
-  ⟨fun e x hx => by rw [← e, ← mul_assoc,h.left x hx], h.mul_of_left⟩
 
 lemma Avg.idem (h : A.Avg K) : A * A = A := h.mul_of_left h.left
 

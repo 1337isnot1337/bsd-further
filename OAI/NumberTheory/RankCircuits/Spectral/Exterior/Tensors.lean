@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
@@ -48,23 +49,14 @@ theorem pair_add_left : pair (v+w) x = pair v x + pair w x := by
 theorem pair_add_right : pair v (x+y) = pair v x + pair v y := by
   simp [pair, smul_add, Finset.sum_add_distrib]
 
-theorem pair_sub_left : pair (v-w) x = pair v x - pair w x := by
-  simp [pair, sub_smul, Finset.sum_sub_distrib]
-
 theorem pair_sub_right : pair v (x-y) = pair v x - pair v y := by
   simp [pair, smul_sub, Finset.sum_sub_distrib]
 
 theorem pair_smul_left (a : ℤ) : pair (a • v) x = a • pair v x := by
   simp [pair, mul_smul, Finset.smul_sum]
 
-theorem pair_smul_right (a : ℤ) : pair v (a • x) = a • pair v x := by
-  simp [pair, Finset.smul_sum, smul_comm _ a]
-
 theorem pair_tens : pair v (tens w t) = (v ⬝ᵥ w) • t := by
   simp [pair, dotProduct, tens, ← mul_smul, Finset.sum_smul]
-
-theorem map_pair {B : Type*} [AddCommGroup B] (f : A →+ B) :
-    f (pair v x) = pair v (f ∘ x) := by simp [pair]
 
 variable (D : Matrix ι ι ℤ)
 

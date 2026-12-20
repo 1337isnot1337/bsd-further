@@ -47,9 +47,6 @@ theorem compare_push : s.compare (s.push Y e he hi) = e :=
 theorem push_compare : (s.push Y e he hi).compare s = e.inv :=
   s.pr_ext (X := Y) (by wt) (by wt) fun i => (s.push Y e he hi).pr_compare s rfl i
 
-theorem push_pack (x : ι → C.El) : (s.push Y e he hi).pack x = e (s.pack x) := by
-  simpa only [compare_push] using (s.compare_pack (s.push Y e he hi) rfl x).symm
-
 theorem push_box (U : ι → C.Cut) : (s.push Y e he hi).box U = e.map (s.box U) := by
   simpa only [compare_push] using (s.map_compare_box (s.push Y e he hi) rfl U).symm
 

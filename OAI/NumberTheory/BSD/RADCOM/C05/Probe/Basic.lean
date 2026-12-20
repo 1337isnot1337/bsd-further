@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Defs
 
@@ -204,9 +205,6 @@ theorem drop_mono : Monotone P.drop := by
   rw [drop_eq, drop_eq]
   exact HMat.monotone_real (HMat.push_mono _ h)
 
-theorem drop_nonneg {A} (h : 0 ≤ A) : 0 ≤ P.drop A :=
-  (map_zero P.drop).symm.le.trans (P.drop_mono h)
-
 @[simp] theorem lift_le {X Y} : P.lift X ≤ P.lift Y ↔ X ≤ Y :=
   ⟨fun h => by simpa using P.drop_mono h, fun h => P.lift_mono h⟩
 
@@ -264,11 +262,6 @@ theorem pull_lift (S : Subst v w) (X : Form v) :
   apply HMat.ext
   rw [HMat.mat_pull, mat_lift, mat_lift, adj_frame, frame_mul_frame, frame_mul_frame]
   rfl
-
-theorem push_lift (S : Subst v w) (X : Form w) :
-    (Q.lift X).push (P.frame Q S.mat) = P.lift (S.push X) := by
-  rw [← HMat.pull_adj, adj_frame]
-  exact Q.pull_lift P S.transpose X
 
 /-- Read the resolvent identity blockwise after lifting. -/
 theorem lift_eq_mul_mul_iff (X A B C : Form v) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Base
@@ -199,13 +200,6 @@ theorem proj_strip :
 theorem proj_strip_inter (hm : MeasurableSet m) :
     F.proj B w (B.strip ∩ m) = F.proj B w m := by
   rwₒ [hF.proj_inter B w B.measurableSet_strip hm, hF.proj_strip B w, id_comp]
-
-theorem proj_congr (hm : MeasurableSet m) (hn : MeasurableSet n)
-    (h : ∀ z ∈ B.strip, z ∈ m ↔ z ∈ n) :
-    F.proj B w m = F.proj B w n := by
-  have : B.strip ∩ m = B.strip ∩ n := by
-    ext z; exact and_congr_right (h z)
-  rw [← hF.proj_strip_inter B w hm, ← hF.proj_strip_inter B w hn, this]
 
 end Base
 end PhaseRF

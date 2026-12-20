@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Saturation.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkOps
@@ -34,11 +35,6 @@ theorem link_mul (hX : r.Fixed X) (hY : r.Fixed Y) (h : r.Fixed (X * Y)) :
   change _ = X.id * Y.id ⊚ r.φ.split (UP.ob U (fun _ => X)) (UP.ob U (fun _ => Y))
   rw [r.split_eq hX hY]
   simp [← Ob.id_mul]
-
-theorem link_one (h : r.Fixed 1) : r.link h = 1 := by
-  refine Map.UPLink.ext rfl ?_
-  change _ = r.φ.unit
-  simp [r.unit, Ob.id_one]
 
 variable {r} {f : C.Arr}
 

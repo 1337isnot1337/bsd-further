@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Space
 
@@ -110,11 +111,6 @@ theorem mono_mem (p : Pole n) :
 
 theorem mono_zero : E.mono A (0 : Pole n) = E.sz A ^ n := by
   simp [mono]
-
-theorem mono_lift (p : Pole n) (h : n ≤ m) :
-    E.mono A (p.lift h) = E.mono A p * E.sz A ^ (m-n) := by
-  have he : m-p.val = (n-p.val)+(m-n) := by have := p.le; omega
-  rw [mono, mono, Pole.val_lift, he, pow_add, ← mul_assoc]
 
 variable {A}
 

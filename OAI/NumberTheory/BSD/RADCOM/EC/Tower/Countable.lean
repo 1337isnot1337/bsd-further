@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Width
 
@@ -72,9 +73,6 @@ instance (K : C → S) [∀ i, Countable (K i)] (c : ι → C) (d : κ → C) :
 
 lemma countable_allowed : {A : QMat ℕ ℕ | A.Allowed}.Countable :=
   Set.countable_coe_iff.mp (inferInstanceAs (Countable {A // Allowed A}))
-
-lemma countable_ray (a : Color) : {x : QRow ℕ | x.Ray a}.Countable :=
-  Set.countable_coe_iff.mp (inferInstanceAs (Countable {x // Ray x a}))
 
 end QMat
 

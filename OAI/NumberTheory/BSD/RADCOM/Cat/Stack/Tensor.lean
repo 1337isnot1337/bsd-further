@@ -263,9 +263,6 @@ theorem tensorLeft_mul (Y : C.Ob) :
 theorem tensorRight_one : s.tensorRight 1 = s := by
   refine ext_inc _ _ (funext fun i => ?_) ?_ (funext fun i => ?_) <;> simp [id_one]
 
-theorem tensorLeft_one : s.tensorLeft 1 = s := by
-  refine ext_inc _ _ (funext fun i => ?_) ?_ (funext fun i => ?_) <;> simp [id_one]
-
 theorem tensorLeft_tensorRight (Y : C.Ob) :
     (s.tensorLeft X).tensorRight Y = (s.tensorRight Y).tensorLeft X := by
   refine ext_inc _ _ (funext fun i => ?_) ?_ (funext fun i => ?_) <;> simp [mul_assoc]

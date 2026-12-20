@@ -37,11 +37,6 @@ lemma patch_neg (p : 0 ≤ h) (ha : A.Local S c) :
   rw [add_neg_cancel, W.patch_zero S p c ha.src ha.tgt ha.grade] at i
   chase only [i,W.patch_on S h c A,W.patch_on S h c (-A)]
 
-lemma patch_sub (p : 0 ≤ h) (ha : A.Local S c) (ha' : A'.Local S c) :
-    W.patch S h c (A-A') = W.patch S h c A - W.patch S h c A' := by
-  rw [sub_eq_add_neg, W.patch_add p ha ha'.neg, W.patch_neg p ha']
-  rfl
-
 lemma patch_eq_zero (p : 0 ≤ h) (ha : A.Local S (c-h)) :
     W.patch S h c A =
       ((W.place r).red h (W.lit.obj X)).zero

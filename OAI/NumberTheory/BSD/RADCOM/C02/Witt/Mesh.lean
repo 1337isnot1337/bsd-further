@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Base
@@ -129,10 +130,6 @@ lemma avg_mono {f g : Mesh p i → ℝ} (h : ∀ m, f m ≤ g m) :
     (fun _ _ => div_le_div_of_nonneg_right (h _) (sq_nonneg _))
 
 lemma avg_zero : avg (fun _ : Mesh p i => (0 : ℝ)) = 0 := by simp [avg]
-
-lemma avg_nonneg {f : Mesh p i → ℝ} (h : ∀ m, 0 ≤ f m) :
-    0 ≤ avg f :=
-  avg_zero (p := p) (i := i) ▸ avg_mono h
 
 lemma avg_add (f g : Mesh p i → ℝ) :
     avg (fun m => f m + g m) = avg f + avg g := by

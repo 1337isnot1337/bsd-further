@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Defs
@@ -67,10 +68,6 @@ theorem sum {ι : Type*} (s : Finset ι) {x : ι → ℝ} {f : ι → Ω → ℝ
   refine ⟨integrable_finsetSum s hi, ?_⟩
   rw [integral_finsetSum s hi, Finset.sum_mul]
   exact Finset.sum_congr rfl fun i hi => (h i hi).eq
-
-theorem of_integral (h : Integrable f Ω.μ) :
-    Spread Ω 1 (∫ ω, f ω ∂Ω.μ) f :=
-  ⟨h, mul_one _⟩
 
 theorem rescale (a : Spread Ω r x f) (h : 0 < r) (r' : ℝ) :
     Spread Ω r' x (fun ω => f ω / r * r') :=

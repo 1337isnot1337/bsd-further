@@ -41,9 +41,6 @@ theorem len_sub_comm (p : f.Par g) : len (f - g) = len (g - f) :=
 theorem len_add_le (f g : C.Arr) : len (f + g) ≤ len f + len g :=
   (len_mono (im_add_le ..)).trans (Cut.len_sup_le ..)
 
-theorem len_sub_le (f g : C.Arr) : len (f - g) ≤ len f + len g :=
-  (len_mono (im_sub_le ..)).trans (Cut.len_sup_le ..)
-
 theorem gap_graph (p : f.Par g) : gap f.graph g.graph = len (f - g) :=
   (Length.charge C).gap_graph p
 

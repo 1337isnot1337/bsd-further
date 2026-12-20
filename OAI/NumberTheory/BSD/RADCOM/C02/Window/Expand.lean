@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Cell
 import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -44,14 +45,6 @@ lemma map_expand (φ : V →ₗ[ℚ] W) (f : (ι → ℚ) →ₗ[ℚ] κ → ℚ
 lemma eval_expand (φ : V →ₗ[ℚ] ℚ) (f : (ι → ℚ) →ₗ[ℚ] κ → ℚ) (x : ι → V) (j : κ) :
     φ (expand V f x j) = f (fun i => φ (x i)) j := by
   rw [map_expand, expand_rat]
-
-lemma expand_smul (f : (ι → ℚ) →ₗ[ℚ] κ → ℚ) (c : ι → ℚ) (v : V) :
-    expand V f (fun i => c i • v) = fun j => f c j • v := by
-  let φ : ℚ →ₗ[ℚ] V := LinearMap.toSpanSingleton ℚ V v
-  funext j
-  have h := map_expand φ f c j
-  rw [expand_rat] at h
-  exact h.symm
 
 lemma expand_single [DecidableEq ι] (f : (ι → ℚ) →ₗ[ℚ] κ → ℚ) (i : ι) (v : V) (j : κ) :
     expand V f (Pi.single i v) j = f (Pi.single i 1) j • v := by

@@ -71,8 +71,6 @@ def linear (A : Amp X) : C(X,ℂ) →ₗ[ℂ] ℂ where
   map_add' f g := A.eval_add f.continuous g.continuous
   map_smul' c f := A.eval_left c f.continuous
 
-lemma linear_apply (A : Amp X) (f : C(X,ℂ)) : A.linear f = A f := rfl
-
 lemma Bound.representOn [CompactSpace Y] {p : Y → X}
     (h : A.Bound C (Set.range p)) (hp : Continuous p) :
     ∃ L : C(Y,ℂ) →L[ℂ] ℂ, ‖L‖ ≤ C ∧

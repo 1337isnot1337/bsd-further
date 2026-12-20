@@ -125,12 +125,6 @@ lemma stack_step (e : J ⊕ Unit ≃ I) :
   simp only [gate_arrayStep_inl, gate_arrayStep_inr, Sum.forall]
   exact and_congr_right fun _ => ⟨fun h => h (), fun h _ => h⟩
 
-lemma stack_mono : Monotone (X.stack I (A := A) (L := L)) := by
-  intro x y h
-  rw [stack_le]
-  intro i
-  exact (X.push_mono _ (h i)).trans ((X.stack_le I y).mp le_rfl i)
-
 lemma stack_sup (y : I → X A L) :
     X.stack I (fun i => x i ⊔ y i) = X.stack I x ⊔ X.stack I y := by
   apply eq_of_forall_ge_iff

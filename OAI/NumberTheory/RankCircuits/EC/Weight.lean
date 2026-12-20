@@ -50,11 +50,6 @@ lemma weight_sub (d e z t x) :
 lemma weight_relabel {z t} (h : pr z = pr t) (d x) :
     E.weight w d z x = E.weight w d t x := by rw [weight,weight,h]
 
-lemma weight_pull (m : ℤ) (d z x) :
-    E.weight w d z (m • x) = E.weight w (m^2*d) (m • z) x := by
-  simp only [weight,map_zsmul,(E.quad w).zsmul]
-  rw [polarN_swap,map_zsmul,polarN_swap]; push_cast; ring_nf
-
 lemma cost_psi (z x) :
     w.v (E.T.psi z x) / E.weight w 1 z x =
     Real.exp (E.logN w (pr z)) * E.delta w (pr x + pr z) := by

@@ -118,10 +118,6 @@ lemma drop_mat {A : IMat d e} (hA : A.Small T.K (u-r)) (hr : 0 ≤ r) (z : T.L d
     (T.mat A u r).map ((T.drop d w u).map z) = (T.mat A w r).map z := by
   rw [drop, T.mat_comp IMat.integral_one hA hr, IMat.one_mul]
 
-lemma drop_drop (hr : 0 ≤ r) (hu : r ≤ u) (z : T.L d w) :
-    (T.drop d u r).map ((T.drop d w u).map z) = (T.drop d w r).map z :=
-  T.mat_drop IMat.integral_one hr hu z
-
 lemma dig_add (hx : 0 ≤ x) (hy : 0 ≤ y) (hr : 0 ≤ r) (hu : r + DI.wt y ≤ u)
     (z : T.L d w) :
     (T.dig d (x+y) w r).map z = (T.dig d y u r).map ((T.dig d x w u).map z) := by

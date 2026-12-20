@@ -70,9 +70,6 @@ def points (E : Curve) (F : Type) [Field F] [E.Smooth F] :
 
 variable {F L : Type} [Field F] [Field L] [E.Smooth F]
 
-theorem points_eq (P : E.Point F) :
-    E.points F P = ofValue P.toProj := rfl
-
 theorem points_apply (P : E.Point F) {R : LR F} (o : pt F R) :
     E.points F P o = P.toProj.map (algebraMap F R) := rfl
 

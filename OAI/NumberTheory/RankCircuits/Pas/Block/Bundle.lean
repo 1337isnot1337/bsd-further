@@ -44,10 +44,6 @@ lemma bundle_comp [DecidableEq S] :
     bundle A = Matrix.comp _ _ _ _ _ (diagonal A) := by
   ext i j; by_cases h : i.1 = j.1 <;> simp [bundle_apply,h]
 
-lemma bundle_zero : bundle (fun _ : S => (0 : Matrix L L R)) = 0 := by
-  classical
-  ext; simp [bundle_apply]
-
 lemma bundle_diag [DecidableEq S] [DecidableEq L] (f : S → L → R) :
     bundle (fun s => diagonal (f s)) = diagonal (fun i => f i.1 i.2) := by
   rw [bundle_comp,comp_diagonal_diagonal]

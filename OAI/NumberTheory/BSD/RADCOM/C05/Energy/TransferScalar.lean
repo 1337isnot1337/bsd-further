@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Transfer
@@ -95,10 +96,6 @@ lemma H (t : ℝ) : e.H t = c * d.H t := by
       exact ⟨_, h.reg hx, h.score t hx⟩
   rw [Deg.H, hset, Real.sSup_smul_of_nonneg h.nonneg]
   rfl
-
-lemma opt_iff {t x} : e.Opt t (f x) ↔ d.Opt t x := by
-  rw [Opt, Opt, h.iff]
-  exact and_congr_right (fun hx => by rw [h.score t hx, h.H, mul_right_inj' h.pos.ne'])
 
 lemma good : e.Good ↔ d.Good := by
   constructor

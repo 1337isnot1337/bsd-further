@@ -49,10 +49,6 @@ lemma cost (ha : A.Good g) (hd : d.Over g) (hp : Pays d (entries A)) :
     L.d_line hd, i.pole_zero, Arr.len_im] at h
   linarith only [h]
 
-lemma cost_ker (ha : A.Good g) (hd : d.Over g) (hp : Pays d (entries A)) :
-    -W.deg (L.obj X) (L.map A).ker ≤ d.deg * len (L.map A) := by
-  linarith only [L.cost ha hd hp,(L.neutral ha.tgt).le (L.reg_im (ha.global hp))]
-
 lemma cost_im (ha : A.Good g) (hd : d.Over g) (hp : Pays d (entries A)) :
     -W.deg (L.obj Y) (L.map A).im ≤ d.deg * len (L.map A) := by
   linarith only [L.cost ha hd hp,(L.neutral ha.src).le (L.reg_ker (ha.global hp))]
@@ -94,9 +90,5 @@ lemma realizes (hx : Realizes g d x) : W.Isom 1 (L.line d) (L.map (num x)) := by
 lemma all_integral (L : W.Lit ⊤) (ha : A.Global ⊤) (hp : Pays d (entries A)) :
     W.Integral (L.obj X) (L.line d * L.obj Y) (L.map A) :=
   L.integral ha.toGood (by simp) hp
-
-lemma all_shift (L : W.Lit ⊤) (ha : A.Global ⊤) (hp : Pays (e-d) (entries A)) :
-    W.Integral (L.line d * L.obj X) (L.line e * L.obj Y) (L.map A) :=
-  L.integral_shift ha.toGood (by simp) (by simp) hp
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Lit

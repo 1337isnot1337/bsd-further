@@ -91,10 +91,6 @@ theorem map_dil (s : ℝ) (x : U.Flag) : F (dil s x) = dil s (F x) := by
   rw [h.function_eq]
   apply h.push.pushF_dil
 
-theorem map_clip (x : U.Flag) (a b : ℝ) : F (clip x a b) = clip (F x) a b := by
-  rw [h.function_eq]
-  apply h.push.pushF_clip
-
 theorem gap_map_le (x y : U.Flag) : gap (F x) (F y) ≤ c * gap x y := by
   rw [h.function_eq]
   apply h.push.gap_pushF_le
@@ -106,10 +102,6 @@ theorem d1_map_le (x y : U.Flag) : d1 (F x) (F y) ≤ c * d1 x y := by
 theorem dist_map_sq_le (x y : U.Flag) : dist (F x) (F y) ^ 2 ≤ c * dist x y ^ 2 := by
   rw [h.function_eq]
   apply h.push.dist_pushF_sq_le
-
-theorem lipschitz_map : LipschitzWith (Real.sqrt c).toNNReal F := by
-  rw [h.function_eq]
-  apply h.push.lipschitz_pushF
 
 theorem continuous_map : Continuous F := by
   rw [h.function_eq]
@@ -180,11 +172,6 @@ theorem gap_map (x y : U.Flag) :
     gap (F x) (F y) = c * gap x y := by
   rw [h.function_eq]
   apply h.embed.gap_pushF
-
-theorem call_map (x y : U.Flag) (s : ℝ) :
-    call (F x) (F y) s = c * call x y s := by
-  rw [h.function_eq]
-  apply h.embed.call_pushF
 
 theorem displ_map (x y : U.Flag) :
     displ (F x) (F y) = ENNReal.ofReal c • displ x y := by

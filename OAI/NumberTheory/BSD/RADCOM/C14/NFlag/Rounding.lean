@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Rounding
@@ -45,9 +46,6 @@ lemma cut_rnd (g : Levels) (x : C.NFlag) (t : ℝ) :
 lemma d₂_rnd (x : C.NFlag) (g : Levels) :
     x.d₂ (x.rnd g) = dist x.val (Rounding.rnd g x.val) := by
   rw [d₂, rnd, valAt_mk]
-
-lemma gauss_mean {v : ℝ≥0} (hl : x.law = gaussianReal 0 v) : x.mean = 0 :=
-  Rounding.gauss_len (x := x.val) hl
 
 lemma exists_rnd (h : 0 < x.host.rk) (hx : x.mean = 0) {ε : ℝ} (he : 0 < ε) :
     ∃ g : Levels, x.d₂ (x.rnd g) < ε := by

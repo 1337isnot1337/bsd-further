@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Sun
@@ -96,16 +97,6 @@ lemma cost_recovery (a : UL U o) :
   exact ⟨_, H, tendsto_order.mpr ⟨fun _ => H.cost_lower hg, fun _ h =>
     (k.and ((hr.comp hd).eventually_lt_const h)).mono fun _ hi =>
       hi.1.1.trans_lt hi.2⟩⟩
-
-lemma cost_lsc : LowerSemicontinuous (cost U o g) := by
-  intro a r hr
-  obtain ⟨s, hrs, hsa⟩ := exists_between hr
-  have haunt : a ∉ limSet (fun i => {x | g i x ≤ s}) :=
-    fun h => hsa.not_ge (cost_le_level hg h)
-  filter_upwards [(isClosed_limSet _).isOpen_compl.mem_nhds haunt] with b hb
-  obtain ⟨x, hx, h⟩ := cost_recovery hg b
-  refine hrs.trans_le (le_of_not_gt fun k => hb ⟨_, hx, ?_⟩)
-  exact (h.eventually_lt_const k).mono fun _ => le_of_lt
 
 end
 

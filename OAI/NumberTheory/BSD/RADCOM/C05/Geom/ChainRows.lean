@@ -129,11 +129,6 @@ theorem sum {A : Type*} [AddCommMonoid A] (f : d.ι → A) :
     ∑ u, f u = ∑ i, ∑ j, f (w.idx i j) :=
   (w.equiv.sum_comp f).symm.trans (Fintype.sum_sigma _)
 
-theorem sum_row {A : Type*} [AddCommMonoid A] (i) (f : d.ι → A) :
-    ∑ u with r.parent u = i, f u = ∑ j, f (w.idx i j) := by
-  rw [Finset.sum_filter, w.sum]
-  simp [w.parent]
-
 theorem mass (i j) : d.mass (w.idx i j) = (g i).mass j := by
   unfold FChain.mass
   rw [w.hi, w.lo, len_Icc, len_Icc, sub_sub_sub_cancel_right]
@@ -184,8 +179,6 @@ def layer (i j) : RIso (d.Layer (w.idx i j)) ((g i).Layer j) where
     (sub_sub_sub_cancel_right ..).trans
       (congrArg (fun z : L => len x.val - len z) (w.lo i j).symm)
 
-theorem layer_val (i j x) : (w.layer i j x).val.val = x.val := rfl
-
 /-- Reassociate the product of graded pieces. -/
 def split (U : d.Gr) : RProd (fun i => (g i).Gr) :=
   WProd.mk fun i => WProd.mk fun j => w.layer i j (U (w.idx i j))
@@ -203,8 +196,6 @@ theorem split_bijective : Function.Bijective w.split := by
     have h : V (w.idx i j) = (w.layer i j).symm (U i j) :=
       w.equiv.piCongrLeft_apply_apply d.Layer v ⟨i,j⟩
     exact (congrArg (w.layer i j) h).trans ((w.layer i j).apply_symm_apply _)
-
-theorem split_apply (U : d.Gr) (i j) : w.split U i j = w.layer i j (U (w.idx i j)) := rfl
 
 theorem len_split (U : d.Gr) : len (w.split U) = len U := by
   rw [RProd.len_eq, RProd.len_eq U, w.sum (fun j => len (U j))]

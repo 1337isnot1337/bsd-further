@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Dock
 public import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Append
@@ -148,8 +149,6 @@ theorem res_le {Z} (h : Z ∈ f.arc) : f.res Z ≤ 1 := by
   target := f.res (f.τ • 1)
   pos := f.res_pos f.τ_mem
   le := f.res_le f.τ_mem
-
-theorem emb_anc : f.d.e.pe.anc = (.inl : S.I ↪ S.I ⊕ D) := rfl
 
 theorem legal_after {Z} (h : Z ∈ f.arc) :
     f.d.Q.Legal (f.after Z (S.base (f.t • 1))) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.ImageRate
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Product
@@ -77,10 +78,6 @@ lemma Bound.rate_le_image (h : A.Bound a)
 /-- Kernel rate. -/
 def defect (A : Op F d K e) (N : Modulus) :=
   (label F d N).rate - (imageReg (A.endHom N)).rate
-
-lemma defect_nonneg (A : Op F d K e) (N : Modulus) : 0 ≤ A.defect N :=
-  sub_nonneg.mpr (rate_le_of_card (.of_forall fun i =>
-    Nat.card_le_card_of_surjective _ (A.endHom N i).rangeRestrict_surjective))
 
 lemma Bound.defect_le (h : A.Bound a)
     (hinj : ∀ᶠ i in limFilter, Injective (A i)) (N : Modulus) :

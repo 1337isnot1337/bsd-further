@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Reading
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Geometry
@@ -108,14 +109,8 @@ lemma frame_cols (p) : (k.frame p).Cols (marks p) :=
 lemma expand_width (h : D.Width (marks p)) : (k.expand p D).Width (marks p) :=
   h.allowed.pull_width (k.frame_allowed _) (k.frame_cols _)
 
-lemma expand_zero (p) : k.expand p 0 = 0 :=
-  zero_pull _
-
 lemma expand_add (p A C) : k.expand p (A+C) = k.expand p A + k.expand p C :=
   add_pull ..
-
-lemma expand_smul (p A) (r : ℚ) : k.expand p (r • A) = r • k.expand p A := by
-  simp only [← Rat.cast_smul_eq_qsmul ℝ, expand, smul_pull]
 
 lemma expand_mono (p) : Monotone (k.expand p) :=
   pull_mono _

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Arrivals
@@ -60,12 +61,6 @@ theorem insert_pull (l : Low s) (m : Move)
   have b := Bid.badge (z.sticker_poolMotion l m).badge
   refine ((C.bid l).mul b).eq (b.mul (D.bid l)) (fun _ _ _ => ?_)
   rw [dock_pull,g,base_congr e,y_congr e,dock_same _ _ _ _ e]
-
-theorem insert_eq (l : Low s)
-    (e : C.row = D.row) (g : C.gamma = D.gamma) :
-    C.insert s = D.insert s := by
-  refine (C.bid l).eq (D.bid l) (fun _ _ _ => ?_)
-  rw [g,base_congr e,y_congr e,dock_same _ _ _ _ e]
 
 variable [Rails] {l : Low s} {x : z.High.Pt} {y : (z.Pool s).Pt}
 

@@ -202,14 +202,6 @@ theorem exists_change [HMat.RegionTheory] (ha : L.shape.Valid false A)
     ∃ R, L.Same R ∧ R.width = A :=
   ⟨_, rewidth_cap ha hp⟩
 
-theorem exists_anchor (hf : L.shape.Point F) :
-    ∃ R, L.Same R ∧ R.anchor = F ∧ R.width = F.cost := by
-  let s : Shape k := ⟨F.cost, hf.face.isCost.nonneg, hf.face.valid_cost.width⟩
-  have h : L.shape.Same s := ⟨hf.rowLE, hf.face.valid_cost.rowLE⟩
-  have hc : s.Critical ∅ F s.I := Shape.critical_empty.mpr ⟨h.point.mp hf,rfl⟩
-  exact ⟨⟨_,_,_,_,.basic (h.pairing.mp L.pairing) hc (h.dim.ge.trans L.dim_le)⟩,
-    ⟨h,rfl,rfl⟩, rfl, rfl⟩
-
 @[simp] theorem shape_bare (s : Shape k) : (bare s).shape = s :=
   (pick_good .zero le_rfl).1
 

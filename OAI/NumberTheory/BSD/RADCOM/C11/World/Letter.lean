@@ -207,11 +207,5 @@ theorem Spectator.cyl_prepend [Zero U] (h : w.Spectator) (e : Unit ⊕ J ≃ I) 
       (w.chart p) (W.wordPrependBox e) :=
   Chart.Cyl.rebase (h.cyl e p hz) W.word_unary rfl rfl
 
-theorem Spectator.cyl_pair [Zero U] (h : w.Spectator) (e : Unit ⊕ Unit ≃ I) (p : I → U)
-    (hz : p (e (.inr ())) = 0) :
-    (w.letter (p (e (.inl ())))).Cyl (w.letter 0)
-      (w.chart p) (W.wordPairBox e) :=
-  Chart.Cyl.rebase (h.cyl e p (funext fun _ => hz)) W.word_unary W.word_unary rfl
-
 end C11.Words
 end OAI.NumberTheory.BSD.RADCOM

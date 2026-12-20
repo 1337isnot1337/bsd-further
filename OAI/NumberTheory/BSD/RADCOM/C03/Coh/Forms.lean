@@ -234,11 +234,6 @@ theorem meet_mono (x : W.Below A C) (y : W.Below B D) :
     W.Below (W.meet A B) (W.meet C D) :=
   (h.meet_left.trans x).meet (h.meet_right.trans y)
 
-theorem join_mono (x : W.Below A C) (y : W.Below B D) :
-    W.Below (W.join A B) (W.join C D) :=
-  have k := x.comm.symm.trans (h.trans y.comm)
-  (x.trans k.join_left).join (y.trans k.join_right)
-
 end Comm
 
 /-! ## Forms in a common ambient form -/
@@ -349,10 +344,6 @@ theorem pole_right (h : W.Comm B C) :
   rw [Arr.id_comp r.on.tgt, add_comm] at le
   exact le
 
-theorem pole_change (h : W.Comm A C) (k : W.Comm B D) :
-    W.pole C D f ≤ W.pole A B f + W.formGap C A + W.formGap B D :=
-  ((r.change_left h).pole_right k).trans (add_le_add (r.pole_left h) le_rfl)
-
 end Rational
 
 namespace Comm
@@ -368,9 +359,6 @@ theorem reg_iff : W.Reg A X ↔ W.Reg B X :=
 
 theorem visible_iff : W.Visible A X ↔ W.Visible B X :=
   h.meet_left.visible_iff.symm.trans h.meet_right.visible_iff
-
-theorem rational_iff (k : W.Comm C D) : W.Rational A C f ↔ W.Rational B D f :=
-  ⟨fun r => r.change h k, fun r => r.change h.symm k.symm⟩
 
 variable (x : W.Reg A X)
 include x
