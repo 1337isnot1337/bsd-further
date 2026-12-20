@@ -34,6 +34,8 @@ git grep -F 'import OAI.NumberTheory.BSD.RADCOM.C15.SmallPolynomial' -- OAI
 
 For a larger change, [the verification notes](STATUS.md#reproduction) list focused checks, the full build and the independent comparator. A focused check is enough to open a PR. Say which commands passed, which failed and what you couldn't run. If you found a failure, include your commit, the command and the first error.
 
+The Style check runs Mathlib's text-based linters on every module. It flags trailing whitespace, a space before a semicolon, Windows line endings and characters outside Mathlib's unicode allowlist. To run it locally, use `scripts/lint-style.sh`. Add `--fix` to apply the automatic fixes. If a new symbol is intentional, copy the error into [`scripts/nolints-style.txt`](scripts/nolints-style.txt) in the format used there.
+
 ## What makes a useful reduction?
 
 Explain the step that became unnecessary. For example, [starting induction on a line](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean) let us remove a separate construction of a plane. A clearer proof can be worthwhile even when no files disappear.

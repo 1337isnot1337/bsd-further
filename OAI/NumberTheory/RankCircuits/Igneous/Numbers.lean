@@ -94,7 +94,7 @@ theorem log_gap_lt {x y : ℝˢ} (hx : 0 < x) (hy : 0 < y)
 /-- Ē(i) = exp(U ^ (i+1)). Later sizes grow on the deck-depth base. -/
 def expU (i : ℕ) : ℝˢ := hexp (U ^ (i+1))
 
-/-- Ġ(i) = exp(J ^ (i+1)). -/
+/-- `expJ i = exp(J ^ (i+1))`. -/
 def expJ (i : ℕ) : ℝˢ := hexp (J ^ (i+1))
 
 private theorem rising (x : ℝˢ) (p : 0 < x) (b : 1 ≺ x) (i : ℕ) :
