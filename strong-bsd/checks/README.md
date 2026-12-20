@@ -315,6 +315,25 @@ For the two primitive derivative means use the same libraries as for the quartic
 
 The partial means lie in the intervals $`(15,16)`$ and $`(21,22)`$. The programs check finite arithmetic and bounds. They do not check the Gross–Zagier input or the Selmer theorems.
 
+### The supersingular graph and the height bounds
+
+Run from this directory with Python 3.10 or later and a C++17 compiler. Keep assertions enabled. For example, in Bash use
+
+```bash
+(
+  set -e
+  build=$(mktemp -d)
+  trap 'rm -f "$build/dyadic-linear" && rmdir "$build"' EXIT
+  g++ -std=c++17 -O3 -Wall -Wextra -Wpedantic \
+    -fsanitize=undefined -fno-sanitize-recover=all \
+    dyadic-linear.cc -o "$build/dyadic-linear"
+  python3 -B dyadic-graph.py "$build/dyadic-linear"
+  python3 -B dyadic-uniform.py
+)
+```
+
+The [graph calculation](../notes/dyadic-graph.md) should finish with `remaining {}`. Integers after the helper path restrict the test to selected primes in its table. The helper searches for a cyclic vector with a fixed seed and verifies the recurrence and its degree. The Python script checks all the original Hecke rows, the stopping criterion and the extra reductions at 11, 17 and 19. The final program verifies the numerical bounds in the [height argument](../notes/dyadic-uniform.md) with rational arithmetic. The [specialization and mixing arguments](../notes/dyadic-nonvanishing.md) and the [height lower bounds](../notes/dyadic-minimum.md) also require mathematical inputs beyond these checks.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.
