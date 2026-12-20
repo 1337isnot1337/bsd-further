@@ -8,8 +8,8 @@ public import OAI.NumberTheory.RankCircuits.HX.Object
 
 `X.Sub` for `X : C.Obj`. Membership notation as for zones:
 `x ∈ₕ U` expands to `U.contains x`, so annotate the RHS if needed.
-`U ≤ V` is pulled back from `C.Zone X.wire` along `zone`; equivalently,
-inclusion on elements at top precision (`Obj.Sub.le_iff`).
+`U ≤ V` means inclusion on elements at every precision. Checking top
+precision alone suffices (`Obj.Sub.le_iff`).
 -/
 
 @[expose] public section
@@ -83,29 +83,41 @@ theorem sub_mem (U : X.Sub) (hx : x ∈ₕ U) (hy : y ∈ₕ U) : x - y ∈ₕ U
   · intro hp; exact view_mem.mp ((h (X.view p (U.hi hp))).mp (view_mem.mpr hp))
   · intro hp; exact view_mem.mp ((h (X.view p (V.hi hp))).mpr (view_mem.mpr hp))
 
-/-- Order, lattice operations, and modularity are pulled back from `C.Zone X.wire` along `zone`. -/
-instance : LE X.Sub := ⟨fun U V => U.zone ≤ V.zone⟩
-instance : LT X.Sub := ⟨fun U V => U.zone < V.zone⟩
+-- Keep inclusion on elements so that callers can apply a containment proof to a member.
+instance : LE X.Sub := ⟨fun U V => ∀ ⦃s⦄ ⦃x : X.El s⦄, x ∈ₕ U → x ∈ₕ V⟩
+instance : LT X.Sub := ⟨fun U V => U ≤ V ∧ ¬ V ≤ U⟩
 instance : Bot X.Sub := ⟨⟨X.den, le_rfl, X.le⟩⟩
 instance : Top X.Sub := ⟨⟨X.num, X.le, le_rfl⟩⟩
 instance : Min X.Sub := ⟨fun U V => ⟨_, le_inf U.lo V.lo, inf_le_left.trans U.hi⟩⟩
 instance : Max X.Sub := ⟨fun U V => ⟨_, U.lo.trans le_sup_left, sup_le U.hi V.hi⟩⟩
 
-@[simp] theorem zone_le : U.zone ≤ V.zone ↔ U ≤ V := .rfl
+private theorem zone_leAt_iff : U.zone ⊆[s] V.zone ↔ ∀ ⦃x : X.El s⦄, x ∈ₕ U → x ∈ₕ V := by
+  simp only [Zone.leAt_iff, forall_view, view_mem]
+  exact ⟨fun h p _ hp => h hp, fun h p hp => h p (U.hi hp) hp⟩
+
+@[simp] theorem zone_le : U.zone ≤ V.zone ↔ U ≤ V :=
+  forall_congr' fun s => zone_leAt_iff (s := s) (U := U) (V := V)
+
 @[simp] theorem zone_bot : (⊥ : X.Sub).zone = X.den := rfl
 @[simp] theorem zone_top : (⊤ : X.Sub).zone = X.num := rfl
 @[simp] theorem zone_inf (U V : X.Sub) : (U ⊓ V).zone = U.zone ⊓ V.zone := rfl
 @[simp] theorem zone_sup (U V : X.Sub) : (U ⊔ V).zone = U.zone ⊔ V.zone := rfl
 
 instance : Lattice X.Sub :=
-  zone_injective.lattice zone .rfl .rfl (fun _ _ => rfl) (fun _ _ => rfl)
+  zone_injective.lattice zone zone_le
+    (by
+      intro A B
+      rw [lt_iff_le_not_ge, zone_le, zone_le]
+      exact Iff.rfl)
+    (fun _ _ => rfl) (fun _ _ => rfl)
 
 instance : BoundedOrder X.Sub where
-  bot_le U := U.lo
-  le_top U := U.hi
+  bot_le U := zone_le.mp U.lo
+  le_top U := zone_le.mp U.hi
 
 instance : IsModularLattice X.Sub where
-  sup_inf_le_assoc_of_le {_ V _} h := sup_inf_le_assoc_of_le V.zone (zone_le.mpr h)
+  sup_inf_le_assoc_of_le {_ V _} h :=
+    zone_le.mp (sup_inf_le_assoc_of_le V.zone (zone_le.mpr h))
 
 @[simp] theorem mem_bot : x ∈ₕ (⊥ : X.Sub) ↔ x = 0 := by
   induction x using El.ind; simp
@@ -132,24 +144,22 @@ instance : IsModularLattice X.Sub where
 @[legal] theorem legal_inf : Legal (fun (X : C.Obj) (U V : X.Sub) => U ⊓ V) := by legal
 @[legal] theorem legal_sup : Legal (fun (X : C.Obj) (U V : X.Sub) => U ⊔ V) := by legal
 
-instance : ObsOrder X.Sub G where
-  holds s U V := U.zone ⊆[s] V.zone
-  holdsTop _ _ := leAt_top
-  spec s _ _ h := ObsOrder.spec s h
-  transitive s _ _ _ h g := ObsOrder.transitive s h g
-
-theorem leAt_zone : U.zone ⊆[s] V.zone ↔ U ⊆[s] V := .rfl
-
-theorem leAt_iff : U ⊆[s] V ↔ ∀ ⦃x : X.El s⦄, x ∈ₕ U → x ∈ₕ V := by
-  simp only [← leAt_zone, Zone.leAt_iff, forall_view, view_mem]
-  exact ⟨fun h p _ hp => h hp, fun h p hp => h p (U.hi hp) hp⟩
-
 theorem le_iff : U ≤ V ↔ ∀ ⦃x : X.El ⊤⦄, x ∈ₕ U → x ∈ₕ V := by
-  rw [← leAt_top, leAt_iff]
+  rw [← zone_le, ← leAt_top, zone_leAt_iff]
 
-theorem eqAt_iff : U ≡[s] V ↔ ∀ x : X.El s, x ∈ₕ U ↔ x ∈ₕ V := by
-  rw [EqAt, leAt_iff, leAt_iff]
-  exact ⟨fun ⟨h, g⟩ x => ⟨@h x, @g x⟩, fun h => ⟨fun _ => (h _).mp, fun _ => (h _).mpr⟩⟩
+instance : ObsOrder X.Sub G where
+  holds s U V := ∀ ⦃x : X.El s⦄, x ∈ₕ U → x ∈ₕ V
+  holdsTop _ _ := le_iff.symm
+  spec _ _ _ h := fun _ hx => h hx
+  transitive _ _ _ _ h g := fun _ hx => g (h hx)
+
+theorem leAt_zone : U.zone ⊆[s] V.zone ↔ U ⊆[s] V := zone_leAt_iff
+
+theorem leAt_iff : U ⊆[s] V ↔ ∀ ⦃x : X.El s⦄, x ∈ₕ U → x ∈ₕ V := .rfl
+
+theorem eqAt_iff : U ≡[s] V ↔ ∀ x : X.El s, x ∈ₕ U ↔ x ∈ₕ V :=
+  ⟨fun h _ => ⟨fun hx => h.1 hx, fun hx => h.2 hx⟩,
+    fun h => ⟨fun x => (h x).mp, fun x => (h x).mpr⟩⟩
 
 theorem eqAt_mem (h : U ≡[s] V) : x ∈ₕ U ↔ x ∈ₕ V := eqAt_iff.mp h x
 
@@ -173,10 +183,10 @@ theorem leAt_iff_vanish : U ⊆[s] V ↔ s.Vanish (U.leak V) := by
   rw [← leak_zone, Zone.leak_eq_zero, zone_le]
 
 theorem dim_mono (h : U ≤ V) : U.dim ≤ V.dim :=
-  sub_le_sub_right (Zone.dim_mono h) _
+  sub_le_sub_right (Zone.dim_mono (zone_le.mpr h)) _
 
 theorem eq_of_le_of_dim_ge (h : U ≤ V) (d : V.dim ≤ U.dim) : U = V :=
-  zone_injective (Zone.eq_of_le_of_dim_ge h ((sub_le_sub_iff_right _).mp d))
+  zone_injective (Zone.eq_of_le_of_dim_ge (zone_le.mpr h) ((sub_le_sub_iff_right _).mp d))
 
 theorem leak_nonneg (U V : X.Sub) : 0 ≤ U.leak V :=
   leak_zone U V ▸ Zone.leak_nonneg U.zone V.zone
