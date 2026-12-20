@@ -28,6 +28,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Translation invariance from scores, 9c1f4ba6 | 14,243 | 1,978,152 | 75,707,191 | 110,816 (5.30%) |
 | Common coefficient bound, d8d514cc | 14,243 | 1,978,121 | 75,705,817 | 110,847 (5.31%) |
 | Induction from a line, 12c50e92 | 14,243 | 1,978,122 | 75,706,038 | 110,846 (5.31%) |
+| Single-price volume law, 0b6d7c98 | 14,241 | 1,977,825 | 75,693,673 | 111,143 (5.32%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -72,6 +73,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * Only translation invariance is needed from the nonarchimedean law. It follows by applying the score identity at each price. This drops the separate strip bound and 31 modules. Lean checked the new derivation and the revised interfaces together with the generator imports. The remaining volume implementation and its users still need a replay.
 * The complex and nonarchimedean coefficient estimates now share a finite Fourier argument. Lean checked the common theorem and both specializations with warnings treated as errors. The checks reported only the three standard axioms. The two complete caller files have yet to be replayed.
 * The box construction needs only positive dimension. Lowering the induction threshold lets the proof take a line as its base case. This revision still obtains the line by restricting a plane. Lean checked the induction and restriction with the actual price definitions and a simplified model of the scale hypotheses.
+* The only law used for these volume estimates is a point mass. Evaluation at that price eliminates the bounded-function and continuity arguments. Lean checked the interfaces and selected volume identities. Several inequality checks used the underlying price bounds as hypotheses.
 
 ## Reproduction
 
