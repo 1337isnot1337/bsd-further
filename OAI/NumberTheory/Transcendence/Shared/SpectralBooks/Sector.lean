@@ -73,10 +73,9 @@ def sectorDomain (D : Set ℝ) : Set (ℝ × ℝ) :=
   {p | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ∈ D}
 
 private theorem sectorRatio_mem {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
-    v / (u+v) ∈ Icc 0 1 := by
-  rcases eq_or_lt_of_le (add_nonneg hu hv) with h | h
-  · simp [← h]
-  exact ⟨div_nonneg hv h.le, (div_le_one h).mpr (by linarith)⟩
+    v / (u+v) ∈ Icc 0 1 :=
+  ⟨div_nonneg hv (add_nonneg hu hv),
+    div_le_one_of_le₀ (le_add_of_nonneg_left hu) (add_nonneg hu hv)⟩
 
 /-- The manuscript's sector map. At the origin the parameter `0/0` is zero. -/
 noncomputable def sectorMap (g : IsGeodesic X) (a b : ℝ → X) (p : ℝ × ℝ) : X :=
