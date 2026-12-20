@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Body.Pair
 public import OAI.NumberTheory.EllipticRank.Oscillator.Body.Poles
-public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
 
 @[expose] public section
 noncomputable section

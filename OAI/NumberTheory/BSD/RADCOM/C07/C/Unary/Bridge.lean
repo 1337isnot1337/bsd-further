@@ -11,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagNeutral
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Replace
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Transfer
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
 
 /-!

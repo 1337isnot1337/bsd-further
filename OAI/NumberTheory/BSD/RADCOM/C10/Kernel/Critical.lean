@@ -3,9 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Loss
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Pivot
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
-import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Functor
-import OAI.NumberTheory.BSD.RADCOM.C10.Actual.PinProducts
-import OAI.NumberTheory.BSD.RADCOM.C10.Actual.TrayProducts
 
 @[expose] public noncomputable section
 set_option autoImplicit false

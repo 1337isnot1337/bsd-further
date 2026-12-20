@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Square.HPrime
 public import OAI.NumberTheory.RankCircuits.NSA.Extrema
-public import OAI.NumberTheory.RankCircuits.NSA.RTrop
 public import OAI.NumberTheory.RankCircuits.Lens.Local
 
 @[expose] public section

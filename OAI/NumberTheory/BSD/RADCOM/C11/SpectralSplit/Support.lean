@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIOpt
-public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Calls
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
 
 /-!

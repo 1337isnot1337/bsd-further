@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Tail
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.LawMap
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.MapTotal
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Wt
 
 /-!
 # Joint slot targets, eval and restriction identities

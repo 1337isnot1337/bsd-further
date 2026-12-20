@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Mix.EnergySpec
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Mix.EnergyAlgebra
 import OAI.NumberTheory.BSD.RADCOM.Mix.Width
-import OAI.NumberTheory.BSD.RADCOM.Mix.Variation
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.CohAffine
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedDet
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cover

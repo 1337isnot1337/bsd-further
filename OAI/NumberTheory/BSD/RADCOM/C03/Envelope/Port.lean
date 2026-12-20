@@ -3,11 +3,9 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalReflection
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Build
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
-import OAI.NumberTheory.BSD.RADCOM.Cat.SubMap
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 
 /-!

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Affine
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
-import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Period
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank

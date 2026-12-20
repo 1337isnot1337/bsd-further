@@ -1,7 +1,6 @@
 module
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Sorted
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Optimizer
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Objective
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Selectors
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Pressure
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic

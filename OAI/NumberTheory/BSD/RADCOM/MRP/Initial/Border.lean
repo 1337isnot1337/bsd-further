@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.PairCaps
 import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Basic
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldBasic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 
 /-!
 # Border geometry of the initial plot

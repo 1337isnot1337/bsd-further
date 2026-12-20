@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Sight
-public import OAI.NumberTheory.EllipticRank.Rebase.Reed
 
 @[expose] public section
 noncomputable section

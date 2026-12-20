@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Spectator
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Outer
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Bridge
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 
 /-!
 # Unary rotation

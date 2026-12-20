@@ -2,8 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C15.PrimeTest
 public import OAI.NumberTheory.BSD.RADCOM.C15.Found
 import OAI.NumberTheory.BSD.RADCOM.C15.ExcludedPrime
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 
 /-!
 # Ranging for rational labels

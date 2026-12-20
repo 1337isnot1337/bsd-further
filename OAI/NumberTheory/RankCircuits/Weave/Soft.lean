@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Chart
-public import OAI.NumberTheory.RankCircuits.Flags.Via
 public import OAI.NumberTheory.RankCircuits.Lens.Eye
 
 @[expose] public section

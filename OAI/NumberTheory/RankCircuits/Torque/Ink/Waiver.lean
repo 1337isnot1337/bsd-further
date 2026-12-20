@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Pair
-public import OAI.NumberTheory.RankCircuits.Rich.Mask
 
 public import OAI.NumberTheory.RankCircuits.Torque.Ink.Potential
 

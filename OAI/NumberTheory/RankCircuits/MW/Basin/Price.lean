@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.MW.Basin.Basic
 public import OAI.NumberTheory.RankCircuits.MW.Stage.Coach
 public import OAI.NumberTheory.RankCircuits.MW.Tango.Market
-import OAI.NumberTheory.RankCircuits.Flags.Via
 
 @[expose] public section
 noncomputable section

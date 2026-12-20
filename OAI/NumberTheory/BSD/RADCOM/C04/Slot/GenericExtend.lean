@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.LawMap
 
 /-!
 # Generic morphism extension

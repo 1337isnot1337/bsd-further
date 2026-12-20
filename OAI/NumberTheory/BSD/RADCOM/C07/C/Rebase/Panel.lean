@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Coupon
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
-import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.C07.B.LegalAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Rank

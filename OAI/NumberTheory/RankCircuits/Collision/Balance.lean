@@ -5,7 +5,6 @@ public import OAI.NumberTheory.RankCircuits.Collision.Profiles
 public import OAI.NumberTheory.RankCircuits.Collision.Hush
 public import OAI.NumberTheory.RankCircuits.VF.Dawn
 public import OAI.NumberTheory.RankCircuits.Torque.Stairs.Cold
-import OAI.NumberTheory.RankCircuits.XTrop.Residue
 
 @[expose] public section
 noncomputable section

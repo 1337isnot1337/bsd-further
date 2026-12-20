@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Spectrum
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Output
-public import OAI.NumberTheory.BSD.RADCOM.ST.QScalar
 
 @[expose] public section
 noncomputable section

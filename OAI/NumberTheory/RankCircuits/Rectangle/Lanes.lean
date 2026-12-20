@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: station trial signatures. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Boot
-public import OAI.NumberTheory.RankCircuits.Rectangle.Manifest
 
 @[expose] public section
 noncomputable section

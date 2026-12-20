@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Cylinder
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Tail
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 noncomputable section
 

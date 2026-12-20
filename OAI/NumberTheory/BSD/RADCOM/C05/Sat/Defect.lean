@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Line
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Pullback.Basic
 import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 

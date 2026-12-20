@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Row
-public import OAI.NumberTheory.HeckeWeil.Flats.Press.Facts
 
 /-! Reordering the lane-space by an additive equivalence.
 

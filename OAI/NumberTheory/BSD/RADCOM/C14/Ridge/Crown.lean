@@ -1,7 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Escarp.Tag
-import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Length
-import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 
 /-! Coherence of the sum flag (crown) of a ridge. -/
 

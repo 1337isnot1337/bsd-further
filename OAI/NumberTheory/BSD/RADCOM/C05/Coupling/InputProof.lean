@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cover
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.WidthAPI
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.BridgeAPI
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.LitAssociated
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Lin
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain

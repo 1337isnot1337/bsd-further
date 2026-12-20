@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.HMap
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Strong
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Objective
 
 /-!

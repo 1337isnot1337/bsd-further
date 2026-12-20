@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Stage
 public import OAI.NumberTheory.EllipticRank.XTR.Metric
-public import OAI.NumberTheory.RankCircuits.Tally.NSA
 public import OAI.NumberTheory.RankCircuits.NSA.RAvg
 public import OAI.NumberTheory.RankCircuits.XTrop.Residue
 

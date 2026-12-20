@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Tagged
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Rotation
 public import OAI.NumberTheory.BSD.RADCOM.ST.Full
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
-public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Bridge
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.N
 
 public section

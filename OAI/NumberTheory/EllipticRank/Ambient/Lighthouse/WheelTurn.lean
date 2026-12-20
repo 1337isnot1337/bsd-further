@@ -2,8 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Lighthouse.Coriolis
 public import OAI.NumberTheory.EllipticRank.Ambient.Radio.SpectrumKey
-public import OAI.NumberTheory.EllipticRank.Ambient.Blues.StageRight
-public import OAI.NumberTheory.EllipticRank.Ambient.Offers.Headliner
 public import OAI.NumberTheory.RankCircuits.Frost.Twist
 
 @[expose] public section

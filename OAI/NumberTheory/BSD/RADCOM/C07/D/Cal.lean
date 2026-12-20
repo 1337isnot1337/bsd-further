@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalLaw
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Exact
 import OAI.NumberTheory.BSD.RADCOM.C07.D.QuadPair
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cap
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Erase
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Width
 

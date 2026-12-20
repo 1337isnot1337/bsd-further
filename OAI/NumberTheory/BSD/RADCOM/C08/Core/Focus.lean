@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Bill
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Early
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation

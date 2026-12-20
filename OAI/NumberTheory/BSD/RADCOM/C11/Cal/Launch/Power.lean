@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.PowerData
 public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Defs
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Univ
 
 -- Word grid array actions reindex as powers.

@@ -1,7 +1,6 @@
 module
 -- OAI.NumberTheory.EllipticRank changes: station; sharp width; commutation for struts.
 public import OAI.NumberTheory.RankCircuits.Glaze.Wire
-public import OAI.NumberTheory.RankCircuits.HX.Iso
 
 @[expose] public section
 noncomputable section

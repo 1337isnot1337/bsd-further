@@ -1,8 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.PDClosure
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Word
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Syn.Palette
 import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Syn.Compose
 import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Syn.Tests

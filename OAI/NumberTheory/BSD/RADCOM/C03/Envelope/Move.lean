@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Realization
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.RegPP
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.StrictBuilder
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
 

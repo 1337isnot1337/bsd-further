@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Tuple
-public import OAI.NumberTheory.RankCircuits.Rich.Optimization
 
 @[expose] public section
 noncomputable section

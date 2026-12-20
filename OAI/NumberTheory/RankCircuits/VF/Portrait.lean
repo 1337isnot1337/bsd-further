@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.VF.Post
 public import OAI.NumberTheory.RankCircuits.VF.Profile
 public import OAI.NumberTheory.RankCircuits.SQ.Canvas
-public import OAI.NumberTheory.RankCircuits.SQ.Project
 
 @[expose] public section
 noncomputable section

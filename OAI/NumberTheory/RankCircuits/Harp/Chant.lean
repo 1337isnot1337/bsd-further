@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Gentle
 public import OAI.NumberTheory.RankCircuits.Harp.Noise
-import OAI.NumberTheory.RankCircuits.NSA.IPredSum
 
 @[expose] public section
 noncomputable section

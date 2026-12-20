@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
-import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Reduction
 
 /-!
 # Gear proof: moving phases to the renewed family

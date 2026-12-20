@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Print
 public import OAI.NumberTheory.EllipticRank.Rebase.ThroughImage
-public import OAI.NumberTheory.EllipticRank.Rebase.Spread
 public import OAI.NumberTheory.EllipticRank.Down.Fluency
 
 @[expose] public section

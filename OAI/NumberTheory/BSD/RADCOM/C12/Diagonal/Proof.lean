@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Diary
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 

@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Label.SheetDefs
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Tail
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Stable
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 
 /-!
 # Frequency label

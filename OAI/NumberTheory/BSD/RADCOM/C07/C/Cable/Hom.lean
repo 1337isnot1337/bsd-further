@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Check
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 

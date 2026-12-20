@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
 
 /-!
 # Basics: rank, degree, torsion and bundles

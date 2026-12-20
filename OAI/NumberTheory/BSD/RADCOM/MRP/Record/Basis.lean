@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Ride
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Transport
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 
 /-!

@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Beam
-public import OAI.NumberTheory.EllipticRank.Housing.Pin
 
 @[expose] public section
 noncomputable section

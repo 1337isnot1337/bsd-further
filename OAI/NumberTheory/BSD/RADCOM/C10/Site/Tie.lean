@@ -5,11 +5,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.BoxAPI
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Root
 public import OAI.NumberTheory.BSD.RADCOM.C10.PinSum.Word
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
-public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ranks
 import OAI.NumberTheory.BSD.RADCOM.C10.Letter.Cylinder
-import OAI.NumberTheory.BSD.RADCOM.C10.PinSum.Weighs
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
-import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Interchange
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 
 /-!

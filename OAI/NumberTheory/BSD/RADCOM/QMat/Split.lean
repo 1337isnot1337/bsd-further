@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Cast
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Analysis
-public import OAI.NumberTheory.BSD.RADCOM.ST.QScalar
 
 /-!
 # Real coordinates on quaternionic probe columns

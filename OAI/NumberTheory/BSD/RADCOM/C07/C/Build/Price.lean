@@ -4,25 +4,20 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalLaw
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Width
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Charge
-import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Hom
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Submodule
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Product
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Vertical
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Rectangle
-import OAI.NumberTheory.BSD.RADCOM.C07.E.Intensity
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cap
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Local
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 /-!
 # Ports from calibration

@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Table
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.PushesGets
 import OAI.NumberTheory.HeckeWeil.T.Comparison
-import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 
 /-!
 # Deck estimates

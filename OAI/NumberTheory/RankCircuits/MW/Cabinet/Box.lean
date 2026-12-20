@@ -2,11 +2,9 @@
 module
 public import OAI.NumberTheory.RankCircuits.Archive.Record
 
-public import OAI.NumberTheory.RankCircuits.Rectangle.Port
 public import OAI.NumberTheory.RankCircuits.Grid.KArray
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vertical
 public import OAI.NumberTheory.RankCircuits.Spectral.Spectrum
-public import OAI.NumberTheory.RankCircuits.Archive.Field
 
 @[expose] public section
 noncomputable section

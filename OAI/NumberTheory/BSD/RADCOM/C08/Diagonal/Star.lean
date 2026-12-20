@@ -9,9 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Comparison
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Net
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Exhaust
-import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.Pressure.CapMap
 import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorRect

@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Duo.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Split
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
 
 /-!
 # Splitting cones

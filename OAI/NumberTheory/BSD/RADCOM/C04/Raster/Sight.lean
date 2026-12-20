@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Stencil
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Residual
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
-import OAI.NumberTheory.BSD.RADCOM.C04.First.Pull
 
 /-!
 # Query profiles through residual hatches

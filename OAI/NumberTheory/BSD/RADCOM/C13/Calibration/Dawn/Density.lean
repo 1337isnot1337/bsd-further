@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Basic
-import OAI.NumberTheory.BSD.RADCOM.C07.E.BoxProfile
 import OAI.NumberTheory.BSD.RADCOM.C07.A.FracCone
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cap
 

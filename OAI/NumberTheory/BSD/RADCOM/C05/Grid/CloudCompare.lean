@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Deficit
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Std
-public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Pass
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Input
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.PositiveScore

@@ -1,7 +1,6 @@
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Bourse.Roll
-public import OAI.NumberTheory.RankCircuits.Mac.Contracts
 
 @[expose] public section
 noncomputable section

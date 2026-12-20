@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Game
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTopology
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
 
 /-!
 # Closing splitting

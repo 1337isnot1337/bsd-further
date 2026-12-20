@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomAPI
 import OAI.NumberTheory.BSD.RADCOM.C10.Collage.Canvas
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Zone
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Geometry
-import OAI.NumberTheory.BSD.RADCOM.C10.PinSum.Weighs
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Unspool
 
 /-!

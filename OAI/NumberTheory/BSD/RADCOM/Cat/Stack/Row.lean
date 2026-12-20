@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsLength
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Functors
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.MapTotal
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Sigma
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Plus
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 
 /-!

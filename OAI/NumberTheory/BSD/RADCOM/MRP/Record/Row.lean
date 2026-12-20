@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Price
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Short
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.ArrSub
 
 /-!

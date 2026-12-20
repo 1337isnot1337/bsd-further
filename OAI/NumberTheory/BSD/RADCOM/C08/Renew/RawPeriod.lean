@@ -3,7 +3,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawTwo
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
-import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Subdivision
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Period
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic

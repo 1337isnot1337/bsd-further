@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Link
 import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Row
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ops
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 /-!
 # Ultraevaluations

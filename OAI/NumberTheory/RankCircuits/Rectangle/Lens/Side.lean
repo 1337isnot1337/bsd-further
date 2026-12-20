@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Dock.Cabin
-public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Double
 
 @[expose] public section
 noncomputable section

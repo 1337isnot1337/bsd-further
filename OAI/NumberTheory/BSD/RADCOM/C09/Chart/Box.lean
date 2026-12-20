@@ -3,9 +3,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Slice
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import Mathlib.Tactic.LinearCombination
 
 @[expose] public section

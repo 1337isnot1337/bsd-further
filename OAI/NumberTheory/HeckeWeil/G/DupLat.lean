@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.HeckeWeil.G.DupCat
 public import OAI.NumberTheory.HeckeWeil.G.DupReflection
-public import OAI.NumberTheory.HeckeWeil.G.Latitude
 
 @[expose] public section
 noncomputable section

@@ -2,8 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Routing
 public import OAI.NumberTheory.RankCircuits.Square.Curve
-public import OAI.NumberTheory.RankCircuits.Rectangle.SectionPage
-public import OAI.NumberTheory.RankCircuits.Rectangle.TrayPage
 
 @[expose] public section
 noncomputable section

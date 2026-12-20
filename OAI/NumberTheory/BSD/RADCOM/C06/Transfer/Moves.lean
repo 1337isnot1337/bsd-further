@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Map
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Diag
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Functors
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Natural
 
 /-!
 # Functor compatibility on rank ultrapowers

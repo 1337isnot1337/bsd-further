@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Flat
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.LinearDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.RepsDefs
-public import OAI.NumberTheory.BSD.RADCOM.KB
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.LimitHere
 import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Linear
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear

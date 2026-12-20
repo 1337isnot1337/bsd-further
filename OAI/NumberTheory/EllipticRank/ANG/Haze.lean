@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Chart
 public import OAI.NumberTheory.RankCircuits.DeskTheory.API
-public import OAI.NumberTheory.EllipticRank.Apex.Wind.Sector
 
 @[expose] public section
 

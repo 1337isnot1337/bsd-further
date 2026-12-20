@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.PairZip
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Amp
 import OAI.NumberTheory.BSD.RADCOM.MRP.PackAPI
-import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Tensor
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Site
 
 /-!

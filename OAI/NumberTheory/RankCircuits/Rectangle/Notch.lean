@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Boot
 public import OAI.NumberTheory.RankCircuits.Rectangle.SlotOrder
-public import OAI.NumberTheory.RankCircuits.Rectangle.Guards
 
 @[expose] public section
 noncomputable section

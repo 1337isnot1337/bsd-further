@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Algebra
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Seed
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
 

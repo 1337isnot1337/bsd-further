@@ -4,8 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Conjugate
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.UnaryAPI
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Linear
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
-import OAI.NumberTheory.BSD.RADCOM.Cat.Box
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
 
 public section

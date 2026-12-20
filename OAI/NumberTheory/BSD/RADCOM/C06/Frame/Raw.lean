@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Defs
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.DiagPart
-public import OAI.NumberTheory.BSD.RADCOM.ST.QScalar
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.SF

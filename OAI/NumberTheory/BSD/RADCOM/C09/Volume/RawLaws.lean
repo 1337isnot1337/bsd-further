@@ -2,9 +2,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Wing
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Zip
-public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.CostProfile
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Cells
-public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Exhaust
 
 /-!
 # Actual to effective width comparisons

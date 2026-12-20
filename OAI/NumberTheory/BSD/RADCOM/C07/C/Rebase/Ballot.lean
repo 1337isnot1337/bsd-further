@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Knit
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalReflection
-import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Generic
 
 /-!
 # Voting to rebase one axis of a vertical pen

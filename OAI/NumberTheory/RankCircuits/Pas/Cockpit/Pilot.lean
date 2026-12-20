@@ -1,8 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Port
-public import OAI.NumberTheory.RankCircuits.Rectangle.HotPage
-public import OAI.NumberTheory.RankCircuits.HX.Iso
 
 @[expose] public section
 noncomputable section

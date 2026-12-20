@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.ResTest
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.TestOps
-import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 
 /-!
 # Grid pencil: midpoint convexity of restriction test lengths

@@ -1,11 +1,9 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Focus
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.MapDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Law
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 import OAI.NumberTheory.BSD.RADCOM.C10.Collage.Table
-import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Basic
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ranks
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Pens

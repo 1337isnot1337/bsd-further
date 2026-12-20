@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Collision.Unison
 public import OAI.NumberTheory.RankCircuits.Collision.Glint
-import OAI.NumberTheory.RankCircuits.Por.Lift
 
 @[expose] public section
 noncomputable section

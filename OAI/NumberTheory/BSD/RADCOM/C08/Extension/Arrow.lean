@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Domain
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.HereComp
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # Arrows on lifts

@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Coin
 public import OAI.NumberTheory.EllipticRank.LEX.Print
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Flight
 
 /-! Cashout at a mounting. -/
 

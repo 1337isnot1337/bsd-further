@@ -5,8 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Strong
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Objective
 import OAI.NumberTheory.BSD.RADCOM.Hub.Spect.Map

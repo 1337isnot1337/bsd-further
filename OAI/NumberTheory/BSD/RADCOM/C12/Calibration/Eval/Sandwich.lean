@@ -1,11 +1,8 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Eventual
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Koszul
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 

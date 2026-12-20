@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Const
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 
 /-!
 # Strip tests sandwich paired cones

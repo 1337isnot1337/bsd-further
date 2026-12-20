@@ -3,13 +3,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Rich
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Transport
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensors
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsLength
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.End
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.UPLinkTen
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Basic
 
 /-!
 # Word grid construction

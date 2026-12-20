@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.HX.Splice
-public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
 
 @[expose] public section
 noncomputable section

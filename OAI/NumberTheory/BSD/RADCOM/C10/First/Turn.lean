@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Cost
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
 
 /-!
 # Rotor secants at a stage

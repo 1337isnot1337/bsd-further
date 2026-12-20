@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Luster
-public import OAI.NumberTheory.RankCircuits.Ramp.Echo
 public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Replay
 
 @[expose] public section

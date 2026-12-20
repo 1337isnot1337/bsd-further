@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Rounds
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 /-!
 # Subruns

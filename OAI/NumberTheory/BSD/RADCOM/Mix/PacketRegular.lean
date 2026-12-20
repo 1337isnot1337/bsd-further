@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Mix.PacketLength
 import OAI.NumberTheory.BSD.RADCOM.Mix.Variation
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.ShiftSat
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
 
 /-!

@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Pressure
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.BlockAlgebra
 
 /-!

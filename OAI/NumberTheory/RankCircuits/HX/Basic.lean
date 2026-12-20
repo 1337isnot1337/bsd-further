@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Wire
-public import OAI.NumberTheory.RankCircuits.HX.Obs
 public import Mathlib.Algebra.Group.Subgroup.Map
 
 @[expose] public section

@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Listener
 public import OAI.NumberTheory.EllipticRank.Inv.API.Mix
-public import OAI.NumberTheory.EllipticRank.Inv.API.Reindex
 
 @[expose] public section
 noncomputable section

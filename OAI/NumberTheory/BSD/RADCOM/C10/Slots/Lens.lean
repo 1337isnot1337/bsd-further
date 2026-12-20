@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Collage
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Realize
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Bare
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Reached
-public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Star
 
 /-!
 # Deterministic lens

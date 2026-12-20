@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Tilt
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Via
-public import OAI.NumberTheory.ShaFiniteness.Flags.Levels
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.LinkFlag

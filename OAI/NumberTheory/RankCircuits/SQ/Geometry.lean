@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Cash.Field
 public import OAI.NumberTheory.RankCircuits.SQ.Setup
-public import OAI.NumberTheory.RankCircuits.NSA.RSumMore
 
 @[expose] public section
 noncomputable section

@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Unload
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.CohDefs
 import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Cal
 
 /-!

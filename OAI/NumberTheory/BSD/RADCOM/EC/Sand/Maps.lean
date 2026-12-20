@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Entries
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Lin
-public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.OverX
 
 /-!
 # Integral matrices on boxes and arcs

@@ -3,7 +3,6 @@ public import OAI.NumberTheory.EllipticRank.Rebase.Sections
 public import OAI.NumberTheory.EllipticRank.Rebase.ThroughPre
 public import OAI.NumberTheory.EllipticRank.Rebase.Many
 public import OAI.NumberTheory.EllipticRank.Rebase.Shrink
-public import OAI.NumberTheory.EllipticRank.Rebase.Reed
 
 @[expose] public section
 noncomputable section

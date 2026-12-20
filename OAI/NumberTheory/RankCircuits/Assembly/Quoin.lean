@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Down.Swell
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Texture
-public import OAI.NumberTheory.RankCircuits.NSA.Slow
 public import OAI.NumberTheory.RankCircuits.Assembly.NearFlag
 
 noncomputable section

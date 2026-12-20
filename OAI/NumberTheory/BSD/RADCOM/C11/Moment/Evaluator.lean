@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Ribbon
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordOps
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Sec
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Law
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.GroupCols
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Incidence
 

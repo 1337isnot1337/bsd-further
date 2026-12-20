@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C03.Cyl.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 
 /-!
 # Cylinders, saturation and degree

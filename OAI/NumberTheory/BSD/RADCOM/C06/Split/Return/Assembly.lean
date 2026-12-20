@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Defs
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Return.BuildMirror
 import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Spans
 import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.API
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 import OAI.NumberTheory.BSD.RADCOM.Hub.Spect.Slicing
 
 noncomputable section

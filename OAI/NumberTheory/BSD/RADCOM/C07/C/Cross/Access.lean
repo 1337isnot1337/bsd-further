@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Wire
-import OAI.NumberTheory.BSD.RADCOM.Cat.Factor
 
 /-!
 # Access preorder

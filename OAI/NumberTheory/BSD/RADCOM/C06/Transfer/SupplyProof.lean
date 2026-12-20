@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateBasic
 import OAI.NumberTheory.BSD.RADCOM.C06.PP.Palette
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Linear
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.ActionLength
-import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.TowerBasic
 
 /-!
 # Obtaining the strict synthetic category

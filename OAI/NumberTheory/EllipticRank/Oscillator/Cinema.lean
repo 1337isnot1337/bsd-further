@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Skywalk
 public import OAI.NumberTheory.RankCircuits.Lantern.Consortium
-public import OAI.NumberTheory.RankCircuits.NSA.Step
 
 @[expose] public section
 noncomputable section

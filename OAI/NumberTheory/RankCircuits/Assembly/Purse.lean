@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Dance
 public import OAI.NumberTheory.RankCircuits.Assembly.Invoice
-public import OAI.NumberTheory.RankCircuits.SQ.Eng.Board
 
 noncomputable section
 

@@ -5,7 +5,6 @@ public import OAI.NumberTheory.RankCircuits.SQ.HPRows
 public import OAI.NumberTheory.RankCircuits.HX.DimPi
 public import OAI.NumberTheory.RankCircuits.Square.WC
 public import OAI.NumberTheory.RankCircuits.Tally.Val
-public import OAI.NumberTheory.RankCircuits.NSA.RSumMore
 
 @[expose] public section
 noncomputable section

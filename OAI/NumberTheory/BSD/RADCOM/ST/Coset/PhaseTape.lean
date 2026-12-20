@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Tape
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 
 /-!
 # Bridge to tape laws

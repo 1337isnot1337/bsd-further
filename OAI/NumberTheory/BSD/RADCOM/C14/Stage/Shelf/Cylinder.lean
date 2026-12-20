@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.TenCut
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 public import OAI.NumberTheory.BSD.RADCOM.Rank.FMeet
 
 /-! # Meets of cylinders in finite tensors -/

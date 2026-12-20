@@ -5,10 +5,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Affine
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Degree
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Frame
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.LawCut
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 
 /-!
 # Balanced cuts

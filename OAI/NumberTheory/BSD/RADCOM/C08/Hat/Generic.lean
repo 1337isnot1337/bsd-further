@@ -10,10 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Slot.FlowOps
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductTopology
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 /-!
 # The hat via width limits

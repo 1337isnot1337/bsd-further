@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Endpoint
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackSign
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import Mathlib.Tactic.LinearCombination

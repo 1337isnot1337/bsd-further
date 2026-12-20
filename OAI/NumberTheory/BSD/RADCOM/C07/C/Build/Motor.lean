@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Scale
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Variation.Integration
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Eval
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
 
 /-!

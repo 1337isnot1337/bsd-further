@@ -3,8 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.LimitService
 import OAI.NumberTheory.BSD.RADCOM.C11.Pad.ShadowPair
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 
 /-!
 # Passing shadowing through a limit

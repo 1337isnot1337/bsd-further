@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.HeckeWeil.T.Extract.Ultra
-public import OAI.NumberTheory.HeckeWeil.T.Core.Continuous
 
 /-!
 # A fair minor obeys the pricing rules

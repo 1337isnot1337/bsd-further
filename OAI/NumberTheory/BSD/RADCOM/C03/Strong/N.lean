@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralTensor
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NarrowTargetLinear
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Ext
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 

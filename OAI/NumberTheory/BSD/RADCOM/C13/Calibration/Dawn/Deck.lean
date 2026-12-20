@@ -2,14 +2,12 @@ module
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.TensR
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps
 import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Vertical
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
 
 /-!
 # Slot spectator isomorphism, with deck translation

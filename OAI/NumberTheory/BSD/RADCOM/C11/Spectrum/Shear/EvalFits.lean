@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Good
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Twist
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Naturality
-import OAI.NumberTheory.BSD.RADCOM.C11.Fam.EvalExact
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
 

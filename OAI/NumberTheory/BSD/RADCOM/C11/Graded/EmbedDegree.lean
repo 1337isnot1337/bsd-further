@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Embed
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Degree
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Grade
-public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.ChainAPI
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Charges
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Push
 

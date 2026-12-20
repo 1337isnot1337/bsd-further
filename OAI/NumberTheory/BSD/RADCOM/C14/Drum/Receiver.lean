@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Gate
 import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Compact
-public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Drum

@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Signals
-public import OAI.NumberTheory.RankCircuits.NSA.Present
 public import Mathlib.GroupTheory.QuotientGroup.Defs
 
 @[expose] public section

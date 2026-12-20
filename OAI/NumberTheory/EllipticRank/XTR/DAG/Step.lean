@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Whole
-public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
 public import OAI.NumberTheory.RankCircuits.NSA.Step
 
 @[expose] public section

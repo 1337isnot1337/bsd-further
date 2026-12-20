@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Inv.Quote.Convex
 public import OAI.NumberTheory.EllipticRank.Inv.Quote.Expect
 public import OAI.NumberTheory.EllipticRank.Inv.API.Clamp
 public import OAI.NumberTheory.EllipticRank.Inv.Game.Play
-public import OAI.NumberTheory.EllipticRank.Inv.API.Sums
 
 @[expose] public section
 noncomputable section

@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Box
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Plot
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Bars
-public import OAI.NumberTheory.RankCircuits.HX.BarDepth
 
 @[expose] public section
 noncomputable section

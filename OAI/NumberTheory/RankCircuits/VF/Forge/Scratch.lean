@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Spin
-public import OAI.NumberTheory.RankCircuits.NSA.Step
 
 @[expose] public section
 noncomputable section

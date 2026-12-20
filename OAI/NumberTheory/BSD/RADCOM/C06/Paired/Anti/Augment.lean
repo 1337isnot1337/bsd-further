@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Extend
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Defs
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Exact
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
 

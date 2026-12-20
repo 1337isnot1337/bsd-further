@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohDefs
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Bins
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv

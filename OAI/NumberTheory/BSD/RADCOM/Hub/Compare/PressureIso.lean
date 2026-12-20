@@ -2,8 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 
 /-!
 # Pressure invariance under bundle isomorphisms

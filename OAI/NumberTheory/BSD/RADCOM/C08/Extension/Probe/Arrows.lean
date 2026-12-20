@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Output
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.SatMono
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.MapAdd
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic

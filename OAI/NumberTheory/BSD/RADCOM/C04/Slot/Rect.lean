@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Scene
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Bin
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
 
 /-!
 # Rectangles in the scene

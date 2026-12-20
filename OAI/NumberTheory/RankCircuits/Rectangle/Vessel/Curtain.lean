@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Engine.Prune
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Carry
-public import OAI.NumberTheory.RankCircuits.Rectangle.HotPage
 
 @[expose] public section
 noncomputable section

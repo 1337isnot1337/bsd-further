@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Install.Casting
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Curtain
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Wide
-public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Hold
 
 @[expose] public section
 noncomputable section

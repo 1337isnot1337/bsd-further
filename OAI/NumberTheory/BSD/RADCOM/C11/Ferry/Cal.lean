@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Product
 public import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Cylinder
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Base
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
 
 /-!

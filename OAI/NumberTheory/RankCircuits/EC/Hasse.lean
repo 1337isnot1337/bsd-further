@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.EC.Count
-public import OAI.NumberTheory.RankCircuits.EC.Extend
 
 /-!
 # Hasse bound and Frobenius characteristic polynomial

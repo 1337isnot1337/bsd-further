@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Label
-public import OAI.NumberTheory.RankCircuits.NSA.IPredSum
 
 @[expose] public section
 noncomputable section

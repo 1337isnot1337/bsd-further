@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Spout
-public import OAI.NumberTheory.EllipticRank.Rebase.Spread
 
 @[expose] public section
 noncomputable section

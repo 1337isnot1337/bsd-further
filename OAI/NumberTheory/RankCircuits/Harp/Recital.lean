@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Harp.Register
 public import OAI.NumberTheory.RankCircuits.Harp.Fall
 public import OAI.NumberTheory.RankCircuits.Harp.PaysRow
-public import OAI.NumberTheory.RankCircuits.Flags.Drop
 
 @[expose] public section
 noncomputable section

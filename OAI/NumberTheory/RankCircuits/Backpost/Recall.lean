@@ -2,8 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Eval
 public import OAI.NumberTheory.RankCircuits.Rectangle.Port
-public import OAI.NumberTheory.RankCircuits.Rectangle.Eval
-public import OAI.NumberTheory.RankCircuits.HX.Leak
 
 @[expose] public section
 noncomputable section

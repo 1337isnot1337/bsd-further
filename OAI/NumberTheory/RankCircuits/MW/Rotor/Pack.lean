@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.MW.Rotor.Flight
-public import OAI.NumberTheory.RankCircuits.EC.Paint
 
 @[expose] public section
 noncomputable section

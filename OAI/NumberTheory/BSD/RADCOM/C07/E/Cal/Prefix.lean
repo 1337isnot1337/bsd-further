@@ -15,7 +15,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
 import OAI.NumberTheory.BSD.RADCOM.C07.B.LegalAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.LawMap
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductTopology
 
 public section

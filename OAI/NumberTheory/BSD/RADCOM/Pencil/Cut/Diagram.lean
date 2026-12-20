@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Koszul
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Box
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 
 /-!

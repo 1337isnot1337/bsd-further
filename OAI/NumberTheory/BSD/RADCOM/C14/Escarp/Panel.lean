@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Escarp.Tag
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Billing
-import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Basic
 
 /-!
 # Telescoping on age panels

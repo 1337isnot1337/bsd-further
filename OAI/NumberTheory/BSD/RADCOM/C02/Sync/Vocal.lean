@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Sky
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Song
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Passage
-import OAI.NumberTheory.HeckeWeil.AR.Charge
 
 /-!
 # Vocal rooms, as singers; representation in a sky

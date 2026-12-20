@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.SAM.Fourier
-public import OAI.NumberTheory.RankCircuits.NSA.RSumMore
 
 @[expose] public section
 noncomputable section

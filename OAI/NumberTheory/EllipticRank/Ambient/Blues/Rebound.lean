@@ -1,8 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Blues.Wash
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Readout
-public import OAI.NumberTheory.RankCircuits.Flow.Rank
-import OAI.NumberTheory.RankCircuits.DeskTheory.Current
 
 @[expose] public section
 noncomputable section

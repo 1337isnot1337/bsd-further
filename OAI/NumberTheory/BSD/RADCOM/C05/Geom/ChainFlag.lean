@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Central
-public import OAI.NumberTheory.ShaFiniteness.Flags.Spread
 import OAI.NumberTheory.ShaFiniteness.Flags.LevelsLaw
 
 /-!

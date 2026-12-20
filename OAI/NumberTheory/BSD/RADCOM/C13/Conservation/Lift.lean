@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.C13.MixedProduct
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.ProductDefs
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BoxSubmodel
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 

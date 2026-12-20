@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdDefs
 public import OAI.NumberTheory.BSD.RADCOM.C13.AmpDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
-public import OAI.NumberTheory.BSD.RADCOM.ST.QScalar
 
 @[expose] public section
 noncomputable section

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Flux.Request
 public import OAI.NumberTheory.EllipticRank.XTR.Sector
 public import OAI.NumberTheory.RankCircuits.NSA.StrongSat
-public import OAI.NumberTheory.RankCircuits.NSA.Extrema
 
 @[expose] public section
 noncomputable section

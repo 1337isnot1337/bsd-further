@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Flags.Leakage
 public import OAI.NumberTheory.RankCircuits.HX.DimPi
 public import OAI.NumberTheory.RankCircuits.NSA.Step
-public import OAI.NumberTheory.RankCircuits.Tally.NSA
 
 @[expose] public section
 noncomputable section

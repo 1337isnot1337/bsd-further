@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Freeze.Bill
 public import OAI.NumberTheory.RankCircuits.Archive.Lane
 public import OAI.NumberTheory.RankCircuits.Grid.KArray3
-public import OAI.NumberTheory.RankCircuits.Rectangle.Manifest
 
 @[expose] public section
 noncomputable section

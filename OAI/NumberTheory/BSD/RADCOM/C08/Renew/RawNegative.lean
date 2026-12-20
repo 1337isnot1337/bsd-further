@@ -4,9 +4,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawTwo
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.ShiftSat
-import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Sharp
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
 
 /-!
 # Put estimate on hatted intervals

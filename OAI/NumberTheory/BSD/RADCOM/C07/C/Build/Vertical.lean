@@ -1,14 +1,12 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Shuttle
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Vertical
-public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Flat
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Width
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Submodule
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
 

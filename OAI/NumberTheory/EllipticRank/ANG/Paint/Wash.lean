@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.ANG.Paint.Cells
 public import OAI.NumberTheory.EllipticRank.ANG.Shade
 public import OAI.NumberTheory.RankCircuits.W.Tag
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.World
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Core
 
 @[expose] public section
 

@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Cloud
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Presentation
-import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 
 /-!

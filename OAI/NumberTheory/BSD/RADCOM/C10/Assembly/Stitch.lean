@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
-import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Interchange
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 
 /-!

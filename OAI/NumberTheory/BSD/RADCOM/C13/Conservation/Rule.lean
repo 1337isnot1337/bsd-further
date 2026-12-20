@@ -1,15 +1,11 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.RuleDefs
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Slope
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Row
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Basic
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedRank
 
 /-!

@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.SheetSig
 import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Core
 import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Move
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.Tight
-import OAI.NumberTheory.BSD.RADCOM.C11.Graded.ColAmp
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.C11

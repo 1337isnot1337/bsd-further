@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Lift.FixedLaw
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.LinkCone
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 import OAI.NumberTheory.HeckeWeil.Information.Law
 
 /-!

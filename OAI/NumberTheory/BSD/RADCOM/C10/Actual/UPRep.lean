@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Rectangle
-public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Extras
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Ten
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
 import Mathlib.Data.Fintype.Option

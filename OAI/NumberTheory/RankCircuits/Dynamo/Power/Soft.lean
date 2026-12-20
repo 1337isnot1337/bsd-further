@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Tariff
 public import OAI.NumberTheory.RankCircuits.Flags.MeanValue
-public import OAI.NumberTheory.RankCircuits.Rich.Plots
 
 @[expose] public section
 noncomputable section

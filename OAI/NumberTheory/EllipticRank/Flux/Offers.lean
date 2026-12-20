@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Flux.Offer
 public import OAI.NumberTheory.EllipticRank.Flux.Invoice
-public import OAI.NumberTheory.RankCircuits.NSA.RSumMore
 
 @[expose] public section
 noncomputable section

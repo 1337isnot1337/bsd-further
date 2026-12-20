@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Eval
-public import OAI.NumberTheory.RankCircuits.Lens.Cell
 public import OAI.NumberTheory.RankCircuits.NSA.CapMesh
 
 @[expose] public section

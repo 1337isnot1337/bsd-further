@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Prepared
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Turn
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
-public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Bridge
 public import OAI.NumberTheory.BSD.RADCOM.ST.Trace
 
 /-!

@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Canvas
-public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Shape
 
 /-!
 # Trials as triples

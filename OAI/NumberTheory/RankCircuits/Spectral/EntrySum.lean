@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Entry
-public import OAI.NumberTheory.RankCircuits.HX.SumHom
 public import OAI.NumberTheory.RankCircuits.NSA.IPredSum
 
 @[expose] public section

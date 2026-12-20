@@ -6,8 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Sum
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Good
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.BudgetLocal
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Part
-public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Reduction
-public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Shift
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.PatchOps
 
 /-!

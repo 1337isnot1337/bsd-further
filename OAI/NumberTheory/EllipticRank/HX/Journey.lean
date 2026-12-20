@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.HX.Advance
 public import OAI.NumberTheory.EllipticRank.HX.Tel
-public import OAI.NumberTheory.RankCircuits.HX.Leak
 public import OAI.NumberTheory.RankCircuits.NSA.Step
 
 @[expose] public section

@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Flags.Hinge
-public import OAI.NumberTheory.RankCircuits.NSA.RTrop
 
 /-!
 The drop in a hinge across cone translation is paid by the drop in distance.

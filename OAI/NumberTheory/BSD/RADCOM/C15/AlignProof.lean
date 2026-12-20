@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.LitMult.PencilEval
 import OAI.NumberTheory.BSD.RADCOM.LitMult.AlignmentTests
 import OAI.NumberTheory.BSD.RADCOM.Mix.Killing
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
-import OAI.NumberTheory.BSD.RADCOM.Cat.Image
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
 

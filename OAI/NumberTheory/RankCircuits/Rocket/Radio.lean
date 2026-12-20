@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Rocket.Bare
 public import OAI.NumberTheory.RankCircuits.Rocket.Receiver
 public import OAI.NumberTheory.RankCircuits.Harp.Sound
-public import OAI.NumberTheory.RankCircuits.Glaze.Chain
 
 @[expose] public section
 noncomputable section

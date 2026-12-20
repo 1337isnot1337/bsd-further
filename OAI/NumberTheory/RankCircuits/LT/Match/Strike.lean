@@ -3,7 +3,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Match.Setup
 public import OAI.NumberTheory.RankCircuits.LT.Match.Shot
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Law
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Law
-import OAI.NumberTheory.RankCircuits.LT.Amp.Restrict
 import OAI.NumberTheory.RankCircuits.LT.Base.Product
 
 /-! Compare traces with escape and matched middle factors. -/

@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.RR
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Division
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Higher
-public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Sections
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathBlocks
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathMaps
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathDivisor

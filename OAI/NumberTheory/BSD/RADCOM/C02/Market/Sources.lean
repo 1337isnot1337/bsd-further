@@ -3,10 +3,8 @@ public import OAI.NumberTheory.RankCircuits.Prism
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Supply
 public import OAI.NumberTheory.RankCircuits.WAPI
 import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Payload
-import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Cut
 import OAI.NumberTheory.RankCircuits.Sharp.Gates
 import OAI.NumberTheory.RankCircuits.Sharp.Payload.Complete
-import OAI.NumberTheory.RankCircuits.Sharp.Payload.Supply
 import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Rebate
 import OAI.NumberTheory.RankCircuits.W.Layers
 import OAI.NumberTheory.RankCircuits.Analytic.Step

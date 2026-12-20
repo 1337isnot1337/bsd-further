@@ -2,10 +2,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Cloth.Clear
 public import OAI.NumberTheory.BSD.RADCOM.C09.Cloth.Recolor
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralTensor
-public import OAI.NumberTheory.BSD.RADCOM.C03.Core
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalReflection
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Tag
 
 @[expose] public noncomputable section
 

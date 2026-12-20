@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Layer
 public import OAI.NumberTheory.ShaFiniteness.Flags.Lives
-public import OAI.NumberTheory.ShaFiniteness.Flags.Sub
 
 /-!
 # Concatenation, an isometric inverse to grading on aligned flags

@@ -3,9 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Horizontal
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 
 /-!

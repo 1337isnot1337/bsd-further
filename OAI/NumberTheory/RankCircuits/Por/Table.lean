@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.VF.Output
 public import OAI.NumberTheory.RankCircuits.Echo.Trim
 public import OAI.NumberTheory.RankCircuits.Assembly.BarSlot
 public import OAI.NumberTheory.RankCircuits.Assembly.Vane
-public import OAI.NumberTheory.RankCircuits.Square.STA.Section
 
 @[expose] public section
 noncomputable section

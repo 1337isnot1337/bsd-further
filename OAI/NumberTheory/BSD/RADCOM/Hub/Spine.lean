@@ -21,7 +21,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
 public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Service
 
-import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tower
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.DiagHere
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Scaled

@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Passage
-public import OAI.NumberTheory.RankCircuits.SQ.Correction.Wheel
 public import OAI.NumberTheory.RankCircuits.Lens.HMass
 
 @[expose] public section

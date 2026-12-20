@@ -1,9 +1,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Clash
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.GazeVal
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.ClashUpper
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Part
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.FocusProof

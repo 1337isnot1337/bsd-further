@@ -1,11 +1,9 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Run
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Parent
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Lift
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 
 /-!
 # Lifting a cone through the cube and its conservation

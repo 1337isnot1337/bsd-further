@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Point
 public import OAI.NumberTheory.EllipticRank.Engine.Pack
-public import OAI.NumberTheory.RankCircuits.NSA.Select
 
 @[expose] public section
 noncomputable section

@@ -1,9 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Semi
 
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
-import OAI.NumberTheory.BSD.RADCOM.HMat.Cross
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 
 /-! # Change of curve, special rays -/
 

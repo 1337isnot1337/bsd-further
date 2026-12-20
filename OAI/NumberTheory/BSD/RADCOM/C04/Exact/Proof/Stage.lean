@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Tests
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.SharpCut
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Box
 
 /-!

@@ -9,8 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Exact
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
 
 /-!
 # Detection for horizontal packets

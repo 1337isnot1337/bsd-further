@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Local.FrobSector
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.GalCongr
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Erase
-import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
 
 /-!
 # Crossing assembly

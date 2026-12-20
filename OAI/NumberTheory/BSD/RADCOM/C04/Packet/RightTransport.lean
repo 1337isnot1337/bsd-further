@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Map
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Basic
-import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Linear
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.ActionLength
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals

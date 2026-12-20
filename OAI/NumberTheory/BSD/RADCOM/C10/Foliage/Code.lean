@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.ExitRank
 public import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Passive
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM

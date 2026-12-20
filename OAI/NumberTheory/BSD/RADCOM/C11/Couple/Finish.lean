@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Sections
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordMake
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Binary
-import OAI.NumberTheory.BSD.RADCOM.C11.World.Letter
 
 /-!
 # Finishing OpStep from word families and primitive unary matching

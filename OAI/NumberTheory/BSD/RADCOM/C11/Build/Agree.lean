@@ -5,8 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Recovery
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.FlatAmp
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.ScalarLimit
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.UltraPD
 
 /-!
 # Agreement at horizontal limit

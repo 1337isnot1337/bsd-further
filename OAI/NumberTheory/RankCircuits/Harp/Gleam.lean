@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Fare
-public import OAI.NumberTheory.RankCircuits.Rectangle.Manifest
 
 @[expose] public section
 noncomputable section

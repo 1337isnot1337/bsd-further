@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.ST.Haar
 import OAI.NumberTheory.BSD.RADCOM.ST.Sigma
 import OAI.NumberTheory.BSD.RADCOM.ST.Propagate
 import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Density
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 
 namespace OAI.NumberTheory.BSD.RADCOM.ST
 open PhaseRF Filter OAI.NumberTheory.HeckeWeil.AR Sheet

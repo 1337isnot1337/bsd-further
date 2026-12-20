@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Prism.Stripe
-public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
 public import OAI.NumberTheory.RankCircuits.Flags.Via
 
 @[expose] public section

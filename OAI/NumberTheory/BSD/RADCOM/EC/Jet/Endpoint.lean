@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Rectangle
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Pairs
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Basic
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.LitMult.Basic
 

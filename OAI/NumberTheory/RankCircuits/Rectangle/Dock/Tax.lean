@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Dock.Post
 public import OAI.NumberTheory.RankCircuits.Rectangle.Permit
-import OAI.Algebra.Order.MultiplicationBounds
 
 @[expose] public section
 noncomputable section

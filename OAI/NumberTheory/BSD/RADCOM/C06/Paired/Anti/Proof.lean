@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
-public import OAI.NumberTheory.BSD.RADCOM.LitMult.Bridge
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory

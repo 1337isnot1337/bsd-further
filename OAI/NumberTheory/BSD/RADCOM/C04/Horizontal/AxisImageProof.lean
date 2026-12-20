@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Division
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Send
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetGeneric
-import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Lin
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Transfer

@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Relay.Open
-public import OAI.NumberTheory.RankCircuits.Flags.GridCompact
 
 @[expose] public section
 noncomputable section

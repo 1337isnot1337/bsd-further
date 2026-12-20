@@ -8,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Map
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.LimitTheory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.DiagHere
-public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkOps
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Basic

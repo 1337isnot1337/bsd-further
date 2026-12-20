@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.DL.Column
 public import OAI.NumberTheory.RankCircuits.XL.DL.Concord
 public import OAI.NumberTheory.RankCircuits.XL.Sys.TyphoonLaw
-public import OAI.NumberTheory.RankCircuits.XL.Auto.Spherical
 public import OAI.NumberTheory.RankCircuits.XL.North.Current
 
 /-!

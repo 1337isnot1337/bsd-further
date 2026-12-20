@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Blues.Chair
-public import OAI.NumberTheory.RankCircuits.HX.Wire
 
 @[expose] public section
 noncomputable section

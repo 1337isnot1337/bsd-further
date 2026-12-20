@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Back
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Wall
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
 
 /-!

@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Service
 import OAI.NumberTheory.BSD.RADCOM.C05.Law.Launch
 import OAI.NumberTheory.BSD.RADCOM.C05.Law.Recover
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Shadow
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Central
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Static
 

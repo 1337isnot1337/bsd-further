@@ -5,8 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Strong
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Operations

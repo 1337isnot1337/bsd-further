@@ -3,9 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.RevStage
 public import OAI.NumberTheory.HeckeWeil.G.ScaleStage
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Transport
-import OAI.NumberTheory.HeckeWeil.AR.Rescale
-import OAI.NumberTheory.HeckeWeil.AR.Call
-import OAI.NumberTheory.HeckeWeil.G.Latitude
 
 /-!
 # Reversing and scaling stage pages

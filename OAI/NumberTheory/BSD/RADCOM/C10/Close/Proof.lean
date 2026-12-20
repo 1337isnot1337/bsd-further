@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Close.Seal
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Flat
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Joint
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
 
 noncomputable section

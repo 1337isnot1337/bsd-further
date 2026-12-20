@@ -12,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Flow
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 
 public section
 noncomputable section

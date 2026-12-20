@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Pattern
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Hull
 import OAI.NumberTheory.BSD.RADCOM.C07.A.RectBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 

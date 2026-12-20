@@ -4,7 +4,6 @@ public import OAI.NumberTheory.RankCircuits.Flags.Refine
 public import OAI.NumberTheory.RankCircuits.Flags.ViewCompact
 public import OAI.NumberTheory.RankCircuits.Flags.VolView
 public import OAI.NumberTheory.RankCircuits.Archive.Lane
-public import OAI.NumberTheory.RankCircuits.Rectangle.Sheets
 
 @[expose] public section
 noncomputable section

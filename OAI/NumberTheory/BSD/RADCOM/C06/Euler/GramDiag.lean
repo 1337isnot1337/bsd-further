@@ -1,7 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Rank
-import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Basic
-import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Fit
 
 /-!
 # Diagonals of Euler Gram

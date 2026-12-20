@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Rich.Stock
 public import OAI.NumberTheory.RankCircuits.Assembly.Verso
 public import OAI.NumberTheory.RankCircuits.Assembly.DuoGrade
 public import OAI.NumberTheory.RankCircuits.SQ.Travel
-public import OAI.NumberTheory.RankCircuits.Flags.GridCompact
 
 noncomputable section
 

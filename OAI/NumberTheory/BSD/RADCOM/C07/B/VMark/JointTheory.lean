@@ -1,7 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Joint
-public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Bridge
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BundleDefs
 
 /-!
 # Joint marker pencil

@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Low.Amounts
-public import OAI.NumberTheory.RankCircuits.NSA.ResidueLaw
 
 @[expose] public section
 noncomputable section

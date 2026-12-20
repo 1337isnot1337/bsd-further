@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Domain
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Band
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Subdivision
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase

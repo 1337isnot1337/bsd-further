@@ -4,11 +4,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C07.A.FracBasic
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Rectangle
-import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 

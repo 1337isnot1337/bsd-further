@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.Shield.Triangle
 public import OAI.NumberTheory.EllipticRank.Shield.Spin
-public import OAI.NumberTheory.RankCircuits.HX.Leak
 
 @[expose] public section
 

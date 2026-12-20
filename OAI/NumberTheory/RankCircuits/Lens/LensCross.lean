@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Port
 public import OAI.NumberTheory.RankCircuits.Lens.Tiles
-public import OAI.NumberTheory.RankCircuits.Rectangle.Symbols
 
 @[expose] public section
 noncomputable section

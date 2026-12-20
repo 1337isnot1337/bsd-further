@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.ExitSlot
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.BoardProducts
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Kit

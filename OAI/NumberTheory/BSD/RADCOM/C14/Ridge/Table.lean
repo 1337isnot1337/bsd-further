@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Escarp.Tag
 import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Register
-import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Tensor
 
 /-!
 # Ridge pricing

@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.PP.Erase
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Retag
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.PinProducts
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
 
 public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.PP

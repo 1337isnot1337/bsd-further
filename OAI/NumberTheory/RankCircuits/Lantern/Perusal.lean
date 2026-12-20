@@ -1,8 +1,6 @@
 module
 -- OAI.NumberTheory.EllipticRank: pointed observation instead of seeing a whole permutation.
 public import OAI.NumberTheory.RankCircuits.Marker.Route
-public import OAI.NumberTheory.RankCircuits.Archive.Actor
-public import OAI.NumberTheory.RankCircuits.NSA.Opack
 
 @[expose] public section
 noncomputable section

@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Square
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Basic
 

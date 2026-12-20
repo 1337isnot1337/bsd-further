@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
-import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkSub
 
 /-!

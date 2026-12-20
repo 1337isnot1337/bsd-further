@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Stripe
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Part
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Wt
 
 /-!

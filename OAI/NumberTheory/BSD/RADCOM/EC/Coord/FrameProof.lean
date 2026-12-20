@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.FrameAPI
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Deck
 
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.External
@@ -11,9 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Coord.OverWidth
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Width
 import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Positive
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pull
-import OAI.NumberTheory.BSD.RADCOM.EC.Width.Rename
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.DiagonalPrime
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 

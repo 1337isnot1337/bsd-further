@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Workbench
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.PaintField
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor

@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.CropGap
-public import OAI.NumberTheory.RankCircuits.Rectangle.Vertical
 
 @[expose] public section
 noncomputable section

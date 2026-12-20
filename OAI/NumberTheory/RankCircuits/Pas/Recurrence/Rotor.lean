@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Recurrence.Cloud
 public import OAI.NumberTheory.RankCircuits.Pas.Recurrence.Return
-public import OAI.NumberTheory.RankCircuits.NSA.Real
 
 @[expose] public section
 noncomputable section

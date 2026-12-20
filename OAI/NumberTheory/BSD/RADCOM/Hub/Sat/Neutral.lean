@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Linear
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.MonIso
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.N
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Transfer
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Quasi
 

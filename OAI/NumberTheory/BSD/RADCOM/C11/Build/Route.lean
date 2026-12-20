@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Modes
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.VerticalLimit
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Sim
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Cross
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
 
 /-!
 # Context for horizontal realization at the limit

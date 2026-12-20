@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomGood
-public import OAI.NumberTheory.BSD.RADCOM.ST.Full
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.StageA
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.RigGuard

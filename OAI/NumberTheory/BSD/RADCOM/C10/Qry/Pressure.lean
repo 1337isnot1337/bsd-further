@@ -3,9 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Spectator
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimal
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Neutral
 
 /-!
 # Raw pressure rules

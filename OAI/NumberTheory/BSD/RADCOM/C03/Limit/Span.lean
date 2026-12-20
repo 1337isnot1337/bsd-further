@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Interval
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Plus
-import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 
 /-!
 # Bundle arrows have spans of arrows that pass

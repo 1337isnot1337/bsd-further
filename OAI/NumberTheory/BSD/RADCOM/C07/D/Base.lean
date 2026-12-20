@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.TapeDefs
-public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.BoxProfile
 
 @[expose] public section

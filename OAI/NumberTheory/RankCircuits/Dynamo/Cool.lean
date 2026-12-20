@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.StartTrail
 public import OAI.NumberTheory.RankCircuits.Mac.Ignition
-public import OAI.NumberTheory.RankCircuits.XTrop.Residue
 
 @[expose] public section
 noncomputable section

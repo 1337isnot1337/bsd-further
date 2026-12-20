@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Urn
 public import OAI.NumberTheory.EllipticRank.Oscillator.Kiln.Tint
 public import OAI.NumberTheory.RankCircuits.Ramp.Shade
-public import OAI.NumberTheory.EllipticRank.Oscillator.Aura.Pin
 
 @[expose] public section
 noncomputable section

@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BakeProof.Propagate
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
 import OAI.NumberTheory.BSD.RADCOM.Pencil.BoxDom
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Ren
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
 
 /-!
 # Bake operations and oven laws

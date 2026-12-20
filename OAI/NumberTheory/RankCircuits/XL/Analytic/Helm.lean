@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Content
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Generic
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Uniform
 import Mathlib.Algebra.AlgebraicCard
 import OAI.Algebra.Order.MultiplicationBounds

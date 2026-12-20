@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Defs
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Basic
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM

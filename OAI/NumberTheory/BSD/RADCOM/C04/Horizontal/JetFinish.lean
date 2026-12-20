@@ -1,8 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLocal
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Contact
-import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Subdivision
-import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Frob
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Finite
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Depth

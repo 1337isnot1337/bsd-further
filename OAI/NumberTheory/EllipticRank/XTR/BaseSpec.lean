@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Scale
 public import OAI.NumberTheory.EllipticRank.XTR.Vertical
 public import OAI.NumberTheory.EllipticRank.XTR.Iter
-public import OAI.NumberTheory.RankCircuits.HX.Pi
 public import OAI.NumberTheory.RankCircuits.HX.Iso
 
 @[expose] public section

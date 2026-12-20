@@ -2,7 +2,6 @@ module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Jamb.Auger
 public import OAI.NumberTheory.RankCircuits.Crystal.Ratline
-public import OAI.NumberTheory.RankCircuits.Lantern.Passive
 public import OAI.NumberTheory.RankCircuits.Veil.Hidden
 public import OAI.NumberTheory.EllipticRank.Oscillator.Cupping
 

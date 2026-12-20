@@ -5,7 +5,6 @@ public import OAI.NumberTheory.RankCircuits.Tunnel.Deck
 public import OAI.NumberTheory.RankCircuits.Archive.Lift
 public import OAI.NumberTheory.RankCircuits.Archive.ClonePM
 public import OAI.NumberTheory.RankCircuits.Igneous.Huge
-public import OAI.NumberTheory.RankCircuits.Flags.ViewMove
 
 @[expose] public section
 noncomputable section

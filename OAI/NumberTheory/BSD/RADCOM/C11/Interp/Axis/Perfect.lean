@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Local
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 import OAI.NumberTheory.BSD.RADCOM.Selector.Stack
-import OAI.NumberTheory.BSD.RADCOM.Cat.Factor
 
 /-!
 # Perfect tuple interpolation by sharp length count

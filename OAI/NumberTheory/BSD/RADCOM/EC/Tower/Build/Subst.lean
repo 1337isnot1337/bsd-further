@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Framed
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Lin
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.KbI
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Integral
 
 /-!
 # Rational substitutions on Compatible points

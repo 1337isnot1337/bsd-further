@@ -4,7 +4,6 @@ public import OAI.NumberTheory.RankCircuits.MW.Shade
 
 public import OAI.NumberTheory.RankCircuits.MW.Stage.Height
 public import OAI.NumberTheory.RankCircuits.Flags.VolView
-public import OAI.NumberTheory.RankCircuits.Flags.Loss
 public import OAI.NumberTheory.RankCircuits.WFlags.Lift
 
 @[expose] public section

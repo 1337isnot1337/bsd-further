@@ -8,10 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.API
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ChargeDist
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 
 /-!
 Proof of pan service. Compose diagonal UP links with the return span;

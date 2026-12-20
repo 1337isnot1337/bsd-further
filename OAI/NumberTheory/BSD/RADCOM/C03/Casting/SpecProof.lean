@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Spec
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.J
 import OAI.NumberTheory.HeckeWeil.AR.Angle
 import OAI.NumberTheory.HeckeWeil.AR.Idempotent
-import OAI.NumberTheory.HeckeWeil.G.Height
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 
 /-!

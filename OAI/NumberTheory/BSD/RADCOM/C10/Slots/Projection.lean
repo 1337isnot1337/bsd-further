@@ -4,15 +4,12 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.CollageTask
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Inking
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.CohDefs
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Camera
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Film
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Chart
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.PressureStack
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.EchelonMap
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Link
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 
 /-!
 # Making a batch

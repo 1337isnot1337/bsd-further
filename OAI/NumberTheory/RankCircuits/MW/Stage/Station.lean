@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.SQ.Passage
 public import OAI.NumberTheory.RankCircuits.MW.Desk.Balance
-public import OAI.NumberTheory.RankCircuits.XTrop.Residue
 
 @[expose] public section
 noncomputable section

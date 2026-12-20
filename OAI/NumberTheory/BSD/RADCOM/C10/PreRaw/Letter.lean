@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Gateway
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Live
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Translate
-import OAI.NumberTheory.BSD.RADCOM.HMat.BlockDiag
 
 /-!
 # Fixing a letter

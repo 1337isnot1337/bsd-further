@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Wall
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Deck
 
 /-!

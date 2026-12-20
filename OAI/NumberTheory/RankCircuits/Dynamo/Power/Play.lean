@@ -3,7 +3,6 @@ public import OAI.NumberTheory.RankCircuits.Dynamo.Power.Steps
 public import OAI.NumberTheory.RankCircuits.Dynamo.Power.Soft
 public import OAI.NumberTheory.RankCircuits.Dynamo.Power.Spread
 public import OAI.NumberTheory.RankCircuits.Harp.Instrument
-public import OAI.NumberTheory.RankCircuits.Flags.Prox
 
 @[expose] public section
 noncomputable section

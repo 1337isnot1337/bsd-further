@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Fee
 public import OAI.NumberTheory.BSD.RADCOM.C03.Core
-public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.MapDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Extra
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
 

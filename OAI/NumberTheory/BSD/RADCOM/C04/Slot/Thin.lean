@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Shortfall
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Sharp
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Functors
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Table

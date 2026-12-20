@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Variation
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Flat
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Product
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
 
 /-!
 # Products of cables

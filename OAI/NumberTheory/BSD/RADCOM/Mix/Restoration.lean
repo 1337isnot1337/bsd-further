@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.Mix.Width
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Linear
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.API
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Countable
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
 

@@ -11,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
 import OAI.NumberTheory.BSD.RADCOM.ST.Germ
-import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
 import OAI.NumberTheory.BSD.RADCOM.ST.Vague
 
 noncomputable section

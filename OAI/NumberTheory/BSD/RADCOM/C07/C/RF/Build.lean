@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.C.RF.Carry
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralLinear
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 
 /-!
 # Assembling RF reset laws

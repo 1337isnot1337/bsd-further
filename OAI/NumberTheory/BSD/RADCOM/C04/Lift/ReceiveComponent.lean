@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Receive
-public import OAI.NumberTheory.BSD.RADCOM.C03.Core
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.TwistPlace
 
 @[expose] public section

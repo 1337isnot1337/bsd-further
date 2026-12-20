@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Current
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Fresh
 public import OAI.NumberTheory.RankCircuits.Spectrum.Arena
 
 @[expose] public section

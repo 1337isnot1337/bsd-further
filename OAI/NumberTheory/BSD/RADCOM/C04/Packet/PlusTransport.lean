@@ -8,13 +8,9 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Plus
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.StdOps
-import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Plus
-import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Basic
-import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Plus
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Part
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Plus
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
 
 /-!
 # Direct sums of packet systems

@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C13.MixedDetPen
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedProduct
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
-import OAI.NumberTheory.BSD.RADCOM.C13.MixedBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Doubling
 

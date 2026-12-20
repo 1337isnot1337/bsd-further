@@ -8,11 +8,8 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Room
 import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Joint
 import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Saturation
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
-import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
-import OAI.NumberTheory.BSD.RADCOM.C10.PP.InstallJoint
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Slope
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 
 /-!
 # First moments

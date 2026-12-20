@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Shoot
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Heat
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Marked

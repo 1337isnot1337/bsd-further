@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Flux.Clean
 public import OAI.NumberTheory.EllipticRank.Flux.Paint
-import OAI.NumberTheory.EllipticRank.FQ.IndexLaw
 
 @[expose] public section
 noncomputable section

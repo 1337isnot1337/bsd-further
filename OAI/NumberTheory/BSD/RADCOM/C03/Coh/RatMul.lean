@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Rational
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
 
 /-!
 # Tensoring rational maps

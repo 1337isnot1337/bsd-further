@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Crystal.Rime
 public import OAI.NumberTheory.RankCircuits.Crystal.Bottle
 public import OAI.NumberTheory.RankCircuits.Spectral.Blue
-public import OAI.NumberTheory.RankCircuits.EC.Flame
 
 @[expose] public section
 noncomputable section

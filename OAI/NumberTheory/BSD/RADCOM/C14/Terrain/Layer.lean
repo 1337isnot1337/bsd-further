@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Climb
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Spans
 import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 
 /-! # Horizontal layers -/
 

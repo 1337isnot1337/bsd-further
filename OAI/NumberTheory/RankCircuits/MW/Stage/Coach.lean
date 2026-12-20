@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.MW.Stage.Equivariant
 public import OAI.NumberTheory.RankCircuits.Flags.Envelope
-public import OAI.NumberTheory.RankCircuits.Flags.ViewCompact
 
 public import OAI.NumberTheory.RankCircuits.Rich.Epi
 

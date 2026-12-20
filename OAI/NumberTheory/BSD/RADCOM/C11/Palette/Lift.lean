@@ -3,12 +3,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Ten
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Unzip
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Chart
-import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Amp
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Unzip
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackAmp
-import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Interchange
 
 /-!
 # Lifting a pad to words

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.BArr
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.AdmOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntAdd
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
-import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 
 /-!
 # Operations on full-rank cuts

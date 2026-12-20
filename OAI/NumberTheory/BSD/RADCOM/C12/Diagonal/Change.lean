@@ -2,10 +2,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Fill
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointPull
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Anchor
-import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Row
-import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Tools
 
 /-! # Change of curve via link identity with spectator -/
 

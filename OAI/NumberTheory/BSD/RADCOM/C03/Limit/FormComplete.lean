@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Forms
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkSub
 import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Pressure
 import OAI.NumberTheory.BSD.RADCOM.Pressure.PinLimit
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 

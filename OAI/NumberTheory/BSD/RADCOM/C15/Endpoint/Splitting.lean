@@ -1,10 +1,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Patch
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pull
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Linear
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const
 

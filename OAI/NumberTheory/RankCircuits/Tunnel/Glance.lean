@@ -4,7 +4,6 @@ public import OAI.NumberTheory.RankCircuits.Tunnel.Pane
 public import OAI.NumberTheory.EllipticRank.Oscillator.Avenue
 public import OAI.NumberTheory.RankCircuits.Tunnel.Stub
 public import OAI.NumberTheory.RankCircuits.Assembly.Indicator
-public import OAI.NumberTheory.RankCircuits.Flags.Flash
 public import OAI.NumberTheory.RankCircuits.Tunnel.Rails
 
 @[expose] public section

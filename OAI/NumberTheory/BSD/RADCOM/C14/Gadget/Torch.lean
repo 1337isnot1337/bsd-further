@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Gadget.Motion
 public import OAI.NumberTheory.BSD.RADCOM.C14.Gadget.Letters
 public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Defs
-import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Size
 
 /-!
 # The torch for a binary gadget

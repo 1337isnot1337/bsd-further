@@ -2,10 +2,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Crossing
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Criterion
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Joint
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
-import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
 
 /-!
 # Recover the diagonal bound

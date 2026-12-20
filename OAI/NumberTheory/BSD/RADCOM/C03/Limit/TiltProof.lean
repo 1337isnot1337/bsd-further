@@ -6,8 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Join.FlagConeMetric
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.LinkCone
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.CylinderFlag
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawWasserstein
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Indic
 
 /-!

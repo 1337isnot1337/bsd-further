@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.SQ.RawPts
 public import OAI.NumberTheory.RankCircuits.Flags.Hinge
 public import OAI.NumberTheory.RankCircuits.Weave.Tail
-public import OAI.NumberTheory.RankCircuits.Flags.Via
 
 @[expose] public section
 noncomputable section

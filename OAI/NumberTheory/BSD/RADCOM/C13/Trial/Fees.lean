@@ -1,9 +1,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Translation
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # Fee bounds for finite tests: transport and playing an extra spectator

@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Safe
-public import OAI.NumberTheory.RankCircuits.Rectangle.FlightPage
 
 @[expose] public section
 noncomputable section

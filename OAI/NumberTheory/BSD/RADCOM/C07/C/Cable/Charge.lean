@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Engine
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Check
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Anchor
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
 
 /-!

@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: fair boat, sparse, mass scaling -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Bow
-public import OAI.NumberTheory.RankCircuits.Lens.Radial
 
 @[expose] public section
 noncomputable section

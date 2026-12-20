@@ -1,7 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Reef.Produce
-public import OAI.NumberTheory.EllipticRank.XTR.DAG.Gossip
-public import OAI.NumberTheory.EllipticRank.XTR.DAG.Writes
 public import OAI.NumberTheory.EllipticRank.XTR.Transport.Cargo
 
 @[expose] public section

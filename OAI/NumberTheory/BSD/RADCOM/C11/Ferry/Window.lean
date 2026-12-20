@@ -5,8 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Slice
 public import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Port
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Twist
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Stable
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Factor
 
 @[expose] public section
 noncomputable section

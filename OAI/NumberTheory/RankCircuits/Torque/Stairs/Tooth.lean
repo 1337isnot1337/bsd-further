@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Flags.Mesh
 public import OAI.NumberTheory.RankCircuits.ScaleSeq
-public import OAI.NumberTheory.RankCircuits.NSA.RSumMore
 
 @[expose] public section
 noncomputable section

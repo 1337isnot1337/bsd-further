@@ -8,7 +8,6 @@ public import Mathlib.MeasureTheory.Measure.Support
 public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenEI
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.TestLaw
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Host
-import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
 
 /-!
 # Nonnegative cost on leaves of reachable trees

@@ -1,9 +1,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Eventual
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Domain
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.BridgeAPI
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
 

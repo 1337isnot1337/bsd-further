@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Sections.Headroom
 public import OAI.NumberTheory.EllipticRank.Dense.GridOps
-public import OAI.NumberTheory.RankCircuits.Rectangle.Handling
 
 @[expose] public section
 noncomputable section

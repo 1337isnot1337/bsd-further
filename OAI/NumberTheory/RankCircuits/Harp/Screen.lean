@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Split
-public import OAI.NumberTheory.RankCircuits.NSA.Extrema
 
 @[expose] public section
 noncomputable section

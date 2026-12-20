@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.EllipticRank.ANG.Shade
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Rect
 public import OAI.NumberTheory.EllipticRank.Gate.Dial
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Estate
 
 @[expose] public section
 

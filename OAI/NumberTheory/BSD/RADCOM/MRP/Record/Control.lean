@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Charge
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Basis
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Spectral
 import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 
 /-!

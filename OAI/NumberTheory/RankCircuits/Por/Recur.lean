@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Down.Swell
 
 public import OAI.NumberTheory.RankCircuits.Por.Oath
-public import OAI.NumberTheory.RankCircuits.NSA.Whisk
 
 @[expose] public section
 noncomputable section

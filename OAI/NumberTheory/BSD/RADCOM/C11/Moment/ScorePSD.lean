@@ -2,7 +2,6 @@ module
 import Mathlib.MeasureTheory.Order.Group.Lattice
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Probe
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
-import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.API
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Defs

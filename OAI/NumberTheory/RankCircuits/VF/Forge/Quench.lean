@@ -4,7 +4,6 @@ public import OAI.NumberTheory.RankCircuits.VF.Forge.Spun
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Fired
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Crossing
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Extract
-public import OAI.NumberTheory.RankCircuits.Weave.Equivariant
 
 @[expose] public section
 noncomputable section

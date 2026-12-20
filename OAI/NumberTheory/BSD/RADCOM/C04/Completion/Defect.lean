@@ -2,8 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.SharpDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
-public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Defect
-public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Generic
 
 /-!
 # Total defect along isogenies

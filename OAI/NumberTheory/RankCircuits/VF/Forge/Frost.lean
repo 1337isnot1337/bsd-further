@@ -3,11 +3,7 @@ module
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Convex
 public import OAI.NumberTheory.RankCircuits.VF.RichPool
 public import OAI.NumberTheory.RankCircuits.WFlags.Rich
-public import OAI.NumberTheory.RankCircuits.Rich.Plots
-public import OAI.NumberTheory.RankCircuits.Rich.Zip
-public import OAI.NumberTheory.RankCircuits.Rich.Stock
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Cool
-public import OAI.NumberTheory.RankCircuits.Flags.GridCompact
 
 @[expose] public section
 noncomputable section

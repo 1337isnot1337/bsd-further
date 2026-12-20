@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Slope
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Segment
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleAppend
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
 
 /-!

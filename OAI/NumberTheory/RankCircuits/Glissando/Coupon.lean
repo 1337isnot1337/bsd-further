@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Glissando.Refund
 public import OAI.NumberTheory.RankCircuits.Pas.Delta.Measure
-public import OAI.NumberTheory.RankCircuits.Square.STA.Twist
 
 @[expose] public section
 noncomputable section

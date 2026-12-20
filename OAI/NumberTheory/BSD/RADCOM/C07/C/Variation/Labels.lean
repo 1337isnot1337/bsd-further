@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Width
-public import OAI.NumberTheory.BSD.RADCOM.ST.QScalar
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import Mathlib.Topology.Instances.Real.Lemmas
 

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Bisq.Reed.Band
 public import OAI.NumberTheory.EllipticRank.Bisq.Fife.Dot
 public import OAI.NumberTheory.EllipticRank.Bisq.Halves
-public import OAI.NumberTheory.RankCircuits.Rich.Stock
 
 @[expose] public section
 noncomputable section

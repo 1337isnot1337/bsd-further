@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Word
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnBox
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.PressureDefs
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Defs
 
 @[expose] public noncomputable section
 

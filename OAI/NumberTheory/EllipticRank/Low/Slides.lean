@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Low.Playbill
-public import OAI.NumberTheory.RankCircuits.NSA.Select
 
 @[expose] public section
 noncomputable section

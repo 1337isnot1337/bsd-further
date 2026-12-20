@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Place.Basic
 public import Mathlib.Analysis.AbsoluteValue.Equivalence
-import OAI.Algebra.Order.MultiplicationBounds
 
 @[expose] public section
 

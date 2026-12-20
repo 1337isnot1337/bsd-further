@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Typed
 public import OAI.NumberTheory.EllipticRank.LEX.Coin
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Grading
 
 @[expose] public section
 

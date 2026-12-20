@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Center.Degree
-public import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Defs
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Operations
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Rational

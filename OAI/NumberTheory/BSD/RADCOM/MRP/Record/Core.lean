@@ -3,7 +3,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Wt
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Grid
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Laws
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.GradeFlag
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Transport
 
 /-!
 # Realizing a record display by a grid after splitting

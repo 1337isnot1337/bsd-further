@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Moment2
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Slope
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Cylinder
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL

@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Crystal.Fleet
 public import OAI.NumberTheory.RankCircuits.Crystal.Tether
 public import OAI.NumberTheory.RankCircuits.Pool.Flags
-public import OAI.NumberTheory.RankCircuits.Flags.Move
 
 @[expose] public section
 noncomputable section

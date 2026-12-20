@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Wind
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Gear
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Cover
-import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 
 /-!

@@ -3,7 +3,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.Named
 
 public import OAI.NumberTheory.RankCircuits.Torque.Probe.Diagonal
 public import OAI.NumberTheory.RankCircuits.Rectangle.Gauges
-public import OAI.NumberTheory.RankCircuits.Rectangle.Tariff
 public import OAI.NumberTheory.RankCircuits.Freeze.Torch
 
 @[expose] public section

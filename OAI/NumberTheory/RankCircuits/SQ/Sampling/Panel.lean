@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.RankCircuits.NSA.PouchLog
 
 public import OAI.NumberTheory.RankCircuits.SQ.Sampling.Bits
-public import OAI.NumberTheory.RankCircuits.NSA.Pouch
 
 @[expose] public section
 noncomputable section

@@ -3,7 +3,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Steps
 public import OAI.NumberTheory.RankCircuits.Flags.Cone
-public import OAI.NumberTheory.RankCircuits.NSA.Select
 
 /-!
 # Rounding

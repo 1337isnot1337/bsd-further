@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Price
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Upper
 import OAI.NumberTheory.BSD.RADCOM.MRP.Bit
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.TensorStack
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 import Mathlib.Order.Extension.Linear
 
 /-!

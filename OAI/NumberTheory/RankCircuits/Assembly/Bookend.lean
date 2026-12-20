@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Pendant
 public import OAI.NumberTheory.RankCircuits.Collision.Ticket
-public import OAI.NumberTheory.RankCircuits.SQ.VerBill
 
 noncomputable section
 

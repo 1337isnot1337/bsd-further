@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Test
-public import OAI.NumberTheory.RankCircuits.Dynamo.Footprint
 
 @[expose] public section
 noncomputable section

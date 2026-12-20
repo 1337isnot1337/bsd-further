@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.FlowOps
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Domain
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Generic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Wt
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # Pole rigidity for flows

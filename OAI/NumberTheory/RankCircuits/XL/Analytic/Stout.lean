@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Telescoping
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Dew
 
 /-!
 # Units for torsion columns

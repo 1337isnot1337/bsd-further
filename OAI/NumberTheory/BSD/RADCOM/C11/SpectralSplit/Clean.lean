@@ -2,7 +2,6 @@ module
 import Mathlib.Topology.Algebra.Group.Order
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Split
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
-public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
 
 /-!
 # Clean optimizers

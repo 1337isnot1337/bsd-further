@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Prism
-public import OAI.NumberTheory.RankCircuits.LT.Amp.Stone
 
 /-!
 # Trace recurrence and moment determination

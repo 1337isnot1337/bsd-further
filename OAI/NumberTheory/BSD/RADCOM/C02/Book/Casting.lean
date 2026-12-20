@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Cast
-public import OAI.NumberTheory.HeckeWeil.AR.Present
 import OAI.NumberTheory.BSD.RADCOM.C02.StageCuts
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Transport
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.StageOps

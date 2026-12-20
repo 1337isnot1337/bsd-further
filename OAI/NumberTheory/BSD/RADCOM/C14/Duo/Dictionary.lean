@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C14.Duo.Link
 public import OAI.NumberTheory.BSD.RADCOM.C14.Duo.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C14.Duo.Split
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
-import OAI.NumberTheory.BSD.RADCOM.C14.Back.Rect
 
 /-!
 # Duo ↔ Loom dictionary

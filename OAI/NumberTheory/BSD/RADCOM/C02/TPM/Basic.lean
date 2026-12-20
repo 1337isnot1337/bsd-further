@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Sigma
-import OAI.NumberTheory.RankCircuits.Place.Basic
 
 /-! # TPM basic facts -/
 

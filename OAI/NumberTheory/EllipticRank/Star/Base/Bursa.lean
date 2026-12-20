@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.Star.Base.Buy
 public import OAI.NumberTheory.RankCircuits.ModGeo.Basic
-public import OAI.NumberTheory.RankCircuits.QPrice.Nonarch
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
 @[expose] public section

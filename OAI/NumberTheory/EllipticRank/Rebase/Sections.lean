@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Print
-public import OAI.NumberTheory.EllipticRank.Rebase.Spread
 public import OAI.NumberTheory.EllipticRank.Rebase.Couple
 
 @[expose] public section

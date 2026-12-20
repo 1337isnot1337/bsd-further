@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Dense.Split
-public import OAI.NumberTheory.RankCircuits.NSA.Extrema
 
 @[expose] public section
 noncomputable section

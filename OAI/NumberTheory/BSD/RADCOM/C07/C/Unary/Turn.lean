@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Swing
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.UL
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Diag
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointPull
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 
 /-!

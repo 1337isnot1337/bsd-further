@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Forge.Split
-public import OAI.NumberTheory.EllipticRank.Inv.API.Mix
 
 @[expose] public section
 noncomputable section

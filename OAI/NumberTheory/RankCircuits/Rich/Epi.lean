@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Rich.Stable
 public import OAI.NumberTheory.RankCircuits.Rich.Box
 public import OAI.NumberTheory.RankCircuits.Flags.Loss
-public import OAI.NumberTheory.RankCircuits.NSA.Solo
 
 @[expose] public section
 noncomputable section

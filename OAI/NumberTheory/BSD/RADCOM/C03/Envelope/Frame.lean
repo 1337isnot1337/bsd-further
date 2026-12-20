@@ -3,9 +3,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Sym
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Weft
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Box
-import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 import OAI.NumberTheory.BSD.RADCOM.Cat.Pullback.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 import OAI.NumberTheory.BSD.RADCOM.Cat.StrictZero
 import Mathlib.Algebra.FreeMonoid.Basic
 

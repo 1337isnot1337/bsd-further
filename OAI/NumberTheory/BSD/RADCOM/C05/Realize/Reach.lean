@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Spectator
-import OAI.NumberTheory.BSD.RADCOM.Cat.Pullback.Basic
 
 /-!
 # Pencil reach recurrence

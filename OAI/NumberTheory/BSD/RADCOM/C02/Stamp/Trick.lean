@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Floor
 import OAI.NumberTheory.HeckeWeil.T.Score.Flux
-import OAI.NumberTheory.HeckeWeil.T.Score.Reindex
 
 /-!
 # Layout identity trick

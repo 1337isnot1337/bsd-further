@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Rate
-public import OAI.NumberTheory.RankCircuits.XTrop.Residue
 public import OAI.NumberTheory.RankCircuits.WFlags.Cap
 
 @[expose] public section

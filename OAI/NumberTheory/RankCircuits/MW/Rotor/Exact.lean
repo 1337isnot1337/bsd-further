@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.MW.Rotor.Stock
 public import OAI.NumberTheory.RankCircuits.MW.Rotor.Roll
-import OAI.NumberTheory.RankCircuits.Flags.Via
 
 @[expose] public section
 noncomputable section

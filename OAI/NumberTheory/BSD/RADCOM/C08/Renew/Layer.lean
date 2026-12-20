@@ -1,12 +1,10 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Cover
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.BArr
-import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
-import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 
 /-!
 # Profile degree and renewal layers

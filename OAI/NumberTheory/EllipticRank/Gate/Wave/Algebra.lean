@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Drum.Beam
-public import OAI.NumberTheory.EllipticRank.ANG.Crossing
 
 @[expose] public section
 noncomputable section

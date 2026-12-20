@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Domain
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Koszul
 import OAI.NumberTheory.BSD.RADCOM.Pencil.MapAdd
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Box
 
 @[expose] public section
 noncomputable section

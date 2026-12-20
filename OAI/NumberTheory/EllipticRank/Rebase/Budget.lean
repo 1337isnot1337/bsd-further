@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Offer
 public import OAI.NumberTheory.RankCircuits.Rectangle.Standard
-public import OAI.NumberTheory.RankCircuits.Rectangle.Tariff
 
 @[expose] public section
 noncomputable section

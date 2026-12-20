@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.MW.Cabinet.Act
 public import OAI.NumberTheory.RankCircuits.MW.Past
-public import OAI.NumberTheory.RankCircuits.HX.SumHom
 
 @[expose] public section
 noncomputable section

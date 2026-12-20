@@ -5,7 +5,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.MeasureOps
 public import OAI.NumberTheory.RankCircuits.Pas.Pack.Quant
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import OAI.NumberTheory.RankCircuits.NSA.Analytic
-public import OAI.NumberTheory.RankCircuits.NSA.REval
 public import OAI.NumberTheory.RankCircuits.HPerm
 
 @[expose] public section

@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Shape
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Residue
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurveTorsion
-public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.J
 
 @[expose] public section
 noncomputable section

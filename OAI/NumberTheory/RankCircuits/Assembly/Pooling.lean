@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Sector
 public import OAI.NumberTheory.RankCircuits.NSA.RAvg
-public import OAI.NumberTheory.RankCircuits.NSA.Extrema
 
 noncomputable section
 

@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Rectangle.RadSize
 public import OAI.NumberTheory.RankCircuits.Weave.Weft
 public import OAI.NumberTheory.RankCircuits.Lens.Horizontal
-public import OAI.NumberTheory.RankCircuits.Rectangle.ColdPage
 public import OAI.NumberTheory.RankCircuits.Lens.VLShape
 
 @[expose] public section

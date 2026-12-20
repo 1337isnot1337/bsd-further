@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.RawGroup
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Test
-import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
 
 /-!
 # Probes on realified quaternionic charts

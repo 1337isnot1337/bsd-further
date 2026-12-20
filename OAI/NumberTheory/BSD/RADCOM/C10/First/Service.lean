@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Service
 public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.Calculus.Deriv.Mul

@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Hub
 public import OAI.NumberTheory.RankCircuits.Aero.Copy
-public import OAI.NumberTheory.RankCircuits.Bose.Assembly
 
 /-! # Wire routing -/
 

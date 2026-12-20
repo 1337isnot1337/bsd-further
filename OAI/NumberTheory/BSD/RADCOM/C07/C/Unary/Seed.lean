@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Turn
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointPull
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.UL
 

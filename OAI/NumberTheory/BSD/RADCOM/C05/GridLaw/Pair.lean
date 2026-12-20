@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Poly
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
-import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
 import OAI.NumberTheory.BSD.RADCOM.Region.Tangent
 import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.API
 import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Block

@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Pens
 import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # The jump along positive rays

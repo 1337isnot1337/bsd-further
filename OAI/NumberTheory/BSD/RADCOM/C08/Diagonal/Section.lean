@@ -8,13 +8,10 @@ public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorRect
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Exhaust
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
-import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.TensorLoss
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
 
 noncomputable section

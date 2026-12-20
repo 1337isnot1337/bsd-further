@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.XCfg
 public import OAI.NumberTheory.RankCircuits.Chip.Engine
-public import OAI.NumberTheory.RankCircuits.Mean
 public import OAI.NumberTheory.RankCircuits.Spectrum.Arena
 
 @[expose] public section

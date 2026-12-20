@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Web
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Pull
-public import OAI.NumberTheory.BSD.RADCOM.EC.H.Products
 
 /-!
 # Good base change

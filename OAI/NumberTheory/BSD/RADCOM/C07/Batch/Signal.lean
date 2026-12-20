@@ -10,7 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Sample
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Chord
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.System
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!

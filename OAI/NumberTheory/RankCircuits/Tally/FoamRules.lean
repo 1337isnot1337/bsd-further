@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.NSA.RTrop
-public import OAI.NumberTheory.RankCircuits.NSA.ResidueLaw
 
 @[expose] public section
 noncomputable section

@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.HeckeWeil.T.Width.Basic
-import OAI.NumberTheory.Transcendence.TensorRate.MeanWidth
 
 /-!
 # Hub at infinity

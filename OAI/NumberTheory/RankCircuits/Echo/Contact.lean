@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Echo.DigitGrades
 public import OAI.NumberTheory.RankCircuits.Echo.Backlight
-public import OAI.NumberTheory.RankCircuits.Square.WC.Grade
 
 @[expose] public section
 noncomputable section

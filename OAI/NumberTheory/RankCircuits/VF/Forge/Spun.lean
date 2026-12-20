@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Spin
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Frost
-public import OAI.NumberTheory.RankCircuits.SQ.Travel
 
 @[expose] public section
 noncomputable section

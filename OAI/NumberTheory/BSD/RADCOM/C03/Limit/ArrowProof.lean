@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Tasks
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.ArrowCore
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.FullOps
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
-import OAI.NumberTheory.BSD.RADCOM.Cat.SubMap
 
 /-!
 # Finishing torsion arrow laws

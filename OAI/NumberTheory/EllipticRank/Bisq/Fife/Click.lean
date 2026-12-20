@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Bisq.Fife.Spot
 public import OAI.NumberTheory.EllipticRank.Oscillator.Clay.Horn
-public import OAI.NumberTheory.RankCircuits.NSA.Extrema
 
 @[expose] public section
 noncomputable section

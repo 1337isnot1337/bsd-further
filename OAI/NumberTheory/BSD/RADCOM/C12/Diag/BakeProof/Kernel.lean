@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BakeProof.Lens
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Plus
-import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 
 /-!
 # Lens calculus: cancellation and kernels

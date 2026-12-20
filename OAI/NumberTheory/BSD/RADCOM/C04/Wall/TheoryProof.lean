@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.DetProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Inherit
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.StabCost
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 
 /-!
 # WallTheory service

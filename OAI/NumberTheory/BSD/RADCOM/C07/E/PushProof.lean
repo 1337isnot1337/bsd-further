@@ -11,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Slot
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Wt
 

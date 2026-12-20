@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Ops
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FunctorsLinear
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Action.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.StrongLinear
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD

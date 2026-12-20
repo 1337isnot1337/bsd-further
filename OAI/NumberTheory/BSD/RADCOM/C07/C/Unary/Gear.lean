@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.MapDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
-import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Valid
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Link.Test
 
 /-!

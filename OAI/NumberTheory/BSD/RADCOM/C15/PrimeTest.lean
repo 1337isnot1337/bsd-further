@@ -2,8 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Court
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Goal
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Register
-import OAI.NumberTheory.BSD.RADCOM.C14.Back.Rect
-import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 
 /-!

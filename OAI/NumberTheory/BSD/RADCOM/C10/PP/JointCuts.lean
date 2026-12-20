@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.PP.Retag
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.InstallJoint
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Geometry
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.BoardProducts
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 
 /-!
 # Joint cuts

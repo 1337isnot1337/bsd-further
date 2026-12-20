@@ -1,15 +1,12 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.PixelService
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.GramDiag
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Move
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Deficit
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Lattice
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Extend
-import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Anchor
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 
 /-!

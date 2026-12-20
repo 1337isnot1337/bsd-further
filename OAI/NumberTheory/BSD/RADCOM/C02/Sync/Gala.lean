@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Vocal
-public import OAI.NumberTheory.HeckeWeil.G.Height
 
 /-!
 # Stage output with representation on final rooms

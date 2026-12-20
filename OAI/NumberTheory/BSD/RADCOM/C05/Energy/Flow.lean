@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.LimitDefs
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.BoundOps
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TailUI
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Calls
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Ops
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTopology
 
 /-!

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Enc
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.StrictCutAPI
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.API
-import OAI.NumberTheory.HeckeWeil.AR.Flat
 
 /-!
 # Dual flags at rank one

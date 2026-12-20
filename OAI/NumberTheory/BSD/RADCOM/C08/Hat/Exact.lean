@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Degree
 public import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Web
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.SectionTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
-public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Defs
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Generic
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Slice
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost

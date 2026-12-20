@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.PinLimit
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Hard
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Reindex
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Slope
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv

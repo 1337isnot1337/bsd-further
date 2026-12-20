@@ -16,7 +16,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Stage.Series
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Stage.Fee
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Functor
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.Cat.Quotient.Basic
 

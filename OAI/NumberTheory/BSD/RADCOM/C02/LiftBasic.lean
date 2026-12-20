@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Lift
 public import OAI.NumberTheory.HeckeWeil.G.TailSupport
 import OAI.NumberTheory.HeckeWeil.G.Spike
-import OAI.NumberTheory.HeckeWeil.AR.Flat
 
 public section
 

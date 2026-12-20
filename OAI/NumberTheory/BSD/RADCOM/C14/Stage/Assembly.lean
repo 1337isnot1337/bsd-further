@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Shale
 public import OAI.NumberTheory.BSD.RADCOM.C14.Packets.Bank
 import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.Basic
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Spans
-import OAI.NumberTheory.BSD.RADCOM.C14.Back.Rect
 
 /-!
 # Assembly of StageExit

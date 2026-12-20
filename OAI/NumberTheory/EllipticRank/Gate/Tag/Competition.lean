@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Pool
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Room
-public import OAI.NumberTheory.EllipticRank.Gate.Tag.Preserve
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Ramp
 
 @[expose] public section

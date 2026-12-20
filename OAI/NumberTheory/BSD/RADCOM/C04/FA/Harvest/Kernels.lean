@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Harvest.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 
 /-!

@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Prep
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Task
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Display
 
 namespace OAI.NumberTheory.BSD.RADCOM.Renew

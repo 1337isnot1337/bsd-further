@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Resonance
 public import OAI.NumberTheory.RankCircuits.Echo.Neutral
-public import OAI.NumberTheory.RankCircuits.SQ.Metric
 
 @[expose] public section
 noncomputable section

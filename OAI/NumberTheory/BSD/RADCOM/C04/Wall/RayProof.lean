@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Ray
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.RayGrowth
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 
 /-!

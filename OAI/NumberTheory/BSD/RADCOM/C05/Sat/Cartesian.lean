@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Lift
 public import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Defect
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Equation
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 
 /-!
 # Pullbacks for grids

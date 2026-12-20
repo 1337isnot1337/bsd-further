@@ -9,8 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
 import Mathlib.Tactic.LinearCombination
 
 /-!

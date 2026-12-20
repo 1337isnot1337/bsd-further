@@ -1,13 +1,11 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.TransferService
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Move
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Deficit
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedRank
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedProduct
 import OAI.NumberTheory.BSD.RADCOM.C13.MarkerPD
-import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Extend
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom

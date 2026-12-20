@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Marked
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindMask
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Image
 
 /-!
 # One kind extended trivially to two kinds

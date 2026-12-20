@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Estate
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Support
 
 @[expose] public section
 noncomputable section

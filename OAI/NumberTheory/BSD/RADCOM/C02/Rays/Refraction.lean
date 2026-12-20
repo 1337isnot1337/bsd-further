@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Lamp
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Loss
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Active
 
 /-!
 # Refracting the beam

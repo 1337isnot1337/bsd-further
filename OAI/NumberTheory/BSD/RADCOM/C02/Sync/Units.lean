@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Feed
 public import OAI.NumberTheory.BSD.RADCOM.C02.Zoom
-import OAI.NumberTheory.HeckeWeil.AR.Charge
 
 /-!
 # Room zoom and pairing slope

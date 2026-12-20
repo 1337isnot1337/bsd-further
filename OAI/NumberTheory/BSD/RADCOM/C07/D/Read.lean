@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.D.Width
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Splitter
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 /-!
 # Permanent readout

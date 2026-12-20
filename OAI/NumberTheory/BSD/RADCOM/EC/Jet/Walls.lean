@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Direction
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Supported
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Thick
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Lin
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.WidthAPI
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Basic
 

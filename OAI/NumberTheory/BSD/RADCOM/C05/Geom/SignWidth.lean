@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.SplitInd
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.SignAction
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.WidthLaw
-public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackWidth
 
 /-!
 # Width-displacement identity

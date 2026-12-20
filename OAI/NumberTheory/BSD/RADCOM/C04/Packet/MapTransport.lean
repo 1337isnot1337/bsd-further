@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Places
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Strong
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Reflect
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Basic
-import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.StrongLinear
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PPCut

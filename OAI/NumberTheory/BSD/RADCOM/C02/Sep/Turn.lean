@@ -6,7 +6,6 @@ public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
 import OAI.NumberTheory.HeckeWeil.T.System
 import OAI.NumberTheory.HeckeWeil.T.Score.Symmetry
-import OAI.NumberTheory.HeckeWeil.T.Core.Shift
 
 /-!
 # Turning prices

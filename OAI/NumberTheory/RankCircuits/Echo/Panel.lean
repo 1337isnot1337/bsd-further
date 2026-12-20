@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Aperture
-public import OAI.NumberTheory.RankCircuits.HX.BarExact
 
 @[expose] public section
 noncomputable section

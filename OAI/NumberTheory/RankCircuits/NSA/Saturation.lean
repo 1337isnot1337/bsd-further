@@ -3,7 +3,6 @@
 module
 import Mathlib.Data.Fintype.Lattice
 public import OAI.NumberTheory.RankCircuits.NSA.Algebra
-public import OAI.NumberTheory.RankCircuits.NSA.Legal
 
 @[expose] public section
 noncomputable section

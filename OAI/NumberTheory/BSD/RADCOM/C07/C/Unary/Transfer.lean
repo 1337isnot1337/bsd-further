@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Outer
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Patch
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transport
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Functor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 
 /-!
 # Transfer of pose laws

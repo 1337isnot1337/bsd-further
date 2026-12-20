@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Slice.Picker
 import OAI.NumberTheory.HeckeWeil.T.Score.Joint
-import OAI.NumberTheory.HeckeWeil.T.Score.Flux
 
 /-! # Pinning, recoding, copying -/
 

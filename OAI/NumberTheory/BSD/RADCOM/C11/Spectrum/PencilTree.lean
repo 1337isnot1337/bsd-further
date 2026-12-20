@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Scalar
 public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenEI
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Pencil
-import OAI.NumberTheory.BSD.RADCOM.Cat.Box
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
 

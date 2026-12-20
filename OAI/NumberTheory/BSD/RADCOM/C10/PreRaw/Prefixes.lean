@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Display
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Pressure
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Sliced
-import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
 
 /-!
 # Prefix comparison on slot intervals

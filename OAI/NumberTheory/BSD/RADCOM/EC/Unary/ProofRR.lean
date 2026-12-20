@@ -4,8 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.H.Serre
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.RR
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cube
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
-import OAI.NumberTheory.BSD.RADCOM.EC.H.Exact
-import OAI.NumberTheory.BSD.RADCOM.EC.H.Pull
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Basis
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Cartier
 import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Points

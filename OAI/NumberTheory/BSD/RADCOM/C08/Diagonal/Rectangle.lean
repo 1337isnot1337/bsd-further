@@ -10,7 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Below
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 
 namespace OAI.NumberTheory.BSD.RADCOM.C08

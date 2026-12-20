@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Return.Mirror
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.View
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Return.Ready
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductTopology
 
 /-!

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Laws
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Witness
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Sum
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Slice
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total

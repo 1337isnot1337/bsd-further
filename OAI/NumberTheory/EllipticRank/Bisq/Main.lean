@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Bisq.Varnish.Gloss
 public import OAI.NumberTheory.EllipticRank.Bisq.Digest.Forte
 public import OAI.NumberTheory.EllipticRank.Bisq.Digest.Earshot
 public import OAI.NumberTheory.RankCircuits.Tunnel.Shine
-public import OAI.NumberTheory.RankCircuits.Tunnel.Glance
 public import OAI.NumberTheory.RankCircuits.Bard.Hearthstone
 public import OAI.NumberTheory.EllipticRank.Oscillator.Zephyr
 

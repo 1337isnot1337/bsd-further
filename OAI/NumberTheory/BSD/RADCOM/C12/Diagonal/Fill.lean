@@ -4,12 +4,8 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Anchor
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Linearity
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Doubling
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Exact
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Row
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Values
-import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 
 /-! # Changing curve: quotient family -/
 

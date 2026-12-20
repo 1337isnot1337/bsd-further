@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.SAM.Balance
 public import OAI.NumberTheory.RankCircuits.NSA.MeasureOps
-public import OAI.NumberTheory.RankCircuits.NSA.RSumMore
 
 @[expose] public section
 noncomputable section

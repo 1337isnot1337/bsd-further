@@ -1,7 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Syn.Limit
-import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Subst
-import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
 
 /-!
 # M → M palette

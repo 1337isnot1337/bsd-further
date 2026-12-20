@@ -2,8 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Run
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
 
 /-!
 # Making arithmetic runs

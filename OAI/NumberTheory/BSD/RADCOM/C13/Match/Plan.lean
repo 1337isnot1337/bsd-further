@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
-import OAI.NumberTheory.BSD.RADCOM.Cat.Box
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedProduct
 

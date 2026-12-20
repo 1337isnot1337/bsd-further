@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Rounds
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 
 /-!
 # Finite realization transfer

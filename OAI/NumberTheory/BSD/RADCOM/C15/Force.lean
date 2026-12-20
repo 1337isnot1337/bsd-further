@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Support
 public import OAI.NumberTheory.BSD.RADCOM.C15.Tick
 import OAI.NumberTheory.BSD.RADCOM.C15.ShortCharge
-import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
 import OAI.NumberTheory.BSD.RADCOM.Mix.RayEnergy
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 

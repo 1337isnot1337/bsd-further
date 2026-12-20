@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Join
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Ren
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 

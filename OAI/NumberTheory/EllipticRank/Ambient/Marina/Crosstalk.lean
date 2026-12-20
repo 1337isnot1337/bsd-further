@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Sounding
-public import OAI.NumberTheory.RankCircuits.Flow.Rank
 
 @[expose] public section
 noncomputable section

@@ -4,11 +4,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Repeat
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Bundles
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Echelon
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TransferScalar
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Calls
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Subdegree
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Charges
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM

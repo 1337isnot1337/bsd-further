@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Power
 public import OAI.NumberTheory.BSD.RADCOM.C11.Word.Equiv
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
-public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Defs
 public import Mathlib.MeasureTheory.Constructions.Pi
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Univ

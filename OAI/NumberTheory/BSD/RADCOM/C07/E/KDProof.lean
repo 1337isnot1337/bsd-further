@@ -14,7 +14,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.E.SpecIntertwine
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Sheet
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.ArrSub
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
 
 /-!
 # Degree rigidity via trivial phase

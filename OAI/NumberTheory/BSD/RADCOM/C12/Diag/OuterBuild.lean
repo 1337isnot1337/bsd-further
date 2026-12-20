@@ -1,7 +1,6 @@
 module
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Outer
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral

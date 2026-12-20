@@ -2,8 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Spectator
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Chart
-import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 
 /-!
 # Relating equivalent columns

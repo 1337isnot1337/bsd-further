@@ -1,11 +1,8 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Pool
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Desc
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Neutral
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductTopology
 
 /-!

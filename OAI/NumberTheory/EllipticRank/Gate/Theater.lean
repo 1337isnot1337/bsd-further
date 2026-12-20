@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Stage
-public import OAI.NumberTheory.EllipticRank.Apex.Wind.Chart
 public import OAI.NumberTheory.EllipticRank.Gems.Catalog
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
 

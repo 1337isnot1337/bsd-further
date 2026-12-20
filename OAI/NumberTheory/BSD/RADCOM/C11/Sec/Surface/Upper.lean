@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Net
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Crossing
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Random.Balance
-import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Curve.Step
 
 /-!
 # Surface count: finite upper bound

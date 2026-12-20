@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Map
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Extras
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.DescSym
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
 
 /-!
 # Linearity, tensors and tags for the ultraproduct map

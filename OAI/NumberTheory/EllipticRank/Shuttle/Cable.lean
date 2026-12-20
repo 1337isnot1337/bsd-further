@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Chute
 public import OAI.NumberTheory.EllipticRank.HX.ZoneImage
-public import OAI.NumberTheory.RankCircuits.HX.WirePi
 
 @[expose] public section
 noncomputable section

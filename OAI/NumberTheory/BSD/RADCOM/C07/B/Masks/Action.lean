@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Operations
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.HomBox
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.LawMap
 
 /-!

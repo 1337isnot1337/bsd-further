@@ -1,8 +1,6 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.FineBooth.View
-public import OAI.NumberTheory.RankCircuits.Harp.Drive
-public import OAI.NumberTheory.RankCircuits.Glaze.Congruence
 
 @[expose] public section
 

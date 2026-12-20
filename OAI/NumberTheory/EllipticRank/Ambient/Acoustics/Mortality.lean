@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Soil
-import OAI.Algebra.Order.MultiplicationBounds
 
 @[expose] public section
 noncomputable section

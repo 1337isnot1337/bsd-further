@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Lanes
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Twist
 import OAI.NumberTheory.BSD.RADCOM.C11.World.RawGroup
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneAPI
-import OAI.NumberTheory.BSD.RADCOM.C11.World.Letter
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
 
 /-!

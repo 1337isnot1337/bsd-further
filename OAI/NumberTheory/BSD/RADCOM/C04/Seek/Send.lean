@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Road
 public import OAI.NumberTheory.BSD.RADCOM.ST.SectorChebot
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
-import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid
 import OAI.NumberTheory.RankCircuits.Place.API
 
 /-!

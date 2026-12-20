@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Image
-import OAI.NumberTheory.BSD.RADCOM.Cat.Cut
 
 /-!
 # Wide subcategories

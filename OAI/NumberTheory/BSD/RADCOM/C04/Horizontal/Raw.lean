@@ -4,13 +4,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.BlockNormalize
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.LitOps
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import all OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Defs
 import all OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Kit
 

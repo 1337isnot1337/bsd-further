@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Service
 public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
 import OAI.NumberTheory.HeckeWeil.T.Core.Shift
-import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Scale
 
 /-!

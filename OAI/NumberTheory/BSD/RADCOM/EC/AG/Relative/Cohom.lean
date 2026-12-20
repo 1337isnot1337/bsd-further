@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Adjunction
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Vector
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Pull
-public import OAI.NumberTheory.BSD.RADCOM.EC.H.Zero
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Higher
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Realize
 import Mathlib.RingTheory.LocalRing.Module

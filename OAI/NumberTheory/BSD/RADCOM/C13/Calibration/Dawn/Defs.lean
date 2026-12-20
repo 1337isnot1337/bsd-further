@@ -1,8 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.PixelService
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal
-public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralTensor
-public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralLinear
 
 /-!
 # Calibration on profile pixels at matched cones

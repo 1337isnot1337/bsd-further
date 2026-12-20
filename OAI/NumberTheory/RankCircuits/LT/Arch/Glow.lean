@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Probe
-public import OAI.NumberTheory.RankCircuits.LT.Arch.Chorus
 
 /-!
 # Characterizing the matrix coefficient

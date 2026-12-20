@@ -1,11 +1,8 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Stock
-public import OAI.NumberTheory.RankCircuits.NSA.Saturation
 
 public import OAI.NumberTheory.RankCircuits.Torque.Ballet.Prices
-public import OAI.NumberTheory.RankCircuits.Flags.GridCompact
-public import OAI.NumberTheory.RankCircuits.Flags.Mesh
 
 @[expose] public section
 noncomputable section

@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Game.Sep
 public import OAI.NumberTheory.EllipticRank.Inv.Game.Excess
-public import OAI.NumberTheory.EllipticRank.Inv.Game.Basket
 
 @[expose] public section
 noncomputable section

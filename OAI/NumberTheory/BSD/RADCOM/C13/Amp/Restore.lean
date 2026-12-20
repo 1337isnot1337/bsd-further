@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Amp.LiftRank
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
 
 /-!
 # Restoring a fixed multiplier

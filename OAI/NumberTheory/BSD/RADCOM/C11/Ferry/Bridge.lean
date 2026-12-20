@@ -1,11 +1,9 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Bridge
 public import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Unload
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.CohDefs
 import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Load
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic
 
 /-!
 # Bridge reduction via chest

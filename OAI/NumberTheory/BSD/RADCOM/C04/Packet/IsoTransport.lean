@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Map
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Descend
-import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.StdOps
 import OAI.NumberTheory.BSD.RADCOM.Cat.Conjugate
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic

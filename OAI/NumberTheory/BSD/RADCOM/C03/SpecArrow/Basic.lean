@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.RedPlus
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # Arrow specialization calculus

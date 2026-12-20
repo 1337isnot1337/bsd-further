@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.LitAPI
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Literal
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.WallSize
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Model

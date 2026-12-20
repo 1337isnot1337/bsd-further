@@ -4,8 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Local
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.CoverDiag
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
-import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Red
-import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Align
 

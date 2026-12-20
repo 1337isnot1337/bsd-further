@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Product
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Copy
 public import OAI.NumberTheory.EllipticRank.Ambient.Acoustics.HouseQuiet
-public import OAI.NumberTheory.RankCircuits.Rectangle.Tin
 
 @[expose] public section
 noncomputable section

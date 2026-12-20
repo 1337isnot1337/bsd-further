@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Pixel
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Law
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.MapDefs
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Shine
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product

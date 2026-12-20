@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.StageE
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Plane
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Correct
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Expected
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 
 @[expose] public section
 

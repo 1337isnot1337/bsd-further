@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomGood
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.RoomLinear
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Diag
-public import OAI.NumberTheory.BSD.RADCOM.ST.Full
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.C10

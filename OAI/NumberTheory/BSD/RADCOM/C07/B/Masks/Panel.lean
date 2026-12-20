@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.A.PairedBasic
 import OAI.NumberTheory.BSD.RADCOM.C07.A.BandStable
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Extend
-import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 

@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Note
 import OAI.NumberTheory.RankCircuits.LT.Amp.Function
-import OAI.NumberTheory.RankCircuits.LT.Amp.Stone
 
 @[expose] public section
 noncomputable section

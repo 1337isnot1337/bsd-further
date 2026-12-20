@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.SepKeep
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Keep
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Compact
 import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.API
-import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tower
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.TArr
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.PartCharge

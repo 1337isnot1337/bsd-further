@@ -3,12 +3,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Plot
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 import OAI.NumberTheory.BSD.RADCOM.C07.A.PairedBasic
-import OAI.NumberTheory.BSD.RADCOM.C07.A.RectBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Exact
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Extend
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Hull
 
 /-!
 # Events on plots

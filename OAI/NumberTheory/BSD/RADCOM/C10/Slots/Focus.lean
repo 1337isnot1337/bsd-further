@@ -1,9 +1,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Pixel
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Append
-import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Basic
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.WordSplit
-import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cat
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
 
 /-!

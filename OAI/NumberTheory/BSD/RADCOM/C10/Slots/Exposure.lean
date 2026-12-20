@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralTensor
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Here
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Objective
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.ShiftSat
-import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
 
 /-!
 # Exposure

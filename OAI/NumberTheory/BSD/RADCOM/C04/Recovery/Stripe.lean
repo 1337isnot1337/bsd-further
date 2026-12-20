@@ -3,8 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.PetalFan
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Spec
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Wt
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 
 /-!

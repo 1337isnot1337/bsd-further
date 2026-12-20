@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.GradedProof
-public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.SystemClosed
 
 /-!
 # From threshold bounds to uncharged EI on chains

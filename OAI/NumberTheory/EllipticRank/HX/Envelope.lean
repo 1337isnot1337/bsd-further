@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.HX.SectorOps
-public import OAI.NumberTheory.EllipticRank.HX.Biprod
 
 @[expose] public section
 noncomputable section

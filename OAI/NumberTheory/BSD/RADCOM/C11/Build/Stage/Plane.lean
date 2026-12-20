@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.SamplePlanes
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.RawGroup
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Basic
-import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!

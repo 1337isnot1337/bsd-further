@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Column
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Transport
 
 /-!
 # Column boxes

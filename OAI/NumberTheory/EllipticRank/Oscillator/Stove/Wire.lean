@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Stove.Tree
-public import OAI.NumberTheory.RankCircuits.NSA.RSum
 
 @[expose] public section
 noncomputable section

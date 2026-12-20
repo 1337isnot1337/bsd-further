@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Biscuit.Bite
-public import OAI.NumberTheory.RankCircuits.Torque.Rotor.Score
 public import OAI.NumberTheory.RankCircuits.Assembly.Dance
 
 @[expose] public section

@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.RSum
-public import OAI.NumberTheory.RankCircuits.NSA.Extrema
 public import OAI.NumberTheory.RankCircuits.Cash.NSA
 
 @[expose] public section

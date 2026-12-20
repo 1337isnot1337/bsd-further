@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Visual
-public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Price
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Rates
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Step

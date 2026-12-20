@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.STA.Paint
-public import OAI.NumberTheory.RankCircuits.Rectangle.Fly
 public import OAI.NumberTheory.RankCircuits.Pas.Delta.Depth
 
 @[expose] public section

@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Loss
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Service
-import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Functor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 @[expose] public noncomputable section

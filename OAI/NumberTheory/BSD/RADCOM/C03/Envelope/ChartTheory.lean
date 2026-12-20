@@ -5,8 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.C03.Cyl.Saturation
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Structural
-import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Plus
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
 
 /-!
 # The tautological chart on bundles

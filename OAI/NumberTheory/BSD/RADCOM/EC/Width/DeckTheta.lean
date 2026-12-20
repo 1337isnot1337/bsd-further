@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.DeckDefs
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const
 
 /-!

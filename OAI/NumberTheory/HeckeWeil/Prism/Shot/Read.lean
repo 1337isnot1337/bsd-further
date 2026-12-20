@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Shot.Mask
-public import OAI.NumberTheory.HeckeWeil.Prism.Mask.Lift
 import OAI.NumberTheory.HeckeWeil.Prism.SensorRules
 
 @[expose] public noncomputable section

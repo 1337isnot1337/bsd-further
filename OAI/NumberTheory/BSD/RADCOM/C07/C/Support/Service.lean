@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Task
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Select
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 import OAI.NumberTheory.BSD.RADCOM.Cat.ArrSub
 
 /-!

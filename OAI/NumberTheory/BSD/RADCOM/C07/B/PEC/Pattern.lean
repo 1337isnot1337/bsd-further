@@ -4,11 +4,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PECDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.RankDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Extend
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Check
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Hull
 
 /-!
 # Diagonal criterion for PEC

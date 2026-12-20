@@ -1,7 +1,6 @@
 module
 public import Mathlib.Algebra.Algebra.Pi
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Selector.SheetDefs
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Tor
 

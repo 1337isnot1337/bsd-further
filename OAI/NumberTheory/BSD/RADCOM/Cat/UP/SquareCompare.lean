@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.SquareModel
-public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Natural
 
 /-!
 # Comparison transformation for a square

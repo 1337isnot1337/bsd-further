@@ -4,10 +4,8 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Wall.StdOps
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BoxQuotmodel
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
-import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Local
-import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 

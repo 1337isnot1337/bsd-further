@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Shorten
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
-import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Places
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.ShiftSat
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap

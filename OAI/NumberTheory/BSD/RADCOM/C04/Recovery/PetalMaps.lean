@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Petal
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 
 /-!
 # Generic petal properties

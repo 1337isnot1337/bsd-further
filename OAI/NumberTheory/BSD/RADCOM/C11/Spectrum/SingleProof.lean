@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
 import OAI.NumberTheory.BSD.RADCOM.Cat.HomExtra
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
 

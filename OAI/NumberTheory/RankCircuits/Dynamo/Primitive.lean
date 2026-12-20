@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Maximum
 public import OAI.NumberTheory.RankCircuits.NSA.Step
-public import OAI.NumberTheory.RankCircuits.NSA.Extrema
 public import OAI.NumberTheory.RankCircuits.XTrop.Residue
 
 @[expose] public section

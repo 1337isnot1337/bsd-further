@@ -4,10 +4,6 @@ public import OAI.NumberTheory.RankCircuits.LT.CFT.Sharp
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Flag
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Tri
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Local.Box
-public import OAI.NumberTheory.RankCircuits.LT.CFT.Local.Done
-public import OAI.NumberTheory.RankCircuits.LT.CFT.Wind.Base
-public import OAI.NumberTheory.RankCircuits.LT.CFT.Wind.Dirichlet
-public import OAI.NumberTheory.RankCircuits.LT.CFT.Wind.Law
 
 public section
 noncomputable section

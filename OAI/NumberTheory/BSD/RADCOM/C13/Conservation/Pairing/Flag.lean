@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Sound
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BoxSubmodel

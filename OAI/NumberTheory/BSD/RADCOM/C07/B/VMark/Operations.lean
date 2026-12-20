@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Ops
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Valid
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Calibration
-public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Bridge
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.N
 
 /-!

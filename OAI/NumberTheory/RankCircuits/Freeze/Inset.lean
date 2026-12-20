@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Port
 public import OAI.NumberTheory.RankCircuits.Freeze.Refraction
-public import OAI.NumberTheory.RankCircuits.SPD.Double
 
 @[expose] public section
 noncomputable section

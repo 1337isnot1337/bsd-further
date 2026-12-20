@@ -7,9 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.API
 import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.Linear
 import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.Exact
 import OAI.NumberTheory.BSD.RADCOM.Pencil.HomBox
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Domain
-import OAI.NumberTheory.BSD.RADCOM.Pencil.BoxDom
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 
 /-! Sandwich families and external comparison for limits. -/
 

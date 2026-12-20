@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Close
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.CylinderFlag
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.TensorStack
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Wt
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.GradeFlagSum
 
 /-!

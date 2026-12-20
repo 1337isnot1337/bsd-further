@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Freeze.PassageFare
 public import OAI.NumberTheory.RankCircuits.Pas.Close.Wheel
-public import OAI.NumberTheory.RankCircuits.Freeze.Cargo
 
 @[expose] public section
 noncomputable section

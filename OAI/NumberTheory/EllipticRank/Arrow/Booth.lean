@@ -1,9 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Arrow.Repeat
-public import OAI.NumberTheory.RankCircuits.HX.DimPi
-public import OAI.NumberTheory.RankCircuits.HX.Factor
 public import OAI.NumberTheory.EllipticRank.Arrow.Hall
-public import OAI.NumberTheory.RankCircuits.HX.DescPi
 
 @[expose] public section
 noncomputable section

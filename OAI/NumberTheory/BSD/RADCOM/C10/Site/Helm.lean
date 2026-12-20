@@ -4,11 +4,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Clamp
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Tone
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.EndpointIn
-public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.OfSky
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Spread
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Cost
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
-import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Site.SmoothModel
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 

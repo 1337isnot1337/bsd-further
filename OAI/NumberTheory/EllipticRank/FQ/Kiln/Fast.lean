@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Window
 public import OAI.NumberTheory.EllipticRank.FQ.Kiln.WidePi
 public import OAI.NumberTheory.RankCircuits.Rich.Glue
-public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Split
 
 @[expose] public section
 noncomputable section

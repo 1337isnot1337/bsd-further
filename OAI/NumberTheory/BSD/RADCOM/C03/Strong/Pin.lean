@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.PinLimit
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Strong
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.PressureIso
 
 /-!

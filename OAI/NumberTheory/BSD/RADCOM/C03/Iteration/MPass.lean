@@ -2,8 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Tight
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Slice
 

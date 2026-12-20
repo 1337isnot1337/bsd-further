@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.BArr
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalReflection
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 
 /-!
 # Neutral ultraproduct map

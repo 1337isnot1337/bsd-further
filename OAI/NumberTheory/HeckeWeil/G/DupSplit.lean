@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Height
 public import OAI.NumberTheory.HeckeWeil.G.DupWeb
-public import OAI.NumberTheory.HeckeWeil.G.Center
 public import OAI.NumberTheory.HeckeWeil.G.Spectator
 
 @[expose] public section

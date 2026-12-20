@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.MNP
 public import OAI.NumberTheory.RankCircuits.Modular.Cost
 public import OAI.NumberTheory.RankCircuits.QPrice.Nonarch
-public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 
 /-!
 # Separation by modular prices

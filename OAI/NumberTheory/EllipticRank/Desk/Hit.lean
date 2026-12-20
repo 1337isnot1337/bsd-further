@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Desk.Threshold
 public import OAI.NumberTheory.EllipticRank.Flux.Target
-public import OAI.NumberTheory.EllipticRank.Rebase.Bind
 public import OAI.NumberTheory.EllipticRank.Desk.Score
 
 @[expose] public section

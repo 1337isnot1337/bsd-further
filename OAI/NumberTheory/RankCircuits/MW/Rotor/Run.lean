@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.NSA.PouchLog
 
 public import OAI.NumberTheory.RankCircuits.MW.Rotor.Mesh
-public import OAI.NumberTheory.RankCircuits.MW.Mill.Basic
 
 @[expose] public section
 noncomputable section

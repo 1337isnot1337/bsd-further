@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.MW.Rotor.Pack
 public import OAI.NumberTheory.RankCircuits.MW.Rotor.Fare
-public import OAI.NumberTheory.RankCircuits.MW.Cabinet.Sum
 
 @[expose] public section
 noncomputable section

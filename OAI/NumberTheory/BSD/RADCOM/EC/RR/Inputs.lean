@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.H.Higher
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Inj
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Exact
-import OAI.NumberTheory.BSD.RADCOM.EC.AG.Frame
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Cartier
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Normal
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pad

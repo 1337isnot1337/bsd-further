@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Provisions
 public import OAI.NumberTheory.EllipticRank.Ambient.Menu.Retail
-public import OAI.NumberTheory.RankCircuits.Rectangle.Manifest
 
 @[expose] public section
 noncomputable section

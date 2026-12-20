@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.RowProj
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Coupled
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Plane
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Shear
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 
 @[expose] public section
 noncomputable section

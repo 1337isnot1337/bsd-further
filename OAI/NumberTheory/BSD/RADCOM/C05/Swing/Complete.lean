@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Hull
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.PathAPI
 import OAI.NumberTheory.HeckeWeil.AR.Revaluation
-import OAI.NumberTheory.HeckeWeil.AR.Rank
 
 /-! Existence of a complete lattice for the swing. -/
 

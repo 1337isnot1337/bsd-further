@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Wave
 public import OAI.NumberTheory.RankCircuits.Lantern.Codon
-public import OAI.NumberTheory.EllipticRank.Brief.Small
 
 @[expose] public section
 noncomputable section

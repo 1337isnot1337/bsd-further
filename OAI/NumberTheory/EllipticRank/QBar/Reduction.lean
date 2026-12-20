@@ -1,7 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.QBar.Base
-public import OAI.NumberTheory.RankCircuits.HX.Weight
-public import OAI.NumberTheory.RankCircuits.HX.Leak
 
 /-!
 # Reduction operations

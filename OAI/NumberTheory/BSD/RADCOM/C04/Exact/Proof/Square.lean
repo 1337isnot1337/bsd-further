@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Local
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 
 /-!
 # Transport of isomorphisms across a square

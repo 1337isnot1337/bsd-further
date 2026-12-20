@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Ambient.Radio.Reception
 public import OAI.NumberTheory.EllipticRank.Ambient.Tide.Cleat
 public import OAI.NumberTheory.EllipticRank.Ambient.Tide.Rigging
-public import OAI.NumberTheory.EllipticRank.Ambient.Basin.Basin
 
 @[expose] public section
 noncomputable section

@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.LitMult.AlignmentTests
 import OAI.NumberTheory.BSD.RADCOM.Mix.Killing
 import OAI.NumberTheory.BSD.RADCOM.Mix.PacketTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
-import OAI.NumberTheory.BSD.RADCOM.Cat.Image
 
 /-! Unary kernels and difference stability. -/
 

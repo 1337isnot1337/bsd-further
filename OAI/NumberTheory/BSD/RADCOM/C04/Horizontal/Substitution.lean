@@ -2,11 +2,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Send
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Ren
 import OAI.NumberTheory.BSD.RADCOM.HMat.Ren.Basic
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Deck
-import OAI.NumberTheory.BSD.RADCOM.EC.Width.Rename
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.BlockLA
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt

@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.FlagRules
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Places
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawWasserstein
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.LinkFlag
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Filter Topology

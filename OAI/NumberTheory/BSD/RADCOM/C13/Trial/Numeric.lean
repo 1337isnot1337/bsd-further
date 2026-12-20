@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Mix.Marker
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Markers
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cap
 
 /-!

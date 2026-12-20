@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Masks.Reel
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 import OAI.NumberTheory.BSD.RADCOM.Pressure.CapMap
 

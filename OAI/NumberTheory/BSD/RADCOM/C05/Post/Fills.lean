@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Generate
-public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 
 /-!
 # Rich perturbations

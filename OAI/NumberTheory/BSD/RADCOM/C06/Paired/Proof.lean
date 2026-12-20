@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NTheory
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Widths
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Build
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralLinear
 import Mathlib.NumberTheory.LSeries.PrimesInAP
 
 namespace OAI.NumberTheory.BSD.RADCOM.Paired

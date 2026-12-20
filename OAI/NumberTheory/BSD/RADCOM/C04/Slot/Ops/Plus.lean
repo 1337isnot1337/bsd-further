@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.LawMap
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Joint
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Local
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Sharp
@@ -10,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Plus
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.RedPlus
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Grid
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Plus
 
 /-!
 # Restrictions: sums and zero

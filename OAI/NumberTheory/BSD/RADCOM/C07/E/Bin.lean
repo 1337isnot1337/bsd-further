@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Cell
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Plus
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!

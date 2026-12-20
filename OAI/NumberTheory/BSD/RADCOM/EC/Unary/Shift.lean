@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Average
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Defs
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Zero
-import OAI.NumberTheory.BSD.RADCOM.EC.H.Map
 
 /-! Degree shifting by an embedding into copies of a positive twist. -/
 

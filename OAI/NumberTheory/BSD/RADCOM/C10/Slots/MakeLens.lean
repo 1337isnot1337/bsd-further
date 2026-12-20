@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Diag
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Outer
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
-public import OAI.NumberTheory.BSD.RADCOM.ST.Full
 
 /-! Deterministic lens from query realizations. -/
 

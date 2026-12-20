@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Frost
-public import OAI.NumberTheory.RankCircuits.Flags.Extract
 
 @[expose] public section
 noncomputable section

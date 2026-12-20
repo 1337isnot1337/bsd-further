@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsLength
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsTransport
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsJoin
 import OAI.NumberTheory.HeckeWeil.AR.Idempotent
-import OAI.NumberTheory.HeckeWeil.G.Mix
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 

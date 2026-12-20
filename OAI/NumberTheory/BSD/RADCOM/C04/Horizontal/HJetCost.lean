@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
 public import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Defs
 

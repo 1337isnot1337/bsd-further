@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Realization
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Frame
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Port
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Box
-import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalReflection
 
 /-!

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Align.Scene
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Cylinder
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Triangle
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 
 /-!
 # Conditioning on a unary gauge label

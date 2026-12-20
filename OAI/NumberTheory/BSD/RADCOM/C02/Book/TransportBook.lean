@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.LinkFlag
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Pull
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 import OAI.NumberTheory.HeckeWeil.Information.Law
 
 /-!

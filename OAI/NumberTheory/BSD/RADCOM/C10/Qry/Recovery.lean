@@ -1,26 +1,20 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Steps
-import OAI.NumberTheory.BSD.RADCOM.C10.PP.Basic
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Critical
-import OAI.NumberTheory.BSD.RADCOM.C10.PP.Geometry
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.InstallJoint
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Iso
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.JointCuts
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.MakePair
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Naked
-import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ranks
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Retag
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.InstallLink
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.OfRaw
-import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Presentation
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Profile
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Transport
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Within
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Desc
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 

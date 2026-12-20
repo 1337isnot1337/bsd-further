@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Slope
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct

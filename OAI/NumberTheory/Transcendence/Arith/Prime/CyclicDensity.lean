@@ -4,7 +4,6 @@ public import OAI.NumberTheory.Transcendence.Arith.Prime.CyclicTests
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.L
 import OAI.NumberTheory.Transcendence.Arith.Prime.PrimeIdeal
 import OAI.NumberTheory.Transcendence.Arith.Local.Frob
-import OAI.NumberTheory.Transcendence.Arith.Local.Place
 
 /-!
 # Natural Chebotarev for cyclic tests

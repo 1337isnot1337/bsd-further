@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.SQ.Sweep.Slack
 public import OAI.NumberTheory.RankCircuits.SQ.Sweep.Echo
 public import OAI.NumberTheory.RankCircuits.SQ.Meter.Cut
-public import OAI.NumberTheory.RankCircuits.SQ.Metric
 
 @[expose] public section
 noncomputable section

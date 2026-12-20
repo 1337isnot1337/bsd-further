@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Service
 import OAI.NumberTheory.BSD.RADCOM.Cat.Pullback.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 
 /-!

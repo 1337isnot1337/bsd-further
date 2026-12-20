@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.GradeStep.Points
 public import OAI.NumberTheory.BSD.RADCOM.C11.GradeStep.Lim
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Step
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.WordLemmas
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Unary
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Chain
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
 

@@ -4,10 +4,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Sharp
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Joint
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Equality
-import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Generic
 
 /-! Drum primitives from restriction family theory. -/
 

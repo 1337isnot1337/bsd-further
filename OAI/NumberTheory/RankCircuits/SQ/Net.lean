@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Travel
-public import OAI.NumberTheory.RankCircuits.Flags.Mesh
 
 @[expose] public section
 noncomputable section

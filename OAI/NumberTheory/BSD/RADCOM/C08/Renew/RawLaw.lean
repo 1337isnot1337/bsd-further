@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Slot.SharpCut
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.FlowOps
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Relations
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Red
 
 /-! # Arrows on tape and hat slices, before taking limits -/

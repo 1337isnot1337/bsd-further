@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Archive.Palette
 public import OAI.NumberTheory.RankCircuits.VF.Output
-public import OAI.NumberTheory.RankCircuits.Flags.Mesh
 
 @[expose] public section
 noncomputable section

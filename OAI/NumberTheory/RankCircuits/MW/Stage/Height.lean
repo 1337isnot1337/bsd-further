@@ -5,7 +5,6 @@ public import OAI.NumberTheory.RankCircuits.MW.VerPrice
 public import OAI.NumberTheory.RankCircuits.MW.Desk.Repair
 public import OAI.NumberTheory.RankCircuits.MW.Kite.Split
 
-public import OAI.NumberTheory.RankCircuits.Rich.Lift
 
 @[expose] public section
 noncomputable section

@@ -8,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Map
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Functor
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Functors
 
 /-!
 # Spectators in a reduction

@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Defs
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Sound
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transport
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Exact
 

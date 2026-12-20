@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.ShaFiniteness.Adelic.Modulus
 public import OAI.NumberTheory.RankCircuits.Place.API
 import OAI.NumberTheory.RankCircuits.Place.Complete
-import OAI.NumberTheory.RankCircuits.Place.Weak
 
 /-!
 # Scaling to a real-valued budget

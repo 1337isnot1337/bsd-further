@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic
-public import OAI.NumberTheory.RankCircuits.Rich.Tokens
 
 @[expose] public section
 noncomputable section

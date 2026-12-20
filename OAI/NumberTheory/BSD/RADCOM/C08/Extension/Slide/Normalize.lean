@@ -4,9 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.HereComp
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi

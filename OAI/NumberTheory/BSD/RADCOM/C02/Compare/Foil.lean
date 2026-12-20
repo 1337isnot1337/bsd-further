@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Fan.Base
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Defs
-public import OAI.NumberTheory.RankCircuits.Spectrum.Action
 
 /-! # Spectral frame of a Deck (Fan Base) -/
 

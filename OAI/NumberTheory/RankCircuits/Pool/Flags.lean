@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Pool.Hits
 public import OAI.NumberTheory.RankCircuits.Lens.LensAt
-public import OAI.NumberTheory.RankCircuits.Flags.Zip
 
 @[expose] public section
 noncomputable section

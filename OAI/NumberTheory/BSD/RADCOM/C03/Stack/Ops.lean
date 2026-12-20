@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntAdd
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Transport
 
 /-!
 # Operations on stable stacks

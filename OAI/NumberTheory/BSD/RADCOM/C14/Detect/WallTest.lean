@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Literal
 public import OAI.NumberTheory.BSD.RADCOM.Mix.PacketAPI
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.API
-import OAI.NumberTheory.BSD.RADCOM.Cat.Cancel
 
 /-!
 # Wall tests in mixed systems

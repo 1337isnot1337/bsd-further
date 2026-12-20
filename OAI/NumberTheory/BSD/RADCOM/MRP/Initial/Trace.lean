@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Plot
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Cultivation
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Static
-import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Basic
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
 import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.BackdropAPI

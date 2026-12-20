@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: install on a fair Boat. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Install.Casting
-public import OAI.NumberTheory.RankCircuits.Rectangle.DigitPage
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Wide
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.WakeDigit
 

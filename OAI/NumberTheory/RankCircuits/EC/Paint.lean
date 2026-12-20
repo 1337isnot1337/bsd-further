@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.EC.Palette
 public import OAI.NumberTheory.RankCircuits.EC.Read
-public import OAI.NumberTheory.RankCircuits.EC.Clear
 
 /-!
 # Painting palette letters

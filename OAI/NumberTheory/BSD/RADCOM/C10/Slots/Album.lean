@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.AlbumDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.CollageTask
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.RankLaw
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Focus
-import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Basic
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Geometry
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Padding
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Functor

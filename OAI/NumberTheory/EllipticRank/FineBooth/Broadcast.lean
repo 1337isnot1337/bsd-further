@@ -1,9 +1,7 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.FineBooth.Timeline
-public import OAI.NumberTheory.RankCircuits.Harp.DrivePerm
 public import OAI.NumberTheory.RankCircuits.Freeze.Transit
-public import OAI.NumberTheory.RankCircuits.VF.Config
 
 @[expose] public section
 

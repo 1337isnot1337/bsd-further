@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Pose
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FullScale
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
-import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ops
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
 
 /-!

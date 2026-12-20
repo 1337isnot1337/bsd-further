@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Cols
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Plus
 
 /-!
 # Finite copowers in a linear Sheet

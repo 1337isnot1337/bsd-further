@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.World.Iso
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.UPLinkTen
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Coherent
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Subst
-import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Relax
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Plane
 

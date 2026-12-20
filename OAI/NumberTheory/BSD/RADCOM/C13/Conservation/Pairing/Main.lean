@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.PairingService
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Pairing.Blocks
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.System
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
-import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Bracket
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Lift
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Basic
 import OAI.NumberTheory.BSD.RADCOM.C13.MarkerPD

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Stove.Frame
 public import OAI.NumberTheory.RankCircuits.Rich.Box
 public import OAI.NumberTheory.RankCircuits.Rich.TupleMint
-public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Sums
 
 @[expose] public section
 noncomputable section

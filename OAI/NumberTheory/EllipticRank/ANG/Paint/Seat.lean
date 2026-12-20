@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Wash
 public import OAI.NumberTheory.EllipticRank.ANG.Perm
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Traffic
 
 @[expose] public section
 

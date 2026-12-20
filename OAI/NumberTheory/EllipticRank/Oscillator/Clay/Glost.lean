@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Lantern.Rays
 public import OAI.NumberTheory.RankCircuits.Mac.Base
 public import OAI.NumberTheory.RankCircuits.Mac.Swing
 public import OAI.NumberTheory.RankCircuits.Marker.Realizes
-public import OAI.NumberTheory.RankCircuits.Marker.Linear
 public import OAI.NumberTheory.RankCircuits.Ramp.Sum
 public import OAI.NumberTheory.RankCircuits.Flags.UI
 

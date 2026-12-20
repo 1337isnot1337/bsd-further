@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.StarLaw
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.RankLaw
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.KernelLaw
-public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.AtomLaw
 
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Kit
 

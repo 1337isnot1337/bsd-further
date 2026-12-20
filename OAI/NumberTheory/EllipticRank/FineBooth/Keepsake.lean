@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.NSA.Near
-public import OAI.NumberTheory.RankCircuits.NSA.Saturation
 
 @[expose] public section
 

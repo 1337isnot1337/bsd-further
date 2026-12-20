@@ -2,8 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Pane
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.AtomLaw
 public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Defs
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.TenSheet
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Tag
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Functor
 
 @[expose] public noncomputable section

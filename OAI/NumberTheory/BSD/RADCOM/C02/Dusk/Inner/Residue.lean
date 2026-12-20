@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.CellAPI
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Decode
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Settle
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Extend
-import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Swing
 
 set_option autoImplicit false
 

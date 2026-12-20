@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalPair
-public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
 
 /-!
 # Calibration rules

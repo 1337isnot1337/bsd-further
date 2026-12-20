@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Fee.Meet
-public import OAI.NumberTheory.RankCircuits.XTrop.Residue
 
 @[expose] public section
 noncomputable section

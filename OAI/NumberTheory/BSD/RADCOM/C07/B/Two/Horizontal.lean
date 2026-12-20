@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Transform
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
-public import OAI.NumberTheory.BSD.RADCOM.LitMult.Bridge
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 

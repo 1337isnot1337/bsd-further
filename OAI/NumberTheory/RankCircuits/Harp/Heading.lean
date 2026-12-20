@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Register
-public import OAI.NumberTheory.RankCircuits.Harp.Reprise
 public import OAI.NumberTheory.RankCircuits.Freeze.Column
 
 @[expose] public section

@@ -2,10 +2,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Reduction
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Charge
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.PlaceArr
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
 public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Diagonal
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Box
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 
 /-!

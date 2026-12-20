@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Two
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Envelope
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.PairedBasic
-import OAI.NumberTheory.BSD.RADCOM.C07.A.SyntaxBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Extend
 
 /-!

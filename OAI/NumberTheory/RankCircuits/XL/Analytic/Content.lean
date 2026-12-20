@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Sprigs
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Teeth
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Tips
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Burin
 
 /-!

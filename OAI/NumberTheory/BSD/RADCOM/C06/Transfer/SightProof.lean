@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Combine
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.PreRen
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 
 /-!

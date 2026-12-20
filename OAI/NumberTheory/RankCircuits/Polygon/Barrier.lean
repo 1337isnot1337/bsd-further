@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.NSA.Range
-public import OAI.NumberTheory.RankCircuits.NSA.Extrema
 public import OAI.NumberTheory.RankCircuits.Cash.NSA
 
 @[expose] public section

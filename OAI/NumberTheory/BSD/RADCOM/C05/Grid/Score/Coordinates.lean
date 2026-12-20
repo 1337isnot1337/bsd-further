@@ -2,8 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score.Plane
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score.Assemble
-public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
-import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeCap
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 
 /-!

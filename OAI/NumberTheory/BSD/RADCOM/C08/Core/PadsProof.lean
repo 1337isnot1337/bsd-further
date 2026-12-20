@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
-import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
 import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Basic
 
 /-!

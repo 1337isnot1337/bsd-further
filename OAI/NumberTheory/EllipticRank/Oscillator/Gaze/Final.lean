@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Supplies
 public import OAI.NumberTheory.EllipticRank.Oscillator.Track.Placed
 public import OAI.NumberTheory.EllipticRank.Oscillator.Trial.Tested
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Quarry
-public import OAI.NumberTheory.RankCircuits.Tunnel.Deck
 
 @[expose] public section
 noncomputable section

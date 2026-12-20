@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Inspection
-public import OAI.NumberTheory.RankCircuits.Lens.HMass
 
 @[expose] public section
 noncomputable section

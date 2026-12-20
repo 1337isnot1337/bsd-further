@@ -4,8 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Row
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Twin
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Letter.Cylinder
-import OAI.NumberTheory.BSD.RADCOM.C10.Letter.Bloat
-import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ops
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 

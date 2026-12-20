@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Triangle
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Speed
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.SharpLoss
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
 
 /-!

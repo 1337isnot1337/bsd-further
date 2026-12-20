@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Basic
 public import OAI.NumberTheory.RankCircuits.LT.Holo.Laws
-public import OAI.NumberTheory.RankCircuits.LT.Base.Signal
 
 @[expose] public section
 noncomputable section

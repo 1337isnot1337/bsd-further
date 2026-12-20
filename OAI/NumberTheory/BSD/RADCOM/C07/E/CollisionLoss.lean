@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.ST.SepTheory
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Savings
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Three
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 
 /-!

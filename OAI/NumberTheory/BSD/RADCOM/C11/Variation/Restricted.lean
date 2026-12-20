@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Cell
-public import OAI.NumberTheory.ShaFiniteness.Flags.Spread
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 
 /-!

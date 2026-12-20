@@ -2,8 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.HX.Peel
 public import OAI.NumberTheory.RankCircuits.HX.DimPi
-public import OAI.NumberTheory.RankCircuits.HX.Factor
-public import OAI.NumberTheory.RankCircuits.HX.PiMap
 
 @[expose] public section
 noncomputable section

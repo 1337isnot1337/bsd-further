@@ -1,10 +1,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.System
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Loop
-import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Hom
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.FocusProof
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Reduction
-import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
 
 /-!
 # Vertical shuttle assembly

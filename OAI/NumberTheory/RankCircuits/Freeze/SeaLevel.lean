@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Tidepool
 public import OAI.NumberTheory.RankCircuits.Freeze.Catwalk
-public import OAI.NumberTheory.RankCircuits.Freeze.Fall
 
 @[expose] public section
 noncomputable section

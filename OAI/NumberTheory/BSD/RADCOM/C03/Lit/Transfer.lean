@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.ReadingOps
-import OAI.NumberTheory.BSD.RADCOM.Cat.Box
 
 /-!
 # Generic literal inclusion transfer

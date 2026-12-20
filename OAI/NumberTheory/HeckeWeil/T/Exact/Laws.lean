@@ -14,7 +14,6 @@ import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PhaseBOutput
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorConstruction
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorMeso
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorNumeric
-import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorTree
 import OAI.NumberTheory.Transcendence.Tensor.Robust.Final
 import OAI.NumberTheory.Transcendence.Tensor.Tropical.Crossing
 import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Crossing

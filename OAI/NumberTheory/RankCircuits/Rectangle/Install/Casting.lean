@@ -5,7 +5,6 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Basket
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Radar
 public import OAI.NumberTheory.RankCircuits.Rectangle.Lens.Shine
 public import OAI.NumberTheory.EllipticRank.Ambient.Basin.Hoist
-public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Arc
 
 @[expose] public section
 noncomputable section

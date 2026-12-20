@@ -5,7 +5,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.AEP.Act
 public import OAI.NumberTheory.RankCircuits.HGrid
 public import OAI.NumberTheory.RankCircuits.HZMod
 public import OAI.NumberTheory.RankCircuits.Igneous.Deck
-public import OAI.NumberTheory.RankCircuits.HPerm
 
 @[expose] public section
 noncomputable section

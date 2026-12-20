@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Arc
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Hold
-public import OAI.NumberTheory.RankCircuits.Lens.Cell
 
 @[expose] public section
 noncomputable section

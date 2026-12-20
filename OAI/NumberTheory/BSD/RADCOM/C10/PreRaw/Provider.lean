@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Service
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Pressure
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.CohDefs
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Cylinder
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Ready
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Prefixes

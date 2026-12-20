@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Meter.Dial
-public import OAI.NumberTheory.RankCircuits.Flags.Round
 
 @[expose] public section
 noncomputable section

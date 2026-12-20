@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Relay.Return
 public import OAI.NumberTheory.EllipticRank.ANG.Perm
-public import OAI.NumberTheory.EllipticRank.ANG.Pads
 public import OAI.NumberTheory.EllipticRank.LEX.Deploy
 
 @[expose] public section

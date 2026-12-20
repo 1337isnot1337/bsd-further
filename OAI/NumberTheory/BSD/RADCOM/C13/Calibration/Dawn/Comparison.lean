@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Deck
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Turn
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom

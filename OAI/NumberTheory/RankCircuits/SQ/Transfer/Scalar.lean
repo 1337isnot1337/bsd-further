@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Transfer.Gentle
 public import OAI.NumberTheory.RankCircuits.SQ.VerBill
-public import OAI.NumberTheory.RankCircuits.Lens.StableScalar
 
 @[expose] public section
 noncomputable section

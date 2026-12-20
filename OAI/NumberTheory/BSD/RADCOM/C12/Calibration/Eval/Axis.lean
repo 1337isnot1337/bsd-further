@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Stencil
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Marks
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pic
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic

@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Hearth.Fuel
 public import OAI.NumberTheory.RankCircuits.Ramp.Mask
-public import OAI.NumberTheory.RankCircuits.Igneous.Giant
 public import OAI.NumberTheory.RankCircuits.NSA.RTrop
 
 @[expose] public section

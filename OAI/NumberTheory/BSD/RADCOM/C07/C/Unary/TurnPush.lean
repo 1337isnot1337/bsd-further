@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Turn
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Map
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
 
 /-!
 # Pushforward of a rotation witness

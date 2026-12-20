@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Heat
-import OAI.Algebra.Order.MultiplicationBounds
 
 /-! # Weighted requests -/
 

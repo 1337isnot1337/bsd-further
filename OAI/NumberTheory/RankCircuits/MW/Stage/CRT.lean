@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.MW.Joint.Cube
 public import OAI.NumberTheory.RankCircuits.MW.Stage.Tint
-public import OAI.NumberTheory.RankCircuits.MW.Ticket.Batch
 public import OAI.NumberTheory.RankCircuits.MW.Stage.Split
 
 @[expose] public section

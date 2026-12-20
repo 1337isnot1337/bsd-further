@@ -1,11 +1,9 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Pad
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Marked
-import OAI.NumberTheory.BSD.RADCOM.C07.E.Intensity
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 
 /-!

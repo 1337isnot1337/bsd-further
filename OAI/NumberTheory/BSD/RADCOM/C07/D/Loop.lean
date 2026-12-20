@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.BridgeTask
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Exact
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Actions
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Period
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 

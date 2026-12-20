@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Hoist
 public import OAI.NumberTheory.RankCircuits.NSA.Mix
-public import OAI.NumberTheory.RankCircuits.Rich.Tactic
 
 @[expose] public section
 noncomputable section

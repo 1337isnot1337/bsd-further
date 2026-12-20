@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Cross.Columns
 public import OAI.NumberTheory.RankCircuits.XL.Cross.Fork
-public import OAI.NumberTheory.RankCircuits.XL.Auto.WidthAPI
 
 @[expose] public section
 noncomputable section

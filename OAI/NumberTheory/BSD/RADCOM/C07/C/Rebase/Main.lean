@@ -2,8 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Approx
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Task
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Tasks
-import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 

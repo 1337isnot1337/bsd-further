@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Cargo
 public import OAI.NumberTheory.RankCircuits.Freeze.Dock
-import OAI.Algebra.Order.MultiplicationBounds
 
 @[expose] public section
 noncomputable section

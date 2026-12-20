@@ -3,7 +3,6 @@ public import OAI.NumberTheory.EllipticRank.Rebase.Hatch
 public import OAI.NumberTheory.EllipticRank.Rebase.Port
 public import OAI.NumberTheory.EllipticRank.Rebase.Stitch
 public import OAI.NumberTheory.EllipticRank.Rebase.Bind
-public import OAI.NumberTheory.EllipticRank.QBar.Flat
 
 @[expose] public section
 noncomputable section

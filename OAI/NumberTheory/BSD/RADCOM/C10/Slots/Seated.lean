@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Replay
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Probe
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Slots
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Realize
-public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohDefs
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM

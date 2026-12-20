@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Cancel
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Hom
 
 public section

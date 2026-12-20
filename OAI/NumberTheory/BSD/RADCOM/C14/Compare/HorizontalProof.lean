@@ -2,8 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Horizontal
 import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Match
 public import OAI.NumberTheory.BSD.RADCOM.C15.Court
-import OAI.NumberTheory.BSD.RADCOM.C14.Back.Rect
-import OAI.NumberTheory.BSD.RADCOM.C14.Back.Sector
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Reduction
 
 /-!

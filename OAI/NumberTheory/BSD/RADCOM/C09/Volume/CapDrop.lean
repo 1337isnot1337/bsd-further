@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.CapTools
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 
 /-!

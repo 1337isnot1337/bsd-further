@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Relay
 public import OAI.NumberTheory.RankCircuits.Jamb.Auger
-public import OAI.NumberTheory.RankCircuits.Crystal.Whirl
 
 @[expose] public section
 noncomputable section

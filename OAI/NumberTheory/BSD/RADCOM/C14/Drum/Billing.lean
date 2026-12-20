@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Reward
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Lifting
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxPartition
 
 /-! # Comparing rate bills by ordinary rewards -/
 

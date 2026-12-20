@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Spar.Tack
-public import OAI.NumberTheory.RankCircuits.Torque.Shade.Quota
 
 @[expose] public section
 noncomputable section

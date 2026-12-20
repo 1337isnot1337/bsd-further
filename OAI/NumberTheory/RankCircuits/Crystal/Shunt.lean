@@ -2,7 +2,6 @@ module
 -- OAI.NumberTheory.EllipticRank changes: Pod for ear and spare.
 public import OAI.NumberTheory.RankCircuits.Crystal.Chime
 public import OAI.NumberTheory.RankCircuits.Lantern.Parallel
-public import OAI.NumberTheory.RankCircuits.Crystal.Swap
 
 @[expose] public section
 noncomputable section

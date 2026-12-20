@@ -4,7 +4,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Geo.Head
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Zone
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Pages
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Ledger
-public import OAI.NumberTheory.RankCircuits.LT.Amp.Finite
 
 @[expose] public section
 noncomputable section

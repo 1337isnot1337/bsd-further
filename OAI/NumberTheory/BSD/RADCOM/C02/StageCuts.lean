@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.HeckeWeil.G.Cylinder
 public import OAI.NumberTheory.HeckeWeil.G.Height
 public import OAI.NumberTheory.HeckeWeil.AR.BTCost
-public import OAI.NumberTheory.HeckeWeil.G.Mix
 
 /-!
 # Cut transport on metric stages

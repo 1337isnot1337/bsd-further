@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Kayak.Means
-public import OAI.NumberTheory.EllipticRank.XTR.FirstSpec
 public import OAI.NumberTheory.EllipticRank.XTR.Grade
 
 @[expose] public section

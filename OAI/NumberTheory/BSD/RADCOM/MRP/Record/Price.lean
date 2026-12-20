@@ -4,8 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Middle
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Fee
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Motion
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Of
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
-import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Tensor
 
 /-!
 # Price: normalized displacement

@@ -2,10 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Pool.Length
-public import OAI.NumberTheory.RankCircuits.Pool.Tiny
 public import OAI.NumberTheory.RankCircuits.SQ.VerBill
-public import OAI.NumberTheory.RankCircuits.Rectangle.LensOn
-public import OAI.NumberTheory.RankCircuits.SQ.AutBudget
 public import OAI.NumberTheory.RankCircuits.WFlags.Lift
 
 @[expose] public section

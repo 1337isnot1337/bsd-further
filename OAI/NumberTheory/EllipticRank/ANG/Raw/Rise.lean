@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Copy
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Gaussian
 
 @[expose] public section
 

@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
 import OAI.NumberTheory.HeckeWeil.AR.ExtendedProof
 import OAI.NumberTheory.HeckeWeil.AR.CutProof
-import OAI.NumberTheory.HeckeWeil.AR.Displ
 import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 import OAI.NumberTheory.ShaFiniteness.Flags.Canon.Moment
 import OAI.NumberTheory.ShaFiniteness.Flags.Canon.Cone

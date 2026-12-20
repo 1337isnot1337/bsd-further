@@ -2,10 +2,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Right
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.MapTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
 import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Batched
 

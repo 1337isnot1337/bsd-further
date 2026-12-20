@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Carry
 public import OAI.NumberTheory.RankCircuits.Dynamo.ToStrike
-public import OAI.NumberTheory.RankCircuits.Dynamo.Stage
 public import OAI.NumberTheory.RankCircuits.Bard.Gate
 
 @[expose] public section

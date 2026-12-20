@@ -1,7 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Bisq.Fife.Sound
-public import OAI.NumberTheory.RankCircuits.Tunnel.DeckMass
-public import OAI.NumberTheory.RankCircuits.Flags.Hinge
 public import Mathlib.Algebra.QuadraticDiscriminant
 
 @[expose] public section

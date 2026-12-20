@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Rig
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 
 /-!
 # Palette laws on field pencil

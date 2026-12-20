@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.EndClosed
 public import OAI.NumberTheory.BSD.RADCOM.C12.TensorDescend
 import OAI.NumberTheory.BSD.RADCOM.C12.Line.Amp
 import OAI.NumberTheory.BSD.RADCOM.Cat.ArrContTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
 
 /-!

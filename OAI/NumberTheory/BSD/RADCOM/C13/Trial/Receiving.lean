@@ -1,12 +1,9 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Center
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BoxSubmodel
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Shift
 
 /-!

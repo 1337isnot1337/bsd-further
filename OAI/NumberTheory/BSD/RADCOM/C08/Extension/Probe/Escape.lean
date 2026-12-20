@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.MapTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 
 /-!
 # Generic shadow and witnesses of probe matrices

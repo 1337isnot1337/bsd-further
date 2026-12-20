@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Defs
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Cross
-import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
 
 /-!
 # Link ray sandwich

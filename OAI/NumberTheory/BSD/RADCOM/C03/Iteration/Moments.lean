@@ -4,10 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Optimizer
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.LinkCone
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 

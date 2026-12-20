@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Metric
-public import OAI.NumberTheory.RankCircuits.Flags.Score
 
 @[expose] public section
 noncomputable section

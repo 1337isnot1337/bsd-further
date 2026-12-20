@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Vocal
-import OAI.NumberTheory.HeckeWeil.AR.Charge
 
 /-!
 # Passage with signals

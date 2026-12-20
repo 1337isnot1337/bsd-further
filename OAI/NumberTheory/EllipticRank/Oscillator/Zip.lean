@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Spiral
 public import OAI.NumberTheory.EllipticRank.Rebase.Result
-public import OAI.NumberTheory.RankCircuits.HX.Leak
 public import OAI.NumberTheory.EllipticRank.Oscillator.Drift
 
 @[expose] public section

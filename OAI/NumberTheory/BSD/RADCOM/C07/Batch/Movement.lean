@@ -2,9 +2,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Extern
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
-import OAI.NumberTheory.BSD.RADCOM.HMat.Det
 
 /-!
 # The trial clocks and loom

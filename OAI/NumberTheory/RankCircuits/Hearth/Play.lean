@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Hearth.Mean
 public import OAI.NumberTheory.RankCircuits.Dynamo.Reach
-public import OAI.NumberTheory.RankCircuits.Flags.Prox
 
 @[expose] public section
 noncomputable section

@@ -1,11 +1,9 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Fields
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Deck
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.ModelWidth
-import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Extend
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Model
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Cells
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Fold
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.RankCircuits.Rich.Path
 public import OAI.NumberTheory.RankCircuits.Rich.TupleMint
 public import OAI.NumberTheory.RankCircuits.Rich.Arrive
 public import OAI.NumberTheory.RankCircuits.Dynamo.Maximum
-public import OAI.NumberTheory.RankCircuits.NSA.Solo
 public import OAI.NumberTheory.RankCircuits.Flags.Prox
 
 @[expose] public section

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Launch.Labels
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Ticket
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Sample
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.TicketAPI
-import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Unary
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.ProductSystem
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Subst
 

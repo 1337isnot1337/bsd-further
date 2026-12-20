@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Window
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
 
 /-!
 # Safe chain (lane prefixes)

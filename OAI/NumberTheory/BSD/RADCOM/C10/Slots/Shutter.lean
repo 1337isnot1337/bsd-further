@@ -2,13 +2,11 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.AlbumDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Panel
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.MapDefs
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackStack
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 
 /-!
 # From album to row

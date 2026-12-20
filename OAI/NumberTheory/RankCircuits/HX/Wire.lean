@@ -3,7 +3,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.HX.Signature
 
-public import OAI.NumberTheory.RankCircuits.NSA.Sections
 public import Mathlib.Algebra.Group.Pi.Lemmas
 public import Mathlib.Algebra.Group.Prod
 

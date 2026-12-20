@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Tour
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Test
-public import OAI.NumberTheory.HeckeWeil.AR.Solar
 
 /-!
 # Busemann readings

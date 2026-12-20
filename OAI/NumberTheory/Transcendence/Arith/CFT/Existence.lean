@@ -6,10 +6,7 @@ public import OAI.NumberTheory.Transcendence.Arith.CFT.SpecUpper
 import OAI.NumberTheory.Transcendence.Arith.CFT.BaseChange
 import OAI.NumberTheory.Transcendence.Arith.CFT.Twisting
 import OAI.NumberTheory.Transcendence.Arith.CFT.Lower
-import OAI.NumberTheory.Transcendence.Arith.CFT.Dual
-import OAI.NumberTheory.Transcendence.Arith.CFT.HeckeExt
 import OAI.NumberTheory.Transcendence.Arith.Adele.Ideal
-import OAI.NumberTheory.Transcendence.Arith.Place.BaseField
 import OAI.NumberTheory.Transcendence.Arith.Place.Log
 import OAI.NumberTheory.Transcendence.Arith.SUnitDirichlet
 

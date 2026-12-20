@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Collision.Seal
 public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Caravan
 public import OAI.NumberTheory.RankCircuits.SQ.Eng.Routes
-public import OAI.NumberTheory.RankCircuits.Rectangle.LensOn
 public import OAI.NumberTheory.RankCircuits.Assembly.Tilt
 
 noncomputable section

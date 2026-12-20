@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.RightProof
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.ShiftSat
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
-import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 
 noncomputable section

@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.Place.Basic
-public import OAI.Algebra.Order.MultiplicationBounds
 
 @[expose] public section
 noncomputable section

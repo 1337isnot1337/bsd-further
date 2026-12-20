@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Cuts
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Valid
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Shape
-public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Bridge
 
 @[expose] public section
 noncomputable section

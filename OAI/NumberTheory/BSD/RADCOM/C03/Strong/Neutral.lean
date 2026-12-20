@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Strong
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Objective
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Pens
 
 /-!
 # Semistability through strong morphisms

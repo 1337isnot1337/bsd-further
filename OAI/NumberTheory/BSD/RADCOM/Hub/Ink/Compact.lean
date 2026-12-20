@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Pressure
 import OAI.NumberTheory.BSD.RADCOM.Hub.Spect.Limit
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 
 /-!
 # Compactness of page diagrams

@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.ShiftSat
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Map
 
 /-!
 Sub and quotient slides from a witness.

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Defs
 public import OAI.NumberTheory.HeckeWeil.G.DupWeb
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Base
-import OAI.NumberTheory.HeckeWeil.G.Stack
 
 /-!
 # Corner strengthening by duplication

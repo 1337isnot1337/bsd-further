@@ -1,6 +1,5 @@
 module
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Probe
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Gear
 public import OAI.NumberTheory.BSD.RADCOM.C03.Core

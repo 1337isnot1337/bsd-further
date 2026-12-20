@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 
 /-! Kernel of product of epis, in the right exact setting. -/

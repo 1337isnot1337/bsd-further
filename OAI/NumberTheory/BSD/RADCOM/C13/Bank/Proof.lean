@@ -8,11 +8,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Affine
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.RetroTheory
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Operations
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 import OAI.NumberTheory.BSD.RADCOM.C13.Bank.Base
 import OAI.NumberTheory.BSD.RADCOM.C13.Bank.Retrofit

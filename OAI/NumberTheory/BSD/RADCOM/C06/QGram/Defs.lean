@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Edge
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Shell
-public import OAI.NumberTheory.BSD.RADCOM.ST.QScalar
 
 @[expose] public section
 noncomputable section

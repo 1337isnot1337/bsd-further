@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Shade
 public import OAI.NumberTheory.EllipticRank.Rebase.Replace
-public import OAI.NumberTheory.EllipticRank.Rebase.Budget
 
 @[expose] public section
 noncomputable section

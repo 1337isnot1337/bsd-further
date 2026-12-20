@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Deck
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Division
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Higher
-public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Sections
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.Sample
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.Wide
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.Gauge

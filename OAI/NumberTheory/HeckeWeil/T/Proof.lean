@@ -5,7 +5,6 @@ import OAI.NumberTheory.HeckeWeil.T.Prices
 import OAI.NumberTheory.HeckeWeil.T.Strip
 import OAI.NumberTheory.HeckeWeil.T.Volume
 import OAI.NumberTheory.HeckeWeil.T.Reduction
-import OAI.NumberTheory.HeckeWeil.T.Comparison
 import OAI.NumberTheory.HeckeWeil.T.Bridge.PF
 import OAI.NumberTheory.HeckeWeil.T.Apply.Arch
 

@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Sweep.Run
-public import OAI.NumberTheory.RankCircuits.SQ.Tight
 
 @[expose] public section
 noncomputable section

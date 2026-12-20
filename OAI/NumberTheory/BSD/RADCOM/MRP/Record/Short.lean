@@ -5,9 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackFlag
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackSign
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.ArrFlag
 import OAI.NumberTheory.BSD.RADCOM.MRP.LowRank
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Wt
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Mat
 
 /-!

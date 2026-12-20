@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.LocalFree
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Spec
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 
 /-!
 # Wall transversality

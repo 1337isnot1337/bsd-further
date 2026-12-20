@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Search
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Congr
-public import OAI.NumberTheory.EllipticRank.Oracle.Context
 
 public meta section
 

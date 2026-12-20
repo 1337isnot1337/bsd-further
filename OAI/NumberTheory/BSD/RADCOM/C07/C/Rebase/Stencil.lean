@@ -1,8 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Panel
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Spectator
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
-import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 
 /-!
 # The calibration coupon, pieces and spectators

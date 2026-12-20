@@ -2,8 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Spread
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Products
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.AffineBundle
-import OAI.NumberTheory.BSD.RADCOM.EC.AG.Localization
-import OAI.NumberTheory.BSD.RADCOM.EC.AG.AffineOps
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Chart
 
 /-!

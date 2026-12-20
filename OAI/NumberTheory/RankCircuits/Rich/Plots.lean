@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Flags.Planes
 public import OAI.NumberTheory.RankCircuits.Rich.Club
 public import OAI.NumberTheory.RankCircuits.Rich.Supply
-public import OAI.NumberTheory.RankCircuits.NSA.Saturation
 
 @[expose] public section
 noncomputable section

@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Pool.Flags
 public import OAI.NumberTheory.RankCircuits.Rich.Paint
-public import OAI.NumberTheory.RankCircuits.Rich.Meet
 
 @[expose] public section
 noncomputable section

@@ -2,7 +2,6 @@ module
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Slice
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank

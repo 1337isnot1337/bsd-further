@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Bobbin
-public import OAI.NumberTheory.EllipticRank.Geo.Freq
 
 @[expose] public section
 noncomputable section

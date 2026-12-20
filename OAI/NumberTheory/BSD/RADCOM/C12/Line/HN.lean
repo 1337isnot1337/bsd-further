@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Line.Action
 public import OAI.NumberTheory.BSD.RADCOM.C12.Line.Degree
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohDefs
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTail
 
 /-!

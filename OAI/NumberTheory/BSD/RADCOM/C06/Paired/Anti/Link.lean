@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Slot
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Gauss
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.FrobSector

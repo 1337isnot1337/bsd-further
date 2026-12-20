@@ -1,9 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Reading
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Neutral
-public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NarrowLinear
-public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
 
 namespace OAI.NumberTheory.BSD.RADCOM.Paired
 

@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Core
 import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Net
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Boundary
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIOpt
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Charges
 
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Energy Filter Topology

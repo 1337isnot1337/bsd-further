@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Scales
 public import OAI.NumberTheory.BSD.RADCOM.C14.Escarp.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Price
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 
 /-! # Cone price parameters at active slot -/
 

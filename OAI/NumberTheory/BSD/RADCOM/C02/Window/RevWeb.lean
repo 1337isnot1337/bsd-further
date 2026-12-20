@@ -3,8 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Rev
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Duality
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Defs
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Shear
-import OAI.NumberTheory.HeckeWeil.G.Mix
-import OAI.NumberTheory.HeckeWeil.AR.WBT
 
 /-!
 # Reversal through metric windows

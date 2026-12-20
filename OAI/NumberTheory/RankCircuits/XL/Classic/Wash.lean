@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Sheet
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Hecke
 import OAI.NumberTheory.RankCircuits.XL.Auto.SectHecke
-import OAI.NumberTheory.RankCircuits.XL.Auto.Strong
 
 /-! Hecke kills boundary after split-prime subtraction. -/
 

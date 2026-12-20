@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.Site.Pane
 import OAI.NumberTheory.BSD.RADCOM.C10.Site.Fleet
-import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Functor
 
 /-!
 # Providing sites

@@ -2,8 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Panel
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Arrange
-import OAI.NumberTheory.HeckeWeil.AR.Axial
-import OAI.NumberTheory.HeckeWeil.AR.SortMetric
 
 /-!
 # Valuation and metric in a scene

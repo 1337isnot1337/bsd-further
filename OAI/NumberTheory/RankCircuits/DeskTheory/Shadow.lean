@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Tag
-import OAI.Algebra.Order.MultiplicationBounds
 import OAI.LinearAlgebra.TensorProduct.Induction
 
 @[expose] public section

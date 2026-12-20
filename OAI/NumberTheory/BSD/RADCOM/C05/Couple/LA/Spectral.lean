@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Density
-import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.SlotBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
 import OAI.NumberTheory.BSD.RADCOM.QMat.Cast

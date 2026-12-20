@@ -2,17 +2,11 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Slice
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.HMap
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.ShiftSat
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Align
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Pin
-import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
-import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Optimizer
 
 set_option linter.unusedSectionVars false
 

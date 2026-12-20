@@ -5,9 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.FreezeLaw
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
 
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
-import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Cost
-import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Spread
-import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetCalculus
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 import Mathlib.Analysis.Calculus.Deriv.Pow

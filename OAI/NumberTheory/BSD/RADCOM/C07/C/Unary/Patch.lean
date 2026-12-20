@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Stack
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Functors
 
 /-!
 # Patching single-rotation resets

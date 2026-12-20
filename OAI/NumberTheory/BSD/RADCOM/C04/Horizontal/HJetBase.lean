@@ -8,9 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Cylinder
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Spec
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Coh
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.MonoScale
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!
 # Proof helpers for horizontal packets

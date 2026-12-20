@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.Mix.Joint
 import OAI.NumberTheory.BSD.RADCOM.Mix.PacketLength
 import OAI.NumberTheory.BSD.RADCOM.Mix.Register
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul

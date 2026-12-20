@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Bridge
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cover
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Core

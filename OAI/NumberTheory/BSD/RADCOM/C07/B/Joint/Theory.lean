@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
-import OAI.NumberTheory.BSD.RADCOM.Cat.Action.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Linear
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Product
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Product

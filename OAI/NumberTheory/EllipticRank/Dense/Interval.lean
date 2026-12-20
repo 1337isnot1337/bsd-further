@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.NSA.RSum
-public import OAI.NumberTheory.RankCircuits.NSA.Cast
 
 @[expose] public section
 noncomputable section

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Individual
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Tie
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Twin
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.AtomAPI
-import OAI.NumberTheory.BSD.RADCOM.C10.PinSum.Weighs
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Interchange
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg

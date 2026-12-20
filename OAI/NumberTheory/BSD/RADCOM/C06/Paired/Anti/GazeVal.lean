@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Clash
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Cylinder
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Rank
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Sheet
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
 
 /-!

@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.HeckeWeil.T.Extract.Fair
-public import OAI.NumberTheory.HeckeWeil.T.Core.Continuous
 
 /-!
 # Candidates for arithmetic laws

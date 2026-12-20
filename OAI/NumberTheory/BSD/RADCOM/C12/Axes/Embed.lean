@@ -2,10 +2,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Axes
 public import OAI.NumberTheory.BSD.RADCOM.C12.Axes.Center
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Diary
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
-import OAI.NumberTheory.BSD.RADCOM.QMat.Entries
 
 /-!
 # Embedding the basis stage into the diagonal diary's Gram space

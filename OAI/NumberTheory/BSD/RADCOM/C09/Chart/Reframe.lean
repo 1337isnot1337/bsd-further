@@ -1,7 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.StackMaps
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Plus
 
 /-!
 # Changing a frame on the same carrier

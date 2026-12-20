@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Tasks
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Fee
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 
 /-!

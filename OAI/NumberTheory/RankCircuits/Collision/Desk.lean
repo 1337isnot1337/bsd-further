@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Collision.Ideal
-public import OAI.NumberTheory.RankCircuits.Assembly.Layout
 public import OAI.NumberTheory.RankCircuits.SQ.Eng.Board
 
 @[expose] public section

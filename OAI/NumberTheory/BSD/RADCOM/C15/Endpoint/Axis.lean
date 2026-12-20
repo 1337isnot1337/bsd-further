@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Mono
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pad
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Theta
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const
 

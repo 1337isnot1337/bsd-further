@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Pack
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
 
 /-! Packs on external coefficients. -/
 

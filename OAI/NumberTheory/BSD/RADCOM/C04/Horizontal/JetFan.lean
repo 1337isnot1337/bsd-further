@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Defs
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Coh
-import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Rank
 
 /-!

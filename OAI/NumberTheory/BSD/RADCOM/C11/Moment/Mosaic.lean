@@ -3,7 +3,6 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Directions
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.PlaneEval
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Patch
-public import OAI.NumberTheory.BSD.RADCOM.Selector.Stack
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeEmbed
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas

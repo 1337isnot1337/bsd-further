@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Unary
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Slope
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.GoodSplit
-import OAI.NumberTheory.BSD.RADCOM.QMat.Analysis
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
 
 /-!

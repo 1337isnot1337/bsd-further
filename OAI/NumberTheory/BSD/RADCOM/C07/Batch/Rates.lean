@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Tasks
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Two
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI

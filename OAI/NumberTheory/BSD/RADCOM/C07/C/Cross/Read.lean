@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Wire
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Select
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Arrows
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
 

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.FineBooth.View
 public import OAI.NumberTheory.RankCircuits.VF.Cost
 public import OAI.NumberTheory.RankCircuits.SQ.VerBill
 public import OAI.NumberTheory.RankCircuits.SQ.Travel
-public import OAI.NumberTheory.RankCircuits.WFlags.Degree
 
 @[expose] public section
 

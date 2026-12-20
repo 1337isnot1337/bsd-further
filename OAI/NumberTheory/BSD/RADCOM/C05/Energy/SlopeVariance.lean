@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.VarianceDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Segment
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.VarE
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Bundles
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Slope
 

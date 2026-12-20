@@ -5,9 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetMap
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Coh
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map

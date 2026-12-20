@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Gate
-public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 
 /-!
 # Charging a tape test at many places

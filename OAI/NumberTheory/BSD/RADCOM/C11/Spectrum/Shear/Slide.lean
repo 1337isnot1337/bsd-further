@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Pure
-public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Bundle
 
 /-!
 # Shear expansion of vector bundles

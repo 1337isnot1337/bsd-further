@@ -3,9 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.GramDiag
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
-import OAI.NumberTheory.BSD.RADCOM.C06.Euler.System
 import OAI.NumberTheory.BSD.RADCOM.HMat.Cone
-import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 
 /-!
 # Rank Grams of flat cuts

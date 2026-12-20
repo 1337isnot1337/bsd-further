@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Conversion
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
 import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
 
 /-!

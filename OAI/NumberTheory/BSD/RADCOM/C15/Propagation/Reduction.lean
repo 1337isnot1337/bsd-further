@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Geom.CylinderFlag
 import OAI.NumberTheory.ShaFiniteness.Flags.LevelsAdd
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.ShiftSat
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
 
 /-!
 # Price reduction on tensor prefixes

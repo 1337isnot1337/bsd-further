@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Spectrum
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Copies
-public import OAI.NumberTheory.BSD.RADCOM.ST.QScalar
 
 /-!
 # Seeding Mix with realizations of aligned vectors

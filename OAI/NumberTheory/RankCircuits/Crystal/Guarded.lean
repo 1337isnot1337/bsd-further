@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Crystal.Coupon
 public import OAI.NumberTheory.RankCircuits.Crystal.Overpass
 public import OAI.NumberTheory.RankCircuits.Crystal.Patrol
-public import OAI.NumberTheory.RankCircuits.Harp.Duet
 
 @[expose] public section
 noncomputable section

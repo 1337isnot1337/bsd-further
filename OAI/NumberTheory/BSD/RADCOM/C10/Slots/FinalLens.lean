@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Unary
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.ShotReading
 import OAI.NumberTheory.BSD.RADCOM.C10.Collage.Table
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomAPI
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 
 /-!

@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Transfer.Floor
 public import OAI.NumberTheory.RankCircuits.SQ.Transfer.Kettle
-public import OAI.NumberTheory.RankCircuits.Lens.CellCriterion
 
 @[expose] public section
 noncomputable section

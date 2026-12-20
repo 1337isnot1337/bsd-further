@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorLift
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorReflect
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 
 /-!
 # Strictification: doing the tensor lift

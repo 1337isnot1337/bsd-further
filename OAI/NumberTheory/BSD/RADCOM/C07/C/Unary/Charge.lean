@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Seed
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Rank
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.UL
-import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 
 /-!
 # Mixed Gram entry in the rotation

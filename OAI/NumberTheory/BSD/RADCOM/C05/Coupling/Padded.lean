@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.TensorWalls
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Kinds
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Mark
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Standard
-public import OAI.NumberTheory.BSD.RADCOM.HMat.Det
 
 @[expose] public noncomputable section
 

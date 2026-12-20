@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTopology
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 

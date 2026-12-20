@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Desk.Box
 public import OAI.NumberTheory.EllipticRank.Arrow.SetList
-public import OAI.NumberTheory.EllipticRank.Flux.Clean
 
 @[expose] public section
 noncomputable section

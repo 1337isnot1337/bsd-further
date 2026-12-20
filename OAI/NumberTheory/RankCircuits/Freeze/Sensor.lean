@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Portamento
-public import OAI.NumberTheory.RankCircuits.Harp.Mouthpiece
 
 @[expose] public section
 noncomputable section

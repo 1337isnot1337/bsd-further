@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Tile
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Stamp
-import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Eval
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Of

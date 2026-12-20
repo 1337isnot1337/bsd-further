@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Phase
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Output
 public import OAI.NumberTheory.BSD.RADCOM.C13.MixedPenDefs
-public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Coords
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Defs
 
 @[expose] public section

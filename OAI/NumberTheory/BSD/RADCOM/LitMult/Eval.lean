@@ -3,7 +3,6 @@ public import OAI.Algebra.Order.MultiplicationBounds
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C15.SectionEval
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Basic
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
 
 /-!
 # Literal image tests via evaluation

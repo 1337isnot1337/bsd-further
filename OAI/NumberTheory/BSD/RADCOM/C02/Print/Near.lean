@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Printer
 import OAI.NumberTheory.HeckeWeil.T.Comparison
-import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 
 /-!
 # Near arrays, small-set filter, and 'before' calculus

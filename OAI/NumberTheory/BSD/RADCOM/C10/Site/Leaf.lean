@@ -4,8 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Helm
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Comparison
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Critical
 import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Pivot
-import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
-import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Functor
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 
 /-!

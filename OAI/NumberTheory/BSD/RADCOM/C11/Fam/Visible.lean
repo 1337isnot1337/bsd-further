@@ -3,7 +3,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.HomExtra
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.HullXY
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
-import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
 
 /-!
 # Visible coordinates

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Region.Tangent
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Positive
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
-public import OAI.NumberTheory.BSD.RADCOM.ST.QField
 
 public noncomputable section
 

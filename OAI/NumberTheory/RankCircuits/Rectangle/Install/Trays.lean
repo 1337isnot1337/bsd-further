@@ -4,9 +4,7 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Install.Casting
 public import OAI.NumberTheory.RankCircuits.Rectangle.Eval
 public import OAI.NumberTheory.RankCircuits.Rectangle.Mail.Light
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Lift
-public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Hold
 public import OAI.NumberTheory.RankCircuits.Rectangle.Vessel.Wide
-public import OAI.NumberTheory.RankCircuits.Rectangle.Slice
 
 @[expose] public section
 noncomputable section

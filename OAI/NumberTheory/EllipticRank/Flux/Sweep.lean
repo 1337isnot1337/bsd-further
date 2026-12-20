@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Flux.Board
 public import OAI.NumberTheory.EllipticRank.Flux.Approve
 public import OAI.NumberTheory.RankCircuits.NSA.Step
-public import OAI.NumberTheory.RankCircuits.NSA.RSumMore
 
 @[expose] public section
 noncomputable section

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBasic
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.AtlasAPI
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
-import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
 import OAI.NumberTheory.BSD.RADCOM.ST.Germ
 
 /-!

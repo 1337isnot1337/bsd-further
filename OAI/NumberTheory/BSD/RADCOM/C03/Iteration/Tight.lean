@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.SliceDefs
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Plus
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Slice
 
 /-!

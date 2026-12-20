@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Iris
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.CapDrop
-public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Cells
 
 /-!
 # Projecting a layer and projecting an outer block

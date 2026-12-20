@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Kit
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Fields
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Deck
 import OAI.NumberTheory.BSD.RADCOM.LitMult.Basic

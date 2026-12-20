@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Song.Page
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Song.Format
-public import OAI.NumberTheory.HeckeWeil.AR.Solar
 
 /-! # Readout in common apartments -/
 

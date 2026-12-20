@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Clear.Frame
 import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Neutral
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 
 /-! Returning the pens of a clearing family. -/
 

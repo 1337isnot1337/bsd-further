@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Row
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Control
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Double
-import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Tensor
 
 /-!
 # The fee for a perm object

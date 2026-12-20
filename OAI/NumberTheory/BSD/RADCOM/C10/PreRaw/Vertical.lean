@@ -4,8 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Slots.ReadingAPI
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Sliced
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Host
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Sorted
-import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
 
 /-!
 # Vertical degrees available on presentations

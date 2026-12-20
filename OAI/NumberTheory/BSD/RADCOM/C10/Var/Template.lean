@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Sigma
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Secant
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Slice
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Base
-import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 
 /-!

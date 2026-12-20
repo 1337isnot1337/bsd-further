@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BundleDefs
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Slope
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cover
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Product
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul

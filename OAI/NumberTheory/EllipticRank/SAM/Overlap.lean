@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.SAM.Ink
 public import OAI.NumberTheory.EllipticRank.SAM.Fill
-public import OAI.NumberTheory.RankCircuits.NSA.IPredSum
 
 @[expose] public section
 noncomputable section

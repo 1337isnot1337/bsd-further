@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Test
 public import OAI.NumberTheory.BSD.RADCOM.C10.Letter.Bloat
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Of
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Univ
 
 /-!
 # Pair wires

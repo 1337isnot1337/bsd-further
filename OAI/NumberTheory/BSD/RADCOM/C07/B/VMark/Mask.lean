@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Phase
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Cuts
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 
 /-!
 # Masks as marker endomorphisms

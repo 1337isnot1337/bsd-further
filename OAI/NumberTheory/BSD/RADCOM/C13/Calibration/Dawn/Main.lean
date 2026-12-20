@@ -1,9 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Theory
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Density
-import OAI.NumberTheory.BSD.RADCOM.C07.E.Intensity
-import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 
 /-!

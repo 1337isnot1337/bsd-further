@@ -4,7 +4,6 @@ public import OAI.NumberTheory.RankCircuits.Crystal.Enamel
 public import OAI.NumberTheory.RankCircuits.Crystal.Mobile
 public import OAI.NumberTheory.RankCircuits.Crystal.Tether
 public import OAI.NumberTheory.RankCircuits.Tunnel.Deck
-public import OAI.NumberTheory.RankCircuits.Flags.ViewMove
 
 @[expose] public section
 noncomputable section

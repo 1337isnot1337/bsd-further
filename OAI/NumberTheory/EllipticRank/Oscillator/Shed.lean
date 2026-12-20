@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Louver
 public import OAI.NumberTheory.EllipticRank.Oscillator.Partition
-public import OAI.NumberTheory.RankCircuits.Lens.Projector
 
 @[expose] public section
 noncomputable section

@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Thin
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Sheet
-import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Charge
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Overlap

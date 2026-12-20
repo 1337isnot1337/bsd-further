@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.HeckeWeil.Prism.Bell.Extra
 public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
-import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 
 @[expose] public noncomputable section
 

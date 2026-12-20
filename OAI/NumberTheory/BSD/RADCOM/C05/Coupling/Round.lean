@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
-import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
 import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.LinearAlgebra.LinearIndependent.Basic
 

@@ -10,7 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.PacketMap
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh

@@ -1,8 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Cohom
-import OAI.NumberTheory.BSD.RADCOM.EC.AG.AffineBundle
-import OAI.NumberTheory.BSD.RADCOM.EC.H.Map
 
 /-!
 # Projection formula for twists from parameter space

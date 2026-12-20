@@ -9,10 +9,8 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Tower.RenWidth
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointPull
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Assoc
-import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Constant
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 
 /-! # Based families and Gram of products -/
 set_option linter.unusedSectionVars false

@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.TreeZero
 public import OAI.NumberTheory.EllipticRank.Rebase.Count
-public import OAI.NumberTheory.EllipticRank.Rebase.Budget
 public import OAI.NumberTheory.EllipticRank.Down.Pencil
 
 @[expose] public section

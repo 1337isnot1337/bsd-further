@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
-public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.RenDefs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.UnaryAPI
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Ren
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.BlockLA

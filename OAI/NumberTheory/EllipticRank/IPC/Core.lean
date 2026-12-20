@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Wire
 public import OAI.NumberTheory.EllipticRank.IPC.Play
-public import OAI.NumberTheory.EllipticRank.Inv.API.Reindex
 
 @[expose] public section
 noncomputable section

@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FunctorsLinear
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.EnoughFlat
 

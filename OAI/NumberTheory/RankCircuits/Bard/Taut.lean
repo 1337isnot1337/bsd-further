@@ -2,7 +2,6 @@ module
 -- OAI.NumberTheory.EllipticRank changes: Ukulele; sparse.
 
 public import OAI.NumberTheory.RankCircuits.Bard.Tick
-public import OAI.NumberTheory.RankCircuits.Harp.Tempo
 
 @[expose] public section
 noncomputable section

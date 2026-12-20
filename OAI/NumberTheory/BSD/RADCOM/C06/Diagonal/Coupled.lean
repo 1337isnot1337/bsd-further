@@ -1,8 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Naturality
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Thin
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PaddedMap
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FunctorsLinear
 
 /-!
 # Coupled diagonal transfer

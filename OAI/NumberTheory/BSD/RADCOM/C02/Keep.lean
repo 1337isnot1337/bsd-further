@@ -4,9 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.SepCatService
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Neutral
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Neutral
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralLinear
-public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Extras
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Quasi
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 
 /-!
 # Proof of separating-test preservation

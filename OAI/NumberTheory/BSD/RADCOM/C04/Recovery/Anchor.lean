@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.PetalMaps
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 
 /-!
 # Local anchors

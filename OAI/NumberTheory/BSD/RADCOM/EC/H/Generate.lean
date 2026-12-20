@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Split
 public import Mathlib.Order.Filter.AtTopBot.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.Sigma
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.AffineBundle
-import OAI.NumberTheory.BSD.RADCOM.EC.AG.Localization
 import Mathlib.Order.Filter.Finite
 
 /-!

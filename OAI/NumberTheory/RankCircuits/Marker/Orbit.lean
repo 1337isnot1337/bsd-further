@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Marker.Amplify
 public import OAI.NumberTheory.RankCircuits.Marker.Follow
 public import OAI.NumberTheory.RankCircuits.Marker.SyncMetric
-public import OAI.NumberTheory.RankCircuits.Igneous.Giant
 
 @[expose] public section
 noncomputable section

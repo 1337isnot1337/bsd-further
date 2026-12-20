@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Humming
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.DialPrice
 public import OAI.NumberTheory.EllipticRank.FQ.Commands
-public import OAI.NumberTheory.EllipticRank.QBar.Reduction
 
 @[expose] public section
 noncomputable section

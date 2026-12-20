@@ -5,9 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Line.Action
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Pencil
-import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
-import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Eval
-import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Read
 
 /-!
 # Line actions from realized families

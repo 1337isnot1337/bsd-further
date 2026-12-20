@@ -1,7 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
-public import OAI.NumberTheory.RankCircuits.NSA.RSum
-public import OAI.NumberTheory.RankCircuits.NSA.Cast
 public import Mathlib.Algebra.Ring.Subring.Defs
 
 @[expose] public section

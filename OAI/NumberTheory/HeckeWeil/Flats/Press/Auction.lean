@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Offer
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Digit
-public import OAI.NumberTheory.HeckeWeil.Flats.Press.Facts
 
 set_option autoImplicit false
 @[expose] public section

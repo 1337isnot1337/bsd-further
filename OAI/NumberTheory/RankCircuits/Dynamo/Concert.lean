@@ -2,7 +2,6 @@ module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Dynamo.AnchorFlat
 public import OAI.NumberTheory.RankCircuits.Dynamo.Sight
-public import OAI.NumberTheory.RankCircuits.Harp.Unison
 
 @[expose] public section
 noncomputable section

@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Loc.J
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.StrongTilt
 import OAI.NumberTheory.ShaFiniteness.Flags.LevelsLaw
-import OAI.NumberTheory.BSD.RADCOM.C05.Geom.AtCut
 
 /-!
 # Single-location annealing estimate

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Spectator.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.Spectator.Approx
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Half
-import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Basic
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.C10.Letter.Arrow
 import Mathlib.MeasureTheory.Integral.Prod

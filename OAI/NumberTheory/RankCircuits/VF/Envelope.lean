@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Tally.Val
 public import OAI.NumberTheory.RankCircuits.VF.Pressure
 public import OAI.NumberTheory.RankCircuits.HX.DimPi
-public import OAI.NumberTheory.RankCircuits.Flags.Mesh
 
 @[expose] public section
 noncomputable section

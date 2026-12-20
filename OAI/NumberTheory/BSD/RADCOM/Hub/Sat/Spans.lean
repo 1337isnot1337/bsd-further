@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Hub.Expr.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Realization
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
-import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 
 /-!
 # Using interval presentations

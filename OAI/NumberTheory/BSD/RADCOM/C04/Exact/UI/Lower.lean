@@ -8,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
 
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
 public import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Quotient.Basic
 
 /-!
 # Degree estimate for near-surjections with one-sided UI

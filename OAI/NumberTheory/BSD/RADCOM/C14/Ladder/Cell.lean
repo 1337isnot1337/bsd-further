@@ -2,8 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Reward
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
-import OAI.NumberTheory.BSD.RADCOM.Cat.Cut
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 
 @[expose] public section
 noncomputable section

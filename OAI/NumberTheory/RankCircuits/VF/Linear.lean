@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.Down.Step
 public import OAI.NumberTheory.RankCircuits.VF.Inspection
-public import OAI.NumberTheory.RankCircuits.NSA.Extrema
 
 @[expose] public section
 noncomputable section

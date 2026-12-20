@@ -1,9 +1,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Column
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
 
 /-!

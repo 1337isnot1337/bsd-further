@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Local
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 
 /-!
 # Event detectors

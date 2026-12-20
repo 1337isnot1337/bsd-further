@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Harp.PriceStage
 public import OAI.NumberTheory.RankCircuits.Harp.Power
 public import OAI.NumberTheory.RankCircuits.Harp.Thermal
-public import OAI.NumberTheory.RankCircuits.NSA.RSumMore
 
 @[expose] public section
 noncomputable section

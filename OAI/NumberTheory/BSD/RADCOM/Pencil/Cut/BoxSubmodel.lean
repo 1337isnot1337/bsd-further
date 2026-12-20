@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Box
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Lattice
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Pen

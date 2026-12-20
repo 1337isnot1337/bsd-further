@@ -1,8 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Plus
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Sub
 
 /-!
 # Additive structure, subobjects and quotients in a rank ultraproduct

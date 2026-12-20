@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Period
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Subdivision
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.LawMap
 
 /-!
 # Crossing maps

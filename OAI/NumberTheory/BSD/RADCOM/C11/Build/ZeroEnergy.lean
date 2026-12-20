@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.HBounds
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
 import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Core
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Boundary
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Flow
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Shadow
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 

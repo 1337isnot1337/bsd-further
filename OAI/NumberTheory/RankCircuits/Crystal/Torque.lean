@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Drizzle
 public import OAI.NumberTheory.RankCircuits.Harp.Distance
-public import OAI.NumberTheory.RankCircuits.Harp.Octave
 
 @[expose] public section
 noncomputable section

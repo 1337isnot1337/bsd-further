@@ -4,7 +4,6 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Install.Casting
 public import OAI.NumberTheory.RankCircuits.Rectangle.Lens.Kernel
 public import OAI.NumberTheory.RankCircuits.Rectangle.Lens.Rendezvous
 public import OAI.NumberTheory.RankCircuits.Rectangle.Compass.Sword
-public import OAI.NumberTheory.RankCircuits.Rectangle.LensPage
 
 @[expose] public section
 noncomputable section

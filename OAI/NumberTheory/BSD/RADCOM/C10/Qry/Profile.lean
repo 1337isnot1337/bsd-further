@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Trial
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Optimizer
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Geometry
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Slope
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 
 /-!

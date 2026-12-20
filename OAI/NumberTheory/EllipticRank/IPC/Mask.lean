@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Fresh
-public import OAI.NumberTheory.EllipticRank.Inv.API.WalletSlots
 
 @[expose] public section
 noncomputable section

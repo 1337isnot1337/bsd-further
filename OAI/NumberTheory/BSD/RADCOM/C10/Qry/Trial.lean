@@ -6,8 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomAPI
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Geometry
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Slope
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor

@@ -4,12 +4,10 @@ public import OAI.NumberTheory.RankCircuits.XL.Assembly
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Dawn
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Symphony
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Done
-public import OAI.NumberTheory.RankCircuits.LT.CFT.Local.Done
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Law
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Proven
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Comparison
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.Done
-public import OAI.NumberTheory.RankCircuits.LT.Kernel.Floor
 public import OAI.NumberTheory.RankCircuits.LT.Match.Done
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Done
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Encore

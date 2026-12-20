@@ -4,14 +4,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.BridgeTask
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Arrows
 import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Box
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Wt
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.SubMap
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 
 /-!

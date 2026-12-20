@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Book
 public import OAI.NumberTheory.RankCircuits.Spectral.Words
-public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
 
 @[expose] public section
 noncomputable section

@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Ambient.Tide.Siren
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Sounding
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Ink
-public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Digit
 
 @[expose] public section
 noncomputable section

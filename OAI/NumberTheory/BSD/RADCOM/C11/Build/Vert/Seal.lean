@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.World.PSDTest
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.Distributor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.UPLinkTen
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Intervals
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Boundary
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.ChartTheory
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Build

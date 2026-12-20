@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Lift
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Cancel
 
 /-!
 # Transport prefixes from seed to the core

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Kit
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.LitAPI
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Substitution
@@ -13,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Lattice
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Koszul
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Domain
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
-import OAI.NumberTheory.BSD.RADCOM.Cat.Box
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock

@@ -5,8 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Arrows
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Rect
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
-import OAI.NumberTheory.BSD.RADCOM.Cat.Arr
 
 /-!
 # Rectangular components of a preferred crossing

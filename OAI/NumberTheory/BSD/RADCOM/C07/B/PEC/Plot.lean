@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Pattern
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Rect
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Shape
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 import OAI.NumberTheory.BSD.RADCOM.C07.A.RectBasic

@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Width.Metric
 public import OAI.NumberTheory.HeckeWeil.EN.ImageAPI
 public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
 import OAI.NumberTheory.HeckeWeil.AR.Area
-import OAI.NumberTheory.HeckeWeil.AR.Gap
 import OAI.NumberTheory.HeckeWeil.EN.Tensor
 
 /-!

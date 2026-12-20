@@ -3,12 +3,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Backdrop
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Display
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Request
 import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Stack
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Box
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
 import OAI.NumberTheory.BSD.RADCOM.C11.Match.Payoff
-import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Eval
 
 /-!
 # Sector geometry

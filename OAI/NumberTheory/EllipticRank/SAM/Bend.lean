@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.SAM.Paint
 public import OAI.NumberTheory.EllipticRank.SAM.Lead
-public import OAI.NumberTheory.RankCircuits.NSA.Step
 
 @[expose] public section
 noncomputable section

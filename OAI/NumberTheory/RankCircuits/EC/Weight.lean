@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.EC.Metric
-public import OAI.NumberTheory.RankCircuits.EC.Factor
 
 /-!
 # Metric on sections

@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Acoustics.CastingCall
 public import OAI.NumberTheory.EllipticRank.Ambient.Acoustics.Still
-public import OAI.NumberTheory.RankCircuits.Frost.Shard
 
 @[expose] public section
 noncomputable section

@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Scale
-public import OAI.NumberTheory.RankCircuits.NSA.Saturation
 
 @[expose] public section
 noncomputable section

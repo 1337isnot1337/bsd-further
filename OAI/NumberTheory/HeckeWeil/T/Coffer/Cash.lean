@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Vault
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Signs
-import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
 
 /-!
 # Cash a restriction

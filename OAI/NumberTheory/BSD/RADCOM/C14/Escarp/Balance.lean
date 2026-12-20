@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Escarp.Panel
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Cell
 import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 /-!
 # Active reward bound

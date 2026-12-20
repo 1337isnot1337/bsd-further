@@ -2,8 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Price
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
-import OAI.NumberTheory.BSD.RADCOM.Cat.ArrMetric
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Domain
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
@@ -11,10 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntAdd
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Linear
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
-import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 
 /-!

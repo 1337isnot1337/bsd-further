@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Radio.Accompany
-public import OAI.NumberTheory.RankCircuits.Pas.Board.Draft
 public import OAI.NumberTheory.RankCircuits.Pas.Block.Interpolate
 
 @[expose] public section

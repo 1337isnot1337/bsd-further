@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Pi
-public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
 
 /-!
 # Codiagonal and wire sums

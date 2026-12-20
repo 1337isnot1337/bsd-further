@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Chart
 import OAI.NumberTheory.BSD.RADCOM.QMat.Tactic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # Cheap-wall directions for width correction

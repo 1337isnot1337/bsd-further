@@ -1,8 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Completion.Defect
-public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.MapDefs
-public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
 
 /-!
 # Completion of chains of isogenies

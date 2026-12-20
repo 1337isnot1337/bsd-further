@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Step
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Pi
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCols
-public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Extras
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tower
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordOps
 

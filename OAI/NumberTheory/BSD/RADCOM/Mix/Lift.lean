@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Interpolate
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
-public import OAI.NumberTheory.BSD.RADCOM.LitMult.Bridge
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ActBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral

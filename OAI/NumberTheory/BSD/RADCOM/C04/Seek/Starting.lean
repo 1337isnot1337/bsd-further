@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Edge
-import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Pay
 

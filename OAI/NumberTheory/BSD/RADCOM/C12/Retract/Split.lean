@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Retract.Integral
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
-import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 
 /-!
 # Splitting integral retracts

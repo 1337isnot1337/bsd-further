@@ -3,9 +3,6 @@ import Mathlib.MeasureTheory.Order.Group.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Defs
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Density
-import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Det
 import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 
 /-!

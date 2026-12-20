@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Launch.Power
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Mask
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Letter
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
-import OAI.NumberTheory.BSD.RADCOM.Cat.HomExtra
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.CAL

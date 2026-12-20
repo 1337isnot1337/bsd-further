@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Mean
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Codomain
 
 noncomputable section
 /-! ## Scalar summation

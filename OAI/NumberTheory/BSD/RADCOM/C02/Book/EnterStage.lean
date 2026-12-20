@@ -3,8 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Create
 public import OAI.NumberTheory.HeckeWeil.AR.ProductDispl
 import OAI.NumberTheory.HeckeWeil.G.RelativeRoot
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Repeat
-import OAI.NumberTheory.HeckeWeil.AR.Flat
-import OAI.NumberTheory.HeckeWeil.G.WebConvolution
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Info
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Wire
 import OAI.NumberTheory.BSD.RADCOM.C02.Graph.PowerZip

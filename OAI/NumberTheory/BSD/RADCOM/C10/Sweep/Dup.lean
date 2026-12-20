@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Bill
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
-import OAI.NumberTheory.BSD.RADCOM.HMat.Update
 
 @[expose] public noncomputable section
 set_option autoImplicit false

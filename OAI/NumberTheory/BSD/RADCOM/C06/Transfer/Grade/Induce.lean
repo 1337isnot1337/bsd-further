@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Grade.Row
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
-public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Defs
 public import OAI.NumberTheory.BSD.RADCOM.RatReal
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Density

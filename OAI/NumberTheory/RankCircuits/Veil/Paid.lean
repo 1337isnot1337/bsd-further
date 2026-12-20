@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Harp.Mouthpiece
 public import OAI.NumberTheory.RankCircuits.Harp.Register
-public import OAI.NumberTheory.RankCircuits.Flags.Near
 
 @[expose] public section
 noncomputable section

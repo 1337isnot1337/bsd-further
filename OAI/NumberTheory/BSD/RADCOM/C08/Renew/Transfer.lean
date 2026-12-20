@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Flow
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Align
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 /-!
 # Stable transfer and assembly

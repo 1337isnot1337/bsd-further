@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawWasserstein
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
-import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 
 /-!
 # Properties of Bare families at every rotation

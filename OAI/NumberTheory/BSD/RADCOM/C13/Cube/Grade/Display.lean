@@ -2,7 +2,6 @@ module
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Box
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap

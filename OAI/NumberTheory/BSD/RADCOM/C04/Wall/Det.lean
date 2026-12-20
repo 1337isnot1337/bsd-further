@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.StdOps
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Word
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Span
-public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Defs
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM

@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Run
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
 import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Pressure
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Neutral
 
 /-!
 # Run output

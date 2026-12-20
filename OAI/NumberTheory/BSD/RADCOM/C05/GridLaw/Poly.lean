@@ -11,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Complex
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Real
-import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 
 /-!
 # Mean capacity via polynomial asymptotic

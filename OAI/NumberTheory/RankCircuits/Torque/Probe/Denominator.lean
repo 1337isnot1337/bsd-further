@@ -2,8 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Rectangle.Fly
-public import OAI.NumberTheory.RankCircuits.Rectangle.Tariff
-public import OAI.NumberTheory.RankCircuits.Place.Basic
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Bounds
 
 @[expose] public section

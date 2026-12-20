@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.SQ.RawPts
 public import OAI.NumberTheory.RankCircuits.NSA.RAvg
-public import OAI.NumberTheory.RankCircuits.Tally.Tactic
 
 @[expose] public section
 noncomputable section

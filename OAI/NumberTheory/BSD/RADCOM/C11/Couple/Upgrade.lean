@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeEmbed
 import OAI.NumberTheory.BSD.RADCOM.Cat.HomExtra
-import OAI.NumberTheory.BSD.RADCOM.C11.World.Letter
 
 /-!
 # Upgrading the read-off family to rich words

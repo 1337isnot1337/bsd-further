@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Correction.Carry
-public import OAI.NumberTheory.RankCircuits.Square.WC.Grade
 
 @[expose] public section
 noncomputable section

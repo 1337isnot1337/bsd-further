@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Align.Beacon
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Align.Ent
-public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Defs
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Triangle
 
 /-!

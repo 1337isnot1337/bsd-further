@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Flags.Iso
-public import OAI.NumberTheory.RankCircuits.Flags.Hinge
 
 /-! Approximate identities in an Arena. -/
 

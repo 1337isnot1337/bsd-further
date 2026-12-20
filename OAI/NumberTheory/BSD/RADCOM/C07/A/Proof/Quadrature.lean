@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Stage
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Basic
-import OAI.NumberTheory.BSD.RADCOM.C07.A.CellAnalysis
 
 /-!
 # Lower relation and quadrature

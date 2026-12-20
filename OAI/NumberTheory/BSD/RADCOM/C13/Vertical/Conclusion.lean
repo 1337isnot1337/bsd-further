@@ -5,10 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Strong
 import OAI.NumberTheory.BSD.RADCOM.C13.Vertical.Joint
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Map
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
 import OAI.NumberTheory.BSD.RADCOM.Pencil.HomBox
 

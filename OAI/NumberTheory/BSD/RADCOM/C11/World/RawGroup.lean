@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Guard
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Operations
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic

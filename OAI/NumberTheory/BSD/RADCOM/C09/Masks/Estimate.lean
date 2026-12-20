@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Masks.Portions
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Masked
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.CapAt
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Basic
 
 /-! # Pressure estimate with penalties paid in mesh cells -/

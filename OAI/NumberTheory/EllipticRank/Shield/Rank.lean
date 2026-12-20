@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.Shield.API
 public import OAI.NumberTheory.RankCircuits.NSA.Step
-public import OAI.NumberTheory.RankCircuits.HX.Meet
 
 @[expose] public section
 

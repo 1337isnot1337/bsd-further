@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Drop
 public import OAI.NumberTheory.RankCircuits.Flags.BatchPerm
-public import OAI.NumberTheory.RankCircuits.NSA.Extrema
 
 @[expose] public section
 noncomputable section

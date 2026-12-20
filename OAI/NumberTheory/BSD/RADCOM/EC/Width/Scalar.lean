@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Defs
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Gauss
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Integral
 
 /-! # Scalar action by color -/

@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Freeze
-public import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
 
 /-!

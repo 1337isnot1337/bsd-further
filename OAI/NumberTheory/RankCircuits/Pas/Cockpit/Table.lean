@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Permit
 public import OAI.NumberTheory.RankCircuits.Pas.Rhythm.Tag
-import OAI.Algebra.Order.MultiplicationBounds
 
 @[expose] public section
 noncomputable section

@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 import OAI.NumberTheory.BSD.RADCOM.C10.Letter.Arrow
 
 /-!

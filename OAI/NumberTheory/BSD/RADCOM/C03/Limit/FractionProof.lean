@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Tasks
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.FullOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Reduction
-import OAI.NumberTheory.BSD.RADCOM.Cat.SubMap
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.EpiKernel
 
 /-!

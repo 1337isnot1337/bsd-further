@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.MW.Stage.Convex
 public import OAI.NumberTheory.RankCircuits.Flags.ViewMove
-import OAI.NumberTheory.RankCircuits.Square.WC.Pole
 
 @[expose] public section
 noncomputable section

@@ -1,11 +1,9 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Route
-public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
 import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Net
 import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.HBounds
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.ScalarLimit
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.UltraPD
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Host

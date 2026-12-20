@@ -5,9 +5,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductTopology
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 
 /-!
 # Star algebra

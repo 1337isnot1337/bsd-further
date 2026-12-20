@@ -4,7 +4,6 @@ import OAI.LinearAlgebra.TensorProduct.Induction
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Coordinates
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
 public import OAI.NumberTheory.RankCircuits.W.Branch
-public import OAI.NumberTheory.RankCircuits.Place.Basic
 
 set_option autoImplicit false
 

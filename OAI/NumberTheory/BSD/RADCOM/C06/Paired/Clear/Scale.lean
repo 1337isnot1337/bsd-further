@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Functor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 /-! Taking out the rank normalization in the clearance criterion. -/
 

@@ -2,8 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Relay.Height
-public import OAI.NumberTheory.RankCircuits.SQ.Metric
-public import OAI.NumberTheory.RankCircuits.Tally.Cone
 
 @[expose] public section
 noncomputable section

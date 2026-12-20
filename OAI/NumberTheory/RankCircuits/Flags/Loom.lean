@@ -5,7 +5,6 @@ public import OAI.NumberTheory.RankCircuits.Flags.Pi
 public import OAI.NumberTheory.RankCircuits.Flags.Batch
 public import OAI.NumberTheory.RankCircuits.Flags.Reads
 public import OAI.NumberTheory.RankCircuits.Flags.Iso
-public import OAI.NumberTheory.RankCircuits.Flags.Via
 
 /-!
 # Assembling flag coordinates

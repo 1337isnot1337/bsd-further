@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Spool
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
 
 /-!

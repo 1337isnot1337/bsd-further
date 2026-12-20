@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Tail
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Twin
-public import OAI.NumberTheory.RankCircuits.Aero.Newton
 
 set_option autoImplicit false
 

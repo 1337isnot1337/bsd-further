@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Budget
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Descend
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Split
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Dispersion
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.MRP.PackAPI
 
 /-!

@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Transfer.Score
-public import OAI.NumberTheory.RankCircuits.SQ.Correction.Pin
 
 @[expose] public section
 noncomputable section

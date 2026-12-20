@@ -4,8 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Subdivision
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.SES
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
-public import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
 
 /-!
 # The cone of states; short exact sequence calculus

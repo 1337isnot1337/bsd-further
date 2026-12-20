@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Cabinet.Box
-public import OAI.NumberTheory.RankCircuits.Archive.Record
 
 @[expose] public section
 noncomputable section

@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Defect
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Completion.Criterion
 public import OAI.NumberTheory.BSD.RADCOM.C04.Completion.Other
-public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Subdivision
 
 /-!
 # Stacking lower depths via late subdivisions

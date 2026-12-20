@@ -1,9 +1,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Valid
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Tensor
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Assoc
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Anchor
 
 /-!
 # Tensoriality and positivity of the Euler system

@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Forge.Panel
-public import OAI.NumberTheory.EllipticRank.Inv.API.Same
 
 @[expose] public section
 noncomputable section

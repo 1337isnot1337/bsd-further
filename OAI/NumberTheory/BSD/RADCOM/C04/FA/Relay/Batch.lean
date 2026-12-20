@@ -1,9 +1,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Relay.Block
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.MapTotal
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Part
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 

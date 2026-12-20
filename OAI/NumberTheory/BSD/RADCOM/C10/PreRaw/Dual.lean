@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Cell
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Shift
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Sliced
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Host
-import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
 
 /-!
 # Dual law of cells from the same on grown intervals

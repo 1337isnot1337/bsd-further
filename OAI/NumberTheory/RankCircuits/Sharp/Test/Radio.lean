@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.W.Tag
 public import OAI.NumberTheory.RankCircuits.Sharp.Tripods
 public import OAI.NumberTheory.RankCircuits.Sharp.Test.Widen
-import OAI.LinearAlgebra.TensorProduct.Induction
 
 @[expose] public section
 noncomputable section

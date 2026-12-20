@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.ArcLaw
-public import OAI.NumberTheory.RankCircuits.NSA.Step
 
 @[expose] public section
 noncomputable section

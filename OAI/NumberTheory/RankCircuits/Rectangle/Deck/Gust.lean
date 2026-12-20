@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: geometric layer. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Wind
-public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Move
 
 @[expose] public section
 noncomputable section

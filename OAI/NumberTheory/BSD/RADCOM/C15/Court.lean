@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.LitMult.BracketTests
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Rect
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Standard
-public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 
 /-!
 # Local kernel transfer kit

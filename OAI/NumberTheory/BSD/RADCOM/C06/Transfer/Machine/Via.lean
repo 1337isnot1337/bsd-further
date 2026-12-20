@@ -10,9 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.API
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Scaled
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.StdOps
-import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalReflection
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Trim
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.StrongLinear
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.StrongAction
@@ -23,7 +20,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Strong.N
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.LimitAction
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.CoverDiag
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.SquareCompare
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer

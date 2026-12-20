@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Ambient.Lighthouse.Shallows
 public import OAI.NumberTheory.EllipticRank.Ambient.Acoustics.Whisper
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Klaxon
-public import OAI.NumberTheory.RankCircuits.Frost.Ceiling
 public import OAI.NumberTheory.RankCircuits.Rectangle.Dock.Room
 
 @[expose] public section

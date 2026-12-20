@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 public import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Port
 public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Defs
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Hom
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FunctorsLinear
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Interchange
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntAdd

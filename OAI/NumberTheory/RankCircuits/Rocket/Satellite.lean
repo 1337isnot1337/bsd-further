@@ -2,7 +2,6 @@ module
 -- OAI.NumberTheory.EllipticRank: sparse printer, upper interface only.
 public import OAI.NumberTheory.RankCircuits.Lantern.Seed
 public import OAI.NumberTheory.RankCircuits.Archive.Lift
-public import OAI.NumberTheory.RankCircuits.Flags.ViewLeak
 public import OAI.NumberTheory.RankCircuits.Harp.Sample
 public import OAI.NumberTheory.RankCircuits.Hearth.Score
 public import OAI.NumberTheory.RankCircuits.Leaf.NormalResidue

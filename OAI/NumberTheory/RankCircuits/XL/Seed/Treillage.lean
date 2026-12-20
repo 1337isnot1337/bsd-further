@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Thread
 
 import OAI.NumberTheory.RankCircuits.XL.Seed.Scouts
-import OAI.NumberTheory.RankCircuits.XL.Seed.Nest
 
 @[expose] public section
 noncomputable section

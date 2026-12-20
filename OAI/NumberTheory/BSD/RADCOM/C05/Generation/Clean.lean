@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Domain
 public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Universal
-public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Laws
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Arrows
 
 /-!

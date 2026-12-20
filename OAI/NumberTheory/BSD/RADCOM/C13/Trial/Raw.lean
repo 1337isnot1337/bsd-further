@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Markers
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.C07.A.RectBasic
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Raw
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Helpers
 
 /-!

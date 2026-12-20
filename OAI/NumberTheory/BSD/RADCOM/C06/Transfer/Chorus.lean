@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.StdOps
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Map
-import OAI.NumberTheory.BSD.RADCOM.HMat.Ren.Basic
 
 /-!
 # Systems on all windows, without permutation action

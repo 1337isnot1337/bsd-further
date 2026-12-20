@@ -2,11 +2,9 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Axes
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Diary
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C12.Axes.Embed
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Constant
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 
 noncomputable section

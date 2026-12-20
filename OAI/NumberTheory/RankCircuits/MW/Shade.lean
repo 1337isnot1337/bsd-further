@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.NSA.RTrop
-public import OAI.NumberTheory.RankCircuits.Trop
 
 /-!
 # Reading in a lower resolution

@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.LogPrice
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Menu
-public import OAI.NumberTheory.Transcendence.Tensor.Price.Basic
 
 @[expose] public section
 noncomputable section

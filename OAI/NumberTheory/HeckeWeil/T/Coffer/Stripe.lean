@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Cash
-import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
 
 /-!
 # Tile expansion

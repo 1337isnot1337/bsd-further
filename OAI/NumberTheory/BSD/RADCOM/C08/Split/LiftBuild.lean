@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Fitting
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Placed
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Label
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkSub
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Finset
 
 /-!

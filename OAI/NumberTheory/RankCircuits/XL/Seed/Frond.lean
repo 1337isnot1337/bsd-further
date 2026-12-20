@@ -5,7 +5,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Cottage
 
 import OAI.NumberTheory.RankCircuits.XL.Seed.Couple
 import OAI.NumberTheory.RankCircuits.XL.North.Current
-import OAI.Algebra.Order.MultiplicationBounds
 
 @[expose] public section
 noncomputable section

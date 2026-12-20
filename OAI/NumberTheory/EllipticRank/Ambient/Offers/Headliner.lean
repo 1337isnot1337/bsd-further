@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Offers.Masks
-public import OAI.NumberTheory.RankCircuits.Rectangle.Tariff
 
 @[expose] public section
 noncomputable section

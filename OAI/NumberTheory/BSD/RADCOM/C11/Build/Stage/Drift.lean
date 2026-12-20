@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Moments
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TailUI
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Tail
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 
 /-!

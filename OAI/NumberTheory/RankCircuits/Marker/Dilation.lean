@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.Marker.Linear
-public import OAI.NumberTheory.RankCircuits.SPD.Basic
 public import OAI.NumberTheory.RankCircuits.NSA.Analytic
 public import OAI.NumberTheory.RankCircuits.HPerm
 public import Mathlib.LinearAlgebra.Matrix.Permutation

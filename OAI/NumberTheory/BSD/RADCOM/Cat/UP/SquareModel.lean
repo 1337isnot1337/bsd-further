@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Square
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Map
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Trans
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 
 /-!
 # Building squares from natural isomorphisms

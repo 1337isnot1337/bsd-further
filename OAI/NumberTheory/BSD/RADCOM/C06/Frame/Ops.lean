@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Sample
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Defs
 
 /-!
 # Raw frame operations

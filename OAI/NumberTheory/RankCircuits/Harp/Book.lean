@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Soft
 public import OAI.NumberTheory.RankCircuits.Spectral.Stacks
-public import OAI.NumberTheory.RankCircuits.NSA.RSum
 
 @[expose] public section
 noncomputable section

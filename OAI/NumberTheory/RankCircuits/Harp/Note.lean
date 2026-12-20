@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Rod
-public import OAI.NumberTheory.RankCircuits.Igneous.Giant
 
 @[expose] public section
 noncomputable section

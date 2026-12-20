@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Draft
-import OAI.Algebra.Order.MultiplicationBounds
 
 noncomputable section
 

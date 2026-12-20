@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Scene
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Neutral
 
 /-!
 # Seed and lifting tasks

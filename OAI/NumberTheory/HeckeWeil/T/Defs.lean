@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Defs
-public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
 public import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
 public import Mathlib.MeasureTheory.Measure.Regular
 public import Mathlib.MeasureTheory.Measure.Support

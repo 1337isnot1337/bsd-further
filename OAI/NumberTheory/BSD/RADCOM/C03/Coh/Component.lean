@@ -1,7 +1,6 @@
 module
 import Mathlib.Topology.Algebra.Group.ContinuousDiv
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.FormsOps
-public import OAI.NumberTheory.HeckeWeil.AR.Rank
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Roof
 
 /-!

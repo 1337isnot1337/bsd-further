@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Agree
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.PrefixTools
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCut
 
 /-!
 # Prefix transfer

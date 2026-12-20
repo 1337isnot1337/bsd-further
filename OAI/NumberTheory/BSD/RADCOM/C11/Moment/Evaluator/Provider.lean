@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeEmbed
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Integrality
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Reframe
-import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
 

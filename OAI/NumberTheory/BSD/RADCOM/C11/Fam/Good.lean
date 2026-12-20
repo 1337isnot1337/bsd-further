@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Maps
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Presentation
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Shapes
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Plus
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Cols
 
 @[expose] public section
 set_option autoImplicit false

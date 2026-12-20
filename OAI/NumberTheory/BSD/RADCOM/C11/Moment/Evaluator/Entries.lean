@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Evaluator
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Gauged
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Sums
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Mat
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Box
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Linear
 

@@ -2,16 +2,10 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Basic
-public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ranks
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Critical
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Transit
-import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ops
-import OAI.NumberTheory.BSD.RADCOM.C10.PP.Split
-import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
-import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # Pin-exit leakage

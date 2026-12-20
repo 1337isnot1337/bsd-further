@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Batched
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 
 /-!
 # Arenas and horizontal factors

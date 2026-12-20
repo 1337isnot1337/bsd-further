@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.SQ.Eng.Marker
 public import OAI.NumberTheory.RankCircuits.SQ.Eng.ShiftLens
 public import OAI.NumberTheory.RankCircuits.SQ.Travel
-public import OAI.NumberTheory.RankCircuits.Weave.Equivariant
 
 @[expose] public section
 noncomputable section

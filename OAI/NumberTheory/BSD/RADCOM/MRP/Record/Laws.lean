@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Level
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.SignAction
-import OAI.NumberTheory.ShaFiniteness.Flags.ProductFlag
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 /-!

@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pad
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Has
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Rename
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const

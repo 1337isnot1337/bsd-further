@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.FW.Cube
 public import OAI.NumberTheory.EllipticRank.HX.Journey
-public import OAI.NumberTheory.RankCircuits.Trop
 
 @[expose] public section
 noncomputable section

@@ -10,13 +10,8 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ActBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.UnaryAPI
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
-import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Exact
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Braid

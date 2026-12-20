@@ -5,7 +5,6 @@ public import OAI.NumberTheory.RankCircuits.MW.Wheel.Ring
 public import OAI.NumberTheory.RankCircuits.MW.Palette.Insert
 import OAI.NumberTheory.RankCircuits.MW.Palette.Zero
 import OAI.NumberTheory.RankCircuits.MW.Rotor.Main
-import OAI.NumberTheory.RankCircuits.MW.Rotor.Flight
 
 @[expose] public section
 noncomputable section

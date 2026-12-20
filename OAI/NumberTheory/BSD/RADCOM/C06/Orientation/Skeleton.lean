@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Face
 public import OAI.NumberTheory.BSD.RADCOM.C06.Loop.Path
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Shell
-public import OAI.NumberTheory.BSD.RADCOM.ST.QScalar
 
 /-!
 # Skeleton for loop traces

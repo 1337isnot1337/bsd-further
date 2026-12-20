@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Cultivation
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
 import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Trace
 import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Widen
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Box
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tower
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.AtCut
 

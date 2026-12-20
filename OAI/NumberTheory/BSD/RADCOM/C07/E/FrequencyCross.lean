@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.FrequencyTail
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
 
 /-!

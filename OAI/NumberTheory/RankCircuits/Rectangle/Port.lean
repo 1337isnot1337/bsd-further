@@ -5,7 +5,6 @@ public import OAI.NumberTheory.RankCircuits.Flags.ViewCompact
 
 public import OAI.NumberTheory.RankCircuits.Rectangle.Pages
 public import OAI.NumberTheory.RankCircuits.NSA.Pocket
-public import OAI.NumberTheory.RankCircuits.HX.Compact
 
 public import OAI.NumberTheory.RankCircuits.Rectangle.Solvent
 

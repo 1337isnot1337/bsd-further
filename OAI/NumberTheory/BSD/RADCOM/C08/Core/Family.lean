@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.AtlasAPI
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ChargeDist
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Early
-import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
 import OAI.NumberTheory.BSD.RADCOM.ST.Germ
 
 /-!

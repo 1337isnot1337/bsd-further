@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Apex.Relay.Station
 public import OAI.NumberTheory.EllipticRank.ANG.Studio
 public import OAI.NumberTheory.EllipticRank.LEX.Gain
-public import OAI.NumberTheory.EllipticRank.LEX.Bid
 
 @[expose] public section
 set_option autoImplicit false

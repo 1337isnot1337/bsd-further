@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Basic
 import OAI.NumberTheory.BSD.RADCOM.C10.First.Leak
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
 /-!
 # Matching lower bound for kernels

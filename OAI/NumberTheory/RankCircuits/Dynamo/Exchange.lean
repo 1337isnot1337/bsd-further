@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Spare
 public import OAI.NumberTheory.RankCircuits.Dynamo.Contraction
-public import OAI.NumberTheory.RankCircuits.Dynamo.StartTrail
 public import OAI.NumberTheory.RankCircuits.Dynamo.Mutual
 
 @[expose] public section

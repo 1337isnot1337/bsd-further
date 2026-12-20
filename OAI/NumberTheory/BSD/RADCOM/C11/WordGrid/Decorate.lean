@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Defs
 import OAI.NumberTheory.BSD.RADCOM.Selector.Finite
 import OAI.NumberTheory.BSD.RADCOM.Selector.Glue
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
 
 /-!
 # Decorating grids by a finite commuting selector

@@ -3,10 +3,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Flatten
 import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Rows
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.GlueTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
-import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 import OAI.NumberTheory.BSD.RADCOM.DepChoice
 
 /-!

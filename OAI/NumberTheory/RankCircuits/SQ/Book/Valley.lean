@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Rich.Wealth
 public import OAI.NumberTheory.RankCircuits.Rich.Optimization
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Convex
-public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Small
 
 @[expose] public section
 noncomputable section

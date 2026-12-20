@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Voice
-public import OAI.NumberTheory.RankCircuits.Flow.TestLemmas
 
 @[expose] public section
 noncomputable section

@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Slice
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Box
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
-import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
 
 /-!
 # Horizontal slopes on slices; split-slope formula for slots

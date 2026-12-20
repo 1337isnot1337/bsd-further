@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Phase
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.MatrixChart
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 
 /-!
 # Limit of matrix column charts

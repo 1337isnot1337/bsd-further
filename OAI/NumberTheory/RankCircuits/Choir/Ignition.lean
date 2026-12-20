@@ -4,7 +4,6 @@ public import OAI.NumberTheory.RankCircuits.Harp.Metronome
 public import OAI.NumberTheory.RankCircuits.Lantern.Still
 public import OAI.NumberTheory.RankCircuits.Bard.Gate
 public import OAI.NumberTheory.RankCircuits.Rocket.Launch
-public import OAI.NumberTheory.RankCircuits.Mac.Takeoff
 public import OAI.NumberTheory.RankCircuits.Mac.Warm
 public import OAI.NumberTheory.RankCircuits.Dynamo.Exchange
 

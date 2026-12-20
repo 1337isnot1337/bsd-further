@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Kit
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Send
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.PatchFactor
-import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Part
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
 import OAI.NumberTheory.BSD.RADCOM.LitMult.Basic
 

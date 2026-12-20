@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Cabinet.Lamp
-public import OAI.NumberTheory.RankCircuits.Flags.Move
 
 @[expose] public section
 noncomputable section

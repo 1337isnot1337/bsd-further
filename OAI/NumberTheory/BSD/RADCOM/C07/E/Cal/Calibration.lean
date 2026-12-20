@@ -9,8 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal.Event
 import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalPair
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.CutGram
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
-import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
-import OAI.NumberTheory.BSD.RADCOM.ST.Z
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
 
 /-!

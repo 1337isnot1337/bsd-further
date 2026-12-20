@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralLinear
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Extend
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 
 /-!

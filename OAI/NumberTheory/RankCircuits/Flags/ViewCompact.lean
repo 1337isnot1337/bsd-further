@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.Flags.View
 public import OAI.NumberTheory.RankCircuits.Flags.Extract
 public import OAI.NumberTheory.RankCircuits.Flags.Prox
-public import OAI.NumberTheory.RankCircuits.Flags.Mesh
 public import OAI.NumberTheory.RankCircuits.Rich.Stock
 public import OAI.NumberTheory.RankCircuits.Rich.Round
 

@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.HX.Biprod
 public import OAI.NumberTheory.RankCircuits.HX.Join
-public import OAI.NumberTheory.RankCircuits.HX.Meet
 
 @[expose] public section
 noncomputable section

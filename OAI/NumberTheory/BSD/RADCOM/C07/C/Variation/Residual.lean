@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Variation.Net
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Variation.Separation
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Defs
-import OAI.NumberTheory.BSD.RADCOM.Cat.Image
 
 /-!
 # Edge residual cuts

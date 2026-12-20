@@ -1,12 +1,9 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Cross
 
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Slope
-import OAI.NumberTheory.BSD.RADCOM.HMat.Cross
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 
 /-! # Semistability by diagonal comparison -/
 

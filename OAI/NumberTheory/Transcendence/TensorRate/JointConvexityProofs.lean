@@ -7,7 +7,6 @@ public import OAI.NumberTheory.Transcendence.TensorRate.Normalization
 public import OAI.NumberTheory.Transcendence.TensorRate.Placement
 public import OAI.NumberTheory.Transcendence.TensorRate.Space
 import OAI.NumberTheory.Transcendence.TensorRate.Distance
-import OAI.NumberTheory.Transcendence.TensorRate.BaseChange
 import OAI.NumberTheory.Transcendence.TensorRate.Convexity
 
 public section

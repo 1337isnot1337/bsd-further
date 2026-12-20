@@ -3,8 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.RatMul
 import OAI.NumberTheory.BSD.RADCOM.C12.GraphMul
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 
 /-!
 # Rational and integral arrow descent

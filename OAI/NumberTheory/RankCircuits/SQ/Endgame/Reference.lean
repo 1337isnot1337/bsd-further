@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Rich.Plots
 
 public import OAI.NumberTheory.RankCircuits.SQ.Endgame.Targets
 public import OAI.NumberTheory.RankCircuits.SQ.Meter.Recoil
-public import OAI.NumberTheory.RankCircuits.Flags.GridCompact
 
 @[expose] public section
 noncomputable section

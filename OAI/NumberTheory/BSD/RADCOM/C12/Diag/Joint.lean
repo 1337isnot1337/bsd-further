@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Pack
 public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Linear
-public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.LimitHere
 

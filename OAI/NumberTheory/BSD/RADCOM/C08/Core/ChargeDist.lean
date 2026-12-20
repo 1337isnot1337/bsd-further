@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 
 /-!
 # Relaxed cost and cheapness

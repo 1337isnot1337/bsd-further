@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Chart
 import OAI.NumberTheory.BSD.RADCOM.C12.GraphMul
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Slice
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Box
-import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Interchange
 
 /-!

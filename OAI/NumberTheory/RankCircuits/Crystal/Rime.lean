@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Ice
 public import OAI.NumberTheory.RankCircuits.Crystal.Wrap
-public import OAI.NumberTheory.RankCircuits.EC.Guard
 
 @[expose] public section
 noncomputable section

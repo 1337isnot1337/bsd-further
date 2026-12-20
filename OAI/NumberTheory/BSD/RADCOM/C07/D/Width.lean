@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.D.Actions
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Erase
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!

@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Triangle
-public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 
 /-!
 # Adding branches by a signal

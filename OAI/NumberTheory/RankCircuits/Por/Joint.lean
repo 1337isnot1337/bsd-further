@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Por.Density
 public import OAI.NumberTheory.RankCircuits.Por.Surcharge
-public import OAI.NumberTheory.RankCircuits.HX.BarProduct
 public import OAI.NumberTheory.RankCircuits.Echo.Diamond
 
 @[expose] public section

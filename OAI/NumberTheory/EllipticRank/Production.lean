@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.Desk.Result
-public import OAI.NumberTheory.RankCircuits.Analytic.PNT
 public import OAI.NumberTheory.EllipticRank.Desk.Luxury
 
 import OAI.NumberTheory.EllipticRank.Apex.Hospitality

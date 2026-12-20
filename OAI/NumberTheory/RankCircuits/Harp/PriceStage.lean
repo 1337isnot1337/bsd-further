@@ -4,10 +4,8 @@ module
 public import OAI.NumberTheory.RankCircuits.Harp.Ceiling
 public import OAI.NumberTheory.RankCircuits.Harp.Burst
 public import OAI.NumberTheory.RankCircuits.Harp.Combine
-public import OAI.NumberTheory.RankCircuits.Harp.Gentle
 public import OAI.NumberTheory.RankCircuits.Harp.Peep
 public import OAI.NumberTheory.RankCircuits.Spectral.Fee.Meet
-public import OAI.NumberTheory.RankCircuits.XTrop.Residue
 
 @[expose] public section
 noncomputable section

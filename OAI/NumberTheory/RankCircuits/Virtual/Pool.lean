@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Quote
-public import OAI.NumberTheory.RankCircuits.Chip.Interface
 public import OAI.NumberTheory.RankCircuits.Place.Basic
 
 /-!

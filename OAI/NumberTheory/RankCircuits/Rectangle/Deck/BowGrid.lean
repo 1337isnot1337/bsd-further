@@ -1,7 +1,6 @@
 /- Changed for OAI.NumberTheory.EllipticRank: geometric layer, from Bow, Sign and Cut -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Digits
-public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Planes
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Drizzle
 public import OAI.NumberTheory.RankCircuits.Lens.Projector
 

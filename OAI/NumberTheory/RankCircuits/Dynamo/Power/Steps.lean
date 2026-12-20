@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Power.Mean
-public import OAI.NumberTheory.RankCircuits.Rich.Hoist
 
 @[expose] public section
 noncomputable section

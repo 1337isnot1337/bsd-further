@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.BArr
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Ren.Defs
-import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Ren
 
 /-!

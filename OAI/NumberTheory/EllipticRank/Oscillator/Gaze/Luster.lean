@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Veil
-public import OAI.NumberTheory.EllipticRank.Oscillator.Aura.Twist
 
 @[expose] public section
 noncomputable section

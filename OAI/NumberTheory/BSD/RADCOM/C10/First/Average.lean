@@ -7,8 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.First.Lower
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Legal
-import OAI.NumberTheory.BSD.RADCOM.HMat.Support
-import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.Calculus.Deriv.Slope
 

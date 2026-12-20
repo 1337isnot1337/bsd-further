@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.HX.ZoneImage
 public import OAI.NumberTheory.EllipticRank.Ambient.Tide.Floodgate
-public import OAI.NumberTheory.EllipticRank.Ambient.Offers.Almanac
 
 @[expose] public section
 noncomputable section

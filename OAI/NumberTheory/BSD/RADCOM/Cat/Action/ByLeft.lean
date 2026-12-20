@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Functors
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.EnoughFlat
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.RegPP
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Exact
 
 /-!
 # Tensoring a flat-valued functor

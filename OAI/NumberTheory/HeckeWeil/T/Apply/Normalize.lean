@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.HeckeWeil.T.Volume.Law
-public import OAI.NumberTheory.HeckeWeil.T.Gets.Atom
 
 /-!
 # Normalize complex rows

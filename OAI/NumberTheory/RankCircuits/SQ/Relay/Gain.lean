@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Relay.Margin
-public import OAI.NumberTheory.RankCircuits.Weave.Metric
 
 @[expose] public section
 noncomputable section

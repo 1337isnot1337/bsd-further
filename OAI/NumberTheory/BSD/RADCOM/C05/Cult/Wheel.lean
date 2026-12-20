@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Term
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Post.Cult

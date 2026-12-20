@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetCost
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD

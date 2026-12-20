@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
 import OAI.NumberTheory.BSD.RADCOM.C09.Base.Basic
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
-import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09.Weaver.Formula

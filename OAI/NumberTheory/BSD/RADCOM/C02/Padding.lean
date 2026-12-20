@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Productive
 public import OAI.NumberTheory.BSD.RADCOM.C02.Anchor
-public import OAI.NumberTheory.HeckeWeil.G.Embed
 import OAI.NumberTheory.HeckeWeil.AR.Arithmetic
 
 /-!

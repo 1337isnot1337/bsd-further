@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.SharpDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Defect
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
 
 /-!
 # Local isomorphisms and local epimorphisms

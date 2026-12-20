@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Plan
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.CellEnergy
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.SystemClosed
-import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Perturb
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Grid
 
 /-! Positive definite vertical optimization problem for the variation argument. -/

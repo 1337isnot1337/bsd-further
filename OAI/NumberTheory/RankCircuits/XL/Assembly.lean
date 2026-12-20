@@ -5,14 +5,12 @@ public import OAI.NumberTheory.RankCircuits.XL.Analytic.Helm
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Inflame
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Bridge
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Ihara
-public import OAI.NumberTheory.RankCircuits.XL.Auto.Width
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Dream
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Finale
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Recital
 public import OAI.NumberTheory.RankCircuits.XL.Cross.CofreeProof
 public import OAI.NumberTheory.RankCircuits.XL.Cross.FanProof
 public import OAI.NumberTheory.RankCircuits.XL.DL.Tempest
-public import OAI.NumberTheory.RankCircuits.XL.DL.Wind
 public import OAI.NumberTheory.RankCircuits.XL.EC.Endgame
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Geometry
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Coda
@@ -27,7 +25,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Patch.Gate
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Chart
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Library
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Proof
-public import OAI.NumberTheory.RankCircuits.XL.Quasi.Weights
 public import OAI.NumberTheory.RankCircuits.XL.Reef.GeometryProof
 public import OAI.NumberTheory.RankCircuits.XL.Reef.JettyProof
 public import OAI.NumberTheory.RankCircuits.XL.Reef.LedgeProof
@@ -35,7 +32,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Swoop
 public import OAI.NumberTheory.RankCircuits.XL.Silk.ReesSpin
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Clapper
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Landfall
-public import OAI.NumberTheory.RankCircuits.XL.Sys.Radiance
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Rain
 
 public section

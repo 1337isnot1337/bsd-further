@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Diagram
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Costs
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
-import OAI.NumberTheory.BSD.RADCOM.C04.First.Pull
 
 /-!
 # Cost readout

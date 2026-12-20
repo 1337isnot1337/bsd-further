@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Stem
-import OAI.NumberTheory.BSD.RADCOM.C04.First.Pull
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
 
 /-!

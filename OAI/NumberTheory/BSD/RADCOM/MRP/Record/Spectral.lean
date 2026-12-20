@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Ride
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Motion
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackFlag
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.TensorStack
-import OAI.NumberTheory.BSD.RADCOM.C05.Geom.ArrFlag
 
 /-!
 # Spectral calculation for riders

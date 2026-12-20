@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.HeckeWeil.G.Replicate
 public import OAI.NumberTheory.HeckeWeil.G.Gaussian
 public import OAI.NumberTheory.HeckeWeil.G.ScaleStage
-public import OAI.NumberTheory.HeckeWeil.G.Beam
 public import OAI.NumberTheory.HeckeWeil.G.Height
 
 /-!

@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Sees
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Vanish
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Behind
 
 @[expose] public section
 noncomputable section

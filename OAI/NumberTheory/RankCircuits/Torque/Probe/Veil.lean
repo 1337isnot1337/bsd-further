@@ -3,10 +3,7 @@ module
 public import OAI.NumberTheory.EllipticRank.Down.Thin
 public import OAI.NumberTheory.EllipticRank.Down.Guard
 
-public import OAI.NumberTheory.RankCircuits.Torque.Probe.Slope
 public import OAI.NumberTheory.RankCircuits.Torque.Probe.MaskVia
-public import OAI.NumberTheory.RankCircuits.Torque.Probe.Shelter
-public import OAI.NumberTheory.RankCircuits.Torque.Probe.Transmit
 
 @[expose] public section
 noncomputable section

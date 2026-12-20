@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Down.Activate
 public import OAI.NumberTheory.EllipticRank.Desk.Result
 public import OAI.NumberTheory.RankCircuits.Arithmetic
-public import OAI.NumberTheory.RankCircuits.SQ.Passage
 public import OAI.NumberTheory.RankCircuits.VF.Producer
 import OAI.NumberTheory.EllipticRank.Down.Test
 import OAI.NumberTheory.RankCircuits.SQ.Transfer.Close

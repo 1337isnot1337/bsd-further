@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Algebra
-public import OAI.NumberTheory.RankCircuits.NSA.Horizon
 
 @[expose] public section
 noncomputable section

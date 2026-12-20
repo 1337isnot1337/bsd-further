@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Fresh
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Flank
 public import Mathlib.Analysis.Convex.Continuous
 
 @[expose] public section

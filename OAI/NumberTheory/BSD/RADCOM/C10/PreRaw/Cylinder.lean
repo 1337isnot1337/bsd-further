@@ -3,7 +3,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Twin
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Base
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.TiltPenalty
-import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 
 /-!

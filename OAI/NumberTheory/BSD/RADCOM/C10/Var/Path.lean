@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Clamp
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Drift
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Jump
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
-import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Pens
 

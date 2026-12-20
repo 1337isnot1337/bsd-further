@@ -11,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Var.Lip
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetCalculus
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.PP

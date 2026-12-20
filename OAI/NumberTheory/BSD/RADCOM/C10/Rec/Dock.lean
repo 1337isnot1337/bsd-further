@@ -9,7 +9,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Split
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Critical
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Transit
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Arrows
-import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
 
 /-!
 # Return via installation

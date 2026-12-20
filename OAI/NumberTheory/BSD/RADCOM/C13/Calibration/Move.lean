@@ -5,11 +5,8 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.TensR
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Submodule
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
-import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 
 /-!
 # Pixels under isomorphisms, spectator scaling and slicing

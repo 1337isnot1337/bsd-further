@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.HeckeWeil.T.Cloud.Support
 public import OAI.NumberTheory.HeckeWeil.T.Volume.Law
-public import OAI.NumberTheory.HeckeWeil.T.System
 
 /-!
 # Linear laws from Radon measures

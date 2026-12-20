@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.RF
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Part
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Spec
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 
 /-!
 # Crossing for recovered packets

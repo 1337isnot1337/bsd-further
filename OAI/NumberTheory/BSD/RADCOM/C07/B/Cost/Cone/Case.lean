@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Simplex
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.RetroTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Strip
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory

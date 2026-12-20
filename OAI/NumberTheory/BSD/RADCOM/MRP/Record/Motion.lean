@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.CylinderFlag
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.ArrFlag
-import OAI.NumberTheory.HeckeWeil.AR.Polar
 
 /-!
 # Flag displacement algebra

@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Pressure.CapMap
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Slice
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorRect
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
-public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 public import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Batched
 

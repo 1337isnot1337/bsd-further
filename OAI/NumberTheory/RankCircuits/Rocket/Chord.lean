@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rocket.Radar
 public import OAI.NumberTheory.RankCircuits.Spectral.Fee.Studio
-public import OAI.NumberTheory.RankCircuits.Flags.Envelope
 
 @[expose] public section
 noncomputable section

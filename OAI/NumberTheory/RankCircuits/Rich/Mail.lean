@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Backpost.Nearest
 public import OAI.NumberTheory.RankCircuits.Backpost.Postage
-public import OAI.NumberTheory.RankCircuits.Rich.Meet
 
 public section
 

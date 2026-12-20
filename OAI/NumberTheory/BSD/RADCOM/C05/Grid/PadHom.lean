@@ -1,6 +1,5 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Join
-public import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 
 /-!
 # Morphisms respecting padding

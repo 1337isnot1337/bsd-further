@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Literal
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Literal
 

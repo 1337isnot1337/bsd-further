@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Diag
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.LinkOps
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalSub
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!

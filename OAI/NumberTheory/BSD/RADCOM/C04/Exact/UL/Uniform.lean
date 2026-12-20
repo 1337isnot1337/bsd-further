@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Period
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Sharp
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
-public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.ShiftSat
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Conjugate
 

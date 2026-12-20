@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.RadSize
 public import OAI.NumberTheory.RankCircuits.Rectangle.Eval
-public import OAI.NumberTheory.RankCircuits.Flags.Zip
 
 @[expose] public section
 noncomputable section

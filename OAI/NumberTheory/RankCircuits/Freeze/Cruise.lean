@@ -5,8 +5,6 @@ public import OAI.NumberTheory.RankCircuits.Freeze.Aboard
 public import OAI.NumberTheory.RankCircuits.SPD.HChamber
 public import OAI.NumberTheory.RankCircuits.Freeze.Boarding
 public import OAI.NumberTheory.RankCircuits.Freeze.Money
-public import OAI.NumberTheory.RankCircuits.Flags.UI
-public import OAI.NumberTheory.RankCircuits.Leaf.Normal
 
 @[expose] public section
 noncomputable section

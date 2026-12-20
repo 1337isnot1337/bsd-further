@@ -3,7 +3,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Licit
 public import OAI.NumberTheory.RankCircuits.HX.Hom
-public import OAI.NumberTheory.RankCircuits.NSA.Select
 
 /-!
 # Hyperproducts

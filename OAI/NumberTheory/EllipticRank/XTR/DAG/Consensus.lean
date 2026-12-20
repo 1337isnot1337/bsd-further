@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Metric
 public import OAI.NumberTheory.EllipticRank.XTR.DAG.Time
-public import OAI.NumberTheory.RankCircuits.NSA.RAvg
 
 @[expose] public section
 noncomputable section

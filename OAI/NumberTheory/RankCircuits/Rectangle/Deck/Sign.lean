@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Engine.Paints
 public import OAI.NumberTheory.RankCircuits.Rectangle.Slice
-public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Nib
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Spool
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.BowGrid
 

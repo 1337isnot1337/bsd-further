@@ -2,10 +2,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Tag
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Legacy
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
-public import OAI.NumberTheory.RankCircuits.WTag
 import OAI.NumberTheory.RankCircuits.Sharp.Protocols.World
 import OAI.NumberTheory.RankCircuits.Virtual.Dominated
-import OAI.NumberTheory.RankCircuits.W.Depth
 
 /-!
 # From spectral worlds to payment

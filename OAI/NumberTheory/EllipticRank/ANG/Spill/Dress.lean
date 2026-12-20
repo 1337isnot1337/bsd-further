@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Seat
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Fresh
 public import OAI.NumberTheory.EllipticRank.ANG.Shaded
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Traffic
 
 @[expose] public section
 

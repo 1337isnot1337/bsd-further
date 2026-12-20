@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.LawMap
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Map
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Sharp
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
-import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Functors
 
 /-!

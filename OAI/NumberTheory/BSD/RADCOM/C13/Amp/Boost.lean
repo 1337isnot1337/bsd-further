@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 import OAI.NumberTheory.BSD.RADCOM.C13.Amp.Restore
 import OAI.NumberTheory.BSD.RADCOM.C13.Amp.LiftDegree
 import OAI.NumberTheory.BSD.RADCOM.C13.MarkerPD
-import OAI.NumberTheory.BSD.RADCOM.C13.MixedBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Cost
 

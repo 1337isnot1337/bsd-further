@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Form
 public import OAI.NumberTheory.BSD.RADCOM.C15.Ranging
-import OAI.NumberTheory.BSD.RADCOM.Cat.Image
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 
 /-!

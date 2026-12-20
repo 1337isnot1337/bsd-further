@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Ski
-public import OAI.NumberTheory.RankCircuits.Assembly.ExchangeCost
 
 noncomputable section
 

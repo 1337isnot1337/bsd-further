@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.PositiveScore
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Sections
-public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score.Coordinates
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.HMat

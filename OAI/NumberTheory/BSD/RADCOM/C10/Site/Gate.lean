@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Retag
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.PinProducts
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
 
 /-!
 # The permanent gate

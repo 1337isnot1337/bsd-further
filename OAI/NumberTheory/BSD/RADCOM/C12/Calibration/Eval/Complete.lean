@@ -1,13 +1,11 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval
-public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Filling
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Product
 import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.API
 import OAI.NumberTheory.BSD.RADCOM.C12.Line.HN
-import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 
 /-! Evaluation gives a basis stage. -/
 

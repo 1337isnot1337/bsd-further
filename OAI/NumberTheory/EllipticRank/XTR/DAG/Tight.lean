@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Vertical
 public import OAI.NumberTheory.EllipticRank.XTR.DAG.Join
-public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
 public import OAI.NumberTheory.RankCircuits.HX.Leak
 
 @[expose] public section

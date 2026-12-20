@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Masks
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Cover
-import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd

@@ -3,7 +3,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Ribbon
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Shapes
 public import OAI.NumberTheory.BSD.RADCOM.Selector.Stack
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
-import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.BlockDiag
 
 /-!

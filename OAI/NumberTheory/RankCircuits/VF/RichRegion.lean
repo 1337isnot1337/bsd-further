@@ -1,7 +1,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.VF.Region
 public import OAI.NumberTheory.RankCircuits.VF.RichPool
-public import OAI.NumberTheory.RankCircuits.Rich.Lift
 
 @[expose] public section
 noncomputable section

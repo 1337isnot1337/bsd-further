@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Line.Action
 import OAI.NumberTheory.BSD.RADCOM.Cat.Conjugate
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Plus
 import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Interchange
 
 /-! # Tensoring with spectators -/

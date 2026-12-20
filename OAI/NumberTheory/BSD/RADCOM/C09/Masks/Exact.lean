@@ -3,8 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Masks.Comparison
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Pan
 import OAI.NumberTheory.BSD.RADCOM.Hub.Spect.Dense
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ChargeDist
 
 /-! # Returning masks

@@ -1,7 +1,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Support
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Aperture
 
 @[expose] public section

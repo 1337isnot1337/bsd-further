@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Binder
 public import OAI.NumberTheory.RankCircuits.Assembly.Shears
-public import OAI.NumberTheory.RankCircuits.Assembly.Gain
 
 noncomputable section
 

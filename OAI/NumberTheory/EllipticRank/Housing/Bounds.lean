@@ -2,7 +2,6 @@ module
 
 public import OAI.NumberTheory.EllipticRank.Housing.Basic
 public import OAI.NumberTheory.EllipticRank.Housing.MCash
-public import OAI.NumberTheory.RankCircuits.Cash.L
 
 @[expose] public section
 noncomputable section
