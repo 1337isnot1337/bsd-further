@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Leaf.Entropy
-public import OAI.NumberTheory.RankCircuits.Leaf.ProbPi
 public import OAI.NumberTheory.RankCircuits.Leaf.Shunt
 import OAI.NumberTheory.RankCircuits.Leaf.Fano
 

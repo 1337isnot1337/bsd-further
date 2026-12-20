@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Logic.Equiv.Fintype
 public import OAI.NumberTheory.EllipticRank.XTR.Lookup.Compile
@@ -14,48 +15,26 @@ abbrev Op (U : Type) := Perm (Bits U)
 
 def peek (e : I ↪ U) (x : Bits U) : Bits I := x ∘ e
 
-def patch (e : I ↪ U) (x : Bits U) (p : Bits I) : Bits U :=
-  Function.extend e p x
+def splitBits (e : I ↪ U) : Bits U ≃ Bits I × Bits {u // u ∉ Set.range e} :=
+  let a := (sumCongr (ofInjective e e.injective) (Equiv.refl _)).trans
+    (sumCompl (· ∈ Set.range e))
+  (arrowCongr a.symm (Equiv.refl Bool)).trans (sumArrowEquivProdArrow ..)
 
-theorem changed (e : I ↪ U) (x p i) : patch e x p (e i) = p i :=
-  e.injective.extend_apply _ _ _
+/-- Act on the embedded block and leave its complement fixed. -/
+def localize (e : I ↪ U) : Op I →* Op U :=
+  (splitBits e).symm.permCongrHom.toMonoidHom.comp Lookup.dirty
 
-theorem unchanged {e : I ↪ U} (x p) {u} (h : u ∉ Set.range e) :
-    patch e x p u = x u := dite_eq_right h
-
-def write (e : I ↪ U) (g : Op I) (x : Bits U) := patch e x (g (peek e x))
-
-theorem peek_write (e : I ↪ U) (g : Op I) (x) :
-    peek e (write e g x) = g (peek e x) := funext fun _ => changed ..
-
-theorem write_one (e : I ↪ U) (x) : write e 1 x = x := by
-  funext u; unfold write
-  by_cases h : u ∈ Set.range e
-  · obtain ⟨_,rfl⟩ := h; exact changed ..
-  · exact unchanged _ _ h
-
-theorem write_mul (e : I ↪ U) (g h : Op I) (x) :
-    write e (g*h) x = write e g (write e h x) := by
-  funext u
-  by_cases k : u ∈ Set.range e
-  · obtain ⟨i,rfl⟩ := k
-    change peek e (write e (g*h) x) i = peek e (write e g (write e h x)) i
-    rw [peek_write,peek_write,peek_write]; rfl
-  · unfold write; rw [unchanged _ _ k,unchanged _ _ k,unchanged _ _ k]
-
-/-- Local gate on an embedded block. -/
-def localize (e : I ↪ U) : Op I →* Op U where
-  toFun g := ⟨write e g,write e g⁻¹,
-    fun x => by rw [← write_mul,inv_mul_cancel,write_one],
-    fun x => by rw [← write_mul,mul_inv_cancel,write_one]⟩
-  map_one' := Equiv.ext (write_one e)
-  map_mul' g h := Equiv.ext (write_mul e g h)
+theorem split_localize (e : I ↪ U) (g : Op I) (x) :
+    splitBits e (localize e g x) = (g (peek e x), (splitBits e x).2) :=
+  (splitBits e).apply_symm_apply _
 
 theorem at_bit (e : I ↪ U) (g : Op I) (x i) :
-    localize e g x (e i) = g (peek e x) i := changed ..
+    localize e g x (e i) = g (peek e x) i :=
+  congrArg (fun p => p.1 i) (split_localize e g x)
 
 theorem off {e : I ↪ U} (g : Op I) (x) {u} (h : u ∉ Set.range e) :
-    localize e g x u = x u := unchanged _ _ h
+    localize e g x u = x u :=
+  congrArg (fun p => p.2 ⟨u,h⟩) (split_localize e g x)
 
 def move (σ : Perm U) : Op U := Equiv.arrowCongr σ (Equiv.refl _)
 @[simp] theorem here (σ : Perm U) (x u) : move σ x (σ u) = x u := by

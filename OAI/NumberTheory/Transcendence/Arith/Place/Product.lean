@@ -2,17 +2,12 @@
 module
 
 public import OAI.NumberTheory.Transcendence.Arith.Place.Padic
-public import OAI.NumberTheory.Transcendence.Arith.Adelic.Defs
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
+public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Algebra.FiniteSupport.Basic
 import Mathlib.NumberTheory.NumberField.ProductFormula
 
-/-! # Sums over places
-
-* `Place.product_formula` in additive form with weights (for absolute heights).
-* `Emb.place` and counting embeddings.
-* Invariance of weighted sums under extension of the field.
-* Identifying weighted sums with the adelic mean.
--/
+/-! # Product formula with weights for absolute heights -/
 
 @[expose] public section
 noncomputable section
@@ -23,7 +18,7 @@ open scoped Classical BigOperators
 
 namespace OAI.NumberTheory.Transcendence.Arith
 
-variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
+variable {K : Type*} [Field K] [NumberField K]
 
 namespace Place
 
@@ -76,189 +71,20 @@ lemma product_formula (x : K) :
           ring
     _ = 0 := by rw [h, zero_mul]
 
-end Place
-
-open Function
-
-section
-variable {α β M : Type*} [DecidableEq β] [AddCommMonoid M]
-variable (p : α → β) {f : α → M}
-
-lemma finsum_fiber (hf : HasFiniteSupport f) :
-    ∑ᶠ b, ∑ᶠ a, (if p a = b then f a else 0) = ∑ᶠ a, f a := by
-  rw [finsum_eq_sum f hf, ← finsum_sum_filter p]
-  refine finsum_congr fun b => ?_
-  rw [Finset.sum_filter]
-  apply finsum_eq_sum_of_support_subset
-  intro a h
-  change (if p a = b then f a else 0) ≠ 0 at h
-  exact (Set.Finite.mem_toFinset hf).mpr (fun h0 => h (by simp [h0]))
-
-lemma hasFiniteSupport_fiber (hf : HasFiniteSupport f) :
-    HasFiniteSupport fun b => ∑ᶠ a, if p a = b then f a else 0 := by
-  refine (hf.image p).subset ?_
-  intro b h
-  by_contra! hb
-  apply h
-  refine finsum_eq_zero_of_forall_eq_zero ?_
-  intro a
-  split
-  · exact not_not.mp fun h0 => hb ⟨a,h0,by assumption⟩
-  · rfl
-
-lemma hasSum_finsum [TopologicalSpace M] (hf : HasFiniteSupport f) :
-    HasSum f (∑ᶠ a, f a) := by
-  rw [finsum_eq_sum f hf]
-  apply hasSum_sum_of_ne_finset_zero
-  intro b h
-  exact notMem_support.mp (fun hb => h ((Set.Finite.mem_toFinset hf).mpr hb))
-
-lemma hasSum_fiber [TopologicalSpace M] (hf : HasFiniteSupport f) :
-    HasSum (fun b => ∑ᶠ a, if p a = b then f a else 0) (∑ᶠ a, f a) := by
-  rw [← finsum_fiber p hf]
-  exact hasSum_finsum (hasFiniteSupport_fiber p hf)
-
-end
-
-namespace Emb
-
-attribute [local instance] primes_fact
-
-/-- Place induced by an embedding. -/
-def place : Emb K → Place K
-  | ⟨none, σ⟩ => .inf (.mk σ)
-  | ⟨some _, σ⟩ => (PPlace.ofEmb σ).place
-
-@[simp] lemma base_place (σ : Emb K) : σ.place.base = σ.base := by
-  rcases σ with ⟨(_ | p), σ⟩
-  · rfl
-  · exact congrArg some (Subtype.ext (PPlace.ofEmb σ).property)
-
-@[simp] lemma place_abv (σ : Emb K) : σ.place.abv = σ.abv := by
-  rcases σ with ⟨(_ | p), σ⟩
-  · rfl
-  · exact AbsoluteValue.ext (PPlace.abv_ofHom p.val σ)
-
-lemma place_comap (f : K →+* L) (σ : Emb L) :
-    (σ.comap f).place = σ.place.comap f :=
-  Place.ext (by simp)
-
-lemma card_place_fiber (v : Place K) :
-    Nat.card {σ : K →+* closureAt v.base // place ⟨v.base,σ⟩ = v} = v.deg := by
+@[simp] lemma rat_deg (v : Place ℚ) : v.deg = 1 := by
+  refine Nat.le_antisymm ?_ v.deg_pos
   cases v with
   | inf w =>
-    have h : Nat.card {σ : K →+* ℂ // InfinitePlace.mk σ = w} = w.mult := by
-      rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-      exact w.card_filter_mk_eq
-    exact (Nat.card_congr (Equiv.subtypeEquivRight fun σ => Place.inf.injEq _ _ |>.to_iff)).trans h
+    rw [deg_inf, ← w.card_filter_mk_eq]
+    exact (Finset.card_le_univ _).trans (Fintype.card_le_one_iff_subsingleton.mpr inferInstance)
   | fin w =>
-    let u : PPlace K w.resPrime.val := ⟨w,rfl⟩
-    refine Eq.trans ?_ (u.card_fiber (PadicAlgCl w.resPrime.val))
-    refine Nat.card_congr (Equiv.subtypeEquivRight fun σ => ?_)
-    rw [Subtype.ext_iff]
-    exact (Place.fin.injEq _ _).to_iff
-
-lemma place_surjective : Surjective (place (K := K)) := by
-  intro v
-  have h := card_place_fiber v
-  have : 0 < _ := h.symm ▸ v.deg_pos
-  obtain ⟨σ⟩ := (Nat.card_pos_iff.mp this).1
-  exact ⟨_, σ.property⟩
-
-lemma expect_place (b : Option Nat.Primes) (f : Place K → ℝ) :
-    (𝔼 σ : K →+* closureAt b, f (place ⟨b,σ⟩)) =
-      ∑ᶠ v : Place K, if v.base = b then v.weight * f v else 0 := by
-  rw [Finset.expect_eq_sum_div_card, Finset.card_univ, NumberField.Embeddings.card,
-    div_eq_mul_inv, ← finsum_sum_filter (fun σ => place ⟨b,σ⟩), finsum_mul]
-  refine finsum_congr fun v => ?_
-  split
-  · rename_i h
-    subst b
-    have h := card_place_fiber v
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at h
-    rw [Finset.sum_congr rfl (g := fun _ => f v), Finset.sum_const, h, nsmul_eq_mul,
-      Place.weight]
-    · ring
-    · intro σ hσ
-      rw [(Finset.mem_filter.mp hσ).2]
-  · rename_i h
-    rw [Finset.sum_eq_zero, zero_mul]
-    intro σ hσ
-    exact (h ((congrArg Place.base (Finset.mem_filter.mp hσ).2.symm).trans
-      (base_place _))).elim
-
-variable {E : Type*} [Field E]
-
-variable [CharZero E] [Algebra.IsAlgebraic ℚ E]
-
-lemma contribution_comp_place (i : K →+* E) (f : Place K → ℝ) (b) :
-    contribution b (fun σ => f (σ.comap i).place) =
-      ∑ᶠ v : Place K, if v.base = b then v.weight * f v else 0 :=
-  (localMean_comp i (fun σ => f (place ⟨b,σ⟩))).trans (expect_place b f)
-
-lemma mean_comp_place (i : K →+* E) (f : Place K → ℝ) (hf : HasFiniteSupport f) :
-    mean E (fun σ => f (σ.comap i).place) =
-      ∑ᶠ v : Place K, v.weight * f v := by
-  apply mean_eq_of_hasSum
-  simp_rw [contribution_comp_place]
-  exact hasSum_fiber Place.base (hf.mul_right Place.weight)
-
-lemma mean_place (f : Place K → ℝ) (hf : HasFiniteSupport f) :
-    mean K (fun σ => f σ.place) = ∑ᶠ v, v.weight * f v :=
-  mean_comp_place (RingHom.id K) f hf
-
-end Emb
-
-namespace Place
-
-lemma hasFiniteSupport_comap (i : K →+* L) {M : Type*} [Zero M] {f : Place K → M}
-    (hf : HasFiniteSupport f) : HasFiniteSupport (fun w : Place L => f (w.comap i)) :=
-  hf.preimage' fun v _ => finite_comap i v
-
-lemma weighted_comap (i : K →+* L) {f : Place K → ℝ} (hf : HasFiniteSupport f) :
-    (∑ᶠ w : Place L, w.weight * f (w.comap i)) = ∑ᶠ v, v.weight * f v := by
-  rw [← Emb.mean_comp_place i f hf]
-  simp_rw [Emb.place_comap]
-  exact (Emb.mean_place _ (hasFiniteSupport_comap i hf)).symm
-
-lemma sum_weight_comap [DecidableEq (Place K)] (i : K →+* L) (v : Place K) :
-    (∑ᶠ w : Place L, if w.comap i = v then w.weight else 0) = v.weight := by
-  have hf : HasFiniteSupport (fun u => if u = v then (1 : ℝ) else 0) :=
-    (Set.finite_singleton v).subset fun u hu =>
-      of_not_not fun h => hu (ite_eq_right (show u ≠ v from h))
-  have hh := weighted_comap i hf
-  rw [finsum_eq_single (fun v' : Place K => _) v (by intros; simp_all)] at hh
-  simpa [mul_ite] using hh
-
-lemma sum_weight_base (K : Type*) [Field K] [NumberField K] (b : Option Nat.Primes) :
-    (∑ᶠ v : Place K, if v.base = b then v.weight else 0) = 1 := by
-  simpa [Finset.expect_const] using (Emb.expect_place b (fun _ : Place K => 1)).symm
-
-lemma weight_le_one (v : Place K) : v.weight ≤ 1 := by
-  rw [← sum_weight_base K v.base]
-  refine le_trans ?_ (single_le_finsum v ?_ ?_)
-  · simp
-  · exact (finite_base K v.base).subset fun u hu => of_not_not fun h => hu (ite_eq_right h)
-  · intro u
-    split
-    · exact u.weight_pos.le
-    · exact le_rfl
-
-lemma deg_le_finrank (v : Place K) : v.deg ≤ Module.finrank ℚ K := by
-  have hd : 0 < (Module.finrank ℚ K : ℝ) := by exact_mod_cast Module.finrank_pos
-  exact_mod_cast (div_le_one hd).mp v.weight_le_one
-
-@[simp] lemma rat_deg (v : Place ℚ) : v.deg = 1 :=
-  Nat.le_antisymm (by simpa using v.deg_le_finrank) v.deg_pos
+    let u : PPlace ℚ w.resPrime.val := ⟨w, rfl⟩
+    have : Fact w.resPrime.val.Prime := ⟨w.resPrime.2⟩
+    change u.val.deg ≤ 1
+    rw [← u.card_fiber (PadicAlgCl w.resPrime.val)]
+    exact Finite.card_le_one_iff_subsingleton.mpr inferInstance
 
 @[simp] lemma rat_weight (v : Place ℚ) : v.weight = 1 := by simp [weight]
-
-lemma sum_weight_inf (K : Type*) [Field K] [NumberField K] :
-    (∑ v : InfinitePlace K, (inf v).weight) = 1 := by
-  have hf : HasFiniteSupport (fun w : Place K => if w.base = none then w.weight else 0) :=
-    (finite_base K none).subset fun w hw => of_not_not fun h => hw (ite_eq_right h)
-  rw [← sum_weight_base K none, finsum_split hf]
-  simp
 
 end Place
 

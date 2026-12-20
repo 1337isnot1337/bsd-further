@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Duality
@@ -5,8 +6,8 @@ public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Duality
 /-!
 # TensorPrice: amortized splicing and transactions
 
-This file proves the part of the interface called `Laws.splice`,
-and develops properties of transactions preparing for separation.
+This file proves the splicing lemma and develops properties of transactions
+used in the separation argument.
 -/
 
 @[expose] public section

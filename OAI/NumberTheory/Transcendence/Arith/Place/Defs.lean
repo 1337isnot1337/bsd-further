@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Algebra.Group.Units
@@ -20,7 +21,7 @@ Common API for all six papers.
 * `Place.abv`, normalized so as to extend the usual absolute values on ℚ;
   `Place.weight` the corresponding weight in the absolute height (local
   degree over global degree).
-* `Place.Completion` wraps the completion at `abv`. Use `algebraMap` for the
+* `Place.Completion` is the completion at `abv`. Use `algebraMap` for the
   embedding (`norm_algebraMap`).
 -/
 
@@ -47,7 +48,6 @@ inductive Place where
 | fin (v : FinPlace K)
 
 variable {K}
-variable {L : Type*} [Field L] [NumberField L]
 
 namespace FinPlace
 
@@ -125,27 +125,6 @@ lemma isNonarchimedean : IsNonarchimedean v.abv := v.isNonarchimedean'
 lemma abv_pow_deg (x : K) : v.abv x ^ v.deg = v.mathlib x :=
   Real.rpow_inv_natCast_pow (v.mathlib.val.nonneg _) v.deg_pos.ne'
 
-/-- Restrict a finite place along a field embedding. -/
-def comap (g : K →+* L) (w : FinPlace L) : FinPlace K :=
-  letI := g.toAlgebra
-  HeightOneSpectrum.under _ w
-
-omit [NumberField K] [NumberField L] in
-lemma comap_asIdeal (g : K →+* L) (w : FinPlace L) :
-    (w.comap g).asIdeal = w.asIdeal.comap (RingOfIntegers.mapRingHom g) := rfl
-
-omit [NumberField K] [NumberField L] in
-@[simp] lemma mem_comap_asIdeal (g : K →+* L) (w : FinPlace L) (x : 𝓞 K) :
-    x ∈ (w.comap g).asIdeal ↔ RingOfIntegers.mapRingHom g x ∈ w.asIdeal := Iff.rfl
-
-@[simp] lemma resPrime_comap (g : K →+* L) (w : FinPlace L) :
-    (w.comap g).resPrime = w.resPrime := by
-  apply Subtype.ext
-  have h := (w.comap g).resPrime_mem
-  rw [mem_comap_asIdeal, map_natCast,
-    prime_mem_iff _ _ (w.comap g).resPrime.property] at h
-  exact h.symm
-
 end FinPlace
 
 /-- A finite place of specified residue characteristic `p`. -/
@@ -157,9 +136,6 @@ variable {p : ℕ}
 namespace PPlace
 
 def place (v : PPlace K p) : Place K := .fin v.val
-
-def comap (g : K →+* L) (w : PPlace L p) : PPlace K p :=
-  ⟨w.val.comap g, by simpa using w.property⟩
 
 end PPlace
 
@@ -219,26 +195,6 @@ lemma isNonarchimedean (h : ¬v.IsInf) : IsNonarchimedean v.abv := by
   | inf _ => simp at h
   | fin w => exact w.isNonarchimedean
 
-/-- Restrict along a field embedding. -/
-def comap (f : K →+* L) (w : Place L) : Place K := match w with
-  | .inf z => .inf (z.comap f)
-  | .fin z => .fin (z.comap f)
-
-omit [NumberField K] [NumberField L] in
-lemma comap_inf (f : K →+* L) (z : InfinitePlace L) :
-    (inf z).comap f = inf (z.comap f) := rfl
-omit [NumberField K] [NumberField L] in
-lemma comap_fin (f : K →+* L) (z : FinPlace L) :
-    (fin z).comap f = fin (z.comap f) := rfl
-
-@[simp] lemma base_comap (f : K →+* L) (w : Place L) :
-    (w.comap f).base = w.base := by
-  cases w <;> simp [comap]
-
-@[simp] lemma isInf_comap (f : K →+* L) (w : Place L) :
-    (w.comap f).IsInf ↔ w.IsInf := by
-  simp [IsInf]
-
 end Place
 
 lemma FinPlace.abv_lt_one_iff (v : FinPlace K) (x : 𝓞 K) :
@@ -266,61 +222,16 @@ lemma exists_one_lt_abv : ∃ x, 1 < v.abv x := by
     · simpa using h
     · exact w.abv.pos (by exact_mod_cast h0)
 
-/-- Wrapped completion of K. -/
-structure Completion where
-  toRaw : AbsoluteValue.Completion v.abv
-
-def completionEquivRaw : v.Completion ≃ v.abv.Completion where
-  toFun := Completion.toRaw
-  invFun := Completion.mk
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-/-- The cast of a rational in place completions is defined by composing
-with the map from K. This avoids a diamond for the ℚ-algebra instance in
-the special case K = ℚ. -/
-instance : NormedField v.Completion :=
-  letI : NormedField v.Completion := fast_instance% v.completionEquivRaw.normedField
-  let e : v.Completion ≃+* v.abv.Completion :=
-    { toEquiv := v.completionEquivRaw
-      map_mul' := fun _ _ => rfl
-      map_add' := fun _ _ => rfl }
-  let f := e.symm.toRingHom.comp (algebraMap K v.abv.Completion)
-  { (inferInstance : NormedField v.Completion) with
-    ratCast := fun q => ⟨algebraMap K v.abv.Completion q⟩
-    ratCast_def := fun q => (map_ratCast f q).trans (Rat.cast_def q)
-    qsmul := fun q y => (⟨algebraMap K v.abv.Completion q⟩ : v.Completion) * y
-    qsmul_def := fun _ _ => rfl }
-
-def completionEquiv : v.Completion ≃+* v.abv.Completion :=
-  { toEquiv := v.completionEquivRaw
-    map_mul' := fun _ _ => rfl
-    map_add' := fun _ _ => rfl }
-
-instance : Algebra K v.Completion :=
-  { (v.completionEquiv.symm.toRingHom.comp (algebraMap K v.abv.Completion)).toAlgebra with
-    smul := fun x y => (⟨algebraMap K v.abv.Completion x⟩ : v.Completion) * y }
-
-instance : CharZero v.Completion :=
-  charZero_of_injective_algebraMap (algebraMap K v.Completion).injective
-
-lemma completionEquiv_isometry : Isometry v.completionEquiv :=
-  Isometry.of_dist_eq fun _ _ => rfl
-
-instance : CompleteSpace v.Completion :=
-  (v.completionEquiv_isometry.isUniformInducing.completeSpace_congr
-    v.completionEquiv.surjective).mpr inferInstance
+/-- Completion at the normalized absolute value. -/
+abbrev Completion := AbsoluteValue.Completion v.abv
 
 @[simp] lemma norm_algebraMap (x : K) :
     ‖algebraMap K v.Completion x‖ = v.abv x :=
   UniformSpace.Completion.norm_coe (WithAbs.toAbs v.abv x)
 
 lemma denseRange_algebraMap : DenseRange (algebraMap K v.Completion) := by
-  let e : v.abv.Completion ≃ᵢ v.Completion :=
-    ⟨v.completionEquiv.symm.toEquiv, Isometry.of_dist_eq fun _ _ => rfl⟩
-  have h := e.surjective.denseRange.comp UniformSpace.Completion.denseRange_coe e.continuous
   intro x
-  apply closure_mono _ (h x)
+  apply closure_mono _ (UniformSpace.Completion.denseRange_coe x)
   rintro _ ⟨y, rfl⟩
   exact ⟨y.ofAbs, rfl⟩
 
@@ -342,36 +253,6 @@ instance (z : FinPlace K) : IsUltrametricDist (fin z).Completion :=
   (fin z).isUltrametricDist (by simp)
 instance (z : PPlace K p) : IsUltrametricDist z.place.Completion :=
   inferInstanceAs (IsUltrametricDist (fin z.val).Completion)
-
-section
-variable {F : Type*} [NormedField F] [CompleteSpace F] (f : K →+* F)
-    (hf : ∀ x, ‖f x‖ = v.abv x)
-
-include hf
-
-omit [CompleteSpace F] in
-lemma isometry_comp_withAbs :
-    Isometry (f.comp (WithAbs.equiv v.abv).toRingHom) :=
-  AddMonoidHomClass.isometry_of_norm _ (fun x => hf x.ofAbs)
-
-/-- Extend a norm-preserving embedding to completion. -/
-def extend : v.Completion →+* F :=
-  (UniformSpace.Completion.extensionHom (f.comp (WithAbs.equiv v.abv).toRingHom)
-    (v.isometry_comp_withAbs f hf).continuous).comp v.completionEquiv.toRingHom
-
-lemma extend_isometry : Isometry (v.extend f hf) :=
-  (v.isometry_comp_withAbs f hf).completion_extension.comp v.completionEquiv_isometry
-
-@[simp] lemma extend_apply (x : K) :
-    v.extend f hf (algebraMap K v.Completion x) = f x :=
-  UniformSpace.Completion.extensionHom_coe (f.comp (WithAbs.equiv v.abv).toRingHom)
-    (v.isometry_comp_withAbs f hf).continuous (WithAbs.toAbs v.abv x)
-
-@[simp] lemma norm_extend (x : v.Completion) :
-    ‖v.extend f hf x‖ = ‖x‖ := by
-  simpa using (v.extend_isometry f hf).dist_eq x 0
-
-end
 
 end Place
 

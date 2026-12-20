@@ -6,8 +6,7 @@ public import OAI.NumberTheory.Transcendence.MixedTate.Modular.Fricke
 /-!
 # Variable-level cusp forms and slash
 
-We give conveniences for re-leveling and slashing cusp forms; congruence level
-always, but otherwise no newform or weight restriction. `Global k f` will mean
+`Global k f` means
 cuspidal of weight k at some congruence level, and `InvAt k Γ f` will separately
 record slash invariance. This makes it easy to use arbitrary rational slashes
 (the `SlashAction` on `G` here is scoped).
@@ -138,14 +137,6 @@ theorem exists_deeper (N : ℕ) [NeZero N] (A : G) :
   obtain ⟨δ, hδ, e⟩ := h γ hγ
   exact ⟨δ, hδ, mul_inv_eq_iff_eq_mul.mp e.symm⟩
 
-/-- A common deeper level (simultaneously for finitely many rational matrices). -/
-theorem deepen {ι : Type*} [Finite ι] (N : ℕ) [NeZero N] (A : ι → G) :
-    ∃ M : ℕ, NeZero M ∧ ∀ i, Deeper M N (A i) := by
-  choose M hM h using fun i => exists_deeper N (A i)
-  let := Fintype.ofFinite ι
-  refine ⟨∏ i, M i, ⟨Finset.prod_ne_zero_iff.mpr fun i _ => (hM i).out⟩, ?_⟩
-  exact fun i γ hγ => h i γ (gamma_le (Finset.dvd_prod_of_mem M (Finset.mem_univ _)) hγ)
-
 def InvAt (k : ℤ) (Γ : Subgroup SL(2, ℤ)) (f : ℍ → ℂ) : Prop :=
   ∀ γ ∈ Γ, f ∣[k] γ = f
 
@@ -185,12 +176,6 @@ theorem smul (hf : InvAt k Γ f) (a : ℂ) : InvAt k Γ (a • f) :=
 theorem neg (hf : InvAt k Γ f) : InvAt k Γ (-f) := by simpa using hf.smul (-1)
 theorem sub (hf : InvAt k Γ f) (hg : InvAt k Γ g) : InvAt k Γ (f - g) :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
-
-theorem sum {ι : Type*} {s : Finset ι} {f : ι → ℍ → ℂ}
-    (h : ∀ i ∈ s, InvAt k Γ (f i)) : InvAt k Γ (∑ i ∈ s, f i) :=
-  fun γ hγ => by
-    rw [SlashAction.sum_slash]
-    exact Finset.sum_congr rfl (fun i hi => h i hi γ hγ)
 
 theorem slash (hf : InvAt k Γ f)
     (h : ∀ γ ∈ Δ, ∃ δ ∈ Γ, A * qsl γ = qsl δ * A) :
@@ -280,10 +265,6 @@ theorem neg (hf : Global k f) : Global k (-f) := by simpa using hf.smul (-1)
 theorem sub (hf : Global k f) (hg : Global k g) : Global k (f - g) :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
 
-theorem sum {ι : Type*} {s : Finset ι} {f : ι → ℍ → ℂ}
-    (h : ∀ i ∈ s, Global k (f i)) : Global k (∑ i ∈ s, f i) :=
-  Finset.sum_induction _ _ (fun _ _ => add) zero h
-
 open ConjAct
 open scoped Pointwise in
 theorem slash (hf : Global k f) (A : G) : Global k (f ∣[k] A) := by
@@ -294,55 +275,7 @@ theorem slash (hf : Global k f) (A : G) : Global k (f ∣[k] A) := by
     exact Subgroup.IsArithmetic.conj _ A⁻¹
   exact of_arithmetic (CuspForm.translate (hf.bundle h) (toReal A)) ⟨M, hM, h.slash d⟩
 
-theorem slash_SL (hf : Global k f) (γ : SL(2, ℤ)) : Global k (f ∣[k] γ) := by
-  rw [← slash_qsl]
-  exact hf.slash _
-
 end Global
-
-/-! ### Changing level -/
-
-/-- Forget invariance. -/
-def forgetLevel (h : Δ ≤ Γ) : CuspForm Γ k →ₗ[ℂ] CuspForm Δ k where
-  toFun f := {
-    toFun := f
-    slash_action_eq' γ hγ := SlashInvariantFormClass.slash_action_eq f γ
-      (Subgroup.map_mono h hγ)
-    holo' := f.holo'
-    zero_at_cusps' hc := f.zero_at_cusps' (hc.mono (Subgroup.map_mono h))
-  }
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-/-- Increase Γ₁ level. -/
-def raise (h : N ∣ M) : CuspForm (Gamma1 N) k →ₗ[ℂ] CuspForm (Gamma1 M) k :=
-  forgetLevel (gamma1_le h)
-
-theorem coe_raise (h : N ∣ M) (f : CuspForm (Gamma1 N) k) :
-    ⇑(raise h f) = ⇑f := rfl
-
-/-- At principal level. -/
-def atGamma : CuspForm (Gamma1 N) k →ₗ[ℂ] CuspForm Γ(N) k :=
-  forgetLevel (gamma_le_gamma1 N)
-
-theorem coe_atGamma (f : CuspForm (Gamma1 N) k) : ⇑(atGamma f) = ⇑f := rfl
-
-/-- Bundled slash on a deeper level. -/
-def Deeper.slash [NeZero N] (h : Deeper M N A) (f : CuspForm Γ(N) k) :
-    CuspForm Γ(M) k :=
-  ((of_gamma f).slash A).bundle ((invAt f).slash h)
-
-theorem Deeper.coe_slash [NeZero N] (h : Deeper M N A) (f : CuspForm Γ(N) k) :
-    ⇑(h.slash f) = (f : ℍ → ℂ) ∣[k] A := rfl
-
-/-- Bundled slash at principal level. -/
-def slashSL [NeZero N] (γ : SL(2, ℤ)) : CuspForm Γ(N) k →ₗ[ℂ] CuspForm Γ(N) k where
-  toFun f := ((of_gamma f).slash_SL γ).bundle ((invAt f).slash_SL γ)
-  map_add' f g := DFunLike.coe_injective (SlashAction.add_slash k γ (⇑f) (⇑g))
-  map_smul' a f := DFunLike.coe_injective (SL_smul_slash k γ f a)
-
-theorem coe_slashSL [NeZero N] (γ : SL(2, ℤ)) (f : CuspForm Γ(N) k) :
-    ⇑(slashSL γ f) = (f : ℍ → ℂ) ∣[k] γ := rfl
 
 /-! ### Explicit matrices -/
 
@@ -444,14 +377,6 @@ theorem qsl_T_zpow (n : ℤ) : qsl (ModularGroup.T ^ n) = Umat n := by
   rw [val_qsl, ModularGroup.coe_T_zpow, val_U]
   simp
 
-theorem T_zpow_mem (N : ℕ) (n : ℤ) : ModularGroup.T ^ n ∈ Gamma1 N := by
-  simp [ModularGroup.coe_T_zpow]
-
-theorem InvAt.slash_U_int (h : InvAt k (Gamma1 N) f) (n : ℤ) :
-    f ∣[k] Umat n = f := by
-  rw [← qsl_T_zpow]
-  exact h.qsl_slash _ (T_zpow_mem ..)
-
 section V
 variable {n : ℕ}
 
@@ -488,26 +413,6 @@ theorem smul_W (h : 0 < N) (z : ℍ) :
   rw [coe_smul_of_det_pos (toReal_pos (pos_W h)), num_toReal, denom_toReal, val_W h]
   simp
 
-theorem W_eq (h : 0 < N) : W N = qsl ModularGroup.S * Vmat N := by
-  apply Units.ext
-  rw [val_W h, Units.val_mul, val_V h, val_qsl, ModularGroup.coe_S, mul_fin_two]
-  simp
-
-theorem W_mulV (hN : 0 < N) (hM : 0 < M) : W N * Vmat M = W (N*M) := by
-  apply Units.ext
-  rw [Units.val_mul, val_W hN, val_V hM, val_W (by positivity), mul_fin_two]
-  simp
-
-theorem W_mul_self (h : 0 < N) : W N * W N = Zmat (-N) := by
-  apply Units.ext
-  rw [Units.val_mul, val_W h, val_Z (neg_ne_zero.mpr (by positivity)), mul_fin_two]
-  simp
-
-theorem slash_W_twice (h : 0 < N) (k : ℤ) (f : ℍ → ℂ) :
-    (f ∣[k] W N) ∣[k] W N = ((-N : ℂ) ^ (k - 2)) • f := by
-  rw [← SlashAction.slash_mul, W_mul_self h, slash_Z (neg_ne_zero.mpr (by positivity)),
-    Rat.cast_neg, Rat.cast_natCast]
-
 /-- To exhibit `A = δ B` for `δ : SL` with specified entries, check
 determinants of A and B agree, and the product identity. -/
 theorem factor_qsl (a b c d : ℤ) {A B : G}
@@ -536,58 +441,9 @@ theorem gamma0_ad {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
   simpa only [Int.cast_sub, Int.cast_mul, Gamma0_mem.mp hγ, mul_zero, sub_zero, Int.cast_one]
     using h
 
-theorem gamma1_of_gamma0 {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N)
-    (h : (γ 1 1 : ZMod N) = 1) : γ ∈ Gamma1 N := by
-  exact (Gamma1_mem ..).mpr ⟨by simpa only [h, mul_one] using gamma0_ad hγ,
-    h, Gamma0_mem.mp hγ⟩
-
 theorem det_mul_qsl (A : G) (γ : SL(2, ℤ)) :
     (A * qsl γ).det.val = A.det.val := by
   rw [map_mul, Units.val_mul, qsl_det, mul_one]
-
-theorem W_conj (h : 0 < N) {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
-    ∃ δ ∈ Gamma0 N, W N * qsl γ = qsl δ * W N ∧ δ 1 1 = γ 0 0 := by
-  obtain ⟨x, hx⟩ := gamma0_dvd hγ
-  obtain ⟨δ, e, d⟩ := factor_qsl (γ 1 1) (-x) (-N * γ 0 1) (γ 0 0) (det_mul_qsl (W N) γ) (by
-    rw [Units.val_mul, val_W h, val_qsl, mul_fin_two, mul_fin_two, hx]
-    push_cast
-    apply congr_two <;> ring)
-  refine ⟨δ, Gamma0_mem.mpr ?_, e, ?_⟩ <;> rw [d] <;> simp
-
-theorem W_conj1 (h : 0 < N) {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma1 N) :
-    ∃ δ ∈ Gamma1 N, W N * qsl γ = qsl δ * W N := by
-  obtain ⟨δ, hδ, e, d⟩ := W_conj h (Gamma1_in_Gamma0 N hγ)
-  exact ⟨δ, gamma1_of_gamma0 hδ (by rw [d]; exact ((Gamma1_mem ..).mp hγ).1), e⟩
-
-theorem InvAt.slash_W (hf : InvAt k (Gamma1 N) f) (h : 0 < N) :
-    InvAt k (Gamma1 N) (f ∣[k] W N) :=
-  hf.slash fun _ => W_conj1 h
-
-/-- Fricke slash on cusp forms at level Γ₁(N). -/
-def frickeSlash (N : ℕ) [NeZero N] (k : ℤ) :
-    CuspForm (Gamma1 N) k →ₗ[ℂ] CuspForm (Gamma1 N) k where
-  toFun f := ((of_gamma1 f).slash (W N)).bundle ((invAt f).slash_W (NeZero.pos N))
-  map_add' _ _ := DFunLike.coe_injective (SlashAction.add_slash k (W N) _ _)
-  map_smul' a f := DFunLike.coe_injective (rat_smul_slash (pos_W (NeZero.pos N)) k f a)
-
-theorem coe_frickeSlash [NeZero N] (f : CuspForm (Gamma1 N) k) :
-    ⇑(frickeSlash N k f) = (f : ℍ → ℂ) ∣[k] W N := rfl
-
-theorem slash_W_preimage (h : 0 < N) (k : ℤ) (f : ℍ → ℂ) :
-    (((-N : ℂ) ^ (k-2))⁻¹ • (f ∣[k] W N)) ∣[k] W N = f := by
-  rw [rat_smul_slash (pos_W h), slash_W_twice h,
-    inv_smul_smul₀ (zpow_ne_zero _ (neg_ne_zero.mpr (by exact_mod_cast h.ne' : (N : ℂ) ≠ 0)))]
-
-theorem frickeSlash_surjective (N : ℕ) [NeZero N] (k : ℤ) :
-    Function.Surjective (frickeSlash N k) :=
-  fun f => ⟨((-N : ℂ) ^ (k-2))⁻¹ • frickeSlash N k f,
-    DFunLike.coe_injective (slash_W_preimage (NeZero.pos N) k f)⟩
-
-theorem InvAt.slash_V (hf : InvAt k (Gamma1 N) f) (hN : 0 < N) (hM : 0 < M) :
-    InvAt k (Gamma1 (N*M)) (f ∣[k] Vmat M) := by
-  rw [← slash_W_preimage hN k f, ← SlashAction.slash_mul, W_mulV hN hM]
-  exact (((hf.slash_W hN).smul _).mono (gamma1_le (dvd_mul_right ..))).slash_W
-    (Nat.mul_pos hN hM)
 
 end Fricke
 

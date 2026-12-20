@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Pearl
@@ -21,9 +22,9 @@ include G
 lemma isogeny [LowTide] (x y : K) (nx : x ≠ 0)
     (h : y ^ 2 = x * (x+16) * (x+1)) :
     Bank (x - 8 + 16/x) := by
-  rcases LowTide.pool G (x - 8 + 16/x) (y * (1 - 16/x^2)) (by kron_field [nx,h]) with b|i
+  rcases LowTide.pool G (x - 8 + 16/x) (y * (1 - 16/x^2)) (by field_simp; kron_ideal [h]) with b|i
   · exact b
-  · exact (fracture G i (y/x) (by kron_field [nx,h])).elim
+  · exact (fracture G i (y/x) (by field_simp; kron_ideal [h])).elim
 
 def Petal (u : K) :=
   u = -2 ∨ 2*u = -5 ∨ u^2 = 5 ∨ u^2+5*u+5 = 0
@@ -39,15 +40,15 @@ lemma petal [LowTide] (u w : K) (nu : u ≠ 0)
   · exact .inl (by kron_ideal [ev,n])
   have b := isogeny G _ (4*v*u+2*v+12) n (by kron_ideal [ev])
   unfold Petal
-  rcases b with h|h|h|h|h <;> kron_field [n,nu,ev,h]
+  rcases b with h|h|h|h|h <;> field_simp at h <;> kron_ideal [n,nu,ev,h]
 
 lemma solid (u : K) (p : Petal u) (g : ℚ) (e : (g : K) * u = u^6+10*u^3+5) :
     g = 11/2 ∨ g = -1189/32 := by
   have t := congrArg G.turn e
   rw [map_mul,map_ratCast,map_add,map_add,map_mul,map_pow,map_pow,map_ofNat,map_ofNat] at t
   rcases p with h|h|h|h
-  · left; apply Rat.cast_injective (α := K); push_cast; kron_field [h,e]
-  · right; apply Rat.cast_injective (α := K); push_cast; kron_field [h,e]
+  · left; apply Rat.cast_injective (α := K); push_cast; field_simp; kron_ideal [h,e]
+  · right; apply Rat.cast_injective (α := K); push_cast; field_simp; kron_ideal [h,e]
   · exfalso; kron_ideal [e,t,h,G.flipRoot h]
   · have f := G.flipRoot (x := 2*u+5) (by kron_ideal [h])
     rw [map_add,map_mul,map_ofNat,map_ofNat] at f
@@ -87,7 +88,7 @@ theorem classify [LowTide] {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsEllipti
       simpa only [Rat.cast_pow, Rat.cast_add, Rat.cast_mul, Rat.cast_ofNat] using
         congrArg (fun x : ℚ => (x : K)) ((congrArg (· * _) g3).trans (short_j E)))
   let u := (gy.t^2+10*gy.t+5)/(g : K)
-  have u3 : u^3 = gy.t := by dsimp [u]; kron_field [ng,e]
+  have u3 : u^3 = gy.t := by dsimp [u]; field_simp; kron_ideal [e]
   rw [← g3]
   refine shaped G g r hr u (by kron_ideal [nt,u3]) ?_
   rw [show (6:ℕ) = 3*2 from rfl,pow_mul,u3]

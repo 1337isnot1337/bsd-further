@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Theta
@@ -113,33 +114,6 @@ lemma d_log (hx : x ∉ lat τ) (hw : w ∉ lat τ) (hs : x+w ∉ lat τ) :
     d τ x w = (L τ (x+w) - L τ w) * kron τ x w := by
   rw [d_eq hx hw, (deriv_theta hs).deriv, kron]
   ring
-
-lemma d_one (τ : ℍ) (x w : ℂ) : d τ (x+1) w = d τ x w := by
-  unfold d; rw [show kron τ (x+1) = _ from funext (one τ x)]
-
-lemma d_tau (hx : x ∉ lat τ) (hw : w ∉ lat τ) :
-    d τ (x+τ) w = ex (-w) * (d τ x w - tatePeriod * kron τ x w) := by
-  have he := ((ex_deriv _).comp w (hasDerivAt_id' w).neg).mul (hasDeriv hx hw)
-  rw [(hasDeriv (off_add hx (tau_mem τ)) hw).unique
-    (he.congr_of_eventuallyEq (.of_forall (tau τ x)))]
-  dsimp
-  ring
-
-lemma d_regular (hw : w ∉ lat τ) :
-    ∃ f : ℂ → ℂ, AnalyticAt ℂ f 0 ∧ f 0 = deriv (L τ) w ∧
-      (fun t => d τ t w) =ᶠ[𝓝[≠] 0] f := by
-  let g (t : ℂ) := dslope (L τ) w (t+w)
-  have hg : AnalyticAt ℂ g 0 :=
-    (show AnalyticAt ℂ (dslope (L τ) w) (0+w) by simpa using ana_dslope (L_joint hw).slice).comp (f := (· + w))
-      (analyticAt_id.add analyticAt_const)
-  refine ⟨_,hg.mul (hat_ana hw), by simp [g, hat_zero hw],?_⟩
-
-  filter_upwards [punct_off (stdPair τ) 0,
-    (punct_add 0 w).eventually (punct_off (stdPair τ) _)] with t ht hs
-  rw [d_log ht hw hs, ← sub_smul_dslope, add_sub_cancel_right, smul_eq_mul, hat_div]
-  dsimp only [Pi.mul_apply,g]
-  have := ne_of_off ht
-  field_simp
 
 private lemma kron_shift (τ : ℍ) (x y w p a : ℂ)
     (h : ∀ t, kron τ (t+p) w = a * kron τ t w) :
@@ -358,12 +332,5 @@ lemma exists_chord (hx : x ∉ S.lattice) (hy : y ∉ S.lattice) (hs : x+y ∉ S
   refine ⟨_, IsChord.scale ⟨Chord.slope hx hy hs, fun e => ?_,
     Chord.X_add hx hy hs, Chord.Y_add hx hy hs⟩ h.ne⟩
   rw [Chord.tangent hx hy hs, e, sub_self, mul_zero, zero_add]
-
-lemma punct_X (hy : y ∉ S.lattice) (x) :
-    ∀ᶠ t in 𝓝[≠] x, ℘[S] t ≠ ℘[S] y := by
-  filter_upwards [punct_off S x,
-    (punct_add x y).eventually (punct_off S _),
-    (punct_sub x y).eventually (punct_off S _)] with t ht h₁ h₂ e
-  exact (X_eq_iff ht hy).mp e |>.elim h₂ h₁
 
 end OAI.NumberTheory.Transcendence.MixedTate.Elliptic

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Ore
@@ -62,4 +63,5 @@ theorem Coral.embers [CharZero K] [E.IsShortNF] [E.IsElliptic]
   have nz : E.c₆ ≠ 0 := by
     rw [E.c₆_of_isShortNF]
     exact mul_ne_zero (by norm_num) (short_jb.not.mp ne)
-  exact ⟨E.c₆/(6*s*d), by kron_field [key,nz]⟩
+  have hn : (6*s*d)^2 ≠ 0 := left_ne_zero_of_mul (key.symm.trans_ne (pow_ne_zero _ nz))
+  exact ⟨E.c₆/(6*s*d), by rw [div_pow,key,mul_div_cancel_left₀ _ hn]⟩

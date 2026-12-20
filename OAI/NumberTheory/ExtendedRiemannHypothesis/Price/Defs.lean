@@ -1,6 +1,16 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.Transcendence.Tensor.Flat.Defs
+public import Mathlib.Tactic.DeriveFintype
+public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
+public import Mathlib.Algebra.MvPolynomial.Degrees
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
+public import Mathlib.NumberTheory.Padics.Complex
+public import Mathlib.Algebra.BigOperators.Expect
+public import OAI.NumberTheory.Transcendence.Tensor.Price
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
 @[expose] public section
 noncomputable section
@@ -64,15 +74,7 @@ def FlexPrice.real {S K X : Type} [Field K] {v : AbsoluteValue K ℝ}
     (P : FlexPrice S v) [Finite X] (L : Layout S X) (T : X → K) : ℝ :=
   (P.val L T).unbotD 0
 
-/-- Price on the plane. -/
-abbrev PlanePrice {K : Type} [Field K] (v : AbsoluteValue K ℝ) := Price Flat.width v
-
 /-- Trivial absolute value of a field. -/
 def trivAV (K : Type) [Field K] : AbsoluteValue K ℝ := .trivial
-
-/-- Cold plane price, homogeneous in position. -/
-structure ColdPrice (K : Type) [Field K] extends Price Flat.width (trivAV K) where
-  hom {X : Type} [Finite X] (L : Layout Plane X) (T) {a : ℝ} (ha : 0 < a) :
-    val (L.map (a • ·)) T = scaleBot a (val L T)
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis

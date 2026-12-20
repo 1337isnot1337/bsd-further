@@ -121,23 +121,6 @@ open OAI.NumberTheory.RankCircuits
 open OAI.NumberTheory.ExtendedRiemannHypothesis
 open scoped OAI.NumberTheory.ExtendedRiemannHypothesis
 
-theorem extend {S T : Type} (p : Spot S) (g : S → T) (w : Obj ℚ T)
-    (d : ℝ) (dpos : 0 < d)
-    (h : ∀ (k : ℕ) x y, (Obj.map g x * w^k).Res (Obj.map g y) → p.q y ≤ p.q x * d^k) :
-    ∃ q : Spot T, (∀ x, q.q (Obj.map g x) = p.q x) ∧ q.q w ≤ d := by
-  let offer : Offers p g := {
-    cheap z a := ∃ (k : ℕ) (x : Obj ℚ S), x ≠ 0 ∧ z = Obj.map g x * w^k ∧ a = p.q x * d^k
-    pos := by
-      rintro _ _ ⟨k,x,hx,-,rfl⟩; exact mul_pos (p.pos hx) (pow_pos dpos _)
-    mul := by
-      rintro _ _ _ _ ⟨k,x,hx,rfl,rfl⟩ ⟨l,y,hy,rfl,rfl⟩
-      refine ⟨k+l,x*y,mul_ne_zero hx hy, ?_, ?_⟩ <;> rw [map_mul,pow_add,mul_mul_mul_comm]
-    old {_} hx := ⟨0,_,hx, by simp⟩
-    sound := by rintro _ _ _ ⟨k,x,-,rfl,rfl⟩; exact h k x _
-  }
-  obtain ⟨q,e,c⟩ := offer.extend
-  exact ⟨q,e,c _ _ ⟨1,1,one_ne_zero,by simp⟩⟩
-
 def bank {S : Type} [Fintype S] [Nonempty S] (p : Ice S ℚ) : Spot S where
   q := {
     toFun x := expBot (p.price.quoteVal x)
@@ -237,8 +220,8 @@ public lemma finite_dual [Fintype S] (p : Ice S ℚ) (a b : ℕ) (c : ℝ)
     ∃ q : Ice (S ⊕ I) ℚ, (∀ x y, q.dist (.inl x) (.inl y) = p.dist x y) ∧
       bill o f q a b ≤ c := by
   have : Nonempty S := ⟨o⟩
-  refine (extend (bank p) Sum.inl (resource ℚ o f (Bits a) (Bits b))
-    _ (Real.exp_pos c) ?_).elim ?_
+  refine (Offers.extend (p := bank p) (f := Sum.inl)
+    ⟨resource ℚ o f (Bits a) (Bits b), _, Real.exp_pos c, ?_⟩).elim ?_
   · intro k x y r
     rw [resource_pow] at r
     obtain ⟨v,hv⟩ := resource_contract ℚ o f r
