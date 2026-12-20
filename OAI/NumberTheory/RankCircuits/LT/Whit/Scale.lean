@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Drum
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Whistle
@@ -79,7 +80,7 @@ private lemma depleted (st : Stamp S ω) (b : ℕ → ℂ) (one : b 1 = 1) (c : 
     rw [Units.val_mk0, Rat.cast_natCast]
     exact lt_of_le_of_ne (IsUltrametricDist.norm_natCast_le_one ..) (fun e => (norm_nat_one ..).mp e (dvd_mul_right ..))
 
-lemma goodOne [Arch.Zenith] (st : Stamp S ω) (hs : S ∈ cofinite) : GoodOne t S := by
+lemma goodOne (st : Stamp S ω) (hs : S ∈ cofinite) : GoodOne t S := by
   obtain ⟨M, F, pos, d, g, s⟩ := h.shines st hs
   let c := (key F 1)⁻¹
   refine ⟨M, c • F, pos, d, ?_, ?_⟩
@@ -95,7 +96,7 @@ lemma goodOne [Arch.Zenith] (st : Stamp S ω) (hs : S ∈ cofinite) : GoodOne t 
 end Royal
 end Verse
 
-theorem whistle [Arch.Zenith] : Whistle where
+theorem whistle : Whistle where
   band _ occ pads := by
     obtain ⟨_, h⟩ := Verse.crown_exists occ pads
     exact h.band

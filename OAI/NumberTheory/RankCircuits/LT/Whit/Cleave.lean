@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Diamond
-public import OAI.NumberTheory.RankCircuits.LT.Arch.Zenith
+public import OAI.NumberTheory.RankCircuits.LT.Arch.Dawn
 
 @[expose] public section
 noncomputable section
@@ -83,10 +84,10 @@ private lemma Shine.zero {M F} (h : Shine f F) (bd : ∃ C, ∀ g, ‖f g‖ ≤
     exact tendsto_const_nhds.div_atTop (Real.tendsto_sqrt_atTop.comp tendsto_comap)
   · rintro _ ⟨γ, _, rfl⟩; exact ⟨γ, rfl⟩
 
-lemma Royal.shines [Arch.Zenith] (h : Royal S ω t f) (stamp : Stamp S ω) (hs : S ∈ cofinite) :
+lemma Royal.shines (h : Royal S ω t f) (stamp : Stamp S ω) (hs : S ∈ cofinite) :
     ∃ (M : ℕ) (F : CuspForm (Gamma1 M) 1), 0 < M ∧ 3 ∣ M ∧ Gleam M F ∧ Shine f F := by
   obtain ⟨M, pos, d, a⟩ := h.diamond stamp hs
-  obtain ⟨F, hol, e⟩ := Arch.Zenith.rise zen f h.continuous h.bounded h.rational
+  obtain ⟨F, hol, e⟩ := Arch.zenith zen f h.continuous h.bounded h.rational
     (by intro; rw [h.center, stamp.odd, neg_one_mul])
     (by intro z hz g; rw [h.center, stamp.zen_pos z hz, one_mul])
     (h.knob _) 1

@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.LT.Arch.Zenith
+public import OAI.NumberTheory.RankCircuits.LT.Arch.Hall
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+import OAI.NumberTheory.RankCircuits.LT.Kernel.Floor
 import OAI.NumberTheory.RankCircuits.LT.Arch.Sky
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.GroundFloor
 
@@ -56,9 +59,22 @@ private lemma send_scalar (u : ℝˣ) :
   rw [send,MonoidHom.comp_apply, map_scalar, Place.postG_scalar]
   rfl
 
-public theorem zenith [GroundFloor] : Zenith := by
-  constructor
-  intro v f cf bd left odd center fixed a
+open scoped Manifold in
+open UpperHalfPlane in
+/-- The convolution equations imply holomorphicity at weight one. -/
+public theorem zenith (v : Spot ℚ none) (f : GL2 (Ade ℚ) → ℂ) (cf : Continuous f)
+      (bd : ∃ C, ∀ g, ‖f g‖ ≤ C)
+      (left : ∀ γ g, f (Ade.diagG γ * g) = f g)
+      (odd : ∀ g, f (g * scalar (v.place.postU (-1))) = -f g)
+      (center : ∀ z : v.Fˣ, 0 < v.real v.deg_rat z →
+        ∀ g, f (g * scalar (v.place.postU z)) = f g)
+      (fixed : ∀ h : Knob, (h.ade v).act f = f)
+      (a : GL2 (Ade ℚ)) :
+    ∃ F : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F ∧
+      ∀ g : GL2 ℝ, 0 < (det g:ℝ) →
+        f (a * v.place.postG (GL2.map (algebraMap ℝ v.F) g)) =
+          (Real.sqrt (det g:ℝ) : ℂ) / (g.c * Complex.I + g.d) * F (g.toGL • UpperHalfPlane.I) := by
+  have : GroundFloor := groundFloor
   obtain ⟨C,b⟩ := bd
   let F x g := f (x * send v g)
   have cs : Continuous (send v) :=
