@@ -22,6 +22,7 @@ echo "The scalar input changes from PNT.Effective to Zeta.RH ℚ. Arithmetic now
 echo "The endpoint supplies the local polynomials to Arithmetic and both prime estimates to LowerShort."
 echo "The new Haar proof has no upstream counterpart. Its eight arguments are compared."
 echo "The old modularity, Rankin and analytic providers are excluded. C09 gets the rational zero bound directly."
+echo "Split.theory now takes the four original external inputs to the splitting construction."
 echo "Aliases and TPM.supply are expanded. The comparison excludes provider internals."
 sed 's/RADCOM[.]pnt_effective$/RADCOM.rational_line/;
      s/@_root_[.]OAI[.]NumberTheory[.]RankCircuits[.]PNT[.]Effective :=$/@_root_.OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=/' \
@@ -29,6 +30,22 @@ sed 's/RADCOM[.]pnt_effective$/RADCOM.rational_line/;
 # Drop the old Rankin input, specialize the analytic input and make the Haar argument explicit.
 awk '
   BEGIN { r="OAI.NumberTheory.BSD.RADCOM."; j=r "Join." }
+  # The nine intermediate Split tasks are ordinary theorems now. Retain
+  # their external dependencies in first-use order, including VenueTask.
+  /^public theorem / {
+    task=($3 ~ /[.]Join[.]Split[.](Upgrade|Fitting|Lift|Read|Install|Correct|Execute|Amplify|Reduce)Task[. ]?/)
+    if (task) { internal[$3]=1; tasks++ }
+    combine=($3 ~ /[.]Join[.]Split[.]Theory[.]/)
+  }
+  task && /^      [(]@.*[)]$/ {
+    dep=$1; sub(/^[(]@_root_[.]/,"",dep); sub(/[)]$/,"",dep)
+    if (!(dep in internal) && !seenArg[dep]++) args[++argc]=$0
+  }
+  task { next }
+  combine && /^      [(]@.*[)]$/ {
+    if (!narg++) for (i=1; i<=argc; ++i) print args[i]
+    next
+  }
   /[.]Join[.]ST[.]RankinService[)]$/ { seen++; next }
   /[.]Join[.]C09[.]Energy[.]AnalyticInput[)]$/ {
     sub(/Join[.]C09[.]Energy[.]AnalyticInput/, "Join.RankCircuits.PNT.Effective"); moved++
@@ -47,7 +64,7 @@ awk '
     print "      (@_root_." j "HaarInput)"
     m++
   }
-  END { if (n!=1 || m!=1 || seen!=1 || moved!=1) exit 1 }
+  END { if (n!=1 || m!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6) exit 1 }
 ' > "$work/original"
 case "${2:-}" in
   --wiring)

@@ -1,5 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Fitting
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.LabelDefs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.FittingOp
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Label
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Joint
@@ -19,7 +22,7 @@ variable {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
   {I : Type} [Fintype I] [Nonempty I] [MeasurableSpace I] [MeasurableSingletonClass I]
 
 
-private theorem run (char : ℚ →+* (1 : C.Ob).End)
+public theorem decode (char : ℚ →+* (1 : C.Ob).End)
     (d : X.End) (n : I ↪ ℕ) :
     ∃ P : Label X.End I,
       (∀ i, (d - ↑(n i)).arr.ker ≤ P.cut {i}) ∧
@@ -85,11 +88,5 @@ private theorem run (char : ℚ →+* (1 : C.Ob).End)
       exact hg.sub_left (Nat.cast_commute ..)
 
 end
-
-public theorem build : FittingTask where
-  decode := by
-    intros
-    apply run
-    assumption
 
 end OAI.NumberTheory.BSD.RADCOM.Split.Fitting

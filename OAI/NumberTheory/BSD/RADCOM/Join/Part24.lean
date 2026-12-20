@@ -348,17 +348,8 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawProof
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableProof
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimizer
-import OAI.NumberTheory.BSD.RADCOM.C08.Split.AmplifyBuild
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Combine
-import OAI.NumberTheory.BSD.RADCOM.C08.Split.CorrectBuild
-import OAI.NumberTheory.BSD.RADCOM.C08.Split.ExecuteBuild
-import OAI.NumberTheory.BSD.RADCOM.C08.Split.FittingBuild
-import OAI.NumberTheory.BSD.RADCOM.C08.Split.InstallBuild
-import OAI.NumberTheory.BSD.RADCOM.C08.Split.LiftBuild
-import OAI.NumberTheory.BSD.RADCOM.C08.Split.ReadBuild
-import OAI.NumberTheory.BSD.RADCOM.C08.Split.ReduceBuild
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.SpineBuild
-import OAI.NumberTheory.BSD.RADCOM.C08.Split.UpgradeBuild
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueBuild
 import OAI.NumberTheory.BSD.RADCOM.C09.Base.Shade
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Finish
@@ -1252,9 +1243,7 @@ public theorem Join.LowerShort : LowerShort :=
     C12.installer Coh.Limit.FlattenProof.flattenTheory Coh.coordTheory Join.C12.Stage
     Join.C13.Stage Join.C15.Stage Permutations.permService Join.RestrictionTheory
     Join.PhaseRF.PushThm BookData.keep Coh.IsoSatProof.serviceProof Split.spine Split.theory
-    Split.upgradeTask C08.Approx.Polarize.split C08.Approx.comm Split.installTask Split.liftTask
-    Split.Fitting.build Split.readTask Split.venue_provider Split.executeTask Split.correctTask
-    Split.amplifyTask Split.reduceTask Join.SplittingTheory C08.optimizerTheory padTheory
-    C08.persistence
+    C08.Approx.Polarize.split C08.Approx.comm Split.venue_provider Join.SplittingTheory
+    C08.optimizerTheory padTheory C08.persistence
 
 end OAI.NumberTheory.BSD.RADCOM
