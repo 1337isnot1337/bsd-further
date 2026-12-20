@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.Order.Copy
 
 /-!
 # Silk spans
@@ -34,28 +35,8 @@ def latt : CompleteLattice (Span F) := inferInstanceAs (CompleteLattice (Submodu
 def copyCL {α : Type*} (L : CompleteLattice α)
     (le : α → α → Prop) (sup : α → α → α) (bot : α)
     (eqs : le = L.le ∧ sup = L.sup ∧ bot = L.bot) :
-    CompleteLattice α where
-  le := le
-  lt a b := le a b ∧ ¬le b a
-  le_refl := by rw [eqs.1]; exact L.le_refl
-  le_trans := by rw [eqs.1]; exact L.le_trans
-  le_antisymm := by rw [eqs.1]; exact L.le_antisymm
-  sup := sup
-  le_sup_left := by rw [eqs.1, eqs.2.1]; exact L.le_sup_left
-  le_sup_right := by rw [eqs.1, eqs.2.1]; exact L.le_sup_right
-  sup_le := by rw [eqs.1, eqs.2.1]; exact L.sup_le
-  inf := L.inf
-  inf_le_left := by rw [eqs.1]; exact L.inf_le_left
-  inf_le_right := by rw [eqs.1]; exact L.inf_le_right
-  le_inf := by rw [eqs.1]; exact L.le_inf
-  sSup := L.sSup
-  sInf := L.sInf
-  isLUB_sSup := by rw [eqs.1]; exact L.isLUB_sSup
-  isGLB_sInf := by rw [eqs.1]; exact L.isGLB_sInf
-  top := L.top
-  le_top := by rw [eqs.1]; exact L.le_top
-  bot := bot
-  bot_le := by rw [eqs.1, eqs.2.2]; exact L.bot_le
+    CompleteLattice α :=
+  L.copy le eqs.1 L.top rfl bot eqs.2.2 sup eqs.2.1 L.inf rfl L.sSup rfl L.sInf rfl
 
 lemma lattEqs :
     (fun A B : Span F => ∀ ⦃x : F⦄, x ∈ A → x ∈ B) = latt.le ∧
