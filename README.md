@@ -25,6 +25,14 @@ We count every local module the theorem imports, directly or indirectly. The lin
 * [Euler factors](OAI/NumberTheory/BSD/AtlasEuler.lean). The modular form already supplies the local polynomials. Comparing coefficients at prime powers and using multiplicativity gives the full L-series identity.
 * [Prime densities](OAI/NumberTheory/BSD/RADCOM/ST/ChebotProof.lean). The modularity argument counts primes for certain cyclic subgroups. Adding a cyclotomic coordinate modulo a power of two leaves at most one uncontrolled lift in each fiber. The fibers grow without bound, so that exception disappears from the density estimate.
 
+## Contributors
+
+This is a shared effort. Thank you to everyone who has sent a pull request, listed by first contribution:
+
+[aggie7375](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaggie7375) · [EpsilonPhoenix](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AEpsilonPhoenix) · [ahrazzle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aahrazzle) · [AntDX316](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AAntDX316) · [TeranUpchurch](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ATeranUpchurch) · [aksbhaskar](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaksbhaskar) · [kdreagle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akdreagle) · [orda-aska](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aorda-aska) · [kian1s](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akian1s) · [ChaloupeMusic](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AChaloupeMusic) · [aadrianvv](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaadrianvv) · [trentmeta](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Atrentmeta) · [555tery](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3A555tery)
+
+Each name links to that person's pull requests. To join in, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Reproduce the count
 
 With Lean 4.34.1 installed, run the following from the repository root. The counter uses Lean’s import parser and needs no Mathlib build.
@@ -33,7 +41,7 @@ With Lean 4.34.1 installed, run the following from the repository root. The coun
 lean --run checks/Closure.lean
 ```
 
-The [original subset](https://github.com/1337isnot1337/bsd-further/tree/8ba50cc1611ea809033a20e2b382a9972ad6be52) comes from [OpenAI Math result 386](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md). OpenAI and the original contributors wrote the upstream formalization. OpenAI Codex worked to shorten the proof. The Lean source is distributed under [Apache 2.0](LICENSE).
+The [original subset](https://github.com/1337isnot1337/bsd-further/tree/8ba50cc1611ea809033a20e2b382a9972ad6be52) comes from [OpenAI Math result 386](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md). OpenAI and the original contributors wrote the upstream formalization. OpenAI Codex and the [contributors](#contributors) worked to shorten the proof. The Lean source is distributed under [Apache 2.0](LICENSE).
 
 ## Strong BSD
 
