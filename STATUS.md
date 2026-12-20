@@ -22,6 +22,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Unused lemmas by import graph, 871e428e | 14,301 | 1,991,349 | 76,219,286 | 97,619 (4.67%) |
 | Rectangular entropy estimate, d8a2f6e8 | 14,297 | 1,990,316 | 76,180,880 | 98,652 (4.72%) |
 | Shared logarithmic derivative, eb00bf2d | 14,297 | 1,990,291 | 76,179,816 | 98,677 (4.72%) |
+| Generator comparisons, fffc969b | 14,296 | 1,990,015 | 76,168,993 | 98,953 (4.74%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -60,6 +61,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * For this batch Lean parsed 549 deletions as single declarations and confirmed all 36,924 distinct local import edges. Each name was absent from the rest of its module, all transitive importers, tests and scripts. Other modules can still use unrelated lemmas of the same name. This is a static check.
 * The rectangular argument uses subadditivity across columns and the average entropy and price of a block. Dropping the unused single-column argument freed four more modules. The revised Mark, Shard and Capacity passed Lean together with selected dependencies. The entire chain of importers remains to be checked.
 * The Mellin proof now combines the exponential and gamma derivatives with a single product rule. Lean checked the three revised modules and the Hasse–Weil bound using cached imports.
+* The generator comparison interface no longer asks for a bound for arbitrary sums of local maps. This drops a factorial estimate. Lean checked Sum and GetsAPI in isolation. The implementation and its users still need a joint replay.
 
 ## Reproduction
 
