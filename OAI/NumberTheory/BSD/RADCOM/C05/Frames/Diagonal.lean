@@ -17,7 +17,7 @@ conditions at once (each phrased as eventual up to any fixed tolerance).
 We package this as `u.diag v`, a filter on the diagonalizations
 admitting countable intersections and also proper when `v` is.
 The rule is `u.diag_eventually` and variants for germs (`u.diag_ale`
-etc). We also package the particular case of maximizing a limit.
+etc).
 -/
 
 @[expose] public section
@@ -106,11 +106,6 @@ theorem diag_self (v : Filter ι) [v.IsCountablyGenerated] :
 
 variable {f g' : ι → ℕ → ℝ}
 
-theorem diag_le (h : ∀ᶠ i in v, u.g (f i) ≤ u.g (g' i)) :
-    ∀ᶠ k in u.diag v, u.g (fun n => f (k n) n) ≤ u.g (fun n => g' (k n) n) := by
-  simp only [le_iff] at *
-  exact u.diag_eventually (P := fun i n => f i n ≤ g' i n) h
-
 theorem diag_err
     (h : ∀ ε : ℝ, 0 < ε → ∀ᶠ i in v, ∀ᶠ n in u.l, f i n < g' i n + ε) :
     ∀ᶠ k in u.diag v, u.g (fun n => f (k n) n) ≤ᵢ u.g (fun n => g' (k n) n) := by
@@ -130,40 +125,5 @@ theorem diag_much (h : ∀ᶠ i in v, u.g (f i) ≺ 1) :
     ∀ᶠ k in u.diag v, u.g (fun n => f (k n) n) ≺ 1 := by
   simp only [much_iff] at *
   exact u.diag_tendsto fun _ hs => h.mono fun _ hi => hi hs
-
-/-- Maximize an internal score on a diagonal-closed domain. -/
-theorem maximize {X : ℕ → Type*}
-    (P : (∀ n, X n) → Prop)
-    (hd : ∀ a : ℕ → (∀ n, X n), (∀ j, P (a j)) →
-      ∀ᶠ k in u.diag atTop, P (fun n => a (k n) n))
-    (f : (n : ℕ) → X n → ℝ)
-    (B : ℝ) (hb : ∀ a, P a → u.g (fun n => f n (a n)) ≤ u.c B)
-    (hi : ∃ a, P a ∧ 1 ≤ u.g (fun n => f n (a n))) :
-    ∃ a, P a ∧ ∀ b, P b →
-      u.g (fun n => f n (b n)) ≤ᵢ u.g (fun n => f n (a n)) := by
-  let s := {r | ∃ a, P a ∧ u.c r ≤ u.g (fun n => f n (a n))}
-  have sne : s.Nonempty := by
-    obtain ⟨a,ha,h⟩ := hi
-    rw [← u.c_one] at h
-    exact ⟨1,a,ha,h⟩
-  have sb : BddAbove s :=
-    ⟨B, by rintro _ ⟨a,ha,h⟩; exact u.c_le_iff.mp (h.trans (hb a ha))⟩
-  have bmax b (h : P b) : u.g (fun n => f n (b n)) ≤ᵢ u.c (sSup s) := by
-    refine u.ale.mpr fun ε hε => ?_
-    rw [← c_add]
-    by_contra! h'
-    exact not_lt_of_ge (le_csSup sb ⟨b,h,h'⟩) (lt_add_of_pos_right _ hε)
-  have step j : ∃ a, P a ∧ u.c (sSup s - tiny j) ≤ u.g (fun n => f n (a n)) := by
-    obtain ⟨_,⟨a,ha,h⟩,h'⟩ := exists_lt_of_lt_csSup sne
-      (sub_lt_self _ (tiny_pos j))
-    exact ⟨a,ha,(u.c_le_iff.mpr h'.le).trans h⟩
-  choose a ha h using step
-  obtain ⟨k,hk,hP,hscore⟩ := ((u.diag_self (atTop : Filter ℕ)).and
-    ((hd a ha).and (u.diag_le (f := fun j _ => sSup s - tiny j)
-      (g' := fun j n => f n (a j n)) (Eventually.of_forall h)))).exists
-  refine ⟨_,hP,fun b hb' => (bmax b hb').trans ?_⟩
-  have t : u.g (fun n => tiny (k n)) ≺ 1 :=
-    u.much_iff.mpr (tendsto_one_div_add_atTop_nhds_zero_nat.comp hk)
-  gtrop u [hscore,t]
 
 end OAI.NumberTheory.BSD.RADCOM.Frames.Line
