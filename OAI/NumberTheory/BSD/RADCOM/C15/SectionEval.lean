@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.DirectSum.Internal
@@ -97,12 +98,8 @@ lemma intCast (n : ℤ) : v.Val 0 n n := by
 lemma sum {ι : Type*} {s : Finset ι} {f : ι → R} {g : ι → S}
     (h : ∀ i ∈ s, v.Val d (f i) (g i)) :
     v.Val d (∑ i ∈ s, f i) (∑ i ∈ s, g i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simpa using v.zero d
-  | insert _ _ hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (h _ (Finset.mem_insert_self ..)).add (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
+  rw [← Finset.sum_attach s f, ← Finset.sum_attach s g]
+  exact Finset.sum_hom_rel (r := v.Val d) (v.zero d) fun i _ _ => (h i i.2).add
 
 /-- Values exist on a specified class. -/
 def Covers (H : D → R → Prop) : Prop := ∀ ⦃d x⦄, H d x → ∃ a, v.Val d x a
