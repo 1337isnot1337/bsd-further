@@ -95,7 +95,7 @@ lemma saturated (f : E.Ω → A) (T) {d z r} (h : u < d) (hz : d ≤ z) (cap : c
 
 /-- At varying starts, evaluated after charging the forward shifts. -/
 def atQ (s : E.Spot → ℝ) (T : Test (E.port v) E.Ω) : ℝ :=
-  c.ctx.Q v (fun i => E.D * s i.val) ((T.dil E.D).pull c.emb) / E.Z
+  c.ctx.Q v (fun i => E.D * s (c.enum i).val) ((T.dil E.D).pull c.emb) / E.Z
 
 @[simp] lemma atQ_const (T) : c.atQ v (fun _ => u) T = c.q v u T := rfl
 
@@ -104,22 +104,22 @@ lemma ready (T) {s : E.Spot → ℝ} (h : ∀ p ∈ c, u ≤ s p) :
       c.atQ v s T + ∑ p ∈ c, (s p - u) * p.e := by
   have reveals :
       ∑ p ∈ c, Test.exact (E.D * s p) (p.sym ∘ c.emb) =
-      c.ctx.reveals (P := E.port v) (fun i => E.D * s i.val) := by
-    rw [← Finset.sum_attach]
+      c.ctx.reveals (P := E.port v) (fun i => E.D * s (c.enum i).val) := by
+    rw [← Finset.sum_attach, Finset.attach_eq_univ, ← Equiv.sum_comp c.enum]
     refine Finset.sum_congr rfl fun p _ => ?_
-    rw [show p.val.sym ∘ c.emb = c.ctx.sym p from funext (Chart.emb_at p.2)]
+    rw [show (c.enum p).val.sym ∘ c.emb = c.ctx.sym p from funext (Chart.emb_enum c · p)]
     rfl
   simp only [q, Test.add_dil, Test.sum_dil, Test.exact_dil,
     Test.add_pull, Test.sum_pull, Test.exact_pull, reveals]
-  have l : (fun _ : c.ctx.I => E.D*u) ≤ (fun i => E.D*s i.val) :=
-    fun i => mul_le_mul_of_nonneg_left (h _ i.2) E.D_pos.le
-  rw [XKit.ready c.ctx v l, add_div,
-    Finset.sum_div, ← Finset.sum_attach c]
+  have l : (fun _ : c.ctx.I => E.D*u) ≤ (fun i => E.D*s (c.enum i).val) :=
+    fun i => mul_le_mul_of_nonneg_left (h _ (c.enum i).2) E.D_pos.le
+  erw [XKit.ready c.ctx v l, add_div,
+    Finset.sum_div, ← Finset.sum_attach c, Finset.attach_eq_univ, ← Equiv.sum_comp c.enum]
   unfold atQ
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← i.val.rate_eq]
-  change (_ * E.flow.e i.val.bundle) / _ = _
+  rw [← (c.enum i).val.rate_eq]
+  change (_ * E.flow.e (c.enum i).val.bundle) / _ = _
   ring
 
 lemma single_price (p : E.Spot) {d} (h : u ≤ d) :

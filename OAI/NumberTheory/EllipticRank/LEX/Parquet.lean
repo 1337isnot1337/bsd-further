@@ -35,11 +35,6 @@ end Roster
 
 namespace Chart
 
-lemma manifest_eq (c : E.Chart) (u X) :
-    c.manifestAt u X =
-      pull c.emb (shift (-(E.D*u)) (manifestX E.S E.K (X.dil E.D))) := by
-  rw [manifestAt,Test.pull_shift,manifest_pullX,manifest_shiftX]
-
 variable [DecidableEq E.Spot] {c : E.Chart} {z : Ctx E.flow}
 variable (r : E.Roster z) (g : Disjoint c r.chart)
 include g
@@ -79,8 +74,8 @@ lemma right_price {X} (u) (h : Scoped c X) {f : E.Ω → α} (a : Uses c f)
 
   have left : pull e (manifestAt (c ∪ r.chart) u X) = pull Prod.fst (c.manifestAt u X) := by
     conv_lhs => rw [← h.emb,manifest_from,pull_pull,Function.comp_assoc,l,
-      Test.pull_dil,manifest_pullX,← pull_shift]
-    rw [manifest_eq]
+      Test.pull_dil]
+    rw [manifestAt,manifest_shiftX]
   rw [cold,← i.price (reel_ready _).roll _ (show (manifestAt _ _ _).Good from
       good_manifestX _ _ _),
     manifest_add,manifest_add,map_add,map_add,left,manifest_tap,pull_sendX,

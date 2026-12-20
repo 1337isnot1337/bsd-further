@@ -18,7 +18,7 @@ namespace OAI.NumberTheory.RankCircuits
 
 namespace Flow.Test
 
-variable {P : Ports} {Ω : Type} {s : ℝ} {X Y T : Test P Ω}
+variable {P : Ports} {Ω : Type*} {s : ℝ} {X Y T : Test P Ω}
 
 /-- Mix the depths. -/
 inductive Mix (s : ℝ) : Test P Ω → Test P Ω → Test P Ω → Prop
@@ -44,7 +44,7 @@ lemma mix_dil (T : Test P Ω) (s a b) :
     simpa [Read.retime, add_mul, mul_assoc] using
       Mix.read (s := s) r.band r.fn (a*r.depth) (b*r.depth)
 
-lemma Mix.tape (m : Mix s X Y T) :
+lemma Mix.tape {Ω : Type} {X Y T : Test P Ω} (m : Mix s X Y T) :
     DeskTheory.Proof.Tape.Mix s (DeskTheory.Proof.tape X)
       (DeskTheory.Proof.tape Y) (DeskTheory.Proof.tape T) := by
   induction m with

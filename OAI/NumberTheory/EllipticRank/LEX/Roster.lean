@@ -39,7 +39,7 @@ lemma uses_vec : Uses x.chart x.vec := x.uses.map _
 lemma on_vec : On x.roots x.vec := x.on_roots.map _
 
 /-- Context desk i placed at this spot of the chart. -/
-def idx : c.I ≃ x.chart.ctx.I :=
+def idx : c.I ≃ ↥x.chart :=
   Equiv.ofBijective (fun i => ⟨Spot.root (x.root i),Chart.mem_roots.mpr (x.mem i)⟩)
     (by
       constructor
@@ -51,60 +51,84 @@ def idx : c.I ≃ x.chart.ctx.I :=
         obtain ⟨i,rfl⟩ := l
         exact ⟨i,rfl⟩)
 
-def symEq : x.chart.ctx.Ω ≃ c.Ω :=
-  ((Equiv.piCongrLeft (fun p : x.chart.ctx.I => p.val.Sym) x.idx).symm.trans
-    (Equiv.piCongrRight (fun i => (x.seat i).read))).trans c.symbols.symm
+/-- Index this product by the original desks before transporting it to
+the enumeration chosen for the chart. -/
+abbrev ordered := Ctx.ofFamily (F := E.flow) fun i => (x.idx i).val.bundle
 
-lemma symEq_sym (i : c.I) (ω) :
-    c.sym i (x.symEq ω) = (x.seat i).read (x.chart.ctx.sym (x.idx i) ω) := by
-  exact congrFun (c.symbols.apply_symm_apply (fun j => (x.seat j).read (x.chart.ctx.sym (x.idx j) ω))) i
+def tab : x.ordered.Rename x.chart.ctx where
+  key := x.idx.trans x.chart.enum.symm
+  agrees i := congrArg (fun p : x.chart => p.val.bundle)
+    (x.chart.enum.apply_symm_apply (x.idx i)).symm
+
+def toDesk : x.ordered.Ω ≃ c.Ω :=
+  (Equiv.piCongrRight fun i => (x.seat i).read).trans c.symbols.symm
+
+def symEq : x.chart.ctx.Ω ≃ c.Ω := x.tab.send.symm.trans x.toDesk
+
+lemma toDesk_sym (i : c.I) (ω) :
+    c.sym i (x.toDesk ω) = (x.seat i).read (x.ordered.sym i ω) := by
+  exact congrFun (c.symbols.apply_symm_apply (fun j => (x.seat j).read (x.ordered.sym j ω))) i
 
 lemma vec_emb : x.vec ∘ x.chart.emb = x.symEq := by
   funext ω
   apply c.symbols.injective
   funext i
-  change (c.sym i ∘ x.vec) _ = c.sym i _
-  rw [symEq_sym,sym_vec]
-  exact congrArg _ (Chart.emb_at (x.idx i).2 ω)
+  change (c.sym i ∘ x.vec) _ = c.sym i (x.toDesk (x.tab.send.symm ω))
+  rw [toDesk_sym, sym_vec]
+  refine congrArg (x.seat i).read (eq_of_heq ?_)
+  have hi : (x.chart.enum (x.tab.key i)).val = Spot.root (x.root i) :=
+    congrArg Subtype.val (x.chart.enum.apply_symm_apply (x.idx i))
+  refine HEq.trans (b := (x.chart.enum (x.tab.key i)).val.sym (x.chart.emb ω)) ?_ ?_
+  · rw [hi]; rfl
+  · erw [Chart.emb_enum]
+    exact (cast_heq ..).symm.trans (heq_of_eq (x.tab.symm_apply i ω).symm)
 
 lemma vec_surjective : Function.Surjective x.vec :=
   Function.Surjective.of_comp (by rw [x.vec_emb]; exact x.symEq.surjective)
 
 abbrev backing (i) :
-    (XKit.item x.chart.ctx (x.idx i)).Ω ≃ (XKit.item c i).Ω := (E.code _).back
+    (XKit.item x.ordered i).Ω ≃ (XKit.item c i).Ω := (E.code _).back
+
+def back : XKit.labels x.ordered ≃ XKit.labels c :=
+  Equiv.piCongrRight x.backing
 
 def labEq : XKit.labels x.chart.ctx ≃ XKit.labels c :=
-  (Equiv.piCongrLeft (fun p => (XKit.item x.chart.ctx p).Ω) x.idx).symm.trans
-    (Equiv.piCongrRight x.backing)
+  (XKit.indexLabel x.ordered x.chart.ctx x.tab.key x.tab.agrees).symm.trans x.back
 
 open XCfg
 
-/-- Reindexing proof à la DeskTheory.Symmetry, with seat isos. -/
-lemma iso (s) :
-    (XKit.rig x.chart.ctx s).Iso (XKit.rig c (s ∘ x.idx)) x.symEq x.labEq where
+lemma ordered_iso (s) :
+    (XKit.rig x.ordered s).Iso (XKit.rig c s) x.toDesk x.back where
   port := by
     funext r
     apply c.symbols.injective
     funext i
-    change c.sym i (x.symEq _) = c.sym i ((XKit.rig _ _).port _)
-    rw [symEq_sym,XKit.rig_sym,XKit.rig_sym]
+    change c.sym i (x.toDesk _) = c.sym i ((XKit.rig _ _).port _)
+    rw [toDesk_sym, XKit.rig_sym, XKit.rig_sym]
     exact (x.seat i).iso.comm _
-
   shot κ := by
-    rw [XKit.rig_shot,XKit.rig_shot,map_sum]
+    rw [XKit.rig_shot, XKit.rig_shot, map_sum]
     symm
-    apply Fintype.sum_equiv x.idx
-    intro i
-    have q : (XKit.item x.chart.ctx (x.idx i)).reel.Iso
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have q : (XKit.item x.ordered i).reel.Iso
         (XKit.item c i).reel (x.seat i).read (x.backing i) := (x.seat i).iso
     rw [q.shot, ← XShot.pull_shift, XShot.pull_pull, XShot.pull_pull]
     rfl
+
+lemma iso (s) :
+    (XKit.rig x.chart.ctx s).Iso (XKit.rig c (s ∘ x.tab.key)) x.symEq x.labEq :=
+  (x.tab.iso s).symm.trans (x.ordered_iso _)
 
 lemma atQ (v : E.Mode) (s : E.Spot → ℝ) (T : Test (E.port v) c.Ω) :
     x.chart.atQ v s (T.pull x.vec) =
       c.Q v (fun i => E.D * s (x.idx i).val) (T.dil E.D) / E.Z := by
   rw [Chart.atQ,Test.pull_dil,Test.pull_pull,vec_emb,XKit.Q_eq,XKit.Q_eq]
   refine congrArg (· / E.Z) ?_
+  have he : (fun i => E.D * s (x.chart.enum i).val) ∘ x.tab.key =
+      fun i => E.D * s (x.idx i).val := by
+    funext i
+    exact congrArg (fun p => E.D * s p.val) (x.chart.enum.apply_symm_apply (x.idx i))
+  rw [← he]
   exact XLab.pay_iso _ (x.iso _) (XKit.rig_run c _) _
 
 lemma chart_q (v : E.Mode) (u : ℝ) (T : Test (E.port v) c.Ω) :
@@ -116,7 +140,7 @@ lemma feed_le_reveals (t : E.Spot → ℝ) (s : c.I → ℝ)
     (e : ∀ i, t (x.idx i).val = s i) {P : Flow.Ports} :
     widen (J := P) (x.chart.feed t) ≤ (c.reveals s).pull x.vec := by
   rw [Chart.feed,map_sum,Test.sum_le]
-  suffices j : ∀ p : x.chart.ctx.I,
+  suffices j : ∀ p : ↥x.chart,
       Test.exact (t p.val) p.val.sym ≤ (c.reveals (P := P) s).pull x.vec by
     intro p m
     rw [widen_exact]

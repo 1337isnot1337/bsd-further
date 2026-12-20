@@ -65,7 +65,8 @@ lemma ht {s : Finset E.Root} (w : c.Within s) (g : c.Sound) :
       (fun p _ _ => p.st.ready.ht_nonneg)
   have claim : c.reel_ready.ht ≤ ∑ p ∈ c, f p := by
     let h (i) := (XKit.item c.ctx i).ready
-    rw [c.reel_ready.ht_iso (XReel.Ready.pi h) (XKit.rig_zero_iso _), ← Finset.sum_attach]
+    rw [c.reel_ready.ht_iso (XReel.Ready.pi h) (XKit.rig_zero_iso _), ← Finset.sum_attach,
+      Finset.attach_eq_univ, ← Equiv.sum_comp c.enum]
     exact XReel.ht_pi h
   refine (div_le_div_of_nonneg_right (claim.trans le) E.Z_pos.le).trans_eq ?_
   rw [roots,Finset.sum_map,Finset.sum_div]
@@ -74,7 +75,8 @@ lemma ht {s : Finset E.Root} (w : c.Within s) (g : c.Sound) :
 attribute [local instance] XKit.flow_laws
 
 lemma rate_eq (c : E.Chart) : c.reel.e * (E.D / E.Z) = ∑ p ∈ c, p.e := by
-  rw [XReel.e, reel, ← XKit.ent_eq, c.ctx.ent_id, Finset.sum_mul, ← Finset.sum_attach c]
+  rw [XReel.e, reel, ← XKit.ent_eq, c.ctx.ent_id, Finset.sum_mul, ← Finset.sum_attach c,
+    Finset.attach_eq_univ, ← Equiv.sum_comp c.enum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [XKit.flow_e]
   rfl
