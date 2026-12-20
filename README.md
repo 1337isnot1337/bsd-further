@@ -1,6 +1,6 @@
 # bsd-further
 
-Our rewrite of OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ uses **825 fewer project modules (5.61%)** and 193,747 fewer lines (9.27%). We aim to shorten the proof by 90% through simpler arguments.
+Our rewrite of OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ uses **846 fewer project modules (5.76%)** and 196,586 fewer lines (9.41%). We aim to shorten the proof by 90% through simpler arguments.
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
@@ -11,12 +11,13 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,869 | 1,895,221 |
+| bsd-further | 13,848 | 1,892,382 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
 
 ## Shorter arguments
 
+* [Wick expansion](OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Wick.lean). To exchange two blocks of fermion fields, expand at the first field of either block. The two sums over contracted positions commute. The unpaired fields change sign when exchanged. This removes the need to reverse each matching and track the sign of that reversal.
 * [Choosing the lanes](OAI/NumberTheory/BSD/RADCOM/C13/BuildMix/SeedProof.lean). The spectrum realizes the prescribed vectors directly on each lane. The translation proof only needs their values and support, so we can skip the coordinate changes that identified lanes on the same axis.
 * [Nonvanishing](OAI/NumberTheory/BSD/RADCOM/C09/Energy/Nonvanishing.lean). We [average over Gaussian directions](OAI/NumberTheory/BSD/RADCOM/C09/Energy/ClippedControl.lean) to bound a weighted sum over primes. Clipping the projections keeps each term small. A single tail estimate controls the error as the clipping thresholds grow. The resulting uniform bound works for both rank arguments.
 * [Euclidean distances](OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Square.lean). The old proof built a plane before starting induction on dimension. The [induction step](OAI/NumberTheory/HeckeWeil/Flats/Induction.lean) works in dimension one. A pigeonhole argument gives a segment of positive length, and limits of rescaled segments give a line. Starting there removes 77 modules.

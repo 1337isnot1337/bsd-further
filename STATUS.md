@@ -98,6 +98,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Uniform kernel bound and shorter assembly | 13,884 | 1,897,121 | 72,527,394 | 191,847 (9.18%) |
 | Direct degrees, Hecke actions and Gibbs sums | 13,881 | 1,896,247 | 72,493,658 | 192,721 (9.23%) |
 | Direct lane construction, splitting and rank tests | 13,869 | 1,895,221 | 72,457,846 | 193,747 (9.27%) |
+| Integral boxes, pencil kernels and Wick expansion | 13,848 | 1,892,382 | 72,351,887 | 196,586 (9.41%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -222,6 +223,8 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * At d9cd7611 the two rank proofs use the same uniform estimate for the prime kernel. Using cached imports, Lean rebuilt 44 modules and then 17 in a follow-up run. Both runs reached the weak BSD theorem and checked its statement and three permitted axioms. Both assembly comparisons passed for all 80 declarations, first with abstract signatures and then with the imported providers. A joint build is still pending.
 * Through 27515f86, Lean checked 62 clients of the degree calculation, 17 modules through the modularity proof, ten modules using the ultrametric bound and seven through the tagged row sum. The two Hecke identities now use the same tuple of eigenvalues. The Gibbs calculation averages over the rows directly. The phase and geometric test checks also reported only the three permitted axioms. These were focused runs with cached imports.
 * Through 88cca034, the lane construction passed 15 focused Lean checks and the flag changes passed six. The rank argument now uses a single phase and jitter. The splitting proof takes its four inputs directly, removing eight modules. Both assembly checks compared 80 expanded declarations. Lean rebuilt the assembly and the weak BSD theorem with cached dependencies for that change, then checked the statement and reported only `propext`, `Classical.choice` and `Quot.sound`. The changes still need a joint build.
+* Through f0c23446, Lean checked the new Wick expansion and three downstream modules. The crossing identity uses only the three permitted axioms. The flag integral, integral box, radial restriction and pencil kernel changes passed focused checks. The last of these reached the Join assembly. Both palette descent modules passed with the two old nearest point modules excluded.
+* The 59 local checks for [#60](https://github.com/1337isnot1337/bsd-further/pull/60) passed. The first 16 ran with the deleted modules still in the cache. No source in that run imported them directly. For [#61](https://github.com/1337isnot1337/bsd-further/pull/61) and [#62](https://github.com/1337isnot1337/bsd-further/pull/62) I checked the changed modules and callers locally. For [#63](https://github.com/1337isnot1337/bsd-further/pull/63) and [#64](https://github.com/1337isnot1337/bsd-further/pull/64) I reviewed the removals against the proof dependencies and the contributors’ build reports. A joint build of these changes is still pending.
 
 ## Reproduction
 
