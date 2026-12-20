@@ -57,12 +57,6 @@ lemma ep_d : ∀ u, F.ep W.d u = W.d (F.obj 0) + F.delta u := by
 lemma d_deg (hu : u ∈ F.dom) : W.d (F.obj u) = W.d (F.obj 0) + F.delta u :=
   (h.ep_d_eq hu).symm.trans (ep_d h u)
 
-lemma delta_mono : Monotone F.delta := by
-  intro u v huv
-  simpa [ep_d h] using mono h huv
-
-lemma delta_nonneg (hu : 0 ≤ u) : 0 ≤ F.delta u := by simpa using delta_mono h hu
-
 lemma pins : (Poly.lin F.delta).Pins F.supp := by
   have : Poly.lin F.delta = F.ep W.d - Algebra.algebraMap ℝ _ (W.d (F.obj 0)) := by
     ext; simp [ep_d h]
@@ -99,14 +93,6 @@ omit h in
 lemma const [Laws] (hx : W.Bundle X) : (constant T X).Family :=
   ⟨constant_ex .., constant_linear .., fun _ _ => hx, all_empty.symm⟩
 
-omit h in
-lemma delta_const [Laws] [W.Metric] (hx : W.Bundle X) :
-    (constant T X).delta = 0 := by
-  apply delta_eq (const hx)
-  · rw [show Poly.lin (0 : HMat ℕ →L[ℝ] ℝ) = 0 by ext; simp]
-    exact .zero
-  · simp
-
 -- Private lemmas below take a common set of instances for convenience.
 set_option linter.unusedSectionVars false
 variable [Laws] [W.Metric]
@@ -116,14 +102,6 @@ lemma tensR (hx : W.Bundle X) : (F.tensR X).Family :=
 
 lemma tensL (hx : W.Bundle X) : (F.tensL X).Family :=
   (h.sound.tensL_bundle hx).family h.dom
-
-lemma delta_tensR (hx : W.Bundle X) :
-    (F.tensR X).delta = W.r X • F.delta := by
-  refine delta_smul (tensR h hx) h rfl ?_
-  intro u hu
-  rw [tensR_obj, tensR_obj, W.d_mul' _ hx, W.d_mul' _ hx,
-    d_deg h hu, r h hu, r h h.zero_mem]
-  ring
 
 lemma delta_tensL (hx : W.Bundle X) :
     (F.tensL X).delta = W.r X • F.delta := by
@@ -184,13 +162,6 @@ lemma pull : (F.pull S Q b).Family := by
 lemma rk_pull : (F.pull S Q b).rk = F.rk := by
   simpa [rk] using r h (h.mem hb)
 
-lemma delta_pull (hu : u.On S) : (F.pull S Q b).delta u = F.delta (u.pull Q) := by
-  have g := pull h p hb
-  have e := h.fine.sound_true.ep_pull W.additiveOn_d p g.nonempty hu
-  rw [ep_d g, ep_d h, map_add] at e
-  simp [d_deg h (h.mem hb)] at e
-  linarith only [e]
-
 end
 
 section
@@ -205,16 +176,6 @@ lemma slice : (F.slice S b).Family := by
     exact ⟨hu, h.mem ((hu.mono p).add hb)⟩
   have s := h.sound.slice p ⟨0, hs HMat.Width.zero⟩
   exact s.family (s.subset_all.antisymm hs)
-
-lemma rk_slice : (F.slice S b).rk = F.rk := by
-  simpa [rk] using r h (h.mem hb)
-
-lemma delta_slice (hu : u.On S) : (F.slice S b).delta u = F.delta (u) := by
-  have g := slice h p hb
-  have e := h.fine.sound_true.ep_slice W.additiveOn_d p g.nonempty hu
-  rw [ep_d g, ep_d h, map_add] at e
-  simp [d_deg h (h.mem hb)] at e
-  linarith only [e]
 
 end
 
@@ -232,16 +193,6 @@ lemma renAdd : (F.renAdd S f b).Family := by
   have s := h.sound.renAdd p (fun i => m i) ⟨0, hs HMat.Width.zero⟩
   exact s.family (s.subset_all.antisymm hs)
 
-lemma rk_renAdd : (F.renAdd S f b).rk = F.rk := by
-  simpa [rk] using r h (h.mem hb)
-
-lemma delta_renAdd (hu : u.On S) : (F.renAdd S f b).delta u = F.delta (u.ren f) := by
-  have g := renAdd h p m hb
-  have e := h.fine.sound_true.ep_renAdd W.additiveOn_d p (fun i => m i) g.nonempty hu
-  rw [ep_d g, ep_d h, map_add] at e
-  simp [d_deg h (h.mem hb)] at e
-  linarith only [e]
-
 end
 
 end FamilyProof
@@ -252,19 +203,11 @@ public theorem familyService [Laws] : FamilyService where
   api {T W} _ _ _ := {
     r := r
     d h _ u := d_deg h u
-    ep_r := ep_r
     ep_d h := ep_d h
-    delta_pins h := pins h
-    delta_mono h := delta_mono h
-    delta_nonneg h _ u := delta_nonneg h u
-    constant := const
-    rk_constant _ := rfl
-    delta_constant := delta_const
     tensR h x := FamilyProof.tensR h x
     tensL h x := FamilyProof.tensL h x
     rk_tensR _ _ := W.r_mul ..
     rk_tensL _ _ := (W.r_mul ..).trans (mul_comm _ _)
-    delta_tensR h x := delta_tensR h x
     delta_tensL h x := delta_tensL h x
     prod h g := FamilyProof.prod h g
     rk_prod h g := rk_prod h g
@@ -274,16 +217,9 @@ public theorem familyService [Laws] : FamilyService where
     obj_prod_zero h g := obj_zero h g
     pull h p := FamilyProof.pull h p
     rk_pull h p := rk_pull h p
-    delta_pull h p b _ u := delta_pull h p b u
     slice h p := FamilyProof.slice h p
-    rk_slice h p := rk_slice h p
-    delta_slice h p b _ u := delta_slice h p b u
     renAdd h p m := FamilyProof.renAdd h p m
-    rk_renAdd h p m := rk_renAdd h p m
-    delta_renAdd h p m b _ u := delta_renAdd h p m b u
     ren h p m := by simpa using FamilyProof.renAdd h p m .zero
-    rk_ren h p m := by simpa using rk_renAdd h p m .zero
-    delta_ren h p m _ u := by simpa using delta_renAdd h p m .zero u
   }
 
 end OAI.NumberTheory.BSD.RADCOM.Pen
