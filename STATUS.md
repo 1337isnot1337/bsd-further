@@ -95,6 +95,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Nonvanishing from the collision bound | 13,905 | 1,900,625 | 72,668,557 | 188,343 (9.02%) |
 | Two tower sections and fewer height laws | 13,902 | 1,899,895 | 72,638,037 | 189,073 (9.05%) |
 | Direct calls in modularity and restriction proofs | 13,896 | 1,899,151 | 72,608,923 | 189,817 (9.09%) |
+| Uniform kernel bound and shorter assembly | 13,884 | 1,897,121 | 72,527,394 | 191,847 (9.18%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -114,12 +115,12 @@ These are cumulative physical source counts, including blank lines and comments.
 
 ## Verification boundary
 
-No end-to-end build of the weak BSD solution or Comparator run has been completed. The unproved declaration in the separate comparator challenge is the original specification. It is never imported by the solution.
+The last full build checked here was at [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). The current revision still needs a joint build and an independent Comparator run. The unproved declaration in the separate comparator challenge is the original specification. It is never imported by the solution.
 
 The local checks used the pinned Lean compiler directly with cached Mathlib artifacts. Lake resolved the target and sample imports with local package overrides. The clean Lake build commands below describe reproduction, and were not run end to end.
 
 * The endpoint test makes modularity, the arithmetic result and the short-model lower bound explicit hypotheses. The checked proof used the real short-model construction and the actual continuation and prime-power lemmas. Its axiom report listed only propext, Classical.choice and Quot.sound. A separate check unfolded the target into the meromorphic continuation, agreement with the L-series for real part greater than 3/2 and the order equality.
-* The assembly check compared the expanded types and proof bodies of 253 declarations using 752 abstract provider signatures. It substitutes the rational zeta input, expands the shared table construction and checks the five arguments to the new Haar proof. The comparison does not test the providers themselves or the body of that new proof.
+* The assembly check compares the types and proof terms of 80 declarations with the corresponding expressions from the original proof, after expanding intermediate calls. It substitutes the rational zeta input, expands the shared table construction and checks the eight arguments to the new Haar proof. The comparison excludes the individual providers and the body of the new Haar proof.
 * Lean checked the prime-pair construction, the shared Mellin continuation and the new rank argument. The axiom reports on arithmetic_of_window and bounds_of_estimates list only propext, Classical.choice and Quot.sound. The window estimates are hypotheses of these theorems.
 * The arithmetic replay checked the 30 modules needed by Lamp, Cusp and Shoal, exercising 183 tactic calls. Six more identities from Endgame, Grotto and Turn passed in isolation. Those three entire modules were outside the replay. The seven sampled arithmetic declarations and six identities reported only propext, Classical.choice and Quot.sound.
 
@@ -216,6 +217,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * At 716b6a45 the lower bound gets nonvanishing from the collision estimate. The upper bound now tests positive ranks only. Both use the same modular form and local polynomials. This removes 23 modules and 1,694 lines. With cached dependencies, Lean checked the changed modules through weakBSD, the explicit conclusion in checks/Proof.lean and the deduction from the three inputs. All 11 axiom reports contained only propext, Classical.choice and Quot.sound. These checks used the patch on 9c5d3743. On the merged source, the import check passed and the wiring check compared 253 declarations. A clean joint build remains open.
 * The division tower uses the x and z sections to form a pencil. Its callers never use the y section or its equation, so the construction now supplies just x and z. Lean checked the 42 tower modules and 32 direct callers of the changed files. The height and transverse arguments also drop unused constructions for ultraproduct costs, extension of embeddings and decoding. Lean checked 31 modules across those two changes. These were focused builds with cached imports. The combined import check counted three fewer modules and 730 fewer lines.
 * At 8608f1c1 the modularity proof applies the holomorphicity and dihedral theta theorems directly. The restriction proof cancels a common nonzero multiplier and handles zero separately. We also removed unused lens products and transport laws and applied Mathlib’s convergence theorem to the tail of the block averages. Focused Lean checks with cached imports covered the modularity theorem, restriction service, packet construction, lens users and block averages. The import check found all tracked modules reachable.
+* At d9cd7611 the two rank proofs use the same uniform estimate for the prime kernel. Using cached imports, Lean rebuilt 44 modules and then 17 in a follow-up run. Both runs reached the weak BSD theorem and checked its statement and three permitted axioms. Both assembly comparisons passed for all 80 declarations, first with abstract signatures and then with the imported providers. A joint build is still pending.
 
 ## Reproduction
 
