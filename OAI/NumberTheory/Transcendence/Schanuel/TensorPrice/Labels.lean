@@ -109,7 +109,7 @@ lemma d_width (g : I → S) (i j : I) : p.d (g i) (g j) ≤ p.width g := by
 lemma d_symm (a b) : p.d a b = p.d b a := by
   rw [d,d,Raw.edge_symm]
 
-/-- Width is price per bit (adapt Profile.sh_eq). -/
+/-- Width is the price per bit. -/
 lemma label [Nonempty X] (g : I → S) :
     p (Raw.label K g X).obj = p.width g * bits X := by
   by_contra hx
@@ -444,48 +444,9 @@ lemma summation (L : Layout S X) (t : J → X → K)
   obtain ⟨_,_,b⟩ := p.sum_hit L t g h z
   exact ⟨_,b⟩
 
-lemma ρ_sum (L : Layout S X) (t : J → X → K)
-    (g : I → S) (h : L.supp ⊆ Set.range g) :
-    ∃ j, p.ρ (Raw.of L (∑ j, t j)).obj ≤
-      p.ρ (Raw.of L (t j)).obj * 2 ^ (p.width g * bits J) := by
-  by_cases z : (Raw.of L (∑ j, t j)).obj = 0
-  · rw [z,p.ρ_zero]
-    exact ⟨Classical.ofNonempty,mul_nonneg (p.nonneg_ρ _) (by positivity)⟩
-  obtain ⟨j,hj,k⟩ := p.sum_hit L t g h z
-  refine ⟨j,?_⟩
-  rw [p.ρ_of z,p.ρ_of hj,← Real.rpow_add (by norm_num : (0:ℝ)<2)]
-  exact Real.rpow_le_rpow_of_exponent_le (by norm_num) k
-
 end Price
 
 end Sum
-
-/-- Compatibility with earlier flat profiles, in the complex plane case. -/
-lemma profile (p : Price ℂ Plane) :
-    ∃ v : Flat.Profile, ∀ {X} [Finite X] [Nonempty X] (L : Layout Plane X) t,
-      v.ρ L t = p.ρ (Raw.of L t).obj := by
-  let r {X} (L : Layout Plane X) t :=
-    if _ : Finite X then p.ρ (Raw.of L t).obj else 0
-  have eq {X} [Finite X] (L : Layout Plane X) t : r L t = p.ρ (Raw.of L t).obj :=
-    dite_eq_left (by assumption)
-  let v : Flat.Profile := {
-    ρ := r
-    nonneg := by intros; rw [eq]; exact p.nonneg_ρ _
-    zero := by intros; rw [eq,Raw.obj_zero.mpr, p.ρ_zero]; rfl
-    mono := by intros; rw [eq,eq]; apply p.ρ_res; exact Obj.res_obj.mpr (by assumption)
-    prod := by
-      intro J _ X _ _ L t
-      simp only [eq, ← p.ρ_prod]
-      exact congrArg p.ρ (Raw.pi_obj (fun i => Raw.of (L i) (t i)))
-    weak := by
-      intro s
-      let g (i : s) := (i : Plane)
-      refine ⟨_,p.width_nonneg g,?_⟩
-      intro X _ _ L h J _ _ t
-      simp only [eq]
-      exact p.ρ_sum L t g (fun _ hx => ⟨⟨_,h hx⟩,rfl⟩)
-  }
-  exact ⟨v,fun _ _ => eq ..⟩
 
 /-! ### Wire laws in the complex case -/
 open WireGeometry

@@ -202,16 +202,11 @@ public theorem Laws.line [Laws] : ∃ p : Price ℚ (EuclideanSpace ℝ (Fin 1))
 
 public theorem of_estimates [PriceGeometry] :
     Laws where
-  splice := splice
   compare := AsymptoticOrder.of_prices
   wirelaws := wirelaws
   stretch := stretch
   compact := Price.compact
-  lift := extend_field
-  profile := profile
   summation p := p.summation
-  wire p a b _ := p.edge a b
-  label p := fun g _ => p.label g
   width_mono p := fun _ _ => p.width_mono
   d_width p := p.d_width
   width_star p := p.width_star

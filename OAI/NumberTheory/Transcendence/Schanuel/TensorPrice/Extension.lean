@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
+import Mathlib.Data.Fin.Tuple.Sort
 
 /-!
 # TensorPrice: stretching sites, price extension.

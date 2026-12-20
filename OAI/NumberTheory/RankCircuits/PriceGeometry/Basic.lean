@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Movement
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
+import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Scale
 public import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Defs
 
 @[expose] public section
@@ -119,17 +120,6 @@ lemma Extends.congr (h : q.Extends f p) {f' : S → T} (he : ∀ x, q.d (f' x) (
   have hh := q.move_le L t f' f (show ∀ x ∈ L.supp, _ ≤ (0:ℝ) from fun x _ => (he x).le)
   simpa [sub_eq_zero] using hh
 
-
-lemma scale_soft {I : Type*} [Fintype I] {r : ℝ} (hr : 0 < r) (w : ℝ)
-    (c : I → WithBot ℝ) :
-    scaleBot r (soft w c) = soft (r*w) (fun i => scaleBot r (c i)) := by
-  by_cases hw : w = 0
-  · subst w
-    rw [mul_zero, soft_zero, soft_zero]
-    exact Finset.apply_sup_eq_sup_comp_of_linearOrder _ (scaleBot_mono hr.le) rfl
-  simp only [soft, ite_eq_right hw, ite_eq_right (mul_ne_zero hr.ne' hw), scaleBot_scaleBot]
-  rw [show (r*w)⁻¹*r = w⁻¹ by field_simp]
-
 private lemma powUltra (p : Price W v) {r : ℝ} (hr : 0 < r) :
     IsNonarchimedean (fun x => v x ^ r) := by
   intro x y
@@ -169,7 +159,7 @@ def scalePow (p : Price W v) {r : ℝ} (hr : 0 < r) {v' : AbsoluteValue K ℝ}
 
   width_nonneg _ hs := mul_nonneg hr.le (p.width_nonneg _ hs)
   width_singleton a := by simp [p.width_singleton]
-  direct hs hL ht := by rw [p.direct hs hL ht, scale_soft hr]; rfl
+  direct hs hL ht := by rw [p.direct hs hL ht, scaleBot_soft hr]; rfl
 
 def scale_triv (p : Price W (trivAV K)) {r : ℝ} (hr : 0 < r) :
     Price (r • W) (trivAV K) :=
