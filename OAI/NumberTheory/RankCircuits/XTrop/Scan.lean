@@ -66,28 +66,12 @@ private def field? (cfg : Flags) (k : Expr) : MetaM (Option FieldCtx) := do
       if let some f ← Parse.field? l then return some f
   Parse.field? k
 
-/-- Guess the carrier from goals/hypotheses in order. -/
-partial def inferField? (cfg : Flags) (hintTypes : Array Expr) (props : List Expr) : MetaM (Option FieldCtx) := do
+/-- Guess the carrier from hint types, then goals/hypotheses in order. -/
+def inferField? (cfg : Flags) (hintTypes : Array Expr) (props : List Expr) : MetaM (Option FieldCtx) := do
   for k in hintTypes do
     if let some f ← field? cfg k then return some f
-  if let some f ← go props {} {} then return some f
+  if let some f ← Parse.inferField? cfg.parsing props (step? cfg) (field? cfg) then return some f
   if cfg.cash then Parse.field? (mkConst ``Rat) else return none
-where
-  go (props : List Expr) (seen tried : Std.HashSet Expr) : MetaM (Option FieldCtx) := do
-    Lean.Core.checkSystem "xtrop"
-    let e::rest := props | return none
-    if seen.contains e then return ← go rest seen tried
-    let seen := seen.insert e
-    if let some e' ← step? cfg e then return ← go (e'::rest) seen tried
-    match ← Parse.form e with
-    | .un p => go (p::rest) seen tried
-    | .and p q | .or p q | .iff p q => go (p::q::rest) seen tried
-    | .imp p q => go (q::p::rest) seen tried
-    | .eq k .. | .order k .. | .cmp k .. =>
-      if !tried.contains k then
-        if let some f ← field? cfg k then return some f
-      go rest seen (tried.insert k)
-    | _ => go rest seen tried
 
 structure Context where
   f : FieldCtx

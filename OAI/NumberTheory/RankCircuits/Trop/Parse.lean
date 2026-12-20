@@ -95,8 +95,11 @@ def form (e : Expr) : MetaM Form := do
     | Growth.Grow k _ _ g x y => .cmp k g x y
     | _ => .atom
 
-/-- Guess the carrier from goals/hypotheses in order. -/
-partial def inferField? (cfg : Config) (props : List Expr) : MetaM (Option FieldCtx) :=
+/-- Guess the carrier from goals/hypotheses in order. `step` and `field`
+default to this parser's; xtrop passes its own. -/
+partial def inferField? (cfg : Config) (props : List Expr)
+    (step : Expr → MetaM (Option Expr) := step? cfg)
+    (field : Expr → MetaM (Option FieldCtx) := field?) : MetaM (Option FieldCtx) :=
   go props {} {}
 where
   go (props : List Expr) (seen tried : Std.HashSet Expr) : MetaM (Option FieldCtx) := do
@@ -104,14 +107,14 @@ where
     let e::rest := props | return none
     if seen.contains e then return ← go rest seen tried
     let seen := seen.insert e
-    if let some e' ← step? cfg e then return ← go (e'::rest) seen tried
+    if let some e' ← step e then return ← go (e'::rest) seen tried
     match ← form e with
     | .un p => go (p::rest) seen tried
     | .and p q | .or p q | .iff p q => go (p::q::rest) seen tried
     | .imp p q => go (q::p::rest) seen tried
     | .eq k .. | .order k .. | .cmp k .. =>
       if !tried.contains k then
-        if let some f ← field? k then return some f
+        if let some f ← field k then return some f
       go rest seen (tried.insert k)
     | _ => go rest seen tried
 
