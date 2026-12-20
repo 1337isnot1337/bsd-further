@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Stack
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
@@ -180,12 +181,6 @@ end Stacked
 variable [F.PP] {W : ∀ i, J → (C i).Cut} {V : J → D.Cut}
 
 omit [Finite J] in
-theorem cut_finset_sup (m : F.UPLink) (u : Finset J) (W : ∀ i, J → (C i).Cut) :
-    m.cut (fun i => u.sup (W i)) = u.sup (fun j => m.cut (fun i => W i j)) := by
-  classical
-  induction u using Finset.induction_on <;> simp [cut_sup, *]
-
-omit [Finite J] in
 theorem Cut.finset_sup {z : Finset J} (h : ∀ j ∈ z, m.Cut (fun i => W i j) (V j)) :
     m.Cut (fun i => z.sup (W i)) (z.sup V) := by
   classical
@@ -194,12 +189,6 @@ theorem Cut.finset_sup {z : Finset J} (h : ∀ j ∈ z, m.Cut (fun i => W i j) (
   | @insert j z _ ih =>
     simp only [Finset.sup_insert]
     exact (h j (Finset.mem_insert_self ..)).sup (ih fun k hk => h k (Finset.mem_insert_of_mem hk))
-
-theorem Stacked.cut_box (hs : Stacked l s t m) (W : ∀ i, J → (C i).Cut) :
-    m.cut (fun i => (s i).box (W i)) = t.box (fun j => (l j).cut (fun i => W i j)) := by
-  let := Fintype.ofFinite J
-  simp only [Stack.box_eq, cut_finset_sup]
-  exact Finset.sup_congr rfl fun j _ => (hs.inc j).cut_map _
 
 theorem Stacked.box (hs : Stacked l s t m) (h : ∀ j, (l j).Cut (fun i => W i j) (V j)) :
     m.Cut (fun i => (s i).box (W i)) (t.box V) := by

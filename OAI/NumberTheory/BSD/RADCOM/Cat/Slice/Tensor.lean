@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.TensorDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Wt
@@ -27,7 +28,6 @@ variable [C.Tensor] {s' t' u' : C.Slice} {f' g' : C.Arr}
 @[simp] theorem p_mul (s t : C.Slice) :
     (s * t).p = s.p * t.p := rfl
 
-
 @[simp] theorem host_one :
     (1 : C.Slice).host = 1 := rfl
 
@@ -42,7 +42,6 @@ variable [C.Tensor] {s' t' u' : C.Slice} {f' g' : C.Arr}
 
 @[simp] theorem p_one :
     (1 : C.Slice).p = 1 := rfl
-
 
 attribute [wt] host_mul mid_mul obj_mul host_one mid_one obj_one
 
@@ -112,10 +111,6 @@ theorem Over.mul (l : Over s t f g) (r : Over s' t' f' g') :
 
 theorem Span.mul (l : Span s t f) (r : Span s' t' f') : Span (s*s') (t*t') (f*f') :=
   (l.over.mul r.over).span
-
-theorem Valid.over_swap (hs : s.Valid) (ht : t.Valid) :
-    Over (s*t) (t*s) (s.host.swap t.host) (s.obj.swap t.obj) :=
-  hs.over_swap_of_valid ht (by wt) (by wt)
 
 theorem SubFlat.mul (l : SubFlat s t u) (r : SubFlat s' t' u') :
     SubFlat (s*s') (t*t') (u*u') :=
@@ -221,20 +216,6 @@ end
 
 end
 
-
-theorem Valid.over_plusMul_of_valid (hs : s.Valid) (ht : t.Valid) (hu : u.Valid)
-    (a : ((s ⊞ t)*u).Valid) (b : (s*u ⊞ t*u).Valid) :
-    Over ((s ⊞ t)*u) (s*u ⊞ t*u)
-      (Ob.plusMul s.host t.host u.host) (Ob.plusMul s.obj t.obj u.obj) ∧
-    (Ob.plusMul s.host t.host u.host).map ((s ⊞ t)*u).hi = (s*u ⊞ t*u).hi := by
-  have e : Ob.plusMul s.host t.host u.host ⊚ ((s ⊞ t)*u).i =
-      (s*u ⊞ t*u).i ⊚ Ob.plusMul s.mid t.mid u.mid :=
-    Ob.plusMul_nat_on hs.i ht.i hu.i
-  constructor
-  · exact ⟨a,b,by wt,by wt,_,by wt,e,Ob.plusMul_nat_on hs.p ht.p hu.p⟩
-  · rw [hi,← Arr.im_comp,e,Arr.Epi.im_comp (by wt) (by wt)]
-    rfl
-
 theorem Valid.over_mulPlus_of_valid (hs : s.Valid) (ht : t.Valid) (hu : u.Valid)
     (a : (u*(s ⊞ t)).Valid) (b : (u*s ⊞ u*t).Valid) :
     Over (u*(s ⊞ t)) (u*s ⊞ u*t)
@@ -247,6 +228,5 @@ theorem Valid.over_mulPlus_of_valid (hs : s.Valid) (ht : t.Valid) (hu : u.Valid)
   · exact ⟨a,b,by wt,by wt,_,by wt,e,Ob.mulPlus_nat_on hs.p ht.p hu.p⟩
   · rw [hi,← Arr.im_comp,e,Arr.Epi.im_comp (by wt) (by wt)]
     rfl
-
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Slice

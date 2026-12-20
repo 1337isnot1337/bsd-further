@@ -27,7 +27,6 @@ variable {f' g' : C.Arr} {s' t' u' : C.Slice}
 @[simp] theorem p_plus (s t : C.Slice) :
     (s ⊞ t).p = s.p ⊞ t.p := rfl
 
-
 theorem whole_plus (X Y : C.Ob) : (X ⊞ Y).whole = X.whole ⊞ Y.whole := by
   apply Slice.ext <;> simp
 
@@ -45,19 +44,11 @@ theorem pull_box (U V : C.Cut) :
   rw [pull,p_plus,hs.p.comap_plus_box ht.p,i_plus,hs.i.map_plus_box ht.i]
   rfl
 
-theorem push_box (U V : C.Cut) :
-    (s ⊞ t).push (s.host.box t.host U V) =
-      s.obj.box t.obj (s.push U) (t.push V) := by
-  rw [push,i_plus,hs.i.comap_plus_box ht.i,p_plus,hs.p.map_plus_box ht.p]
-  rfl
-
-
 theorem lo_plus : (s ⊞ t).lo = s.host.box t.host s.lo t.lo := by
   simpa only [Ob.box_bot_bot,pull_bot] using hs.pull_box ht ⊥ ⊥
 
 theorem hi_plus : (s ⊞ t).hi = s.host.box t.host s.hi t.hi := by
   rw [hi,i_plus,Arr.im_plus,hs.i.tgt,ht.i.tgt]; rfl
-
 
 theorem over_fst : Over (s ⊞ t) s (s.host.fst t.host) (s.obj.fst t.obj) := by
   refine ⟨hs.plus ht, hs, ⟨rfl,rfl⟩, ⟨rfl,rfl⟩, s.mid.fst t.mid, ⟨rfl,rfl⟩, ?_,?_⟩

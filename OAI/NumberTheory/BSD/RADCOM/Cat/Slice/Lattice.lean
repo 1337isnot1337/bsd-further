@@ -58,7 +58,6 @@ theorem Rel.sub {x' y' : C.El} (h : s.Rel x y) (h' : s.Rel x' y') :
   obtain ⟨z', hz', rfl, rfl⟩ := h'
   exact ⟨(z - z'), Cut.sub_mem _ hz hz', map_sub _ _ _, map_sub _ _ _⟩
 
-
 namespace Valid
 
 variable (h : s.Valid)
@@ -142,11 +141,6 @@ theorem push_le_iff (hu : U ≤ s.hi) : s.push U ≤ V ↔ U ≤ s.pull V := by
 theorem push_eq_bot_iff (hu : U ≤ s.hi) : s.push U = ⊥ ↔ U ≤ s.lo := by
   rw [← le_bot_iff, h.push_le_iff hu, pull_bot]
 
-theorem push_le_push_iff (hu : U ≤ s.hi) (hl : s.lo ≤ V) :
-    s.push U ≤ s.push V ↔ U ≤ V := by
-  rw [h.push_le_iff hu, h.pull_push',
-      sup_eq_left.mpr (le_inf hl s.lo_le_hi), le_inf_iff, and_iff_left hu]
-
 theorem rel (z : C.El) : s.Rel (s.i z) (s.p z) :=
   ⟨s.mid.id z, Ob.id_mem _ _, Arr.apply_id h.i.src z, Arr.apply_id h.p.src z⟩
 
@@ -228,7 +222,6 @@ open Slice
 @[simp] theorem p_whole (X : C.Ob) :
     (X.whole).p = X.id := rfl
 
-
 @[simp] theorem valid_whole (X : C.Ob) : X.whole.Valid :=
   ⟨⟨rfl,rfl⟩, ⟨rfl,rfl⟩, X.mono_id, X.epi_id⟩
 
@@ -267,7 +260,6 @@ variable [C.Reg]
 @[simp] theorem p_subSlice (X : C.Ob) (U : C.Cut) :
     (X.subSlice U).p = (X.sub U).id := rfl
 
-
 @[simp] theorem valid_subSlice (X : C.Ob) (U : C.Cut) : (X.subSlice U).Valid :=
   ⟨incl_on X U, ⟨rfl,rfl⟩, mono_incl X U, epi_id (X.sub U)⟩
 
@@ -299,7 +291,6 @@ variable [C.Coker]
 
 @[simp] theorem p_quotSlice (X : C.Ob) (U : C.Cut) :
     (X.quotSlice U).p = X.proj U := rfl
-
 
 @[simp] theorem valid_quotSlice (X : C.Ob) (U : C.Cut) : (X.quotSlice U).Valid :=
   ⟨⟨rfl,rfl⟩, proj_on X U, mono_id X, epi_proj X U⟩

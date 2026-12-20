@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkSelect
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
@@ -174,12 +175,5 @@ def cell (l : F.UPLink) (A B : ∀ i, (C i).Cut) : F.UPLink :=
     (l.cell A B).tgt = l.tgt.cell (l.cut A) (l.cut B) := by
   rw [cell, tgt_quot, (Arr.incl l B).cut_comap]
   rfl
-
-theorem Arr.cls (l : F.UPLink) (A B) :
-    (l.sub B).Arr (l.cell A B) (fun i => (l.src i).cls (A i) (B i))
-      (l.tgt.cls (l.cut A) (l.cut B)) := by
-  have h := Arr.proj (l.sub B) (fun i => ((l.src i).incl (B i)).comap (A i))
-  rw [(Arr.incl l B).cut_comap] at h
-  exact h
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
