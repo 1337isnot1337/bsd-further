@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Cash
@@ -206,12 +207,15 @@ def report (w : World) (e : Unsolved) : MetaM Expr := do
   throwError "lcash failed over {w.K}{if e.timeout then " (split limit)" else ""}. \
     See cash docs for advice, trace.lcash.model for diagnostics"
 
-def proveMeta (goal : Expr) (cfg : Config := {}) (extras : Array Expr := #[])
+/-- Shared proof driver for `lcash` and `mcash`. -/
+def proveWith (label : String) (zeta : Bool) (expand : Nat) (checkProof : Bool)
+    (solver : Theory → World → Parse.State → Input → CoreM (Except Unsolved Expr))
+    (goal : Expr) (extras : Array Expr := #[])
     (useHyps : Bool := true) (toUnfold : NameSet := {})
     (field? : Option Expr := none) : MetaM Expr :=
   withNewMCtxDepth do
-    let r : Reduce := { zeta := cfg.zeta, expand := cfg.expand, «unfold» := toUnfold }
-    unless ← isProp goal do throwError "lcash: expected proposition"
+    let r : Reduce := { zeta, expand, «unfold» := toUnfold }
+    unless ← isProp goal do throwError "{label}: expected proposition"
     let neg := mkApp (mkConst ``Not) goal
     let x := Expr.fvar (← mkFreshFVarId)
     let mut cs ← Input.take r neg x
@@ -234,17 +238,23 @@ def proveMeta (goal : Expr) (cfg : Config := {}) (extras : Array Expr := #[])
     let (s, state) ← (collect b).run {}
     let w : World := ⟨b.toBase, state.atoms⟩
     trace[lcash] "field {b.K}, {w.atoms.size} atoms, {s.facts.size} facts, {s.clauses.size} clauses"
-    match ← run t w s cfg.toParams with
+    match ← solver t w state s with
     | .error e => report w e
     | .ok pf =>
       let pf := Lean.ShareCommon.shareCommon pf
       let pf := mkApp2 (mkConst ``Classical.byContradiction) goal
         (mkLambda `h .default neg (pf.abstract #[x]))
-      if cfg.checkProof then Meta.check pf
-      unless ← processPostponed false do throwError "lcash: unresolved universe constraints"
+      if checkProof then Meta.check pf
+      unless ← processPostponed false do throwError "{label}: unresolved universe constraints"
       let pf ← instantiateMVars pf
-      if ← hasAssignableMVar pf then throwError "lcash: unresolved metavariables"
+      if ← hasAssignableMVar pf then throwError "{label}: unresolved metavariables"
       return pf
+
+def proveMeta (goal : Expr) (cfg : Config := {}) (extras : Array Expr := #[])
+    (useHyps : Bool := true) (toUnfold : NameSet := {})
+    (field? : Option Expr := none) : MetaM Expr :=
+  proveWith "lcash" cfg.zeta cfg.expand cfg.checkProof
+    (fun t w _ s => run t w s cfg.toParams) goal extras useHyps toUnfold field?
 
 open Elab Tactic
 open Lean.Parser.Tactic

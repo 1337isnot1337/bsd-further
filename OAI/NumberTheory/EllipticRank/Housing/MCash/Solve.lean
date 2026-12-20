@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import OAI.NumberTheory.RankCircuits.Cash.L.Front
@@ -81,40 +82,9 @@ where
   model (s : Node) (r : Stub) : Nat :=
     r.allows (signBit (LP.eval s.lp db.vars[r.id]!))
 
--- Adapted from L.runTier
 def search (lo hi : Nat) (start : BaseState) (depth limit : Nat) :
-    Register (Except Cert (BaseState × Unsolved)) := do
-  let mut s := start.root
-  let mut heat := start.heat
-  let mut ls := start.learned
-  let mut stack : Array Node := #[]
-  let mut choices := 0
-  repeat
-    spend 10
-    let (r, t) ← (saturate (← get)).run s
-    trace[lcash.search] "level {t.level} lp {t.lp.facts.size} pivots {t.lp.pivots} trail {t.trail.size}"
-    match r with
-    | .error c =>
-      match ← analyze t c heat with
-      | .error c => return .error { pf := closeLearned ls c.pf }
-      | .ok ((box,lemmaPf), jump, heat') =>
-        trace[lcash.search] "conflict core {box.rs.size}; backtrack to {jump}"
-        s := stack[jump]!
-        stack := stack.take jump
-        pushBox box
-        ls := lemmaPf :: ls
-        heat := heat'
-    | .ok _ =>
-      let cut ← choose (← get) t heat lo hi
-      if cut.isNone || t.level >= depth || choices >= limit then
-        trace[lcash] "paused ({choices} splits, model {cut.isNone})"
-        return .ok (⟨stack[0]?.getD t, heat, ls⟩, ⟨t, cut.isSome⟩)
-      let (i,d) := cut.get!
-      trace[lcash.search] "decision {choices} var {i} := {d}"
-      choices := choices+1
-      stack := stack.push t
-      s ← narrow (← get) {t with level := t.level+1} i d default
-  throwError "internal error"
+    Register (Except Cert (BaseState × Unsolved)) :=
+  runTier start depth limit (fun db s heat => choose db s heat lo hi)
 
 def solve (s : Input) (cfg : Settings) : Register (Except Unsolved Cert) := do
   discard <| (setup ps s).run {}
