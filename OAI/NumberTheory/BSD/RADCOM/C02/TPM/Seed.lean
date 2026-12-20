@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Spine
@@ -7,13 +8,12 @@ import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Basic
 import OAI.NumberTheory.HeckeWeil.T.Width.Basic
 import OAI.NumberTheory.HeckeWeil.T.Core.Fold
 import OAI.NumberTheory.Transcendence.Arith.Place.Padic
-import OAI.NumberTheory.HeckeWeil.T.Cloud.Support
+import OAI.NumberTheory.HeckeWeil.T.Exact.Finite
 
 /-!
 # Arithmetic seed
 
-Use HW.T big arithmetic prices in Euclidean space.
-Extract list arithmetic on the cold price.
+Apply the height obstruction to the finite list of offers.
 -/
 
 noncomputable section
@@ -151,32 +151,37 @@ lemma fiber (w : Place K) :
     · rw [card_map, card_univ, ← Nat.card_eq_fintype_card]
       exact u.card_fiber _
 
-lemma transfer (f : Place K → ℝ)
-    (h : ∃ a : ℝ, 0 ≤ a ∧ HasSum (fun w => w.weight * f w) a)
-    (s : Finset (Flavor K)) (hc : Flavor.cold ∉ s)
-    (ho : ∀ v, v ≠ .cold → v ∉ s → f (place v) ≤ 0) :
-    0 ≤ ∑ v ∈ s, f (place v) := by
-  obtain ⟨a,ha,hs⟩ := h
+lemma transfer {s : Finset (Flavor K)} (hs : Team s) (cap : Flavor K → ℝ)
+    (Bid : Place K → ℝ → Prop)
+    (hb : ∀ v, v ≠ .cold → Bid (place v) (if v ∈ s then cap v else 0))
+    (h : ∀ b : Place K → ℝ, (∀ w ∈ s.image place, Bid w (b w)) →
+      0 ≤ ∑ w ∈ s.image place, w.weight * b w) :
+    0 ≤ ∑ v ∈ s, cap v := by
+  let g (v : Flavor K) := if v ∈ s then cap v else 0
+  have least (w) (hw : w ∈ s.image place) :
+      ∃ b, Bid w b ∧ (w.deg : ℝ) * b ≤ ∑ v ∈ s with place v = w, cap v := by
+    obtain ⟨u, hu, e⟩ := fiber w
+    have ne : u.Nonempty := by
+      obtain ⟨v, hv, rfl⟩ := mem_image.mp hw
+      exact ⟨v, (hu v).mpr ⟨ne_of_mem_of_not_mem hv hs.2, rfl⟩⟩
+    obtain ⟨a, ha, low⟩ := u.exists_min_image g ne
+    obtain ⟨hn, rfl⟩ := (hu a).mp ha
+    refine ⟨g a, hb a hn, ?_⟩
+    rw [← e, ← nsmul_eq_mul, ← sum_const]
+    refine (sum_le_sum low).trans_eq ?_
+    unfold g
+    rw [← sum_filter]
+    congr 1
+    ext v
+    simp only [mem_filter, hu]
+    exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨ne_of_mem_of_not_mem h.1 hs.2, h.2⟩, h.1⟩⟩
+  choose! b hb using least
   have hp : 0 < (Module.finrank ℚ K : ℝ) := by exact_mod_cast Module.finrank_pos
-  have g := hs.mul_left (Module.finrank ℚ K : ℝ)
-  apply (mul_nonneg hp.le ha).trans
-  refine le_of_tendsto g ?_
-  filter_upwards [eventually_ge_atTop (s.image place)] with t ht
-  rw [← sum_fiberwise_of_maps_to (fun v hv => ht (mem_image_of_mem place hv))]
-  refine sum_le_sum fun w _ => ?_
-  obtain ⟨b, hb, e⟩ := fiber w
-  rw [← mul_assoc, Place.weight, mul_div_cancel₀ _ hp.ne', ← e, ← nsmul_eq_mul,
-    ← sum_const, sum_congr (s₁ := b) rfl (g := fun v => f (place v))
-      (fun v hv => by rw [((hb v).mp hv).2])]
-  have hi : {v ∈ s | place v = w} ⊆ b := by
-    intro v hv
-    rw [mem_filter] at hv
-    exact (hb v).mpr ⟨ne_of_mem_of_not_mem hv.1 hc, hv.2⟩
-  rw [← sum_sdiff hi]
-  refine add_le_of_nonpos_left (sum_nonpos fun v hv => ?_)
-  obtain ⟨hv₁,hv₂⟩ := mem_sdiff.mp hv
-  obtain ⟨hne,rfl⟩ := (hb v).mp hv₁
-  exact ho v hne (fun h => hv₂ (mem_filter.mpr ⟨h,rfl⟩))
+  apply (mul_nonneg hp.le (h b (fun w hw => (hb w hw).1))).trans
+  rw [mul_sum, ← sum_fiberwise_of_maps_to (fun v hv => mem_image_of_mem place hv)]
+  refine sum_le_sum fun w hw => ?_
+  rw [← mul_assoc, Place.weight, mul_div_cancel₀ _ hp.ne']
+  exact (hb w hw).2
 
 variable {τ : ℝ} {v : Flavor K}
 
@@ -209,59 +214,40 @@ lemma price_val {F : Type} [Field F] {C : Tariff F}
   · rfl
 
 lemma pad_le (hp : 0 < τ) {w : Place K} (k : Coeff w) (s : Finset E) :
-    width s + (k.tariff hp).c + s.card * (k.tariff hp).c ≤ postage (dist 0) s τ := by
+    (Tariff.cold K).pad s + ((k.tariff hp).c + (k.tariff hp).c) ≤ postage (dist 0) s τ := by
   have hc : (k.tariff hp).c ≤ τ := by
     unfold Tariff.c
     split
     · exact half_le_self hp.le
     · exact hp.le
-  unfold postage
+  unfold postage Tariff.pad
   simp_rw [dist_zero_left]
-  rw [add_mul, add_comm _ (2 * τ), ← add_assoc]
-  exact add_le_add (add_le_add (Width.le_sum s) (by linarith))
-    (mul_le_mul_of_nonneg_left hc (by positivity))
+  rw [Tariff.c_nonarch _ not_false, mul_zero, add_zero, add_zero]
+  nlinarith [Width.le_sum s, mul_nonneg (Nat.cast_nonneg (α := ℝ) s.card) hp.le]
 
 variable (H : ExactPrice E K)
 
 lemma price_offer {s : Finset E} (hs : s.Nonempty)
     {L : Layout E X} (hL : L.supp ⊆ s)
-    {T : X → K} (hT : T ≠ 0)
-    (σ₀ : OAI.NumberTheory.RankCircuits.Arch K) (hp : 0 < τ)
+    {T : X → K} (σ₀ : OAI.NumberTheory.RankCircuits.Arch K) (hp : 0 < τ)
     (hv : v ≠ .cold) (k : Coeff (place v))
-    (P : Price E (k.tariff hp)) (hP : Compatible H k hp P)
     (D : Split T) (b : ℝ)
     (h : ∀ i, D.piece i ≠ 0 →
       H.real L (D.piece i) - H.real L T + τ * v.mass (v.emb σ₀ ∘ D.piece i)
         + postage (dist 0) s τ * Real.log (Nat.card D.I) ≤ b) :
-    P.real L (k.emb ∘ T) ≤ H.real L T + b := by
-  let a := H.real L T + b - postage (dist 0) s τ * Real.log (Nat.card D.I)
-  have hp' (i : D.I) : P.val L (k.emb ∘ D.piece i) ≤ ↑a := by
-    by_cases hi : D.piece i = 0
-    · rw [hi, lift_zero, P.val_eq_bot.mpr rfl]
-      exact bot_le
-    refine (hP.upper L _).trans ((add_le_add (price_val H.toPrice L hi).le
-      (mass_le hp hv k σ₀ hi)).trans ?_)
-    rw [← WithBot.coe_add, WithBot.coe_le_coe]
-    unfold a
-    linarith only [h i hi]
-  have sum : k.emb ∘ T = ∑ i, k.emb ∘ D.piece i := by
-    ext x
-    simp only [Function.comp_apply, Finset.sum_apply]
-    rw [← map_sum, ← Finset.sum_apply, D.total]
-  rw [← WithBot.coe_le_coe, ← price_val P L (lift_ne _ hT), sum]
-  refine ((crude P hs).bound hL _ hp').trans ?_
+    Anchor.Bid H k hp L T b := by
+  refine ⟨s, hs, hL, D.I, inferInstance, D.piece, D.total, fun i => ?_⟩
+  by_cases hi : D.piece i = 0
+  · rw [H.val_eq_bot.mpr hi, WithBot.bot_add]; exact bot_le
+  rw [Tariff.mass]
+  refine (add_le_add (price_val H.toPrice L hi).le (mass_le hp hv k σ₀ hi)).trans ?_
   rw [← WithBot.coe_add, WithBot.coe_le_coe]
-  exact (add_le_add le_rfl (mul_le_mul_of_nonneg_right (pad_le hp k s)
-    (split_log_nonneg D))).trans_eq (sub_add_cancel _ _)
+  linarith only [h i hi, mul_le_mul_of_nonneg_right (pad_le hp k s) (split_log_nonneg D)]
 
-open MeasureTheory
-
-lemma lists_of_thermal (k : (w : Place K) → Coeff w)
-    (h : ∀ t : ℝ, ∀ ht : 0 < t, Nonempty (Thermal H k ht)) :
+lemma lists_of_anchor (k : (w : Place K) → Coeff w) (h : Anchor H) :
     Lists (dist 0) (ice H) := by
   intro X _ s hs L hL T hT hint τ hτ σ₀ u hu cap hc
   let Δ := fun U => H.real L U - H.real L T
-  -- Perturb τ to positive preserving offers.
   have hz : Continuous (postage (dist (0:E)) s) := by unfold postage; fun_prop
   have g : ∀ᶠ t in 𝓝[>] τ, ∀ v ∈ u, Offer T Δ t (postage (dist 0) s t) σ₀ v (cap v) :=
     (eventually_all_finset u).mpr fun v hv =>
@@ -269,33 +255,24 @@ lemma lists_of_thermal (k : (w : Place K) → Coeff w)
         (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id)
   obtain ⟨t,offer,ht'⟩ := (g.and (self_mem_nhdsWithin)).exists
   have hp : 0 < t := hτ.trans_lt ht'
-  obtain ⟨θ⟩ := h t hp
-  let f (w : Place K) :=
-    (∫ P, P.real L ((k w).emb ∘ T) ∂(θ.μ w)) - H.real L T
-  have est (v : Flavor K) (hv : v ≠ .cold) (D : Split T) (b : ℝ)
-      (hb : ∀ i, D.piece i ≠ 0 →
-        Δ (D.piece i) + t * v.mass (v.emb σ₀ ∘ D.piece i) +
-          postage (dist 0) s t * Real.log (Nat.card D.I) ≤ b) :
-      f (place v) ≤ b := by
-    apply sub_le_iff_le_add'.mpr
-    refine (integral_mono_ae (θ.integrable ..) (integrable_const (H.real L T + b))
-      ?_).trans_eq (by simp)
-    filter_upwards [support_ae (θ.μ (place v))] with P hP
-    exact price_offer H hs hL hT σ₀ hp hv _ P (θ.compatible _ P hP) D b hb
-  have ho : ∀ v, v ≠ .cold → v ∉ u → f (place v) ≤ 0 := by
-    intro v hv hi
-    apply est v hv (.triv T)
-    intro i _
-    cases v with
-    | cold => contradiction
-    | arch σ => exact (hi (hu.1 σ)).elim
-    | fin w =>
-      simpa [Split.triv, Δ] using mul_nonpos_of_nonneg_of_nonpos hp.le
-        (Flavor.fin_mass_nonpos w hint)
-  apply (transfer f (θ.arithmetic L hT) u hu.2 ho).trans
-  refine sum_le_sum fun v hv => ?_
-  obtain ⟨D,hD⟩ := offer v hv
-  exact est v (ne_of_mem_of_not_mem hv hu.2) D _ fun i hi => (hD i hi).le
+  refine transfer hu cap (fun w => Anchor.Bid H (k w) hp L T) ?_
+    (h.balance k hp L hT hint (u.image place) ?_)
+  · intro v hv
+    split
+    · rename_i hmem
+      obtain ⟨D, hD⟩ := offer v hmem
+      exact price_offer H hs hL σ₀ hp hv _ D _ fun i hi => (hD i hi).le
+    · rename_i hi
+      apply price_offer H hs hL σ₀ hp hv _ (.triv T)
+      intro i _
+      cases v with
+      | cold => contradiction
+      | arch σ => exact (hi (hu.1 σ)).elim
+      | fin w =>
+        simpa [Split.triv, Δ] using mul_nonpos_of_nonneg_of_nonpos hp.le
+          (Flavor.fin_mass_nonpos w hint)
+  · intro σ
+    exact mem_image.mpr ⟨.arch σ.embedding, hu.1 _, congrArg Place.inf σ.mk_embedding⟩
 
 public theorem done [TargetAPI] : Seed := by
   intro K _ _ _ E _ _ _
@@ -304,8 +281,9 @@ public theorem done [TargetAPI] : Seed := by
       rw [(WithLp.linearEquiv 2 ℝ (E × ℂ)).finrank_eq,
         Module.finrank_prod, Complex.finrank_real_complex]
       omega
-    obtain ⟨H,hH⟩ := TargetAPI.bigArithmeticPrices K _ dim
-    exact ⟨frost H, lists_of_thermal H big hH⟩
+    have : Nontrivial (Duet E ℂ) := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+    obtain ⟨H,hH⟩ := TargetAPI.anchors K (Duet E ℂ)
+    exact ⟨frost H, lists_of_anchor H Coeff.completed hH⟩
   exact h.pull (.inl Charts.euclidean)
 
 end OAI.NumberTheory.BSD.RADCOM.TPM.Seed

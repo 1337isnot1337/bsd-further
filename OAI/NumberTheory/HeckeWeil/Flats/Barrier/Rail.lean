@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Barrier.Sound
 public import OAI.NumberTheory.HeckeWeil.Flats.TripSpec
@@ -55,25 +56,13 @@ lemma supp : (deck k A).supp ⊆ arena k := by
 variable {K : Type} [Field K] {C : Tariff K}
 variable (P : Price (Point k) C)
 
-lemma pad (hc : C.c ≤ 1) : C.pad (arena k) ≤ 4 * k + 2 := by
-  have card : (arena k).card ≤ 2 * k + 1 := by
-    refine (Finset.card_insert_le ..).trans ?_
-    exact add_le_add (Finset.card_image_le.trans (by rw [Finset.card_univ,
-      ← Nat.card_eq_fintype_card, tip_card])) le_rfl
+lemma cold_pad : (Tariff.cold ℚ).pad (arena k) ≤ 2 * k := by
   have w := Width.ball (s := arena k) (R := 1) (by norm_num) (by
     simp only [arena, Finset.mem_insert, Finset.mem_image]
     rintro _ (rfl | ⟨_, _, rfl⟩)
     · simp
     · exact (norm_pole _).le)
-  simp only [Point, finrank_euclideanSpace_fin, mul_one] at w
-  unfold Tariff.pad
-  have card' : ((arena k).card : ℝ) ≤ 2 * k + 1 := by exact_mod_cast card
-  linarith [mul_le_mul_of_nonneg_left hc (by positivity : (0 : ℝ) ≤ (arena k).card)]
-
-lemma join (hc : C.c ≤ 1) {a : ℝ} {T U : (X) → K}
-    (hT : P.val (deck k A) T ≤ bit a) (hU : P.val (deck k A) U ≤ bit a) :
-    P.val (deck k A) (T + U) ≤ bit (a + (4 * k + 2)) :=
-  add_le _ arena_ne supp (pad hc) hT hU
+  simpa [Tariff.pad, Point, finrank_euclideanSpace_fin] using w
 
 include hn
 lemma upper (T : (X) → K) :

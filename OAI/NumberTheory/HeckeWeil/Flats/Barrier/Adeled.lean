@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.T.Cloud.Support
+public import OAI.NumberTheory.HeckeWeil.T.Exact.Finite
 public import OAI.NumberTheory.HeckeWeil.Flats.Barrier.Rail
-public import OAI.NumberTheory.Transcendence.Arith.Place.Padic
+public import OAI.NumberTheory.Transcendence.Arith.Place.Product
 
 /-!
 # Adelic obstruction on integral tensors
@@ -19,12 +20,8 @@ variable {k : ℕ} {H : ExactPrice (Point k) ℚ}
 variable {φ : ∀ v : Place ℚ, OAI.NumberTheory.HeckeWeil.T.Coeff v} {t : ℝ} {ht : 0 < t}
 local notation "C" v:max => OAI.NumberTheory.HeckeWeil.T.Coeff.tariff (φ v) ht
 
-variable {v : Place ℚ} {P : Price (Point k) ((φ v).tariff ht)}
+variable {v : Place ℚ}
 variable {X : Type} [Finite X] {L : Layout (Point k) X} {T : X → ℚ}
-
-lemma cost (h : Compatible H (φ v) ht P) :
-    P.val L ((φ v).emb ∘ T) ≤ H.val L T + (C v).mass ((φ v).emb ∘ T) := by
-  rw [Tariff.mass]; exact h.upper ..
 
 lemma mass {z : ℤ} (h : ∀ x, v.abv (T x) ≤ 2 ^ z) :
     (C v).mass ((φ v).emb ∘ T) ≤ bit (t * z) + ↑((C v).c * Real.log (Nat.card X)) := by
@@ -57,49 +54,45 @@ lemma mass_inf (hv : v.IsInf) {d : ℕ} (hd : Nat.card X = 2 ^ (2 * d)) {z : ℤ
     WithBot.coe_le_coe, Nat.cast_mul, Nat.cast_ofNat]
   exact le_of_eq (by ring)
 
-lemma integral_fin (hv : ¬v.IsInf) (h : Compatible H (φ v) ht P)
-    (hi : ∀ x, ∃ n : ℤ, T x = n) :
-    P.val L ((φ v).emb ∘ T) ≤ H.val L T := by
-  have hm x : v.abv (T x) ≤ 2 ^ (0 : ℤ) := by
-    obtain ⟨n, e⟩ := hi x
-    rw [e, zpow_zero]
-    exact (IsNonarchimedean.apply_intCast_le_one (by simp) (map_one v.abv)
-      (map_neg_eq_map v.abv) (v.isNonarchimedean hv))
-  refine (cost h).trans (add_le_of_nonpos_right ?_)
-  simpa [bit_zero] using mass_fin (φ := φ) (ht := ht) hv hm
 
-variable (D : Thermal H φ ht)
-include D
+local notation "∞₀" => (Place.inf default : Place ℚ)
 
-lemma exists_good (v : Place ℚ) : ∃ P, Compatible H (φ v) ht P :=
-  let ⟨P, h⟩ := Filter.nonempty_of_mem (support_ae (D.μ v))
-  ⟨P, D.compatible v P h⟩
-
-lemma integral_inf (hi : ∀ x, ∃ n : ℤ, T x = n) {a : ℝ}
-    (h : ∀ v : Place ℚ, v.IsInf → ∀ P, Compatible H (φ v) ht P →
-      P.val L ((φ v).emb ∘ T) ≤ bit a) :
+lemma integral_inf (h : Anchor H) (hi : ∀ x, IsIntegral ℤ (T x)) {a : ℝ}
+    (hb : Anchor.Bid H (φ ∞₀) ht L T (a * Real.log 2 - H.real L T)) :
     H.val L T ≤ bit a := by
-  by_contra! bad
-  have ne := mt H.val_eq_bot.mpr (ne_bot_of_gt bad)
-  have he : ↑(H.real L T) = H.val L T := H.rules.coe_real L ne
-  rw [← he, bit, WithBot.coe_lt_coe] at bad
-  obtain ⟨_, nn, s⟩ := D.arithmetic L ne
-  let f (v) := ∫ P, P.real L ((φ v).emb ∘ T) ∂(D.μ v)
-  have le (v) (b : ℝ) (hb : ∀ P, Compatible H (φ v) ht P →
-      P.val L ((φ v).emb ∘ T) ≤ ↑b) : f v ≤ b := by
-    have nz : (φ v).emb ∘ T ≠ 0 := by
-      intro e; apply ne; ext x; apply (φ v).emb.injective; simpa using congrFun e x
-    refine (integral_mono_ae (D.integrable v L _) (integrable_const b) ?_).trans (by simp)
-    filter_upwards [support_ae (D.μ v)] with P hP
-    apply WithBot.coe_le_coe.mp
-    exact (P.rules.coe_real L nz).le.trans (hb P (D.compatible v P hP))
-  have lt (v : Place ℚ) (hv : v.IsInf) : v.weight * (f v - H.real L T) < 0 :=
-    mul_neg_of_pos_of_neg v.weight_pos (sub_neg.mpr ((le v _ (h v hv)).trans_lt bad))
-  apply (hasSum_lt _ (lt (.inf (Classical.ofNonempty)) rfl) s hasSum_zero).not_ge nn
-  intro v
-  by_cases hv : v.IsInf
-  · exact (lt v hv).le
-  · exact mul_nonpos_of_nonneg_of_nonpos v.weight_pos.le (sub_nonpos.mpr
-      (le v _ fun _ hp => (integral_fin hv hp hi).trans he.ge))
+  by_cases ne : T = 0
+  · exact (H.val_eq_bot.mpr ne).le.trans bot_le
+  have eq : ↑(H.real L T) = H.val L T := H.rules.coe_real L ne
+  rw [← eq, bit, WithBot.coe_le_coe]
+  have k := h.balance φ ht L ne hi {∞₀}
+    (fun σ => by simp [Subsingleton.elim σ default]) (fun _ => a * Real.log 2 - H.real L T)
+    (fun w hw => by rw [Finset.mem_singleton.mp hw]; exact hb)
+  simpa using k
+
+lemma two_places (h : Anchor H) (hi : ∀ x, IsIntegral ℤ (T x)) (hv : ¬v.IsInf) {a b : ℝ}
+    (hm : (C ∞₀).mass ((φ ∞₀).emb ∘ T) ≤ bit b)
+    (hb : Anchor.Bid H (φ v) ht L T (a * Real.log 2 - H.real L T)) :
+    H.val L T ≤ bit (a + b) := by
+  by_cases ne : T = 0
+  · exact (H.val_eq_bot.mpr ne).le.trans bot_le
+  have eq : ↑(H.real L T) = H.val L T := H.rules.coe_real L ne
+  have hne : v ≠ ∞₀ := fun e => hv (e.symm ▸ (show (∞₀).IsInf from rfl))
+  let c (w : Place ℚ) := if w = v then a * Real.log 2 - H.real L T else b * Real.log 2
+  have k := h.balance φ ht L ne hi {v, ∞₀}
+    (fun σ => by simp [Subsingleton.elim σ default]) c (by
+      intro w hw
+      rcases Finset.mem_insert.mp hw with rfl | hw
+      · simpa [c] using hb
+      rw [Finset.mem_singleton.mp hw]
+      let s := insert (0 : Point k) L.finite_supp.toFinset
+      refine ⟨s, Finset.insert_nonempty .., fun x hx =>
+        Finset.mem_insert_of_mem (L.finite_supp.mem_toFinset.mpr hx), Unit, inferInstance,
+        fun _ => T, by simp, fun _ => ?_⟩
+      simp only [c, ite_eq_right (Ne.symm hne), Nat.card_eq_fintype_card, Fintype.card_unit,
+        Nat.cast_one, Real.log_one, mul_zero, sub_zero, WithBot.coe_add, eq]
+      exact add_le_add le_rfl hm)
+  rw [← eq, bit, WithBot.coe_le_coe, add_mul]
+  simp [c, hne, Ne.symm hne] at k
+  linarith
 
 end OAI.NumberTheory.HeckeWeil.Flats.Barrier

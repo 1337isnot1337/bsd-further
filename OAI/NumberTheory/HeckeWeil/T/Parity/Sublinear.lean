@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Parity.Tilt
 public import OAI.NumberTheory.HeckeWeil.T.Core
@@ -57,17 +58,6 @@ lemma height_ghz [Nonempty X] {s : Finset E} (hs : s.Nonempty) :
   change (H.book.ghz s X).unbotD 0 = _
   rw [H.rules.ghz_eq hs, (H.split hs).rate H.rules]
   simp
-
-lemma height_sublinear [NumberField K] (ha : Anchor H) (V : View I X) (T : X → K) :
-    Sublinear (fun x => H.heightReal (V.map x) T) where
-  add x y := by
-    simp only [heightReal, H.rules.vval_map]
-    exact ha.subadd _ _ x y
-  smul n x := by
-    rcases n.eq_zero_or_pos with rfl | hn
-    · simp [H.height_zero]
-    rw [← H.hom_height _ _ (by positivity), View.map_map]
-    congr 2; ext; simp [Nat.cast_smul_eq_nsmul]
 
 end ExactPrice
 
@@ -139,35 +129,12 @@ lemma rotation (x : ∀ i, J i → E) (z : I → E) (i : I) :
   rw [← WithBot.coe_sum]
   rfl
 
-variable [NumberField K]
-
-/-- Readout lower bound by price at summed positions. -/
-lemma readout (ha : Anchor H) (x : ∀ i, J i → E) :
-    H.heightReal ((tags I B).map (fun i => ∑ j, x i j)) 1 ≤
-      H.heightReal (wired r x) 1 := by
-  refine sublinear_groups (f := fun y => H.heightReal (wired r y) 1) ?_
-    (H.height_sublinear ha (tags I B) 1) (rotation H r) x
-  let g (x : ∀ i, J i → E) (a : Sigma J) := x a.1 a.2
-  have k := H.height_sublinear ha (wires r) 1
-  exact ⟨fun x y => k.add (g x) (g y), fun n x => k.smul n (g x)⟩
-
 omit [Finite B] [Nonempty B] [Finite Z] [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 lemma wired_sep (x : ∀ i, J i → E) : (wired r x).Separates := by
   obtain ⟨i⟩ := ‹Nonempty I›
   intro b c h
   exact (r i).injective (funext fun j => (rel_wired ..).mp (h _) i j rfl)
-
-lemma wired_bound (ha : Anchor H) [DecidableEq E] (z : I → E)
-    (x : ∀ i, J i → E) (m : ℕ) (v : E) (hx : ∀ i, ∑ j, x i j = m • z i + v) :
-    ↑(m * (width (Finset.univ.image z) * Real.log (Nat.card B))) ≤
-      H.book.vval (wired r x) 1 := by
-  have : Nonempty Z := (r Classical.ofNonempty).nonempty
-  rw [← H.coe_heightReal (wired_sep r x) one_ne_zero, WithBot.coe_le_coe]
-  refine le_trans ?_ (readout H r ha x)
-  rw [show (fun i => ∑ j, x i j) = (· + v) ∘ (m • z) by ext; exact hx _,
-    ← View.map_map, H.transl_height, (H.height_sublinear ha (tags I B) 1).smul m z,
-    tags_map, H.height_ghz (Finset.univ_nonempty.image _)]
 
 end Parity
 

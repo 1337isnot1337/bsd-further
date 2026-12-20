@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Extract.Rules
 
@@ -75,27 +76,6 @@ theorem ultra (e : K →+* F) (C : Tariff F) (hc : ¬C.arch)
       (div_nonneg (C.abv.nonneg _) pos.le)) ?_
     rw [div_mul_cancel₀ _ pos.ne']
     exact C.le_F D y
-
-variable [NumberField K] {v : Place K} (k : Coeff v) {t : ℝ} (ht : 0 < t)
-local notation "C" => k.tariff ht
-
-lemma descend [Fintype I] (hd : v.IsInf → DenseRange k.emb)
-    (T : X → K) (U : I → X → K) (a : I → k.F) {r : WithBot ℝ}
-    (h : (C).mass (k.emb ∘ T - ∑ i, a i • (k.emb ∘ U i)) < r) :
-    ∃ b : I → K, (C).mass (k.emb ∘ (T - ∑ i, b i • U i)) < r := by
-  let f (a : I → k.F) := (C).mass (k.emb ∘ T - ∑ i, a i • (k.emb ∘ U i))
-  suffices ∃ b : I → K, f (k.emb ∘ b) < r by
-    obtain ⟨b, hb⟩ := this
-    exact ⟨b, by rw [show k.emb ∘ (T - ∑ i, b i • U i) =
-      k.emb ∘ T - ∑ i, (k.emb ∘ b) i • (k.emb ∘ U i) by ext; simp]; exact hb⟩
-  by_cases hv : v.IsInf
-  · by_contra! bad
-    have hf : Continuous f := (Tariff.continuous_mass (k.continuous_scalar ht)).comp (by fun_prop)
-    have g := DenseRange.piMap (fun _ : I => hd hv)
-    exact h.not_ge (g.induction_on (p := fun b => r ≤ f b) a
-      (isClosed_le continuous_const hf) bad)
-  · obtain ⟨b, hb⟩ := ultra k.emb C hv a Finset.univ T U
-    exact ⟨b, hb.trans_lt h⟩
 
 end Descent
 

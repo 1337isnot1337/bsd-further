@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Paid
 public import OAI.NumberTheory.HeckeWeil.T.Core
@@ -76,15 +77,6 @@ lemma sum_le {I : Type} [Fintype I] {L : Layout (Point k) X} {s : Finset (Point 
   refine add_le_add le_rfl ?_
   rw [bit, WithBot.coe_le_coe, mul_assoc]
   exact mul_le_mul_of_nonneg_left clog hf.nonneg
-
-lemma add_le {L : Layout (Point k) X} {s : Finset (Point k)}
-    (hs : s.Nonempty) (hL : L.supp ⊆ s)
-    {w} (hw : C.pad s ≤ w) {T U : X → K} {a}
-    (h : P.val L T ≤ bit a) (j : P.val L U ≤ bit a) :
-    P.val L (T + U) ≤ bit (a + w) := by
-  have H := sum_le P hs hL hw (fun b : Bool => if b then T else U) (a := a)
-    (by intro; split <;> assumption)
-  simpa [Nat.card_eq_fintype_card, show Nat.clog 2 2 = 1 by decide] using H
 
 lemma width_ball {s : Finset (Point k)} {p : Point k} {r : ℝ} (hr : 0 ≤ r)
     (h : ∀ q ∈ s, dist q p ≤ r) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Parity.Grid
 
@@ -116,24 +117,6 @@ lemma probe_push : View.push writeCode 1 = (probe : Board I n → K) := by
     exact h ⟨⟨b, by rw [parity, eq]; exact g.property⟩, Subtype.ext eq⟩
 
 end
-
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K] [NumberField K]
-
-lemma exact_probe [Nonempty I] [DecidableEq E] {H : ExactPrice E K} (ha : Anchor H)
-    (x : I → E) (n : ℕ) :
-    Nat.card (Cell I (n + 1)) * (width (Finset.univ.image x) * Real.log 2) ≤
-      H.real (test x n) probe := by
-  let y (i : I) (o : Free n i) := x i + loc x o.val
-  have h := wired_bound H free ha x y _ _ (sum_free x)
-  rw [show (Nat.card Bit : ℝ) = 2 by simp [Bit, Nat.card_eq_fintype_card, ZMod.card]] at h
-  rw [← WithBot.coe_le_coe, ← Price.book_real, H.rules.coe_real _ probe_ne]
-  rw [← H.rules.vval_view, ← probe_push, ← H.rules.vval_comap]
-  refine h.trans (H.rules.vmono (by simp [Tariff.cold]) ?_ 1)
-  intro a b c hr
-  refine (rel_wired ..).mpr fun i o hi => ?_
-  change (raw x n).rel a (repeatBit b.val) (repeatBit c.val) at hr
-  exact (rel_raw ..).mp hr o.val i hi
 
 end Parity
 

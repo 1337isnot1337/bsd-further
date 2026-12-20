@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Spine
@@ -23,7 +24,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.TPM
 open OAI.NumberTheory.RankCircuits
 open OAI.NumberTheory.RankCircuits.Config (Flavor)
 open OAI.NumberTheory.Transcendence.Tensor
-open OAI.NumberTheory.HeckeWeil.T hiding Fair
+open OAI.NumberTheory.HeckeWeil.T
 open Filter
 open OAI.NumberTheory.ExtendedRiemannHypothesis (soft scaleBot)
 open scoped Classical OAI.NumberTheory.ExtendedRiemannHypothesis

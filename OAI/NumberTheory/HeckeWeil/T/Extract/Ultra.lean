@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Marginal
-public import OAI.NumberTheory.HeckeWeil.T.Extract.Fair
+public import OAI.NumberTheory.HeckeWeil.T.Extract.Minor
 
 /-!
 # Extending nonarchimedean local operations by marginal type

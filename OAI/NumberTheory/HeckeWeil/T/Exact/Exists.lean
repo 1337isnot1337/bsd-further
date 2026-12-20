@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Exact.Anchor
 public import OAI.NumberTheory.HeckeWeil.T.Exact.Convert
@@ -58,11 +59,8 @@ theorem anchor_exists [Nontrivial E] (seed : ∃ p : TensorPrice.Price ℚ E, p.
   have := TensorPrice.Laws.hwAssembled
   obtain ⟨p, hd, hp, fence⟩ := exists_fence K seed
   have l : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  refine ⟨Convert.exactPrice p hd hp, ?_, ?_⟩
-  · intro I X _ L T f g
-    simp_rw [Convert.real]
-    rw [← add_mul]
-    exact mul_le_mul_of_nonneg_right (Convert.subadd p hd hp _ _ (Raw.of L T).obj) l.le
+  refine ⟨Convert.exactPrice p hd hp, ?_⟩
+  constructor
   intro k t ht X _ L T ne hi s hs b δ pos h
   let := Fintype.ofFinite X
   let : Ports K := ⟨s, hs⟩

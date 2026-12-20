@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.HeckeWeil.T.Exact.Anchor
 public import OAI.NumberTheory.HeckeWeil.T.FeeAPI
 public import OAI.NumberTheory.HeckeWeil.T.GetsAPI
 public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
@@ -9,9 +10,11 @@ public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
 
 namespace OAI.NumberTheory.HeckeWeil.T
 
-/-- Arithmetic prices with extended coefficients. -/
+/-- Exact prices with the height obstruction. -/
 class TargetAPI : Prop where
-  bigArithmeticPrices : BigArithmeticPrices
+  anchors : ∀ (K : Type) [Field K] [NumberField K] (E : Type)
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E],
+    ∃ H : ExactPrice E K, Anchor H
 
 /-- Translation invariance follows pointwise from the nonarchimedean score rule. -/
 theorem StripAPI.of_scores [Price.ScoreRules] : StripAPI := by

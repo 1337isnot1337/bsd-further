@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.T.Core.Compact
+public import OAI.NumberTheory.HeckeWeil.T.Core.Direct
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 
 /-!
 # Power seminorm continuity
@@ -129,14 +130,5 @@ lemma continuous_of_sum_rule {f : (X → K) → WithBot ℝ}
       ext; simp [Finset.sum_apply, e, Pi.single_apply]
     exact (congrArg f h1).symm.le.trans
       ((hf _).trans (OAI.NumberTheory.ExtendedRiemannHypothesis.soft_mono hw fun x => hs ..))
-
-lemma Price.continuous_tensor {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] (P : Price E C) (hc : Continuous C.scalar) (L : Layout E X) :
-    Continuous (P.val L) := by
-  have hv : L.supp ⊆ insert (0 : E) L.finite_supp.toFinset :=
-    fun x hx => Or.inr (L.finite_supp.mem_toFinset.mpr hx)
-  have h := P.fold (Finset.insert_nonempty 0 L.finite_supp.toFinset)
-  exact continuous_of_sum_rule hc h.nonneg
-    (fun _ => h.bound (by rw [Finset.coe_insert]; exact hv) _) fun a T => (P.val_smul ..).le
 
 end OAI.NumberTheory.HeckeWeil.T

@@ -139,35 +139,6 @@ variable {C : Tariff K} {X Y : Type} [Finite X] [Finite Y]
 def real (P : Price E C) (L : Layout E X) (T : X → K) : ℝ :=
   (P.val L T).unbotD 0
 
-set_option linter.dupNamespace false in -- Coord.T in OAI.NumberTheory.HeckeWeil.T
-/-- Index for price queries. -/
-structure Coord (E K : Type) where
-  X : Type
-  [fin : Finite X]
-  L : Layout E X
-  T : X → K
-
-attribute [instance] Coord.fin
-
-/-- Vector of all (real, unbot-ed) quotes. -/
-def coords (P : Price E C) (x : Coord E K) : ℝ :=
-  P.real x.L x.T
-
-/-- Pointwise convergence. -/
-instance : TopologicalSpace (Price E C) :=
-  .induced coords inferInstance
-
-instance : MeasurableSpace (Price E C) := borel _
-
-instance : BorelSpace (Price E C) := ⟨rfl⟩
-
-/-- Uniform cost, including spectators (other legs subject to the identity). -/
-def Cost (P : Price E C) (L : Layout E X) (M : Layout E Y)
-    (A : Matrix Y X K) (a : WithBot ℝ) : Prop :=
-  ∀ {Z : Type} [Finite Z] (N : Layout E Z) (T : X × Z → K),
-    P.val (M.prod N) (fun i => mv A (fun x => T (x, i.2)) i.1) ≤
-      P.val (L.prod N) T + a
-
 end Price
 
 variable [NumberField K]
@@ -192,69 +163,11 @@ def Coeff.tariff {v : Place K} (k : Coeff v) {t : ℝ} (ht : 0 < t) : Tariff k.F
   lam := t
   pos := ht
 
-/-- Compatibility of an individual thermal price with the given exact price and coefficient
-field. -/
-structure Compatible (H : ExactPrice E K) {v : Place K}
-    (k : Coeff v) {t : ℝ} (ht : 0 < t) (P : Price E (k.tariff ht)) : Prop where
-  continuous {X : Type} [Finite X] (L : Layout E X) :
-    Continuous (fun T => expBot (P.val L T))
-  upper {X : Type} [Finite X] (L : Layout E X) (T : X → K) :
-    P.val L (k.emb ∘ T) ≤
-      H.val L T + (k.tariff ht).charge ((k.tariff ht).F (k.emb ∘ T))
-  inherit_cost {X Y : Type} [Finite X] [Finite Y]
-      {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} {a : WithBot ℝ} :
-    H.Cost L M A a → P.Cost L M (A.map k.emb)
-      (a + (k.tariff ht).charge ((k.tariff ht).op (A.map k.emb)))
-
-/-- A simultaneous family of thermal laws at fixed λ. -/
-structure Thermal (H : ExactPrice E K) (k : ∀ v : Place K, Coeff v)
-    {t : ℝ} (ht : 0 < t) where
-  μ (v : Place K) : Measure (Price E ((k v).tariff ht))
-  prob (v : Place K) : IsProbabilityMeasure (μ v)
-  radon (v : Place K) : (μ v).Regular
-  compatible (v : Place K) : ∀ P ∈ (μ v).support, Compatible H (k v) ht P
-  /-- Translation invariance of the law. -/
-  stationary (v : Place K) (e : E) :
-    ∃ τ : Price E ((k v).tariff ht) → Price E ((k v).tariff ht),
-      Continuous τ ∧ (μ v).map τ = μ v ∧
-      (∀ P {X : Type} [Finite X] (L : Layout E X) (T),
-        (τ P).val L T = P.val (L.map (· + e)) T)
-  integrable (v : Place K) {X : Type} [Finite X] (L : Layout E X) (T : X → (k v).F) :
-    Integrable (fun P => P.real L T) (μ v)
-  arithmetic {X : Type} [Finite X] (L : Layout E X) {T : X → K} (hT : T ≠ 0) :
-    ∃ s : ℝ, 0 ≤ s ∧ HasSum (fun v : Place K =>
-      v.weight * ((∫ P, P.real L ((k v).emb ∘ T) ∂(μ v)) - H.real L T)) s
-
-attribute [instance] Thermal.prob Thermal.radon
-
-/-- Use the complex embedding at infinity and an algebraic closure of the completion at finite places. -/
-def big : (v : Place K) → Coeff v
-  | .inf v => {
-    F := ℂ
-    emb := v.embedding
-    isom := v.norm_embedding_eq
-    ultra := fun h => False.elim (h rfl) }
-  | .fin v =>
-    let F := AlgebraicClosure v.place.Completion
-    letI : NontriviallyNormedField F :=
-      spectralNorm.nontriviallyNormedField v.place.Completion F
-    letI : NormedAlgebra v.place.Completion F := spectralNorm.normedAlgebra _ _
-    { F := F
-      emb := (algebraMap v.place.Completion F).comp (algebraMap K _)
-      isom := by intro x; rw [RingHom.comp_apply, norm_algebraMap', Place.norm_algebraMap]
-      ultra := by
-        intro _
-        apply IsUltrametricDist.isUltrametricDist_of_isNonarchimedean_norm
-        exact isNonarchimedean_spectralNorm (K := v.place.Completion) (L := F) }
-
-/-- Extended coefficient field (for `big`). -/
-abbrev Kv (v : Place K) := (big v).F
-
-/-- Extended target with local algebraic closures. -/
-def BigArithmeticPrices : Prop :=
-  ∀ (K : Type) [Field K] [NumberField K] [NumberField.IsTotallyComplex K]
-    (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    (_ : 2 ≤ Module.finrank ℝ E),
-    ∃ H : ExactPrice E K, ∀ (t : ℝ) (ht : 0 < t), Nonempty (Thermal H big ht)
+/-- Coefficients in the completion of each place. -/
+def Coeff.completed (v : Place K) : Coeff v where
+  F := v.Completion
+  emb := algebraMap K _
+  isom := v.norm_algebraMap
+  ultra := v.isUltrametricDist
 
 end OAI.NumberTheory.HeckeWeil.T

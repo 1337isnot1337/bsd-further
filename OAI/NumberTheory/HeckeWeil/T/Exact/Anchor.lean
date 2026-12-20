@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Norm.Mass
 
@@ -16,14 +17,9 @@ open scoped Classical
 variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [Field K] [NumberField K]
 
-/-- What we'll need of our exact price: subadditivity in placement and
-the height obstruction. The latter: if, given an integral tensor, its
-powers are approximated on finitely many places (including archimedean)
-by tensors saving a fixed positive price per copy, the approximation
-errors can't have negative log-height rate. -/
+/-- If arbitrarily large tensor powers have approximations with a fixed price saving
+per copy, the errors have nonnegative logarithmic height rate. -/
 structure Anchor (H : ExactPrice E K) : Prop where
-  subadd {I X : Type} [Finite X] (L : Layout I X) (T : X → K) (f g : I → E) :
-    H.real (L.map (f + g)) T ≤ H.real (L.map f) T + H.real (L.map g) T
   height (k : ∀ v : Place K, Coeff v) {t : ℝ} (ht : 0 < t)
     {X : Type} [Finite X] (L : Layout E X) {T : X → K}
     (nz : T ≠ 0) (hi : ∀ x, IsIntegral ℤ (T x))

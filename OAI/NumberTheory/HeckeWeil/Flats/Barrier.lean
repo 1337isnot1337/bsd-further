@@ -1,15 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Barrier.Obstruction
 public import OAI.NumberTheory.HeckeWeil.Flats.Goal
 public import OAI.NumberTheory.HeckeWeil.T.Exact.Exists
-public import OAI.NumberTheory.HeckeWeil.T.Parity.Correction
 
 /-!
 # Closing barrier for the flats induction
 
-This gives the obstruction input on the price side of the ROB
-self-simulation contradiction. It uses our proof of arithmetic pricing
-(up through T.Parity.Correction) on ℚ in the induction dimension.
+The obstruction uses only the height inequality over ℚ.
 -/
 
 @[expose] public noncomputable section
@@ -19,12 +17,6 @@ namespace OAI.NumberTheory.HeckeWeil.Flats.Barrier
 open OAI.NumberTheory.Transcendence Arith OAI.NumberTheory.HeckeWeil.T
 open Filter
 open scoped Classical
-
-private def loc (v : Place ℚ) : T.Coeff v where
-  F := v.Completion
-  emb := algebraMap ℚ _
-  isom := v.norm_algebraMap
-  ultra := v.isUltrametricDist
 
 private lemma save {k n E d m s : ℕ} (h : E ≤ n + d) (pos : 0 < E)
     (l : E * (2 * k * d + 3 * (4 * k + 2)) + (m + k * n) ≤ E * s) :
@@ -48,10 +40,11 @@ theorem no_trip (c : Scale) (flat : Euc.Flat c.k) : ¬c.Trip := by
   obtain ⟨H, h⟩ := anchor_exists (E := Point c.k) (K := ℚ) flat
   have pos : 0 < c.E := by oom
   have ht : 0 < (c.E : ℝ)⁻¹ := by positivity
-  obtain ⟨D⟩ := h.thermal loc ht (fun v _ => v.denseRange_algebraMap)
   rintro ⟨n, le, hE, A, _, hn, f, hnear, hf, ha⟩
-  apply obstruction hn D f hnear hf ha
+  apply obstruction hn h T.Coeff.completed ht f hnear hf ha
   · exact inv_le_one_of_one_le₀ (by exact_mod_cast pos)
+  · rw [inv_mul_eq_div, div_le_one (by positivity)]
+    exact_mod_cast le
   · exact save hE pos (by oom)
   · exact acc pos (by oom)
 
