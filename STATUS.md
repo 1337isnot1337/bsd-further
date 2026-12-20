@@ -116,6 +116,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Repair the remaining shadowing call, 921a8fd7 | 13,805 | 1,885,575 | 72,111,332 | 203,393 (9.74%) |
 | Main, 6a68c721 | 13,753 | 1,845,329 | 70,551,750 | 243,639 (11.66%) |
 | Main, f2d793bd | 13,753 | 1,845,206 | 70,549,044 | 243,762 (11.67%) |
+| Main, 6268d0a2 | 13,753 | 1,845,034 | 70,546,247 | 243,934 (11.68%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
