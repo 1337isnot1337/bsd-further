@@ -5,7 +5,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Norm.Op
 public import OAI.NumberTheory.Transcendence.TensorRate.Basic
 public import OAI.NumberTheory.HeckeWeil.T.Width.Basic
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
-import OAI.NumberTheory.Transcendence.TensorRate.FullWidth
+public import OAI.NumberTheory.RankCircuits.QPrice.Direct
 import OAI.NumberTheory.Transcendence.TensorRate.FlatLaw
 import OAI.NumberTheory.Transcendence.Schanuel.Cube.Geodesic
 
@@ -18,7 +18,7 @@ import OAI.NumberTheory.Transcendence.Schanuel.Cube.Geodesic
 namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
-open OAI.NumberTheory.ExtendedRiemannHypothesis (soft logBot expBot scaleBot)
+open OAI.NumberTheory.ExtendedRiemannHypothesis (logBot scaleBot)
 open scoped Classical
 
 namespace Convert
@@ -102,26 +102,47 @@ lemma move (hd : p.d = dist) (L : Layout E Y) (a b : E) (T) :
     fun _ _ _ h => ⟨⟨h.2, h.1.2⟩, h.2, h.1.1⟩
   simpa [wire] using Layout.res_pull_contract (tmul T (wire X K)) hf (M.pure_const (1 : K))
 
-lemma soft_eq {I : Type} [Fintype I] {w : ℝ} (hw : 0 ≤ w) (y : WithBot ℝ) (x : I → WithBot ℝ)
-    (h : SoftEq w (expBot y) (fun i => expBot (x i))) : y = soft w x := by
-  rcases hw.eq_or_lt with rfl | hw
-  · rw [SoftEq, ite_eq_right (lt_irrefl _)] at h
-    rw [OAI.NumberTheory.ExtendedRiemannHypothesis.soft_zero]
-    apply eq_of_forall_ge_iff
-    intro z
-    rw [← OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_le_expBot, h]
-    simp only [OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_nonneg, OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_le_expBot, true_and, Finset.sup_le_iff,
-      Finset.mem_univ, forall_true_left]
-  · rw [SoftEq, ite_eq_left hw] at h
-    apply OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_injective (inv_ne_zero hw.ne')
-    apply OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_injective
-    have e (a : WithBot ℝ) : expBot (scaleBot w⁻¹ a) = expBot a ^ w⁻¹ := by
-      cases a with
-      | bot => exact (Real.zero_rpow (by positivity)).symm
-      | coe a =>
-        change Real.exp (w⁻¹ * a) = (Real.exp a) ^ w⁻¹
-        rw [← Real.exp_mul, mul_comm]
-    simpa only [OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_soft hw.ne', e] using h
+open OAI.NumberTheory.RankCircuits in
+def quote : QPrice E (Tariff.cold K).abv true 1 where
+  val := v p
+  val_eq_bot := bot p
+  val_tmul := prod p
+  val_smul := smul p
+  mono_kernel := by
+    intro X Y _ _ L M T U f hf _ h
+    rw [funext h]
+    exact res p (Layout.res_kernel T hf)
+  binary s hs := by
+    have := hs.to_subtype
+    let g : s → E := Subtype.val
+    refine ⟨p.width g * Real.log 2, ?_⟩
+    intro X _ L hL t u
+    by_cases h : t + u = 0
+    · rw [(bot p).mpr h]
+      exact bot_le
+    let x : Fin 2 → X → K := ![t,u]
+    have e : ∑ i, x i = t + u := Fin.sum_univ_two x
+    obtain ⟨i,hi,b⟩ := p.sum_hit L x g (fun a ha => ⟨⟨a,hL ha⟩,rfl⟩)
+      (Raw.obj_ne.mpr (by rwa [e]))
+    rw [e,bits_two,mul_one] at b
+    have m : v p L (x i) ≤ max (v p L t) (v p L u) := by
+      fin_cases i
+      · exact le_max_left ..
+      · exact le_max_right ..
+    refine le_trans ?_ (add_le_add m (le_refl _))
+    rw [v_eq p h, v_eq p (Raw.obj_ne.mp hi), ← WithBot.coe_add, WithBot.coe_le_coe, ← add_mul]
+    exact mul_le_mul_of_nonneg_right b (Real.log_nonneg (by norm_num))
+
+omit [NormedAddCommGroup E] in
+lemma quote_width {s : Finset E} (hs : s.Nonempty) :
+    (quote p).width s = p.width (Subtype.val : s → E) := by
+  have := hs.to_subtype
+  let g : s → E := Subtype.val
+  have h : shared s Bool K ≠ 0 := Raw.obj_ne.mp (Raw.label_ne K g Bool)
+  change (v p (Layout.shared g Bool) (shared s Bool K)).unbotD 0 / Real.log 2 = _
+  rw [v_eq p h, WithBot.unbotD_coe, mul_div_cancel_right₀ _ (Real.log_pos (by norm_num)).ne']
+  change p (Raw.label K g Bool).obj = _
+  rw [p.label, bits_bool, mul_one]
 
 variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NumberField K] [Laws]
 
@@ -147,12 +168,8 @@ def price (hd : p.d = dist) : Price E (Tariff.cold K) where
   move := move p hd
   direct := by
     intro X I _ _ s L T hs hL hT
-    have := hs.to_subtype
-    rw [show (Tariff.cold K).c = 0 by simp, add_zero, ← flat p hd hs]
-    apply soft_eq (p.nonneg _)
-    simp_rw [v, OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_logBot (p.nonneg_ρ _)]
-    exact Full.direct _ _ _ _ (fun x hx => ⟨⟨x, hL hx⟩, rfl⟩)
-      fun i _ _ _ _ hx hy e => hT _ i.2 _ _ _ _ e hx hy
+    rw [show (Tariff.cold K).c = 0 by simp, add_zero, ← flat p hd hs, ← quote_width p hs]
+    exact (quote p).direct hs hL hT
 
 omit [FiniteDimensional ℝ E] in
 lemma subadd (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p)

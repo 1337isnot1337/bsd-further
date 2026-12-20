@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.Transcendence.TensorRate.Width
 public import OAI.NumberTheory.Transcendence.TensorRate.PriceLaws
-import OAI.NumberTheory.Transcendence.TensorRate.Spectrum
+import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 import OAI.NumberTheory.Transcendence.TensorRate.Triangle
 import OAI.NumberTheory.Transcendence.TensorRate.LabelCopyBound
 import OAI.NumberTheory.Transcendence.TensorRate.FlatDiagonal
@@ -32,6 +32,14 @@ variable {K S I E : Type} [Field K]
     p.width h ≤ (1 - t) * p.width f + t * p.width g
 
 namespace WidthConvex
+
+/-- Expanding shared labels in coordinates. -/
+lemma shared_expansion (I X : Type) [Finite I] [Nonempty I] [Fintype X] [DecidableEq (I → X)] :
+    shared I X K = ∑ x, (fun y => if y = (fun _ => x) then 1 else 0) := by
+  let := Fintype.ofFinite I
+  let := Fintype.ofFinite (I → X)
+  funext y
+  simpa using Layout.sum_shared_mul (fun z => if y = z then (1 : K) else 0)
 
 /-- Evaluate via a map f (fixed through the application of flatDiagonalLaw). -/
 def wid (p : LabelPrice K S) (f : E → S) (s : Finset E) : ℝ :=

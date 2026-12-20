@@ -31,10 +31,4 @@ abbrev stamp {J I : Type} [Finite X] [Fintype J] [Finite I]
   Raw.of (L.prod (Layout.shared b J)) (∑ j,
     tmul (t j) (fun y => if y = fun _ => j then 1 else 0))
 
-/-- Soft max law for a function on tensors, expressed in exponential
-coordinates (e.g., ρ = exp(price) if using nats). Scale 0 includes empty max = 0. -/
-def SoftEq {J : Type} [Fintype J] (w y : ℝ) (x : J → ℝ) : Prop :=
-  if 0 < w then y ^ w⁻¹ = ∑ j, x j ^ w⁻¹
-  else ∀ b : ℝ, y ≤ b ↔ 0 ≤ b ∧ ∀ j, x j ≤ b
-
 end OAI.NumberTheory.Transcendence.TensorRate
