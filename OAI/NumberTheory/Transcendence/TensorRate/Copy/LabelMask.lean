@@ -205,45 +205,4 @@ lemma account [Infinite K] (a : A → S) (b : B → S)
 
 end
 
-lemma masks (K : Type) [Field K] [Infinite K]
-    (a : A → S) (b : B → S) [Nonempty A] {ε : ℝ} (hε : 0 < ε) :
-    ∃ c : ℝ, ∀ (J : Type) [Fintype J] [Nonempty J], ∃ P : Table A B J → Prop,
-      (∀ r g u, P ((fun _ => r),g,u) ↔ (∀ j, g j = r) ∧ ∀ i i', u i = u i') ∧
-      SeparableMask K (sites a b J) P ((1+ε)*bits J + c) := by
-  obtain ⟨o⟩ := ‹Nonempty A›
-  obtain ⟨k,hk⟩ := exists_nat_gt (4/ε)
-  have pos : 0 < (k:ℝ) := lt_trans (by positivity) hk
-  let C := (k+1)*(Fintype.card A * 4 + Fintype.card B * 2)
-  let l := Real.logb 2 (2*C+1)
-  refine ⟨(k+2)*l + (k+4), fun J _ _ => ?_⟩
-  let h := ⌈bits J / k⌉₊
-  obtain ⟨e⟩ : Nonempty (J ↪ (Fin k → Fin (2^h))) := by
-    refine Function.Embedding.nonempty_of_card_le ?_
-    have hk' : bits J ≤ ((h*k : ℕ) : ℝ) := by
-      rw [Nat.cast_mul]
-      exact (div_le_iff₀ pos).mp (Nat.le_ceil _)
-    rw [bits_le_iff,Real.rpow_natCast] at hk'
-    rw [Fintype.card_fun,Fintype.card_fin,Fintype.card_fin, ← pow_mul]
-    exact_mod_cast hk'
-  let v : J ↪ (Fin k → ℤ) :=
-    ⟨fun x d => (e x d).val, fun x y hxy =>
-      e.injective <| funext fun d => Fin.ext (Int.ofNat_inj.mp (congrFun hxy d))⟩
-  refine ⟨_,check o v,?_⟩
-  have hv : ∀ j d, |v j d| ≤ 2^h := by
-    intro j d
-    change |((e j d).val:ℤ)| ≤ _
-    rw [abs_of_nonneg (by positivity)]
-    exact_mod_cast (e j d).isLt.le
-  apply (account o v a b h hv).mono
-  change (k+2)*l + _ ≤ _
-  calc
-    _ ≤ (k+2)*l + (k+4)*(bits J / k + 1) := by
-      gcongr
-      exact (Nat.ceil_lt_add_one (div_nonneg (bits_nonneg J) pos.le)).le
-    _ ≤ _ := by
-      have hlin : (k+4:ℝ) / k ≤ 1+ε :=
-        (div_le_iff₀ pos).mpr (by linarith only [(div_lt_iff₀ hε).mp hk])
-      simp only [div_eq_mul_inv] at hlin ⊢
-      linarith only [mul_le_mul_of_nonneg_right hlin (bits_nonneg J)]
-
 end OAI.NumberTheory.Transcendence.TensorRate.Copy.LabelMask
