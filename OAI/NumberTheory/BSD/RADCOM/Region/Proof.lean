@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 import OAI.NumberTheory.BSD.RADCOM.Region.SplitProof
@@ -68,21 +69,6 @@ theorem hasDerivAt_capacity {ι : Type} {I C W : HMat ι} (h : I.IsCost C)
   exact (ContinuousLinearMap.mul ℝ ℝ (factor I C Y)).hasFDerivAt.comp_hasDerivAt t
     (hd'.hmat_detP ((pos_iff' h hy hs).mp hp))
 
-theorem hasDerivAt_tinv {ι : Type} {I C W : HMat ι} (h : I.IsCost C)
-    {f : ℝ → HMat ι} {t : ℝ}
-    (hp : 0 < I.capacity C (f t)) (hd : HasDerivAt f W t) :
-    HasDerivAt (fun x => I.tinv C (f x))
-      (-(W.pull (I.tinv C (f t)).mat)) t := by
-  obtain ⟨Y, hy, hs⟩ := getT h
-  have hd' : HasDerivAt (fun x => (f x).pull Y) (W.pull Y) t :=
-    (pullL Y).hasFDerivAt.comp_hasDerivAt t hd
-  rw [tinv_tframe h hp hy hs, mat_push, pull_mul, pull_mul, pull_adj, ← neg_push]
-  apply ((pushL Y).hasFDerivAt.comp_hasDerivAt t
-    (hd'.hmat_inv (((pos_iff' h hy hs).mp hp).isUnit))).congr_of_eventuallyEq
-  filter_upwards [hd.continuousAt.eventually
-    ((continuous_capacity h).continuousAt.eventually (lt_mem_nhds hp))] with x hx
-  exact tinv_tframe h hx hy hs
-
 theorem capacity_pos_add_ref {ι : Type} {I C : HMat ι} (h : I.IsCost C) (W : HMat ι) :
     ∀ᶠ t : ℝ in atTop, 0 < I.capacity C (W + t • I) := by
   have ht : Tendsto (fun t : ℝ => t⁻¹ • W + I) atTop (𝓝 I) := by
@@ -121,95 +107,52 @@ end OAI.NumberTheory.BSD.RADCOM.HMat.RegionProof
 namespace OAI.NumberTheory.BSD.RADCOM.HMat
 
 public theorem regionTheory : RegionTheory where
-  exists_frame := @RegionProof.exists_frame
-  exists_frame_in := @RegionProof.exists_frame_in
-  exists_tframe := @RegionProof.exists_tframe
   exists_tframe_in := @RegionProof.exists_tframe_in
-  isTFrame_zero := @RegionProof.isTFrame_zero
-  hcat_frame := @RegionProof.hcat_frame
-  exists_separator_in := @RegionProof.exists_separator_in
-  exists_separated_tframe := @RegionProof.exists_separated_tframe
-  exists_separated_tframe_in := @RegionProof.exists_separated_tframe_in
-  sum_tframe := @RegionProof.sum_tframe
-  tframe_span := @RegionProof.tframe_span
-  tle_iff := @RegionProof.tle_iff
-  teq_iff := @RegionProof.teq_iff
-  strict_iff_quad := @RegionProof.strict_iff_quad
-  strict_iff_posDef := @RegionProof.strict_iff_posDef
   tstrict_iff_quad := @RegionProof.tstrict_iff_quad
   tstrict_iff_posDef := @RegionProof.tstrict_iff_posDef
-  tstrict_mono := @RegionProof.tstrict_mono
-  tstrict_mono_cost := @RegionProof.tstrict_mono_cost
   eventually_le_padding := @RegionProof.eventually_le_padding
   relDelta_nonneg := @RegionProof.relDelta_nonneg
   relDelta_self := @RegionProof.relDelta_self
   relDelta_pos := @RegionProof.relDelta_pos
-  relDelta_frame := @RegionProof.relDelta_frame
-  relDelta_frame_supported := @RegionProof.relDelta_frame_supported
   tendsto_capacity := @RegionProof.tendsto_capacity
   capacity_zero_cost := @RegionProof.capacity_zero_cost
-  capacity_frame := @RegionProof.capacity_frame
-  capacity_frame_supported := @RegionProof.capacity_frame_supported
   capacity_tframe := @RegionProof.capacity_tframe
-  capacity_tframe_supported := @RegionProof.capacity_tframe_supported
   capacity_nonneg := @RegionProof.capacity_nonneg
   capacity_pos := @RegionProof.capacity_pos
   capacity_pos_of_tstrict := @RegionProof.capacity_pos_of_tstrict
   capacity_self_pos := @RegionProof.capacity_self_pos
-  capacity_eq_zero := @RegionProof.capacity_eq_zero
-  capacity_eq_zero_of_quad := @RegionProof.capacity_eq_zero_of_quad
-  capacity_tcompress := @RegionProof.capacity_tcompress
   capacity_mono := @RegionProof.capacity_mono
   capacity_mono_tle := @RegionProof.capacity_mono_tle
   capacity_congr := @RegionProof.capacity_congr
   capacity_smul := @RegionProof.capacity_smul
-  capacity_smul_cost := @RegionProof.capacity_smul_cost
   capacity_change_ref := @RegionProof.capacity_change_ref
-  capacity_change_cost := @RegionProof.capacity_change_cost
   capacity_pull := @RegionProof.capacity_pull
-  tinv_tframe := @RegionProof.tinv_tframe
-  pull_tinv_tframe := @RegionProof.pull_tinv_tframe
   tinv_nonneg := @RegionProof.tinv_nonneg
   tinv_mul := @RegionProof.tinv_mul
   tinv_mul_apply := @RegionProof.tinv_mul_apply
-  tinv_equation := @RegionProof.tinv_equation
   tinv_quad_pos := @RegionProof.tinv_quad_pos
   tinv_resolvent := @RegionProof.tinv_resolvent
   tinv_antitone := @RegionProof.tinv_antitone
-  pull_tinv_pull := @RegionProof.pull_tinv_pull
   continuous_capacity := @RegionProof.continuous_capacity
   lipschitz_capacity := @RegionProof.lipschitz_capacity
   capacity_growth := @RegionProof.capacity_growth
   continuousAt_tinv := @RegionProof.continuousAt_tinv
   hasDerivAt_capacity := @RegionProof.hasDerivAt_capacity
-  hasDerivAt_tinv := @RegionProof.hasDerivAt_tinv
   capacity_pos_add_ref := @RegionProof.capacity_pos_add_ref
   exists_rat_padding := @RegionProof.exists_rat_padding
   capacity_sum := @RegionProof.capacity_sum
-  tstrict_sum := @RegionProof.tstrict_sum
   capacity_schur := @RegionProof.capacity_schur
-  tstrict_schur := @RegionProof.tstrict_schur
-  pull_tinv_schur := @RegionProof.pull_tinv_schur
-  pull_tinv_sum := @RegionProof.pull_tinv_sum
   tinv_sum_orthogonal := @RegionProof.tinv_sum_orthogonal
   capacity_point := @RegionProof.capacity_point
   tinv_point := @RegionProof.tinv_point
   teq_point := @RegionProof.teq_point
   exists_curve_col := @RegionProof.exists_curve_col
-  exists_curve_col_in := @RegionProof.exists_curve_col_in
-  tframe_curve := @RegionProof.tframe_curve
   capacity_curve := @RegionProof.capacity_curve
   capacity_curve_supported := @RegionProof.capacity_curve_supported
-  tinv_curve := @RegionProof.tinv_curve
   pull_tinv_curve := @RegionProof.pull_tinv_curve
   tle_curve := @RegionProof.tle_curve
-  quad_pos_curve := @RegionProof.quad_pos_curve
-  tendsto_capacity_add_cost := @RegionProof.tendsto_capacity_add_cost
   capacity_add_smul_cost := @RegionProof.capacity_add_smul_cost
-  capacity_pos_add_cost := @RegionProof.capacity_pos_add_cost
-  capacity_pos_mono_cost := @RegionProof.capacity_pos_mono_cost
   capacity_critical := @RegionProof.capacity_critical
-  capacity_completion := @RegionProof.capacity_completion
   isCost_tcompress := @RegionProof.isCost_tcompress
   rank_tcompress := @RegionProof.rank_tcompress
   capacity_ray_const := @RegionProof.capacity_ray_const
@@ -221,8 +164,6 @@ public theorem regionTheory : RegionTheory where
   capacity_ray_cut := @RegionProof.capacity_ray_cut
   capacity_curve_ray_cost := @RegionProof.capacity_curve_ray_cost
   relDelta_diagId := @RegionProof.relDelta_diagId
-  strict_diagId := @RegionProof.strict_diagId
   relDelta_one := @RegionProof.relDelta_one
-  strict_one := @RegionProof.strict_one
 
 end OAI.NumberTheory.BSD.RADCOM.HMat

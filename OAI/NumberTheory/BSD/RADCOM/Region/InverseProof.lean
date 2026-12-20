@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Region.CapacityProof
 
@@ -72,14 +73,6 @@ theorem adj_tproj_mul {B : QMat ι η} (hb : B.ColLE I.mat)
   rw [QMat.adj_mul, QMat.adj_mul I.mat, adj_mat] at e
   rw [← QMat.mul_assoc, e, QMat.mul_assoc]
 
-theorem tinv_equation {ι : Type} {I C W : HMat ι} (h : I.IsCost C)
-    (hw : W.mat.RowLE I.mat) (hp : 0 < I.capacity C W)
-    {κ η : Type} {B : QMat ι η} (hb : B.ColLE I.mat)
-    {X : QMat ι κ} (ht : C.mat * X = 0) :
-    X.adj * W.mat * (I.tinv C W).mat * B = X.adj * B := by
-  obtain ⟨hs, hs'⟩ := col_tproj_mul h X
-  rw [← adj_tproj_mul (rowLE_iff_colLE.mp hw) ht, mul_tinv_apply h hp hs hs', adj_tproj_mul hb ht]
-
 theorem tinv_tframe {ι : Type} {I C W : HMat ι} (h : I.IsCost C)
     (hp : 0 < I.capacity C W)
     {κ : Type} [Finite κ] {Y : QMat ι κ} (hy : I.IsTFrame C Y)
@@ -110,16 +103,6 @@ theorem pull_tinv_tframe {ι : Type} {I C W : HMat ι} (h : I.IsCost C)
     {η : Type} {B : QMat ι η} (hb : B.ColLE I.mat) :
     (I.tinv C W).pull B = (W.pull Y)⁻¹.pull (Y.adj * B) :=
   mat_injective (sandwich h hw hp hy hb hb)
-
-theorem pull_tinv_pull {ι : Type} {I C W : HMat ι} (h : I.IsCost C)
-    (hw : W.mat.RowLE I.mat) (hp : 0 < I.capacity C W)
-    {κ : Type} {X : QMat ι κ} (hx : (I.pull X).mat.rank = I.mat.rank)
-    {η : Type} {B : QMat ι η} (hb : B.ColLE I.mat) :
-    ((I.pull X).tinv (C.pull X) (W.pull X)).pull (X.adj * B) = (I.tinv C W).pull B := by
-  obtain ⟨Y, hy, hs⟩ := getT (h.pull X)
-  rw [tinv_tframe (h.pull X) (by rwa [capacity_pull h hw hx]) hy hs,
-    pull_tinv_tframe h hw hp (tframe_pull h hx hy) hb, pull_mul W,
-    ← pull_adj, ← pull_mul, QMat.adj_mul, QMat.mul_assoc]
 
 theorem tinv_resolvent {ι : Type} {I C W Z : HMat ι} (h : I.IsCost C)
     (hp : 0 < I.capacity C W) (hq : 0 < I.capacity C Z) :
@@ -249,14 +232,6 @@ theorem inv_col {x : QCol ι} (hw : (W.pull x).PosDef) :
   rw [pull_col, posDef_scalar] at hw
   rw [pull_col, inv_scalar_of_ne_zero hw.ne']
 
-theorem tinv_curve {ι : Type} {I C W : HMat ι} (h : I.IsCost C)
-    (r : C.mat.rank + 1 = I.mat.rank)
-    (hp : 0 < I.capacity C W)
-    {x : QCol ι} (hx : C.mat * x = 0) (hi : 0 < I.quad x) (hs : x.ColLE I.mat) :
-    I.tinv C W = (W.quad x)⁻¹ • x.cov := by
-  have hf := tframe_curve h r hx hi
-  rw [tinv_tframe h hp hf hs, inv_col ((pos_iff' h hf hs).mp hp), scalar_push]
-
 theorem pull_tinv_curve {ι : Type} {I C W : HMat ι} (h : I.IsCost C)
     (r : C.mat.rank + 1 = I.mat.rank)
     (hw : W.mat.RowLE I.mat) (hp : 0 < I.capacity C W)
@@ -272,16 +247,5 @@ theorem tle_curve {ι : Type} {I C W Z : HMat ι} (h : I.IsCost C)
     {x : QCol ι} (hx : C.mat * x = 0) (hi : 0 < I.quad x) :
     C.TLe W Z ↔ W.quad x ≤ Z.quad x := by
   rw [tle_iff h hw hz (tframe_curve h r hx hi), pull_col, pull_col, scalar_le]
-
-theorem quad_pos_curve {ι : Type} {I C D : HMat ι} (h : I.IsCost C)
-    (r : C.mat.rank + 1 = I.mat.rank)
-    (k : I.IsCost D)
-    (hn : ¬D.mat.RowLE C.mat)
-    {x : QCol ι} (hx : C.mat * x = 0) (hi : 0 < I.quad x) :
-    0 < D.quad x := by
-  by_contra! hle
-  have ht : C.TLe D 0 := (tle_curve h r k.rowLE (QMat.zero_rowLE _) hx hi).mpr (by simpa)
-  refine hn (QMat.rowLE_iff_kernel.mpr fun y hy => (quad_eq_zero k.nonneg).mp ?_)
-  exact le_antisymm ((ht hy).trans_eq (zero_quad y)) (quad_nonneg k.nonneg y)
 
 end OAI.NumberTheory.BSD.RADCOM.HMat.RegionProof
