@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ValCone
@@ -14,7 +15,7 @@ The diagonal argument: represented values in the limit are complete. Even pairs
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
-open OAI.NumberTheory.HeckeWeil.AR Filter
+open OAI.NumberTheory.HeckeWeil.AR Filter OAI.NumberTheory.Transcendence.Schanuel.CAT
 open scoped Topology
 
 variable {ι : Type*} {U : Ultrafilter ι}
@@ -36,22 +37,11 @@ lemma cauchy_rep_diagonal {x : ℕ → M} {xs : ℕ → ∀ i, L i} {P : ℕ →
     (hx : CauchySeq x) (hxs : ∀ n, R (xs n) (x n)) (hP : ∀ n, ∀ᶠ i in U, P n i) :
     ∃ (k : ι → ℕ), Tendsto k U atTop ∧ (∀ᶠ i in U, P (k i) i) ∧
       ∃ y, R (fun i => xs (k i) i) y ∧ Tendsto x atTop (𝓝 y) := by
-  obtain ⟨ε, -, hε, hε'⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
-  obtain ⟨k, hk, h⟩ := FreeUl.diagonal (U := U) (P := fun n i =>
-    P n i ∧ good i (xs n i) ∧ ∀ j ∈ Finset.Iic n,
-      d i (xs j i) (xs n i) < dist (x j) (x n) + ε n) fun n =>
-        (hP n).and <| (hsrc (hxs n)).and <| (Finset.eventually_all _).mpr fun j _ =>
-          (hdist (hxs j) (hxs n)).eventually_lt_const (lt_add_of_pos_right _ (hε n))
-  obtain ⟨y, hy⟩ := hex (xs := fun i => xs (k i) i) (h.mono fun i hi => hi.2.1)
-  refine ⟨k, hk, h.mono (fun _ hi => hi.1), y, hy, Metric.tendsto_nhds.mpr fun e he => ?_⟩
-  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hx (e / 2) (half_pos he)
-  filter_upwards [eventually_ge_atTop N] with j hj
-  refine lt_of_le_of_lt ?_ (half_lt_self he)
-  rw [← sub_zero (dist ..)]
-  refine le_of_tendsto ((hdist (hxs j) hy).sub (hε'.comp hk)) ?_
-  filter_upwards [hk.eventually (eventually_ge_atTop j), h] with i hi h'
-  exact (sub_le_iff_le_add.mpr (h'.2.2 j (Finset.mem_Iic.mpr hi)).le).trans
-    (hN _ hj _ (hj.trans hi)).le
+  obtain ⟨k, hk, h, ha⟩ := UL.cauchy_representatives (UL.Free.exists_tendsto (U := U)) hx
+    (fun j k => hdist (hxs j) (hxs k)) (fun n => (hP n).and (hsrc (hxs n)))
+  obtain ⟨y, hy⟩ := hex (xs := fun i => xs (k i) i) (h.mono fun _ hi => hi.2)
+  exact ⟨k, hk, h.mono (fun _ hi => hi.1), y, hy,
+    UL.tendsto_of_representative_approx (fun j => hdist (hxs j) hy) ha⟩
 
 lemma isComplete_represented : IsComplete {x | ∃ xs, R xs x} := by
   rw [← completeSpace_coe_iff_isComplete]
