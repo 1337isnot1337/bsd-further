@@ -13,8 +13,9 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 
 Both counts start at the solution and include every local module it imports, directly or indirectly. They include comments and blank lines. Mathlib and the test suite are outside both counts.
 
-## Two examples
+## Shorter arguments
 
+* [Euclidean distances](OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Square.lean). The old proof built a plane before starting induction on dimension. The [induction step](OAI/NumberTheory/HeckeWeil/Flats/Induction.lean) works in dimension one. A pigeonhole argument gives a segment of positive length, and limits of rescaled segments give a line. Starting there removes 77 modules.
 * [Euler factors](OAI/NumberTheory/BSD/AtlasEuler.lean). The modular form already supplies the local polynomials. Comparing coefficients at prime powers and using multiplicativity gives the full L-series identity.
 * [Prime densities](OAI/NumberTheory/BSD/RADCOM/ST/ChebotProof.lean). The modularity argument counts primes for certain cyclic subgroups. Adding a cyclotomic coordinate modulo a power of two leaves at most one uncontrolled lift in each fiber. The fibers grow without bound, so that exception disappears from the density estimate.
 

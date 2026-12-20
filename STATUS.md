@@ -75,7 +75,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The complex and nonarchimedean coefficient estimates now share a finite Fourier argument. Lean checked the common theorem and both specializations with warnings treated as errors. The checks reported only the three standard axioms. The two complete caller files have yet to be replayed.
 * The box construction needs only positive dimension. Lowering the induction threshold lets the proof take a line as its base case. This revision still obtains the line by restricting a plane. Lean checked the induction and restriction with the actual price definitions and a simplified model of the scale hypotheses.
 * The only law used for these volume estimates is a point mass. Evaluation at that price eliminates the bounded-function and continuity arguments. Lean checked the interfaces and selected volume identities. Several inequality checks used the underlying price bounds as hypotheses.
-* A pigeonhole argument gives an edge of positive length. Rescaling segments through its endpoints and taking a limit gives the real line. Induction now gives all finite dimensions without constructing a plane separately. This supersedes the lattice argument in c436bbb0. Lean checked the new line proof and the price laws and reported only the three standard axioms. The induction test used simplified scale hypotheses. The full assembly remains unchecked.
+* A pigeonhole argument gives an edge of positive length. Rescaling segments through its endpoints and taking a limit gives the real line. Induction now gives all finite dimensions without constructing a plane separately. This supersedes the lattice argument in c436bbb0. Lean checked the new line proof and the price laws and reported only the three standard axioms. The check in [Line.lean](checks/Line.lean) makes the wire geometry input explicit. A separate induction test used simplified scale hypotheses. The full assembly remains unchecked.
 
 ## Reproduction
 
@@ -93,6 +93,8 @@ lake build OAI.NumberTheory.RankCircuits.Analytic.HW
 lake env lean checks/RankBound.lean
 lake build OAI.NumberTheory.ExtendedRiemannHypothesis.SpectralPrice.TensorPrice
 lake env lean checks/Rates.lean
+lake build OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Square
+lake env lean -DautoImplicit=false checks/Line.lean
 lake build OAI.NumberTheory.RankCircuits.XL.EC.Lamp OAI.NumberTheory.RankCircuits.XL.EC.Cusp OAI.NumberTheory.RankCircuits.XL.EC.Shoal
 lake env lean -DautoImplicit=false checks/Arithmetic.lean
 lake env lean -DautoImplicit=false checks/Identities.lean
