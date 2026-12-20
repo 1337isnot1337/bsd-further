@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Tensor
@@ -65,37 +66,35 @@ theorem Spot.pos (p : Spot S) {x : Obj ℚ S} (h : x ≠ 0) : 0 < p.q x :=
 
 variable {p : Spot S} {f : S → T}
 
-/-- Suggested upper bounds for an extension. -/
+/-- A target tensor and a compatible price ceiling on each of its powers. -/
 structure Offers (p : Spot S) (f : S → T) where
-  cheap : Obj ℚ T → ℝ → Prop
-  pos {x a} : cheap x a → 0 < a
-  mul {x y a b} : cheap x a → cheap y b → cheap (x*y) (a*b)
-  old {x} : x ≠ 0 → cheap (Obj.map f x) (p.q x)
-  sound {x a y} : cheap x a → x.Res (Obj.map f y) → p.q y ≤ a
+  w : Obj ℚ T
+  d : ℝ
+  pos : 0 < d
+  sound : ∀ (k : ℕ) x y, (Obj.map f x * w^k).Res (Obj.map f y) → p.q y ≤ p.q x * d^k
 
 namespace Offers
 variable (o : Offers p f) {x y z : Obj ℚ T} {a b : ℝ}
 
-lemma one : o.cheap 1 1 := by simpa using o.old (x := 1) one_ne_zero
-
 /-- An upper bound on how much we can make with catalysts. -/
 def Top (x : Obj ℚ T) (a : ℝ) : Prop :=
-  ∀ {z b w}, o.cheap z b → (x*z).Res (Obj.map f w) → p.q w ≤ a*b
+  ∀ {k : ℕ} {z y}, z ≠ 0 → (x * (Obj.map f z * o.w^k)).Res (Obj.map f y) →
+    p.q y ≤ a * (p.q z * o.d^k)
 
 lemma top_nonneg (h : o.Top x a) : 0 ≤ a := by
-  simpa [p.zero] using h (w := 0) o.one (by rw [map_zero]; exact .zero _)
+  simpa [p.zero] using h (k := 0) (z := 1) (y := 0) one_ne_zero (by rw [map_zero]; exact .zero _)
 
-lemma top_one : o.Top 1 1 := fun h r => by
+lemma top_one : o.Top 1 1 := fun _ r => by
   rw [one_mul] at r ⊢
-  exact o.sound h r
+  exact o.sound _ _ _ r
 
 lemma top_res (h : x.Res y) (g : o.Top x a) : o.Top y a :=
   fun c r => g c ((h.mul (.refl _)).trans r)
 
 lemma top_split (h : Split x y z) (hy : o.Top y a) (hz : o.Top z b) :
     o.Top x (p.K * a + p.K * b) := by
-  intro w c t hc r
-  obtain ⟨_,_,g,ry,rz⟩ := (h.mul w).thru f r
+  intro k w t hc r
+  obtain ⟨_,_,g,ry,rz⟩ := (h.mul _).thru f r
   rw [add_mul, mul_assoc, mul_assoc]
   exact (p.triangle g).trans (add_le_add (mul_le_mul_of_nonneg_left (hy hc ry) p.hp.le)
     (mul_le_mul_of_nonneg_left (hz hc rz) p.hp.le))
@@ -139,34 +138,37 @@ lemma g_le (h : o.Top x a) : o.g x ≤ a :=
 lemma g_top (x) : o.Top x (o.g x) := by
   obtain ⟨a,h⟩ := o.bounded x
   have ha : o.Top x a := by rw [← mul_one x, ← mul_one a]; exact h o.top_one
-  intro _ _ _ c r
-  apply (div_le_iff₀ (o.pos c)).mp
-  exact le_csInf ⟨a,ha⟩ (fun _ hb => (div_le_iff₀ (o.pos c)).mpr (hb c r))
+  intro k z y c r
+  have hp := mul_pos (p.pos c) (pow_pos o.pos k)
+  apply (div_le_iff₀ hp).mp
+  exact le_csInf ⟨a,ha⟩ (fun _ hb => (div_le_iff₀ hp).mpr (hb c r))
 
 lemma g_one : o.g 1 = 1 := by
   refine le_antisymm (o.g_le o.top_one) ?_
-  simpa using o.g_top 1 (w := 1) o.one (by rw [map_one, mul_one])
+  simpa using o.g_top 1 (k := 0) (z := 1) (y := 1) one_ne_zero
+    (by rw [pow_zero, mul_one, one_mul])
 
 lemma g_zero : o.g 0 ≤ 0 := by
   apply o.g_le
-  intro z b w _ r
+  intro k z w _ r
   have : Obj.map f w = 0 := of_not_not fun h => (r.ne h) (zero_mul _)
   rw [Obj.map_eq_zero] at this
   rw [this,p.zero,zero_mul]
 
-lemma g_cheap (c : o.cheap x a) (t) : o.g (x*t) ≤ a * o.g t := by
+lemma g_cheap {x : Obj ℚ S} (hx : x ≠ 0) (k : ℕ) (t) :
+    o.g (Obj.map f x * o.w^k * t) ≤ p.q x * o.d^k * o.g t := by
   apply o.g_le
-  intro z b w bz r
-  rw [mul_comm x, mul_assoc] at r
-  rw [mul_comm a, mul_assoc]
-  exact o.g_top t (o.mul c bz) r
+  intro l z y hz r
+  rw [mul_comm _ t, mul_assoc, mul_mul_mul_comm (Obj.map f x), ← map_mul, ← pow_add] at r
+  rw [mul_comm _ (o.g t), mul_assoc, mul_mul_mul_comm (p.q x), ← map_mul, ← pow_add]
+  exact o.g_top t (mul_ne_zero hx hz) r
 
 lemma g_old {x : Obj ℚ S} (hx : x ≠ 0) (t) :
     p.q x * o.g t ≤ o.g (Obj.map f x * t) := by
   rw [mul_comm, ← le_div_iff₀ (p.pos hx)]
   apply o.g_le
-  intro z b w c r
-  have g := o.g_top (Obj.map f x * t) (w := x*w) c
+  intro k z w c r
+  have g := o.g_top (Obj.map f x * t) (y := x*w) (k := k) c
     (by rw [map_mul, mul_assoc]; exact (.mul (.refl _) r))
   rw [map_mul] at g
   rw [div_mul_eq_mul_div, le_div_iff₀ (p.pos hx), mul_comm (p.q w)]
@@ -175,23 +177,23 @@ lemma g_old {x : Obj ℚ S} (hx : x ≠ 0) (t) :
 open Envelope
 
 theorem extend : ∃ r : Spot T,
-    (∀ x, r.q (Obj.map f x) = p.q x) ∧ ∀ x a, o.cheap x a → r.q x ≤ a := by
+    (∀ x, r.q (Obj.map f x) = p.q x) ∧ r.q o.w ≤ o.d := by
   have gn x := o.top_nonneg (o.g_top x)
   obtain ⟨q,hq,-⟩ := OrbitCone.extract gn o.g_one (fun x =>
     (o.bounded x).imp (fun _ h t => o.g_le (h (o.g_top t)))) 1
   have zero : q 0 = 0 := by
     refine le_antisymm (hq.bound (map_one q) ?_) (hq.nonneg gn _)
     simp only [zero_mul]; exact fun _ => o.g_zero
-  have cheap x a (c : o.cheap x a) : q x ≤ a :=
-    hq.bound (map_one q) (o.g_cheap c)
+  have cheap x (h : x ≠ 0) (k : ℕ) : q (Obj.map f x * o.w^k) ≤ p.q x * o.d^k :=
+    hq.bound (map_one q) (o.g_cheap h k)
   have old x : q (Obj.map f x) = p.q x := by
     by_cases h : x = 0
     · simp [h,p.zero,zero]
-    refine le_antisymm (cheap _ _ (o.old h)) ?_
+    refine le_antisymm (by simpa using cheap x h 0) ?_
     rw [← one_mul (q _), ← mul_one (p.q _)]
     nth_rw 1 [← map_one q]
     exact hq.coeff_le (by simp only [one_mul]; exact o.g_old h)
-  refine ⟨⟨q,hq.nonneg gn,zero,?_,p.K,p.hp,?_⟩,old,cheap⟩
+  refine ⟨⟨q,hq.nonneg gn,zero,?_,p.K,p.hp,?_⟩,old,by simpa using cheap 1 one_ne_zero 1⟩
   · intro x y r
     exact hq.le fun _ => o.g_le (o.top_res (r.mul (.refl _)) (o.g_top _))
   · intro x y z s
