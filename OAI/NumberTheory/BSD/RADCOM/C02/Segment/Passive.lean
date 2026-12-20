@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Active
 
@@ -29,7 +30,7 @@ lemma Face.join {α : Type*} [Finite α] {x : H.Pt i} {B : H.Shapes i}
       simpa only [iSup_insert, sup_left_comm (B _), sup_idem] using (hd a).sup ih
   simpa using h Set.univ
 
-private def tweak (d : Slots) (a b : d) : d.GLQ where
+def tweak (d : Slots) (a b : d) : d.GLQ where
   toFun x c := if c = a then x c + x b else x c
   map_add' x y := by
     funext c; simp only [Pi.add_apply]

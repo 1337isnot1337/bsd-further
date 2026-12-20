@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Hall
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Expand
@@ -312,11 +313,5 @@ lemma mix_symm (g : i.GLQ) (x) : H.mix g.symm (H.mix g x) = x := by
 lemma mix_relabel (e : i ≃ i) (x : H.Pt i) :
     H.mix (relabel ℚ e) x = H.perm e x :=
   ((H.faces _).mix_map _).eq ((H.faces _).perm_map _) (fun _ => by rw [expand_relabel])
-
-lemma perm_symm (e : i ≃ j) (x) : H.perm e.symm (H.perm e x) = x := by
-  apply (((H.faces _).perm _).perm _).ext (H.faces _)
-  intro n u
-  change (fun i => u (e.symm (e i))) ∈ H.shape x n ↔ _
-  simp
 
 end OAI.NumberTheory.BSD.RADCOM.Sep.Hall
