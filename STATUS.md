@@ -17,6 +17,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | With source notices, d6e72c44 | 14,359 | 2,018,374 | 77,284,568 | 70,594 (3.38%) |
 | Shared analytic and tensor arguments, 74611cf8 | 14,301 | 1,996,886 | 76,447,978 | 92,082 (4.41%) |
 | Unused helper lemmas, 9e449597 | 14,301 | 1,995,490 | 76,388,662 | 93,478 (4.47%) |
+| Unreferenced statements, 4c4eeb91 | 14,301 | 1,993,700 | 76,311,006 | 95,268 (4.56%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -50,6 +51,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * Lean checked both tropical solvers through their shared certificate code, the general grid proof and the local tensor argument. It also checked the Fricke transform and its callers through the score formula. The revised local model passed focused checks. Two lemmas about the reduction at a prime were tested with an existing bad-reduction lemma as a hypothesis.
 * Two static passes (845972b5 and 81919fa4) removed 2,434 lemmas. Each name occurred only in its own declaration. Lean parsed every removed declaration as one command. The passes excluded attributed declarations. After 1,095 new source notices the net saving was 10,752 lines. This check cannot detect a use through a dynamically constructed name.
 * A follow-up scan after the earlier cuts removed 236 further unreferenced declarations. Lean parsed them individually. The import headers stayed unchanged, so the count uses the previous list of reachable modules. Downstream elaboration remains unchecked.
+* A scan of the remaining source identified 285 further unreferenced lemmas. Each deletion parsed as one declaration, including any attached documentation. The final name searches covered the entire solution, tests and scripts. No imports changed.
 
 ## Reproduction
 
