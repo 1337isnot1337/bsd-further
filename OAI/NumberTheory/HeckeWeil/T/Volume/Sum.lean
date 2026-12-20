@@ -87,8 +87,8 @@ lemma net_sum [∀ i, Fintype (D i)] [Nonempty (Σ i, D i)] (hg : ∀ i, (g i).F
     (he : Gen.tags t g = insert 0 (s : Set Plane)) {d : ℝ}
     (hd : d = width (market r s (hub J)) - J) (hw : 0 < J + C.c + d) :
     P.net r (Gen.sum t g) J =
-      Gibbs.mix (J + C.c + d) (uniform (Σ i, D i))
-        (fun a => P.net r (g a.1) J - d * Real.log (Nat.card (D a.1))) +
+      Gibbs.mix (J + C.c + d)
+        (fun a : (Σ i, D i) => P.net r (g a.1) J - d * Real.log (Nat.card (D a.1))) +
       d * Real.log (Nat.card (Σ i, D i)) := by
   have e : J + C.c + d = width (market r s (hub J)) + C.c := by rw [hd]; ring
   rw [net, rent, sub_eq_iff_eq_add, add_assoc, ← add_mul, add_comm d,
@@ -131,7 +131,7 @@ lemma t_sum (hg : ∀ i, (g i).Full)
     ring
   have hw : Tendsto (fun J => J + C.c + d J) atTop atTop :=
     (tendsto_atTop_add_const_right _ _ tendsto_id).atTop_add hd
-  have lim := prob_uniform.expansion hw fun a : (Σ i, D i) =>
+  have lim := expansion hw fun a : (Σ i, D i) =>
     (P.net_lim r (hg a.1)).sub (hd.mul_const (Real.log (Nat.card (D a.1))))
   have eq := tendsto_nhds_unique (P.net_lim r (full_sum hg t)) <|
     ((lim.add (hd.mul_const (Real.log (Nat.card (Σ i, D i))))).congr' (by
@@ -139,9 +139,7 @@ lemma t_sum (hg : ∀ i, (g i).Full)
       exact (P.net_sum r hg he (d := d J) rfl hJ).symm))
   have hn : (Nat.card (Σ i, D i) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
   unfold total
-  rw [eq, mul_add, Finset.mul_sum]
-  simp only [uniform, mul_inv_cancel_left₀ hn]
-  rw [Fintype.sum_sigma]
+  rw [eq, mul_add, mul_div_cancel₀ _ hn, Fintype.sum_sigma]
   have collect (i : I) :
       (∑ _ : D i, (P.vol r (g i) - z * Real.log (Nat.card (D i)))) =
       Nat.card (D i) * P.vol r (g i) - z * (Nat.card (D i) * Real.log (Nat.card (D i))) := by

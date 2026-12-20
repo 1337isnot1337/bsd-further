@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.FareBasic
@@ -79,15 +80,12 @@ variable (f : Fare)
 section
 variable [Law.VolRules] [Finite A] [Finite E] {x : QBox A E}
 
-lemma w_mix [Nonempty A] (hx : x.Full) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
+lemma w_mix (_hx : x.Full) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
     f.w (x.mix g) = f.w x := by
   let := Fintype.ofFinite A
-  have hd := (QBox.mix_det g).ne_zero
-  have hab : (Tariff.cold ℚ).abv _ = 1 := ite_eq_right hd
-  have h := Law.total_left f.law 1 (hx.plant f.z) hd
-  rw [hab, Real.log_one, mul_zero, add_zero, Law.total, Law.total,
-    Law.vol_iso _ _ (QBox.plant_mix g x f.z)] at h
-  exact mul_left_cancel₀ (Nat.cast_ne_zero.mpr Nat.card_pos.ne') h
+  have h := Law.vol_left f.law 1 (x.plant f.z) (QBox.mix_det g).ne_zero
+  rw [Law.vol_iso _ _ (QBox.plant_mix g x f.z)] at h
+  exact h
 
 lemma w_face (hx : x.Full) (a : A → ℝ) (b : x.C → ℝ)
     (h : ∀ i c j, x.col c i j ≠ 0 → a i ≤ b c)

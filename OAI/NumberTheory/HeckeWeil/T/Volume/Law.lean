@@ -12,6 +12,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Scored
 namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
+open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open Filter Topology
 open scoped Classical
 
@@ -75,6 +76,32 @@ lemma v_iso {e} (he : Iso g h e) : L.vol r g = L.vol r h :=
 
 lemma v_rows (g : Gen K R) (e : D ≃ R) : L.vol r (g.rows e) = L.vol r g :=
   L.v_transfer r _ e.symm fun P _ => P.band_rows r g e _ 0
+
+/-- Any row map costs zero for the trivial valuation. -/
+private lemma band_left [Fintype R] (P : Price Site (Tariff.cold K))
+    (g : Gen K R) (A : Matrix R R K) (J : ℝ) :
+    P.band r (g.left A) (hub J) 0 ≤ P.band r g (hub J) 0 := by
+  have turn (h : Gen K R) : P.band r h (hub J) 0 =
+      P.score ((h.view.map (cloud r)).prod (View.atom (hub J) R))
+        (pairScore h.s (0 : R → ℝ)) (fun i => h.T i.2 i.1) :=
+    P.sc_iso (Equiv.prodComm ..) (fun _ _ _ => and_comm) (fun _ => add_comm ..) (fun _ => rfl)
+  rw [turn, turn]
+  refine (P.sc_slot (sep_map g.sep (cloud r)) (g.hs.map (cloud r)) (Ctx.slotScore (hub J) (0 : R → ℝ))
+    (Ctx.slotScore (hub J) (0 : R → ℝ)) (IsLocal.atom (hub J) A)
+    (T := fun i => g.T i.2 i.1) (U := fun i => (g.left A).T i.2 i.1)
+    (fun _ _ => (mv_apply ..).symm)).trans (add_le_of_nonpos_right ?_)
+  rw [← Tariff.feeOp_eq]
+  exact Tariff.cold_feeOp_nonpos _
+
+lemma v_left [Fintype R] [DecidableEq R] (L : Law Site (Tariff.cold K))
+    (r : ℝ) (g : Gen K R) {A : Matrix R R K} (ha : A.det ≠ 0) :
+    L.vol r (g.left A) = L.vol r g := by
+  refine L.v_transfer r _ (.refl R) fun P J => le_antisymm (band_left r P g A J) ?_
+  have e : (g.left A).left A⁻¹ = g := by
+    have eq : A⁻¹ * (A * g.T) = g.T := by
+      rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr ha), Matrix.one_mul]
+    exact congrArg (fun M => ({g with T := M} : Gen K R)) eq
+  simpa only [e] using band_left r P (g.left A) A⁻¹ J
 
 lemma v_shift [Nonempty R] (hg : g.Full) (c : ℝ) :
     L.vol r (g.shift c) = L.vol r g + c := by
