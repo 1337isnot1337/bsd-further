@@ -18,10 +18,9 @@ public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Eul
 
-variable {X Y Z : Type*}
+variable {X Y : Type*}
 variable [NormedAddCommGroup X] [NormedSpace ℝ X]
 variable [NormedAddCommGroup Y] [NormedSpace ℝ Y]
-variable [NormedAddCommGroup Z] [NormedSpace ℝ Z]
 
 private def SA (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] : Subalgebra ℝ (X → ℝ) :=
   Algebra.adjoin ℝ (Set.range fun L : X →L[ℝ] ℝ => ⇑L)
@@ -215,7 +214,6 @@ variable (L : X →L[ℝ] Y) (v : Y) (p : Poly Y) (x : X)
 @[simp] theorem comp_apply : comp L p x = p (L x) := by simp [comp]
 @[simp] theorem shift_apply (y : Y) : shift v p y = p (y + v) := by simp [shift, add_comm]
 
-theorem aff_eq_comp_shift : aff L v p = comp L (shift v p) := by ext; simp [add_comm]
 theorem comp_eq_aff : comp L = aff L 0 := by rfl
 theorem shift_eq_aff : shift v = aff (ContinuousLinearMap.id ..) v := by rfl
 
@@ -225,8 +223,6 @@ theorem shift_add (w : Y) : shift (v + w) p = shift v (shift w p) := by
   simp [add_assoc]
 
 @[simp] theorem comp_id : comp (ContinuousLinearMap.id ..) p = p := by ext; simp
-
-theorem comp_comp (M : Z →L[ℝ] X) : comp M (comp L p) = comp (L.comp M) p := by ext; simp
 
 theorem aff_lin (M : Y →L[ℝ] ℝ) :
     aff L v (lin M) = algebraMap _ _ (M v) + lin (M.comp L) := by ext; simp
