@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.World
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
@@ -31,28 +32,12 @@ namespace WallDom.IsFace
 theorem kmono (h : (k.dom s rw).IsFace F) (sub : s ⊆ t) :
     (k.dom t rw).IsFace F := h.mono (k.dom_mono rw sub)
 
-theorem kreal (h : (k.dom s rw).IsFace F) :
-    (k.dom s true).IsFace F := h.mono (k.dom_le_real ..)
-
-theorem kofRat (rw) (h : (k.dom s false).IsFace F) :
-    (k.dom s rw).IsFace F := h.mono (k.dom_rat_le ..)
-
-theorem krat (h : (k.dom s rw).IsFace F) (r : F.Rational) :
-    (k.dom s false).IsFace F :=
-  h.of_steps fun _ hp => ⟨(h.step hp).ray, r hp, (h.step hp).nonneg⟩
-
-theorem krational (h : (k.dom s false).IsFace F) : F.Rational :=
-  fun _ hp => (h.step hp).scalar
-
 theorem kvalid (h : (k.dom s rw).IsFace F) : k.Valid s rw F.cost :=
   .sum fun _ hp => Kinds.valid_wt (h.step hp)
 
 theorem kcost (h : (k.dom s rw).IsFace F) :
     (HMat.diagId s).IsCost F.cost :=
   ⟨HMat.diagId_nonneg _, h.cost_nonneg, h.kvalid.rowLE_diagId⟩
-
-theorem kcard (h : (k.dom s rw).IsFace F) : F.card ≤ s.card :=
-  h.rank.ge.trans h.kvalid.on.cols.rank_le
 
 theorem kapart (h : (k.dom s rw).IsFace F) (g : (k.dom t rw).IsFace G)
     (hd : Disjoint s t) :

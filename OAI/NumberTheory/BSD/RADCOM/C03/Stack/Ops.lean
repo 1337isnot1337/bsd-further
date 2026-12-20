@@ -79,15 +79,6 @@ theorem Stable.sigma (h : W.Stable s a A)
   inc p := (h.inc p.1).comp ((k p.1).inc p.2)
   pr p := ((k p.1).pr p.2).comp (h.pr p.1)
 
-theorem Stable.of_sigma [W.Strict]
-    (h : W.Stable (s.sigma t e) (fun p => b p.1 p.2) A)
-    (k : ∀ i, W.Stable (t i) (b i) (a i)) :
-    W.Stable s a A := by
-  have k' : ∀ i, W.Form (a i) (s.part i) := fun i => (e i).symm ▸ (k i).toForm
-  have l := W.stable_total s k'
-  rw [h.unique (l.sigma k)]
-  exact l
-
 end Sigma
 
 variable [Finite κ]
@@ -111,13 +102,6 @@ theorem Stable.of_prod [W.Strict]
 end Flatten
 
 /-! ## Basic stacks and direct sums -/
-
-theorem stable_zero (W : Coh) (a : Empty → W.C.Ob) :
-    W.Stable (Stack.zero W.G) a 0 where
-  toForm := W.form_zero
-  part i := nomatch i
-  inc i := nomatch i
-  pr i := nomatch i
 
 theorem Form.stable_unique (ι : Type*) [Unique ι] (h : W.Form A X) :
     W.Stable (Stack.unique ι X) (fun _ => A) A where

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Age.Closure
@@ -222,19 +223,6 @@ lemma le_of_lt (hz : ∀ t : ℝ, 0 < t → D.HasEvent {r | t < z r}) (a : ℝ) 
     exact hz.asymm (h q ⟨h0, hqa⟩)
   rw [eq]
   exact .iInter fun _ => .iInter fun h => hz _ h.1
-
-lemma lt_of_le (hz : ∀ t : ℝ, 0 < t → D.HasEvent {r | t ≤ z r}) (a : ℝ) (ha : 0 ≤ a) :
-    D.HasEvent {r | a < z r} := by
-  have eq : {r | a < z r} = ⋃ q : ℚ, ⋃ (_ : a < (q : ℝ)), {r | (q : ℝ) ≤ z r} := by
-    ext r
-    simp only [mem_iUnion, mem_ofPred, exists_prop]
-    constructor
-    · intro h
-      obtain ⟨q, hq, hq'⟩ := exists_rat_btwn h
-      exact ⟨q, hq, hq'.le⟩
-    · exact fun ⟨q, hq, hq'⟩ => hq.trans_le hq'
-  rw [eq]
-  exact .iUnion fun q => .iUnion fun h => hz q (ha.trans_lt h)
 
 lemma lt_add (hz : ∀ t : ℝ, D.HasEvent {r | t ≤ z r})
     (hw : ∀ t : ℝ, D.HasEvent {r | t ≤ w r}) (a : ℝ) :

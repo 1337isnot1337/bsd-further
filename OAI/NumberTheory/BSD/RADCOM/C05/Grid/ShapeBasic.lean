@@ -269,16 +269,6 @@ theorem Allows.coord (h : (k.coord p).Allows A) : k.Allows p A := Kinds.allows_c
 theorem Ray.unitRow {i : ℕ} (hi : i ∈ p) : (k.coord p).Ray (QMat.unitRow i) :=
   (Kinds.RayOn.unitRow hi).coord
 
-theorem allows_zero_iff : (0 : Shape k).Allows A ↔ A = 0 := by
-  rw [← k.coord_empty, Kinds.allows_coord, Kinds.allows_empty]
-
-theorem face_zero_iff {F : Face} : (0 : Shape k).IsFace F ↔ F = ∅ := by
-  constructor
-  · intro h
-    simpa using h.card_le
-  · rintro rfl
-    exact face_empty _
-
 /-! ## Countability -/
 
 variable (s)

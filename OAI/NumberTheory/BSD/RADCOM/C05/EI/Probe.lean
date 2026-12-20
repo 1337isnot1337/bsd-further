@@ -185,11 +185,6 @@ theorem bonus_self_le (ha : 0 ≤ A) (hx : 0 ≤ X) (hy : 0 ≤ Y) :
     A.bonus A X Y ≤ X.dot A * Y.dot A := by
   simpa only [Q_self, sub_nonneg] using Q_nonneg ha ha hx hy
 
-theorem Q_self_le (g : Form v) (hx : 0 ≤ X) (hy : 0 ≤ Y) :
-    g.Q g X Y ≤ X.dot g * Y.dot g := by
-  rw [Q_self]
-  exact sub_le_self _ (bonus_self_nonneg g hx hy)
-
 
 /-- The spacer term is Cauchy–Schwarz controlled in the two forms,
 for fixed positive tests. -/
@@ -224,12 +219,6 @@ theorem Q_le (ha : 0 ≤ A) (hc : 0 ≤ C) (hx : 0 ≤ X) (hy : 0 ≤ Y) :
   rw [Q_eq]
   linarith only [h]
 
-
-theorem bonus_swap (g h X Y : Form v) : g.bonus h X Y = X.bonus Y g h := by
-  rw [bonus_comm g h, bonus_eq, bonus_eq]
-  refine Finset.sum_congr rfl fun i _ => congrArg (B.κ i * ·) ?_
-  rw [Matrix.trace_mul_comm]
-  simp only [Matrix.mul_assoc]
 
 end Form
 end OAI.NumberTheory.BSD.RADCOM.Energy

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.CoordTheory
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
@@ -8,17 +9,6 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 
 open Filter
-
-lemma near_here [CoordTheory] (W : Coh) [W.Here] [W.Dense] :
-    ∀ᶠ F in W.near, F.Here := by
-  suffices h : ∀ᶠ F in W.near, ∀ r t,
-      F.c.ob ((W.place r).line t) = (W.place r).line t from
-    h.mono fun F => CoordTheory.map_here F.toMap
-  apply W.near_forall
-  intro r
-  apply W.near_forall
-  intro t
-  exact W.near_c_ob _
 
 lemma near_lit {W : Coh} [W.Strict] {g : Ground} (L : W.Lit g) :
     ∀ᶠ F in W.near, F.PreservesLit L L := by

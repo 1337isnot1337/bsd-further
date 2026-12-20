@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Maps
 
@@ -44,11 +45,6 @@ lemma of_log (h : Tendsto (fun i => log (f i) / n i) limFilter (𝓝 a)) : Growt
   exact hi
 
 lemma const (c : ℝ) : Growth (fun _ => c) 0 := of_log (tendsto_const_div_n _)
-
-lemma exp_n (a : ℝ) : Growth (fun i => exp (n i * a)) a := by
-  intro ε hε
-  exact Eventually.of_forall fun _ =>
-    exp_le_exp.mpr (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hε.le) (by positivity))
 
 lemma mul (hf : Growth f a) (hg : Growth g b) (hg0 : ∀ i, 0 ≤ g i) :
     Growth (fun i => f i * g i) (a + b) := by
@@ -188,11 +184,6 @@ lemma Bound.add (h : A.Bound a) (h' : A'.Bound a) : Op.Bound (A + A') a := by
     refine (mul_le_mul_of_nonneg_right hc (mul_nonneg (exp_pos _).le (mag_nonneg _))).trans ?_
     rw [← mul_assoc, ← exp_add, ← mul_add, show 0 + ε/2 + (a + ε/2) = a + ε by ring])
 
-lemma zero_bound : Op.Bound (0 : Op F d K e) a := by
-  intro ε hε
-  exact Eventually.of_forall fun _ _ =>
-    mag_zero.le.trans (mul_nonneg (exp_pos _).le (mag_nonneg _))
-
 lemma Bound.neg (h : A.Bound a) : Op.Bound (-A) a := by
   intro ε hε
   filter_upwards [h ε hε] with i hi
@@ -296,13 +287,6 @@ lemma Bound.transpose (h : A.Bound a) : Mat.Bound (fun i => (A i).transpose) a :
   intro ε hε
   filter_upwards [h ε hε] with i hi
   exact fun σ j k => hi σ k j
-
-omit [NumberField F] in
-lemma bound_of_le_const (C : ℝ)
-    (h : ∀ᶠ i in limFilter, ∀ (σ : F →+* ℂ) j k, ‖σ (A i j k)‖ ≤ C) : A.Bound 0 := by
-  intro ε hε
-  filter_upwards [h, Growth.const C ε hε] with i hi hc
-  exact fun σ j k => (hi σ j k).trans hc
 
 end Mat
 end OAI.NumberTheory.BSD.RADCOM.Tape

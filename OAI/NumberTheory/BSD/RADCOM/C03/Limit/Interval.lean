@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.BArr
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkSub
@@ -115,42 +116,6 @@ theorem proj :
   eta := by
     rw [h.reg.eta_proj]
     exact h.projG.congr (h.ev.mono fun _ hi => hi.eta_proj.symm)
-
-theorem incl_map (k : h.pre.Recover ys y) :
-    a.Recover
-      (fun i => (((W i).η.ob (a.src i)).incl (xs i)).map (ys i))
-      (((V.η.ob a.tgt).incl x).map y) where
-  cut := h.incl.map k.cut
-  reg := h.reg.reg_incl_map k.reg
-  ev := (h.ev.and k.ev).mono fun _ hi => hi.1.reg_incl_map hi.2
-  lim := by
-    rw [h.reg.deg_incl_map k.reg]
-    exact k.lim.congr' ((h.ev.and k.ev).mono fun _ hi => (hi.1.deg_incl_map hi.2).symm)
-
-theorem proj_comap (k : h.post.Recover ys y) :
-    a.Recover
-      (fun i => (((W i).η.ob (a.src i)).proj (xs i)).comap (ys i))
-      (((V.η.ob a.tgt).proj x).comap y) where
-  cut := h.projG.comap k.cut
-  reg := h.reg.reg_proj_comap k.reg
-  ev := (h.ev.and k.ev).mono fun _ hi => hi.1.reg_proj_comap hi.2
-  lim := by
-    rw [h.reg.deg_proj_comap k.reg]
-    exact (h.lim.add k.lim).congr'
-      ((h.ev.and k.ev).mono fun _ hi => (hi.1.deg_proj_comap hi.2).symm)
-
-theorem incl_comap (k : a.Recover ys y) (le : y ≤ x) :
-    h.pre.Recover
-      (fun i => (((W i).η.ob (a.src i)).incl (xs i)).comap (ys i))
-      (((V.η.ob a.tgt).incl x).comap y) where
-  cut := h.incl.comap k.cut
-  reg := h.reg.reg_incl_comap k.reg
-  ev := (h.ev.and k.ev).mono fun _ hi => hi.1.reg_incl_comap hi.2
-  lim := by
-    rw [tgt_pre, h.reg.deg_incl_comap k.reg le]
-    have z : a.Recover (xs ⊓ ys) y := (inf_comm ys xs) ▸ (k.inf_sup h le).1
-    exact z.lim.congr'
-      ((h.ev.and k.ev).mono fun _ hi => (hi.1.deg_incl_comap_inf hi.2).symm)
 
 theorem proj_map (k : a.Recover ys y) (le : x ≤ y) :
     h.post.Recover

@@ -128,12 +128,6 @@ variable (v : ι → W.Place) (c : Pairwise fun i j => (v i).Coprime (v j))
   (t : f.tgt = B) (b : W.Bundle B)
 include c t b
 
-theorem sum_totalDefect_le (s : Finset ι) :
-    ∑ i ∈ s, (v i).totalDefect f ≤ W.loss f :=
-  le_of_tendsto' (tendsto_finsetSum s fun i _ => (v i).tendsto_defect t b)
-    (fun h => sum_defect_le s v (fun _ => h) (fun _ _ _ _ n => c n)
-      (fun _ _ => h.prop) t b)
-
 end
 
 section

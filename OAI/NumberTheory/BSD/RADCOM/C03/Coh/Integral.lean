@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 
@@ -188,11 +189,6 @@ theorem inv (h : W.Isom A B f) : W.Isom B A f.inv := by
   apply W.isom h.right (by wt) h.iso_lift.inv
   rw [W.η.arr_invT h.iso_lift, h.eta_lift]
 
-theorem lift_inv (h : W.Isom A B f) :
-    W.lift B A f.inv = (W.lift A B f).inv := by
-  apply W.lift_eq h.right h.left (by wt)
-  rw [W.η.arr_invT h.iso_lift, h.eta_lift]
-
 variable [W.Strict]
 
 theorem eq (h : W.Isom A B (W.η.ob A).id) : A = B := by
@@ -232,12 +228,6 @@ theorem Isom.transport_eq (h : W.Isom A B f) : W.transport A f = B :=
 theorem transport_id (ha : W.Bundle A) :
     W.transport A (W.η.ob A).id = A :=
   (W.isom_id ha).transport_eq
-
-theorem transport_comp (ha : W.Bundle A)
-    (hf : f.src = W.η.ob A) (mid : f.tgt = g.src) (i : f.Iso) (j : g.Iso) :
-    W.transport A (g ⊚ f) = W.transport (W.transport A f) g := by
-  have h := W.transport_isom ha hf i
-  exact ((W.transport_isom h.right (mid.symm.trans h.on.tgt) j).comp h).transport_eq
 
 end
 

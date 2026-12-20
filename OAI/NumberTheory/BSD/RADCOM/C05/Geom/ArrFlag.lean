@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Via
@@ -46,18 +47,6 @@ theorem Iso.via_pull (i : f.Iso) (h : f :ₒ X ⟶ Y) :
       (congrArg Ob.full h.tgt), inf_eq_right.mpr ha]
   inf_f _ _ := comap_inf ..
 
-theorem Iso.pullFlag_pushFlag (i : f.Iso) (h : f :ₒ X ⟶ Y) (x : X.Flag) :
-    f.pullFlag X (f.pushFlag Y x) = x :=
-  atCut_ext fun t => by
-    rw [(i.via_pull h).cut, (i.via h).cut]
-    exact i.mono.comap_map (by rw [h.src]; exact x.atCut_le t)
-
-theorem Iso.pushFlag_pullFlag (i : f.Iso) (h : f :ₒ X ⟶ Y) (x : Y.Flag) :
-    f.pushFlag Y (f.pullFlag X x) = x :=
-  atCut_ext fun t => by
-    rw [(i.via h).cut, (i.via_pull h).cut]
-    exact i.epi.map_comap (by rw [h.tgt]; exact x.atCut_le t)
-
 @[simp] theorem pushFlag_id (x : X.Flag) : X.id.pushFlag X x = x :=
   Ob.ofCuts_eq fun t => by rw [Ob.map_id, inf_eq_left.mpr (x.atCut_le t)]
 
@@ -70,13 +59,5 @@ theorem pushFlag_comp (hf : f :ₒ X ⟶ Y) (e : f.Epi) (x : X.Flag) :
   apply congrArg
   funext t
   rw [map_comp, (e.via hf).cut]
-
-theorem pullFlag_comp (hf : f :ₒ X ⟶ Y) (hg : g :ₒ Y ⟶ Z) (m : g.Mono) (x : Z.Flag) :
-    (g ⊚ f).pullFlag X x = f.pullFlag X (g.pullFlag Y x) := by
-  rw [pullFlag, pullFlag]
-  apply congrArg
-  funext t
-  rw [comap_comp, (m.via hg).cut]
-  exact hf.tgt.trans hg.src.symm
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Arr

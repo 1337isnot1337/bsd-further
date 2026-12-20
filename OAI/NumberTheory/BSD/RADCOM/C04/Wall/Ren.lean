@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Defs
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Ren.Defs
@@ -32,7 +33,6 @@ variable (p q : Wall J) (f g : ℕ → ℕ)
 @[simp] theorem ren_ren : (p.ren f).ren g = p.ren (g ∘ f) :=
   Wall.ext (QMat.renR_renR ..) rfl rfl
 
-theorem ren_setT (t : ℝ) : (p.setT t).ren f = (p.ren f).setT t := rfl
 theorem ren_add : (p + q).ren f = p.ren f + q.ren f := rfl
 theorem ren_sub : (p - q).ren f = p.ren f - q.ren f := rfl
 theorem ren_smul {R : Type} [SMul R ℝ] (r : R) : (r • p).ren f = r • p.ren f := rfl

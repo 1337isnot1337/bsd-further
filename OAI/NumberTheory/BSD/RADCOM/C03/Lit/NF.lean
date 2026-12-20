@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.KB
 public import Mathlib.NumberTheory.NumberField.Basic
@@ -61,10 +62,7 @@ instance : OrderBot NF where
   bot := ⟨⊥, (IntermediateField.botEquiv ℚ KB).symm.toLinearEquiv.finiteDimensional⟩
   bot_le _ := bot_le (α := IntermediateField ℚ KB)
 
-lemma field_bot : (⊥ : NF).field = ⊥ := rfl
-
 lemma field_sup : (F ⊔ G).field = F.field ⊔ G.field := rfl
-lemma field_inf : (F ⊓ G).field = F.field ⊓ G.field := rfl
 
 variable {F G}
 @[simp] lemma field_le_field : F.field ≤ G.field ↔ F ≤ G := Iff.rfl

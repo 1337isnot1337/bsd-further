@@ -273,22 +273,4 @@ private lemma axis_mat [BandBasis] (hq : 0 < q) (hf : Coh.CanRen {i} f) :
 
 open Sheet
 
-theorem renTagAPI [Kit] [FrameAPI] [WidthRank] [BandBasis] :
-    Coh.HRenTagAPI where
-  hren_axis := by
-    intro W _ E i f q h hq
-    have hf : Coh.CanRen {i} f := by
-      exact ⟨by simpa using h, by simp⟩
-    have e : (axis i q).ren f = axis (f i) q := by
-      rw [axis, HMat.ren_rat_smul, HMat.ren_diagId hf.inj, Finset.image_singleton]
-    have a := pd_axis i hq
-    change W.hren E (axis i q) f = _
-    rw [Coh.hren, a.epsilon, e, eta_hpull W E (hf.pull a), ← a.on.ren_eq, e,
-      horiz_axis W E i hq, horiz_axis W E (f i) hq]
-    refine W.lift_eq (W.bundle_unary ..) (W.bundle_unary ..) (W.unaryTag_on ..) ?_
-    have c := conj_axis W E i (f i) hq hq (pull E (axis i q) (.selectOn {i} f))
-    apply c.leftIso.epi.cancel (by wt) c.on'.src.symm
-    rwₒ [← W.η.arr_compT, W.unaryTag_unaryIn, ← c.eq, axis_mat E hq hf,
-      W.lit.map_id (Mold.good_unary ..), Arr.comp_id]
-
 end OAI.NumberTheory.BSD.RADCOM.HFrame

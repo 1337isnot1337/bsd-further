@@ -112,10 +112,6 @@ theorem pole_pre_post :
   rw [h.pole_eq, x.d_pre, x.d_post, x'.d_pre, x'.d_post]
   ring
 
-theorem pole_quotMap :
-    W.pole (W.post A X) (W.post B Y) (f.quotMap X Y) ≤ W.pole A B f :=
-  le_trans (le_add_of_nonneg_left (h.subMap x y le).pole_nonneg)
-    (h.pole_pre_post x y le)
 end
 
 /-! ## Cancellation -/

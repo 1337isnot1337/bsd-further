@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.DegDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
@@ -173,13 +174,6 @@ lemma opt_le [Strict L] (hx : D.Opt s x) (hy : D.Opt t y) (hst : s < t) : y ≤ 
   by_contra hn
   have := mul_pos (sub_pos.mpr hst) ((gap_nonneg y x).lt_of_ne (Ne.symm (mt gap_eq_zero.mp hn)))
   linarith [hx.2, hy.2, h.gap_le hx.1 hy.1 s t]
-
-lemma tangent_H (hx : D.Opt s x) (t : ℝ) :
-    D.H s + (s-t) * len x ≤ D.H t := by
-  rw [← hx.2]
-  convert h.score_le_H t hx.1 using 1
-  unfold score
-  ring
 
 /-- A horizontal bound for a regular comparison point via the transform. -/
 lemma score_le (hx : D.Opt t x) (hy : D.Reg y) :

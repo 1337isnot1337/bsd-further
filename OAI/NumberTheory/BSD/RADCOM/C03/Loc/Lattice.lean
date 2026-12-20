@@ -101,8 +101,6 @@ theorem tag (r) : v.Bound l u (A.tag r) (B.tag r) where
 
 end Bound
 
-theorem lat_refl (a : W.Bundle A) : v.Lat A A := (v.bound_refl a).lat
-
 theorem lat_shift (a : W.Bundle A) (t) : v.Lat A (v.shift t A) :=
   (v.bound_shift a t).lat
 
@@ -253,13 +251,6 @@ theorem modif_modifCut (p : 0 ≤ h)
 
 /-! ## Modification and arrows -/
 
-theorem integral_into_modif {g} (p : 0 ≤ h) (i : W.Integral A B g) (V) :
-    W.Integral A (v.modif h B V) g ↔
-      (v.redArr h (W.lift A B g)).im ≤ V := by
-  rwₒ [(v.modif_below p i.right V).integral_iff i,
-    v.im_modif p i.right, ← map_le_iff_le_comap,
-    v.im_redArr h (W.tgt_lift ..)]
-
 theorem integral_modif_iff {g} (p : 0 ≤ h) (i : W.Integral A B g)
     (u : U ≤ (v.red h A).full) (V) :
     W.Integral (v.modif h A U) (v.modif h B V) g ↔
@@ -307,21 +298,10 @@ theorem modif_full_mul (p : 0 ≤ h) (a : W.Bundle A) (b : W.Bundle B)
   have eq := v.modif_modifCut p lo (a.below.mul i)
   rwa [v.modifCut_full_mul h a i, v.modifCut_modif p b u] at eq
 
-theorem modifCut_plus (h) (c : W.Below C A) (d : W.Below D B) :
-    v.modifCut h (A ⊞ B) (C ⊞ D) =
-      (v.red h A).box (v.red h B) (v.modifCut h A C) (v.modifCut h B D) := by
-  unfold modifCut
-  rwₒ [c.incl_plus d, im_plus, reduce_plus, map_plus_box, tgt_reduce, tgt_reduce]
-
 theorem modif_down {k} (p : 0 ≤ h) (le : h ≤ k) (A U) :
     v.modif k A ((v.down k h A).comap U) = v.modif h A U := by
   unfold modif
   rwₒ [← comap_comp, v.down_reduce p le]
-
-theorem down_modifCut {k} (p : 0 ≤ h) (le : h ≤ k) (A B) :
-    (v.down k h A).map (v.modifCut k A B) = v.modifCut h A B := by
-  unfold modifCut
-  rwₒ [← map_comp, v.down_reduce p le]
 
 /-! ## Modification in a window -/
 

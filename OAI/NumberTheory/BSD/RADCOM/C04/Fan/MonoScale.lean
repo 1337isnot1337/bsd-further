@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Rank
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.MonoScale
@@ -65,11 +66,6 @@ theorem sup_packet (hu : FanStable lo hi a P u) (i t) :
     f (u ⊔ P i t) = f u ⊔ P' i t := by
   simpa only [h.packetMeet_singleton, h'.packetMeet_singleton] using
     hf.sup_packetMeet hr hr' h h' hp hu {i} (fun _ => t)
-
-theorem inf_packet (hu : FanStable lo hi a P u) (i t) :
-    f (u ⊓ P i t) = f u ⊓ P' i t := by
-  simpa only [h.packetMeet_singleton, h'.packetMeet_singleton] using
-    hf.inf_packetMeet hr hr' h h' hp hu {i} (fun _ => t)
 
 end
 

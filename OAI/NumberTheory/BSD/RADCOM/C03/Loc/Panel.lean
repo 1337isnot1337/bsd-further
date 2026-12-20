@@ -113,11 +113,6 @@ theorem latticeOf_sup :
   rwₒ [(v.bound_latticeOf p a U).latticeCut_join (v.bound_latticeOf p a V),
     latticeCut_latticeOf, latticeCut_latticeOf, latticeCut_latticeOf]
 
-theorem gap_latticeOf :
-    W.formGap (v.latticeOf l u A U) (v.latticeOf l u A V) = W.charge.gap U V := by
-  rwₒ [← (v.bound_latticeOf p a U).gap_latticeCut (v.bound_latticeOf p a V),
-    latticeCut_latticeOf, latticeCut_latticeOf]
-
 end
 
 section

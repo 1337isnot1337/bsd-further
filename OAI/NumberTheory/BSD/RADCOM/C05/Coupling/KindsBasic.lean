@@ -339,10 +339,6 @@ theorem allows_eq (k : Kinds) (s : Finset ℕ) :
   rw [← (mono_part ..).allows_eq]
   exact funext fun _ => propext ⟨Allows.part, fun h => h.mono (part_subset ..)⟩
 
-theorem allows_congr (h : k.part true s = k.part true t) :
-    k.Allows s = k.Allows t := by
-  rw [allows_eq, allows_eq, h]
-
 @[simp]
 theorem valid_empty : k.Valid ∅ rw A ↔ A = 0 := by
   constructor

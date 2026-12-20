@@ -198,11 +198,6 @@ lemma limF_le_iff (hx : Uniform l x) (hy : Uniform l y) :
   rw [← gap_eq_zero]
   exact ⟨fun h => h ▸ c.tendsto_gap_limF hx hy, tendsto_nhds_unique (c.tendsto_gap_limF hx hy)⟩
 
-lemma limF_eq_iff (hx : Uniform l x) (hy : Uniform l y) :
-    c.limF x = c.limF y ↔ Tendsto (fun i => r i * d1 (x i) (y i)) l (𝓝 0) := by
-  rw [← d1_eq_zero]
-  exact ⟨fun h => h ▸ c.tendsto_d1_limF hx hy, tendsto_nhds_unique (c.tendsto_d1_limF hx hy)⟩
-
 section Unit
 variable (c : RankCone l L M)
 

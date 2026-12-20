@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Lit
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Zone
@@ -111,17 +112,6 @@ lemma rpPlace_coprime (ne : r ≠ q) : (T.rpPlace r).Coprime (T.rpPlace q) := by
   rw [← zonePlace_top, ← zonePlace_top]
   exact T.zonePlace_coprime_ne Zone.over_top Zone.over_top
     (Zone.top_ne_bot r) (Zone.top_ne_bot q) ne
-
-lemma sectorPlace_coprime (hf : ↑F ≤ g) {s t : Sector F r} (ne : s ≠ t) :
-    (T.sectorPlace s).Coprime (T.sectorPlace t) :=
-  T.zonePlace_coprime (s.over_zone.mono hf) (t.over_zone.mono hf)
-    s.zone_ne_bot t.zone_ne_bot (AV.zone_disjoint ne)
-
-lemma sectorPlace_coprime_ne (hf : ↑F ≤ g) (s : Sector F r) (t : Sector F q)
-    (ne : r ≠ q) :
-    (T.sectorPlace s).Coprime (T.sectorPlace t) :=
-  T.zonePlace_coprime_ne (s.over_zone.mono hf) (t.over_zone.mono hf)
-    s.zone_ne_bot t.zone_ne_bot ne
 
 end Coh.Twist
 end OAI.NumberTheory.BSD.RADCOM

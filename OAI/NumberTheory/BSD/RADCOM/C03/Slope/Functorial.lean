@@ -102,14 +102,6 @@ theorem zero (ha : (W.slope A).Lower t) (hb : (W.slope B).Upper s) (lt : s < t) 
 
 end Integral
 
-variable (W) in
-theorem bundle_arr_zero (h : W.Bundle A) (k : W.Bundle B)
-    (ha : (W.slope A).Lower t) (hb : (W.slope B).Upper s) (lt : s < t)
-    {f} (hf : f :ₒ A ⟶ B) : f = A.zero B := by
-  apply k.ext hf (by wt)
-  rw [W.η.arr_zeroT]
-  exact (W.integral_eta h k hf).zero ha hb lt
-
 theorem Below.hi (h : W.Below A B) (t) : W.hi A t ≤ W.hi B t := by
   have p := h.map_hi t
   rwa [Ob.map_id, inf_eq_left.mpr (h.left.hi_le_full t)] at p

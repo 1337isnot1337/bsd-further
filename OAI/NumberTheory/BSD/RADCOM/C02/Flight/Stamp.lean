@@ -78,10 +78,6 @@ abbrev airMarkAt (o b : S) (g : D.Air S K L) : D.Air S K L :=
 abbrev airMark (a : ℝ) (g : D.Air Plane K L) : D.Air Plane K L :=
   D.airMarkAt 0 (D.spot a) g
 
-omit [Field K] in
-lemma gene_airRename (e : Hom L M) (g : D.Air Plane K L) (k : ℕ) :
-    (D.airRename e g).gene k = D.rename e (g.gene k) := rfl
-
 lemma gene_airMark (a : ℝ) (g : D.Air Plane K L) (k : ℕ) :
     (D.airMark a g).gene k = D.mark a (g.gene k) := rfl
 
@@ -106,10 +102,6 @@ omit [Field K] in
 lemma push_airOpen (sites : τ → S) (g : D.Air S K L) :
     (D.airOpen sites g).push f d = D.airOpen (f ∘ sites) (g.push f d) := by
   rw [airOpen, airOpen, Flight.push_join, push_airLegs]
-
-omit [Field K] in
-lemma push_airRename (e : Hom L M) (g : D.Air S K L) :
-    (D.airRename e g).push f d = D.airRename e (g.push f d) := rfl
 
 lemma push_airMarkAt (o b : S) (g : D.Air S K L) :
     (D.airMarkAt o b g).push f d = D.airMarkAt (f o) (f b) (g.push f d) := by

@@ -67,9 +67,6 @@ theorem iso_redArr_step (c : v.Coprime w) (p : 0 ≤ h) {s t} (le : s ≤ t) (A)
 theorem mul_eq_zero (c : v.Coprime w) (a : v.Local A) (b : w.Local B) : A * B = 0 :=
   c.eq_zero (a.mul_right B) (b.mul_left A)
 
-theorem red_eq_zero (c : v.Coprime w) (p : 0 ≤ h) (a : w.Local A) : v.red h A = 0 :=
-  c.eq_zero (v.local_red p A) (a.mul_left _)
-
 theorem ne (c : v.Coprime w) : v ≠ w := by
   rintro rfl
   have a := v.local_red (show (0:ℝ) ≤ 1 by norm_num) 1

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.HMat
@@ -65,12 +66,6 @@ theorem eq (hf : C.Good f) (x) {r : ℝ}
     (h : Tendsto (fun k ↦ f (C.index k) (C.draw k)) (C.u x) (𝓝 r)) :
     C.lim f x = r := tendsto_nhds_unique (hf.tends x) h
 
-theorem lim_le (hf : C.Good f) (hg : C.Good g)
-    (h : ∀ᶠ i in (l : Filter ℕ), ∀ a, f i a ≤ g i a) (x) :
-    C.lim f x ≤ C.lim g x :=
-  le_of_tendsto_of_tendsto
-    (hf.tends x) (hg.tends x) (((C.index_tendsto x).eventually h).mono fun _ hk ↦ hk _)
-
 theorem measurable (hf : C.Good f) : Measurable (C.lim f) := C.measurable hf
 
 theorem integrable (hf : C.Good f) : Integrable (C.lim f) C.μ := C.integrable hf
@@ -97,11 +92,6 @@ theorem good_comp (hg : Lift C g g') {f : HMat ℕ → ℝ} (hf : Pleasant f) :
   obtain ⟨B,j,_,h⟩ := hf.growth
   exact ((hg.good j).const_mul B).mono (Eventually.of_forall fun i a ↦ by
     simpa using h (g i a))
-
-theorem lim_comp (hg : Lift C g g') {f : HMat ℕ → ℝ} (hf : Pleasant f)
-    (hc : Continuous f) (x) :
-    C.lim (fun i a ↦ f (g i a)) x = f (g' x) :=
-  (hg.good_comp hf).eq x ((hc.tendsto _).comp (hg.tendsto x))
 
 theorem tends_avg (hg : Lift C g g') {f : HMat ℕ → ℝ} (hf : Pleasant f)
     (hc : Continuous f) :

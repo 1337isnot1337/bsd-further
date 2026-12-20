@@ -63,11 +63,6 @@ lemma hi_cross :
     W.hi (A*B) (s+t) ≤ (W.η.ob A).cross (W.η.ob B) (W.hi A s) (W.hi B t) :=
   (hi_cross_lo_hi a b s t).trans (Ob.cross_mono _ _ (a.good.lo_le_hi s) le_rfl)
 
-lemma lo_mul_hi : W.lo A s * W.hi B t ≤ W.lo (A*B) (s+t) := by
-  apply le_of_tendsto ((a.good.hi_right s).mul tendsto_const_nhds)
-  filter_upwards [self_mem_nhdsWithin] with u (hu : s < u)
-  exact (hi_mul a b u t).trans ((a.mul b).good.lo_hi (show s+t < u+t by gcongr))
-
 lemma hi_mul_lo : W.hi A s * W.lo B t ≤ W.lo (A*B) (s+t) := by
   apply le_of_tendsto (tendsto_const_nhds.mul (b.good.hi_right t))
   filter_upwards [self_mem_nhdsWithin] with u (hu : t < u)

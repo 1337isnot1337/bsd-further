@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.TileBasic
 
@@ -75,14 +76,6 @@ def prodAdd (Z A B : Rows ι) :
       simp
     · rw [snd_pair_assoc]
       simp
-
-lemma addProd_pair (f : Mat S A) (g : Mat S B) (h : Mat T Z) :
-    (addProd A B Z).hom ⋄ f.pair g ⊡ h = pair (f ⊡ h) (g ⊡ h) := by
-  apply ext_into <;> simp [addProd]
-
-lemma prodAdd_pair (h : Mat T Z) (f : Mat S A) (g : Mat S B) :
-    (prodAdd Z A B).hom ⋄ h ⊡ f.pair g = pair (h ⊡ f) (h ⊡ g) := by
-  apply ext_into <;> simp [prodAdd]
 
 end Iso
 

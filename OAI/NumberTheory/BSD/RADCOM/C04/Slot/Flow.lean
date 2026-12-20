@@ -40,8 +40,6 @@ theorem mul_add (s b : ℝ) : HasRate (fun x ↦ s * x + b) s :=
 
 include hf
 
-theorem zero_one : f 1 - f 0 = s := by simpa using hf 0 1
-
 theorem eq (x : ℝ) : f x = s * x + f 0 := by linarith only [hf 0 x]
 
 theorem add (hg : HasRate g t) : HasRate (fun x ↦ f x + g x) (s+t) := by
@@ -263,11 +261,6 @@ end
 omit [W.Here] in
 theorem Stable.speed_pre (s : X.Stable Q x) : (X.pre x).speed = X.rate x := by
   rw [speed, obj_pre, obj_pre, (s.reg _).d_pre, (s.reg _).d_pre, rate]
-
-omit [W.Here] in
-theorem Stable.speed_post (s : X.Stable Q x) : (X.post x).speed = X.qrate x := by
-  rw [speed, obj_post, obj_post, (s.reg _).d_post, (s.reg _).d_post]
-  rfl
 
 namespace IsFlow
 variable (h : X.IsFlow Q) (s : X.Stable Q x)

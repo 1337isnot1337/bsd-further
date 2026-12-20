@@ -32,10 +32,6 @@ lemma gap_iSup_le_sum (x y : ι → L) :
     gap (⨆ i, x i) (⨆ i, y i) ≤ ∑ i, gap (x i) (y i) := by
   simpa [Finset.sup_eq_iSup] using gap_finset_sup_le Finset.univ x y
 
-lemma dist_iSup_le_sum (x y : ι → L) :
-    dist (⨆ i, x i) (⨆ i, y i) ≤ ∑ i, dist (x i) (y i) := by
-  simpa [Finset.sup_eq_iSup] using dist_finset_sup_le Finset.univ x y
-
 lemma iSupIndep_of_len_le (h : ∑ i, len (x i) ≤ len (⨆ i, x i)) :
     iSupIndep x := by
   exact iSupIndep_iff_len.mpr ((len_iSup_le _).antisymm h)
@@ -45,15 +41,5 @@ lemma _root_.iSupIndep.iSup_inf_iSup [Finite ι] (h : iSupIndep u)
     (hx : x ≤ u) (hy : y ≤ u) :
     (⨆ i, x i) ⊓ (⨆ i, y i) = ⨆ i, x i ⊓ y i := by
   exact h.inf_iSup_iSup hx hy
-
-lemma _root_.iSupIndep.dist_iSup (h : iSupIndep u) (hx : x ≤ u) (hy : y ≤ u) :
-    dist (⨆ i, x i) (⨆ i, y i) = ∑ i, dist (x i) (y i) := by
-  simp only [dist_eq_d1, d1_eq, h.gap_iSup hx hy, h.gap_iSup hy hx, Finset.sum_add_distrib]
-
-omit [Fintype ι] in
-lemma _root_.iSupIndep.disjoint_iSup [Finite ι] (h : iSupIndep u)
-    (hx : x ≤ u) (hy : y ≤ u) (hd : ∀ i, Disjoint (x i) (y i)) :
-    Disjoint (⨆ i, x i) (⨆ i, y i) :=
-  disjoint_iff.mpr (by simp [h.iSup_inf_iSup hx hy, (hd _).eq_bot])
 
 end OAI.NumberTheory.HeckeWeil.AR

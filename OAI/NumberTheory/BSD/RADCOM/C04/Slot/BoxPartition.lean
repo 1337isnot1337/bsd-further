@@ -208,9 +208,6 @@ lemma sum_dNu : ∑ i, (f i).dNu = I.dNu := Partition.sum_dNu p I.lo_lt_hi.le
 lemma sum_mass (h : ℝ) : ∑ i, ((f i).box h).mass = (I.box h).mass := by
   simp only [Box.mass, h_box, band_box, ← Finset.mul_sum, p.sum_ell]
 
-lemma sum_vol (h : ℝ) : ∑ i, ((f i).box h).vol = (I.box h).vol := by
-  simp only [Box.vol, h_box, band_box, ← Finset.mul_sum, p.sum_dNu]
-
 omit p
 
 lemma sum_withBand_mass {B : Box} (q : B.band.Subdivision f) :

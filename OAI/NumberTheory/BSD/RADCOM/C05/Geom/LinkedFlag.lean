@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.GradeFlag
@@ -95,12 +96,6 @@ theorem flag_charge (r : ι → ℝ) :
 
 
 variable (x : s.total.Flag)
-
-theorem flag_grade [LinearOrder ι] (i : ι) :
-    (p i).flagTo (t.part i) (s.gradeFlag x i) = t.gradeFlag (w.flagTo t.total x) i :=
-  atCut_ext fun r => by
-    rw [(h.via_part g i).cut, Stack.atCut_gradeFlag, Stack.atCut_gradeFlag,
-      (h.via g).cut, h.cut_gradeCut]
 
 theorem flag_graded [LinearOrder ι] :
     w.flagTo t.total (s.gradedFlag x) = t.gradedFlag (w.flagTo t.total x) :=

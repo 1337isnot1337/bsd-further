@@ -112,15 +112,6 @@ variable [W.Strict] {X X' Y Y' : W.C.Cut}
   (a : X ≤ X') (b : Y ≤ Y') (ha : W.Bundle A) (hb : W.Bundle B)
 include x x' y y' a b ha hb
 
-theorem ells : W.Saturated (A*B) (X*Y' ⊔ X'*Y) := by
-  have p := ha.reg x.le
-  have p' := ha.reg x'.le
-  have q := hb.reg y.le
-  have q' := hb.reg y'.le
-  have h := ((p.mul q').sup (p'.mul q)).saturated
-  rwa [p.sat_ells p' q q' (W.η.cut_mono a) (W.η.cut_mono b), x.sat_eq rfl,
-    x'.sat_eq rfl, y.sat_eq rfl, y'.sat_eq rfl] at h
-
 theorem inf_ells : X*Y' ⊓ X'*Y = X*Y := by
   have h := (ha.reg x.le).inf_ells_sat (ha.reg x'.le) (hb.reg y.le) (hb.reg y'.le)
     (W.η.cut_mono a) (W.η.cut_mono b)

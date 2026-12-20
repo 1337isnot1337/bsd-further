@@ -144,17 +144,5 @@ namespace FullOn
 variable (h : D.FullOn u)
 include h
 
-lemma split_Ico (st : s ≤ t) :
-    D.seg (D.hi t) (D.hi s) = D.slope.restrict (Ico s t) := by
-  rw [← Ici_sdiff_Ici]
-  exact h.split_mid (h.hi_opt _) (h.hi_opt _) (h.antitone_hi st)
-    (h.split_hi _).1 (h.split_hi _).1 measurableSet_Ici (Ici_subset_Ici.mpr st)
-
-lemma split_Icc (st : s ≤ t) :
-    D.seg (D.lo t) (D.hi s) = D.slope.restrict (Icc s t) := by
-  rw [← Ici_sdiff_Ioi]
-  exact h.split_mid (h.hi_opt _) (h.lo_opt _) ((h.antitone_lo st).trans (h.lo_le_hi _))
-    (h.split_lo _).1 (h.split_hi _).1 measurableSet_Ioi (fun _ k => st.trans (le_of_lt k))
-
 end FullOn
 end OAI.NumberTheory.BSD.RADCOM.Deg

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Padded
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
@@ -94,12 +95,6 @@ namespace Padded
 
 variable {T : Tower} {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length]
 variable {W : Padded T C} {Y : TensorWalls C}
-
-theorem IsExtension.isRat {z p s} (h : W.IsExtension z p Y) (hs : s ⊆ p) :
-    (W.wall s).IsRat (z ∪ s) 1 where
-  laws := h.laws hs
-  cover := h.cover hs
-  rk ha := (h.rk hs ha).trans (one_mul _).symm
 
 variable {k : Kinds} {pool : Set ℕ} {rw : Bool}
 

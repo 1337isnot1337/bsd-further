@@ -140,11 +140,6 @@ lemma paste_capped {x : base W A} {y : W (B ⌢ₘ L)} (hx : Capped x) (hy : Cap
     Capped (paste x y) := by
   rw [paste_eq]; exact Capped.gact (Capped.gten (show Capped (raw x) from hx) hy) _
 
-lemma paste_mono {x x' : base W A} {y y' : W (B ⌢ₘ L)}
-    (hx : x ≤ x') (hy : y ≤ y') : paste x y ≤ paste x' y' := by
-  rw [paste_eq, paste_eq, le_act_iff]
-  exact ten_mono (show raw x ≤ raw x' from hx) hy
-
 lemma raw_inf (x x' : base W A) : raw (x ⊓ x') = raw x ⊓ raw x' := rfl
 
 lemma inf_paste (x x' : base W A) (y : W (B ⌢ₘ L)) :

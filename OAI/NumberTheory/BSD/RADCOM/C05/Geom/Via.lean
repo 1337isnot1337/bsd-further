@@ -244,13 +244,4 @@ theorem ViaEmbed.comp (hg : ViaEmbed d g G) (hf : ViaEmbed c f F) :
   toViaGrade := hg.toViaGrade.comp hf.toViaGrade
   inf_f a b := (congrArg g (hf.inf_f a b)).trans (hg.inf_f (hf.le a) (hf.le b))
 
-theorem viaEmbed_id (U : C.Cut) : ViaEmbed 1 id (id : U.Flag → U.Flag) where
-  nonneg := zero_le_one
-  bot := rfl
-  top := rfl
-  gap_f _ _ := by simp
-  eq x := (Cut.ofCuts_atCut x).symm
-  len_f _ := by simp
-  inf_f _ _ := rfl
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 
@@ -66,10 +67,6 @@ lemma dev_mul (t) : (a * b).dev t = ∫ x, b.dev (t - x) ∂a.μ := by
   rw [dev, a.integral_mul_iter b ((a * b).dev_int t)]
   simp only [dev, show ∀ x y, x + y - t = y - (t - x) by intros; ring]
 
-lemma dev_mul_int (t) : Integrable (fun x ↦ b.dev (t - x)) a.μ := by
-  simpa only [dev, show ∀ x y, x + y - t = y - (t - x) by intros; ring]
-    using (a.prod_int b ((a * b).dev_int t)).integral_prod_left
-
 lemma call_mul_le (s t) :
     (a * b).call (s + t) ≤ a.call s * b.mass + a.mass * b.call t := by
   rw [call, integral_mul _ _ ((a * b).call_int _), call, call,
@@ -84,11 +81,6 @@ lemma put_mul_le (s t) :
     (a * b).put (s + t) ≤ a.put s * b.mass + a.mass * b.put t := by
   simpa only [← reflect_mul, call_reflect, ← neg_add, neg_neg, mass_reflect]
     using a.reflect.call_mul_le b.reflect (-s) (-t)
-
-lemma dev_mul_le (s t) :
-    (a * b).dev (s + t) ≤ a.dev s * b.mass + a.mass * b.dev t := by
-  simp only [← call_add_put]
-  exact (add_le_add (a.call_mul_le b s t) (a.put_mul_le b s t)).trans_eq (by ring)
 
 lemma le_call_mul (s) (ht : b.mass * t ≤ b.moment) :
     a.call s * b.mass ≤ (a * b).call (s + t) := by

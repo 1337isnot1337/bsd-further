@@ -131,20 +131,5 @@ theorem tape_zero (A : Rows I) : F.tape A 0 0 = (F.X A).o := by
 open OAI.NumberTheory.HeckeWeil.G
 variable [F.Core]
 
-theorem act_ctrl_zero (p : ∀ i, A i → (B i ≃ B i)) {x : Slip K A}
-    (hx : Near S.u x) (h : ∀ᶠ i in S.u, Shows (x i)) (lit : F.Lit (F.deck A x)) :
-    (Mark.base F.W).act (ctrl (A := A) (B := B) p) (F.point (F.deck A x) ⊗ᵍ 0) =
-      F.point (F.deck A x) ⊗ᵍ 0 := by
-  have he := (F.point_perm _ (F.lit_prod lit (F.lit_o B))).symm.trans
-    (congrArg F.point (F.perm_ctrl_o p hx h))
-  rwa [F.point_prod lit (F.lit_o B), F.point_o] at he
-
-theorem act_tapes (hv : Tendsto v S.u (𝓝 0)) {s t} (hx : F.Lit (F.tape A v s))
-    (hy : F.Lit (F.tape B v t)) (g : (A.prod B).Gate (A.prod B)) :
-    (Mark.base F.W).act g (F.point (F.tape A v s) ⊗ᵍ F.point (F.tape B v t)) =
-      F.point (F.tape A v s) ⊗ᵍ F.point (F.tape B v t) := by
-  rw [← F.point_prod hx hy, ← F.point_perm g (F.lit_prod hx hy),
-    F.prod_tape hv, F.perm_tape hv]
-
 end Printer
 end OAI.NumberTheory.BSD.RADCOM.Print

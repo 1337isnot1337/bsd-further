@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -107,10 +108,6 @@ theorem full_mul_le_full_mul (hu : U ≤ A.full) (hv : V ≤ A.full) (p : 0 < W.
     B.full * U ≤ B.full * V ↔ U ≤ V := by
   rwₒ [← (mono_swap B A).map_le_map_iff,map_swap_mul,map_swap_mul]
   exact W.mul_full_le_mul_full hu hv p
-
-theorem full_mul_eq_bot (hu : U ≤ A.full) (p : 0 < W.r B) :
-    B.full * U = ⊥ ↔ U = ⊥ := by
-  simpa using W.full_mul_le_full_mul hu bot_le p
 
 
 namespace Bundle

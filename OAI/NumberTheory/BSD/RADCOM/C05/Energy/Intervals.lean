@@ -159,13 +159,6 @@ end extension
 
 variable [FreeUl u]
 
-lemma side_weak {g : J → F M} {z : Side v J} (hz : 0 ≤ z) :
-    (D.side g z).Weak := by
-  have ht := (h.net.test tendsto_const_nhds (Eventually.of_forall fun _ => hz.1)).limit C
-  have hs := h.test_subdegree tendsto_const_nhds (Eventually.of_forall fun _ => hz.1) ht
-  exact (hs.charges g z.2).weak (h.base.side g hz).toLaw
-    (ht.good.charges g hz.2).full.toGood.weak
-
 section
 
 variable {f : ∀ i, J → F (L i)} {g : J → F M}

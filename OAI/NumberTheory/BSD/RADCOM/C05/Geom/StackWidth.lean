@@ -87,12 +87,6 @@ theorem chargeFlag_const (a : ℝ) :
 @[simp] theorem chargeFlag_zero : s.chargeFlag 0 = 0 :=
   (s.chargeFlag_const 0).trans (by simp)
 
-theorem chargeFlag_add (c r : ι → ℝ) :
-    s.chargeFlag (c + r) = cadd (s.chargeFlag c) (s.chargeFlag r) := by
-  let := Fintype.ofFinite ι
-  simp only [chargeFlag_eq]
-  exact s.blocks.flag_add c r
-
 @[simp] theorem size_chargeFlag_neg (c : ι → ℝ) :
     size (s.chargeFlag (-c)) = size (s.chargeFlag c) := by
   let := Fintype.ofFinite ι

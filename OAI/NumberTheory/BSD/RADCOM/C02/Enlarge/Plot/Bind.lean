@@ -244,9 +244,6 @@ lemma display_act {g : X ⟶ᵍ Y} {a : face X ⟶ᵍ face Y}
     display (g ▷ᵍ x) = a ▷ᵍ display x :=
   (via_act g x).unique (Point.still x).regular (e.travel _)
 
-lemma display_ten (x : p.web X) (y : p.web Y) :
-    display (x ⊗ᵍ y) = (weave X Y).run (display x ⊗ᵍ display y) := rfl
-
 lemma display_surj (X : 𝓔) [Subsingleton X.lay.idx] :
     Function.Surjective (display : p.web X → _) :=
   fun y => ⟨⟨y, still_all y⟩, rfl⟩

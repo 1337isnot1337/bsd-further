@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Mat
 public import Mathlib.Algebra.Module.LinearMap.Basic
@@ -384,13 +385,6 @@ lemma assoc_natural (f : Mat A D) (g : Mat B E) (h : Mat C F) :
   ext
   rw [gate_comp_apply, comp_gate_apply, prod_apply, prod_apply, prod_apply, prod_apply,
     mul_assoc]
-  rfl
-
-lemma runit_natural (f : Mat A B) :
-    gate (.runit B) ⋄ f ⊡ id = f ⋄ gate (.runit A) := by
-  ext
-  rw [gate_comp_apply, comp_gate_apply, prod_apply, id_val, Matrix.one_apply,
-    ite_eq_left (Subsingleton.elim _ _), mul_one]
   rfl
 
 end Mat

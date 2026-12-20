@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Deck
@@ -69,9 +70,6 @@ theorem control : d.Control (exp (2 * b)) x := by
   · have hh : (0 : ℝ) < 1 / 2 := by norm_num
     rw [Desk.R_lift_right _ hh, d.align_o.R_eq hh, mul_one]
     exact le_of_eq <| congrArg _ (by ring)
-
-theorem abs_v : |d.v x| ≤ b :=
-  le_of_tendsto (h.good d).q_v.abs ((eventually_gt_atTop 0).mono fun _ => h.abs_q d)
 
 end Collar
 

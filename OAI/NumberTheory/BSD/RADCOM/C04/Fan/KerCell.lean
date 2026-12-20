@@ -295,21 +295,11 @@ theorem kerSet_eval_singleton (i : I) (a) :
   rw [← show g i = a from hg]
   exact le_cellKer ..
 
-theorem kerSet_eval (i : I) (t) :
-    kerSet hi (cellKer lo x I) {g | g i ∈ t} = kerSet hi (x i) t :=
-  kerSet_preimage (fun g : I → G => g i) (h.kerSet_eval_singleton hI i) t
-
 theorem kerSet_lower (hu : FamKerStable lo hi s x u) (c) :
     kerSet u (cellKer lo (fun i a => u ⊓ x i a) I) c =
       u ⊓ kerSet hi (cellKer lo x I) c := by
   rw [← (h.kerStable_cell hI hu).lower_kerSet]
   exact kerSet_congr fun _ _ => h.cellKer_lower hu hI _
-
-theorem kerSet_upper (hu : FamKerStable lo hi s x u) (c) :
-    kerSet hi (cellKer u (fun i a => u ⊔ x i a) I) c =
-      u ⊔ kerSet hi (cellKer lo x I) c := by
-  rw [← (h.cell hI).upper_kerSet (h.kerStable_cell hI hu)]
-  exact kerSet_congr fun _ _ => cellKer_upper _ _ _ _ hu.mem.1
 
 end KernelPartFam
 

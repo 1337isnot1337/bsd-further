@@ -78,21 +78,6 @@ instance : Semigroup L.TLink where
 theorem mulLeft_mul : x.mulLeft (a * b) = (x.mulLeft b).mulLeft a := by
   apply ext <;> simp [Ob.id_mul, mul_assoc]
 
-theorem mulRight_mul : x.mulRight (a * b) = (x.mulRight a).mulRight b := by
-  apply ext <;> simp [Ob.id_mul, mul_assoc]
-
-theorem mulRight_mulLeft :
-    (x.mulLeft a).mulRight b = (x.mulRight b).mulLeft a := by
-  apply ext <;> simp [mul_assoc]
-
-theorem mulRight_mul_assoc : x.mulRight a * y = x * y.mulLeft a := by
-  apply ext
-  · exact mul_assoc ..
-  · exact mul_assoc ..
-  · exact mul_assoc ..
-  · exact funext (fun _ => mul_assoc ..)
-  · exact mul_assoc ..
-
 namespace Cut
 variable {x} {A : ∀ i, (W i).C.Cut} {B : V.C.Cut} (h : x.Cut A B)
 

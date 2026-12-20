@@ -178,14 +178,6 @@ lemma spec_packetRect {I : Finset ι} (hi : ↑I ⊆ t) (g b) :
     (fun _ hi => (h.packet hi).spec_fan hp hd ..) (fun _ _ _ _ => rfl)
     (h.fam B w).stable_lo hi g b
 
-lemma spec_sup {i j} (hi : i ∈ t) (hj : j ∈ t) (ne : i ≠ j) (g b g' b') :
-    (W.place p).spec d (F.S B w) (σ i B w g b ⊔ σ j B w g' b') =
-      F.specPacket p d (σ i) B w g b ⊔ F.specPacket p d (σ j) B w g' b' :=
-  (W.monoScaleOn_spec p hd bundle).sup_packet (.ofLen bot_le)
-    (((W.place p).tor_red hd _).strict.isStrictOn bot_le)
-    ((h.fam B w).fan hj) ((h.packet hj).spec_fan hp hd ..)
-    (fun _ _ => rfl) ((h.fam B w).stable hj hi ne.symm g b) g' b'
-
 end Sheet.Table.IsRFPacketFam
 
 namespace PacketRF.Laws

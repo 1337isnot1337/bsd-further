@@ -192,10 +192,6 @@ theorem eq_of_rowLE (h : D.IsFace F) (hp : p ∈ F) (hq : q ∈ F)
   exact h.not_rowLE_erase hp (le.trans ((h.erase p).rowLE
     (Finset.mem_erase.mpr ⟨Ne.symm ne, hq⟩)))
 
-theorem eq_of_v_eq (h : D.IsFace F) (hp : p ∈ F) (hq : q ∈ F) (e : p.v = q.v) :
-    p = q :=
-  h.eq_of_rowLE hp hq (by rw [e])
-
 end IsFace
 
 variable [DecidableEq (Wall ℤ)]

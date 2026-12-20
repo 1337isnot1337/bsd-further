@@ -70,15 +70,6 @@ theorem central_const (a : ℝ) : central (fun _ => a) = (anchor a : F (WProd L 
 theorem central_zero : central 0 = (0 : F (WProd L w)) :=
   (central_const 0).trans (by simp)
 
-theorem central_add : central (s + t) =
-    cadd (central s : F (WProd L w)) (central t) :=
-  get_ext fun i => by rw [get_central, get_cadd, get_central, get_central, cadd_anchor,
-    shift_anchor, Pi.add_apply]
-
-theorem central_smul {r : ℝ} (h : 0 ≤ r) :
-    central (r • s) = dil r (central s : F (WProd L w)) :=
-  get_ext fun i => by rw [get_central, get_dil, get_central, dil_anchor h]; rfl
-
 theorem continuous_central : Continuous (central : _ → F (WProd L w)) :=
   continuous_join.comp (continuous_pi fun i => continuous_anchor.comp (continuous_apply i))
 
@@ -203,11 +194,5 @@ theorem CanCatF.simpleOn_catF (h : c.CanCatF x) (hx : SimpleOn (c.grOn D) x) (bo
 
 variable (b : IsBasisLattice D) (lo : ∀ i, c.lo i ∈ D) (hi : ∀ i, c.hi i ∈ D)
 include b lo hi
-
-theorem basis_grOn : IsBasisLattice (c.grOn D) where
-  bot_mem i := lo i
-  top_mem i := hi i
-  infClosed _ hu _ hv i := b.inf_mem (hu i) (hv i)
-  supClosed _ hu _ hv i := b.sup_mem (hu i) (hv i)
 
 end OAI.NumberTheory.BSD.RADCOM.FChain

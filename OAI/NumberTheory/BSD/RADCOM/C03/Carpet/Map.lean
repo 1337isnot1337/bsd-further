@@ -111,8 +111,6 @@ variable {f} {g : S.Hom B A}
 
 lemma map_cancel (h : S.comp g f = S.id A) (x) : P.map g (P.map f x) = x := by
   rw [← P.map_comp, h, P.map_id]
-lemma comap_cancel (h : S.comp g f = S.id A) (x) : P.comap f (P.comap g x) = x := by
-  rw [← P.comap_comp, h, P.comap_id]
 
 lemma len_map_cancel (h : S.comp g f = S.id A) (x) : len (P.map f x) = len x :=
   le_antisymm (P.len_map_le ..) (by nth_rw 1 [← P.map_cancel h x]; exact P.len_map_le ..)

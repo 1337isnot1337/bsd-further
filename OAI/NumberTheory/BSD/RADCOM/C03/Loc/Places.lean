@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Window
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Comp
@@ -202,12 +203,6 @@ theorem val (A B) :
   rw [F.d, F.d, p.weight]
 
 end Places
-
-theorem specPlaces_id (e : v.Extended) : (id W).SpecPlaces v v where
-  toPlaces := places_id v
-  left := e
-  right := e
-  spec _ _ := rfl
 
 namespace SpecPlaces
 

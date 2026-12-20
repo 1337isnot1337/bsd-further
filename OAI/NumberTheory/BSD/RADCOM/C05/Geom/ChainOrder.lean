@@ -213,16 +213,6 @@ def ofSteps {I : Type} [Fintype I] [LinearOrder I] (lo hi : I → L) (le : ∀ i
   telesc f := telescSteps (fun h => congrArg f (step h)) (fun h => congrArg f (first h))
     (fun h => congrArg f (last h)) (fun h => congrArg f (empty h))
 
-/-- Chain from monotone endpoint list. -/
-def ofFin {n : ℕ} (f : Fin (n+1) → L) (mono : Monotone f)
-    (bot : f 0 = ⊥) (top : f (.last _) = ⊤) : FChain L where
-  ι := Fin n
-  lo i := f i.castSucc
-  hi i := f i.succ
-  le _ := mono Fin.castSucc_lt_succ.le
-  disjoint h := mono h
-  telesc g := (sum_rises (fun i => g (f i))).trans (by rw [bot, top])
-
 /-- Chain consisting of the full interval alone. -/
 def single (L : Type*) [PartialOrder L] [BoundedOrder L] : FChain L where
   ι := Unit

@@ -120,29 +120,7 @@ lemma hren_comp (ha : A.PD s) (hf : CanRen s f) (hg : CanRen (s.image f) g) :
   rw [ha.on.ren_eq] at hg' ⊢
   rw [W.hpull_comp E (hf.pull ha) hg', QMat.selectOn_mul hm]
 
-lemma hren_inv (ha : A.PD s) (hf : CanRen s f) (h : Set.LeftInvOn g f s) :
-    W.hren E (A.ren f) g ⊚ W.hren E A f = (W.horiz E A).id := by
-  rw [W.hren_comp E ha hf (hf.inv h), W.hren_congr E ha (f := g ∘ f) (g := id) h,
-    W.hren_id E ha]
-
-lemma hren_mark (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.Bridge] {x}
-    (ha : A.PD s) (hb : B.PD s) (hx : x ∈ T.H (B-A)) (hf : CanRen s f) :
-    W.hren T.E B f ⊚ W.mark T A B x =
-      W.mark T (A.ren f) (B.ren f) (T.ren f x) ⊚ W.hren T.E A f := by
-  rw [W.hren_eq _ ha hf, W.hren_eq _ hb hf, ha.on.ren_eq, hb.on.ren_eq,
-    T.ren_eq hx (hb.on.sub ha.on) hf.color]
-  refine W.hpull_mark T ha hb hx hf.integral hf.card.symm ?_ ?_
-  · rw [← ha.on.ren_eq]; exact hf.pd ha
-  · rw [← hb.on.ren_eq]; exact hf.pd hb
-
 open CategoryTheory AG.Space
-
-lemma deck_hren (ha : A.PD s) (hf : CanRen s f)
-    {x : pt KB ⟶ E.world} (hx : IsOfFinAddOrder x) :
-    W.deck E (A.ren f) x ⊚ W.hren E A f =
-      W.hren E A f ⊚ W.deck E A (x ≫ E.lin kbI color color (.selectOn s f)) := by
-  rw [W.hren_eq E ha hf, ha.on.ren_eq]
-  exact W.deck_hpull E (hf.pull ha) hx
 
 lemma deck_cut (ha : A.PD s)
     {x : pt KB ⟶ E.world} (hx : IsOfFinAddOrder x) :

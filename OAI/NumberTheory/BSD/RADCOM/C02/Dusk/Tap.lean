@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Digit
 
@@ -134,9 +135,6 @@ lemma tapAdd (hx : Free (tap p l x) r) (hy : Free (tap p l y) r) :
 
 lemma tapNeg (hx : Free (tap p l x) r) : Free (tap p l (-x)) r := by
   simpa only [tap_neg]
-
-lemma tapSub (hx : Free (tap p l x) r) (hy : Free (tap p l y) r) :
-    Free (tap p l (x-y)) r := by rw [sub_eq_add_neg]; exact hx.tapAdd hy.tapNeg
 
 lemma tapWeaken {m : Line S.Site} (hx : Free (tap p l x) r)
     (h : ∀ᶠ n in atTop, (m n).Fits (l n)) :

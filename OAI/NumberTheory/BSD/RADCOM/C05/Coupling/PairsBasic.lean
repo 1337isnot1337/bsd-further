@@ -65,13 +65,6 @@ variable {p}
 
 theorem work_subset (p : Pairs) (pool) : p.work pool ⊆ pool := fun _ hi => hi.1
 
-theorem disjoint_axes {s : Finset ℕ} (hs : ↑s ⊆ p.work pool) (n) :
-    Disjoint s (p.axes n) := by
-  refine Finset.disjoint_left.mpr ?_
-  intro i hi hj
-  obtain ⟨c, a, _, rfl⟩ := mem_axes_iff.mp hj
-  exact (hs hi).2.2 _ _ rfl
-
 namespace Valid
 
 variable (hp : p.Valid k pool)

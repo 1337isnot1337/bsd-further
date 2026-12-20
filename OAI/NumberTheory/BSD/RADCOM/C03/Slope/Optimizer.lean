@@ -113,9 +113,6 @@ variable [MetricSpace L] [DistRank L] [IicComplete L]
 lemma Good.tendsto_hi (h : D.Good) : Tendsto D.hi atTop (𝓝 ⊥) :=
   h.relativeLaw.opt_atTop h.bot (fun _ _ ↦ bot_le) tendsto_id (Eventually.of_forall h.hi_opt)
 
-lemma FullOn.tendsto_hi' (h : D.FullOn x) : Tendsto D.hi atBot (𝓝 x) :=
-  h.relativeLaw.opt_atBot h.top (fun _ ↦ h.le) tendsto_id (Eventually.of_forall h.hi_opt)
-
 end
 
 /-- Comparative sorting. The second problem prefers larger cuts, even after

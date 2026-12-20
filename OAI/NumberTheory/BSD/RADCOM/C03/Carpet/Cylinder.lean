@@ -144,10 +144,6 @@ lemma monotone_left (A B) : Monotone (fun y : P.Cut B => P.left A y) :=
 lemma left_inf (A) (y z : P.Cut B) : P.left A (y ⊓ z) = P.left A y ⊓ P.left A z :=
   (P.scales_left A B).inf y z
 
-lemma dist_left (A) (y z : P.Cut B) :
-    dist (P.left A y) (P.left A z) = P.rk A * dist y z :=
-  ((P.scales_left A B).dist_eq y z).trans (mul_comm ..)
-
 lemma one_left (y : P.Cut B) : P.map (S.transport (one_mul B)) (P.left 1 y) = y := by
   rw [left, S.braid_one_right, P.map_transport_map_transport]
   exact P.right_one y
@@ -171,11 +167,6 @@ lemma map_tensor_left_le (f : S.Hom A C) (y : P.Cut B) :
     P.map (S.tensor f (S.id B)) (P.left A y) ≤ P.left C y := by
   rw [left, ← P.braid_nat]
   exact P.monotone_map _ (P.map_whisker_right_le ..)
-
-lemma map_tensor_left {f : S.Hom A C} (h : S.IsIso f) (y : P.Cut B) :
-    P.map (S.tensor f (S.id B)) (P.left A y) = P.left C y := by
-  rw [left, ← P.braid_nat]
-  exact congrArg _ (P.map_whisker_right h y)
 
 /-- cylinder in middle factor. -/
 lemma right_left (A) (y : P.Cut B) (C) :
@@ -223,12 +214,6 @@ lemma block_right (w : P.Cut D) :
       P.right w C :=
   le_antisymm (sup_le (P.map_whisker_right_le ..) (P.map_whisker_right_le ..))
     ((P.le_block (d.whisker D) ..).mpr ⟨P.map_whisker_right_le .., P.map_whisker_right_le ..⟩)
-
-lemma block_left (w : P.Cut D) :
-    P.block (S.tensor i (S.id D)) (S.tensor j (S.id D)) (P.left A w) (P.left B w) =
-      P.left C w :=
-  le_antisymm (sup_le (P.map_tensor_left_le ..) (P.map_tensor_left_le ..))
-    ((P.le_block (d.tensor D) ..).mpr ⟨P.map_tensor_left_le .., P.map_tensor_left_le ..⟩)
 
 end
 
@@ -320,10 +305,6 @@ lemma scales_box_right (x : P.Cut A) (B) : Scales (fun y : P.Cut B => P.box x y)
 lemma box_sup (x : P.Cut A) (y y' : P.Cut B) :
     P.box x (y ⊔ y') = P.box x y ⊔ P.box x y' :=
   (h.scales_box_right x B).sup y y'
-
-lemma sup_box (x x' : P.Cut A) (y : P.Cut B) :
-    P.box (x ⊔ x') y = P.box x y ⊔ P.box x' y :=
-  (h.scales_box_left A y).sup x x'
 
 end Pure
 

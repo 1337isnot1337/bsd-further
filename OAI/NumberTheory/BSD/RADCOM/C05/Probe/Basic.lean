@@ -239,11 +239,6 @@ theorem tr_lift_mul (X) (A : HMat ℕ) :
     rw [(P.on_lift _).2.eq_zero hb, HMat.mat_diagId, (QMat.cols_diagId _).eq_zero hb]
   rw [(P.on_lift _).1.eq_zero ha, HMat.mat_diagId, (QMat.rows_diagId _).eq_zero ha]
 
-theorem tr_lift (X) : (P.lift X).tr = X.dot 1 := by
-  rw [← P.inner_lift_lift, HMat.inner_eq_tr, lift_one, HMat.mat_diagId,
-    (P.on_lift _).2.mul_diagId]
-  rfl
-
 theorem quad_col (A) (i x) :
     (A : HMat ℕ).quad (P.col i x) = (P.drop A).ev i x x := by
   rw [Form.ev_eq, drop_eq, HMat.ev_real_self, HMat.push_quad, col_eq]

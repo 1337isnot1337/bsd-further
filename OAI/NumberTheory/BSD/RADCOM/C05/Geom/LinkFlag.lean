@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.TransportFlag
@@ -26,10 +27,6 @@ theorem scaleLen_one (M : C.Map D) [M.PP] [M.LengthPreserving] : M.ScaleLen 1 wh
   nonneg := zero_le_one
   len_cut d u := (M.len_cut d u).trans (one_mul _).symm
 
-theorem Measured.scaleLen (h : M.Measured (Length.charge D) c) (hc : 0 ≤ c) :
-    M.ScaleLen c :=
-  ⟨hc, fun d u => (h.cut d u).trans (mul_comm ..)⟩
-
 namespace ScaleLen
 variable (h : M.ScaleLen c)
 include h
@@ -55,10 +52,6 @@ theorem len_link (l : M.Link) {U} (u : U ≤ l.src.full) :
 
 theorem rk_tgt (l : M.Link) : l.tgt.rk = c * l.src.rk :=
   (Preserves.link_obj h.measured l).trans (mul_comm ..)
-
-theorem len_link_arr (l m : M.Link) {f : C.Arr} (hf : f :ₒ l.src ⟶ m.src) :
-    len (l.arr m f) = c * len f :=
-  (Preserves.link_arr h.measured l m hf).trans (mul_comm ..)
 
 theorem gap_link (l : M.Link) {U} (u : U ≤ l.src.full) (V) :
     gap (l.cut U) (l.cut V) = c * gap U V := by

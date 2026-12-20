@@ -66,12 +66,6 @@ variable (h : KernelPartFam lo hi s x) (hf : LatMapOn lo hi lo' hi' f)
   (he : ∀ i ∈ s, ∀ a, f (x i a) = y i a)
 include h hf he
 
-theorem map_cellKer (hI : ↑I ⊆ s) (g) :
-    f (cellKer lo x I g) = cellKer lo' y I g := by
-  rw [cellKer, hf.fjoin (left_mem_Icc.mpr h.le)
-    (fun (i : I) _ => (h.part (hI i.property)).mem (g i)), hf.lo]
-  exact fjoin_congr fun i _ => he _ (hI i.property) _
-
 theorem map : KernelPartFam lo' hi' s y where
   le := hf.le h.le
   part hi := (h.part hi).map hf (he _ hi)
@@ -166,12 +160,6 @@ variable [Fintype G] {P : ι → G → ℝ → L} {d : ι → G → ℝ}
 variable (h : IsFanFam lo hi s a P) (hd : ∀ i ∈ s, ∀ g, 0 ≤ d i g)
   (ht : ∀ i ∈ s, ∑ g, d i g = a i)
 include h hd ht
-
-theorem partFam :
-    KernelPartFam lo hi s (fun i g => P i g (d i g)) :=
-  ⟨h.le, fun hi => (h.fan hi).part (hd _ hi) (ht _ hi),
-    fun hi hj hne g =>
-      (h.fan hi).kerStable (hd _ hi) (ht _ hi) (h.stable hi hj hne g _)⟩
 
 theorem kerStable (hu : FamStable lo hi s a P u) :
     FamKerStable lo hi s (fun i g => P i g (d i g)) u :=

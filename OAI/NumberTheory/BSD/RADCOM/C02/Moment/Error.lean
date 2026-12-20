@@ -70,16 +70,6 @@ lemma Align.gen (p : D.Align x y) : D.Gen x := by
 
 lemma gen_o (D : Desk X Y) [D.Laws] : D.Gen X.o := D.align_o.gen
 
-lemma Gen.err_bounded (hx : D.Gen x) (hy : D.rev.Gen y) :
-    ∃ C, ∀ᶠ J in atTop, D.err x y J ≤ C := by
-  obtain ⟨k,hxk,hyk⟩ := (hx.toGood.control.and hy.toGood.control).exists
-  obtain ⟨c,hc⟩ := hx.bounded
-  obtain ⟨d,hd⟩ := hy.bounded
-  refine ⟨48*k + (c+d), ?_⟩
-  filter_upwards [eventually_ge_atTop 2, hc, hd] with J hJ hc hd
-  rw [rev_err] at hd
-  exact (hxk.err_le hyk hJ).trans (add_le_add le_rfl (add_le_add hc hd))
-
 lemma Good.qerr_le (hx : D.Good x) (hy : D.rev.Good y) (hJ : 0 < J) :
     J * (D.q x y J - (D.v x + D.rev.v y)) ≤ D.err x y J :=
   mul_le_mul_of_nonneg_left (sub_le_sub (hx.q_le_T hy hJ) le_rfl) hJ.le

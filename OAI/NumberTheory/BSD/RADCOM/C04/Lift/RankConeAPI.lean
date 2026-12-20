@@ -35,12 +35,6 @@ theorem tendsto_len_top :
     Tendsto (fun i => r i * len (⊤ : L i)) l (𝓝 (total M)) :=
   c.valCone.tendsto_len c.lim_top
 
-include c in
-theorem tendsto_len_bot :
-    Tendsto (fun i => r i * len (⊥ : L i)) l (𝓝 0) := by
-  rw [← len_bot (L := M)]
-  exact c.valCone.tendsto_len c.lim_bot
-
 /-- Limit as a lattice hom on Pi. -/
 def hom : BoundedLatticeHom (∀ i, L i) M where
   toFun := c.lim

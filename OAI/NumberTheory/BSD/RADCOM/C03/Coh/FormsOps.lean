@@ -40,10 +40,6 @@ theorem plus : W.Comm (A ⊞ C) (B ⊞ D) := by
   rw [W.η.ob_plusT, ← Arr.id_plus_id]
   exact h.toRational.plus k.toRational
 
-theorem gap_plus : W.formGap (A ⊞ C) (B ⊞ D) = W.formGap A B + W.formGap C D := by
-  rw [formGap,W.η.ob_plusT, ← Arr.id_plus_id]
-  exact h.pole_plus k.toRational
-
 /-! ## Products -/
 
 theorem mul : W.Comm (A * C) (B * D) := by
@@ -76,10 +72,6 @@ theorem gap_mul_left :
     W.formGap (C * A) (C * B) = W.r C * W.formGap A B := by
   rw [formGap,W.η.ob_mulT, Ob.id_mul]
   exact h.pole_id_mul c
-
-theorem mul_meet :
-    W.meet (C * A) (C * B) = C * W.meet A B := by
-  rw [← (c.comm.mul h).domain_eq, W.η.ob_mulT, Ob.id_mul, h.domain_id_mul c, h.domain_eq]
 
 theorem join_mul :
     W.join (A * C) (B * C) = W.join A B * C := by
@@ -248,9 +240,5 @@ theorem cut_im_incl (h : W.Below A B) :
 theorem cut_bandCut (h : W.Below A B) (k : W.Below C B) :
     F.c.cut (W.bandCut A B C) = V.bandCut (F.c.ob A) (F.c.ob B) (F.c.ob C) := by
   rwₒ [bandCut,F.c.cut_mapT,F.arr_bandProj h,F.cut_im_incl k,bandCut]
-
-theorem ob_bandForm (h : W.Below A B) (u : U ≤ (W.band A B).full) :
-    F.c.ob (W.bandForm A B U) = V.bandForm (F.c.ob A) (F.c.ob B) (F.c.cut U) := by
-  rwₒ [bandForm,F.c.ob_subT,F.c.cut_comapT,F.arr_bandProj h,bandForm]
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Map

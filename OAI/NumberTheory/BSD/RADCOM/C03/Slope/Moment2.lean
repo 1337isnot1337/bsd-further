@@ -96,10 +96,6 @@ lemma ms_sum (h : ∀ i ∈ s, (f i).Square) :
 lemma Square.smul (h : a.Square) (c : ℝ≥0) : (c • a).Square :=
   h.integrable.smul_measure_nnreal
 
-lemma ms_scale (a : SLaw) {c : ℝ} (hc : 0 ≤ c) :
-    (a.scale c).ms = c * a.ms := by
-  simp [scale, Real.coe_toNNReal c hc]
-
 lemma Square.scale (h : a.Square) (c : ℝ) : (a.scale c).Square := h.smul _
 
 lemma Square.normalize (h : a.Square) : a.normalize.Square := h.scale _
@@ -230,18 +226,6 @@ lemma ms_of_bounds {M : ℝ} (hs : a.Lower (-M)) (ht : a.Upper M) :
   apply ms_of_abs_le
   filter_upwards [hs,ht] with x hx hx'
   exact abs_le.mpr ⟨hx,hx'⟩
-
-/-- Bhatia–Davis inequality (total units). -/
-lemma ms_interval {s t : ℝ} (hs : a.Lower s) (ht : a.Upper t) :
-    a.ms ≤ (s+t) * a.moment - a.mass * (s*t) := by
-  rw [mass, ← smul_eq_mul _ (s*t), ← integral_const, moment,
-    ← integral_const_mul,
-    ← integral_sub (a.integrable.const_mul (s+t)) (integrable_const (s*t))]
-  apply integral_mono_ae (square_of_bounds hs ht)
-    ((a.integrable.const_mul (s+t)).sub (integrable_const (s*t)))
-  filter_upwards [hs,ht] with x hx hx'
-  change x^2 ≤ (s+t)*x - s*t
-  linarith [mul_nonneg (sub_nonneg.mpr hx) (sub_nonneg.mpr hx')]
 
 
 /-- Given mean and variance bound, in normalized units.

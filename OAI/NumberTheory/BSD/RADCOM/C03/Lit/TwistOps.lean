@@ -20,9 +20,6 @@ lemma line_nonpos (hd : d.Over g) (h : d ≤ 0) :
 lemma neg_mul_line (hd : d.Over g) : T.line (-d) * T.line d = 1 := by
   rw [← T.line_add hd.neg hd, neg_add_cancel, T.line_zero]
 
-lemma line_mul_neg (hd : d.Over g) : T.line d * T.line (-d) = 1 := by
-  rw [← T.line_add hd hd.neg, add_neg_cancel, T.line_zero]
-
 variable [W.Strict]
 
 lemma comm (hd : d.Over g) (he : e.Over g) : W.Comm (T.line d) (T.line e) :=
@@ -114,13 +111,7 @@ lemma all_deg (d : Bill) : W.d (T.line d) = d.deg := T.d_line (by simp)
 
 variable [W.Strict]
 
-lemma all_comm (d e : Bill) : W.Comm (T.line d) (T.line e) :=
-  T.comm (by simp) (by simp)
-
 lemma all_sup (d e : Bill) : T.line (d ⊔ e) = W.join (T.line d) (T.line e) :=
   T.line_sup (by simp) (by simp)
-
-lemma all_inf (d e : Bill) : T.line (d ⊓ e) = W.meet (T.line d) (T.line e) :=
-  T.line_inf (by simp) (by simp)
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Twist

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Action
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Arrows
@@ -35,18 +36,6 @@ theorem comm_d (hf : Mat W s c d f) {p : Wall ℤ}
     (d.grid W t).d F p A ⊚ f t F A :=
   hf.comm (h.wall hp)
 
-theorem comm_mark (hf : Mat W s c d f) (h : W.Test s t F A)
-    (hb : W.k.Allows t B) {z} (hz : z ∈ T.H B) :
-    f t F (A + B) ⊚ (c.grid W t).mark F B A z =
-    (d.grid W t).mark F B A z ⊚ f t F A :=
-  hf.comm (h.mark hb hz)
-
-
-theorem comm_res (hf : Mat W s c d f) (h : W.Test s t F A)
-    (hg : W.IsFace (t \ s) G) (hr : G.Refines F) :
-    f t G A ⊚ (c.grid W t).res F G A =
-    (d.grid W t).res F G A ⊚ f t F A :=
-  hf.comm (h.res hg hr)
 
 theorem gridHom (hf : Mat W s c d f) (ht : W.Above s t) :
     (c.grid W t).Hom (W.fresh s t) (d.grid W t) (f t) :=

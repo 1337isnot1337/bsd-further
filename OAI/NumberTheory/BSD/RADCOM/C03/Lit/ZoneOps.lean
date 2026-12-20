@@ -70,11 +70,5 @@ lemma deg_restrict (a : Bill) (S : Zone r) :
     (a.restrict S).deg = (a.restrict S).localDeg r :=
   tsum_eq_single r (fun _ h => localDeg_const (fun v => a.restrict_away S v h))
 
-lemma deg_restrict_top (a : Bill) (r : RP) :
-    (a.restrict (⊤ : Zone r)).deg = a.localDeg r := by
-  rw [deg_restrict]
-  exact le_antisymm (localDeg_mono fun v => (a.restrict_mem (Zone.mem_top v)).le)
-    (localDeg_mono fun v => (a.restrict_mem (Zone.mem_top v)).ge)
-
 end Bill
 end OAI.NumberTheory.BSD.RADCOM

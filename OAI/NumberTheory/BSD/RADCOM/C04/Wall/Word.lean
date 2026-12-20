@@ -111,10 +111,6 @@ theorem actInto (hA : D.Valid A) (hl : D.Steps l) :
     W.actInto l A :ₒ W.X (A - weight l) ⟶ W.X A := by
   simpa only [WallRep.actInto, sub_add_cancel] using t.act dc (dc.backs hA hl) hl
 
-omit dc in
-theorem act_singleton (hA : D.Valid A) (hp : D.Step p) : W.act [p] A = W.d p A := by
-  rw [act_cons, act_nil, id_comp (t.on hA hp).tgt]
-
 theorem act_append (hA : D.Valid A) (h₁ : D.Steps l₁) (h₂ : D.Steps l₂) :
     W.act (l₁ ++ l₂) A = W.act l₂ (A + weight l₁) ⊚ W.act l₁ A := by
   induction l₁ generalizing A with
@@ -123,24 +119,6 @@ theorem act_append (hA : D.Valid A) (h₁ : D.Steps l₁) (h₂ : D.Steps l₂) 
     obtain ⟨hp,hl⟩ := steps_cons.mp h₁
     rw [List.cons_append, act_cons, ih (dc.step hA hp) hl, comp_assoc, act_cons, weight_cons, add_assoc]
 
-theorem actInto_append (hA : D.Valid A) (h₁ : D.Steps l₁) (h₂ : D.Steps l₂) :
-    W.actInto (l₁ ++ l₂) A = W.actInto l₂ A ⊚ W.actInto l₁ (A - weight l₂) := by
-  rw [WallRep.actInto, weight_append, add_comm, ← sub_sub,
-    t.act_append dc (dc.backs (dc.backs hA h₂) h₁) h₁ h₂, sub_add_cancel]
-  rfl
-
-theorem act_prop {R : C.Arr → Prop}
-    (rid : ∀ X : C.Ob, R X.id) (rc : ∀ ⦃a b : C.Arr⦄, R b → R a → a.tgt = b.src → R (b ⊚ a))
-    (hA : D.Valid A) (hl : D.Steps l)
-    (h : ∀ ⦃B⦄, D.Valid B → ∀ p ∈ l, R (W.d p B)) : R (W.act l A) := by
-  induction l generalizing A with
-  | nil => rw [act_nil]; exact rid _
-  | cons p l ih =>
-    obtain ⟨hp,hl⟩ := steps_cons.mp hl
-    have hb := dc.step hA hp
-    rw [act_cons]
-    exact rc (ih hb hl fun _ hv _ hq => h hv _ (List.mem_cons_of_mem _ hq))
-      (h hA _ List.mem_cons_self) ((t.on hA hp).tgt.trans (t.act dc hb hl).src.symm)
 end Typed
 
 theorem Hom.act_comm (h : W.Hom D W' f) (dc : D.Closed)
@@ -153,11 +131,6 @@ theorem Hom.act_comm (h : W.Hom D W' f) (dc : D.Closed)
     obtain ⟨hp,hl⟩ := steps_cons.mp hl
     rw [act_cons, act_cons, weight_cons, ← add_assoc, ← comp_assoc, ih (dc.step hA hp) hl,
       comp_assoc, h.comm hA hp, ← comp_assoc]
-
-theorem Hom.actInto_comm (h : W.Hom D W' f) (dc : D.Closed)
-    (hA : D.Valid A) (hl : D.Steps l) :
-    f A ⊚ W.actInto l A = W'.actInto l A ⊚ f (A - weight l) := by
-  simpa only [actInto, sub_add_cancel] using h.act_comm dc (dc.backs hA hl) hl
 
 theorem MarkLaws.act_comm (h : W.MarkLaws D P m) (dc : D.Closed)
     (hA : D.Valid A) (hl : D.Steps l) {H x} (hH : P H) (hx : x ∈ T.H H) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ResTest
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Basic
@@ -88,11 +89,6 @@ theorem Laws.d_resHom (h : W.Laws D) {p : Wall ℤ} (hp : D.Step p) (hA : D.Vali
   on hF := h.typed.d hF hA hp
   comm hF hG e := (h.res_d hF hG e hA hp).symm
 
-theorem Laws.mark_resHom (h : W.Laws D) {H t} (hH : D.Allows H)
-    (ht : t ∈ T.H H) (hA : D.Valid A) :
-    ResHom D.Node W A W (A + H) (fun F => W.mark F H A t) where
-  on hF := h.typed.mark hF hA hH ht
-  comm hF hG e := (h.res_mark hF hG e hA hH ht).symm
 end
 
 end Grid

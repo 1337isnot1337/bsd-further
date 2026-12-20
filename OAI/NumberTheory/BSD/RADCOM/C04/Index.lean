@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Order.Monoid.Prod
 public import OAI.NumberTheory.BSD.RADCOM.C04.DigitIndex
@@ -179,10 +180,6 @@ lemma digit_nonneg {t} (ht : 0 ≤ t) : 0 ≤ digit p t :=
 lemma wall_mono : Monotone (wall v j) := fun _ _ h => by
   rw [← sub_nonneg, ← map_sub]
   exact wall_nonneg _ _ (sub_nonneg.mpr h)
-
-lemma digit_mono : Monotone (digit p) := fun _ _ h => by
-  rw [← sub_nonneg, ← map_sub]
-  exact digit_nonneg _ (sub_nonneg.mpr h)
 
 variable {v j p}
 

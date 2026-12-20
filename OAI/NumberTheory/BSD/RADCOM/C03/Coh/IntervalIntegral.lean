@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
@@ -140,16 +141,8 @@ theorem eta_postMap_lift :
 theorem subMap : W.Integral (W.pre A X) (W.pre B Y) (f.subMap X Y) :=
   W.integral hx.bundle_pre hy.bundle_pre (by wt) (h.eta_preMap_lift hx hy le)
 
-theorem lift_subMap :
-    W.lift (W.pre A X) (W.pre B Y) (f.subMap X Y) = W.preMap (W.lift A B f) X Y :=
-  W.lift_eq hx.bundle_pre hy.bundle_pre (by wt) (h.eta_preMap_lift hx hy le)
-
 theorem quotMap : W.Integral (W.post A X) (W.post B Y) (f.quotMap X Y) :=
   W.integral hx.bundle_post hy.bundle_post (by wt) (h.eta_postMap_lift hx hy le)
-
-theorem lift_quotMap :
-    W.lift (W.post A X) (W.post B Y) (f.quotMap X Y) = W.postMap (W.lift A B f) X Y :=
-  W.lift_eq hx.bundle_post hy.bundle_post (by wt) (h.eta_postMap_lift hx hy le)
 
 end Integral
 
@@ -188,11 +181,6 @@ theorem pre : W.Below (W.pre A X) (W.pre B X) :=
   W.below hx.bundle_pre (h.reg_iff.mp hx).bundle_pre
     (by wt) (h.eta_preMap_incl hx)
 
-theorem incl_pre :
-    W.incl (W.pre A X) (W.pre B X) = W.preMap (W.incl A B) X X :=
-  W.incl_eq hx.bundle_pre (h.reg_iff.mp hx).bundle_pre
-    (by wt) (h.eta_preMap_incl hx)
-
 theorem eta_postMap_incl :
     W.η.arr (W.postMap (W.incl A B) X X) = (W.η.ob (W.post A X)).id := by
   rw [W.eta_postMap (W.incl_bundle_on ..) hx (h.reg_iff.mp hx), h.eta_incl,
@@ -202,11 +190,6 @@ theorem eta_postMap_incl :
 
 theorem post : W.Below (W.post A X) (W.post B X) :=
   W.below hx.bundle_post (h.reg_iff.mp hx).bundle_post
-    (by wt) (h.eta_postMap_incl hx)
-
-theorem incl_post :
-    W.incl (W.post A X) (W.post B X) = W.postMap (W.incl A B) X X :=
-  W.incl_eq hx.bundle_post (h.reg_iff.mp hx).bundle_post
     (by wt) (h.eta_postMap_incl hx)
 
 theorem deg_diff_le :

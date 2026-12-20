@@ -315,10 +315,6 @@ lemma val_of [Stable P] (hs : P s) (h : ∀ᶠ D in divFilter, ∀ i, f D i ∈ 
     P (values f) :=
   bsubset hs (by simpa)
 
-lemma val_comp [Stable P] (h : P (values f)) (r : ∀ D, κ D → ι D) :
-    P (values (fun D j => f D (r D j))) :=
-  val_of h (Eventually.of_forall fun _ _ => value_mem _ _)
-
 lemma val_zero [Stable P] : P (values (fun D (_ : ι D) => 0)) :=
   val_of bzero (by simp)
 
@@ -348,10 +344,6 @@ section Scalar
 
 variable {x y : ℕ → KB}
 
-lemma sc_of [Stable P] (hs : P s) (h : ∀ᶠ D in divFilter, x D ∈ s D) :
-    P (scalar x) :=
-  bsubset hs (by simpa)
-
 lemma scalar_neg (x : ℕ → KB) : scalar (-x) = -scalar x := by
   funext; simp [scalar]
 
@@ -370,10 +362,6 @@ lemma scalar_mul (x y : ℕ → KB) : scalar (x*y) = scalar x * scalar y := by
 lemma sc_zero [Stable P] : P (scalar 0) := bzero
 lemma sc_one [HasOne P] : P (scalar 1) := bone
 
-lemma sc_neg [Stable P] (h : P (scalar x)) : P (scalar (-x)) :=
-  scalar_neg x ▸ bneg h
-lemma sc_add [Stable P] (h : P (scalar x)) (k : P (scalar y)) : P (scalar (x+y)) :=
-  scalar_add x y ▸ badd h k
 lemma sc_sub [Stable P] (h : P (scalar x)) (k : P (scalar y)) : P (scalar (x-y)) :=
   scalar_sub x y ▸ bsub h k
 

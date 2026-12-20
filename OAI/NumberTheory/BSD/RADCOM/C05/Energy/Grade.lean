@@ -248,14 +248,6 @@ lemma slab_cat {x} (hx : c.CanCatF x) :
   funext t
   rw [slab, slab, hx.cut_catF, h.deg_cat (hx t), h.deg_grade_top]
 
-lemma adm_cat {x} (hx : c.CanCatF x) (ha : (d.grade c).Adm x) :
-    d.Adm (c.catF x) where
-  ae := by
-    filter_upwards [ha.ae] with t ht
-    rw [hx.cut_catF]
-    exact h.reg_cat ht
-  integrable := h.slab_cat hx ▸ ha.integrable
-
 lemma fd_cat {x} (hx : c.CanCatF x) :
     d.fd (c.catF x) = (d.grade c).fd x := by
   rw [fd, fd]
@@ -263,16 +255,6 @@ lemma fd_cat {x} (hx : c.CanCatF x) :
 
 variable (hc : d.ChainReg c)
 include hc
-
-lemma adm_grade_aligned {x} (hx : c.AlignedF x) (ha : d.Adm x) :
-    (d.grade c).Adm (c.gradeF x) where
-  ae := by
-    filter_upwards [ha.ae] with t ht
-    rw [c.cut_gradeF]
-    exact h.grade_reg hc ht
-  integrable := by
-    rw [← h.slab_cat hx.canCatF, hx.catF_gradeF]
-    exact ha.integrable
 
 variable [IsOrderedAddMonoid V] [IsOrderedModule ℝ V]
 

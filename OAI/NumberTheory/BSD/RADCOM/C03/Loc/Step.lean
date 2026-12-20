@@ -93,10 +93,6 @@ theorem mul_step (A B : W.C.Ob) :
   rw [step, step, id_mul, ← mul_assoc, ← mul_assoc,
       (W.incl_bundle_on ..).mul_comm (v.central_line s) (v.central_line t) A.id]
 
-theorem step_shift (w : W.Place) (h) (A) :
-    v.step s t (w.shift h A) = w.shiftArr h (v.step s t A) :=
-  v.mul_step s t _ _
-
 theorem incoming_mul (A B : W.C.Ob) :
     v.incoming h (A * B) = v.incoming h A * B.id := by
   rw [incoming_eq, step_mul, incoming_eq]
@@ -158,10 +154,6 @@ theorem incoming_add (p : 0 ≤ h) {k} (q : 0 ≤ k) (A) :
   rw [shiftArr_incoming, incoming_eq, incoming_eq,
       step_comp v (sub_le_self _ q) (neg_nonpos.mpr p),
       neg_add, sub_eq_add_neg]
-
-theorem outgoing_add (p : 0 ≤ h) {k} (q : 0 ≤ k) (A) :
-    v.outgoing (h+k) A = v.shiftArr h (v.outgoing k A) ⊚ v.outgoing h A := by
-  rw [shiftArr_outgoing, outgoing_eq, outgoing_eq, step_comp v p (le_add_of_nonneg_right q)]
 
 theorem eta_step (p : s ≤ t) (A) :
     W.η.arr (v.step s t A) = (W.η.ob A).id := by

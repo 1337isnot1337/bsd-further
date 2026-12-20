@@ -68,12 +68,6 @@ lemma full_wprod {d : ∀ i, Deg (L i) ℝ} (h : ∀ i, (d i).Full) :
     (wprod w d).Full :=
   (good_wprod w (fun i => (h i).toGood)).full fun i => (h i).top
 
-lemma score_wprod (d : ∀ i, Deg (L i) ℝ) (t : ℝ) (x) :
-    (wprod w d).score t x = ∑ i, (w i).val * (d i).score t (x i) := by
-  unfold score
-  rw [deg_wprod, WProd.len_eq, Finset.mul_sum, ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun i _ => by rw [smul_eq_mul]; ring
-
 end Product
 
 variable {L : Type*} [RankLat L] {V : Type*}

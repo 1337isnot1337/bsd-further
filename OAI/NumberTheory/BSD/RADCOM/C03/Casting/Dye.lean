@@ -160,14 +160,6 @@ lemma part_refl (x : Dye S A ι) : Part id x x :=
 lemma part_zero (i : ι → κ) (hi : Function.Injective i) :
     Part i (0 : Dye S A ι) 0 := fun _ => Tile.part_zero i hi
 
-lemma part_single {i : ι → κ} {v : P} {a : Tile (S.Y v) A ι} {b : Tile (S.Y v) A κ}
-    (h : Tile.Part i a b) : Part i (single v a) (single v b) := by
-  intro w
-  by_cases e : w = v
-  · subst w; simpa
-  rw [hue_single_ne e, hue_single_ne e]
-  exact Tile.part_zero _ h.inj
-
 lemma part_perm (σ : ι ≃ κ) (x : Dye S A ι) : Part σ x (perm σ x) :=
   fun _ => Tile.part_perm _ _
 

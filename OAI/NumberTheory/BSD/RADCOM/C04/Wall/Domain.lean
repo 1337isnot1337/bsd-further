@@ -102,9 +102,6 @@ theorem back' (hA : D.Valid A) {v : QRow ℕ} (hv : D.Ray v) (ht : D.Scalar t) :
 theorem back (hA : D.Valid A) (h : D.Step p) : D.Valid (A - p.wt) :=
   dc.back' hA h.ray h.scalar
 
-theorem step_iff (h : D.Step p) : D.Valid (A + p.wt) ↔ D.Valid A :=
-  ⟨fun e => by simpa using dc.back e h, fun e => dc.step e h⟩
-
 theorem zero : D.Scalar 0 := dc.rat .zero
 theorem one : D.Scalar 1 := dc.rat .one
 
@@ -204,7 +201,6 @@ theorem Valid.back (h : (axes s rw).Valid A) (hp : (axes s rw).Step p) :
   step' h k l := h.add (k.sq.smul l)
 
 theorem rat_closed (s : Finset ℕ) : (rat s).Closed := axes_closed ..
-theorem real_closed (s : Finset ℕ) : (real s).Closed := axes_closed ..
 
 theorem axes_mono (rw : Bool) (h : s ⊆ s') : (axes s rw).Subdom (axes s' rw) :=
   ⟨fun g => ⟨g.on.mono h, g.entries⟩,

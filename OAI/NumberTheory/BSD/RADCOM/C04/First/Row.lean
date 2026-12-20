@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Block
 
@@ -233,10 +234,6 @@ lemma image (hP : Portrait K h P) (hA : A.Small K a) :
 /-- Extend the dimension function to the left end. -/
 @[expose] def graph (P : ℝ → Row d) (u : ℝ) : ℝ :=
   if 0 < u then (P u).ratio else d.ratio
-
-lemma antitoneOn (hP : Portrait K h P) :
-    AntitoneOn (fun u => (P u).ratio) (Set.Ioc 0 h) :=
-  fun _ hu _ hv huv => Row.ratio_mono (hP.anti hu.1 huv hv.2)
 
 lemma antitoneOn_graph (hP : Portrait K h P) : AntitoneOn (graph P) (Set.Icc 0 h) := by
   intro u hu v hv huv

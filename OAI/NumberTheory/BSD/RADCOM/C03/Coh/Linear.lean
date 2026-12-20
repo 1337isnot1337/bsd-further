@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Comp
@@ -79,10 +80,6 @@ def linearOfG [W.G.Linear K] [W.G.Compatible K]
       rw [ha]
       exact (W.exists_integral_scalar h).choose_spec a }
 
-theorem integral_sca_one [W.Linear K] (a : K) :
-    W.Integral 1 1 ((1 : W.G.Ob).sca a) :=
-  W.integral W.bundle_one W.bundle_one (by wt) (W.η.arr_sca_one a)
-
 variable {W}
 
 omit [W.Strict] in
@@ -150,12 +147,6 @@ theorem linear_comp_iff_left (P : U.Map W) [P.Linear K] :
   ⟨fun h => F.linear_of_c ((F.c.linear_comp_iff_left P.c).mp h.c), fun _ => inferInstance⟩
 
 end
-
-theorem integral_sca_target [V.G.Linear K] [F.g.Linear K] (a : K) :
-    V.Integral 1 1 ((1 : V.G.Ob).sca a) := by
-  refine V.integral V.bundle_one V.bundle_one
-    (i := F.c.arr ((1 : W.C.Ob).sca a)) (by wt) ?_
-  rw [F.eta_arr, W.η.arr_sca_one, F.g.arr_sca_one]
 
 variable (K)
 

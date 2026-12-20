@@ -92,10 +92,6 @@ theorem reg_pull_iff (x : X ≤ (W.η.ob s.obj).full) :
     W.Reg s.host ((W.η.slice s).pull X) ↔ W.Reg s.obj X :=
   ⟨fun hr => h.eta.push_pull x ▸ h.reg_push hr, h.reg_pull⟩
 
-theorem reg_push_iff (l : (W.η.slice s).lo ≤ X) (u : X ≤ (W.η.slice s).hi) :
-    W.Reg s.obj ((W.η.slice s).push X) ↔ W.Reg s.host X :=
-  ⟨fun hr => h.eta.pull_push l u ▸ h.reg_pull hr, h.reg_push⟩
-
 theorem sat_pull (x : W.Reg s.obj X) :
     W.sat s.host ((W.η.slice s).pull X) = s.pull (W.sat s.obj X) :=
   (h.pull x.saturated).sat_eq (h.eta_pull_sat x)
@@ -192,13 +188,6 @@ theorem span_of_eta (a : f :ₒ s.host ⟶ t.host)
     (e : (W.η.slice s).Span (W.η.slice t) (W.η.arr f)) : s.Span t f :=
   h.span k a e.lo e.hi
 
-theorem over_of_eta (a : f :ₒ s.host ⟶ t.host) (b : g :ₒ s.obj ⟶ t.obj)
-    (e : (W.η.slice s).Over (W.η.slice t) (W.η.arr f) (W.η.arr g)) :
-    s.Over t f g := by
-  have p := (h.span_of_eta k a e.span).over
-  rw [k.obj.ext b p.obj (e.unique (p.map W.η))]
-  exact p
-
 /-- Generic action on endpoints carries integrality of the host arrow
 to integrality on the slice. -/
 theorem integral {f g : W.G.Arr} (a : W.Integral s.host t.host f)
@@ -271,10 +260,6 @@ include y
 theorem eta_slice [W.Strict] :
     W.η.slice (W.slice A X Y) = (W.η.ob A).slice X Y := by
   rw [Coh.slice, W.η.slice_slice x.sat_le y.sat_le, x.eta_sat, y.eta_sat]
-
-theorem eta_cell [W.Strict] :
-    W.η.ob (W.cell A X Y) = (W.η.ob A).cell X Y :=
-  congrArg Slice.obj (x.eta_slice y)
 
 variable (l : X ≤ Y)
 include l

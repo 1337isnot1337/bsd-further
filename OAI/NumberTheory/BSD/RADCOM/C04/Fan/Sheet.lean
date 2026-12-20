@@ -227,11 +227,6 @@ theorem exists_splitMap_packetMeet (s d) :
   exact ⟨_, _, ⟨h.typed, h.source.compl hp, h.target.compl hq, h.map_packetMeet_le ..,
     h.map_le ..⟩, hp, hq⟩
 
-theorem map_inf_packetMeet (hu : FanStable ⊥ X.full a P u) (s d) :
-    f.map (u ⊓ packetMeet X.full P s d) = f.map u ⊓ packetMeet Y.full Q s d := by
-  obtain ⟨_, _, hs, hp, _⟩ := h.exists_splitMap_packetMeet s d
-  exact hs.map_inf (hu.splits hp)
-
 theorem map_packetMeet (s d) :
     f.map (packetMeet X.full P s d) = f.im ⊓ packetMeet Y.full Q s d := by
   obtain ⟨_, _, hs, _, _⟩ := h.exists_splitMap_packetMeet s d
@@ -310,11 +305,6 @@ theorem map_packetRect (hs : ↑S ⊆ s) (g d) :
   rw [inf_eq_right.mpr (h.source.packetRect_le_hi bot_le hs ..),
     Arr.map_full h.typed.src] at hh
   exact hh
-
-theorem comap_packetRect (hs : ↑S ⊆ s) (g d) :
-    f.comap (packetRect ⊥ Q S g d) = f.ker ⊔ packetRect ⊥ P S g d := by
-  simpa only [bot_sup_eq, Arr.comap_bot] using
-    h.comap_sup_packetRect h.target.stable_lo hs g d
 
 end FanFamMap
 

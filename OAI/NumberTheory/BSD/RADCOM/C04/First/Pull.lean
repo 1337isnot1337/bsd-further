@@ -126,9 +126,6 @@ theorem len_comap (y) : len (r.comap y) = len r.ker + len y := by
 theorem map_comap (y) : r.map (r.comap y) = y := by
   rw [r.map_comap, h.top, top_inf_eq]
 
-theorem comap_le_comap {x y} : r.comap x ≤ r.comap y ↔ x ≤ y := by
-  rw [← r.map_le_iff, h.map_comap]
-
 theorem comap_sup (x y) : r.comap (x ⊔ y) = r.comap x ⊔ r.comap y := by
   simpa only [h.map_comap] using r.comap_sup_map x (r.comap y)
 
@@ -141,9 +138,6 @@ theorem comap_iSup [Nonempty ι] (f : ι → L') :
 
 theorem gap_comap (x y) : gap (r.comap x) (r.comap y) = gap x y := by
   rw [← r.gap_map, h.map_comap]
-
-theorem dist_comap (x y) : dist (r.comap x) (r.comap y) = dist x y := by
-  simp only [dist_eq_d1, d1_eq, h.gap_comap]
 
 end Epi
 

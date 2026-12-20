@@ -58,10 +58,6 @@ theorem νη_arr (a) : V.νη.arr (F.n.arr a) = F.g.arr (W.νη.arr a) :=
 theorem νη_cut (a) : V.νη.cut (F.n.cut a) = F.g.cut (W.νη.cut a) :=
   F.eta_cut _
 
-theorem n_nCut {A X} (h : W.Clear A X) :
-    F.n.cut (W.nCut A X) = V.nCut (F.c.ob A) (F.g.cut X) := by
-  rw [← Cut.widen_inj, widen_n_cut, h.widen_nCut, (F.clear h).widen_nCut, F.cut_sat h.reg]
-
 instance : F.n.LengthPreserving :=
   .of_rk fun A _ => by rw [← V.r_widen, widen_n_ob, F.r, W.r_widen]
 

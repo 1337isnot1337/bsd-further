@@ -227,12 +227,6 @@ theorem spec_map (s : W.SpecIso vs A B f) (i : ι) (e : (vs i).Extended)
       ((vs i).shadow h A B f).map ((vs i).spec h A X) :=
   (s.specializes i p).spec_map_of_mono e (s.shadow_iso i p).mono hx
 
-theorem spec_comap (s : W.SpecIso vs A B f) (i : ι) (e : (vs i).Extended)
-    {h} (p : 0 ≤ h) {Y : W.G.Cut} (hy : Y ≤ (W.η.ob B).full) :
-    (vs i).spec h A (f.comap Y) =
-      ((vs i).shadow h A B f).comap ((vs i).spec h B Y) :=
-  (s.specializes i p).spec_comap_of_epi e (s.shadow_iso i p).epi hy
-
 theorem shadow_comp (t : W.SpecIso vs B C g) (s : W.SpecIso vs A B f)
     (i : ι) (e : (vs i).Extended) {h} (p : 0 ≤ h) :
     (vs i).shadow h A C (g ⊚ f) =

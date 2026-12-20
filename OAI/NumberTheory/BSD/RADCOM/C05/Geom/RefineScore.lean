@@ -55,12 +55,6 @@ theorem trF_scoreFlag : r.trF (r.scoreFlag s) = d.center s := by
   rw [r.rowsFiber.get_iter_trF, r.rowsFiber.get_iter_center, get_scoreFlag]
   exact gradeF_flag (r.rowsFiber.anti hs i)
 
-theorem eq_of_trF {x} (h : r.trF x = d.center s) : r.scoreFlag s = x := by
-  refine WProd.get_ext fun i => ?_
-  rw [get_scoreFlag]
-  refine flag_eq_of_grade (r.rowsFiber.anti hs i) ?_
-  rw [← r.rowsFiber.get_iter_trF, h, r.rowsFiber.get_iter_center]
-
 theorem simple : Simple (r.scoreFlag s) := by
   rw [WProd.simple_get_iff]
   intro i
@@ -117,10 +111,6 @@ theorem Rows.get_scoreFlag {g} (w : r.Rows g) (hs : r.Anti s) (i) :
   refine flag_eq_of_grade (w.anti hs i) ?_
   rw [← w.get_iter_trF, hs.trF_scoreFlag, w.get_iter_center]
 
-theorem Anti.comp_parent {e : FChain L} (hs : r.Anti s) (r' : d.Refine e) :
-    (r.trans r').Anti (s ∘ r'.parent) :=
-  fun _ _ h l => hs h (r'.mono l)
-
 end OAI.NumberTheory.BSD.RADCOM.FChain.Refine
 
 namespace OAI.NumberTheory.BSD.RADCOM.FChain
@@ -131,9 +121,6 @@ open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 variable {L : Type*} [RankLat L] (c : FChain L)
 
 def IsTrivial : Prop := ∀ ⦃u⦄, c.Edge u → u = ⊥ ∨ u = ⊤
-
-def refineSingle : (single L).Refine c :=
-  .of (fun _ => ()) monotone_const (fun _ => bot_le) (fun _ => le_top)
 
 namespace IsTrivial
 variable {c} (h : c.IsTrivial)
@@ -169,8 +156,6 @@ def iso (h : c.IsTrivial) : RIso L c.Gr where
       exact c.cat_mono k
   }
   len_eq := c.len_grade
-
-theorem alignedF (x : F L) : c.AlignedF x := fun _ => h.aligned _
 
 theorem canCatF (x : F c.Gr) : c.CanCatF x := fun _ => h.canCat _
 

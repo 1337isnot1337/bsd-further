@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Section
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Action
@@ -85,9 +86,6 @@ end Slice
 
 lemma slice_bot (e : ι → κ) (he : Function.Injective e) : m.Slice e ⊥ ⊥ :=
   ⟨he, by simp, by simp⟩
-
-lemma slice_top (e : ι → κ) (he : Function.Injective e) : m.Slice e ⊤ ⊤ :=
-  ⟨he, le_top, le_top⟩
 
 lemma slice_basic (e : ι → κ) (he : Function.Injective e) (x : m.Space ι) :
     m.Slice e x (x.map (m.play (fwd A e))) := by

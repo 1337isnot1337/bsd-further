@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Defs
@@ -97,16 +98,9 @@ def Ev.len {v : W.Place} (ω : v.Ev) : W.C.LocLen := v.evalPack.L ω
 theorem continuous_len (U) : Continuous fun ω : v.Ev => ω.len U :=
   v.evalPack.cont U
 
-theorem continuous_len_obj (X : W.C.Ob) : Continuous fun ω : v.Ev => ω.len.obj X :=
-  v.continuous_len _
-
 theorem integral_len {X U} (hx : v.Local X) (hu : U ≤ X.full) :
     (∫ ω, ω.len U ∂v.law) = W.charge U / v.weight :=
   v.evalPack.average hx hu
-
-theorem integral_len_obj {X} (hx : v.Local X) :
-    (∫ ω, ω.len.obj X ∂v.law) = W.d X / v.weight :=
-  v.integral_len hx le_rfl
 
 namespace Ev
 variable {v} (ω : v.Ev)

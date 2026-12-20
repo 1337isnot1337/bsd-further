@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Spine
@@ -237,8 +238,6 @@ variable {E}
 /-- Grove site as Grove with one higher Euclidean dimension. -/
 def pack (a : (deck E).S.Site) : Grove (FloorSpace E) :=
   toLp _ (Scene.xy a.1 a.2.fst, a.2.snd)
-
-lemma pack_smul (t : ℝ) (a : (deck E).S.Site) : pack (t • a) = t • pack a := rfl
 
 lemma pack_site : pack ∘ (deck E).a.site = base := rfl
 

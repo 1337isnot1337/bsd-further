@@ -49,23 +49,6 @@ lemma cost (ha : A.Good g) (hd : d.Over g) (hp : Pays d (entries A)) :
     L.d_line hd, i.pole_zero, Arr.len_im] at h
   linarith only [h]
 
-lemma cost_im (ha : A.Good g) (hd : d.Over g) (hp : Pays d (entries A)) :
-    -W.deg (L.obj Y) (L.map A).im ≤ d.deg * len (L.map A) := by
-  linarith only [L.cost ha hd hp,(L.neutral ha.src).le (L.reg_ker (ha.global hp))]
-
-include L in
-lemma unit_neutral : W.Neutral 1 := by simpa using L.neutral good_one
-
-lemma semi_mul {N : W.C.Ob} {t : ℝ} (hd : d.Over g) (h : W.Semi N t) :
-    W.Semi (L.line d * N) (t+d.deg) where
-  bundle := (L.isLine hd).bundle_mul.mpr h.bundle
-  eq := by rw [(L.isLine hd).d_mul, (L.isLine hd).r_mul, L.d_line hd, add_mul, h.eq]
-  le x := by
-    have y := (L.comm_mul hd h.bundle).reg_iff.mp x
-    rw [(L.isLine hd).deg_mul y, L.d_line hd, add_mul]
-    gcongr
-    exact h.le y
-
 variable {x : ℕ → KB}
 
 lemma integral_num (hd : d.Over g) (hx : Based g (scalar x)) (hp : Pays d (scalar x)) :

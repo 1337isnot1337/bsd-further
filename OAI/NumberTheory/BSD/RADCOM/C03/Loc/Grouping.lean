@@ -82,14 +82,6 @@ theorem le_power_iff (a : W.Bundle A) (u : U ≤ A.full) :
     rwₒ [map_bot, le_bot_iff, map_eq_bot_iff, ker_reduce]
   simp_rw [e]; exact g.map_reduce_le_iff p a u bot_le
 
-theorem sup_power_iff (a : W.Bundle A) (u : U ≤ A.full) :
-    v.power h A ⊔ U = A.full ↔ ∀ i ∈ s, (w i).power h A ⊔ U = A.full := by
-  have e (z : W.Place) :
-      z.power h A ⊔ U = A.full ↔ (z.reduce h A).map A.full ≤ (z.reduce h A).map U := by
-    rwₒ [map_le_iff_le_comap, comap_map, ker_reduce, src_reduce, inf_of_le_left u]
-    exact ⟨fun e => e.ge, le_antisymm (sup_le (z.power_le ..) u)⟩
-  simp_rw [e]; exact g.map_reduce_le_iff p a le_rfl u
-
 omit p
 
 theorem includes_iff : z.Includes v ↔ ∀ i ∈ s, z.Includes (w i) := by

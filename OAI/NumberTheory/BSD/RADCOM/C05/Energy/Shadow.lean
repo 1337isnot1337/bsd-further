@@ -344,17 +344,6 @@ lemma obj_le_energy (hx : d.Adm x) : (d.obj x : EReal) ≤ d.energy := by
   rw [← hf.coe_s]
   exact EReal.coe_le_coe (hf.obj_le hx)
 
-lemma growth_of_unit {c : ℝ} (hc : ∀ x, d.FinReg x → size x ≤ 1 → d.fd x ≤ c)
-    (x) (hx : d.FinReg x) : d.fd x ≤ c * size x := by
-  rcases (size_nonneg x).eq_or_lt with he|hp
-  · have hx0 : x = 0 := dist_eq_zero.mp he.symm
-    rw [← he, mul_zero, hx0, h.fd_zero]
-  have hi := inv_pos.mpr hp
-  have hi' : size (dil (size x)⁻¹ x) ≤ 1 := by rw [size_dil hi.le, inv_mul_cancel₀ hp.ne']
-  have ha := hc _ (hx.dil _) hi'
-  rw [h.fd_dil hi.le, smul_eq_mul, ← div_eq_inv_mul] at ha
-  exact (div_le_iff₀ hp).mp ha
-
 end EBase
 
 lemma IsOpt.small (hx : d.IsOpt x) : d.Small := small_of_le hx.eq.le

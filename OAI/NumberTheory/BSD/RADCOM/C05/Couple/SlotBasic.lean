@@ -231,11 +231,6 @@ theorem subset (hi : (∑ i ∈ I, a i).Independent) (h : J ⊆ I) :
   rw [← Finset.sum_sdiff h] at hi
   exact hi.right
 
-theorem subset_add (hi : ((∑ i ∈ I, a i) + R).Independent) (h : J ⊆ I) :
-    ((∑ i ∈ J, a i) + R).Independent := by
-  rw [← Finset.sum_sdiff h, add_assoc] at hi
-  exact hi.right
-
 theorem of_mem (hi : (∑ i ∈ I, a i).Independent) {i} (h : i ∈ I) :
     (a i).Independent := by
   simpa only [Finset.sum_singleton] using hi.subset (Finset.singleton_subset_iff.mpr h)

@@ -188,15 +188,6 @@ theorem Stacked.tensorLeft (h : W.Stacked D Z S) (X : C.Ob) :
     simp only [tensorLeft_arrow]
     exact (h.block he).tensorLeft_id _
 
-theorem Typed.tensorLeft_stacked (w : W.Typed D) (s : C.Stack ι) :
-    (W.tensorLeft s.total).Stacked D (fun i => W.tensorLeft (s.part i))
-      (fun F A => s.tensorRight (W.X F A)) where
-  part _ _ _ := rfl
-  total _ _ := rfl
-  block he := by
-    simp only [tensorLeft_arrow]
-    exact (Stack.BlockDiag.id s).tensorRight (w he)
-
 theorem Stacked.tensorRight (h : W.Stacked D Z S) (X : C.Ob) :
     (W.tensorRight X).Stacked D (fun i => (Z i).tensorRight X)
       (fun F A => (S F A).tensorRight X) where
@@ -205,15 +196,6 @@ theorem Stacked.tensorRight (h : W.Stacked D Z S) (X : C.Ob) :
   block he := by
     simp only [tensorRight_arrow]
     exact (h.block he).tensorRight_id _
-
-theorem Typed.tensorRight_stacked (w : W.Typed D) (s : C.Stack ι) :
-    (W.tensorRight s.total).Stacked D (fun i => W.tensorRight (s.part i))
-      (fun F A => s.tensorLeft (W.X F A)) where
-  part _ _ _ := rfl
-  total _ _ := rfl
-  block he := by
-    simp only [tensorRight_arrow]
-    exact (Stack.BlockDiag.id s).tensorLeft (w he)
 
 end Grid
 end OAI.NumberTheory.BSD.RADCOM.C05

@@ -80,15 +80,6 @@ theorem arr_down (hh : 0 ≤ h) (e : h ≤ k) (a : L.BLink) :
   · rw [p_red,p_red,(v i).down_reduce hh e, Sheet.Arr.comp_id ((v i).src_reduce ..)]
   · rw [q_red,q_red,w.down_reduce hh e, Sheet.Arr.comp_id (w.src_reduce ..)]
 
-theorem arr_up [L.BundleLaws] (hh : 0 ≤ h) (e : h ≤ k) (a : L.BLink) :
-    (p.shiftT (h-k) (p.red hh a)).Arr (p.red (hh.trans e) a)
-      (fun i => (v i).up h k (a.src i)) (w.up h k a.tgt) := by
-  have c := p.arr_incoming (sub_nonneg.mpr e) a
-  rw [neg_sub] at c
-  exact TLink.Arr.square c
-    (.of_forall fun i => ⟨(v i).up_on .., (v i).up_reduce ..⟩)
-    (w.up_on ..) (w.up_reduce ..)
-
 end
 
 theorem red_mul (hh : 0 ≤ h) (a b : L.BLink) :

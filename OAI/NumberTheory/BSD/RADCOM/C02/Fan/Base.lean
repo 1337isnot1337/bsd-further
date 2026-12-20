@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Scene
@@ -86,7 +87,6 @@ def Grid.Fits (g : Grid) (C : ℝ) (A : Ap) : Prop :=
 lemma norm_r (ι : Tilt) : ‖r ι‖ = 1 := by simp [r]
 lemma norm_z (ι : Tilt) : ‖z ι‖ = 1 := by simp [z]
 lemma inner_r_z (ι : Tilt) : ⟪r ι, z ι⟫ = 0 := by simp [r, z]
-lemma inner_z_r (ι : Tilt) : ⟪z ι, r ι⟫ = 0 := by simp [r, z]
 
 @[simp] lemma norm_core : ‖core‖ = 1 := by
   simp [core, Scene.up]

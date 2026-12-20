@@ -42,10 +42,6 @@ theorem piece_union (S R : Set c.idx) :
   exact (c.stack W t F A).mask_union S R
 
 
-theorem piece_singleton (i : c.idx) (t F A) :
-    c.piece W {i} t F A = (c.inc W i t F A).im :=
-  (c.stack W t F A).mask_singleton i
-
 theorem len_piece [C.Length] (S : Set c.idx) [DecidablePred (· ∈ S)] (t F A) :
     len (c.piece W S t F A) = ∑ i, if i ∈ S then ((c.lane i).X W t F A).rk else 0 :=
   (c.stack W t F A).len_mask S

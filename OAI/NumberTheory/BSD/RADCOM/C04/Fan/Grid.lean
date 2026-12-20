@@ -53,14 +53,6 @@ section Raw
 variable {a b k : ι → ℝ} {P : ι → E.dyadic → ℝ → L}
   {I : Finset ι} {n : ℕ} {c : Set (I → E.grid (2 ^ n))}
 
-theorem ker_mem {R : L → Prop}
-    (h₁ : ∀ ⦃u v⦄, R u → R v → R (u ⊓ v))
-    (h₂ : ∀ ⦃u v⦄, R u → R v → R (u ⊔ v))
-    (hl : R lo) (hh : R hi)
-    (hp : ∀ i ∈ I, ∀ g, R (single (a i) (P i) n g)) :
-    R (ker lo hi a P I n c) :=
-  kerSet_mem h₁ hh (fun _ _ => fjoin_mem h₂ hl (fun i _ => hp i i.property _))
-
 private theorem fmeet_rel₃ {R : L → M → N → Prop}
     {x₁ : L} {x₂ : M} {x₃ : N} {f₁ : ι → L} {f₂ : ι → M} {f₃ : ι → N}
     (hh : ∀ ⦃u v w u' v' w'⦄, R u v w → R u' v' w' → R (u ⊓ u') (v ⊓ v') (w ⊓ w'))
@@ -89,15 +81,6 @@ theorem ker_rel₃ {R : L → M → N → Prop}
   intro g
   exact fmeet_rel₃ (L := Lᵒᵈ) (M := Mᵒᵈ) (N := Nᵒᵈ)
     h₂ hl (fun i => hp i i.property _)
-
-theorem ker_rel {R : L → M → Prop}
-    (h₁ : ∀ ⦃u v u' v'⦄, R u v → R u' v' → R (u ⊓ u') (v ⊓ v'))
-    (h₂ : ∀ ⦃u v u' v'⦄, R u v → R u' v' → R (u ⊔ u') (v ⊔ v'))
-    (hl : R lo lo') (hh : R hi hi')
-    (hp : ∀ i ∈ I, ∀ g, R (single (a i) (P i) n g) (single (b i) (Q i) n g)) :
-    R (ker lo hi a P I n c) (ker lo' hi' b Q I n c) :=
-  ker_rel₃ (lo'' := lo) (hi'' := hi) (k := a) (S := P) (R := fun u v _ => R u v)
-    (fun _ _ _ _ _ _ h => h₁ h) (fun _ _ _ _ _ _ h => h₂ h) hl hh hp
 
 theorem map_ker {f : L → M} (hf : LatMapOn lo hi lo' hi' f)
     (hle : lo ≤ hi) (hm : ∀ i ∈ I, ∀ g, single (a i) (P i) n g ∈ Icc lo hi)
@@ -129,9 +112,6 @@ theorem cell_le_iff :
 theorem le_ker_iff :
     u ≤ ker lo hi a P I n c ↔ u ≤ hi ∧ ∀ g ∈ c, u ≤ cell lo a P I n g :=
   le_kerSet_iff
-
-theorem ker_mem_Icc (hle : lo ≤ hi) : ker lo hi a P I n c ∈ Icc lo hi :=
-  ⟨le_kerSet hle (fun _ _ => lo_le_cellKer ..), kerSet_le_hi ..⟩
 
 variable (lo hi a P I n)
 
@@ -221,10 +201,6 @@ theorem grid_fiber (n) (i : I) (x) :
     ker lo hi a P I n {g | g i = x} = single (a i) (P i) n x :=
   (h.gridFam n).kerSet_eval_singleton (Subset.refl _) i x
 
-theorem grid_lower (hu : FamStable lo hi I a P u) (n c) :
-    ker lo u a (fun i g t => u ⊓ P i g t) I n c = u ⊓ ker lo hi a P I n c :=
-  (h.gridFam n).kerSet_lower (Subset.refl _) (h.gridFam_stable hu n) c
-
 variable {r : L → ℝ} (hr : IsValOn lo hi r)
 include hr
 
@@ -237,13 +213,6 @@ theorem rank_gridCell (n g) :
       min (max (depth (a i) n) 0) (a i) / (a i) = 1 / (2^n)^2 from
     fun i _ => depthClip_div (h.fan i.property).pos n),
     Finset.prod_const, Finset.card_attach, div_pow, one_pow, mul_one_div]
-
-theorem rank_grid (n c) :
-    r hi - r (ker lo hi a P I n c) = (r hi - r lo) * frac c := by
-  refine ((h.gridCell n).rank hr c).trans ?_
-  rw [Finset.sum_congr rfl (fun g _ => h.rank_gridCell hr n g), Finset.sum_const,
-    nsmul_eq_mul, ← ncard_eq_toFinset_card, frac, div_eq_mul_inv,
-    div_eq_mul_inv, mul_left_comm]
 
 end IsFanFam
 

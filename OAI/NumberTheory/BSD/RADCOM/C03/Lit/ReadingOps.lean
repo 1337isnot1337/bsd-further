@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Reading
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Global
@@ -158,14 +159,6 @@ lemma square {B : Z.Mat T} {L : X.Mat Z} {R' : Y.Mat T}
   rw [← R.map_comp r a, ← R.map_comp b l]
   exact R.map_congr (Domains.comp r a) e
 
-lemma map_move_natural {B : Z.Mat T}
-    (n : Move X Z) (m : Move Y T) (a : adm A) (b : adm B)
-    (e : ∀ D i j, B D (m.ix D i) (n.ix D j) = A D i j) :
-    R.map m.mat ⊚ R.map A = R.map B ⊚ R.map n.mat :=
-  R.square (Domains.move _ (Domains.tgt a) (Domains.tgt b)) a b
-    (Domains.move _ (Domains.src a) (Domains.src b))
-    (m.natural n (Domains.good a) (Domains.good b) e)
-
 lemma comp_eq_id {B : Y.Mat X} (b : adm B) (a : adm A) (e : B ⊚ₘ A ≈ₘ X.id) :
     R.map B ⊚ R.map A = (W.η.ob (R.obj X)).id := by
   rw [← R.map_comp b a, R.map_congr (Domains.comp b a) e, R.map_id (Domains.src a)]
@@ -179,10 +172,6 @@ lemma move_map_symm (m : Move X Y) (x : ob X) (y : ob Y) :
     R.map m.mat ⊚ R.map m.symm.mat = (W.η.ob (R.obj Y)).id :=
   R.comp_eq_id (Domains.move _ x y) (Domains.move _ y x)
     (m.mat_symm (Domains.good_ob @adm x) (Domains.good_ob @adm y))
-
-lemma iso_map_move (m : Move X Y) (x : ob X) (y : ob Y) :
-    (R.map m.mat).Iso := by
-  chase [R.move_symm_map m x y, R.move_map_symm m x y]
 
 /-! ## Scalars -/
 

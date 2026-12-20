@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
 
@@ -140,13 +141,6 @@ theorem up_redArr (hf : f :ₒ A ⟶ B) :
   rw [← neg_sub k h, v.incoming_nat _ hf, ← comp_assoc,
     ← v.redArr_reduce _ hf, comp_assoc, neg_sub]
   rw [comp_assoc (v.redArr _ _) (v.up ..), up_reduce]
-
-theorem up_mul (A B : W.C.Ob) :
-    v.up h k (A * B) = v.up h k A * B.id := by
-  apply (v.epi_shiftArr_of_epi (h-k) (v.epi_reduce h (A * B))).cancel (by wt) ?_
-  · rwₒ [up_reduce, reduce_mul, incoming_mul,
-      reduce_mul, shiftArr_mul, ← comp_mul_comp, ← comp_mul_comp, up_reduce]
-  · rw [tgt_shiftArr, tgt_reduce, red_mul, shift_mul]; wt
 
 theorem mul_up (A B : W.C.Ob) :
     v.up h k (A * B) = A.id * v.up h k B := by

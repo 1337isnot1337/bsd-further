@@ -259,9 +259,4 @@ theorem local_exact (ex : Exact f g)
   obtain ⟨_, b⟩ := b
   exact (v.killed_exact ex a b).isLocal
 
-theorem local_shortExact (ex : ShortExact f g) :
-    v.Local f.tgt ↔ v.Local f.src ∧ v.Local g.tgt :=
-  ⟨fun h => ⟨h.of_mono (by wt) ex.mono, h.of_epi ⟨ex.mid.symm,rfl⟩ ex.epi⟩,
-    fun p => v.local_exact ex.toExact p.1 p.2⟩
-
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

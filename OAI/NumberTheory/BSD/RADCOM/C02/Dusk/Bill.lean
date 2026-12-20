@@ -199,16 +199,6 @@ private lemma rise_res (D : Book E) (l : Pair E) (hl : l.score < D.row.score) :
 
 include hc
 
-lemma rent_congr (p : Nat.Primes) (s t : Shape E) (h : rentGain s = rentGain t) :
-    Tendsto (fun i => i.rent (s.map c) - i.rent (t.map c)) (dawn S p) (𝓝 0) := by
-  refine tendsto_dawn _ _ (.of_forall fun n u hu => ?_)
-  have res (l : Shape E) :
-      Resonates hu hc (fun i => (State.mk n i).rent (l.map c)) (rentGain l) :=
-    riseUp_res hc hu l.upper l.low l.good
-  have res := (res s).sub (res t)
-  rw [h, sub_self] at res
-  simpa using! res.hot ⟨0, by simp⟩
-
 
 variable (w : Web E) (x : A) {a : ℝ}
 

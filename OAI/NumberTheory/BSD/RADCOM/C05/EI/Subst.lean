@@ -231,13 +231,6 @@ theorem Inj.pull_PD (h : S.Inj) {A : Form v} (ha : A.PD) : (S.pull A).PD := by
 theorem Surj.push_PD (h : S.Surj) {X : Form w} (hx : X.PD) : (S.push X).PD :=
   h.transpose.pull_PD hx
 
-theorem Surj.pull_le_pull (h : S.Surj) {A C : Form v} :
-    S.pull A ≤ S.pull C ↔ A ≤ C := by
-  refine ⟨fun h' => ?_, fun h' => S.pull_mono h'⟩
-  obtain ⟨R,h⟩ := surj_iff.mp h
-  have t := R.pull_mono h'
-  rwa [← pull_comp, ← pull_comp, h, pull_id, pull_id] at t
-
 variable (S T)
 
 theorem norm_le_iff {c : ℝ} (hc : 0 ≤ c) :

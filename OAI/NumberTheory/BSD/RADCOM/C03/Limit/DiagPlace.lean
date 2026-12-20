@@ -70,10 +70,6 @@ namespace Const
 variable {L : Ultra U (fun _ => Z) V} [L.BundleLaws] [L.FractionLaws]
     (D : L.Const) {A : Z.C.Ob}
 
-omit [L.FractionLaws] in
-theorem const_places (p : L.Lines (fun _ => z) w) : D.Places z w :=
-  D.places p (.of_forall fun _ => Coh.Map.places_id z)
-
 theorem const_isT_red (p : L.Lines (fun _ => z) w)
     {h : ℝ} (hh : 0 ≤ h) (ha : Z.Bundle A) :
     D.IsT (p.red hh (D.blink ha)) (z.red h A) :=

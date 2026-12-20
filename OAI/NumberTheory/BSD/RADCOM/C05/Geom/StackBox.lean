@@ -29,9 +29,6 @@ abbrev Gr := WProd (fun i => Set.Iic (s.part i).full) (fun _ => ⟨1, one_pos⟩
 def ungrade (U : s.Gr) : Set.Iic s.total.full :=
   ⟨s.box (fun i => U i), s.box_le_full _⟩
 
-omit [C.Length] [C.Complete] in
-theorem coe_ungrade (U : s.Gr) : (s.ungrade U : C.Cut) = s.box fun i => U i := rfl
-
 theorem embed_ungrade : Embed 1 s.ungrade where
   nonneg := zero_le_one
   top := Subtype.ext s.box_full
@@ -55,10 +52,6 @@ theorem boxFlag_eq_push :
 theorem pair_boxFlag :
     pair (s.boxFlag x) (s.boxFlag y) = ∑ i, pair (x i) (y i) := by
   rw [boxFlag_eq_push, boxFlag_eq_push, s.embed_ungrade.pair_pushF, WProd.pair_get]
-  simp
-
-theorem len_boxFlag : len (s.boxFlag x) = ∑ i, len (x i) := by
-  rw [boxFlag_eq_push, s.embed_ungrade.len_pushF, WProd.len_get]
   simp
 
 theorem gap_boxFlag : gap (s.boxFlag x) (s.boxFlag y) = ∑ i, gap (x i) (y i) := by

@@ -194,12 +194,3 @@ lemma mask_add_pieces (z x y : A) :
   change mask p t (C z + (C x + C y)) ≤ _
   rw [show C z + (C x + C y) = (-X + C x) + (C z + X + C y) by abel]
   exact (mask_le ..).trans (pieces_add ..)
-
-lemma mask_add (x y : A) :
-    mask p t (x + y) ≤ mask p t x + mask p t y := by
-  rw [add_comm (mask p t x)]
-  refine mask_open t y ?_
-  rw [issue_mask, issue_mask, map_add, add_comm (expose ..)]
-  change mask p t (C x + C y) ≤ _
-  conv_lhs => rw [show C y = -X + (C y + X) by abel]
-  exact mask_add_pieces ..

@@ -110,12 +110,6 @@ lemma cross_le (ha : 0 ≤ a) (hb : 0 ≤ b) :
 
 omit hf
 
-lemma probeOpt : d.ProbeOpt e := by
-  intro _ _ f hf p q a b z hz
-  have hf' := fun i => h.adm (hf i)
-  have hc := Compatible.mixed p q hz
-  exact ⟨_, h.adm_opt hf' hc.left, h.isOpt hf' hc.left, h.adjust_le hf' hc⟩
-
 include hf
 
 lemma direction (ha : 0 ≤ a) (hb : 0 ≤ b) {t : ℝ} (ht : 0 ≤ t) :

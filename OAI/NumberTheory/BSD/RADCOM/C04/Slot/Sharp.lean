@@ -110,10 +110,6 @@ theorem localIso (c : w.Coprime v) : w.LocalIso f := by
   exact le_antisymm (sup_le (by wt) (by wt))
     ((c.sup p hf.hi_nonneg B).ge.trans (sup_le_sup_left hf.upper _))
 
-theorem iso_of_hi_zero (e : hi = 0) : f.Iso := by
-  refine ⟨hf.mono, le_antisymm (by wt) ?_⟩
-  simpa only [hf.on.tgt, power_zero] using hf.upper_le e.le
-
 theorem iso_of_localIso (h : v.LocalIso f) : f.Iso := by
   have := (h hi hf.hi_nonneg).epi
   rw [v.epi_redArr_criterion hi hf.on.tgt, sup_of_le_right hf.upper] at this

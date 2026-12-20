@@ -160,14 +160,6 @@ theorem diagInd_inter : s.diagInd (A ∩ B) = s.diagInd A ⊚ s.diagInd B := by
   refine Arr.ext (by wt) (by wt) fun x => s.el_ext (by wt) (by wt) fun i => ?_
   by_cases i ∈ A <;> simp [comp_apply, pr_diagInd_apply, *]
 
-theorem diagSign_diagInd : s.diagSign a ⊚ s.diagInd A = s.diagInd A ⊚ s.diagSign a := by
-  refine Arr.ext (by wt) (by wt) fun x => s.el_ext (by wt) (by wt) fun i => ?_
-  by_cases i ∈ A <;> simp [comp_apply, pr_diagSign_apply, pr_diagInd_apply, *]
-
-theorem diagSign_comm :
-    s.diagSign a ⊚ s.diagSign b = s.diagSign b ⊚ s.diagSign a := by
-  rw [← diagSign_add, add_comm, diagSign_add]
-
 @[simp] theorem diagInd_univ : s.diagInd Set.univ = s.total.id := by
   simp [diagInd]
 

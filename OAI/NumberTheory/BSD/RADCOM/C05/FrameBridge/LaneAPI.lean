@@ -61,10 +61,6 @@ theorem inner_pack (hw : ∀ i, 0 ≤ w i) (f g : ι → ℝ) :
   · intro i _ hi
     exact lt_of_le_of_ne (hw i) (left_ne_zero_of_mul hi).symm
 
-theorem inner_read (hw : ∀ i, 0 ≤ w i) (x y : Space w) :
-    ∑ i, w i * (read w x i * read w y i) = ⟪x, y⟫ := by
-  rw [← inner_pack hw, pack_read, pack_read]
-
 theorem norm_pack_sq (hw : ∀ i, 0 ≤ w i) (f : ι → ℝ) :
     ‖pack w f‖ ^ 2 = ∑ i, w i * f i ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_pack hw]

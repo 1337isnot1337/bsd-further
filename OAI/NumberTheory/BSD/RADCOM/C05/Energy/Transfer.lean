@@ -44,11 +44,6 @@ lemma reg_top : e.Reg ⊤ ↔ d.Reg ⊤ := by rw [← h.top, h.iff]
 
 lemma reg_bot : e.Reg ⊥ ↔ d.Reg ⊥ := by rw [← h.toGrade.bot, h.iff]
 
-lemma comap_same :
-    (e.comap f).Same (d.map (c • ·)) where
-  iff := h.iff
-  eq hx := h.deg ((h.iff _).mp hx)
-
 lemma map_of_smul [SMul ℝ V'] {g : V → V'} (hg : ∀ v, g (c • v) = c • g v) :
     (d.map g).Transfer (e.map g) c f where
   toEmbed := h.toEmbed

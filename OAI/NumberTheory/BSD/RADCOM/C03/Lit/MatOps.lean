@@ -28,8 +28,6 @@ scoped infix:50 " ≈ₘ " => Mat.Same
 
 lemma id_one : (1 : Mold).id = 1 := rfl
 lemma id_block : block.id = 1 := rfl
-lemma id_atom (k n e) : (atom k n e).id = e := rfl
-lemma id_plain (k n) : (plain k n).id = 1 := rfl
 
 namespace Mat
 
@@ -157,10 +155,6 @@ lemma pair_add (A A' : X.Mat Y) (B B' : X.Mat Z) :
     (A+A').pair (B+B') = A.pair B + A'.pair B' := by
   ext D (i|i) <;> rfl
 
-lemma copair_add (A A' : X.Mat Z) (B B' : Y.Mat Z) :
-    (A+A').copair (B+B') = A.copair B + A'.copair B' := by
-  ext D i (j|j) <;> rfl
-
 /-- Block diagonal. -/
 def both (A : X.Mat Y) (B : Z.Mat T) : (X+Z).Mat (Y+T) :=
   fun D => Matrix.fromBlocks (A D) 0 0 (B D)
@@ -226,8 +220,6 @@ lemma num_smul : num x = x • (1 : Mold).id := by
   ext D ⟨⟩ ⟨⟩
   simp [id_one]
 
-lemma num_add : num (x+y) = num x + num y := rfl
-lemma num_neg : num (-x) = -num x := rfl
 lemma num_sub : num (x-y) = num x - num y := rfl
 
 lemma num_mul : num (x*y) = num x ⊚ₘ num y := by

@@ -22,10 +22,7 @@ variable {I J K : Band} {x : ℝ}
 lemma mem_carrier : x ∈ I.carrier ↔ I.lo < x ∧ x < I.hi := Iff.rfl
 lemma mem_oc : x ∈ I.oc ↔ I.lo < x ∧ x ≤ I.hi := Iff.rfl
 
-lemma carrier_subset : I.carrier ⊆ I.oc := Set.Ioo_subset_Ioc_self
 lemma hi_mem_oc (I : Band) : I.hi ∈ I.oc := ⟨I.lo_lt_hi, le_rfl⟩
-lemma carrier_nonempty (I : Band) : I.carrier.Nonempty := Set.nonempty_Ioo.mpr I.lo_lt_hi
-lemma oc_nonempty (I : Band) : I.oc.Nonempty := ⟨_, I.hi_mem_oc⟩
 
 lemma carrier_subset_carrier : I.carrier ⊆ J.carrier ↔ I ≤ J :=
   Set.Ioo_subset_Ioo_iff I.lo_lt_hi
@@ -92,9 +89,6 @@ lemma le_inter : K ≤ I.inter J h ↔ K ≤ I ∧ K ≤ J := by
 lemma carrier_inter : (I.inter J h).carrier = I.carrier ∩ J.carrier :=
   Set.Ioo_inter_Ioo.symm
 
-lemma oc_inter : (I.inter J h).oc = I.oc ∩ J.oc :=
-  Set.Ioc_inter_Ioc.symm
-
 end
 
 @[simp] lemma translate_le_translate_iff (t : ℝ) :
@@ -126,9 +120,6 @@ lemma le_translate_iff (t : ℝ) : I ≤ J.translate t ↔ I.translate (-t) ≤ 
 
 @[simp] lemma add_mem_translate_oc (t : ℝ) :
     x+t ∈ (I.translate t).oc ↔ x ∈ I.oc := by simp [mem_oc]
-
-lemma mem_translate_carrier (t : ℝ) : x ∈ (I.translate t).carrier ↔ x-t ∈ I.carrier := by
-  rw [← add_mem_translate_carrier (I := I) t, sub_add_cancel]
 
 lemma mem_translate_oc (t : ℝ) : x ∈ (I.translate t).oc ↔ x-t ∈ I.oc := by
   rw [← add_mem_translate_oc (I := I) t, sub_add_cancel]

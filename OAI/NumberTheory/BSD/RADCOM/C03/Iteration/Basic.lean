@@ -243,8 +243,6 @@ theorem bglue_zero : ν.BGlue 0 0 0 :=
 theorem bglue_one : ν.BGlue 1 1 1 :=
   ⟨ν.glue_one, .of_forall fun _ => rfl, .of_forall fun _ => .of_forall fun _ => rfl⟩
 
-theorem bm_zero : ν.BMGlue 0 0 0 := ν.bglue_zero.bm
-theorem bm_one : ν.BMGlue 1 1 1 := ν.bglue_one.bm
 
 section BundleExistence
 
@@ -264,15 +262,6 @@ theorem exists_bflat_given_of
     rw [← him]
     exact (a i).pass.congr (hi.mono fun _ e => e.symm)
   exact ⟨⟨_,_,_,hp⟩,⟨h,hm,hs⟩,rfl,rfl⟩
-
-theorem exists_bflat_given
-    (h : ν.Glue (fun i => (a i).g) b.g n)
-    (hm : ∀ᶠ i in U, (a i).tgt = b.src i) :
-    ∃ c, ν.BGlue a b c ∧ c.g = n := by
-  obtain ⟨A,hA⟩ := ν.inj.extend (X := fun ω => (W ω).C.Ob) (fun i => (a i).src)
-  obtain ⟨c,g,e,-⟩ := ν.exists_bflat_given_of a b h hm (A := A)
-    (.of_forall fun i => .of_forall (hA i))
-  exact ⟨c,g,e⟩
 
 theorem exists_bflat_of
     (hm : ∀ᶠ i in U, (a i).tgt = b.src i)
@@ -307,14 +296,6 @@ theorem exists_bouter_given_of
     rw [← him]
     exact (a i).pass.congr (hi.mono fun _ e => e.symm)
   exact ⟨⟨_,_,_,hp⟩,⟨h,hm,hs⟩,rfl,rfl⟩
-
-theorem exists_bouter_given
-    (h : ν.Glue (fun i => (a i).g) m c.g)
-    (hs : ∀ᶠ i in U, ∀ᶠ j in V i, c.src (z i j) = (a i).src j) :
-    ∃ b, ν.BGlue a b c ∧ b.g = m := by
-  obtain ⟨b,g,e,-⟩ := ν.exists_bouter_given_of a c h hs
-    (B := fun i => (a i).tgt) (.of_forall fun _ => rfl)
-  exact ⟨b,g,e⟩
 
 theorem exists_bouter_of
     (hs : ∀ᶠ i in U, ∀ᶠ j in V i, c.src (z i j) = (a i).src j)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Narrow
@@ -114,9 +115,6 @@ theorem of_iso (h : W.Neutral A) (hf : f :ₒ A ⟶ B) (i : f.Iso) : W.Neutral B
 
 theorem plus (h : W.Neutral A) (k : W.Neutral B) : W.Neutral (A ⊞ B) :=
   h.semi.plus k.semi
-
-theorem charge_nonpos (h : W.Neutral A) (hu : U ≤ A.full) :
-    W.charge U ≤ 0 := by simpa using h.semi.le_charge hu
 
 theorem sub_iff (h : W.Neutral A) (hu : U ≤ A.full) :
     W.Neutral (A.sub U) ↔ W.charge U = 0 := by

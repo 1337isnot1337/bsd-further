@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
@@ -50,22 +51,6 @@ theorem cutLoss_comp (h : f.tgt = g.src) (X Z : W.G.Cut) :
   rw [W.η.arr_comp h, Arr.map_comp, Arr.comap_comp, Arr.map_sup, Arr.map_comap,
     sup_assoc, show ∀ a b : W.G.Cut, (a ⊔ b) ⊓ b = b from fun _ _ => inf_of_le_right le_sup_right,
     show ∀ a b : W.G.Cut, (a ⊓ b) ⊔ b = b from fun _ _ => sup_of_le_right inf_le_right, Arr.src_comp, Arr.tgt_comp, h]
-  · abel
-  · simp [h]
-  all_goals simp
-
-theorem cutLoss_comp' (h : f.tgt = g.src) (X Z : W.G.Cut) :
-    W.cutLoss (g ⊚ f) X Z =
-      W.cutLoss f X ((W.η.arr f).map X ⊓ (W.η.arr g).comap Z) +
-        W.cutLoss g ((W.η.arr f).map X) Z := by
-  have he : X ⊓ (W.η.arr f).comap ((W.η.arr g).comap Z) ≤
-      (W.η.arr f).comap ((W.η.arr f).map X) := by
-    apply (Arr.map_le_iff_le_comap (inf_le_right.trans <| Arr.comap_le_full _ _)).mp
-    exact (W.η.arr f).map_mono inf_le_left
-  unfold cutLoss
-  rw [W.η.arr_comp h, Arr.map_comp, Arr.comap_comp, Arr.comap_inf, sup_inf_self,
-    inf_comm ((W.η.arr f).comap ((W.η.arr f).map X)), ← inf_assoc, inf_of_le_left he,
-    Arr.src_comp, Arr.tgt_comp, h]
   · abel
   · simp [h]
   all_goals simp

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
 
@@ -270,9 +271,6 @@ variable {x y : L} {s t : ℝ}
 namespace Feasible
 variable (h : D.Feasible)
 include h
-
-lemma score_le_of_opt (hx : D.Opt t x) (hy : D.Reg y) :
-    D.score t y ≤ D.score t x := hx.2 ▸ h.score_le_H t hy
 
 lemma tangent_at (hx : D.Reg x) (t s : ℝ) :
     D.score t x + (t-s) * len x ≤ D.H s := by

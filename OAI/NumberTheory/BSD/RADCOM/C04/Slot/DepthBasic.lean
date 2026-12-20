@@ -256,11 +256,6 @@ theorem period_box {x : ℝ} {f : ι → Band} (q : Band.Partition x (x+logPrime
     (ht : 0 ≤ t) : Period p t (fun i ↦ (f i).box t) :=
   ⟨⟨_,q⟩, fun _ ↦ max_eq_left ht⟩
 
-theorem exists_period (p : Nat.Primes) (ht : 0 ≤ t) :
-    ∃ (ι : Type) (_ : Fintype ι) (X : ι → Box), Period p t X :=
-  let ⟨_,inst,_,q⟩ := Band.exists_partition 0 (0+logPrime p)
-  ⟨_,inst,_,period_box q ht⟩
-
 theorem exists_period_start (B : Box) (p : Nat.Primes) :
     ∃ (ι : Type) (_ : Fintype ι) (X : ι → Box), Period p B.h X ∧
       (∃ i, X i = B) ∧ ∀ i, B.lo ≤ (X i).lo :=

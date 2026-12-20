@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LineStrict
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
@@ -47,10 +48,6 @@ theorem pre_mul (x : W.Reg A X) :
 theorem post_mul (x : W.Reg A X) :
     W.post (L * A) X = L * W.post A X := by
   rw [Coh.post, Coh.post, l.sat_mul x, l.mul_quot x.sat_le]
-
-theorem inc_mul (x : W.Reg A X) :
-    W.inc (L * A) X = L.id * W.inc A X := by
-  rw [Coh.inc, Coh.inc, l.sat_mul x, l.mul_incl x.sat_le]
 
 theorem proj_mul (x : W.Reg A X) :
     W.proj (L * A) X = L.id * W.proj A X := by

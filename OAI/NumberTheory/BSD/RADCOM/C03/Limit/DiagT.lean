@@ -183,10 +183,6 @@ theorem isT_tlink (hx : Z.Tor X) : D.IsT (D.tlink hx) X where
 @[simp] theorem tgt_tlink (hx : Z.Tor X) :
     (D.tlink hx).tgt = D.c.ob X := rfl
 
-theorem tlink_arr [L.FractionLaws] (hx : Z.Tor X) (hy : Z.Tor Y) (hf : f :ₒ X ⟶ Y) :
-    (D.tlink hx).Arr (D.tlink hy) (fun i => (F i).c.arr f) (D.c.arr f) :=
-  (D.isT_tlink hx).arr (D.isT_tlink hy) hf
-
 variable {v : ∀ i, (W i).Place} {w : V.Place} {z : Z.Place}
 
 theorem places (p : L.Lines v w) (h : ∀ᶠ i in U, (F i).Places z (v i)) :

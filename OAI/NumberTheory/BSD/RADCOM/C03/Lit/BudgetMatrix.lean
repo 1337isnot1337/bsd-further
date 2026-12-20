@@ -134,13 +134,6 @@ lemma ent_kron {B : ∀ D, Matrix (l D) (k D) KB}
   ent_of (bmul ha hb) (Eventually.of_forall fun _ _ _ =>
     Set.mul_mem_mul (entry_mem ..) (entry_mem ..))
 
-lemma val_mulVec [∀ D, Fintype (n D)] {x : ∀ D, n D → KB}
-    (ha : P (entries A)) (hx : Q (values x)) (hn : Subexp (fun D => Fintype.card (n D))) :
-    R (values (fun D => (A D).mulVec (x D))) := by
-  apply val_of (bsums (bmul ha hx) hn)
-  filter_upwards with D i
-  exact sum_mem_sums (by simp) (fun _ _ => Set.mul_mem_mul (entry_mem ..) (value_mem ..))
-
 end
 
 section

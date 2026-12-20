@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Operations
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Coprime
@@ -69,15 +70,5 @@ theorem Integral.specializable_of_shift (u : W.Integral A (w.shift t B) f)
     (c : v.Coprime w) (e : v.Extended) (p : 0 ≤ h) :
     v.Specializable h A B f :=
   (u.specializes v p).specializable.of_shift_right c e
-
-/-- When `f` lifts after increasing the target lattice elsewhere, the
-lift reduction recovers the specialization (the step reduction here
-is itself an iso). -/
-theorem Integral.redArr_shift (u : W.Integral A (w.shift t B) f)
-    (c : v.Coprime w) (e : v.Extended) (p : 0 ≤ h) (ht : 0 ≤ t) :
-    v.redArr h (W.lift A (w.shift t B) f) =
-      v.redArr h (w.step 0 t B) ⊚ v.shadow h A B f := by
-  rw [← (u.specializes v p).shadow]
-  exact (u.specializable_of_shift c e p).shadow_shift_right e w ht
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

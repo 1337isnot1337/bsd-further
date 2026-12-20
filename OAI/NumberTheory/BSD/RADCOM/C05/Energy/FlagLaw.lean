@@ -137,14 +137,6 @@ lemma tailReal_dist {r : ℝ} (hr : 0 ≤ r) :
   · exact ((measurable_pi_apply x).sub (measurable_pi_apply y)).aemeasurable
   · fun_prop
 
-lemma dil_eq {t : ℝ} (ht : 0 ≤ t) : flagLaw (dil t x) = (flagLaw x).dilate t := by
-  obtain ⟨S, hS, hx, hd⟩ := exists_maxFlat_pair x (dil t x)
-  obtain ⟨m, h⟩ := hS.scores
-  apply SLaw.ext
-  rw [SLaw.μ_dilate, ← map h hx, ← map h hd, Measure.map_map
-    (by fun_prop) (by exact measurable_pi_apply x)]
-  exact Measure.map_congr (h.ae_dil hx ht)
-
 end flagLaw
 
 end OAI.NumberTheory.BSD.RADCOM

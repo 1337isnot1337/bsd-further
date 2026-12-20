@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Mass
 
@@ -189,10 +190,6 @@ lemma mass_pair (x : Chip S A ι) (y : Chip S A κ) :
   rw [mass_pack h.divides (sides x y) _ (part_pair h x y),
     finsum_eq_sum_of_fintype, Fintype.sum_bool, add_comm]
   rfl
-
-include h in
-lemma mass_axis (x : Chip S A ι) : (map (fwd A l) x).mass = x.mass := by
-  rw [← pair_bot h, mass_pair, mass_bot, add_zero]
 
 lemma reg_pair (x : Chip S A ι) (y : Chip S A κ) :
     (pair h x y).Reg ↔ x.Reg ∧ y.Reg :=

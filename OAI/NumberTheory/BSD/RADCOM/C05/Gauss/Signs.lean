@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Quadratic
@@ -88,11 +89,6 @@ theorem avg_signed_comp {f : (ι → ℝ) → V} (hf : Pleasant f) :
   rw [avg_comm (by fun_prop), avg_congr h, avg_comm (by fun_prop),
     avg_congr (fun q ↦ avg_comp (preserving_sign q) _ hf), avg_const]
 
-theorem avg_signVec (i : ι) :
-    avg (uniform (ι → ZMod 2)) (fun q ↦ signVec q i) = 0 := by
-  classical
-  rw [uniform_avg_real, expect_signVec]
-
 theorem avg_signVec_mul [DecidableEq ι] (i j : ι) :
     avg (uniform (ι → ZMod 2)) (fun q ↦ signVec q i * signVec q j) =
       if i = j then 1 else 0 := by
@@ -120,13 +116,6 @@ theorem avg_signed_mul [DecidableEq ι] (q : ι → ZMod 2) (i j : ι) :
     simp only [signVec_sq, ← sq, sq_abs, gauss_sq_real]
     ring
   · unfold meanAbs; ring
-
-theorem avg_signVec_quad (Q : QuadraticMap ℝ (ι → ℝ) V) :
-    avg (uniform (ι → ZMod 2)) (fun q ↦ Q (signVec q)) =
-      avg (gauss (ι → ℝ)) (fun x ↦ Q x) := by
-  classical
-  rw [avg_congr (fun _ ↦ quad_pi Q _), avg_congr (quad_pi Q)]
-  simp only [avg_sum, avg_smul_const, avg_signVec_mul, gauss_coord_mul]
 
 theorem avg_signed_quad (Q : QuadraticMap ℝ (ι → ℝ) V) (q : ι → ZMod 2) :
     avg (gauss (ι → ℝ)) (fun x ↦ Q (signed q x)) =

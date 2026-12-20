@@ -230,11 +230,6 @@ lemma complemented_slots (d : Dim T.M) (hw : 0 ≤ w) {ι : Type} [Finite ι]
   · have := T.slots_eq_top d hw B' g' h' hs'.ge
     rwa [iSup_option, sup_comm] at this
 
-lemma complemented_slot (d : Dim T.M) (hw : 0 ≤ w) (B g) :
-    IsComplemented (T.slot d w B g) := by
-  simpa using T.complemented_slots d hw (fun _ : Unit => B) (fun _ => g)
-    (fun _ _ h => False.elim (h (Subsingleton.elim ..)))
-
 lemma complemented_iSup_slot (d : Dim T.M) (hw : 0 ≤ w) (B) :
     IsComplemented (⨆ g, T.slot d w B g) :=
   T.complemented_slots d hw (fun _ => B) (fun g => g) (fun _ _ h h' => (h h').elim)

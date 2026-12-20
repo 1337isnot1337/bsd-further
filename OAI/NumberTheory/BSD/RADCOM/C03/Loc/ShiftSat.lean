@@ -63,10 +63,6 @@ theorem deg_shift (x : W.Reg A X) :
     W.deg (v.shift t A) X = W.deg A X + v.weight * t * len X := by
   rw [shift, (v.isLine t).deg_mul x, v.d_line]
 
-theorem formGap_shift (h : W.Comm A B) :
-    W.formGap (v.shift t A) (v.shift t B) = W.formGap A B :=
-  (v.isLine t).formGap_mul h
-
 theorem band_shift (A B) :
     W.band (v.shift t A) (v.shift t B) = v.shift t (W.band A B) := by
   rwₒ [band, band, incl_shift, shift_quot, shiftCut_im]
@@ -74,12 +70,6 @@ theorem band_shift (A B) :
 theorem bandProj_shift (A B) :
     W.bandProj (v.shift t A) (v.shift t B) = v.shiftArr t (W.bandProj A B) := by
   rwₒ [bandProj, bandProj, incl_shift, shiftArr_proj, shiftCut_im]
-
-theorem bandForm_shift (A B U) :
-    W.bandForm (v.shift t A) (v.shift t B) (v.shiftCut t U) =
-      v.shift t (W.bandForm A B U) := by
-  have : (W.bandProj A B).src = B := Ob.src_proj ..
-  rwₒ [bandForm, bandForm, bandProj_shift, shift_sub, shiftCut_comap]
 
 end Place
 end OAI.NumberTheory.BSD.RADCOM.Coh

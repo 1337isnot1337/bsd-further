@@ -253,9 +253,6 @@ namespace Shape
 theorem Allows.part (h : s.Allows A) : (s.part true).Allows A :=
   ⟨by simpa only [h.mark.onSet, I_part] using s.width.rowLE_onSet h.rowLE {true}, h.mark⟩
 
-theorem Mono.allows_zero (hm : s.Mono false) (h : s.Allows A) : A = 0 :=
-  h.mark.onSet.symm.trans (hm.onSet_not (h.valid false))
-
 /-! ## Parts of faces -/
 
 theorem Ray.part (h : s.Ray x) : (s.part (k.rayKind x)).Ray x :=

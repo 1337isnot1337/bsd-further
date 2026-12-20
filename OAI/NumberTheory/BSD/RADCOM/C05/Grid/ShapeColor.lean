@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Shape
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Mask
@@ -70,9 +71,6 @@ theorem Mono.part_of_ne (h : s.Mono c) (hne : c ≠ d) : s.part d = 0 := by
   rw [← h.part_eq]
   apply I_injective
   rw [I_part, I_part, HMat.onSet_onSet, he, HMat.onSet_empty, I_zero]
-
-theorem Mono.part_not (h : s.Mono c) : s.part (!c) = 0 :=
-  h.part_of_ne (by cases c <;> decide)
 
 end Shape
 

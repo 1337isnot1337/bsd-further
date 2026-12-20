@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
@@ -34,11 +35,6 @@ theorem bdd_r (h : Adm U W A) : ∃ r, ∀ᶠ i in U, (W i).r (A i) ≤ r := by
 
 theorem fits (h : Adm U W A) : UP.Fits U (fun i => (W i).η.ob (A i)) :=
   h.bdd_r
-
-theorem bdd_d (h : Adm U W A) : ∃ d, ∀ᶠ i in U, |(W i).d (A i)| ≤ d := by
-  obtain ⟨d, hd⟩ := h.ui.moment
-  refine ⟨d, ?_⟩
-  filter_upwards [hd,h.bundle] with i hi hb using hb.slope_moment ▸ hi
 
 theorem of_semi {x : ι → ℝ} (h : ∀ᶠ i in U, (W i).Semi (A i) (x i))
     (rank : ∃ r, ∀ᶠ i in U, (W i).r (A i) ≤ r)

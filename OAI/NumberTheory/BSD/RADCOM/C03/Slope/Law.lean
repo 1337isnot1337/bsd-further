@@ -97,8 +97,6 @@ lemma moment_scale {r : ℝ} (hr : 0 ≤ r) : (a.scale r).moment = r * a.moment 
   integral_smul_nnreal_measure _ _
 lemma call_scale {r : ℝ} (hr : 0 ≤ r) (t) : (a.scale r).call t = r * a.call t := by
   rw [scale, call_smul, Real.coe_toNNReal _ hr]
-lemma call_normalize (t) : a.normalize.call t = a.call t / a.mass := by
-  rw [normalize, call_scale _ (inv_nonneg.mpr a.mass_nonneg), div_eq_inv_mul]
 
 @[simp] lemma put_zero (t) : (0 : SLaw).put t = 0 := by simp [put]
 @[simp] lemma put_dirac (x) (t) : (dirac x).put t = max (t - x) 0 := by simp [put]
@@ -117,11 +115,8 @@ lemma put_scale {r : ℝ} (hr : 0 ≤ r) (t) : (a.scale r).put t = r * a.put t :
   integral_add_measure (a.dev_int t) (b.dev_int t)
 @[simp] lemma dev_smul (r : ℝ≥0) (t) : (r • a).dev t = r * a.dev t :=
   integral_smul_nnreal_measure _ _
-lemma dev_scale {r : ℝ} (hr : 0 ≤ r) (t) : (a.scale r).dev t = r * a.dev t := by
-  rw [scale, dev_smul, Real.coe_toNNReal _ hr]
 
 lemma μ_scale (r) : (a.scale r).μ = r.toNNReal • a.μ := rfl
-lemma μ_normalize : a.normalize.μ = a.mass⁻¹.toNNReal • a.μ := rfl
 
 section
 variable {ι : Type*} (s : Finset ι) (f : ι → SLaw)
@@ -321,8 +316,6 @@ lemma call_lipschitz : LipschitzWith ⟨a.mass, a.mass_nonneg⟩ a.call :=
   LipschitzWith.of_dist_le_mul fun s t ↦ by rw [Real.dist_eq, Real.dist_eq]; exact a.call_lip s t
 lemma put_lipschitz : LipschitzWith ⟨a.mass, a.mass_nonneg⟩ a.put :=
   LipschitzWith.of_dist_le_mul fun s t ↦ by rw [Real.dist_eq, Real.dist_eq]; exact a.put_lip s t
-lemma dev_lipschitz : LipschitzWith ⟨a.mass, a.mass_nonneg⟩ a.dev :=
-  LipschitzWith.of_dist_le_mul fun s t ↦ by rw [Real.dist_eq, Real.dist_eq]; exact a.dev_lip s t
 
 lemma call_continuous : Continuous a.call := a.call_lipschitz.continuous
 lemma put_continuous : Continuous a.put := a.put_lipschitz.continuous
@@ -333,12 +326,6 @@ lemma call_convex : ConvexOn ℝ univ a.call := by
   rw [← neg_le_neg_iff, ← neg_div, ← neg_div, neg_sub, neg_sub]
   exact (a.call_secant hyz).2.trans
     ((measureReal_mono Ioi_subset_Ici_self).trans (a.call_secant hxy).1)
-
-lemma put_convex : ConvexOn ℝ univ a.put := by
-  refine ⟨convex_univ, ?_⟩
-  intro s _ t _ x y hx hy h
-  simpa only [smul_neg, ← neg_add, call_reflect, neg_neg] using
-    a.reflect.call_convex.2 (mem_univ (-s)) (mem_univ (-t)) hx hy h
 
 lemma call_tail : Tendsto a.call atTop (𝓝 0) := by
   rw [← integral_zero ℝ ℝ (μ := a.μ)]

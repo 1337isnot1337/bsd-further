@@ -160,9 +160,6 @@ lemma low_of_fixed (c : ℝ)
   filter_upwards [h,(tendsto_dsq_mul he).eventually (eventually_ge_atTop c)] with D h le x hx
   exact (h x hx).trans (exp_le_exp.mpr (by rw [mul_add]; gcongr))
 
-lemma low_const (x : KB) : Low v 0 (fun _ => {x}) :=
-  low_of_fixed (Bill.principal x v) (by simpa using (covers_principal (x := x) v))
-
 lemma Low.same (h : Low v u s) (hs : Based g s) {w : Abs r} (eq : g.Same v w) :
     Low w u s := by
   obtain ⟨F,hF,k⟩ := hs

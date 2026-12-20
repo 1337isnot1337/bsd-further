@@ -133,10 +133,6 @@ theorem shift_mul_shift (s) (X Y : W.C.Ob) :
     v.shift t X * v.shift s Y = v.shift (t+s) (X * Y) := by
   rw [← shift_mul, ← mul_shift, ← shift_add]
 
-theorem shiftArr_mul_shiftArr (s) (X Y : W.C.Arr) :
-    v.shiftArr t X * v.shiftArr s Y = v.shiftArr (t+s) (X * Y) := by
-  rw [← shiftArr_mul, ← mul_shiftArr, ← shiftArr_add]
-
 theorem shiftCut_comm (w : W.Place) (s) (X) :
     v.shiftCut t (w.shiftCut s X) = w.shiftCut s (v.shiftCut t X) := by
   rw [w.shiftCut_eq_right, shiftCut_mul, w.shiftCut_eq_right]
@@ -148,10 +144,6 @@ theorem shiftCut_mul_shiftCut (s) (X Y : W.C.Cut) :
 theorem swap_shift_left (X Y) :
     (v.shift t X).swap Y = v.shiftArr t (X.swap Y) :=
   (v.central_line t).swap_mul_left ..
-
-theorem apart_shift_left : (v.shift t A).Apart B ↔ A.Apart B := by
-  rw [Apart, swap_shift_left, ← shift_mul, ← shiftArr_id, shiftArr_inj]
-  rfl
 
 end Place
 

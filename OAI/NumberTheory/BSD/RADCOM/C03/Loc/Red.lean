@@ -43,10 +43,6 @@ theorem redArr_on (hf : f :ₒ A ⟶ B) :
     v.redArr h (A.zero B) = (v.red h A).zero (v.red h B) :=
   mul_zero_arr ..
 
-theorem redArr_add (e : f.Par g) :
-    v.redArr h (f + g) = v.redArr h f + v.redArr h g :=
-  mul_add_arr _ e
-
 @[simp] theorem redArr_neg (f) :
     v.redArr h (-f) = -v.redArr h f :=
   mul_neg_arr ..
@@ -326,14 +322,6 @@ theorem reduce_mul_id (a : v.Killed h A) (B) :
 theorem id_mul_reduce (a : v.Killed h A) (B) :
     A.id * v.reduce h B = (A * B).id := by
   rw [← mul_reduce, (a.mul_right _).reduce_eq]
-
-theorem reduce_mul_eq (a : v.Killed h A) (t : f.tgt = A) (B) :
-    v.reduce h B * f = B.id * f := by
-  rwₒ [mul_eq_comp, t, a.reduce_mul_id, src_reduce, id_comp]
-
-theorem mul_reduce_eq (a : v.Killed h A) (t : f.tgt = A) (B) :
-    f * v.reduce h B = f * B.id := by
-  rwₒ [mul_eq_comp', t, a.id_mul_reduce, src_reduce, id_comp]
 
 end Killed
 

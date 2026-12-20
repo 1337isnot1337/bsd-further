@@ -170,9 +170,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.FA.Triple
 
 variable {E : Curve} (p : Triple) {x : TI} {v : QRow ℕ}
 
-lemma span_rat (hx : p.Index E x) (hv : v.EntriesIn qRat) : RatReal (p.span x v) :=
-  (p.A_rat hx).ratReal_span hv _
-
 @[simp] lemma span_neg (x) (v) : p.span x (-v) = p.span x v :=
   HMat.span_neg ..
 

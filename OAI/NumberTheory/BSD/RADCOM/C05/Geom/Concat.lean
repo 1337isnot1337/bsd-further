@@ -142,8 +142,6 @@ theorem CanCat.telesc {A : Type*} [AddCommGroup A] {c : FChain L}
 theorem CanCat.len_cat {c : FChain L} {U : c.Gr} (h : c.CanCat U) :
     len (c.cat U) = len U := by rw [← c.len_grade, h.grade_cat]
 
-theorem cat_top : c.cat ⊤ = ⊤ := by rw [← c.grade_top, c.aligned_top.cat_grade]
-
 /-- Complete sublattice of aligned cuts. -/
 def alignedLattice : CompleteSublattice L :=
   .ofClosed {u | c.Aligned u} c.aligned_bot c.aligned_top
@@ -155,8 +153,6 @@ def alignedLattice : CompleteSublattice L :=
           (isClosed_le continuous_id continuous_const))
 
 /-! ## Flags -/
-
-theorem alignedF_zero : c.AlignedF 0 := lives_zero (X := F L) c.alignedLattice
 
 namespace AlignedF
 variable {c} {x y : F L}
@@ -181,10 +177,6 @@ theorem gradeF_inf (h : c.AlignedF x) (y : F L) :
   rw [cut_gradeF, cut_inf, cut_inf, cut_gradeF, cut_gradeF]
   exact (h t).grade_inf _
 
-theorem gap_gradeF (h : c.AlignedF x) (y : F L) :
-    gap (c.gradeF x) (c.gradeF y) = gap x y := by
-  rw [gap, gap, ← h.gradeF_inf, len_gradeF, len_gradeF]
-
 theorem gap_gradeF' (h : c.AlignedF x) (y : F L) :
     gap (c.gradeF y) (c.gradeF x) = gap y x := by
   rw [gap, gap, inf_comm, ← h.gradeF_inf, len_gradeF, len_gradeF, inf_comm]
@@ -207,10 +199,6 @@ theorem pair_gradeF (h : c.AlignedF x) (y : F L) :
 
 theorem unique (h : c.AlignedF x) (e : c.gradeF x = c.gradeF y) : x = y :=
   dist_eq_zero.mp (by rw [← h.dist_gradeF, e, dist_self])
-
-theorem gradeF_cadd (h : c.AlignedF x) (y : F L) :
-    c.gradeF (cadd x y) = cadd (c.gradeF x) (c.gradeF y) :=
-  c.push_grade.pushF_cadd ((congrArg (· ^ 2) (h.dist_gradeF y)).trans (one_mul _).symm)
 
 theorem cadd (h : c.AlignedF x) (k : c.AlignedF y) : c.AlignedF (cadd x y) :=
   h.lives.cadd k.lives
