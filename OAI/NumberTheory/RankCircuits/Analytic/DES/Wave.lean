@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
@@ -18,11 +19,15 @@ variable (K : Type) [Field K] [NumberField K]
 
 /-- Spectrum reflection. -/
 def reflect : Spectrum K ≃ Spectrum K :=
-  Equiv.sigmaCongr (Equiv.subLeft 1) fun z => finCongr (by
-    have h := analyticOrderAt_comp_of_deriv_ne_zero (f := normxi K) (g := fun x => 1-x)
-      (z₀ := z) (by fun_prop) (by simp)
-    rw [show normxi K ∘ (fun x => 1-x) = normxi K by ext1; simp [normxi, xi_symm]] at h
-    exact congrArg ENat.toNat h)
+  let e : Spectrum K ≃ Σ z : ℂ, Fin (analyticOrderNatAt (xi K) z) :=
+    ⟨fun w => ⟨w.val,w.idx⟩, fun w => ⟨w.1,w.2⟩, fun _ => rfl, fun _ => rfl⟩
+  let turn : Equiv.Perm (Σ z : ℂ, Fin (analyticOrderNatAt (xi K) z)) :=
+    Equiv.sigmaCongr (Equiv.subLeft 1) fun z => finCongr (by
+      have h := analyticOrderAt_comp_of_deriv_ne_zero (f := xi K) (g := fun x => 1-x)
+        (z₀ := z) (by fun_prop) (by simp)
+      rw [show xi K ∘ (fun x => 1-x) = xi K by ext1; simp [xi_symm]] at h
+      exact congrArg ENat.toNat h)
+  e.trans (turn.trans e.symm)
 
 lemma reflect_z (w) : (reflect K w).z = 1-w.z := rfl
 
