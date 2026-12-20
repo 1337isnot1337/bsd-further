@@ -45,6 +45,40 @@ python3 -B selmer-recovery-check.py
 
 [The calculation](descent-radii.cc) prints enclosures for the periods, regulators, leading coefficients and both ratios. For 389 and 5077 it reports `both absolute errors below 10^-90`. The interpretation requires the point bases and bounds discussed in [the descent note](../notes/descent-radii.md).
 
+## Three twists at conductor 767228811
+
+[The rank-two calculation](../notes/selmer-triangle.md) uses two levels of checks. From this directory run `python3 -B triangle-arithmetic.py` for the short test. It uses only the standard library in Python 3.10 or later, with assertions enabled. It verifies the cubic relation, the local bits, the auxiliary point, the small height search and rational error bounds for the two recorded integer sums. It uses the recorded bounds for the real period.
+
+For the second arithmetic proof, run the following finite checks with Python 3.10 or later.
+
+```sh
+python3 -B triangle-small.py
+python3 -B triangle-descent.py
+python3 -B triangle-pairing.py
+```
+
+[The short induction](triangle-small.py) expresses each degree-one prime above seven in terms of smaller primes, through the Minkowski bound. [The ideal calculation](triangle-descent.py) bounds the class group modulo doubles by 1,789 independent relations among 1,792 generators. [The pairing check](triangle-pairing.py) tests independence at seven and the additive reductions of fourteen translated sections. These are the finite parts of the [cubic descent](../notes/triangle-descent.md) and [pairing computation](../notes/triangle-pairing.md).
+
+To generate the sums and the real interval, use cypari2 with PARI, a 64-bit GNU C++20 compiler with 128-bit integers, FLINT 3 and GMP. The prime traces require the most time. The auxiliary binary file takes about 62 MiB and the main array takes about 1.12 GiB. The following commands use a new temporary directory and leave the output there.
+
+```sh
+(
+  set -eu
+  work=$(mktemp -d)
+  printf 'Output directory %s\n' "$work"
+  g++ -std=c++20 -O2 -Wall -Wextra triangle-check.cc \
+    -lflint -lgmpxx -lgmp -o "$work/triangle"
+  python3 -B triangle-traces.py > "$work/traces.bin"
+  "$work/triangle" < "$work/traces.bin" > "$work/result.txt"
+  cat "$work/result.txt"
+  python3 -B triangle-arithmetic.py "$work/result.txt"
+)
+```
+
+[The trace generator](triangle-traces.py) writes signed four-byte little-endian coefficients in increasing prime order. [The interval program](triangle-check.cc) checks initial point counts, Hasse bounds and bad-prime signs and fills the remaining coefficients by the Hecke recurrence. For the leading coefficient alone add `--leading-only` to the executable. That mode reads only the prefix through 1,060,000 and omits the two twist sums. [The rational check](triangle-arithmetic.py) with a result file requires both regenerated totals and compares them with the recorded values.
+
+The full calculation trusts the PARI traces, the stated interval arithmetic and the mathematical bounds in the note. The interpretation via twist central values also requires the cited rank-zero inputs. The direct arithmetic route uses the cubic descent and the Cassels–Tate comparison.
+
 ## Incidence weights
 
 Use Python 3 with assertions enabled. The four-coordinate and spectral mean tests also need NumPy. The table distinguishes exact checks from numerical diagnostics. The [complex boundary argument](../notes/incidence-boundary.md) uses the local diagonal formula as a hypothesis. Its finite certificate checks a zero of the limiting series.
