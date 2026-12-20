@@ -5,7 +5,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Compare
 /-!
 # Generator basics
 
-Isomorphisms; full rank; temperature support; tilings.
+Isomorphisms, full rank and temperature support.
 Shared interface utilities, independent of price implementations.
 -/
 
@@ -215,94 +215,6 @@ lemma in_concat {g : I → Gen K R} (hg : ∀ i, (g i).In s) (ht : t ⊆ s) :
   (supp_sumView g).trans (tags_subset hg ht)
 
 end Support
-
-end Gen
-
-variable {S S' X X' I I' : Type}
-
-/-- Site maps preserve tilings. -/
-lemma Tiles.map {V : View S X} {b : X → I} (h : Tiles V b)
-    (f : S → S') : Tiles (V.map f) b := by
-  intro i x hi
-  obtain ⟨y, hy, hxy⟩ := h i (x ∘ f) (fun _ => hi _)
-  exact ⟨y, hy, by rintro _ a rfl; exact hxy a⟩
-
-lemma Tiles.label [Nonempty S] {V : View S X} {b : X → I} (h : Tiles V b)
-    {f : I → I'} (hf : Function.Injective f) : Tiles V (f ∘ b) := by
-  intro i x hi
-  obtain ⟨a⟩ : Nonempty S := inferInstance
-  obtain ⟨y, hy, hxy⟩ := h (b (x a)) x (fun s => hf ((hi s).trans (hi a).symm))
-  exact ⟨y, by rw [Function.comp_apply, hy]; exact hi a, hxy⟩
-
-lemma Tiles.prod {V : View S X} {W : View S X'} {b : X → I} {c : X' → I'}
-    (h : Tiles V b) (k : Tiles W c) : Tiles (V.prod W) (Prod.map b c) := by
-  rintro ⟨i, j⟩ x hx
-  obtain ⟨y, rfl, hy⟩ := h i (Prod.fst ∘ x) (fun s => congrArg Prod.fst (hx s))
-  obtain ⟨z, rfl, hz⟩ := k j (Prod.snd ∘ x) (fun s => congrArg Prod.snd (hx s))
-  exact ⟨(y, z), rfl, fun s => ⟨hy s, hz s⟩⟩
-
-namespace Gen
-
-variable {K R D : Type} [Field K] {g : Gen K R} {k : ℕ}
-
-lemma TilesBy.label {b : g.X → I} (h : g.TilesBy b) {f : I → I'}
-    (hf : Function.Injective f) : g.TilesBy (f ∘ b) where
-  tiles := h.tiles.label hf
-  tag _ _ e := congrArg f (h.tag e)
-  const _ _ e := h.const (hf e)
-
-lemma TilesBy.prod {j : Gen K D} {b : g.X → I} {c : j.X → I'}
-    (h : g.TilesBy b) (k : j.TilesBy c) :
-    (g.prod j).TilesBy (Prod.map b c) where
-  tiles := h.tiles.prod k.tiles
-  tag _ _ e := Prod.ext (h.tag e.1) (k.tag e.2)
-  const _ _ e := congrArg₂ (· + ·) (h.const (congrArg Prod.fst e)) (k.const (congrArg Prod.snd e))
-
-lemma Tiled.mono (h : g.Tiled k) {l} (hle : k ≤ l) : g.Tiled l :=
-  h.elim fun _ hb => ⟨_, hb.label (Fin.castLE_injective hle)⟩
-
-lemma TilesBy.tiled [Finite I] {b : g.X → I} (h : g.TilesBy b) : g.Tiled (Nat.card I) :=
-  ⟨_, h.label (Finite.equivFin I).injective⟩
-
-lemma Tiled.prod (h : g.Tiled k) {j : Gen K D} {l} (hj : j.Tiled l) :
-    (g.prod j).Tiled (k * l) := by
-  obtain ⟨b, h⟩ := h; obtain ⟨c, hj⟩ := hj
-  simpa using (h.prod hj).tiled
-
-lemma Tiled.shift (h : g.Tiled k) (c : ℝ) : (g.shift c).Tiled k := by
-  obtain ⟨b, h⟩ := h
-  exact ⟨b, h.tiles, h.tag, fun _ _ e => congrArg (· + c) (h.const e)⟩
-
-lemma Tiled.rows (h : g.Tiled k) (f : D → R) : (g.rows f).Tiled k := by
-  obtain ⟨b, h⟩ := h; exact ⟨b, h.tiles, h.tag, h.const⟩
-
-lemma Tiled.left [Fintype R] (h : g.Tiled k) (A : Matrix D R K) :
-    (g.left A).Tiled k := by
-  obtain ⟨b, h⟩ := h; exact ⟨b, h.tiles, h.tag, h.const⟩
-
-lemma tilesBy_sum [Finite I] {B J : I → Type} {g : ∀ i, Gen K (B i)}
-    {b : ∀ i, (g i).X → J i} (h : ∀ i, (g i).TilesBy (b i)) (s : Finset Plane) :
-    (sum s g).TilesBy (fun x => (⟨x.1, b _ x.2⟩ : Σ i, J i)) where
-  tiles := by
-    rintro ⟨i, j⟩ x hx
-    have step (a) : ∃ y, x a = ⟨i, y⟩ ∧ b i y = j := by
-      specialize hx a
-      cases hx
-      exact ⟨_, rfl, rfl⟩
-    choose y ey byy using step
-    obtain ⟨z, rfl, hz⟩ := (h i).tiles j y byy
-    refine ⟨⟨i, z⟩, rfl, fun a => ?_⟩
-    rw [ey]; exact (rel_sumView ..).mpr (hz a)
-  tag := by
-    rintro ⟨i, x⟩ ⟨j, y⟩ e
-    have he : i = j := sumView_has g (.inl rfl) e
-    subst j
-    exact congrArg _ ((h i).tag ((rel_sumView ..).mp e))
-  const := by
-    rintro ⟨i, x⟩ ⟨j, y⟩ e
-    have he : i = j := congrArg Sigma.fst e
-    subst j
-    exact (h i).const (eq_of_heq (Sigma.mk.inj e).2)
 
 end Gen
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Volume.Transport
 public import OAI.NumberTheory.HeckeWeil.T.Scored
@@ -97,20 +98,11 @@ lemma v_iso {e} (he : Iso g h e) : L.vol r g = L.vol r h :=
 lemma v_rows (g : Gen K R) (e : D ≃ R) : L.vol r (g.rows e) = L.vol r g :=
   L.v_transfer r _ e.symm fun P _ => P.band_rows r g e _ 0
 
-lemma t_rows (g : Gen K R) (e : D ≃ R) : L.total r (g.rows e) = L.total r g := by
-  rw [total, total, Nat.card_congr e, v_rows]
-
 lemma v_shift [Nonempty R] (hg : g.Full) (c : ℝ) :
     L.vol r (g.shift c) = L.vol r g + c := by
   refine tendsto_nhds_unique (L.net_lim r (hg.shift c))
     (((L.net_lim r hg).add_const c).congr fun J => ?_)
   simp only [net, hubReal, Price.hub_shift r _ hg.tensor_ne_zero, avg_add, L.const]; ring
-
-lemma t_shift (hg : g.Full) (c : ℝ) :
-    L.total r (g.shift c) = L.total r g + Nat.card R * c := by
-  cases isEmpty_or_nonempty R
-  · simp [t_empty]
-  rw [total, total, L.v_shift r hg, mul_add]
 
 lemma v_product [Nonempty R] [Nonempty D]
     {h : Gen K D} (hg : g.Full) (hh : h.Full) :
@@ -120,15 +112,6 @@ lemma v_product [Nonempty R] [Nonempty D]
   simp only [net, hubReal, Price.hub_product r _ hg.tensor_ne_zero hh.tensor_ne_zero, avg_add, rent]
   rw [Nat.card_prod, Nat.cast_mul, Real.log_mul (Nat.cast_ne_zero.mpr Nat.card_pos.ne')
     (Nat.cast_ne_zero.mpr Nat.card_pos.ne')]
-  ring
-
-lemma t_product {h : Gen K D} (hg : g.Full) (hh : h.Full) :
-    L.total r (g.prod h) = Nat.card D * L.total r g + Nat.card R * L.total r h := by
-  cases isEmpty_or_nonempty R
-  · simp [t_empty]
-  cases isEmpty_or_nonempty D
-  · simp [t_empty]
-  rw [total, total, total, L.v_product r hg hh, Nat.card_prod, Nat.cast_mul]
   ring
 
 lemma v_bound [Nonempty R] (hg : g.Full) (hh : h.Full)
@@ -145,13 +128,6 @@ lemma v_bound [Nonempty R] (hg : g.Full) (hh : h.Full)
 lemma v_get {r} [Nonempty R] (p : Gets C r s c g h) (hg : g.Full) :
     L.vol r g ≤ L.vol r h + c :=
   L.v_bound r hg (p.k_full hg L.exists_price) (fun P _ => p.k_hub P)
-
-lemma t_get {r} (p : Gets C r s c g h) (hg : g.Full) :
-    L.total r g ≤ L.total r h + Nat.card R * c := by
-  cases isEmpty_or_nonempty R
-  · simp [t_empty]
-  rw [total, total, ← mul_add]
-  exact mul_le_mul_of_nonneg_left (L.v_get p hg) (by positivity)
 
 lemma v_mono (hg : g.Full) (hh : h.Full)
     (p : ∀ P ∈ L.support, ∀ J, P.hubPrice r g J ≤ P.hubPrice r h J) :

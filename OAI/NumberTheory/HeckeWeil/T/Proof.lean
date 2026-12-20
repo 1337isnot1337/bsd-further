@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.HeckeWeil.T.API
 import OAI.NumberTheory.HeckeWeil.T.Prices
 import OAI.NumberTheory.HeckeWeil.Flats.Proof
-import OAI.NumberTheory.HeckeWeil.T.Strip
 import OAI.NumberTheory.HeckeWeil.T.Volume
 
 namespace OAI.NumberTheory.HeckeWeil.T
@@ -17,6 +16,6 @@ public theorem api : API where
   toScoreAPI := inferInstance
   toGetsAPI := inferInstance
   toVolAPI := inferInstance
-  toStripAPI := inferInstance
+  toStripAPI := StripAPI.of_scores
 
 end OAI.NumberTheory.HeckeWeil.T

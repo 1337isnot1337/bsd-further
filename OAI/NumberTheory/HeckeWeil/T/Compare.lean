@@ -1,19 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Sum
 
 /-!
-# Comparisons, tiling, laws
+# Price comparisons and laws
 
-* `Gen.Gets`: price comparison replacing one generator by another in
-  any context. The context can absorb background generators or summands.
-* `Gen.Tiled` for generators amenable to low-loss dense manipulations.
-* `Law` for taking expectations of quantities on prices; `Law.Good` for
-  strip theorem.
-
-`Law` is used in several settings and doesn't itself require measures:
-just linearity, monotonicity on bounded functions, and bounded convergence
-on cylindrical functions (enough for scores and volumes). See System for
-laws from actual thermal measures.
+A comparison of two generators holds in every context. A law averages
+observables such as scores and volumes over prices.
 -/
 
 @[expose] public noncomputable section
@@ -27,20 +20,7 @@ open scoped Classical
 
 variable {S X I R K : Type}
 
-/-- Each label fiber is rectangular (realizes any combination of its site data). -/
-def Tiles (V : View S X) (b : X → I) : Prop :=
-  ∀ i (x : S → X), (∀ a, b (x a) = i) → ∃ y, b y = i ∧ ∀ a, V.rel a y (x a)
-
 namespace Gen
-
-/-- Tiles, with label visible at zero temperature and score constant per tile. -/
-structure TilesBy (g : Gen K R) (b : g.X → I) : Prop where
-  tiles : Tiles g.view b
-  tag : g.view.Has 0 b
-  const : ∀ ⦃x y⦄, b x = b y → g.s x = g.s y
-
-/-- Can tile using at most k tiles. -/
-def Tiled (g : Gen K R) (k : ℕ) : Prop := ∃ b : g.X → Fin k, g.TilesBy b
 
 /-- Confined to temperatures in s (and zero). -/
 def In (g : Gen K R) (s : Finset Plane) : Prop :=
@@ -195,42 +175,11 @@ def vol [Finite R] (L : Law Site C) (r : ℝ) (g : Gen K R) : ℝ :=
 def total [Finite R] (L : Law Site C) (r : ℝ) (g : Gen K R) : ℝ :=
   Nat.card R * L.vol r g
 
-/-- Support consists of exact prices. -/
-def Exact (L : Law E (Tariff.cold K)) : Prop :=
-  ∀ P ∈ L.support, ∃ H : ExactPrice E K, H.toPrice = P
-
-end Law
-
-/-- Point mass at exact price. -/
-def ExactPrice.law (H : ExactPrice E K) : Law E (Tariff.cold K) := .dirac H.toPrice
-
-theorem ExactPrice.exact_law (H : ExactPrice E K) : H.law.Exact := by
-  intro P h
-  change P = H.toPrice at h
-  exact ⟨H, h.symm⟩
-
-/-- Embedding of rows of strip (all row pairs except O × P). -/
-def stripIndex {I O H P : Type} : (I × (H ⊕ P)) ⊕ (O × H) → (I ⊕ O) × (H ⊕ P)
-  | .inl (i, x) => (.inl i, x)
-  | .inr (o, h) => (.inr o, .inl h)
-
-namespace Law
-
-/-- Translation invariance for scores, and strip lower bound on total
-volume of restricted product (second factor square and tiled). -/
+/-- Translation invariance for scores. -/
 structure Good (L : Law Site C) : Prop where
   transl {X : Type} [Finite X] {V : View Site X} {s : X → ℝ}
       (hV : V.Separates) (hs : V.Score s) (T : X → K) (e : Site) :
     L.score (V.map (· + e)) s T = L.score V s T
-  strip {I O H P : Type} [Finite I] [Finite O] [Finite H] [Finite P]
-      {g : Gen K (I ⊕ O)} {h : Gen K (H ⊕ P)} {s : Finset Plane}
-      (hg : g.Full) (hh : h.Full) (ig : g.In s) (ih : h.In s)
-      (card : Nat.card h.X = Nat.card (H ⊕ P)) {k : ℕ} (tile : h.Tiled k) (r : ℝ) :
-    Nat.card (H ⊕ P) * L.total r (g.rows Sum.inl) + Nat.card I * L.total r h +
-      Nat.card H * (L.total r g - L.total r (g.rows Sum.inl)) +
-      Nat.card O * L.total r (h.rows Sum.inl) -
-      (1000 * C.unit r s * Real.log (k + 2)) * Nat.card (I ⊕ O) * Nat.card (H ⊕ P) ≤
-    L.total r ((g.prod h).rows stripIndex)
 
 end Law
 

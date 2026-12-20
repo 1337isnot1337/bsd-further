@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Volume.Market
 
@@ -106,19 +107,6 @@ lemma docket_lim (hg : ∀ i, (g i).Full) (hq : Valid D q)
     unfold Price.total share; ring
   simp_rw [eq]
   exact hq.prob.expansion hw fun i => (P.net_lim r (hg i)).add (he.mul_const _)
-
-lemma docket_ge (hg : ∀ i, (g i).Full) (hq : Valid D q) (hJ : 0 < J) :
-    ∑ i, q i * P.total r (g i) ≤ docket r P g q J 0 := by
-  simp only [docket, zero_mul, add_zero]
-  refine le_trans ?_ (hq.prob.lower (add_pos_of_pos_of_nonneg hJ C.c_nonneg) _)
-  refine Finset.sum_le_sum fun i _ => ?_
-  rw [Price.total, ← mul_assoc]
-  exact mul_le_mul_of_nonneg_left (P.net_ge r (hg i) _) (hq.prob.nn i)
-
-lemma docket_zero_lim (hg : ∀ i, (g i).Full) (hq : Valid D q) :
-    Tendsto (fun J => docket r P g q J 0) atTop
-      (𝓝 (∑ i, q i * P.total r (g i))) := by
-  simpa using docket_lim r P hg hq (d := 0) tendsto_const_nhds
 
 lemma docket_total_lim (hg : ∀ i, (g i).Full)
     [Nonempty R] (hc : Nat.card R = Nat.card (Σ i, D i))

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Volume.Law
 
@@ -79,22 +80,6 @@ lemma v_joint (hc : ¬ C.arch)
     exact q
   all_goals exact hT
 
-lemma v_collapse (hg : g.Full) :
-    L.vol r g.collapse ≤ C.lam * Real.log (C.F g.tensor) - C.c * Real.log (Nat.card R) := by
-  have vp : g.collapse.place r (hub 0) = View.atom 0 (R × g.X) := by
-    unfold place collapse
-    simp only [move, rescore, View.map_map, show cloud r ∘ (fun _ : Plane => 0) = (fun _ => 0)
-      from funext fun _ => by simp [cloud], Price.squeezed]
-    ext a i j; simp [Prod.ext_iff, show hub 0 = 0 by rfl, imp_and]
-  have he (P : Price Site C) : P.hubReal r g.collapse 0 = C.lam * Real.log (C.F g.tensor) := by
-    change (P.score _ 0 g.tensor).unbotD 0 = _
-    rw [vp, P.sc_atom, C.marks_zero_score, Tariff.mass]
-    by_cases h : C.F g.tensor = 0
-    · simp [h]
-    rw [C.charge_of_ne h]; rfl
-  have hh : g.collapse.Full := hg
-  simpa only [net, rent, zero_add, hubReal, he, L.const] using L.net_ge r hh 0
-
 lemma v_offset_le [Nonempty R] (hg : g.Full) (e : Plane) (J : ℝ) :
     L.net r g (2 * J) ≤
       (L.score (g.place r (hub J + cloud r e)) (g.s ∘ Prod.snd) g.tensor - rent C R J) +
@@ -139,50 +124,6 @@ lemma v_transl (hl : L.Good) (hg : g.Full) (e : Plane) :
   rw [show (g.move (· + e)).move (· + -e) = g by
     simp only [move, View.map_map, show (· + -e) ∘ (· + e) = id by ext; simp, View.map_id]] at h
   exact h
-
-/-- Scale generator scores and sites. -/
-def enlarge (g : Gen K R) (a : ℝ) : Gen K R :=
-  (g.rescore _ (g.hs.smul a)).move (a • ·)
-
-lemma v_enlarge_pos (L : Law Site (Tariff.cold K)) (hl : L.Exact)
-    (hg : g.Full) {a : ℝ} (ha : 0 < a) :
-    L.vol r (enlarge g a) = a * L.vol r g := by
-  cases isEmpty_or_nonempty R
-  · rw [v_empty, v_empty, mul_zero]
-  let h := enlarge g a
-  have hh : h.Full := hg
-  refine tendsto_nhds_unique ((L.net_lim r hh).comp (tendsto_id.const_mul_atTop ha))
-    (((L.net_lim r hg).const_mul a).congr fun J => ?_)
-  have place_eq : h.place r (hub (a * J)) = (g.place r (hub J)).map (a • ·) := by
-    simp only [place, h, enlarge, rescore, move, View.map_prod, View.map_atom, View.map_map,
-      show hub (a * J) = a • hub J by apply WithLp.ofLp_injective; simp [hub]]
-    congr 2
-    funext x; apply WithLp.ofLp_injective; simp [cloud, smul_comm r]
-  have av := L.avg_congr (Price.hub_bnd r h (a * J))
-    ((Bounded.const a).mul (Price.hub_bnd r g J)) (fun P hp => by
-      obtain ⟨H, rfl⟩ := hl P hp
-      have sc := H.sc_hom (Ctx.sep_place g r (hub J)) (Ctx.sc_place ..) g.tensor ha.le
-      rw [← place_eq] at sc
-      rw [← WithBot.coe_eq_coe, H.hub_coe r hh.tensor_ne_zero, ← OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe,
-        H.hub_coe r hg.tensor_ne_zero]
-      exact sc)
-  rw [avg_const_mul] at av
-  simp only [Function.comp_apply, id_eq, net, hubReal, av, rent, Tariff.cold_c]
-  ring
-
-lemma v_enlarge (L : Law Site (Tariff.cold K)) (hl : L.Exact)
-    (hg : g.Full) {a : ℝ} (ha : 0 ≤ a) :
-    L.vol r (enlarge g a) = a * L.vol r g := by
-  rcases ha.eq_or_lt with rfl | ha
-  · have hh : (enlarge g 0).Full := hg
-    have q := L.v_enlarge_pos r hl hh (a := 2) (by norm_num)
-    rw [show enlarge (enlarge g 0) 2 = enlarge g 0 by
-      simp only [enlarge, move, rescore, View.map_map, Function.comp_def, zero_smul,
-        smul_zero]
-      congr 1
-      exact smul_zero _] at q
-    linarith
-  exact L.v_enlarge_pos r hl hg ha
 
 end Law
 

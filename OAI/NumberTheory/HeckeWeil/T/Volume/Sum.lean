@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Volume.Share
 
@@ -140,37 +141,6 @@ lemma t_sum_full (hg : ∀ i, (g i).Full) (ig : ∀ i, (g i).In s) :
   · have hem (i) : IsEmpty (D i) := ⟨fun x => isEmptyElim (⟨i, x⟩ : Σ i, D i)⟩
     simp
   · rw [entropy_flat rfl]
-
-lemma t_sum_bound (hg : ∀ i, (g i).Full) (ig : ∀ i, (g i).In s)
-    (ht : t ⊆ s) :
-    |L.total r (Gen.sum t g) - ∑ i, L.total r (g i)| ≤
-      Nat.card (Σ i, D i) * (C.unit r s * Real.log (Nat.card I)) := by
-  let u := s.filter (· ∈ Gen.tags t g)
-  have hu : u ⊆ s := Finset.filter_subset ..
-  have he : Gen.tags t g = insert 0 (u : Set Plane) := by
-    ext a
-    simp only [Set.mem_insert_iff, Finset.mem_coe, u, Finset.mem_filter]
-    exact ⟨fun h => (tags_subset ig ht h).imp_right (fun k => ⟨k, h⟩),
-      by
-        rintro (rfl | ⟨_, k⟩)
-        · exact .inl rfl
-        · exact k⟩
-  rw [L.t_sum r hg he, add_sub_cancel_left]
-  cases isEmpty_or_nonempty (Σ i, D i)
-  · simp
-  have hp := (flat (D := D) rfl).prob
-  have w := mul_nonneg (abs_nonneg r) (width_nonneg (insert 0 u))
-  have h : |r| * width (insert 0 u) / 2 ≤ C.unit r s := by
-    refine (half_le_self w).trans ?_
-    unfold Tariff.unit tariffUnit
-    exact (mul_le_mul_of_nonneg_left (width_mono (Finset.insert_subset_insert _ hu))
-      (abs_nonneg r)).trans (le_add_of_nonneg_right (mul_nonneg
-        (add_nonneg (Nat.cast_nonneg _) zero_le_two) C.c_nonneg))
-  rw [abs_of_nonneg (mul_nonneg (div_nonneg w zero_le_two) (mul_nonneg
-    (Nat.cast_nonneg (α := ℝ) (Nat.card (Σ i, D i))) hp.entropy_nn)),
-    mul_left_comm]
-  exact mul_le_mul_of_nonneg_left
-    (mul_le_mul h hp.entropy_le hp.entropy_nn (C.unit_nonneg r s)) (Nat.cast_nonneg _)
 
 end Law
 
