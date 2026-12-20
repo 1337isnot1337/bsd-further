@@ -38,9 +38,8 @@ lemma f_pos : 0 < v.f := Ideal.inertiaDeg_pos ..
 
 def p : Nat.Primes :=
   ⟨(v.asIdeal.under ℤ).absNorm,
-   (Int.prime_absNorm _).mpr (by
-     have h : (v.asIdeal.under ℤ).IsMaximal := inferInstance
-     exact (Ideal.prime_iff_isPrime h.ne_bot_of_isIntegral_int).mpr h.isPrime)⟩
+   (Int.prime_absNorm _).mpr ((Ideal.prime_iff_isPrime
+     (inferInstance : (v.asIdeal.under ℤ).IsMaximal).ne_bot_of_isIntegral_int).mpr inferInstance)⟩
 
 lemma under_eq : v.asIdeal.under ℤ = Ideal.span {(v.p.val : ℤ)} :=
   (Int.ideal_span_absNorm_eq_self _).symm
@@ -237,9 +236,7 @@ lemma lat_iff {I : D K} {x : K} (hx : x ≠ 0) :
   exact FractionalIdeal.spanSingleton_le_iff_mem.symm
 
 lemma lat_zero {x : K} : x ∈ (0 : D K).lat ↔ ∃ y : 𝓞 K, (y : K) = x := by
-  unfold D.lat
-  rw [D.fi_zero]
-  exact FractionalIdeal.mem_one_iff (𝓞 K)⁰
+  simp [D.lat]
 
 lemma divisor_int (x : 𝓞 K) : 0 ≤ divisor (x : K) := by
   by_cases h : (x : K) = 0

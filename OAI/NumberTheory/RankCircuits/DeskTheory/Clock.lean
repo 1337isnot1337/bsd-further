@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -32,11 +33,9 @@ variable (x y : Clock) (s t : ℝ)
 
 @[simp]
 lemma cons_le_cons : cons s x ≤ cons t y ↔ s ≤ t ∧ x ≤ y := by
-  constructor
-  · exact fun h => ⟨h 0,fun n => h (n+1)⟩
-  · rintro ⟨h,k⟩ (_|n)
-    · exact h
-    · exact k n
+  refine ⟨fun h => ⟨h 0, fun n => h (n+1)⟩, ?_⟩
+  rintro ⟨h,k⟩ (_|n)
+  exacts [h, k n]
 
 lemma le_iff : x ≤ y ↔ x.now ≤ y.now ∧ x.rest ≤ y.rest :=
   (cons_eta x).symm ▸ (cons_eta y).symm ▸ cons_le_cons ..
@@ -164,11 +163,10 @@ lemma compact [TopologicalSpace A] (h : Light f) {s : Set A} (k : IsCompact s)
   obtain ⟨a,ha,t⟩ := k.ultrafilter_le_nhds ((Ultrafilter.of horizon).map f)
     (le_principal_iff.mpr (Ultrafilter.of_le horizon e))
   refine ⟨a,ha, fun U hU => ?_⟩
-  rcases h.ultra (· ∈ U) with g|g
-  · exact g
-  · have v : ∀ᶠ x in Ultrafilter.of horizon, f x ∈ U := t hU
-    obtain ⟨_,m,n⟩ := (v.and (g.filter_mono (Ultrafilter.of_le _))).exists
-    exact (n m).elim
+  refine (h.ultra (· ∈ U)).resolve_right fun g => ?_
+  have v : ∀ᶠ x in Ultrafilter.of horizon, f x ∈ U := t hU
+  obtain ⟨_,m,n⟩ := (v.and (g.filter_mono (Ultrafilter.of_le _))).exists
+  exact n m
 
 end Light
 

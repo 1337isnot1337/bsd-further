@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
@@ -36,11 +37,8 @@ lemma haar_map_involutive (μ : Measure G) [μ.IsHaarMeasure] {p : G → G}
   have hs := hK.union (hK.image c)
   have ns : s ∈ 𝓝 (1:G) := mem_of_superset nK Set.subset_union_left
   have ps : p ⁻¹' s = s := by
-    have m : Set.MapsTo p s s := by
-      rintro x (hx|⟨y,hy,rfl⟩)
-      · exact Or.inr ⟨x,hx,rfl⟩
-      · rw [i]; exact Or.inl hy
-    exact Set.Subset.antisymm (fun x hx => i x ▸ m hx) m
+    rw [Set.preimage_union, Set.preimage_image_eq _ i.injective,
+      ← Set.image_eq_preimage_of_inverse i i, Set.union_comm]
   refine haar_eq_of_mass μ _ (s := s) ?_ (μ.measure_pos_of_mem_nhds ns).ne'
     hs.measure_lt_top.ne
   rw [Measure.map_apply c.measurable hs.measurableSet,ps]

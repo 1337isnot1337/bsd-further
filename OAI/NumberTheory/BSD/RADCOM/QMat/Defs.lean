@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Quaternion
 
@@ -120,12 +121,8 @@ def unitCol (i : ι) : QCol ι := single i () 1
 def select [Finite ι] (f : ι → κ) : QMat ι κ :=
   of (fun i j => if f i = j then 1 else 0) (by
     let := Fintype.ofFinite ι
-    refine ⟨Finset.univ, Finset.univ.image f, ?_⟩
-    intro i j
-    split
-    · rintro -; subst j
-      exact ⟨Finset.mem_univ _, Finset.mem_image_of_mem f (Finset.mem_univ _)⟩
-    · simp)
+    refine ⟨Finset.univ, Finset.univ.image f, fun i j => ?_⟩
+    split <;> grind)
 
 theorem select_apply [Finite ι] [DecidableEq κ] (f : ι → κ) (i j) :
     select f i j = if f i = j then 1 else 0 := by
@@ -134,11 +131,7 @@ theorem select_apply [Finite ι] [DecidableEq κ] (f : ι → κ) (i j) :
 /-- Local identity on finitely many axes. -/
 def diagId (s : Finset ι) : QMat ι ι :=
   of (fun i j => if i ∈ s ∧ i = j then 1 else 0)
-    ⟨s, s, by
-      intro i j
-      split
-      · next h => rintro -; exact ⟨h.1, h.2 ▸ h.1⟩
-      · simp⟩
+    ⟨s, s, by intro i j; split <;> grind⟩
 
 theorem diagId_apply [DecidableEq ι] (s : Finset ι) (i j) :
     diagId s i j = if i ∈ s ∧ i = j then 1 else 0 := by
@@ -238,11 +231,10 @@ def mul (A : QMat ι κ) (B : QMat κ γ) : QMat ι γ :=
   of (fun i j => ∑ᶠ k, A i k * B k j) (by
     obtain ⟨s, hA⟩ := A.exists_rows
     obtain ⟨t, hB⟩ := B.exists_cols
-    refine ⟨s, t, ?_⟩
-    intro i j p
+    refine ⟨s, t, fun i j p => ?_⟩
     obtain ⟨k, hk⟩ : ∃ k, A i k * B k j ≠ 0 := by
       by_contra! h
-      exact p (by simp only [h, finsum_zero])
+      simp [h] at p
     exact ⟨hA (left_ne_zero_of_mul hk), hB (right_ne_zero_of_mul hk)⟩)
 
 /- Same instance structure as Mathlib `Matrix`: rectangular `HMul` and

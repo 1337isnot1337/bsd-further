@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -48,8 +49,7 @@ theorem avg_sub (f g : D.α → ℝ) :
 
 theorem avg_const_mul (c : ℝ) (f : D.α → ℝ) :
     D.avg (fun a => c * f a) = c * D.avg f := by
-  rw [avg, avg, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ => mul_left_comm ..
+  simp [avg, Finset.mul_sum, mul_left_comm]
 
 theorem avg_mul_const (f : D.α → ℝ) (c : ℝ) :
     D.avg (fun a => f a * c) = D.avg f * c := by
@@ -71,8 +71,7 @@ theorem avg_nonneg {f : D.α → ℝ} (h : ∀ a, 0 ≤ f a) : 0 ≤ D.avg f :=
   Finset.sum_nonneg fun a _ => mul_nonneg (D.nonneg _) (h a)
 
 theorem abs_avg (f : D.α → ℝ) : |D.avg f| ≤ D.avg (fun a => |f a|) := by
-  apply abs_le'.mpr
-  refine ⟨D.avg_le fun _ => le_abs_self _, ?_⟩
+  refine abs_le'.mpr ⟨D.avg_le fun _ => le_abs_self _, ?_⟩
   rw [← avg_neg]
   exact D.avg_le fun _ => neg_le_abs _
 
@@ -91,9 +90,7 @@ theorem avg_mul_sq_le (f g : D.α → ℝ) :
   unfold avg
   refine Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul _
     (fun _ _ => mul_nonneg (D.nonneg _) (sq_nonneg _))
-    (fun _ _ => mul_nonneg (D.nonneg _) (sq_nonneg _)) ?_
-  intro i _
-  exact le_of_eq (by ring)
+    (fun _ _ => mul_nonneg (D.nonneg _) (sq_nonneg _)) fun _ _ => le_of_eq (by ring)
 
 theorem avg_add_pow_le (f g : D.α → ℝ) (n : ℕ) :
     D.avg (fun a => |f a + g a| ^ n) ≤
@@ -107,9 +104,7 @@ theorem avg_add_pow_le (f g : D.α → ℝ) (n : ℕ) :
   refine (pow_le_pow_left₀ (abs_nonneg _) this n).trans ?_
   rw [mul_pow]
   apply mul_le_mul_of_nonneg_left _ (pow_nonneg (by norm_num) _)
-  rcases max_choice |f a| |g a| with h|h <;> rw [h]
-  · exact le_add_of_nonneg_right (pow_nonneg (abs_nonneg _) _)
-  exact le_add_of_nonneg_left (pow_nonneg (abs_nonneg _) _)
+  rcases max_choice |f a| |g a| with h|h <;> rw [h] <;> simp [pow_nonneg]
 
 theorem avg_add_sq_le (f g : D.α → ℝ) :
     D.avg (fun a => (f a + g a) ^ 2) ≤

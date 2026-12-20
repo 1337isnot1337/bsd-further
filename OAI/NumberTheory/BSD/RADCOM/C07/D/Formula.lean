@@ -27,10 +27,7 @@ variable {α β γ : Type*}
 | sup e f | inf e f => e.vars ∪ f.vars
 
 lemma finite_vars (e : PosExpr α) : e.vars.Finite := by
-  induction e with
-  | var => exact Set.finite_singleton _
-  | top | bot => exact Set.finite_empty
-  | sup _ _ he hf | inf _ _ he hf => exact he.union hf
+  induction e <;> simp [*]
 
 /-- Substitute for all variables. -/
 @[simp] def bind (f : α → PosExpr β) : PosExpr α → PosExpr β
@@ -55,11 +52,7 @@ def map (f : α → β) : PosExpr α → PosExpr β :=
 
 lemma mem_vars_bind (f : α → PosExpr β) (e : PosExpr α) (b : β) :
     b ∈ (e.bind f).vars ↔ ∃ a ∈ e.vars, b ∈ (f a).vars := by
-  induction e with
-  | var => simp
-  | top | bot => simp
-  | sup _ _ he hg | inf _ _ he hg =>
-    simp only [bind, vars, Set.mem_union, he, hg, or_and_right, exists_or]
+  induction e <;> simp [*, or_and_right, exists_or]
 
 @[simp] lemma vars_map (f : α → β) (e : PosExpr α) :
     (e.map f).vars = f '' e.vars := by
