@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.TensorRate.DiagonalLaw
@@ -36,56 +37,6 @@ open scoped Pointwise
 
 variable {E : Type*} [NormedAddCommGroup E] [DecidableEq E]
 
-private def translates (S : Finset E) (v : E) : ℕ → Finset E
-  | 0 => S
-  | n + 1 => S ∪ (translates S v n + {v})
-
-private theorem subset_translates (S : Finset E) (v : E) (n : ℕ) :
-    S ⊆ translates S v n := by
-  cases n with
-  | zero => rfl
-  | succ n => exact Finset.subset_union_left
-
-private theorem mem_lastTranslate {S : Finset E} {x : E} (hx : x ∈ S) (v : E) (n : ℕ) :
-    x + n • v ∈ translates S v n := by
-  induction n with
-  | zero => simpa [translates] using hx
-  | succ n ih =>
-    apply Finset.mem_union_right
-    rw [succ_nsmul, ← add_assoc]
-    exact Finset.add_mem_add ih (Finset.mem_singleton_self _)
-
-private theorem price_translates_le (δ : Finset E → ℝ)
-    (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
-    (htrans : ∀ (S : Finset E), S.Nonempty → ∀ v : E, δ (S + {v}) = δ S)
-    (hsubmod : IntersectingSubmodular δ) (S : Finset E) (hS : S.Nonempty) (v : E) (n : ℕ) :
-    δ (translates S v n) ≤ δ S + n * (δ (S ∪ (S + {v})) - δ S) := by
-  induction n with
-  | zero => simp [translates]
-  | succ n ih =>
-    let P := translates S v n
-    have hSP : S ⊆ P := subset_translates S v n
-    have hP := hS.mono hSP
-    let X := P + {v}
-    let B := S ∪ (S + {v})
-    have hSX : S + {v} ⊆ X := Finset.add_subset_add_right hSP
-    have hSB : S + {v} ⊆ B := Finset.subset_union_right
-    have hSI : S + {v} ⊆ X ∩ B := Finset.subset_inter hSX hSB
-    have hS' : (S + {v}).Nonempty := hS.add (Finset.singleton_nonempty _)
-    have hU : X ∪ B = translates S v (n+1) := by
-      change X ∪ (S ∪ (S + {v})) = S ∪ X
-      ext x
-      simp only [Finset.mem_union]
-      grind
-    have hstep := hsubmod (A := X) (B := B) (hS'.mono hSI)
-    have hinter := hmono hS' hSI
-    have hX : δ X = δ P := htrans P hP v
-    rw [hU, hX] at hstep
-    rw [htrans S hS v] at hinter
-    dsimp [B, P] at hstep
-    push_cast
-    linarith
-
 variable [NormedSpace ℝ E]
 
 /-- For a translation-invariant, monotone, intersecting-submodular price which is
@@ -106,19 +57,45 @@ theorem price_add_segment (δ : Finset E → ℝ)
   apply le_antisymm
   · simpa [hpair] using hsubadd S {0, v} hS (Finset.insert_nonempty _ _)
   rw [hseg]
-  obtain ⟨x, hx⟩ := hS
+  obtain ⟨x, hx⟩ := show ∃ x, x ∈ S from hS
   by_contra! hlt
   have hgap : 0 < ‖v‖ - (δ (S ∪ (S + {v})) - δ S) := by linarith
   obtain ⟨n, hn⟩ := exists_nat_gt (δ S / (‖v‖ - (δ (S ∪ (S + {v})) - δ S)))
   have hlarge := (div_lt_iff₀ hgap).mp hn
-  have hupper := price_translates_le δ hmono htrans hsubmod S ⟨x, hx⟩ v n
-  have hmem : ({x, x + n • v} : Finset E) ⊆ translates S v n := by
-    simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff]
-    exact ⟨subset_translates S v n hx, mem_lastTranslate hx v n⟩
+  -- Retain just the two endpoint copies after each step.
+  have hupper (m : ℕ) : δ (S ∪ (S + {m • v})) ≤
+      δ S + m * (δ (S ∪ (S + {v})) - δ S) := by
+    induction m with
+    | zero => simp [show ({0} : Finset E) = 0 from rfl]
+    | succ m ih =>
+      let T := S ∪ (S + {m • v})
+      let B := S ∪ (S + {v})
+      have ht : S ⊆ T := Finset.subset_union_left
+      have hi : S + {v} ⊆ B ∩ (T + {v}) :=
+        Finset.subset_inter Finset.subset_union_right (Finset.add_subset_add_right ht)
+      have hne := hS.add (Finset.singleton_nonempty v)
+      have hstep := hsubmod (hne.mono hi)
+      have hinter := hmono hne hi
+      rw [htrans T (hS.mono ht)] at hstep
+      rw [htrans S hS] at hinter
+      have hu : S ∪ (S + {(m+1) • v}) ⊆ B ∪ (T + {v}) := by
+        rw [succ_nsmul, ← Finset.singleton_add_singleton, ← add_assoc]
+        exact Finset.union_subset_union Finset.subset_union_left
+          (Finset.add_subset_add_right Finset.subset_union_right)
+      have he := hmono (hS.mono Finset.subset_union_left) hu
+      change δ T ≤ _ at ih
+      push_cast
+      dsimp only [B, T] at *
+      linarith only [ih,he,hstep,hinter]
+  have hmem : ({x, x + n • v} : Finset E) ⊆ S ∪ (S + {n • v}) :=
+    Finset.insert_subset_iff.mpr ⟨Finset.mem_union_left _ hx, Finset.singleton_subset_iff.mpr
+      (Finset.mem_union_right _ (Finset.add_mem_add hx (Finset.mem_singleton_self _)))⟩
   have hlower := hmono (Finset.insert_nonempty _ _) hmem
   rw [hpair, dist_eq_norm', add_sub_cancel_left, ← Nat.cast_smul_eq_nsmul ℝ, norm_smul,
     Real.norm_natCast] at hlower
-  linarith
+  specialize hupper n
+  rw [← Nat.cast_smul_eq_nsmul ℝ] at hupper
+  linarith only [hupper,hlower,hlarge]
 
 end DiagonalPrice
 
@@ -147,14 +124,14 @@ theorem triangle_add_neg_eq_segments (x y z : E) :
   abel_nf
   tauto
 
-/-- For a subadditive price with exact segment additivity and the planar triangle
-law, Minkowski addition of a triangle is exactly additive. -/
+/-- For a subadditive price with exact segment additivity and the half-perimeter
+upper bound, adding a triangle costs exactly its half-perimeter. -/
 theorem price_add_triangle (δ : Finset E → ℝ)
     (hsubadd : ∀ (S T : Finset E), S.Nonempty → T.Nonempty → δ (S + T) ≤ δ S + δ T)
     (hsegment : ∀ (S : Finset E), S.Nonempty → ∀ v : E, δ (S + {0, v}) = δ S + ‖v‖)
-    (htriangle : ∀ x y z : E, δ {x, y, z} = (dist x y + dist y z + dist z x) / 2)
+    (htriangle : ∀ x y z : E, δ {x, y, z} ≤ (dist x y + dist y z + dist z x) / 2)
     (S : Finset E) (hS : S.Nonempty) (x y z : E) :
-    δ (S + {x, y, z}) = δ S + δ {x, y, z} := by
+    δ (S + {x, y, z}) = δ S + (dist x y + dist y z + dist z x) / 2 := by
   let T : Finset E := {x, y, z}
   let U : Finset E := {-x, -y, -z}
   have hT : T.Nonempty := Finset.insert_nonempty _ _
@@ -170,10 +147,8 @@ theorem price_add_triangle (δ : Finset E → ℝ)
   have hpriceT := htriangle x y z
   have hpriceU := htriangle (-x) (-y) (-z)
   simp only [dist_neg_neg] at hpriceU
-  change δ (S + T) = δ S + δ T
-  change δ T = _ at hpriceT
-  change δ U = _ at hpriceU
-  exact le_antisymm (hsubadd S T hS hT) (by linarith)
+  exact le_antisymm ((hsubadd S T hS hT).trans (add_le_add_right hpriceT _))
+    (by change _ ≤ δ (S + T); change δ U ≤ _ at hpriceU; linarith only [h₂, hpriceU])
 
 end DiagonalPrice
 
@@ -379,9 +354,9 @@ flat once the continuous triangle supports have dense linear span. -/
 theorem price_eq_meanWidth_of_dense_triangleSupports
     (hdense : Dense (Submodule.span ℝ (triangleSupports E) : Set C(sphere (0 : E) 1, ℝ)))
     (δ : Finset E → ℝ)
-    (htriangle : ∀ a b c : E, δ {a, b, c} = (dist a b + dist b c + dist c a) / 2)
+    (hzero : δ {0} = 0)
     (hadd : ∀ (S : Finset E), S.Nonempty → ∀ a b c : E,
-      δ (S + {a, b, c}) = δ S + δ {a, b, c})
+      δ (S + {a, b, c}) = δ S + (dist a b + dist b c + dist c a) / 2)
     (hL : ∃ C : ℝ, ∀ ε > 0, ∀ S T : Finset E, ∀ hS : S.Nonempty, ∀ hT : T.Nonempty,
       (∀ u ∈ sphere (0 : E) 1, |support S hS u - support T hT u| ≤ ε) →
         |δ S - δ T| ≤ C * ε)
@@ -390,14 +365,13 @@ theorem price_eq_meanWidth_of_dense_triangleSupports
   let D (P : Finset E) (hP : P.Nonempty) := δ P - meanWidth P hP
   have tri (a b c : E) : InvariantUnder D {a, b, c} (Finset.insert_nonempty _ _) := by
     intro Q hQ
-    simp only [D, hadd Q hQ, htriangle, meanWidth_add Q _ hQ (Finset.insert_nonempty _ _),
+    simp only [D, hadd Q hQ, meanWidth_add Q _ hQ (Finset.insert_nonempty _ _),
       meanWidth_triangle]
     ring
   have h0 : D {0} (Finset.singleton_nonempty _) = 0 := by
-    have hp := htriangle (0 : E) 0 0
     have hw := meanWidth_triangle (0 : E) 0 0
-    simp at hp hw
-    simp [D, hp, hw]
+    simp at hw
+    simp [D, hzero, hw]
   obtain ⟨C, hC⟩ := hL
   let A := Real.sqrt (2 * Real.pi) * ∫ u : E, ‖u‖ ∂stdGaussian E
   have hbound (ε : ℝ) (hε : 0 < ε) : |D S hS| ≤ (C + A) * ε := by
@@ -452,21 +426,8 @@ theorem homogeneousFlatLaw_of_triangle_le
   have hsum := price_add_le_of_jointConvex δ hjoint hscale
   have htrans := price_translate_of_add_le δ hsum hsingle
   have hseg := price_add_segment δ hmono htrans hsubmod hsum hpair
-  have htriangle (a b c : E) : δ {a, b, c} = (dist a b + dist b c + dist c a) / 2 := by
-    apply le_antisymm (hupper a b c)
-    have hab : ({0, b - a} : Finset E).Nonempty := Finset.insert_nonempty _ _
-    have hbc : ({0, c - b} : Finset E).Nonempty := Finset.insert_nonempty _ _
-    have hbody : δ (({a, b, c} : Finset E) + {-a, -b, -c}) =
-        dist a b + dist b c + dist c a := by
-      rw [triangle_add_neg_eq_segments, hseg _ (hab.add hbc), hseg _ hab, hpair]
-      simp [dist_eq_norm']
-    have hbound := hsum {a, b, c} {-a, -b, -c} (Finset.insert_nonempty _ _) (Finset.insert_nonempty _ _)
-    rw [hbody] at hbound
-    have hneg := hupper (-a) (-b) (-c)
-    simp only [dist_neg_neg] at hneg
-    linarith
-  exact price_eq_meanWidth_of_dense_triangleSupports dense_span_triangleSupports δ htriangle
-    (price_add_triangle δ hsum hseg htriangle)
+  exact price_eq_meanWidth_of_dense_triangleSupports dense_span_triangleSupports δ (hsingle 0)
+    (price_add_triangle δ hsum hseg hupper)
     (exists_price_lipschitz_of_jointConvex δ hjoint hmono hscale) S hS
 
 end
