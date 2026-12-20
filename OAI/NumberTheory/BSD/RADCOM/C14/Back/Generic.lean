@@ -67,9 +67,6 @@ theorem Harr_id (A) : W.Harr A.back.id = (W.H A).id := by
 theorem Harr_zero (A B) : W.Harr (A.back.zero B.back) = (W.H A).zero (W.H B) := by
   rw [← back_zero_arr, Harr_back, W.η.arr_zeroT, back_zero_arr, H, H]
 
-theorem Harr_add (p : f.Par g) : W.Harr (f + g) = W.Harr f + W.Harr g := by
-  rwₒ [Harr, Harr, Harr, front_add, W.η.arr_addT, back_add]
-
 theorem Harr_comp (mid : f.tgt = g.src) :
     W.Harr (g ⊚ f) = W.Harr g ⊚ W.Harr f := by
   rwₒ [Harr, Harr, Harr, front_comp, W.η.arr_compT, back_comp]
@@ -223,12 +220,6 @@ theorem Bundle.closed_cost [W.Metric] (a : W.Bundle A) :
     regular_iff, bHost_iff, a, true_and, z, cost, and_assoc]
   rw [tsub_le_iff_left, tsub_le_iff_right]
 
-omit [BackAPI] in
-theorem Bundle.cost_bdd [W.Metric] (a : W.Bundle A) :
-    ∃ c, ∀ ⦃X⦄, W.Regular A X → c ≤ W.cost A X := by
-  obtain ⟨c, hc⟩ := Metric.bdd a
-  exact ⟨W.d A - c, fun _ x => sub_le_sub_left (hc x.reg) _⟩
-
 section
 variable (W)
 
@@ -324,36 +315,6 @@ theorem cost_comap_bproj (x : W.Regular A X) (y : W.Regular (W.bpost A X) Y) :
   change W.cost A ((W.η.arr f).back.comap Y) = _
   rw [cost, h.orth_comap, y.reg.deg_map_of_mono hf (by unfold f; wt) hs,
     show W.cost (W.bpost A X) Y = W.d (W.bpost A X) - _ from rfl, x.d_bpost, ← add_sub_assoc, add_sub_cancel]
-
-/-! ### Saturated arrows in strictly normalized coordinates -/
-
-theorem map_incl (x : W.Regular A X) (y : W.Regular (W.bpre A X) Y) :
-    W.Regular A (((W.H A).incl X).map Y) := by
-  rw [← x.Harr_binc]
-  exact y.map x.bundle (by wt)
-
-theorem comap_incl (x : W.Regular A X) (y : W.Regular A Y) :
-    W.Regular (W.bpre A X) (((W.H A).incl X).comap Y) := by
-  rw [← x.Harr_binc]
-  exact y.comap x.bpre (by wt)
-
-theorem map_proj (x : W.Regular A X) (y : W.Regular A Y) :
-    W.Regular (W.bpost A X) (((W.H A).proj X).map Y) := by
-  rw [← x.Harr_bproj]
-  exact y.map x.bpost (by wt)
-
-theorem comap_proj (x : W.Regular A X) (y : W.Regular (W.bpost A X) Y) :
-    W.Regular A (((W.H A).proj X).comap Y) := by
-  rw [← x.Harr_bproj]
-  exact y.comap x.bundle (by wt)
-
-theorem cost_map_incl (x : W.Regular A X) (y : W.Regular (W.bpre A X) Y) :
-    W.cost A (((W.H A).incl X).map Y) = W.cost (W.bpre A X) Y := by
-  rwₒ [← x.Harr_binc, y.cost_map_of_mono]
-
-theorem cost_comap_proj (x : W.Regular A X) (y : W.Regular (W.bpost A X) Y) :
-    W.cost A (((W.H A).proj X).comap Y) = W.cost A X + W.cost (W.bpost A X) Y := by
-  rw [← x.Harr_bproj, x.cost_comap_bproj y]
 
 /-! ### Tensor -/
 

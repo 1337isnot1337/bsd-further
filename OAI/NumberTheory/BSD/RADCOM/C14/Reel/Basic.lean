@@ -135,10 +135,6 @@ theorem read_read (ha : 0 ≤ a) (h₁ : a+u ≤ w) (hb : 0 ≤ b) (h₂ : b+s �
   rw [h.read_alt w a, ← Arr.comp_assoc,
     h.read_pre h₂ (by linarith), h.read_suf _ _ ha hb]
 
-theorem pre_read (ha : 0 ≤ a) (h₁ : a+u ≤ w) (h₂ : s ≤ u) :
-    R.pre u s ⊚ R.read w a u = R.read w a s := by
-  rw [← h.read_zero, h.read_read ha h₁ le_rfl (by simpa using h₂), add_zero]
-
 theorem suf_read (ha : 0 ≤ a) (h₁ : a+u ≤ w) (h₂ : s ≤ u) :
     R.suf u s ⊚ R.read w a u = R.read w (a+(u-s)) s := by
   rw [← h.read_end, h.read_read ha h₁ (sub_nonneg.mpr h₂) (sub_add_cancel ..).le]
@@ -184,13 +180,6 @@ theorem suf_epi (hu : 0 ≤ u) (huw : u ≤ w) : (R.suf w u).Epi := by
   apply Arr.Epi.of_comp (f := R.put u w)
   rw [h.suf_put hu huw]; wt
 
-theorem pre_epi (hu : 0 ≤ u) (huw : u ≤ w) : (R.pre w u).Epi :=
-  h.rev.suf_epi hu huw
-
-theorem read_epi (ha : 0 ≤ a) (hu : 0 ≤ u) (haw : a+u ≤ w) : (R.read w a u).Epi :=
-  (h.suf_epi hu (le_add_of_nonneg_left ha)).comp
-    (h.pre_epi (add_nonneg ha hu) haw) (by wt)
-
 theorem put_im (hu : 0 ≤ u) (huw : u ≤ w) :
     (R.put u w).im = (R.pre w (w-u)).ker := by
   apply le_antisymm
@@ -209,10 +198,6 @@ theorem pre_put_zero (hu : 0 ≤ u) (huw : u ≤ w) (hv : v ≤ w-u) :
     R.pre w v ⊚ R.put u w = (R.obj u).zero (R.obj v) := by
   rw [← h.pre_pre hv (sub_le_self _ hu), Arr.comp_assoc, h.pre_put hu huw,
     Arr.comp_zero, h.tgt_pre]
-
-theorem suf_put_short (hu : 0 ≤ u) (huw : u ≤ w) (hv : v ≤ u) :
-    R.suf w v ⊚ R.put u w = R.suf u v := by
-  rwₒ [← h.suf_suf hv huw, Arr.comp_assoc, h.suf_put hu huw, Arr.comp_id]
 
 theorem suf_put_long (hu : 0 ≤ u) (huv : u ≤ v) (hvw : v ≤ w) :
     R.suf w v ⊚ R.put u w = R.put u v := by
@@ -262,17 +247,6 @@ theorem last_self (hw : 0 ≤ w) {U} (hU : U ≤ R.full w) :
 theorem last_full (d w) : R.last d w (R.full w) = R.full d := by
   unfold last full
   rwₒ [Arr.comap_full, h.src_put]
-
-theorem pre_put_overlap (huw : u ≤ w) (hvw : v ≤ w) (hd : 0 ≤ d) (he : v-d = w-u) :
-    R.pre w v ⊚ R.put u w = R.put d v ⊚ R.pre u d := by
-  have hdv : d ≤ v := by linarith
-  have hu : 0 ≤ u := by linarith
-  refine h.ext (sub_nonneg.mpr hdv) hd (sub_add_cancel ..) ?_ ?_
-  · rw [← Arr.comp_assoc, h.pre_pre (sub_le_self _ hd) hvw,
-      h.pre_put_zero hu huw he.le, ← Arr.comp_assoc, h.pre_put hd hdv, Arr.zero_comp, h.src_pre]
-  · rwₒ [← Arr.comp_assoc (R.suf v d) (R.put d v), h.suf_put hd hdv, Arr.id_comp,
-      ← Arr.comp_assoc, ← h.comm (u := u) (by linarith), Arr.comp_assoc,
-      h.suf_put hu huw, Arr.comp_id]
 
 end Good
 

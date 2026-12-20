@@ -24,15 +24,6 @@ variable [BackAPI] [BackLocal] [W.Strict]
 variable {v : W.Place} {h : ℝ}
 variable {A B : W.C.Ob} {U V : ι → W.C.Back.Cut}
 
-omit [BackLocal] [W.Strict] in
-lemma lsum_mono (v : W.Place) (h : ℝ) (l : ∀ i, U i ≤ V i) :
-    Z.lsum v h U ≤ Z.lsum v h V :=
-  Finset.sup_le (fun i _ => (rmul_mono (l i) le_rfl).trans (Z.le_lsum v h V i))
-
-omit [BackLocal] [W.Strict] [BackAPI] in
-lemma lsum_bot (v : W.Place) (h : ℝ) : Z.lsum v h (fun _ => ⊥) = ⊥ := by
-  simp [lsum]
-
 omit [Fintype ι] [BackLocal] [W.Strict] in
 lemma bar_le (v : W.Place) (h : ℝ) (i : ι) : Z.bar v h i ≤ (v.bred h Z.E).full :=
   v.bar_le ..
@@ -63,10 +54,6 @@ lemma direct (z : Z.Frame v h) (a : W.Bundle A) :
     (Cut.rmul_bot _) (full_rmul_full ..) (cyl_sup z.ext z.nn a z.good.bundle)
     (fun _ _ => rmul_inf le_rfl)
 
-lemma inf_bar (z : Z.Frame v h) (a : W.Bundle A) (u : ∀ i, U i ≤ (v.bred h A).full) (i : ι) :
-    Z.lsum v h U ⊓ (v.bred h A).full ⊛ Z.bar v h i = U i ⊛ Z.bar v h i :=
-  (z.direct a).sup_inf (local_below Z u) i
-
 lemma lsum_inf (z : Z.Frame v h) (a : W.Bundle A)
     (u : ∀ i, U i ≤ (v.bred h A).full) (w : ∀ i, V i ≤ (v.bred h A).full) :
     Z.lsum v h (fun i => U i ⊓ V i) = Z.lsum v h U ⊓ Z.lsum v h V := by
@@ -82,16 +69,6 @@ lemma lsum_sup (z : Z.Frame v h) (a : W.Bundle A)
   rw [← Finset.sup_sup]
   exact Finset.sup_congr rfl (fun i _ =>
     z.ext.sup_rmul_bar z.nn a (u i) (w i) (z.good.regular i).toBHost)
-
-omit [BackAPI] in
-lemma map_lsum (z : Z.Frame v h) (a : W.Bundle A) (b : W.Bundle B)
-    {f : W.C.Back.Arr} (hf : f :ₒ v.bred h A ⟶ v.bred h B)
-    (u : ∀ i, U i ≤ (v.bred h A).full) :
-    (f * (v.bred h Z.E).id).map (Z.lsum v h U) = Z.lsum v h (fun i => f.map (U i)) := by
-  unfold lsum
-  rw [Arr.map_finset_sup]
-  exact Finset.sup_congr rfl (fun i _ =>
-    z.ext.map_rmul_bar z.nn a b hf (u i) (z.good.regular i).toBHost)
 
 lemma bmass_lsum (z : Z.Frame v h) (a : W.Bundle A) (u : ∀ i, U i ≤ (v.bred h A).full) :
     W.bmass (Z.lsum v h U) = ∑ i, W.bmass (U i) * len (Z.part i) := by
@@ -145,28 +122,6 @@ lemma bar_sum (z : Z.Frame v h) (a : W.Bundle A)
         z.bmass_lsum a (fun i => v.bar_le ..)]
     exact (Finset.sum_congr rfl (fun i _ => by
       rw [z.ext.bmass_bar z.nn ⟨a,x i⟩, ← mul_assoc])).le
-
-private lemma full_rmul_lsum (z : Z.Frame v h) (a : W.Bundle A) (b : W.Bundle B)
-    (u : ∀ i, U i ≤ (v.bred h A).full) :
-    (v.bred h B).full ⊛ Z.lsum v h U = Z.lsum v h (fun i => (v.bred h B).full ⊛ U i) := by
-  refine (Finset.map_sup_below _ _ (Cut.rmul_bot _)
-    (cyl_sup z.ext z.nn b (a.mul z.good.bundle)) (Z.lsum_le z.nn u)).trans ?_
-  exact Finset.sup_congr rfl (fun i _ => (rmul_assoc le_rfl (u i) (Z.bar_le ..)).symm)
-
-lemma rmul_lsum (z : Z.Frame v h) (a : W.Bundle A) (b : W.Bundle B)
-    {P : W.C.Back.Cut} (p : P ≤ (v.bred h B).full)
-    (u : ∀ i, U i ≤ (v.bred h A).full) :
-    P ⊛ Z.lsum v h U = Z.lsum v h (fun i => P ⊛ U i) := by
-  have h₁ : P ⊛ (v.bred h A).full ≤ (v.bred h (B * A)).full := by
-    rw [v.bred_mul z.nn]
-    exact rmul_le_full p le_rfl
-  have h₂ (i) : (v.bred h B).full ⊛ U i ≤ (v.bred h (B * A)).full := by
-    rw [v.bred_mul z.nn]
-    exact rmul_le_full le_rfl (u i)
-  rw [← exchange_rmul p (Z.lsum_le z.nn u), z.full_rmul_lsum a b u,
-      v.bred_mul z.nn, ← full_rmul_full, ← rmul_assoc p le_rfl le_rfl,
-      ← z.lsum_const (b.mul a) h₁, ← z.lsum_inf (b.mul a) (fun _ => h₁) h₂]
-  simp only [exchange_rmul p (u _)]
 
 end Frame
 end OAI.NumberTheory.BSD.RADCOM.C14.Sector

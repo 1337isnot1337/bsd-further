@@ -191,9 +191,6 @@ theorem lang_self_le (H) (t) : R.lang H t t ≤ H t := by
   have hh := h.lang_pre H (le_refl t)
   rwa [h.pre_self, Ob.map_id, inf_eq_left.mpr (by wt)] at hh
 
-theorem lang_of_full (w) (he : H t = R.full t) : R.lang H t w = R.full w :=
-  (R.lang_bound ..).antisymm (h.le_lang le_rfl (by intros; rw [he]; wt))
-
 theorem lang_read_le (H) (t) (ha : 0 ≤ a) (haw : a+u ≤ w) :
     (R.read w a u).map (R.lang H t w) ≤ R.lang H t u := by
   refine h.le_lang (by wt) (fun b hb hbu => ?_)
@@ -218,21 +215,6 @@ theorem le_lang (ht : 0 ≤ t) (hw : 0 ≤ w) : H w ≤ R.lang H t w :=
 
 theorem lang_self (ht : 0 ≤ t) : R.lang H t t = H t :=
   (hh.lang_self_le ..).antisymm (h.le_lang hh ht ht)
-
-theorem lang_anti (hu : 0 ≤ u) (hut : u ≤ t) (htw : t ≤ w) :
-    R.lang H t w ≤ R.lang H u w := by
-  refine hh.le_lang (by wt) fun a ha haw => ?_
-  rcases le_total (a+t) w with h'|h'
-  · rw [← hh.pre_read ha h' hut, Arr.map_comp]
-    exact (Arr.map_mono _ (hh.lang_read H ha h')).trans (h.pre_le hu hut)
-  · have hb := sub_nonneg.mpr htw
-    have hbw := (sub_add_cancel w t).le
-    have hc : 0 ≤ a-(w-t) := by linarith
-    have hct : a-(w-t)+u ≤ t := by linarith
-    have e := hh.read_read hb hbw hc hct
-    rw [add_sub_cancel] at e
-    rw [← e, Arr.map_comp]
-    exact (Arr.map_mono _ (hh.lang_read H hb hbw)).trans (h.read_le hc hu hct)
 
 end Book
 

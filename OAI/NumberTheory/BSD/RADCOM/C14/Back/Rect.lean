@@ -270,35 +270,14 @@ private theorem cyl_exact (f : C.Back.Arr) : Exact f (f.tgt.proj f.im) :=
 
 namespace Ob.Flat
 
-theorem im_rmul_full (p : B.Flat) (f : C.Back.Arr) :
-    (f * B.id).im = f.im ⊛ B.full := by
-  rw [(p.exact_mul_id (cyl_exact f)).eq, ker_rmul_full, ker_proj f.im_le_full]
-
 theorem im_full_rmul (p : A.Flat) (g : C.Back.Arr) :
     (A.id * g).im = A.full ⊛ g.im := by
   rw [(p.exact_id_mul (cyl_exact g)).eq, ker_full_rmul, ker_proj g.im_le_full]
-
-theorem map_rmul_full (p : B.Flat) (hu : U ≤ f.src.full) :
-    (f * B.id).map (U ⊛ B.full) = f.map U ⊛ B.full := by
-  rwₒ [← im_incl hu, ← p.im_rmul_full, ← im_comp, ← comp_mul_id,
-    p.im_rmul_full, im_comp]
 
 theorem map_full_rmul (p : A.Flat) (hv : V ≤ g.src.full) :
     (A.id * g).map (A.full ⊛ V) = A.full ⊛ g.map V := by
   rwₒ [← im_incl hv, ← p.im_full_rmul, ← im_comp, ← id_mul_comp,
     p.im_full_rmul, im_comp]
-
-theorem sup_rmul_full (p : B.Flat) (hu : U ≤ A.full) (hu' : U' ≤ A.full) :
-    (U ⊔ U') ⊛ B.full = U ⊛ B.full ⊔ U' ⊛ B.full := by
-  have e : (A.proj U).comap ((A.proj U).map U') = U ⊔ U' := by
-    rw [comap_map, ker_proj hu, src_proj, inf_of_le_left hu']
-  rwₒ [← e, ← comap_rmul_full, ← p.map_rmul_full, comap_map, ker_rmul_full,
-    ker_proj hu, src_mul, src_proj, src_id, inf_of_le_left (rmul_le_full hu' le_rfl)]
-
-theorem full_rmul_sup (p : A.Flat) (hv : V ≤ B.full) (hv' : V' ≤ B.full) :
-    A.full ⊛ (V ⊔ V') = A.full ⊛ V ⊔ A.full ⊛ V' := by
-  rwₒ [← map_swap_rmul (sup_le hv hv') le_rfl, p.sup_rmul_full hv hv', map_sup,
-    map_swap_rmul, map_swap_rmul]
 
 end Ob.Flat
 end Flat

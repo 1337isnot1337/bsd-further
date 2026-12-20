@@ -61,11 +61,6 @@ theorem bredArr_comp (mid : f.tgt = g.src) :
 @[wt] theorem iso_bredArr (i : f.Iso) : (v.bredArr h f).Iso := by
   rw [bredArr_eq]; wt
 
-theorem exact_bredArr (p : Exact f g) (m : f.Mono) :
-    Exact (v.bredArr h f) (v.bredArr h g) := by
-  rw [bredArr_eq, bredArr_eq]
-  exact p.id_mul_of_back_mono m _
-
 theorem bredArr_add (p : f.Par g) :
     v.bredArr h (f + g) = v.bredArr h f + v.bredArr h g := by
   rw [bredArr_eq, bredArr_eq, bredArr_eq, mul_add_arr _ p]
@@ -162,10 +157,5 @@ theorem ker_bredArr_bproj (hh : 0 ≤ h) (x : W.Regular A X) :
   rw [bproj, bredArr_back, ← perp_im, bar, v.spec_reg hh x.reg,
     redArr, im_mul, im_id, inc, im_incl x.reg.sat_le, tgt_mul, tgt_id, tgt_incl]
   rfl
-
-theorem im_bredArr_binc (hh : 0 ≤ h) (x : W.Regular A X) :
-    (v.bredArr h (W.binc A X)).im = v.bar h A X := by
-  rw [(v.exact_bredArr h (W.shortExact_binc A X).toExact (by wt)).eq,
-    v.ker_bredArr_bproj hh x]
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

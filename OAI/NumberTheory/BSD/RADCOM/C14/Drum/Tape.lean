@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Split
 public import OAI.NumberTheory.BSD.RADCOM.C14.Reel.Language
@@ -148,15 +149,6 @@ theorem slice_eq (B w a u) :
     D.slice B w a u = D.del D.p B (a+u) u ⊚ D.del D.q B w (a+u) := by
   rwₒ [slice, bslice, W.Harr_comp]
   rfl
-
-theorem bslice_alt (B w a u) :
-    D.bslice B w a u = D.bdel D.q B (w-a) u ⊚ D.bdel D.p B w (w-a) :=
-  h.bdel_comm _ _ _ (by linarith)
-
-theorem read_bev (B w a u) :
-    D.btape.read w a u ⊚ D.bev B w = D.bev B u ⊚ D.bslice B w a u := by
-  change (D.btrim .. ⊚ D.btrim ..) ⊚ _ = _
-  rw [Arr.comp_assoc, h.btrim_bev, ← Arr.comp_assoc, h.btrim_bev, Arr.comp_assoc, bslice]
 
 theorem read_ev (B w a u) :
     D.tape.read w a u ⊚ D.ev B w = D.ev B u ⊚ D.slice B w a u := by

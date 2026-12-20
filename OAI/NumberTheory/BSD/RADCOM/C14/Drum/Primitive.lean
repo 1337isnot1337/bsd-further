@@ -36,12 +36,6 @@ class Primitives (W : Coh) [W.Here] : Prop where
   mono_cross {D : Drum W} (h : D.Good) {p} (hp : p ∈ D.primes) {d} (hd : 0 ≤ d)
       {A B} (hab : Box.Cross p d B A) (w) :
     (D.cross p d A B w).Mono
-  cross_of_le {D : Drum W} (h : D.Good) {p} (hp : p ∈ D.primes) {d} (hd : 0 ≤ d)
-      {A B} (hab : A ≤ B) (w) :
-    D.cross p d A B w = (W.place p).bredArr d (D.bup A B w)
-  cross_comp {D : Drum W} (h : D.Good) {p} (hp : p ∈ D.primes) {d} (hd : 0 ≤ d)
-      {A B C} (hb : Box.Cross p d C B) (ha : Box.Cross p d B A) (w) :
-    D.cross p d B C w ⊚ D.cross p d A B w = D.cross p d A C w
   ev_cross {D : Drum W} (h : D.Good) {p} (hp : p ∈ D.primes) {d} (hd : 0 ≤ d)
       {A B} (hab : Box.Cross p d B A) (w) :
     (W.place p).bredArr d (D.bev B w) ⊚ D.cross p d A B w = (W.place p).bredArr d (D.bev A w)
@@ -55,7 +49,7 @@ class Primitives (W : Coh) [W.Here] : Prop where
 namespace Good
 
 export Primitives (mono_ev epi_ev direct_ev mono_up direct_up del_low del_high
-  mono_cross cross_of_le cross_comp ev_cross extend cross_extend)
+  mono_cross ev_cross extend cross_extend)
 
 attribute [wt] Primitives.mono_ev Primitives.epi_ev Primitives.mono_up
   Primitives.extend
@@ -119,13 +113,6 @@ theorem cost_nonneg [DrumAPI] {B : Box} {w} (hw : B.mass ≤ w)
   have z := x.cost_map_le (h.bundle_T _) (h.bev_on ..)
   rw [← ev, (h.mono_ev hw).ker, inf_bot_eq, W.cost_bot, zero_add] at z
   exact le_trans ((h.regular_map_ev x).cost_nonneg (h.neutral _)) z
-
-omit [BackAPI] in
-theorem mono_lup [DrumAPI] {p} (hp : p ∈ D.primes) {d} (hd : 0 ≤ d)
-    {A B} (hab : A ≤ B) (w) :
-    ((W.place p).bredArr d (D.bup A B w)).Mono := by
-  rw [← h.cross_of_le hp hd hab]
-  exact h.mono_cross hp hd (.of_le hab) w
 
 end Drum.Good
 end OAI.NumberTheory.BSD.RADCOM.C14
