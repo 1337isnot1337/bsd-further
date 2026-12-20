@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.IntegralAPI
 public import OAI.NumberTheory.HeckeWeil.EN.RankFusion
@@ -81,11 +82,6 @@ lemma ind_pullObj (hf : Quasi f) (U : Obj (Em G B)) :
     rw [s, len_shift, len_dil (sub_nonneg.mpr ht'), len_anchor] at k
     rw [len_dil ht]
     linarith
-
-lemma gap_pullObj (hf : Quasi f) (U V : Obj (Em G B)) :
-    gap (pullObj f U) (pullObj f V) ≤ gap U V := by
-  rw [← gap_indicator, ← gap_indicator U, ind_pullObj hf, ind_pullObj hf]
-  exact gap_pull hf ..
 
 lemma len_pullObj (hf : Quasi f) (U : Obj (Em G B)) :
     len (pullObj f U) ≤ len U := by
