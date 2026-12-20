@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Mask
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
@@ -98,10 +99,6 @@ theorem scale_nonneg {A : HMat ι} (h : 0 ≤ A) : 0 ≤ A.scale u r :=
 theorem scale_add : (A+B).scale u r = A.scale u r + B.scale u r := by
   classical
   exact ext_apply fun _ _ => by simp only [mat_add, QMat.add_apply, scale_apply, smul_add]
-
-theorem scale_sub : (A-B).scale u r = A.scale u r - B.scale u r := by
-  classical
-  exact ext_apply fun _ _ => by simp only [mat_sub, QMat.sub_apply, scale_apply, smul_sub]
 
 theorem scale_smul (z : ℚ) : (z • A).scale u r = z • A.scale u r := by
   classical

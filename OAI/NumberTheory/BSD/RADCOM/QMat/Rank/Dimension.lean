@@ -278,9 +278,6 @@ theorem rank_eq_card_row_iff [Finite κ] : A.rank = Nat.card κ ↔ A.IsFullRow 
 theorem Rows.rank_le {s} (h : A.Rows s) : A.rank ≤ s.card :=
   (colLE_diagId.mpr h).rank_le.trans_eq (rank_diagId _)
 
-theorem rank_col {v : QCol κ} (hv : v ≠ 0) : v.rank = 1 := by
-  rw [(isFullCol_col.mpr hv).rank_eq]; simp
-
 variable {C : QMat κ δ}
 
 theorem rank_eq_add_iff_of_colSpace_eq_sup (he : C.colSpace = A.colSpace ⊔ B.colSpace) :
@@ -317,10 +314,6 @@ theorem rank_mul_eq_right_iff : (A * B).rank = B.rank ↔ B.RowLE (A * B) :=
   ⟨fun h => (mul_rowLE ..).symm_of_rank_le h.ge,
     fun h => le_antisymm (rank_mul_le_right ..) h.rank_le⟩
 
-theorem rank_mul_eq_left_iff : (A * B).rank = A.rank ↔ A.ColLE (A * B) :=
-  ⟨fun h => (mul_colLE ..).symm_of_rank_le h.ge,
-    fun h => le_antisymm (rank_mul_le_left ..) h.rank_le⟩
-
 end Products
 
 section Selection
@@ -345,11 +338,6 @@ theorem exists_select_row (h : Nat.card η ≤ A.rank) :
   change (select (Subtype.val ∘ f) * A).IsFullRow
   rw [← select_mul, mul_assoc]
   exact (isFullRow_select f.injective).mul hf
-
-theorem exists_select_col (h : Nat.card η ≤ A.rank) :
-    ∃ f : η ↪ κ, (A * (select f).adj).IsFullCol :=
-  let ⟨f, hf⟩ := exists_select_row (A := A.adj) (η := η) (by rwa [rank_adj])
-  ⟨f, by simpa only [adj_mul, adj_adj] using hf.adj⟩
 
 theorem exists_select_row_basis (h : A.rank = Nat.card η) :
     ∃ f : η ↪ ι, (select f * A).IsFullRow ∧ A.RowLE (select f * A) :=

@@ -444,10 +444,6 @@ theorem isFullRow_row {v : QRow κ} : v.IsFullRow ↔ v ≠ 0 := by
   rw [← scalar_entry_self x] at hx ⊢
   exact scalar_eq_zero.mpr ((scalar_mul_eq_zero.mp hx).resolve_right h)
 
-theorem isFullCol_col {v : QCol ι} : v.IsFullCol ↔ v ≠ 0 := by
-  rw [← isFullRow_adj, isFullRow_row]
-  exact not_congr (by rw [← adj_zero (ι := ι), adj_eq_iff])
-
 end Full
 
 end OAI.NumberTheory.BSD.RADCOM.QMat

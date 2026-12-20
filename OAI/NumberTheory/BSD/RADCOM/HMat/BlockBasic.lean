@@ -203,10 +203,6 @@ theorem ul_quad (M : HMat (ι ⊕ κ)) (x) :
 theorem lr_quad (M : HMat (ι ⊕ κ)) (x) :
     M.lr.quad x = M.quad (QMat.vcat 0 x) := by hblock
 
-theorem ul_mono : Monotone (ul : HMat (ι ⊕ κ) → HMat ι) := by
-  intro M N h x
-  rw [ul_quad, ul_quad]; exact h _
-
 variable {M : HMat (ι ⊕ κ)}
 
 theorem ul_nonneg (h : 0 ≤ M) : 0 ≤ M.ul := by

@@ -56,9 +56,6 @@ theorem cross_add : X.cross (Y + Z) = X.cross Y + X.cross Z := by
 @[simp] theorem cross_neg : X.cross (-Y) = -X.cross Y := by
   rw [cross_comm, neg_cross, cross_comm]
 
-theorem sub_cross : (X - Y).cross Z = X.cross Z - Y.cross Z := by
-  simp only [sub_eq_add_neg, add_cross, neg_cross]
-
 theorem sq_sub : (X - Y).sq = X.sq + Y.sq - X.cross Y := by
   simp only [sub_eq_add_neg, sq_add, sq_neg, cross_neg]
 
