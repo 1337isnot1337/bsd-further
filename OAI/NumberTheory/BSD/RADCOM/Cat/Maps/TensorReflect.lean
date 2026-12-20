@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
@@ -133,29 +134,5 @@ theorem liftRect [F.RectLiftable] : let := F.liftRectangle; F.Rect := by
   intro X Y _ _ U V u v
   rw [(RectLiftable.template F).mul_eq u v]
   exact RectLiftable.split_product F u v
-
-/-! ## Reflection of flatness and purity for rectangles -/
-
-variable [C.Rectangle] [F.Rect]
-include F
-
-theorem reflect_flatRects [D.FlatRects] : C.FlatRects where
-  inf_mul {X Y U V W} _ _ _ := by
-    rwₒ [← (F.link X * F.link Y).cut_inj, Link.cut_mul, Link.cut_inf, Link.cut_inf,
-      Link.cut_mul, Link.cut_mul]
-    exact Cut.inf_mul_cut (Link.cut_le_full ..) (Link.cut_le_full ..) (Link.cut_le_full ..)
-  comap_mul {f Y _ _} _ _ := by
-    rwₒ [← (F.link f.src * F.link Y).cut_inj,
-      Link.cut_mul, Link.cut_comap _ (F.link f.tgt), Link.cut_inf,
-      Link.cut_mul, Link.cut_full_of,
-      Link.cut_comap _ (F.link f.tgt * F.link Y), Link.cut_mul, Link.arr_mul, Link.arr_id_of]
-    rwₒ [comap_mul_cut _ (Link.cut_le_full ..), Link.src_arr]
-
-theorem reflect_pureRects [D.PureRects] : C.PureRects where
-  toFlatRects := F.reflect_flatRects
-  exchange {X Y U V} _ _ := by
-    rwₒ [← (F.link X * F.link Y).cut_inj, Link.cut_inf, Link.cut_mul, Link.cut_mul,
-      Link.cut_mul, Link.cut_full_of, Link.cut_full_of]
-    exact Cut.exchange (Link.cut_le_full ..) (Link.cut_le_full ..)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

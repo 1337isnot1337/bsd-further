@@ -194,19 +194,8 @@ theorem Route.weave_eq (r : Route X l k f) (nd : l.Nodup) :
 
 variable (X)
 
-theorem iso_weave (p : l.Perm k) (nd : l.Nodup) : (weave X l k).Iso :=
-  (route_weave X p nd).iso
-
 theorem weave_self (nd : l.Nodup) : weave X l l = (l.ten X).id :=
   (Route.id l).weave_eq nd
-
-theorem weave_comp {m : List ι} (q : k.Perm m) (p : l.Perm k) (nd : l.Nodup) :
-    weave X k m ⊚ weave X l k = weave X l m :=
-  (((route_weave X q (p.nodup nd)).comp (route_weave X p nd)).weave_eq nd).symm
-
-theorem inv_weave (p : l.Perm k) (nd : l.Nodup) : (weave X l k).inv = weave X k l :=
-  (iso_weave X p nd).inv_eq_of_right (by wt) (by
-    rw [weave_comp X p p.symm (p.nodup nd), weave_self X (p.nodup nd), tgt_weave])
 
 theorem unzipWord_weave (Y : ι → C.Ob) (p : l.Perm k) (nd : l.Nodup) :
     unzipWord k X Y ⊚ weave (fun i => X i * Y i) l k =
@@ -310,39 +299,5 @@ theorem weave_nat_on {a : ι → C.Arr} (p : l.Perm k) (nd : l.Nodup)
     weave Y l k ⊚ l.ten a = k.ten a ⊚ weave X l k := by
   obtain ⟨_,rb,e⟩ := (route_weave X p nd).nat ha
   rw [e, rb.weave_eq nd]
-
-theorem weave_nat (a : ι → C.Arr) (p : l.Perm k) (nd : l.Nodup) :
-    weave (fun i => (a i).tgt) l k ⊚ l.ten a =
-      k.ten a ⊚ weave (fun i => (a i).src) l k :=
-  weave_nat_on p nd (fun _ _ => ⟨rfl, rfl⟩)
-
-open Cut
-variable [C.Rectangle] {U : ι → C.Cut}
-
-theorem Route.map_ten (r : Route X l k f) (hu : ∀ i ∈ l, U i ≤ (X i).full) :
-    f.map (l.ten U) = k.ten U := by
-  induction r with
-  | id => rw [map_id, inf_of_le_left (list_ten_le_full hu)]
-  | swap =>
-    rw [List.forall_mem_append] at hu
-    rw [List.ten_append, List.ten_append,
-      map_swap_mul (list_ten_le_full hu.1) (list_ten_le_full hu.2)]
-  | mul r t h g =>
-    rw [List.forall_mem_append] at hu
-    rw [List.ten_append, List.ten_append, map_mul_cut, h hu.1, g hu.2]
-    · rw [r.on.src]; exact list_ten_le_full hu.1
-    · rw [t.on.src]; exact list_ten_le_full hu.2
-  | comp _ t h g =>
-    rw [map_comp, g hu, h (fun i hi => hu i (t.perm.mem_iff.mpr hi))]
-
-theorem map_weave (p : l.Perm k) (nd : l.Nodup) (hu : ∀ i ∈ l, U i ≤ (X i).full) :
-    (weave X l k).map (l.ten U) = k.ten U :=
-  (route_weave X p nd).map_ten hu
-
-theorem comap_weave (p : l.Perm k) (nd : l.Nodup) (hu : ∀ i ∈ l, U i ≤ (X i).full) :
-    (weave X l k).comap (k.ten U) = l.ten U := by
-  rw [← map_weave p nd hu, (iso_weave X p nd).mono.comap_map]
-  rw [src_weave]
-  exact list_ten_le_full hu
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

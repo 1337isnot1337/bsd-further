@@ -16,17 +16,6 @@ variable {X : C.Ob} {s : Set ℝ}
 
 namespace Ob
 
-theorem tag_eq_zero [C.Ab] [C.StrictZero] (r : ℝ) : X.tag r = 0 ↔ X = 0 := by
-  have h := (iso_enter X r).mono.src_full_eq_bot
-  rwa [(iso_enter X r).epi.im, src_enter, tgt_enter, full_eq_bot, full_eq_bot, Iff.comm] at h
-
-theorem Colors.pow (h : X.Colors s) (n : ℕ) : (X ^ n).Colors s := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ]
-    exact .mul ih h
-
 variable {ι : Type*} {A : ι → C.Ob} {t : Finset ι}
 
 theorem colors_ten (h : ∀ i ∈ t, (A i).Colors s) : (t.ten A).Colors s :=

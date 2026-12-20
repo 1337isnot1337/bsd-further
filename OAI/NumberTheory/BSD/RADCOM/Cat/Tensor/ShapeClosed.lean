@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Shape
 
@@ -30,16 +31,6 @@ structure Closed (P : S.Lab → Prop) : Prop where
 
 namespace Closed
 variable {S}
-theorem all {ι : Sort*} {P : ι → S.Lab → Prop} (h : ∀ i, S.Closed (P i)) :
-    S.Closed (fun a => ∀ i, P i a) where
-  zero i := (h i).zero
-  one i := (h i).one
-  plus a b i := (h i).plus (a i) (b i)
-  mul a b i := (h i).mul (a i) (b i)
-  tag a r i := (h i).tag (a i) r
-  sub a u i := (h i).sub (a i) u
-  quot a u i := (h i).quot (a i) u
-
 theorem and {P Q : S.Lab → Prop} (p : S.Closed P) (q : S.Closed Q) :
     S.Closed (fun a => P a ∧ Q a) where
   zero := ⟨p.zero, q.zero⟩

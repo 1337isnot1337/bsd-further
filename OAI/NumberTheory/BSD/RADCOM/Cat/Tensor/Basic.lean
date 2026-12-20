@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Cancel
@@ -132,12 +133,6 @@ theorem swap_mul_right (X Y Z : C.Ob) :
   simpa only [swap_one_left,comp_id (show (X.swap 1).src = X from by simp),one_mul]
     using swap_swap X 1
 
-theorem swap_braid (X Y Z : C.Ob) :
-    Y.swap Z * X.id ⊚ Y.id * X.swap Z ⊚ X.swap Y * Z.id =
-      Z.id * X.swap Y ⊚ X.swap Z * Y.id ⊚ X.id * Y.swap Z := by
-  rw [← comp_assoc, ← swap_mul_left, swap_nat_of_tgt (by simp) (by simp)]
-  rw [src_swap, src_id, swap_mul_left]
-
 theorem Apart.swap (p : X.Apart Y) : X.swap Y = (X*Y).id := p
 
 theorem Apart.eq (p : X.Apart Y) : X*Y = Y*X := by
@@ -148,8 +143,6 @@ theorem Apart.commute (p : X.Apart Y) : Commute X Y := p.eq
 @[symm] theorem Apart.symm (p : X.Apart Y) : Y.Apart X := by
   have h := swap_swap X Y
   rwa [p.swap, id_comp (tgt_swap ..)] at h
-
-theorem apart_comm : X.Apart Y ↔ Y.Apart X := ⟨Apart.symm,Apart.symm⟩
 
 @[simp] theorem one_apart (X : C.Ob) : (1 : C.Ob).Apart X := by simp [Apart]
 @[simp] theorem apart_one (X : C.Ob) : X.Apart 1 := by simp [Apart]

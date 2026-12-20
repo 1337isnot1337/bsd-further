@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Route
 /-!
 # Reindexing the tensor over a whole type
 
-Basic API: isomorphism, naturality and action on rectangles.
+Isomorphisms for reindexing, splitting and grouping tensor products.
 For custom coherence calculations, use the `route_` lemmas:
 see companion file UnivLaws.lean.
 -/
@@ -79,24 +79,6 @@ theorem reTen_nat_on {Y : ι → C.Ob} {f : ι → C.Arr}
       univ.ten (fun i => f (e i)) ⊚ reTen X e := by
   simpa [reTen] using weave_nat_on (perm_reTen e) (nodup_toList _) (fun i _ => h i)
 
-theorem reTen_nat (f : ι → C.Arr) :
-    reTen (fun i => (f i).tgt) e ⊚ univ.ten f =
-      univ.ten (fun i => f (e i)) ⊚
-        reTen (fun i => (f i).src) e :=
-  reTen_nat_on e fun _ => ⟨rfl, rfl⟩
-
-variable [C.Rectangle] {U : ι → C.Cut}
-
-theorem map_reTen (h : ∀ i, U i ≤ (X i).full) :
-    (reTen X e).map (univ.ten U) =
-      univ.ten (fun i => U (e i)) := by
-  simpa [reTen] using map_weave (perm_reTen e) (nodup_toList _) (fun i _ => h i)
-
-theorem comap_reTen (h : ∀ i, U i ≤ (X i).full) :
-    (reTen X e).comap
-      (univ.ten (fun i => U (e i))) = univ.ten U := by
-  simpa [reTen] using comap_weave (perm_reTen e) (nodup_toList _) (fun i _ => h i)
-
 end
 
 section
@@ -120,24 +102,6 @@ theorem splitTen_nat_on {Y : ι → C.Ob} {f : ι → C.Arr}
       univ.ten (fun i => f (e (.inl i))) * univ.ten (fun j => f (e (.inr j))) ⊚ splitTen X e := by
   simpa [splitTen] using weave_nat_on (perm_splitTen e) (nodup_toList _) (fun i _ => h i)
 
-theorem splitTen_nat (f : ι → C.Arr) :
-    splitTen (fun i => (f i).tgt) e ⊚ univ.ten f =
-      univ.ten (fun i => f (e (.inl i))) * univ.ten (fun j => f (e (.inr j))) ⊚
-        splitTen (fun i => (f i).src) e :=
-  splitTen_nat_on e fun _ => ⟨rfl, rfl⟩
-
-variable [C.Rectangle] {U : ι → C.Cut}
-
-theorem map_splitTen (h : ∀ i, U i ≤ (X i).full) :
-    (splitTen X e).map (univ.ten U) =
-      univ.ten (fun i => U (e (.inl i))) * univ.ten (fun j => U (e (.inr j))) := by
-  simpa [splitTen] using map_weave (perm_splitTen e) (nodup_toList _) (fun i _ => h i)
-
-theorem comap_splitTen (h : ∀ i, U i ≤ (X i).full) :
-    (splitTen X e).comap
-      (univ.ten (fun i => U (e (.inl i))) * univ.ten (fun j => U (e (.inr j)))) = univ.ten U := by
-  simpa [splitTen] using comap_weave (perm_splitTen e) (nodup_toList _) (fun i _ => h i)
-
 end
 
 section
@@ -152,32 +116,6 @@ theorem route_groupTen :
 @[simp, wt] theorem iso_groupTen : (groupTen X e).Iso :=
   (route_groupTen X e).iso
 
-variable {X}
-
-theorem groupTen_nat_on {Y : ι → C.Ob} {f : ι → C.Arr}
-    (h : ∀ i, f i :ₒ X i ⟶ Y i) :
-    groupTen Y e ⊚ univ.ten f =
-      univ.ten (fun i => univ.ten (fun j => f (e (i,j)))) ⊚ groupTen X e := by
-  simpa [groupTen] using weave_nat_on (perm_groupTen e) (nodup_toList _) (fun i _ => h i)
-
-theorem groupTen_nat (f : ι → C.Arr) :
-    groupTen (fun i => (f i).tgt) e ⊚ univ.ten f =
-      univ.ten (fun i => univ.ten (fun j => f (e (i,j)))) ⊚
-        groupTen (fun i => (f i).src) e :=
-  groupTen_nat_on e fun _ => ⟨rfl, rfl⟩
-
-variable [C.Rectangle] {U : ι → C.Cut}
-
-theorem map_groupTen (h : ∀ i, U i ≤ (X i).full) :
-    (groupTen X e).map (univ.ten U) =
-      univ.ten (fun i => univ.ten (fun j => U (e (i,j)))) := by
-  simpa [groupTen] using map_weave (perm_groupTen e) (nodup_toList _) (fun i _ => h i)
-
-theorem comap_groupTen (h : ∀ i, U i ≤ (X i).full) :
-    (groupTen X e).comap
-      (univ.ten (fun i => univ.ten (fun j => U (e (i,j))))) = univ.ten U := by
-  simpa [groupTen] using comap_weave (perm_groupTen e) (nodup_toList _) (fun i _ => h i)
-
 end
 
 section
@@ -191,32 +129,6 @@ theorem route_groupTen' :
 
 @[simp, wt] theorem iso_groupTen' : (groupTen' X e).Iso :=
   (route_groupTen' X e).iso
-
-variable {X}
-
-theorem groupTen'_nat_on {Y : ι → C.Ob} {f : ι → C.Arr}
-    (h : ∀ i, f i :ₒ X i ⟶ Y i) :
-    groupTen' Y e ⊚ univ.ten f =
-      univ.ten (fun i => univ.ten (fun j => f (e ⟨i,j⟩))) ⊚ groupTen' X e := by
-  simpa [groupTen'] using weave_nat_on (perm_groupTen' e) (nodup_toList _) (fun i _ => h i)
-
-theorem groupTen'_nat (f : ι → C.Arr) :
-    groupTen' (fun i => (f i).tgt) e ⊚ univ.ten f =
-      univ.ten (fun i => univ.ten (fun j => f (e ⟨i,j⟩))) ⊚
-        groupTen' (fun i => (f i).src) e :=
-  groupTen'_nat_on e fun _ => ⟨rfl, rfl⟩
-
-variable [C.Rectangle] {U : ι → C.Cut}
-
-theorem map_groupTen' (h : ∀ i, U i ≤ (X i).full) :
-    (groupTen' X e).map (univ.ten U) =
-      univ.ten (fun i => univ.ten (fun j => U (e ⟨i,j⟩))) := by
-  simpa [groupTen'] using map_weave (perm_groupTen' e) (nodup_toList _) (fun i _ => h i)
-
-theorem comap_groupTen' (h : ∀ i, U i ≤ (X i).full) :
-    (groupTen' X e).comap
-      (univ.ten (fun i => univ.ten (fun j => U (e ⟨i,j⟩)))) = univ.ten U := by
-  simpa [groupTen'] using comap_weave (perm_groupTen' e) (nodup_toList _) (fun i _ => h i)
 
 end
 
@@ -238,23 +150,5 @@ theorem unzipTen_splitTen (e : κ ⊕ ν ≃ ι) :
       splitTen X e * splitTen Y e ⊚ unzipTen univ X Y := by
   simpa [splitTen, unzipWord_append, comp_assoc] using
     unzipWord_weave X Y (perm_splitTen e) (nodup_toList _)
-
-theorem unzipTen_groupTen' (e : (Σ i : κ, τ i) ≃ ι) :
-    unzipTen univ (fun i => univ.ten fun j => X (e ⟨i,j⟩))
-        (fun i => univ.ten fun j => Y (e ⟨i,j⟩)) ⊚
-      univ.ten (fun i => unzipTen univ (fun j => X (e ⟨i,j⟩)) (fun j => Y (e ⟨i,j⟩))) ⊚
-      groupTen' (fun i => X i * Y i) e =
-    groupTen' X e * groupTen' Y e ⊚ unzipTen univ X Y := by
-  simpa [groupTen', unzipWord_flatMap, comp_assoc] using
-    unzipWord_weave X Y (perm_groupTen' e) (nodup_toList _)
-
-theorem unzipTen_groupTen (e : κ × ν ≃ ι) :
-    unzipTen univ (fun i => univ.ten fun j => X (e (i,j)))
-        (fun i => univ.ten fun j => Y (e (i,j))) ⊚
-      univ.ten (fun i => unzipTen univ (fun j => X (e (i,j))) (fun j => Y (e (i,j)))) ⊚
-      groupTen (fun i => X i * Y i) e =
-    groupTen X e * groupTen Y e ⊚ unzipTen univ X Y := by
-  simpa [groupTen, unzipWord_flatMap, comp_assoc] using
-    unzipWord_weave X Y (perm_groupTen e) (nodup_toList _)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Ob

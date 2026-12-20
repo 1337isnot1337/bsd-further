@@ -189,10 +189,6 @@ theorem link_list_ten (h : ∀ i ∈ l, F.Dom (X i)) :
     rw [List.forall_mem_cons] at h
     rw [List.ten_cons, List.ten_cons, F.link_mul h.1 (F.dom_list_ten h.2), ih h.2]
 
-theorem link_ten (h : ∀ i ∈ s, F.Dom (X i)) :
-    F.link (s.ten X) = s.ten (fun i => F.link (X i)) :=
-  F.link_list_ten (l := s.toList) (by simpa using h)
-
 theorem arr_list_ten (d : ∀ i ∈ l, F.Dom (f i).src) (e : ∀ i ∈ l, F.Dom (f i).tgt) :
     F.arr (l.ten f) = l.ten (fun i => F.arr (f i)) := by
   induction l with
@@ -275,9 +271,5 @@ theorem arr_groupTen' (e : (Σ i : κ, τ i) ≃ ι) (d : ∀ i, F.Dom (X i)) :
   F.arr_weave (perm_groupTen' e) (nodup_toList _) (fun i _ => d i)
 
 end
-
-variable [F.Total]
-
-variable [Fintype ι] [Fintype κ] [Fintype ν] {τ : κ → Type*} [∀ i, Fintype (τ i)]
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map
