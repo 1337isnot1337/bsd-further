@@ -442,11 +442,8 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.GradeProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.RealProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Provider
-import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShiftProof
-import OAI.NumberTheory.BSD.RADCOM.C11.Score.EnergyProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.SandwichProof
-import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.ClampProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.BasicProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.IntervalProof
@@ -1121,11 +1118,11 @@ theorem Join.C11.Stage : C11.Stage :=
     Curve.thetaPositive C11.XY.readingService C11.cToE C11.Spectrum.spectrum_service
     C11.Spectrum.pureTheorem C11.Spectrum.strongTheory C11.HiddenEI.supply
     C11.Spectrum.massTheorem C11.Spectrum.singleTheorem C11.Spectrum.transparency
-    C11.Spectrum.Split.solution Label.Scored.apiService Label.Scored.chartService
+    C11.Spectrum.Split.solution
     Label.Sandwich.sandwichService C11.Moment.momentTheorem C11.Moment.probe_theorem
     C11.Moment.Chamber.chamber_service C11.Moment.passageTheorem C11EC.provide_incidenceFacts
     Join.Curve.RR unaryRR C11.Moment.evaluator C11.Moment.corridorProvider
-    C11.Moment.Trial.assayService C11.Cost.bound Label.Scored.energyService C11.Album.fromDToE
+    C11.Moment.Trial.assayService C11.Cost.bound C11.Album.fromDToE
     C11.Album.cylinderTheorem C11.Gram.proveThin C11.Ferry.paletteProvider tensorPressureTheory
     C11.Ferry.bridge C11.Ferry.land
 

@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Assay
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.API
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Statement
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Analysis.Reflection
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
@@ -196,7 +197,7 @@ variable (h : T.Valid) {u : Ultrafilter ℕ}
     {M : ℕ → Type 1} [∀ i, RankLat (M i)]
     {raw : ∀ i, Deg (M i) ℝ} (sys : T.Assay u d e E raw)
 
-variable [FreeUl u] [Nonempty α] [Label.Scored.API] [CostBound]
+variable [FreeUl u] [CostBound]
 include sys h
 
 /-- Either budget yields a scoring identification and hence zero means and
@@ -245,7 +246,7 @@ private theorem run {rate base : ℝ}
   rw [← law] at l2 ⊢
   exact CostBound.bound (certificate lim.base host score l2) (cross lim _ _ tight)
 
-private theorem outcome : T.Outcome E := by
+private theorem outcome [Nonempty α] : T.Outcome E := by
   -- First pass.
   have lt : 2*T.η < 1 := by linarith only [h.small]
   obtain ⟨zero, square, _⟩ := sys.run h lt (fun site => site.coarse h)
@@ -258,7 +259,7 @@ private theorem outcome : T.Outcome E := by
 
 end Assay
 
-public theorem assayService [Label.Scored.API] [CostBound] : AssayService where
+public theorem assayService [CostBound] : AssayService where
   prove := fun h => fun sys => sys.outcome h
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment.Trial

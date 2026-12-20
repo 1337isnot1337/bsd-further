@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimitService
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor.BatchLace
@@ -60,7 +61,7 @@ theorem Batch.fixed {z : Run r T} {k X} (h : z.Batch k X) (n) (hk : k = fun _ =>
   obtain ⟨_,_,_,hp⟩ := h.patch
   exact hp.fixed (K_pos n) (h.collar tendsto_const_nhds)
 
-variable [Label.Scored.ChartAPI] [Nonempty α]
+variable [Nonempty α]
 
 theorem Batch.large {z : Run r T} {k X} (h : z.Batch k X) (hk : Tendsto k u atTop) :
     T.Large X.obj (z.w.d X) := by
@@ -115,7 +116,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
 open Energy
 
 public theorem corridorProvider
-    [AssayService] [Chart.FreeTheory] [Label.Scored.ChartAPI]
+    [AssayService] [Chart.FreeTheory]
     [GradedEI.{1}] [Deg.MatrixLimitService.{0}] :
     CorridorTheorem where
   outcome ht _ hr _ hp := by

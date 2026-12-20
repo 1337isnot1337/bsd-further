@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor.RibbonRP
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor.Transport
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
 
@@ -157,7 +158,7 @@ theorem equal (hG : Lace.Clear (S.η R.Y) (S.η X) Γ) :
   rw [h.d_eq, map_zero]
   exact h.out_a
 
-theorem large [Label.Scored.ChartAPI] [Nonempty α] [C.Ab]
+theorem large [Nonempty α] [C.Ab]
     (hc : Collar (S.η (R.P false)) (S.η X) (RP false) 0 ((d.test T.a).D X)) :
     T.Large (S.η X) (d.D X) := by
   have hG := h.clear hc

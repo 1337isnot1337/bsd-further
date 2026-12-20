@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Passage
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Sheared
@@ -32,7 +33,7 @@ theorem match_mtrx [UPTheory] {u : Ultrafilter ℕ} {C D : Sheet}
     exact (Map.UPLink.Arr.mtrx _ _).congr (h.src.mono fun k hk => by rw [hk])
 
 public theorem passageTheorem
-    [Chart.FreeTheory] [Label.Scored.API] [Label.Scored.ChartAPI]
+    [Chart.FreeTheory]
     [Label.ColumnShift.API] [IncidenceFacts] [Evaluator] : PassageTheorem where
   passage := by
     intro _ u C D _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _

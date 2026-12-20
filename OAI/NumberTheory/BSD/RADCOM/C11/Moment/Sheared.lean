@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Mosaic
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.ScorePSD
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.PowerLemmas
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
@@ -110,7 +111,7 @@ lemma law_sum (sys : c.System S ε) (ht : Spectrum.Tagged L J) (hg : GradeLabel 
 
 variable [C.Ab] [C.Linear KB] {w : Plane β W} {Q : WordOps W}
 variable (m : Mosaic sys w L Q)
-variable [Chart.FreeTheory] [Label.Scored.API] [Label.Scored.ChartAPI]
+variable [Chart.FreeTheory]
 
 lemma piece (ht : Spectrum.Tagged L J) (hg : GradeLabel β S L.law)
     (hs : Spectrum.Sheared Q w J) (t : I → S) :
