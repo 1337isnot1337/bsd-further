@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Matrix.Basic
@@ -53,14 +54,6 @@ theorem inRight_bmat (a b c d : R) :
   rintro (_|_) (_|_) <;> rfl
 
 def parity : M₂ (M₂ R) := bmat 1 0 0 (bmat 1 0 0 (-1))
-
-/-- Useful even when the involution property holds only on a good locus. -/
-def switch (T : M₂ R) : M₂ (M₂ R) :=
-  bmat 1 T 0 1 * bmat 1 0 (-T) 1 * bmat 1 T 0 1 * bmat 0 (-1) 1 0
-
-theorem switch_of_involution (T : M₂ R) (h : T * T = 1) :
-    switch T = inLeft T := by
-  simp [switch, bmat_mul, h, inLeft]
 
 end Block
 
@@ -181,21 +174,17 @@ private theorem up (h : ∀ i j, Separated fun l r => T l r i j) : Up T :=
       simp [bmat_mul, bmat_add]
       ext (_|_) (_|_) <;> rfl
 
-theorem switch_mem (h : ∀ i j, Separated fun l r => T l r i j) :
-    Generated fun l r => switch (T l r) := by
-  -- Signed swap and inverse.
-  have e : bmat 0 (-1) 1 0 * bmat 0 1 (-1) 0 = (1 : M₂ k) := by simp [bmat_mul, one_bmat]
-  have e' : bmat 0 1 (-1) 0 * bmat 0 (-1) 1 0 = (1 : M₂ k) := by simp [bmat_mul, one_bmat]
-  have r : Generated fun (_ : L) (_ : R) => (bmat 0 (-1) 1 0 : M₂ (M₂ k)) :=
-    (right (fun _ => bmat 0 (-1) 1 0) fun _ => isUnit_iff_exists.mpr ⟨_, e, e'⟩).congr fun _ _ => by
-      rw [inRight_bmat, one_bmat (R := k), zero_bmat (R := k), bmat_neg, neg_zero]
+/-- For an involution the cube of the sheared signed swap acts on the left. -/
+theorem involution (h : ∀ i j, Separated fun l r => T l r i j)
+    (hT : ∀ l r, T l r * T l r = 1) :
+    Generated fun l r => inLeft (T l r) := by
   have s : Generated fun (_ : L) (_ : R) => (bmat 0 1 (-1) 0 : M₂ (M₂ k)) :=
-    (right (fun _ => bmat 0 1 (-1) 0) fun _ => isUnit_iff_exists.mpr ⟨_, e', e⟩).congr fun _ _ => by
-      rw [inRight_bmat, one_bmat (R := k), zero_bmat (R := k), bmat_neg, neg_zero]
-
-  have d : Generated fun l r => bmat 1 0 (-T l r) 1 :=
-    ((r.mul (up h)).mul s).congr fun l r => by simp [bmat_mul]
-  exact (((up h).mul d).mul (up h)).mul r
+    (right (fun _ => bmat 0 1 (-1) 0) fun _ => isUnit_iff_exists.mpr
+      ⟨bmat 0 (-1) 1 0, by simp [bmat_mul, one_bmat], by simp [bmat_mul, one_bmat]⟩).congr
+      fun _ _ => by
+        rw [inRight_bmat, one_bmat (R := k), zero_bmat (R := k), bmat_neg, neg_zero]
+  have u := (up h).mul s
+  exact ((u.mul u).mul u).congr fun l r => by simp [bmat_mul, hT, inLeft]
 
 end Generated
 
