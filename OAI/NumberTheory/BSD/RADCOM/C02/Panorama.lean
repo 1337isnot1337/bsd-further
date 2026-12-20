@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Analysis.Complex.ExponentialBounds
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Backend
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Supply
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxCopy
