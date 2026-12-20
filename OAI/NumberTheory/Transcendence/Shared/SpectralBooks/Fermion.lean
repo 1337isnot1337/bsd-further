@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Block
@@ -5,7 +6,7 @@ public import Mathlib.Data.Nat.Choose.Vandermonde
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Algebra.Polynomial.Laurent
-import OAI.NumberTheory.Transcendence.Shared.Compound
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-! # State labels, fields, channel dimensions and the Pascal inverse
 
@@ -258,24 +259,41 @@ section -- Fermion/PascalBinet
 
 namespace Fermion
 
-open Finset Matrix
+open Finset Matrix Polynomial
 
 
--- Reconstitute the principal-minor form of Cauchy–Binet.
+-- Compare coefficients in Sylvester's determinant identity directly.
+private theorem coeff_det_one_add_X_smul_card {R n : Type*} [CommRing R]
+    [Fintype n] [DecidableEq n] (M : Matrix n n R) :
+    (Matrix.det (1 + (Polynomial.X : R[X]) • M.map Polynomial.C)).coeff
+      (Fintype.card n) = M.det := by
+  rw [Matrix.coeff_det_one_add_X_smul_eq_sum_minors]
+  have hsets : (Finset.univ : Finset n).powersetCard (Fintype.card n) =
+      {Finset.univ} := by
+    ext s
+    simp only [Finset.mem_powersetCard, Finset.subset_univ, true_and,
+      Finset.mem_singleton]
+    exact Finset.card_eq_iff_eq_univ s
+  rw [hsets, Finset.sum_singleton]
+  let e : (Finset.univ : Finset n) ≃ n :=
+    { toFun := Subtype.val
+      invFun := fun i => ⟨i, Finset.mem_univ i⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  exact Matrix.det_submatrix_equiv_self e M
+
 private theorem principal {k : ℕ} {m : Type} [Fintype m] [DecidableEq m]
     (A : Matrix (Fin k) m ℤ) (B : Matrix m (Fin k) ℤ) :
     Matrix.det (A * B) =
       ∑ s ∈ (Finset.univ : Finset m).powersetCard k,
         Matrix.det ((B * A).submatrix (Subtype.val : s → m) (Subtype.val : s → m)) := by
-  rw [Matrix.cauchyBinet]
-  refine Finset.sum_bij (fun I _ => I.val) (by simp)
-    (fun _ _ _ _ => Subtype.ext) ?_ ?_
-  · intro s hs
-    exact ⟨⟨s, (Finset.mem_powersetCard.mp hs).2⟩, Finset.mem_univ _, rfl⟩
-  · intro I _
-    rw [mul_comm, ← det_mul,
-      ← det_submatrix_equiv_self (enumSubEquiv I) ((B * A).submatrix _ _)]
-    rfl
+  have h : Matrix.det (1 + (Polynomial.X : ℤ[X]) • (A * B).map Polynomial.C) =
+      Matrix.det (1 + (Polynomial.X : ℤ[X]) • (B * A).map Polynomial.C) := by
+    simpa only [Matrix.smul_mul, Matrix.mul_smul, ← Matrix.map_mul] using
+      Matrix.det_one_add_mul_comm ((Polynomial.X : ℤ[X]) • A.map Polynomial.C)
+        (B.map Polynomial.C)
+  rw [← coeff_det_one_add_X_smul_card (A * B), h,
+    Matrix.coeff_det_one_add_X_smul_eq_sum_minors, Fintype.card_fin]
 
 private theorem stateMinor_of_card (f : ℕ → ℕ → ℤ) {I J : Finset ℕ} {k : ℕ}
     (hI : I.card = k) (hJ : J.card = k) :
