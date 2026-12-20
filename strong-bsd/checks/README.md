@@ -700,6 +700,17 @@ Use Python 3.10 or later with the standard library and assertions enabled.
 
 The infinite comparisons still need a separate arithmetic argument. The finite group tests do not compute all locally admissible global torsors.
 
+### Rational test in positive rank
+
+Run both scripts here with Python 3.10 or later, assertions enabled and the standard library.
+
+```bash
+python3 -B rational-torsor-scale.py
+python3 -B rational-torsor-mean.py
+```
+
+The [rational averages](../notes/rational-torsor-scale.md) have 112 exact comparisons between direct and grouped evaluations and a separate Dirichlet polynomial model. The [point-pair test](../notes/rational-torsor-mean.md) checks normalization in ranks 1 through 17, 627 finite localization examples, and a ratio of two denominators on 100 points. It compares two ways of summing 10,000 ordered pairs at each of two levels using test multiplicities. The displayed sample values do not estimate the global torsor counts or the target constant.
+
 ## Plane cubic congruences
 
 Use Python 3.10 or later from this directory, with assertions enabled. All six programs use the standard library.

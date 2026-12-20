@@ -130,6 +130,8 @@ The first draft of a calculation may use different notation from its review. A l
 - [A conserved integral weight and the real period](notes/incidence-character-pencil-modular-denominators.md)
 - [The torsor difference as sums of squares on actual congruence classes](notes/incidence-character-pencil-modular-transfer.md)
 - [The conserved integer is a denominator on one Kummer coset](notes/incidence-character-pencil-modular-coset.md)
+- [A rational average recovering the leading coefficient](notes/rational-torsor-scale.md)
+- [A finite rational test for the leading formula in positive rank](notes/rational-torsor-mean.md)
 
 ## Plane cubic congruences
 
