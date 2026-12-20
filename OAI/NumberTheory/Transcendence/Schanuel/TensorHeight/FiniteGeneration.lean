@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.GroupTheory.Finiteness
@@ -35,16 +36,12 @@ theorem fg_cut (w : M →* Multiplicative ℤ) {P : Submonoid M} (hP : P.FG) :
   let eval : G →* M :=
     { toFun := fun x => ∏ a : s, (a:M) ^ (toAdd x (some a))
       map_one' := by simp [G]
-      map_mul' := by
-        intro x y
-        rw [← Finset.prod_mul_distrib]
-        exact Finset.prod_congr rfl fun _ _ => pow_add .. }
+      map_mul' x y := (Finset.prod_mul_distrib.symm.trans
+        (Finset.prod_congr rfl fun _ _ => (pow_add ..).symm)).symm }
   let balance : G →* Multiplicative ℤ :=
     { toFun := fun x => ofAdd (toAdd x none)
       map_one' := rfl
-      map_mul' := by
-        intro x y
-        exact congrArg ofAdd (Int.natCast_add ..) }
+      map_mul' _ _ := congrArg ofAdd (Int.natCast_add ..) }
   suffices cut w (Submonoid.closure s) =
       Submonoid.map eval ((w.comp eval).eqLocusM balance) by
     rw [this]
@@ -85,9 +82,7 @@ include h
 theorem pow {x s b} (hx : P x s b) (n : ℕ) :
     P (x ^ n) s (n*b) := by
   induction n with
-  | zero =>
-    rw [pow_zero, Nat.cast_zero, zero_mul]
-    exact h.mono h.one (Set.empty_subset s) le_rfl
+  | zero => simpa using h.mono h.one (Set.empty_subset s) le_rfl
   | succ n ih =>
     rw [pow_succ, Nat.cast_succ, add_mul, one_mul]
     exact h.mul ih hx

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
@@ -26,8 +27,7 @@ lemma negY_Y (x y : F) : negY A (X c x) (Y c x y) = Y c x (negY B x y) := by
 
 lemma equation (x y : F) : Equation A (X c x) (Y c x y) ↔ Equation B x y := by
   rw [equation_iff', equation_iff']
-  refine Iff.trans ?_ (mul_eq_zero_iff_left (pow_ne_zero 6 c.u.ne_zero))
-  apply iff_of_eq
+  refine Iff.trans (iff_of_eq ?_) (mul_eq_zero_iff_left (pow_ne_zero 6 c.u.ne_zero))
   congr 1
   simp only [X, Y, toAffine, variableChange_a₁, variableChange_a₂, variableChange_a₃,
     variableChange_a₄, variableChange_a₆, Units.val_inv_eq_inv_val]
@@ -35,11 +35,9 @@ lemma equation (x y : F) : Equation A (X c x) (Y c x y) ↔ Equation B x y := by
   ring
 
 lemma X_bij : Function.Bijective (X c) := by
-  unfold X
   exact (Equiv.addRight _).bijective.comp (Equiv.mulLeft₀ _ (pow_ne_zero _ c.u.ne_zero)).bijective
 
 lemma Y_bij (x : F) : Function.Bijective (Y c x) := by
-  unfold Y
   exact (Equiv.addRight _).bijective.comp ((Equiv.addRight _).bijective.comp
     (Equiv.mulLeft₀ _ (pow_ne_zero _ c.u.ne_zero)).bijective)
 
@@ -108,10 +106,9 @@ def point : Point B → Point A
 
 lemma bij_point : Function.Bijective (point E c) := by
   constructor
-  · rintro (_|⟨x,y,h⟩) (_|⟨x',y',h'⟩) he <;> simp only [point, Point.some.injEq] at he
+  · rintro (_|⟨x,y,h⟩) (_|⟨x',y',h'⟩) he <;>
+      simp only [point, Point.some.injEq, reduceCtorEq] at he
     · rfl
-    · cases he
-    · cases he
     · obtain rfl := (X_bij c).1 he.1
       obtain rfl := (Y_bij c _).1 he.2
       rfl

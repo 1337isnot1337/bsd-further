@@ -127,26 +127,19 @@ private def ofHom [DecidableEq D] {S : Type*} [CommRing S]
   unique := by
     rintro d x _ _ ⟨hx, rfl⟩ ⟨_, rfl⟩
     rfl
-  zero d := by
-    refine ⟨zero_mem _, ?_⟩
-    change f (η d 0) = _
-    rw [map_zero, map_zero]
+  zero d := ⟨zero_mem _, (congrArg f (map_zero (η d))).trans (map_zero f)⟩
   one := ⟨SetLike.one_mem_graded A, map_one f⟩
   neg := by
     rintro d x _ ⟨hx, rfl⟩
-    refine ⟨neg_mem hx, ?_⟩
-    rw [← map_neg, ← map_neg]
-    rfl
+    exact ⟨neg_mem hx, (congrArg f (map_neg (η d) ⟨x, hx⟩)).trans (map_neg f _)⟩
   add := by
     rintro d x y _ _ ⟨hx, rfl⟩ ⟨hy, rfl⟩
-    refine ⟨add_mem hx hy, ?_⟩
-    rw [← map_add, ← map_add]
-    rfl
+    exact ⟨add_mem hx hy,
+      (congrArg f (map_add (η d) ⟨x, hx⟩ ⟨y, hy⟩)).trans (map_add f _ _)⟩
   mul := by
     rintro d e x y _ _ ⟨hx, rfl⟩ ⟨hy, rfl⟩
-    refine ⟨SetLike.GradedMul.mul_mem hx hy, ?_⟩
-    rw [← map_mul, DirectSum.of_mul_of]
-    rfl
+    exact ⟨SetLike.GradedMul.mul_mem hx hy,
+      (congrArg f (DirectSum.of_mul_of ⟨x, hx⟩ ⟨y, hy⟩).symm).trans (map_mul f _ _)⟩
 
 private theorem consequent {S : Type w} [CommRing S] {ι : Type*} [Fintype ι]
     (g : ι → S) (p : S →+ R) {x : R}

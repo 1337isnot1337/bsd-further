@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Star.BigOperators
@@ -76,8 +77,8 @@ instance : CoeFun (Edges ι M) (fun _ => ι → ι → M) := ⟨toFun⟩
 attribute [simp] diag
 
 lemma coe_injective : Function.Injective (fun E : Edges ι M => E.toFun) := by
-  rintro ⟨x, _, _⟩ ⟨y, _, _⟩ (h : x = y)
-  cases h; rfl
+  rintro ⟨x, _, _⟩ ⟨y, _, _⟩ (rfl : x = y)
+  rfl
 
 @[ext] lemma ext {E F : Edges ι M} (h : ∀ i j, E i j = F i j) : E = F :=
   coe_injective (funext fun i => funext (h i))
@@ -244,9 +245,8 @@ lemma single_apply (i j : ι) (x : M) (a b : ι) :
     single i j x j i = star x := by rw [← flip, single_self h]
 
 lemma single_star (i j : ι) (x : M) : single i j (star x) = single j i x := by
-  ext a b
-  simp only [single_apply, star_star]
-  split_ifs <;> grind
+  ext
+  grind [single_apply, star_star]
 
 @[simp] lemma single_zero (i j : ι) : single i j (0 : M) = 0 := by
   ext; simp [single_apply]
@@ -254,8 +254,7 @@ lemma single_star (i j : ι) (x : M) : single i j (star x) = single j i x := by
 lemma single_add (i j : ι) (x y : M) :
     single i j (x + y) = single i j x + single i j y := by
   ext
-  simp only [single_apply, add_apply, star_add]
-  split_ifs <;> simp
+  grind [single_apply, add_apply]
 
 @[simp] lemma erase_single_left (i j : ι) (x : M) : (single i j x).erase i = 0 := by
   ext a b; simp [single_apply, a.2, b.2]
@@ -270,11 +269,10 @@ lemma sum_single (E : Edges ι M) (s : Finset (ι × ι))
   let F := ∑ p ∈ s, single p.1 p.2 (E p.1 p.2)
   have step (i j : ι) (hne : i ≠ j) (hin : (i,j) ∈ s) : F i j = E i j := by
     unfold F
-    rw [sum_apply, Finset.sum_eq_single_of_mem _ hin]
-    · exact single_self hne _
-    · have hout := (h i j hne).mp hin
-      rintro ⟨a,b⟩ hin' hne'
-      simp only [single_apply]; split_ifs <;> grind
+    rw [sum_apply, Finset.sum_eq_single_of_mem _ hin, single_self hne]
+    have hout := (h i j hne).mp hin
+    rintro ⟨a,b⟩ hin' hne'
+    grind [single_apply]
   change F = E
   ext i j
   by_cases hne : i = j

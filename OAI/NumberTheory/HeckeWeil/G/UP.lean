@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 public import Mathlib.Tactic.Choose
@@ -131,8 +132,7 @@ def map₂ (f : ∀ i, X i → Y i → Z i) : UP U X → UP U Y → UP U Z :=
       intro a b a' b' h k
       refine mk_eq.mpr ?_
       change ∀ᶠ i in (U : Filter ι), _ at h k
-      filter_upwards [h, k] with i hi ki
-      intro s t
+      filter_upwards [h, k] with i hi ki s t
       rw [hi _ t.1, ki _ t.2])
 
 @[simp] lemma map₂_mk (f : ∀ i, X i → Y i → Z i) (p : Patch U)
@@ -160,20 +160,15 @@ lemma project_bijective :
   · intro a b
     cases a; cases b
     rename_i p x q y
-    rw [project_mk, project_mk, funext_iff]
-    simp only [mk_eq]
+    simp only [project_mk, funext_iff, mk_eq]
     intro h
-    filter_upwards [eventually_all.mpr h] with i hi
-    intro s t
-    funext j
-    exact hi j s t
+    filter_upwards [eventually_all.mpr h] with i hi s t
+    exact fun j => hi j s t
   · intro g
     have mkable (a : UP U X) : ∃ p x, mk p x = a := by cases a; exact ⟨_, _, rfl⟩
     choose p x h using fun j => mkable (g j)
     let q : Patch U := ⟨fun i => ∀ j, p j i, eventually_all.mpr fun j => (p j).often⟩
-    refine ⟨mk q (fun i h j => x j i (h j)), ?_⟩
-    rw [project_mk]
-    funext j
+    refine ⟨mk q (fun i h j => x j i (h j)), funext fun j => ?_⟩
     rw [← h j]
     exact mk_eq.mpr (Eventually.of_forall fun _ _ _ => rfl)
 

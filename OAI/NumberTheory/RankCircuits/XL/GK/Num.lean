@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.NumberField.Basic
@@ -51,16 +52,13 @@ lemma atP_pow {n : ℕ} (hn : n ≠ 0) (hx : x^n ∈ atP p) :
   exact ((isIntegral_intCast a).pow _).mul hx
 
 lemma atP_inv {a : ℤ} (ha : ¬ (p.val:ℤ) ∣ a) : (a:ℂ)⁻¹ ∈ atP p := by
-  refine ⟨a,ha,?_⟩
   have : a ≠ 0 := by rintro rfl; exact ha (dvd_zero _)
-  rw [mul_inv_cancel₀ (by exact_mod_cast this)]
-  exact isIntegral_one
+  exact ⟨a,ha,by simpa [this] using (isIntegral_one : IsIntegral ℤ (1:ℂ))⟩
 
 lemma atP_map (σ : ℂ →+* ℂ) (hx : x ∈ atP p) : σ x ∈ atP p := by
   obtain ⟨a,ha,hx⟩ := hx
-  refine ⟨a,ha,?_⟩
   have e : IsIntegral ℤ (σ (a*x)) := hx.map σ.toIntAlgHom
-  simpa only [map_mul, map_intCast] using e
+  exact ⟨a,ha,by simpa only [map_mul, map_intCast] using e⟩
 
 
 lemma integral_of_loc (h : ∀ p, x ∈ atP p) : IsIntegral ℤ x := by
@@ -83,9 +81,7 @@ lemma integral_of_loc (h : ∀ p, x ∈ atP p) : IsIntegral ℤ x := by
     have hai : a ∈ I := ha'
     rw [hb,Ideal.mem_span_singleton] at hai
     exact ha (by simpa using hdb.trans hai)
-  have : (1:ℤ) ∈ I := by
-    rw [hb,Ideal.mem_span_singleton]
-    exact hu.dvd
+  have : (1:ℤ) ∈ I := hb ▸ Ideal.mem_span_singleton.mpr hu.dvd
   change IsIntegral ℤ ((↑(1:ℤ):ℂ)*x) at this
   simpa using this
 
@@ -181,14 +177,10 @@ lemma spells_div {m : ℕ} {y : ℂ} {b : Alphabet L m} (hx : spells x b) (hy : 
 def Near (p : Primes) (x y : ℂ) := (x-y)/p.val ∈ atP p
 
 lemma Near.symm {y} (h : Near p x y) : Near p y x := by
-  unfold Near
-  rw [← neg_sub,neg_div]
-  exact neg_mem h
+  simpa [Near, ← neg_div] using neg_mem h
 
 lemma Near.trans {y z} (h : Near p x y) (k : Near p y z) : Near p x z := by
-  unfold Near
-  rw [show x-z = x-y+(y-z) by ring, add_div]
-  exact add_mem h k
+  simpa [Near, ← add_div] using add_mem h k
 
 def spellsNear (p : Primes) (x : ℂ) (b : Alphabet L p.val) : Prop :=
   ∃ y, Near p x y ∧ spells y b

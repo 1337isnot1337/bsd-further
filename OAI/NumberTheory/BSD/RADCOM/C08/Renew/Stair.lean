@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Tactic.LinearCombination
@@ -19,10 +20,7 @@ private theorem monotone_bisect (g m : ℝ → ℝ)
     induction n generalizing s t with
     | zero => rw [pow_zero, one_mul]; exact inc s t h
     | succ n ih =>
-      have hu : s ≤ (s+t)/2 := by linear_combination h / 2
-      have hv : (s+t)/2 ≤ t := by linear_combination h / 2
-      rw [pow_succ]
-      linear_combination 2 * ih _ _ hu + 2 * ih _ _ hv
+      linear_combination 2 * ih s ((s+t)/2) (by linarith) + 2 * ih ((s+t)/2) t (by linarith)
   intro s t h
   by_contra! hlt
   obtain ⟨n,hn⟩ := pow_unbounded_of_one_lt ((t-s) * (m s - m t) / (g s - g t))
@@ -62,8 +60,7 @@ public theorem stair {L : Type*} [LE L] {a b : L} {P : L → Prop}
     linear_combination he + K * bound s hz - K * slope s s
   let g (s) := e s (hi s) - e s a - h * H s
   have mono : Monotone g := by
-    apply monotone_bisect g (fun s => h * m s)
-    intro s u hu
+    refine monotone_bisect g (fun s => h * m s) fun s u hu => ?_
     unfold g
     linear_combination drop (ok s) u (anti s u hu) + balance s u hu +
       h * (bound s (ok u) - slope s u)

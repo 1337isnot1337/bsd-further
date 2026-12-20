@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -179,10 +180,8 @@ lemma meromorphic_id (hf : Meromorphic f) (hg : Meromorphic g)
 
 lemma pole_X (h : x ∈ L.lattice) : ¬ ExtHol ℘[L] x := by
   rintro ⟨g,hg,e⟩
-  have : 0 ≤ meromorphicOrderAt ℘[L] x := by
-    rw [meromorphicOrderAt_congr e]
-    exact hg.meromorphicOrderAt_nonneg
-  rw [L.order_weierstrassP x h] at this
+  have := hg.meromorphicOrderAt_nonneg
+  rw [← meromorphicOrderAt_congr e, L.order_weierstrassP x h] at this
   exact (by decide : ¬ (0 : WithTop ℤ) ≤ -2) this
 
 lemma surj_X (L : PeriodPair) (c : ℂ) : ∃ z, z ∉ L.lattice ∧ ℘[L] z = c := by
@@ -234,9 +233,7 @@ lemma punct_Y (L : PeriodPair) (x : ℂ) : ∀ᶠ t in 𝓝[≠] x, ℘'[L] t �
 
 lemma deriv_Y (h : x ∉ L.lattice) :
     HasDerivAt ℘'[L] (6 * ℘[L] x ^ 2 - L.g₂ / 2) x := by
-  suffices e : deriv ℘'[L] x = 6 * ℘[L] x ^ 2 - L.g₂ / 2 by
-    rw [← e]
-    exact (ana_Y h).differentiableAt.hasDerivAt
+  refine (ana_Y h).differentiableAt.hasDerivAt.congr_deriv ?_
   rw [← fill_apply (ana_Y h).deriv.continuousAt]
   refine fill_of_eq (g := fun z => 6 * ℘[L] z ^ 2 - L.g₂ / 2) ?_ ?_
   · have := (ana_X h).continuousAt; fun_prop

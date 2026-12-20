@@ -51,15 +51,12 @@ def bdyCLM (hr : 0 ≤ r) : C(Bdy r, ℂ) →L[ℂ] ℂ :=
         exact integral_congr hr fun z hz ↦ by simp only [extBdy_eq _ hz]; rfl }
     (2 * Real.pi * r)
     (fun g ↦ norm_integral_le_of_norm_le_const hr (fun z hz ↦ by
-      rw [extBdy_eq _ hz]
-      apply g.norm_coe_le_norm))
+      rw [extBdy_eq _ hz]; exact g.norm_coe_le_norm _))
 
 def denom (r : ℝ) (w : ℂ) : C(Bdy r, ℂ) :=
   (⟨Subtype.val, continuous_subtype_val⟩ : C(Bdy r, ℂ)) - w • 1
 
-lemma denom_apply (w : ℂ) (z : Bdy r) : denom r w z = z.val - w := by
-  change z.val - w * 1 = z.val - w
-  rw [mul_one]
+lemma denom_apply (w : ℂ) (z : Bdy r) : denom r w z = z.val - w := by simp [denom]
 
 lemma denom_isUnit {w : ℂ} (hw : w ∈ ball 0 r) : IsUnit (denom r w) := by
   have h (z : Bdy r) : denom r w z ≠ 0 := by
@@ -72,9 +69,8 @@ lemma denom_isUnit {w : ℂ} (hw : w ∈ ball 0 r) : IsUnit (denom r w) := by
 lemma inverse_denom_apply {w : ℂ} (hw : w ∈ ball 0 r) (z : Bdy r) :
     Ring.inverse (denom r w) z = (z.val - w)⁻¹ := by
   rw [← denom_apply]
-  symm
-  apply inv_eq_of_mul_eq_one_right
-  exact DFunLike.congr_fun (Ring.mul_inverse_cancel _ (denom_isUnit hw)) z
+  exact (inv_eq_of_mul_eq_one_right
+    (DFunLike.congr_fun (Ring.mul_inverse_cancel _ (denom_isUnit hw)) z)).symm
 
 def reconstruct (hr : 0 ≤ r) (w : ℂ) (g : C(Bdy r, ℂ)) : ℂ :=
   (2 * Real.pi * Complex.I)⁻¹ * bdyCLM hr (Ring.inverse (denom r w) * g)
@@ -108,9 +104,7 @@ lemma analytic_prod {A : Type*} [NormedCommRing A] [NormOneClass A]
     refine ((summable_geometric_of_lt_one hr₀
       hr').mul_right C).hasProdLocallyUniformlyOn_nat_one_add (f := fun n z ↦ -(q z ^ n • a z)) ho
         (.of_forall fun n z hz ↦ ?_) (fun n ↦ (((hq.pow n).smul ha).neg).continuous.continuousOn)
-    rcases hz with ⟨hz,hz'⟩
-    change ‖q z‖ < r at hz
-    change ‖a z‖ < C at hz'
+    obtain ⟨hz, hz'⟩ : ‖q z‖ < r ∧ ‖a z‖ < C := hz
     rw [norm_neg, norm_smul, norm_pow]
     gcongr
   refine (TendstoLocallyUniformlyOn.differentiableOn h ?_ ho).analyticAt (ho.mem_nhds ⟨hr,hC⟩)

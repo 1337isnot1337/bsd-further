@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.LinearAlgebra.Prod
@@ -54,11 +55,8 @@ def cl (n : ℕ) : A.Z n →ₗ[R] A.H n :=
 lemma cl_surj (n : ℕ) : Surjective (A.cl n) :=
   (A.cob n).mkQ_surjective
 
-lemma cl_zero_iff (x : A.Z 0) : A.cl 0 x = 0 ↔ x.1 = 0 := by
-  change Submodule.Quotient.mk (p := A.cob 0) x = 0 ↔ _
-  rw [Submodule.Quotient.mk_eq_zero]
-  change x = 0 ↔ _
-  exact Subtype.ext_iff
+lemma cl_zero_iff (x : A.Z 0) : A.cl 0 x = 0 ↔ x.1 = 0 :=
+  (Submodule.Quotient.mk_eq_zero (A.cob 0)).trans ((Submodule.mem_bot R).trans Subtype.ext_iff)
 
 lemma cl_succ_zero_iff {n : ℕ} (x : A.Z (n+1)) :
     A.cl _ x = 0 ↔ ∃ y, A.d n y = x.1 :=
@@ -440,11 +438,8 @@ include m
 theorem ses : SES (f.pair g) (h.diff k) where
   inj _ _ _ e := m.uniq (congrArg Prod.fst e) (congrArg Prod.snd e)
   ex n x := by
-    change h.f n x.1 - k.f n x.2 = 0 ↔ _
-    rw [sub_eq_zero]
-    constructor
-    · intro e
-      obtain ⟨a,hf,hg⟩ := m.glue _ _ e
+    refine (show h.f n x.1 - k.f n x.2 = 0 ↔ _ from sub_eq_zero).trans ⟨fun e => ?_, ?_⟩
+    · obtain ⟨a,hf,hg⟩ := m.glue _ _ e
       exact ⟨a,Prod.ext hf hg⟩
     · rintro ⟨a,rfl⟩
       exact m.comm _

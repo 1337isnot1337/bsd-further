@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
@@ -24,8 +25,7 @@ variable [NeZero n] {a : K}
   mem_nthRootsFinset (NeZero.pos _) _
 
 theorem circle_inv (h : a ∈ circle K n) : a⁻¹ ∈ circle K n := by
-  rw [mem_circle] at *
-  rw [inv_pow,h,inv_one]
+  simpa [mem_circle] using h
 
 omit [NeZero n] in
 theorem circle_ne (h : a ∈ circle K n) : a ≠ 0 :=
@@ -179,8 +179,7 @@ theorem freq_inv (h : T ^ n = 1) (m : Mirrors T n) (ha : a ∈ circle K n) :
     pow_zero,pow_zero,add_left_inj] at e
   rw [← Nat.cast_inj (R:=K),freq_formula h (circle_inv ha),freq_formula h ha,inv_inv,← e]
   congr 1
-  apply sum_congr rfl
-  intro i hi
+  refine sum_congr rfl fun i hi => ?_
   have l := (mem_range.mp hi).le
   rw [m i l,pow_sub₀ _ (circle_ne ha) l,mem_circle.mp ha,one_mul,inv_pow]
 
@@ -205,8 +204,7 @@ theorem parseval (h : T ^ n = 1) (m : Mirrors T n) :
     exact sum_congr rfl fun _ _ => mul_right_comm ..
   simp_rw [step]
   rw [sum_comm,mul_sum]
-  apply sum_congr rfl
-  intro a ha
+  refine sum_congr rfl fun a ha => ?_
   have g := freq_formula h (circle_inv ha)
   rw [freq_inv h m ha,inv_inv] at g
   rw [← sum_mul, ← mul_assoc, ← g,sq]

@@ -44,9 +44,7 @@ private theorem exists_positive_direction (L : E →L[ℝ] ℝ) {r : ℝ}
     (hr : 0 ≤ r) (h : r < ‖L‖) : ∃ z : E, r * ‖z‖ < L z := by
   obtain ⟨z, hz⟩ := L.exists_mul_lt_of_lt_opNorm hr h
   rw [Real.norm_eq_abs, lt_abs] at hz
-  rcases hz with h | h
-  · exact ⟨z, h⟩
-  · exact ⟨-z, by simpa using h⟩
+  exact hz.elim (fun h ↦ ⟨z, h⟩) fun h ↦ ⟨-z, by simpa using h⟩
 
 private theorem eventually_cost_lt {x y z : E} {f g : E →L[ℝ] ℝ} {t u r : ℝ}
     (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
@@ -137,10 +135,8 @@ private theorem ShiftedCrossingCost.parallelogram_ge [FiniteDimensional ℝ V]
   change DifferentiableAt ℝ (‖·‖) a at ha
   change DifferentiableAt ℝ (‖·‖) b at hb
   dsimp only
-  by_cases h : a = 0
-  · simp [h,two_mul]
-  by_cases k : b = 0
-  · simp [k,two_mul]
+  refine (eq_or_ne a 0).elim (fun h ↦ by simp [h,two_mul]) fun h ↦ ?_
+  refine (eq_or_ne b 0).elim (fun k ↦ by simp [k,two_mul]) fun k ↦ ?_
   have normed (z : V) (hz : z ≠ 0) (hd : DifferentiableAt ℝ (‖·‖) z) :=
     hd.hasFDerivAt.hasFDerivAt_norm_smul_pos (inv_pos.mpr (norm_pos_iff.mpr hz))
   have dual := cost.smooth_dual (norm_smul_inv_norm (𝕜 := ℝ) h)

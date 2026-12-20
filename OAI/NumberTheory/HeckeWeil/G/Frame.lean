@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Logic.Equiv.Prod
 public import Mathlib.Tactic.Choose
@@ -57,10 +58,8 @@ namespace Frame
 variable {F : Frame} {A B C D E G : F}
 
 theorem forall_pack {ω : F.Ω} (p : F.L (A ▣ B) ω → Prop) :
-    (∀ x, p x) ↔ ∀ a b, p (F.pack (a, b)) := by
-  refine ⟨fun h a b => h _, fun h x => ?_⟩
-  obtain ⟨⟨a, b⟩, rfl⟩ := F.pack.surjective x
-  exact h a b
+    (∀ x, p x) ↔ ∀ a b, p (F.pack (a, b)) :=
+  F.pack.symm.forall_congr_left.trans Prod.forall
 
 @[simp] theorem id_seq (g : A ⟶ᵍ B) : F.id A ≫ᵍ g = g :=
   F.faithful (by simp)
@@ -79,8 +78,7 @@ theorem seq_seq (g : A ⟶ᵍ B) (h : B ⟶ᵍ C) (i : C ⟶ᵍ D) :
   F.faithful (by simp [eval_inv])
 
 theorem eq_inv_of_seq (g : A ⟶ᵍ B) (h : B ⟶ᵍ A) (e : g ≫ᵍ h = F.id A) :
-    h = g⁻¹ᵍ := by
-  rw [← seq_id g⁻¹ᵍ, ← e, ← seq_seq, inv_seq_self, id_seq]
+    h = g⁻¹ᵍ := by rw [← seq_id g⁻¹ᵍ, ← e, ← seq_seq, inv_seq_self, id_seq]
 
 @[simp] theorem inv_inv (g : A ⟶ᵍ B) : g⁻¹ᵍ⁻¹ᵍ = g :=
   (eq_inv_of_seq _ _ (inv_seq_self g)).symm

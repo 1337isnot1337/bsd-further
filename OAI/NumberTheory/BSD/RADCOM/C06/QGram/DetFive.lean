@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -47,16 +48,16 @@ private lemma sext_prod (h : Plucker p) (x y : ι → A)
   have hk : k ∉ s := by simp [s]
   have hu : univ = insert i (insert j (insert k s)) := by
     ext t
-    simp only [s, mem_insert, mem_sdiff, mem_singleton, mem_univ, true_and, true_iff]
+    simp [s]
     tauto
   let r := ∏ t ∈ s, p (x t) (y t)
   have hf (σ : Perm ι) (hσ : ∀ t, t ≠ i → t ≠ j → t ≠ k → σ t = t) :
       ∏ t, p (x t) (y (σ t)) =
         (p (x i) (y (σ i)) * p (x j) (y (σ j)) * p (x k) (y (σ k))) * r := by
-    have hrest : ∏ t ∈ s, p (x t) (y (σ t)) = r := by
-      refine prod_congr rfl fun t ht => ?_
-      simp [s] at ht
-      rw [hσ t ht.1 ht.2.1 ht.2.2]
+    have hrest : ∏ t ∈ s, p (x t) (y (σ t)) = r :=
+      prod_congr rfl fun t ht => by
+        simp [s] at ht
+        rw [hσ t ht.1 ht.2.1 ht.2.2]
     rw [hu, prod_insert hi, prod_insert hj, prod_insert hk, hrest]
     simp only [mul_assoc]
   simp only [sext]
@@ -152,18 +153,15 @@ theorem PluckerAt.det_five [IsAddTorsionFree M]
   have he (r s : R) : π r = π s ↔ r • m = s • m := by
     rw [← sub_eq_zero, ← map_sub, h0, sub_smul, sub_eq_zero]
   have ht : IsAddTorsionFree (R ⧸ I) := by
-    constructor
-    intro n hn x y h
+    refine ⟨fun n hn x y h => ?_⟩
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
     obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective y
     change n • π r = n • π s at h
     rw [← map_nsmul, ← map_nsmul, he, smul_assoc, smul_assoc] at h
     exact (he ..).mpr (nsmul_right_injective hn h)
-  have hp' : Plucker (fun i j => π (p i j)) := by
-    intro i j k l
+  have hp' : Plucker (fun i j => π (p i j)) := fun i j k l => by
     simpa only [map_add, map_mul] using (h0 _).mpr (hp i j k l)
-  have hq' : Plucker (fun i j => π (q i j)) := by
-    intro i j k l
+  have hq' : Plucker (fun i j => π (q i j)) := fun i j k l => by
     simpa only [map_add, map_mul] using (h0 _).mpr (hq i j k l)
   rw [← h0, RingHom.map_det, ← Plucker.det_five x x' y y' hp' hq' hι]
   apply congrArg Matrix.det

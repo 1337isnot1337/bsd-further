@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Order.Filter.AtTopBot.Basic
@@ -129,18 +130,11 @@ private lemma closed [IsAlgClosed k] : IsAlgClosed (k*) := by
   refine ⟨q x, ?_⟩
   rw [← hf, eval_map, eval₂_at_apply, root, map_zero]
 
-private def diag : k →+* (k*) where
-  toFun x := (fun _ => x : ι → k)
-  map_one' := rfl
-  map_zero' := rfl
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-
 /-- Representatives for an algebraic action of the complex numbers. -/
 public theorem exists_complex [Countable k] [IsAlgClosed k] [Algebra k ℂ]
     (h : ∃ n : ι → ℕ, Tendsto n U atTop) :
     Nonempty (ScalarReps U k ℂ) := by
-  let : Algebra k (k*) := diag.toAlgebra
+  let : Algebra k (k*) := ((Germ.coeRingHom (U : Filter ι)).comp (Pi.constRingHom ι k)).toAlgebra
   have : IsAlgClosed (k*) := closed
   obtain ⟨e⟩ := embOfLarge (k := k) mk_complex.le (large (k := k) h)
   have repr (z : ℂ) : ∃ f : ι → k, (f : k*) = e z := Quotient.exists_rep _

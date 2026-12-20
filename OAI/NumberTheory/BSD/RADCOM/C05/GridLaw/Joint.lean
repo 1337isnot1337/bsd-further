@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Order.Filter.Ultrafilter.Basic
@@ -30,12 +31,9 @@ public theorem OAI.NumberTheory.BSD.RADCOM.exists_joint_ultrafilter {ι : Type*}
     rw [Ultrafilter.coe_map, Ultrafilter.coe_map, map_map]
     change Tendsto (get ∘ pack) _ _
     refine Tendsto.mono_left ?_ (Ultrafilter.of_le L)
-    have h₁ : Tendsto (fun x ↦ x.2.1) L atTop := tendsto_fst.comp tendsto_snd
-    have h₂ : Tendsto (fun x ↦ x.2.2 i) L (u i) :=
-      (tendsto_eval_pi (fun j ↦ (u j : Filter ℕ)) i).comp
-        (tendsto_snd.comp tendsto_snd)
-    apply h₂.congr'
-    filter_upwards [h₁.eventually (eventually_ge_atTop {i})] with x hx
+    refine ((tendsto_eval_pi (fun j ↦ (u j : Filter ℕ)) i).comp
+      (tendsto_snd.comp tendsto_snd)).congr' ?_
+    filter_upwards [(tendsto_fst.comp tendsto_snd).eventually (eventually_ge_atTop {i})] with x hx
     have hi : i ∈ x.2.1 := Finset.singleton_subset_iff.mp hx
     dsimp [get, pack]
     rw [Nat.unpair_pair, Function.leftInverse_invFun he]

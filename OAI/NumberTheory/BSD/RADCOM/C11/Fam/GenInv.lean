@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Ring.Subring.Basic
@@ -39,12 +40,7 @@ def subring (s : Set R) : Subring R where
 theorem trans (h : FromInv s x) (f : ∀ a ∈ s, FromInv t a) : FromInv t x := by
   induction h with
   | of hx => exact f _ hx
-  | zero => exact zero
-  | one => exact one
-  | add _ _ a b => exact add a b
-  | neg _ a => exact neg a
-  | mul _ _ a b => exact mul a b
-  | inv u _ a => exact inv u a
+  | _ => grind [FromInv]
 
 theorem mono (h : FromInv s x) (hst : s ⊆ t) : FromInv t x :=
   h.trans fun _ hx => .of (hst hx)
@@ -52,12 +48,8 @@ theorem mono (h : FromInv s x) (hst : s ⊆ t) : FromInv t x :=
 theorem comm (h : FromInv s x) {y : R} (hy : ∀ a ∈ s, Commute a y) : Commute x y := by
   induction h with
   | of hx => exact hy _ hx
-  | zero => exact .zero_left _
-  | one => exact .one_left _
-  | add _ _ a b => exact a.add_left b
-  | neg _ a => exact a.neg_left
-  | mul _ _ a b => exact a.mul_left b
-  | inv u _ a => exact a.units_inv_left
+  | _ => grind [Commute.zero_left, Commute.one_left, Commute.add_left, Commute.neg_left,
+      Commute.mul_left, Commute.units_inv_left]
 
 theorem comm₂ (h : FromInv s x) {y : R} (g : FromInv t y)
     (hst : ∀ a ∈ s, ∀ b ∈ t, Commute a b) : Commute x y :=
@@ -70,12 +62,8 @@ theorem map' (h : FromInv s x) (φ : F) (f : ∀ a ∈ s, FromInv v (φ a)) :
     FromInv v (φ x) := by
   induction h with
   | of hx => exact f _ hx
-  | zero => rw [map_zero]; exact zero
-  | one => rw [map_one]; exact one
-  | add _ _ a b => rw [map_add]; exact add a b
-  | neg _ a => rw [map_neg]; exact neg a
-  | mul _ _ a b => rw [map_mul]; exact mul a b
   | inv u _ a => exact inv (Units.map (φ : R →+* S).toMonoidHom u) a
+  | _ => grind [FromInv]
 
 theorem map (h : FromInv s x) (φ : F) : FromInv (φ '' s) (φ x) :=
   h.map' φ fun a ha => .of ⟨a, ha, rfl⟩

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Integral.CompactlySupported
@@ -8,7 +9,6 @@ public import Mathlib.Topology.UrysohnsLemma
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT.Geo
-
 
 open MeasureTheory Filter Topology Set
 open scoped CompactlySupported
@@ -71,18 +71,14 @@ theorem induction [T2Space X] [LocallyCompactSpace X] {P : C_c(X, ℂ) → Prop}
     obtain ⟨w,hw,h⟩ := this
     have e : f*w = f := by
       ext x
-      by_cases hx : f x = 0
-      · simp [hx]
-      · simp [hw x (subset_tsupport _ hx)]
+      by_cases hx : f x = 0 <;> simp [hx, fun h : f x ≠ 0 => hw x (subset_tsupport _ h)]
     exact e ▸ h f
   refine f.hasCompactSupport.isCompact.induction_on ⟨0, by simp [zero]⟩ ?_ ?_ ?_
   · rintro _ _ h ⟨w,hw,a⟩
     exact ⟨w, fun x hx => hw x (h hx), a⟩
   · rintro _ _ ⟨v,hv,a⟩ ⟨w,hw,b⟩
     refine ⟨v+(w-v*w), ?_, fun g => ?_⟩
-    · rintro x (h|h)
-      · simp [hv x h]
-      · simp [hw x h]
+    · rintro x (h|h) <;> simp [hv x, hw x, h]
     · rw [mul_add, mul_sub, ← mul_assoc, ← sub_mul]
       exact add (a _) (b _)
   intro x _

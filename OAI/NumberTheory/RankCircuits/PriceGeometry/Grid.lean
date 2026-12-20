@@ -36,10 +36,7 @@ def coord (t : ℝ) : Knot → ℝ
   | M => t
 
 lemma coord_mem {t : ℝ} (ht : t ∈ Set.Icc 0 1) (k : Knot) : coord t k ∈ Set.Icc 0 1 := by
-  cases k
-  · exact ⟨le_rfl,zero_le_one⟩
-  · exact ⟨zero_le_one,le_rfl⟩
-  · exact ht
+  cases k <;> simp [coord, ht]
 
 abbrev Grid (J : Type) := J → Knot
 
@@ -66,9 +63,7 @@ private lemma choose_shave (ht : t ∈ Set.Ioo 0 1) (s : Finset J) (j : J) (hj :
   have l k : shave t f j c k (pt s k) ≤ f (pt (insert j s) k) + (t-coord t k)*c := by
     have e : Function.update (pt s k) j k = pt (insert j s) k := by
       funext i
-      by_cases hi : i = j
-      · subst i; simp [pt]
-      simp [pt, hi]
+      by_cases hi : i = j <;> simp [pt, hi]
     rw [shave, e, show coord t (pt s k j) = t by simp [pt,hj,coord]]
     exact min_le_right ..
   have r k z : shave t f j c k z ≤ f z := min_le_left ..

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -57,9 +58,8 @@ def slice : Set (X → ℝ) := {p | E.ok p ∧ p E.e = 1}
 lemma compact : IsCompact E.slice := by
   choose C h using E.bound
   have K := isCompact_univ_pi (fun x => isCompact_Icc (a := (0:ℝ)) (b := C x))
-  refine K.of_isClosed_subset (E.closed.inter (isClosed_eq (continuous_apply E.e) continuous_const)) ?_
-  intro p hp x _
-  exact ⟨E.nonneg hp.1 x, by simpa [hp.2] using h x p hp.1⟩
+  refine K.of_isClosed_subset (E.closed.inter (isClosed_eq (continuous_apply E.e) continuous_const))
+    fun p hp x _ => ⟨E.nonneg hp.1 x, by simpa [hp.2] using h x p hp.1⟩
 
 /-- A closed half-test. -/
 def half (x : X) (a b : ℝ) : Set (X → ℝ) :=
@@ -111,7 +111,6 @@ lemma step {p} (hp : p ∈ E.slice) (x : X) {b : ℝ} (hb : 0 < b) :
       exact ⟨E.smul (E.shift ih.1 x) _ (by positivity),
         E.keeps_smul (E.keeps_shift ih.1 ih.2 x) _ (by positivity)⟩
   have fn n := E.nonneg (fo n).1
-
   let t (n : ℕ) := ∑ i ∈ Finset.range (n+1), f i
   have t0 : t 0 = p := by simp [t, f0]
   have ts (n) : t (n+1) = t n + f (n+1) := Finset.sum_range_succ _ _
@@ -133,13 +132,11 @@ lemma step {p} (hp : p ∈ E.slice) (x : X) {b : ℝ} (hb : 0 < b) :
     | succ n ih =>
       rw [ts, Pi.add_apply, Pi.add_apply, ih, fact]
       ring
-
   let g (n) := (t n E.e)⁻¹ • t n
   have tp (n) := zero_lt_one.trans_le (t1 n)
   have gm n : g n ∈ E.slice :=
     ⟨E.smul (toK n).1 _ (inv_pos.mpr (tp n)).le, inv_mul_cancel₀ (tp n).ne'⟩
   have gk n := E.keeps_smul (toK n).2 _ (inv_pos.mpr (tp n)).le
-
   let u := Ultrafilter.of (atTop : Filter ℕ)
   have ul : (u : Filter ℕ) ≤ atTop := Ultrafilter.of_le _
   obtain ⟨q,hq,hq'⟩ := E.compact.ultrafilter_le_nhds (u.map g)
@@ -148,7 +145,6 @@ lemma step {p} (hp : p ∈ E.slice) (x : X) {b : ℝ} (hb : 0 < b) :
   have tq := tendsto_pi_nhds.mp tend
   refine ⟨q, hq, fun x a c h => (E.closed_half ..).mem_of_tendsto tend
     (.of_forall fun n => gk n x a c h), ?_⟩
-
   by_cases hs : Summable (fun n => f n E.e)
   · have hng : ¬E.growth p x b := by
       intro hg

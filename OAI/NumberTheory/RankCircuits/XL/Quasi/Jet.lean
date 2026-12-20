@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.RingTheory.Derivation.Basic
@@ -75,11 +76,8 @@ theorem extend_jet {B : Type} [CommRing B]
   let p := (fstHom K K K).toRingHom
   have hp : Function.Surjective p := fun x => ⟨⟨x,0⟩, rfl⟩
   have hn : IsNilpotent (RingHom.ker p) := by
-    refine ⟨2, ?_⟩
-    refine (pow_two (RingHom.ker p)).trans ?_
-    apply bot_unique
-    apply Ideal.mul_le.mpr
-    intro x hx y hy
+    refine ⟨2, (pow_two (RingHom.ker p)).trans <|
+      bot_unique <| Ideal.mul_le.mpr fun x hx y hy => ?_⟩
     change fst x = 0 at hx
     change fst y = 0 at hy
     change x*y = 0
@@ -100,9 +98,7 @@ theorem extend_jet {B : Type} [CommRing B]
       map_add' := fun x y => by rw [map_add,snd_add] }
   let δ : Derivation ℤ K K :=
     { toLinearMap := d.toIntLinearMap
-      map_one_eq_zero' := by
-        change snd (s 1) = 0
-        rw [map_one,snd_one]
+      map_one_eq_zero' := by simp [d]
       leibniz' := fun x y => by
         change snd (s (x*y)) = x * snd (s y) + y * snd (s x)
         rw [map_mul,DualNumber.snd_mul,sp,sp,mul_comm _ y] }
