@@ -130,8 +130,6 @@ private lemma rev_baseData : W.rev.BaseData :=
   W.rev.baseData_of
     (fun I J _ e x => Rev.ext (Blocks.perm_stack I J e (fun i => (x i).val)))
     (fun I J _ x => Rev.ext (Blocks.fuse_stack I J (fun i j => (x i j).val)))
-    (fun I _ x y => Rev.ext (Blocks.stack_sup I (fun i => (x i).val) (fun i => (y i).val)))
-    (fun I _ x y => Rev.ext (Blocks.stack_inf I (fun i => (x i).val) (fun i => (y i).val)))
 
 /-- Blocks for reversal. -/
 abbrev revBlocks (w : W.Windows) : Blocks W.rev where
@@ -157,7 +155,6 @@ abbrev revBlocks (w : W.Windows) : Blocks W.rev where
   mix_ten I _ _ g x y := Rev.ext (Blocks.mix_ten I (I.dual g) x.val y.val)
   mix_const I _ g x := Rev.ext (Blocks.mix_const I (I.dual g) x.val)
   mix_only := by exact Windows.mix_only w.rev rev_baseData
-  shear_elim := by exact Windows.shear_elim w.rev rev_baseData
 
 /-- The cocorner property follows from corner by modularity. -/
 theorem Corner.dual (c : W.Corner) {a b : ℝ} (hab : a ≤ b)

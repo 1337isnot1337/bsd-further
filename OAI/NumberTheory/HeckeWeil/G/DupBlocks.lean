@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.SplitRep
 public import OAI.NumberTheory.HeckeWeil.G.Stack
@@ -35,16 +36,6 @@ private lemma st_only (I : Slots) (i : I) (hx : Rep x a) (hy : Rep y b) :
   · exact hx
   · exact hy
 
-private lemma plus (hx : Rep x a) (hy : Rep y b) :
-    SplitRep (x ⊕ᵍ y) (a ⊕ᵍ b) := by
-  refine st _ fun j => ?_
-  cases j
-  · exact hx
-  · exact hy
-
-private lemma sh (hx : Rep x a) (hy : Rep y b) :
-    SplitRep (shear x y) (shear a b) :=
-  (plus hx hy).mix _ _
 end
 
 private lemma fuse (I J : Slots) (a : I → J → web W A) :
@@ -119,11 +110,5 @@ instance [Rich F] : Blocks (web W) where
     obtain ⟨T, x, y, h, i⟩ := two a b
     exact ((st_only I j h i).mix I g).eq (st_only I k h i)
       (mix_only I g j k hg x y ((i.le h).mp le))
-  shear_elim a b c d h1 h2 h3 h4 := by
-    obtain ⟨T, x, y, z, w, h, i, j, m⟩ := four a b c d
-    obtain ⟨p, q⟩ := shear_elim x y z w ((j.le h).mp h1) ((j.le i).mp h2)
-      ((h.le m).mp h3) ((i.le m).mp h4)
-    exact ⟨((sh h i).inf (plus m j)).eq (plus (h.inf i) j) p,
-      ((sh h i).sup (plus m j)).eq (plus m (h.sup i)) q⟩
 
 end OAI.NumberTheory.HeckeWeil.G.Dup
