@@ -51,7 +51,7 @@ private lemma invariant (A B c U V p t : F)
   field_simp
   rw [e,s]
   field_simp
-  kron_eq [r]
+  kron_ideal [r]
 
 def Route (j : F) : Prop :=
   ∃ t : F, j*t = H t * L t ^ 3 ∧ IsSquare (E t)

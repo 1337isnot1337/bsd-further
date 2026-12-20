@@ -131,7 +131,6 @@ def polys (g : Gather) : GB.M (Array GB.P) := do
     | .binary .add i j => GB.add vals[i]! vals[j]!
     | .binary .sub i j => GB.add vals[i]! (GB.neg vals[j]!)
     | .binary .mul i j => GB.mul vals[i]! vals[j]!
-    | _ => throw "GB internal"
     vals := vals.push val
   return vals
 
@@ -206,7 +205,7 @@ def refute (f h : Array FactExpr) : MetaM Expr := do
   for p in cs, z in f do
     unless p.isEmpty do terms := terms.push (A.scale (A.coeff vars n k d p) z)
   let a := foldArray A.sum terms ⟨A.zero, A.app ``eqZero⟩
-  let pf ← Kron.Meta.run A.R (A.add b.e a.e) A.zero #[]
+  let pf ← Kron.Meta.run A.R (A.add b.e a.e) A.zero
   return mkApp5 (A.app ``boom) a.e b.e a.pf b.pf pf
 
 end Algebra

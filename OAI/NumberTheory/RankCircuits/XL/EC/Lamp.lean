@@ -103,9 +103,9 @@ lemma beam (l : Lights F) {D : WeierstrassCurve F} [D.IsShortNF] [D.IsElliptic]
     · dsimp [x]
       rw [mul_pow,e]
       field_simp
-      kron_eq [hd]
+      kron_ideal [hd]
   exact half.scale (by kron_ideal [hd]) (by prism_alg) s
-    (by field_simp; kron_eq [hd]) (by field_simp; kron_eq [hd])
+    (by field_simp; kron_ideal [hd]) (by field_simp; kron_ideal [hd])
 
 end Rudder
 
