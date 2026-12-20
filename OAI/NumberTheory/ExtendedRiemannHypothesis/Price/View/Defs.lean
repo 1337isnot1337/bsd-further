@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Set.Finite.Lattice
@@ -146,13 +147,6 @@ def atom (s : S) (X : Type) : View S X := copy s id
 @[simp]
 theorem rel_atom (s t : S) (x y : X) :
     (atom s X).rel t x y ↔ (t = s → x = y) := Iff.rfl
-
-/-- Also give the whole label at zero. -/
-def center [Zero S] (V : View S X) : View S X := V ⊔ atom 0 X
-
-@[simp]
-theorem rel_center [Zero S] (V : View S X) (s : S) (x y : X) :
-    V.center.rel s x y ↔ V.rel s x y ∧ (s = 0 → x = y) := Iff.rfl
 
 /-- Relabel the data via a function. -/
 def comap (V : View S X) (f : Y → X) : View S Y where

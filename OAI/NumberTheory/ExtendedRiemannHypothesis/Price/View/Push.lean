@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
@@ -74,12 +75,6 @@ theorem push_of_notMem (f : X → Y) (T : X → K) {y : Y} (h : y ∉ Set.range 
 theorem push_id (T : X → K) : push id T = T :=
   funext (push_injective id Function.injective_id T)
 
-theorem push_equiv (e : X ≃ Y) (T : X → K) :
-    push e T = T ∘ e.symm := by
-  funext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  simp [push_injective e e.injective]
-
 theorem push_push [Finite X] [Finite Y] (g : Y → Z) (f : X → Y) (T : X → K) :
     push g (push f T) = push (g ∘ f) T := by
   classical
@@ -91,28 +86,12 @@ theorem push_push [Finite X] [Finite Y] (g : Y → Z) (f : X → Y) (T : X → K
   rw [Finset.sum_comm]
   simp
 
-theorem push_fst [Finite X] [Fintype Y] (T : X × Y → K) (x : X) :
-    push Prod.fst T x = ∑ y, T (x, y) := by
-  classical
-  let := Fintype.ofFinite X
-  rw [push_apply, Fintype.sum_prod_type, Finset.sum_comm]
-  simp
-
 theorem push_snd [Fintype X] [Finite Y] (T : X × Y → K) (y : Y) :
     push Prod.snd T y = ∑ x, T (x, y) := by
   classical
   let := Fintype.ofFinite Y
   rw [push_apply, Fintype.sum_prod_type]
   simp
-
-theorem push_prod_left [Finite X] [Finite Y] (f : X → X') (T : X × Y → K)
-    (p : X' × Y) :
-    push (Prod.map f id) T p = push f (fun x => T (x, p.2)) p.1 := by
-  classical
-  let := Fintype.ofFinite X
-  let := Fintype.ofFinite Y
-  obtain ⟨a, b⟩ := p
-  simp [push_apply, Fintype.sum_prod_type, ite_and]
 
 end
 
@@ -220,18 +199,9 @@ theorem expand_apply_ne_zero (V : View S X) {T : X → K} {y : V.Space}
 
 variable [Finite X]
 
-theorem expand_add (V : View S X) (T U : X → K) :
-    V.expand (T + U) = V.expand T + V.expand U :=
-  push_add ..
-
 theorem expand_sum (V : View S X) {I : Type*} (s : Finset I) (T : I → X → K) :
     V.expand (∑ i ∈ s, T i) = ∑ i ∈ s, V.expand (T i) :=
   push_sum ..
-
-theorem expand_hom (V : View S X) {K' : Type} [AddCommMonoid K']
-    {F : Type*} [FunLike F K K'] [AddMonoidHomClass F K K'] (h : F) (T : X → K) :
-    V.expand (h ∘ T) = h ∘ V.expand T :=
-  push_hom ..
 
 end
 

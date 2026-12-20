@@ -50,10 +50,6 @@ theorem join_const [Finite I] [Nonempty I] (V : View S X) :
     join (fun _ : I => V) = V := by
   ext; simp
 
-theorem join_sup [Finite I] (V W : I → View S X) :
-    (join fun i => V i ⊔ W i) = join V ⊔ join W :=
-  ext fun _ _ _ => forall_and
-
 /-! ## Signals held -/
 
 variable {V W : View S X} {s : S} {f : X → A} {g : X → B}
@@ -139,20 +135,8 @@ theorem comap_mono (h : V ≤ W) (r : Y → X) : V.comap r ≤ W.comap r :=
 @[simp]
 theorem comap_id (V : View S X) : V.comap id = V := rfl
 
-theorem comap_comap (V : View S X) (r : Y → X) (q : Z → Y) :
-    (V.comap r).comap q = V.comap (r ∘ q) := rfl
-
 @[simp]
 theorem comap_bot (r : Y → X) : (⊥ : View S X).comap r = ⊥ := rfl
-
-theorem comap_sup (V W : View S X) (r : Y → X) :
-    (V ⊔ W).comap r = V.comap r ⊔ W.comap r := rfl
-
-theorem comap_join [Finite I] (V : I → View S X) (r : Y → X) :
-    (join V).comap r = join fun i => (V i).comap r := rfl
-
-theorem comap_map (V : View S X) (p : S → S') (r : Y → X) :
-    (V.map p).comap r = (V.comap r).map p := rfl
 
 @[gcongr]
 theorem map_mono (h : V ≤ W) (p : S → S') : V.map p ≤ W.map p :=
@@ -233,53 +217,6 @@ theorem map_pow (V : View S X) (n : ℕ) (p : S → S') :
     (V.pow n).map p = (V.map p).pow n :=
   map_pi _ _
 
-/-! ## Centering -/
-
-section
-variable [Zero S]
-
-theorem le_center (V : View S X) : V ≤ V.center := le_sup_left
-
-theorem atom_le_center (V : View S X) : atom 0 X ≤ V.center := le_sup_right
-
-@[simp]
-theorem has_center_zero (V : View S X) (f : X → A) : V.center.Has 0 f :=
-  (has_atom 0 f).mono V.atom_le_center
-
-theorem Has.center (h : V.Has s f) : V.center.Has s f :=
-  h.mono V.le_center
-
-@[gcongr]
-theorem center_mono (h : V ≤ W) : V.center ≤ W.center :=
-  sup_le_sup_right h _
-
-@[simp]
-theorem center_bot : (⊥ : View S X).center = atom 0 X :=
-  bot_sup_eq _
-
-@[simp]
-theorem center_center (V : View S X) : V.center.center = V.center :=
-  sup_eq_left.mpr V.atom_le_center
-
-theorem comap_center_le (V : View S X) (r : Y → X) :
-    V.center.comap r ≤ (V.comap r).center :=
-  sup_le_sup le_rfl (has_atom 0 r).copy_le
-
-@[simp]
-theorem center_comap_center (V : View S X) (r : Y → X) :
-    (V.center.comap r).center = (V.comap r).center :=
-  le_antisymm (sup_le (comap_center_le _ _) (atom_le_center _))
-    (center_mono (comap_mono V.le_center r))
-
-theorem center_pi {J : Type} [Finite J] {D : J → Type}
-    (V : ∀ j, View S (D j)) :
-    (pi V).center = pi fun j => (V j).center :=
-  ext fun _ _ _ =>
-    ⟨fun h j => ⟨h.1 j, fun e => congrFun (h.2 e) j⟩,
-     fun h => ⟨fun j => (h j).1, fun e => funext fun j => (h j).2 e⟩⟩
-
-end
-
 /-! ## Separation -/
 
 theorem Separates.mono (h : V.Separates) (he : V ≤ W) : W.Separates :=
@@ -288,10 +225,6 @@ theorem Separates.mono (h : V.Separates) (he : V ≤ W) : W.Separates :=
 @[simp]
 theorem separates_atom (s : S) (X : Type) : (atom s X).Separates :=
   fun _ _ h => h s rfl
-
-@[simp]
-theorem separates_center [Zero S] (V : View S X) : V.center.Separates :=
-  (separates_atom _ _).mono V.atom_le_center
 
 @[simp]
 theorem separates_map_iff (V : View S X) (p : S → S') :
@@ -428,8 +361,5 @@ theorem view_atom (s : S) (X : Type) [Finite X] :
 
 theorem view_prod (L : Layout S X) (M : Layout S Y) :
     (L.prod M).view = L.view.prod M.view := rfl
-
-theorem view_map (L : Layout S X) (p : S → S') :
-    (L.map p).view = L.view.map p := rfl
 
 end OAI.NumberTheory.Transcendence.Tensor.Layout
