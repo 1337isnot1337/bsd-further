@@ -3,7 +3,8 @@ module
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Families
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Signs
 public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Internal
-public import OAI.NumberTheory.EllipticRank.Oracle.Sum
+public import OAI.NumberTheory.EllipticRank.Oracle.Blend
+public import OAI.NumberTheory.RankCircuits.NSA.RSum
 
 @[expose] public section
 noncomputable section

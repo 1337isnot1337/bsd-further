@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.ScoreSector
+public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Movement
+public import Mathlib.Data.EReal.Inv
+public import OAI.NumberTheory.RankCircuits.ScoreSector.Wire
 
 @[expose] public section
 noncomputable section

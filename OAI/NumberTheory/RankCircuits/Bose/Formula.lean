@@ -3,7 +3,8 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Represent
 public import OAI.NumberTheory.RankCircuits.Bose.Hinge
-public import OAI.NumberTheory.RankCircuits.Momentum
+public import OAI.NumberTheory.RankCircuits.Momentum.Absolute
+public import OAI.NumberTheory.RankCircuits.Momentum.Tails
 
 @[expose] public section
 noncomputable section
