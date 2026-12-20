@@ -79,7 +79,7 @@ lemma has_tuner : ∃ e : (α → K) →ₐ[K] u.R.A,
 
 def tune := u.has_tuner.choose
 
-/-- Hear integral signals. Definitionally tune precomposed with О ⟶ K. -/
+/-- Hear integral signals. Definitionally tune precomposed with 𝓞 K ⟶ K. -/
 def hear : (α → 𝓞 K) →+* u.R.A :=
   u.tune.toRingHom.comp
     (RingHom.pi fun a => (algebraMap (𝓞 K) K).comp (Pi.evalRingHom _ a))

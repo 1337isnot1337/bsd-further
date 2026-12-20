@@ -46,6 +46,21 @@ Keep the theorem, the comparator challenge and the pinned dependencies intact. P
 
 Describe the old and new arguments and link any related issue. Keep unrelated formatting changes separate. You can leave the shared README counts and history to the maintainer.
 
-The formatting check runs Mathlib's [pre-commit](https://pre-commit.com) hooks for trailing whitespace, final newlines and line endings. With pre-commit installed, `pre-commit run --all-files` fixes these in place and `pre-commit install` runs them on each commit.
+## Pull request checks
 
-The PR check compares reachable project modules, lines and bytes before and after your changes. It also flags missing imports, unreachable tracked modules and changes to the comparator challenge. To run it locally after committing, use `scripts/check-imports.sh`. To include a comparison, pass a local base commit, for example `scripts/check-imports.sh main`. The check parses the imports. Only a Lean build checks the proofs.
+Fix failing checks before merging. Reviewers also read the proof and any new helpers together.
+A green check cannot tell whether a reader can follow the argument.
+
+* **Formatting** uses Mathlib's [pre-commit](https://pre-commit.com) hooks.
+  Run `pre-commit run --all-files` to remove trailing whitespace, use LF line endings
+  and put a single newline at the end of each nonempty text file. Review the edits before committing.
+* **Style** runs Mathlib's text linters on every tracked Lean file under `OAI/`.
+  Run `scripts/lint-style.sh` to check spacing before semicolons, Unicode characters
+  and module names. Use `scripts/lint-style.sh --fix` for automatic fixes, then rerun
+  the check. If the mathematics calls for a symbol outside the Unicode allowlist,
+  explain why in the PR and limit the [exception](scripts/nolints-style.txt) to that
+  symbol and file.
+* **Lean imports** compares reachable modules, lines and bytes. It flags missing imports,
+  unreachable tracked modules and changes to the comparator challenge. After committing,
+  run `scripts/check-imports.sh` or use `scripts/check-imports.sh main` to compare
+  with a local base. Only a Lean build checks the proofs.

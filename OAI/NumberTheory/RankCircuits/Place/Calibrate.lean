@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Frame
@@ -15,7 +16,7 @@ theorem kit (K : Type) [Field K] [NumberField K] :
   simp only [Divisor.deg_zero, neg_zero, sub_zero] at h h'
   have e : harMat (b.map zeroEquiv) = mat b := by
     ext i j
-    simp [harMat, mat, coord_def, har_def, zeroEquiv] ; rfl
+    simp [harMat, mat, coord_def, har_def, zeroEquiv]; rfl
   refine ⟨⟨b.map zeroEquiv, (gl b)⁻¹.val, ?_, flatCost K, ?_, ?_, h'⟩,rfl⟩
   · rw [e]; exact (gl b).inv_mul
   · unfold flatCost; have := rdLog_nonneg K; positivity
