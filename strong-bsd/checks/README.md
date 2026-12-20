@@ -731,6 +731,22 @@ python3 -B rational-torsor-mean.py
 
 The [rational averages](../notes/rational-torsor-scale.md) have 112 exact comparisons between direct and grouped evaluations and a separate Dirichlet polynomial model. The [point-pair test](../notes/rational-torsor-mean.md) checks normalization in ranks 1 through 17, 627 finite localization examples, and a ratio of two denominators on 100 points. It compares two ways of summing 10,000 ordered pairs at each of two levels using test multiplicities. The displayed sample values do not estimate the global torsor counts or the target constant.
 
+### Prime divisors and simultaneous reductions on the conductor 19040 curve
+
+Run with the standard library of Python 3.10 or later and assertions enabled.
+
+```bash
+(
+  set -e
+  for test in density support projections selectors
+  do
+    python3 -B "incidence-character-pencil-modular-$test-check.py"
+  done
+)
+```
+
+The [prime density](../notes/incidence-character-pencil-modular-density.md) and [composite moduli](../notes/incidence-character-pencil-modular-support.md) checks bound finite matrix averages and test rational points in finite groups. In particular 37 and 43 can each divide a denominator, though their product cannot. The [character calculation](../notes/incidence-character-pencil-modular-projections.md) checks conditional determinant averages and the maxima over all fifteen nontrivial characters modulo two. The [subgroup calculation](../notes/incidence-character-pencil-modular-selectors.md) tests single primes at levels two and five and pairs at level two. The density limits and the selection theorem for general levels require the proofs in the notes.
+
 ## Plane cubic congruences
 
 Use Python 3.10 or later from this directory, with assertions enabled. All six programs use the standard library.

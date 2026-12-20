@@ -132,6 +132,10 @@ The first draft of a calculation may use different notation from its review. A l
 - [The conserved integer is a denominator on one Kummer coset](notes/incidence-character-pencil-modular-coset.md)
 - [A rational average recovering the leading coefficient](notes/rational-torsor-scale.md)
 - [A finite rational test for the leading formula in positive rank](notes/rational-torsor-mean.md)
+- [Which split primes occur in the conserved denominators?](notes/incidence-character-pencil-modular-density.md)
+- [Common occurrence of many primes in one Kummer denominator](notes/incidence-character-pencil-modular-support.md)
+- [The nonconstant Kummer projections at the pole of the torsor test](notes/incidence-character-pencil-modular-projections.md)
+- [Selecting finite congruence images with two primes](notes/incidence-character-pencil-modular-selectors.md)
 
 ## Plane cubic congruences
 
