@@ -69,11 +69,6 @@ lemma fresh {x : G A} {y : Em G A} (h : Emit x (Value.id _) y.val) (hy : 0 ≤ y
   rw [add_comm, ← Em.size_val]
   simpa [size] using sort h hy
 
-lemma disp_sup (x : G A) (f : Value A B) (y z : Em G B) :
-    disp x f (y ⊔ z).val ≤ disp x f y.val + disp x f z.val := by
-  rw [val_sup]
-  exact disp_join ..
-
 lemma emit_sup_iff (x : G A) (f : Value A B) (y z : Em G B) :
     Emit x f (y ⊔ z).val ↔ Emit x f y.val ∧ Emit x f z.val := by
   rw [val_sup]

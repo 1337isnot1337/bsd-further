@@ -127,10 +127,6 @@ lemma split_swap (x : G (A ×ₑ B)) :
     Gate.symm_swap, Gate.act_swap]
   exact projected_min ..
 
-lemma size_variance_projected (x : G (A ×ₑ B)) :
-    dist x (projected x) ^ 2 + size (projected x) ^ 2 ≤ size x ^ 2 := by
-  simpa [size] using split_variance x 0 0
-
 lemma size_projected_le (x : G (A ×ₑ B)) : size (projected x) ≤ size x := by
   simpa [size, projected] using dist_projected x 0
 
@@ -147,26 +143,6 @@ lemma len_split (x : G (A ×ₑ B)) :
     len (split x).1 + len (split x).2 = len x := by
   rw [← len_tensor]; exact len_projected x
 
-section
-variable [Conical G]
-
-lemma pair_projected (x : G (A ×ₑ B)) (a : G A) (b : G B) :
-    pair x (a ⊗ₑ b) ≤ pair (projected x) (a ⊗ₑ b) := by
-  by_contra! h
-  obtain ⟨t, ht, ht'⟩ : ∃ t : ℝ, 0 ≤ t ∧
-      size x ^ 2 < 2 * t * (pair x (a ⊗ₑ b) - pair (projected x) (a ⊗ₑ b)) := by
-    let k := pair x (a ⊗ₑ b) - pair (projected x) (a ⊗ₑ b)
-    have hk : 0 < k := sub_pos.mpr h
-    obtain ⟨t, ht⟩ := exists_gt (size x ^ 2 / k)
-    exact ⟨t, le_trans (by positivity) ht.le, by nlinarith [(div_lt_iff₀ hk).mp ht]⟩
-  have e := split_variance x (dil t a) (dil t b)
-  rw [← dil_tensor] at e
-  rw [mul_assoc, mul_sub, ← pair_dil_right ht, ← pair_dil_right ht] at ht'
-  unfold pair at ht'
-  nlinarith
-
-end
-
 /-! ## Split projection with tests -/
 
 /-- The grouped projection property on one pair. -/
@@ -176,9 +152,6 @@ def InterSplit (x : G (A ×ₑ B)) (y : G (C ×ₑ D)) : Prop :=
 
 export GroupLaw (split_prod)
 export ProjLaw (spectator)
-
-lemma interSplit [GroupLaw G] (x : G (A ×ₑ B)) (y : G (C ×ₑ D)) : InterSplit x y :=
-  split_prod ..
 
 lemma GroupLaw.mk' (h : ∀ {A B C D} (x : G (A ×ₑ B)) (y : G (C ×ₑ D)), InterSplit x y) :
     GroupLaw G where

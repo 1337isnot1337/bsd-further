@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Ops
 public import OAI.NumberTheory.HeckeWeil.EN.Value
@@ -36,19 +37,5 @@ def project (p : Value A B) (x : Em G A) : Em G B :=
 def restrict (i : Value A B) (y : Em G B) : Em G A :=
   letI : Nonempty (Em G A) := ⟨0⟩
   limUnder atBot fun a => pull a i y
-
-/-- Short exact seq, via quasi-additive maps. -/
-structure ShortExact (i : Value A B) (p : Value B C) : Prop where
-  monoMap : MonoMap i
-  onto : Onto p
-  tiny : Tiny (p ∘ₑ i)
-  rate_eq : B.rate = A.rate + C.rate
-
-/-- A short exact sequence presented in section coordinates. -/
-structure SectionCoords (i : Value A B) (p : Value B C) (g : Gate (C ×ₑ A) B) : Prop where
-  add_i : ∀ j x y, i j (x + y) = i j x + i j y
-  add_p : ∀ j x y, p j (x + y) = p j x + p j y
-  quo : ∀ j c a, p j (g j (c, a)) = c
-  incl : ∀ j c a b, g j (c, a) + i j b = g j (c, a + b)
 
 end OAI.NumberTheory.HeckeWeil.Ent

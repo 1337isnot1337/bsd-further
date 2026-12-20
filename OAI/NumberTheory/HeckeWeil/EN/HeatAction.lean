@@ -19,18 +19,6 @@ lemma heat_act_prod (x : G (A ×ₑ B)) (g : Gate A C) (h : Gate B D) (t : ℝ) 
     heat ((g.prod h).act x) t = (g.prod h).act (heat x t) :=
   (drift_heat ..).unique <| ((drift_heat x t).act _).congr (by simp [reading])
 
-lemma heat_assoc (x : G (A ×ₑ B)) (z : G C) (t : ℝ) :
-    heat ((Gate.assoc _ _ _).act (x ⊗ₑ z)) t =
-      (Gate.assoc _ _ _).act (heat x t ⊗ₑ z) :=
-  (drift_heat ..).unique <|
-    (((drift_heat x t).tensor (drift_zero z t)).act _).congr (by simp [reading])
-
-lemma heat_inter (x : G (A ×ₑ B)) (y : G (C ×ₑ D)) (t : ℝ) :
-    heat ((Gate.inter _ _ _ _).act (x ⊗ₑ y)) t =
-      (Gate.inter _ _ _ _).act (heat x t ⊗ₑ heat y t) :=
-  (drift_heat ..).unique <|
-    (((drift_heat x t).tensor (drift_heat y t)).act _).congr (by simp [reading])
-
 lemma emit_reading_cold (f : Value (A ×ₑ B) C) (ht : 0 ≤ t) :
     Emit (reading G A B t) f 0 := by
   let p (i : s.idx) (a : A i) :=
@@ -86,9 +74,5 @@ lemma Lower.heat {x : G (A ×ₑ B)} {a} (h : Lower x a) (t : ℝ) :
 lemma Upper.heat {x : G (A ×ₑ B)} {a} (h : Upper x a) (ht : 0 ≤ t) :
     Upper (heat x t) (a + t) := by
   simpa only [Upper, shift_anchor] using h.arrow.heat_right ht
-
-lemma heat_anchor (a : ℝ) (ht : 0 ≤ t) :
-    heat (anch G (A ×ₑ B) a) t = anchor (a + t) ⊗ₑ anchor a := by
-  rw [anch, ← tensor_anchor, heat_tensor _ _ ht, shift_anchor]
 
 end OAI.NumberTheory.HeckeWeil.Ent
