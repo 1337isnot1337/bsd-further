@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Root
@@ -46,63 +47,27 @@ lemma Has.convex {w : Bell P A} {x} {a b}
 
 local notation "PairS" => Pair Site
 
-/-- Has taps below this convex profile. -/
-def Tapped (w : Bell P A) (x : A) (f : PL Site) :=
-  f.Cvx ∧ ∀ a : PairS, a.pl ≤ f → w.Has x a
-
-variable {w : Bell P A} {x y : A} {f g : PL Site} {ι : Type*}
+variable {w : Bell P A} {x : A}
 
 lemma has_hull {s : Finset PairS} (h : ∀ a ∈ s, w.Has x a)
     {a : PairS} (ha : a ∈ convexHull ℝ (s : Set PairS)) : w.Has x a :=
   convexHull_min (t := {b | w.Has x b}) (fun _ hb => h _ hb)
     (fun _ ha _ hb _ _ => Has.convex ha hb) ha
 
-/-- A finite set of taps gives all taps under the corresponding profile.
-Uses the downward convex hull characterization. -/
-lemma tapped_sup'_pl {s : Finset PairS} (hs : s.Nonempty) (h : ∀ a ∈ s, w.Has x a) :
-    w.Tapped x (s.sup' hs Pair.pl) := by
-  refine ⟨⟨s, hs, rfl⟩, fun a ha => ?_⟩
-  obtain ⟨b, hb, e, le⟩ := Pair.dominated_of_le hs ha
-  exact (has_hull h hb).lower e.symm le
-
-lemma Has.tapped {a : PairS} (hx : w.Has x a) : w.Tapped x a.pl := by
-  simpa using tapped_sup'_pl (w := w) (x := x) (Finset.singleton_nonempty a) (by simpa)
-
-lemma Tapped.sup (hf : w.Tapped x f) (hg : w.Tapped x g) :
-    w.Tapped x (f ⊔ g) := by
+/-- Taps at the given placements supply every tap below their envelope. -/
+lemma has_of_le_sup' {ι : Type*} [Fintype ι] [Nonempty ι] (b : ι → PairS)
+    (h : ∀ i, w.Has x (b i)) {a : PairS}
+    (ha : a.pl ≤ Finset.univ.sup' Finset.univ_nonempty (fun i => (b i).pl)) :
+    w.Has x a := by
   classical
-  obtain ⟨s, hs, rfl⟩ := hf.1
-  obtain ⟨u, hu, rfl⟩ := hg.1
-  rw [← Finset.sup'_union hs hu]
-  refine tapped_sup'_pl _ fun a ha => ?_
-  rcases Finset.mem_union.mp ha with ha | ha
-  · exact hf.2 a (Finset.le_sup' _ ha)
-  · exact hg.2 a (Finset.le_sup' _ ha)
-
-lemma Tapped.sup' {s : Finset ι} (hs : s.Nonempty) {f : ι → PL Site}
-    (h : ∀ i ∈ s, w.Tapped x (f i)) : w.Tapped x (s.sup' hs f) :=
-  Finset.sup'_induction hs _ (fun _ h₁ _ h₂ => h₁.sup h₂) h
-
-lemma Tapped.finSup [Finite ι] [Nonempty ι] {f : ι → PL Site}
-    (h : ∀ i, w.Tapped x (f i)) : w.Tapped x (finSup f) :=
-  finSup_induction (fun _ _ => Tapped.sup) h
-
-/-- Products of tapped reads, via finitely many matches. -/
-lemma Tapped.mul (hx : w.Tapped x f) (hy : w.Tapped y g)
-    {p : PL Site} (hp : ∀ a b, p (a + b) ≤ f a + g b) :
-    ∃ h, w.Tapped (x * y) h ∧ p ≤ h := by
-  obtain ⟨s, hs, rfl⟩ := hx.1
-  obtain ⟨t, ht, rfl⟩ := hy.1
-  obtain ⟨u, hu, hu₁, hu₂⟩ := Pair.matches_cover hs ht hp
-  let k (i : PairS × PairS) := (Pair.mk i.1.site (i.1.b + i.2.b)).pl
-  refine ⟨u.sup' hu k, Tapped.sup' hu (fun i hi => ?_), fun a => ?_⟩
-  · obtain ⟨h₁, h₂, e⟩ := hu₁ i hi
-    have l := has_hull (fun _ hb => hx.2 _ (Finset.le_sup' _ hb)) h₁
-    have r := has_hull (fun _ hb => hy.2 _ (Finset.le_sup' _ hb)) h₂
-    exact (l.mul r e).tapped
-  · obtain ⟨i, hi, le⟩ := hu₂ a
-    refine le.trans (le_trans ?_ (Finset.le_sup' k hi a))
-    exact (add_assoc ..).le
+  have le : a.pl ≤ (Finset.univ.image b).sup' (Finset.univ_nonempty.image b) Pair.pl := by
+    rw [Finset.sup'_image]
+    exact ha
+  obtain ⟨p, hp, e, hle⟩ := Pair.dominated_of_le _ le
+  refine (has_hull (w := w) (x := x) ?_ hp).lower e.symm hle
+  intro q hq
+  obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hq
+  exact h i
 
 end Bell
 
