@@ -351,6 +351,7 @@ The first draft of a calculation may use different notation from its review. A l
 - [A rank-five formula over the octic field of a root of $`-2`$](notes/dyadic-octic.md)
 - [Saturating a rank-four relative point lattice at conductor 389](notes/dyadic-saturation.md)
 - [A rank-nine leading coefficient in a degree-sixteen field](notes/dyadic-sixteen.md)
+- [A rank-seventeen leading formula over a field of degree 32](notes/dyadic-rank-seventeen.md)
 - [Odd prime divisors of the relative CM indices at 389](notes/dyadic-nonvanishing.md)
 - [Uniform small-prime nonvanishing in the ring class tower at 389](notes/dyadic-graph.md)
 - [A uniform minimum for the new point lattices at 389](notes/dyadic-minimum.md)
