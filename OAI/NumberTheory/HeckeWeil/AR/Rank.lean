@@ -112,9 +112,6 @@ abbrev RankLat.of [BoundedOrder L] [CompleteSpace L] (bot : len (⊥ : L) = 0)
   toMetricSpace := inferInstance
   len_bot := bot
   dist_eq_d1 := h
-  strict := ⟨fun {x y} hxy => by
-    rw [← sub_pos, ← d1_of_le hxy.le, ← h]
-    exact dist_pos.mpr hxy.ne⟩
   complete := inferInstance
 
 end

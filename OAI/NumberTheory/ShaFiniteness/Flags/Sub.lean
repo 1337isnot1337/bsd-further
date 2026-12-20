@@ -158,7 +158,6 @@ instance : ValLat S where
 instance : RankLat S where
   len_bot := len_bot (L := L)
   dist_eq_d1 x y := dist_eq_d1 (x : L) y
-  strict := ⟨fun _ _ h => strictMono_len (L := L) h⟩
   complete := S.isClosed.completeSpace_coe
 
 end CompleteSublattice

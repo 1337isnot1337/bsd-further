@@ -171,7 +171,6 @@ lemma gap_Icc {U V : C.Cut} (x y : Icc U V) :
 instance (U V : C.Cut) [Fact (U ≤ V)] : RankLat (Icc U V) where
   len_bot := sub_self _
   dist_eq_d1 x y := by rw [Subtype.dist_eq, dist_eq, d1, d1, gap_Icc, gap_Icc]
-  strict := ⟨fun _ _ h => sub_lt_sub_right (Ranked.strict h) _⟩
   complete := (isComplete_Icc U V).completeSpace_coe
 
 end Cut
