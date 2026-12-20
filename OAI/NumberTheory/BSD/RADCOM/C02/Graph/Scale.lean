@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Laws
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stable
@@ -19,7 +20,7 @@ namespace General
 variable {K : Type} [Field K] {F : Frame} [Copies F] {W : Web F}
   [Lat W] [Blocks W] {A : Powers F} {g : Plots K W A} {t : ℝ}
 
-lemma Laws.scaled [RescaleAPI.{1}] (h : Laws t g) (c : ℝ) :
+lemma Laws.scaled (h : Laws t g) (c : ℝ) :
     Laws (Rescale.factor c * t) (fun a => scalePt c (g a)) where
   range a := by
     obtain ⟨l,u⟩ := h.range a
