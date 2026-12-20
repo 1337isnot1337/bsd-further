@@ -460,6 +460,9 @@ The first draft of a calculation may use different notation from its review. A l
 - [Green bounds on four simultaneous divisions](notes/dyadic-combined.md)
 - [A forward-walk estimate for the first inert class](notes/dyadic-forward.md)
 - [A simultaneous derivative criterion for the relative index](notes/dyadic-rigidity.md)
+- [Evaluating the modular map of level 389 in finite fields](notes/dyadic-functions.md)
+- [Four ordinary specializations at layer eight](notes/dyadic-specialize.md)
+- [The eighth layer at level 389](notes/dyadic-eighth.md)
 
 ## CM traces over fields of degrees three, five and seven
 

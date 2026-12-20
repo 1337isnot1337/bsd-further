@@ -508,6 +508,26 @@ Use Python 3.10 or later and a C++17 compiler with assertions enabled. Run in th
 
 The [height bounds](../notes/dyadic-combined.md) use two sets of 144 vertices, a norm search and frame ranks at 42 primes with both cusp choices. The [walk estimate](../notes/dyadic-forward.md) checks four polynomial inequalities by exact subdivision. It also checks the six remaining norm cases at level 43. The [derivative criterion](../notes/dyadic-rigidity.md) has separate checks of the trace multipliers and two relative density bounds. The scripts do not supply a nonvanishing witness for the criterion.
 
+### Ordinary reduction and the eighth layer
+
+Run here with Python 3.10 or later and assertions enabled. The two ordinary checks use the standard library. The moment calculation needs `cypari2` for the trace supply, a C++20 compiler, FLINT 3, GMP and MPFR.
+
+```bash
+(
+  set -euo pipefail
+  python3 -B dyadic-functions.py
+  python3 -B dyadic-specialize.py
+  build=$(mktemp -d)
+  trap 'rm -f "$build/eighth" && rmdir "$build"' EXIT
+  g++ -std=c++20 -O3 -Wall -Wextra dyadic-eighth.cc \
+      -lflint -lgmp -lmpfr -o "$build/eighth"
+  python3 -B dyadic-seventh.py | "$build/eighth"
+  python3 -B dyadic-eighth-bounds.py
+)
+```
+
+The [modular map](../notes/dyadic-functions.md) checks ranks 99, 229, 309 and 349 at 6089. The [ordinary specializations](../notes/dyadic-specialize.md) repeat those checks at four more primes and verify the nonzero classes over degree-sixteen extensions. The [moment calculation](../notes/dyadic-eighth.md) certifies 281,402 supplied traces, using 12 direct counts, and tests four strict upper bounds on character products. The last script uses rational arithmetic on the stated tail and covolume bounds.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.
