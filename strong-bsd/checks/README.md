@@ -125,6 +125,16 @@ python3 -B tame-bockstein.py
 
 The [height calculation](tame-bockstein.py) uses [the 9,591 witnesses](prime-selmer.csv). It compares rational denominators and the finite section formula for the eight rows with auxiliary prime at most 103. It then checks the leading scalar at every row. For a quicker test pass `--limit 500 --direct 0` to the height calculation and `--skip-paths` to the Smith tests. The full checks use the cohomological comparisons as proposed mathematical inputs.
 
+## Two cyclic cubic fields and their compositum
+
+Run `python3 -B tame-cubic.py` from this directory using Python 3.11 or later with cypari2 and PARI. The [driver](tame-cubic.py) uses the modular symbols from [the plane calculation](tame-plane.py) and the following three GP files.
+
+* [The cubic tests](tame-cubic.gp) certify the four class numbers and find new two-Selmer dimensions 2, 0, 0, 0.
+* [The second descent](tame-cubic-four.gp) checks the sextic basis, the 34-by-34 matrix of rank 25, the conic witnesses, the fractional ideal equalities and two rows of pairing signs. Its last sign is negative.
+* [The conic reconstruction](tame-cubic-search.gp) gives the same three large tangent points using smaller witnesses from the cubic field.
+
+The [comparison](../notes/tame-cubic.md) distinguishes the unconditional finite checks from the theorem inputs and the proposed odd-primary argument. The compositum ratio is 1,296.
+
 ## Auxiliary primes and cyclic extensions
 
 Run from this directory. The [finite field examples](prime-selmer-fields.py) need only Python 3, the neighboring [checker](prime-selmer.py) and the [period table](cassels-period-table.txt). They use backward paths, exact determinants and arithmetic in the 29th cyclotomic field. The last line gives unit rank 7 and descent rank 18.
