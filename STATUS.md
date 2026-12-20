@@ -102,6 +102,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Volumes, ranks and positive dimensions | 13,830 | 1,889,901 | 72,259,800 | 199,067 (9.53%) |
 | Rank routes and local factorization | 13,829 | 1,889,192 | 72,246,989 | 199,776 (9.56%) |
 | Weight raising, capacity and binary matching | 13,826 | 1,888,134 | 72,205,629 | 200,834 (9.61%) |
+| Real Gram rank and determinant cancellation | 13,826 | 1,887,944 | 72,201,714 | 201,024 (9.62%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -232,6 +233,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * Through 31824f9a, the import check found one fewer module and 709 fewer lines. In [#71](https://github.com/1337isnot1337/bsd-further/pull/71), the contributor reported two Lean passes for each of the 91 edited modules. The combined principal minor proof and its four clients passed locally. Lean reported only the three allowed axioms for the Laurent crossing identity. Focused checks also passed for the clamped degree formula, Hessian, parity, the four surviving rank route modules and both local factorization modules.
 * Through 7bd416b7, [#74](https://github.com/1337isnot1337/bsd-further/pull/74) removed 51 declarations. I found no uses outside the deleted proofs in the compiled reference graph. The contributor reported rebuilding 81 modules. Both weight raising arguments keep the seed level because the later bounds only constrain primes other than 3. Lean checked the changed modules and selected callers, including both weight raising paths, the determinant calculation and the prime selection argument.
 * The capacity and binary matching changes passed focused Lean builds and a combined replay of the final theorem with cached dependencies. The comparison checked 80 expanded declarations against the adapted upstream statements and proof terms. The theorem used only `propext`, `Classical.choice` and `Quot.sound`. A joint rebuild and independent comparison of this revision are still pending.
+* At f8dfba00, the real rank estimate tests the Gram inequality on preimages of an orthonormal basis of the column space. Seven modules and two axiom probes passed. The five-by-five determinant proof keeps its integer multiplier in the quotient and cancels it only after acting on the vector. Lean checked that proof and its use in the frame argument. For [#75](https://github.com/1337isnot1337/bsd-further/pull/75), the contributor reported compiling all 23 changed modules. I checked the declaration headers and reviewed the proof changes, including proofs inside definitions. The import count includes all three changes.
 
 ## Reproduction
 
