@@ -23,6 +23,10 @@ def main():
     ap.add_argument('--out'); ap.add_argument('--shards', type=int, default=19)
     ap.add_argument('--minutes', type=float, default=12, help='target compile time of one shard')
     ap.add_argument('--budget', type=float, default=0, help='fixed budget in cost units (default: calibrated)')
+    ap.add_argument('--keep-going', action='store_true',
+                    help='objects of modules with errors (records marked bad) and of their importers (marked '
+                         'taint) count for planning, as build.py --keep-going uses them; without the flag such '
+                         'records are ignored')
     a = ap.parse_args()
     src = os.path.realpath(a.src)
     path = lambda m: os.path.join(src, m.replace('.', '/') + '.lean')
@@ -50,6 +54,8 @@ def main():
         except ValueError:
             continue
         for m, r in man.get('records', {}).items():
+            if (r.get('bad') or r.get('taint')) and not a.keep_going:
+                continue
             rec[m] = r; failed.pop(m, None)
         for m, st in man.get('failed', {}).items():
             failed[m] = st; rec.pop(m, None)
@@ -128,19 +134,27 @@ def main():
         for k, s in enumerate(shards):
             open(os.path.join(a.out, f'shard-{k}.txt'), 'w').write('\n'.join(s) + '\n')
     fails = sorted(m for m in bad if m in failed)
-    summary = dict(modules=len(deps), valid=len(valid), failed=len(fails), blocked=len(bad) - len(fails),
+    kept = sorted(m for m in valid if rec[m].get('bad'))            # errors, object written anyway
+    primary = [m for m in kept if not rec[m].get('taint')]          # no module with errors among its imports
+    tainted = sum(1 for m in valid if rec[m].get('taint') and not rec[m].get('bad'))
+    summary = dict(modules=len(deps), valid=len(valid) - len(kept) - tainted, failed=len(fails) + len(kept),
+                   kept=len(kept), primary=len(primary), tainted=tainted, blocked=len(bad) - len(fails),
                    remaining=n, planned=sum(len(s) for s in shards), shards=len(shards),
                    budget=round(budget), rate=round(rate, 1),
                    remaining_cost=int(sum(cost[m] for m in rem)), total_cost=int(sum(cost.values())))
     print(json.dumps(summary))
     for m in fails[:50]:
         print('FAILED', m)
+    for m in primary[:80]:
+        print('FAILED (object kept)', m)
+    for m in [m for m in kept if rec[m].get('taint')][:80]:
+        print('FAILED behind another failure (object kept)', m)
     go = os.environ.get('GITHUB_OUTPUT')
     if go:
         with open(go, 'a') as f:
             f.write('matrix=' + json.dumps(list(range(len(shards)))) + '\n')
             f.write('finished=' + ('true' if not shards else 'false') + '\n')
-            f.write('complete=' + ('true' if n == 0 and not bad else 'false') + '\n')
+            f.write('complete=' + ('true' if n == 0 and not bad and not kept and not tainted else 'false') + '\n')
     gs = os.environ.get('GITHUB_STEP_SUMMARY')
     if gs:
         with open(gs, 'a') as f:
@@ -148,6 +162,11 @@ def main():
                     f"| {len(deps)} | {len(valid)} | {len(fails)} | {len(bad) - len(fails)} | {n} | {summary['planned']} | {len(shards)} |\n\n")
             for m in fails[:50]:
                 f.write(f'- failed: `{m}`\n')
+            for m in primary[:80]:
+                f.write(f'- failed, object kept: `{m}`\n')
+            if kept:
+                f.write(f'\n{len(kept)} modules have errors ({len(primary)} of them import no module with errors); '
+                        f'{tainted} more compiled against their objects.\n')
 
 
 if __name__ == '__main__':

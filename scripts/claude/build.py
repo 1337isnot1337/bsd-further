@@ -91,6 +91,11 @@ def main():
                     help='OUT holds artifacts built elsewhere from exactly SRC (e.g. copied from a lake build): '
                          'stamp them instead of compiling. Only modules whose imports were all adopted are stamped.')
     ap.add_argument('--lock', help='take this flock around every compile, so only one lean runs at a time')
+    ap.add_argument('--keep-going', action='store_true',
+                    help='when a module has errors, compile it once more with kg.lean, which writes the object anyway '
+                         '(failed proofs are sorry), so that its importers can be compiled too.  Such an object is '
+                         'marked bad in its stamp record, its importers are marked tainted, and neither counts as '
+                         'valid in a build without this flag')
     ap.add_argument('--idle', action='store_true', help='with --lock: compile only when nobody holds or waits on the lock')
     a = ap.parse_args()
     src, out, base = os.path.realpath(a.src), os.path.realpath(a.out), a.base and os.path.realpath(a.base)
@@ -161,6 +166,8 @@ def main():
     running = {}
     built = reused = 0
     newfiles, compiled, tried = [], [], {}
+    kept = {}        # module -> stamp, for modules with errors whose object was written anyway (--keep-going)
+    KG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kg.lean')
     t0 = time.time()
     os.makedirs(os.path.join(out, 'logs'), exist_ok=True)
     logf = open(os.path.join(out, 'build.log'), 'a')
@@ -196,7 +203,10 @@ def main():
         x = fhash([p + '.olean', p + '.ir', p + '.ir.sig'])
         pv = fhash([p + '.olean.private'])
         pubsig = sha(x, *sorted(info[d]['pubsig'] for d, pub, _ in set(deps[m]) if pub))
-        return {'stamp': stamp, 'x': x, 'p': pv, 'pubsig': pubsig, 'secs': secs}
+        rec = {'stamp': stamp, 'x': x, 'p': pv, 'pubsig': pubsig, 'secs': secs}
+        if any(info[d].get('bad') or info[d].get('taint') for d, _, _ in deps[m]):
+            rec['taint'] = True          # compiled against an object that came from a module with errors
+        return rec
 
     def start(m):
         nonlocal reused
@@ -205,7 +215,10 @@ def main():
             if not root:
                 continue
             rec = readstamp(root, m)
-            if rec and rec['stamp'] == stamp and os.path.exists(os.path.join(root, rel(m) + '.olean')):
+            if rec and rec['stamp'] == stamp and os.path.exists(os.path.join(root, rel(m) + '.olean')) \
+                    and (a.keep_going or not (rec.get('bad') or rec.get('taint'))):
+                if rec.get('bad'):
+                    kept[m] = stamp
                 if root == base:
                     # Lean resolves every OAI module in the first LEAN_PATH root that has an OAI directory,
                     # so the overlay must be a complete view: link the base artifacts into it.
@@ -248,7 +261,20 @@ def main():
             + ['nice', '-n', '19', 'ionice', '-c3', LEAN] + options(m) + ['-o', o + '.olean', '-i', o + '.ilean', rel(m) + '.lean']
         tried[m] = stamp
         running[m] = (subprocess.Popen(cmd, cwd=src, env=env, stdout=open(lp, 'w'), stderr=subprocess.STDOUT),
-                      stamp, time.time(), lp)
+                      stamp, time.time(), lp, False)
+
+    def start_kg(m, stamp, lp):
+        # second try of a module with errors: same inputs, but the object is written whatever happens
+        o = os.path.join(out, rel(m))
+        for e in EXT + ['.stamp']:
+            if os.path.lexists(o + e):
+                os.remove(o + e)
+        env = dict(os.environ, LEAN_PATH=':'.join([out] + DEPS),
+                   LEAN_NUM_THREADS=str(a.threads), LEAN_ABORT_ON_PANIC='1')
+        cmd = ['nice', '-n', '19', 'ionice', '-c3', LEAN, '--run', KG, rel(m) + '.lean', o + '.olean'] \
+            + [x[2:] for x in options(m) if x.startswith('-D')]
+        running[m] = (subprocess.Popen(cmd, cwd=src, env=env, stdout=open(lp + '.kg', 'w'), stderr=subprocess.STDOUT),
+                      stamp, time.time(), lp, True)
 
     def memfree():
         for l in open('/proc/meminfo'):
@@ -270,11 +296,28 @@ def main():
             _, _, m = heapq.heappop(ready)
             if m not in state:
                 start(m)
-        for m, (p, stamp, ts, lp) in list(running.items()):
+        for m, (p, stamp, ts, lp, is_kg) in list(running.items()):
             rc = p.poll()
             if rc is None:
                 continue
             del running[m]
+            if is_kg:
+                secs = round(time.time() - ts, 1)
+                if rc in (0, 1) and os.path.exists(os.path.join(out, rel(m) + '.olean')):
+                    rec = record(m, stamp, out, secs)
+                    rec['bad'] = True
+                    with open(stampfile(out, m), 'w') as f:
+                        json.dump(rec, f)
+                    kept[m] = stamp
+                    newfiles.extend(rel(m) + e for e in EXT + ['.stamp'] if os.path.exists(os.path.join(out, rel(m) + e)))
+                    log(f'KEPT {m} {secs}')
+                    print(f'FAIL {m} (log {lp}); object written anyway', flush=True)
+                    finish(m, True, rec)
+                else:
+                    log(f'FAIL {m} {secs} rc={rc} (no object even with kg)')
+                    print(f'FAIL {m} (log {lp}); no object', flush=True)
+                    finish(m, False)
+                continue
             if rc == 99 and a.idle:      # the shared lock was busy: other workers go first
                 time.sleep(20)
                 start(m)
@@ -291,6 +334,9 @@ def main():
                     os.remove(lp)
                 log(f'ok {m} {secs}')
                 finish(m, True, rec)
+            elif a.keep_going:
+                log(f'FAIL {m} {secs} rc={rc}, trying kg')
+                start_kg(m, stamp, lp)
             else:
                 log(f'FAIL {m} {secs} rc={rc}')
                 print(f'FAIL {m} (log {lp})', flush=True)
@@ -307,22 +353,27 @@ def main():
     failed = sorted(m for m, s in state.items() if s == 'failed')
     blocked = sum(1 for s in state.values() if s == 'blocked')
     done = sum(1 for s in state.values() if s == 'ok')
+    done -= len(kept)
     msg = (f'modules {len(deps)}  ok {done}  compiled {built}  reused {reused}  failed {len(failed)}  '
-           f'blocked {blocked}  {round(time.time() - t0)}s')
+           f'with errors but object kept {len(kept)}  blocked {blocked}  {round(time.time() - t0)}s')
     print(msg); log('DONE ' + msg)
     json.dump({'total': len(deps), 'ok': done, 'built': built, 'reused': reused, 'failed': failed, 'blocked': blocked,
+               'kept': sorted(kept),
                'running': [], 'elapsed': round(time.time() - t0), 'time': time.strftime('%F %T'), 'finished': True},
               open(os.path.join(out, 'status.json'), 'w'))
     if a.manifest:
         want_roots = set(roots)
         json.dump({'records': {m: info[m] for m in deps if state.get(m) == 'ok' and (m in want_roots or m in tried)},
                    'failed': {m: tried.get(m, '') for m in failed},
+                   'kept': {m: {'stamp': st, 'behind': bool(info[m].get('taint'))} for m, st in sorted(kept.items())},
                    'compiled': compiled, 'files': newfiles, 'wall': round(time.time() - t0),
                    'secs': round(sum(info[m]['secs'] for m in compiled), 1)},
                   open(a.manifest, 'w'))
     for m in failed[:40]:
         print('FAILED', m)
-    sys.exit(1 if failed else 0)
+    for m in sorted(kept)[:40]:
+        print('FAILED (object kept)', m)
+    sys.exit(1 if failed or kept else 0)
 
 
 if __name__ == '__main__':
