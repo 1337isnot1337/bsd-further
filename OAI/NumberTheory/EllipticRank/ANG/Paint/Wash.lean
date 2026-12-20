@@ -145,7 +145,7 @@ end Wash
 open LEX
 
 lemma tint_lit [WAPI] {E : Studio ι} [IsGalois ℚ E.K]
-    {T : SKU E.K A} {c : E.lex.Chart} {f : E.Ω → α} {g : E.Ω → β} {d : DeskTheory.Proof.Station E.C α}
+    {T : SKU E.K A} {c : E.lex.Chart} {f : E.Ω → α} {g : E.Ω → β} {d : DeskTheory.Proof.XStation E.C α}
     (h : c.Tints f g d)
     (x : α → A → ℤ) (s : β → A → ℤ)
     (j : Wash E.a k T r c.gallery (x ∘ f ∘ c.emb) (s ∘ g ∘ c.emb)) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Knowledge
@@ -72,7 +73,7 @@ lemma Discount.of_ctx (τ : E.Trace)
   simp only [Test.add_dil, Test.add_pull]
   exact g _ _
 
-attribute [local instance] Kit.flow_laws
+attribute [local instance] XKit.flow_laws
 
 lemma May.cap (τ : E.Trace) {F : Type} {f : E.Ω → F}
     (h : ∀ᶠ c : E.Chart in E.charts, c.e f ≤ x)

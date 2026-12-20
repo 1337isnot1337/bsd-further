@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Splice
@@ -53,7 +54,7 @@ lemma fits.mod_eq {α : Type} {x : α → ℤ} {w} (h : fits x w)
 
 lemma fits.rangeLog {α : Type} [Finite α] [Nonempty α]
     {x : α → ℤ} {H : ℝ} (h : fits x (m/H^2)) (hh : 0 < H) (y : α → ZMod m) :
-    Config.rangeLog (x - onPaper y) ≤ Real.log m + 2/H^2 := by
+    XCfg.rangeLog (x - onPaper y) ≤ Real.log m + 2/H^2 := by
   let r := ⌊(m:ℝ)/H^2⌋
   have rp : 0 ≤ r := Int.floor_nonneg.mpr (by positivity)
   have mp : 0 < (m:ℝ) := by exact_mod_cast Nat.pos_of_neZero m
@@ -105,8 +106,8 @@ private lemma see {c : E.lex.Chart} (hh : 2 ≤ H) (j : fits x (m/H^2))
     (tl : Hue E.a (gallery c) s.l (s.L (modSignal m x) ∘ c.emb))
     (tr : Hue E.a (gallery c) s.r (s.R (modSignal m x) ∘ c.emb)) :
     ∃ z : ℝ, 0 ≤ z ∧
-      (gallery c).reel.price .cold (send 1 (s.spill m x ∘ c.emb) +
-        send z (modSignal m (s.spill m x ∘ c.emb))) ≤
+      (gallery c).reel.price .cold (sendX 1 (s.spill m x ∘ c.emb) +
+        sendX z (modSignal m (s.spill m x ∘ c.emb))) ≤
         spillage (Real.log m) H + z * (k.mass * Real.log m) := by
   let l := s.L (modSignal m x) ∘ c.emb
   let r := s.R (modSignal m x) ∘ c.emb
@@ -152,7 +153,7 @@ lemma spill_fee {τ : E.lex.Trace} {X : Exact E.Ω}
     unfold L R
     rw [← p,← a]
     rfl
-  rw [eq,Kit.Q_cold,map_add,manifest_exact,manifest_exact]
+  rw [eq,XKit.Q_cold,map_add,manifest_exactX,manifest_exactX]
   exact k.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left (s.budget E m) hz))
 
 end Split

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Env
@@ -39,8 +40,8 @@ def emb (c : E.Chart) (x : c.ctx.Ω) : E.Ω :=
 end Chart
 
 /-- Station entropy and height, in our units. -/
-def rate (E : Env) {α} (d : Station E.C α) : ℝ := d.reel.e * (E.D / E.Z)
-def ht (E : Env) {α} (d : Station E.C α) : ℝ := d.ready.ht / E.Z
+def rate (E : Env) {α} (d : XStation E.C α) : ℝ := d.reel.e * (E.D / E.Z)
+def ht (E : Env) {α} (d : XStation E.C α) : ℝ := d.ready.ht / E.Z
 
 def Root.e (r : E.Root) := E.rate r.st
 def Root.ht (r : E.Root) := E.ht r.st

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Enlarge
@@ -19,7 +20,7 @@ namespace Env
 variable {E : Env}
 
 /-- Physical deployment of an arbitrary ordinary price context. -/
-abbrev Roster (E : Env) (c : Ctx E.flow) := E.Batch (Kit.item c)
+abbrev Roster (E : Env) (c : Ctx E.flow) := E.Batch (XKit.item c)
 
 namespace Roster
 
@@ -70,41 +71,41 @@ lemma vec_surjective : Function.Surjective x.vec :=
   Function.Surjective.of_comp (by rw [x.vec_emb]; exact x.symEq.surjective)
 
 abbrev backing (i) :
-    (Kit.item x.chart.ctx (x.idx i)).Ω ≃ (Kit.item c i).Ω := (E.code _).back
+    (XKit.item x.chart.ctx (x.idx i)).Ω ≃ (XKit.item c i).Ω := (E.code _).back
 
-def labEq : Kit.labels x.chart.ctx ≃ Kit.labels c :=
-  (Equiv.piCongrLeft (fun p => (Kit.item x.chart.ctx p).Ω) x.idx).symm.trans
+def labEq : XKit.labels x.chart.ctx ≃ XKit.labels c :=
+  (Equiv.piCongrLeft (fun p => (XKit.item x.chart.ctx p).Ω) x.idx).symm.trans
     (Equiv.piCongrRight x.backing)
 
-open Config
+open XCfg
 
 /-- Reindexing proof à la DeskTheory.Symmetry, with seat isos. -/
 lemma iso (s) :
-    (Kit.rig x.chart.ctx s).Iso (Kit.rig c (s ∘ x.idx)) x.symEq x.labEq where
+    (XKit.rig x.chart.ctx s).Iso (XKit.rig c (s ∘ x.idx)) x.symEq x.labEq where
   port := by
     funext r
     apply c.symbols.injective
     funext i
-    change c.sym i (x.symEq _) = c.sym i ((Kit.rig _ _).port _)
-    rw [symEq_sym,Kit.rig_sym,Kit.rig_sym]
+    change c.sym i (x.symEq _) = c.sym i ((XKit.rig _ _).port _)
+    rw [symEq_sym,XKit.rig_sym,XKit.rig_sym]
     exact (x.seat i).iso.comm _
 
   shot κ := by
-    rw [Kit.rig_shot,Kit.rig_shot,map_sum]
+    rw [XKit.rig_shot,XKit.rig_shot,map_sum]
     symm
     apply Fintype.sum_equiv x.idx
     intro i
-    have q : (Kit.item x.chart.ctx (x.idx i)).reel.Iso
-        (Kit.item c i).reel (x.seat i).read (x.backing i) := (x.seat i).iso
-    rw [q.shot, ← Shot.pull_shift, Shot.pull_pull, Shot.pull_pull]
+    have q : (XKit.item x.chart.ctx (x.idx i)).reel.Iso
+        (XKit.item c i).reel (x.seat i).read (x.backing i) := (x.seat i).iso
+    rw [q.shot, ← XShot.pull_shift, XShot.pull_pull, XShot.pull_pull]
     rfl
 
 lemma atQ (v : E.Mode) (s : E.Spot → ℝ) (T : Test (E.port v) c.Ω) :
     x.chart.atQ v s (T.pull x.vec) =
       c.Q v (fun i => E.D * s (x.idx i).val) (T.dil E.D) / E.Z := by
-  rw [Chart.atQ,Test.pull_dil,Test.pull_pull,vec_emb,Kit.Q_eq,Kit.Q_eq]
+  rw [Chart.atQ,Test.pull_dil,Test.pull_pull,vec_emb,XKit.Q_eq,XKit.Q_eq]
   refine congrArg (· / E.Z) ?_
-  exact Lab.pay_iso _ (x.iso _) (Kit.rig_run c _) _
+  exact XLab.pay_iso _ (x.iso _) (XKit.rig_run c _) _
 
 lemma chart_q (v : E.Mode) (u : ℝ) (T : Test (E.port v) c.Ω) :
     x.chart.q v u (T.pull x.vec) =
@@ -129,7 +130,7 @@ lemma feed_le_reveals (t : E.Spot → ℝ) (s : c.I → ℝ)
 
 lemma feed_value (t : E.Spot → ℝ) :
     ∑ p ∈ x.chart, t p * p.e =
-      ∑ i, t (x.idx i).val * E.rate (Kit.item c i) := by
+      ∑ i, t (x.idx i).val * E.rate (XKit.item c i) := by
   rw [← Finset.sum_attach]
   symm
   refine Fintype.sum_equiv x.idx _ _ fun i => ?_
@@ -172,7 +173,7 @@ open Trace
 lemma start_raw (v : E.Mode) (s) {T : Test (E.port v) c.Ω} (h : c.reveals s ≤ T) :
     (start x.roots).Valid v (T.pull x.vec) ∧
     (start x.roots).q v (T.pull x.vec) =
-      c.Q v (fun i => E.D * s i) (T.dil E.D) / E.Z + ∑ i, s i * E.rate (Kit.item c i) := by
+      c.Q v (fun i => E.D * s i) (T.dil E.D) / E.Z + ∑ i, s i * E.rate (XKit.item c i) := by
   obtain ⟨t,e⟩ := x.exists_feed s
   obtain ⟨V,q⟩ := start_feed (Scoped.pull x.uses_vec T) t
     ((x.feed_le_reveals t s e).trans (Test.pull_mono h x.vec))
@@ -180,11 +181,11 @@ lemma start_raw (v : E.Mode) (s) {T : Test (E.port v) c.Ω} (h : c.reveals s ≤
   rw [x.atQ,x.feed_value]
   simp only [e]
 
-attribute [local instance] Kit.flow_laws
+attribute [local instance] XKit.flow_laws
 
 lemma start_price (v : E.Mode) (s) (T : Test (E.port v) c.Ω) :
     (start x.roots).q v ((c.reveals s + T).pull x.vec) =
-      c.Q v (fun i => E.D * s i) (T.dil E.D) / E.Z + ∑ i, s i * E.rate (Kit.item c i) := by
+      c.Q v (fun i => E.D * s i) (T.dil E.D) / E.Z + ∑ i, s i * E.rate (XKit.item c i) := by
   rw [(x.start_raw v s Test.fst_le).2, Test.add_dil,
     show (c.reveals (P := E.port v) s).dil E.D = c.reveals (fun i => E.D * s i) by
       simp [Flow.Ctx.reveals],
@@ -214,7 +215,7 @@ lemma H_start {F : Type} (f : c.Ω → F) :
     (start x.roots).H (tap x.vec) (f ∘ x.vec) = c.ent f * (E.D / E.Z) := by
   refine (x.starts_zero none (.exact 1 f)).trans ?_
   have e : c.Q none 0 ((Test.exact 1 f).dil E.D) = E.D * c.ent f := by
-    simpa only [smul_zero,Test.dil,Flow.Ctx.ent] using Kit.cold_scale c 0 (.exact 1 f) E.D_pos.le
+    simpa only [smul_zero,Test.dil,Flow.Ctx.ent] using XKit.cold_scale c 0 (.exact 1 f) E.D_pos.le
   rw [e]; ring
 
 end Roster

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Ink
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Competition
@@ -53,7 +54,7 @@ variable (h : Hinge p.x)
 
 lemma fog_nn (t : Theater) (r) : 0 ≤ t.fog r := (t.mist_nn r).trans (t.mist_le r)
 
-variable [WAPI] [PrismAPI] (est : Estate t.kit)
+variable [WAPI] [PrismAPI] (est : XEstate t.kit)
 include est
 
 /-- Shade the pair: the row schedule has room for translator

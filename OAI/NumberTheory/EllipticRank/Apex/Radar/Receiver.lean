@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.High
-public import OAI.NumberTheory.RankCircuits.Spectrum.Arena
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
 
 @[expose] public section
 set_option autoImplicit false
@@ -13,17 +14,17 @@ open OAI.NumberTheory.RankCircuits Spectrum Set
 
 variable {S : Scene} {F : Frame S}
 variable {K α : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p}
-variable {H : Config.Costs S K}
+variable {H : XCfg.Costs S K}
 variable [Finite α] [Nonempty α]
 
 /-- A model realizes arena norms on words with leaves available at zero. -/
-def Accepts (R : Arena H v) (c : Config S K α) (ts)
+def Accepts (R : XArena H v) (c : XCfg S K α) (ts)
     {M : Model.{1} S (Cp p)} (x : M.Symbol α) :=
   ∀ (w : Word S (Cp p) α), w.All (c.Holds (S.core 0)) →
     ‖x.eval w‖ = R.N c ts 0 w
 
 /-- Joint model via a signal carrying all available information. -/
-lemma receiver (R : Arena H v) {c : Config S K α} {ts : Multiset (ATest S (Cp p) α)} (hc : Valid c ts) :
+lemma receiver (R : XArena H v) {c : XCfg S K α} {ts : Multiset (ATest S (Cp p) α)} (hc : XValid c ts) :
     ∃ M, ∃ x : Model.Symbol M α, Accepts R c ts x := by
   let s (a b : α) := ∀ r ∈ c.records, r.site = S.core 0 → r.eqv.r a b
   let t : Setoid α := ⟨s, fun _ r _ _ => r.eqv.refl' _,
@@ -53,7 +54,7 @@ omit [Finite α] [Nonempty α] in
 lemma High.value (x : M.Symbol α) {z : α → Cp p} (h : ∀ i, High d (z i)) :
     High d (x.val z) := x.bound _ (Real.exp_pos _).le h
 
-variable {R : Arena H v} {c : Config S K α} {ts : Multiset (ATest S (Cp p) α)}
+variable {R : XArena H v} {c : XCfg S K α} {ts : Multiset (ATest S (Cp p) α)}
 
 lemma Accepts.cut (h : Accepts R c ts x) {w} (hw : Word.All (c.Holds (S.core 0)) w)
     {U : Set F.M} (u : IsCell U) :
@@ -62,7 +63,7 @@ lemma Accepts.cut (h : Accepts R c ts x) {w} (hw : Word.All (c.Holds (S.core 0))
 
 open scoped RealInnerProductSpace
 
-lemma Accepts.wall (h : Accepts R c ts x) (hc : Valid c ts)
+lemma Accepts.wall (h : Accepts R c ts x) (hc : XValid c ts)
     {z : α → Cp p} (unit : ∀ i, ‖z i‖ ≤ 1)
     (held : c.Holds (S.core 0) z) (a : F.M) (held' : c.Holds (F.site a) z)
     {U : Set F.M} (u : IsCell U) (b : ∀ t ∈ U, d ≤ ⟪a,t⟫) :

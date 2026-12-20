@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Chorus.Tests
 
@@ -75,7 +76,7 @@ lemma Ready.free (r : Ready f t) (T : Theater S v α) (e : Hydro T.E) :
     rw [used_add,footprint]
     exact not_or.mpr ⟨r.fresh s,fun ⟨_,h,d⟩ => hs (r.inj d ▸ h)⟩
 
-variable {c} {W : World S v α}
+variable {c} {W : XWorld S v α}
 
 omit [Finite α] [Nonempty α] in
 lemma starter_le (s : F.Slot) : c.starter (α := α) f s ≤ c.ignite f :=
@@ -85,7 +86,7 @@ lemma passes (h : c.ignite f ≤ W.tape) (s : F.Slot) (p : Line C.M)
     (m : ∀ n, p n ∈ (c.book n s).pairs) :
     W.Tap (spawn f s) (plot C p) := by
   have e : W.Exposes (f s) 0 (design C (fun n => c.cut n s)) :=
-    World.exposes_mem (Multiset.mem_of_le ((starter_le s).trans h)
+    XWorld.exposes_mem (Multiset.mem_of_le ((starter_le s).trans h)
       (Multiset.mem_singleton_self _))
   exact (e.row_line (.of_forall fun n => ⟨_,m n,fits_refl _⟩)).neg
 
@@ -129,7 +130,7 @@ lemma sw_high (h : c.ignite f ≤ u.1) (s) : High 0 (T.sw f s u) :=
 /-- Supported on slot window. -/
 lemma sw_cut (h : c.ignite f ≤ u.1) (s) :
     (T.showAt u).e 0 C (D s) (T.sw f s u) = T.sw f s u :=
-  (World.e_fixed (c.path s).cell).mpr
+  (XWorld.e_fixed (c.path s).cell).mpr
     ((Cage.keeps (W := T.showAt u) h s).band (c.path s) (Cage.pass h s).eval)
 
 lemma Rehearsal.play_sw {R : T.Rehearsal} (h : c.ignite f ≤ R.first.tape)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Raw
@@ -76,7 +77,7 @@ lemma union_atQ (v : E.Mode) (s)
   unfold atQ
   rw [← (join g).reindex, starts_join g (fun p => E.D * s p),
     Test.add_dil, Test.add_pull, Test.add_pull, pull_join_fst g (Scoped.dil_iff.mpr h),
-    pull_join_snd g (Scoped.dil_iff.mpr j), Kit.prod_add, add_div]
+    pull_join_snd g (Scoped.dil_iff.mpr j), XKit.prod_add, add_div]
 
 lemma union_q (v : E.Mode) (u)
     {X Y : Test (E.port v) E.Ω} (h : Scoped c X) (j : Scoped d Y) :

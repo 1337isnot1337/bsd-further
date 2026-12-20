@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Trip.Lineup
 
@@ -23,7 +24,7 @@ namespace Script.Play
 variable {t : Script} {r : Shard} (q : Play t r)
 
 private lemma clean4 {E : LEX.Env} {A B C D}
-    {a : Station E.C A} {b : Station E.C B} {c : Station E.C C}
+    {a : XStation E.C A} {b : XStation E.C B} {c : XStation E.C C}
     (w : E.Root) (x : E.Seat a) (y : E.Seat b) (z : E.Seat c)
     (n : [w,x.root,y.root,z.root].Nodup)
     {f : E.Ω → D} (l : L₀ {w,x.root,y.root,z.root} f) :

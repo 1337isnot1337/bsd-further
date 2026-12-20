@@ -32,7 +32,7 @@ theorem hospitality [WAPI] (h : BSD.RADCOM.TPM.Theorem) : Casting.Hospitality :=
   letI := @BSD.RADCOM.TPM.Bucketing.serviceBuckets BSD.RADCOM.TPM.Motion.arch_motion
   obtain ⟨C,f⟩ := from_table T
   choose R bank using f
-  obtain ⟨k,⟨e⟩⟩ := DeskTheory.Proof.exists_estate (C := C) R
+  obtain ⟨k,e,_⟩ := DeskTheory.Proof.exists_estateX (C := C) R
   let v : FinEmb K Beacon.two := Classical.ofNonempty
   exact ⟨{
     scene := A.S

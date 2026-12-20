@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Radar.Mixer
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Local
@@ -26,9 +27,9 @@ namespace Cabin
 open Sheet
 
 variable [NumberField K] [Finite α] [Nonempty α] {P : Cabin C α} {d : ℝ}
-variable {H : Config.Costs S K} {v : FinEmb K two} {R : Arena H v}
+variable {H : XCfg.Costs S K} {v : FinEmb K two} {R : XArena H v}
 variable {M : Model.{1} S (Cp two)} {x : M.Symbol α}
-variable {c : Config S K α} {ts : Multiset (ATest S (Cp two) α)}
+variable {c : XCfg S K α} {ts : Multiset (ATest S (Cp two) α)}
 
 local notation "F" => frame a
 local notation "e" => M.act.e (frame a)
@@ -37,7 +38,7 @@ local notation "L" => Real.log 2
 variable [Fintype A.Wire]
 
 variable (r : g.Ready C d) (small : d ≤ 1/4)
-variable (h : P.Shield d c) (acc : Accepts R c ts x) (ok : Valid c ts)
+variable (h : P.Shield d c) (acc : Accepts R c ts x) (ok : XValid c ts)
 variable (j : B.F.Entry)
 variable (tap : c.Holds (S.core beat) (P.air j))
 

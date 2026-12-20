@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Lesson.Pair
 
@@ -90,7 +91,7 @@ lemma H₀_right_sub (h : τ.Good A) (d : Disjoint τ.roots t)
     Hw τ A t f = H₀ s f :=
   (H₀_right h d (L₀_sub e l)).trans (H₀_subset e l)
 
-variable {I : Type} {X : I → Type} {x : ∀ i, Station E.C (X i)} (w : E.Batch x)
+variable {I : Type} {X : I → Type} {x : ∀ i, XStation E.C (X i)} (w : E.Batch x)
 
 lemma H₀_batch [Finite I] (l : L₀ w.roots f) :
     H₀ w.roots f = (start w.roots).H (tap w.sym) f :=
@@ -114,7 +115,7 @@ lemma H₀_batch_rate [Fintype I] :
   · rw [← w.sum_rate]
     simpa using price_roots w.roots 1 none
 
-variable {y : Station E.C G} (z : E.Seat y)
+variable {y : XStation E.C G} (z : E.Seat y)
 
 lemma L₀_mem (m : z.root ∈ s) : L₀ s z.sym :=
   L₀_iff.mpr (z.support m)

@@ -1,10 +1,53 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Behind
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Budget
+public import OAI.NumberTheory.RankCircuits.DeskTheory.API
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Clock Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K : Type} [Field K] [NumberField K]
+variable {Ω Ω' α β : Type}
+
+/-- Weighted sum of hot-cold discrepancies over archimedean places and
+the indicated finite places. -/
+def flux (P : Flavor K → ℝ) (s : Finset (FinPlace K)) :=
+  wt K * ((∑ σ, (P (.arch σ) - P .cold)) + ∑ v ∈ s, (P (.fin v) - P .cold))
+
+lemma weight_nonneg : 0 ≤ wt K := by unfold wt; positivity
+
+lemma flux_add (P Q : Flavor K → ℝ) (s : Finset (FinPlace K)) :
+    flux (P+Q) s = flux P s + flux Q s := by
+  simp only [flux, Pi.add_apply, add_sub_add_comm, Finset.sum_add_distrib]
+  ring
+
+lemma flux_sub_const (P : Flavor K → ℝ) (b : ℝ) (s : Finset (FinPlace K)) :
+    flux (fun v => P v - b) s = flux P s := by simp [flux]
+
+lemma tendsto_flux {I : Type*} {l : Filter I} {P : I → Flavor K → ℝ} {Q : Flavor K → ℝ}
+    (h : ∀ v, Tendsto (fun i => P i v) l (𝓝 (Q v))) (s : Finset (FinPlace K)) :
+    Tendsto (fun i => flux (P i) s) l (𝓝 (flux Q s)) := by
+  unfold flux
+  exact tendsto_const_nhds.mul
+    ((tendsto_finsetSum _ fun _ _ => (h _).sub (h _)).add
+      (tendsto_finsetSum _ fun _ _ => (h _).sub (h _)))
+
+namespace Reel
+
+lemma flux_mono {P Q : Flavor K → ℝ}
+    (h : ∀ v, P v - P .cold ≤ Q v - Q .cold) (s) : flux P s ≤ flux Q s :=
+  mul_le_mul_of_nonneg_left (add_le_add (Finset.sum_le_sum fun _ _ => h _)
+    (Finset.sum_le_sum fun _ _ => h _)) weight_nonneg
+
+end Reel
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Chase -/
 

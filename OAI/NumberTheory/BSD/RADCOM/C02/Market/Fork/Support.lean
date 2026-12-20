@@ -1,10 +1,37 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Family
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Factory
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Clock Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K : Type} [Field K] [NumberField K]
+variable {Ω Ω' α β : Type}
+
+namespace Reel
+
+variable {A : Type} {n : ℕ}
+
+abbrev batch (n : ℕ) (f : α → A) (a : Fin n → α) (i : Fin n) := f (a i)
+abbrev senders (n : ℕ) (f : α → A) : (Fin n → α) × β → Fin n → A :=
+  batch n f ∘ Prod.fst
+
+variable {f : α → A}
+
+lemma batch_onto (hf : Function.Surjective f) : Function.Surjective (batch n f) := by
+  intro a
+  choose u hu using fun i => hf (a i)
+  exact ⟨u,funext hu⟩
+
+end Reel
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Factory -/
 

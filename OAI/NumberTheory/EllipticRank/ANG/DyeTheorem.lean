@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Dye
@@ -49,7 +50,7 @@ private lemma numbers (d : Dial) (A : Type) (card : (Nat.card A : ℝ) ≤ d.eps
 
 variable [WAPI] [PrismAPI] {d : Dial} {E : Studio (Housing.Axis d.d)} [IsGalois ℚ E.K]
 
-theorem dye (est : Estate E.kit) : Dye d E := by
+theorem dye (est : XEstate E.kit) : Dye d E := by
   intro A _ T trim side τ X k l z x y g live live' c a box grazes card sn width m _
   have eps := d.eps_pos
   obtain ⟨H,hh,hs,ne,growth,fee⟩ := numbers d A card

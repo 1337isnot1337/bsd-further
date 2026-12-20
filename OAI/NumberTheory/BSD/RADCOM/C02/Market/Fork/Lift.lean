@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Grading
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Translator
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Watch
+public import OAI.NumberTheory.RankCircuits.DeskTheory.Vanish
 
 @[expose] public section
 noncomputable section
@@ -244,6 +245,9 @@ variable {Ω Ω' α β : Type}
 open Spectrum
 
 variable {v : FinPlace K}
+
+lemma Clock.eventually_now (t : ℝ) : ∀ᶠ s in horizon, t ≤ s.now :=
+  (eventually_ge (cons t 0)).mono fun _ h => h 0
 
 namespace XReel
 

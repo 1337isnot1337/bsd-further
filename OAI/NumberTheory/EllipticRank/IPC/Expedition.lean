@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Machine
@@ -24,7 +25,7 @@ structure Expedition (E : Env) (P : Palette) where
   y : E.Root
   leak : ℝ
   Base : P.C.Slot → Type
-  raw (s : P.C.Slot) : Station E.C (Base s)
+  raw (s : P.C.Slot) : XStation E.C (Base s)
   issue (s) (x : E.Seat (raw s)) : E.Ω → P.C.Sym s
 
 namespace Expedition

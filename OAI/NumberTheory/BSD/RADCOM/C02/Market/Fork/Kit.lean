@@ -1,11 +1,33 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Mount
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Support
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Clock Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K : Type} [Field K] [NumberField K]
+variable {Ω Ω' α β : Type}
+
+lemma rangeLog_comp (f : α → β) {g : Ω → α} (hg : Function.Surjective g) :
+    rangeLog (f ∘ g) = rangeLog f := by
+  unfold rangeLog
+  rw [Set.range_comp,hg.range_eq,Set.image_univ]
+
+@[reducible] def flavor : Option (FinPlace K) → Flavor K
+  | none => .cold
+  | some v => .fin v
+
+omit [NumberField K] in
+lemma flavor_na (v : Option (FinPlace K)) : (flavor v).NA := by cases v <;> constructor
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Fresh -/
 
