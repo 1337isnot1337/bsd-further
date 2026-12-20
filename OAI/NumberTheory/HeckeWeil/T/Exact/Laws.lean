@@ -15,10 +15,7 @@ import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PhaseBOutput
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorConstruction
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorMeso
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorNumeric
-import OAI.NumberTheory.Transcendence.Tensor.Robust.Final
-import OAI.NumberTheory.Transcendence.Tensor.Tropical.Crossing
 import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Crossing
-import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Kirsz
 
 open OAI.NumberTheory.Transcendence
 open OAI.NumberTheory.Transcendence.Tensor
@@ -27,7 +24,6 @@ public theorem OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Laws.hwAssemb
     OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Laws := by
   have transfer := @Arith.TransferLaws.assemblyStep
   have geometry := @WireGeometry.PriceGeometry.assemblyStep
-  have metric := @WireGeometry.MetricResults.assemblyStep
   have host := @Diagonal.Host.assemblyStep
   have patch := @Diagonal.CrossingImpliesPatch.assemblyStep
   have names := @Diagonal.HasNames.assemblyStep
@@ -41,6 +37,4 @@ public theorem OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Laws.hwAssemb
   have phaseA := @Diagonal.CompressionImpliesPhaseA.assemblyStep sparse meso
   have phaseB := @Diagonal.Recut.assemblyStep
   have cross := @Diagonal.NoCrossing.assemblyStep host patch compress phaseA phaseB
-  have obstruct := @Tropical.assemblyStepBlock geometry metric cross
-  have robust := @RobustPrice.assemblyStep obstruct
-  exact @OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.of_estimates transfer robust geometry
+  exact @OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.of_estimates transfer cross geometry
