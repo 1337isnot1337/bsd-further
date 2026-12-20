@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Cube.Spec
+public import Mathlib.Analysis.Normed.Affine.AddTorsor
 
 @[expose] public noncomputable section
 
