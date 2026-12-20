@@ -1,65 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import Mathlib.Data.Finset.Prod
-public import Mathlib.Combinatorics.Hall.Finite
-public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.Data.Fintype.Pi
+public import Mathlib.GroupTheory.Perm.Basic
+import OAI.NumberTheory.EllipticRank.XTR.Lookup.Bisect
 
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Butterfly.Benes
-open Equiv
+open Equiv XTR.Lookup
 open scoped Classical
-
-section
-variable {X : Type}
-
-def toggle (z : X → Bool) : Perm (X × Bool) where
-  toFun x := (x.1,x.2 ^^ z x.1)
-  invFun x := (x.1,x.2 ^^ z x.1)
-  left_inv _ := Prod.ext rfl (by simp)
-  right_inv _ := Prod.ext rfl (by simp)
-
-variable [Fintype X]
-
-theorem pairing (p : Perm (X × Bool)) :
-    ∃ l r : X → Bool, ∀ x, (toggle r (p (toggle l x))).2 = x.2 := by
-  classical
-  let U := (Finset.univ : Finset Bool)
-  let near (x : X) := U.image fun b => (p (x,b)).1
-  have hall (s : Finset X) : s.card ≤ (s.biUnion near).card := by
-    have h : (s ×ˢ U).card ≤ (s.biUnion near ×ˢ U).card := by
-      refine Finset.card_le_card_of_injOn p ?_ p.injective.injOn
-      rintro ⟨x,b⟩ hb
-      obtain ⟨hx,_⟩ := Finset.mem_product.mp hb
-      exact Finset.mem_product.mpr ⟨Finset.mem_biUnion.mpr ⟨x,hx,
-        Finset.mem_image.mpr ⟨b,Finset.mem_univ _,rfl⟩⟩, Finset.mem_univ _⟩
-    simp [U] at h
-    omega
-  obtain ⟨f,i,t⟩ := (Finset.all_card_le_biUnion_card_iff_existsInjective' near).mp hall
-  let g := Equiv.ofBijective f (Finite.injective_iff_bijective.mp i)
-  choose l _ m using fun x => Finset.mem_image.mp (t x)
-  let out x := p (x,l x)
-  have fst (x) : (out x).1 = g x := m x
-  let r (y) := (out (g.symm y)).2
-  let core := (toggle l).trans (p.trans (toggle r))
-  have first (x) : core (x,false) = (g x,false) := by
-    change toggle r (p (x,false ^^ l x)) = _
-    rw [Bool.false_xor]
-    change ((out x).1,(out x).2 ^^ r (out x).1) = _
-    simp [r,fst]
-  refine ⟨l,r,?_⟩
-  change ∀ x, (core x).2 = x.2
-  rintro ⟨x,_|_⟩
-  · rw [first]
-  cases h : (core (x,true)).2 with
-  | true => rfl
-  | false =>
-    let y := (core (x,true)).1
-    have : (x,true) = (g.symm y,false) := core.injective (by
-      rw [first,apply_symm_apply]; exact Prod.ext rfl h)
-    exact Bool.noConfusion (congrArg Prod.snd this)
-end
 
 abbrev Box (n : ℕ) := Fin n → Bool
 
@@ -87,19 +36,23 @@ def Tail (k : ℕ) (p : Perm (Box n)) : Prop := ∀ x i, k ≤ i.val → p x i =
 theorem peel (k : Fin n) (p : Perm (Box n)) (h : Tail (k.val+1) p) :
     ∃ l r, Layer l ∧ Layer r ∧ Tail k.val (r*p*l) := by
   let X := {j // j ≠ k} → Bool
-  let e : Box n ≃ X × Bool := (funSplitAt k Bool).trans (prodComm ..)
-  let back (z : X → Bool) : Perm (Box n) := e.symm.permCongr (toggle z)
-  have work z x : e (back z x) = toggle z (e x) := e.apply_symm_apply _
+  -- Use the same two-colour matching as in the address lookup.
+  let c : Bool ≃ B := Fintype.equivOfCardEq (by simp [B])
+  let e : Box n ≃ X × B :=
+    (funSplitAt k Bool).trans ((prodComm ..).trans ((Equiv.refl X).prodCongr c))
+  let back (z : X → B) : Perm (Box n) := e.symm.permCongr (Bisect.toggle z)
+  have work z x : e (back z x) = Bisect.toggle z (e x) := e.apply_symm_apply _
   have agree z x j (a : j ≠ k) : back z x j = x j :=
     congrFun (congrArg Prod.fst (work z x)) ⟨j,a⟩
-  obtain ⟨l,r,b⟩ := pairing (e.permCongr p)
+  obtain ⟨l,r,b⟩ := Bisect.pairing (e.permCongr p)
   refine ⟨back l,back r,of_agree _ _ (agree l),of_agree _ _ (agree r), fun x i hi => ?_⟩
   change back r (p (back l x)) i = x i
   by_cases a : i = k
   · subst i
-    change (e (back r _)).2 = (e x).2
+    apply c.injective
+    change (e (back r (p (back l x)))).2 = (e x).2
     rw [work]
-    exact b _
+    exact b (e x)
   · rw [agree _ _ _ a,h _ _ (by omega),agree _ _ _ a]
 
 theorem Layer.inv {p : Perm (Box n)} (a : Layer p) : Layer p⁻¹ := by
