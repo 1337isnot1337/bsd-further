@@ -67,6 +67,8 @@ The first local commit contains that source unchanged. The pinned environment us
 | Shared balance bounds by EpsilonPhoenix, 803a3b98 | 14,029 | 1,927,146 | 73,731,181 | 161,822 (7.75%) |
 | Parallelograms, Laurent series and bucket permutations, d0f412b8 | 14,029 | 1,926,206 | 73,692,157 | 162,762 (7.79%) |
 | Direct public imports, 132dcc3e | 14,018 | 1,926,192 | 73,692,665 | 162,776 (7.79%) |
+| GHZ heights from the split identity, 06b7a334 | 14,016 | 1,925,912 | 73,682,598 | 163,056 (7.81%) |
+| Mellin transforms in weights one and two, 0d2989c2 | 14,016 | 1,925,837 | 73,680,086 | 163,131 (7.81%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -151,6 +153,8 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * EpsilonPhoenix shared the extension argument for generators in [PR #19](https://github.com/1337isnot1337/bsd-further/pull/19) and the two balance proofs in [PR #20](https://github.com/1337isnot1337/bsd-further/pull/20). The contributor reported builds of both extension proofs and their direct callers, then 14 modules for the balance change.
 * Lean checked Rigidity, both revised Laurent series modules, TaylorSeries and Partition. The parallelogram proof tests derivatives of the norm on the two diagonals. The Laurent series proof uses Mathlib’s criterion for a Hahn series to be a unit. Numbering the elements of each bucket lets permutations act on the bucket labels alone.
 * Eleven modules contained only public imports and comments. We expanded the imports in place and compared all 20 callers against that expansion. This saved 14 lines and added 508 bytes, including the source notices. No proof bodies changed.
+* The split identity gives the height of a GHZ tensor directly. Nonnegativity follows from the width and the cost constant, so the intermediate rate comparison is gone. A clean Lake build of Parity.Sublinear and Score.Direct passed. In a separate local build, Price.fold, Price.sc_direct and ExactPrice.height_ghz used only the three permitted axioms.
+* Cadence and Embers now share the Mellin transform calculation for a Fourier expansion. Mathlib supplies differentiability of the completed L-function in both weights. Lean checked the two modules in sequence.
 
 ## Reproduction
 
