@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
@@ -337,12 +338,5 @@ lemma extend_field (p : Price K S) :
     · rw [Price.d_pull, extended_d σ _ _ hv, Price.d_pull]
       exact congrArg₂ p.d (eq ha) (eq hb))
   exact ⟨q,fun x => hq x.finite_supp.toFinset x (by simp)⟩
-
-/-- Transfer complex wire rigidity back to the arithmetic field. -/
-lemma wirelaws [WireGeometry.PriceGeometry] (f : K →+* ℂ) (p : Price K S) :
-    WireGeometry.WireLaws p.d := by
-  obtain ⟨q,hq⟩ := extend_field f p
-  rw [← extended_d f p q hq]
-  exact q.complex_laws
 
 end OAI.NumberTheory.Transcendence.Schanuel.TensorPrice

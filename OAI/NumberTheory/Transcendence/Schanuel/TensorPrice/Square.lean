@@ -200,10 +200,11 @@ public theorem Laws.line [Laws] : ∃ p : Price ℚ (EuclideanSpace ℝ (Fin 1))
   rw [Price.d_pull,g]
   simp [EuclideanSpace.dist_eq]
 
-public theorem of_estimates [PriceGeometry] :
+public theorem of_estimates
+    (laws : ∀ {K S : Type} [Field K], (K →+* ℂ) → ∀ p : Price K S, WireLaws p.d) :
     Laws where
   compare := AsymptoticOrder.of_prices
-  wirelaws := wirelaws
+  wirelaws := laws
   stretch := stretch
   compact := Price.compact
   summation p := p.summation
