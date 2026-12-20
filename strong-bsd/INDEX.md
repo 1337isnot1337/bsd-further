@@ -117,6 +117,11 @@ The first draft of a calculation may use different notation from its review. A l
 - [Sharp coefficient growth for the origin of a Fourier-invariant pencil](notes/incidence-character-pencil-growth.md)
 - [A fixed Fourier table for the simultaneous reflections and its large prime-power coefficients](notes/incidence-character-pencil-saddle.md)
 - [Nonsplit pencil values and a common finite Selmer limit](notes/incidence-character-pencil-nonsplit.md)
+- [Bounded weights on rational directions of every Selmer covering](notes/incidence-character-pencil-weight.md)
+- [A common-squareclass pair and a rank-two comparison with a rank-zero twist](notes/incidence-character-pencil-pair.md)
+- [Logarithmic energy of the split pencil and one height on every Selmer model](notes/incidence-character-pencil-energy.md)
+- [Coherent Selmer classes in the local height integrals](notes/incidence-character-pencil-coherent.md)
+- [Convolving the local singular kernel with the Green function](notes/incidence-character-pencil-heat.md)
 
 ## Plane cubic congruences
 
