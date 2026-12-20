@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Cols
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Wt
@@ -15,8 +16,6 @@ open scoped Classical
 namespace Arr
 variable (f : C.Arr) (ι : Type*) [Finite ι]
 
-theorem cols_on : f.cols ι :ₒ f.src.cols ι ⟶ f.tgt.cols ι := ⟨rfl,rfl⟩
-
 @[simp, wt] theorem src_cols : (f.cols ι).src = f.src.cols ι := rfl
 @[simp, wt] theorem tgt_cols : (f.cols ι).tgt = f.tgt.cols ι := rfl
 
@@ -32,8 +31,6 @@ variable (X Y : C.Ob) (ι κ : Type*) [Finite ι] [Finite κ]
 
 section
 variable (f : C.Arr)
-
-theorem colsMap_on : X.colsMap Y ι f :ₒ X.cols ι ⟶ Y.cols ι := ⟨rfl,rfl⟩
 
 @[simp, wt] theorem src_colsMap : (X.colsMap Y ι f).src = X.cols ι := rfl
 @[simp, wt] theorem tgt_colsMap : (X.colsMap Y ι f).tgt = Y.cols ι := rfl
@@ -62,17 +59,11 @@ end
 
 variable [C.Tensor]
 
-theorem tensorJoin_on : X.tensorJoin Y ι κ :ₒ X.cols ι * Y.cols κ ⟶ (X * Y).cols (ι × κ) := ⟨rfl,rfl⟩
-
 @[simp, wt] theorem src_tensorJoin : (X.tensorJoin Y ι κ).src = X.cols ι * Y.cols κ := rfl
 @[simp, wt] theorem tgt_tensorJoin : (X.tensorJoin Y ι κ).tgt = (X * Y).cols (ι × κ) := rfl
 
-theorem tensorJoinRight_on : X.tensorJoinRight Y ι :ₒ X.cols ι * Y ⟶ (X * Y).cols ι := ⟨rfl,rfl⟩
-
 @[simp, wt] theorem src_tensorJoinRight : (X.tensorJoinRight Y ι).src = X.cols ι * Y := rfl
 @[simp, wt] theorem tgt_tensorJoinRight : (X.tensorJoinRight Y ι).tgt = (X * Y).cols ι := rfl
-
-theorem tensorJoinLeft_on : X.tensorJoinLeft Y κ :ₒ X * Y.cols κ ⟶ (X * Y).cols κ := ⟨rfl,rfl⟩
 
 @[simp, wt] theorem src_tensorJoinLeft : (X.tensorJoinLeft Y κ).src = X * Y.cols κ := rfl
 @[simp, wt] theorem tgt_tensorJoinLeft : (X.tensorJoinLeft Y κ).tgt = (X * Y).cols κ := rfl

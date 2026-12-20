@@ -31,14 +31,6 @@ theorem colsMap_add (p : f.Par g) :
     X.colsMap Y ι (f + g) = X.colsMap Y ι f + X.colsMap Y ι g :=
   (X.colsStack ι).diag_add (Y.colsStack ι) (f := fun _ => f) (g := fun _ => g) (fun _ => p)
 
-theorem colsMap_sub (p : f.Par g) :
-    X.colsMap Y ι (f - g) = X.colsMap Y ι f - X.colsMap Y ι g :=
-  (X.colsStack ι).diag_sub (Y.colsStack ι) (f := fun _ => f) (g := fun _ => g) (fun _ => p)
-
-theorem colsMap_neg (f : C.Arr) :
-    X.colsMap Y ι (-f) = -X.colsMap Y ι f :=
-  (X.colsStack ι).diag_neg (Y.colsStack ι) (fun _ => f)
-
 end
 
 variable (ι : Type*) [Finite ι]
@@ -104,10 +96,6 @@ theorem comap_cols_box (h : f :ₒ X ⟶ Y) (U : ι → C.Cut) :
     (f.cols ι).comap ((Y.colsStack ι).box U) = (X.colsStack ι).box (fun i => f.comap (U i)) := by
   rw [cols_eq ι h]
   exact Stack.comap_diag_box _ _ (f := fun _ => f) (fun _ => h) U
-
-theorem ker_cols (f : C.Arr) :
-    (f.cols ι).ker = (f.src.colsStack ι).box (fun _ => f.ker) :=
-  (f.src.colsStack ι).ker_diag (f.tgt.colsStack ι) (f := fun _ => f) (fun _ => ⟨rfl,rfl⟩)
 
 @[wt] theorem Mono.cols (h : f.Mono) : (f.cols ι).Mono :=
   (f.src.colsStack ι).mono_diag (f.tgt.colsStack ι) (f := fun _ => f)

@@ -71,14 +71,6 @@ theorem opMat_algebraMap :
 theorem opCol_algebraMap (p : ι → K) :
     W.opCol (fun i => algebraMap K W.End (p i)) = W.col p := rfl
 
-theorem sel_col (p : ι → K) :
-    W.sel f ⊚ W.col p = W.col (p ∘ f) :=
-  W.sel_opCol f (fun i => algebraMap K W.End (p i))
-
-theorem row_scatter (p : ι → K) :
-    W.row p ⊚ W.scatter f = W.row (p ∘ f) :=
-  W.opRow_scatter f (fun i => algebraMap K W.End (p i))
-
 theorem sel_mtrx :
     W.sel f ⊚ W.mtrx M = W.mtrx (M.submatrix f _root_.id) :=
   W.sel_opMat f (M.map (algebraMap K W.End))
@@ -86,10 +78,6 @@ theorem sel_mtrx :
 theorem mtrx_scatter :
     W.mtrx M ⊚ W.scatter g = W.mtrx (M.submatrix _root_.id g) :=
   W.opMat_scatter g (M.map (algebraMap K W.End))
-
-theorem mtrx_submatrix :
-    W.mtrx (M.submatrix f g) = W.sel f ⊚ W.mtrx M ⊚ W.scatter g :=
-  W.opMat_submatrix f g (M.map (algebraMap K W.End))
 
 variable (K) [DecidableEq ι]
 
