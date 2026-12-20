@@ -365,10 +365,6 @@ theorem add_prod (x' : Deck F A) (y' : Deck F B) :
   simp only [prod_eq, add_map]
   rw [add_add_add_comm]
 
-theorem nsmul_prod (n : ℕ) :
-    n • (x.prod y) = (n • x).prod (n • y) := by
-  rw [prod_eq, prod_eq, nsmul_map, nsmul_map, smul_add]
-
 theorem sum_prod (s : Finset ι) (x : ι → Deck F A) (y : ι → Deck F B) :
     (∑ i ∈ s, x i).prod (∑ i ∈ s, y i) = ∑ i ∈ s, (x i).prod (y i) := by
   simp only [prod_eq, sum_map, Finset.sum_add_distrib]

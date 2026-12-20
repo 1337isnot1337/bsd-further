@@ -64,19 +64,6 @@ lemma ballA_compact : IsCompact (ballA K r : Set (Multiplicative (B K r))) := by
 lemma ballA_open : IsOpen (ballA K (some p) : Set (Multiplicative (B K (some p)))) := by
   rw [ballA_some]; exact group_open _ int_open
 
-abbrev spotA (K : Type) [Field K] [NumberField K] (r : Row) :
-    Bank (Multiplicative (B K r)) (fun v : Spot K r => Multiplicative v.F) where
-  get v := AddMonoidHom.toMultiplicative v.read.toAddMonoidHom
-  send v := AddMonoidHom.toMultiplicative v.send.toAddMonoidHom
-  std v := v.ballA
-  compact_std := Spot.ballA_compact
-  open_std := by simp
-  get_send v x := v.read_send (toAdd x)
-  get_send_of_ne h x := Spot.read_send_of_ne h (toAdd x)
-  ext := (spotDisplay K r).extA
-  fill := (spotDisplay K r).fillA (by simp)
-  tendsto' := (spotDisplay K r).tendstoA (by simp)
-
 lemma ballA_late : ∀ᶠ r in cofinite, ballA K r =
     AddSubgroup.toSubgroup (int K r).toAddSubgroup :=
   cofinite_row.mpr (Eventually.of_forall fun _ => ballA_some)
@@ -90,18 +77,6 @@ lemma Place.ballA_late : ∀ᶠ v : Place K in cofinite, v.ballA =
 namespace Ade
 
 variable (K)
-
-abbrev rowA : Bank (Multiplicative (Ade K)) (fun r => Multiplicative (B K r)) where
-  get r := AddMonoidHom.toMultiplicative (get r).toAddMonoidHom
-  send r := AddMonoidHom.toMultiplicative (send r).toAddMonoidHom
-  std := B.ballA K
-  compact_std _ := B.ballA_compact
-  open_std := cofinite_row.mpr (Eventually.of_forall fun _ => B.ballA_open)
-  get_send _ x := send_apply (toAdd x)
-  get_send_of_ne h x := send_apply_of_ne h (toAdd x)
-  ext := (rowDisplay K).extA
-  fill := (rowDisplay K).fillA B.ballA_late
-  tendsto' := (rowDisplay K).tendstoA B.ballA_late
 
 abbrev placeA : Bank (Multiplicative (Ade K)) (fun v : Place K => Multiplicative v.F) where
   get v := AddMonoidHom.toMultiplicative v.read.toAddMonoidHom

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.HMeasure
@@ -251,19 +252,6 @@ theorem reval_mul (c : G.R) (hf : Legal f) :
 theorem reval_nonneg (hf : Legal f) (h : ∀ i, 0 ≤ f i) : 0 ≤ reval μ f := by
   rw [← reval_zero μ]
   exact reval_mono μ (by legal) hf h
-
-theorem reval_cs (hf : Legal f) (hg : Legal g) :
-    reval μ (fun i => f i * g i) ^ 2 ≤
-      reval μ (fun i => f i ^ 2) * reval μ (fun i => g i ^ 2) := by
-  obtain ⟨a,ha⟩ := hf.approxRes_on μ
-  obtain ⟨b,hb⟩ := hg.approxRes_on μ
-  have ma := reval_approx_on μ (f:=fun i => f i ^ 2) (g:=fun i => a i ^ 2) (by legal)
-    (fun i hi => sqval (ha i hi))
-  have mb := reval_approx_on μ (f:=fun i => g i ^ 2) (g:=fun i => b i ^ 2) (by legal)
-    (fun i hi => sqval (hb i hi))
-  have m := reval_approx_on μ (f:=fun i => f i * g i) (g:=fun i => a i * b i) (by legal)
-    (fun i hi => mulval (ha i hi) (hb i hi))
-  rtrop only [mulval ma mb, sqval m,heval_cs μ (f:=a) (g:=b) (by legal) (by legal)]
 
 end
 

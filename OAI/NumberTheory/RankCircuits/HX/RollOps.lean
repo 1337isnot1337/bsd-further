@@ -112,8 +112,6 @@ theorem roll_mem_rollIm (x : X.El s) (t : G.R) : x.roll t ∈ₕ X.rollIm t :=
 
 theorem rollIm_anti (X : C.Obj) (h : t ≤ u) : X.rollIm u ≤ X.rollIm t :=
   Sub.roll_anti _ h
-theorem rollKer_mono (X : C.Obj) (h : t ≤ u) : X.rollKer t ≤ X.rollKer u :=
-  Sub.back_mono_time _ h
 
 
 @[simp] theorem rollIm_zero : X.rollIm 0 = ⊤ := by simp [rollIm]
@@ -127,10 +125,7 @@ theorem roll_top : (⊤ : X.Sub).roll t = X.rollIm t := rfl
 theorem back_bot : (⊥ : X.Sub).back t = X.rollKer t := rfl
 
 theorem roll_le_rollIm : U.roll t ≤ X.rollIm t := roll_mono t le_top
-theorem rollKer_le_back : X.rollKer t ≤ U.back t := back_mono t bot_le
 
-theorem roll_back : (U.back t).roll t = X.rollIm t ⊓ U := by
-  simpa using! roll_inf_back ⊤ U t
 theorem back_roll : (U.roll t).back t = X.rollKer t ⊔ U := by
   simpa using! back_sup_roll ⊥ U t
 

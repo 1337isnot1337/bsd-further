@@ -207,11 +207,6 @@ end Sum
 
 section Pocket
 
-lemma Pocket.pow_le_pow (p : Pocket R I) {n m : ℕ} (hn : 0 < n) (h : n ≤ m) :
-    I ^ m ≤ I ^ n := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
-  silk
-
 lemma UnitAt.inv (u : UnitAt R x) : UnitAt R x⁻¹ := by
   silk [inv_inv x]
 

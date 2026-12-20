@@ -177,19 +177,5 @@ lemma chord {P Q} (hP : P ≠ 0) (hQ : Q ≠ 0) (h : P+Q ≠ 0) : T.ChordData P 
 lemma slope_of_sum {P Q} (h : P+Q = 0) : T.slope P Q = 0 := by
   rw [eq_neg_of_add_eq_zero_left h]; simp [slope]
 
-open Classical in
-lemma slope_formula {P Q} (hP : P ≠ 0) (hQ : Q ≠ 0) (h : P+Q ≠ 0) :
-    T.slope P Q = if T.x P = T.x Q then (3*T.x P^2 + T.A) / (2*T.y P)
-      else (T.y P - T.y Q)/(T.x P - T.x Q) := by
-  have c := T.chord hP hQ h
-  split
-  · rename_i e
-    rcases (T.x_eq_iff hP hQ).mp e with rfl|rfl
-    · exact (eq_div_iff (mul_ne_zero two_ne_zero ((T.y_eq_zero _).not.mpr h))).mpr
-        (c.tangent e).symm
-    · exact (h (neg_add_cancel Q)).elim
-  · rename_i e
-    exact (eq_div_iff (sub_ne_zero.mpr e)).mpr c.slope_eq.symm
-
 end Theta
 end OAI.NumberTheory.RankCircuits.EC

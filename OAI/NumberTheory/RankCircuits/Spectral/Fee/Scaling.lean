@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Fee.Part
@@ -18,15 +19,8 @@ theorem scale_collapse (L : Loss V) (a : G.R) {b : G.R} (hb : 0 ≤ b) :
 theorem scale_id (L : Loss V) : (1 : G.R) • L = L := by
   ext; rw [smul_apply]; cash
 
-theorem scale_null (L : Loss V) : (0 : G.R) • L = 0 := by
-  ext; rw [smul_apply,zero_apply]; cash
-
 theorem scale_add_loss (a : G.R) (L M : Loss V) : a • (L+M) = a • L + a • M := by
   ext; simp only [add_apply,smul_apply,mul_add]
-
-theorem scale_combo {a b : G.R} (ha : 0 ≤ a) (hb : 0 ≤ b) (L : Loss V) :
-    (a+b) • L = a • L + b • L := by
-  ext; simp only [add_apply,smul_apply]; cash
 
 variable {a b c : G.R} {L M N : Loss V}
 

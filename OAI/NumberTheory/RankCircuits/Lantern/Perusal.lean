@@ -87,8 +87,6 @@ example : Nonempty (Ear E) := inferInstance
 @[internal] def codon (E : EC.Env) : Packet E ⟶ᵢ (Marks E ×ᵢ Bits E) :=
   opack fun p => ipair (marks p) (bits p)
 
-theorem letterbook_apply (p : Packet E) : letterbook E p = letters p := by standardize; rfl
-theorem codon_apply (p : Packet E) : codon E p = ipair (marks p) (bits p) := by standardize; rfl
 
 end Igneous
 end OAI.NumberTheory.RankCircuits

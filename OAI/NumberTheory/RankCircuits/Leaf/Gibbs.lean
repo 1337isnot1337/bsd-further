@@ -139,7 +139,4 @@ def gaussian (n : ℕ) [NeZero n] {ι : Type} [Finite ι]
     (q : (ι → ℝ) → ℝ) : Prob (ι → ZMod n) :=
   gibbs (fun z => q (fun i => torLift (z i)))
 
-def gaussian1 (n : ℕ) [NeZero n] (σ : ℝ) : Prob (ZMod n) :=
-  gibbs (fun z => (torLift z / σ)^2)
-
 end OAI.NumberTheory.RankCircuits.Leaf

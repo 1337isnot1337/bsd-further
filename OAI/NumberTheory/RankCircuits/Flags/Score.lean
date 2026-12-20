@@ -109,7 +109,6 @@ theorem sup_scale : (X ⊔ Y).scale a ma = (X.scale a ma) ⊔ (Y.scale a ma) := 
   intro i _; simp; cash
 
 theorem sup_shift : (X ⊔ Y).shift a ma = X.shift a ma ⊔ Y.shift a ma := by ext1; simp
-theorem inf_shift : (X ⊓ Y).shift a ma = X.shift a ma ⊓ Y.shift a ma := by ext1; simp
 
 @[simp] theorem over_scale : (X.scale a ma).over (Y.scale a ma) =
     max (G.res a) 0 * X.over Y := by rw [over_eq, ← sup_scale, tr_scale,tr_scale,over_eq,mul_sub]
@@ -184,10 +183,6 @@ theorem box.d₁_zero (hx : X.box c) (mc : G.Mod c := by score_mod) :
   obtain ⟨h,k⟩ := (within_iff _ _ _ mc.neg mc).mp hx
   rw [d₁_comm]
   exact d₁_le_of_bracket (ma := mc) (zero_shift.trans_le h) (k.trans_eq zero_shift.symm)
-
-theorem abs_tr_sub_le : |Z.tr - T.tr| ≤ Z.d₁ T :=
-  abs_sub_le_iff.mpr ⟨(Z.tr_sub_le_over T).trans (over_le_d₁ ..),
-    (T.tr_sub_le_over Z).trans ((over_le_d₁ ..).trans_eq (d₁_comm ..))⟩
 
 theorem box.pair_bound (hx : X.box c) (hy : Y.box c) (n : 0 ≤ c)
     (m : G.Mod c := by score_mod) :

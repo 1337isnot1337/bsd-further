@@ -79,11 +79,6 @@ theorem CanTrim.trim_depth_plateCut (t : r.CanTrim z r.w h) (U) :
     (r.trim z r.w h).image (r.plateCut z U) = (r.crop r.w h).plateCut z U := by
   rw [plateCut, plateCut, ←Hom.image_comp, t.trim_depth_panel]
 
-theorem CanTrim.trim_depth_plate (t : r.CanTrim z r.w h) (F) :
-    t.trim_surj.push (r.plate z F) = (r.crop r.w h).plate z F := by
-  ext1
-  rw [Hom.Surjective.cut_push, t.1.cut_plate, t.crop_ok.cut_plate, t.trim_depth_plateCut]
-
 variable {a : z.G.R}
 
 namespace OK
@@ -143,11 +138,6 @@ theorem plateCut_leak (U V) :
   exact (Hom.leak_image_le ..).trans
     (((z.sec r.w).barDye_homothetic u.has (r.depth_nonneg z) (r.depth_le z)).leak _ _)
 
-theorem plate_over (F G) : (r.plate z F).over (r.plate z G) ≤ r.depth z * F.over G := by
-  layer t
-  rw [u.cut_plate, u.cut_plate]
-  exact u.plateCut_leak _ _
-
 end OK
 
 namespace Fits
@@ -175,10 +165,6 @@ theorem φ_over (F G) : (r.φ z s F).over (r.φ z s G) ≤ r.depth z * F.over G 
   layer t
   rw [u.cut_φ, u.cut_φ]
   exact u.φCut_leak _ _
-
-theorem φ_d₁ (F G) : (r.φ z s F).d₁ (r.φ z s G) ≤ r.depth z * F.d₁ G := by
-  rw [Obj.Flag.d₁, Obj.Flag.d₁, mul_add]
-  exact add_le_add (u.φ_over ..) (u.φ_over ..)
 
 end Fits
 

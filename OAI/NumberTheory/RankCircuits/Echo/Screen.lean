@@ -124,12 +124,6 @@ theorem chamber_dim (ab : Shell p a b) :
     ((mk p a b w h).chamber z).dim = z.G.res (h * (w * fraction p a b)) :=
   (s.ok ab).dim
 
-theorem focus_dim (ab : Shell p a b) :
-    (focus z p w h a b).range.dim = z.G.res (h * (w * fraction p a b)) := by
-  have e := viewer_dim z ⟨p,a,b,w,h⟩ ⊤
-  rw [Hom.image_top, (viewer_surj z _).range, Sub.dim_top, Hom.image_top, s.chamber_dim ab] at e
-  exact e.symm
-
 
 theorem chamber_dim_step (ab : Shell p a b) (ax : a ≤ x) (xb : x ≤ b) :
     ((mk p a b w h).chamber z).dim =

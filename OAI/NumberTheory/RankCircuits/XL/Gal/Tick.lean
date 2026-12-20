@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Tap
@@ -58,12 +59,6 @@ variable (T) in
 lemma ink_tick (u : ℤ_[p]) :
     T.Tick (fun _ => Gal.ink p u) (PadicInt.toZMod u) 0 :=
   ⟨sample_ink R u, fun _ => ink_reduces _, T.ink u⟩
-
-variable (T) in
-lemma zero_tick : T.Tick (fun _ => 0) 0 0 := by simpa using T.ink_tick 0
-
-variable (T) in
-lemma one_tick : T.Tick (fun _ => 1) 1 0 := by simpa using T.ink_tick 1
 
 def MTick (T : Tap R) (X : ι → Mat (QL p)) (A D : Mat (ZMod p)) : Prop :=
   ∀ i j, T.Tick (fun k => X k i j) (A i j) (D i j)

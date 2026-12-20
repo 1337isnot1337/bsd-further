@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.LensCross
@@ -29,8 +30,6 @@ set_option synthInstance.maxSize 4096
 theorem one_le_num_pow (p : HPrime) (k : ℕˢ) : 1 ≤ p.num ^ k := by
   have h : 1 ≤ p.num := by cash [p.num_two_le]
   standardize with h; exact one_le_pow₀ h
-
-theorem hitDepth_pos (s t : Slot) (p : HPrime) : 0 < hitDepth s t p := by trop
 
 theorem hitCost_pos (s t : Slot) (p : HPrime) (k : ℕˢ) : 0 < hitCost s t p k := by
   trop [one_le_num_pow p k]

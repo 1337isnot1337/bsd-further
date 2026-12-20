@@ -36,20 +36,6 @@ theorem Free.inf_roll (u : U.Free B m) (v : V.Free B k) (h : U ≤ V) (t : G.R) 
   rw [sub_sub_cancel] at e e'
   rw [← e', ← inf_assoc, inf_eq_left.mpr h,e]
 
-/-- Free kernel and free image gives free extension, assuming still killed at B. -/
-theorem free_of_ker_image (f : X ⟶ₕ Y) (u : (U ⊓ f.ker).Free B m)
-    (v : (f.image U).Free B k) (e : U.roll B = ⊥) :
-    U.Free B (m+k) := by
-  apply free_of_lower u.nonneg _ e
-  · intro t ht tb
-    have h := dim_mono (show (U ⊓ f.ker).roll t ≤ U.roll t ⊓ f.ker from
-      le_inf (roll_mono _ inf_le_left) ((roll_le_self ..).trans inf_le_right))
-    rw [u.dim_roll] at h
-    have d := v.dim_roll t
-    rw [dim_roll_image,leak] at d
-    cash
-  · rw [mul_add, ← u.dim, ← v.dim, f.dim_inf_ker_add_image]
-
 /-- Free middle and free kernel gives free image. -/
 theorem Free.image (u : U.Free B m) (f : X ⟶ₕ Y) (v : (U ⊓ f.ker).Free B k) :
     (f.image U).Free B (m-k) where

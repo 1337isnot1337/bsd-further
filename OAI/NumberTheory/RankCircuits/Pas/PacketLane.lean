@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Packet
 public import OAI.NumberTheory.RankCircuits.Archive.Lane
@@ -20,8 +21,6 @@ lemma InPacket.ne (hp : InPacket p) (q : Nat.Primes) : p ≠ std q := by
   intro e; subst p
   have : HPrime.num (std q) = std (q.val : ℝ) := by standardize; rfl
   trop
-
-lemma InPacket.ne_q (hp : InPacket p) : p ≠ z.main.q := hp.ne z.E.ell
 
 lemma Pool.has (h : Pool S) : S ⊆ z.main.primes :=
   fun _ hp => (h.inPacket hp).has z

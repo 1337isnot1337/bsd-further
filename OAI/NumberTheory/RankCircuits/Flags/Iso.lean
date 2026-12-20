@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality (Rich). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Gates
@@ -12,15 +13,6 @@ variable {g : Scale} {A : Arena g} {V : A.Obj}
 
 namespace Pt
 variable (X Y Z : V.Pt)
-
-/-- Embeddings preserving distances preserve affine segments, by this uniqueness. -/
-theorem eq_seg {t : g.R} (p : 0 ≤ t) (q : t ≤ 1)
-    (x : X.d Z ≤ t * X.d Y) (y : Y.d Z ≤ (1-t) * X.d Y) : Z = X.seg Y t := by
-  have u := pow_le_pow_left₀ (d_nonneg ..) x 2
-  have v := pow_le_pow_left₀ (d_nonneg ..) y 2
-  symm
-  rw [← d_eq_zero]
-  cash [d_seg_sq X Y Z p q]
 
 theorem d_sq_join :
     X.d (X ⊔ Y) ^ 2 + Y.d (X ⊔ Y) ^ 2 = X.d Y ^ 2 := by

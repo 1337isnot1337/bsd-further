@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Integral
@@ -51,7 +52,6 @@ lemma ext_readG {x y : GL2 (Ade K)}
   GL2.ext (ext_place fun v => congrArg a (h v)) (ext_place fun v => congrArg b (h v))
     (ext_place fun v => congrArg c (h v)) (ext_place fun v => congrArg d (h v))
 
-lemma continuous_getG (r : Row) : Continuous (getG r (K := K)) := by fun_prop
 lemma continuous_mapG : Continuous (mapG f) := by fun_prop
 
 @[fun_prop] lemma continuous_postG (r : Row) : Continuous (postG r (K := K)) :=

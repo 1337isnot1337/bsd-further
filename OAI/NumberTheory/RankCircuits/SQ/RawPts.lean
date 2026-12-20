@@ -23,7 +23,6 @@ abbrev unitView (V : C.Obj) : C.View G := V.volView G le_rfl
 
 variable (V)
 
-theorem carrier_unitView : V.unitView.carrier = V := rfl
 theorem unit_unitView : V.unitView.unit = V.volumeUnit := rfl
 
 theorem read_unitView (x) : V.unitView.read x = x / V.volumeUnit := by
@@ -156,8 +155,6 @@ theorem box.unitPt {X : V.Flag} (h : X.box a) (m : G.Mod a) :
     X.unitPt.box (G.res a) :=
   V.unitView.box_project m h
 
-theorem tr_finePt : X.finePt.tr = X.tr := by
-  rw [finePt, Arena.Obj.tr_project, V.read_fine]
 theorem pair_finePt : X.finePt.pair Y.finePt = X.pair Y := by
   rw [finePt, finePt, Arena.Obj.pair_project, V.read_fine]
 theorem d₁_finePt : X.finePt.d₁ Y.finePt = X.d₁ Y := by

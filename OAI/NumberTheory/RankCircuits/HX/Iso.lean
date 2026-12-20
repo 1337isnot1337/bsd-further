@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Factor
@@ -85,7 +86,6 @@ theorem surjective : u.hom.Surjective := u.bijective.2
   (u.hom.apply_zero).symm ▸ (u.apply_inj (x := x) (y := 0))
 
 theorem hom_refl : (refl X).hom = Hom.id X := rfl
-theorem hom_symm : u.symm.hom = u.hom.inv u.bijective := rfl
 theorem hom_trans (v : Y ≃ₕ Z) : (u.trans v).hom = v.hom.comp u := rfl
 
 @[simp] theorem refl_apply (x : X.El s) : refl X x = x := Hom.id_apply _

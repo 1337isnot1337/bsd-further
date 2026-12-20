@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Addition
 public import OAI.NumberTheory.RankCircuits.EC.Zeta
@@ -186,11 +187,6 @@ lemma ell_zeta (n : ℤ) (p q : Pt) (hp : ∀ x ∈ s, n • x+p ≠ 0)
 lemma ell_zeta_sub (p q : Pt) (hp : ∀ x ∈ s, x+p ≠ 0) (hq : ∀ x ∈ s, x+q ≠ 0) :
     T.Ell s fun x ↦ T.zeta (x+p) - T.zeta (x+q) := by
   simpa using T.ell_zeta 1 p q (by simpa) hq
-
-lemma ell_slope (p : Pt) (h : ∀ x ∈ s, x ≠ 0) (hp : ∀ x ∈ s, x+p ≠ 0) :
-    T.Ell s fun x ↦ T.slope x p := by
-  simpa [slope] using
-    (T.ell_zeta_sub p 0 hp (by simpa)).sub (T.ell_const (T.zeta p))
 
 end Theta
 end OAI.NumberTheory.RankCircuits.EC

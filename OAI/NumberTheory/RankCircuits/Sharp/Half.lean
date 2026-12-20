@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Zoom
@@ -73,17 +74,6 @@ lemma inv_two : Half (2⁻¹ : K) := by
   · rw [h, inv_zero]
     exact zero
   exact ⟨1, 1, by rw [pow_one,mul_inv_cancel₀ h]; rfl⟩
-
-lemma div_two (hx : Half x) : Half (x / 2) := by
-  rw [div_eq_mul_inv]; exact hx.mul inv_two
-
-lemma zpow_two (n : ℤ) : Half ((2:K)^n) := by
-  have h : Half (2 : K) := natCast 2
-  cases n with
-  | ofNat n => simpa using h.pow n
-  | negSucc n =>
-    rw [zpow_negSucc, ← inv_pow]
-    exact inv_two.pow _
 
 
 lemma eventually (h : Half x) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -30,11 +31,6 @@ theorem distinct_basic (E : Env) (s : Hy Bool) :
   cases s
   · exact (Spectral.basic_label_ne _).symm
   · exact Spectral.basic_label_ne _
-
-theorem exists_basic_distinct (T : Pick E) : ∃ s, Distinct T (basicPick E s) := by
-  standardize
-  by_contra! h
-  exact (Spectral.basic_label_ne _) ((h true).symm.trans (h false))
 
 theorem voucher_probe_smul (T : Pick E) (c : ToneSpace E ⟶ᵢ C) (s t : Rod E)
     (a : ℤˢ) :
@@ -108,14 +104,6 @@ theorem portable_column {s : Rod E} {T H : Pick E} {a : ℕˢ}
   (portable_powers hT ha).overlay (portable_powers hH (by
     have : ((1:ℕˢ) : ℝˢ) = 1 := by standardize; simp
     trop))
-
-theorem portable_atlas (c : ToneSpace E ⟶ᵢ C) {s t : Rod E} {T H U G : Pick E}
-    (hT : Soft (probeLine s T)) (hH : Soft (probeLine s H))
-    (hU : Soft (probeLine t U)) (hG : Soft (probeLine t G))
-    {a b m : ℕˢ} (ha : heightS.Mod a) (hb : heightS.Mod b) (hm : heightS.Mod m) :
-    Portable (atlas c s t T H U G a b m) :=
-  (((portable_column hT hH ha).overlay (portable_column hU hG hb)).overlay
-    (portable_patchBook c)).overlay (portable_dewPair s t hm)
 
 end Atlas
 open Atlas

@@ -136,10 +136,6 @@ theorem hl_le (p : P.On s.a s.b) (hs : s.InRange G) (U : X.Sub) :
     P.hl s U ≤ G.res s.a⁻¹ * U.dim := by
   simpa [p.hl_bot] using p.hl_slope_upper hs (bot_le (a:=U))
 
-theorem hl_ge (p : P.On s.a s.b) (hs : s.InRange G) (U : X.Sub) :
-    G.res s.b⁻¹ * U.dim ≤ P.hl s U := by
-  simpa [p.hl_bot] using p.hl_slope_lower hs (bot_le (a:=U))
-
 end On
 end RadialView
 end OAI.NumberTheory.RankCircuits.Square

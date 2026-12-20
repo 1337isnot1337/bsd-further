@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Heat.Gauss
@@ -76,10 +77,6 @@ lemma rot_marginal (n : ℕ) :
     add_neg_cancel_right] using h
 
 def strip (s : Set ℝ) : Measure RailPoint := R.μ.restrict (Prod.fst ⁻¹' s)
-
-lemma strip_fst {s : Set ℝ} (hs : MeasurableSet s) :
-    MeasurePreserving Prod.fst (R.strip s) (volume.restrict s) :=
-  R.fst.restrict_preimage hs
 
 lemma strip_univ {s : Set ℝ} (hs : MeasurableSet s) :
     R.strip s Set.univ = volume s := by

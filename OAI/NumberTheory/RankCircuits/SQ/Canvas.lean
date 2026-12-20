@@ -108,13 +108,6 @@ theorem Portrait.shift (h : k.Portrait s X U) (m : k.f.Mod r) :
 
 variable (k)
 
-theorem portrait_zero [Soundness] (hs : s.Good k.f) : k.Portrait s 0 0 := by
-  refine ⟨Flag.fits_zero, Flag.fits_zero, fun t => ?_⟩
-  simp only [Flag.cut_zero]
-  split
-  · exact k.depict_top hs
-  · exact k.depict_bot (by trop only [hs])
-
 theorem height_shift (X) (m : z.G.Mod r) : k.height (X.shift r m) = k.height X := by
   unfold height
   rw [k.globalSec.dg_shift X r m, k.globalSec_vol, mul_zero, add_zero]

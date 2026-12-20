@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Slice
@@ -82,29 +83,6 @@ theorem cut_leak (hn : 0 ≤ h) (hb : h ≤ z.B) (U T) :
   have e := ((z.cut p x w).bar h).leak_image_le
     (((z.vy p w x 1).bar h).image ((z.sec w).barRed p h U)) ((z.sec x).barRed p h T)
   rwa [←Hom.image_comp, ←Hom.bar_comp, r.cut_head, Hom.bar_id, Aperture.Screen.image_id] at e
-
-theorem cut_dim (hn : 0 ≤ h) (hb : h ≤ z.B) (T V) :
-    (((z.cut p x w).bar h).image ((z.sec x).barRed p h T)).dim
-      ≤ h * (T.dim - V.dim + ((z.vx y x (z.shiftCode p w)).image V).leak T) := by
-  let R := ((z.vy p y x (z.shiftCode p w)).bar h).image ((z.sec y).barRed p h V)
-  have sub : R ≤ ((z.cut p x w).bar h).ker := by
-    unfold R
-    rw [←Hom.preimage_bot, ←Hom.image_le, ←Hom.image_comp,
-      ←Hom.bar_comp, r.cut_tail, Hom.bar_zero]
-    rw [Hom.image_le]
-    intro i u hu
-    simp
-  rw [←Obj.Sub.leak_bot, Hom.leak_image, Hom.preimage_bot]
-
-  apply (Obj.Sub.leak_anti_right _ sub).trans
-  have a := ((z.sec_arrow r.tailPass).spec r.has).barRed_leak hn hb V T
-  have rd : R.dim = h * V.dim :=
-    ((r.tail_injective_hot h).dim_image _).trans ((z.sec y).barRed_free r.has hn hb V).dim
-  rw [Obj.Sub.leak_eq,rd,sup_comm]
-  change R.leak _ ≤ _ at a
-  rw [Obj.Sub.leak_eq, ((z.sec x).barRed_free r.has hn hb T).dim] at a
-  rw [mul_add,mul_sub]
-  cash only [a]
 
 end Radix
 end Station

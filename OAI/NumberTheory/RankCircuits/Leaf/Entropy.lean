@@ -173,10 +173,6 @@ private lemma same_univ :
   ⟨fun _ _ e => funext fun i => congrFun e ⟨i, mem_univ _⟩,
    fun _ _ e => funext fun i => congrFun e i.1⟩
 
-theorem H_pi_le : H (fun p i => X i p) ≤ ∑ i, H (X i) := by
-  rw [(same_univ X).H_eq]
-  exact H_join_le ..
-
 theorem Mutual.H_pi {X : ∀ i, P → T i} (h : Mutual X) :
     H (fun p i => X i p) = ∑ i, H (X i) := by
   rw [(same_univ X).H_eq]
@@ -188,13 +184,5 @@ theorem uniform_coordinate {T : I → Type*} [Finite I]
     [∀ i, Finite (T i)] [∀ i, Nonempty (T i)] (i : I) :
     Uniform (fun p : ∀ i, T i => p i) :=
   (Uniform.equiv (Equiv.piSplitAt i T)).comp Uniform.fst
-
-theorem H_iid (X : P → A) (I : Type*) [Fintype I] :
-    H (fun p : I → P => fun i => X (p i)) = Fintype.card I * H X := by
-  have h : Mutual (fun i (p : I → P) => X (p i)) :=
-    Mutual.pi.of (fun _ _ _ => congrArg X)
-  rw [h.H_pi]
-  simp_rw [fun i => (uniform_coordinate (T := fun _ => P) (I := I) i).H_comp X]
-  simp
 
 end OAI.NumberTheory.RankCircuits.Leaf

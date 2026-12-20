@@ -107,13 +107,6 @@ lemma low_apart : ((L.chart D e).low a).Apart ((L.chart D e').low a') := by
   have w := L.low_unique h _ _ hp _ _ ha ha' _ ht ht'
   exact ne (Prod.ext w.1 w.2)
 
-include hp ha ha' ne in
-lemma high_apart : ((L.chart D e).high a).Apart ((L.chart D e').high a') := by
-  apply fence.apart (Mesh.short _).1 (Mesh.short _).1
-  intro t ht ht'
-  have w := L.high_unique h _ _ hp _ _ ha ha' _ ht ht'
-  exact ne (Prod.ext w.1 w.2)
-
 end Layout
 
 namespace Strip
@@ -131,13 +124,6 @@ lemma arc_subset (a ε) : q.arc D a ⊆ (q.slot ε).I := by
 
 lemma arc_apart (a b) (ne : a ≠ b) : (q.arc D a).Apart (q.arc D b) :=
   (q.mesh D).arc_apart a b _ ne
-
-lemma arc_sum : hsum (fun a => (q.arc D a).ell) = std q.ℓ := by
-  simp_rw [arc_ell,hsum,hsumOn,heval_const]
-  have p := (q.mesh D).npos
-  standardize with p
-  simp only [FMeasure.mass_count,Finset.card_univ, ←Nat.card_eq_fintype_card,Nat.card_fin]
-  exact mul_div_cancel₀ _ p.ne'
 
 end Strip
 

@@ -118,9 +118,5 @@ theorem hot_mul (hu : Cooled p u) (hv : Cooled p v) :
   exact z.main.fly_mul d.slot d.prime d.mode.valid d.mode.valid d.mode.valid
     (hu.flies T d.test ..) (hv.flies T d.test ..)
 
-theorem hot_comm (hu : Cooled p u) (hv : Cooled p v) :
-    T.hot s p m u * T.hot s p m v = T.hot s p m v * T.hot s p m u := by
-  rw [← hot_mul _ d hu hv,← hot_mul _ d hv hu,show u*v=v*u by standardize; exact mul_comm ..]
-
 end Torch
 end OAI.NumberTheory.RankCircuits.Igneous.Freeze

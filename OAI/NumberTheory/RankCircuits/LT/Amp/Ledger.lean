@@ -38,18 +38,6 @@ def Ade.placeDisplay : Display (Ade K) (fun v : Place K => v.F) where
   fill := Ade.mk_place
   tendsto := Ade.tendsto_place
 
-abbrev B.spotG : Bank (GL2 (B K r)) (fun v : Spot K r => GL2 v.F) where
-  get v := v.readG
-  send v := v.postG
-  std v := v.ballG
-  compact_std := Spot.ballG_compact
-  open_std := by simp
-  get_send := Spot.readG_postG
-  get_send_of_ne := Spot.readG_postG_of_ne
-  ext := B.ext_readG
-  fill := (B.spotDisplay K r).fillG (by simp)
-  tendsto' := (B.spotDisplay K r).tendstoG (by simp)
-
 namespace Ade
 
 abbrev rowG : Bank (GL2 (Ade K)) (fun r : Row => GL2 (B K r)) where

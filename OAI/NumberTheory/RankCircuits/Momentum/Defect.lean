@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Momentum.Homogeneous
@@ -94,14 +95,6 @@ variable {t x : ℝ}
 lemma defectLaw_tail (ht : 0 < t) (hx : 0 < x) :
     defectLaw t (Ioi x) = ENNReal.ofReal (Theta.D (x / (t * √(2*π)))) := by
   rw [defectLaw, tail_map (by positivity), Theta.defect_tail (by positivity)]
-
-lemma defectLaw_small (ht : 0 < t) (hx : 0 < x) (h : 2 ≤ t * √(2*π) / x) :
-    defectLaw t (Iic x) ≤ ENNReal.ofReal (exp (-(t * √(2*π) / x))) := by
-  rw [← compl_Ioi, measure_compl measurableSet_Ioi (measure_ne_top _ _),
-    defectLaw_tail ht hx, measure_univ, ← ENNReal.ofReal_one,
-    ← ENNReal.ofReal_sub _ (Theta.D_nonneg (by positivity))]
-  apply ENNReal.ofReal_le_ofReal
-  simpa [inv_div] using Theta.D_error (show 0 < x / (t * √(2*π)) by positivity) (by rwa [inv_div])
 
 instance : IsProbabilityMeasure intervalLaw := by
   constructor

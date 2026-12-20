@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: base moved to Foundation; new station holder. -/
 module
 
@@ -35,11 +36,6 @@ structure Dock (q : Params) where
 
 abbrev Dock.station {q} (s : Dock q) : Station :=
   ⟨⟨⟨s.shell.plates,s.moor.pages⟩,s.moor.unit_eq,s.moor.discount,s.moor.price_page⟩,s.moor.anchor,s.moor.grid⟩
-
-theorem Dock.ofStation {q : Params} (z : Station) (e : z.toParams = q) :
-    ∃ s : Dock q, s.station = z := by
-  subst q
-  exact ⟨⟨⟨z.motor,z.liner,z.printing⟩,⟨z.pages,z.unit_eq,z.discount,z.price_page,z.anchor,z.grid⟩⟩, rfl⟩
 
 end Square
 

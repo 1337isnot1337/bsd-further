@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Land
@@ -99,10 +100,6 @@ lemma taxi_gun {k} (hk : LoadsRaw k) :
 lemma taxi_mast {k} (hk : LoadsRaw k) :
     d.Taxi (T.mast s k) (d.deck.mast T k) :=
   d.taxi_cold T (hk.safe_flag T)
-
-lemma taxi_yaw (k) :
-    d.Taxi (T.yaw s k) (d.deck.yaw T k) :=
-  d.taxi_cold T (T.pivot_safe k)
 
 
 lemma spec_seat {P} (h : LoadsMat P) :

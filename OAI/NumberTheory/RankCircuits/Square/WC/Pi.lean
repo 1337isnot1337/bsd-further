@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.WC.Spec
@@ -140,17 +141,6 @@ theorem spec_pi (hp : p ∈ t.primes)
   rw [Hom.eval_comp_pi, Hom.eval_comp_pi]
   exact h i
 
-theorem spec_copi (hp : p ∈ t.primes)
-    {f : ∀ i, A i ⟶ₕ X} {f' : ∀ i, A' i p ⟶ₕ X' p}
-    (h : ∀ i, (α i).Spec a p (f i) (f' i))
-    (hA : Legal A := by legal) (hA' : Legal A' := by legal)
-    (hα : Legal α := by legal)
-    (hf : Legal f := by legal) (hf' : Legal f' := by legal) :
-    (pi α hA hA' hα).Spec a p (Hom.copi f) (Hom.copi f') := by
-  refine spec_of_single α hp (fun i => ?_)
-  rw [Hom.copi_comp_single, Hom.copi_comp_single]
-  exact h i
-
 variable (β)
 
 theorem spec_block (hp : p ∈ t.primes)
@@ -177,12 +167,6 @@ omit [W.Sound] in
     Legal (fun I [G.Small I] [t.r.Small I] X X' (a : W.Bundle X X') => a.copow I) := by
   unfold copow; legal
 
-theorem spec_diag (a : W.Bundle X X') (hp : p ∈ t.primes) :
-    a.Spec (a.copow I) p (Hom.diag I X) (Hom.diag ..) := by
-  have : Legal X' := a.legal_hot
-  exact spec_of_eval (fun _ => a) hp (fun _ =>
-    (a.spec_id hp).congr (by ext; simp) (by ext; simp))
-
 theorem spec_codiag (a : W.Bundle X X') (hp : p ∈ t.primes) :
     (a.copow I).Spec a p (Hom.codiag I X) (Hom.codiag ..) := by
   have : Legal X' := a.legal_hot
@@ -191,12 +175,5 @@ theorem spec_codiag (a : W.Bundle X X') (hp : p ∈ t.primes) :
 
 variable {I}
 
-theorem spec_sum (hp : p ∈ t.primes)
-    {f : I → (X ⟶ₕ Y)} {f' : I → (X' p ⟶ₕ Y' p)}
-    (h : ∀ i, a.Spec b p (f i) (f' i))
-    (hf : Legal f := by legal) (hf' : Legal f' := by legal) :
-    a.Spec b p (∑ₕ i, f i) (∑ₕ i, f' i) := by
-  have : Legal Y' := b.legal_hot
-  exact (b.spec_codiag I hp).comp (spec_pi (fun _ => b) hp h)
 end Curve.Bundle
 end OAI.NumberTheory.RankCircuits.Square

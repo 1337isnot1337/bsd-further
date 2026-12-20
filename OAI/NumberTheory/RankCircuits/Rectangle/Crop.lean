@@ -52,24 +52,6 @@ theorem crop_ext {f g : X.crop a b ⟶ₕ Z}
   obtain ⟨x,rfl⟩ := ((X.rollIm a).obj.rollIm b).proj_surjective y
   exact h x
 
-theorem crop_comp (f : Y ⟶ₕ Z) (g : X ⟶ₕ Y) :
-    (f.comp g).crop a b = (f.crop a b).comp (g.crop a b) := by
-  apply crop_ext
-  intro x
-  rw [comp_apply, crop_proj, crop_proj, crop_proj]
-  apply congrArg
-  apply (Z.rollIm a).inc_injective
-  simp [onCrop]
-
-theorem crop_add (f g : X ⟶ₕ Y) :
-    (f+g).crop a b = f.crop a b + g.crop a b := by
-  apply crop_ext
-  intro x
-  rw [add_apply, crop_proj, crop_proj, crop_proj, ← apply_add]
-  apply congrArg
-  apply (Y.rollIm a).inc_injective
-  simp [onCrop]
-
 theorem Injective.quo_prefix {B m n} {f : X ⟶ₕ Y} (hf : f.Injective)
     (hx : X.Free B m) (hy : Y.Free B n) :
     (f.quoMap _ _ (f.carries_rollIm b)).Injective := by

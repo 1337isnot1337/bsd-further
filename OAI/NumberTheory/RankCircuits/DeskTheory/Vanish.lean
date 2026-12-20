@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Core
@@ -265,19 +266,6 @@ theorem vanish_int_iff [Finite α] (hw : w.Forward) (f : α → ℤ) :
       w.proj F U (fun a => (f a : Ainf p)) = 0 :=
   ⟨fun h F U c p => h F U c p Int.cast,
     fun h => vanish_of_sep hw (fun F _ _ ne => ⟨_, ne, h F⟩)⟩
-
-lemma vanish_proj_of_slabs (F : Frame S) {g : α → Ainf p}
-    (h : ∀ b, w.proj F (F.slab b) g = 0)
-    (G : Frame S) {U} (c : IsCell U) (hp : PosBand U) :
-    w.proj G U g = 0 := by
-  obtain ⟨a,b,ha,hb⟩ := hp
-  let k : Band := ⟨a,max b (a+1),ha,lt_max_of_lt_right (by linarith)⟩
-  have sub : U ⊆ G.slab k := fun _ hx => ⟨(hb hx).1, (hb hx).2.trans_le (le_max_left ..)⟩
-  have h0 : w.M.wact.e G (G.slab k) (w.x.wval g) = 0 :=
-    (w.M.wact.cross_eq (G.slab_tandem F k) _).trans (h k)
-  have := congrArg (w.M.wact.e G U) h0
-  rw [w.M.wact.inter G c (G.slab_cell k), inter_eq_left.mpr sub, map_zero] at this
-  exact this
 
 lemma Vanish.separate {f : α → β} (h : w.Vanish f)
     (F : Frame S) {a b} (ne : f a ≠ f b) :

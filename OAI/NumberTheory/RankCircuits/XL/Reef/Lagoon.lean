@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Pt
 
@@ -113,12 +114,6 @@ lemma quadratic (hx : v.Bdd x) (hy : v.Bdd y) (h : u^2 + x*u = y) : v.Bdd u := b
   have e : 1+x*u⁻¹ = y*u⁻¹*u⁻¹ := by rw [← h]; field_simp
   have H := v.transfer e (v.one.add (hx.mul_small hi)) ((hy.mul_small hi).small_mul hi.bdd)
   simp at H
-
-lemma quadratic_small (hx : v.Res x 0) (hy : v.Res y 0) (h : u^2 + x*u = y) :
-    v.Res u 0 := by
-  obtain ⟨b,hb⟩ := v.quadratic hx.bdd hy.bdd h
-  have : b = 0 := by simpa using v.transfer h ((hb.pow 2).add (hx.mul hb)) hy
-  exact this ▸ hb
 
 /-- Discharge ring-operation reduction (`Res`) goals. -/
 scoped macro "lagoon_res" : tactic =>

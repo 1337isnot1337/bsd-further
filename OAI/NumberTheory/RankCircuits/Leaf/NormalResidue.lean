@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Leaf.Normal
@@ -48,23 +49,6 @@ theorem res_owe {σ a : ℝˢ} (s : g.Mod σ) (m : g.Mod a) :
 
 @[legal] theorem legal_rowe : Legal (rowe (g:=g)) :=
   legal_binary howe (by legal) fun _ _ s m => ⟨by trop,res_owe s m⟩
-
-theorem rowe_nonneg : 0 ≤ rowe σ a := by rtrop
-
-theorem rowe_le : rowe σ a ≤ |σ| + |a| := by rtrop
-
-theorem rowe_lip : |rowe σ a - rowe τ b| ≤ |σ-τ| + |a-b| := by
-  rtrop [howe_lip σ.val a.val τ.val b.val]
-
-theorem rowe_scale {t : g.R} (p : 0 ≤ t) :
-    rowe (t*σ) (t*a) = t * rowe σ a := by
-  unfold rowe
-  rw [Scale.R.val_mul,Scale.R.val_mul, howe_scale _ _ (t:=t.val) p, Scale.res_mul (by trop) (by trop)]
-  simp
-
-theorem rowe_zero : rowe 0 a = max a 0 := by
-  have h : g.Tiny ((rowe 0 a).val - howe 0 a.val) := val_rowe _ _
-  rtrop [howe_zero a.val]
 
 end
 
@@ -118,17 +102,10 @@ theorem rtail_scale {t : g.R} (p : 0 ≤ t) :
   rw [Scale.R.val_mul,Scale.R.val_mul, htail_scale _ _ (t:=t.val) p, Scale.res_mul (by trop) (by trop)]
   simp
 
-theorem rtail_zero : rtail 0 a = max a 0 := by
-  have h : g.Tiny ((rtail 0 a).val - htail 0 a.val) := val_rtail _ _
-  rtrop [htail_zero a.val]
-
 end
 
 theorem howe_le_tail (σ a : ℝˢ) : howe σ a ≤ htail σ a := by
   standardize; exact owe_le_tail ..
-
-theorem rowe_le_tail (σ a : g.R) : rowe σ a ≤ rtail σ a := by
-  rtrop [howe_le_tail σ.val a.val]
 
 theorem htail_exp (σ a : ℝˢ) : htail σ a ≤ hexp (a + σ^2) := by
   standardize; exact tail_exp ..

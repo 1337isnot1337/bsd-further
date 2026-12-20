@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.ScoreSector.Defs
@@ -204,10 +205,6 @@ lemma sector_equiv {U : Y → K} {u : Y → ℝ} (e : X ≃ Y) (he : L.Local M e
   le_antisymm (P.sector_le_of_pull he hT hw) <|
     P.sector_le_of_pull he.symm (fun _ => by rw [hT, e.apply_symm_apply])
       (fun _ => by rw [hw, e.apply_symm_apply])
-
-lemma sector_comap (L : Layout S X) (w : X → ℝ) (T : X → K) (e : Y ≃ X) :
-    P.sector (L.comap e) (fun y => w (e y)) (fun y => T (e y)) = P.sector L w T :=
-  P.sector_equiv e (L.local_comap e) (fun _ => rfl) (fun _ => rfl)
 
 lemma sector_const_score [Finite X] (L : Layout S X) (c : ℝ) (hT : T ≠ 0) :
     P.sector L (fun _ => c) T = ↑(P.real L T + c) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Flat
 public import OAI.NumberTheory.RankCircuits.Cash.Field
@@ -175,11 +176,6 @@ theorem box.tail_zero {a b c : g.R} (h : X.box a) (k : Y.box b) (e : a+b+c ≤ 0
 
 theorem box.d_sq_le {a b : g.R} (h : X.box a) (k : Y.box b) :
     X.d Y ^ 2 ≤ (a+b) * X.d₁ Y := by flat X Y using h,k; cash
-
-theorem subsingleton_of_mass_zero (h : V.mass = 0) : Subsingleton V.Pt := by
-  constructor
-  intro X Y
-  flat X Y using h <;> cash
 
 end Pt
 end OAI.NumberTheory.RankCircuits.Arena

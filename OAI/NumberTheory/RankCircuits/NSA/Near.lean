@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.NSA.Scale
@@ -145,8 +146,6 @@ theorem near_of_compact {K : Set A} (hK : IsCompact K) (hx : HoldsSet K x) :
 theorem ns_of_compact {K : Set A} (hK : IsCompact K) (hx : HoldsSet K x) : NS x :=
   (near_of_compact hK hx).choose_spec.2.ns
 
-theorem ns_of_compactSpace [CompactSpace A] (x : Hy A) : NS x :=
-  ns_of_compact isCompact_univ (by standardize; trivial)
 end Topology
 
 section Metric

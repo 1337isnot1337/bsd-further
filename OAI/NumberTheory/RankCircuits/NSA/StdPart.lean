@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Residue
 
@@ -110,8 +111,6 @@ lemma cast_natCast (n : ℕ) : g.ofReal (↑n) = ↑n :=
   EmbedStd.natCast (K:=g.R) n
 lemma cast_intCast (n : ℤ) : g.ofReal (↑n) = ↑n :=
   EmbedStd.intCast (K:=g.R) n
-lemma cast_ratCast (n : ℚ) : g.ofReal (↑n) = ↑n :=
-  EmbedStd.ratCast (K:=g.R) n
 lemma cast_neg (a : ℝ) : g.ofReal (-a) = -(g.ofReal a) :=
   EmbedStd.neg (K:=g.R) a
 lemma cast_inv (a : ℝ) : g.ofReal (a⁻¹) = (g.ofReal a)⁻¹ :=
@@ -268,7 +267,5 @@ lemma div (h : HasSt x a) (k : HasSt y b) (hb : b ≠ 0) : HasSt (x/y) (a/b) := 
 lemma val {g : Scale} {z : g.R} : HasSt z.val a ↔ HasSt z a := Iff.rfl
 
 end HasSt
-
-theorem sts_val {g : Scale} (z : g.R) : sts z.val = sts z := rfl
 
 end OAI.NumberTheory.RankCircuits.NSA

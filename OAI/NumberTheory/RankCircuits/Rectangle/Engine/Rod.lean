@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: geometric layer. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Engine.Volume
@@ -137,10 +138,6 @@ end Rod
 
 lemma time_sends (d : z.Pulse p) (X : z.Land p I) : (z.time d).Sends X X := by
   standardize; exact fun c x => (X c).smul_mem _
-
-lemma time_natural (d : z.Pulse p) (r : z.Rod p I J) (x : z.vec c I) :
-    r.hit ((z.time d).hit x) = (z.time d).hit (r.hit x) := by
-  standardize; exact (r c).map_smul _ _
 
 
 end Params

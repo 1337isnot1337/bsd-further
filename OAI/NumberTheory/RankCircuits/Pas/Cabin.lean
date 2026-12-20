@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Axis
 
@@ -41,14 +42,6 @@ variable (a : Air S n T) (i : fixed (Fin 12))
 lemma orth_mix_probe : hpOrth a.mix a.probe := by
   standardize
   exact (Port.fst_orth_snd.sub_right _).inside _
-
-lemma orth_mix_tank : hpOrth a.mix a.tank := by
-  standardize
-  exact (Port.fst_orth_snd.sub_right _).inside _
-
-lemma orth_probe_tank : hpOrth a.probe a.tank := by
-  standardize
-  exact ((Port.fst_orth_snd.sub_right _).inside _).inside _
 
 lemma orth_mix_spare : hpOrth a.mix (a.spare i) := by
   standardize

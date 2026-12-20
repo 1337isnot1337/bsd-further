@@ -45,9 +45,5 @@ theorem sum_diff : hsumOn z.primes (fun p => z.k.diff p) = z.k.rd := by
 
 theorem mod_diff (p) : z.u.Mod (z.k.diff p) := by trop
 
-theorem sum_res_diff :
-    Scale.sumOn z.primes (fun p => z.G.res (z.k.diff p)) = z.G.res z.k.rd := by
-  rw [Scale.sumOn_res _ (g := fun p => z.k.diff p) (by legal) (fun _ _ => by trop), sum_diff]
-
 end Params
 end OAI.NumberTheory.RankCircuits.Square

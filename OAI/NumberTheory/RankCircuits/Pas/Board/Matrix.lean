@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Board.Height
 public import OAI.NumberTheory.RankCircuits.Pas.Axis.Compress
@@ -31,11 +32,6 @@ variable {S : Obj.{0}} {m : ℕˢ}
 lemma zHt_nonneg (P : zMat S) : 0 ≤ zHt P := by
   standardize
   exact zHeight_nonneg P
-
-lemma hpCoin_orth_half (x : HP S (HFin (2*m))) :
-    hpOrth (hpCoin x) (hpHalf x) := by
-  standardize
-  exact (Port.coin_orth_half m).inside x
 
 variable [HIdx S]
 
@@ -82,10 +78,5 @@ lemma hpShift_zero (x : HP S (HFin m)) : hpShift x 0 = 1 := by
   standardize
   simp only [Pi.zero_apply,shiftM_zero]
   exact x.vary_one
-
-omit [HIdx S] in
-lemma hpShift_const (x : HP S (HFin m)) (z : ℤˢ) :
-    hpShift x (iconst S z) = hpInf x (zShift m z) := by
-  standardize; rfl
 
 end OAI.NumberTheory.RankCircuits.Pas

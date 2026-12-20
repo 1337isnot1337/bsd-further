@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Pack.Route
@@ -19,9 +20,6 @@ variable {S A I B : Obj.{0}}
 
 lemma lap_apply (p : HP S A) (k : S ⟶ᵢ I) (d : A ⟶ᵢ A) (s : S) :
     lap p k d s = k (hpPut p s (d (p s))) := by standardize; rfl
-
-lemma atPort_apply (p : HP S A) (k : S ⟶ᵢ I) (i : A) (s : S) :
-    atPort p k i s = k (hpPut p s i) := by standardize; rfl
 
 lemma atPort_put (p : HP S A) (f : A ⟶ᵢ I) (i : A) :
     atPort p (icomp f (hpGet p)) i = iconst S (f i) := by

@@ -45,9 +45,6 @@ local notation "k" => q.grip ε
 def fuel (G : Gear z.rankR) :=
   2 * overhead z + 2 * coarseK z.E + G.m / 2 * (10*cushion G)
 
-lemma fuel_nonneg : 0 ≤ fuel G := by
-  cash [(over_bounds z).1,coarseK_pos z.E,G.hm,one_cushion G] unfold [fuel]
-
 include r
 
 lemma brake (m : z.main.G.Mod (k))

@@ -77,9 +77,6 @@ lemma liquid_mono : Monotone x.liquid :=
 lemma ht_le (t : Ticket K α) : x.ht ≤ x.liquid t :=
   x.liquid_mono (show 0 ≤ t from fun _ => Test.nonneg)
 
-lemma liquid_nonneg (t) : 0 ≤ x.liquid t :=
-  x.ht_nonneg.trans (x.ht_le t)
-
 end
 
 variable {x : Desk P α} {y : Desk P β} {z : Desk P γ}
@@ -175,22 +172,14 @@ def relabel : Desk P β :=
 lemma relabel_merge : Merge (relabelCtx x e) (x.relabel e) :=
   (Grading.merge _).choose_spec
 
-lemma carry_relabel : x.Carries id (x.relabel e) e :=
-  (x.relabel_merge e).carry ()
-
 lemma liquid_relabel (t : Ticket K α) :
     (x.relabel e).liquid (fun w => (t w).pull e) ≤ x.liquid t := by
   simpa only [Fintype.sum_unique] using! (x.relabel_merge e).liquid (fun _ => t)
-
-lemma ht_relabel : (x.relabel e).ht ≤ x.ht := x.liquid_relabel e 0
 
 lemma H_relabel (f : α → A) : (x.relabel e).H (f ∘ e) = x.H f :=
   ((x.relabel_merge e).H _).trans
     (Flow.Laws.reindex (relabelCtx x e) x.ctx (Equiv.refl _) e
       (fun _ => rfl) (fun _ _ => rfl) none 0 (.exact 1 f))
-
-lemma e_relabel : (x.relabel e).e = x.e :=
-  ((x.relabel e).H_inj e.injective).symm.trans (x.H_relabel e id)
 
 lemma relabel_joint (z : Ctx P.flow) (f : α → z.Ω → A) :
     ((x.relabel e).ctx.prod z).ent (fun p => f (e p.1) p.2) =
@@ -202,9 +191,6 @@ lemma relabel_joint (z : Ctx P.flow) (f : α → z.Ω → A) :
 
 lemma relabel_dom : (x.relabel e).Dom e x id :=
   ⟨by simp, fun z _ f => (x.relabel_joint e z f).le⟩
-
-lemma dom_relabel : x.Dom id (x.relabel e) e :=
-  ⟨by simp, fun z _ f => (x.relabel_joint e z f).ge⟩
 
 end Desk
 

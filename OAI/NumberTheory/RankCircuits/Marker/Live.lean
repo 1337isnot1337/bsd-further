@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Igneous.Rack
 
@@ -20,9 +21,6 @@ instance : Nonempty Marker := by
 
 theorem mem_pool (i : Marker) (k : ℕˢ) :
     i ∈ pool k ↔ hval i + k < markerCount := by standardize; rfl
-
-theorem mem_retired (i : Marker) (k : ℕˢ) :
-    i ∈ retired k ↔ i ∉ pool k := by standardize; rfl
 
 theorem pool_anti {k l : ℕˢ} (le : k ≤ l) {i : Marker} (hi : i ∈ pool l) : i ∈ pool k := by
   standardize with le hi; omega
@@ -72,13 +70,6 @@ theorem RetireOK.pool_card_cast (hk : RetireOK k) :
   rw [pool_card, ← markerCount_cast]
   have room := hk.room
   standardize with room; exact Nat.cast_sub room.le
-
-theorem RetireOK.retired_card (hk : RetireOK k) :
-    hcard (ISub (retired k)) = k := by
-  have room := hk.room
-  have add := pool_retired_card k
-  rw [pool_card] at add
-  standardize with room add; omega
 
 theorem RetireOK.plenty (hk : RetireOK k) :
     m/2 ≤ (hcard (ISub (pool k)) : ℝˢ) := by

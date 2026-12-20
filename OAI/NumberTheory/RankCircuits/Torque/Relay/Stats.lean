@@ -82,6 +82,3 @@ lemma send_nd : (h.send p X).nd (h.send p Y) = X.nd Y := by
   rw [send_def,send_def,Iso.nd_move]
   apply (sq_eq_sq₀ (by trop) (by trop)).mp
   rw [Flag.nd_prod m]; ring
-
-lemma send_nd₁ : (h.send p X).nd₁ (h.send p Y) = X.nd₁ Y := by
-  rw [send_def,send_def,Iso.nd₁_move,Flag.nd₁_prod m]; ring

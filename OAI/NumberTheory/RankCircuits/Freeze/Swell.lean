@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Safe
@@ -80,11 +81,6 @@ theorem flashPad_signal (t : Spins z) : Signal 0 (uniform (flashPad t)) :=
 theorem flashPad_safe (t : Spins z) : Safe (uniform (flashPad t)) :=
   (flashPad_signal t).safe (by trop)
 
-theorem flashPad_add (t u : Spins z) : flashPad (t+u) = flashPad t * flashPad u := by
-  apply arr_ext; intro i
-  rw [flashPad_apply,NF.rows_mul,flashPad_apply,flashPad_apply, ←pixelChip_add]
-  rw [show (t+u) i = t i + u i by standardize; rfl]
-
 namespace Torch
 variable (T : Torch z)
 
@@ -104,11 +100,6 @@ theorem flagWith_signal {r} {k : Steps z} (h : ∀ i, T.stub (k i) ≤ r) (t : S
 theorem flagWith_safe {k : Steps z} (h : Tunable k) (t : Spins z) :
     Safe (uniform (T.flagWith k t)) :=
   T.flagWith_signal (T.stub_small h) t
-
-theorem flagWith_zero (k : Steps z) : T.flagWith k 0 = T.flag k := by
-  apply arr_ext; intro i
-  rw [flagWith_apply,flag_apply, show (0 : Spins z) i = 0 by standardize; rfl,
-    padLift_zero,add_zero]
 
 end Torch
 end OAI.NumberTheory.RankCircuits.Igneous.Freeze

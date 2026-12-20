@@ -57,8 +57,6 @@ theorem abs_nd_sub : |X.nd Z - Y.nd Z| ≤ X.nd Y :=
   Pt.abs_d_sub X.unitPt Y.unitPt Z.unitPt
 theorem abs_nd_sub_pair : |X.nd Z - Y.nd W| ≤ X.nd Y + Z.nd W :=
   Pt.abs_d_sub_pair X.unitPt Y.unitPt Z.unitPt W.unitPt
-theorem abs_nnorm_sub : |X.nnorm - Y.nnorm| ≤ X.nd Y :=
-  Pt.abs_norm_sub X.unitPt Y.unitPt
 theorem abs_ntr_sub_le_nd₁ : |X.ntr - Y.ntr| ≤ X.nd₁ Y :=
   Pt.abs_tr_sub_le_d₁ X.unitPt Y.unitPt
 theorem abs_npair : |X.npair Y| ≤ X.nnorm * Y.nnorm :=
@@ -73,12 +71,6 @@ theorem abs_ntail_sub : |X.ntail Y a - Z.ntail W a| ≤ X.nd Z + Y.nd W :=
   Pt.abs_tail_sub X.unitPt Y.unitPt Z.unitPt W.unitPt a
 theorem nowe_lipschitz_one_side : X.nowe Y a ≤ Z.nowe W a + (X.nowe Z 0 + W.nowe Y 0) :=
   Pt.owe_lipschitz_one_side X.unitPt Y.unitPt Z.unitPt W.unitPt a
-theorem ntail_lipschitz_one_side : X.ntail Y a ≤ Z.ntail W a + (X.ntail Z 0 + W.ntail Y 0) :=
-  Pt.tail_lipschitz_one_side X.unitPt Y.unitPt Z.unitPt W.unitPt a
-theorem nowe_triangle : X.nowe Z (a + b) ≤ X.nowe Y a + Y.nowe Z b :=
-  Pt.owe_triangle X.unitPt Y.unitPt Z.unitPt a b
-theorem ntail_triangle : X.ntail Z (a + b) ≤ X.ntail Y a + Y.ntail Z b :=
-  Pt.tail_triangle X.unitPt Y.unitPt Z.unitPt a b
 theorem nowe_le_nd₁ : X.nowe Y 0 ≤ X.nd₁ Y :=
   Pt.owe_le_d₁ X.unitPt Y.unitPt
 theorem ntail_le_nd : X.ntail Y 0 ≤ X.nd Y :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Igneous.Numbers
@@ -34,8 +35,6 @@ theorem gain_sq : gain ^ 2 = W := (pow_mul ..).symm
 
 theorem blend_pos : 0 < blend := by trop
 theorem blend_lt : blend < 1 := by trop
-theorem mix_span : blend * span = mesh :=
-  div_mul_cancel₀ _ (by trop)
 
 theorem bits_size : (2:ℝˢ) ^ bits = Q 800 :=
   (Q_pow_two 800).symm
@@ -46,9 +45,6 @@ theorem mesh_exact : (2:ℝˢ) ^ bits * mesh = W := by
 
 def bias : Hy (Set.Icc (0:ℝ) 1) :=
   ★[b := blend, p := blend_pos, q := blend_lt](⟨b,p.le,q.le⟩)
-
-theorem bias_val : ★[b:=bias](b.val) = blend := by
-  unfold bias; standardize; rfl
 
 
 theorem bits_bound : (bits:ℝˢ) < U := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Product
@@ -196,11 +197,6 @@ lemma prin_apply (x : K) (v : Place K) : prin x v = log (v.abs x) := rfl
 @[simp] lemma prin_pow (x : K) (n : ℕ) : prin (x^n) = n • prin x := by
   ext; simp [prin_apply, log_pow]
 
-lemma prin_mul {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) : prin (x*y) = prin x + prin y := by
-  ext v
-  rw [prin_apply, map_mul, log_mul (v.abs.pos hx).ne' (v.abs.pos hy).ne']
-  rfl
-
 lemma cost_iff {a : Divisor K} {x : K} (hx : x ≠ 0) : a.Cost x ↔ prin x ≤ a :=
   forall_congr' fun v => (log_le_iff_le_exp (v.abs.pos hx)).symm
 
@@ -349,9 +345,6 @@ lemma ht_sum_le {ι : Type*} (s : Finset ι) (x : ι → K) :
 
 lemma ht_add_le (x y : K) : ht (x+y) ≤ ht x + ht y + log 2 := by
   simpa using ht_sum_le Finset.univ ![x,y]
-
-lemma ht_sub_le (x y : K) : ht (x-y) ≤ ht x + ht y + log 2 := by
-  simpa [sub_eq_add_neg] using ht_add_le x (-y)
 
 lemma Divisor.bill_natCast (n : ℕ) : bill (n:K) = arch (log n) := by
   ext v

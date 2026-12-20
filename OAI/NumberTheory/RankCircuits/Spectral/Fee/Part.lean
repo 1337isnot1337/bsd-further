@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -27,9 +28,6 @@ structure Part (S : Set V.Aut) (L M : Loss V) : Prop where
 
 lemma Mute.refl (h : Mute S L) : Part S L L :=
   ⟨h, 0, mute_zero, (add_zero _).symm⟩
-
-lemma Mute.rflPart (h : Mute S L) (e : L = M) : Part S L M :=
-  e ▸ h.refl
 
 lemma Mute.part_zero (h : Mute S M) : Part S (0 : Loss V) M :=
   ⟨mute_zero, M, h, (zero_add _).symm⟩

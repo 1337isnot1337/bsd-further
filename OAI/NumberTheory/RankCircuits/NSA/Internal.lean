@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.SetTheory.Cardinal.Finite
 public import OAI.NumberTheory.RankCircuits.NSA.Transfer
@@ -169,10 +170,6 @@ variable {B : A ⟶ᵢ fixed (Type v)}
 @[internal] def deval (f : DArr B) (x : A) : B x := ★(f x)
 
 instance : CoeFun (DArr B) (fun _ => ∀ x, B x) := ⟨deval⟩
-
-theorem darr_ext {f g : DArr B} : (∀ x, f x = g x) → f=g := by
-  standardize
-  exact fun h => funext h
 
 end
 

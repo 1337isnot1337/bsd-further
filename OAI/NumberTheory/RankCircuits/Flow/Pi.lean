@@ -263,10 +263,6 @@ def rows (f : A →+ B) (I : Type) : (I → A) →+ (I → B) where
   map_zero' := funext fun _ ↦ map_zero f
   map_add' _ _ := funext fun _ ↦ map_add f _ _
 
-theorem rows_injective {f : A →+ B} (h : Function.Injective f) (I : Type) :
-    Function.Injective (rows f I) :=
-  fun _ _ e ↦ funext fun i ↦ h (congrFun e i)
-
 variable (I) (x y : Deck F A)
 
 theorem block_mono {x y : Deck F A} (h : x ≤ y) : x.block I ≤ y.block I :=
@@ -296,43 +292,6 @@ theorem Full.block {x : Deck F A} (h : x.Full) : (x.block I).Full :=
 
 @[simp] theorem defect_block [Laws F] :
     (x.block I).defect = Fintype.card I * x.defect := by simp [block]
-
-theorem rank_block_exact [Laws F] (v d) (f : A →+ B) :
-    (x.block I).rank v (.exact d (rows f I)) =
-      Fintype.card I * x.rank v (.exact d f) := by
-  simpa using! rank_pi_exact (fun _ ↦ x) v d (fun _ : I ↦ ⇑f)
-
-theorem block_prod_map (z : Deck F B) :
-    ∃ f : ((I → A) × (I → B)) →+ (I → A × B),
-      Function.Injective f ∧
-      ((x.block I).prod (z.block I)).map f = (x.prod z).block I := by
-  let f := (rows (.inl A B) I).coprod (rows (.inr A B) I)
-  refine ⟨f, ?_, ?_⟩
-  · have eval p i : f p i = (p.1 i, p.2 i) := by simp [f, rows]
-    intro p q h
-    have k i := congrFun h i
-    simp only [eval, Prod.mk.injEq] at k
-    exact Prod.ext (funext fun i ↦ (k i).1) (funext fun i ↦ (k i).2)
-  · rw [prod_coprod, map_rows, map_rows, prod_eq, block_add]
-
-theorem block_transpose (J : Type) [Fintype J] :
-    ∃ f : (I → J → A) →+ (J → I → A),
-      Function.Injective f ∧
-      ((x.block J).block I).map f = (x.block I).block J := by
-  classical
-  let f : (I → J → A) →+ (J → I → A) := ⟨⟨fun p j i ↦ p i j, rfl⟩, fun _ _ ↦ rfl⟩
-  refine ⟨f, ?_, ?_⟩
-  · exact fun _ _ h ↦ funext fun i ↦ funext fun j ↦ congrFun (congrFun h j) i
-  · simp only [block, pi_eq, sum_map, map_map]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun j _ ↦ Finset.sum_congr rfl (fun i _ ↦ ?_))
-
-    apply x.map_congr
-    intro a _
-    funext j' i'
-    change (Pi.single i (Pi.single j a) : I → J → A) i' j' =
-      (Pi.single j (Pi.single i a) : J → I → A) j' i'
-    by_cases hi : i' = i <;> by_cases hj : j' = j <;> simp [hi, hj]
 
 end Deck
 end OAI.NumberTheory.RankCircuits.Flow

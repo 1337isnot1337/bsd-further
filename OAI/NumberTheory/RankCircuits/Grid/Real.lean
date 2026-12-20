@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Grid.GL
@@ -37,10 +38,6 @@ section Cast
 
 theorem hzv_hmvec [HIdx J] (A : HMatrix I J ℤ) (x : J ⟶ᵢ ℤˢ) :
     hzv (hmvec A x) = hmvec (hzm A) (hzv x) := by standardize; exact Frames.zv_mulVec ..
-
-theorem hzm_mul [HIdx J] (A : HMatrix I J ℤ) (B : HMatrix J K ℤ) :
-    hzm (A*B) = hzm A * hzm B := by
-  standardize; ext; simp [Matrix.mul_apply]
 
 variable [HIdx I]
 @[internal] def hzg (g : HGL I ℤ) : HGL I ℝ := ★ᵢ[I](Frames.zg g)

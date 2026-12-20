@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.Fields
 
@@ -49,11 +50,7 @@ variable (x y : I ⟶ᵢ J ⟶ᵢ k.K) (a : I)
 
 theorem rows_zero : (0 : I ⟶ᵢ J ⟶ᵢ k.K) a = 0 := by standardize; rfl
 theorem rows_one : (1 : I ⟶ᵢ J ⟶ᵢ k.K) a = 1 := by standardize; rfl
-theorem rows_add : (x+y) a = x a+y a := by standardize; rfl
-theorem rows_sub : (x-y) a = x a-y a := by standardize; rfl
 theorem rows_neg : (-x) a = -x a := by standardize; rfl
 theorem rows_mul : (x*y) a = x a*y a := by standardize; rfl
-theorem rows_div : (x/y) a = x a/y a := by standardize; rfl
-theorem rows_inv : (x⁻¹) a = (x a)⁻¹ := by standardize; rfl
 
 end OAI.NumberTheory.RankCircuits.Square.NF

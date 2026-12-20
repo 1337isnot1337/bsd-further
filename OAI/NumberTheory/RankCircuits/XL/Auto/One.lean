@@ -42,9 +42,6 @@ lemma oneFixed_iff_rat (x : X) :
   · intro h γ m
     exact h _ (by rwa [irat_sgQ,Level.ig_mem_ga])
 
-lemma oneFixed {s : Sect X} (h : Fixed L s) : OneFixed L (s 1) :=
-  (oneFixed_iff_rat _).mpr fun γ m => h.stabilizer _ γ (by simpa)
-
 lemma ext_one (d : L.FullDet) {s t : Sect X}
     (hs : Fixed L s) (ht : Fixed L t) (e : s 1 = t 1) : s = t :=
   d.cover_one.ext hs ht (fun _ => e)

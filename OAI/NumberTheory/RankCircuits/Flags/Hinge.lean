@@ -157,11 +157,6 @@ theorem d₁_triangle : X.d₁ Z ≤ X.d₁ Y + Y.d₁ Z := by
   simp only [add_zero] at h k
   cash
 
-theorem d₁_sort :
-    (X ⊓ Y).d₁ (Z ⊓ W) + (X ⊔ Y).d₁ (Z ⊔ W) ≤ X.d₁ Z + Y.d₁ W := by
-  unfold d₁
-  cash [X.owe_sort Y Z W 0,Z.owe_sort W X Y 0]
-
 theorem d₁_add : (X+Z).d₁ (Y+W) ≤ X.d₁ Y + Z.d₁ W := by
   unfold d₁
   have h := X.owe_add Y Z W 0 0

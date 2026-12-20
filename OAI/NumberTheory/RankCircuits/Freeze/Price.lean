@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Igneous.Rate
@@ -118,9 +119,6 @@ example : levelPrice E l hor ≺ₐ[Q 2000] levelPrice E l ver := by trop
 example : levelPrice E l ver ≼ (Q 2000)⁻¹ := by trop
 example : 1 ≺ₐ[S] levelSize E l hor := by trop
 example : levelSize E l hor ≺ levelSize E l ver := by trop
-
-theorem levelC_hv : levelC E l hor ∣ levelC E l ver :=
-  dvd_of_le _ (levelC_dvd ..) (levelC_dvd ..) (by trop)
 
 /-! ### Price of labels -/
 

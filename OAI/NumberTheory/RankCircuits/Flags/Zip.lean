@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Flag
@@ -241,9 +242,6 @@ def flag (x : V.Sub) :=
 
 @[simp] theorem cut_flag (x : V.Sub) (t) :
     x.flag.cut t = if 1 < t then ⊥ else if t ≤ 0 then ⊤ else x := rfl
-
-theorem flag_on (x : V.Sub) (h₀ : 0 ∈ s) (h₁ : 1 ∈ s) :
-    x.flag.On s := (Flag.on_zero h₀).boxMap h₀ h₁
 
 theorem flag_within (x : V.Sub) : x.flag.Within 0 1 := Flag.within_boxMap zero_le_one
 

@@ -36,8 +36,5 @@ def flashFlag (u : V.carrier.Sub) : V.Pt :=
 theorem projects_flashFlag (u) : V.Projects u.flag (V.flashFlag u) :=
   V.projects_project ..
 
-theorem flashFlag_box (u) : (V.flashFlag u).box 1 :=
-  (V.projects_flashFlag u).box (by rtrop) u.flag_box
-
 end Arena.Obj
 end OAI.NumberTheory.RankCircuits

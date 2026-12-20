@@ -199,12 +199,6 @@ lemma Pair.amp_eq (h : e.Pair q q') :
     simp only [← exp_add]; congr 1; ring
   linear_combination 8 * q.b * q.m * v
 
-lemma Pair.hor_eq (h : e.Pair q q') :
-    q'.hor = q.hor := by
-  simp only [Strip.hor,h.amp_eq,Strip.invWidth,Strip.s,h.x,h.ℓ]
-  rw [show q.x-e.gap+q.ℓ=q.x+q.ℓ-e.gap by ring, exp_sub, exp_sub, exp_neg]
-  field_simp
-
 lemma error_nn (e : Return) (θ) : 0 ≤ e.error θ := Real.sqrt_nonneg _
 
 end Return

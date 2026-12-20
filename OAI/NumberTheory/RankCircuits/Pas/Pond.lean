@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Pair
@@ -164,7 +165,6 @@ theorem stain_id (t u) : X.stain (Hom.id V) Y t u =
 
 theorem pondSq_nonneg : 0 ≤ X.pondSq Y := bleed_nonneg ..
 theorem chordSq_nonneg : 0 ≤ X.chordSq Y := add_nonneg (pondSq_nonneg ..) (pondSq_nonneg ..)
-theorem chordSq_comm : X.chordSq Y = Y.chordSq X := add_comm ..
 
 end Flag
 

@@ -118,8 +118,6 @@ def cobd : sl p →ₗ[ZMod p] (G → sl p) where
     funext g
     rw [RingHom.id_apply, Pi.smul_apply, map_smul, smul_sub]
 
-lemma cobd_apply (x : sl p) (g : G) : r.cobd x g = r.adj g x - x := rfl
-
 lemma adj_continuous [IsTopologicalGroup G] (x : sl p) :
     Continuous (fun g => r.adj g x) :=
   ((r.continuous.mul continuous_const).mul (r.continuous.comp continuous_inv)).subtype_mk _

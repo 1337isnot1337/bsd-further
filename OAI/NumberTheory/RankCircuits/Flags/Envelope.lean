@@ -185,12 +185,6 @@ theorem change_lower_move :
   rw [X.d_comm (E.P X),Y.d_comm (E.P Y),X.d_comm (E.P Y)] at u
   cash [E.gap X Y,E.D_eq Y]
 
-/-- Instead with metric contraction slack. -/
-theorem change_lower_d :
-    (E.P X).d Y ^ 2 - (E.P X).d X ^ 2 - X.d Y ^ 2 +
-      (X.d Y - (E.P X).d (E.P Y))^2 ≤ 2*(E.D Y - E.D X) := by
-  cash [E.gap X Y,E.D_eq Y,(E.P X).d_quad (E.P Y) X Y]
-
 theorem change_lower :
     (E.P X).d Y ^ 2 - (E.P X).d X ^ 2 - X.d Y ^ 2 ≤ 2*(E.D Y - E.D X) := by
   cash [E.change_lower_move X Y]

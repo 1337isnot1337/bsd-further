@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Maneuver
 
@@ -143,11 +144,6 @@ lemma wrap_comm (u v s t X) :
     wrap u v (wrap s t X) = wrap s t (wrap u v X) := by
   apply HMatrix.ext; intro i j
   simp only [wrap_apply]
-  ring
-
-lemma wrap_smul (u v X) (x : ℂˢ) : wrap u v (x • X) = x • wrap u v X := by
-  apply HMatrix.ext; intro i j
-  simp only [wrap_apply, HMatrix.smul_apply]
   ring
 
 lemma wrap_mul (h : ∀ i, v i ≠ 0) :

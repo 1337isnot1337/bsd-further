@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Ticket.Cut
@@ -156,13 +157,6 @@ theorem charge_inc (i : U ≤ W)
   have j : P ⊔ a.cut U ⊔ b.cut ⊤ ≤ a.cut U ⊔ (a.cut V ⊔ b.cut ⊤) :=
     supLE (supLE (h.trans sub₂) sub₁) (sub₂.trans sub₂)
   trop only [diminish (a.cut W) j, split (a.cut_mono i) (a.cut V ⊔ b.cut ⊤)]
-
-theorem drop_self (h : a.Solid) : a.Drop a 0 where
-  arrow := a.arrow_id
-  solid := h
-  nn := le_rfl
-  mod_p := by trop only
-  twist := by intros; trop only
 
 end Label
 end Book

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -60,14 +61,6 @@ lemma dg_body_le (cost : k.f.Mod ((k.body s x).dg F)) :
   rw [F.lift_sub _ _] at g
   unfold Bundle.dg
   rtrop only [g]
-
-lemma mod_dg_base (cost : k.f.Mod ((k.body s x).dg F)) :
-    k.f.Mod ((z.slot s x k.base).dg F) := by
-  have c : Ceiling k.f (fun U => (z.slot s x k.base).d U) :=
-    k.ceiling_base (by trop) (by trop) hx
-  have u : k.f.Mod (max ((z.slot s x k.base).dg F) 0 : z.G.R) :=
-    c.mod_lift_pos hf
-  rtrop only [u,cost,k.dg_body_le hs hx hf cost]
 
 
 lemma dg_via_stable {q : Scale} (lo : k.Ω < q) (hi : q ≤ z.G)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Leaf.Entropy
@@ -26,9 +27,6 @@ variable [f : HFinite P] [n : Nonempty P]
   standardize with f n
   refine ⟨H_nonneg _,le_trans (b:=H (@id P)) ?_ (H_le_log_card _)⟩
   exact Factors.H_le (fun _ _ => congrArg X)
-
-theorem hH_le_info (X : P ⟶ᵢ B) [u : HFinite B] : hH X ≤ Ramp.info B := by
-  standardize with f n u; exact H_le_log_card _
 
 end
 

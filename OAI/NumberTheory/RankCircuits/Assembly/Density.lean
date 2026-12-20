@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Route
@@ -89,12 +90,6 @@ namespace Strip
 variable (q : Strip) (D : Dial)
 
 def posArc (a : D.Arc) := (q.mesh D).place a + q.x
-
-lemma arc_st (a) :
-    HasSt (q.arc D a).a (exp (q.posArc D a)) ∧
-    HasSt (q.arc D a).b (exp (q.posArc D a)) ∧
-    HasSt (density (q.arc D a)) (exp (-q.posArc D a)) :=
-  fence_st (((q.mesh D).shadow a).add (.of_std _)) (q.mesh D).short
 
 lemma arc_sum_density :
     hsum (fun a => density (q.arc D a) * (q.arc D a).ell) = std q.invWidth := by

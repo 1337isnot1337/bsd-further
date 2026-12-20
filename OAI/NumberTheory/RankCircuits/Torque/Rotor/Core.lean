@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Prism.Warp
@@ -57,8 +58,6 @@ variable {S : Obj.{0}} {m : ℕˢ} (D : Rotor S m)
 @[internal] def warp : zMat S := hpShift D.page D.gap
 
 lemma orth : hpOrth D.bit D.page := by standardize; exact D.rail.orth
-
-lemma gap_free : hpFree D.strip D.gap := by standardize; exact D.rail.stable
 
 lemma pos_natural : D.pos (natural S) = D.index := by
   standardize; exact Rail.pos_natural _

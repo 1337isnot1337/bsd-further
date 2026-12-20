@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.ScoreSector.Product
@@ -26,8 +27,6 @@ def embedBot : WithBot ℝ →+ EReal where
 @[simp] lemma embedBot_coe (x : ℝ) : embedBot x = x := rfl
 @[simp] lemma embedBot_le {x y : WithBot ℝ} : embedBot x ≤ embedBot y ↔ x ≤ y := by
   cases x <;> cases y <;> simp
-
-lemma embedBot_ne_top (x : WithBot ℝ) : embedBot x ≠ ⊤ := by cases x <;> simp
 
 end OAI.NumberTheory.RankCircuits.ScoreSector
 

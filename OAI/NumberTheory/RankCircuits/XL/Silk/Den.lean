@@ -176,9 +176,6 @@ lemma Box.mem_of_local (r : Box R) (m : Over R M)
   obtain ⟨a,ha,ga,w⟩ := (q.prime.mem_loc_mul m).mp (h Q q)
   silk
 
-lemma Box.mem_of_loc (r : Box R) (h : ∀ Q, MaxAt R Q → x ∈ loc R Q) : x ∈ R :=
-  r.mem_of_local r.over fun Q q => by silk [h Q q]
-
 lemma Box.le_frac (r : Box R) : R ≤ frac R := r.zero_prime.le_loc
 
 lemma Box.safe_frac (r : Box R) : Safe (frac R) := by

@@ -66,7 +66,6 @@ variable {p}
 
 variable (p)
 
-lemma blank_le (L) : blank p L ≤ L := Level.set_le bot_le
 lemma blank_le_plug (L) : blank p L ≤ plug p n L := Level.set_mono le_rfl bot_le
 lemma blank_mono : Monotone (blank p) := fun _ _ h => Level.set_mono h le_rfl
 lemma plug_anti {m n : ℕ} (h : m ≤ n) (L) : plug p n L ≤ plug p m L :=

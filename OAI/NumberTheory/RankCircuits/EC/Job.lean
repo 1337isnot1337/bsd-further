@@ -75,11 +75,6 @@ lemma vec_grid [NeZero n] (hp : P ∈ grid n) : E.vec P = 0 := by
   rw [mem_grid.mp hp,map_zero,←Nat.cast_smul_eq_nsmul ℝ] at h
   exact (smul_eq_zero.mp h.symm).resolve_left (by exact_mod_cast NeZero.ne n)
 
-lemma vec_auto [NeZero n] (g) (hp : P ∈ E.level n) :
-    E.vec (E.auto g P) = E.vec P := by
-  rw [←sub_eq_zero,←map_sub]
-  exact E.vec_grid (E.drift_grid g hp)
-
 lemma ell_le_C : E.ℓ ≤ E.C := E.bad_le _ E.ell_bad
 
 lemma r_le_C : E.r ≤ E.C := by have := E.C_dom; omega
@@ -107,7 +102,6 @@ lemma d_odd : Odd J.d := E.ell_odd.pow
 lemma k_lt_d : J.k < J.d := (Nat.lt_two_pow_self).trans_le
   (Nat.pow_le_pow_left E.ell.prop.two_le _)
 lemma d_large : 100 ≤ J.d := J.k_large.trans J.k_lt_d.le
-lemma ell_dvd : E.ℓ ∣ J.d := dvd_pow_self E.ℓ J.k_pos.ne'
 lemma d_dvd : J.d ∣ J.mainN := dvd_mul_of_dvd_right (dvd_pow_self _ (by decide)) _
 lemma main_dvd : J.mainN ∣ J.fullN := mul_dvd_mul_left _ (pow_dvd_pow _ (by decide))
 
@@ -211,8 +205,6 @@ def act (g : J.Gal) : ℂ ≃+* ℂ := J.arch (J.incl.comp g.toRingHom)
 lemma act_incl (g : J.Gal) (x : J.K) : J.act g (J.incl x) = J.incl (g x) :=
   J.arch_incl _ x
 
-lemma arch_read (e : Arch J.K) {x} (h : x ∈ J.S) : e (J.read x) = J.arch e x := by
-  rw [←arch_incl, incl_read J h]
 lemma fin_read {p} (e : FinEmb J.K p) {x} (h : x ∈ J.S) : e (J.read x) = J.fin e x := by
   rw [←fin_incl, incl_read J h]
 lemma act_read (g : J.Gal) {x} (h : x ∈ J.S) :

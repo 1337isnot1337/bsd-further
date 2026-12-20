@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank: sparse.
 
@@ -75,32 +76,5 @@ private theorem sq_perturb (X Y Y' : V.Pt)
     {h e : g.R} (r : X.d Y ≤ h) (s : Y.d Y' ≤ e) :
     X.d Y ^ 2 ≤ X.d Y' ^ 2 + 2*h*e := by
   cash [X.d_triangle Y' Y, Y.d_comm Y', X.d Y - X.d Y']
-
-/-- Two successive geodesic nudges of size b towards targets
-also moving slowly have small squared midpoint defect. -/
-theorem two_step (X Y Z R S : V.Pt)
-    {b h : g.R} (p : 0 ≤ b) (q : 2*b ≤ 1)
-    (xy : X.d Y ≤ h) (zy : Z.d Y ≤ h)
-    (rs : S.d R ≤ h)
-    (hy : Y.d (X.seg R b) ≤ b^2*h)
-    (hz : Z.d (Y.seg S b) ≤ b^2*h) :
-    Polygon.defect Z Y X ≤ (4*b*h)^2 := by
-  have j := X.d_triangle Y (X.seg R b)
-  have hseg := d_seg_diag Y S (X.seg R b) R p (by cash : b ≤ 1)
-  have bound : Z.d (X.seg R (2*b)) ≤ 4*b*h := by
-    have e₁ := Z.d_triangle (Y.seg S b) ((X.seg R b).seg R b)
-    have e₂ := Z.d_triangle ((X.seg R b).seg R b) (X.seg R (2*b))
-    rw [extend_cost X R p q] at e₂
-    cash
-  have d := Polygon.of_mid (Z:=Z) _ (extend_mid X R p q)
-  rw [d_comm _ Z] at d
-  have b2 := pow_le_pow_left₀ (d_nonneg ..) bound 2
-  have l := sq_perturb _ _ _ xy hy
-  have r := sq_perturb _ _ _ zy hy
-
-  unfold Polygon.defect at d ⊢
-  rw [Y.d_comm X, Z.d_comm X]
-  rw [d_comm (X.seg R b) Z] at d
-  cash only [d,b2,l,r]
 
 end OAI.NumberTheory.RankCircuits.Ramp

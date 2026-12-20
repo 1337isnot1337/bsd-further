@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SPD.Berth
@@ -102,10 +103,6 @@ theorem slot_active (i : Pixel E) :
   have h := fits E k; have h' := fits E 0
   standardize with h h'
   exact Fin.ext ((h.2.2.1 _).trans (h'.2.2.1 _).symm)
-
-theorem slot_zone (i : PortI E) : slot E k i ∈ zone E k := by
-  standardize
-  exact (Berth.mem_support _).mpr (.inl ⟨i,rfl⟩)
 
 theorem zone_live (h : k ≤ retireMax) (j : Marker) (hj : j ∈ zone E k) :
     hval j + k < markerCount := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality; replay performance. -/
 module
 import all OAI.NumberTheory.RankCircuits.NSA.RootCount
@@ -174,10 +175,6 @@ theorem QN_pos (i : ℕ) : 0 < QN i := by
 
 theorem Q_strictMono : StrictMono Q := by intro _ _ h; trop [Q_gap h]
 
-theorem QN_strictMono : StrictMono QN := by
-  intro i j h
-  exact_mod_cast (show (QN i : ℝˢ) < QN j from Q_strictMono h)
-
 
 /-- log of the (real, pre-rounding) horizon. -/
 @[expose] def logHorizonCore : ℝˢ :=
@@ -257,12 +254,6 @@ theorem Qbits_pos (i : ℕ) : 0 < Qbits i := by
 theorem Qbits_strictMono : StrictMono Qbits := by
   intro i j h
   exact_mod_cast (show (Qbits i : ℝˢ) < Qbits j by trop [bits_gap h])
-
-theorem QN_dvd {i j : ℕ} (h : i ≤ j) : QN i ∣ QN j := by
-  have hh := Qbits_strictMono.monotone h
-  unfold QN
-  standardize with hh
-  exact pow_dvd_pow _ hh
 
 
 -- Compare Q and log Q at closed numeric indices in trop.

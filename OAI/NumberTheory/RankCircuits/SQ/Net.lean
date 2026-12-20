@@ -33,8 +33,6 @@ theorem ticks_bounds : k.f.v ≤ (k.ticks : ℝˢ) ∧ (k.ticks : ℝˢ) ≤ k.f
   unfold ticks
   xtrop +cash
 
-theorem ticks_pos : 0 < k.ticks := by xtrop +cash
-
 /-- Step for radius A. -/
 def pitch (A : ℝˢ) := A / k.ticks
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Sole
 public import OAI.NumberTheory.RankCircuits.Crystal.Round
@@ -63,9 +64,6 @@ lemma coin_one (b) : coin (1 : Ore b) = 1 := by standardize; simp
 /-- Shear, positive slant convention. Applied *negatively* for spatial push. -/
 @[internal] def slantOre (b : FlareUp) (u : ℝˢ) (r : Hy Bool) (z : ℝˢ) : Ore b :=
   shearAmount (freq u r) z • rayOre b r
-
-lemma slantOre_zero (b u r) : slantOre b u r 0 = 0 := by
-  standardize; simp
 
 @[internal] def strandRatio (b : FlareUp) (u : ℝˢ) (r : Hy Bool) : ℂˢ :=
   ((hsqrt (freq u r) / hsqrt anchorFreq : ℝˢ) : ℂˢ) * coin (rayOre b r)

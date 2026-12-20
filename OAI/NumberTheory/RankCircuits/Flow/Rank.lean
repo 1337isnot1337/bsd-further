@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Deck
@@ -96,13 +97,6 @@ theorem rank_mono {t u} (h : t ≤ u) : x.rank v t ≤ x.rank v u :=
   rw [point, rank_mk]
   exact Ctx.Q_eq_zero _ _ _ (Test.pull_const ..)
 
-theorem rank_shift (t) (d) :
-    (x.retime (· + d)).rank v (t.shift d) = x.rank v t := by
-  induction x using induction with
-  | mk c s f =>
-    rw [retime_mk, rank_mk, rank_mk, ← Test.pull_shift]
-    exact c.Q_shift v s _ d
-
 theorem rank_prod (t : Test (F.ports v) A) (u : Test (F.ports v) B) :
     (x.prod y).rank v (t.pull Prod.fst + u.pull Prod.snd) =
       x.rank v t + y.rank v u := by
@@ -111,12 +105,6 @@ theorem rank_prod (t : Test (F.ports v) A) (u : Test (F.ports v) B) :
   rw [prod_mk, rank_mk, rank_mk, rank_mk, ← Laws.prod]
   rw [Test.add_pull, Test.pull_pull, Test.pull_pull, Test.pull_pull, Test.pull_pull]
   rfl
-
-theorem FullAt.rank_exact {x : Deck F A} (h : x.FullAt d) (l : d ≤ r) :
-    x.rank v (.exact r id) = (r - d) * x.ent := by
-  obtain ⟨c, f, hi, rfl⟩ := h
-  rw [rank_mk, ent_mk, c.ent_inj hi, Finset.mul_sum]
-  exact c.Q_exact_inj v (fun _ ↦ d) (fun _ ↦ l) hi
 
 theorem StartsGE.rank_zero {x : Deck F A} (h : x.StartsGE d)
     {t : Test (F.ports v) A} (b : t.Bounded d) :
@@ -270,13 +258,6 @@ theorem ent_le_add' (z : Deck F A) : z.ent ≤ (x + z).ent := by
 theorem ent_add_le (z : Deck F A) : (x + z).ent ≤ x.ent + z.ent :=
   ((x.prod z).ent_push_le (fun p ↦ p.1 + p.2)).trans (ent_prod ..).le
 
-theorem ent_nsmul_le (n : ℕ) : (n • x).ent ≤ n * x.ent := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [succ_nsmul, Nat.cast_succ, add_mul, one_mul]
-    exact (ent_add_le ..).trans (add_le_add_left ih _)
-
 theorem ent_fst_snd (z : Deck F (A × B)) :
     z.ent ≤ (z.map (.fst ..)).ent + (z.map (.snd ..)).ent :=
   z.ent_pair_le
@@ -387,16 +368,5 @@ theorem fusion_excess :
   rw [map_id] at h
   rw [ent_prod]
   linarith [x.ent_add_flip, show x.defect = (x + x).ent - x.ent from rfl]
-
-/-- Fusion: a third copy through the difference of the first two arrows
-is absorbed up to a defect toll, even for probe tests. -/
-theorem FullAt.rank_fusion {x : Deck F A} (h : x.FullAt d) (b : Deck F B)
-    (f g : A →+ B) {t : Test (F.ports v) B} (add : t.Additive)
-    {w : ℝ} (hw : 0 ≤ w) (bound : t.Bounded (d + w)) :
-    (b + (x.map f + x.map g) + x.map (f - g)).rank v t ≤
-      (b + (x.map f + x.map g)).rank v t + w * (3 * x.defect) := by
-  have l := dpi v (h.prod h) (h.startsGE.map (antidiag A)) b (f.coprod g) add hw bound
-  rw [prod_coprod, map_map, coprod_antidiag] at l
-  exact l.trans (add_le_add_right (mul_le_mul_of_nonneg_left x.fusion_excess hw) _)
 
 end OAI.NumberTheory.RankCircuits.Flow.Deck

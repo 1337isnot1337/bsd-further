@@ -57,12 +57,6 @@ theorem chord_mono {p q : SPD n} (h : p ≤ q) : Monotone (p.chord q) := by
   simpa only [chord_flat, flat_le_flat_iff, smul_zero, zero_add] using
     (show s • b ≤ t • b from fun i => mul_le_mul_of_nonneg_right st (h i))
 
-theorem logdet_mono {p q : SPD n} (h : p ≤ q) : p.logdet ≤ q.logdet := by
-  obtain ⟨g,a,b,rfl,rfl⟩ := exists_flat p q
-  rw [flat_le_flat_iff] at h
-  rw [logdet_flat, logdet_flat, add_le_add_iff_left]
-  exact Finset.sum_le_sum fun i _ => h i
-
 omit [DecidableEq n] in
 theorem eval_add_le (x y : n → ℝ) {a : ℝ} (ha : 0 < a) :
     p.eval (x+y) ≤ (1+a) * p.eval x + (1+a⁻¹) * p.eval y := by
@@ -84,10 +78,5 @@ theorem eval_cauchy (x y : n → ℝ) :
   unfold z at h
   apply le_of_mul_le_mul_left _ (p.eval_pos hx)
   linear_combination h
-
-omit [DecidableEq n] in
-theorem entry_sq_le (i j : n) : p.mat i j ^ 2 ≤ p.mat i i * p.mat j j := by
-  classical
-  simpa using p.eval_cauchy (Pi.single i 1) (Pi.single j 1)
 
 end OAI.NumberTheory.RankCircuits.SPD

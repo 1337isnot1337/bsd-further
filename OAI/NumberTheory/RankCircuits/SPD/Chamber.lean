@@ -109,7 +109,6 @@ instance : ProperSpace (Chamber n) where
       (mul_le_mul_of_nonneg_left h (by norm_num))⟩, rfl⟩
 
 theorem row_chord (t : ℝ) : (p.chord q t).row = p.row.chord q.row t := rfl
-theorem c_chord (t : ℝ) : (p.chord q t).c = p.c.chord q.c t := rfl
 
 @[simp] theorem chord_zero : p.chord q 0 = p := by simp [chord]
 @[simp] theorem chord_one : p.chord q 1 = q := by simp [chord]

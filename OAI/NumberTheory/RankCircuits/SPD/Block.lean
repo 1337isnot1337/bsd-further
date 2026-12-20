@@ -124,11 +124,6 @@ theorem relabel_flat (g : GL n ℝ) (a : n → ℝ) :
     (flat g a).relabel e = flat (glReindex e g) (a ∘ e.symm) := by
   rw [flat, flat, relabel_pull, relabel_diagE]
 
-theorem dsq_relabel :
-    (p.relabel e).dsq (q.relabel e) = p.dsq q := by
-  obtain ⟨g,a,b,rfl,rfl⟩ := exists_flat p q
-  rw [relabel_flat, relabel_flat, dsq_flat, dsq_flat, ← e.sum_comp]
-  simp
 end
 
 /-! ## Orthogonal blocks -/
@@ -184,8 +179,6 @@ omit [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
 def first : SPD n := E.restrict .inl
 def second : SPD m := E.restrict .inr
 
-theorem mat_first : E.first.mat = E.mat.toBlocks₁₁ := rfl
-theorem mat_second : E.second.mat = E.mat.toBlocks₂₂ := rfl
 
 theorem mat_blocks :
     fromBlocks E.first.mat E.mat.toBlocks₁₂ E.mat.toBlocks₁₂ᵀ E.second.mat = E.mat := by
@@ -231,10 +224,6 @@ theorem pull_upper_block (g : GL n ℝ) (h : GL m ℝ) :
     (p.upper q C).pull (glBlock g h) =
       (p.pull g).upper (q.pull h) (g⁻¹.val * C * h.val) := by
   rw [upper, upper, pull_pull, upperGL_glBlock, ← pull_pull, pull_block]
-
-theorem mat_upper :
-    (p.upper q C).mat = fromBlocks p.mat (p.mat * C) (Cᵀ * p.mat) (Cᵀ * p.mat * C + q.mat) := by
-  simp [upper, mat_pull, mat_block, val_upperGL, fromBlocks_transpose, fromBlocks_multiply]
 
 theorem exists_upper : ∃ p q C, E = upper p q C := by
   let C := E.first.gl⁻¹.val * E.mat.toBlocks₁₂

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SPD.HChamber
@@ -22,10 +23,6 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 namespace Panel
 
 def charge (p : Panel n) : ℝ := exp p.a * p.c.mat.trace
-
-omit [DecidableEq n] in
-theorem charge_mk (a b : ℝ) (c : SPD n) :
-    (mk a b c).charge = exp a * c.mat.trace := rfl
 
 theorem charge_sum (p : Panel n) :
     p.charge = ∑ i, p.swap.price (Pi.single i 1) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Tally.NSA
 
@@ -61,11 +62,6 @@ theorem ae_iff_legal {p : I → Prop} (lp : Legal p) :
   refine ⟨fun h => ?_,fun h => ⟨p,lp,h,fun _ b => b⟩⟩
   focus_sum +full
   exact h.mono fun i hi => (ite_eq_left hi).le
-
-theorem Scale.ae_supp (G : Scale) (μ : HMeasure I) [G.ModMass μ] :
-    ∀ᶠ i in G.ae μ, i ∈ supp μ := by
-  rw [ae_iff_legal (by legal)]
-  focus_sum +ae; intro i h; simp [h]
 
 theorem ae_neBot_iff : (G.ae μ).NeBot ↔ 0 < G.res (mass μ) := by
   rw [← frequently_true_iff_neBot]

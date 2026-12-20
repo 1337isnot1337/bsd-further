@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.WC.DegreePi
@@ -122,19 +123,6 @@ theorem pole_diag (k : t.Speed := t.fast) :
   rw [hd]
   unfold copow
   have h := a.pole_pi (fun _ : I => a) (fun _ => Hom.id X) k
-  rw [Scale.sum_const (I:=I) (a.pole a (Hom.id X) k)] at h
-  rtrop only [h, a.pole_id k, t.h.small_mod I]
-
-theorem pole_codiag (k : t.Speed := t.fast) :
-    (a.copow I).pole a (Hom.codiag I X) k =ₐ[t.h.v] 0 := by
-  have : Legal X' := a.legal_hot
-  have : t.h.Small I := Scale.Small.mono (inferInstance : t.r.Small I) t.gaps.2.1.le
-  have hd : Hom.codiag I X = Hom.copi (fun _ : I => Hom.id X) := by
-    refine Hom.pi_left_ext (fun _ => ?_)
-    ext; simp (disch := licit)
-  rw [hd]
-  unfold copow
-  have h := a.pole_copi (fun _ : I => a) (fun _ => Hom.id X) k
   rw [Scale.sum_const (I:=I) (a.pole a (Hom.id X) k)] at h
   rtrop only [h, a.pole_id k, t.h.small_mod I]
 

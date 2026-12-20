@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality (Rich). -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Iso
@@ -75,11 +76,6 @@ theorem clip (X : V.Pt) (a : g.R) : L (X.clip a) ≤ L X := by
   rw [const] at h k
   unfold Pt.clip
   cash
-
-theorem sort_shifted (X Y : V.Pt) (a : g.R) :
-    L (X ⊓ Y.shift a) + L (X.shift (-a) ⊔ Y) ≤ L X + L Y := by
-  rw [← L.shift (_ ⊔ _) a,show (X.shift (-a) ⊔ Y).shift a = X ⊔ Y.shift a by flat X Y; cash]
-  simpa using L.sort X (Y.shift a)
 
 /-! ## Operations -/
 

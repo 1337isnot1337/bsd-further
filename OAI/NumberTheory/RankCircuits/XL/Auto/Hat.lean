@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Residue
@@ -74,11 +75,6 @@ lemma prime_power_unique (p : Primes) (n : ℕ)
 lemma res_prime_power (p : Primes) (n : ℕ) (x : ZHat) :
     res (p.val ^ n) x = residue p n (x p) :=
   prime_power_unique p n _ _
-
-lemma cast_res_prime_power (p : Primes) (n : ℕ)
-    (h : p.val ^ n ∣ N) (x : ZHat) :
-    ZMod.castHom h _ (res N x) = residue p n (x p) :=
-  prime_power_unique p n ((ZMod.castHom h _).comp (res N)) _
 
 /-- Prime power component. -/
 def cut (p : Primes) : ZMod N →+* ZMod (p.val ^ N.factorization p.val) :=

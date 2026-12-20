@@ -53,8 +53,6 @@ theorem over_push_le : (e.push F).over (e.push G') ≤ F.over G' := by
   layer t
   rw [cut_push,cut_push]
   exact f.leak_image_le ..
-theorem d₁_push_le : (e.push F).d₁ (e.push G') ≤ F.d₁ G' :=
-  add_le_add (e.over_push_le ..) (e.over_push_le ..)
 
 theorem leak_push {g : Y ⟶ₕ Z} (H : Z.Flag) :
     (e.push F).leak g H = F.leak (g.comp f) H := by layer t; simp [image_comp]
@@ -94,17 +92,9 @@ theorem pull_comp {g : Z ⟶ₕ X} (i' : g.Injective) :
 theorem le_pull_add : i.pull F + i.pull G' ≤ i.pull (F+G') :=
   (i.le_pull ..).mpr ((i.via_pull F).plus (i.via_pull G'))
 
-theorem over_pull_eq : H.over (i.pull F) = H.leak f F := by layer t; simp [Hom.leak_image]
 theorem over_pull_le : (i.pull F).over (i.pull G') ≤ F.over G' := by
   layer t
   rw [cut_pull,cut_pull]
   exact f.leak_preimage_le ..
-theorem d₁_pull_le : (i.pull F).d₁ (i.pull G') ≤ F.d₁ G' :=
-  add_le_add (i.over_pull_le ..) (i.over_pull_le ..)
-
-theorem leak_pull {g : Z ⟶ₕ X} (H : Z.Flag) :
-    H.leak g (i.pull F) = H.leak (f.comp g) F := by
-  layer t
-  rw [cut_pull, ← Hom.leak_image, image_comp]
 
 end Injective

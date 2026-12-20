@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Reading
@@ -72,13 +73,6 @@ theorem total_length :
   have e := sz.hl_length a.cross.goodSlots.1 (by trop) U
   have h := a.total
   trop +ring only [e,h, ((P.hl L U).val - L.nu * (U.dim.val / L.mu)) * H.mu]
-
-theorem total_length_narrow (hn : n = .lo) :
-    (Scale.sumOn S f).val - hitVolume L H * (U.dim.val / L.mu)
-    ≼ hitVolume L H * n.error L H := by
-  have : n.nar L H = L := by rw [hn]; rfl
-  have eq : (n.nar L H).ell = L.ell := by rw [this]
-  trop only [a.total_length,eq]
 
 end LowRead
 end Station

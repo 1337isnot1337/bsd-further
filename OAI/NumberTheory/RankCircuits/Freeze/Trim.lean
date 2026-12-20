@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Retreat
@@ -16,8 +17,6 @@ open MatTrop EC Harp
   baseDensity E (rowLevel r) (rowBit r) * hexp a
 
 variable (E : Env) (r : Row)
-
-theorem plate_pos (a : ℝˢ) : 0 < plate E r a := by trop [(colK_spec a).2.1]
 
 variable (t : ℝˢ) (v : Pole)
 
