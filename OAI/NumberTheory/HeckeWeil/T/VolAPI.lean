@@ -92,9 +92,9 @@ class VolAPI : Prop where
   total_sum {K : Type} [Field K] {C : Tariff K} [C.Full]
       (L : Law Site C) (r : ℝ)
       {I : Type} [Fintype I] {D : I → Type} [∀ i, Finite (D i)]
-      {g : ∀ i, Gen K (D i)} (hg : ∀ i, (g i).Full) {s} (ig : ∀ i, (g i).In s) :
-    L.total r (Gen.sum s g) = (∑ i, L.total r (g i)) +
-      |r| * width (insert 0 s) / 2 *
+      {g : ∀ i, Gen K (D i)} (hg : ∀ i, (g i).Full) {x : Plane} (ig : ∀ i, (g i).In {x}) :
+    L.total r (Gen.sum {x} g) = (∑ i, L.total r (g i)) +
+      |r| * width (insert 0 {x}) / 2 *
         (Nat.card (Σ i, D i) * Real.log (Nat.card (Σ i, D i)) -
          ∑ i, Nat.card (D i) * Real.log (Nat.card (D i)))
 

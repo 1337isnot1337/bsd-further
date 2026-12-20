@@ -23,7 +23,15 @@ variable {C : Tariff K} {r : ℝ} {s : Finset Plane} {g h : Gen K R} {c : ℝ}
 
 lemma dist_cloud_lim (r : ℝ) (x : Plane) :
     Tendsto (fun J => dist (hub J) (cloud r x) - J) atTop (𝓝 0) := by
-  simpa [width_pair, width_singleton] using width_hub r (Finset.singleton_nonempty x)
+  have h : Tendsto (fun J => dist (hub J) (cloud r x) + J) atTop atTop :=
+    tendsto_atTop_mono (fun _ => le_add_of_nonneg_left dist_nonneg) tendsto_id
+  refine ((tendsto_const_nhds (x := ‖r • x‖ ^ 2)).div_atTop h).congr' ?_
+  filter_upwards [h.eventually (eventually_gt_atTop 0)] with J hJ
+  have e : dist (hub J) (cloud r x) = Real.sqrt (J ^ 2 + ‖r • x‖ ^ 2) := by
+    rw [WithLp.prod_dist_eq_of_L2]
+    simp [hub, cloud]
+  rw [div_eq_iff hJ.ne', mul_comm, ← sq_sub_sq, e, Real.sq_sqrt (by positivity),
+    add_sub_cancel_left]
 
 namespace Law
 
