@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.TensorRate.MeanWidth
@@ -37,29 +38,21 @@ section Increments
 
 variable {α : Type*} [DecidableEq α] (δ : Finset α → ℝ)
 
-/-- The one-site inequality (equation `eq:width-increment`). -/
-def DiminishingIncrements : Prop :=
-  ∀ ⦃I A : Finset α⦄ ⦃z : α⦄, I.Nonempty → I ⊆ A → z ∉ A →
-    δ (insert z A) - δ A ≤ δ (insert z I) - δ I
-
 /-- The price inequality for finite sets with nonempty intersection. -/
 def IntersectingSubmodular : Prop :=
   ∀ ⦃A B : Finset α⦄, (A ∩ B).Nonempty → δ (A ∪ B) + δ (A ∩ B) ≤ δ A + δ B
 
-variable {δ}
-
-theorem inc_of_submodular :
-    IntersectingSubmodular δ → DiminishingIncrements δ := by
-  intro h I A z hI hIA hz
-  have hinter : A ∩ insert z I = I := by
-    ext x
-    simp only [Finset.mem_inter, Finset.mem_insert]
-    grind
-  have hunion : A ∪ insert z I = insert z A := by
-    rw [Finset.union_insert, Finset.union_eq_left.mpr hIA]
-  have h' := h (A := A) (B := insert z I) (by simpa only [hinter] using hI)
-  rw [hinter, hunion] at h'
-  linarith
+/-- Conditioning on more sites cannot increase the cost of a new site.
+Monotonicity handles a site already present in the larger set. -/
+theorem price_increment_le_of_subset
+    (hmono : ∀ ⦃S T : Finset α⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
+    (hsub : IntersectingSubmodular δ) {I A : Finset α}
+    (hI : I.Nonempty) (hIA : I ⊆ A) (z : α) :
+    δ (insert z A) - δ A ≤ δ (insert z I) - δ I := by
+  have h : I ⊆ A ∩ insert z I := Finset.subset_inter hIA (Finset.subset_insert ..)
+  have h' := hsub (hI.mono h)
+  rw [Finset.union_insert, Finset.union_eq_left.mpr hIA] at h'
+  linarith only [h', hmono hI h]
 
 end Increments
 
@@ -89,27 +82,16 @@ theorem conditioning_union_image_le_of_nonempty
   | empty => simp
   | @insert i s hi ih =>
     rw [Finset.image_insert, Finset.union_insert, Finset.sum_insert hi]
-    by_cases hx : tip i ∈ B ∪ s.image tip
-    · rw [Finset.insert_eq_of_mem hx]
-      have hinc : δ B ≤ δ (insert (tip i) B) := hmono hB (Finset.subset_insert _ _)
-      linarith
-    · have hinc := inc_of_submodular hsub
-          (I := B) (A := B ∪ s.image tip) hB Finset.subset_union_left hx
-      linarith
-
-/-- Conditioning with monotonicity on all finite sets. -/
-theorem conditioning_union_image_le (hmono : Monotone δ)
-    (hsub : IntersectingSubmodular δ) {B : Finset α} (hB : B.Nonempty)
-    (s : Finset ι) (tip : ι → α) :
-    δ (B ∪ s.image tip) ≤ δ B + ∑ i ∈ s, (δ (insert (tip i) B) - δ B) :=
-  conditioning_union_image_le_of_nonempty (fun _ _ _ h => hmono h) hsub hB s tip
+    linarith only [ih, price_increment_le_of_subset δ hmono hsub hB
+      (Finset.subset_union_left (s₂ := s.image tip)) (tip i)]
 
 /-- The conditioning bound for the tips alone, including repeated tips. -/
 theorem conditioning_image_le (hmono : Monotone δ)
     (hsub : IntersectingSubmodular δ) {B : Finset α} (hB : B.Nonempty)
     (s : Finset ι) (tip : ι → α) :
     δ (s.image tip) ≤ δ B + ∑ i ∈ s, (δ (insert (tip i) B) - δ B) :=
-  (hmono Finset.subset_union_right).trans (conditioning_union_image_le hmono hsub hB s tip)
+  (hmono Finset.subset_union_right).trans (conditioning_union_image_le_of_nonempty
+    (fun _ _ _ h => hmono h) hsub hB s tip)
 
 end DiagonalPrice
 
@@ -169,18 +151,6 @@ end DiagonalPrice
 namespace DiagonalPrice
 
 open scoped Classical
-
-/-- Monotonicity extends the one-site inequality to insertions already present in the
-larger configuration. -/
-theorem price_increment_le_of_subset {α : Type*} (δ : Finset α → ℝ)
-    (hmono : ∀ ⦃S T : Finset α⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
-    (hsub : IntersectingSubmodular δ) {I A : Finset α}
-    (hI : I.Nonempty) (hIA : I ⊆ A) (z : α) :
-    δ (insert z A) - δ A ≤ δ (insert z I) - δ I := by
-  by_cases hz : z ∈ A
-  · rw [Finset.insert_eq_of_mem hz, sub_self, sub_nonneg]
-    exact hmono hI (Finset.subset_insert z I)
-  · exact inc_of_submodular hsub hI hIA hz
 
 /-- If every point of the patch lies in the convex hull of the configuration,
 its insertion cost bounds the insertion cost for the whole configuration. -/

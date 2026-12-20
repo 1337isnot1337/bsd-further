@@ -150,11 +150,9 @@ lemma dimin (p : Ice S ℚ) {s t : Finset S} (hs : s.Nonempty) (h : s ⊆ t) (v 
     rw [p.price.toLabelPrice_width, show (Set.finite_range (Subtype.val : u → S)).toFinset = u by ext; simp]
   rw [← width (insert v t) (Finset.insert_nonempty ..), ← width t (hs.mono h),
     ← width (insert v s) (Finset.insert_nonempty ..), ← width s hs]
-  by_cases hv : v ∈ t
-  · rw [Finset.insert_eq_of_mem hv, sub_self]
-    exact sub_nonneg.mpr (WidthConvex.wid_mono q id (Finset.subset_insert ..))
-  exact DiagonalPrice.inc_of_submodular (δ := WidthConvex.wid q id)
-    (WidthConvex.wid_submodular q id) hs h hv
+  exact DiagonalPrice.price_increment_le_of_subset (WidthConvex.wid q id)
+    (fun _ _ _ h => WidthConvex.wid_mono q id h)
+    (WidthConvex.wid_submodular q id) hs h v
 
 lemma gain (flat : p.Plane f) (y : S) (v : E)
     (proj : ∀ x, p.dist (f x) y ^ 2 = dist x v ^ 2 + p.dist (f v) y ^ 2)

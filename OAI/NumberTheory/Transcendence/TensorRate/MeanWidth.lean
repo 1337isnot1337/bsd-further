@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.TensorRate.Width
@@ -152,24 +153,6 @@ theorem tendsto_meanWidth_insert_smul_sub {S : Finset E} (h0 : 0 ∈ S) (v : E) 
   · refine ae_of_all _ fun u ↦ ?_
     simpa only [Set.indicator_apply, mem_normalConeAtZero_iff h0] using
       tendsto_max_sub_mul ⟪u, v⟫ (support_nonneg_of_zero_mem h0 u)
-
-/-- Right derivative at the instant when the added site separates from the origin. -/
-theorem hasDerivWithinAt_meanWidth_insert {S : Finset E} (h0 : 0 ∈ S) (v : E) :
-    HasDerivWithinAt
-      (fun h : ℝ ↦ meanWidth (insert (h • v) S) (Finset.insert_nonempty _ _))
-      (Real.sqrt (2 * Real.pi) *
-        ∫ u in normalConeAtZero S, max ⟪u, v⟫ 0 ∂stdGaussian E) (Set.Ioi 0) 0 := by
-  rw [hasDerivWithinAt_iff_tendsto_slope' Set.self_notMem_Ioi]
-  apply ((tendsto_meanWidth_insert_smul_sub h0 v).comp tendsto_inv_nhdsGT_zero).congr'
-  filter_upwards [self_mem_nhdsWithin] with h hh
-  have hp : (0 : ℝ) < h := hh
-  have hS : S.Nonempty := ⟨0, h0⟩
-  have hmove := meanWidth_smul (insert (h • v) S) (Finset.insert_nonempty _ _)
-    (inv_nonneg.mpr hp.le)
-  simp only [Finset.image_insert, inv_smul_smul₀ hp.ne'] at hmove
-  simp only [Function.comp_apply, slope_def_field, zero_smul, Finset.insert_eq_of_mem h0,
-    sub_zero, hmove, meanWidth_smul S hS (inv_nonneg.mpr hp.le)]
-  ring
 
 end
 
