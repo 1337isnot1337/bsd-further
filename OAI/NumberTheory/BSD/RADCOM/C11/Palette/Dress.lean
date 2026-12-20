@@ -145,8 +145,8 @@ private theorem displays (m : I → WaveMode G ι PProbe) {P : Pack F L} {S : D.
     have ex : (g * a.total.id).map ((p.Root I).full * x) = S.full * x := by
       rw [Arr.map_mul_id (by rw [hg.src]) (hc.le hx), eg]
     rw [← ex]
-    exact ⟨u.reg_map (hs.right hx), (u.deg_map (hs.right hx)).trans
-      ((hs.deg hx).trans (hr.agrees.eq a m hx).symm)⟩
+    exact ⟨u.reg_map ((hs.cut hx).right), (u.deg_map ((hs.cut hx).right)).trans
+      ((hs.cut hx).deg.trans (hr.agrees.eq a m hx).symm)⟩
   have disp : Display S c d :=
     Display.build hc rk (fun _ => fa.amp _) (fun hx => (transfer hx).1)
       (fun hx => (transfer hx).2) (fun _ _ => fa.amp_left_plus ..)
