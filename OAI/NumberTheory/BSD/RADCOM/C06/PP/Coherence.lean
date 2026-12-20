@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringTask
 public import OAI.NumberTheory.BSD.RADCOM.C06.PP.Rank
@@ -247,7 +248,7 @@ lemma tensor [C.Ranked] [Whiskering.Available] :
 
 end Data
 
-theorem tensor_theory [AbelTheory] [Builder.Whiskering.Available] :
+theorem tensor_theory [Builder.Whiskering.Available] :
     TensorTheory where
   free := free
   tensor M _ valid zero unit co grid := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Make.Chart
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Make.Generic
@@ -74,7 +75,7 @@ theorem trimmed (R : P.Realization W) (g : R.Generated) : W.Trimmed where
     obtain ⟨A,l,u,v,f,h,k,on,i⟩ := g X
     refine ⟨R.bun l,u,v,f, ⟨R.bundle l, ?_⟩, h, ?_, i⟩ <;> rwa [R.eta]
 
-theorem via_envelope [SimulationTheory] [AbelTheory] [FreeReplacement]
+theorem via_envelope [SimulationTheory] [FreeReplacement]
     [Envelope.Available] (hp : P.Ready) :
     ∃ (W : Coh) (_ : W.Strict), W.Metric ∧ W.G.FreeShape ∧
       ∃ R : P.Realization W, R.Generated ∧ R.Spans := by

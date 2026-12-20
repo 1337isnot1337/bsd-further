@@ -268,7 +268,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Finish
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Reed.Provide
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Finish
-import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Mean.Theorem
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.MaskTheory
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.Scale
@@ -390,7 +389,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Site.Proof
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.FinalLens
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Finish
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Projection
-import OAI.NumberTheory.BSD.RADCOM.C10.Spectator.Proof
 import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Proof
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Endpoint
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Proof
@@ -473,7 +471,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Balance
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Calibration
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Knot
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Variational
-import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.InstallProof
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.RichProof
 import OAI.NumberTheory.BSD.RADCOM.C11.XY.ReadProof
 import OAI.NumberTheory.BSD.RADCOM.C12.Axes.Synthesis
@@ -566,8 +563,6 @@ import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Splitting
 import OAI.NumberTheory.BSD.RADCOM.C15.Force
 import OAI.NumberTheory.BSD.RADCOM.C15.Propagation.Found
 import OAI.NumberTheory.BSD.RADCOM.C15.StageProof
-import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Proof
-import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.UpToService
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Kit
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Mirror
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringService
@@ -804,18 +799,18 @@ theorem Join.C04.PairSupply : @C04.Join.PairSupply Join.HW.AR.RecognitionAPI.{1}
 
 theorem Join.Carpet.RealizationTheory : Carpet.RealizationTheory :=
   from_providers Carpet.realizationService Carpet.simulationTheory Builder.whiskering_available
-    Sheet.Abel.theory Sheet.freeReplacement Envelope.available Coh.SF.strictifier
+    Sheet.freeReplacement Envelope.available Coh.SF.strictifier
     Chart.freeTheory
 
 theorem Join.Coh.ComparisonTheory : Coh.ComparisonTheory :=
-  from_providers Coh.Comparison.theory Coh.genericViaTheory Sheet.abelUpToTheory
-    Sheet.Abel.theory Carpet.simulationTheory Builder.whiskering_available Envelope.transports
+  from_providers Coh.Comparison.theory Coh.genericViaTheory
+    Carpet.simulationTheory Builder.whiskering_available Envelope.transports
     Coh.SF.strictifier
 
 theorem Join.Coh.Limit.Theory.{u} : Coh.Limit.Theory.{u} :=
   from_providers Coh.Limit.theory Coh.Ultra.fractionTheory Coh.Ultra.cutTheory
     Coh.Ultra.ArrowProofs.arrowTheory Coh.Ultra.PlaceProofs.placeTheory Coh.Ultra.formTheory
-    Envelope.available Sheet.Abel.theory Coh.SF.strictifier Chart.freeTheory
+    Envelope.available Coh.SF.strictifier Chart.freeTheory
     Sheet.freeReplacement Coh.chartTheory
 
 theorem Join.SlotTheory : SlotTheory :=
@@ -860,7 +855,7 @@ theorem Join.JetLaw : JetLaw :=
 
 theorem Join.Coh.Limit.DiagTheory.{u} : Coh.Limit.DiagTheory.{u} :=
   from_providers Coh.Limit.diagTheory Coh.Strong.buildTheory Envelope.transports
-    Sheet.Abel.theory Coh.SF.strictifier
+    Coh.SF.strictifier
 
 theorem Join.Coh.ReturnTheory.{u} : Coh.ReturnTheory.{u} :=
   from_providers Coh.provideReturnTheory Coh.provideConstSpect Sheet.upTheory
@@ -984,7 +979,7 @@ theorem Join.C06.Stage : C06.Stage :=
     Join.Coh.Limit.DiagTheory Join.Coh.ReturnTheory C05.couplingInputTheory Join.UnaryCover
     Join.LitMult.Arithmetic Curve.Kernel.widthKernel Join.Curve.RR cubeLaw AG.Kernel.divLES
     Join.Curve.WidthRank C06.Transfer.by_rounds C06.Transfer.promotion C06.Transfer.supplier
-    C06.PP.tensor_theory Sheet.Abel.theory Builder.whiskering_available C06.Transfer.studio
+    C06.PP.tensor_theory Builder.whiskering_available C06.Transfer.studio
     C06.Transfer.sight C06.Transfer.casting PacketRF.transport Join.JetLaw Join.WallDetTheory
     C06.Transfer.foundation C06.Transfer.propagation Join.PacketRF.Pricing
     C06.Transfer.Grading.service wall_theory C06.Transfer.use_press
@@ -1011,7 +1006,7 @@ theorem Join.Trials.BatchService : Trials.BatchService :=
     Join.LitMult.Arithmetic Join.Tower.BaseMultAPI Join.JetLaw Join.PacketRF.Pricing
     Trials.Kit.naturalLaw Trials.Kit.priceLaw Cones.CostProof.provide Join.SlotTheory
     Switch.service PacketRF.RetrofitProof.provide PacketRF.shortening wall_theory
-    Join.WallDetTheory Coh.feeTheory Trials.Kit.signalLaw
+    Join.WallDetTheory Trials.Kit.signalLaw
     Join.PhaseV.MaskTheory
 
 theorem Join.PhaseRF.PushThm : @PhaseRF.PushThm Coh.Place.Evaluation.eval :=
@@ -1085,10 +1080,10 @@ theorem Join.C10.Spine : @C10.Spine Sheet.upTheory :=
     Join.Diag.Pack.Theory C10.makeLens Coh.Limit.FlattenProof.flattenTheory Join.Diag.BareTheory
     C10.makeBatch C10.inking C10.hasCollages Coh.chartTheory C10.Close.closeBatches
     C10.hasPortfolios C10.Geo.Seed.hasTowers Diag.flatTheory C10.harnessTheory C10.platen
-    C10.Spectator.service C10.gatewayService C10.Transfer.intervalTheorems C10.assembly
+    C10.gatewayService C10.Transfer.intervalTheorems C10.assembly
     Variation.matcher Variation.auditBound Variation.variational Variation.knotTheorem
     Variation.finiteBalance Energy.advancedEI Variation.calc_service Variation.amplification
-    C11.StageA.goodStep C11.WordGrid.install_service C11.Choose.selection MRP.recordLaws
+    C11.StageA.goodStep C11.Choose.selection MRP.recordLaws
     MRP.recordEstimate MRP.projection MRP.recordSelection HasPerm.mapService
     C11.GridRich.gridRich_service
 
@@ -1186,7 +1181,7 @@ theorem Join.C13.Stage : C13.Stage :=
     C13.Conservation.expansionService C13.Conservation.energyService
     C13.Conservation.tensorService C13.Conservation.pairingService C13.Conservation.jointService
     C13.Trial.boxing C13.Trial.receiving C13.Trial.numeric Cones.CostProof.provide
-    Switch.service Cones.pairedThm Coh.feeTheory C13.Amp.provide C13.Vertical.serviceProof
+    Switch.service Cones.pairedThm C13.Amp.provide C13.Vertical.serviceProof
     PhaseV.Move.operation PhaseRF.moveTheory Join.PhaseV.MaskTheory
 
 theorem Join.Coh.BackLocal : Coh.BackLocal :=

@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Platen
-public import OAI.NumberTheory.BSD.RADCOM.C10.Spectator.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Spectator.Proof
+import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Pressure
 import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Visible
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
@@ -80,7 +82,7 @@ theorem stageLaw (hp : p.Law) : r.StageLaw S where
   law := h.run_law hp
 
 omit [G.Ranked] in
-theorem slotsLaw [SpectatorService] [s.CostLimit] [s.Recovery]
+theorem slotsLaw [s.CostLimit] [s.Recovery]
     [G.Ab] [G.Biexact] [G.Complete] (hp : p.Law) : S.Law where
   rk := h.rk
   read a y := (Kit.Recovery.out (h.run_law hp a y)).toLaw
@@ -93,7 +95,11 @@ theorem slotsLaw [SpectatorService] [s.CostLimit] [s.Recovery]
   vis_rename e _ _ hU := h.vis_rename e hU
   vis_amp z _ hU := h.vis_amp z hU
   vis_peel e _ _ _ _ hU hV := h.vis_peel e hU hV
-  stable z := SpectatorService.stable (h.stageLaw hp) z
+  stable z e a b j := fun compat hY _ vis t => by
+    obtain ⟨x, rfl⟩ := HMat.exists_sum_cov_fintype hY
+    rw [HMat.sum_push]
+    simp only [← QMat.cov_mul]
+    exact (h.stageLaw hp).stable ⟨e,a,b,j,compat⟩ _ z x vis t
 
 end Portfolio.Record.Presses
 
@@ -134,7 +140,7 @@ theorem extract_root (g : Root s) {p : Portfolio s g.Ω I} {r : p.Record Φ}
 
 end Portfolio.Record.StageLaw
 
-public theorem platen [SpectatorService] : Platen where
+public theorem platen : Platen where
   close := by
     intro s _ _ _ Ω I _ _ _ p hp G _ _ _ _ _ _ _ _ Φ _ _ _ _ r S h
     exact ⟨h.stageLaw hp, h.slotsLaw hp⟩

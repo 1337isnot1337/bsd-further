@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Make.Envelope
 import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Make.Slice
@@ -20,7 +21,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Carpet
 
 open Sheet
 
-theorem realizationService [SimulationTheory] [AbelTheory] [FreeReplacement]
+theorem realizationService [SimulationTheory] [FreeReplacement]
     [Envelope.Available] : RealizationTheory where
   realize hp := by
     obtain ⟨W, strict, metric, free, R, g, sp⟩ := Realization.via_envelope hp
