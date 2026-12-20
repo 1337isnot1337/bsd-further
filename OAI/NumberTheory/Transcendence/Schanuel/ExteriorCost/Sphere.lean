@@ -13,8 +13,7 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Algebra.Order.Module.PositiveLinearMap
-import Mathlib.Analysis.Convex.Cone.Extension
-import Mathlib.Analysis.LocallyConvex.Separation
+import Mathlib.Analysis.Convex.Cone.Dual
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
@@ -181,70 +180,6 @@ end
 
 end OAI.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
 
-/-! # Decomposition of a real continuous functional into positive functionals -/
-
-namespace OAI.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
-
-variable {X : Type*} [TopologicalSpace X] [CompactSpace X]
-
-/-- Every real continuous functional on continuous functions on a compact space
-is the difference of two positive linear maps. -/
-theorem exists_positiveLinearMap_sub (L : C(X, ℝ) →L[ℝ] ℝ) :
-    ∃ P N : C(X, ℝ) →ₚ[ℝ] ℝ, ∀ f, L f = P f - N f := by
-  -- On the diagonal the cone condition says ‖f‖ ≤ t. The free scalar
-  -- makes this subspace majorizing even when the two functions differ.
-  let K : PointedCone ℝ (C(X, ℝ) × C(X, ℝ) × ℝ) :=
-    { carrier := {p | 0 ≤ p.2.2 ∧ ∀ x, -p.2.2 ≤ p.1 x ∧ p.2.1 x ≤ p.2.2}
-      zero_mem' := by simp
-      add_mem' := fun ha hb ↦ ⟨add_nonneg ha.1 hb.1, fun x ↦
-        ⟨by simpa only [← neg_add] using! add_le_add (ha.2 x).1 (hb.2 x).1,
-          add_le_add (ha.2 x).2 (hb.2 x).2⟩⟩
-      smul_mem' := fun ⟨c,hc⟩ _ ha ↦ ⟨mul_nonneg hc ha.1, fun x ↦
-        ⟨by simpa only [mul_neg] using! mul_le_mul_of_nonneg_left (ha.2 x).1 hc,
-          mul_le_mul_of_nonneg_left (ha.2 x).2 hc⟩⟩ }
-  let D : Submodule ℝ (C(X, ℝ) × C(X, ℝ) × ℝ) :=
-    { carrier := {p | p.1 = p.2.1}
-      zero_mem' := rfl
-      add_mem' := fun ha hb ↦ congrArg₂ (· + ·) ha hb
-      smul_mem' := fun c _ ha ↦ congrArg (c • ·) ha }
-  let F : (C(X, ℝ) × C(X, ℝ) × ℝ) →ₗ.[ℝ] ℝ :=
-    ⟨D, { toFun p := L p.val.1 + ‖L‖ * p.val.2.2
-          map_add' := by intros; simp; ring
-          map_smul' := by intros; simp; ring }⟩
-  obtain ⟨G, hdiag, hG⟩ := riesz_extension K F
-    (by
-      intro p hp
-      have h : ‖p.val.1‖ ≤ p.val.2.2 := by
-        refine (ContinuousMap.norm_le _ hp.1).mpr fun x ↦ abs_le.mpr ⟨(hp.2 x).1, ?_⟩
-        rw [show p.val.1 = p.val.2.1 from p.property]
-        exact (hp.2 x).2
-      change 0 ≤ L p.val.1 + ‖L‖ * p.val.2.2
-      exact neg_le_iff_add_nonneg.mp (abs_le.mp ((L.le_opNorm _).trans
-        (mul_le_mul_of_nonneg_left h L.opNorm_nonneg))).1)
-    (by
-      rintro ⟨f,g,t⟩
-      refine ⟨⟨(0,0,‖f‖ + ‖g‖ - t),rfl⟩,?_⟩
-      change (0,0,‖f‖ + ‖g‖ - t) + (f,g,t) ∈ K
-      rw [Prod.mk_add_mk,Prod.mk_add_mk,zero_add,zero_add,sub_add_cancel]
-      exact ⟨by positivity, fun x ↦ ⟨(neg_le_neg (le_add_of_nonneg_right (norm_nonneg g))).trans
-        (f.neg_norm_le_apply x), (g.apply_le_norm x).trans (le_add_of_nonneg_left (norm_nonneg f))⟩⟩)
-  let P := G.comp (LinearMap.inl ℝ _ _)
-  let N := -G.comp ((LinearMap.inr ℝ _ _).comp (LinearMap.inl ℝ _ _))
-  refine ⟨.mk₀ P ?_, .mk₀ N ?_, fun f ↦ ?_⟩
-  · intro f hf
-    exact hG (f,0,0) ⟨le_rfl,fun x ↦ ⟨by simpa using hf x,le_rfl⟩⟩
-  · intro f hf
-    change 0 ≤ -G (0,f,0)
-    rw [← map_neg]
-    apply hG
-    simp [K,show ∀ x, 0 ≤ f x from hf]
-  · have h := hdiag ⟨(f,f,0), rfl⟩
-    change G (f,f,0) = L f + ‖L‖ * 0 at h
-    change L f = G (f,0,0) - -G (0,f,0)
-    simpa [sub_neg_eq_add, ← map_add] using h.symm
-
-end OAI.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
-
 /-! # Uniform density from separation of finite Borel measures -/
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
@@ -274,26 +209,58 @@ theorem dense_span_of_separates_measures (S : Set C(X, ℝ))
     (hsep : ∀ (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν],
       (∀ f ∈ S, ∫ x, f x ∂μ = ∫ x, f x ∂ν) → μ = ν) :
     Dense (Submodule.span ℝ S : Set C(X, ℝ)) := by
+  let M := Submodule.span ℝ S
+  -- Take the upward closure of the anti-diagonal of M. Its dual consists of
+  -- pairs of positive functionals that agree on M.
+  let K : PointedCone ℝ (C(X, ℝ) × C(X, ℝ)) :=
+    { carrier := {p | ∃ g ∈ M, g ≤ p.1 ∧ -g ≤ p.2}
+      zero_mem' := ⟨0, M.zero_mem, le_rfl, by simp⟩
+      add_mem' := by
+        rintro _ _ ⟨g, hg, a, b⟩ ⟨h, hh, c, d⟩
+        exact ⟨_, M.add_mem hg hh, add_le_add a c, by rw [neg_add]; exact add_le_add b d⟩
+      smul_mem' := by
+        rintro ⟨c, hc⟩ _ ⟨g, hg, a, b⟩
+        refine ⟨_, M.smul_mem c hg, fun x ↦ mul_le_mul_of_nonneg_left (a x) hc, ?_⟩
+        rw [← smul_neg]
+        exact fun x ↦ mul_le_mul_of_nonneg_left (b x) hc }
   intro f
-  by_contra hf
-  let M := (Submodule.span ℝ S).topologicalClosure
-  have hf' : f ∉ M := hf
-  obtain ⟨L, c, hM, hfc⟩ := geometric_hahn_banach_closed_point M.convex
-    (Submodule.isClosed_topologicalClosure _) hf'
-  have hzero (g : C(X, ℝ)) (hg : g ∈ M) : L g = 0 := by
-    by_contra h
-    have hc := hM ((c / L g) • g) (M.smul_mem _ hg)
-    rw [map_smul, smul_eq_mul, div_mul_cancel₀ _ h] at hc
-    exact hc.false
-  obtain ⟨P, N, hL⟩ := exists_positiveLinearMap_sub L
+  suffices hf : (f, -f) ∈ closure (K : Set _) by
+    -- A nearby pair (u, v) squeezes a member of M between -v and u.
+    apply Metric.mem_closure_iff.mpr
+    intro ε hε
+    obtain ⟨⟨u, v⟩, ⟨g, hg, hu, hv⟩, hd⟩ :=
+      Metric.mem_closure_iff.mp hf ε hε
+    refine ⟨g, hg, (ContinuousMap.dist_lt_iff hε).mpr fun x ↦ ?_⟩
+    rw [Prod.dist_eq, max_lt_iff] at hd
+    have a := (ContinuousMap.dist_lt_iff hε).mp hd.1 x
+    have b := (ContinuousMap.dist_lt_iff hε).mp hd.2 x
+    simp only [Real.dist_eq, abs_lt, ContinuousMap.neg_apply] at a b ⊢
+    refine ⟨a.1.trans_le (sub_le_sub_left (hu x) _), ?_⟩
+    rw [← neg_lt_neg_iff, neg_sub, ← neg_sub_neg]
+    exact b.1.trans_le (sub_le_sub_left (hv x) _)
+  by_contra hn
+  let K' : ProperCone ℝ (C(X, ℝ) × C(X, ℝ)) := ⟨K.closure, isClosed_closure⟩
+  obtain ⟨G, hG, hf⟩ := ProperCone.hyperplane_separation_point K' (x₀ := (f, -f)) hn
+  have pos (p : C(X, ℝ) × C(X, ℝ)) (hp : p ∈ K) : 0 ≤ G p :=
+    hG p (show p ∈ closure (K : Set _) from subset_closure hp)
+  let P : C(X, ℝ) →ₚ[ℝ] ℝ := .mk₀ (G.toLinearMap.comp (LinearMap.inl ℝ _ _))
+    (fun g hg ↦ pos (g, 0) ⟨0, M.zero_mem, hg, by simp⟩)
+  let N : C(X, ℝ) →ₚ[ℝ] ℝ := .mk₀ (G.toLinearMap.comp (LinearMap.inr ℝ _ _))
+    (fun g hg ↦ pos (0, g) ⟨0, M.zero_mem, le_rfl, by simpa using hg⟩)
   obtain ⟨μ, hμ, hP⟩ := exists_measure_of_positiveLinearMap P
   obtain ⟨ν, hν, hN⟩ := exists_measure_of_positiveLinearMap N
+  have diff (g : C(X, ℝ)) : G (g, -g) = P g - N g := by
+    change _ = G (g, 0) - G (0, g)
+    rw [← map_sub, Prod.mk_sub_mk, sub_zero, zero_sub]
+  -- Both signs of (g, -g) lie in K for g ∈ M, so G vanishes there.
   have heq := hsep μ ν fun g hg ↦ by
-    rw [hP, hN]
-    exact sub_eq_zero.mp ((hL g).symm.trans
-      (hzero g ((Submodule.span ℝ S).le_topologicalClosure (Submodule.subset_span hg))))
-  have hLf : L f = 0 := by rw [hL, ← hP, ← hN, heq, sub_self]
-  exact (((by simpa using hM 0 M.zero_mem) : (0 : ℝ) < c).trans hfc).ne' hLf
+    rw [hP, hN, ← sub_eq_zero, ← diff]
+    have gm : g ∈ M := Submodule.subset_span hg
+    have h0 := pos (-(g, -g)) ⟨-g, M.neg_mem gm, le_rfl, le_rfl⟩
+    rw [map_neg, neg_nonneg] at h0
+    exact le_antisymm h0 (pos _ ⟨g, gm, le_rfl, le_rfl⟩)
+  rw [diff, ← hP, ← hN, heq, sub_self] at hf
+  exact lt_irrefl _ hf
 
 end
 
