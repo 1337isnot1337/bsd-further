@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Match
-public import OAI.NumberTheory.HeckeWeil.G.Expand
 public import OAI.NumberTheory.HeckeWeil.G.Durable
 
 @[expose] public section
@@ -70,37 +70,16 @@ lemma tracks_stack (I : Slots) (x : I → S.X A) :
     H.Tracks (Fintype.card I • packet (stack I x)) (∑ i, packet (x i)) := by
   refine ⟨√(Fintype.card I) * ∑ i, size (G.dev (x i)) ^ 2, ?_⟩
   intro n
-  let N := n * Fintype.card I
-  obtain ⟨J, B, C, y, k, e, ey, tot, var⟩ := expand_packet I x N
-  let z := powPt (S.X.o A) N
-  have hz : H.price (packet z) = 0 := by
-    rw [packet_powPt, map_nsmul, H.price_packet, H.zero, smul_zero]
-  -- Match across deterministic and empirical counts, with extra zero copies z.
-  have m (j : J) :
-      Match (packet (y j ⊗ᵍ z)) (n • (∑ i, packet (x i)) + packet z)
-        (∑ i, |↑(k j i) - (n : ℝ)| * size (G.dev (x i)) ^ 2) := by
-    have sumN : (∑ _ : I, n) = N := by simp [N, Nat.mul_comm]
-    rw [packet_ten, ey, packet_powPt, smul_sum]
-    simpa only [sumN, tot] using Match.counts x (k j) (fun _ => n)
-  choose w t ew dw using fun j => (m j).realize
-  -- The per-path scalar correction is another zero-cost padding in disguise.
+  obtain ⟨D, y, J, t, ey, d⟩ := Match.stack_words I x (fun i => center_dev _) n
   let pad := packet (stack J (fun j => (anchor (t j) : S.X S.F.unit)))
-  refine ⟨_, stack J (fun j => y j ⊗ᵍ z), stack J (fun j => shift (w j) (t j)),
-    packet (S.X.o C) + packet z, packet z + pad, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [map_add, hz, add_zero, H.price_packet, H.zero]
-  · rw [map_add, hz, zero_add]; exact H.ticks ..
-  · rw [packet_stack_ten, e, add_assoc, ← mul_smul]
-  · rw [packet_shift_stack _ w ew, add_comm, add_assoc]
-  · rw [dist_sq_stack]
-    refine (expect_le_expect (fun j _ => dw j)).trans ?_
-    rw [expect_sum_comm, ← mul_assoc, ← Real.sqrt_mul (by positivity), ← Nat.cast_mul, mul_sum]
-    have rat : (N : ℝ) / Fintype.card I = n := by
-      unfold N
-      rw [Nat.cast_mul, mul_div_cancel_right₀ _ (Nat.cast_ne_zero.mpr Fintype.card_pos.ne')]
-    rw [rat] at var
-    refine sum_le_sum fun i _ => ?_
-    rw [← expect_mul]
-    exact mul_le_mul_of_nonneg_right (expect_abs_le_sqrt (var i)) (sq_nonneg _)
+  refine ⟨_, powPt (stack I x) (n * Fintype.card I) ⊗ᵍ S.X.o D, y,
+    packet (S.X.o D), pad + packet (S.X.o (powReg A (n * Fintype.card I))),
+    ?_, ?_, ?_, ?_, ?_⟩
+  · rw [H.price_packet, H.zero]
+  · rw [map_add, H.price_packet (S.X.o _), H.zero, add_zero]; exact H.ticks ..
+  · rw [packet_ten, packet_powPt, mul_smul]
+  · rw [ey, add_left_comm]
+  · rwa [Nat.cast_mul, Real.sqrt_mul (by positivity), mul_assoc] at d
 
 include H in
 theorem average (I : Slots) (x : I → S.X A) :

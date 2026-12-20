@@ -1,14 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Match
-public import OAI.NumberTheory.HeckeWeil.G.Expand
 import OAI.NumberTheory.HeckeWeil.G.Mix
 
 /-!
 # Approximate balancing by gates on powers
-
-Variant of HeckeWeil.G.Match and HeckeWeil.G.Equip's tracks_stack proof.
-We don't have trivial centering; track zero drift modulo scalars within a match.
-
 -/
 
 @[expose] public noncomputable section
@@ -21,76 +17,6 @@ open Finset
 open scoped BigOperators
 
 variable {F : Frame} {W : Web F} [Lat W] {A B : F}
-
-/-- Match with zero drift modulo scalars. -/
-def DMatch (p q : Packet W) (r : ℝ) : Prop :=
-  ∃ (A : F) (x y : W A), packet x = p ∧ packet y = q ∧
-    dist (dev x) (dev y) ^ 2 ≤ r ∧ drift (dev x) (dev y) = 0
-
-namespace DMatch
-variable {p q u v : Packet W} {r s : ℝ}
-
-lemma match_of (h : DMatch p q r) : Match p q r := by
-  obtain ⟨A, x, y, h₁, h₂, h₃, _⟩ := h
-  exact ⟨A, x, y, h₁, h₂, h₃⟩
-
-
-lemma symm (h : DMatch p q r) : DMatch q p r := by
-  obtain ⟨_, x, y, rfl, rfl, h, h'⟩ := h
-  exact ⟨_, y, x, rfl, rfl, by rwa [dist_comm], by rwa [drift_comm]⟩
-
-lemma refl (p : Packet W) : DMatch p p 0 := by
-  cases p with
-  | packet A x => exact ⟨A, x, x, rfl, rfl, by simp⟩
-
-lemma add (h : DMatch p q r) (k : DMatch u v s) : DMatch (p + u) (q + v) (r + s) := by
-  obtain ⟨_, x, y, rfl, rfl, h, h'⟩ := h
-  obtain ⟨_, z, w, rfl, rfl, k, k'⟩ := k
-  refine ⟨_, x ⊗ᵍ z, y ⊗ᵍ w, rfl, rfl, ?_⟩
-  rw [dev_ten, dev_ten]
-  have d := le_antisymm
-    ((drift_ten_le (dev x) (dev y) (dev z) (dev w)).trans (by rw [h', k', add_zero]))
-    (drift_nonneg ..)
-  refine ⟨?_, d⟩
-  have e := drift_sq_ten (dev x) (dev y) (dev z) (dev w)
-  rw [d, h', k', coupling] at e
-  linarith
-
-lemma nsmul (h : DMatch p q r) (n : ℕ) : DMatch (n • p) (n • q) (n * r) := by
-  induction n with
-  | zero => rw [zero_smul, zero_smul, Nat.cast_zero, zero_mul]; exact .refl _
-  | succ n ih => rw [succ_nsmul, succ_nsmul, Nat.cast_succ, add_mul, one_mul]; exact ih.add h
-
-lemma cross (h : DMatch p q r) (n k : ℕ) :
-    DMatch (n • p + k • q) (k • p + n • q) (|↑n - (k : ℝ)| * r) := by
-  wlog e : k ≤ n generalizing k n
-  · rw [abs_sub_comm]
-    exact (this k n (le_of_not_ge e)).symm
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le e
-  rw [Nat.cast_add, add_sub_cancel_left, abs_of_nonneg (Nat.cast_nonneg d), add_smul, add_smul,
-    add_right_comm, ← add_assoc (k • p) (k • q)]
-  simpa using (DMatch.refl (k • p + k • q)).add (h.nsmul d)
-
-lemma sum {ι : Type*} (s : Finset ι) {a b : ι → Packet W} {e : ι → ℝ}
-    (h : ∀ i, DMatch (a i) (b i) (e i)) :
-    DMatch (∑ i ∈ s, a i) (∑ i ∈ s, b i) (∑ i ∈ s, e i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simpa using (DMatch.refl (0 : Packet W))
-  | @insert i s hi ih =>
-    rw [sum_insert hi, sum_insert hi, sum_insert hi]
-    exact (h i).add ih
-
-/-- Coupling two multisets, padded crosswise. -/
-lemma counts {ι : Type*} [Fintype ι] (x : ι → W A) (hx : ∀ i, Center (dev (x i))) (k l : ι → ℕ) :
-    DMatch ((∑ i, k i • packet (x i)) + (∑ i, l i) • packet (W.o A))
-      ((∑ i, l i • packet (x i)) + (∑ i, k i) • packet (W.o A))
-      (∑ i, |↑(k i) - (l i : ℝ)| * size (dev (x i)) ^ 2) := by
-  rw [sum_smul, sum_smul, ← sum_add_distrib, ← sum_add_distrib]
-  exact DMatch.sum _ fun i => DMatch.cross
-    ⟨_, x i, 0, rfl, rfl, by simp [size, (hx i).drift_zero]⟩ _ _
-
-end DMatch
 
 /-- A family of points. -/
 abbrev Pool (W : Web F) := ∀ A, Set (W A)
@@ -137,38 +63,12 @@ theorem balance (h : Stable P)
     ∃ (D : F), ∃ y ∈ P _,
       dist (powPt (stack I x) N ⊗ᵍ W.o D) y ^ 2 ≤ √N * ∑ i, size (dev (x i)) ^ 2 := by
   intro N
-  obtain ⟨J, B, C, y, k, e, ey, tot, var⟩ := expand_packet I x N
-  let z := powPt (W.o A) N
-  -- DMatch across deterministic and empirical counts, with extra zero copies z.
-  have m (j : J) :
-      DMatch (packet (y j ⊗ᵍ z)) (n • (∑ i, packet (x i)) + packet z)
-        (∑ i, |↑(k j i) - (n : ℝ)| * size (G.dev (x i)) ^ 2) := by
-    have sumN : (∑ _ : I, n) = N := by simp [N, Nat.mul_comm]
-    rw [packet_ten, ey, packet_powPt, smul_sum]
-    simpa only [sumN, tot] using DMatch.counts x hc (k j) (fun _ => n)
-  choose w t ew dw using fun j => (m j).match_of.realize
-  have hz : z = 0 := zero_powPt N
-  let D := C ▣ powReg A N
-  have pkt : packet (stack J (fun j => y j ⊗ᵍ z)) =
-      packet (powPt (stack I x) N ⊗ᵍ W.o D) := by
-    have hd : W.o D = W.o C ⊗ᵍ z := by rw [hz, Web.ten_zero]
-    rw [packet_stack_ten, e, hd, packet_ten, packet_powPt (stack I x), packet_ten, add_assoc]
-  obtain ⟨g, hg⟩ := packet_eq.mp pkt
-  refine ⟨D, g ▷ᵍ stack J (fun j => shift (w j) (t j)), h.acts g ?_, ?_⟩
-  · rw [← h.mem, packet_shift_stack _ w ew, hz]
-    exact add_mem ((h.mem _).mpr (pad ..)) (add_mem
-      (nsmul_mem (sum_mem (fun i _ => (h.mem _).mpr (hx i))) _)
-      ((h.mem _).mpr (h.zero _)))
-  · rw [← hg, Web.dist_act, dist_sq_stack]
-    refine (expect_le_expect (fun j _ => dw j)).trans ?_
-    rw [expect_sum_comm, mul_sum]
-    have rat : (N : ℝ) / Fintype.card I = n := by
-      unfold N
-      rw [Nat.cast_mul, mul_div_cancel_right₀ _ (Nat.cast_ne_zero.mpr Fintype.card_pos.ne')]
-    rw [rat] at var
-    refine sum_le_sum fun i _ => ?_
-    rw [← expect_mul]
-    exact mul_le_mul_of_nonneg_right (expect_abs_le_sqrt (var i)) (sq_nonneg _)
+  obtain ⟨D, y, J, t, ey, d⟩ := Match.stack_words I x hc n
+  refine ⟨D, y, ?_, d⟩
+  rw [← h.mem, ey]
+  exact add_mem ((h.mem _).mpr (pad J t)) (add_mem
+    (nsmul_mem (sum_mem (fun i _ => (h.mem _).mpr (hx i))) _)
+    ((h.mem _).mpr (h.zero _)))
 
 /-! ## Closing a pool under stack -/
 
