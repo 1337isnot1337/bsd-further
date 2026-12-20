@@ -1,7 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
-public import OAI.NumberTheory.RankCircuits.Lens.VL
+public import OAI.NumberTheory.RankCircuits.Lens.CellCriterion
+public import OAI.NumberTheory.RankCircuits.Lens.StableSlot
+public import OAI.NumberTheory.RankCircuits.Lens.VLHot
+public import OAI.NumberTheory.RankCircuits.Lens.VLFee
 public import OAI.NumberTheory.RankCircuits.Square.WC.Spec
 public import OAI.NumberTheory.RankCircuits.Square.WC.Free
 
