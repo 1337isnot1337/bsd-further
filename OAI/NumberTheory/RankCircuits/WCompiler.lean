@@ -29,6 +29,7 @@ lemma PosBand.window {F : Frame S} {U : Set F.M} (h : PosBand U) (hu : IsCell U)
     lt_of_lt_of_le (by linarith) (le_max_left _ _)⟩,
     fun _ hx => ⟨(hb hx).1,lt_of_lt_of_le (hb hx).2 (le_max_right _ _)⟩⟩
 
+
 namespace WLabel
 
 variable (p : Nat.Primes)
@@ -37,7 +38,7 @@ private def con (c : Cp p) : Word S (Cp p) α := .leaf fun _ => c
 
 private def power (w : Word S (Cp p) α) : ℕ → Word S (Cp p) α
   | 0 => con p 1
-  | n + 1 => .mul (power w n) w
+  | n+1 => .mul (power w n) w
 
 private lemma eval_con (X : World S p α) (c) :
     X.x.eval (con p c) = algebraMap (Cp p) X.M.A c :=
@@ -47,10 +48,11 @@ private lemma eval_power (X : World S p α) (w) (n : ℕ) :
     X.x.eval (power p w n) = X.x.eval w ^ n := by
   induction n <;> simp_all [power,pow_succ,Model.Symbol.eval, eval_con]
 
-def sensorWord (F : Frame S) (U : Set F.M) (h : IsCell U) : ℕ → ℤ → Word S (Cp p) (Ainf p)
-  | 0, j => .cut F (((p.val : ℝ) ^ j) • U) (h.smul (Model.scale_pos p j)) (.leaf (W.ghost j))
-  | n + 1, j =>
-    .mul (con p (p.val : Cp p)⁻¹)
+def sensorWord (F : Frame S) (U : Set F.M) (h : IsCell U) :
+    ℕ → ℤ → Word S (Cp p) (Ainf p)
+  | 0, j => .cut F (((p.val : ℝ)^j) • U)
+      (h.smul (Model.scale_pos p j)) (.leaf (W.ghost j))
+  | n+1, j => .mul (con p (p.val : Cp p)⁻¹)
       (.add (sensorWord F U h n j)
         (.mul (con p (-1)) (power p (sensorWord F U h n (j + -1)) p.val)))
 
@@ -70,24 +72,25 @@ lemma eval_word (X : World S p (Ainf p)) (F : Frame S) (U : Set F.M) (h : IsCell
 variable (l : WLabel S)
 
 /-- Eligibility: the range where the compiled test implements the W test. -/
-@[expose]
-def Ready (j : ℤ) (h d : ℝ) := ∀ q ∈ l.U, (p.val : ℝ) ^ j * (h + q.fst * d) ≤ Real.log p.val
+@[expose] def Ready (j : ℤ) (h d : ℝ) :=
+  ∀ q ∈ l.U, (p.val : ℝ)^j * (h + q.fst * d) ≤ Real.log p.val
 
 variable {p}
 
 /-- One of the compiled operand tests. -/
-@[expose]
-def test (f : α → Ainf p) (j : ℤ) (c h d : ℝ) (n : ℕ) : ATest S (Cp p) α where
+@[expose] def test (f : α → Ainf p) (j : ℤ) (c h d : ℝ) (n : ℕ) :
+    ATest S (Cp p) α where
   F := l.F
-  U := ((p.val : ℝ) ^ j) • l.U
+  U := ((p.val : ℝ)^j) • l.U
   window := (l.pos.smul (Model.scale_pos p j)).window (l.cell.smul (Model.scale_pos p j))
   center := c
   word := (sensorWord p l.F l.U l.cell n j).map f
-  h := (p.val : ℝ) ^ j * h
+  h := (p.val : ℝ)^j * h
   d := d
 
 def compile (f : α → Ainf p) (j : ℤ) (c h d : ℝ) : Multiset (ATest S (Cp p) α) :=
   (Multiset.range l.k).map (l.test f j c h d)
+
 
 variable (f : α → Ainf p) (j : ℤ) (c h d : ℝ)
 
@@ -102,13 +105,11 @@ lemma compile_pull (x : β → α) :
   ext n
   simp [ATest.pull,test,Word.map_map]
 
-lemma compile_held {K : Type} [Field K] (C : Config S K α)
-    (hf : C.Holds (S.core c) f) :
-    ∀ t ∈ l.compile f j c h d, t.Held C := by
-  intro t ht
-  obtain ⟨n,_,rfl⟩ := (mem_compile ..).mp ht
-  simp only [test,ATest.Held,Word.all_map]
-  exact Word.all_of_forall (fun g _ _ h => congrArg g (hf h)) _
+lemma compile_shift (a : ℝ) :
+    (l.compile f j c h d).map (ATest.shift a) = l.compile f j (c+a) h d := by
+  unfold compile
+  rw [Multiset.map_map]
+  rfl
 
 lemma compile_mix (t h₀ h₁ d₀ d₁ : ℝ) :
     ATest.Mix t (l.compile f j c h₀ d₀) (l.compile f j c h₁ d₁)
@@ -146,6 +147,7 @@ lemma eventually_ready (p : Nat.Primes) (l : WLabel S) (h d : ℝ) :
   · apply le_trans _ jb
     gcongr
     exact (hb hq).2.le
+
 
 end WLabel
 

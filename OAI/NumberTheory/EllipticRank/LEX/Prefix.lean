@@ -70,13 +70,13 @@ lemma sum {ι : Type*} {s : Finset ι} {f : ι → Clock → ℝ}
 end Linear
 
 /-- Exact tests at linear depths. -/
-inductive Script (n : ℕ) {Ω : Type} : (Clock → Exact Ω) → Prop
+inductive Script (n : ℕ) {Ω : Type*} : (Clock → Exact Ω) → Prop
   | zero : Script n (fun _ => 0)
   | add {X Y} : Script n X → Script n Y → Script n (fun κ => X κ + Y κ)
   | tap {d} {A : Type} (f : Ω → A) : Linear n d → Script n (fun κ => Test.exact (d κ) f)
 
 namespace Script
-variable {n : ℕ} {Ω : Type} {X : Clock → Exact Ω}
+variable {n : ℕ} {Ω : Type*} {X : Clock → Exact Ω}
 
 lemma rest (h : Script n X) : Script (n+1) (fun κ => X κ.rest) := by
   induction h with
@@ -137,7 +137,7 @@ abbrev n := τ.rows.length + 2
 lemma w_lin : Linear τ.n τ.w := .coord (by unfold n; omega)
 lemma z_lin : Linear τ.n τ.z := .coord (by unfold n; omega)
 
-def origin (κ : Clock) := -(2 * τ.w κ)
+def origin (κ : Clock) := -(2*τ.w κ)
 def prolog (κ : Clock) := c.lead (τ.w κ) (τ.z κ) + τ.frozen κ
 def offset (κ : Clock) := c.tax (τ.w κ) (τ.z κ) + τ.fee κ
 

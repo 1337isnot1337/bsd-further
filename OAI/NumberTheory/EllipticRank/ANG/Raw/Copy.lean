@@ -9,7 +9,7 @@ public import OAI.NumberTheory.EllipticRank.Apex.Wind.Width
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 
-open OAI.NumberTheory.RankCircuits Config DeskTheory DeskTheory.Proof Wind
+open OAI.NumberTheory.RankCircuits XCfg DeskTheory DeskTheory.Proof Wind
 open Filter MeasureTheory
 open scoped Topology Classical
 
@@ -17,9 +17,9 @@ variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {α A B : Type} {ι : Type} [Fintype ι]
 
 variable {a : Chart S ι} {p q : Face ι} {f : α → A} {g : α → B}
-variable {x : Station C α} {b : Booth C α} {u : Config S K α} {k l : Sector ι}
+variable {x : XStation C α} {b : Booth C α} {u : XCfg S K α} {k l : Sector ι}
 
-private lemma offer_copy (x : Station C α) {P Q : Finset (Space ι)}
+private lemma offer_copy (x : XStation C α) {P Q : Finset (Space ι)}
     (ne : P.Nonempty) (sub : P ⊆ Q)
     (h : ∀ y ∈ P, u.Holds (a.site y) f) :
     Offer (cold x) u (∑ y ∈ Q, record (a.site y) f)
@@ -33,14 +33,14 @@ private lemma offer_copy (x : Station C α) {P Q : Finset (Space ι)}
   filter_upwards [Clock.eventually_ge 0] with t ht
   have cp := C.copy .cold (x.ready.trial_valid gz ht) a ne sub
     (f := f ∘ x.reel.port) (fun y m => by
-      rw [Reel.trial_cfg]
+      rw [XReel.trial_cfg]
       exact ((h y m).add.pull _).add_left)
   rw [rangeLog_comp _ x.ready.onto] at cp
-  simp only [Shot.bill, Reel.trial_q, sub_add_eq_add_sub]
+  simp only [XShot.bill, XReel.trial_q, sub_add_eq_add_sub]
   apply sub_le_sub_right
-  simpa only [Reel.trial_cfg, map_add, map_sum, pull_record, add_assoc] using cp
+  simpa only [XReel.trial_cfg, map_add, map_sum, pull_record, add_assoc] using cp
 
-lemma Offer.close {v : Config S K α} {c : ℝ} {I : Type*} {L : Filter I} [L.NeBot]
+lemma Offer.close {v : XCfg S K α} {c : ℝ} {I : Type*} {L : Filter I} [L.NeBot]
     {g : I → ℝ} (t : Tendsto g L (𝓝 c)) (h : ∀ᶠ i in L, Offer b u v (g i)) :
     Offer b u v c := by
   refine .of_le_all fun d hd => ?_
@@ -76,7 +76,8 @@ lemma offer_sharp {U V : Finset (Face ι)}
   exact (j.fetch (holds_sum m holds_record)).weaken (by simp)
 
 /-- Positive-part angular integral. -/
-def rise (k : Sector ι) (p : Face ι) := ∫ s in k.carrier, max (p (dir s)) 0 ∂angular ι
+def rise (k : Sector ι) (p : Face ι) :=
+  ∫ s in k.carrier, max (p (dir s)) 0 ∂angular ι
 
 lemma solo_le_rise (h : ∀ r ∈ k.faces, solo x a f r = 0) (p) :
     solo x a f p ≤ rise k p * rangeLog f := by
@@ -107,7 +108,7 @@ lemma rise_vert (k : Sector ι) : rise k (coord none) = k.mass := by
   simp [rise, Sector.mass]
   rfl
 
-lemma vert_solo (a : Chart S ι) (x : Station C α) (f : α → A) :
+lemma vert_solo (a : Chart S ι) (x : XStation C α) (f : α → A) :
     solo x a f (coord none) = x.reel.H f := by
   rw [solo,tap,← one_smul ℝ (coord none),here_vertical]
   rfl

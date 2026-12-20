@@ -22,8 +22,10 @@ lemma H_congr (h : τ.Good A) (i : τ.Good B) (l : τ.Live A f)
 /-- Foot with taps at zero on a set of extra roots. -/
 abbrev wings (A : Exact E.Ω) (s) := A + rootsTest s 0
 /-- Frame entropy after adjoining spectators. -/
-abbrev Hw (τ : E.Trace) (A : Exact E.Ω) (s) (f : E.Ω → F) := (τ.enlarge s).H (wings A s) f
-abbrev Lw (τ : E.Trace) (A : Exact E.Ω) (s) (f : E.Ω → F) := (τ.enlarge s).Live (wings A s) f
+abbrev Hw (τ : E.Trace) (A : Exact E.Ω) (s) (f : E.Ω → F) :=
+  (τ.enlarge s).H (wings A s) f
+abbrev Lw (τ : E.Trace) (A : Exact E.Ω) (s) (f : E.Ω → F) :=
+  (τ.enlarge s).Live (wings A s) f
 
 variable {s t : Finset E.Root}
 
@@ -84,7 +86,12 @@ lemma L₀_iff : L₀ s f ↔ On s f :=
 lemma L₀_sub (e : s ⊆ t) (l : L₀ s f) : L₀ t f :=
   L₀_iff.mpr ((L₀_iff.mp l).mono e)
 
-variable {I : Type} {X : I → Type} {x : ∀ i, Station E.C (X i)} (w : E.Batch x)
+lemma H₀_right_sub (h : τ.Good A) (d : Disjoint τ.roots t)
+    (e : s ⊆ t) (l : L₀ s f) :
+    Hw τ A t f = H₀ s f :=
+  (H₀_right h d (L₀_sub e l)).trans (H₀_subset e l)
+
+variable {I : Type} {X : I → Type} {x : ∀ i, XStation E.C (X i)} (w : E.Batch x)
 
 lemma Hw_batch [Finite I] (h : τ.Good A) (d : Disjoint τ.roots w.roots)
     (l : Lw τ A w.roots f) :
@@ -104,7 +111,7 @@ lemma H₀_batch_rate [Fintype I] :
   · rw [← w.sum_rate]
     simpa using price_roots w.roots 1 none
 
-variable {y : Station E.C G} (z : E.Seat y)
+variable {y : XStation E.C G} (z : E.Seat y)
 
 lemma L₀_mem (m : z.root ∈ s) : L₀ s z.sym :=
   L₀_iff.mpr (z.support m)

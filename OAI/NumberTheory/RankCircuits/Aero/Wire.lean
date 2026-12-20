@@ -10,13 +10,13 @@ public import OAI.NumberTheory.RankCircuits.Aero.Copy
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
-  Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
 open scoped Classical
 
 open Filter Topology Config NumberField
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L]
+
 
 namespace Inner
 scoped instance decSite : DecidableEq S.Site := fun _ _ => Classical.propDecidable _
@@ -25,7 +25,8 @@ variable (d : Inner K L)
 section
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-def air (p : d.Rep S) (a : S.Apt E) : Air (d.State S) (FloorSpace E) L S.Site where
+def air (p : d.Rep S) (a : S.Apt E) :
+    Air (d.State S) (FloorSpace E) L S.Site where
   u := p.u
   site _ := a.site
   av := d.w
@@ -41,11 +42,6 @@ lemma limit_width [MeasurableSpace E] [BorelSpace E] (p : d.Rep S)
 end
 
 variable [Finite α] [Nonempty α]
-
-lemma raw_move (i : d.State S) (x : Config S K α) {B : Type} (f : α → B) (p q : S.Site) :
-    d.raw i (x + record q f) ≤ d.raw i (x + record p f) + coin (i.price.dist p q * rangeLog f) := by
-  rw [map_add,map_add,raw_record,raw_record,add_assoc,← d.dist_market]
-  exact add_le_add le_rfl (stamp_move ..)
 
 lemma raw_copy (i : d.State S) {x : Config S K α} {I : Type} (a : I → S.Site)
     {s r : Finset I} (hs : s.Nonempty) (hr : s ⊆ r)

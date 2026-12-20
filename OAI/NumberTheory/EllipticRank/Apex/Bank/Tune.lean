@@ -21,7 +21,7 @@ variable {J : Stencil C F G} {L : Desk C I G}
 open Virtual Chip Filter Theater Sheet
 
 variable {K P α : Type} [Field K] [NormedField P] [Finite α] [Nonempty α] {v : K →+* P}
-variable {W : World S v α} {T : Theater S v α}
+variable {W : XWorld S v α} {T : Theater S v α}
 
 variable {N : Lens J}
 
@@ -32,13 +32,13 @@ variable {u : Log S P α}
 abbrev Pitch (N : Lens J) := N.Fine → ℝ
 abbrev Bass (N : Lens J) := N.Zoom → ℝ
 
-/--
-Demand three threshold families: differences at full depth;
+/-- Demand three threshold families: differences at full depth;
 slot pieces and output pieces at specified levels (expanded or kept
-output, depending on e).
--/
+output, depending on e). -/
 def Tune (e : Edges F) (a : Pitch N) (b : Bass N) (u : Log S P α) :=
-  (∀ i, High L.d (D.diff i u)) ∧ (∀ s, High (a s) (D.tone s u)) ∧ ∀ z, High (b z) (D.note e z u)
+  (∀ i, High L.d (D.diff i u)) ∧
+  (∀ s, High (a s) (D.tone s u)) ∧
+  ∀ z, High (b z) (D.note e z u)
 
 variable {D}
 

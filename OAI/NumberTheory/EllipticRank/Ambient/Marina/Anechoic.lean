@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Baffle
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Sounding
@@ -21,7 +22,7 @@ open Earshot Square.Tin
 variable [Fintype T] [Finite I] [Laws z.theater.P] [Spectrum.WAPI]
 
 /-- Fresh aperture chambers. -/
-lemma anechoic (E : Estate z.desk) (s : z.Stops T) (w : ℝ) :
+lemma anechoic (E : XEstate z.desk) (s : z.Stops T) (w : ℝ) :
     ∃ (c : z.StageDoor) (x : c.Ω → T → z.Tape I),
       z.Focus s w c x ∧
       w * z.taper s I ≤ c.ent x ∧
@@ -41,7 +42,7 @@ lemma anechoic (E : Estate z.desk) (s : z.Stops T) (w : ℝ) :
     inj_put _ (congrFun (congrFun h j) i)
   refine ⟨c,x,⟨inj,(fun a j i => (in_put _).abs.le),?_⟩,?_,?_⟩
   · intro j
-    have hh : Hue z.chart (Kit.item c j) (s j) id :=
+    have hh : Hue z.chart (XKit.item c j) (s j) id :=
       Hue.of_faces fun _ m => (chamber j).ray _ (mem j m)
     exact (hue_sym _ c j g).mpr (hh.by_eq fun _ _ => congrArg g)
   · rw [taper,stopMass,finsum_eq_sum_of_fintype, Finset.sum_mul,Finset.mul_sum,c.ent_inj inj]

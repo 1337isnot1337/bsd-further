@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Lift
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Probing
+public import OAI.NumberTheory.RankCircuits.DeskTheory.Cap
 
 @[expose] public section
 noncomputable section
@@ -77,7 +77,8 @@ end
 
 variable {y : Clock → XSession S v Ω}
 
-def Spectator (x y : Clock → XSession S v Ω) := ∀ᶠ s in horizon, (x s).Sub (y s) ∧ (y s).valid
+def Spectator (x y : Clock → XSession S v Ω) :=
+  ∀ᶠ s in horizon, (x s).Sub (y s) ∧ (y s).valid
 
 lemma scan_le [World.Rules S v.1] (hx : XSees R x h a w) (hy : Spectator x y)
     (r : l.Ready v.1 j 0 d) {b c : ℝ} (sl : Slack l b c) {m : ℕ} (hm : m ≤ l.k)
@@ -139,6 +140,21 @@ end XSees
 end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Panel -/
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Panel
+
+open Spectrum
+variable {S : Scene}
+
+lemma shell_eq (p : Nat.Primes) (F : Frame S) (b : Band)
+    (e : b.a * p.val = b.b) (n : ℕ) :
+    WLabel.shell p F b.a b.pos n = bandLabel F b n := by
+  rcases b with ⟨a,b,h,g⟩
+  have : (p.val:ℝ)*a = b := (mul_comm _ _).trans e
+  subst b
+  rfl
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Panel
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof.XPanel
 export OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Panel (shell_eq)
@@ -318,7 +334,8 @@ lemma Run.panel_prices [World.Rules S v.1] (R : XArena C v.2)
     (x.panel h).Prices R ((hotLabX R).pay x) :=
   prices R hx a (hx.panel _) (Eventually.of_forall fun _ => XMatch.refl _)
 
-def console (x : XReel C Ω α) : XPanel S K Ω α := ⟨fun r => (x.shot r).cfg, x.port, 0⟩
+def console (x : XReel C Ω α) : XPanel S K Ω α :=
+  ⟨fun r => (x.shot r).cfg, x.port, 0⟩
 
 lemma Ready.console (hx : x.Ready) : x.console.Valid :=
   (eventually_ge 0).mono fun _ hr => ⟨hx.valid hr,hx.ported hr⟩
@@ -348,6 +365,41 @@ open Spectrum
 variable {v : FinPlace K}
 
 open Flow (Test Ctx)
+
+section
+variable {P : Setup K S} [Flow.Laws P.flow]
+
+lemma Q_injective (x : Desk P α) (v) {d : ℝ} (hd : 0 ≤ d)
+    {f : α → β} (inj : Function.Injective f) :
+    x.ctx.Q v 0 (.exact d f) = d * x.e := by
+  change _ = d * x.ctx.ent id
+  rw [x.ctx.ent_inj Function.injective_id,Finset.mul_sum,
+    x.ctx.Q_exact_inj v 0 (fun _ => hd) inj]
+  simp
+
+lemma quiet_of_sound [World.Rules S v.1] (x : Desk P α)
+    (s : Sound x.ctx v 0 0 0 (x.world v)) (q : (x.world v).Quiet id) :
+    x.e = 0 := by
+  have := x.finite
+  let := Fintype.ofFinite α
+  let n := Fintype.card α
+  let σ : α ≃ Fin n := Fintype.equivFin α
+  let f : α → ℤ := fun i => (σ i).val
+  have inj : Function.Injective (fun i => (f i : ZMod (v.1.val^n))) := by
+    have val (i) : (f i : ZMod (v.1.val^n)).val = (σ i).val := by
+      rw [show (f i : ZMod (v.1.val^n)) = ((σ i).val : ℕ) by simp [f]]
+      exact ZMod.val_natCast_of_lt ((σ i).isLt.trans (Nat.lt_pow_self v.1.property.one_lt))
+    intro i j e
+    exact σ.injective (Fin.ext (by rw [← val, ← val]; exact congrArg ZMod.val e))
+  let F := Classical.ofNonempty (α := Frame S)
+  let b : Band := ⟨1,v.1.val,one_pos,by exact_mod_cast v.1.property.one_lt⟩
+  obtain ⟨d,hd,h⟩ := World.Rules.quiet_hit (fun i => (f i : Ainf v.1))
+    (bandLabel F b n) (q (fun i => (f i : Ainf v.1)) n)
+  have cost := s.add_digit 0 d F b n f (one_mul _) hd.le (by rw [sub_zero]; exact h)
+  rw [add_zero, zero_add, Flow.Ctx.Q_zero,Q_injective x _ hd.le inj] at cost
+  exact le_antisymm (nonpos_of_mul_nonpos_right cost hd) x.e_nonneg
+
+end
 
 open XKit
 

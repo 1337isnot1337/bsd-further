@@ -25,23 +25,21 @@ lemma Player.over {B : Type} {p : t.Packet B} (w : Player r p) :
   ⟨w.L, fun _ => by rw [rootsTest_singleton]; exact (w.to_root _).trans (w.to_sym _)⟩
 
 /-- Take either direction at the hinge. -/
-def pm {A : Type} [AddCommGroup A] : Bool → A → A
+def pm {A : Type*} [AddCommGroup A] : Bool → A → A
   | true => id
-  | false => (-·)
+  | false => (- ·)
 
-lemma pm_flip {A : Type} [AddCommGroup A] (b : Bool) (x : A) :
+lemma pm_flip {A : Type*} [AddCommGroup A] (b : Bool) (x : A) :
     pm (!b) x = -pm b x := by cases b <;> simp [pm]
 
-lemma pm_apply {A B : Type} [AddCommGroup A] (b : Bool) (f : B → A) (x : B) :
+lemma pm_apply {A : Type*} {B : Type*} [AddCommGroup A] (b : Bool) (f : B → A) (x : B) :
     pm b f x = pm b (f x) := by cases b <;> rfl
 
 lemma pm_sig (j : Bool) {F : t.Frame r} (x : F.Track a) :
     (pm j x).sig = pm j x.sig := by cases j <;> rfl
 
-/--
-Signed hinge at two fresh seats of a pile. Bring in a translator
-on fresh fuel and bend the second by the translated first.
--/
+/-- Signed hinge at two fresh seats of a pile. Bring in a translator
+on fresh fuel and bend the second by the translated first. -/
 structure Hinge (p : Pile t r a) where
   left : p.Seat
   right : p.Seat
@@ -70,7 +68,7 @@ abbrev τ := h.start.τ
 abbrev x := h.left.sing h.l
 abbrev y := h.right.sing h.r_mem
 abbrev gas := h.motor.sym
-abbrev gear : h.start.Gear := ⟨h.motor, L₀_mem _ h.m⟩
+abbrev gear : h.start.Gear := ⟨h.motor,L₀_mem _ h.m⟩
 
 def push : h.start.Track a := pm h.plus (h.gear.go h.x)
 
@@ -112,7 +110,8 @@ lemma gain_nn : 0 ≤ h.gain := by
 end Hinge
 
 /-- Hinge absorption; tests all hinges. -/
-def Pile.Steady (p : Pile t r a) (δ : ℝ) := ∀ h : Hinge p, h.gain ≤ δ
+def Pile.Steady (p : Pile t r a) (δ : ℝ) :=
+  ∀ h : Hinge p, h.gain ≤ δ
 
 lemma Pile.Steady.mono {p : Pile t r a} {d e : ℝ} (h : p.Steady d) (m : d ≤ e) :
     p.Steady e := fun w => (h w).trans m

@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Cue
 public import OAI.NumberTheory.EllipticRank.Gate.Unwrap
 public import OAI.NumberTheory.EllipticRank.FQ.Good
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Current
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Grading
 
 @[expose] public section
 noncomputable section
@@ -39,7 +39,7 @@ lemma cold {x : P.Ore R} (h : P.Plain x) {w} (hw : P.frame.Good w)
       (P.floor x).ent (f ∘ P.call x) / P.entryUnit := by
   rw [P.fresh h hw]
   simp only [Cast.physical,Pi.zero_apply,zero_mul,Finset.sum_const_zero,add_zero]
-  have e := Kit.cold_scale (P.floor x) 0 (Test.exact 1 (f ∘ P.call x)) P.stage.n_pos.le
+  have e := XKit.cold_scale (P.floor x) 0 (Test.exact 1 (f ∘ P.call x)) P.stage.n_pos.le
   calc
     _ = (P.stage.n : ℝ) * (P.floor x).ent (f ∘ P.call x) / P.stage.Z P.shard :=
       congrArg (· / P.stage.Z P.shard) e
@@ -48,7 +48,8 @@ lemma cold {x : P.Ore R} (h : P.Plain x) {w} (hw : P.frame.Good w)
       field_simp [P.stage.n_pos.ne']
 
 /-- Audience-normalized entropy of an output read. -/
-def heardEnt (x : P.Ore R) (f : R.Hom T) := (P.floor x).ent (P.hear x f) / P.entryUnit
+def heardEnt (x : P.Ore R) (f : R.Hom T) :=
+  (P.floor x).ent (P.hear x f) / P.entryUnit
 
 lemma cold_heard {x : P.Ore R} (h : P.Plain x) {w} (hw : P.frame.Good w)
     (f : R.Hom T) : P.frame.feeMap x f w = P.heardEnt x f :=

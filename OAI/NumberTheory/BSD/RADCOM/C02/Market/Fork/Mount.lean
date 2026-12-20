@@ -2,10 +2,158 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Budget
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Meter
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Clock Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K : Type} [Field K] [NumberField K]
+variable {Ω Ω' α β : Type}
+
+open Flow (Ports Test Read)
+variable {P : Ports} {v : Flavor K}
+
+structure Query (P : Ports) (α : Type) where
+  d : ℝ
+  l : P.Label
+  f : α → P.Val l
+
+abbrev Tape (P : Ports) (α : Type) := Multiset (Query P α)
+
+namespace Tape
+
+def pull (g : β → α) : Tape P α →+ Tape P β where
+  toFun := Multiset.map (fun q => ⟨q.d,q.l,q.f ∘ g⟩)
+  map_zero' := rfl
+  map_add' _ _ := Multiset.map_add _ _ _
+
+def prod (w : Tape P α) (u : Tape P β) : Tape P (α × β) :=
+  pull Prod.fst w + pull Prod.snd u
+
+abbrev read (d : ℝ) (l : P.Label) (f : α → P.Val l) : Tape P α := {⟨d,l,f⟩}
+
+inductive Mix (s : ℝ) : Tape P α → Tape P α → Tape P α → Prop where
+  | refl (w) : Mix s w w w
+  | add {w₁ w₂ w₃ u₁ u₂ u₃} :
+      Mix s w₁ w₂ w₃ → Mix s u₁ u₂ u₃ → Mix s (w₁+u₁) (w₂+u₂) (w₃+u₃)
+  | read (d e : ℝ) (l : P.Label) (f : α → P.Val l) :
+      Mix s (read d l f) (read e l f) (read ((1-s)*d+s*e) l f)
+
+lemma pull_mem (w : Tape P α) (g : β → α) (q : Query P β) :
+    q ∈ pull g w ↔ ∃ t ∈ w, (⟨t.d,t.l,t.f ∘ g⟩ : Query P β) = q :=
+  Multiset.mem_map
+
+lemma pull_read (g : β → α) (d l f) :
+    pull g (read (P := P) d l f) = read d l (f ∘ g) := rfl
+
+lemma pull_pull {w : Tape P α} (f : β → α) (g : Ω → β) :
+    pull g (pull f w) = pull (f ∘ g) w :=
+  Multiset.map_map _ _ _
+
+lemma Mix.pull {s} {w₁ w₂ w₃ : Tape P α} (h : Mix s w₁ w₂ w₃) (g : β → α) :
+    Mix s (pull g w₁) (pull g w₂) (pull g w₃) := by
+  induction h with
+  | refl => exact .refl _
+  | add _ _ a b => simpa using a.add b
+  | read d e l f => exact .read d e l (f ∘ g)
+
+end Tape
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config
+open Flow (Ports Test Read)
+
+variable {P : Ports} {α β : Type}
+
+@[elab_as_elim] lemma test_cases (R : Test P α → Prop)
+    (zero : R 0)
+    (add : ∀ t u, R t → R u → R (t+u))
+    (exact : ∀ (d : ℝ) {A : Type} (f : α → A), R (.exact d f))
+    (probe : ∀ d l f, R (.probe d l f)) (t) : R t := by
+  induction t using Test.induction with
+  | zero => exact zero
+  | step r t ih =>
+    apply add _ _ _ ih
+    rcases r with ⟨d,_|l,f⟩
+    · exact exact d f
+    · exact probe d l f
+
+lemma test_contains {t : Test P α} {r} (hr : r ∈ t) : ∃ u, t = {r} + u := by
+  obtain ⟨u,h⟩ := Multiset.exists_cons_of_mem (show _ ∈ t.reads from hr)
+  exact ⟨u,h.trans (Multiset.singleton_add ..).symm⟩
+
+def foldTest {M : Type*} [AddCommMonoid M] (F : Read P α → M) :
+    Test P α →+ M where
+  toFun t := (t.reads.map F).sum
+  map_zero' := rfl
+  map_add' t u := by
+    rw [show (t+u).reads = t.reads + u.reads from rfl,
+      Multiset.map_add, Multiset.sum_add]
+
+lemma fold_single {M : Type*} [AddCommMonoid M] (F : Read P α → M) (r) :
+    foldTest F {r} = F r := Multiset.sum_singleton _
+
+/-- Probe queries. -/
+def tape : Test P α →+ Tape P α :=
+  foldTest fun
+    | ⟨_,.exact _,_⟩ => 0
+    | ⟨d,.probe l,f⟩ => Tape.read d l f
+
+@[simp] lemma tape_exact (d : ℝ) (f : α → β) : tape (P := P) (.exact d f) = 0 := by
+  rw [tape, Test.exact, fold_single]; rfl
+
+@[simp] lemma tape_probe (d l) (f : α → P.Val l) :
+    tape (.probe d l f) = Tape.read d l f := by
+  rw [tape, Test.probe, fold_single]; rfl
+
+lemma tape_pull (t : Test P α) (f : β → α) :
+    tape (t.pull f) = Tape.pull f (tape t) := by
+  induction t using test_cases <;> simp [*, Tape.pull_read]
+
+lemma tape_contains {t : Test P α} {d l f} (h : Read.probe d l f ∈ t) :
+    (⟨d,l,f⟩ : Query P α) ∈ tape t := by
+  obtain ⟨u,e⟩ := test_contains h
+  rw [show t = Test.probe d l f + u from e, map_add, tape_probe]
+  simp [Tape.read]
+
+lemma plain_tape (t : Exact α) : tape t = 0 := by
+  induction t using test_cases with
+  | probe _ l => exact l.elim
+  | _ => simp [*]
+
+lemma widen_tape (t : Exact α) : tape (P := P) (widen t) = 0 := by
+  induction t using test_cases with
+  | probe _ l => exact l.elim
+  | _ => simp [*]
+
+lemma tape_mix (t : Test P α) (s a b : ℝ) :
+    Tape.Mix s (tape (t.shift a)) (tape (t.shift b)) (tape (t.shift ((1-s)*a+s*b))) := by
+  induction t using test_cases with
+  | probe d l f =>
+    simp only [Test.probe_shift,tape_probe]
+    rw [show d + ((1-s)*a+s*b) = (1-s)*(d+a)+s*(d+b) by ring]
+    exact .read ..
+  | add _ _ x y => simpa using x.add y
+  | _ => simp [Tape.Mix.refl]
+
+namespace Lab
+
+variable {Ω : Type} {t : Test P α}
+
+lemma tape_has (p : Ω → α) {d l f} (hf : Read.probe d l f ∈ t) :
+    (⟨d,l,f ∘ p⟩ : Query P Ω) ∈ Tape.pull p (tape t) :=
+  (Tape.pull_mem ..).mpr ⟨_,tape_contains hf,rfl⟩
+
+end Lab
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Lab -/
 
@@ -33,53 +181,47 @@ structure XLegit (h : ℝ) (x : XCfg S K α) (w : Tape P α) : Prop where
 
 /-- Assign prices to anchored tapes. -/
 structure XLab (C : Costs S K) (v : Flavor K) (P : Ports) where
-  cost {α : Type} [Finite α] [Nonempty α] : ℝ → XCfg S K α → Tape P α → ℝ
-  base {α : Type} [Finite α] [Nonempty α] (h) {x : XCfg S K α} (hx : x.Valid)
-    : cost h x 0 = C.cost v x
-  prod
-    {α β : Type} [Finite α] [Nonempty α] [Finite β] [Nonempty β]
+  cost {α : Type} [Finite α] [Nonempty α] :
+    ℝ → XCfg S K α → Tape P α → ℝ
+  base {α : Type} [Finite α] [Nonempty α] (h) {x : XCfg S K α} (hx : x.Valid) :
+    cost h x 0 = C.cost v x
+  prod {α β : Type} [Finite α] [Nonempty α] [Finite β] [Nonempty β]
     {h} {x : XCfg S K α} {w} (hx : XLegit h x w)
-    {y : XCfg S K β} {u} (hy : XLegit h y u)
-    : cost h (x.prod y) (w.prod u) = cost h x w + cost h y u
-  pull
-    {α β : Type} [Finite α] [Nonempty α] [Finite β] [Nonempty β]
+    {y : XCfg S K β} {u} (hy : XLegit h y u) :
+    cost h (x.prod y) (w.prod u) = cost h x w + cost h y u
+  pull {α β : Type} [Finite α] [Nonempty α] [Finite β] [Nonempty β]
+    {h} {x : XCfg S K α} {w} (hx : XLegit h x w) (e : β ≃ α) :
+    cost h (XCfg.pull e x) (Tape.pull e w) = cost h x w
+  mono {α : Type} [Finite α] [Nonempty α]
+    {h} {x y : XCfg S K α} {w u} (hx : XLegit h x w) (hy : XLegit h (x+y) (w+u)) :
+    cost h x w ≤ cost h (x+y) (w+u)
+  free {α : Type} [Finite α] [Nonempty α]
     {h} {x : XCfg S K α} {w} (hx : XLegit h x w)
-    (e : β ≃ α)
-    : cost h (XCfg.pull e x) (Tape.pull e w) = cost h x w
-  mono
-    {α : Type} [Finite α] [Nonempty α]
-    {h} {x y : XCfg S K α} {w u} (hx : XLegit h x w) (hy : XLegit h (x + y) (w + u))
-    : cost h x w ≤ cost h (x + y) (w + u)
-  free
-    {α : Type} [Finite α] [Nonempty α]
+    {p : S.Site} {A : Type} {f : α → A} (hp : x.Holds p f) :
+    cost h (x + record p f) w = cost h x w
+  convex {α : Type} [Finite α] [Nonempty α]
+    {h} {x y z : XCfg S K α} {w u r}
+    (hx : XLegit h x w) (hy : XLegit h y u) (hz : XLegit h z r)
+    {s : ℝ} (hs : s ∈ Set.Icc 0 1) (mix : Mix s x y z) (tm : Tape.Mix s w u r) :
+    cost h z r ≤ (1-s)*cost h x w + s*cost h y u
+  anchor {α : Type} [Finite α] [Nonempty α]
+    {h k} {x : XCfg S K α} {w} (hx : XLegit h x w) (hy : XLegit k x w) :
+    cost h x w = cost k x w
+  exact {α : Type} [Finite α] [Nonempty α]
     {h} {x : XCfg S K α} {w} (hx : XLegit h x w)
-    {p : S.Site} {A : Type} {f : α → A} (hp : x.Holds p f)
-    : cost h (x + record p f) w = cost h x w
-  convex
-    {α : Type} [Finite α] [Nonempty α]
-    {h} {x y z : XCfg S K α} {w u r} (hx : XLegit h x w) (hy : XLegit h y u) (hz : XLegit h z r)
-    {s : ℝ} (hs : s ∈ Set.Icc 0 1) (mix : Mix s x y z) (tm : Tape.Mix s w u r)
-    : cost h z r ≤ (1 - s) * cost h x w + s * cost h y u
-  anchor
-    {α : Type} [Finite α] [Nonempty α]
-    {h k} {x : XCfg S K α} {w} (hx : XLegit h x w) (hy : XLegit k x w)
-    : cost h x w = cost k x w
-  exact
-    {α : Type} [Finite α] [Nonempty α]
+    {d : ℝ} {l : P.Label} {f : α → P.Val l}
+    (ha : x.Holds (S.core h) f) (hd : x.Holds (S.core d) f) :
+    cost h x (w + Tape.read d l f) ≤ cost h x w
+  shallow {α : Type} [Finite α] [Nonempty α]
     {h} {x : XCfg S K α} {w} (hx : XLegit h x w)
-    {d : ℝ} {l : P.Label} {f : α → P.Val l} (ha : x.Holds (S.core h) f) (hd : x.Holds (S.core d) f)
-    : cost h x (w + Tape.read d l f) ≤ cost h x w
-  shallow
-    {α : Type} [Finite α] [Nonempty α]
-    {h} {x : XCfg S K α} {w} (hx : XLegit h x w)
-    {d e : ℝ} {l : P.Label} {f : α → P.Val l} (hf : (⟨e, l, f⟩ : Query P α) ∈ w) (hde : d ≤ e)
-    : cost h x (w + Tape.read d l f) ≤ cost h x w
-  diff
-    {α : Type} [Finite α] [Nonempty α]
+    {d e : ℝ} {l : P.Label} {f : α → P.Val l}
+    (hf : (⟨e,l,f⟩ : Query P α) ∈ w) (hde : d ≤ e) :
+    cost h x (w + Tape.read d l f) ≤ cost h x w
+  diff {α : Type} [Finite α] [Nonempty α]
     {h} {x : XCfg S K α} {w} (hx : XLegit h x w)
     {d : ℝ} {l : P.Label} {f g : α → P.Val l}
-    (hf : (⟨d, l, f⟩ : Query P α) ∈ w) (hg : (⟨d, l, g⟩ : Query P α) ∈ w)
-    : cost h x (w + Tape.read d l (f - g)) ≤ cost h x w
+    (hf : (⟨d,l,f⟩ : Query P α) ∈ w) (hg : (⟨d,l,g⟩ : Query P α) ∈ w) :
+    cost h x (w + Tape.read d l (f-g)) ≤ cost h x w
 
 namespace XLegit
 omit [NumberField K]
@@ -91,7 +233,8 @@ lemma add_cfg (a : XLegit h x w) (hy : y.Good) : XLegit h (x+y) w :=
 end XLegit
 
 namespace XLab
-variable [Finite α] [Nonempty α] {h : ℝ} {x y : XCfg S K α} {w u : Tape P α} (L : XLab C v P)
+variable [Finite α] [Nonempty α] {h : ℝ} {x y : XCfg S K α} {w u : Tape P α}
+  (L : XLab C v P)
 
 lemma mono_cfg (hx : XLegit h x w) (hy : y.Good) :
     L.cost h x w ≤ L.cost h (x+y) w := by
@@ -140,8 +283,8 @@ variable (S : Scene) (K : Type) [Field K]
 /-- Exact records. -/
 def manifestX : Test P α →+ XCfg S K α :=
   foldTest fun
-    | ⟨d, .exact _, f⟩ => sendX d f
-    | ⟨_, .probe _, _⟩ => 0
+    | ⟨d,.exact _,f⟩ => sendX d f
+    | ⟨_,.probe _,_⟩ => 0
 
 @[simp] lemma manifest_exactX (d : ℝ) (f : α → β) :
     manifestX S K (P := P) (.exact d f) = sendX d f := by
@@ -210,7 +353,8 @@ structure XPlug (h : ℝ) (x : XCfg S K Ω) (p : Ω → α) : Prop where
   port : x.Holds (S.core h) p
 
 /-- Installing the exact part. -/
-def stageX (x : XCfg S K Ω) (p : Ω → α) (t : Test P α) := x + pull p (manifestX S K t)
+def stageX (x : XCfg S K Ω) (p : Ω → α) (t : Test P α) :=
+  x + pull p (manifestX S K t)
 
 omit [NumberField K]
 
@@ -423,7 +567,8 @@ variable {P : Ports} {v : Flavor K}
 namespace XReel
 
 /-- We can establish an anchor at h redundantly. -/
-def Anchor (x : XReel C Ω α) (h : ℝ) : Prop := ∀ᶠ s in horizon, XRD (x.shot s).cfg (S.core h) x.port
+def Anchor (x : XReel C Ω α) (h : ℝ) : Prop :=
+  ∀ᶠ s in horizon, XRD (x.shot s).cfg (S.core h) x.port
 
 end XReel
 
@@ -432,10 +577,8 @@ namespace XLab
 variable [Finite Ω] [Nonempty Ω]
 variable (L : XLab C v P)
 
-/--
-Meter the reel using a particular anchor. May include additional
-cost for establishing the anchor if it's not already recoverable.
--/
+/-- Meter the reel using a particular anchor. May include additional
+cost for establishing the anchor if it's not already recoverable. -/
 def raw (x : XReel C Ω α) (h : ℝ) (t : Test P α) (s : Clock) :=
   L.meter h ((x.shot s).cfg + sendX h x.port) x.port t - (x.shot s).q
 

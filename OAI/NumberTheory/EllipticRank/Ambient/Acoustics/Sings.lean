@@ -22,7 +22,8 @@ def Timbre (c : z.StageDoor) (f : c.Ω → z.Song r) :=
   ∀ v, Hue z.chart (rigSt c) (z.aperture v) (fun a => f a v)
 
 /-- Crate of raw log bound w. -/
-def Range (w : ℝ) (x : z.Song r) := ∀ v i, |(z.encode (x v) i : ℝ)| ≤ exp w
+def Range (w : ℝ) (x : z.Song r) :=
+  ∀ v i, |(z.encode (x v) i : ℝ)| ≤ exp w
 
 variable {z} {c d : z.StageDoor} {f g : c.Ω → z.Song r} {x y : ℝ} {s t : z.Song r}
 
@@ -56,7 +57,7 @@ lemma Timbre.add (h : z.Timbre c f) (k : z.Timbre c g) : z.Timbre c (f+g) :=
   fun v => (h v).add (k v)
 
 lemma timbre_of {i} {f : z.theater.P.flow.Sym (c.desk i) → z.Song r}
-    (h : ∀ v, Hue z.chart (Kit.item c i) (z.aperture v) (fun a => f a v)) :
+    (h : ∀ v, Hue z.chart (XKit.item c i) (z.aperture v) (fun a => f a v)) :
     z.Timbre c (f ∘ c.sym i) :=
   fun v => (hue_sym _ _ _ (fun a => f a v)).mpr (h v)
 
@@ -65,7 +66,7 @@ variable [Laws z.theater.P]
 lemma Timbre.cap (h : z.Timbre c f) (hx : 0 ≤ x) (l : ∀ a, z.Range x (f a)) :
     c.ent f / z.stage.E r ≤ (x+2) / z.n := by
   refine seating c f _ (fun v => ?_)
-  rw [Kit.ent_eq,par,mul_assoc z.rods,mul_div_cancel₀ _ (show (z.n : ℝ) ≠ 0 from z.stage.n_pos.ne')]
+  rw [XKit.ent_eq,par,mul_assoc z.rods,mul_div_cancel₀ _ (show (z.n : ℝ) ≠ 0 from z.stage.n_pos.ne')]
   refine (h v).capacity.trans (mul_le_mul_of_nonneg_left ?_ MeasureTheory.measureReal_nonneg)
   rw [← z.rows]
   apply Tin.log_card_le hx (z.encode.injective.comp Subtype.val_injective)

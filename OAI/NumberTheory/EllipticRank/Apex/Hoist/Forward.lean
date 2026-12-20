@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.WAPI
-public import OAI.NumberTheory.RankCircuits.Config.Basic
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
 
 @[expose] public section
 set_option autoImplicit false
@@ -18,9 +18,9 @@ namespace Hoist
 
 /-- Long uniform walls. -/
 def Long (N : Word S (Cp p) α → ℝ) (t : ℝ) :=
-  ∀ (F : Frame S) (U) (u : IsCell U), ∀ a : ℝ,
-    a < 0 → (∀ q ∈ U, q.fst ≤ a)
-      → ∀ f, (∀ i, ‖f i‖ ≤ 1) → N ((Word.leaf f).cut F U u) ≤ Real.exp (t * a)
+  ∀ (F : Frame S) (U) (u : IsCell U), ∀ a : ℝ, a < 0 → (∀ q ∈ U, q.fst ≤ a) →
+  ∀ f, (∀ i, ‖f i‖ ≤ 1) →
+    N ((Word.leaf f).cut F U u) ≤ Real.exp (t*a)
 
 /-- Limiting forwardness: ghost evaluation has to vanish after
 projection strictly negative. -/
@@ -41,10 +41,10 @@ lemma easy {ι : Type} {l : Filter ι} [l.NeBot] {t : ι → ℝ}
   exact mul_le_mul_of_nonneg_left (low q hq).le pos.le
 
 variable {K β : Type} [Field K] [NumberField K] [Finite β] [Nonempty β]
-variable {H : Config.Costs S K} {v : FinEmb K p}
+variable {H : XCfg.Costs S K} {v : FinEmb K p}
 
-lemma long_wall (R : Arena H v)
-    {c : Config S K β} {ts} (ok : Valid c ts)
+lemma long_wall (R : XArena H v)
+    {c : XCfg S K β} {ts} (ok : XValid c ts)
     {z : β → α} (held : c.Holds (S.core 0) z)
     {t} (pos : 0 ≤ t) (wall : c.Holds (S.core (-t)) z) :
     Long (R.N c ts 0 ∘ Word.map z) t := by

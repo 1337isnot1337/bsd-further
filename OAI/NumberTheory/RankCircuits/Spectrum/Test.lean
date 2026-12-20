@@ -19,11 +19,12 @@ namespace Sensor
 
 /-- Tent profile relative to reference at h. -/
 def tent (z : Sensor K α) (h r : ℝ) : ℝ :=
-  min ((z.plus - h) * r - z.band.a * z.size) ((z.minus - h) * r + z.band.b * z.size)
+  min ((z.plus - h)*r - z.band.a*z.size)
+      ((z.minus - h)*r + z.band.b*z.size)
 
-def lo (z : Sensor K α) (h : ℝ) := z.band.a * z.size / (z.plus - h)
+def lo (z : Sensor K α) (h : ℝ) := z.band.a*z.size / (z.plus - h)
 
-def hi (z : Sensor K α) (h : ℝ) := z.band.b * z.size / (h - z.minus)
+def hi (z : Sensor K α) (h : ℝ) := z.band.b*z.size / (h - z.minus)
 
 end Sensor
 
@@ -96,33 +97,31 @@ structure ATest (S : Scene) (L : Type) (α : Type) where
   d : ℝ
 
 /-- Valuation lower bound on U by g(vertical momentum). -/
-def Meets (N : Word S L α → ℝ) (w : Word S L α) (F : Frame S) (U : Set F.M) (g : ℝ → ℝ) : Prop :=
-  ∀ (V : Set F.M),
-    V ⊆ U → ∀ (h : IsCell V) (b : ℝ), (∀ k ∈ V, b ≤ g k.fst) → N (w.cut F V h) ≤ Real.exp (-b)
+def Meets
+    (N : Word S L α → ℝ) (w : Word S L α) (F : Frame S)
+    (U : Set F.M) (g : ℝ → ℝ) : Prop :=
+  ∀ (V : Set F.M), V ⊆ U → ∀ (h : IsCell V) (b : ℝ), (∀ k ∈ V, b ≤ g k.fst) →
+    N (w.cut F V h) ≤ Real.exp (-b)
 
 namespace ATest
 
-def Held (t : ATest S L α) (c : Config S K α) := t.word.All (c.Holds (S.core t.center))
+def shift (a : ℝ) (t : ATest S L α) : ATest S L α :=
+  { t with center := t.center + a }
 
-def shift (a : ℝ) (t : ATest S L α) : ATest S L α := { t with center := t.center + a }
-
-def pull {β : Type} (f : β → α) (t : ATest S L α) : ATest S L β := { t with word := t.word.map f }
+def pull {β : Type} (f : β → α) (t : ATest S L α) : ATest S L β :=
+  { t with word := t.word.map f }
 
 /-- Interpolation: all test data fixed except the two depths. -/
-inductive Mix (t : ℝ)
-    : Multiset (ATest S L α) → Multiset (ATest S L α) → Multiset (ATest S L α) → Prop where
+inductive Mix (t : ℝ) : Multiset (ATest S L α) → Multiset (ATest S L α) →
+    Multiset (ATest S L α) → Prop where
   | refl (x) : Mix t x x x
-  | add {x y z x' y' z'} : Mix t x y z → Mix t x' y' z' → Mix t (x + x') (y + y') (z + z')
-  | test {F U W c w h₀ h₁ d₀ d₁}
-    : Mix t {⟨F, U, W, c, w, h₀, d₀⟩} {⟨F, U, W, c, w, h₁, d₁⟩}
-      {⟨F, U, W, c, w, (1 - t) * h₀ + t * h₁, (1 - t) * d₀ + t * d₁⟩}
+  | add {x y z x' y' z'} : Mix t x y z → Mix t x' y' z' →
+      Mix t (x+x') (y+y') (z+z')
+  | test {F U W c w h₀ h₁ d₀ d₁} :
+      Mix t {⟨F,U,W,c,w,h₀,d₀⟩} {⟨F,U,W,c,w,h₁,d₁⟩}
+        {⟨F,U,W,c,w,(1-t)*h₀+t*h₁,(1-t)*d₀+t*d₁⟩}
 
 end ATest
-
-/-- Valid test context. -/
-structure Valid (c : Config S K α) (ts : Multiset (ATest S L α)) : Prop where
-  config : c.Valid
-  held : ∀ t ∈ ts, t.Held c
 
 end Spectrum
 end OAI.NumberTheory.RankCircuits

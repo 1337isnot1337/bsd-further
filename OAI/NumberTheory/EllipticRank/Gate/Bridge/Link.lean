@@ -24,16 +24,17 @@ variable {t : Theater} {r : Shard} {a b : Shape (t.g r)}
 variable {A : Type}
 
 /-- Seat playing a particular packet. -/
-abbrev Player (r : Shard) (p : t.Packet A) := (t.lab r).Seat (Kit.st p.desk.2)
+abbrev Player (r : Shard) (p : t.Packet A) :=
+  (t.lab r).Seat (XKit.st p.desk.2)
 
 lemma packet_rate (r : Shard) (p : t.Packet A) :
-    (t.lab r).rate (Kit.st p.desk.2) = t.Pe r p := by
-  rw [Env.rate,← Kit.e_eq,t.DZ]
+    (t.lab r).rate (XKit.st p.desk.2) = t.Pe r p := by
+  rw [Env.rate,← XKit.e_eq,t.DZ]
   exact (div_eq_mul_inv ..).symm
 
 lemma packet_ht (r : Shard) (p : t.Packet A) :
-    (t.lab r).ht (Kit.st p.desk.2) = t.Ph r p := by
-  rw [Env.ht,← Kit.ht_eq]
+    (t.lab r).ht (XKit.st p.desk.2) = t.Ph r p := by
+  rw [Env.ht,← XKit.ht_eq]
 
 lemma Display.price {s} {f : t.Ω r → A} {x : Flow.Deck t.P.flow A}
     (h : Display s f x) : H₀ s f = x.ent / t.E r := by
@@ -68,7 +69,7 @@ lemma tune {p : t.Reg r a} (w : Player r p)
 end Player
 
 abbrev Theater.clean (t : Theater) (r : Shard) (s : Finset (t.lab r).Root) : t.Frame r :=
-  ⟨_, _, good_roots s 0⟩
+  ⟨_,_,good_roots s 0⟩
 
 abbrev Pile.Seat (x : Pile t r a) := Player r x.packet
 
@@ -81,7 +82,8 @@ lemma on {s} (m : w.root ∈ s) : L₀ s w.note :=
   L₀_sub (Finset.singleton_subset_iff.mpr m) w.L
 
 /-- Seat signal as track at clean start. -/
-abbrev sing {s} (m : w.root ∈ s) : (t.clean r s).Track a := ⟨w.note, w.tuned, w.on m⟩
+abbrev sing {s} (m : w.root ∈ s) : (t.clean r s).Track a :=
+  ⟨w.note,w.tuned,w.on m⟩
 
 /-- Entropy equals pile rate at clean start. Not the `Steady` property. -/
 lemma steady {s} (m : w.root ∈ s) : (w.sing m).H = x.e :=
@@ -102,8 +104,8 @@ variable (t : Theater) {r : Shard} (a : Shape (t.g r))
 
 /-- Full-rate ordinary pile. -/
 def fountain : Pile t r a where
-  packet := ⟨(t.lab r).bundle (t.spring a), id, fun _ _ => id⟩
-  tone i z := t.spring_hue a (i, z)
+  packet := ⟨(t.lab r).bundle (t.spring a),id,fun _ _ => id⟩
+  tone i z := t.spring_hue a (i,z)
 
 lemma fountain_e : (t.fountain a).e = a.vol :=
   (packet_rate r _).symm.trans (t.spring_open a).rate

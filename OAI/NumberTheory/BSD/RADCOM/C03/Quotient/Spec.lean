@@ -113,18 +113,6 @@ lemma gap_cross (a : v.Dom A X) (p : 0 ≤ h) (b : W.Bundle B)
   gap_of_codim (φ := (v.red h A).cross (v.red h B) (v.spec h A X))
     (fun _ u => a.codim_cross p b u) (fun _ _ => Ob.cross_sup_right ..) u u'
 
-lemma gap_cross' (a : v.Dom A X) (p : 0 ≤ h) (b : W.Bundle B)
-    (u : U ≤ (v.red h B).full) (u' : U' ≤ (v.red h B).full) :
-    W.charge.gap
-        ((v.red h B).cross (v.red h A) U (v.spec h A X))
-        ((v.red h B).cross (v.red h A) U' (v.spec h A X)) =
-      (W.η.ob A).codim X * W.charge.gap U U' :=
-by
-  rw [← Ob.map_swap_cross (a.spec_le p) u, ← Ob.map_swap_cross (a.spec_le p) u',
-    W.charge.gap_map _ (by simpa only [Ob.src_swap] using Ob.cross_le_full (a.spec_le p) u),
-    (Ob.mono_swap ..).comap_map (by simpa only [Ob.src_swap] using Ob.cross_le_full (a.spec_le p) u')]
-  exact a.gap_cross p b u u'
-
 lemma cross_inf (a : v.Dom A X) (p : 0 ≤ h) (b : W.Bundle B)
     (u : U ≤ (v.red h B).full) (u' : U' ≤ (v.red h B).full) :
     (v.red h A).cross (v.red h B) (v.spec h A X) (U ⊓ U') =

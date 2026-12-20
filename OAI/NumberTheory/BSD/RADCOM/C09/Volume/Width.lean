@@ -13,6 +13,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Budget
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
+
 open Filter
 open scoped Topology Classical
 
@@ -21,8 +22,8 @@ variable {ι : Type}
 /-- Vanishing and secant bounds in effective widths. -/
 structure WidthFn (f : (ι → ℝ) → ℝ) : Prop where
   vanish {k : ι → ℝ} {i : ι} (h : k i ≤ 0) : f k = 0
-  secant (k : ι → ℝ) (i : ι) {s : ℝ} (hs : 0 ≤ s)
-    : f (k + atOne i s) - f k ∈ Set.Icc 0 (s * budget (verase k i))
+  secant (k : ι → ℝ) (i : ι) {s : ℝ} (hs : 0 ≤ s) :
+    f (k + atOne i s) - f k ∈ Set.Icc 0 (s * budget (verase k i))
 
 lemma atOne_nonneg (i : ι) {x : ℝ} (h : 0 ≤ x) : 0 ≤ atOne i x := by
   intro j
@@ -157,8 +158,8 @@ variable {κ M α : Type} [AddCommMonoid M] [StarAddMonoid M]
 /-- Reassemble a vertex after deletion, by appending. -/
 def eraseEquiv (x : ι) : {j // j ≠ x} ⊕ Unit ≃ ι where
   toFun := vaug Subtype.val x
-  invFun j := if h : j = x then .inr () else .inl ⟨j, h⟩
-  left_inv := by rintro (i | u); simp [i.2]; simp
+  invFun j := if h : j = x then .inr () else .inl ⟨j,h⟩
+  left_inv := by rintro (i|u); simp [i.2]; simp
   right_inv := by intro j; by_cases h : j = x <;> simp [h]
 
 @[simp] lemma eraseEquiv_inl (x : ι) (j : {j // j ≠ x}) :
@@ -178,7 +179,7 @@ def eraseProbe (ι : Type) : ι ≃ {j : ι ⊕ Unit // j ≠ .inr ()} :=
   Equiv.ofBijective (fun i => ⟨.inl i, by simp⟩) (by
     refine ⟨?_, ?_⟩
     · intro i j; simp
-    · rintro ⟨i | u, h⟩; exact ⟨i, rfl⟩; exact False.elim (h rfl))
+    · rintro ⟨i|u,h⟩; exact ⟨i,rfl⟩; exact False.elim (h rfl))
 
 @[simp] lemma eraseProbe_val (i : ι) : (eraseProbe ι i).val = .inl i := rfl
 
@@ -189,13 +190,15 @@ def eraseProbe (ι : Type) : ι ≃ {j : ι ⊕ Unit // j ≠ .inr ()} :=
     ((E.aug p).erase (.inr ())).submatrix (eraseProbe ι) = E := rfl
 
 /-- Commute deletion in left summand through an extension. -/
-def eraseInl (x : ι) (κ : Type) : {i // i ≠ x} ⊕ κ ≃ {j : ι ⊕ κ // j ≠ .inl x} :=
-  Equiv.ofBijective (Sum.elim (fun i => ⟨.inl i, by simp [i.2]⟩) (fun j => ⟨.inr j, by simp⟩)) (by
-    refine ⟨?_, ?_⟩
-    · rintro (i | j) (i' | j') <;> simp [Subtype.val_inj]
-    · rintro ⟨i | j, h⟩
-      · exact ⟨.inl ⟨i, fun hi => h (congrArg _ hi)⟩, rfl⟩
-      · exact ⟨.inr j, rfl⟩)
+def eraseInl (x : ι) (κ : Type) :
+    {i // i ≠ x} ⊕ κ ≃ {j : ι ⊕ κ // j ≠ .inl x} :=
+  Equiv.ofBijective
+    (Sum.elim (fun i => ⟨.inl i, by simp [i.2]⟩) (fun j => ⟨.inr j, by simp⟩)) (by
+      refine ⟨?_, ?_⟩
+      · rintro (i|j) (i'|j') <;> simp [Subtype.val_inj]
+      · rintro ⟨i|j,h⟩
+        · exact ⟨.inl ⟨i, fun hi => h (congrArg _ hi)⟩, rfl⟩
+        · exact ⟨.inr j, rfl⟩)
 
 @[simp] lemma eraseInl_inl_val (x : ι) (i : {i // i ≠ x}) :
     (eraseInl x κ (.inl i)).val = .inl i := rfl
@@ -233,9 +236,6 @@ end
 @[simp] lemma vaug_sub_atOne_inr (k : ι → ℝ) (t s : ℝ) (u : Unit) :
     vaug k t - atOne (.inr u) s = vaug k (t-s) := by
   simp only [sub_eq_add_neg, ← atOne_neg, vaug_add_atOne_inr]
-
-lemma vaug_sub [Sub α] (k l : ι → α) (s t : α) :
-    vaug (k-l) (s-t) = vaug k s - vaug l t := by funext i; cases i <;> rfl
 
 @[simp] lemma Edges.aug_add_single (E : Edges ι M) (p : ι → M) (x : ι) (q : M) (u : Unit) :
     E.aug p + single (.inl x) (.inr u) q = E.aug (p + atOne x q) := by

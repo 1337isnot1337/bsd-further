@@ -148,11 +148,6 @@ theorem pr_opMat_apply (s : C.Stack κ) (t : C.Stack ι)
     t.pr i (s.opMat t M x) = ∑ j, (M i j).arr (s.pr j x) :=
   s.pr_mat_apply t (matOn s t hs ht M) i x
 
-include ht in
-theorem opRow_apply (p : κ → W.End) (x : C.El) :
-    t.opRow p x = ∑ j, (p j).arr (t.pr j x) :=
-  t.desc_apply (rowOn t ht p) x
-
 end
 
 section

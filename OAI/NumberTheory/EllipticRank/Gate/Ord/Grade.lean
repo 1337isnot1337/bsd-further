@@ -6,19 +6,19 @@ public import OAI.NumberTheory.EllipticRank.Gate.Ord.Solo
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
-open OAI.NumberTheory.RankCircuits Config DeskTheory DeskTheory.Proof Kit
+open OAI.NumberTheory.RankCircuits XCfg DeskTheory DeskTheory.Proof XKit
 open Flow (Packet Deck)
 open ANG Wind
 
-variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Config.Costs S K}
-variable {k : Kit C}
+variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : XCfg.Costs S K}
+variable {k : XKit C}
 variable {D A B : Type}
 
 /-- Comparison of angular prices, used to transport tone. -/
-def Stain
-    {D A : Type} (x : Packet k.flow D) (f : D → A) {D' : Type} (y : Packet k.flow D') (g : D' → A)
-    : Prop :=
-  ∀ {ι : Type} [Fintype ι] (a : Chart S ι) {B : Type} (h : A → B) p,
+def Stain {D A : Type} (x : Packet k.flow D) (f : D → A)
+    {D' : Type} (y : Packet k.flow D') (g : D' → A) : Prop :=
+  ∀ {ι : Type} [Fintype ι] (a : Chart S ι)
+    {B : Type} (h : A → B) p,
     solo (st y.desk.2) a (h ∘ g ∘ y.signal) p ≤ solo (st x.desk.2) a (h ∘ f ∘ x.signal) p
 
 variable [AddCommGroup D] [AddCommGroup A] [AddCommGroup B]
@@ -43,9 +43,9 @@ lemma retap (f : D →+ A) :
   · exact Deck.mk_le
       ((k.dom_of_extension d _ (d.flight_ext s good_zero)).comp Subtype.val) _ _
   · rw [Flow.Packet.ent_deck,Flow.Packet.deck,Deck.map_mk,Deck.ent_mk]
-    exact (k.desk_e _).trans <| ((d.flight_result s good_zero).2.trans (Reel.H_range g)).trans
-      (Kit.H_eq _ _).symm
-  · exact (k.desk_ht _).le.trans ((d.short_ht s).trans (Kit.ht_eq _).ge)
+    exact (k.desk_e _).trans <| ((d.flight_result s good_zero).2.trans (XReel.H_range g)).trans
+      (XKit.H_eq _ _).symm
+  · exact (k.desk_ht _).le.trans ((d.short_ht s).trans (XKit.ht_eq _).ge)
 
 lemma residue (tr : k.Traffic) (f : D →+ A) :
     ∃ y : Packet k.flow D, Stain x id y id ∧ y.deck ≤ x.deck ∧
@@ -92,15 +92,13 @@ lemma imprint (f : D →+ A) (ε : ℝ) (pos : 0 < ε) :
     exact Deck.mk_le dom _ _
   · rw [Flow.Packet.ent_deck,Flow.Packet.deck,Deck.map_mk,Deck.ent_mk]
     change (k.desk (d.output_ready s r hT)).e = Fintype.card (Fin n) * x.desk.2.H g
-    rw [k.desk_e,d.output_e s r hT,Fintype.card_fin,Reel.H_range,Kit.H_eq]
+    rw [k.desk_e,d.output_e s r hT,Fintype.card_fin,XReel.H_range,XKit.H_eq]
   · change (k.desk (d.output_ready s r hT)).ht ≤ Fintype.card (Fin n) * (d.rate g + ε)
     rw [k.desk_ht,Fintype.card_fin,← d.rate_range]
     exact h
 
-/--
-Packet grade at left projection: left from image, right from
-kernel. Left on repeated alphabet.
--/
+/-- Packet grade at left projection: left from image, right from
+kernel. Left on repeated alphabet. -/
 structure Cut (f : D →+ A) (g : D →+ B) (ε : ℝ) where
   b : Shard
   left : Packet k.flow (b.label → A)

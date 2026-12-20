@@ -51,6 +51,17 @@ Keep the theorem, the comparator challenge and the pinned dependencies intact. P
 
 Describe the old and new arguments and link any related issue. Keep unrelated formatting changes separate. You can leave the shared README counts and history to the maintainer.
 
+## Lean layout
+
+Use spaces around infix operators and after commas. Give a long result type
+its own continuation line when that helps the reader follow the hypotheses.
+Keep related steps together and preserve comments that explain the argument.
+
+Use the Lean formatter only where it parses the file cleanly. Review its diff
+and rebuild the affected declarations. Leave unsupported syntax alone.
+If a proof needs a repair after formatting, revert that hunk and handle the
+proof change separately.
+
 ## Pull request checks
 
 Fix failing checks before merging. Reviewers also read the proof and any new helpers together.

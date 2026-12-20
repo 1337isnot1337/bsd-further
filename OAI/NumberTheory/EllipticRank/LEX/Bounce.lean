@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Deploy
@@ -20,7 +21,7 @@ variable {E : Env}
 namespace Trampoline
 open Trace
 variable {X Y F : Type} [AddCommGroup X] [AddCommGroup Y]
-  {fuel : Station E.C F} {f : E.Seat fuel} {p : Station E.C X}
+  {fuel : XStation E.C F} {f : E.Seat fuel} {p : XStation E.C X}
   {x : E.Ω → X} {y : E.Ω → Y} {yp : E.Seat p → E.Ω → Y}
   {m b cap loss ε : ℝ} {A : Exact E.Ω}
 

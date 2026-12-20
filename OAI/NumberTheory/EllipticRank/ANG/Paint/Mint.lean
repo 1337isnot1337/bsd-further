@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Coin
@@ -28,11 +29,11 @@ variable {I : Type} [Finite I] {T : SKU E.K A} {r s fee : ℝ}
 
 /-- Cash a family of shaded outputs; the joint ideal entropy is realized
 less summed fog fees. -/
-lemma mint_shaded' {r s : I → ℝ} (est : Estate E.kit) (g : τ.Good X)
+lemma mint_shaded' {r s : I → ℝ} (est : XEstate E.kit) (g : τ.Good X)
     {f : E.Ω → I → A → ZMod m} {k : I → Sector ι}
     (l : τ.Live X f)
     (a : ∀ i, Shaded τ X (k i) T (r i) (s i) fee (fun u => f u i)) :
-    ∃ (α : Type) (d : Station E.C α) (z : α → I → A → ℤ),
+    ∃ (α : Type) (d : XStation E.C α) (z : α → I → A → ℤ),
       E.lex.ht d ≤ (∑ root ∈ τ.roots, root.ht) ∧
       τ.H X f - Nat.card I * fee ≤ E.lex.rate d ∧
       Function.Injective z ∧
@@ -68,11 +69,11 @@ lemma mint_shaded' {r s : I → ℝ} (est : Estate E.kit) (g : τ.Good X)
     simp [Nat.card_eq_fintype_card]
   · rintro ⟨_,u,rfl⟩; exact (h i).fits u
 
-lemma mint_shaded (est : Estate E.kit) (g : τ.Good X)
+lemma mint_shaded (est : XEstate E.kit) (g : τ.Good X)
     {f : E.Ω → I → A → ZMod m} {k : I → Sector ι}
     (l : τ.Live X f)
     (a : ∀ i, Shaded τ X (k i) T r s fee (fun u => f u i)) :
-    ∃ (α : Type) (d : Station E.C α) (z : α → I → A → ℤ),
+    ∃ (α : Type) (d : XStation E.C α) (z : α → I → A → ℤ),
       E.lex.ht d ≤ (∑ root ∈ τ.roots, root.ht) ∧
       τ.H X f - Nat.card I * fee ≤ E.lex.rate d ∧
       Function.Injective z ∧

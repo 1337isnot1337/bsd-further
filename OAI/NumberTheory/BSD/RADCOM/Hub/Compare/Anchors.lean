@@ -146,11 +146,6 @@ end Coh.Anchors
 namespace Sheet.Map.Link
 variable {C D : Sheet} [C.Tensor] [D.Tensor] {F : C.Map D}
 
-omit [C.Tensor] [D.Tensor] in
-lemma plus_iso_strict [F.StrictAdd] (l m : F.Link) :
-    (l ⊞ m).iso = l.iso ⊞ m.iso := by
-  rwₒ [iso_plus, F.addator_eq_id, Arr.comp_id]
-
 lemma mul_iso_strict [F.Sym] [F.StrictMul] (l m : F.Link) :
     (l * m).iso = l.iso * m.iso := by
   rwₒ [iso_mul, F.split_id, Arr.comp_id]

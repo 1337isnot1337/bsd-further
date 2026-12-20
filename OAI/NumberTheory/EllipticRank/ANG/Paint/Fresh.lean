@@ -91,9 +91,10 @@ lemma haze_walls (N : Finset (Face ι)) (nz : 0 ∉ N)
 
 /-- Sharper confinement available on fresh pads. -/
 def Crisp (a : Chart S ι) (k : Sector ι) (d : Desk P α) (x : α → ℤ) : Prop :=
-  Haze a k d x
-    ∧ ∀ v, ∀ U : Set (Space ι),
-      IsCell U → PosBand U → (∀ q ∈ U, mom ι q ∉ interior k.cone) → Bare (d.world v) (frame a) U x
+  Haze a k d x ∧
+    ∀ v, ∀ U : Set (Space ι), IsCell U → PosBand U →
+      (∀ q ∈ U, mom ι q ∉ interior k.cone) →
+        Bare (d.world v) (frame a) U x
 
 lemma Crisp.carry {d' : Desk P β} {x' : β → ℤ}
     (h : Crisp a k d x) (j : d.Carries x d' x') : Crisp a k d' x' :=
@@ -104,8 +105,8 @@ lemma Crisp.zero : Crisp a k d 0 :=
 
 open DeskTheory.Proof
 
-lemma crisp_fresh [WAPI] [Finite α] [Nonempty α] {C : Config.Costs S K} {L : Kit C}
-    (est : Estate L) (a : Chart S ι) (k : Sector ι) (x : α → ℤ) :
+lemma crisp_fresh [WAPI] [Finite α] [Nonempty α] {C : XCfg.Costs S K} {L : XKit C}
+    (est : XEstate L) (a : Chart S ι) (k : Sector ι) (x : α → ℤ) :
     Crisp a k (L.box (sectorStation C a k α)) x := by
   constructor
   · have n (f : Face ι) (m : f ∈ k.faces) : dual ι f ∈ k.normals :=

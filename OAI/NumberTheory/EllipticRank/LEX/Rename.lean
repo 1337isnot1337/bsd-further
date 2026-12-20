@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Symmetry
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Grading
 
 /-! Context reindexing from desk tuples. -/
 
@@ -19,8 +19,10 @@ namespace Rename
 variable {c d : Ctx F} (R : Rename c d)
 
 def send : c.Ω ≃ d.Ω :=
-  (c.symbols.trans ((Equiv.piCongrRight (fun i => Equiv.cast (congrArg F.Sym (R.agrees i)))).trans
-    (Equiv.piCongrLeft (fun j => F.Sym (d.desk j)) R.key))).trans d.symbols.symm
+  (c.symbols.trans ((Equiv.piCongrRight
+      (fun i => Equiv.cast (congrArg F.Sym (R.agrees i)))).trans
+      (Equiv.piCongrLeft (fun j => F.Sym (d.desk j)) R.key))).trans
+    d.symbols.symm
 
 lemma apply (i : c.I) (x : c.Ω) :
     cast (congrArg F.Sym (R.agrees i)) (c.sym i x) = d.sym (R.key i) (R.send x) := by
@@ -35,22 +37,22 @@ lemma symm_apply (i : c.I) (y : d.Ω) :
   rw [← R.apply, Equiv.symm_apply_apply, cast_cast, cast_eq]
 
 open DeskTheory DeskTheory.Proof
-variable
-  {K : Type} [Field K] [NumberField K]
-  {S : Scene} {C : Config.Costs S K} {k : Kit C} {c d : Ctx k.flow}
+variable {K : Type} [Field K] [NumberField K] {S : Scene}
+  {C : XCfg.Costs S K} {k : XKit C}
+  {c d : Ctx k.flow}
 
 lemma reindex (R : Rename c d) (v s t) :
     c.Q v (s ∘ R.key) (t.pull R.send) = d.Q v s t :=
-  Kit.reindex c d R.key R.send R.agrees R.apply ..
+  XKit.reindex c d R.key R.send R.agrees R.apply ..
 
 lemma reindex_symm (R : Rename c d) (v s t) :
     d.Q v s (t.pull R.send.symm) = c.Q v (s ∘ R.key) t := by
   rw [← R.reindex, Test.pull_pull, Equiv.symm_comp_self, Test.pull_id]
 
 lemma iso (R : Rename c d) (s) :
-    (Kit.rig c (s ∘ R.key)).Iso (Kit.rig d s) R.send
-      (Kit.indexLabel c d R.key R.agrees) :=
-  Kit.reindex_iso c d R.key R.send R.agrees R.apply s
+    (XKit.rig c (s ∘ R.key)).Iso (XKit.rig d s) R.send
+      (XKit.indexLabel c d R.key R.agrees) :=
+  XKit.reindex_iso c d R.key R.send R.agrees R.apply s
 
 end Rename
 end OAI.NumberTheory.RankCircuits.Flow.Ctx

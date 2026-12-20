@@ -14,10 +14,8 @@ namespace OAI.NumberTheory.BSD.RADCOM
 
 variable {G : QGroup}
 
-/--
-Joint intensity of log-frequency, phase, and age.
-Marginal on log-frequency and age is Lebesgue for nonnegative age.
--/
+/-- Joint intensity of log-frequency, phase, and age.
+Marginal on log-frequency and age is Lebesgue for nonnegative age. -/
 @[ext]
 structure Intensity (G : QGroup) where
   μ : Measure (Z G × ℝ)
@@ -110,10 +108,6 @@ lemma M_nonneg : 0 ≤ i.M P := integral_nonneg (fun x => x.1.R_pos.le)
 
 lemma m_mono : Monotone i.m :=
   fun _ _ h => measureReal_mono (Profile.hypo_mono h) (i.finite _)
-
-lemma M_mono : Monotone i.M :=
-  fun _ _ h => setIntegral_mono_set (i.integrableOn_R _)
-    (.of_forall (fun x => x.1.R_pos.le)) (.of_forall (Profile.hypo_mono h))
 
 lemma m_sup_add_m_inf : i.m (P ⊔ Q) + i.m (P ⊓ Q) = i.m P + i.m Q := by
   unfold m

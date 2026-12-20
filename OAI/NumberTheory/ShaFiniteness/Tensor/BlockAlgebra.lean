@@ -20,10 +20,9 @@ lemma pair_eq_of_cut {X Y : Type*} [Flags X] [Flags Y] [ScoreTheory Y] {x : X} {
   rw [layer, h, ht, tailLen, sub_mul, ite_mul, zero_mul]
 
 section RotatesPair
-variable
-  {X : Type*} [Cone X]
-  {x x' y y' : X} (hl : Rotates x x' y) (hl' : Rotates x x' y') (hr : Rotates y y' x)
-  (hr' : Rotates y y' (cadd x x'))
+variable {X : Type*} [Cone X] {x x' y y' : X}
+  (hl : Rotates x x' y) (hl' : Rotates x x' y')
+  (hr : Rotates y y' x) (hr' : Rotates y y' (cadd x x'))
 include hl hl' hr hr'
 
 lemma rotates_cadd : Rotates (cadd x y) x' y' := by
@@ -94,12 +93,6 @@ lemma rotates (h : Disjoint A B) (hx : S.On A x) (hx' : S.On A x') (hy : S.On B 
     Rotates x x' y := by
   rw [Rotates, S.pair_eq h (hx.cadd hx') hy, S.pair_eq h hx hy, S.pair_eq h hx' hy, len_cadd,
     add_mul]
-
-lemma rotates_rect (h : Disjoint A B)
-    (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y') :
-    Rotates (cadd x y) x' y' :=
-  rotates_cadd (S.rotates h hx hx' hy) (S.rotates h hx hx' hy')
-    (S.rotates h.symm hy hy' hx) (S.rotates h.symm hy hy' (hx.cadd hx'))
 
 lemma interchange (h : Disjoint A B)
     (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y') :

@@ -17,7 +17,7 @@ variable {ι : Type} [Fintype ι] {E : Studio ι}
 
 /-- Can pay to increase tap depth at the given rate. -/
 structure Cheap {F : Env} {A : Type} (f : F.Ω → A) (cap : ℝ) : Prop where
-  climb (τ : F.Trace) {a b} : a ≤ b → τ.May (tap f b) (tap f a) ((b - a) * cap)
+  climb (τ : F.Trace) {a b} : a ≤ b → τ.May (tap f b) (tap f a) ((b-a)*cap)
 
 namespace Cheap
 variable {F : Env} {A B : Type} {f : F.Ω → A} {cap : ℝ}
@@ -62,6 +62,6 @@ lemma typed {x : E.Ω → A} [Finite A] {k : Sector ι} (h : Typed k x) :
     refine May.cap τ ?_ le
     filter_upwards [h.hue] with c hc
     apply mul_le_mul_of_nonneg_right _ (div_pos E.D_pos E.Z_pos).le
-    rw [Kit.ent_eq]
+    rw [XKit.ent_eq]
     refine hc.capacity.trans (mul_le_mul_of_nonneg_left ?_ MeasureTheory.measureReal_nonneg)
     exact Real.log_le_log (by exact_mod_cast Nat.card_pos) (by exact_mod_cast Nat.card_le_card_of_injective _ Subtype.val_injective)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Crossing
@@ -10,7 +11,7 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 /-!
 Navigation:
-* `Studio`: bundles Kit, Wind chart, units. `E.lex` LEX environment.
+* `Studio`: bundles XKit, Wind chart, units. `E.lex` LEX environment.
 * `Hue a d k x`: type on ordinary station. `.capacity`.
   `Typed k x`: type on LEX signal space `E.Ω`. `Hue.seat`, `Typed.perm`.
 * `Realm E`: context for free deductions. `R.Held x d`: signal held at depth.

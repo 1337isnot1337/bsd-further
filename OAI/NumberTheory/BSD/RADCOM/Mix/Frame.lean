@@ -26,7 +26,7 @@ abbrev Lane (a : ℕ) := Fin a × ℕ
 variable {a : ℕ}
 
 /-- Auxiliary axis (`l.1` indexes the direction, `l.2` the copy). -/
-def μ (l : Lane a) (j : Fin 4) : ℕ := 8 * Encodable.encode (l, j) + 2
+def μ (l : Lane a) (j : Fin 4) : ℕ := 8 * Encodable.encode (l,j) + 2
 
 /-- Fresh sequence of markers. -/
 def ξ (n : ℕ) : ℕ := 8 * n
@@ -46,15 +46,14 @@ variable {l l' : Lane a} {j j' : Fin 4} {m n : ℕ} {s t : Finset (Lane a)}
 
 @[simp] lemma ξ_inj : ξ m = ξ n ↔ m = n := by simp [ξ]
 
-lemma ξ_injective : Function.Injective ξ := fun _ _ => ξ_inj.mp
-
 @[simp] lemma ξ_ne_μ (n) (l : Lane a) (j) : ξ n ≠ μ l j := by
   unfold ξ μ; omega
 
 @[simp] lemma μ_ne_ξ (l : Lane a) (j) (n) : μ l j ≠ ξ n := (ξ_ne_μ _ _ _).symm
 
 /-- Auxiliary axes in a set of lanes. -/
-def μsupp (s : Finset (Lane a)) : Finset ℕ := s.biUnion fun l => Finset.univ.image (μ l)
+def μsupp (s : Finset (Lane a)) : Finset ℕ :=
+  s.biUnion fun l => Finset.univ.image (μ l)
 
 lemma mem_μsupp : n ∈ μsupp s ↔ ∃ l ∈ s, ∃ j, μ l j = n := by
   simp [μsupp]
@@ -91,8 +90,7 @@ lemma color_μsupp (h : n ∈ μsupp s) : color n = .E := by
     exact h hl (μ_mem_μsupp.mp ht)
 
 /-- Marker and auxiliary frames. -/
-@[ext]
-structure Frame (a : ℕ) where
+@[ext] structure Frame (a : ℕ) where
   mark : Finset ℕ
   slots : Finset (Lane a)
 deriving DecidableEq

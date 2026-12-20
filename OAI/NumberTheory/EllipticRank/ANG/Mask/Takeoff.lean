@@ -29,16 +29,19 @@ open LEX LEX.Env LEX.Env.Trace
 
 variable {r : Shard} {P : Source A r}
 
-abbrev crate (P : Source A r) := piSt (fun _ : Fin (len t) => Kit.st P.desk)
+abbrev crate (P : Source A r) :=
+  piSt (fun _ : Fin (len t) => XKit.st P.desk)
 
 abbrev tray (P : Source A r) : (space t).lex.Seat (crate P) := ⟨0⟩
 abbrev tank (r : Shard) : (space t).lex.Seat (fuel (space t) F.problem r.label) := ⟨1⟩
 
 variable (P)
 
-abbrev letter (i : r.label) (x : Fin (len t)) (u : (space t).Ω) := P.x ((tray P).sym u x) i
+abbrev letter (i : r.label) (x : Fin (len t)) (u : (space t).Ω) :=
+  P.x ((tray P).sym u x) i
 
-def f : (space t).Ω → X F.problem r.label t.Lane t.k := fun u i a x => letter P i x u a
+def f : (space t).Ω → X F.problem r.label t.Lane t.k :=
+  fun u i a x => letter P i x u a
 
 abbrev trace0 := start {(tray P).root}
 
@@ -56,11 +59,11 @@ lemma left : (F.τ P).Live (F.test P) (tray P).sym := .le Flow.Test.fst_le
 lemma right : (F.τ P).Live (F.test P) (F.tank r).sym := .le Flow.Test.snd_le
 
 lemma typed : XTyped (F.f P) :=
-  fun i a x => ((hue_pi _ (fun _ : Fin (len t) => Kit.st P.desk) x _).mpr (P.hue i a)).seat (tray P)
+  fun i a x => ((hue_pi _ (fun _ : Fin (len t) => XKit.st P.desk) x _).mpr (P.hue i a)).seat (tray P)
 
 lemma clear [WAPI] (h : t.House) (i : r.label) (x : Fin (len t)) :
     Clear (Src t) A.sku 0 (Real.exp 0) (letter P i x) := by
-  let z (_ : Fin (len t)) := Kit.st P.desk
+  let z (_ : Fin (len t)) := XKit.st P.desk
   have c := (P.costume i).carry _ (carry_pi h.estate.traffic z x)
   refine Clear.seat h.estate.traffic (tray P) ((hue_pi _ z x (fun u => P.x u i)).mpr ?_) c.lit c.fits
   have rec' (u) := recover (by unfold room; positivity) ((P.costume i).fit.1 u)
@@ -77,9 +80,9 @@ lemma ht : (∑ root ∈ (F.τ P).roots, root.ht) ≤ len t * P.desk.ht := by
     (tray P).ht,(F.tank r).ht,Env.ht,Env.ht,(fuel_open (space t) F.problem r.label).height, zero_div, zero_add]
   change _ / (1:ℝ) ≤ _
   rw [div_one]
-  have k := Reel.ht_pi (fun _ : Fin (len t) => (Kit.st P.desk).ready)
+  have k := XReel.ht_pi (fun _ : Fin (len t) => (XKit.st P.desk).ready)
   simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at k
-  rw [Kit.ht_eq P.desk]
+  rw [XKit.ht_eq P.desk]
   exact k
 
 lemma live_f : (trace0 P).Live (Env.tap (tray P).sym) (F.f P) :=
@@ -93,17 +96,17 @@ lemma input : len t * P.desk.e ≤ (trace0 P).H (Env.tap (tray P).sym) (F.f P) :
     exact congrFun (congrFun (congrFun e i) a) x
   apply le_trans _ (((tray P).good 0).H_mono (F.live_f P) j)
   rw [H_self,Env.rate]
-  have e := Reel.H_tuple (fun _ : Fin (len t) => (Kit.st P.desk).ready.roll) (fun _ => id)
+  have e := XReel.H_tuple (fun _ : Fin (len t) => (XKit.st P.desk).ready.roll) (fun _ => id)
   simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at e
   change _ ≤ _ * ((1:ℝ)/1)
   rw [div_one,mul_one]
-  rw [Kit.e_eq P.desk]
+  rw [XKit.e_eq P.desk]
   exact e.ge
 
 abbrev out0 := output F.problem (F.f P) (F.tank r).sym
 
 abbrev m := Huge.m t.toDial F.Z
-abbrev shards (r : Shard) : Shard := { label := r.label × Fin F.m }
+abbrev shards (r : Shard) : Shard := {label := r.label × Fin F.m}
 
 def out (u) (j : (F.shards r).label) (i) := F.out0 P u j.1 i j.2
 

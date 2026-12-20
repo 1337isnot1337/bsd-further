@@ -24,7 +24,8 @@ variable (t : Theater) (r : Shard)
 /-- Translate fuel. One digit per physical row. -/
 abbrev Oil := Unit → t.RowLabel r → Dig
 
-def refinery : Station t.C (t.Oil r) := fuel (t.space r) (t.hopAct (t.S r)) Unit
+def refinery : XStation t.C (t.Oil r) :=
+  fuel (t.space r) (t.hopAct (t.S r)) Unit
 
 lemma refinery_height : (t.lab r).ht (t.refinery r) = 0 := by
   rw [Env.ht, show (t.refinery r).ready.ht = 0 from (fuel_open (t.space r) (t.hopAct (t.S r)) Unit).height]
@@ -43,10 +44,8 @@ lemma gas_typed (i : t.RowLabel r) : Typed (t.fuelSite i.2) (t.gas w i) :=
 /-- Hop operator on an input; drops last input row instead of wrapping. -/
 def pass (a : Shape (t.g r)) (f : t.Ω r → a.Label) (u : t.Ω r) : a.Label :=
   (t.see a).symm fun x =>
-    if x.1.2 = 0 then
-      0
-    else
-      beam (t.air a x) (t.ear a (t.prevWire a x) f) (t.gas w x.1) u
+    if x.1.2 = 0 then 0
+    else beam (t.air a x) (t.ear a (t.prevWire a x) f) (t.gas w x.1) u
 
 variable {t}
 variable {f g : t.Ω r → a.Label}

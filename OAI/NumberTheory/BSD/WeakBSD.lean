@@ -35,10 +35,9 @@ open scoped RADCOM
 
 open IsLocalRing NumberField IsDedekindDomain Rat.HeightOneSpectrum in
 /-- Transport the local polynomials at every prime before taking the Euler product. -/
-private theorem atlas_tune
-    (E : WeierstrassCurve ℚ) [E.IsElliptic]
-    (A : Atlas) (hp : ∀ q : Nat.Primes, (E.baseChange ℚ_[q]).localPolynomial ℤ_[q] = A.poly q)
-    : ((↑) ∘ E.LFunction : ℕ → ℂ) = A.tune := by
+private theorem atlas_tune (E : WeierstrassCurve ℚ) [E.IsElliptic] (A : Atlas)
+    (hp : ∀ q : Nat.Primes, (E.baseChange ℚ_[q]).localPolynomial ℤ_[q] = A.poly q) :
+    ((↑) ∘ E.LFunction : ℕ → ℂ) = A.tune := by
   suffices E.LFunction = (⟨A.coeff, A.coeff_zero⟩ : ArithmeticFunction ℤ) by rw [this]; rfl
   rw [LFunction, A.coeff_euler (primesEquiv (R := 𝓞 ℚ))]
   apply congrArg
@@ -50,54 +49,50 @@ private theorem atlas_tune
     (Nat.card_congr (ResidueField.mapEquiv i).toEquiv).trans
       ((Nat.card_congr PadicInt.residueField.toEquiv).trans (Nat.card_zmod _))
   have hE : (E.baseChange (v.adicCompletion ℚ)).map j.toRingHom = E.baseChange ℚ_[q] :=
-    congrArg E.map
-      (show j.toRingHom.comp (algebraMap ℚ _) = algebraMap ℚ ℚ_[q] from Subsingleton.elim ..)
+    congrArg E.map (show j.toRingHom.comp (algebraMap ℚ _) = algebraMap ℚ ℚ_[q] from
+      Subsingleton.elim ..)
   have : (E.baseChange (v.adicCompletion ℚ)).IsElliptic := by unfold baseChange; infer_instance
-  have ht :=
-    EC.localPair_transport (E.baseChange (v.adicCompletion ℚ)) i j
-      (RingHom.ext (adicCompletionIntegers.coe_padicIntEquiv_apply v))
+  have ht := EC.localPair_transport (E.baseChange (v.adicCompletion ℚ)) i j (RingHom.ext
+    (adicCompletionIntegers.coe_padicIntEquiv_apply v))
   rw [hE] at ht
-  rw [localEulerFactor, localPowerSeries, EC.localPolynomial_eq, hc, ← ht, ← EC.localPolynomial_eq,
-    hp]
+  rw [localEulerFactor, localPowerSeries, EC.localPolynomial_eq, hc, ← ht,
+    ← EC.localPolynomial_eq, hp]
 
 open Polynomial in
-private theorem eventually_trace
-    {E : WeierstrassCurve ℚ} {W : RADCOM.Curve}
+private theorem eventually_trace {E : WeierstrassCurve ℚ} {W : RADCOM.Curve}
     (u : WeierstrassCurve.VariableChange ℚ) (heq : u • E = W.weier ℚ)
-    {A : Atlas}
-    (hA
-      : ∀ p : Nat.Primes, (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val) = A.poly p)
-    : ∀ᶠ p in Filter.cofinite, W.tr p = A.trace p := by
+    {A : Atlas} (hA : ∀ p : Nat.Primes,
+      (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val) = A.poly p) :
+    ∀ᶠ p in Filter.cofinite, W.tr p = A.trace p := by
   have h : W.integral.Δ ≠ 0 := by
     rw [RADCOM.Curve.integral_delta]
     exact mul_ne_zero (by norm_num) W.disc
   filter_upwards [OAI.NumberTheory.RankCircuits.HW.eventually_lp h u heq] with p hp
-  have hp' : A.poly p = 1 - C (W.tr p) * X + C (p.val : ℤ) * X ^ 2 := (hA p).symm.trans hp
+  have hp' : A.poly p =
+      1 - C (W.tr p) * X + C (p.val : ℤ) * X^2 :=
+    (hA p).symm.trans hp
   have := congrArg (fun r => r.coeff 1) hp'.symm
   simpa [Atlas.poly, coeff_X_pow] using this
 
-/--
-Apply the short-model lower bound at the actual order of vanishing, then
-transport the rank across the change of variables.
--/
-private theorem rank_lower
-    (lower : RADCOM.LowerShort)
-    (E : WeierstrassCurve ℚ) [hE : E.IsElliptic]
+/-- Apply the short-model lower bound at the actual order of vanishing, then
+transport the rank across the change of variables. -/
+private theorem rank_lower (lower : RADCOM.LowerShort) (E : WeierstrassCurve ℚ) [hE : E.IsElliptic]
     (A : Atlas) (hp : ∀ q : Nat.Primes, (E.baseChange ℚ_[q]).localPolynomial ℤ_[q] = A.poly q)
-    (a : ℕ) (est : ∀ tr, tr =ᶠ[Filter.cofinite] A.trace → RADCOM.PrimeEstimates tr a)
-    : (a : Cardinal) ≤ RankCircuits.HW.pointRank E := by
+    (a : ℕ) (est : ∀ tr, tr =ᶠ[Filter.cofinite] A.trace → RADCOM.PrimeEstimates tr a) :
+    (a : Cardinal) ≤ RankCircuits.HW.pointRank E := by
   rcases Nat.eq_zero_or_pos a with rfl | pos
   · simp
-  obtain ⟨W, ⟨h₁, h₂, h₃, hd⟩, c, hc⟩ := RankCircuits.HW.exists_short E
-  have : W.IsShortNF := ⟨h₁, h₂, h₃⟩
+  obtain ⟨W, ⟨h₁,h₂,h₃,hd⟩, c, hc⟩ := RankCircuits.HW.exists_short E
+  have : W.IsShortNF := ⟨h₁,h₂,h₃⟩
   rw [Δ_of_isShortNF] at hd
   let C : RADCOM.Curve := ⟨W.a₄, W.a₆, right_ne_zero_of_mul hd⟩
   have h : W = C.integral := by ext <;> first | assumption | rfl
   replace hc : c • E = C.weier ℚ := by rw [hc, h]; rfl
   obtain ⟨P, hP⟩ := lower C a pos (est C.tr (eventually_trace c hc hp))
-  rw [RankCircuits.HW.pointRank, ← (RankCircuits.HW.VC.equiv E c).toIntLinearEquiv.rank_eq, hc,
-    ← (C.pointEquiv ℚ).toIntLinearEquiv.rank_eq]
-  exact Module.le_rank_iff.mpr ⟨P, Fintype.linearIndependent_iff.mpr fun v hv => congrFun (hP v hv)⟩
+  rw [RankCircuits.HW.pointRank, ← (RankCircuits.HW.VC.equiv E c).toIntLinearEquiv.rank_eq,
+    hc, ← (C.pointEquiv ℚ).toIntLinearEquiv.rank_eq]
+  exact Module.le_rank_iff.mpr
+    ⟨P, Fintype.linearIndependent_iff.mpr fun v hv => congrFun (hP v hv)⟩
 
 end OAI.NumberTheory.BSD
 
@@ -107,11 +102,9 @@ namespace HasseWeil
 
 variable {K : Type*} [Field K] [NumberField K]
 
-/--
-The $L$-series of `E` has the meromorphic continuation `L` if `L` is meromorphic on
+/-- The $L$-series of `E` has the meromorphic continuation `L` if `L` is meromorphic on
 $\mathbb{C}$ and agrees with `E.LSeries` on $\operatorname{Re} s > 3/2$, where the series
-converges absolutely.
--/
+converges absolutely. -/
 def HasMeromorphicContinuation (E : WeierstrassCurve K) (L : ℂ → ℂ) : Prop :=
   Meromorphic L ∧ ∀ s : ℂ, 3 / 2 < s.re → L s = E.LSeries s
 
@@ -125,10 +118,8 @@ namespace NumberField
 
 variable {K : Type*} [Field K] [NumberField K] [DecidableEq K] (E : Affine K)
 
-/--
-Weak BSD asserts that the L-series admits a meromorphic continuation
-whose order at one equals the Mordell–Weil rank.
--/
+/-- Weak BSD asserts that the L-series admits a meromorphic continuation
+whose order at one equals the Mordell–Weil rank. -/
 def WeakBSD : Prop :=
   ∃ L : ℂ → ℂ, HasMeromorphicContinuation E L ∧ meromorphicOrderAt L 1 = Module.finrank ℤ E.Point
 

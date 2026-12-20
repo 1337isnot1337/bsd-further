@@ -19,28 +19,33 @@ open scoped Topology NumberField
 namespace Env
 variable {E : Env}
 
-abbrev bundle (E : Env) {A : Type} (d : Station E.C A) : E.flow.Desk := ⟨_, E.kit.box d⟩
+abbrev bundle (E : Env) {A : Type} (d : XStation E.C A) : E.flow.Desk :=
+  ⟨_, E.kit.box d⟩
 
-abbrev family (E : Env) {I : Type} [Fintype I] {A : I → Type} (d : (i : I) → Station E.C (A i))
-    : Ctx E.flow :=
+abbrev family (E : Env) {I : Type} [Fintype I] {A : I → Type}
+    (d : (i : I) → XStation E.C (A i)) : Ctx E.flow :=
   Ctx.ofFamily fun i => E.bundle (d i)
 
-abbrev single (E : Env) {A : Type} (d : Station E.C A) : Ctx E.flow := Ctx.single (E.bundle d)
+abbrev single (E : Env) {A : Type} (d : XStation E.C A) : Ctx E.flow :=
+  Ctx.single (E.bundle d)
 
 open Trace
 
 namespace Seat
 
-variable {A : Type} {d : Station E.C A} (x : E.Seat d) {P : Flow.Ports}
+variable {A : Type} {d : XStation E.C A} (x : E.Seat d) {P : Flow.Ports}
 
-def roster : E.Roster (E.single d) := ⟨fun _ => x, fun _ _ _ => Subsingleton.elim (α := Unit) ..⟩
+def roster : E.Roster (E.single d) :=
+  ⟨fun _ => x,fun _ _ _ => Subsingleton.elim (α := Unit) ..⟩
 
 @[simp] lemma roots_roster : x.roster.roots = {x.root} := by
   rw [← Finset.coe_inj,Batch.coe_roots,Finset.coe_singleton]
   change Set.range (fun _ : Unit => x.root) = _
   simp
 
-lemma exists_fresh (d : Station E.C A) (s : Finset E.Root) :
+lemma vec_roster : x.roster.vec = x.sym := rfl
+
+lemma exists_fresh (d : XStation E.C A) (s : Finset E.Root) :
     ∃ x : E.Seat d, x.root ∉ s :=
   ⟨⟨s.sup Root.index + 1⟩, fun h => Nat.not_succ_le_self _ (Finset.le_sup (f := Root.index) h)⟩
 
@@ -93,7 +98,8 @@ end Seat
 
 namespace Batch
 
-variable {I : Type} {α : I → Type} {d : ∀ i, Station E.C (α i)} (x : E.Batch d)
+variable {I : Type} {α : I → Type} {d : ∀ i, XStation E.C (α i)}
+  (x : E.Batch d)
 
 section Finite
 variable [Finite I]

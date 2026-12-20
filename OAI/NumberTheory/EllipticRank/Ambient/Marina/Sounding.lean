@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Klaxon
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Estate
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Lift
 
 @[expose] public section
 noncomputable section
@@ -31,20 +31,16 @@ end Scenery
 
 /-- Aperture version of the alarm volume estimates. -/
 def Sounding [Spectrum.WAPI] :=
-  ∀ (z : Scenery) [Laws z.theater.P],
-    Estate z.desk
-      → ∀ {T I : Type} [Finite T] [Finite I] {s : z.Stops T} {w : ℝ},
-        0 ≤ w
-          → ∀ {c x},
-            z.Focus (I := I) s w c x
-              → ∀ {p} {A : z.Port p} {X : A.Land I},
-                A.sea I ≤ X
-                  → ∀ v,
-                    z.alarmFee A X v c x
-                        ≤ z.stopMass s * z.charge A X (A.earth I) v + z.scanTime * (8 * z.taper s I)
-                      ∧ z.alarmFee A (A.sea I) v c x
-                        ≤ z.alarmFee A X v c x
-                          + z.stopMass s * z.charge A (A.sea I) (X ⊓ A.earth I) v
-                          + z.scanTime * ((w + 8) * z.taper s I - c.ent x)
+  ∀ (z : Scenery) [Laws z.theater.P], XEstate z.desk →
+    ∀ {T I : Type} [Finite T] [Finite I] {s : z.Stops T} {w : ℝ}, 0 ≤ w →
+      ∀ {c x}, z.Focus (I := I) s w c x →
+      ∀ {p} {A : z.Port p} {X : A.Land I}, A.sea I ≤ X →
+      ∀ v,
+        z.alarmFee A X v c x ≤
+            z.stopMass s * z.charge A X (A.earth I) v +
+              z.scanTime * (8 * z.taper s I) ∧
+          z.alarmFee A (A.sea I) v c x ≤ z.alarmFee A X v c x +
+            z.stopMass s * z.charge A (A.sea I) (X ⊓ A.earth I) v +
+            z.scanTime * ((w+8)*z.taper s I - c.ent x)
 
 end OAI.NumberTheory.EllipticRank.Casting

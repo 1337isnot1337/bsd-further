@@ -11,14 +11,14 @@ public import OAI.NumberTheory.RankCircuits.Aero.Plain
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
-  Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
 open scoped Classical
 
 open Filter Topology Config NumberField
 open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
+
 
 /-- Entry log growth witness. -/
 structure Gust (v : AbsoluteValue L ℝ) (x : α → L) (g : ℝ) : Prop where
@@ -39,6 +39,7 @@ lemma Gust.cell_le (h : Gust v x g) (a : α) (j k) :
   · exact (pow_le_pow_left₀ (v.nonneg _) (le_max_right _ _) _).trans
       (pow_le_pow_right₀ (le_max_left ..) (Nat.sub_le ..))
 
+
 lemma Gust.brick_le (h : Gust v x g) (a : Fin n → α) {j} {d : ℝ}
     (hj : weight j ≤ d) (k) :
     v (brick (x ∘ a) j k) ≤ Real.exp (g*d) := by
@@ -46,12 +47,14 @@ lemma Gust.brick_le (h : Gust v x g) (a : Fin n → α) {j} {d : ℝ}
   rw [brick,map_prod,weight,Finset.mul_sum,Real.exp_sum]
   exact Finset.prod_le_prod₀ (fun _ _ => v.nonneg _) (fun _ _ => h.cell_le ..)
 
+
 lemma gust_exists {I : Type} [Finite I] [Finite α] (v : AbsoluteValue L ℝ) (x : I → α → L) :
     ∃ g, 0 ≤ g ∧ ∀ i, Gust v (x i) g := by
   let f (p : I × α) := 2 * max 1 (v (x p.1 p.2))
   obtain ⟨c,hc⟩ := (Set.finite_range f).bddAbove
   refine ⟨max 0 c,le_max_left ..,fun i => ⟨le_max_left .., fun a => ?_⟩⟩
   exact (hc (Set.mem_range_self (i,a))).trans ((le_max_right ..).trans (Real.add_one_le_exp _ |>.trans' (by linarith)))
+
 
 lemma step_zero (q : S.Site) : ∃ d, Scene.Step 0 q d := by
   obtain ⟨a,x,rfl⟩ := Scene.exists_site q
@@ -68,6 +71,4 @@ lemma wind_gust (f : α → 𝓞 K) (σ : Arch K) :
     Gust (NormedField.toAbsoluteValue ℂ) (fun a => σ (f a)) (wind f) :=
   (gust_exists _ (fun σ : Arch K => fun a => σ (f a))).choose_spec.2 σ
 
-def Mesh.fees (M : Mesh) : Fees K where
-  fee b f := wind f * M.span b f
-  nonneg _ _ := mul_nonneg (wind_nn _) (M.span_pos ..).le
+def Mesh.fee (M : Mesh) (b : Band) (f : α → 𝓞 K) : ℝ := wind f * M.span b f

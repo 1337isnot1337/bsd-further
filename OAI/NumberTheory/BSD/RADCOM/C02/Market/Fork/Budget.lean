@@ -2,10 +2,52 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Behind
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Budget
+public import OAI.NumberTheory.RankCircuits.DeskTheory.API
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Clock Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K : Type} [Field K] [NumberField K]
+variable {Ω Ω' α β : Type}
+
+/-- Weighted sum of hot-cold discrepancies over archimedean places and
+the indicated finite places. -/
+def flux (P : Flavor K → ℝ) (s : Finset (FinPlace K)) :=
+  wt K * ((∑ σ, (P (.arch σ) - P .cold)) + ∑ v ∈ s, (P (.fin v) - P .cold))
+
+lemma weight_nonneg : 0 ≤ wt K := by unfold wt; positivity
+
+lemma flux_add (P Q : Flavor K → ℝ) (s : Finset (FinPlace K)) :
+    flux (P+Q) s = flux P s + flux Q s := by
+  simp only [flux, Pi.add_apply, add_sub_add_comm, Finset.sum_add_distrib]
+  ring
+
+lemma flux_sub_const (P : Flavor K → ℝ) (b : ℝ) (s : Finset (FinPlace K)) :
+    flux (fun v => P v - b) s = flux P s := by simp [flux]
+
+lemma tendsto_flux {I : Type*} {l : Filter I} {P : I → Flavor K → ℝ} {Q : Flavor K → ℝ}
+    (h : ∀ v, Tendsto (fun i => P i v) l (𝓝 (Q v))) (s : Finset (FinPlace K)) :
+    Tendsto (fun i => flux (P i) s) l (𝓝 (flux Q s)) := by
+  unfold flux
+  exact tendsto_const_nhds.mul
+    ((tendsto_finsetSum _ fun _ _ => (h _).sub (h _)).add
+      (tendsto_finsetSum _ fun _ _ => (h _).sub (h _)))
+
+namespace Reel
+
+lemma flux_mono {P Q : Flavor K → ℝ}
+    (h : ∀ v, P v - P .cold ≤ Q v - Q .cold) (s) : flux P s ≤ flux Q s :=
+  mul_le_mul_of_nonneg_left (add_le_add (Finset.sum_le_sum fun _ _ => h _)
+    (Finset.sum_le_sum fun _ _ => h _)) weight_nonneg
+
+end Reel
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Chase -/
 
@@ -59,10 +101,8 @@ lemma match_prodX {A B : Type} (d : ℝ) (f : α → A) (g : β → B) :
 
 namespace XReel
 
-/--
-The second reel is up to recovery the first reel with a test
-(and fee adjusted by a scalar).
--/
+/-- The second reel is up to recovery the first reel with a test
+(and fee adjusted by a scalar). -/
 structure Chase (x y : XReel C Ω α) (T : XCfg S K α) (d : ℝ) : Prop where
   port : y.port = x.port
   recover : ∀ᶠ s in horizon, XMatch (y.shot s).cfg (x.trial T s).cfg
@@ -131,7 +171,8 @@ lemma Roll.price_match (hx : x.Roll) (v : Flavor K) {U : XCfg S K α}
   exact ((m.pull x.port).add_left _).cost C v (hx.trial_valid hT hs) (hx.trial_valid hU hs)
 
 /-- Cold unit transmission price. -/
-def H (x : XReel C Ω α) (f : α → β) : ℝ := x.price .cold (sendX 1 f)
+def H (x : XReel C Ω α) (f : α → β) : ℝ :=
+  x.price .cold (sendX 1 f)
 
 abbrev e (x : XReel C Ω α) := x.H id
 
@@ -143,6 +184,17 @@ lemma Stock.send_price (hx : x.Stock) (f : α → β) (hd : 0 ≤ d) :
   rw [H,← hx.scale good_sendX hd,scale_sendX hd,mul_one]
 
 variable [Finite Ω'] [Nonempty Ω']
+
+lemma Roll.H_prod (hx : x.Roll) {y : XReel C Ω' β} (hy : y.Roll)
+    {A B : Type} (f : α → A) (g : β → B) :
+    (x.prod y).H (Prod.map f g) = x.H f + y.H g := by
+  rw [H,H,H,← hx.price_prod hy .cold good_sendX good_sendX]
+  exact (hx.prod hy).price_match .cold good_sendX
+    (by simp [XCfg.prod,sendX]) (match_prodX ..).symm
+
+lemma Roll.e_prod (hx : x.Roll) {y : XReel C Ω' β} (hy : y.Roll) :
+    (x.prod y).e = x.e + y.e :=
+  hx.H_prod hy id id
 
 lemma Iso.H {y : XReel C Ω' β} {e E} (i : x.Iso y e E) (hy : y.Roll)
     {A : Type} (f : β → A) :
@@ -156,6 +208,12 @@ omit [NumberField K] in
 lemma send_injX {f : α → β} (hf : Function.Injective f) (d : ℝ) :
     sendX d f = (sendX d id : XCfg S K α) :=
   record_congr _ fun _ _ => hf.eq_iff
+
+lemma XReel.Iso.e [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
+    {x : XReel C Ω α} {y : XReel C Ω' β} {e E} (i : x.Iso y e E) (hy : y.Roll) :
+    x.e = y.e := by
+  rw [XReel.e, XReel.H, ← send_injX e.injective]
+  exact i.H hy id
 
 end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
@@ -233,32 +291,27 @@ namespace XReel
 
 variable [Finite Ω] [Nonempty Ω]
 
-/--
-Line through a reel, forming a cone with the clock variables.
-We record the slope of the charge along that line.
--/
+/-- Line through a reel, forming a cone with the clock variables.
+We record the slope of the charge along that line. -/
 structure Rail (x : XReel C Ω α) (M : ℝ → XReel C Ω α) (r : ℝ) : Prop where
   zero : M 0 = x
   onto : Function.Surjective x.port
   pulse (a) : (M a).Pulse
   ported (a) : (M a).Ported
-  joined (a b) : Joined (M a) (M b) (M (a + b))
-  scaled {t : ℝ} (ht : 0 ≤ t) (a) : Scaled (M a) (M (t * a)) t
-  q (a s) : ((M a).shot s).q = (x.shot s).q + a * r
+  joined (a b) : Joined (M a) (M b) (M (a+b))
+  scaled {t : ℝ} (ht : 0 ≤ t) (a) : Scaled (M a) (M (t*a)) t
+  q (a s) : ((M a).shot s).q = (x.shot s).q + a*r
 
-/--
-A line such that positive displacement implements a slide: move
-the base configuration left, with an added read at zero.
--/
-structure Mobile (x : XReel C Ω α) (M : ℝ → XReel C Ω α) (r : ℝ) : Prop extends Rail x M r where
-  slide {a : ℝ} (ha : 0 ≤ a)
-    : ∀ᶠ s in horizon, XMatch ((M a).shot s).cfg
-        (shift (-a) (x.shot s).cfg + sendX 0 x.port)
+/-- A line such that positive displacement implements a slide: move
+the base configuration left, with an added read at zero. -/
+structure Mobile (x : XReel C Ω α) (M : ℝ → XReel C Ω α) (r : ℝ) : Prop
+    extends Rail x M r where
+  slide {a : ℝ} (ha : 0 ≤ a) :
+    ∀ᶠ s in horizon, XMatch ((M a).shot s).cfg
+      (shift (-a) (x.shot s).cfg + sendX 0 x.port)
 
-/--
-A stock ready for movement, with arbitrarily far behind trails.
-These will be the desks.
--/
+/-- A stock ready for movement, with arbitrarily far behind trails.
+These will be the desks. -/
 structure Ready (x : XReel C Ω α) : Prop extends Stock x where
   behind : x.Behind
   mobile : ∃ M, Mobile x M x.e
@@ -439,10 +492,12 @@ variable {T U : XCfg S K α}
 def profile (x : XReel C Ω α) (T : XCfg S K α) (v : Flavor K) := x.price v T
 
 /-- PF potential. -/
-def pot (x : XReel C Ω α) (T : XCfg S K α) := ⨅ s, flux (x.profile T) s
+def pot (x : XReel C Ω α) (T : XCfg S K α) :=
+  ⨅ s, flux (x.profile T) s
 
 /-- Ceiling for credit. -/
-def budget (x : XReel C Ω α) := ⨅ T : {T : XCfg S K α // T.Good}, x.pot T
+def budget (x : XReel C Ω α) :=
+  ⨅ T : {T : XCfg S K α // T.Good}, x.pot T
 
 lemma le_pot {a : ℝ} (h : ∀ s, a ≤ flux (x.profile T) s) : a ≤ x.pot T :=
   le_ciInf h

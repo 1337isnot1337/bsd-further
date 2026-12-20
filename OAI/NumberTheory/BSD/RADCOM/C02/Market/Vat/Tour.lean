@@ -25,8 +25,8 @@ variable {K U α β : Type} [Field K] [Field U] [NumberField K] {D : Deck}
 variable {θ : ℝ}
 
 def fees (M : Mesh) : XCfg.Fees K where
-  fee := M.fees.fee
-  nonneg := M.fees.nonneg
+  fee b f := M.fee b f
+  nonneg b f := mul_nonneg (wind_nn f) (M.span_pos b f).le
   showFee := Press.levs
   showFee_nonneg := Press.levs_nn
 
@@ -36,7 +36,7 @@ variable (p : Press K U) (M : Mesh) (n : ℕ) {H : Prop}
 variable [Finite α] [Nonempty α]
 
 def Tour (θ : ℝ) (H : Prop) (x : Corner → XCfg D.S K α) :=
-  Trace θ H (n * (fees M).total (x lo)) (D := D) (U := U) (α := Fin n → α)
+  Trace θ H (n * (fees M).total (x lo)) (D:=D) (U:=U) (α:=Fin n → α)
     (fun t b d => (p.jar M n t b).menu (scale d.s (x d.k)))
 
 variable {p M n}

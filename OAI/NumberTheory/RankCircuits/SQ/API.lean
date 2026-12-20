@@ -31,14 +31,6 @@ theorem flies_base (a : Fixture z) {p : HPrime} (hne : p ≠ z.q)
     · exact le_rfl
   · exact z.flies_coherent ha (z.coherent_unram hr _) le_rfl le_rfl s
 
-theorem route_base (a : Fixture z) {A} (ha : z.OkB A)
-    (h : z.FliesB s z.q .canon .canon A) : z.Route s a.base a.base A := by
-  intro p _
-  by_cases e : p = z.q
-  · rw [e,a.base_q]
-    exact h
-  · exact a.flies_base e (ha.okLocal _) _
-
 end Fixture
 
 namespace Setup

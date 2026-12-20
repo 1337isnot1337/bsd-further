@@ -2,22 +2,26 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Mount
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Translator
+public import OAI.NumberTheory.RankCircuits.WAPI
+public import OAI.NumberTheory.RankCircuits.W.Slope
+public import OAI.NumberTheory.RankCircuits.Momentum.Homogeneous
+public import OAI.NumberTheory.RankCircuits.DeskTheory.CompilerEq
 
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Spectrum.WLabel
 
-/-! `WLabel.compile_held` on extended configs. -/
-
 variable {S : Scene} {p : Nat.Primes} {α : Type}
 
 lemma compile_heldX (l : WLabel S) (f : α → Ainf p) (j : ℤ) (c h d : ℝ)
     {K : Type} [Field K] (C : XCfg S K α)
     (hf : C.Holds (S.core c) f) :
-    ∀ t ∈ l.compile f j c h d, t.XHeld C :=
-  l.compile_held f j c h d C.base hf
+    ∀ t ∈ l.compile f j c h d, t.XHeld C := by
+  intro t ht
+  obtain ⟨n,_,rfl⟩ := (mem_compile ..).mp ht
+  simp only [test,ATest.XHeld,Word.all_map]
+  exact Word.all_of_forall (fun g _ _ h => congrArg g (hf h)) _
 
 end OAI.NumberTheory.RankCircuits.Spectrum.WLabel
 
@@ -35,9 +39,11 @@ open Spectrum
 
 variable {v : FinPlace K}
 
+abbrev Exams (S : Scene) (v : FinPlace K) (Ω : Type) :=
+  Multiset (ATest S (Cp v.1) Ω)
+
 /-- Spectral session consisting of a configuration with installed probe tests. -/
-@[ext]
-structure XSession (S : Scene) (v : FinPlace K) (Ω : Type) where
+@[ext] structure XSession (S : Scene) (v : FinPlace K) (Ω : Type) where
   c : XCfg S K Ω
   ts : Exams S v Ω
 
@@ -51,7 +57,8 @@ structure Open (x : XSession S v Ω) (h : ℝ) (a : Ω → α) : Prop where
   valid : Spectrum.XValid x.c x.ts
   held : x.c.Holds (S.core h) a
 
-def Sub (x y : XSession S v Ω) : Prop := (∃ d, y.c = x.c + d) ∧ (∃ us, y.ts = x.ts + us)
+def Sub (x y : XSession S v Ω) : Prop :=
+  (∃ d, y.c = x.c + d) ∧ (∃ us, y.ts = x.ts + us)
 
 /-- Shift-pullback extension. -/
 structure Grows (x : XSession S v Ω) (f : Ω' → Ω) (m : ℝ) (y : XSession S v Ω') : Prop where
@@ -59,9 +66,9 @@ structure Grows (x : XSession S v Ω) (f : Ω' → Ω) (m : ℝ) (y : XSession S
   cfg : ∃ d, y.c = XCfg.pull f (XCfg.shift m x.c) + d
   exams : ∃ us, y.ts = (x.ts.map (ATest.shift m)).map (ATest.pull f) + us
 
-def ask (x : XSession S v Ω) (us : Exams S v Ω) : XSession S v Ω := ⟨x.c, x.ts + us⟩
+def ask (x : XSession S v Ω) (us : Exams S v Ω) : XSession S v Ω := ⟨x.c,x.ts + us⟩
 
-def put (x : XSession S v Ω) (c : XCfg S K Ω) : XSession S v Ω := ⟨x.c + c, x.ts⟩
+def put (x : XSession S v Ω) (c : XCfg S K Ω) : XSession S v Ω := ⟨x.c + c,x.ts⟩
 
 abbrev valid (x : XSession S v Ω) := Spectrum.XValid x.c x.ts
 
@@ -177,13 +184,54 @@ open Spectrum
 
 variable {v : FinPlace K}
 
+section
+variable {p : Nat.Primes}
+
+def Pass (N : Word S (Cp p) α → ℝ) (l : WLabel S) (h d : ℝ) (f : α → Ainf p) :=
+  ∀ j, l.Ready p j h d → ∀ n < l.k, l.Accepts N f j h d n
+
+lemma accepts_map (N : Word S (Cp p) α → ℝ) (a : α → β) (l : WLabel S)
+    (f : β → Ainf p) (j : ℤ) (h d : ℝ) (n : ℕ) :
+    l.Accepts (N ∘ Word.map a) f j h d n ↔ l.Accepts N (f ∘ a) j h d n := by
+  simp only [WLabel.Accepts, WLabel.test, Meets, Function.comp_apply, Word.map, Word.map_map]
+
+lemma pass_map (N : Word S (Cp p) α → ℝ) (a : α → β) (l : WLabel S)
+    (h d : ℝ) (f : β → Ainf p) :
+    Pass (N ∘ Word.map a) l h d f ↔ Pass N l h d (f ∘ a) := by simp only [Pass, accepts_map]
+
+variable {N N' : Word S (Cp p) α → ℝ} {l : WLabel S}
+variable {h d : ℝ} {f : α → Ainf p} {j : ℤ} {n : ℕ}
+
+lemma accepts_mono (g : N' ≤ N) (u : l.Accepts N f j h d n) :
+    l.Accepts N' f j h d n :=
+  fun V s i b e => (g _).trans (u V s i b e)
+
+lemma Pass.mono (u : Pass N l h d f) (g : N' ≤ N) : Pass N' l h d f :=
+  fun j r n hn => accepts_mono g (u j r n hn)
+
+lemma pass_lim {ι : Type} {w : ι → Word S (Cp p) α → ℝ}
+    {F : Filter ι} [F.NeBot] (lim : Tendsto w F (𝓝 N))
+    (ev : ∀ᶠ i in F, Pass (w i) l h d f) :
+    Pass N l h d f := by
+  intro j r n hn V s i b e
+  exact le_of_tendsto (tendsto_pi_nhds.mp lim _) (ev.mono fun _ t => t j r n hn V s i b e)
+
+lemma pass_world [World.Rules S p] (w : World S p α) :
+    Pass w.N l h d f ↔ w.Hit l h d f := by
+  constructor
+  · obtain ⟨j,r⟩ := (l.eventually_ready p h d).exists
+    exact fun t => (World.Rules.accepts w l j h d r f).mpr (t j r)
+  · exact fun t j r => (World.Rules.accepts w l j h d r f).mp t
+
+end
+
 namespace XSession
 
 variable [Finite Ω] [Nonempty Ω] {x y : XSession S v Ω} {R : XArena C v.2}
 variable {l : WLabel S} {c c' h d : ℝ} {f g : Ω → Ainf v.1} {j : ℤ}
 
-def Has (x : XSession S v Ω) (R : XArena C v.2) (c : ℝ) (l : WLabel S) (h d : ℝ) (f : Ω → Ainf v.1)
-    : Prop :=
+def Has (x : XSession S v Ω) (R : XArena C v.2) (c : ℝ) (l : WLabel S)
+    (h d : ℝ) (f : Ω → Ainf v.1) : Prop :=
   Pass (R.N x.c x.ts c) l h d f
 
 lemma has_comp {a : Ω → α} {b : α → Ainf v.1} :
@@ -273,10 +321,6 @@ end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.ScanFee -/
 
-namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof.XSession
-export OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Session (first)
-end OAI.NumberTheory.RankCircuits.DeskTheory.Proof.XSession
-
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
@@ -289,9 +333,52 @@ open Spectrum
 
 variable {v : FinPlace K}
 
+section
+open MeasureTheory Momentum
 open scoped Pointwise
 
+lemma mass_moment_scale (F : Frame S) (U : Set F.M) {t : ℝ} (ht : 0 < t) :
+    t * F.mass (t • U) = F.mass U ∧ F.moment (t • U) = F.moment U := by
+  have e : MeasurableEmbedding (fun x : F.M => t • x) :=
+    (Homeomorph.smulOfNeZero t ht.ne').measurableEmbedding
+  have q : (fun x => t • x) ⁻¹' (t • U) = U :=
+    Set.preimage_image_eq U e.injective
+  constructor
+  · have m := congrArg ENNReal.toReal (e.map_apply (Λ F.M) (t • U))
+    rw [q, map_Λ _ ht, Measure.smul_apply, smul_eq_mul, ENNReal.toReal_mul,
+      ENNReal.toReal_ofReal ht.le] at m
+    exact m
+  · have m := e.setIntegral_map (μ := Λ F.M) (fun x => x.fst) (t • U)
+    rw [q, map_Λ _ ht, Measure.restrict_smul, integral_smul_measure,
+      ENNReal.toReal_ofReal ht.le] at m
+    change t * F.moment (t • U) = ∫ x in U, t * x.fst ∂Λ F.M at m
+    rw [integral_const_mul] at m
+    exact mul_left_cancel₀ ht.ne' m
+
+end
+
+open scoped Pointwise
+
+def Slack (l : WLabel S) (a b : ℝ) := ∀ q ∈ l.U, 0 ≤ a + q.fst * b
+def scanFee (l : WLabel S) (a b : ℝ) := l.F.mass l.U * a + l.F.moment l.U * b
+
+lemma Slack.ready {p : Nat.Primes} {l : WLabel S} {j h d} {a b : ℝ}
+    (s : Slack l a b) (r : l.Ready p j h d) : l.Ready p j (h-a) (d-b) := by
+  intro q hq
+  refine le_trans (mul_le_mul_of_nonneg_left ?_ (Model.scale_pos p j).le) (r q hq)
+  linarith [s q hq]
+
+namespace Session
+
+def first (l : WLabel S) (f : Ω → Ainf v.1) (j : ℤ) (c h d : ℝ) (m : ℕ) :
+    Exams S v Ω :=
+  WLabel.compile {l with k := m} f j c h d
+
+end Session
+
 namespace XSession
+
+export OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Session (first)
 
 variable [Finite Ω] [Nonempty Ω] {x : XSession S v Ω} {R : XArena C v.2}
 variable {f : Ω → Ainf v.1} {l : WLabel S} {j : ℤ} {c h d : ℝ}
@@ -378,6 +465,8 @@ open Spectrum
 
 variable {v : FinPlace K}
 
+abbrev Hot (S : Scene) (v : FinPlace K) := ports S (some v)
+
 structure XTranslator (S : Scene) (v : FinPlace K) where
   c : ℝ
   dial : WLabel S → ℝ → ℤ
@@ -388,21 +477,23 @@ variable (T U : XTranslator S v)
 
 def wick (c : ℝ) : XTranslator S v where
   c := c
-  dial l d := (l.eventually_ready v.1 0 (d - c)).exists.choose
+  dial l d := (l.eventually_ready v.1 0 (d-c)).exists.choose
 
 def fixed (c : ℝ) (j : ℤ) : XTranslator S v := ⟨c, fun _ _ => j⟩
 
 def scan (q : Query (Hot S v) Ω) : Exams S v Ω :=
-  WLabel.compile q.l q.f (T.dial q.l q.d) T.c 0 (q.d - T.c)
+  WLabel.compile q.l q.f (T.dial q.l q.d) T.c 0 (q.d-T.c)
 
 def translate : Tape (Hot S v) Ω →+ Exams S v Ω where
   toFun w := w.bind T.scan
   map_zero' := by simp
   map_add' _ _ := by simp
 
-def run (d : XCfg S K Ω) (w : Tape (Hot S v) Ω) : XSession S v Ω := ⟨d, T.translate w⟩
+def run (d : XCfg S K Ω) (w : Tape (Hot S v) Ω) : XSession S v Ω :=
+  ⟨d,T.translate w⟩
 
-def Ready (w : Tape (Hot S v) Ω) := ∀ q ∈ w, WLabel.Ready v.1 q.l (T.dial q.l q.d) 0 (q.d - T.c)
+def Ready (w : Tape (Hot S v) Ω) :=
+  ∀ q ∈ w, WLabel.Ready v.1 q.l (T.dial q.l q.d) 0 (q.d-T.c)
 
 variable {w u : Tape (Hot S v) Ω} {x : XCfg S K Ω}
 
@@ -534,15 +625,14 @@ def hotLabX (R : XArena C v.2) : XLab C (.fin v) (Hot S v) where
   free {α} _ _ {h} _ _ hx _ _ _ hp := R.free ((wick h).valid hx) hp
   anchor hx hy := cost_eq _ _ R (wick_ready _ _) (wick_ready _ _) hx hy
   convex {α} _ _ {h} _ _ _ {w u r} hx hy hz _ hs mix tm := by
-    obtain ⟨j, rx, ry, rz⟩ :=
-      ((fixed_ready h w).and ((fixed_ready h u).and (fixed_ready h r))).exists
-    rw [cost_eq _ _ R (wick_ready h w) rx hx hx, cost_eq _ _ R (wick_ready h u) ry hy hy,
-      cost_eq _ _ R (wick_ready h r) rz hz hz]
-    exact R.convex ((fixed h j).valid hx) ((fixed h j).valid hy) ((fixed h j).valid hz) hs mix
-      (fixed_mix h j tm)
+    obtain ⟨j,rx,ry,rz⟩ := ((fixed_ready h w).and ((fixed_ready h u).and (fixed_ready h r))).exists
+    rw [cost_eq _ _ R (wick_ready h w) rx hx hx,
+      cost_eq _ _ R (wick_ready h u) ry hy hy, cost_eq _ _ R (wick_ready h r) rz hz hz]
+    exact R.convex ((fixed h j).valid hx) ((fixed h j).valid hy) ((fixed h j).valid hz)
+      hs mix (fixed_mix h j tm)
   exact {α} _ _ {h x w} hx {d l f} ha hd := by
-    have o : ((wick h).run x w).Open h f := ⟨(wick h).valid hx, ha⟩
-    exact wick_add R h x w o (o.has_exact ⟨o.valid, hd⟩)
+    have o : ((wick h).run x w).Open h f := ⟨(wick h).valid hx,ha⟩
+    exact wick_add R h x w o (o.has_exact ⟨o.valid,hd⟩)
   shallow {α} _ _ {h x w} hx {d e l f} hf le := by
     have o : ((wick h).run x w).Open h f := (wick h).exposed hx hf
     exact wick_add R h x w o
@@ -550,7 +640,7 @@ def hotLabX (R : XArena C v.2) : XLab C (.fin v) (Hot S v) where
   diff {α} _ _ {h x w} hx {d l f g} hf hg := by
     have o : ((wick h).run x w).Open h f := (wick h).exposed hx hf
     have u : ((wick h).run x w).Open h g := (wick h).exposed hx hg
-    exact wick_add R h x w ⟨o.valid, fun _ _ e => congrArg₂ (· - ·) (o.held e) (u.held e)⟩
+    exact wick_add R h x w ⟨o.valid, fun _ _ e => congrArg₂ (·-·) (o.held e) (u.held e)⟩
       (((wick h).installed R (wick_ready h w) hx hf).diff
         ((wick h).installed R (wick_ready h w) hx hg) o u)
 

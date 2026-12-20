@@ -3,10 +3,31 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Mount
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Support
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Clock Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K : Type} [Field K] [NumberField K]
+variable {Ω Ω' α β : Type}
+
+lemma rangeLog_comp (f : α → β) {g : Ω → α} (hg : Function.Surjective g) :
+    rangeLog (f ∘ g) = rangeLog f := by
+  unfold rangeLog
+  rw [Set.range_comp,hg.range_eq,Set.image_univ]
+
+@[reducible] def flavor : Option (FinPlace K) → Flavor K
+  | none => .cold
+  | some v => .fin v
+
+omit [NumberField K] in
+lemma flavor_na (v : Option (FinPlace K)) : (flavor v).NA := by cases v <;> constructor
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Fresh -/
 
@@ -21,7 +42,8 @@ variable {Ω Ω' α β : Type}
 namespace XReel
 
 /-- Fresh raw stock. -/
-def germ (C : Costs S K) (α : Type) : XReel C α α := ⟨fun _ => ⟨sendX 0 id, 0⟩, id⟩
+def germ (C : Costs S K) (α : Type) : XReel C α α :=
+  ⟨fun _ => ⟨sendX 0 id, 0⟩, id⟩
 
 @[simp] lemma germ_cfg (s) : ((germ C α).shot s).cfg = sendX 0 id := rfl
 @[simp] lemma germ_q (s) : ((germ C α).shot s).q = 0 := rfl
@@ -93,14 +115,16 @@ lemma fresh_bound (v : Flavor K) {T : XCfg S K α} (hT : T.Good)
 
 variable {I : Type} [Fintype I]
 
-def array (S : Scene) (b : I → Band) (f : I → α → 𝓞 K) : XCfg S K α := ∑ i, mask (b i) (f i) 0 1
+def array (S : Scene) (b : I → Band) (f : I → α → 𝓞 K) : XCfg S K α :=
+  ∑ i, mask (b i) (f i) 0 1
 
 variable {b : I → Band} {f : I → α → 𝓞 K}
 
 omit [NumberField K] [Finite α] [Nonempty α] in
 lemma good_array : (array S b f).Good := by simp [array]
 
-def mark (C : Costs S K) (b : I → Band) (f : I → α → 𝓞 K) := (fresh C α).upgrade (array S b f)
+def mark (C : Costs S K) (b : I → Band) (f : I → α → 𝓞 K) :=
+  (fresh C α).upgrade (array S b f)
 
 lemma mark_ready : (mark C b f).Ready := fresh_ready.upgrade good_array
 
@@ -169,8 +193,10 @@ namespace XReel
 structure Blend (s : ℝ) (x y z : XReel C Ω α) : Prop where
   left : x.port = z.port
   right : y.port = z.port
-  mix {t : Clock} (ht : 0 ≤ t) : Mix s (x.shot t).cfg (y.shot t).cfg (z.shot t).cfg
-  q {t : Clock} (ht : 0 ≤ t) : (z.shot t).q = (1 - s) * (x.shot t).q + s * (y.shot t).q
+  mix {t : Clock} (ht : 0 ≤ t) :
+    Mix s (x.shot t).cfg (y.shot t).cfg (z.shot t).cfg
+  q {t : Clock} (ht : 0 ≤ t) :
+    (z.shot t).q = (1-s)*(x.shot t).q + s*(y.shot t).q
 
 variable {s : ℝ}
 
@@ -347,7 +373,8 @@ namespace XLab
 variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 variable (L : XLab C v P) {x : XReel C Ω α} {y : XReel C Ω' β}
 
-def pay (x : XReel C Ω α) (t : Test P α) := limUnder atBot (fun h => L.mount x h t) - x.price v 0
+def pay (x : XReel C Ω α) (t : Test P α) :=
+  limUnder atBot (fun h => L.mount x h t) - x.price v 0
 
 lemma pay_eq (hx : x.Run) {h} (a : x.Anchor h) (t : Test P α) :
     L.pay x t = L.mount x h t - x.price v 0 := by
@@ -464,8 +491,8 @@ def setup (k : XKit C) : Setup K S where
   finite := XStation.finite
   nonempty := XStation.nonempty
   liquid x t := x.ready.liquid (fun w => manifestX S K (t w))
-  cost v _ _ _ x _ e s t :=
-    (k.lab v).pay ((XReel.pi fun i => (x i).reel.placeAt (s i)).rename e (.refl _)) t
+  cost v _ _ _ x _ e s t := (k.lab v).pay
+    ((XReel.pi fun i => (x i).reel.placeAt (s i)).rename e (.refl _)) t
   ray x := x.reel.ray
   world := k.world
 
@@ -492,7 +519,8 @@ abbrev labels := ∀ i, (item c i).Ω
 def part (s : c.I → ℝ) (i : c.I) := (item c i).reel.placeAt (s i)
 
 /-- Rigging a context. -/
-def rig (s : c.I → ℝ) : XReel C (labels c) c.Ω := (XReel.pi (part c s)).rename c.symbols (.refl _)
+def rig (s : c.I → ℝ) : XReel C (labels c) c.Ω :=
+  (XReel.pi (part c s)).rename c.symbols (.refl _)
 
 lemma Q_eq (v) (s) (t) : c.Q v s t = (k.lab v).pay (rig c s) t := rfl
 

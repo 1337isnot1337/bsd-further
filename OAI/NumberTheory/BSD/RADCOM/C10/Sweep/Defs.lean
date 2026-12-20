@@ -25,14 +25,13 @@ variable {K : Type}
 
 /-- Bill's HMat evaluated at fraction `s`. -/
 def test (r c : ℝ) (b : QCol K) (D : HMat K) (s : ℝ) : HMat (K ⊕ Unit) :=
-  HMat.aug (D - (s / path c s) • b.cov) ((path c s)⁻¹ • b) (rate c s - rate r s)
+  HMat.aug (D - (s / path c s) • b.cov) ((path c s)⁻¹ • b)
+    (rate c s - rate r s)
 
-/--
-Sweeping-kernel bill after eliminating all spread indices,
+/-- Sweeping-kernel bill after eliminating all spread indices,
 divided by the determinant power of the deleted minor's spread block.
 Exit parameter `r`; residual after eliminating all spread except the
-exiting index is `HMat.aug D b c`.
--/
+exiting index is `HMat.aug D b c`. -/
 def bill (V : Vol) (a : ℕ) [Fintype K] (r c : ℝ) (b : QCol K) (D : HMat K) : ℝ :=
   ⨆ s : Set.Icc (0 : ℝ) 1, path c s ^ a * V (test r c b D s)
 
@@ -111,15 +110,6 @@ lemma length_lower (hr : 0 < r) (i : Fin n) :
     1 + (a : ℝ) * (rate r (i / n) / n) ≤ length a r i := by
   rw [length, ite_eq_left hr]
   exact one_add_mul_le_pow (by linarith [base_pos hr i]) _
-
-private lemma upperAux {r s : ℝ} (hr : 1 ≤ r) (hs : s ∈ Set.Icc (0 : ℝ) 1) :
-    path r s ^ a ≤ path (r ^ a) s := by
-  -- Convexity of `x ↦ x ^ a` on `[0, ∞)`, between the points `1` and `r`.
-  have h := (convexOn_pow (𝕜 := ℝ) a).2 (Set.mem_Ici.mpr zero_le_one)
-    (Set.mem_Ici.mpr (zero_le_one.trans hr)) (sub_nonneg.mpr hs.2) hs.1 (sub_add_cancel 1 s)
-  simp only [smul_eq_mul, one_pow, mul_one] at h
-  rw [show path r s = 1 - s + s * r by unfold path; ring]
-  exact h.trans_eq (by unfold path; ring)
 
 open Finset
 

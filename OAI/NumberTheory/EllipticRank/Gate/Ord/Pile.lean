@@ -46,14 +46,13 @@ def nil : Pile t r a where
   packet := {
     desk := (t.kit.fresh_desk (α := Unit)).choose.bundle
     signal := fun _ => 0
-    inj := fun _ _ _ => rfl
-  }
+    inj := fun _ _ _ => rfl}
   tone := by
     intro i z p _
-    rw [solo, tap, ← zero_add (Config.record ..)]
-    apply (Reel.Roll.record_free (Kit.st _).ready.roll _ Config.good_zero _).trans
-      (Kit.st _).ready.roll.cold_zero
-    exact Filter.Eventually.of_forall fun _ => RD.holds (fun _ _ _ => rfl)
+    rw [solo, tap, ← zero_add (XCfg.record ..)]
+    apply (XReel.Roll.record_free (XKit.st _).ready.roll _ XCfg.good_zero _).trans
+      (XKit.st _).ready.roll.cold_zero
+    exact Filter.Eventually.of_forall fun _ => XRD.holds (fun _ _ _ => rfl)
 
 instance : Nonempty (Pile t r a) := ⟨nil ..⟩
 
@@ -77,9 +76,8 @@ abbrev copy : Pile t s (t.adjust s a) where
   tone := by
     intro i z p h
     let j := u.rep t.toStage i
-    exact (together_solo
-      (fun _ : u.I => x.packet)
-      t.frame j.1 (t.pitch r (a := a) j.2 z ∘ x.packet.signal) p).trans (x.tone _ _ _ h)
+    exact (together_solo (fun _ : u.I => x.packet) t.frame j.1
+      (t.pitch r (a := a) j.2 z ∘ x.packet.signal) p).trans (x.tone _ _ _ h)
 
 lemma copy_pile :
     (x.copy u).pile ≤ u.copy a x.pile ∧ u.copy a x.pile ≤ (x.copy u).pile := by

@@ -2,10 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Brew
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets
-public import OAI.NumberTheory.RankCircuits.Aero.Chipped
-import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Bare
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Basket
-import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Chipped
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Chipped
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Render
 
 /-!
@@ -75,26 +73,14 @@ def complete (l : Lift B u) (hl : l.Good) : Brew T l where
 
 end
 
-/-- The ordinary configuration cost is the average of the original engine costs. -/
-public theorem ordinary [TPM.Buckets] (T : TPM.Table B u)
-    : ∃ C : Config.Costs D.S K,
-      ∀ (v : FinPlace K) (hd : (Inner.fin v.2).Nominal) (R : Type) {α : Type} [Finite α]
-          [Nonempty α] (c : Config D.S K α),
-        c.Valid
-          → ∃ f : TPM.Sample B u (.fin v) → ℝ,
-            (∀ s, ((Inner.fin v.2).engine s.rep hd R).cost c 0 = f s) ∧ Mean.Bounded f
-              ∧ C.cost (.fin v) c = (T.mean (.fin v)).avg f := by
-  refine ⟨Config.restrict (system T), ?_⟩
-  intro v hd R α _ _ c hc
-  let d := Inner.fin v.2
-  refine ⟨fun s => (hotRep s).price (Config.bare c), ?_, (Frost.bounded _ hc.bare).comp hotRep, rfl⟩
-  intro s
-  refine tendsto_nhds_unique (d.tendsto_fare (R := R) s.rep c 0)
-    ((((hotRep s).tendsto hc.bare).comp (d.tendsto_snd_spin s.rep)).congr ?_)
-  intro i
-  rw [Inner.board_empty, Spool.play_plant]
-  simp [Function.comp_apply, rawX_def, extras, Config.bare, XCfg.base, d]
+/-- The finite-place prices of the system are the averages of the sample prices. -/
+public theorem realized [TPM.Buckets] (T : TPM.Table B u) :
+    ∃ C : XCfg.Costs D.S K, ∀ (v : FinPlace K)
+      {α : Type} [Finite α] [Nonempty α] (x : XCfg D.S K α),
+      C.cost (.fin v) x = (T.mean (.fin v)).avg fun s => (hotRep s).price x :=
+  ⟨system T, fun _ _ _ _ _ => rfl⟩
 
-public theorem provide [TPM.Buckets] : BrewService := fun T l hl => ⟨complete T l hl⟩
+public theorem provide [TPM.Buckets] : BrewService :=
+  fun T l hl => ⟨complete T l hl⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Rostrum.Winery

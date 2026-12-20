@@ -20,10 +20,9 @@ variable {E : Env}
 
 open Classical
 
-variable {A B C : Type} {f : E.Ω → A} {g : E.Ω → B}
-variable
-  {c d : E.Chart} {p : E.Spot} {a : E.Key} {r : E.Root} {s t : Set E.Root} {u v : Set E.Spot}
-  {ι : Type*}
+variable {A : Type*} {B : Type*} {C : Type*} {f : E.Ω → A} {g : E.Ω → B}
+variable {c d : E.Chart} {p : E.Spot} {a : E.Key} {r : E.Root}
+  {s t : Set E.Root} {u v : Set E.Spot} {ι : Type*}
 
 namespace Uses
 
@@ -48,7 +47,7 @@ lemma map₂ (h : Uses u f) (j : Uses u g) (k : A → B → C) :
     Uses u (fun ω => k (f ω) (g ω)) :=
   fun _ _ hh => congrArg₂ k (h hh) (j hh)
 
-lemma pi {I : Type} {A : I → Type} {f : (i : I) → E.Ω → A i}
+lemma pi {I : Type*} {A : I → Type} {f : (i : I) → E.Ω → A i}
     (h : ∀ i, Uses u (f i)) : Uses u (fun ω i => f i ω) :=
   fun _ _ hh => funext fun i => h i hh
 
@@ -82,8 +81,23 @@ end Uses
 
 namespace Chart
 
-lemma emb_at (m : p ∈ c) (x) : p.sym (c.emb x) = x ⟨p,m⟩ :=
+def coord (c : E.Chart) (x : c.ctx.Ω) (p : c) : p.val.Sym :=
+  Equiv.piCongrLeft (fun q : c => q.val.Sym) c.enum x p
+
+lemma emb_at (m : p ∈ c) (x) : p.sym (c.emb x) = c.coord x ⟨p,m⟩ :=
   dite_eq_left m
+
+@[simp] lemma emb_enum (c : E.Chart) (x) (i) : (c.enum i).val.sym (c.emb x) = x i := by
+  rw [emb_at (c.enum i).2]
+  exact Equiv.piCongrLeft_apply_apply _ _ _ _
+
+@[simp] lemma read_emb (c : E.Chart) (x) : c.read (c.emb x) = x :=
+  funext (c.emb_enum x)
+
+lemma emb_read (m : p ∈ c) (x) : p.sym (c.emb (c.read x)) = p.sym x := by
+  obtain ⟨i, hi⟩ := c.enum.surjective ⟨p,m⟩
+  rw [← show (c.enum i).val = p from congrArg Subtype.val hi]
+  exact emb_enum _ _ _
 
 lemma sound_empty : Sound (∅ : E.Chart) := by simp [Sound]
 lemma within_empty : Within ∅ s := by simp [Within]
@@ -140,7 +154,8 @@ lemma Within.insert_key (h : c.Within s) : Within (insert (.key a) c) s := by
   exact h r (by simpa using m)
 
 /-- Roots-only chart. -/
-def roots (s : Finset E.Root) : E.Chart := s.map ⟨Spot.root, fun _ _ e => Spot.root.inj e⟩
+def roots (s : Finset E.Root) : E.Chart :=
+  s.map ⟨Spot.root, fun _ _ e => Spot.root.inj e⟩
 
 @[simp] lemma mem_roots {s : Finset E.Root} : Spot.root r ∈ roots s ↔ r ∈ s := by
   refine ⟨?_, fun h => Finset.mem_map.mpr ⟨r, h, rfl⟩⟩
@@ -160,7 +175,7 @@ lemma within_roots (s : Finset E.Root) : (roots s).Within s :=
 end Chart
 
 lemma Uses.emb (h : Uses c f) (x) : f (c.emb (c.read x)) = f x :=
-  h fun _ m => c.emb_at m _
+  h fun _ m => c.emb_read m _
 
 /-- Sound charts on `s`. -/
 def canvas (s : Set E.Root) : Filter E.Chart :=
@@ -177,13 +192,10 @@ lemma Chart.Sound.canvas (h : c.Sound) (w : c.Within s) :
 
 instance : (canvas s).NeBot := by
   let C := {c : E.Chart // c.Sound ∧ c.Within s}
-  have : Nonempty C := ⟨⟨∅, Chart.sound_empty, Chart.within_empty⟩⟩
+  have : Nonempty C := ⟨⟨∅,Chart.sound_empty,Chart.within_empty⟩⟩
   have : IsDirectedOrder C :=
-    ⟨fun a b => ⟨
-      ⟨a.1 ∪ b.1, a.2.1.union b.2.1, a.2.2.union b.2.2⟩,
-      Finset.subset_union_left,
-      Finset.subset_union_right
-    ⟩⟩
+    ⟨fun a b => ⟨⟨a.1 ∪ b.1, a.2.1.union b.2.1, a.2.2.union b.2.2⟩,
+      Finset.subset_union_left, Finset.subset_union_right⟩⟩
   change (Filter.map _ (atTop (α := C))).NeBot
   infer_instance
 
@@ -238,7 +250,7 @@ lemma map₂ (h : On s f) (j : On s g) (k : A → B → C) :
     On s (fun ω => k (f ω) (g ω)) :=
   iff_canvas.mpr ((h.canvas.and j.canvas).mono fun _ x => x.1.map₂ x.2 k)
 
-lemma pi {I : Type} [Finite I] {A : I → Type} {f : (i : I) → E.Ω → A i}
+lemma pi {I : Type*} [Finite I] {A : I → Type} {f : (i : I) → E.Ω → A i}
     (h : ∀ i, On s (f i)) : On s (fun ω i => f i ω) :=
   iff_canvas.mpr ((eventually_all.mpr fun i => (h i).canvas).mono fun _ => Uses.pi)
 
@@ -255,7 +267,7 @@ lemma mono (h : Scoped u T) (l : u ⊆ v) : Scoped v T :=
 
 @[simp] lemma singleton_iff : Scoped u {r'} ↔ Uses u r'.fn := by simp [Scoped]
 
-@[simp] lemma exact_iff :
+@[simp] lemma exact_iff {A : Type} {f : E.Ω → A} :
     Scoped u (.exact d f : Test P E.Ω) ↔ Uses u f := singleton_iff
 
 @[simp] lemma probe_iff {p : P.Label} {f : E.Ω → P.Val p} :
@@ -283,7 +295,7 @@ lemma mono (h : Based s T) (l : s ⊆ t) : Based t T :=
 
 @[simp] lemma singleton_iff : Based s {r'} ↔ On s r'.fn := by simp [Based]
 
-@[simp] lemma exact_iff :
+@[simp] lemma exact_iff {A : Type} {f : E.Ω → A} :
     Based s (.exact d f : Test P E.Ω) ↔ On s f := singleton_iff
 
 @[simp] lemma probe_iff {p : P.Label} {f : E.Ω → P.Val p} :

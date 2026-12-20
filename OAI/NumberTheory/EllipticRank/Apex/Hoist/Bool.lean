@@ -17,15 +17,16 @@ variable {S : Scene} {p : Nat.Primes} {α : Type}
 namespace Hoist
 
 variable (F : Frame S) (b : Band) {d ε : ℝ}
-variable (ratio : b.b = p.val * b.a) (pos : 0 < d) (room : d * b.b ≤ Real.log p.val)
+variable (ratio : b.b = p.val * b.a) (pos : 0 < d) (room : d*b.b ≤ Real.log p.val)
 
 def lit (p : Nat.Primes) : Word S (Cp p) Bool := .leaf (fun z => if z then 1 else 0)
 
 /-- Valuation target with slope `d` on one band. -/
-def Lit (d : ℝ) (N : Word S (Cp p) Bool → ℝ) := Meets N (lit p) F (F.slab b) (d * ·)
+def Lit (d : ℝ) (N : Word S (Cp p) Bool → ℝ) :=
+  Meets N (lit p) F (F.slab b) (d * ·)
 
 def Beam (N : Word S (Cp p) Bool → ℝ) (d ε : ℝ) (j : Band) :=
-  N ((lit p).cut F (F.slab j) (F.slab_cell j)) ≤ Real.exp (ε - d * j.a)
+  N ((lit p).cut F (F.slab j) (F.slab_cell j)) ≤ Real.exp (ε - d*j.a)
 
 def cast (z : Bool) : ℤ := if z then 1 else 0
 
@@ -84,15 +85,15 @@ lemma lamp [WAPI] (model : ModelCompact S (Cp p))
   obtain ⟨n,hn⟩ := ev.exists
   exact miss n (hn _ (mem n))
 
-variable {K : Type} [Field K] [NumberField K] {H : Config.Costs S K} {v : FinEmb K p}
+variable {K : Type} [Field K] [NumberField K] {H : XCfg.Costs S K} {v : FinEmb K p}
 
 /-- Read literal bit after meeting single-band valuation target,
 given suitable wall behind. Crucially a finite wall suffices at any positive error. -/
-lemma copy [WAPI] (R : Arena H v) (he : 0 < ε) :
-    ∃ t, 0 ≤ t ∧ ∀ {α : Type} [Finite α] [Nonempty α] {c : Config S K α} {ts}, Valid c ts →
+lemma copy [WAPI] (R : XArena H v) (he : 0 < ε) :
+    ∃ t, 0 ≤ t ∧ ∀ {α : Type} [Finite α] [Nonempty α] {c : XCfg S K α} {ts}, XValid c ts →
       ∀ {z : α → Bool}, c.Holds (S.core 0) z → c.Holds (S.core (-t)) z →
       Meets (R.N c ts 0) (.leaf (fun i => if z i then 1 else 0)) F (F.slab b) (d * ·) →
-      R.cost (c + Config.record (S.core d) z) ts ≤ R.cost c ts + ε := by
+      R.cost (c + XCfg.record (S.core d) z) ts ≤ R.cost c ts + ε := by
   obtain ⟨bs,q⟩ := R.copy_bit F d ε pos he
   obtain ⟨t,ht,h⟩ := lamp F b ratio pos room R.compact bs he
   refine ⟨t,ht,fun ok _ held wall meet => ?_⟩

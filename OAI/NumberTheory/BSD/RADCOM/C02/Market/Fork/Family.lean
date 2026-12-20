@@ -2,11 +2,24 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Extension
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Flight
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Pi
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Clock Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K : Type} [Field K] [NumberField K]
+variable {Ω Ω' α β : Type}
+
+lemma cons_nonneg {r : ℝ} {s : Clock} (hr : 0 ≤ r) (hs : 0 ≤ s) : 0 ≤ cons r s :=
+  (parts_nonneg _).mpr ⟨hr,hs⟩
+
+abbrev proj {I : Type} {α : I → Type} (i : I) (x : ∀ i, α i) := x i
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Flight -/
 
@@ -42,7 +55,8 @@ lemma Stock.residual_ext (hx : x.Stock) (f : α → β) :
     Extension x (x.residual f) id :=
   hx.attach_ext good_sendX
 
-def itinerary (x : XReel C Ω α) (f : α → β) (T : XCfg S K α) (a b : ℝ) : Script S K α where
+def itinerary (x : XReel C Ω α) (f : α → β) (T : XCfg S K α) (a b : ℝ) :
+    Script S K α where
   A := scale a (sendX 1 f) + scale b T
   fee := a * x.H f + b * (x.residual f).price .cold T
   depth := a

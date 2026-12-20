@@ -16,11 +16,11 @@ variable {S : Scene} {K : Type} [Field K] [NumberField K] {P : Setup K S}
 variable {α β A : Type} {p : Nat.Primes}
 variable {ι : Type} [Fintype ι] {a : Chart S ι} {k : Sector ι}
 
-open DeskTheory.Proof Config Set
+open DeskTheory.Proof XCfg Set
 
-variable {C : Costs S K} {L : Kit C}
+variable {C : Costs S K} {L : XKit C}
 
-lemma hue_walls {x : Station C α} {f : α → A}
+lemma hue_walls {x : XStation C α} {f : α → A}
     (N : Finset (Face ι))
     (exactly : ∀ p, (∀ r ∈ N, r p ≤ 0) → p ∈ k.cone)
     (ray : ∀ r ∈ N, solo x a f r = 0) :
@@ -56,12 +56,12 @@ lemma hue_walls {x : Station C α} {f : α → A}
   exact mul_nonpos_of_nonneg_of_nonpos hs (low u hu)
 
 variable [WAPI]
-open Filter Kit
+open Filter XKit
 
 -- Same proof as OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Estate.flank_reel;
 -- naming its witness.
-private lemma rim (E : Estate L) {Ω : Type} [Finite Ω] [Nonempty Ω]
-    {x : Reel C Ω α} (hx : x.Ready) (F : Frame S) (n : F.M) (hn : n ≠ 0) (f : α → β) :
+private lemma rim (E : XEstate L) {Ω : Type} [Finite Ω] [Nonempty Ω]
+    {x : XReel C Ω α} (hx : x.Ready) (F : Frame S) (n : F.M) (hn : n ≠ 0) (f : α → β) :
     Flank (L.desk hx) F n f (L.desk (hx.upgrade
       (T := record (F.site n) f) good_record)) := by
   have hT : (record (K := K) (F.site n) f).Good := good_record
@@ -69,20 +69,20 @@ private lemma rim (E : Estate L) {Ω : Type} [Finite Ω] [Nonempty Ω]
   · exact L.dom_of_extension _ _ (hx.upgrade_ext hT)
   · exact E.upgrade hx hT
   · intro t
-    exact hx.flank_liquid (F.site n) f (fun w => good_manifest S K (t w))
+    exact hx.flank_liquid (F.site n) f (fun w => good_manifestX S K (t w))
   · intro v U i bd e g
     apply (E.intermediate hx.toStock hT v).zero F U i bd (g ∘ f)
-    refine Sees.proj_zero ((hx.attach hT).watches (E.arena v)) i (far_ray n e ?_) g
+    refine XSees.proj_zero ((hx.attach hT).watches (E.arena v)) i (far_rayX n e ?_) g
     intro t _
     filter_upwards [Clock.eventually_now t] with s hs
     refine ⟨s.now,hs,?_⟩
     rw [Scene.shift_zero]
-    simp only [Reel.bare,Reel.attach_cfg,scale_record,pull_record]
+    simp only [XReel.bare,XReel.attach_cfg,scale_record,pull_record]
     exact holds_record.add_left
   · rw [desk_e,desk_e]
     exact hx.flank F n hn f
 
-lemma rims (E : Estate L) (x : Desk L.setup α) (a : Chart S ι)
+lemma rims (E : XEstate L) (x : Desk L.setup α) (a : Chart S ι)
     (N : Finset (Face ι)) (nz : 0 ∉ N) :
     ∃ y : Desk L.setup α,
       x.Carries id y id ∧ y.ht ≤ x.ht ∧
@@ -109,13 +109,13 @@ lemma rims (E : Estate L) (x : Desk L.setup α) (a : Chart S ι)
         v.wall⟩
       rw [scale_one,one_mul,sub_nonpos]
       apply le_of_eq
-      refine hy.roll.record_free _ g (.of_forall fun s => RD.holds ?_)
-      rw [Reel.trial_cfg]
+      refine hy.roll.record_free _ g (.of_forall fun s => XRD.holds ?_)
+      rw [XReel.trial_cfg]
       exact (holds_record.pull _).add_left
     refine ⟨le_antisymm ?_ (solo_nonneg ..), (b q m).2.carry v.carry⟩
     exact (hy.upgrade_na (by constructor) g good_record).trans (b q m).1.le
 
-lemma castwalls (E : Estate L) (x : Desk L.setup α) (a : Chart S ι)
+lemma castwalls (E : XEstate L) (x : Desk L.setup α) (a : Chart S ι)
     (N : Finset (Face ι)) (nz : 0 ∉ N)
     (exactly : ∀ p, p ∈ k.cone ↔ ∀ f ∈ N, f p ≤ 0) :
     ∃ y : Desk L.setup α,
