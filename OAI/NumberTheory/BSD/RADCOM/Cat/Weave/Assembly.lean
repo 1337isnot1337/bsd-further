@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
@@ -80,17 +81,9 @@ instance : CommMonoid A.Packed where
     cases y <;> try simp only [mul_bad,bad_mul]
     cases z <;> try simp only [mul_bad]
     rename_i s x hx t y hy u z hz
-    by_cases h : Disjoint s t <;> by_cases k : Disjoint t u
-    · by_cases l : Disjoint s u
-      · rw [pack_mul_pack, dite_eq_left h,
-            pack_mul_pack, dite_eq_left (disjoint_union_left.mpr ⟨l,k⟩),
-            pack_mul_pack, dite_eq_left k,
-            pack_mul_pack, dite_eq_left (disjoint_union_right.mpr ⟨h,l⟩), Packed.pack.injEq]
-        exact ⟨union_assoc .., A.assoc h l k hx hy hz⟩
-      · simp [pack_mul_pack,h,k,l]
-    · simp [pack_mul_pack,h,k,mul_bad]
-    · simp [pack_mul_pack,h,k,bad_mul]
-    · simp [pack_mul_pack,h,k,mul_bad,bad_mul]
+    by_cases h : Disjoint s t <;> by_cases k : Disjoint t u <;> by_cases l : Disjoint s u <;>
+      simp [pack_mul_pack, h, k, l, mul_bad, bad_mul, union_assoc, A.assoc, hx, hy, hz,
+        disjoint_union_left, disjoint_union_right]
 
 /-- Assemble a compatible family extending singleton values. -/
 public theorem assemble (f : ι → α) (hf : ∀ i, A.good {i} (f i)) :

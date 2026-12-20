@@ -47,8 +47,7 @@ include hR
 lemma refl (x) : R x x := hR.of_le le_rfl
 
 lemma mul_left (z) (h : R x y) : R (z * x) (z * y) := by
-  rw [mul_comm z, mul_comm z]
-  exact hR.mul_right _ h
+  simpa only [mul_comm z] using hR.mul_right z h
 
 lemma mul (h : R x a) (g : R y b) : R (x * y) (a * b) :=
   hR.trans (hR.mul_right _ h) (hR.mul_left _ g)
@@ -246,12 +245,8 @@ def BadDirected (bad : A → A → Prop) : Prop :=
 lemma CancelOrder.directedUnion {c : Set (A → A → Prop)}
     (hs : ∀ s ∈ c, CancelOrder s) (hne : c.Nonempty) (hd : DirectedOn (· ≤ ·) c) :
     CancelOrder (fun x y => ∃ s ∈ c, s x y) where
-  of_le h :=
-    let ⟨s, hsc⟩ := hne
-    ⟨s, hsc, (hs s hsc).of_le h⟩
-  one_le x :=
-    let ⟨s, hsc⟩ := hne
-    ⟨s, hsc, (hs s hsc).one_le x⟩
+  of_le h := hne.imp fun s hsc => ⟨hsc, (hs s hsc).of_le h⟩
+  one_le x := hne.imp fun s hsc => ⟨hsc, (hs s hsc).one_le x⟩
   cancel := by
     rintro x y z ⟨s, hsc, h⟩
     exact ⟨s, hsc, (hs s hsc).cancel h⟩
@@ -300,14 +295,11 @@ lemma le_of_amortized {x y : ℝ} (c : ℝ)
   have hpos : 0 < n := by exact_mod_cast (le_max_left _ _).trans_lt hn
   have hlt : c < n * (x - y) :=
     (div_lt_iff₀ (sub_pos.mpr hy)).mp ((le_max_right _ _).trans_lt hn)
-  rw [mul_sub] at hlt
-  exact (not_le.mpr (lt_sub_iff_add_lt'.mp hlt)) (h n hpos)
+  linarith [h n hpos]
 
 omit [SemilatticeSup A] in
 lemma IsPowerUnit.mono {S} (hu : IsPowerUnit R u) (h : R ≤ S) : IsPowerUnit S u :=
-  fun x =>
-    let ⟨n, hn⟩ := hu x
-    ⟨n, h _ _ hn⟩
+  fun x => (hu x).imp fun _ => h _ _
 
 namespace TotalOrder
 variable (hR : TotalOrder R) (hu : IsPowerUnit R u) (hn : ¬ R u 1)
@@ -329,9 +321,7 @@ include hn
 lemma pow_reflect {m n : ℕ} (h : R (u ^ m) (u ^ n)) : m ≤ n := by
   by_contra! hnm
   have g := hR.trans (hR.pow_mono _ (show n + 1 ≤ m from hnm)) h
-  refine hn (hR.cancel (c := u ^ n) ?_)
-  rw [one_mul, ← pow_succ']
-  exact g
+  exact hn (hR.cancel (c := u ^ n) (by rwa [one_mul, ← pow_succ']))
 
 include hu
 

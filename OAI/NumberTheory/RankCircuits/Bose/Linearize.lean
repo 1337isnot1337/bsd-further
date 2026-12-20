@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Convex.Cone.Extension
@@ -53,7 +54,6 @@ private def rel (S : Set (V × ℝ)) (x : V × ℝ) : Submodule ℝ (V × ℝ) w
 private lemma rotate (h0 : 0 ∈ S) (hx : x ∈ S) (hy : y ∈ rel S x) :
     ∃ c ∈ S, ∃ d ∈ S, ∃ s : ℝ, 0 < s ∧ s • y = d - c := by
   obtain ⟨a,b,ha,hb,r,rfl⟩ := hy
-
   rcases lt_trichotomy 0 r with h | rfl | h
   · have hp := inv_pos.mpr h
     exact ⟨_,hb _ h0 _ hp,_,ha _ hx _ hp,_,hp, by
@@ -72,13 +72,10 @@ lemma linearize (h0 : 0 ∈ S) (hx : x ∈ S)
     ∃ g : V →ₗ[ℝ] ℝ, Monotone g ∧ g x.1 = x.2 ∧ ∀ y, Extends S y → g y.1 = y.2 := by
   have pos y (hy : y ∈ rel S x) (h : 0 ≤ y.1) : 0 ≤ y.2 := by
     obtain ⟨a,ha,b,hb,r,hr,e⟩ := rotate h0 hx hy
-
     have h' : 0 ≤ (r • y).1 := smul_nonneg hr.le h
     rw [e] at h'
-    have h'' : 0 ≤ (r • y).2 := by
-      rw [e]
-      exact sub_nonneg.mpr (hm _ ha _ hb (sub_nonneg.mp h'))
-    exact nonneg_of_mul_nonneg_right h'' hr
+    refine nonneg_of_mul_nonneg_right (show 0 ≤ (r • y).2 by
+      rw [e]; exact sub_nonneg.mpr (hm _ ha _ hb (sub_nonneg.mp h'))) hr
   let f := (rel S x).toLinearPMap
   have hf : f.graph = rel S x := by
     apply Submodule.toLinearPMap_graph_eq
@@ -98,7 +95,6 @@ lemma linearize (h0 : 0 ∈ S) (hx : x ∈ S)
     rw [← hf, f.mem_graph_iff] at hy
     obtain ⟨a,ha,he⟩ := hy
     rw [← ha,hg,he]
-
   refine ⟨g,?_,hg' _ ⟨0,0,.zero,.zero,1,by simp⟩,fun y hy => hg' y (mem y hy)⟩
   intro a b hab
   rw [← sub_nonneg, ← map_sub]
@@ -136,7 +132,6 @@ lemma representing {S : Set ((X →C_c ℝ) × ℝ)} {x} (h0 : 0 ∈ S) (hx : x 
   obtain ⟨s,hs⟩ := f.hasCompactSupport.elim_finite_subcover
     (fun z => {w | f w < (e z).1 w}) (fun z => isOpen_lt f.continuous (e z).1.continuous)
     (fun w _ => Set.mem_iUnion.mpr ⟨w,hp w⟩)
-
   refine ⟨_,.sum s e he,fun z => ?_⟩
   rw [Prod.fst_sum,CompactlySupportedContinuousMap.sum_apply]
   by_cases hz : z ∈ tsupport f

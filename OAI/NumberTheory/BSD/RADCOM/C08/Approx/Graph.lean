@@ -23,12 +23,8 @@ lemma mark.nn {p} : 0 ≤ mark p := by unfold mark; split <;> simp
 lemma mark.le_one {p} : mark p ≤ 1 := by unfold mark; split <;> simp
 
 lemma mark.or {p q r : Prop} (h : p → q ∨ r) : mark p ≤ mark q + mark r := by
-  by_cases hp : p
-  · rw [mark.one hp]
-    rcases h hp with hq|hr
-    · rw [mark.one hq]; exact le_add_of_nonneg_right mark.nn
-    · rw [mark.one hr]; exact le_add_of_nonneg_left mark.nn
-  rw [mark.zero hp]; exact add_nonneg mark.nn mark.nn
+  unfold mark
+  split_ifs <;> first | tauto | norm_num
 
 lemma mark.sum {p : Prop} {s : Finset I} {q : I → Prop}
     (h : p → ∃ i ∈ s, q i) :
@@ -50,9 +46,8 @@ lemma mark.not (p : Prop) : mark (¬p) = 1 - mark p := by
   by_cases h : p <;> simp [mark,h]
 
 lemma mark.mono {p q : Prop} (h : p → q) : mark p ≤ mark q := by
-  by_cases hp : p
-  · rw [mark.one (h hp)]; exact mark.le_one
-  rw [mark.zero hp]; exact mark.nn
+  unfold mark
+  split_ifs <;> first | tauto | norm_num
 
 /-- A bounded-degree (reflexive symmetric) graph. -/
 structure Web (I : Type*) (d : ℕ) where
@@ -140,8 +135,7 @@ lemma markov {p : I → Prop} {f : I → ℝ} {x y : ℝ}
     𝔼 i, mark (p i) ≤ y := by
   refine le_of_mul_le_mul_left ?_ hx
   rw [mul_expect]
-  refine le_trans (expect_le_expect ?_) hy
-  intro i _
+  refine le_trans (expect_le_expect fun i _ ↦ ?_) hy
   by_cases h : p i
   · simpa [mark.one h] using hp i h
   · simpa [mark.zero h] using hf i

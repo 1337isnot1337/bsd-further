@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Tactic.LinearCombination
@@ -26,10 +27,9 @@ theorem chord_of_mid {f : ℝ → ℝ} (hm : Monotone f)
   have bdd : BddAbove (g '' Icc x z) := by
     refine ⟨(z-x) * (f z - f x), ?_⟩
     rintro _ ⟨r, ⟨hxr, hrz⟩, rfl⟩
-    exact sub_le_iff_le_add.mpr
-      (le_add_of_le_of_nonneg
-        (mul_le_mul_of_nonneg_left (sub_le_sub (hm hrz) le_rfl) hxz)
-        (mul_nonneg (sub_nonneg.mpr hxr) (sub_nonneg.mpr (hm (hxr.trans hrz)))))
+    dsimp only [g]
+    linarith [mul_nonneg (sub_nonneg.mpr hxr) (sub_nonneg.mpr (hm (hxr.trans hrz))),
+      mul_le_mul_of_nonneg_left (hm hrz) hxz]
   let M := sSup (g '' Icc x z)
   have bd {r} (hxr : x ≤ r) (hrz : r ≤ z) : g r ≤ M :=
     le_csSup bdd (mem_image_of_mem _ ⟨hxr,hrz⟩)
@@ -199,9 +199,8 @@ theorem limit (s : Steps D P f) (sc : Scalable P) (hx : x ∈ D) (hp : p ∈ D) 
     have h := s.chord sc hx hp gp (neg_nonpos.mpr ha.le) zero_le_one
     simp only [zero_smul, add_zero, one_smul, neg_smul, ← sub_eq_add_neg] at h
     linear_combination h
-  unfold var
-  rw [(mono.tendsto_nhdsGT bd).limUnder_eq]
-  exact mono.tendsto_nhdsGT bd
+  have h := mono.tendsto_nhdsGT bd
+  rwa [var, h.limUnder_eq]
 
 /-- The cross difference at 0 is bounded by the second difference on the
 diagonal. -/
@@ -230,13 +229,10 @@ end Steps
 
 theorem tendsto_pos_mul {c : ℝ} (hc : 0 < c) :
     Tendsto (fun t => c*t) (𝓝[>] 0) (𝓝[>] 0) := by
-  rw [tendsto_nhdsWithin_iff]
-  constructor
-  · have h : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) :=
-      tendsto_id'.mpr nhdsWithin_le_nhds
-    simpa using h.const_mul c
-  · have pos : ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < t := self_mem_nhdsWithin
-    exact pos.mono fun t ht => mul_pos hc ht
+  refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
+    ((show ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < t from self_mem_nhdsWithin).mono fun t ht => mul_pos hc ht)
+  simpa using
+    (tendsto_id'.mpr nhdsWithin_le_nhds : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0)).const_mul c
 
 def Addable (P : E → Prop) : Prop := ∀ ⦃p q⦄, P p → P q → P (p+q)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
@@ -21,13 +22,11 @@ lemma of_local_measurable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
       P s → P t → P (s ∪ t))
     (hl : ∀ x ∈ K, ∃ U ∈ 𝓝 x, ∀ ⦃s⦄, MeasurableSet s → s ⊆ A → s ⊆ U → P s) :
     P A := by
-  have key : ∃ B, MeasurableSet B ∧ K ⊆ B ∧
+  obtain ⟨_, _, le, f⟩ : ∃ B, MeasurableSet B ∧ K ⊆ B ∧
       ∀ ⦃s⦄, MeasurableSet s → s ⊆ A → s ⊆ B → P s := by
     refine hK.induction_on ⟨_,.empty,Subset.rfl,?_⟩ ?_ ?_ ?_
-    · rintro s - - h
-      simpa only [subset_empty_iff.mp h] using he
-    · rintro _ _ h ⟨B,hb,le,f⟩
-      exact ⟨_,hb,h.trans le,f⟩
+    · exact fun s _ _ h => by simpa only [subset_empty_iff.mp h] using he
+    · exact fun _ _ h ⟨B,hb,le,f⟩ => ⟨_,hb,h.trans le,f⟩
     · rintro _ _ ⟨B,hb,b,f⟩ ⟨C,hc,c,g⟩
       refine ⟨_,hb.union hc,union_subset_union b c,?_⟩
       intro s hs sa h
@@ -41,7 +40,6 @@ lemma of_local_measurable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
       obtain ⟨V,v,o,hx⟩ := mem_nhds_iff.mp u
       exact ⟨V,mem_nhdsWithin_of_mem_nhds (o.mem_nhds hx),V,o.measurableSet,
         Subset.rfl, fun _ hs sa h => f hs sa (h.trans v)⟩
-  obtain ⟨_,_,le,f⟩ := key
   exact f ha Subset.rfl (hle.trans le)
 
 end OAI.NumberTheory.BSD.RADCOM.C12

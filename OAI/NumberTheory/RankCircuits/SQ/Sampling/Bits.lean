@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.FieldTheory.PrimitiveElement
@@ -70,8 +71,7 @@ private theorem powers (k : ℕ) (g : A) (d : List A) :
     rw [bits,pow_succ,Nat.mul_two,sum_range_add]
     refine ⟨_,h _ f,_,h (fun i => c (2^k+i)) (fun i => f _),?_⟩
     rw [mul_sum]
-    congr 1; refine sum_congr rfl (fun i _ => ?_)
-    rw [pow_add]; ring
+    congr 1; exact sum_congr rfl fun i _ => by rw [pow_add]; ring
 
 def Full (l : List A) := ∀ x, x ∈ bits 1 l
 
@@ -86,8 +86,8 @@ theorem field_full (F : Type*) [Field F] [Finite F] (k : ℕ)
   let : Algebra (ZMod p) F := (ZMod.castHom dvd_rfl F).toAlgebra
   let b := Field.powerBasisOfFiniteOfSeparable (ZMod p) F
   have ps : p ≤ 2 ^ (2 ^ k) := by
-    refine le_trans ?_ bound
-    simpa [ZMod.card] using Fintype.card_le_of_injective _ (algebraMap (ZMod p) F).injective
+    refine le_trans (by simpa [ZMod.card] using
+      Fintype.card_le_of_injective _ (algebraMap (ZMod p) F).injective) bound
   have small : b.dim ≤ 2^k := by
     rw [Module.card_eq_pow_finrank (K:=ZMod p),ZMod.card,b.finrank] at bound
     exact (pow_le_pow_iff_right₀ (by decide : 1 < (2:ℕ))).mp
@@ -99,9 +99,7 @@ theorem field_full (F : Type*) [Field F] [Finite F] (k : ℕ)
   have eq : ∑ i ∈ range (2^k), algebraMap _ F (c i) * b.gen ^ i = x := by
     rw [← sum_subset (range_mono small), ← Fin.sum_univ_eq_sum_range]
     · simpa [c,b.basis_eq_pow,Algebra.smul_def] using b.basis.sum_repr x
-    · intro i _ hi
-      rw [mem_range] at hi
-      simp [c,hi]
+    · exact fun i _ hi => by simp [c, mem_range.not.mp hi]
   rw [← eq]
   apply pow
   intro i

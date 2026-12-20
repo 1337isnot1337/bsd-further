@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.GaussSum
@@ -24,15 +25,13 @@ theorem neg_one : IsSquare (-1 : F) := by
 theorem two : IsSquare (2 : F) := by
   obtain ⟨z,hz⟩ := h 8 (by decide)
   have hr : IsPrimitiveRoot (z ^ 4) 2 := hz.pow_of_dvd (by decide) (by decide)
-  refine ⟨z - z ^ 3, ?_⟩
-  linear_combination (2-z^2)*hr.eq_neg_one_of_two_right
+  exact ⟨z - z ^ 3, by linear_combination (2-z^2)*hr.eq_neg_one_of_two_right⟩
 
 variable [CharZero F]
 
 theorem prime (p : ℕ) (hp : p.Prime) : IsSquare (p : F) := by
   by_cases hp2 : p = 2
-  · rw [hp2, Nat.cast_ofNat]
-    exact h.two
+  · simpa [hp2] using h.two
   obtain ⟨z,hz⟩ := h p hp.ne_zero
   let : Fact p.Prime := ⟨hp⟩
   let χ := (quadraticChar (ZMod p)).ringHomComp (Int.castRingHom F)
@@ -63,7 +62,6 @@ theorem int (n : ℤ) : IsSquare (n : F) := by
 
 theorem sqrt (d : ℚ) : ∃ x : F, x ^ 2 = d := by
   rw [Rat.cast_def]
-  obtain ⟨x,hx⟩ := (h.int d.num).div (h.nat d.den)
-  exact ⟨x, by rw [sq,hx]⟩
+  exact Exists.imp (fun x hx => by rw [sq,hx]) ((h.int d.num).div (h.nat d.den))
 
 end Lights

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Normed.Group.AddCircle
@@ -108,10 +109,9 @@ lemma discrepancy (a : UnitAddCircle) (p : ι → UnitAddCircle) (e : Equiv.Perm
   refine le_trans (Finset.expect_le_expect (fun i _ => ?_))
     (discrepancy_pos H (neg_nonneg.mpr h) (fun i => p i+t) e.symm (fun i => ?_))
   · rw [coe_neg, add_neg_cancel_right]; simp only [eq_comm, le_refl]
-  · rw [coe_neg]
-    have := he (e.symm i)
+  · have := he (e.symm i)
     rw [Equiv.apply_symm_apply] at this
-    rw [this]
+    rw [coe_neg, this]
     abel
 
 end Bin
@@ -164,9 +164,7 @@ lemma bin_change_le {ι : Type*} [Fintype ι] [Nonempty ι]
 
 variable {N : ℕ}
 
-lemma dig_kill (y : Dig N) : N • y = 0 := by
-  ext
-  simp [nsmul_eq_mul]
+lemma dig_kill (y : Dig N) : N • y = 0 := by ext; simp [nsmul_eq_mul]
 
 lemma torMk_injective [NeZero N] : Function.Injective (torMk (N := N)) := fun _ _ h =>
   funext fun i => ZMod.toAddCircle_injective _ (congrFun h i)
@@ -181,10 +179,9 @@ lemma exists_torMk [NeZero N] (x : Tor) (h : N • x = 0) :
     obtain ⟨r, hr⟩ := QuotientAddGroup.mk_surjective (x i)
     rw [← hr, ← coe_nsmul] at hi
     obtain ⟨k, hk⟩ := (coe_eq_zero_iff _).mp hi
-    refine ⟨k, ?_⟩
-    rw [ZMod.toAddCircle_intCast, ← hr]
     rw [zsmul_one, nsmul_eq_mul] at hk
-    rw [hk, mul_div_cancel_left₀ _ (NeZero.ne _)]
+    refine ⟨k, ?_⟩
+    rw [ZMod.toAddCircle_intCast, ← hr, hk, mul_div_cancel_left₀ _ (NeZero.ne _)]
   choose y hy using this
   exact ⟨y, funext hy⟩
 
@@ -207,9 +204,8 @@ namespace Grid
 def top (h : ∀ g : G, N • g = 0) : Grid G N G :=
   ⟨.id _, fun _ _ => id, h, fun g _ => ⟨g, rfl⟩⟩
 
-lemma kill_self (p : Grid G N A) (a : A) : N • a = 0 := by
-  apply p.inj
-  rw [map_nsmul, p.kill, map_zero]
+lemma kill_self (p : Grid G N A) (a : A) : N • a = 0 :=
+  p.inj (by rw [map_nsmul, p.kill, map_zero])
 
 lemma enlarge (h : N ∣ D) {g : G} (hg : N • g = 0) : D • g = 0 := by
   obtain ⟨k, rfl⟩ := h
@@ -219,8 +215,7 @@ lemma lift_exists (p : Grid G D B) (f : A →+ G) (hf : ∀ a, D • f a = 0) :
     ∃ g : A →+ B, ∀ a, p.val (g a) = f a := by
   choose g hg using fun a => p.full _ (hf a)
   refine ⟨⟨⟨g, ?_⟩, ?_⟩, hg⟩
-  · apply p.inj
-    rw [hg, map_zero, map_zero]
+  · exact p.inj (by rw [hg, map_zero, map_zero])
   · intro a b
     change g (a+b) = _
     apply p.inj
@@ -230,10 +225,8 @@ lemma sub_exists (p : Grid G D B) (q : Grid G N A) (h : N ∣ D) :
     ∃ r : Grid B N A, ∀ a, p.val (r.val a) = q.val a := by
   obtain ⟨f, hf⟩ := p.lift_exists q.val (fun a => enlarge h (q.kill a))
   refine ⟨⟨f, ?_, ?_, ?_⟩, hf⟩
-  · intro a b hab
-    exact q.inj (by rw [← hf, ← hf, hab])
-  · intro a
-    rw [← map_nsmul, q.kill_self, map_zero]
+  · exact fun a b hab => q.inj (by rw [← hf, ← hf, hab])
+  · exact fun a => by rw [← map_nsmul, q.kill_self, map_zero]
   · intro b hb
     obtain ⟨a, ha⟩ := q.full (p.val b) (by rw [← map_nsmul, hb, map_zero])
     exact ⟨a, p.inj ((hf a).trans ha)⟩

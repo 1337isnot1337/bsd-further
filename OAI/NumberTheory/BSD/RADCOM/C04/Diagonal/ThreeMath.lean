@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Algebra.Order.Field
@@ -62,9 +63,7 @@ theorem add (hf : Upper f l C) (hg : Upper g l D) : Upper (fun i => f i + g i) l
 
 theorem zero_limit (h : ∀ n : ℕ, 0 < n → Upper f l (C * (n:ℝ)⁻¹))
     (hn : ∀ᶠ i in l, 0 ≤ f i) : Tendsto f l (𝓝 0) := by
-  apply tendsto_order.mpr
-  refine ⟨fun _ hb => hn.mono (fun _ hi => hb.trans_le hi), ?_⟩
-  intro b hb
+  refine tendsto_order.mpr ⟨fun _ hb => hn.mono (fun _ hi => hb.trans_le hi), fun b hb => ?_⟩
   obtain ⟨n, hn⟩ := exists_nat_gt (max 0 (C/b))
   obtain ⟨hn, hb'⟩ := max_lt_iff.mp hn
   rw [div_lt_iff₀' hb] at hb'
@@ -112,8 +111,7 @@ theorem error_bound {R x : ℝ} (hlo : (t.y - t.s)*R ≤ x) (hhi : x ≤ t.y*R)
       max (t.coeff T b1 b2 b3) 0 * (t.s*R) :=
     mul_le_mul (le_max_left ..) (by linear_combination hlo)
       (sub_nonneg.mpr hhi) (le_max_right ..)
-  unfold gain error
-  unfold coeff at *
+  unfold gain error coeff at *
   linear_combination hm
 
 private theorem error_scale (T p q b1 b2 b3 : ℝ) {H : ℝ} (hH : 0 < H) :
@@ -166,8 +164,7 @@ private theorem error_limit {lo hi C η α : ℝ}
       cap α * C * η^2 := by
   let K := (1-α)⁻¹
   have hK : (t.k : ℝ) ≤ K := by
-    rw [show K = 1/(1-α) by rw [one_div]]
-    apply (le_div_iff₀ (by linarith)).mpr
+    rw [show K = 1/(1-α) from (one_div _).symm, le_div_iff₀ (by linarith)]
     calc
       _ ≤ (t.k : ℝ)*t.z := mul_le_mul_of_nonneg_left (by linarith [t.yz]) t.kpos.le
       _ ≤ 1 := t.kz.trans_le t.y_lt.le
@@ -226,9 +223,8 @@ theorem iterate {ι : Type*} {l : Filter ι} (g : ℝ → ι → ℝ) (H : ι �
   let s := (a:ℝ) / n
   have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
   have hs : 0 < s := div_pos ha hn'
-  have hs' : s ≤ (n:ℝ)⁻¹ := by
-    rw [← one_div]
-    exact div_le_div_of_nonneg_right ha'.le hn'.le
+  have hs' : s ≤ (n:ℝ)⁻¹ :=
+    (div_le_div_of_nonneg_right ha'.le hn'.le).trans_eq (one_div _)
   have hend : n*s = (a:ℝ) := mul_div_cancel₀ _ hn'.ne'
   have ih (j : ℕ) (hj : j ≤ n) : Upper (fun i => g (j*s) i / H i)
       l (j * (R * (cap a * C * ((n:ℝ)⁻¹)^2))) := by

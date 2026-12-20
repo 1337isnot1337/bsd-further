@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Normed.Module.Seminorm.Basic
@@ -59,17 +60,13 @@ theorem sectorSegment_fraction (g : IsGeodesic X) (a b : X) {t : ℝ} (ht : t �
     SectorFraction a b (sectorSegment g a b t) t := by
   have h : IsSegment (sectorSegment g a b) a b := (g a b).choose_spec
   constructor
-  · calc
-      dist a _ = dist (sectorSegment g a b 0) (sectorSegment g a b t) := by rw [h.1]
-      _ = _ := by simpa [abs_of_nonneg ht.1] using h.2.2 0 (by norm_num) t ht
-  · calc
-      dist _ b = dist (sectorSegment g a b t) (sectorSegment g a b 1) := by rw [h.2.1]
-      _ = _ := by simpa [abs_of_nonpos (sub_nonpos.mpr ht.2)] using h.2.2 t ht 1 (by norm_num)
+  · simpa [h.1, abs_of_nonneg ht.1] using h.2.2 0 (by norm_num) t ht
+  · simpa [h.2.1, abs_of_nonpos (sub_nonpos.mpr ht.2)] using h.2.2 t ht 1 (by norm_num)
 
 theorem SectorBusemann.fraction_unique (hB : SectorBusemann X) {a b z w : X} {t : ℝ}
     (ht : t ∈ Icc 0 1) (hz : SectorFraction a b z t) (hw : SectorFraction a b w t) :
-    z = w := by
-  exact dist_le_zero.mp (by simpa using hB a b a b z w t ht hz hw)
+    z = w :=
+  dist_le_zero.mp (by simpa using hB a b a b z w t ht hz hw)
 
 /-- Parameter domain of the sector with allowable radii `D`. -/
 def sectorDomain (D : Set ℝ) : Set (ℝ × ℝ) :=
@@ -100,12 +97,7 @@ theorem sectorMap_boundary_dist (g : IsGeodesic X) {a b : ℝ → X} {D : Set �
   · have hu0 : p.1 = 0 := by linarith
     have hv0 : p.2 = 0 := by linarith
     simpa [hu0, hv0] using And.intro ha hb
-  · constructor
-    · rw [ha]
-      field_simp
-    · rw [hb]
-      field_simp
-      ring
+  · exact ⟨by rw [ha]; field_simp, by rw [hb]; field_simp; ring⟩
 
 /-- Constant-speed paths parametrized by radius take affine parameters to metric fractions. -/
 private theorem radial_fraction {a : ℝ → X} {D : Set ℝ} {A : ℝ}
@@ -172,9 +164,7 @@ theorem sectorMap_axes (g : IsGeodesic X) {a b : ℝ → X} {D : Set ℝ} {c r :
     sectorMap g a b (r,0) = a r ∧ sectorMap g a b (0,r) = b r := by
   have h₁ := (sectorMap_boundary_dist g hsep (p := (r,0)) ⟨hr, le_rfl, by simpa⟩).1
   have h₂ := (sectorMap_boundary_dist g hsep (p := (0,r)) ⟨le_rfl, hr, by simpa⟩).2
-  constructor
-  · exact (dist_eq_zero.mp (by simpa using h₁)).symm
-  · exact dist_eq_zero.mp (by simpa using h₂)
+  exact ⟨(dist_eq_zero.mp (by simpa using h₁)).symm, dist_eq_zero.mp (by simpa using h₂)⟩
 
 end
 
@@ -396,10 +386,8 @@ theorem sectorDomain_Icc_interior_nonempty {R : ℝ} (hR : 0 < R) :
     (interior (sectorDomain (Icc 0 R))).Nonempty := by
   let U := Ioo 0 (R/2) ×ˢ Ioo 0 (R/2)
   have hU : IsOpen U := isOpen_Ioo.prod isOpen_Ioo
-  have hsub : U ⊆ sectorDomain (Icc 0 R) := by
-    intro p hp
-    obtain ⟨⟨hx,hx'⟩,hy,hy'⟩ := hp
-    exact ⟨hx.le, hy.le, add_nonneg hx.le hy.le, by linarith⟩
+  have hsub : U ⊆ sectorDomain (Icc 0 R) := fun p ⟨⟨hx,hx'⟩,hy,hy'⟩ ↦
+    ⟨hx.le, hy.le, add_nonneg hx.le hy.le, by linarith⟩
   refine ⟨(R/4,R/4), interior_maximal hsub hU ?_⟩
   have hquarter : R/4 ∈ Ioo 0 (R/2) := ⟨by linarith, by linarith⟩
   exact ⟨hquarter, hquarter⟩

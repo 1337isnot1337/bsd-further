@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Set.Finite.Range
@@ -39,15 +40,11 @@ theorem samples_extending (h : (f '' s).Finite)
   refine ⟨?_, ?_, ?_, ?_⟩
   · rintro _ ⟨y, rfl⟩
     exact hg y
-  · intro a ha
-    let y : f '' s := ⟨f a, ⟨a, ha, rfl⟩⟩
-    exact ⟨g y, ⟨y, rfl⟩, (e y).symm⟩
+  · exact fun a ha => ⟨g ⟨f a, a, ha, rfl⟩, ⟨_, rfl⟩, (e ⟨f a, a, ha, rfl⟩).symm⟩
   · rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ he
     rw [e, e] at he
     exact congrArg g (Subtype.ext he)
-  · intro a ha
-    let y : f '' s := ⟨f a, ⟨a, hp ha, rfl⟩⟩
-    exact ⟨y, hinj (hp' y ⟨a, ha, rfl⟩) ha (e y)⟩
+  · exact fun a ha => ⟨⟨f a, a, hp ha, rfl⟩, hinj (hp' _ ⟨a, ha, rfl⟩) ha (e _)⟩
 
 theorem samples (h : (f '' s).Finite) :
     ∃ t : Finset α, (∀ ⦃a⦄, a ∈ t → a ∈ s) ∧

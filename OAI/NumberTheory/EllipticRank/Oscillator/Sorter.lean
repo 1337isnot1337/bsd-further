@@ -25,8 +25,7 @@ theorem belts (tag : A → T) :
     fun t => (e t).symm.permCongr (finRotate _)
   let p a := (e (tag a) ⟨a,rfl⟩).val
   have hp (a) : p a ≤ Nat.card A := by
-    rw [Nat.card_eq_fintype_card]
-    exact (e _ ⟨a,rfl⟩).isLt.le.trans (Fintype.card_subtype_le _)
+    rw [Nat.card_eq_fintype_card]; exact (e _ ⟨a,rfl⟩).isLt.le.trans (Fintype.card_subtype_le _)
   have act (t a) (h : tag a = t) :
       σ a = ((e t).symm (finRotate _ (e t ⟨a,h⟩))).val := by subst t; rfl
   have path (t) (z : 0 < n t) (i : ℕ) (h : i < n t) :
@@ -42,17 +41,16 @@ theorem belts (tag : A → T) :
       (σ ^ s) ((e t).symm ⟨0,z⟩).val = (σ ^ (s-p x)) x := by
     subst t
     conv_lhs => rw [← Nat.sub_add_cancel (show p x ≤ s from (hp x).trans hs)]
-    rw [pow_add,Perm.mul_apply,path _ _ _ (e _ ⟨x,rfl⟩).isLt]
-    simp [p]
+    rw [pow_add,Perm.mul_apply,path _ _ _ (e _ ⟨x,rfl⟩).isLt]; simp [p]
   rw [← run _ tag_pos a h, ← run _ tag_pos b rfl]
 
 variable {m : ℕ}
 
 private theorem sub (p : ℕ) :
-    ∃ σ : Perm (Fin m), ∀ i, p ≤ i.val → (σ i).val = i.val - p := by
-  by_cases h : p < m
-  · exact ⟨(finCycle ⟨p,h⟩).symm, fun i hi => Fin.sub_val_of_le (a := i) (b := ⟨p,h⟩) hi⟩
-  · exact ⟨1, fun i hi => (h (hi.trans_lt i.isLt)).elim⟩
+    ∃ σ : Perm (Fin m), ∀ i, p ≤ i.val → (σ i).val = i.val - p :=
+  if h : p < m then
+    ⟨(finCycle ⟨p,h⟩).symm, fun i hi => Fin.sub_val_of_le (a := i) (b := ⟨p,h⟩) hi⟩
+  else ⟨1, fun i hi => (h (hi.trans_lt i.isLt)).elim⟩
 
 /-- Sort together at each sufficiently high scratch value. -/
 theorem path (e : X ≃ A × Fin m × R) (tag : A → T) (d : ℕ) (h : m ≤ 2^d) :
@@ -72,11 +70,11 @@ theorem path (e : X ≃ A × Fin m × R) (tag : A → T) (d : ℕ) (h : m ≤ 2^
   have Q k x : e (q k x) = ((σ ^ ((e x).2.1.val % 2^k)) (e x).1,(e x).2) :=
     e.apply_symm_apply _
   refine ⟨π,q,fun x => by rw [P],Equiv.ext (fun x => e.injective (by simp [Q,Nat.mod_one])),fun k => ?_,?_⟩
-  · have sem : Function.Semiconj tag σ id := t
-    refine ⟨σ ^ (2^k : ℕ), fun a => by simpa [Perm.coe_pow] using sem.iterate_right (2^k) a, fun x => ?_⟩
+  · refine ⟨σ ^ (2^k : ℕ), fun a => by
+      simpa [Perm.coe_pow] using (show Function.Semiconj tag σ id from t).iterate_right (2^k) a,
+      fun x => ?_⟩
     rcases Nat.mod_two_eq_zero_or_one ((e x).2.1.val / 2^k) with b|b
-    · left
-      exact e.injective (by rw [Q,Q,pow_succ,Nat.mod_mul,b,Nat.mul_zero,Nat.add_zero])
+    · exact Or.inl <| e.injective (by rw [Q,Q,pow_succ,Nat.mod_mul,b,Nat.mul_zero,Nat.add_zero])
     · right
       change _ = e.symm ((σ ^ (2^k : ℕ)) (e (q k x)).1,(e (q k x)).2)
       apply e.injective
@@ -88,7 +86,6 @@ theorem path (e : X ≃ A × Fin m × R) (tag : A → T) (d : ℕ) (h : m ≤ 2^
       simpa using congrArg (fun k => (σ ^ k) (e x).1)
         (drop _ _ ((b (e x).1).trans g))
     intro x y g a z
-    rw [endpt x g,endpt y (by rwa [← z]),← z]
-    exact w _ g _ _ a
+    rw [endpt x g,endpt y (by rwa [← z]),← z]; exact w _ g _ _ a
 
 end OAI.NumberTheory.RankCircuits.Butterfly.Sorter

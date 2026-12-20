@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Tactic.LinearCombination
@@ -64,9 +65,8 @@ lemma beam_dist (a b c d : ℝ) :
   rfl
 
 lemma beam_speed (a b c d : ℝ) :
-    dist (beam o M a b) (beam o M c d) ≤ C * (|a-c| + |b-d|) := by
-  rw [h.beam_dist]
-  exact h.beam_speed0 ..
+    dist (beam o M a b) (beam o M c d) ≤ C * (|a-c| + |b-d|) :=
+  (h.beam_dist ..).trans_le (h.beam_speed0 ..)
 
 /-- Evaluate given any scalar-coordinate solution of the recurrence. -/
 lemma solve (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
@@ -89,11 +89,8 @@ lemma solve (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
   induction j using Int.induction_on with
   | zero =>
     norm_num
-    constructor
-    · intro x
-      rw [h0.1, h0.2, zero_mul, one_mul, h.beam_zero]
-    · intro x
-      rw [h1.1, h1.2, zero_mul, one_mul, h.zero_beam]
+    exact ⟨fun x => by rw [h0.1, h0.2, zero_mul, one_mul, h.beam_zero],
+      fun x => by rw [h1.1, h1.2, zero_mul, one_mul, h.zero_beam]⟩
   | succ n ih =>
     have hns : (n : ℤ) ∈ s := by rcases hs with rfl|rfl <;> simp
     obtain ⟨hp, hp'⟩ := ih hns
@@ -105,16 +102,12 @@ lemma solve (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
     rw [red hp', ← hM n hns, hp]
   | pred n ih =>
     have hns : -(n:ℤ) ∈ s := by
-      rcases hs with rfl|rfl
-      · simp only [Set.mem_Ici] at hj ⊢
-        omega
-      · trivial
+      rcases hs with rfl|rfl <;> [(simp only [Set.mem_Ici] at hj ⊢; omega); trivial]
     obtain ⟨hp,hp'⟩ := ih hns
     have hbase : -(n:ℤ) - 1 + 1 = -n := by ring
     rw [← hbase] at hp hp'
     rw [add_assoc, one_add_one_eq_two] at hp'
-    refine ⟨?_, hp⟩
-    intro x
+    refine ⟨fun x => ?_, hp⟩
     rw [hM _ hj, hp', red hp]
 
 omit h in
@@ -129,16 +122,14 @@ private lemma solve_deg (hθ : sin θ = 0)
   refine h.solve s hs hM (fun j => (1-(j:ℝ)) * cos (j*θ)) (fun j => j * cos θ * cos (j*θ))
     (by simp) ?_ ?_ ?_ j hj x
   · simpa [← sq] using deg_sq hθ
-  · intro k
+  all_goals
+    intro k
     push_cast
     rw [show (↑k + 2) * θ = (k*θ + θ) + θ by ring, show (↑k + 1) * θ = k*θ + θ by ring]
     simp only [cos_add, hθ]
-    linear_combination ((k:ℝ)-1) * cos (k*θ) * deg_sq hθ
-  · intro k
-    push_cast
-    rw [show (↑k + 2) * θ = (k*θ + θ) + θ by ring, show (↑k + 1) * θ = k*θ + θ by ring]
-    simp only [cos_add, hθ]
-    linear_combination -(k:ℝ) * cos θ * cos (k*θ) * deg_sq hθ
+    first
+    | linear_combination ((k:ℝ)-1) * cos (k*θ) * deg_sq hθ
+    | linear_combination -(k:ℝ) * cos θ * cos (k*θ) * deg_sq hθ
 
 private lemma beam_skew (hθ : sin θ = 0) (t : ℝ) : beam o M (-t) (t*cos θ) = o := by
   by_contra hne

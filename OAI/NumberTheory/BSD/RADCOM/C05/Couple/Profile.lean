@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.SpecificLimits.Basic
 
@@ -85,9 +86,7 @@ private theorem max_gap (hh : Profile h) (M : ℝ) (hM : ∀ t : ℚ, 0 < t → 
   obtain ⟨d, hd0, hd⟩ := exists_rat_btwn (div_pos ht' (by norm_num : (0:ℝ) < 40))
   have hd' : 0 < d := by exact_mod_cast hd0
   have hdle : 40*d < t := by
-    have hh' := hh.height_le ht
-    have : 40*(d:ℝ) < t := by linarith only [hd, hh']
-    exact_mod_cast this
+    exact_mod_cast (by linarith only [hd, hh.height_le ht] : 40*(d:ℝ) < t)
   have hu : 0 < t - 40*d := sub_pos.mpr hdle
   have hu' : 0 < height h (t - 40*d) := by
     have hm := hh.gap_mono hu (sub_le_self t (by positivity))
@@ -106,11 +105,10 @@ private theorem max_gap (hh : Profile h) (M : ℝ) (hM : ∀ t : ℚ, 0 < t → 
     have e₁ : x (n+2) - d = x (n+1) := by dsimp [x]; push_cast; ring
     have e₂ : x (n+2) - 2*d = x n := by dsimp [x]; push_cast; ring
     rw [e₁, e₂] at b
+    have c : ((x (n+2) : ℚ) : ℝ) - 2 * (x (n+1) : ℚ) + (x n : ℚ) = 0 := by
+      dsimp [x]; push_cast; ring
     unfold gap
-    replace e₁ := congrArg (fun q : ℚ => (q:ℝ)) e₁
-    replace e₂ := congrArg (fun q : ℚ => (q:ℝ)) e₂
-    push_cast at e₁ e₂
-    linarith only [b, e₁, e₂]
+    linarith only [b, c]
   obtain ⟨n, hn⟩ := exists_nat_gt ((q-t)/d)
   have hqx : q ≤ x n := sub_le_iff_le_add'.mp ((div_lt_iff₀ hd').mp hn).le
   simpa [x] using (hh.gap_mono hq hqx).trans (ha (Nat.zero_le n))

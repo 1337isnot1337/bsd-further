@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -31,18 +32,14 @@ private lemma integral_mesh (x : ℕ → ℝ) {v : ℝ} (hv : 0 < v) (a : ℝ) (
       refine congrArg x (Nat.floor_eq_on_Ico m _ ⟨?_,?_⟩)
       · rwa [← div_le_iff₀ hv, le_sub_iff_add_le']
       · rw [← lt_div_iff₀ hv, sub_lt_iff_lt_add']; simpa [t] using hi
-    have h₁ : a ≤ s := le_add_of_nonneg_right (by positivity)
     have h₂ : s ≤ t := add_le_add le_rfl (div_le_div_of_nonneg_right (by simp) hv.le)
     have h : IntegrableOn g (Ico s t) :=
       (integrableOn_const measure_Ico_lt_top.ne).congr_fun eq.symm measurableSet_Ico
-    rw [← Ico_union_Ico_eq_Ico h₁ h₂]
+    rw [← Ico_union_Ico_eq_Ico (le_add_of_nonneg_right (by positivity)) h₂]
     refine ⟨ih.1.union h,?_⟩
-    have hd : Disjoint (Ico a s) (Ico s t) :=
-      Set.disjoint_left.mpr fun _ h k ↦ h.2.not_ge k.1
-    rw [setIntegral_union hd measurableSet_Ico ih.1 h, ih.2,
-      setIntegral_congr_fun measurableSet_Ico eq, setIntegral_const,
-      Real.volume_real_Ico, max_eq_left (sub_nonneg.mpr h₂), smul_eq_mul,
-      Finset.sum_range_succ]
+    rw [setIntegral_union (Set.disjoint_left.mpr fun _ h k ↦ h.2.not_ge k.1) measurableSet_Ico
+      ih.1 h, ih.2, setIntegral_congr_fun measurableSet_Ico eq, setIntegral_const,
+      Real.volume_real_Ico, max_eq_left (sub_nonneg.mpr h₂), smul_eq_mul, Finset.sum_range_succ]
     simp only [s,t, Nat.cast_add, Nat.cast_one]
     ring
 

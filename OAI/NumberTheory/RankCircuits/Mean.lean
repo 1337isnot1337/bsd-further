@@ -32,9 +32,8 @@ variable {f g : I → ℝ}
 
 lemma const (c : ℝ) : Bounded (fun _ : I => c) := ⟨_, fun _ => le_rfl⟩
 
-lemma comp (h : Bounded f) (m : J → I) : Bounded (fun j => f (m j)) := by
-  obtain ⟨C,h⟩ := h
-  exact ⟨C, fun j => h _⟩
+lemma comp (h : Bounded f) (m : J → I) : Bounded (fun j => f (m j)) :=
+  h.imp fun _ h _ => h _
 
 lemma add (hf : Bounded f) (hg : Bounded g) : Bounded (fun i => f i + g i) := by
   obtain ⟨C,hf⟩ := hf
@@ -93,10 +92,9 @@ attribute [simp] const add const_mul
 variable {I J : Type*} (E : Mean I)
 
 include E in
-lemma nonempty : Nonempty I := by
-  by_contra h
-  have : IsEmpty I := not_nonempty_iff.mp h
-  exact zero_ne_one ((E.const 0).symm.trans ((congrArg E.avg (Subsingleton.elim ..)).trans (E.const 1)))
+lemma nonempty : Nonempty I :=
+  (isEmpty_or_nonempty I).resolve_left fun _ =>
+    zero_ne_one ((E.const 0).symm.trans ((congrArg E.avg (Subsingleton.elim ..)).trans (E.const 1)))
 
 @[simp] lemma neg (f : I → ℝ) : E.avg (fun i => -f i) = -E.avg f := by
   simpa using E.const_mul (-1) f
@@ -142,11 +140,8 @@ theorem exists_by_tests (Test : (I → ℝ) → Prop)
     (hadd : ∀ f g, Test f → Test g → Test (f + g))
     (hsup : ∀ f, Test f → ∀ b : ℝ, (∀ i, f i ≤ b) → 0 ≤ b) :
     ∃ E : Mean I, ∀ f, Test f → Bounded f → 0 ≤ E.avg f := by
-  obtain ⟨i⟩ : Nonempty I := by
-    by_contra h
-    have : IsEmpty I := not_nonempty_iff.mp h
-    exact (neg_lt_zero.mpr zero_lt_one).not_ge (hsup 0 h0 (-1) (fun i => isEmptyElim i))
-
+  obtain ⟨i⟩ : Nonempty I := (isEmpty_or_nonempty I).resolve_left fun _ => by
+    linarith only [hsup 0 h0 (-1) fun i => isEmptyElim i]
   let B : Submodule ℝ (I → ℝ) := {
     carrier := {f | Bounded f}
     zero_mem' := .const 0

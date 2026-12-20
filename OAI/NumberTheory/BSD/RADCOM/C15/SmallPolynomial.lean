@@ -39,8 +39,7 @@ private lemma mass {P : Nat.Primes → Prop} (hP : ∀ᶠ q in cofinite, P q) (L
     by_contra! bd
     have ht : Summable fun q => if P q then w q else 0 := by
       refine summable_of_sum_le (c := (L:ℝ) ^ 2) ?_ (fun S => by simpa only [sum_filter] using bd S)
-      intro q
-      exact ite_nonneg (div_nonneg (Real.log_natCast_nonneg _) (by positivity)) le_rfl
+      exact fun q => ite_nonneg (div_nonneg (Real.log_natCast_nonneg _) (by positivity)) le_rfl
     have hw : Summable w := ht.congr_cofinite (hP.mono fun _ h => ite_eq_left h)
     apply Nat.Primes.not_summable_one_div
     refine (hw.div_const (Real.log 2)).of_nonneg_of_le (fun q => by positivity) (fun q => ?_)
@@ -67,8 +66,7 @@ private lemma homogenize_pow (g : ℤ[X]) (d : ℕ) (hd : g.natDegree ≤ d) (r 
   | zero => simp
   | succ r ih =>
     rw [pow_succ, Nat.mul_succ, homogenize_mul, ih, pow_succ]
-    · rw [natDegree_pow, Nat.mul_comm d]
-      exact Nat.mul_le_mul_left _ hd
+    · exact (natDegree_pow_le.trans (Nat.mul_le_mul_left _ hd)).trans_eq (Nat.mul_comm _ _)
     · exact hd
 
 private lemma congruence_of_transcript_eq {q r h : ℕ} (hq : 1 < q)
@@ -84,9 +82,8 @@ private lemma congruence_of_transcript_eq {q r h : ℕ} (hq : 1 < q)
   have hm : M.Monic := (monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hq)).pow _
   have hd : P.natDegree ≤ q :=
     (natDegree_sub_le ..).trans (by simpa using hq.le)
-  have hdm : M.natDegree ≤ q*r := by
-    rw [show M = P ^ r from rfl, natDegree_pow, Nat.mul_comm q]
-    exact Nat.mul_le_mul_left _ hd
+  have hdm : M.natDegree ≤ q*r :=
+    (natDegree_pow_le.trans (Nat.mul_le_mul_left _ hd)).trans_eq (Nat.mul_comm _ _)
   have hrm : (C (((q^r : ℕ) : ℤ))) ∣ (f %ₘ M) := by
     rw [C_dvd_iff_dvd_coeff]
     intro i
@@ -209,9 +206,9 @@ public theorem exists_many {P : Nat.Primes → Prop} (hP : ∀ᶠ q in cofinite,
       (L:ℝ) ^ 2 ≤ ∑ q ∈ S, Real.log q.val / q.val ∧
       ∃ h f, SmallPolynomial S L h f := by
   obtain ⟨S,hS,hlo,hhi⟩ := mass hP L
-  refine ⟨S, hS, hlo, ∏ q ∈ S, q.val * L, build ?_ hL ?_ hhi⟩
-  · exact prod_pos fun q _ => Nat.mul_pos q.property.pos (by omega)
-  · exact fun q hq => dvd_prod_of_mem _ hq
+  exact ⟨S, hS, hlo, ∏ q ∈ S, q.val * L,
+    build (prod_pos fun q _ => Nat.mul_pos q.property.pos (by omega)) hL
+      (fun q hq => dvd_prod_of_mem _ hq) hhi⟩
 
 end SmallPolynomial
 

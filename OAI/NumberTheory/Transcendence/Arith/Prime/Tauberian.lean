@@ -58,7 +58,6 @@ theorem kernel : Nonempty Pair := by
   let K (t) := ‖(𝓕 h) t‖ ^ 2
   have nn t : 0 ≤ K t := sq_nonneg _
   have hi : Integrable K := ((𝓕 h).memLp _ volume).integrable_norm_pow (by norm_num)
-
   refine ⟨K, convolution (⇑h) j (ContinuousLinearMap.mul ℂ ℂ) volume, nn, hi, ?_,
     jp.continuous_convolution_right _ h.integrable.locallyIntegrable jc,
     hp.convolution _ jp, ?_⟩
@@ -178,7 +177,6 @@ theorem limit {c : ℝ} (hc : c ≠ 0) (x : ℝ) :
         unfold damp
         fun_prop
       simpa [ContinuousWithinAt, damp] using this
-
   have hr : ContinuousOn
       (fun ε => 𝓕 (fun y => p.g y * ((|c⁻¹|:ℝ) • L (z ε c y))) (-(x/c))) (Set.Ici 0) := by
     simp_rw [Real.fourier_real_eq_integral_exp_smul]
@@ -240,7 +238,6 @@ theorem visits {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) (s : ℝ) (hs : |s| =
       (Eventually.of_forall hm)
       (Eventually.of_forall fun c => Eventually.of_forall (hb c))
       (p.int.mul_const _)
-
     filter_upwards with t
     have hw : Tendsto (fun c => |c*t|) (𝓝[>] (0:ℝ)) (𝓝 0) := by
       have tt : Tendsto id (𝓝[>] (0:ℝ)) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
@@ -323,18 +320,14 @@ theorem val_primes (n : ℕ) :
     (primes n).map (Function.Embedding.subtype _) = n.primesLE := by
   ext p
   erw [Nat.mem_primesLE, Finset.mem_map]
-  constructor
-  · rintro ⟨q,hq,rfl⟩
-    exact ⟨mem_primes.mp hq, q.prop⟩
-  · rintro ⟨hp,hp'⟩
-    exact ⟨⟨p,hp'⟩,mem_primes.mpr hp,rfl⟩
+  exact ⟨fun ⟨q, hq, e⟩ => e ▸ ⟨mem_primes.mp hq, q.prop⟩,
+    fun ⟨hp, hp'⟩ => ⟨⟨p, hp'⟩, mem_primes.mpr hp, rfl⟩⟩
 
 theorem cheb_eq (x : ℝ) : Chebyshev.theta x = ∑ p ∈ primes ⌊x⌋₊, log p.val := by
   erw [Chebyshev.theta_eq_sum_primesLE, ← val_primes, Finset.sum_map]
   rfl
 
-theorem log_nn (p : Nat.Primes) : 0 ≤ log p.val := Real.log_nonneg (by
-  exact_mod_cast p.prop.pos)
+theorem log_nn (p : Nat.Primes) : 0 ≤ log p.val := Real.log_nonneg (mod_cast p.prop.one_lt.le)
 
 def theta (m : Nat.Primes → ℝ) (x : ℝ) : ℝ :=
   ∑ p ∈ primes ⌊x⌋₊, m p * log p.val
@@ -352,9 +345,8 @@ theorem summand_nn (p) : 0 ≤ m p * log p.val := mul_nonneg (w.nn p) (log_nn p)
 
 theorem theta_nn (x) : 0 ≤ theta m x := Finset.sum_nonneg fun _ _ => w.summand_nn _
 
-theorem theta_mono : Monotone (theta m) := by
-  intro x y hxy
-  exact Finset.sum_le_sum_of_subset_of_nonneg
+theorem theta_mono : Monotone (theta m) := fun _ _ hxy =>
+  Finset.sum_le_sum_of_subset_of_nonneg
     (fun _ hp => mem_primes.mpr ((mem_primes.mp hp).trans (Nat.floor_mono hxy)))
     (fun _ _ _ => w.summand_nn _)
 

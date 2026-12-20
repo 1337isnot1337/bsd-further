@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Group.Subgroup.Map
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -67,7 +68,6 @@ structure Cut (C : Sheet) where
   sg : AddSubgroup C.El
   adm : C.adm sg
 
-
 class HasPlus (α : Type 1) where
   plus : α → α → α
 
@@ -78,9 +78,7 @@ instance : HasPlus C.Ob := ⟨Ob.plus⟩
 def Ob.full (X : C.Ob) : C.Cut := ⟨_, C.adm_fiber X⟩
 
 theorem Cut.sg_injective : Function.Injective (sg : C.Cut → _) := by
-  rintro ⟨_, _⟩ ⟨_, _⟩ h
-  cases h
-  rfl
+  rintro ⟨_, _⟩ ⟨_, _⟩ rfl; rfl
 
 instance : Membership C.El C.Cut := ⟨fun U x => x ∈ U.sg⟩
 

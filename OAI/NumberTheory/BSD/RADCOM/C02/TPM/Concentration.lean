@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -58,8 +59,7 @@ lemma max_packed (hε : 0 < ε) :
   let f i := (r i).toContinuousLinearMap
   have h (i : I) : ∃ x : N, dist (f i) x.val ≤ ε / 2 := by
     have m : f i ∈ Metric.closedBall 0 1 := by
-      rw [Metric.mem_closedBall, dist_zero_right]
-      exact (r i).norm_toContinuousLinearMap_le
+      simpa using (r i).norm_toContinuousLinearMap_le
     obtain ⟨x,hx,d⟩ := Set.mem_iUnion₂.mp (cov m)
     exact ⟨⟨x,hx⟩, (Metric.mem_ball.mp d).le⟩
   choose g hg using h
@@ -165,8 +165,7 @@ lemma var_power (hL : 0 ≤ L) (g : (Fin m → I) → ℝ)
     simp
   | succ m ih =>
     let a i := 𝔼 x, g (cons i x)
-    have ha : ∀ i j, a i - a j ≤ L := by
-      intro i j
+    have ha (i j) : a i - a j ≤ L := by
       rw [show a i - a j = _ from (expect_sub_distrib ..).symm]
       refine expect_le univ_nonempty fun x _ => (h ..).trans ?_
       rw [mismatch_cons, mismatch_self, add_zero]
@@ -303,8 +302,7 @@ lemma frame_mismatch (a b) (x) :
 include M hn hm in
 lemma lot [FiniteDimensional ℝ E] {ε : ℝ} (h : 9 / n ≤ ε) : Nonempty (FrameLot E ε) := by
   let r := M.frame hn hm
-  refine ⟨{ F := _, J := _, frame := r, estimate := ?_ }⟩
-  intro f g C hC hg
+  refine ⟨{ F := _, J := _, frame := r, estimate := fun f g C hC hg => ?_ }⟩
   obtain ⟨e, he⟩ := M.frame_near hn hm f
   obtain ⟨c, hc⟩ := center_power hn hm (C := 2 * C) (by positivity) (g ∘ r)
     (fun a b => (hg _ _ _ (by positivity) (M.frame_mismatch hn hm a b)).trans_eq (by ring))

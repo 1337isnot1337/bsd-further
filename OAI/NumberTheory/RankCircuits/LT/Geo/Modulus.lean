@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -61,9 +62,8 @@ private theorem ball_count :
     nth_rw 1 [← sub_add_cancel x i]
     refine (Padic.nonarchimedean ..).trans (max_le ((hh _).mpr h).le ?_)
     simpa using (show ‖(((i : ℤ_[p]) : ℚ_[p]))‖ ≤ 1 from (i : ℤ_[p]).2)
-  have dj : Pairwise (Function.onFun Disjoint (fun i : Fin p => S i)) := by
-    intro i j h
-    exact disjoint_left.mpr fun {x} hi hj =>
+  have dj : Pairwise (Function.onFun Disjoint (fun i : Fin p => S i)) := fun i j h =>
+    disjoint_left.mpr fun {x} hi hj =>
       h (Fin.ext ((hex x (sub hi)).unique ⟨i.2, hi⟩ ⟨j.2, hj⟩))
   have union : closedBall 0 1 = ⋃ i : Fin p, S i := by
     ext x
@@ -135,12 +135,9 @@ private theorem smul_map_diagonal_volume_pi [DecidableEq ι] {D : ι → ℚ_[p]
     ext f
     simp only [LinearMap.coe_proj, smul_eq_mul, LinearMap.smul_apply, mem_univ_pi,
       mem_preimage, LinearMap.pi_apply, diagonal_toLin']
-  have B : ∀ i, ENNReal.ofReal (norm (D i)) * volume ((D i * ·) ⁻¹' s i) = volume (s i) := by
-    intro i
-    have A : D i ≠ 0 := by
-      simp only [det_diagonal, Ne] at h
-      exact Finset.prod_ne_zero_iff.1 h i (Finset.mem_univ i)
-    exact scale_base _ _ A _
+  have B : ∀ i, ENNReal.ofReal (norm (D i)) * volume ((D i * ·) ⁻¹' s i) = volume (s i) :=
+    fun i => scale_base _ _
+      (Finset.prod_ne_zero_iff.1 (by rwa [det_diagonal] at h) i (Finset.mem_univ i)) _
   rw [this, volume_pi_pi, norm_prod,
     ENNReal.ofReal_prod_of_nonneg fun i _ => norm_nonneg (D i), ← Finset.prod_mul_distrib]
   simp only [B]
@@ -152,8 +149,7 @@ private theorem volume_preserving_transvectionStruct [DecidableEq ι] (t : Trans
     translation, and therefore preserves additive Haar. -/
   have ht : Measurable (toLin' t.toMatrix) :=
     (toLin' t.toMatrix).continuous_of_finiteDimensional.measurable
-  refine ⟨ht, ?_⟩
-  refine (pi_eq fun s hs ↦ ?_).symm
+  refine ⟨ht, (pi_eq fun s hs ↦ ?_).symm⟩
   have h2s : MeasurableSet (univ.pi s) := .pi countable_univ fun i _ ↦ hs i
   simp_rw [← pi_pi, ← lintegral_indicator_one h2s]
   rw [lintegral_map (measurable_one.indicator h2s) ht, volume_pi]
@@ -214,9 +210,8 @@ instance (p : ℕ) [Fact p.Prime] : JacGround ℚ_[p] where
   let : MeasureSpace ℚ_[p] := ⟨ν⟩
   have : IsAddHaarMeasure (volume : Measure ℚ_[p]) := inferInstanceAs (IsAddHaarMeasure ν)
   let ι := Fin (finrank ℚ_[p] E)
-  have : FiniteDimensional ℚ_[p] (ι → ℚ_[p]) := by infer_instance
-  have : finrank ℚ_[p] E = finrank ℚ_[p] (ι → ℚ_[p]) := by simp [ι]
-  have e : E ≃ₗ[ℚ_[p]] ι → ℚ_[p] := LinearEquiv.ofFinrankEq E (ι → ℚ_[p]) this
+  have e : E ≃ₗ[ℚ_[p]] ι → ℚ_[p] :=
+    LinearEquiv.ofFinrankEq E (ι → ℚ_[p]) (by simp [ι])
   obtain ⟨g, hg⟩ : ∃ g, g = (e : E →ₗ[ℚ_[p]] ι → ℚ_[p]).comp (f.comp (e.symm : (ι → ℚ_[p]) →ₗ[ℚ_[p]] E)) := ⟨_, rfl⟩
   have gdet : LinearMap.det g = LinearMap.det f := by rw [hg]; exact LinearMap.det_conj f e
   rw [← gdet] at hf ⊢
@@ -230,8 +225,7 @@ instance (p : ℕ) [Fact p.Prime] : JacGround ℚ_[p] where
   have Cesymm : Continuous e.symm := (e.symm : (ι → ℚ_[p]) →ₗ[ℚ_[p]] E).continuous_of_finiteDimensional
   rw [← map_map Cesymm.measurable (Cg.comp Ce).measurable, ← map_map Cg.measurable Ce.measurable]
   have : IsAddHaarMeasure (map e μ) := (e : E ≃+ (ι → ℚ_[p])).isAddHaarMeasure_map μ Ce Cesymm
-  have ecomp : e.symm ∘ e = id := by
-    ext x; simp only [id, Function.comp_apply, LinearEquiv.symm_apply_apply]
+  have ecomp : e.symm ∘ e = id := funext e.symm_apply_apply
   rw [map_linearMap_addHaar_pi_eq_smul_addHaar hf (map e μ), Measure.map_smul,
     map_map Cesymm.measurable Ce.measurable, ecomp, Measure.map_id]
   exact Cesymm.measurable.aemeasurable

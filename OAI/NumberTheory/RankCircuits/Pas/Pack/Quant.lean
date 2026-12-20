@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import Mathlib.Algebra.Order.BigOperators.Expect
@@ -58,10 +59,8 @@ private lemma row_next {n : ℕ} [NeZero n] (e : A ≃ Fin n) (f : A → I) (k :
   rw [row, pow_succ, Nat.mod_mul]
   rw [show (e a).val / 2^k % 2 = b a from rfl]
   have hb : b a = 0 ∨ b a = 1 := by unfold b; omega
-  rcases hb with h | h
-  · simp [splice, row, h]
-  · simp [splice, row, h]
-    rw [← add_assoc, add_right_comm i]
+  rcases hb with h | h <;> simp [splice, row, h]
+  rw [← add_assoc, add_right_comm i]
 
 public theorem pack_support [Fintype A] [Nonempty A] (f : A → I) :
     ∃ S : Finset (A → I),
@@ -85,7 +84,6 @@ public theorem pack_support [Fintype A] [Nonempty A] (f : A → I) :
   have R {j} (l : j ≤ k) (i) : row e f j i ∈ S :=
     Finset.mem_insert_of_mem (Finset.mem_union_left _ (Finset.mem_image.mpr
       ⟨(j,i), by simp [J,Nat.lt_succ_of_le l], rfl⟩))
-
   have H {j} (l : j ≤ k) (i) : h j i ∈ S :=
     Finset.mem_insert_of_mem (Finset.mem_union_right _ (Finset.mem_image.mpr
       ⟨(j,i), by simp [J,Nat.lt_succ_of_le l], rfl⟩))

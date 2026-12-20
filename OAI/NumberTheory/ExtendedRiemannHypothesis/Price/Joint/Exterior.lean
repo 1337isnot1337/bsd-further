@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Matrix.Basic
@@ -47,13 +48,8 @@ theorem sign_cancel {i j : Fin Q} {S : Finset (Fin Q)} (hij : i ≠ j)
   have he := sign_insert K j i (S.erase j) (Finset.notMem_erase j S)
   rw [Finset.insert_erase hj] at he
   rw [sign_insert K i j S hi]
-  rcases lt_or_gt_of_ne hij with h | h
-  · simp only [h, not_lt_of_gt h, ite_true, ite_false] at he ⊢
-    rw [he]
-    ring
-  · simp only [h, not_lt_of_gt h, ite_true, ite_false] at he ⊢
-    rw [he]
-    ring
+  rcases lt_or_gt_of_ne hij with h | h <;>
+    simp only [h, not_lt_of_gt h, ite_true, ite_false] at he ⊢ <;> rw [he] <;> ring
 end Signs
 
 open scoped BigOperators
@@ -115,11 +111,8 @@ theorem anticommutator (i j : Fin Q) :
   rw [Matrix.add_apply, contract_create_entry, create_contract_entry]
   by_cases hij : i = j
   · subst j
-    by_cases hi : i ∈ S.val
-    · simp [hi, Finset.insert_erase hi, Matrix.one_apply,
-        Subtype.ext_iff]
-    · simp [hi, Finset.erase_insert hi, Matrix.one_apply,
-        Subtype.ext_iff]
+    by_cases hi : i ∈ S.val <;>
+      simp [hi, Matrix.one_apply, Subtype.ext_iff]
   · have hji := Ne.symm hij
     by_cases hi : i ∈ S.val <;> by_cases hj : j ∈ S.val
     all_goals simp [hij, hji, hi, hj, Finset.erase_insert_of_ne hij]
@@ -164,10 +157,7 @@ lemma exists_level (Q : ℕ) (hq : 0 < Q) {d c : ℝ}
   have u := hm (b+2) (by rw [Finset.mem_range]; omega)
   have l := hm b (by rw [Finset.mem_range]; omega)
   push_cast at u l
-  refine ⟨b, by omega, ?_, ?_⟩
-  · simp only [Nat.card_eq_fintype_card, card_level]
-    linarith only [u]
-  · simp only [Nat.card_eq_fintype_card, card_level]
-    linarith only [l]
+  refine ⟨b, by omega, ?_, ?_⟩ <;>
+    simp only [Nat.card_eq_fintype_card, card_level] <;> linarith only [u, l]
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint

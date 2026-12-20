@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Instances.Complex
@@ -90,12 +91,9 @@ lemma admissible (A : Amp X) : Admissible A := A.2.1
 lemma apply_of_not_continuous (A : Amp X) (hf : ¬Continuous f) : A f = 0 := A.2.2 _ hf
 
 @[ext] lemma ext (h : ∀ f : X → ℂ, Continuous f → A f = B f) : A = B := by
-  apply Subtype.ext
-  funext f
-  change A f = B f
+  refine Subtype.ext (funext fun f => ?_)
   by_cases hf : Continuous f
-  · exact h f hf
-  rw [A.apply_of_not_continuous hf,B.apply_of_not_continuous hf]
+  exacts [h f hf, (A.apply_of_not_continuous hf).trans (B.apply_of_not_continuous hf).symm]
 
 @[simp] lemma zero_apply (f : X → ℂ) : (0 : Amp X) f = 0 := rfl
 @[simp] lemma add_apply (A B : Amp X) (f : X → ℂ) : (A+B) f = A f+B f := rfl
@@ -171,10 +169,7 @@ lemma Bound.neg (h : A.Bound C s) : (-A).Bound C s := by simpa using h.smul (-1)
 lemma Bound.sub (h : A.Bound C s) (h' : B.Bound C' s) : (A-B).Bound (C+C') s := by
   simpa only [sub_eq_add_neg] using h.add h'.neg
 
-lemma bound_zero (s : Set X) : (0 : Amp X).Bound 0 s := by
-  constructor
-  · exact le_rfl
-  simp
+lemma bound_zero (s : Set X) : (0 : Amp X).Bound 0 s := ⟨le_rfl, by simp⟩
 
 lemma Bound.dist (h : A.Bound C s) (hf : Continuous f) (hg : Continuous g)
     {r : ℝ} (hr : 0 ≤ r) (hfg : ∀ x ∈ s, dist (f x) (g x) ≤ r) :
@@ -231,22 +226,17 @@ def build (T : (X → ℂ) → ℂ) (h : Admissible T) : Amp X := by
     rw [ite_eq_left hf]; exact H.le hf hr he
 
 lemma build_apply (h : Admissible T) (hf : Continuous f) : build T h f = T f := by
-  classical
-  exact ite_eq_left hf
+  classical exact ite_eq_left hf
 
 def point (x : X) : Amp X :=
-  build (fun f => f x) (by
-    refine ⟨?_, ?_, 1, {x}, isCompact_singleton, zero_le_one, ?_⟩
-    · intros; rfl
-    · intros; rfl
-    intro f _ _ _ b; simpa using b x rfl)
+  build (fun f => f x) ⟨by intros; rfl, by intros; rfl, 1, {x}, isCompact_singleton, zero_le_one,
+    fun _ _ _ b => by simpa using b x rfl⟩
 
 lemma point_apply (x : X) (hf : Continuous f) : point x f = f x := by
   rw [point,build_apply _ hf]
 
-lemma bound_point (x : X) : (point x).Bound 1 {x} := by
-  refine ⟨zero_le_one,?_⟩
-  intro f hf _ _ b; rw [point_apply _ hf, one_mul]; exact b x rfl
+lemma bound_point (x : X) : (point x).Bound 1 {x} :=
+  ⟨zero_le_one, fun hf _ _ b => by rw [point_apply _ hf, one_mul]; exact b x rfl⟩
 
 lemma within_point (x : X) : (point x).Within {x} := (bound_point x).within
 

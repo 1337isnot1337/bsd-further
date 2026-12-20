@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
@@ -50,8 +51,7 @@ private lemma Blocked.mul (a : Blocked p A) (b : Blocked p B) :
     Blocked p (A * B) := by
   intro i j hij
   rw [mul_apply]
-  apply Finset.sum_eq_zero
-  intro k _
+  refine Finset.sum_eq_zero fun k _ => ?_
   by_cases e : p i = p k
   · rw [b k j (e ▸ hij), mul_zero]
   · rw [a i k e, zero_mul]
@@ -109,10 +109,9 @@ private lemma gram_diag (A : Matrix I I ℂ) (j) :
 public lemma entry_le_one (h : Aᴴ * A = 1) (i j : I) : ‖A i j‖ ≤ 1 := by
   have h' := (gram_diag A j).symm
   rw [h, one_apply_eq, ← Complex.ofReal_one, Complex.ofReal_inj] at h'
-  have : ‖A i j‖ ^ 2 ≤ 1 := by
-    rw [← h']
-    exact Finset.single_le_sum (f := fun k => ‖A k j‖ ^ 2) (fun k _ => sq_nonneg _) (Finset.mem_univ i)
-  exact le_of_sq_le_sq (by rwa [one_pow]) zero_le_one
+  refine (sq_le_one_iff₀ (norm_nonneg _)).1 ?_
+  rw [← h']
+  exact Finset.single_le_sum (f := fun k => ‖A k j‖ ^ 2) (fun k _ => sq_nonneg _) (Finset.mem_univ i)
 
 public lemma mul_bound {I J K : Type} [Fintype J]
     {A : Matrix I J ℂ} {B : Matrix J K ℂ} {a b : ℝ}
@@ -133,8 +132,7 @@ private lemma polar (K : Matrix I I ℂ) (skew : Kᴴ = -K)
   have b : Blocked p (Kᴴ * K) := by
     intro i j hij
     rw [mul_apply]
-    apply Finset.sum_eq_zero
-    intro k _
+    refine Finset.sum_eq_zero fun k _ => ?_
     by_cases e : p k = p i
     · rw [conjTranspose_apply, off k i e, star_zero, zero_mul]
     have bb : ∀ x y z : Bool, x ≠ y → z ≠ x → z = y := by decide
@@ -153,9 +151,7 @@ private lemma polar (K : Matrix I I ℂ) (skew : Kᴴ = -K)
   have sn i : (s i : ℂ) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le (hs i)).ne'
   let D := diagonal (fun i => (s i : ℂ)⁻¹)
   refine ⟨W * D, V, s, ?_, v, w, hs, ?_⟩
-  · have hd : Dᴴ = D := by
-      ext i j : 2
-      by_cases h : i = j <;> simp [D, h, Ne.symm]
+  · have hd : Dᴴ = D := by simp [D, diagonal_conjTranspose, Pi.star_def]
     rw [conjTranspose_mul, hd, ← Matrix.mul_assoc, Matrix.mul_assoc D Wᴴ W, weq]
     ext i j : 2
     rw [mul_diagonal, diagonal_mul, Matrix.add_apply]
@@ -180,16 +176,12 @@ private lemma Cut.facts {C : Matrix I I ℂ} (m : Cut p C) :
   let D : Matrix I I ℂ := diagonal fun i => if p i then 1 else 0
   have a : C * D = C := by
     ext i j : 2
-    rw [mul_diagonal]
-    by_cases h : C i j = 0
-    · rw [h, zero_mul]
-    rw [ite_eq_left (m i j h).2, mul_one]
+    have := m i j
+    by_cases h : C i j = 0 <;> simp_all [mul_diagonal, D]
   have b : D * C = 0 := by
     ext i j : 2
-    rw [diagonal_mul, Matrix.zero_apply]
-    by_cases h : C i j = 0
-    · rw [h, mul_zero]
-    simp [(m i j h).1]
+    have := m i j
+    by_cases h : C i j = 0 <;> simp_all [diagonal_mul, D]
   constructor
   · nth_rw 1 [← a]
     rw [Matrix.mul_assoc, b, mul_zero]
@@ -208,15 +200,12 @@ private lemma tails (u : Uᴴ * U = 1) (v : Vᴴ * V = 1) (w : Blocked p V)
   let L := Uᴴ * ((1 + C) * V)
   have low (i j) (hj : p j = false) : (C * V) i j = 0 := by
     rw [mul_apply]
-    apply Finset.sum_eq_zero
-    intro k _
+    refine Finset.sum_eq_zero fun k _ => ?_
     by_cases e : C i k = 0
     · rw [e, zero_mul]
     rw [w k j (by simp [(m i k e).2, hj]), mul_zero]
   have lo : D * L = 1 + (C * V)ᴴ * ((1 + C) * V) := by
-    have hD : Dᴴ = D := by
-      ext i j : 2
-      by_cases e : i = j <;> simp [D, e, Ne.symm]
+    have hD : Dᴴ = D := by simp [D, diagonal_conjTranspose, Pi.star_def]
     have : (1 + (C - Cᴴ))ᴴ * (1 + C) = 1 + Cᴴ * (1 + C) := by
       rw [conjTranspose_add, conjTranspose_one, conjTranspose_sub, conjTranspose_conjTranspose,
         add_mul, one_mul, sub_mul, mul_add C, mul_one, m.facts.1]
@@ -233,12 +222,10 @@ private lemma tails (u : Uᴴ * U = 1) (v : Vᴴ * V = 1) (w : Blocked p V)
       rw [← mul_sub, ← sub_mul, add_sub_assoc, ← eqn, ← Matrix.mul_assoc, u, one_mul]
     suffices t : (Uᴴ * (Cᴴ * V)) i j = 0 by rw [← this, Matrix.sub_apply, t, sub_zero]
     rw [mul_apply]
-    apply Finset.sum_eq_zero
-    intro k _
+    refine Finset.sum_eq_zero fun k _ => ?_
     refine mul_eq_zero_of_right _ ?_
     rw [mul_apply]
-    apply Finset.sum_eq_zero
-    intro l _
+    refine Finset.sum_eq_zero fun l _ => ?_
     rw [conjTranspose_apply]
     by_cases e : C l k = 0
     · rw [e, star_zero, zero_mul]
@@ -314,9 +301,8 @@ public theorem exists_nf
   have m : Cut p C := mask
   have skew : (C - Cᴴ)ᴴ = -(C - Cᴴ) := by simp
   have off i j (e : p i = p j) : (C - Cᴴ) i j = 0 := by
-    have o i j (h : p i = p j) : C i j = 0 := by
-      by_contra n
-      simp [(m i j n).1, (m i j n).2] at h
+    have o i j (h : p i = p j) : C i j = 0 :=
+      by_contra fun n => by simp [(m i j n).1, (m i j n).2] at h
     rw [Matrix.sub_apply, o i j e, conjTranspose_apply, o j i e.symm, star_zero, sub_zero]
   obtain ⟨U, V, s, u, v, w, hs, eqn⟩ := polar _ skew off
   have cs := cap u v eqn hM hc
@@ -324,9 +310,7 @@ public theorem exists_nf
   have pos i : 0 < r i := by
     have := zero_lt_one.trans_le (hs i)
     unfold r
-    split
-    · exact this
-    exact inv_pos.mpr this
+    split <;> positivity
   obtain ⟨B, b, hb, e⟩ := tails u v w m hs eqn
   change _ = diagonal (fun i => (r i : ℂ)) * (1 + B) at e
   refine ⟨⟨U, (1 + B) * Vᴴ, V * (1 - B), r, pos, ?_, ?_, ?_, u, ?_, ?_, ?_, ?_⟩⟩
@@ -362,12 +346,10 @@ public theorem exists_nf
       rw [conjTranspose_apply, norm_star]
       exact entry_le_one v _ _
     constructor
-    · refine (mul_bound (a := 1 + 1) ?_ v' i j).trans_eq (by ring)
-      intro i j
+    · refine (mul_bound (a := 1 + 1) (fun i j => ?_) v' i j).trans_eq (by ring)
       rw [Matrix.add_apply]
       exact (norm_add_le _ _).trans (add_le_add (id_bound _ _) (hb _ _))
-    · refine (mul_bound (b := 1 + 1) (entry_le_one v) ?_ i j).trans_eq (by ring)
-      intro i j
+    · refine (mul_bound (b := 1 + 1) (entry_le_one v) (fun i j => ?_) i j).trans_eq (by ring)
       rw [Matrix.sub_apply]
       exact (norm_sub_le _ _).trans (add_le_add (id_bound _ _) (hb _ _))
   · rw [Matrix.mul_assoc, ← Matrix.mul_assoc (diagonal _), ← e,

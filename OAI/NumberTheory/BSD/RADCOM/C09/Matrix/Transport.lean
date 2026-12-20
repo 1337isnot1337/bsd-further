@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Order.Filter.AtTopBot.Archimedean
 public import Mathlib.Analysis.Normed.Field.Basic
@@ -41,8 +42,7 @@ private theorem grid {ε L C U : ℝ} (he : 0 < ε) (hL : 1 < L) (hC : 0 < C) :
         (gt_mem_nhds (by simpa using (show 0 < ε/4 by positivity)))
     exact (Eventually.and (show ∀ᶠ h : ℝ in 𝓝[>] 0, 0 < h from self_mem_nhdsWithin)
       (h1.and h2)).exists
-  refine ⟨h, hh, ?_⟩
-  intro n m F R hm hnm hR hlip hstep
+  refine ⟨h, hh, fun {n m} F R hm hnm hR hlip hstep => ?_⟩
   let s (j i : ℕ) := 1 - j*m + i*h
   have hs {j i} (hj : j ≤ n) (hi : i ≤ N) : s j i ∈ Icc 0 L := by
     constructor
@@ -98,15 +98,13 @@ def g (k s : ℝ) : ℝ := 1 + k * s
 
 def z (k s : ℝ) : ℝ := s / g k s
 
-@[fun_prop] theorem continuous_g (k : ℝ) : Continuous (g k) := by
-  unfold g; fun_prop
+@[fun_prop] theorem continuous_g (k : ℝ) : Continuous (g k) := by unfold g; fun_prop
 
 theorem z_sub {k s t : ℝ} (hs : 0 < g k s) (ht : 0 < g k t) :
     z k t - z k s = (t-s) / (g k s * g k t) := by
   unfold z
   field_simp
-  unfold g
-  ring
+  simp only [g]; ring
 
 private def coeff (a : ℕ) (k s t : ℝ) : ℝ :=
   g k t ^ a / (g k s * g k t)
@@ -160,9 +158,8 @@ private theorem flux_bounds (a : ℕ) (U : ℝ) {k L ε : ℝ}
     (hx.uniformContinuousOn_of_continuous hf) ε he
   obtain ⟨C, hC⟩ := exists_gt (max (max B D) 0)
   rw [max_lt_iff, max_lt_iff] at hC
-  refine ⟨C, δ, hC.2, hδ, fun s hs t ht v hv r hr => ⟨?_, ?_⟩⟩
-  · exact (hB (s,t,v,r) ⟨hs, ht, hv, hr⟩).trans hC.1.1.le
-  intro hst r'
+  refine ⟨C, δ, hC.2, hδ, fun s hs t ht v hv r hr =>
+    ⟨(hB (s,t,v,r) ⟨hs, ht, hv, hr⟩).trans hC.1.1.le, fun hst r' => ?_⟩⟩
   rw [add_comm]
   apply (dist_triangle _ (flux a k s s v r) _).trans
   apply add_le_add
@@ -188,8 +185,8 @@ theorem transport (a : ℕ) (U : ℝ) {k L ε : ℝ} (he : 0 < ε) (hL : 1 < L)
   obtain ⟨h, hh, hgrid⟩ := grid (U := U) he hL hC
   let η := (ε/16)/C
   have hη : 0 < η := by unfold η; positivity
-  refine ⟨h, η, min h δ, hh, hη, by positivity, ?_⟩
-  intro n m V R hm hd hnm hval hsec hleaf
+  refine ⟨h, η, min h δ, hh, hη, by positivity,
+    fun n m V R hm hd hnm hval hsec hleaf => ?_⟩
   let F (j : ℕ) (s : ℝ) := g k s ^ a * V j s
   change dist (F 0 1) _ < _
   rw [← show F n 0 = V n 0 by simp [F, g]]
@@ -238,9 +235,9 @@ theorem exists_interval {k : ℝ} (hk : 0 < 1 + k) :
   obtain ⟨L, hg, hL⟩ := (h.and
     (show ∀ᶠ L in 𝓝[>] (1:ℝ), 1 < L from self_mem_nhdsWithin)).exists
   refine ⟨L, hL, fun s hs => ?_⟩
-  rcases le_total k 0 with h | h
-  · exact hg.trans_le (add_le_add le_rfl (mul_le_mul_of_nonpos_left hs.2 h))
-  exact add_pos_of_pos_of_nonneg one_pos (mul_nonneg h hs.1)
+  exact (le_total k 0).elim
+    (fun h => hg.trans_le (add_le_add le_rfl (mul_le_mul_of_nonpos_left hs.2 h)))
+    fun h => add_pos_of_pos_of_nonneg one_pos (mul_nonneg h hs.1)
 
 theorem z_step {k L h : ℝ} (hg : ∀ s ∈ Icc 0 L, 0 < g k s) (hh : 0 < h) :
     ∃ τ : ℝ, 0 < τ ∧ ∀ s ∈ Icc 0 L, s + h ∈ Icc 0 L →

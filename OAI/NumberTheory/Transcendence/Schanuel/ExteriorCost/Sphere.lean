@@ -293,9 +293,7 @@ theorem dense_span_of_separates_measures (S : Set C(X, ℝ))
     exact sub_eq_zero.mp ((hL g).symm.trans
       (hzero g ((Submodule.span ℝ S).le_topologicalClosure (Submodule.subset_span hg))))
   have hLf : L f = 0 := by rw [hL, ← hP, ← hN, heq, sub_self]
-  have h0 := hM 0 M.zero_mem
-  simp only [map_zero] at h0
-  exact (h0.trans hfc).ne' hLf
+  exact (((by simpa using hM 0 M.zero_mem) : (0 : ℝ) < c).trans hfc).ne' hLf
 
 end
 
@@ -312,10 +310,8 @@ public theorem dense_triangles (E : Type*) [NormedAddCommGroup E] [InnerProductS
         : Set C(Metric.sphere (0:E) 1, ℝ)) := by
   let : MeasurableSpace E := borel E
   let : BorelSpace E := ⟨rfl⟩
-  apply dense_span_of_separates_measures
-  intro μ ν _ _ h
-  apply eq_of_triangle_integrals μ ν
-  intro v w
+  refine dense_span_of_separates_measures _ fun μ ν _ _ h =>
+    eq_of_triangle_integrals μ ν fun v w => ?_
   exact h ⟨fun x => max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫, by fun_prop⟩
     ⟨v,w,fun _ => rfl⟩
 

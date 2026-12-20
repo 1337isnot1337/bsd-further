@@ -272,19 +272,9 @@ private theorem principal {k : ℕ} {m : Type} [Fintype m] [DecidableEq m]
   have hcard :
       (Matrix.det (1 + (X : ℤ[X]) • (A * B).map C)).coeff (Fintype.card (Fin k)) =
         (A * B).det := by
-    rw [Matrix.coeff_det_one_add_X_smul_eq_sum_minors]
-    have hsets : (Finset.univ : Finset (Fin k)).powersetCard (Fintype.card (Fin k)) =
-        {Finset.univ} := by
-      ext s
-      simp only [Finset.mem_powersetCard, Finset.subset_univ, true_and, Finset.mem_singleton]
-      exact Finset.card_eq_iff_eq_univ s
-    rw [hsets, Finset.sum_singleton]
-    let e : (Finset.univ : Finset (Fin k)) ≃ Fin k :=
-      { toFun := Subtype.val
-        invFun := fun i => ⟨i, Finset.mem_univ i⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-    exact Matrix.det_submatrix_equiv_self e (A * B)
+    rw [Matrix.coeff_det_one_add_X_smul_eq_sum_minors, Fintype.card, Finset.powersetCard_self,
+      Finset.sum_singleton]
+    exact Matrix.det_submatrix_equiv_self (Equiv.subtypeUnivEquiv Finset.mem_univ) (A * B)
   have hcomm :
       Matrix.det (1 + (X : ℤ[X]) • (A * B).map C) =
         Matrix.det (1 + (X : ℤ[X]) • (B * A).map C) := by
@@ -388,8 +378,7 @@ open Finset Matrix
 @[simp] theorem pascalMinor_self (I : Finset ℕ) : pascalMinor I I = 1 := by
   classical
   unfold pascalMinor stateMinor
-  rw [dite_eq_left rfl]
-  rw [Matrix.det_of_isLowerTriangular]
+  rw [dite_eq_left rfl, Matrix.det_of_isLowerTriangular]
   · simp
   · intro i j hij
     change i < j at hij
@@ -565,8 +554,8 @@ def listMode : List ℕ → ℤ → State → State → ℤ
 def blockMode (I : State) := listMode (I.sort (· ≤ ·))
 
 private theorem weight_erase_add {s : State} {r : ℕ} (hr : r ∈ s) :
-    weight (s.erase r) + (2*r+1) = weight s := by
-  exact Finset.sum_erase_add _ _ hr
+    weight (s.erase r) + (2*r+1) = weight s :=
+  Finset.sum_erase_add _ _ hr
 
 def listWeight (l : List ℕ) := (l.map (fun r ↦ 2*r+1)).sum
 
@@ -636,10 +625,8 @@ def TruncatedIdentity : Prop :=
 private theorem states_subset {B : ℤ} {N : ℕ} (hN : B ≤ N) :
     states B ⊆ (range N).powerset := by
   intro S hS
-  apply mem_powerset.mpr
-  intro i hi
-  have hw := mem_states.mp hS
-  exact mem_range.mpr ((mode_lt_weight hi).trans_le (by omega))
+  exact mem_powerset.mpr fun i hi ↦
+    mem_range.mpr ((mode_lt_weight hi).trans_le (by have := mem_states.mp hS; omega))
 
 /-- Mode cutoff and intermediate-energy cutoff give the same weighted matrix
 entry. Only modes occupied by the field inputs and outputs can contribute. -/
@@ -762,8 +749,8 @@ namespace Fermion
 open LaurentPolynomial
 
 private theorem weight_erase_cast {α : State} {r : ℕ} (hr : r ∈ α) :
-    (weight (α.erase r) : ℤ) + (2 * r + 1) = weight α := by
-  exact_mod_cast (Finset.sum_erase_add α (fun i : ℕ ↦ 2*i+1) hr)
+    (weight (α.erase r) : ℤ) + (2 * r + 1) = weight α :=
+  mod_cast Finset.sum_erase_add α (fun i : ℕ ↦ 2*i+1) hr
 
 private theorem modeDegree_create (l : List ℕ) (j : ℕ) (α β : State) {r : ℕ} (hr : r ∈ α) :
     modeDegree l (α.erase r) β = modeDegree (j :: l) α β - r + j := by

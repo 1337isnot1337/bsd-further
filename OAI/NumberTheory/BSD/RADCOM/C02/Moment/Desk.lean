@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Topology.Instances.ENNReal.Lemmas
@@ -105,17 +106,14 @@ theorem rev_q (x y) : D.rev.q y x = D.q x y := rfl
 theorem rev_T (x y) : D.rev.T y x = D.T x y := rfl
 
 theorem rev_err (x y) : D.rev.err y x = D.err x y := by
-  funext J
-  unfold err
-  rw [rev_T, rev_rev, add_comm (D.rev.v y)]
+  funext J; simp [err, rev_T, add_comm]
 
 variable {D} {x x' : X} {y : Y} {J K : ℝ}
 
 theorem Align.rev (h : D.Align x y) : D.rev.Align y x := ⟨h.right, h.left, h.eq_one⟩
 theorem Align.good (h : D.Align x y) : D.Good x := ⟨h.left, x, y, le_rfl, h⟩
-theorem Control.good (h : D.Control K x) : D.Good x := by
-  obtain ⟨a, b, hax, hp, _⟩ := h.lower
-  exact ⟨h.fair, a, b, hax, hp⟩
+theorem Control.good (h : D.Control K x) : D.Good x :=
+  ⟨h.fair, h.lower.imp fun _ => .imp fun _ h => ⟨h.1, h.2.1⟩⟩
 
 variable [D.Laws]
 instance : D.rev.Laws where

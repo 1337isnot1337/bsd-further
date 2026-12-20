@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Probability.Distributions.Gaussian.Basic
@@ -118,8 +119,7 @@ private theorem exBase (μ : Measure Ω) : ∃ L : (Ω → ℝ) →ₗ[ℝ] ℝ,
     { toFun := fun f ↦ ∫ x, f.val x ∂μ
       map_add' := fun f g ↦ integral_add f.property g.property
       map_smul' := fun c f ↦ integral_smul c f.val }
-  obtain ⟨L,h⟩ := A.exists_extend
-  exact ⟨L, fun f hf ↦ DFunLike.congr_fun h ⟨f,hf⟩⟩
+  exact A.exists_extend.imp fun L h f hf ↦ DFunLike.congr_fun h ⟨f,hf⟩
 
 private def base (μ : Measure Ω) : (Ω → ℝ) →ₗ[ℝ] ℝ :=
   (exBase μ).choose
@@ -173,17 +173,15 @@ private theorem base_eq (μ : Measure Ω) (f : Ω → E) (L : E →ₗ[ℝ] ℝ)
 public theorem avg_linear {F : Type*} [AddCommGroup F] [Module ℝ F]
     [FiniteDimensional ℝ F] (μ : Measure Ω) (L : E →ₗ[ℝ] F) (f : Ω → E) :
     avg μ (fun x ↦ L (f x)) = L (avg μ f) := by
-  apply Module.eval_apply_injective ℝ
-  apply LinearMap.ext; intro L'
-  exact (base_eq μ _ L').trans (base_eq μ f (L'.comp L)).symm
+  exact Module.eval_apply_injective ℝ <| LinearMap.ext fun L' ↦
+    (base_eq μ _ L').trans (base_eq μ f (L'.comp L)).symm
 
 end
 
 public theorem avg_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {μ : Measure Ω} {f : Ω → E} (h : Integrable f μ) :
     avg μ f = ∫ x, f x ∂μ := by
-  apply Module.eval_apply_injective ℝ
-  apply LinearMap.ext; intro L
+  refine Module.eval_apply_injective ℝ (LinearMap.ext fun L ↦ ?_)
   change L (avg μ f) = L _
   rw [base_eq]
   let Lc := LinearMap.toContinuousLinearMap L
