@@ -33,6 +33,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Octahedral representation, 3b87f2bc | 14,164 | 1,952,589 | 74,733,440 | 136,379 (6.53%) |
 | Tensor rate hypotheses, 1f7c769a | 14,155 | 1,950,464 | 74,645,322 | 138,504 (6.63%) |
 | Unused modularity lemmas, 4f214fd2 | 14,155 | 1,949,531 | 74,611,621 | 139,437 (6.67%) |
+| Finite place labels, a1a9cb17 | 14,155 | 1,949,497 | 74,610,164 | 139,471 (6.68%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -82,6 +83,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The modularity argument uses the kernel, trace and determinant. Embedding the coefficients in the complex numbers preserves all three, so the proof can omit conjugation to a unitary representation. Lean checked Silk and Might and the changed constructor in Fern. The rest of Fern was outside the test.
 * The remaining clients use the flat law, the price correspondence and the convexity bound. Removing the recession and planar profile results drops nine modules. Lean checked the revised price interface. The other removals were checked against the import graph and callers.
 * Lean parsed each of the 220 deleted lemmas as a single declaration. We checked the names against every transitive importer and the tests. These are static checks. The callers still need to be elaborated.
+* The supplied finite place labels already give the required conclusion. Lean checked the three revised modules. The statements about places, the posting rule and its norm formula reported the three standard axioms.
 
 ## Reproduction
 
