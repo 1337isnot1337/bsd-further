@@ -279,11 +279,10 @@ end DiagonalPrice
 
 /-! # From triangle support density to the homogeneous flat diagonal law
 
-Subtracting Gaussian mean width from the price leaves a function unchanged by
-addition of triangles. Every linear combination of triangle support functions is
-the difference of support functions of two finite Minkowski sums of triangles.
-The Lipschitz bound in the support norm then determines the price on every
-polytope.
+Adding a triangle leaves the difference between price and Gaussian mean
+width unchanged. This lets us shift the support-norm estimate by any signed
+triangle support, hence by their full linear span. Density then forces the
+difference to vanish on every polytope.
 -/
 
 namespace DiagonalPrice
@@ -293,59 +292,6 @@ open scoped Pointwise Classical Topology
 
 noncomputable section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
-private def InvariantUnder (D : (S : Finset E) → S.Nonempty → ℝ)
-    (P : Finset E) (hP : P.Nonempty) : Prop :=
-  ∀ (S : Finset E) (hS : S.Nonempty), D (S + P) (hS.add hP) = D S hS
-
-omit [InnerProductSpace ℝ E] in
-private theorem invariantUnder_zero (D : (S : Finset E) → S.Nonempty → ℝ) :
-    InvariantUnder D {0} (Finset.singleton_nonempty _) := by
-  intro S hS
-  simp [show ({0} : Finset E) = 0 from rfl]
-
-omit [InnerProductSpace ℝ E] in
-private theorem invariantUnder_add {D : (S : Finset E) → S.Nonempty → ℝ}
-    {P Q : Finset E} {hP : P.Nonempty} {hQ : Q.Nonempty}
-    (hp : InvariantUnder D P hP) (hq : InvariantUnder D Q hQ) :
-    InvariantUnder D (P + Q) (hP.add hQ) := by
-  intro S hS
-  simpa only [add_assoc] using (hq (S + P) (hS.add hP)).trans (hp S hS)
-
-private theorem span_difference_of_triangles (D : (S : Finset E) → S.Nonempty → ℝ)
-    (htri : ∀ a b c : E, InvariantUnder D {a, b, c} (Finset.insert_nonempty _ _))
-    {f : C(sphere (0 : E) 1, ℝ)} (hf : f ∈ Submodule.span ℝ (triangleSupports E)) :
-    ∃ (P M : Finset E) (hP : P.Nonempty) (hM : M.Nonempty),
-      InvariantUnder D P hP ∧ InvariantUnder D M hM ∧
-        f = sphereSupport P hP - sphereSupport M hM := by
-  induction hf using Submodule.closure_induction with
-  | zero =>
-    refine ⟨{0}, {0}, _, _, invariantUnder_zero D, invariantUnder_zero D, ?_⟩
-    simp
-  | add x y _ _ hx hy =>
-    obtain ⟨P, M, hP, hM, p, m, rfl⟩ := hx
-    obtain ⟨Q, N, hQ, hN, q, n, rfl⟩ := hy
-    refine ⟨P + Q, M + N, hP.add hQ, hM.add hN, invariantUnder_add p q, invariantUnder_add m n, ?_⟩
-    rw [sphereSupport_add P Q hP hQ, sphereSupport_add M N hM hN]
-    abel
-  | smul_mem r g hg =>
-    obtain ⟨a, b, c, rfl⟩ := hg
-    let T : Finset E := {a, b, c}
-    have hT : T.Nonempty := Finset.insert_nonempty _ _
-    have scaled (s : ℝ) (hs : 0 ≤ s) :
-        s • sphereSupport T hT =
-          sphereSupport {s • a, s • b, s • c} (Finset.insert_nonempty _ _) := by
-      ext u
-      have h := support_smul T hT (u : E) hs
-      change s * support T hT (u : E) = support {s • a, s • b, s • c} (Finset.insert_nonempty _ _) (u : E)
-      simpa [T, Finset.image_insert] using h.symm
-    by_cases hr : 0 ≤ r
-    · refine ⟨{r • a, r • b, r • c}, {0}, _, _, htri _ _ _, invariantUnder_zero D, ?_⟩
-      rw [sphereSupport_zero, sub_zero]
-      exact scaled r hr
-    · refine ⟨{0}, {-r • a, -r • b, -r • c}, _, _, invariantUnder_zero D, htri _ _ _, ?_⟩
-      rw [sphereSupport_zero, zero_sub, ← scaled (-r) (by linarith)]
-      simp [T]
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
@@ -363,9 +309,9 @@ theorem price_eq_meanWidth_of_dense_triangleSupports
     (S : Finset E) (hS : S.Nonempty) :
     δ S = meanWidth S hS := by
   let D (P : Finset E) (hP : P.Nonempty) := δ P - meanWidth P hP
-  have tri (a b c : E) : InvariantUnder D {a, b, c} (Finset.insert_nonempty _ _) := by
-    intro Q hQ
-    simp only [D, hadd Q hQ, meanWidth_add Q _ hQ (Finset.insert_nonempty _ _),
+  have tri (P : Finset E) (hP : P.Nonempty) (a b c : E) :
+      D (P + {a, b, c}) (hP.add (Finset.insert_nonempty _ _)) = D P hP := by
+    simp only [D, hadd P hP, meanWidth_add P _ hP (Finset.insert_nonempty _ _),
       meanWidth_triangle]
     ring
   have h0 : D {0} (Finset.singleton_nonempty _) = 0 := by
@@ -375,33 +321,55 @@ theorem price_eq_meanWidth_of_dense_triangleSupports
   obtain ⟨C, hC⟩ := hL
   let A := Real.sqrt (2 * Real.pi) * ∫ u : E, ‖u‖ ∂stdGaussian E
   have hbound (ε : ℝ) (hε : 0 < ε) : |D S hS| ≤ (C + A) * ε := by
+    -- Translate the error estimate itself through the span. A signed triangle
+    -- can be absorbed on the two sides without changing either defect.
+    let B (g : C(sphere (0 : E) 1, ℝ)) := ∀ (P Q : Finset E) (hP : P.Nonempty) (hQ : Q.Nonempty),
+      ‖sphereSupport P hP - sphereSupport Q hQ - g‖ ≤ ε → |D P hP - D Q hQ| ≤ (C + A) * ε
+    have base : B 0 := by
+      intro P Q hP hQ h
+      rw [sub_zero] at h
+      have close (u : E) (hu : u ∈ sphere (0 : E) 1) :
+          |support P hP u - support Q hQ u| ≤ ε :=
+        ((sphereSupport P hP - sphereSupport Q hQ).norm_coe_le_norm ⟨u, hu⟩).trans h
+      unfold D
+      rw [sub_sub_sub_comm, add_mul]
+      exact (abs_sub _ _).trans (add_le_add (hC ε hε P Q hP hQ close)
+        (abs_meanWidth_sub_le P Q hP hQ close))
+    have shift (g) (hg : g ∈ Submodule.span ℝ (triangleSupports E)) : ∀ t, B t → B (t + g) := by
+      induction hg using Submodule.closure_induction with
+      | zero => simp
+      | add x y _ _ hx hy =>
+        intro t ht
+        rw [← add_assoc]
+        exact hy _ (hx t ht)
+      | smul_mem r f hf =>
+        obtain ⟨a, b, c, rfl⟩ := hf
+        let T (s : ℝ) : Finset E := {s • a, s • b, s • c}
+        have ne (s) : (T s).Nonempty := Finset.insert_nonempty _ _
+        have scaled (s : ℝ) (hs : 0 ≤ s) : sphereSupport (T s) (ne s) =
+            s • sphereSupport {a, b, c} (Finset.insert_nonempty _ _) := by
+          ext u
+          change support (T s) (ne s) (u : E) =
+            s * support {a, b, c} (Finset.insert_nonempty _ _) (u : E)
+          simpa [T, Finset.image_insert] using
+            support_smul {a, b, c} (Finset.insert_nonempty _ _) (u : E) hs
+        obtain ⟨s, u, hs, hu, rfl⟩ : ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ r = s - u :=
+          ⟨_, _, posPart_nonneg r, negPart_nonneg r, (posPart_sub_negPart r).symm⟩
+        intro t ht P Q hP hQ h
+        rw [← tri P hP (u • a) (u • b) (u • c), ← tri Q hQ (s • a) (s • b) (s • c)]
+        apply ht (P + T u) (Q + T s) (hP.add (ne u)) (hQ.add (ne s))
+        rw [sphereSupport_add P _ hP (ne u), sphereSupport_add Q _ hQ (ne s),
+          scaled _ hu, scaled _ hs]
+        rw [sub_smul] at h
+        have reorder (x y p q z : C(sphere (0 : E) 1, ℝ)) :
+            x + p - (y + q) - z = x - y - (z + (q - p)) := by abel
+        rw [reorder]
+        exact h
     obtain ⟨g, hg, hd⟩ := Metric.mem_closure_iff.mp (hdense (sphereSupport S hS)) ε hε
-    obtain ⟨P, M, hP, hM, p, m, rfl⟩ := span_difference_of_triangles D tri hg
-    have hclose (u : E) (hu : u ∈ sphere (0 : E) 1) :
-        |support (S + M) (hS.add hM) u - support P hP u| ≤ ε := by
-      let v : sphere (0 : E) 1 := ⟨u, hu⟩
-      rw [dist_eq_norm] at hd
-      have h := ((sphereSupport S hS - (sphereSupport P hP - sphereSupport M hM)).norm_coe_le_norm v).trans hd.le
-      change |support S hS u - (support P hP u - support M hM u)| ≤ ε at h
-      rw [support_add S M hS hM]
-      convert h using 2
-      ring
-    have hp : D P hP = 0 := by
-      have h := (p {0} (Finset.singleton_nonempty _)).trans h0
-      simpa only [show ({0} : Finset E) = 0 from rfl, zero_add] using h
-    have hm := m S hS
-    have hpclose := hC ε hε (S + M) P (hS.add hM) hP hclose
-    have hwclose := abs_meanWidth_sub_le (S + M) P (hS.add hM) hP hclose
-    calc
-      |D S hS| = |(δ (S + M) - δ P) -
-          (meanWidth (S + M) (hS.add hM) - meanWidth P hP)| := by
-        rw [← hm]
-        unfold D at hp ⊢
-        congr 1
-        linarith
-      _ ≤ _ := by
-        rw [add_mul]
-        exact (abs_sub _ _).trans (add_le_add hpclose hwclose)
+    rw [dist_eq_norm] at hd
+    have bg : B g := by simpa only [zero_add] using shift g hg 0 base
+    simpa only [h0, sub_zero] using bg S {0} hS (Finset.singleton_nonempty _)
+      (by simpa only [sphereSupport_zero, sub_zero] using hd.le)
   have hz : |D S hS| ≤ 0 := by
     apply ge_of_tendsto (x := 𝓝[>] (0 : ℝ)) (f := fun ε ↦ (C + A) * ε)
     · simpa using (tendsto_const_nhds (x := C + A)).mul
