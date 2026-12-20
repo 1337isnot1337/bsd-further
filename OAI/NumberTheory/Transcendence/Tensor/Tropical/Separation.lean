@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Algebra.Ring.Real
@@ -52,9 +53,6 @@ lemma mul_left (z) (h : R x y) : R (z * x) (z * y) := by
 lemma mul (h : R x a) (g : R y b) : R (x * y) (a * b) :=
   hR.trans (hR.mul_right _ h) (hR.mul_left _ g)
 
-lemma sup (h : R x a) (g : R y b) : R (x ⊔ y) (a ⊔ b) :=
-  hR.sup_le (hR.trans h (hR.of_le le_sup_left)) (hR.trans g (hR.of_le le_sup_right))
-
 lemma le_mul_right (x y) : R x (x * y) := by
   simpa only [mul_one] using hR.mul_left x (hR.one_le y)
 
@@ -67,15 +65,6 @@ lemma pow_mono (x) {m n : ℕ} (h : m ≤ n) : R (x ^ m) (x ^ n) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
   rw [pow_add]
   exact hR.le_mul_right _ _
-
-lemma prod {ι : Type*} {s : Finset ι} {f g : ι → A} (h : ∀ i ∈ s, R (f i) (g i)) :
-    R (∏ i ∈ s, f i) (∏ i ∈ s, g i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.prod_empty, Finset.prod_empty]; exact hR.refl _
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.prod_insert hi]
-    exact hR.mul (h i (Finset.mem_insert_self _ _)) (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
 lemma reuse {c} (h : R (x * c) (y * c)) (n : ℕ) : R (x ^ n * c) (y ^ n * c) := by
   induction n with
@@ -130,31 +119,6 @@ lemma isPrice_zero : IsPrice R (fun _ => 0) where
   mono _ := le_rfl
   mul _ _ := (add_zero _).symm
   sup _ _ := (max_self _).symm
-
-lemma isClosed_price (R : A → A → Prop) : IsClosed {v | IsPrice R v} := by
-  refine isClosed_of_closure_subset fun v hv => ?_
-  have c (x : A) : Continuous (fun v : A → ℝ => v x) := continuous_apply x
-  constructor
-  · intro x y h
-    exact closure_minimal (fun _ hw => IsPrice.mono hw h) (isClosed_le (c x) (c y)) hv
-  · intro x y
-    exact closure_minimal (fun _ hw => IsPrice.mul hw x y)
-      (isClosed_eq (c (x * y)) ((c x).add (c y))) hv
-  · intro x y
-    exact closure_minimal (fun _ hw => IsPrice.sup hw x y)
-      (isClosed_eq (c (x ⊔ y)) ((c x).max (c y))) hv
-
-lemma Compatible.isCompact_price (hR : Compatible R) (hu : IsPowerUnit R u) (B : ℝ) :
-    IsCompact {v | IsPrice R v ∧ v u ≤ B} := by
-  choose n hn using hu
-  have h : IsCompact {v : A → ℝ | ∀ x, v x ∈ Set.Icc 0 (n x * B)} :=
-    isCompact_pi_infinite fun _ => isCompact_Icc
-  refine h.of_isClosed_subset ?_ ?_
-  · exact (isClosed_price R).inter (isClosed_le (continuous_apply _) continuous_const)
-  rintro v ⟨hv, hB⟩ x
-  refine ⟨hv.nonneg hR x, (hv.mono (hn x)).trans ?_⟩
-  rw [hv.pow]
-  exact mul_le_mul_of_nonneg_left hB (Nat.cast_nonneg _)
 
 /-! ### Extending to a cancellative total preorder avoiding forbidden comparisons -/
 
@@ -572,60 +536,5 @@ theorem Compatible.extend_image [SupDistrib A] (hR : Compatible R)
     exact hv.mono (href b c g)
   obtain ⟨w, hw, he, _⟩ := hR.extend hu ⟨u, rfl, rfl⟩ hc h
   exact ⟨w, hw, fun x => he _ _ ⟨x, rfl, rfl⟩⟩
-
-/-- Close upper bounds under joins. -/
-inductive UpperJoin (r : A → ℝ) : A → ℝ → Prop
-  | single (x : A) : UpperJoin r x (r x)
-  | join {x y : A} {p q : ℝ} : UpperJoin r x p → UpperJoin r y q →
-      UpperJoin r (x ⊔ y) (max p q)
-
-lemma UpperJoin.mul [SupDistrib A] {r : A → ℝ} (hr : ∀ x y, r (x * y) = r x + r y)
-    {q} (h : UpperJoin r x p) (g : UpperJoin r y q) : UpperJoin r (x * y) (p + q) := by
-  induction h with
-  | single x =>
-    induction g with
-    | single y => rw [← hr]; exact .single _
-    | join _ _ ih ig => rw [SupDistrib.mul_sup, add_max]; exact .join ih ig
-  | join _ _ ih ig => rw [SupDistrib.sup_mul, ← max_add_add_right]; exact .join ih ig
-
-/-- Suppose `r` is multiplicative (but needn't respect joins) and agrees with an old price
-on old resources. We want to extend this price and stay bounded above by `r`. The key
-assumption is "relocation": a way `M` of moving new resources to old ones, closed under
-joins, with
-
-* transfer: if an old resource is dominated by a new one, and the latter is moved to an old
-  resource, it still dominates (for the old preorder);
-* each new resource can be moved cheaply: at old price at most the `r`-value.
-
-We use this for `r` a convex combination of two prices (taking the cheaper of two movements). -/
-theorem Compatible.extend_move [SupDistrib A] (hR : Compatible R) (hu : IsPowerUnit R u)
-    (hv : IsPrice S v) (f : B →* A)
-    (r : A → ℝ) (hr : ∀ x y, r (x * y) = r x + r y) (he : ∀ b, r (f b) = v b)
-    (M : A → B → Prop)
-    (join : ∀ x y b c, M x b → M y c → M (x ⊔ y) (b ⊔ c))
-    (transfer : ∀ b x c, R (f b) x → M x c → S b c)
-    (cheap : ∀ x, ∃ b, M x b ∧ v b ≤ r x) :
-    ∃ w, IsPrice R w ∧ (∀ b, w (f b) = v b) ∧ ∀ x, w x ≤ r x := by
-  let L x p := ∃ b, f b = x ∧ v b = p
-  have hc : Constraints L (UpperJoin r) := by
-    refine ⟨⟨1, map_one _, hv.one⟩, ?_, ?_, UpperJoin.mul hr, .join⟩
-    · rintro _ _ ⟨b, rfl, rfl⟩
-      rw [← he]
-      exact .single _
-    · rintro _ _ _ _ ⟨b, rfl, rfl⟩ ⟨c, rfl, rfl⟩
-      exact ⟨b * c, map_mul .., hv.mul ..⟩
-  have move {x p} (h : UpperJoin r x p) : ∃ b, M x b ∧ v b ≤ p := by
-    induction h with
-    | single x => exact cheap x
-    | join _ _ ih ig =>
-      obtain ⟨b, hb, hvb⟩ := ih
-      obtain ⟨c, hc, hvc⟩ := ig
-      exact ⟨_, join _ _ _ _ hb hc, by rw [hv.sup]; exact max_le_max hvb hvc⟩
-  have h : Consistent R L (UpperJoin r) := by
-    rintro _ y _ _ ⟨b, rfl, rfl⟩ g h
-    obtain ⟨c, hc, hvc⟩ := move g
-    exact (hv.mono (transfer b y c h hc)).trans hvc
-  obtain ⟨w, hw, hl, hr⟩ := hR.extend hu (.single _) hc h
-  exact ⟨w, hw, fun b => hl _ _ ⟨b, rfl, rfl⟩, fun x => hr _ _ (.single _)⟩
 
 end OAI.NumberTheory.Transcendence.Tensor.Tropical
