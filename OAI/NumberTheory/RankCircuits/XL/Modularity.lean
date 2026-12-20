@@ -1,7 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.Classic.Completion
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Stages
+public import OAI.NumberTheory.RankCircuits.Arithmetic
+public import OAI.NumberTheory.RankCircuits.XL.North.Prime
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Song
 
 @[expose] public section
 namespace OAI.NumberTheory.RankCircuits.XL

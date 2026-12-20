@@ -9,7 +9,10 @@ public import OAI.NumberTheory.RankCircuits.XL.Reef.Jetty
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Twist
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Concert
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Reverie
-public import OAI.NumberTheory.RankCircuits.XL.Classic.Completion
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Stages
+public import OAI.NumberTheory.RankCircuits.Arithmetic
+public import OAI.NumberTheory.RankCircuits.XL.North.Prime
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Song
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Flower
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Twist
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Octagon

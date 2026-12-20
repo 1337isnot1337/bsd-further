@@ -21,6 +21,7 @@ module
 public import Mathlib
 import OAI.NumberTheory.BSD.RADCOM.Join.Part24
 import OAI.NumberTheory.BSD.RADCOM.HasOrder
+import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Analytic
 import OAI.NumberTheory.RankCircuits.Analytic.HW.Model
 import OAI.NumberTheory.RankCircuits.LT.Coda
 import OAI.NumberTheory.RankCircuits.XL.Classic.Song
@@ -116,7 +117,7 @@ open OAI.NumberTheory in
 /-- The **weak Birch and Swinnerton-Dyer conjecture** over `ℚ`, a Clay Millennium Prize Problem. -/
 theorem weakBSD : NumberField.WeakBSD E := by
   obtain ⟨A, hA, hp⟩ := RankCircuits.LT.modularity E inferInstance
-  obtain ⟨L, hL, hseries⟩ := hA.continuation E hp
+  obtain ⟨L, hL, hseries, _⟩ := BSD.RADCOM.C09.Energy.Elliptic.continuation hA hp
   obtain ⟨a, ha, hr⟩ := (BSD.RADCOM.Join.arithmetic E inferInstance).1 L hL
   refine ⟨L, ⟨fun z => (hL.1.analyticAt z).meromorphicAt, ?_⟩, ?_⟩
   · intro s hs

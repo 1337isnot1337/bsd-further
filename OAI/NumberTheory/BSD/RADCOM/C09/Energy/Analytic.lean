@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Tasks
 public import OAI.NumberTheory.RankCircuits.XL.Modularity
+public import OAI.NumberTheory.HeckeWeil.E1.Hadamard
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Atlas
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.EulerLog
@@ -126,22 +127,17 @@ lemma unique {E : WeierstrassCurve ℚ} {L Q : ℂ → ℂ}
     filter_upwards [(DirSeries.half_open (3/2)).mem_nhds
       (show 3/2 < (2:ℂ).re by norm_num)] with s hs
     exact (hL.2 s hs).unique (hQ.2 s hs)
-  have he := (hL.1.differentiableOn.analyticOnNhd isOpen_univ)
-    |>.eqOn_of_preconnected_of_eventuallyEq
-      (hQ.1.differentiableOn.analyticOnNhd isOpen_univ)
-      isPreconnected_univ (mem_univ _) hu
-  exact funext fun _ => he (mem_univ _)
+  exact AnalyticOnNhd.eq_of_eventuallyEq (fun z _ => hL.1.analyticAt z)
+    (fun z _ => hQ.1.analyticAt z) hu
 
 open OAI.NumberTheory.Transcendence.MixedTate.Modular UpperHalfPlane in
-/-- As RankCircuits.XL.Classic.Completion, retaining growth of the
-particular Mellin completion. -/
-lemma exists_small {A : Atlas} (ha : A.Strong) {E : WeierstrassCurve ℚ}
+/-- One Mellin continuation identifies the Euler series and supplies the growth estimate. -/
+public theorem continuation {A : Atlas} (ha : A.Strong) {E : WeierstrassCurve ℚ}
     (he : ∀ p : Nat.Primes,
-      (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val) = A.poly p)
-    (hr : EllipticRH E)
-    {L : ℂ → ℂ} (hL : IsLFunction E L) :
-    ∃ Λ, IsCompletion E L Λ ∧
-      _root_.OAI.NumberTheory.HeckeWeil.E1.SmallGrowth (fun s => Λ (s+1)) := by
+      (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val) = A.poly p) :
+    ∃ L, IsLFunction E L ∧ (∀ s : ℂ, 3 / 2 < s.re → L s = LSeries A.tune s) ∧
+    ∃ Λ, IsCompletion E L Λ ∧ (EllipticRH E →
+      _root_.OAI.NumberTheory.HeckeWeil.E1.SmallGrowth (fun s => Λ (s+1))) := by
   obtain ⟨N, hn⟩ := ha
   let : NeZero N := ⟨hn.pos.ne'⟩
   obtain ⟨f, hs, hfr⟩ := hn.cusp
@@ -157,11 +153,11 @@ lemma exists_small {A : Atlas} (ha : A.Strong) {E : WeierstrassCurve ℚ}
     unfold OAI.NumberTheory.RankCircuits.HW.localFactor
     simp_rw [he]
     exact A.euler hσ
-  have hc : IsCompletion E L (completed f) := by
-    refine ⟨hL, hd, ⟨N, hn.pos, fun s hσ => ?_⟩, w, hw, hf⟩
-    rw [unique hL hQ, ← scale_eq]
+  have hc : IsCompletion E (plain f) (completed f) := by
+    refine ⟨hQ, hd, ⟨N, hn.pos, fun s hσ => ?_⟩, w, hw, hf⟩
+    rw [← scale_eq]
     exact plain_complete hσ
-  refine ⟨_, hc, growth f (fun h => ?_) (fun s => ?_)⟩
+  refine ⟨_, hQ, fun _ hσ => plain_eq hs hσ, _, hc, fun hr => growth f (fun h => ?_) (fun s => ?_)⟩
   · have := hr _ _ hc 0 h
     simp at this
   · rw [hf]
@@ -256,9 +252,10 @@ theorem bound (hm : XL.Modularity) (har : Arithmetic)
   change IsLFunction E L at hL
   obtain ⟨A,ha,he⟩ := hm E hE
   have hr := (har E hE).2
-  obtain ⟨Λ,hc,hg⟩ := exists_small ha he hr hL
+  obtain ⟨Q,hQ,_,Λ,hc,hg⟩ := continuation ha he
+  obtain rfl := unique hL hQ
   obtain ⟨T,hb,ht⟩ := logarithm he hL.2 (eventually_trace u hu he)
-  have hspec := spectral hr hc hg ho
+  have hspec := spectral hr hc (hg hr) ho
   simpa only [zero_mul, sub_zero] using coarse_ramps (complete ht hc hspec) hb hS
 
 end Elliptic
