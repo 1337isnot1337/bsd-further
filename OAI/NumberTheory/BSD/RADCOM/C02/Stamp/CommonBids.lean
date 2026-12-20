@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.ContactSeed
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Tour
@@ -213,18 +214,7 @@ variable {a : ℝ} {m : Set (Offer D)}
 
 lemma Fair.maximize (h : Fair c a m) :
     ∃ n, m ⊆ n ∧ Maximal (Fair c a) n := by
-  refine zorn_subset_nonempty {n | Fair c a n} ?_ m h
-  intro d hd ch ne
-  refine ⟨⋃₀ d, ?_, fun _ ht => Set.subset_sUnion_of_mem ht⟩
-  intro l hl
-  have : ∀ o : {o // o ∈ l}, ∃ t : d, o.1 ∈ t.1 := by
-    intro o
-    obtain ⟨t,ht,ho⟩ := hl o.1 o.2
-    exact ⟨⟨t,ht⟩,ho⟩
-  choose f p using this
-  have := ne.coe_sort
-  obtain ⟨t,ht⟩ := ch.directedOn.directed_val.finite_le f
-  exact hd t.property l fun o ho => ht ⟨o,ho⟩ (p ⟨o,ho⟩)
+  exact maximal_list_test (fun l : List (Offer D) => (aggregate l).Safe c a) h
 
 def bid (s : Spec S) (o : Offer D) := (o.q.ticket K I).bid s o.v
 
