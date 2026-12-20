@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Rank
-public import OAI.NumberTheory.HeckeWeil.AR.WindowSum
 
 /-!
 # Gaps of sums. Rank additivity defects.
@@ -37,15 +36,6 @@ lemma gap_sup_sum [OrderBot L] (s : Finset α) (x : α → L) (z : L) :
     rw [Finset.sup_insert, Finset.sum_insert h]
     exact (v.gap_add_source ..).trans (add_le_add le_rfl ih)
 
-lemma gap_ws_sum [Zero L] (s : Finset α) (x : α → L) {z : L} (hz : 0 ≤ z) :
-    v.gap (ws s x) z ≤ ∑ i ∈ s, v.gap (x i) z := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [v.gap_of_le hz]
-  | insert i s h ih =>
-    rw [ws_insert h, Finset.sum_insert h]
-    exact (v.gap_add_source ..).trans (add_le_add le_rfl ih)
-
 end Val
 
 section
@@ -60,10 +50,6 @@ lemma gap_add_target (x y z : L) : gap x (y ⊓ z) ≤ gap x y + gap x z :=
 lemma gap_sup_sum [OrderBot L] (s : Finset α) (x : α → L) (z : L) :
     gap (s.sup x) z ≤ ∑ i ∈ s, gap (x i) z :=
   (lenVal L).gap_sup_sum ..
-
-lemma gap_ws_sum [Zero L] (s : Finset α) (x : α → L) {z : L} (hz : 0 ≤ z) :
-    gap (ws s x) z ≤ ∑ i ∈ s, gap (x i) z :=
-  (lenVal L).gap_ws_sum s x hz
 
 end
 

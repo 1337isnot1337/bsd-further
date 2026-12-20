@@ -8,7 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Graded.ColOver
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.ColAmp
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Length
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Route
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsFunctor
+import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsBasic
 
 noncomputable section
 
