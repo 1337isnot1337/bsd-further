@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Seeds
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Shoot
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Heat
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Marked
@@ -23,7 +23,7 @@ variable [EvalTheory]
 
 open OAI.NumberTheory.HeckeWeil.AR
 
-variable [PhaseRF.PushThm] [PhaseRF.PrSlotTheory] [Pen.FamilyService] [Pen.Laws]
+variable [PhaseRF.PushThm] [PhaseRF.PrSlotTheory] [Pen.Laws]
 
 namespace Scene
 

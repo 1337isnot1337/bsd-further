@@ -24,10 +24,10 @@ private theorem point (L : Line (pt F)) : L.euler = 1 := by
   rw [Line.euler, euler_concentrated _ _ 0 (L.acyclic_of_affine (IsAffine.pt F)),
       ← L.equivH0.finrank_eq, e.finrank_eq, Module.finrank_self, pow_zero, Nat.cast_one, mul_one]
 
-variable [Cohigher] [X.Projective] [Y.Projective]
+variable [X.Projective] [Y.Projective]
 
 private theorem finite (L : Line X) (i : ℕ) : FiniteDimensional F (L.H i) :=
-  (Cohigher.field L.bundle).finite i
+  (AG.Bundle.good_field L.bundle).finite i
 
 private theorem divisor {L M : Line X} {s : X.Fn} (hs : s ∈ (M - L).sects)
     {f : Y ⟶ X} (hd : Divisor s f) :
@@ -44,19 +44,19 @@ private theorem divisor {L M : Line X} {s : X.Fn} (hs : s ∈ (M - L).sects)
 
 end Coh
 
-public theorem cohomology [Cohigher] : Coh where
+public theorem cohomology : Coh where
   euler_pt := point
   euler_iso L e := euler_equiv (L.HpullEquiv e)
   euler_divisor L T s hs hc _ hi hz :=
     divisor (s := s) (by rwa [sub_sub_cancel]) ⟨hc, fun _ => hi, hz⟩
-  of_fibers L q h := Cohigher.of_fibers L.bundle q h
+  of_fibers L q h := AG.Bundle.of_fibers L.bundle q h
   of_pic h q _ := (Line.nonempty_H_equiv h q).some.injective.subsingleton
   of_pull L f g q hi _ := by
     refine ⟨fun x y => hi ?_⟩
     rw [← L.Hpull_Hpull, ← L.Hpull_Hpull,
       Subsingleton.elim (L.Hpull f q x) (L.Hpull f q y)]
-  external_concentrated := Cohigher.concentrated_pi
-  external_vanishes := Cohigher.vanishes_pi
+  external_concentrated := Line.concentrated_pi
+  external_vanishes := Line.vanishes_pi
   projective_pi _ _ := inferInstance
   finrank_sects L := L.equivH0.finrank_eq
 

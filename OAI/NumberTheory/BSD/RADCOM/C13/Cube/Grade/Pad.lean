@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Base
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedProduct
@@ -129,7 +130,7 @@ theorem disj (hf : s.Test f) : Disjoint (p.L f).supp s.H.supp := by
   rw [p.suppL hf]
   exact p.joint.disjoint
 
-variable [Pen.FamilyService]
+variable [Pen.Laws]
 
 theorem famLR (hf : s.Test f) : (p.LR f).Family :=
   (p.famL hf).prod s.famH (p.disj hf)

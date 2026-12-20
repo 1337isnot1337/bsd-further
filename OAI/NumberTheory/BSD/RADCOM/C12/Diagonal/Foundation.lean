@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Diary
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Degree
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
 
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Ren.Basic
@@ -25,7 +25,7 @@ open scoped Quaternion RealInnerProductSpace
 
 variable {T : Tower} {W : Coh} [T.Laws]
   [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [Pen.FamilyService] [GramTheory]
+  [Pen.Laws] [GramTheory]
 
 variable {F G K : Pen T W.C} {u v : HMat ℕ} {s t : Finset ℕ} {P Q : QMat ℕ ℕ}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Relative
@@ -21,7 +22,7 @@ namespace IsTwist
 
 variable {L : Line M} {d : ℤ} (h : IsTwist L d) (hd : 0 < d)
 variable (a : I → Γ) (w : I → ℤ)
-variable [Cohigher] [Curve.ThetaPositive] [UnaryRR]
+variable [Curve.ThetaPositive] [UnaryRR]
 include h hd
 
 section
@@ -153,7 +154,7 @@ lemma grid_detect
 
 end IsMat
 
-lemma IsMat.rows_left [Unary] [JetDivision] [Cohigher] [Curve.ThetaPositive] [Curve.RR]
+lemma IsMat.rows_left [Unary] [JetDivision] [Curve.ThetaPositive] [Curve.RR]
     {L : Line surf} {B} (h : IsMat L B) (hp : BinPos B)
     {S : Finset Tor2} {S₁ S₂ : Finset Γ}
     (h₁ : B 0 0 < S₁.card) (h₂ : B 1 1 < S₂.card)

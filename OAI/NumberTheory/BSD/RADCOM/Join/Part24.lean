@@ -580,7 +580,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Coord.SplitProof
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.StackProof
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Cube
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.PositiveProof
-import OAI.NumberTheory.BSD.RADCOM.EC.H.Proof
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Detect
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.DivLES
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.DivisionProof
@@ -631,7 +630,6 @@ import OAI.NumberTheory.BSD.RADCOM.Mix.PacketProof
 import OAI.NumberTheory.BSD.RADCOM.Mix.Restoration
 import OAI.NumberTheory.BSD.RADCOM.Mix.ShearProof
 import OAI.NumberTheory.BSD.RADCOM.Mix.TransferProof
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Proof.Laws
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Steps
 import OAI.NumberTheory.BSD.RADCOM.Pencil.WordFamily
@@ -701,12 +699,12 @@ theorem Join.UnaryCover : UnaryCover :=
   from_providers unaryCover unaryDivide jetDivision cubeLaw Join.Unary unaryFactor
 
 theorem Join.Curve.RR : Curve.RR :=
-  from_providers RRAux.provide RRAux.cohomology AG.cohigher RRAux.elliptic Curve.thetaPositive
+  from_providers RRAux.provide RRAux.cohomology RRAux.elliptic Curve.thetaPositive
     Join.UnaryCover unaryCoh unaryShifts cubeLaw unaryStable unaryStableInput jetDivision
     Join.Unary RRAux.widths RRAux.diagonalization unaryRR
 
 theorem Join.Curve.WidthRank : Curve.WidthRank :=
-  from_providers Curve.widthRank cubeLaw Join.Curve.RR AG.cohigher
+  from_providers Curve.widthRank cubeLaw Join.Curve.RR
 
 theorem Join.HW.AR.RecognitionAPI.{u} : HeckeWeil.AR.RecognitionAPI.{u} :=
   from_providers HeckeWeil.AR.recognitionAPI
@@ -921,7 +919,7 @@ theorem Join.Pen.Laws : Pen.Laws :=
   from_providers Pen.laws Pen.steps
 
 theorem Join.UnaryDeck : UnaryDeck :=
-  from_providers unaryDeck unaryShifts Curve.thetaPositive cubeLaw AG.cohigher Join.UnaryCover
+  from_providers unaryDeck unaryShifts Curve.thetaPositive cubeLaw Join.UnaryCover
     unaryStable unaryStableInput jetDivision Join.Unary
 
 theorem Join.Coh.HorizontalAPI : Coh.HorizontalAPI :=
@@ -1088,14 +1086,14 @@ theorem Join.C10.Spine : @C10.Spine Sheet.upTheory :=
     C11.GridRich.gridRich_service
 
 theorem Join.C11EC.CodeFacts : C11EC.CodeFacts :=
-  from_providers C11EC.provide_codeFacts AG.cohigher Curve.thetaPositive Join.Curve.RR cubeLaw
+  from_providers C11EC.provide_codeFacts Curve.thetaPositive Join.Curve.RR cubeLaw
     unaryRR Join.Unary jetDivision Join.UnaryDeck
 
 theorem Join.C11.DeltaQuad : C11.DeltaQuad :=
   from_providers C11.Grid.provide_deltaQuad C11.surfaceTheorem Join.C11EC.CodeFacts C11.clamp
 
 theorem Join.C11EC.PathFacts : C11EC.PathFacts :=
-  from_providers C11EC.provide_pathFacts AG.cohigher Curve.thetaPositive Join.Curve.RR cubeLaw
+  from_providers C11EC.provide_pathFacts Curve.thetaPositive Join.Curve.RR cubeLaw
     unaryRR Join.Unary jetDivision
 
 theorem Join.C11.AtoB : C11.AtoB :=
@@ -1119,7 +1117,7 @@ theorem Join.C11.Stage : C11.Stage :=
     C11.Build.sealTask C11.gradeStep_service C11.opStepTheorem C11.assign_theorem
     C11.CoupledPlane.api Label.ColumnShift.proof C11.XY.unaryService C11.GaugeOp.secService
     Join.C11EC.PathFacts Join.C11EC.CodeFacts cubeLaw
-    C11.Op.minimalService C11.Op.liftService C11EC.provide_ampleFacts AG.cohigher
+    C11.Op.minimalService C11.Op.liftService C11EC.provide_ampleFacts
     Curve.thetaPositive C11.XY.readingService C11.cToE C11.Spectrum.spectrum_service
     C11.Spectrum.pureTheorem C11.Spectrum.strongTheory C11.HiddenEI.supply
     C11.Spectrum.massTheorem C11.Spectrum.singleTheorem C11.Spectrum.transparency
@@ -1136,7 +1134,7 @@ theorem Join.C12.Stage : C12.Stage :=
     tensorPressureTheory Diag.outerTheorem C12.CalBase.condition C12.CalBase.calibrate
     C12.CalBase.gauges cubeLaw C12.CalBase.rigidity C12.CalBase.padding Join.Diag.BareTheory
     Coh.chartTheory C12.CalBase.specialization C12.CalBase.evaluation Join.Pen.Laws
-    Pen.familyService C12.CalBase.bake Diag.flatTheory Diag.bakeTheory C12.Axes.synthesis
+    C12.CalBase.bake Diag.flatTheory Diag.bakeTheory C12.Axes.synthesis
     C12.Desk.theorem_diagonal Eul.gramTheory Renew.extensionTheory Renew.seatTheory
     Renew.mixedTheory Renew.liftTheory Diag.provideRight Renew.providePrep
     Diag.Padding.padTheory Renew.abilityTheory Renew.hatTheory Coh.Place.Evaluation.eval
@@ -1176,7 +1174,7 @@ theorem Join.C13.Stage : C13.Stage :=
     Join.PhaseRF.PushThm C13.Cube.Grading.seedTheory Join.PhaseV.ProfileTheory
     C13.Calibration.Dawn.dawnTheory C13.Calibration.Dawn.formTheory
     C13.Calibration.Dawn.comparisonTheory Join.Coh.HJetAPI C13.Calibration.pixelService
-    C13.Cube.Grading.sproutTheory Join.PhaseRF.PrSlotTheory Pen.familyService
+    C13.Cube.Grading.sproutTheory Join.PhaseRF.PrSlotTheory
     C13.Conservation.singleService C13.Conservation.ruleService
     C13.Conservation.expansionService C13.Conservation.energyService
     C13.Conservation.tensorService C13.Conservation.pairingService C13.Conservation.jointService

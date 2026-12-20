@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
@@ -138,12 +139,12 @@ lemma presentable_of_ample {L : Line X} (h : L.AmpleCover) : C11.Presentable X :
   exact ⟨⟨_,_,U,p * Mat.perm X.Fn e,f⟩,
     ⟨mul_mem hp (perm_mem U e),hm'⟩,hf,he⟩
 
-variable [Cohigher] [Curve.ThetaPositive]
+variable [Curve.ThetaPositive]
 
 lemma polar : (boxL x).Polar := by
   rw [boxL_pullback]
   apply Line.Polar.pull _ (asIso (axes x))
-  exact Cohigher.polarized_pi (fun _ => 2 • theta) (fun _ =>
+  exact Line.polar_pi (fun _ => 2 • theta) (fun _ =>
     (Curve.aux.theta_polar KB).nsmul (by decide))
 
 public theorem provide_ampleFacts : AmpleFacts where

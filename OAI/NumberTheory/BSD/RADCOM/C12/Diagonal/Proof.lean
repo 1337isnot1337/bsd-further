@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Diary
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 
 import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Space
@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Change
 namespace OAI.NumberTheory.BSD.RADCOM.C12.Desk
 open Eul
 
-variable [Pen.Laws] [Pen.FamilyService] [GramTheory]
+variable [Pen.Laws] [GramTheory]
 
 lemma result {T : Tower} {W : Coh} [T.Laws]
     [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] (y : Desk T W) :

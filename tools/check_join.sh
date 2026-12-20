@@ -28,6 +28,8 @@ echo "Binary matching now uses CodeFacts directly in C11.opStepTheorem and C11.X
 echo "Abelization and extension up to isomorphism use the concrete theorems."
 echo "Cone estimates use the stair and fee comparison lemmas directly."
 echo "The C10 platen and C11 grid proofs now apply spectator stability and installation directly."
+echo "Pencil families use rank and degree lemmas directly. The mixed extension uses Pen.Laws."
+echo "Cohomology uses base change and product theorems directly."
 echo "Aliases and TPM.supply are expanded. The comparison excludes provider internals."
 sed 's/RADCOM[.]pnt_effective$/RADCOM.rational_line/;
      s/@_root_[.]OAI[.]NumberTheory[.]RankCircuits[.]PNT[.]Effective :=$/@_root_.OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=/' \
@@ -40,6 +42,11 @@ awk '
   /^public theorem / {
     capacity=($3 ~ /[.]Join[.]HMat[.]RegionTheory$/)
     regions+=capacity
+    higher=($3 ~ /[.]Join[.]AG[.]Cohigher$/)
+    highers+=higher
+    mixed=($3 ~ /[.]Join[.]Renew[.]MixedTheory[.]/)
+    family=($3 ~ /[.]Join[.]Pen[.]FamilyService$/)
+    families+=family
     install=($3 ~ /[.]Join[.](C10[.]SpectatorService|C11[.]WordGrid[.]InstallService)$/)
     installs+=install
     fee=($3 ~ /[.]Join[.]Coh[.]FeeTheory$/)
@@ -61,6 +68,13 @@ awk '
   install { next }
   /[.]Join[.]C10[.]SpectatorService[)]$/ { specargs++; next }
   /[.]Join[.]C11[.]WordGrid[.]InstallService[)]$/ { gridargs++; next }
+  family { next }
+  /[.]Join[.]Pen[.]FamilyService[)]$/ {
+    if (mixed) { sub(/Pen[.]FamilyService/, "Pen.Laws"); print; mixedlaws++ }
+    familyargs++; next
+  }
+  higher { next }
+  /[.]Join[.]AG[.]Cohigher[)]$/ { higherargs++; next }
   binary { next }
   /[.]Join[.]C11[.]GrAssign[.]BinaryService[)]$/ { bsargs++; next }
   opstep && /[.]Join[.]C11EC[.]PathFacts[)]$/ {
@@ -96,7 +110,7 @@ awk '
     print "      (@_root_." j "HaarInput)"
     m++
   }
-  END { if (n!=1 || m!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
+  END { if (n!=1 || m!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
 ' > "$work/original"
 case "${2:-}" in
   --wiring)

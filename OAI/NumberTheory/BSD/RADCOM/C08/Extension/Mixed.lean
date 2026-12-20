@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Anchor
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Probe.Escape
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
@@ -119,7 +120,7 @@ theorem deg_seat {u : HMat ℕ} (hu : u.Width {x}) :
 
 end
 
-variable [Pen.FamilyService]
+variable [Pen.Laws]
 
 theorem trial {M : Pen T D.C} (m : Unary x M) : Plan.Trial x y M H (M.prod H) where
   ver := m
@@ -172,7 +173,7 @@ theorem prod_zero {M : Pen T D.C} (m : Unary x M) :
   rw [m.family.obj_prod_zero h.pair.unary.family (h.disjoint m),
     D.d_mul (m.bun m.family.zero_mem), rank, h.pair.deg, mul_one, mul_zero, zero_add]
 
-omit [Pen.FamilyService] [T.Laws] [D.Here] in
+omit [Pen.Laws] [T.Laws] [D.Here] in
 theorem slot :
     D.d (F.obj 0) = D.d p.slot := by
   have z := h.anchor.unary 1
@@ -209,7 +210,7 @@ end Meeting
 
 end
 
-public theorem mixedTheory [Pen.FamilyService] [Pack.Theory.{w}] :
+public theorem mixedTheory [Pen.Laws] [Pack.Theory.{w}] :
     MixedTheory.{w} where
   mixed h _ hp _ hf _ _ _ pair := Meeting.eq ⟨h,hp,hf,pair⟩
 

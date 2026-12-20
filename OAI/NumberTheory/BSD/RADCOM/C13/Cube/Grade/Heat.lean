@@ -80,7 +80,7 @@ theorem Close.heat_le {f g : Profile G} {ε q}
 end
 
 private theorem slice_prod {T : Tower} [T.Laws] [Pen.Laws] {W : Coh}
-    [W.Linear KB] [W.Strict] [W.Metric] [Pen.FamilyService]
+    [W.Linear KB] [W.Strict] [W.Metric]
     {U V : Pen T W.C} {s} (hu : U.Family) (hv : V.Family) (hd : Disjoint U.supp V.supp)
     (hs : s ⊆ V.supp)
     {x : HMat ℕ} (hx : x.Width (U.supp ∪ s)) :
@@ -109,7 +109,7 @@ theorem dH {x} (hx : x ∈ s.H.dom) : s.D.d (s.H.obj x) = ⟪x, s.Cov⟫ := by
 theorem dH0 : s.D.d (s.H.obj 0) = 0 := by
   rw [s.dH s.famH.zero_mem, inner_zero_left]
 
-theorem deltaH [Pen.FamilyService] {x : HMat ℕ} (hx : x.Width s.m.refs) :
+theorem deltaH [Pen.Laws] {x : HMat ℕ} (hx : x.Width s.m.refs) :
     s.H.delta x = ⟪x, s.Cov⟫ := by
   rw [← s.suppH] at hx
   rw [← s.dH (s.famH.mem hx), s.famH.d (s.famH.mem hx), s.dH0, zero_add]
@@ -130,7 +130,7 @@ theorem rkL [PhaseRF.PrSlotTheory] (hf : s.Test f) :
     p.ready.ps.rank (p.old hf).1, inf_eq_left.mpr hf.le,
     p.ready.haar, Intensity.m_haar]
 
-variable [Pen.FamilyService]
+variable [Pen.Laws]
 
 theorem deltaL (hf : s.Test f) {x : HMat ℕ} (hx : x.Width {va}) :
     (p.L f).delta x = x.diagonal va * (p.rho * f.comass) := by
@@ -149,7 +149,7 @@ theorem dLR0 (hf : s.Test f) :
 
 open QMat (unitRow)
 
-theorem deltaLR_test [Pen.Laws] (hf : s.Test f) (i : Fin s.d) (j : Fin 4) :
+theorem deltaLR_test (hf : s.Test f) (i : Fin s.d) (j : Fin 4) :
     (p.LR f).delta (unitRow s.m.vl + unitRow (s.m.mu i j)).sq =
       p.rho * heat f (qb j) := by
   have mix := s.axis.renewal.mixes rfl (s.lane i) (s.ok.dir i) j (va_ne_μ _ _)
@@ -187,7 +187,6 @@ theorem deltaLR_H (hf : s.Test f) {x : HMat ℕ} (hx : x.Width s.m.refs) :
     (s.suppH.symm ▸ hx.on)
   rwa [zero_add, s.deltaH hx, map_zero, zero_mul, add_zero, p.rkL hf] at hh
 
-variable [Pen.Laws]
 
 private theorem deltaLR_cross (hf : s.Test f) (i : Fin s.d) (j : Fin 4) :
     (p.LR f).delta ((unitRow s.m.vl).cross (unitRow (s.m.mu i j))) =
@@ -213,11 +212,10 @@ theorem deltaLR_err (hf : s.Test f) (i : Fin s.d) (q : Fin 4 → ℚ) :
 
 abbrev factor := s.D.r p.z * p.rho
 
-omit [Pen.Laws] [PhaseRF.PrSlotTheory] [Pen.FamilyService] in
+omit [Pen.Laws] [PhaseRF.PrSlotTheory] in
 theorem factor_nonneg : 0 ≤ p.factor :=
   mul_nonneg (s.D.r_nonneg _) p.rho_pos.le
 
-omit [Pen.Laws] in
 theorem rk_zLR (hf : s.Test f) :
     (p.zLR f).rk = p.factor * f.mass := by
   rw [zLR, (p.famLR hf).rk_tensL p.bunZ, LR,
