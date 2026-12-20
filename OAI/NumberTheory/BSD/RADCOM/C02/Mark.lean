@@ -126,8 +126,6 @@ end
 class Loose (W : Web 𝓡) [Lat W] extends LooseData W where
   lstk_inf (I : Slots) {A : 𝓡} (x y : I → W A) :
     lstk I (fun i => x i ⊓ y i) = lstk I x ⊓ lstk I y
-  lstk_shift (I : Slots) {A : 𝓡} (x : I → W A) (s : ℝ) :
-    lstk I (fun i => shift (x i) s) = shift (lstk I x) s
   dist_lstk (I : Slots) {A : 𝓡} (x y : I → W A) :
     dist (lstk I x) (lstk I y) ^ 2 = (∑ i, dist (x i) (y i) ^ 2) / Fintype.card I
   lstk_sup (I : Slots) {A : 𝓡} (x y : I → W A) :
@@ -135,6 +133,11 @@ class Loose (W : Web 𝓡) [Lat W] extends LooseData W where
     map_sup_of_map_inf_of_average (lstk I) (lstk_inf I) (dist_lstk I) x y
   lstk_const (I : Slots) {A : 𝓡} (x : W A) :
     lstk I (fun _ => x) = arrayZip I A ▷ᵍ (0 ⊗ᵍ x)
+  lstk_shift (I : Slots) {A : 𝓡} (x : I → W A) (s : ℝ) :
+    lstk I (fun i => shift (x i) s) = shift (lstk I x) s :=
+    map_shift_of_average (lstk I) (by rw [Lat.rate_one, Lat.rate_one])
+      (by rw [lstk_const, Web.ten_zero, Web.act_zero])
+      (by rw [lstk_const, zero_ten_anchor, act_anchor]) (dist_lstk I) x s
   lstk_ten (I : Slots) {A B : 𝓡} (x : I → W A) (y : W B) :
     arrayAssoc I A B ▷ᵍ (lstk I x ⊗ᵍ y) = lstk I (fun i => x i ⊗ᵍ y)
   ctrl_lstk (I : Slots) {A B : 𝓡} (g : I → (A.1 ⟶ᵍ B.1))
@@ -152,8 +155,6 @@ class Loose (W : Web 𝓡) [Lat W] extends LooseData W where
     lmix I (g.trans h) x = lmix I h (lmix I g x)
   lmix_inf (I : Slots) {A : 𝓡} (g : I.GLQ) (x y : W (I ▤ A)) :
     lmix I g (x ⊓ y) = lmix I g x ⊓ lmix I g y
-  lmix_shift (I : Slots) {A : 𝓡} (g : I.GLQ) (x : W (I ▤ A)) (s : ℝ) :
-    lmix I g (shift x s) = shift (lmix I g x) s
   dist_lmix (I : Slots) {A : 𝓡} (g : I.GLQ) (x y : W (I ▤ A)) :
     dist (lmix I g x) (lmix I g y) = dist x y
   lmix_act (I : Slots) {A B : 𝓡} (g : I.GLQ) (e : A ⟶ᵍ B) (x : W (I ▤ A)) :
@@ -163,6 +164,11 @@ class Loose (W : Web 𝓡) [Lat W] extends LooseData W where
       arrayAssoc I A B ▷ᵍ (lmix I g x ⊗ᵍ y)
   lmix_const (I : Slots) {A : 𝓡} (g : I.GLQ) (x : W A) :
     lmix I g (lstk I (fun _ => x)) = lstk I (fun _ => x)
+  lmix_shift (I : Slots) {A : 𝓡} (g : I.GLQ) (x : W (I ▤ A)) (s : ℝ) :
+    lmix I g (shift x s) = shift (lmix I g x) s :=
+    map_shift_of_isometry (lmix I g) (Isometry.of_dist_eq (dist_lmix I g)) rfl
+      (by simpa only [lstk_const, Web.ten_zero, Web.act_zero] using lmix_const I g (0 : W A))
+      (by simpa only [lstk_const, zero_ten_anchor, act_anchor] using lmix_const I g (anchor 1 : W A)) x s
   lmix_only (I : Slots) {A : 𝓡} (g : I.GLQ) (i j : I) (hg : I.Single g i j)
       (x u : W A) (h : u ≤ x) :
     lmix I g (lstk I (I.only i x u)) = lstk I (I.only j x u)
@@ -272,7 +278,6 @@ instance baseBlocks (W : Web 𝓡) [Lat W] [Loose W] : Blocks (base W) where
   stack I {A} := lstk I (A := includeBase F τ A) (W := W)
   mix I {A} := lmix I (A := includeBase F τ A) (W := W)
   stack_inf I {A} := lstk_inf (A := includeBase F τ A) (W := W) I
-  stack_shift I {A} := lstk_shift (A := includeBase F τ A) (W := W) I
   dist_stack I {A} := dist_lstk (A := includeBase F τ A) (W := W) I
   stack_const I {A} := lstk_const (A := includeBase F τ A) (W := W) I
   stack_ten I {A B} x y := by
@@ -288,7 +293,6 @@ instance baseBlocks (W : Web 𝓡) [Lat W] [Loose W] : Blocks (base W) where
   mix_id I {A} := lmix_id (A := includeBase F τ A) (W := W) I
   mix_trans I {A} := lmix_trans (A := includeBase F τ A) (W := W) I
   mix_inf I {A} := lmix_inf (A := includeBase F τ A) (W := W) I
-  mix_shift I {A} := lmix_shift (A := includeBase F τ A) (W := W) I
   dist_mix I {A} := dist_lmix (A := includeBase F τ A) (W := W) I
   mix_const I {A} := lmix_const (A := includeBase F τ A) (W := W) I
   mix_only I {A} := lmix_only (A := includeBase F τ A) (W := W) I

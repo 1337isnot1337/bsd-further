@@ -86,8 +86,6 @@ end
 instance : Blocks (H.web) where
   stack_inf I _ a b := (lim_stack H I fun j => (a j).lim_rep.inf (b j).lim_rep).eq
     ((st H I a).inf (st H I b)) fun _ => Blocks.stack_inf ..
-  stack_shift I _ a s := (lim_stack H I fun j => (a j).lim_rep.shift s).eq
-    ((st H I a).shift s) fun _ => Blocks.stack_shift ..
   dist_stack I _ a b := by
     rw [← Fintype.expect_eq_sum_div_card]
     refine tail_id (((st H I a).dist (st H I b)).pow 2)
@@ -111,8 +109,6 @@ instance : Blocks (H.web) where
     ((a.lim_rep.gmix H I g).gmix H I h) fun _ => Blocks.mix_trans ..
   mix_inf I _ g a b := ((a.lim_rep.inf b.lim_rep).gmix H I g).eq
     ((a.lim_rep.gmix H I g).inf (b.lim_rep.gmix H I g)) fun _ => Blocks.mix_inf ..
-  mix_shift I _ g a s := ((a.lim_rep.shift s).gmix H I g).eq
-    ((a.lim_rep.gmix H I g).shift s) fun _ => Blocks.mix_shift ..
   dist_mix I _ g a b := tail_id
     ((a.lim_rep.gmix H I g).dist (b.lim_rep.gmix H I g))
     (a.lim_rep.dist b.lim_rep) fun _ => Blocks.dist_mix ..

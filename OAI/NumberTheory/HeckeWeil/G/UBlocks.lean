@@ -90,8 +90,6 @@ variable [Free U]
 instance : Blocks (web U W) where
   stack_inf I _ a b := (lim_stack I fun j => (a j).lim_rep.inf (b j).lim_rep).eq
     ((st I a).inf (st I b)) fun _ => Blocks.stack_inf ..
-  stack_shift I _ a s := (lim_stack I fun j => (a j).lim_rep.shiftConst s).eq
-    ((st I a).shiftConst s) fun _ => Blocks.stack_shift ..
   dist_stack I _ a b := by
     rw [← Fintype.expect_eq_sum_div_card]
     refine unique_real (((st I a).dist (st I b)).pow 2)
@@ -117,8 +115,6 @@ instance : Blocks (web U W) where
     ((a.lim_rep.gmix I g).gmix I h) fun _ => Blocks.mix_trans ..
   mix_inf I _ g a b := ((a.lim_rep.inf b.lim_rep).gmix I g).eq
     ((a.lim_rep.gmix I g).inf (b.lim_rep.gmix I g)) fun _ => Blocks.mix_inf ..
-  mix_shift I _ g a s := ((a.lim_rep.shiftConst s).gmix I g).eq
-    ((a.lim_rep.gmix I g).shiftConst s) fun _ => Blocks.mix_shift ..
   dist_mix I _ g a b := unique_real
     ((a.lim_rep.gmix I g).dist (b.lim_rep.gmix I g))
     (a.lim_rep.dist b.lim_rep) fun _ => Blocks.dist_mix ..

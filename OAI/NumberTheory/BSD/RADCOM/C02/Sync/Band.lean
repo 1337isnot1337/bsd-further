@@ -273,7 +273,6 @@ lemma bonly (j : J) (I : Slots) (i : I) (x u : band W A) :
 instance : Blocks (band W) where
   stack_inf I _ x y := ext fun j =>
     Blocks.stack_inf I (fun i => coord j (x i)) (fun i => coord j (y i))
-  stack_shift I _ x s := ext fun j => Blocks.stack_shift I (fun i => coord j (x i)) s
   stack_const I _ X := ext fun j => Blocks.stack_const I (coord j X)
   stack_ten I _ _ x Y := ext fun j => Blocks.stack_ten I (fun i => coord j (x i)) (coord j Y)
   ctrl_stack I _ _ g x := ext fun j => Blocks.ctrl_stack I g (fun i => coord j (x i))
@@ -282,7 +281,6 @@ instance : Blocks (band W) where
   mix_id I _ X := ext fun j => Blocks.mix_id I (coord j X)
   mix_trans I _ g h X := ext fun j => Blocks.mix_trans I g h (coord j X)
   mix_inf I _ g X Y := ext fun j => Blocks.mix_inf I g (coord j X) (coord j Y)
-  mix_shift I _ g X s := ext fun j => Blocks.mix_shift I g (coord j X) s
   mix_act I _ _ g e X := ext fun j => Blocks.mix_act I g e (coord j X)
   mix_ten I _ _ g X Y := ext fun j => Blocks.mix_ten I g (coord j X) (coord j Y)
   mix_const I _ g X := ext fun j => Blocks.mix_const I g (coord j X)
