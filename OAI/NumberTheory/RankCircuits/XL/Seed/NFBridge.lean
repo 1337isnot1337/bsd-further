@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Algebra.Hom.Rat
@@ -91,10 +92,3 @@ structure IsPlaceMap {K : Type} [Field K] [NumberField K] (p : Nat.Primes)
   fiber : ∀ a b, v a = v b ↔ ∃ g : GLoc p, loc p g • a = b
   count : ∀ w : V K, w.p = p → Set.ncard {a | v a = w} = w.e * w.f
   inertia_count : ∀ a, Set.ncard {b | ∃ g ∈ inertia p, loc p g • a = b} = (v a).e
-
-class NFBridge : Prop where
-  places (K : Type) [Field K] [NumberField K] (p : Nat.Primes) :
-    ∃ v : Emb K → V K, IsPlaceMap p v
-  approx {K : Type} [Field K] [NumberField K] (p : Nat.Primes) (a : Emb K)
-    (y : QL p) : (∀ g : GLoc p, loc p g • a = a → g y = y) →
-    ∀ ε : ℝ, 0 < ε → ∃ x : K, ‖via p (a x) - y‖ < ε

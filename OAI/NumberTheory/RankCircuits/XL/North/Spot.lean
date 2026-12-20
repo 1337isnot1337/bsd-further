@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Neck
 import OAI.NumberTheory.RankCircuits.XL.Seed.DNorm
@@ -10,9 +11,6 @@ import Mathlib.RingTheory.Norm.Transitivity
 the kernel of reduction after embedding to QL(p). There we show
 the norm rule using the divisor at that place.
 
-Here we complete the interface needed by Seed, with
-`bridge : Seed.NFBridge`.
-
 Counting: to count the embeddings with given label w, find a
 principal divisor equal at all places above p to w. Field norm has
 p-adic valuation f(w) on it. But each embedding with label w
@@ -22,9 +20,6 @@ For the orbit description, the inertia orbit has size at least
 e by our inertia bound applied to a uniformizer. Residue action
 shows that its first f Frobenius shifts are disjoint. But all these
 still have the same place label. The count forces equality.
-
-Approximation in the fixed field of the embedding stabilizer
-is immediate via topological closure (contains ℚp) and Galois theory.
 -/
 
 public section
@@ -180,25 +175,3 @@ theorem places : IsPlaceMap p (label (K := K) p) where
   fiber a b := ⟨(wraps p a).2 b, by rintro ⟨g,rfl⟩; rw [label_smul]⟩
   count := count p
   inertia_count a := (wraps p a).1
-
-theorem bridge : NFBridge where
-  places _ _ _ p := ⟨_, places p⟩
-  approx {K} _ _ p a y h ε he := by
-    let S := Set.range (here p a)
-    have base (x : ℚ_[p]) : algebraMap ℚ_[p] (QL p) x ∈ closure S := by
-      refine (Padic.denseRange_ratCast p).induction_on x
-        (isClosed_closure.preimage (continuous_algebraMap ℚ_[p] (QL p))) ?_
-      exact fun q => subset_closure ⟨q, by simp⟩
-    let F : IntermediateField ℚ_[p] (QL p) :=
-      (here p a).fieldRange.topologicalClosure.toIntermediateField base
-    have hy : y ∈ F := by
-      rw [← InfiniteGalois.fixedField_fixingSubgroup F, IntermediateField.mem_fixedField_iff]
-      intro g hg
-      refine h g (Emb.ext fun x => (via p).injective ?_)
-      change here p (loc p g • a) x = here p a x
-      rw [here_smul]
-      exact (IntermediateField.mem_fixingSubgroup_iff ..).mp hg _
-        (subset_closure (s := S) ⟨x,rfl⟩)
-    obtain ⟨_,⟨x,rfl⟩,hx⟩ := Metric.mem_closure_iff.mp (show y ∈ closure S from hy) ε he
-    rw [dist_comm, dist_eq_norm] at hx
-    exact ⟨x,hx⟩

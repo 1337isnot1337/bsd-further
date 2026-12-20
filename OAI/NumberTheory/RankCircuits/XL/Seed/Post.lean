@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Soft
@@ -13,8 +14,6 @@ open scoped Classical
 
 open North Filter
 variable {K : Type} [Field K] [NumberField K]
-
-lemma bridge_ok : NFBridge := Neck.bridge
 
 def post (p : Nat.Primes) (a : Emb K) : V K := Neck.label p a
 
