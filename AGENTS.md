@@ -39,6 +39,10 @@ Run `pre-commit run --all-files` and `scripts/lint-style.sh` as described in
 style and import checks before merging. Review any new lint exception and its reason.
 These checks run on pull requests. Direct pushes remain available.
 
+Read the [technical debt summary](CONTRIBUTING.md#reviewing-technical-debt).
+Explain new exceptions, compatibility settings, resource limits and custom tactics.
+Keep a useful lemma or clearer proof even when a count increases.
+
 For a proof change, trace the new argument through its helpers. Can you explain which
 hypothesis, case or construction it saves, or why the proof is easier to follow?
 Ask for a clearer proof if a smaller diff hides the same work in dense tactic chains.
