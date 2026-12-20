@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -61,11 +62,6 @@ lemma clip_eq_min_max {a : ℝ} (ha : 0 ≤ a) (x : ℝ) : clip a x = min a (max
   unfold clip
   rw [abs_eq_max_neg, abs_eq_max_neg]
   grind
-
-lemma clip_wave (a x y : ℝ) :
-    clip (a+y) x + clip (a-y) x = clip a (x+y) + clip a (x-y) := by
-  unfold clip
-  ring_nf
 
 @[fun_prop] lemma continuous_clip : Continuous fun p : ℝ × ℝ => clip p.1 p.2 := by
   unfold clip; fun_prop

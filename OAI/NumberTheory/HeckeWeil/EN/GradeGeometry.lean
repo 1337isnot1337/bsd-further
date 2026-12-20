@@ -80,11 +80,6 @@ lemma tendsto_entropy (x : G (A ×ₑ B)) :
 @[simp] lemma entropy_zero : entropy (0 : G (A ×ₑ B)) = 0 := by
   rw [entropy_eq, rayPair_origin, neg_zero]
 
-lemma entropy_abs (x y : G (A ×ₑ B)) :
-    |entropy x - entropy y| ≤ Real.sqrt A.rate * dist x y := by
-  rw [entropy_eq, entropy_eq, neg_sub_neg, abs_sub_comm]
-  simpa only [read_size] using abs_rayPair_sub (readDir G A B) x y
-
 lemma heat_inequality (x y : G (A ×ₑ B)) {t : ℝ} (ht : 0 ≤ t) :
     dist (heat x t) y ^ 2 ≤
       dist x y ^ 2 + 2 * t * (entropy y - entropy x) + A.rate * t ^ 2 := by

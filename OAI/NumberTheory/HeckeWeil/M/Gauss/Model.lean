@@ -208,12 +208,6 @@ lemma mgf_eq : mgf X S.P r = exp (S.c X X * r ^ 2 / 2) := by
 lemma moment_eq : ∫ ω, X ω * Y ω ∂S.P = S.c X Y := by
   simp [c, covariance, mean]
 
-lemma c_congr {X₁ X₂ Y₁ Y₂ : RV ι}
-    (hx : X₁ =ᵐ[S.P] X₂) (hy : Y₁ =ᵐ[S.P] Y₂) :
-    S.c X₁ Y₁ = S.c X₂ Y₂ := by
-  rw [← S.moment_eq, ← S.moment_eq]
-  exact integral_congr_ae (hx.mul hy)
-
 lemma zero_ae (h : S.c X X = 0) : ∀ᵐ ω ∂S.P, X ω = 0 := by
   rw [← S.mean X]
   exact ae_eq_integral_of_variance_eq_zero (S.L2 X) ((S.variance_eq X).trans h)

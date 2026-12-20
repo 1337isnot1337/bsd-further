@@ -24,10 +24,6 @@ variable {ι : Type*} {U : Ultrafilter ι}
     {X : ι → Type*} [∀ i, MetricSpace (X i)] {o : ∀ i, X i}
     {x y : ∀ i, X i}
 
-/-- Limits represented eventually inside a sequence of sets. -/
-def limSet (s : ∀ i, Set (X i)) : Set (UL U o) :=
-  {a | ∃ x, Lim x a ∧ ∀ᶠ i in (U : Filter ι), x i ∈ s i}
-
 variable [∀ i, Space (X i)] {a b : UL U o}
 
 lemma Near.chord (hx : Near U x o) (hy : Near U y o) (t : ι → I) :

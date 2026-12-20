@@ -137,15 +137,6 @@ lemma trayProject_surj :
     rw [e₁.verts, h₁, project_map]
     rfl
 
-lemma trayRetag_surj :
-    s.trayRetag A d =
-      s.trayRetag A₁ (e₁.ind.trans d) := by
-  unfold trayRetag
-  refine Finset.ten_univ_pull e₁.ind h (s.commuteTrayRetag A d 0 (fun k => (A.ind k).h)) ?_
-  · intro k
-    rw [h₁, e₁.verts, Fees.indPlug_map]
-    rfl
-
 end
 
 section

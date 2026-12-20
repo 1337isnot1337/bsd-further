@@ -164,17 +164,6 @@ theorem exists_project_box (m : g.Mod b) (n : 0 ≤ b) {p : V.Pt} (hp : p.box (g
   obtain ⟨x,hx,rfl⟩ := V.exists_project p
   exact ⟨_,_,Flag.clip_box n,(V.project_clip hx m n (mb := V.up m)).trans hp.clip⟩
 
-theorem projects_box {I : NSA.Obj} [Testable I] {v : I → C.View g} {p : ∀ i, (v i).Pt}
-    {r : I → ℝˢ} (m : ∀ i, g.Mod (r i)) (n : ∀ i, 0 ≤ r i)
-    (hp : ∀ i, (p i).box (g.res (r i))) (l : Legal p)
-    (lv : Legal v := by legal) (lr : Legal r := by legal) :
-    ∃ x : ∀ i, (v i).carrier.Flag, Legal x ∧ (∀ i, (x i).box (r i)) ∧
-      ∃ hx : ∀ i, (x i).Fits g, p = fun i => (v i).project (x i) (hx i) := by
-  obtain ⟨x,lx,hx,rfl⟩ := projects l
-  exact ⟨fun i => (x i).clip _ ((v i).up (m i)),by legal,fun i => Flag.clip_box (n i),
-    fun i => Flag.fits_clip (m i) (n i),funext fun i =>
-      (((v i).project_clip (hx i) (m i) (n i)).trans (hp i).clip).symm⟩
-
 end OAI.NumberTheory.RankCircuits.Arena.Obj
 
 namespace OAI.NumberTheory.RankCircuits.HX.Obj

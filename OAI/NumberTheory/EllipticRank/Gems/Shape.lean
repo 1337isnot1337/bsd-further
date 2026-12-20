@@ -124,10 +124,6 @@ abbrev prod (α β : Shape g) : Shape g where
     | inl t => exact α.coord_smul r x.1 t
     | inr t => exact β.coord_smul r x.2 t
 
-theorem prod_coord_inl {α β : Shape g} (x : (α.prod β).Sig) (s : α.slot) :
-    (α.prod β).coord x (.inl s) = α.coord x.1 s := rfl
-theorem prod_coord_inr {α β : Shape g} (x : (α.prod β).Sig) (s : β.slot) :
-    (α.prod β).coord x (.inr s) = β.coord x.2 s := rfl
 
 /-- Shape product; signals are literal tuples. -/
 abbrev pi {ι : Type} [Finite ι] (α : ι → Shape g) : Shape g where

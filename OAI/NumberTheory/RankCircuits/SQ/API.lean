@@ -45,10 +45,6 @@ namespace Setup
 
 variable (k : Setup z)
 
-theorem route_coat {A} (ha : z.OkB A)
-    (h : z.FliesB s z.q .canon .canon A) : z.Route s k.coat k.coat A :=
-  (k.route_base ha h).twist _ _
-
 theorem slot_br {x y M N A} (hs : s.Mod z.u) (hx : z.u.Mod x) (hy : z.u.Mod y)
     (hm : k.Ready M) (hn : k.Ready N)
     (ha : z.OkB A) (w : x + z.htB A ≤ₐ[z.u.v] y) (h : z.Route s M N A) :

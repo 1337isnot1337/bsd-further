@@ -251,11 +251,6 @@ theorem res_pull [Finite X] (T : X → K) {f : Y → X} (hf : M.Local L f) :
 theorem res_refl [Finite X] (L : Layout S X) (T : X → K) :
     L.Res T L T := res_pull T L.local_id
 
-theorem res_contract [Finite X] [Fintype Y] (L : Layout S X) (M : Layout S Y)
-    (T : X × Y → K) :
-    (L.prod M).Res T L (fun x => ∑ y, T (x,y)) := by
-  simpa using res_pull_contract T (L.prod M).local_id ((L.prod M).pure_const (1 : K))
-
 theorem res_mul [Finite X] (T : X → K) (h : L.Pure T') :
     L.Res T L (fun x => T x * T' x) :=
   res_pull_mul T L.local_id h

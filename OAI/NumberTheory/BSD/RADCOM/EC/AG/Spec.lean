@@ -96,12 +96,6 @@ def lift (φ : B →ₐ[A] X.Reg) : X ⟶ Spec A B where
 @[simp] lemma lift_apply (φ : B →ₐ[A] X.Reg) {R} (x : X R) (b : B) :
     lift φ x b = (φ b).val x := rfl
 
-def homEquiv : (X ⟶ Spec A B) ≃ (B →ₐ[A] X.Reg) where
-  toFun f := f.reg.comp (reg A B)
-  invFun := lift
-  left_inv _ := rfl
-  right_inv _ := rfl
-
 def map (φ : B →ₐ[A] C) : Spec A C ⟶ Spec A B where
   app x := x.comp φ
   natural _ _ := rfl

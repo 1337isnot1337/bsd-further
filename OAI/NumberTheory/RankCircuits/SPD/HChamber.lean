@@ -96,9 +96,6 @@ namespace NSA
 @[internal] def hmap₃ {A B C D : Type*} (f : A → B → C → D) (x : Hy A) (y : Hy B) (z : Hy C) :
     Hy D := ★(f x y z)
 
-variable {A B C D : Type*} [TopologicalSpace A] [TopologicalSpace B]
-  [TopologicalSpace C] [TopologicalSpace D]
-
 end NSA
 
 namespace HPanel

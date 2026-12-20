@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score.Block
@@ -63,80 +64,59 @@ def Mid (f : Duo → ℝ) : Prop :=
   ∀ u v, Duo.Cost S v → c.Has u → c.Has (u + v) → c.Has (u + v + v) →
     2 * f (u + v) ≤ f u + f (u + v + v)
 
-private theorem interval_max {g : ℝ → ℝ} {a b k : ℝ}
-    (ha : a ∈ S) (hb : b ∈ S) (ga : g a ≤ k) (gb : g b ≤ k)
-    (bounded : ∃ M, ∀ x ∈ S, a ≤ x → x ≤ b → g x ≤ M)
-    (mid : ∀ x ∈ S, ∀ t ∈ S, 0 ≤ t → a ≤ x → x + t + t ≤ b →
-      2 * g (x + t) ≤ g x + g (x + t + t))
-    {x : ℝ} (hx : x ∈ S) (l : a ≤ x) (r : x ≤ b) : g x ≤ k := by
-  let s := g '' {y | y ∈ S ∧ a ≤ y ∧ y ≤ b}
-  have bd : BddAbove s := by
-    obtain ⟨M, h⟩ := bounded
-    use M
-    rintro _ ⟨y, ⟨hy, p, q⟩, rfl⟩
-    exact h y hy p q
-  have h : ∀ y ∈ S, a ≤ y → y ≤ b → g y ≤ sSup s :=
-    fun y hy p q => le_csSup bd ⟨y, ⟨hy, p, q⟩, rfl⟩
-  have : sSup s ≤ (sSup s + k) / 2 := by
-    apply csSup_le
-    · exact ⟨_, x, ⟨hx, l, r⟩, rfl⟩
-    rintro _ ⟨y, ⟨hy, p, q⟩, rfl⟩
-    rcases le_total (y - a) (b - y) with e|e
-    · have i := mid a ha (y - a) (S.sub_mem hy ha)
-        (by linarith) le_rfl (by linarith)
+variable {c} {u : Duo}
 
-      rw [show a + (y - a) = y by linarith] at i
-      linarith [h (y + (y - a)) (S.add_mem hy (S.sub_mem hy ha)) (by linarith) (by linarith)]
-    · have hz := S.sub_mem hy (S.sub_mem hb hy)
-      have i := mid _ hz _ (S.sub_mem hb hy) (by linarith) (by linarith) (by linarith)
-      rw [sub_add_cancel, show y + (b - y) = b by linarith] at i
-      linarith [h _ hz (by linarith) (by linarith)]
-  linarith [h _ hx l r]
-
-private def set (u : Duo) (b : Bool) (i : Fin 3) (x : ℝ) : Duo :=
-  fun b' i' => if b' = b ∧ i' = i then x else u b' i'
-
-private theorem set_add (u : Duo) (b : Bool) (i : Fin 3) (x t : ℝ) :
-    set u b i (x + t) = set u b i x + Duo.cost b (.axis i) t := by
-  funext b' i'
-  by_cases a : b' = b
-  · by_cases j : i' = i <;> simp [set, Duo.cost, Ray.vec, a, j]
-  · simp [set, Duo.cost, a]
-
-private theorem set_self (u : Duo) (b : Bool) (i : Fin 3) : set u b i (u b i) = u := by
-  funext b' i'
-  unfold set
-  split
-  · next h => rw [h.1, h.2]
-  · rfl
-
-variable {c} {u : Duo} {b : Bool} {i : Fin 3} {x : ℝ}
-
-private theorem Has.set' (h : c.Has u) (b) (hx : x ∈ S)
-    (p : c.lo i ≤ x) (q : x ≤ c.hi i) : c.Has (set u b i x) where
-  mem d j := by
-    unfold set
-    split
-    · exact hx
-    · exact h.mem d j
-  lo d j := by
-    unfold set
-    split
-    · next k => rw [k.2]; exact p
-    · exact h.lo d j
-  hi d j := by
-    unfold set
-    split
-    · next k => rw [k.2]; exact q
-    · exact h.hi d j
-
-private theorem Pins.set' {I} (h : c.Pins u (insert (b, i) I))
-    (hx : x = c.lo i ∨ x = c.hi i) : c.Pins (set u b i x) I := by
-  intro d j n
-  unfold set
-  split
-  · next k => rw [k.2]; exact hx
-  · next k => exact h d j (by simp [k, n])
+/-- Move both ways until one endpoint pins the chosen coordinate.
+Midpoint convexity then doubles any excess over the bound on the smaller faces. -/
+private theorem reflect {f : Duo → ℝ} (mid : c.Mid f)
+    {I : Finset (Bool × Fin 3)} {k : ℝ} {b i}
+    (bound : ∀ {v}, c.Has v → c.Pins v I → f v ≤ k)
+    (hu : c.Has u) (hp : c.Pins u (insert (b, i) I)) :
+    ∃ v, c.Has v ∧ c.Pins v (insert (b, i) I) ∧ 2 * f u ≤ f v + k := by
+  let t := min (u b i - c.lo i) (c.hi i - u b i)
+  let d := Duo.cost b (.axis i) t
+  have ht : t ∈ S := min_rec' (fun z => z ∈ S) (S.sub_mem (hu.mem b i) (c.lo_in i))
+    (S.sub_mem (c.hi_in i) (hu.mem b i))
+  have tn : 0 ≤ t := le_min (sub_nonneg.mpr (hu.lo b i)) (sub_nonneg.mpr (hu.hi b i))
+  have cost : Duo.Cost S d := .step _ _ ht tn
+  have axis : d b i = t := by simp [d, Duo.cost, Ray.vec]
+  have off (a j) (h : (a, j) ≠ (b, i)) : d a j = 0 := by
+    by_cases e : a = b
+    · have ne : j ≠ i := fun e' => h (Prod.ext e e')
+      simp [d, Duo.cost, Ray.vec, e, ne]
+    · simp [d, Duo.cost, e]
+  have side (v : Duo) (hv : v.In S) (same : ∀ a j, (a, j) ≠ (b, i) → v a j = u a j)
+      (lo : c.lo i ≤ v b i) (hi : v b i ≤ c.hi i) :
+      c.Has v ∧ c.Pins v (insert (b, i) I) ∧ (v b i = c.lo i ∨ v b i = c.hi i → f v ≤ k) := by
+    have box (a j) : c.lo j ≤ v a j ∧ v a j ≤ c.hi j := by
+      by_cases e : (a, j) = (b, i)
+      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
+        exact ⟨lo, hi⟩
+      rw [same _ _ e]
+      exact ⟨hu.lo a j, hu.hi a j⟩
+    have h : c.Has v := ⟨hv, fun a j => (box a j).1, fun a j => (box a j).2⟩
+    have p : c.Pins v (insert (b, i) I) := by
+      intro a j ha
+      rw [same _ _ (fun e => ha (by simp [e]))]
+      exact hp _ _ ha
+    refine ⟨h, p, fun e => bound h (fun a j ha => ?_)⟩
+    by_cases eq : (a, j) = (b, i)
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq
+      exact e
+    exact p a j (by simp [eq, ha])
+  have l : t ≤ u b i - c.lo i := min_le_left ..
+  have r : t ≤ c.hi i - u b i := min_le_right ..
+  obtain ⟨hl, pl, fl⟩ := side (u - d) (fun a j => S.sub_mem (hu.mem a j) (cost.mem a j))
+    (fun a j h => by simp [off a j h]) (by simp [axis]; linarith) (by simp [axis]; linarith)
+  obtain ⟨hr, pr, fr⟩ := side (u + d) (hu.mem.add cost.mem)
+    (fun a j h => by simp [off a j h]) (by simp [axis]; linarith) (by simp [axis]; linarith)
+  have h := mid (u - d) d cost hl
+  rw [sub_add_cancel] at h
+  rcases le_total (u b i - c.lo i) (c.hi i - u b i) with e | e
+  · have le := fl (.inl (by simp [axis, t, min_eq_left e]))
+    exact ⟨_, hr, pr, by linarith only [h hu hr, le]⟩
+  · have le := fr (.inr (by simp [axis, t, min_eq_right e]))
+    exact ⟨_, hl, pl, by linarith only [h hu hr, le]⟩
 
 private theorem Pins.corner' (h : c.Pins u ∅) : ∃ e, u = c.corner e := by
   classical
@@ -162,22 +142,22 @@ theorem maximum (mid : c.Mid f)
     obtain ⟨e, rfl⟩ := h.corner'
     exact corners e
   | @insert p I _ ih =>
-    obtain ⟨b, i⟩ := p
     intro h
-    rw [← set_self u b i]
-    refine interval_max (g := fun x => f (set u b i x)) (c.lo_in i) (c.hi_in i)
-      ?_ ?_ ?_ ?_ (hu.mem b i) (hu.lo b i) (hu.hi b i)
-    · exact ih (hu.set' b (c.lo_in i) le_rfl (c.le i)) (h.set' (.inl rfl))
-    · exact ih (hu.set' b (c.hi_in i) (c.le i) le_rfl) (h.set' (.inr rfl))
-    · exact ⟨M, fun _ hx p q => hM _ (hu.set' b hx p q)⟩
-    · intro x hx t ht nn p q
-      simp only [set_add]
-      apply mid _ _ (.step _ _ ht nn)
-      · exact hu.set' b hx p (by linarith)
-      · rw [← set_add]
-        exact hu.set' b (S.add_mem hx ht) (by linarith) (by linarith)
-      · rw [← set_add, ← set_add]
-        exact hu.set' b (S.add_mem (S.add_mem hx ht) ht) (by linarith) q
+    by_contra! bad
+    -- A single violation yields arbitrarily large violations on this same face.
+    have grow (n : ℕ) : ∃ v, c.Has v ∧ c.Pins v (insert p I) ∧
+        f u + n * (f u - k) ≤ f v := by
+      induction n with
+      | zero => exact ⟨u, hu, h, by simp⟩
+      | succ n ih' =>
+        obtain ⟨v, hv, pv, le⟩ := ih'
+        obtain ⟨w, hw, pw, step⟩ := reflect mid ih hv pv
+        refine ⟨w, hw, pw, ?_⟩
+        rw [Nat.cast_succ]
+        linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) n) (sub_nonneg.mpr bad.le)]
+    obtain ⟨n, hn⟩ := exists_nat_gt ((M - f u) / (f u - k))
+    obtain ⟨v, hv, _, le⟩ := grow n
+    linarith [(div_lt_iff₀ (sub_pos.mpr bad)).mp hn, hM v hv]
 
 theorem Mid.sub (mid : c.Mid f) {g : Duo → ℝ}
     (aff : ∀ u d, Duo.Cost S d → g u + g (u + d + d) = 2 * g (u + d)) :
