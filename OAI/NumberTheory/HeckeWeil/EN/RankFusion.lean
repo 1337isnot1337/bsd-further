@@ -103,10 +103,4 @@ lemma dist_pull (hf : Quasi f) (a) (y z : Em G B) :
   simpa [pull] using (le_add_of_nonneg_left (sq_nonneg _)).trans
     (tkp_dist hf (anchor a) (anchor a) y z)
 
-lemma dist_push (hf : Quasi f) (b) (x z : Em G A) :
-    dist (push b f x) (push b f z) ≤ dist x z := by
-  apply le_of_sq_le_sq _ dist_nonneg
-  simpa [push] using (le_add_of_nonneg_right (sq_nonneg _)).trans
-    (tkp_dist hf x z (anchor b) (anchor b))
-
 end OAI.NumberTheory.HeckeWeil.Ent.ENProof

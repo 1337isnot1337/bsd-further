@@ -74,13 +74,6 @@ end
 
 /-! ## Cancellation -/
 
-/-- Precomposition with an integral epimorphism preserves pole.
-Here epimorphism means in W.C. -/
-theorem pole_precomp_epi (k : W.Integral C A g) (e : (W.lift C A g).Epi) :
-    W.pole C B (f ⊚ g) = W.pole A B f := by
-  rw [h.pole_precomp k, e.im, W.tgt_lift, Charge.gap,
-    inf_eq_right.mpr h.below.fullCut.le, W.charge_full, h.below.charge_im, h.pole_eq]
-
 theorem pole_postcomp_le (k : W.Integral B C g) :
     W.pole A C (g ⊚ f) ≤ W.pole A B f := by
   simpa only [k.pole_zero, zero_add] using k.rational.pole_comp h

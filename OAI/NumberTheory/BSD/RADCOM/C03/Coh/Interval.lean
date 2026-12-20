@@ -101,11 +101,6 @@ theorem eta_proj :
 
 /-! ## Subobject bundle identifies the lower interval -/
 
-theorem reg_incl_map (k : W.Reg (W.pre A X) Y) :
-    W.Reg A (((W.η.ob A).incl X).map Y) := by
-  rw [← h.eta_inc]
-  exact k.map h.bundle (W.inc_on A X)
-
 theorem reg_incl_comap (k : W.Reg A Y) :
     W.Reg (W.pre A X) (((W.η.ob A).incl X).comap Y) := by
   rw [← h.eta_inc]

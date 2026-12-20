@@ -94,12 +94,6 @@ lemma rotates (h : Disjoint A B) (hx : S.On A x) (hx' : S.On A x') (hy : S.On B 
   rw [Rotates, S.pair_eq h (hx.cadd hx') hy, S.pair_eq h hx hy, S.pair_eq h hx' hy, len_cadd,
     add_mul]
 
-lemma rotates_rect (h : Disjoint A B)
-    (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y') :
-    Rotates (cadd x y) x' y' :=
-  rotates_cadd (S.rotates h hx hx' hy) (S.rotates h hx hx' hy')
-    (S.rotates h.symm hy hy' hx) (S.rotates h.symm hy hy' (hx.cadd hx'))
-
 lemma interchange (h : Disjoint A B)
     (hx : S.On A x) (hy : S.On B y) (hx' : S.On A x') (hy' : S.On B y') :
     cadd (cadd x y) (cadd x' y') = cadd (cadd x x') (cadd y y') :=

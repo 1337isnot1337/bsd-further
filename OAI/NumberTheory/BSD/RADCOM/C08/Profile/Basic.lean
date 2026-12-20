@@ -125,8 +125,6 @@ lemma ltv_ltv (x y : Z G) : (P.ltv x).ltv y = P.ltv (y * x) := by
 
 @[simp] lemma ltv_zero (x : Z G) : (0 : Profile G).ltv x = 0 := rfl
 
-lemma ltv_sub (x : Z G) : (P - Q).ltv x = P.ltv x - Q.ltv x := rfl
-
 lemma rev_mono {P Q : Profile G} (h : P ≤ Q) : P.rev ≤ Q.rev :=
   fun z => mul_le_mul_of_nonneg_left (h _) z⁻¹.R_pos.le
 
@@ -161,12 +159,6 @@ lemma rev_rt (x : Z G) : (P.rt x).rev = (P.rev.ltv x⁻¹).scale x.R := by
   rw [rev_apply, rt_apply, scale_apply_of_nonneg _ x.R_pos.le,
     ltv_apply, rev_apply, inv_inv, mul_inv_rev, Z.R_mul, Z.R_inv x,
     ← mul_assoc, mul_left_comm x.R, mul_inv_cancel₀ x.R_ne_zero, mul_one]
-
-lemma rev_ltv (x : Z G) : (P.ltv x).rev = (P.rev.rt x⁻¹).scale x.R := by
-  ext z
-  rw [rev_apply, ltv_apply, scale_apply_of_nonneg _ x.R_pos.le,
-    rt_apply, rev_apply, inv_inv, mul_inv_rev, Z.R_mul, Z.R_inv x,
-    ← mul_assoc, mul_inv_cancel_left₀ x.R_ne_zero]
 
 /-! ### Pieces and steps -/
 

@@ -46,8 +46,6 @@ variable {l l' : Lane a} {j j' : Fin 4} {m n : ℕ} {s t : Finset (Lane a)}
 
 @[simp] lemma ξ_inj : ξ m = ξ n ↔ m = n := by simp [ξ]
 
-lemma ξ_injective : Function.Injective ξ := fun _ _ => ξ_inj.mp
-
 @[simp] lemma ξ_ne_μ (n) (l : Lane a) (j) : ξ n ≠ μ l j := by
   unfold ξ μ; omega
 

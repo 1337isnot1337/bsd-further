@@ -31,11 +31,6 @@ lemma outer_symm (w : I → ℤ) : (outer w).IsSymm :=
 @[simp] lemma outer_neg (w : I → ℤ) : outer (-w) = outer w := by
   ext; simp [outer_apply]
 
-lemma outer_smul (n : ℤ) (w : I → ℤ) : outer (n • w) = n^2 • outer w := by
-  ext
-  simp only [outer_apply, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul]
-  ring
-
 section qval
 variable [Fintype I] [Fintype J]
 

@@ -192,9 +192,6 @@ lemma reflect_involutive : Function.Involutive reflect := by
   intro a; exact call_ext (by simp)
 @[simp] lemma reflect_reflect : a.reflect.reflect = a := reflect_involutive a
 
-lemma put_ext {a b : SLaw} (h : ∀ t, a.put t = b.put t) : a = b :=
-  reflect_involutive.injective (call_ext (by simp [h]))
-
 @[simp] lemma reflect_zero : reflect 0 = 0 := call_ext (by simp)
 @[simp] lemma reflect_dirac (x) : (dirac x).reflect = dirac (-x) :=
   call_ext fun _ ↦ by rw [call_reflect, put_dirac, call_dirac]; congr 1; ring
@@ -269,9 +266,6 @@ lemma restrict_add_compl {S} (hS : MeasurableSet S) : a.restrict S + a.restrict 
   ext (Measure.restrict_add_restrict_compl hS)
 lemma lower_restrict_Ici (t) : (a.restrict (Ici t)).Lower t :=
   ae_restrict_mem measurableSet_Ici
-lemma upper_restrict_Iic (t) : (a.restrict (Iic t)).Upper t :=
-  ae_restrict_mem measurableSet_Iic
-
 lemma call_secant (hst : s < t) :
     (a.call s - a.call t) / (t - s) ∈ Icc (a.μ.real (Ici t)) (a.μ.real (Ioi s)) :=
   OAI.NumberTheory.HeckeWeil.AR.Strike.secant a.integrable hst
