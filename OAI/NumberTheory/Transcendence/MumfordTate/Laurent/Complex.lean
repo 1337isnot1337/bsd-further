@@ -17,7 +17,7 @@ We bridge the two faces of meromorphic germs:
 
 A function on the punctured disk admits a representing series iff it is holomorphic
 and extends meromorphically over the puncture. The series is then unique, the order
-matches, and differentiation may be done termwise.
+matches, and the sum is analytic on the punctured disk.
 -/
 
 @[expose] public section
@@ -117,20 +117,6 @@ lemma hasSumAt_coe (p : ℂ⟦X⟧) :
     have : i < 0 := lt_of_not_ge fun h => hi ⟨i.toNat, Int.toNat_of_nonneg h⟩
     rw [(hasOrder_coe p).coeff_eq_zero this, zero_mul]
 
-lemma hasSumAt_mapHom {R : Type*} [CommRing R] (φ : R →+* ℂ) (s : R⸨X⸩) :
-    HasSumAt (mapHom φ s) z x ↔ HasSum (fun n => φ (s.coeff n) * z ^ n) x := by
-  simp only [HasSumAt, coeff_mapHom]
-
-open scoped Polynomial in
-lemma HasSumAt.polynomial (p : ℂ[X]) (z : ℂ) :
-    HasSumAt (p : ℂ⟦X⟧) z (p.eval z) := by
-  rw [hasSumAt_coe]
-  have := hasSum_taylorSeries
-    (f := fun z => p.eval z)
-    (fun w _ => (AnalyticOnNhd.eval_polynomial p w trivial).differentiableAt.differentiableWithinAt)
-    (x := 0) (r := ‖z‖+1) (z := z) (by simp)
-  simpa only [sub_zero, taylorSeries_zero_polynomial] using this
-
 lemma hasSumAt_expand (e : ℕ+) :
     HasSumAt (expand e s) z x ↔ HasSumAt s (z ^ (e : ℕ)) x := by
   have hi : Function.Injective ((e : ℤ) * ·) :=
@@ -157,7 +143,7 @@ def AtZero (s : ℂ⸨X⸩) (f : ℂ → ℂ) : Prop :=
 /-- Open punctured disk. -/
 def punctured (r : ℝ) : Set ℂ := {z | z ≠ 0 ∧ ‖z‖ < r}
 
-variable {r r' : ℝ} {f g : ℂ → ℂ}
+variable {r : ℝ} {f g : ℂ → ℂ}
 
 lemma punctured_eq (r) : punctured r = ball 0 r \ {0} := by
   ext z; simp [punctured, and_comm]
@@ -181,37 +167,12 @@ lemma Represents.congr (hs : Represents s r f) (eq : EqOn f g (punctured r)) :
     Represents s r g :=
   fun _ hz h => eq ⟨hz, h⟩ ▸ hs hz h
 
-lemma Represents.mono (hs : Represents s r f) (hr : r' ≤ r) : Represents s r' f :=
-  fun _ hz h => hs hz (h.trans_le hr)
-
 lemma AtZero.congr (hs : AtZero s f) (eq : f =ᶠ[𝓝[≠] 0] g) : AtZero s g :=
   (eq.and hs).mono fun _ ⟨e, h⟩ => e ▸ h
-
-lemma Represents.zero : Represents 0 r 0 :=
-  fun _ _ _ => .zero
-
-lemma Represents.one : Represents 1 r 1 :=
-  fun _ _ _ => .one
 
 lemma Represents.single (i : ℤ) (c : ℂ) :
     Represents (single i c) r (fun z => c * z ^ i) :=
   fun _ _ _ => .single i c
-
-lemma Represents.C (c : ℂ) :
-    Represents (C c) r (fun _ => c) :=
-  fun _ _ _ => .C c
-
-lemma Represents.neg (hs : Represents s r f) :
-    Represents (-s) r (-f) :=
-  fun _ hz h => (hs hz h).neg
-
-lemma Represents.add (hs : Represents s r f) (ht : Represents t r g) :
-    Represents (s + t) r (f + g) :=
-  fun _ hz h => (hs hz h).add (ht hz h)
-
-lemma Represents.sub (hs : Represents s r f) (ht : Represents t r g) :
-    Represents (s - t) r (f - g) :=
-  fun _ hz h => (hs hz h).sub (ht hz h)
 
 lemma Represents.mul (hs : Represents s r f) (ht : Represents t r g) :
     Represents (s * t) r (f * g) :=
@@ -226,20 +187,6 @@ lemma AtZero.one : AtZero 1 1 :=
 lemma AtZero.single (i : ℤ) (c : ℂ) :
     AtZero (single i c) (fun z => c * z ^ i) :=
   Eventually.of_forall fun _ => .single i c
-
-lemma AtZero.C (c : ℂ) :
-    AtZero (C c) (fun _ => c) :=
-  Eventually.of_forall fun _ => .C c
-
-lemma AtZero.neg (hs : AtZero s f) :
-    AtZero (-s) (-f) := by
-  unfold AtZero at *
-  filter_upwards [hs] with z hs using hs.neg
-
-lemma AtZero.add (hs : AtZero s f) (ht : AtZero t g) :
-    AtZero (s + t) (f + g) := by
-  unfold AtZero at *
-  filter_upwards [hs, ht] with z hs ht using hs.add ht
 
 lemma AtZero.sub (hs : AtZero s f) (ht : AtZero t g) :
     AtZero (s - t) (f - g) := by
@@ -319,10 +266,6 @@ lemma AtZero.unique (hs : AtZero s f) (ht : AtZero t f) : s = t := by
   have := (hs.sub ht).orderTop
   simpa [meromorphicOrderAt_eq_top_iff, sub_eq_zero] using this
 
-lemma Represents.unique (hs : Represents s r f) (ht : Represents t r f) (hr : 0 < r) :
-    s = t :=
-  (hs.atZero hr).unique (ht.atZero hr)
-
 lemma Represents.analyticOnNhd (hs : Represents s r f) :
     AnalyticOnNhd ℂ f (punctured r) := by
   obtain ⟨g, hg, e, -⟩ := hs.normal
@@ -391,12 +334,6 @@ lemma AtZero.inv (hs : AtZero s f) : AtZero s⁻¹ f⁻¹ := by
     (hs.eventually_ne hn).mono fun z hz => by simp [hz]
   rwa [← eq_inv_of_mul_eq_one_left this]
 
-lemma Represents.inv (hs : Represents s r f) (hne : ∀ z ∈ punctured r, f z ≠ 0) :
-    Represents s⁻¹ r f⁻¹ := by
-  intro z hz h
-  exact (hs.atZero ((norm_nonneg z).trans_lt h)).inv.represents
-    (hs.differentiableOn.inv hne) hz h
-
 lemma meromorphicAt_of_moderate
     (hd : ∀ᶠ z in 𝓝[≠] (0:ℂ), DifferentiableAt ℂ f z)
     (n : ℕ) (C : ℝ)
@@ -428,146 +365,5 @@ lemma exists_represents_of_moderate (hr : 0 < r) (hd : DifferentiableOn ℂ f (p
 def sumAt (s : ℂ⸨X⸩) (z : ℂ) : ℂ := ∑' n, s.coeff n * z ^ n
 
 lemma HasSumAt.sumAt (hs : HasSumAt s z x) : s.sumAt z = x := HasSum.tsum_eq hs
-
-lemma Represents.canonical (hs : Represents s r f) : Represents s r s.sumAt :=
-  hs.congr fun _ h => (hs h.1 h.2).sumAt.symm
-
-lemma AtZero.canonical (hs : AtZero s f) : AtZero s s.sumAt :=
-  hs.congr (Eventually.mono hs fun _ h => h.sumAt.symm)
-
-variable {e : ℕ+}
-
-lemma Represents.expand (hs : Represents s (r ^ (e:ℕ)) f) :
-    Represents (LaurentSeries.expand e s) r (fun z => f (z ^ (e:ℕ))) := by
-  intro z hz h
-  rw [hasSumAt_expand]
-  apply hs (pow_ne_zero _ hz)
-  rw [norm_pow]
-  exact pow_lt_pow_left₀ h (norm_nonneg _) e.pos.ne'
-
-/-! ### Differentiation -/
-
-lemma coeff_derivative_complex (s : ℂ⸨X⸩) (n : ℤ) :
-    (derivative ℂ s).coeff n = (n+1 : ℂ) * s.coeff (n+1) := by
-  simp [derivative_apply, hasseDeriv_coeff, zsmul_eq_mul]
-
-lemma derivative_complex_coe (p : ℂ⟦X⟧) :
-    derivative ℂ (p : ℂ⸨X⸩) = PowerSeries.derivative p := by
-  ext n
-  rw [coeff_derivative_complex]
-  rcases le_or_gt 0 n with h | h
-  · lift n to ℕ using h
-    rw [← Nat.cast_succ, coeff_coe_powerSeries, coeff_coe_powerSeries, PowerSeries.coeff_derivative]
-    push_cast
-    ring
-  · rw [(hasOrder_coe _).coeff_eq_zero h]
-    rcases lt_or_eq_of_le (show n ≤ -1 by omega) with h | rfl
-    · rw [(hasOrder_coe _).coeff_eq_zero (by omega), mul_zero]
-    · simp
-
-lemma derivative_complex_shift (i : ℤ) (s : ℂ⸨X⸩) :
-    derivative ℂ (single i 1 * s) =
-      single (i - 1) (i:ℂ) * s + single i 1 * derivative ℂ s := by
-  ext n
-  simp only [coeff_add, coeff_derivative_complex, coeff_single_mul]
-  rw [show n-(i-1) = n+1-i by omega, show n-i+1 = n+1-i by omega]
-  push_cast
-  ring
-
-lemma AtZero.derivative (hs : AtZero s f) : AtZero (derivative ℂ s) (deriv f) := by
-  obtain ⟨g, hg, e, -⟩ := hs.normal
-  generalize s.order = i at e
-  have tg := AtZero.taylor hg
-  have eq := hs.unique (((AtZero.single i 1).mul tg).congr (by simpa [EventuallyEq] using e.symm))
-  rw [eq, derivative_complex_shift, derivative_complex_coe, ← taylorSeries_deriv]
-  refine (((AtZero.single _ _).mul tg).add
-    ((AtZero.single i 1).mul (.taylor hg.deriv))).congr ?_
-  filter_upwards [eventually_eventually_nhdsWithin.mpr e, self_mem_nhdsWithin,
-    hg.eventually_analyticAt.filter_mono nhdsWithin_le_nhds] with z dz hz hg
-  have d := (hasDerivAt_zpow i z (Or.inl hz)).mul hg.differentiableAt.hasDerivAt
-  rw [isClosed_singleton.isOpen_compl.nhdsWithin_eq hz] at dz
-  simpa using (d.congr_of_eventuallyEq dz).deriv.symm
-
-lemma Represents.derivative (hs : Represents s r f) :
-    Represents (derivative ℂ s) r (deriv f) := by
-  intro z hz h
-  exact (hs.atZero ((norm_nonneg z).trans_lt h)).derivative.represents
-    (fun w hw => (hs.analyticOnNhd w hw).deriv.differentiableAt.differentiableWithinAt) hz h
-
-/-! ### Convergent meromorphic germs -/
-
-/-- Convergence in some punctured neighborhood. -/
-def Converges (s : ℂ⸨X⸩) : Prop := AtZero s s.sumAt
-
-lemma AtZero.converges (hs : AtZero s f) : Converges s := hs.canonical
-
-lemma Converges.atZero (hs : Converges s) : AtZero s s.sumAt := hs
-
-lemma Converges.derivative (hs : Converges s) : Converges (derivative ℂ s) :=
-  hs.atZero.derivative.converges
-
-/-- Subfield of convergent Laurent series. -/
-def convergentField : Subfield ℂ⸨X⸩ where
-  carrier := {s | s.Converges}
-  zero_mem' := AtZero.zero.converges
-  one_mem' := AtZero.one.converges
-  add_mem' {_ _} hs ht := (AtZero.add hs ht).converges
-  neg_mem' {_} hs := (AtZero.neg hs).converges
-  mul_mem' {_ _} hs ht := (AtZero.mul hs ht).converges
-  inv_mem' {_} hs := (AtZero.inv hs).converges
-
-/-- Primitive for Euler derivative, skipping constant coefficient. -/
-def eulerPrim (s : ℂ⸨X⸩) : ℂ⸨X⸩ :=
-  ⟨fun n => s.coeff n / n, s.isPWO_support.mono <| by
-    intro i hi
-    exact fun h => hi (by change s.coeff i / i = 0; rw [h, zero_div])⟩
-
-lemma coeff_eulerPrim (s : ℂ⸨X⸩) (n : ℤ) :
-    s.eulerPrim.coeff n = s.coeff n / n := rfl
-
-lemma eulerPrim_eqn (s : ℂ⸨X⸩) :
-    single (1:ℤ) 1 * derivative ℂ s.eulerPrim = s - single 0 (s.coeff 0) := by
-  ext n
-  rw [coeff_single_mul, coeff_derivative_complex, coeff_eulerPrim, sub_add_cancel,
-    coeff_sub, coeff_single]
-  push_cast
-  by_cases hn : n = 0
-  · subst n; simp
-  · have : (n:ℂ) ≠ 0 := by exact_mod_cast hn
-    simp [hn]
-    field_simp
-
-lemma Converges.eulerPrim (hs : Converges s) : Converges s.eulerPrim := by
-  unfold Converges AtZero HasSumAt at *
-  filter_upwards [hs] with z hz
-  apply Summable.hasSum
-  refine hz.summable.norm.of_norm_bounded fun n => ?_
-  rw [coeff_eulerPrim, div_mul_eq_mul_div, norm_div]
-  by_cases hn : n = 0
-  · subst n; simp
-  · refine div_le_self (norm_nonneg _) ?_
-    rw [Complex.norm_intCast]
-    exact_mod_cast Int.one_le_abs hn
-
-lemma HasSumAt.of_norm_le (hs : HasSumAt s z x) {w : ℂ} (hw : ‖w‖ ≤ ‖z‖) :
-    HasSumAt s w (s.sumAt w) := by
-  by_cases hz : w = 0
-  · subst w; rw [(hasSumAt_zero s).sumAt]; exact hasSumAt_zero _
-  have hz' : z ≠ 0 := norm_pos_iff.mp ((norm_pos_iff.mpr hz).trans_le hw)
-  let p := s.powerSeriesPart
-  have tsum : Summable (fun n => PowerSeries.coeff n p * w ^ n) := by
-    refine ((hasSumAt_coe p).mp (hs.part hz')).summable.norm.of_norm_bounded fun n => ?_
-    simp only [norm_mul, norm_pow]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hw _) (norm_nonneg _)
-  have h := (HasSumAt.single s.order 1).mul ((hasSumAt_coe _).mpr tsum.hasSum) hz
-  dsimp [p] at h
-  rw [single_order_mul_powerSeriesPart] at h
-  rwa [h.sumAt]
-
-lemma HasSumAt.represents (hs : HasSumAt s z x) : Represents s ‖z‖ s.sumAt :=
-  fun _ _ h => hs.of_norm_le h.le
-
-lemma HasSumAt.converges (hs : HasSumAt s z x) (hz : z ≠ 0) : Converges s :=
-  (hs.represents.atZero (norm_pos_iff.mpr hz)).converges
 
 end LaurentSeries
