@@ -24,6 +24,8 @@ The table uses generators $`g\bmod q,\ f\bmod r`$, the **unnormalized** binary q
 |5|41, 6|71, 7|4, 3, 1|53205453935297265625|
 |7|29, 2|43, 3|1, 6, 4|329987600197911369878605982519858012224|
 
+For the first row, the [cubic descent](tame-cubic.md) treats the other primes as well. The [sextic calculation](tame-cubic-four.md) accounts for the full factor 16 at two.
+
 ## 1. Exact binary forms
 
 Let $`w_q(g)=w_r(f)=1`$ define additive characters on the two unit groups. In the normalization of [`tame-augmentation.md`](tame-augmentation.md) with $`D=1`$ there, set

@@ -229,6 +229,9 @@ The first draft of a calculation may use different notation from its review. A l
 - [The tame Bockstein on rational points](notes/tame-height.md)
 - [What an equivariant unit comparison could determine](notes/tame-units.md)
 - [New Sha in a compositum with no growth in the cyclic subfields](notes/tame-plane.md)
+- [A relative leading formula with new groups at two and three](notes/tame-cubic.md)
+- [Detecting order four by splitting one class over a sextic field](notes/tame-cubic-four.md)
+- [Reconstructing three sextic conic points from cubic witnesses](notes/tame-cubic-conics.md)
 - [Elementary divisors from the fields of prime degree](notes/tame-towers.md)
 
 ## Heegner points and determinants
