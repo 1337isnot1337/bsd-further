@@ -45,6 +45,17 @@ python3 -B selmer-recovery-check.py
 
 [The calculation](descent-radii.cc) prints enclosures for the periods, regulators, leading coefficients and both ratios. For 389 and 5077 it reports `both absolute errors below 10^-90`. The interpretation requires the point bases and bounds discussed in [the descent note](../notes/descent-radii.md).
 
+## Quadratic signs at conductor 1088
+
+Use Python 3.10 or later with assertions enabled. [The modular-symbol test](tor-examples.py) also needs cypari2 and PARI. The [coefficient test](tor-coefficients.py) uses the standard library.
+
+```sh
+python3 -B tor-examples.py
+python3 -B tor-coefficients.py
+```
+
+The first program computes the four local kernels in [the example](../notes/tor-examples.md), checks the raw and corrected character sums, and tests the [quartic symbol](../notes/tor-colors.md) on 28 inert products. It uses PARI's plus symbol at level 1088 with the connected period. The second program tests the [coefficient calculation](../notes/tor-coefficients.md) through precision eight on 61 lists of primes. It uses point counts, quadratic symbols and the stated representatives of the possible central values. These are finite checks of the two different parts of the argument.
+
 ## Three twists at conductor 767228811
 
 [The rank-two calculation](../notes/selmer-triangle.md) uses two levels of checks. From this directory run `python3 -B triangle-arithmetic.py` for the short test. It uses only the standard library in Python 3.10 or later, with assertions enabled. It verifies the cubic relation, the local bits, the auxiliary point, the small height search and rational error bounds for the two recorded integer sums. It uses the recorded bounds for the real period.
