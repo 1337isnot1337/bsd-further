@@ -59,6 +59,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Tuple counting by EpsilonPhoenix, 5f687926 | 14,061 | 1,931,792 | 73,915,937 | 157,176 (7.52%) |
 | Right-hand slopes by EpsilonPhoenix, b97a6544 | 14,061 | 1,931,789 | 73,915,830 | 157,179 (7.52%) |
 | Modular forms by aggie7375, 2233a2ec | 14,053 | 1,930,632 | 73,868,081 | 158,336 (7.58%) |
+| Hemisphere projections, shared moments and finite permutations, 90bf3a18 | 14,051 | 1,929,937 | 73,836,563 | 159,031 (7.61%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -136,6 +137,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * In [PR #14](https://github.com/1337isnot1337/bsd-further/pull/14), [EpsilonPhoenix](https://github.com/EpsilonPhoenix) counted the tuples that miss at least one event. Any remaining tuple gives a hitting set. Lean checked Graph and five axiom reports, including greedy and Web.exists_hits.
 * In [PR #15](https://github.com/1337isnot1337/bsd-further/pull/15), EpsilonPhoenix used Mathlib’s translation rule for right-hand neighborhoods. Lean checked Dini. Upper.slope and Upper.segment use only the three permitted axioms.
 * In [PR #12](https://github.com/1337isnot1337/bsd-further/pull/12), [aggie7375](https://github.com/aggie7375) used a common transcendence basis to compare two number field embeddings. Sampling the norm of a modular form at level one also gave a shorter proof of finite dimensionality. The contributor reported a focused build of the changed modules and their direct callers. We checked extend_embedding separately with the file’s Mathlib imports. It used only the three permitted axioms.
+* Lean checked the nine revised modules in 90bf3a18. The sphere argument projects each open hemisphere onto a hyperplane and recovers points by normalization. The Laplace proof shares a polynomial approximation lemma with the zeta proof. A permutation of the source realizes the existing maximal coupling, so Empirical and Mismatch are gone. The 26 modules downstream of Couple were checked for references only.
 
 ## Reproduction
 
