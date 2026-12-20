@@ -73,6 +73,9 @@ The first draft of a calculation may use different notation from its review. A l
 
 ## Finite comparisons and rational lifts
 
+- [Three twists and a nontrivial two-primary group in rank two](notes/selmer-triangle.md)
+- [A cubic descent on the conductor-767228811 example](notes/triangle-descent.md)
+- [The original Cassels–Tate pairing by additive reduction](notes/triangle-pairing.md)
 - [An arithmetic bound for every torsor degree on two curves](notes/descent-radii.md)
 - [Translation averages and Hecke correspondences](notes/reciprocity.md)
 - [A sharp sum on the real boundary and two rational linear factors](notes/fricke.md)

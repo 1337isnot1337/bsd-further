@@ -102,6 +102,7 @@ static Ball root(Curve e, long a, long b) {
   arb_add_error_2exp_si(z.x, -400);
   return z;
 }
+#ifndef BSD_RADII_LIB
 static Ball real_period(Curve e) {
   Ball a = e.N == 389 ? root(e, 1, 2) : root(e, 3, 4);
   Ball b = e.N == 389 ? root(e, 0, 1) : root(e, 2, 3);
@@ -113,9 +114,11 @@ static Ball real_period(Curve e) {
   return 2*circle()/agm;
 }
 
+#endif
+
 // Canonical logarithmic x-height, using the homogeneous duplication
 // polynomials. On these models the rational coordinates never cancel.
-static Ball height(Curve e, int x0) {
+static Ball height(Curve e, int x0, long tail_exp = -311) {
   const long d = 4*e.e+1;
   Ball size = max(1, abs(x0));
   Ball x = x0/size, z = 1/size, h = log_ball(size);
@@ -131,9 +134,10 @@ static Ball height(Curve e, int x0) {
     arb_mul_2exp_si(term.x, term.x, -2*i);
     h = h + term;
   }
-  arb_add_error_2exp_si(h.x, -311);
+  arb_add_error_2exp_si(h.x, tail_exp);
   return h;
 }
+#ifndef BSD_RADII_LIB
 static Ball regulator(Curve e) {
   precision = 3072;
   const bool two = e.N == 389;
@@ -213,3 +217,4 @@ int main() {
   certify_curve({5077, 0, -7, 6, 3, 0});
   flint_cleanup();
 }
+#endif
