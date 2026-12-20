@@ -93,16 +93,6 @@ def THom (i : Λ) : Atlas I Λ →+ Matrix I I ℤ where
 @[simp] lemma neg_L : (-A).L i = -A.L i :=
   map_neg (LHom i) A
 
-lemma nsmul_L (n : ℕ) : (n • A).L i = n • A.L i :=
-  map_nsmul (LHom i) n A
-
-lemma zsmul_L (n : ℤ) : (n • A).L i = n • A.L i :=
-  map_zsmul (LHom i) n A
-
-lemma sum_L {J : Type*} (s : Finset J) (f : J → Atlas I Λ) :
-    (∑ j ∈ s, f j).L i = ∑ j ∈ s, (f j).L i :=
-  map_sum (LHom i) f s
-
 @[simp] lemma zero_T : (0 : Atlas I Λ).T i = 0 :=
   map_zero (THom (I := I) i)
 
@@ -115,12 +105,6 @@ lemma sum_L {J : Type*} (s : Finset J) (f : J → Atlas I Λ) :
 @[simp] lemma neg_T : (-A).T i = -A.T i :=
   map_neg (THom i) A
 
-lemma sum_T {J : Type*} (s : Finset J) (f : J → Atlas I Λ) :
-    (∑ j ∈ s, f j).T i = ∑ j ∈ s, (f j).T i :=
-  map_sum (THom i) f s
-
-lemma lHom_apply : lHom i A = A.l i := rfl
-
 @[simp] lemma zero_l : (0 : Atlas I Λ).l i = 0 :=
   map_zero (lHom (I := I) i)
 
@@ -132,16 +116,6 @@ lemma lHom_apply : lHom i A = A.l i := rfl
 
 @[simp] lemma neg_l : (-A).l i = -A.l i :=
   map_neg (lHom i) A
-
-lemma nsmul_l (n : ℕ) : (n • A).l i = n • A.l i :=
-  map_nsmul (lHom i) n A
-
-lemma zsmul_l (n : ℤ) : (n • A).l i = n • A.l i :=
-  map_zsmul (lHom i) n A
-
-lemma sum_l {J : Type*} (s : Finset J) (f : J → Atlas I Λ) :
-    (∑ j ∈ s, f j).l i = ∑ j ∈ s, (f j).l i :=
-  map_sum (lHom i) f s
 
 @[simp] lemma zero_width : (0 : Atlas I Λ).width i x = 0 :=
   map_zero (widthHom i x)
@@ -162,10 +136,6 @@ def reindex : Atlas I Λ where
   L i := (A₁.L (s i)).pull (rename e)
   T i := (A₁.T (s i)).submatrix e.symm e.symm
   isMat i := (A₁.isMat (s i)).pull_rename_equiv e (by ext; simp)
-
-lemma reindex_l (i : Λ) :
-    ((A₁.reindex e s).l i).mat.submatrix e e = (A₁.l (s i)).mat :=
-  by ext; simp [reindex, l]
 
 end reindex
 
@@ -197,20 +167,6 @@ lemma prod_width (i : Λ) (x : I → ℤ) :
     (A₁.prod A₂ e s).width i x =
       A₁.width (s i).1 (x ∘ e ∘ Sum.inl) + A₂.width (s i).2 (x ∘ e ∘ Sum.inr) :=
   qval_blocks e (prod_T _ _ _ _ _) x
-
-lemma eq_prod
-    (hL : ∀ i, A.L i = (A₁.L (s i).1).pull (rename (e ∘ Sum.inl)) +
-        (A₂.L (s i).2).pull (rename (e ∘ Sum.inr)))
-    (hT : ∀ i, (A.T i).submatrix e e =
-      Matrix.fromBlocks (A₁.T (s i).1) 0 0 (A₂.T (s i).2)) :
-    A = A₁.prod A₂ e s := by
-  apply Atlas.ext
-  · exact funext hL
-  funext i
-  ext j k
-  obtain ⟨j,rfl⟩ := e.surjective j
-  obtain ⟨k,rfl⟩ := e.surjective k
-  exact Matrix.ext_iff.mpr ((hT i).trans (prod_T _ _ e _ _).symm) j k
 
 end prod
 end Atlas
