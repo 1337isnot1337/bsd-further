@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.RamificationInertia.Galois
@@ -42,18 +43,6 @@ private lemma pos : 0 < efac K p ∧ 0 < ffac K p ∧ 0 < gfac K p := by
   exact Module.finrank_pos.ne'
 
 lemma efac_pos : 0 < efac K p := (pos K p).1
-lemma ffac_pos : 0 < ffac K p := (pos K p).2.1
-lemma gfac_pos : 0 < gfac K p := (pos K p).2.2
-
-abbrev Over := (bp p).primesOver (𝓞 K)
-lemma finite_over : Finite (Over K p) := by
-  exact (Set.finite_of_ncard_ne_zero (gfac_pos K p).ne').to_subtype
-
-lemma norm_over (P : Over K p) : Ideal.absNorm P.1 = p.val ^ ffac K p := by
-  rw [ffac, Ideal.inertiaDegIn_eq_inertiaDeg (bp p) P.1 Gal(K/ℚ)]
-  have : P.1.LiesOver (Ideal.span {(p.val : ℤ)}) := P.property.2
-  exact (Ideal.pow_inertiaDeg p.val P.1).symm
-
 /-- Use as local instance to bridge `Algebra.id ℚ` vs `DivisionRing.toRatAlgebra`. -/
 lemma ratGal : @IsGalois ℚ _ ℚ _ (DivisionRing.toRatAlgebra) := by
   exact IsGalois.self ℚ

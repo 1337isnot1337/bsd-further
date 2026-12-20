@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Ray
@@ -10,7 +11,7 @@ open scoped Classical
 
 /-! Primitive characters. -/
 
-variable {K : Type} [Field K] [NumberField K]
+variable {K : Type*} [Field K] [NumberField K]
 
 variable {A : Type*} [AddCommGroup A]
 variable {q : D K →+ A} {F G : D K} {x y : Kˣ}

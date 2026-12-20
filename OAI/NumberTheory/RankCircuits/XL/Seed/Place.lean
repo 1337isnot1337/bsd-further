@@ -20,7 +20,7 @@ open scoped Classical
 
 open scoped nonZeroDivisors
 
-variable (K : Type) [Field K] [NumberField K]
+variable (K : Type*) [Field K] [NumberField K]
 
 /-- Finite places. -/
 abbrev V := IsDedekindDomain.HeightOneSpectrum (𝓞 K)
@@ -36,7 +36,6 @@ def f : ℕ := v.asIdeal.inertiaDeg ℤ
 lemma e_pos : 0 < v.e := Ideal.ramificationIdx_pos ..
 lemma f_pos : 0 < v.f := Ideal.inertiaDeg_pos ..
 
--- As in Zeta.Pr.of_max
 def p : Nat.Primes :=
   ⟨(v.asIdeal.under ℤ).absNorm,
    (Int.prime_absNorm _).mpr (by
@@ -61,9 +60,9 @@ lemma q_pos : 0 < v.q := lt_trans zero_lt_one v.one_lt_q
 
 end V
 
-abbrev D (K : Type) [Field K] := V K →₀ ℤ
+abbrev D (K : Type*) [Field K] := V K →₀ ℤ
 
-abbrev FI (K : Type) [Field K] := (FractionalIdeal (𝓞 K)⁰ K)ˣ
+abbrev FI (K : Type*) [Field K] := (FractionalIdeal (𝓞 K)⁰ K)ˣ
 
 namespace FI
 open FractionalIdeal
@@ -285,7 +284,7 @@ lemma ord_p_pos : 0 < v.ord v.p.val := by
 
 end V
 
-def above (K : Type) [Field K] [NumberField K] (p : Nat.Primes) : Finset (V K) :=
+def above (K : Type*) [Field K] [NumberField K] (p : Nat.Primes) : Finset (V K) :=
   (divisor (p.val : K)).support.filter (fun v ↦ v.p = p)
 
 @[simp] lemma mem_above {p : Nat.Primes} {v : V K} : v ∈ above K p ↔ v.p = p := by
@@ -293,7 +292,7 @@ def above (K : Type) [Field K] [NumberField K] (p : Nat.Primes) : Finset (V K) :
   rintro rfl
   exact v.ord_p_pos.ne'
 
-def over (K : Type) [Field K] [NumberField K] (S : Finset Nat.Primes) : Finset (V K) :=
+def over (K : Type*) [Field K] [NumberField K] (S : Finset Nat.Primes) : Finset (V K) :=
   S.biUnion (above K)
 
 @[simp] lemma mem_over {S : Finset Nat.Primes} {v : V K} : v ∈ over K S ↔ v.p ∈ S := by

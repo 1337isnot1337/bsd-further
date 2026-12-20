@@ -12,10 +12,10 @@ open scoped Classical
 
 /-! Finite shelves of effective divisors. -/
 
-variable {K : Type} [Field K] [NumberField K]
+variable {K : Type*} [Field K] [NumberField K]
 
 
-abbrev deg (K : Type) [Field K] [NumberField K] := Module.finrank ℚ K
+abbrev deg (K : Type*) [Field K] [NumberField K] := Module.finrank ℚ K
 namespace D
 
 variable {I J : D K} {p : Nat.Primes}
@@ -72,7 +72,7 @@ lemma shelf_finite (n : ℕ) : {I : D K | 0 ≤ I ∧ I.size = n}.Finite := by
         obtain ⟨v,hv,J,hj,eq,e'⟩ := peel (p := ⟨p,hp⟩) h d
         exact Set.mem_iUnion₂.mpr ⟨v,hv,J,⟨hj,eq⟩,e'.symm⟩)
 
-def shelf (K : Type) [Field K] [NumberField K] (n : ℕ) : Finset (D K) :=
+def shelf (K : Type*) [Field K] [NumberField K] (n : ℕ) : Finset (D K) :=
   (shelf_finite n).toFinset
 
 @[simp] lemma mem_shelf {n : ℕ} : I ∈ shelf K n ↔ 0 ≤ I ∧ I.size = n := by simp [shelf]
@@ -103,7 +103,7 @@ lemma size_sum {α : Type*} (t : Finset α) (f : α → D K) (h : ∀ a, 0 ≤ f
 
 end D
 
-lemma degree_bound (K : Type) [Field K] [NumberField K] (p : Nat.Primes) :
+lemma degree_bound (K : Type*) [Field K] [NumberField K] (p : Nat.Primes) :
     ∑ v ∈ above K p, v.f ≤ deg K := by
   have le : ∑ v ∈ above K p, v.atom ≤ divisor (p.val : K) := by
     intro v

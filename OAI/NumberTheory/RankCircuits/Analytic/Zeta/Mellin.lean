@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Charge
@@ -141,25 +142,5 @@ lemma cell_charge (J : FI K) {s : ℝ} (hs : 0 < s) :
     simp_rw [ENNReal.ofReal_mul (exp_pos _).le]
     rfl
   · simp
-
-omit [IsGalois ℚ K] in
-lemma tsum_entire (f : FI K → ℝ≥0∞) :
-    (∑' J, {J : FI K | 1 ≤ J}.indicator f J) =
-      ∑' I : II K, f (entire I).val := by
-  rw [← tsum_subtype]
-  exact (entire.tsum_eq (fun J ↦ f J.val)).symm
-
-lemma moment_mellin {s : ℝ} (hs : 0 < s) :
-    moment K s = ENNReal.ofReal (infFactor K s) *
-      ∑' I : II K, ep (-s * log (Ideal.absNorm I.val)) := by
-  classical
-  rw [moment, lintegral_charge K (show Measurable (fun t ↦ ep (s*t)) by fun_prop),
-    Point.integrate
-      ((continuous_ep.measurable.fun_comp
-        (measurable_const.fun_mul Point.meas_b)).fun_mul Point.meas_W)]
-  simp_rw [cell_charge K _ hs]
-  refine (tsum_entire K (fun J ↦ ENNReal.ofReal (infFactor K s) *
-    ep (s * mass J))).trans ?_
-  simp_rw [entire_mass, mul_neg, neg_mul, ENNReal.tsum_mul_left]
 
 end OAI.NumberTheory.RankCircuits.Zeta

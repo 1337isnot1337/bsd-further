@@ -17,7 +17,7 @@ open scoped Classical
 -/
 
 section
-variable {K : Type} [Field K]
+variable {K : Type*} [Field K]
 variable {t u : Finset (V K)} {I J F G : D K}
 
 def Away (t : Finset (V K)) (J : D K) : Prop := ∀ v ∈ t, J v = 0
