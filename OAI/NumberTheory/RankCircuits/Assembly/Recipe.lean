@@ -33,20 +33,18 @@ end Recipe
 
 /-- Data for one slot, before realization in station.
 `x` is log-frequency left endpoint. `ℓ` length.
-`m` weight. `C` clip. `b` bank. `σ` sign. -/
+`m` weight. `C` clip. `b` bank. -/
 structure Strip where
   x : ℝ
   ℓ : ℝ
   m : ℝ
   C : ℝ
   b : ℝ
-  σ : ℝ
   pos : 0 < ℓ
   short : ℓ ≤ 1/10
   weight : 0 < m
   clip : 0 < C
   bank : 1000 * (1+C) ≤ b
-  sign : σ = 1 ∨ σ = -1
 
 namespace Strip
 

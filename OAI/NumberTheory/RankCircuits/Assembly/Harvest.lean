@@ -36,7 +36,7 @@ variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ}
 
 def token (θ : Nat.Primes → ℝ) (z : RailPoint) :=
   Window.weight C.p / d.N^2 *
-    C.q.pay C.r d (C.q.σ*C.r.σ) z.1 (z.1+shift C.p)
+    C.q.pay C.r d z.1 (z.1+shift C.p)
       z.2.1 (rot (ppAngle θ C.p) z.2).1
 
 lemma continuous_token : Continuous (C.token d θ) := by
@@ -45,24 +45,24 @@ lemma continuous_token : Continuous (C.token d θ) := by
 
 
 lemma bounded_token : ∃ M, ∀ z, z.1 ∈ Set.Ioc C.start C.stop → |C.token d θ z| ≤ M := by
-  let h := C.q.σ*C.r.σ
   let g (x : ℝ) :=
     let y := x+shift C.p
     |Window.weight C.p / d.N^2| * (|C.q.f x * C.r.f y| *
       (|C.q.bankAt x * C.r.bankAt y| +
-        |h| * (|C.q.clipAt x| * |C.r.clipAt y|) +
+        (|C.q.clipAt x| * |C.r.clipAt y|) +
         |d.η^2/3| * (|C.q.clipAt x / d.η| * |C.r.clipAt y / d.η|)))
   have hg : Continuous g := by
     unfold g Strip.f Strip.bankAt Strip.clipAt; fun_prop
   obtain ⟨M,hM⟩ := (isCompact_Icc (a:=C.start) (b:=C.stop)).bddAbove_image hg.continuousOn
   refine ⟨M,fun z hz => le_trans ?_ (hM ⟨z.1, Set.Ioc_subset_Icc_self hz,rfl⟩)⟩
-  dsimp only [token,Strip.pay,g,h]
+  dsimp only [token,Strip.pay,g]
   rw [abs_mul,abs_mul (C.q.f _ * _)]
   apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
   apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
   refine (abs_add_le ..).trans (add_le_add ((abs_add_le ..).trans (add_le_add le_rfl ?_)) ?_)
-  all_goals
-    rw [abs_mul,abs_mul (Window.clip ..)]
+  · rw [abs_mul]
+    exact mul_le_mul (clip_le_left ..) (clip_le_left ..) (abs_nonneg _) (abs_nonneg _)
+  · rw [abs_mul,abs_mul (Window.clip ..)]
     gcongr 2 <;> apply clip_le_left
 
 variable (F : Fleet D S θ) (hp : C.p.1 ∈ S)

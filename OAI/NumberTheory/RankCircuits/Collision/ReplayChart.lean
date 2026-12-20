@@ -33,7 +33,7 @@ lemma high_pitch {a} (h : C.Hit a) {x} (p : HasSt (C.hi a) x) :
 
 
 lemma ticketed [SQ.Passage] (u : Por.Span F ξ ε) (hp : C.p.1 ∈ airspace z)
-    (d : Recipe) (j : d.Run) (ql : C.q.σ = 1) (qr : C.r.σ = 1) :
+    (d : Recipe) (j : d.Run) :
     R.Ticketed C d j hp := by
   intro a n hit rise px py
   have S : Session R (C.grove a) := ⟨hp,R.grove_well C a⟩
@@ -41,8 +41,8 @@ lemma ticketed [SQ.Passage] (u : Por.Span F ξ ε) (hp : C.p.1 ∈ airspace z)
   have ij := C.step n
   have l := S.patch_lo u hs ht ij
   have h := S.patch_hi u hs ht ij
-  let P : Phrase := ⟨d,C.q,j,ql⟩
-  let Q : Phrase := ⟨d,C.r,j,qr⟩
+  let P : Phrase := ⟨d,C.q,j⟩
+  let Q : Phrase := ⟨d,C.r,j⟩
   obtain ⟨W,lg,floor,mean⟩ := (S.lo hs ht ij).sponsor (S.hi hs ht ij)
     (P:=P) (Q:=Q) (C.low_sub hit) (C.high_sub hit)
     l.console h.console (S.lensCross hs ht ij)

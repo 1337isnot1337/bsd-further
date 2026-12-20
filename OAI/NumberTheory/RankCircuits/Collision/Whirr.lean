@@ -45,7 +45,7 @@ lemma normRate {a x g v} (p : Pitch a x) (h : HasSt v g)
 
 variable (i : lane)
 
-def whirr := stroke d q (-2 * q.σ)
+def whirr := stroke d q (-2)
 def wow := stroke d q (-2*d.η*jit i)
 
 def note (x : ℝ) := q.paint d 1 (jit i) x
@@ -58,10 +58,9 @@ lemma note_eq (x v : ℝ) :
   ring
 
 lemma whirrWidth : HasSt (std (halfWidth d q)) (|whirr d q| * q.C) := by
-  have h : |q.σ| = 1 := by cash [q.sign]
-  rw [whirr,stroke,abs_mul,abs_of_pos (q.δ_pos d),abs_mul,h]
+  rw [whirr,stroke,abs_mul,abs_of_pos (q.δ_pos d)]
   convert HasSt.of_std (halfWidth d q) using 1
-  rw [abs_neg,abs_of_pos (by norm_num : (0:ℝ) < 2),mul_one,mul_assoc]
+  rw [abs_neg,abs_of_pos (by norm_num : (0:ℝ) < 2),mul_assoc]
   rfl
 
 lemma wowWidth : HasSt (lip d q i) (|wow d q i| * (q.C/d.η)) := by
@@ -73,10 +72,10 @@ lemma wowWidth : HasSt (lip d q i) (|wow d q i| * (q.C/d.η)) := by
 
 variable {a : ℝˢ} {x : ℝ} {ε : ℝˢ}
 
-lemma whirr_rate (p : Pitch a x) (e : 0 < ε) (c : q.σ = 1) :
+lemma whirr_rate (p : Pitch a x) (e : 0 < ε) :
     HasSt (ask d q ε i / (ε*hsqrt a)) (whirr d q * pitchFactor q x) := by
-  rw [ask_eq, show color d q i = std q.σ by rw [c,std_one,color_eq]]
-  exact normRate d q p ((HasSt.ofNat 2).neg.mul (.of_std _)) e
+  rw [ask_eq, color_eq,mul_one]
+  exact normRate d q p (HasSt.ofNat 2).neg e
 
 lemma wow_rate (p : Pitch a x) (e : 0 < ε) :
     HasSt (murmur d ε i / (ε*hsqrt a)) (wow d q i * pitchFactor q x) := by

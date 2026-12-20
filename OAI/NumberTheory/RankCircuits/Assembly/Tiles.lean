@@ -92,8 +92,6 @@ structure Cell where
   a : Style
   m : ℝ
   pos : 0 < m
-  σ : ℝ
-  sign : σ = 1 ∨ σ = -1
 
 namespace Cell
 
@@ -104,8 +102,6 @@ def echo (e : Return) : Cell where
   a := C.a
   m := C.m * exp (-e.gap/2)
   pos := mul_pos C.pos (exp_pos _)
-  σ := e.ζ * C.σ
-  sign := by rcases C.sign with h|h <;> rcases e.sign with k|k <;> simp [h,k]
 
 def box (t : ℝ) := Set.Ioc (t+C.x) (t+C.x+width)
 
@@ -119,7 +115,6 @@ def strip (t : ℝ) (u : C.Tiles) : Strip where
   m := C.m * (exp (-u.start) / Palette.norm)
   C := exp (u.start/2) * (2*S.X^4)
   b := bank S.X * exp (u.start/2)
-  σ := C.σ
   pos := u.len.1
   short := u.len.2
   weight := mul_pos C.pos (div_pos (exp_pos _) Palette.norm_pos)
@@ -127,7 +122,6 @@ def strip (t : ℝ) (u : C.Tiles) : Strip where
   bank := by
     have h := one_le_exp (show 0 ≤ u.start/2 by cash [u.start_mem])
     cash [one_le_pow₀ (n:=4) S.big] unfold [Window.bank]
-  sign := C.sign
 
 variable (t : ℝ) (u : C.Tiles)
 
@@ -138,7 +132,6 @@ theorem strip_echo (e : Return) :
   m := by simp [strip,echo]; cash
   C := rfl
   b := rfl
-  σ := rfl
 
 theorem strip_band (x) : x ∈ (C.strip S t u).band ↔ x-(t+C.x) ∈ u.tile := by
   simp [Strip.band,strip,Tile.tile]

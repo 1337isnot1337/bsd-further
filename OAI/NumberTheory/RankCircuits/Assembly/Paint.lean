@@ -34,7 +34,7 @@ theorem D_pos : 0 < q.D d := by cash [q.bank_one,q.δ_pos d] unfold [D]
 log frequency x, normalized velocity v. -/
 def paint (i u x v : ℝ) :=
   let V := exp ((q.x-x)/2)*v
-  q.δ d * (-(q.σ*i)*Window.clip q.C V - d.η*u*Window.clip (q.C/d.η) V)
+  q.δ d * (-i*Window.clip q.C V - d.η*u*Window.clip (q.C/d.η) V)
 
 theorem paint_abs (i u x v : ℝ) :
     |q.paint d i u x v| ≤ q.δ d * (q.C * (|i|+|u|)) := by
@@ -45,10 +45,10 @@ theorem paint_abs (i u x v : ℝ) :
   dsimp only [paint]
   rw [abs_mul, abs_of_pos (q.δ_pos d)]
   apply mul_le_mul_of_nonneg_left _ (q.δ_pos d).le
-  change |-(q.σ*i)*Window.clip q.C V - d.η*u*Window.clip (q.C/d.η) V| ≤ _
+  change |-i*Window.clip q.C V - d.η*u*Window.clip (q.C/d.η) V| ≤ _
   apply (abs_sub _ _).trans
-  rw [abs_mul,abs_neg,abs_mul,abs_mul,abs_mul]
-  rw [abs_of_pos hη,show |q.σ| = 1 by cash [q.sign], one_mul]
+  rw [abs_mul,abs_neg,abs_mul,abs_mul]
+  rw [abs_of_pos hη]
   rw [abs_of_pos q.clip] at h
   rw [abs_of_pos (by cash [q.clip] : 0 < q.C/d.η)] at h'
   have hh := (le_div_iff₀ hη).mp h'
@@ -78,7 +78,7 @@ private theorem clip_norm (x : ℝ) :
 
 theorem paint_band (i u x v : ℝ) :
     q.paint d i u x v = exp (-x/2)/d.N *
-      (-(q.σ*i)*Window.clip (q.clipAt x) v -
+      (-i*Window.clip (q.clipAt x) v -
         d.η*u*Window.clip (q.clipAt x/d.η) v) := by
   have a := clip_scale (exp_pos ((q.x-x)/2)).le
   have h := a (q.clipAt x) v
@@ -103,8 +103,7 @@ private lemma pair₀ (r : Strip) (x y v w : ℝ) :
     q.P₀ d r x y v w =
       exp (-x/2) / d.N * (exp (-y/2) / d.N) *
       (q.bankAt x * r.bankAt y +
-       (q.σ * r.σ) *
-        (Window.clip (q.clipAt x) v * Window.clip (r.clipAt y) w) +
+       (Window.clip (q.clipAt x) v * Window.clip (r.clipAt y) w) +
        d.η^2/3 *
         (Window.clip (q.clipAt x/d.η) v * Window.clip (r.clipAt y/d.η) w)) := by
   unfold P₀
@@ -118,7 +117,7 @@ private def factor (r : Strip) (p : PPIdx) (y : ℝ) :=
 private lemma pair_pay (r : Strip) (x y : ℝ) (p : PPIdx)
     (hxy : y = x + shift p) (v w : ℝ) :
     q.factor r p y * q.P₀ d r x y v w =
-      Window.weight p / d.N^2 * q.pay r d (q.σ*r.σ) x y v w := by
+      Window.weight p / d.N^2 * q.pay r d x y v w := by
   rw [pair₀,pay,← mul_assoc,← mul_assoc (Window.weight p / _)]
   congr 1
   simp only [factor,s,Window.weight,f, div_eq_mul_inv,← mul_assoc]
@@ -158,7 +157,7 @@ theorem polar_paint (r : Strip) (p : PPIdx) (x y : ℝ)
       (q.D d * r.D d +
         ∫ z, q.paint d 1 u x (V z) * r.paint d 1 u y (W z) ∂μ) =
       Window.weight p / d.N^2 *
-        (∫ z, q.pay r d (q.σ*r.σ) x y (V z) (W z) ∂μ) +
+        (∫ z, q.pay r d x y (V z) (W z) ∂μ) +
       u * A + (u^2 - 1/3)*B := by
   let D := q.D d * r.D d
   let F := q.factor r p y
@@ -177,7 +176,7 @@ theorem polar_paint (r : Strip) (p : PPIdx) (x y : ℝ)
   intro u
   have ep :
       Window.weight p / d.N^2 *
-        (∫ z, q.pay r d (q.σ*r.σ) x y (V z) (W z) ∂μ) =
+        (∫ z, q.pay r d x y (V z) (W z) ∂μ) =
       F * ∫ z, P z ∂μ := by
     rw [← integral_const_mul,← integral_const_mul]
     exact integral_congr_ae (Eventually.of_forall fun z => (q.pair_pay d r x y p hxy ..).symm)

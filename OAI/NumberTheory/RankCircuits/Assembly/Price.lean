@@ -205,8 +205,7 @@ lemma Pair.hor_eq (h : e.Pair q q') :
   rw [show q.x-e.gap+q.ℓ=q.x+q.ℓ-e.gap by ring, exp_sub, exp_sub, exp_neg]
   field_simp
 
-lemma error_nn (e : Return) (d : Recipe) (θ) : 0 ≤ e.error d θ := by
-  cash [e.sign,d.jitter] unfold [error]
+lemma error_nn (e : Return) (θ) : 0 ≤ e.error θ := Real.sqrt_nonneg _
 
 end Return
 

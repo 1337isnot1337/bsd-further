@@ -23,7 +23,6 @@ structure Phrase where
   d : Recipe
   q : Strip
   j : d.Run
-  colors : q.σ = 1
 
 namespace Phrase
 omit [PlaceAPI]

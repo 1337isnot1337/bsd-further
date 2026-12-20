@@ -27,7 +27,7 @@ lemma demonstrated (u : Por.Span F ξ ε) (P Q : Phrase)
     (e : Assembly.Return) (hp : e.p ∈ airspace z)
     (pair : e.Pair Q.q P.q) (d : P.d = Q.d) :
     Demonstrated e.prime (QS 30000) (R.side P) (R.side Q)
-      ε ξ (std (8 * e.error Q.d z.E.θ)) := by
+      ε ξ (std (8 * e.error z.E.θ)) := by
   have t := R.snapshot e.p
   have he := R.eps.1
   have l := P.q.sized he
@@ -49,7 +49,7 @@ lemma demonstrated (u : Por.Span F ξ ε) (P Q : Phrase)
     have S : Session R (lobe e s) := ⟨hp,Lobe.well h he e⟩
     have a := S.patch_cell u W H hs f
     have b := S.patch_cell u W H ht g
-    have nn : 0 ≤ 8*e.error Q.d z.E.θ := mul_nonneg (by norm_num) (e.error_nn ..)
+    have nn : 0 ≤ 8*e.error z.E.θ := mul_nonneg (by norm_num) (e.error_nn ..)
     exact (Session.tapped (S:=S) W H hs f).tests (P:=P) (Q:=Q) (Session.tapped (S:=S) W H ht g)
       a.console b.console
       h.left h.right x1 x2 nn

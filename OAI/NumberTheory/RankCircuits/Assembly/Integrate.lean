@@ -136,10 +136,9 @@ theorem reward (q : PPIdx) (hq : q.1 ∈ A) :
     ∑ uv : C.Tiles × D.Tiles,
       (C.strip S t uv.1).reward (D.strip S t uv.2) d R q =
     C.m * D.m *
-      (Window.weight q * Palette.reward S.X R q C.x D.x (C.σ*D.σ) t (C.a,D.a)) := by
-  let h := C.σ * D.σ
+      (Window.weight q * Palette.reward S.X R q C.x D.x 1 t (C.a,D.a)) := by
   let F (z : RailPoint) :=
-    Palette.payoff S.X h
+    Palette.payoff S.X 1
       (Palette.atStyle (z.1-(t+C.x)) C.a, Palette.atStyle (z.1+shift q-(t+D.x)) D.a)
       z.2.1 (rot (ppAngle θ q) z.2).1
   let b := stripe C.x D.x q t
@@ -163,7 +162,7 @@ theorem reward (q : PPIdx) (hq : q.1 ∈ A) :
     rintro z ⟨hi,hi'⟩ ⟨hj,hj'⟩
     exact hij (Prod.ext (C.strip_sep _ _ _ _ hi hj) (D.strip_sep _ _ _ _ hi' hj'))
   have hint : IntegrableOn F (Prod.fst ⁻¹' b) (R.rail q.1 hq).μ := by
-    obtain ⟨B,hB⟩ := Palette.payoff_bdd S.X h
+    obtain ⟨B,hB⟩ := Palette.payoff_bdd S.X 1
     change Integrable F ((R.rail q.1 hq).strip b)
     have : IsFiniteMeasure ((R.rail q.1 hq).strip b) := by unfold b stripe; infer_instance
     exact intable_c (Measurable.aestronglyMeasurable (by unfold F; fun_prop)) B (fun _ => hB ..)
@@ -180,7 +179,6 @@ theorem reward (q : PPIdx) (hq : q.1 ∈ A) :
   obtain ⟨lf,lb,lc⟩ := C.profiles S t _ hl
   obtain ⟨rf,rb,rc⟩ := D.profiles S t _ hr
   simp only [F, Strip.pay,Palette.payoff,Palette.ff,lf,lb,lc,rf,rb,rc,hd,jitWeight]
-  rw [show (C.strip S t uv.1).σ * (D.strip S t uv.2).σ = h from rfl,
-      ← mul_assoc (C.m * D.m)]
+  rw [one_mul, ← mul_assoc (C.m * D.m)]
   congr 1
   cash

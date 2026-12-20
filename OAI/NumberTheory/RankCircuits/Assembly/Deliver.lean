@@ -21,21 +21,19 @@ variable {r K U D c : ℝ} {G : Gear r} {S : Scene} {d : Recipe}
 private theorem layout (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R K)
     (hs : Scenario G K S d U D c) (e : Return)
     (hp : e.p ∈ A) (hl : 100 * (U+1) < logp e.p)
-    (ha : e.Accurate d θ S.X U)
-    (he : e.ζ = 1) :
+    (ha : e.Accurate θ S.X U) :
     LayoutBound A θ S.X U D c e.gap := by
   refine ⟨R, ?_⟩
   intro n x hx sep t a
   let m : ℝ := 20 / (n+1)
   have hm : 0 < m := by unfold m; positivity
-  let cells (i : Fin (n+1)) : Cell := ⟨x i,a i,m,hm,1,.inl rfl⟩
+  let cells (i : Fin (n+1)) : Cell := ⟨x i,a i,m,hm⟩
   let P : Picture (Fin (n+1)) A := {
     S := S, t := t, d := d, e := e, U := U, C := cells
     jitter_ok := hs.regime.hj
     inside := hx
     apart := sep.spaced
     avoid := sep.avoid
-    rank := ⟨he,fun _ => rfl⟩
     span := hl
     prime := hp }
   have hn : P.M = 20 := by
@@ -55,7 +53,7 @@ private theorem layout (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R K)
     intro j _
     by_cases hij : i = j
     · simp [hij]
-    · simp only [hij,ne_eq,not_false_eq_true,ite_true,ite_false,Picture.pair,P,cells,he,mul_one,mul_add]
+    · simp only [hij,ne_eq,not_false_eq_true,ite_true,ite_false,Picture.pair,P,cells,mul_add]
       exact le_rfl
   · change D * (∑ _ : Fin (n+1), m^2) ≤ _
     simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
@@ -69,15 +67,15 @@ theorem Scenario.deliver (hs : Scenario G K S d U D c) (hr : 0 < r)
   have hp : 0 < a := by unfold a; positivity
   refine ⟨max (100*(U+1)) (U/2+12*S.X), a^2, by positivity, ?_⟩
   intro p hA hl k hK hc
-  let e : Return := ⟨p,k,1,hK,.inl rfl⟩
+  let e : Return := ⟨p,k,hK⟩
   obtain ⟨h₁,h₂⟩ := max_lt_iff.mp hl
-  refine layout hr hk b hs e hA h₁ ?_ rfl
+  refine layout hr hk b hs e hA h₁ ?_
   constructor
   · rw [exp_neg]
     have : U/2+12*S.X ≤ e.gap :=
       le_trans (by cash [logp_pos p, show p=e.p from rfl]) e.large
     cash [exp_le_exp.mpr this, exp_pos (U/2+12*S.X)]
-  · change √(1+1*cos (2*k*θ p)) + (1-1)/2*d.η ≤ _
+  · change √(1+cos (2*k*θ p)) ≤ _
     have hsqrt : √(1+cos (2*k*θ p)) ≤ a := by
       rw [sqrt_le_iff]
       exact ⟨hp.le, by linarith [(abs_lt.mp hc).2]⟩

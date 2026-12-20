@@ -26,7 +26,7 @@ variable (L : Layout I E)
 
 def echoPrime : HPrime := std L.ret.p
 
-def blur (z : Archive) : ℝˢ := std (8 * L.ret.error L.d z.E.θ)
+def blur (z : Archive) : ℝˢ := std (8 * L.ret.error z.E.θ)
 
 -- convenient version of parameters
 abbrev side (L : Layout I E) (F : Cab z) (j : L.d.Run) (ε : ℝˢ) (i : I × Bool) :

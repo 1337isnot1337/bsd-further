@@ -13,11 +13,8 @@ open Filter Real
 open scoped Topology
 open Window MeasureTheory
 
-def Return.Accurate (e : Return) (d : Recipe) (θ : Nat.Primes → ℝ) (X U : ℝ) : Prop :=
-  exp (-e.gap) ≤ 2 / exp (U/2+12*X) ∧ e.error d θ ≤ 2 / exp (U/2+12*X)
-
-theorem Return.error_nonneg (e : Return) (d : Recipe) (θ) : 0 ≤ e.error d θ := by
-  cash [d.jitter,e.sign] unfold [Return.error]
+def Return.Accurate (e : Return) (θ : Nat.Primes → ℝ) (X U : ℝ) : Prop :=
+  exp (-e.gap) ≤ 2 / exp (U/2+12*X) ∧ e.error θ ≤ 2 / exp (U/2+12*X)
 
 structure Scenario {r} (G : Gear r) (K : ℝ) (S : Scene) (d : Recipe) (U D c : ℝ) : Prop where
   regime : S.Regime d
@@ -76,14 +73,14 @@ private theorem core (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
     rw [P.mass,hm]
     cash [exp_pos (-P.e.gap/2)] unfold [width]
   rw [hm]
-  cash [s.rank] unfold [width]
+  cash only [s.rank,hg,hch,he,hn,hmass] unfold [width]
 
 open Classical
 
 variable {R : Tracks A θ}
 
 private theorem account_raw (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
-    (hm : P.M = 20) (ha : P.e.Accurate P.d θ P.S.X P.U)
+    (hm : P.M = 20) (ha : P.e.Accurate θ P.S.X P.U)
     (hk : 1 ≤ K) (b : P.plan.Bound G R K) :
     (∑ i, ∑ j, if i=j then 0 else P.pair R i j) + width^2 * c * P.M^2 ≤
       P.S.X/100 * P.reserve := by
@@ -91,12 +88,12 @@ private theorem account_raw (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
   have hs : (2+P.z) * P.stake ≤ 3*10^10 * P.reserve := by
     cash [P.z_bound,P.stake_pay]
   have hz := P.area_pay P.z_bound.1 ha.1
-  have loss : P.e.error P.d θ * P.plan.cover ≤ 8*10^10 * P.reserve := by
+  have loss : P.e.error θ * P.plan.cover ≤ 8*10^10 * P.reserve := by
     rw [P.cover]
-    cash [P.area_pay (P.e.error_nonneg ..) ha.2,P.z_bound]
-  have hcost : P.plan.cost + P.plan.ret.error P.plan.d θ * P.plan.cover ≤
+    cash [P.area_pay (show 0 ≤ P.e.error θ from Real.sqrt_nonneg _) ha.2,P.z_bound]
+  have hcost : P.plan.cost + P.plan.ret.error θ * P.plan.cover ≤
       (10^15+8*10^10) * P.reserve := by
-    rw [show P.plan.ret = P.e by rfl, show P.plan.d = P.d by rfl]
+    rw [show P.plan.ret = P.e by rfl]
     cash [P.cost_le s.regime s.length hm]
   have hb : P.plan.reward R - P.plan.cover + width^2 * c * P.M^2 / 2 ≤
       (31*G.charge + 4*G.g) * P.reserve + K * ((10^15 + 8*10^10)*P.reserve) := by
@@ -119,7 +116,7 @@ private theorem spend (s : Scenario G K P.S P.d P.U D c) :
   cash unfold [reserve]
 
 theorem account (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
-    (hm : P.M = 20) (ha : P.e.Accurate P.d θ P.S.X P.U)
+    (hm : P.M = 20) (ha : P.e.Accurate θ P.S.X P.U)
     (hk : 1 ≤ K) (b : Budget G R K) :
     (∑ i, ∑ j, if i=j then 0 else P.pair R i j +
         (P.C i).m * (P.C j).m * (width^2*c - P.S.X⁻¹/4))

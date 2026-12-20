@@ -25,7 +25,7 @@ variable {I E : Type} [Fintype I] [Fintype E] (L : Layout I E)
 
 def blemish := ∑ i, (L.slot i).blemish
 
-def error (θ) := L.ret.error L.d θ * L.cover
+def error (θ) := L.ret.error θ * L.cover
 
 omit [Fintype E] in
 lemma error_nonneg (θ) : 0 ≤ L.error θ := mul_nonneg (L.ret.error_nn ..) L.cover_nn

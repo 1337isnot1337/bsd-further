@@ -66,7 +66,7 @@ variable {θ} (R : Tracks A θ)
 
 def cellFee (F G : Cell) :=
   F.m * G.m *
-    Palette.cellScore P.S.X R F.x G.x (F.σ*G.σ) P.t (F.a,G.a) +
+    Palette.cellScore P.S.X R F.x G.x 1 P.t (F.a,G.a) +
     (F.moment P.S (-1/2)*G.moment P.S (1/2) + G.moment P.S (-1/2)*F.moment P.S (1/2))
 
 def bill (i j : I) :=
@@ -85,7 +85,7 @@ theorem reward :
   let G := P.C j
   let arcPay (p : PPIdx) :=
     F.m * G.m *
-      (weight p * Palette.reward P.S.X R p F.x G.x (F.σ * G.σ) P.t (F.a,G.a))
+      (weight p * Palette.reward P.S.X R p F.x G.x 1 P.t (F.a,G.a))
   refine Eq.trans (b := ∑ p ∈ P.arc i j h, arcPay p) ?_ ?_
   · rw [← Finset.sum_attach _ arcPay]
     refine Finset.sum_congr (by ext; simp) fun p _ => ?_
@@ -99,8 +99,8 @@ theorem reward :
 
 def pair (i j : I) :=
   (P.C i).m * (P.C j).m *
-    Palette.sortedScore P.S.X R P.e.ζ P.e.gap
-      (P.C i).x (P.C j).x ((P.C i).σ*(P.C j).σ) P.t ((P.C i).a,(P.C j).a)
+    Palette.sortedScore P.S.X R 1 P.e.gap
+      (P.C i).x (P.C j).x 1 P.t ((P.C i).a,(P.C j).a)
 
 omit [Fintype I] in
 private theorem pair_lt {i j} (h : (P.C i).x < (P.C j).x) :
@@ -111,8 +111,6 @@ private theorem pair_lt {i j} (h : (P.C i).x < (P.C j).x) :
   simp [-one_div, On, ne, ne.symm, h, not_lt_of_ge h.le, false_layer, true_layer,
     cellFee, Cell.echo_left, Cell.echo_right]
   simp only [Cell.echo, L,H,z]
-  rw [show P.e.ζ * (P.C i).σ * (P.C j).σ = P.e.ζ * ((P.C i).σ * (P.C j).σ) by cash,
-      show P.e.ζ * (P.C j).σ * (P.C i).σ = P.e.ζ * ((P.C i).σ * (P.C j).σ) by cash]
   cash
 
 omit [Fintype I] in
@@ -131,7 +129,7 @@ theorem pair_eq (i j : I) :
     · rw [P.pair_lt R h, add_zero]
     have e : P.pair R i j = P.pair R j i := by
       rw [pair,pair,Palette.sortedScore,Palette.sortedScore, ite_eq_right h.not_gt, ite_eq_left h,
-          mul_comm (P.C i).m, mul_comm (P.C i).σ]
+          mul_comm (P.C i).m]
       rfl
     rw [e, P.pair_lt R h]
     cash
