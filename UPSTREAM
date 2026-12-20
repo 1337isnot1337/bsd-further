@@ -1,0 +1,4 @@
+The initial OAI modules and comparator challenge are from OpenAI Math, result 386.
+https://github.com/openai/math/tree/da599f2cecbc41da346df8a6f7af76ef37f27771/lean
+The source is distributed under Apache-2.0. Original notices remain in place.
+All local modifications can be compared against the first commit.
