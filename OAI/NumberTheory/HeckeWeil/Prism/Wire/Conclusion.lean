@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Ideal
@@ -30,7 +31,7 @@ private lemma cost [WidthRules] (a b : Plane) {r : ℝ} (hr : 0 < r) :
   refine (step _ _).trans ?_
   simp [cloud, norm_smul, abs_of_pos hr, mul_add]
 
-variable [KernelAPI] [WidthRules] [SaleAPI] [Price.ScoreRules] [MaskAPI] [Law.VolRules]
+variable [KernelAPI] [WidthRules] [SaleAPI] [Price.ScoreRules] [Law.VolRules]
 
 section
 
