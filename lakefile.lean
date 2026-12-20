@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL
 
-package «bsd-reduced» where
+package «bsd-further» where
   leanOptions := #[⟨`autoImplicit, false⟩]
 
 require mathlib from git

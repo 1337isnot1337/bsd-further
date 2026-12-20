@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Probe

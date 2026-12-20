@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomGood
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Simplex
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor

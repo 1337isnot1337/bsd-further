@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Act
 -- OAI.NumberTheory.EllipticRank: pointed payload quotient instead of all permutations

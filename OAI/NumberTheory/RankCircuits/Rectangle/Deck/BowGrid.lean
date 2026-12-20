@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: geometric layer, from Bow, Sign and Cut -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Digits

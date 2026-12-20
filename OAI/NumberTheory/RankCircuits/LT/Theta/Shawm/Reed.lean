@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Note
 import OAI.NumberTheory.RankCircuits.LT.Amp.Function

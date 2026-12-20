@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.NumberTheory.Padics.PadicIntegers

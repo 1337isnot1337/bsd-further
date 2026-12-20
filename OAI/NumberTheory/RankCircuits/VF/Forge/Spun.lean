@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Ready.spectator restricted to Full for OAI.NumberTheory.EllipticRank. -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Spin

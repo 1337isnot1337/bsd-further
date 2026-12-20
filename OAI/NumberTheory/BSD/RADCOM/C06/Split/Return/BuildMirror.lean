@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Return.Mirror
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.View

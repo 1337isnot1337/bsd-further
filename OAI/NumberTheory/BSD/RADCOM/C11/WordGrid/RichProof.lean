@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Rich
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Transport

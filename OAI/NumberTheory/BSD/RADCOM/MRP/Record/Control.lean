@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Price
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackFlag

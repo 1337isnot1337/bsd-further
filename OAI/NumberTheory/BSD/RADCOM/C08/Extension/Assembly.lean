@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Prep

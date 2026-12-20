@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Order.Group.Lattice
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Probe

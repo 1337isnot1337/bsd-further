@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import OAI.LinearAlgebra.TensorProduct.Induction

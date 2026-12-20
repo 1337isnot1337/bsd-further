@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Entries
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Tensor

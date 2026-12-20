@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Pool
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Room

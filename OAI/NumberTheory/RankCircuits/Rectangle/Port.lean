@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: new station extension. -/
 module
 public import OAI.NumberTheory.EllipticRank.Dense.Grid

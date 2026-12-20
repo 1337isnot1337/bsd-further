@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /-
 Copyright 2026 The Formal Conjectures Authors.
 

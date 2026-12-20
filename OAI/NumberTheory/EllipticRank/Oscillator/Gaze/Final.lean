@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Fusion
 public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Supplies

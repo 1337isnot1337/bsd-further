@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Wt
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Grid
