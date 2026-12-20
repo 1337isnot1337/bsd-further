@@ -1,5 +1,7 @@
 module
 
+import Mathlib.Data.Setoid.Basic
+
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Algebra.Ring.Defs
 public import Mathlib.Data.Fintype.Pi
@@ -79,10 +81,8 @@ def subsingle (S X : Type) [Subsingleton X] : Layout S X where
 
 def prod (L : Layout S X) (M : Layout S Y) : Layout S (X × Y) where
   rel s a b := L.rel s a.1 b.1 ∧ M.rel s a.2 b.2
-  equivalence s :=
-    ⟨fun a => ⟨L.refl s a.1, M.refl s a.2⟩,
-      fun h => ⟨L.symm h.1, M.symm h.2⟩,
-      fun h k => ⟨L.trans h.1 k.1, M.trans h.2 k.2⟩⟩
+  equivalence s := by
+    exact ((⟨L.rel s, L.equivalence s⟩ : Setoid X).prod ⟨M.rel s, M.equivalence s⟩).iseqv
   separate h := Prod.ext (L.separate fun s => (h s).1) (M.separate fun s => (h s).2)
   glue a f := by
     obtain ⟨x,hx⟩ := L.glue a.1 fun s => (f s).1
@@ -91,10 +91,7 @@ def prod (L : Layout S X) (M : Layout S Y) : Layout S (X × Y) where
 
 def pi {A : I → Type} (L : ∀ i, Layout S (A i)) : Layout S (∀ i, A i) where
   rel s a b := ∀ i, (L i).rel s (a i) (b i)
-  equivalence s :=
-    ⟨fun a i => (L i).refl s (a i),
-      fun h i => (L i).symm (h i),
-      fun h k i => (L i).trans (h i) (k i)⟩
+  equivalence s := (@piSetoid I A fun i => ⟨(L i).rel s, (L i).equivalence s⟩).iseqv
   separate h := funext fun i => (L i).separate fun s => h s i
   glue a f := by
     obtain ⟨x,hx⟩ := Classical.axiomOfChoice fun i => (L i).glue (a i) fun s => f s i
@@ -103,7 +100,7 @@ def pi {A : I → Type} (L : ∀ i, Layout S (A i)) : Layout S (∀ i, A i) wher
 /-- Change tensor index presentation. -/
 def comap (L : Layout S X) (e : Y ≃ X) : Layout S Y where
   rel s a b := L.rel s (e a) (e b)
-  equivalence s := ⟨fun a => L.refl s (e a), fun h => L.symm h, fun h k => L.trans h k⟩
+  equivalence s := (L.equivalence s).comap e
   separate h := e.injective (L.separate h)
   glue a f := by
     obtain ⟨x,hx⟩ := L.glue (e a) fun s => e (f s)
