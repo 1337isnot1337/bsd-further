@@ -1,15 +1,14 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import OAI.NumberTheory.RankCircuits.Trop.Problem
 
 /-!
-Cuts for the multiscale LP solver.
-Verbatim certificate backend of Trop/Magnitude (visibility/namespace adjusted;
-duplicated for now to not touch high fan-out files).
+Certificate construction shared by the two multiscale solvers.
 -/
 
 public meta section
-namespace OAI.NumberTheory.RankCircuits.Tropic.X.Cuts
+namespace OAI.NumberTheory.RankCircuits.Tropic.Cuts
 open Lean
 
 /-- Term used with indicated orientation. -/
@@ -139,4 +138,4 @@ def makeClause (p : Problem) (c : Conflict) : Cdcl.Clause := Id.run do
           prem := prem.push l
   return p.clause prem (fun args => conflictProof c (fun l => args[idx[l]!]!))
 
-end OAI.NumberTheory.RankCircuits.Tropic.X.Cuts
+end OAI.NumberTheory.RankCircuits.Tropic.Cuts

@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import OAI.NumberTheory.RankCircuits.XTrop.LP
-public meta import OAI.NumberTheory.RankCircuits.XTrop.Cuts
+public meta import OAI.NumberTheory.RankCircuits.Trop.Cuts
 
 /-!
 Solve cut constraints on the scales.
