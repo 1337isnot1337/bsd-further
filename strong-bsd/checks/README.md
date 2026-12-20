@@ -201,6 +201,29 @@ The [cubic calculation](../notes/cassels-cyclotomic-cubic.md) checks a normalize
 
 For the newspace calculation run `gp -fq three-tangents.gp` with PARI/GP. [The script](three-tangents.gp) checks a 32-dimensional newspace, a five-dimensional eigenspace for the Hecke operator at three and the one-dimensional joint eigenspace at three and seven.
 
+## Heegner traces at conductor 1088
+
+Run in this directory with Python assertions enabled. [The mixed index program](mixed-index-1088.py) uses the standard library to test lattice models. The other Python calculations require cypari2 with PARI. The C++ programs require 64-bit long, FLINT with Arb, GMP and MPFR. The [quintic](tame-quintic.py), [cubic](cubic-trace.py) and [septic](septic-trace.py) checks read the respective interval sources [tame-log.cc](tame-log.cc), [cubic-log.cc](cubic-log.cc) and [septic-log.cc](septic-log.cc). Keep them together with [descent-radii.cc](descent-radii.cc) and [fricke-check.cc](fricke-check.cc).
+
+```sh
+(
+  set -eu
+  tmp=$(mktemp -d)
+  trap 'rm -f "$tmp/trace-test" && rmdir "$tmp"' EXIT
+  for name in mixed-index-1088 tame-quintic cubic-trace septic-trace
+  do
+    python3 -B "$name.py"
+  done
+  for name in tame cubic septic
+  do
+    g++ -std=c++20 -O2 "$name-log.cc" -o "$tmp/trace-test" -lflint -lgmpxx -lgmp -lmpfr
+    "$tmp/trace-test"
+  done
+)
+```
+
+The programs verify the specified lattice, arithmetic, reduction and interval data. The [reading guide](../1088.md#three-fields-and-two-twists) separates the proposed leading formulas from the bounds in the degree-35 case.
+
 ## Quadratic signs at conductor 1088
 
 Use Python 3.10 or later with assertions enabled. [The modular-symbol test](tor-examples.py) also needs cypari2 and PARI. The [coefficient test](tor-coefficients.py) uses the standard library.

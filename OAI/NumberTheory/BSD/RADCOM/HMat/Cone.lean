@@ -51,36 +51,10 @@ theorem inner_mono_left (ha : 0 ≤ A) (h : B ≤ C) : ⟪B, A⟫ ≤ ⟪C, A⟫
   rw [← sub_nonneg, ← inner_sub_left]
   exact inner_nonneg (sub_nonneg.mpr h) ha
 
-theorem nonneg_iff_inner : 0 ≤ A ↔ ∀ B : HMat ι, 0 ≤ B → 0 ≤ ⟪A, B⟫ := by
-  refine ⟨fun h _ => inner_nonneg h, fun h => nonneg_iff.mpr fun x => ?_⟩
-  rw [← inner_cov]
-  exact h _ x.cov_nonneg
-
 theorem norm_mono (ha : 0 ≤ A) (h : A ≤ B) : ‖A‖ ≤ ‖B‖ := by
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)]
   simp only [← real_inner_self_eq_norm_sq]
   exact (inner_mono_right ha h).trans (inner_mono_left (ha.trans h) h)
-
-theorem pull_eq_zero (ha : 0 ≤ A) (X : QMat ι κ) :
-    A.pull X = 0 ↔ A.mat * X = 0 := by
-  constructor
-  · obtain ⟨Y, rfl⟩ := exists_sq ha
-    rw [← QMat.sq_mul, QMat.sq_eq_zero, mat_sq]
-    intro h
-    rw [QMat.mul_assoc, h, QMat.mul_zero]
-  · intro h
-    apply ext
-    rw [mat_pull, QMat.mul_assoc, h, QMat.mul_zero, mat_zero]
-
-theorem inner_eq_zero (ha : 0 ≤ A) (hb : 0 ≤ B) :
-    ⟪A, B⟫ = 0 ↔ A.mat * B.mat = 0 := by
-  constructor
-  · obtain ⟨X, rfl⟩ := exists_sq hb
-    rw [← tr_push, ← pull_adj, tr_eq_zero (pull_nonneg ha _), pull_eq_zero ha]
-    intro h
-    rw [mat_sq, ← QMat.mul_assoc, h, QMat.zero_mul]
-  · intro h
-    rw [inner_eq_tr, h, QMat.tr_zero]
 
 theorem On.inner_diagId (ha : A.On s) : ⟪A, diagId s⟫ = A.tr := by
   rw [inner_eq_tr, mat_diagId, ha.cols.mul_diagId]; rfl
@@ -102,9 +76,6 @@ theorem tr_push_le [Finite κ] (ha : 0 ≤ A) {X : QMat κ ι} (hx : X * X.adj =
 theorem tr_select_le [Finite κ] (ha : 0 ≤ A) {f : κ → ι} (hf : Function.Injective f) :
     (A.select f).tr ≤ A.tr :=
   tr_push_le ha (QMat.select_mul_adj hf)
-
-theorem tr_restr_le (ha : 0 ≤ A) (s : Finset ι) : (A.restr s).tr ≤ A.tr :=
-  tr_select_le ha Subtype.val_injective
 
 end Trace
 

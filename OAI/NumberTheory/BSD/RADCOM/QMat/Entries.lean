@@ -127,23 +127,6 @@ theorem EntriesIn.rat_smul (hA : A.EntriesIn s) (r : ℚ) :
   rw [rat_smul_apply, Rat.smul_def]
   exact mul_mem (SubfieldClass.ratCast_mem s r) (hA i j)
 
-variable [StarMemClass S ℍ]
-
-theorem subfield_re_mem {q : ℍ} (h : q ∈ s) : (q.re : ℍ) ∈ s := by
-  have H : (2 : ℍ) ∈ s := by simp
-  have H2 : (2 : ℍ) ≠ 0 := by
-    rw [← map_ofNat (algebraMap ℝ ℍ)]
-    exact ((map_ne_zero _).mpr (by norm_num : (2 : ℝ) ≠ 0))
-  have hh := mul_mem (inv_mem H) (add_mem h (star_mem h))
-  rwa [Quaternion.self_add_star, inv_mul_cancel_left₀ H2] at hh
-
-theorem EntriesIn.tr_mem {A : QMat ι ι} (hA : A.EntriesIn s) :
-    (A.tr : ℍ) ∈ s := by
-  obtain ⟨t, ht⟩ := A.exists_rows
-  change (algebraMap ℝ ℍ) A.tr ∈ s
-  rw [tr_of_rows ht, map_sum]
-  exact sum_mem (fun i _ => subfield_re_mem (hA i i))
-
 end Subfield
 
 end OAI.NumberTheory.BSD.RADCOM.QMat

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Coords
 
@@ -182,10 +183,6 @@ theorem hermitian_unit {A : QMat Unit Unit} (h : A.adj = A) :
     simpa only [two_smul] using h₂
   exact smul_right_injective _ (by norm_num : (2 : ℝ) ≠ 0) he
 
-theorem row_mul_adj (v : QRow ι) : v * v.adj = ‖v‖ ^ 2 • 1 := by
-  rw [← tr_mul_self_adj]
-  exact hermitian_unit (by simp)
-
 theorem adj_mul_col (v : QCol ι) : v.adj * v = ‖v‖ ^ 2 • 1 := by
   rw [← tr_adj_mul_self]
   exact hermitian_unit (by simp)
@@ -209,12 +206,6 @@ theorem norm_sq_eq_sum_row {A : QMat ι κ} {s} (h : A.Rows s) :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [norm_sq_eq_sum (rows_univ _) (ht.mul _)]
   simp only [unitRow_mul_apply, Fintype.sum_unique]
-
-theorem norm_sq_eq_sum_col {A : QMat ι κ} {t} (h : A.Cols t) :
-    ‖A‖ ^ 2 = ∑ j ∈ t, ‖A * unitCol j‖ ^ 2 := by
-  rw [← norm_adj A, norm_sq_eq_sum_row h.adj]
-  exact Finset.sum_congr rfl fun j _ => by
-    rw [← norm_adj (_ * _), adj_mul, adj_adj, adj_unitRow]
 
 private theorem norm_row_mul_le (v : QRow ι) (B : QMat ι κ) :
     ‖v * B‖ ≤ ‖v‖ * ‖B‖ := by
@@ -507,24 +498,6 @@ theorem isClosed_cols (t : Finset κ) : IsClosed {A : QMat ι κ | A.Cols t} := 
 theorem isClosed_on (s : Finset ι) : IsClosed {A : QMat ι ι | A.On s} :=
   (isClosed_rows s).inter (isClosed_cols s)
 
-theorem continuousOn_tr_rows (s : Finset ι) :
-    ContinuousOn tr {A : QMat ι ι | A.Rows s} := by
-  have h := (continuous_const (y := diagId s)).qmat_tr_mul continuous_id
-  refine h.continuousOn.congr ?_
-  intro A hA
-  simp only [id_eq, Rows.diagId_mul hA]
-
-theorem continuousOn_tr_cols (s : Finset ι) :
-    ContinuousOn tr {A : QMat ι ι | A.Cols s} := by
-  have h := continuous_id.qmat_tr_mul (continuous_const (y := diagId s))
-  refine h.continuousOn.congr ?_
-  intro A hA
-  simp only [id_eq, Cols.mul_diagId hA]
-
-theorem continuousOn_tr_on (s : Finset ι) :
-    ContinuousOn tr {A : QMat ι ι | A.On s} :=
-  (continuousOn_tr_rows s).mono fun _ h => h.1
-
 end Continuity
 
 section Finite
@@ -595,11 +568,6 @@ def supportedEquiv : QMat (↑s) (↑t) ≃ₗᵢ[ℝ] supported s t where
 
 instance : FiniteDimensional ℝ (supported s t) :=
   (supportedEquiv s t).toLinearEquiv.finiteDimensional
-
-theorem finrank_supported :
-    Module.finrank ℝ (supported s t) = 4 * s.card * t.card := by
-  rw [← (supportedEquiv s t).toLinearEquiv.finrank_eq, finrank]
-  simp
 
 end Supported
 

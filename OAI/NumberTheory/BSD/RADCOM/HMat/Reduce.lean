@@ -150,13 +150,6 @@ theorem reduce_pull_block_diag (D : HMat (I ⊕ J))
   rw [ul_pull_block_upper, inv_pull _ hx hz]
   hmat [hx]
 
-theorem reduce_pull_block_upper {D : HMat (I ⊕ J)} (h : IsUnit D.ul.mat)
-    (hx : X * Z = 1) (hz : Z * X = 1) (W : QMat I L) (Y : QMat J L) :
-    (D.pull (.block X W 0 Y)).reduce = D.reduce.pull Y := by
-  unfold reduce schur
-  rw [ul_pull_block_upper, inv_pull _ hx hz]
-  hmat [hx, show D.ul.mat * D.ul⁻¹.mat = 1 from QMat.mul_inv h]
-
 omit [Finite I] in
 theorem _root_.OAI.NumberTheory.BSD.RADCOM.QMat.select_sum_map [Finite L] (f : K → I) (g : L → J) :
     QMat.select (Sum.map f g) = QMat.block (QMat.select f) 0 0 (QMat.select g) := by
