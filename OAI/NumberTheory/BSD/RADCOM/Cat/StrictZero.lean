@@ -45,8 +45,6 @@ theorem quot_eq_zero (h : U ≤ X.full) :
 
 variable (X)
 
-theorem sub_bot : X.sub ⊥ = 0 := (sub_eq_zero bot_le).mpr rfl
-
 theorem quot_full : X.quot X.full = 0 := (quot_eq_zero le_rfl).mpr rfl
 
 theorem proj_full : X.proj X.full = X.zero 0 := by

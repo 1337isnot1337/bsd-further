@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Line
@@ -40,9 +41,6 @@ variable (f g : Paths W) (x y z : P)
 lemma join : f x y + f y z = f x z := f.chain x y z
 
 @[simp] lemma self : f x x = 0 := by simpa using f.join x x x
-
-lemma flip : f y x = - f x y := neg_eq_of_add_eq_zero_right (by rw [join,self]) |>.symm
-
 
 lemma diff : f x z - f x y = f y z := by rw [← f.join x y z]; abel
 

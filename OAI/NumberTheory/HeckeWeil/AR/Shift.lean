@@ -186,13 +186,6 @@ lemma gap_clip_le (x y : X) (a b : ℝ) : gap (clip x a b) (clip y a b) ≤ gap 
 lemma d1_clip_le (x y : X) (a b : ℝ) : d1 (clip x a b) (clip y a b) ≤ d1 x y :=
   (d1_sup_right_le ..).trans (d1_inf_right_le ..)
 
-lemma len_clip (x : X) (h : a ≤ b) :
-    len (clip x a b) = len (anchor a : X) + len (x ⊓ anchor b) - len (x ⊓ anchor a) := by
-  have H := len_val (x ⊓ anchor b) (anchor a)
-  rw [inf_assoc, inf_eq_right.mpr (anchor_mono h)] at H
-  unfold clip
-  linarith
-
 variable [IsModularLattice X]
 
 lemma clip_eq_inf (x : X) (h : a ≤ b) :
@@ -207,11 +200,5 @@ omit [IsModularLattice X] in
 lemma clip_sup_anchor (x : X) (ha : a ≤ s) :
     clip x a b ⊔ anchor s = clip x s b := by
   rw [clip, sup_assoc, sup_eq_right.mpr (anchor_mono ha), clip]
-
-lemma clip_clip (x : X) (ha : a ≤ s) (hb : t ≤ b) :
-    clip (clip x a b) s t = clip x s t := by
-  rcases le_total t s with h | h
-  · rw [clip_of_le _ h, clip_of_le _ h]
-  · rw [clip, clip_inf_anchor _ (ha.trans h) hb, clip_sup_anchor _ ha]
 
 end OAI.NumberTheory.HeckeWeil.AR

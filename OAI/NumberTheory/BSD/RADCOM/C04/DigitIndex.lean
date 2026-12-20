@@ -87,15 +87,6 @@ lemma erase (hx : IndexLegal H G x) (i : α) : IndexLegal H G (x.erase i) := by
   rw [erase_apply]
   split <;> simp
 
-lemma single_le (hx : IndexLegal H G x) (i : α) {t : ℝ} (h : t ≤ x i) :
-    Finsupp.single i t ≤ x := by
-  classical
-  intro j
-  rw [single_apply]
-  split
-  · subst j; exact h
-  · exact hx.nonneg _
-
 /-- Induction adding positive thickness to fresh labels. -/
 lemma induction (hx : IndexLegal H G x) {P : (α →₀ ℝ) → Prop} (zero : P 0)
     (step : ∀ y i t, IndexLegal H G y → G i → y i = 0 → 0 < t → t ∈ H → P y →

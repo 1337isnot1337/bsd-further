@@ -30,8 +30,6 @@ def supp : Finset ℕ := {e.a, e.b}
 @[simp] lemma a_mem : e.a ∈ e.supp := by simp [supp]
 @[simp] lemma b_mem : e.b ∈ e.supp := by simp [supp]
 
-lemma supp_nonempty : e.supp.Nonempty := ⟨_, e.a_mem⟩
-
 @[simp] lemma card_supp : e.supp.card = 2 := by simp [supp, e.ne]
 
 lemma ne_of_disjoint {e f : Edge} (h : Disjoint e.supp f.supp) : e ≠ f := by

@@ -14,10 +14,6 @@ open Layout (atom)
 variable {S I K X Y : Type} [Field K] [Finite X] [Finite Y]
   {W : Finset S → ℝ} {v : AbsoluteValue K ℝ} (p : Price W v)
 
-lemma real_on_comap (L : Layout S X) (e : Y ≃ X) (T : Y → K) :
-    p.real (L.comap e) T = p.real L (T ∘ e.symm) := by
-  simpa [Function.comp_def] using p.real_comap L (T ∘ e.symm) e
-
 variable [DecidableEq S]
 
 /-- A unit price has the original width on each pair of sites. -/

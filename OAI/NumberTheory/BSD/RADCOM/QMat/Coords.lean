@@ -38,10 +38,6 @@ theorem finrank [Finite ι] [Finite κ] :
     Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, _root_.mul_comm _ 4,
     ← _root_.mul_assoc]
 
-theorem toMatrix_mul [Fintype κ] (A : QMat ι κ) (B : QMat κ γ) :
-    (A * B).toMatrix = A.toMatrix * B.toMatrix :=
-  Matrix.ext (fun i j => mul_apply_fintype _ _ i j)
-
 def mulLinear : QMat ι κ →ₗ[ℝ] QMat κ γ →ₗ[ℝ] QMat ι γ :=
   LinearMap.mk₂ ℝ (fun A B => A * B) add_mul smul_mul mul_add (fun r A => mul_smul A r)
 
