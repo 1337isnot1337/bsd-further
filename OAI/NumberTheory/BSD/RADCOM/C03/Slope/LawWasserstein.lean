@@ -22,7 +22,6 @@ variable {ι : Type*} {l : Filter ι} {f : ι → SLaw}
 /-- L¹ distance of quantiles (extended by zero when unequal masses). -/
 @[expose] def qdist : ℝ := ∫ r, |a.quant r - b.quant r|
 
-lemma qdist_nonneg : 0 ≤ a.qdist b := integral_nonneg (fun _ ↦ abs_nonneg _)
 lemma qdist_comm : a.qdist b = b.qdist a := by
   unfold qdist; congr 1; funext; exact abs_sub_comm ..
 @[simp] lemma qdist_self : a.qdist a = 0 := by simp [qdist]

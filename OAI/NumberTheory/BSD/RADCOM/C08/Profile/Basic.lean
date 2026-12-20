@@ -20,14 +20,6 @@ variable {S : Set (Z G)} {a b : ℝ} {z : Z G}
     (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x :=
   map_sum (⟨⟨fun P => P x, rfl⟩, fun _ _ => rfl⟩ : Profile G →+ ℝ) f s
 
-lemma finset_sup'_apply {s : Finset ι} (hs : s.Nonempty) (f : ι → Profile G) (x : Z G) :
-    (s.sup' hs f) x = s.sup' hs (fun i => f i x) :=
-  map_finset_sup' (⟨fun P => P x, fun _ _ => rfl⟩ : SupHom (Profile G) ℝ) hs f
-
-lemma finset_sup_apply {s : Finset ι} (hs : s.Nonempty) (f : ι → Profile G) (x : Z G) :
-    (s.sup f) x = s.sup' hs (fun i => f i x) := by
-  rw [← Finset.sup'_eq_sup hs, finset_sup'_apply]
-
 /-! ### Support and height -/
 
 lemma measurableSet_support : MeasurableSet P.support :=
@@ -62,9 +54,6 @@ lemma disjoint_iff_support_disjoint : Disjoint P Q ↔ Disjoint P.support Q.supp
 lemma height_le_iff : P.height ≤ b ↔ ∀ z, P z ≤ b :=
   ciSup_le_iff P.bddAbove
 
-lemma height_mono {P Q : Profile G} (h : P ≤ Q) : P.height ≤ Q.height :=
-  P.height_le_iff.mpr fun z => (h z).trans (Q.le_height z)
-
 @[simp] lemma height_zero : (0 : Profile G).height = 0 := by simp [height]
 
 @[simp] lemma height_eq_zero : P.height = 0 ↔ P = 0 := by
@@ -72,9 +61,6 @@ lemma height_mono {P Q : Profile G} (h : P ≤ Q) : P.height ≤ Q.height :=
   exact nonpos_iff_eq_zero (a := P)
 
 /-! ### Scaling -/
-
-lemma scale_mono {P Q : Profile G} (h : P ≤ Q) (c : ℝ) : P.scale c ≤ Q.scale c :=
-  fun z => mul_le_mul_of_nonneg_left (h z) (le_max_left ..)
 
 lemma scale_mono_right (h : a ≤ b) : P.scale a ≤ P.scale b :=
   fun z => mul_le_mul_of_nonneg_right (max_le_max_left _ h) (P.nonneg z)
@@ -86,12 +72,6 @@ lemma scale_mono_right (h : a ≤ b) : P.scale a ≤ P.scale b :=
 
 @[simp] lemma scale_zero : P.scale 0 = 0 := by ext; simp [scale_apply]
 
-lemma scale_add (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    P.scale (a + b) = P.scale a + P.scale b := by
-  ext
-  rw [scale_apply_of_nonneg _ (add_nonneg ha hb), add_apply,
-    scale_apply_of_nonneg _ ha, scale_apply_of_nonneg _ hb, add_mul]
-
 lemma scale_scale (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (P.scale a).scale b = P.scale (b * a) := by
   ext
@@ -100,9 +80,6 @@ lemma scale_scale (ha : 0 ≤ a) (hb : 0 ≤ b) :
 
 lemma support_scale (ha : 0 < a) : (P.scale a).support = P.support := by
   ext; simp [scale_apply_of_nonneg _ ha.le, mul_pos_iff_of_pos_left ha]
-
-lemma scale_sup (c : ℝ) : (P ⊔ Q).scale c = P.scale c ⊔ Q.scale c :=
-  ext fun _ => mul_max_of_nonneg _ _ (le_max_left ..)
 
 /-! ### Translations and reversal -/
 
