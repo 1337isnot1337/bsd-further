@@ -17,7 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 open Sheet Arr Table
 
 variable {W : Coh} {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
-  {P : Profile G} {A B : Box}
+  {P : Profile G}
 
 namespace Regular
 variable (r : F.Regular P)
@@ -96,15 +96,6 @@ lemma slot_box (B : Box) : F.prSlot B B.profile = F.fam.slot B := by
   rw [e]
   exact h.exit (h.k.regular_box B) B
 
-lemma etaIso (a : A ≤ B) (hp : P ≤ A.profile) (r : F.Regular P) (w : ℝ) :
-    (W.η.arr (F.prRes B P A P w)).Iso := by
-  refine W.eta_iso_of_mono (prRes_on h.rf.valid ..) ?_ ?_
-  · apply mono_quotMap
-    rw [prKer, ← (r.reg ..).sat_comap (h.rf.valid.res ..), h.k.slotKer_res a,
-      inf_eq_left.mpr hp]; rfl
-  · rw [h.rank_PS r, h.rank_PS r, inf_eq_left.mpr hp,
-      inf_eq_left.mpr (hp.trans (Box.profile_mono a))]
-
 lemma flows (r : F.Regular P) (B) : (F.prSlot B P).FlowsIn S B :=
   (h.rf.flowsIn B).post (h.stable r B)
 
@@ -120,8 +111,15 @@ lemma coarse : F.Coarse where
     have e := h.rank_PS r B 0
     rw [inf_eq_left.mpr hp] at e
     rw [← e]; exact (h.flows r B).speed_mem 0
-  le a _ hp r w :=
-    (r.bundle_PS ..).d_le (prRes_on h.rf.valid ..) (h.etaIso a hp r w)
+  le {A B} a {P} hp r w := by
+    have g : (F.fam.res B A w).quotMap (F.prKer B P w) (F.prKer A P w) :ₒ
+        F.PS B P w ⟶ F.PS A P w := (h.rf.valid.res B A w).quotMap _ _
+    refine (r.bundle_PS B w).d_le g (W.eta_iso_of_mono g ?_ ?_)
+    · apply mono_quotMap
+      rw [prKer, ← (r.reg ..).sat_comap (h.rf.valid.res ..), h.k.slotKer_res a,
+        inf_eq_left.mpr hp]; rfl
+    · rw [h.rank_PS r, h.rank_PS r, inf_eq_left.mpr hp,
+        inf_eq_left.mpr (hp.trans (Box.profile_mono a))]
 
 lemma law : F.PrSlotLaw where
   charge r := r.charge_PS
