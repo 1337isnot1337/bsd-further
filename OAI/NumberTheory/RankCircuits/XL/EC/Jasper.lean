@@ -50,7 +50,8 @@ lemma launch (a : K) (h : a ≠ 0) (k : 4*a ≠ 27) (g : Gyre (A4 a) (A6 a)) :
   have ratio : s^2 = p*v := (mul_div_cancel₀ _ n).symm
   refine ⟨s,p,v,h,k,n,ratio,?_,?_⟩
   · kron_ideal [rel,f]
-  · kron_ideal [rel,f,ratio,n]
+  · clear * - rel f ratio n
+    grind -zetaDelta only
 
 variable {a s p v : K}
 
@@ -103,14 +104,15 @@ lemma model {E : WeierstrassCurve K} [E.IsShortNF] [E.IsElliptic]
   have g : 4*A4 a^3 + 27*A6 a^2 ≠ 0 := by
     rw [e4,e6]; kron_ideal [nr,short_nd E]
   have gj : E.j*(4*A4 a^3 + 27*A6 a^2) = 6912*A4 a^3 := by
-    rw [e4,e6]; kron_ideal [short_j E]
+    rw [e4,e6]; linear_combination r^6 * short_j E
   unfold A4 A6 at g gj
   field_simp at g gj
   replace g := (div_ne_zero_iff.mp g).1
   refine ⟨a,r,?_,?_,nr,e4,e6,?_⟩
   · kron_ideal [g]
   · kron_ideal [g]
-  · kron_ideal [g,gj]
+  · clear * - g gj
+    grind -zetaDelta only
 
 theorem classify [LowTide] {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
     (j : E.j ≠ 0) (rich : Rich E.a₄ E.a₆)

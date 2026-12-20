@@ -22,8 +22,11 @@ theorem coefficients :
   have h : (g.t+11)*g.w = 4*(a-g.p+g.s^2) := by
     rw [t,sub_add_cancel,w,div_mul_cancel₀ _ g.apart]
   unfold w at h ⊢
-  refine ⟨?_,?_,?_⟩
-  all_goals kron_ideal [g.apart,g.rel,g.rel',h]
+  have ha : 48*a = -(g.s ^ 2 - 4 * g.p)*(g.t^2+10*g.t+5) := by
+    kron_ideal [g.apart,g.rel,g.rel',h]
+  refine ⟨ha,?_,?_⟩
+  · linear_combination -36*g.rel - g.s*ha + 6*g.s*h
+  · kron_ideal [g.apart,g.rel,g.rel',h]
 
 variable [CharZero K]
 

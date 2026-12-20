@@ -4,7 +4,7 @@ import OAI.NumberTheory.RankCircuits.XL.EC.Shoal
 
 open OAI.NumberTheory.RankCircuits.XL.EC
 
-#print axioms Kron.Rep.finish
+#print axioms Jasper.classify
 #print axioms Star.syzygy
 #print axioms Rudder.level
 #print axioms Rudder.beam
