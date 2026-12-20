@@ -1,24 +1,18 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.FDeriv.Norm
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Analysis.Calculus.Rademacher
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Analysis.Convex.Mul
-import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.InnerProductSpace.OfNorm
-import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Analysis.Normed.Module.DoubleDual
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.Linarith
 
 /-! # Inner product rigidity
 
-Two crossed placements force the dual parallelogram law (using differentiability
-and convexity), and hence every compatible norm comes from an inner product.
+Two crossed placements bound pairs of derivatives of the norm. Testing those
+derivatives on the diagonals of a parallelogram gives the parallelogram law.
 See `ShiftedCrossingCost.innerProductSpace`.
 -/
 
@@ -176,105 +170,9 @@ theorem exists_smoothNormDerivative_gt [FiniteDimensional ℝ E] [Nontrivial E]
 
 end
 
-section -- DualHull
-
-/-! # The closed convex hull of norming functionals
-
-In finite dimension every linear functional on the dual is evaluation at a
-vector. Separation then shows that the dual unit ball is contained in the
-closed convex hull of any family which recovers the norm pointwise.
--/
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-
-theorem mem_closure_convexHull_of_norming {S : Set (E →L[ℝ] ℝ)}
-    (hS : ∀ x : E, ∀ r < ‖x‖, ∃ g ∈ S, r < g x) {f : E →L[ℝ] ℝ} (hf : ‖f‖ ≤ 1) :
-    f ∈ closure (convexHull ℝ S) := by
-  by_contra hout
-  obtain ⟨L, r, hsep, hr⟩ := geometric_hahn_banach_closed_point
-    (convex_convexHull ℝ S).closure isClosed_closure hout
-  let L' : Module.Dual ℝ (Module.Dual ℝ E) :=
-    L.toLinearMap.comp LinearMap.toContinuousLinearMap.toLinearMap
-  let x := (Module.evalEquiv ℝ E).symm L'
-  have heval (g : E →L[ℝ] ℝ) : g x = L g :=
-    Module.apply_evalEquiv_symm_apply ℝ E g.toLinearMap L'
-  have hfx : f x ≤ ‖x‖ := calc
-    f x ≤ ‖f x‖ := le_abs_self _
-    _ ≤ 1 * ‖x‖ := f.le_of_opNorm_le hf x
-    _ = ‖x‖ := one_mul _
-  rw [← heval f] at hr
-  obtain ⟨g, hg, hrg⟩ := hS x r (hr.trans_le hfx)
-  rw [heval g] at hrg
-  exact (hsep g (subset_closure (subset_convexHull ℝ S hg))).not_gt hrg
-
-end
-
-section -- Dual
-
-/-!
-# Extending the crossing inequality to the dual ball
-
-For fixed weights the sum of the squared norms on the two crossing cuts is jointly
-convex and continuous. It therefore obeys any uniform bound on the product
-of the closed convex hulls of the test functionals.
--/
-
-open Set
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- A uniform crossing bound on test vectors extends to their closed convex hull. -/
-theorem crossingBound_closure_convexHull (S : Set E) (t u C : ℝ)
-    (h : ∀ f ∈ S, ∀ g ∈ S, ‖t • f + u • g‖ ^ 2 + ‖t • f - u • g‖ ^ 2 ≤ C)
-    {f g : E} (hf : f ∈ closure (convexHull ℝ S)) (hg : g ∈ closure (convexHull ℝ S)) :
-    ‖t • f + u • g‖ ^ 2 + ‖t • f - u • g‖ ^ 2 ≤ C := by
-  let plus : E × E →ₗ[ℝ] E := t • LinearMap.fst ℝ E E + u • LinearMap.snd ℝ E E
-  let minus : E × E →ₗ[ℝ] E := t • LinearMap.fst ℝ E E - u • LinearMap.snd ℝ E E
-  let A := {p : E × E | ‖t • p.1 + u • p.2‖ ^ 2 + ‖t • p.1 - u • p.2‖ ^ 2 ≤ C}
-  have hsq : ConvexOn ℝ univ (fun x : E ↦ ‖x‖ ^ 2) :=
-    convexOn_univ_norm.pow (fun _ _ ↦ norm_nonneg _) 2
-  have hplus : ConvexOn ℝ univ (fun p : E × E ↦ ‖plus p‖ ^ 2) := hsq.comp_linearMap plus
-  have hminus : ConvexOn ℝ univ (fun p : E × E ↦ ‖minus p‖ ^ 2) := hsq.comp_linearMap minus
-  have hc : Convex ℝ A := by
-    simpa [A, plus, minus] using (hplus.add hminus).convex_le C
-  have hclosed : IsClosed A := isClosed_le (by fun_prop) continuous_const
-  have hp : (f, g) ∈ closure (convexHull ℝ (S ×ˢ S)) := by
-    rw [convexHull_prod, closure_prod_eq]
-    exact ⟨hf, hg⟩
-  exact closure_minimal (convexHull_min (fun p hp ↦ h p.1 hp.1 p.2 hp.2) hc) hclosed hp
-
-variable [FiniteDimensional ℝ E] [Nontrivial E]
-
-/-- The dual unit ball is the closed convex hull of the derivatives at smooth unit vectors. -/
-theorem closure_convexHull_smoothNormDerivatives :
-    closure (convexHull ℝ (smoothNormDerivatives E)) = Metric.closedBall 0 1 := by
-  apply Subset.antisymm
-  · apply closure_minimal _ Metric.isClosed_closedBall
-    apply convexHull_min _ (convex_closedBall ..)
-    intro f hf
-    simpa using smoothNormDerivatives_norm_le_one hf
-  · exact fun _ hf ↦ mem_closure_convexHull_of_norming
-      (fun x _ hr ↦ exists_smoothNormDerivative_gt x hr) (by simpa using hf)
-
-/-- The crossing-dual inequality at smooth unit vectors controls all dual vectors
-of norm at most one, with the same weights and bound. -/
-theorem dualBall_crossingBound_of_smooth (t u : ℝ)
-    (h : ∀ (x y : E) (f g : E →L[ℝ] ℝ), ‖x‖ = 1 → ‖y‖ = 1 →
-      HasFDerivAt (fun z : E ↦ ‖z‖) f x → HasFDerivAt (fun z : E ↦ ‖z‖) g y →
-      ‖t • f + u • g‖ ^ 2 + ‖t • f - u • g‖ ^ 2 ≤ 2 * (t ^ 2 + u ^ 2))
-    (f g : E →L[ℝ] ℝ) (hf : ‖f‖ ≤ 1) (hg : ‖g‖ ≤ 1) :
-    ‖t • f + u • g‖ ^ 2 + ‖t • f - u • g‖ ^ 2 ≤ 2 * (t ^ 2 + u ^ 2) := by
-  apply crossingBound_closure_convexHull (smoothNormDerivatives E) t u
-  · rintro a ⟨x, hx, ha⟩ b ⟨y, hy, hb⟩
-    exact h x y a b hx hy ha hb
-  · simpa [closure_convexHull_smoothNormDerivatives] using hf
-  · simpa [closure_convexHull_smoothNormDerivatives] using hg
-
-end
-
 section -- Norm
 
-/-! # Recovering the norm from the dual parallelogram bound -/
+/-! # Testing the dual bound on the diagonals -/
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
@@ -289,57 +187,43 @@ theorem parallelogram_eq_of_le (h : ∀ a b : V,
   rw [hp, hm, norm_smul, norm_smul, Real.norm_ofNat] at h'
   linarith
 
-/-- The dual parallelogram bound forces the original norm to come from a real inner product.
-The Hahn–Banach embedding into the bidual followed by inverse Riesz is an isometry into
-the dual with its Jordan–von Neumann inner product. -/
-theorem innerProductSpace_of_dualParallelogramLe
-    (h : ∀ a b : StrongDual ℝ V,
-      ‖a + b‖ ^ 2 + ‖a - b‖ ^ 2 ≤ 2 * (‖a‖ ^ 2 + ‖b‖ ^ 2)) :
-    Nonempty (InnerProductSpace ℝ V) := by
-  let : InnerProductSpace ℝ (StrongDual ℝ V) :=
-    InnerProductSpace.ofNorm ℝ fun a b ↦ by simpa [sq] using parallelogram_eq_of_le h a b
-  let j := NormedSpace.inclusionInDoubleDualLi (E := V) ℝ
-  let r := (InnerProductSpace.toDual ℝ (StrongDual ℝ V)).symm
-  refine ⟨InnerProductSpace.ofNorm ℝ fun x y ↦ ?_⟩
-  simpa only [← r.map_add, ← r.map_sub, ← j.map_add, ← j.map_sub,
-    LinearIsometryEquiv.norm_map, LinearIsometry.norm_map]
-    using parallelogram_law_with_norm_mul ℝ (r (j x)) (r (j y))
-
-/-- The positive-weight bound on the dual unit ball gives the full-norm inequality
-by normalizing the two nonzero functionals separately. -/
-theorem innerProductSpace_of_dualBallParallelogramLe
-    (h : ∀ (t u : ℝ), 0 < t → 0 < u → ∀ f g : StrongDual ℝ V, ‖f‖ ≤ 1 → ‖g‖ ≤ 1 →
-      ‖t • f + u • g‖ ^ 2 + ‖t • f - u • g‖ ^ 2 ≤ 2 * (t ^ 2 + u ^ 2)) :
-    Nonempty (InnerProductSpace ℝ V) := by
-  apply innerProductSpace_of_dualParallelogramLe
-  intro a b
-  by_cases ha : a = 0
-  · subst a; simp; linarith
-  by_cases hb : b = 0
-  · subst b; simp; linarith
-  have normed (v : StrongDual ℝ V) (hv : v ≠ 0) : ‖‖v‖⁻¹ • v‖ ≤ 1 := by
-    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg v)), inv_mul_cancel₀
-      (norm_ne_zero_iff.mpr hv)]
-  simpa [smul_smul, norm_ne_zero_iff.mpr ha, norm_ne_zero_iff.mpr hb] using
-    h ‖a‖ ‖b‖ (norm_pos_iff.mpr ha) (norm_pos_iff.mpr hb)
-      (‖a‖⁻¹ • a) (‖b‖⁻¹ • b) (normed a ha) (normed b hb)
-
-end
-
-section -- Rigidity
+/-- Nearly norm the two diagonals by smooth derivatives. Young's inequality
+on each side bounds the sum of the two evaluations from above. -/
+theorem ShiftedCrossingCost.parallelogram_le [FiniteDimensional ℝ V]
+    (cost : ShiftedCrossingCost V) (x y : V) :
+    ‖x + y‖ ^ 2 + ‖x - y‖ ^ 2 ≤ 2 * (‖x‖ ^ 2 + ‖y‖ ^ 2) := by
+  by_contra! h
+  have side (z : V) (hz : ‖z‖ ≤ ‖x‖ + ‖y‖) : ‖z‖ ^ 2 ≤ 2 * (‖x‖ ^ 2 + ‖y‖ ^ 2) := by
+    nlinarith [sq_nonneg (‖x‖ - ‖y‖), (sq_le_sq₀ (norm_nonneg z) (by positivity)).mpr hz]
+  have ht : 0 < ‖x + y‖ := by
+    nlinarith [norm_nonneg (x + y), side _ (norm_sub_le x y)]
+  have hu : 0 < ‖x - y‖ := by
+    nlinarith [norm_nonneg (x - y), side _ (norm_add_le x y)]
+  have : Nontrivial V := ⟨x + y, 0, norm_pos_iff.mp ht⟩
+  let ε := (‖x + y‖ ^ 2 + ‖x - y‖ ^ 2 - 2 * (‖x‖ ^ 2 + ‖y‖ ^ 2)) / 4
+  have he : 0 < ε := by dsimp [ε]; linarith
+  have approx (z : V) : ∃ f ∈ smoothNormDerivatives V, ‖z‖ ^ 2 - ε < ‖z‖ * f z := by
+    obtain ⟨f, hf, hz⟩ := exists_smoothNormDerivative_gt (‖z‖ • z) (sub_lt_self _ he)
+    rw [map_smul, smul_eq_mul, norm_smul, Real.norm_of_nonneg (norm_nonneg _), ← sq] at hz
+    exact ⟨f, hf, hz⟩
+  obtain ⟨f, ⟨p, hp, hf⟩, h₁⟩ := approx (x + y)
+  obtain ⟨g, ⟨m, hm, hg⟩, h₂⟩ := approx (x - y)
+  have bound (L : V →L[ℝ] ℝ) (z : V) : 4 * L z ≤ ‖L‖ ^ 2 + 4 * ‖z‖ ^ 2 := by
+    nlinarith [(Real.le_norm_self (L z)).trans (L.le_opNorm z), sq_nonneg (‖L‖ - 2 * ‖z‖)]
+  have hx := bound (‖x + y‖ • f + ‖x - y‖ • g) x
+  have hy := bound (‖x + y‖ • f - ‖x - y‖ • g) y
+  change 4 * (‖x + y‖ * f x + ‖x - y‖ * g x) ≤ _ at hx
+  change 4 * (‖x + y‖ * f y - ‖x - y‖ * g y) ≤ _ at hy
+  rw [map_add] at h₁
+  rw [map_sub] at h₂
+  dsimp [ε] at h₁ h₂
+  linarith only [cost.smooth_dual hp hm hf hg ht hu, hx, hy, h₁, h₂]
 
 /-- The two crossed placements force the norm to come from a real inner product. -/
-public theorem ShiftedCrossingCost.innerProductSpace {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [FiniteDimensional ℝ E] (cost : ShiftedCrossingCost E) :
-    Nonempty (InnerProductSpace ℝ E) := by
-  cases subsingleton_or_nontrivial E with
-  | inl h =>
-    refine ⟨InnerProductSpace.ofNorm ℝ (fun a b ↦ ?_)⟩
-    simp [Subsingleton.elim a 0, Subsingleton.elim b 0]
-  | inr h =>
-    apply innerProductSpace_of_dualBallParallelogramLe
-    exact fun t u ht hu ↦ dualBall_crossingBound_of_smooth t u
-      (fun _ _ _ _ hx hy hf hg ↦ cost.smooth_dual hx hy hf hg ht hu)
+public theorem ShiftedCrossingCost.innerProductSpace [FiniteDimensional ℝ V]
+    (cost : ShiftedCrossingCost V) : Nonempty (InnerProductSpace ℝ V) :=
+  ⟨InnerProductSpace.ofNorm ℝ fun a b ↦ by
+    simpa [sq] using parallelogram_eq_of_le cost.parallelogram_le a b⟩
 
 end
 
