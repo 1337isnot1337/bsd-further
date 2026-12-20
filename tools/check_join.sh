@@ -145,8 +145,8 @@ esac
   if [[ -z ${2:-} ]]; then
     echo 'namespace OAI.NumberTheory.BSD.RADCOM'
     # The full check elaborates the actual new proof once, under a shared name.
-    awk '/^private theorem haarTraces / {take=1; n++}
-         /^public theorem Join[.]arithmetic / {take=0}
+    awk '/^private theorem haarTraces([[:space:]]|$)/ {take=1; n++}
+         /^public theorem Join[.]arithmetic([[:space:]]|$)/ {take=0}
          take
          END { if (n!=1 || take) exit 1 }' "$new"
     echo 'end OAI.NumberTheory.BSD.RADCOM'
@@ -154,16 +154,21 @@ esac
   sed 's/^public theorem/theorem/;s/OAI.NumberTheory.BSD.RADCOM.Join\./OAI.NumberTheory.BSD.RADCOM.OldJoin./g' "$work/original"
   awk '
     NR==FNR {
-      if (/^public theorem TPM.supply /) take=1
+      if (/^public theorem TPM[.]supply /) take=1
       else if (take && !NF) take=0
       else if (take) body=body "    " $0 "\n"
       next
     }
     /^\/-!/ { emit=1 }
-    emit && /^ +TPM[.]supply$/ { printf "    (\n%s    )\n", body; n++; next }
-    /^private theorem haarTraces / { helper=1; next }
-    /^public theorem Join[.]arithmetic / { helper=0 }
-    emit && !helper { if (/@haarTraces /) uses++; print }
+    # The caller and the following arguments can share this line.
+    emit && /(^|[ (])TPM[.]supply([ )]|$)/ {
+      if (split($0, parts, /TPM[.]supply/) != 2) exit 1
+      $0 = parts[1] "(\n" body "    )" parts[2]
+      n++
+    }
+    /^private theorem haarTraces([[:space:]]|$)/ { helper=1; next }
+    /^public theorem Join[.]arithmetic([[:space:]]|$)/ { helper=0 }
+    emit && !helper { if (/@haarTraces([[:space:]]|$)/) uses++; print }
     END { if (n!=1 || !body || uses!=1) exit 1 }
   ' "$service" "$new"
   n=$(grep -Ec '^(public )?theorem ' "$new")

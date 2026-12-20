@@ -69,13 +69,6 @@ theorem EntriesIn.mul {B : QMat κ γ} (hA : A.EntriesIn s) (hB : B.EntriesIn s)
   rw [mul_apply_of_cols ht]
   exact sum_mem (fun k _ => mul_mem (hA i k) (hB k j))
 
-theorem entriesIn_sum {α : Type*} {t : Finset α} {f : α → QMat ι κ}
-    (h : ∀ x ∈ t, (f x).EntriesIn s) :
-    (∑ x ∈ t, f x).EntriesIn s := by
-  intro i j
-  rw [sum_apply]
-  exact sum_mem (fun x hx => h x hx i j)
-
 private theorem entriesIn_ite {P : ι → κ → Prop} [∀ i j, Decidable (P i j)] {q : ℍ}
     (hA : ∀ i j, A i j = if P i j then q else 0) (hq : q ∈ s) : A.EntriesIn s := by
   intro i j

@@ -111,15 +111,6 @@ lemma length_lower (hr : 0 < r) (i : Fin n) :
   rw [length, ite_eq_left hr]
   exact one_add_mul_le_pow (by linarith [base_pos hr i]) _
 
-private lemma upperAux {r s : ℝ} (hr : 1 ≤ r) (hs : s ∈ Set.Icc (0 : ℝ) 1) :
-    path r s ^ a ≤ path (r ^ a) s := by
-  -- Convexity of `x ↦ x ^ a` on `[0, ∞)`, between the points `1` and `r`.
-  have h := (convexOn_pow (𝕜 := ℝ) a).2 (Set.mem_Ici.mpr zero_le_one)
-    (Set.mem_Ici.mpr (zero_le_one.trans hr)) (sub_nonneg.mpr hs.2) hs.1 (sub_add_cancel 1 s)
-  simp only [smul_eq_mul, one_pow, mul_one] at h
-  rw [show path r s = 1 - s + s * r by unfold path; ring]
-  exact h.trans_eq (by unfold path; ring)
-
 open Finset
 
 lemma prod_length (hn : 0 < n) (hr : 0 < r) :

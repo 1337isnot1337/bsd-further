@@ -343,9 +343,6 @@ variable [Finite κ] (e : κ ≃ ι)
 
 @[simp] theorem reindex_refl : s.reindex (Equiv.refl ι) = s := rfl
 
-theorem reindex_reindex {α : Type*} [Finite α] (d : α ≃ κ) :
-    (s.reindex e).reindex d = s.reindex (d.trans e) := rfl
-
 theorem reindex_pack (x : ι → C.El) :
     (s.reindex e).pack (fun i => x (e i)) = s.pack x := by
   let := Fintype.ofFinite ι

@@ -274,18 +274,6 @@ namespace Sliced
 variable (hs : c.Sliced A s B) (hc : c.Law)
 include hs hc
 
-/-- Flattening slices. No fullness needed if supplied a tight domain. -/
-theorem flatten_p (ht : c.Sliced B t C) (w : s.Flatten t u) {M}
-    (hi : c.Tight M A u.i) : c.Tight M C u.p := by
-  have m : c.Sliced M u.mid.whole M := by
-    rw [← w.tot.i.src, hi.on.src]
-    exact hc.sliced_whole hi.ok_src
-  obtain ⟨g, wg, wp⟩ := w.sub.witness
-  have hp := m.integral hc ht wp (m.integral hc hs wg hi.toIntegral)
-  refine (hc.sliced w.tot hi hp ?_).tight_p hc hi
-  rw [ht.d_eq hc, w.hi, w.lo, hs.deg_pull hc (ht.hi hc), hs.deg_pull hc (ht.lo hc)]
-  abel
-
 variable [G.Ab] {q : S.Shapes} (hf : c.Full q)
 include hf
 

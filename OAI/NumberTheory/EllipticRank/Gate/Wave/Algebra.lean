@@ -106,7 +106,7 @@ lemma routed_trip {I : Type} [Finite I] (via : I → Sector ι)
   exact ⟨i,by simp [s,n],v⟩
 
 section
-variable {I : Type} [Finite I] {A : Type} [AddCommGroup A]
+variable {I : Type} [Finite I] {A : Type*} [AddCommGroup A]
 
 lemma fin_sub (f g : I → A) : (∑ᶠ i, (f i - g i)) = (∑ᶠ i, f i) - ∑ᶠ i, g i := by
   let := Fintype.ofFinite I

@@ -11,7 +11,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Flow
 
-variable {P : Ports} {Ω X Y Z A : Type} {ι : Type*} {d e : ℝ}
+variable {P : Ports} {Ω : Type*} {X : Type*} {Y : Type*} {Z : Type*} {A : Type} {ι : Type*} {d e : ℝ}
 
 namespace Test
 
@@ -397,7 +397,7 @@ theorem additive_sum {s : Finset ι} {T : ι → Test P Ω} (h : ∀ i ∈ s, (T
     (∑ i ∈ s, T i).Additive :=
   Finset.sum_induction _ Additive (fun _ _ ↦ Additive.add) additive_zero h
 
-@[simp] theorem additive_exact_id :
+@[simp] theorem additive_exact_id {Ω : Type} [AddCommGroup Ω] :
     (exact d id : Test P Ω).Additive := by
   rw [Additive, exact_pull, exact_pull, exact_pull, exact_le]
   intro a b h

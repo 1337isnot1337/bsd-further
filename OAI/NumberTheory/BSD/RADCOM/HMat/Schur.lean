@@ -93,13 +93,6 @@ theorem schur_pull (Y : QMat κ γ) :
 @[simp] theorem schur_zero (A : HMat ι) (C : HMat κ) : A.schur 0 C = C := by
   simp [schur]
 
-/-- Unitriangular block-elimination identity; `γ` can differ from `κ`. -/
-theorem block_elim (h : IsUnit A.mat) (Y : QMat κ γ) :
-    (A.block B C).pull
-      (.block (1 : QMat ι ι) (A.correction B * Y) 0 Y) =
-      A.block 0 ((A.schur B C).pull Y) := by
-  hmat [mat_schur_eq_add A B C, mul_correction h B]
-
 theorem schur_eq_of_correction (h : IsUnit A.mat) (X : QMat ι κ)
     (hx : A.mat * X + B = 0) :
     (A.schur B C).mat = C.mat + B.adj * X := by

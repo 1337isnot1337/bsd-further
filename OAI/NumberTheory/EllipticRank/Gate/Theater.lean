@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Stage
 public import OAI.NumberTheory.EllipticRank.Gems.Catalog
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Kit
 
 @[expose] public section
 noncomputable section
@@ -36,8 +36,8 @@ structure Theater extends Stage where
   [num : NumberField K]
   [gal : IsGalois ℚ K]
   scene : Scene
-  C : Config.Costs scene K
-  kit : Kit C
+  C : XCfg.Costs scene K
+  kit : XKit C
   frame : Chart scene (Housing.Axis d)
   retain : Finset (FinPlace K)
   wt_le : retain.card * wt K ≤ I.l

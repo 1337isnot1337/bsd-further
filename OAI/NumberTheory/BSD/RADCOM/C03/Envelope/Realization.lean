@@ -146,18 +146,6 @@ theorem isom_iff (a : S.Ok A) (b : S.Ok B) :
 
 /-! ## Strict sub- and quotient identification -/
 
-theorem sub_of_tight (h : c.Tight B A ((S.η A).incl X)) (x : c.Reg A X) :
-    r.send B = W.pre (r.send A) X := by
-  have u := (r.reg h.ok_tgt).mpr x
-  rw [← r.eta h.ok_tgt] at h
-  have g := r.integral h.toIntegral
-  have m := g.mono_lift.mpr (mono_incl ..)
-  have k := (r.saturated h).sat_eq (X := X)
-    ((W.η.cut_imT _).trans <| by rw [g.eta_lift]; exact im_incl u.le)
-  have e := W.force_incl (W.lift_on ..) m k.symm (by rw [u.eta_sat, g.eta_lift])
-    (fun n => (n g.left).elim)
-  simpa only [W.src_lift, src_incl, Coh.pre] using congrArg Arr.src e
-
 variable {q : S.Shapes}
 
 theorem move (hf : c.Full q) (a : S.Ok A) (s : f.src = S.η A) (i : f.Iso) :

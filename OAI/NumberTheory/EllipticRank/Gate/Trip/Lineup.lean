@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Run
 public import OAI.NumberTheory.EllipticRank.Gate.Move.Machine
@@ -79,7 +80,7 @@ def trip (m) : Expedition (t.lab r) (q.pal m) where
   y := y t r
   leak := t.leak
   Base _ := _
-  raw s := Kit.st (q.cast.packet s).desk.2
+  raw s := XKit.st (q.cast.packet s).desk.2
   issue := q.issue
 
 lemma issue_typed (k x) :

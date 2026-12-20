@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Trim
@@ -87,7 +88,7 @@ lemma oe_branch {v : FinEmb K p} {n}
 variable {x : α → A → ℤ} {y : α → ℤ} {l z : Sector ι} {δ : ℝ} {j : Band}
 
 /-- Product by scalar integer signal. -/
-abbrev mix (x : α → A → ℤ) (y : α → ℤ) := fun u i => x u i * y u
+abbrev mix {Ω : Type*} (x : Ω → A → ℤ) (y : Ω → ℤ) := fun u i => x u i * y u
 
 lemma pmix [Finite A] {φ : (A → ℤ) →+ 𝓞 K} {v : FinEmb K p} {n} {i : Band}
     (hw : w.Forward)

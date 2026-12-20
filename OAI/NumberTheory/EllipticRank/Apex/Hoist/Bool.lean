@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Hoist.Forward
 public import OAI.NumberTheory.RankCircuits.W.Depth
@@ -84,15 +85,15 @@ lemma lamp [WAPI] (model : ModelCompact S (Cp p))
   obtain ⟨n,hn⟩ := ev.exists
   exact miss n (hn _ (mem n))
 
-variable {K : Type} [Field K] [NumberField K] {H : Config.Costs S K} {v : FinEmb K p}
+variable {K : Type} [Field K] [NumberField K] {H : XCfg.Costs S K} {v : FinEmb K p}
 
 /-- Read literal bit after meeting single-band valuation target,
 given suitable wall behind. Crucially a finite wall suffices at any positive error. -/
-lemma copy [WAPI] (R : Arena H v) (he : 0 < ε) :
-    ∃ t, 0 ≤ t ∧ ∀ {α : Type} [Finite α] [Nonempty α] {c : Config S K α} {ts}, Valid c ts →
+lemma copy [WAPI] (R : XArena H v) (he : 0 < ε) :
+    ∃ t, 0 ≤ t ∧ ∀ {α : Type} [Finite α] [Nonempty α] {c : XCfg S K α} {ts}, XValid c ts →
       ∀ {z : α → Bool}, c.Holds (S.core 0) z → c.Holds (S.core (-t)) z →
       Meets (R.N c ts 0) (.leaf (fun i => if z i then 1 else 0)) F (F.slab b) (d * ·) →
-      R.cost (c + Config.record (S.core d) z) ts ≤ R.cost c ts + ε := by
+      R.cost (c + XCfg.record (S.core d) z) ts ≤ R.cost c ts + ε := by
   obtain ⟨bs,q⟩ := R.copy_bit F d ε pos he
   obtain ⟨t,ht,h⟩ := lamp F b ratio pos room R.compact bs he
   refine ⟨t,ht,fun ok _ held wall meet => ?_⟩

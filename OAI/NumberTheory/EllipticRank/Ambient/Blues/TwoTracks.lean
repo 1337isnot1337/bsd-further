@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import OAI.NumberTheory.RankCircuits.DeskTheory.Current
+import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Grading
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Cue
 
 @[expose] public section
@@ -19,7 +20,7 @@ lemma prod_ent {A : Type} (f : R.Label → S.Label → A) :
   let e : (P.floor (x.prod y)).Ω ≃ (P.floor x).Ω × (P.floor y).Ω :=
     Equiv.sumPiEquivProdPi
       (fun i => ((P.floor (x.prod y)).desk i).1)
-  have : Flow.Laws P.script.P.flow := DeskTheory.Proof.Kit.flow_laws P.script.kit
+  have : Flow.Laws P.script.P.flow := DeskTheory.Proof.XKit.flow_laws P.script.kit
   exact Flow.Laws.reindex (P.floor (x.prod y)) ((P.floor x).prod (P.floor y))
     (.refl _) e (by intro i; cases i <;> rfl) (by intro i; cases i <;> intro <;> rfl)
     none 0 (.exact 1 (fun a => f (P.call x a.1) (P.call y a.2)))

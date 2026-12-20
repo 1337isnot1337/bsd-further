@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Block
 public import OAI.NumberTheory.RankCircuits.Virtual.Mix
-public import OAI.NumberTheory.RankCircuits.Virtual.Pool
 
 @[expose] public section
 noncomputable section
