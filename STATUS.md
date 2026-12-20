@@ -62,6 +62,10 @@ The first local commit contains that source unchanged. The pinned environment us
 | Hemisphere projections, shared moments and finite permutations, 90bf3a18 | 14,051 | 1,929,937 | 73,836,563 | 159,031 (7.61%) |
 | Direct imports by EpsilonPhoenix, 93005994 | 14,048 | 1,929,880 | 73,834,776 | 159,088 (7.62%) |
 | Graph witnesses by EpsilonPhoenix, 68c17134 | 14,047 | 1,929,835 | 73,833,537 | 159,133 (7.62%) |
+| Direct tape price by EpsilonPhoenix, 5a4582c4 | 14,029 | 1,927,227 | 73,732,358 | 161,741 (7.74%) |
+| Extension from generators by EpsilonPhoenix, e3ecf0aa | 14,029 | 1,927,196 | 73,731,083 | 161,772 (7.74%) |
+| Shared balance bounds by EpsilonPhoenix, 803a3b98 | 14,029 | 1,927,146 | 73,731,181 | 161,822 (7.75%) |
+| Parallelograms, Laurent series and bucket permutations, d0f412b8 | 14,029 | 1,926,206 | 73,692,157 | 162,762 (7.79%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -142,6 +146,9 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * Lean checked the nine revised modules in 90bf3a18. The sphere argument projects each open hemisphere onto a hyperplane and recovers points by normalization. The Laplace proof shares a polynomial approximation lemma with the zeta proof. A permutation of the source realizes the existing maximal coupling, so Empirical and Mismatch are gone. The 26 modules downstream of Couple were checked for references only.
 * [PR #16](https://github.com/1337isnot1337/bsd-further/pull/16) by [EpsilonPhoenix](https://github.com/EpsilonPhoenix) removed two files that only forwarded imports and a third that proved Striped.via_mask. We checked the imports and found no remaining references to the lemma. The builds of Ashore and Veil remain open.
 * In [PR #17](https://github.com/1337isnot1337/bsd-further/pull/17), EpsilonPhoenix specialized the general graph witnesses to ordinary powers. The contributor reported that 16 modules compiled and ten axiom checks passed. The merged import graph passed our check.
+* In [PR #18](https://github.com/1337isnot1337/bsd-further/pull/18), [EpsilonPhoenix](https://github.com/EpsilonPhoenix) computed the tape price from the two taps and the base using scalar_eq. That argument removed 18 modules. The contributor reported successful builds through PanelProof and eight axiom checks.
+* EpsilonPhoenix shared the extension argument for generators in [PR #19](https://github.com/1337isnot1337/bsd-further/pull/19) and the two balance proofs in [PR #20](https://github.com/1337isnot1337/bsd-further/pull/20). The contributor reported builds of both extension proofs and their direct callers, then 14 modules for the balance change.
+* Lean checked Rigidity, both revised Laurent series modules, TaylorSeries and Partition. The parallelogram proof tests derivatives of the norm on the two diagonals. The Laurent series proof uses Mathlib’s criterion for a Hahn series to be a unit. Numbering the elements of each bucket lets permutations act on the bucket labels alone.
 
 ## Reproduction
 
