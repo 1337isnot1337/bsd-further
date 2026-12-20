@@ -1,6 +1,6 @@
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Cyl.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Extra
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Defs
 
 @[expose] public section
