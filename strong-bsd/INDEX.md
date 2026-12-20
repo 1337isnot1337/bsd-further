@@ -153,6 +153,18 @@ The first draft of a calculation may use different notation from its review. A l
 - [An odd-prime unit argument and a prescribed point direction](notes/odd-prime.md)
 - [Recovering a leading determinant from integral jets](notes/integral-jets.md)
 - [Divisibility of split Heegner moments and the elementary divisors of Sha](notes/leading-unit.md)
+- [A nonzero split Heegner moment at conductor 1088](notes/determinant-example.md)
+- [The conductor 1088 witness in degrees one to three](notes/direct-witness.md)
+- [The conductor-1088 lattice and the real quotient](notes/real-1088.md)
+- [From one primitive Heegner moment to an integral unit comparison](notes/witness-transfer.md)
+- [The ordinary comparison for the conductor 1088 witness](notes/ordinary-witness.md)
+- [Recovering the real coefficient from the joint tame tangents](notes/tangent-recovery.md)
+- [Real heights from three explicit tame Heegner moments](notes/mixed-1088.md)
+- [One finite table for the real coefficient and the regulator](notes/three-tangents.md)
+- [The real Mellin coefficient from one ordinary CM measure](notes/ordinary-real.md)
+- [A real comparison on the conductor 1088 tower](notes/tower-real.md)
+- [The index of the CM traces, a positive inverse system and two Eisenstein residues](notes/projective-1088.md)
+- [An exact ordinary logarithm of the integral antiderivative](notes/ordinary-log-1088.md)
 
 ## Spectral arguments and heights
 
