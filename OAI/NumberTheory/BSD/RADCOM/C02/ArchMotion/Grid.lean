@@ -239,8 +239,9 @@ public lemma landscape {J : Type} [Fintype J] {t b : ℝ} {length : J → ℝ}
   have split (j) : CanSplit p (site j) t ((n:ℝ)^2 * vol (N.Leg j)) 1 := by
     intro s Y _ _ hy
     have le : vol Y ≤ A := hy.trans (mul_le_mul_of_nonneg_left (hcap j) (sq_nonneg _))
-    simpa only [mul_inv_cancel₀ (by positivity : (6:ℝ)*exp A ≠ 0)] using
-      splice p ⟨ht.1.le,ht.2.le⟩ (hnear j) s le
+    obtain ⟨Z,_,_,U,V,h,_,_,_,hr⟩ := splice p ⟨ht.1.le,ht.2.le⟩ (hnear j) s le
+    exact ⟨Z, inferInstance, inferInstance, U, V, h, by
+      simpa only [mul_inv_cancel₀ (by positivity : (6:ℝ)*exp A ≠ 0)] using hr⟩
   have bound (j i l) : p.dist (site j i) (site j l) ≤ C+C :=
     (p.dist_triangle _ a _).trans (add_le_add ((p.dist_comm ..).le.trans (hs j i)) (hs j l))
   have hh (z) : p.real (N.map (place site z)) T ≤ f z := by

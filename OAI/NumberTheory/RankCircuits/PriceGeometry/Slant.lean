@@ -2,8 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Cut
-import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Exterior
-import all OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Cut
+import all OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Exterior
 
 noncomputable section
 
@@ -24,6 +23,31 @@ private lemma levelVol (Q b : ℕ) [Nonempty (Level Q b)] :
     exact (log_le_sub_one_of_pos (by norm_num)).trans (by norm_num))
 
 variable {K X : Type} [Field K] {Q b : ℕ} (v : AbsoluteValue K ℝ) (e : X ≃ Fin Q)
+
+variable {Y : Type}
+
+/-- Integral sparsity of four-terminal tensors. -/
+public structure Sparse (V : Quad X Y → K) : Prop where
+  sign : ∀ z, V z = 0 ∨ V z = 1 ∨ V z = -1
+  unique (x : X × X) (r t u : Y) : V (x,r,t) ≠ 0 → V (x,r,u) ≠ 0 → t = u
+
+private lemma sparseZero : Sparse (0 : Quad X Y → K) :=
+  ⟨fun _ => Or.inl rfl, fun _ _ _ _ h => (h rfl).elim⟩
+
+private lemma sparseWire : Sparse (tmul (wire X K) (wire Unit K)) := by
+  refine ⟨?_, fun _ _ _ _ _ _ => Subsingleton.elim ..⟩
+  rintro ⟨⟨i,j⟩,⟨⟩,⟨⟩⟩
+  by_cases h : i = j <;> simp [wire,h]
+
+private lemma v_create (i : Fin Q) (u : Level Q (b+1)) (s : Level Q b) :
+    v (create K i u s) ≤ 1 := by
+  unfold create
+  split <;> simp [sign]
+
+private lemma v_contract (j : Fin Q) (u : Level Q b) (s : Level Q (b+1)) :
+    v (contract K j u s) ≤ 1 := by
+  unfold contract
+  split <;> simp [sign]
 
 private def plus : Cut v X (Level Q (b+1)) (Level Q (b+2)) :=
   ⟨fun i r k => create K (e i) k r,
@@ -52,5 +76,27 @@ private lemma cut_sum :
   by_cases h : i = j
   · simp [h, Matrix.one_apply, wire, eq_comm]
   · simp [h, wire]
+
+private lemma sparse_cuts :
+    Sparse ((plus (b:=b) v e).eval) ∧ Sparse ((minus (b:=b) v e).eval ∘ flipY) := by
+  constructor
+  all_goals
+    constructor
+    · rintro ⟨⟨i,j⟩,r,t⟩
+      first | rw [plus_entry, contract_create_entry] | rw [minus_entry, create_contract_entry]
+      split
+      · right; rw [← sq_eq_one_iff, mul_pow]; simp [sq]
+      · exact Or.inl rfl
+    · rintro ⟨i,j⟩ r t u
+      first | simp only [plus_entry, contract_create_entry]
+            | simp only [minus_entry, create_contract_entry]
+      intro ht hu
+      split at ht
+      · rename_i h
+        split at hu
+        · rename_i h'
+          exact Subtype.ext (h.2.2.trans h'.2.2.symm)
+        · contradiction
+      · contradiction
 
 end OAI.NumberTheory.RankCircuits.Geo
