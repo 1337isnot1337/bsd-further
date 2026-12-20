@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Order.Group.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Path
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Pulse
