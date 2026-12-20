@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.PP.TensorDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 public import OAI.NumberTheory.BSD.RADCOM.C06.PP.Raw
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Fork
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Natural
 
 /-!
 # PP categories: passage to abelization
@@ -23,8 +24,6 @@ variable {Q : Shape} {C D E R : Sheet}
 namespace Generators
 open Ob Arr Slice Abel
 
-/- Adapted from Cat/Abel/Natural (arbitrary transformations instead of isos). -/
-
 structure Law (j : C.Map D) (H K : D.Map E) [H.PP] [K.PP]
     (a : C.Ob → E.Arr) : Prop where
   on (X) : j.Dom X → (a X :ₒ H.ob (j.ob X) ⟶ K.ob (j.ob X))
@@ -38,62 +37,10 @@ variable {j : C.Map D} {H K : D.Map E} [H.Total] [K.Total] [H.PP] [K.PP]
 variable {a : C.Ob → E.Arr} (h : Law j H K a)
 include h
 
-private lemma atPresentation (P : Presentation j) :
-    ∃ g, Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) g := by
-  refine Span.exists_over ⟨P.valid.map H, P.valid.map K, ?_, ?_, ?_⟩
-  · rw [H.host_slice, K.host_slice, P.host_eq]
-    exact h.on _ P.dom
-  · rw [P.valid.lo_map H, P.valid.lo_map K]
-    exact h.cuts _ P.dom _ (P.host_eq ▸ P.valid.lo_le)
-  · rw [P.valid.hi_map H, P.valid.hi_map K]
-    exact h.cuts _ P.dom _ (P.host_eq ▸ P.valid.hi_le)
-
-private lemma natural_induced {P Q : Presentation j} {f} (hf : P.Induced Q f) {b c}
-    (hb : Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) b)
-    (hc : Over (H.slice Q.toSlice) (K.slice Q.toSlice) (a Q.X) c) :
-    K.arr f ⊚ b = c ⊚ H.arr f := by
-  obtain ⟨u,hu,o⟩ := hf
-  have e := h.natural u (hu.src ▸ P.dom) (hu.tgt ▸ Q.dom)
-  rw [hu.src, hu.tgt] at e
-  have lhs := (o.map K).comp hb
-  rw [e] at lhs
-  exact lhs.unique (hc.comp (o.map H))
-
-private lemma natural_local [D.Reg] {P Q : Presentation j} {f} (hf : f :ₒ P.obj ⟶ Q.obj)
-    {b c} (hb : Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) b)
-    (hc : Over (H.slice Q.toSlice) (K.slice Q.toSlice) (a Q.X) c) :
-    K.arr f ⊚ b = c ⊚ H.arr f := by
-  obtain ⟨R,e,l,r⟩ := Presentation.fork hf
-  obtain ⟨g,hg⟩ := atPresentation h R
-  have t : g.tgt = K.ob P.obj := hg.obj.tgt.trans (congrArg K.ob e)
-  have eq := natural_induced h l hg hb
-  rw [H.arr_idT, K.arr_idT, id_comp t, comp_id (show b.src = H.ob P.obj from hb.obj.src)] at eq
-  exact eq ▸ natural_induced h r hg hc
-
 lemma extend [D.Reg] [j.Spans] :
-    ∃ η : H.Trans K, ∀ X, j.Dom X → η.app (j.ob X) = a X := by
-  choose P ep using Presentation.exists_obj j
-  choose b hb using fun Y => atPresentation h (P Y)
-  have on (Y) : b Y :ₒ H.ob Y ⟶ K.ob Y := by
-    have e := (hb Y).obj
-    rw [H.obj_slice, K.obj_slice, ep] at e
-    exact e
-  let η : H.Trans K := {
-    dom := fun _ => K.dom_all _
-    app := b
-    on := on
-    natural' := fun f _ _ =>
-      natural_local h ⟨(ep _).symm,(ep _).symm⟩ (hb f.src) (hb f.tgt) }
-  refine ⟨η, ?_⟩
-  intro X d
-  have ax : Over (H.slice (Presentation.gen d).toSlice) (K.slice (Presentation.gen d).toSlice)
-      (a (Presentation.gen d).X) (a X) := by
-    change Over (H.slice (j.ob X).whole) (K.slice (j.ob X).whole) (a X) (a X)
-    rw [H.slice_whole (H.dom_all _), K.slice_whole (K.dom_all _)]
-    exact over_whole (h.on _ d)
-  have eq := natural_local h (f := (j.ob X).id) ⟨(ep _).symm,rfl⟩ (hb (j.ob X)) ax
-  rw [K.arr_idT, H.arr_idT, id_comp (on _).tgt, comp_id (h.on _ d).src] at eq
-  exact eq
+    ∃ η : H.Trans K, ∀ X, j.Dom X → η.app (j.ob X) = a X :=
+  let ⟨η, eq, _⟩ := extend_of h.on h.natural h.cuts
+  ⟨η, eq⟩
 
 end Generators
 
