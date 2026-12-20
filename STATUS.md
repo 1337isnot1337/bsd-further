@@ -47,6 +47,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Analytic limits, 1c530da1 | 14,071 | 1,934,049 | 74,006,336 | 154,919 (7.42%) |
 | Pullback of scores, e4f1318b | 14,071 | 1,933,988 | 74,002,329 | 154,980 (7.42%) |
 | One common tensor factor, 15d82da8 | 14,071 | 1,933,705 | 73,987,454 | 155,263 (7.43%) |
+| Minimal prime set by aggie7375, 6f393623 | 14,071 | 1,933,701 | 73,987,618 | 155,267 (7.43%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -112,6 +113,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * Only the weighted prime estimate and the locally uniform limit are needed. The contributor compiled both edited modules and their two direct callers against cached dependencies.
 * The contributor compiled both score and width interfaces and checked the four proof bodies together with their dependencies. The pullback theorem used only the three permitted axioms. The previous reductions also passed full module checks for Triangle, FlatLaw and Convert before the score update.
 * The argument needs the same factor of length one on both sides, which preserves the gap. Lean checked the gap calculation with abstract inputs. The restriction and alignment changes have a source-level usage audit only. The complete modules still need a replay.
+* In [PR #5](https://github.com/1337isnot1337/bsd-further/pull/5), [aggie7375](https://github.com/aggie7375) chose a minimal finite set whose weighted prime sum exceeds the threshold. Removing any one term bounds the excess by one. The full SmallPolynomial module passed Lean and exists_many used only the three permitted axioms.
 
 ## Reproduction
 
