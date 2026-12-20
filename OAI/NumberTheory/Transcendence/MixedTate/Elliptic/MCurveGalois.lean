@@ -6,7 +6,7 @@ public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.QGalois
 import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.FD
 import OAI.NumberTheory.Transcendence.Fields.Automorphism
 public import Mathlib.NumberTheory.Cyclotomic.CyclotomicCharacter
-import OAI.NumberTheory.Transcendence.Curves.Cover.Frame
+import OAI.NumberTheory.Transcendence.LinearAlgebra.FixedCoordinates
 
 /-!
 # Galois action
