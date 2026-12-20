@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Trio
@@ -11,13 +12,11 @@ namespace OAI.NumberTheory.RankCircuits.XL.Seed
 open scoped Classical
 
 open North Gal Filter Topology DirSeries
-open scoped Matrix
 
 structure Tiara (r : GRes trio) (R : GQ →* Mat ℂ) : Prop where
   adequate : r.Adequate
   ker (g : GQ) : R g = 1 ↔ r.rho g = 1
   det (g : GQ) : (R g).det = ω ↑(cycl₁ trio g)
-  unitarity (g : GQ) : R g * (R g)ᴴ = 1
 
 def Plays (E : Echo) (R : GQ →* Mat ℂ) {m : ℕ} (ν : DirichletCharacter ℂ m) : Prop :=
   ∀ᶠ q : Nat.Primes in cofinite, ∀ k : ℕ+,

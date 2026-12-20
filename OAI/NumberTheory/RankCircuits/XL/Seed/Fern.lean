@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Frond
@@ -165,7 +166,7 @@ theorem fern (ad : r.Adequate) : Nonempty (Frond r) := by
   have z : 2 = (2 : ℂ)*n := by rw [← a,songline,map_one,θ_one]
   obtain rfl : n = 1 := Int.cast_injective (α := ℂ) (by rw [Int.cast_one]; linear_combination -z/2)
   refine ⟨⟨satin.comp (face r), ?_, ?_, fun g ↦ satin_red (face r g),R r,
-    ⟨ad,?_,?_,fun g ↦ silk_unitary (face r g)⟩,fun g ↦ satin_agrees (face r g),
+    ⟨ad,?_,?_⟩,fun g ↦ satin_agrees (face r g),
     E,o,h,C,ε,m,t,fun p _ ↦ cost p⟩⟩
   · intro; rw [MonoidHom.comp_apply,satin_det,face_det]
   · intro; rw [MonoidHom.comp_apply,← map_one satin,satin_inj.eq_iff,face_one]
