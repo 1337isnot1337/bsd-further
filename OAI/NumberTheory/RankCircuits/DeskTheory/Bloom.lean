@@ -1,8 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Crown
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Sensors
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Soil
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Graft
 public import OAI.NumberTheory.RankCircuits.W.Rules
@@ -11,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.W.Rules
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Spectrum
 

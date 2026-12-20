@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Chorus.Slots
 
@@ -21,7 +22,7 @@ open Real (exp)
 namespace Theater
 variable {T : Theater S v α} {c : Cage D} {f : F.Slot → Row S L}
 
-open World
+open XWorld
 
 /-- Literal guarded voices (using common west guard). -/
 def LitVoice (T : Theater S v α) (c : Cage D) (f : F.Slot → Row S L)

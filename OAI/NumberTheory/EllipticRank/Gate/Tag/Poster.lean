@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Tag.Seal
 public import OAI.NumberTheory.EllipticRank.Gate.Song.Response
@@ -71,7 +72,7 @@ lemma poster_slot (h : Seal A x) {s} (hs : Scalar t.stock s) :
 
 /-- Apply wave to a seal: still suitable for guard test against
 another seal. -/
-lemma poster_play [WAPI] (est : Estate t.kit)
+lemma poster_play [WAPI] (est : XEstate t.kit)
     (h : Seal A x) (b : F.Band) {a} (ha : Gate t.stock a) :
     Poster A (playPair b a x) := by
   intro i z

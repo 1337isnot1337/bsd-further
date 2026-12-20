@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Lift
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Flank
+public import OAI.NumberTheory.RankCircuits.DeskTheory.Aperture
 
 @[expose] public section
 noncomputable section
@@ -157,6 +158,22 @@ open XKit
 variable [WAPI] {k : XKit C}
 
 open scoped RealInnerProductSpace Classical
+
+omit [WAPI] in
+lemma flank_width (F : Frame S) (n : F.M) (hn : n ≠ 0) {t : ℝ} (ht : 0 ≤ t) :
+    gwidth {n+t • F.H,0,n} - gwidth {0,n} ≤ t * (flankFee F n + t / (4*‖n‖)) := by
+  have unit : ‖F.H‖ = 1 := by
+    have sq : ‖F.H‖ ^ 2 = 1 := (real_inner_self_eq_norm_sq _).symm.trans (F.inner_H _)
+    nlinarith only [sq,norm_nonneg F.H]
+  have step : ‖t • F.H‖ = t := by
+    rw [norm_smul,Real.norm_of_nonneg ht,unit,mul_one]
+  rw [Gaussian.width_triangle, Gaussian.perim3, Gaussian.width_pair, dist_zero_right,
+    dist_zero_left, dist_comm n, dist_eq_norm, add_sub_cancel_left, step, flankFee]
+  have e := norm_add_sq_real n (t • F.H)
+  rw [step,real_inner_smul_right,real_inner_comm,F.inner_H] at e
+  have p : 0 < ‖n‖ := norm_pos_iff.mpr hn
+  field_simp
+  nlinarith only [e,sq_nonneg (‖n+t • F.H‖-‖n‖)]
 
 variable [Finite Ω] [Nonempty Ω] {x : XReel C Ω α}
 
@@ -477,11 +494,11 @@ end XAperture
 
 open XAperture
 
-lemma XEstate.chamber [WAPI] {k : XKit C} (E : XEstate k)
+lemma XEstate.chamberAt [WAPI] {k : XKit C} (E : XEstate k)
     (α : Type) [Nonempty α] [Finite α] (F : Frame S) (N : Finset F.M) (n0 : 0 ∉ N) :
-    ∃ d : Desk k.setup α, Chamber d F N := by
+    Chamber (k.desk (stock α F C N n0).promote) F N := by
   have hx := stock α F C N n0
-  refine ⟨k.desk hx.promote, ?_⟩
+  change Chamber (k.desk hx.promote) F N
   constructor
   · rw [k.desk_ht,height α F C N n0]
   · rw [k.desk_e,hx.promote_e]
@@ -490,6 +507,11 @@ lemma XEstate.chamber [WAPI] {k : XKit C} (E : XEstate k)
   · intro n hn v U i pos clip g
     apply (E.promote hx v).zero F U i pos.hBd g
     exact (hx.watches _).proj_zero (f := id) i (wall α F C N v hn pos clip) g
+
+lemma XEstate.chamber [WAPI] {k : XKit C} (E : XEstate k)
+    (α : Type) [Nonempty α] [Finite α] (F : Frame S) (N : Finset F.M) (n0 : 0 ∉ N) :
+    ∃ d : Desk k.setup α, Chamber d F N :=
+  ⟨_, E.chamberAt α F N n0⟩
 
 theorem XEstate.angular [WAPI] {k : XKit C} (E : XEstate k) : Angular k.setup where
   flank := E.flank

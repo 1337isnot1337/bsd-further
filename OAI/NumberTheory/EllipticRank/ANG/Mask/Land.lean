@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Mask.Trail
@@ -77,11 +78,11 @@ lemma land [WAPI] [PrismAPI] (h : t.House) (A : t.Item) : InStock A F.Z := by
   refine ⟨F.shards r, ⟨α,t.kit.box d,z,coat, fun i j =>
     (k i).1.by_eq (fun _ _ => congrArg (fun x : t.Lane → ℤ => (x j : t.R))),
     recover_inj le_rfl (fun i => (coat i).fit.1) inj⟩, ?_, ?_⟩
-  · rw [Kit.ht_eq]
+  · rw [XKit.ht_eq]
     unfold Env.ht at c
     rw [show (space t).lex.Z = 1 from rfl,div_one] at c
     exact c.trans ((F.ht P).trans (F.cost s))
-  · rw [Kit.e_eq]
+  · rw [XKit.e_eq]
     unfold Env.rate at e
     rw [show (space t).lex.D = 1 from rfl, show (space t).lex.Z = 1 from rfl,div_one,mul_one] at e
     exact (F.rate h s).trans e

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Stitch
@@ -7,7 +8,7 @@ public import OAI.NumberTheory.EllipticRank.LEX.Support
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Flow.Test
-variable {P : Ports} {Ω : Type}
+variable {P : Ports} {Ω : Type*}
 
 def stamp (T : Test P Ω) (d : ℝ) : Test P Ω := T.retime (fun _ => d)
 def dil (T : Test P Ω) (a : ℝ) : Test P Ω := T.retime (a * ·)

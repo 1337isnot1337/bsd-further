@@ -3,10 +3,28 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Clock
-public import OAI.NumberTheory.RankCircuits.DeskTheory.Push
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+
+open Config Filter
+open scoped Topology NumberField
+
+variable {S : Scene} {K α β : Type} [Field K]
+variable {x y z : Config S K α} {s t : ℝ}
+
+lemma mix_site_shift {p q r : S.Site} (h : Scene.Mix t p q r) (a b : ℝ) :
+    Scene.Mix t (Scene.shift a p) (Scene.shift b q) (Scene.shift ((1-t)*a+t*b) r) := by
+  cases h with
+  | apt A p q =>
+    simp only [← Scene.Apt.site_shift]
+    rw [show ((1-t) • p + t • q) + ((1-t)*a+t*b) • Scene.up _ =
+      (1-t) • (p+a • Scene.up _) + t • (q+b • Scene.up _) by module]
+    exact .apt ..
+
+end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 /-! ## Source: RC DeskTheory.Push -/
 
