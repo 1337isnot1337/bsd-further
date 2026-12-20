@@ -3,7 +3,8 @@ module
 public import OAI.NumberTheory.RankCircuits.Place.PadicAbsoluteValue
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Tripods
-public import OAI.NumberTheory.RankCircuits.PF.Menu
+public import OAI.NumberTheory.RankCircuits.PF.Rep
+public import OAI.NumberTheory.RankCircuits.Mean
 public import OAI.NumberTheory.RankCircuits.Config.Cost
 public import OAI.NumberTheory.HeckeWeil.T.Defs
 
@@ -198,13 +199,12 @@ structure Cloud (u : Ultrafilter ℕ+) where
     Tendsto (fun t => (B.μ v t).avg (fun p => g ⟨t,p⟩))
       u (𝓝 ((mean v).avg (fun s => limUnder s.f.toFilter g)))
 
-def Cloud.means {B : Board D K} {u : Ultrafilter ℕ+} (C : Cloud B u) : PF.Means D.S K where
-  σ₀ := B.σ₀
-  cold := (C.mean .cold).map Sample.rep
-  hot v := (C.mean (.fin v)).map Sample.rep
-  warm σ := (C.mean (.arch σ)).map Sample.rep
+/-- The finite-place mean used to price the ordinary configuration. -/
+def Cloud.hot {B : Board D K} {u : Ultrafilter ℕ+} (C : Cloud B u) (v : FinPlace K) :
+    Mean (PF.Hot D.S v.1 1) :=
+  (C.mean (.fin v)).map Sample.rep
 
-structure Table (u : Ultrafilter ℕ+) extends Cloud B u
+abbrev Table (u : Ultrafilter ℕ+) := Cloud B u
 
 /-- Target for TPM, part I. -/
 def BoardTheorem : Prop :=

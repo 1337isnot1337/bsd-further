@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Place.Basic
 
-public import OAI.NumberTheory.RankCircuits.PF.Menu
+public import OAI.NumberTheory.RankCircuits.PF.Rep
+public import OAI.NumberTheory.RankCircuits.Mean
 public import OAI.NumberTheory.RankCircuits.Aero.Sector
 
 /-! # Inner price -/

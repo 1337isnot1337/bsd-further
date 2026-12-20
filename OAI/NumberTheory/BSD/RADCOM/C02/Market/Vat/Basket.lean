@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Label
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Allowance
@@ -7,7 +8,7 @@ public import OAI.NumberTheory.RankCircuits.Aero.Latch
 /-!
 # Final archimedean laws
 
-* Ticket matches RC ticket in absence of shows, giving cluster cert.
+* Apply the pointwise sensor bound to the archimedean limit.
 * Cheap held sensor (adapt RC Aero.Latch).
 * Arch charge envelope.
 
@@ -32,15 +33,6 @@ namespace Retail
 
 variable [Finite α] {x : XCfg D.S K α} {σ : Arch K}
 
-lemma legacy_bill (h : x.tokens = 0) (σ : Arch K) (M : Mesh) (n : ℕ) :
-    bill T M n (.arch σ) x = ticket (T.means.warm σ) σ M n x.base := by
-  apply congrArg (T.mean (.arch σ)).avg
-  funext s
-  change limUnder s.f.toFilter (fun i => high M n i.2 x) =
-    resolve (Aero.play σ M n x.base) s.rep
-  simp only [high_arch, Jar.legacy_peak _ x h]
-  rfl
-
 omit [Finite α] [NumberField K] in
 private lemma base_sum {I : Type} (s : Finset I) (g : I → XCfg D.S K α) :
     (∑ i ∈ s, g i).base = ∑ i ∈ s, (g i).base := by
@@ -56,13 +48,22 @@ lemma cert {I : Type} [Fintype I] {b : I → Band} {z : I → α → 𝓞 K} {f 
     ∀ᶠ s : ℝ in atTop,
       retail T (.arch σ) (cluster D.S b z s + record (D.S.core d) f) ≤
       Warm.ceiling c s + ε := by
-  filter_upwards [Warm.ticket_cert c (T.means.warm σ) standard hd hε,
+  filter_upwards [Warm.boxes_cert (S := D.S) c standard hd hε,
     eventually_ge_atTop 0] with s h hs
   have hx : (cluster D.S b z s).Valid := valid_id.record.add (by simpa using fun _ => hs)
-  apply le_of_tendsto (lim_arch T hx.record σ)
-  filter_upwards [vat_pos] with n hn
-  rw [legacy_bill T (by simp [cluster,mask,tokens_sum])]
-  simpa [cluster,Config.cluster,base_sum,mask,Config.mask] using h n hn
+  apply (drip T (.arch σ) hx.record).le (.const _ _)
+  intro n hn q
+  filter_upwards [eventually_map.mp (h n hn q.rep)] with i hi
+  simp only [observe,high_arch]
+  let j := archJar i.2.price standard n σ
+  have hj : j.Good := archJar_good _ _ _ _ hn
+  apply hj.peak_le hx.record.sep
+  rw [Jar.legacy _ _ (by simp [cluster,mask,tokens_sum])]
+  have eq : (cluster D.S b z s + record (D.S.core d) f).base =
+      Config.cluster D.S b z s + Config.record (D.S.core d) f := by
+    simp [cluster,Config.cluster,base_sum,mask,Config.mask]
+  rw [eq]
+  exact hi
 
 lemma arch_held (hx : x.Valid) {z : Sensor K α} (hz : 0 ≤ z.size)
     (h : x.Holds (D.S.core z.plus) z.read) {b : ℝ} (hb : 1 ≤ b)

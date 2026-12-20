@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Dart
@@ -129,22 +130,3 @@ lemma load_held (hB : 1 ≤ B)
   · simp; linarith
   · unfold ideal span
     linear_combination le
-
-lemma ticket_held [NumberField K] (m : Mean (Rep S)) (hn : 0 < n) {x : Config S K α}
-    (hx : x.Valid) (hz : 0 ≤ z.size) (h : x.Holds (S.core z.plus) z.read) (hB : 1 ≤ B)
-    (hb : ∀ x, B + Real.log (max 1 ‖σ (z.read x)‖) ≤ z.size * z.band.a) :
-    ticket m σ M n (x + sensor z) ≤
-      ticket m σ M n x + 100 * Real.exp (-B) / z.band.a := by
-  refine le_of_forall_pos_le_add fun ε hε => ?_
-  rw [add_assoc]
-  refine (play_quote m (.arch σ 1 zero_lt_one) M hn (hx.add (good_sensor.mpr hz))).le'
-    ((play_quote m (.arch σ 1 zero_lt_one) M hn hx).add (quote_const ..)) fun p => ?_
-  filter_upwards [eventually_all.mpr (fun o : Pick n =>
-    load_held p σ hB hb (radius_nn M z o) hε)] with i g
-  apply peak_le hn hx.sep.add
-  rw [map_add,boxes_sensor]
-  rintro _ ⟨u,hu,_,⟨o,rfl⟩,rfl⟩
-  refine (cost_mono ((((g o).repeatBy n).sub (packet_load i σ M hz hn o)).use
-    (box_hand hu h)).le).trans ?_
-  rw [cost_coin,mul_add (n:ℝ) (play ..),EReal.coe_add]
-  exact add_le_add (le_peak hn hx.sep hu) le_rfl

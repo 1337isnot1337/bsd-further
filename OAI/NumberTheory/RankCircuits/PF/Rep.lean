@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Scene
@@ -96,76 +97,14 @@ lemma Rep.range_compact (h : ∀ r, Tendsto w r.f (𝓝 (f r))) :
 
 end Flatten
 
-section Zoom
+variable {K : Type} [Field K]
 
-variable (c : ℝ) (hc : 0 < c) (k' : ℝ) (e : k' = k / c)
-
-/-- Examine test inputs at c times their nominal locations;
-divide prices by c. -/
-def State.zoom (i : State S v na k) : State S v na k' where
-  t := i.t
-  pos := i.pos
-  price :=
-    have h : c⁻¹ * (k / i.t) = k' / i.t := by
-      rw [e]; simp only [div_eq_mul_inv]; ring
-    h ▸ ((i.price.pull (c • ·)).scale (inv_nonneg.mpr hc.le))
-
-private lemma cast_price {a b : ℝ} (p : QPrice S.Site v na a) (h : a = b) :
-    let p' : QPrice S.Site v na b := h ▸ p
-    p'.dist = p.dist ∧ ∀ {X : Type} [Finite X] (L : Layout S.Site X) (t),
-      p'.real L t = p.real L t := by
-  subst b
-  exact ⟨rfl, fun _ _ => rfl⟩
-
-lemma State.zoom_dist (i : State S v na k) (x y) :
-    (i.zoom c hc k' e).price.dist x y = c⁻¹ * i.price.dist (c • x) (c • y) := by
-  dsimp only [State.zoom]
-  rw [(cast_price _ _).1, QPrice.scale_dist, QPrice.pull_dist]
-
-lemma State.zoom_real {X : Type} [Finite X] (i : State S v na k)
-    (L : Layout S.Site X) (t) :
-    (i.zoom c hc k' e).price.real L t = c⁻¹ * i.price.real (L.map (c • ·)) t := by
-  dsimp only [State.zoom]
-  rw [(cast_price _ _).2, QPrice.scale_real, QPrice.pull_real]
-
-@[simp] lemma State.zoom_t (i : State S v na k) : (i.zoom c hc k' e).t = i.t := rfl
-
-def Rep.zoom (P : Rep S v na k) : Rep S v na k' where
-  u := P.u.map (State.zoom c hc k' e)
-  good := by
-    have d (x y : ℝ) : c⁻¹ * dist (c*x) (c*y) = dist x y := by
-      rw [show dist (c*x) (c*y) = _ from dist_smul₀ c x y,
-        Real.norm_of_nonneg hc.le, inv_mul_cancel_left₀ hc.ne']
-    change Good (Filter.map (State.zoom c hc k' e) P.f)
-    constructor
-    · exact tendsto_map'_iff.mpr P.good.temp
-    · intro x y r h
-      rw [tendsto_map'_iff]
-      cases h with
-      | apt a p q =>
-        simpa only [dist_smul₀, Scene.Apt.site_smul a hc.le,
-          Real.norm_of_nonneg hc.le, inv_mul_cancel_left₀ hc.ne',
-          Function.comp_def, State.zoom_dist] using
-          (P.good.step (.apt a (c • p) (c • q))).const_mul c⁻¹
-    · intro h R
-      have f : MapsTo (c * ·) (Icc (-R) R) (Icc (-(c*R)) (c*R)) := by
-        rw [← mul_neg]
-        exact (monotone_id.const_mul hc.le).mapsTo_Icc
-      rw [eventually_map]
-      filter_upwards [P.good.core h (c*R)] with i hi
-      intro x hx y hy
-      rw [State.zoom_dist, Scene.smul_core hc.le, Scene.smul_core hc.le, hi _ (f hx) _ (f hy), d]
-    · intro x y
-      rw [tendsto_map'_iff]
-      have h := (P.good.core_fast (c*x) (c*y)).const_mul c⁻¹
-      rw [mul_zero] at h
-      refine h.congr (fun i => ?_)
-      rw [← mul_assoc, mul_sub, d, Function.comp_apply, State.zoom_dist,
-        Scene.smul_core hc.le, Scene.smul_core hc.le, State.zoom_t]
-
-lemma Rep.zoom_f (P : Rep S v na k) :
-    (P.zoom c hc k' e).f = Filter.map (State.zoom c hc k' e) P.f := rfl
-
-end Zoom
+/-- On which coefficients/temperatures we test. -/
+inductive Mode : {L : Type} → [Field L] →
+    (K →+* L) → AbsoluteValue L ℝ → Bool → ℝ → Prop where
+| cold (σ : Arch K) : Mode σ (OAI.NumberTheory.ExtendedRiemannHypothesis.trivAV ℂ) true 0
+| arch (σ : Arch K) (k : ℝ) (hk : 0 < k) : Mode σ (NormedField.toAbsoluteValue ℂ) false k
+| fin {p : Nat.Primes} (σ : FinEmb K p) (k : ℝ) (hk : 0 < k) :
+    Mode σ (NormedField.toAbsoluteValue (Cp p)) true k
 
 end OAI.NumberTheory.RankCircuits.PF

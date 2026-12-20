@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Asset
-public import OAI.NumberTheory.RankCircuits.PF.Menu
+public import OAI.NumberTheory.RankCircuits.PF.Rep
+public import OAI.NumberTheory.RankCircuits.Mean
 
 /-! # Two-level limits -/
 
@@ -56,9 +58,6 @@ lemma quote (h : ∀ p : Rep S v na k, Tendsto f p.f (𝓝 a)) : Quote m f a :=
   give m h (m.const _)
 
 lemma quote_const (a : ℝ) : Quote m (fun _ => a) a := quote m fun _ => tendsto_const_nhds
-
-lemma menu_quote {K : Type} [Field K] {σ : K →+* L} (h : Mode σ v na k) (M : Menu S K) :
-    Quote m (M.play σ) (m.avg (M.eval σ)) := give m (fun p => M.tendsto σ p h) rfl
 
 lemma step_quote {x y : S.Site} {d : ℝ} (h : Scene.Step x y d) :
     Quote m (fun i => i.price.dist x y) d := quote m fun p => p.good.step h

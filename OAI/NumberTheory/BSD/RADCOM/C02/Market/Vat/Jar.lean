@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Casting
 public import OAI.NumberTheory.RankCircuits.Aero.Peak
@@ -62,9 +63,6 @@ variable [Finite α]
 
 def peak (x : XCfg D.S K α) : ℝ :=
   (⨆ u ∈ j.menu x, cost u).toReal / j.n
-
-lemma legacy_peak (x : XCfg D.S K α) (h : x.tokens = 0) :
-    j.peak x = Aero.peak P j.σ j.M j.n j.t x.base := by rw [peak, legacy j x h]; rfl
 
 variable [Nonempty α] {x : XCfg D.S K α}
 

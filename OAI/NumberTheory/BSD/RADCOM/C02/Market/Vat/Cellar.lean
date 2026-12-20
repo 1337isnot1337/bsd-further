@@ -79,7 +79,7 @@ end
 public theorem ordinary [TPM.Buckets] (T : TPM.Table B u) :
     ∃ C : Config.Costs D.S K, ∀ (v : FinPlace K)
       {α : Type} [Finite α] [Nonempty α] (c : Config D.S K α), c.Valid →
-        C.cost (.fin v) c = (Inner.fin v.2).toll (T.means.hot v) c := by
+        C.cost (.fin v) c = (Inner.fin v.2).toll (T.hot v) c := by
   refine ⟨Config.restrict (system T), ?_⟩
   intro v α _ _ c hc
   let d := Inner.fin v.2

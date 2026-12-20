@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Gate
@@ -70,30 +71,7 @@ def Returns (x : Config S K α) : Prop :=
     Hunt s (repeatBy (Fin n) (d.raw i x)) (boxes (d.market i) d.σ M n i.t x) (n * ε)
 
 
-lemma Returns.add {x y : Config S K α} {d : Inner K L} {M}
-    (h : d.Returns M x) (g : d.Returns M y) :
-    d.Returns M (x+y) := by
-  filter_upwards [h,g] with s a b ε hε
-  filter_upwards [a _ (half_pos hε), b _ (half_pos hε)] with n a b p
-  filter_upwards [a p,b p] with i a b
-  rw [map_add,map_add,map_add]
-  exact (a.add b).mono (by linarith)
-
-lemma returns_zero : d.Returns M (0 : Config S K α) := by
-  refine .of_forall fun _ ε h => .of_forall fun n _ => .of_forall fun i => ?_
-  rw [map_zero,map_zero,map_zero]
-  exact hunt_refl here_zero (by simp) (by positivity)
-
-
-variable [Nonempty α] {x : Config S K α}
-
-lemma returns_record (p : S.Site) (f : α → β) :
-    d.Returns M (record p f) := by
-  filter_upwards [eventually_finset_mem_atTop p] with s h ε hε
-  refine .of_forall fun n _ => .of_forall fun i => ?_
-  rw [raw_record,boxes_record, repeatBy_stamp]
-  exact hunt_refl (here_stamp h _) rfl (by positivity)
-
+variable [Nonempty α]
 
 lemma returns_sensor (hz : 0 ≤ z.size) (hr : 0 < d.reserve M z) :
     d.Returns M (sensor (S:=S) z) := by
@@ -119,24 +97,6 @@ lemma returns_sensor (hz : 0 ≤ z.size) (hr : 0 < d.reserve M z) :
   · linear_combination g.le
 
 
-lemma returned [NumberField K] (m : Mean (d.Rep S)) (hx : x.Valid) (h : d.Returns M x) :
-    Tendsto (fun n => ticket m d.σ M n x) atTop (𝓝 (d.toll m x)) := by
-  refine tendsto_order.2 ⟨fun a ha => ?_,fun b hb => ?_⟩
-  swap
-  · filter_upwards [eventually_gt_atTop 0] with n hn using (d.ticket_upper M m hn hx).trans_lt hb
-  obtain ⟨ε,hε,e⟩ := exists_between (sub_pos.mpr ha)
-  obtain ⟨s,hs⟩ := h.exists
-  filter_upwards [eventually_gt_atTop 0,hs _ hε] with n hn g
-  suffices d.toll m x ≤ ticket m d.σ M n x + ε by linarith
-  refine ((d.quote_spot m hx).le' ((peak_quote M hn d m hx).add (quote_const ..))) fun p => ?_
-  filter_upwards [g p] with i h
-  obtain ⟨y,hy,_,b,eb,lo⟩ := h.offer here_zero (by rw [zero_add]; exact d.block_spot i n hx)
-  rw [zero_add] at eb
-  apply le_of_mul_le_mul_left _ (by positivity : (0:ℝ)<n)
-  rw [mul_add]
-  exact lo.trans (add_le_add (EReal.coe_le_coe_iff.mp (eb.ge.trans (le_peak hn hx.sep hy))) le_rfl)
-
-
 def flat (r : ℝ) : Mesh where
   gap _ _ := max 1 r
   pos _ _ := lt_max_of_lt_left zero_lt_one
@@ -149,18 +109,6 @@ lemma reserve_eventually (hz : 0 < z.size) :
   filter_upwards [eventually_gt_atTop (c * 2 / z.size / z.band.a)] with r hr
   rw [reserve,sub_pos,shadow,lt_div_iff₀ zero_lt_two,← div_lt_iff₀ hz,← div_lt_iff₀ z.band.pos]
   exact lt_max_of_lt_right hr
-
-
-lemma returns_flat (hx : Strict x) :
-    ∀ᶠ r in atTop, d.Returns (flat r) x := by
-  induction x using Config.induction_on
-  case add f g =>
-    filter_upwards [f (strict_add.mp hx).1,g (strict_add.mp hx).2] with r a b using a.add b
-  case zero => exact .of_forall fun _ => d.returns_zero _
-  case record => exact .of_forall fun _ => d.returns_record _ _ _
-  case mask =>
-    rw [Config.mask,strict_sensor] at hx
-    filter_upwards [d.reserve_eventually hx] with r h using d.returns_sensor _ hx.le h
 
 
 def ratio (b : Band) (m : ℝ) :=
@@ -190,14 +138,3 @@ lemma reserve_standard (hz : 0 < z.size) :
   rw [div_le_iff₀ z.band.pos] at h
   unfold ratio at h
   linear_combination z.size * h + 4*hz
-
-
-lemma returns_standard [Nonempty α] {x : Config S K α} (hx : Strict x) :
-    d.Returns standard x := by
-  induction x using Config.induction_on
-  case add f g => exact (f (strict_add.mp hx).1).add (g (strict_add.mp hx).2)
-  case zero => exact d.returns_zero _
-  case record => exact d.returns_record _ _ _
-  case mask =>
-    rw [Config.mask,strict_sensor] at hx
-    exact d.returns_sensor _ hx.le (d.reserve_standard hk hx)

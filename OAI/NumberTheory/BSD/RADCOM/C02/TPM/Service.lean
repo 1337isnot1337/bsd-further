@@ -18,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM
 
 public theorem TPM.table_done : TPM.TableTheorem := by
   intro E _ _ _ D K _ _ B u hu
-  exact (TPM.cloud_exists B hu).map TPM.Table.mk
+  exact TPM.cloud_exists B hu
 
 public theorem TPM.assemble (h₁ : TPM.BoardTheorem) (h₂ : TPM.TableTheorem) : TPM.Theorem :=
   ⟨h₁, h₂⟩

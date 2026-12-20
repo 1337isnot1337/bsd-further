@@ -1,12 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Stage
-public import OAI.NumberTheory.RankCircuits.Aero.Playbill
+public import OAI.NumberTheory.RankCircuits.Aero.Gust
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
 
 /-!
 # Uniform traces for stamps and sensor packets
 
-Coefficient bound for the latter as in RC Aero.Playbill.
+Use the common coefficient bound for sensor packets.
 
 -/
 

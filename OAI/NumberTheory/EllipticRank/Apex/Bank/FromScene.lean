@@ -28,7 +28,7 @@ theorem from_table [TPM.Buckets] {K : Type} [Field K] [NumberField K]
   have hd : (fin v).Nominal := ⟨rfl,fun _ => rfl⟩
   let L := Row D.S (Cp p)
   let O : Pool C v :=
-    ⟨_,fun r => (fin v).engine r hd L,T.means.hot ⟨p,v⟩,
+    ⟨_,fun r => (fin v).engine r hd L,T.hot ⟨p,v⟩,
       fun c hc => ⟨_,fun r => (fin v).engine_empty r hd L hc,
         ((fin v).stable_spot hc).bounded,toll ⟨p,v⟩ c hc⟩⟩
   exact ⟨_,pool_bank O (fun i => hydro (fin v) i hd)⟩

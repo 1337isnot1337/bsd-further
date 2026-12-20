@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Float
@@ -126,26 +127,15 @@ lemma transport (hd : 0 < d) (hε : 0 < ε) :
     div_mul_cancel₀ _ (by positivity)
   linear_combination eq.le
 
-omit [Finite α] [Nonempty α] in
-lemma interior_cluster (hs : 0 < s) :
-    Interior (cluster S b z s) := by
-  refine ⟨valid_id.sep.add.add, ?_⟩
-  simp [Strict, cluster, Multiset.mem_sum, Config.mask]
-  intro
-  exact hs
-
-
-lemma ticket_cert [NumberField K] (m : Mean (Rep S)) (M : Mesh)
-    (hd : 0 < d) (hε : 0 < ε) :
-    ∀ᶠ s in atTop, ∀ n, 0 < n →
-      ticket m σ M n (cluster S b z s + record (S.core d) u) ≤ ceiling c s + ε := by
-  filter_upwards [eventually_gt_atTop 0, transport (S:=S) c hd hε] with s hs h n hn
-  have hx : (cluster S b z s + record (S.core d) u).Valid := (interior_cluster hs).record.valid
-  refine (play_quote m (.arch σ 1 zero_lt_one) M hn hx).le' (quote_const ..) fun p => ?_
+/-- The sensor bound holds eventually for each sample and every offered ledger. -/
+lemma boxes_cert [NumberField K] (M : Mesh) (hd : 0 < d) (hε : 0 < ε) :
+    ∀ᶠ s in atTop, ∀ n, 0 < n → ∀ p : Rep S, ∀ᶠ i in p.f,
+      ∀ w ∈ boxes (mk i) σ M n i.t (cluster S b z s + record (S.core d) u),
+        cost w ≤ ↑((n:ℝ) * (ceiling c s + ε)) := by
+  filter_upwards [eventually_gt_atTop 0, transport (S:=S) c hd hε] with s hs h n hn p
   let Z j := point (b j) (z j) s
   let r (o : I → Pick n) (j) := radius M (Z j) (o j)
   filter_upwards [eventually_all.mpr fun o => h p (r o) (fun _ => radius_nn ..)] with i hot
-  apply peak_le hn hx.sep
   rw [cluster,add_right_comm _ (∑ _, _),add_right_comm _ (record (S.core (-s)) _)]
   simp only [map_add, map_sum, boxes_record,Config.mask,boxes_sensor,Set.singleton_add_singleton]
   rintro _ ⟨_,rfl,_,hm,rfl⟩

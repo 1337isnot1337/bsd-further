@@ -31,11 +31,6 @@ lemma cold_k : (cold : Flavor K).k = 0 := rfl
 lemma fin_k : (fin p).k = 1 := rfl
 lemma arch_k : (arch σ).k = 1 := rfl
 
-lemma mode : PF.Mode (v.emb σ) v.av v.na v.k := by
-  cases v with
-  | cold => exact .cold σ
-  | fin p => exact .fin p.2 _ one_pos
-  | arch σ' => exact .arch σ' _ one_pos
 end
 
 lemma NA_iff : v.NA ↔ v.na := by
@@ -183,10 +178,6 @@ lemma tendsto_nat : Tendsto (fun i : B.Packet v => (i.1 : ℕ)) s.f atTop :=
 lemma tendsto_real : Tendsto (fun i : B.Packet v => (i.1 : ℝ)) s.f atTop :=
   tendsto_natCast_atTop_atTop.comp s.tendsto_nat
 
-lemma tendsto_play (m : PF.Menu D.S K) :
-    Tendsto (fun i : B.Packet v => m.play (v.emb B.σ₀) i.2.state) s.f
-      (𝓝 (m.eval (v.emb B.σ₀) s.rep)) :=
-  (m.tendsto _ _ (v.mode _)).comp s.tendsto_rep
 def typical : Typical u (B.μ v) :=
   ⟨s.f, s.fst, s.nonnull⟩
 
