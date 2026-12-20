@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: geometric layer Station→Params -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Dock.Tax
@@ -75,7 +76,7 @@ lemma visa_zero (s p a b) : z.Visa (p := p) s a b 0 :=
 
 lemma visa_one (l : b.shift ≤ a.shift) (le : z.berth (p := p) s a ≤ z.berth s b) :
     z.Visa (p := p) s a b 1 :=
-  ⟨z.tax_ok (z.integralMsg_one p) l,1,z.note_one s,Rod.sends_one.mpr le⟩
+  ⟨z.tax_ok (OkLocal.one (p := p)) l,1,z.note_one s,Rod.sends_one.mpr le⟩
 
 lemma visa_ok (int : z.OkLocal A) (co : b.IsSep ∨ z.Coherent A)
     (e : a.shape ≤ b.shape) (l : b.shift ≤ a.shift) (s) :
