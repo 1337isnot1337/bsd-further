@@ -78,6 +78,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Restore the representation lemma used by Shadow, f8929401 | 13,991 | 1,921,795 | 73,516,320 | 167,173 (8.00%) |
 | Tensor prices, places and analytic proofs, 7c8c78dd | 13,982 | 1,917,054 | 73,328,833 | 171,914 (8.23%) |
 | Further unused lemmas by EpsilonPhoenix, integrated at e37b244d | 13,982 | 1,916,837 | 73,319,781 | 172,131 (8.24%) |
+| Restore the affine distance import, 570d0bc8 | 13,982 | 1,916,838 | 73,319,836 | 172,130 (8.24%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -173,7 +174,8 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * An earlier deletion in 871e428e broke HMeasure. The Shadow metaprogram looks up `opackOn_rep` by name. Restoring the original nine lines fixed the twelve missing-constant errors. Lean then checked Opack, HMeasure, HPerm and Tape.
 * The tensor price proof now uses the growth bound directly, and the finite-place argument uses Mathlib’s completions. The q-Pochhammer proof recovers interior values by the Cauchy integral. In the elliptic curve calculations, clearing denominators replaced the Laurent polynomial tactic. These changes and the smaller cuts in 21085ebf saved 4,741 lines. Focused checks included 34 price modules and the elliptic curve identities. The full proof still needs a joint build.
 * [PR #30](https://github.com/1337isnot1337/bsd-further/pull/30) by EpsilonPhoenix removed 57 unused lemmas. The place-value rewrite had already removed ten of them. The other 47 saved 217 lines across Grid.SPD and three matrix modules. The contributor reported builds of the edited modules and callers.
-* At 371cb8cd a Lake build of the changed arguments and selected callers passed, including TPM.Capacity, Sep.PanelProof, Gaussian.Focus, Comparison, Partition, Embers and both elliptic curve expansion modules. Later changes to these dependencies have separate focused checks.
+* At 371cb8cd a Lake build of the changed arguments and selected callers passed, including TPM.Capacity, Sep.PanelProof, Gaussian.Focus, Comparison, Partition, Embers and both elliptic curve expansion modules. The call to Gaussian.Focus.api used in Join also compiled. All 22 axiom reports at this revision used only `propext`, `Classical.choice` and `Quot.sound`. Later changes to these dependencies have separate focused checks.
+* After 74611cf8 removed the import of Cube.Plane, Cube.Base lost the lemmas for distances along an affine line. Lean checked Cube.Base after we imported Mathlib.Analysis.Normed.Affine.AddTorsor directly.
 
 ## Reproduction
 
