@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -82,7 +83,7 @@ theorem Laws.perform [C.Compact] [w.Graded]
       exact (j.mono (mul_le_mul_of_nonneg_left (radius_final d q)
         (Nat.cast_nonneg _))).2
     · exact ((move r).mono (radius_final d q)).2
-  · rw [Fintype.sum_option, ← h.fit.compare_final, ← h.fit.compare_zero]
+  · rw [Fintype.sum_option, ← p.compare_final, ← h.fit.compare_zero]
     have tel := telescope (fun i => mem i (u i)) (fun i => main i (X i)) cap
     rw [e] at tel
     exact tel.mono (total_bill d q h.mp h.fit.one)

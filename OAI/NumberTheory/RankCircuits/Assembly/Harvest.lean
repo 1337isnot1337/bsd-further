@@ -68,9 +68,9 @@ lemma bounded_token : ∃ M, ∀ z, z.1 ∈ Set.Ioc C.start C.stop → |C.token 
 variable (F : Fleet D S θ) (hp : C.p.1 ∈ S)
 
 lemma floor_moments (n : ℤ) (a : D.Arc) :
-    ∃ X Y, ∀ i u, (i = 1 ∨ i = -1) →
-      C.rate a n * C.floor d ((F.rib _ hp).wind a) a n i u =
-        (F.rib _ hp).sample (C.token d θ) n a + i*u*X + (u^2-1/3)*Y := by
+    ∃ X Y, ∀ u,
+      C.rate a n * C.floor d ((F.rib _ hp).wind a) a n 1 u =
+        (F.rib _ hp).sample (C.token d θ) n a + u*X + (u^2-1/3)*Y := by
   unfold Rib.sample token
   simp_rw [integral_const_mul, rot_rot, show ppAngle θ C.p + n*θ C.p.1 =
       ((↑(n+ppow C.p : ℤ)):ℝ)*θ C.p.1 by simp [ppAngle,add_mul,add_comm]]
@@ -82,9 +82,8 @@ variable {G : Scale} {J : Obj}
 structure Funded (U : Dither G J) (a : D.Arc) (n : ℤ)
     (W : (J → G.R)) : Prop where
   legal : Legal W
-  paid : ∀ j i u, (i = 1 ∨ i = -1) → |u| ≤ 1 →
-    U.sign j = G.ofReal i → HasSt (U.u j) u →
-    G.ofReal (C.floor d ((F.rib _ hp).wind a) a n i u) ≤ₐ[2] W j
+  paid : ∀ j u, |u| ≤ 1 → HasSt (U.u j) u →
+    G.ofReal (C.floor d ((F.rib _ hp).wind a) a n 1 u) ≤ₐ[2] W j
 
 variable [Testable J]
 
@@ -95,14 +94,14 @@ lemma Funded.yield {U : Dither G J} {a : D.Arc} {n : ℤ}
   have hl := h.legal
   rw [rexpect, ← reval_mul _ _ hl]
   refine U.lower (by legal) _ _ (C.floor_moments d F hp n a)
-    (fun j i u hi hu hs ht => ?_)
+    (fun j u hu ht => ?_)
   have pos : 0 < C.rate a n := by
     have := C.q.weight; have := C.r.weight
     have := C.q.s_pos; have := C.r.s_pos; have := logp_pos C.p.1
     unfold rate; positivity
   shadow_part G.R [hr] at pos
-  have h₁ := h.paid j i u hi hu hs ht
-  generalize C.floor d _ _ _ i u = z at *
+  have h₁ := h.paid j u hu ht
+  generalize C.floor d _ _ _ 1 u = z at *
   refine AlmostLE.trans (y:=r * G.ofReal z) ?_ ?_
   · exact (hr.mul (HasSt.ofReal G z)).symm.le
   · trop +ring only [h₁,pos,hr,r*(G.ofReal z - W j)]

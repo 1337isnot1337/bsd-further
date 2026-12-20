@@ -35,7 +35,7 @@ private theorem layout (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R K)
     inside := hx
     apart := sep.spaced
     avoid := sep.avoid
-    rank := fun _ => ⟨he,fun _ => rfl⟩
+    rank := ⟨he,fun _ => rfl⟩
     span := hl
     prime := hp }
   have hn : P.M = 20 := by
@@ -86,12 +86,10 @@ theorem Scenario.deliver (hs : Scenario G K S d U D c) (hr : 0 < r)
 namespace Scene
 
 def recipe (S : Scene) : Recipe where
-  rank := true
   N := ⌈S.X^12⌉₊
   η := jitter S.X
   pos := by
     cash [one_le_pow₀ (n:=12) S.big] over ℝ
-  test := by simp
   jitter := jitter_pos _
   small := by cash [S.big,jitter_high S.X,add_one_le_exp (100*S.X)]
   integer := ⟨_,rfl⟩
@@ -115,7 +113,7 @@ theorem Budgets.deliver (b : Budgets A θ r) (hr : 0 < r)
     change (⌈X^12⌉₊ : ℝ) ≤ _
     cash [one_le_pow₀ (n:=12) hx₁]
   have hs : Scenario g k S S.recipe (X^90) (X^24) (max c 0) := by
-    refine ⟨⟨rfl,hn,rfl,Nat.le_ceil _⟩,le_rfl,?_,le_max_right _ _,hg.le,hx⟩
+    refine ⟨⟨rfl,hn,Nat.le_ceil _⟩,le_rfl,?_,le_max_right _ _,hg.le,hx⟩
     change (S.recipe.N : ℝ) * X^10 ≤ _
     exact (mul_le_mul_of_nonneg_right hn (by cash)).trans
       (by rw [←pow_add]; exact pow_le_pow_right₀ hx₁ (by decide))

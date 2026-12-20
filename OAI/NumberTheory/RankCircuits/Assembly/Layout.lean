@@ -95,7 +95,7 @@ variable {I E : Type} (L : Layout I E)
 structure Legal (S : Set Nat.Primes) : Prop where
   prime : L.ret.p ∈ S
   pairs : ∀ i, L.ret.Pair (L.slot (i,false)) (L.slot (i,true))
-  rank : L.d.rank = true → L.ret.ζ = 1 ∧ ∀ j, (L.slot j).σ = 1
+  rank : L.ret.ζ = 1 ∧ ∀ j, (L.slot j).σ = 1
   separate : ∀ j j' x, x ∈ (L.slot j).band → x ∈ (L.slot j').band → j = j'
   span : ∀ i j, (L.slot (i,false)).x + (L.slot (i,false)).ℓ <
     (L.slot (j,false)).x + logp L.ret.p
@@ -120,7 +120,7 @@ def mass := ∑ j, (L.slot j).mass
 def cost := ∑ j, (L.slot j).cost L.d
 
 def debit {r} (G : Gear r) :=
-  if L.d.rank then (2 - 2/L.d.N) * G.g * L.mass else 0
+  (2 - 2/L.d.N) * G.g * L.mass
 
 def Bound {r S θ} (G : Gear r) (R : Tracks S θ) (K : ℝ) : Prop :=
   L.reward R - L.cover ≤

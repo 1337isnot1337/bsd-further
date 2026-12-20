@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Cash
@@ -14,11 +15,9 @@ open scoped Topology
 
 /-- Game-global parameters. -/
 structure Recipe where
-  rank : Bool
   N : ℕ
   η : ℝ
   pos : 1 ≤ N
-  test : rank = false → N = 1
   jitter : 0 < η
   small : η ≤ 1/10
   integer : ∃ k : ℕ, η = (2 * k : ℝ)⁻¹
@@ -28,7 +27,7 @@ variable (d : Recipe)
 
 theorem casts : 1 ≤ (d.N : ℝ) := by exact_mod_cast d.pos
 
-def fee : ℝ := if d.rank then d.η^2 else 1
+def fee : ℝ := d.η^2
 
 end Recipe
 

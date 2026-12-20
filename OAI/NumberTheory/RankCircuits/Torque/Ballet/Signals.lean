@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -37,9 +38,9 @@ lemma band_abs (u v) (l) : |band d q u v l| ≤ std (|u|+|v|) := by
 lemma band_print (u v) (large : QS 400000 < G) : Printable G (band d q u v) := by
   constructor
   · refine (Prism.tones_le _ (iid lane) ?_).trans (by rtrop)
-    intro i j h k
-    rw [iid_apply,iid_apply] at h k
-    rw [band_eq,band_eq,wind_eq,wind_eq,h,Prism.color_eq,Prism.color_eq,k]
+    intro i j h _
+    rw [iid_apply,iid_apply] at h
+    rw [band_eq,band_eq,wind_eq,wind_eq,h,Prism.color_eq,Prism.color_eq]
   · intro l; rtrop [band_abs d q u v l]
 
 /-- Band in residue. -/
@@ -91,13 +92,10 @@ lemma mix_st (u v l) : HasSt (mix d q G u v l) (u+v*air d q l) :=
 lemma σ_st (l) : HasSt (Prism.color d q l) (σ d q l) :=
   has_sts (by trop only [Prism.color_sign d q l])
 
-lemma σ_sign (l) : IsSign (σ d q l) := by
-  rcases Prism.color_sign d q l with h|h
-  · left; exact (σ_st d q l).unique (by rw [h]; exact HasSt.one)
-  · right; exact (σ_st d q l).unique (by rw [h]; exact HasSt.one.neg)
+lemma σ_one (l) : σ d q l = 1 :=
+  (σ_st d q l).unique (by rw [Prism.color_eq]; exact HasSt.one)
 
-lemma σ_rank (rank : d.rank) (l) : σ d q l = 1 :=
-  (σ_st d q l).unique (by rw [Prism.color_eq,ite_eq_left rank]; exact HasSt.one)
+lemma σ_sign (l) : IsSign (σ d q l) := Or.inl (σ_one ..)
 
 lemma jitter_st (l) : HasSt (Prism.jitterU l) (σ d q l * air d q l) := by
   have h := (σ_st d q l).mul (air_st d q l)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -82,7 +83,7 @@ lemma counter (S : Session R r) {P Q : Phrase} (e : Assembly.Return)
   have t := (chord_ok P Q).compl
   have eq := chord_balance P Q
   have h := e.echo_paint pair Q.d (fun _ => r.θ z) S.vane y hy m
-    (show |sign Q.d i| ≤ 1 by cash only [sign_val Q.d i]) (jit_abs i) t.1 t.2
+    (show |(1 : ℝ)| ≤ 1 by simp) (jit_abs i) t.1 t.2
     (by rw [sub_sub_cancel, show P.q.D Q.d = P.D by rw [← d]; rfl]; exact eq.symm)
   rw [sub_sub_cancel, min_comm,
       show P.q.D Q.d = P.D by rw [← d]; rfl,

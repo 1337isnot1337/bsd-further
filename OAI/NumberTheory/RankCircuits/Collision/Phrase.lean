@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -22,7 +23,7 @@ structure Phrase where
   d : Recipe
   q : Strip
   j : d.Run
-  colors : Bandpass d q
+  colors : q.σ = 1
 
 namespace Phrase
 omit [PlaceAPI]

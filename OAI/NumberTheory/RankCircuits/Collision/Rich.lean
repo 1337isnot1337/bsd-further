@@ -21,7 +21,7 @@ variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 theorem rich [Passage] (u : Por.Span F ξ ε) : Rich R := by
   intro I E L j leg
-  have q i : Bandpass L.d (L.slot i) := fun h => (leg.rank h).2 i
+  have q i : (L.slot i).σ = 1 := leg.rank.2 i
   constructor
   · intro _
     exact ⟨_,R.takes L leg j (fun e =>

@@ -17,7 +17,7 @@ open scoped Topology
 
 open Window
 
-def Recipe.edge (d : Recipe) {r} (G : Gear r) := if d.rank then G.g else 0
+def Recipe.edge (_d : Recipe) {r} (G : Gear r) := G.g
 
 namespace Layout
 
@@ -117,10 +117,9 @@ theorem bound (hr : 0 < r) (hc : G.charge ≤ K) : L.Bound G R (1024*K) := by
   obtain ⟨wb,_,wd⟩ := L.d.wind_bounds
   have e : L.d.wind * L.debit G ≤ L.d.edge G * L.mass := by
     rw [debit,Recipe.edge]
-    split
-    · have := G.hg; have := L.mass_nn
-      linear_combination (G.g * L.mass)*wd
-    · simp
+    have := G.hg
+    have := L.mass_nn
+    linear_combination (G.g * L.mass)*wd
   apply le_of_mul_le_mul_left _ (show 0 < L.d.wind by linarith)
   change _ ≤ _ * (_ + 1024*K * (L.cost + L.error θ))
   have := L.cost_nn; have := L.error_nonneg θ

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Paint
@@ -15,7 +16,7 @@ open scoped Topology
 open MeasureTheory
 
 lemma Recipe.fee_pos (d : Recipe) : 0 < d.fee := by
-  unfold fee; split <;> cash [d.jitter]
+  exact sq_pos_of_pos d.jitter
 
 namespace Strip
 

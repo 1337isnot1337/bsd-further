@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -48,13 +49,7 @@ lemma Flight.tow [Passage] [PassagePlus]
     linarith
 
   unfold Recipe.edge
-  split
-  · rename_i rk
-    obtain ⟨_,m,b⟩ := fits
-    obtain ⟨A,t,e⟩ := marked d q F r G rk f h h₀ R B
-      ((n.box b).fits (m.add (q.grip_mod r.1))) n near
-    exact ⟨A,t.mono l,e⟩
-  · rename_i rk
-    refine ⟨B,n.mono (by trop only [l,q.grip_pos r.1]),?_⟩
-    rw [score,ending,ite_eq_right rk,tally,sub_self,zero_div,zero_mul,neg_zero,zero_add]
-    exact Capped.zero.mono (mul_nonneg (fuel_nonneg G) (q.loss_pos d).le)
+  obtain ⟨_,m,b⟩ := fits
+  obtain ⟨A,t,e⟩ := marked d q F r G f h h₀ R B
+    ((n.box b).fits (m.add (q.grip_mod r.1))) n near
+  exact ⟨A,t.mono l,e⟩

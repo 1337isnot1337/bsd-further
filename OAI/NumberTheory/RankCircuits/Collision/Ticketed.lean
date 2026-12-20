@@ -70,7 +70,7 @@ def Ticketed : Prop :=
   ∀ (a : R.dial.Arc) (n : ℤ) (h : C.Hit a),
     C.rise a = std n → HasSt (C.lo a) (C.x n a) → HasSt (C.hi a) (C.y n a) →
       ∃ W : _root_.OAI.NumberTheory.RankCircuits.Prism.lane → z.main.G.R, Legal W ∧
-        (∀ i, z.main.G.ofReal (C.floor d ((R.fleet.rib _ hp).wind a) a n (sign d i) (jit i))
+        (∀ i, z.main.G.ofReal (C.floor d ((R.fleet.rib _ hp).wind a) a n 1 (jit i))
           ≤ₐ[2] W i) ∧
         rexpect (HDist.unif _) W ≤ₐ[2] R.point C d j h
 
@@ -83,12 +83,10 @@ lemma Ticketed.harvest [z.main.G.Small R.dial.Arc] (tk : R.Ticketed C d j hp) :
     (fun x => .of_le (mul_nonneg (R.cents_nn C (ival x)) (R.point_nn C d j (C.posted x)))) ?_
   intro x n hr hx hy
   obtain ⟨W,lw,paid,bill⟩ := tk _ _ (C.posted x) hr hx hy
-  have s : C.Funded d R.fleet hp (sway d z.main.G) (ival x) n W := by
+  have s : C.Funded d R.fleet hp (sway z.main.G) (ival x) n W := by
     refine ⟨lw,?_⟩
-    intro i v u _ _ hv hu
-    have a := sway_sign d z.main.G i
-    rw [hv] at a
-    rw [(HasSt.ofReal _ _).unique a, hu.unique (sway_jit _ _ _)]
+    intro i u _ hu
+    rw [hu.unique (sway_jit _ _)]
     exact paid _
   have c : HasSt (R.cents C (ival x)) (C.rate (ival x) n) :=
     R.fee_rate C (C.posted x) n hy

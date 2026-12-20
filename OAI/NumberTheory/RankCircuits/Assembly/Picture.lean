@@ -25,7 +25,7 @@ structure Picture (I : Type) (A : Set Nat.Primes) where
   apart : ∀ i j, i ≠ j → 100 < |(C i).x-(C j).x|
   avoid : ∀ i j k, i ≠ j → ∀ a b : ℕ, 0 < a → 0 < b → a+b ≤ 8 →
     10 < |a*(C i).x + b*(C j).x - ((a:ℝ)+b)*(C k).x|
-  rank : d.rank = true → e.ζ = 1 ∧ ∀ i, (C i).σ = 1
+  rank : e.ζ = 1 ∧ ∀ i, (C i).σ = 1
   span : 100 * (U+1) < logp e.p
   prime : e.p ∈ A
 
@@ -185,8 +185,8 @@ private theorem same (hp : p ∈ P.arc i j h) (hq : q ∈ P.arc i' j' k)
 theorem legal : P.plan.Legal A where
   prime := P.prime
   pairs i := (P.C i.1).strip_echo P.S P.t i.2 P.e
-  rank h := by
-    obtain ⟨h₁,h₂⟩ := P.rank h
+  rank := by
+    obtain ⟨h₁,h₂⟩ := P.rank
     refine ⟨h₁,?_⟩
     rintro ⟨⟨i,u⟩,(_|_)⟩
     · exact h₂ i

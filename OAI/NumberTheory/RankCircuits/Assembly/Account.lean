@@ -72,7 +72,6 @@ private theorem core (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
   have he := P.round_small s.regime hm
   have hn := P.d.casts
   rw [Layout.debit, show P.plan.d = P.d by rfl]
-  rw [ite_eq_left s.regime.rank]
   have hmass : 2 ≤ P.plan.mass := by
     rw [P.mass,hm]
     cash [exp_pos (-P.e.gap/2)] unfold [width]

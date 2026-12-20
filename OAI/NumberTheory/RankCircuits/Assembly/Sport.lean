@@ -36,8 +36,7 @@ def starting (ε : ℝˢ) (i) := F.ghost d q ε i • F.lamp (q.slot ε) G.ex
 def resting (ε : ℝˢ) (i) := F.ghost d q ε i • F.lamp (q.slot ε) y₀
 
 def ending (ε : ℝˢ) : d.Reg → (z.main.X (q.slot ε)).Flag
-  | none => if d.rank then F.ghost d q ε none • F.move (q.slot ε) ε G.ex
-    else F.starting d q G ε none
+  | none => F.ghost d q ε none • F.move (q.slot ε) ε G.ex
   | some j => F.starting d q G ε (some j)
 
 /-- Tally for a stage. -/
@@ -76,11 +75,9 @@ lemma post_unit (i) {m} : (dp).post i = (finish i).scale ε⁻¹ m := by
   | some j => exact ante_unit p d q F G (some j)
   | none =>
     rw [Play.post,ending]
-    split
-    · change (F.mark d q 0 ε (s)).move ((F.stage ε G.ex (s)).run _) = _
-      rw [F.run_scalar p.eps,Iso.move_scale]
-      rfl
-    · exact ante_unit p d q F G none
+    change (F.mark d q 0 ε (s)).move ((F.stage ε G.ex (s)).run _) = _
+    rw [F.run_scalar p.eps,Iso.move_scale]
+    rfl
 
 lemma change_eq (i) (R T : (obj).Flag) (m) :
     changeOne d q F G i (R.scale ε⁻¹ m) (T.scale ε⁻¹ m) =

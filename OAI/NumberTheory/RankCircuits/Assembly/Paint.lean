@@ -153,13 +153,13 @@ lemma paint_prod_int (r : Strip) (i u i' u' x y : ℝ)
 the terms with coefficients A,B have zero mean. -/
 theorem polar_paint (r : Strip) (p : PPIdx) (x y : ℝ)
     (hxy : y = x + shift p) (hv : Measurable V) (hw : Measurable W) :
-    ∃ A B : ℝ, ∀ i u : ℝ, i = 1 ∨ i = -1 →
+    ∃ A B : ℝ, ∀ u : ℝ,
       q.m*q.s * (r.m*r.s) * (logp p.1 * exp (-y)) *
       (q.D d * r.D d +
-        ∫ z, q.paint d i u x (V z) * r.paint d i u y (W z) ∂μ) =
+        ∫ z, q.paint d 1 u x (V z) * r.paint d 1 u y (W z) ∂μ) =
       Window.weight p / d.N^2 *
         (∫ z, q.pay r d (q.σ*r.σ) x y (V z) (W z) ∂μ) +
-      i*u * A + (u^2 - 1/3)*B := by
+      u * A + (u^2 - 1/3)*B := by
   let D := q.D d * r.D d
   let F := q.factor r p y
   let g (i u i' u' : ℝ) (z : Ω) :=
@@ -174,7 +174,7 @@ theorem polar_paint (r : Strip) (p : PPIdx) (x y : ℝ)
   have hX : Integrable X μ := (hg ..).add (hg ..)
 
   refine ⟨F * ∫ z, X z ∂μ, F * ∫ z, Y z ∂μ, ?_⟩
-  intro i u hi
+  intro u
   have ep :
       Window.weight p / d.N^2 *
         (∫ z, q.pay r d (q.σ*r.σ) x y (V z) (W z) ∂μ) =
@@ -182,16 +182,16 @@ theorem polar_paint (r : Strip) (p : PPIdx) (x y : ℝ)
     rw [← integral_const_mul,← integral_const_mul]
     exact integral_congr_ae (Eventually.of_forall fun z => (q.pair_pay d r x y p hxy ..).symm)
   have eg z :
-      D + g i u i u z = P z + i*u * X z + (u^2 - 1/3)*Y z := by
+      D + g 1 u 1 u z = P z + u * X z + (u^2 - 1/3)*Y z := by
     unfold P X Y g
-    rw [q.paint_linear d i u,r.paint_linear d i u]
-    rcases hi with rfl|rfl <;> ring
-  have ec : D + ∫ z, g i u i u z ∂μ =
-      (∫ z, P z ∂μ) + i*u * (∫ z, X z ∂μ) + (u^2 - 1/3)*(∫ z, Y z ∂μ) := by
+    rw [q.paint_linear d 1 u,r.paint_linear d 1 u]
+    ring
+  have ec : D + ∫ z, g 1 u 1 u z ∂μ =
+      (∫ z, P z ∂μ) + u * (∫ z, X z ∂μ) + (u^2 - 1/3)*(∫ z, Y z ∂μ) := by
     have e := integral_congr_ae (μ:=μ) (Eventually.of_forall eg)
     rwa [integral_add (integrable_const _) (hg ..), integral_const, probReal_univ,one_smul,
-      integral_add (show Integrable (fun z => P z + i*u*X z) μ from hP.add (hX.const_mul _)) (hY.const_mul _),
+      integral_add (show Integrable (fun z => P z + u*X z) μ from hP.add (hX.const_mul _)) (hY.const_mul _),
       integral_add hP (hX.const_mul _), integral_const_mul, integral_const_mul] at e
   rw [ep]
-  change F * (D + ∫ z, g i u i u z ∂μ) = _
+  change F * (D + ∫ z, g 1 u 1 u z ∂μ) = _
   rw [ec]; ring

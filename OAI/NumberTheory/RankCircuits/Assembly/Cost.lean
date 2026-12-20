@@ -64,7 +64,6 @@ theorem tax (d : Recipe) (hj : d.η = jitter S.X) (hN : d.N ≤ S.X^13)
 structure Regime (d : Recipe) : Prop where
   hj : d.η = jitter S.X
   rounds : d.N ≤ S.X^13
-  rank : d.rank = true
   enough : S.X^12 ≤ d.N
 
 namespace Regime
@@ -79,7 +78,7 @@ private theorem tail (q : Strip) (hC : 2*S.X^4 ≤ q.C) :
   cash [q.clip] unfold [Strip.tail]
 
 private theorem fee : d.fee ≤ 20 ^ 2 / exp (100*S.X) := by
-  rw [Recipe.fee, g.rank, ite_eq_left rfl, g.hj]
+  rw [Recipe.fee, g.hj]
   cash [S.big,jitter_high S.X,jitter_pos S.X,one_le_exp (by cash [S.big] : 0 ≤ 100*S.X)]
 
 private theorem coeff (q : Strip) (hb : q.b ≤ bank S.X * 2) (hc : 2*S.X^4 ≤ q.C) :

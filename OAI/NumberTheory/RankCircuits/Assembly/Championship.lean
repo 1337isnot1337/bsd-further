@@ -60,4 +60,4 @@ theorem Clutch.budget (c : F.Clutch G ε K)
     ⟨M.rich u L' j leg, M.trips L' leg j, fun i => clean_test (leg.edges i).1, ?_⟩
   refine M.takes L' leg j fun _ =>
     M.ticketed _ u _ _ j ?_ ?_
-  all_goals exact fun rk => (leg.rank rk).2 _
+  all_goals exact leg.rank.2 _
