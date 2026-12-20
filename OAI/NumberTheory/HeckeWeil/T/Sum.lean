@@ -1,12 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Generator
 
 /-!
-# Tagged sum of generators; local operations
+# Tagged sum of generators
 
-Underlying view of a tagged sum; direct sum and concatenation.
-Also define `Gen.Step` (a certificate by local operations), used later
-as a sufficient condition for `Gen.Gets` (price comparison; see Compare).
+Underlying view of a tagged sum, direct sum and concatenation.
 -/
 
 @[expose] public noncomputable section
@@ -132,16 +131,6 @@ def concat (s : Finset Plane) (g : I → Gen K R) : Gen K R where
   s x := (g x.1).s x.2
   hs := sumView_score s g
   T := Matrix.of (fun r x => (g x.1).T r x.2)
-
-/-- A step of the cheap comparison: output g obtained from h by sum of local maps.
-Scores on expanded columns can depend on the step. k bounds number of summands,
-c bounds the cost of each. -/
-def Step (C : Tariff K) (k : ℕ) (c : ℝ) (g h : Gen K R) : Prop :=
-  ∃ (s : g.view.Space → ℝ) (t : h.view.Space → ℝ),
-    g.Extends s ∧ h.Extends t ∧
-    ∃ A : Fin k → Matrix g.view.Space h.view.Space K,
-      (∀ i, IsLocal h.view.layout g.view.layout (A i) ∧ C.toll t s (A i) ≤ ↑c) ∧
-      ∀ r, g.dense r = mv (∑ i, A i) (h.dense r)
 
 end Gen
 end OAI.NumberTheory.HeckeWeil.T

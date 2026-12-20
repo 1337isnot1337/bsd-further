@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Compare
 
@@ -15,8 +16,7 @@ open scoped Classical
 namespace Gen
 
 /-- Calculus for `Gets` (g handleable if we have h), under confinement to
-a finite cloud region. In particular, `Step` comparisons by literal
-maps translate to this calculus (pay for number of summands). -/
+a finite cloud region. -/
 class GetsRules : Prop where
   refl {K : Type} [Field K] {C : Tariff K} [C.Full] {r : ℝ}
       {s : Finset Plane} {R : Type} [Finite R]
@@ -68,11 +68,6 @@ class GetsRules : Prop where
       {s : Finset Plane} {R : Type} [Finite R]
       {g h : Gen K R} (hg : g.In s) {e} (he : Iso g h e) :
     Gets C r s 0 g h
-  restrict {K : Type} [Field K] {C : Tariff K} [C.Full] {r : ℝ}
-      {s : Finset Plane} {R : Type} [Finite R]
-      {g : Gen K R} (hg : g.In s) {Z : Type} [Finite Z] (f : Z ↪ g.X)
-      (hf : Box g.view (Set.range f)) :
-    Gets C r s 0 (g.restrict f) g
   scale {K : Type} [Field K] {C : Tariff K} [C.Full] {r : ℝ}
       {s : Finset Plane} {R : Type} [Finite R]
       {g : Gen K R} (hg : g.In s) (a : K) {c : ℝ} (hc : C.scalar a ≤ ↑c) :
@@ -81,12 +76,6 @@ class GetsRules : Prop where
       {s : Finset Plane} {R : Type} [Finite R]
       {g h : Gen K R} (hg : g.In s) (hh : h.In s) (he : g.T = 0) (c) :
     Gets C r s c g h
-  rescore {K : Type} [Field K] {C : Tariff K} [C.Full] {r : ℝ}
-      {s : Finset Plane} {R : Type} [Finite R]
-      {g : Gen K R} (hg : g.In s) {t} (ht : g.view.Score t)
-      {c : ℝ} (hc : ∀ i x, g.T i x ≠ 0 → t x ≤ g.s x + c) :
-    Gets C r s c (g.rescore t ht) g
-
   /-- Project to a face of column support. -/
   face {K : Type} [Field K] {C : Tariff K} [C.Full] {r : ℝ}
       {s : Finset Plane} {R : Type} [Finite R]
@@ -95,18 +84,6 @@ class GetsRules : Prop where
       {U : Matrix R g.X K} (ht : ∀ i x, U i x = if w x = 0 then g.T i x else 0) :
     Gets C r s 0 (g.set U) g
 
-  of_step {K : Type} [Field K] {C : Tariff K} [C.Full] {r : ℝ}
-      {s : Finset Plane} {R : Type} [Finite R]
-      {g h : Gen K R} (hg : g.In s) (hh : h.In s)
-      {k : ℕ} {c : ℝ} (p : Step C k c g h) :
-    Gets C r s (c + C.unit r s * Real.log k) g h
-
-  /-- Tagged sum, with full tags on both ends. -/
-  concat {K : Type} [Field K] {C : Tariff K} [C.Full] {r : ℝ}
-      {s : Finset Plane} {R : Type} [Finite R]
-      {I : Type} [Finite I] {g h : I → Gen K R} {c}
-      (p : ∀ i, Gets C r s c (g i) (h i)) :
-    Gets C r s c (concat s g) (concat s h)
   fork {K : Type} [Field K] {C : Tariff K} [C.Full] {r : ℝ}
       {s : Finset Plane} {R : Type} [Finite R]
       {I : Type} [Finite I] {g : I → Gen K R} {h : Gen K R} (hh : h.In s) {c}
@@ -131,15 +108,10 @@ class GetsRules : Prop where
       {s : Finset Plane} {R : Type} [Finite R]
       {g h : Gen K R} {c} (p : Gets C r s c g h) (P : Price Site C) (J : ℝ) :
     P.hubPrice r g J ≤ P.hubPrice r h J + ↑c
-  full {K : Type} [Field K] {C : Tariff K} [C.Full] {r : ℝ}
-      {s : Finset Plane} {R : Type} [Finite R]
-      {g h : Gen K R} {c} (p : Gets C r s c g h) (hg : g.Full)
-      (hne : Nonempty (Price Site C)) :
-    h.Full
 
 namespace Gets
-export GetsRules (refl mono weaken trans shift prod rows left piece iso restrict scale zero
-  rescore face of_step concat fork of_branch of_sum hub full)
+export GetsRules (refl mono weaken trans shift prod rows left piece iso scale zero
+  face fork of_branch of_sum hub)
 end Gets
 
 end Gen

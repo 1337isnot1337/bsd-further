@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Gets.Test
 
@@ -121,22 +122,6 @@ lemma k_zero (hg : g.In s) (hh : h.In s) (he : g.T = 0) (c) :
 lemma k_iso (hg : g.In s) {e} (he : Iso g h e) : Gets C r s 0 g h :=
   k_piece1 hg (hg.iso he) id e he.rel (by simp [he.s]) he.tensor
     (fun _ i _ => ⟨i, rfl⟩) (fun _ i _ _ => e.surjective i)
-
-lemma k_restrict (hg : g.In s) {Z : Type} [Finite Z] (f : Z ↪ g.X)
-    (hf : Box g.view (Set.range f)) :
-    Gets C r s 0 (g.restrict f) g := by
-  have j : (g.restrict f).In s := by rintro a ⟨x, y, k⟩; exact hg ⟨f x, f y, k⟩
-  refine k_piece1 j hg id f (fun _ _ _ => Iff.rfl)
-    (fun _ _ _ => le_of_eq (add_zero _).symm) (fun _ _ => rfl)
-    (fun _ i _ => ⟨i, rfl⟩) (fun _ i _ b => hf i fun a => ?_)
-  obtain ⟨z, hz⟩ := b a
-  exact ⟨_, ⟨z, rfl⟩, hz⟩
-
-lemma k_rescore (hg : g.In s) {w} (hw : g.view.Score w)
-    (hc : ∀ i x, g.T i x ≠ 0 → w x ≤ g.s x + c) :
-    Gets C r s c (g.rescore w hw) g :=
-  k_piece1 (g := g.rescore w hw) hg hg id id (fun _ _ _ => Iff.rfl) hc (fun _ _ => rfl)
-    (fun _ i _ => ⟨i, rfl⟩) (fun _ i _ _ => ⟨i, rfl⟩)
 
 lemma k_face (hg : g.In s) {w} (hw : g.view.Score w)
     (hn : ∀ i x, g.T i x ≠ 0 → 0 ≤ w x)
