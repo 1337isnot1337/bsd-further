@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Root.Regular
@@ -125,7 +126,7 @@ private lemma E_double [Price.ScoreRules] (h : Full r a A) (d : PairS) :
   · rw [← E_zero P r a A]
     exact E_midpoint P r a A d r r a a (d + d) 0 rfl rfl (add_zero _)
 
-variable [WidthRules] [Price.ScoreRules] [KernelAPI]
+variable [WidthRules] [Price.ScoreRules]
 
 private lemma H_wires {d : PairS} (hd : d.b < 0) :
     (↑(H Y d) : EReal) =
@@ -142,7 +143,7 @@ private lemma H_double {d : PairS} (hd : d.b < 0) :
     change max _ 0 = _ * max _ 0
     simpa only [mul_zero] using (mul_max_of_nonneg x 0 (by norm_num : (0 : ℝ) ≤ 2)).symm
   simp only [H, Pair.add_apply, e]
-  have hi := integrable_pair_bose 0 hd
+  have hi := integrable_pair_bose hd
   rw [integral_add hi hi, mul_add]
 
 -- Lower bound by keeping the shifted coordinate taps.

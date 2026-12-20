@@ -65,8 +65,6 @@ lemma slopes {f g : ℝ → ℝ} {x y s : ℝ}
 
 variable [Nonempty R]
 
-variable [KernelAPI]
-
 /-- Comparison integrand. -/
 def fieldTest (x y) := v.signal x v.B - v.signal y (-v.B)
 
@@ -99,7 +97,7 @@ variable (P : Price Site T)
 /-- Switch volume. -/
 def V (x) := P.vol v.r (v.dial K x)
 
-omit [Nonempty R] [KernelAPI] in
+omit [Nonempty R] in
 lemma catch_limit (x y) (k l) :
     Tendsto (fun J => v.w J * (v.catchUp P x k J - v.catchUp P y l J)) atTop
       (𝓝 (v.ν * (v.V P x + k - (v.V P y + l)))) := by

@@ -174,7 +174,7 @@ def throw (x) (c l J : ℝ) := rexp ((v.amount x J (v.t J + c) + l) / v.w J)
 /-- Adjusted flash mass. -/
 def catchUp (x) (k J : ℝ) := rexp ((P.hubReal v.r (v.dial K x) J + (v.t J + k)) / v.w J)
 
-lemma equation [WidthRules] [KernelAPI] (pos : 0 < v.W) {x y} (hx : v.Covers x) (hy : v.Covers y) :
+lemma equation [WidthRules] (pos : 0 < v.W) {x y} (hx : v.Covers x) (hy : v.Covers y) :
     ∀ᶠ J in atTop, 0 < v.w J →
       v.catchUp P x (v.B - v.b) J - v.catchUp P y (-v.B - -v.b) J ≤
       v.throw x v.B v.toll J - v.throw y (-v.B) (-v.toll) J := by

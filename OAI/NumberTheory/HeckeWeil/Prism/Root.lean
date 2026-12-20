@@ -1,21 +1,32 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.Prism.MaskAPI
 public import OAI.NumberTheory.HeckeWeil.Prism.Bell.Tap
 public import OAI.NumberTheory.HeckeWeil.Prism.Motion
 public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Algebra.MvPolynomial.CommRing
 
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Prism
 
-open T Bell MvPolynomial
+open T Bell MvPolynomial MeasureTheory
 
 variable {K : Type} [Field K] {T : Tariff K} [Quiet T]
 variable {P : Price Site T}
 variable {A B : Type} [CommRing A] [Algebra K A] [CommRing B] [Algebra K B]
 variable {Y : Type}
+
+/-- Root coefficient extraction in fresh variables (base-algebra valued). -/
+def roots (K A : Type) [Field K] [CommRing A] [Algebra K A]
+    {I : Type} [Fintype I] (r : I → Pair Site) :
+    Feat (MvPolynomial I A →ₗ[K] A) :=
+  let F (i : I) : Feat ℕ := .atom (r i).site (fun n : ℕ => n * -(r i).b) id
+  (Feature.pi F).map fun d =>
+    (MvPolynomial.lcoeff A (Finsupp.equivFunOnFinite.symm d)).restrictScalars K
+
+/-- Bose premium. -/
+def excess (f g : PL Site) : ℝ := ∫ x, (f x - g x)⁺ ∂bose 0
 
 /-- Coefficient embedding as K-algebra map. -/
 def includeC (K A Y : Type) [Field K] [CommRing A] [Algebra K A] :

@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.Prism.Mask
-public import OAI.NumberTheory.HeckeWeil.Prism.KernelAPI
+public import OAI.NumberTheory.HeckeWeil.Prism.Bose
 
 @[expose] public noncomputable section
 
@@ -19,9 +19,9 @@ theorem eventually_hinge_eq_zero (hb : p.b < 0) : ∀ᶠ P in 𝓝 0, (p P)⁺ =
   (p.lipschitz.continuous.continuousAt.eventually
     (gt_mem_nhds (by simpa using hb))).mono fun _ h => posPart_eq_zero.mpr (le_of_lt h)
 
-lemma integrable_pair_bose [KernelAPI] (t : ℕ) (hb : p.b < 0) :
-    Integrable (fun z => (p z)⁺) (bose t) :=
-  (p.pl⁺).integrable_bose (eventually_hinge_eq_zero hb) t
+lemma integrable_pair_bose (hb : p.b < 0) :
+    Integrable (fun z => (p z)⁺) (bose 0) :=
+  bose_PL0_zero (f := p.pl⁺) (eventually_hinge_eq_zero hb)
 
 /-- The sum of hinges for a list. -/
 def hinges (s : List PairS) : PL Site := (s.map fun p => p.pl⁺).sum
@@ -89,10 +89,10 @@ theorem eventually_eq_zero (hf : IsSum f) : ∀ᶠ P in 𝓝 0, f P = 0 := by
     filter_upwards [ih, jh] with P h k
     simp [h, k]
 
-theorem integrable [KernelAPI] (hf : IsSum f) (t : ℕ) : Integrable f (bose t) := by
+theorem integrable (hf : IsSum f) : Integrable f (bose 0) := by
   induction hf with
   | zero => exact integrable_zero _ _ _
-  | hinge hp => exact integrable_pair_bose t hp
+  | hinge hp => exact integrable_pair_bose hp
   | add _ _ ih jh => exact ih.add jh
 
 end IsSum
@@ -105,16 +105,16 @@ theorem tendsto_potential {t : ℝ} (ht : 0 < t) : Tendsto (potential t) atTop (
   unfold potential
   simpa using ((h.const_sub 1).log (by norm_num)).neg
 
-lemma integrable_hinge [KernelAPI] (t : ℕ) (u : Site) {a : ℝ} (ha : 0 < a) :
-    Integrable (fun x => (⟪u, x⟫ - a)⁺) (bose t) :=
-  integrable_pair_bose (p := ⟨u, -a⟩) t (neg_neg_of_pos ha)
+lemma integrable_hinge (u : Site) {a : ℝ} (ha : 0 < a) :
+    Integrable (fun x => (⟪u, x⟫ - a)⁺) (bose 0) :=
+  integrable_pair_bose (p := ⟨u, -a⟩) (neg_neg_of_pos ha)
 
-lemma integral_hinge [KernelAPI] (u : Site) {a : ℝ} (ha : 0 < a) :
+lemma integral_hinge (u : Site) {a : ℝ} (ha : 0 < a) :
     (∫ x, (⟪u, x⟫ - a)⁺ ∂bose 0) = ‖u‖ * potential 1 (a / ‖u‖) := by
-  rw [KernelAPI.bose_hinge _ (.inl ha)]
+  rw [bose_hinge_zero _ ha]
   by_cases h : u = 0
   · simp [h]
-  rw [KernelAPI.partition_full (div_pos ha (norm_pos_iff.mpr h)), potential, div_one, log_inv]
+  rw [partition_full (div_pos ha (norm_pos_iff.mpr h)), potential, div_one, log_inv]
 
 /-- Site orthonormal basis. -/
 def ebasis : OrthonormalBasis (Fin 3) ℝ Site :=
@@ -169,16 +169,16 @@ theorem buffer_bound (h : 6 * a ≤ ‖P‖) : ‖P‖ ≤ 2 * buffer a P := by
       by linarith [le_posPart (-x - a), posPart_nonneg (x - a)]⟩
   linarith
 
-theorem integral_buffer [KernelAPI] (ha : 0 < a) :
+theorem integral_buffer (ha : 0 < a) :
     ∫ P, buffer a P ∂(bose 0) = 6 * potential 1 a := by
   simp_rw [buffer_apply]
   rw [integral_finsetSum]
   swap
-  · exact fun i _ => (integrable_hinge 0 _ ha).add (integrable_hinge 0 _ ha)
+  · exact fun i _ => (integrable_hinge _ ha).add (integrable_hinge _ ha)
   calc
     _ = ∑ _i : Fin 3, (potential 1 a + potential 1 a) := by
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [integral_add (integrable_hinge 0 _ ha) (integrable_hinge 0 _ ha),
+      rw [integral_add (integrable_hinge _ ha) (integrable_hinge _ ha),
         integral_hinge _ ha, integral_hinge _ ha, norm_neg, (e).norm_eq_one, one_mul, div_one]
     _ = _ := by rw [Fin.sum_univ_three]; ring
 
@@ -226,8 +226,8 @@ end BoseMeasure
 
 open BoseMeasure
 
-theorem integrable_hinges [KernelAPI] {s : List PairS} (hs : ∀ p ∈ s, p.b < 0) (t : ℕ) :
-    Integrable (hinges s) (bose t) :=
-  (IsSum.of_list hs).integrable t
+theorem integrable_hinges {s : List PairS} (hs : ∀ p ∈ s, p.b < 0) :
+    Integrable (hinges s) (bose 0) :=
+  (IsSum.of_list hs).integrable
 
 end OAI.NumberTheory.HeckeWeil.Prism

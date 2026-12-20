@@ -1,7 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Bell.Extra
-public import OAI.NumberTheory.HeckeWeil.Prism.Mask
+public import OAI.NumberTheory.HeckeWeil.Prism.Therm
+public import OAI.NumberTheory.HeckeWeil.Prism.Sensor
+public import OAI.NumberTheory.HeckeWeil.Prism.PL.FinSup
 
 @[expose] public noncomputable section
 
@@ -12,6 +15,13 @@ open T
 variable {K : Type} [Field K] {T : Tariff K} [Quiet T] [SaleAPI]
 variable {P : Price Site T}
 variable {A B : Type} [CommRing A] [Algebra K A] [CommRing B] [Algebra K B]
+
+/-- Tap packet. -/
+def tapFeat {S : Type} (y : A) (a : Pair S) : Feature S A :=
+  .atom a.site (fun n : ℕ => n * a.b) (fun n => y ^ n)
+
+/-- Bell of a tap. -/
+def tap (P : Price Site T) (y : A) (a : Pair Site) : Bell P A := bell P (tapFeat y a)
 
 namespace Bell
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Recenter
@@ -149,7 +150,7 @@ lemma quote_spread {x} (hx : v.Covers x) :
   rw [mul_comm v.W v.D, mul_assoc]
   exact mul_le_mul_of_nonneg_right e (mul_nonneg v.W_nonneg (norm_nonneg _))
 
-lemma readout_le [KernelAPI] {x y} (hx : v.Covers x) (hy : v.Covers y) :
+lemma readout_le {x y} (hx : v.Covers x) (hy : v.Covers y) :
     v.readout x y ≤ v.quoteAt x √v.L - v.quoteAt y √v.L + 2 * v.B +
       2 * v.W * readingC + 2 * v.b * moment := by
   let f z := v.test x √v.δ z - v.test y √v.δ z

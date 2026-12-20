@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Root.Box
@@ -89,9 +90,9 @@ lemma near (h : TopTap a c) : ∀ᶠ p in 𝓝 0, (env a - c.pl) p = 0 := by
   obtain ⟨i, rfl⟩ := h.mem
   exact hall.mono fun p hp => sub_eq_zero.mpr (le_antisymm (env_le hp) (le_env a i p))
 
-lemma integrable [KernelAPI] (h : TopTap a c) (t : ℕ) :
-    Integrable (fun p => env a p - c p) (bose t) :=
-  PL.integrable_bose _ h.near t
+lemma integrable (h : TopTap a c) :
+    Integrable (fun p => env a p - c p) (bose 0) :=
+  PL.integrable_bose (env a - c.pl) h.near
 
 end TopTap
 
@@ -105,7 +106,7 @@ lemma scalar_mono (c : PairS) {a : I → PairS} {b : J → PairS} (h : env a ≤
     Tapped.finSup fun j => (model_taps P _ _ _ j).tapped
   exact hm.2 _ ((le_env a i).trans h)
 
-variable [WidthRules] [Price.ScoreRules] [KernelAPI]
+variable [WidthRules] [Price.ScoreRules]
 
 omit [Nonempty I] in
 lemma scalar_boxed {a : I → PairS} {c : PairS} (h : TopTap a c)
@@ -163,7 +164,7 @@ lemma le_add_excess
     rw [env_join, PL.sup_apply, sub_sub_sub_cancel_right, ← max_sub_sub_right,
       sub_self, max_comm]
     rfl
-  rw [he, integral_sub ((h.join hb).integrable _) (h.integrable _), EReal.coe_sub,
+  rw [he, integral_sub (h.join hb).integrable h.integrable, EReal.coe_sub,
     ← add_sub_assoc, EReal.le_sub_iff_add_le (by simp) (by simp)]
   exact hi
 
