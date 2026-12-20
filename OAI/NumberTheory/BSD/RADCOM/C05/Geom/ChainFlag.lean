@@ -163,11 +163,6 @@ theorem pair_flag (hs : Antitone s) (x : F L) :
   rw [pair_flag_gradeF hs, pair_center]
   simp only [len_get_gradeF]
 
-theorem pair_flag_flag {s' : c.ι → ℝ} (hs : Antitone s) (hs' : Antitone s') :
-    pair (c.flag s) (c.flag s') = ∑ i, c.mass i * (s i * s' i) := by
-  rw [pair_flag_gradeF hs', gradeF_flag hs]
-  simp only [center, WProd.pair_central_central, total_layer, one_mul]
-
 theorem Refine.flag {d : FChain L} (r : c.Refine d) (hs : Antitone s) :
     d.flag (s ∘ r.parent) = c.flag s := by
   refine flag_eq_of_grade (hs.comp_monotone r.mono) ?_
@@ -341,12 +336,5 @@ theorem _root_.OAI.NumberTheory.ShaFiniteness.Simple.exists_fchain {x : F L} (hx
   have hs := strictAnti_levelScores h
   exact ⟨(ofLevels h).strictify, fun i => levelScores h i.1,
     strict_strictify _, fun _ _ l => hs l, (strictify_flag hs.antitone).trans (flag_ofLevels h)⟩
-
-theorem flag_le_flag_iff {s' : c.ι → ℝ} (hc : c.Strict)
-    (hs : Antitone s) (hs' : Antitone s') :
-    c.flag s ≤ c.flag s' ↔ s ≤ s' := by
-  refine ⟨fun h i => le_of_not_gt fun k => (hc i).not_ge ?_, flag_le_flag hs hs'⟩
-  exact (hi_le_cut_flag hs le_rfl).trans
-    ((le_iff_cut.mp h _).trans (cut_flag_le_lo hs' k))
 
 end OAI.NumberTheory.BSD.RADCOM.FChain

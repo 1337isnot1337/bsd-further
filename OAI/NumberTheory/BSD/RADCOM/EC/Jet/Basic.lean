@@ -50,13 +50,6 @@ instance : IsIso (E.minusProj P) := by unfold minusProj; infer_instance
 @[simp] theorem minusProj_zero : E.minusProj (0 : E.Proj A) = 𝟙 _ := by
   simp [minusProj]
 
-theorem base_minusProj (φ : A →+* B) :
-    (E.minusProj P).base φ = E.minusProj (P.map φ) := by
-  apply Hom.ext
-  intro R Q
-  rw [minusProj_apply, Proj.map_map]
-  exact E.minusProj_apply P (R := R.restrict φ) Q
-
 def thetaAt : Line (E.X A) := (E.theta A).pull (E.minusProj P)
 def zAt : (E.X A).Fn := (E.minusProj P).comap (E.sz A)
 theorem zAt_mem : E.zAt P ∈ (E.thetaAt P).sects :=

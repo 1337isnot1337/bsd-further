@@ -43,10 +43,6 @@ theorem val_unit (hs : P.LFrame L s) (ht : P.LFrame M t)
     IsUnit (P.val s t f) :=
   ((P.unit_readVal_iff hs ht hf).mpr u).map P.act
 
-theorem val_change_unit (hs : P.LFrame L s) (ht : P.LFrame L t) :
-    IsUnit (P.val s t 1) :=
-  (P.readVal_change_unit hs ht).map P.act
-
 theorem commute_val (s t s' t' : P.aff.Fn) (f g : X.Fn) :
     Commute (P.val s t f) (P.val s' t' g) :=
   (Commute.all ..).map P.act

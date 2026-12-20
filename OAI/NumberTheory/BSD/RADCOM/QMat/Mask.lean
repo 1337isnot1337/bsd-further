@@ -159,10 +159,6 @@ theorem colsOn_colsOn (t : Set κ) :
 @[simp] theorem colsOn_idem : (A.colsOn s).colsOn s = A.colsOn s := by
   rw [colsOn_colsOn, Set.inter_self]
 
-theorem colsOn_add_colsOn_compl : A.colsOn s + A.colsOn sᶜ = A := by
-  refine ext fun i j => ?_
-  by_cases h : j ∈ s <;> simp [colsOn_apply, h]
-
 @[simp] theorem colsOn_add : (A+B).colsOn s = A.colsOn s + B.colsOn s := by
   refine ext fun i j => ?_
   by_cases h : j ∈ s <;> simp [colsOn_apply, h]

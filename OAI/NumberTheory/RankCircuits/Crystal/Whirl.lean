@@ -61,9 +61,6 @@ lemma latch_chase (a k) (i : Iris E) :
   unfold latch chase rivet
   rw [← spiral_add, inclineBy_plain,e,spiral_add]
 
-lemma rivet_add (E a k j) : rivet E a (k+j) = rivet E a k * rivet E a j := by
-  rw [rivet,EC.zscale_add,inclineBy_add,spiral_add]; rfl
-
 lemma rivet_zero (E a) : rivet E a 0 = 1 := by
   rw [rivet,EC.zscale_zero,inclineBy_zero,spiral,spin_zero,steer_one]
 

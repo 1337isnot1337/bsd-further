@@ -316,10 +316,6 @@ lemma map_whisker_box (g : S.Hom B D) (x : P.Cut A) (y) :
     P.map (S.whisker A g) (P.box x y) = P.box x (P.map g y) :=
   P.map_whisker_box_of_orth _ (h.orth ..) (h.orth ..) (h.orth ..)
 
-lemma map_tensor_left_box (f : S.Hom A C) (x) (y : P.Cut B) :
-    P.map (S.tensor f (S.id B)) (P.box x y) = P.box (P.map f x) y := by
-  rw [← P.braid_box y x, ← P.braid_nat, ← Studio.whisker, h.map_whisker_box, braid_box]
-
 lemma scales_box_left (A) (y : P.Cut B) : Scales (fun x : P.Cut A => P.box x y) (len y) :=
   .of_inf (fun _ => h.orth ..) (fun _ _ => P.inf_box ..)
 

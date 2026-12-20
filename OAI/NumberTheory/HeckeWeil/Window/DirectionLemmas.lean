@@ -114,8 +114,6 @@ lemma seg_add (x y) : seg (x + y) ≤ seg x + seg y :=
   max_le (add_le_add (le_max_left ..) (le_max_left ..))
     (add_nonneg (seg_nonneg _) (seg_nonneg _))
 
-lemma seg_convex : ConvexOn ℝ univ seg := seg_hp.convex_iff.mpr seg_add
-
 namespace Direction
 
 variable (h : Direction D)
@@ -138,11 +136,6 @@ lemma body_self (t : ℝ) : Body D (t • D) := by
   exact h.convex.smul (by linarith : 0 ≤ s + t)
 
 lemma body_zero : Body D 0 := by simpa using h.body_self 0
-
-lemma body_of_convex (hB : HP B) (hc : ConvexOn ℝ univ B) : Body D B := by
-  refine ⟨hB, ?_⟩
-  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-  exact (h.convex.smul ht).add hc
 
 end Direction
 

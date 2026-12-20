@@ -187,13 +187,6 @@ theorem paintG_map_batch {u : ι → W.G.Cut} (h : ∀ i, u i ≤ (c.fiber i).fu
   refine Arr.map_ten fun i _ => ?_
   rw [(c.dyeG_on d i).src]; exact h i
 
-theorem paintG_cyl {i U} (hu : U ≤ (c.fiber i).full) :
-    (c.paintG d).map (c.cyl i U) = (c.recolor d).cyl i ((c.dyeG d i).map U) := by
-  rw [c.cyl_peel (removesSubtype i), c.paintG_peel d (removesSubtype i), map_mul_cut]
-  · rw [paintG_full]; rfl
-  · rw [(c.dyeG_on d i).src]; exact hu
-  · rw [(paintG_on ..).src]; exact le_rfl
-
 variable [L.Ready]
 
 theorem paintG_kAll (b) [L.Mode b] (F) :

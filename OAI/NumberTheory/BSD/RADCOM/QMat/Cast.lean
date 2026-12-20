@@ -288,10 +288,6 @@ theorem ofComplex_map_real (A : Matrix ι κ ℝ) :
     ofComplex (A.map (↑)) = ofReal A :=
   ext fun _ _ => rfl
 
-theorem ofReal_map_rat (A : Matrix ι κ ℚ) :
-    ofReal (A.map (↑)) = ofRat A :=
-  ext fun i j => qcoe_ratCast (A i j)
-
 theorem ofReal_map_int (A : Matrix ι κ ℤ) :
     ofReal (A.map (↑)) = ofInt A :=
   ext fun i j => map_intCast (algebraMap ℝ ℍ) (A i j)

@@ -202,13 +202,6 @@ theorem iso_sign : p.sign.Iso := by
   rw [← hp.src] at h
   exact ⟨mono_of_left_inv h, epi_of_right_inv h⟩
 
-theorem sign_map_le (h : p.map U ≤ U) : p.sign.map U ≤ U := by
-  apply map_le_iff.mpr
-  intro x hx
-  have hx' := h (p.mem_map_of_mem hx)
-  rw [hp.toOn.sign_apply]
-  exact U.sub_mem (X.id_mem_of_mem hx) (U.add_mem hx' hx')
-
 end Proj
 
 namespace ProjOn

@@ -39,10 +39,6 @@ lemma res_le (hw : XPlace w) (hc : w (x-constX c) < 1) : w x ≤ 1 := by
   rw [← sub_add_cancel x (constX c)]
   exact (hw.nonarch ..).trans (max_le hc.le (hw.trivial_le c))
 
-lemma res_at_far (hc : far (x-constX c) < 1) :
-    (qxp x).coeff 0 = c :=
-  res_unique far_place (far_sub_coeff (res_le far_place hc)) hc
-
 lemma far_lead_eq (hc : far (x-constX c) < 1) (hn : c ≠ 0) :
     wickLead x = c := by
   have e : far x = 1 := by

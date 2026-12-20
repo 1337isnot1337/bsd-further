@@ -51,11 +51,6 @@ def total (d : ℕ) := 8 * d
 def fiberDegree (i : Fin d) := 4 * (d + i.val)
 def frequency (i : Fin d) := total d - fiberDegree i
 
-lemma fiber_degree_add (i : Fin d) :
-    fiberDegree i + frequency i = total d := by
-  unfold frequency total fiberDegree
-  omega
-
 namespace Col
 
 variable (c : Col k d)

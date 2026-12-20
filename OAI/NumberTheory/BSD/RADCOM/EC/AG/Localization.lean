@@ -246,14 +246,6 @@ variable {L : Line X} {s : X.Fn}
 
 namespace Bundle
 
-lemma exists_pow_smul_eq_zero (hs : s ∈ L.sects)
-    {V : Bundle X m} {W : Bundle X n}
-    {f : Matrix n m X.Fn} (hf : f ∈ V.hom W) (z : f.map (L.D hs).ι.comap = 0) :
-    ∃ n : ℕ, s^n • f = 0 :=
-  (Denoms.powers hs).annihilate hf (fun x h =>
-    Matrix.ext fun i j => congrArg (Fn.eval (X := (L.D hs).space)
-      ⟨x,(Denoms.powers_defines hs x).mpr h⟩) (Matrix.ext_iff.mpr z i j))
-
 lemma exists_extend (b : X.Bounded) (hs : s ∈ L.sects)
     (V : Bundle X m) (W : Bundle X n)
     {f : Matrix n m (L.D hs).space.Fn}

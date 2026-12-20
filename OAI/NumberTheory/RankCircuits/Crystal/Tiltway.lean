@@ -106,7 +106,4 @@ lemma thrust_zero (a b) : z.thrust s a b 0 = 1 := by
 lemma lunge_motion (a k m) : Commute (z.lunge s a k) (z.poolMotion s m) :=
   (z.sticker_lunge l a k).commute (z.sticker_poolMotion l m) fun _ _ => spiral_move ..
 
-lemma poolSlam_motion (a k m) : Commute (z.poolSlam s a k) (z.poolMotion s m) :=
-  (z.sticker_poolSlam l a k).commute (z.sticker_poolMotion l m) fun _ _ => spiral_move ..
-
 end OAI.NumberTheory.RankCircuits.Archive

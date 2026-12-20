@@ -176,11 +176,6 @@ lemma Bundle.mem_hom_of_cover
     f ∈ V.hom P :=
   Bundle.mem_hom_of_family (fun j => (U j).ι) (Sub.exists_lift U cov) hf
 
-lemma Line.mem_sects_of_cover
-    (hs : ∀ j, (U j).ι.comap s ∈ (L.pull (U j).ι).sects) :
-    s ∈ L.sects :=
-  Line.mem_sects_of_family (fun j => (U j).ι) (Sub.exists_lift U cov) hs
-
 end
 
 namespace Space.Sub

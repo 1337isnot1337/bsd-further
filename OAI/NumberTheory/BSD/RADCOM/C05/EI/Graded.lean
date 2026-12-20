@@ -54,12 +54,6 @@ theorem bonusEuler_sq (p q : Probe v) :
     Form.bonus_probe, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ => by ring
 
-theorem bonusEuler_nonneg : (bonusEuler w d).Nonneg := by
-  refine Euler.nonneg_iff_probe.mpr fun p q => ?_
-  rw [bonusEuler_sq]
-  exact mul_nonneg (p.k_nonneg q) (Finset.sum_nonneg fun i _ =>
-    mul_nonneg (mul_nonneg (w i).2.le (total_nonneg _)) (sq_nonneg _))
-
 end Product
 
 variable {L : Type u} [RankLat L] (d : Deg L (Form v)) (c : FChain L)

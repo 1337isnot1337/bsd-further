@@ -116,18 +116,6 @@ private theorem sup_le_hi_mem {p q : L} (hp : p ∈ Icc G.lo G.hi) (hq : q ∈ I
     p ⊔ q ∈ Icc G.lo G.hi :=
   ⟨le_sup_of_le_left hp.1, sup_le hp.2 hq.2⟩
 
-theorem amount_inf_add_sup_le (hx : G.Nested B x) (hy : G.Nested B y)
-    (hD : D.box ≤ B) :
-    G.amount r (fun A => x A ⊓ y A) D + G.amount r (fun A => x A ⊔ y A) D ≤
-      G.amount r x D + G.amount r y D := by
-  unfold amount
-  rw [onCell_inf]
-  have hx' := hx.onCell_mem Gd hD
-  have hy' := hy.onCell_mem Gd hD
-  have vl := v.mono (sup_le_hi_mem hx' hy') ((hx.sup hy).onCell_mem Gd hD)
-    (sup_le (onCell_mono le_sup_left) (onCell_mono le_sup_right))
-  linarith only [v.val hx' hy', vl]
-
 omit v in
 theorem onCell_hsplit (band : BandExact B x) (hD : D.box ≤ B) (s : D.HSplit a b) :
     G.onCell x D = G.onCell x a ⊓ G.onCell x b := by

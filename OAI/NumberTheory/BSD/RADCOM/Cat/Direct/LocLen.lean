@@ -36,14 +36,6 @@ lemma _root_.Finset.SupIndep.loc_d1_sup (h : s.SupIndep U)
   unfold LocLen.d1
   rw [h.loc_gap_sup ℓ hl ha hb, h.loc_gap_sup ℓ hl hb ha, Finset.sum_add_distrib]
 
-lemma _root_.Finset.supIndep_of_loc_le [ℓ.Strict]
-    (hl : ℓ.Local (s.sup U)) (h : ∑ i ∈ s, ℓ (U i) ≤ ℓ (s.sup U)) :
-    s.SupIndep U :=
-  Finset.supIndep_of_val_le_below ℓ le_rfl ℓ.zero
-    (fun _ _ a b => ℓ.val (hl.of_le a) (hl.of_le b))
-    (fun _ a ha => ℓ.zero.ge.trans_lt <|
-      LocLen.Strict.strict (hl.of_le a) (bot_lt_iff_ne_bot.mpr ha)) h
-
 namespace Direct
 variable [Fintype ι] {X : C.Ob}
 

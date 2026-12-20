@@ -84,31 +84,7 @@ def zoneBatch (e : Set.range f = s) : b.zone s ≃ₜ* (∀ a, X (f a)) := by
     continuous_toFun := by fun_prop
     continuous_invFun := by fun_prop }
 
-lemma surjective_read : Function.Surjective (b.read f) := by
-  intro x
-  obtain ⟨g,h⟩ := (b.zoneBatch hf rfl).surjective x
-  exact ⟨g,h⟩
-
 variable [ContinuousMul G]
-
-lemma openMap_read : IsOpenMap (b.read f) := by
-  have e : (b.read f : G → _) = b.zoneBatch hf rfl ∘ Prod.fst ∘ b.split (Set.range f) :=
-    funext fun g => funext fun a => (b.get_clip_of_mem (Set.mem_range_self a) _).symm
-  rw [e]
-  exact (b.zoneBatch hf rfl).toHomeomorph.isOpenMap.comp
-    (isOpenMap_fst.comp (b.split _).toHomeomorph.isOpenMap)
-
-lemma proper_read (e : Set.range f = s) :
-    IsProperMap (fun g : b.window s => b.read f g) := by
-  subst s
-  have e : (fun g : b.window (Set.range f) => b.read f g) =
-      b.zoneBatch hf rfl ∘ Prod.fst ∘ b.splitWindow (Set.range f) :=
-    funext fun g => funext fun a => (b.get_clip_of_mem (Set.mem_range_self a) _).symm
-  rw [e]
-  have : CompactSpace (b.tail (Set.range f)) :=
-    isCompact_iff_compactSpace.mp (b.compact_patch _)
-  exact (b.zoneBatch hf rfl).toHomeomorph.isProperMap.comp
-    (isProperMap_fst_of_compactSpace.comp (b.splitWindow _).toHomeomorph.isProperMap)
 
 end Batch
 

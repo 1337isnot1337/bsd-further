@@ -318,11 +318,6 @@ theorem kerSet_cylinder {y : κ → G → L} {J : Finset κ}
     rw [← show g ∘ f = g' from hg]
     exact le_cellKer _ _ _ _ (f j)
 
-theorem kerSet_restrict (hj : J ⊆ I) (c) :
-    kerSet hi (cellKer lo x I) {g | (fun j : J => g ⟨j, hj j.property⟩) ∈ c} =
-      kerSet hi (cellKer lo x J) c :=
-  h.kerSet_cylinder hI (fun j : J => ⟨j, hj j.property⟩) (fun _ _ => rfl) c
-
 theorem kerSet_lower (hu : FamKerStable lo hi s x u) (c) :
     kerSet u (cellKer lo (fun i a => u ⊓ x i a) I) c =
       u ⊓ kerSet hi (cellKer lo x I) c := by

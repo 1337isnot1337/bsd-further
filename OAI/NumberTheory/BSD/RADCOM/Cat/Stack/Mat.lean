@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Wt
 
@@ -131,12 +132,6 @@ theorem id_eq_mat [DecidableEq ι] :
       s.mat s fun i j => if i = j then (s.part i).id else (s.part j).zero (s.part i) := by
   rw [← s.diag_id, diag_eq_mat]
   exact fun _ => by wt
-
-theorem reindex_mat {α : Type*} [Finite α] (d : ρ ≃ ι) (e : α ≃ κ) (M : κ → ι → C.Arr) :
-    (s.reindex d).mat (t.reindex e) (fun i j => M (e i) (d j)) = s.mat t M := by
-  rw [mat_eq_lift, mat_eq_lift]
-  simp only [reindex_part, reindex_total, reindex_desc]
-  exact t.reindex_lift e _ (fun i => s.desc (t.part i) (M i))
 
 theorem map_mat_box_le_iff (hM : ∀ i j, M i j :ₒ s.part j ⟶ t.part i)
     (U : ι → C.Cut) (V : κ → C.Cut) :

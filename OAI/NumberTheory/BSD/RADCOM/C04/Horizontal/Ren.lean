@@ -108,12 +108,6 @@ lemma hren_eq (ha : A.PD s) (hf : CanRen s f) :
   rw [ha.on.ren_eq]
   exact W.hpull_on ..
 
-lemma hren_eq_of_subset (ha : A.PD s) (hf : CanRen t f) (h : s ⊆ t) :
-    W.hren E A f = W.hpull E A (.selectOn t f) := by
-  rw [W.hren_eq E ha (hf.mono h),
-    ← W.hpull_cut E ha (hf.pull_of_subset ha h), QMat.diagId_mul_selectOn,
-    Finset.inter_eq_left.mpr h]
-
 lemma hren_id (ha : A.PD s) :
     W.hren E A id = (W.horiz E A).id := by
   rw [W.hren_eq E ha (.id s), QMat.selectOn_id, W.hpull_diagId E ha]

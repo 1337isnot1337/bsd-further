@@ -49,9 +49,6 @@ lemma mono_grF : Monotone b.grF :=
 lemma dist_sq_grF (x y : F L) : dist (b.grF x) (b.grF y) ^ 2 ≤ dist x y ^ 2 :=
   (b.grade_grade.toPush.dist_push_sq_le x y).trans_eq (one_mul _)
 
-lemma le_pair_grF (x y : F L) : pair x y ≤ pair (b.grF x) (b.grF y) :=
-  (one_mul _).ge.trans (b.grade_grade.le_pair_push x y)
-
 variable (s : ι → ℝ) (T : F L → F L)
 
 /-- One descent step with offset `s`. -/

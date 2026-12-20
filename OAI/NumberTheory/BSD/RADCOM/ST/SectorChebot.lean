@@ -52,21 +52,6 @@ lemma emb_comp (i : K →+* F) (g : Gal(K/ℚ)) :
   rw [Finset.expect_eq_sum_div_card, Finset.card_univ, NumberField.Embeddings.card,
     mul_div_cancel₀ _ (by positivity)]
 
-lemma sector_comp (i : K →+* F) (g : Gal(K/ℚ)) :
-    LogDensity
-      (fun p ↦ ∑ v : AV F (some p),
-        if (v.comp i).frob = g then v.weight * pWeight p else 0)
-      (1 / finrank ℚ K) := by
-  refine (expect_emb_comp i g).congr (Eventually.of_forall fun p ↦ ?_)
-  beta_reduce
-  have h := AV.sum_weight_mul
-    (fun v : AV F (some p) ↦ if (v.comp i).frob = g then pWeight p else 0)
-  simp only [mul_ite, mul_zero] at h
-  refine Eq.trans ?_ h.symm
-  refine Finset.expect_congr rfl (fun σ _ ↦ ?_)
-  rw [← AV.frob_av (p := p) (σ.comp i)]
-  rfl
-
 end General
 
 variable {K F : NF} [IsGalois ℚ K]

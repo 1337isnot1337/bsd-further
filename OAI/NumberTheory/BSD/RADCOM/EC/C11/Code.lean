@@ -41,10 +41,6 @@ lemma evalTs_row [Fintype I] (s : M.Fn) (b : Γ) (v : I → ℤ) :
     evalTs ((row b v).comap s) = evalT s ∘ rowT b v := by
   funext x; simp [evalTs_apply, row_torspt, evalT_apply]
 
-lemma evalTs_aff [Fintype J] (s : (mp I).Fn) (a : I → Γ) (A : Matrix I J ℤ) :
-    evalTs ((aff a A).comap s) = evalTs s ∘ affT a A := by
-  funext x; simp [evalTs_apply, aff_torspt]
-
 /-- Constant evaluation of an actual section when the pulled line is normalized. -/
 lemma comap_const {L : Line X} (x : pt KB ⟶ X) (h : L.pull x = 0)
     {s : X.Fn} (hs : s ∈ L.sects) :
@@ -121,16 +117,6 @@ lemma evalTs_mem {s : (mp I).Fn} (h : s ∈ L.sects) : evalTs s ∈ codeP L := �
 
 lemma codeP_one : (1 : (I → Γ) → KB) ∈ codeP 0 :=
   ⟨_,Line.one_mem,map_one evalTs⟩
-
-lemma codeP_const (c : KB) : (fun _ : (I → Γ) => c) ∈ codeP 0 := by
-  have h := (codeP 0).smul_mem c (codeP_one (I := I))
-  rwa [show c • (1 : (I → Γ) → KB) = fun _ => c by ext; simp] at h
-
-lemma codeP_mul (h : u ∈ codeP L) (h' : v ∈ codeP L') :
-    u*v ∈ codeP (L+L') := by
-  obtain ⟨s,hs,rfl⟩ := mem_codeP.mp h
-  obtain ⟨t,ht,rfl⟩ := mem_codeP.mp h'
-  exact ⟨_,Line.mul_mem hs ht,map_mul evalTs _ _⟩
 
 def evalTsLin (L : Line (mp I)) : L.sects →ₗ[KB] codeP L where
   toFun s := ⟨evalTs s.val, evalTs_mem s.property⟩

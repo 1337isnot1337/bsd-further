@@ -204,12 +204,6 @@ theorem cpull_project [Space.Group X] {Z : Space A} [Space.Group Z]
 
 end AG.Line
 
-theorem width_pull_congr {W : HMat ι} {B C : QMat ι κ}
-    (h : W.mat * B = W.mat * C) : W.pull B = W.pull C := by
-  apply HMat.ext
-  have hd : B.adj * W.mat = C.adj * W.mat := by simpa using congrArg QMat.adj h
-  rw [HMat.mat_pull, HMat.mat_pull, hd, QMat.mul_assoc, h, QMat.mul_assoc]
-
 namespace Curve
 
 variable [CubeLaw] (E : Curve) [E.Smooth A] (I : OptI A)

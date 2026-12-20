@@ -136,13 +136,6 @@ lemma tintProj_of_tint (hA : A.Tint) (i j) :
   · simp [h]
   · simp [h,hA.mat.eq_zero h]
 
-lemma allowed_tintProj (hA : A.Allowed) : (tintProj s A).Allowed := by
-  refine ⟨(tint_tintProj s A).mat.color, fun i j => ?_⟩
-  rw [tintProj_of_tint s hA.tint]
-  split
-  · exact hA.mem i j
-  · exact zero_mem _
-
 variable {s}
 
 lemma tintProj_eq_self (hA : A.Tint) (hs : A.On s) : tintProj s A = A := by

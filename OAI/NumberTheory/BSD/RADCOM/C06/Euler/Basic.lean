@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Sunny
@@ -159,9 +160,6 @@ lemma ses_ep (g : G.Sound P) (k : H.Sound P)
   rw [Poly.add_apply, h.ep_eq hν hf, g.ep_eq hν hg, k.ep_eq hν hh]
   exact hν.add (ha.on ⟨hf,hg⟩) (hb.on ⟨hg,hh⟩)
     (he u ⟨⟨hf,hg⟩,hh⟩) (h.all hf) (g.all hg) (k.all hh)
-
-lemma eq_zero_ep (hz : ∀ W ∈ F.dom, ν (F.obj W) = 0) : F.ep ν = 0 :=
-  h.ep_eq_of hν .zero (by simpa using hz)
 
 lemma ep_const {r : ℝ} (hz : ∀ W ∈ F.dom, ν (F.obj W) = r) :
     F.ep ν = algebraMap _ _ r :=

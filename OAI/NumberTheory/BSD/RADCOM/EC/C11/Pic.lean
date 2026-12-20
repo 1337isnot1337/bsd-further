@@ -138,10 +138,6 @@ private def pic_torLineHom (I : Type) [Fintype I] :
     (I → Γ) →+ (mp I).Pic :=
   .mk' (fun x => (torLine x).pic) pic_torLine_add
 
-lemma pic_torLine_nsmul (n : ℕ) (x : I → Γ) :
-    (torLine (n • x)).pic = n • (torLine x).pic :=
-  map_nsmul (pic_torLineHom I) n x
-
 lemma pic_Psum_path (x : X ⟶ M) (w : I → ℤ) (y : X ⟶ mp I) :
     (Psum (x ≫ path 0 w) y).pic = (P x (y ≫ row 0 w)).pic := by
   simp [Psum, stepM_mul, comp_row, pic_P_sum_right, pic_P_zsmul_left, pic_P_zsmul_right]

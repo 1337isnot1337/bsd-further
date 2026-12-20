@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
@@ -221,10 +222,6 @@ lemma Stable.push_sub [C.Reg] [D.Reg] [L.StrictSub] (hx : F.Stable X)
     · rw [src_map]; exact hx.le hu
     · rw [tgt_map]; exact hx.le hv
 
-lemma Stable.pushT_sub [C.Reg] [D.Reg] [L.StrictSub] [L.Total] (hx : F.Stable X) :
-    ((F.sub X).push L).EqOn ((F.push L).sub (fun u => L.cut (X u))) F.dom :=
-  hx.push_sub L (F.all_dom L) ((F.sub X).all_dom L)
-
 lemma Stable.push_quot [C.Coker] [D.Coker] [L.StrictQuot] (hx : F.Stable X)
     (hd : F.All L.Dom) (he : (F.quot X).All L.Dom) :
     ((F.quot X).push L).EqOn ((F.push L).quot (fun u => L.cut (X u))) F.dom where
@@ -237,10 +234,6 @@ lemma Stable.push_quot [C.Coker] [D.Coker] [L.StrictQuot] (hx : F.Stable X)
     · rw [tgt_map]; exact he hv
     · rw [src_map]; exact hx.le hu
     · rw [tgt_map]; exact hx.le hv
-
-lemma Stable.pushT_quot [C.Coker] [D.Coker] [L.StrictQuot] [L.Total] (hx : F.Stable X) :
-    ((F.quot X).push L).EqOn ((F.push L).quot (fun u => L.cut (X u))) F.dom :=
-  hx.push_quot L (F.all_dom L) ((F.quot X).all_dom L)
 
 variable [C.Ab] [D.Ab] [L.StrictSub] [L.StrictQuot] {Y : HMat ℕ → C.Cut}
 
@@ -258,10 +251,5 @@ lemma Stable.push_cell (hx : F.Stable X) (hy : F.Stable Y)
   · rw [src_incl]; exact hs hu
   · rw [tgt_incl]; exact hd hu
   · rw [tgt_incl]; exact hx.le hu
-
-lemma Stable.pushT_cell [L.Total] (hx : F.Stable X) (hy : F.Stable Y) :
-    ((F.cell X Y).push L).EqOn
-      ((F.push L).cell (fun u => L.cut (X u)) (fun u => L.cut (Y u))) F.dom :=
-  hx.push_cell L hy (F.all_dom L) ((F.sub Y).all_dom L) ((F.cell X Y).all_dom L)
 
 end OAI.NumberTheory.BSD.RADCOM.Pen

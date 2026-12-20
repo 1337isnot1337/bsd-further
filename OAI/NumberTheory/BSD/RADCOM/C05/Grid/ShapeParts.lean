@@ -415,12 +415,6 @@ theorem IsFace.cap_split (hf : s.IsFace F) (ha : s.Valid rw A) (c) :
   rw [← (hf.part c).cap_parts (hf.part _) (ha.onSet _) (ha.onSet _),
     k.facePart_union_facePart, ha.add_onSet]
 
-theorem IsFace.cap_part_pos (hf : s.IsFace F) (ha : s.Valid rw A)
-    (h : 0 < s.cap F A) (c) :
-    0 < (s.part c).cap (k.facePart c F) (A.onSet (k ⁻¹' {c})) := by
-  rw [hf.cap_split ha c] at h
-  exact pos_of_mul_pos_left h ((hf.part _).cap_nonneg _)
-
 end Capacity
 
 /-! ## Orthogonality -/

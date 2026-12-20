@@ -63,14 +63,6 @@ theorem dist_grade (h : c.Aligned U) (V : L) :
     dist (c.grade U) (c.grade V) = dist U V := by
   rw [dist_eq_d1, dist_eq_d1, d1, d1, h.gap_grade, h.gap_grade']
 
-theorem grade_sup (h : c.Aligned U) (V : L) :
-    c.grade (U ⊔ V) = c.grade U ⊔ c.grade V := by
-  refine (eq_of_len_eq (sup_le (c.push_grade.mono le_sup_left)
-    (c.push_grade.mono le_sup_right)) ?_).symm
-  have k := h.gap_grade V
-  rw [gap_eq_sup, gap_eq_sup, len_grade, ← c.len_grade (U ⊔ V)] at k
-  exact sub_left_inj.mp k
-
 theorem unique (h : c.Aligned U) {V : L} (e : c.grade U = c.grade V) : U = V :=
   dist_eq_zero.mp (by rw [← h.dist_grade, e, dist_self])
 

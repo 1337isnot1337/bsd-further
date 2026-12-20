@@ -56,16 +56,6 @@ lemma s_add_side_lower (hf : ∀ i, d.Adm (f i))
     (d.side f a).s + t * d.cross e f a b ≤ (d.side f (a+t•b)).s := by
   simpa using h.ineq_ray hf (.pure ha hb) ht
 
-lemma adjust_le_pair (hf : ∀ i, d.Adm (f i))
-    {z : Side v ι} {k : ℝ} (hc : Compatible a b z k) :
-    d.adjust e f a b z k ≤ pair (d.side f a).opt (d.side f b).opt := by
-  obtain ⟨x,hx,hxt,-,r,hr,hxr⟩ := h.approx_direction hc.left hc.right
-    (fun _ ht => h.ineq_ray hf hc ht.le)
-  rw [OAI.NumberTheory.HeckeWeil.AR.pair_comm]
-  have hb := h.side f hc.right
-  exact hr.trans (le_of_tendsto_of_tendsto' hxr (tendsto_const_nhds.pair hxt)
-    (fun n => hb.support (hb.adm (hx n))))
-
 lemma gap_add_side (hf : ∀ i, d.Adm (f i))
     {z : Side v ι} {k : ℝ} (hc : Compatible a b z k) (ht : 0 ≤ t) :
     (d.side f a).s + t * d.adjust e f a b z k +
@@ -159,11 +149,6 @@ lemma tendsto_opt_test {X : Form v} {Y : J → Form v}
     (a := (X,0)) ⟨hX,le_rfl⟩
     (b := fun j => (Y j, 0)) (hY.mono fun _ hj => ⟨hj,le_rfl⟩)
     tendsto_const_nhds (ht.prodMk_nhds tendsto_const_nhds)
-
-lemma tendsto_s_test {X : Form v} {Y : J → Form v}
-    (hX : 0 ≤ X) (hY : ∀ᶠ j in l, 0 ≤ Y j) (ht : Tendsto Y l (𝓝 X)) :
-    Tendsto (fun j => (d.test (Y j)).s) l (𝓝 ((d.test X).s)) :=
-  (h.test hX).tendsto_s_of_opt (hY.mono fun _ => h.test) (h.tendsto_opt_test hX hY ht)
 
 lemma continuousOn_opt_test :
     ContinuousOn (fun X => (d.test X).opt) (Ici 0) :=

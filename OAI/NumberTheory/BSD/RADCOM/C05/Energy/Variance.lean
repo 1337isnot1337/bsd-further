@@ -54,13 +54,6 @@ theorem EBase.variance_nonneg (h : d.EBase) : 0 ≤ d.variance := by
   rw [h.variance_eq_energy]
   exact mul_nonneg (by norm_num) (h.shift _).energy_nonneg
 
-private theorem two_sub_coe_ne (x : EReal) (y : ℝ) : (2*x - (y : EReal)) ≠ ⊤ ↔ x ≠ ⊤ := by
-  rw [two_def]
-  cases x with
-  | top => rw [EReal.coe_mul_top_of_pos (by norm_num), EReal.top_sub_coe]
-  | bot => rw [EReal.coe_mul_bot_of_pos (by norm_num)]; simp
-  | coe x => rw [← EReal.coe_mul, ← EReal.coe_sub]; simp only [Ne, EReal.coe_ne_top]
-
 variable {e : Deg L ℝ} {c : FChain L}
 
 theorem Same.variance (h : d.Same e) (ht : d.Reg ⊤) : d.variance = e.variance := by

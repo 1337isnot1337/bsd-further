@@ -169,12 +169,6 @@ theorem ampPack_flatten (e : J × K ≃ I) (A : ((X.word K).word J).Col) :
       (Pack.amp A (univ.ten fun j => r.wordPack (fun k => m (e (j,k))))) :=
   (h.wordPack_group m e).amp_repart A (X.wordGroup_on e) (X.wordGroup_iso e)
 
-theorem wordPack_append (e : J ⊕ Unit ≃ I) :
-    (r.wordPack m).Isom
-      (r.wordPack (m ∘ e ∘ Sum.inl) * r.pack (m (e (.inr ()))))
-      (X.wordSplit e) := by
-  simpa only [r.wordPack_unary (m ∘ e ∘ Sum.inr) ()] using! h.wordPack_split m e
-
 end Pack
 end Valid
 end OAI.NumberTheory.BSD.RADCOM.Realize

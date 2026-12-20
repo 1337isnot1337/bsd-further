@@ -71,14 +71,6 @@ theorem comap_kerSet (s) :
     f.comap (kerSet Y.full y s) = f.ker ⊔ kerSet X.full x s :=
   (h.splitMap s).comap
 
-theorem map_inf_kerSet (hu : KerStable ⊥ X.full x u) (s) :
-    f.map (u ⊓ kerSet X.full x s) = f.map u ⊓ kerSet Y.full y s :=
-  (h.splitMap s).map_inf (h.source.splits hu s)
-
-theorem comap_sup_kerSet (hv : KerStable ⊥ Y.full y v) (s) :
-    f.comap (v ⊔ kerSet Y.full y s) = f.comap v ⊔ kerSet X.full x s :=
-  (h.splitMap s).comap_sup (h.target.splits hv s)
-
 end KernelPartMap
 
 omit [Finite G] in

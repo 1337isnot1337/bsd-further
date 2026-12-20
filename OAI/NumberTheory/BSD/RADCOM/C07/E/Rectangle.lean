@@ -50,10 +50,6 @@ lemma zone_sup (Q : Profile G) (s : ℝ) :
 lemma zone_mono {P Q : Profile G} (h : P ≤ Q) (s : ℝ) : B.zone P s ⊆ B.zone Q s :=
   fun z hz => ⟨hz.1, hz.2.trans (h z)⟩
 
-lemma step_le_profile {M : Set (Z G)} (hM : M ⊆ B.strip) {s : ℝ} (hs : s ≤ B.h) :
-    Profile.step M s ≤ B.profile :=
-  Profile.step_le _ (fun _ hz => hs.trans (B.profile_of_mem (hM hz)).ge)
-
 /-- Layer at a level in a box. -/
 def layer (s : ℝ) : Profile G := Profile.step (B.zone P s) s
 

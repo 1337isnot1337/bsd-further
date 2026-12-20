@@ -153,10 +153,6 @@ lemma gap_eq (hx : b.Split X) (hy : b.Split Y) :
 
 end Split
 
-lemma split_iff_len (A : L) : b.Split A ↔ len A = ∑ i, len (b.block i ⊓ A) := by
-  refine ⟨Split.len_eq, fun h => ?_⟩
-  exact eq_of_len_eq (b.glue_le fun _ => inf_le_right) ((b.len_glue _).trans h.symm)
-
 /-- Union of blocks. -/
 def mask (s : Set ι) : L := ⨆ i ∈ s, b.block i
 

@@ -92,12 +92,6 @@ lemma d1_le_P (hx : D.Reg x) (hy : D.Reg y) (t a : ℝ) :
     show -(t-a) = -t+a by ring, show -(t+a) = -t-a by ring]
   exact (h.penalize hp).d1_le hx hy (-t) a
 
-lemma stable_P (hd : DifferentiableAt ℝ (D.P p) t) {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ ⦃x y⦄, D.Reg x → D.Reg y →
-      D.P p t - D.pObj p t x ≤ δ → D.P p t - D.pObj p t y ≤ δ → d1 x y < ε := by
-  simp only [P, pObj_eq_score]
-  exact (h.penalize hp).stable (differentiableAt_comp_neg.mp hd) hε
-
 lemma popt_unique [Strict L] (hd : DifferentiableAt ℝ (D.P p) t)
     (hx : D.POpt p t x) (hy : D.POpt p t y) : x = y :=
   (h.penalize hp).opt_unique (differentiableAt_comp_neg.mp hd) hx.toOpt hy.toOpt
@@ -153,12 +147,6 @@ end Sortable
 
 variable [MetricSpace L] [DistRank L] [IicComplete L]
 variable {ι' : Type*} {l : Filter ι'} {z : ι' → ℝ} {w : ι' → L}
-
-private lemma reflect_deriv {f : ℝ → ℝ} {v t : ℝ} {s s' : Set ℝ}
-    (h : HasDerivWithinAt f (-v) s' (-t)) (hm : MapsTo Neg.neg s s') :
-    HasDerivWithinAt (fun x => f (-x)) v s t := by
-  simpa only [neg_mul_neg, mul_one] using!
-    h.comp t (hasDerivAt_id' t).neg.hasDerivWithinAt hm
 
 namespace ClosedLaw
 variable (h : D.ClosedLaw) (hp : p.Nonneg)

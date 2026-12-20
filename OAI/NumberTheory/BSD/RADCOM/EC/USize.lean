@@ -59,15 +59,6 @@ theorem tendsto_usize (w : ℝ) :
   · filter_upwards [divFilter.eventually_pos] with D hD
     exact (div_le_iff₀ (by positivity : 0 < (D : ℝ) ^ 2)).2 (usize_le h D)
 
-theorem tendsto_usize_atTop (hw : 0 < w) :
-    Tendsto (usize w) divFilter atTop := by
-  refine tendsto_atTop.2 fun n => ?_
-  filter_upwards [(tendsto_sq.const_mul_atTop hw).eventually
-    (eventually_ge_atTop (n + 8 : ℝ))] with D hD
-  have : (n : ℝ) ≤ usize w D := by
-    exact le_trans (le_sub_iff_add_le.mpr hD) (usize_lower w D).le
-  exact_mod_cast this
-
 /-- For nonnegative rational width, eventually exact. -/
 theorem eventually_usize (hw : 0 ≤ w) (h : ∃ q : ℚ, (q : ℝ) = w) :
     ∀ᶠ D in divFilter, (usize w D : ℝ) = w * D ^ 2 := by

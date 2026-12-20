@@ -155,17 +155,6 @@ theorem integral_of_pos (r : c.Integral A B f) {i} (hi : 0 < w i) :
     hi ((h.pole r.toRational).symm.trans r.pole_eq) ?_⟩
   exact fun j => mul_nonneg (h.nonneg j) ((rat j).pole_nonneg (h.lawful j))
 
-theorem tight_of_pos (r : c.Tight A B f) {i} (hi : 0 < w i) :
-    (cs i).Tight A B f := by
-  have hs := (h.defect r.toRational).symm.trans (sub_eq_zero.mpr r.deg_ker_im)
-  refine ⟨h.integral_of_pos r.toIntegral hi, sub_eq_zero.mp (eq_zero
-    (fun i => (cs i).deg A f.ker + (cs i).deg B f.im - (cs i).d A) hi hs ?_)⟩
-  intro j
-  rcases (h.nonneg j).eq_or_lt with hj | hj
-  · simp [← hj]
-  · exact mul_nonneg hj.le (sub_nonneg.mpr
-      ((h.integral_of_pos r.toIntegral hj).deg_ker_im_ge (h.lawful j)))
-
 theorem full [G.Ab] {q} (hs : ∀ i, (cs i).Full q) : c.Full q where
   incl hx := h.tight fun i => (hs i).incl ((h.reg i).mp hx)
   proj hx := h.tight fun i => (hs i).proj ((h.reg i).mp hx)

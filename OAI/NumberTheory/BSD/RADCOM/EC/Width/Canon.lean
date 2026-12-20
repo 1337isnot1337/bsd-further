@@ -265,11 +265,6 @@ theorem canon_trans (h : (M-L).Ready o) (k : (N-M).Ready o) :
     (N-L).canon o = (N-M).canon o * (M-L).canon o :=
   (h.rigid.trans k.rigid).eq_canon.symm
 
-theorem canon_sum {S : Finset ι} {L : ι → Line X}
-    (h : ∀ i ∈ S, (L i).Ready o) :
-    (∑ i ∈ S, L i).canon o = ∏ i ∈ S, (L i).canon o :=
-  (Rigid.prod fun i hi => (h i hi).rigid).eq_canon.symm
-
 theorem canon_nsmul (h : L.Ready o) (n : ℕ) :
     (n • L).canon o = L.canon o ^ n := (h.rigid.pow n).eq_canon.symm
 
@@ -363,10 +358,6 @@ theorem cpull_mul (h : (P - L.pull f).Ready y) (k : (Q - M.pull f).Ready y) (s t
     (L + M).cpull f (P + Q) y (s*t) = L.cpull f P y s * M.cpull f Q y t := by
   rw [cpull_def, cpull_def, cpull_def, map_mul, pull_add, add_sub_add_comm,
       h.canon_add k, mul_mul_mul_comm]
-
-theorem cpull_pow (h : (P - L.pull f).Ready y) (s : X.Fn) (n : ℕ) :
-    (n • L).cpull f (n • P) y (s ^ n) = (L.cpull f P y s)^n := by
-  rw [cpull_def, cpull_def, map_pow, pull_nsmul, ← smul_sub, h.canon_nsmul, mul_pow]
 
 theorem extend_cpull (h : (P - L.pull f).Ready y) (φ : A →+* B) (s : X.Fn) :
     Y.extend φ (L.cpull f P y s) =

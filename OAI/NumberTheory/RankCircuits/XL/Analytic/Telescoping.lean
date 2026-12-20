@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Sail
@@ -168,10 +169,6 @@ lemma arg_hoist (d : N ∣ M) (P) :
 lemma tx_hoist (d : N ∣ M) (P) : tx (hoist d P) = tx P := by
   funext τ
   rw [tx, tx, torsion, torsion, arg_hoist]
-
-lemma ratio_hoist (d : N ∣ M) (P Q R S) :
-    ratio (hoist d P) (hoist d Q) (hoist d R) (hoist d S) = ratio P Q R S := by
-  simp only [ratio, tx_hoist]
 
 end FieldChart
 end OAI.NumberTheory.RankCircuits.XL.Analytic

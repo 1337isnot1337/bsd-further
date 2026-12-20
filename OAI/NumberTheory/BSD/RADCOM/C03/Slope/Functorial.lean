@@ -28,8 +28,6 @@ theorem lo_le_full (t) : W.lo A t ≤ (W.η.ob A).full := (h.reg_lo t).le
 
 theorem slope_Ici (t) : (W.slope A).μ.real (Set.Ici t) = len (W.hi A t) := h.fullOn.Ici t
 
-theorem slope_Ioi (t) : (W.slope A).μ.real (Set.Ioi t) = len (W.lo A t) := h.fullOn.Ioi t
-
 theorem lower_iff_hi : (W.slope A).Lower t ↔ W.hi A t = (W.η.ob A).full :=
   h.fullOn.lower_iff_hi
 

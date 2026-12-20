@@ -67,11 +67,6 @@ theorem op_robust (hs : ∀ i, P.Robust (cs i) q F) : P.Robust c q F := by
 
 end
 
-theorem op_gauged [Nonempty ι] [C.Linear KB] [C.Ab] {W : C.Ob} {I : Type} [Fintype I]
-    {q : S.Shapes} {P : GaugeOp W I}
-    (hs : ∀ i, P.Gauged (cs i) q F) : P.Gauged c q F :=
-  fun t => h.isom fun i => hs i t
-
 end Chart.Blend
 
 namespace Chart

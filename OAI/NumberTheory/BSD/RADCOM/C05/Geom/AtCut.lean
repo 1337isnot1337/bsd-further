@@ -37,13 +37,6 @@ theorem atCut_shift (x : U.Flag) (s t : ℝ) :
     (shift x s).atCut t = x.atCut (t - s) :=
   congrArg Subtype.val (cut_shift ..)
 
-theorem atCut_clip (x : U.Flag) (a b t : ℝ) :
-    (clip x a b).atCut t = if t ≤ a then U else if t ≤ b then x.atCut t else ⊥ := by
-  rw [F.atCut, cut_clip]
-  split
-  · rfl
-  · split <;> rfl
-
 theorem atCut_dil {a : ℝ} (ha : 0 < a) (x : U.Flag) (t : ℝ) :
     (dil a x).atCut t = x.atCut (t / a) :=
   congrArg Subtype.val (cut_dil ha ..)

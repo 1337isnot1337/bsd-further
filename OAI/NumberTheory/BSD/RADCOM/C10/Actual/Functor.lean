@@ -104,11 +104,6 @@ lemma pinBetween_comp (hpos : ∀ j, 0 < r'' j) (h'' : r'' ≤ r') (h' : r' ≤ 
     (.spr ((hpos j).trans_le (h'' j)) (h' j) (h j))
     (.spr (hpos j) (h'' j) (h'.trans h j)))
 
-lemma pinBetween_epi (hpos : ∀ j, 0 < r' j) (h' : r' ≤ r) (h : r ≤ 1) :
-    (s.pinBetween P c r r').Epi := by
-  apply epi_ten
-  exact fun j _ => s.exit_epi _ (.spr (hpos j) (h' j) (h j))
-
 lemma pinProject_self :
     s.pinProject P c 1 = (s.plate P c).id :=
   s.pinBetween_self ..
@@ -272,9 +267,6 @@ lemma boardRetag_comp (t t' t'' c d c' d') :
       s.boardRetag t t'' A c' d' := by
   unfold boardRetag
   rwₒ [← comp_mul_comp, s.ancRetag_comp, s.panelRetag_comp]
-
-lemma rk_panel : (s.panel A).rk = (s.tray A).rk := by
-  rw [panel, s.rk_mul, s.rk_plate, one_mul]
 
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.C10

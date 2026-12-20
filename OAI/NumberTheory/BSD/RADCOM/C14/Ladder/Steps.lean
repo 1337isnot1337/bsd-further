@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Topology.Algebra.Order.Field
 public import Mathlib.Topology.Algebra.Ring.Real
@@ -78,12 +79,6 @@ theorem right (s : Finset ℝ) (x : ℝ) :
 end OnGrid
 
 namespace Stepped
-
-theorem has_atBot (hf : Stepped f) : ∃ a, ∀ᶠ x in atBot, f x = a := by
-  obtain ⟨s,h⟩ := hf
-  obtain ⟨x,hx⟩ := (OnGrid.left_all s).exists
-  exact ⟨f x, (OnGrid.left_all s).mono fun _ hy => h fun _ ht =>
-    iff_of_true (hy _ ht) (hx _ ht)⟩
 
 theorem has_atTop (hf : Stepped f) : ∃ b, ∀ᶠ x in atTop, f x = b := by
   obtain ⟨s,h⟩ := hf

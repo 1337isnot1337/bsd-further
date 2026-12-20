@@ -247,13 +247,6 @@ theorem IsFullRow.colLE (h : B.IsFullRow) (A : QMat κ ι) : A.ColLE B := by
   have := h.finite
   rw [colLE_iff_colProj_mul, colProj_eq_one.mpr h, one_mul]
 
-theorem colLE_iff_kernel : A.ColLE B ↔ ∀ v : QRow κ, v * B = 0 → v * A = 0 := by
-  refine ⟨fun h _ => h.mul_eq_zero, fun h => ?_⟩
-  rw [colLE_iff_colProj_mul]
-  refine ext_row fun i => ?_
-  rw [← mul_assoc, ← sub_eq_zero, ← sub_mul]
-  exact h _ (by rw [sub_mul, mul_assoc, colProj_mul, sub_self])
-
 variable {v : QCol κ}
 
 theorem mem_colSpace : v ∈ A.colSpace ↔ ∃ x : QCol ι, A * x = v := Iff.rfl

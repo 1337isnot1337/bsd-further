@@ -165,10 +165,6 @@ theorem kAt_le (i P) : c.kAt b i P ≤ c.full := c.cyl_le (c.needle_le b i P)
 
 theorem kAt_zero (i) : c.kAt b i 0 = c.full := by rw [kAt, c.needle_zero, c.cyl_full]
 
-theorem kAt_sup (i P Q) : c.kAt b i (P ⊔ Q) = c.kAt b i P ⊓ c.kAt b i Q := by
-  unfold kAt
-  rw [c.needle_sup, c.cyl_inf (c.needle_le ..) (c.needle_le ..)]
-
 theorem continuous_kAt (i) : Continuous (c.kAt b i) :=
   (c.continuous_needle b i).mul continuous_const
 

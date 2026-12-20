@@ -116,9 +116,6 @@ theorem Comm.eq_of_dist_le (h : W.Comm A B) (le : W.formDist A B ≤ 0) : A = B 
   rw [W.formDist_comm] at le
   exact k.antisymm (h.symm.gap_le_iff.mp (h.symm.gap_le_dist.trans le))
 
-theorem Comm.dist_zero_iff (h : W.Comm A B) : W.formDist A B = 0 ↔ A = B :=
-  ⟨fun e => h.eq_of_dist_le e.le, by rintro rfl; exact h.left.formDist_self⟩
-
 theorem Below.comm_left (h : W.Below A C) (k : W.Below B C) : W.Comm A B :=
   h.comm.trans k.comm.symm
 

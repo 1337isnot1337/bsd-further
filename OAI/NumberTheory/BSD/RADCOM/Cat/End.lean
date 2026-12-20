@@ -118,10 +118,6 @@ theorem endRight_mul_endLeft (a : X.End) (b : Y.End) :
     X.endRight Y a * Y.endLeft X b = a.tensor b := by
   rw [endRight_apply, endLeft_apply, Hom.tensor_mul_tensor, mul_one, one_mul]
 
-theorem endLeft_mul_endRight (a : X.End) (b : Y.End) :
-    Y.endLeft X b * X.endRight Y a = a.tensor b := by
-  rw [endRight_apply, endLeft_apply, Hom.tensor_mul_tensor, mul_one, one_mul]
-
 end
 
 variable {K : Type*} [Field K] [C.Linear K] [C.Compatible K]

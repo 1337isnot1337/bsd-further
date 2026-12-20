@@ -93,22 +93,10 @@ theorem extend_row_basis (h : (pick s * A).IsFullRow) :
 theorem isFullRow_of_isEmpty [IsEmpty ι] (A : QMat ι κ) : A.IsFullRow :=
   fun _ _ => ext fun _ j => isEmptyElim j
 
-theorem isFullCol_of_isEmpty [IsEmpty κ] (A : QMat ι κ) : A.IsFullCol :=
-  fun _ _ => ext fun i => isEmptyElim i
-
 theorem exists_row_basis (A : QMat ι κ) :
     ∃ s : Finset ι, (pick s * A).IsFullRow ∧ A.RowLE (pick s * A) :=
   let ⟨_, _, h⟩ := extend_row_basis (A := A) (s := ∅) (isFullRow_of_isEmpty _)
   ⟨_, h⟩
-
-theorem extend_col_basis {u : Finset κ} (h : (A * (pick u).adj).IsFullCol) :
-    ∃ t, u ⊆ t ∧ (A * (pick t).adj).IsFullCol ∧ A.ColLE (A * (pick t).adj) := by
-  have ha := h.adj
-  rw [adj_mul, adj_adj] at ha
-  obtain ⟨t, ht, hf, he⟩ := extend_row_basis ha
-  exact ⟨t, ht,
-    by simpa only [adj_mul, adj_adj] using hf.adj,
-    by simpa only [adj_mul, adj_adj] using he.adj⟩
 
 end Basis
 

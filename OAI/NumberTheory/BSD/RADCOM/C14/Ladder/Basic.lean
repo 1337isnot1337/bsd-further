@@ -120,9 +120,6 @@ theorem after_le (hf : Ladder X f) (t) : after f t ≤ f t := hf.step.after_le h
 theorem le_after (hf : Ladder X f) (h : a < t) : f t ≤ after f a :=
   hf.step.le_after hf.anti h
 
-theorem jump_lt (hf : Ladder X f) (ht : t ∈ jumps f) : after f t < f t :=
-  (hf.after_le t).lt_of_ne (hf.step.mem_jumps.mp ht).symm
-
 theorem map [PartialOrder β] [OrderBot β] (hf : Ladder X f) {Y : β} (k : α → β)
     (h : ∀ ⦃x y⦄, x ≤ y → y ≤ X → k x ≤ k y)
     (h1 : k X = Y) (h0 : k ⊥ = ⊥) : Ladder Y (fun t => k (f t)) where

@@ -70,12 +70,6 @@ theorem tensorRight_box_tensorFlag (z : ∀ i, (s.part i).Flag) (y : Y.Flag) :
   ((s.tensorRight Y).boxFlag_cadd _ _).trans
     (congrArg₂ cadd (s.tensorRight_box_lFlag Y z) (s.tensorRight_box_rFlag Y y))
 
-theorem tensorRight_chargeFlag (r : ι → ℝ) :
-    (s.tensorRight Y).chargeFlag r = s.total.lFlag Y (s.chargeFlag r) := by
-  let : C.FlatRects := ProductLength.flatRects
-  exact ((s.linked_tensorRight Y).flag_charge Y.scale_tensorRight r).symm.trans
-    (s.total.link_tensorRight_flagTo Y _)
-
 variable (x : s.total.Flag) (y : Y.Flag)
 
 theorem tensorRight_sign_lFlag (a : ι → ZMod 2) :

@@ -48,15 +48,6 @@ theorem rowLE_vcat_iff :
   · rintro ⟨X,Y,rfl⟩
     exact ⟨hcat X Y, (hcat_mul_vcat ..).symm⟩
 
-theorem rowLE_vcat_iff_add :
-    C.RowLE (vcat A B) ↔ ∃ X Y : QMat δ κ, X.RowLE A ∧ Y.RowLE B ∧ C = X + Y := by
-  rw [rowLE_vcat_iff]
-  constructor
-  · rintro ⟨X,Y,rfl⟩
-    exact ⟨_, _, ⟨X,rfl⟩, ⟨Y,rfl⟩, rfl⟩
-  · rintro ⟨_,_,⟨X,rfl⟩,⟨Y,rfl⟩,rfl⟩
-    exact ⟨X,Y,rfl⟩
-
 theorem rank_vcat_eq_add :
     (vcat A B).rank = A.rank + B.rank ↔ Disjoint A.rowSpace B.rowSpace :=
   rank_eq_add_iff_of_rowSpace_eq_sup (rowSpace_vcat A B)
@@ -66,12 +57,6 @@ theorem rank_vcat_le (A : QMat ι κ) (B : QMat η κ) :
   have h := Submodule.finrank_sup_add_finrank_inf_eq A.rowSpace B.rowSpace
   rw [← rowSpace_vcat, finrank_rowSpace, finrank_rowSpace, finrank_rowSpace] at h
   omega
-
-theorem rank_vcat_eq_left :
-    (vcat A B).rank = A.rank ↔ B.RowLE A := by
-  refine ⟨fun h => (rowLE_vcat_right _ _).trans
-    ((rowLE_vcat_left _ _).symm_of_rank_le h.le), ?_⟩
-  exact fun h => le_antisymm ((RowLE.refl _).vcat h).rank_le (rowLE_vcat_left _ _).rank_le
 
 @[simp] theorem isFullRow_vcat :
     (vcat A B).IsFullRow ↔ A.IsFullRow ∧ B.IsFullRow ∧ Disjoint A.rowSpace B.rowSpace := by
@@ -420,17 +405,6 @@ theorem Rows.disjoint_colSpace {s t : Finset κ} (ha : A.Rows s) (hb : B.Rows t)
   refine disjoint_colSpace_iff_split.mpr ⟨diagId s, ha.diagId_mul, ?_⟩
   rw [← hb.diagId_mul, ← mul_assoc, diagId_mul_diagId, Finset.disjoint_iff_inter_eq_empty.mp h,
     diagId_empty, zero_mul]
-
-theorem disjoint_colSpace_col {v : QCol κ} :
-    Disjoint v.colSpace A.colSpace ↔ v.ColLE A → v = 0 := by
-  rw [disjoint_colSpace_iff]
-  refine ⟨fun h => h _ (.refl _), ?_⟩
-  intro h w hw hw'
-  by_contra hw0
-  have hle : v.rank ≤ w.rank := by rw [rank_col hw0]; exact rank_col_le_one _
-  have hz := h ((hw.symm_of_rank_le hle).trans hw')
-  rw [hz, colLE_zero] at hw
-  contradiction
 
 variable {C : QMat κ ι}
 

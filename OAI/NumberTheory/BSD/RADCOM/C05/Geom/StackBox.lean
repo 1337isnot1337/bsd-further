@@ -61,9 +61,6 @@ theorem len_boxFlag : len (s.boxFlag x) = ∑ i, len (x i) := by
   rw [boxFlag_eq_push, s.embed_ungrade.len_pushF, WProd.len_get]
   simp
 
-theorem size_boxFlag_sq : size (s.boxFlag x) ^ 2 = ∑ i, size (x i) ^ 2 := by
-  simp only [← pair_self, pair_boxFlag]
-
 theorem gap_boxFlag : gap (s.boxFlag x) (s.boxFlag y) = ∑ i, gap (x i) (y i) := by
   rw [boxFlag_eq_push, boxFlag_eq_push, s.embed_ungrade.gap_pushF, WProd.gap_get]
   simp
@@ -71,11 +68,6 @@ theorem gap_boxFlag : gap (s.boxFlag x) (s.boxFlag y) = ∑ i, gap (x i) (y i) :
 theorem dist_boxFlag_sq :
     dist (s.boxFlag x) (s.boxFlag y) ^ 2 = ∑ i, dist (x i) (y i) ^ 2 := by
   rw [boxFlag_eq_push, boxFlag_eq_push, s.embed_ungrade.dist_pushF_sq, WProd.dist_sq_get]
-  simp
-
-theorem displ_boxFlag :
-    displ (s.boxFlag x) (s.boxFlag y) = ∑ i, displ (x i) (y i) := by
-  rw [boxFlag_eq_push, boxFlag_eq_push, s.embed_ungrade.displ_pushF, WProd.displ_get]
   simp
 
 theorem pushF_ungrade (z : F s.Gr) :
@@ -126,23 +118,5 @@ theorem boxFlag_cadd :
   rw [s.boxFlag_eq_push x, s.boxFlag_eq_push y,
     ← s.embed_ungrade.pushF_cadd, pushF_ungrade]
   congr 1; funext; simp
-
-theorem simple_boxFlag :
-    Simple (s.boxFlag x) ↔ ∀ i, Simple (x i) := by
-  simp only [simple_iff_atCut]
-  constructor
-  · intro h i
-    apply (h.image (s.pr i).map).subset
-    rintro _ ⟨t, rfl⟩
-    exact ⟨_, Set.mem_range_self t, s.map_pr_boxFlag x t i⟩
-  · intro h
-    apply ((Set.Finite.pi' h).image s.box).subset
-    rintro _ ⟨t, rfl⟩
-    exact ⟨_, fun _ => Set.mem_range_self t, (s.atCut_boxFlag x t).symm⟩
-
-theorem continuous_boxFlag : Continuous s.boxFlag := by
-  let := Fintype.ofFinite ι
-  rw [funext s.boxFlag_eq_push]
-  exact s.embed_ungrade.toPush.continuous_pushF.comp WProd.continuous_join
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Stack

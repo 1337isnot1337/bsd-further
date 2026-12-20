@@ -46,20 +46,6 @@ theorem pinv_mul_of_rowProj_eq (he : A.rowProj = B.colProj) :
       by rw [ha, adj_colProj],
       by rw [hb, adj_rowProj]⟩
 
-/-- Left factor satisfies an isometry relation on the column space of the right factor. -/
-theorem pinv_mul_of_adj_mul_mul (h : A.adj * A * B = B) :
-    (A * B).pinv = B.pinv * A.adj := by
-  have ha : A * B * (B.pinv * A.adj) = A * B.colProj * A.adj := by
-    rw [← mul_assoc, mul_assoc A, mul_pinv_self]
-  have hb : B.pinv * A.adj * (A * B) = B.rowProj := by
-    rw [mul_assoc, ← mul_assoc A.adj, h, pinv_mul_self]
-  apply IsPinv.pinv_eq
-  constructor
-  · rw [mul_assoc, hb, mul_assoc, mul_rowProj]
-  · rw [hb, ← mul_assoc, rowProj_mul_pinv]
-  · rw [ha, adj_mul, adj_mul, adj_colProj, adj_adj, mul_assoc]
-  · rw [hb, adj_rowProj]
-
 end Product
 
 section Gram

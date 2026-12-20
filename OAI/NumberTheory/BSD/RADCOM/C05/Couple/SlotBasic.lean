@@ -228,10 +228,6 @@ theorem exists_anchor (hf : L.shape.Point F) :
 @[simp] theorem bare_zero : bare (0 : Shape k) = 0 := by
   rw [← size_eq_zero, size_bare, Shape.dim_zero]
 
-theorem same_bare (hi : L.Independent) (h : L.shape.Same s) (hp : L.pair = 0) :
-    L.Same (bare s) :=
-  ⟨by rw [shape_bare]; exact h, by rw [hp,pair_bare], by rw [size_bare, ← hi.dim, h.dim]⟩
-
 theorem independent_add_bare (hi : L.Independent) (ha : L.shape.Apart s) :
     (L + bare s).Independent :=
   hi.add (independent_bare _) (by rw [shape_bare]; exact ha)

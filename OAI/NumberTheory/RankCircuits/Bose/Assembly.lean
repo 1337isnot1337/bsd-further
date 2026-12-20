@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Digit
@@ -91,10 +92,5 @@ theorem Air.width_limit {ι : Type*} (A : Air ι E K S)
     (s : Finset E) (hs : s.Nonempty) :
     Tendsto (fun i => A.width i (s.image (A.site i))) A.u (𝓝 (gwidth s)) :=
   A.width_of_doubling (doubling S K) s hs
-
-/-- Width formula on any Euclidean slice of an OAI.NumberTheory.ExtendedRiemannHypothesis wire price. -/
-theorem width_formula (σ : E → S) (h : ∀ x y, P.d (σ x) (σ y) = dist x y)
-    (s : Finset E) (hs : s.Nonempty) : W (s.image σ) = gwidth s :=
-  tendsto_nhds_unique tendsto_const_nhds ((Air.const P σ h).width_limit s hs)
 
 end OAI.NumberTheory.RankCircuits.Bose

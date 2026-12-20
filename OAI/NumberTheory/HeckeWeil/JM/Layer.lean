@@ -101,12 +101,6 @@ theorem joinBill (x : Obj X) (p : X) (t : ℝ) :
     rw [inf_eq_right.mpr (le.trans le_sup_left), inf_eq_right.mpr le]
     simp
 
-theorem pair_at_cut (p : X) (t : ℝ) :
-    value (cut p t) p - t * len (cut p t) = call 0 p t := by
-  have h := meetBill ⊤ p t
-  rw [top_inf_eq, value_top, ← value_anchor ⊤, value_top] at h
-  rw [call, shift_origin, gap_eq_sup, h]
-
 theorem cap_formula (x : Obj X) (p : X) {a b : ℝ} (hab : a ≤ b) :
     value x (clip p a b) = a * len x + ∫ t in a..b, upper x p t := by
   rw [← value_anchor, ← sub_eq_iff_eq_add', value_integral, value_integral,

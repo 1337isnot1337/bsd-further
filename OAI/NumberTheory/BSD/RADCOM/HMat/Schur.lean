@@ -83,14 +83,6 @@ theorem le_schur_iff (h : A.PosDef) (D : HMat κ) :
     sub_zero, sub_zero, block_nonneg_iff h]
   rw [schur, schur, sub_right_comm]
 
-theorem schur_mono (h : A.PosDef) {A' : HMat ι} {B' : QMat ι κ} {C' : HMat κ}
-    (hle : A.block B C ≤ A'.block B' C') :
-    A.schur B C ≤ A'.schur B' C' := by
-  have ha := ul_mono hle
-  rw [ul_block, ul_block] at ha
-  rw [le_schur_iff (h.of_le ha)]
-  exact ((le_schur_iff h _).mp le_rfl).trans hle
-
 theorem schur_le (h : A.PosDef) : A.schur B C ≤ C :=
   sub_le_self _ (pull_nonneg h.inv.nonneg _)
 

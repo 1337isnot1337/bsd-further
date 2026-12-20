@@ -211,12 +211,5 @@ lemma ρ_wall (v) (j) (t) :
   rw [ρ, A_wall, hx.pd.detP_restr_sub, ← mul_assoc]
   rfl
 
-lemma wall'_iff (hv : v.EntriesIn qRat) (hne : v ≠ 0) (hc : v.Cols p.axes)
-    (j) (ht : 0 ≤ t) (hr : RatReal t) :
-    p.Live E (x + TI.wall' v j t) ↔ t < p.span x v := by
-  rw [← hx.span_iff hc hne, ← p.A_wall' x v j t]
-  exact ⟨pd, fun h => ⟨hx.index.add (TI.legal_wall' hv hne hc j ht hr), h,
-    by rw [w_wall']; exact hx.pos⟩⟩
-
 end Live
 end OAI.NumberTheory.BSD.RADCOM.C04.FA.Triple

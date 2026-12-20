@@ -134,10 +134,6 @@ theorem sum_totalDefect_le (s : Finset ι) :
     (fun h => sum_defect_le s v (fun _ => h) (fun _ _ _ _ n => c n)
       (fun _ _ => h.prop) t b)
 
-theorem summable_totalDefect : Summable (fun i => (v i).totalDefect f) :=
-  summable_of_sum_le (fun i => (v i).totalDefect_nonneg t b)
-    (sum_totalDefect_le v c t b)
-
 end
 
 section

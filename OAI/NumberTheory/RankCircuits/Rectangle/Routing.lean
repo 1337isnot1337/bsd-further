@@ -94,33 +94,6 @@ theorem vy₂_one {x} (hx : z.Width x) : z.vy₂ p x x 1 = Hom.id _ := by
   rw [z.vy₂_view hp hx.diag, Hom.id_apply, Obj.view_eq,z.track_one,act_id,sub_self]
   exact Zone.zero_mem _
 
-theorem vy₂_mul {x y w A B} (h : z.Pass y w A) (j : z.Pass x y B) :
-    z.vy₂ p x w (A*B) = (z.vy₂ p y w A).comp (z.vy₂ p x y B) := by
-  ext a; induction a using Obj.El.ind
-  rw [z.vy₂_view hp (h.mul j), Hom.comp_apply, z.vy₂_view hp j, z.vy₂_view hp h, Obj.view_eq,
-    z.track_mul h.ok j.ok, act_comp,sub_self]
-  exact Zone.zero_mem _
-
-theorem vy₂_add {x y A B} (h : z.Pass x y A) (j : z.Pass x y B) :
-    z.vy₂ p x y (A+B) = z.vy₂ p x y A + z.vy₂ p x y B := by
-  ext a; induction a using Obj.El.ind
-  rw [z.vy₂_view hp (h.add j), Hom.add_apply, z.vy₂_view hp h, z.vy₂_view hp j, Obj.add_view,
-    Obj.view_eq,z.track_add h.ok j.ok, act_add_map,sub_self]
-  exact Zone.zero_mem _
-
-theorem vy₂_neg {x y A} (h : z.Pass x y A) :
-    z.vy₂ p x y (-A) = -(z.vy₂ p x y A) := by
-  ext a; induction a using Obj.El.ind
-  rw [z.vy₂_view hp h.neg, Hom.neg_apply, z.vy₂_view hp h, Obj.neg_view,
-    Obj.view_eq, z.track_neg h.ok, act_neg_map,sub_self]
-  exact Zone.zero_mem _
-
-theorem vy₂_zero {x y} (h : z.Pass x y 0) :
-    z.vy₂ p x y 0 = 0 := by
-  ext a; induction a using Obj.El.ind
-  rw [z.vy₂_view hp h, Hom.zero_apply, Obj.view_eq_zero, z.track_zero, act_zero_map]
-  exact Zone.zero_mem _
-
 end
 
 variable (z : Plates true) [SectionPage z]

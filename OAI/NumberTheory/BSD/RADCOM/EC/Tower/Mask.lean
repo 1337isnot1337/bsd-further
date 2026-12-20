@@ -37,11 +37,6 @@ theorem add_colsOn_bool (d : κ → Bool) :
     A.colsOn (d ⁻¹' {false}) + A.colsOn (d ⁻¹' {true}) = A := by
   simpa only [Fintype.sum_bool, add_comm] using A.sum_colsOn d
 
-theorem colored_const_right_iff_rowsOn (c : ι → C) (a : C) :
-    A.Colored c (fun _ => a) ↔ A.rowsOn (c ⁻¹' {a}) = A := by
-  rw [rowsOn_eq_self]
-  exact ⟨fun h _ _ p => h.color p, fun h => ⟨fun _ _ p => h p, fun _ _ => trivial⟩⟩
-
 theorem colored_const_left_iff_colsOn (d : κ → C) (a : C) :
     A.Colored (fun _ => a) d ↔ A.colsOn (d ⁻¹' {a}) = A := by
   rw [colsOn_eq_self]
@@ -145,12 +140,6 @@ theorem onSet_le (h : A.Graded K c) (h0 : 0 ≤ A) (s : Set C) :
     A.onSet (c ⁻¹' s) ≤ A := by
   conv_rhs => rw [← h.onSet_add_onSet_compl s]
   exact le_add_of_nonneg_right (onSet_nonneg _ h0)
-
-theorem quad_eq_sum [Fintype C] (h : A.Graded K c) (x : QCol ι) :
-    A.quad x = ∑ a, A.quad (x.rowsOn (c ⁻¹' {a})) := by
-  conv_lhs => rw [← h.sum_onSet]
-  simp only [← quad_onSet]
-  simp only [quad, mat_sum, QMat.mul_sum, QMat.sum_mul, QMat.tr_sum]
 
 end Graded
 

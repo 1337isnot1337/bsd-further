@@ -48,10 +48,6 @@ theorem subset_adjoinSet : s ⊆ K.adjoinSet s := subset_adjoin K s
 @[simp] theorem adjoinSet_coe (L : IntermediateField F E) :
     K.adjoinSet (L : Set E) = K ⊔ L := by simp [adjoinSet_eq]
 
-theorem map_adjoinSet (f : E →ₐ[F] E') :
-    (K.adjoinSet s).map f = (K.map f).adjoinSet (f '' s) := by
-  rw [adjoinSet_eq, adjoinSet_eq, map_sup, adjoin_map]
-
 end
 
 theorem adjoinSet_le_iff : K.adjoinSet s ≤ L ↔ K ≤ L ∧ s ⊆ L := by
@@ -98,10 +94,6 @@ theorem isAlgebraic_ringHom_iff
 theorem ai_bot : AlgebraicIndependent (⊥ : IntermediateField F E) a ↔
     AlgebraicIndependent F a :=
   ai_ringHom_iff (RingHom.id E) (botEquiv F E).symm.toRingEquiv (fun _ => rfl)
-
-theorem ai_map_iff (f : E →ₐ[F] E') :
-    AlgebraicIndependent (K.map f) (f ∘ a) ↔ AlgebraicIndependent K a :=
-  ai_ringHom_iff f.toRingHom (K.equivMap f).toRingEquiv (fun _ => rfl)
 
 theorem _root_.AlgebraicIndependent.mono_base (h : AlgebraicIndependent L a) (hKL : K ≤ L) :
     AlgebraicIndependent K a :=
@@ -213,25 +205,11 @@ theorem ai_iSup {J : Type*} {a : J → E} :
   rw [(h i).eq_zero_of_aeval_eq_zero q
     ((MvPolynomial.eval₂_map f a (algebraMap _ E) q).symm.trans hp), map_zero]
 
-theorem mem_acl_iSup : x ∈ (iSup A).acl ↔ ∃ i, x ∈ (A i).acl := by
-  rw [← not_iff_not, not_exists]
-  simp only [mem_acl, ← Transcendental.eq_def, ← algebraicIndependent_iff_transcendental,
-    ai_iSup hA]
-
 end
 
 section
 
 variable {ι : Type*} {a : ι → E}
-
-theorem adjoinSet_finite (K : IntermediateField F E) (a : ι → E) :
-    K.adjoinSet (range a) = ⨆ t : Finset ι, K.adjoinSet (a '' t) := by
-  let f := fun t : Finset ι => K.adjoinSet (a '' t)
-  refine le_antisymm (adjoinSet_le_iff.mpr
-    ⟨(le_adjoinSet ..).trans (le_iSup f ∅), ?_⟩)
-    (iSup_le fun t => adjoinSet_mono le_rfl (image_subset_range ..))
-  rintro _ ⟨i, rfl⟩
-  exact le_iSup f {i} (subset_adjoinSet _ _ ⟨i, Finset.mem_singleton_self _, rfl⟩)
 
 end
 /-! ## Relative transcendence degree -/

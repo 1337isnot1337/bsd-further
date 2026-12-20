@@ -146,15 +146,6 @@ lemma fromCols_split (A : IMat f d) (B : IMat f e) :
   apply Matrix.ext
   rintro j (k|k) <;> simp [fromCols]
 
-lemma fromRows_inl_inr : (inl d e).fromRows (inr d e) = one (d.sum e) := by
-  classical
-  funext i
-  apply Matrix.ext
-  rintro (j|j) (k|k) <;>
-    simp only [inl, inr, fromRows, fromCols, Matrix.fromRows_apply_inl,
-      Matrix.fromRows_apply_inr, Matrix.fromCols_apply_inl, Matrix.fromCols_apply_inr] <;>
-    simp [one, Matrix.one_apply]
-
 end First.IMat
 
 namespace Tape.Dim

@@ -82,9 +82,6 @@ omit [Field K] in
 lemma gene_airRename (e : Hom L M) (g : D.Air Plane K L) (k : ℕ) :
     (D.airRename e g).gene k = D.rename e (g.gene k) := rfl
 
-lemma gene_airProd (g : D.Air Plane K L) (h : D.Air Plane K M) (k : ℕ) :
-    (D.airProd g h).gene k = D.prod (g.gene k) (h.gene k) := rfl
-
 lemma gene_airMark (a : ℝ) (g : D.Air Plane K L) (k : ℕ) :
     (D.airMark a g).gene k = D.mark a (g.gene k) := rfl
 

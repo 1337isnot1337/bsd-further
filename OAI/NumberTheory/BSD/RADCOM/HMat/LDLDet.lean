@@ -161,9 +161,5 @@ theorem vol_hcat_le [Finite κ] [Finite γ] (X : QMat ι κ) (Y : QMat ι γ) :
   rw [show (X.hcat Y).sq = X.sq.block (X.adj * Y) Y.sq by hmat]
   exact HMat.detP_block_le ..
 
-theorem vol_le_prod [Fintype κ] (X : QMat ι κ) :
-    X.vol ≤ ∏ i : κ, ‖X * unitCol i‖ ^ 2 := by
-  simpa only [vol, ← HMat.quad_unitCol, sq_quad] using HMat.det_le_prod_diagonal X.sq_nonneg
-
 end QMat
 end OAI.NumberTheory.BSD.RADCOM

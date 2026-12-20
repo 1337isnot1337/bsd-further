@@ -79,11 +79,6 @@ def box (W : ∀ i, Set (X i)) : Set G := {g | ∀ i, b.get i g ∈ W i}
 
 lemma mem_box {W : ∀ i, Set (X i)} {g : G} : g ∈ b.box W ↔ ∀ i, b.get i g ∈ W i := .rfl
 
-lemma closed_box {W : ∀ i, Set (X i)} (h : ∀ i, IsClosed (W i)) :
-    IsClosed (b.box W) := by
-  rw [box, Set.ofPred_forall]
-  exact isClosed_iInter fun i => (h i).preimage (b.continuous_get i)
-
 lemma compact_box {W : ∀ i, Set (X i)} (h : ∀ i, IsCompact (W i))
     (e : ∀ᶠ i in cofinite, ∀ x ∈ W i, x ∈ b.std i) : IsCompact (b.box W) := by
   have l (i) : CompactSpace (W i) := isCompact_iff_compactSpace.mp (h i)

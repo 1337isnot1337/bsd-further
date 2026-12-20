@@ -53,9 +53,6 @@ theorem cut_injT (u : U ≤ X.full) (v : V ≤ X.full) : F.cut U = F.cut V ↔ U
 theorem mono_arr_iffT (f : C.Arr) : (F.arr f).Mono ↔ f.Mono :=
   F.mono_arr_iff (F.dom_all _) (F.dom_all _)
 
-theorem epi_arr_iffT (f : C.Arr) : (F.arr f).Epi ↔ f.Epi :=
-  F.epi_arr_iff (F.dom_all _) (F.dom_all _)
-
 theorem iso_arr_iffT (f : C.Arr) : (F.arr f).Iso ↔ f.Iso :=
   F.iso_arr_iff (F.dom_all _) (F.dom_all _)
 

@@ -182,10 +182,6 @@ theorem cut_len : len (W.sectionCut L) = W.vol L.shape ∅ L.width := by
   change len (W.evalAt L) = _
   rw [vol, (g.eval_mono i).len_eq, (g.eval_on i).src]
 
-theorem vol_le_mass : W.vol L.shape ∅ L.width ≤ W.massAt L := by
-  rw [← g.cut_len i]
-  exact len_mono (g.cut_le i)
-
 end IsGrid
 
 namespace Barred

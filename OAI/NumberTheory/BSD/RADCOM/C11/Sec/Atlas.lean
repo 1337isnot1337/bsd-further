@@ -169,10 +169,6 @@ def reindex : Atlas I Λ where
   T i := (A₁.T (s i)).submatrix e.symm e.symm
   isMat i := (A₁.isMat (s i)).pull_rename_equiv e (by ext; simp)
 
-lemma reindex_T (i : Λ) :
-    ((A₁.reindex e s).T i).submatrix e e = A₁.T (s i) := by
-  ext; simp [reindex]
-
 lemma reindex_l (i : Λ) :
     ((A₁.reindex e s).l i).mat.submatrix e e = (A₁.l (s i)).mat :=
   by ext; simp [reindex, l]

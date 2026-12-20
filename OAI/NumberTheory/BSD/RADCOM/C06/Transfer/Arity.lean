@@ -165,10 +165,6 @@ theorem braid_inv : (a.braid b)⁻¹ = b.braid a := by exact FPerm.ext fun _ => 
 
 theorem braid_braid : b.braid a * a.braid b = 1 := by rw [← braid_inv a b, inv_mul_cancel]
 
-theorem braid_intertwine_left {σ : FPerm} (h : σ.On a.axes) :
-    a.braid b * σ = σ.push b.up * a.braid b :=
-  h.intertwine (fun _ => braid_left a b)
-
 theorem push_on {σ : FPerm} (h : σ.On b.axes) :
     (σ.push a.up).On (a+b).axes :=
   (h.push a.up).mono (a.axes_image_sub b)

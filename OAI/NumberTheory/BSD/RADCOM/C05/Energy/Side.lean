@@ -85,10 +85,6 @@ lemma side_empty [IsEmpty ι] : d.side f a = d.test a.1 := charges_empty ..
 lemma Same.side {d e : Deg L (Form v)} (h : d.Same e) :
     (d.side f a).Same (e.side f a) := (h.test _).charges ..
 
-lemma charges_test (m : ι → Form v) :
-    (d.charges f m).test X = d.side f (X, fun i => X.dot (m i)) :=
-  charges_map ..
-
 @[simp] lemma finReg_test (x : F L) : (d.test X).FinReg x ↔ d.FinReg x := .rfl
 
 @[simp] lemma finReg_side (x : F L) : (d.side f a).FinReg x ↔ d.FinReg x := .rfl

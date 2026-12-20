@@ -228,12 +228,6 @@ lemma isClosed_lower (hf : Continuous f) (hu : Continuous u) :
     IsClosed {x | (f x).Lower (u x)} := by
   simp only [lower_iff]; exact isClosed_eq (continuous_put₂ hf hu) continuous_const
 
-lemma isClosed_callLE (hf : Continuous f) (hg : Continuous g) :
-    IsClosed {x | (f x).CallLE (g x)} := by
-  simp only [CallLE, ofPred_forall]
-  exact isClosed_iInter fun t ↦ isClosed_le ((continuous_call t).comp hf)
-    ((continuous_call t).comp hg)
-
 lemma isClosed_putLE (hf : Continuous f) (hg : Continuous g) :
     IsClosed {x | (f x).PutLE (g x)} := by
   simp only [PutLE, ofPred_forall]
@@ -317,19 +311,6 @@ lemma moment_restrict_Ici (a : SLaw) (t : ℝ) :
   simp only [max_self, sub_self, mul_zero, add_zero, sub_zero] at this
   linarith
 
-lemma tendsto_restrict_Ici (h : Tendsto f l (𝓝 a)) {g : ι → ℝ} (hg : Tendsto g l (𝓝 t))
-    (ht : a.μ {t} = 0) :
-    Tendsto (fun i ↦ (f i).restrict (Ici (g i))) l (𝓝 (a.restrict (Ici t))) := by
-  have hm := tendsto_Ici h hg ht
-  apply tendsto_of_call
-  · simpa only [mass_restrict]
-  · simp only [moment_restrict_Ici]
-    exact (h.slCall₂ hg).add (hm.mul hg)
-  · intro s
-    simp only [call_restrict_Ici]
-    exact (h.slCall₂ (tendsto_const_nhds.max hg)).add
-      (hm.mul ((hg.sub_const s).max tendsto_const_nhds))
-
 lemma call_restrict_Ioi (a : SLaw) (t s : ℝ) :
     (a.restrict (Ioi t)).call s = a.call (max s t) + a.μ.real (Ioi t) * max (t - s) 0 := by
   rw [call, μ_restrict, ← integral_indicator measurableSet_Ioi,
@@ -345,32 +326,12 @@ lemma moment_restrict_Ioi (a : SLaw) (t : ℝ) :
   simp only [max_self, sub_self, mul_zero, add_zero, sub_zero] at this
   linarith
 
-lemma tendsto_restrict_Ioi (h : Tendsto f l (𝓝 a)) {g : ι → ℝ} (hg : Tendsto g l (𝓝 t))
-    (ht : a.μ {t} = 0) :
-    Tendsto (fun i ↦ (f i).restrict (Ioi (g i))) l (𝓝 (a.restrict (Ioi t))) := by
-  have hm := tendsto_Ioi h hg ht
-  apply tendsto_of_call
-  · simpa only [mass_restrict]
-  · simp only [moment_restrict_Ioi]
-    exact (h.slCall₂ hg).add (hm.mul hg)
-  · intro s
-    simp only [call_restrict_Ioi]
-    exact (h.slCall₂ (tendsto_const_nhds.max hg)).add
-      (hm.mul ((hg.sub_const s).max tendsto_const_nhds))
-
 lemma tendsto_add_cancel_left {g : ι → SLaw} (h : Tendsto f l (𝓝 a))
     (h' : Tendsto (fun i ↦ f i + g i) l (𝓝 (a + b))) : Tendsto g l (𝓝 b) := by
   rw [tendsto_iff]
   constructor
   · intro t; simpa using (h'.slCall t).sub (h.slCall t)
   · intro t; simpa using (h'.slPut t).sub (h.slPut t)
-
-lemma tendsto_restrict_compl {S : ι → Set ℝ} {s : Set ℝ}
-    (h : Tendsto f l (𝓝 a)) (hS : ∀ i, MeasurableSet (S i)) (hs : MeasurableSet s)
-    (h' : Tendsto (fun i ↦ (f i).restrict (S i)) l (𝓝 (a.restrict s))) :
-    Tendsto (fun i ↦ (f i).restrict (S i)ᶜ) l (𝓝 (a.restrict sᶜ)) :=
-  tendsto_add_cancel_left h' (by
-    simpa only [restrict_add_compl _ (hS _), restrict_add_compl _ hs])
 
 lemma call_error (a : SLaw) (s t) :
     |a.call s - a.mass * max (t - s) 0| ≤ a.dev t := by

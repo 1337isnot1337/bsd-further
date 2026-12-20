@@ -60,10 +60,6 @@ section
 variable (p : Nat.Primes) {h : ℝ}
 local notation "v" => W.place p
 
-lemma redMult_congr (hf : b.Fits Q d) (hm : Adm d m) (he : m =ᶠ[divFilter] n) :
-    M.redMult v h b Q d m = M.redMult v h b Q d n := by
-  rw [redMult, redMult, M.mult_congr hf hm he]
-
 lemma redMult_add (hh : 0 ≤ h) (hf : b.Fits Q d) (hm : Adm d m) (hn : Adm d n) :
     M.redMult v h b Q d (m+n) = M.redMult v h b Q d m + M.redMult v h b Q d n := by
   rw [redMult, M.mult_add hf hm hn]
@@ -82,12 +78,6 @@ lemma redMult_one (hh : 0 ≤ h) (hq : b.OK Q) :
     M.redMult v h b Q 0 1 = ((v).red h (M.obj b Q)).id := by
   rw [redMult, M.mult_one hq, sub_zero]
   exact ((v).specializes_id hh (M.bundle hq)).shadow
-
-lemma redMult_zero (hh : 0 ≤ h) (hf : b.Fits Q d) :
-    M.redMult v h b Q d 0 =
-      ((v).red h (M.obj b (Q-d))).zero ((v).red h (M.obj b Q)) := by
-  rw [redMult, M.mult_zero hf]
-  exact ((v).specializes_zero hh (M.bundle hf.sub) (M.bundle hf.ok)).shadow
 
 lemma redMult_tensor (hh : 0 ≤ h) (ha : b.Apart c) (hd : b.Fits Q d) (he : c.Fits R e)
     (hm : Adm d m) (hn : Adm e n) :

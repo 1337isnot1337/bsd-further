@@ -258,10 +258,6 @@ end Ob
 
 namespace Arr
 
-theorem back_pair (f g : C.Arr) : (f.pair g).back = f.back.copair g.back := by
-  rw [pair, back_add, back_comp, back_comp, Ob.back_inl, Ob.back_inr,
-    copair, src_back, src_back]
-
 theorem back_copair (f g : C.Arr) : (f.copair g).back = f.back.pair g.back := by
   rw [copair, back_add, back_comp, back_comp, Ob.back_fst, Ob.back_snd,
     pair, tgt_back, tgt_back]

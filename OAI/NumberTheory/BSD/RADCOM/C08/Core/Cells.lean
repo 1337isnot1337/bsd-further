@@ -95,9 +95,6 @@ lemma dist_t_le (x y : Z G) : dist x.t y.t ≤ dist x y :=
 lemma t_le_add {d : ℝ} (h : dist x y ≤ d) : x.t ≤ y.t + d :=
   sub_le_iff_le_add'.mp <| (le_abs_self _).trans ((dist_t_le ..).trans h)
 
-lemma R_le_mul_exp {d : ℝ} (h : dist x y ≤ d) : x.R ≤ y.R * Real.exp d :=
-  (Real.exp_le_exp.mpr (t_le_add h)).trans_eq (Real.exp_add ..)
-
 /-- Smaller metric-scale variation gives uniform additive slack when
 working with frequency times thickness. -/
 lemma exists_R_mul_le (M : ℝ) {ε : ℝ} (hε : 0 < ε) :

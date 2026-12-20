@@ -92,9 +92,6 @@ theorem zcl_eq_zeroLocus (S : Set (ι → K)) :
     zcl S = zeroLocus K (vanishingIdeal K S) :=
   rfl
 
-theorem zcl_mono {S T : Set (ι → K)} (h : S ⊆ T) : zcl S ⊆ zcl T :=
-  fun _ hx p hp ↦ hx p fun _ hy ↦ hp _ (h hy)
-
 @[simp] theorem zcl_univ : zcl (Set.univ : Set (ι → K)) = Set.univ :=
   Set.univ_subset_iff.mp (subset_zcl _)
 
@@ -106,10 +103,6 @@ theorem isClosed_zcl [TopologicalSpace K] [IsTopologicalRing K] [T1Space K] (S :
   simp only [zcl, Set.ofPred_forall]
   exact isClosed_iInter fun p ↦ isClosed_iInter fun _ ↦
     isClosed_singleton.preimage (continuous_eval p)
-
-theorem closure_subset_zcl [TopologicalSpace K] [IsTopologicalRing K] [T1Space K]
-    (S : Set (ι → K)) : closure S ⊆ zcl S :=
-  closure_minimal (subset_zcl _) (isClosed_zcl _)
 
 theorem zcl_pi (s : ι → Set K) (hs : ∀ i, (s i).Infinite) :
     zcl (Set.univ.pi s) = Set.univ := by

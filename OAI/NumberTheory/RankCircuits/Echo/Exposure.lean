@@ -140,11 +140,6 @@ theorem panelBar_image (ha : r.depth z ≤ a) (U) :
   rw [Curve.Bundle.barRed, ←Hom.image_comp, u.panelBar_toBar]
   rfl
 
-theorem panelBar_push (ha : r.depth z ≤ a) (F) :
-    (u.panelBar_surj ha).push ((z.sec r.w).barDy r.p a F) = r.plate z F := by
-  ext1
-  rw [Hom.Surjective.cut_push, (z.sec r.w).cut_barDy _ _ u.has, u.cut_plate, u.panelBar_image]
-
 include u
 
 theorem plateCut_leak (U V) :

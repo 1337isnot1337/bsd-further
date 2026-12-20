@@ -106,9 +106,6 @@ theorem disjoint_colSpace_rowsOn {s t : Set ι} (A : QMat ι κ) (B : QMat ι γ
 
 end
 
-theorem rank_colsOn_le (A : QMat ι κ) (t : Set κ) : (A.colsOn t).rank ≤ A.rank :=
-  (colsOn_colLE ..).rank_le
-
 section Blocks
 
 variable {A : QMat ι κ} {s : Set ι} {t : Set κ}
@@ -156,10 +153,6 @@ theorem pinv_rowsOn (h : A.rowsOn s = A.colsOn t) :
     adj_ba := by rw [rowsOn_mul_rowsOn (blocks_pinv h), pinv_mul_self, adj_rowsOn, adj_rowProj,
       blocks_rowProj h]
   }
-
-theorem colProj_rowsOn (h : A.rowsOn s = A.colsOn t) :
-    (A.rowsOn s).colProj = A.colProj.rowsOn s := by
-  rw [colProj, colProj, pinv_rowsOn h, rowsOn_mul_rowsOn h]
 
 end Blocks
 

@@ -52,22 +52,6 @@ theorem mul_share_cone (hh : ∀ j ∈ t.s, 0 ≤ h j) (hi : i ∈ t.s) :
     (lt_of_not_ge fun le : d ≤ t.price.surplus x =>
       nd ⟨hd,le_min hdi (le.trans (le_max_left ..))⟩)
 
-/-- Change one cap, without needing other axes to lie in the simplex range. -/
-theorem share_cone_change (hi : i ∈ t.s)
-    (hh : ∀ j ∈ t.s, 0 ≤ h j)
-    (eq : ∀ j ∈ t.s, j ≠ i → h j = k j)
-    (h₁ : t.price.q x ≤ h i) (h₂ : t.price.q x ≤ k i) :
-    h i * (cone t).share h x = k i * (cone t).share k x := by
-  have hk : ∀ j ∈ t.s, 0 ≤ k j := by
-    intro j hj
-    by_cases e : j = i
-    · subst j; exact Price.q_nonneg.trans h₂
-    · exact (hh j hj).trans (eq j hj e).le
-  rw [mul_share_cone hh hi, mul_share_cone hk hi, min_eq_right h₁, min_eq_right h₂]
-  refine setIntegral_congr_fun measurableSet_Ioc fun d _ => ?_
-  exact share_cone_congr fun j hj =>
-    eq j (Finset.mem_of_mem_erase hj) (Finset.ne_of_mem_erase hj)
-
 private theorem le_surplus {P : Price} {d : ℝ} (hd : 0 < d) (hq : d ≤ P.q x) :
     d ≤ P.surplus x :=
   (le_max_iff.mp hq).resolve_right hd.not_ge

@@ -153,9 +153,6 @@ instance [WBTCone X] {D : Tits X} : WBTCone (Tra D) where
 
 instance [BTCone X] {D : Tits X} : BTCone (Tra D) where
 
-lemma axialSolar_proj [AxialCone X] (D : Tits X) : AxialSolar (proj D) :=
-  ⟨isSolar_proj D, proj_shift D⟩
-
 end Tra
 
 end OAI.NumberTheory.HeckeWeil.AR

@@ -109,13 +109,6 @@ lemma codeP_detect [Fintype I] {L : Line (mp I)} {B} (h : IsMat L B)
     rw [← hpt]
     exact congrFun hpath _
 
-lemma codeP_ext [Fintype I] {L : Line (mp I)} {B} (h : IsMat L B)
-    {u v} (hu : u ∈ codeP L) (hv : v ∈ codeP L) {S : I → Finset Γ}
-    (hS : ∀ i, B i i < (S i).card) (he : ∀ x, (∀ i, x i ∈ S i) → u x = v x) :
-    u = v :=
-  sub_eq_zero.mp (codeP_detect h ((codeP L).sub_mem hu hv) hS
-    (fun x hx => sub_eq_zero.mpr (he x hx)))
-
 lemma surf_detect {L : Line surf} {B} (h : IsMat L B)
     {u} (hu : u ∈ codeP L)
     {S T : Finset Γ} (hS : B 0 0 < S.card) (hT : B 1 1 < T.card)

@@ -46,21 +46,6 @@ theorem event_le_of_implies (he : e.Valid B p.s) (hf : f.Valid B p.s)
   h.le_event (Finset.Subset.refl _) hf (h.event_mem he).2 fun _ hr =>
     h.event_le_rect (Finset.Subset.refl _) he ⟨hr.1, himp _ hr.2⟩
 
-theorem event_le_of_frac (he : e.Valid B p.s) (hf : f.Valid B p.s)
-    (himp : ∀ᵐ x ∂(volume.restrict B.cell.half),
-      Event.frac (.inf e f) (sh.cap p) x = f.frac (sh.cap p) x) :
-    n.event B p e ≤ n.event B p f := by
-  have hg := he.inf hf
-  have eq : n.event B p f = n.event B p (.inf e f) := by
-    refine h.isRank.eq_of_le (h.event_mem hf) (h.event_mem hg) le_sup_right ?_
-    apply le_of_eq
-    suffices rank n.hi - rank (n.event B p (.inf e f)) = rank n.hi - rank (n.event B p f) from
-      sub_right_injective this
-    rw [h.paired.event_rank hf, h.paired.event_rank hg]
-    congr 1
-    exact integral_congr_ae himp
-  exact le_sup_left.trans eq.ge
-
 /-- Cone generated on a subbox is precisely the cone clipped by that box cut. -/
 theorem cone_subbox (ht : t.Valid B p.s) (hA : A ≤ B) :
     n.cone A p t = n.cone B p t ⊔ n.box A := by
@@ -94,16 +79,5 @@ theorem event_subbox (he : e.Valid B p.s) (hA : A ≤ B) (he' : e.Valid A p.s) :
     obtain ⟨he,hf⟩ := Event.valid_inf.mp he
     obtain ⟨he',hf'⟩ := Event.valid_inf.mp he'
     rw [event_inf, event_inf, ih he he', jh hf hf', sup_sup_sup_comm, sup_idem]
-
-theorem rank_event_sup_box (he : e.Valid B p.s) (hA : A ≤ B) :
-    rank n.hi - rank (n.event B p e ⊔ n.box A) =
-      m * A.cell.integral (e.frac (sh.cap p)) := by
-  have := h.paired.event_rank (he.inf (Event.valid_box.mpr hA))
-  rw [event_inf, event_box] at this
-  rw [this]
-  congr 1
-  have hs : A.cell.half ⊆ B.cell.half := Cell.half_mono (Box.le_cell.mpr hA)
-  simp_rw [Cell.integral, Event.frac_inf_box]
-  rw [setIntegral_indicator Cell.measurableSet_half, inter_eq_self_of_subset_right hs]
 
 end OAI.NumberTheory.BSD.RADCOM.Cones.Net.Law

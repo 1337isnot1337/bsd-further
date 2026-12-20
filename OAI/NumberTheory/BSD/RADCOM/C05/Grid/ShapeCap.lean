@@ -308,10 +308,6 @@ theorem cap_pos (h : s.IsFace F) (ha : s.Valid rw A) :
 
 theorem cap_self_pos (h : s.IsFace F) : 0 < s.cap F s.I := h.isCost.capacity_self_pos
 
-theorem cap_pos_refines (h : s.IsFace F) (g : s.IsFace G) (r : G.Refines F)
-    (hp : 0 < s.cap F A) : 0 < s.cap G A :=
-  h.isCost.capacity_pos_mono_cost g.isCost (h.refines_rowLE g r) hp
-
 theorem continuous_cap (h : s.IsFace F) : Continuous (s.cap F) :=
   h.isCost.continuous_capacity
 

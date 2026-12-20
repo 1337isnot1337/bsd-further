@@ -95,16 +95,6 @@ theorem winSpec_mul_winSpec (p : l ≤ u) (y : v.Dom B Y)
   unfold winSpec
   rw [shiftCut_mul_shiftCut, e, add_sub_add_right_eq_sub, x.spec_mul (sub_nonneg.mpr p) y]
 
-theorem winSpec_mul_full (p : l ≤ u) (b : W.Bundle B) :
-    v.winSpec l u (A * B) (X * (W.η.ob B).full) = v.winSpec l u A X * B.full := by
-  unfold winSpec
-  rw [x.spec_mul_full (sub_nonneg.mpr p) b, shiftCut_mul]
-
-theorem winSpec_full_mul (p : l ≤ u) (b : W.Bundle B) :
-    v.winSpec l u (B * A) ((W.η.ob B).full * X) = B.full * v.winSpec l u A X := by
-  unfold winSpec
-  rw [x.spec_full_mul (sub_nonneg.mpr p) b, mul_shiftCut]
-
 theorem gap_winSpec_le (p : l ≤ u) (y : v.Dom A Y) :
     W.charge.gap (v.winSpec l u A X) (v.winSpec l u A Y) ≤
       v.weight * (u-l) * gap X Y := by
@@ -154,10 +144,6 @@ theorem shortExact_win (l u) :
 
 @[wt] theorem mono_win_inc (l u) : (v.winArr l u (W.inc A X)).Mono :=
   (x.shortExact_win v l u).mono
-
-theorem im_win_inc (p : l ≤ u) :
-    (v.winArr l u (W.inc A X)).im = v.winSpec l u A X := by
-  rw [Place.winArr, ← v.shiftCut_im, x.im_red_inc v (sub_nonneg.mpr p), Place.winSpec]
 
 end Reg
 end OAI.NumberTheory.BSD.RADCOM.Coh

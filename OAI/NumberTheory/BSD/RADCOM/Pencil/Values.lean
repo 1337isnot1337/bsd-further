@@ -152,11 +152,6 @@ theorem Lex.all_of_cofinal (hf : F.Lex) (hp : KClosed P)
 
 variable [C.Reg]
 
-theorem RawLex.fill_all (hf : F.RawLex) (hp : KClosed P)
-    (h : F.All P) (hne : F.dom.Nonempty) : F.fill.All P :=
-  hf.fill_lex.all_of_cofinal hp hf.subset_all (hf.cofinal hne)
-    (fun _ hu => by rw [hf.fill_eqOn.obj hu]; exact h hu)
-
 theorem RawLex.all_of_cofinal (hf : F.RawLex) (hp : KClosed P)
     (hd : D ⊆ F.dom) (hc : Cofinal F.supp D)
     (h : ∀ u ∈ D, P (F.obj u)) : F.All P := by

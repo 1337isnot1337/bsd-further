@@ -436,12 +436,6 @@ lemma affT_pathT [Fintype J] (a : I → Γ) (A : Matrix I J ℤ)
     affT a A (pathT b w x) = pathT (affT a A b) (A.mulVec w) x :=
   funext fun i => rowT_pathT (a i) (A i) b w x
 
-lemma rowT_affT [Fintype I] [Fintype J] (b : Γ) (v : I → ℤ)
-    (a : I → Γ) (A : Matrix I J ℤ) (x : J → Γ) :
-    rowT b v (affT a A x) = rowT (rowT b v a) (A.vecMul v) x := by
-  apply torpt_injective
-  rw [← row_torspt, ← aff_torspt, ← comp_apply, aff_row, row_torspt]
-
 lemma zsmul_pathT (n : ℤ) (a : I → Γ) (w : I → ℤ) (x : Γ) :
     n • pathT a w x = pathT (n • a) w (n • x) := by
   funext i; simp [pathT, smul_add, smul_comm n]

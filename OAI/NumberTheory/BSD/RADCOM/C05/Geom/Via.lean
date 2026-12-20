@@ -152,11 +152,6 @@ theorem grade : Grade c h.cutMap where
   mono := fun _ B e => h.mono_f e B.2
   len_eq A := h.len_f A.2
 
-theorem marginal_map (x : U.Flag) :
-    displ 0 (F x) = ENNReal.ofReal c • displ 0 x := by
-  rw [h.function_eq]
-  apply h.grade.marginal_pushF
-
 theorem len_map (x : U.Flag) : len (F x) = c * len x := by
   rw [h.function_eq]
   apply h.grade.len_pushF

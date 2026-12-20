@@ -69,15 +69,6 @@ lemma disp_heat_inr (x : G A) (f : Value A C) (y : G (B ×ₑ C)) (t : ℝ) :
   (drift_zero x t).disp (drift_heat y t) _
     (Eventually.of_forall (fun _ => (emit_origin f).inr _))
 
-/-- Triangular test: quotient depends only on quotient; can heat both. -/
-lemma disp_heat_both (x : G (A ×ₑ B)) (f : Value A C) (g : Value (A ×ₑ B) D)
-    (y : G (C ×ₑ D)) (t : ℝ) :
-    disp (heat x t) ((f ∘ₑ Value.fst A B).pair g) (heat y t) ≤
-      disp x ((f ∘ₑ Value.fst A B).pair g) y :=
-  (drift_heat x t).disp (drift_heat y t) _
-    ((eventually_ge_atTop 0).mono fun d hd =>
-      (emit_reading_fst f d).pair (emit_reading_cold g hd))
-
 lemma Emit.heat_left {x : G (A ×ₑ B)} {f : Value (A ×ₑ B) C} {y : G C}
     (h : Emit x f y) (t : ℝ) :
     Emit (heat x t) f y :=

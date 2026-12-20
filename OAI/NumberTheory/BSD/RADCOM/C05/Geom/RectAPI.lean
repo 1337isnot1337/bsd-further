@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Rect
@@ -130,11 +131,6 @@ theorem rectF_zero : rectF r 0 0 = 0 := by
 theorem dil_rectF (t : ℝ) (x : F L) (y : F M) :
     dil t (rectF r x y) = rectF r (dil t x) (dil t y) := by
   rw [rectF, dil_cadd, rectF, h.embed_left.toPush.pushF_dil, h.embed_right.toPush.pushF_dil]
-
-theorem chord_rectF (x x' : F L) (y y' : F M) (t : unitInterval) :
-    chord (rectF r x y) (rectF r x' y') t =
-      rectF r (chord x x' t) (chord y y' t) := by
-  rw [chord_eq_cadd, chord_eq_cadd, chord_eq_cadd, h.dil_rectF, h.dil_rectF, h.rectF_cadd]
 
 theorem size_rectF_sq (x : F L) (y : F M) :
     size (rectF r x y) ^ 2 =

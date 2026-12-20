@@ -210,15 +210,6 @@ theorem arr_ten (d : ∀ i ∈ s, F.Dom (f i).src) (e : ∀ i ∈ s, F.Dom (f i)
 section
 variable [C.Rectangle] [D.Rectangle] [F.PP] [F.Rect] {U : ι → C.Cut}
 
-theorem cut_list_ten_of (d : ∀ i ∈ l, F.Dom (X i)) (h : ∀ i ∈ l, U i ≤ (X i).full) :
-    F.cut (l.ten U) = l.ten (fun i => F.cut (U i)) := by
-  induction l with
-  | nil => exact F.cut_one
-  | cons i l ih =>
-    rw [List.forall_mem_cons] at d h
-    rw [List.ten_cons, List.ten_cons,
-      F.cut_mul_of d.1 (F.dom_list_ten d.2) h.1 (list_ten_le_full h.2), ih d.2 h.2]
-
 theorem cut_list_ten [F.Total] (l : List ι) (U : ι → C.Cut) :
     F.cut (l.ten U) = l.ten (fun i => F.cut (U i)) := by
   induction l with

@@ -57,10 +57,6 @@ lemma jib_add (q e f) : z.jib (p := p) q (e+f) = z.jib q e * z.jib q f := by
 lemma jib_p (e) : z.jib (p := p) p e = z.ballast e := by
   standardize; funext; exact mast_p ..
 
-lemma jib_zero (q) : z.jib (p := p) q 0 = 1 := by
-  apply mul_right_cancel (b := z.jib q 0)
-  rw [← jib_add,one_mul,add_zero]
-
 open Classical
 
 lemma nib_one : z.nib (p := p) 1 = 1 := by

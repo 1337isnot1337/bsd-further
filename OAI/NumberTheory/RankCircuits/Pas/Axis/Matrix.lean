@@ -49,12 +49,6 @@ lemma vary_map {T : Type*} [Zero T] (f : R → T) (hf : f 0 = 0) :
     x.vary (fun s => (M s).map f) = (x.vary M).map f := by
   ext; simp [vary, apply_ite f, hf]
 
-lemma vary_subport (y : Port A B) (N : S → Matrix B B R) :
-    (x.sub y).vary N = x.vary (fun s => y.infM (N s)) := by
-  classical
-  ext s t
-  simp [vary, infM, sub_fiber, sub_get, ite_and]
-
 lemma vary_diagonal [DecidableEq A] [DecidableEq S] (D : S → A → R) :
     x.vary (fun s => diagonal (D s)) = diagonal (fun s => D s (x.get s)) := by
   ext s t

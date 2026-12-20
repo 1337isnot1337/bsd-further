@@ -61,15 +61,4 @@ theorem ht_roof :
     rw [pi_num (by legal), (z.gauge v).ht_isWeight.pi (fun _ : Chorus => (z.box v).num)]
     rw [Scale.sum_const,h,mul_zero]
 
-theorem dim_home :
-    (z.home v r).dim = (z.chassis v r).unit * v.level.res (z.showing v).width := by
-  have h : (z.box v).dim = v.level.res (z.showing v).width :=
-    (z.showing v).dim_booth (z.fuel v).toMill
-  cases r
-  · change (z.box v).dim = 1 * _
-    rw [one_mul,h]
-  · change (z.tower v).dim = v.level.res (ScaleSeq.Ej 12) * _
-    rw [HX.Obj.dim_pi (fun _ : Chorus => z.box v), Scale.sum_const, h]
-    simp [Chorus,ScaleSeq.EjN_cast]
-
 end OAI.NumberTheory.EllipticRank.Casting.Playhouse

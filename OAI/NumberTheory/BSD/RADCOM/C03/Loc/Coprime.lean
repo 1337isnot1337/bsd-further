@@ -88,24 +88,4 @@ theorem coprime_of_disjoint (d : ∀ A, v.Local A → w.Local A → A = 0) : v.C
   have wz := ((w.killed_quot_iff q u).mpr le_sup_right).isLocal
   exact (quot_eq_zero u).mp (d _ vz wz)
 
-private theorem sup_full_any (p : 0 < h) (u : U ≤ (1 : W.C.Ob).full)
-    (e : v.power h 1 ⊔ U = (1 : W.C.Ob).full) (q : 0 ≤ k) :
-    v.power k 1 ⊔ U = (1 : W.C.Ob).full := by
-  have en (n : ℕ) : v.power (n * h) 1 ⊔ U = (1 : W.C.Ob).full := by
-    induction n with
-    | zero => rw [Nat.cast_zero, zero_mul, power_zero, sup_of_le_left u]
-    | succ n ih =>
-      apply le_antisymm (sup_le (v.power_le ..) u)
-      rw [Nat.cast_succ, add_mul, one_mul, v.power_add (by positivity) p.le]
-      refine ih.symm.trans_le ?_
-      refine sup_le ?_ le_sup_right
-      calc
-        v.power (n * h) 1 = v.power (n * h) 1 * (v.power h 1 ⊔ U) := by rw [e, full_one, mul_one]
-        _ ≤ _ := by
-          rw [mul_sup_cut]
-          exact sup_le_sup le_rfl (v.power_one_mul_le ..)
-  obtain ⟨n, hn⟩ := exists_nat_gt (k/h)
-  exact le_antisymm (sup_le (v.power_le ..) u)
-    ((en n).symm.trans_le (sup_le_sup (v.power_anti q ((div_lt_iff₀ p).mp hn).le _) le_rfl))
-
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

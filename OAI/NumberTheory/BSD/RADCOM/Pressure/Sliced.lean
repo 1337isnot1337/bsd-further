@@ -315,12 +315,6 @@ lemma pull_lo (t : ℝ) :
   obtain ⟨l,u⟩ := (h'.lo_reg t).2
   exact h.valid.pull_push l u
 
-lemma hi_push_le (b : C.Cut) (t : ℝ) :
-    (E.restrict (· ≤ b)).hi t =
-      s.push ((D.restrict (· ∈ Icc s.lo (s.pull b))).hi t) :=
-  (h.cover_le b t).hi (hd.restrict_Icc ⟨_,h.lo,le_rfl,s.lo_le_pull _⟩)
-    (fun _ _ _ _ hxy => s.push_mono hxy)
-
 lemma lo_push_le (b : C.Cut) (t : ℝ) :
     (E.restrict (· ≤ b)).lo t =
       s.push ((D.restrict (· ∈ Icc s.lo (s.pull b))).lo t) :=
@@ -335,13 +329,6 @@ lemma pull_lo_le (b : C.Cut) (t : ℝ) :
     hd.restrict_Icc ⟨_,h.lo,le_rfl,s.lo_le_pull _⟩
   obtain ⟨l,u⟩ := (h'.lo_reg t).2
   exact h.valid.pull_push l (u.trans (s.pull_le_hi _))
-
-lemma hi_push_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b)
-    (t : ℝ) :
-    (E.restrict (· ∈ Icc a b)).hi t =
-      s.push ((D.restrict (· ∈ Icc (s.pull a) (s.pull b))).hi t) :=
-  (h.cover_Icc (h.le ha) b t).hi (hd.restrict_Icc ⟨_,h.pull ha,le_rfl,s.pull_mono hab⟩)
-    (fun _ _ _ _ hxy => s.push_mono hxy)
 
 lemma lo_push_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b)
     (t : ℝ) :

@@ -116,11 +116,6 @@ lemma IsMahler.interp_mul (hf : IsMahler m f) (x : ℤ) :
     ∑ j : Fin m, (cardPoly j x : R) * f j = f x := by
   simpa only [zsmul_eq_mul] using hf.interp x
 
-lemma IsMahler.interp_vec (hf : IsMahler m f) (z : ι → ℤ) :
-    icast R (interpM m z) *ᵥ (fun j => f j) = fun i => f (z i) := by
-  funext i
-  exact hf.interp_mul _
-
 lemma IsMahler.interp_int {f : ℤ → ℤ} (hf : IsMahler m f) (x : ℤ) :
     ∑ j : Fin m, cardPoly j x * f j = f x := by
   simpa using hf.interp_mul x

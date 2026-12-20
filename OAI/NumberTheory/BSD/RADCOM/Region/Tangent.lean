@@ -277,11 +277,6 @@ theorem tproj_change (hi : I.mat.rowSpace = J.mat.rowSpace)
     I.tproj C = J.tproj D := by
   rw [tproj, tproj, QMat.rowSpace_eq_iff_proj.mp hi, QMat.rowSpace_eq_iff_proj.mp hc]
 
-theorem tcompress_change (hi : I.mat.rowSpace = J.mat.rowSpace)
-    (hc : C.mat.rowSpace = D.mat.rowSpace) (W : HMat ι) :
-    I.tcompress C W = J.tcompress D W := by
-  rw [tcompress, tcompress, tproj_change hi hc]
-
 /-! ## Coefficient control -/
 
 section

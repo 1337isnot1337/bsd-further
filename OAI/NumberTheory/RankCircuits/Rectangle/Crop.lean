@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: station refactoring. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.BarExact
@@ -71,17 +72,6 @@ theorem crop_add (f g : X ⟶ₕ Y) :
 
 theorem crop_zero : (0 : X ⟶ₕ Y).crop a b = 0 := by
   simpa using crop_add a b (0 : X ⟶ₕ Y) 0
-
-theorem crop_neg (f : X ⟶ₕ Y) : (-f).crop a b = -(f.crop a b) := by
-  rw [eq_neg_iff_add_eq_zero, ← crop_add, neg_add_cancel, crop_zero]
-
-theorem crop_id (X : C.Obj) : (Hom.id X).crop a b = Hom.id _ := by
-  apply crop_ext
-  intro x
-  rw [id_apply, crop_proj]
-  apply congrArg
-  apply (X.rollIm a).inc_injective
-  simp [onCrop]
 
 theorem Injective.quo_prefix {B m n} {f : X ⟶ₕ Y} (hf : f.Injective)
     (hx : X.Free B m) (hy : Y.Free B n) :

@@ -247,9 +247,6 @@ theorem gap_pre_post :
 theorem gap_pre : W.formGap (W.pre A X) (W.pre B X) ≤ W.formGap A B :=
   le_trans (le_add_of_nonneg_right (h.post x).gap_nonneg) (h.gap_pre_post x)
 
-theorem gap_post : W.formGap (W.post A X) (W.post B X) ≤ W.formGap A B :=
-  le_trans (le_add_of_nonneg_left (h.pre x).gap_nonneg) (h.gap_pre_post x)
-
 end Comm
 end OAI.NumberTheory.BSD.RADCOM.Coh
 
@@ -262,13 +259,6 @@ variable {W V : Coh} [W.Strict] [V.Strict] (F : W.Map V)
 theorem formDist (h : W.Comm A B) :
     V.formDist (F.c.ob A) (F.c.ob B) = W.formDist A B := by
   rw [Coh.formDist, Coh.formDist, F.formGap h, F.formGap h.symm]
-
-theorem ob_codomain (h : W.Rational A B f) :
-    F.c.ob (W.codomain A B f) = V.codomain (F.c.ob A) (F.c.ob B) (F.g.arr f) := by
-  have k := F.rational h
-  have b := (k.integral_codomain_iff (F.below h.below_codomain)).mp
-    (F.integral h.integral_codomain)
-  exact Eq.symm (b.eq_of_d (by rw [F.d,k.d_codomain,F.pole h,F.d,h.d_codomain]))
 
 @[wt] theorem fullCut (h : W.FullCut A U) : V.FullCut (F.c.ob A) (F.c.cut U) :=
   ⟨F.bundle h.bundle, F.c.cut_le_fullT h.le, by rw [F.eta_cut,h.eta,F.g.cut_fullT,F.eta_ob]⟩

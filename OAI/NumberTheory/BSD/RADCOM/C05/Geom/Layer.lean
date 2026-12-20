@@ -108,12 +108,6 @@ theorem push_layerCut_restrict (hl : a ≤ l) (he : h ≤ b) :
   top := layerCut_of_hi _ _ he
   gap_le u v := by rw [gap_Icc u v]; exact (push_layerCut l h).gap_le _ _
 
-theorem push_restrict_layerFlag (hl : a ≤ l) (he : h ≤ b) (x : F L) :
-    pushF (fun u : Set.Icc a b => layerCut l h u) (layerFlag a b x) = layerFlag l h x := by
-  refine cut_ext fun t => ?_
-  rw [(push_layerCut_restrict hl he).cut_pushF, cut_layerFlag, cut_layerFlag]
-  exact layerCut_layerCut hl he _
-
 end
 
 section
@@ -134,14 +128,6 @@ def layerIso : RIso (Set.Icc l h) (Set.Icc (l : L) h) where
 theorem coe_layerIso (u) : (layerIso l h u : L) = u.val.val := rfl
 
 theorem coe_layerIso_symm (u) : ((layerIso l h).symm u).val.val = u.val := rfl
-
-theorem push_layerIso_layerFlag (x : F (Set.Icc a b)) :
-    pushF (layerIso l h) (layerFlag l h x) =
-      pushF (fun u : Set.Icc a b => layerCut (l : L) h u) x := by
-  refine cut_ext fun t => ?_
-  rw [(layerIso l h).toPush.cut_pushF, cut_layerFlag,
-      (push_layerCut_restrict l.2.1 h.2.2).cut_pushF]
-  rfl
 
 end
 
@@ -275,9 +261,6 @@ theorem len_get_gradeF (x : F L) (i) :
       pair x (indic (c.hi i)) - pair x (indic (c.lo i)) := by
   rw [get_gradeF, len_layerFlag]
 
-theorem simple_gradeF {x : F L} (h : Simple x) : Simple (c.gradeF x) :=
-  h.pushF c.push_grade
-
 namespace Refine
 
 variable {c} {d e : FChain L} (r : Refine c d)
@@ -317,9 +300,6 @@ theorem push_tr : Push 1 r.tr := r.grade_tr.toPush
 theorem tr_grade (U : L) : r.tr (c.grade U) = d.grade U :=
   WProd.ext fun i => layerCut_layerCut (r.lo_le i) (r.le_hi i) U
 
-theorem tr_refl (U : c.Gr) : (refl c).tr U = U :=
-  WProd.ext fun i => layerCut_self _ _ (U i)
-
 theorem tr_trans (s : Refine d e) (U : c.Gr) : (r.trans s).tr U = s.tr (r.tr U) :=
   WProd.ext fun i =>
     (layerCut_layerCut (s.lo_le i) (s.le_hi i) (U (r.parent (s.parent i)))).symm
@@ -345,18 +325,6 @@ theorem trF_center (s : c.ι → ℝ) : r.trF (c.center s) = d.center (s ∘ r.p
   rw [get_trF]
   simp only [center, WProd.central, WProd.get_join, (r.push_child i).pushF_anchor,
              Function.comp_apply]
-
-theorem sum_len_get_trF (x : F c.Gr) (j) :
-    ∑ i with r.parent i = j, len (WProd.get (r.trF x) i) = len (WProd.get x j) := by
-  simp_rw [len_eq_cut]
-  rw [← integral_finsetSum _ (fun i _ => integrable_tail (WProd.get (r.trF x) i))]
-  congr 1
-  funext t
-  simp only [tailLen, WProd.cut_get, cut_trF, Finset.sum_sub_distrib]
-  rw [sum_len_tr]
-  split
-  · exact congrArg (_ - ·) (r.sum_mass j)
-  · rw [Finset.sum_const_zero]
 
 end Refine
 end FChain

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Batch
@@ -144,14 +145,6 @@ variable [Finite α] [Nonempty α]
 
 @[simp] lemma boxes_record {B : Type} (p : S.Site) (f : α → B) :
     boxes P σ M n t (record p f) = {repeatBy (Fin n) (stamp P p f)} := by simp [boxes]
-
-lemma boxes_finite (x : Config S K α) :
-    (boxes P σ M n t x).Finite := by
-  induction x using Config.induction_on
-  case add h g => rw [map_add]; exact h.add g
-  case zero => rw [map_zero]; exact Set.finite_singleton _
-  case mask => rw [boxes_sensor]; exact Set.finite_range _
-  case record => rw [boxes_record]; exact Set.finite_singleton _
 
 lemma base_mem_boxes (x : Config S K α) :
     repeatBy (Fin n) (notes P x) ∈ boxes P σ M n t x := by

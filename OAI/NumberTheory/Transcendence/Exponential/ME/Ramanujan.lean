@@ -240,9 +240,4 @@ theorem diff_E2 (z : ℍ) : D E2 z = (E2 z ^ 2 - E₄ z) / 12 := by
   change D E2 z - 12⁻¹ * (E2 z * E2 z) = _ at h
   linear_combination h
 
-lemma hasDerivAt_normalized {f : ℍ → ℂ} (hf : MDiff f) (z : ℍ) :
-    HasDerivAt (f ∘ ofComplex) (ω * D f z) z := by
-  rw [normalizedDerivOfComplex, mul_inv_cancel_left₀ two_pi_I_ne_zero]
-  exact (mdifferentiableAt_iff.mp (hf z)).hasDerivAt
-
 end OAI.NumberTheory.Transcendence.Exponential.ME.Modular

@@ -122,17 +122,6 @@ section
 omit [C.RightExact]
 variable [C.Linear KB] [C.Compatible KB] [C.Biexact]
 
-lemma Product.crossCut_flat (p : H.Product F G)
-    (hh : H.Lex) (hf : F.Ex) (hg : G.Ex) (lf : F.Linear) (lg : G.Linear)
-    (hx : F.FlatCut X) (hy : G.FlatCut Y) :
-    H.FlatBoxCut F.dom G.dom (H.crossCut F G X Y)
-      (fun u v => (F.obj u).cross (G.obj v) (X u) (Y v)) := by
-  have r : (F.quot X).Ready (G.quot Y) :=
-    .of_biexact p.disjoint (hx.quot hf).toLex (hy.quot hg).toLex
-      (lf.quot hx.toStable) (lg.quot hy.toStable)
-  exact (p.crossCut_quot r.product hf.toDomain hg.toDomain (p.ex hh hf hg)
-    (r.ex (hx.quot hf) (hy.quot hg)) hx.toStable hy.toStable).toFlatBoxCut
-
 end
 
 lemma Product.cylR_quot_iso

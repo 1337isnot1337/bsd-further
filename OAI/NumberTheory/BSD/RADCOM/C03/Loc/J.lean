@@ -130,11 +130,6 @@ theorem J_gap_le (b : v.Lat A B) (c : v.Lat A C) :
   rw [mul_sub, x.J_gap b, x.J_gap c]
   linarith only [((x.hi_panel b.le).comm_left b.hi).gap_triangle (b.hi.comm_left c.hi)]
 
-theorem J_mono (b : v.Lat A B) (c : v.Lat A C) (h : W.Below B C) :
-    v.J A B X ≤ v.J A C X := by
-  have k := x.J_gap_le b c
-  rwa [h.formGap, ← mul_zero v.weight, mul_le_mul_iff_right₀ v.pos, sub_nonpos] at k
-
 theorem J_sub_le (y : v.Dom A Y) (b : v.Bound l u A B) :
     v.J A B X - v.J A B Y ≤ u * gap X Y - l * gap Y X := by
   apply (mul_le_mul_iff_right₀ v.pos).mp

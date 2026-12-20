@@ -49,11 +49,6 @@ lemma sale_stub (r : ℝ) {g : Gen K R} (hg : g.Full) (J : ℝ) :
     funext fun _ => zero_add _]
   rfl
 
-lemma ask_seat (r : ℝ) {g : Gen K R} (hg : g.Full) (J : ℝ) :
-    (seat r g).ask P J = P.hubReal r g J := by
-  change (sale P (stub r g J)).toReal = _
-  rw [sale_stub P r hg, EReal.toReal_coe]
-
 omit [Price.ScoreRules] [Nonempty R] in
 lemma hub_limit [Law.VolRules] (r : ℝ) {g : Gen K R} (hg : g.Full) :
     Tendsto (fun J => P.hubReal r g J - J * Real.log (Nat.card R))

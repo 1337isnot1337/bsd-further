@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid
@@ -40,19 +41,6 @@ lemma grid_mono (h : n ∣ m) : grid n ≤ grid m := by
 lemma exists_grid (x : Γ) : ∃ n : ℕ, 0 < n ∧ x ∈ grid n := by
   obtain ⟨n,h,hx⟩ := aux.mem_tors_grid.mp x.property
   exact ⟨n,h,mem_grid.mpr (Subtype.ext (aux.mem_grid.mp hx))⟩
-
-lemma exists_grid_finset (s : Finset Γ) : ∃ n : ℕ, 0 < n ∧ ∀ x ∈ s, x ∈ grid n := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact ⟨1,one_pos,by simp⟩
-  | @insert a s _ ih =>
-    obtain ⟨n,hn,H⟩ := ih
-    obtain ⟨m,hm,ha⟩ := exists_grid a
-    refine ⟨n*m,mul_pos hn hm,?_⟩
-    intro x hx
-    rcases Finset.mem_insert.mp hx with rfl|hx
-    · exact grid_mono (dvd_mul_left m n) ha
-    · exact grid_mono (dvd_mul_right n m) (H _ hx)
 
 def gridEquiv (n : ℕ) [NeZero n] : grid n ≃+ aux.grid n where
   toFun x := ⟨x.val.val, aux.mem_grid.mpr (congrArg Subtype.val (mem_grid.mp x.property))⟩

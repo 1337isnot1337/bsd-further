@@ -51,12 +51,6 @@ theorem pole_inv (i : f.Iso) :
   rw [pole, pole, h.deg_graph_inv i]
   ring
 
-theorem d_domain_inv (i : f.Iso) :
-    W.d (W.domain B A f.inv) = W.d (W.domain A B f) := by
-  have e := h.pole_inv i
-  rw [(h.inv i).pole_eq, h.pole_eq] at e
-  linarith
-
 theorem reg_map (x : W.Reg A X) : W.Reg B (f.map X) :=
   h.integral.reg_map (h.below.reg_iff.mpr x)
 

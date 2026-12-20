@@ -152,11 +152,5 @@ theorem ofPi_mul (s) (f : α → R) : ofPi φ s * φ f = φ (s.indicator f) := b
   funext a
   by_cases h : a ∈ s <;> simp [h]
 
-theorem mul_ofPi (s) (f : α → R) : φ f * ofPi φ s = φ (s.indicator f) := by
-  rw [ofPi_event, ← map_mul]
-  congr 1
-  funext a
-  by_cases h : a ∈ s <;> simp [h]
-
 end Selector
 end OAI.NumberTheory.BSD.RADCOM

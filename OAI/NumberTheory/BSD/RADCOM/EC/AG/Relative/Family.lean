@@ -63,13 +63,6 @@ variable {q : FiberPt Y R} {p : FiberPt Y S} {r : FiberPt Y U}
 def mapTo (f : R →+* S) (h : q.map f = p) : M q →ₛₗ[f] M p :=
   h ▸ M.map q f
 
-lemma mapTo_comp (f : R →+* S) (g : S →+* U)
-    (hf : q.map f = p) (hg : p.map g = r)
-    (e : q.map (g.comp f) = r) (x : M q) :
-    M.mapTo (g.comp f) e x = M.mapTo g hg (M.mapTo f hf x) := by
-  subst p; subst r
-  exact M.map_comp q f g x
-
 /-- Reindex. -/
 def pull (a : X ⟶ Y) : LinFam X where
   obj q := M (q.post a)

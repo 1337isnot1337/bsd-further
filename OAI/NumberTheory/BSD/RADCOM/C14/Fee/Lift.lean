@@ -219,12 +219,6 @@ theorem liftPrice_map (u : U ≤ (v.bred T A).full)
 open MeasureTheory
 variable [W.Metric] {x : W.G.Back.NFlag}
 
-theorem integrable_liftPrice (hx : x.host = W.H A) (xs : x.Simple) :
-    Integrable (fun t => v.liftPrice T A (v.bar T A (x.cut t))) :=
-  xs.integrable hx (fun U => v.liftPrice T A (v.bar T A U))
-    (r.liftPrice_free r.register.neutral.free_bot)
-    (r.liftPrice_free r.register.neutral.free_full)
-
 end Rate
 end Place
 end OAI.NumberTheory.BSD.RADCOM.Coh

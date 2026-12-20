@@ -98,18 +98,6 @@ variable {f g h : Heat}
 
 lemma unfoldFee_def (f z) : F.unfoldFee f z = energy f (F.map z) := rfl
 
-lemma unfoldTap_def (g z) : F.unfoldTap g z = energy (rear g) (F.map z) := rfl
-
-lemma unfoldFee_ray (f) (hr : 0 ≤ r) (x) :
-    F.unfoldFee f (ray r x) = r * f (-Real.log r, F.angle x) := by
-  rw [unfoldFee_def, F.map_ray hr]
-  rcases hr.eq_or_lt with rfl | hr'
-  · simp
-  simp [energy, polar, hr'.ne']
-
-lemma unfoldFee_mono (hle : ∀ x ∈ region, f x ≤ g x) : F.unfoldFee f ≤ F.unfoldFee g :=
-  fun z => energy_le hle (F.mem z)
-
 @[simp] lemma unfoldFee_add (f g) :
     F.unfoldFee (f + g) = F.unfoldFee f + F.unfoldFee g := by ext; exact mul_add ..
 

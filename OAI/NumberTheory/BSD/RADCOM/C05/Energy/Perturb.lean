@@ -26,20 +26,6 @@ open scoped unitInterval Topology ENNReal
 
 variable {L : Type*} [RankLat L] {d e : Deg L ℝ}
 
-lemma EFin.compare_opt (h : d.EFin) (k : e.EFin)
-    (hr : ∀ ⦃x⦄, d.FinReg x → e.FinReg x)
-    {g : F L → ℝ} (hg : Continuous g)
-    (hle : ∀ x, d.FinReg x → d.fd x + g x ≤ e.fd x) :
-    d.s + g d.opt + dist e.opt d.opt ^ 2 / 2 ≤ e.s := by
-  obtain ⟨x,hx,ht⟩ := h.exists_seq
-  have hm := h.tendsto_opt (.of_forall fun n => h.adm (hx n)) ht
-  refine le_of_tendsto ((ht.add ((hg.tendsto _).comp hm)).add
-    (((tendsto_const_nhds.dist hm).pow 2).div_const 2)) (.of_forall fun n => ?_)
-  have hh := k.gap (k.adm (hr (hx n)))
-  change d.obj (x n) + g (x n) + _ ≤ _
-  rw [obj] at hh ⊢
-  linarith only [hh, hle _ (hx n)]
-
 lemma EFin.dist_opt_le_of_slope (h : d.EFin) (k : e.EFin)
     (hr : ∀ x, d.FinReg x ↔ e.FinReg x)
     {C : ℝ} (hC : 0 ≤ C)
@@ -143,12 +129,6 @@ lemma dist_opt_charges_le (f g : ι → F L) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i
       ring)) (four_point (dil (a i) (f i)) (dil (b i) (g i)) x y)
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib] at hs
   linarith only [hs]
-
-lemma dist_opt_charge_le (x y : F L) {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) :
-    dist (d.charge x r).opt (d.charge y t).opt ≤ dist (dil r x) (dil t y) := by
-  simp only [charge_eq_charges]
-  simpa using (h.dist_opt_charges_le (fun _ : Unit => x) (fun _ => y)
-    (fun _ => hr) (fun _ => ht))
 
 lemma sigma_charges_le (f : ι → F L) (ha : ∀ i, 0 ≤ a i) :
     (d.charges f a).sigma ≤ d.sigma + ∑ i, a i * size (f i) := by

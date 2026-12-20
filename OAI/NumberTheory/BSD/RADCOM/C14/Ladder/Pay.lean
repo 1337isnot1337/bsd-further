@@ -218,31 +218,6 @@ theorem Stepped.pay_le (hf : Stepped f) (hg : Stepped g)
     (h : ∀ t, f t ≤ g t) : pay f ≤ pay g :=
   OAI.NumberTheory.BSD.RADCOM.C14.pay_le (fun _ _ => hf.ii) (fun _ _ => hg.ii) h₁ h₂ h
 
-theorem Stepped.pay_pos (hf : Stepped f)
-    (h₁ : ∀ᶠ t in atBot, f t = 0) (h₂ : ∀ᶠ t in atTop, f t = 0)
-    (h : ∀ t, 0 ≤ f t) (hb : 0 < f b) : 0 < pay f := by
-  obtain ⟨x,hx,h'⟩ := mem_nhdsLE_iff_exists_Ioc_subset.mp (hf.left b)
-  change x < b at hx
-  let g (y t : ℝ) := if t ≤ y then f b else 0
-  have hg y : Stepped (g y) := (Stepped.const _).cases_le (Stepped.const _) y
-  have hp : 0 < pay (fun t => g b t - g x t) := by
-    unfold g
-    rw [pay_sub, pay_le_ite, pay_le_ite, ← sub_mul]
-    exact mul_pos (sub_pos.mpr hx) hb
-  refine hp.trans_le (((hg b).sub (hg x)).pay_le hf ?_ ?_ ?_)
-  · filter_upwards [h₁,eventually_le_atBot x] with _ e h
-    simp only [g, ite_eq_left h, ite_eq_left (h.trans hx.le), sub_self, e]
-  · filter_upwards [h₂,eventually_gt_atTop b] with _ e h
-    simp only [g, ite_eq_right h.not_ge, ite_eq_right (hx.trans h).not_ge, sub_self, e]
-  · intro t
-    unfold g
-    rcases le_or_gt t x with htx | htx
-    · rw [ite_eq_left htx, ite_eq_left (htx.trans hx.le), sub_self]; exact h _
-    rw [ite_eq_right htx.not_ge, sub_zero]
-    split
-    · exact (show f t = f b from h' ⟨htx, ‹_›⟩).ge
-    · exact h _
-
 theorem Stepped.pay_shift (hf : Stepped f)
     (h₁ : ∀ᶠ t in atBot, f t = c) (h₂ : ∀ᶠ t in atTop, f t = d) (r : ℝ) :
     pay (fun t => f (t-r)) = pay f + r*(c-d) := by

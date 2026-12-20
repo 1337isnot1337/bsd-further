@@ -88,10 +88,6 @@ lemma homOn_map (hD : D ⊆ F.dom ∩ (F.shift d).dom) (hs : s ∈ T.H d) :
     hf.map_square (hD hu).1 (hD hu).2.2 (hD hv).1 (hD hv).2.2
       (by simpa using hs) hr (by abel)
 
-lemma homOn_col (hD : D ⊆ F.dom ∩ (F.shift d).dom) (hs : s ∈ T.H d) (ht : t ∈ T.H d) :
-    F.HomOn ((F.shift d).plus (F.shift d)) (fun u => F.col u d s t) D :=
-  (hf.homOn_map hD hs).pair (hf.homOn_map hD ht)
-
 lemma homOn_row (hD : D ⊆ F.dom ∩ (F.shift d).dom) (hs : s ∈ T.H d) (ht : t ∈ T.H d) :
     (F.plus F).HomOn (F.shift d) (fun u => F.rowMap u (u+d) s t) D := by
   have h := hf.homOn_map hD ht

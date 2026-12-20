@@ -99,17 +99,6 @@ theorem colsMap_scatter (X : C.Ob) (a : C.Arr) :
     W.colsMap X κ a ⊚ W.scatter f = X.scatter f ⊚ W.colsMap X ι a :=
   W.diag_scatter f X (fun _ => a)
 
-theorem mono_sel (hf : Function.Surjective f) : (W.sel f).Mono := by
-  choose g hg using hf
-  apply mono_of_left_inv (g := W.sel g)
-  exact (W.sel_comp_sel g f).trans (by rw [show f ∘ g = _root_.id from funext hg, sel_id]; rfl)
-
-theorem epi_scatter (hf : Function.Surjective f) : (W.scatter f).Epi := by
-  choose g hg using hf
-  apply epi_of_right_inv (g := W.scatter g)
-  exact (W.scatter_comp_scatter g f).trans
-    (by rw [show f ∘ g = _root_.id from funext hg, scatter_id]; rfl)
-
 theorem sel_inc (hf : Function.Injective f) (i : ι) :
     W.sel f ⊚ (W.colsStack κ).inc (f i) = (W.colsStack ι).inc i := by
   refine (W.colsStack ι).pr_ext (X := W)
@@ -124,12 +113,6 @@ theorem sel_scatter (hf : Function.Injective f) :
   refine (W.colsStack ι).inc_ext ((W.sel_on f).comp (W.scatter_on f)) ⟨rfl,rfl⟩ (fun i => ?_)
   rw [comp_assoc, scatter_inc, sel_inc W f hf, id_comp]
   exact (W.colsStack ι).tgt_inc i
-
-theorem epi_sel (hf : Function.Injective f) : (W.sel f).Epi :=
-  epi_of_right_inv (W.sel_scatter f hf)
-
-theorem mono_scatter (hf : Function.Injective f) : (W.scatter f).Mono :=
-  mono_of_left_inv (W.sel_scatter f hf)
 
 theorem pr_scatter (hf : Function.Injective f) (i : ι) :
     (W.colsStack κ).pr (f i) ⊚ W.scatter f = (W.colsStack ι).pr i := by
@@ -180,12 +163,6 @@ theorem colsRes_colsPad (h : S ⊆ T) :
     W.colsRes h ⊚ W.colsPad h = (W.cols S).id :=
   W.sel_scatter _ (Set.inclusion_injective _)
 
-theorem epi_colsRes (h : S ⊆ T) : (W.colsRes h).Epi :=
-  epi_of_right_inv (W.colsRes_colsPad h)
-
-theorem mono_colsPad (h : S ⊆ T) : (W.colsPad h).Mono :=
-  mono_of_left_inv (W.colsRes_colsPad h)
-
 theorem pr_colsPad_of_mem (h : S ⊆ T) (i : T) (hi : i.val ∈ S) :
     (W.colsStack T).pr i ⊚ W.colsPad h = (W.colsStack S).pr ⟨i,hi⟩ :=
   W.pr_scatter (Set.inclusion (show (S : Set α) ⊆ T from h))
@@ -212,24 +189,6 @@ theorem mem_ker_colsRes (h : S ⊆ T) (x : C.El) :
   rw [mem_ker_sel]
   exact and_congr_right fun _ =>
     ⟨fun hh i hi => hh ⟨i,hi⟩, fun hh i => hh _ i.property⟩
-
-theorem mem_im_colsPad (h : S ⊆ T) (x : C.El) :
-    x ∈ (W.colsPad h).im ↔
-      x ∈ (W.cols T).full ∧ ∀ i : T, i.val ∉ S → (W.colsStack T).pr i x = 0 := by
-  rw [mem_im]
-  constructor
-  · rintro ⟨y, _, rfl⟩
-    exact ⟨(W.colsPad_on h).apply_mem _,
-      fun i hi => congr_apply (W.pr_colsPad_of_not_mem h i hi) _⟩
-  · rintro ⟨hx, hx'⟩
-    refine ⟨W.colsRes h x, (W.colsRes_on h).apply_mem _, ?_⟩
-    refine (W.colsStack T).el_ext ((W.colsPad_on h).apply_mem _) hx (fun i => ?_)
-    rw [← comp_apply]
-    by_cases hi : i.val ∈ S
-    · rw [W.pr_colsPad_of_mem h i hi, pr_sel_apply]
-      rfl
-    · rw [W.pr_colsPad_of_not_mem h i hi, hx' i hi]
-      rfl
 
 theorem inf_comap_colsRes_box (h : S ⊆ T) {U V : C.Cut} (huv : U ≤ V)
     [DecidableEq α] :

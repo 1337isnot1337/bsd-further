@@ -188,12 +188,6 @@ theorem rowLE_of_le (ha : 0 ≤ A) (h : A ≤ B) : A.mat.RowLE B.mat := by
 theorem rank_mono (ha : 0 ≤ A) (h : A ≤ B) : A.mat.rank ≤ B.mat.rank :=
   (rowLE_of_le ha h).rank_le
 
-theorem rowLE_of_between {C : HMat ι} (ha : A.mat.RowLE X) (hb : B.mat.RowLE X)
-    (h₁ : A ≤ C) (h₂ : C ≤ B) : C.mat.RowLE X := by
-  have h := rowLE_of_le (sub_nonneg.mpr h₁) (sub_le_sub h₂ (le_refl A))
-  rw [mat_sub, mat_sub] at h
-  simpa using (h.trans (hb.sub ha)).add ha
-
 theorem rowLE_of_le_smul (ha : 0 ≤ A) {c : ℝ} (h : A ≤ c • B) : A.mat.RowLE B.mat :=
   (rowLE_of_le ha h).trans ((RowLE.refl _).smul c)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.MapDefs
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Post
@@ -52,12 +53,6 @@ lemma mk' (hx : l.src = X)
 lemma map (h : l.MapsLabel L M) {f : α → β} (hf : Measurable f) :
     l.MapsLabel (L.map f) (M.map f) :=
   mk' h.src fun s hs ↦ by rw [L.proj_map hf hs, M.proj_map hf hs, h.proj]
-
-lemma same_left [F.Faithful] (h : l.MapsLabel L M) (h' : l.MapsLabel L' M) : L.Same L' := by
-  obtain rfl := h.src
-  obtain rfl := h'.src
-  exact ⟨rfl, fun s ↦ (l.arr_inj l (L.on_proj s) (L'.on_proj s)).mp <|
-    (h.proj s).trans (h'.proj s).symm⟩
 
 lemma intertwines (h : l.MapsLabel L M) (h' : l'.MapsLabel L' M')
     {f} (hf : L.Intertwines L' f) : M.Intertwines M' (l.arr l' f) := by

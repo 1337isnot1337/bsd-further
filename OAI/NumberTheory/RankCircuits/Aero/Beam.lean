@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Case
@@ -46,10 +47,6 @@ def diagonal (w : X → K) (i j : X) : K := if i = j then w i else 0
 
 def Fare [Finite X] (p q : S) (w : X → K) (c : ℝ) : Prop :=
   P.q.val (pair p q) (fun a => diagonal w a.1 a.2) ≤ c
-
-lemma fare_one [Finite X] [Nonempty X] (p q : S) :
-    Fare P p q (fun _ : X => 1) (P.q.dist p q * mass X) :=
-  (P.q.val_wire p q X).le
 
 lemma fare_soft [Fintype X] (p q : S) {w : X → K} {c : ℝ}
     (h : soft (P.q.dist p q) (fun i => scaleBot P.k (logBot (P.v (w i)))) ≤ c) :

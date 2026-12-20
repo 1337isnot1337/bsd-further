@@ -50,10 +50,6 @@ theorem shift_tag (A : W.C.Ob) (r) :
     v.shift t (A.tag r) = (v.shift t A).tag r :=
   (v.shiftMap t).ob_tagT A r
 
-theorem shiftArr_enter (A : W.C.Ob) (r) :
-    v.shiftArr t (A.enter r) = (v.shift t A).enter r :=
-  (v.shiftMap t).arr_enterT A r
-
 theorem redArr_enter (h) (A : W.C.Ob) (r) :
     v.redArr h (A.enter r) = (v.red h A).enter r := by
   rcases lt_or_ge h 0 with n|p
@@ -72,9 +68,5 @@ theorem redArr_enter (h) (A : W.C.Ob) (r) :
     refine ⟨s, ?_⟩
     rw [comp_assoc, eq, ← comp_assoc (v.redArr h _),
       v.redArr_reduce h (enter_on ..), comp_assoc]
-
-theorem red_tag (h) (A : W.C.Ob) (r) :
-    v.red h (A.tag r) = (v.red h A).tag r := by
-  simpa using congrArg Arr.tgt (v.redArr_enter h A r)
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

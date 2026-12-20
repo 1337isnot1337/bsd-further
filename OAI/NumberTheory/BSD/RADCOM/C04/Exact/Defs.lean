@@ -89,15 +89,4 @@ theorem d_vertex (i : SlotV) (X Y : (W.R P).Ob) :
   rw [← W.rho_rf, ← W.rho_rf (X := X)]
   exact RRegular.sd (W.isRF X) (W.isRF Y) i
 
-theorem balanced_slice {X : (W.R P).Ob} {U} (hu : U ≤ X.full) :
-    W.Balanced (W.rf X) ((W.rack P).slice U) := by
-  have hs := (W.rack P).isCut hu
-  have hsub := (W.rack P).sub_property hu
-  have hquot := (W.rack P).quot_property hu
-  exact
-    { toIsCut := hs
-      saturated := fun i => ⟨hs.le i, hquot.bundle i⟩
-      neutral := hsub.tape.neutral
-      rank := ⟨_, hsub.rank⟩ }
-
 end OAI.NumberTheory.BSD.RADCOM.Coh

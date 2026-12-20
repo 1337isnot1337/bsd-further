@@ -110,15 +110,6 @@ theorem Along.shift_eq (h : p.Along v) : Poly.shift v p = (1 + d v) • p := by
   ext x
   rw [shift_apply, h.eval_add, add_smul, one_smul, add_apply]
 
-theorem along_of_line
-    (h : ∀ x, ∃ a b, line x v p = C a + X * C b) : p.Along v := by
-  rw [Along, pow_two, mul_smul]
-  ext x
-  obtain ⟨a, b, hx⟩ := h x
-  rw [← coeff_one_line, ← derivative_line, hx, map_add, derivative_C, derivative_mul,
-    derivative_X, derivative_C, zero_apply]
-  simp
-
 theorem d_eq_zero_iff :
     d v • p = 0 ↔ ∀ x, p (x + v) = p x := by
   refine ⟨eval_add_of_d_zero, fun h => ?_⟩

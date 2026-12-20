@@ -137,11 +137,6 @@ theorem unit_box (hx : X.Fits g) : ∃ a : G.R, X.unitPt.box a ∧ g.Mod a := by
   · obtain ⟨a,-,h⟩ := X.unitPt.exists_box
     exact ⟨a,h,by rtrop⟩
 
-theorem trail_tail (hx : X.Fits g) (hy : Y.Fits g) :
-    Trail g (fun t => X.tail Y t ^ 2) (X.owe Y) := by
-  obtain ⟨_,h,m⟩ := raw_box hx; obtain ⟨_,k,n⟩ := raw_box hy
-  exact tail h k m n
-
 theorem trails_d (hx : X.Fits g) (hy : Y.Fits g) :
     Trails g (X.d Y ^ 2) (fun t => X.owe Y t + Y.owe X t) := by
   obtain ⟨_,h,m⟩ := raw_box hx; obtain ⟨_,k,n⟩ := raw_box hy

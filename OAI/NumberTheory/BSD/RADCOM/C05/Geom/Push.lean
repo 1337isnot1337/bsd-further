@@ -58,9 +58,6 @@ lemma d1_pushF_le (x y : F L) : d1 (pushF f x) (pushF f y) ≤ c * d1 x y :=
 lemma dist_pushF_sq_le (x y : F L) : dist (pushF f x) (pushF f y) ^ 2 ≤ c * dist x y ^ 2 :=
   p.dist_push_sq_le (X := F L) (Y := F M) x y
 
-lemma size_pushF_sq_le (x : F L) : size (pushF f x) ^ 2 ≤ c * size x ^ 2 :=
-  p.size_push_sq_le (X := F L) (Y := F M) x
-
 lemma lipschitz_pushF : LipschitzWith (Real.sqrt c).toNNReal (pushF f) :=
   p.lipschitz_push (X := F L) (Y := F M)
 
@@ -96,11 +93,6 @@ lemma size_pushF_sq (x : F L) : size (pushF f x) ^ 2 = c * size x ^ 2 :=
 lemma le_pair_pushF (x y : F L) :
     c * pair x y ≤ pair (pushF f x) (pushF f y) :=
   p.le_pair_push (X := F L) (Y := F M) x y
-
-lemma displ_pushF_of_dist {x y : F L}
-    (h : dist (pushF f x) (pushF f y) ^ 2 = c * dist x y ^ 2) :
-    displ (pushF f x) (pushF f y) = ENNReal.ofReal c • displ x y :=
-  p.displ_push_of_dist (X := F L) (Y := F M) h
 
 end Grade
 
@@ -154,9 +146,6 @@ lemma isometry_pushF : Isometry (pushF e) :=
 
 lemma symm_pushF_pushF (x : F L) : pushF e.symm (pushF e x) = x :=
   e.symm_push_push (X := F L) (Y := F M) x
-
-lemma pushF_symm_pushF (y : F M) : pushF e (pushF e.symm y) = y :=
-  e.push_symm_push (X := F L) (Y := F M) y
 
 end RIso
 

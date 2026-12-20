@@ -244,26 +244,7 @@ theorem intertwines_pr_cols (i) :
 
 variable {κ : Type*} [Finite κ] {ι}
 
-theorem intertwines_opMat {M : Matrix κ ι X.End}
-    (h : ∀ j i, P.Commutes (M j i)) :
-    (P.cols ι).Intertwines (P.cols κ) (X.opMat M) :=
-  (X.colsStack ι).intertwines_mat (X.colsStack κ) (P := fun _ => P) (Q := fun _ => P)
-    (fun j i => (P.commutes_iff_intertwines _).mp (h j i))
-
-theorem intertwines_opRow {r : ι → X.End} (h : ∀ i, P.Commutes (r i)) :
-    (P.cols ι).Intertwines P (X.opRow r) :=
-  (X.colsStack ι).intertwines_desc (P := fun _ => P)
-    (fun i => (P.commutes_iff_intertwines _).mp (h i))
-
-theorem intertwines_opCol {r : ι → X.End} (h : ∀ i, P.Commutes (r i)) :
-    P.Intertwines (P.cols ι) (X.opCol r) :=
-  (X.colsStack ι).intertwines_lift (P := fun _ => P)
-    (fun i => (P.commutes_iff_intertwines _).mp (h i))
-
 variable {K : Type*} [Field K] [C.Linear K]
-
-theorem commutes_sca (c : K) : P.Commutes (algebraMap K _ c) :=
-  fun e => (Algebra.commutes c (P e)).symm
 
 variable {P} (ι)
 

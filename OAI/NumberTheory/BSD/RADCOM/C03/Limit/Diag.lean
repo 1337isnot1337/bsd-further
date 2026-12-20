@@ -130,9 +130,6 @@ def precomp (H : Z'.Strong Z) : L.Diag (fun i => (F i).comp H) where
     rw [← H.eta_ob]
     exact (D.blink (H.bundle h)).pass
 
-theorem precomp_link (H : Z'.Strong Z) (X) :
-    (D.precomp H).link X = D.link (H.g.ob X) := rfl
-
 end Diag
 
 namespace Const

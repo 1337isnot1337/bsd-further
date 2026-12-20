@@ -144,9 +144,5 @@ lemma over_axis (i : ι) : (E.axis KB c i).Over F :=
 lemma over_axes (f : κ → ι) : (E.axes KB c f).Over F :=
   Hom.Over.of_proj fun j => E.over_axis c (f j)
 
-lemma twist_axisLine (i : ι) :
-    Line.twist σ (E.axisLine KB c i) = E.axisLine KB c i := by
-  rw [axisLine, Line.twist_pull, twist_axis, twist_theta]
-
 end Curve
 end OAI.NumberTheory.BSD.RADCOM

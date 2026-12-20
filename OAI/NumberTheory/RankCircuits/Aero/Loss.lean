@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Trim
@@ -38,26 +39,6 @@ lemma loss_unit : loss b M 0 s =
   · simp [hs]
   rw [loss,burden,add_zero,mul_div_mul_left _ _ hs]
 
-
-lemma loss_contact :
-    Tendsto (loss b M r) (𝓝 0) (𝓝 0) := by
-  by_cases hr : r = 0
-  · simp only [hr,show loss b M 0 = _ from funext (fun _ => loss_unit b)]
-    simpa using (continuous_id'.tendsto (0:ℝ) |>.const_mul 2).mul_const
-      (Real.log ((M*b.a+b.b)/(b.a+b.b)))
-  let c := b.a+b.b
-  have hc : c ≠ 0 := (add_pos b.pos b.pos').ne'
-  have f : Tendsto (burden b M r) (𝓝 0) (𝓝 r) := by
-    simpa [burden] using (show Continuous (burden b M r) by unfold burden; fun_prop).tendsto 0
-  have h := (((continuous_id'.tendsto (0:ℝ)).mul ((f.log hr).sub_const (Real.log c))).sub
-    (Real.continuous_mul_log.tendsto 0)).const_mul 2
-  rw [zero_mul,zero_mul,sub_self,mul_zero] at h
-  refine h.congr' ?_
-  filter_upwards [f.eventually_ne hr] with x hx
-  by_cases he : x = 0
-  · simp [he]
-  rw [loss, Real.log_div hx (mul_ne_zero he hc), Real.log_mul he hc]
-  unfold c; ring
 
 lemma loss_id (h : 0 ≤ M) (hr : 0 ≤ r) (hs : 0 ≤ s) :
     2*s * Real.log (reach b) - 2*s * Real.log (2*s / burden b M r s)

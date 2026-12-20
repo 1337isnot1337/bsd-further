@@ -133,11 +133,6 @@ theorem mem_boxDom_iff :
   · rintro ⟨hu,hv,eq⟩
     exact ⟨_,hu,_,hv,eq⟩
 
-theorem add_mem_boxDom (hu : u.On S) (hv : v.On U) :
-    u+v ∈ boxDom D E ↔ u ∈ D ∧ v ∈ E := by
-  rw [mem_boxDom_iff hd he hs, onSet_add_left hu hv hs, onSet_add_right hu hv hs]
-  simp
-
 theorem uncurryBox_add {α : Sort*} (a : HMat ℕ → HMat ℕ → α) (hu : u ∈ D) (hv : v ∈ E) :
     uncurryBox D E a (u+v) = a u v := by
   let P := fun p : HMat ℕ × HMat ℕ => p.1 ∈ D ∧ p.2 ∈ E ∧ p.1 + p.2 = u+v

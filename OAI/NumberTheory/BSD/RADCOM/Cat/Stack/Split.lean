@@ -86,9 +86,6 @@ theorem split_reindex_iff [Finite κ] (e : κ ≃ ι) :
   simp only [Split, reindex_pr]
   rw [reindex_box s e (fun i => (s.pr i).map U)]
 
-theorem split_map_inc (s : C.Stack ι) (i : ι) (U : C.Cut) :
-    s.Split ((s.inc i).map U) := split_iff_box.mpr ⟨_, s.box_single i U⟩
-
 end Stack
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

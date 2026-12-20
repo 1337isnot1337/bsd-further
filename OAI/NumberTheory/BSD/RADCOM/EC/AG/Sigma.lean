@@ -75,11 +75,6 @@ end
 
 variable [CommRing R] [Fintype ι] [∀ i, Fintype (m i)]
 
-lemma sum_scol_mul_srow (f : Matrix n (Σ i, m i) R) (g : Matrix (Σ i, m i) p R) :
-    ∑ i, scol f i * srow g i = f*g := by
-  ext
-  simp [Matrix.sum_apply, Matrix.mul_apply, Fintype.sum_sigma]
-
 variable [DecidableEq ι]
 
 lemma srow_block_mul (a : ∀ i, Matrix (l i) (m i) R) (b : Matrix (Σ i, m i) n R) (i) :

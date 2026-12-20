@@ -33,10 +33,6 @@ lemma integrable_q : Integrable (fun z => P z • z.s) (kappa G) :=
     Z.continuous_s.aestronglyMeasurable) (Eventually.of_forall fun z => by
       rw [norm_smul, Real.norm_of_nonneg (P.nonneg z)])
 
-lemma norm_q_le_amp : ‖P.q‖ ≤ P.amp :=
-  norm_integral_le_of_norm_le P.integrable_amp <|
-    Eventually.of_forall fun z => by rw [norm_smul, Real.norm_of_nonneg (P.nonneg z)]
-
 lemma amp_mono {P Q : Profile G} (h : P ≤ Q) : P.amp ≤ Q.amp :=
   integral_mono P.integrable_amp Q.integrable_amp fun z =>
     mul_le_mul_of_nonneg_right (h z) (norm_nonneg _)

@@ -55,15 +55,6 @@ lemma pinCost_mono (x : L) {u v : ℝ} (ht : t ≤ u) (hs : s ≤ v) :
 lemma monotone_pinCost (x : L) : Monotone (fun t ↦ D.pinCost x t t) :=
   fun _ _ hts ↦ h.pinCost_mono x hts hts
 
-lemma pinCost_of_lower (hx : ∀ ⦃y⦄, D.Reg y → x ≤ y) (t s : ℝ) :
-    D.pinCost x t s = -s * len x - D.H s := by
-  apply eq_of_forall_le_iff
-  intro c
-  rw [h.le_pinCost_iff, le_sub_comm (c := D.H s), h.H_le_iff]
-  refine forall_congr' fun y ↦ imp_congr_right fun hy ↦ ?_
-  rw [gap_of_le (hx hy), gap_of_ge (hx hy), le_sub_comm (a := D.score _ _), score]
-  ring_nf
-
 lemma sub_pinCost_le (ht : 0 ≤ t + s) (x y : L) :
     D.pinCost x t s - D.pinCost y t s ≤ t * gap x y + s * gap y x := by
   have k : D.P (.single (t+s) y) t - D.P (.single (t+s) x) t ≤ (t+s) * gap y x := by
@@ -117,15 +108,5 @@ lemma Feasible.exists_le_pinCost (h : D.Feasible) {δ : ℝ} (hδ : 0 < δ)
   rcases lt_or_ge (d1 y x) δ with hl | hl
   · exact (near y hy hl).trans (le_add_of_nonneg_right (mul_nonneg ht (d1_nonneg ..)))
   · linarith only [hb hy, ht', mul_le_mul_of_nonneg_left hl ht]
-
-lemma Feasible.pinCost_scale_le (h : D.Feasible) (hn : ∀ y, D.Reg y → D.deg y ≤ 0)
-    (x : L) (t s : ℝ) {c : ℝ} (hc : 1 ≤ c) :
-    D.pinCost x (c*t) (c*s) ≤ c * D.pinCost x t s := by
-  have cp : 0 < c := zero_lt_one.trans_le hc
-  rw [← div_le_iff₀' cp, h.le_pinCost_iff]
-  intro y hy
-  rw [div_le_iff₀' cp]
-  apply (h.pinCost_le x _ _ hy).trans
-  linear_combination mul_nonneg (sub_nonneg.mpr hc) (neg_nonneg.mpr (hn y hy))
 
 end OAI.NumberTheory.BSD.RADCOM.Deg

@@ -96,10 +96,6 @@ theorem widen_pr_of {i} (hi : p i) :
     s.widen.pr i = s.pr i :=
   s.widen_pr_of i.property
 
-theorem widen_pr_of_not {i} (hi : ¬ p i) :
-    s.widen.pr i = s.total.zero 0 := by
-  simp [widen, hi]
-
 theorem widen_diag (f : ι → C.Arr) :
     s.widen.diag t.widen f = s.diag t (fun i => f i) := by
   rw [diag, diag, ← sumAll_subtype_eq _ _ p]

@@ -276,17 +276,6 @@ lemma usc_pObj {l : Filter α} [l.NeBot] {f : α → Pens ι L} {g : α → ℝ}
   h.closed_pObj.mem_of_tendsto
     (tf.prodMk_nhds (tg.prodMk_nhds (tz.prodMk_nhds tv))) hz
 
-lemma isClosed_popt :
-    IsClosed {z : Pens ι L × ℝ × L | D.POpt z.1 z.2.1 z.2.2} := by
-  have c : Continuous (fun z : Pens ι L × ℝ × L ↦
-      (z.1, z.2.1, z.2.2, D.P z.1 z.2.1)) :=
-    continuous_fst.prodMk (continuous_snd.fst.prodMk (continuous_snd.snd.prodMk
-      (h.continuous_P' continuous_fst continuous_snd.fst)))
-  convert h.closed_pObj.preimage c using 1
-  ext z
-  change _ ∧ _ ↔ _ ∧ _
-  exact and_congr_right fun hx ↦ (h.pObj_le_P _ _ hx).ge_iff_eq.symm
-
 end Good
 
 lemma FullOn.lipschitz_P (h : D.FullOn u) (p : Pens ι L) :

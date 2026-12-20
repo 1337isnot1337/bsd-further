@@ -128,10 +128,6 @@ theorem split_mul_adj [Finite ι] :
     exact (map_ofNat (algebraMap ℝ ℍ) 4).symm
   · simp [h, Ne.symm h]
 
-theorem select_split_vec [Finite ι] [Finite κ] (f : ι → κ) (x : κ × Fin 4 → ℝ) :
-    select f * (split κ).vec x = (split ι).vec (fun p => x (f p.1, p.2)) := by
-  exact ext fun i j => by rw [select_mul_apply, split_vec_apply, split_vec_apply]
-
 @[simp] theorem select_vec [Finite ι] [Finite κ] (f : ι → κ) (x : κ → ℝ) :
     (select f).vec x = realCol (x ∘ f) := by
   exact ext fun i j => by rw [vec_def, select_mul_apply]; rfl

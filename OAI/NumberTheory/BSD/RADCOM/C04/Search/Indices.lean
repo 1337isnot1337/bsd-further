@@ -17,11 +17,6 @@ noncomputable def axisUF : (D : ℕ) → Ultrafilter (Fin D → ℕ)
 
 variable {D : ℕ}
 
-lemma eventually_axisUF_zero {p : (Fin 0 → ℕ) → Prop} :
-    (∀ᶠ j in (axisUF 0).toFilter, p j) ↔ p (fun _ => 0) := by
-  rw [axisUF]
-  rfl
-
 lemma eventually_axisUF_succ {p : (Fin (D + 1) → ℕ) → Prop} :
     (∀ᶠ j in (axisUF (D + 1)).toFilter, p j) ↔ ∀ᶠ j in (axisUF D).toFilter, ∀ᶠ k in hyperfilter ℕ, p (Fin.snoc j k) := by
   rw [axisUF]

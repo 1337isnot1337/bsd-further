@@ -267,12 +267,6 @@ theorem pairing_mul_diagId (h : m ≤ n) :
     hp.pairing_mul_adj_proj h, QMat.zero_mul, zero_add]
   rfl
 
-theorem diagId_mul_form (h : m ≤ n) :
-    QMat.diagId (p.axes m) * (p.form n).mat = (p.form m).mat := by
-  rw [mat_form, mat_form, QMat.mul_add, hp.diagId_mul_pairing h]
-  congr 1
-  rw [← hp.pairing_mul_diagId h, QMat.adj_mul, QMat.adj_diagId]
-
 theorem form_mul_form (h : m ≤ n) :
     (p.form m).mat * (p.form n).mat = QMat.diagId (p.axes m) := by
   rw [mat_form, pairing, QMat.add_mul, QMat.adj_mul, QMat.adj_adj,

@@ -285,17 +285,6 @@ lemma usc_P_le (ne : ∀ i, ∃ x, D.Reg x ∧ x ≤ g i)
   filter_upwards [c.continuousAt.eventually (gt_mem_nhds hw)] with j hj
   exact (h.hard_le (ne j) _ _ w).trans_lt hj
 
-lemma usc_P_ge (ne : ∀ i, ∃ x, D.Reg x ∧ g i ≤ x)
-    (nn : ∀ i, (f i).Nonneg) (hf : Continuous f) (hg : Continuous g) (ht : Continuous t) :
-    UpperSemicontinuous fun i => (D.restrict (g i ≤ ·)).P (f i) (t i) := by
-  intro i b hb
-  obtain ⟨w, hw⟩ := ((h.tendsto_P_push' (nn i) (ne i) (t i)).eventually (gt_mem_nhds hb)).exists
-  have c : Continuous fun i => D.P ((f i).push w (g i)) (t i+w) - w * len (g i) :=
-    (h.continuous_P' (Pens.continuous_push hf continuous_const hg) (ht.add continuous_const)).sub
-      (continuous_const.mul hg.len)
-  filter_upwards [c.continuousAt.eventually (gt_mem_nhds hw)] with j hj
-  exact (h.hard_le' (ne j) _ _ w).trans_lt hj
-
 end ClosedLaw
 
 namespace Good

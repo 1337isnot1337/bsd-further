@@ -143,12 +143,6 @@ lemma green_congr {w' : World} {K : Amb} (h : ∀ x ∈ K, w.v x = w'.v x)
     green E w P = green E w' P := by
   simpa using green_transport (g := 1) h hp
 
-lemma delta_wact (E : Geo) (w g P) :
-    E.delta (wact w g) P = E.delta w (E.auto g P) := by
-  rcases eq_or_ne P 0 with rfl|h
-  · simp
-  simpa [green, h] using green_wact E w g P
-
 lemma rho_fin_transport {w' : World} [Mist.Ultra w'.v] [Mist.Ultra w.v] (g : AutC)
     (P) (h : w'.v (g (E.T.x P)) = w.v (E.T.x P)) :
     E.rho w' (E.auto g P) = E.rho w P := by

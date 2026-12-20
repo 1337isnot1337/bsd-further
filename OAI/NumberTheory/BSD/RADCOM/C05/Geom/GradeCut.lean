@@ -84,14 +84,6 @@ theorem map_inc_gradeCut (U : C.Cut) (i : ι) :
       (s.inc i).im ⊓ (s.mask (Set.Iio i) ⊔ U) := by
   rw [gradeCut_eq, Arr.map_comap]
 
-theorem gradeCut_reindex {κ : Type*} [Finite κ] [LinearOrder κ]
-    (e : κ ≃o ι) (U : C.Cut) (i : κ) :
-    (s.reindex e.toEquiv).gradeCut U i = s.gradeCut U (e i) := by
-  unfold gradeCut
-  rw [← s.mask_reindex e.toEquiv,
-    show e.toEquiv ⁻¹' Set.Iic (e i) = Set.Iic i by ext; simp]
-  rfl
-
 variable [C.Length]
 
 theorem gap_gradeCut_le (U V : C.Cut) (i : ι) :

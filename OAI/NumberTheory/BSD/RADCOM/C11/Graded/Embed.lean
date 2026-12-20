@@ -67,12 +67,6 @@ theorem embed_inf (U V : hf.fchain.Gr) :
     (fun i => (f.cell i).push (V i).val.val))
   exact congrArg f.stack.box (funext fun i => (hf.cell i).push_inf (hf.lo_le_val V i) _)
 
-theorem pullGr_cut (X : Iic f.base.full) :
-    hf.pullGr (f.cut X) = hf.fchain.grade X := by
-  refine WProd.ext fun i => Subtype.ext (Subtype.ext ?_)
-  rw [coe_pullGr, hf.pull_cut, sup_comm, inf_comm]
-  rfl
-
 theorem split_embed : f.stack.Split (hf.embed W) := f.stack.split_box _
 
 theorem embed_pullGr_of_split {V : C.Cut} (hv : f.stack.Split V) :

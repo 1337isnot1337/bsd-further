@@ -53,13 +53,6 @@ theorem pr_diagHom (i) :
     t.pr i ⊚ (s.diagHom t f).arr = (f i).arr ⊚ s.pr i :=
   s.pr_diag t (fun i => (f i).on) i
 
-theorem diagHom_injective : Function.Injective (s.diagHom t) := by
-  intro f g h
-  funext i
-  apply Ob.Hom.ext
-  apply (t.mono_inc i).cancel (by simp) (by simp)
-  rw [← s.diagHom_inc t, ← s.diagHom_inc t, h]
-
 def diagEnd : (∀ i, (s.part i).End) →+* s.total.End where
   toFun := s.diagHom s
   map_one' := s.diagHom_one

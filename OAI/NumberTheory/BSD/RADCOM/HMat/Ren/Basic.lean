@@ -55,10 +55,6 @@ theorem ren_equiv_apply (A : HMat ι) (f : ι ≃ κ) (i j) :
     A.ren f i j = A (f.symm i) (f.symm j) :=
   QMat.ren_equiv_apply _ _ _ i j
 
-theorem ren_equiv_symm [Finite ι] (B : HMat κ) (f : ι ≃ κ) :
-    B.ren f.symm = B.select f :=
-  ext_apply fun i j => by rw [ren_equiv_apply, select_apply]; rfl
-
 theorem ren_injective (hf : Function.Injective f) :
     Function.Injective (fun A : HMat ι => A.ren f) :=
   fun _ _ h => ext (QMat.ren_injective hf hf (congrArg mat h))

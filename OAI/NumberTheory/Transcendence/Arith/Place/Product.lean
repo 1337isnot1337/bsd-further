@@ -189,17 +189,6 @@ lemma expect_place (b : Option Nat.Primes) (f : Place K → ℝ) :
 
 variable {E : Type*} [Field E]
 
-lemma light_comp_place (i : K →+* E) (f : Place K → ℝ) (hf : HasFiniteSupport f) :
-    light fun σ : Emb E => f (σ.comap i).place := by
-  have h : HasFiniteSupport fun v => |f v| :=
-    hf.subset fun v hv h0 => hv (by simp [h0])
-  refine ⟨_, (hasSum_fiber Place.base h).summable, fun σ => ?_⟩
-  refine le_trans ?_ (single_le_finsum (σ.comap i).place ?_ ?_)
-  · simp
-  · exact hf.subset fun v hv h0 => hv (by simp [h0])
-  · intro v
-    split <;> simp
-
 variable [CharZero E] [Algebra.IsAlgebraic ℚ E]
 
 lemma contribution_comp_place (i : K →+* E) (f : Place K → ℝ) (b) :
@@ -241,18 +230,9 @@ lemma sum_weight_comap [DecidableEq (Place K)] (i : K →+* L) (v : Place K) :
   rw [finsum_eq_single (fun v' : Place K => _) v (by intros; simp_all)] at hh
   simpa [mul_ite] using hh
 
-lemma comap_surjective (i : K →+* L) : Surjective (comap i) := by
-  intro v
-  by_contra! hv
-  exact v.weight_pos.ne' (by simpa [hv] using (sum_weight_comap i v).symm)
-
 lemma sum_weight_base (K : Type*) [Field K] [NumberField K] (b : Option Nat.Primes) :
     (∑ᶠ v : Place K, if v.base = b then v.weight else 0) = 1 := by
   simpa [Finset.expect_const] using (Emb.expect_place b (fun _ : Place K => 1)).symm
-
-lemma hasFiniteSupport_base {M : Type*} [Zero M] {f : Option Nat.Primes → M}
-    (hf : HasFiniteSupport f) : HasFiniteSupport (fun v : Place K => f v.base) :=
-  hf.preimage' fun b _ => finite_base K b
 
 lemma weight_le_one (v : Place K) : v.weight ≤ 1 := by
   rw [← sum_weight_base K v.base]

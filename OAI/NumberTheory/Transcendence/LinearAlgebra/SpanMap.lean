@@ -98,10 +98,6 @@ lemma spanMap_top (h : IsBC σ f) :
 
 variable [Algebra R S] {f : M → N}
 
-lemma _root_.Submodule.baseChange_eq_spanMap (p : Submodule R M) :
-    p.baseChange S = p.spanMap (IsBC.tensor R S M).linearMap :=
-  baseChange_eq_span S p
-
 /-- Extract a component along a linear form on the coefficient extension. -/
 def extract (h : IsBC (algebraMap R S) f) (l : S →ₗ[R] R) : N →+ M :=
   let g := (TensorProduct.lid R M).toLinearMap.comp (l.rTensor M)

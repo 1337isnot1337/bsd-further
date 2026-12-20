@@ -21,10 +21,6 @@ def permAux (f : HPerm (Active z.E)) : z.Z.Aut := z.driveAux (z.k.pm f)
 @[simp] theorem permAux_one : z.permAux 1 = 1 := by
   rw [permAux,NF.pm_one,driveAux_one]
 
-theorem permAux_mul (f g) : z.permAux (f*g) = z.permAux f * z.permAux g := by
-  rw [permAux,NF.pm_mul]
-  exact z.driveAux_mul (NF.audition_pm ..) (NF.audition_pm ..)
-
 def permActor (f : HPerm (Actor z.E)) : z.Z.Aut := z.driveActor (z.k.pm f)
 
 @[legal] theorem legal_permActor : Legal z.permActor := by unfold permActor; legal

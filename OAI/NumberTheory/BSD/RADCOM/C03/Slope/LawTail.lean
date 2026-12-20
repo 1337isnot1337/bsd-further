@@ -108,12 +108,6 @@ lemma Ici_eq_Ioi_iff (t) : a.μ.real (Ici t) = a.μ.real (Ioi t) ↔ a.μ {t} = 
   rw [← sub_eq_zero, ← measureReal_sdiff Ioi_subset_Ici_self measurableSet_Ioi,
     measureReal_eq_zero_iff, show Ici t \ Ioi t = {t} by ext; simp]
 
-lemma countable_atoms : {t | a.μ {t} ≠ 0}.Countable := by
-  simp only [← pos_iff_ne_zero]
-  apply Measure.countable_meas_pos_of_disjoint_iUnion (fun _ ↦ measurableSet_singleton _)
-  intro s t h
-  exact disjoint_singleton.mpr h
-
 lemma Iic_eq (t) : a.μ.real (Iic t) = a.mass - a.μ.real (Ioi t) := by
   rw [← compl_Ioi, measureReal_compl measurableSet_Ioi]; rfl
 lemma Iio_eq (t) : a.μ.real (Iio t) = a.mass - a.μ.real (Ici t) := by

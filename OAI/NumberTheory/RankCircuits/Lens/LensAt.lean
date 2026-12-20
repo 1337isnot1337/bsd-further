@@ -80,9 +80,6 @@ theorem highProjection (hp : p ∈ S) :
 theorem low_surj (hp : p ∈ S) : (z.lensLow n L H p).Surjective :=
   z.loOn_surj (lc.pairing hp) lc.low (n.low_sub ..).le
 
-theorem high_surj (hp : p ∈ S) : (z.lensHigh n L H p).Surjective :=
-  z.hiOn_surj (lc.pairing hp) lc.high (n.high_sub ..).le
-
 theorem dim_lensObj (hp : p ∈ S) : (z.lensObj n L H p).dim = z.G.res (n.dim L H p) :=
   z.dim_Lens (lc.pairing hp)
 

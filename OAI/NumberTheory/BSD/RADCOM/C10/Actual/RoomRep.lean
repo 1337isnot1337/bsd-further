@@ -158,10 +158,6 @@ lemma rep_boardMap {A : Atom I} {B : Atom I'} {f : I ↪ I'}
     Rarr (fun x => (r.kit x).boardMap t t' e) (r.limit.boardMap t t' e) :=
   (r.rep_ancRetag ..).mul (r.rep_panelMap e)
 
-lemma rep_between (v : Ind I) (k l u l' u') :
-    Rarr (fun x => (r.kit x).between v k l u l' u') (r.limit.between v k l u l' u') :=
-  r.rep_exit _ (r.fees.indPlug v l u) (r.fees.indPlug v l' u')
-
 lemma rep_trayWindowsRetag (A : Atom I) (d l u) :
     Rarr (fun x => (r.kit x).trayWindowsRetag A d l u) (r.limit.trayWindowsRetag A d l u) :=
   .ten fun i _ => r.rep_retag _ _ (r.fees.indPlug (A.ind i) (l i) (u i))

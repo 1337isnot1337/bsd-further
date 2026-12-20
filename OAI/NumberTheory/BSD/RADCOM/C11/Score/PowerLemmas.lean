@@ -27,22 +27,9 @@ namespace C11.Word
 
 variable {I J K : Type*} (α : Type*)
 
-lemma renameLabel_symm_preimage_pi (e : J ≃ I) (E : I → Set α) :
-    (renameLabel e α).symm ⁻¹' (univ.pi E) = univ.pi (fun j => E (e j)) := by
-  ext
-  rw [mem_preimage, mem_univ_pi, mem_univ_pi, ← e.forall_congr_right]
-  simp [renameLabel_symm]
-
 lemma splitLabel_symm_preimage_pi (e : J ⊕ K ≃ I) (E : I → Set α) :
     (splitLabel e α).symm ⁻¹' (univ.pi E) =
       univ.pi (fun j => E (e (.inl j))) ×ˢ univ.pi (fun k => E (e (.inr k))) := by
-  ext
-  rw [mem_preimage, mem_univ_pi, ← e.forall_congr_right]
-  simp
-
-lemma groupLabel_symm_preimage_pi (e : J × K ≃ I) (E : I → Set α) :
-    (groupLabel e α).symm ⁻¹' (univ.pi E) =
-      univ.pi (fun j => univ.pi (fun k => E (e (j,k)))) := by
   ext
   rw [mem_preimage, mem_univ_pi, ← e.forall_congr_right]
   simp
@@ -56,9 +43,6 @@ lemma measurable_unaryLabel_symm : Measurable (unaryLabel α).symm :=
 
 lemma measurable_renameLabel (e : J ≃ I) : Measurable (renameLabel e α) :=
   Measurable.of_eval fun j => measurable_pi_apply (e j)
-
-lemma measurable_renameLabel_symm (e : J ≃ I) : Measurable (renameLabel e α).symm :=
-  measurable_renameLabel α e.symm
 
 lemma measurable_splitLabel (e : J ⊕ K ≃ I) : Measurable (splitLabel e α) :=
   (Measurable.of_eval fun j => measurable_pi_apply (e (.inl j))).prodMk
@@ -74,10 +58,6 @@ lemma measurable_splitLabel_symm (e : J ⊕ K ≃ I) : Measurable (splitLabel e 
 
 lemma measurable_groupLabel (e : J × K ≃ I) : Measurable (groupLabel e α) :=
   Measurable.of_eval fun j => Measurable.of_eval fun k => measurable_pi_apply (e (j,k))
-
-lemma measurable_groupLabel_symm (e : J × K ≃ I) : Measurable (groupLabel e α).symm :=
-  Measurable.of_eval fun i =>
-    (measurable_pi_apply (X := fun _ => α) (e.symm i).2).comp (measurable_pi_apply (e.symm i).1)
 
 end C11.Word
 

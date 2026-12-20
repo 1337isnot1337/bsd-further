@@ -170,9 +170,6 @@ theorem smul_mem_W {r : L.R} (hr : r ∈ L.Bdd m) (ha : a ∈ A.W n) :
   rw [Algebra.smul_def]
   exact mul_mem_W (A.algebraMap_mem_W hr) ha
 
-theorem map_mem_reg {B : Cover L} (f : A →ₐ[L.R] B) (ha : a ∈ A.reg) :
-    f a ∈ B.reg := IsIntegral.map f ha
-
 variable (A)
 
 /-- A basis splitting the normalization. -/

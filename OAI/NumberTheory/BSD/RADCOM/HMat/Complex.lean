@@ -184,10 +184,6 @@ theorem vol_ofInt (A : Matrix ι ι ℤ) :
     (ofInt A).vol = (A.det : ℝ) ^ 2 := by
   rw [← ofReal_map_int, vol_ofReal, det_map_int]
 
-private theorem det_map_rat (A : Matrix ι ι ℚ) :
-    (A.map fun x => (x : ℝ)).det = (A.det : ℝ) :=
-  (RingHom.map_det (Rat.castHom ℝ) A).symm
-
 end Cast
 
 end QMat

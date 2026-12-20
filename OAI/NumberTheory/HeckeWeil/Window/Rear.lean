@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Window.Cone
@@ -25,12 +26,6 @@ lemma energy_rear_affine (a b : ℝ) {z} (hz : z ∈ cone cell) :
   rcases hz with rfl | ⟨hz, -⟩
   · simp
   · rw [energy_rear]; field_simp
-
-lemma energy_rear_mom (f : ℝ → ℝ) (r θ) :
-    energy (rear f) (mom r θ) = r * f θ := by
-  rcases eq_or_ne r 0 with rfl | h
-  · simp
-  simp [energy_rear, h]
 
 lemma energy_rear_smul (f : ℝ → ℝ) (a : ℝ) (z : ℝ × ℝ) :
     energy (rear f) (a • z) = a * energy (rear f) z := by

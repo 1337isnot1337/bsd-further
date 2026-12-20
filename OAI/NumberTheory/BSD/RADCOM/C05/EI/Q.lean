@@ -139,11 +139,6 @@ theorem Q_symm (g h : Form v) : (g.Q h).IsSymm := by
   rw [Q_eq, Q_eq, bonus_symm g h X Y]
   ring
 
-theorem Q_add_self (g h : Form v) :
-    (g+h).Q (g+h) = g.Q g + (2:ℝ) • g.Q h + h.Q h := by
-  rw [map_add Q, _root_.add_apply, map_add, map_add, Q_comm h g, two_smul ℝ]
-  abel
-
 open Matrix in
 private theorem trace_sq {ι : Type*} [Fintype ι]
     (g h : SymMat ι) (x y : ι → ℝ) :

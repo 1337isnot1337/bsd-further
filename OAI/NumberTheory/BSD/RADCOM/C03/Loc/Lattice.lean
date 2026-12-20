@@ -180,11 +180,6 @@ theorem modif_shift (h) (w : W.Place) (t) (A U) :
   unfold modif
   rwₒ [reduce_shift, shift_sub, shiftCut_comap]
 
-theorem modifCut_shift (h) (w : W.Place) (t) (A B) :
-    v.modifCut h (w.shift t A) (w.shift t B) = w.shiftCut t (v.modifCut h A B) := by
-  unfold modifCut
-  rw [reduce_shift, incl_shift, shiftCut_map, shiftCut_im]
-
 section
 variable (p : 0 ≤ h) (a : W.Bundle A)
 include p a
@@ -226,10 +221,6 @@ theorem bound_modif (U) :
 theorem modifCut_modif (u : U ≤ (v.red h A).full) :
     v.modifCut h A (v.modif h A U) = U := by
   rwₒ [modifCut, v.im_modif p a, (v.epi_reduce h A).map_comap]
-
-theorem modif_mono (le : U ≤ V) :
-    W.Below (v.modif h A U) (v.modif h A V) :=
-  ((v.fullCut_modif p a U).below_iff (v.fullCut_modif p a V)).mpr (comap_mono _ le)
 
 theorem d_modif (u : U ≤ (v.red h A).full) :
     W.d (v.modif h A U) = W.d (v.shift (-h) A) + W.charge U := by

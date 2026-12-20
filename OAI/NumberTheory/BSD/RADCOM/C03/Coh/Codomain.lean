@@ -83,11 +83,6 @@ theorem Integral.below_of_epi (i : W.Integral A B f) (e : (W.lift A B f).Epi)
   rw [← i.cancel_epi e (by wt), Arr.id_comp i.on.tgt]
   exact j
 
-theorem Integral.pushForm_below (i : W.Integral A B f) (e : f.Epi) :
-    W.Below (W.pushForm A f) B :=
-  (W.integral_pushForm i.on.src e i.rational.reg_ker).below_of_epi
-    (W.epi_pushForm i.on.src e i.rational.reg_ker) i
-
 private theorem ker_copair_id {S : Sheet} (f : S.Arr) :
     (f.copair f.tgt.id).ker = (-f).graph := by
   ext

@@ -131,7 +131,5 @@ theorem penalty_zero {X : z.Z.Pt}
     change z.penLoss r X + z.penLoss s X = 0
     rw [h r t (by simp),h s u (by simp),zero_add]
 
-theorem mute_cost (d) : Loss.Mute z.sounds (z.harp.cost d) := z.mute_dense _
-
 end Archive
 end OAI.NumberTheory.RankCircuits

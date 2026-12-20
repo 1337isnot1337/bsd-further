@@ -87,10 +87,6 @@ theorem mem_cone_cell : x ∈ cone cell ↔ 0 ≤ x.2 ∧ x.2 ≤ x.1 := by
     · exact .inl (Prod.ext he.symm (by simp; linarith))
     · exact .inr ⟨he, by simpa [cell, le_div_iff₀ he, div_le_iff₀ he] using And.intro h h'⟩
 
-theorem norm_of_cone (hx : x ∈ cone cell) : ‖x‖ = x.1 := by
-  obtain ⟨h, h'⟩ := mem_cone_cell.mp hx
-  simp [Prod.norm_def, abs_of_nonneg h, abs_of_nonneg (h.trans h'), h']
-
 /-- Inverse polar map. -/
 def radialPt (x : ℝ × ℝ) := mom (exp (-x.1)) x.2
 

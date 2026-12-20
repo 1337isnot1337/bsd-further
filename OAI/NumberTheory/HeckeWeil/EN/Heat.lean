@@ -118,10 +118,6 @@ lemma heat_add (ht : 0 ≤ t) (hu : 0 ≤ u) : heat x (t + u) = heat (heat x t) 
   simp only [heat_eq_flow]
   exact flow_add _ _ ht hu
 
-lemma dist_heat_reading (ht : 0 ≤ t) :
-    dist (heat x t) (reading G A B t) ≤ size x := by
-  simpa only [size, heat_zero ht] using dist_heat x 0 t
-
 lemma dist_heat_time (ht : 0 ≤ t) (hu : 0 ≤ u) :
     dist (heat x t) (heat x u) = |t - u| * Real.sqrt A.rate := by
   rw [heat_eq_flow, heat_eq_flow, dist_flow_time _ _ ht hu,
@@ -133,10 +129,6 @@ lemma dist_heat_self (ht : 0 ≤ t) :
 
 lemma heat_ray : IsRay (heat x) :=
   isRay_of_dist (fun _ _ => dist_heat_time x)
-
-lemma chord_heat (ht : 0 ≤ t) (r : I) :
-    chord x (heat x t) r = heat x (r * t) := by
-  simpa using (heat_ray x).chord le_rfl ht r
 
 lemma heat_shift (a t : ℝ) : heat (shift x a) t = shift (heat x t) a := by
   rw [heat_eq_flow, heat_eq_flow, flow_shift]

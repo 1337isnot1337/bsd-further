@@ -220,13 +220,6 @@ theorem frac_val :
     frac (.sup e f) H x + frac (.inf e f) H x = e.frac H x + f.frac H x :=
   share_val
 
-theorem share_box : (box B).share h x = (B.cell.half.indicator (fun _ => (1 : ℝ))) x := by
-  by_cases hx : x ∈ B.cell.half
-  · rw [indicator_of_mem hx]
-    exact share_one fun _ _ => hx
-  · rw [indicator_of_notMem hx]
-    exact share_zero fun _ _ => hx
-
 theorem frac_inf_box : frac (.inf e (box B)) H x = B.cell.half.indicator (e.frac H) x := by
   by_cases hx : x ∈ B.cell.half
   · rw [indicator_of_mem hx]

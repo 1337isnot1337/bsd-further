@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Score.Direct
 
@@ -98,10 +99,6 @@ lemma flux_atom [Finite X] (a b : E) :
 lemma flux_drop [Finite Y] (f : X → Y) (a : E) :
     Flux P (View.copy a f) ⊥ (C.c * Real.log (Nat.card Y)) :=
   fun _ _ g => P.rules.drop_copy a (f ∘ g)
-
-lemma flux_drop_many [Finite Y] (f : X → Y) (u : Finset E) :
-    Flux P (View.copies u f) ⊥ (u.card * C.c * Real.log (Nat.card Y)) :=
-  fun _ _ g => P.rules.drop_copies u (f ∘ g)
 
 lemma flux_erase (hc : ¬ C.arch) (V : View E X) : Flux P V ⊥ 0 :=
   fun _ _ g => P.rules.ultra_drop hc (V.comap g)

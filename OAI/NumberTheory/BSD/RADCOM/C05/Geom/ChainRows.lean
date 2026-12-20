@@ -267,10 +267,5 @@ theorem isometry_iter : Isometry w.iter := w.iso.isometry_pushF
 theorem pair_iter (x y) : pair (w.iter x) (w.iter y) = pair x y :=
   (w.iso.embed.pair_pushF x y).trans (one_mul _)
 
-theorem simple_iter (x) : Simple (w.iter x) ↔ Simple x := by
-  refine ⟨fun h => ?_, fun h => h.pushF w.iso.toPush⟩
-  rw [← w.iso.symm_pushF_pushF x]
-  exact h.pushF w.iso.symm.toPush
-
 end Refine.Rows
 end OAI.NumberTheory.BSD.RADCOM.FChain
