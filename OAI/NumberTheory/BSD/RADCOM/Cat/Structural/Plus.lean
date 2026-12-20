@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
@@ -150,23 +151,6 @@ theorem plusSwap_pair (hf : f :ₒ Z ⟶ X) (hg : g :ₒ Z ⟶ Y) :
     X.plusSwap Y ⊚ f.pair g = g.pair f := by
   refine Arr.ext (by wt) (by wt) (fun z => ?_)
   rw [comp_apply, hf.pair_apply hg, plusSwap_zip, hg.pair_apply hf]
-
-theorem plusAssoc_pair (hf : f :ₒ X' ⟶ X) (hg : g :ₒ X' ⟶ Y) (hh : h :ₒ X' ⟶ Z) :
-    X.plusAssoc Y Z ⊚ (f.pair g).pair h = f.pair (g.pair h) := by
-  refine Arr.ext (by wt) (by wt) (fun w => ?_)
-  rw [comp_apply, (hf.pair hg).pair_apply hh, hf.pair_apply hg, plusAssoc_zip,
-    hf.pair_apply (hg.pair hh), hg.pair_apply hh]
-
-theorem copair_plusSwap (hf : f :ₒ X ⟶ Z) (hg : g :ₒ Y ⟶ Z) :
-    f.copair g ⊚ Y.plusSwap X = g.copair f := by
-  refine Arr.ext_zip (by wt) (hg.copair hf) (fun y _ x _ => ?_)
-  rwₒ [comp_apply, plusSwap_zip, copair_zip, copair_zip, add_comm]
-
-theorem copair_plusAssoc (hf : f :ₒ X ⟶ X') (hg : g :ₒ Y ⟶ X') (hh : h :ₒ Z ⟶ X') :
-    f.copair (g.copair h) ⊚ X.plusAssoc Y Z = (f.copair g).copair h := by
-  refine Arr.ext_zip (by wt) ((hf.copair hg).copair hh) (fun a ha z _ => ?_)
-  obtain ⟨x,-,y,-,rfl⟩ := exists_zip ha
-  rwₒ [comp_apply, plusAssoc_zip, copair_zip, copair_zip, copair_zip, copair_zip, add_assoc]
 
 theorem map_plusSwap_graph (hf : f :ₒ X ⟶ Y) (hi : f.Iso) :
     (X.plusSwap Y).map f.graph = f.inv.graph := by

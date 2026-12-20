@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Natural
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
@@ -43,7 +44,6 @@ private theorem rank_prod {D : Sheet} [D.Tensor] [D.Rectangle] [D.Length] [D.Pro
 
 public theorem fits_one : Fits U (C := C) (fun _ => 1) :=
   ⟨1, .of_forall fun _ => rank_one.le⟩
-
 
 public theorem Fits.mul (hx : Fits U X) (hy : Fits U Y) : Fits U (fun i => X i * Y i) := by
   obtain ⟨x, hx⟩ := hx
@@ -290,7 +290,6 @@ theorem arr_unit : arr U (C := C) (fun _ => 1) = 1 := by
 theorem unit_comp : (1 : (UP U C).Arr) ⊚ 1 = 1 :=
   Arr.comp_id (f := (1 : (UP U C).Ob).id) rfl
 
-
 theorem prod_unit (a : (UP U C).Arr) : a * 1 = a := by
   induction a using arr_induction with
   | base f hf =>
@@ -423,11 +422,6 @@ theorem ob_apart (hx : Fits U X) (hy : Fits U Y)
     (ob U X).Apart (ob U Y) := by
   rw [Ob.Apart, ← arr_swap hx hy, ← ob_mul hx hy, ← arr_id (hx.mul hy)]
   exact arr_congr h
-
-theorem tensor_unit_rank : (1 : (UP U C).Ob).rk = 1 := by
-  rw [← ob_one]
-  refine tendsto_nhds_unique (ob_rk fits_one) ?_
-  exact tendsto_const_nhds.congr fun _ => rank_one.symm
 
 theorem tensor_length (a b : (UP U C).Arr) :
     len (a*b) = len a * len b := by

@@ -169,9 +169,6 @@ theorem epi_iff : g.Epi ↔ t.hi ≤ f.map s.hi ⊔ t.lo := by
   rw [Arr.Epi, le_antisymm_iff, and_iff_right g.im_le_full, h.obj.tgt,
     ← h.tgt.pull_le_pull_iff le_rfl, h.pull_im, h.tgt.pull_full]
 
-theorem zero_iff : g = s.obj.zero t.obj ↔ f.map s.hi ≤ t.lo := by
-  rw [Arr.eq_zero_iff_im h.obj, h.im, h.tgt.push_eq_bot_iff h.span.hi]
-
 theorem iso (m : f.Mono) (lo : f.map s.lo = t.lo) (hi : f.map s.hi = t.hi) :
     g.Iso := by
   constructor

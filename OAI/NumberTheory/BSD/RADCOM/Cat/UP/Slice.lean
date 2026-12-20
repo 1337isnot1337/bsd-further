@@ -78,11 +78,6 @@ theorem push (q : l.Cut A u) : m.Cut (fun i => (s i).push (A i)) (t.push u) := b
   obtain ⟨_, a, b⟩ := h.mid
   exact b.map (a.comap q)
 
-theorem cut_push (A) : m.cut (fun i => (s i).push (A i)) = t.push (l.cut A) := by
-  obtain ⟨_, a, b⟩ := h.mid
-  unfold Slice.push
-  rw [b.cut_map, a.cut_comap]
-
 theorem lo : l.Cut (fun i => (s i).lo) t.lo :=
   h.pull (.bot _)
 
@@ -165,15 +160,6 @@ theorem same (h : l.Slices m s t) (k : l.Slices m s' t')
 theorem unique (h : l.Slices m s t) (k : l.Slices m s t') : t.Same t' :=
   h.same k (h.src.mono fun _ hi => hi.same)
 
-theorem obj_unique_of (h : l.Slices m s t) (k : l.Slices n s' t)
-    (e : ∀ᶠ i in (U : Filter ι), (s i).Same (s' i)) : m.Same n := by
-  have v := (h.act k (.id_of l h.src_host) (e.mono fun _ ei => ei.over)).2
-  rw [h.tgt_host, h.tgt.over_id.act, ← h.tgt_obj] at v
-  exact .of_id (v.congr (h.src_obj.mono fun _ hi => congrArg _ hi.symm))
-
-theorem obj_unique (h : l.Slices m s t) (k : l.Slices n s t) : m.Same n :=
-  h.obj_unique_of k (h.src.mono fun _ hi => hi.same)
-
 theorem same_tgt (h : l.Slices m s t) (e : t.Same t') : l.Slices m s t' := by
   obtain ⟨r, _, tr, a, b⟩ := h.middle
   obtain ⟨f, hf, hi, he⟩ := e.symm.exists_preMid
@@ -190,11 +176,6 @@ theorem post_obj {y : D.Ob} (h : l.Slices m s t) (ha : a :ₒ m.tgt ⟶ y) (j : 
     l.Slices (m.post ha j) s (t.postObj a) := by
   obtain ⟨r, f, g⟩ := h.mid
   exact ⟨h.src, h.tgt.postObj (ha.src.trans h.tgt_obj) j.epi, r, f, g.post ha j⟩
-
-theorem post_host {y : D.Ob} (h : l.Slices m s t) (ha : a :ₒ l.tgt ⟶ y) (j : a.Iso) :
-    (l.post ha j).Slices m s (t.postHost a) := by
-  obtain ⟨r, f, g⟩ := h.mid
-  exact ⟨h.src, h.tgt.postHost (ha.src.trans h.tgt_host) j.mono, r, f.post ha j, g⟩
 
 section
 variable (h : l.Slices m s t) (k : m.Slices n s' t') (q : l.Slices n s'' t'')

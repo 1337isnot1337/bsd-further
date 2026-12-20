@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.MapDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Wt
@@ -145,17 +146,6 @@ theorem slice_plus [F.StrictAdd] (hs : s.Valid) (ht : t.Valid)
     (F.ob_plus ds.obj dt.obj) ?_ ?_
   · rwₒ [i_slice,i_plus,i_plus,i_slice,i_slice,arr_plus]
   · rwₒ [p_slice,p_plus,p_plus,p_slice,p_slice,arr_plus]
-
-theorem over_addator (hs : s.Valid) (ht : t.Valid)
-    (ds : F.SliceDom s) (dt : F.SliceDom t)
-    (vst : (F.slice (s ⊞ t)).Valid) (vs : (F.slice s).Valid) (vt : (F.slice t).Valid) :
-    Over (F.slice (s ⊞ t)) (F.slice s ⊞ F.slice t)
-      (F.addator s.host t.host) (F.addator s.obj t.obj) := by
-  refine ⟨vst, vs.plus vt, by wt, by wt, F.addator s.mid t.mid, by wt, ?_,?_⟩
-  · rwₒ [i_slice,i_plus,i_plus,i_slice,i_slice,
-      ← hs.i.tgt,← ht.i.tgt, addator_plus,hs.i.src,ht.i.src]
-  · rwₒ [p_slice,p_plus,p_plus,p_slice,p_slice,
-      ← hs.p.tgt,← ht.p.tgt, addator_plus,hs.p.src,ht.p.src]
 
 section
 variable [F.Total] [F.PP] [C.Ab] [D.Ab]

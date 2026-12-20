@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkStack
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
@@ -73,16 +74,6 @@ theorem Arr.tensorJoin (l m : F.UPLink) :
       (fun i => (l.src i).tensorJoin (m.src i) J K) (l.tgt.tensorJoin m.tgt J K) :=
   (stacked_cols (J × K) (l * m)).lift fun x =>
     ((stacked_cols J l).pr x.1).mul ((stacked_cols K m).pr x.2)
-
-theorem Arr.tensorJoinRight (l m : F.UPLink) :
-    (l.cols J * m).Arr ((l * m).cols J)
-      (fun i => (l.src i).tensorJoinRight (m.src i) J) (l.tgt.tensorJoinRight m.tgt J) :=
-  (stacked_cols J (l * m)).lift fun j => ((stacked_cols J l).pr j).mul (Arr.id m)
-
-theorem Arr.tensorJoinLeft (l m : F.UPLink) :
-    (l * m.cols J).Arr ((l * m).cols J)
-      (fun i => (l.src i).tensorJoinLeft (m.src i) J) (l.tgt.tensorJoinLeft m.tgt J) :=
-  (stacked_cols J (l * m)).lift fun j => (Arr.id l).mul ((stacked_cols J m).pr j)
 
 variable {J K}
 

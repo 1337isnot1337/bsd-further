@@ -217,9 +217,6 @@ theorem Cut.cmp [F.PP] (i : l.Cut A u) (j : m.Cut A v)
 theorem cmp_iso (h : ∀ᶠ i in (U : Filter _), l.src i = m.src i) :
     l.cmp m ⊚ l.iso = m.iso := Link.cmp_iso _ _ (src_ae_iff.mp h)
 
-theorem cmp_cmp (h : ∀ᶠ i in (U : Filter _), l.src i = m.src i) (n : F.UPLink) :
-    m.cmp n ⊚ l.cmp m = l.cmp n := Link.cmp_cmp _ _ _ (src_ae_iff.mp h)
-
 theorem inv_cmp (h : ∀ᶠ i in (U : Filter _), l.src i = m.src i) :
     (l.cmp m).inv = m.cmp l := Link.inv_cmp _ _ (src_ae_iff.mp h)
 
@@ -300,13 +297,6 @@ theorem Arr.swap (l m : F.UPLink) :
   refine arr_of _ _ (.of_forall fun _ => Ob.swap_on ..) ?_
   rw [UP.arr_swap l.fits m.fits, toLink_mul, toLink_mul]
   exact Link.arr_swap ..
-
-theorem cmp_mul
-    (h : ∀ᶠ i in (U : Filter _), l.src i = n.src i)
-    (k : ∀ᶠ i in (U : Filter _), m.src i = p.src i) :
-    (l * m).cmp (n * p) = l.cmp n * m.cmp p := by
-  rw [cmp, toLink_mul, toLink_mul]
-  exact Link.cmp_mul _ _ _ _ (src_ae_iff.mp h) (src_ae_iff.mp k)
 
 end
 
@@ -393,9 +383,6 @@ theorem ext (e : ∀ᶠ i in (U : Filter ι), l.src i = m.src i) (h : l.iso = m.
 theorem of_cmp (e : ∀ᶠ i in (U : Filter ι), l.src i = m.src i)
     (h : l.cmp m = l.tgt.id) : l.Same m :=
   Link.eq_of_cmp (UP.ob_congr e) h
-
-theorem of_id (h : l.Arr m (fun i => (l.src i).id) l.tgt.id) : l.Same m :=
-  of_cmp (h.host.mono fun _ hi => hi.tgt) (by rw [← arr_id_cmp, h.eq])
 
 theorem of_mono (h : l.Arr n f a) (k : m.Arr n f a) (b : a.Mono) :
     l.Same m :=

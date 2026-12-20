@@ -74,11 +74,6 @@ theorem cut {A b} (h : l.Cut A b) :
   refine d.congr ((q.tendsto.eventually h.host).mono fun i hi => ?_)
   rw [← (S i).cut_imT, Ob.im_incl hi]
 
-theorem cut_send (l : F.UPLink) {A}
-    (h : ∀ᶠ i in U, A i ≤ (l.src i).full) :
-    (q.send l).cut (fun i => (S i).cut (A (φ i))) = T.cut (l.cut A) :=
-  (q.cut (l.cut_self h)).eq
-
 variable [G.Total]
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP.Square
