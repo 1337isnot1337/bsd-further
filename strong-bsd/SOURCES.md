@@ -33,4 +33,4 @@ The minimal models and points in [gens.txt](numerics/gens.txt) and [pair.txt](nu
 
 This collection is part of Cinna Davis’s AI-assisted work on BSD. OpenAI and the original contributors wrote the upstream formalization. The research drafts and internal reviews used Codex and Claude, including Claude Fable. Their conclusions have different levels of support. The [index](INDEX.md) links each group of arguments, the internal checks and the earlier calculations separately. A claim described as proved in an internal review still depends on the hypotheses identified there.
 
-If you use a result or computation, please cite https://itsdavis.com/ and the exact note, data file or commit from https://github.com/1337isnot1337/bsd-further. Credit the sources used for that calculation.
+If you use a result or computation, please credit its author or coauthors by name. Cite https://itsdavis.com/ and the exact note, data file or commit from https://github.com/1337isnot1337/bsd-further. Credit the sources used for that calculation.
