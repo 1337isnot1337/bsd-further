@@ -469,6 +469,8 @@ The first draft of a calculation may use different notation from its review. A l
 - [Checking the alternate additions with division polynomials](notes/dyadic-sieve-division.md)
 - [A generator at depth 23 and integral bases in the CM tower](notes/dyadic-rank-thirty-three-basis.md)
 - [Saturation and the rank-thirty-three formula in degree 64](notes/dyadic-sieve-replay.md)
+- [The other reflection, two classes and a rank-thirty-two formula](notes/dyadic-even-reflection.md)
+- [Three explicit quartics and an obstruction modulo four](notes/dyadic-real-quartic.md)
 - [Green bounds on four simultaneous divisions](notes/dyadic-combined.md)
 - [A forward-walk estimate for the first inert class](notes/dyadic-forward.md)
 - [A simultaneous derivative criterion for the relative index](notes/dyadic-rigidity.md)
