@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.Leaf.Mismatch
+public import OAI.NumberTheory.RankCircuits.Leaf.Entropy
+public import OAI.NumberTheory.RankCircuits.Leaf.ProbPi
 public import OAI.NumberTheory.RankCircuits.Leaf.Shunt
+import OAI.NumberTheory.RankCircuits.Leaf.Fano
 
 @[expose] public section
 noncomputable section
@@ -74,33 +77,14 @@ lemma pull [Finite D] [Nonempty D] (h : Costs x y ε) {f : D → P} (u : Uniform
 
 end Costs
 
-/-- Couple by permutation; mismatch at most twice TV. -/
+/-- Realize the maximal coupling by relabeling the uniform source. -/
 lemma couple [Finite A] (x y : P → A) :
     ∃ e : Perm P, miss x (y ∘ e) ≤ 2 * (law x).tv (law y) := by
-  let := Fintype.ofFinite P
-  let := Fintype.ofFinite A
-  obtain ⟨e,h⟩ := couple_perm x y
-  refine ⟨e,?_⟩
-  rw [miss,Prob.event_eq,avg_unif]
-  apply h.trans
-  suffices hi : ∀ p q : Prob A, ∑ a, |p.mass a - q.mass a| ≤ 2 * p.tv q from hi _ _
-  intro p q
-  set s := fun a => p.mass a ≥ q.mass a
-  have eq : (∑ a, |p.mass a - q.mass a|) =
-      2*(p.event s - q.event s) - ((∑ a, p.mass a) - ∑ a, q.mass a) := by
-    rw [Prob.event_eq,Prob.event_eq, Prob.avg_eq_sum, Prob.avg_eq_sum,
-      ← Finset.sum_sub_distrib, Finset.mul_sum, ← Finset.sum_sub_distrib,
-      ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    split
-    · rename_i h
-      rw [abs_of_nonneg (sub_nonneg.mpr h)]
-      ring
-    · rename_i h
-      rw [abs_of_neg (sub_neg.mpr (not_le.mp h))]
-      ring
-  rw [eq,p.sum_mass,q.sum_mass,sub_self,sub_zero]
-  exact le_rfl
+  obtain ⟨z,hz,h⟩ := Leaf.tv_couple x y
+  obtain ⟨e,he⟩ := perm_of_law hz.symm
+  refine ⟨e, ?_⟩
+  rw [show y ∘ e = z from funext he, two_mul]
+  exact h.trans (le_add_of_nonneg_right (Prob.tv_nonneg ..))
 
 /-- Exact coupling moving only mismatches. -/
 lemma minimal_move (x y : P → A) (h : law x = law y) :
