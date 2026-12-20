@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
@@ -227,69 +228,6 @@ theorem exists_by_tests (Test : (I → ℝ) → Prop)
     rw [abs_mul, abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr (Nat.floor_le hr))]
     exact (mul_le_of_le_one_left (abs_nonneg _) (by linarith only [Nat.lt_floor_add_one r])).trans (hc j)
 
-section Invariant
-
-variable [AddCommMonoid I]
-
-private inductive Cob : ℕ → (I → ℝ) → Prop
-  | nil : Cob 0 0
-  | cons {n f} (h : Cob n f) {g} (hg : Bounded g) (a : I) :
-      Cob (n+1) (fun x => f x + (g (x+a)-g x))
-
-private lemma cob_sum {f : I → ℝ} {n} (h : Cob n f) (s : Finset J) (y : J → I) :
-    Cob n (fun x => ∑ j ∈ s, f (x+y j)) := by
-  induction h with
-  | nil => simp; exact Cob.nil
-  | @cons n f _ g hg a ih =>
-    have h : Bounded (fun x => ∑ j ∈ s, g (x+y j)) :=
-      Bounded.sum (F := fun j x => g (x+y j)) fun j _ => hg.comp _
-    simpa only [Finset.sum_add_distrib, Finset.sum_sub_distrib, add_right_comm _ a] using
-      ih.cons h a
-
-private lemma cob_add {f g : I → ℝ} {n m} (hf : Cob n f) (hg : Cob m g) :
-    Cob (n+m) (f+g) := by
-  induction hg with
-  | nil => simpa
-  | cons _ h a ih =>
-    simp only [← add_assoc]
-    convert ih.cons h a using 1
-    ext; exact (add_assoc ..).symm
-
-private lemma cob_sup {f : I → ℝ} {n} (h : Cob n f) (b : ℝ) (h' : ∀ i, f i ≤ b) :
-    0 ≤ b := by
-  induction n generalizing f b with
-  | zero => cases h with | nil => exact h' 0
-  | succ n ih =>
-    cases h with
-    | @cons _ u hu g hg a =>
-      obtain ⟨c,hc⟩ := hg
-      by_contra! hb
-      obtain ⟨N,hN⟩ := exists_nat_gt (2*c / -b)
-      rw [div_lt_iff₀ (by linarith), mul_neg] at hN
-      refine (show N * b + 2*c < (0:ℝ) by linarith only [hN]).not_ge
-        (ih (cob_sum hu (Finset.range N) (fun i => i • a)) _ (fun x => ?_))
-      have t := Finset.sum_range_sub (fun i => g (x+i • a)) N
-      simp only [add_nsmul, one_nsmul, ← add_assoc, zero_nsmul, add_zero] at t
-      rw [← sub_le_iff_le_add]
-      calc
-        _ ≤ (∑ i ∈ Finset.range N, u (x+i • a)) + (g (x+N • a) - g x) := by
-          linarith only [(abs_le.mp (hc x)).2, (abs_le.mp (hc (x+N • a))).1]
-        _ ≤ _ := by
-          rw [← t, ← Finset.sum_add_distrib]
-          simpa using (Finset.sum_le_sum (s := Finset.range N) (fun i _ => h' (x+i • a)))
-
-/-- Invariant mean for a commutative monoid. -/
-theorem invariant : ∃ E : Mean I, ∀ f, Bounded f → ∀ a, E.avg (fun i => f (i+a)) = E.avg f := by
-  obtain ⟨E,hE⟩ := exists_by_tests (I := I) (fun f => ∃ n, Cob n f)
-    ⟨_,Cob.nil⟩ (by rintro f g ⟨_,hf⟩ ⟨_,hg⟩; exact ⟨_,cob_add hf hg⟩)
-    (by rintro f ⟨_,hf⟩; exact cob_sup hf)
-  refine ⟨E, fun f hf a => ?_⟩
-  have h {f} (hf : Bounded f) : E.avg f ≤ E.avg (fun i => f (i+a)) := by
-    rw [← sub_nonneg, ← E.sub]
-    exact hE _ ⟨_, by simpa using Cob.nil.cons hf a⟩ ((hf.comp (·+a)).sub hf)
-  exact le_antisymm (by simpa using h hf.neg) (h hf)
-
-end Invariant
 end Mean
 
 end OAI.NumberTheory.RankCircuits
