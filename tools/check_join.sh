@@ -19,6 +19,7 @@ awk '/^public theorem/ {skip=($3 ~ /[.]Join[.](EllipticRank[.]Upper|Lower|MainSt
 # The scalar estimate now receives the rational zero bound directly.
 echo "Comparing expanded wiring through LowerShort, excluding the old Upper, Lower and MainStatement."
 echo "The scalar input changes from PNT.Effective to Zeta.RH ℚ. Arithmetic now receives HaarTraces from C07."
+echo "Arithmetic retains RankBound and EllipticRH. The unused Radial output was removed."
 echo "The new Haar proof has no upstream counterpart. Its five arguments are compared."
 echo "Aliases and TPM.supply are expanded. The comparison excludes provider internals."
 sed 's/RADCOM[.]pnt_effective$/RADCOM.rational_line/;
