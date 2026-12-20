@@ -227,10 +227,9 @@ lemma Batch.exists_ge (k : ℕ) : ∃ b : Batch, k ≤ b.n :=
 open Filter Topology
 
 lemma Batch.tendsto_h : Tendsto (fun k => (of k).h) atTop (𝓝 0) := by
-  unfold h
-  apply Tendsto.inv_tendsto_atTop
-  exact tendsto_natCast_atTop_atTop.comp (tendsto_atTop_mono (f := id)
-    (fun k => le_trans (Nat.le_succ _) Nat.lt_two_pow_self.le) tendsto_id)
+  simpa [h, of, Nat.cast_pow, ← inv_pow, pow_succ, mul_comm] using
+    (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (2 : ℝ)⁻¹) (by norm_num)
+      (by norm_num)).mul_const (2 : ℝ)⁻¹
 
 /-! ### Sites
 
