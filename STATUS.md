@@ -69,6 +69,16 @@ The first local commit contains that source unchanged. The pinned environment us
 | Direct public imports, 132dcc3e | 14,018 | 1,926,192 | 73,692,665 | 162,776 (7.79%) |
 | GHZ heights from the split identity, 06b7a334 | 14,016 | 1,925,912 | 73,682,598 | 163,056 (7.81%) |
 | Mellin transforms in weights one and two, 0d2989c2 | 14,016 | 1,925,837 | 73,680,086 | 163,131 (7.81%) |
+| Unused window and price lemmas by EpsilonPhoenix, 1eb2d0ad | 14,016 | 1,925,594 | 73,670,713 | 163,374 (7.82%) |
+| Bose integrals at q = 0 by EpsilonPhoenix, 70a78b29 | 14,000 | 1,924,026 | 73,613,349 | 164,942 (7.90%) |
+| Diminishing increments from submodularity, adcfdfb2 | 13,998 | 1,923,765 | 73,601,830 | 165,203 (7.91%) |
+| Fixed-field compactness and unused estimates, 371cb8cd | 13,996 | 1,923,023 | 73,570,078 | 165,945 (7.94%) |
+| Shared Hadamard product and quote valuation, 6aa5bbb1 | 13,995 | 1,922,733 | 73,558,497 | 166,004 (7.95%) |
+| MapAPI reduction by EpsilonPhoenix, integrated at c6fae7ea | 13,991 | 1,921,786 | 73,515,882 | 167,182 (8.00%) |
+| Restore the representation lemma used by Shadow, f8929401 | 13,991 | 1,921,795 | 73,516,320 | 167,173 (8.00%) |
+| Tensor prices, places and analytic proofs, 7c8c78dd | 13,982 | 1,917,054 | 73,328,833 | 171,914 (8.23%) |
+| Further unused lemmas by EpsilonPhoenix, integrated at e37b244d | 13,982 | 1,916,837 | 73,319,781 | 172,131 (8.24%) |
+| Restore the affine distance import, 570d0bc8 | 13,982 | 1,916,838 | 73,319,836 | 172,130 (8.24%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -155,6 +165,17 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * Eleven modules contained only public imports and comments. We expanded the imports in place and compared all 20 callers against that expansion. This saved 14 lines and added 508 bytes, including the source notices. No proof bodies changed.
 * The split identity gives the height of a GHZ tensor directly. Nonnegativity follows from the width and the cost constant, so the intermediate rate comparison is gone. A clean Lake build of Parity.Sublinear and Score.Direct passed. In a separate local build, Price.fold, Price.sc_direct and ExactPrice.height_ghz used only the three permitted axioms.
 * Cadence and Embers now share the Mellin transform calculation for a Fourier expansion. Mathlib supplies differentiability of the completed L-function in both weights. Lean checked the two modules in sequence.
+* In [PR #21](https://github.com/1337isnot1337/bsd-further/pull/21), EpsilonPhoenix removed 55 unused lemmas from Loc.Window and Price.View.Basic. The contributor reported rebuilding both modules and their direct callers.
+* Every use of the Prism kernel had q = 0. In [PR #26](https://github.com/1337isnot1337/bsd-further/pull/26), EpsilonPhoenix summed the geometric series for that case and integrated the resulting density directly. This also removed the last two Mask modules left over from #18.
+* For nested nonempty sets, the smaller set gains at least as much width when we add the same point to both. If the point already belongs to the larger set, monotonicity suffices. Otherwise the claim follows from submodularity of the label price. This removes the detour through Screen.Margin and Screen.Chart.
+* In the compactness proof the field and absolute value stay fixed. Each price law passes to the limit coordinate by coordinate. This saves 196 lines. The remaining 546 lines came from the unused polygon proof and estimates in Separation and TPM.Basic. Lean checked all five edited modules with cached dependencies.
+* The zeta proof now uses the Hadamard product from HeckeWeil.E1, counting zeros with their multiplicities. Lean checked seven modules through Energy.Zeta and DES.Wave. The axiom reports for packet_card, partial_limit, explicit, Scalar.bound and reflect_z contained only the three permitted axioms. In the capacity proof, applying expBot to the existing quoteVal gives the required valuation. Nine modules through TPM.Resource passed a separate check.
+* The callers in Tape.ImageRate and Tape.BetaLower use three of the 58 results in MapAPI. In [PR #27](https://github.com/1337isnot1337/bsd-further/pull/27), EpsilonPhoenix kept those three and removed four modules. The contributor reported six successful module builds and checked the axioms of mapAPI and integralAPI.
+* An earlier deletion in 871e428e broke HMeasure. The Shadow metaprogram looks up `opackOn_rep` by name. Restoring the original nine lines fixed the twelve missing-constant errors. Lean then checked Opack, HMeasure, HPerm and Tape.
+* The tensor price proof now uses the growth bound directly, and the finite-place argument uses Mathlib’s completions. The q-Pochhammer proof recovers interior values by the Cauchy integral. In the elliptic curve calculations, clearing denominators replaced the Laurent polynomial tactic. These changes and the smaller cuts in 21085ebf saved 4,741 lines. Focused checks included 34 price modules and the elliptic curve identities. The full proof still needs a joint build.
+* [PR #30](https://github.com/1337isnot1337/bsd-further/pull/30) by EpsilonPhoenix removed 57 unused lemmas. The place-value rewrite had already removed ten of them. The other 47 saved 217 lines across Grid.SPD and three matrix modules. The contributor reported builds of the edited modules and callers.
+* At 371cb8cd a Lake build of the changed arguments and selected callers passed, including TPM.Capacity, Sep.PanelProof, Gaussian.Focus, Comparison, Partition, Embers and both elliptic curve expansion modules. The call to Gaussian.Focus.api used in Join also compiled. All 22 axiom reports at this revision used only `propext`, `Classical.choice` and `Quot.sound`. Later changes to these dependencies have separate focused checks.
+* After 74611cf8 removed the import of Cube.Plane, Cube.Base lost the lemmas for distances along an affine line. Lean checked Cube.Base after we imported Mathlib.Analysis.Normed.Affine.AddTorsor directly.
 
 ## Reproduction
 

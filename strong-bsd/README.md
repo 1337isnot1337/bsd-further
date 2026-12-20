@@ -25,6 +25,7 @@ Divide $`C_E`$ by the right side with the group order omitted. The resulting pos
 | --- | --- | --- |
 | [Modular symbols at a prime](notes/finite-tests.md) | All 108 comparisons at conductors 37, 389 and 5077 agree. Of these, 105 have a nonzero class. | A finite set of congruences leaves the real limit undetermined. |
 | [Two primes at conductor 389](notes/mixed-tests.md) | All 528 pairs agree. There are 116 nonzero classes, of which 96 distinguish the sign. | The calculation covers the chosen points and primes. |
+| [Quadratic characters](notes/shifted-moments.md) | All 1,047 twist tests agreed. Of the 114 tests that used a pairing on a plane, 54 gave a nonzero bit. | The tests use three fixed lists of rational points. The proposed comparison in general uses the rank-zero formula at two. |
 | [Intervals at conductors 389 and 5077](notes/descent-radii.md) | Both $`C_E/(\Omega_E\operatorname{Reg}_E)`$ and its reciprocal differ from 1 by less than $`10^{-90}`$ in the interval calculation. | The intervals allow a nonzero discrepancy. The odd part of the Tate–Shafarevich group remains undetermined by this argument. |
 
 There is a concrete reason to keep the finite and real comparisons separate. Changing a denominator in [the Fricke calculation](notes/fricke.md) preserves every reduction under consideration while rescaling the real limit. The [symbol review](notes/symbols-audit.md) tracks the dependence on the choice of lift.
@@ -33,6 +34,7 @@ There is a concrete reason to keep the finite and real comparisons separate. Cha
 
 * [Three residues of one series](notes/affine-residues.md) express a quotient involving the analytic coefficient and the regulator. The [finite Fourier calculation](notes/adelic-translations-audit.md) identifies an arithmetic normalization. Showing that global continuation gives that normalization is open.
 * [The twist average](notes/twists.md) expresses the coefficient through auxiliary curves under the stated hypotheses. [The Selmer calculation](notes/truncation.md) explains why a direct match of individual classes loses information. [Growing Kummer levels](notes/kummer-critical.md) introduce an additional term.
+* [The quadratic quotient](notes/shifted-moments.md) compares modular symbols with the finite regulator after projecting to signs. See the [denominator bounds](notes/quadratic-denominators.md) and the proposed [recovery of the two-Selmer group and its pairing](notes/selmer-recovery.md) from prime twists. The latter needs an ambient cohomology space and prescribed Frobenius elements.
 * [The integral determinant calculation](notes/leading-unit.md) proposes divisibility tests for Heegner moments. Its last comparison needs additional hypotheses. A prime-by-prime calculation still requires a link to the complex coefficient.
 * [The construction over number fields](notes/descent.md) uses rank-zero and rank-one formulas for auxiliary curves to reach prescribed ranks in an extension. Its last section explains the obstruction to descending this argument to an arbitrary rational curve.
 

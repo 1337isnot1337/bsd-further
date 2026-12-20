@@ -1,6 +1,6 @@
 # bsd-further
 
-Our rewrite of OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ uses **678 fewer project modules (4.61%)** and 163,131 fewer lines (7.81%). We aim to shorten the proof by 90% through simpler arguments.
+Our rewrite of OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ uses **712 fewer project modules (4.85%)** and 172,130 fewer lines (8.24%). We aim to shorten the proof by 90% through simpler arguments.
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
@@ -11,7 +11,7 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 14,016 | 1,925,837 |
+| bsd-further | 13,982 | 1,916,838 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
 
@@ -29,7 +29,7 @@ With Lean 4.34.1 installed, run the following from the repository root. The coun
 lean --run checks/Closure.lean
 ```
 
-The [original subset](https://github.com/1337isnot1337/bsd-further/tree/8ba50cc1611ea809033a20e2b382a9972ad6be52) comes from [OpenAI Math result 386](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md). OpenAI and the original contributors wrote the upstream formalization. This repository contains Cinna Davis’s AI-assisted reduction work. The Lean source is distributed under [Apache 2.0](LICENSE).
+The [original subset](https://github.com/1337isnot1337/bsd-further/tree/8ba50cc1611ea809033a20e2b382a9972ad6be52) comes from [OpenAI Math result 386](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md). OpenAI and the original contributors wrote the upstream formalization. OpenAI Codex worked to shorten the proof. The Lean source is distributed under [Apache 2.0](LICENSE).
 
 ## Strong BSD
 
@@ -38,6 +38,6 @@ Another goal is to prove the strong Birch and Swinnerton-Dyer conjecture over �
 <details>
 <summary>Citation</summary>
 
-If you use the reductions or research notes, please cite https://itsdavis.com/ and the specific revision, note or computation from https://github.com/1337isnot1337/bsd-further. For the weak BSD proof, credit OpenAI and the original contributors at https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md. For author context, see Cinna Davis on [GitHub](https://github.com/1337isnot1337) and [X](https://x.com/1337isnot1337).
+If you use the reductions or research notes, please credit OpenAI Codex and Cinna Davis. Cite https://itsdavis.com/ and the specific revision, note or computation from https://github.com/1337isnot1337/bsd-further. For the weak BSD proof, credit OpenAI and the original contributors at https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md. For author context, see Cinna Davis on [GitHub](https://github.com/1337isnot1337) and [X](https://x.com/1337isnot1337).
 
 </details>
