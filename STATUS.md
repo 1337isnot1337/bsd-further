@@ -82,6 +82,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Finite tap envelope and replay fixes by AntDX316, 63df57a0 | 13,980 | 1,916,468 | 73,306,723 | 172,500 (8.26%) |
 | Wire price over the rationals by EpsilonPhoenix, 60ce680e | 13,980 | 1,916,371 | 73,303,614 | 172,597 (8.26%) |
 | Hecke–Weil interfaces, grid interpolation and arithmetic, b76a93a9 | 13,963 | 1,911,838 | 73,120,759 | 177,130 (8.48%) |
+| Interleaving finite states and sparse grids, 93482c82 | 13,962 | 1,911,273 | 73,095,137 | 177,695 (8.51%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -183,6 +184,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The only caller of the wire estimate uses the cold tariff over ℚ at unit scale and zero offsets. In [PR #32](https://github.com/1337isnot1337/bsd-further/pull/32), EpsilonPhoenix specialized the proof to those parameters. The contributor reported builds through PanelProof and three axiom checks. The combined source passed the import check. The full theorem on this revision and the independent comparator remain unchecked.
 * EpsilonPhoenix removed unused fields and helpers from the Hecke–Weil interfaces in [PR #35](https://github.com/1337isnot1337/bsd-further/pull/35). In [PR #37](https://github.com/1337isnot1337/bsd-further/pull/37) they traced the callers of the capacitor and refraction constructions and kept only the arguments those callers use. They reported builds of 24 and nine targets respectively. The axiom checks on the image, map and integral proofs in #35 returned only the three permitted axioms.
 * At b76a93a9, the price argument applies the finite grid estimate with zero error to get joint convexity. Wire prices now use the same crossing proof as the rank argument. Polynomial identities use paired evaluations and Lean’s ring reasoning. The tensor and arithmetic changes passed focused checks, including a 150-module build through Capacity on ebcae7b3. The checks for Caption and two Endgame calculations used isolated tests. The combined source passed the import check.
+* The crossing proof needs a positive growth rate for the logarithm of the state count. It never uses the value of that rate. In [Energy](OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Energy.lean), placing the occupied modes of each input in a separate residue class gives a lower bound on growth. A finite generating function gives the upper bound. We round three energies and recover the fourth by reflection. Lean checked the dimension theorem and [its caller](OAI/NumberTheory/RankCircuits/PriceGeometry/Crossing.lean). Both axiom reports list only the three permitted axioms. The sparse grid now uses the same exterior decomposition in both segment arguments. The combined import check passed.
 
 ## Reproduction
 
