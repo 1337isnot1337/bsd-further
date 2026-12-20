@@ -169,7 +169,7 @@ theorem polynomial [Fintype ι] [DecidableEq ι] (he : U.EntriesIn qReal)
 
 end Case
 
-public theorem Law.delta_limit_orth [RegionTheory]
+public theorem Law.delta_limit_orth
     (L : Law k p n β M μ ν g h) (hp : p.Valid k pool) (hs : p.axes n ⊆ s)
     (hv : k.Valid s true C) (hn : 0 ≤ C) (ho : C.TEq (p.form n) 0) :
     Tendsto (fun t : ℝ ↦ delta μ ν g h (diagId s) C (t • diagId s)) atTop (𝓝 0) := by

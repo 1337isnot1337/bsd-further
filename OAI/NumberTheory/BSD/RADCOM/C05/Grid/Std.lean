@@ -9,7 +9,7 @@ public section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Shape
 
-variable {k : Kinds} (s : Shape k) [HMat.RegionTheory]
+variable {k : Kinds} (s : Shape k)
 
 theorem critical_std : s.Critical ∅ s.std s.I :=
   critical_empty.mpr (Classical.epsilon_spec s.exists_point)

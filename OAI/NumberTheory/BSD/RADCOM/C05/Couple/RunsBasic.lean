@@ -51,12 +51,12 @@ theorem vol (h : s.Same t) (W : Grid T C) (F A) :
     W.vol s F A = W.vol t F A := by
   rw [Grid.vol, Grid.vol, h.sections]
 
-theorem ratio [HMat.RegionTheory] (h : s.Same t) (hf : s.IsFace F)
+theorem ratio (h : s.Same t) (hf : s.IsFace F)
     (W : Grid T C) (m A) :
     W.ratio s m F A = W.ratio t (m * s.I.relDelta t.I) F A := by
   rw [Grid.ratio, Grid.ratio, h.vol, h.cap hf, mul_assoc]
 
-theorem deficit [HMat.RegionTheory] (h : s.Same t) (hf : s.IsFace F)
+theorem deficit (h : s.Same t) (hf : s.IsFace F)
     (W : Grid T C) (m A) :
     W.deficit s m F A = s.I.relDelta t.I * W.deficit t (m * s.I.relDelta t.I) F A := by
   rw [Grid.deficit, Grid.deficit, h.vol, h.cap hf, mul_sub, ← div_div,
@@ -67,7 +67,7 @@ end Shape.Same
 namespace Grid
 
 section
-variable [C.Length] [HMat.RegionTheory] {W : Grid T C}
+variable [C.Length] {W : Grid T C}
 
 theorem Full.rebase (g : W.Full s rw m F) (h : s.Same t) (hf : s.IsFace F) :
     W.Full t rw (m * s.I.relDelta t.I) F := by
@@ -153,8 +153,6 @@ theorem dens_nonneg (W : Grid T C) (L : Slot k) : 0 ≤ W.dens L :=
 theorem response_nonneg (W : Grid T C) (L R : Slot k) : 0 ≤ W.response L R :=
   dens_nonneg ..
 
-variable [HMat.RegionTheory]
-
 theorem dens_ratio (W : Grid T C) (L : Slot k) :
     W.dens L = W.ratio L.shape (W.massAt L) ∅ L.width := by
   rw [dens, ratio, Slot.width, L.shape.cap_empty_self, mul_one]
@@ -235,8 +233,6 @@ theorem Runs.ground (g : W.Runs p Y L) : W.ground.Runs L :=
 theorem Sound.ind_level (g : W.Sound p Y L) (ha : a ⊆ p) :
     (L + Slot.bare (k.coord a)).Independent :=
   Slot.independent_add_bare g.ind (g.apart.smaller_right (k.fits_coord ha))
-
-variable [HMat.RegionTheory]
 
 theorem Sound.level (g : W.Sound p Y L) (ha : a ⊆ p) :
     (W.grid a).Sound (L + Slot.bare (k.coord a)) :=

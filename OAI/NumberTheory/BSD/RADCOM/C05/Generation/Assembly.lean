@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Service
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
@@ -19,7 +20,7 @@ private structure Stock (W : World T C) : Prop where
 
 section
 
-variable [T.BasicLaws] [C.Coker] [C.Ranked] [WallFreezeTheory] [HMat.RegionTheory]
+variable [T.BasicLaws] [C.Coker] [C.Ranked] [WallFreezeTheory]
 
 private theorem grids {k : Kinds} {pool : Set ℕ} {P : Padded T C} (h : P.IsTwo k pool true)
     (s : Finset ℕ) :
@@ -170,7 +171,7 @@ end OAI.NumberTheory.BSD.RADCOM.C05.Generation
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Generation
 
-public theorem worldGeneration [HMat.RegionTheory] [WallFreezeTheory] :
+public theorem worldGeneration [WallFreezeTheory] :
     WorldGeneration where
   generate h hinf := by
     obtain ⟨_, eq, s⟩ := stock h

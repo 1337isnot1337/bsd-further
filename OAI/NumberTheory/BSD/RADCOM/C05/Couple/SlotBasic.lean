@@ -96,7 +96,7 @@ theorem ortho (h : L.Independent) : L.anchor.Ortho L.pair :=
 theorem cost (h : L.Independent) : L.anchor.cost = L.width :=
   (Shape.critical_empty.mp h.critical).2
 
-theorem cap [HMat.RegionTheory] (h : L.Independent) (A) :
+theorem cap (h : L.Independent) (A) :
     L.shape.cap L.anchor A = 1 := by
   rw [← h.critical.cap_eq]
   exact L.shape.cap_empty_self
@@ -156,8 +156,6 @@ theorem of_fits (h : L.Independent) (hf : L.shape.Fits R.shape)
     (hp : L.pair = R.pair) (hn : L.size = R.size) : L.Same R :=
   ⟨hf.same (R.dim_le.trans_eq (h.dim.trans hn).symm),hp,hn⟩
 
-variable [HMat.RegionTheory]
-
 theorem relDelta_pos (h : L.Same R) : 0 < L.width.relDelta R.width :=
   h.shape.relDelta_pos
 
@@ -192,12 +190,12 @@ theorem rewidth_strict (ha : L.shape.Valid false A) (hp : L.width.Strict A) :
   obtain ⟨s,h,rfl⟩ := ha.exists_same hp
   exact ⟨(rewidth_spec h).1, congrArg Shape.I (rewidth_spec h).2⟩
 
-theorem rewidth_cap [HMat.RegionTheory] (ha : L.shape.Valid false A)
+theorem rewidth_cap (ha : L.shape.Valid false A)
     (hp : 0 < L.shape.cap ∅ A) :
     L.Same (L.rewidth A) ∧ (L.rewidth A).width = A :=
   rewidth_strict ha (ha.cap_empty_pos.mp hp)
 
-theorem exists_change [HMat.RegionTheory] (ha : L.shape.Valid false A)
+theorem exists_change (ha : L.shape.Valid false A)
     (hp : 0 < L.shape.cap ∅ A) :
     ∃ R, L.Same R ∧ R.width = A :=
   ⟨_, rewidth_cap ha hp⟩

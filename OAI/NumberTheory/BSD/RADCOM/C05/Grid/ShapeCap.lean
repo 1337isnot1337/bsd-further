@@ -200,7 +200,7 @@ end OAI.NumberTheory.BSD.RADCOM.C05.Shape
 /-!
 ## Capacities, large and critical completions
 
-Interface to `RegionTheory` in the face/shape language.
+Capacity estimates in the face/shape language.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Shape
@@ -280,8 +280,6 @@ theorem Apart.critical (h : s.Apart t) (hf : s.Critical F P A) (hg : t.Critical 
 end Sum
 
 /-! ### Capacity -/
-
-variable [HMat.RegionTheory]
 
 theorem cap_empty (s : Shape k) (A) : s.cap ∅ A = s.I.relDelta A := by
   rw [cap, Face.cost_empty, HMat.capacity_zero_cost]
@@ -501,8 +499,6 @@ private theorem interior_closure_subset {V : Type} [NormedAddCommGroup V] [Norme
   rw [← (h.closure.interior_nonempty_iff_affineSpan_eq_top.mp ⟨x, hx⟩)]
   exact affineSpan_le.mpr <|
     closure_minimal (subset_affineSpan _ _) (affineSpan ℝ U).closed_of_finiteDimensional
-
-variable [HMat.RegionTheory]
 
 private theorem steps_of_strict_real (ha : s.Valid true A) (h : s.I.Strict A) :
     s.Steps true A := by

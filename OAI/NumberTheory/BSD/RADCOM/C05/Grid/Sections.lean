@@ -99,8 +99,6 @@ theorem vol_le_large (large : s.Large F P A) (ha : s.Valid rw A) :
 
 end IsGrid
 
-variable [HMat.RegionTheory]
-
 namespace IsGrid
 
 variable (g : W.IsGrid s rw m)
@@ -176,7 +174,6 @@ theorem res_iso (full : W.Full s rw m F) (crit : s.Critical F P A)
   exact le_rfl
 
 
-omit [HMat.RegionTheory] in
 theorem res_mono_sub (large : s.Large F P A) (ha : s.Valid rw A)
     (hg : s.IsFace G) (r : G.Refines F) (p : P.Refines G) :
     ((W.sections s).res F G A).Mono := by

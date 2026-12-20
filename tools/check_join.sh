@@ -23,6 +23,8 @@ echo "The endpoint supplies the local polynomials to Arithmetic and both prime e
 echo "The new Haar proof has no upstream counterpart. Its eight arguments are compared."
 echo "The old modularity, Rankin and analytic providers are excluded. C09 gets the rational zero bound directly."
 echo "Split.theory now takes the four original external inputs to the splitting construction."
+echo "Capacity lemmas are applied directly. The old RegionTheory argument is omitted."
+echo "Binary matching now uses CodeFacts directly in C11.opStepTheorem and C11.XY.unaryService."
 echo "Aliases and TPM.supply are expanded. The comparison excludes provider internals."
 sed 's/RADCOM[.]pnt_effective$/RADCOM.rational_line/;
      s/@_root_[.]OAI[.]NumberTheory[.]RankCircuits[.]PNT[.]Effective :=$/@_root_.OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=/' \
@@ -33,10 +35,23 @@ awk '
   # The nine intermediate Split tasks are ordinary theorems now. Retain
   # their external dependencies in first-use order, including VenueTask.
   /^public theorem / {
+    capacity=($3 ~ /[.]Join[.]HMat[.]RegionTheory$/)
+    regions+=capacity
+    binary=($3 ~ /[.]Join[.]C11[.]GrAssign[.]BinaryService$/)
+    binaries+=binary
+    opstep=($3 ~ /[.]Join[.]C11[.]OpStepTheorem$/)
     task=($3 ~ /[.]Join[.]Split[.](Upgrade|Fitting|Lift|Read|Install|Correct|Execute|Amplify|Reduce)Task[. ]?/)
     if (task) { internal[$3]=1; tasks++ }
     combine=($3 ~ /[.]Join[.]Split[.]Theory[.]/)
   }
+  binary { next }
+  /[.]Join[.]C11[.]GrAssign[.]BinaryService[)]$/ { bsargs++; next }
+  opstep && /[.]Join[.]C11EC[.]PathFacts[)]$/ {
+    print "      (@_root_." j "C11EC.CodeFacts)"
+    codes++
+  }
+  capacity { next }
+  /[.]Join[.]HMat[.]RegionTheory[)]$/ { capargs++; next }
   task && /^      [(]@.*[)]$/ {
     dep=$1; sub(/^[(]@_root_[.]/,"",dep); sub(/[)]$/,"",dep)
     if (!(dep in internal) && !seenArg[dep]++) args[++argc]=$0
@@ -64,7 +79,7 @@ awk '
     print "      (@_root_." j "HaarInput)"
     m++
   }
-  END { if (n!=1 || m!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6) exit 1 }
+  END { if (n!=1 || m!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1) exit 1 }
 ' > "$work/original"
 case "${2:-}" in
   --wiring)

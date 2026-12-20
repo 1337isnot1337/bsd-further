@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Ledger
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score
@@ -18,7 +19,7 @@ namespace Grid.Runs
 variable {T : Tower} {C : Sheet} {k : Kinds}
   {W : Grid T C} {L R R' : Slot k} {S : ScoreTest}
 
-variable [Ambient C] [T.Laws] [HMat.RegionTheory] [SectionsTheory]
+variable [Ambient C] [T.Laws] [SectionsTheory]
 
 variable (g : W.Runs (L+R))
 include g
@@ -65,7 +66,7 @@ namespace Couple
 
 open Grid
 
-public theorem ledger [HMat.RegionTheory] [SectionsTheory] [ScoreDetection] :
+public theorem ledger [SectionsTheory] [ScoreDetection] :
     LedgerTheory where
   bounded hs := ⟨_, fun _ _ g =>
     (le_abs_self _).trans (hs.abs_eval_le g.flip.after.toIsGrid)⟩

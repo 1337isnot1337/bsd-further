@@ -29,7 +29,7 @@ variable {J : Type} {C : Sheet} {V W Z : WallRep C J} {D : WallDom}
 open Stab DetRay HMat WallDom
 
 namespace StripCase
-variable {U : HMat ℕ → C.Cut} {r : Wall J} [RegionTheory]
+variable {U : HMat ℕ → C.Cut} {r : Wall J}
 variable (b : W.Strip D ℓ s c U r t) (h : W.IsDet D ℓ s c) (d : D.On s)
 include b h d
 
@@ -146,7 +146,7 @@ private theorem kernel :
 
 variable [C.Ranked] [Nontrivial J] [WallDetTheory]
 
-theorem std [RegionTheory] (tv : V.Typed (axes s rw))
+theorem std (tv : V.Typed (axes s rw))
     (rk : ∀ ⦃A⦄, (axes s rw).Valid A → (V.X A).rk = a * (A.restr s).detP) :
     V.IsStd s rw a := by
   have d := axes_closed s rw
@@ -232,7 +232,7 @@ end WallRep.Inheritance
 
 open WallRep.Inheritance HMat
 
-public theorem wall_theory [WallDetTheory] [RegionTheory] : WallTheory where
+public theorem wall_theory [WallDetTheory] : WallTheory where
   toWallDetTheory := inferInstance
   strip_cover b h d := StripCase.cover b h d
   strip_markCover b h d pc ps ml mc st := StripCase.markCover b h d pc ps ml mc st

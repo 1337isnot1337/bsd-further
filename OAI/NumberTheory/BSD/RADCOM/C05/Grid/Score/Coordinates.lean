@@ -33,8 +33,6 @@ theorem two_det {U : Block} (h : U.PSD) :
     mul_max_of_nonneg _ _ h.a, mul_zero, mul_sub, mul_inv_cancel_left₀ hz]
   exact max_eq_left h.det
 
-variable [HMat.RegionTheory]
-
 theorem cap_det {U : Block} (h : U.PSD) : p.s.cap ∅ (p.mat U) = U.det := by
   let f : Unit ⊕ Unit → p.axes := Sum.elim (fun _ => ⟨_, p.hi⟩) (fun _ => ⟨_, p.hj⟩)
   have hf : Function.Bijective f := by
@@ -202,8 +200,6 @@ theorem roundtrip {A} (h : k.Valid P.axes true A) :
     exact Finset.disjoint_left.mp P.dis.symm hi (((P false).enc_real e _).coord.on.1 n)
 
 def config : Config := ⟨P.face e, fun _ _ le => .of_subset (P.anti e le)⟩
-
-variable [HMat.RegionTheory]
 
 theorem prod (u m) :
     (e.L ^ 4)⁻¹ * P.s.cap ((P.config e).face m) (P.enc e u) =

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Domain
 public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Universal
@@ -39,14 +40,13 @@ structure Good (k : Kinds) (s : Finset ℕ) (F : Face) (n : Node T C) : Prop whe
 
 namespace Good
 
-variable {F : Face} {n : Node T C} (h : n.Good k s F) [HMat.RegionTheory]
+variable {F : Face} {n : Node T C} (h : n.Good k s F)
   {v : QRow ℕ} {p : Wall ℤ}
 
 open HMat
 
 local notation "ℓ" => Length.loc C
 
-omit [RegionTheory] in
 private theorem row (b : k.RayOn s v) :
     v.RowLE (diagId s).mat :=
   QMat.rowLE_diagId.mpr b.cols

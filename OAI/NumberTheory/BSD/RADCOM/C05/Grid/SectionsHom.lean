@@ -52,14 +52,13 @@ theorem Hom.agreeNodes_src {D : GridDom} (h : W.Hom D Z f) (a : V.AgreeNodes D.N
   comm b := by rw [a.arrow b.srcF, h.comm b]
 
 variable [T.Laws] [C.Length] [C.Ab] [C.Linear KB] [C.Complete] [C.HonestMeets]
-  [HMat.RegionTheory] [SectionsTheory]
+  [SectionsTheory]
 
 namespace Hom
 
 variable (h : W.Hom (s.dom rw) Z f)
 include h
 
-omit [HMat.RegionTheory] in
 theorem liftSections_spec (w : W.Laws (s.all rw)) (z : Z.IsGrid s rw n)
     (hf : s.IsFace F) (ha : s.Valid rw A) :
     (W.liftSections s Z f F A :ₒ W.X F A ⟶ (Z.sections s).X F A) ∧
@@ -115,7 +114,6 @@ theorem sections (w : W.IsGrid s rw m) (z : Z.IsGrid s rw n) :
 variable (w : W.IsGrid s rw m) (z : Z.IsGrid s rw n)
 include w z
 
-omit [HMat.RegionTheory] in
 theorem res_sectionsMap (hf : s.IsFace F) (hg : s.Node G) (r : G.Refines F)
     (ha : s.Valid rw A) :
     (Z.sections s).res F G A ⊚ W.sectionsMap s Z f F A =

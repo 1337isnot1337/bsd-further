@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Lab
 
@@ -146,7 +147,7 @@ lemma intercept (p : P.Valid i.axes) (a : W.Valid E.r A) {r t : ℝ}
 
 
 variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 
 /-- Profile from appending to an arbitrary border on stage axes. -/

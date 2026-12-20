@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
@@ -18,8 +19,6 @@ variable (d : D.On s)
 include d
 
 theorem row (hv : D.Ray v) : v.RowLE (diagId s).mat := QMat.rowLE_diagId.mpr (d.cols hv)
-
-variable [RegionTheory]
 
 theorem capacity_regular
     (loc : W.IsLocal D ℓ)
@@ -71,7 +70,6 @@ theorem det_regular (loc : W.IsLocal D ℓ)
     W.Regular D ℓ :=
   det_translate (B := 0) (c := c) d loc (fun _ a => by rw [len a, sub_zero])
 
-omit [RegionTheory] in
 theorem span_profile (h : W.IsDet D ℓ s c) (hv : D.Ray v)
     (hA : D.Valid A) (pd : A.PosDefOn s) :
     W.Profile D ℓ A v (A.span s v) (c * (A.restr s).detP / A.span s v) := by
@@ -99,14 +97,13 @@ theorem freeze_length [WallRayTheory] [ℓ.Strict] [Nontrivial J]
   rw [fz.len d.toClosed hp h.isLocal h.laws h.cover t hA g]
   ring
 
-omit [RegionTheory] in
 theorem cost_sq (hv : D.Ray v) : (diagId s).IsCost v.sq :=
   isCost_sq (diagId_nonneg s) (row d hv)
 
 end WallRep.DetRay
 open WallRep.DetRay
 
-theorem wall_det_theory [WallFreezeTheory] [RegionTheory] : WallDetTheory where
+theorem wall_det_theory [WallFreezeTheory] : WallDetTheory where
   toWallFreezeTheory := inferInstance
   grows h d hv :=
     fun _ a =>

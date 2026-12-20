@@ -62,7 +62,7 @@ theorem pleasant_poly (I C : HMat ℕ) (U : QMat ℕ ι) : Pleasant (poly I C U)
 public theorem valid_cost (hv : k.Valid s true C) (hn : 0 ≤ C) : (diagId s).IsCost C :=
   ⟨diagId_nonneg _,hn,QMat.rowLE_diagId.mpr hv.on.2⟩
 
-variable [RegionTheory] {U : QMat ℕ ι}
+variable {U : QMat ℕ ι}
 
 theorem cap_poly (hc : (diagId s).IsCost C) (hf : (diagId s).IsTFrame C U)
     (he : U.EntriesIn qReal)

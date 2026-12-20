@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Step
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Unary
-public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Binary
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecService
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.API
@@ -27,9 +28,9 @@ open Sheet C11EC GrAssign
 
 public theorem opStepTheorem
     [AssignTheorem] [CoupledPlane.API] [Label.ColumnShift.API]
-    [UnaryService] [BinaryService] [GaugeOp.SecService]
+    [UnaryService] [GaugeOp.SecService]
     [Chart.FreeTheory] [Op.LiftService] [XY.ReadingService]
-    [PathFacts] [AmpleFacts] :
+    [CodeFacts] [PathFacts] [AmpleFacts] :
     OpStepTheorem := by
   constructor
   intro _ u C D

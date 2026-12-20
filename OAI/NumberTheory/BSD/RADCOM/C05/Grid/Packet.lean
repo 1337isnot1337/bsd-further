@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Core
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeDouble
@@ -94,9 +95,6 @@ theorem cost_teq (n) :
     rw [smul_zero] at z
     exact z.trans F.cost.teq_self_zero.symm)
 
-variable [HMat.RegionTheory]
-
-
 theorem eventually_large (p : s.Point G) :
     ∀ᶠ n in atTop, ∀ A, s.Valid true A → ‖A‖ ≤ Rad n → s.Large F (expand F G n) A := by
   have c : s.Critical ∅ G G.cost := ⟨p, Finset.empty_subset _, .refl ..⟩
@@ -139,7 +137,7 @@ structure Packet (s : Shape k) (F : Face) (n : ℕ) (P : Face)
     ∀ {U mark}, (∀ G ∈ B, U G) → Closed s A U mark → mark P → ∀ G ∈ B, mark G
   cost (A : HMat ℕ) : bulk s B A ≤ ε * weight s n A
 
-variable [HMat.RegionTheory] {B D : Finset Face} {ε η : ℝ}
+variable {B D : Finset Face} {ε η : ℝ}
 
 theorem bulk_union_le (h : ∀ G ∈ B, s.IsFace G) (D : Finset Face) (A) :
     bulk s (B ∪ D) A ≤ bulk s B A + bulk s D A := by
@@ -271,7 +269,6 @@ omit p fp
 
 variable {mark : Face → Prop}
 
-omit [HMat.RegionTheory] in
 private theorem Closed.expand
     (c : Closed s A (Star s.Node F) mark)
     (l : s.Large F P A) (mp : mark P) (n) :
@@ -348,7 +345,6 @@ private theorem exists_blocks :
   simp only [goal, Nat.unpair_pair] at ok
   exact ok (hj _ ((Nat.right_le_pair i j).trans (by omega)))
 
-omit [HMat.RegionTheory] in
 private theorem weight_succ (n : ℕ) (A : HMat ℕ) :
     2 * weight s n A ≤ weight s (n+1) A := by
   have r := rad_pos n
@@ -357,7 +353,6 @@ private theorem weight_succ (n : ℕ) (A : HMat ℕ) :
   gcongr
   exact rad_mono n.le_succ
 
-omit [HMat.RegionTheory] in
 private theorem threshold_exists (m : ℕ) (A : HMat ℕ) :
     ∃ k, ‖A‖ ≤ Rad (m+k+1) ∧ Rad (m+k) ≤ Rad m * (1 + ‖A‖) := by
   have h : ∃ k, ‖A‖ ≤ Rad (m+k+1) := by

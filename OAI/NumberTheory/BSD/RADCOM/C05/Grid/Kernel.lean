@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Pattern
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Spec
@@ -66,8 +67,6 @@ private theorem Rigid.profile (r : Rigid W s m) (hf : s.Node F) :
   nonneg _ _ := Ob.rk_nonneg _
   le _ := r.le hf
 
-variable [HMat.RegionTheory]
-
 private def q (s : Shape k) (W : Grid T C) (F : Face) (A : HMat ℕ) : ℝ :=
   (W.X F A).rk / s.cap F A
 
@@ -85,7 +84,6 @@ private theorem Rigid.critical (r : Rigid W s m) (hf : s.Node F)
   rw [on.src, on.tgt] at eq
   rw [← r.point c.point ha (s.valid_self _), q, q, c.cap_eq A, eq]
 
-omit [HMat.RegionTheory] in
 private theorem slope_bound {a b c x y z : ℝ} (ha : 0 < a) (hc : 0 < c)
     (h : a = max (b-c) 0) (g : x / a ≤ y / b) (f : y ≤ x + z) : x / a ≤ z / c := by
   have ba : a = b-c := by rcases max_choice (b-c) 0 with h' | h' <;> linarith
@@ -274,7 +272,7 @@ theorem KillsMembers.sub [C.Reg] {D : GridDom} (k : W.KillsMembers D)
     exact ((t.sub U).d hf ha hs).apply_mem _
   rw [← Arr.comp_apply, (u.incl t).d hf ha hs, Arr.comp_apply, k hf ha hs hm]
 
-variable [C.Reg] [C.Linear KB] [C.Length] [T.BasicLaws] [HMat.RegionTheory]
+variable [C.Reg] [C.Linear KB] [C.Length] [T.BasicLaws]
 
 /-- Joint kernel rigidity by membership. -/
 theorem IsGrid.stableGrid_of_joint [C.Ranked]

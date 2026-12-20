@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Farm
 import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Support
@@ -55,7 +56,6 @@ public theorem setup : (G.orchard W).Setup where
 
 variable [T.Laws] [C.Ranked] [C.Ab]
   [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
-variable [HMat.RegionTheory]
 variable [Appending]
 
 theorem ranks (hx : X ∈ F.shift.dom) :
@@ -105,7 +105,6 @@ theorem fraction_aux {l : Lane C} {s u} (hu : Term W s l.single u)
   rw [mul_mul_mul_comm, mul_mul_mul_comm b.μ, mul_comm b.μ c.μ]
   exact mul_le_mul_of_nonneg_left (hu.fraction hc hb le) (mul_pos hc' hb').le
 
-variable [HMat.RegionTheory]
 variable [Appending]
 
 theorem fraction [LinearOrder G.carrier.idx] {X Y} (hx : X ∈ F.shift.dom)
@@ -129,7 +128,6 @@ end Farm
 open Filter Topology
 
 section
-variable [HMat.RegionTheory]
 variable [C.Linear KB] [W.Good]
 variable [T.Laws] [C.Ranked] [C.Ab]
   [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Variation
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
@@ -9,8 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Post.Elimination
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Post
 open OAI.NumberTheory.HeckeWeil.AR Sheet HMat Filter Topology
 
-variable [RegionTheory]
-  {T : Tower} [T.BasicLaws] {C : Sheet} [C.Length] [C.Ranked]
+variable {T : Tower} [T.BasicLaws] {C : Sheet} [C.Length] [C.Ranked]
   [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB] [C.Compatible KB]
   {W : World T C} [hW : W.Good]
   {s t : Finset ℕ} {l : Lane C} {c d : Carrier C} {u : Ev C.Cut}
@@ -29,7 +29,7 @@ theorem Term.fraction_face (hu : Term W s l.single u)
     hu.freeze (ha.withWidth Kinds.Valid.zero)
   simpa [Lane.X_freeze] using (control ha.above.has).fraction hx ha.valid hb le
 
-omit [RegionTheory] [T.BasicLaws] [C.Biexact] [C.Compatible KB] in
+omit [T.BasicLaws] [C.Biexact] [C.Compatible KB] in
 theorem Term.len_disjoint (hu : Term W s c u)
     {F A B} (ha : W.Valid s A) (hb : W.At t F B) (hd : Disjoint s t) :
     len (u (s ∪ t) F (A + B)) =

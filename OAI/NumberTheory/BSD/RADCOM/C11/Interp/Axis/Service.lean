@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Unary
-public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Binary
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecService
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
@@ -17,7 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.XY
 
 open AG AG.Space C11EC
 
-theorem unaryService [GaugeOp.SecService] [GrAssign.BinaryService]
+theorem unaryService [GaugeOp.SecService]
     [CodeFacts] [PathFacts] [CubeLaw] [Op.MinimalService] :
     GrAssign.UnaryService := by
   constructor

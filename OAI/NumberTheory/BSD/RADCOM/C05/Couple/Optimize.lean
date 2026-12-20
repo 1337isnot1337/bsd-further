@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Ledger
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
@@ -84,7 +85,7 @@ theorem report_after (W : Grid T C) (L R : Slot k) :
   · simp only [report, Grid.scoreAt, Grid.after_after]
     rw [add_comm R]
 
-variable [SplitTheory] [HMat.RegionTheory] [AtomAPI]
+variable [SplitTheory] [AtomAPI]
   {W : Grid T C} (gw : W.Runs (H.slot + R))
 
 include gw
@@ -118,7 +119,7 @@ theorem profile : Profile (H.report W R).profile := by
   rw [← mul_assoc, ← H.a.area ind hs, ← H.a.area ind (hs.trans_le hle)]
   exact congrArg (fun z => z * _) ((H.a.same 1 s).shape.relDelta _).symm
 
-omit [HMat.RegionTheory] [AtomAPI] in
+omit [AtomAPI] in
 /-- Detection combines with this to bound the profile away from 1. -/
 theorem lower [Shear] :
     2 * (H.report W R).profile 1 - 1 ≤ W.response H.slot R := by
@@ -200,7 +201,7 @@ theorem Reliable.concentrate (h : Reliable p Y H A x r S)
     exact ((H.a.same 1 q).add_right _).add_right _
   · exact mix.score (U := H.slot) (V := A+L) (.refl _) H.good
 
-variable [HMat.RegionTheory] [Shear] [Conditioning]
+variable [Shear] [Conditioning]
 
 theorem Reliable.piece (h : Reliable p Y H A x r S) (z : AtomPair k) {t} (ht : t ∈ r.tests)
     (hf : Family p Y H A x W (L + z.slot t)) {D : Duo T} (hd : D.Fits L) :
@@ -248,7 +249,7 @@ end Reliable
 
 section Product
 
-variable [HMat.RegionTheory] {P : Grid T C → Slot k → Prop}
+variable {P : Grid T C → Slot k → Prop}
   {r : Round} {h : ℚ → ℝ}
   (hp : Profile h) (hf : Healthy P r h)
 include hp hf
@@ -331,7 +332,7 @@ theorem Head.gap_le [AtomAPI] [LedgerTheory]
   rw [gap, height, ← mul_one_sub, ← H.a.area gw.ind.left ht]
   exact LedgerTheory.deficit gw hB (H.a.same 1 t)
 
-theorem initial [HMat.RegionTheory] [AtomAPI] [LedgerTheory]
+theorem initial [AtomAPI] [LedgerTheory]
     (hp : q.Valid k pool) (hy : Y.Trailing k q.pad) (hz : GridOutput k q Y) :
     ∃ H : Head k, H.slot = q.run k 0 2 ∧ ∃ S > (0 : ℝ),
       ∀ r : Round, ∀ m, ∃ n ≥ m, ∃ V : PadGrid T C,
@@ -398,7 +399,7 @@ end OAI.NumberTheory.BSD.RADCOM.C05
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Couple
 open Optimize
 
-public theorem finiteWitness [SplitTheory] [HMat.RegionTheory] [AtomAPI]
+public theorem finiteWitness [SplitTheory] [AtomAPI]
     [LedgerTheory] [Shear] [Conditioning] [Flatness] :
     FiniteWitness where
   get {T} _ {C} _ {k pool q} hp _ hc {Y} hy hz {b} hb := by

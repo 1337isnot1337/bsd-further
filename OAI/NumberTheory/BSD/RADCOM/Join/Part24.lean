@@ -426,7 +426,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.GradeStep.Main
 import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Thin
 import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.Proof
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Service
-import OAI.NumberTheory.BSD.RADCOM.C11.Interp.BinaryProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Main
 import OAI.NumberTheory.BSD.RADCOM.C11.Match.Selection
@@ -642,7 +641,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Proof.Laws
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Steps
 import OAI.NumberTheory.BSD.RADCOM.Pencil.WordFamily
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
-import OAI.NumberTheory.BSD.RADCOM.Region.Proof
 import OAI.NumberTheory.BSD.RADCOM.ST.CheapProof
 import OAI.NumberTheory.BSD.RADCOM.ST.ChebotProof
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Provide
@@ -894,15 +892,15 @@ theorem Join.LitMult.Arithmetic : LitMult.Arithmetic :=
   from_providers LitMult.arithmetic cubeLaw Join.Curve.WidthRank
 
 theorem Join.WallDetTheory : WallDetTheory :=
-  from_providers wall_det_theory wall_freeze_theory wall_ray_theory HMat.regionTheory
+  from_providers wall_det_theory wall_freeze_theory wall_ray_theory
 
 theorem Join.PacketRF.Pricing : PacketRF.Pricing :=
   from_providers PacketRF.pricing Join.SlotTheory PacketRF.shortening wall_theory
-    Join.WallDetTheory HMat.regionTheory
+    Join.WallDetTheory
 
 theorem Join.C05.Coupling : @C05.Coupling Sheet.upTheory :=
   from_providers C05.coupling Sheet.upTheory C05.collapseProof C05.iteration C05.Couple.finish
-    C05.Couple.asymptote HMat.regionTheory C05.Couple.split_service C05.Grid.sectionsTheory
+    C05.Couple.asymptote C05.Couple.split_service C05.Grid.sectionsTheory
     C05.Grid.volumeTheory C05.Couple.atomAPI C05.Couple.volumeDensity C05.Couple.finiteWitness
     C05.Couple.ledger C05.scoreDetection C05.Couple.shear C05.Couple.condition
     C05.Couple.flatness C05.Couple.collapse C05.worldTransport C05.gridExtraction
@@ -989,7 +987,7 @@ theorem Join.C06.Stage : C06.Stage :=
     C06.PP.tensor_theory Sheet.Abel.theory Builder.whiskering_available C06.Transfer.studio
     C06.Transfer.sight C06.Transfer.casting PacketRF.transport Join.JetLaw Join.WallDetTheory
     C06.Transfer.foundation C06.Transfer.propagation Join.PacketRF.Pricing
-    C06.Transfer.Grading.service wall_theory HMat.regionTheory C06.Transfer.use_press
+    C06.Transfer.Grading.service wall_theory C06.Transfer.use_press
     Join.C05.Coupling C06.Diagonal.first wall_freeze_theory wall_ray_theory
     Join.C06.Transfer.MachineTheory C06.Transfer.optimize C06.Transfer.seed
     C06.Transfer.cashCompact C06.Transfer.exit C06.Diagonal.second PacketRF.shortening
@@ -1013,7 +1011,7 @@ theorem Join.Trials.BatchService : Trials.BatchService :=
     Join.LitMult.Arithmetic Join.Tower.BaseMultAPI Join.JetLaw Join.PacketRF.Pricing
     Trials.Kit.naturalLaw Trials.Kit.priceLaw Cones.CostProof.provide Join.SlotTheory
     Switch.service PacketRF.RetrofitProof.provide PacketRF.shortening wall_theory
-    Join.WallDetTheory HMat.regionTheory Coh.feeTheory Trials.Kit.signalLaw
+    Join.WallDetTheory Coh.feeTheory Trials.Kit.signalLaw
     Join.PhaseV.MaskTheory
 
 theorem Join.PhaseRF.PushThm : @PhaseRF.PushThm Coh.Place.Evaluation.eval :=
@@ -1024,7 +1022,7 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
   from_providers C07.stage Coh.Place.Evaluation.eval Trials.Rig.rawThm Trials.Rig.supplyThm
     Join.Trials.BatchService C06.Transfer.unfreeze Sheet.upTheory
     Join.C06.Transfer.MachineTheory PacketRF.transport Join.JetLaw PacketRF.vMarkSeed
-    Join.Pen.Laws Join.WallDetTheory PacketRF.shortening wall_theory HMat.regionTheory
+    Join.Pen.Laws Join.WallDetTheory PacketRF.shortening wall_theory
     Trials.Rig.builtThm Trials.Rig.readThm Trials.provideDecoder Trials.Rig.calibrationThm
     PhaseV.provideCalibrationTheory Join.PhaseV.MaskTheory Eul.gramTheory Trials.Rig.loopThm
     PhaseRF.moveTheory PhaseRF.localTheory PhaseRF.bridgeTheory Trials.separation
@@ -1125,7 +1123,7 @@ theorem Join.C11.Stage : C11.Stage :=
     Deg.compareLimit_service Deg.provideCompareCalls Realize.Pad.padLimitService
     C11.Build.sealTask C11.gradeStep_service C11.opStepTheorem C11.assign_theorem
     C11.CoupledPlane.api Label.ColumnShift.proof C11.XY.unaryService C11.GaugeOp.secService
-    Join.C11EC.PathFacts C11.GrAssign.binaryService Join.C11EC.CodeFacts cubeLaw
+    Join.C11EC.PathFacts Join.C11EC.CodeFacts cubeLaw
     C11.Op.minimalService C11.Op.liftService C11EC.provide_ampleFacts AG.cohigher
     Curve.thetaPositive C11.XY.readingService C11.cToE C11.Spectrum.spectrum_service
     C11.Spectrum.pureTheorem C11.Spectrum.strongTheory C11.HiddenEI.supply
@@ -1174,7 +1172,7 @@ theorem Join.C13.Stage : C13.Stage :=
     Join.LitMult.Arithmetic Join.Coh.HWallsAPI C13.translate C13.Trial.finish
     C13.Opening.openBank provideSlotAffine Join.SlotTheory rfTransport PacketRF.transport
     Join.JetLaw Join.PacketRF.Pricing PacketRF.RetrofitProof.provide PacketRF.shortening
-    wall_theory Join.WallDetTheory HMat.regionTheory VMark.verticalTheory Join.VMark.JointTheory
+    wall_theory Join.WallDetTheory VMark.verticalTheory Join.VMark.JointTheory
     Join.VMark.PECTheory C13.Center.provide C13.Trial.geometry Join.Cones.LoomTheory
     Join.Mix.MarkerAPI Join.Mix.PacketAPI Mix.displaceAPI Join.Sheet.BackAPI C13.Trial.shipping
     C13.Cube.DeckBuild.deal C13.Cube.Grading.grade Coh.Place.Evaluation.eval

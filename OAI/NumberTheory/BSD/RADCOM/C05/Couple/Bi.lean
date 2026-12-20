@@ -98,8 +98,6 @@ theorem full_add (hf : L.shape.IsFace F) (ho : F.Ortho L.pair)
   g.full (g.apart.face hf hh.face)
     ((g.apart.face hf hh.face).ortho_union ho (hh.ortho R.pairing))
 
-variable [HMat.RegionTheory]
-
 omit [T.Laws] [SectionsTheory] in
 theorem bi_rk (hf : L.shape.IsFace F) (ho : F.Ortho L.pair)
     (ha : L.shape.Valid false A)

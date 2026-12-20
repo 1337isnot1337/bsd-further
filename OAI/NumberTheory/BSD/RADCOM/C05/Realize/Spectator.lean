@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Profile
 
@@ -119,8 +120,6 @@ lemma eliminate {c z} (h : Term W i.axes c z) (w : W.Valid E.r A) {a : ℝ} (pos
   rw [S.axes_insert, S.offset_eq, S.border, Border.extend_appendWidth, tilt, Border.plusCov_appendWidth]
   exact r
 
-variable [HMat.RegionTheory]
-
 lemma raw (h : P.Valid i.axes) (w : W.Valid E.r A) {a : ℝ} (pos : 0 < 1+a) :
     E.raw S.next (S.slide P a) A =
       (1+a) * P.profile i.axes (S.tilt a) E.q (A.quad E.x) := by
@@ -154,10 +153,9 @@ lemma profile_flat (a t : ℝ) :
   simp [tilt]
 
 variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 
-omit [HMat.RegionTheory] in
 lemma asym_flat (h : P.Valid i.axes) (a t : ℝ) :
     P.asym i.axes (S.tilt a) E.q t =
       P.asym i.axes i.border E.q (t + a/(1+a)*b^2) := by

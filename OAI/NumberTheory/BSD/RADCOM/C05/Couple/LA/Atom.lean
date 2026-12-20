@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
@@ -126,7 +127,7 @@ theorem allows (t d : ℚ) : (a.slot t).shape.Allows (a.grade d) := by
   rw [grade, ← Rat.cast_smul_eq_qsmul ℝ]
   exact ((a.le_row t true).mul_left a.y.adj).smul _
 
-theorem area_one [HMat.RegionTheory] (ha : (a.slot 1).Independent) {t : ℚ} (ht : 0 < t) :
+theorem area_one (ha : (a.slot 1).Independent) {t : ℚ} (ht : 0 < t) :
     (a.slot 1).width.relDelta (a.slot t).width = t := by
   rw [a.width_eq one_pos, a.width_eq ht]
   have hr : (a.width 1).mat.rank = 2 := by
@@ -241,7 +242,7 @@ theorem rot : Rotation a b (z a b) (w a b) where
 
 end AtomPair
 
-public theorem atomAPI [HMat.RegionTheory] : AtomAPI where
+public theorem atomAPI : AtomAPI where
   slot_pair a t := (a.good t).2.1
   slot_size a t := (a.good t).2.2.1
   same a s t :=

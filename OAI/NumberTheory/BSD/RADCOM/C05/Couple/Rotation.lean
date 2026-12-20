@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Ledger
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Sections
@@ -62,7 +63,7 @@ theorem one : (a.slot s).width - D.grade = (a.slot (s-d)).width := by
 theorem two : (a.slot (s-d)).width - D.grade = (a.slot (s-2*d)).width := by
   rw [c.eq, sub_eq_iff_eq_add, inc a c.pos_two c.pos_one (by ring)]
 
-theorem fits [HMat.RegionTheory] : D.Fits (a.slot s) := by
+theorem fits : D.Fits (a.slot s) := by
   refine ⟨c.valid,?_⟩
   rw [c.one, (a.same s (s-d)).shape.cap_pos (Shape.face_empty _)]
   exact (Shape.face_empty _).cap_self_pos
@@ -96,7 +97,7 @@ def R (W : Grid T C) (a b : AtomPair k) (s t : ℚ) (D : Duo T) : C.Cut :=
 def combo (h : ℚ → ℝ) (s d : ℚ) : ℝ :=
   2 * height h (s-d) - height h (s-2*d)
 
-variable [Ambient C] [HMat.RegionTheory]
+variable [Ambient C]
 
 /-- Two-atom healthy example, with specified reference mass. -/
 structure Frame (P : Grid T C → Slot k → Prop) (r : Round) (h : ℚ → ℝ) (m : ℝ)
@@ -110,14 +111,12 @@ namespace Frame
 variable (f : Frame P r h m W a b)
 include f
 
-omit [AtomAPI] [HMat.RegionTheory] in
+omit [AtomAPI] in
 theorem pos : 0 < m := f.mass ▸ (f.healthy.runs f.start).pos
 
-omit [HMat.RegionTheory] in
 theorem test (s t) : P W (total a b s t) :=
   f.healthy.change f.start ((a.same ..).add (b.same ..))
 
-omit [HMat.RegionTheory] in
 theorem runs (s t) : W.Runs (a.slot s + b.slot t) :=
   f.healthy.runs (f.test ..)
 
@@ -132,11 +131,10 @@ theorem rotate (rot : Rotation a b z w) : Frame P r h m W z w := by
   rw [(f.runs 1 1).mass_change rot.same, ← turn rot zero_lt_one,
     HMat.relDelta_self (Slot.nonneg _), mul_one, f.mass]
 
-omit [HMat.RegionTheory] in
 theorem frozen (s t) : P (W.after (b.slot t)) (a.slot s) :=
   f.healthy.after (by rw [add_comm]; exact f.test s t)
 
-omit f [AtomAPI] [HMat.RegionTheory] in
+omit f [AtomAPI] in
 private theorem scale {x y M e : ℝ} (pos : 0 < M) (ineq : |x/M - y| ≤ e) :
     |x-M*y| ≤ M*e := by
   rw [show x-M*y = M*(x/M-y) by rw [mul_sub, mul_div_cancel₀ _ pos.ne'], abs_mul, abs_of_pos pos]
@@ -177,7 +175,6 @@ theorem piece_len (c : Chooses a s d D) (ht : t ∈ r.tests) :
   rw [show height h t = t * h t by rfl]
   ring
 
-omit [HMat.RegionTheory] in
 theorem marked_len (c : Chooses a s d D) (t : ℚ) :
     len (R W a b s t D) = 2 * V W a b (s-d) t - V W a b (s-2*d) t := by
   rw [R, total, (f.runs s t).len_marked (Slot.valid_width _) (c.mono (Shape.fits_add_left ..)),
@@ -186,7 +183,7 @@ theorem marked_len (c : Chooses a s d D) (t : ℚ) :
   rw [((a.same s (s-2*d)).add_right _).shape.vol]
   rfl
 
-omit [T.Laws] [Grid.SectionsTheory] [AtomAPI] [HMat.RegionTheory] in
+omit [T.Laws] [Grid.SectionsTheory] [AtomAPI] in
 theorem error_mono {u} (hs : 0 < s) (ht : t ∈ r.tests) (hsu : s ≤ u) (htu : t ≤ u) :
     m * ((s : ℝ) * t) * r.err ≤ m * (u : ℝ)^2 * r.err := by
   have ht' := r.pos ht
@@ -260,7 +257,7 @@ end Turn
 
 open Turn
 
-public theorem flatness [AtomAPI] [HMat.RegionTheory]
+public theorem flatness [AtomAPI]
     [Grid.SectionsTheory] : Flatness where
   flat _ healthy a b _ hw _ hp _ hc := by
     obtain ⟨z,w,rot⟩ := a.rotation b (healthy.runs hw).ind

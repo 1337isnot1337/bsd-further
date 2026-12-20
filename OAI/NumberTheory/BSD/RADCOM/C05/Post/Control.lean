@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Fills
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Fraction
@@ -93,7 +94,7 @@ private theorem thick (h : KernelControl W s t) (hu : Term W s c u)
   · exact Eventually.of_forall fun x => ha.add (hp.add (Kinds.Valid.diagId.real_smul x))
 
 
-variable [RegionTheory] [C.Rectangle] [C.ProductLength]
+variable [C.Rectangle] [C.ProductLength]
 
 theorem Control.of_fills [C.Compatible KB] [T.BasicLaws] [C.Biexact]
     (ht : W.Above s t) (f : Fills W.k s t) : Control W s t := by

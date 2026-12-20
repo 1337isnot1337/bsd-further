@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Farm
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Wheel
@@ -155,8 +156,6 @@ variable {u : v b → ℝ} {L : ℝ} {X : Form v} {c : Shot v b}
 theorem td_base (hu : ‖u‖ ≤ R) (lt : L < 1) :
     0 < (g.w.td (G.coords.col b u) L).K i.border :=
   sub_pos.mpr ((g.bound u hu).trans_lt (by change _ < _ - L; gcongr))
-
-variable [HMat.RegionTheory]
 
 theorem td_shift (hu : ‖u‖ ≤ R) (lt : L < 1) (hx : 0 ≤ X) :
     0 < (g.w.td (G.coords.col b u) L).K (weather i X).border := by

@@ -49,7 +49,6 @@ theorem lifted (h : G.OK W) (hx : 0 ≤ X) : Push W.k G.coords.axes (G.coords.li
   ⟨h.coords.valid X, G.coords.lift_nonneg.mpr hx⟩
 
 section
-variable [HMat.RegionTheory]
 
 theorem weatherZero (h : G.OK W) (i : G.Tree W) : weather i 0 = i.toStage := by
   rw [weather, map_zero, (stageValid h i).flow_zero]
@@ -138,8 +137,6 @@ theorem carrier (i : G.Tree W) : G.carrier.Valid W i.axes :=
 
 theorem lane (i : G.Tree W) (a) : (G.carrier.lane a).Valid W i.axes :=
   (F.carrier i).lane a
-
-variable [HMat.RegionTheory]
 
 theorem weather_zero (i : G.Tree W) : weather i 0 = i.toStage :=
   weatherZero F.ok i

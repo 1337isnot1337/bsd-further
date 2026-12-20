@@ -28,7 +28,7 @@ variable {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
 
 variable {pool : Set ℕ}
 
-theorem normalization [RegionTheory] {q : Finset ℕ} (hs : q ⊆ s) :
+theorem normalization {q : Finset ℕ} (hs : q ⊆ s) :
     (diagId s).capacity (diagId (s \ q)) (diagId s) = 1 := by
   have hc := isCost_self (diagId_nonneg (s \ q))
   have hd := isCost_zero (diagId_nonneg q)
@@ -39,7 +39,7 @@ theorem normalization [RegionTheory] {q : Finset ℕ} (hs : q ⊆ s) :
     hc.capacity_point rfl, capacity_zero_cost, relDelta_self hc.nonneg,
     relDelta_self hd.ref_nonneg, mul_one] at h
 
-theorem pair_frame [RegionTheory] {i j : ℕ} (hi : i ∈ s) (hj : j ∈ s) (hne : i ≠ j) :
+theorem pair_frame {i j : ℕ} (hi : i ∈ s) (hj : j ∈ s) (hne : i ≠ j) :
     ∃ U : QMat ℕ (Fin 2), (diagId s).IsTFrame (diagId (s \ {i,j})) U ∧
       U.EntriesIn qReal ∧
       ∀ A : HMat ℕ, A i j = 0 →
@@ -66,7 +66,7 @@ theorem pair_frame [RegionTheory] {i j : ℕ} (hi : i ∈ s) (hj : j ∈ s) (hne
     simp only [Matrix.of_apply, hu]
     simp [f,h,HMat.diagonal]
 
-public theorem Law.delta_limit_pair [RegionTheory]
+public theorem Law.delta_limit_pair
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (L : Law k p n β M μ ν g h) (hp : p.Valid k pool) (hs : p.axes n ⊆ s)
     (hc : (diagId s).IsCost C) (hn : 0 < n)

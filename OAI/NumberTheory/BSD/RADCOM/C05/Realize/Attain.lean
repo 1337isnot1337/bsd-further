@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Sharp
 import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Reach
@@ -55,7 +56,7 @@ private lemma tilt_scalar (sq : A.quad E.x + i.border.D.quad E.q = b^2)
   ring
 
 variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 
 private lemma half_price (pin : b • u = i.border.C * E.q)
@@ -118,7 +119,7 @@ private lemma obtain_bound {c z} (hz : Kernel W i.axes c z)
   rw [← mul_assoc, mul_left_comm (n:ℝ), m, mul_neg_one, neg_mul] at hp
   exact (neg_neg _).symm.trans_le (neg_le_neg hp)
 
-omit [Appending] [HMat.RegionTheory] in
+omit [Appending] in
 private lemma slope_limit (p : P.Valid i.axes) :
     Tendsto (fun n => P.slope i.axes (S.tilt (half - mesh n))) atTop
       (𝓝 (P.slope i.axes (S.tilt half))) := by
@@ -151,7 +152,7 @@ end Spectator
 
 namespace Experiment
 variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 variable [Variation]
 

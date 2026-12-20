@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Column
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Freeze
@@ -74,8 +75,6 @@ theorem le_wall (ha : s.Valid false A) (hf : s.Point F) {p : Wall ℤ} (hm : p �
   rw [← iso.mono.len_map (by rw [((g.wall hf.node).on ha ht).src]; exact gh.le ha hf)]
   exact len_mono (gh.wall ha hf ht)
 
-variable [HMat.RegionTheory]
-
 theorem double (ha : s.Valid false A) (hf : s.Point F) {p : Wall ℤ} (d : F.Double p G) :
     2 * len (E A F) ≤ len (E (A+p.wt) G) := by
   have hg := d.point hf
@@ -141,7 +140,7 @@ local notation "I₀" => Shape.I (L.shape.part c)
 local notation "I₁" => Shape.I (L.shape.part (!c))
 local notation "Y₀" => L.axis (!c)
 
-variable [T.Laws] [SectionsTheory] [HMat.RegionTheory]
+variable [T.Laws] [SectionsTheory]
 
 namespace Sound
 
@@ -224,8 +223,6 @@ end Grid
 
 namespace Shape
 
-variable [HMat.RegionTheory]
-
 theorem exists_high {s : Shape k} (ha : s.Valid false A) : ∃ F, s.Point F ∧ A ≤ F.cost := by
   obtain ⟨_,hp,_⟩ := s.exists_point
   obtain ⟨_,d,le⟩ := hp.exists_doubles ha
@@ -248,7 +245,7 @@ end Shape
 
 namespace Grid
 
-variable [Ambient C] [T.Laws] [HMat.RegionTheory] [SectionsTheory]
+variable [Ambient C] [T.Laws] [SectionsTheory]
 
 /-- Full section cut is intersection of left and right section cuts. -/
 public theorem Sound.cut_rectangle (g : W.Sound (L+R)) :

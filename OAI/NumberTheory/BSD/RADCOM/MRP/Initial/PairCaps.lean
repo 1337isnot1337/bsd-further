@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Support
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
@@ -27,7 +28,7 @@ theorem atom_sq (e) : atom e = (unitRow e).sq := by
 theorem zero_cost (s : Finset ℕ) : (HMat.diagId s).IsCost 0 :=
   HMat.isCost_zero (HMat.diagId_nonneg s)
 
-theorem cap_scalar [HMat.RegionTheory] (s : Finset ℕ) {w : ℝ} (hw : 0 ≤ w) :
+theorem cap_scalar (s : Finset ℕ) {w : ℝ} (hw : 0 ≤ w) :
     (HMat.diagId s).capacity 0 (w • HMat.diagId s) = w ^ s.card := by
   rw [(zero_cost s).capacity_smul _ hw, HMat.capacity_zero_cost,
     HMat.relDelta_self (HMat.diagId_nonneg s)]
@@ -40,7 +41,7 @@ theorem tinv_scalar (s : Finset ℕ) (w : ℝ) :
   apply HMat.ext
   rw [HMat.tinv_zero_cost (.refl _), HMat.mat_diagId, QMat.pinv_diagId]
 
-private theorem tinv_test [HMat.RegionTheory] {s : Finset ℕ} {F A J : HMat ℕ}
+private theorem tinv_test {s : Finset ℕ} {F A J : HMat ℕ}
     (h : (HMat.diagId s).IsCost F)
     (hp : 0 < (HMat.diagId s).capacity F A) (hj : J.On s)
     (ht : F.mat * J.mat = 0) (e : A.mat * J.mat = (HMat.diagId s).mat - (1/2 : ℝ) • F.mat) :
@@ -121,8 +122,6 @@ theorem wt_mul_I : a.wall.wt.mat * a.I.mat = a.wall.wt.mat :=
 theorem wt_mul_wt : a.wall.wt.mat * a.wall.wt.mat = a.wall.wt.mat + a.wall.wt.mat := by
   rw [wt, HMat.mat_sq, QMat.mul_assoc, ← QMat.mul_assoc a.wall.v, h.v_v,
     QMat.add_mul, QMat.one_mul, QMat.mul_add]
-
-variable [HMat.RegionTheory]
 
 theorem cap_base {w : ℝ} (hw : 0 ≤ w) : a.I.capacity 0 (w • a.I) = w ^ 2 := by
   simp [I, cap_scalar _ hw, axes, h.ne]

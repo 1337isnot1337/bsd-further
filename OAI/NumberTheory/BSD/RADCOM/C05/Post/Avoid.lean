@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Fills
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
@@ -78,7 +79,7 @@ private theorem interior_closure_subset {V : Type} [NormedAddCommGroup V] [Norme
     closure_minimal (subset_affineSpan _ _) (affineSpan ℝ U).closed_of_finiteDimensional
 
 
-theorem Generates.of_strict [HMat.RegionTheory] (e : Escape k t S)
+theorem Generates.of_strict (e : Escape k t S)
     (ha : k.Valid t true A) (h : (HMat.diagId t).Strict A) :
     Generates k t S A := by
   let d := k.coord t
@@ -127,7 +128,7 @@ theorem Spare.escape (h : Spare k s t) (w : QRow ℕ) :
       (unit_mem nj ni ne.symm hjm).1 (unit_mem ni nj ne hm).2⟩
   · exact ⟨i, hi, ki, hm⟩
 
-theorem Spare.fills [HMat.RegionTheory] (h : Spare k s t) :
+theorem Spare.fills (h : Spare k s t) :
     Fills k s t := by
   intro P hp nn x hx w
   exact Generates.of_strict (h.escape w) (hp.add (Kinds.Valid.diagId.real_smul _))

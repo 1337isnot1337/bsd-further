@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Final
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Tests
@@ -20,7 +21,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.Couple
 open Filter Topology
 section
 
-variable [HMat.RegionTheory] {k : Kinds}
+variable {k : Kinds}
 
 private theorem coupled_zero (L : Slot k) (c : ℝ) {A : HMat ℕ}
     (ha : L.shape.Valid false A) (hz : L.shape.cap ∅ A = 0) :
@@ -107,7 +108,7 @@ private theorem padded_limit (hp : p.Valid k pool) (hb : 2 ≤ b)
 end
 
 public theorem asymptote
-    [HMat.RegionTheory] [SplitTheory] [AtomAPI] [VolumeDensity] [FiniteWitness] :
+    [SplitTheory] [AtomAPI] [VolumeDensity] [FiniteWitness] :
     Asymptote where
   extract {T} _ {C} _ {k _ p} hp _ hc {Y} hy hz {b} hb {U} hu := by
     obtain ⟨r,hr⟩ := exists_refine hu

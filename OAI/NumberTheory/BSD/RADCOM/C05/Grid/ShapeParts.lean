@@ -103,8 +103,6 @@ theorem apart (h : s.Same t) (g : u.Same v) : s.Apart u ↔ t.Apart v := by
   unfold Apart
   rw [h.rowSpace, g.rowSpace]
 
-variable [HMat.RegionTheory]
-
 theorem relDelta_pos (h : s.Same t) : 0 < s.I.relDelta t.I :=
   (HMat.relDelta_pos s.nonneg h.2).mpr h.strict
 
@@ -388,8 +386,6 @@ theorem Critical.parts {Q} (h : (s.part c).Critical F P A)
 end
 
 section Capacity
-
-variable [HMat.RegionTheory]
 
 theorem IsFace.cap_parts [DecidableEq (Wall ℤ)] {rw' : Bool}
     (hf : (s.part c).IsFace F) (hg : (s.part (!c)).IsFace G)

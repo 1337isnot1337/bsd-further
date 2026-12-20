@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Farm
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Wheel
@@ -38,8 +39,6 @@ theorem fresh_read {j : G.Tree W} (ej : j.axes = g.s) (hu : (G.orchard W).Fresh 
     (G.orchard W).Fresh j (g.kit.read k U) := by
   rw [G.fresh_iff, ej]
   exact g.kit.term_read k g.mem_s (g.lift hu)
-
-variable [HMat.RegionTheory]
 
 theorem Reached.valid {X B} (h : g.Reached X B) (hx : 0 ≤ X) :
     W.Valid g.s B.A ∧ 0 < B.μ :=
@@ -152,7 +151,6 @@ theorem transport (F : Farm W G) (kits : ∀ w : Wheel, Nonempty (w.Kit W G.carr
 
 end Rig
 
-variable [HMat.RegionTheory]
 variable [C.Linear KB] [W.Good]
 variable [T.Laws] [C.Ranked] [C.Ab]
   [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]

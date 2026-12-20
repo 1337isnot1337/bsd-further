@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Paths
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Kernel
@@ -193,7 +194,7 @@ theorem IsGrid.d_res_node (g : W.IsGrid L.shape false m) (hf : L.shape.IsFace F)
 
 namespace Barred
 
-variable [HMat.RegionTheory] (g : W.Barred L)
+variable (g : W.Barred L)
 include g
 
 theorem d_trip (r : L.Ride F P Q A) (s : L.Ride F P Q (A+p.wt)) (hs : L.shape.Step false p) :

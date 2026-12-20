@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Raw
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
@@ -65,7 +66,7 @@ private lemma plane_wt (l : Lane C) :
   rfl
 
 variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 
 private lemma lane_stage {l : Lane C} (h : l.Valid W i.axes) (hop : i ≤ j)
@@ -127,7 +128,7 @@ private lemma expose (hz : L.Z = G.coords.frame R p.Z.mat) (fit : R.Fits W.k)
 
 end Lab
 
-public theorem exposure [HMat.RegionTheory] [Variation] [Appending] :
+public theorem exposure [Variation] [Appending] :
     Exposure where
   get {T} _ {C} _ _ _ _ _ _ _ _ _ {W} _ {v G} ok room := by
     refine ⟨calls ok room,?_⟩

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Cultivation
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
@@ -29,7 +30,6 @@ private theorem erase_step {b h r g : ℝ} (hb : 0 < b) (hh : 0 < h) (hr : 0 < r
 variable {T : Tower} {C : Sheet} {W : World T C}
 variable [C.Tensor] [C.Length]
 variable [C.Linear KB] [W.Good]
-variable [HMat.RegionTheory]
 variable [C.Rectangle] [C.ProductLength] [C.Ranked]
 variable {s : Finset ℕ} {A B : HMat ℕ} {c : Carrier C}
 
@@ -61,13 +61,11 @@ section
 variable (w : Wheel) (he : w.e ∈ W.pool) (hne : w.e ∉ s) (ha : W.Valid s A)
 include he hne ha
 
-omit [HMat.RegionTheory] in
 private theorem scale_len {u} (hu : Term W s c u) {t : ℝ} (ht : 0 < t) :
     len (u (insert w.e s) ∅ (A + t • w.axis)) = t * len (u s ∅ A) := by
   simpa [axis] using hu.spectator he hne ha Kinds.Pin.zero
     (show 0 < t + 0 by simpa)
 
-omit [HMat.RegionTheory] in
 private theorem scale_rk {l : Lane C} (hl : l.Valid W s) {t : ℝ} (ht : 0 < t) :
     (l.X W (insert w.e s) ∅ (A + t • w.axis)).rk = t * (l.X W s ∅ A).rk :=
   w.scale_len he hne ha hl.term ht
@@ -115,7 +113,7 @@ theorem kits (w : Wheel) : Nonempty (w.Kit W c) := ⟨{
 
 end Wheel
 
-public theorem cultivation [HMat.RegionTheory] [Appending] [Variation] : Cultivation where
+public theorem cultivation [Appending] [Variation] : Cultivation where
   good h := orchard_good h Wheel.kits
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Post.Cult

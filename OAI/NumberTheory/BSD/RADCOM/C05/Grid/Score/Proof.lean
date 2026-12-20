@@ -124,7 +124,7 @@ theorem moment [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     rw [← mul_sub, law.mixed _ _ (Plane.active ..) (Plane.active ..),
       layout_pair, mul_assoc]
 
-theorem decoder [HMat.RegionTheory] (hp : p.Valid k pool) :
+theorem decoder (hp : p.Valid k pool) :
     Nonempty (Decoder k p e.L) := by
   have enc := (layout hp).exists_chart e
   rw [layout_axes] at enc
@@ -135,7 +135,7 @@ theorem decoder [HMat.RegionTheory] (hp : p.Valid k pool) :
            bounded := bounded e hp
            moment := moment e hp }⟩
 
-public theorem positiveScore [Grid.SectionsTheory] [HMat.RegionTheory] : PositiveScore :=
+public theorem positiveScore [Grid.SectionsTheory] : PositiveScore :=
   assemble fun hp n hn => decoder ⟨n, hn, fun S => natCast_mem S _⟩ hp
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Four
