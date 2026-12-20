@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Cube.Cut
 
@@ -79,14 +80,6 @@ theorem bake_mono (lf : Legal f) (lg : Legal g)
     rw [this] at w
     simpa [tail_eq_zero] using le_antisymm w (tail_nonneg ..)
   rw [bake_long a,bake_long a]
-
-theorem bake_box (a : d ≤ full) (lf : Legal f)
-    {b} (h : ∀ j < 2^d, (f j).box b) : (bake d f).box b := by
-  constructor
-  · rw [← bake_const a (V.const (-b))]
-    exact bake_mono (by legal) lf (fun j hj => (h j hj).1)
-  · rw [← bake_const a (V.const b)]
-    exact bake_mono lf (by legal) (fun j hj => (h j hj).2)
 
 theorem map_bake (a : d ≤ full) (lf : Legal f)
     (p : V.Pt → V.Pt) (lp : Legal p)

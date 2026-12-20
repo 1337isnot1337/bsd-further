@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.TitsAxis
@@ -146,9 +147,5 @@ instance : BT (Tits X) where
   tight a := a.tight_iff.mpr (bt_tight _)
 
 instance : BTCone (Tits X) where
-
-lemma Tits.orderedSolar_evalOne : OrderedSolar (evalOne : Tits X → X) where
-  toAxialSolar := axialSolar_evalOne
-  mono _ _ h := h 1
 
 end OAI.NumberTheory.HeckeWeil.AR

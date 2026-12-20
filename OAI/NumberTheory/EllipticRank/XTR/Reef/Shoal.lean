@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Reef.Surf
 public import OAI.NumberTheory.EllipticRank.XTR.Reef.Two
@@ -135,7 +136,6 @@ theorem pair_le :
 theorem emit_mono (h : ∀ i, a i ≤ b i) : emit m a la ≤ emit m b lb :=
   mono ⟨a,la⟩ ⟨b,lb⟩ h
 
-theorem emit_sup : emit m a la ⊔ emit m b lb = emit m (fun i => a i ⊔ b i) := rfl
 theorem emit_inf : emit m a la ⊓ emit m b lb = emit m (fun i => a i ⊓ b i) := rfl
 
 theorem bot : (⊥ : QF) = emit m (fun _ => ⊥) := rfl

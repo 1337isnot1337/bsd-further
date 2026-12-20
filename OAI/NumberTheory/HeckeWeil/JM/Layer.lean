@@ -23,9 +23,6 @@ def upper (x : Obj X) (p : X) (t : ℝ) := len (x ⊓ cut p t)
 def density (x : Obj X) (p : X) (t : ℝ) :=
   upper x p t - if t ≤ 0 then len x else 0
 
-theorem upper_anti (x : Obj X) (p : X) : Antitone (upper x p) :=
-  fun _ _ h => len_mono (inf_le_inf_left _ (antitone_cut p h))
-
 variable [CutTheory X]
 
 omit [CutTheory X] in
@@ -100,20 +97,6 @@ theorem joinBill (x : Obj X) (p : X) (t : ℝ) :
     have le := antitone_cut p (le_of_not_ge h)
     rw [inf_eq_right.mpr (le.trans le_sup_left), inf_eq_right.mpr le]
     simp
-
-theorem cap_formula (x : Obj X) (p : X) {a b : ℝ} (hab : a ≤ b) :
-    value x (clip p a b) = a * len x + ∫ t in a..b, upper x p t := by
-  rw [← value_anchor, ← sub_eq_iff_eq_add', value_integral, value_integral,
-    ← integral_sub (integrable_density ..) (integrable_density ..),
-    intervalIntegral.integral_of_le hab, ← setIntegral_eq_integral_of_forall_compl_eq_zero
-    (s := Set.Ioc a b)]
-  · refine setIntegral_congr_fun measurableSet_Ioc (fun t ht => ?_)
-    simp [density, upper, cut_clip, cut_anchor, ht.1.not_ge, ht.2]
-  · intro t ht
-    rcases le_or_gt t a with l | l
-    · simp [density, upper, cut_clip, cut_anchor, l]
-    · have ne : ¬ t ≤ b := fun h => ht ⟨l, h⟩
-      simp [density, upper, cut_clip, cut_anchor, l.not_ge, ne]
 
 /-- Off mass above threshold `t`: integral of the gap of the upper level modulo `x`. -/
 def outside (x : Obj X) (p : X) (t : ℝ) :=

@@ -295,24 +295,6 @@ lemma le_pair_push (x y : X) :
   rw [pair, pair, p.size_push_sq, p.size_push_sq, ← mul_div_assoc, mul_sub, mul_add]
   exact div_le_div_of_nonneg_right (sub_le_sub le_rfl (p.toPush.dist_push_sq_le ..)) (by norm_num)
 
-lemma displ_push_of_dist {x y : X}
-    (h : dist (push f x : Y) (push f y) ^ 2 = c * dist x y ^ 2) :
-    displ (push f x : Y) (push f y) = ENNReal.ofReal c • displ x y := by
-  refine (strike_dominance (displ_sq ..) ((displ_sq ..).smul_measure ENNReal.ofReal_ne_top)
-    ?_ ?_ ?_).resolve_right ?_
-  · rw [displ_mass, measureReal_def, Measure.smul_apply, smul_eq_mul,
-      ENNReal.toReal_mul, ENNReal.toReal_ofReal p.nonneg, ← measureReal_def,
-      displ_mass, p.rate_eq]
-  · rw [integral_smul_measure, smul_eq_mul, ENNReal.toReal_ofReal p.nonneg,
-      displ_mean, displ_mean, p.len_push, p.len_push, mul_sub]
-  · intro t
-    rw [displ_call, strike, integral_smul_measure, smul_eq_mul,
-      ENNReal.toReal_ofReal p.nonneg, ← strike, displ_call]
-    exact p.toPush.call_push_le ..
-  · rw [integral_smul_measure, smul_eq_mul, ENNReal.toReal_ofReal p.nonneg,
-      displ_area, displ_area, area_bt, area_bt, h]
-    exact lt_irrefl _
-
 end Grade
 
 namespace Embed
@@ -435,10 +417,6 @@ variable (e : RIso (Obj X) (Obj Y))
 lemma isometry_push : Isometry (push e : X → Y) := by
   refine Isometry.of_dist_eq fun x y => (sq_eq_sq₀ dist_nonneg dist_nonneg).mp ?_
   rw [e.embed.dist_push_sq, one_mul]
-
-lemma symm_push_push (x : X) : push e.symm (push e x : Y) = x := by
-  apply cut_ext; intro t
-  rw [e.symm.toPush.cut_push, e.toPush.cut_push, e.symm_apply_apply]
 
 end RIso
 end OAI.NumberTheory.ShaFiniteness

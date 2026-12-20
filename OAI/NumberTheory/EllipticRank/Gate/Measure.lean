@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.FSum
 public import OAI.NumberTheory.EllipticRank.Gate.Theater
@@ -80,8 +81,6 @@ def mu := ∑ᶠ z : a.slot, t.ω (a.cell z)
 theorem mu_eq : t.mu a = a.vol * t.W / t.width := by
   rw [eq_div_iff t.width_pos.ne',mu,finsum_mul, Shape.vol,finsum_mul]
   exact finsum_congr fun _ => (div_mul_cancel₀ _ t.W_pos.ne').symm
-
-theorem mu_nn : 0 ≤ t.mu a := finsum_nonneg fun _ => (t.ω_pos _).le
 
 theorem mass_single (i) :
     ∑ᶠ z : a.slot, (t.site i (a.cell z)).mass ≤ 2*t.mu a := by

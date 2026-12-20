@@ -63,8 +63,6 @@ lemma baseMass_le : v.baseMass ≤ 1 + 8 * v.ν := by
   nlinarith [v.exp_R, v.ν_pos, v.ν_le,
     mul_le_mul_of_nonneg_left v.exp_small m]
 
-lemma quoteScale_nonneg : 0 ≤ v.quoteScale := mul_nonneg (exp_pos _).le (factor_bounds v.δ_one).1
-
 lemma quoteScale_bound : |v.quoteScale - √v.L| ≤ (10 + 3*tiltError)*v.D := by
   have e : |√v.δ - √v.L| ≤ v.D := by
     rw [δ, abs_of_nonneg (sub_nonneg.mpr

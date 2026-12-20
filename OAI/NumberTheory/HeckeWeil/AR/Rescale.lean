@@ -37,8 +37,6 @@ lemma factor_eq (hc : 0 < c) : factor c = c := ite_eq_left hc
 @[simp] lemma rescale_val (x : Rescale c X) : rescale c x.val = x := rfl
 
 lemma val_injective : Function.Injective (val : Rescale c X → X) := fun _ _ => Rescale.ext
-lemma rescale_injective (c : ℝ) : Function.Injective (rescale c : X → Rescale c X) :=
-  fun _ _ => congrArg val
 
 instance [Zero X] : Zero (Rescale c X) := ⟨⟨0⟩⟩
 @[simp] lemma val_zero [Zero X] : (0 : Rescale c X).val = 0 := rfl

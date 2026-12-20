@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.HX.Matrix
 public import OAI.NumberTheory.RankCircuits.HX.Iso
@@ -145,11 +146,6 @@ variable [G.Small I] {J : I ⟶ᵢ fixed (Type)} [∀ i, G.Small (J i)] {X : C.O
 @[simp] theorem powSigma_symm_eval_mk (x : (Πₕ i, X.pow (J i)).El s) (i : I) (j : J i) :
     ((X.powSigma J).symm x).eval (ISigma.mk i j) = (x.eval i).eval j := by
   rw [← powSigma_eval, Iso.apply_symm_apply]
-
-theorem powSigma_symm_eval (x : (Πₕ i, X.pow (J i)).El s) (z : ISigma J) :
-    ((X.powSigma J).symm x).eval z = (x.eval (ISigma.fst z)).eval (ISigma.snd z) := by
-  nth_rw 1 [← ISigma.eta z]
-  rw [powSigma_symm_eval_mk]
 
 end
 

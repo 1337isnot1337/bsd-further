@@ -105,12 +105,4 @@ namespace ELat
 
 variable (X : Type*) [ELat X] [Theory X]
 
-/-- To make an instance if desired on a concrete type. -/
-abbrev emetric : EMetricSpace X where
-  edist := eD
-  edist_self := eD_self
-  edist_comm := eD_comm
-  edist_triangle := eD_triangle
-  eq_of_edist_eq_zero := eD_zero.mp
-
 end OAI.NumberTheory.HeckeWeil.AR.ELat

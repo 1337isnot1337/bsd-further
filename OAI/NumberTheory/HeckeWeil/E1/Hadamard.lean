@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.E1.Zeros
 public import OAI.NumberTheory.HeckeWeil.E1.LogBound
@@ -123,29 +124,5 @@ lemma nonneg (hs : 1 < s.re) (hρ : ρ.re ∈ Icc (0 : ℝ) 1) :
   exact div_nonneg (by linarith [hρ.2]) (normSq_nonneg _)
 
 end splitKernel
-
-/-- Real-part formula when all roots are in a strip: use `approx` and nonnegativity
-to get a genuine sum. -/
-lemma Entire.hadamard (hf : Entire f) (h : SmallGrowth f)
-    (strip : ∀ ρ, f ρ = 0 → ρ.re ∈ Icc (0 : ℝ) 1)
-    {s : ℂ} (hs : 1 < s.re) :
-    HasSum (fun r : Root f => (splitKernel s r.val).re)
-      (logDeriv f s - logDeriv f (reflect s)).re := by
-  let k (r : Root f) := splitKernel s r.val
-  let v := logDeriv f s - logDeriv f (reflect s)
-  let d (R : ℝ) := hf.disk s (4 * R)
-  have ha : f s ≠ 0 := fun e => hs.not_ge (strip s e).2
-  have hb : f (reflect s) ≠ 0 := by
-    intro e
-    have hr := (strip _ e).1
-    rw [reflect_re] at hr; linarith
-  have hc : Tendsto d atTop atTop :=
-    (hf.tendsto_disk _).comp (tendsto_id.const_mul_atTop (by norm_num))
-  have ht : Tendsto (fun R => ∑ r ∈ d R, k r) atTop (𝓝 v) := hf.approx h ha hb
-  have hn (r) : 0 ≤ (k r).re := splitKernel.nonneg hs (strip _ r.zero)
-  have hm : Monotone (fun t => ∑ r ∈ t, (k r).re) := fun _ _ h =>
-    Finset.sum_le_sum_of_subset_of_nonneg h (fun _ _ _ => hn _)
-  apply (tendsto_iff_tendsto_subseq_of_monotone hm hc).mpr
-  simpa only [Function.comp_def, re_sum] using continuous_re.continuousAt.tendsto.comp ht
 
 end OAI.NumberTheory.HeckeWeil.E1

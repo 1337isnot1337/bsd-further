@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Model
 public import OAI.NumberTheory.RankCircuits.HX.ZoneDim
@@ -98,9 +99,6 @@ theorem pin_eq_zero (hx : H.Live o x) :
 
 theorem pin_add (hx : H.Live o x) (hy : H.Live o y) :
     H.pin o (x+y) = H.pin o x + H.pin o y := hx.snap_add hy
-
-theorem pin_sub (hx : H.Live o x) (hy : H.Live o y) :
-    H.pin o (x-y) = H.pin o x - H.pin o y := hx.snap_sub hy
 
 theorem act_pin (hx : H.Live o x) (f : K.Arr A B) :
     H.model.act f (H.pin o x) = H.pin o (H.send f x) :=

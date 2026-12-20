@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Shuffle
@@ -80,9 +81,6 @@ def perm (π : E.Perm) : E.Seat d := ⟨(π.root x.root).index⟩
 
 lemma perm_of_root (π : E.Perm) (y : E.Seat d) (h : π.root x.root = y.root) :
     x.perm π = y := root_injective h
-
-lemma sym_of_root (π : E.Perm) (y : E.Seat d) (h : π.root x.root = y.root) :
-    x.sym ∘ π.act = y.sym := congrArg sym (x.perm_of_root π y h)
 
 end Seat
 

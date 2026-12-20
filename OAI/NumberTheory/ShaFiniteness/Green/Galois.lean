@@ -126,7 +126,4 @@ lemma Fixes.mul (hg : Fixes g K) (hh : Fixes h K) : Fixes (g*h) K :=
 lemma Fixes.inv (hg : Fixes g K) : Fixes g⁻¹ K :=
   fun x hx => g.injective ((g.apply_symm_apply x).trans (hg x hx).symm)
 
-lemma map_mem_alg (g : AutC) {x} : g x ∈ alg ↔ x ∈ alg :=
-  map_mem_algebraicClosure_iff g.toRingHom.toRatAlgHom
-
 end OAI.NumberTheory.ShaFiniteness

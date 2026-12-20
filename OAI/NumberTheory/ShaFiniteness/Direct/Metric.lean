@@ -64,10 +64,6 @@ lemma fits_incl (x : F b.Product) : b.Fits (b.incl x) := by
   rw [cut_incl]
   apply split_assembleCut
 
-lemma isometry_incl : Isometry b.incl := by
-  refine Isometry.of_dist_eq fun x y => (sq_eq_sq₀ dist_nonneg dist_nonneg).mp ?_
-  exact (b.embed_assembleCut.dist_push_sq x y).trans (one_mul _)
-
 @[simp] lemma restr_incl (i : ι) (x : F b.Product) :
     restr (b.block i) (b.incl x) = WProd.get x i := by
   refine cut_ext fun t => Subtype.ext ?_
@@ -211,12 +207,6 @@ variable {x y : F L} {b}
 lemma Fits.add_eq_cadd (hx : b.Fits x) (s : ι → ℝ) :
     b.add x s = OAI.NumberTheory.HeckeWeil.AR.cadd x (b.flag s) := by
   simpa [add, hx.mix_const, flag] using b.mix_cadd (fun _ => hx) (fun i => b.fits_anchor (s i))
-
-lemma Fits.dist_add (hx : b.Fits x) (hy : b.Fits y) (s : ι → ℝ) :
-    dist (b.add x s) (b.add y s) = dist x y := by
-  refine (sq_eq_sq₀ dist_nonneg dist_nonneg).mp ?_
-  rw [(b.fits_add _ _).dist_sq (b.fits_add _ _), hx.dist_sq hy]
-  simp
 
 end
 

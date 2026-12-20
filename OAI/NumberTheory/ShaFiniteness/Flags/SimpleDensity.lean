@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Basis
@@ -46,9 +47,6 @@ theorem simpleOn_ind {a : Obj X} (ha : a ∈ D) : SimpleOn D (ind a : X) := by
 
 theorem simpleOn_zero : SimpleOn D (0 : X) := by
   simpa using b.simpleOn_ind b.bot_mem
-
-theorem simpleOn_anchor (s) : SimpleOn D (anchor s : X) :=
-  b.simpleOn_zero.shift s
 
 theorem simpleOn_flag (g : Levels) {a : Fin g.n → Obj X} (ha : ∀ i, a i ∈ D) :
     SimpleOn D (g.flag a : X) := by

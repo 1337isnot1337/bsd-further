@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.UP
 public import OAI.NumberTheory.HeckeWeil.G.Frame
@@ -175,9 +176,6 @@ lemma assoc_total (A B C : frame U F) :
 lemma unitor_total (A : frame U F) :
     (frame U F).unitor A = total U (fun i => (F i).unitor (A i)) := rfl
 
-lemma inv_gate (p : Patch U) (g : Sections p A B) :
-    (gate p g)⁻¹ᵍ = gate p (fun i s => (g i s)⁻¹ᵍ) := rfl
-
 lemma seq_gate (p : Patch U) (g : Sections p A B) (h : Sections p B C) :
     gate p g ≫ᵍ gate p h = gate p (fun i s => g i s ≫ᵍ h i s) :=
   UP.map₂_mk (fun _ x y => x ≫ᵍ y) p g h
@@ -201,12 +199,6 @@ section
 
 attribute [local simp] id_total swap_total assoc_total unitor_total
   inv_total seq_total par_total
-
-lemma shuffle_total (A B C D : frame U F) :
-    (frame U F).shuffle A B C D =
-      total U (fun i => (F i).shuffle (A i) (B i) (C i) (D i)) := by
-  simp [Frame.shuffle]
-  rfl
 
 /-- Recode from a fixed frame into an ultraproduct. -/
 @[implicit_reducible] def into (U : Ultrafilter ι) {G : Frame}

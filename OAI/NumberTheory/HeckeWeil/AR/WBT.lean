@@ -394,8 +394,5 @@ lemma pair_supermod (x y z : X) :
   unfold pair
   linarith [size_sq_sort x y]
 
-lemma cadd_of_disjoint (h : x ⊓ y = 0) : cadd x y = x ⊔ y := by
-  rw [← cadd_sort, h, zero_cadd]
-
 end
 end OAI.NumberTheory.HeckeWeil.AR

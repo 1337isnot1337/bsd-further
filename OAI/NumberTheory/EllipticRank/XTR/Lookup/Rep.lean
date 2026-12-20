@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lookup.Local
 public import OAI.NumberTheory.EllipticRank.XTR.Lookup.H
@@ -60,16 +61,9 @@ variable {I U : Obj.{0}} {n : ℕˢ}
 
 instance : CoeFun (Patch I U) (fun _ => I → U) := ⟨Patch.eval⟩
 
-theorem patch_injective (e : Patch I U) : Function.Injective e := by
-  unfold Function.Injective; standardize; exact e.injective
-
 /-- Recoder acting within patch. -/
 @[internal] def implant (e : Patch I U) (g : HPerm (Packet I)) : HPerm (Packet U) :=
   ★(Local.localize e g)
-
-theorem implant_off (e : Patch I U) (g) (x u) (h : ∀ i, u ≠ e i) :
-    implant e g x u = x u := by
-  standardize with h; exact Local.off _ _ (by rintro ⟨i,rfl⟩; exact h i rfl)
 
 /-- Many-copy patch. -/
 abbrev FieldPatch (n : ℕˢ) (I U : Obj.{0}) := Patch (HFin n ×ᵢ I) U

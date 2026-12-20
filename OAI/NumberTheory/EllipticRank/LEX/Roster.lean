@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Enlarge
@@ -65,9 +66,6 @@ lemma vec_emb : x.vec ∘ x.chart.emb = x.symEq := by
   change (c.sym i ∘ x.vec) _ = c.sym i _
   rw [symEq_sym,sym_vec]
   exact congrArg _ (Chart.emb_at (x.idx i).2 ω)
-
-lemma vec_surjective : Function.Surjective x.vec :=
-  Function.Surjective.of_comp (by rw [x.vec_emb]; exact x.symEq.surjective)
 
 abbrev backing (i) :
     (Kit.item x.chart.ctx (x.idx i)).Ω ≃ (Kit.item c i).Ω := (E.code _).back

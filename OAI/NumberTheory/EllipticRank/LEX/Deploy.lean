@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Roster
@@ -41,8 +42,6 @@ def roster : E.Roster (E.single d) :=
   rw [← Finset.coe_inj,Batch.coe_roots,Finset.coe_singleton]
   change Set.range (fun _ : Unit => x.root) = _
   simp
-
-lemma vec_roster : x.roster.vec = x.sym := rfl
 
 lemma exists_fresh (d : Station E.C A) (s : Finset E.Root) :
     ∃ x : E.Seat d, x.root ∉ s :=

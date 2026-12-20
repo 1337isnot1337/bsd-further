@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Exponential.ME.Order
@@ -96,7 +97,6 @@ lemma sum {ι : Type*} (s : Finset ι) (f : ι → ℍ → ℂ) (h : ∀ i, QOve
 
 variable (R)
 
-lemma eisen2 : QOver R E2 := ⟨_, (fun _ => intCast_mem R _), sum_E2⟩
 lemma eisen4 : QOver R E₄ := ⟨_, (fun _ => intCast_mem R _), sum_E4⟩
 lemma eisen6 : QOver R E₆ := ⟨_, (fun _ => intCast_mem R _), sum_E6⟩
 

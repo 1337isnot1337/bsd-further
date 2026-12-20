@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic
@@ -110,10 +111,6 @@ lemma Tests.ticket [Fintype X] {L : Layout S X} {t : X → K}
     rw [← e.sum_comp]
     simpa using g _ hwi
 
-lemma ticket_obj [Fintype X] (L : Layout S X) (t : X → K) :
-    DualBound A c b (Raw.of L t).obj ↔ Tests A c b L t :=
-  ⟨fun h => h _ _ _ rfl, Tests.ticket⟩
-
 lemma DualBound.refl (h : x ∈ A) (c : ℝ) : DualBound A c 0 x :=
   fun _ _ _ t e => ⟨{t},by simp,by simpa [e],fun _ _ g => g _ (by simp)⟩
 
@@ -220,11 +217,6 @@ lemma word_mul (h : x ∈ Words A m) (g : y ∈ Words A n) :
 lemma word_one : (1 : Obj K S) ∈ Words A 0 :=
   ⟨Empty,inferInstance,Empty.elim,Empty.elim,fun i => i.elim,fun i => i.elim,by simp,by simp⟩
 
-lemma word_pow (h : x ∈ Words A m) (n : ℕ) : x^n ∈ Words A (m*n) := by
-  induction n with
-  | zero => rw [pow_zero,mul_zero]; exact word_one
-  | succ n ih => rw [pow_succ, Nat.mul_succ]; exact word_mul ih h
-
 lemma words_mul (A : Alpha K S) (m n : ℕ) :
     Words A m * Words A n ⊆ Words A (m+n) := by
   rintro _ ⟨_,h,_,g,rfl⟩; exact word_mul h g
@@ -312,12 +304,6 @@ lemma word_singleton (h : x ∈ Words {(n,y)} m) :
     exact ⟨1,e.1 ▸ hm,(mul_one _).symm,(pow_one _).symm⟩
   · rintro _ _ _ _ ⟨i,hi,rfl,rfl⟩ ⟨j,hj,rfl,rfl⟩
     exact ⟨i+j, Nat.add_le_add hi hj,(mul_add ..).symm,(pow_add ..).symm⟩
-
-lemma goods_of_word {U : Set (Obj K S)} (h : x ∈ Words (Packets U) m) : (m,x) ∈ Packets U := by
-  refine word_induction h ?_ (fun _ _ _ h => h) ?_
-  · exact ⟨1,by simp,.refl _⟩
-  · rintro m x n y ⟨a,ha,g⟩ ⟨b,hb,j⟩
-    exact ⟨_,pow_add U m n ▸ Set.mul_mem_mul ha hb,g.mul j⟩
 
 lemma Packets.mono {U V : Set (Obj K S)} (h : U ⊆ V) : Packets U ⊆ Packets V :=
   fun _ ⟨x,hx,g⟩ => ⟨x, Set.pow_subset_pow_left h hx,g⟩

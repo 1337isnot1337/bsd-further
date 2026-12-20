@@ -105,13 +105,6 @@ lemma lipschitz_split : LipschitzWith 1 (split : G (A ×ₑ B) → _) :=
 @[fun_prop] lemma continuous_projected : Continuous (projected : G (A ×ₑ B) → _) := by
   unfold projected; fun_prop
 
-lemma split_shift (x : G (A ×ₑ B)) (t : ℝ) :
-    split (shift x t) = (shift (split x).1 t, shift (split x).2 t) := by
-  apply split_eq
-  intro c d
-  rw [← shift_tensor, dist_shift, dist_shift_left, shift_tensor]
-  exact projected_min ..
-
 lemma split_act_prod (g : Gate A C) (h : Gate B D) (x : G (A ×ₑ B)) :
     split ((g.prod h).act x) = (g.act (split x).1, h.act (split x).2) := by
   apply split_eq

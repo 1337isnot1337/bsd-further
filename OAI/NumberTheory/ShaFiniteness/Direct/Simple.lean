@@ -38,11 +38,6 @@ lemma simple_mix {x : ι → F L} (hx : ∀ i, Simple (x i)) : Simple (b.mix x) 
 variable {D : Set L} (hD : IsBasisLattice D) (hb : ∀ i, b.block i ∈ D)
 include hD hb
 
-lemma simpleOn_mix {x : ι → F L} (hx : ∀ i, SimpleOn D (x i)) : SimpleOn D (b.mix x) := by
-  refine ⟨b.simple_mix fun i => (hx i).simple, fun t => ?_⟩
-  rw [cut_mix]
-  exact b.glue_mem hD hb fun i => (hx i).mem t
-
 variable [LinearOrder ι]
 
 lemma simpleOn_grF {x} (hx : SimpleOn D x) : SimpleOn D (b.grF x) :=

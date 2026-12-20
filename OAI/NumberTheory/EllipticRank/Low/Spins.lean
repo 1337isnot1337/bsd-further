@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Turn
 
@@ -50,17 +51,3 @@ theorem Screens.rollPre {U V : Film h a} {u v : (q.fire t).Zone a}
     (e : Screens U u) (k : Screens V v) {X x} (d : t.Fix X x) :
     Screens (U ⊓ V.back X) (u.rollPre x v) :=
   e.inf (returns k d)
-
-theorem Hot.rplot_turn {I : NSA.Obj.{3}} {P : Probe} (g : I → P)
-    {A : P → r.sig.Wire} (x : P → r.L.R)
-    {u v : ∀ i, (q.fire t).Zone (A (g i))}
-    (hg : IsInternal g) (hA : Legal A) (hx : Legal x)
-    (hu : (q.fire t).rplot u) (hv : (q.fire t).rplot v) :
-    (q.fire t).rplot (fun i => (u i).roll (x (g i))) ∧
-    (q.fire t).rplot (fun i => (u i).rollPre (x (g i)) (v i)) :=
-  let ⟨_,hX,k⟩ := t.legal_lift_fix hx
-  let ⟨_,hU,e⟩ := Screens.rplot.mp hu
-  let ⟨_,hV,w⟩ := Screens.rplot.mp hv
-  let ⟨s,t⟩ := Hot.spins g A hU hV hg hA hX
-  ⟨Screens.rplot.mpr ⟨_,s, fun i => (e i).roll (k _)⟩,
-   Screens.rplot.mpr ⟨_,t, fun i => (e i).rollPre (w i) (k _)⟩⟩

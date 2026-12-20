@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Composition
@@ -343,18 +344,6 @@ lemma Menu.compare_of_unit {g : Obj K S} (hg : g ≠ 0)
   exact Menu.compatible.iterates (x := m) (y := n) hu (fun v hv => by
     obtain ⟨p,rfl⟩ := Price.of_tropical hv
     exact h p) d
-
-/-- High-level API when the power order unit is available (finite sites). -/
-lemma Menu.tx_iff [Laws] [Finite S] [Nonempty S] (m n : Menu K S) :
-    AsymptoticOrder (m : Set (Obj K S)) n ↔ ∀ p : Price K S, p.pay m ≤ p.pay n :=
-  ⟨fun h p => p.pay_tx h, fun h =>
-    Laws.compare _ _ m.finite m.live n.finite n.live
-      (fun p => p.pay_le_pay.mp (h p))⟩
-
-lemma Price.pay_sup' {J : Type*} (p : Price K S) {s : Finset J} (hs : s.Nonempty)
-    (f : J → Menu K S) :
-    p.pay (s.sup' hs f) = s.sup' hs (p.pay ∘ f) :=
-  Finset.apply_sup'_eq_sup'_comp _ _ p.pay_sup
 
 lemma Menu.mem_sup' {J : Type*} {s : Finset J} (hs : s.Nonempty)
     {f : J → Menu K S} {x : Obj K S} :

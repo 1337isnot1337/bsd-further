@@ -58,11 +58,6 @@ lemma indep_int (τ : ℍ) {a b c d : ℤ}
   have h : (a : ℝ) = c ∧ (b : ℝ) = d := indep_real τ (by simpa)
   exact_mod_cast h
 
-lemma indep_rat (τ : ℍ) {a b c d : ℚ}
-    (e : a*(τ:ℂ) + b = c*(τ:ℂ) + d) : a = c ∧ b = d := by
-  have h : (a : ℝ) = c ∧ (b : ℝ) = d := indep_real τ (by simpa)
-  exact_mod_cast h
-
 def latEquiv (τ : ℍ) : (Fin 2 → ℤ) ≃ lat τ :=
   (finTwoArrowEquiv ℤ).trans (stdPair τ).latticeEquivProd.symm.toEquiv
 
@@ -333,8 +328,6 @@ lemma ex_q (h : ℝ) (z : ℂ) : ex (z/h) = Function.Periodic.qParam h z := by
   rw [ex, tatePeriod, Function.Periodic.qParam, ← mul_div_assoc]
 
 lemma ex_lt (τ : ℍ) : ‖ex τ‖ < 1 := norm_exp_two_pi_I_lt_one τ
-
-lemma ex_lt' (h : 0 < z.im) : ‖ex z‖ < 1 := ex_lt ⟨_,h⟩
 
 lemma ex_deriv (z : ℂ) : HasDerivAt ex (ω * ex z) z := by
   rw [mul_comm]

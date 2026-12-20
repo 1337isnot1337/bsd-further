@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Engine.Localize
 
@@ -24,10 +25,6 @@ namespace Expr
 @[simp] theorem mem_support {j : Key s} {x : Expr a} :
     j ∈ x.support ↔ x.row j.tag j.time j.store ≠ 0 := by
   standardize; exact DFinsupp.mem_support_toFun x j
-
-theorem mk_mem_support {k : Tag s} {t : ℝˢ} {i} {x : Expr a} :
-    Key.mk k t i ∈ x.support ↔ x.row k t i ≠ 0 := by
-  standardize; simp
 
 @[simp] theorem support_zero : (0 : Expr a).support = ⊥ := by standardize; simp
 

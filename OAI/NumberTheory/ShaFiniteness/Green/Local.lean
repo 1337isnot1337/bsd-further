@@ -161,8 +161,4 @@ lemma rho_wact (E : Geo) (w g P) :
   | fin e =>
     exact (rho_fin_transport (w := .fin (g.trans e)) g P rfl).symm
 
-lemma over_rho {K : Amb} {P} (hp : P ∈ Defined E K) :
-    Over K (fun w => E.rho w P) :=
-  over_iff.mpr (fun w g hg => by rw [rho_wact,hp g hg])
-
 end OAI.NumberTheory.ShaFiniteness

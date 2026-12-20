@@ -369,9 +369,6 @@ theorem U_add (a b : ℚ) : Umat (a+b) = Umat a * Umat b := by
   rw [Units.val_mul, val_U, val_U, val_U, mul_fin_two]
   simp [add_comm]
 
-theorem U_neg (a : ℚ) : Umat (-a) = (Umat a)⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← U_add, neg_add_cancel, U_zero])
-
 theorem qsl_T_zpow (n : ℤ) : qsl (ModularGroup.T ^ n) = Umat n := by
   apply Units.ext
   rw [val_qsl, ModularGroup.coe_T_zpow, val_U]

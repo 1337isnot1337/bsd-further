@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
@@ -189,14 +190,6 @@ lemma soft_single (w : ℝ) (i : I) {f : I → WithBot ℝ} (h : ∀ j, j ≠ i 
   apply OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_injective
   rw [OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_soft hw, Fintype.sum_eq_single i]
   exact fun j hj => by rw [h j hj]; rfl
-
-lemma soft_push [DecidableEq J] (w : ℝ) (p : I → J) (f : I → WithBot ℝ) :
-    soft w f = soft w (fun j => soft w fun i => if p i = j then f i else ⊥) := by
-  symm
-  rw [soft_comm]
-  refine soft_congr fun i => ?_
-  rw [soft_single _ (p i), ite_eq_left rfl]
-  exact fun j h => ite_eq_right (Ne.symm h)
 
 lemma soft_inj {w : ℝ} (hw : 0 ≤ w) {f : I → WithBot ℝ} {g : J → WithBot ℝ}
     (r : I → J → Prop) (hr : ∀ i, f i ≠ ⊥ → ∃ j, r i j ∧ f i ≤ g j)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Subspace
@@ -80,11 +81,6 @@ lemma Near.lim_point (hx : Near U x o) :
 lemma Lim.point_eq {a : UL U o} (hx : Lim x a) :
     point U o x = a :=
   hx.bounded.lim_point.unique hx
-
-lemma Near.of_le_lim {a : UL U o} (hx : Lim x a)
-    {f : ι → ℝ} {r} (hf : Tendsto f U (𝓝 r))
-    (hle : ∀ᶠ i in (U : Filter ι), Dist.dist (y i) (x i) ≤ f i) : Near U y o :=
-  (Near.of_le_tendsto hf hle).trans hx.bounded
 
 lemma Lim.dist_tendsto_zero {a : UL U o} (hx : Lim x a) (hy : Lim y a) :
     Tendsto (fun i => Dist.dist (x i) (y i)) U (𝓝 0) :=

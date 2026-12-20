@@ -148,13 +148,6 @@ lemma read_code (x : 𝓞 K) (h : ∀ i, |(coord K x i : ℝ)| < n / 2) :
   · exact_mod_cast show -(n : ℝ) < coord K x i * 2 by linarith [(abs_lt.mp (h i)).1]
   · exact_mod_cast show (coord K x i : ℝ) * 2 ≤ n by linarith [(abs_lt.mp (h i)).2]
 
-lemma read_code_up [NeZero m] (h : n ≤ m) (a : Box K n) :
-    read (code K m (read a)) = read a := by
-  rcases h.eq_or_lt with rfl | lt
-  · rw [code_read]
-  · exact read_code _ fun i =>
-      (coord_read_le a i).trans_lt (by gcongr)
-
 omit [NeZero n] in
 lemma code_ker {x : 𝓞 K} (h : code K n x = 0) :
     ∃ y, x = n • y := by

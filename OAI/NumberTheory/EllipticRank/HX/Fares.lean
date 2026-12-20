@@ -34,10 +34,6 @@ theorem grade_whereIn (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B) :
   refine le_trans (add_le_add ?_ le_rfl) (hw.grade _ g)
   exact hw.image_le _ (Knobs.fst A B)
 
-theorem whereIn_le (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B) :
-    w (U.whereIn f V) ≤ w U + w V :=
-  (le_add_of_nonneg_right (hw.nonneg _)).trans (hw.grade_whereIn U f V)
-
 theorem submod (U V : C.Zone A) :
     w (U ⊓ V) + w (U ⊔ V) ≤ w U + w V := by
   have e : U ⊓ V = U.whereIn (Knobs.id A) V := by ext; simp

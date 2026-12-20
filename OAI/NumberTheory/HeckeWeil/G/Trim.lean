@@ -80,11 +80,6 @@ abbrev cleanEmb (v : P) : Emb S.cleanX (S.Y v) where
   ten x y := S.R_ten v x.val y.val
   act g x := S.R_act v g x.val
 
-lemma cleanEmbLaw (v : P) : (S.cleanEmb v).Law where
-  inf x y := (S.clean_sort x.mem y.mem v).1
-  sup x y := (S.clean_sort x.mem y.mem v).2
-  shift x t := S.R_shift v x.val t
-
 /-- Trimming: closure of finite-height part. -/
 def trimSet (A : S.F) : Set (S.X A) := closure {x | S.h x ≠ ⊤}
 
@@ -154,13 +149,6 @@ lemma trim_trimmed : S.trim.Trimmed := by
   intro ε h
   obtain ⟨y, hy, d⟩ := Metric.mem_closure_iff.mp x.mem _ h
   exact ⟨⟨y, S.mem_trimSet hy⟩, hy, d⟩
-
-abbrev cleanTrim : Emb S.cleanX S.trimX where
-  map x := ⟨x.val, S.clean_trim x.mem⟩
-  zero _ := rfl
-  dist _ _ := rfl
-  ten _ _ := rfl
-  act _ _ := rfl
 
 end Stage
 

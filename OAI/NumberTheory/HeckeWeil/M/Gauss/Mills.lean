@@ -124,15 +124,4 @@ lemma excess_lower (t : ℝ) : dens t / (t ^ 2 + 3) ≤ excess t 1 := by
   -- slack equals excess t 3
   linear_combination excess_nonneg t 3 - excess_rec0 t - t * excess_rec1 t + excess_rec2 t
 
-lemma prob_Icc {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
-    (gaussianReal 0 1).real (Icc a b) ≤ (b - a) * dens a := by
-  rw [Measure.real, gaussianReal_apply_eq_integral _ one_ne_zero,
-    ENNReal.toReal_ofReal (integral_nonneg (gaussianPDFReal_nonneg 0 1))]
-  calc
-    _ ≤ ∫ _x in Icc a b, dens a := setIntegral_mono_on
-      (integrable_gaussianPDFReal ..).integrableOn (integrableOn_const (by simp))
-      measurableSet_Icc (fun _ hx => dens_anti ha (ha.trans hx.1) hx.1)
-    _ = _ := by
-      rw [setIntegral_const, volume_real_Icc, max_eq_left (sub_nonneg.mpr hab), smul_eq_mul]
-
 end OAI.NumberTheory.HeckeWeil.M.Gauss

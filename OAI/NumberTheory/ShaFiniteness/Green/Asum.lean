@@ -98,18 +98,10 @@ lemma asum_wact (hf : WFinite f) (e : AutC) :
 
 section Algebraic
 
-lemma over_v {x} (hx : x ∈ K) : Over K (fun w => w.v x) :=
-  over_iff.mpr (fun w g hg => by simp [hg x hx])
-
 lemma cofinite_v_le_one {x} (hx : x ∈ alg) :
     ∀ᶠ p : Nat.Primes in cofinite, ∀ e : ℂ ≃+* Cp p, (World.fin e).v x ≤ 1 := by
   obtain ⟨K,_,hK⟩ := exists_numberField hx
   exact cofinite_place_iff.mp (cofinite_abs_le_one (⟨x,hK⟩ : K))
-
-lemma WFinite.log_v {x} (hx : x ∈ alg) : WFinite (fun w => Real.log (w.v x)) := by
-  obtain ⟨K,_,hK⟩ := exists_numberField hx
-  exact (place (cofinite_log (⟨x,hK⟩ : K))).congr fun w =>
-    congrArg Real.log (place_abs w ⟨x,hK⟩)
 
 lemma asum_log_v {x} (hx : x ∈ alg) : asum (fun w => Real.log (w.v x)) = 0 := by
   obtain ⟨K,_,hK⟩ := exists_numberField hx

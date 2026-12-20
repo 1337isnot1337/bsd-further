@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Cube.Worst
 public import OAI.NumberTheory.RankCircuits.Lens.LocalNat
@@ -85,8 +86,3 @@ theorem act_coat (p) (s : Sheet E) :
     rw [h.act_chip]; congr 1
     standardize with hi hj
     funext ω; simp [hi]
-
-theorem act_voice (p) (s : OnEar E (Ink E)) :
-    h.action p (h.voice s) = h.voice (hpush p s) := by
-  rw [voice,(h.action p).map_add,h.act_coat,h.act_chip,voice]
-  congr 2 <;> standardize <;> rfl

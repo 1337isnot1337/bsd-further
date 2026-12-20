@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Chord
 
@@ -20,11 +21,6 @@ variable (E : EC.Env)
 
 theorem singers_val (p : Packet E) : singers E p = marks p :=
   opack_apply (by legal) p
-
-theorem singers_uniform : hUniform (singers E) := by
-  standardize; exact Uniform.fst
-
-theorem singers_note (j : Marker) : Leaf.coord (singers E) j = note E j := by standardize; rfl
 
 open HChannel
 

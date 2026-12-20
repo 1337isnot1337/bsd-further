@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.SAM.Port
 public import OAI.NumberTheory.EllipticRank.XTR.Metric
@@ -51,11 +52,6 @@ theorem gap_tri (F H A : I → V.Flag) (lF : Legal F := by legal) (lH : Legal H 
     (lA : Legal A := by legal) :
     gap F A ≤ 2 * gap F H + 2 * gap H A := by
   unfold gap; focus_sum; intro; exact d_sq_tri ..
-
-theorem gap_slack (F H A : I → V.Flag) {a : G.R} (ha : 0 < a)
-    (lF : Legal F := by legal) (lH : Legal H := by legal) (lA : Legal A := by legal) :
-    gap F A ≤ gap H A + a * gap F A + a⁻¹ * gap F H := by
-  unfold gap; focus_sum; intro; exact d_sq_slack _ _ _ ha
 
 theorem variance_nonneg (F : I → V.Flag) (lF : Legal F := by legal) :
     0 ≤ variance F := by

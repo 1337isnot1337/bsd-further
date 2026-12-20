@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.SumHom
 
@@ -53,7 +54,6 @@ theorem pow_comp (g : Y ⟶ₕ Z) (f : X ⟶ₕ Y) :
 
 theorem pow_add (f g : X ⟶ₕ Y) : (f+g).pow I = f.pow I + g.pow I := by ext; simp
 theorem pow_neg (f : X ⟶ₕ Y) : (-f).pow I = -(f.pow I) := by ext; simp
-theorem pow_sub (f g : X ⟶ₕ Y) : (f-g).pow I = f.pow I - g.pow I := by ext; simp
 
 @[simp] theorem pow_preimage (f : X ⟶ₕ Y) (V : Y.Sub) :
     (f.pow I).preimage (V.pow I) = (f.preimage V).pow I := preimage_block_pi ..
@@ -110,12 +110,6 @@ theorem entry_apply (x : (A i).El s) :
 @[simp] theorem entry_id_of_ne {i' i : I} (h : i' ≠ i) (hA : Legal A := by legal) :
     (id (Obj.pi A)).entry i' i = 0 := by ext; rw [entry_apply, id_apply, eval_single_of_ne h, zero_apply]
 
-theorem entry_id [DecidableEq I] {i' i : I} :
-    (id (X.pow I)).entry i' i = if i' = i then id X else 0 := by
-  split
-  · subst i'; rw [entry_id_self]
-  · rw [entry_id_of_ne ‹_›]
-
 theorem entry_ext {f g : (Obj.pi A) ⟶ₕ (Obj.pi B)}
     (h : ∀ j i, f.entry j i = g.entry j i) (hA : Legal A := by legal) : f = g :=
   pi_left_ext fun i => pi_ext (fun j => h j i)
@@ -139,14 +133,6 @@ theorem entry_comp {g : Obj.pi B ⟶ₕ Obj.pi D} {f : Obj.pi A ⟶ₕ Obj.pi B}
   ext x
   rw [entry_apply, comp_apply, g.eval_eq, sum_apply]
   simp [entry_apply]
-
-theorem matrix_comp {n : ∀ k j, B j ⟶ₕ D k}
-    (hA : Legal A := by legal) (hB : Legal B := by legal) (hD : Legal D := by legal)
-    (hm : Legal m := by legal) (hn : Legal n := by legal) :
-    (matrix n).comp (matrix m) = matrix fun k i => ∑ₕ j, (n k j).comp (m j i) := by
-  refine entry_ext fun k i => ?_
-  rw [entry_comp, entry_matrix]
-  simp (disch := licit)
 
 @[simp] theorem entry_pow_comp (g : Y ⟶ₕ Z) (f : Obj.pi A ⟶ₕ Y.pow J) :
     ((g.pow J).comp f).entry j i = g.comp (f.entry j i) := by ext; simp [entry_apply]

@@ -214,11 +214,6 @@ theorem of_range {Z : Type*} [MetricSpace Z] {f : Z → X}
 theorem space (hs : Geoconvex s) : Space s :=
   of_range (by simpa) isometry_subtype_coe
 
-theorem range_iso {f : Y → X} (hf : Isometry f) :
-    Geoconvex (Set.range f) := by
-  rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ t
-  exact ⟨_, map_chord hf a b t⟩
-
 theorem closedBall (x : X) (r : ℝ) : Geoconvex (Metric.closedBall x r) := by
   intro a ha b hb t
   rw [Metric.mem_closedBall] at *

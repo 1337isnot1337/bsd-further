@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Move.Tune
 
@@ -63,9 +64,6 @@ lemma pair_bound {x : F.Track a} {y : F.Track b} {z : F.Track c}
 
 lemma triangle (x y : F.Track a) : (x+y).H ≤ x.H + y.H :=
   pair_bound (fun _ _ => congrArg₂ (·+·))
-
-lemma triangle_sub (x y : F.Track a) : (x-y).H ≤ x.H + y.H :=
-  pair_bound (fun _ _ => congrArg₂ (·-·))
 
 lemma compare (x y : F.Track a) : x.H ≤ y.H + (x-y).H := by
   simpa using triangle y (x-y)

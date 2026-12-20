@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.RAvg
 public import OAI.NumberTheory.RankCircuits.Tally.NSA
@@ -160,11 +161,6 @@ theorem ravg_expand (e : HEquiv (I ×ᵢ J) K)
     (f : K → G.R) (hf : Legal f := by legal) :
     ravg f = ravg fun i => ravg fun j => f (e (ipair i j)) := by
   rw [← ravg_equiv e f, ravg_pair _]
-
-theorem ravg_contract (e : HEquiv K (I ×ᵢ J))
-    (f : I → J → G.R) (hf : Legal f := by legal) :
-    ravg (fun i => ravg (f i)) = ravg fun k => f (ifst (e k)) (isnd (e k)) := by
-  rw [ravg_pair' _, ← ravg_equiv e _]
 
 end Product
 
