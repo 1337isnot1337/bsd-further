@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Account
@@ -45,15 +46,15 @@ private theorem normalize {ι : Type} {M D : ℝ} (hM : 0 < M) (s : Finset ι)
       · rw [ite_eq_left h,ite_eq_right h]; cash
     _ ≤ _ := h₁.trans (by rw [mul_left_comm (k^2)]; simp [mul_pow,← Finset.mul_sum])
 
-variable {A : Set Nat.Primes} {θ : Nat.Primes → ℝ} {χ : Color} {R : Tracks A θ}
+variable {A : Set Nat.Primes} {θ : Nat.Primes → ℝ} {R : Tracks A θ}
 variable {r K U D c : ℝ} {G : Gear r} {S : Scene} {d : Recipe} {spin : Bool}
 
-private theorem layout (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R χ K)
+private theorem layout (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R K)
     (hs : Scenario G K S d U D c) (e : Return)
     (hp : e.p ∈ A) (hl : 100 * (U+1) < logp e.p)
     (ha : e.Accurate d θ S.X U)
-    (hrk : d.rank = true → spin = false ∧ χ = clear ∧ e.ζ = 1) :
-    LayoutBound A θ χ spin S.P S.X U D c e.ζ e.gap := by
+    (hrk : d.rank = true → spin = false ∧ e.ζ = 1) :
+    LayoutBound A θ spin S.P S.X U D c e.ζ e.gap := by
   refine ⟨R, ?_⟩
   intro n s x m σ hx sep hm t a
   refine normalize (lt_of_lt_of_le zero_lt_one (S.target_lb d)) s _ ?_ hm
@@ -69,10 +70,10 @@ private theorem layout (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R χ K)
       (fun he => h (Subtype.ext he))
     avoid := fun i j k h => sep.avoid i i.property j j.property k k.property
       (fun he => h (Subtype.ext he))
-    rank := fun h => ⟨(hrk h).2.2, fun i => by simp [cells,f,(hrk h).1]⟩
+    rank := fun h => ⟨(hrk h).2, fun i => by simp [cells,f,(hrk h).1]⟩
     span := hl
     prime := hp }
-  refine le_trans (le_of_eq ?_) (P.account hr hs hn ha hk b (fun h => (hrk h).2.1))
+  refine le_trans (le_of_eq ?_) (P.account hr hs hn ha hk b)
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   have he : mark spin (σ i) (σ j) = (P.C i).σ * (P.C j).σ := by
     change _ = f i * f j
@@ -82,10 +83,10 @@ private theorem layout (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R χ K)
   split <;> rfl
 
 theorem Scenario.deliver {ζ : ℝ} (hs : Scenario G K S d U D c) (hr : 0 < r)
-    (hk : 1 ≤ K) (b : Budget G R χ K)
+    (hk : 1 ≤ K) (b : Budget G R K)
     (hz : ζ = 1 ∨ (ζ = -1 ∧ U ≤ S.X))
-    (hrk : d.rank = true → spin = false ∧ χ = clear ∧ ζ = 1) :
-    CellBound A θ χ spin S.P S.X U D c ζ := by
+    (hrk : d.rank = true → spin = false ∧ ζ = 1) :
+    CellBound A θ spin S.P S.X U D c ζ := by
   let a := 1 / exp (U/2+12*S.X)
   have hp : 0 < a := by unfold a; positivity
   refine ⟨max (100*(U+1)) (U/2+12*S.X), a^2, by positivity, ?_⟩
@@ -134,39 +135,33 @@ end Scene
 private def threshold (G : Gear r) (K : ℝ) := max 2 (10^20 * (K+G.charge+G.g))
 
 private theorem trial {ζ : ℝ}
-    (h : threshold G K ≤ S.X) (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R χ K)
+    (h : threshold G K ≤ S.X) (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R K)
     (hz : ζ = 1 ∨ (ζ = -1 ∧ U ≤ S.X))
     (hu : U ≤ S.X^27) (hd : S.X^10 ≤ D) :
-    CellBound A θ χ spin S.P S.X U D 0 ζ := by
+    CellBound A θ spin S.P S.X U D 0 ζ := by
   have hs : Scenario G K S (S.recipe false) U D 0 :=
     ⟨S.test_regime,hu,by simpa [Scene.recipe],le_refl _,by simp [Scene.recipe],
       fun _ => rfl,(max_le_iff.mp h).2⟩
   exact hs.deliver hr hk b hz (by simp [Scene.recipe])
 
-theorem Budget.short (b : Budget G R χ K) (hr : 0 < r) (hk : 1 ≤ K) :
-    CellShort A θ χ := by
+theorem Budget.short (b : Budget G R K) (hr : 0 < r) (hk : 1 ≤ K) :
+    CellShort A θ := by
   filter_upwards [eventually_ge_atTop (threshold G K)] with X h P hc hn ζ hz
   have hx : 1 ≤ X := by cash unfold [threshold]
   exact trial (S:= ⟨X,hx,P,hc,hn⟩) h hr hk b
     (hz.imp_right (fun h => ⟨h,le_refl X⟩))
     (by simpa using pow_le_pow_right₀ hx (show 1 ≤ 27 by decide)) le_rfl
 
-/-- The real budget family implies Window's layout tests.
-For positive target, use the (clear) color, with `rt` not exceeding `r`. -/
-theorem Budgets.deliver (b : Budgets A θ χ r) (hr : 0 < r)
-    (rt : ℕ) (ht : rt = 0 ∨ (rt ≤ r ∧ χ = clear)) :
-    CellTests A θ χ rt := by
+/-- The same untwisted budget gives the short and long cell tests. -/
+theorem Budgets.deliver (b : Budgets A θ r) (hr : 0 < r)
+    (rt : ℕ) (ht : (rt : ℝ) ≤ r) : CellTests A θ rt := by
   obtain ⟨G,_⟩ := Gear.choose hr hr
-  obtain ⟨R,K,hk,h₀,h₁⟩ := b G
-  refine ⟨h₀.short hr hk,h₁.short hr hk,?_⟩
+  obtain ⟨R,K,hk,h₀⟩ := b G
+  refine ⟨h₀.short hr hk,?_⟩
   intro c hc
-  have hr' : max c 0 < r := by
-    refine max_lt ?_ hr
-    rcases ht with rfl|⟨he,-⟩
-    · cash
-    · cash
+  have hr' : max c 0 < r := max_lt (hc.trans_le ht) hr
   obtain ⟨g,hg⟩ := Gear.choose hr hr'
-  obtain ⟨T,k,hk',-,hb⟩ := b g
+  obtain ⟨T,k,hk',hb⟩ := b g
   refine ⟨max c 0,le_max_left _ _,24,by decide,?_⟩
   filter_upwards [eventually_ge_atTop (threshold g k)] with X h P hp hl hn
   obtain ⟨hx₂,hx⟩ := max_le_iff.mp h
@@ -174,10 +169,6 @@ theorem Budgets.deliver (b : Budgets A θ χ r) (hr : 0 < r)
   let S : Scene := ⟨X,hx₁,P,hp,by rw [hn]; push_cast; exact one_le_exp (by cash)⟩
   constructor
   · exact trial (S:=S) h hr hk' hb (.inl rfl) le_rfl le_rfl
-  rcases ht with hz|⟨-,hχ⟩
-  · rw [show max c 0 = 0 by cash]
-    exact trial (S:=S) h hr hk' hb (.inl rfl) le_rfl
-      (pow_le_pow_right₀ hx₁ (by decide))
   have hn : ((S.recipe true).N : ℝ) ≤ X^13 := by
     change (⌈X^12⌉₊ : ℝ) ≤ _
     cash [one_le_pow₀ (n:=12) hx₁]
@@ -187,4 +178,4 @@ theorem Budgets.deliver (b : Budgets A θ χ r) (hr : 0 < r)
     change ((S.recipe true).N : ℝ) * X^10 ≤ _
     exact (mul_le_mul_of_nonneg_right hn (by cash)).trans
       (by rw [←pow_add]; exact pow_le_pow_right₀ hx₁ (by decide))
-  exact hs.deliver hr hk' hb (.inl rfl) (fun _ => ⟨rfl,hχ,rfl⟩)
+  exact hs.deliver hr hk' hb (.inl rfl) (fun _ => ⟨rfl,rfl⟩)

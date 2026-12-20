@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Theta
 public import OAI.NumberTheory.RankCircuits.Place
@@ -74,22 +75,15 @@ structure Base extends Geo where
   ell_large : 11 ≤ ell.val
   ell_good : toModel.Good ell
   ell_seed : ∀ (g : ℂ ≃+* Cp ell) P, P ∈ seed → delta (.fin g) P < 1
-  /-- Integer quadratic radicand for optionally changing signs. -/
-  rad : ℤ
-  rad_ne : rad ≠ 0
-  ell_rad : ¬ (ell.val : ℤ) ∣ rad
-  root : ℂ
-  root_sq : root ^ 2 = (rad : ℂ)
   bad : Finset Nat.Primes
   ell_bad : ell ∈ bad
   clean_good : ∀ p, p ∉ bad → toModel.Good p
   clean_large : ∀ p, p ∉ bad → 11 ≤ p.val
-  clean_rad : ∀ p, p ∉ bad → ¬ (p.val : ℤ) ∣ rad
 
   /-- Fixed large slack. Job index will be at least this. -/
   C : ℕ
   C_large : 100 ≤ C
-  C_dom : r + Cgeo + bad.card + rad.natAbs ≤ C
+  C_dom : r + Cgeo + bad.card ≤ C
   bad_le : ∀ p ∈ bad, p.val ≤ C
   dense : ∀ v, ∃ P ∈ seed, dist (vec P) v ≤ C
   sep : ∀ p ∈ bad, ∀ (g : ℂ ≃+* Cp p) P, P ≠ 0 →
@@ -123,7 +117,6 @@ structure Adequate (E : Base) (k : ℕ) (S : Subfield ℂ) : Prop where
   unr : ∀ p, p ∉ E.bad → UnramifiedAt S p
   degree : Module.finrank ℚ S ∣ E.C * E.ℓ ^ (k*E.C)
   roots : ∀ z : ℂ, z ^ ((E.ℓ ^ k) ^ (256 + E.ℓ)) = 1 → z ∈ S
-  root : E.root ∈ S
   x : ∀ P ∈ E.level (fullLevel E k), E.T.x P ∈ S
   y : ∀ P ∈ E.level (fullLevel E k), E.T.y P ∈ S
   sigma : ∀ z, pr z ∈ E.level (fullLevel E k) → E.T.sigma z ∈ S
@@ -202,22 +195,12 @@ namespace Base
 
 variable (E : Base)
 
-open Classical in
-def flip (p : Nat.Primes) : Bool :=
-  decide (¬IsSquare (E.rad : ZMod p.val))
-
-/-- Frobenius angle for analytic argument. -/
-def angle (p : Nat.Primes) : ℝ :=
-  if E.flip p then E.θ p + Real.pi else E.θ p
-
-def Untwisted : Prop := E.rad = 1
-
 /-- Match a short integral curve with r independent points; match
 only at a cofinite set of primes. -/
 structure Matches (W : WeierstrassCurve ℤ) (r : ℕ) : Prop where
-  rank_or : r = 0 ∨ (r = E.r ∧ E.Untwisted)
+  rank : r = E.r
   cos : ∀ p, p ∉ E.bad →
-    2 * Real.sqrt p.val * Real.cos (E.angle p) = (curveTrace W p : ℝ)
+    2 * Real.sqrt p.val * Real.cos (E.θ p) = (curveTrace W p : ℝ)
 
 end Base
 
@@ -226,7 +209,7 @@ def Admissible (W : WeierstrassCurve ℤ) : Prop :=
 
 /-- Existence theorem (statement). -/
 def Existence : Prop :=
-  ∀ W : WeierstrassCurve ℤ, Admissible W → ∀ r : ℕ,
+  ∀ W : WeierstrassCurve ℤ, Admissible W → ∀ r : ℕ, 0 < r →
     ∀ P : Fin r → (W.map (Int.castRingHom ℚ)).toAffine.Point, LinearIndependent ℤ P →
     ∃ E : Env, E.Matches W r
 

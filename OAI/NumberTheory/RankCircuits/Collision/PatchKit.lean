@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Collision.Pixels
-public import OAI.NumberTheory.RankCircuits.Collision.PatchTone
+public import OAI.NumberTheory.RankCircuits.Collision.Patch
 public import OAI.NumberTheory.RankCircuits.Por.Pane
 
 @[expose] public section

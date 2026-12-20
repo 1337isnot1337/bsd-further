@@ -70,7 +70,7 @@ abbrev center (F : Cab z) (j : L.d.Reg) (ε : ℝˢ) : (L.board z j ε).Flags :=
   fun i => F.lamp ((L.slot i).slot ε) y₀
 
 /-- Ideals, unmarked. -/
-abbrev ideals (F : Cab z) (j : L.d.Run) (ε : ℝˢ) (χ : Window.Color) : (L.board z j ε).Flags :=
-  fun i => F.ideal L.d (L.slot i) j ε χ
+abbrev ideals (F : Cab z) (j : L.d.Run) (ε : ℝˢ) : (L.board z j ε).Flags :=
+  fun i => F.ideal L.d (L.slot i) j ε
 
 end OAI.NumberTheory.RankCircuits.Assembly.Layout

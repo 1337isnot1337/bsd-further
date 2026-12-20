@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.HasOrder
+public import OAI.NumberTheory.BSD.RADCOM.LowerShort
+public import OAI.NumberTheory.RankCircuits.Arithmetic
 import OAI.NumberTheory.BSD.RADCOM.C02.ApproximationProof
 import OAI.NumberTheory.BSD.RADCOM.C02.ArchMotion.Proof
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Casting
@@ -360,7 +361,6 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueBuild
 import OAI.NumberTheory.BSD.RADCOM.C09.Base.Shade
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Finish
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
-import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Analytic
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Numeric
 import OAI.NumberTheory.BSD.RADCOM.C09.Masks.Supply
 import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Proof
@@ -654,7 +654,6 @@ import OAI.NumberTheory.BSD.RADCOM.ST.CheapProof
 import OAI.NumberTheory.BSD.RADCOM.ST.ChebotProof
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Provide
 import OAI.NumberTheory.BSD.RADCOM.ST.Finish
-import OAI.NumberTheory.BSD.RADCOM.ST.Rankin.Provide
 import OAI.NumberTheory.BSD.RADCOM.ST.Upgrade
 import OAI.NumberTheory.HeckeWeil.AR.ProductProof
 import OAI.NumberTheory.HeckeWeil.AR.Recognition
@@ -1427,8 +1426,7 @@ theorem Join.C09.Spine : @C09.Spine Coh.Place.Evaluation.eval Sheet.upTheory :=
     Join.C08.PriceTheory
     (@PhaseRF.collisionThm Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory
        Join.PhaseRF.PrSlotTheory PhaseRF.localTheory Join.SlotTheory)
-    (@C09.Energy.provideAnalyticInput RankCircuits.LT.modularity Join.arithmetic
-       rational_line) @C09.Energy.numeric.{1} Join.C09.Weaver.Service
+    rational_line @C09.Energy.numeric.{1} Join.C09.Weaver.Service
     (@C09.lawServiceProof Join.C08.CoreTheory Join.C08.PriceTheory Join.C08.RectangleTheory
        Join.C08.StarTheory.{0} tensorPressureTheory)
     (@C09.Sky.matrixServiceProof (@C09.Sky.finish C09.Sky.middleServiceProof))
@@ -1889,7 +1887,7 @@ public theorem Join.LowerShort : LowerShort :=
   @Spine.lowerShort Sheet.upTheory Coh.Place.Evaluation.eval
     (@Tower.Construction.existence cubeLaw Join.UnaryCover Join.Curve.WidthRank)
     Join.C04.Construction Join.C06.Stage Join.C07.Stage
-    (@ST.provideRankinService RankCircuits.LT.modularity) Join.C09.Spine Join.C10.Spine Join.C11.Stage
+    Join.C09.Spine Join.C10.Spine Join.C11.Stage
     (@C12.installer Join.Coh.Limit.Theory.{1} Join.Coh.Limit.DiagTheory.{1}
        Join.Coh.Limit.FlattenTheory.{1, 1, 1} Coh.coordTheory) Join.C12.Stage Join.C13.Stage
     Join.C15.Stage Permutations.permService Join.RestrictionTheory Coh.coordTheory

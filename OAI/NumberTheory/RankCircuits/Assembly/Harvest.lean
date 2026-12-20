@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Chart
@@ -18,13 +19,13 @@ open Window MeasureTheory
 
 namespace Chart
 
-variable {D : Dial} (C : Chart D) (d : Recipe) (χ : Color)
+variable {D : Dial} (C : Chart D) (d : Recipe)
 
 /-- Lane-conditional polar floor. -/
 def floor {t : ℝ} (V : Vane t) (a : D.Arc) (n : ℤ) (i u : ℝ) :=
   C.q.D d * C.r.D d +
     ∫ z, C.q.paint d i u (C.x n a) (axis t n z) *
-         C.r.paint d (hue χ C.p*i) u (C.y n a) (axis t (n+ppow C.p) z) ∂V.μ
+         C.r.paint d (i) u (C.y n a) (axis t (n+ppow C.p) z) ∂V.μ
 
 /-- Scale for collision arc length, lens dimension and α factors
 (omits arc width and register j²). -/
@@ -35,16 +36,16 @@ variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ}
 
 def token (θ : Nat.Primes → ℝ) (z : RailPoint) :=
   Window.weight C.p / d.N^2 *
-    C.q.pay C.r d (C.q.σ*C.r.σ*hue χ C.p) z.1 (z.1+shift C.p)
+    C.q.pay C.r d (C.q.σ*C.r.σ) z.1 (z.1+shift C.p)
       z.2.1 (rot (ppAngle θ C.p) z.2).1
 
-lemma continuous_token : Continuous (C.token d χ θ) := by
+lemma continuous_token : Continuous (C.token d θ) := by
   unfold token Strip.pay Strip.f Strip.bankAt Strip.clipAt
   fun_prop
 
 
-lemma bounded_token : ∃ M, ∀ z, z.1 ∈ Set.Ioc C.start C.stop → |C.token d χ θ z| ≤ M := by
-  let h := C.q.σ*C.r.σ*hue χ C.p
+lemma bounded_token : ∃ M, ∀ z, z.1 ∈ Set.Ioc C.start C.stop → |C.token d θ z| ≤ M := by
+  let h := C.q.σ*C.r.σ
   let g (x : ℝ) :=
     let y := x+shift C.p
     |Window.weight C.p / d.N^2| * (|C.q.f x * C.r.f y| *
@@ -68,12 +69,12 @@ variable (F : Fleet D S θ) (hp : C.p.1 ∈ S)
 
 lemma floor_moments (n : ℤ) (a : D.Arc) :
     ∃ X Y, ∀ i u, (i = 1 ∨ i = -1) →
-      C.rate a n * C.floor d χ ((F.rib _ hp).wind a) a n i u =
-        (F.rib _ hp).sample (C.token d χ θ) n a + i*u*X + (u^2-1/3)*Y := by
+      C.rate a n * C.floor d ((F.rib _ hp).wind a) a n i u =
+        (F.rib _ hp).sample (C.token d θ) n a + i*u*X + (u^2-1/3)*Y := by
   unfold Rib.sample token
   simp_rw [integral_const_mul, rot_rot, show ppAngle θ C.p + n*θ C.p.1 =
       ((↑(n+ppow C.p : ℤ)):ℝ)*θ C.p.1 by simp [ppAngle,add_mul,add_comm]]
-  exact C.q.polar_paint d C.r C.p (hue χ C.p) (C.x n a) (C.y n a) rfl
+  exact C.q.polar_paint d C.r C.p (C.x n a) (C.y n a) rfl
     (axis_measurable (θ C.p.1) n) (axis_measurable (θ C.p.1) (n+ppow C.p))
 
 variable {G : Scale} {J : Obj}
@@ -83,17 +84,17 @@ structure Funded (U : Dither G J) (a : D.Arc) (n : ℤ)
   legal : Legal W
   paid : ∀ j i u, (i = 1 ∨ i = -1) → |u| ≤ 1 →
     U.sign j = G.ofReal i → HasSt (U.u j) u →
-    G.ofReal (C.floor d χ ((F.rib _ hp).wind a) a n i u) ≤ₐ[2] W j
+    G.ofReal (C.floor d ((F.rib _ hp).wind a) a n i u) ≤ₐ[2] W j
 
 variable [Testable J]
 
 lemma Funded.yield {U : Dither G J} {a : D.Arc} {n : ℤ}
-    {W : (J → G.R)} (h : C.Funded d χ F hp U a n W)
+    {W : (J → G.R)} (h : C.Funded d F hp U a n W)
     (r : G.R) (hr : HasSt r (C.rate a n)) :
-    G.ofReal ((F.rib _ hp).sample (C.token d χ θ) n a) ≤ₐ[2] r * rexpect U.P W := by
+    G.ofReal ((F.rib _ hp).sample (C.token d θ) n a) ≤ₐ[2] r * rexpect U.P W := by
   have hl := h.legal
   rw [rexpect, ← reval_mul _ _ hl]
-  refine U.lower (by legal) _ _ (C.floor_moments d χ F hp n a)
+  refine U.lower (by legal) _ _ (C.floor_moments d F hp n a)
     (fun j i u hi hu hs ht => ?_)
   have pos : 0 < C.rate a n := by
     have := C.q.weight; have := C.r.weight
@@ -101,7 +102,7 @@ lemma Funded.yield {U : Dither G J} {a : D.Arc} {n : ℤ}
     unfold rate; positivity
   shadow_part G.R [hr] at pos
   have h₁ := h.paid j i u hi hu hs ht
-  generalize C.floor d χ _ _ _ i u = z at *
+  generalize C.floor d _ _ _ i u = z at *
   refine AlmostLE.trans (y:=r * G.ofReal z) ?_ ?_
   · exact (hr.mul (HasSt.ofReal G z)).symm.le
   · trop +ring only [h₁,pos,hr,r*(G.ofReal z - W j)]
@@ -109,10 +110,10 @@ lemma Funded.yield {U : Dither G J} {a : D.Arc} {n : ℤ}
 lemma harvest (A : D.Arc → G.R) (hA : Legal A) (hn : ∀ a, 0 ≤ₐ[2] A a)
     (h : ∀ a n, C.Hit a → C.rise a = std n → HasSt (C.lo a) (C.x n a) →
       HasSt (C.hi a) (C.y n a) →
-      G.ofReal ((F.rib _ hp).sample (C.token d χ θ) n a) ≤ₐ[2] A a) :
-    G.ofReal (C.q.reward C.r d F.tracks χ C.p / d.N^2) ≤ₐ[2] reval C.mesh.measure A := by
-  obtain ⟨M,hM⟩ := C.bounded_token (θ:=θ) d χ
-  have k := (F.rib _ hp).pin _ _ C.short.le (C.token d χ θ) (C.continuous_token d χ)
+      G.ofReal ((F.rib _ hp).sample (C.token d θ) n a) ≤ₐ[2] A a) :
+    G.ofReal (C.q.reward C.r d F.tracks C.p / d.N^2) ≤ₐ[2] reval C.mesh.measure A := by
+  obtain ⟨M,hM⟩ := C.bounded_token (θ:=θ) d
+  have k := (F.rib _ hp).pin _ _ C.short.le (C.token d θ) (C.continuous_token d)
     hM A hA hn (fun n a ha => by
       obtain ⟨h₁,h₂,h₃,h₄⟩ := C.interior ha
       exact h _ _ h₁ h₂ h₃ h₄)

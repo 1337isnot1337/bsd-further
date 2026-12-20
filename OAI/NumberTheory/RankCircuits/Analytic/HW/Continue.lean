@@ -44,30 +44,39 @@ private lemma continue_log {F G : ℂ → ℂ} (d : Differentiable ℂ F)
 
 variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ} {r : ℕ} {E : WeierstrassCurve ℚ}
 
-/-- The same full Euler logarithm supplies the rank bound and the elliptic ramp law. -/
-theorem continued_scores {T : Table} {L : ℂ → ℂ} (hL : IsLFunction E L)
+theorem continue_kernel {T : Table} {L : ℂ → ℂ} (hL : Differentiable ℂ L)
     (hlog : ∀ s : ℂ, 1/2 < s.re → L (s+1) ≠ 0 ∧ logDeriv L (s+1) = -T.tone s)
-    (hS : Sᶜ.Finite) (hky : RadialScores S θ r)
+    (hS : Sᶜ.Finite) (hky : polyBound (K S θ))
     (hn : ∀ i : PPIdx, i.1 ∈ S → T.a (inc i) = 2 * Real.cos (ppAngle θ i)) :
-    (∀ s : ℂ, 1 < s.re → L s ≠ 0) ∧ Estimate L r := by
+    ∀ s : ℂ, 0 < s.re → L (s+1) ≠ 0 ∧
+      logDeriv L (s+1) = -(T.hi S).tone s - xlap (K S θ) s / moment s := by
   let Z (s : ℂ) := -(T.hi S).tone s
   let G (s : ℂ) := Z s - xlap (K S θ) s / moment s
   have hd (s : ℂ) (hs : 0 < s.re) : DifferentiableAt ℂ G s :=
     (T.hi_tone_diff S hS hs.le).neg.sub
-      ((xlap_diff (continuous_K _ _) hky.poly_K hs).div (moment_regular hs).2 (moment_regular hs).1)
+      ((xlap_diff (continuous_K _ _) hky hs).div (moment_regular hs).2 (moment_regular hs).1)
   have he (s : ℂ) (hs : 0 < s.re) : L (s+1) ≠ 0 ∧ logDeriv L (s+1) = G s := by
     have eq (s : ℂ) : logDeriv (fun z => L (z+1)) s = logDeriv L (s+1) := by
       rw [logDeriv_apply, deriv_comp_add_const, logDeriv_apply]
     rw [← eq]
-    refine continue_log (hL.1.comp (differentiable_id.add_const _)) hd (fun z hz => ?_) s hs
+    refine continue_log (hL.comp (differentiable_id.add_const _)) hd (fun z hz => ?_) s hs
     refine ⟨(hlog z hz).1, ?_⟩
     change logDeriv (fun z => L (z+1)) z = G z
     unfold G Z
     rw [eq, (hlog z hz).2, K, T.ker_lap S _ hn hz,
       mul_div_cancel_right₀ _ (moment_regular (by linarith)).1, ← T.tone_split S hz]
     ring
-  refine ⟨fun z hz => ?_,?_⟩
-  · simpa only [sub_add_cancel] using (he (z-1) (by simpa)).1
+  exact he
+
+theorem continued_scores {T : Table} {L : ℂ → ℂ} (hL : IsLFunction E L)
+    (hlog : ∀ s : ℂ, 1/2 < s.re → L (s+1) ≠ 0 ∧ logDeriv L (s+1) = -T.tone s)
+    (hS : Sᶜ.Finite) (hky : RadialScores S θ r)
+    (hn : ∀ i : PPIdx, i.1 ∈ S → T.a (inc i) = 2 * Real.cos (ppAngle θ i)) :
+    Estimate L r := by
+  let Z (s : ℂ) := -(T.hi S).tone s
+  let G (s : ℂ) := Z s - xlap (K S θ) s / moment s
+  have he (s : ℂ) (hs : 0 < s.re) : L (s+1) ≠ 0 ∧ logDeriv L (s+1) = G s :=
+    continue_kernel hL.1 hlog hS hky.poly_K hn s hs
   have hz : ContinuousAt Z 0 := (T.hi_tone_diff S hS (by simp)).neg.continuousAt
   intro c hc
   obtain ⟨d,hcd,hdr⟩ := exists_between hc

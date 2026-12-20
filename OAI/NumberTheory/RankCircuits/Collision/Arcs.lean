@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Collision.Levy
@@ -43,18 +44,18 @@ lemma sum_posts [G.Small D.Arc] {f : D.Arc → G.R} (hf : Legal f)
 
 open Window
 
-lemma harvest_posts [G.Small D.Arc] (d : Recipe) (χ : Color)
+lemma harvest_posts [G.Small D.Arc] (d : Recipe)
     {S θ} (F : Fleet D S θ) (hp : C.p.1 ∈ S)
     (A : C.Post → G.R) (hA : Legal A) (hn : ∀ a, 0 ≤ₐ[2] A a)
     (h : ∀ x n, C.rise (ival x) = std n →
       HasSt (C.lo (ival x)) (C.x n (ival x)) →
       HasSt (C.hi (ival x)) (C.y n (ival x)) →
-      G.ofReal ((F.rib _ hp).sample (C.token d χ θ) n (ival x)) ≤ₐ[2] A x) :
-    G.ofReal (C.q.reward C.r d F.tracks χ C.p / d.N^2)
+      G.ofReal ((F.rib _ hp).sample (C.token d θ) n (ival x)) ≤ₐ[2] A x) :
+    G.ofReal (C.q.reward C.r d F.tracks C.p / d.N^2)
       ≤ₐ[2] Scale.sum fun x => G.res C.mesh.ℓ * A x := by
   let B (a) := if h : C.Hit a then A (C.post a h) else 0
   have leg : Legal B := by unfold B; legal
-  have h0 := C.harvest d χ F hp B leg (by
+  have h0 := C.harvest d F hp B leg (by
     intro a; dsimp [B]; split
     · exact hn _
     trop) (by

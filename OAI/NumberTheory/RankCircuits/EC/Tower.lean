@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Inertia
 
@@ -49,7 +50,6 @@ lemma adequate_exists :
     unr := ?_
     degree := ?_
     roots := ?_
-    root := E.in_field .root
     x := fun _ hp => E.in_field (.x _ (lev hp))
     y := fun _ hp => E.in_field (.y _ (lev hp))
     sigma := ?_
@@ -78,10 +78,10 @@ lemma adequate_exists :
     · rw [← E.T.lead_of_ne ne]; exact E.in_field (.lead _ (lev hz))
 
 lemma exists_env :
-    ∃ F : Env, F.a = E.a ∧ F.b = E.b ∧ F.r = E.r ∧ F.rad = E.rad := by
+    ∃ F : Env, F.a = E.a ∧ F.b = E.b ∧ F.r = E.r := by
   obtain ⟨D,h,fields⟩ := T.adequate_exists
   choose sub adequate using fields
-  exact ⟨⟨E.inflate D h,sub,fun k _ => adequate k⟩,rfl,rfl,rfl,rfl⟩
+  exact ⟨⟨E.inflate D h,sub,fun k _ => adequate k⟩,rfl,rfl,rfl⟩
 
 end Tune
 end OAI.NumberTheory.RankCircuits.EC.Base

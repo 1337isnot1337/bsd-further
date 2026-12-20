@@ -42,23 +42,23 @@ private lemma pick_gaps (hS : Echo.Pairs S θ)
   · simpa using ha p hp hpl.2.1 1 zero_lt_one (by simpa using hc.2.1)
   · simpa using hb q hq hql.2.2 1 zero_lt_one (by simpa using hc'.2.2)
 
-variable {χ : Color} {spin : Bool} {P : Palette} {X U D c : ℝ} {G : ℝ → Prop}
+variable {spin : Bool} {P : Palette} {X U D c : ℝ} {G : ℝ → Prop}
 
-lemma CellBound.gaps (h : CellBound S θ χ spin P X U D c 1)
-    (h' : CellBound S θ χ spin P X U D c (-1))
+lemma CellBound.gaps (h : CellBound S θ spin P X U D c 1)
+    (h' : CellBound S θ spin P X U D c (-1))
     (hS : Echo.Pairs S θ)
     (hg : ∀ᶠ g in atTop, G g) {ε : ℝ} (he : 0 < ε) :
     ∃ g g', G g ∧ G g' ∧ |g-g'| ≤ ε ∧
-      LayoutBound S θ χ spin P X U D c 1 g ∧
-      LayoutBound S θ χ spin P X U D c (-1) g' :=
+      LayoutBound S θ spin P X U D c 1 g ∧
+      LayoutBound S θ spin P X U D c (-1) g' :=
   pick_gaps hS h h' hg he
 
-lemma CellBound.gap (h : CellBound S θ χ spin P X U D c 1)
+lemma CellBound.gap (h : CellBound S θ spin P X U D c 1)
     (hS : Echo.Pairs S θ)
     (hg : ∀ᶠ g in atTop, G g) :
-    ∃ g, G g ∧ LayoutBound S θ χ spin P X U D c 1 g := by
+    ∃ g, G g ∧ LayoutBound S θ spin P X U D c 1 g := by
   obtain ⟨g,g',hg,-,-,hb,-⟩ := pick_gaps (B := fun _ => True)
-    (A := LayoutBound S θ χ spin P X U D c 1) hS h
+    (A := LayoutBound S θ spin P X U D c 1) hS h
     ⟨0, 1, zero_lt_one, by simp⟩ hg zero_lt_one
   exact ⟨g,hg,hb⟩
 

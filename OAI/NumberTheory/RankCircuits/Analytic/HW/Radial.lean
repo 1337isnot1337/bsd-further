@@ -48,22 +48,18 @@ private theorem le_order_of_estimate {r a : ℕ} (h : IsLFunction E L) (ha : ana
     (fun c hc => ge_of_tendsto hr (hL c hc |>.mono fun _ hx => hx.le))
   exact_mod_cast this
 
-/-- The estimate at rank zero rules out an infinite order of vanishing.
-Testing at one above the actual order then gives the upper bound. -/
-theorem bounds_of_estimates (hL : IsLFunction E L)
-    (h : ∀ r : ℕ, (r : Cardinal) ≤ pointRank E →
-      (∀ s : ℂ, 1 < s.re → L s ≠ 0) ∧ Estimate L r) :
-    (∀ s : ℂ, 1 < s.re → L s ≠ 0) ∧
+/-- The Euler product gives a nonzero value. To test the rank bound we
+only need independent points at one above the actual order. -/
+theorem bounds_of_estimates (hL : IsLFunction E L) (nz : L (1+1) ≠ 0)
+    (h : ∀ r : ℕ, 0 < r → (r : Cardinal) ≤ pointRank E → Estimate L r) :
     ∃ a : ℕ, analyticOrderAt L 1 = a ∧ pointRank E ≤ a := by
-  have nz := (h 0 (by simp)).1
-  refine ⟨nz, ?_⟩
   have htop : analyticOrderAt L 1 ≠ ⊤ := by
     rw [ne_eq, AnalyticOnNhd.analyticOrderAt_eq_top_iff_eq_zero _ hL.1.analyticAt]
-    exact fun e => nz 2 (by norm_num) (congrFun e 2)
+    exact fun e => nz (congrFun e _)
   obtain ⟨a,ha⟩ := ENat.ne_top_iff_exists.mp htop
   refine ⟨a, ha.symm, ?_⟩
   by_contra! hlt
-  obtain ⟨-,he⟩ := h (a+1) (by
+  have he := h (a+1) (Nat.succ_pos _) (by
     simpa [Cardinal.succ_natCast] using Order.succ_le_of_lt hlt)
   exact (Nat.not_succ_le_self _) (le_order_of_estimate hL ha.symm he)
 

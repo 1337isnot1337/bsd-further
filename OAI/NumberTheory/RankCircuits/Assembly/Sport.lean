@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -24,7 +25,7 @@ local notation "obj" => z.main.X (q.slot ε)
 local notation "body" => z.torque.body (q.slot ε) 0
 
 namespace Cab
-variable (F : Cab z) (G : Gear z.rankR) (χ : Window.Color)
+variable (F : Cab z) (G : Gear z.rankR)
 
 local notation "dp" => F.dance G d q ε
 
@@ -53,7 +54,7 @@ def Entrance (R : d.Reg → (obj).Flag) :=
 
 def Exit (K : ℝ) (R T : d.Reg → (obj).Flag) :=
   (∀ i, (T i).Nudged (R i) (ε * std (d.radius q i)/12)) ∧
-  (∀ j, ((T (some j)).nd (target d q F χ ε j)).val ≺ ε) ∧
+  (∀ j, ((T (some j)).nd (target d q F ε j)).val ≺ ε) ∧
   Capped (-(∑ i, F.score d q G ε i (R i) (T i))) (K * q.loss d)
 
 include p
@@ -91,7 +92,7 @@ variable [Passage]
 
 theorem exists_exit (K) (k : (dp).Perform (body) G.m K)
     (R : d.Reg → (obj).Flag) (r : Entrance d q F R) :
-    ∃ T, Exit d q F G χ (K+overhead z) R T := by
+    ∃ T, Exit d q F G K R T := by
   have m : z.main.G.Mod ε⁻¹ := by trop only [p]
   have n : z.main.G.Mod ε := by trop only [p]
   let S := fun i => (R i).scale ε⁻¹ m
@@ -100,7 +101,7 @@ theorem exists_exit (K) (k : (dp).Perform (body) G.m K)
     refine ⟨(r i).1.scale (by trop only [p]),?_⟩
     rw [center_unit p d q F G i (m:=m)]
     exact (close_scale p (by trop only) m).mpr (r i).2
-  obtain ⟨B,b,g,c⟩ := perform_tw p d q F G χ K k S h
+  obtain ⟨B,b,g,c⟩ := perform_direct p d q F G K k S h
   let T := fun i => (B i).scale ε n
   have e' (i) : (T i).scale ε⁻¹ m = B i :=
     scale_cancel _ p.1 (inv_pos.mpr p.1) (inv_mul_cancel₀ p.1.ne')

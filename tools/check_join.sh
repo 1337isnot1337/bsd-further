@@ -13,24 +13,26 @@ trap 'rm -rf -- "$work"' EXIT
 export LEAN_PATH="$(realpath "$work"):${LEAN_PATH:-}"
 args=(-j1 -DautoImplicit=false -Dbackward.isDefEq.respectTransparency=false
       -Dbackward.inferInstanceAs.wrap.reuseSubInstances=false)
-# The new endpoint consumes LowerShort. Omit the wrappers for the previous endpoint.
-awk '/^public theorem/ {skip=($3 ~ /[.]Join[.](EllipticRank[.]Upper|Lower|MainStatement)$/)}
+# The endpoint now supplies both prime estimates from its own modular atlas.
+awk '/^public theorem/ {skip=($3 ~ /[.]Join[.](EllipticRank[.]Upper|Lower|MainStatement|RankCircuits[.]XL[.]Modularity|ST[.]RankinService|C09[.]Energy[.]AnalyticInput)$/)}
   !skip && !/^((public )?import|module)/' "$src"/"$join"/Part*.lean > "$work/upstream"
 # The scalar estimate now receives the rational zero bound directly.
 echo "Comparing expanded wiring through LowerShort, excluding the old Upper, Lower and MainStatement."
 echo "The scalar input changes from PNT.Effective to Zeta.RH ℚ. Arithmetic now receives HaarTraces from C07."
-echo "Arithmetic gives rank and nonvanishing on Re s > 1 for the supplied L. C09 uses the Mellin completion directly."
+echo "The endpoint supplies the local polynomials to Arithmetic and both prime estimates to LowerShort."
 echo "The new Haar proof has no upstream counterpart. Its five arguments are compared."
-echo "The Rankin bound moves from C07 to LowerShort, where fullness is needed."
+echo "The old modularity, Rankin and analytic providers are excluded. C09 gets the rational zero bound directly."
 echo "Aliases and TPM.supply are expanded. The comparison excludes provider internals."
 sed 's/RADCOM[.]pnt_effective$/RADCOM.rational_line/;
      s/@_root_[.]OAI[.]NumberTheory[.]RankCircuits[.]PNT[.]Effective :=$/@_root_.OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=/' \
   "$work/upstream" |
-# Move the Rankin argument to LowerShort and make the Haar argument explicit.
+# Drop the old Rankin input, specialize the analytic input and make the Haar argument explicit.
 awk '
   BEGIN { r="OAI.NumberTheory.BSD.RADCOM."; j=r "Join." }
-  /[.]Join[.]ST[.]RankinService[)]$/ { rankin=$0; seen++; next }
-  /[.]Join[.]C07[.]Stage[)]$/ { print; print rankin; moved++; next }
+  /[.]Join[.]ST[.]RankinService[)]$/ { seen++; next }
+  /[.]Join[.]C09[.]Energy[.]AnalyticInput[)]$/ {
+    sub(/Join[.]C09[.]Energy[.]AnalyticInput/, "Join.RankCircuits.PNT.Effective"); moved++
+  }
   /^public theorem .*Join[.]RankCircuits[.]Arithmetic :$/ {
     print "public theorem " j "HaarInput :"
     print "    @_root_.OAI.NumberTheory.RankCircuits.Window.Echo.HaarTraces :="

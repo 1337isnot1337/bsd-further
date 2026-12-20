@@ -114,8 +114,8 @@ private lemma polar {X M B : ℝ} (hx : 1 ≤ X) (hM : 0 < M) (hm : mass S X ≤
   constructor <;> linarith only [abs_le.mp (step ha hb), abs_le.mp (step ha ha),
     abs_le.mp (step hb hb)]
 
-theorem mixed_poly {χ : Color} (hS : Echo.Pairs S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p))
-    (hf : KernelFacts S) (hs : CellShort S θ χ) : MixedPoly S (colored θ χ) := by
+theorem mixed_poly (hS : Echo.Pairs S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p))
+    (hf : KernelFacts S) (hs : CellShort S θ) : MixedPoly S θ := by
   obtain ⟨n,h⟩ := angular_poly hS ht hf hs
   obtain ⟨M,hM,hm⟩ := hf.patch_mass
   have hg : PowGrowth (fun x => 3*(x^n + 4*M*x)) := by fun_prop
@@ -126,15 +126,15 @@ theorem mixed_poly {χ : Color} (hS : Echo.Pairs S θ) (ht : ∀ p ∈ S, TraceA
   rw [one_mul]
   rcases ha.1.eq_or_lt with e|ha'
   · subst a
-    have he := mixed_neg_left S (colored θ χ) X 0 b
+    have he := mixed_neg_left S θ X 0 b
     rw [neg_zero] at he
-    rw [show mixed S (colored θ χ) X 0 b = 0 by linarith only [he], abs_zero]
+    rw [show mixed S θ X 0 b = 0 by linarith only [he], abs_zero]
     positivity
   rcases hb.1.eq_or_lt with e|hb'
   · subst b
-    have he := mixed_neg_right S (colored θ χ) X a 0
+    have he := mixed_neg_right S θ X a 0
     rw [neg_zero] at he
-    rw [show mixed S (colored θ χ) X a 0 = 0 by linarith only [he], abs_zero]
+    rw [show mixed S θ X a 0 = 0 by linarith only [he], abs_zero]
     positivity
   exact (polar hx hM (hm X) h ⟨ha',ha.2⟩ ⟨hb',hb.2⟩).trans
     (((le_abs_self _).trans hk).trans (by gcongr; linarith only))

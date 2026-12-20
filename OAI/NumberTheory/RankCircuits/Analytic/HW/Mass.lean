@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.RankCircuits.Analytic.HW.Scalar
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Zeta
-import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Formula
+public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Formula
 
 /-! The triangular window is the second difference of the scalar ramp. -/
 noncomputable section
@@ -11,7 +11,7 @@ namespace OAI.NumberTheory.RankCircuits.HW
 
 open Window Real Set
 open OAI.NumberTheory.BSD.RADCOM (logPrime)
-open OAI.NumberTheory.BSD.RADCOM.C09.Energy (Coarse ramps polar)
+open OAI.NumberTheory.BSD.RADCOM.C09.Energy (Coarse ramps polar pairTrace)
 
 variable (S : Set Nat.Primes)
 
@@ -23,11 +23,11 @@ private def box (a : ℝ) : Finset PPIdx := primes S a ×ˢ Finset.univ
 private lemma in_box {q : PPIdx} {a : ℝ} : q ∈ box S a ↔ q.1 ∈ S ∧ logp q.1 ≤ a := by
   simp [box, primes]
 
-private lemma ramp_sum {a x : ℝ} (hx : |x| ≤ a) :
-    ramps S (fun _ _ => 1) x = ∑ q ∈ box S a, weight q * max (|x|-shift q) 0 := by
+private lemma ramp_sum (c : Nat.Primes → ℕ → ℝ) {a x : ℝ} (hx : |x| ≤ a) :
+    ramps S c x = ∑ q ∈ box S a, weight q * c q.1 (ppow q) * max (|x|-shift q) 0 := by
   classical
-  let f (p : Nat.Primes) := ∑ b : Bool, weight (p,b) * max (|x|-shift (p,b)) 0
-  have e : ramps S (fun _ _ => 1) x = ∑' p : S, f p := by
+  let f (p : Nat.Primes) := ∑ b : Bool, weight (p,b) * c p (ppow (p,b)) * max (|x|-shift (p,b)) 0
+  have e : ramps S c x = ∑' p : S, f p := by
     refine tsum_congr fun p => ?_
     rw [show Finset.Icc (1:ℕ) 2 = {1,2} by decide]
     simp [f, weight, shift, ppow, logp, logPrime, add_comm]
@@ -55,6 +55,41 @@ private lemma triangle (x h a : ℝ) (hh : 0 ≤ h) (ha : 0 ≤ a) :
     show -(x+h)-a = -x-a-h by ring,show -(x-h)-a = -x-a+h by ring]
   ring
 
+public lemma match_powers {a : Nat.Primes → ℤ} {θ : Nat.Primes → ℝ} (i : PPIdx)
+    (h : 2 * Real.sqrt i.1.val * Real.cos (θ i.1) = (a i.1 : ℝ)) :
+    pairTrace a i.1 (ppow i) = 2 * Real.cos (ppAngle θ i) := by
+  have pos : 0 < (i.1.val:ℝ) := by exact_mod_cast i.1.prop.pos
+  have ht : (a i.1 : ℝ) / Real.sqrt i.1.val = 2 * Real.cos (θ i.1) := by
+    rw [div_eq_iff (by positivity), ← h]
+    ring
+  unfold pairTrace ppAngle
+  rw [ht]
+  by_cases hi : i.2 <;> simp [ppow,hi,Real.cos_two_mul]
+  ring
+
+public lemma tent_kernel {tr : Nat.Primes → ℤ} (x : ℝ) (hx : 0 ≤ x) {θ : Nat.Primes → ℝ}
+    (ht : ∀ p ∈ S, 2 * Real.sqrt p.val * Real.cos (θ p) = (tr p : ℝ)) :
+    let F := ramps S (pairTrace tr)
+    F (x+width) + F (x-width) - 2 * F x = K S θ x := by
+  have hh := width_pos.le
+  unfold K
+  dsimp only
+  rw [kernel_eq_sum _ _ _ (box S (|x|+width)) (fun q h => ((in_box S).mp h).1)]
+  · rw [ramp_sum S _ ((abs_add_le x width).trans (by rw [abs_of_nonneg hh])),
+      ramp_sum S _ ((abs_sub x width).trans (by rw [abs_of_nonneg hh])),
+      ramp_sum S _ (le_add_of_nonneg_right hh), Finset.mul_sum, ← Finset.sum_add_distrib,
+      ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun q hq => ?_
+    have ht' := match_powers q (ht q.1 ((in_box S).mp hq).1)
+    rw [← ht']
+    have t := triangle x width (shift q) hh (hh.trans (width_lt_shift _).le)
+    rw [abs_of_pos (show 0 < x+shift q by linarith [width_pos,width_lt_shift q]),
+      max_eq_right (show width - (x+shift q) ≤ 0 by linarith [width_lt_shift q]),add_zero] at t
+    rw [tent, ← t]
+    ring
+  intro q hq h
+  exact (in_box S).mpr ⟨hq,(logp_le_shift q).trans (by linarith [(abs_lt.mp h).1,le_abs_self x])⟩
+
 private def delta (x h : ℝ) := ∑ q ∈ box S (|x|+h), weight q *
   (max (h-|x-shift q|) 0 + max (h-|x+shift q|) 0)
 
@@ -67,9 +102,9 @@ private lemma delta_eq (x h : ℝ) (hh : 0 ≤ h) :
       (err S (x+h) - err S x) + (err S (x-h) - err S x) := by
   have e : delta S x h = ramps S (fun _ _ => 1) (x+h) + ramps S (fun _ _ => 1) (x-h)
       - 2 * ramps S (fun _ _ => 1) x := by
-    rw [delta, ramp_sum S ((abs_add_le x h).trans (by rw [abs_of_nonneg hh])),
-      ramp_sum S ((abs_sub x h).trans (by rw [abs_of_nonneg hh])),
-      ramp_sum S (le_add_of_nonneg_right hh), Finset.mul_sum, ← Finset.sum_add_distrib,
+    rw [delta, ramp_sum S (fun _ _ => 1) ((abs_add_le x h).trans (by rw [abs_of_nonneg hh])),
+      ramp_sum S (fun _ _ => 1) ((abs_sub x h).trans (by rw [abs_of_nonneg hh])),
+      ramp_sum S (fun _ _ => 1) (le_add_of_nonneg_right hh), Finset.mul_sum, ← Finset.sum_add_distrib,
       ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun q _ => ?_
     rw [← triangle _ _ _ hh (width_pos.le.trans (width_lt_shift _).le)]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Recipe
@@ -39,8 +40,8 @@ def pay (q' : Strip) (d : Recipe) (h x y u v : ℝ) :=
       d.η^2/3 * (Window.clip (q.clipAt x/d.η) u * Window.clip (q'.clipAt y/d.η) v))
 
 /-- Arc collision reward function, integrated against rail. -/
-def reward (q' : Strip) (d : Recipe) {S θ} (R : Tracks S θ) (χ : Color) (p : PPIdx) :=
-  Window.weight p * ∫ z, q.pay q' d (q.σ * q'.σ * hue χ p)
+def reward (q' : Strip) (d : Recipe) {S θ} (R : Tracks S θ) (p : PPIdx) :=
+  Window.weight p * ∫ z, q.pay q' d (q.σ * q'.σ)
     z.1 (z.1 + shift p) z.2.1 (rot (ppAngle θ p) z.2).1
     ∂R.strip p.1 (q.meet q' p)
 
@@ -107,8 +108,8 @@ structure Legal (S : Set Nat.Primes) : Prop where
 
 variable [Fintype I] [Fintype E]
 
-def reward {S θ} (R : Tracks S θ) (χ : Color) :=
-  ∑ a, (L.slot (L.step a).low).reward (L.slot (L.step a).high) L.d R χ (L.step a).q
+def reward {S θ} (R : Tracks S θ) :=
+  ∑ a, (L.slot (L.step a).low).reward (L.slot (L.step a).high) L.d R (L.step a).q
 
 def moment (a) := ∑ j, (L.slot j).moment a
 
@@ -121,18 +122,18 @@ def cost := ∑ j, (L.slot j).cost L.d
 def debit {r} (G : Gear r) :=
   if L.d.rank then (2 - 2/L.d.N) * G.g * L.mass else 0
 
-def Bound {r S θ} (G : Gear r) (R : Tracks S θ) (χ : Color) (K : ℝ) : Prop :=
-  L.reward R χ - L.cover ≤
+def Bound {r S θ} (G : Gear r) (R : Tracks S θ) (K : ℝ) : Prop :=
+  L.reward R - L.cover ≤
     G.charge * (1 + 30/L.d.N) - L.debit G +
     K * (L.cost + L.ret.error L.d θ * L.cover)
 
 end Layout
 
-def Budget {r S θ} (G : Gear r) (R : Tracks S θ) (χ : Color) (K : ℝ) : Prop :=
+def Budget {r S θ} (G : Gear r) (R : Tracks S θ) (K : ℝ) : Prop :=
   ∀ {I E : Type} [Fintype I] [Fintype E] (L : Layout I E),
-    L.Legal S → (L.d.rank = true → χ = clear) → L.Bound G R χ K
+    L.Legal S → L.Bound G R K
 
 /-- Game budget hypothesis. -/
-def Budgets (S : Set Nat.Primes) (θ : Nat.Primes → ℝ) (χ : Color) (r : ℝ) : Prop :=
+def Budgets (S : Set Nat.Primes) (θ : Nat.Primes → ℝ) (r : ℝ) : Prop :=
   ∀ G : Gear r, ∃ (R : Tracks S θ) (K : ℝ),
-    1 ≤ K ∧ Budget G R clear K ∧ Budget G R χ K
+    1 ≤ K ∧ Budget G R K

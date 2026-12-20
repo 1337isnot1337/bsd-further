@@ -174,8 +174,6 @@ lemma x_mem (h : P ∈ J.full) : E.T.x P ∈ J.S := J.adequate.x _ h
 
 lemma y_mem (h : P ∈ J.full) : E.T.y P ∈ J.S := J.adequate.y _ h
 
-lemma root_mem : E.root ∈ J.S := J.adequate.root
-
 variable {z w : Z}
 
 lemma sigma_mem (h : pr z ∈ J.full) : E.T.sigma z ∈ J.S :=

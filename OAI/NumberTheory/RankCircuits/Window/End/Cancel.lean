@@ -40,16 +40,16 @@ private lemma sep_pair {X D : ℝ} (hX : 100 < X) {F}
   simp [x, s, abs_of_nonneg hx] at h
   linarith
 
-variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ} {χ : Color} {X : ℝ}
+variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ} {X : ℝ}
 
 private lemma abs_echo {P : Palette} {ζ g B : ℝ}
-    (h : LayoutBound S θ χ true P X X (X^10) 0 ζ g)
+    (h : LayoutBound S θ true P X X (X^10) 0 ζ g)
     (ht : ∀ p ∈ S, TraceAngle p (θ p)) (hx : 100 < X)
     (h₀ : |P.scalar X S θ X| ≤ B)
     (h₁ : |exp (-g/2) * P.scalar X S θ (g+X)| ≤ B)
     (h₂ : |exp (-g/2) * P.scalar X S θ (g-X)| ≤ B) :
-    |P.angular S θ χ X +
-      ζ * exp (-g/2) * (P.angular S θ χ (g+X) + P.angular S θ χ (g-X))| ≤
+    |P.angular S θ X +
+      ζ * exp (-g/2) * (P.angular S θ (g+X) + P.angular S θ (g-X))| ≤
         X^10 + 1 + 3*B := by
   have hp := sep_pair hx (h.sep ht) false false rfl
   have hn := sep_pair hx (h.sep ht) false true rfl
@@ -86,7 +86,7 @@ private lemma scaled_scalar (P : Palette) (hx : 0 ≤ X) {M g d C : ℝ} (hM : 0
 private lemma angular_lip (P : Palette) {M g d d' ε : ℝ} (hM : 0 < M)
     (hm : mass S d ≤ M * exp (d/2)) (hd : d ≤ g+X)
     (he : ε ≤ 1/2) (he' : M*exp (X/2) * ε ≤ 1) (hg : |d-d'| ≤ ε) :
-    |exp (-g/2) * (P.angular S θ χ d - P.angular S θ χ d')| ≤ 2 := by
+    |exp (-g/2) * (P.angular S θ d - P.angular S θ d')| ≤ 2 := by
   rw [abs_mul, abs_of_pos (exp_pos _), abs_sub_comm]
   rw [abs_sub_comm] at hg
   apply (mul_le_mul_of_nonneg_left (P.mixedAvg_lip _ _ _ (hg.trans he)) (exp_pos _).le).trans
@@ -104,9 +104,9 @@ private lemma cancel {x a b u v D : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
       mul_nonpos_of_nonneg_of_nonpos hv h]
 
 lemma angular_poly (hS : Echo.Pairs S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p))
-    (hf : KernelFacts S) (hs : CellShort S θ χ) :
+    (hf : KernelFacts S) (hs : CellShort S θ) :
     ∃ n : ℕ, ∀ᶠ X in atTop, ∀ P : Palette, P.cap ≤ 4*X^4 → P.n ≤ exp (2*X) →
-      |P.angular S θ χ X| ≤ X^n := by
+      |P.angular S θ X| ≤ X^n := by
   obtain ⟨M,hM,hm⟩ := hf.patch_mass
   let C (X : ℝ) := 1 + |Z S X|
   let B (X : ℝ) := (2 * (bank X * 2))^2 * C X + M * 2
@@ -124,10 +124,10 @@ lemma angular_poly (hS : Echo.Pairs S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p)
   let ε := min (1/2) (1 / (M*exp (X/2)))
   have he : ε ≤ 1/2 := min_le_left ..
   have he' : M*exp (X/2) * ε ≤ 1 := (le_div_iff₀' (by positivity)).mp (min_le_right ..)
-  let a g := P.angular S θ χ (g+X) + P.angular S θ χ (g-X)
+  let a g := P.angular S θ (g+X) + P.angular S θ (g-X)
   have goal : ∀ᶠ g in atTop, ∀ ζ,
-      LayoutBound S θ χ true P X X (X^10) 0 ζ g →
-      |P.angular S θ χ X + ζ * exp (-g/2) * a g| ≤ X^10 + 1 + 3*B X := by
+      LayoutBound S θ true P X X (X^10) 0 ζ g →
+      |P.angular S θ X + ζ * exp (-g/2) * a g| ≤ X^10 + 1 + 3*B X := by
     filter_upwards [hz.gap X hC] with g hg ζ hb
     have lo : g-X ≤ g+X := by linarith only [hx0]
     apply abs_echo hb ht hx

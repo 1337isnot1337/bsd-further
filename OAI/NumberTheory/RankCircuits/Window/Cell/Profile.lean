@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Cell.Tests
@@ -128,16 +129,16 @@ lemma mixedAvg_bound (t : ℝ) {d B : ℝ} (h : MixedBound S θ d B) :
 def scalar (d : ℝ) :=
   P.zCoeff X * Z S d + jitWeight X * P.mixedAvg S θ (jitter X) d
 
-def angular (χ : Color) (d : ℝ) :=
-  P.mixedAvg S (colored θ χ) 1 d
+def angular (d : ℝ) :=
+  P.mixedAvg S θ 1 d
 
-def cellAvg (χ : Color) (i d : ℝ) :=
-  P.scalar X S θ d + i * P.angular S θ χ d
+def cellAvg (i d : ℝ) :=
+  P.scalar X S θ d + i * P.angular S θ d
 
-def echoAvg (χ : Color) (ζ g i d : ℝ) :=
-  P.cellAvg X S θ χ i d + exp (-g/2) * (
-    P.cellAvg X S θ χ (ζ*i) (g+d) +
-    P.cellAvg X S θ χ (ζ*i) (g-d))
+def echoAvg (ζ g i d : ℝ) :=
+  P.cellAvg X S θ i d + exp (-g/2) * (
+    P.cellAvg X S θ (ζ*i) (g+d) +
+    P.cellAvg X S θ (ζ*i) (g-d))
 
 end Palette
 

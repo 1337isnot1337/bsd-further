@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Spine
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.E.Collision
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LawService
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Service
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Service
-public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Tasks
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
@@ -38,7 +38,7 @@ theorem transfer {G : QGroup} {h : Price G} (k : KernelPrice G) [k.Basic] {a : �
 public theorem stage
     [EvalTheory] [Sheet.UPTheory]
     [C08.PhasePriceTheory] [C08.PriceTheory] [PhaseRF.CollisionThm]
-    [AnalyticInput] (energy : Statement.{1})
+    (rh : OAI.NumberTheory.RankCircuits.Zeta.RH ℚ) (energy : Statement.{1})
     [Weaver.Service] [Sky.LawService] [Sky.MatrixService]
     [C10.Room.Service] :
     Spine := by
@@ -49,7 +49,9 @@ public theorem stage
   have law := Rotation.rotor_law h.rotation_haar
   have bound : PacketBound a R.rotor.price.cost :=
     transfer R.rotor.price h.toPrefull.h_eq_price
-      (energy (AnalyticInput.ramps hord) hG htrace (PhaseRF.CollisionThm.collision h))
+      (fun hs =>
+        let hc := PhaseRF.CollisionThm.collision h
+        energy (hord.ramps ⟨R,_,_,hc,hs⟩ hG htrace rh) hG htrace hc hs)
   obtain ⟨L,S,link,masked,basic⟩ := Weaver.Service.exists_link hG R.rotor ha bound
   have laws := Sky.LawService.proveLaws link
   have matrix := Sky.MatrixService.proveMatrix S

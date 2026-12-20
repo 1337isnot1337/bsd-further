@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Cell.Profile
@@ -13,34 +14,9 @@ open Filter MeasureTheory Real
 open scoped Topology
 
 
-lemma cov_colored (θ : Nat.Primes → ℝ) (χ : Color) (q : PPIdx) (a b : ℝ) :
-    clipCov (ppAngle (colored θ χ) q) a b = hue χ q * clipCov (ppAngle θ q) a b := by
-  have eq (φ : ℝ) : clipCov φ a b =
-      ∫ v, clip a v.1 * clip b (cos φ * v.1 + sin φ * v.2) ∂gauss.prod gauss :=
-    (int_map (pair_mp φ) (fun v => clip a v.1 * clip b v.2) (by fun_prop)).symm
-  rw [eq, eq, ← integral_const_mul]
-  congr 1
-  ext v
-  unfold hue ppAngle colored
-  split
-  · unfold ppow
-    split
-    · push_cast
-      rw [mul_add, cos_add_two_pi, sin_add_two_pi]
-      ring
-    · simp [-neg_add_rev, ← neg_add, clip_neg]
-  · simp
-
 namespace Palette
 
 variable (P : Palette) (X : ℝ)
-
-lemma covAvg_colored (θ : Nat.Primes → ℝ) (χ : Color) (q : PPIdx) (t : ℝ) :
-    P.covAvg (ppAngle (colored θ χ) q) t =
-      hue χ q * P.covAvg (ppAngle θ q) t := by
-  unfold covAvg
-  rw [← integral_const_mul]
-  simp_rw [cov_colored, mul_left_comm (hue χ q) (P.ff _)]
 
 @[fun_prop] lemma meas_payoff (h : ℝ) :
     Measurable (fun x : Two × ℝ × ℝ => P.payoff X h x.1 x.2.1 x.2.2) := by
@@ -136,13 +112,13 @@ lemma int_pay (h φ : ℝ) :
 
 variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ}
 
-lemma mean_reward (R : Tracks S θ) (χ : Color) (q : PPIdx) (hq : q.1 ∈ S)
+lemma mean_reward (R : Tracks S θ) (q : PPIdx) (hq : q.1 ∈ S)
     (ht : TraceAngle q.1 (θ q.1)) (x y i : ℝ) :
-    TwinMean P.law (P.reward X R χ q x y i)
-      (tent (y-x-shift q) * (P.zCoeff X + i * P.covAvg (ppAngle (colored θ χ) q) 1 +
+    TwinMean P.law (P.reward X R q x y i)
+      (tent (y-x-shift q) * (P.zCoeff X + i * P.covAvg (ppAngle θ q) 1 +
         jitWeight X * P.covAvg (ppAngle θ q) (jitter X))) := by
   let φ := ppAngle θ q
-  let h := i * hue χ q
+  let h := i
   obtain ⟨B,hB⟩ := P.payoff_bdd X h
   let lo := max x (y-shift q)
   let hi := min x (y-shift q) + width
@@ -155,7 +131,7 @@ lemma mean_reward (R : Tracks S θ) (χ : Color) (q : PPIdx) (hq : q.1 ∈ S)
   have hF (t) : Integrable (Function.uncurry (F t)) (P.two.prod (μ t)) :=
     intable_c (Measurable.aestronglyMeasurable
       (by unfold Function.uncurry F; fun_prop)) B (fun _ => hB ..)
-  rw [show P.reward X R χ q x y i =
+  rw [show P.reward X R q x y i =
       (fun t a => ∫ z, F t a z ∂μ t) by
     funext t a
     rw [reward, Tracks.strip, dite_eq_left hq, stripe,
@@ -163,7 +139,7 @@ lemma mean_reward (R : Tracks S θ) (χ : Color) (q : PPIdx) (hq : q.1 ∈ S)
   refine ⟨fun t => (hF t).integral_prod_left, ?_⟩
   have hφ : φ = θ q.1 ∨ φ = 2 * θ q.1 := by
     unfold φ ppAngle ppow; split <;> simp
-  rw [covAvg_colored, ← mul_assoc, ← int_pay,
+  rw [← int_pay,
     show tent (y-x-shift q) = max (hi-lo) 0 by
       unfold hi lo tent; congr 1; grind]
   apply ((R.rail q.1 hq).avg ht (P.measurable_payMean X h)

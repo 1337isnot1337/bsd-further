@@ -15,7 +15,7 @@ open Filter MeasureTheory Real
 open scoped Topology
 
 
-variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ} {χ : Color}
+variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ}
 
 lemma Palette.growth (P : Palette) (hp : MixedPoly S θ) (t : ℝ) :
     PowGrowth (P.mixedAvg S θ t) := by
@@ -58,14 +58,14 @@ lemma SepBound.weaken {U D : ℝ} {F G} (h : SepBound U D F)
   exact ⟨abs_nonneg _, abs_le.mpr ⟨by linarith,by linarith⟩⟩
 
 private lemma CellBound.wide (hS : Echo.Pairs S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p))
-    (hf : KernelFacts S) (hp : MixedPoly S θ) (hp' : MixedPoly S (colored θ χ))
-    {spin P X U D c} (h : CellBound S θ χ spin P X U D c 1) (hx : 0 < X)
+    (hf : KernelFacts S) (hp : MixedPoly S θ)
+    {spin P X U D c} (h : CellBound S θ spin P X U D c 1) (hx : 0 < X)
     (hj : ∀ d ∈ Set.Icc 0 U, |jitWeight X * P.mixedAvg S θ (jitter X) d| ≤ X⁻¹ / 4) :
     SepBound U D (fun a b => Lap.profile S X (P.zCoeff X) (width^2*c)
-      (P.angular S θ χ) (mark spin a b)) := by
-  have hg (i) : PowGrowth (P.cellAvg X S θ χ i) :=
+      (P.angular S θ) (mark spin a b)) := by
+  have hg (i) : PowGrowth (P.cellAvg X S θ i) :=
     (((PowGrowth.const _).mul (growth_of_poly hf.poly_Z)).add
-      ((PowGrowth.const _).mul (P.growth hp _))).add ((PowGrowth.const _).mul (P.growth hp' _))
+      ((PowGrowth.const _).mul (P.growth hp _))).add ((PowGrowth.const _).mul (P.growth hp _))
   have he : 0 < X⁻¹ / 4 := by positivity
   obtain ⟨g,hg,hb⟩ := h.gap hS (eventually_all.mpr (fun a =>
     eventually_all.mpr (fun b => (hg (mark spin a b)).gap U he)))
@@ -89,13 +89,11 @@ lemma z_size : ∀ᶠ X in atTop, ∀ P : Palette, |P.zCoeff X| ≤ X^11 := by
         (le_self_pow₀ hx' (by decide))
     _ = _ := by ring
 
-theorem CellTests.radial {r} (h : CellTests S θ χ r)
+theorem CellTests.radial {r} (h : CellTests S θ r)
     (hS : Echo.Pairs S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p)) (hf : KernelFacts S) :
-    RadialScores S (colored θ χ) r := by
+    RadialScores S θ r := by
   have hp := mixed_poly hS ht hf h.raw
-  rw [show colored θ clear = θ by ext; simp [colored, clear]] at hp
-  have hp' := mixed_poly hS ht hf h.twist
-  apply radial_of_large S hf hp'
+  apply radial_of_large S hf hp
   intro c hc
   obtain ⟨c',hc',k,hk,hl⟩ := h.long c hc
   refine ⟨c',hc',k,hk,?_⟩
@@ -103,11 +101,11 @@ theorem CellTests.radial {r} (h : CellTests S θ χ r)
     with X hl hx hz hj
   let P := Palette.hot hx
   obtain ⟨htest,hrank⟩ := hl P le_rfl (fun a => (radius_mem hx.le a).1) rfl
-  refine ⟨P.zCoeff X, P.angular S θ χ, Palette.hot_mean S (colored θ χ) hx, hz P, ?_, ?_⟩
-  · apply (htest.wide hS ht hf hp hp' hx (hj P)).weaken
+  refine ⟨P.zCoeff X, P.angular S θ, Palette.hot_mean S θ hx, hz P, ?_, ?_⟩
+  · apply (htest.wide hS ht hf hp hx (hj P)).weaken
     intro a b d _
     by_cases e : a = b <;> simp [testProf, Lap.profiles, mark, e]
-  · apply (hrank.wide hS ht hf hp hp' hx (hj P)).weaken
+  · apply (hrank.wide hS ht hf hp hx (hj P)).weaken
     intro a b d _
     simp [rankProf, Lap.profiles, mark]
 

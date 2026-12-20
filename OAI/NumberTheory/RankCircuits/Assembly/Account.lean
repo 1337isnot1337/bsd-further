@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Cost
@@ -86,12 +87,12 @@ private theorem core (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
 
 open Classical
 
-variable {R : Tracks A θ} {χ : Color}
+variable {R : Tracks A θ}
 
 private theorem account_raw (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
     (hm : P.M = P.S.target P.d) (ha : P.e.Accurate P.d θ P.S.X P.U)
-    (hk : 1 ≤ K) (b : P.plan.Bound G R χ K) :
-    (∑ i, ∑ j, if i=j then 0 else P.pair R χ i j) + width^2 * c * P.M^2 ≤
+    (hk : 1 ≤ K) (b : P.plan.Bound G R K) :
+    (∑ i, ∑ j, if i=j then 0 else P.pair R i j) + width^2 * c * P.M^2 ≤
       P.S.X/100 * P.reserve := by
   have hr₀ := P.reserve_terms.1
   have hs : (2+P.z) * P.stake ≤ 3*10^10 * P.reserve := by
@@ -104,13 +105,13 @@ private theorem account_raw (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
       (10^15+8*10^10) * P.reserve := by
     rw [show P.plan.ret = P.e by rfl, show P.plan.d = P.d by rfl]
     cash [P.cost_le s.regime s.length hm]
-  have hb : P.plan.reward R χ - P.plan.cover + width^2 * c * P.M^2 / 2 ≤
+  have hb : P.plan.reward R - P.plan.cover + width^2 * c * P.M^2 / 2 ≤
       (31*G.charge + 4*G.g) * P.reserve + K * ((10^15 + 8*10^10)*P.reserve) := by
     unfold Layout.Bound at b
     have h := P.core hr s hm
     rw [show P.d = P.plan.d by rfl] at h
     cash only [b,h,hcost,hk]
-  cash only [hb,P.residual R χ,hs,hz,s.large,hk,G.hg,G.charge_nonneg hr,hr₀]
+  cash only [hb,P.residual R,hs,hz,s.large,hk,G.hg,G.charge_nonneg hr,hr₀]
 
 private theorem spend (s : Scenario G K P.S P.d P.U D c) :
     P.S.X/100 * P.reserve - (width^2*c - P.S.X⁻¹/4) * P.Q - P.S.X⁻¹/4 * P.M^2 ≤ D * P.Q := by
@@ -126,14 +127,14 @@ private theorem spend (s : Scenario G K P.S P.d P.U D c) :
 
 theorem account (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
     (hm : P.M = P.S.target P.d) (ha : P.e.Accurate P.d θ P.S.X P.U)
-    (hk : 1 ≤ K) (b : Budget G R χ K) (color : P.d.rank = true → χ = clear) :
-    (∑ i, ∑ j, if i=j then 0 else P.pair R χ i j +
+    (hk : 1 ≤ K) (b : Budget G R K) :
+    (∑ i, ∑ j, if i=j then 0 else P.pair R i j +
         (P.C i).m * (P.C j).m * (width^2*c - P.S.X⁻¹/4))
     ≤ D * P.Q := by
   let w := width^2*c - P.S.X⁻¹/4
   have e (i j) :
-      (if i=j then 0 else P.pair R χ i j + (P.C i).m * (P.C j).m * (width^2*c-P.S.X⁻¹/4)) =
-        (if i=j then 0 else P.pair R χ i j) + (P.C i).m*(P.C j).m*w -
+      (if i=j then 0 else P.pair R i j + (P.C i).m * (P.C j).m * (width^2*c-P.S.X⁻¹/4)) =
+        (if i=j then 0 else P.pair R i j) + (P.C i).m*(P.C j).m*w -
           (if i=j then (P.C i).m^2*w else 0) := by
     split
     next h => subst j; cash
@@ -141,4 +142,4 @@ theorem account (hr : 0 < r) (s : Scenario G K P.S P.d P.U D c)
   simp_rw [e]
   simp only [Finset.sum_sub_distrib,Finset.sum_add_distrib,Finset.sum_ite_eq,
     Finset.mem_univ,↓reduceIte,← Finset.sum_mul,← Finset.mul_sum]
-  cash only [P.account_raw hr s hm ha hk (b P.plan P.legal color), P.spend s] unfold [M,Q]
+  cash only [P.account_raw hr s hm ha hk (b P.plan P.legal), P.spend s] unfold [M,Q]

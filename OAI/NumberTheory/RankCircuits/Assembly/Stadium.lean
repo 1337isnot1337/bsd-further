@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -22,8 +23,8 @@ open ScaleSeq St Filter SQ Collision Ballet
 namespace Cab
 
 def Stadium (F : Cab z) (G : Gear z.rankR) (ε : ℝˢ) (K : ℝ) : Prop :=
-  ∀ d q χ R, Entrance (ε:=ε) d q F R →
-    ∃ T, Exit d q F G χ K R T
+  ∀ d q R, Entrance (ε:=ε) d q F R →
+    ∃ T, Exit d q F G K R T
 
 variable {ε : ℝˢ} {F : Cab z} (G : Gear z.rankR) (d : Recipe) (q : Strip)
 
@@ -54,9 +55,9 @@ theorem Lit.stadium [Passage] [PassagePlus] (b : Ballet.Theorem)
   obtain ⟨k,pk,h⟩ := h
   obtain ⟨K,pK,t⟩ := b G.m (one_pos.trans_le G.hm) (max k wingK)
     (pk.trans (le_max_left ..))
-  refine ⟨K+overhead z,by linarith [(over_bounds z).1],?_⟩
-  intro d q χ R r₀
+  refine ⟨K,pK,?_⟩
+  intro d q R r₀
   have per := t (F.dance G d q ε) (z.torque.body (q.slot ε) 0)
     (dance_floor q z f.pace) (dance_packs G d q F f.pace)
     (f.angle q d G (le_max_right ..)) (quota_mono G d q (le_max_left ..) (h d q))
-  exact exists_exit f.pace d q F G χ K per R r₀
+  exact exists_exit f.pace d q F G K per R r₀

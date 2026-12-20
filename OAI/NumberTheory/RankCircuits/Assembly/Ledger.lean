@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Capped
@@ -30,7 +31,7 @@ omit [Fintype E] in
 lemma error_nonneg (θ) : 0 ≤ L.error θ := mul_nonneg (L.ret.error_nn ..) L.cover_nn
 
 variable {g : Scale} {S : Set Nat.Primes} {θ : Nat.Primes → ℝ} {r : ℝ}
-    (G : Gear r) (R : Tracks S θ) (χ : Color) (K : ℝ)
+    (G : Gear r) (R : Tracks S θ) (K : ℝ)
 
 /-- Scores normalized by ε², before multiplying by slot weights. -/
 structure Ledger (scores : I × Bool → L.d.Reg → g.R) : Prop where
@@ -47,12 +48,12 @@ structure Ledger (scores : I × Bool → L.d.Reg → g.R) : Prop where
     Capped (g.ofReal (L.d.tag j) *
         (∑ i, g.ofReal (L.slot i).buy * scores i (some j)))
       (G.charge * L.d.rush j + L.d.pulse j * (K * L.blemish) +
-        L.d.load j ^ 2 * (L.cover + K * L.error θ - L.reward R χ))
+        L.d.load j ^ 2 * (L.cover + K * L.error θ - L.reward R))
 
 namespace Ledger
 
-variable {L G R χ K} {scores : I × Bool → L.d.Reg → g.R}
-    (h : L.Ledger G R χ K scores)
+variable {L G R K} {scores : I × Bool → L.d.Reg → g.R}
+    (h : L.Ledger G R K scores)
 include h
 
 private lemma lower (hc : G.charge ≤ K) (hk : 0 ≤ K) :
@@ -81,8 +82,8 @@ private lemma lower (hc : G.charge ≤ K) (hk : 0 ≤ K) :
 private lemma upper (hr : 0 < r) (hk : 0 ≤ K) :
     Capped (∑ j : L.d.Run, ∑ i, g.ofReal (L.slot i).buy * scores i (some j))
       (G.charge * (L.d.wind * (1+30/L.d.N)) + 16*K*L.cost +
-        L.d.wind * (L.cover + K*L.error θ - L.reward R χ)) := by
-  let Remainder := L.cover + K*L.error θ - L.reward R χ
+        L.d.wind * (L.cover + K*L.error θ - L.reward R)) := by
+  let Remainder := L.cover + K*L.error θ - L.reward R
   have s (j : L.d.Run) :
       Capped (∑ i, g.ofReal (L.slot i).buy * scores i (some j))
         (G.charge * (L.d.peak j ^ 2 / L.d.tag j) +
@@ -109,7 +110,7 @@ private lemma upper (hr : 0 < r) (hk : 0 ≤ K) :
     exact Finset.sum_le_sum (fun _ _ => Strip.blemish_budget ..)
   linear_combination (K/4)*t
 
-theorem bound (hr : 0 < r) (hc : G.charge ≤ K) : L.Bound G R χ (1024*K) := by
+theorem bound (hr : 0 < r) (hc : G.charge ≤ K) : L.Bound G R (1024*K) := by
   have hk := (G.charge_nonneg hr).trans hc
   have n := (h.lower hc hk).add (h.upper hr hk)
   rw [neg_add_cancel] at n

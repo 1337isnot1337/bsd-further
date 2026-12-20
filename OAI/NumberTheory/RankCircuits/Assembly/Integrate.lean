@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Tiles
@@ -140,15 +141,15 @@ theorem mem_stripe (q : PPIdx) (x : ℝ) :
   · intro h; exact ⟨by cash,by cash⟩
 
 variable (d : Recipe) (hd : d.η = jitter S.X)
-  {A : Set Nat.Primes} {θ : Nat.Primes → ℝ} (R : Tracks A θ) (χ : Color)
+  {A : Set Nat.Primes} {θ : Nat.Primes → ℝ} (R : Tracks A θ)
 include hd
 
 theorem reward (q : PPIdx) (hq : q.1 ∈ A) :
     ∑ uv : C.Tiles S × D.Tiles S,
-      (C.strip S t uv.1).reward (D.strip S t uv.2) d R χ q =
+      (C.strip S t uv.1).reward (D.strip S t uv.2) d R q =
     C.m * D.m *
-      (Window.weight q * S.P.reward S.X R χ q C.x D.x (C.σ*D.σ) t (C.a,D.a)) := by
-  let h := C.σ * D.σ * hue χ q
+      (Window.weight q * S.P.reward S.X R q C.x D.x (C.σ*D.σ) t (C.a,D.a)) := by
+  let h := C.σ * D.σ
   let F (z : RailPoint) :=
     S.P.payoff S.X h
       (S.P.atStyle (z.1-(t+C.x)) C.a, S.P.atStyle (z.1+shift q-(t+D.x)) D.a)
@@ -191,7 +192,7 @@ theorem reward (q : PPIdx) (hq : q.1 ∈ A) :
   obtain ⟨lf,lb,lc⟩ := C.profiles S t _ hl
   obtain ⟨rf,rb,rc⟩ := D.profiles S t _ hr
   simp only [F, Strip.pay,Palette.payoff,Palette.ff,lf,lb,lc,rf,rb,rc,hd,jitWeight]
-  rw [show (C.strip S t uv.1).σ * (D.strip S t uv.2).σ * hue χ q = h from rfl,
+  rw [show (C.strip S t uv.1).σ * (D.strip S t uv.2).σ = h from rfl,
       ← mul_assoc (C.m * D.m)]
   congr 1
   cash
