@@ -26,6 +26,8 @@ lake exe cache get
 lake build OAI.NumberTheory.BSD.RADCOM.C15.SmallPolynomial
 ```
 
+The build also shows warnings from the Mathlib syntax linters turned on in [`lakefile.lean`](lakefile.lean), for example for `cases'`, `refine'`, `λ` or `$`. Please fix any that point at lines you changed. The other Mathlib linters stay off until the existing proof passes them.
+
 A module name is the path with slashes replaced by dots and the `.lean` suffix removed. If you change a statement or an import, try a direct caller too. You can find those with
 
 ```sh
