@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Lattice
 
@@ -74,7 +75,7 @@ lemma balance_of_low {I J : Type} [Fintype I] [Fintype J] {m b L H : ℕ} (hm : 
   low f c hf := by
     rw [Fintype.sum_sum_type] at ht ⊢
     simp only [hi, hj, ← Finset.sum_mul]
-    refine lowAux hm ?_ hl (hf _) (by simpa using hf 0)
+    refine lowAux hm ?_ hl (hf _ _) (by simpa using hf () 0)
     rw [ht]; simpa using (rs_coeff x).bound
   high := Balance.high_of_ent (fun i =>
     (Ent.power.mul (Ent.whole ((l i).core_coeff x).whole)).mono (by simpa using he i))
