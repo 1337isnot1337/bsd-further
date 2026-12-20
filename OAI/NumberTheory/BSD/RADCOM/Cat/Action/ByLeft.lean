@@ -24,9 +24,6 @@ def byLeft (A : D.Ob) (_ : ∀ X, (F.ob X).Flat) : C.Map D :=
 
 variable (A : D.Ob) (h : ∀ X, (F.ob X).Flat)
 
-theorem dom_byLeft (X) : (F.byLeft A h).Dom X ↔ F.Dom X :=
-  ⟨fun d => d.left, fun d => ⟨d, by wt⟩⟩
-
 theorem ob_byLeft (X) : (F.byLeft A h).ob X = A * F.ob X := Eq.refl _
 theorem arr_byLeft (f) : (F.byLeft A h).arr f = A.id * F.arr f := Eq.refl _
 

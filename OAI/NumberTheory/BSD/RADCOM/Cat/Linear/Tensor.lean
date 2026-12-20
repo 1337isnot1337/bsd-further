@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
@@ -169,11 +170,6 @@ theorem arr_unit_mul {f : C.Arr} (d : F.Dom f.src) (e : F.Dom f.tgt) (a : C.Unit
   have h := (F.link f.src).arr_unit_mul (F.link f.tgt) (f := f) (by wt) a
   rwₒ [link_arr, link_arr] at h
   exact h
-
-theorem arr_unitCenter [C.UnitStable] [D.UnitStable] {X : C.Ob} (d : F.Dom X) (a : C.UnitEnd) :
-    F.arr ((C.unitCenter a).app X) = (D.unitCenter (F.mapUnit a)).app (F.ob X) := by
-  change F.arr (a.arr * X.id) = (F.mapUnit a).arr * (F.ob X).id
-  rwₒ [arr_unit_mul, arr_id]
 
 section
 variable [C.Linear K] [C.Compatible K]

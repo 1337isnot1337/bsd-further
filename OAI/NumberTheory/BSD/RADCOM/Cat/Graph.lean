@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Plus
 
@@ -190,10 +191,6 @@ theorem graph_ofGraph (h : X.IsGraph Y U) : (X.ofGraph Y U).graph = U := by
 
 @[simp] theorem ofGraph_graph (hf : f :ₒ X ⟶ Y) : X.ofGraph Y f.graph = f :=
   (graph_inj ((on_ofGraph ..).par hf)).mp (graph_ofGraph hf.isGraph)
-
-theorem ofGraph_apply (h : X.IsGraph Y U) (hy : y ∈ Y.full) :
-    X.ofGraph Y U x = y ↔ X.zip Y x y ∈ U := by
-  rw [← (on_ofGraph X Y U).zip_mem_graph hy, graph_ofGraph h]
 
 end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet
