@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank: radio parameters; change packet and cell bounds to match.
 
@@ -168,9 +169,8 @@ theorem info_pod : info (Pod E) ≺ Slack 688000000 := by
 theorem info_registry : info (Registry E) ≺ Q 502 := by
   rw [Registry, GridM, info_array, info_grid, master_cast]
   have axis : (hcard Axis : ℝˢ) = hcard Row * (hcard Col : ℝˢ) := by
-    standardize; rw [Nat.card_prod,Nat.cast_mul]
-  have rn : 0 ≤ (hcard Row : ℝˢ) := by standardize; positivity
-  have cn : 0 ≤ (hcard Col : ℝˢ) := by standardize; positivity
+    standardize
+    rw [Nat.card_prod, Nat.cast_mul]
   trop [row_card_bound, col_card_bound]
 
 theorem info_cell : info (Cell E) ≺ Slack 687000000 := by
