@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.MapAPI
 public import OAI.NumberTheory.HeckeWeil.EN.SystemAPI
@@ -23,15 +24,12 @@ class ObjResults (G : Geo s) {A B : Reg s} (f : Value A B) : Prop where
   ind_pullObj [EmAPI] [ProjLaw G] [Conical G] [RecognitionAPI.{1}]
       (hf : Quasi f) (U : Obj (Em G B)) :
     ind (pullObj f U) = pull 0 f (ind U)
-  gap_pullObj [EmAPI] [ProjLaw G] [Conical G] [RecognitionAPI.{1}]
-      (hf : Quasi f) (U V : Obj (Em G B)) :
-    gap (pullObj f U) (pullObj f V) ≤ gap U V
   len_pullObj [EmAPI] [ProjLaw G] [Conical G] [RecognitionAPI.{1}]
       (hf : Quasi f) (U : Obj (Em G B)) :
     len (pullObj f U) ≤ len U
 
 namespace Quasi
-export ObjResults (ind_pullObj gap_pullObj len_pullObj)
+export ObjResults (ind_pullObj len_pullObj)
 end Quasi
 
 variable {ι : Type} {ν : ι → ℝ}

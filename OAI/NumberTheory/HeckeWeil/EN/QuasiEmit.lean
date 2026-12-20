@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.PromoteBasic
 public import OAI.NumberTheory.HeckeWeil.EN.Tiny
@@ -82,15 +83,6 @@ lemma eqcomp {g : Value B C} (hg : Quasi g) {x : Em G A} {y : Em G B} {z : Em G 
     {f : Value A B} (h : Emit x.val f y.val) (k : Emit y.val g z.val) :
     Emit x.val (g ∘ₑ f) z.val :=
   qcomp hg (emBot _) (emBot _) (emTop _) h k
-
-lemma emit_tiny {f : Value A B} (hf : Tiny f) {a} (hx : Lower x a) (v : Em G B) :
-    Emit x f v.val :=
-  tiny_emit hf (bottomed hx) (emTop _)
-
-lemma emit_comp {f : Value A B} (hf : Quasi f) {x : G C} {a} (hx : Lower x a)
-    {g : Value C A} {u : Em G A} {v : Em G B} (h : Emit x g u.val) (k : Emit u.val f v.val) :
-    Emit x (f ∘ₑ g) v.val :=
-  qcomp hf (bottomed hx) (emBot _) (emTop _) h k
 
 variable [EmAPI] [ProjLaw G]
 
