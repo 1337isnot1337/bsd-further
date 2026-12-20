@@ -60,6 +60,8 @@ The first local commit contains that source unchanged. The pinned environment us
 | Right-hand slopes by EpsilonPhoenix, b97a6544 | 14,061 | 1,931,789 | 73,915,830 | 157,179 (7.52%) |
 | Modular forms by aggie7375, 2233a2ec | 14,053 | 1,930,632 | 73,868,081 | 158,336 (7.58%) |
 | Hemisphere projections, shared moments and finite permutations, 90bf3a18 | 14,051 | 1,929,937 | 73,836,563 | 159,031 (7.61%) |
+| Direct imports by EpsilonPhoenix, 93005994 | 14,048 | 1,929,880 | 73,834,776 | 159,088 (7.62%) |
+| Graph witnesses by EpsilonPhoenix, 68c17134 | 14,047 | 1,929,835 | 73,833,537 | 159,133 (7.62%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -138,6 +140,8 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * In [PR #15](https://github.com/1337isnot1337/bsd-further/pull/15), EpsilonPhoenix used Mathlib’s translation rule for right-hand neighborhoods. Lean checked Dini. Upper.slope and Upper.segment use only the three permitted axioms.
 * In [PR #12](https://github.com/1337isnot1337/bsd-further/pull/12), [aggie7375](https://github.com/aggie7375) used a common transcendence basis to compare two number field embeddings. Sampling the norm of a modular form at level one also gave a shorter proof of finite dimensionality. The contributor reported a focused build of the changed modules and their direct callers. We checked extend_embedding separately with the file’s Mathlib imports. It used only the three permitted axioms.
 * Lean checked the nine revised modules in 90bf3a18. The sphere argument projects each open hemisphere onto a hyperplane and recovers points by normalization. The Laplace proof shares a polynomial approximation lemma with the zeta proof. A permutation of the source realizes the existing maximal coupling, so Empirical and Mismatch are gone. The 26 modules downstream of Couple were checked for references only.
+* [PR #16](https://github.com/1337isnot1337/bsd-further/pull/16) by [EpsilonPhoenix](https://github.com/EpsilonPhoenix) removed two files that only forwarded imports and a third that proved Striped.via_mask. We checked the imports and found no remaining references to the lemma. The builds of Ashore and Veil remain open.
+* In [PR #17](https://github.com/1337isnot1337/bsd-further/pull/17), EpsilonPhoenix specialized the general graph witnesses to ordinary powers. The contributor reported that 16 modules compiled and ten axiom checks passed. The merged import graph passed our check.
 
 ## Reproduction
 
