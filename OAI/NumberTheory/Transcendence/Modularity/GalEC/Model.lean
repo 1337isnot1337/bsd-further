@@ -34,14 +34,6 @@ section
 
 variable [IsIntegrallyClosedIn R K]
 
-variable (K) in
-lemma economical_of_semistable (h : IsUnit M.Δ ∨ IsUnit M.c₄) :
-    Economical K M := by
-  intro v N e
-  have he : v⁻¹ • N.map (algebraMap R K) = M.map (algebraMap R K) := by
-    rw [← e, inv_smul_smul]
-  exact integral_change_u he h
-
 lemma Economical.change (h : Economical K M) (h' : Economical K N)
     (v : VariableChange K)
     (e : v • M.map (algebraMap R K) = N.map (algebraMap R K)) :

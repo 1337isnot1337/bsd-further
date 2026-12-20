@@ -18,9 +18,4 @@ def Modularity : Prop :=
     ∃ A : Atlas, A.Strong ∧ ∀ q : Nat.Primes,
       (E.baseChange (Padic q.val)).localPolynomial (PadicInt q.val) = A.poly q
 
-theorem Modularity.completion (h : Modularity) : CompletionExistence := by
-  intro E hE
-  obtain ⟨A, hA, hpoly⟩ := h E hE
-  exact hA.complete E hpoly
-
 end OAI.NumberTheory.RankCircuits.XL

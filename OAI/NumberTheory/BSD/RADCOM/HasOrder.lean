@@ -1,6 +1,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Defs
-public import OAI.NumberTheory.EllipticRank.Statement
+public import OAI.NumberTheory.RankCircuits.Arithmetic
 
 /-!
 # Analytic rank input for short models
@@ -18,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM
 def HasOrder (W : Curve) (a : ℕ) : Prop :=
   ∃ (E : WeierstrassCurve ℚ) (_ : E.IsElliptic)
     (u : WeierstrassCurve.VariableChange ℚ) (_ : u • E = W.weier ℚ)
-    (L : ℂ → ℂ), OAI.NumberTheory.EllipticRank.IsLFunction E L ∧ analyticOrderAt L 1 = (a : ℕ∞)
+    (L : ℂ → ℂ), OAI.NumberTheory.RankCircuits.HW.IsLFunction E L ∧ analyticOrderAt L 1 = (a : ℕ∞)
 
 def LowerShort : Prop :=
   ∀ (W : Curve) (a : ℕ), 0 < a → HasOrder W a →

@@ -34,7 +34,6 @@ theorem arithmetic_of_window (hp : PNT.Effective) (hec : EC.Existence) (hw : Tes
     Arithmetic := by
   intro E hE
   suffices h : Radial E from ⟨h.rankBound,h.ellipticRH,h⟩
-  rw [radial_iff_separate]
   intro r hr
   obtain ⟨e,he,h⟩ := exists_env hec E r hr
 

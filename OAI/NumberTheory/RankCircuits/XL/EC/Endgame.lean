@@ -172,8 +172,3 @@ theorem modular (E : WeierstrassCurve ℚ) [E.IsElliptic] :
       (E.baseChange (Padic q.val)).localPolynomial (PadicInt q.val) = A.poly q := by
   obtain ⟨A,m,h⟩ := Ledge.matchPoly E
   exact ⟨A,strong m,h⟩
-
-theorem completionExistence : CompletionExistence := by
-  intro E hE
-  obtain ⟨A,s,h⟩ := modular E
-  exact s.complete E h

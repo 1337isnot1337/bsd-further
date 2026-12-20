@@ -1,0 +1,35 @@
+open Lean
+private meta def oldPath : Name := `OAI.NumberTheory.BSD.RADCOM.OldJoin
+private meta def newPath : Name := `OAI.NumberTheory.BSD.RADCOM.Join
+
+private meta partial def expandDropped (env : Environment) (e : Expr) : Expr :=
+  e.replace fun x => do
+    let .const n us := x | none
+    let orig := privateToUserName n
+    guard (oldPath.isPrefixOf orig)
+    let m := orig.replacePrefix oldPath newPath
+    if env.contains m then return .const m us
+    let mp := mkPrivateName env m
+    if env.contains mp then return .const mp us
+    let info ← env.find? n
+    let body ← info.value? true
+    return expandDropped env (body.instantiateLevelParams info.levelParams us)
+
+set_option maxHeartbeats 4000000 in
+run_cmd do
+  let env ← getEnv
+  let mut count : Nat := 0
+  for (k, info) in env.constants do
+    let n := privateToUserName k
+    if !newPath.isPrefixOf n then continue
+    let decl ← getConstInfo (mkPrivateName env (n.replacePrefix newPath oldPath))
+    let levels := info.levelParams.map Level.param
+    let original := fun e : Expr => expandDropped env (e.instantiateLevelParams decl.levelParams levels)
+    unless original decl.type == info.type do throwError "Type mismatch at {n}"
+    let before := original (decl.value! true)
+    let after := info.value! true
+    if before.hasSorry || after.hasSorry then throwError "Missing body at {n}"
+    unless before == after do throwError "Proof mismatch at {n}\n{before}\n{after}"
+    count := count + 1
+  unless count == NUMBER_REDUCED do throwError "Only checked {count} declarations."
+  logInfo m!"Checked expanded type and proof expressions for {count} declarations."

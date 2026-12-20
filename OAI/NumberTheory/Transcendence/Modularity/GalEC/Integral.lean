@@ -86,45 +86,4 @@ theorem exists_change_of_unit
   beta_reduce
   rw [← map_variableChange, e, h]
 
-private lemma integral_of_ratio {a b : R} (ha : IsUnit a) {u : Kˣ} {n : ℕ} (hn : 0 < n)
-    (h : algebraMap R K a = ((u⁻¹ : Kˣ).val) ^ n * algebraMap R K b) :
-    ∃ c, algebraMap R K c = u := by
-  apply IsIntegrallyClosedIn.isIntegral_iff.mp
-  apply IsIntegral.of_pow hn
-  apply IsIntegrallyClosedIn.isIntegral_iff.mpr
-  refine ⟨b * (ha.unit⁻¹ : Rˣ), ?_⟩
-  have : (u : K)^n * algebraMap R K a = algebraMap R K b := by rw [h, clear_pow]
-  rw [map_mul, ← this, mul_assoc, ← map_mul,
-    show a * (ha.unit⁻¹ : Rˣ) = 1 from ha.unit.mul_inv, map_one, mul_one]
-
-lemma integral_change_u
-    (h : v • W.map (algebraMap R K) = W'.map (algebraMap R K))
-    (h' : IsUnit W'.Δ ∨ IsUnit W'.c₄) :
-    ∃ a, algebraMap R K a = v.u := by
-  rcases h' with h' | h'
-  · apply integral_of_ratio (b := W.Δ) h' (show 0 < 12 by decide)
-    rw [← map_Δ, ← h, variableChange_Δ, map_Δ]
-  · apply integral_of_ratio (b := W.c₄) h' (show 0 < 4 by decide)
-    rw [← map_c₄, ← h, variableChange_c₄, map_c₄]
-
-theorem exists_change_of_semistable
-    (h : v • W.map (algebraMap R K) = W'.map (algebraMap R K))
-    (hW : IsUnit W.Δ ∨ IsUnit W.c₄) (hW' : IsUnit W'.Δ ∨ IsUnit W'.c₄) :
-    ∃ w : VariableChange R, w.map (algebraMap R K) = v ∧ w • W = W' := by
-  apply exists_change_of_unit h
-  obtain ⟨a,ha⟩ := integral_change_u h hW'
-  have hi : v⁻¹ • W'.map (algebraMap R K) = W.map (algebraMap R K) := by
-    rw [← h, inv_smul_smul]
-  obtain ⟨b,hb⟩ := integral_change_u hi hW
-  have he : a*b = 1 := by
-    apply IsIntegralClosure.algebraMap_injective R R K
-    rw [map_mul, map_one, ha, hb]
-    exact v.u.mul_inv
-  exact ⟨⟨a,b,he, (mul_comm _ _).trans he⟩, ha⟩
-
-theorem exists_change_of_elliptic [W.IsElliptic] [W'.IsElliptic]
-    (h : v • W.map (algebraMap R K) = W'.map (algebraMap R K)) :
-    ∃ w : VariableChange R, w.map (algebraMap R K) = v ∧ w • W = W' :=
-  exists_change_of_semistable h (.inl W.isUnit_Δ) (.inl W'.isUnit_Δ)
-
 end OAI.NumberTheory.Transcendence.Modularity.EC

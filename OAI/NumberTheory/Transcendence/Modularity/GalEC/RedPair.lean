@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
-import OAI.NumberTheory.Transcendence.Modularity.EC.Iso
+import OAI.NumberTheory.RankCircuits.Analytic.HW.Reduction
 
 /-!
 # Euler pairs read from residue equations
@@ -45,11 +45,6 @@ lemma slope_mul (v w : VariableChange R) (r : R) :
   simp only [slope, VariableChange.mul_def, mul_inv_rev, Units.val_mul]
   linear_combination -((v.u⁻¹ : Rˣ).val * v.s) * w.u.inv_mul
 
-lemma slope_map (v : VariableChange R) (i : R →+* S) (r : R) :
-    slope (v.map i) (i r) = i (slope v r) := by
-  rw [slope, slope, map_mul, map_sub]
-  rfl
-
 lemma slope_bijective (v : VariableChange R) : Function.Bijective (slope v) :=
   Function.bijective_iff_has_inverse.mpr ⟨slope v⁻¹,
     fun _ => by rw [← slope_mul, inv_mul_cancel, slope_one],
@@ -89,11 +84,7 @@ lemma redPair_change (v : VariableChange k) :
   split
   · rename_i h
     have : W.IsElliptic := ⟨isUnit_iff_ne_zero.mpr h⟩
-    let E : EC k := ⟨W⟩
-    let σ : (v • E).Iso E := ⟨v, rfl⟩
-    have : Nat.card (v • W).toAffine.Point = Nat.card W.toAffine.Point :=
-      Nat.card_congr ((v • E).affineEquiv.symm.trans (σ.pt.trans E.affineEquiv)).toEquiv
-    rw [this]
+    rw [Nat.card_congr (Equiv.ofBijective _ (RankCircuits.HW.VC.bij_point W v))]
   split
   · rename_i h
     have : (tangentPoly (v • W)).Splits ↔ (tangentPoly W).Splits := by
@@ -115,20 +106,7 @@ lemma redPair_equiv (i : k ≃+* k') :
   unfold redPair
   simp only [hs, map_Δ, map_c₄, ne_eq, map_eq_zero]
   split
-  · rename_i h
-    have : W.IsElliptic := ⟨isUnit_iff_ne_zero.mpr h⟩
-    let E : EC k := ⟨W⟩
-    let F := E.map i.toRingHom
-    have em : F.map i.symm.toRingHom = E :=
-      congrArg E.map (show i.symm.toRingHom.comp i.toRingHom = RingHom.id k from
-        RingHom.ext i.symm_apply_apply)
-    have : Nonempty (F.Pt ≃ E.Pt) :=
-      Function.Embedding.antisymm
-        ⟨_,Pt.mapTo_injective i.symm.toRingHom.injective em⟩
-        ⟨_,Pt.map_injective i.toRingHom.injective⟩
-    have : Nat.card (W.map i.toRingHom).toAffine.Point = Nat.card W.toAffine.Point :=
-      Nat.card_congr (F.affineEquiv.toEquiv.symm.trans (this.some.trans E.affineEquiv.toEquiv))
-    rw [this, Nat.card_congr i.toEquiv]
+  · rw [← RankCircuits.HW.VC.point_card_congr i W, Nat.card_congr i.toEquiv]
   · rfl
 
 end

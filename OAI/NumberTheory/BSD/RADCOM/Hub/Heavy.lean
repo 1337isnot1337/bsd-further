@@ -2,7 +2,6 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Modularity
 public import OAI.NumberTheory.RankCircuits.Arithmetic
 public import OAI.NumberTheory.RankCircuits.Analytic.PNT
-public import OAI.NumberTheory.EllipticRank
 public import OAI.NumberTheory.RankCircuits.LT.Coda
 public import OAI.NumberTheory.EllipticRank.Main
 import OAI.NumberTheory.EllipticRank.Production
