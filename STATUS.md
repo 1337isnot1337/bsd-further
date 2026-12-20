@@ -110,6 +110,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Graph scaling, sublattice degrees and profile slots | 13,818 | 1,887,246 | 72,176,200 | 201,722 (9.66%) |
 | Pencils, cohomology, scores and energy | 13,813 | 1,886,871 | 72,161,258 | 202,097 (9.67%) |
 | Diagonal covariance and quotient restrictions, ff9e4834 | 13,813 | 1,886,836 | 72,160,099 | 202,132 (9.68%) |
+| Cone separation, block matrices and transport, aa9500a9 | 13,812 | 1,886,458 | 72,145,485 | 202,510 (9.69%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -249,6 +250,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * [ChaloupeMusic](https://github.com/ChaloupeMusic) restored the slide identity in [PR #82](https://github.com/1337isnot1337/bsd-further/pull/82). The contributor rebuilt the transverse proof and its caller in the stage construction. The totals include the restored lines.
 * At c54aec5c, the pencil argument uses the rank and degree lemmas directly. The cohomology proof applies the base change and product theorems. Three more classes disappeared when the consumers began using the chart, score and energy proofs directly. The focused replays covered 21 pencil modules, 18 cohomology modules and 26 score modules. Both assembly checks compared 80 declarations and reported only the three permitted axioms for the final theorem. They reused compiled dependencies.
 * At ff9e4834, the covariance sum reduces to its one possible nonzero term. The profile comparison uses the quotient of the ambient restriction directly. Lean checked the covariance module and five modules covering the quotient argument against cached dependencies.
+* Through aa9500a9, [#87](https://github.com/1337isnot1337/bsd-further/pull/87) gets both measures from one separating functional. [#88](https://github.com/1337isnot1337/bsd-further/pull/88) distributes tensor products over the four matrix entries. The deleted label lemmas in [#90](https://github.com/1337isnot1337/bsd-further/pull/90) had no outside callers in the compiled reference graph. [#91](https://github.com/1337isnot1337/bsd-further/pull/91) uses Mathlib’s equivalence lemma at all three call sites. Moving a helper in [#89](https://github.com/1337isnot1337/bsd-further/pull/89) saves 28 imports in the Laplace calculation and adds five lines to the whole proof. All five contributions passed the import check. Their authors reported focused Lean checks. Seven modules passed a separate Lean check of the smaller packet transport interface.
 
 ## Reproduction
 
