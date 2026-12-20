@@ -45,6 +45,33 @@ python3 -B selmer-recovery-check.py
 
 [The calculation](descent-radii.cc) prints enclosures for the periods, regulators, leading coefficients and both ratios. For 389 and 5077 it reports `both absolute errors below 10^-90`. The interpretation requires the point bases and bounds discussed in [the descent note](../notes/descent-radii.md).
 
+## The curve of conductor 1088
+
+[The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.
+
+```sh
+(
+  set -eu
+  for name in heegner-1088 ordinary-moment tangent-check real-1088 \
+              mixed-1088 three-tangents projective-1088
+  do
+    python3 -B "$name.py"
+  done
+)
+```
+
+| Program | Interpretation |
+| --- | --- |
+| [`heegner-1088.py`](heegner-1088.py) | Checks the reductions, the expansion through index 1152, the 70 vertices and a first moment of 4 modulo five. |
+| [`ordinary-moment.py`](ordinary-moment.py) | Uses the same vertices with the genuine logarithmic weight. The first coefficient is 2 and the exceptional coefficients are 0, 0, 1 modulo five. |
+| [`tangent-check.py`](tangent-check.py) | Finite matrix tests and a Fricke sign check. |
+| [`real-1088.py`](real-1088.py) | Rational intervals for the lattice, real period and analytic coefficient. |
+| [`mixed-1088.py`](mixed-1088.py) | Reduction and mixed-height calculations at five auxiliary primes. |
+| [`three-tangents.py`](three-tangents.py) | The relation at 3191 and 480 invertible matrix identities. The prescribed three primes and their global point table are not computed. |
+| [`projective-1088.py`](projective-1088.py) | Gaussian integer identities and two finite cyclic lattice models. |
+
+For the newspace calculation run `gp -fq three-tangents.gp` with PARI/GP. [The script](three-tangents.gp) checks a 32-dimensional newspace, a five-dimensional eigenspace for the Hecke operator at three and the one-dimensional joint eigenspace at three and seven.
+
 ## Quadratic signs at conductor 1088
 
 Use Python 3.10 or later with assertions enabled. [The modular-symbol test](tor-examples.py) also needs cypari2 and PARI. The [coefficient test](tor-coefficients.py) uses the standard library.
