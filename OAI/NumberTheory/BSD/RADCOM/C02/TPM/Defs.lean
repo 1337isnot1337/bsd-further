@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Place.PadicAbsoluteValue
 
@@ -203,15 +204,7 @@ def Cloud.means {B : Board D K} {u : Ultrafilter ℕ+} (C : Cloud B u) : PF.Mean
   hot v := (C.mean (.fin v)).map Sample.rep
   warm σ := (C.mean (.arch σ)).map Sample.rep
 
-structure Table (u : Ultrafilter ℕ+) extends Cloud B u where
-  pf : ∃ A : PF.Formula D.S K, A.toMeans = toCloud.means
-
-def Table.formula {B : Board D K} {u : Ultrafilter ℕ+} (T : Table B u) : PF.Formula D.S K where
-  toMeans := T.means
-  fin := T.pf.choose_spec ▸ T.pf.choose.fin
-  arch := T.pf.choose_spec ▸ T.pf.choose.arch
-  pf := T.pf.choose_spec ▸ T.pf.choose.pf
-  scale := T.pf.choose_spec ▸ T.pf.choose.scale
+structure Table (u : Ultrafilter ℕ+) extends Cloud B u
 
 /-- Target for TPM, part I. -/
 def BoardTheorem : Prop :=

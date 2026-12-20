@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Brew
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets
+public import OAI.NumberTheory.RankCircuits.Aero.Hub
+import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Bare
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Basket
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Chipped
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Render
@@ -71,6 +74,23 @@ def complete (l : Lift B u) (hl : l.Good) : Brew T l where
     exact Frost.convex (hotSolid s) hx hy hz ht
 
 end
+
+/-- With no script tokens the finite-place cost is exactly the ordinary inner toll. -/
+public theorem ordinary [TPM.Buckets] (T : TPM.Table B u) :
+    ∃ C : Config.Costs D.S K, ∀ (v : FinPlace K)
+      {α : Type} [Finite α] [Nonempty α] (c : Config D.S K α), c.Valid →
+        C.cost (.fin v) c = (Inner.fin v.2).toll (T.means.hot v) c := by
+  refine ⟨Config.restrict (system T), ?_⟩
+  intro v α _ _ c hc
+  let d := Inner.fin v.2
+  change (T.mean (.fin v)).avg (fun s => (hotRep s).price (Config.bare c)) =
+    (T.mean (.fin v)).avg (fun s => resolve (d.spot c) s.rep)
+  refine congrArg (T.mean (.fin v)).avg (funext fun s => EReal.coe_injective ?_)
+  refine tendsto_nhds_unique ((hotRep s).tendsto hc.bare)
+    ((EReal.tendsto_coe.mpr (d.stable_spot hc s.rep)).congr ?_)
+  intro i
+  rw [d.spot_coe hc i, rawX_def]
+  simp [extras, Config.bare, XCfg.base, d]
 
 public theorem provide [TPM.Buckets] : BrewService :=
   fun T l hl => ⟨complete T l hl⟩

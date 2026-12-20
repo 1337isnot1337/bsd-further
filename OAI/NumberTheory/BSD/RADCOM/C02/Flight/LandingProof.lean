@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Service
 public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Quote
 import OAI.NumberTheory.HeckeWeil.T.Core.Shift
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Scale
 
@@ -115,6 +116,44 @@ lemma into [FiniteDimensional ℝ F] (h : finrank ℝ F ≤ finrank ℝ E) :
   let u := ((stdOrthonormalBasis ℝ H).reindex (finCongr e)).repr.trans
     (stdOrthonormalBasis ℝ E).repr.symm
   exact ⟨u.toLinearIsometry.comp (inR G)⟩
+
+/-- Retain the large apartment when viewing a board in a smaller dimension.
+The finite and infinite prices on the scene stay fixed. -/
+public theorem subdeck [NumberField K] (B : Board D K) (F : Type)
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    (h : finrank ℝ F ≤ finrank ℝ E) :
+    ∃ A : Deck F, Nonempty (Board A K) ∧ Nonempty (A.S.Apt E) := by
+  obtain ⟨f⟩ := into h
+  let i : FloorSpace F →ₗᵢ[ℝ] FloorSpace E := {
+    toFun x := Scene.xy x.fst (f x.snd)
+    map_add' x y := by apply WithLp.ofLp_injective; ext <;> simp [Scene.xy]
+    map_smul' r x := by apply WithLp.ofLp_injective; ext <;> simp [Scene.xy]
+    norm_map' x := by
+      rw [← sq_eq_sq₀ (by positivity) (by positivity)]
+      simp [WithLp.prod_norm_sq_eq_of_L2, Scene.xy] }
+  let A : Deck F := ⟨D.S, D.a.sub f, D.tripods⟩
+  let P : Primer A K := ⟨B.σ₀, B.cold, B.hom, B.step⟩
+  let proj {v t} (p : B.Panel v t) : Panel P v t := {
+    price := p.price
+    base := p.base.pull i.isometry
+    rest L T := by
+      change p.price.real (L.map A.a.site) T = p.base.real (L.map i) T
+      rw [← p.rest, ← Layout.map_comp]
+      rfl
+    inv L T g hg := by
+      obtain ⟨φ, hφ, e⟩ := relay i (i.isometry.comp hg)
+      change p.base.real ((L.map g).map i) T = p.base.real (L.map i) T
+      rw [← p.inv (L.map i) T φ hφ, ← Layout.map_comp, ← Layout.map_comp,
+        show φ ∘ i = i ∘ g from funext e]
+    shift := p.shift
+    move := p.move
+    dist x y := (p.dist (i x) (i y)).trans (by rw [i.isometry.dist_eq])
+    dom := p.dom
+    cold := p.cold }
+  refine ⟨A, ⟨⟨P, fun v t => (B.μ v t).map proj, fun _ _ => Panel.bounded, ?_⟩⟩, ⟨D.a⟩⟩
+  intro t s X _ L T hT
+  simp_rw [Mean.map_avg]
+  exact B.pf t s L T hT
 
 lemma deckEntry (h : 2 ≤ finrank ℝ E) : Nonempty (Site →ₗᵢ[ℝ] FloorSpace E) := by
   apply into
