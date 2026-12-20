@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Bare
 public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Flatten
@@ -139,7 +140,7 @@ namespace Rig
 
 variable {G : QGroup} {Φ : CoreAction W G}
 
-/-- A compatible maximal system for the flattened limit.
+/-- A compatible system for the flattened limit.
 Ready passes whenever the packs flatten and the realizations
 at each translation pass along the same link. -/
 structure Flat (R : ∀ i, Rig F (K i) Φ) (M : Rig F N Φ) : Prop where
