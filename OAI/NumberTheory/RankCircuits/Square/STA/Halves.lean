@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.STA.Transfer
-public import OAI.NumberTheory.RankCircuits.Square.WC.BudgetShrink
 
 @[expose] public section
 noncomputable section
