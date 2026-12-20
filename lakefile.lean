@@ -7,9 +7,7 @@ package «bsd-reduced» where
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4.git" @ "d13f23b723b8a846827a245b89c10fc7d3f11612"
 
-@[default_target]
-lean_lib OAI where
-  roots := #[`OAI.NumberTheory.BSD.WeakBSD]
+lean_lib OAI
 
 private def radcomOptions : Array LeanOption := #[
   ⟨`backward.isDefEq.respectTransparency, false⟩,
@@ -22,4 +20,9 @@ lean_lib OAI.NumberTheory.BSD.RADCOM where
 lean_lib OAI.NumberTheory.BSD.RADCOM.Chase where
   leanOptions := radcomOptions
   precompileModules := true
+
 lean_lib ComparatorChallenges where globs := #[`ComparatorChallenges.+]
+
+@[default_target]
+lean_lib WeakBSD where
+  roots := #[`OAI.NumberTheory.BSD.WeakBSD]
