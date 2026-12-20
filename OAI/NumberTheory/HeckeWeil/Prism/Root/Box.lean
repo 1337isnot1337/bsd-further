@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Root.Extrusion
@@ -136,7 +137,7 @@ private lemma box_step (l : List PairS) (d : PairS) :
     · exact ⟨(i, ⟨_, box_cons_left hx _⟩), rfl, rfl⟩
     · exact ⟨(i, ⟨_, box_cons_right hx _⟩), (add_assoc _ _ _).symm, rfl⟩
 
-variable [WidthRules] [Price.ScoreRules] [KernelAPI]
+variable [WidthRules] [Price.ScoreRules]
 
 lemma cost_boxed (hreg : Regular r a A) (h : Full r a A)
     {l : List PairS} (hl : ∀ d ∈ l, d.b < 0) :
@@ -155,7 +156,7 @@ lemma cost_boxed (hreg : Regular r a A) (h : Full r a A)
     have eq : (fun p => hinges (d :: l) p) = fun p => hinges l p + (d p)⁺ :=
       funext fun p => by rw [hinges_cons, PL.add_apply, add_comm]; rfl
     rw [box_step, cost_extrude _ _ _ _ (hreg.boxed hl.2) (h.boxed l) hl.1,
-      ih hl.2, eq, integral_add (integrable_hinges hl.2 0) (integrable_pair_bose 0 hl.1),
+      ih hl.2, eq, integral_add (integrable_hinges hl.2) (integrable_pair_bose hl.1),
       mul_add, EReal.coe_add, add_assoc]
 
 end OAI.NumberTheory.HeckeWeil.Prism.Insertion

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Radial
@@ -18,7 +19,7 @@ def coneVolume : Measure Coord :=
 
 @[fun_prop] lemma measurable_focus : Measurable v.focus := by unfold focus; fun_prop
 
-@[fun_prop] lemma measurable_conePDF [KernelAPI] : Measurable v.conePDF := by
+@[fun_prop] lemma measurable_conePDF : Measurable v.conePDF := by
   unfold conePDF; fun_prop
 
 @[fun_prop] lemma measurable_idealPDF : Measurable idealPDF := by unfold idealPDF U; fun_prop
@@ -30,8 +31,6 @@ lemma coneVolume_eq :
 
 variable [Finite R] [Nonempty R]
 
-variable [KernelAPI]
-
 lemma volume_eq :
     volume = ENNReal.ofReal v.δ • Measure.map v.focus volume := by
   let f := (-v.δ - ·)
@@ -40,7 +39,7 @@ lemma volume_eq :
   have hg : Measure.map g volume = ENNReal.ofReal v.δ⁻¹ • volume := by
     rw [Measure.map_addHaar_smul _ (sqrt_pos.mpr v.δ_pos).ne']
     simp [Plane, sq_sqrt v.δ_pos.le, abs_of_pos v.δ_pos]
-  rw [KernelAPI.volume_site]
+  rw [volume_site]
   change _ = _ • Measure.map (WithLp.toLp 2 ∘ Prod.map f g) (volume.prod volume)
   rw [← Measure.map_map (by fun_prop) (by fun_prop),
       ← Measure.map_prod_map _ _ (by fun_prop) (by fun_prop), hf]
@@ -66,7 +65,7 @@ lemma recenter (x y) :
     ENNReal.toReal_ofReal v.δ_pos.le, smul_eq_mul,
     ← integral_const_mul, ← integral_const_mul]
   · refine integral_congr_ae (.of_forall fun p => ?_)
-    have : 0 ≤ betaSite 0 (v.focus p) := KernelAPI.beta_nonneg _ _
+    have : 0 ≤ betaSite 0 (v.focus p) := beta_nonneg_zero _
     dsimp only
     rw [smul_eq_mul, ENNReal.toReal_ofReal this, conePDF]
     ring
@@ -74,8 +73,6 @@ lemma recenter (x y) :
     fun_prop
 
 section
-
-omit [KernelAPI]
 
 /-- Decay envelope. -/
 def cover (p : Coord) := (1 + ‖p‖) ^ (-(4 : ℝ))

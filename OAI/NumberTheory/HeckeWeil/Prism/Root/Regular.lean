@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Root.Base
-public import OAI.NumberTheory.HeckeWeil.Prism.KernelAPI
+public import OAI.NumberTheory.HeckeWeil.Prism.Bose
 public import OAI.NumberTheory.HeckeWeil.Prism.Ghz
 
 @[expose] public noncomputable section
@@ -74,10 +75,10 @@ lemma wire_sale (c a : PairS) :
     rw [coeffFee_single]; ring
 
 /-- Two-endpoint price. -/
-lemma wire [WidthRules] [Price.ScoreRules] [KernelAPI] (c d : PairS) (hd : d.b < 0) :
+lemma wire [WidthRules] [Price.ScoreRules] (c d : PairS) (hd : d.b < 0) :
     scalar P c (fun _ : Unit => c + d) = (↑(∫ p, (d p)⁺ ∂bose 0) : EReal) := by
   have hd' : 0 < -d.b := neg_pos.mpr hd
-  have e := KernelAPI.bose_hinge (q := 0) d.site (.inl hd')
+  have e := bose_hinge_zero d.site hd'
   simp only [sub_neg_eq_add] at e
   simp_rw [Pair.apply_def]
   rw [e]
@@ -93,7 +94,7 @@ lemma wire [WidthRules] [Price.ScoreRules] [KernelAPI] (c d : PairS) (hd : d.b <
   have hw := norm_pos_iff.mpr h
   rw [wire_sale, ← w]
   apply ghz_hasSum P _ (w.symm ▸ hw)
-  rw [w, KernelAPI.partition_full (div_pos hd' hw), neg_div, neg_neg]
+  rw [w, partition_full (div_pos hd' hw), neg_div, neg_neg]
   have hn := div_neg_of_neg_of_pos hd hw
   have hs := hasSum_geometric_of_lt_one (Real.exp_pos _).le (Real.exp_lt_one_iff.mpr hn)
   simpa [mul_div_assoc, Real.exp_nat_mul] using hs
@@ -123,7 +124,7 @@ lemma cost_join (r : Y → PairS) (a : I → PairS) (A : I → Y → ℤ)
   · exact e.elim
   · exact ⟨j, rfl, rfl⟩
 
-variable [WidthRules] [Price.ScoreRules] [KernelAPI]
+variable [WidthRules] [Price.ScoreRules]
 
 lemma scalar_finite (c : PairS) (a : I → PairS) (ha : ∀ i, Below (a i) c) :
     scalar P c a < ⊤ := by

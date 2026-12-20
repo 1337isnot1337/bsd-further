@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Root.Hinge
@@ -181,7 +182,7 @@ private theorem char_weighted (ht : 0 < t) (hμ : Law μ t) (s v : Site) :
 
 /-- The Bose measure is determined off zero by its integrals of hinges
 `P ↦ (⟪v, P⟫ - a)⁺` for all directions `v` and positive thresholds `a`. -/
-public theorem unique [KernelAPI] (h0 : μ {0} = 0)
+public theorem unique (h0 : μ {0} = 0)
     (h : ∀ (v : Site) (a : ℝ), 0 < a →
       Integrable (fun P => (⟪v, P⟫ - a)⁺) μ ∧
       ∫ P, (⟪v, P⟫ - a)⁺ ∂μ = ∫ P, (⟪v, P⟫ - a)⁺ ∂(bose 0)) :
@@ -191,7 +192,7 @@ public theorem unique [KernelAPI] (h0 : μ {0} = 0)
   have hμ : Law μ 1 := fun v a ha =>
     ⟨(h v a ha).1, (h v a ha).2.trans (integral_hinge v ha)⟩
   have hb : Law (bose 0) 1 := fun v a ha =>
-    ⟨integrable_hinge 0 v ha, integral_hinge v ha⟩
+    ⟨integrable_hinge v ha, integral_hinge v ha⟩
   have hw (s) : weighted μ s = weighted (bose 0) s := by
     have := finite_weighted ht hμ s
     have := finite_weighted ht hb s

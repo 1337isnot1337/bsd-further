@@ -8,7 +8,6 @@ public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
 public import OAI.NumberTheory.HeckeWeil.T.VolAPI
 import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Response
 import OAI.NumberTheory.HeckeWeil.Prism.Wire.Conclusion
-import OAI.NumberTheory.HeckeWeil.Prism.Pupil.Kernel
 import OAI.NumberTheory.HeckeWeil.Prism.Sale.Proof
 
 

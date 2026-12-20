@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Equation
-public import OAI.NumberTheory.HeckeWeil.Prism.KernelAPI
+public import OAI.NumberTheory.HeckeWeil.Prism.Bose
 
 @[expose] public noncomputable section
 
@@ -25,13 +26,11 @@ lemma focal_apply (z : Site) : v.focal z = -z.ofLp.1 - v.δ := by
 lemma measurableSet_cut : MeasurableSet v.cut :=
   measurableSet_lt measurable_const v.focal.continuous.measurable
 
-variable [KernelAPI]
-
 lemma focal_ne : ∀ᵐ z ∂bose 0, v.focal z ≠ 0 := by
   rw [ae_iff]
   simp only [not_not, ne_eq]
   apply withDensity_absolutelyContinuous
-  rw [KernelAPI.volume_site, Measure.map_apply (by fun_prop)
+  rw [volume_site, Measure.map_apply (by fun_prop)
       (measurableSet_eq_fun v.focal.continuous.measurable measurable_const)]
   refine measure_mono_null (t := {-v.δ} ×ˢ Set.univ) ?_ (by simp)
   intro x hx
@@ -44,8 +43,8 @@ lemma focal_hinge :
     ∫ z, (v.focal z)⁺ ∂bose 0 = log ((1 - rexp (-v.δ))⁻¹) := by
   change ∫ z, (⟪hub (-1), z⟫ - v.δ)⁺ ∂bose 0 = _
   have nrm : ‖hub (-1)‖ = 1 := by simp [hub]
-  rw [KernelAPI.bose_hinge _ (.inl v.δ_pos), nrm, div_one, one_mul,
-      KernelAPI.partition_full v.δ_pos]
+  rw [bose_hinge_zero _ v.δ_pos, nrm, div_one, one_mul,
+      partition_full v.δ_pos]
 
 lemma hinge_late (f : PL Site) :
     ∀ᶠ J in atTop, Integrable (fun z => (J * v.focal z + f z)⁺) (bose 0) := by
@@ -53,7 +52,7 @@ lemma hinge_late (f : PL Site) :
   let g := J • v.focal + f
   have hg : g 0 < 0 := by
     simp [g, v.focal_apply]; linarith [(div_lt_iff₀ v.δ_pos).mp h]
-  apply KernelAPI.bose_PL0 (f := g ⊔ 0)
+  apply bose_PL0_zero (f := g ⊔ 0)
   filter_upwards [g.continuous.continuousAt.eventually (gt_mem_nhds hg)]
     with z (hz : g z < 0) using max_eq_right hz.le
 

@@ -1,4 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Packets
@@ -85,7 +86,7 @@ lemma tape_bell (J t : ℝ) :
     rw [← deg_row]
     simp [deg, charge, Finset.sum_mul]
 
-lemma tape_price [WidthRules] [Price.ScoreRules] [KernelAPI] (J) {t} (ht : v.ready t) :
+lemma tape_price [WidthRules] [Price.ScoreRules] (J) {t} (ht : v.ready t) :
     sale P (v.tape K x J t) = (v.amount x J t : ℝ) := by
   let a : Option Bool → Pair Site := fun i => i.elim (base J t) (v.pair x)
   have htop : TopTap a (base J t) :=

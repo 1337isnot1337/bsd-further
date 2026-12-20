@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Root.Hinge
@@ -54,13 +55,13 @@ private theorem neg (t : M.Trade a h y) : M.Trade (-a) (-h) (-y) := by
   obtain ⟨p, q, hp, hq, rfl, rfl⟩ := t
   exact ⟨_, _, hq, hp, by rw [neg_smul]; abel, by ring⟩
 
-private theorem add [KernelAPI] (t : M.Trade a h y) (u : M.Trade b k z) :
+private theorem add (t : M.Trade a h y) (u : M.Trade b k z) :
     M.Trade (a + b) (h + k) (y + z) := by
   obtain ⟨p, q, hp, hq, rfl, rfl⟩ := t
   obtain ⟨p', q', hp', hq', rfl, rfl⟩ := u
   refine ⟨_, _, hp.add hp', hq.add hq', by rw [add_smul]; abel, ?_⟩
-  simp only [PL.add_apply, integral_add (hp.integrable _) (hp'.integrable _),
-    integral_add (hq.integrable _) (hq'.integrable _)]
+  simp only [PL.add_apply, integral_add hp.integrable hp'.integrable,
+    integral_add hq.integrable hq'.integrable]
   ring
 
 private theorem smul (t : M.Trade a h y) (hb : 0 ≤ b) : M.Trade (b * a) (b • h) (b * y) := by
@@ -82,7 +83,7 @@ private theorem nonpos_unit (t : M.Trade 1 h y) (nh : h ≤ 0) : y ≤ 0 := by
   exact sub_nonpos.mpr ((M.test p q hp hq).1 (sub_nonpos.mp nh))
 
 /-- No arbitrage: for the two signs of `a ≠ 0`, scale to testing with one unit. -/
-private theorem nonneg [KernelAPI] (t : M.Trade a h y) (nh : 0 ≤ h) : 0 ≤ y := by
+private theorem nonneg (t : M.Trade a h y) (nh : 0 ≤ h) : 0 ≤ y := by
   rcases lt_trichotomy 0 a with ha | rfl | ha
   · have s := inv_pos.mpr ha
     have u := t.smul s.le
@@ -91,7 +92,7 @@ private theorem nonneg [KernelAPI] (t : M.Trade a h y) (nh : 0 ≤ h) : 0 ≤ y 
   · obtain ⟨p, q, hp, hq, rfl, rfl⟩ := t
     rw [zero_smul, zero_add] at nh
     rw [zero_mul, zero_add]
-    exact sub_nonneg.mpr (integral_mono (hq.integrable _) (hp.integrable _) (sub_nonneg.mp nh))
+    exact sub_nonneg.mpr (integral_mono hq.integrable hp.integrable (sub_nonneg.mp nh))
   · have s := inv_pos.mpr (neg_pos.mpr ha)
     have u := (t.smul s.le).neg
     rw [← mul_neg, inv_mul_cancel₀ (neg_pos.mpr ha).ne'] at u
@@ -156,8 +157,6 @@ private theorem majorize (g : Tests) : ∃ p : PL Site, IsSum p ∧ ∀ x : X, g
       (le_mul_of_one_le_right (abs_nonneg _) (le_add_of_nonneg_right (norm_nonneg _))))⟩
   exact ⟨p, hp, fun x => (Subtype.val_injective.extend_apply g 0 x).symm.trans_le (h x)⟩
 
-variable [KernelAPI]
-
 /-- Upper bounds: charge a test at most the price of any majorizing trade. -/
 private def limits : PointedCone ℝ (Tests × ℝ) where
   carrier := {b | ∃ a h, M.Trade a h b.2 ∧ ∀ x : X, b.1 x ≤ h x}
@@ -194,7 +193,6 @@ private theorem represent : ∃ μ : Measure X, IsFiniteMeasureOnCompacts μ ∧
 
 variable {M} {a y : ℝ} {h : PL Site} {μ : Measure X}
 
-omit [KernelAPI] in
 /-- Positive part after subtracting a large enough multiple of the buffer
 is compactly supported on the punctured space. -/
 private theorem cutoff_compact {C b : ℝ}
@@ -307,7 +305,7 @@ private theorem result (M : Market) : M.r = ∫ P, M.f P ∂(bose 0) := by
   have nh : 0 ≤ M.f + p :=
     neg_le_iff_add_nonneg'.mp fun P => (neg_le_abs _).trans (h P)
   have eq := (recover_map hμ (M.target.add (M.of_sum hp)) nh).2
-  simp only [identify hμ, PL.add_apply, integral_add (M.f.integrable_bose M.hz _) (hp.integrable _)]
+  simp only [identify hμ, PL.add_apply, integral_add (M.f.integrable_bose M.hz) hp.integrable]
     at eq
   exact add_right_cancel eq.symm
 
@@ -318,7 +316,7 @@ end BoseMeasure
 /-- Identifies a proposed price `r` of one profile `f` as its Bose integral.
 It suffices that it obey all upper/lower inequalities obtained by comparing
 to differences of hinge sums (with strictly negative intercepts). -/
-public theorem eq_integral_bose [KernelAPI]
+public theorem eq_integral_bose
     (f : PL Site) (hz : ∀ᶠ P in 𝓝 0, f P = 0) (r : ℝ)
     (h : ∀ s s' : List PairS, (∀ p ∈ s, p.b < 0) → (∀ p ∈ s', p.b < 0) →
       (f + hinges s ≤ hinges s' →
