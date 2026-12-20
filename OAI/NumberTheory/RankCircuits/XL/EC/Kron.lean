@@ -56,24 +56,11 @@ deriving Inhabited
 
 def RingData.app (R : RingData) (nm : Name) : Expr := mkApp2 (mkConst nm [R.u]) R.R R.inst
 
-structure Frame extends RingData where
-  n : Expr
-  ops : Expr
-  m : Expr
-deriving Inhabited
-
 structure Entry where
   x : Expr
   a : Expr
   h : Expr
 deriving Inhabited
-
-def Frame.th (F : Frame) (nm : Name) := mkApp3 (F.app nm) F.n F.ops F.m
-def Frame.op (F : Frame) (nm : Name) := mkApp (mkConst nm) F.ops
-def Frame.num (F : Frame) (n : Nat) := mkApp (F.op ``Ops.num) (mkRawNatLit n)
-
-def Frame.binary (F : Frame) (nm : Name) (x y : Entry) :=
-  mkApp6 (F.th nm) x.x x.a y.x y.a x.h y.h
 
 def pass := mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkConst ``Bool) (mkConst ``Bool.true)
 
@@ -85,28 +72,30 @@ def render (R : RingData) (atoms : Array Expr) (t : Tape) : Expr :=
   let n := mkRawNatLit atoms.size
   let pushR := mkApp (mkConst ``push [R.u]) R.R
   let xs := atoms.foldr (mkApp2 pushR) (R.app ``fallback)
-  let F : Frame := ⟨R,n,mkConst ``basic,mkApp2 (R.app ``interpret) n xs⟩
+  let th (nm : Name) := mkApp2 (R.app nm) n xs
+  let num (k : Nat) := mkApp (mkConst ``Form.num) (mkRawNatLit k)
+  let proof (nm : Name) (x y : Entry) := mkApp6 (th nm) x.x x.a y.x y.a x.h y.h
   let base (e : Expr) : Leaf → Id Entry
     | .atom i =>
       let l := mkRawNatLit i
-      pure ⟨e,mkApp (mkConst ``atom) l, mkApp4 (R.app ``interpret_atom) n xs l pass⟩
-    | .num 0 => pure ⟨e, F.num 0, F.th ``Model.zero⟩
-    | .num 1 => pure ⟨e, F.num 1, F.th ``Model.one⟩
-    | .num v => pure ⟨e, F.num v, mkApp (F.th ``Model.num) (mkRawNatLit v)⟩
+      pure ⟨e,mkApp (mkConst ``Form.atom) l, mkApp2 (th ``Rep.atom) l pass⟩
+    | .num 0 => pure ⟨e, num 0, th ``Rep.zero⟩
+    | .num 1 => pure ⟨e, num 1, th ``Rep.one⟩
+    | .num v => pure ⟨e, num v, mkApp (th ``Rep.num) (mkRawNatLit v)⟩
   let unary (e : Expr) (k : Unary) (x : Entry) : Id Entry := pure <| match k with
-    | .neg => ⟨e, mkApp (F.op ``Ops.neg) x.a, mkApp3 (F.th ``Model.neg) x.x x.a x.h⟩
-    | .pow 0 => ⟨e,F.num 1,mkApp (F.th ``Model.powZ) x.x⟩
+    | .neg => ⟨e, mkApp (mkConst ``Form.neg) x.a, mkApp3 (th ``Rep.neg) x.x x.a x.h⟩
+    | .pow 0 => ⟨e,num 1,mkApp (th ``Rep.powZ) x.x⟩
     | .pow v =>
       let b := bin v
-      ⟨e, mkApp2 (F.op ``Ops.pow) x.a b, mkApp4 (F.th ``Model.pow) x.x x.a b x.h⟩
+      ⟨e, mkApp2 (mkConst ``Form.pow) x.a b, mkApp4 (th ``Rep.pow) x.x x.a b x.h⟩
   let binary (e : Expr) (k : Binary) (x y : Entry) : Id Entry :=
     let (op,pf) := match k with
-      | .add => (``Ops.add, ``Model.add)
-      | .sub => (``Ops.diff, ``Model.sub)
-      | .mul => (``Ops.mul, ``Model.mul)
-    pure ⟨e, mkApp2 (F.op op) x.a y.a, F.binary pf x y⟩
+      | .add => (``Form.add, ``Rep.add)
+      | .sub => (``Form.sub, ``Rep.sub)
+      | .mul => (``Form.mul, ``Rep.mul)
+    pure ⟨e, mkApp2 (mkConst op) x.a y.a, proof pf x y⟩
   let (x,y) := (t.eval base unary binary).run
-  mkApp (F.binary ``Model.finish x y) pass
+  mkApp (proof ``Rep.finish x y) pass
 
 /-! Preflight the equality check. Meter total bit traffic heuristically. -/
 

@@ -30,33 +30,6 @@ theorem row_succ (w : Weight) (j i : ℕ) :
   change cond (Nat.beq j i) (w (row w j) + 1) (row w j i) = _
   simp [Bool.cond_eq_ite]
 
-structure Ops where
-  Ty : Type
-  num : ℕ → Ty
-  neg : Ty → Ty
-  add : Ty → Ty → Ty
-  mul : Ty → Ty → Ty
-  cost : Ty → Weight
-  test : Ty → Values → Bool
-
-def Ops.diff (o : Ops) (a b : o.Ty) := o.add a (o.neg b)
-
-def Ops.check (o : Ops) (n : ℕ) (a b : o.Ty) : Bool :=
-  let c := o.diff a b
-  o.test c (row (o.cost c) n)
-
-/-- Semantics of operations in a commutative ring. `n` is an atom count. -/
-structure Model (R : Type*) [CommRing R] (n : ℕ) (o : Ops) where
-  rep : R → o.Ty → Prop
-  num (k : ℕ) : rep k (o.num k)
-  neg (x a) : rep x a → rep (-x) (o.neg a)
-  add (x a y b) : rep x a → rep y b → rep (x+y) (o.add a b)
-  mul (x a y b) : rep x a → rep y b → rep (x*y) (o.mul a b)
-  sound {x a} (h : rep x a) (w : Weight) (hw : ∀ r, o.cost a r ≤ w r)
-    (ht : o.test a (row w n) = true) : x = 0
-
-variable {R : Type*} [CommRing R] {n : ℕ} {o : Ops}
-
 /-- Positive binary exponents. -/
 inductive Bin
 | one
@@ -65,43 +38,6 @@ inductive Bin
 
 def Bin.val (b : Bin) : ℕ :=
   Bin.rec 1 (fun _ k => Nat.add k k) (fun _ k => Nat.add (Nat.add k k) 1) b
-
-def Ops.pow (o : Ops) (a : o.Ty) (b : Bin) : o.Ty :=
-  Bin.rec a (fun _ p => o.mul p p) (fun _ p => o.mul (o.mul p p) a) b
-
-namespace Model
-variable (m : Model R n o)
-
-theorem pow (x a) (b : Bin) (h : m.rep x a) :
-    m.rep (x ^ b.val) (o.pow a b) := by
-  induction b with
-  | one =>
-    change m.rep (x ^ 1) a
-    simpa
-  | twice b ih =>
-    change m.rep (x ^ (b.val + b.val)) _
-    rw [pow_add]
-    exact m.mul _ _ _ _ ih ih
-  | plus b ih =>
-    change m.rep (x ^ (b.val + b.val + 1)) _
-    rw [pow_succ, pow_add]
-    exact m.mul _ _ _ _ (m.mul _ _ _ _ ih ih) h
-
-theorem zero : m.rep 0 (o.num 0) := by simpa using m.num 0
-theorem one  : m.rep 1 (o.num 1) := by simpa using m.num 1
-
-theorem powZ (x : R) : m.rep (x ^ 0) (o.num 1) := by simpa using m.one
-
-theorem sub (x a y b) (hx : m.rep x a) (hy : m.rep y b) :
-    m.rep (x - y) (o.diff a b) := by
-  rw [sub_eq_add_neg]
-  exact m.add _ _ _ _ hx (m.neg _ _ hy)
-
-theorem finish (x a y b) (hx : m.rep x a) (hy : m.rep y b)
-    (pass : o.check n a b = true) : x = y :=
-  sub_eq_zero.mp (m.sound (m.sub _ _ _ _ hx hy) _ (fun _ => le_rfl) pass)
-
-end Model
 
 /-! The peel lemma: a polynomial of cost at most c can't be a
 nonzero multiple of `X - B` for `B > c`. The cost will interface
@@ -178,89 +114,108 @@ private theorem peel (hp : Cost p c) {B i : ℕ}
 
 end Cost
 
-/-! The base opcodes carry three weights: cost, positive and negative. -/
-
-structure Triple where
+/-- The absolute bound and the signed value at any choice of bases. -/
+structure Form where
   cost : Weight
-  pos : Weight
-  neg : Weight
+  val : Values → ℤ
 
-abbrev basic : Ops where
-  Ty := Triple
-  num k := ⟨fun _ => k, fun _ => k, fun _ => 0⟩
-  neg a := ⟨a.cost, a.neg, a.pos⟩
-  add a b := ⟨fun r => Nat.add (a.cost r) (b.cost r),
-    fun r => Nat.add (a.pos r) (b.pos r),
-    fun r => Nat.add (a.neg r) (b.neg r)⟩
-  mul a b := ⟨fun r => Nat.mul (a.cost r) (b.cost r),
-    fun r => Nat.add (Nat.mul (a.pos r) (b.pos r)) (Nat.mul (a.neg r) (b.neg r)),
-    fun r => Nat.add (Nat.mul (a.pos r) (b.neg r)) (Nat.mul (a.neg r) (b.pos r))⟩
-  cost a := a.cost
-  test a r := Nat.beq (a.pos r) (a.neg r)
+namespace Form
 
-def atom (i : ℕ) : Triple := ⟨fun r => r i, fun r => r i, fun _ => 0⟩
+def num (k : ℕ) : Form := ⟨fun _ => k, fun _ => k⟩
+def atom (i : ℕ) : Form := ⟨fun r => r i, fun r => r i⟩
+def neg (a : Form) : Form := ⟨a.cost, fun r => -a.val r⟩
+def add (a b : Form) : Form :=
+  ⟨fun r => Nat.add (a.cost r) (b.cost r), fun r => a.val r + b.val r⟩
+def sub (a b : Form) := add a (neg b)
+def mul (a b : Form) : Form :=
+  ⟨fun r => Nat.mul (a.cost r) (b.cost r), fun r => a.val r * b.val r⟩
+def pow (a : Form) (b : Bin) : Form :=
+  Bin.rec a (fun _ p => mul p p) (fun _ p => mul (mul p p) a) b
 
-variable (n) (xs : ℕ → R)
+end Form
 
-def realized (x : R) (a : Triple) : Prop :=
+variable {R : Type*} [CommRing R] (n : ℕ) (xs : ℕ → R)
+
+def Rep (x : R) (a : Form) : Prop :=
   ∀ w : Weight, ∃ p : ℕ → U,
     aeval xs (p 0) = x ∧
-    p n = a.pos (row w n) - a.neg (row w n) ∧
+    p n = (a.val (row w n) : U) ∧
     (∀ j, Cost (p j) (a.cost (row w j))) ∧
     (∀ j, (X j:U) - (↑(w (row w j) + 1) : U) ∣ p j - p (j+1))
 
-def interpret : Model R n basic where
-  rep := realized n xs
-  num k w := by
-    refine ⟨fun _ => k, map_natCast _ _, ?_, fun _ => Cost.nat _, ?_⟩
-    · change (k:U) = _ - ↑(0:ℕ)
-      rw [Nat.cast_zero, sub_zero]
-    · simp
-  neg x a hx w := by
-    obtain ⟨p,b,t,c,d⟩ := hx w
-    refine ⟨fun j => -p j, by rw [map_neg, b], ?_, fun j => Cost.neg (c j), fun j => ?_⟩
-    · dsimp only
-      rw [t, neg_sub]
-    · dsimp only
-      rw [neg_sub_neg, ← neg_sub (p j), dvd_neg]
-      exact d j
-  add x a y b hx hy w := by
-    obtain ⟨p,bp,tp,cp,dp⟩ := hx w
-    obtain ⟨q,bq,tq,cq,dq⟩ := hy w
-    refine ⟨fun j => p j + q j, by rw [map_add, bp, bq], ?_,
-      fun j => Cost.add (cp j) (cq j), fun j => ?_⟩
-    · dsimp only
-      rw [tp,tq]
-      simp only [Nat.add_eq, Nat.cast_add]
-      ring
-    · rw [add_sub_add_comm]
-      exact dvd_add (dp j) (dq j)
-  mul x a y b hx hy w := by
-    obtain ⟨p,bp,tp,cp,dp⟩ := hx w
-    obtain ⟨q,bq,tq,cq,dq⟩ := hy w
-    refine ⟨fun j => p j * q j, by rw [map_mul, bp, bq], ?_,
-      fun j => Cost.mul (cp j) (cq j), fun j => ?_⟩
-    · simp only [tp, tq, Nat.add_eq, Nat.mul_eq, Nat.cast_add, Nat.cast_mul]
-      ring
-    · dsimp only
-      rw [← sub_add_sub_cancel (p j * q j) (p (j+1) * q j), ← sub_mul, ← mul_sub]
-      exact dvd_add (dvd_mul_of_dvd_left (dp j) _) (dvd_mul_of_dvd_right (dq j) _)
-  sound {x a} h w hw ht := by
-    obtain ⟨p,b,t,c,d⟩ := h w
-    have hn : p n = 0 := by
-      rw [t, Nat.eq_of_beq_eq_true ht, sub_self]
-    have unify (k) : p k = 0 → p 0 = 0 := by
-      induction k with
-      | zero => exact id
-      | succ k ih =>
-        intro hz
-        have hd := d k
-        rw [hz, sub_zero] at hd
-        exact ih (Cost.peel (c k) (Nat.lt_succ_of_le (hw _)) hd)
-    rw [← b, unify n hn, map_zero]
+namespace Rep
 
-theorem interpret_atom (i : ℕ) (hi : Nat.ble (Nat.add i 1) n = true) :
-    (interpret n xs).rep (xs i) (atom i) := by
+theorem num (k : ℕ) : Rep n xs k (.num k) :=
+  fun _ => ⟨fun _ => k, map_natCast _ _, by simp [Form.num], fun _ => Cost.nat _, by simp⟩
+
+theorem zero : Rep n xs 0 (.num 0) := by simpa using num n xs 0
+theorem one : Rep n xs 1 (.num 1) := by simpa using num n xs 1
+
+theorem neg (x a) (hx : Rep n xs x a) : Rep n xs (-x) a.neg := by
+  intro w
+  obtain ⟨p,b,t,c,d⟩ := hx w
+  refine ⟨fun j => -p j, by rw [map_neg, b], by simp [t, Form.neg],
+    fun j => Cost.neg (c j), fun j => ?_⟩
+  rw [neg_sub_neg, ← neg_sub (p j), dvd_neg]
+  exact d j
+
+theorem add (x a y b) (hx : Rep n xs x a) (hy : Rep n xs y b) :
+    Rep n xs (x+y) (a.add b) := by
+  intro w
+  obtain ⟨p,bp,tp,cp,dp⟩ := hx w
+  obtain ⟨q,bq,tq,cq,dq⟩ := hy w
+  refine ⟨fun j => p j + q j, by rw [map_add, bp, bq], by simp [tp,tq,Form.add],
+    fun j => Cost.add (cp j) (cq j), fun j => ?_⟩
+  rw [add_sub_add_comm]
+  exact dvd_add (dp j) (dq j)
+
+theorem sub (x a y b) (hx : Rep n xs x a) (hy : Rep n xs y b) :
+    Rep n xs (x-y) (a.sub b) := by
+  rw [sub_eq_add_neg]
+  exact add _ _ _ _ _ _ hx (neg _ _ _ _ hy)
+
+variable {n xs} in
+theorem mul {x a y b} (hx : Rep n xs x a) (hy : Rep n xs y b) :
+    Rep n xs (x*y) (a.mul b) := by
+  intro w
+  obtain ⟨p,bp,tp,cp,dp⟩ := hx w
+  obtain ⟨q,bq,tq,cq,dq⟩ := hy w
+  refine ⟨fun j => p j * q j, by rw [map_mul, bp, bq], by simp [tp,tq,Form.mul],
+    fun j => Cost.mul (cp j) (cq j), fun j => ?_⟩
+  rw [← sub_add_sub_cancel (p j * q j) (p (j+1) * q j), ← sub_mul, ← mul_sub]
+  exact dvd_add (dvd_mul_of_dvd_left (dp j) _) (dvd_mul_of_dvd_right (dq j) _)
+
+theorem powZ (x : R) : Rep n xs (x ^ 0) (.num 1) := by simpa using one n xs
+
+theorem pow (x a) (b : Bin) (h : Rep n xs x a) :
+    Rep n xs (x ^ b.val) (a.pow b) := by
+  induction b with
+  | one => change Rep n xs (x ^ 1) a; simpa
+  | twice b ih =>
+    change Rep n xs (x ^ (b.val + b.val)) _
+    rw [pow_add]
+    exact ih.mul ih
+  | plus b ih =>
+    change Rep n xs (x ^ (b.val + b.val + 1)) _
+    rw [pow_succ, pow_add]
+    exact (ih.mul ih).mul h
+
+theorem finish (x a y b) (hx : Rep n xs x a) (hy : Rep n xs y b)
+    (pass : ((a.sub b).val (row (a.sub b).cost n) == 0) = true) : x = y := by
+  obtain ⟨p,h,t,c,d⟩ := sub _ _ _ _ _ _ hx hy (a.sub b).cost
+  have unify (k) : p k = 0 → p 0 = 0 := by
+    induction k with
+    | zero => exact id
+    | succ k ih =>
+      intro hz
+      have hd := d k
+      rw [hz, sub_zero] at hd
+      exact ih (Cost.peel (c k) (Nat.lt_succ_self _) hd)
+  apply sub_eq_zero.mp
+  rw [← h, unify n (by rw [t,eq_of_beq pass,Int.cast_zero]), map_zero]
+
+theorem atom (i : ℕ) (hi : Nat.ble (Nat.add i 1) n = true) :
+    Rep n xs (xs i) (.atom i) := by
   have hin : i < n := Nat.le_of_ble_eq_true hi
   intro w
   have unused (j : ℕ) (hj : j ≤ i) : row w j i = 1 := by
@@ -271,7 +226,7 @@ theorem interpret_atom (i : ℕ) (hi : Nat.ble (Nat.add i 1) n = true) :
       exact ih (by omega)
   refine ⟨fun j => if i < j then (row w j i : U) else X i, ?_, ?_, fun j => ?_, fun j => ?_⟩
   · simp
-  · simp [atom, hin]
+  · simp [Form.atom, hin]
   · change Cost _ (row w j i)
     dsimp only
     split
@@ -286,6 +241,8 @@ theorem interpret_atom (i : ℕ) (hi : Nat.ble (Nat.add i 1) n = true) :
       rw [ite_eq_right (by omega), ite_eq_left (by omega), row_succ, ite_eq_left rfl]
     · rw [ite_eq_right (by omega), ite_eq_right (by omega), sub_self]
       exact dvd_zero _
+
+end Rep
 
 -- For building xs.
 def fallback (R : Type*) [CommRing R] (_ : ℕ) : R := 0
