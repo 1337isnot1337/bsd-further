@@ -348,6 +348,11 @@ The first draft of a calculation may use different notation from its review. A l
 - [Uniform small-prime nonvanishing in the ring class tower at 389](notes/dyadic-graph.md)
 - [A uniform minimum for the new point lattices at 389](notes/dyadic-minimum.md)
 - [An entire set of moving primes excluded at every level](notes/dyadic-uniform.md)
+- [A two-direction test at primes congruent to 7 or 9 modulo 16](notes/dyadic-pell.md)
+- [A shorter finite range for the two-direction test](notes/dyadic-short.md)
+- [Extending the short derivative estimate through level twenty](notes/dyadic-bridge.md)
+- [A modular equation for the difference between two neighbors](notes/dyadic-siblings.md)
+- [Excluding the last five primes in two residue classes](notes/dyadic-fricke.md)
 
 ## CM traces over fields of degrees three, five and seven
 

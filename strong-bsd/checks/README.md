@@ -334,6 +334,33 @@ Run from this directory with Python 3.10 or later and a C++17 compiler. Keep ass
 
 The [graph calculation](../notes/dyadic-graph.md) should finish with `remaining {}`. Integers after the helper path restrict the test to selected primes in its table. The helper searches for a cyclic vector with a fixed seed and verifies the recurrence and its degree. The Python script checks all the original Hecke rows, the stopping criterion and the extra reductions at 11, 17 and 19. The final program verifies the numerical bounds in the [height argument](../notes/dyadic-uniform.md) with rational arithmetic. The [specialization and mixing arguments](../notes/dyadic-nonvanishing.md) and the [height lower bounds](../notes/dyadic-minimum.md) also require mathematical inputs beyond these checks.
 
+### Two more residue classes at conductor 389
+
+The [two-direction calculation](../notes/dyadic-pell.md) includes 711 finite order witnesses. The [short derivative bound](../notes/dyadic-short.md) and [two additional levels](../notes/dyadic-bridge.md) use C++17 and signed 128-bit integers. The [modular equation](../notes/dyadic-siblings.md) uses `dyadic-uniform.py`. The [last five primes](../notes/dyadic-fricke.md) require `dyadic-graph.py` and the existing linear algebra helper.
+
+Use Bash, Python 3.10 or later, and a compiler supporting the stated integer type. Keep assertions enabled. The last command can take several minutes.
+
+```bash
+(
+  set -e
+  build=$(mktemp -d)
+  trap 'rm -f "$build"/dyadic-{short,bridge,linear} && rmdir "$build"' EXIT
+  python3 -B dyadic-pell.py
+  for name in short bridge linear
+  do
+    g++ -std=c++17 -O3 -Wall -Wextra -Wpedantic \
+      -fsanitize=undefined -fno-sanitize-recover=all \
+      "dyadic-$name.cc" -o "$build/dyadic-$name"
+  done
+  "$build/dyadic-short"
+  "$build/dyadic-bridge"
+  python3 -B dyadic-siblings.py
+  python3 -B dyadic-fricke.py "$build/dyadic-linear"
+)
+```
+
+The final program should give periods 628, 130, 2,538, 130 and 1,170 at primes 71, 73, 89, 103 and 137 respectively. It also accepts a subset of these primes after the helper path. These checks concern the odd part of the new point index. The relative formula uses additional arithmetic inputs recorded in the notes.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.
