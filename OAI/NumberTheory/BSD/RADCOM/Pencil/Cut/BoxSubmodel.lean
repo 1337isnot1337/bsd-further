@@ -153,16 +153,6 @@ lemma Joint.productCut (j : H.Joint F G)
     (p.productCut_sub r.product hf.toDomain hg.toDomain
       (j.overHull_lex hf.toDomain hg.toDomain hh) r.lex hx.toStable hy.toStable).toLexBoxCut
 
-lemma Product.productCut_flat (p : H.Product F G)
-    (hh : H.Lex) (hf : F.Lex) (hg : G.Lex) (lf : F.Linear) (lg : G.Linear)
-    (hx : F.FlatCut X) (hy : G.FlatCut Y) :
-    H.FlatBoxCut F.dom G.dom (H.productCut F G X Y) (fun u v => X u * Y v) := by
-  have r : (F.sub X).Ready (G.sub Y) :=
-    .of_biexact p.disjoint (hx.sub hf).toLex (hy.sub hg).toLex
-      (lf.sub hx.toStable) (lg.sub hy.toStable)
-  exact (p.productCut_sub r.product hf.toDomain hg.toDomain hh r.lex hx.toStable hy.toStable).flat
-    hh (r.ex (hx.sub hf) (hy.sub hg))
-
 end
 
 /-! ## Cylinders
@@ -222,14 +212,5 @@ lemma Product.cylR_flat (p : H.Product F G)
     .of_flat_right p.disjoint (hx.sub hf).toLex hg (lf.sub hx.toStable) lg fl
   exact (p.cylR_sub r.product hf.toDomain hg.toDomain hh r.lex fl hx.toStable).flat
     hh (r.ex (hx.sub hf) hg)
-
-lemma Product.cylL_flat (p : H.Product F G)
-    (hh : H.Lex) (hf : F.Ex) (hg : G.Lex) (lf : F.Linear) (lg : G.Linear)
-    (fl : F.All Ob.Flat) (hy : G.FlatCut Y) :
-    H.FlatBoxCut F.dom G.dom (H.cylL F G Y) (fun u v => (F.obj u).full * Y v) := by
-  have r : F.Ready (G.sub Y) :=
-    .of_flat_left p.disjoint hf (hy.sub hg).toLex lf (lg.sub hy.toStable) fl
-  exact (p.cylL_sub r.product hf.toDomain hg.toDomain hh r.lex fl hy.toStable).flat
-    hh (r.ex hf (hy.sub hg))
 
 end OAI.NumberTheory.BSD.RADCOM.Pen

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.PinProducts
@@ -164,24 +165,6 @@ lemma trayWindows_surj :
     rw [e₁.verts, h₁, window_map]
     rfl
 
-lemma trayBetween_surj :
-    s.trayBetween A l r l' r' =
-      s.trayBetween A₁ (l ∘ e₁.ind) (r ∘ e₁.ind) (l' ∘ e₁.ind) (r' ∘ e₁.ind) := by
-  unfold trayBetween
-  refine Finset.ten_univ_pull e₁.ind h (s.commuteTrayExit A l r l' r') ?_
-  · intro k
-    rw [e₁.verts, h₁, between_map]
-    rfl
-
-lemma trayWindowsRetag_surj :
-    s.trayWindowsRetag A d l r =
-      s.trayWindowsRetag A₁ (e₁.ind.trans d) (l ∘ e₁.ind) (r ∘ e₁.ind) := by
-  unfold trayWindowsRetag
-  refine Finset.ten_univ_pull e₁.ind h (s.commuteTrayRetag A d l r) ?_
-  · intro k
-    rw [h₁, e₁.indPlug]
-    rfl
-
 lemma tray_surj :
     s.tray A =
       s.tray A₁ := by
@@ -229,32 +212,6 @@ lemma trayWindows_split :
     rfl
   · intro k
     rw [e₂.verts, h₂, window_map]
-    rfl
-
-lemma trayBetween_split :
-    s.trayBetween A l r l' r' =
-      s.trayBetween A₁ (l ∘ e₁.ind) (r ∘ e₁.ind) (l' ∘ e₁.ind) (r' ∘ e₁.ind) *
-      s.trayBetween A₂ (l ∘ e₂.ind) (r ∘ e₂.ind) (l' ∘ e₂.ind) (r' ∘ e₂.ind) := by
-  unfold trayBetween
-  refine Finset.ten_univ_split e₁.ind e₂.ind h.disj h.cover (s.commuteTrayExit A l r l' r') ?_ ?_
-  · intro k
-    rw [e₁.verts, h₁, between_map]
-    rfl
-  · intro k
-    rw [e₂.verts, h₂, between_map]
-    rfl
-
-lemma trayWindowsRetag_split :
-    s.trayWindowsRetag A d l r =
-      s.trayWindowsRetag A₁ (e₁.ind.trans d) (l ∘ e₁.ind) (r ∘ e₁.ind) *
-      s.trayWindowsRetag A₂ (e₂.ind.trans d) (l ∘ e₂.ind) (r ∘ e₂.ind) := by
-  unfold trayWindowsRetag
-  refine Finset.ten_univ_split e₁.ind e₂.ind h.disj h.cover (s.commuteTrayRetag A d l r) ?_ ?_
-  · intro k
-    rw [h₁, e₁.indPlug]
-    rfl
-  · intro k
-    rw [h₂, e₂.indPlug]
     rfl
 
 lemma tray_split :

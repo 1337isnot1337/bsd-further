@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Ren.Basic
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Det
@@ -62,18 +63,6 @@ theorem detP_ren (A : HMat ι) (hf : Function.Bijective f) :
 theorem inv_ren (A : HMat ι) (hf : Function.Bijective f) :
     (A.ren f)⁻¹ = A⁻¹.ren f :=
   ext (QMat.inv_ren A.mat hf)
-
-theorem det_select_of_bijective (A : HMat κ) (hf : Function.Bijective f) :
-    (A.select f).det = A.det := by
-  let e := Equiv.ofBijective f hf
-  change (A.select e).det = _
-  rw [← ren_equiv_symm, det_ren _ e.symm.bijective]
-
-theorem detP_select_of_bijective (A : HMat κ) (hf : Function.Bijective f) :
-    (A.select f).detP = A.detP := by
-  let e := Equiv.ofBijective f hf
-  change (A.select e).detP = _
-  rw [← ren_equiv_symm, detP_ren _ e.symm.bijective]
 
 end HMat
 end Finite

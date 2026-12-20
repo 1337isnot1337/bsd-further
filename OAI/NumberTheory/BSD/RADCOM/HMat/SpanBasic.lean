@@ -83,14 +83,6 @@ lemma smul_span_le (ha : A.PosDefOn s) (ha' : A.On s) (hv : v.Cols s) :
     exact ha.nonneg ha'
   rw [← sub_nonneg, ha.nonneg_sub_iff ha' hv h]
 
-lemma span_le_span (ha : A.PosDefOn s) (h : A ≤ B) (v : QRow ι) :
-    A.span s v ≤ B.span s v := by
-  rw [span, span]
-  by_cases hv : QMat.pick s * v.adj = 0
-  · simp [hv]
-  rw [inv_le_inv₀ (ha.restr.inv hv) ((ha.of_le h).restr.inv hv)]
-  exact quad_le (ha.restr.inv_anti (restr_mono s h)) _
-
 lemma span_sub (ha : A.PosDefOn s) (hv : v.Cols s) (hne : v ≠ 0) (hr : r < A.span s v) :
     (A - r • v.sq).span s v = A.span s v - r := by
   have hb := (ha.posDefOn_sub_iff hv hne).2 hr
@@ -108,10 +100,6 @@ lemma span_smul (A : HMat ι) (s : Finset ι) (r : ℝ) (v : QRow ι) :
 lemma span_rat_smul (A : HMat ι) (s : Finset ι) (r : ℚ) (v : QRow ι) :
     A.span s (r • v) = A.span s v / (r : ℝ) ^ 2 := by
   rw [← Rat.cast_smul_eq_qsmul ℝ, span_smul]
-
-lemma span_nsmul (A : HMat ι) (s : Finset ι) (n : ℕ) (v : QRow ι) :
-    A.span s (n • v) = A.span s v / (n : ℝ) ^ 2 := by
-  rw [← Nat.cast_smul_eq_nsmul ℝ, span_smul]
 
 @[simp] lemma span_neg (A : HMat ι) (s : Finset ι) (v : QRow ι) :
     A.span s (-v) = A.span s v := by

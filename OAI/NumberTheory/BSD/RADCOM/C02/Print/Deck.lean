@@ -171,20 +171,6 @@ omit [F.Ink] in
 theorem pad_def (L : Layout τ) (x : F.X A) :
     F.pad L x = F.prod x (F.X (D.alphabet I L)).o := rfl
 
-theorem deck_stkY (P : Slots) (x : P → Slip K (D.rows A L)) (hx : ∀ j, Near S.u (x j)) :
-    F.deck (D.rows (copies P A) L) (fun i => stackGenY P (fun j => x j i)) =
-      F.stkY P (fun j => F.deck _ (x j)) := by
-  rw [stkY, ← Ink.deck_stack P x hx]
-  exact Ink.deck_perm (F := F) (shuffle D P A L) (.stack hx)
-
-theorem deck_mixY (P : Slots) (g : P.GLQ) {x : Slip K (D.rows (copies P A) L)}
-    (hx : Near S.u x) :
-    F.deck (D.rows (copies P A) L) (fun i => mixGenY P g (x i)) =
-      F.mixY P g (F.deck _ x) := by
-  have h := hx.rows (fun i => ((shuffle D P A L).symm i).symm)
-  rw [mixY, ← Ink.deck_perm _ hx, ← Ink.deck_mix P g h]
-  exact Ink.deck_perm (F := F) (shuffle D P A L) (.mix g h)
-
 theorem pad_o (L : Layout τ) : F.pad L (F.X A).o = (F.Y A L).o :=
   F.prod_o
 

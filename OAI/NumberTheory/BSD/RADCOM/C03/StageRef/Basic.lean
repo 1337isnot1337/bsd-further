@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.StageRef
 public import OAI.NumberTheory.HeckeWeil.G.Fee
@@ -160,15 +161,6 @@ theorem prize_shift (hz : S.Valid z) (x : S.X A) (t : ℝ) :
 theorem prize_anchor (hz : S.Valid z) (t : ℝ) :
     S.prize z (anchor t) = t * S.vol z := by
   rw [anchor, S.prize_shift hz, prize_at_zero, zero_add]
-
-theorem prize_dil (hz : S.Valid z) (x : S.X A) {t : ℝ} (ht : 0 ≤ t) :
-    S.prize z (dil t x) = t * S.prize z x := by
-  classical
-  obtain ⟨s, hs⟩ := hz.prize.exists
-  rw [hs, hs, mul_sum]
-  apply sum_congr rfl
-  intro v _
-  rw [(S.solar v).charge_dil ht, mul_left_comm]
 
 theorem prize_shift_ref (hz : S.Valid z) {t : P → ℝ} (ht : Set.Finite {v | t v ≠ 0})
     (x : S.X A) :

@@ -116,11 +116,6 @@ theorem moved_row {g : Prop} (hv : v.Integral g (fun _ => a) c) (hi : v () i = 1
     Moved (dir E A a c i) u :=
   .of_associated hu (.pow (.zAt_id (E.row_additive ..) (dir_row_one hv hi) _) _)
 
-theorem held_row (hi : v () i = 0)
-    (hu : Associated u ((E.row I a c v).comap ((a.curve E).zAt P)^r)) :
-    Held (dir E A b c i) u :=
-  .of_associated hu (.pow (.comap (E.row_additive ..) (dir_row_zero hi) (zAt_mem ..)) _)
-
 end Coordinate
 
 /-! ## Two-wall thickening in geometric coordinates -/

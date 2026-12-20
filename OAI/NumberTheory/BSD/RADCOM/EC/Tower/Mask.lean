@@ -47,14 +47,6 @@ theorem colored_const_left_iff_colsOn (d : κ → C) (a : C) :
   rw [colsOn_eq_self]
   exact ⟨fun h _ _ p => (h.color p).symm, fun h => ⟨fun _ _ p => Eq.symm (h p), fun _ _ => trivial⟩⟩
 
-theorem colored_rowsOn (c : ι → C) (a : C) :
-    (A.rowsOn (c ⁻¹' {a})).Colored c (fun _ => a) :=
-  (colored_const_right_iff_rowsOn ..).mpr (rowsOn_idem ..)
-
-theorem colored_colsOn (d : κ → C) (a : C) :
-    (A.colsOn (d ⁻¹' {a})).Colored (fun _ => a) d :=
-  (colored_const_left_iff_colsOn ..).mpr (colsOn_idem ..)
-
 end
 
 variable {K : C → S} {c : ι → C} {d : κ → C} {e : γ → C} {A : QMat ι κ}
@@ -101,10 +93,6 @@ theorem Graded.colsOn_mul_eq {B : QMat κ γ} (h : B.Graded K d e)
     (A * B).colsOn (e ⁻¹' s) = A.colsOn (d ⁻¹' s) * B := by
   rw [colsOn_mul, ← h.rowsOn_eq_colsOn, mul_rowsOn]
 
-theorem Graded.rowsOn_mul_eq_both (h : A.Graded K c d) (B : QMat κ γ) (s : Set C) :
-    (A * B).rowsOn (c ⁻¹' s) = A.rowsOn (c ⁻¹' s) * B.rowsOn (d ⁻¹' s) := by
-  rw [← rowsOn_mul, ← h.rowsOn_mul_eq, rowsOn_idem]
-
 theorem Graded.colsOn_mul_eq_both {B : QMat κ γ} (h : B.Graded K d e)
     (A : QMat ι κ) (s : Set C) :
     (A * B).colsOn (e ⁻¹' s) = A.colsOn (d ⁻¹' s) * B.colsOn (e ⁻¹' s) := by
@@ -147,13 +135,6 @@ theorem add_onSet_bool {K : Bool → S} {c : ι → Bool} (h : A.Graded K c) :
     A.onSet (c ⁻¹' {false}) + A.onSet (c ⁻¹' {true}) = A := by
   simpa only [Fintype.sum_bool, add_comm] using h.sum_onSet
 
-theorem nonneg_iff_onSet [Finite C] (h : A.Graded K c) :
-    0 ≤ A ↔ ∀ a, 0 ≤ A.onSet (c ⁻¹' {a}) := by
-  refine ⟨fun h0 _ => onSet_nonneg _ h0, fun h0 => ?_⟩
-  let := Fintype.ofFinite C
-  rw [← h.sum_onSet]
-  exact Finset.sum_nonneg fun a _ => h0 a
-
 theorem onSet_add_onSet_compl (h : A.Graded K c) (s : Set C) :
     A.onSet (c ⁻¹' s) + A.onSet (c ⁻¹' sᶜ) = A := by
   apply ext
@@ -170,25 +151,6 @@ theorem quad_eq_sum [Fintype C] (h : A.Graded K c) (x : QCol ι) :
   conv_lhs => rw [← h.sum_onSet]
   simp only [← quad_onSet]
   simp only [quad, mat_sum, QMat.mul_sum, QMat.sum_mul, QMat.tr_sum]
-
-theorem posDefOn_iff_filter [Finite C] [DecidableEq C] (h : A.Graded K c) (u : Finset ι) :
-    A.PosDefOn u ↔ ∀ a, A.PosDefOn (u.filter (fun i => c i = a)) := by
-  refine ⟨fun hpos a x hx => hpos (hx.mono (Finset.filter_subset ..)), fun hpos x hx hne => ?_⟩
-  have hs (a : C) : (x.rowsOn (c ⁻¹' {a})).Rows (u.filter (fun i => c i = a)) := by
-    intro i j p
-    obtain ⟨hi, p⟩ := (QMat.rowsOn_ne_zero_iff ..).mp p
-    exact Finset.mem_filter.mpr ⟨hx p, hi⟩
-  let := Fintype.ofFinite C
-  rw [h.quad_eq_sum]
-  apply Finset.sum_pos'
-  · intro a _
-    by_cases hz : x.rowsOn (c ⁻¹' {a}) = 0
-    · simp [hz]
-    · exact (hpos a (hs a) hz).le
-  · obtain ⟨a, ha⟩ : ∃ a, x.rowsOn (c ⁻¹' {a}) ≠ 0 := by
-      by_contra! hz
-      exact hne (by rw [← x.sum_rowsOn c]; simp [hz])
-    exact ⟨a, Finset.mem_univ _, hpos _ (hs _) ha⟩
 
 end Graded
 

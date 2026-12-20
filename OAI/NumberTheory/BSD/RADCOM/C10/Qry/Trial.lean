@@ -50,11 +50,6 @@ variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ} (r : Room W G a) {I ι : Type
 section
 variable (d : Desk) (i : NW) (p : d.I → Pulse) (y : W.N.Ob) (v : W.G.Cut)
 
-lemma testD_reg :
-    (r.testD d i p y).Reg v ↔
-      W.Reg (d.board (r.kit i) * y).widen v ∧ v ≤ r.domain d i p y :=
-  Iff.rfl
-
 lemma testD_deg :
     (r.testD d i p y).deg v =
       W.deg (d.board (r.kit i) * y).widen v + r.shift d i p * len v :=

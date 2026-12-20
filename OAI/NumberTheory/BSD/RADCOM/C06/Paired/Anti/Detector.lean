@@ -88,9 +88,6 @@ lemma hfam [HJetAPI] :
     IsFanFam ⊥ (L.axisH L.target).full (zAxes p) L.target.diagonal L.hPacket :=
   W.fam_hdyAt _ H.good H.pos.le H.target_dp (Finset.Subset.refl _) (fun _ => H.seat.color_mem)
 
-lemma hRect_le [HJetAPI] (r) : L.hRect r ≤ (L.axisH L.target).full :=
-  sup_le ((H.hfam.fan L.xa).le_hi ..) ((H.hfam.fan L.ya).le_hi ..)
-
 lemma hgaze [HJetAPI] : L.hGaze.Valid (L.axisH L.target) 100 := by
   have c := H.hfam.compat L.xa L.ya L.ane
   rw [H.target_diag L.seat.pin.pair_sw.left, H.target_diag L.seat.pin.pair_sw.right] at c

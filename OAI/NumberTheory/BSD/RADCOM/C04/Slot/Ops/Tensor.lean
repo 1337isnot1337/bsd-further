@@ -91,10 +91,6 @@ theorem ρ_right (F : W.C.RF) (Z : W.C.Ob) :
     (F.right Z).ρ = F.ρ * W.r Z :=
   W.r_mul ..
 
-theorem BaseRF.defect_right (h : F.BaseRF P) (b : W.Neutral Z) (B : Box) (w : ℝ) :
-    (F.right Z).defect B w = F.defect B w * W.r Z :=
-  (preserves_right b).defect h B w
-
 theorem IsTape.left (h : X.IsTape P) (b : W.Neutral Z) : (X.left Z).IsTape P :=
   (preserves_left b).isTape h
 
@@ -130,9 +126,5 @@ omit [W.Here] in
 theorem ρ_left (F : W.C.RF) (Z : W.C.Ob) :
     (F.left Z).ρ = W.r Z * F.ρ :=
   W.r_mul ..
-
-theorem BaseRF.defect_left (h : F.BaseRF P) (b : W.Neutral Z) (B : Box) (w : ℝ) :
-    (F.left Z).defect B w = F.defect B w * W.r Z :=
-  (preserves_left b).defect h B w
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Table

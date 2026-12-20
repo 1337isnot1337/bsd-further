@@ -138,12 +138,6 @@ lemma chord_heat (ht : 0 ≤ t) (r : I) :
     chord x (heat x t) r = heat x (r * t) := by
   simpa using (heat_ray x).chord le_rfl ht r
 
-lemma heat_approx (ht : 0 ≤ t) (r : I) :
-    dist (heat x (r * t)) (chord x (reading G A B t) r) ≤ r * size x := by
-  rw [← chord_heat x ht]
-  exact (dist_chord_tip ..).trans
-    (mul_le_mul_of_nonneg_left (dist_heat_reading x ht) r.property.1)
-
 lemma heat_shift (a t : ℝ) : heat (shift x a) t = shift (heat x t) a := by
   rw [heat_eq_flow, heat_eq_flow, flow_shift]
 

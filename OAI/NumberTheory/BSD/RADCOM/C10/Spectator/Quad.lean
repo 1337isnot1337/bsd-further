@@ -225,10 +225,6 @@ lemma mesh_quad (Ω : Samples) (δ : Ω → ℝ) (k : ℕ) :
     (Ω.quad δ k).Mesh (1 / (k + 1)) :=
   (Quad.exists_quad Ω δ k).choose_spec.1
 
-lemma quad_lt (Ω : Samples) (δ : Ω → ℝ) (k : ℕ) (h : ∀ ω, 0 < δ ω) (i) :
-    (Ω.quad δ k).wt i < δ ((Ω.quad δ k).pt i) :=
-  (Quad.exists_quad Ω δ k).choose_spec.2 h i
-
 variable {ι Z : Type*} [TopologicalSpace Z] {C : Type} [Fintype C]
 
 lemma tendsto_quad (Ω : Samples) (δ : Ω → ℝ)

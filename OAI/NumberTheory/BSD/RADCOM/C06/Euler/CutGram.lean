@@ -134,17 +134,9 @@ lemma gram_tr_sub (x : F.FlatCut X) (hw : w ∈ F.dom) :
   exact Finset.sum_congr rfl fun i hi => congrArg₂ (· - ·)
     (Ob.rk_sub (x.le (forward f hw hi))) (Ob.rk_sub (x.le hw))
 
-lemma gram_sub_bot (hw : w ∈ F.dom) : (F.sub ⊥).gram z Ob.rk w = 0 :=
-  h.gram_of_rank_zero (f.fine_sub f.toSeparated.flatCut_bot) hw fun _ _ =>
-    (Ob.rk_sub bot_le).trans Cut.len_bot
-
 lemma gram_quot_full (hw : w ∈ F.dom) : (F.quot F.full).gram z Ob.rk w = 0 :=
   h.gram_of_rank_zero (f.fine_quot f.flatCut_full) hw fun _ _ =>
     (Ob.rk_quot le_rfl).trans (sub_self _)
-
-lemma gram_sub_full (hw : w ∈ F.dom) :
-    (F.sub F.full).gram z Ob.rk w = F.gram z Ob.rk w := by
-  rw [eq_comm, ← sub_eq_zero, ← h.gram_quot f f.flatCut_full, h.gram_quot_full f hw]
 
 variable {α : Type*} {l : Filter α} {U : α → HMat ℕ → C.Cut}
     (u : ∀ i, F.FlatCut (U i)) (x : F.FlatCut X)

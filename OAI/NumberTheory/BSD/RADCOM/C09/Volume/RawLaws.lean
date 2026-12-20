@@ -103,11 +103,6 @@ lemma continuous_iris (h : E.Lsc) (g : ∀ i, S.regular (q i)) (t : ℝ) :
   (S.continuous_raw (h.aug fun i => (Basic.regular_lsc (g i)).rev)).comp
     (continuous_pi fun | .inl i => continuous_apply i | .inr _ => continuous_const)
 
-lemma mono_iris (h : E.Lsc) (g : ∀ i, S.regular (q i)) (t : ℝ) :
-    Monotone (fun w => S.iris E q w t) :=
-  fun _ _ le => S.raw_mono (h.aug fun i => (Basic.regular_lsc (g i)).rev)
-    (fun | .inl i => le i | .inr _ => le_rfl)
-
 end Sky
 
 /-! ## Passing internal estimates to effective widths -/

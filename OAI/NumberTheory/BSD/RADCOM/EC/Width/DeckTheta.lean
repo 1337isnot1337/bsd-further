@@ -52,10 +52,6 @@ variable (E : Curve) [E.Smooth A]
     E.thetaDeck 0 t s = (translate t).comap s := by
   simp [thetaDeck]
 
-theorem thetaDeck_injective (d : ℕ) (t : pt A ⟶ E.X A) :
-    Function.Injective (E.thetaDeck d t) :=
-  Line.shift_injective ..
-
 variable [CubeLaw]
 
 theorem ready_theta_deg (n m : ℕ) :
@@ -97,26 +93,6 @@ theorem thetaDeck_mul (hn : 0 < n) (ht : n • t = 0) (hd : n^2 ∣ d) (hd' : n^
   rw [← mul_add, E.thetaDeck_eq hn ht, E.thetaDeck_eq hn ht, E.thetaDeck_eq hn ht,
       mul_add, add_smul, add_smul, Line.pull_add]
   exact (E.ready_theta_deg ..).shift_mul (E.ready_theta_deg ..) ..
-
-theorem thetaDeck_pow (hn : 0 < n) (ht : n • t = 0) (hd : n^2 ∣ d)
-    (s : (E.X A).Fn) (k : ℕ) :
-    E.thetaDeck (k*d) t (s^k) = E.thetaDeck d t s ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Nat.succ_mul, pow_succ, E.thetaDeck_mul hn ht (dvd_mul_of_dvd_right hd _) hd,
-      ih, pow_succ]
-
-theorem extend_thetaDeck [E.Smooth B] (hn : 0 < n) (ht : n • t = 0) (hd : n^2 ∣ d)
-    (φ : A →+* B) (s : (E.X A).Fn) :
-    (E.X A).extend φ (E.thetaDeck d t s) =
-      E.thetaDeck d (t.base φ) ((E.X A).extend φ s) := by
-  obtain ⟨m,rfl⟩ := hd
-  have hb : n • t.base φ = 0 := by rw [← Hom.base_nsmul, ht, Hom.base_zero]
-  rw [E.thetaDeck_eq hn ht, E.thetaDeck_eq hn hb,
-      (E.ready_theta_deg ..).extend_shift, Line.base_nsmul, Line.base_pull,
-      Hom.base_nsmul, Line.base_nsmul]
-  rfl
 
 end Curve
 end OAI.NumberTheory.BSD.RADCOM

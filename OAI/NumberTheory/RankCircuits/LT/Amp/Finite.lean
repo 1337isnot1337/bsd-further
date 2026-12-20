@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Split
@@ -83,8 +84,6 @@ def zoneBatch (e : Set.range f = s) : b.zone s ≃ₜ* (∀ a, X (f a)) := by
     continuous_toFun := by fun_prop
     continuous_invFun := by fun_prop }
 
-lemma zoneBatch_apply (e : Set.range f = s) (g) : b.zoneBatch hf e g = b.read f g := rfl
-
 lemma surjective_read : Function.Surjective (b.read f) := by
   intro x
   obtain ⟨g,h⟩ := (b.zoneBatch hf rfl).surjective x
@@ -126,23 +125,8 @@ def zoneView (h : s.Finite) : b.zone s ≃ₜ* (∀ i : s, X i) :=
   letI : Finite s := h
   b.zoneBatch Subtype.val_injective Subtype.range_val
 
-lemma zoneView_apply (h : s.Finite) (g) : b.zoneView h g = b.view s g := rfl
-
 lemma continuous_view (s) : Continuous (b.view s) := b.continuous_read _
 
-lemma surjective_view (h : s.Finite) : Function.Surjective (b.view s) :=
-  letI : Finite s := h
-  b.surjective_read Subtype.val_injective
-
 variable [ContinuousMul G]
-
-lemma openMap_view (h : s.Finite) : IsOpenMap (b.view s) :=
-  letI : Finite s := h
-  b.openMap_read Subtype.val_injective
-
-lemma proper_view (h : s.Finite) :
-    IsProperMap (fun g : b.window s => b.view s g) :=
-  letI : Finite s := h
-  b.proper_read Subtype.val_injective Subtype.range_val
 
 end OAI.NumberTheory.RankCircuits.LT.Bank

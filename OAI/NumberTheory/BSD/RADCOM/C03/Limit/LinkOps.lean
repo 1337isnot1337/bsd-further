@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.TLink
 
@@ -83,22 +84,6 @@ theorem mulRight_mul : x.mulRight (a * b) = (x.mulRight a).mulRight b := by
 theorem mulRight_mulLeft :
     (x.mulLeft a).mulRight b = (x.mulRight b).mulLeft a := by
   apply ext <;> simp [mul_assoc]
-
-theorem mulLeft_mul_assoc : x.mulLeft a * y = (x * y).mulLeft a := by
-  apply ext
-  · exact mul_assoc ..
-  · exact mul_assoc ..
-  · exact mul_assoc ..
-  · exact funext (fun _ => mul_assoc ..)
-  · exact mul_assoc ..
-
-theorem mul_mulRight_assoc : (x * y).mulRight a = x * y.mulRight a := by
-  apply ext
-  · exact mul_assoc ..
-  · exact mul_assoc ..
-  · exact mul_assoc ..
-  · exact funext (fun _ => mul_assoc ..)
-  · exact mul_assoc ..
 
 theorem mulRight_mul_assoc : x.mulRight a * y = x * y.mulLeft a := by
   apply ext

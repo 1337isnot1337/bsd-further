@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Defs
@@ -137,10 +138,6 @@ end
 section
 
 variable {R : ι → LR A} (x : ∀ i, Y (R i))
-
-lemma grid_post (g : Y ⟶ X) :
-    (grid x).post g = grid (fun i => g (x i)) :=
-  congrArg (FiberPt.mk _) (Hom.ext _ _ fun {S} _ => g.natural (.up R S) x)
 
 lemma grid_map {S} (f : Grid R S) :
     (grid x).map f.toRingHom = of (Y.map f x) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -107,17 +108,6 @@ include d
 theorem hot_hom (hu : Cooled p u) :
     (T.hot s p m u).hom = z.main.brY s p m m (T.branch u) :=
   z.main.pilotY_hom d.slot d.prime d.mode (hu.ready T d.test ..)
-
-theorem hot_uniform_hom {w : Vibe z} (hw : Cooled p (uniform w)) :
-    (T.hot s p m (uniform w)).hom = z.main.verY s p m m (T.vertical w) := by
-  rw [hot_hom _ d hw,branch_uniform]
-
-theorem hot_one : T.hot s p m 1 = 1 := by
-  apply hom_injective
-  rw [hot_hom _ d (safe_one.cooled d.test),branch_one]
-  unfold Plates.brY
-  rw [local_one,z.main.fly_one d.slot d.prime d.mode.valid]
-  rfl
 
 theorem hot_mul (hu : Cooled p u) (hv : Cooled p v) :
     T.hot s p m (u*v) = T.hot s p m u * T.hot s p m v := by

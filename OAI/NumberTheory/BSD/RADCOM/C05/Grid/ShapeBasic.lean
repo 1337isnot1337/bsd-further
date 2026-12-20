@@ -275,9 +275,6 @@ theorem valid_zero_iff : (0 : Shape k).Valid rw A ↔ A = 0 := by
 theorem allows_zero_iff : (0 : Shape k).Allows A ↔ A = 0 := by
   rw [← k.coord_empty, Kinds.allows_coord, Kinds.allows_empty]
 
-theorem not_ray_zero : ¬ (0 : Shape k).Ray v :=
-  fun h => h.ne (QMat.rowLE_zero.mp h.rowLE)
-
 theorem face_zero_iff {F : Face} : (0 : Shape k).IsFace F ↔ F = ∅ := by
   constructor
   · intro h
@@ -291,9 +288,6 @@ variable (s)
 
 theorem countable_valid : {A | s.Valid false A}.Countable :=
   (HMat.countable_entriesIn qRat).mono fun _ h => h.entries
-
-theorem countable_allows : {A | s.Allows A}.Countable :=
-  s.countable_valid.mono fun _ h => h.valid false
 
 theorem countable_ray : {v | s.Ray v}.Countable :=
   (QMat.countable_entriesIn qRat).mono fun _ h => h.entries

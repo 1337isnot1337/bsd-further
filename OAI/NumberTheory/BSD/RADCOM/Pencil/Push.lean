@@ -55,8 +55,6 @@ theorem all_dom [L.Total] : F.All L.Dom :=
 
 theorem push_over (R) : (F.push L).over R = (F.over R).push L := rfl
 
-theorem push_slice (S b) : (F.push L).slice S b = (F.slice S b).push L := rfl
-
 theorem push_shift (b) : (F.push L).shift b = (F.shift b).push L := rfl
 
 theorem push_pull (S P b) : (F.push L).pull S P b = (F.pull S P b).push L := rfl

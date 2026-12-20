@@ -214,14 +214,6 @@ theorem ship_d : (t.ship x).d (t.ship z) ≤ x.d z := by
   rw [← (t.ticket x).d (t.ticket z)]
   exact t.envelope.d ..
 
-theorem ship_owe (a) : (t.ship x).owe (t.ship z) a ≤ x.owe z a := by
-  rw [← (t.ticket x).owe (t.ticket z)]
-  exact t.envelope.owe ..
-
-theorem ship_tail (a) : (t.ship x).tail (t.ship z) a ≤ x.tail z a := by
-  rw [← (t.ticket x).tail (t.ticket z)]
-  exact t.envelope.tail ..
-
 theorem ship_d₁ : (t.ship x).d₁ (t.ship z) ≤ x.d₁ z := by
   rw [← (t.ticket x).d₁ (t.ticket z)]
   exact t.envelope.d₁ ..

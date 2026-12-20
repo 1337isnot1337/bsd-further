@@ -74,9 +74,6 @@ theorem weaver_sup (U V : (z.X s).Sub) :
 theorem cut_weave (X : (z.X s).Flag) (t : ℝˢ) :
     (z.weave s X).cut t = z.weaver s (X.cut t) := rfl
 
-theorem monotone_weave : Monotone (z.weave s) :=
-  (z.weaver s).map_mono
-
 theorem weave_zero : z.weave s 0 = 0 := (z.weaver s).map_zero
 
 theorem weave_const (a : ℝˢ) (m : z.G.Mod a) :

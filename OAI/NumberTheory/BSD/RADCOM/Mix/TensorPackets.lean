@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Marker
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Many
@@ -116,22 +117,6 @@ section
 variable {M : Mix T W a} [W.Zonal] [M.Laws]
 variable [DecidableEq ι]
 
-lemma PacketLaws.hpacket_rays (ha : M.PacketLaws) (hp : Spread p)
-    (c : ι → ℚ) (hw : 0 < w) (i : ι) (P r) :
-    M.hpacket (frames p) (rays p c w) (p i).z P r =
-      Finset.univ.ten (fun j =>
-        let t := w • (p j).ray (c j)
-        if i = j then M.hpacket (p j).fr t (p j).z P r
-        else (W.η.ob (M.obj (p j).fr t)).full) := by
-  rw [hpacket, frames, rays, ha.packet_sum (fun j _ => ((p j).ok_ray _ hw).ok)
-    (fun _ _ _ _ h => hp h) (Finset.mem_univ i) (p i).row]
-  apply Finset.ten_congr'
-  intro j _
-  dsimp
-  by_cases h : i = j
-  · rw [h]
-  · simp [h]
-
 lemma PacketLaws.bpacket_rays [BackAPI] (ha : M.PacketLaws) (hp : Spread p)
     (c : ι → ℚ) (hw : 0 < w) (i : ι) (P r) :
     M.bpacket (frames p) (rays p c w) (p i).z P r =
@@ -214,21 +199,6 @@ lemma bpacket_pure (t : Post a) (hw : 0 < w) (P r) :
   exact M.bpacket_axis t.color_z hw _ _
 
 variable [DecidableEq ι]
-
-lemma hpacket_marks (hp : Spread p) (hw : 0 < w) (i : ι) (P r) :
-    M.hpacket (marks p) (w • HMat.diagId (frames p).mark) (p i).z P r =
-      Finset.univ.ten (fun j =>
-        if i = j then W.jet T.E (p j).z w P r
-        else (W.η.ob (W.unary (p j).z w)).full) := by
-  rw [← hp.sq_sum, Finset.smul_sum, marks_eq_sup, hpacket,
-    M.packets.packet_sum (fun j _ => (p j).ok_pure hw) hp.pure_apart
-      (Finset.mem_univ i) (p i).row_pure]
-  apply Finset.ten_congr'
-  intro j _
-  split
-  · subst j
-    exact M.hpacket_pure (p i) hw _ _
-  · rw [M.obj_pure _ hw]
 
 lemma bpacket_marks [BackAPI] (hp : Spread p) (hw : 0 < w) (i : ι) (P r) :
     M.bpacket (marks p) (w • HMat.diagId (frames p).mark) (p i).z P r =

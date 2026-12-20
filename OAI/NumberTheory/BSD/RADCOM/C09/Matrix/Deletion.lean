@@ -148,20 +148,6 @@ theorem center_le_without (B : Edges ι Packet) (D : HMat ι) (i : ι) :
   rw [← S.without_add B D' i s, he, S.center_eq_zero _ hw, sub_zero] at h
   exact h
 
-theorem center_aug_le (B : Edges ι Packet) (p : ι → Packet)
-    (D : HMat ι) (x : QCol ι) (t : ℝ) :
-    S.center (B.aug p) (D.aug x (t/a)) ≤ max t 0 * S.center B D := by
-  have h := S.center_le_without (B.aug p) (D.aug x (t/a)) (.inr ())
-  rwa [widths_aug (Basic.pos' S), vaug_inr, S.without_aug_inr] at h
-
-theorem center_aug_secant (B : Edges ι Packet) (p : ι → Packet)
-    (D : HMat ι) (x : QCol ι) {t u : ℝ} (h : t ≤ u) :
-    S.center (B.aug p) (D.aug x (u/a)) - S.center (B.aug p) (D.aug x (t/a)) ∈
-      Set.Icc 0 ((u-t) * S.center B D) := by
-  rw [← S.without_aug_inr B p D x (t/a)]
-  simpa only [without, aug_add_wdiag_inr, ← add_div, add_sub_cancel] using
-    S.center_secant (B.aug p) (D.aug x (t/a)) (.inr ()) (sub_nonneg.mpr h)
-
 theorem center_le_select_finset (B : Edges ι Packet) (D : HMat ι)
     [Finite κ] {f : κ → ι} (hf : Function.Injective f)
     (s : Finset ι) (hs : ∀ i, i ∈ s ↔ i ∉ Set.range f) :

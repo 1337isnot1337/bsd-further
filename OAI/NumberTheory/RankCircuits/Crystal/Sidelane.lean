@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Crystal.Ascent
@@ -120,14 +121,6 @@ include l
 lemma remote_fChase (e : duetRow a 0 ≠ r) :
     z.Remote (z.fChase s a) r :=
   (z.sticker_fChase l _).remote fun _ _ => chase_parallel e _
-
-lemma remote_lunge (e : duetRow a 0 ≠ r) (k) :
-    z.Remote (z.lunge s a k) r :=
-  (z.sticker_lunge l ..).remote fun _ _ => incline_parallel e _
-
-lemma remote_poolSlam (e : duetRow a 0 ≠ r) (k) :
-    z.Remote (z.poolSlam s a k) r :=
-  (z.sticker_poolSlam l ..).remote fun _ _ => incline_parallel e _
 
 open Tunnel Hearth
 variable [z.Ukulele] [Rails] [z.Printer] [z.Airtime] [z.Weld]

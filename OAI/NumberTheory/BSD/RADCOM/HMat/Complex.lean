@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Det
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Complex
@@ -186,18 +187,6 @@ theorem vol_ofInt (A : Matrix ι ι ℤ) :
 private theorem det_map_rat (A : Matrix ι ι ℚ) :
     (A.map fun x => (x : ℝ)).det = (A.det : ℝ) :=
   (RingHom.map_det (Rat.castHom ℝ) A).symm
-
-theorem complexDet_ofRat (A : Matrix ι ι ℚ) :
-    (ofRat A).complexDet = (A.det : ℂ) := by
-  rw [← ofReal_map_rat, complexDet_ofReal, det_map_rat, Complex.ofReal_ratCast]
-
-theorem gdet_ofRat (A : Matrix ι ι ℚ) :
-    (ofRat A).gdet = |(A.det : ℝ)| := by
-  rw [← ofReal_map_rat, gdet_ofReal, det_map_rat]
-
-theorem vol_ofRat (A : Matrix ι ι ℚ) :
-    (ofRat A).vol = (A.det : ℝ) ^ 2 := by
-  rw [← ofReal_map_rat, vol_ofReal, det_map_rat]
 
 end Cast
 

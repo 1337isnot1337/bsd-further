@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Weave.TrailMass
@@ -90,22 +91,6 @@ theorem radMass_owe (x : (z.rad s).Pieced g X) (y : (z.rad s).Pieced g Y) (t : z
   intro v sub
   rw [Obj.Flag.owe_eq_val,z.arcFlags_shift hs sub.le]
   trop
-
-theorem radMass_tail_sq (x : (z.rad s).Pieced g X) (y : (z.rad s).Pieced g Y)
-    (hx : X.Fits g) (hy : Y.Fits g) {t : z.G.R} (mt : g.Mod t) :
-    s.RadMass g (fun v => ((z.arcFlags s v X).tail (z.arcFlags s v Y) t)^2) :=
-  Slot.RadMass.of_trail
-    (fun _ sub => Trailing.trail_tail (z.fits_arcFlags hs sub.le hx)
-                                       (z.fits_arcFlags hs sub.le hy))
-    (fun _ _ => z.radMass_owe hs x y _) mt
-
-theorem radMass_d_sq (x : (z.rad s).Pieced g X) (y : (z.rad s).Pieced g Y)
-    (hx : X.Fits g) (hy : Y.Fits g) :
-    s.RadMass g (fun v => ((z.arcFlags s v X).d (z.arcFlags s v Y))^2) :=
-  Slot.RadMass.of_trails
-    (fun _ sub => Trailing.trails_d (z.fits_arcFlags hs sub.le hx)
-                                     (z.fits_arcFlags hs sub.le hy))
-    (fun t _ => (z.radMass_owe hs x y t).add (z.radMass_owe hs y x t))
 
 theorem d₁_arcFlags_sum {I : NSA.Obj} [Testable I] [z.G.Small I]
     (x : (z.rad s).Pieced g X) (y : (z.rad s).Pieced g Y)

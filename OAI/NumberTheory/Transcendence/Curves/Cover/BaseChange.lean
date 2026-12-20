@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Curves.Cover.Defs
@@ -510,15 +511,6 @@ variable {S : Type} [CommRing S] {ι : K →+* S}
 
 def restrictPt (p : B.Pt ι) : (B.restrict h).Pt (ι.comp (algebraMap k K)) :=
   ⟨p.toRingHom, fun r => by rw [restrict_algebraMap]; exact p.commutes _⟩
-
-theorem restrictPt_apply (p : B.Pt ι) (b : B) : B.restrictPt h p b = p b := rfl
-
-theorem z_restrictPt (p : B.Pt ι) :
-    (B.restrict h).z (B.restrictPt h p) = B.z p :=
-  congrArg p (B.restrict_t h)
-
-theorem injective_restrictPt : Function.Injective (B.restrictPt h (ι := ι)) :=
-  fun _ _ e => Sol.ext fun b => DFunLike.congr_fun e (show B.restrict h from b)
 
 @[fun_prop] theorem continuous_restrictPt [TopologicalSpace S] :
     Continuous (B.restrictPt h (ι := ι)) :=

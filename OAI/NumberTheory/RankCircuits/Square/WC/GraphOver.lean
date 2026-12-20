@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Finite
@@ -22,8 +23,6 @@ def graphOver (f : X ⟶ₕ Y) (U : X.Sub) : (X ×ₕ Y).Sub := f.graph ⊓ U.pr
   simp [graphOver]; exact and_comm
 
 variable (f : X ⟶ₕ Y) (U : X.Sub)
-
-theorem graphOver_le : f.graphOver U ≤ f.graph := inf_le_left
 
 @[simp] theorem graphOver_top : f.graphOver ⊤ = f.graph := by ext; simp
 

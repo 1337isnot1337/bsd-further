@@ -31,13 +31,6 @@ theorem cast_mono {U V : Term s P A} (h : U ≤ V) (e : A = B) :
 theorem cast_inf (U V : Term s P A) (e : A = B) :
     (U ⊓ V).cast e = U.cast e ⊓ V.cast e := by cases e; rfl
 
-theorem cast_top (e : A = B) :
-    (⊤ : Term s P A).cast e = ⊤ := by cases e; rfl
-
-theorem cast_bot (e : A = B) :
-    (⊥ : Term s P A).cast e = ⊥ := by cases e; rfl
-
-
 theorem cast_eq_iff {U : Term s P A} {V : Term s P B} (e : A = B) :
     U.cast e = V ↔ U = V.cast e.symm := by cases e; rfl
 
@@ -126,9 +119,6 @@ theorem top_zip (A : s.N.Ob) :
 theorem zip_bot (B : s.N.Ob) :
     U.zip (⊥ : Term s P B) = ⊥ := by simp [zip]
 
-theorem bot_zip (A : s.N.Ob) :
-    (⊥ : Term s P A).zip V = ⊥ := by simp [zip]
-
 theorem zip_cast {A' B' : s.N.Ob} (e : A = A') (g : B = B') :
     (U.cast e).zip (V.cast g) = (U.zip V).cast (by rw [e,g]) := by
   cases e; cases g; rfl
@@ -160,10 +150,6 @@ theorem map_swap_zip :
     (U.zip V).map (B * A) (A.swap B) = V.zip U := by
   unfold zip lamp
   rwₒ [map_inf_of_mono, map_map (Y := A * B), swap_swap, map_id, inf_comm]
-
-theorem zip_apart (h : A.Apart B) :
-    U.zip V = (V.zip U).cast h.eq.symm := by
-  rw [← map_swap_zip U V, h.swap, cast_map, map_id]
 
 theorem map_left_zip_le (hf : f :ₒ A ⟶ C) :
     (U.zip V).map (C * B) (f * B.id) ≤ (U.map C f).zip V := by

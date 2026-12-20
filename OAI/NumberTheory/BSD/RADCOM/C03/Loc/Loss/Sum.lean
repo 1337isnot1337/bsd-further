@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Defect
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Generic
@@ -136,10 +137,6 @@ theorem sum_totalDefect_le (s : Finset ι) :
 theorem summable_totalDefect : Summable (fun i => (v i).totalDefect f) :=
   summable_of_sum_le (fun i => (v i).totalDefect_nonneg t b)
     (sum_totalDefect_le v c t b)
-
-theorem tsum_totalDefect_le :
-    ∑' i, (v i).totalDefect f ≤ W.loss f :=
-  (summable_totalDefect v c t b).tsum_le_of_sum_le (sum_totalDefect_le v c t b)
 
 end
 

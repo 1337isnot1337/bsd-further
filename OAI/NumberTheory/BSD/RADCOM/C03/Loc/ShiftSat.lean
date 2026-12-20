@@ -59,10 +59,6 @@ theorem saturated_shift :
     W.Saturated (v.shift t A) (v.shiftCut t U) ↔ W.Saturated A U :=
   ⟨fun h => by simpa using h.shift v (-t), fun h => h.shift v t⟩
 
-theorem sat_shift (x : W.Reg A X) :
-    W.sat (v.shift t A) X = v.shiftCut t (W.sat A X) :=
-  (v.isLine t).sat_mul x
-
 theorem pre_shift (x : W.Reg A X) :
     W.pre (v.shift t A) X = v.shift t (W.pre A X) :=
   (v.isLine t).pre_mul x
@@ -83,10 +79,6 @@ theorem deg_shift (x : W.Reg A X) :
     W.deg (v.shift t A) X = W.deg A X + v.weight * t * len X := by
   rw [shift, (v.isLine t).deg_mul x, v.d_line]
 
-theorem pole_shift (h : W.Rational A B g) :
-    W.pole (v.shift t A) (v.shift t B) g = W.pole A B g :=
-  (v.isLine t).pole_mul h
-
 theorem domain_shift (h : W.Rational A B g) :
     W.domain (v.shift t A) (v.shift t B) g = v.shift t (W.domain A B g) :=
   (v.isLine t).domain_mul h
@@ -102,11 +94,6 @@ theorem band_shift (A B) :
 theorem bandProj_shift (A B) :
     W.bandProj (v.shift t A) (v.shift t B) = v.shiftArr t (W.bandProj A B) := by
   rwₒ [bandProj, bandProj, incl_shift, shiftArr_proj, shiftCut_im]
-
-theorem bandCut_shift (A B C) :
-    W.bandCut (v.shift t A) (v.shift t B) (v.shift t C) =
-      v.shiftCut t (W.bandCut A B C) := by
-  rw [bandCut, bandCut, bandProj_shift, incl_shift, shiftCut_map, shiftCut_im]
 
 theorem bandForm_shift (A B U) :
     W.bandForm (v.shift t A) (v.shift t B) (v.shiftCut t U) =

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Diag
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.MapTensor
@@ -65,9 +66,6 @@ theorem constantLink_cut [G.PP] {A} (ha : A ≤ l.src.full) :
 
 section
 variable [∀ i, (F i).StrictAdd]
-
-theorem constantLink_zero : constantLink (0 : (constant G F).Link) = 0 :=
-  Map.UPLink.eq_zero (funext fun i => (F i).ob_zero) rfl
 
 theorem constantLink_plus :
     constantLink (l ⊞ m) = (constantLink l).plus (constantLink m) := by

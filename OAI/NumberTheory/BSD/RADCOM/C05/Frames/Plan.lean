@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Optimize
@@ -108,8 +109,6 @@ theorem L_apply (z) : w.L z = (w.x z.1, w.y z.2) := rfl
 theorem c_apply (z) : w.c z = A.c (w.L z) := rfl
 
 theorem c_xy (z) : w.c z = w.cxy z.1 z.2 := rfl
-
-theorem test_apply (i z) : w.test i z = A.test i (w.L z) := rfl
 
 theorem pol_xy (z z') :
     w.c.associated z z' = (2⁻¹ : ℝ) • (w.cxy z.1 z'.2 + w.cxy z'.1 z.2) := by

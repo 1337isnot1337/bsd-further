@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Weave.Closures
@@ -73,10 +74,6 @@ theorem scalarSettled_arcFlags (gd : g ≤ z.d) (x : z.ScalarSettled s g X) :
   intro i m
   have hi : z.Cheap (z.scalar i) := by trop
   rtrop [x i m,z.leak_arcFlags_le hs ht (z.res_ver hs ht hi) X X]
-
-theorem settled_arcFlags (gd : g ≤ z.d) (x : z.Settled s g X) :
-    z.Settled t g (z.arcFlags s t X) :=
-  ⟨z.pieced_arcFlags hs ht x.pieced,z.scalarSettled_arcFlags hs ht gd x.scalar⟩
 
 omit hs ht
 

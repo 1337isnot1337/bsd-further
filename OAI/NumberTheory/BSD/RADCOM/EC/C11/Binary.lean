@@ -198,9 +198,6 @@ lemma add_smul_outer (h : BinPos B) (hs : B.IsSymm) {n : ℤ} (hn : 0 ≤ n) (w 
     rw [smul_qval, qval_outer]
     exact mul_nonneg hn (sq_nonneg _)
 
-lemma add_outer (h : BinPos B) (hs : B.IsSymm) (w : BVec) :
-    BinPos (B + outer w) := by simpa using h.add_smul_outer hs (show (0:ℤ) ≤ 1 by decide) w
-
 lemma of_diag_dom (hs : B.IsSymm)
     (h0 : |B 0 1| < B 0 0) (h1 : |B 0 1| < B 1 1) : BinPos B := by
   have hn := abs_nonneg (B 0 1)

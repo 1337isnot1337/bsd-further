@@ -300,12 +300,6 @@ lemma len_map_whisker_box (g : S.Hom B D) (x : P.Cut A) (y) :
 
 def Orth (x : P.Cut A) (y : P.Cut B) : Prop := len (P.box x y) = len x * len y
 
-lemma orth_comm (x : P.Cut A) (y : P.Cut B) : P.Orth x y ↔ P.Orth y x := by
-  rw [Orth, Orth, len_box_comm, mul_comm]
-
-lemma orth_top (x : P.Cut A) (B) : P.Orth x (⊤ : P.Cut B) := by
-  rw [Orth, box_top, len_right]
-
 lemma map_whisker_box_of_orth (g : S.Hom B D) {x : P.Cut A} {y}
     (ho : P.Orth x y) (hk : P.Orth x (y ⊓ P.comap g ⊥)) (hi : P.Orth x (P.map g y)) :
     P.map (S.whisker A g) (P.box x y) = P.box x (P.map g y) := by
@@ -325,10 +319,6 @@ lemma map_whisker_box (g : S.Hom B D) (x : P.Cut A) (y) :
 lemma map_tensor_left_box (f : S.Hom A C) (x) (y : P.Cut B) :
     P.map (S.tensor f (S.id B)) (P.box x y) = P.box (P.map f x) y := by
   rw [← P.braid_box y x, ← P.braid_nat, ← Studio.whisker, h.map_whisker_box, braid_box]
-
-lemma map_tensor_box (f : S.Hom A C) (g : S.Hom B D) (x y) :
-    P.map (S.tensor f g) (P.box x y) = P.box (P.map f x) (P.map g y) := by
-  rw [← S.id_comp_tensor, P.map_comp, h.map_tensor_left_box, ← Studio.whisker, h.map_whisker_box]
 
 lemma scales_box_left (A) (y : P.Cut B) : Scales (fun x : P.Cut A => P.box x y) (len y) :=
   .of_inf (fun _ => h.orth ..) (fun _ _ => P.inf_box ..)

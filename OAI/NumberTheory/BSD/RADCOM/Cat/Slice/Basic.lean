@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Factor
@@ -305,14 +306,6 @@ theorem over (h : Same s t) : Over s t s.host.id s.obj.id := by
   refine h.src.over h.tgt ⟨rfl,h.host⟩ ⟨rfl,h.obj⟩ fun x y r => ?_
   rwa [Ob.id_apply (h.src.host_mem r), Ob.id_apply (h.src.obj_mem r), ← h.rel]
 end Same
-
-theorem Over.replace_src (h : Over s t f g) (k : Same s u) : Over u t f g := by
-  have e := h.comp_id k.symm.over
-  rwa [Arr.comp_id (h.obj.src.trans k.obj)] at e
-
-theorem Over.replace_tgt (h : Over s t f g) (k : Same t u) : Over s u f g := by
-  have e := k.over.id_comp h
-  rwa [Arr.id_comp h.obj.tgt] at e
 
 theorem Over.same (h : Over s t X.id Y.id) (hi : s.hi = t.hi) : Same s t := by
   have yo : Y = s.obj := h.obj.src

@@ -95,13 +95,6 @@ theorem event_finset (s : Finset α) : P ↑s = ∑ i ∈ s, P {i} := by
 theorem sum_event [Fintype α] : ∑ i, P {i} = 1 := by
   rw [← P.event_finset, Finset.coe_univ, P.event_univ]
 
-theorem ext_finite [Finite α] {P Q : Selector R α} (h : ∀ a, P {a} = Q {a}) :
-    P = Q := by
-  apply ext
-  intro s
-  rw [← (Set.toFinite s).coe_toFinset, P.event_finset, Q.event_finset]
-  simp_rw [h]
-
 /-- Push the selector along a function on the indexing set. -/
 def map (f : α → β) : Selector R β where
   event s := P (f ⁻¹' s)
@@ -164,11 +157,6 @@ theorem mul_ofPi (s) (f : α → R) : φ f * ofPi φ s = φ (s.indicator f) := b
   congr 1
   funext a
   by_cases h : a ∈ s <;> simp [h]
-
-theorem commutes_ofPi (f : α → R) : (ofPi φ).Commutes (φ f) := by
-  intro s
-  show _ * _ = _ * _
-  rw [ofPi_mul, mul_ofPi]
 
 end Selector
 end OAI.NumberTheory.BSD.RADCOM

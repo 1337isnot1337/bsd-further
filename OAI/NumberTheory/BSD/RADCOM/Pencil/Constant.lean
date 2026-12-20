@@ -111,10 +111,6 @@ theorem Linear.act_of_subsingleton (h : F.Linear) (hd : Widths F.supp F.dom)
     obtain ⟨b,rfl⟩ := hb
     rw [← map_mul, h.map_sca hu, h.map_sca hu, h.map_sca hu, Ob.sca_mul]
 
-theorem constant_act (X : C.Ob) : (constant T X).Act :=
-  (constant_linear T X).act_of_subsingleton domain_empty_supp.toWidths
-    (Set.subsingleton_singleton)
-
 variable {X Y : C.Ob}
 
 theorem constant_hom (h : f :ₒ X ⟶ Y) :

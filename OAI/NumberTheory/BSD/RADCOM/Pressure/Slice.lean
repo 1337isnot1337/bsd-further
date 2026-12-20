@@ -143,14 +143,6 @@ lemma P_pre (p : Pens ι W.G.Cut) (t : ℝ) :
     hx.eta_push_preSlice, hx.bundle.law.pObj_bot, sub_zero] at e
   simpa using e
 
-lemma P_pull_pre (p : Pens ι W.G.Cut) (t : ℝ) :
-    (W.D (W.pre A x)).P p t =
-      ((W.D A).restrict (· ≤ x)).P (p.map (W.η.arr (W.inc A x)).map) t := by
-  have e := hx.preSlice.P_pull p t
-  rw [obj_preSlice, host_preSlice, hx.eta_lo_preSlice, hx.eta_hi_preSlice,
-    hx.eta_pull_preSlice, hx.bundle.score_bot, sub_zero] at e
-  simpa using e
-
 lemma pull_hi_pre (t : ℝ) :
     (W.η.arr (W.inc A x)).map ((W.D (W.pre A x)).hi t) =
       ((W.D A).restrict (· ≤ x)).hi t := by
@@ -166,32 +158,6 @@ lemma H_post (t : ℝ) :
   have e := hx.postSlice.H t
   rw [obj_postSlice, host_postSlice, hx.eta_lo_postSlice, hx.eta_hi_postSlice,
     restrict_Icc_full] at e
-  exact e
-
-lemma P_post (p : Pens ι W.G.Cut) (t : ℝ) :
-    (W.D (W.post A x)).P (p.map (W.η.arr (W.proj A x)).map) t =
-      ((W.D A).restrict (x ≤ ·)).P p t -
-        (W.D A).pObj p t x := by
-  have e := hx.postSlice.P p t
-  rw [obj_postSlice, host_postSlice, hx.eta_lo_postSlice, hx.eta_hi_postSlice,
-    hx.eta_push_postSlice, restrict_Icc_full] at e
-  exact e
-
-lemma P_pull_post (p : Pens ι W.G.Cut) (t : ℝ) :
-    (W.D (W.post A x)).P p t =
-      ((W.D A).restrict (x ≤ ·)).P (p.map (W.η.arr (W.proj A x)).comap) t -
-        (W.D A).score (-t) x := by
-  have e := hx.postSlice.P_pull p t
-  rw [obj_postSlice, host_postSlice, hx.eta_lo_postSlice, hx.eta_hi_postSlice,
-    hx.eta_pull_postSlice, restrict_Icc_full] at e
-  exact e
-
-lemma pull_hi_post (t : ℝ) :
-    (W.η.arr (W.proj A x)).comap ((W.D (W.post A x)).hi t) =
-      ((W.D A).restrict (x ≤ ·)).hi t := by
-  have e := hx.postSlice.pull_hi t
-  rw [obj_postSlice, host_postSlice, hx.eta_lo_postSlice, hx.eta_hi_postSlice,
-    hx.eta_pull_postSlice, restrict_Icc_full] at e
   exact e
 
 lemma pull_lo_post (t : ℝ) :
@@ -211,29 +177,6 @@ lemma H_cell (t : ℝ) :
       ((W.D A).restrict (· ∈ Icc x y)).H t -
         (W.D A).score t x := by
   have e := (hx.slice hy l).H t
-  rw [obj_slice, host_slice, hx.eta_lo_slice hy l, hx.eta_hi_slice hy l] at e
-  exact e
-
-lemma P_cell (p : Pens ι W.G.Cut) (t : ℝ) :
-    (W.D (W.cell A x y)).P (p.map (W.η.slice (W.slice A x y)).push) t =
-      ((W.D A).restrict (· ∈ Icc x y)).P p t -
-        (W.D A).pObj p t x := by
-  have e := (hx.slice hy l).P p t
-  rw [obj_slice, host_slice, hx.eta_lo_slice hy l, hx.eta_hi_slice hy l] at e
-  exact e
-
-lemma P_pull_cell (p : Pens ι W.G.Cut) (t : ℝ) :
-    (W.D (W.cell A x y)).P p t =
-      ((W.D A).restrict (· ∈ Icc x y)).P (p.map (W.η.slice (W.slice A x y)).pull) t -
-        (W.D A).score (-t) x := by
-  have e := (hx.slice hy l).P_pull p t
-  rw [obj_slice, host_slice, hx.eta_lo_slice hy l, hx.eta_hi_slice hy l] at e
-  exact e
-
-lemma pull_hi_cell (t : ℝ) :
-    (W.η.slice (W.slice A x y)).pull ((W.D (W.cell A x y)).hi t) =
-      ((W.D A).restrict (· ∈ Icc x y)).hi t := by
-  have e := (hx.slice hy l).pull_hi t
   rw [obj_slice, host_slice, hx.eta_lo_slice hy l, hx.eta_hi_slice hy l] at e
   exact e
 

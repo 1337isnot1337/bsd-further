@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTail
 
@@ -257,14 +258,6 @@ lemma lower_of_tendsto (hf : Tendsto f l (𝓝 a)) (hg : Tendsto u l (𝓝 t))
     (h : ∀ᶠ i in l, (f i).Lower (u i)) : a.Lower t :=
   (isClosed_lower continuous_fst continuous_snd).mem_of_tendsto (hf.prodMk_nhds hg) h
 
-lemma tailLE_of_tendsto (hf : Tendsto f l (𝓝 a)) (hg : Tendsto g l (𝓝 b))
-    (h : ∀ᶠ i in l, (f i).TailLE (g i)) : a.TailLE b :=
-  (isClosed_tailLE continuous_fst continuous_snd).mem_of_tendsto (hf.prodMk_nhds hg) h
-
-lemma callLE_of_tendsto (hf : Tendsto f l (𝓝 a)) (hg : Tendsto g l (𝓝 b))
-    (h : ∀ᶠ i in l, (f i).CallLE (g i)) : a.CallLE b :=
-  (isClosed_callLE continuous_fst continuous_snd).mem_of_tendsto (hf.prodMk_nhds hg) h
-
 lemma putLE_of_tendsto (hf : Tendsto f l (𝓝 a)) (hg : Tendsto g l (𝓝 b))
     (h : ∀ᶠ i in l, (f i).PutLE (g i)) : a.PutLE b :=
   (isClosed_putLE continuous_fst continuous_snd).mem_of_tendsto (hf.prodMk_nhds hg) h
@@ -378,18 +371,6 @@ lemma tendsto_restrict_compl {S : ι → Set ℝ} {s : Set ℝ}
     Tendsto (fun i ↦ (f i).restrict (S i)ᶜ) l (𝓝 (a.restrict sᶜ)) :=
   tendsto_add_cancel_left h' (by
     simpa only [restrict_add_compl _ (hS _), restrict_add_compl _ hs])
-
-lemma tendsto_restrict_Iic (h : Tendsto f l (𝓝 a)) {g : ι → ℝ} (hg : Tendsto g l (𝓝 t))
-    (ht : a.μ {t} = 0) :
-    Tendsto (fun i ↦ (f i).restrict (Iic (g i))) l (𝓝 (a.restrict (Iic t))) := by
-  simpa using tendsto_restrict_compl h (fun _ ↦ measurableSet_Ioi) measurableSet_Ioi
-    (tendsto_restrict_Ioi h hg ht)
-
-lemma tendsto_restrict_Iio (h : Tendsto f l (𝓝 a)) {g : ι → ℝ} (hg : Tendsto g l (𝓝 t))
-    (ht : a.μ {t} = 0) :
-    Tendsto (fun i ↦ (f i).restrict (Iio (g i))) l (𝓝 (a.restrict (Iio t))) := by
-  simpa using tendsto_restrict_compl h (fun _ ↦ measurableSet_Ici) measurableSet_Ici
-    (tendsto_restrict_Ici h hg ht)
 
 lemma call_error (a : SLaw) (s t) :
     |a.call s - a.mass * max (t - s) 0| ≤ a.dev t := by

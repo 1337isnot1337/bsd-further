@@ -108,11 +108,4 @@ private theorem sup_full_any (p : 0 < h) (u : U ≤ (1 : W.C.Ob).full)
   exact le_antisymm (sup_le (v.power_le ..) u)
     ((en n).symm.trans_le (sup_le_sup (v.power_anti q ((div_lt_iff₀ p).mp hn).le _) le_rfl))
 
-theorem coprime_of_pos (p : 0 < h) (q : 0 < k)
-    (e : v.power h 1 ⊔ w.power k 1 = (1 : W.C.Ob).full) : v.Coprime w := by
-  intro h' k' p' q'
-  refine sup_full_any p (w.power_le ..) ?_ p'
-  rw [sup_comm]
-  exact sup_full_any q (v.power_le ..) ((sup_comm ..).trans e) q'
-
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

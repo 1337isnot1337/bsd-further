@@ -217,10 +217,6 @@ theorem norm_push_le (A : HMat κ) (h : M * M.adj = 1) :
       _ = ‖A.push M‖ * ‖A‖ := by rw [norm_pull_eq _ h]
   nlinarith [norm_nonneg A]
 
-theorem norm_select_le (A : HMat κ) {f : ι → κ} (hf : Function.Injective f) :
-    ‖A.select f‖ ≤ ‖A‖ :=
-  norm_push_le A (QMat.select_mul_adj hf)
-
 end Coisometry
 
 section

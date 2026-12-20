@@ -119,14 +119,6 @@ lemma info_map₂_le (f : A → α) (g : A → β) (k : α → β → γ) :
     info (fun a => k (f a) (g a)) ≤ info f + info g :=
   (info_map_le (fun a => (f a, g a)) (fun p => k p.1 p.2)).trans (info_pair ..)
 
-lemma info_add_le [Add α] (f g : A → α) :
-    info (fun a => f a + g a) ≤ info f + info g :=
-  info_map₂_le f g (· + ·)
-
-lemma info_sub_le [Sub α] (f g : A → α) :
-    info (fun a => f a - g a) ≤ info f + info g :=
-  info_map₂_le f g (· - ·)
-
 lemma info_prod [Finite B] [Nonempty B] (f : A → α) (g : B → β) :
     info (fun x : A × B => (f x.1, g x.2)) = info f + info g := by
   let := Fintype.ofFinite A

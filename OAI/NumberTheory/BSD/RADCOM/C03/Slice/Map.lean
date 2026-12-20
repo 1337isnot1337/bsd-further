@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Lift
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
@@ -36,14 +37,6 @@ theorem slice_slice (x : W.Reg A X) (y : W.Reg A Y) :
 theorem ob_cell (x : W.Reg A X) (y : W.Reg A Y) :
     F.c.ob (W.cell A X Y) = V.cell (F.c.ob A) (F.g.cut X) (F.g.cut Y) :=
   congrArg Slice.obj (F.slice_slice x y)
-
-theorem slice_preSlice (x : W.Reg A X) :
-    F.c.slice (W.preSlice A X) = V.preSlice (F.c.ob A) (F.g.cut X) := by
-  rw [preSlice, preSlice, F.c.slice_subSlice x.sat_le, F.cut_sat x]
-
-theorem slice_postSlice (x : W.Reg A X) :
-    F.c.slice (W.postSlice A X) = V.postSlice (F.c.ob A) (F.g.cut X) := by
-  rw [postSlice, postSlice, F.c.slice_quotSlice x.sat_le, F.cut_sat x]
 
 theorem slice_sliceLift {z : W.G.Slice} (v : z.Valid) (a : z.host = W.η.ob A)
     (l : W.Reg A z.lo) (u : W.Reg A z.hi) :

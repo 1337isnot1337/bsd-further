@@ -31,9 +31,6 @@ namespace Archive
 
 variable (z : Archive)
 
-theorem unit_Z : z.Z.unit = z.main.G.res hiSlot.mu :=
-  z.main.volumeUnit_X z.main_slots
-
 @[simp] theorem mass_Z : z.Z.mass = 1 :=
   HX.Obj.mass_volView _ _ (z.main.volumeUnit_X_eq_dim z.main_slots)
 

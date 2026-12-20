@@ -26,18 +26,6 @@ lemma converges_clip {α : Type*} {l : Filter α} {S : α → Set ι}
   converges_push A (fun _ => b.continuous_clip _) (b.continuous_clip _)
     (fun _ => b.tendsto_clip (fun i => tendsto_fst.eventually (h i)) tendsto_snd)
 
-lemma converges_finite_clip (A : Amp G) :
-    Converges atTop (fun s : Finset ι => A.push (b.clip s)) A := by
-  have e : A.push (b.clip Set.univ) = A := by
-    rw [show (b.clip Set.univ : G → G) = id from funext (b.clip_univ)]
-    exact A.push_id
-  conv_rhs => rw [← e]
-  exact b.converges_clip A (fun i => (eventually_ge_atTop ({i} : Finset ι)).mono
-    fun _ h => iff_of_true (h (Finset.mem_singleton_self i)) trivial)
-
-lemma clip_within (s) (A : Amp G) : (A.push (b.clip s)).Within (b.zone s) :=
-  ((within_univ A).push _).mono (by rintro _ ⟨_,_,rfl⟩; exact b.clip_mem _ _)
-
 lemma send_within {i} (hi : i ∈ s) (A : Amp (X i)) :
     (A.push (b.send i)).Within (b.zone s) :=
   ((within_univ A).push _).mono (by rintro _ ⟨_,_,rfl⟩; exact b.send_mem hi _)
@@ -127,15 +115,6 @@ lemma pad_mul_eq_iff {A : Amp G} :
       (fun _ _ c a =>
         ((c.mul_right A).congr (Eventually.of_forall a)).unique (converges_const A))
 
-lemma pad_finset (s : Finset ι) :
-    b.pad s = s.noncommProd (fun i => b.pad {i}) (fun _ _ _ _ _ => b.pad_commute _ _) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s h ih =>
-    conv_lhs => rw [Finset.coe_insert, ← Set.singleton_union, pad_union, ih]
-    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ h]
-
 lemma pad_commute_window {A : Amp G} (h : A.Within (b.window s)) (d : Disjoint s t) :
     Commute A (b.pad t) := by
   apply h.commute_of_point
@@ -151,10 +130,5 @@ lemma pad_commute_window {A : Amp G} (h : A.Within (b.window s)) (d : Disjoint s
   · exact ((b.avg_pad t).left _ ht).trans ((b.avg_pad t).right _ ht).symm
   exact b.amp_commute disjoint_compl_left
     ((within_point _).mono (Set.singleton_subset_iff.mpr (b.clip_mem _ _))) (b.pad_within _)
-
-lemma eventually_commute_pad (A : Amp G) :
-    ∀ᶠ s : Finset ι in atTop, ∀ t : Set ι, Disjoint (s : Set ι) t → Commute A (b.pad t) := by
-  obtain ⟨S,c,w⟩ := A.exists_within
-  exact (b.eventually_window c).mono fun _ h _ => b.pad_commute_window (w.mono h)
 
 end OAI.NumberTheory.RankCircuits.LT.Bank

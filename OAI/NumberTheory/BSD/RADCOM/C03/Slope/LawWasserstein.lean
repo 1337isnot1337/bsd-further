@@ -51,10 +51,6 @@ lemma TailLE.qdist {a b : SLaw} (h : a.TailLE b) (hm : a.mass = b.mass) :
   · exact abs_of_nonneg (sub_nonneg.mpr (h.quant hr))
   · rw [a.quant_of_notMem hr, b.quant_of_notMem (hm ▸ hr), sub_self, abs_zero]
 
-lemma moment_qdist : |a.moment - b.moment| ≤ a.qdist b := by
-  rw [← a.integral_quant_eq, ← b.integral_quant_eq, ← integral_sub a.quant_int b.quant_int]
-  exact abs_integral_le_integral_abs
-
 lemma integral_quant_center {φ : ℝ → ℝ} (hφ : Integrable φ a.μ) :
     (∫ r, φ (a.quant r) - φ 0) = (∫ x, φ x ∂a.μ) - a.mass * φ 0 := by
   rw [mass, ← smul_eq_mul, ← integral_const, ← integral_sub hφ (integrable_const _)]
@@ -95,14 +91,6 @@ lemma lipschitz_qdist {φ : ℝ → ℝ} {K : ℝ}
   rw [add_sub_cancel_left]
   refine add_le_add ?_ le_rfl
   exact le_trans (le_of_eq (congrArg abs (by ring))) (a.lipschitz_qdist_center b h ha hb)
-
-lemma call_qdist (t) :
-    |a.call t - b.call t| ≤ a.qdist b + |a.mass - b.mass| * max (-t) 0 := by
-  have h : ∀ x y, |max (x - t) 0 - max (y - t) 0| ≤ 1 * |x - y| := by
-    intro x y; rw [one_mul]
-    exact (abs_max_sub_max_le_abs ..).trans_eq (by rw [sub_sub_sub_cancel_right])
-  simpa only [call, one_mul, zero_sub, abs_of_nonneg (le_max_right (-t) 0)]
-    using a.lipschitz_qdist b h (a.call_int t) (b.call_int t)
 
 lemma call_mul_qdist (c : SLaw) (t) :
     |(a * c).call t - (b * c).call t| ≤ c.mass * a.qdist b + |a.mass - b.mass| * c.call t := by

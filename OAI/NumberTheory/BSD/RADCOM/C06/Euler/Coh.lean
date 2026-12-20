@@ -32,8 +32,6 @@ lemma Coh.additiveOn_d (W : Coh) : Pen.AdditiveOn (fun _ => True) W.d :=
 namespace Pen
 variable {F G H : Pen T W.C} {u : HMat ℕ}
 
-lemma ep_rank_eta (F : Pen T W.C) : (F.push W.η).ep Ob.rk = F.ep W.r := rfl
-
 variable [T.Laws]
 
 namespace Ex

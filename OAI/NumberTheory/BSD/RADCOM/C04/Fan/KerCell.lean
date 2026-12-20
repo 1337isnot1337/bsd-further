@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.KerBoolean
 public import Mathlib.Basic.Finite.Prod
@@ -297,12 +298,6 @@ theorem kerSet_eval_singleton (i : I) (a) :
 theorem kerSet_eval (i : I) (t) :
     kerSet hi (cellKer lo x I) {g | g i ∈ t} = kerSet hi (x i) t :=
   kerSet_preimage (fun g : I → G => g i) (h.kerSet_eval_singleton hI i) t
-
-theorem kerStable_cell_iff :
-    KerStable lo hi (cellKer lo x I) u ↔ FamKerStable lo hi I x u :=
-  ⟨fun hu => ⟨hu.mem, fun {i} hi =>
-    (h.cell hI).coarsen_stable (fun g => g ⟨i,hi⟩) (h.kerSet_eval_singleton hI ⟨i,hi⟩) hu⟩,
-    (h.subset hI).kerStable_cell (Subset.refl _)⟩
 
 /-- Cylinder formula (also allows permuting or repeating coordinates). -/
 theorem kerSet_cylinder {y : κ → G → L} {J : Finset κ}

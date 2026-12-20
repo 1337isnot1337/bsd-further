@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -131,10 +132,6 @@ theorem penalty_zero {X : z.Z.Pt}
     rw [h r t (by simp),h s u (by simp),zero_add]
 
 theorem mute_cost (d) : Loss.Mute z.sounds (z.harp.cost d) := z.mute_dense _
-
-theorem cost_cross (d d') (w : Weights) (X) :
-    z.harp.cost d ((z.harp.cost d').prox w X) ≤ w.E (fun p => z.harp.cost d (X p)) :=
-  z.mutual_prox (z.mute_cost d) (z.mute_cost d') w X
 
 end Archive
 end OAI.NumberTheory.RankCircuits

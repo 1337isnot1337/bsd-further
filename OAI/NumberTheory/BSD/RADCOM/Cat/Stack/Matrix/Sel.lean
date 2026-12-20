@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.SelDefs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Box
@@ -142,17 +143,6 @@ theorem pr_scatter_not_mem (j : κ) (hj : j ∉ Set.range f) :
   rw [comp_assoc, scatter_inc, Stack.pr_inc_ne _ (fun he => hj ⟨i, he.symm⟩)]
   simp
 
-theorem iso_sel (hf : Function.Bijective f) : (W.sel f).Iso :=
-  ⟨W.mono_sel f hf.surjective, W.epi_sel f hf.injective⟩
-
-theorem iso_scatter (hf : Function.Bijective f) : (W.scatter f).Iso :=
-  ⟨W.mono_scatter f hf.injective, W.epi_scatter f hf.surjective⟩
-
-theorem sel_equiv (e : ι ≃ κ) : W.sel e = W.scatter e.symm := by
-  refine (W.colsStack ι).pr_ext (W.sel_on _) (W.scatter_on _) (fun i => ?_)
-  rw [pr_sel]
-  exact (by simpa using (W.pr_scatter _ e.symm.injective (e i)).symm)
-
 theorem sel_box_le (U : κ → C.Cut) :
     (W.sel f).map ((W.colsStack κ).box U) ≤ (W.colsStack ι).box (fun i => U (f i)) := by
   rintro _ ⟨x,hx,rfl⟩
@@ -177,12 +167,6 @@ theorem sel_box (hf : Function.Injective f) (U : κ → C.Cut) :
   exact id_apply ((W.colsStack ι).box_le_full _ hx)
 
 variable {α : Type*} {S T R : Finset α}
-
-theorem colsRes_self : W.colsRes (S := S) (T := S) (fun _ h => h) = (W.cols S).id :=
-  W.sel_id
-
-theorem colsPad_self : W.colsPad (S := S) (T := S) (fun _ h => h) = (W.cols S).id :=
-  W.scatter_id
 
 theorem colsRes_comp (h : S ⊆ T) (h' : T ⊆ R) :
     W.colsRes h ⊚ W.colsRes h' = W.colsRes (h.trans h') :=
@@ -246,13 +230,6 @@ theorem mem_im_colsPad (h : S ⊆ T) (x : C.El) :
       rfl
     · rw [W.pr_colsPad_of_not_mem h i hi, hx' i hi]
       rfl
-
-theorem exact_colsPad_colsRes (h : S ⊆ T) (h' : R ⊆ T)
-    (hr : ∀ i ∈ T, i ∈ R ↔ i ∉ S) :
-    ShortExact (W.colsPad h) (W.colsRes h') := by
-  refine ⟨⟨rfl, Cut.ext (fun x => ?_)⟩, W.mono_colsPad h, W.epi_colsRes h'⟩
-  rw [mem_im_colsPad, mem_ker_colsRes]
-  exact and_congr_right fun _ => forall_congr' fun i => by rw [hr i i.property]
 
 theorem inf_comap_colsRes_box (h : S ⊆ T) {U V : C.Cut} (huv : U ≤ V)
     [DecidableEq α] :

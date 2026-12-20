@@ -208,14 +208,6 @@ lemma integral_focus (S : Zone r) (a : (W.place r).Local A)
   simp only [← len_part _ S a u]
   rw [(W.place r).integral_len a (by wt), W.place_weight, div_one]
 
-lemma measure_focus (S : Zone r) :
-    (W.place r).law.real {ω | ω.focus ∈ S} = S.weight := by
-  have e := integral_focus W S tape_loc le_rfl
-  have h (ω : (W.place r).Ev) : ω.len ((W.place r).tape 1).full = 1 :=
-    ω.len_tape zero_le_one
-  simpa only [h, setIntegral_const, smul_eq_mul, W.part_full,
-      W.charge_project_tape S zero_le_one, mul_one] using e
-
 end Coh.Place.Ev
 
 namespace Coh.Map

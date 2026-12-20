@@ -70,9 +70,6 @@ lemma bra_add_left : bra (x + y) z = bra x z + bra y z := by
 
 lemma bra_sub_right : bra x (y - z) = bra x y - bra x z := map_sub (braLinear x) y z
 
-lemma bra_sub_left : bra (x - y) z = bra x z - bra y z := by
-  rw [bra_comm, bra_sub_right, bra_comm z x, bra_comm z y]
-
 lemma bra_smul_right (r : ℝ) : bra x (r • y) = r • bra x y := map_smul (braLinear x) r y
 
 lemma bra_smul_left (r : ℝ) : bra (r • x) y = r • bra x y := by

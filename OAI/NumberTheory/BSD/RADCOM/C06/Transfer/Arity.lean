@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.FPerm
 public import Mathlib.Algebra.Group.Finsupp
@@ -167,12 +168,6 @@ theorem braid_braid : b.braid a * a.braid b = 1 := by rw [← braid_inv a b, inv
 theorem braid_intertwine_left {σ : FPerm} (h : σ.On a.axes) :
     a.braid b * σ = σ.push b.up * a.braid b :=
   h.intertwine (fun _ => braid_left a b)
-
-theorem braid_intertwine_right {σ : FPerm} (h : σ.On b.axes) :
-    a.braid b * σ.push a.up = σ * a.braid b := by
-  apply mul_right_cancel (b := b.braid a)
-  rw [mul_assoc, ← braid_intertwine_left b a h,
-    ← mul_assoc, braid_braid, one_mul, mul_assoc, braid_braid, mul_one]
 
 theorem push_on {σ : FPerm} (h : σ.On b.axes) :
     (σ.push a.up).On (a+b).axes :=

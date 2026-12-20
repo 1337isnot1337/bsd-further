@@ -246,13 +246,6 @@ def inr (A B : Atom I) : AtomEmb (.refl _) B (A.cat B) where
   verts _ := (Ind.map_refl _).symm
   edges _ _ := rfl
 
-theorem preserving_inl (A B : Atom I) : (A.inl B).Preserving :=
-  ⟨stitch'_inl A.tint B.tint, stitch'_inl A.ink B.ink⟩
-
-theorem preserving_inr {A B : Atom I} (ht : Sep A.tint B.tint) (hi : Sep A.ink B.ink) :
-    (A.inr B).Preserving :=
-  ⟨stitch'_inr ht, stitch'_inr hi⟩
-
 def inclPins (A : Atom I) (P : Pins I) (t : P.J ↪ Shade) :
     AtomEmb (.refl _) (P.atom t) (A.withPins P t) where
   spr := .inl

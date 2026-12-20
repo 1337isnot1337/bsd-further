@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
@@ -36,8 +37,6 @@ lemma norm_q_le_amp : ‖P.q‖ ≤ P.amp :=
   norm_integral_le_of_norm_le P.integrable_amp <|
     Eventually.of_forall fun z => by rw [norm_smul, Real.norm_of_nonneg (P.nonneg z)]
 
-lemma amp_nonneg : 0 ≤ P.amp := (norm_nonneg _).trans P.norm_q_le_amp
-
 lemma amp_mono {P Q : Profile G} (h : P ≤ Q) : P.amp ≤ Q.amp :=
   integral_mono P.integrable_amp Q.integrable_amp fun z =>
     mul_le_mul_of_nonneg_right (h z) (norm_nonneg _)
@@ -73,10 +72,6 @@ lemma amp_sub {P Q : Profile G} (h : Q ≤ P) :
 lemma amp_sum {ι : Type*} (s : Finset ι) (f : ι → Profile G) :
     (∑ i ∈ s, f i).amp = ∑ i ∈ s, (f i).amp :=
   map_sum (⟨⟨amp, amp_zero⟩, amp_add⟩ : Profile G →+ ℝ) f s
-
-lemma amp_scale (a : ℝ) :
-    (P.scale a).amp = max 0 a * P.amp := by
-  simp [amp, scale_apply, mul_assoc, integral_const_mul]
 
 @[simp] lemma q_rt (y : Z G) : (P.rt y).q = P.q * y.s := by
   rw [q, q, ← integral_mul_right_eq_self _ y,

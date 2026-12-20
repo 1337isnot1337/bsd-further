@@ -34,30 +34,6 @@ theorem shiftArr_plus (f g : W.C.Arr) :
     v.shiftArr t (f ⊞ g) = v.shiftArr t f ⊞ v.shiftArr t g :=
   (v.shiftMap t).arr_plusT f g
 
-theorem shiftArr_fst (A B : W.C.Ob) :
-    v.shiftArr t (A.fst B) = (v.shift t A).fst (v.shift t B) :=
-  (v.shiftMap t).arr_fstT A B
-
-theorem shiftArr_snd (A B : W.C.Ob) :
-    v.shiftArr t (A.snd B) = (v.shift t A).snd (v.shift t B) :=
-  (v.shiftMap t).arr_sndT A B
-
-theorem shiftArr_inl (A B : W.C.Ob) :
-    v.shiftArr t (A.inl B) = (v.shift t A).inl (v.shift t B) :=
-  (v.shiftMap t).arr_inlT A B
-
-theorem shiftArr_inr (A B : W.C.Ob) :
-    v.shiftArr t (A.inr B) = (v.shift t A).inr (v.shift t B) :=
-  (v.shiftMap t).arr_inrT A B
-
-theorem shiftArr_pair (s : f.src = g.src) :
-    v.shiftArr t (f.pair g) = (v.shiftArr t f).pair (v.shiftArr t g) :=
-  (v.shiftMap t).arr_pairT s
-
-theorem shiftArr_copair (s : f.tgt = g.tgt) :
-    v.shiftArr t (f.copair g) = (v.shiftArr t f).copair (v.shiftArr t g) :=
-  (v.shiftMap t).arr_copairT s
-
 theorem shift_sub (u : U ≤ A.full) :
     v.shift t (A.sub U) = (v.shift t A).sub (v.shiftCut t U) :=
   (v.shiftMap t).ob_subT u
@@ -69,15 +45,6 @@ theorem shift_quot (u : U ≤ A.full) :
 theorem shiftArr_proj (u : U ≤ A.full) :
     v.shiftArr t (A.proj U) = (v.shift t A).proj (v.shiftCut t U) :=
   (v.shiftMap t).arr_projT u
-
-theorem shiftCut_graph (f : W.C.Arr) :
-    v.shiftCut t f.graph = (v.shiftArr t f).graph :=
-  (v.shiftMap t).cut_graphT f
-
-theorem shiftCut_box (u : U ≤ A.full) (w : V ≤ B.full) :
-    v.shiftCut t (A.box B U V) =
-      (v.shift t A).box (v.shift t B) (v.shiftCut t U) (v.shiftCut t V) :=
-  (v.shiftMap t).cut_boxT u w
 
 theorem shift_tag (A : W.C.Ob) (r) :
     v.shift t (A.tag r) = (v.shift t A).tag r :=

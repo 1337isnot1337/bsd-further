@@ -16,10 +16,6 @@ variable (W : Coh)
 @[expose] def clearDist (A : W.C.Ob) (X : W.G.Cut) : ℝ :=
   Metric.infDist X {Y | W.Clear A Y}
 
-theorem clearDist_nonneg (A : W.C.Ob) (X : W.G.Cut) :
-    0 ≤ W.clearDist A X :=
-  Metric.infDist_nonneg
-
 variable {A : W.C.Ob} {X Y : W.G.Cut}
 
 theorem clearDist_le (h : W.Clear A Y) (X) :

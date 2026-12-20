@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Basket
 
@@ -106,19 +107,7 @@ theorem Good.floor_le_mean (f : Ladder D.full F) (ha : F a = D.full) :
   (h.mean_rung a).symm.trans_le
     (h.mean_mono (ladder_rung ..) f (f.rung_le ha))
 
-theorem Good.mean_le_ceil (f : Ladder D.full F) (ha : Ceil F a) :
-    D.mean F ≤ a :=
-  (h.mean_mono f (ladder_rung ..) (f.le_rung ha)).trans_eq (h.mean_rung a)
-
 variable [DrumAPI]
-
-theorem Good.song_rung (a) : D.Song (rung D.full a) :=
-  song_of (ladder_rung ..) fun s => by
-    rcases le_or_gt s a with hs|hs
-    · rw [rung_of_le _ hs]
-      exact h.coherent_full.canon h
-    · rw [ceil_rung _ _ hs]
-      exact h.coherent_bot.canon h
 
 variable [BackLocal] {B : Box} {V : Strip W} {J : ℝ → Strip W}
 

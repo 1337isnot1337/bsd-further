@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: geometric layer. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Deck.Planes
@@ -59,9 +60,6 @@ lemma jib_p (e) : z.jib (p := p) p e = z.ballast e := by
 lemma jib_zero (q) : z.jib (p := p) q 0 = 1 := by
   apply mul_right_cancel (b := z.jib q 0)
   rw [← jib_add,one_mul,add_zero]
-
-lemma jib_neg (q e) : z.jib (p := p) q (-e) = (z.jib q e)⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← jib_add,neg_add_cancel,jib_zero])
 
 open Classical
 

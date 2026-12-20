@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Direct.Metric
@@ -48,9 +49,6 @@ lemma mono_grF : Monotone b.grF :=
 lemma dist_sq_grF (x y : F L) : dist (b.grF x) (b.grF y) ^ 2 ≤ dist x y ^ 2 :=
   (b.grade_grade.toPush.dist_push_sq_le x y).trans_eq (one_mul _)
 
-lemma d1_grF (x y : F L) : d1 (b.grF x) (b.grF y) ≤ d1 x y :=
-  (b.grade_grade.toPush.d1_push_le x y).trans_eq (one_mul _)
-
 lemma le_pair_grF (x y : F L) : pair x y ≤ pair (b.grF x) (b.grF y) :=
   (one_mul _).ge.trans (b.grade_grade.le_pair_push x y)
 
@@ -79,20 +77,6 @@ lemma cap_step (hm : Monotone T) (h : ∀ t, T (shift (b.flag s) t) = shift (b.f
     {x : F L} {a c} (hx : InCap a c x) : InCap a c (b.step s T x) :=
   ⟨(b.step_anchor _ _ _ (h _)).ge.trans (b.mono_step s T hm hx.1),
     (b.mono_step s T hm hx.2).trans (b.step_anchor _ _ _ (h _)).le⟩
-
-lemma le_pair_step (hT : Isometry T) (hz : T 0 = 0) (h : T (b.flag s) = b.flag s)
-    {x} (hx : b.Fits x) :
-    pair x (b.flag s) ≤ pair (b.step s T x) (b.flag s) := by
-  rw [← add_le_add_iff_right (pair (b.flag s) (b.flag s)), ← hx.pair_add (b.fits_flag _),
-    ← (b.fits_step _ _ _).pair_add (b.fits_flag _), add_step]
-  have hgr := b.le_pair_grF (halfChord (b.add x s) (T (b.add x s))) (b.flag s)
-  rw [(b.fits_flag _).grF] at hgr
-  refine le_trans ?_ hgr
-  have hpair (y : F L) : pair (T y) (b.flag s) = pair y (b.flag s) := by
-    unfold pair size
-    rw [show dist (T y) 0 = dist y 0 by rw [← hT.dist_eq y 0, hz],
-      show dist (T y) (b.flag s) = dist y (b.flag s) by rw [← hT.dist_eq y (b.flag s), h]]
-  exact le_trans (by rw [hpair]; exact le_of_eq (by ring)) (pair_chord ..)
 
 /-- Descent with the comparison offset reduced to `η • s`. -/
 lemma step_energy (hT : Isometry T) {x y} (hx : b.Fits x) (hy : b.Fits y) (η : ℝ)

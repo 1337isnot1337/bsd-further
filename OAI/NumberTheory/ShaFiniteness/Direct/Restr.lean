@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Interval
@@ -58,10 +59,6 @@ lemma monotone_restr (a : L) : Monotone (restr a) :=
 @[simp] lemma restr_clip (a : L) (x : F L) (s t : ℝ) :
     restr a (clip x s t) = clip (restr a x) s t :=
   (push_meetSub a).push_clip x s t
-
-lemma dist_restr_le (a : L) (x y : F L) : dist (restr a x) (restr a y) ≤ dist x y := by
-  refine (sq_le_sq₀ dist_nonneg dist_nonneg).mp ?_
-  simpa only [restr, pushF, one_mul] using (push_meetSub a).dist_push_sq_le (Y := F (Iic a)) x y
 
 lemma continuous_restr (a : L) : Continuous (restr a) :=
   (push_meetSub a).continuous_push

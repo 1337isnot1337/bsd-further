@@ -140,24 +140,9 @@ lemma P_mono (hp : p.Nonneg) (hw : p.w = q.w) (ht : p.tgt ≤ q.tgt) (t : ℝ) :
     D.P p t ≤ D.P q t :=
   h.P_le_of_loss (fun _ _ ↦ hp.loss_ge hw ht _) t
 
-lemma P_anti (hw : p.w ≤ q.w) (ht : p.tgt = q.tgt) (t : ℝ) :
-    D.P q t ≤ D.P p t := by
-  refine h.P_le_of_loss (fun x _ ↦ ?_) t
-  rw [Pens.loss_eq, Pens.loss_eq, ht]
-  exact Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right (hw i) (gap_nonneg ..)
-
 lemma P_append_le (p : Pens ι L) (hq : q'.Nonneg) (t : ℝ) :
     D.P (p.append q') t ≤ D.P p t :=
   h.P_le_of_loss (fun x _ ↦ by simp [hq.loss_nonneg]) t
-
-lemma le_P_append (p : Pens ι L) (hq : q'.Nonneg) (t : ℝ) :
-    D.P p (t - q'.mass) ≤ D.P (p.append q') t := by
-  refine h.P_le_of_pObj fun x _ ↦ ?_
-  have hl : q'.loss x ≤ q'.mass * len x := by
-    simpa only [gap_of_ge bot_le, Pens.loss_bot, LenZero.len_bot, sub_zero] using
-      hq.loss_sub_le x ⊥
-  rw [pObj_append, pObj, pObj]
-  linarith only [hl]
 
 lemma P_le_H (hp : p.Nonneg) (t : ℝ) : D.P p t ≤ D.H (-t) := by
   rw [← P_empty]
@@ -188,18 +173,6 @@ variable {r r' : L → Prop}
 lemma P_restrict_le (ne : ∃ x, D.Reg x ∧ r x) (p : Pens ι L) (t : ℝ) :
     (D.restrict r).P p t ≤ D.P p t :=
   (h.restrict ne).P_le_iff.mpr fun _ hx ↦ h.pObj_le_P _ _ hx.1
-
-lemma P_restrict_mono (ne : ∃ x, D.Reg x ∧ r x)
-    (le : ∀ x, D.Reg x → r x → r' x) (p : Pens ι L) (t : ℝ) :
-    (D.restrict r).P p t ≤ (D.restrict r').P p t := by
-  have g := h.restrict (r := r') (ne.imp fun _ hw ↦ ⟨hw.1, le _ hw.1 hw.2⟩)
-  exact (h.restrict ne).P_le_iff.mpr fun _ hx ↦ g.pObj_le_P _ _ ⟨hx.1, le _ hx.1 hx.2⟩
-
-lemma P_restrict_opt (hx : D.POpt p t x) (hr : r x) :
-    (D.restrict r).P p t = D.P p t := by
-  have ne : ∃ x, D.Reg x ∧ r x := ⟨x, hx.1, hr⟩
-  apply (h.P_restrict_le ne p t).antisymm
-  exact hx.2 ▸ (h.restrict ne).pObj_le_P p t ⟨hx.1, hr⟩
 
 lemma pObj_le_P_restrict (p : Pens ι L) (t : ℝ) (hx : D.Reg x) (hr : r x) :
     D.pObj p t x ≤ (D.restrict r).P p t :=
@@ -313,13 +286,6 @@ lemma isClosed_popt :
   ext z
   change _ ∧ _ ↔ _ ∧ _
   exact and_congr_right fun hx ↦ (h.pObj_le_P _ _ hx).ge_iff_eq.symm
-
-lemma popt_limit {l : Filter α} [l.NeBot] {f : α → Pens ι L} {g : α → ℝ}
-    {z : α → L}
-    (tf : Tendsto f l (𝓝 p)) (tg : Tendsto g l (𝓝 t)) (tz : Tendsto z l (𝓝 x))
-    (hz : ∀ᶠ i in l, D.POpt (f i) (g i) (z i)) :
-    D.POpt p t x :=
-  h.isClosed_popt.mem_of_tendsto (tf.prodMk_nhds (tg.prodMk_nhds tz)) hz
 
 end Good
 

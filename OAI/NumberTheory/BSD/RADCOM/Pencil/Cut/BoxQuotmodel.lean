@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BoxSubmodel
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Image
@@ -131,30 +132,6 @@ lemma Product.crossCut_flat (p : H.Product F G)
       (lf.quot hx.toStable) (lg.quot hy.toStable)
   exact (p.crossCut_quot r.product hf.toDomain hg.toDomain (p.ex hh hf hg)
     (r.ex (hx.quot hf) (hy.quot hg)) hx.toStable hy.toStable).toFlatBoxCut
-
-lemma Product.productCut_eq_inf (p : H.Product F G)
-    (hh : H.Lex) (hf : F.Lex) (hg : G.Lex) (lf : F.Linear) (lg : G.Linear)
-    (hx : F.LexCut X) (hy : G.LexCut Y) :
-    Set.EqOn (H.productCut F G X Y) (H.cylR F G X ⊓ H.cylL F G Y) H.dom := by
-  have h := p.productCut hh hf hg lf lg hx hy
-  have hR := p.productCut hh hf hg lf lg hx G.lexCut_full
-  have hL := p.productCut hh hf hg lf lg F.lexCut_full hy
-  refine p.cut_eq_of_split hf.toDomain hg.toDomain h.toLexCut (hR.inf hL.toLexCut) ?_
-  intro _ _ hu hv
-  rw [h.split hu hv, Pi.inf_apply, cylR, cylL, hR.split hu hv, hL.split hu hv]
-  exact (Cut.exchange (hx.le hu) (hy.le hv)).symm
-
-lemma Product.crossCut_eq_sup (p : H.Product F G)
-    (hh : H.Lex) (hf : F.Ex) (hg : G.Ex) (lf : F.Linear) (lg : G.Linear)
-    (hx : F.FlatCut X) (hy : G.FlatCut Y) :
-    Set.EqOn (H.crossCut F G X Y) (H.cylR F G X ⊔ H.cylL F G Y) H.dom := by
-  have h := p.crossCut_flat hh hf hg lf lg hx hy
-  have hR := p.productCut hh hf.toLex hg.toLex lf lg hx.toLexCut G.lexCut_full
-  have hL := p.productCut hh hf.toLex hg.toLex lf lg F.lexCut_full hy.toLexCut
-  refine (p.cut_eq_of_split' hf.toDomain hg.toDomain (hR.sup hL.toStable) h.toFlatCut ?_).symm
-  intro _ _ hu hv
-  rw [h.split hu hv, Pi.sup_apply, hR.split hu hv, hL.split hu hv]
-  rfl
 
 end
 

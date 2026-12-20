@@ -147,25 +147,7 @@ theorem popt (hp : Pens.Pass U R ps p) (ht : Tendsto ts U (𝓝 t))
     (hopt.mono fun _ hi => (popt_iff_opt _ _).mp hi)
   exact ⟨(recover_penalize_iff h.cone hp).mp r, (popt_iff_opt _ _).mpr o⟩
 
-theorem pnear_iff (hp : Pens.Pass U R ps p) (ht : Tendsto ts U (𝓝 t))
-    (hx : R xs x) (ev : ∀ᶠ i in U, (d i).Reg (xs i)) :
-    Tendsto (fun i => (d i).P (ps i) (ts i) - (d i).pObj (ps i) (ts i) (xs i)) U (𝓝 0) ↔
-    Recover U R d D xs x ∧ D.POpt p t x := by
-  simp_rw [pObj_eq_score]
-  rw [← recover_penalize_iff h.cone hp, popt_iff_opt]
-  exact (h.penalize hp).near_iff hx ev ht.neg
-
 end Relaxed
-
-theorem FullRelax.penalize_full
-    [∀ i, TopologicalSpace (L i)] [∀ i, ContinuousInf (L i)] [∀ i, ContinuousLen (L i)]
-    [TopologicalSpace M] [ContinuousInf M] [ContinuousLen M]
-    (h : FullRelax U us u R d D) (hp : Pens.Pass U R ps p)
-    (nonneg : ∀ᶠ i in U, (ps i).Nonneg) :
-    FullRelax U us u R (fun i => (d i).penalize (ps i)) (D.penalize p) :=
-  ⟨h.penalize hp, (h.src.and nonneg).mono fun _ hi => hi.1.penalize hi.2,
-    h.tgt.penalize (hp.nonneg nonneg),
-    (recover_penalize_iff h.cone hp).mpr h.recover_top⟩
 
 end Deg
 end OAI.NumberTheory.BSD.RADCOM

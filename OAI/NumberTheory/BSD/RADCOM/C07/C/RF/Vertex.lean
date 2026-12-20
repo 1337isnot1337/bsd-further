@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.RF.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.RF.Across
@@ -42,10 +43,6 @@ def vote : Pen T W.G :=
 
 theorem vote_obj (d) :
     (t.vote R v a).obj d = (W.gv P a).ob (v.pen.obj d) * spec U := rfl
-
-theorem vote_supp : (t.vote R v a).supp = v.pen.supp := R.supp (ballot v a)
-
-theorem vote_dom : (t.vote R v a).dom = v.pen.dom := R.dom (ballot v a)
 
 theorem wire_iso (d) : (t.wire v a d).Iso := t.iso ..
 

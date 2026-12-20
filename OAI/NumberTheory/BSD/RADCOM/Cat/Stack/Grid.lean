@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Sigma
 
@@ -57,14 +58,6 @@ theorem groupSigma_pr (i : ι) :
   rw [← funext (r.groupSigma_pr_pr t h i), lift_pr_comp]
   exact (r.groupSigma t h).pr_on i
 
-theorem groupSigma_box (U : (Σ i, J i) → C.Cut) :
-    ((r.groupSigma t h).box fun i => (t i).box fun j => U ⟨i,j⟩) = r.box U := by
-  simpa only [sigma_groupSigma] using ((r.groupSigma t h).sigma_box t (fun _ => rfl) U).symm
-
-theorem groupSigma_sigma (s : C.Stack ι) (hs : ∀ i, s.part i = (t i).total) :
-    (s.sigma t hs).groupSigma t (fun _ _ => rfl) = s :=
-  sigma_ext _ t (fun _ => rfl) hs (sigma_groupSigma ..)
-
 end
 
 section
@@ -108,10 +101,6 @@ theorem groupProd_pr (i : ι) :
     (r.groupProd t h).pr i = (t i).lift r.total fun j => r.pr ⟨i,j⟩ := by
   rw [← funext (r.groupProd_pr_pr t h i), lift_pr_comp]
   exact (r.groupProd t h).pr_on i
-
-theorem groupProd_box (U : (ι × κ) → C.Cut) :
-    ((r.groupProd t h).box fun i => (t i).box fun j => U ⟨i,j⟩) = r.box U := by
-  simpa only [prod_groupProd] using ((r.groupProd t h).prod_box t (fun _ => rfl) U).symm
 
 theorem groupProd_prod (s : C.Stack ι) (hs : ∀ i, s.part i = (t i).total) :
     (s.prod t hs).groupProd t (fun _ _ => rfl) = s :=
@@ -167,36 +156,11 @@ theorem transp_pr_inc (i : ι) (j : κ) :
   · rw [pr_inc_ne _ e, pr_inc_ne _ e, zero_comp, comp_zero, src_inc, tgt_inc,
       transp_part, h i k]
 
-theorem transp_transp :
-    (s.transp r c hr h).transp c r (fun _ => rfl) (fun j i => (h i j).symm) = s := by
-  refine prod_ext _ r (fun _ => rfl) hr ?_
-  rw [prod_transp, prod_transp]; rfl
-
 theorem transp_box (U : ι → κ → C.Cut) :
     ((s.transp r c hr h).box fun j => (c j).box fun i => U i j) =
       s.box fun i => (r i).box fun j => U i j := by
   have q := (s.prod r hr).reindex_box (Equiv.prodComm _ _) (fun p => U p.1 p.2)
   rw [← prod_transp s r c hr h, prod_box, prod_box] at q
-  exact q
-
-theorem transp_pack (x : ι → κ → C.El) :
-    ((s.transp r c hr h).pack fun j => (c j).pack fun i => x i j) =
-      s.pack fun i => (r i).pack fun j => x i j := by
-  have q := (s.prod r hr).reindex_pack (Equiv.prodComm _ _) (fun p => x p.1 p.2)
-  rw [← prod_transp s r c hr h, prod_pack, prod_pack] at q
-  exact q
-
-theorem transp_diag
-    (s' : C.Stack ι) (r' : ι → C.Stack κ) (c' : κ → C.Stack ι)
-    (hr' : ∀ i, s'.part i = (r' i).total)
-    (h' : ∀ i j, (r' i).part j = (c' j).part i)
-    (f : ι → κ → C.Arr) :
-    ((s.transp r c hr h).diag (s'.transp r' c' hr' h')
-      fun j => (c j).diag (c' j) fun i => f i j) =
-    s.diag s' fun i => (r i).diag (r' i) fun j => f i j := by
-  have q := (s.prod r hr).reindex_diag (s'.prod r' hr') (Equiv.prodComm _ _)
-    (fun p => f p.1 p.2)
-  rw [← prod_transp s r c hr h, ← prod_transp s' r' c' hr' h', prod_diag, prod_diag] at q
   exact q
 
 end

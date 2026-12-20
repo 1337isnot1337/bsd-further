@@ -61,9 +61,6 @@ private theorem two_sub_coe_ne (x : EReal) (y : ℝ) : (2*x - (y : EReal)) ≠ �
   | bot => rw [EReal.coe_mul_bot_of_pos (by norm_num)]; simp
   | coe x => rw [← EReal.coe_mul, ← EReal.coe_sub]; simp only [Ne, EReal.coe_ne_top]
 
-theorem variance_ne_top : d.variance ≠ ⊤ ↔ d.Small :=
-  two_sub_coe_ne ..
-
 variable {e : Deg L ℝ} {c : FChain L}
 
 theorem Same.variance (h : d.Same e) (ht : d.Reg ⊤) : d.variance = e.variance := by

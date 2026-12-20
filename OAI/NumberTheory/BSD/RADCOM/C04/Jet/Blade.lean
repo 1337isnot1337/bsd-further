@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Slot
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowCut
@@ -30,13 +31,6 @@ lemma prod_mul_blade (J : s.Ops R) (A : s.Op i R) :
   · subst j; simp
   · simp [h]
 
-lemma blade_one : s.blade i (R := R) 1 = 1 := by
-  rw [blade, Function.update_eq_self, prod_one]
-
-lemma blade_mul (A B : s.Op i R) :
-    s.blade i (A * B) = s.blade i A * s.blade i B := by
-  rw [blade, blade, prod_mul_blade, Function.update_self, Function.update_idem]
-
 lemma prod_update (J : s.Ops R) (A : s.Op i R) (x y : s.idx) :
     s.prod (Function.update J i A) x y =
       if x.1 = y.1 then A (x.2 i) (y.2 i) * ∏ j ∈ Finset.univ.erase i, J j (x.2 j) (y.2 j)
@@ -58,16 +52,6 @@ lemma blade_apply (A : s.Op i R) (x y : s.idx) :
     s.blade i A x y =
       if x.1 = y.1 ∧ ∀ j, j ≠ i → x.2 j = y.2 j then A (x.2 i) (y.2 i) else 0 := by
   simp [blade, prod_update, Matrix.one_apply, Finset.prod_ite_zero, ite_and]
-
-lemma blade_zero : s.blade i (R := R) 0 = 0 := by ext; simp [blade_apply]
-
-lemma blade_add (A B : s.Op i R) :
-    s.blade i (A + B) = s.blade i A + s.blade i B := by
-  ext; simp only [blade_apply, Matrix.add_apply]; split <;> simp
-
-lemma blade_sub (A B : s.Op i R) :
-    s.blade i (A - B) = s.blade i A - s.blade i B := by
-  ext; simp only [blade_apply, Matrix.sub_apply]; split <;> simp
 
 lemma blade_smul (a : R) (A : s.Op i R) :
     s.blade i (a • A) = a • s.blade i A := by

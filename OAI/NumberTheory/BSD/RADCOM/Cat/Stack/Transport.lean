@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Wt
 
@@ -106,9 +107,6 @@ def repart (s : C.Stack ι) (p : ι → C.Ob) (e : ι → C.Arr)
 @[simp] theorem repart_inc (i : ι) : (s.repart p e he hi).inc i = s.inc i ⊚ e i := rfl
 @[simp] theorem repart_pr (i : ι) :
     (s.repart p e he hi).pr i = (e i).inv ⊚ s.pr i := rfl
-
-theorem repart_pack (x : ι → C.El) :
-    (s.repart p e he hi).pack x = s.pack fun i => e i (x i) := rfl
 
 theorem repart_box (U : ι → C.Cut) :
     (s.repart p e he hi).box U = s.box fun i => (e i).map (U i) :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -30,10 +31,6 @@ namespace Archive
 open Harp Arena
 
 variable (z : Archive) [z.Ukulele]
-
-theorem sound_hum (x : Stroke z.E) :
-    z.sound (hum x) = z.permActor (actorShift x) := by
-  rw [sound,play_hum,permActor]
 
 theorem sound_motion {u} (a : Vivid u) (s : Move) :
     z.sound u * z.motion s = z.motion s * z.sound (reprise s u) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
@@ -128,16 +129,6 @@ include i
 
 theorem slope_eq : W.slope A = W.slope B :=
   (i.tailLE i.iso.mono).antisymm (i.inv.tailLE i.inv.iso.mono)
-
-theorem map_hi_eq (t) : f.map (W.hi A t) = W.hi B t := by
-  apply eq_of_len_eq (i.map_hi t)
-  rw [i.iso.mono.len_map, ← i.left.slope_Ici, ← i.right.slope_Ici, i.slope_eq]
-  rw [i.on.src]; exact i.left.hi_le_full t
-
-theorem map_lo_eq (t) : f.map (W.lo A t) = W.lo B t := by
-  apply eq_of_len_eq (i.map_lo t)
-  rw [i.iso.mono.len_map, ← i.left.slope_Ioi, ← i.right.slope_Ioi, i.slope_eq]
-  rw [i.on.src]; exact i.left.lo_le_full t
 
 end Isom
 

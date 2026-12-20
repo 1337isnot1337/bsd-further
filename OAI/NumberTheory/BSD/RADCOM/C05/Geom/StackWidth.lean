@@ -81,22 +81,11 @@ end
 
 variable [Finite ι] (s : C.Stack ι)
 
-theorem width_boxFlag (x : ∀ i, (s.part i).Flag) (a : ι → ℝ) :
-    s.width (s.boxFlag x) a = 0 := by
-  let := Fintype.ofFinite ι
-  simp [width, pair_chargeFlag]
-
 theorem chargeFlag_const (a : ℝ) :
     s.chargeFlag (fun _ => a) = anchor a := s.boxFlag_anchor a
 
 @[simp] theorem chargeFlag_zero : s.chargeFlag 0 = 0 :=
   (s.chargeFlag_const 0).trans (by simp)
-
-theorem simple_chargeFlag (a : ι → ℝ) : Simple (s.chargeFlag a) := by
-  rw [chargeFlag, simple_boxFlag]; exact fun _ => simple_anchor _
-
-theorem continuous_chargeFlag : Continuous s.chargeFlag :=
-  s.continuous_boxFlag.comp (continuous_pi fun i => continuous_anchor.comp (continuous_apply i))
 
 theorem chargeFlag_add (c r : ι → ℝ) :
     s.chargeFlag (c + r) = cadd (s.chargeFlag c) (s.chargeFlag r) := by

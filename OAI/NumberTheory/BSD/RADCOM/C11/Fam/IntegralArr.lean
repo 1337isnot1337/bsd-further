@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.EvalExact
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Good
@@ -26,11 +27,6 @@ theorem integral_actArr (M : Matrix κ ι P.A) :
   hs.integral_mat hc ht (fun i j => h (M i j))
 
 variable [DecidableEq κ]
-
-theorem integral_arr (e : Matrix ι ι P.aff.Fn) (e' : Matrix κ κ P.aff.Fn)
-    (f : Matrix κ ι X.Fn) :
-    c.Integral A B (P.arr s t e e' f) :=
-  h.integral_actArr hc hs ht _
 
 variable [DecidableEq ι]
 

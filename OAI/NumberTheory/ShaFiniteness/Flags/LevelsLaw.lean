@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Levels
@@ -94,10 +95,6 @@ lemma le_snap_iff (i : Fin g.n) {s t} (l : g i.castSucc < s) (r : s ≤ g i.succ
     _ ↔ _ := by
       rw [snap, g.strictMono.le_iff_le, le_index, le_max_iff,
         or_iff_right (not_le.mpr ((g.lo_le _).trans_lt (g.lt_succ i)))]
-
-lemma monotone_snap : Monotone g.snap :=
-  fun _ _ h => g.strictMono.monotone (g.le_index.mpr
-    ((g.le_index.mp le_rfl).trans (by gcongr)))
 
 variable [CutTheory X] {D : Set X} {x : X}
 

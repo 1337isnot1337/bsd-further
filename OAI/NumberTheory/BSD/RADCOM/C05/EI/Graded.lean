@@ -19,12 +19,6 @@ variable {B : Blocks} {v : Dims B} {e b : Euler v}
 section Single
 variable {L : Type u} [RankLat L] (d : Deg L (Form v))
 
-theorem shiftIncrement_eq (h : Form v) (hbot : d.deg ⊥ = 0) :
-    d.shiftIncrement h = (2:ℝ) • h.Q (d.deg ⊤) + total L • h.Q h := by
-  rw [shiftIncrement, Form.Q_add_self, Form.Q_comm _ h,
-    ← d.total_smul_avg hbot, map_smul, add_assoc, add_sub_cancel_left,
-    smul_add, smul_comm (total L)]
-
 @[simp] theorem shiftIncrement_neg_avg :
     d.shiftIncrement (-d.avg) = -(total L • d.avg.Q d.avg) := by
   simp [shiftIncrement]
@@ -77,12 +71,6 @@ def chainBonus : Euler v :=
 theorem chainBonus_eq :
     d.chainBonus c = bonusEuler (fun _ => ⟨1, one_pos⟩) (d.layerD c) := by
   simp only [bonusEuler, one_smul]; rfl
-
-theorem chainBonus_symm : (d.chainBonus c).IsSymm :=
-  chainBonus_eq d c ▸ bonusEuler_symm _ _
-
-theorem chainBonus_nonneg : (d.chainBonus c).Nonneg :=
-  chainBonus_eq d c ▸ bonusEuler_nonneg _ _
 
 theorem chainBonus_sq (p q : Probe v) :
     d.chainBonus c p.sq q.sq =

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Rank
@@ -221,13 +222,6 @@ theorem defect_map (x : Deck F A) (f : A →+ B) :
   rw [zero_add] at h
   unfold defect at *
   linarith
-
-theorem ent_fusion (x : Deck F A) (b : Deck F B) (f g : A →+ B) :
-    (b + (x.map f + x.map g) + x.map (f - g)).ent ≤
-      (b + (x.map f + x.map g)).ent + 5 * x.defect := by
-  have h := (x.prod x).ent_dpi (x.map (antidiag A)) b (f.coprod g)
-  rw [prod_coprod, map_map, coprod_antidiag, defect_prod] at h
-  exact h.trans (by linarith [x.fusion_excess])
 
 end Deck
 end OAI.NumberTheory.RankCircuits.Flow

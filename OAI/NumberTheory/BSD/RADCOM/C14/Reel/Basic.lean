@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
 public import Mathlib.Basic.Real.Basic
@@ -261,9 +262,6 @@ theorem last_self (hw : 0 ≤ w) {U} (hU : U ≤ R.full w) :
 theorem last_full (d w) : R.last d w (R.full w) = R.full d := by
   unfold last full
   rwₒ [Arr.comap_full, h.src_put]
-
-theorem last_bot (hd : 0 ≤ d) (hdw : d ≤ w) : R.last d w ⊥ = ⊥ :=
-  h.put_mono hd hdw
 
 theorem pre_put_overlap (huw : u ≤ w) (hvw : v ≤ w) (hd : 0 ≤ d) (he : v-d = w-u) :
     R.pre w v ⊚ R.put u w = R.put d v ⊚ R.pre u d := by

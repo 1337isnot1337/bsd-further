@@ -38,12 +38,6 @@ theorem bump_bump (f : ℝ → α) (a b : ℝ) : bump (bump f a) b = bump f (a+b
 /-- Multiply each score by a positive real. -/
 def stretch (f : ℝ → α) (a : ℝ) (t : ℝ) : α := f (t/a)
 
-theorem stretch_apply (f : ℝ → α) (a t) : stretch f a t = f (t/a) := rfl
-
-theorem bump_mono [Preorder α] {f g : ℝ → α} (h : f ≤ g) (a : ℝ) :
-    bump f a ≤ bump g a :=
-  fun _ => h _
-
 section
 variable [Bot α]
 
@@ -129,9 +123,6 @@ theorem le_after (hf : Ladder X f) (h : a < t) : f t ≤ after f a :=
 theorem jump_lt (hf : Ladder X f) (ht : t ∈ jumps f) : after f t < f t :=
   (hf.after_le t).lt_of_ne (hf.step.mem_jumps.mp ht).symm
 
-theorem jump_ne (hf : Ladder X f) (ht : t ∈ jumps f) : f t ≠ ⊥ :=
-  ne_of_gt (bot_le.trans_lt (hf.jump_lt ht))
-
 theorem map [PartialOrder β] [OrderBot β] (hf : Ladder X f) {Y : β} (k : α → β)
     (h : ∀ ⦃x y⦄, x ≤ y → y ≤ X → k x ≤ k y)
     (h1 : k X = Y) (h0 : k ⊥ = ⊥) : Ladder Y (fun t => k (f t)) where
@@ -159,15 +150,6 @@ theorem comp (hf : Ladder X f) {k : ℝ → ℝ} (r : ℝ → ℝ) (hk : GaloisC
   nil := by
     obtain ⟨a,h⟩ := hf.eventually_ceil.exists
     exact (eventually_gt_atTop (r a)).mono fun _ h' => h.comp hk h'
-
-theorem stretch_ok (hf : Ladder X f) (ha : 0 < a) : Ladder X (stretch f a) :=
-  hf.comp (· * a) (fun _ _ => div_le_iff₀ ha)
-
-theorem bump_le (hf : Ladder X f) (h : a ≤ b) : bump f a ≤ bump f b :=
-  fun _ => hf.anti (sub_le_sub_left h _)
-
-theorem le_bump (hf : Ladder X f) (h : 0 ≤ a) : f ≤ bump f a :=
-  fun _ => hf.anti (sub_le_self _ h)
 
 theorem bump_ok (hf : Ladder X f) (a : ℝ) : Ladder X (bump f a) :=
   hf.comp (· + a) (fun _ _ => sub_le_iff_le_add)

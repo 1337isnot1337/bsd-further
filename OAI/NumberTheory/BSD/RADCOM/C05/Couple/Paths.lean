@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.RunsBasic
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Sections
@@ -184,15 +185,6 @@ theorem cut_len : len (W.sectionCut L) = W.vol L.shape ∅ L.width := by
 theorem vol_le_mass : W.vol L.shape ∅ L.width ≤ W.massAt L := by
   rw [← g.cut_len i]
   exact len_mono (g.cut_le i)
-
-theorem dens_le : W.dens L ≤ 1 :=
-  div_le_one_of_le₀ (g.vol_le_mass i) (W.massAt_nonneg L)
-
-theorem dens_mul : W.dens L * W.massAt L = W.vol L.shape ∅ L.width := by
-  rcases (W.massAt_nonneg L).eq_or_lt with h|h
-  · rw [← h, mul_zero]
-    exact le_antisymm (W.vol_nonneg ..) ((g.vol_le_mass i).trans h.ge)
-  · exact div_mul_cancel₀ _ h.ne'
 
 end IsGrid
 

@@ -30,12 +30,6 @@ lemma room : VMark.Room .E (Y d) (zs p) :=
   ⟨(Y_disjoint p).mono_right (frames p).mark_sub,
     (frames_valid p).color_mark _⟩
 
-lemma zFrame_axes : (zFrame p).axes = zs p := by
-  simp [zFrame]
-
-lemma refFrame_axes : (refFrame p).axes = (marks p).refs := by
-  rw [marks_refs]; simp [refFrame, Frame.aux]
-
 lemma split_frames : zFrame p ⊔ refFrame p = frames p := (frames p).split
 
 lemma apart_frames : (zFrame p).Apart (refFrame p) := (frames_valid p).split

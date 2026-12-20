@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Link
 
@@ -69,26 +70,10 @@ lemma label_map [Nonempty β] {f : α → β} (hf : Measurable f) :
     F.label (L.map f) = (F.label L).map f :=
   ((F.link_mapsLabel dx _).same ((F.link_mapsLabel dx L).map hf)).eq
 
-lemma label_injective : Function.Injective (F.label (X := X) (α := α)) := by
-  let := F.reflects_of_length
-  intro L M eq
-  exact ((F.link_mapsLabel dx L).same_left (eq.symm ▸ F.link_mapsLabel dx M)).eq
-
 lemma label_surjective [F.Full] : Function.Surjective (F.label (X := X) (α := α)) := by
   intro M
   obtain ⟨L, h⟩ := M.exists_post (F.isometry_mapEnd dx) fun s ↦ F.mapEnd_surjective dx _
   exact ⟨L, (F.label_eq_post dx L).trans h⟩
-
-lemma commutes_label [Nonempty β] (K : Label X.End β) :
-    (F.label L).Commutes (F.label K) ↔ L.Commutes K := by
-  let := F.reflects_of_length
-  exact (F.link_mapsLabel dx L).commutes_iff (F.link_mapsLabel dx K)
-
-lemma stable_label {u : C.Cut} (hu : u ≤ X.full) :
-    (F.label L).Stable (F.cut u) ↔ L.Stable u := by
-  rw [← F.link_cut dx hu]
-  let := F.reflects_of_length
-  exact (F.link_mapsLabel dx L).stable_iff hu
 
 end
 

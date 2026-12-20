@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Interp.Cut
@@ -35,19 +36,5 @@ class Capacitor : Prop where
 export Capacitor (bank)
 
 variable {K : Type} [Field K] [NumberField K]
-
-theorem cut_property [Capacitor] [CutAPI.{1}] [ScoreAPI.{1}] (A : Geo K) :
-    CutProperty A := by
-  intro s z T hT hz t _ p
-  let x := cut p t
-  refine ⟨x, ?_⟩
-  have eqn := ((bank A).supports s (ponWt K) (fun v => (ponWt_pos K v).le) le_rfl z 0).equal t
-  change aug _ _ _ _ _ _ (ind x) = ↑(-value x p : ℝ) at eqn
-  rw [aug_zero_ref, Finset.sum_congr rfl (fun v hv =>
-    congrArg (ponWt K v * ·) ((bank A).charge_eq v x _ hT (hz v hv)))] at eqn
-  apply (WithTop.add_le_add_iff_right WithTop.coe_ne_top).mp
-  refine eqn.le.trans ?_
-  rw [← WithTop.coe_add, WithTop.coe_le_coe]
-  exact le_of_eq (by linear_combination -pair_at_cut p t)
 
 end OAI.NumberTheory.HeckeWeil.JM

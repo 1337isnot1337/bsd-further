@@ -243,17 +243,6 @@ theorem Stepped.pay_pos (hf : Stepped f)
     · exact (show f t = f b from h' ⟨htx, ‹_›⟩).ge
     · exact h _
 
-theorem Stepped.eq_of_pay_le (hf : Stepped f) (hg : Stepped g)
-    (h₁ : ∀ᶠ t in atBot, f t = g t) (h₂ : ∀ᶠ t in atTop, f t = g t)
-    (h : ∀ t, f t ≤ g t) (hle : pay g ≤ pay f) (t : ℝ) : f t = g t := by
-  by_contra hne
-  have hp := (hg.sub hf).pay_pos
-    (h₁.mono fun _ e => sub_eq_zero.mpr e.symm)
-    (h₂.mono fun _ e => sub_eq_zero.mpr e.symm)
-    (fun _ => sub_nonneg.mpr (h _)) (sub_pos.mpr ((h t).lt_of_ne hne))
-  rw [pay_sub, sub_pos] at hp
-  exact hp.not_ge hle
-
 theorem Stepped.pay_shift (hf : Stepped f)
     (h₁ : ∀ᶠ t in atBot, f t = c) (h₂ : ∀ᶠ t in atTop, f t = d) (r : ℝ) :
     pay (fun t => f (t-r)) = pay f + r*(c-d) := by
@@ -269,20 +258,6 @@ theorem Stepped.pay_shift (hf : Stepped f)
 theorem Stepped.dilate {α : Type*} {f : ℝ → α} (hf : Stepped f) (hc : 0 < c) :
     Stepped (fun t => f (t/c)) :=
   hf.comp_adj (· * c) (fun _ _ => div_le_iff₀ hc)
-
-theorem Stepped.pay_dilate (hf : Stepped f) (hr : 0 < c) :
-    pay (fun t => f (t/c)) = c * pay f := by
-  obtain ⟨u,h₁⟩ := hf.has_atBot
-  obtain ⟨v,h₂⟩ := hf.has_atTop
-  obtain ⟨x,hx⟩ := eventually_atBot.mp h₁
-  obtain ⟨y,hy⟩ := eventually_atTop.mp h₂
-  rw [pay_eq (a := x*c) (b := y*c) (c := u) (d := v) (hf.dilate hr).ii
-      (fun _ h => hx _ ((div_le_iff₀ hr).mpr h))
-      (fun _ h => hy _ ((le_div_iff₀ hr).mpr h.le)),
-    intervalIntegral.integral_comp_div _ hr.ne', smul_eq_mul,
-    mul_div_cancel_right₀ _ hr.ne', mul_div_cancel_right₀ _ hr.ne',
-    pay_eq (b := y) hf.ii hx (fun _ h => hy _ h.le)]
-  ring
 
 end
 end OAI.NumberTheory.BSD.RADCOM.C14

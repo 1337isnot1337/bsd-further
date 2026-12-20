@@ -33,15 +33,6 @@ abbrev contract (dir : Plane) (J : ℝ) [Fintype R]
     Flight Plane (A → K) :=
   (x.move (· - J • dir)).fuse y
 
-lemma push_fuse [Fintype R] (x : Flight S (R → K)) (y : Flight S (R × A → K))
-    (f : S → S') (d : ℝ) :
-    (x.fuse y).push f d = (x.push f d).fuse (y.push f d) :=
-  push_join ..
-
-lemma gene_contract (dir : Plane) (J : ℝ) [Fintype R]
-    (x : Flight Plane (R → K)) (y : Flight Plane (R × A → K)) (k : ℕ) :
-    (contract dir J x y).gene k = Gen.contract dir J (x.gene k) (y.gene k) := rfl
-
 end Flight
 
 open Layout
@@ -94,15 +85,6 @@ lemma gene_airRename (e : Hom L M) (g : D.Air Plane K L) (k : ℕ) :
 lemma gene_airProd (g : D.Air Plane K L) (h : D.Air Plane K M) (k : ℕ) :
     (D.airProd g h).gene k = D.prod (g.gene k) (h.gene k) := rfl
 
-lemma gene_airList {E : Type*} (leg : E → Layout τ) (g : ∀ e, D.Air Plane K (leg e))
-    (l : List E) (k : ℕ) :
-    (D.airList 0 leg g l).gene k = D.prodList leg (fun e => (g e).gene k) l := by
-  induction l with
-  | nil => rfl
-  | cons e l ih =>
-    rw [prodList, ← ih]
-    exact D.gene_airProd ..
-
 lemma gene_airMark (a : ℝ) (g : D.Air Plane K L) (k : ℕ) :
     (D.airMark a g).gene k = D.mark a (g.gene k) := rfl
 
@@ -131,10 +113,6 @@ lemma push_airOpen (sites : τ → S) (g : D.Air S K L) :
 omit [Field K] in
 lemma push_airRename (e : Hom L M) (g : D.Air S K L) :
     (D.airRename e g).push f d = D.airRename e (g.push f d) := rfl
-
-lemma push_airProd (g : D.Air S K L) (h : D.Air S K M) :
-    (D.airProd g h).push f d = D.airProd (g.push f d) (h.push f d) := by
-  rw [airProd, airProd, Flight.push_rows, Flight.push_tensor]
 
 lemma push_airMarkAt (o b : S) (g : D.Air S K L) :
     (D.airMarkAt o b g).push f d = D.airMarkAt (f o) (f b) (g.push f d) := by

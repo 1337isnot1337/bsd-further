@@ -84,10 +84,6 @@ variable {s}
 lemma Good.pull (hs : s.Good v) (f : M → L) : (s.pull f).Good v :=
   ⟨hs.body, hs.le, hs.near, hs.has.pull f, fun _ => hs.int _⟩
 
-lemma good_label (q : Setoid L) {h : PL V} (hh : h.Body) :
-    (label q h).Good v :=
-  ⟨hh, le_rfl, .refl _ _, fun _ _ _ => rfl, fun _ => .zero⟩
-
 lemma good_full {h e : PL V} {y : L → K} (hh : h.Body)
     (he : h ≤ e) (near : h =ᶠ[𝓝 0] e) (hy : ∀ x, ValGE v (y x) 0) :
     (full h e y).Good v := ⟨hh, he, near, setoidHas_bot y, hy⟩
@@ -141,18 +137,6 @@ lemma pull_id (a : Kit V L K) : a.pull id = a :=
 lemma pull_pull (a : Kit V L K) (f : M → L) (g : N → M) :
     (a.pull f).pull g = a.pull (f ∘ g) :=
   Finset.image_image
-
-lemma pull_empty (f : M → L) :
-    (∅ : Kit V L K).pull f = ∅ :=
-  Finset.image_empty ..
-
-lemma pull_singleton (s : Sensor V L K) (f : M → L) :
-    ({s} : Kit V L K).pull f = {s.pull f} :=
-  Finset.image_singleton ..
-
-lemma pull_union (a b : Kit V L K) (f : M → L) :
-    (a ∪ b).pull f = a.pull f ∪ b.pull f :=
-  Finset.image_union ..
 
 lemma pull_insert (a : Kit V L K) (s) (f : M → L) :
     Kit.pull (insert s a) f = insert (s.pull f) (a.pull f) :=
@@ -220,9 +204,6 @@ lemma Good.subset (h : a.Good v) (sub : b ⊆ a) : b.Good v :=
 
 lemma Good.union (h : a.Good v) (i : b.Good v) : Good (a ∪ b) v :=
   fun s hs => (Finset.mem_union.mp hs).elim (h s) (i s)
-
-lemma good_singleton : Good {s} v ↔ s.Good v := by
-  simp only [Good, Finset.mem_singleton, forall_eq]
 
 lemma Good.insert (h : a.Good v) (i : s.Good v) :
     Good (insert s a) v :=

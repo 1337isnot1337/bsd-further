@@ -203,14 +203,6 @@ lemma hat_shift (x : base (r a).W A) (t) :
     g.hat a L (shift x t) = shift (g.hat a L x) t :=
   shift_paste ..
 
-lemma hat_inf (x y : base (r a).W A) :
-    g.hat a L (x ⊓ y) = g.hat a L x ⊓ g.hat a L y :=
-  inf_paste ..
-
-lemma hat_sup (x y : base (r a).W A) :
-    g.hat a L (x ⊔ y) = g.hat a L x ⊔ g.hat a L y :=
-  sup_paste ..
-
 variable [Full F]
 
 lemma plain_hat (x : base (r a).W A) :

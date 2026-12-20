@@ -77,16 +77,6 @@ lemma Below.qdeg_le (h : W.Below A B) (hu : W.Reg A U) :
   rw [hu.qdeg, (h.reg_iff.mp hu).qdeg]
   exact (h.post hu).d_le
 
-lemma Reg.qdeg_proj_map (hu : W.Reg A U) (hv : W.Reg A V) (h : U ≤ V) :
-    W.qdeg (W.post A U) (((W.η.ob A).proj U).map V) = W.qdeg A V := by
-  rw [Coh.qdeg, hu.d_post, hu.deg_proj_map hv h, Coh.qdeg]
-  ring
-
-lemma Reg.qdeg_proj_comap (hu : W.Reg A U) (hv : W.Reg (W.post A U) V) :
-    W.qdeg A (((W.η.ob A).proj U).comap V) = W.qdeg (W.post A U) V := by
-  rw [Coh.qdeg, hu.deg_proj_comap hv, Coh.qdeg, hu.d_post]
-  ring
-
 lemma Reg.qdeg_cross (hu : W.Reg A U) (hv : W.Reg B V) :
     W.qdeg (A * B) ((W.η.ob A).cross (W.η.ob B) U V) =
       (W.η.ob A).codim U * W.qdeg B V + W.qdeg A U * (W.η.ob B).codim V := by
@@ -118,10 +108,6 @@ lemma qmod_bot : v.qmod h A ⊥ = A := by
 
 lemma qmod_full : v.qmod h A (v.red h A).full = v.shift h A := by
   rw [qmod, modif_full v p a]
-
-lemma qmod_mono {S' : W.C.Cut} (hS : S ≤ S') :
-    W.Below (v.qmod h A S) (v.qmod h A S') :=
-  (v.modif_mono p a hS).shift v h
 
 lemma qmod_mul_full (b : W.Bundle B) (hS : S ≤ (v.red h A).full) :
     v.qmod h (A * B) (S * B.full) = v.qmod h A S * B := by

@@ -53,10 +53,6 @@ theorem isT_red (p : L.Lines v w) (r : ∀ᶠ i in U, (F i).Places z (v i))
     {h : ℝ} (hh : 0 ≤ h) (ha : Z.Bundle A) : D.IsT (p.red hh (D.blink ha)) (z.red h A) :=
   (D.isB_blink ha).red p r hh
 
-theorem isT_win (p : L.Lines v w) (r : ∀ᶠ i in U, (F i).Places z (v i))
-    {l u : ℝ} (e : l ≤ u) (ha : Z.Bundle A) : D.IsT (p.win e (D.blink ha)) (z.win l u A) :=
-  (D.isB_blink ha).win p r e
-
 theorem specPlaces [L.CutLaws] (p : L.Specializes v w)
     (r : ∀ᶠ i in U, (F i).SpecPlaces z (v i)) :
     D.SpecPlaces z w := by

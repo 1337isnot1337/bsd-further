@@ -72,8 +72,6 @@ def tcompress (I C W : HMat ι) : HMat ι := W.pull (I.tproj C)
 
 variable {I C W Z U : HMat ι}
 
-theorem strict_self (I : HMat ι) : I.Strict I := ⟨1, one_pos, (one_smul _ _).le⟩
-
 theorem Strict.mono (h : I.Strict W) (hle : W ≤ Z) : I.Strict Z :=
   let ⟨ε, hε, h⟩ := h
   ⟨ε, hε, h.trans hle⟩

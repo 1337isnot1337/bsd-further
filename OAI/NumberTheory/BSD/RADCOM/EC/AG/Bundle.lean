@@ -216,12 +216,7 @@ def base (φ : A →+* B) : Bundle (X.base φ) m :=
 @[simp] lemma pull_act (u : Y ⟶ X) {S} (t : Y.Test S) :
     (V.pull u).act t = V.act (t.post u) := rfl
 
-lemma base_act (φ : A →+* B) {S} (t : (X.base φ).Test S) :
-    (V.base φ).act t = V.act t.restrict := rfl
-
 lemma pull_free (u : Y ⟶ X) : (free X m).pull u = free Y m := rfl
-
-lemma base_free (φ : A →+* B) : (free X m).base φ = free (X.base φ) m := rfl
 
 variable {V}
 

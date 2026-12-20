@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SPD.Topology
@@ -147,20 +148,7 @@ theorem arrow_smul {c : ℝ} (hc : c ≠ 0) (x : n → ℝ) (t : ℝ) :
   simp only [div_eq_mul_inv, mul_inv]
   field_simp
 
-theorem arrow_scale (x : n → ℝ) (s t : ℝ) :
-    (p.scale s).arrow x t = (p.arrow x t).scale s := by
-  apply ext_eval
-  intro y
-  rw [eval_arrow, eval_scale, eval_scale, eval_scale, eval_arrow, mat_scale, smul_mulVec,
-    dotProduct_smul, smul_eq_mul]
-  simp only [div_eq_mul_inv, mul_inv]
-  field_simp
-
 end
-
-theorem arrow_pull (g : GL n ℝ) (x : n → ℝ) (t : ℝ) :
-    (p.pull g).arrow x t = (p.arrow (g.val *ᵥ x) t).pull g :=
-  SPD.ext (arrowMat_pull ..)
 
 theorem arrow_diagE (u : n → ℝ) (i : n) (t : ℝ) :
     (diagE u).arrow (Pi.single i 1) t = diagE (u + Pi.single i t) :=
@@ -195,19 +183,11 @@ theorem chord_arrow_right (x : n → ℝ) (s t : ℝ) :
 
 variable {x : n → ℝ}
 
-theorem logdet_arrow (hx : x ≠ 0) (t : ℝ) :
-    (p.arrow x t).logdet = p.logdet + t := by
-  obtain ⟨g,i,a,rfl,ha,e⟩ := p.exists_frame_axis hx
-  simp [arrow_flat _ _ ha e, logdet_flat]
-
 theorem dsq_arrow (hx : x ≠ 0) (s t : ℝ) :
     (p.arrow x s).dsq (p.arrow x t) = (t-s)^2 := by
   obtain ⟨g,i,a,rfl,ha,e⟩ := p.exists_frame_axis hx
   rw [arrow_flat _ _ ha e, arrow_flat _ _ ha e, dsq_flat, Finset.sum_eq_single i] <;> simp
   intro j hj; simp [hj]
-
-theorem dsq_arrow_right (hx : x ≠ 0) (t : ℝ) :
-    p.dsq (p.arrow x t) = t^2 := by simpa using p.dsq_arrow hx 0 t
 
 theorem dist_arrow (hx : x ≠ 0) (s t : ℝ) :
     dist (p.arrow x s) (p.arrow x t) = |t-s| := by

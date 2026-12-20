@@ -115,10 +115,6 @@ theorem inner_split_vec_split_vec [Fintype ι] (x y : ι × Fin 4 → ℝ) :
     ⟪(split ι).vec x, (split ι).vec y⟫ = x ⬝ᵥ y := by
   rw [split_vec_inner, coord_split_vec]
 
-theorem norm_sq_split_vec [Fintype ι] (x : ι × Fin 4 → ℝ) :
-    ‖(split ι).vec x‖ ^ 2 = x ⬝ᵥ x := by
-  rw [← real_inner_self_eq_norm_sq, inner_split_vec_split_vec]
-
 theorem split_mul_adj [Finite ι] :
     split ι * (split ι).adj = (4 : ℝ) • (1 : QMat ι ι) := by
   classical
@@ -132,10 +128,6 @@ theorem split_mul_adj [Finite ι] :
     exact (map_ofNat (algebraMap ℝ ℍ) 4).symm
   · simp [h, Ne.symm h]
 
-theorem coord_select [Finite ι] (f : ι → κ) (x : QCol κ) (p : ι × Fin 4) :
-    coord (select f * x) p = coord x (f p.1, p.2) := by
-  rw [coord_apply, select_mul_apply]; rfl
-
 theorem select_split_vec [Finite ι] [Finite κ] (f : ι → κ) (x : κ × Fin 4 → ℝ) :
     select f * (split κ).vec x = (split ι).vec (fun p => x (f p.1, p.2)) := by
   exact ext fun i j => by rw [select_mul_apply, split_vec_apply, split_vec_apply]
@@ -143,18 +135,5 @@ theorem select_split_vec [Finite ι] [Finite κ] (f : ι → κ) (x : κ × Fin 
 @[simp] theorem select_vec [Finite ι] [Finite κ] (f : ι → κ) (x : κ → ℝ) :
     (select f).vec x = realCol (x ∘ f) := by
   exact ext fun i j => by rw [vec_def, select_mul_apply]; rfl
-
-theorem split_mul_select [Finite ι] [Finite κ] (f : ι → κ) :
-    split ι * select (fun p : ι × Fin 4 => (f p.1, p.2)) = select f * split κ := by
-  apply vec_injective
-  exact LinearMap.ext fun x => by
-    rw [mul_vec, mul_vec, select_split_vec, select_vec, vec_def]
-    rfl
-
-theorem split_mul_eq [Finite ι] [Fintype κ] (A : QMat ι κ)
-    (M : Matrix (ι × Fin 4) κ ℝ) (h : ∀ x, M.mulVec x = coord (A.vec x)) :
-    split ι * ofReal M = A := by
-  apply vec_injective
-  exact LinearMap.ext fun x => by rw [mul_ofReal_vec, h, split_vec_coord]
 
 end OAI.NumberTheory.BSD.RADCOM.QMat

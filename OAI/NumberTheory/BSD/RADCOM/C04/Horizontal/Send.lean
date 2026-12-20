@@ -144,13 +144,6 @@ lemma mono_pair (hf : Valid E A B f) (hk : Valid E A B k)
   rw [Mat.mulVec_pair_eq_zero]
   exact fun p => H v p.1 p.2
 
-lemma mono_send (hf : Valid E A B f)
-    (h : ∀ᶠ D in divFilter, ∀ x ∈ (E.dLine D A).sects, f D x = 0 → x = 0) :
-    (W.hsend E A B f).Mono := by
-  rw [← (hf.conj W).mono_iff]
-  apply W.lit.mono_map hf.ok
-  exact (hf.pair_kernel hf (h.mono fun _ H _ hx ex _ => H _ hx ex)).mono fun _ H v p => H v p p
-
 end Valid
 
 lemma send_image_le {ι : Type} [Fintype ι] {C : ι → HMat ℕ} {p : ι → Op E}

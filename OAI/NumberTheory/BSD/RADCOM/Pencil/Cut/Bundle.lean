@@ -278,28 +278,6 @@ lemma LexCut.sat (hx : F.gen.LexCut X) (hr : F.RegCut X) :
         ((hr hv).comap (hr.bun hu) (F.map_on ..)),
       (hr hv).sat_comap (F.map_on ..), (hr hv).sat_comap (F.map_on ..)]
 
-lemma sat_stable (hr : F.RegCut X) :
-    F.Stable (F.sat X) ↔ F.gen.Stable X :=
-  ⟨fun h => h.gen.congr hr.eta_sat, fun h => h.sat hr⟩
-
-lemma sat_lexCut (hr : F.RegCut X) :
-    F.LexCut (F.sat X) ↔ F.gen.LexCut X :=
-  ⟨fun h => h.gen.congr hr.eta_sat, fun h => h.sat hr⟩
-
 variable [W.Strict]
-
-lemma Stable.gen_pre (hx : F.gen.Stable X) (hr : F.RegCut X) :
-    (F.pre X).gen.EqOn (F.gen.sub X) F.dom :=
-  ((hx.sat hr).pushT_sub W.η).trans ((EqOn.refl F.gen _).sub hr.eta_sat)
-
-lemma Stable.gen_post (hx : F.gen.Stable X) (hr : F.RegCut X) :
-    (F.post X).gen.EqOn (F.gen.quot X) F.dom :=
-  ((hx.sat hr).pushT_quot W.η).trans ((EqOn.refl F.gen _).quot hr.eta_sat)
-
-lemma Stable.gen_satCell (hx : F.gen.Stable X) (hy : F.gen.Stable Y)
-    (rx : F.RegCut X) (ry : F.RegCut Y) :
-    (F.satCell X Y).gen.EqOn (F.gen.cell X Y) F.dom :=
-  ((hx.sat rx).pushT_cell W.η (hy.sat ry)).trans
-    ((EqOn.refl F.gen _).cell rx.eta_sat ry.eta_sat)
 
 end OAI.NumberTheory.BSD.RADCOM.Pen

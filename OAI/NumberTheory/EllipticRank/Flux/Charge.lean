@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Flux.Request
 public import OAI.NumberTheory.EllipticRank.HX.Fares
@@ -146,10 +147,6 @@ theorem Clean.id (x : Bare X) : Clean (Hom.id X) := .spell (.id _) x x
 def Washed (U : X.Sub) := charge m U = 0
 
 theorem Clean.washed_graph (h : Clean f) : Washed f.graph := h
-
-theorem Bare.washed_top (x : Bare X) : Washed (⊤ : X.Sub) := x.charge_top
-
-theorem Bare.washed_bot (x : Bare X) : Washed (⊥ : X.Sub) := x.charge_bot
 
 namespace Washed
 variable {U : X.Sub} {V : Y.Sub}

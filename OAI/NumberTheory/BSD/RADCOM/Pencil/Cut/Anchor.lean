@@ -42,13 +42,6 @@ lemma RawLex.rawEx_of_rank (h : F.RawLex) (hl : F.IsLocal ℓ)
 
 variable [T.Laws] [Laws] [C.Reg] {D : Set (HMat ℕ)}
 
-lemma Lex.ex_of_grid_rank (hf : F.Lex) (hl : F.IsLocal ℓ)
-    (hg : Grid F.supp D) (hd : hull F.supp D = F.dom)
-    (he : DiagConcave F.supp D (fun u => ℓ.obj (F.obj u))) :
-    F.Ex := by
-  have hD : D ⊆ F.dom := hd ▸ hg.subset_hull
-  exact hf.ex_of_grid ((hf.rawLex.over hD hg).rawEx_of_rank (hl.over hD) he) hd
-
 lemma RawLexCut.rawFlatCut_of_rank (hx : F.RawLexCut X) (hf : F.RawLex) (hl : F.IsLocal ℓ)
     (he : DiagConcave F.supp F.dom (fun u => ℓ (X u))) :
     F.RawFlatCut X := by

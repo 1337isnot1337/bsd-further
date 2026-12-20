@@ -187,10 +187,6 @@ theorem tlink_arr [L.FractionLaws] (hx : Z.Tor X) (hy : Z.Tor Y) (hf : f :ₒ X 
     (D.tlink hx).Arr (D.tlink hy) (fun i => (F i).c.arr f) (D.c.arr f) :=
   (D.isT_tlink hx).arr (D.isT_tlink hy) hf
 
-theorem tlink_cut (hx : Z.Tor X) (h : J ≤ X.full) :
-    (D.tlink hx).Cut (fun i => (F i).c.cut J) (D.c.cut J) :=
-  (D.isT_tlink hx).cut h
-
 variable {v : ∀ i, (W i).Place} {w : V.Place} {z : Z.Place}
 
 theorem places (p : L.Lines v w) (h : ∀ᶠ i in U, (F i).Places z (v i)) :

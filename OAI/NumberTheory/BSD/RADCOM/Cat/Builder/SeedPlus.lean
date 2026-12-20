@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.PreaddPlus
 
@@ -86,9 +87,6 @@ theorem box_eq (u : Cut A) (v : Cut B) :
 
 theorem sup_eq_map (u v : Cut A) :
     u ⊔ v = s.map (P.copair (P.id A) (P.id A)) (s.box u v) := by simp
-
-theorem inf_eq_comap (u v : Cut A) :
-    u ⊓ v = s.comap (P.pair (P.id A) (P.id A)) (s.box u v) := by simp
 
 theorem map_inl (B) (u : Cut A) :
     s.map (P.inl A B) u = s.box u ⊥ := by simp [box_eq]

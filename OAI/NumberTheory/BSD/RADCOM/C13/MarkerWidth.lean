@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Marks
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Mask
@@ -157,16 +158,6 @@ theorem diag_update_z (i : Fin d) (c : ℚ) :
     M.diag a (update w i c) = M.diag a w +
       (c - w i) • (unitRow (M.Z i)).sq := by
   rw [diag, diag, diagWidth_update, add_assoc]
-
-theorem center_update_y (i : Fin d) (c : ℚ) :
-    M.center (update a i c) w t = M.center a w t +
-      (c - a i) • (unitRow (M.Y i) - t i • unitRow M.vl).sq := by
-  rw [center, center, centerWidth_update, add_right_comm]
-
-theorem center_update_z (i : Fin d) (c : ℚ) :
-    M.center a (update w i c) t = M.center a w t +
-      (c - w i) • (unitRow (M.Z i) - t i • unitRow (M.vr i)).sq := by
-  rw [center, center, centerWidth_update, add_assoc]
 
 theorem diag_add_single_y (i : Fin d) (c : ℚ) :
     M.diag (a + Pi.single i c) w = M.diag a w +

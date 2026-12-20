@@ -155,10 +155,6 @@ lemma fromRows_inl_inr : (inl d e).fromRows (inr d e) = one (d.sum e) := by
       Matrix.fromRows_apply_inr, Matrix.fromCols_apply_inl, Matrix.fromCols_apply_inr] <;>
     simp [one, Matrix.one_apply]
 
-lemma fst_mul_inl_add_snd_mul_inr :
-    (fst d e).mul (inl d e) + (snd d e).mul (inr d e) = one (d.sum e) := by
-  rw [← fromRows_split, fromRows_inl_inr]
-
 end First.IMat
 
 namespace Tape.Dim

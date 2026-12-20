@@ -129,8 +129,4 @@ lemma Fixes.inv (hg : Fixes g K) : Fixes g⁻¹ K :=
 lemma map_mem_alg (g : AutC) {x} : g x ∈ alg ↔ x ∈ alg :=
   map_mem_algebraicClosure_iff g.toRingHom.toRatAlgHom
 
-lemma exists_rat_of_fixed {z : ℂ} (h : ∀ g : AutC, g z = z) :
-    ∃ q : ℚ, ↑q = z :=
-  mem_iff_fixed (K := ⊥) |>.mpr fun g _ => h g
-
 end OAI.NumberTheory.ShaFiniteness

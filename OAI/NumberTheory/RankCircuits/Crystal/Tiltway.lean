@@ -93,11 +93,6 @@ lemma lunge_chase (a k) :
     ((z.sticker_fChase l a).mul (z.sticker_poolSlam l a k))
     fun _ _ => latch_chase ..
 
-lemma poolSlam_add (a k j) :
-    z.poolSlam s a (k+j) = z.poolSlam s a k * z.poolSlam s a j :=
-  (z.sticker_poolSlam l a _).eq ((z.sticker_poolSlam l a k).mul (z.sticker_poolSlam l a j))
-    fun _ _ => rivet_add ..
-
 lemma poolSlam_zero (a) : z.poolSlam s a 0 = 1 :=
   (z.sticker_poolSlam l a _).eq (z.sticker_one l) fun _ _ => rivet_zero ..
 
@@ -113,10 +108,5 @@ lemma lunge_motion (a k m) : Commute (z.lunge s a k) (z.poolMotion s m) :=
 
 lemma poolSlam_motion (a k m) : Commute (z.poolSlam s a k) (z.poolMotion s m) :=
   (z.sticker_poolSlam l a k).commute (z.sticker_poolMotion l m) fun _ _ => spiral_move ..
-
-lemma thrust_motion (a b θ m) : Commute (z.thrust s a b θ) (z.poolMotion s m) := by
-  unfold thrust; split
-  · exact z.lunge_motion l ..
-  · exact z.poolSlam_motion l ..
 
 end OAI.NumberTheory.RankCircuits.Archive

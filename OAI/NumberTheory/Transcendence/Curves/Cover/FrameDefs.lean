@@ -90,10 +90,6 @@ theorem mem_Bdd_poly {n : ℤ} {a : L.R} :
 theorem algebraMap_poly {n : ℤ} {a : L.R} (h : a ∈ L.Bdd n) :
     algebraMap k[X] L.R (L.poly a) = a := (L.mem_Bdd_poly.mp h).1
 
-theorem poly_degree {n : ℤ} {a : L.R} (h : a ∈ L.Bdd n) (ha : L.poly a ≠ 0) :
-    ((L.poly a).natDegree : ℤ) ≤ n :=
-  L.algebraMap_mem_Bdd.mp (by rw [L.algebraMap_poly h]; exact h) ha
-
 end Line
 
 namespace Cover
@@ -128,8 +124,6 @@ theorem W_mono : Monotone A.W := fun _ _ h _ ha =>
     (mul_le_mul_of_nonneg_right (neg_le_neg h) (by positivity))) (ha.2 K ι e p hp)⟩
 
 variable {A} {m n : ℤ} {a b : A}
-
-theorem mem_reg_of_mem_W (ha : a ∈ A.W n) : a ∈ A.reg := ha.1
 
 theorem mul_mem_W (ha : a ∈ A.W m) (hb : b ∈ A.W n) : a*b ∈ A.W (m+n) :=
   ⟨A.reg.mul_mem ha.1 hb.1, fun K _ ι e p hp => by
@@ -178,11 +172,6 @@ theorem smul_mem_W {r : L.R} (hr : r ∈ L.Bdd m) (ha : a ∈ A.W n) :
 
 theorem map_mem_reg {B : Cover L} (f : A →ₐ[L.R] B) (ha : a ∈ A.reg) :
     f a ∈ B.reg := IsIntegral.map f ha
-
-theorem map_mem_W {B : Cover L} (f : A →ₐ[L.R] B) (ha : a ∈ A.W n) :
-    f a ∈ B.W n :=
-  ⟨map_mem_reg f ha.1, fun K _ ι e p hp =>
-    ha.2 K ι e (pull f p) (by simpa only [z_pull])⟩
 
 variable (A)
 

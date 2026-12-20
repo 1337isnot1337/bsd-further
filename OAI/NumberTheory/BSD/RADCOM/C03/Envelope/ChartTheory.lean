@@ -35,13 +35,6 @@ theorem Saturated.strips (h : W.Saturated A U) (k : W.Saturated B V)
 
 variable [W.Strict] {X X' Y Y' : W.G.Cut}
 
-theorem Reg.sat_strips (x : W.Reg A X) (y : W.Reg B Y)
-    (x' : W.Reg A X') (y' : W.Reg B Y') (hx : X' ≤ X) (hy : Y' ≤ Y) :
-    W.sat (A * B) (X' * Y ⊔ X * Y') =
-      W.sat (A * B) (X' * Y) ⊔ W.sat (A * B) (X * Y') := by
-  rw [x'.sat_mul y, x.sat_mul y']
-  exact x'.sat_bend x hx y' y hy
-
 theorem Reg.strips (x : W.Reg A X) (y : W.Reg B Y)
     (x' : W.Reg A X') (y' : W.Reg B Y') (hx : X' ≤ X) (hy : Y' ≤ Y) :
     W.deg (A * B) (X' * Y') + W.deg (A * B) (X' * Y ⊔ X * Y') =
@@ -74,10 +67,6 @@ theorem chart_rational_iff :
     W.chart.Rational A B g ↔ W.Rational A B g :=
   ⟨W.tautological.rational,
    fun h => (W.tautological.rational_iff h.left h.right).mp h⟩
-
-theorem chart_pole (A B g) : W.chart.pole A B g = W.pole A B g := by
-  change W.deg A (W.η.ob A).full - W.deg (A ⊞ B) g.graph = _
-  rw [deg_full]; rfl
 
 theorem chart_tight_iff :
     W.chart.Tight A B g ↔ W.Integral A B g ∧ W.Saturated B (W.lift A B g).im :=

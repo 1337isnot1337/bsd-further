@@ -226,18 +226,6 @@ theorem grid_fiber (n) (i : I) (x) :
     ker lo hi a P I n {g | g i = x} = single (a i) (P i) n x :=
   (h.gridFam n).kerSet_eval_singleton (Subset.refl _) i x
 
-theorem grid_cylinder {κ : Type*} {b : κ → ℝ} {Q : κ → E.dyadic → ℝ → L}
-    {J : Finset κ} {n} (f : J → I)
-    (hf : ∀ j : J, ∀ x,
-      single (a (f j)) (P (f j)) n x = single (b j) (Q j) n x) (c) :
-    ker lo hi a P I n {g | g ∘ f ∈ c} = ker lo hi b Q J n c :=
-  (h.gridFam n).kerSet_cylinder (Subset.refl _) f hf c
-
-theorem grid_restrict {J : Finset ι} (hj : J ⊆ I) (n c) :
-    ker lo hi a P I n {g | (fun j : J => g ⟨j, hj j.property⟩) ∈ c} =
-      ker lo hi a P J n c :=
-  (h.gridFam n).kerSet_restrict (Subset.refl _) hj c
-
 theorem grid_lower (hu : FamStable lo hi I a P u) (n c) :
     ker lo u a (fun i g t => u ⊓ P i g t) I n c = u ⊓ ker lo hi a P I n c :=
   (h.gridFam n).kerSet_lower (Subset.refl _) (h.gridFam_stable hu n) c

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Price
 
@@ -42,12 +43,6 @@ lemma cap_mono (ha : 0 < a) (hc : 0 < c) (hab : a ≤ b) (hcd : c ≤ d) (htu : 
     cap a c t ≤ cap b d u := by
   unfold cap
   gcongr
-
-lemma cap_lt_left (ha : 0 < a) (hc : 0 < c) (t : ℝ) : cap a c t < Real.exp t * a :=
-  harm_lt_left (mul_pos (Real.exp_pos _) ha) hc
-
-lemma cap_lt_right (ha : 0 < a) (hc : 0 < c) (t : ℝ) : cap a c t < c :=
-  harm_lt_right (mul_pos (Real.exp_pos _) ha) hc
 
 lemma harm_self (a : ℝ) : harm a a = a/2 := by
   convert harm_mul a 1 1 using 1

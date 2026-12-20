@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
@@ -268,10 +269,6 @@ end
 end
 
 theorem shiftMap_ob (A) : (v.shiftMap t).ob A = v.shift t A := rfl
-
-theorem shiftMap_arr (f) : (v.shiftMap t).arr f = v.shiftArr t f := rfl
-
-theorem shiftMap_cut (U) : (v.shiftMap t).cut U = v.shiftCut t U := rfl
 
 instance : (v.shiftMap t).IsEquiv where
   le_of _ _ _ _ _ h := (v.shiftCut_le_shiftCut t).mp h

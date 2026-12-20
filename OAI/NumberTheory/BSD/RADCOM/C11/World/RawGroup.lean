@@ -151,14 +151,6 @@ theorem group_words :
     c.map (fun g => g.quad (combine (Function.uncurry (separate ∘ p))))
   exact congrArg _ (funext fun g => g.quad_select_equiv _ _ _ (fun _ => rfl))
 
-theorem group_restriction [Fintype I] [DecidableEq I] [Nonempty I]
-    (p : I → QCol (J × σ)) :
-    ((w.group J).words.chart p).Restriction
-      (w.words.chart (Function.uncurry (separate ∘ p)))
-      (fun A => Ob.Col.flatten A (.refl _)) := by
-  rw [group_words]
-  exact w.words.restriction_group _
-
 variable {w}
 variable [C.Length] [C.Rectangle] [C.Linear KB]
 

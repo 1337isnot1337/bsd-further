@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Cast
 public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Pitch
@@ -52,10 +53,6 @@ theorem playable_bow {x : Packet E ⟶ᵢ Tone E} (h : Briefly x) {t z}
     (a : Briefly t) (b : Briefly z) : Playable (bow x t z) := by
   apply playable; intro j hj; rw [bow_val]
   exact salt_tuneful (by brief) (tone_log E) h (by brief [terse_tick hj])
-
-theorem hears_bow (x : Packet E ⟶ᵢ Tone E) (t z) :
-    Hears tickDepth (bow x t z) x := by
-  intro _ _; rw [bow_val]; exact salt_keyed ..
 
 theorem terse_bow_time {t} (h : t ≤ endTime) : Terse t :=
   terse_small_nat (by

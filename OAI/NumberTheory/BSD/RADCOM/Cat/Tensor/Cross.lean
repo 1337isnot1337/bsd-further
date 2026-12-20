@@ -70,19 +70,6 @@ theorem cross_sup_right (X Y : C.Ob) (U V V' : C.Cut) :
     X.cross Y U (V ⊔ V') = X.cross Y U V ⊔ X.cross Y U V' := by
   rw [← cross_sup_sup, sup_idem]
 
-theorem cross_finset_sup_sup {ι : Type*}
-    (X Y : C.Ob) (s : Finset ι) (U V : ι → C.Cut) :
-    X.cross Y (s.sup U) (s.sup V) =
-      s.sup (fun i => X.cross Y (U i) (V i)) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert _ _ _ ih => simp only [Finset.sup_insert, cross_sup_sup, ih]
-
-theorem mul_le_cross (X : C.Ob) (U : C.Cut) (hv : V ≤ Y.full) :
-    U*V ≤ X.cross Y U V :=
-  (mul_le_mul_right hv _).trans le_sup_left
-
 theorem map_swap_cross (hu : U ≤ X.full) (hv : V ≤ Y.full) :
     (X.swap Y).map (X.cross Y U V) = Y.cross X V U := by
   rw [cross, map_sup, map_swap_mul hu le_rfl, map_swap_mul le_rfl hv, sup_comm, cross]

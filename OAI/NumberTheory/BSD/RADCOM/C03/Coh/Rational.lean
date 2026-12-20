@@ -57,12 +57,6 @@ theorem d_domain_inv (i : f.Iso) :
   rw [(h.inv i).pole_eq, h.pole_eq] at e
   linarith
 
-theorem isom_domain (i : f.Iso) :
-    W.Isom (W.domain A B f) (W.domain B A f.inv) f := by
-  apply Integral.isom _ i (h.d_domain_inv i).le
-  rw [← (h.inv i).integral_comp_iff h.integral, i.inv_comp, h.integral.on.src]
-  exact h.below.toIntegral
-
 theorem reg_map (x : W.Reg A X) : W.Reg B (f.map X) :=
   h.integral.reg_map (h.below.reg_iff.mpr x)
 

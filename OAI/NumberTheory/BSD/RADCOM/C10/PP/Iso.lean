@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Split
@@ -176,9 +177,6 @@ namespace Ctx
 namespace Iso
 
 variable {a b c : Ctx P}
-
-theorem ext_deskIso {e f : a.Iso b} (h : e.toIso = f.toIso) : e = f := by
-  cases e; cases f; cases h; rfl
 
 def refl (a : Ctx P) : a.Iso a := ⟨.refl _, rfl⟩
 

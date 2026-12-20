@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.LatticeDefs
 
@@ -31,9 +32,6 @@ lemma ws_le {s : Finset ι} {f : ι → α} {a : α} :
   | @insert i s h ih =>
     rw [ws_insert h, sup_le_iff, ih, Finset.forall_mem_insert]
     exact and_left_comm
-
-lemma ws_nonneg (s : Finset ι) (f : ι → α) : 0 ≤ ws s f :=
-  (ws_le.mp (le_refl (ws s f))).1
 
 lemma le_ws (f : ι → α) {s : Finset ι} {i : ι} (hi : i ∈ s) : f i ≤ ws s f :=
   (ws_le.mp (le_refl (ws s f))).2 i hi

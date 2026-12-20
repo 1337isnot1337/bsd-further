@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Unary
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Extra
@@ -83,12 +84,6 @@ theorem neutral_unary : W.Neutral (W.unary t w) :=
     rwa [h, W.r_zero] at hw
   · intro h
     exact (W.bundle_unary ..).eq_zero ((W.r_unary ..).trans (max_eq_right h))
-
-theorem colors_unary : (W.unary t w).Colors {t} := .tag _ rfl
-
-theorem colors_eta_unary : (W.η.ob (W.unary t w)).Colors {t} := by
-  rw [unary, W.η.ob_tagT]
-  exact .tag _ rfl
 
 theorem unary_apart {t t' w w' : ℝ} (hne : t ≠ t') :
     (W.unary t w).Apart (W.unary t' w') :=

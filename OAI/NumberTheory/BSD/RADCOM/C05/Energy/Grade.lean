@@ -261,14 +261,6 @@ lemma fd_cat {x} (hx : c.CanCatF x) :
   rw [fd, fd]
   simp_rw [h.slab_cat hx]
 
-lemma fd_grade_aligned {x} (hx : c.AlignedF x) :
-    (d.grade c).fd (c.gradeF x) = d.fd x := by
-  rw [← h.fd_cat hx.canCatF, hx.catF_gradeF]
-
-lemma fd_flag_center {a} (ha : Antitone a) :
-    d.fd (c.flag a) = (d.grade c).fd (c.center a) := by
-  rw [c.flag_eq_catF ha, h.fd_cat (c.canCatF_center ha)]
-
 variable (hc : d.ChainReg c)
 include hc
 

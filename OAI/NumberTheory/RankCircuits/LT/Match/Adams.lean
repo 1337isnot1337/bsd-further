@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Ring.Hom.Defs
 import Mathlib.Tactic.Ring
@@ -45,14 +46,6 @@ end
 
 section
 variable {R : Type u} [CommRing R]
-
-theorem adams_roots (n : ℕ) (a b : R) : adams n (a+b) (a*b) = a^n + b^n := by
-  induction n using Nat.twoStepInduction with
-  | zero => simp [one_add_one_eq_two]
-  | one => simp
-  | more n h h' =>
-    rw [adams_add_two, h, h']
-    ring
 
 theorem adams_scale (n : ℕ) (r x z : R) :
     adams n (r*x) (r^2*z) = r^n * adams n x z := by

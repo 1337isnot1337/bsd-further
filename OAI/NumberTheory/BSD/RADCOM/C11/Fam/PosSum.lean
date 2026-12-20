@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordOps
@@ -139,22 +140,6 @@ include h
 theorem matrixLaw : (w.phase q).free.MatrixLaw :=
   (w.phase q).matrixLaw_free_iff.mpr fun p =>
     (h.good (PProbe.arr q p.vec)).law
-
-theorem test_good (hX : 0 ≤ X) :
-    (P.point I).Good (w.test q X).free (w.test q X).famShapes (W.word I).familyBase := by
-  obtain ⟨_, _, _, x, b⟩ := Plane.exists_free_blend (h.matrixLaw q) hX
-  exact b.op_good fun i => h.good (PProbe.arr q (x i))
-
-theorem test_gauged (hX : 0 ≤ X) :
-    (P.point I).Gauged (w.test q X).free (w.test q X).famShapes (W.word I).familyBase := by
-  obtain ⟨_, _, _, x, b⟩ := Plane.exists_free_blend (h.matrixLaw q) hX
-  exact b.op_gauged fun i => h.gauged (PProbe.arr q (x i))
-
-theorem test_rational (hX : 0 ≤ X) :
-    (P.point I).Rational (w.test q X).free (W.word I).familyBase := by
-  obtain ⟨ι, _, _, x, b⟩ := Plane.exists_free_blend (h.matrixLaw q) hX
-  let i := Classical.arbitrary ι
-  exact (b.op_rational_iff i).mpr (h.rational (PProbe.arr q (x i)))
 
 end Valid
 

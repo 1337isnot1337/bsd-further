@@ -168,19 +168,6 @@ lemma hard_le_PHi (ne : ∃ x, D.Reg x ∧ x ≤ a) (t : ℝ) {w : ℝ} (hw : 0 
   exact (h.sortLe_hard hp a w).hi ((h.restrict_le ne).penalize hp)
     (h.penalize (hp.push hw a)) (by linarith)
 
-lemma PHi_le_hard (ne : ∃ x, D.Reg x ∧ a ≤ x) (t : ℝ) {w : ℝ} (hw : 0 ≤ w) :
-    D.PHi (p.push w a) (t+w) ≤ (D.restrict (a ≤ ·)).PHi p t := by
-  unfold PHi
-  exact (h.sortLe_hard' hp a w).hi (h.penalize (hp.push hw a))
-    ((h.restrict_ge ne).penalize hp) (by linarith)
-
-lemma antitoneOn_PLo_push (a : L) (t : ℝ) :
-    AntitoneOn (fun w => D.PLo (p.push w a) t) (Ici 0) := by
-  intro v hv w hw l
-  unfold PLo
-  exact (h.sortLe_push hp hw l a).lo (h.penalize (hp.push hw a))
-    (h.penalize (hp.push hv a)) (by linarith)
-
 lemma monotoneOn_PLo_push (a : L) (t : ℝ) :
     MonotoneOn (fun w => D.PLo (p.push w a) (t+w)) (Ici 0) := by
   intro v hv w hw l
@@ -284,10 +271,6 @@ lemma tendsto_P_single' (ne : ∃ x, D.Reg x ∧ a ≤ x) (t : ℝ) :
       (𝓝 ((D.restrict (a ≤ ·)).H (-t))) := by
   simpa [Pens.push,P_append] using h.tendsto_P_push' Pens.empty_nonneg ne t
 
-lemma tendsto_PLo_single (ne : ∃ x, D.Reg x ∧ a ≤ x) (t : ℝ) :
-    Tendsto (fun w => D.PLo (.single w a) (t+w)) atTop (𝓝 ((D.restrict (a ≤ ·)).lo (-t))) := by
-  simpa [Pens.push,PLo,penalize_append] using h.tendsto_PLo_push Pens.empty_nonneg ne t
-
 /-! ### Upper semicontinuity -/
 
 variable {α : Type*} [TopologicalSpace α] {f : α → Pens ι L} {g : α → L} {t : α → ℝ}
@@ -312,25 +295,6 @@ lemma usc_P_ge (ne : ∀ i, ∃ x, D.Reg x ∧ g i ≤ x)
       (continuous_const.mul hg.len)
   filter_upwards [c.continuousAt.eventually (gt_mem_nhds hw)] with j hj
   exact (h.hard_le' (ne j) _ _ w).trans_lt hj
-
-lemma usc_P_Icc {a b : α → L} (ne : ∀ i, ∃ x, D.Reg x ∧ x ∈ Icc (a i) (b i))
-    (nn : ∀ i, (f i).Nonneg) (hf : Continuous f)
-    (ha : Continuous a) (hb : Continuous b) (ht : Continuous t) :
-    UpperSemicontinuous fun i => (D.restrict (· ∈ Icc (a i) (b i))).P (f i) (t i) := by
-  have ne₁ i : ∃ x, D.Reg x ∧ a i ≤ x := (ne i).imp fun _ hx => ⟨hx.1,hx.2.1⟩
-  have ne₂ i : ∃ x, (D.restrict (a i ≤ ·)).Reg x ∧ x ≤ b i :=
-    (ne i).imp fun _ hx => ⟨⟨hx.1,hx.2.1⟩,hx.2.2⟩
-  have eq i : D.restrict (· ∈ Icc (a i) (b i)) =
-      (D.restrict (a i ≤ ·)).restrict (· ≤ b i) :=
-    Deg.ext (fun _ => and_assoc.symm) (fun _ => rfl)
-  simp_rw [eq]
-  intro i c hc
-  have k i := h.restrict_ge (ne₁ i)
-  obtain ⟨w,hw,hl⟩ := ((eventually_ge_atTop (0 : ℝ)).and
-    (((k i).tendsto_P_push (nn i) (ne₂ i) (t i)).eventually (gt_mem_nhds hc))).exists
-  filter_upwards [h.usc_P_ge ne₁ (fun j => (nn j).push hw (b j))
-    (Pens.continuous_push hf continuous_const hb) ha ht i c hl] with j hj
-  exact ((k j).hard_le (ne₂ j) _ _ w).trans_lt hj
 
 end ClosedLaw
 

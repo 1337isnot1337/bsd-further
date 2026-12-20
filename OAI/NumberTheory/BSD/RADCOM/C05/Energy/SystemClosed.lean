@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
@@ -103,10 +104,6 @@ lemma adm_testPD (hX : X.PD) : (d.test X).Adm x ↔ d.Adm x := by
 
 lemma adm_sidePD (f : ι → F L) (ha : a.1.PD) : (d.side f a).Adm x ↔ d.Adm x := by
   rw [adm_side, h.adm_testPD ha]
-
-lemma adm_opt_sidePD (f : ι → F L) (ha : a.1.PD) (ha' : 0 ≤ a.2) :
-    d.Adm (d.side f a).opt :=
-  (h.adm_sidePD f ha).mp (h.sidePD f ha ha').adm_opt
 
 lemma cadd_bound (hx : d.Adm x) (hy : d.Adm y) :
     d.Adm (cadd x y) ∧ d.fd x + d.fd y ≤ d.fd (cadd x y) := by

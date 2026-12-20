@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.ProjectorDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
@@ -207,12 +208,6 @@ theorem sign_map_le (h : p.map U ≤ U) : p.sign.map U ≤ U := by
   have hx' := h (p.mem_map_of_mem hx)
   rw [hp.toOn.sign_apply]
   exact U.sub_mem (X.id_mem_of_mem hx) (U.add_mem hx' hx')
-
-theorem sign_map_eq (hu : U ≤ X.full) (h : p.map U ≤ U) : p.sign.map U = U := by
-  have h' := hp.sign_map_le h
-  refine le_antisymm h' ?_
-  have hh := p.sign.map_mono h'
-  rwa [← map_comp, hp.sign_sign, map_id, inf_eq_left.mpr hu] at hh
 
 end Proj
 

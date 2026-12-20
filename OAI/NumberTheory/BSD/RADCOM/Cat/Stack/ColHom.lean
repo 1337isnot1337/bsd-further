@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.HomExtra
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Hom
@@ -144,10 +145,5 @@ theorem cdesc_opM (X : C.Ob) {j : Type*} [Fintype j]
     (p : j → X.End) (M : Matrix j ι X.End) :
     cdesc p ⊚ₜ X.opM M = cdesc (Matrix.vecMul p M) :=
   Hom.ext (X.opRow_vecMul p M).symm
-
-theorem isUnit_opM_iff (X : C.Ob) {j : Type*} [Fintype j] [DecidableEq j]
-    (M : Matrix j j X.End) :
-    IsUnit (X.opM M) ↔ IsUnit M :=
-  (isUnit_iff_iso _).trans (X.iso_opMat_iff_isUnit M)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Ob

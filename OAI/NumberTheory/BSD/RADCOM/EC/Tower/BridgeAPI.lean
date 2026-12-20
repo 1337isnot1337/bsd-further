@@ -125,14 +125,6 @@ def levelEquiv (T : Tower) [T.CoreBridge] (hD : 0 < D) (hW : (D ^ 2 • W).Stand
   left_inv a := Subtype.ext (T.ofLevel_levelSection a.property)
   right_inv s := Subtype.ext (T.levelSection_ofLevel hD hW s.property)
 
-lemma levelEquiv_apply (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color)
-    (a : T.level D W) :
-    (T.levelEquiv hD hW a).val = T.levelSection D W a := rfl
-
-lemma levelEquiv_symm_apply (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color)
-    (s : (T.levelLine D W).sects) :
-    ((T.levelEquiv hD hW).symm s).val = T.ofLevel D W s := rfl
-
 variable [T.Levels]
 
 lemma levelSection_mul (ha : a ∈ T.level D W) (hb : b ∈ T.level D V) :
@@ -170,60 +162,5 @@ lemma levelSection_bpf (ha : a ∈ T.level D W) (hb : b ∈ T.level D V) :
 end
 
 variable [T.Bridge]
-
-lemma pull_ofLevel {D' : ℕ} {P B : QMat ℕ ℕ}
-    (hD : 0 < D) (hD' : 0 < D') (hW : (D ^ 2 • W).Doubled True color)
-    (hB : B.Integral True color color) (e : D' • P = D • B)
-    (hs : s ∈ (T.levelLine D W).sects) :
-    T.pull P (T.ofLevel D W s) =
-      T.ofLevel D' (W.pull P) (T.E.widthPull kbI color color (D ^ 2 • W) B s) := by
-  have ha := T.ofLevel_mem hD hW.standard s
-  have := T.ofLevel_levelSection (T.pull_level hD' hW hB e ha)
-  rwa [T.levelSection_pull hD' hW hB e ha, T.levelSection_ofLevel hD hW.standard hs,
-    eq_comm] at this
-
-lemma ofLevel_transition [T.Levels] {n : ℕ} (hD : 0 < D) (hn : 0 < n)
-    (hW : (D ^ 2 • W).Standard True color) (hs : s ∈ (T.levelLine D W).sects) :
-    T.ofLevel (D*n) W (T.E.widthPullN kbI color (D ^ 2 • W) n s) =
-      T.ofLevel D W s := by
-  have ha := T.ofLevel_mem hD hW s
-  have := T.ofLevel_levelSection (T.level_mono (Nat.mul_pos hD hn) ⟨n,rfl⟩ W ha)
-  rwa [T.levelSection_transition hn ha, T.levelSection_ofLevel hD hW hs] at this
-
-lemma ofLevel_sx (i : ℕ) :
-    T.ofLevel 1 ((2:ℕ) • HMat.diagId {i})
-      ((T.E.axis KB color i).comap ((T.curve i).sx KB)) = T.sx i := by
-  rw [← T.levelSection_sx, T.ofLevel_levelSection (T.sx_level Nat.one_pos i)]
-
-lemma levelSection_sx_eq (hD : 0 < D) (i : ℕ) :
-    T.levelSection D ((2:ℕ) • HMat.diagId {i}) (T.sx i) =
-      T.E.widthPullN kbI color ((2:ℕ) • HMat.diagId {i}) D
-        ((T.E.axis KB color i).comap ((T.curve i).sx KB)) := by
-  simpa only [one_mul, one_pow, one_smul, T.levelSection_sx] using
-    T.levelSection_transition hD (T.sx_level Nat.one_pos i)
-
-lemma ofLevel_sy (i : ℕ) :
-    T.ofLevel 1 ((3:ℕ) • HMat.diagId {i})
-      ((T.E.axis KB color i).comap ((T.curve i).sy KB)) = T.sy i := by
-  rw [← T.levelSection_sy, T.ofLevel_levelSection (T.sy_level Nat.one_pos i)]
-
-lemma levelSection_sy_eq (hD : 0 < D) (i : ℕ) :
-    T.levelSection D ((3:ℕ) • HMat.diagId {i}) (T.sy i) =
-      T.E.widthPullN kbI color ((3:ℕ) • HMat.diagId {i}) D
-        ((T.E.axis KB color i).comap ((T.curve i).sy KB)) := by
-  simpa only [one_mul, one_pow, one_smul, T.levelSection_sy] using
-    T.levelSection_transition hD (T.sy_level Nat.one_pos i)
-
-lemma ofLevel_sz (i : ℕ) :
-    T.ofLevel 1 (.diagId {i})
-      ((T.E.axis KB color i).comap ((T.curve i).sz KB)) = T.sz i := by
-  rw [← T.levelSection_sz, T.ofLevel_levelSection (T.sz_level Nat.one_pos i)]
-
-lemma levelSection_sz_eq (hD : 0 < D) (i : ℕ) :
-    T.levelSection D (.diagId {i}) (T.sz i) =
-      T.E.widthPullN kbI color (.diagId {i}) D
-        ((T.E.axis KB color i).comap ((T.curve i).sz KB)) := by
-  simpa only [one_mul, one_pow, one_smul, T.levelSection_sz] using
-    T.levelSection_transition hD (T.sz_level Nat.one_pos i)
 
 end OAI.NumberTheory.BSD.RADCOM.Tower

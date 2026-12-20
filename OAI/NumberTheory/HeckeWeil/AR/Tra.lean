@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.TraLat
@@ -154,9 +155,6 @@ instance [BTCone X] {D : Tits X} : BTCone (Tra D) where
 
 lemma axialSolar_proj [AxialCone X] (D : Tits X) : AxialSolar (proj D) :=
   ⟨isSolar_proj D, proj_shift D⟩
-
-lemma orderedSolar_proj [BTCone X] (D : Tits X) : OrderedSolar (proj D) :=
-  ⟨axialSolar_proj D, proj_mono D⟩
 
 end Tra
 

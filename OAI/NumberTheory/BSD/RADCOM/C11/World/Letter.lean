@@ -54,12 +54,6 @@ theorem rebase_refl : c.rebase rfl = c := rfl
 theorem rebase_rebase (h : X = Y) (k : Y = Z) :
     (c.rebase h).rebase k = c.rebase (h.trans k) := rfl
 
-theorem rebase_D (h : X = Y) (A : Y.Col) :
-    (c.rebase h).D A = c.D (A.rebase h.symm) := rfl
-
-theorem rebase_lat (h : X = Y) (A : Y.Col) :
-    (c.rebase h).lat A = c.lat (A.rebase h.symm) := rfl
-
 theorem row_rebase (h : X = Y) :
     (c.rebase h).row = c.row := by subst Y; rfl
 
@@ -101,14 +95,6 @@ theorem rebase_integral_iff (e : X = Y) (f : C.Arr) :
 
 theorem rebase_rational_iff (e : X = Y) (f : C.Arr) :
     (c.rebase e).Rational Y.oneCol Y.oneCol f ↔ c.Rational X.oneCol X.oneCol f := by
-  subst Y; rfl
-
-theorem rebase_tight_iff (e : X = Y) (f : C.Arr) :
-    (c.rebase e).Tight Y.oneCol Y.oneCol f ↔ c.Tight X.oneCol X.oneCol f := by
-  subst Y; rfl
-
-theorem rebase_isom_iff (e : X = Y) (f : C.Arr) :
-    (c.rebase e).Isom Y.oneCol Y.oneCol f ↔ c.Isom X.oneCol X.oneCol f := by
   subst Y; rfl
 
 variable [C.Tensor] [C.Length] [C.Rectangle]
@@ -219,27 +205,11 @@ theorem Law.boxed_append (h : w.Law) (e : J ⊕ Unit ≃ I) (p : I → U) :
       (w.chart p) (W.wordAppendBox e) :=
   (h.boxed e p).rebase rfl W.word_unary rfl
 
-theorem Spectator.cyl_append [Zero U] (h : w.Spectator) (e : J ⊕ Unit ≃ I) (p : I → U)
-    (hz : p (e (.inr ())) = 0) :
-    (w.chart (p ∘ e ∘ Sum.inl)).Cyl (w.letter 0)
-      (w.chart p) (W.wordAppendBox e) :=
-  Chart.Cyl.rebase (h.cyl e p (funext fun _ => hz)) rfl W.word_unary rfl
-
-theorem Law.boxed_prepend (h : w.Law) (e : Unit ⊕ J ≃ I) (p : I → U) :
-    (w.letter (p (e (.inl ())))).Boxed (w.chart (p ∘ e ∘ Sum.inr))
-      (w.chart p) (W.wordPrependBox e) :=
-  (h.boxed e p).rebase W.word_unary rfl rfl
-
 theorem Spectator.cyl_prepend [Zero U] (h : w.Spectator) (e : Unit ⊕ J ≃ I) (p : I → U)
     (hz : p ∘ e ∘ Sum.inr = 0) :
     (w.letter (p (e (.inl ())))).Cyl (w.chart (I := J) 0)
       (w.chart p) (W.wordPrependBox e) :=
   Chart.Cyl.rebase (h.cyl e p hz) W.word_unary rfl rfl
-
-theorem Law.boxed_pair (h : w.Law) (e : Unit ⊕ Unit ≃ I) (p : I → U) :
-    (w.letter (p (e (.inl ())))).Boxed (w.letter (p (e (.inr ()))))
-      (w.chart p) (W.wordPairBox e) :=
-  (h.boxed e p).rebase W.word_unary W.word_unary rfl
 
 theorem Spectator.cyl_pair [Zero U] (h : w.Spectator) (e : Unit ⊕ Unit ≃ I) (p : I → U)
     (hz : p (e (.inr ())) = 0) :

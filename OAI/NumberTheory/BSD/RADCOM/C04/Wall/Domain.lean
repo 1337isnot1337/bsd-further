@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Defs
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
@@ -106,9 +107,6 @@ theorem back (hA : D.Valid A) (h : D.Step p) : D.Valid (A - p.wt) :=
 
 theorem step_iff (h : D.Step p) : D.Valid (A + p.wt) ↔ D.Valid A :=
   ⟨fun e => by simpa using dc.back e h, fun e => dc.step e h⟩
-
-theorem back_iff (h : D.Step p) : D.Valid (A - p.wt) ↔ D.Valid A :=
-  ⟨fun e => by simpa using dc.step e h, fun e => dc.back e h⟩
 
 theorem zero : D.Scalar 0 := dc.rat .zero
 theorem one : D.Scalar 1 := dc.rat .one

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Extra
@@ -98,16 +99,6 @@ theorem cross_meets_right (hu : U ≤ X.full) (hv : V ≤ Y.full) (hy : ∀ i, y
     (fun i _ h => cross_inf_right hu (h.trans hv) (hy i))
 
 variable [Nonempty ι]
-
-theorem cross_iInf_left (hx : ∀ i, x i ≤ X.full) (hv : V ≤ Y.full) :
-    X.cross Y (⨅ i, x i) V = ⨅ i, X.cross Y (x i) V :=
-  map_iInf_bounded (continuous_id.obCross X Y continuous_const).continuousOn hx
-    (fun i _ h => cross_inf_left h (hx i) hv)
-
-theorem cross_iInf_right (hu : U ≤ X.full) (hy : ∀ i, y i ≤ Y.full) :
-    X.cross Y U (⨅ i, y i) = ⨅ i, X.cross Y U (y i) :=
-  map_iInf_bounded (continuous_const.obCross X Y continuous_id).continuousOn hy
-    (fun i _ h => cross_inf_right hu h (hy i))
 
 end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet

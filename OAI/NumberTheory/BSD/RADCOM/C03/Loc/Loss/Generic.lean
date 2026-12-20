@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Basic
@@ -110,11 +111,6 @@ theorem loss_eq_zero (h : W.Isogeny A B f) : W.loss f = 0 ↔ f.Iso := by
 theorem loss_comp (hg : W.Isogeny B D g) (hf : W.Isogeny A B f) :
     W.loss (g ⊚ f) = W.loss f + W.loss g :=
   W.loss_comp_eq_add hf.on hg.on hf.target hg.target hf.generic.epi hg.generic.mono
-
-theorem loss_plus {E : W.C.Ob} (hf : W.Isogeny A B f) (hg : W.Isogeny D E g) :
-    W.loss (f ⊞ g) = W.loss f + W.loss g := by
-  rw [(hf.plus hg).loss, hf.loss, hg.loss, d_plus, d_plus]
-  abel
 
 theorem loss_mul {E : W.C.Ob} (hf : W.Isogeny A B f) (hg : W.Isogeny D E g) :
     W.loss (f * g) = W.r A * W.loss g + W.loss f * W.r D := by

@@ -797,8 +797,5 @@ theorem eq_of_eval (hU : U.Infinite) {a b : A}
   exact Finset.sum_congr rfl fun p _ => by
     rw [map_mul, map_mul, h p.val (p.property.symm ▸ hz)]
 
-theorem pt_ext {a b : A} (h : ∀ p : A.Pt τ, p a = p b) : a = b :=
-  A.eq_of_eval τ Set.infinite_univ (fun p _ => h p)
-
 end Cover
 end OAI.NumberTheory.Transcendence.Curves

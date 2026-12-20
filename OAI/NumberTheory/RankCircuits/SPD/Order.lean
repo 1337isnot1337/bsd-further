@@ -74,22 +74,6 @@ theorem logdet_mono {p q : SPD n} (h : p ≤ q) : p.logdet ≤ q.logdet := by
   rw [logdet_flat, logdet_flat, add_le_add_iff_left]
   exact Finset.sum_le_sum fun i _ => h i
 
-theorem le_scale_dist : p ≤ q.scale (dist p q) := by
-  intro x
-  rw [eval_scale, dist_comm]
-  exact eval_le ..
-
-theorem dsq_le_of_scale {p q : SPD n} {r : ℝ} (h : p ≤ q.scale r) (k : q ≤ p.scale r) :
-    p.dsq q ≤ Fintype.card n * r^2 := by
-  obtain ⟨g,b,rfl,rfl⟩ := exists_flat_zero p q
-  rw [scale_flat, flat_le_flat_iff] at h k
-  rw [dsq_flat, ← nsmul_eq_mul, ← Finset.card_univ, ← Finset.sum_const]
-  refine Finset.sum_le_sum fun i _ => ?_
-  specialize h i
-  specialize k i
-  simp at *
-  exact sq_le_sq' (by linarith) k
-
 omit [DecidableEq n] in
 theorem eval_add_le (x y : n → ℝ) {a : ℝ} (ha : 0 < a) :
     p.eval (x+y) ≤ (1+a) * p.eval x + (1+a⁻¹) * p.eval y := by

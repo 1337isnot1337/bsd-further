@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Defs
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Countable
@@ -99,21 +100,10 @@ lemma trim_eq_self {s : Sample} : s.trim Ω = s ↔ Supported s Ω := by
   · intro h; rw [← h]; exact supported_trim _ _
   · intro h; exact (supported_trim ..).ext h fun _ hW => by rw [v_trim, ite_eq_left hW]
 
-lemma isClosed_supported (Ω : Set Pos) : IsClosed {s : Sample | s.Supported Ω} := by
-  simp_rw [← trim_eq_self]
-  exact isClosed_eq (continuous_trim Ω) continuous_id
-
 /-- Disjoint probes multiply at this sample. -/
 def Multiplicative (s : Sample) (Ω : Set Pos) : Prop :=
   ∀ ⦃p q : Finset Pos⦄, (↑p : Set Pos) ⊆ Ω → (↑q : Set Pos) ⊆ Ω → Disjoint p q →
     ∀ ⦃U V⦄, Ok p U → Ok q V → s.v (U+V) = s.v U * s.v V
-
-lemma isClosed_multiplicative (Ω : Set Pos) :
-    IsClosed {s : Sample | s.Multiplicative Ω} := by
-  unfold Multiplicative
-  simp_rw [Set.ofPred_forall]
-  iterate 9 refine isClosed_iInter fun _ => ?_
-  exact isClosed_eq (continuous_v _) ((continuous_v _).mul (continuous_v _))
 
 end Sample
 
@@ -135,9 +125,6 @@ lemma supported_sample (Ω) : Sample.Supported (F.sample Ω) Ω :=
 
 lemma v_sample {W} (h : Good Ω W) : (F.sample Ω).v W = F.r W := by
   rw [sample, Sample.v_trim, ite_eq_left h, Sample.v_of_allowed _ h.allowed]
-
-lemma trim_sample {Ω' : Set Pos} (h : Ω' ⊆ Ω) : (F.sample Ω).trim Ω' = F.sample Ω' :=
-  Sample.trim_trim _ h
 
 lemma sample_eq {s : Sample} (hs : s.Supported Ω)
     (hr : ∀ W, Good Ω W → F.r W = s.v W) : F.sample Ω = s :=

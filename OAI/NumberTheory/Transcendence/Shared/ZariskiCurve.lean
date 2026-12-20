@@ -95,13 +95,6 @@ theorem zcl_eq_zeroLocus (S : Set (ι → K)) :
 theorem zcl_mono {S T : Set (ι → K)} (h : S ⊆ T) : zcl S ⊆ zcl T :=
   fun _ hx p hp ↦ hx p fun _ hy ↦ hp _ (h hy)
 
-theorem mem_zcl_iff {S : Set (ι → K)} {x : ι → K} :
-    x ∈ zcl S ↔ ∀ p : MvPolynomial ι K, (∀ y ∈ S, eval y p = 0) → eval x p = 0 :=
-  Iff.rfl
-
-theorem zcl_subset_zcl {S T : Set (ι → K)} (h : S ⊆ zcl T) : zcl S ⊆ zcl T := by
-  simpa using zcl_mono h
-
 @[simp] theorem zcl_univ : zcl (Set.univ : Set (ι → K)) = Set.univ :=
   Set.univ_subset_iff.mp (subset_zcl _)
 

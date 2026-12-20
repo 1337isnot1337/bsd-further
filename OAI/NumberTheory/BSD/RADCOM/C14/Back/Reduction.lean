@@ -66,10 +66,6 @@ theorem exact_bredArr (p : Exact f g) (m : f.Mono) :
   rw [bredArr_eq, bredArr_eq]
   exact p.id_mul_of_back_mono m _
 
-theorem bredArr_zero (A B) :
-    v.bredArr h (A.back.zero B.back) = (v.bred h A).zero (v.bred h B) := by
-  simp [bred_eq, bredArr_eq]
-
 theorem bredArr_add (p : f.Par g) :
     v.bredArr h (f + g) = v.bredArr h f + v.bredArr h g := by
   rw [bredArr_eq, bredArr_eq, bredArr_eq, mul_add_arr _ p]

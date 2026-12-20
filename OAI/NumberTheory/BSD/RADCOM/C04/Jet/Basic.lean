@@ -98,10 +98,6 @@ lemma scale_colorsOver {F : NF} [IsGalois ℚ F] (h : F ≤ T.K) (g : Gal(F/ℚ)
 
 variable (w : ℝ) (B : Box)
 
-lemma packet_iUnion {κ : Sort*} (C : κ → Set T.Color) :
-    p.packet w B (⋃ i, C i) = ⨆ i, p.packet w B (C i) :=
-  iSup_iUnion C _
-
 lemma event_iUnion {κ : Sort*} (C : κ → Set T.Color) (P U) :
     p.event w B (⋃ i, C i) P U = ⨆ i, p.event w B (C i) P U :=
   iSup_iUnion C (fun g => T.paint w B g (p.rows (P g) U))
@@ -109,12 +105,6 @@ lemma event_iUnion {κ : Sort*} (C : κ → Set T.Color) (P U) :
 lemma event_singleton (g P U) :
     p.event w B {g} P U = T.paint w B g (p.rows (P g) U) := by
   simp [event]
-
-lemma packet_color {C D} (h : C ⊆ D) : p.packet w B C ≤ p.packet w B D :=
-  iSup₂_le fun _ hg => le_iSup₂_of_le _ (h hg) le_rfl
-
-lemma event_color {C D} (h : C ⊆ D) (P U) : p.event w B C P U ≤ p.event w B D P U :=
-  iSup₂_le fun _ hg => le_iSup₂_of_le _ (h hg) le_rfl
 
 lemma event_congr_color {C} {P Q : Labels T E ι} (h : EqOn P Q C) (U) :
     p.event w B C P U = p.event w B C Q U :=

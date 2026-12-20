@@ -80,20 +80,4 @@ def splitPatch (d : Disjoint s t) : b.patch (s ∪ t) ≃ₜ* (b.patch s × b.pa
     (fun _ h => b.patch_mono Set.inter_subset_left (b.clip_patch _ h))
     (fun _ h => b.patch_mono Set.inter_subset_left (b.clip_patch _ h))
 
-lemma splitZone_symm (d : Disjoint s t) (z) :
-    ((b.splitZone d).symm z : G) = z.1 * (z.2 : G) := rfl
-
-lemma splitWindow_symm (s) (z) :
-    ((b.splitWindow s).symm z : G) = z.1 * (z.2 : G) := rfl
-
-lemma splitPatch_symm (d : Disjoint s t) (z) :
-    ((b.splitPatch d).symm z : G) = z.1 * (z.2 : G) := rfl
-
-lemma openMap_get (i) : IsOpenMap (b.get i) := by
-  have e : (b.get i : G → X i) = b.localZone i ∘ Prod.fst ∘ b.split {i} :=
-    funext fun g => (b.get_clip_of_mem (s := {i}) rfl g).symm
-  rw [e]
-  exact (b.localZone i).toHomeomorph.isOpenMap.comp
-    (isOpenMap_fst.comp (b.split _).toHomeomorph.isOpenMap)
-
 end OAI.NumberTheory.RankCircuits.LT.Bank

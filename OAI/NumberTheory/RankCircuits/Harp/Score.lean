@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -102,15 +103,6 @@ def atom (i : Note E) : Score E :=
 
 theorem atBand_add (a : Audible G b) (s t : Score E) :
     (s+t).atBand a = s.atBand a + t.atBand a := rfl
-
-theorem atBand_scale (a : Audible G b) (c) (s : Score E) (mc) :
-    (s.scale c mc).atBand a = (s.atBand a).scale c (mc.mono a.le) := rfl
-
-theorem atBand_pedal (a : Audible G b) (c) (s : Score E) (lc mc) :
-    (s.pedal c lc mc).atBand a = (s.atBand a).scale (c b) (mc a) := rfl
-
-theorem atBand_atom (a : Audible G b) (i : Note E) :
-    (atom i).atBand a = Mix.atom i := rfl
 
 variable {I : Obj.{0}} [gS.Small I]
 

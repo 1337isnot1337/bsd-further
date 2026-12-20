@@ -22,9 +22,6 @@ theorem Basic.lo_hi (Gd : G.Basic B) : G.lo ≤ G.hi :=
 theorem Basic.nested (Gd : G.Basic B) : G.Nested B G.box :=
   ⟨fun _ h => ⟨le_rfl, (Gd.bound h).2⟩, Gd.anti⟩
 
-theorem Basic.nested_hi (Gd : G.Basic B) : G.Nested B (fun _ => G.hi) :=
-  ⟨fun _ h => ⟨(Gd.bound h).2, le_rfl⟩, fun _ _ _ _ => le_rfl⟩
-
 theorem Basic.bandExact (Gd : G.Basic B) : BandExact B G.box :=
   Gd.split_inf
 
@@ -72,10 +69,6 @@ theorem onCell_inf (G : Grid L) (x y : Box → L) (D : Cell) :
 theorem Basic.onCell_box (Gd : G.Basic B) (hD : D.box ≤ B) :
     G.onCell G.box D = G.box D.box :=
   inf_eq_right.mpr (Gd.anti D.floor_le hD)
-
-theorem Basic.onCell_hi (Gd : G.Basic B) (hD : D.box ≤ B) :
-    G.onCell (fun _ => G.hi) D = G.box D.floor :=
-  inf_eq_left.mpr (Gd.bound (D.floor_le.trans hD)).2
 
 theorem Nested.le_onCell (hx : G.Nested B x) (Gd : G.Basic B) (hD : D.box ≤ B) :
     G.box D.box ≤ G.onCell x D :=
@@ -134,12 +127,6 @@ theorem amount_inf_add_sup_le (hx : G.Nested B x) (hy : G.Nested B y)
   have vl := v.mono (sup_le_hi_mem hx' hy') ((hx.sup hy).onCell_mem Gd hD)
     (sup_le (onCell_mono le_sup_left) (onCell_mono le_sup_right))
   linarith only [v.val hx' hy', vl]
-
-theorem amount_inf_le (hx : G.Nested B x) (hy : G.Nested B y)
-    (hD : D.box ≤ B) :
-    G.amount r (fun A => x A ⊓ y A) D ≤ G.amount r x D + G.amount r y D :=
-  le_trans (le_add_of_nonneg_right (amount_nonneg Gd v (hx.sup hy) hD))
-    (amount_inf_add_sup_le Gd v hx hy hD)
 
 omit v in
 theorem onCell_hsplit (band : BandExact B x) (hD : D.box ≤ B) (s : D.HSplit a b) :

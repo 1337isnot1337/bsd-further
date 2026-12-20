@@ -150,16 +150,6 @@ lemma len_split (x : G (A ×ₑ B)) :
 section
 variable [Conical G]
 
-lemma split_dil (x : G (A ×ₑ B)) (t : ℝ) :
-    split (dil t x) = (dil t (split x).1, dil t (split x).2) := by
-  rcases le_or_gt t 0 with h | h
-  · simp [dil_nonpos h]
-  apply split_eq
-  intro c d
-  rw [← dil_inv_dil h c, ← dil_inv_dil h d, ← dil_tensor, ← dil_tensor,
-    dist_dil h.le, dist_dil h.le]
-  exact mul_le_mul_of_nonneg_left (projected_min ..) h.le
-
 lemma pair_projected (x : G (A ×ₑ B)) (a : G A) (b : G B) :
     pair x (a ⊗ₑ b) ≤ pair (projected x) (a ⊗ₑ b) := by
   by_contra! h

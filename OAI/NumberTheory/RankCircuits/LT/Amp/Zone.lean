@@ -92,11 +92,6 @@ lemma send_get {i} {g} (h : g ∈ b.zone {i}) : b.send i (b.get i g) = g := by
   · subst j; simp
   rw [b.get_send_of_ne e, h j e]
 
-lemma zone_singleton (i) : b.zone {i} = (b.send i).range := by
-  ext x
-  refine ⟨fun h => ⟨_,b.send_get h⟩, ?_⟩
-  rintro ⟨y,rfl⟩; exact b.send_mem (s := {i}) rfl y
-
 lemma patch_singleton (i) : b.patch {i} = (b.std i).map (b.send i) := by
   ext x
   refine ⟨fun h => ⟨_,h.2 i,b.send_get h.1⟩, ?_⟩
@@ -112,20 +107,6 @@ lemma open_window (h : ∀ i, i ∉ s → IsOpen (b.std i : Set (X i))) :
   by_cases hi : i ∈ s
   · simp [hi]
   simpa [hi] using h i hi
-
-lemma closed_window [∀ i, T2Space (X i)] (s) : IsClosed (b.window s : Set G) := by
-  rw [b.window_box]
-  refine b.closed_box (fun i => ?_)
-  by_cases hi : i ∈ s
-  · simp [hi]
-  simpa [hi] using (b.compact_std i).isClosed
-
-lemma closed_zone [∀ i, T1Space (X i)] (s) : IsClosed (b.zone s : Set G) := by
-  change IsClosed (b.box (fun i => {x | i ∉ s → x = 1}))
-  refine b.closed_box fun i => ?_
-  by_cases hi : i ∈ s
-  · simp [hi]
-  simp [hi]
 
 lemma compact_patch (s) : IsCompact (b.patch s : Set G) := by
   have : (b.patch s : Set G) = b.box (fun i => {x | (i ∉ s → x = 1) ∧ x ∈ b.std i}) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Twist
@@ -104,8 +105,6 @@ lemma sum_L {J : Type*} (s : Finset J) (f : J → Atlas I Λ) :
     (∑ j ∈ s, f j).L i = ∑ j ∈ s, (f j).L i :=
   map_sum (LHom i) f s
 
-lemma THom_apply : THom i A = A.T i := rfl
-
 @[simp] lemma zero_T : (0 : Atlas I Λ).T i = 0 :=
   map_zero (THom (I := I) i)
 
@@ -117,12 +116,6 @@ lemma THom_apply : THom i A = A.T i := rfl
 
 @[simp] lemma neg_T : (-A).T i = -A.T i :=
   map_neg (THom i) A
-
-lemma nsmul_T (n : ℕ) : (n • A).T i = n • A.T i :=
-  map_nsmul (THom i) n A
-
-lemma zsmul_T (n : ℤ) : (n • A).T i = n • A.T i :=
-  map_zsmul (THom i) n A
 
 lemma sum_T {J : Type*} (s : Finset J) (f : J → Atlas I Λ) :
     (∑ j ∈ s, f j).T i = ∑ j ∈ s, (f j).T i :=
@@ -152,8 +145,6 @@ lemma sum_l {J : Type*} (s : Finset J) (f : J → Atlas I Λ) :
     (∑ j ∈ s, f j).l i = ∑ j ∈ s, (f j).l i :=
   map_sum (lHom i) f s
 
-lemma widthHom_apply : widthHom i x A = A.width i x := rfl
-
 @[simp] lemma zero_width : (0 : Atlas I Λ).width i x = 0 :=
   map_zero (widthHom i x)
 
@@ -165,12 +156,6 @@ lemma widthHom_apply : widthHom i x A = A.width i x := rfl
 
 @[simp] lemma neg_width : (-A).width i x = -A.width i x :=
   map_neg (widthHom i x) A
-
-lemma nsmul_width (n : ℕ) : (n • A).width i x = n • A.width i x :=
-  map_nsmul (widthHom i x) n A
-
-lemma zsmul_width (n : ℤ) : (n • A).width i x = n • A.width i x :=
-  map_zsmul (widthHom i x) n A
 
 lemma sum_width {J : Type*} (s : Finset J) (f : J → Atlas I Λ) :
     (∑ j ∈ s, f j).width i x = ∑ j ∈ s, (f j).width i x :=
@@ -184,9 +169,6 @@ def reindex : Atlas I Λ where
   T i := (A₁.T (s i)).submatrix e.symm e.symm
   isMat i := (A₁.isMat (s i)).pull_rename_equiv e (by ext; simp)
 
-lemma reindex_L (i : Λ) :
-    (A₁.reindex e s).L i = (A₁.L (s i)).pull (rename e) := rfl
-
 lemma reindex_T (i : Λ) :
     ((A₁.reindex e s).T i).submatrix e e = A₁.T (s i) := by
   ext; simp [reindex]
@@ -194,10 +176,6 @@ lemma reindex_T (i : Λ) :
 lemma reindex_l (i : Λ) :
     ((A₁.reindex e s).l i).mat.submatrix e e = (A₁.l (s i)).mat :=
   by ext; simp [reindex, l]
-
-lemma reindex_width (i : Λ) (x : I → ℤ) :
-    (A₁.reindex e s).width i x = A₁.width (s i) (x ∘ e) :=
-  qval_reindex e (reindex_T _ _ _ _) x
 
 end reindex
 

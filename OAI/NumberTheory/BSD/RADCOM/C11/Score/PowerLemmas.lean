@@ -196,13 +196,6 @@ lemma power_unary :
     (L.power Unit).Same (L.map (unaryLabel α).symm) :=
   L.power_unique Unit
 
-lemma power_wordRename (e : J ≃ I) :
-    (L.power I).Intertwines ((L.power J).map (renameLabel e α).symm) (X.wordRename e) := by
-  refine Intertwines.of_proj_pi (X.wordRename_on e) fun E hE => ?_
-  rw [proj_power L hE, proj_map _ (measurable_renameLabel_symm ..) (.univ_pi hE),
-    renameLabel_symm_preimage_pi, proj_power L (fun _ => hE _)]
-  exact Ob.reTen_nat_on e (fun i => L.on_proj (E i))
-
 private lemma split_proj (e : J ⊕ K ≃ I)
     {E : I → Set α} (hE : ∀ i, MeasurableSet (E i)) :
     (((L.power J).tensor (L.power K)).map (splitLabel e α).symm).proj (univ.pi E) =
@@ -218,19 +211,6 @@ lemma power_wordSplit (e : J ⊕ K ≃ I) :
   refine Intertwines.of_proj_pi (X.wordSplit_on e) fun E hE => ?_
   rw [proj_power L hE, split_proj L e hE]
   exact Ob.splitTen_nat_on e (fun i => L.on_proj (E i))
-
-lemma power_goodSplit {e : J ⊕ K ≃ I} (he : GoodSplit e) :
-    (L.power I).Same (((L.power J).tensor (L.power K)).map (splitLabel e α).symm) := by
-  refine Same.of_proj_pi fun E hE => ?_
-  rw [proj_power L hE, split_proj L e hE, he.ten]
-
-lemma power_wordGroup (e : J × K ≃ I) :
-    (L.power I).Intertwines (((L.power K).power J).map (groupLabel e α).symm) (X.wordGroup e) := by
-  refine Intertwines.of_proj_pi (X.wordGroup_on e) fun E hE => ?_
-  rw [proj_power L hE, proj_map _ (measurable_groupLabel_symm ..) (.univ_pi hE),
-    groupLabel_symm_preimage_pi, proj_power _ (fun _ => .univ_pi fun _ => hE _)]
-  simp_rw [proj_power L (fun _ => hE _)]
-  exact Ob.groupTen_nat_on e (fun i => L.on_proj (E i))
 
 lemma Intertwines.power {L : Label X.End α} {M : Label Y.End α} {f : I → C.Arr}
     (h : ∀ i, L.Intertwines M (f i)) :

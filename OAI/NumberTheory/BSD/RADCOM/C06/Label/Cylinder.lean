@@ -125,10 +125,6 @@ lemma map_tensorLeft [Nonempty β] (Y : C.Ob) {f : α → β} (hf : Measurable f
   rw [tensorLeft_eq_post, tensorLeft_eq_post,
     post_map _ (Ob.continuous_whiskerEndLeft _ _) hf]
 
-lemma const_tensorLeft (X Y : C.Ob) (x : α) :
-    (const X.End x).tensorLeft Y = const (Y * X).End x := by
-  rw [tensorLeft_eq_post, post_const]
-
 variable {L} {f g : C.Arr} {U V : C.Cut}
 open Arr
 

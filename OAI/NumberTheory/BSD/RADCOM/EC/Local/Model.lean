@@ -42,9 +42,6 @@ theorem map_liftV (P : E.Point KB) :
 section
 variable [E.Smooth v.V]
 
-theorem liftV_add (P Q) : E.liftV v (P+Q) = E.liftV v P + E.liftV v Q :=
-  (Proj.map_val_bijective _).injective (by simp [map_liftV])
-
 theorem liftV_sub (P Q) : E.liftV v (P-Q) = E.liftV v P - E.liftV v Q :=
   (Proj.map_val_bijective _).injective (by simp [map_liftV])
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
@@ -65,9 +66,6 @@ end Sheet.Stack
 namespace PermObj
 
 variable [DecidableEq I] (P : PermObj C ι I)
-
-theorem pooledWidth_nonneg (n : ℕ) : 0 ≤ P.pooledWidth n :=
-  Finset.expect_nonneg fun _ _ => P.X.width_nonneg ..
 
 theorem pooledWidth_le {L : ℝ} (h : InCap (-L) L P.F) (n : ℕ) :
     P.pooledWidth n ≤ 2 * L * Real.sqrt n * P.X.total.rk :=

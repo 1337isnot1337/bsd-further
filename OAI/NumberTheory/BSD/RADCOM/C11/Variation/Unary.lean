@@ -191,10 +191,6 @@ theorem pull_realify (B : QMat ι R) (t : β.Subst (ι × Fin 4) R)
     (h : ∀ x, (QMat.split ι).vec (t.act x) = B.vec x) (g : HMat ι) :
     t.pull (β.realify g) = β.qReal B g := β.pull_qReal _ _ _ h _
 
-theorem ease_push (B : QMat ι R) (t : β.Subst (ι × Fin 4) R)
-    (h : ∀ x, (QMat.split ι).vec (t.act x) = B.vec x) (X : β.Form R) :
-    β.ease (t.push X) = β.qLift B X := β.qLift_push _ _ _ h _
-
 theorem euler_qe (B : QMat ι R) (t : β.Subst (ι × Fin 4) R)
     (h : ∀ x, (QMat.split ι).vec (t.act x) = B.vec x) (e : QEuler ι) :
     t.euler (β.qe e) = β.qForm B e := β.euler_qForm _ _ _ h _

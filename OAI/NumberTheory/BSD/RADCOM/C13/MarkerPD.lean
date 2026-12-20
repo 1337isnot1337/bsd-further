@@ -48,18 +48,11 @@ theorem diagWidth_mono (y : ι → ℕ) : Monotone (diagWidth y) :=
   fun _ _ hab => sum_le_sum fun i _ =>
     smul_le_smul_of_nonneg_right (hab i) (sq_nonneg _)
 
-theorem diagWidth_nonneg (y : ι → ℕ) {a : ι → ℚ} (ha : ∀ i, 0 ≤ a i) :
-    0 ≤ diagWidth y a :=
-  (diagWidth_zero y).ge.trans (diagWidth_mono y ha)
-
 theorem diagWidth_le_iff (hy : Injective y) {a b : ι → ℚ} :
     diagWidth y a ≤ diagWidth y b ↔ a ≤ b := by
   refine ⟨fun h i => ?_, fun hab => diagWidth_mono _ hab⟩
   have := diagonal_mono h (y i)
   rwa [diagonal_diagWidth hy, diagonal_diagWidth hy, Rat.cast_le] at this
-
-theorem diagWidth_injective (hy : Injective y) : Injective (diagWidth y) :=
-  fun _ _ he => le_antisymm ((diagWidth_le_iff hy).mp he.le) ((diagWidth_le_iff hy).mp he.ge)
 
 private theorem exists_lower {a : ι → ℚ} (ha : ∀ i, 0 < a i) :
     ∃ q : ℚ, 0 < q ∧ ∀ i, q ≤ a i := by
@@ -176,10 +169,6 @@ theorem center_mono (t) {a w a' w'} (ha : a ≤ a') (hw : w ≤ w') :
 theorem center_nonneg {a w : Fin d → ℚ} (ha : ∀ i, 0 ≤ a i) (hw : ∀ i, 0 ≤ w i) (t) :
     0 ≤ M.center a w t :=
   add_nonneg (centerWidth_nonneg _ _ ha _) (centerWidth_nonneg _ _ hw _)
-
-theorem dom_anti {ta tw ta' tw' : ℚ} (ha : ta ≤ ta') (hw : tw ≤ tw') :
-    M.dom ta' tw' ⊆ M.dom ta tw :=
-  mixedDom.antitone _ _ (M.tail_mono ha hw)
 
 theorem mem_dom {ta tw : ℚ} {A : HMat ℕ} :
     A ∈ M.dom ta tw ↔ A.Width M.all ∧ (A - M.tail ta tw).PosDefOn M.markers := Iff.rfl

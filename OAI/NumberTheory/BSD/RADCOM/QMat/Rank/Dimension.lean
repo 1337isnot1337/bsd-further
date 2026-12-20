@@ -110,11 +110,6 @@ theorem extend_col_basis {u : Finset κ} (h : (A * (pick u).adj).IsFullCol) :
     by simpa only [adj_mul, adj_adj] using hf.adj,
     by simpa only [adj_mul, adj_adj] using he.adj⟩
 
-theorem exists_col_basis (A : QMat ι κ) :
-    ∃ t : Finset κ, (A * (pick t).adj).IsFullCol ∧ A.ColLE (A * (pick t).adj) :=
-  let ⟨_, _, h⟩ := extend_col_basis (A := A) (u := ∅) (isFullCol_of_isEmpty _)
-  ⟨_, h⟩
-
 end Basis
 
 section Trace
@@ -218,19 +213,6 @@ theorem rank_add_le (A B : QMat ι κ) : (A + B).rank ≤ A.rank + B.rank := by
   have e := Submodule.finrank_sup_add_finrank_inf_eq A.rowSpace B.rowSpace
   simp only [finrank_rowSpace] at h e
   omega
-
-theorem rank_sub_le (A B : QMat ι κ) : (A - B).rank ≤ A.rank + B.rank := by
-  rw [sub_eq_add_neg]
-  simpa only [rank_neg] using rank_add_le A (-B)
-
-theorem rank_sum_le {α : Type*} (s : Finset α) (f : α → QMat ι κ) :
-    (∑ i ∈ s, f i).rank ≤ ∑ i ∈ s, (f i).rank := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert _ _ h ih =>
-    rw [Finset.sum_insert h, Finset.sum_insert h]
-    exact (rank_add_le ..).trans (by omega)
 
 end Rules
 
@@ -395,11 +377,6 @@ theorem exists_select_col_basis (h : A.rank = Nat.card η) :
     ∃ f : η ↪ κ, (A * (select f).adj).IsFullCol ∧ A.ColLE (A * (select f).adj) :=
   let ⟨f, hf⟩ := exists_select_col h.ge
   ⟨f, hf, rank_mul_eq_left_iff.mp (hf.rank_eq.trans h.symm)⟩
-
-theorem exists_select_minor (h : Nat.card η ≤ A.rank) :
-    ∃ f : η ↪ ι, ∃ g : η ↪ κ, (select f * A * (select g).adj).IsFullCol :=
-  let ⟨f, hf⟩ := exists_select_row h
-  ⟨f, exists_select_col hf.rank_eq.ge⟩
 
 end Selection
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
@@ -185,14 +186,6 @@ theorem liftPrice_free (x : W.Free A X) :
   le_antisymm ((r.liftPrice_le_fee x.toRegular).trans_eq (x.fee T))
     (r.liftPrice_nonneg (v.bar_le ..))
 
-theorem liftPrice_bot : v.liftPrice T A ⊥ = 0 := by
-  rw [← v.bar_bot r.tnonneg r.bundle]
-  exact r.liftPrice_free r.register.neutral.free_bot
-
-theorem liftPrice_full : v.liftPrice T A (v.bred T A).full = 0 := by
-  rw [← v.bar_full r.tnonneg r.bundle]
-  exact r.liftPrice_free r.register.neutral.free_full
-
 variable {f : W.C.Back.Arr}
 
 omit [BackLocal] [W.Strict] r in
@@ -231,11 +224,6 @@ theorem integrable_liftPrice (hx : x.host = W.H A) (xs : x.Simple) :
   xs.integrable hx (fun U => v.liftPrice T A (v.bar T A U))
     (r.liftPrice_free r.register.neutral.free_bot)
     (r.liftPrice_free r.register.neutral.free_full)
-
-theorem liftPriceF_le_feeF (hx : W.StepF A x) :
-    v.liftPriceF T A x ≤ W.feeF T A x :=
-  integral_mono (r.integrable_liftPrice hx.host hx.simple)
-    (hx.fee_integrable r.register.neutral _) (fun t => r.liftPrice_le_fee (hx.regular t))
 
 end Rate
 end Place

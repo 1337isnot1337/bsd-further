@@ -181,10 +181,6 @@ lemma Line.mem_sects_of_cover
     s ∈ L.sects :=
   Line.mem_sects_of_family (fun j => (U j).ι) (Sub.exists_lift U cov) hs
 
-lemma Space.mem_Reg_of_cover
-    (hs : ∀ j, (U j).ι.comap s ∈ (U j).space.Reg) : s ∈ X.Reg :=
-  Line.mem_zero.mp (Line.mem_sects_of_cover U cov (fun j => Line.mem_zero.mpr (hs j)))
-
 end
 
 namespace Space.Sub

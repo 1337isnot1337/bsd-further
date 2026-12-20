@@ -247,8 +247,6 @@ def model : Model p G where
   prod := b.prod_em
   pull D _ := b.pull_em D
 
-lemma val_model (x : D.Pos) : (b.model.send x).val = b.send x := rfl
-
 end Blueprint
 
 end OAI.NumberTheory.BSD.RADCOM.Tape

@@ -218,10 +218,6 @@ theorem cross_test_right (Y : Form v) :
     d.cross e f a (Y, 0) = e a.1 Y + ∑ i, a.2 i * Y.dot (d.fd (f i)) := by
   simp [cross_apply]
 
-theorem cross_test_left (X : Form v) :
-    d.cross e f (X, 0) b = e X b.1 + ∑ i, b.2 i * X.dot (d.fd (f i)) := by
-  simp [cross_apply]
-
 @[simp] theorem cross_test (X Y : Form v) :
     d.cross e f (X, 0) (Y, 0) = e X Y := by simp [cross_apply]
 

@@ -40,8 +40,6 @@ lemma indic_le_iff : indic U ≤ indic V ↔ U ≤ V := by
 
 lemma indic_nonneg : 0 ≤ indic U := ind_nonneg _
 
-lemma indic_le_one : indic U ≤ anchor 1 := ind_le_one _
-
 lemma len_indic : len (indic U) = len U := len_ind _
 
 lemma size_sq_indic : size (indic U) ^ 2 = len U := size_sq_ind _
@@ -58,8 +56,6 @@ lemma dist_sq_indic : dist (indic U) (indic V) ^ 2 = dist U V := dist_sq_ind ..
 lemma pair_indic : pair (indic U) (indic V) = len (U ⊓ V) := pair_ind ..
 
 lemma gap_indic : gap (indic U) (indic V) = gap U V := gap_ind ..
-
-lemma isInd_indic : IsInd (indic U) := isInd_ind _
 
 @[fun_prop] lemma continuous_indic : Continuous (indic (L := L)) := continuous_ind
 

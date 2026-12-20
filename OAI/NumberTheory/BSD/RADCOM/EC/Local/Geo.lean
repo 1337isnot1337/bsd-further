@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Defs
 public import OAI.NumberTheory.BSD.RADCOM.KB
@@ -57,8 +58,6 @@ public theorem geo_a : E.geo.a = E.a := rfl
 public theorem geo_b : E.geo.b = E.b := rfl
 
 public theorem geo_good (p : Nat.Primes) : E.geo.Good p ↔ E.Good p := .rfl
-
-public theorem geo_tr (p : Nat.Primes) : E.geo.tr p = E.tr p := rfl
 
 private theorem exists_uniform : ∃ e : E.Point ℂ ≃+ Pt,
     (∀ P, E.geo.T.x (e P) = P.x) ∧ (∀ P, E.geo.T.y (e P) = P.y) := by

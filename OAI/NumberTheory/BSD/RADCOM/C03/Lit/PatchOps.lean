@@ -59,14 +59,6 @@ lemma patch_comp {B : Z.Mat X} (p : 0 ≤ h) (ha : A.Local S c) (hb : B.Local S 
   exact ((W.specializes_patch p m).shift (W.extended r) (W.place r) d).comp
     (W.specializes_patch p n) (W.extended r)
 
-lemma patch_ten {B : Z.Mat T} (p : 0 ≤ h) (ha : A.Local S c) (hb : B.Local S d) :
-    W.patch S h (c+d) (A.ten B) = W.patch S h c A * W.patch S h d B := by
-  obtain ⟨_,m⟩ := ha.masked p
-  obtain ⟨_,n⟩ := hb.masked p
-  apply W.patch_eq (m.ten n p)
-  rw [W.lit.map_ten m.gl n.gl, W.lit.obj_mul, W.lit.obj_mul, ← Place.shift_mul_shift]
-  exact (W.specializes_patch p m).mul (W.specializes_patch p n) (W.extended r)
-
 lemma patch_comp_zero {B : Z.Mat X} (p : 0 ≤ h) (ha : A.Local S c) (hb : B.Local S 0) :
     W.patch S h c (A ⊚ₘ B) = W.patch S h c A ⊚ W.patch S h 0 B := by
   simpa using W.patch_comp p ha hb
@@ -90,10 +82,6 @@ lemma patch_id (S : Zone r) (p : 0 ≤ h) (hx : X.Good ⊤) :
   have s := (W.place r).specializes_id p (W.lit.bundle hx)
   rw [← W.lit.map_id hx] at s
   rwₒ [W.patch_specializes_zero S (global_id hx) (local_id hx) s, Arr.comp_id]
-
-lemma patch_id_top (r : RP) (p : 0 ≤ h) (hx : X.Good ⊤) :
-    W.patch (⊤ : Zone r) h 0 X.id = ((W.place r).red h (W.lit.obj X)).id := by
-  rw [W.patch_id _ p hx, W.project_top ((W.place r).killed_red p _).isLocal]
 
 lemma patch_paid (p : 0 ≤ h) (ha : A.Good ⊤)
     (hp : Pays (c • Bill.atRP r) (entries A)) :

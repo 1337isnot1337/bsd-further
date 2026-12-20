@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Job
 
@@ -71,9 +72,6 @@ def doStrut : (Grid J.d →+ Grid J.d) ≃+ (Fin 2 → Grid J.d) where
     obtain ⟨i,j,rfl⟩ := J.strut_span x
     simp only [map_add,map_zsmul,(J.exists_on_strut _).choose_spec]
   map_add' _ _ := rfl
-
-theorem doStrut_apply (f : Grid J.d →+ Grid J.d) (i : Fin 2) :
-    J.doStrut f i = f (J.strut i) := rfl
 
 theorem on_strut (v : Fin 2 → Grid J.d) (i : Fin 2) :
     J.doStrut.symm v (J.strut i) = v i :=

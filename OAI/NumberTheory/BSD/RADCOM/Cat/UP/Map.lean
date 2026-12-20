@@ -166,23 +166,6 @@ instance [∀ i, (F i).StrictAdd] : (map U F).StrictAdd where
     simp only [Map.arr_sndT]
     exact arr_snd (hx.ob F) (hy.ob F)
 
-theorem injective_map_ob (h : ∀ᶠ i in (U : Filter ι), Function.Injective (F i).ob) :
-    Function.Injective (map U F).ob := by
-  intro x y e
-  obtain ⟨X,hx,rfl⟩ := ob_lift x
-  obtain ⟨Y,hy,rfl⟩ := ob_lift y
-  rw [map_ob F hx, map_ob F hy] at e
-  apply ob_congr
-  filter_upwards [h, ob_reflect (hx.ob F) (hy.ob F) e] with i hi he using hi he
-
-theorem surjective_map_ob [∀ i, (F i).LengthPreserving] (h : ∀ i, Function.Surjective (F i).ob) :
-    Function.Surjective (map U F).ob := by
-  intro y
-  obtain ⟨Y,hy,rfl⟩ := ob_lift y
-  choose X e using fun i => h i (Y i)
-  have hx := (fits_ob_iff F (X := X) (U := U)).mp (by simp only [e]; exact hy)
-  exact ⟨ob U X, (map_ob F hx).trans (ob_congr (.of_forall e))⟩
-
 instance [∀ i, (F i).CutSurj] : (map U F).CutSurj where
   cut_surj x _ b h := by
     obtain ⟨X,hx,rfl⟩ := ob_lift x

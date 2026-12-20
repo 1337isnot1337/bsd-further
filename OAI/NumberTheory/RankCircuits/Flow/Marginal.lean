@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flow.Rebate
 
@@ -73,15 +74,6 @@ theorem pack_under (x : Deck F A) :
   obtain ⟨p,h,e,-⟩ := Good.pack c f
   rw [ent_mk]
   exact ⟨p,(under_mk ..).mpr h,p.ent_deck.trans e⟩
-
-theorem kernel_under [AddCommGroup A] [AddCommGroup B] (x : Deck F A) (f : A →+ B) :
-    ∃ k, Kernel x f k ∧ k.Under x := by
-  obtain ⟨p,h,eq⟩ := x.pack_under
-  obtain ⟨g⟩ := Good.grade p.desk (f ∘ p.signal) (.nil F) _ zero_lt_one
-  have hk := g.k_kernel p f
-  have u := (k_under p f g).trans h
-  exact ⟨_,⟨u.le,hk.zero,eq.ge.trans
-    (hk.size.trans (add_le_add_right (ent_mono (h.map f).le) _))⟩,u⟩
 
 end Deck
 end OAI.NumberTheory.RankCircuits.Flow

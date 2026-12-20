@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Ten
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
@@ -213,9 +214,5 @@ theorem shift_total [Shifted L] (s : D.G.Stack I) (hp : ∀ i, (p i).base = s.pa
     ((total s p).shift u).Same (total s fun i => (p i).shift u) :=
   ((stable_total s hp).shift u).unique
     (stable_total s fun i => (base_shift ..).trans (hp i))
-
-theorem shift_amp [Shifted L] (c : X.Col) (hx : P.base = X) (u) :
-    ((P.amp c).shift u).Same ((P.shift u).amp c) :=
-  shift_total _ (fun i => hx.trans (c.part i).symm) _
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack

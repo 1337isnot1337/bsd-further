@@ -39,9 +39,6 @@ theorem axisAt_additive (i : ι) : (E.axisAt A a c i).Additive :=
 @[simp] theorem axisAt_self (i : ι) : E.axisAt A (c i) c i = E.axis A c i := by
   simp [axisAt]
 
-theorem axisAt_of_ne {a : Color} {i : ι} (h : a ≠ c i) : E.axisAt A a c i = 0 := by
-  simp [axisAt, colorId_of_ne _ _ h]
-
 theorem axes_axisAt (f : κ → ι) (a : Color) (j : κ) :
     E.axes A c f ≫ E.axisAt A a (c ∘ f) j = E.axisAt A a c (f j) := rfl
 

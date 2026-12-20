@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Window.Direction
@@ -142,15 +143,6 @@ lemma body_of_convex (hB : HP B) (hc : ConvexOn ℝ univ B) : Body D B := by
   refine ⟨hB, ?_⟩
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   exact (h.convex.smul ht).add hc
-
-lemma body_seg : Body D seg := h.body_of_convex seg_hp seg_convex
-
-lemma body_smul_seg (t : ℝ) : Body D (t • seg) := by
-  refine ⟨seg_hp.smul _, ?_⟩
-  filter_upwards [eventually_ge_atTop (-t), eventually_ge_atTop 0] with s hs hs0
-  have : s • D + t • seg = s • (D - seg) + (s + t) • seg := by module
-  rw [this]
-  exact (h.remainder.smul hs0).add (seg_convex.smul (by linarith : 0 ≤ s + t))
 
 end Direction
 

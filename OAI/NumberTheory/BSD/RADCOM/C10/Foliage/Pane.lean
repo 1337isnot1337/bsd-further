@@ -159,8 +159,4 @@ lemma pane_rank_le : (L.pane c w P).rk ≤ P.size := by
   rw [L.pane_rank]
   exact min_le_left ..
 
-lemma pane_rank_eq (h : P.size ≤ w) : (L.pane c w P).rk = P.size := by
-  rw [L.pane_rank]
-  exact min_eq_left (le_max_of_le_left h)
-
 end OAI.NumberTheory.BSD.RADCOM.C09.Weaver

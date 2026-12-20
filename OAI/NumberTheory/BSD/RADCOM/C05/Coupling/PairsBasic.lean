@@ -63,13 +63,7 @@ theorem range_axis_fin (c n) :
 
 variable {p}
 
-theorem mem_work : i ∈ p.work pool ↔ i ∈ pool ∧ i ∉ p.pad ∧ ∀ c n, i ≠ p.axis c n := Iff.rfl
-
 theorem work_subset (p : Pairs) (pool) : p.work pool ⊆ pool := fun _ hi => hi.1
-
-theorem disjoint_pad {s : Finset ℕ} (hs : ↑s ⊆ p.work pool) :
-    Disjoint s p.pad :=
-  Finset.disjoint_left.mpr fun _ hi => (hs hi).2.1
 
 theorem disjoint_axes {s : Finset ℕ} (hs : ↑s ⊆ p.work pool) (n) :
     Disjoint s (p.axes n) := by
@@ -278,11 +272,6 @@ theorem diagId_mul_form (h : m ≤ n) :
   rw [mat_form, mat_form, QMat.mul_add, hp.diagId_mul_pairing h]
   congr 1
   rw [← hp.pairing_mul_diagId h, QMat.adj_mul, QMat.adj_diagId]
-
-theorem form_mul_diagId (h : m ≤ n) :
-    (p.form n).mat * QMat.diagId (p.axes m) = (p.form m).mat := by
-  simpa only [QMat.adj_mul, QMat.adj_diagId, HMat.adj_mat]
-    using congrArg QMat.adj (hp.diagId_mul_form h)
 
 theorem form_mul_form (h : m ≤ n) :
     (p.form m).mat * (p.form n).mat = QMat.diagId (p.axes m) := by

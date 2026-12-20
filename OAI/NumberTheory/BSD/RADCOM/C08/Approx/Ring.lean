@@ -218,10 +218,6 @@ theorem rk_sum_blocks (w : Finset I) (hc : OrthogonalIdempotents c)
 
 variable [Fintype I]
 
-theorem rk_le_cells (hc : CompleteOrthogonalIdempotents c) (f : R) :
-    rk f ≤ ∑ i, rk (c i * f) := by
-  simpa [← Finset.sum_mul, hc.complete] using rk_sum_le Finset.univ (fun i => c i * f)
-
 omit [Lab R] in
 theorem cell_sum (hc : CompleteOrthogonalIdempotents c) (f : I → R) (i : I) :
     c i * (∑ j, c j * f j) = c i * f i := by

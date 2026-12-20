@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.LensAt
@@ -54,29 +55,13 @@ theorem highRead (gd : g ≤ z.d) (rd : n.Reads L H g)
     (by rtrop only [rd,gd,(z.rad_sized lc.high).dim,U.dim_nonneg,U.dim_le]) st
   legal := by legal
 
-theorem lowRead_full {U : (z.X L).Sub} (narrow : n = .lo) :
-    z.LowRead z.d n L H S (z.rad L) U (fun p => (z.lensLowAt n L H p U).dim) :=
-  lc.lowRead le_rfl lc.reads U (by simp [narrow])
-
 variable {p : HPrime}
 
 theorem low_mono (hp : p ∈ S) : Monotone (z.lensLowAt n L H p) :=
   fun _ _ h => Hom.image_mono _ ((z.barModel L (lc.has hp) .canon).mono h)
 
-theorem high_mono (hp : p ∈ S) : Monotone (z.lensHighAt n L H p) :=
-  fun _ _ h => Hom.image_mono _ ((z.barModel H (lc.has hp) .canon).mono h)
-
-theorem low_bot (hp : p ∈ S) : z.lensLowAt n L H p ⊥ = ⊥ := by
-  simp [lensLowAt,(z.barModel L (lc.has hp) .canon).bot]
-
 theorem high_bot (hp : p ∈ S) : z.lensHighAt n L H p ⊥ = ⊥ := by
   simp [lensHighAt,(z.barModel H (lc.has hp) .canon).bot]
-
-theorem low_top (hp : p ∈ S) : z.lensLowAt n L H p ⊤ = ⊤ := by
-  simp [lensLowAt,(z.barModel L (lc.has hp) .canon).top,(lc.low_surj hp).range]
-
-theorem high_top (hp : p ∈ S) : z.lensHighAt n L H p ⊤ = ⊤ := by
-  simp [lensHighAt,(z.barModel H (lc.has hp) .canon).top,(lc.high_surj hp).range]
 
 theorem low_lip (hp : p ∈ S) (U V : (z.X L).Sub) :
     (z.lensLowAt n L H p U).leak (z.lensLowAt n L H p V) ≤

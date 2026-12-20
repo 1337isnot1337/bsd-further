@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Rebate
@@ -128,29 +129,6 @@ theorem b_map_le (hm : 0 < m) (hs : 0 ≤ S) (x : Deck F A)
 theorem b_mono (hm : 0 < m) (hs : 0 ≤ S) {T} (l : S ≤ T) (x : Deck F A) :
     b m S x ≤ b m T x :=
   le_b fun _ _ p ↦ (p.bound hm hs).trans (by gcongr; exact (p.nonneg hm).2)
-
-theorem b_concave (hm : 0 < m) (hs : 0 ≤ S) {T a a'} (ht : 0 ≤ T)
-    (ha : 0 ≤ a) (ha' : 0 ≤ a') (e : a + a' = 1) (x : Deck F A) :
-    a * b m S x + a' * b m T x ≤ b m (a * S + a' * T) x := by
-  refine le_b fun h d q ↦ ?_
-  calc
-    _ ≤ a * (h + S * d) + a' * (h + T * d) := by
-      gcongr
-      · exact q.bound hm hs
-      · exact q.bound hm ht
-    _ = _ := by rw [show a' = 1 - a by linarith]; ring
-
-theorem b_change (hm : 0 < m) (hs : 0 ≤ S) (x z : Deck F A) :
-    b m S z ≤ b m S x + S * gap 1 z x.flip := by
-  rw [← sub_le_iff_le_add]
-  exact le_b fun _ _ p ↦ by linarith only [(p.change z).bound hm hs]
-
-theorem b_prod_le (hm : 0 < m) (hs : 0 ≤ S) (x : Deck F A) (y : Deck F B) :
-    b m S (x.prod y) ≤ b m S x + b m S y := by
-  rw [← sub_le_iff_le_add]
-  refine le_b fun _ _ p ↦ ?_
-  rw [sub_le_comm]
-  exact le_b fun _ _ q ↦ by linarith only [(p.prod q).bound hm hs]
 
 theorem b_block (hm : 0 < m) (hs : 0 ≤ S) (x : Deck F A)
     (I : Type) [Fintype I] [Nonempty I] :

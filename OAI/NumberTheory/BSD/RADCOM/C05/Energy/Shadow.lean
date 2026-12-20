@@ -354,10 +354,6 @@ lemma obj_le_energy (hx : d.Adm x) : (d.obj x : EReal) ≤ d.energy := by
   rw [← hf.coe_s]
   exact EReal.coe_le_coe (hf.obj_le hx)
 
-lemma isOpt_of_max (hx : d.Adm x)
-    (hm : ∀ y, d.FinReg y → d.obj y ≤ d.obj x) : d.IsOpt x :=
-  ⟨hx, (energy_le_coe_iff.mpr hm).antisymm (h.obj_le_energy hx)⟩
-
 lemma growth_of_unit {c : ℝ} (hc : ∀ x, d.FinReg x → size x ≤ 1 → d.fd x ≤ c)
     (x) (hx : d.FinReg x) : d.fd x ≤ c * size x := by
   rcases (size_nonneg x).eq_or_lt with he|hp

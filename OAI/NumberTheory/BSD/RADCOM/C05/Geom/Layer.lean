@@ -135,9 +135,6 @@ theorem coe_layerIso (u) : (layerIso l h u : L) = u.val.val := rfl
 
 theorem coe_layerIso_symm (u) : ((layerIso l h).symm u).val.val = u.val := rfl
 
-theorem layerIso_layerCut (u : Set.Icc a b) :
-    layerIso l h (layerCut l h u) = layerCut (l : L) h u := rfl
-
 theorem push_layerIso_layerFlag (x : F (Set.Icc a b)) :
     pushF (layerIso l h) (layerFlag l h x) =
       pushF (fun u : Set.Icc a b => layerCut (l : L) h u) x := by
@@ -145,10 +142,6 @@ theorem push_layerIso_layerFlag (x : F (Set.Icc a b)) :
   rw [(layerIso l h).toPush.cut_pushF, cut_layerFlag,
       (push_layerCut_restrict l.2.1 h.2.2).cut_pushF]
   rfl
-
-theorem layerFlag_layerFlag (x : F L) :
-    pushF (layerIso l h) (layerFlag l h (layerFlag a b x)) = layerFlag (l : L) h x := by
-  rw [push_layerIso_layerFlag, push_restrict_layerFlag l.2.1 h.2.2]
 
 end
 
@@ -257,12 +250,7 @@ theorem dist_gradeF_le (x y : F L) : dist (c.gradeF x) (c.gradeF y) ≤ dist x y
   (sq_le_sq₀ dist_nonneg dist_nonneg).mp
     ((c.push_grade.dist_pushF_sq_le x y).trans_eq (one_mul _))
 
-theorem d1_gradeF_le (x y : F L) : d1 (c.gradeF x) (c.gradeF y) ≤ d1 x y :=
-  (c.push_grade.d1_pushF_le x y).trans_eq (one_mul _)
-
 theorem continuous_gradeF : Continuous c.gradeF := c.push_grade.continuous_pushF
-
-theorem gradeF_zero : c.gradeF 0 = 0 := c.push_grade.pushF_zero
 
 theorem gradeF_anchor (s : ℝ) : c.gradeF (anchor s) = anchor s :=
   c.push_grade.pushF_anchor _
@@ -347,9 +335,6 @@ theorem get_trF (x : F c.Gr) (i) :
 
 theorem trF_gradeF (x : F L) : r.trF (c.gradeF x) = d.gradeF x :=
   cut_ext fun t => by rw [cut_trF, cut_gradeF, cut_gradeF, tr_grade]
-
-theorem trF_refl (x : F c.Gr) : (refl c).trF x = x :=
-  cut_ext fun t => by rw [cut_trF, tr_refl]
 
 theorem trF_trans (s : Refine d e) (x : F c.Gr) :
     (r.trans s).trF x = s.trF (r.trF x) :=

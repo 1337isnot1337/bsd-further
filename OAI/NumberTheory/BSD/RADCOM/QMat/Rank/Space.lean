@@ -254,9 +254,6 @@ theorem colLE_iff_kernel : A.ColLE B ↔ ∀ v : QRow κ, v * B = 0 → v * A = 
   rw [← mul_assoc, ← sub_eq_zero, ← sub_mul]
   exact h _ (by rw [sub_mul, mul_assoc, colProj_mul, sub_self])
 
-theorem colLE_iff_ker_le : A.ColLE B ↔ LinearMap.ker B.rowMap ≤ LinearMap.ker A.rowMap :=
-  colLE_iff_kernel.trans (by rfl)
-
 variable {v : QCol κ}
 
 theorem mem_colSpace : v ∈ A.colSpace ↔ ∃ x : QCol ι, A * x = v := Iff.rfl

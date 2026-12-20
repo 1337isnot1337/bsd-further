@@ -106,10 +106,6 @@ theorem around_map (f : X ⟶ Y) (x : X R) :
     around (f x) = around x ≫ f.base (algebraMap A R) :=
   Hom.ext _ _ fun _ => (f.natural_one _ x).symm
 
-theorem around_restrict [IsLocalRing B] (φ : A →+* B)
-    (x : X ((LR.self B).restrict φ)) :
-    around x = ofValue (X := X.base φ) x := rfl
-
 end Space
 
 end OAI.NumberTheory.BSD.RADCOM.AG

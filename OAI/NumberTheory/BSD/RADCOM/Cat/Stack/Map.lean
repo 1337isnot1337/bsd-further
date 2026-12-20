@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Wt
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
@@ -38,17 +39,6 @@ variable (F : C.Map D)
 @[wt] theorem dom_total [Finite ι] (s : C.Stack ι) (d : ∀ i, F.Dom (s.part i)) :
     F.Dom s.total :=
   AdditiveDomain.total _ s d
-
-theorem dom_stack [Finite ι] (X : ι → C.Ob) (d : ∀ i, F.Dom (X i)) :
-    F.Dom (stack X).total :=
-  F.dom_total _ d
-
-theorem dom_total_iff [Finite ι] [F.ClosedSub] (s : C.Stack ι) :
-    F.Dom s.total ↔ ∀ i, F.Dom (s.part i) :=
-  ⟨fun d i => by
-    simpa only [s.src_inc] using
-      ClosedSub.sub_closed (F := F) (s.mono_inc i) (by rwa [s.tgt_inc]),
-    F.dom_total s⟩
 
 theorem arr_sum (d : F.Dom X) (e : F.Dom Y)
     {s : Finset ι} {f : ι → C.Arr} (hf : ∀ i ∈ s, f i :ₒ X ⟶ Y) :

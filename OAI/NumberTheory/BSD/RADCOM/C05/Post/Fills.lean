@@ -26,8 +26,6 @@ def widths (k : Kinds) (t : Finset ℕ) : Submodule ℝ (HMat ℕ) where
 
 variable {k : Kinds} {s t : Finset ℕ} {A : HMat ℕ}
 
-theorem mem_widths : A ∈ widths k t ↔ k.Valid t true A := Iff.rfl
-
 theorem diag_mem (k : Kinds) (t) : HMat.diagId t ∈ widths k t := Kinds.Valid.diagId
 
 theorem dominates (h : k.Valid t true A) {x : ℝ} (hx : ‖A‖ < x) :

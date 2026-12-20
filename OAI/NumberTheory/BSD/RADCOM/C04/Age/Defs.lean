@@ -194,10 +194,6 @@ lemma continuous_score (t : ℝ) (β : ι → ℝ) : Continuous (score t β) := 
   unfold score Age.u Age.y
   fun_prop
 
-lemma continuous_normScore (h : ℝ) (a c : ι → ℝ) : Continuous (normScore h a c) := by
-  unfold normScore Age.u Age.y
-  fun_prop
-
 lemma score_nonneg (t : ℝ) (β : ι → ℝ) (r : Age ι) : 0 ≤ score t β r :=
   le_max_right _ _
 
@@ -208,18 +204,6 @@ lemma score_le {B : Box} {a β : ι → ℝ} {t : ℝ} {r : Age ι}
     (ht : 0 ≤ t) (hβ : ∀ i, 0 ≤ β i) (hr : r ∈ rectangle B a) : score t β r ≤ t :=
   max_le ((sub_le_self _ (Finset.sum_nonneg fun i _ =>
     mul_nonneg (hβ i) (hr.2.2 i).1.le)).trans (sub_le_self _ hr.2.1.1.le)) ht
-
-lemma normScore_le_one {B : Box} {a c : ι → ℝ} {h : ℝ} {r : Age ι}
-    (hh : 0 ≤ h) (hc : ∀ i, 0 ≤ c i) (hr : r ∈ rectangle B a) : normScore h a c r ≤ 1 := by
-  refine max_le ((sub_le_self _ (Finset.sum_nonneg fun i _ => ?_)).trans
-    (sub_le_self _ (div_nonneg hr.2.1.1.le hh))) zero_le_one
-  obtain ⟨hy, hya⟩ := hr.2.2 i
-  exact mul_nonneg (hc i) (div_nonneg hy.le (hy.le.trans hya))
-
-lemma lt_score_iff {t s : ℝ} {β : ι → ℝ} {r : Age ι} (hs : 0 ≤ s) :
-    s < score t β r ↔ r ∈ simplex (t - s) β := by
-  simp only [score, simplex, lt_max_iff, not_lt_of_ge hs, or_false, mem_ofPred]
-  constructor <;> intro h <;> linarith
 
 end Age
 end OAI.NumberTheory.BSD.RADCOM

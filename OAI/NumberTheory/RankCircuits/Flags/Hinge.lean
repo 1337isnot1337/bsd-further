@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Curvature
 
@@ -252,10 +253,6 @@ theorem tail_inf {a : g.R} (ha : a ≤ 0) :
   have h := X.tail_sort Z Y Z a
   rw [e] at h
   cash
-
-theorem tail_clip (b : g.R) {a : g.R} (ha : a ≤ 0) :
-    (X.clip b).tail (Y.clip b) a ≤ X.tail Y a :=
-  (tail_inf _ _ _ ha).trans (tail_sup _ _ _ ha)
 
 theorem d₁_clip (b : g.R) : (X.clip b).d₁ (Y.clip b) ≤ X.d₁ Y :=
   add_le_add (X.owe_clip Y b le_rfl) (Y.owe_clip X b le_rfl)

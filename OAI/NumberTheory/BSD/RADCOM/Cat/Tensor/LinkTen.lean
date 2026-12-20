@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Univ
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
@@ -218,10 +219,6 @@ theorem cut_list_ten_of (d : ∀ i ∈ l, F.Dom (X i)) (h : ∀ i ∈ l, U i ≤
     rw [List.ten_cons, List.ten_cons,
       F.cut_mul_of d.1 (F.dom_list_ten d.2) h.1 (list_ten_le_full h.2), ih d.2 h.2]
 
-theorem cut_ten_of (d : ∀ i ∈ s, F.Dom (X i)) (h : ∀ i ∈ s, U i ≤ (X i).full) :
-    F.cut (s.ten U) = s.ten (fun i => F.cut (U i)) :=
-  F.cut_list_ten_of (l := s.toList) (X := X) (by simpa using d) (by simpa using h)
-
 theorem cut_list_ten [F.Total] (l : List ι) (U : ι → C.Cut) :
     F.cut (l.ten U) = l.ten (fun i => F.cut (U i)) := by
   induction l with
@@ -290,31 +287,7 @@ end
 
 variable [F.Total]
 
-theorem ob_tenT (s : Finset ι) (X : ι → C.Ob) :
-    F.ob (s.ten X) = s.ten (fun i => F.ob (X i)) :=
-  F.ob_ten (fun _ _ => F.dom_all _)
-
-theorem arr_tenT (s : Finset ι) (f : ι → C.Arr) :
-    F.arr (s.ten f) = s.ten (fun i => F.arr (f i)) :=
-  F.arr_ten (fun _ _ => F.dom_all _) (fun _ _ => F.dom_all _)
-
-theorem arr_unzipTenT (s : Finset ι) (X Y : ι → C.Ob) :
-    F.arr (unzipTen s X Y) = unzipTen s (fun i => F.ob (X i)) (fun i => F.ob (Y i)) :=
-  F.arr_unzipTen (fun _ _ => F.dom_all _) (fun _ _ => F.dom_all _)
-
 variable [Fintype ι] [Fintype κ] [Fintype ν] {τ : κ → Type*} [∀ i, Fintype (τ i)]
-
-theorem arr_reTenT (X : ι → C.Ob) (e : κ ≃ ι) :
-    F.arr (reTen X e) = reTen (fun i => F.ob (X i)) e :=
-  F.arr_reTen e (fun _ => F.dom_all _)
-
-theorem arr_splitTenT (X : ι → C.Ob) (e : κ ⊕ ν ≃ ι) :
-    F.arr (splitTen X e) = splitTen (fun i => F.ob (X i)) e :=
-  F.arr_splitTen e (fun _ => F.dom_all _)
-
-theorem arr_groupTenT (X : ι → C.Ob) (e : κ × ν ≃ ι) :
-    F.arr (groupTen X e) = groupTen (fun i => F.ob (X i)) e :=
-  F.arr_groupTen e (fun _ => F.dom_all _)
 
 theorem arr_groupTen'T (X : ι → C.Ob) (e : (Σ i : κ, τ i) ≃ ι) :
     F.arr (groupTen' X e) = groupTen' (fun i => F.ob (X i)) e :=

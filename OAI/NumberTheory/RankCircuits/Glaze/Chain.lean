@@ -47,10 +47,6 @@ lemma Pt.batch_max_d (x y : (U.batch I).Pt) :
   · legal
   exact m
 
-lemma Pt.batch_max_tail (x y : (U.batch I).Pt) (a : h.R) :
-    ∃ i, x.tail y a ≤ (x.atIdx i).tail (y.atIdx i) a :=
-  Pt.batch_max_d (x.shift a ⊔ y) y
-
 lemma Pt.batch_tiny_d (_l : g ≤ h) (x y : (U.batch I).Pt)
     (t : ∀ i, g.Tiny ((x.atIdx i).d (y.atIdx i)).val) :
     g.Tiny (x.d y).val := by

@@ -52,12 +52,6 @@ def zm (A : Matrix n m ℤ) : Matrix n m ℝ := A.map (Int.castRingHom ℝ)
 @[simp] theorem zm_apply (A : Matrix n m ℤ) (i : n) (j : m) :
     zm A i j = (A i j : ℝ) := rfl
 
-theorem zm_injective : Function.Injective (zm (n := n) (m := m)) := by
-  intro X Y h
-  ext i j
-  have : (X i j : ℝ) = _ := congr($h i j)
-  simpa using this
-
 theorem zm_vecMulVec (x : n → ℤ) (y : m → ℤ) :
     zm (vecMulVec x y) = vecMulVec (zv x) (zv y) := by
   ext; simp [vecMulVec]

@@ -61,16 +61,6 @@ theorem widthPull_diagId (W : HMat ι) (t : Finset ι) (s : (E.powX A c).Fn) :
 
 end
 
-theorem widthPull_indep (J : OptI A) (h : W.Integral False c) (hb : B.Integral False c d) :
-    E.widthPull I c d W B = E.widthPull J c d W B := by
-  unfold widthPull
-  rw [E.width_indep I J h, E.lin_indep I J hb, E.width_indep I J (h.pull hb)]
-
-theorem widthPullN_indep (J : OptI A) (h : W.Integral False c) (n : ℕ) :
-    E.widthPullN I c W n = E.widthPullN J c W n := by
-  unfold widthPullN
-  rw [E.width_indep I J h, E.width_indep I J (h.nsmul _)]
-
 variable [CubeLaw]
 
 theorem widthPull_mem (h : W.Doubled I.isSome c) (hb : B.Integral I.isSome c d)
@@ -86,28 +76,6 @@ theorem widthPull_mul [(E.powX A d).ProperConnected]
   rw [widthPull, E.width_add I k.standard, HMat.add_pull,
       E.width_add I (k.pull hb).standard]
   exact (E.ready_lin I h hb).cpull_mul (E.ready_lin I k hb) s t
-
-theorem widthPullN_mul [(E.powX A c).ProperConnected]
-    (h : W.Standard g c) (k : V.Standard g c)
-    (n : ℕ) (s t : (E.powX A c).Fn) :
-    E.widthPullN I c (W+V) n (s*t) =
-      E.widthPullN I c W n s * E.widthPullN I c V n t := by
-  rw [widthPullN, E.width_add I k, smul_add, E.width_add I (k.nsmul _)]
-  exact (E.ready_width_nsmul I h n).cpull_mul (E.ready_width_nsmul I k n) s t
-
-theorem widthPull_pow [(E.powX A d).ProperConnected]
-    (h : W.Doubled I.isSome c) (hb : B.Integral I.isSome c d)
-    (s : (E.powX A c).Fn) (k : ℕ) :
-    E.widthPull I c d (k • W) B (s ^ k) = E.widthPull I c d W B s ^ k := by
-  rw [widthPull, E.width_nsmul I h.standard, width_nsmul_pull,
-      E.width_nsmul I (h.pull hb).standard]
-  exact (E.ready_lin I h hb).cpull_pow s k
-
-theorem widthPullN_pow [(E.powX A c).ProperConnected]
-    (h : W.Standard g c) (n : ℕ) (s : (E.powX A c).Fn) (k : ℕ) :
-    E.widthPullN I c (k • W) n (s ^ k) = E.widthPullN I c W n s ^ k := by
-  rw [widthPullN, E.width_nsmul I h, smul_comm, E.width_nsmul I (h.nsmul _)]
-  exact (E.ready_width_nsmul I h n).cpull_pow s k
 
 theorem extend_widthPull [(E.powX A d).ProperConnected]
     (h : W.Doubled I.isSome c) (hb : B.Integral I.isSome c d)
@@ -257,26 +225,6 @@ private theorem project_pic (h : W.Integral I.isSome c)
         E.pairing c (u ≫ E.lin I c c W.mat) y := by
     rw [E.pairing_adjoint I h.mat]; simp
   rw [E.pic_width_twice I h, E.pic_width_twice I h, he, adj x, adj y, he]
-
-theorem widthPull_congr [(E.powX A d).ProperConnected]
-    (h : W.Doubled I.isSome c)
-    (hb : B.Integral I.isSome c d) (hc : C.Integral I.isSome c d)
-    {s} (hs : s ∈ (E.width I c W).sects)
-    (he : W.mat * B = W.mat * C) :
-    E.widthPull I c d W B s = E.widthPull I c d W C s := by
-  let H := (2:ℝ)⁻¹ • W
-  have hh : H.Integral I.isSome c := h.half
-  have h2 : (2:ℕ) • H = W := by
-    rw [two_smul, ← two_smul ℝ]
-    exact smul_inv_smul₀ (by norm_num : (2:ℝ) ≠ 0) W
-  unfold widthPull
-  rw [← width_pull_congr he]
-  refine Line.cpull_project (E.lin_additive I c c H.mat) ?_
-    (E.lin_additive ..) (E.lin_additive ..) ?_ (E.ready_lin I h hb) hs
-  · intro x y e
-    simpa only [h2] using E.project_pic I hh x y e
-  · have hh' : H.mat * B = H.mat * C := by simp [H, he]
-    rw [← E.lin_mul I hh.mat hb, ← E.lin_mul I hh.mat hc, hh']
 
 end Curve
 end OAI.NumberTheory.BSD.RADCOM

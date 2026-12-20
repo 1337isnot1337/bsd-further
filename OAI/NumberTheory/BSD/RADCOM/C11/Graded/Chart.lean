@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Column
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Degree
@@ -80,14 +81,6 @@ structure GradeLink (f : C.Fil γ) (d : Chart W.columnShell A) (s : γ → A)
     (h : f.ColAmp g a b) : (d.D a).Filters g
   same {a : W.Col} {b : V.Col} {g} (h : f.ColAmp g a b) :
     (c.D b).Same ((d.D a).gradeFil g s)
-
-theorem grade_D (f : C.Fil γ) (d : Chart f.base.columnShell A) (s : γ → A)
-    (b : f.gr.Col) :
-    (d.grade f s).D b = (d.D (f.base.colsCol b.I)).gradeFil (f.toCol b) s := rfl
-
-theorem grade_cols (f : C.Fil γ) (d : Chart f.base.columnShell A) (s : γ → A)
-    (ι : Type) [Finite ι] :
-    (d.grade f s).D (f.gr.colsCol ι) = (d.D (f.base.colsCol ι)).gradeFil (f.cols ι) s := rfl
 
 @[simp] theorem gradeAt_eq (f : C.Fil γ) (d : Chart f.base.columnShell A) (s : γ → A) :
     d.gradeAt f.gr f s = d.grade f s := by

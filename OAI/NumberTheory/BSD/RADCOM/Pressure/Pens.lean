@@ -162,13 +162,6 @@ theorem Nonneg.loss_ge (hp : p.Nonneg) (hw : p.w = q.w) (ht : p.tgt ≤ q.tgt) (
   exact Finset.sum_le_sum fun i _ ↦
     mul_le_mul_of_nonneg_left (gap_anti_right x (ht i)) (hp i)
 
-theorem loss_sort {w : ι → ℝ} (hw : 0 ≤ w) (a b : ι → L) (x y : L) :
-    loss ⟨w, a ⊓ b⟩ (x ⊓ y) + loss ⟨w, a ⊔ b⟩ (x ⊔ y) ≤
-      loss ⟨w, a⟩ x + loss ⟨w, b⟩ y := by
-  simp only [loss_eq, ← Finset.sum_add_distrib, ← mul_add]
-  exact Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left
-    (gap_sort x y (a i) (b i)) (hw i)
-
 end Nonneg
 
 section Perturb

@@ -59,9 +59,6 @@ lemma clip_zero : clip w e 0 = 0 := (clip_val w e 0).trans (map_zero _)
 
 lemma clip_one : clip w e 1 = 1 := (clip_val w e 1).trans (map_one _)
 
-lemma clip_natCast (n : ℕ) : clip w e n = n :=
-  (clip_val w e n).trans (map_natCast _ n)
-
 lemma clip_intCast (n : ℤ) : clip w e n = n :=
   (clip_val w e n).trans (map_intCast _ n)
 
@@ -109,8 +106,6 @@ variable {I J D : Type*}
 def TinMat (w : FinEmb K p) (A : Matrix I J K) : Prop :=
   ∀ i j, A i j ∈ tin w
 
-lemma tinMat_iff (A : Matrix I J K) : TinMat w A ↔ ∀ i j, ‖w (A i j)‖ ≤ 1 := Iff.rfl
-
 namespace TinMat
 variable {A B : Matrix I J K}
 
@@ -148,10 +143,6 @@ lemma clipMat_one [DecidableEq I] : clipMat w e (1 : Matrix I I K) = 1 := by
   ext; simp [clipMat_apply,Matrix.one_apply]; split <;> simp [clip_zero,clip_one]
 
 variable {A B : Matrix I J K}
-
-lemma clipMat_add (ha : TinMat w A) (hb : TinMat w B) :
-    clipMat w e (A+B) = clipMat w e A + clipMat w e B := by
-  ext; exact clip_add e (ha ..) (hb ..)
 
 lemma clipMat_sub (ha : TinMat w A) (hb : TinMat w B) :
     clipMat w e (A-B) = clipMat w e A - clipMat w e B := by

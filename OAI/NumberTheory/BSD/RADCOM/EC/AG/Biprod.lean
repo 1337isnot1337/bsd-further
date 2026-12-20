@@ -253,12 +253,6 @@ def biprod : Bundle X (m ⊕ n) :=
 lemma biprod_act {S} (t : X.Test S) :
     (V.biprod W).act t = Mat.block (V.act t) (W.act t) := rfl
 
-lemma pull_biprod (u : Y ⟶ X) :
-    (V.biprod W).pull u = (V.pull u).biprod (W.pull u) := rfl
-
-lemma base_biprod (φ : A →+* B) :
-    (V.biprod W).base φ = (V.base φ).biprod (W.base φ) := rfl
-
 lemma biprod_free : (free X m).biprod (free X n) = free X (m ⊕ n) :=
   ext fun _ => Mat.block_one
 
@@ -334,12 +328,6 @@ lemma reindex_free : (free X m).reindex e = free X p :=
 
 lemma reindex_twist (L : Line X) :
     (V.twist L).reindex e = (V.reindex e).twist L := rfl
-
-lemma pull_reindex (u : Y ⟶ X) :
-    (V.reindex e).pull u = (V.pull u).reindex e := rfl
-
-lemma base_reindex (φ : A →+* B) :
-    (V.reindex e).base φ = (V.base φ).reindex e := rfl
 
 lemma reindex_refl : V.reindex (Equiv.refl m) = V := rfl
 

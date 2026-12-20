@@ -74,11 +74,6 @@ lemma continuous_of_late {α : Type*} [TopologicalSpace α] {f : α → G}
     simp only [b.get_send_of_ne h]; exact continuous_const
   exact (eventually_cofinite_ne i).mono fun j h => by simp [b.get_send_of_ne h]
 
-lemma surjective_get (i) : Function.Surjective (b.get i) := fun x => ⟨_, b.get_send i x⟩
-
-lemma embedding_send (i) : IsEmbedding (b.send i) :=
-  .of_leftInverse (b.get_send i) (b.continuous_get i) (b.continuous_send i)
-
 /-- Product box. -/
 def box (W : ∀ i, Set (X i)) : Set G := {g | ∀ i, b.get i g ∈ W i}
 

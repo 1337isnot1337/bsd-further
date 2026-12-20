@@ -26,15 +26,6 @@ namespace Selector
 
 variable (R : Type*) [Ring R] (a : α)
 
-theorem commutes_atPoint (x : R) : (atPoint R a).Commutes x := by
-  intro e
-  rw [atPoint_event]
-  split <;> simp
-
-theorem map_atPoint (f : α → β) : (atPoint R a).map f = atPoint R (f a) := by
-  refine ext (fun e => ?_)
-  by_cases h : f a ∈ e <;> simp [map_event, atPoint_event, h]
-
 variable (X) in
 theorem cut_atPoint (e : Set α) [Decidable (a ∈ e)] :
     (atPoint X.End a).cut e = if a ∈ e then X.full else ⊥ := by
@@ -62,18 +53,12 @@ section Diag
 
 variable (P : ∀ i, Selector (s.part i).End α)
 
-theorem diagSelector_event (e) :
-    s.diagSelector P e = s.diagEnd (fun i => P i e) := rfl
-
 theorem arr_diagSelector (e) :
     (s.diagSelector P e).arr = s.diag s (fun i => (P i e).arr) := rfl
 
 theorem cut_diagSelector (e) :
     (s.diagSelector P).cut e = s.box (fun i => (P i).cut e) :=
   s.im_diag s (fun i => (P i e).on)
-
-theorem map_diagSelector (f : α → β) :
-    (s.diagSelector P).map f = s.diagSelector (fun i => (P i).map f) := rfl
 
 theorem intertwines_inc (i) : (P i).Intertwines (s.diagSelector P) (s.inc i) where
   on := s.inc_on i
@@ -179,24 +164,11 @@ theorem stable_selector_box (U : ι → C.Cut) : s.selector.Stable (s.box U) := 
   rw [← box_inf_full, selector]
   exact s.stable_diagSelector_box _ (fun i => Selector.stable_atPoint i inf_le_right)
 
-theorem stable_selector_iff (Z : C.Cut) :
-    s.selector.Stable Z ↔ s.box (fun i => (s.pr i).map Z) = Z := by
-  constructor
-  · intro h
-    simpa only [glue_selector] using h.glue_const
-  · intro h
-    rw [← h]
-    exact s.stable_selector_box _
-
 theorem intertwines_diag_selector {f : ι → C.Arr}
     (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i) :
     s.selector.Intertwines t.selector (s.diag t f) :=
   s.intertwines_diag t (P := fun i => .atPoint _ i) (Q := fun i => .atPoint _ i)
     (fun i => Selector.intertwines_atPoint i (hf i))
-
-theorem commutes_selector_diagEnd (a : ∀ i, (s.part i).End) :
-    s.selector.Commutes (s.diagEnd a) :=
-  (s.selector.commutes_iff_intertwines _).mpr (s.intertwines_diag_selector s (fun i => (a i).on))
 
 theorem diag_of_intertwines {f : C.Arr} (h : s.selector.Intertwines t.selector f) :
     s.diag t (fun i => t.pr i ⊚ f ⊚ s.inc i) = f := by
@@ -266,17 +238,9 @@ theorem cut_cols (e) :
 
 theorem map_cols (f : α → β) : (P.cols ι).map f = (P.map f).cols ι := rfl
 
-theorem intertwines_inc_cols (i) :
-    P.Intertwines (P.cols ι) ((X.colsStack ι).inc i) :=
-  (X.colsStack ι).intertwines_inc (fun _ => P) i
-
 theorem intertwines_pr_cols (i) :
     (P.cols ι).Intertwines P ((X.colsStack ι).pr i) :=
   (X.colsStack ι).intertwines_pr (fun _ => P) i
-
-theorem stable_cols_box {U : ι → C.Cut} (h : ∀ i, P.Stable (U i)) :
-    (P.cols ι).Stable ((X.colsStack ι).box U) :=
-  (X.colsStack ι).stable_diagSelector_box (fun _ => P) h
 
 variable {κ : Type*} [Finite κ] {ι}
 
@@ -300,16 +264,6 @@ variable {K : Type*} [Field K] [C.Linear K]
 
 theorem commutes_sca (c : K) : P.Commutes (algebraMap K _ c) :=
   fun e => (Algebra.commutes c (P e)).symm
-
-theorem intertwines_mtrx (M : Matrix κ ι K) :
-    (P.cols ι).Intertwines (P.cols κ) (X.mtrx M) :=
-  P.intertwines_opMat (M := M.map (algebraMap K _)) (fun j i => P.commutes_sca (M j i))
-
-theorem intertwines_row (f : ι → K) : (P.cols ι).Intertwines P (X.row f) :=
-  P.intertwines_opRow (r := fun i => algebraMap K _ (f i)) (fun i => P.commutes_sca (f i))
-
-theorem intertwines_col (f : ι → K) : P.Intertwines (P.cols ι) (X.col f) :=
-  P.intertwines_opCol (r := fun i => algebraMap K _ (f i)) (fun i => P.commutes_sca (f i))
 
 variable {P} (ι)
 

@@ -33,9 +33,6 @@ private lemma group_open {R : Type} [Ring R] [TopologicalSpace R] (s : Subring R
     (h : IsOpen (s : Set R)) :
     IsOpen (AddSubgroup.toSubgroup s.toAddSubgroup : Set (Multiplicative R)) := h
 
-private lemma group_mem {R : Type} [Ring R] (s : Subring R) (x : R) :
-    ofAdd x ∈ AddSubgroup.toSubgroup s.toAddSubgroup ↔ x ∈ s := Iff.rfl
-
 namespace Spot
 
 @[simp] lemma ballA_none (v : Spot K none) : v.ballA = ⊥ := by simp [ballA]

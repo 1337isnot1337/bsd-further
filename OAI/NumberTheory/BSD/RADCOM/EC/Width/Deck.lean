@@ -63,32 +63,6 @@ theorem deck_mul (hn : 0 < n) (h : (W.lower n).Standard g c)
       HMat.lower_add, E.width_add I (k.raise hn), E.width_add I k, Line.pull_add]
   exact (E.ready_lower I hn h).shift_mul (E.ready_lower I hn k) ..
 
-theorem deck_pow (hn : 0 < n) (h : (W.lower n).Standard g c)
-    (ht : n • t = 0) (s : (E.powX A c).Fn) (k : ℕ) :
-    E.deck I c (k • W) t (s ^ k) = E.deck I c W t s ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hk : ((k • W).lower n).Standard g c := by rw [HMat.lower_nsmul]; exact h.nsmul _
-    rw [succ_nsmul, pow_succ, E.deck_mul I hn hk h ht, ih, pow_succ]
-
-theorem extend_deck {B : Type} [CommRing B] [E.Smooth B]
-    (hn : 0 < n) (h : (W.lower n).Standard g c) (ht : n • t = 0)
-    (φ : A →+* B) (s : (E.powX A c).Fn) :
-    (E.powX A c).extend φ (E.deck I c W t s) =
-      E.deck (I.map φ) c W (t.base φ) ((E.powX A c).extend φ s) := by
-  have hb : n • t.base φ = 0 := by rw [← Hom.base_nsmul, ht, Hom.base_zero]
-  rw [E.deck_eq I hn h ht, E.deck_eq (I.map φ) hn h hb,
-      (E.ready_lower I hn h).extend_shift, Line.base_pull, Hom.base_nsmul,
-      base_width, base_width]
-  rfl
-
-theorem deck_indep (J : OptI A)
-    (hn : 0 < n) (h : (W.lower n).Standard False c) (ht : n • t = 0) :
-    E.deck I c W t = E.deck J c W t := by
-  rw [E.deck_eq I hn h ht, E.deck_eq J hn h ht,
-      E.width_indep I J h.integral, E.width_indep I J (h.raise hn).integral]
-
 /-- Deck intertwines linear substitutions, at doubled lower width. -/
 theorem widthPull_deck (hn : 0 < n) (h : (W.lower n).Doubled I.isSome c)
     {B : QMat ι κ} (hb : B.Integral I.isSome c d)

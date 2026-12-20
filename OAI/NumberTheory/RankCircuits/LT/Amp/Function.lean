@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Fubini
@@ -130,16 +131,6 @@ lemma density_ofDensity (μ : Measure X) [IsLocallyFiniteMeasure μ]
   refine ⟨c,k,?_⟩
   intro f hf
   rw [ofDensity,dite_eq_left ⟨c,k⟩,build_apply _ hf]
-
-lemma Density.eq_ofDensity (h : A.Density μ φ) : A = ofDensity μ φ :=
-  h.eq (density_ofDensity μ h.cont h.compact)
-
-lemma smooth_ofDensity (μ : Measure X) [IsLocallyFiniteMeasure μ] (φ : X → ℂ) :
-    ∃ ψ, (ofDensity μ φ).Density μ ψ := by
-  by_cases h : Continuous φ ∧ HasCompactSupport φ
-  · exact ⟨_,density_ofDensity μ h.1 h.2⟩
-  rw [ofDensity,dite_eq_right h]
-  exact ⟨_,density_zero _⟩
 
 variable [μ.IsOpenPosMeasure]
 

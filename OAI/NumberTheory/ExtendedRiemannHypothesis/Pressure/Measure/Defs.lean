@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Price
@@ -37,12 +38,5 @@ end BoseMeasure
 in particular `bose 1` corresponds to `ν`. Defined to be zero for nonpositive scales. -/
 def bose (t : ℝ) : Measure Plane :=
   if 0 < t then volume.withDensity (BoseMeasure.density t) else 0
-
-theorem BoseMeasure.bose_def {t : ℝ} (ht : 0 < t) :
-    bose t = volume.withDensity (BoseMeasure.density t) :=
-  ite_eq_left ht
-
-theorem bose_of_nonpos {t : ℝ} (ht : t ≤ 0) : bose t = 0 :=
-  ite_eq_right ht.not_gt
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis

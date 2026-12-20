@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Draw
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -213,20 +214,6 @@ theorem y_inj : Set.InjOn Draw.y ↑D :=
   fun t ht u hu e => h.eq_touch ht hu t.y_supp (e.symm ▸ u.y_supp)
 theorem z_inj : Set.InjOn Draw.z ↑D :=
   fun t ht u hu e => h.eq_touch ht hu t.z_supp (e.symm ▸ u.z_supp)
-
-theorem eyes_legs : Disjoint (eyes D) (legs D) := by
-  refine Finset.disjoint_left.mpr fun _ hi hj => ?_
-  obtain ⟨t,ht,rfl⟩ := Finset.mem_image.mp hi
-  obtain ⟨u,hu,e⟩ := Finset.mem_image.mp hj
-  obtain rfl := h.eq_touch ht hu t.y_supp (e ▸ u.z_supp)
-  exact t.y_ne_z e.symm
-
-theorem eyes_pins : Disjoint (eyes D) (pins D) := by
-  refine Finset.disjoint_left.mpr fun _ hi hj => ?_
-  obtain ⟨t,ht,rfl⟩ := Finset.mem_image.mp hi
-  obtain ⟨u,hu,e⟩ := mem_pins.mp hj
-  obtain rfl := h.eq_touch ht hu t.y_supp (u.test_supp e)
-  exact t.y_avoid (t.footprint_extra e)
 
 theorem legs_pins : Disjoint (legs D) (pins D) := by
   refine Finset.disjoint_left.mpr fun _ hi hj => ?_

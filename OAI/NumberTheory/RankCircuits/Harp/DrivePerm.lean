@@ -25,9 +25,6 @@ theorem permAux_mul (f g) : z.permAux (f*g) = z.permAux f * z.permAux g := by
   rw [permAux,NF.pm_mul]
   exact z.driveAux_mul (NF.audition_pm ..) (NF.audition_pm ..)
 
-theorem permAux_inv (f) : z.permAux f⁻¹ = (z.permAux f)⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← permAux_mul,inv_mul_cancel,permAux_one])
-
 def permActor (f : HPerm (Actor z.E)) : z.Z.Aut := z.driveActor (z.k.pm f)
 
 @[legal] theorem legal_permActor : Legal z.permActor := by unfold permActor; legal

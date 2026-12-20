@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
@@ -102,14 +103,6 @@ theorem schur_update (h : IsUnit A.mat) (hd : 1 + t * A⁻¹.quad x ≠ 0)
         (y - B.adj * A⁻¹.mat * x).cov := by
   rw [schur, schur, inv_update h hd]
   hmat [hd, quad_mat A⁻¹ x]
-
-theorem nonneg_add_smul_sq_iff (h : A.PosDef) (v : QRow ι) :
-    0 ≤ A + t • v.sq ↔ 0 ≤ 1 + t * A⁻¹.quad v.adj := by
-  rw [← QMat.cov_adj, nonneg_update_iff h]
-
-theorem posDef_add_smul_sq_iff (h : A.PosDef) (v : QRow ι) :
-    (A + t • v.sq).PosDef ↔ 0 < 1 + t * A⁻¹.quad v.adj := by
-  rw [← QMat.cov_adj, posDef_update_iff h]
 
 end HMat
 end OAI.NumberTheory.BSD.RADCOM

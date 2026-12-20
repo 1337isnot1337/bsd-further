@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.PondLayer
@@ -36,10 +37,6 @@ variable (V : C.Chart g) {X Y : V.carrier.Flag}
 theorem small_chordSq (hx : X.Fits g) (hy : Y.Fits g) : V.Small (X.chordSq Y) := by
   rw [Flag.chordSq_eq,two_mul]
   rtrop only [V.small_pair hx hy,V.small_pair hx hx,V.small_pair hy hy]
-
-theorem small_pondSq (hx : X.Fits g) (hy : Y.Fits g) : V.Small (X.pondSq Y) := by
-  rw [Flag.pondSq_eq]
-  exact V.small_chordSq (hx.sup hy) hy
 
 end HX.Chart
 

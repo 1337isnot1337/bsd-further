@@ -193,32 +193,6 @@ lemma popt_left (tz : Tendsto z l (𝓝[<] t)) (hw : ∀ᶠ i in l, D.POpt p (z 
     Tendsto w l (𝓝 (D.PLo p t)) :=
   (h.penalize hp).opt_right (tendsto_neg_nhdsLT.comp tz) (hw.mono fun _ lo => lo.toOpt)
 
-lemma hasDerivWithinAt_P_left (t : ℝ) :
-    HasDerivWithinAt (D.P p) (len (D.PLo p t)) (Iio t) t :=
-  reflect_deriv ((h.penalize hp).hasDerivWithinAt_H_right (-t)) fun y hy => neg_lt_neg (show y < t from hy)
-
-lemma PLo_le_PHi (t : ℝ) : D.PLo p t ≤ D.PHi p t := h.PLo_le hp (h.PHi_opt hp t)
-
-lemma differentiableAt_P_iff :
-    DifferentiableAt ℝ (D.P p) t ↔ D.PHi p t = D.PLo p t :=
-  differentiableAt_comp_neg.trans (h.penalize hp).differentiableAt_H_iff
-
-lemma hasDerivAt_P (hd : DifferentiableAt ℝ (D.P p) t) (hx : D.POpt p t x) :
-    HasDerivAt (D.P p) (len x) t := by
-  rw [← hasDerivWithinAt_univ]
-  refine reflect_deriv (s' := univ) ?_ (mapsTo_univ ..)
-  exact ((h.penalize hp).hasDerivAt_H (differentiableAt_comp_neg.mp hd) hx.toOpt).hasDerivWithinAt
-
-lemma near_popt (hd : DifferentiableAt ℝ (D.P p) t)
-    (hw : ∀ᶠ i in l, D.Reg (w i))
-    (ht : Tendsto (fun i => D.pObj p t (w i)) l (𝓝 (D.P p t))) :
-    Tendsto w l (𝓝 (D.PHi p t)) := by
-  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  obtain ⟨δ, hδ, near⟩ := h.stable_P hp hd hε
-  filter_upwards [hw, ht.eventually (lt_mem_nhds (sub_lt_self _ hδ))] with i hi ho
-  rw [DistRank.eq]
-  exact near hi (h.PHi_reg hp t) (sub_le_comm.mp ho.le) (by rw [(h.PHi_opt hp t).eq]; simpa using hδ.le)
-
 /-- Closure argument for proving a property of both extremal optimizers. -/
 lemma popt_mem (c : Set L) (hc : IsClosed c)
     (hd : ∀ t, DifferentiableAt ℝ (D.P p) t → D.PHi p t ∈ c)

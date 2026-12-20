@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Order.Group.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Rank
@@ -69,15 +70,6 @@ theorem stable_of_inf_rat (hr : IsStrictOn lo hi r) (hu : u ∈ Icc lo hi)
   linarith only [bd i t ht rt]
 
 variable [Infinite Λ]
-
-theorem stable_of_sup_rat (hr : IsStrictOn lo hi r) (hu : u ∈ Icc lo hi)
-    (bd : ∀ i, ∀ t ∈ Ioo 0 a, RatReal t →
-      (r hi - r u) * (t / a) ≤ r hi - r (u ⊔ P i t)) :
-    FanStable lo hi a P u := by
-  apply h.stable_of_gap_rat hr hu
-  intro i t ht rt
-  rw [hr.gap_eq_sup hu (h.mem i t)]
-  linarith only [bd i t ht rt, h.rank hr.toIsValOn i (Ioo_subset_Icc_self ht)]
 
 section val
 

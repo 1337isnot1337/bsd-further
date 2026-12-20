@@ -35,9 +35,6 @@ lemma lock_off (x : X.m = 0) (y : Y.m = 0) : X.lock Y = ⊤ := by
 
 lemma lat_off (x : X.m = 0) : X.lat = ⊤ := by rw [lat,X.code_off x,P.lat_one]
 
-lemma slit_off (x : X.m = 0) (Y : Cabin P) : X.slit Y = ⊤ :=
-  X.top_off x (P.on_cut ..)
-
 lemma split_off (x : X.m = 0) (y : Y.m = 0) : X.SplitJoint Y := by
   rw [SplitJoint,X.code_off x,Y.code_off y]
   exact ⟨P.clean_one,P.clean_one, ⟨1,0,by simp⟩⟩

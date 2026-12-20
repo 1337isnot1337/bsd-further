@@ -125,10 +125,6 @@ end
 
 variable (z : Plates true) [SectionPage z]
 
-theorem dim_v_mass {x} (h : z.Width x) :
-    (z.v x).dim = z.unit * z.G.res x :=
-  (Zone.dim_obj _).symm.trans (z.dim_V_mass h)
-
 theorem vx_wire {x y A} (h : z.Pass x y A) :
     ∃ e : (z.v x).image (z.track A) ≤ (z.v y),
       z.vx x y A = (z.v x).map (z.v y) (z.track A) e :=

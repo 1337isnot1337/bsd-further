@@ -50,15 +50,6 @@ lemma zone_sup (Q : Profile G) (s : ℝ) :
 lemma zone_mono {P Q : Profile G} (h : P ≤ Q) (s : ℝ) : B.zone P s ⊆ B.zone Q s :=
   fun z hz => ⟨hz.1, hz.2.trans (h z)⟩
 
-lemma zone_piece {M : Set (Z G)} (hm : MeasurableSet M) {s : ℝ} (hs : 0 < s) :
-    B.zone (P.piece M) s = B.zone P s ∩ M := by
-  ext z
-  simp only [zone, mem_inter_iff, mem_ofPred]
-  by_cases hz : z ∈ M
-  · rw [P.piece_apply_of_mem hm hz, and_iff_left hz]
-  · rw [P.piece_apply_of_notMem hz]
-    simp only [hz, hs.not_ge, and_false]
-
 lemma step_le_profile {M : Set (Z G)} (hM : M ⊆ B.strip) {s : ℝ} (hs : s ≤ B.h) :
     Profile.step M s ≤ B.profile :=
   Profile.step_le _ (fun _ hz => hs.trans (B.profile_of_mem (hM hz)).ge)
@@ -68,10 +59,6 @@ def layer (s : ℝ) : Profile G := Profile.step (B.zone P s) s
 
 lemma layer_le (s : ℝ) : B.layer P s ≤ P :=
   Profile.step_le _ (fun _ hz => hz.2)
-
-lemma layer_le_profile {s : ℝ} (hs : s ≤ B.h) :
-    B.layer P s ≤ B.profile :=
-  B.step_le_profile (B.zone_subset_strip ..) hs
 
 /-- Finite maximum of layers. -/
 def stairs (s : Finset (Icc 0 B.h)) : Profile G :=

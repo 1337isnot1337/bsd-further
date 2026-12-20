@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Board.Tune
@@ -39,9 +40,6 @@ include h
 
 lemma yaw_neg (x) : y (-x) = (y x)⁻¹ := by
   rw [eq_inv_iff_mul_eq_one,← h.yaw_add,neg_add_cancel,h.yaw_zero]
-
-lemma yaw_sub (x z) : y (x-z) = y x / y z := by
-  rw [sub_eq_add_neg,h.yaw_add,h.yaw_neg,div_eq_mul_inv]
 
 lemma gun_eq' (hk : LoadsRaw k) : g k = m k * y k := by
   rw [h.gun_eq hk,(h.mast_yaw hk hk).eq]

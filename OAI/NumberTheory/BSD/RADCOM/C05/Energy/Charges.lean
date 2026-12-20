@@ -124,13 +124,6 @@ lemma charges_reindex (e : κ ≃ ι) :
     intro U
     rw [deg_charges, deg_charges, ← e.sum_comp (fun i => pair (f i) (indic U) • a i)])
 
-lemma charges_dil {r : ι → ℝ} (hr : ∀ i, 0 ≤ r i) :
-    d.charges (fun i => dil (r i) (f i)) a =
-      d.charges f (fun i => r i • a i) :=
-  eq_degrees rfl (by
-    intro U
-    simp only [deg_charges, pair_dil_left (hr _), ← mul_smul, mul_comm])
-
 lemma charges_map [AddCommMonoid W] [Module ℝ W] (φ : V →ₗ[ℝ] W) :
     (d.charges f a).map φ = (d.map φ).charges f (fun i => φ (a i)) :=
   eq_degrees rfl (by

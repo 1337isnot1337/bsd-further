@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Law
 public import Mathlib.Probability.Independence.Integration
@@ -239,15 +240,6 @@ theorem mean_entry_mixed (i j k l : Fin 2) :
 theorem entry_mixed (i j k l : Fin 2) :
     ∫ x, (f x).g i j * (f x).r k l ∂μ = crossCoeff i j k l u :=
   (h.mean_entry_mixed i j k l).eq
-
-theorem mean_cash (β : ℝ) :
-    AtMean μ (fun x => (f x).cash β) ((2 + β) * u) := by
-  refine (((h.mean_entry_mixed 0 0 0 0).add (h.mean_entry_mixed 1 1 1 1)).add
-    ((h.mean_entry_mixed 0 1 0 1).const_mul (2*β))).congr ?_ ?_
-  · filter_upwards with x
-    rw [GVal.cash, mul_assoc (2*β)]
-  · simp [crossCoeff]
-    ring
 
 end GradeLaw
 end OAI.NumberTheory.BSD.RADCOM.C11

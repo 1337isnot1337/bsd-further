@@ -53,25 +53,9 @@ omit hn in
 theorem brY_one : z.brY s p m m 1 = Hom.id _ := by
   rw [brY, atPrime_one]; exact z.fly_one hs hp hm
 
-theorem brY_zero [FlightPage z] : z.brY s p m n 0 = 0 := by
-  rw [brY, atPrime_zero]; exact z.fly_zero hs hp hm hn
-
-theorem brY_add {A B} (h : z.FliesB s p m n A) (j : z.FliesB s p m n B) :
-    z.brY s p m n (A+B) = z.brY s p m n A + z.brY s p m n B := by
-  rw [brY, atPrime_add]; exact z.fly_add hs hp hm hn h j
-
-theorem brY_neg [FlightPage z] {A} (h : z.FliesB s p m n A) :
-    z.brY s p m n (-A) = -z.brY s p m n A := by
-  rw [brY, atPrime_neg]; exact z.fly_neg hs hp hm hn h
-
 theorem brY_mul (ho : z.Valid o) {A B} (h : z.FliesB s p n o A) (j : z.FliesB s p m n B) :
     z.brY s p m o (A*B) = (z.brY s p n o A).comp (z.brY s p m n B) := by
   rw [brY, atPrime_mul]; exact z.fly_mul hs hp hm hn ho h j
-
-theorem radY_brY {A} (h : z.FliesB s p m n A) (a) :
-    (z.radY s p n a).comp (z.brY s p m n A) =
-      (z.brY s p m n A).comp (z.radY s p m a) :=
-  z.radY_fly hs hp hm hn h _
 
 theorem resY_brY {t A} (ht : t ≤ s) (h : z.FliesB s p m n A) :
     (z.resY s t p n).comp (z.brY s p m n A) =

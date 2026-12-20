@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Length
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Defs
@@ -12,13 +13,6 @@ open Finset (univ)
 
 variable {C : Sheet} {ι : Type*}
 variable {s : Finset ι} {U A B : ι → C.Cut} (ℓ : C.LocLen)
-
-lemma LocLen.local_sup_family :
-    ℓ.Local (s.sup U) ↔ ∀ i ∈ s, ℓ.Local (U i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s _ ih => simp [ih]
 
 lemma _root_.Finset.SupIndep.loc_sup (h : s.SupIndep U) (hl : ℓ.Local (s.sup U)) :
     ℓ (s.sup U) = ∑ i ∈ s, ℓ (U i) :=
@@ -41,12 +35,6 @@ lemma _root_.Finset.SupIndep.loc_d1_sup (h : s.SupIndep U)
     ℓ.d1 (s.sup A) (s.sup B) = ∑ i ∈ s, ℓ.d1 (A i) (B i) := by
   unfold LocLen.d1
   rw [h.loc_gap_sup ℓ hl ha hb, h.loc_gap_sup ℓ hl hb ha, Finset.sum_add_distrib]
-
-lemma _root_.Finset.loc_sup_le (hl : ℓ.Local (s.sup U)) :
-    ℓ (s.sup U) ≤ ∑ i ∈ s, ℓ (U i) :=
-  Finset.val_sup_le_below ℓ le_rfl ℓ.zero
-    (fun _ _ a b => ℓ.val (hl.of_le a) (hl.of_le b))
-    (fun _ a => ℓ.nonneg (hl.of_le a))
 
 lemma _root_.Finset.supIndep_of_loc_le [ℓ.Strict]
     (hl : ℓ.Local (s.sup U)) (h : ∑ i ∈ s, ℓ (U i) ≤ ℓ (s.sup U)) :
@@ -80,11 +68,6 @@ lemma loc_d1_sup (h : Direct X U)
   h.indep.loc_d1_sup ℓ (hl.of_le h.sup_eq.le) (fun i _ => ha i) (fun i _ => hb i)
 
 variable [ℓ.Strict]
-
-lemma of_sup_loc (hl : ℓ.Local X.full) (hs : univ.sup U = X.full)
-    (hr : ∑ i, ℓ (U i) ≤ ℓ.obj X) :
-    Direct X U :=
-  ⟨Finset.supIndep_of_loc_le ℓ (hl.of_le hs.le) (by rw [hs]; exact hr), hs⟩
 
 lemma of_indep_loc (hl : ℓ.Local X.full) (hi : univ.SupIndep U)
     (ht : ∀ i, U i ≤ X.full) (hr : ℓ.obj X ≤ ∑ i, ℓ (U i)) : Direct X U := by

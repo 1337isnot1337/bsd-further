@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomRep
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomGood
@@ -56,18 +57,7 @@ variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ} (r : Room W G a)
 section
 variable [r.QueryLaw]
 
-lemma due_nonneg (x) (p : I → Pulse) : 0 ≤ r.due x p :=
-  Finset.sum_nonneg fun _ _ => r.toll_nonneg ..
-
 lemma due_zero (x) : r.due x (0 : I → Pulse) = 0 := by simp [due, toll_zero]
-
-lemma due_rt (x) (p : I → Pulse) (z : Z G) :
-    r.due x (fun i => (p i).rt z) = z.R * r.due x p := by
-  simp only [due, toll_rt, Finset.mul_sum]
-
-lemma indWidth_eq (v : Ind I) (x) :
-    r.fees.indWidth v x = v.b + r.due x (fun i => (v.ask i).val x) := by
-  simp [Fees.indWidth, Finset.sum_apply, due, indFee_eq]
 
 end
 

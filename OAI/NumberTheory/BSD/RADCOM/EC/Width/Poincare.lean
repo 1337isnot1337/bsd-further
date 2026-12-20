@@ -130,14 +130,6 @@ theorem pic_poincare_zsmul_left (n : ℤ) :
     (E.poincare (n • x) y).pic = n • (E.poincare x y).pic :=
   map_zsmul (poincareLeft E y) n x
 
-theorem pic_poincare_sum_left {ι : Type*} (s : Finset ι) (f : ι → (Y ⟶ E.X A)) :
-    (E.poincare (∑ i ∈ s, f i) y).pic = ∑ i ∈ s, (E.poincare (f i) y).pic :=
-  map_sum (poincareLeft E y) f s
-
-theorem pic_poincare_sub_left :
-    (E.poincare (x - y) z).pic = (E.poincare x z).pic - (E.poincare y z).pic :=
-  map_sub (poincareLeft E z) x y
-
 theorem pic_poincare_sub_right :
     (E.poincare x (y - z)).pic = (E.poincare x y).pic - (E.poincare x z).pic :=
   map_sub (poincareRight E x) y z

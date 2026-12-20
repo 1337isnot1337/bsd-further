@@ -41,9 +41,6 @@ lemma simple_flag (s : ι → ℝ) : Simple (b.flag s) :=
 lemma simple_add {x} (hx : Simple x) (s) : Simple (b.add x s) :=
   b.simple_mix fun _ => hx.shift _
 
-lemma simple_grF [LinearOrder ι] {x} (hx : Simple x) : Simple (b.grF x) :=
-  hx.push b.grade_grade.toPush
-
 variable {D : Set L} (hD : IsBasisLattice D) (hb : ∀ i, b.block i ∈ D)
 include hD hb
 
@@ -54,9 +51,6 @@ lemma simpleOn_mix {x : ι → F L} (hx : ∀ i, SimpleOn D (x i)) : SimpleOn D 
 
 lemma simpleOn_flag (s : ι → ℝ) : SimpleOn D (b.flag s) :=
   b.simpleOn_mix hD hb fun _ => hD.simpleOn_anchor _
-
-lemma simpleOn_add {x} (hx : SimpleOn D x) (s) : SimpleOn D (b.add x s) :=
-  b.simpleOn_mix hD hb fun _ => hx.shift _
 
 variable [LinearOrder ι]
 

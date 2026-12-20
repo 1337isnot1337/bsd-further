@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Tin
 public import OAI.NumberTheory.RankCircuits.Flow.Pack
@@ -94,9 +95,6 @@ variable (F) [Finite I] [Good F]
 def cube : Packet F A :=
   let p := (Good.fresh (F := F) (I → X w)).choose
   ⟨p.desk, embed e w ∘ p.signal, (injective ..).comp p.inj⟩
-
-theorem budget_cube : (cube F e w).deck.Budget 0 :=
-  (Packet.budget _).mono (Good.fresh (F := F) (I → X w)).choose_spec.2.1.le
 
 theorem ent_cube : (cube F e w).deck.ent = Nat.card I * log (side w) := by
   rw [Packet.ent_deck]

@@ -37,8 +37,6 @@ theorem push_pending (i k j) (ne : j ≠ i) :
     (s.push i k).Pending j ↔ s.Pending j := by
   standardize with ne; rw [Board.push_off _ _ _ _ ne]
 
-theorem fill_comm (i j) : (s.fill i).fill j = (s.fill j).fill i := s.push_comm ..
-
 end Scene
 
 namespace Cube

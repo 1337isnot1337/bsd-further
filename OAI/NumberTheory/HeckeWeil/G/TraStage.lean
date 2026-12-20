@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Focus
 public import OAI.NumberTheory.HeckeWeil.G.Restart
@@ -209,8 +210,6 @@ lemma stage_trimmed : (f.stage hd).Trimmed := by
   intro A
   change Dense {a : Tra (f.gx.D A) | (f.stage hd).h a ≠ ⊤}
   exact Tra.dense (hd A) fun x hx t => ne_top_of_le_ne_top hx (f.h_glide_project hd x t)
-
-lemma stage_robust : Robust (f.stage hd) := (f.feasible hd).robust
 
 variable {A : S.F} {x : ℝ → S.X A} {a : f.X A}
 

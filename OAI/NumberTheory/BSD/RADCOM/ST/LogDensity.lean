@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.LogPrime
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -97,14 +98,6 @@ lemma tendsto_interval (h : LogDensity w d) {a b : ℝ} (hab : a ≤ b)
 lemma tendsto_Icc (h : LogDensity w d) {a b : ℝ} (hab : a ≤ b) :
     Tendsto (fun n ↦ ∑ p ∈ logWindow n (Icc a b), w p) atTop (𝓝 ((b-a)*d)) :=
   h.tendsto_interval hab measurableSet_Icc Ioo_subset_Icc_self Subset.rfl
-
-lemma tendsto_Ioc (h : LogDensity w d) {a b : ℝ} (hab : a ≤ b) :
-    Tendsto (fun n ↦ ∑ p ∈ logWindow n (Ioc a b), w p) atTop (𝓝 ((b-a)*d)) :=
-  h.tendsto_interval hab measurableSet_Ioc Ioo_subset_Ioc_self Ioc_subset_Icc_self
-
-lemma tendsto_Ico (h : LogDensity w d) {a b : ℝ} (hab : a ≤ b) :
-    Tendsto (fun n ↦ ∑ p ∈ logWindow n (Ico a b), w p) atTop (𝓝 ((b-a)*d)) :=
-  h.tendsto_interval hab measurableSet_Ico Ioo_subset_Ico_self Ico_subset_Icc_self
 
 lemma tendsto_Ioo (h : LogDensity w d) {a b : ℝ} (hab : a ≤ b) :
     Tendsto (fun n ↦ ∑ p ∈ logWindow n (Ioo a b), w p) atTop (𝓝 ((b-a)*d)) :=

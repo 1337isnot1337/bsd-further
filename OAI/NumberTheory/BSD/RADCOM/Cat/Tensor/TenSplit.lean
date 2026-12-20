@@ -27,16 +27,6 @@ lemma ten_map_embedding (e : κ ↪ ι) (s : Finset κ)
     rw [← he k hk, ← he l hl]
     exact h (e.injective.ne hd)
 
-lemma ten_peel {s : Finset ι} (i : ι) (hi : i ∈ s)
-    (h : Pairwise (Commute on g)) [DecidableEq ι] :
-    s.ten g = g i * (s.filter (· ≠ i)).ten g := by
-  let rest := s.filter (· ≠ i)
-  have hn : i ∉ rest := by simp [rest]
-  have he : s = insert i rest := by
-    ext j
-    by_cases hj : j = i <;> simp [hj, rest, hi]
-  exact (ten_congr he (fun _ _ => rfl)).trans (ten_insert hn (fun _ _ _ _ hd => h hd))
-
 variable [Fintype ι] [Fintype κ] {e : κ ↪ ι} {f : κ → A}
 
 lemma ten_univ_pull (e : κ ↪ ι) (hs : Function.Surjective e)

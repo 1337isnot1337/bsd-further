@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Basic
 import OAI.NumberTheory.HeckeWeil.AR.Rank
@@ -81,25 +82,6 @@ include hx hs
 
 theorem sSup_insert_mem : sSup (insert x s) ∈ Icc a b :=
   h.sSup_mem (insert_nonempty ..) (insert_subset hx hs)
-
-theorem sInf_insert_mem : sInf (insert x s) ∈ Icc a b :=
-  h.sInf_mem (insert_nonempty ..) (insert_subset hx hs)
-
-theorem le_sSup_insert (hy : y ∈ s) : y ≤ sSup (insert x s) :=
-  h.le_sSup (insert_subset hx hs) (mem_insert_of_mem x hy)
-
-theorem sInf_insert_le (hy : y ∈ s) : sInf (insert x s) ≤ y :=
-  h.sInf_le (insert_subset hx hs) (mem_insert_of_mem x hy)
-
-theorem sSup_insert_le (hxy : x ≤ y) (hle : ∀ z ∈ s, z ≤ y) :
-    sSup (insert x s) ≤ y :=
-  h.sSup_le (insert_nonempty ..) (insert_subset hx hs)
-    (forall_mem_insert.mpr ⟨hxy,hle⟩)
-
-theorem le_sInf_insert (hyx : y ≤ x) (hle : ∀ z ∈ s, y ≤ z) :
-    y ≤ sInf (insert x s) :=
-  h.le_sInf (insert_nonempty ..) (insert_subset hx hs)
-    (forall_mem_insert.mpr ⟨hyx,hle⟩)
 
 end HasBoundsOn
 

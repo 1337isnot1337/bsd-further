@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Window.PlaneStrip
@@ -69,19 +70,6 @@ lemma integrable_integral_pos_ray {f : Orb} (hm : Measurable f) (hf : Integrable
     rw [abs_of_pos (show 0 < r from hr)]
   rw [eq]
   exact ⟨(integrable_ray hm hf).integral_prod_right, integral_ray hm hf⟩
-
-lemma rayIntegral_log (f : Orb) (x) :
-    rayIntegral f x = ∫ s, exp (-s) ^ 2 * f (ray (exp (-s)) x) := by
-  have e : (fun s => exp (-s)) '' univ = Ioi 0 := by
-    ext r
-    simp only [mem_image, mem_univ, true_and, mem_Ioi]
-    exact ⟨by rintro ⟨s, rfl⟩; exact exp_pos _, fun hr => ⟨-log r, by simp [exp_log hr]⟩⟩
-  unfold rayIntegral
-  rw [← e, integral_image_eq_integral_abs_deriv_smul (f := fun s => exp (-s))
-    (f' := fun s => exp (-s) * -1) .univ
-    (fun s _ => ((hasDerivAt_id' s).neg.exp).hasDerivWithinAt)
-    ((exp_injective.comp neg_injective).injOn)]
-  simp [abs_of_pos, exp_pos, pow_two, mul_assoc]
 
 namespace Cell
 

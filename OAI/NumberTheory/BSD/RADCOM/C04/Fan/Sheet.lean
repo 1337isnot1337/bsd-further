@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Map
@@ -230,11 +231,6 @@ theorem map_inf_packetMeet (hu : FanStable ⊥ X.full a P u) (s d) :
     f.map (u ⊓ packetMeet X.full P s d) = f.map u ⊓ packetMeet Y.full Q s d := by
   obtain ⟨_, _, hs, hp, _⟩ := h.exists_splitMap_packetMeet s d
   exact hs.map_inf (hu.splits hp)
-
-theorem comap_sup_packetMeet (hv : FanStable ⊥ Y.full a Q v) (s d) :
-    f.comap (v ⊔ packetMeet Y.full Q s d) = f.comap v ⊔ packetMeet X.full P s d := by
-  obtain ⟨_, _, hs, _, hq⟩ := h.exists_splitMap_packetMeet s d
-  exact hs.comap_sup (hv.splits hq)
 
 theorem map_packetMeet (s d) :
     f.map (packetMeet X.full P s d) = f.im ⊓ packetMeet Y.full Q s d := by

@@ -65,10 +65,6 @@ theorem Isom.reframe_tgt (h : c.Isom A B f) (hc : c.Law) (i : c.Isom B B' Y.id) 
     c.Isom A B' f :=
   ⟨h.toTight.reframe_tgt hc i, h.iso⟩
 
-theorem Isom.trans_id (h : c.Isom A B X.id) (hc : c.Law) (i : c.Isom B D Y.id) :
-    c.Isom A D X.id :=
-  h.reframe_tgt hc i
-
 variable {ι : Type*} [Finite ι] {s : G.Stack ι} {a b : ι → S.F}
 
 theorem Stable.reframe (h : c.Stable s a A) (hc : c.Law) (i : c.Isom A B X.id) :

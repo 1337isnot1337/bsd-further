@@ -143,9 +143,6 @@ lemma allowed_tintProj (hA : A.Allowed) : (tintProj s A).Allowed := by
   · exact hA.mem i j
   · exact zero_mem _
 
-lemma width_tintProj (hA : A.Allowed) : (tintProj s A).Width s :=
-  ⟨allowed_tintProj s hA, on_tintProj s A⟩
-
 variable {s}
 
 lemma tintProj_eq_self (hA : A.Tint) (hs : A.On s) : tintProj s A = A := by

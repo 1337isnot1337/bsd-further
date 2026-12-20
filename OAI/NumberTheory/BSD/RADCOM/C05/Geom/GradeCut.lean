@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackMask
@@ -82,14 +83,6 @@ theorem map_inc_gradeCut (U : C.Cut) (i : ι) :
     (s.inc i).map (s.gradeCut U i) =
       (s.inc i).im ⊓ (s.mask (Set.Iio i) ⊔ U) := by
   rw [gradeCut_eq, Arr.map_comap]
-
-theorem comap_inc_gradedCut (U : C.Cut) (i : ι) :
-    (s.inc i).comap (s.gradedCut U) = s.gradeCut U i :=
-  s.comap_inc_box (s.gradeCut_le_full U) i
-
-theorem map_pr_gradedCut (U : C.Cut) (i : ι) :
-    (s.pr i).map (s.gradedCut U) = s.gradeCut U i :=
-  s.map_pr_box (s.gradeCut_le_full U) i
 
 theorem gradeCut_reindex {κ : Type*} [Finite κ] [LinearOrder κ]
     (e : κ ≃o ι) (U : C.Cut) (i : κ) :

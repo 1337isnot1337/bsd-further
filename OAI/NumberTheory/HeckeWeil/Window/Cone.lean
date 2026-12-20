@@ -91,12 +91,6 @@ theorem norm_of_cone (hx : x ∈ cone cell) : ‖x‖ = x.1 := by
   obtain ⟨h, h'⟩ := mem_cone_cell.mp hx
   simp [Prod.norm_def, abs_of_nonneg h, abs_of_nonneg (h.trans h'), h']
 
-theorem isClosed_cone_cell : IsClosed (cone cell) := by
-  have : cone cell = {x | 0 ≤ x.2} ∩ {x | x.2 ≤ x.1} := Set.ext fun _ => mem_cone_cell
-  rw [this]
-  exact (isClosed_le continuous_const continuous_snd).inter
-    (isClosed_le continuous_snd continuous_fst)
-
 /-- Inverse polar map. -/
 def radialPt (x : ℝ × ℝ) := mom (exp (-x.1)) x.2
 
@@ -182,30 +176,11 @@ theorem energy_inf (f g : Heat) (hz : z ∈ cone cell) :
     energy (f ⊓ g) z = min (energy f z) (energy g z) :=
   mul_min_of_nonneg _ _ (fst_nonneg hz)
 
-theorem energy_below (t : ℝ) (f : Heat) (hz : z ∈ cone cell) :
-    energy (below t f) z = min (energy f z) (z.1 * t) :=
-  mul_min_of_nonneg _ _ (fst_nonneg hz)
-
-theorem energy_above (t : ℝ) (f : Heat) (hz : z ∈ cone cell) :
-    energy (above t f) z = max (energy f z - z.1 * t) 0 := by
-  simp [energy, above, mul_max_of_nonneg _ _ (fst_nonneg hz), mul_sub]
-
 theorem energy_lose {k} (hk : 0 ≤ k) (f : Heat) (hz : z ∈ cone cell) :
     energy (lose k f) z = max (energy f z - k) 0 := by
   rcases cone_cases hz with rfl | ⟨x, _, rfl⟩
   · simp [hk]
   · simp only [energy_radialPt, lose, mul_max_of_nonneg _ _ (exp_pos _).le, mul_zero, mul_sub]
     rw [show exp (-x.1) * (k * exp x.1) = k by rw [exp_neg]; field_simp]
-
-theorem energy_angles (S : Set ℝ) (f : Heat) (hz : z ∈ cone cell) :
-    energy (angles S f) z = (cone S).indicator (energy f) z := by
-  rcases hz with rfl | hz
-  · simp
-  · have hz0 : z ≠ 0 := by rintro rfl; exact lt_irrefl 0 hz.1
-    classical
-    simp [cone, hz0, hz.1, energy, angles, indicator, mul_ite]
-
-theorem Cap.energy_bound {t} (h : Cap f t) (hz : z ∈ cone cell) : energy f z ≤ z.1 * t :=
-  mul_le_mul_of_nonneg_left (h _ (polar_mem hz)) (fst_nonneg hz)
 
 end OAI.NumberTheory.HeckeWeil.Win

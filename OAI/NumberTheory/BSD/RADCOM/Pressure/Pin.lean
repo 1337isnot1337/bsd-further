@@ -19,16 +19,6 @@ lemma pinCost_restrict_le (D : Deg L ℝ) (y : L) (t s : ℝ) :
       t * len y - (D.restrict (· ≤ y)).H (-t) :=
   pinCost_of_host (D := D.restrict (· ≤ y)) (fun _ hx ↦ hx.2) _ _
 
-lemma pinCost_shift (D : Deg L ℝ) (x : L) (c t s : ℝ) :
-    (D.shift c).pinCost x t s = D.pinCost x (t+c) (s-c) - c * len x := by
-  rw [pinCost, pinCost, P_shift, show t+c+(s-c) = t+s by ring]
-  ring
-
-lemma Same.pinCost_eq {E : Deg L ℝ} (h : D.Same E) :
-    D.pinCost = E.pinCost := by
-  funext x t s
-  rw [pinCost, pinCost, h.P_eq]
-
 variable [OrderBot L] [LenZero L]
 
 namespace Feasible
@@ -74,9 +64,6 @@ lemma pinCost_of_lower (hx : ∀ ⦃y⦄, D.Reg y → x ≤ y) (t s : ℝ) :
   rw [gap_of_le (hx hy), gap_of_ge (hx hy), le_sub_comm (a := D.score _ _), score]
   ring_nf
 
-lemma pinCost_bot (t s : ℝ) : D.pinCost ⊥ t s = -D.H s := by
-  simp [h.pinCost_of_lower (x := ⊥) (fun _ _ ↦ bot_le), LenZero.len_bot]
-
 lemma sub_pinCost_le (ht : 0 ≤ t + s) (x y : L) :
     D.pinCost x t s - D.pinCost y t s ≤ t * gap x y + s * gap y x := by
   have k : D.P (.single (t+s) y) t - D.P (.single (t+s) x) t ≤ (t+s) * gap y x := by
@@ -97,10 +84,6 @@ lemma abs_sub_pinCost_le (ht : 0 ≤ t + s) (x y : L) :
 lemma abs_sub_pinCost_diag_le (ht : 0 ≤ t) (x y : L) :
     |D.pinCost x t t - D.pinCost y t t| ≤ t * d1 x y := by
   simpa using h.abs_sub_pinCost_le (add_nonneg ht ht) x y
-
-lemma pinCost_le_restrict {r : L → Prop} (ne : ∃ x, D.Reg x ∧ r x) (x : L) (t s : ℝ) :
-    D.pinCost x t s ≤ (D.restrict r).pinCost x t s :=
-  sub_le_sub_left (h.P_restrict_le ne _ _) _
 
 lemma concaveOn_pinCost (x : L) : ConcaveOn ℝ univ (Function.uncurry (D.pinCost x)) := by
   refine ⟨convex_univ, ?_⟩
@@ -144,15 +127,5 @@ lemma Feasible.pinCost_scale_le (h : D.Feasible) (hn : ∀ y, D.Reg y → D.deg 
   rw [div_le_iff₀' cp]
   apply (h.pinCost_le x _ _ hy).trans
   linear_combination mul_nonneg (sub_nonneg.mpr hc) (neg_nonneg.mpr (hn y hy))
-
-lemma Feasible.antitoneOn_pinCost_ratio (h : D.Feasible) (hn : ∀ y, D.Reg y → D.deg y ≤ 0)
-    (x : L) :
-    AntitoneOn (fun t ↦ D.pinCost x t t / t) (Ioi 0) := by
-  intro t ht s hs hts
-  rw [mem_Ioi] at ht hs
-  change _ / _ ≤ _ / _
-  rw [div_le_iff₀' hs, ← mul_div_assoc, ← div_mul_eq_mul_div]
-  simpa [div_mul_cancel₀ _ ht.ne'] using
-    h.pinCost_scale_le hn x t t ((one_le_div ht).mpr hts)
 
 end OAI.NumberTheory.BSD.RADCOM.Deg

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Loss
 public import OAI.NumberTheory.RankCircuits.Dynamo.Weights
@@ -29,9 +30,6 @@ theorem fid_seg {t : g.R} (p : 0 ≤ t) (q : t ≤ 1) :
 
 @[simp] theorem fid_diag : fid w (fun _ => Z) Y = Y.d Z ^ 2/2 := by
   rw [fid,Weights.E_const]
-
-theorem fid_unary : fid .unary X Y = Y.d (X .a) ^ 2/2 := by
-  rw [fid,Weights.E_unary]
 
 end
 

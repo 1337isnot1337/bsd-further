@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthDefs
 
@@ -37,11 +38,6 @@ theorem le_early : B ≤ B.early p d :=
 
 theorem le_mid : B.translate (logPrime p) ≤ B.mid p d :=
   ⟨le_rfl, le_add_of_nonneg_right (B.gap_nonneg ..)⟩
-
-theorem mid_le_early : (B.mid p d).translate (-logPrime p) ≤ B.early p d := by
-  constructor
-  · simp [Band.translate_translate]
-  · exact le_add_of_nonneg_right (B.gap_nonneg ..)
 
 private theorem nu_mid : B.nuLo ≤ (B.mid p d).nuLo :=
   Real.exp_le_exp.mpr (le_add_of_nonneg_right (logPrime_pos p).le)

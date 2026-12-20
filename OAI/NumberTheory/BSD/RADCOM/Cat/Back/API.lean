@@ -366,12 +366,6 @@ theorem front_add (f g : C.Back.Arr) : (f + g).front = f.front + g.front :=
 theorem front_sub (f g : C.Back.Arr) : (f - g).front = f.front - g.front :=
   front_eq_iff.mpr (by rw [back_sub, back_front, back_front])
 
-theorem front_pair (f g : C.Back.Arr) : (f.pair g).front = f.front.copair g.front :=
-  front_eq_iff.mpr (by rw [back_copair, back_front, back_front])
-
-theorem front_copair (f g : C.Back.Arr) : (f.copair g).front = f.front.pair g.front :=
-  front_eq_iff.mpr (by rw [back_pair, back_front, back_front])
-
 theorem front_plus (f g : C.Back.Arr) : (f ⊞ g).front = f.front ⊞ g.front :=
   front_eq_iff.mpr (by rw [back_plus, back_front, back_front])
 
@@ -400,22 +394,6 @@ theorem front_mul [C.Tensor] (X Y : C.Back.Ob) : (X * Y).front = X.front * Y.fro
 @[simp] theorem front_zero_arr (X Y : C.Back.Ob) :
     (X.zero Y).front = Y.front.zero X.front :=
   Arr.front_eq_iff.mpr (by rw [back_zero_arr, back_front, back_front])
-
-theorem front_fst (X Y : C.Back.Ob) :
-    (X.fst Y).front = X.front.inl Y.front :=
-  Arr.front_eq_iff.mpr (by rw [back_inl, back_front, back_front])
-
-theorem front_inl (X Y : C.Back.Ob) :
-    (X.inl Y).front = X.front.fst Y.front :=
-  Arr.front_eq_iff.mpr (by rw [back_fst, back_front, back_front])
-
-theorem front_snd (X Y : C.Back.Ob) :
-    (X.snd Y).front = X.front.inr Y.front :=
-  Arr.front_eq_iff.mpr (by rw [back_inr, back_front, back_front])
-
-theorem front_inr (X Y : C.Back.Ob) :
-    (X.inr Y).front = X.front.snd Y.front :=
-  Arr.front_eq_iff.mpr (by rw [back_snd, back_front, back_front])
 
 theorem front_swap [C.Tensor] (X Y : C.Back.Ob) :
     (X.swap Y).front = Y.front.swap X.front :=

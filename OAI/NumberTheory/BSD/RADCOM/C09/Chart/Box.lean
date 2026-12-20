@@ -117,14 +117,6 @@ theorem change {X Y : G.Ob} (ha : c.Isom A A' X.id) (hb' : d.Isom B B' Y.id) :
   rw [Tensor.id_mul]
   exact hb.isom hc hd he ha hb'
 
-theorem isom_plusMul (a : S.Ok A) (a' : S.Ok A') (b : T.Ok B) :
-    e.Isom (P.box (S.plus A A') B) (R.plus (P.box A B) (P.box A' B))
-      ((S.η A).plusMul (S.η A') (T.η B)) :=
-  let j := hd.integral_id b
-  let m := hb.plusMul a a' b
-  ((hb.integral hc hd he (hc.integral_fst a a') j).pair he
-      (hb.integral hc hd he (hc.integral_snd a a') j)).isom he m.iso (m.d_eq he).le
-
 theorem isom_mulPlus (a : S.Ok A) (b : T.Ok B) (b' : T.Ok B') :
     e.Isom (P.box A (T.plus B B')) (R.plus (P.box A B) (P.box A B'))
       ((S.η A).mulPlus (T.η B) (T.η B')) :=

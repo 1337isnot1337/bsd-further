@@ -108,8 +108,6 @@ variable [C.Tensor] (Z : C.Ob) (X : C.Radial) (F : C.RF)
 
 theorem rad_right (p u v) : (X.right Z).rad p u v = X.rad p u v * Z.id := rfl
 
-theorem tape_right : (F.right Z).tape = F.tape.right Z := rfl
-
 theorem slot_right (B) : (F.right Z).slot B = (F.slot B).right Z := rfl
 
 theorem eval_right (B w) : (F.right Z).eval B w = F.eval B w * Z.id := rfl
@@ -127,15 +125,9 @@ variable [C.Tensor] (Z : C.Ob) (X : C.Radial) (F : C.RF)
 
 theorem rad_left (p u v) : (X.left Z).rad p u v = Z.id * X.rad p u v := rfl
 
-theorem tape_left : (F.left Z).tape = F.tape.left Z := rfl
-
 theorem slot_left (B) : (F.left Z).slot B = (F.slot B).left Z := rfl
 
 theorem eval_left (B w) : (F.left Z).eval B w = Z.id * F.eval B w := rfl
-
-theorem res_left (B A w) : (F.left Z).res B A w = Z.id * F.res B A w := rfl
-
-theorem S_left (B w) : (F.left Z).S B w = Z * F.S B w := rfl
 
 theorem T_left (w) : (F.left Z).T w = Z * F.T w := rfl
 

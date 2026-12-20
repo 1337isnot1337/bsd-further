@@ -236,9 +236,4 @@ theorem lang_anti (hu : 0 ≤ u) (hut : u ≤ t) (htw : t ≤ w) :
 
 end Book
 
-theorem Tree.lang_pre_eq (h : R.Tree H) (hh : R.Good) (ht : 0 ≤ t) (htw : t ≤ w) :
-    (R.pre w t).map (R.lang H t w) = H t :=
-  (hh.lang_pre H htw).antisymm ((h.pre_eq ht htw).symm.trans_le
-    (Arr.map_mono _ (h.toBook.le_lang hh ht (ht.trans htw))))
-
 end OAI.NumberTheory.BSD.RADCOM.C14.Reel

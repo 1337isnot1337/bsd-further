@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimal
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Slice
@@ -124,9 +125,6 @@ lemma code_pull_PLo (u : ℝ) :
 
 end
 
-lemma code_pull_hi (u : ℝ) : Φ.Code A ((W.η.slice s).pull ((W.D s.obj).hi u)) := by
-  simpa using h.code_pull_PHi Pens.empty_nonneg (by simp) (-u)
-
 lemma code_pull_lo (u : ℝ) : Φ.Code A ((W.η.slice s).pull ((W.D s.obj).lo u)) := by
   simpa using h.code_pull_PLo Pens.empty_nonneg (by simp) (-u)
 
@@ -164,12 +162,6 @@ lemma tr_pull_PLo (u : ℝ) :
     m.lower, m.upper, eq]
 
 end
-
-lemma tr_pull_hi (u : ℝ) :
-    Φ.tr A ((W.η.slice s).pull ((W.D s.obj).hi u)) z =
-      (W.η.slice t).pull ((W.D t.obj).hi (z.R * u)) := by
-  simpa using m.tr_pull_PHi (q := .empty) Pens.empty_nonneg (by simp)
-    (by simp [Φ.trPens_empty]) (-u)
 
 lemma tr_pull_lo (u : ℝ) :
     Φ.tr A ((W.η.slice s).pull ((W.D s.obj).lo u)) z =

@@ -21,12 +21,6 @@ variable (E : Curve) {p : Nat.Primes} {r : RP}
 
 public section
 
-theorem contact_pos (v : Abs r) (P : E.Point KB) :
-    0 < E.contact v P ↔ 1 < v.abs P.x := by
-  rw [contact, div_pos_iff_of_pos_right (by norm_num),
-    Real.log_pos_iff (by positivity), lt_max_iff]
-  simp
-
 theorem ne_zero_of_contact {v : Abs r} {P : E.Point KB} (h : 0 < E.contact v P) :
     P ≠ 0 := by
   rintro rfl

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Curves.Cover.Branch
@@ -640,20 +641,6 @@ theorem divide_d {n : ℤ} (hd : (L.d.map σ).Splits)
   exact ⟨b,(smul_W_iff L.ne hb).mp (he.mem_W_iff.mpr ⟨A.reg.smul_mem hb _, hi⟩),rfl⟩
 
 variable [IsAlgClosed k] {x : k} {e : ℕ+}
-
-theorem divide_at_puncture (hx : L.d.eval x = 0) (he : A.Unwinds (.id k) (some x) e)
-    (ha : a ∈ A.reg) (h : ∀ p : A.Branch (.id k) (some x) e, HasOrder (p.val a) e) :
-    ∃ b ∈ A.reg, (X-C x) • b = a := by
-  have hu : IsUnit (algebraMap k[X] L.R (X-C x)) :=
-    isUnit_of_dvd_unit (_root_.map_dvd _ (dvd_iff_isRoot.mpr hx)) L.d_unit
-  refine divide_reg (σ := RingHom.id k) hu (IsAlgClosed.splits _) fun y hy => ?_
-  classical
-  rw [Polynomial.map_id, rootMultiplicity_X_sub_C]
-  split
-  · subst y
-    exact ⟨e,he,by simpa using h⟩
-  · obtain ⟨d,hd⟩ := A.exists_unwinds (.id k) (some y)
-    exact ⟨d,hd,fun p => by simpa using p.hasOrder_some ha⟩
 
 end Cover
 end OAI.NumberTheory.Transcendence.Curves

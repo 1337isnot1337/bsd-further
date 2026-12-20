@@ -215,9 +215,6 @@ omit [W.Metric] [Nonempty ι] in
 lemma bddAbove_range (h : ∀ i, Φ.Core A (F i)) : BddAbove (Set.range F) :=
   ⟨_, Set.forall_mem_range.mpr (fun i => (h i).le)⟩
 
-lemma core_iSup (h : ∀ i, Φ.Core A (F i)) : Φ.Core A (⨆ i, F i) :=
-  closed_ciSup (Φ.isClosed_core A) (fun _ _ => Core.sup) (bddAbove_range h) h
-
 lemma core_iInf (h : ∀ i, Φ.Core A (F i)) : Φ.Core A (⨅ i, F i) :=
   closed_ciInf (Φ.isClosed_core A) (fun _ _ => Core.inf) ⟨⊥, fun _ _ => bot_le⟩ h
 
@@ -245,10 +242,6 @@ lemma Core.tendsto_tr (h : Φ.Core A X) (hc : ∀ᶠ i in l, Φ.Core A (x i))
   refine (tendsto_iff_dist_tendsto_zero.mp hx).congr' ?_
   filter_upwards [hc] with i hi
   simp only [Function.comp_apply, h.dist_tr hi, dist_comm X]
-
-lemma core_of_tendsto [l.NeBot] (hc : ∀ᶠ i in l, Φ.Core A (x i))
-    (hx : Tendsto x l (𝓝 X)) : Φ.Core A X :=
-  (Φ.isClosed_core A).mem_of_tendsto hx hc
 
 end Continuity
 

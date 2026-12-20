@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Defs
@@ -162,22 +163,6 @@ def weighLinear (p : X → ℂ) : Amp X →ₗ[ℂ] Amp X where
     weigh p 0 = 0 :=
   map_zero (weighLinear p)
 
-lemma weigh_add (p : X → ℂ) (A B : Amp X) :
-    weigh p (A+B) = weigh p A + weigh p B :=
-  map_add (weighLinear p) A B
-
-lemma weigh_neg (p : X → ℂ) (A : Amp X) :
-    weigh p (-A) = -weigh p A :=
-  map_neg (weighLinear p) A
-
-lemma weigh_sub (p : X → ℂ) (A B : Amp X) :
-    weigh p (A-B) = weigh p A - weigh p B :=
-  map_sub (weighLinear p) A B
-
-lemma weigh_smul (p : X → ℂ) (c : ℂ) (A : Amp X) :
-    weigh p (c • A) = c • weigh p A :=
-  map_smul (weighLinear p) c A
-
 lemma Bound.weigh (h : A.Bound C s) (p : X → ℂ) (hr : 0 ≤ C') (b : ∀ x ∈ s, ‖p x‖ ≤ C') :
     (A.weigh p).Bound (C*C') s := by
   refine ⟨mul_nonneg h.nonneg hr,?_⟩
@@ -205,23 +190,6 @@ lemma Within.weigh (h : A.Within s) (p : X → ℂ) : (A.weigh p).Within s :=
 
 lemma weigh_const (A : Amp X) (c : ℂ) : A.weigh (fun _ => c) = c • A := by
   ext f hf; rw [weigh_apply _ continuous_const hf,eval_left _ _ hf,smul_apply]
-
-lemma weigh_weigh (A : Amp X) (hf : Continuous f) (hg : Continuous g) :
-    (A.weigh f).weigh g = A.weigh (fun x => f x * g x) := by
-  ext φ hφ
-  rw [weigh_apply _ hg hφ, weigh_apply _ hf (by fun_prop),weigh_apply _ (by fun_prop) hφ]
-  simp only [mul_assoc]
-
-lemma weigh_point (hp : Continuous p) (x : X) : (point x).weigh p = p x • point x := by
-  ext f hf
-  rw [weigh_apply _ hp hf, smul_apply, point_apply _ hf, point_apply _ (by fun_prop)]
-
-lemma weigh_push (A : Amp X) {q : X → Y} {g : Y → ℂ}
-    (hq : Continuous q) (hg : Continuous g) :
-    (A.push q).weigh g = (A.weigh (fun x => g (q x))).push q := by
-  ext f hf
-  rw [weigh_apply _ hg hf, push_apply _ hq (by fun_prop),push_apply _ hq hf,
-    weigh_apply _ (by fun_prop) (by fun_prop)]
 
 lemma Within.weigh_eq (h : A.Within s) (hf : Continuous f) (hg : Continuous g)
     (e : Set.EqOn f g s) :

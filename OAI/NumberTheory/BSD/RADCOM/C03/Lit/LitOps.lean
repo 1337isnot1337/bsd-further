@@ -73,9 +73,6 @@ lemma semi_mul {N : W.C.Ob} {t : ℝ} (hd : d.Over g) (h : W.Semi N t) :
 lemma semi_mul_neutral {N : W.C.Ob} (hd : d.Over g) (h : W.Neutral N) :
     W.Semi (L.line d * N) d.deg := by simpa using L.semi_mul hd h.semi
 
-lemma semi_line (hd : d.Over g) : W.Semi (L.line d) d.deg := by
-  simpa using L.semi_mul_neutral hd L.unit_neutral
-
 variable {x : ℕ → KB}
 
 lemma integral_num (hd : d.Over g) (hx : Based g (scalar x)) (hp : Pays d (scalar x)) :

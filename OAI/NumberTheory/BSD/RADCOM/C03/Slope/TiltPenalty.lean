@@ -31,13 +31,6 @@ variable (p : Pens ι C.Cut)
 def asFlags (U : C.Cut) (i : ι) : U.Flag :=
   shift (dil (p.w i) (indic (U.bound (p.tgt i)))) (-p.w i)
 
-lemma asFlags_append (q : Pens κ C.Cut) (U : C.Cut) :
-    (p.append q).asFlags U = Sum.elim (p.asFlags U) (q.asFlags U) := by
-  ext i; cases i <;> rfl
-
-lemma simple_asFlags (U : C.Cut) (i : ι) : Simple (p.asFlags U i) :=
-  ((simple_ind _).dil _).shift _
-
 lemma asFlags_map {D : Sheet} [D.Length] [D.Complete] {U : C.Cut} {V : D.Cut}
     {c : ℝ} {f : C.Cut → D.Cut} {g : U.Flag → V.Flag} (via : Via c f g)
     (le : ∀ i, p.tgt i ≤ U) :

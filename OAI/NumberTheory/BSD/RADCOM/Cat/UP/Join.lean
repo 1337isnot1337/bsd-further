@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Map
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Fubini
@@ -31,11 +32,6 @@ variable (z C) in
 /-- The joined map, flat to iterated to interpreted. -/
 abbrev join : (UP W C).Map E := G.comp ((map U F).comp (fubini U V z C))
 
-theorem join_ob (hx : Fits W X) :
-    (join z C G F).ob (ob W X) =
-      G.ob (ob U (fun i => (F i).ob (ob (V i) (fun j => X (z i j))))) := by
-  rw [join, Map.comp_ob, Map.comp_ob, fubini_ob hx, map_ob F hx.outer]
-
 theorem join_arr (hf : FitsArr W f) :
     (join z C G F).arr (arr W f) =
       G.arr (arr U (fun i => (F i).arr (arr (V i) (fun j => f (z i j))))) := by
@@ -48,12 +44,6 @@ theorem join_cut [G.PP] (ha : FitsCut W A) :
 
 theorem join_cutSurj (hz : fubiniOn.Inj z)
     [G.PP] [G.CutSurj] [∀ i, (F i).CutSurj] : (join z C G F).CutSurj := by
-  have := fubini_isEquiv (C := C) (U := U) (V := V) hz
-  unfold join
-  infer_instance
-
-theorem join_embeds (hz : fubiniOn.Inj z)
-    [G.PP] [G.Embeds] [∀ i, (F i).Embeds] : (join z C G F).Embeds := by
   have := fubini_isEquiv (C := C) (U := U) (V := V) hz
   unfold join
   infer_instance

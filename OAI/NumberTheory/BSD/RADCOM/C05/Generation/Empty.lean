@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Padded
@@ -21,10 +22,6 @@ def empty : TensorWalls C where
 def base : Padded T C where
   toTensorWalls := Y.empty
   mark s := (Y.grid s).mark ∅
-
-theorem wall_empty (s) : Y.empty.wall s = (Y.grid s).wall ∅ := rfl
-
-theorem mul_empty (s t) : Y.empty.mul s t = Y.mul s t ∅ ∅ := rfl
 
 @[simp] theorem toTensorWalls_base : Y.base.toTensorWalls = Y.empty := rfl
 

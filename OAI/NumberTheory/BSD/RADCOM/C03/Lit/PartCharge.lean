@@ -57,29 +57,15 @@ lemma charge_part_winSpec {l u : ℝ} (p : l ≤ u) (x : W.Host A X) :
       W.charge_part_shift S ((W.place r).local_red q A) _ _ ((W.extended r).spec_le q x)]
   exact W.charge_part_spec S q x
 
-lemma charge_part_red (p : 0 ≤ h) (a : W.Bundle A) :
-    W.charge (W.part S ((W.place r).red h A) ((W.place r).red h A).full) =
-      S.weight * h * W.r A := by
-  rw [← (W.place r).spec_full p a]
-  exact W.charge_part_spec S p ⟨a, le_rfl⟩
-
 lemma charge_part_win {l u : ℝ} (p : l ≤ u) (a : W.Bundle A) :
     W.charge (W.part S ((W.place r).win l u A) ((W.place r).win l u A).full) =
       S.weight * (u-l) * W.r A := by
   rw [← (W.place r).winSpec_full p a]
   exact W.charge_part_winSpec S p ⟨a, le_rfl⟩
 
-lemma charge_part_nonneg (a : (W.place r).Local A) (U) :
-    0 ≤ W.charge (W.part S A U) := by
-  simpa using a.tor.strict.mono_le (W.part_le_full S A U) bot_le
-
 lemma charge_part_mono (a : (W.place r).Local A) (h : U ≤ V) :
     W.charge (W.part S A U) ≤ W.charge (W.part S A V) :=
   a.tor.strict.mono_le (by wt) (W.part_mono S A h)
-
-lemma charge_part_le (a : (W.place r).Local A) (u : U ≤ A.full) :
-    W.charge (W.part S A U) ≤ W.charge U :=
-  a.tor.strict.mono_le u (W.part_le S a U)
 
 lemma charge_part_sup {S T : Zone r} (a : (W.place r).Local A) (U) (d : Disjoint S T) :
     W.charge (W.part (S ⊔ T) A U) = W.charge (W.part S A U) + W.charge (W.part T A U) := by

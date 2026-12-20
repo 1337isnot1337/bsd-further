@@ -129,11 +129,6 @@ def place : Emb K → Place K
   | ⟨none, σ⟩ => .inf (.mk σ)
   | ⟨some _, σ⟩ => (PPlace.ofEmb σ).place
 
-lemma place_none (σ : K →+* ℂ) : place ⟨none, σ⟩ = .inf (.mk σ) := rfl
-
-lemma place_some (p : Nat.Primes) (σ : K →+* PadicAlgCl p.val) :
-    place ⟨some p, σ⟩ = (PPlace.ofEmb σ).place := rfl
-
 @[simp] lemma base_place (σ : Emb K) : σ.place.base = σ.base := by
   rcases σ with ⟨(_ | p), σ⟩
   · rfl
@@ -205,10 +200,6 @@ lemma light_comp_place (i : K →+* E) (f : Place K → ℝ) (hf : HasFiniteSupp
   · intro v
     split <;> simp
 
-lemma light_place (f : Place K → ℝ) (hf : HasFiniteSupport f) :
-    light fun σ => f σ.place :=
-  light_comp_place (RingHom.id K) f hf
-
 variable [CharZero E] [Algebra.IsAlgebraic ℚ E]
 
 lemma contribution_comp_place (i : K →+* E) (f : Place K → ℝ) (b) :
@@ -259,27 +250,9 @@ lemma sum_weight_base (K : Type*) [Field K] [NumberField K] (b : Option Nat.Prim
     (∑ᶠ v : Place K, if v.base = b then v.weight else 0) = 1 := by
   simpa [Finset.expect_const] using (Emb.expect_place b (fun _ : Place K => 1)).symm
 
-lemma base_surjective : Surjective (base (K := K)) := by
-  intro b
-  by_contra! h
-  simpa [h] using sum_weight_base K b
-
 lemma hasFiniteSupport_base {M : Type*} [Zero M] {f : Option Nat.Primes → M}
     (hf : HasFiniteSupport f) : HasFiniteSupport (fun v : Place K => f v.base) :=
   hf.preimage' fun b _ => finite_base K b
-
-lemma weighted_base (K : Type*) [Field K] [NumberField K]
-    {f : Option Nat.Primes → ℝ} (hf : HasFiniteSupport f) :
-    (∑ᶠ v : Place K, v.weight * f v.base) = ∑ᶠ b, f b := by
-  rw [← finsum_fiber (f := fun v : Place K => v.weight * f v.base) base
-    ((hasFiniteSupport_base (K := K) hf).mul_right weight)]
-  refine finsum_congr fun b => ?_
-  calc _ = (∑ᶠ v : Place K, if v.base = b then v.weight else 0) * f b := by
-          rw [finsum_mul]
-          refine finsum_congr fun v => ?_
-          change (if _ then v.weight * _ else _) = _
-          split <;> simp_all
-       _ = _ := by rw [sum_weight_base, one_mul]
 
 lemma weight_le_one (v : Place K) : v.weight ≤ 1 := by
   rw [← sum_weight_base K v.base]

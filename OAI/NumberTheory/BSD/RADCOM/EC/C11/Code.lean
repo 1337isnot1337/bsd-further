@@ -45,9 +45,6 @@ lemma evalTs_aff [Fintype J] (s : (mp I).Fn) (a : I → Γ) (A : Matrix I J ℤ)
     evalTs ((aff a A).comap s) = evalTs s ∘ affT a A := by
   funext x; simp [evalTs_apply, aff_torspt]
 
-lemma evalTs_rename (s : (mp I).Fn) (f : I → J) :
-    evalTs ((rename f).comap s) = fun x => evalTs s (x ∘ f) := rfl
-
 /-- Constant evaluation of an actual section when the pulled line is normalized. -/
 lemma comap_const {L : Line X} (x : pt KB ⟶ X) (h : L.pull x = 0)
     {s : X.Fn} (hs : s ∈ L.sects) :
@@ -87,11 +84,6 @@ lemma code_mul (h : u ∈ code L) (h' : v ∈ code L') :
   obtain ⟨s,hs,rfl⟩ := mem_code.mp h
   obtain ⟨t,ht,rfl⟩ := mem_code.mp h'
   exact ⟨_,Line.mul_mem hs ht,map_mul evalT _ _⟩
-
-lemma code_pow (h : u ∈ code L) (n : ℕ) :
-    u^n ∈ code (n • L) := by
-  obtain ⟨s,hs,rfl⟩ := mem_code.mp h
-  exact ⟨_,Line.pow_mem hs _,map_pow evalT _ _⟩
 
 lemma code_prod {ι : Type*} (S : Finset ι) (L : ι → Line M) {u : ι → Γ → KB}
     (h : ∀ i ∈ S, u i ∈ code (L i)) :
@@ -140,22 +132,6 @@ lemma codeP_mul (h : u ∈ codeP L) (h' : v ∈ codeP L') :
   obtain ⟨t,ht,rfl⟩ := mem_codeP.mp h'
   exact ⟨_,Line.mul_mem hs ht,map_mul evalTs _ _⟩
 
-lemma codeP_pow (h : u ∈ codeP L) (n : ℕ) :
-    u^n ∈ codeP (n • L) := by
-  obtain ⟨s,hs,rfl⟩ := mem_codeP.mp h
-  exact ⟨_,Line.pow_mem hs _,map_pow evalTs _ _⟩
-
-lemma codeP_prod {ι : Type*} (S : Finset ι) (L : ι → Line (mp I)) {u : ι → (I → Γ) → KB}
-    (h : ∀ i ∈ S, u i ∈ codeP (L i)) :
-    ∏ i ∈ S, u i ∈ codeP (∑ i ∈ S, L i) := by
-  classical
-  induction S using Finset.induction with
-  | empty => rw [Finset.prod_empty, Finset.sum_empty]; exact codeP_one
-  | @insert i S hn ih =>
-    simp only [Finset.forall_mem_insert] at h
-    rw [Finset.prod_insert hn, Finset.sum_insert hn]
-    exact codeP_mul h.1 (ih h.2)
-
 def evalTsLin (L : Line (mp I)) : L.sects →ₗ[KB] codeP L where
   toFun s := ⟨evalTs s.val, evalTs_mem s.property⟩
   map_add' s t := Subtype.ext (map_add evalTs s.val t.val)
@@ -176,27 +152,6 @@ lemma codeP_path {L : Line (mp I)} {u} (h : u ∈ codeP L) (a : I → Γ) (w : I
     u ∘ pathT a w ∈ code (L.pull (path a w)) := by
   obtain ⟨s,hs,rfl⟩ := mem_codeP.mp h
   exact ⟨_,L.comap_mem (path a w) hs,evalT_path ..⟩
-
-lemma code_row [Fintype I] {L : Line M} {u} (h : u ∈ code L) (b : Γ) (v : I → ℤ) :
-    u ∘ rowT b v ∈ codeP (L.pull (row b v)) := by
-  obtain ⟨s,hs,rfl⟩ := mem_code.mp h
-  exact ⟨_,L.comap_mem (row b v) hs,evalTs_row ..⟩
-
-lemma codeP_aff [Fintype J] {L : Line (mp I)} {u} (h : u ∈ codeP L)
-    (a : I → Γ) (A : Matrix I J ℤ) :
-    u ∘ affT a A ∈ codeP (L.pull (aff a A)) := by
-  obtain ⟨s,hs,rfl⟩ := mem_codeP.mp h
-  exact ⟨_,L.comap_mem (aff a A) hs,evalTs_aff ..⟩
-
-lemma codeP_rename {L : Line (mp I)} {u} (h : u ∈ codeP L) (f : I → J) :
-    (fun x => u (x ∘ f)) ∈ codeP (L.pull (rename f)) := by
-  obtain ⟨s,hs,rfl⟩ := mem_codeP.mp h
-  exact ⟨_,L.comap_mem (rename f) hs,rfl⟩
-
-lemma code_axis {L : Line M} {u} (h : u ∈ code L) (i : I) :
-    (fun x => u (x i)) ∈ codeP (L.pull (axis i)) := by
-  obtain ⟨s,hs,rfl⟩ := mem_code.mp h
-  exact ⟨_,L.comap_mem (axis i) hs,rfl⟩
 
 /-! Torsion point divisor sections. -/
 

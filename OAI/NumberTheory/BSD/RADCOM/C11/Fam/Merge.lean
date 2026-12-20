@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Maps
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Eval
@@ -52,12 +53,6 @@ theorem mergeLine_of_eq (hu : R.LFrame (L.pull l + M.pull r) u)
 theorem mergeLine_zero : j.mergeLine 1 1 1 = f :=
   j.mergeLine_of_eq (L := 0) (M := 0)
     (by simpa using R.lframe_one) (by simp)
-
-theorem iso_mergeLine (hs : P.LFrame L s) (ht : Q.LFrame M t)
-    (hu : R.LFrame (L.pull l + M.pull r) u) :
-    (j.mergeLine s t u).Iso := by
-  exact ((Ob.Hom.isUnit_iff_iso _).mp
-    (R.val_change_unit (j.merge_lframe hs ht) hu)).comp j.iso (by simp [j.on.tgt])
 
 theorem natural (a : P.A) (b : Q.A) :
     f ⊚ ((P.act a).arr * (Q.act b).arr) =

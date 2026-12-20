@@ -86,11 +86,6 @@ theorem pair_scoreFlag (x : F c.Gr) :
   rw [get_scoreFlag, r.rowsFiber.get_iter_trF, r.rowsFiber.get_iter_center]
   exact pair_flag_gradeF (r.rowsFiber.anti hs i) _
 
-theorem pair_scoreFlag_scoreFlag {s'} (ht : r.Anti s') :
-    pair (r.scoreFlag s) (r.scoreFlag s') = ∑ u, d.mass u * (s u * s' u) := by
-  rw [ht.pair_scoreFlag, hs.trF_scoreFlag]
-  simp only [center, WProd.pair_central_central, one_mul, total_layer]
-
 theorem inCap {a b} (lo : ∀ u, a ≤ s u) (hi : ∀ u, s u ≤ b) :
     InCap a b (r.scoreFlag s) := by
   rw [WProd.inCap_get_iff]
@@ -122,15 +117,6 @@ theorem Rows.get_scoreFlag {g} (w : r.Rows g) (hs : r.Anti s) (i) :
   refine flag_eq_of_grade (w.anti hs i) ?_
   rw [← w.get_iter_trF, hs.trF_scoreFlag, w.get_iter_center]
 
-theorem scoreFlag_of_antitone (r : c.Refine d) (hs : Antitone s) :
-    r.scoreFlag s = c.gradeF (d.flag s) := by
-  refine Anti.eq_of_trF (fun _ _ _ l => hs l) ?_
-  rw [trF_gradeF, gradeF_flag hs]
-
-theorem scoreFlag_parent (r : c.Refine d) (p : c.ι → ℝ) :
-    r.scoreFlag (p ∘ r.parent) = c.center p :=
-  Anti.eq_of_trF (fun _ _ e _ => (congrArg p e).ge) (r.trF_center p)
-
 theorem Anti.comp_parent {e : FChain L} (hs : r.Anti s) (r' : d.Refine e) :
     (r.trans r').Anti (s ∘ r'.parent) :=
   fun _ _ h l => hs h (r'.mono l)
@@ -138,12 +124,6 @@ theorem Anti.comp_parent {e : FChain L} (hs : r.Anti s) (r' : d.Refine e) :
 theorem Anti.scoreFlag_comp_parent {e : FChain L} (hs : r.Anti s) (r' : d.Refine e) :
     (r.trans r').scoreFlag (s ∘ r'.parent) = r.scoreFlag s :=
   (hs.comp_parent r').eq_of_trF (by rw [trF_trans, hs.trF_scoreFlag, trF_center])
-
-theorem Anti.scoreFlag_trans {b : FChain L} (r₀ : b.Refine c)
-    (hs : (r₀.trans r).Anti s) :
-    r.scoreFlag s = r₀.trF ((r₀.trans r).scoreFlag s) := by
-  refine Anti.eq_of_trF (fun _ _ e l => hs (congrArg r₀.parent e) l) ?_
-  rw [← trF_trans, hs.trF_scoreFlag]
 
 /-- Every simple graded flag becomes central in a refinement.
 If its cuts are admissible so are all refined edges. -/
@@ -215,14 +195,9 @@ def iso (h : c.IsTrivial) : RIso L c.Gr where
 
 theorem iso_apply (u : L) : h.iso u = c.grade u := rfl
 
-theorem iso_symm_apply (u : c.Gr) : h.iso.symm u = c.cat u := rfl
-
 theorem alignedF (x : F L) : c.AlignedF x := fun _ => h.aligned _
 
 theorem canCatF (x : F c.Gr) : c.CanCatF x := fun _ => h.canCat _
-
-theorem gradeF_surjective : Function.Surjective c.gradeF :=
-  fun x => ⟨_, (h.canCatF x).gradeF_catF⟩
 
 theorem strictify : c.strictify.IsTrivial :=
   fun _ e => h (c.edge_strictify.mp e)

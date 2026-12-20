@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Orbit
@@ -144,21 +145,7 @@ theorem image_id {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} (U : V.
   ext
   simp [Hom.mem_image]
 
-theorem field_dim : (fieldOf z p w h).dim = z.G.res (h*w) := by
-  have t := s.focus_dim (Shell.full p zero_lt_one)
-  rw [s.focus_full zero_lt_one, ←Hom.image_top, image_id, Sub.dim_top, Shell.fraction_full p zero_lt_one,
-      mul_one] at t
-  exact t
-
 end Screen
-
-theorem OK.viewer_barRed (ho : r.OK z) (U) :
-    (r.viewer z).image ((z.sec r.w).barRed r.p (barLength z r.h) U) = r.plateCut z U :=
-  ho.panelBar_image le_rfl U
-
-theorem OK.viewer_push (ho : r.OK z) (F) :
-    (r.viewer_surj z).push ((z.sec r.w).barDy r.p (barLength z r.h) F) = r.plate z F :=
-  ho.panelBar_push le_rfl F
 
 end Aperture
 end OAI.NumberTheory.RankCircuits.Square

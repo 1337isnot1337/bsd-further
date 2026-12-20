@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Precision
@@ -41,9 +42,6 @@ theorem basin_self (a i) : Basin a i a :=
 theorem run_edge (h c i) : (mk h i).Step (mk (h.snoc c) i) := Or.inr ⟨c,by simp⟩
 
 variable {a b d : Bay} {i j : ℕ}
-
-theorem rise_edge {l l' : Level} (h) (e : hval l' = hval l + 1) :
-    (mk h l).Step (mk h l') := Or.inl (by simpa)
 
 theorem After.trans (x : a.After b) (y : b.After d) : a.After d :=
   ⟨x.1.trans y.1,x.2.trans y.2⟩

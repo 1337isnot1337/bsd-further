@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Action.Rectangle
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Action.Measured
@@ -29,11 +30,5 @@ theorem len_star_cut {X : R.Ob} {Y : N.Ob} {U V}
     Cut.len_mul (X := a.forget.ob X) (Y := Y), a.forget.len_cut (X := X)]
 
 variable [N.PureRects]
-
-theorem measured_right (Y : N.Ob) : (a.right Y).Measured (Length.charge R) Y.rk :=
-  .of_obj fun X _ => a.rk_star X Y
-
-theorem measured_left (X : R.Ob) : (a.left X).Measured (Length.charge R) X.rk :=
-  .of_obj fun Y _ => (a.rk_star X Y).trans (mul_comm _ _)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Action

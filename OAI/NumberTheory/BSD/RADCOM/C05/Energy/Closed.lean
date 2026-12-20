@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Calls
@@ -191,11 +192,6 @@ lemma eventually_fd_lt {r} (hr : d.fd x < r) :
   filter_upwards [(h.closed_superlevel r).isOpen_compl.eventually_mem
     (show x ∉ {x | d.Adm x ∧ r ≤ d.fd x} from fun he => hr.not_ge he.2)] with y hy ha
   exact lt_of_not_ge fun he => hy ⟨ha, he⟩
-
-lemma upper_fd : UpperSemicontinuous (fun x : {x | d.Adm x} => d.fd x.1) := by
-  intro x r hr
-  filter_upwards [continuous_subtype_val.continuousAt.eventually
-    (h.eventually_fd_lt hr)] with y hy using hy y.2
 
 lemma measurableSet_adm [MeasurableSpace (F L)] [OpensMeasurableSpace (F L)] :
     MeasurableSet {x | d.Adm x} := by

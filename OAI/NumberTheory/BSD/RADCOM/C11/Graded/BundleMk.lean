@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.BundleAPI
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Amp
@@ -89,12 +90,6 @@ theorem amp : (f.amp a b hb).Valid := (hf.amp_spec ha hb).total
 
 omit ha
 variable (ι)
-
-theorem cols_cell_spec (k : γ) :
-    Slice.Bundle (fun _ => f.cell k) ((f.cols ι).cell k)
-      (f.base.colsStack ι) ((f.stack.part k).colsStack ι) :=
-  hf.amp_cell_spec (a := f.base.colsStack ι) (b := f.gr.colsStack ι)
-    (fun _ => rfl) (fun _ => rfl) k
 
 theorem cols_spec : Amp f (f.cols ι) (f.base.colsStack ι) (f.gr.colsStack ι) :=
   hf.amp_spec (fun _ => rfl) (fun _ => rfl)

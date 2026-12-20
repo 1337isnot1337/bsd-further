@@ -80,10 +80,6 @@ lemma sum_scol_mul_srow (f : Matrix n (Σ i, m i) R) (g : Matrix (Σ i, m i) p R
   ext
   simp [Matrix.sum_apply, Matrix.mul_apply, Fintype.sum_sigma]
 
-lemma scols_mul_srows (f : ∀ i, Matrix n (m i) R) (g : ∀ i, Matrix (m i) p R) :
-    scols f * srows g = ∑ i, f i * g i :=
-  (sum_scol_mul_srow (scols f) (srows g)).symm
-
 variable [DecidableEq ι]
 
 lemma srow_block_mul (a : ∀ i, Matrix (l i) (m i) R) (b : Matrix (Σ i, m i) n R) (i) :
@@ -141,12 +137,6 @@ def sigma : Bundle X (Σ i, m i) :=
 
 lemma sigma_act {S} (t : X.Test S) :
     (sigma V).act t = blockDiagonal' (fun i => (V i).act t) := rfl
-
-lemma pull_sigma (u : Y ⟶ X) :
-    (sigma V).pull u = sigma (fun i => (V i).pull u) := rfl
-
-lemma base_sigma (φ : A →+* B) :
-    (sigma V).base φ = sigma (fun i => (V i).base φ) := rfl
 
 lemma sigma_free : sigma (fun i => free X (m i)) = free X (Σ i, m i) :=
   ext fun _ => Matrix.blockDiagonal'_one

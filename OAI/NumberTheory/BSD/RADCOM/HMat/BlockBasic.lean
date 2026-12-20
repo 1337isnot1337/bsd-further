@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 public import OAI.NumberTheory.BSD.RADCOM.HMat.BlockAlgebra
@@ -120,22 +121,6 @@ def hcatL : (QMat γ ι × QMat γ κ) ≃L[ℝ] QMat γ (ι ⊕ κ) :=
   unfold block
   fun_prop
 
-theorem select_inl_mul [Finite ι] (A : QMat (ι ⊕ κ) γ) :
-    select (Sum.inl : ι → ι ⊕ κ) * A = A.top := by
-  exact ext (by simp)
-
-theorem select_inr_mul [Finite κ] (A : QMat (ι ⊕ κ) γ) :
-    select (Sum.inr : κ → ι ⊕ κ) * A = A.bot := by
-  exact ext (by simp)
-
-theorem mul_select_inl_adj [Finite ι] (A : QMat γ (ι ⊕ κ)) :
-    A * (select (Sum.inl : ι → ι ⊕ κ)).adj = A.left :=
-  ext (by simp)
-
-theorem mul_select_inr_adj [Finite κ] (A : QMat γ (ι ⊕ κ)) :
-    A * (select (Sum.inr : κ → ι ⊕ κ)).adj = A.right :=
-  ext (by simp)
-
 section Entries
 variable {S : Type} [SetLike S ℍ] {R : S}
 
@@ -221,10 +206,6 @@ theorem lr_quad (M : HMat (ι ⊕ κ)) (x) :
 theorem ul_mono : Monotone (ul : HMat (ι ⊕ κ) → HMat ι) := by
   intro M N h x
   rw [ul_quad, ul_quad]; exact h _
-
-theorem lr_mono : Monotone (lr : HMat (ι ⊕ κ) → HMat κ) := by
-  intro M N h x
-  rw [lr_quad, lr_quad]; exact h _
 
 variable {M : HMat (ι ⊕ κ)}
 

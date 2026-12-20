@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Tensor.Dual.Symmetric
@@ -493,15 +494,5 @@ theorem ShortSupply.tp [Finite X] {T : X → ℂ}
 theorem tp_format [Finite X] {w : ℝ} (hw : Width L.supp w) (T : X → ℂ) :
     TP L T (w * bits X) := by
   simpa using (ShortSupply.format L T).tp hw
-
-theorem exists_tp_format [Finite X] (L : Layout S X) :
-    ∃ p, ∀ T, TP L T p := by
-  obtain ⟨_,h⟩ := L.exists_width
-  exact ⟨_, tp_format h⟩
-
-theorem isClosed_tp [Finite X] (L : Layout S X) (p : ℝ) :
-    IsClosed {T | TP L T p} :=
-  closure_subset_iff_isClosed.mp fun _ hx =>
-    TP.of_mem_zcl (fun _ ht => ht) (closure_subset_zcl _ hx)
 
 end OAI.NumberTheory.Transcendence.Tensor

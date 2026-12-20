@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -101,14 +102,6 @@ theorem mean_layer (h : x.host = X) (hx : x.InCap a b) :
   rw [← pair_full h, pair_layer h hx le_rfl]
   simp_rw [show ∀ t, x.cut t ⊓ X.full = x.cut t from fun _ => inf_of_le_left (by wt)]
   rfl
-
-theorem integrableOn_len (x : C.NFlag) :
-    IntegrableOn (fun t => len (x.cut t)) (Set.Ioc a b) :=
-  (Antitone.intervalIntegrable (fun _ _ h => len_mono (x.anti h))).1
-
-theorem integrableOn_inf (x : C.NFlag) (U : C.Cut) :
-    IntegrableOn (fun t => len (x.cut t ⊓ U)) (Set.Ioc a b) :=
-  (Antitone.intervalIntegrable (fun _ _ h => len_mono (inf_le_inf (x.anti h) le_rfl))).1
 
 theorem d₁_layer (hx : x.host = X) (hy : y.host = X)
     (hx' : x.InCap a b) (hy' : y.InCap a b) :

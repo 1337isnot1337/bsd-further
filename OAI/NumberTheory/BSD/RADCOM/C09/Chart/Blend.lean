@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Defs
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
@@ -164,10 +165,6 @@ theorem tight_of_pos (r : c.Tight A B f) {i} (hi : 0 < w i) :
   · simp [← hj]
   · exact mul_nonneg hj.le (sub_nonneg.mpr
       ((h.integral_of_pos r.toIntegral hj).deg_ker_im_ge (h.lawful j)))
-
-theorem isom_of_pos (r : c.Isom A B f) {i} (hi : 0 < w i) :
-    (cs i).Isom A B f :=
-  ⟨h.tight_of_pos r.toTight hi, r.iso⟩
 
 theorem full [G.Ab] {q} (hs : ∀ i, (cs i).Full q) : c.Full q where
   incl hx := h.tight fun i => (hs i).incl ((h.reg i).mp hx)

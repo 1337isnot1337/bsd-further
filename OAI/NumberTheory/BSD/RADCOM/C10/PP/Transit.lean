@@ -161,11 +161,6 @@ theorem demote_inf (M N : Term s Q X) :
   apply ext_pair_left t α; intro c d j
   rw [eval_inf, j.eval_demote, j.eval_demote, j.eval_demote, eval_inf]
 
-theorem demote_sup (M N : Term s Q X) :
-    (M ⊔ N).demote t α = M.demote t α ⊔ N.demote t α := by
-  apply ext_pair_left t α; intro c d j
-  rw [eval_sup, j.eval_demote, j.eval_demote, j.eval_demote, eval_sup]
-
 theorem exit_mono {M N : Term s Q X} (h : M ≤ N) (W : s.N.Ob) (p : s.N.Arr) :
     M.exit t α W p ≤ N.exit t α W p :=
   map_mono (demote_mono _ _ h) _ _
@@ -204,14 +199,6 @@ theorem plate :
   rfl
 
 variable {s} [s.PPLaw]
-
-theorem lift_demote (M : Term s Q X) :
-    ((M.demote t α).lift e).cast (congrArg (· * X) (k.plate s h)) =
-      (M.lift f).demote t' β := by
-  apply Term.ext_pair_left t' β
-  intro c d j
-  rw [j.eval_demote, Term.eval_cast, Term.eval_lift, Term.eval_lift,
-    (k.restrict j h).eval_demote]
 
 theorem lift_promote (M : Term s P (s.plate R (pinTint α) * X)) :
     (t.promote α M).lift f =

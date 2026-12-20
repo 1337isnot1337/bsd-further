@@ -166,11 +166,6 @@ theorem splitTen_groupTen (e : L × K ≃ I) (a : J ⊕ M ≃ L)
   apply (r.comp (route_groupTen X e)).eq_univ (s.comp (route_splitTen X f))
   simp [hj,hm]
 
-theorem splitTen_empty_left [IsEmpty J] (e : J ⊕ K ≃ I)
-    (a : K ≃ I) (h : ∀ k, e (.inr k) = a k) :
-    splitTen X e = reTen X a :=
-  (route_splitTen ..).eq_univ (route_reTen ..) (by simp [h])
-
 theorem splitTen_empty_right [IsEmpty K] (e : J ⊕ K ≃ I)
     (a : J ≃ I) (h : ∀ j, e (.inl j) = a j) :
     splitTen X e = reTen X a :=
@@ -197,10 +192,6 @@ theorem reTen_of_apart (e : J ≃ I) (h : Pairwise fun i j => (X i).Apart (X j))
 theorem splitTen_of_apart (e : J ⊕ K ≃ I) (h : Pairwise fun i j => (X i).Apart (X j)) :
     splitTen X e = (univ.ten X).id :=
   (route_splitTen ..).eq_id_of_apart (pairwise_univ _ h)
-
-theorem groupTen_of_apart (e : J × K ≃ I) (h : Pairwise fun i j => (X i).Apart (X j)) :
-    groupTen X e = (univ.ten X).id :=
-  (route_groupTen ..).eq_id_of_apart (pairwise_univ _ h)
 
 theorem groupTen'_of_apart {τ : J → Type*} [∀ j, Fintype (τ j)]
     (e : (Σ j : J, τ j) ≃ I) (h : Pairwise fun i j => (X i).Apart (X j)) :

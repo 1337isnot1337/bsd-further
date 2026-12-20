@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 
@@ -261,15 +262,6 @@ theorem slice_slice (F : Pen T C) (b) (hs : S ⊆ U) (hc : c.Width U) :
     exact and_congr_right (fun hu => and_iff_right ((hu.mono hs).add hc))
   · intros; simp only [slice_obj, add_assoc]
   · intros; simp only [slice_map, add_assoc]
-
-theorem slice_pull (F : Pen T C) (b) (hp : FitsPull S U P) (hc : c.Width U) :
-    (F.slice U b).pull S P c = F.pull S P (c+b) := by
-  refine ext rfl ?_ ?_ ?_
-  · ext u
-    simp only [mem_pull, mem_slice, add_assoc]
-    exact and_congr_right (fun hu => and_iff_right ((hp.width hu).add hc))
-  · intros; simp only [pull_obj, slice_obj, add_assoc]
-  · intros; simp only [pull_map, slice_map, add_assoc]
 
 theorem pull_slice (F : Pen T C) (Q b) (hs : S ⊆ U) (hc : c.Width U) :
     (F.pull U Q b).slice S c = F.pull S Q (c.pull Q+b) := by

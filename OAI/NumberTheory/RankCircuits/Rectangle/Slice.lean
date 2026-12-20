@@ -33,25 +33,6 @@ theorem vy_crop {x y A} (h : z.Pass x y A) :
   rw [Hom.crop_proj]
   simpa only [Hom.comp_apply] using! Hom.congr e.symm a
 
-theorem vy_one {x} (hx : z.Width x) : z.vy p x x 1 = Hom.id _ := by
-  rw [z.vy_crop hp hx.diag, z.vy₂_one hp hx, Hom.crop_id]
-  rfl
-
-theorem vy_mul {x y w A B} (h : z.Pass y w A) (j : z.Pass x y B) :
-    z.vy p x w (A*B) = (z.vy p y w A).comp (z.vy p x y B) := by
-  rw [z.vy_crop hp (h.mul j), z.vy_crop hp h, z.vy_crop hp j, z.vy₂_mul hp h j, Hom.crop_comp]
-
-theorem vy_add {x y A B} (h : z.Pass x y A) (j : z.Pass x y B) :
-    z.vy p x y (A+B) = z.vy p x y A + z.vy p x y B := by
-  rw [z.vy_crop hp (h.add j), z.vy_crop hp h, z.vy_crop hp j, z.vy₂_add hp h j, Hom.crop_add]
-
-theorem vy_neg {x y A} (h : z.Pass x y A) :
-    z.vy p x y (-A) = -z.vy p x y A := by
-  rw [z.vy_crop hp h.neg, z.vy_crop hp h, z.vy₂_neg hp h, Hom.crop_neg]
-
-theorem vy_zero {x y} (h : z.Pass x y 0) : z.vy p x y 0 = 0 := by
-  rw [z.vy_crop hp h, z.vy₂_zero hp h, Hom.crop_zero]
-
 omit hp in
 theorem vx_nat_inj {x y} {m : ℕˢ} (hx : z.Width x) (hy : z.Width y) (pos : 0 < m)
     (h : x + z.logSize m ≤ₐ[z.sharp.v] y) :

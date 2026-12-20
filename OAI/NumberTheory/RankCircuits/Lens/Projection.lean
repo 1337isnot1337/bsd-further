@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.RadialShare
@@ -20,10 +21,6 @@ variable {L : Slot} {P : RadialView X} {E : RadialView Y}
 variable (r : RadialModel B R L P E)
 include r
 variable {s : Slot} {q : Y ⟶ₕ Z}
-
-theorem project_hard (s : Slot) (q : Y ⟶ₕ Z) (U : X.Sub) :
-    q.image (R (P.hard s U)) ≤ q.image (R U) :=
-  q.image_mono (r.mono inf_le_left)
 
 theorem project_spread (via_slice : q.comp (E.slice s.a s.b) = q) (U : X.Sub) :
     q.image (R U) ≤ q.image (R (P.spread s U)) := by

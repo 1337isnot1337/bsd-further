@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Wave
 public import OAI.NumberTheory.RankCircuits.Crystal.Breeze
@@ -48,11 +49,6 @@ lemma ice_apply (i : Iris E) (x) : ice i x = frob i x := by standardize; rfl
 
 @[internal] def chase (a : Duet) (i : Iris E) : HPerm (Actor E) :=
   spiral a (plain (-ice i))
-
-lemma chase_slot {a b} (h : duetRow a 0 = duetRow b 0) (i : Iris E) :
-    chase a i = chase b i := by
-  unfold chase spiral
-  rw [spin_plain_eq _ _ _ h]
 
 lemma latch_chase (a k) (i : Iris E) :
     latch a k i * chase a i = chase a i * rivet E a k := by

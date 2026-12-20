@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Pencil
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
@@ -11,10 +12,6 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
 variable {C D : Sheet} [C.Linear KB] {s t : Finset ℕ}
-
-lemma constant_pd (T : Tower) [T.Laws] [Laws] [C.Reg] (X : C.Ob) :
-    (constant T X).PD ∅ :=
-  ⟨constant_ex X, constant_linear T X, rfl, pdDom_empty.symm⟩
 
 variable {T : Tower} {F G : Pen T C}
 

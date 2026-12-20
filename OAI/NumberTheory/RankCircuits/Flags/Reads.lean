@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.View
@@ -34,8 +35,6 @@ theorem _root_.OAI.NumberTheory.RankCircuits.Arena.Pt.lift_raw {V : (C.views g).
 /-- Reading a cost (with normalization by unit). -/
 @[trop_unfold] def Reads (x : G.R) (a : g.R) : Prop :=
   V.Small x ∧ V.read x = a
-
-theorem reads_dim : V.Reads V.carrier.dim V.mass := ⟨V.small_dim,V.mass_eq.symm⟩
 
 theorem reads_zero : V.Reads 0 0 := by rtrop
 

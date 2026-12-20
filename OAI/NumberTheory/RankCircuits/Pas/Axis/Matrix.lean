@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Axis.Port
 public import Mathlib.Data.Matrix.Basic
@@ -53,10 +54,6 @@ lemma vary_subport (y : Port A B) (N : S → Matrix B B R) :
   classical
   ext s t
   simp [vary, infM, sub_fiber, sub_get, ite_and]
-
-lemma infM_subport (y : Port A B) (N : Matrix B B R) :
-    (x.sub y).infM N = x.infM (y.infM N) :=
-  x.vary_subport y _
 
 lemma vary_diagonal [DecidableEq A] [DecidableEq S] (D : S → A → R) :
     x.vary (fun s => diagonal (D s)) = diagonal (fun s => D s (x.get s)) := by

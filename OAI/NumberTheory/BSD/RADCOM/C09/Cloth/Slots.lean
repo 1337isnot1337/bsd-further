@@ -165,9 +165,6 @@ theorem kAt_le (i P) : c.kAt b i P ≤ c.full := c.cyl_le (c.needle_le b i P)
 
 theorem kAt_zero (i) : c.kAt b i 0 = c.full := by rw [kAt, c.needle_zero, c.cyl_full]
 
-theorem kAt_anti (i) : Antitone (c.kAt b i) :=
-  fun _ _ h => c.cyl_mono i (c.needle_anti b i h)
-
 theorem kAt_sup (i P Q) : c.kAt b i (P ⊔ Q) = c.kAt b i P ⊓ c.kAt b i Q := by
   unfold kAt
   rw [c.needle_sup, c.cyl_inf (c.needle_le ..) (c.needle_le ..)]
@@ -223,28 +220,6 @@ theorem kAll_atOne (i P) : c.kAll b (atOne i P) = c.kAt b i P := by
     rw [atOne_other e, c.kAt_zero]
     exact c.kAt_le ..
 
-theorem le_kAt_finset_sup {α : Type*} (i) (s : Finset α) (P : α → Profile G)
-    {X} (hx : X ≤ c.full) :
-    X ≤ c.kAt b i (s.sup P) ↔ ∀ j ∈ s, X ≤ c.kAt b i (P j) := by
-  induction s using Finset.induction_on with
-  | empty =>
-    rw [Finset.sup_empty]
-    change X ≤ c.kAt b i 0 ↔ _
-    simp [c.kAt_zero, hx]
-  | insert _ _ _ ih =>
-    rw [Finset.sup_insert, c.kAt_sup, le_inf_iff, ih, Finset.forall_mem_insert]
-
-theorem le_kAll_finset_sup {α : Type*} (s : Finset α) (P : α → ι → Profile G)
-    {X} (hx : X ≤ c.full) :
-    X ≤ c.kAll b (s.sup P) ↔ ∀ j ∈ s, X ≤ c.kAll b (P j) := by
-  induction s using Finset.induction_on with
-  | empty =>
-    rw [Finset.sup_empty]
-    change X ≤ c.kAll b 0 ↔ _
-    simp [c.kAll_zero, hx]
-  | insert _ _ _ ih =>
-    rw [Finset.sup_insert, c.kAll_sup, le_inf_iff, ih, Finset.forall_mem_insert]
-
 theorem kernels_le (F) : c.kernels F ≤ c.full := c.kAll_le false F
 
 @[simp] theorem kernels_zero : c.kernels 0 = c.full := c.kAll_zero false
@@ -277,17 +252,6 @@ theorem shades_le (F) : c.shades F ≤ c.full := c.kAll_le true F
 @[simp] theorem shades_zero : c.shades 0 = c.full := c.kAll_zero true
 
 theorem shades_anti : Antitone c.shades := c.kAll_anti true
-
-theorem shades_sup (F H) : c.shades (F ⊔ H) = c.shades F ⊓ c.shades H :=
-  c.kAll_sup true F H
-
-theorem shades_atOne (i P) : c.shades (atOne i P) = c.kAt true i P :=
-  c.kAll_atOne true i P
-
-theorem continuous_shades [W.Metric] : Continuous c.shades := c.continuous_kAll true
-
-theorem shades_reindex [Finite J] (h : Function.Surjective f) (F) :
-    c.shades F = (c.pull f).shades (F ∘ f) := c.kAll_reindex true h F
 
 theorem shades_split [Finite J] [Finite K] (d : Divides f g) (F) :
     c.shades F = (c.pull f).shades (F ∘ f) * (c.pull g).shades (F ∘ g) :=

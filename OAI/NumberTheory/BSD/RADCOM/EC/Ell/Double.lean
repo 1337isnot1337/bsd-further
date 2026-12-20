@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import Mathlib.Algebra.Polynomial.AlgebraMap
@@ -71,9 +72,6 @@ theorem lift_apply (f : R →+* S) (y : S) (h : y^2 = f m) (z : Double m) :
 section Algebra
 
 variable {A : Type} [CommRing A] [Algebra A R] [Algebra A S]
-
-theorem incl_algebraMap (x : A) :
-    incl m (algebraMap A R x) = algebraMap A (Double m) x := rfl
 
 def liftAlg (f : R →ₐ[A] S) (y : S) (h : y^2 = f m) : Double m →ₐ[A] S :=
   ⟨lift f.toRingHom y h, fun x =>

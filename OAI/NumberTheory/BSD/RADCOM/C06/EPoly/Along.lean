@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.DiffOp
@@ -117,13 +118,6 @@ theorem along_of_line
   rw [← coeff_one_line, ← derivative_line, hx, map_add, derivative_C, derivative_mul,
     derivative_X, derivative_C, zero_apply]
   simp
-
-theorem along_of_affine
-    (h : ∀ x, ∃ a b, ∀ t : ℝ, p (x + t • v) = a + t * b) : p.Along v := by
-  refine along_of_line fun x => ?_
-  obtain ⟨a, b, hx⟩ := h x
-  refine ⟨a, b, Polynomial.funext fun t => ?_⟩
-  rw [eval_line, eval_add, eval_mul, eval_X, eval_C, eval_C, hx]
 
 theorem d_eq_zero_iff :
     d v • p = 0 ↔ ∀ x, p (x + v) = p x := by

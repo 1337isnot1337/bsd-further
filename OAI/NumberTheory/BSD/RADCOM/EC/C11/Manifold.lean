@@ -159,25 +159,9 @@ lemma tors_add (x y : I → Γ) :
     tors (X := X) (I := I) (x+y) = tors x + tors y :=
   map_add (torsAddHom X I) x y
 
-lemma tors_neg (x : I → Γ) :
-    tors (X := X) (I := I) (-x) = -tors x :=
-  map_neg (torsAddHom X I) x
-
-lemma tors_sub (x y : I → Γ) :
-    tors (X := X) (I := I) (x-y) = tors x - tors y :=
-  map_sub (torsAddHom X I) x y
-
 lemma tors_nsmul (n : ℕ) (x : I → Γ) :
     tors (X := X) (I := I) (n • x) = n • tors x :=
   map_nsmul (torsAddHom X I) n x
-
-lemma tors_zsmul (n : ℤ) (x : I → Γ) :
-    tors (X := X) (I := I) (n • x) = n • tors x :=
-  map_zsmul (torsAddHom X I) n x
-
-lemma tors_sum {ι : Type*} (s : Finset ι) (a : ι → I → Γ) :
-    tors (X := X) (I := I) (∑ i ∈ s, a i) = ∑ i ∈ s, tors (a i) :=
-  map_sum (torsAddHom X I) a s
 
 @[simp] lemma torpt_zero : torpt 0 = 0 :=
   map_zero torptAddHom
@@ -201,29 +185,9 @@ lemma torpt_zsmul (n : ℤ) (x : Γ) :
 @[simp] lemma torspt_zero : torspt (I := I) 0 = 0 :=
   map_zero (torsptAddHom I)
 
-lemma torspt_add (x y : I → Γ) :
-    torspt (I := I) (x+y) = torspt x + torspt y :=
-  map_add (torsptAddHom I) x y
-
-lemma torspt_neg (x : I → Γ) :
-    torspt (I := I) (-x) = -torspt x :=
-  map_neg (torsptAddHom I) x
-
-lemma torspt_sub (x y : I → Γ) :
-    torspt (I := I) (x-y) = torspt x - torspt y :=
-  map_sub (torsptAddHom I) x y
-
 lemma torspt_nsmul (n : ℕ) (x : I → Γ) :
     torspt (I := I) (n • x) = n • torspt x :=
   map_nsmul (torsptAddHom I) n x
-
-lemma torspt_zsmul (n : ℤ) (x : I → Γ) :
-    torspt (I := I) (n • x) = n • torspt x :=
-  map_zsmul (torsptAddHom I) n x
-
-lemma torspt_sum {ι : Type*} (s : Finset ι) (a : ι → I → Γ) :
-    torspt (I := I) (∑ i ∈ s, a i) = ∑ i ∈ s, torspt (a i) :=
-  map_sum (torsptAddHom I) a s
 
 end Torsion
 
@@ -256,15 +220,9 @@ lemma comp_row [Fintype I] (x : X ⟶ mp I) (b : Γ) (v : I → ℤ) :
 @[simp] lemma aff_axis [Fintype J] (a : I → Γ) (A : Matrix I J ℤ) (i : I) :
     aff a A ≫ axis i = row (a i) (A i) := rfl
 
-lemma stepM_apply (b : Γ) (n : ℤ) (z : M R) :
-    stepM b n z = tor b z + n • z := rfl
-
 lemma row_apply [Fintype I] (b : Γ) (v : I → ℤ) (z : mp I R) :
     row b v z = tor b z + ∑ i, v i • z i := by
   simp [row]
-
-lemma path_apply (a : I → Γ) (w : I → ℤ) (z : M R) (i : I) :
-    path a w z i = stepM (a i) (w i) z := rfl
 
 lemma aff_apply [Fintype J] (a : I → Γ) (A : Matrix I J ℤ) (z : mp J R) (i : I) :
     aff a A z i = row (a i) (A i) z := rfl
@@ -483,11 +441,6 @@ lemma rowT_affT [Fintype I] [Fintype J] (b : Γ) (v : I → ℤ)
     rowT b v (affT a A x) = rowT (rowT b v a) (A.vecMul v) x := by
   apply torpt_injective
   rw [← row_torspt, ← aff_torspt, ← comp_apply, aff_row, row_torspt]
-
-lemma affT_affT [Fintype J] [Fintype K]
-    (a : I → Γ) (A : Matrix I J ℤ) (b : J → Γ) (B : Matrix J K ℤ) (x : K → Γ) :
-    affT a A (affT b B x) = affT (affT a A b) (A * B) x :=
-  funext fun i => rowT_affT (a i) (A i) b B x
 
 lemma zsmul_pathT (n : ℤ) (a : I → Γ) (w : I → ℤ) (x : Γ) :
     n • pathT a w x = pathT (n • a) w (n • x) := by

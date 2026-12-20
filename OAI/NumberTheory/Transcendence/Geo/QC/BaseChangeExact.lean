@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Geo.QC.BaseChange
@@ -111,24 +112,6 @@ section
 variable (f₁ : M₁ →ₗ[R] M₂) (f₂ : M₂ →ₗ[R] M₃)
 variable (g₁ : N₁ →ₗ[S] N₂) (g₂ : N₂ →ₗ[S] N₃)
 variable {i₁ : M₁ → N₁} {i₂ : M₂ → N₂} {i₃ : M₃ → N₃}
-
-theorem map_exact_or
-    (bc₁ : IsBC σ i₁) (bc₂ : IsBC σ i₂) (bc₃ : IsBC σ i₃)
-    (sq₁ : ∀ x, g₁ (i₁ x) = i₂ (f₁ x)) (sq₂ : ∀ x, g₂ (i₂ x) = i₃ (f₂ x))
-    (u : Exact f₁ f₂) (h : Surjective f₂ ∨ σ.Flat) :
-    Exact g₁ g₂ := by
-  let := σ.toAlgebra
-  apply (LinearMap.exact_iff_of_surjective_of_bijective_of_injective
-    (f₁.baseChange S) (f₂.baseChange S) g₁ g₂
-    (extend bc₁.linearMap) (extend bc₂.linearMap) (extend bc₃.linearMap)
-    (extend_square sq₁) (extend_square sq₂)
-    ((iff_extend bc₁.linearMap).mp bc₁).2
-    ((iff_extend bc₂.linearMap).mp bc₂)
-    ((iff_extend bc₃.linearMap).mp bc₃).1).mp
-  rcases h with hs | hσ
-  · exact lTensor_exact S u hs
-  · have : Module.Flat R S := hσ
-    exact Module.Flat.lTensor_exact S u
 
 theorem map_surjective (bc₂ : IsBC σ i₂)
     (sq : ∀ x, g₁ (i₁ x) = i₂ (f₁ x)) (h : Surjective f₁) :

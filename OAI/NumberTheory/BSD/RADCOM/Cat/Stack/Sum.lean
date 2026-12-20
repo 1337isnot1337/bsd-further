@@ -160,11 +160,6 @@ theorem sumAll_map_le (X Y : C.Ob) (h : ∀ i, (f i).map U ≤ V) :
 
 variable [Finite κ]
 
-theorem sumAll_comm (X Y : C.Ob) (a : ι → κ → C.Arr) :
-    X.sumAll Y (fun i => X.sumAll Y fun j => a i j) =
-      X.sumAll Y (fun j => X.sumAll Y fun i => a i j) :=
-  sum_comm X Y _ _ a
-
 theorem sumAll_reindex (X Y : C.Ob) (e : κ ≃ ι) (f : ι → C.Arr) :
     X.sumAll Y (fun i => f (e i)) = X.sumAll Y f :=
   Arr.ext rfl rfl fun x => by

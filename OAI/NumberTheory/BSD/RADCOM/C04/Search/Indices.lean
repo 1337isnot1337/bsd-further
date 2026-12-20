@@ -27,17 +27,6 @@ lemma eventually_axisUF_succ {p : (Fin (D + 1) → ℕ) → Prop} :
   rw [axisUF]
   rfl
 
-lemma eventually_axisUF_ge (a : ℕ) :
-    ∀ᶠ j in (axisUF D).toFilter, ∀ i, a ≤ j i := by
-  induction D with
-  | zero => exact eventually_axisUF_zero.mpr fun i => Fin.elim0 i
-  | succ D ih =>
-    apply eventually_axisUF_succ.mpr
-    filter_upwards [ih] with j hj
-    apply ((eventually_ge_atTop a).filter_mono Nat.hyperfilter_le_atTop).mono
-    intro k hk i
-    induction i using Fin.lastCases <;> simp [hj, hk]
-
 /-- Axis scales chosen first; size index sent to infinity inside, at *fixed* scales. -/
 noncomputable def findUF (D : ℕ) : Ultrafilter ((Fin D → ℕ) × ℕ) :=
   (axisUF D).bind fun j => (hyperfilter ℕ).map (Prod.mk j)

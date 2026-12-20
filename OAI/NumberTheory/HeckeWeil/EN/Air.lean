@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.LandSys
 
@@ -100,21 +101,8 @@ abbrev landing : Landing s U where
 /-- Hosted generic states inside landing system. -/
 def rise : Mor S.G (h.landing U).X := h.gen.read (h.landing U).decodeX
 
-lemma dist_rise (x y : S.G A) : dist (h.rise U x) (h.rise U y) = dist x y :=
-  h.gen.dist_read (h.landing U).decodeX x y
-
 lemma h_rise (x : S.G A) : (h.landing U).h (h.rise U x) ≤ S.h x :=
   ((h.landing U).decode_height (h.gen.fits x)).trans (h.height x)
-
-lemma solar_rise (v) (x y : S.G A) :
-    dist ((h.landing U).R v (h.rise U x)) ((h.landing U).R v (h.rise U y)) =
-      dist (S.R v x) (S.R v y) := by
-  have e (x : S.G A) : ((h.landing U).decodeY v).get ((h.loc v) (S.R v x)) =
-      (h.landing U).R v (h.rise U x) := by
-    rw [h.solar]
-    exact (h.landing U).decode_solar v (h.gen.fits x)
-  rw [← e, ← e]
-  exact (h.loc v).dist_read _ _ _
 
 end Hosting
 

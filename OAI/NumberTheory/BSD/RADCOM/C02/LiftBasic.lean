@@ -27,14 +27,6 @@ lemma gen_pair (x y : S.G A) : pair (g.gen x) (g.gen y) = pair x y := by
 lemma gen_dil (t : ℝ) (x : S.G A) : g.gen (dil t x) = dil t (g.gen x) :=
   similarity_dil (c := 1) g.gen.zero (by simp) ..
 
-lemma gen_chord (x y : S.G A) (t) :
-    g.gen (chord x y t) = chord (g.gen x) (g.gen y) t :=
-  similarity_chord (c := 1) (by simp) ..
-
-lemma gen_charge (v) (x : S.G A) (z : S.L v A) :
-    charge (T.R v) (g.gen x) (g.loc v z) = charge (S.R v) x z := by
-  simp only [charge, rayPair, ← gen_dil, ← g.solar, loc_size, Site.dist]
-
 variable [RecognitionAPI.{1}]
 
 private lemma normal_prox (x : S.G A) (t : ℝ) (ht : 0 < t) :

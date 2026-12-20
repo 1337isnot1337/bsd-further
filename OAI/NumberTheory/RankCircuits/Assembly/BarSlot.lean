@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -35,9 +36,6 @@ abbrev barDye (s : Slot) {p : HPrime} (hp : z.Has p) (m : Mode) :=
 @[legal] theorem legal_barDye : Legal z.barDye := by unfold barDye; legal
 
 variable {s : Slot} {p : HPrime} {h : z.G.R}
-
-theorem barRed_eq (m : Mode) (U : (z.X s).Sub) :
-    z.barRed s p m h U = ((z.Y s p m).toBar h).image (z.paint s p m U) := rfl
 
 theorem cut_barDy (hp : z.Has p) (m : Mode) (F : (z.X s).Flag) (r) :
     (z.barDy s p m h F).cut r = z.barRed s p m h (F.cut r) :=

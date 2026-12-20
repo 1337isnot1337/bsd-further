@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Collage
@@ -24,9 +25,6 @@ variable {E Y Z : s.N.Ob} {f g : s.N.Arr}
 @[wt]
 theorem Ctx.read_le_src (c : Ctx P) (f : s.N.Arr) (T : Term s P Y) :
     c.read f T ≤ (f.src * Y).full := by unfold read; wt
-
-theorem Ctx.read_cast (c : Ctx P) (f : s.N.Arr) (T : Term s P Y) (h : Y = Z) :
-    c.read f (T.cast h) = c.read f T := by cases h; rfl
 
 theorem Ctx.read_lift {I' : Type} [Fintype I'] {P' : Pins I'} (c' : Ctx P')
     (f : s.N.Arr) (T : Term s P Y) (e : PinEmb P P') :

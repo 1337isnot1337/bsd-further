@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -108,8 +109,5 @@ theorem leak_pull {g : Z ⟶ₕ X} (H : Z.Flag) :
     H.leak g (i.pull F) = H.leak (f.comp g) F := by
   layer t
   rw [cut_pull, ← Hom.leak_image, image_comp]
-
-theorem pull_iso (u : X ≃ₕ Y) : u.injective.pull F = u.symm.move F := by
-  ext1; simp only [cut_pull,Iso.cut_move,u.image_symm]
 
 end Injective

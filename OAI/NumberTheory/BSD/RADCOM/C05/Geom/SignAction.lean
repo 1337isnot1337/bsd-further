@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackSign
@@ -48,10 +49,6 @@ theorem signFlag_comm :
 theorem signFlag_box (f : ∀ i, (s.part i).Flag) :
     s.signFlag a (s.boxFlag f) = s.boxFlag f :=
   atCut_ext fun t => by rw [(s.via_signFlag a).cut, atCut_boxFlag, map_diagSign_box]
-
-theorem signFlag_chargeFlag (c : ι → ℝ) :
-    s.signFlag a (s.chargeFlag c) = s.chargeFlag c :=
-  s.signFlag_box ..
 
 theorem dispSign_nonneg : 0 ≤ s.dispSign x a := dist_nonneg
 

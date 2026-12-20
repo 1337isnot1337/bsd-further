@@ -104,10 +104,6 @@ structure SpecPECLaw (p : Nat.Primes) (d : ℝ) : Prop where
 variable {v y z c} {K : ℝ} {B : Box} {m : Pairing (h.curve T.E).dyadic}
   {e : Event} {D : HMat ℕ}
 
-lemma Valid.eventSlot_dom (hv : v.Valid y c K) (z B w m e) :
-    (v.eventSlot z B w m e).dom = e.tail (y ∪ z) B m := by
-  rw [← hv.y_eq]; rfl
-
 omit [T.CoreBridge] in
 lemma Valid.event_mem (hv : v.Valid y c K) (hD : D ∈ e.tail (y ∪ z) B m) :
     D ∈ e.tail (v.y ∪ z) B m := by rwa [hv.y_eq]

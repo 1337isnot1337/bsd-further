@@ -39,14 +39,6 @@ theorem diagHom_add : s.diagHom t (f + f') = s.diagHom t f + s.diagHom t f' :=
 theorem diagHom_sub : s.diagHom t (f - f') = s.diagHom t f - s.diagHom t f' :=
   Ob.Hom.ext (s.diag_sub t (fun i => (f i).par (f' i)))
 
-theorem diagHom_sum {α : Type*} (u : Finset α)
-    (a : α → ∀ i, (s.part i).Hom (t.part i)) :
-    s.diagHom t (∑ i ∈ u, a i) = ∑ i ∈ u, s.diagHom t (a i) := by
-  classical
-  induction u using Finset.induction_on with
-  | empty => simp
-  | insert _ _ hi ih => rw [Finset.sum_insert hi, diagHom_add, ih, Finset.sum_insert hi]
-
 @[simp] theorem diagHom_one : s.diagHom s 1 = 1 := Ob.Hom.ext s.diag_id
 
 theorem diagHom_comp :
@@ -78,10 +70,6 @@ def diagEnd : (∀ i, (s.part i).End) →+* s.total.End where
 variable (a : ∀ i, (s.part i).End)
 
 theorem diagEnd_apply : s.diagEnd a = s.diagHom s a := rfl
-
-theorem arr_diagEnd : (s.diagEnd a).arr = s.diag s (fun i => (a i).arr) := rfl
-
-theorem diagEnd_injective : Function.Injective s.diagEnd := s.diagHom_injective s
 
 theorem diagEnd_center (z : C.Center) :
     s.diagEnd (fun i => (s.part i).center z) = s.total.center z := by
@@ -155,12 +143,6 @@ theorem cols_inc (i) :
 theorem pr_cols (i) :
     (Y.colsStack ι).pr i ⊚ (f.cols ι).arr = f.arr ⊚ (X.colsStack ι).pr i :=
   (X.colsStack ι).pr_diagHom (Y.colsStack ι) (fun _ => f) i
-
-theorem cols_injective [Nonempty ι] :
-    Function.Injective (fun f : X.Hom Y => f.cols ι) := by
-  intro f g h
-  simp only [cols_eq] at h
-  exact congrFun ((X.colsStack ι).diagHom_injective _ h) (Classical.arbitrary ι)
 
 variable {K : Type*} [Field K] [C.Linear K]
 

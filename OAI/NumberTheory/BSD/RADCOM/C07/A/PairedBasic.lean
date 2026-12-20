@@ -61,21 +61,6 @@ theorem event_le_of_frac (he : e.Valid B p.s) (hf : f.Valid B p.s)
     exact integral_congr_ae himp
   exact le_sup_left.trans eq.ge
 
-theorem event_le_of_holds (he : e.Valid B p.s) (hf : f.Valid B p.s)
-    (himp : ∀ x ∈ B.cell.half, ∀ d : ℕ → ℝ,
-      (∀ i ∈ p.s, d i ∈ Ioc 0 (sh.cap p i x.1)) →
-      f.Holds x d → e.Holds x d) :
-    n.event B p e ≤ n.event B p f := by
-  refine h.event_le_of_frac he hf ?_
-  filter_upwards [ae_restrict_mem Cell.measurableSet_half] with x hx
-  apply Event.frac_eq
-  intro u hu
-  rw [Event.holds_inf, and_iff_right_iff_imp]
-  apply himp x hx
-  intro i hi
-  have hp := h.cap_pos hi x.1
-  exact ⟨mul_pos (hu i).1 hp, mul_le_of_le_one_left hp.le (hu i).2⟩
-
 /-- Cone generated on a subbox is precisely the cone clipped by that box cut. -/
 theorem cone_subbox (ht : t.Valid B p.s) (hA : A ≤ B) :
     n.cone A p t = n.cone B p t ⊔ n.box A := by
@@ -120,11 +105,5 @@ theorem rank_event_sup_box (he : e.Valid B p.s) (hA : A ≤ B) :
   have hs : A.cell.half ⊆ B.cell.half := Cell.half_mono (Box.le_cell.mpr hA)
   simp_rw [Cell.integral, Event.frac_inf_box]
   rw [setIntegral_indicator Cell.measurableSet_half, inter_eq_self_of_subset_right hs]
-
-theorem rank_cone (ht : t.Valid B p.s) (hA : A ≤ B) :
-    rank n.hi - rank (n.cone A p t) =
-      m * A.cell.integral ((Event.cone t).frac (sh.cap p)) := by
-  rw [h.cone_subbox ht hA]
-  exact h.rank_event_sup_box (Event.valid_cone.mpr ht) hA
 
 end OAI.NumberTheory.BSD.RADCOM.Cones.Net.Law

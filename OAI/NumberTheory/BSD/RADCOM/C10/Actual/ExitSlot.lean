@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.TrayProducts
 
@@ -68,9 +69,6 @@ lemma src_exitInd : (s.exitInd t A k l r).src = s.board t A :=
 lemma tgt_exitInd :
     (s.exitInd t A k l r).tgt = s.window (A.ind k) (A.ink k) l r * s.restInd t A k :=
   (s.exitInd_on ..).tgt
-
-lemma exitInd_self : s.exitInd t A k 0 (A.ind k).h = (s.board t A).id := by
-  rw [exitInd, project_self, ← Ob.id_mul, ← board_ind]
 
 lemma exitInd_epi {l r : ℝ} (h : Set.Ico l r ⊆ Set.Ico 0 (A.ind k).h) :
     (s.exitInd t A k l r).Epi :=
@@ -154,9 +152,6 @@ lemma tgt_exitSpr :
     (s.exitSpr t A j r).tgt =
       s.plug (.spr (A.tint j)) (s.sprPlug A.spr j r) * s.restSpr t A j :=
   (s.exitSpr_on ..).tgt
-
-lemma exitSpr_self : s.exitSpr t A j 1 = (s.board t A).id := by
-  rw [exitSpr, s.exit_self, ← Ob.id_mul, ← board_spr]
 
 lemma exitSpr_epi {r : ℝ} (h : r ∈ Set.Ioc (0 : ℝ) 1) :
     (s.exitSpr t A j r).Epi :=

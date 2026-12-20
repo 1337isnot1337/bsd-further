@@ -159,9 +159,6 @@ variable {x y : QRow ℕ}
 
 lemma ux_in (hx : x.Cols t) : (ux x).Weight t 2 := d_in hx.sq
 
-lemma bra_in (hx : x.Cols t) (hy : y.Cols t) : (bra x y).Weight t 2 :=
-  ((ux_in (hx.sub hy)).sub (ux_in hx)).sub (ux_in hy)
-
 lemma bra_left (hx : x.Cols t) (hy : y.Cols s) (hd : Disjoint s t) : (bra x y).Weight t 1 :=
   fun _ => by rw [push_scaleL_bra, hx.colsScale_self, hy.colsScale_disjoint hd, bra_rat_smul_left, pow_one]
 

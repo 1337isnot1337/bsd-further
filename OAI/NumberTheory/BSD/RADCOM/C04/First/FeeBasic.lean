@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Fee
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ECost
@@ -39,17 +40,6 @@ lemma fee_sup_le : fee U T (fun i => x i ⊔ x' i) ≤ fee U T x + fee U T x' :=
 
 lemma fee_inf_le : fee U T (fun i => x i ⊓ x' i) ≤ fee U T x + fee U T x' :=
   le_self_add.trans (fee_submod U x x')
-
-lemma fee_iSup_le {κ : Type*} [Fintype κ] (x : κ → ∀ i, (T i).L (d i) w) :
-    fee U T (fun i => ⨆ j, x j i) ≤ ∑ j, fee U T (x j) := by
-  classical
-  simp only [← Finset.sup_univ_eq_iSup]
-  generalize (Finset.univ : Finset κ) = s
-  induction s using Finset.induction_on with
-  | empty => simp [fee_bot]
-  | @insert j s hj ih =>
-    simp only [Finset.sup_insert, Finset.sum_insert hj]
-    exact (fee_sup_le U _ _).trans (add_le_add le_rfl ih)
 
 end
 

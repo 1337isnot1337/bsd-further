@@ -40,10 +40,6 @@ theorem le_incident {P} : X ≤ c.incident T P ↔
 theorem incident_le (T P) : c.incident T P ≤ (W.η.ob T.obj).full * c.full :=
   (c.le_incident.mp le_rfl).1
 
-theorem incident_le_slot (T P i) :
-    c.incident T P ≤ T.diag (c.slot i) (P i) * (c.erase i).full :=
-  (c.le_incident.mp le_rfl).2 i
-
 theorem incident_meets (T P) :
     c.incident T P = meets ((W.η.ob T.obj).full * c.full)
       (fun i => T.diag (c.slot i) (P i) * (c.erase i).full) :=

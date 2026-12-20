@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Glyph.Stroke
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Good
@@ -60,9 +61,6 @@ def coord (a : Form X n) (D) : Ix (lane X) n D ≃ X.ix D := raw X a D
 
 lemma coord_left (a : Form (X+Y) n) (D i x) :
     a.coord D (Sum.inl i,x) = Sum.inl (a.left.coord D (i,x)) := rfl
-
-lemma coord_right (a : Form (X+Y) n) (D i x) :
-    a.coord D (Sum.inr i,x) = Sum.inr (a.right.coord D (i,x)) := rfl
 
 lemma coord_mul (a : Form X n) (b : Form Y m) (h : n + m = k) (D i j x y) :
     (a.mul b h).coord D ((i,j), zip n m k h D (x,y)) =

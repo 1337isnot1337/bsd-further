@@ -79,14 +79,6 @@ theorem integral_shift :
     W.Integral (v.shift t A) (v.shift t B) g ↔ W.Integral A B g :=
   ⟨fun h => by simpa only [shift_neg_shift] using h.shift v (-t), fun h => h.shift v t⟩
 
-theorem isom_shift :
-    W.Isom (v.shift t A) (v.shift t B) g ↔ W.Isom A B g :=
-  ⟨fun h => by simpa only [shift_neg_shift] using h.shift v (-t), fun h => h.shift v t⟩
-
-theorem below_shift :
-    W.Below (v.shift t A) (v.shift t B) ↔ W.Below A B :=
-  ⟨fun h => by simpa only [shift_neg_shift] using h.shift v (-t), fun h => h.shift v t⟩
-
 @[simp, wt] theorem eta_shift (A) :
     W.η.ob (v.shift t A) = W.η.ob A :=
   (v.isLine t).eta_ob _

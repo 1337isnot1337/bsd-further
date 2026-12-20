@@ -59,15 +59,6 @@ lemma mem_range_pushF {y : F M} : y ∈ range (pushF f) ↔ ∀ t, cut y t ∈ r
     rw [p.toPush.cut_pushF, cut_assemble hf]
     exact hu t
 
-lemma mem_range_pushF_of_ae {y : F M} (hy : ∀ᵐ t, cut y t ∈ range f) :
-    y ∈ range (pushF f) := by
-  refine (p.mem_range_pushF hc).mpr fun t =>
-    (p.isClosedEmbedding hc).isClosed_range.mem_of_frequently_of_tendsto ?_ ((isFil_cut y).left t)
-  intro h
-  obtain ⟨a,ha,h'⟩ := mem_nhdsLE_iff_exists_Ioc_subset.mp h
-  obtain ⟨b,hb,ab,bt⟩ := (Measure.dense_of_ae hy).exists_between ha
-  exact h' ⟨ab,bt.le⟩ hb
-
 lemma simple_pushF_iff {x : F L} : Simple (pushF f x) ↔ Simple x := by
   refine ⟨fun hx => ?_, fun h => h.pushF p.toPush⟩
   refine Set.Finite.of_finite_image ?_ (p.injective hc).injOn

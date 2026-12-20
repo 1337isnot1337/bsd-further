@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.MaskAPI
@@ -88,12 +89,6 @@ variable (K A) in
   { (roots K A r).comap Finsupp.equivFunOnFinite Finsupp.equivFunOnFinite.injective with
     s := coeffFee r
     val := fun d => (lcoeff A d).restrictScalars K }
-
-lemma trunks_val (d : Y →₀ ℕ) (x : MvPolynomial Y A) :
-    (trunks K A r).val d x = x.coeff d := rfl
-
-lemma trunks_rel (a) (d e : Y →₀ ℕ) :
-    (trunks K A r).v.rel a d e ↔ (∀ i, a = (r i).site → d i = e i) := Iff.rfl
 
 variable [SaleAPI]
 

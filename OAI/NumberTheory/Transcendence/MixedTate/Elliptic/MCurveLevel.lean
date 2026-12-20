@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurveWeak
@@ -198,14 +199,6 @@ private lemma rational_poly {w : ℕ} (hf : LevelPoly rats (12 * w) f) :
     funext z
     simp [j, div_pow, pow_add, pow_mul]
     field_simp [discriminant_ne_zero]
-
-theorem Weak.polynomial_j (hf : Weak 1 0 f) (hr : Over rats (expansion 1 f)) :
-    ∃ p : ℚ[X], f = aeval j p := by
-  obtain ⟨n, hn⟩ := hf.clear_level hr
-  rw [zero_add] at hn
-  obtain ⟨p, hp⟩ := rational_poly hn
-  exact ⟨p, funext fun z =>
-    mul_right_cancel₀ (pow_ne_zero n (discriminant_ne_zero z)) (congrFun hp z)⟩
 
 lemma Over.level {N : ℕ} [NeZero N] (hf : Weak 1 k f) (hr : Over R (expansion 1 f)) :
     Over R (expansion N f) := by

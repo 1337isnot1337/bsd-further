@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Lit
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LineSat
@@ -111,8 +112,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Twist
 open Sheet
 
 variable {W : Coh} (T : W.Twist ⊤)
-
-lemma all_line (d : Bill) : W.Line (T.line d) := T.isLine (by simp)
 
 lemma all_add (d e : Bill) : T.line (d+e) = T.line d * T.line e :=
   T.line_add (by simp) (by simp)

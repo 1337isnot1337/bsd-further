@@ -134,10 +134,4 @@ end Event
 lemma Rect.Legal.mem_tail {r : Rect Λ} (h : r.Legal A) (ha : A.DP s) : A ∈ r.tail s :=
   ha.mem_dpHull h
 
-lemma Rect.legal_of_mem_tail {r : Rect Λ} (ha : A ∈ r.tail s) : r.Legal A :=
-  (r.pdOpen_legal s).holds ha
-
-lemma Rect.domain_tail (r : Rect Λ) (s : Finset ℕ) : Pen.Domain s (r.tail s) :=
-  (r.pdOpen_legal s).domain
-
 end OAI.NumberTheory.BSD.RADCOM.Cones

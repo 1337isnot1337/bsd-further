@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Ren.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdDefs
@@ -17,19 +18,6 @@ lemma ren_dom_congr (e : Set.EqOn f g s) :
   ext u
   rw [mem_ren_dom,mem_ren_dom]
   exact and_congr_right fun hu => by rw [hu.on.ren_congr e]
-
-lemma ren_id_dom (h : Widths s F.dom) :
-    (F.ren s _root_.id).dom = F.dom := by
-  ext u
-  rw [mem_ren_dom,HMat.ren_id,and_iff_right_iff_imp]
-  exact fun hu => h.width hu
-
-lemma ren_ren_dom (cf : ∀ i ∈ s, color (f i) = color i)
-    (hf : Set.MapsTo f s t) (g : ℕ → ℕ) :
-    ((F.ren t g).ren s f).dom = (F.ren s (g ∘ f)).dom := by
-  ext u
-  rw [mem_ren_dom,mem_ren_dom,mem_ren_dom,HMat.ren_ren]
-  exact and_congr_right fun hu => and_iff_right (hu.ren_of_mapsTo cf hf)
 
 variable [T.BasicLaws] {D : Set (HMat ℕ)}
 

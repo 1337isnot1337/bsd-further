@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Kernel
@@ -75,13 +76,5 @@ lemma PL.integrable_excess [KernelAPI] {f g : PL Site} (h : f 0 < g 0) (t : ℕ)
     posPart_eq_zero.mpr (sub_nonpos.mpr hp.le)) t
 
 variable [KernelAPI]
-
-lemma Trial.spectrum_le (q s τ) : spectrum q s τ ≤ spectrum 0 0 τ := by
-  apply Measure.map_mono
-  · apply withDensity_mono
-    refine .of_forall fun z => ENNReal.ofReal_le_ofReal ?_
-    unfold slice kernel
-    exact (KernelAPI.scaled_le_starBeta ..).trans_eq (by simp [scaled])
-  · fun_prop
 
 end OAI.NumberTheory.HeckeWeil.Prism

@@ -42,20 +42,6 @@ theorem series_mono [Finite X] (gap : d + 2 ≤ e) :
   have h := series_mul (Submodule.mul_mem_mul (mem_series_of hf x) hv)
   rwa [sub_add_cancel, sub_add_cancel] at h
 
-theorem series_lift {y : X → Z} (e : ∀ i, pr (x i) = pr (y i)) :
-    Below (series T d z x) (series T d z y) := by
-  refine ⟨fun i => mult (y i - x i) (x i) ^ d,
-    fun _ => zpow_ne_zero _ (mult_ne _ _), fun v hv => ?_⟩
-  obtain ⟨f,hf,rfl⟩ := mem_series.mp hv
-  exact mem_series.mpr ⟨_, hf, funext fun i => hf.per.congr (e i).symm⟩
-
-theorem series_label (e : pr z = pr w) :
-    Below (series T d z x) (series T d w x) := by
-  refine ⟨fun i => phase (w-z) (x i) ^ 2,
-    fun _ => pow_ne_zero _ (phase.ne_zero _ _), fun v hv => ?_⟩
-  obtain ⟨f,hf,rfl⟩ := mem_series.mp hv
-  exact mem_series.mpr ⟨_, hf.relabel e.symm, funext fun _ => mul_comm ..⟩
-
 namespace Pencil
 
 /-- A pencil reads values `u` at `x`, with nonzero denominator. -/

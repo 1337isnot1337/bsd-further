@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.BudgetOps
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Principal
@@ -161,10 +162,6 @@ lemma low_of_fixed (c : ℝ)
 
 lemma low_const (x : KB) : Low v 0 (fun _ => {x}) :=
   low_of_fixed (Bill.principal x v) (by simpa using (covers_principal (x := x) v))
-
-lemma low_of_thick (h : ∀ ε : ℝ, 0 < ε → Low v (u+ε) s) : Low v u s := by
-  intro ε he
-  simpa only [add_assoc, add_halves] using h _ (half_pos he) _ (half_pos he)
 
 lemma Low.same (h : Low v u s) (hs : Based g s) {w : Abs r} (eq : g.Same v w) :
     Low w u s := by

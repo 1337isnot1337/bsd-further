@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.WC.Red
@@ -125,18 +126,6 @@ theorem spec_fst (hp : p ∈ t.primes) :
 theorem spec_snd (hp : p ∈ t.primes) :
     (a ×ᵥ b).Spec b p (Hom.snd ..) (Hom.snd ..) :=
   (a.arrow_snd b).spec hp
-
-theorem spec_inl (hp : p ∈ t.primes) :
-    a.Spec (a ×ᵥ b) p (Hom.inl ..) (Hom.inl ..) :=
-  (a.arrow_inl b).spec hp
-
-theorem spec_inr (hp : p ∈ t.primes) :
-    b.Spec (a ×ᵥ b) p (Hom.inr ..) (Hom.inr ..) :=
-  (a.arrow_inr b).spec hp
-
-theorem spec_swap (hp : p ∈ t.primes) :
-    (a ×ᵥ b).Spec (b ×ᵥ a) p (Hom.swap ..) (Hom.swap ..) :=
-  (a.arrow_swap b).spec hp
 
 end
 

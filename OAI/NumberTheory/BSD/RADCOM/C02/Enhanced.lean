@@ -110,17 +110,5 @@ def quasiArrow (hf : Quasi f) : Arrow (S.arith B) (S.arith A) where
     simpa using (hf.pull_anchor (G := S.L v) 0).le
   det := S.enhanced hf
 
-lemma quasiArrow_map (hf : Quasi f) (x : (S.arith B).L) :
-    (S.quasiArrow hf).map x = pullObj f x :=
-  rfl
-
-lemma quasiArrow_comap (hf : Quasi f) (y : (S.arith A).L) :
-    (S.quasiArrow hf).comap y = pushObj f y :=
-  rfl
-
-lemma quasiArrow_loc (hf : Quasi f) (v t) :
-    (S.quasiArrow hf).loc v t = hf.winPull t :=
-  rfl
-
 end Sys
 end OAI.NumberTheory.HeckeWeil.Ent

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Window
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
@@ -157,10 +158,6 @@ theorem shortExact_win (l u) :
 theorem im_win_inc (p : l ≤ u) :
     (v.winArr l u (W.inc A X)).im = v.winSpec l u A X := by
   rw [Place.winArr, ← v.shiftCut_im, x.im_red_inc v (sub_nonneg.mpr p), Place.winSpec]
-
-theorem ker_win_proj (p : l ≤ u) :
-    (v.winArr l u (W.proj A X)).ker = v.winSpec l u A X :=
-  (x.shortExact_win v l u).eq.symm.trans (x.im_win_inc v p)
 
 end Reg
 end OAI.NumberTheory.BSD.RADCOM.Coh

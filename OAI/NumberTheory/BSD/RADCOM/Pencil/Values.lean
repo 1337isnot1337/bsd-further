@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cover
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdDefs
@@ -149,28 +150,12 @@ theorem Lex.all_of_cofinal (hf : F.Lex) (hp : KClosed P)
   have h₂ : P g.tgt := by rw [eg]; exact hp.cols (hp.cols (h w hw) _) _
   exact hp.kernel (hc.mono hf (Finset.Subset.refl _) hu rfl) e h₁ h₂
 
-theorem Lex.all_of_high (hf : F.Lex) (hp : KClosed P)
-    (h : ∀ u ∈ F.dom, ∃ v ∈ F.dom, u ≤ v ∧ P (F.obj v)) : F.All P := by
-  intro u hu
-  refine hf.all_of_cofinal hp (D := {v | v ∈ F.dom ∧ P (F.obj v)})
-    (fun _ hv => hv.1) ?_ (fun _ hv => hv.2) hu
-  intro w hw
-  obtain ⟨v, hv, _, hle⟩ := hf.cofinal ⟨u, hu⟩ w hw
-  obtain ⟨z, hz, hvz, hp⟩ := h v hv
-  exact ⟨z, ⟨hz, hp⟩, hf.width hz, hle.trans hvz⟩
-
 variable [C.Reg]
 
 theorem RawLex.fill_all (hf : F.RawLex) (hp : KClosed P)
     (h : F.All P) (hne : F.dom.Nonempty) : F.fill.All P :=
   hf.fill_lex.all_of_cofinal hp hf.subset_all (hf.cofinal hne)
     (fun _ hu => by rw [hf.fill_eqOn.obj hu]; exact h hu)
-
-theorem RawLex.up_all (hf : F.RawLex) (hp : KClosed P)
-    (h : F.All P) : F.up.All P := by
-  intro v hv
-  obtain ⟨u, hu, _⟩ := hv.2
-  exact hf.fill_all hp h ⟨u, hu⟩ hv.1
 
 theorem RawLex.all_of_cofinal (hf : F.RawLex) (hp : KClosed P)
     (hd : D ⊆ F.dom) (hc : Cofinal F.supp D)

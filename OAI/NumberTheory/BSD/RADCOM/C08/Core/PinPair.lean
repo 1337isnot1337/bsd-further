@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.AtlasAPI
@@ -88,14 +89,6 @@ lemma high_anti : Antitone (T.high g b) :=
 lemma low_anti : Antitone (T.low g b) :=
   fun _ _ e => pin_mono g hb (h.visible_sweep g _) (h.visible_sweep g _)
     (fun _ => h.ker_anti (Profile.rt_mono e _))
-
-lemma shorter_high (hl : b ≤ L) (P : Profile G) :
-    shorter b (T.high g L P) = T.high g b P :=
-  shorter_pin g hb hl (h.visible _).seq
-
-lemma shorter_low (hl : b ≤ L) (P : Profile G) :
-    shorter b (T.low g L P) = T.low g b P :=
-  shorter_pin g hb hl (h.visible_sweep g _)
 
 lemma fusion_iff (hl : b ≤ L) {P Q D : Profile G} :
     T.Fusion R g P Q D L b ↔

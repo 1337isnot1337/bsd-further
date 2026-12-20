@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Pane
 
@@ -69,18 +70,6 @@ lemma out_integral : W.Integral c.obj (c.canopy P).widen (c.out P) := by
     _, W.NIncl.arr_on t, rfl⟩
 
 lemma out_on : c.out P :ₒ c.baseOb ⟶ W.νη.ob (c.canopy P) := (c.out_integral P).on
-
-lemma canopy_split (h : Divides f g) :
-    c.canopy P = (c.pull f).canopy (P ∘ f) * (c.pull g).canopy (P ∘ g) :=
-  batch_split (c.commute_pane P) h
-
-lemma canopy_peel {i} (h : Removes i f) :
-    c.canopy P = c.paneAt P i * (c.pull f).canopy (P ∘ f) :=
-  batch_peel (c.commute_pane P) h
-
-lemma canopy_pair {i j} (h : i ≠ j) :
-    c.canopy P = c.paneAt P i * c.paneAt P j * (c.erase₂ i j).canopy (P ∘ Subtype.val) :=
-  batch_peel_pair (c.commute_pane P) h
 
 lemma out_split (h : Divides f g) :
     c.out P = (c.pull f).out (P ∘ f) * (c.pull g).out (P ∘ g) := by

@@ -222,12 +222,6 @@ theorem dim_parts (s : Shape k) (c) :
     (s.part c).dim + (s.part (!c)).dim = s.dim := by
   rw [← (s.apart_parts c).dim_add, part_add_part_not]
 
-theorem part_add_left (h : s.Mono c) (g : t.Mono (!c)) : (s+t).part c = s := by
-  rw [part_add, h.part_eq, g.part_of_ne (by cases c <;> decide), add_zero]
-
-theorem part_add_right (h : s.Mono c) (g : t.Mono (!c)) : (s+t).part (!c) = t := by
-  rw [part_add, h.part_not, g.part_eq, zero_add]
-
 theorem Same.mono (h : s.Same t) : s.Mono c ↔ t.Mono c :=
   ⟨fun hm => hm.of_fits h.2, fun hm => hm.of_fits h.1⟩
 
@@ -426,10 +420,6 @@ theorem IsFace.cap_part_pos (hf : s.IsFace F) (ha : s.Valid rw A)
     0 < (s.part c).cap (k.facePart c F) (A.onSet (k ⁻¹' {c})) := by
   rw [hf.cap_split ha c] at h
   exact pos_of_mul_pos_left h ((hf.part _).cap_nonneg _)
-
-theorem Valid.cap_empty_part_pos (ha : s.Valid rw A) (h : 0 < s.cap ∅ A) (c) :
-    0 < (s.part c).cap ∅ (A.onSet (k ⁻¹' {c})) := by
-  simpa only [k.facePart_empty] using s.face_empty.cap_part_pos ha h c
 
 end Capacity
 

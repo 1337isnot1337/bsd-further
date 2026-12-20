@@ -51,11 +51,6 @@ theorem charge_eq (h : X.Sound (v.Flat d) S b) (hf : X.Rep S b F)
   rw [Cable.charge, e.iso (h.killed_sound e.pos.le h.rep_pen) (h.killed_sound e.pos.le hf)
     (h.rep_pen.supp.trans hf.supp.symm) (h.rep_pen.iso hf) (h.rep_pen.mem hc) (hf.mem hc)]
 
-theorem charge_tail (h : X.Sound (v.Flat d) S b) {b'} (le : b ≤ b')
-    (hc : Above b' c) (r) :
-    X.charge ω.len Y S b' c r = X.charge ω.len Y S b c r :=
-  e.charge_eq (h.mono le) (h.rep_pen.mono le) hc r
-
 variable [EvalFlatTheory] [W.C.Compatible KB]
 
 private theorem charge_joint

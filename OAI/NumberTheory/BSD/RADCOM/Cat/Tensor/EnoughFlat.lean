@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 
@@ -146,11 +147,6 @@ theorem ShortExact.flat_right_of_forall_mono (h : ShortExact f g) (r : g.src.Fla
   rw [h.epi.mono_tgt_mul_iff (r.mono_id_mul mi)]
   have a := ((epi_proj i.tgt i.im).mono_mul_tgt_iff (m _)).mp (m _)
   rwa [ker_proj (by wt), src_proj, h.eq, h.mid] at a
-
-theorem ShortExact.flat_right_iff [C.EnoughFlat] (h : ShortExact f g) (r : g.src.Flat) :
-    g.tgt.Flat ↔ ∀ Y : C.Ob, (f * Y.id).Mono :=
-  ⟨fun s Y => (h.mul_id_of_flat_tgt s Y).mono,
-   h.flat_right_of_forall_mono r⟩
 
 end
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Ring.Subring.Basic
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Bit
@@ -76,12 +77,6 @@ def rise (Q : Pack C I) : Table P →+* Table (P*Q) where
 
 theorem arr_rise (Q : Pack C I) (x : Table P) (i j : I) :
     (rise Q x).arr i j = P.grow P Q i j (x.arr i j) := rfl
-
-theorem rise_rise (Q R : Pack C I) (x : Table P) :
-    (rise R (rise Q x)).arr = (rise (Q*R) x).arr :=
-  ampArr_ampArr P Q R x.on
-
-theorem rise_one : (rise 1 x).arr = x.arr := ampArr_one P x.on
 
 def block : Table (P*bit) :=
   mk (fun i j => (P.fork i j).mat (P.fork i j)

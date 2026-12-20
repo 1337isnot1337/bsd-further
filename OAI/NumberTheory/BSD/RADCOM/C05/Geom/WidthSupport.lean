@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.GradeFlagSum
@@ -72,12 +73,6 @@ theorem exists_width_support (c : ι → ℝ) :
   · rw [LinearMap.sub_apply, LinearMap.sub_apply]
     exact abs_le.mpr ⟨by linarith [abs_le.mp (la x y r), abs_le.mp (lb x y r)],
       by linarith [abs_le.mp (la x y r), abs_le.mp (lb x y r)]⟩
-
-theorem width_d1 (x y : s.total.Flag) (c : ι → ℝ) :
-    |s.width x c - s.width y c| ≤ 2 * ‖c‖ * d1 x y := by
-  obtain ⟨_, e, _, h⟩ := s.exists_width_support c
-  rw [← e, ← e]
-  exact h x y c
 
 open scoped BigOperators NNRat
 

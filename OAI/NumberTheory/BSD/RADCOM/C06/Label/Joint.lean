@@ -243,15 +243,6 @@ private lemma pair_spec (h : L.Commutes M) :
 lemma fst_pair (h : L.Commutes M) : (L.pair M).fst = L := (pair_spec h).1
 lemma snd_pair (h : L.Commutes M) : (L.pair M).snd = M := (pair_spec h).2
 
-lemma event_pair_prod (h : L.Commutes M)
-    {s : Set α} {t : Set β} (hs : MeasurableSet s) (ht : MeasurableSet t) :
-    (L.pair M).event (s ×ˢ t) = L.event s * M.event t := by
-  rw [event_prod _ hs ht, fst_pair h, snd_pair h]
-
-lemma commutes_pair {N : Label R γ} (h : L.Commutes M)
-    (hl : N.Commutes L) (hm : N.Commutes M) : N.Commutes (L.pair M) :=
-  commutes_prod (by rwa [fst_pair h]) (by rwa [snd_pair h])
-
 lemma map_fst_pair (h : L.Commutes M) : (L.pair M).map Prod.fst = L := fst_pair h
 lemma map_snd_pair (h : L.Commutes M) : (L.pair M).map Prod.snd = M := snd_pair h
 

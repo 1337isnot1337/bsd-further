@@ -101,11 +101,6 @@ lemma hpull_cut (ha : A.PD s) (hp : CanPull A P) :
   rw [← W.hpull_comp E (CanPull.diagId ha) (by rw [ha.on.pull_diagId]; exact hp),
     W.hpull_diagId E ha, ha.on.pull_diagId, Arr.comp_id (W.hpull_on ..).src]
 
-lemma hpull_congr (ha : A.PD s) (hp : CanPull A P) (hq : CanPull A Q)
-    (he : QMat.diagId s * P = QMat.diagId s * Q) :
-    W.hpull E A P = W.hpull E A Q := by
-  rw [← W.hpull_cut E ha hp, ← W.hpull_cut E ha hq, he]
-
 lemma hren_eq (ha : A.PD s) (hf : CanRen s f) :
     W.hren E A f = W.hpull E A (.selectOn s f) := by
   rw [hren, ha.epsilon]
@@ -135,32 +130,6 @@ lemma hren_inv (ha : A.PD s) (hf : CanRen s f) (h : Set.LeftInvOn g f s) :
     W.hren E (A.ren f) g ⊚ W.hren E A f = (W.horiz E A).id := by
   rw [W.hren_comp E ha hf (hf.inv h), W.hren_congr E ha (f := g ∘ f) (g := id) h,
     W.hren_id E ha]
-
-lemma hren_iso (ha : A.PD s) (hf : CanRen s f) : (W.hren E A f).Iso := by
-  let g := Function.invFunOn f (s : Set ℕ)
-  have h : Set.LeftInvOn g f s := hf.inj.leftInvOn_invFunOn
-  refine ⟨Arr.mono_of_left_inv (g := W.hren E (A.ren f) g) ?_,
-    Arr.epi_of_right_inv (g := W.hren E (A.ren f) g) ?_⟩
-  · rw [W.hren_inv E ha hf h, src_hren]
-  · have h' := W.hren_inv E (hf.pd ha) (hf.inv h) (CanRen.rightInv h)
-    rw [HMat.ren_ren, ha.on.ren_congr (f := g ∘ f) (g := id) h, HMat.ren_id] at h'
-    rw [h', tgt_hren]
-
-lemma hren_tensor (ha : A.PD s) (hb : B.PD t) (hd : Disjoint s t)
-    (hf : CanRen (s ∪ t) f) :
-    W.hren E (A+B) f = W.hren E A f * W.hren E B f := by
-  rw [W.hren_eq E (ha.add_union hb) hf, W.hren_eq_of_subset E ha hf Finset.subset_union_left,
-    W.hren_eq_of_subset E hb hf Finset.subset_union_right]
-  have hs := hf.mono Finset.subset_union_left
-  have ht := hf.mono Finset.subset_union_right
-  refine W.hpull_tensor E ha hb hd hf.integral ?_ ?_ (hf.disjoint hd) hs.card.symm ht.card.symm
-  · rw [← (ha.on.mono Finset.subset_union_left).ren_eq]; exact hs.pd ha
-  · rw [← (hb.on.mono Finset.subset_union_right).ren_eq]; exact ht.pd hb
-
-lemma Map.arr_hren {W V : Coh} [W.Coords] [V.Coords] (F : W.Map V) [F.Coords]
-    (E : Curve) (ha : A.PD s) (hf : CanRen s f) :
-    F.c.arr (W.hren E A f) = V.hren E A f := by
-  rw [W.hren_eq E ha hf, V.hren_eq E ha hf, F.arr_hpull E (hf.pull ha)]
 
 lemma hren_mark (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.Bridge] {x}
     (ha : A.PD s) (hb : B.PD s) (hx : x ∈ T.H (B-A)) (hf : CanRen s f) :

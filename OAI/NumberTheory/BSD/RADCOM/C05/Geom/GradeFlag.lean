@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackWidth
@@ -95,13 +96,6 @@ theorem gradedFlag_cadd (x : s.total.Flag) {c : ι → ℝ} (hc : Antitone c) :
     s.gradedFlag (cadd x (s.chargeFlag c)) = cadd (s.gradedFlag x) (s.chargeFlag c) := by
   rw [s.via_gradedFlag.map_cadd, gradedFlag_chargeFlag]
   rw [gradedFlag_chargeFlag, s.dist_gradedFlag_charge x hc, one_mul]
-
-theorem gradeFlag_reindex {κ : Type*} [Finite κ] [LinearOrder κ]
-    (e : κ ≃o ι) (x : s.total.Flag) (i : κ) :
-    (s.reindex e.toEquiv).gradeFlag x i = s.gradeFlag x (e i) :=
-  atCut_ext fun t => ((s.reindex e.toEquiv).atCut_gradeFlag x i t).trans
-    ((s.gradeCut_reindex e (x.atCut t) i).trans (s.atCut_gradeFlag x (e i) t).symm)
-
 
 theorem gradeFlag_cadd (x : s.total.Flag) {c : ι → ℝ} (hc : Antitone c) (i : ι) :
     s.gradeFlag (cadd x (s.chargeFlag c)) i = shift (s.gradeFlag x i) (c i) := by

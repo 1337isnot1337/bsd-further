@@ -103,7 +103,4 @@ lemma natural_canonical {X Y} (hx : Fits U X) (hy : Fits U Y)
   rw [← q.compare_app_ob M hx, ← q.compare_app_ob M hy]
   exact (q.compare M).natural_on t (Map.Total.all _) (Map.Total.all _)
 
-lemma viaModel_compare : viaModel M (q.compare M) (q.iso_compare M) = q :=
-  ext fun l => Map.UPLink.ext rfl (q.iso_send M l).symm
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP.Square

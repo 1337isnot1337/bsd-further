@@ -189,9 +189,6 @@ lemma retag_mast [PlaceAPI] (j) : (K.retag j).mast T = K.mast T := by
 lemma yaw_hom (k) : (K.yaw T k).hom = K.spin (z.main.atPrime p (T.branch (T.pivot k))) :=
   K.wind_hom T ((T.pivot_safe k).cooled K.test)
 
-lemma gun_eq_yaw (k) : K.gun T k = K.yaw T k * K.mast T k :=
-  K.wind_mul T ((T.pivot_safe k).cooled K.test) (T.flag_cooled K.test k)
-
 lemma retag_tuned [PlaceAPI] (j) : K.helm.Tuned ((K.retag j).gun T) := by
   rw [← K.retag_helm j]
   exact ((K.retag j).trio T).gun

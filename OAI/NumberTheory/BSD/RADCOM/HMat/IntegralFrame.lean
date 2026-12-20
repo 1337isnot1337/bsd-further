@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Primitive
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Det
@@ -19,17 +20,6 @@ lemma EntriesIn.of_qInt {X : QMat ι κ} (hx : X.EntriesIn qInt) : X.EntriesIn q
   fun i j => qInt_subset_qRat (hx i j)
 
 variable [Finite ι] {X : QMat ι ι}
-
-lemma EntriesIn.exists_scaled_inv (hx : X.EntriesIn qRat) (hu : IsUnit X) :
-    ∃ d : ℕ, 0 < d ∧ ∃ J : QMat ι ι, IsUnit J ∧ J.EntriesIn qInt ∧
-      J * X = d • (1 : QMat ι ι) ∧ X * J = d • (1 : QMat ι ι) := by
-  obtain ⟨d, hd, hJ⟩ := hx.inv.exists_nat_smul_qInt
-  rw [← Nat.cast_smul_eq_nsmul ℝ] at hJ
-  refine ⟨d, hd, (d : ℝ) • X⁻¹, ?_, hJ, ?_, ?_⟩
-  · rw [← gdet_pos, gdet_smul]
-    exact mul_pos (by positivity) (gdet_pos.mpr (isUnit_inv hu))
-  · rw [smul_mul, inv_mul hu, Nat.cast_smul_eq_nsmul]
-  · rw [mul_smul, mul_inv hu, Nat.cast_smul_eq_nsmul]
 
 lemma EntriesIn.vol_nat (hx : X.EntriesIn qInt) :
     ∃ b : ℕ, X.vol = (b : ℝ) := by

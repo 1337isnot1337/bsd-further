@@ -133,11 +133,6 @@ lemma gap_cross_cross (hu : U ≤ X.full) (hu' : U' ≤ X.full)
     cross_sup_sup, sup_comm, codim_sup]
   ring
 
-lemma gap_cross_right (hu : U ≤ X.full) (hu' : U' ≤ X.full) (hv : V ≤ Y.full) :
-    gap (X.cross Y U V) (X.cross Y U' V) = gap U U' * Y.codim V := by
-  rw [gap_cross_cross hu hu' hv hv, sup_idem, sup_comm U, codim_sup]
-  ring
-
 lemma gap_cross_left (hu : U ≤ X.full) (hv : V ≤ Y.full) (hv' : V' ≤ Y.full) :
     gap (X.cross Y U V) (X.cross Y U V') = X.codim U * gap V V' := by
   rw [gap_cross_cross hu hu hv hv', sup_idem, sup_comm V, codim_sup]

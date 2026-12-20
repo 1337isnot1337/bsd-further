@@ -246,10 +246,6 @@ lemma EBase.eSystem_layerD (h : d.EBase) (hc : d.ChainReg c) (g : (d.grade c).ES
 section
 variable {d : Deg L ℝ}
 
-lemma EGood.eGood_grade (h : d.EGood) (hc : d.ChainReg c) (g : (d.grade c).Small) :
-    (d.grade c).EGood :=
-  (h.full.grade hc).eGood g
-
 lemma EBase.eGood_layerD (h : d.EBase) (hc : d.ChainReg c) (g : (d.grade c).EGood) (i) :
     (d.layerD c i).EGood :=
   eGood_of_wprod (h.eBase_layerD hc) g i

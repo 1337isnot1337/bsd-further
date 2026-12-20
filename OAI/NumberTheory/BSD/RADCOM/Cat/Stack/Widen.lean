@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Box
 
@@ -98,20 +99,6 @@ theorem widen_pr_of {i} (hi : p i) :
 theorem widen_pr_of_not {i} (hi : ¬ p i) :
     s.widen.pr i = s.total.zero 0 := by
   simp [widen, hi]
-
-theorem widen_lift (X : C.Ob) (f : ι → C.Arr) :
-    s.widen.lift X f = s.lift X (fun i => f i) := by
-  rw [lift, lift, ← sumAll_subtype_eq _ _ p]
-  · simp
-  · intro i hi x
-    rw [s.widen_inc_of_not hi, zero_comp, zero_apply]
-
-theorem widen_desc (Y : C.Ob) (f : ι → C.Arr) :
-    s.widen.desc Y f = s.desc Y (fun i => f i) := by
-  rw [desc, desc, ← sumAll_subtype_eq _ _ p]
-  · simp
-  · intro i hi x
-    rw [s.widen_pr_of_not hi, comp_zero, zero_apply]
 
 theorem widen_diag (f : ι → C.Arr) :
     s.widen.diag t.widen f = s.diag t (fun i => f i) := by

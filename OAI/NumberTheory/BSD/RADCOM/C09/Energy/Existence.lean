@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Wave
@@ -71,15 +72,6 @@ lemma exists_small (q : ℍ) {ε : ℝ} (hε : 0 < ε) :
     ∃ p : Packet, p.q = q ∧ p.b = 8 * ‖q‖ ∧ p.δ < ε ∧ p.comass < ε := by
   obtain ⟨w,hq,hb,hd,hm,_⟩ := Wave.exists_small_left q hε 0
   exact ⟨w.packet, by simp [hq,hb,hd,hm]⟩
-
-lemma exists_small_disjoint (G : QGroup) (q : ℍ) {ε : ℝ} (hε : 0 < ε)
-    (P : Profile G) :
-    ∃ p : Packet, p.q = q ∧ p.b = 8 * ‖q‖ ∧ p.δ < ε ∧ p.comass < ε ∧
-      Disjoint (p.profile G).support P.support := by
-  obtain ⟨a,ha⟩ := (P.isCompact_closure_support.image Z.continuous_t).bddBelow
-  obtain ⟨p,hq,hb,hd,hm,hs⟩ := exists_small_left G q hε a
-  exact ⟨p,hq,hb,hd,hm, disjoint_left.mpr fun z hz hz' =>
-    not_lt_of_ge (ha ⟨z,subset_closure hz',rfl⟩) (hs hz)⟩
 
 end Packet
 end OAI.NumberTheory.BSD.RADCOM.C09

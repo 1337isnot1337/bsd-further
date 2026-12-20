@@ -55,10 +55,6 @@ lemma gap_pushF_le (x y : F L) : gap (pushF f x) (pushF f y) ≤ c * gap x y :=
 lemma d1_pushF_le (x y : F L) : d1 (pushF f x) (pushF f y) ≤ c * d1 x y :=
   p.d1_push_le (X := F L) (Y := F M) x y
 
-lemma call_pushF_le (x y : F L) (s : ℝ) :
-    call (pushF f x) (pushF f y) s ≤ c * call x y s :=
-  p.call_push_le (X := F L) (Y := F M) x y s
-
 lemma dist_pushF_sq_le (x y : F L) : dist (pushF f x) (pushF f y) ^ 2 ≤ c * dist x y ^ 2 :=
   p.dist_push_sq_le (X := F L) (Y := F M) x y
 
@@ -164,12 +160,6 @@ lemma pushF_symm_pushF (y : F M) : pushF e (pushF e.symm y) = y :=
 
 end RIso
 
-lemma pushF_id (x : F L) : pushF id x = x := push_id x
-
-lemma Push.pushF_congr {g : L → M} (p : Push c f) (q : Push d g) {x y : F L}
-    (h : ∀ t, f (cut x t) = g (cut y t)) : pushF f x = pushF g y :=
-  cut_ext fun t => by rw [p.cut_pushF, q.cut_pushF, h]
-
 lemma Simple.pushF {x : F L} (hx : Simple x) (p : Push c f) : Simple (pushF f x) :=
   hx.push p
 
@@ -254,14 +244,5 @@ theorem pair_canonical (x y : X) :
 theorem len_canonical (x : X) :
     len (canonical x) = len x :=
   (Embed.id.toGrade.len_push (X := X) (Y := F (Obj X)) x).trans (one_mul _)
-
-theorem displ_canonical (x y : X) :
-    displ (canonical x) (canonical y) = displ x y := by
-  simpa only [canonical, ENNReal.ofReal_one, one_smul] using
-    Embed.id.displ_push (X := X) (Y := F (Obj X)) x y
-
-theorem simple_canonical {x : X} : Simple (canonical x) ↔ Simple x := by
-  unfold Simple
-  rw [funext (cut_canonical x)]
 
 end OAI.NumberTheory.ShaFiniteness

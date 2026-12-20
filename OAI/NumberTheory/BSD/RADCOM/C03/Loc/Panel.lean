@@ -247,10 +247,6 @@ theorem integral_panel {g} (p : l ≤ u) (y : v.Dom B Y)
 
 variable {s t : ℝ}
 
-theorem panel_interval_mono (p : l ≤ u) (q : s ≤ t) (ls : l ≤ s) (ut : u ≤ t) :
-    W.Below (v.panel l u A X) (v.panel s t A X) :=
-  (x.panel_upper p ut).trans (x.panel_lower ls q)
-
 theorem integral_panel_eq_width {g} (p : l ≤ u) (e : t-s = u-l) (y : v.Dom B Y)
     (i : W.Integral (v.shift u A) (v.shift t B) g) (le : g.map X ≤ Y) :
     W.Integral (v.panel l u A X) (v.panel s t B Y) g := by
@@ -286,22 +282,6 @@ theorem mul_panel (p : l ≤ u) (e : t-s = u-l) (y : v.Dom B Y) :
   rw [latticeOf_eq_modif, latticeOf_eq_modif, latticeOf_eq_modif,
       ← x.winSpec_mul_winSpec p y e, e, add_sub_add_right_eq_sub, ← shift_mul_shift]
   exact v.modif_mul_le (sub_nonneg.mpr p) (x.bundle.shift v u) (y.bundle.shift v t) x' y'
-
-theorem panel_mul_full (p : l ≤ u) (b : W.Bundle B) :
-    v.panel l u (A * B) (X * (W.η.ob B).full) = v.panel l u A X * B := by
-  have s := x.winSpec_le p
-  rw [win_eq_red] at s
-  unfold panel
-  rw [latticeOf_eq_modif, x.winSpec_mul_full p b, shift_mul, latticeOf_eq_modif]
-  exact v.modif_mul_full (sub_nonneg.mpr p) (x.bundle.shift v u) b s
-
-theorem panel_full_mul (p : l ≤ u) (b : W.Bundle B) :
-    v.panel l u (B * A) ((W.η.ob B).full * X) = B * v.panel l u A X := by
-  have s := x.winSpec_le p
-  rw [win_eq_red] at s
-  unfold panel
-  rw [latticeOf_eq_modif, x.winSpec_full_mul p b, mul_shift, latticeOf_eq_modif]
-  exact v.modif_full_mul (sub_nonneg.mpr p) b (x.bundle.shift v u) s
 
 end Dom
 end Place

@@ -73,12 +73,6 @@ theorem rank_vcat_eq_left :
     ((rowLE_vcat_left _ _).symm_of_rank_le h.le), ?_⟩
   exact fun h => le_antisymm ((RowLE.refl _).vcat h).rank_le (rowLE_vcat_left _ _).rank_le
 
-theorem rank_vcat_eq_right :
-    (vcat A B).rank = B.rank ↔ A.RowLE B := by
-  refine ⟨fun h => (rowLE_vcat_left _ _).trans
-    ((rowLE_vcat_right _ _).symm_of_rank_le h.le), ?_⟩
-  exact fun h => le_antisymm (h.vcat (.refl _)).rank_le (rowLE_vcat_right _ _).rank_le
-
 @[simp] theorem isFullRow_vcat :
     (vcat A B).IsFullRow ↔ A.IsFullRow ∧ B.IsFullRow ∧ Disjoint A.rowSpace B.rowSpace := by
   constructor
@@ -104,10 +98,6 @@ theorem IsFullRow.vcat (ha : A.IsFullRow) (hb : B.IsFullRow)
 
 variable {M : QMat (ι ⊕ η) κ}
 
-theorem rowSpace_split (M : QMat (ι ⊕ η) κ) :
-    M.rowSpace = M.top.rowSpace ⊔ M.bot.rowSpace := by
-  rw [← rowSpace_vcat, vcat_top_bot]
-
 @[simp] theorem top_rowLE (M : QMat (ι ⊕ η) κ) : M.top.RowLE M := by
   simpa using rowLE_vcat_left M.top M.bot
 
@@ -117,10 +107,6 @@ theorem rowSpace_split (M : QMat (ι ⊕ η) κ) :
 theorem RowLE.top (h : M.RowLE C) : M.top.RowLE C := (top_rowLE _).trans h
 
 theorem RowLE.bot (h : M.RowLE C) : M.bot.RowLE C := (bot_rowLE _).trans h
-
-theorem rank_top_le (M : QMat (ι ⊕ η) κ) : M.top.rank ≤ M.rank := (top_rowLE _).rank_le
-
-theorem rank_bot_le (M : QMat (ι ⊕ η) κ) : M.bot.rank ≤ M.rank := (bot_rowLE _).rank_le
 
 theorem isFullRow_split :
     M.IsFullRow ↔ M.top.IsFullRow ∧ M.bot.IsFullRow ∧ Disjoint M.top.rowSpace M.bot.rowSpace := by
@@ -196,18 +182,6 @@ theorem rank_hcat_le (A : QMat κ ι) (B : QMat κ η) :
   rw [← colSpace_hcat, finrank_colSpace, finrank_colSpace, finrank_colSpace] at h
   omega
 
-theorem rank_hcat_eq_left :
-    (hcat A B).rank = A.rank ↔ B.ColLE A := by
-  refine ⟨fun h => (colLE_hcat_right _ _).trans
-    ((colLE_hcat_left _ _).symm_of_rank_le h.le), ?_⟩
-  exact fun h => le_antisymm ((ColLE.refl _).hcat h).rank_le (colLE_hcat_left _ _).rank_le
-
-theorem rank_hcat_eq_right :
-    (hcat A B).rank = B.rank ↔ A.ColLE B := by
-  refine ⟨fun h => (colLE_hcat_left _ _).trans
-    ((colLE_hcat_right _ _).symm_of_rank_le h.le), ?_⟩
-  exact fun h => le_antisymm (h.hcat (.refl _)).rank_le (colLE_hcat_right _ _).rank_le
-
 @[simp] theorem isFullCol_hcat :
     (hcat A B).IsFullCol ↔ A.IsFullCol ∧ B.IsFullCol ∧ Disjoint A.colSpace B.colSpace := by
   constructor
@@ -233,10 +207,6 @@ theorem IsFullCol.hcat (ha : A.IsFullCol) (hb : B.IsFullCol)
 
 variable {M : QMat κ (ι ⊕ η)}
 
-theorem colSpace_split (M : QMat κ (ι ⊕ η)) :
-    M.colSpace = M.left.colSpace ⊔ M.right.colSpace := by
-  rw [← colSpace_hcat, hcat_left_right]
-
 @[simp] theorem left_colLE (M : QMat κ (ι ⊕ η)) : M.left.ColLE M := by
   simpa using colLE_hcat_left M.left M.right
 
@@ -246,10 +216,6 @@ theorem colSpace_split (M : QMat κ (ι ⊕ η)) :
 theorem ColLE.left (h : M.ColLE C) : M.left.ColLE C := (left_colLE _).trans h
 
 theorem ColLE.right (h : M.ColLE C) : M.right.ColLE C := (right_colLE _).trans h
-
-theorem rank_left_le (M : QMat κ (ι ⊕ η)) : M.left.rank ≤ M.rank := (left_colLE _).rank_le
-
-theorem rank_right_le (M : QMat κ (ι ⊕ η)) : M.right.rank ≤ M.rank := (right_colLE _).rank_le
 
 theorem isFullCol_split :
     M.IsFullCol ↔ M.left.IsFullCol ∧ M.right.IsFullCol ∧ Disjoint M.left.colSpace M.right.colSpace := by
@@ -392,14 +358,6 @@ theorem disjoint_rowSpace_row {v : QRow κ} :
   rw [hz, rowLE_zero] at hw
   contradiction
 
-theorem isFullRow_vcat_row_iff {v : QRow κ} :
-    (vcat A v).IsFullRow ↔ A.IsFullRow ∧ ¬v.RowLE A := by
-  rw [isFullRow_vcat, isFullRow_row, disjoint_comm, disjoint_rowSpace_row]
-  constructor
-  · grind
-  · rintro ⟨ha,hv⟩
-    exact ⟨ha, fun he => hv (he ▸ zero_rowLE _), fun hl => (hv hl).elim⟩
-
 variable {C : QMat ι κ}
 
 theorem colLE_add_left (h : Disjoint A.rowSpace C.rowSpace) : A.ColLE (A + C) := by
@@ -473,14 +431,6 @@ theorem disjoint_colSpace_col {v : QCol κ} :
   have hz := h ((hw.symm_of_rank_le hle).trans hw')
   rw [hz, colLE_zero] at hw
   contradiction
-
-theorem isFullCol_hcat_col_iff {v : QCol κ} :
-    (hcat A v).IsFullCol ↔ A.IsFullCol ∧ ¬v.ColLE A := by
-  rw [isFullCol_hcat, isFullCol_col, disjoint_comm, disjoint_colSpace_col]
-  constructor
-  · grind
-  · rintro ⟨ha,hv⟩
-    exact ⟨ha, fun he => hv (he ▸ zero_colLE _), fun hl => (hv hl).elim⟩
 
 variable {C : QMat κ ι}
 

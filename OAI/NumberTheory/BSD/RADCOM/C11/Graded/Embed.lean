@@ -73,11 +73,6 @@ theorem pullGr_cut (X : Iic f.base.full) :
   rw [coe_pullGr, hf.pull_cut, sup_comm, inf_comm]
   rfl
 
-theorem embed_grade (X : Iic f.base.full) :
-    (hf.embed (hf.fchain.grade X) : C.Cut) = f.cut X := by
-  rw [← hf.pullGr_cut, hf.embed_pullGr]
-  exact congrArg f.stack.box (funext fun i => hf.pr_cut i X)
-
 theorem split_embed : f.stack.Split (hf.embed W) := f.stack.split_box _
 
 theorem embed_pullGr_of_split {V : C.Cut} (hv : f.stack.Split V) :

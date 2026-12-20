@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Arrow.Recital
 public import OAI.NumberTheory.EllipticRank.Ambient.Rack
@@ -70,9 +71,5 @@ theorem dim_home :
   · change (z.tower v).dim = v.level.res (ScaleSeq.Ej 12) * _
     rw [HX.Obj.dim_pi (fun _ : Chorus => z.box v), Scale.sum_const, h]
     simp [Chorus,ScaleSeq.EjN_cast]
-
-theorem dim_roof :
-    (z.roofZone v r).dim = (z.chassis v r).unit * v.level.res (z.showing v).width :=
-  (Lucid.dim (z.home v r)).symm.trans (z.dim_home v r)
 
 end OAI.NumberTheory.EllipticRank.Casting.Playhouse

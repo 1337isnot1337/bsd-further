@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Over
@@ -146,9 +147,6 @@ lemma over_axes (f : κ → ι) : (E.axes KB c f).Over F :=
 lemma twist_axisLine (i : ι) :
     Line.twist σ (E.axisLine KB c i) = E.axisLine KB c i := by
   rw [axisLine, Line.twist_pull, twist_axis, twist_theta]
-
-lemma over_axisLine (i : ι) : (E.axisLine KB c i).Over F :=
-  fun σ _ => E.twist_axisLine σ c i
 
 end Curve
 end OAI.NumberTheory.BSD.RADCOM

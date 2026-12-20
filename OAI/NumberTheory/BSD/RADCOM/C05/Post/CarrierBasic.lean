@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Term
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldBasic
@@ -215,24 +216,6 @@ theorem full_freeze (F A) :
   rw [X_freeze]
   rfl
 
-theorem inc_freeze (i : c.idx) (F A) :
-    (c.freeze F A).inc W i = (c.inc W i).freeze F A := by
-  unfold inc
-  rw [stack_freeze]
-  rfl
-
-theorem pr_freeze (i : c.idx) (F A) :
-    (c.freeze F A).pr W i = (c.pr W i).freeze F A := by
-  unfold pr
-  rw [stack_freeze]
-  rfl
-
-theorem piece_freeze (S : Set c.idx) (F A) :
-    (c.freeze F A).piece W S = (c.piece W S).freeze F A := by
-  unfold piece
-  simp only [stack_freeze, lane_freeze, Lane.full_freeze]
-  rfl
-
 theorem X_shift (A) :
     (c.shift A).X W = (c.X W).shift A := by
   unfold X
@@ -249,18 +232,6 @@ theorem inc_shift (i : c.idx) (A) :
     (c.shift A).inc W i = (c.inc W i).shift A := by
   unfold inc
   rw [stack_shift]
-  rfl
-
-theorem pr_shift (i : c.idx) (A) :
-    (c.shift A).pr W i = (c.pr W i).shift A := by
-  unfold pr
-  rw [stack_shift]
-  rfl
-
-theorem piece_shift (S : Set c.idx) (A) :
-    (c.shift A).piece W S = (c.piece W S).shift A := by
-  unfold piece
-  simp only [stack_shift, lane_shift, Lane.full_shift]
   rfl
 
 variable (i : c.idx) (t : Finset ℕ) (F : Face) (A : HMat ℕ)

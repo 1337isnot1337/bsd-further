@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Subdivision
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.RedPlus
@@ -70,10 +71,6 @@ theorem exact_winProj (A) : Exact (v.step l u A) (v.winProj l u A) := by
   rw [step_eq_incoming, winProj_eq_reduce]
   exact v.exact_reduce ..
 
-theorem ker_winProj (A) :
-    (v.winProj l u A).ker = (v.step l u A).im :=
-  (v.exact_winProj l u A).eq.symm
-
 theorem winProj_eq_proj (A) :
     v.winProj l u A = (v.shift u A).proj (v.step l u A).im := by
   rw [winProj_eq_reduce, reduce_eq_proj, power, step_eq_incoming]
@@ -131,10 +128,6 @@ theorem winArr_comp (e : f.tgt = g.src) :
 @[wt] theorem epi_winArr (i : f.Epi) : (v.winArr l u f).Epi := by
   unfold winArr; wt
 
-theorem shortExact_winArr (h : ShortExact f g) (b : W.Bundle g.tgt) :
-    ShortExact (v.winArr l u f) (v.winArr l u g) :=
-  (v.shortExact_shiftArr u).mpr (v.shortExact_redArr _ h b)
-
 theorem winArr_winProj (s : f :ₒ A ⟶ B) :
     v.winArr l u f ⊚ v.winProj l u A = v.winProj l u B ⊚ v.shiftArr u f := by
   rw [winArr_eq_redArr, winProj_eq_reduce, winProj_eq_reduce]
@@ -155,15 +148,6 @@ theorem winArr_plus (a : v.Live f.src) (b : v.Live g.src)
     v.winArr l u (f ⊞ g) = v.winArr l u f ⊞ v.winArr l u g := by
   unfold winArr
   rwₒ [redArr_plus, shiftArr_plus]
-
-theorem win_tag (A : W.C.Ob) (r) :
-    v.win l u (A.tag r) = (v.win l u A).tag r := by
-  unfold win
-  rw [red_tag, shift_tag]
-
-theorem winArr_enter (A : W.C.Ob) (r) :
-    v.winArr l u (A.enter r) = (v.win l u A).enter r := by
-  rw [winArr, redArr_enter, shiftArr_enter, win]
 
 /-! ## Tensor and shifts -/
 
@@ -191,56 +175,17 @@ theorem mul_winProj (A B : W.C.Ob) :
     v.winProj l u (A * B) = A.id * v.winProj l u B := by
   rw [winProj, mul_reduce, mul_shiftArr, winProj]
 
-theorem win_shift (w : W.Place) (t) (A) :
-    v.win l u (w.shift t A) = w.shift t (v.win l u A) :=
-  v.mul_win ..
-
-theorem shift_win (t) (A) :
-    v.shift t (v.win l u A) = v.win (l+t) (u+t) A := by
-  unfold win
-  rw [← shift_add, add_sub_add_right_eq_sub, add_comm t]
-
-theorem win_neg_zero (h) (A) :
-    v.win (-h) 0 A = v.red h A := by
-  simp [win]
-
 variable {l u} in
 theorem win_mul_win {l' u'} (e : u'-l' = u-l) (A B) :
     v.win l u A * v.win l' u' B = v.win (l+u') (u+u') (A * B) := by
   unfold win
   rw [add_sub_add_right_eq_sub, e, shift_mul_shift, red_mul_red]
 
-theorem winArr_shiftArr (w : W.Place) (t) (A) :
-    v.winArr l u (w.shiftArr t A) = w.shiftArr t (v.winArr l u A) :=
-  v.mul_winArr ..
-
-theorem shiftArr_winArr (t) (A) :
-    v.shiftArr t (v.winArr l u A) = v.winArr (l+t) (u+t) A := by
-  unfold winArr
-  rw [← shiftArr_add, add_sub_add_right_eq_sub, add_comm t]
-
-theorem winArr_neg_zero (h) (A) :
-    v.winArr (-h) 0 A = v.redArr h A := by
-  simp [winArr]
-
 variable {l u} in
 theorem winArr_mul_winArr {l' u'} (e : u'-l' = u-l) (A B) :
     v.winArr l u A * v.winArr l' u' B = v.winArr (l+u') (u+u') (A * B) := by
   unfold winArr
   rw [add_sub_add_right_eq_sub, e, shiftArr_mul_shiftArr, redArr_mul_redArr]
-
-theorem winProj_shift (w : W.Place) (t) (A) :
-    v.winProj l u (w.shift t A) = w.shiftArr t (v.winProj l u A) :=
-  v.mul_winProj ..
-
-theorem shiftArr_winProj (t) (A) :
-    v.shiftArr t (v.winProj l u A) = v.winProj (l+t) (u+t) A := by
-  unfold winProj
-  rw [← shiftArr_add, add_sub_add_right_eq_sub, add_comm t]
-
-theorem winProj_neg_zero (h) (A) :
-    v.winProj (-h) 0 A = v.reduce h A := by
-  simp [winProj]
 
 variable {l u} in
 theorem winProj_mul_winProj {l' u'} (e : u'-l' = u-l) (A B) :
@@ -305,39 +250,13 @@ theorem winUp_winProj (A) :
     v.winDown i i k A = (v.win i k A).id := by
   rw [winDown_eq_down, down_self, win_eq_red]
 
-theorem winUp_mul (A B : W.C.Ob) :
-    v.winUp i j k (A * B) = v.winUp i j k A * B.id := by
-  rw [winUp, up_mul, shiftArr_mul, winUp]
-
 theorem mul_winUp (A B : W.C.Ob) :
     v.winUp i j k (A * B) = A.id * v.winUp i j k B := by
   rw [winUp, mul_up, mul_shiftArr, winUp]
 
-theorem winUp_shift (w : W.Place) (t) (A) :
-    v.winUp i j k (w.shift t A) = w.shiftArr t (v.winUp i j k A) :=
-  v.mul_winUp ..
-
-theorem shiftArr_winUp (t) (A) :
-    v.shiftArr t (v.winUp i j k A) = v.winUp (i+t) (j+t) (k+t) A := by
-  unfold winUp
-  rw [← shiftArr_add, add_sub_add_right_eq_sub, add_sub_add_right_eq_sub, add_comm t k]
-
-theorem winDown_mul (A B : W.C.Ob) :
-    v.winDown i j k (A * B) = v.winDown i j k A * B.id := by
-  rw [winDown, down_mul, shiftArr_mul, winDown]
-
 theorem mul_winDown (A B : W.C.Ob) :
     v.winDown i j k (A * B) = A.id * v.winDown i j k B := by
   rw [winDown, mul_down, mul_shiftArr, winDown]
-
-theorem winDown_shift (w : W.Place) (t) (A) :
-    v.winDown i j k (w.shift t A) = w.shiftArr t (v.winDown i j k A) :=
-  v.mul_winDown ..
-
-theorem shiftArr_winDown (t) (A) :
-    v.shiftArr t (v.winDown i j k A) = v.winDown (i+t) (j+t) (k+t) A := by
-  unfold winDown
-  rw [← shiftArr_add, add_sub_add_right_eq_sub, add_sub_add_right_eq_sub, add_comm t k]
 
 theorem winUp_winArr (s : f :ₒ A ⟶ B) :
     v.winUp i j k B ⊚ v.winArr i j f =

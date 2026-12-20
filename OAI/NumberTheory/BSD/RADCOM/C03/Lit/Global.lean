@@ -98,14 +98,6 @@ lemma global_snd (hx : X.Good g) (hy : Y.Good g) (hd : X.grade = Y.grade) :
     (snd X Y).Global g :=
   Domains.snd (adm := fun A => A.Global g) hx hy hd
 
-lemma global_inl (hx : X.Good g) (hy : Y.Good g) (hd : X.grade = Y.grade) :
-    (inl X Y).Global g :=
-  Domains.inl (adm := fun A => A.Global g) hx hy hd
-
-lemma global_inr (hx : X.Good g) (hy : Y.Good g) (hd : X.grade = Y.grade) :
-    (inr X Y).Global g :=
-  Domains.inr (adm := fun A => A.Global g) hx hy hd
-
 lemma global_swap (hx : X.Good g) (hy : Y.Good g) :
     (swap X Y).Global g :=
   Domains.swap (adm := fun A => A.Global g) hx hy
@@ -225,14 +217,6 @@ lemma prim_fst (hx : X.Basic) (hy : Y.Basic) (hd : X.grade = Y.grade) :
 lemma prim_snd (hx : X.Basic) (hy : Y.Basic) (hd : X.grade = Y.grade) :
     (snd X Y).Prim g :=
   Domains.snd (adm := fun A => A.Prim g) hx hy hd
-
-lemma prim_inl (hx : X.Basic) (hy : Y.Basic) (hd : X.grade = Y.grade) :
-    (inl X Y).Prim g :=
-  Domains.inl (adm := fun A => A.Prim g) hx hy hd
-
-lemma prim_inr (hx : X.Basic) (hy : Y.Basic) (hd : X.grade = Y.grade) :
-    (inr X Y).Prim g :=
-  Domains.inr (adm := fun A => A.Prim g) hx hy hd
 
 lemma prim_swap (hx : X.Basic) (hy : Y.Basic) :
     (swap X Y).Prim g :=

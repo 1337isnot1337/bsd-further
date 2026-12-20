@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Segment
@@ -102,12 +103,6 @@ include a
 
 lemma lower_hi (t) : (W.slope (W.pre A (W.hi A t))).Lower t :=
   ((a.reg_hi t).opt_iff.mp (a.good.hi_opt t)).1
-
-lemma upper_hi (t) : (W.slope (W.post A (W.hi A t))).Upper t :=
-  ((a.reg_hi t).opt_iff.mp (a.good.hi_opt t)).2
-
-lemma lower_lo (t) : (W.slope (W.pre A (W.lo A t))).Lower t :=
-  ((a.reg_lo t).opt_iff.mp (a.good.lo_opt t)).1
 
 lemma upper_lo (t) : (W.slope (W.post A (W.lo A t))).Upper t :=
   ((a.reg_lo t).opt_iff.mp (a.good.lo_opt t)).2

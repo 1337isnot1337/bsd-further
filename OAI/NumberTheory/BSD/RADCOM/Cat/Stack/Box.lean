@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Cancel
@@ -244,11 +245,6 @@ theorem iso_compare (h : s.part = t.part) : (s.compare t).Iso := by
 theorem map_compare_box (h : s.part = t.part) (U : ι → C.Cut) :
     (s.compare t).map (s.box U) = t.box U :=
   eq_of_forall_ge_iff fun W => by simp only [map_box_le_iff, compare_inc s t h, box_le_iff]
-
-theorem comap_compare_box (h : s.part = t.part) (U : ι → C.Cut) :
-    (s.compare t).comap (t.box U) = s.box U := by
-  rw [← map_compare_box s t h]
-  exact (s.iso_compare t h).mono.comap_map (s.box_le_full U)
 
 /-! Other block maps -/
 

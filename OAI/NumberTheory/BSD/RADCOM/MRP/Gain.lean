@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 public import OAI.NumberTheory.BSD.RADCOM.Cat.ForkTensor
@@ -45,9 +46,6 @@ theorem gain_le_codom (f : C.Arr) (U : C.Cut) {V : C.Cut} (hv : V ≤ f.tgt.full
     f.gain U V ≤ f.tgt.rk - len V := by
   rw [gain_cok]
   exact sub_le_sub (len_mono (sup_le (f.map_le_full _) hv)) le_rfl
-
-theorem zero_gain (X Y : C.Ob) (U V : C.Cut) : (X.zero Y).gain U V = 0 := by
-  rw [gain_cok, map_zero_arr, bot_sup_eq, sub_self]
 
 theorem gain_comp (f : C.Arr) (U : C.Cut) {b : C.Arr} (hb : f.tgt = b.src) (V : C.Cut) :
     (b ⊚ f).gain U V = f.gain U (b.comap V) := by

@@ -49,30 +49,12 @@ theorem cyl_inf_right (hx : X ≤ (W.η.ob A).full) (hy : Y ≤ (W.η.ob B).full
     W.cyl A B X (Y ⊓ Y') = W.cyl A B X Y ⊓ W.cyl A B X Y' :=
   Ob.cross_inf_right hx hy hy'
 
-theorem cyl_sup_sup (A B : W.C.Ob) (X X' Y Y' : W.G.Cut) :
-    W.cyl A B (X ⊔ X') (Y ⊔ Y') = W.cyl A B X Y ⊔ W.cyl A B X' Y' :=
-  Ob.cross_sup_sup ..
-
 variable [W.Strict]
-
-theorem cyl_assoc (A B C : W.C.Ob) (X Y Z : W.G.Cut) :
-    W.cyl (A * B) C (W.cyl A B X Y) Z = W.cyl A (B * C) X (W.cyl B C Y Z) := by
-  unfold cyl
-  rw [W.η.ob_mulT, W.η.ob_mulT, Ob.cross_assoc]
 
 theorem cyl_full_left (A : W.C.Ob) (hy : Y ≤ (W.η.ob B).full) :
     W.cyl A B (W.η.ob A).full Y = (W.η.ob (A * B)).full := by
   rw [W.η.ob_mulT]
   exact Ob.cross_full_left _ hy
-
-theorem cyl_full_right (hx : X ≤ (W.η.ob A).full) (B : W.C.Ob) :
-    W.cyl A B X (W.η.ob B).full = (W.η.ob (A * B)).full := by
-  rw [W.η.ob_mulT]
-  exact Ob.cross_full_right hx _
-
-theorem cyl_comm (h : A.Apart B) (hx : X ≤ (W.η.ob A).full) (hy : Y ≤ (W.η.ob B).full) :
-    W.cyl A B X Y = W.cyl B A Y X :=
-  (W.η.apart_obT h).cross_comm hx hy
 
 end Generic
 
@@ -148,11 +130,6 @@ theorem deg_bend (hx : W.Reg A X) (hS : W.Reg A S) (hu : X ≤ S)
   rw [← hx.saturated.inf_bend (hx.sat_mono hS hu) hS.saturated.le
       (hy.sat_mono hT hv) hT.saturated.le]
   exact W.charge.val ..
-
-theorem sat_cyl (hx : W.Reg A X) (hy : W.Reg B Y) :
-    W.sat (A * B) (W.cyl A B X Y) = A.cross B (W.sat A X) (W.sat B Y) := by
-  rw [Coh.cyl, Ob.cross, hx.sat_bend hx.bundle.reg_full hx.le hy hy.bundle.reg_full hy.le,
-      W.sat_full, W.sat_full, Ob.cross]
 
 theorem deg_cyl (hx : W.Reg A X) (hy : W.Reg B Y) :
     W.deg (A * B) (W.cyl A B X Y) =

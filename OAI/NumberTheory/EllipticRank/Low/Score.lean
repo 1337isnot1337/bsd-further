@@ -47,10 +47,6 @@ abbrev zoom (t : Tune G L) (s : Obs L) : Obs G where
   unit := G.res s.unit.val * t.unit
   pos := mul_pos (by rtrop [t.le]) t.pos
 
-theorem zoom_top_unit : (t.zoom ⊤).unit = t.unit := by
-  change G.res (1 : L.R).val * t.unit = _
-  simp
-
 theorem Span.vanish (h : t.Span X x) (s : Obs L) :
     (t.zoom s).Vanish X ↔ s.Vanish x := by
   have v : (t.zoom s).Vanish X ↔

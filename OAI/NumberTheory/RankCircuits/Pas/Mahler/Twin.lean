@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Matrix
 
@@ -62,26 +63,5 @@ def twinNode (t : Bool → ℤ) (a : Twin m) : ℤ := a.2 + t a.1
 
 def graphM (m : ℕ) (x : ℤ) : Matrix (Twin m) (Fin m) ℤ :=
   interpM m (twinNode (fun b => if b then x else 0))
-
-lemma graphM_false (x : ℤ) (i j : Fin m) :
-    graphM m x (false, i) j = if i = j then 1 else 0 := by
-  simp [graphM, interpM_apply, twinNode, cardPoly_nat]
-
-lemma graphM_true (x : ℤ) (i j : Fin m) :
-    graphM m x (true, i) j = shiftM m x i j := rfl
-
-theorem graphM_factor (m : ℕ) (t : Bool → ℤ) :
-    ∃ Q : Matrix (Fin (2*m)) (Fin m) ℤ,
-      binM (2*m) (twinNode t) * Q = graphM m (t true - t false) ∧
-      (∀ i j, m ≤ i.val → Q i j = 0) := by
-  let f (j : Fin m) (x : ℤ) := cardPoly j (x + -t false)
-  have hf (j) : IsMahler m (f j) := (isMahler_cardPoly j).shift _
-  refine ⟨of (fun i j => mcoeff (f j) i), ?_, fun i j h => (hf j).coeff_eq_zero h⟩
-  ext ⟨b, i⟩ j
-  have he : graphM m (t true - t false) (b,i) j = f j (twinNode t (b,i)) := by
-    cases b <;> simp [graphM, interpM_apply, f, twinNode, sub_eq_add_neg, add_assoc]
-  rw [he]
-  simpa only [zsmul_eq_mul, Int.cast_id, Matrix.mul_apply, binM_apply, of_apply] using
-    (((hf j).mono (Nat.le_mul_of_pos_left _ Nat.zero_lt_two)).newton (twinNode t (b,i))).symm
 
 end OAI.NumberTheory.RankCircuits.Pas

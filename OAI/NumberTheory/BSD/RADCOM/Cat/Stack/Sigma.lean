@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Transport
 public import Mathlib.Basic.Finite.Sigma
@@ -72,13 +73,6 @@ theorem sigma_box (U : (Σ i, J i) → C.Cut) :
 theorem sigma_lift (X : C.Ob) (f : (Σ i, J i) → C.Arr) :
     (s.sigma t h).lift X f = s.lift X fun i => (t i).lift X fun j => f ⟨i,j⟩ :=
   Arr.ext rfl rfl fun x => by simp [lift_apply', sigma_pack]
-
-theorem sigma_desc (Y : C.Ob) (f : (Σ i, J i) → C.Arr) :
-    (s.sigma t h).desc Y f = s.desc Y fun i => (t i).desc Y fun j => f ⟨i,j⟩ :=
-  Arr.ext rfl rfl fun x => by
-    let := Fintype.ofFinite ι
-    let (i : ι) := Fintype.ofFinite (J i)
-    simp [desc_apply', Fintype.sum_sigma]
 
 theorem sigma_diag (s' : C.Stack ι) (t' : ∀ i, C.Stack (J i))
     (h' : ∀ i, s'.part i = (t' i).total) (f : (Σ i, J i) → C.Arr) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
@@ -96,9 +97,6 @@ lemma t_le_add {d : ℝ} (h : dist x y ≤ d) : x.t ≤ y.t + d :=
 
 lemma R_le_mul_exp {d : ℝ} (h : dist x y ≤ d) : x.R ≤ y.R * Real.exp d :=
   (Real.exp_le_exp.mpr (t_le_add h)).trans_eq (Real.exp_add ..)
-
-lemma R_le_exp_mul {d : ℝ} (h : dist x y ≤ d) : x.R ≤ Real.exp d * y.R :=
-  (R_le_mul_exp h).trans_eq (mul_comm ..)
 
 /-- Smaller metric-scale variation gives uniform additive slack when
 working with frequency times thickness. -/

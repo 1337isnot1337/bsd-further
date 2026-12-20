@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
@@ -42,9 +43,6 @@ theorem len_add_le (f g : C.Arr) : len (f + g) ≤ len f + len g :=
 
 theorem len_sub_le (f g : C.Arr) : len (f - g) ≤ len f + len g :=
   (len_mono (im_sub_le ..)).trans (Cut.len_sup_le ..)
-
-theorem len_graph_inf (p : f.Par g) : len (f.graph ⊓ g.graph) = len (f - g).ker :=
-  (Length.charge C).graph_inf p
 
 theorem gap_graph (p : f.Par g) : gap f.graph g.graph = len (f - g) :=
   (Length.charge C).gap_graph p

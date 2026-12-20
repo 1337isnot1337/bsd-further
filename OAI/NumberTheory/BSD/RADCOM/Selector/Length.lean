@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Selector.Sheet
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Length
@@ -32,10 +33,6 @@ theorem Stable.len_inf_finset (h : P.Stable U) (s : Finset α) :
 
 section
 variable [Fintype α]
-
-theorem sum_len_inf_le (U : C.Cut) : ∑ a, len (U ⊓ P.cut {a}) ≤ len U := by
-  rw [← P.direct.len_sup (fun _ ↦ inf_le_right)]
-  exact len_mono (Finset.sup_le fun _ _ ↦ inf_le_left)
 
 variable {P}
 

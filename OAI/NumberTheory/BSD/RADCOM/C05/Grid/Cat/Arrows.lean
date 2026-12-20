@@ -341,12 +341,6 @@ theorem Iso.swapLeft (w : W.Typed D) (X : C.Ob) :
     exact swap_nat_on (by wt) (w s)
   iso _ _ := iso_swap ..
 
-theorem tensorLeft_freeze (W : Grid T C) (X F A) :
-    (W.tensorLeft X).freeze F A = (W.freeze F A).tensorLeft X := rfl
-
-theorem tensorLeft_shift (W : Grid T C) (X A) :
-    (W.tensorLeft X).shift A = (W.shift A).tensorLeft X := rfl
-
 theorem tensorLeft_tensorLeft (W : Grid T C) (X Y) :
     (W.tensorLeft Y).tensorLeft X = W.tensorLeft (X * Y) := by
   apply ext

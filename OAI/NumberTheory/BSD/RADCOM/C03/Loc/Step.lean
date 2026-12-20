@@ -141,10 +141,6 @@ theorem below_line_neg {h} (p : 0 ≤ h) : W.Below (v.line (-h)) 1 := by
   rw [← v.zero]
   exact v.mono (neg_nonpos.mpr p)
 
-theorem below_line_pos {h} (p : 0 ≤ h) : W.Below 1 (v.line h) := by
-  rw [← v.zero]
-  exact v.mono p
-
 theorem step_one :
     v.step s t 1 = W.incl (v.line s) (v.line t) := by
   rw [step, id_one, mul_one]

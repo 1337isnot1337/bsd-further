@@ -26,9 +26,6 @@ variable [C.Tensor]
 namespace Sheet.Weave
 variable (V W : C.Weave (J × Bool))
 
-theorem mul_paired (π : Equiv.Perm J) :
-    (V*W).paired π = V.paired π * W.paired π := rfl
-
 @[wt] theorem mul_pack : (V*W).pack = V.pack * W.pack := rfl
 
 namespace Good

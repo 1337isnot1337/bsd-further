@@ -49,35 +49,15 @@ theorem realLetter_test_coord (x : QCol σ) :
 variable [C.Length] [C.Rectangle] [C.Linear KB]
 variable {w} {β}
 
-theorem Law.real_law (h : w.Law) (p : Probe (β.dims ((I × σ) × Fin 4))) :
-    ((w.real β I).probe p).Law := by
-  rw [real_probe]
-  exact h.law.law _
-
 theorem Law.realLetter_law (h : w.Law) (p : Probe (β.dims (σ × Fin 4))) :
     ((w.realLetter β).probe p).Law := by
   rw [realLetter_probe]
   exact h.law.law_letter _
 
-theorem Law.real_columns (h : w.Law) (p : Probe (β.dims ((I × σ) × Fin 4))) :
-    ((w.real β I).probe p).Columns := by
-  rw [real_probe]
-  exact h.law.columns _
-
 theorem Law.realLetter_columns (h : w.Law) (p : Probe (β.dims (σ × Fin 4))) :
     ((w.realLetter β).probe p).Columns := by
   rw [realLetter_probe]
   exact h.law.columns_letter _
-
-theorem Law.real_scalars (h : w.Law) (p : Probe (β.dims ((I × σ) × Fin 4))) :
-    ((w.real β I).probe p).Scalars KB := by
-  rw [real_probe]
-  exact h.scalars _
-
-theorem Law.realLetter_scalars (h : w.Law) (p : Probe (β.dims (σ × Fin 4))) :
-    ((w.realLetter β).probe p).Scalars KB := by
-  rw [realLetter_probe]
-  exact Words.Scalars.letter h.scalars _
 
 end Quat
 

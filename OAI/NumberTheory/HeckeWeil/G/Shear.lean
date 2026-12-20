@@ -81,10 +81,6 @@ lemma shear_ten (z : W B) :
     F.assoc _ _ _ ▷ᵍ (shear x y ⊗ᵍ z) = shear (x ⊗ᵍ z) (y ⊗ᵍ z) := by
   rw [shear, ← mix_ten, pairStack_ten]
 
-lemma len_pairStack : len (x ⊕ᵍ y) = (len x + len y) / 2 := by
-  simp only [pairStack_eq, len_stack]
-  rw [avg_two]; rfl
-
 lemma dist_sq_pairStack :
     dist (x ⊕ᵍ y) (z ⊕ᵍ w) ^ 2 = (dist x z ^ 2 + dist y w ^ 2) / 2 := by
   simp only [pairStack_eq, dist_sq_stack]

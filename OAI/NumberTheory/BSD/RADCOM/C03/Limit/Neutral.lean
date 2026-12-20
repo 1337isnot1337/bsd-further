@@ -163,10 +163,6 @@ theorem neutral_ob (X) : V.νη.ob (L.neutral.ob X) = L.g.ob ((T).ob X) :=
 theorem neutral_arr (f) : V.νη.arr (L.neutral.arr f) = L.g.arr ((T).arr f) :=
   (data L).image_arr f
 
-theorem neutral_cut (A) : V.νη.cut (L.neutral.cut A) = L.g.cut ((T).cut A) := by
-  change (V.νη.comp L.neutral).cut _ = (F).cut _
-  exact Sheet.Map.cut_eq_of_arr L.neutral_arr A
-
 theorem neutral_unit : V.νη.arr L.neutral.unit = L.g.unit := by
   have h := (data L).image_unit
   rwₒ [Sheet.Map.comp_unit, Sheet.Map.StrictMul.unit_one («F» := T),

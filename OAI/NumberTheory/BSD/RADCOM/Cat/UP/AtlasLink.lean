@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.AtlasDesc
@@ -85,17 +86,6 @@ theorem label_linked (h : l.Arr m f g) :
     (A.reverse (A.label_arr l)).2))
   filter_upwards [h.host,rep_ob m.fits] with i t e
   rw [Sheet.Arr.comp_id t.src,Sheet.Arr.id_comp (t.tgt.trans e.symm)]
-
-theorem label_linked_iff :
-    A.Arr (A.label l) (A.label m) f g ↔ l.Arr m f g :=
-  ⟨fun h => ⟨A.host h, A.unique (A.label_linked ⟨A.host h,rfl⟩) h⟩, A.label_linked⟩
-
-theorem label_bind_injective {X Y} {a b : A.functor.Bind X Y}
-    (e : A.label a.link = A.label b.link) : a = b := by
-  have h := A.label_arr a.link
-  rw [e] at h
-  have k : a.iso = b.iso := A.unique h (A.label_arr b.link)
-  rcases a; rcases b; cases k; rfl
 
 end Atlas
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: bounded-history small-saturated NSA model. -/
 module
 
@@ -225,10 +226,6 @@ def token (I : Obj.{u}) : G (Type u) := image I
 
 def store (I : Obj.{u}) : I ≃ Fiber I.token := fiberEquiv I
 
-theorem token_injective : Function.Injective token := (image_bijective _).1
-
-theorem token_surjective : Function.Surjective token := (image_bijective _).2
-
 end Obj
 
 def payload {I : Obj.{u}} (x : I) : G D := (I.store x).1
@@ -256,13 +253,6 @@ theorem payload_hy {α : Type u} (x : Hy α) :
 /-- Map from sequences to elements, for a constant type. -/
 def germ (j : Stage) {α : Type u} (x : Sample → α) : Hy α :=
   (germEquiv α).symm (g j x)
-
-theorem germ_eq {α : Type u} {x y : Sample → α} :
-    germ j x = germ j y ↔ x =ᶠ[base j] y :=
-  (germEquiv α).symm.injective.eq_iff.trans geq
-
-theorem germ_const (j : Stage) {α : Type u} (x : α) :
-    germ j (fun _ => x) = std x := (germEquiv α).symm_apply_apply (std x)
 
 /-- Basic relation of an internal value represented by a dependent sequence
 of standard values. -/

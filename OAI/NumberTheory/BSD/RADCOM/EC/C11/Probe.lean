@@ -127,9 +127,6 @@ def surfRow (x : Tor2) : Matrix Unit (Fin B.det.toNat) surf.Fn :=
 def surfRows (S : Finset Tor2) : Matrix S (Fin B.det.toNat) surf.Fn :=
   Matrix.of fun x => surfRow L B x ()
 
-lemma surfRows_apply (S : Finset Tor2) (x : S) (i) :
-    surfRows L B S x i = surfRow L B x () i := rfl
-
 lemma surfRow_apply (x : Tor2) (i) (y : surf R) :
     surfRow L B x () i y =
       testEval (𝟙 surf) L B.det.toNat () i (tors x y, y) := rfl

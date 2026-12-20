@@ -205,17 +205,6 @@ theorem norm_ren (A : HMat ι) (hf : Function.Injective f) :
   obtain ⟨s, ha⟩ := A.exists_on
   exact ha.norm_ren hf.injOn
 
-theorem isometry_ren (hf : Function.Injective f) :
-    Isometry (fun A : HMat ι => A.ren f) := by
-  apply Isometry.of_dist_eq
-  intro A B
-  rw [dist_eq_norm, dist_eq_norm, ← ren_sub, norm_ren _ hf]
-
-theorem continuousOn_ren (f : ι → κ) (s : Finset ι) :
-    ContinuousOn (fun A : HMat ι => A.ren f) {A | A.On s} :=
-  (pullL (QMat.selectOn s f)).continuous.continuousOn.congr fun _ h =>
-    On.ren_eq h f
-
 /-- Reindexing by an equivalence is isometric for the Frobenius norm. -/
 def renEquiv (f : ι ≃ κ) : HMat ι ≃ₗᵢ[ℝ] HMat κ where
   __ := renLinear f

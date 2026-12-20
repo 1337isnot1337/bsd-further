@@ -135,12 +135,6 @@ lemma code_neg {L : Line M} {d} (h : IsTwist L d) (hd : d < 0) :
 lemma code_zero {u} (hu : u ∈ code 0) (x y : Γ) : u x = u y :=
   congrFun (code_ext .zero hu (code_const (u y)) (S := {y}) (by simp) (by simp)) x
 
-lemma codeP_zero [Fintype I] {u} (hu : u ∈ codeP 0) (x y : I → Γ) : u x = u y := by
-  refine congrFun (codeP_ext .zero hu (codeP_const (u y)) (S := fun i => {y i})
-    (by simp) ?_) x
-  intro z hz
-  rw [show z = y from funext fun i => Finset.mem_singleton.mp (hz i)]
-
 lemma code_pencil {H L : Line M} {d} (h : IsTwist (L-H) d) (hd : 0 < d)
     {p q : M.Fn} (hp : p ∈ H.sects) (hq : q ∈ H.sects) (hpq : IsCoprime p q)
     {s} (hs : s ∈ code (L+H)) :

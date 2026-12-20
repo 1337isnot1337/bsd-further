@@ -139,15 +139,4 @@ lemma le_bill (hb : 0 ≤ b) {y : ι → ℝ} (hy : 0 ≤ y) (i : ι) :
   Finset.single_le_sum (f := fun j => b j * y j)
     (fun j _ => mul_nonneg (hb j) (hy j)) (Finset.mem_univ i)
 
-lemma within_levelTest (hb : 0 ≤ b) {h t : ℝ} {a d : ι → ℝ} {I : Set ι}
-    (hd : ∀ i ∈ I, a i ≤ d i ∨ t ≤ b i * d i) :
-    Within h a (levelTest b t) I d := by
-  intro u hu y hy mem i hi
-  rcases hd i hi with ai | di
-  · exact (hy i).2.le.trans ai
-  have : b i * y i < b i * d i :=
-    ((le_bill hb (fun i => (hy i).1.le) i).trans (le_add_of_nonneg_left hu.1.le)).trans_lt
-      (lt_of_lt_of_le mem di)
-  exact (lt_of_mul_lt_mul_left this (hb i)).le
-
 end OAI.NumberTheory.BSD.RADCOM.Jet

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Grid
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
@@ -139,14 +140,6 @@ theorem map_grid (n c) :
 theorem comap_grid (n c) :
     f.comap (ker ⊥ Y.full a Q I n c) = f.ker ⊔ ker ⊥ X.full a P I n c :=
   (h.gridCell n).comap_kerSet c
-
-theorem map_inf_grid (hu : FamStable ⊥ X.full I a P u) (n c) :
-    f.map (u ⊓ ker ⊥ X.full a P I n c) = f.map u ⊓ ker ⊥ Y.full a Q I n c :=
-  (h.gridCell n).map_inf_kerSet (h.source.gridCell_stable hu n) c
-
-theorem comap_sup_grid (hv : FamStable ⊥ Y.full I a Q v) (n c) :
-    f.comap (v ⊔ ker ⊥ Y.full a Q I n c) = f.comap v ⊔ ker ⊥ X.full a P I n c :=
-  (h.gridCell n).comap_sup_kerSet (h.target.gridCell_stable hv n) c
 
 theorem map_grid_of_epi (he : f.Epi) (n c) :
     f.map (ker ⊥ X.full a P I n c) = ker ⊥ Y.full a Q I n c := by

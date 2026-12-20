@@ -70,9 +70,6 @@ lemma mem (z) : F.map z ∈ cone cell :=
 lemma map_smul (hr : 0 ≤ r) (z) : F.map (r • z) = r • F.map z :=
   Prod.ext (seg_hp.hom hr _) (F.regular.hom hr _)
 
-lemma angle_mem (x) : F.angle x ∈ cell :=
-  ⟨F.nonneg _, (F.upper _).trans (by simp [seg])⟩
-
 @[fun_prop] lemma continuous_angle : Continuous F.angle :=
   F.regular.continuous.comp (continuous_ray.comp (continuous_const.prodMk continuous_id))
 
@@ -87,9 +84,6 @@ lemma angle_coord (i) (hy : y ∈ cell) :
 lemma map_lift (i) (hr : 0 ≤ r) (hy : y ∈ cell) :
     F.map ((F.chart i).lift r y) = mom r y := by
   rw [Cell.lift, F.map_ray hr, F.angle_coord _ hy]
-
-lemma map_zero_of_nonpos {z : Plane} (hz : z 1 ≤ 0) : F.map z = 0 :=
-  norm_eq_zero.mp ((norm_of_cone (F.mem z)).trans (max_eq_right hz))
 
 lemma map_defect (x y : Plane) :
     dist (F.map (x + y)) (F.map x + F.map y) ≤
@@ -106,24 +100,12 @@ lemma unfoldFee_def (f z) : F.unfoldFee f z = energy f (F.map z) := rfl
 
 lemma unfoldTap_def (g z) : F.unfoldTap g z = energy (rear g) (F.map z) := rfl
 
-lemma unfoldTap_ray (g) (hr : 0 ≤ r) (x) :
-    F.unfoldTap g (ray r x) = r * g (F.angle x) := by
-  rw [unfoldTap_def, F.map_ray hr, energy_rear_mom]
-
-lemma unfoldTap_lift (g) (i) (hr : 0 ≤ r) (hy : y ∈ cell) :
-    F.unfoldTap g ((F.chart i).lift r y) = r * g y := by
-  rw [unfoldTap_def, F.map_lift _ hr hy, energy_rear_mom]
-
 lemma unfoldFee_ray (f) (hr : 0 ≤ r) (x) :
     F.unfoldFee f (ray r x) = r * f (-Real.log r, F.angle x) := by
   rw [unfoldFee_def, F.map_ray hr]
   rcases hr.eq_or_lt with rfl | hr'
   · simp
   simp [energy, polar, hr'.ne']
-
-lemma unfoldFee_lift (f) (i) (hr : 0 ≤ r) (hy : y ∈ cell) :
-    F.unfoldFee f ((F.chart i).lift r y) = r * f (-Real.log r, y) := by
-  rw [Cell.lift, F.unfoldFee_ray _ hr, F.angle_coord _ hy]
 
 lemma unfoldFee_mono (hle : ∀ x ∈ region, f x ≤ g x) : F.unfoldFee f ≤ F.unfoldFee g :=
   fun z => energy_le hle (F.mem z)
@@ -154,14 +136,6 @@ lemma unfoldTap_const (t) : F.unfoldTap (fun _ => t) = t • seg := by ext; exac
 @[simp] lemma unfoldTap_sub (f g) :
     F.unfoldTap (f - g) = F.unfoldTap f - F.unfoldTap g :=
   F.unfoldFee_sub (rear f) (rear g)
-
-lemma unfoldTap_mono {f g} (hle : ∀ x ∈ cell, f x ≤ g x) : F.unfoldTap f ≤ F.unfoldTap g :=
-  F.unfoldFee_mono (fun _ hx => hle _ (mem_region.mp hx))
-
-lemma unfoldFee_pl (hf : ConePL (energy f)) : IsPL (F.unfoldFee f) := by
-  obtain ⟨φ, h, h'⟩ := hf
-  convert pl_plane h F.regular.pl seg_hp.pl using 1
-  exact funext fun z => h' _ (F.mem z)
 
 lemma multiply_test (hh : ConePL (energy h))
     (hle : ∀ x ∈ cone cell, ∀ y ∈ cone cell, energy h (x + y) ≤ energy f x + energy g y) :

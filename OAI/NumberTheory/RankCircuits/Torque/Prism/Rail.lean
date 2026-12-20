@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Pas.Axis.Port
@@ -132,11 +133,6 @@ lemma pos_put {r} (h : R.strip.Free r) (s a) : R.pos r (R.strip.put s a) = (r s)
 
 def Affine (v : S → ℤ) : Prop :=
   ∀ s, ∃ a b : ℤ, ∀ i, v (R.strip.put s i) = a * R.node (R.strip.put s i) + b
-
-lemma affine_node : R.Affine R.node := fun _ => ⟨1, 0, by simp⟩
-
-lemma affine_free {v : S → ℤ} (h : R.strip.Free v) : R.Affine v :=
-  fun s => ⟨0, v s, fun _ => by rw [h, zero_mul, zero_add]⟩
 
 def Ordered {α : Type*} [Preorder α] (r : S → Route) (v : S → α) : Prop :=
   ∀ s t, R.strip.Fiber s t → R.pos r s ≤ R.pos r t → v s ≤ v t

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.RepsDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.TensorComp
@@ -89,18 +90,6 @@ theorem Compatible.tower [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle]
 -- API to avoid repeating the existential and tower construction.
 section
 variable {k₀ : Type} [Field k₀] [Countable k₀] [IsAlgClosed k₀] [Algebra k₀ ℂ]
-
-theorem exists_complex_compatible [FreeUl U]
-    [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle]
-    [∀ i, (C i).ProductLength]
-    [∀ i, (C i).Linear k₀] [∀ i, (C i).Compatible k₀]
-    [D.Tensor] [D.UnitStable] [D.Linear k₀] [D.Compatible k₀]
-    (F : (UP U C).Map D) [F.Sym] [F.Linear k₀] :
-    ∃ (R : ScalarReps U k₀ ℂ) (_ : D.Linear ℂ),
-      D.Compatible ℂ ∧ D.Tower k₀ ℂ ∧ R.Compatible F := by
-  obtain ⟨R⟩ := exists_complex (U := U) (k := k₀) FreeUl.exists_tendsto
-  obtain ⟨lin, hp, h⟩ := R.exists_compatible F
-  exact ⟨R, lin, hp, h.tower, h⟩
 
 end
 end ScalarReps

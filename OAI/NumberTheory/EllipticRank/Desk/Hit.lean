@@ -66,9 +66,6 @@ lemma reb_restrict_dim (h : b.L ≤ U) (k : U ≤ b.U) :
   rw [←inf_assoc,inf_eq_left.mpr h] at e
   linarith
 
-lemma reb_dim : (b.sheets.V 1).dim = b.amount := by
-  rw [←Sub.dim_top, ←reb_restrict_hi, reb_restrict_dim b b.le le_rfl]; rfl
-
 end
 
 open OAI.NumberTheory.RankCircuits.XTR

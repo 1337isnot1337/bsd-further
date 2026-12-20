@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.BarModel
@@ -55,11 +56,6 @@ theorem cut_support (h : RadialModel B R s P E)
   · have e : (P x).range = ⊥ := by ext; simp [hx_mem,h.cold.of_le le,eq_comm]
     rw [e] at u
     rw [bot_unique u,h.bot]; exact bot_le
-
-theorem slice_range (h : RadialModel B R s P E) (le : x ≤ y) :
-    R (P.slice x y).range = (E.slice x y).range := by
-  apply le_antisymm (h.slice_support le le_rfl)
-  simpa [h.top] using h.slice x y ⊤
 
 theorem cut_range (h : RadialModel B R s P E) (x : ℝˢ) : R (P x).range = (E x).range := by
   apply le_antisymm (h.cut_support le_rfl)

@@ -78,10 +78,6 @@ lemma rep_trayWindows (A : Atom I) (l u) :
     Rob (fun x => (r.kit x).trayWindows A l u) (r.limit.trayWindows A l u) :=
   .ten fun _ _ => r.rep_window ..
 
-lemma rep_trayProject (A : Atom I) (l u) :
-    Rarr (fun x => (r.kit x).trayProject A l u) (r.limit.trayProject A l u) :=
-  .ten fun _ _ => r.rep_project ..
-
 lemma rep_plateOn (P : Pins I) (c S) :
     Rob (fun x => (r.kit x).plateOn P c S) (r.limit.plateOn P c S) :=
   .ten fun i _ => r.rep_plug _ (r.fees.sprPlug P i 1)
@@ -93,10 +89,6 @@ lemma rep_plate (P : Pins I) (c) :
 lemma rep_pinWindows (P : Pins I) (c u) :
     Rob (fun x => (r.kit x).pinWindows P c u) (r.limit.pinWindows P c u) :=
   .ten fun i _ => r.rep_plug _ (r.fees.sprPlug P i (u i))
-
-lemma rep_pinProject (P : Pins I) (c u) :
-    Rarr (fun x => (r.kit x).pinProject P c u) (r.limit.pinProject P c u) :=
-  .ten fun i _ => r.rep_exit _ (r.fees.sprPlug P i 1) (r.fees.sprPlug P i (u i))
 
 lemma rep_panel (A : Atom I) :
     Rob (fun x => (r.kit x).panel A) (r.limit.panel A) :=
@@ -169,14 +161,6 @@ lemma rep_boardMap {A : Atom I} {B : Atom I'} {f : I ↪ I'}
 lemma rep_between (v : Ind I) (k l u l' u') :
     Rarr (fun x => (r.kit x).between v k l u l' u') (r.limit.between v k l u l' u') :=
   r.rep_exit _ (r.fees.indPlug v l u) (r.fees.indPlug v l' u')
-
-lemma rep_trayBetween (A : Atom I) (l u l' u') :
-    Rarr (fun x => (r.kit x).trayBetween A l u l' u') (r.limit.trayBetween A l u l' u') :=
-  .ten fun _ _ => r.rep_between ..
-
-lemma rep_pinBetween (P : Pins I) (c u u') :
-    Rarr (fun x => (r.kit x).pinBetween P c u u') (r.limit.pinBetween P c u u') :=
-  .ten fun i _ => r.rep_exit _ (r.fees.sprPlug P i (u i)) (r.fees.sprPlug P i (u' i))
 
 lemma rep_trayWindowsRetag (A : Atom I) (d l u) :
     Rarr (fun x => (r.kit x).trayWindowsRetag A d l u) (r.limit.trayWindowsRetag A d l u) :=

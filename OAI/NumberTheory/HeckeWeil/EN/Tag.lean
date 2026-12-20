@@ -129,21 +129,7 @@ lemma size_sq_tag (hf : Uniform f) : size (tag G A f) ^ 2 = log (Nat.card α) :=
     Reg.rate_single]
   change log (Nat.card α) * 1 ^ 2 + 0 ^ 2 = _; ring
 
-lemma size_tag (hf : Uniform f) : size (tag G A f) = √(log (Nat.card α)) := by
-  rw [← size_sq_tag G hf, sqrt_sq (size_nonneg _)]
-
-lemma lower_tag (hf : Uniform f) : Lower (tag G A f) 0 := by
-  obtain ⟨_, g, hg⟩ := coords hf
-  rw [← g.symm_act_act (tag ..), act_tag G g hg, ← anchor_zero]
-  exact ((lower_anchor zero_le_one).tensor (lower_anchor le_rfl)).act _
-
 end
-
-lemma Mor.tag_apply {G' : Geo .single} (m : Mor G G') (hf : Uniform f) :
-    m.apply (tag G A f) = tag G' A f := by
-  obtain ⟨_, g, hg⟩ := coords hf
-  apply g.act_injective
-  rw [← m.act, act_tag G g hg, act_tag G' g hg, m.tensor, m.anchor, m.zero]
 
 lemma Sys.h_tag {ι : Type} {ν : ι → ℝ} (S : Sys .single ν) (hf : Uniform f) :
     S.h (tag S.G A f) = 0 := by

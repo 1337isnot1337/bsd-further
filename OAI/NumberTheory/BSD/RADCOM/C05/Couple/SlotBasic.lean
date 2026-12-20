@@ -232,9 +232,6 @@ theorem same_bare (hi : L.Independent) (h : L.shape.Same s) (hp : L.pair = 0) :
     L.Same (bare s) :=
   ⟨by rw [shape_bare]; exact h, by rw [hp,pair_bare], by rw [size_bare, ← hi.dim, h.dim]⟩
 
-theorem bare_same {t} (h : s.Same t) : (bare s).Same (bare t) :=
-  same_bare (independent_bare s) (by rw [shape_bare]; exact h) (pair_bare _)
-
 theorem independent_add_bare (hi : L.Independent) (ha : L.shape.Apart s) :
     (L + bare s).Independent :=
   hi.add (independent_bare _) (by rw [shape_bare]; exact ha)

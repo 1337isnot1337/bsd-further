@@ -35,13 +35,6 @@ theorem clear_shade [L.Shaded] (i P) :
     W.Clear (c.slot i).obj ((c.shade i).ker P) :=
   Shaded.clear_shade ..
 
-theorem reg_needle (h : L.Link R S) (b : Bool) (i) {P} (hp : b = false → S.regular P) :
-    W.Reg (c.slot i).obj (c.needle b i P) := by
-  cases b
-  · exact c.reg_slot h i (hp rfl)
-  have := h.shaded
-  exact (c.clear_shade i P).reg
-
 section
 variable [L.Ready]
 
@@ -106,16 +99,9 @@ theorem bundle : W.Bundle c.obj := c.neutral.bundle
 
 theorem clear_full : W.Clear c.obj c.full := c.neutral.clear_full
 
-theorem reg_cyl {i U} (h : W.Reg (c.slot i).obj U) : W.Reg c.obj (c.cyl i U) := by
-  rw [c.obj_peel (removesSubtype i)]
-  exact h.mul (c.erase i).clear_full.reg
-
 theorem clear_cyl {i U} (h : W.Clear (c.slot i).obj U) : W.Clear c.obj (c.cyl i U) := by
   rw [c.obj_peel (removesSubtype i)]
   exact h.mul (c.erase i).clear_full
-
-theorem clear_kAt [L.Shaded] (i P) : W.Clear c.obj (c.kAt true i P) :=
-  c.clear_cyl (c.clear_shade i P)
 
 theorem clear_edge {i j} (h : i ≠ j) (P) : W.Clear c.obj (c.edge i j P) := by
   rw [c.obj_peel_pair h]

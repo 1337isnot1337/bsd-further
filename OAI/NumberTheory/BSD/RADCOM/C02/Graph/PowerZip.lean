@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Power
 public import OAI.NumberTheory.HeckeWeil.G.Recode
@@ -38,14 +39,6 @@ lemma map_powGlue (n m k : ℕ) (h : n + m = k) :
       (r.zip _ _)⁻¹ᵍ ≫ᵍ (r.powerZip A n ⊠ᵍ r.powerZip A m)⁻¹ᵍ ≫ᵍ
         powGlue (r A) n m k h ≫ᵍ r.powerZip A k :=
   (seq_eq_iff_inv ..).mp ((seq_eq_iff_inv ..).mp (powerZip_glue ..))
-
-lemma refl_powerZip (n : ℕ) :
-    (refl F).powerZip A n = F.id (powReg A n) := by
-  induction n with
-  | zero => rfl
-  | succ _ ih =>
-    rw [powerZip, ih]
-    simp [refl, powReg]
 
 lemma trans_powerZip (s : Recode G H) (n : ℕ) :
     (r.trans s).powerZip A n = s.powerZip (r A) n ≫ᵍ s.map (r.powerZip A n) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -114,14 +115,6 @@ lemma dye_homothetic : (a.dye hp).Homothetic (G.res t.bar) := a.dim_red hp
 include hp
 variable (F B : X.Flag)
 
-lemma dy_mono : Monotone (a.dy p) := by
-  intro F B h; rw [a.dy_eq hp, a.dy_eq hp]; exact CutMap.map_mono _ h
-
-lemma over_dy :
-    (a.dy p F).over (a.dy p B) ≤ G.res t.bar * F.over B := by
-  rw [a.dy_eq hp,a.dy_eq hp]
-  exact (a.dye_homothetic hp).over ..
-
 lemma d₁_dy :
     (a.dy p F).d₁ (a.dy p B) ≤ G.res t.bar * F.d₁ B := by
   rw [a.dy_eq hp,a.dy_eq hp]
@@ -131,22 +124,11 @@ lemma tr_dy : (a.dy p F).tr = G.res t.bar * F.tr := by
   rw [a.dy_eq hp]
   exact (a.dye_homothetic hp).tr F
 
-lemma pair_dy : G.res t.bar * F.pair B ≤ (a.dy p F).pair (a.dy p B) := by
-  rw [a.dy_eq hp,a.dy_eq hp]
-  exact (a.dye_homothetic hp).pair ..
-
-lemma self_dy : (a.dy p F).pair (a.dy p F) = G.res t.bar * F.pair F := by
-  rw [a.dy_eq hp]
-  exact (a.dye_homothetic hp).pair_self F
-
 lemma dy_shift (x m) : a.dy p (F.shift x m) = (a.dy p F).shift x m := by
   rw [a.dy_eq hp,a.dy_eq hp,CutMap.map_shift]
 
 lemma dy_scale (x m) : a.dy p (F.scale x m) = (a.dy p F).scale x m := by
   rw [a.dy_eq hp,a.dy_eq hp,CutMap.map_scale]
-
-lemma dy_within {F : X.Flag} {l r} (h : F.Within l r) :
-    (a.dy p F).Within l r := by rw [a.dy_eq hp]; exact h.map _
 
 lemma dy_on {F : X.Flag} {s} (h : F.On s) :
     (a.dy p F).On s := by rw [a.dy_eq hp]; exact h.map _
@@ -155,12 +137,6 @@ omit hp
 
 variable {a b F}
 variable {f : X ⟶ₕ Y} {f' : X' p ⟶ₕ Y' p}
-
-lemma Spec.dy_via (hf : a.Spec b p f f') {Z} (h : F.Via f Z) :
-    (a.dy p F).Via f' (b.dy p Z) := by
-  intro x
-  rw [cut_dy a hf.mem,cut_dy b hf.mem]
-  exact (hf.red_image _).trans (b.red_mono hf.mem (h x))
 
 lemma Spec.dy_leak (hf : a.Spec b p f f') (F : X.Flag) (Z : Y.Flag) :
     (a.dy p F).leak f' (b.dy p Z) ≤ G.res t.bar * F.leak f Z := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Rational
 
@@ -86,12 +87,6 @@ theorem Integral.pushForm_below (i : W.Integral A B f) (e : f.Epi) :
     W.Below (W.pushForm A f) B :=
   (W.integral_pushForm i.on.src e i.rational.reg_ker).below_of_epi
     (W.epi_pushForm i.on.src e i.rational.reg_ker) i
-
-theorem Integral.pushForm_eq (i : W.Integral A B f) (e : (W.lift A B f).Epi) :
-    W.pushForm A f = B := by
-  have p : f.Epi := by rw [← i.eta_lift]; exact W.η.epi_arrT e
-  exact (i.pushForm_below p).antisymm
-    (i.below_of_epi e (W.integral_pushForm i.on.src p i.rational.reg_ker))
 
 private theorem ker_copair_id {S : Sheet} (f : S.Arr) :
     (f.copair f.tgt.id).ker = (-f).graph := by

@@ -140,12 +140,6 @@ theorem Typed.map (w : W.Typed D) : (W.map φ).Typed D := by
   rw [map_arrow]
   exact φ.arr_on (w a)
 
-theorem freeze_map (W : Grid T C) (F A) :
-    (W.map φ).freeze F A = (W.freeze F A).map φ := rfl
-
-theorem shift_map (W : Grid T C) (A) :
-    (W.map φ).shift A = (W.shift A).map φ := rfl
-
 variable [φ.Total]
 
 theorem Hom.functor (h : W.Hom D V f) (d : D.Closed) (w : W.Typed D) (v : V.Typed D) :
@@ -215,9 +209,6 @@ end
 /-! ## Tensor -/
 
 variable [C.Tensor]
-
-theorem tensorLeft_eq_map (W : Grid T C) (X : C.Ob) : W.tensorLeft X = W.map X.tensorLeft :=
-  rfl
 
 theorem Cuts.tensorLeft (c : W.Cuts D) (X : C.Ob) [Fact X.Flat] :
     (W.tensorLeft X).Cuts D := c.map X.tensorLeft

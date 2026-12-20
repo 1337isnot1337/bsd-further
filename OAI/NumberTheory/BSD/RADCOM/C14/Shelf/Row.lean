@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Site
@@ -33,9 +34,6 @@ structure Tests (c d : Load) (r : R) (a : ℝ) : Prop where
       (dropTemp p) (dropTemp p * (a^2 * d.v))
 
 variable {c d : Load}
-
-theorem root_mean (c d r) : len (b.root c d r) = 0 := by
-  rw [root, len_cadd, tag_mean, gen_mean, add_zero]
 
 theorem gen_zone (sub : d.Sub c) : b.blk.On (zone c.s) (b.gen d) :=
   (b.gen_on d).mono ((fresh_sub _).trans (zone_mono sub.subset))

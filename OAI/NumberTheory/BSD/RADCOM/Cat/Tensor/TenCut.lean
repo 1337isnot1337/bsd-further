@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Unzip
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.TenSheet
@@ -58,12 +59,6 @@ lemma Arr.mono_list_ten_of_flat (hs : ∀ i ∈ l, (f i).src.Flat)
     have k : (l.ten f).tgt.Flat := by rw [tgt_list_ten]; exact flat_list_ten ht.2
     rw [List.ten_cons, mul_eq_comp]
     exact (k.mono_mul_id hm.1).comp (hs.1.mono_id_mul (ih hs.2 ht.2 hm.2)) (by wt)
-
-lemma Arr.mono_ten_of_flat (hs : ∀ i ∈ s, (f i).src.Flat)
-    (ht : ∀ i ∈ s, (f i).tgt.Flat) (hm : ∀ i ∈ s, (f i).Mono) : (s.ten f).Mono :=
-  mono_list_ten_of_flat (l := s.toList)
-    (fun _ hi => hs _ (Finset.mem_toList.mp hi)) (fun _ hi => ht _ (Finset.mem_toList.mp hi))
-    (fun _ hi => hm _ (Finset.mem_toList.mp hi))
 
 variable [C.Rectangle] {U : ι → C.Cut}
 

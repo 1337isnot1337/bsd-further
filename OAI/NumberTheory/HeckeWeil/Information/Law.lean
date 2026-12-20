@@ -197,10 +197,6 @@ lemma Uniform.of_comp {g : α → β} (hg : Uniform (fun a => g (f a))) (hf : Un
   have := hg.finite
   exact uniform_iff_mass.mpr fun i => (hf.mass_comp g i).symm.trans (hg.mass_eq i)
 
-lemma Uniform.preimage_iff (h : Uniform f) (g : α → β) :
-    Uniform (fun a => g (f a)) ↔ Uniform g :=
-  ⟨fun h' => h'.of_comp h, fun h' => h'.comp h⟩
-
 /-- Uniform input change preserves entropy. -/
 lemma Uniform.info_comp (h : Uniform f) (g : α → β) :
     info (fun a => g (f a)) = info g := by

@@ -150,10 +150,6 @@ lemma dist_opt_charge_le (x y : F L) {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) :
   simpa using (h.dist_opt_charges_le (fun _ : Unit => x) (fun _ => y)
     (fun _ => hr) (fun _ => ht))
 
-lemma dist_prox_le (x y : F L) :
-    dist (d.charge x 1).opt (d.charge y 1).opt ≤ dist x y := by
-  simpa using h.dist_opt_charge_le x y zero_le_one zero_le_one
-
 lemma sigma_charges_le (f : ι → F L) (ha : ∀ i, 0 ≤ a i) :
     (d.charges f a).sigma ≤ d.sigma + ∑ i, a i * size (f i) := by
   refine (h.charges f ha).sigma_compare h (fun _ => id)

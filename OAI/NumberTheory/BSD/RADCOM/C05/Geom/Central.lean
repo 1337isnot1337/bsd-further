@@ -83,13 +83,6 @@ theorem central_smul {r : ℝ} (h : 0 ≤ r) :
     central (r • s) = dil r (central s : F (WProd L w)) :=
   get_ext fun i => by rw [get_central, get_dil, get_central, dil_anchor h]; rfl
 
-theorem central_mono : Monotone (central : _ → F (WProd L w)) := by
-  intro s t h
-  rw [le_get_iff]
-  intro i
-  rw [get_central, get_central]
-  exact anchor_mono (h i)
-
 theorem continuous_central : Continuous (central : _ → F (WProd L w)) :=
   continuous_join.comp (continuous_pi fun i => continuous_anchor.comp (continuous_apply i))
 
@@ -210,13 +203,6 @@ theorem Refine.trF_translate {d : FChain L} (r : c.Refine d) (s : c.ι → ℝ) 
   rw [r.get_trF, WProd.get_translate, WProd.get_translate, r.get_trF,
       (r.push_child i).pushF_shift, Function.comp_apply]
 
-theorem Refine.pair_trF_center {d : FChain L} (r : c.Refine d) (s : c.ι → ℝ) (x : F c.Gr) :
-    pair (r.trF x) (d.center (s ∘ r.parent)) = pair x (c.center s) := by
-  rw [pair_center, pair_center, ← Finset.sum_fiberwise _ r.parent]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [← r.sum_len_get_trF, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i h => by rw [Function.comp_apply, (Finset.mem_filter.mp h).2]
-
 /-! ## Admissible cuts -/
 
 variable {D : Set L}
@@ -237,17 +223,8 @@ theorem basis_grOn : IsBasisLattice (c.grOn D) where
 theorem grade_mem : Set.MapsTo c.grade D (c.grOn D) :=
   fun _ hu i => b.sup_mem (lo i) (b.inf_mem (hi i) hu)
 
-theorem simpleOn_gradeF {z : F L} (hz : SimpleOn D z) :
-    SimpleOn (c.grOn D) (c.gradeF z) :=
-  ⟨c.simple_gradeF hz.simple, fun t => by rw [cut_gradeF]; exact grade_mem b lo hi (hz.mem t)⟩
-
 theorem Refine.tr_mem {d : FChain L} (r : d.Refine c) :
     Set.MapsTo r.tr (d.grOn D) (c.grOn D) :=
   fun _ hu i => b.sup_mem (lo i) (b.inf_mem (hi i) (hu (r.parent i)))
-
-theorem Refine.simpleOn_trF {d : FChain L} (r : d.Refine c) {z : F d.Gr}
-    (hz : SimpleOn (d.grOn D) z) :
-    SimpleOn (c.grOn D) (r.trF z) :=
-  ⟨hz.simple.pushF r.push_tr, fun t => by rw [r.cut_trF]; exact r.tr_mem b lo hi (hz.mem t)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.FChain

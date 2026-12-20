@@ -73,13 +73,6 @@ lemma asum_sub (f g) :
 lemma asum_const_mul (a : ℝ) (f) : asum (fun w => a * f w) = a * asum f :=
   map_smul asum a f
 
-lemma asum_mul_const (f) (a : ℝ) : asum (fun w => f w * a) = asum f * a := by
-  simp_rw [mul_comm _ a]; exact asum_const_mul ..
-
-lemma asum_sum {ι : Type*} (s : Finset ι) (f : ι → World → ℝ) :
-    asum (fun w => ∑ i ∈ s, f i w) = ∑ i ∈ s, asum (f i) := by
-  rw [← map_sum]; exact asum_congr fun _ => (Finset.sum_apply ..).symm
-
 lemma asum_lift (hf : WFinite f) [NumberField K] (hK : Over K f) :
     asum f = psum (fun v : Place K => f (liftWorld v)) := by
   rw [← asum_spec K _ (hf.lift_cofinite hK)]
@@ -113,12 +106,6 @@ lemma cofinite_v_le_one {x} (hx : x ∈ alg) :
   obtain ⟨K,_,hK⟩ := exists_numberField hx
   exact cofinite_place_iff.mp (cofinite_abs_le_one (⟨x,hK⟩ : K))
 
-lemma cofinite_v_eq_one {x} (hx : x ∈ alg) (hx0 : x ≠ 0) :
-    ∀ᶠ p : Nat.Primes in cofinite, ∀ e : ℂ ≃+* Cp p, (World.fin e).v x = 1 := by
-  obtain ⟨K,_,hK⟩ := exists_numberField hx
-  exact cofinite_place_iff.mp (cofinite_abs_eq_one (x := (⟨x,hK⟩ : K))
-    (fun h => hx0 (congrArg Subtype.val h)))
-
 lemma WFinite.log_v {x} (hx : x ∈ alg) : WFinite (fun w => Real.log (w.v x)) := by
   obtain ⟨K,_,hK⟩ := exists_numberField hx
   exact (place (cofinite_log (⟨x,hK⟩ : K))).congr fun w =>
@@ -142,20 +129,6 @@ lemma over_wbase {α : Type*} (x : α) (f : Nat.Primes → α) : Over K (wbase x
 lemma WFinite.wbase (x : ℝ) {f : Nat.Primes → ℝ} (hf : ∀ᶠ p in cofinite, f p = 0) :
     WFinite (wbase x f) :=
   ⟨⟨⊥, inferInstance, over_wbase ..⟩, hf.mono fun _ h _ => h⟩
-
-lemma asum_wbase (x : ℝ) (s : Finset Nat.Primes)
-    {f : Nat.Primes → ℝ} (hf : ∀ p ∉ s, f p = 0) :
-    asum (wbase x f) = x + ∑ p ∈ s, f p := by
-  let g : Place (⊥ : Amb) → ℝ
-    | .arch _ => x
-    | .fin v => f v.1
-  have hg : ∀ᶠ v in cofinite, g v = 0 := by
-    rw [cofinite_place,cofinite_finPlace]
-    filter_upwards [s.finite_toSet.eventually_cofinite_notMem] with p hp v
-    exact hf p hp
-  rw [asum_congr (g := fun w => g (place ⊥ w)) (fun w => by cases w <;> rfl),
-    asum_spec _ _ hg, psum_expect s (fun p hp _ => hf p hp)]
-  simp [g]
 
 def winf (x : ℝ) : World → ℝ := wbase x fun _ => 0
 

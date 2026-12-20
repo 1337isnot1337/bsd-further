@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.ModularForms.Derivative
@@ -243,20 +244,5 @@ lemma hasDerivAt_normalized {f : ℍ → ℂ} (hf : MDiff f) (z : ℍ) :
     HasDerivAt (f ∘ ofComplex) (ω * D f z) z := by
   rw [normalizedDerivOfComplex, mul_inv_cancel_left₀ two_pi_I_ne_zero]
   exact (mdifferentiableAt_iff.mp (hf z)).hasDerivAt
-
-theorem hasDerivAt_E2 (z : ℍ) :
-    HasDerivAt (E2 ∘ ofComplex) (ω * ((E2 z ^ 2 - E₄ z) / 12)) z := by
-  rw [← diff_E2]
-  exact hasDerivAt_normalized E2_mdifferentiable _
-
-theorem hasDerivAt_E4 (z : ℍ) :
-    HasDerivAt (E₄ ∘ ofComplex) (ω * ((E2 z * E₄ z - E₆ z) / 3)) z := by
-  rw [← diff_E4]
-  exact hasDerivAt_normalized (ModularFormClass.holo _) _
-
-theorem hasDerivAt_E6 (z : ℍ) :
-    HasDerivAt (E₆ ∘ ofComplex) (ω * ((E2 z * E₆ z - E₄ z ^ 2) / 2)) z := by
-  rw [← diff_E6]
-  exact hasDerivAt_normalized (ModularFormClass.holo _) _
 
 end OAI.NumberTheory.Transcendence.Exponential.ME.Modular

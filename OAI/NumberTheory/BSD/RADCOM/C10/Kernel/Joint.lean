@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Raw
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.RankLaw
@@ -112,12 +113,6 @@ variable [Fintype K]
 `R.atom t` (`B = nil`) and `B.atom` (`R = empty`) definitionally. -/
 @[instance_reducible] def mixed (B : Solo I K) (R : Pins I) (t : R.J ↪ Shade) : Atom I :=
   { B.atom with spr := R, tint := t }
-
-lemma nil_mixed (R : Pins I) (t : R.J ↪ Shade) :
-    (nil I).mixed R t = R.atom t := rfl
-
-lemma mixed_empty (B : Solo I K) :
-    B.mixed (.empty I) B.atom.tint = B.atom := rfl
 
 variable [Fintype I]
 

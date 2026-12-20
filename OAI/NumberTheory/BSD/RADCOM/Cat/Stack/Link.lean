@@ -325,14 +325,6 @@ variable (a : ∀ i, (p i).src = s.part i) (b : w.src = s.total)
 @[simp] theorem sendLink_pr (i) :
     (s.sendLink p w a b).pr i = w.arr (p i) (s.pr i) := rfl
 
-theorem linkedStack_sendLink : LinkedStack s (s.sendLink p w a b) p w :=
-  ⟨a, fun _ => rfl, b, rfl, fun _ => rfl⟩
-
 end Stack
-
-theorem Map.LinkedStack.sendLink_eq {s : C.Stack ι} {t : D.Stack ι} {p : ι → F.Link} {w : F.Link}
-    (h : Map.LinkedStack s t p w) :
-    s.sendLink p w h.part_src h.src = t :=
-  Stack.ext_inc _ _ (funext h.part_tgt) h.tgt (funext h.arr_inc)
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

@@ -83,16 +83,6 @@ lemma width_step_b (hq : q ∈ x.src.coeff) :
     (step x.b y.b q).Width (marks p) :=
   (step_step_b y hq).width (h.on_step_b q)
 
-lemma ok_step_a (hq : q ∈ x.src.coeff) : Ok p (step x.a y.a q) :=
-  Ok.zero.of_le (h.width_step_a hq) (step_nonneg _ _ _)
-
-lemma ok_step_b (hq : q ∈ x.src.coeff) : Ok p (step x.b y.b q) :=
-  Ok.zero.of_le (h.width_step_b hq) (step_nonneg _ _ _)
-
-lemma ok_steps (hq : q ∈ x.src.coeff) : Ok p (step x.b y.b q + step x.a y.a q) :=
-  Ok.zero.of_le ((h.width_step_b hq).add (h.width_step_a hq))
-    (add_nonneg (step_nonneg _ _ _) (step_nonneg _ _ _))
-
 end Sw
 
 section Algebra

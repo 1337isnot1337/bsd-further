@@ -37,12 +37,6 @@ theorem rank_add_eq :
     (A+B).mat.rank = A.mat.rank + B.mat.rank ↔ Disjoint A.mat.rowSpace B.mat.rowSpace := by
   rw [mat_add, QMat.rank_add_eq, ← disjoint_rowSpace_iff_colSpace, and_self]
 
-theorem adj_pinv_mat (A : HMat ι) : A.mat.pinv.adj = A.mat.pinv := by
-  rw [← pinv_adj, adj_mat]
-
-theorem rowSpace_pinv_mat (A : HMat ι) : A.mat.pinv.rowSpace = A.mat.rowSpace := by
-  rw [rowSpace_pinv, adj_mat]
-
 section Pull
 
 variable {X : QMat κ ι}
@@ -110,10 +104,6 @@ theorem IsFullRow.pull_le_pull_iff (h : X.IsFullRow) :
   refine ⟨fun he => ?_, fun he => pull_mono _ he⟩
   rw [← h.pull_pinv A, ← h.pull_pinv B]
   exact pull_mono _ he
-
-theorem IsFullRow.pull_nonneg_iff (h : X.IsFullRow) :
-    0 ≤ A.pull X ↔ 0 ≤ A := by
-  rw [← h.pull_le_pull_iff, zero_pull]
 
 theorem IsFullRow.rank_pull (h : X.IsFullRow) (A : HMat ι) :
     (A.pull X).mat.rank = A.mat.rank := by
@@ -229,19 +219,6 @@ theorem rowLE_iff_exists_le_smul (ha : 0 ≤ A) (hb : 0 ≤ B) :
     A.mat.RowLE B.mat ↔ ∃ c : ℝ, 0 < c ∧ A ≤ c • B :=
   ⟨exists_le_smul_of_rowLE hb, fun ⟨_,_,h⟩ => rowLE_of_le_smul ha h⟩
 
-theorem rowLE_iff_exists_bounds (hb : 0 ≤ B) :
-    A.mat.RowLE B.mat ↔ ∃ c : ℝ, 0 < c ∧ -(c • B) ≤ A ∧ A ≤ c • B := by
-  constructor
-  · intro h
-    obtain ⟨x,hx,hx'⟩ := exists_le_smul_of_rowLE hb h
-    obtain ⟨y,_,hy'⟩ := exists_le_smul_of_rowLE hb (show (-A).mat.RowLE B.mat from h.neg)
-    refine ⟨max x y, hx.trans_le (le_max_left ..), neg_le.mp (hy'.trans ?_), hx'.trans ?_⟩
-    · exact smul_le_smul_of_nonneg_right (le_max_right ..) hb
-    · exact smul_le_smul_of_nonneg_right (le_max_left ..) hb
-  · rintro ⟨c,_,h₁,h₂⟩
-    have h : (c • B).mat.RowLE B.mat := (RowLE.refl _).smul c
-    exact rowLE_of_between (by rw [mat_neg]; exact h.neg) h h₁ h₂
-
 theorem exists_smul_le_of_rowLE (hb : 0 ≤ B) (h : A.mat.RowLE B.mat) :
     ∃ c : ℝ, 0 < c ∧ c • A ≤ B := by
   obtain ⟨x,hx,hx'⟩ := exists_le_smul_of_rowLE hb h
@@ -270,12 +247,6 @@ theorem add_rowLE_iff (ha : 0 ≤ A) (hb : 0 ≤ B) :
 theorem rowLE_add_split (h : X.RowLE (A+B).mat) :
     X * (A+B).mat.pinv * A.mat + X * (A+B).mat.pinv * B.mat = X := by
   rw [← QMat.mul_add, ← mat_add, h.factor]
-
-theorem rank_add_eq_left (ha : 0 ≤ A) (hb : 0 ≤ B) :
-    (A+B).mat.rank = A.mat.rank ↔ B.mat.RowLE A.mat := by
-  have he : (A+B).mat.rowSpace = (vcat A.mat B.mat).rowSpace := by
-    rw [rowSpace_add ha hb, rowSpace_vcat]
-  rw [rank_eq_of_rowSpace_eq he, rank_vcat_eq_left]
 
 variable {α : Type*} {s : Finset α} {f : α → HMat ι}
 

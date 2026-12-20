@@ -53,9 +53,6 @@ theorem full_note (p : t.Price r) (x : t.Mark) :
     (t.first r p).ent (t.note r x).ctx ((LinearMap.id (R := (t.g r).𝕜)).compLeft _) =
     (t.lyr r p).rate x := rfl
 
-theorem face_note (p : t.Price r) (x : t.Mark)  (s : (t.Pair r).Hom (t.S r)) :
-    (t.first r p).ent (t.note r x).ctx (s.compLeft _) = face (t.lyr r p) x s := rfl
-
 private abbrev idx : ((Unit ⊕ Unit) ⊕ ((Unit ⊕ Unit) ⊕ Unit ⊕ Unit)) ≃ Col where
   toFun := let h i j := Sum.elim (fun _ => i) (fun _ => j)
            Sum.elim (h .x .y) (Sum.elim (h .a .b) (h .c .d))

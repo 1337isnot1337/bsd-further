@@ -115,13 +115,6 @@ theorem portrait_zero [Soundness] (hs : s.Good k.f) : k.Portrait s 0 0 := by
   · exact k.depict_top hs
   · exact k.depict_bot (by trop only [hs])
 
-theorem cleanFlag_zero (nn : 0 ≤ C) (m : k.f.Mod C) : k.CleanFlag C 0 := by
-  refine ⟨Flag.fits_zero, fun t => ?_⟩
-  rw [Flag.cut_zero]
-  split
-  · exact k.clean_top nn m
-  · exact k.clean_bot nn m
-
 theorem height_shift (X) (m : z.G.Mod r) : k.height (X.shift r m) = k.height X := by
   unfold height
   rw [k.globalSec.dg_shift X r m, k.globalSec_vol, mul_zero, add_zero]

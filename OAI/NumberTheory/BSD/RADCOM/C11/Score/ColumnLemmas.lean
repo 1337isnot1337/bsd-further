@@ -90,12 +90,6 @@ lemma label_eq_of_inc {M : Label s.total.End α}
     s.inc_ext ((s.label L).on_proj E) (M.on_proj E) fun i => ?_
   rw [← (s.label_inc L i).comm, (h i).comm]
 
-lemma label_eq_of_pr {M : Label s.total.End α}
-    (h : ∀ i, M.Intertwines (L i) (s.pr i)) : s.label L = M := by
-  refine Label.ext_proj' fun E =>
-    s.pr_ext ((s.label L).on_proj E) (M.on_proj E) fun i => ?_
-  rw [(s.label_pr L i).comm, (h i).comm]
-
 lemma map_label {f : α → β} (hf : Measurable f) :
     (s.label L).map f = s.label (fun i => (L i).map f) :=
   (s.label_eq_of_inc _ fun i => (s.label_inc L i).map hf).symm
@@ -154,10 +148,6 @@ lemma cut_plus (E) : (L.plus M).cut E = X.box Y (L.cut E) (M.cut E) := by
   rw [cut, proj_plus, Arr.im_plus, tgt_proj, tgt_proj]
   rfl
 
-lemma law_plus : (L.plus M).law = L.law + M.law := by
-  rw [plus, Stack.law_label, Fintype.sum_bool, add_comm]
-  rfl
-
 lemma map_plus {f : α → β} (hf : Measurable f) :
     (L.plus M).map f = (L.map f).plus (M.map f) := by
   refine ext_proj fun E hE => ?_
@@ -177,12 +167,6 @@ lemma intertwines_inl : L.Intertwines (L.plus M) (X.inl Y) :=
 
 lemma intertwines_inr : M.Intertwines (L.plus M) (X.inr Y) :=
   (Stack.pair X Y).label_inc (L.pairParts M) true
-
-lemma intertwines_fst : (L.plus M).Intertwines L (X.fst Y) :=
-  (Stack.pair X Y).label_pr (L.pairParts M) false
-
-lemma intertwines_snd : (L.plus M).Intertwines M (X.snd Y) :=
-  (Stack.pair X Y).label_pr (L.pairParts M) true
 
 variable (A : X.Col)
 

@@ -128,8 +128,6 @@ lemma Caged.pile_attach (hz : Caged S.u z) (hg : Caged S.u g) :
 def Pile.wire (S : Setup K I) (D : Decor τ) (L : Layout τ) : Pile S D :=
   (caged_idCard K S.u D L).pile
 
-lemma Pile.live_wire : (Pile.wire S D L).Live := live_idCard ..
-
 variable [ScoreAPI]
 
 lemma Hand.price_wire (F : Hand s D) (L : Layout τ) :

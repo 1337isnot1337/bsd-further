@@ -13,9 +13,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map
 variable {C D : Sheet} (F : C.Map D) [F.Total]
 variable {X Y Z W : C.Ob} {U V : C.Cut} {f g : C.Arr}
 
-theorem iso_plus_linkT (X : C.Ob) (Y : C.Ob) : (F.link X ⊞ F.link Y).iso = F.addator X Y :=
-  F.iso_plus_link (F.dom_all _) (F.dom_all _)
-
 theorem link_plusT (X : C.Ob) (Y : C.Ob) [F.StrictAdd] : F.link (X ⊞ Y) = F.link X ⊞ F.link Y :=
   F.link_plus (F.dom_all _) (F.dom_all _)
 

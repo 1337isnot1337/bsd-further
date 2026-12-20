@@ -43,9 +43,6 @@ theorem booking_ht (A) :
   gcongr
   exact z.ht_natMat _
 
-theorem logSize_nn (n) : 0 ≤ z.logSize n :=
-  (z.ht_nonneg _).trans (z.ht_natMat n)
-
 @[trop_trigger ledge]
 theorem ledge_gaps :
     (1 < z.ledge) ∧

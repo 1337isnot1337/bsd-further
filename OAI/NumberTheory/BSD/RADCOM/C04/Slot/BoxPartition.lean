@@ -383,18 +383,6 @@ lemma exists_subdivision_mem {J : Band} (h : J ≤ I) :
 
 end Existence
 
-lemma sum_ell_le [Fintype ι] (disj : Pairwise fun i j ↦ (f i).Disj (f j))
-    (sub : ∀ i, f i ≤ I) : ∑ i, (f i).ell ≤ I.ell := by
-  obtain ⟨κ,ik,g,p⟩ := extend disj (fun i ↦ (sub i).1) (fun i ↦ (sub i).2)
-  rw [← Subdivision.sum_ell p, Fintype.sum_sum_type]
-  exact le_add_of_nonneg_right (Finset.sum_nonneg fun i _ ↦ (g i).ell_pos.le)
-
-lemma sum_dNu_le [Fintype ι] (disj : Pairwise fun i j ↦ (f i).Disj (f j))
-    (sub : ∀ i, f i ≤ I) : ∑ i, (f i).dNu ≤ I.dNu := by
-  obtain ⟨κ,ik,g,p⟩ := extend disj (fun i ↦ (sub i).1) (fun i ↦ (sub i).2)
-  rw [← Subdivision.sum_dNu p, Fintype.sum_sum_type]
-  exact le_add_of_nonneg_right (Finset.sum_nonneg fun i _ ↦ (g i).dNu_pos.le)
-
 lemma le_of_subdivision (I : Band) (C : ℝ) {x y : ℝ}
     (h : ∀ {κ : Type} [Fintype κ] (g : κ → Band), I.Subdivision g →
       x - y ≤ C * ∑ i, (g i).dNu * (g i).ell) : x ≤ y := by

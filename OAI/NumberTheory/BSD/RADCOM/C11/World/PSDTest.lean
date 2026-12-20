@@ -83,10 +83,6 @@ theorem test_integral (hX : 0 ≤ X) (hf : ∀ x, (w.probe q x).Integral A B f) 
     (w.test q X).Integral A B f :=
   (h.matrixLaw q).integral hX fun p => hf p.vec
 
-theorem test_tight (hX : 0 ≤ X) (hf : ∀ x, (w.probe q x).Tight A B f) :
-    (w.test q X).Tight A B f :=
-  (h.matrixLaw q).tight hX fun p => hf p.vec
-
 theorem test_isom (hX : 0 ≤ X) (hf : ∀ x, (w.probe q x).Isom A B f) :
     (w.test q X).Isom A B f :=
   (h.matrixLaw q).isom hX fun p => hf p.vec

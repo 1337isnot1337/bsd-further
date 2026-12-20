@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Space
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.OptI
@@ -239,25 +240,6 @@ theorem rigid_mult :
 
 theorem pic_theta : u.hom.pic (E.theta A).pic = (E.theta A).pic :=
   (Line.ready_sub.mp u.rigid_mult.ready).2
-
-theorem mult_sz : u.mult * u.hom.comap (E.sz A) = u.val • E.sz A := by
-  apply Fn.ext
-  intro R x
-  rw [Fn.mul_apply, Hom.comap_apply, hom_apply, sz_apply, mul_comm,
-      Fn.smul_apply, sz_apply, Algebra.smul_def, mul_comm _ x.z]
-  exact (congrArg Raw.z ((u.over R).spec x)).symm
-
-theorem mult_sx : u.mult ^ 2 * u.hom.comap (E.sx A) = E.sx A := by
-  apply Fn.ext
-  intro R x
-  rw [Fn.mul_apply, Fn.pow_apply, mul_comm]
-  exact (congrArg Raw.x ((u.over R).spec x)).symm
-
-theorem mult_sy : u.mult ^ 3 * u.hom.comap (E.sy A) = E.sy A := by
-  apply Fn.ext
-  intro R x
-  rw [Fn.mul_apply, Fn.pow_apply, mul_comm]
-  exact (congrArg Raw.y ((u.over R).spec x)).symm
 
 end Rot
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsBasic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Scalar
@@ -51,14 +52,6 @@ theorem mtrx_zero : X.mtrx (0 : Matrix ι κ K) = (X.cols κ).zero (X.cols ι) :
   simp only [mtrx, Matrix.zero_apply, sca_zero]
   exact Stack.mat_zero ..
 
-theorem mtrx_neg (a : Matrix ι κ K) : X.mtrx (-a) = -X.mtrx a := by
-  simp only [mtrx, Matrix.neg_apply, sca_neg, Stack.mat_neg]
-
-theorem mtrx_add (a b : Matrix ι κ K) : X.mtrx (a+b) = X.mtrx a + X.mtrx b := by
-  simp only [mtrx, Matrix.add_apply, sca_add]
-  rw [Stack.mat_add]
-  simp
-
 theorem mtrx_sub (a b : Matrix ι κ K) : X.mtrx (a-b) = X.mtrx a - X.mtrx b := by
   simp only [mtrx, Matrix.sub_apply, sca_sub]
   rw [Stack.mat_sub]
@@ -93,19 +86,6 @@ theorem col_zero : X.col (0 : ι → K) = X.zero (X.cols ι) := by
 
 theorem col_neg (a : ι → K) : X.col (-a) = -X.col a := by
   simp only [col, Pi.neg_apply, sca_neg, Stack.lift_neg]
-
-theorem col_add (a b : ι → K) : X.col (a+b) = X.col a + X.col b := by
-  simp only [col, Pi.add_apply, sca_add]
-  rw [Stack.lift_add]
-  simp
-
-theorem col_sub (a b : ι → K) : X.col (a-b) = X.col a - X.col b := by
-  simp only [col, Pi.sub_apply, sca_sub]
-  rw [Stack.lift_sub]
-  simp
-
-theorem col_smul (x : K) (a : ι → K) : X.col (x • a) = x • X.col a := by
-  simp only [col, Pi.smul_apply, smul_eq_mul, ← smul_sca, Stack.lift_smul]
 
 variable {f : C.Arr}
 
@@ -144,24 +124,6 @@ theorem mtrx_one [DecidableEq ι] : X.mtrx (1 : Matrix ι ι K) = (X.cols ι).id
   change X.mtrx (Matrix.diagonal (fun _ => 1)) = _
   rw [mtrx_diagonal, X.sca_one]
   exact (X.colsStack ι).diag_id
-
-theorem col_single_one [DecidableEq ι] (i : ι) :
-    X.col (Pi.single i (1 : K)) = (X.colsStack ι).inc i := by
-  apply (X.colsStack ι).pr_ext (X.col_on _) ((X.colsStack ι).inc_on i)
-  intro j
-  rw [pr_col]
-  by_cases e : j = i
-  · subst j; rw [Stack.pr_inc]; simp
-  · rw [Stack.pr_inc_ne _ e]; simp [e]
-
-theorem row_single_one [DecidableEq ι] (i : ι) :
-    X.row (Pi.single i (1 : K)) = (X.colsStack ι).pr i := by
-  apply (X.colsStack ι).inc_ext (X.row_on _) ((X.colsStack ι).pr_on i)
-  intro j
-  rw [row_inc]
-  by_cases e : j = i
-  · subst j; rw [Stack.pr_inc]; simp
-  · rw [Stack.pr_inc_ne _ (Ne.symm e)]; simp [e]
 
 theorem mtrx_vecMulVec (a : ι → K) (b : κ → K) :
     X.mtrx (Matrix.vecMulVec a b) = X.col a ⊚ X.row b := by

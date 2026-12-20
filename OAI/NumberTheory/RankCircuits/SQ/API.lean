@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -43,14 +44,6 @@ end Fixture
 namespace Setup
 
 variable (k : Setup z)
-
-theorem flies_coat {p : HPrime} (hne : p ≠ z.q)
-    {A} (ha : z.OkLocal (p := p) A) (s : Slot) :
-    z.Flies s p (k.coat p) (k.coat p) A := by
-  rw [coat,pad,Swatch.twist_at]
-  split
-  · exact z.twist_flies (k.flies_base hne ha _) _
-  · exact k.flies_base hne ha _
 
 theorem route_coat {A} (ha : z.OkB A)
     (h : z.FliesB s z.q .canon .canon A) : z.Route s k.coat k.coat A :=

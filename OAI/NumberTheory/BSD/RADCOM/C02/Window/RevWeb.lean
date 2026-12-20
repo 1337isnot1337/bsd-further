@@ -43,8 +43,6 @@ def revPt (x : W A) : W.rev A := ⟨x⟩
 
 namespace Reversed
 
-lemma val_revPt (x : W A) : (revPt x).val = x := rfl
-
 lemma val_act (g : A ⟶ᵍ B) (x : W.rev A) :
     (g ▷ᵍ x).val = g ▷ᵍ x.val := rfl
 

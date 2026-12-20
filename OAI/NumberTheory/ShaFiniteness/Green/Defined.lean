@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.ShaFiniteness.Green.Base
 public import OAI.NumberTheory.ShaFiniteness.Green.Number
@@ -39,14 +40,6 @@ lemma exists_defined (hP : P ∈ Algebraic E) :
   obtain ⟨L,hL,hyL⟩ := exists_numberField hy
   exact ⟨K ⊔ L,inferInstance,mem_defined.mpr ⟨(le_sup_left : K ≤ K ⊔ L) hxK,
     (le_sup_right : L ≤ K ⊔ L) hyL⟩⟩
-
-lemma auto_mem_algebraic (g : AutC) :
-    E.auto g P ∈ Algebraic E ↔ P ∈ Algebraic E := by
-  simp [Algebraic,mem_defined,map_mem_alg]
-
-lemma auto_mem_defined_map (g : AutC) :
-    E.auto g P ∈ Defined E (K.map g.toRingHom.toRatAlgHom) ↔ P ∈ Defined E K := by
-  simp [mem_defined, IntermediateField.mem_map]
 
 lemma algebraic_of_finite_orbit {s : Set Pt} (hs : s.Finite)
     (h : ∀ g, Fixes g alg → E.auto g P ∈ s) :

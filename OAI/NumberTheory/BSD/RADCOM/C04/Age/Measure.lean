@@ -17,10 +17,6 @@ variable {ι : Type*} [Fintype ι] {A B : Box} {a : ι → ℝ}
 
 private lemma ae_neq (μ : Measure ℝ) [NullSingletonClass μ] (t : ℝ) : ∀ᵐ r ∂μ, r ≠ t := by simp [ae_iff]
 
-lemma ae_x_ne (B : Box) (a : ι → ℝ) (t : ℝ) : ∀ᵐ r ∂law B a, r.x ≠ t := by
-  unfold law Band.oc
-  exact Measure.quasiMeasurePreserving_fst.ae (ae_neq _ t)
-
 lemma ae_u_ne (B : Box) (a : ι → ℝ) (t : ℝ) : ∀ᵐ r ∂law B a, r.u ≠ t := by
   unfold law Band.oc
   exact Measure.quasiMeasurePreserving_snd.ae

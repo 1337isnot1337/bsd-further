@@ -90,12 +90,6 @@ theorem opMat_sub : s.opMat t (M - N) = s.opMat t M - s.opMat t N :=
   rw [opMat_sub]
   exact add_neg_arr _
 
-theorem opRow_add : s.opRow (r + r') = s.opRow r + s.opRow r' :=
-  s.desc_add W (fun i => (r i).par (r' i))
-
-theorem opRow_neg : s.opRow (-r) = -(s.opRow r) :=
-  s.desc_neg W (fun i => (r i).arr)
-
 theorem opRow_sub : s.opRow (r - r') = s.opRow r - s.opRow r' :=
   s.desc_sub W (fun i => (r i).par (r' i))
 
@@ -104,12 +98,6 @@ theorem opRow_sub : s.opRow (r - r') = s.opRow r - s.opRow r' :=
   conv => lhs; arg -1; rw [← sub_self (0 : ι → W.End)]
   rw [opRow_sub]
   exact add_neg_arr _
-
-theorem opCol_add : s.opCol (r + r') = s.opCol r + s.opCol r' :=
-  s.lift_add W (fun i => (r i).par (r' i))
-
-theorem opCol_neg : s.opCol (-r) = -(s.opCol r) :=
-  s.lift_neg W (fun i => (r i).arr)
 
 theorem opCol_sub : s.opCol (r - r') = s.opCol r - s.opCol r' :=
   s.lift_sub W (fun i => (r i).par (r' i))
@@ -275,11 +263,6 @@ theorem opCol_natural (p : ι → W.End) (q : ι → V.End)
   unfold opCol
   rw [s.diag_lift s' hg, s'.lift_comp hf]
   simp_rw [h]
-
-theorem reindex_opMat {ρ : Type*} [Finite η] [Finite ρ]
-    (d : η ≃ ι) (e : ρ ≃ κ) (M : Matrix κ ι W.End) :
-    (s.reindex d).opMat (t.reindex e) (M.submatrix e d) = s.opMat t M :=
-  s.reindex_mat t d e (fun i j => (M i j).arr)
 
 end
 

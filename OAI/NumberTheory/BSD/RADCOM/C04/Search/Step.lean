@@ -74,12 +74,6 @@ lemma grade_low (h : x ≤ s.lo) : s.grade x = s.lo :=
 
 lemma grade_bot (s : Step L) : s.grade ⊥ = s.lo := grade_low bot_le
 
-lemma Valid.grade_high (h : s.Valid) (hx : s.hi ≤ x) : s.grade x = s.hi := by
-  rw [grade, inf_eq_left.mpr hx, sup_eq_right.mpr h]
-
-lemma grade_fix (lo : s.lo ≤ x) (hi : x ≤ s.hi) : s.grade x = x := by
-  rw [grade, inf_eq_right.mpr hi, sup_eq_right.mpr lo]
-
 lemma Valid.grade_comp (h : s.Valid) (k : s.Inside t) (x) :
     s.grade (t.grade x) = s.grade x := by
   unfold grade

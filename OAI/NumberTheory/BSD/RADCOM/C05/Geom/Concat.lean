@@ -162,20 +162,9 @@ def alignedLattice : CompleteSublattice L :=
         (isClosed_le continuous_const continuous_id).union
           (isClosed_le continuous_id continuous_const))
 
-theorem mem_alignedLattice {U} : U ∈ c.alignedLattice ↔ c.Aligned U := Iff.rfl
-
 /-! ## Flags -/
 
 theorem alignedF_zero : c.AlignedF 0 := lives_zero (X := F L) c.alignedLattice
-
-theorem alignedF_anchor (s : ℝ) : c.AlignedF (anchor s) :=
-  lives_anchor (X := F L) c.alignedLattice _
-
-theorem alignedF_indic {U} : c.AlignedF (indic U) ↔ c.Aligned U :=
-  lives_indic (D := c.alignedLattice)
-
-theorem isClosed_alignedF : IsClosed {x | c.AlignedF x} :=
-  lives_closed_F c.alignedLattice
 
 namespace AlignedF
 variable {c} {x y : F L}
@@ -199,12 +188,6 @@ theorem gradeF_inf (h : c.AlignedF x) (y : F L) :
   refine cut_ext fun t => ?_
   rw [cut_gradeF, cut_inf, cut_inf, cut_gradeF, cut_gradeF]
   exact (h t).grade_inf _
-
-theorem gradeF_sup (h : c.AlignedF x) (y : F L) :
-    c.gradeF (x ⊔ y) = c.gradeF x ⊔ c.gradeF y := by
-  refine cut_ext fun t => ?_
-  rw [cut_gradeF, cut_sup, cut_sup, cut_gradeF, cut_gradeF]
-  exact (h t).grade_sup _
 
 theorem gap_gradeF (h : c.AlignedF x) (y : F L) :
     gap (c.gradeF x) (c.gradeF y) = gap x y := by
@@ -236,10 +219,6 @@ theorem unique (h : c.AlignedF x) (e : c.gradeF x = c.gradeF y) : x = y :=
 theorem gradeF_cadd (h : c.AlignedF x) (y : F L) :
     c.gradeF (cadd x y) = cadd (c.gradeF x) (c.gradeF y) :=
   c.push_grade.pushF_cadd ((congrArg (· ^ 2) (h.dist_gradeF y)).trans (one_mul _).symm)
-
-theorem gradeF_chord (h : c.AlignedF x) (y : F L) (t) :
-    c.gradeF (chord x y t) = chord (c.gradeF x) (c.gradeF y) t :=
-  c.push_grade.pushF_chord ((congrArg (· ^ 2) (h.dist_gradeF y)).trans (one_mul _).symm) _
 
 theorem cadd (h : c.AlignedF x) (k : c.AlignedF y) : c.AlignedF (cadd x y) :=
   h.lives.cadd k.lives
@@ -277,9 +256,6 @@ theorem gradeF_catF (h : c.CanCatF x) : c.gradeF (c.catF x) = x := by
 
 theorem alignedF_catF (h : c.CanCatF x) : c.AlignedF (c.catF x) :=
   c.canCatF_gradeF.mp (by rwa [h.gradeF_catF])
-
-theorem len_catF (h : c.CanCatF x) : len (c.catF x) = len x := by
-  rw [← c.len_gradeF, h.gradeF_catF]
 
 theorem size_catF (h : c.CanCatF x) : size (c.catF x) = size x := by
   rw [← c.size_gradeF, h.gradeF_catF]

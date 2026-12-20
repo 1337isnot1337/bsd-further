@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Letter.Arrow
 
@@ -107,10 +108,6 @@ theorem bloat_equiv (a : I ≃ K) (Y : C.Ob) (U : C.Cut) :
 
 variable {X}
 
-theorem bloat_refl (hu : U ≤ (X.letter I Y).full) : X.bloat (.refl I) Y U = U := by
-  rw [show Function.Embedding.refl I = (Equiv.refl I).toEmbedding by rfl,
-    bloat_equiv, rename_refl, comap_id, inf_of_le_left hu]
-
 theorem map_extract_bloat (i : I ↪ K) (hu : U ≤ (X.letter I Y).full) :
     (X.extract i Y).map (X.bloat i Y U) = U * (X.letter (Rest i) 1).full :=
   (iso_extract ..).epi.map_comap (by wt)
@@ -195,13 +192,6 @@ theorem comap_peel_right_one (hv : V ≤ (X.letter J Z).full) :
   rwₒ [← map_peel_right_one e hv, (iso_peel ..).mono.comap_map]
 
 variable [C.PureRects]
-
-theorem comap_peel_mul (hu : U ≤ (X.letter I Y).full) (hv : V ≤ (X.letter J Z).full) :
-    (X.peel e Y Z).comap (U * V) =
-      X.bloat L Y U * Z.full ⊓
-      (X.withCoeff K (Z.swap Y)).map (X.bloat R Z V * Y.full) := by
-  rw [← comap_peel_left e hu, ← comap_peel_right e hv, ← comap_inf,
-    mul_inf_mul_cut hu le_rfl le_rfl hv, inf_of_le_left hu, inf_of_le_right hv]
 
 theorem comap_peel_pair (hu : U ≤ (X.letter I 1).full) (hv : V ≤ (X.letter J Z).full) :
     (X.peel e 1 Z).comap (U * V) =

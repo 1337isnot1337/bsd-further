@@ -60,14 +60,6 @@ private def pic_PHom_right : (X ⟶ M) →+ X.Pic :=
 private def pic_PHom_left : (X ⟶ M) →+ X.Pic :=
   .mk' (fun x => (P x z).pic) (fun _ _ => pic_P_add_left _ _ z)
 
-lemma pic_P_neg_right (x : X ⟶ M) :
-    (P z (-x)).pic = -(P z x).pic :=
-  map_neg (pic_PHom_right z) x
-
-lemma pic_P_sub_right (x y : X ⟶ M) :
-    (P z (x-y)).pic = (P z x).pic - (P z y).pic :=
-  map_sub (pic_PHom_right z) x y
-
 lemma pic_P_nsmul_right (n : ℕ) (x : X ⟶ M) :
     (P z (n • x)).pic = n • (P z x).pic :=
   map_nsmul (pic_PHom_right z) n x
@@ -116,14 +108,6 @@ private def pic_PsumHom_right : (X ⟶ mp I) →+ X.Pic :=
 private def pic_PsumHom_left : (X ⟶ mp I) →+ X.Pic :=
   .mk' (fun x => (Psum x z).pic) (fun _ _ => pic_Psum_add_left _ _ z)
 
-lemma pic_Psum_neg_right (x : X ⟶ mp I) :
-    (Psum z (-x)).pic = -(Psum z x).pic :=
-  map_neg (pic_PsumHom_right z) x
-
-lemma pic_Psum_sub_right (x y : X ⟶ mp I) :
-    (Psum z (x-y)).pic = (Psum z x).pic - (Psum z y).pic :=
-  map_sub (pic_PsumHom_right z) x y
-
 lemma pic_Psum_nsmul_right (n : ℕ) (x : X ⟶ mp I) :
     (Psum z (n • x)).pic = n • (Psum z x).pic :=
   map_nsmul (pic_PsumHom_right z) n x
@@ -131,10 +115,6 @@ lemma pic_Psum_nsmul_right (n : ℕ) (x : X ⟶ mp I) :
 lemma pic_Psum_zsmul_right (n : ℤ) (x : X ⟶ mp I) :
     (Psum z (n • x)).pic = n • (Psum z x).pic :=
   map_zsmul (pic_PsumHom_right z) n x
-
-lemma pic_Psum_sum_right {ι : Type*} (s : Finset ι) (x : ι → (X ⟶ mp I)) :
-    (Psum z (∑ i ∈ s, x i)).pic = ∑ i ∈ s, (Psum z (x i)).pic :=
-  map_sum (pic_PsumHom_right z) x s
 
 lemma pic_Psum_neg_left (x : X ⟶ mp I) (z : X ⟶ mp I) :
     (Psum (-x) z).pic = -(Psum x z).pic :=
@@ -158,33 +138,9 @@ private def pic_torLineHom (I : Type) [Fintype I] :
     (I → Γ) →+ (mp I).Pic :=
   .mk' (fun x => (torLine x).pic) pic_torLine_add
 
-lemma pic_torLine_neg (x : I → Γ) :
-    (torLine (-x)).pic = -(torLine x).pic :=
-  map_neg (pic_torLineHom I) x
-
-lemma pic_torLine_sub (x y : I → Γ) :
-    (torLine (x-y)).pic = (torLine x).pic - (torLine y).pic :=
-  map_sub (pic_torLineHom I) x y
-
 lemma pic_torLine_nsmul (n : ℕ) (x : I → Γ) :
     (torLine (n • x)).pic = n • (torLine x).pic :=
   map_nsmul (pic_torLineHom I) n x
-
-lemma pic_torLine_zsmul (n : ℤ) (x : I → Γ) :
-    (torLine (n • x)).pic = n • (torLine x).pic :=
-  map_zsmul (pic_torLineHom I) n x
-
-lemma pic_torLine_sum {ι : Type*} (s : Finset ι) (x : ι → (I → Γ)) :
-    (torLine (∑ i ∈ s, x i)).pic = ∑ i ∈ s, (torLine (x i)).pic :=
-  map_sum (pic_torLineHom I) x s
-
-lemma exists_nsmul_pic_torLine (a : I → Γ) :
-    ∃ n : ℕ, 0 < n ∧ n • (torLine a).pic = 0 := by
-  classical
-  obtain ⟨n,hn,h⟩ := Γ.exists_grid_finset (Finset.univ.image a)
-  have ha : n • a = 0 := funext fun i =>
-    Γ.mem_grid.mp (h _ (Finset.mem_image_of_mem _ (Finset.mem_univ i)))
-  exact ⟨n,hn,by rw [← pic_torLine_nsmul, ha, torLine_zero, map_zero]⟩
 
 lemma pic_Psum_path (x : X ⟶ M) (w : I → ℤ) (y : X ⟶ mp I) :
     (Psum (x ≫ path 0 w) y).pic = (P x (y ≫ row 0 w)).pic := by
@@ -196,10 +152,6 @@ lemma pic_Psum_aff (x : X ⟶ mp J) (A : Matrix I J ℤ) (y : X ⟶ mp I) :
     (Psum (x ≫ aff 0 A) y).pic = (Psum x (y ≫ aff 0 Aᵀ)).pic := by
   simp [Psum, comp_row, pic_P_sum_left, pic_P_sum_right, pic_P_zsmul_left, pic_P_zsmul_right]
   rw [Finset.sum_comm]
-
-lemma pic_torLine_path (b : Γ) (w : I → ℤ) :
-    (torLine (pathT 0 w b)).pic = (P (tor b) (row 0 w)).pic := by
-  rw [torLine, ← tor_path, pic_Psum_path, Category.id_comp]
 
 lemma pic_torLine_aff (a : J → Γ) (A : Matrix I J ℤ) :
     (torLine (affT 0 A a)).pic = ((torLine a).pull (aff 0 Aᵀ)).pic := by

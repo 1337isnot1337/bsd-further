@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Defs
 public import Mathlib.Order.ModularLattice
@@ -175,16 +176,6 @@ theorem join_iff :
     SplitsAt (u ⊔ x) (u ⊔ y) v ↔ SplitsAt x y v ∧ u ≤ v :=
   ⟨fun g => let ⟨g',hu⟩ := h.dual.meet_iff.mp g.dual; ⟨g'.dual,hu⟩,
    fun ⟨g,hv⟩ => (h.dual.meet_iff.mpr ⟨g.dual,hv⟩).dual⟩
-
-theorem fjoin_inf {S : Finset ι} {f : ι → L} (g : ∀ i ∈ S, SplitsAt x y (f i)) :
-    fjoin u S f ⊓ x = fjoin (u ⊓ x) S (fun i => f i ⊓ x) :=
-  map_fjoin_of_mem (· ⊓ x) (P := SplitsAt x y)
-    (fun _ _ => sup_inf) (fun _ _ => join) h g
-
-theorem fmeet_sup {S : Finset ι} {f : ι → L} (g : ∀ i ∈ S, SplitsAt x y (f i)) :
-    fmeet u S f ⊔ x = fmeet (u ⊔ x) S (fun i => f i ⊔ x) :=
-  map_fmeet_of_mem (· ⊔ x) (P := SplitsAt x y)
-    (fun _ _ => inf_sup) (fun _ _ => meet) h g
 
 end SplitsAt
 

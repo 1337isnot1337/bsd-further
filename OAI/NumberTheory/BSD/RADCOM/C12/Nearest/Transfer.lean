@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Nearest.Core
@@ -30,22 +31,7 @@ private theorem transfer {B : V.C.Ob} {Y : V.G.Cut} {c : ℝ}
 
 variable [W.Strict] [V.Strict]
 
-theorem Strong.clearDist_map (F : W.Strong V) (hA : W.Neutral A)
-    (hx : X ≤ (W.η.ob A).full) :
-    V.clearDist (F.c.ob A) (F.g.cut X) = W.clearDist A X := by
-  rw [← one_mul (W.clearDist ..)]
-  apply transfer hA (F.bundle hA.bundle) ((F.d A).trans hA.eq) zero_le_one
-  intro t ht
-  rw [one_mul, F.pinCost hA.bundle hx (add_nonneg ht ht)]
-
 variable [W.TiltCompat] [TensorPressureTheory] {B : W.C.Ob}
-
-theorem clearDist_mul_full (hA : W.Neutral A) (hB : W.Neutral B)
-    (hx : X ≤ (W.η.ob A).full) :
-    W.clearDist (A * B) (X * (W.η.ob B).full) = W.r B * W.clearDist A X :=
-  transfer hA (hA.bundle.mul hB.bundle) (by simp [W.d_mul hA.bundle, hA.eq, hB.eq])
-    (W.r_nonneg B) fun _ ht =>
-      (hA.bundle.facts_mul_full hB.bundle hx).pinCost hB (add_nonneg ht ht)
 
 theorem clearDist_full_mul (hB : W.Neutral B) (hA : W.Neutral A)
     (hx : X ≤ (W.η.ob A).full) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawDefs
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
@@ -95,18 +96,11 @@ lemma ms_sum (h : ∀ i ∈ s, (f i).Square) :
 lemma Square.smul (h : a.Square) (c : ℝ≥0) : (c • a).Square :=
   h.integrable.smul_measure_nnreal
 
-lemma moment2_scale (a : SLaw) (c : ℝ) :
-    (a.scale c).moment2 = ENNReal.ofReal c * a.moment2 :=
-  moment2_smul a c.toNNReal
-
 lemma ms_scale (a : SLaw) {c : ℝ} (hc : 0 ≤ c) :
     (a.scale c).ms = c * a.ms := by
   simp [scale, Real.coe_toNNReal c hc]
 
 lemma Square.scale (h : a.Square) (c : ℝ) : (a.scale c).Square := h.smul _
-
-lemma ms_normalize (a : SLaw) : a.normalize.ms = a.ms / a.mass := by
-  rw [normalize, ms_scale _ (inv_nonneg.mpr a.mass_nonneg), div_eq_inv_mul]
 
 lemma Square.normalize (h : a.Square) : a.normalize.Square := h.scale _
 
@@ -209,9 +203,6 @@ lemma square_left_of_mul (h : (a*b).Square) (hb : b ≠ 0) : a.Square := by
   rw [← square_shift y, Square, μ_shift,
     integrable_map_measure (by fun_prop) (by fun_prop)]
   exact hy
-
-lemma square_right_of_mul (h : (a*b).Square) (ha : a ≠ 0) : b.Square :=
-  square_left_of_mul (by rwa [mul_comm]) ha
 
 lemma moment2_restrict_le (a : SLaw) (s : Set ℝ) :
     (a.restrict s).moment2 ≤ a.moment2 :=

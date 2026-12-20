@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
@@ -57,11 +58,6 @@ theorem locallyLipschitzOn_W (hp : p.Nonneg) :
   S.ll_avg_cov (g := fun v : QCol D × ℝ => (S.B * v.1, v.2))
     (Kit.locallyLipschitzOn_W hp)
     ((((QMat.mulL S.B).lipschitzWith.comp .prod_fst).prodMk .prod_snd).locallyLipschitz)
-
-theorem continuousAt_W (hp : p.Nonneg) {v : HMat D × QCol D × ℝ} (h : v.1 ∈ S.dom) :
-    ContinuousAt (fun w => S.W w.1 w.2.1 p w.2.2) v :=
-  (S.locallyLipschitzOn_W hp).continuousOn.continuousAt
-    ((S.isOpen_dom.preimage continuous_fst).mem_nhds h)
 
 theorem W_nonneg (h : Z ∈ S.dom) (x : QCol D) (hp : p.Nonneg) (t : ℝ) :
     0 ≤ S.W Z x p t :=

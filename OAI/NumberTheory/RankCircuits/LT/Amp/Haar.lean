@@ -134,20 +134,6 @@ lemma sub_prod_eq {J : Subgroup H} (h : IsCompact (K : Set G)) (j : IsCompact (J
 
 variable {J L : Subgroup G}
 
-lemma sub_factor (h : IsCompact (K : Set G)) (l : IsCompact (L : Set G))
-    (fac : (J : Set G) = (K : Set G) * (L : Set G)) :
-    sub J = sub K * sub L := by
-  have j : IsCompact (J : Set G) := fac.symm ▸ h.mul l
-  refine (avg_sub j).factor (avg_sub h) (avg_sub l) ?_ ?_ fac.subset
-  · intro x hx
-    exact fac.symm.subset ⟨x,hx,1,L.one_mem,mul_one _⟩
-  · intro x hx
-    exact fac.symm.subset ⟨1,K.one_mem,x,hx,one_mul _⟩
-
-lemma smaller_mul_sub (h : IsCompact (K : Set G)) (e : K ≤ L) :
-    sub K * sub L = sub L :=
-  (avg_sub h).mul_of_left (fun _ hx => sub_left (e hx))
-
 lemma sub_mul_smaller (h : IsCompact (K : Set G)) (e : K ≤ L) :
     sub L * sub K = sub L :=
   (avg_sub h).mul_of_right (fun _ hx => sub_right (e hx))

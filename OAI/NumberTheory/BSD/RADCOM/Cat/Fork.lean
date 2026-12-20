@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
 
@@ -220,11 +221,5 @@ theorem zip_ext {f g : C.Arr}
   exact h x hx y hy
 
 end Fork
-
-theorem Ob.fork_zip (X Y : C.Ob) (x y : C.El) :
-    (X.fork Y).zip x y = X.zip Y x y := rfl
-
-theorem Ob.fork_box (X Y : C.Ob) (U V : C.Cut) :
-    (X.fork Y).box U V = X.box Y U V := (X.fork Y).box_eq U V
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

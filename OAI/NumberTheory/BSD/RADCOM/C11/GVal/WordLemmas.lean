@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.SelMoment
@@ -144,25 +145,6 @@ lemma mean_quad_wordG (x : I × Fin 2 → ℝ) :
     AtMean (Measure.pi (fun _ => μ)) (fun y => quadM (GVal.wordG y) x) 0 := by
   simp only [GVal.wordG, quadM_blocks]
   exact (meanSum (fun i => (h.eval i).mean_quad_g _)).of_eq (by simp)
-
-lemma memLp_quad_wordG (x : I × Fin 2 → ℝ) :
-    MemLp (fun y => quadM (GVal.wordG y) x) 2 (Measure.pi (fun _ => μ)) := by
-  simp only [GVal.wordG, quadM_blocks]
-  exact memLp_finsetSum _ fun i _ => (h.eval i).quad_g_memLp _
-
-lemma memLp_entry_wordG (p q : I × Fin 2) :
-    MemLp (fun y => GVal.wordG y p q) 2 (Measure.pi (fun _ => μ)) := by
-  simp only [GVal.wordG, blocks_apply]
-  by_cases e : p.1 = q.1
-  · simp only [ite_eq_left e]; exact (h.eval p.1).entry_g_memLp p.2 q.2
-  · simp only [ite_eq_right e]; exact MemLp.zero
-
-lemma mean_entry_wordG (p q : I × Fin 2) :
-    ∫ y, GVal.wordG y p q ∂Measure.pi (fun _ => μ) = 0 := by
-  simp only [GVal.wordG, blocks_apply]
-  by_cases e : p.1 = q.1
-  · simp only [ite_eq_left e]; exact (h.eval p.1).entry_mean_g p.2 q.2
-  · simp only [ite_eq_right e]; exact integral_zero _ _
 
 lemma mean_entry_wordT (p q : I × Fin 2) :
     ∫ y, (GVal.wordT y p q : ℝ) ∂Measure.pi (fun _ => μ) = 0 := by

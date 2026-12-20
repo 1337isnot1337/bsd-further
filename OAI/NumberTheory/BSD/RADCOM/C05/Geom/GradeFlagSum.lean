@@ -48,14 +48,6 @@ theorem sum_dist_gradeFlag :
     ∑ i, dist (s.gradeFlag x i) (s.gradeFlag y i) ^ 2 ≤ dist x y ^ 2 := by
   simpa only [gradedFlag, dist_boxFlag_sq, one_mul] using s.via_gradedFlag.dist_map_sq_le x y
 
-theorem sum_size_gradeFlag : ∑ i, size (s.gradeFlag x i) ^ 2 = size x ^ 2 := by
-  simpa only [gradedFlag, size_boxFlag_sq, one_mul] using s.via_gradedFlag.size_map_sq x
-
-theorem sum_displ_gradeFlag : ∑ i, displ 0 (s.gradeFlag x i) = displ 0 x := by
-  rw [← displ_boxFlag, boxFlag_zero, ← gradedFlag,
-    s.via_gradedFlag.marginal_map, ENNReal.ofReal_one, one_smul]
-
-
 theorem blocks_grade_eq (A : Set.Iic s.total.full) :
     s.blocks.grade A = s.ungrade (s.toGr A) :=
   eq_of_forall_ge_iff fun B => by

@@ -200,20 +200,6 @@ lemma panelRetag_split (c d) (h : AuxSplit e₁ e₂)
   · rw [tgt_plateRetag, tgt_trayRetag]
     exact s.plate_apart_tray ..
 
-lemma boardRetag_split (t t' c d) (ha : Split f₁ f₂) (h : AuxSplit e₁ e₂)
-    (p₁ : e₁.Preserving) (p₂ : e₂.Preserving) :
-    s.boardRetag t t' A c d =
-      s.boardRetag (f₁.trans t) (f₁.trans t') A₁ (e₁.spr.trans c) (e₁.ind.trans d) *
-      s.boardRetag (f₂.trans t) (f₂.trans t') A₂ (e₂.spr.trans c) (e₂.ind.trans d) := by
-  unfold boardRetag
-  rw [s.ancRetag_split _ _ ha, s.panelRetag_split c d h p₁ p₂]
-  apply Commute.mul_mul_mul_comm
-  apply Arr.commute_of_apart
-  · rw [src_ancRetag, src_panelRetag]
-    exact s.anc_apart_panel ..
-  · rw [tgt_ancRetag, tgt_panelRetag]
-    exact s.anc_apart_panel ..
-
 /-! ## Retagging along chains -/
 
 lemma panelRetag_full (c d) (h : e₁.Full) (p : e₁.Preserving) :

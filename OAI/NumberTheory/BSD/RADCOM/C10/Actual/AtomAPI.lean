@@ -27,15 +27,6 @@ lemma tray_two [s.PlugLaw] (A : Atom I) {i j : A.K} (h : i ≠ j) :
 
 variable [s.AtomLaw]
 
-lemma passivePanel_le (A : Atom I) {i j : A.K}
-    (h : i ≠ j) (hi : (A.ind i).Passive) (hj : (A.ind j).Passive) (p) :
-    s.passivePanel A i j p ≤ (s.panel A).full := by
-  rw [passivePanel, panel, s.tray_two A h, ← s.passiveWindow_eq hi, ← s.passiveWindow_eq hj]
-  apply Cut.mul_le_full le_rfl
-  apply Cut.mul_le_full _ le_rfl
-  rw [full_mul]
-  exact (s.passive_grille ..).le
-
 /-! ## Recoloring -/
 
 lemma atom_recolor (t t' : I ↪ ℕ) (A : Atom I) (c d) :
@@ -48,21 +39,10 @@ lemma atom_recolor (t t' : I ↪ ℕ) (A : Atom I) (c d) :
 
 variable {A : Atom I} {B : Atom I'} {f : I ↪ I'} {e : AtomEmb f A B}
 
-lemma atom_preserving (t' : I' ↪ ℕ) (hf : Function.Surjective f)
-    (h : e.Full) (p : e.Preserving) :
-    s.atom t' B = s.atom (f.trans t') A := by
-  rw [s.atom_iso (f.trans t') t' hf h, s.boardMap_preserving t' p,
-    map_id, inf_of_le_left (s.atom_le ..)]
-
 omit [Fintype I'] in
 lemma atom_colored (t t') (e : AtomEmb f A B) :
     s.atom (f.trans t') e.colored = (s.boardMap t t' e).map (s.atom t A) :=
   s.atom_recolor ..
-
-lemma atom_le_map (t t') (e : AtomEmb f A B) :
-    s.atom t' B ≤ (s.boardMap t t' e).map (s.atom t A) * (s.boardRest t' e).full := by
-  rw [← s.atom_colored t t' e]
-  exact s.atom_emb (e := e.coloredEmb) t' e.colored_preserving
 
 /-! ## Unused anchors -/
 

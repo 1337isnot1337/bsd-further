@@ -158,15 +158,6 @@ theorem delta_const [Nonempty ι] (W : Coh) (T A X) :
     W.delta T A (fun _ : ι => X) = W.fee T A X :=
   Finset.expect_const Finset.univ_nonempty _
 
-theorem Register.deltaF_nonneg [W.Metric] {x : ι → W.G.Back.NFlag}
-    (a : W.Register A) (ht : 0 < T) (h : ∀ i, W.StepF A (x i)) :
-    0 ≤ W.deltaF T A x :=
-  Finset.expect_nonneg fun i _ => (h i).feeF_nonneg a ht
-
-theorem deltaF_const [Nonempty ι] (W : Coh) [W.Metric] (T A x) :
-    W.deltaF T A (fun _ : ι => x) = W.feeF T A x :=
-  Finset.expect_const Finset.univ_nonempty _
-
 end
 
 variable [W.Metric] {x : ι → W.G.Back.NFlag}

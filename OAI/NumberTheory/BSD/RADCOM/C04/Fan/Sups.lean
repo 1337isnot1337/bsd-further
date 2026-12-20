@@ -78,22 +78,5 @@ theorem fanStable_sInf (hn : s.Nonempty) (hs : ∀ z ∈ s, FanStable lo hi a P 
   ⟨h.sInf_mem hn hm, fun hp =>
     .of_glb hn (fun _ hx => (hs _ hx).splits hp) (h.glb hn hm)⟩
 
-theorem famStable_sInf (hn : s.Nonempty) (hs : ∀ z ∈ s, FamStable lo hi C w F z) :
-    FamStable lo hi C w F (sInf s) :=
-  ⟨h.sInf_mem hn (fun _ hx => (hs _ hx).mem),
-    fun hi => h.fanStable_sInf hn (fun _ hx => (hs _ hx).stable hi)⟩
-
-theorem sSup_inf (hn : s.Nonempty) (hs : s ⊆ Icc lo hi) (hx : x ∈ Icc lo hi)
-    (hp : ∀ z ∈ s, SplitsAt x y z) :
-    sSup s ⊓ x = sSup ((· ⊓ x) '' s) :=
-  (SplitsAt.lub_inf hn hp (h.lub hn hs)).unique
-    (h.lub (hn.image _) (image_subset_iff.mpr fun _ hz => inf_mem_Icc (hs hz) hx))
-
-theorem sInf_sup (hn : s.Nonempty) (hs : s ⊆ Icc lo hi) (hx : x ∈ Icc lo hi)
-    (hp : ∀ z ∈ s, SplitsAt x y z) :
-    sInf s ⊔ x = sInf ((· ⊔ x) '' s) :=
-  (SplitsAt.glb_sup hn hp (h.glb hn hs)).unique
-    (h.glb (hn.image _) (image_subset_iff.mpr fun _ hz => sup_mem_Icc (hs hz) hx))
-
 end HasBoundsOn
 end OAI.NumberTheory.BSD.RADCOM

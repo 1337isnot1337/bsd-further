@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.LensProjection
@@ -81,11 +82,6 @@ theorem low_surj (hp : p ∈ S) : (z.lensLow n L H p).Surjective :=
 
 theorem high_surj (hp : p ∈ S) : (z.lensHigh n L H p).Surjective :=
   z.hiOn_surj (lc.pairing hp) lc.high (n.high_sub ..).le
-
-theorem lens_ey (hp : p ∈ S) {x} (hx : z.Width x) :
-    (z.lensLow n L H p).comp (z.ey L p x) =
-      (z.lensHigh n L H p).comp (z.ey H p x) :=
-  z.lensOn_ey (lc.pairing hp) lc.low (n.low_sub ..).le lc.high (n.high_sub ..).le hx
 
 theorem dim_lensObj (hp : p ∈ S) : (z.lensObj n L H p).dim = z.G.res (n.dim L H p) :=
   z.dim_Lens (lc.pairing hp)

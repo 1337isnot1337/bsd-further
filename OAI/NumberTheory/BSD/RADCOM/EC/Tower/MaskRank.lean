@@ -106,9 +106,6 @@ theorem disjoint_colSpace_rowsOn {s t : Set ι} (A : QMat ι κ) (B : QMat ι γ
 
 end
 
-theorem rank_rowsOn_le (A : QMat ι κ) (s : Set ι) : (A.rowsOn s).rank ≤ A.rank :=
-  (rowsOn_rowLE ..).rank_le
-
 theorem rank_colsOn_le (A : QMat ι κ) (t : Set κ) : (A.colsOn t).rank ≤ A.rank :=
   (colsOn_colLE ..).rank_le
 
@@ -160,31 +157,11 @@ theorem pinv_rowsOn (h : A.rowsOn s = A.colsOn t) :
       blocks_rowProj h]
   }
 
-theorem rowProj_rowsOn (h : A.rowsOn s = A.colsOn t) :
-    (A.rowsOn s).rowProj = A.rowProj.rowsOn t := by
-  rw [rowProj, rowProj, pinv_rowsOn h, rowsOn_mul_rowsOn (blocks_pinv h)]
-
 theorem colProj_rowsOn (h : A.rowsOn s = A.colsOn t) :
     (A.rowsOn s).colProj = A.colProj.rowsOn s := by
   rw [colProj, colProj, pinv_rowsOn h, rowsOn_mul_rowsOn h]
 
-theorem rank_rowsOn_add_rank_rowsOn_compl (h : A.rowsOn s = A.colsOn t) :
-    (A.rowsOn s).rank + (A.rowsOn sᶜ).rank = A.rank := by
-  have hh : A.rowsOn sᶜ = A.colsOn tᶜ := by
-    apply add_left_cancel (a := A.rowsOn s)
-    rw [rowsOn_add_rowsOn_compl, h, colsOn_add_colsOn_compl]
-  apply Nat.cast_injective (R := ℝ)
-  rw [Nat.cast_add, ← tr_colProj, ← tr_colProj, ← tr_colProj, colProj_rowsOn h,
-    colProj_rowsOn hh, ← tr_add, rowsOn_add_rowsOn_compl]
-
 end Blocks
-
-theorem Graded.sum_rank_rowsOn [SetLike S ℍ] [Fintype C]
-    {A : QMat ι κ} {K : C → S} {c : ι → C} {d : κ → C} (h : A.Graded K c d) :
-    ∑ a, (A.rowsOn (c ⁻¹' {a})).rank = A.rank := by
-  apply Nat.cast_injective (R := ℝ)
-  simp_rw [Nat.cast_sum, ← tr_colProj, colProj_rowsOn (h.rowsOn_eq_colsOn _)]
-  rw [← tr_sum, sum_rowsOn]
 
 theorem Colored.pinv {A : QMat ι κ} {c : ι → C} {d : κ → C} (h : A.Colored c d) :
     A.pinv.Colored d c :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Central
@@ -185,8 +186,6 @@ def layer (i j) : RIso (d.Layer (w.idx i j)) ((g i).Layer j) where
 
 theorem layer_val (i j x) : (w.layer i j x).val.val = x.val := rfl
 
-theorem layer_symm_val (i j y) : ((w.layer i j).symm y).val = y.val.val := rfl
-
 /-- Reassociate the product of graded pieces. -/
 def split (U : d.Gr) : RProd (fun i => (g i).Gr) :=
   WProd.mk fun i => WProd.mk fun j => w.layer i j (U (w.idx i j))
@@ -265,12 +264,6 @@ theorem get_iter_center (s : d.ι → ℝ) (i) :
 
 theorem isometry_iter : Isometry w.iter := w.iso.isometry_pushF
 
-theorem surjective_iter : Function.Surjective w.iter :=
-  fun x => ⟨_, w.iso.pushF_symm_pushF x⟩
-
-theorem len_iter (x) : len (w.iter x) = len x :=
-  (w.iso.embed.toGrade.len_pushF x).trans (one_mul _)
-
 theorem pair_iter (x y) : pair (w.iter x) (w.iter y) = pair x y :=
   (w.iso.embed.pair_pushF x y).trans (one_mul _)
 
@@ -278,15 +271,6 @@ theorem simple_iter (x) : Simple (w.iter x) ↔ Simple x := by
   refine ⟨fun h => ?_, fun h => h.pushF w.iso.toPush⟩
   rw [← w.iso.symm_pushF_pushF x]
   exact h.pushF w.iso.symm.toPush
-
-theorem simpleOn_get_iter_iff (D : Set L) (x : F d.Gr) :
-    (∀ i, SimpleOn ((g i).grOn {u | u.val ∈ D}) (get (w.iter x) i)) ↔
-    SimpleOn (d.grOn D) x := by
-  rw [← WProd.simpleOn_get_iff]
-  refine ⟨fun h => ⟨(w.simple_iter _).mp h.simple, fun t => ?_⟩,
-    fun h => ⟨(w.simple_iter _).mpr h.simple, fun t => ?_⟩⟩
-  · rw [w.iso_grOn_iff, ← w.cut_iter]; exact h.mem t
-  · rw [cut_iter]; exact (w.iso_grOn_iff ..).mp (h.mem t)
 
 end Refine.Rows
 end OAI.NumberTheory.BSD.RADCOM.FChain

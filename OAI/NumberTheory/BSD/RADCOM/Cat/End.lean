@@ -122,10 +122,6 @@ theorem endLeft_mul_endRight (a : X.End) (b : Y.End) :
     Y.endLeft X b * X.endRight Y a = a.tensor b := by
   rw [endRight_apply, endLeft_apply, Hom.tensor_mul_tensor, mul_one, one_mul]
 
-theorem endRight_endLeft_commute (a : X.End) (b : Y.End) :
-    Commute (X.endRight Y a) (Y.endLeft X b) :=
-  (X.endRight_mul_endLeft Y a b).trans (X.endLeft_mul_endRight Y a b).symm
-
 end
 
 variable {K : Type*} [Field K] [C.Linear K] [C.Compatible K]
@@ -149,16 +145,6 @@ variable (f : X.Hom X') (g : Y.Hom Y')
 omit [C.Tensor] [C.Compatible K] in
 private theorem a_comp (a : K) : (algebraMap K X'.End a).comp f = a • f :=
   ext (sca_comp a f.on.tgt)
-
-theorem smul_tensor (a : K) : (a • f).tensor g = a • (f.tensor g) := by
-  rw [← a_comp _ a, ← a_comp _ a]
-  conv => lhs; arg 2; rw [← one_comp g]
-  rw [← tensor_comp_tensor, algebraMap_tensor_one]
-
-theorem tensor_smul (a : K) : f.tensor (a • g) = a • (f.tensor g) := by
-  rw [← a_comp _ a, ← a_comp _ a]
-  conv => lhs; arg 1; rw [← one_comp f]
-  rw [← tensor_comp_tensor, one_tensor_algebraMap]
 
 end Hom
 

@@ -88,10 +88,6 @@ theorem le_packetRect {S : Finset ι} (hi' : i ∈ S) :
     packetRect x F {i} g f = F i (g i) (f i) ⊔ x :=
   fjoin_singleton ..
 
-theorem packetRect_union [DecidableEq ι] :
-    packetRect x F (S ∪ T) g f = packetRect x F S g f ⊔ packetRect x F T g f :=
-  fjoin_union ..
-
 variable {x F S T g f}
 
 theorem packetRect_sup (x y : L) :
@@ -101,15 +97,6 @@ theorem packetRect_sup (x y : L) :
 theorem packetRect_base (h : y ≤ x) :
     packetRect x F S g f = x ⊔ packetRect y F S g f := by
   rw [← packetRect_sup, sup_eq_left.mpr h]
-
-theorem packetRect_upper (x y : L) :
-    packetRect (x ⊔ y) (fun i g t => x ⊔ F i g t) S g f =
-      x ⊔ packetRect y F S g f := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => rfl
-  | @insert i S _ ih =>
-    rw [packetRect_insert, packetRect_insert, ih, sup_sup_sup_comm, sup_idem]
 
 namespace FamStable
 

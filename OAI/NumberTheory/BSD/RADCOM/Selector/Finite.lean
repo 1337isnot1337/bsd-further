@@ -161,12 +161,6 @@ theorem ofPi_combine : ofPi (P.combine B h) = P := by
   intro s
   rw [ofPi_event, P.combine_indicator, map_one, mul_one]
 
-theorem left_combine (f a) : P {a} * P.combine B h f = P {a} * B (f a) :=
-  P.left_mix _ _
-
-theorem combine_right (f a) : P.combine B h f * P {a} = B (f a) * P {a} :=
-  P.mix_right (fun _ ↦ h _) _
-
 /-- Evaluate scalar-valued functions. -/
 def eval (k : Type*) [CommRing k] [Algebra k R] : (α → k) →ₐ[k] R :=
   P.combine (Algebra.ofId k R) fun x s ↦ (Algebra.commutes x (P s)).symm

@@ -88,14 +88,6 @@ lemma eventually_disjoint_support_early (P Q : Profile G) :
     hb ⟨y * z⁻¹, subset_closure (show y * z⁻¹ ∈ Q.support from hy'), rfl⟩
   linarith
 
-lemma eventually_disjoint_support_late (P Q : Profile G) :
-    ∀ᶠ z in Z.late, Disjoint P.support (Q.rt z).support := by
-  filter_upwards [Z.tendsto_inv_late.eventually (eventually_disjoint_support_early Q P)]
-    with z hz
-  refine Set.disjoint_left.mpr fun y hy hy' =>
-    Set.disjoint_left.mp hz (show y * z⁻¹ ∈ Q.support from hy') ?_
-  simpa using hy
-
 lemma eventually_disjoint_early (P Q : Profile G) :
     ∀ᶠ z in Z.early, Disjoint P (Q.rt z) := by
   simpa only [disjoint_iff_support_disjoint] using eventually_disjoint_support_early P Q

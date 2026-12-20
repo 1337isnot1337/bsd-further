@@ -43,9 +43,6 @@ lemma shell_loc : (F.ep ℓ.obj).Shell F.supp :=
 lemma ep_loc (hu : u ∈ F.dom) : F.ep ℓ.obj u = ℓ.obj (F.obj u) :=
   h.ep_eq (P := fun X => ℓ.Local X.full) hl ℓ.additiveOn hu
 
-lemma sunny_loc (hu : u ∈ F.dom) : (F.ep ℓ.obj).Sunny u :=
-  h.sunny_ep (P := fun X => ℓ.Local X.full) hl ℓ.additiveOn hu fun _ hv _ => ℓ.nonneg (hl hv)
-
 end Pen.Ex
 
 namespace Coh
@@ -102,13 +99,6 @@ lemma tuned_tor : Y.c.Tuned Y.J W.Tor W.d :=
   h.tuned_d.restrict (fun _ _ => trivial) W.kClosed_tor (fun _ _ _ ha _ _ => ha.mul_right _)
 
 variable [W.Strict] (v : W.Place)
-
-lemma tuned_local : Y.c.Tuned Y.J v.Local W.d :=
-  h.tuned_d.restrict (fun _ _ => trivial) v.kClosed_local (fun _ _ _ ha _ _ => ha.mul_right _)
-
-lemma tuned_killed {r : ℝ} (hr : 0 ≤ r) : Y.c.Tuned Y.J (v.Killed r) W.d :=
-  h.tuned_d.restrict (fun _ _ => trivial) (v.kClosed_killed hr)
-    (fun _ _ _ ha _ _ => ha.mul_right _)
 
 include v in
 lemma tuned_loc : Y.c.Tuned Y.J (fun X => W.charge.loc.Local X.full) W.charge.loc.obj := by

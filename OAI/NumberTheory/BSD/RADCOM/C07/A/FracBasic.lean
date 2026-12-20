@@ -186,11 +186,6 @@ theorem frac_eq (hh : ∀ u : ℕ → ℝ, (∀ i, u i ∈ Ioc (0 : ℝ) 1) →
     e.frac H x = f.frac K x :=
   share_eq hh
 
-theorem Valid.share_anti (he : e.Valid B s) (hh : ∀ i ∈ s, h i ≤ k i) :
-    e.share k x ≤ e.share h x :=
-  share_le fun _ hu => he.holds_anti fun i hi =>
-    mul_le_mul_of_nonneg_left (hh i hi) (hu i).1.le
-
 theorem Valid.share_congr (he : e.Valid B s) (hh : ∀ i ∈ s, h i = k i) :
     e.share h x = e.share k x :=
   share_eq fun _ _ => he.holds_congr fun i hi => by rw [hh i hi]
@@ -231,9 +226,6 @@ theorem share_box : (box B).share h x = (B.cell.half.indicator (fun _ => (1 : �
     exact share_one fun _ _ => hx
   · rw [indicator_of_notMem hx]
     exact share_zero fun _ _ => hx
-
-theorem frac_box : (box B).frac H x = (B.cell.half.indicator (fun _ => (1 : ℝ))) x :=
-  share_box
 
 theorem frac_inf_box : frac (.inf e (box B)) H x = B.cell.half.indicator (e.frac H) x := by
   by_cases hx : x ∈ B.cell.half

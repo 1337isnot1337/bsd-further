@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.KD
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.RackAPI
@@ -98,13 +99,5 @@ theorem balanced_slice {X : (W.R P).Ob} {U} (hu : U ≤ X.full) :
       saturated := fun i => ⟨hs.le i, hquot.bundle i⟩
       neutral := hsub.tape.neutral
       rank := ⟨_, hsub.rank⟩ }
-
-theorem balanced_iff (X : (W.R P).Ob) (U) :
-    W.Balanced (W.rf X) U ↔ ∃ T, T ≤ X.full ∧ (W.rack P).slice T = U := by
-  constructor
-  · intro h
-    exact (W.rack P).exists_cut h.toIsCut (RRegular.balanced (W.isRF X) h)
-  · rintro ⟨_, hu, rfl⟩
-    exact W.balanced_slice hu
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

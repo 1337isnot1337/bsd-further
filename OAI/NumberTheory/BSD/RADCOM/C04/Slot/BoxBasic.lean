@@ -97,10 +97,6 @@ lemma oc_inter : (I.inter J h).oc = I.oc ∩ J.oc :=
 
 end
 
-lemma not_disj_iff : ¬ I.Disj J ↔ ∃ K : Band, K ≤ I ∧ K ≤ J :=
-  ⟨fun h ↦ ⟨_, inter_le_left h, inter_le_right h⟩,
-    fun ⟨_,h,g⟩ d ↦ (d.mono_left h).not_le g⟩
-
 @[simp] lemma translate_le_translate_iff (t : ℝ) :
     I.translate t ≤ J.translate t ↔ I ≤ J := by simp [le_def]
 
@@ -276,13 +272,7 @@ lemma band_box_le (g : t ≤ B.h) : B.band.box t ≤ B := box_le.mpr ⟨le_rfl, 
 lemma le_band_box (g : B.h ≤ t) : B ≤ B.band.box t :=
   ⟨le_rfl, g.trans (le_max_left _ _)⟩
 
-lemma translate_box (I : Band) (h t : ℝ) :
-    (I.box h).translate t = (I.translate t).box h := rfl
-
 variable (B)
-
-lemma withBand_eq_box (I : Band) : B.withBand I = I.box B.h :=
-  (box_h _).symm
 
 lemma vol_translate (t : ℝ) : (B.translate t).vol = B.vol * Real.exp t := by
   rw [vol, vol, band_translate, h_translate, Band.dNu_translate, mul_assoc]

@@ -273,10 +273,6 @@ theorem canon_sum {S : Finset ι} {L : ι → Line X}
 theorem canon_nsmul (h : L.Ready o) (n : ℕ) :
     (n • L).canon o = L.canon o ^ n := (h.rigid.pow n).eq_canon.symm
 
-theorem canonUnit_zsmul (h : L.Ready o) (n : ℤ) :
-    (n • L).canonUnit o = L.canonUnit o ^ n :=
-  Units.ext (h.rigid_unit.zpow n).eq_canon.symm
-
 end Ready
 
 @[simp] theorem ready_neg : (-L).Ready o ↔ L.Ready o :=
@@ -289,12 +285,6 @@ theorem canon_neg_mul : (-L).canon o * L.canon o = 1 := by
   by_cases h : L.Ready o
   · rw [← h.neg.canon_add h, neg_add_cancel, canon_zero]
   rw [canon_of_not_ready h, canon_of_not_ready (ready_neg.not.mpr h), mul_one]
-
-theorem canon_mul_neg : L.canon o * (-L).canon o = 1 :=
-  (mul_comm ..).trans (canon_neg_mul L o)
-
-theorem canonUnit_neg : (-L).canonUnit o = (L.canonUnit o)⁻¹ :=
-  eq_inv_of_mul_eq_one_left (Units.ext (canon_neg_mul L o))
 
 theorem canon_mul_symm : (M-L).canon o * (L-M).canon o = 1 := by
   rw [← neg_sub L M, canon_neg_mul]
@@ -324,11 +314,6 @@ theorem cpull_apply_zero_iff {R} (u : Y R) :
     L.cpull f P y s u = 0 ↔ s (f u) = 0 := by
   rw [cpull_apply]
   exact (canon_isUnit_apply _ _ _).mul_right_eq_zero
-
-theorem cpull_apply_isUnit_iff {R} (u : Y R) :
-    IsUnit (L.cpull f P y s u) ↔ IsUnit (s (f u)) := by
-  rw [cpull_apply]
-  exact ⟨isUnit_of_mul_isUnit_right, (canon_isUnit_apply _ _ _).mul⟩
 
 theorem cpull_zero_iff : L.cpull f P y s = 0 ↔ f.comap s = 0 := by
   rw [cpull_def]; exact (canon_isUnit _ _).mul_right_eq_zero
@@ -382,14 +367,6 @@ theorem cpull_mul (h : (P - L.pull f).Ready y) (k : (Q - M.pull f).Ready y) (s t
 theorem cpull_pow (h : (P - L.pull f).Ready y) (s : X.Fn) (n : ℕ) :
     (n • L).cpull f (n • P) y (s ^ n) = (L.cpull f P y s)^n := by
   rw [cpull_def, cpull_def, map_pow, pull_nsmul, ← smul_sub, h.canon_nsmul, mul_pow]
-
-theorem cpull_prod {S : Finset ι} {L : ι → Line X} {P : ι → Line Y}
-    (h : ∀ i ∈ S, (P i - (L i).pull f).Ready y) (s : ι → X.Fn) :
-    (∑ i ∈ S, L i).cpull f (∑ i ∈ S, P i) y (∏ i ∈ S, s i) =
-      ∏ i ∈ S, (L i).cpull f (P i) y (s i) := by
-  simp_rw [cpull_def]
-  rw [map_prod, pull_sum, ← Finset.sum_sub_distrib, canon_sum h,
-      Finset.prod_mul_distrib]
 
 theorem extend_cpull (h : (P - L.pull f).Ready y) (φ : A →+* B) (s : X.Fn) :
     Y.extend φ (L.cpull f P y s) =

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Generic
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
@@ -65,10 +66,6 @@ lemma direct (z : Z.Frame v h) (a : W.Bundle A) :
 lemma inf_bar (z : Z.Frame v h) (a : W.Bundle A) (u : ∀ i, U i ≤ (v.bred h A).full) (i : ι) :
     Z.lsum v h U ⊓ (v.bred h A).full ⊛ Z.bar v h i = U i ⊛ Z.bar v h i :=
   (z.direct a).sup_inf (local_below Z u) i
-
-lemma lsum_full (z : Z.Frame v h) (a : W.Bundle A) :
-    Z.lsum v h (fun _ => (v.bred h A).full) = (v.bred h (A * Z.E)).full :=
-  (z.direct a).sup_eq
 
 lemma lsum_inf (z : Z.Frame v h) (a : W.Bundle A)
     (u : ∀ i, U i ≤ (v.bred h A).full) (w : ∀ i, V i ≤ (v.bred h A).full) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.SlicedDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.ScoreCover
@@ -271,27 +272,12 @@ lemma P_le (b : C.Cut) (p : Pens ι C.Cut) (t : ℝ) :
   rw [pObj_eq_score]
   exact (h.penalize p).H_le (hd.penalize _) b (-t)
 
-lemma P_pull_le (b : C.Cut) (p : Pens ι C.Cut) (t : ℝ) :
-    (E.restrict (· ≤ b)).P p t =
-      (D.restrict (· ∈ Icc s.lo (s.pull b))).P (p.map s.pull) t - D.score (-t) s.lo := by
-  have e := (h.penalize_pull p).H_le (hd.penalize _) b (-t)
-  rw [Deg.score, deg_penalize, ← s.pull_bot, h.valid.loss_map_pull bot_le, Pens.loss_bot, sub_zero] at e
-  exact e
-
 lemma P_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b)
     (p : Pens ι C.Cut) (t : ℝ) :
     (E.restrict (· ∈ Icc a b)).P (p.map s.push) t =
       (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).P p t - D.pObj p t s.lo := by
   rw [pObj_eq_score]
   exact (h.penalize p).H_Icc (hd.penalize _) ha hab (-t)
-
-lemma P_pull_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b)
-    (p : Pens ι C.Cut) (t : ℝ) :
-    (E.restrict (· ∈ Icc a b)).P p t =
-      (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).P (p.map s.pull) t - D.score (-t) s.lo := by
-  have e := (h.penalize_pull p).H_Icc (hd.penalize _) ha hab (-t)
-  rw [Deg.score, deg_penalize, ← s.pull_bot, h.valid.loss_map_pull bot_le, Pens.loss_bot, sub_zero] at e
-  exact e
 
 end
 
@@ -335,15 +321,6 @@ lemma hi_push_le (b : C.Cut) (t : ℝ) :
   (h.cover_le b t).hi (hd.restrict_Icc ⟨_,h.lo,le_rfl,s.lo_le_pull _⟩)
     (fun _ _ _ _ hxy => s.push_mono hxy)
 
-lemma pull_hi_le (b : C.Cut) (t : ℝ) :
-    s.pull ((E.restrict (· ≤ b)).hi t) =
-      (D.restrict (· ∈ Icc s.lo (s.pull b))).hi t := by
-  rw [h.hi_push_le hd b t]
-  have h' : (D.restrict (· ∈ Icc s.lo (s.pull b))).ClosedLaw :=
-    hd.restrict_Icc ⟨_,h.lo,le_rfl,s.lo_le_pull _⟩
-  obtain ⟨l,u⟩ := (h'.hi_reg t).2
-  exact h.valid.pull_push l (u.trans (s.pull_le_hi _))
-
 lemma lo_push_le (b : C.Cut) (t : ℝ) :
     (E.restrict (· ≤ b)).lo t =
       s.push ((D.restrict (· ∈ Icc s.lo (s.pull b))).lo t) :=
@@ -365,16 +342,6 @@ lemma hi_push_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b)
       s.push ((D.restrict (· ∈ Icc (s.pull a) (s.pull b))).hi t) :=
   (h.cover_Icc (h.le ha) b t).hi (hd.restrict_Icc ⟨_,h.pull ha,le_rfl,s.pull_mono hab⟩)
     (fun _ _ _ _ hxy => s.push_mono hxy)
-
-lemma pull_hi_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b)
-    (t : ℝ) :
-    s.pull ((E.restrict (· ∈ Icc a b)).hi t) =
-      (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).hi t := by
-  rw [h.hi_push_Icc hd ha hab t]
-  have h' : (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).ClosedLaw :=
-    hd.restrict_Icc ⟨_,h.pull ha,le_rfl,s.pull_mono hab⟩
-  obtain ⟨l,u⟩ := (h'.hi_reg t).2
-  exact h.valid.pull_push ((s.lo_le_pull _).trans l) (u.trans (s.pull_le_hi _))
 
 lemma lo_push_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b)
     (t : ℝ) :

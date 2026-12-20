@@ -70,17 +70,6 @@ lemma mapTo_comp (f : R →+* S) (g : S →+* U)
   subst p; subst r
   exact M.map_comp q f g x
 
-lemma mapTo_congr (f g : R →+* S) (hf : q.map f = p) (hg : q.map g = p)
-    (e : f = g) (x : M q) :
-    M.mapTo f hf x = M.mapTo g hg x := by
-  subst f; rfl
-
-lemma mapTo_mapTo (f : R →+* S) (g : S →+* U)
-    (hf : q.map f = p) (hg : p.map g = r) (x : M q) :
-    M.mapTo g hg (M.mapTo f hf x) =
-      M.mapTo (g.comp f) (show q.map _ = r by subst p; subst r; rfl) x :=
-  (M.mapTo_comp f g hf hg _ x).symm
-
 /-- Reindex. -/
 def pull (a : X ⟶ Y) : LinFam X where
   obj q := M (q.post a)

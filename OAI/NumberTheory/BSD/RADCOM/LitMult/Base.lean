@@ -39,14 +39,6 @@ lemma eventually_k_nat (n : ℕ) :
     ∀ᶠ D in divFilter, k n D = n * D ^ 2 :=
   (eventually_k (Nat.cast_nonneg n)).mono fun _ h => by exact_mod_cast h
 
-lemma eventually_k_one :
-    ∀ᶠ D in divFilter, k 1 D = D ^ 2 := by
-  simpa using eventually_k_nat 1
-
-lemma eventually_k_pos (hr : 0 < r) :
-    ∀ᶠ D in divFilter, 0 < k r D :=
-  (tendsto_usize_atTop (by exact_mod_cast hr)).eventually <| eventually_gt_atTop 0
-
 lemma eventually_k_add (hr : 0 ≤ r) (hs : 0 ≤ s) :
     ∀ᶠ D in divFilter, k (r+s) D = k r D + k s D := by
   filter_upwards [eventually_k hr, eventually_k hs,
@@ -85,12 +77,6 @@ lemma bake_apply (f : E.world.Fn) (r D) : bake f r D = f ^ k r D := rfl
 
 @[simp] lemma bake_zero_exp (f : E.world.Fn) : bake f 0 = 1 :=
   funext fun D => by rw [bake_apply, k_zero, pow_zero]; rfl
-
-lemma bake_mul (f g : E.world.Fn) (r) : bake (f * g) r = bake f r * bake g r :=
-  funext fun _ => mul_pow ..
-
-lemma bake_pow (f : E.world.Fn) (n : ℕ) (r) : bake (f ^ n) r = bake f r ^ n :=
-  funext fun _ => pow_right_comm ..
 
 lemma bake_add_exp (hr : 0 ≤ r) (hs : 0 ≤ s) (f : E.world.Fn) :
     bake f (r+s) =ᶠ[divFilter] bake f r * bake f s := by

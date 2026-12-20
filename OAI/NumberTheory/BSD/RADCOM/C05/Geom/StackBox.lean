@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackMask
@@ -95,10 +96,6 @@ theorem map_pr_boxFlag (t : ℝ) (i : ι) :
     (s.pr i).map ((s.boxFlag x).atCut t) = (x i).atCut t := by
   rw [atCut_boxFlag, map_pr_box _ (fun j => (x j).atCut_le t)]
 
-theorem comap_inc_boxFlag (t : ℝ) (i : ι) :
-    (s.inc i).comap ((s.boxFlag x).atCut t) = (x i).atCut t := by
-  rw [atCut_boxFlag, comap_inc_box _ (fun j => (x j).atCut_le t)]
-
 theorem boxFlag_le : s.boxFlag x ≤ s.boxFlag y ↔ ∀ i, x i ≤ y i := by
   simp only [le_iff_atCut, atCut_boxFlag,
     box_le_box_iff _ (fun i => (x i).atCut_le _)]
@@ -116,39 +113,11 @@ theorem boxFlag_anchor (a : ℝ) :
 @[simp] theorem boxFlag_zero : s.boxFlag (fun _ => 0) = 0 := by
   simpa using s.boxFlag_anchor 0
 
-theorem boxFlag_inf :
-    s.boxFlag (fun i => x i ⊓ y i) = s.boxFlag x ⊓ s.boxFlag y := by
-  let := Fintype.ofFinite ι
-  rw [s.boxFlag_eq_push x, s.boxFlag_eq_push y,
-    ← s.embed_ungrade.pushF_inf, pushF_ungrade]
-  congr 1; funext; simp
-
-theorem boxFlag_sup :
-    s.boxFlag (fun i => x i ⊔ y i) = s.boxFlag x ⊔ s.boxFlag y := by
-  let := Fintype.ofFinite ι
-  rw [s.boxFlag_eq_push x, s.boxFlag_eq_push y,
-    ← s.embed_ungrade.pushF_sup, pushF_ungrade]
-  congr 1; funext; simp
-
-theorem boxFlag_shift (a : ℝ) :
-    s.boxFlag (fun i => shift (x i) a) = shift (s.boxFlag x) a := by
-  let := Fintype.ofFinite ι
-  rw [s.boxFlag_eq_push x,
-    ← s.embed_ungrade.toPush.pushF_shift, pushF_ungrade]
-  congr 1; funext; simp
-
 theorem boxFlag_dil (a : ℝ) :
     s.boxFlag (fun i => dil a (x i)) = dil a (s.boxFlag x) := by
   let := Fintype.ofFinite ι
   rw [s.boxFlag_eq_push x,
     ← s.embed_ungrade.toPush.pushF_dil, pushF_ungrade]
-  congr 1; funext; simp
-
-theorem boxFlag_chord (a : I) :
-    s.boxFlag (fun i => chord (x i) (y i) a) = chord (s.boxFlag x) (s.boxFlag y) a := by
-  let := Fintype.ofFinite ι
-  rw [s.boxFlag_eq_push x, s.boxFlag_eq_push y,
-    ← s.embed_ungrade.pushF_chord, pushF_ungrade]
   congr 1; funext; simp
 
 theorem boxFlag_cadd :
@@ -157,18 +126,6 @@ theorem boxFlag_cadd :
   rw [s.boxFlag_eq_push x, s.boxFlag_eq_push y,
     ← s.embed_ungrade.pushF_cadd, pushF_ungrade]
   congr 1; funext; simp
-
-theorem boxFlag_clip (a b : ℝ) :
-    s.boxFlag (fun i => clip (x i) a b) = clip (s.boxFlag x) a b := by
-  refine atCut_ext fun t => ?_
-  rw [atCut_boxFlag, atCut_clip, atCut_boxFlag]
-  by_cases t ≤ a <;> by_cases t ≤ b <;> simp [atCut_clip, *]
-
-theorem inCap_boxFlag (a b : ℝ) :
-    InCap a b (s.boxFlag x) ↔ ∀ i, InCap a b (x i) := by
-  change anchor a ≤ s.boxFlag x ∧ _ ↔ _
-  rw [← s.boxFlag_anchor, ← s.boxFlag_anchor b, boxFlag_le, boxFlag_le, ← forall_and]
-  rfl
 
 theorem simple_boxFlag :
     Simple (s.boxFlag x) ↔ ∀ i, Simple (x i) := by
@@ -182,12 +139,6 @@ theorem simple_boxFlag :
     apply ((Set.Finite.pi' h).image s.box).subset
     rintro _ ⟨t, rfl⟩
     exact ⟨_, fun _ => Set.mem_range_self t, (s.atCut_boxFlag x t).symm⟩
-
-theorem boxFlag_reindex {κ : Type*} [Finite κ] (e : κ ≃ ι) :
-    (s.reindex e).boxFlag (fun i => x (e i)) = s.boxFlag x :=
-  atCut_ext fun t => by
-    rw [atCut_boxFlag]
-    exact (s.reindex_box e _).trans (s.atCut_boxFlag x t).symm
 
 theorem continuous_boxFlag : Continuous s.boxFlag := by
   let := Fintype.ofFinite ι

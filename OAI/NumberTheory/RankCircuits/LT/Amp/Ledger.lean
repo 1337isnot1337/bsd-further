@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Display
@@ -82,9 +83,6 @@ variable {K}
 
 lemma lateG (g : GL2 (Ade K)) :
     ∀ᶠ r in cofinite, getG r g ∈ B.ballG K r := (rowG K).late g
-
-lemma late_placeG (g : GL2 (Ade K)) :
-    ∀ᶠ v : Place K in cofinite, v.readG g ∈ v.ballG := (placeG K).late g
 
 end Ade
 end OAI.NumberTheory.RankCircuits.LT

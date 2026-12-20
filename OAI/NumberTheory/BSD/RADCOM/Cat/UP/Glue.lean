@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Join
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
@@ -102,16 +103,6 @@ theorem exists_flat_any (hz : fubiniOn.Inj z)
   obtain ⟨n,h,_⟩ := exists_flat (X := X)
     (.of_forall fun i => .of_forall (eq i)) d
   exact ⟨n,h⟩
-
-theorem unique_flat (h : Glue z C l m n) (k : Glue z C l m n') : n.Same n' := by
-  apply Map.UPLink.Same.ext
-  · rw [fubiniOn.eventually]
-    filter_upwards [h.src,k.src] with i a b
-    filter_upwards [a,b] with j e r using e.trans r.symm
-  · rw [h.iso,k.iso]
-
-theorem unique_outer (h : Glue z C l m n) (k : Glue z C l m' n) : m.Same m' :=
-  h.seq.uniq_right k.seq
 
 theorem same (h : Glue z C l m n)
     (p : ∀ᶠ i in (U : Filter _), (l i).Same (l' i))

@@ -69,26 +69,6 @@ theorem cell_iso_mul_full (x : W.Reg A X) (x' : W.Reg A X') (a : X ≤ X') (b : 
     x.eta_lo_slice x' a, x.eta_hi_slice x' a, Ob.hi_whole] at h
   exact h
 
-theorem cell_iso_full_mul (y : W.Reg B Y) (y' : W.Reg B Y') (b : Y ≤ Y') (a : W.Bundle A) :
-    ∃ g, (g :ₒ W.cell (A*B) ((W.η.ob A).full * Y) ((W.η.ob A).full * Y') ⟶
-      A * W.cell B Y Y') ∧ g.Iso := by
-  have p := y.slice y' b
-  have h := (a.whole.mul p).cell_iso
-  rw [a.whole.eta_mul p, eta_whole, hi_mul, p.eta.lo_whole_mul,
-    y.eta_lo_slice y' b, y.eta_hi_slice y' b, Ob.hi_whole] at h
-  exact h
-
-theorem cell_iso_plus (x : W.Reg A X) (x' : W.Reg A X') (y : W.Reg B Y) (y' : W.Reg B Y')
-    (a : X ≤ X') (b : Y ≤ Y') :
-    ∃ g, (g :ₒ W.cell (A ⊞ B) ((W.η.ob A).box (W.η.ob B) X Y)
-      ((W.η.ob A).box (W.η.ob B) X' Y') ⟶ W.cell A X X' ⊞ W.cell B Y Y') ∧ g.Iso := by
-  have p := x.slice x' a
-  have q := y.slice y' b
-  have h := (p.plus q).cell_iso
-  rw [p.eta_plus q,p.eta.hi_plus q.eta,p.eta.lo_plus q.eta,
-    x.eta_lo_slice x' a,x.eta_hi_slice x' a,y.eta_lo_slice y' b,y.eta_hi_slice y' b] at h
-  exact h
-
 variable (x : W.Reg A X) (x' : W.Reg A X') (y : W.Reg B Y) (y' : W.Reg B Y')
   (a : X ≤ X') (b : Y ≤ Y')
 include x x' y y' a b

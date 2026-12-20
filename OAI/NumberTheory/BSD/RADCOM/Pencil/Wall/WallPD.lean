@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
@@ -61,12 +62,6 @@ lemma dpDom_subset_wallDom : dpDom s ⊆ wallDom s :=
 
 lemma wallDom_subset_pdDom : wallDom s ⊆ pdDom s :=
   fun _ h => (mem_wallDom.mp h).toPD
-
-lemma wall_nonempty (s : Finset ℕ) : (wallDom s).Nonempty :=
-  (dp_nonempty s).mono dpDom_subset_wallDom
-
-lemma wall_cofinal (s : Finset ℕ) : Cofinal s (wallDom s) :=
-  (dp_cofinal s).mono dpDom_subset_wallDom
 
 lemma wall_grid (s : Finset ℕ) : Grid s (wallDom s) where
   width h := (mem_wallDom.mp h).width

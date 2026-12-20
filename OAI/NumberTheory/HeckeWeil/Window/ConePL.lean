@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Window.Folding
@@ -160,11 +161,6 @@ lemma lose (hf : ConePL (energy f)) {k} (hk : 0 ≤ k) : ConePL (energy (lose k 
 
 lemma heat (hf : ConePL f) (h0 : f 0 = 0) : ConePL (energy (heat f)) :=
   hf.congr (fun _ hz => energy_heat h0 hz)
-
-lemma continuous_temp (hf : ConePL (energy f)) : ContinuousOn f region := by
-  rw [← heat_energy f]
-  exact (Real.continuous_exp.comp continuous_fst).continuousOn.mul
-    (hf.continuousOn.comp continuous_radialPt.continuousOn (fun _ => radialPt_mem))
 
 end ConePL
 end OAI.NumberTheory.HeckeWeil.Win.Phys

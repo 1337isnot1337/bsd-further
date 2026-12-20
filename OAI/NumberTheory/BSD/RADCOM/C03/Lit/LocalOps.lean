@@ -134,29 +134,9 @@ lemma local_snd (hx : X.Good ⊤) (hy : Y.Good ⊤) (hd : X.grade = Y.grade) :
     (snd X Y).Local S 0 :=
   Domains.snd (adm := fun A => A.Local S 0) hx hy hd
 
-lemma local_inl (hx : X.Good ⊤) (hy : Y.Good ⊤) (hd : X.grade = Y.grade) :
-    (inl X Y).Local S 0 :=
-  Domains.inl (adm := fun A => A.Local S 0) hx hy hd
-
-lemma local_inr (hx : X.Good ⊤) (hy : Y.Good ⊤) (hd : X.grade = Y.grade) :
-    (inr X Y).Local S 0 :=
-  Domains.inr (adm := fun A => A.Local S 0) hx hy hd
-
 lemma local_swap (hx : X.Good ⊤) (hy : Y.Good ⊤) :
     (swap X Y).Local S 0 :=
   Domains.swap (adm := fun A => A.Local S 0) hx hy
-
-lemma local_assoc (hx : X.Good ⊤) (hy : Y.Good ⊤) (hz : Z.Good ⊤) :
-    (assoc X Y Z).Local S 0 :=
-  Domains.assoc (adm := fun A => A.Local S 0) hx hy hz
-
-lemma local_lunit (hx : X.Good ⊤) :
-    (lunit X).Local S 0 :=
-  Domains.lunit (adm := fun A => A.Local S 0) hx
-
-lemma local_runit (hx : X.Good ⊤) :
-    (runit X).Local S 0 :=
-  Domains.runit (adm := fun A => A.Local S 0) hx
 
 end Mat
 end OAI.NumberTheory.BSD.RADCOM.Mold

@@ -49,9 +49,6 @@ theorem near_n_ob (x : W.N.Ob) : ∀ᶠ F in W.near, F.n.ob x = x :=
 theorem near_n_arr (x : W.N.Arr) : ∀ᶠ F in W.near, F.n.arr x = x :=
   (W.near_c_arr x.widen).mono fun _ h ↦ Arr.widen_injective h
 
-theorem near_n_cut (x : W.N.Cut) : ∀ᶠ F in W.near, F.n.cut x = x :=
-  (W.near_c_cut x.widen).mono fun _ h ↦ Cut.widen_injective h
-
 end
 
 variable [Z.Core] [W.Core] [V.Core] [D.Core] [D.Dense] [D.Trimmed]

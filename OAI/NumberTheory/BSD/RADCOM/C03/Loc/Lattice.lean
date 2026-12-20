@@ -260,12 +260,6 @@ theorem modif_modifCut (p : 0 ≤ h)
   rw [v.modif_eq_bandForm p hi.right, v.modifCut_eq_bandCut p hi.right]
   exact lo.bandForm_bandCut hi
 
-theorem charge_modifCut (p : 0 ≤ h)
-    (lo : W.Below (v.shift (-h) A) B) (hi : W.Below B A) :
-    W.charge (v.modifCut h A B) = W.d B - W.d (v.shift (-h) A) := by
-  rw [v.modifCut_eq_bandCut p hi.right]
-  exact lo.charge_bandCut hi
-
 /-! ## Modification and arrows -/
 
 theorem integral_into_modif {g} (p : 0 ≤ h) (i : W.Integral A B g) (V) :
@@ -328,18 +322,6 @@ theorem modifCut_plus (h) (c : W.Below C A) (d : W.Below D B) :
   unfold modifCut
   rwₒ [c.incl_plus d, im_plus, reduce_plus, map_plus_box, tgt_reduce, tgt_reduce]
 
-theorem modif_box (p : 0 ≤ h) (a : W.Bundle A) (b : W.Bundle B)
-    (u : U ≤ (v.red h A).full) (w : V ≤ (v.red h B).full) :
-    v.modif h (A ⊞ B) ((v.red h A).box (v.red h B) U V) =
-      v.modif h A U ⊞ v.modif h B V := by
-  have lo : W.Below (v.shift (-h) (A ⊞ B)) (v.modif h A U ⊞ v.modif h B V) := by
-    rw [shift_plus]
-    exact (v.below_modif p a U).plus (v.below_modif p b V)
-  have i := v.modif_below p a U
-  have j := v.modif_below p b V
-  have eq := v.modif_modifCut p lo (i.plus j)
-  rwa [v.modifCut_plus h i j, v.modifCut_modif p a u, v.modifCut_modif p b w] at eq
-
 theorem modif_down {k} (p : 0 ≤ h) (le : h ≤ k) (A U) :
     v.modif k A ((v.down k h A).comap U) = v.modif h A U := by
   unfold modif
@@ -373,15 +355,6 @@ theorem latticeOf_shift (w : W.Place) (t) (A U) :
 theorem shift_latticeOf (t) (A U) :
     v.shift t (v.latticeOf l u A U) = v.latticeOf (l+t) (u+t) A (v.shiftCut t U) := by
   rw [latticeOf_eq_modif, ← modif_shift, latticeOf_eq_modif,
-      ← shift_add, add_comm t u, add_sub_add_right_eq_sub]
-
-theorem latticeCut_shift (w : W.Place) (t) (A B) :
-    v.latticeCut l u (w.shift t A) (w.shift t B) = w.shiftCut t (v.latticeCut l u A B) := by
-  rw [latticeCut_eq_modifCut, shift_comm, modifCut_shift, latticeCut_eq_modifCut]
-
-theorem shiftCut_latticeCut (t) (A B) :
-    v.shiftCut t (v.latticeCut l u A B) = v.latticeCut (l+t) (u+t) A (v.shift t B) := by
-  rw [latticeCut_eq_modifCut, ← modifCut_shift, latticeCut_eq_modifCut,
       ← shift_add, add_comm t u, add_sub_add_right_eq_sub]
 
 end

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxPartition
@@ -86,26 +87,6 @@ theorem lowDepth_le_highDepth (hs : 0 ≤ s) :
     B.lowDepth p s ≤ B.highDepth p s :=
   (B.lowDepth_le p hs).trans <|
     (mul_le_mul_of_nonneg_left B.nuLo_lt_nuHi.le hs).trans (B.le_highDepth p)
-
-theorem lowDepth_mono {t : ℝ} (ha : A ≤ B) (hs : s ≤ t) :
-    B.lowDepth p s ≤ A.lowDepth p t := by
-  have := logPrime_pos p
-  unfold lowDepth
-  gcongr
-
-theorem highDepth_mono {t : ℝ} (ha : A ≤ B) (ht : 0 ≤ t) (hs : s ≤ t) :
-    A.highDepth p s ≤ B.highDepth p t := by
-  have := logPrime_pos p
-  unfold highDepth
-  gcongr
-
-theorem lowDepth_translate (s t : ℝ) :
-    (B.translate t).lowDepth p s = B.lowDepth p s * Real.exp t := by
-  simp [lowDepth, Band.nuLo_translate, mul_assoc]
-
-theorem highDepth_translate (s t : ℝ) :
-    (B.translate t).highDepth p s = B.highDepth p s * Real.exp t := by
-  simp [highDepth, Band.nuHi_translate, mul_assoc]
 
 variable {p B} {d : ℝ} {C : Box}
 

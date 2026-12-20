@@ -26,17 +26,6 @@ section
 
 variable {d e : Deg L ℝ}
 
-lemma EFin.s_add_gap (h : d.EFin) (k : e.EFin) :
-    (d+e).s + dist d.opt (d+e).opt ^ 2 / 2 ≤ d.s + e.sigma * (d+e).sigma := by
-  have hc := (h.add k).compare_opt h (fun _ hx => (finReg_add.mp hx).1)
-    (g := fun x => -(e.sigma * size x)) (by fun_prop)
-    (fun x hx => by
-      obtain ⟨hd,he⟩ := finReg_add.mp hx
-      rw [fd_add (h.adm hd) (k.adm he), add_assoc]
-      simpa [←sub_eq_add_neg] using k.fd_le (k.adm he))
-  rw [(h.add k).size_opt] at hc
-  linarith only [hc]
-
 lemma EBase.tendsto_energy_charges (h : d.EBase)
     {f : ι → F L} {a : ι → ℝ} {g : J → ι → F L} {b : J → ι → ℝ}
     (ha : ∀ i, 0 ≤ a i) (hb : ∀ᶠ j in l, ∀ i, 0 ≤ b j i)

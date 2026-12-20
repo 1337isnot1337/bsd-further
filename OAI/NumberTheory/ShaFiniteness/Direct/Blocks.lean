@@ -157,11 +157,6 @@ lemma split_iff_len (A : L) : b.Split A ↔ len A = ∑ i, len (b.block i ⊓ A)
   refine ⟨Split.len_eq, fun h => ?_⟩
   exact eq_of_len_eq (b.glue_le fun _ => inf_le_right) ((b.len_glue _).trans h.symm)
 
-lemma isClosed_split : IsClosed {A | b.Split A} := by
-  simp_rw [split_iff_len]
-  apply isClosed_eq continuous_len
-  fun_prop
-
 /-- Union of blocks. -/
 def mask (s : Set ι) : L := ⨆ i ∈ s, b.block i
 
@@ -245,19 +240,6 @@ lemma mask_coarsen (p : ι → κ) (s : Set κ) :
   mass := by
     rw [Fintype.sum_prod_type, Finset.sum_comm, ← c.mass]
     exact Finset.sum_congr rfl fun j _ => (h j).len_eq.symm
-
-lemma split_comm (c : Blocks L κ) (h : ∀ j, b.Split (c.block j)) (i : ι) :
-    c.Split (b.block i) := by
-  rw [Split, glue]
-  simpa [c.cover, inf_comm] using (Split.block_inf_iSup h i).symm
-
-lemma split_joint {c : Blocks L κ} {A : L} (h : ∀ j, b.Split (c.block j))
-    (hb : b.Split A) (hc : c.Split A) : (b.joint c h).Split A := by
-  refine le_antisymm ((b.joint c h).glue_le fun _ => inf_le_right) ?_
-  refine hc.ge.trans (c.glue_le fun j => ?_)
-  refine ((h j).inf hb).ge.trans (b.glue_le fun i => ?_)
-  unfold glue
-  exact le_iSup_of_le (i,j) (inf_assoc ..).ge
 
 section Grade
 variable [LinearOrder ι]

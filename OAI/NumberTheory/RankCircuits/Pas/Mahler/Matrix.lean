@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Core
 public import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
@@ -119,10 +120,6 @@ lemma IsMahler.interp_vec (hf : IsMahler m f) (z : ι → ℤ) :
     icast R (interpM m z) *ᵥ (fun j => f j) = fun i => f (z i) := by
   funext i
   exact hf.interp_mul _
-
-lemma IsMahler.shift_vec (hf : IsMahler m f) (t : ℤ) :
-    icast R (shiftM m t) *ᵥ (fun j => f j) = fun i : Fin m => f (i+t) :=
-  hf.interp_vec (fun i : Fin m => i+t)
 
 lemma IsMahler.interp_int {f : ℤ → ℤ} (hf : IsMahler m f) (x : ℤ) :
     ∑ j : Fin m, cardPoly j x * f j = f x := by

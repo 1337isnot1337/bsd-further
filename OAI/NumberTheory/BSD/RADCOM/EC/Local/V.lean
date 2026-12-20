@@ -99,11 +99,6 @@ variable (v : AV L (some p)) (f : K →+* L)
   (f.comp ((v.comp f).V.subtype)).codRestrict v.V fun x =>
     v.mem_V.mpr ((v.comp f).V_le x)
 
-theorem coe_Vmap (x) : (v.Vmap f x : L) = f x := rfl
-
-theorem Vmap_injective : Function.Injective (v.Vmap f) :=
-  fun _ _ h => Subtype.ext (f.injective (congrArg Subtype.val h))
-
 instance : IsLocalHom (v.Vmap f) where
   map_nonunit x h :=
     ((v.comp f).V_unit x).mpr ((v.V_unit _).mp h)

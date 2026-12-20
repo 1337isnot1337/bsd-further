@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 public import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
@@ -125,23 +126,6 @@ theorem det_mono [Finite ι] (ha : 0 ≤ A) (h : A ≤ B) : A.det ≤ B.det := b
   rw [← detP_of_nonneg ha, ← detP_of_nonneg (ha.trans h)]
   exact detP_mono h
 
-theorem PosDef.detP_lt [Finite ι] (ha : A.PosDef) (h : A < B) :
-    A.detP < B.detP := by
-  obtain ⟨s, x, e⟩ := exists_sum_cov (sub_nonneg.mpr h.le)
-  obtain ⟨i, hi, hxi⟩ : ∃ i ∈ s, x i ≠ 0 := by
-    by_contra! hx
-    exact h.ne (sub_eq_zero.mp (e.symm.trans (Finset.sum_eq_zero
-      (fun i hi => by simp [hx i hi])))).symm
-  have he : A + (x i).cov ≤ B := by
-    rw [add_comm, ← le_sub_iff_add_le, ← e]
-    exact Finset.single_le_sum (fun j _ => (x j).cov_nonneg) hi
-  refine lt_of_lt_of_le ?_ (detP_mono he)
-  rw [detP_add_cov ha]
-  exact lt_mul_of_one_lt_right (detP_pos.mpr ha) (lt_add_of_pos_right _ (ha.inv hxi))
-
-theorem detP_le_norm [Finite ι] (A : HMat ι) : A.detP ≤ ‖A‖ ^ Nat.card ι := by
-  simpa [detP_smul (norm_nonneg A)] using detP_mono (le_norm_smul_one A)
-
 theorem det_le_prod_diagonal [Fintype ι] (ha : 0 ≤ A) :
     A.det ≤ ∏ i, A.diagonal i := by
   let : LinearOrder ι := IsWellOrder.linearOrder WellOrderingRel
@@ -180,10 +164,6 @@ theorem vol_hcat_le [Finite κ] [Finite γ] (X : QMat ι κ) (Y : QMat ι γ) :
 theorem vol_le_prod [Fintype κ] (X : QMat ι κ) :
     X.vol ≤ ∏ i : κ, ‖X * unitCol i‖ ^ 2 := by
   simpa only [vol, ← HMat.quad_unitCol, sq_quad] using HMat.det_le_prod_diagonal X.sq_nonneg
-
-theorem gdet_le_prod [Fintype ι] (X : QMat ι ι) : X.gdet ≤ ∏ i : ι, ‖X * unitCol i‖ := by
-  rw [← sq_le_sq₀ (gdet_nonneg _) (by positivity), ← vol_eq, ← Finset.prod_pow]
-  exact vol_le_prod X
 
 end QMat
 end OAI.NumberTheory.BSD.RADCOM

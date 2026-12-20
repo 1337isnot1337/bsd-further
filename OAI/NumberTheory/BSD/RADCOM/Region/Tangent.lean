@@ -152,12 +152,6 @@ theorem IsCost.tproj_pinv (h : I.IsCost C) : (I.tproj C).pinv = I.tproj C :=
 theorem IsCost.tproj_rowProj (h : I.IsCost C) : (I.tproj C).rowProj = I.tproj C := by
   rw [QMat.rowProj, h.tproj_pinv, h.tproj_idem]
 
-theorem tproj_zero (I : HMat ι) : I.tproj 0 = I.mat.rowProj := by
-  rw [tproj, mat_zero, QMat.rowProj_zero, sub_zero]
-
-theorem tproj_self (I : HMat ι) : I.tproj I = 0 :=
-  sub_self _
-
 /-! ## Compression -/
 
 theorem tcompress_rowLE_tproj (I C W : HMat ι) :
@@ -266,14 +260,6 @@ theorem IsCost.tinv_tinv (h : I.IsCost C) (W : HMat ι) :
     I.tinv C (I.tinv C W) = I.tcompress C W :=
   ext (by rw [mat_tinv, h.tcompress_tinv, mat_tinv, QMat.pinv_pinv])
 
-theorem IsCost.tinv_tcompress (h : I.IsCost C) (W : HMat ι) :
-    I.tinv C (I.tcompress C W) = I.tinv C W :=
-  ext (by rw [mat_tinv, h.tcompress_idem, mat_tinv])
-
-theorem IsCost.tinv_congr (h : I.IsCost C) (he : C.TEq W Z) :
-    I.tinv C W = I.tinv C Z :=
-  ext (by rw [mat_tinv, mat_tinv, h.tcompress_congr he])
-
 theorem tinv_smul (I C W : HMat ι) (s : ℝ) :
     I.tinv C (s • W) = s⁻¹ • I.tinv C W := by
   apply ext
@@ -295,11 +281,6 @@ theorem tcompress_change (hi : I.mat.rowSpace = J.mat.rowSpace)
     (hc : C.mat.rowSpace = D.mat.rowSpace) (W : HMat ι) :
     I.tcompress C W = J.tcompress D W := by
   rw [tcompress, tcompress, tproj_change hi hc]
-
-theorem tinv_change (hi : I.mat.rowSpace = J.mat.rowSpace)
-    (hc : C.mat.rowSpace = D.mat.rowSpace) (W : HMat ι) :
-    I.tinv C W = J.tinv D W :=
-  ext (by rw [mat_tinv, mat_tinv, tcompress_change hi hc])
 
 /-! ## Coefficient control -/
 

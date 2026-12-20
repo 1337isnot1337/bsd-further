@@ -40,13 +40,6 @@ lemma score_map (h : W.Isom A B f) (p : Pens ι W.G.Cut) (t : ℝ)
   rw [h.deg_map hx, h.loss_map p hx.le, h.iso.mono.len_map (by rw [h.on.src]; exact hx.le)]
   rfl
 
-lemma pObj_map (h : W.Isom A B f) (p : Pens ι W.G.Cut) (t : ℝ)
-    (hx : W.Reg A X) :
-    (W.D B).pObj (p.map f.map) t (f.map X) = (W.D A).pObj p t X := by
-  change W.deg B (f.map X) + t * len (f.map X) - (p.map f.map).loss (f.map X) = _
-  rw [h.deg_map hx, h.loss_map p hx.le, h.iso.mono.len_map (by rw [h.on.src]; exact hx.le)]
-  rfl
-
 lemma P_map (h : W.Isom A B f) (p : Pens ι W.G.Cut) (t : ℝ) :
     (W.D B).P (p.map f.map) t = (W.D A).P p t := by
   unfold Deg.P Deg.H

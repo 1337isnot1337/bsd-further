@@ -24,18 +24,6 @@ variable {C : Sheet} {W : C.Ob} {ι κ ρ τ : Type*}
 namespace Stack
 variable [C.Linear K] (s : C.Stack ι) (t : C.Stack κ) (a : K)
 
-theorem opMat_smul (M : Matrix κ ι W.End) :
-    s.opMat t (a • M) = a • s.opMat t M :=
-  s.mat_smul t a _
-
-theorem opRow_smul (p : ι → W.End) :
-    s.opRow (a • p) = a • s.opRow p :=
-  s.desc_smul W a _
-
-theorem opCol_smul (p : ι → W.End) :
-    s.opCol (a • p) = a • s.opCol p :=
-  s.lift_smul W a _
-
 end Stack
 
 namespace Ob
@@ -74,16 +62,6 @@ theorem opMat_submatrix :
   rfl
 
 end
-
-theorem sel_eq_opMat [DecidableEq ι] :
-    W.sel f = W.opMat ((1 : Matrix ι ι W.End).submatrix f _root_.id) := by
-  rw [← sel_opMat, opMat_one, comp_id]
-  rfl
-
-theorem scatter_eq_opMat [DecidableEq ι] :
-    W.scatter f = W.opMat ((1 : Matrix ι ι W.End).submatrix _root_.id f) := by
-  rw [← opMat_scatter, opMat_one, id_comp]
-  rfl
 
 variable [C.Linear K] (M : Matrix ι κ K)
 

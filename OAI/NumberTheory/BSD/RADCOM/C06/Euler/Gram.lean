@@ -136,18 +136,6 @@ lemma gram_pull [GramTheory] (hq : Q.Allowed) (hre : Q.EntriesIn qReal)
   rw [← footprint_singleton]
   exact h.ext_pull hf hq hr hc hne (Fresh.singleton.mpr he) (by simpa)
 
-lemma ext_slice (hs : s ⊆ F.supp) (hne : (F.slice s b).dom.Nonempty)
-    (ha : Fresh F.supp S) (hw : W.On (s ∪ footprint S)) :
-    (F.slice s b).extSys Y ν S W = F.extSys Y ν S (W+b) := by
-  have j := h.prod_joint hf.fine ha
-  have y := h.fine ha.batch
-  have k := j.vary_slice (j.disjoint.mono_left hs) y.toWidths b
-  have n := k.nonempty hne y.nonempty
-  have ss : s ∪ (Y S).supp ⊆ (F.prod (Y S)).supp := Finset.union_subset_union_left hs
-  have p := h.prod_sound hf ha
-  rw [h.ext_joint (hf.slice hs hne) (ha.mono hs) k (p.slice ss n)]
-  exact p.ep_slice h.additiveOn ss n (by rwa [h.supp ha.batch])
-
 lemma gram_slice [GramTheory] (hs : s ⊆ F.supp) (hne : (F.slice s b).dom.Nonempty)
     (hw : W.On s) :
     (F.slice s b).gram Y ν W = (F.gram Y ν (W + b)).onSet s := by

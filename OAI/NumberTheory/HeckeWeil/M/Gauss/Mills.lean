@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
@@ -131,10 +132,6 @@ lemma excess_upper (ht : 0 < t) : excess t 1 ≤ dens t / t ^ 2 := by
   have e : t * excess t 1 ≤ tail t := by linarith [excess_rec1 t, excess_nonneg t 2]
   rw [sq, ← div_div, le_div_iff₀ ht, mul_comm]
   exact e.trans (tail_upper ht)
-
-lemma excess2_upper (ht : 0 < t) : excess t 2 ≤ 2 * dens t / t ^ 3 := by
-  rw [pow_succ, ← div_div, le_div_iff₀ ht, mul_div_assoc]
-  linarith [excess_rec2 t, excess_nonneg t 3, excess_upper ht]
 
 lemma prob_Icc {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
     (gaussianReal 0 1).real (Icc a b) ≤ (b - a) * dens a := by

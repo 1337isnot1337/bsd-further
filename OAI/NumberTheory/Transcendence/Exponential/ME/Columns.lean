@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
@@ -54,13 +55,6 @@ lemma fiber_degree_add (i : Fin d) :
     fiberDegree i + frequency i = total d := by
   unfold frequency total fiberDegree
   omega
-
-lemma frequency_injective : Function.Injective (frequency (d := d)) := by
-  intro i j h
-  have hi := fiber_degree_add i
-  have hj := fiber_degree_add j
-  unfold fiberDegree at hi hj
-  exact Fin.ext (by omega)
 
 namespace Col
 

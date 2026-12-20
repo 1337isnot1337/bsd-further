@@ -42,9 +42,6 @@ theorem eq_of_le_of_tr_ge (h : A ≤ B) (ht : B.tr ≤ A.tr) : A = B :=
   (sub_eq_zero.mp ((tr_eq_zero (sub_nonneg.mpr h)).mp (by
     rw [tr_sub, le_antisymm ht (tr_mono h), sub_self]))).symm
 
-theorem tr_strictMono : StrictMono (tr : HMat ι → ℝ) :=
-  fun _ _ h => lt_of_not_ge fun ht => h.ne (eq_of_le_of_tr_ge h.le ht)
-
 theorem inner_nonneg (ha : 0 ≤ A) (hb : 0 ≤ B) : 0 ≤ ⟪A, B⟫ := by
   obtain ⟨X, rfl⟩ := exists_sq hb
   rw [← tr_push]
@@ -67,13 +64,6 @@ theorem norm_mono (ha : 0 ≤ A) (h : A ≤ B) : ‖A‖ ≤ ‖B‖ := by
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)]
   simp only [← real_inner_self_eq_norm_sq]
   exact (inner_mono_right ha h).trans (inner_mono_left (ha.trans h) h)
-
-theorem norm_le_of_between (hl : -B ≤ A) (hu : A ≤ B) : ‖A‖ ≤ ‖B‖ := by
-  rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)]
-  have h := inner_nonneg (sub_nonneg.mpr hu) (sub_nonneg.mpr hl)
-  rw [sub_neg_eq_add, inner_sub_left, inner_add_right, inner_add_right,
-    real_inner_comm B A, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq] at h
-  linarith
 
 theorem pull_eq_zero (ha : 0 ≤ A) (X : QMat ι κ) :
     A.pull X = 0 ↔ A.mat * X = 0 := by

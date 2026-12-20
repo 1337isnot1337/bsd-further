@@ -89,11 +89,6 @@ lemma charges_test (m : ι → Form v) :
     (d.charges f m).test X = d.side f (X, fun i => X.dot (m i)) :=
   charges_map ..
 
-lemma charge_test (x : F L) (M : Form v) :
-    (d.charge x M).test X = (d.test X).charge x (X.dot M) := by
-  rw [charge_eq_charges, charge_eq_charges, charges_test]
-  rfl
-
 @[simp] lemma finReg_test (x : F L) : (d.test X).FinReg x ↔ d.FinReg x := .rfl
 
 @[simp] lemma finReg_side (x : F L) : (d.side f a).FinReg x ↔ d.FinReg x := .rfl
@@ -156,20 +151,6 @@ lemma test (hX : 0 ≤ X) : (d.test X).EBase := ⟨h.toLaw.test hX, h.top⟩
 
 lemma side (f : ι → F L) (ha : 0 ≤ a) : (d.side f a).EBase :=
   (h.test ha.1).charges _ ha.2
-
-lemma le_fd_cadd_form (hx : d.FinReg x) (hy : d.FinReg y) :
-    d.fd x + d.fd y ≤ d.fd (cadd x y) := by
-  refine Form.le_iff_probe.mpr fun p => ?_
-  rw [map_add, ← (h.adm hx).fd_test, ← (h.adm hy).fd_test,
-    ← (h.adm (h.finReg_cadd hx hy)).fd_test]
-  exact (h.test p.sq_nonneg).le_fd_cadd hx hy
-
-lemma le_fd_chord_form (hx : d.FinReg x) (hy : d.FinReg y) (t : I) :
-    (1-(t:ℝ)) • d.fd x + (t:ℝ) • d.fd y ≤ d.fd (chord x y t) := by
-  refine Form.le_iff_probe.mpr fun p => ?_
-  rw [map_add, map_smul, map_smul, ← (h.adm hx).fd_test, ← (h.adm hy).fd_test,
-    ← (h.adm (h.finReg_chord hx hy _)).fd_test]
-  exact (h.test p.sq_nonneg).le_fd_chord hx hy t
 
 lemma energy_side_convex (f : ι → F L) (a b : Side v ι)
     {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hst : s + t = 1) :

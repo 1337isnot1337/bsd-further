@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.SheetFlag
@@ -46,14 +47,6 @@ theorem atCut_clip (x : U.Flag) (a b t : ℝ) :
 theorem atCut_dil {a : ℝ} (ha : 0 < a) (x : U.Flag) (t : ℝ) :
     (dil a x).atCut t = x.atCut (t / a) :=
   congrArg Subtype.val (cut_dil ha ..)
-
-theorem atCut_inf (x y : U.Flag) (t : ℝ) :
-    (x ⊓ y).atCut t = x.atCut t ⊓ y.atCut t :=
-  congrArg Subtype.val (cut_inf x y t)
-
-theorem atCut_sup (x y : U.Flag) (t : ℝ) :
-    (x ⊔ y).atCut t = x.atCut t ⊔ y.atCut t :=
-  congrArg Subtype.val (cut_sup x y t)
 
 theorem Cut.ofCuts_eq {g : ℝ → C.Cut} {x : U.Flag} (h : ∀ t, g t = x.atCut t) :
     U.ofCuts g = x := by

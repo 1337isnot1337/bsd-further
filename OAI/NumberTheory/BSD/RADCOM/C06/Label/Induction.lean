@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Basic
 
@@ -250,10 +251,6 @@ lemma commute_pi {z : R}
     (isClosed_eq (continuous_const.mul continuous_id) (continuous_id.mul continuous_const))
     (.zero_right _) (fun _ ih ↦ (Commute.one_right z).sub_right ih)
     (fun _ _ ih jh ↦ ih.mul_right jh) h s
-
-lemma commutes_pi {L : Label R α}
-    (h : ∀ i, L.Commutes (J.coord i)) : L.Commutes J :=
-  fun s ↦ commute_pi (fun i ↦ h i s)
 
 lemma pi_eq {M : ∀ i, Label R (X i)}
     (h : ∀ i, J.coord i = M i) : pi M = J := by

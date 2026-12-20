@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift.Model
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
@@ -41,10 +42,6 @@ structure Weight (I : Type) [Fintype I] [DecidableEq I] where
 namespace Weight
 
 variable (w : Weight I) {U V : Bundle (mp I) ι}
-
-lemma D_conv (A : Embed U) (h : U = V) : w.D (A.conv h) = w.D A := by
-  subst V
-  rfl
 
 section Iter
 variable {n : ℕ} (r : Powers n) (d : I → I → ℤ) (hd : ∀ i, w.dir (d i))

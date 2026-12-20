@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Motion
@@ -143,12 +144,6 @@ lemma slots_all (f : Fabric D B (Y × Vec k)) b :
     slots (pattern u f) b = univ := by
   change ({ _i : Vec k | true = true } : Finset _) = _
   simp
-
-lemma here_mean (f : Fabric D B (Y × Vec k)) b :
-    (win u f b).μ here = f.mean b := rfl
-
-lemma next_mean (f : Fabric D B (Y × Vec k)) b d :
-    (win u f b).μ (nextD d) = f.mean (f.graph.dart b (d, false)).1 := rfl
 
 lemma charge (f : Fabric D B (Y × Vec k)) b e :
     routed (((pattern u f).plan false).routes b) e +

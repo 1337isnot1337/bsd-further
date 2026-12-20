@@ -212,11 +212,6 @@ theorem Within.round {a b} (hx : X.Within a b) (ha : a ∈ s) (hb : b ∈ s) :
     ⟨by simpa [(on_const ha).round] using round_mono p l,
      by simpa [(on_const hb).round] using round_mono p r⟩
 
-theorem round_inf (X X' : V.Flag) :
-    (X ⊓ X').round p = X.round p ⊓ X'.round p :=
-  (round_on ..).ext ((X.round_on p).inf (X'.round_on p)) fun i => by simp
-
-
 theorem round_sup (X X' : V.Flag) :
     (X ⊔ X').round p = X.round p ⊔ X'.round p :=
   (round_on ..).ext ((X.round_on p).sup (X'.round_on p)) fun i => by simp

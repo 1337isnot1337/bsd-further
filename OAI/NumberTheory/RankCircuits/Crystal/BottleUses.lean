@@ -128,10 +128,6 @@ lemma Tinge.drift {y d f} (h : r.Tinge d y f) (c : G) :
     r.Tinge d (y+c.val) (fun t => f t * J.bow t c) := by
   simpa [Tinge,Function.comp_def,Job.incl_bow] using Wrap.mul h (Wrap.wrap_chi r c)
 
-lemma tinge_one (r : Rain J) : r.Tinge 0 0 (fun _ => 1) := by
-  unfold Tinge; simp only [Function.comp_def,map_one]
-  exact Wrap.const r.p.t1
-
 lemma Tinge.tight {d y f} (h : r.Tinge d y f) (t) : ‖r.emb (f t)‖ = 1 :=
   (r.tight_iff _).mp (Wrap.unit h t)
 

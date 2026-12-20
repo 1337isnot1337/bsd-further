@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Weave.Tail
@@ -144,16 +145,6 @@ theorem trail_tail (hx : X.Fits g) (hy : Y.Fits g) :
 theorem trails_d (hx : X.Fits g) (hy : Y.Fits g) :
     Trails g (X.d Y ^ 2) (fun t => X.owe Y t + Y.owe X t) := by
   obtain ⟨_,h,m⟩ := raw_box hx; obtain ⟨_,k,n⟩ := raw_box hy
-  exact d_sq h k m n
-
-theorem trail_ntail (hx : X.Fits g) (hy : Y.Fits g) :
-    Trail g (fun t => X.ntail Y t ^ 2) (X.nowe Y) := by
-  obtain ⟨_,h,m⟩ := unit_box hx; obtain ⟨_,k,n⟩ := unit_box hy
-  exact tail h k m n
-
-theorem trails_nd (hx : X.Fits g) (hy : Y.Fits g) :
-    Trails g (X.nd Y ^ 2) (fun t => X.nowe Y t + Y.nowe X t) := by
-  obtain ⟨_,h,m⟩ := unit_box hx; obtain ⟨_,k,n⟩ := unit_box hy
   exact d_sq h k m n
 
 end Trailing

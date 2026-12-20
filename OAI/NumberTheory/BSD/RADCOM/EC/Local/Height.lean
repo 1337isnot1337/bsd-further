@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Green
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Bill
@@ -100,10 +101,6 @@ theorem height_tors {P} (h : P ∈ E.tors) : E.height P = 0 :=
 
 theorem height_add_tors (P) {Q} (h : Q ∈ E.tors) : E.height (P+Q) = E.height P :=
   E.quadratic_height.add_tors _ h
-
-theorem height_cauchy (P Q) :
-    (E.height (P+Q) - E.height P - E.height Q)^2 ≤ 4 * E.height P * E.height Q :=
-  OAI.NumberTheory.ShaFiniteness.quadratic_cauchy E.quadratic_height E.height_nonneg P Q
 
 theorem height_sum_le {ι : Type*} (s : Finset ι) (f : ι → E.Point KB) :
     E.height (∑ i ∈ s, f i) ≤ s.card * ∑ i ∈ s, E.height (f i) := by

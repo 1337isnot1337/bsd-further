@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Ops
@@ -148,10 +149,6 @@ lemma add_prod (A A' : Amp X) (B : Amp Y) :
 lemma smul_prod (c : ℂ) (A : Amp X) (B : Amp Y) :
     (c • A).prod B = c • A.prod B :=
   map_smul (prodBilin.flip B) c A
-
-lemma neg_prod (A : Amp X) (B : Amp Y) :
-    (-A).prod B = -A.prod B :=
-  map_neg (prodBilin.flip B) A
 
 lemma sub_prod (A A' : Amp X) (B : Amp Y) :
     (A - A').prod B = A.prod B - A'.prod B :=

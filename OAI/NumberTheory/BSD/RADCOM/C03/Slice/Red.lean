@@ -71,10 +71,6 @@ theorem dom_pull (x : v.Dom s.obj X) :
     v.Dom s.host ((W.η.slice s).pull X) :=
   (x.comap hs.mid hs.valid.p).map hs.host hs.valid.i
 
-theorem dom_push (x : v.Dom s.host X) :
-    v.Dom s.obj ((W.η.slice s).push X) :=
-  (x.comap hs.mid hs.valid.i).map hs.obj hs.valid.p
-
 variable {h : ℝ} (hh : 0 ≤ h)
 include hh
 

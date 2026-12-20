@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.Matrix.Composition
 public import OAI.NumberTheory.RankCircuits.Square.RowHt
@@ -46,10 +47,6 @@ lemma bundle_comp [DecidableEq S] :
 lemma bundle_zero : bundle (fun _ : S => (0 : Matrix L L R)) = 0 := by
   classical
   ext; simp [bundle_apply]
-
-lemma strand_zero (L : Type*) : strand L (0 : Matrix S S R) = 0 := by
-  classical
-  ext; simp [strand_apply]
 
 lemma bundle_diag [DecidableEq S] [DecidableEq L] (f : S → L → R) :
     bundle (fun s => diagonal (f s)) = diagonal (fun i => f i.1 i.2) := by

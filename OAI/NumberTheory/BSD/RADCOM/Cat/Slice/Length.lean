@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
@@ -75,10 +76,6 @@ theorem gap_push (hu : U ≤ s.hi) (V : C.Cut) :
 end Valid
 variable [C.Length]
 
-
-theorem gap_pull_le (s : C.Slice) (U V : C.Cut) :
-    gap (s.pull U) (s.pull V) ≤ gap U V :=
-  (s.i.gap_map_le _ _).trans (s.p.gap_comap_le U V)
 
 theorem dist_pull_le (s : C.Slice) (U V : C.Cut) :
     dist (s.pull U) (s.pull V) ≤ dist U V :=

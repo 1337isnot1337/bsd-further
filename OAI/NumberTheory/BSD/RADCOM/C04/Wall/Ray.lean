@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Shift
 
@@ -138,17 +139,6 @@ theorem Grows.mono (g : W.Grows D ℓ p.v)
 theorem Regular.lex (r : W.Regular D ℓ)
     (dc : D.Closed) (l : W.Laws D) (cv : W.Cover D) : W.Lex D :=
   fun _ _ _ hA hp => cv.pullback dc r.isLocal l (r.shape hA hp.ray) hA hp
-
-theorem Regular.lex_iff_cover (r : W.Regular D ℓ)
-    (dc : D.Closed) (l : W.Laws D) : W.Lex D ↔ W.Cover D :=
-  ⟨r.cover dc l, r.lex dc l⟩
-
-theorem Regular.markLex_iff_cover (r : W.Regular D ℓ)
-    (dc : D.Closed) (l : W.Laws D) (cv : W.Cover D)
-    {T : Tower} {P : HMat ℕ → Prop} {m : MarkMap T C} [T.BasicLaws]
-    (pc : D.MarkClosed P) (ps : D.MarkSteps P) (ml : W.MarkLaws D P m) :
-    m.Lex D P ↔ W.MarkCover D P m :=
-  ⟨r.markCover dc pc ps ml, r.markLex dc l cv pc ps ml⟩
 
 end WallRep
 end OAI.NumberTheory.BSD.RADCOM

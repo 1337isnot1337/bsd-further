@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Stack.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Plus
@@ -222,14 +223,6 @@ theorem homOn_fst (D) :
 theorem homOn_snd (D) :
     (F.plus G).HomOn G (fun u => (F.obj u).snd (G.obj u)) D :=
   (stacked_plus F G).homOn_pr D true
-
-theorem homOn_inl (D) :
-    F.HomOn (F.plus G) (fun u => (F.obj u).inl (G.obj u)) D :=
-  (stacked_plus F G).homOn_inc D false
-
-theorem homOn_inr (D) :
-    G.HomOn (F.plus G) (fun u => (F.obj u).inr (G.obj u)) D :=
-  (stacked_plus F G).homOn_inc D true
 
 variable {F G} {F' G' H : Pen T C} {a b : HMat ℕ → C.Arr}
 

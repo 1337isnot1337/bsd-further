@@ -168,12 +168,6 @@ theorem pair_flag_flag {s' : c.ι → ℝ} (hs : Antitone s) (hs' : Antitone s')
   rw [pair_flag_gradeF hs', gradeF_flag hs]
   simp only [center, WProd.pair_central_central, total_layer, one_mul]
 
-theorem dist_flag_sq {s' : c.ι → ℝ} (hs : Antitone s) (hs' : Antitone s') :
-    dist (c.flag s) (c.flag s') ^ 2 = ∑ i, c.mass i * (s i - s' i) ^ 2 := by
-  rw [dist_sq_eq, size_flag_sq hs, size_flag_sq hs', pair_flag_flag hs hs',
-    Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun _ _ => by ring
-
 theorem Refine.flag {d : FChain L} (r : c.Refine d) (hs : Antitone s) :
     d.flag (s ∘ r.parent) = c.flag s := by
   refine flag_eq_of_grade (hs.comp_monotone r.mono) ?_
@@ -193,10 +187,6 @@ theorem cut_flag_mapOn {m b v} (hs : Antitone s) (t : ℝ) :
   split
   · rename_i h; exact m (c.edge_hi i) e (hi_le_cut_flag hs h)
   · rename_i h; exact m e (c.edge_lo i) (cut_flag_le_lo hs (not_le.mp h))
-
-theorem pushF_flag {r} (p : Push r f) (hs : Antitone s) :
-    pushF f (c.flag s) = (c.map f p.mono p.bot p.top).flag s :=
-  cut_ext fun t => (p.cut_pushF ..).trans (cut_flag_mapOn hs t).symm
 
 end
 
@@ -240,10 +230,6 @@ theorem integral_layer_flag {A : Type*} [NormedAddCommGroup A] [NormedSpace ℝ 
       simp [hi]
   rw [← funext e, integral_finsetSum _ (fun i _ => (h i).1)]
   exact Finset.sum_congr rfl fun i _ => (h i).2
-
-theorem spread_flag (hs : Antitone s) {f : L → ℝ} (hb : f ⊥ = 0) :
-    spread f (c.flag s) = ∑ i, s i * (f (c.hi i) - f (c.lo i)) :=
-  integral_layer_flag hs hb
 
 /-! ## Quantitative separation of endpoints -/
 
@@ -362,11 +348,5 @@ theorem flag_le_flag_iff {s' : c.ι → ℝ} (hc : c.Strict)
   refine ⟨fun h i => le_of_not_gt fun k => (hc i).not_ge ?_, flag_le_flag hs hs'⟩
   exact (hi_le_cut_flag hs le_rfl).trans
     ((le_iff_cut.mp h _).trans (cut_flag_le_lo hs' k))
-
-theorem inCap_flag_iff {a b : ℝ} (hc : c.Strict) (hs : Antitone s) :
-    InCap a b (c.flag s) ↔ ∀ i, a ≤ s i ∧ s i ≤ b := by
-  rw [InCap, ← c.flag_const a, ← c.flag_const b, flag_le_flag_iff hc antitone_const hs,
-      flag_le_flag_iff hc hs antitone_const, forall_and]
-  rfl
 
 end OAI.NumberTheory.BSD.RADCOM.FChain

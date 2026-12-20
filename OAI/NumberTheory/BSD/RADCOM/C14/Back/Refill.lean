@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
 
@@ -66,13 +67,6 @@ theorem im_eq_pre_bot (hs : 0 ≤ s) (l : s ≤ h) (a : W.Bundle A) :
 end Refill
 
 variable [BackAPI]
-
-theorem le_refill_iff (hT : 0 ≤ T) (hd : 0 ≤ d) (hv : V ≤ (v.bred d A).full) :
-    U ≤ v.refill T d A X V ↔ U ≤ v.bar (T+d) A X ∧ v.tailPart T (T+d) A U ≤ V := by
-  rw [refill, le_inf_iff]
-  exact and_congr_right fun l =>
-    (v.tailPart_le_iff hT (le_add_of_nonneg_right hd) (l.trans (v.bar_le ..))
-      (by simpa using hv)).symm
 
 omit [BackAPI] in
 theorem refill_mono (T d A X) : Monotone (v.refill T d A X) :=

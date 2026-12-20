@@ -142,14 +142,7 @@ theorem dim_roll : (U.roll t).dim = U.dim - (U ⊓ X.rollKer t).dim := by
   rw [← leak_bot, leak_roll]
   rfl
 
-theorem dim_back : (U.back t).dim = X.dim - (X.rollIm t).leak U := by
-  rw [rollIm,leak_roll,leak]; simp
-
 end Sub
-
-theorem dim_rollKer_add_rollIm (X : C.Obj) (t : G.R) :
-    (X.rollKer t).dim + (X.rollIm t).dim = X.dim := by
-  rw [rollIm,Sub.dim_roll]; simp
 
 end Obj
 

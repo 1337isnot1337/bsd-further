@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.TensorFlag
@@ -92,23 +93,6 @@ theorem tensorRight_sign (a : ι → ZMod 2) :
       s.total.tensorFlag Y (s.signFlag a x) y :=
   (((s.tensorRight Y).via_signFlag a).map_cadd ..).trans
     (congrArg₂ cadd (s.tensorRight_sign_lFlag Y x a) (s.tensorRight_sign_rFlag Y y a))
-
-theorem tensorRight_disp [C.PureRects] (a : ι → ZMod 2) :
-    (s.tensorRight Y).dispSign (s.total.tensorFlag Y x y) a ^ 2 =
-      Y.rk * s.dispSign x a ^ 2 := by
-  rw [dispSign_eq, tensorRight_sign, dispSign_eq]
-  refine (s.total.dist_tensorFlag_sq Y _ _ _ _).trans ?_
-  simp
-
-theorem tensorRight_width [C.PureRects] (r : ι → ℝ) :
-    (s.tensorRight Y).width (s.total.tensorFlag Y x y) r = Y.rk * s.width x r := by
-  rw [width, tensorRight_chargeFlag, tensorRight_chargeFlag, width,
-    ← Ob.tensorFlag_zero, ← Ob.tensorFlag_zero]
-  refine (congrArg₂ (fun p q => -p - q)
-    (s.total.pair_tensorFlag Y _ _ _ _) (s.total.pair_tensorFlag Y _ _ _ _)).trans ?_
-  rw [len_chargeFlag_neg]
-  simp
-  ring
 
 variable [LinearOrder ι]
 
@@ -207,23 +191,6 @@ theorem tensorLeft_sign (a : ι → ZMod 2) :
       Y.tensorFlag s.total y (s.signFlag a x) :=
   (((s.tensorLeft Y).via_signFlag a).map_cadd ..).trans
     (congrArg₂ cadd (s.tensorLeft_sign_lFlag Y y a) (s.tensorLeft_sign_rFlag Y x a))
-
-theorem tensorLeft_disp [C.PureRects] (a : ι → ZMod 2) :
-    (s.tensorLeft Y).dispSign (Y.tensorFlag s.total y x) a ^ 2 =
-      Y.rk * s.dispSign x a ^ 2 := by
-  rw [dispSign_eq, tensorLeft_sign, dispSign_eq]
-  refine (Y.dist_tensorFlag_sq s.total _ _ _ _).trans ?_
-  simp
-
-theorem tensorLeft_width [C.PureRects] (r : ι → ℝ) :
-    (s.tensorLeft Y).width (Y.tensorFlag s.total y x) r = Y.rk * s.width x r := by
-  rw [width, tensorLeft_chargeFlag, tensorLeft_chargeFlag, width,
-    ← Ob.zero_tensorFlag, ← Ob.zero_tensorFlag]
-  refine (congrArg₂ (fun p q => -p - q)
-    (Y.pair_tensorFlag s.total _ _ _ _) (Y.pair_tensorFlag s.total _ _ _ _)).trans ?_
-  rw [len_chargeFlag_neg]
-  simp
-  ring
 
 variable [LinearOrder ι]
 

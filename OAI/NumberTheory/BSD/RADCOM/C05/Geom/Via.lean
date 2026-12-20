@@ -107,10 +107,6 @@ theorem dist_map_sq_le (x y : U.Flag) : dist (F x) (F y) ^ 2 ≤ c * dist x y ^ 
   rw [h.function_eq]
   apply h.push.dist_pushF_sq_le
 
-theorem size_map_sq_le (x : U.Flag) : size (F x) ^ 2 ≤ c * size x ^ 2 := by
-  rw [h.function_eq]
-  apply h.push.size_pushF_sq_le
-
 theorem lipschitz_map : LipschitzWith (Real.sqrt c).toNNReal F := by
   rw [h.function_eq]
   apply h.push.lipschitz_pushF

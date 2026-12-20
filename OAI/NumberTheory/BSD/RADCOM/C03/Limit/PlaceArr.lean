@@ -89,18 +89,6 @@ theorem arr_up [L.BundleLaws] (hh : 0 ≤ h) (e : h ≤ k) (a : L.BLink) :
     (.of_forall fun i => ⟨(v i).up_on .., (v i).up_reduce ..⟩)
     (w.up_on ..) (w.up_reduce ..)
 
-theorem arr_winDown [L.ArrowLaws] (e : l ≤ m) (j : m ≤ u) (a : L.BLink) :
-    (p.win (e.trans j) a).Arr (p.win j a)
-      (fun i => (v i).winDown l m u (a.src i)) (w.winDown l m u a.tgt) :=
-  (p.arr_down (sub_nonneg.mpr j) (sub_le_sub_left e u) a).shift p u
-
-theorem arr_winUp [L.ArrowLaws] [L.BundleLaws] (e : l ≤ m) (j : m ≤ u) (a : L.BLink) :
-    (p.win e a).Arr (p.win (e.trans j) a)
-      (fun i => (v i).winUp l m u (a.src i)) (w.winUp l m u a.tgt) := by
-  have c := (p.arr_up (sub_nonneg.mpr e) (sub_le_sub_right j l) a).shift p u
-  rw [← p.shiftT_add, show u + (m-l - (u-l)) = m by abel] at c
-  exact c
-
 end
 
 theorem red_mul (hh : 0 ≤ h) (a b : L.BLink) :
@@ -143,12 +131,6 @@ theorem red_plus_eq (hh : 0 ≤ h) (ha : ∀ i, (W i).Bundle (a.src i))
     (w.reduce_plus h (a.bundle_tgt.live _) (b.bundle_tgt.live _))
 
 end Lines
-
-theorem Lines.win_surj [L.PlaceLaws] (e : l ≤ u) (a : L.BLink)
-    {B} (hB : B ≤ (p.win e a).tgt.full) :
-    ∃ A, (p.win e a).Cut A B := by
-  rw [win, ← p.red_shift] at hB ⊢
-  exact p.red_surj _ _ hB
 
 omit [∀ i, (W i).Strict] [V.Strict]
 variable [L.CutLaws]

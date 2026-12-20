@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
@@ -111,14 +112,6 @@ lemma weight (z : Z.Even) (f : ι → ℝ) :
 lemma len_sum_avg (z : Z.Even) (h : ∀ i, U i ≤ X.full) :
     OAI.NumberTheory.HeckeWeil.AR.len (Z.sum U) = (𝔼 i, OAI.NumberTheory.HeckeWeil.AR.len (U i)) * W.r Z.E :=
   (z.len_sum h).trans (z.weight _)
-
-lemma gap_sum_avg (z : Z.Even) (h : ∀ i, U i ≤ X.full) (k : ∀ i, V i ≤ X.full) :
-    gap (Z.sum U) (Z.sum V) = (𝔼 i, gap (U i) (V i)) * W.r Z.E :=
-  (z.gap_sum h k).trans (z.weight _)
-
-lemma d1_sum_avg (z : Z.Even) (h : ∀ i, U i ≤ X.full) (k : ∀ i, V i ≤ X.full) :
-    d1 (Z.sum U) (Z.sum V) = (𝔼 i, d1 (U i) (V i)) * W.r Z.E :=
-  (z.d1_sum h k).trans (z.weight _)
 
 lemma nonempty [BackAPI] (z : Z.Even) : Nonempty ι := by
   by_contra! h

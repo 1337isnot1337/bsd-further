@@ -195,12 +195,6 @@ section helpers
 
 variable {V : Bundle X m} {s : Matrix m Unit X.Fn}
 
-lemma comap_sect_mem (u : Y ⟶ X) (hs : s ∈ V.sects) :
-    s.map u.comap ∈ (V.pull u).sects := (comap_mem u hs : _)
-
-lemma extend_sect_mem (φ : A →+* B) (hs : s ∈ V.sects) :
-    s.map (X.extend φ) ∈ (V.base φ).sects := (extend_mem φ hs : _)
-
 end helpers
 
 end Bundle

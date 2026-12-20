@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -67,13 +68,6 @@ public theorem gap_mul_left_le (U V W : C.Cut) :
     (fun _ _ _ _ h g => mul_le_mul' g h)
     (fun s f U => mul_finset_sup U s f) finset_sup_mul
     (fun _ _ _ _ _ h g i => (gap_mul_left i h g).trans (mul_comm ..)) V W U
-
-public theorem len_mul_le (U V : C.Cut) : len (U*V) ≤ len U * len V := by
-  simpa [gap_eq] using gap_mul_right_le U ⊥ V
-
-public theorem gap_mul_mul_le (U V W Z : C.Cut) :
-    gap (U*V) (W*Z) ≤ gap U W * len V + len W * gap V Z :=
-  (gap_triangle _ (W*V) _).trans (add_le_add (gap_mul_right_le ..) (gap_mul_left_le ..))
 
 public theorem dist_mul_right_le (U V W : C.Cut) :
     dist (U*W) (V*W) ≤ dist U V * len W := by

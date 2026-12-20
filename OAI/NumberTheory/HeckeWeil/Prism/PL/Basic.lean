@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.PL.Pair
@@ -269,8 +270,6 @@ lemma homog (h : p.b = 0) : p.pl.Homog := by
 @[simp] lemma pl_zero : (0 : Pair V).pl = 0 := by ext; simp
 
 lemma pl_add : (p + q).pl = p.pl + q.pl := by ext; simp
-
-lemma pl_neg : (-p).pl = -p.pl := by ext; simp
 
 lemma pl_sub : (p - q).pl = p.pl - q.pl := by ext; simp
 

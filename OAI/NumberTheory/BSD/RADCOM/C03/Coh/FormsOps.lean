@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Forms
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.RatMul
@@ -47,16 +48,6 @@ theorem gap_plus : W.formGap (A ⊞ C) (B ⊞ D) = W.formGap A B + W.formGap C D
   rw [formGap,W.η.ob_plusT, ← Arr.id_plus_id]
   exact h.pole_plus k.toRational
 
-theorem dist_plus : W.formDist (A ⊞ C) (B ⊞ D) = W.formDist A B + W.formDist C D := by
-  unfold formDist
-  rw [h.gap_plus k, h.symm.gap_plus k.symm]
-  ring
-
-theorem meet_plus :
-    W.meet (A ⊞ C) (B ⊞ D) = W.meet A B ⊞ W.meet C D := by
-  rw [← (h.plus k).domain_eq, W.η.ob_plusT, ← Arr.id_plus_id, h.domain_plus k.toRational,
-    h.domain_eq, k.domain_eq]
-
 theorem join_plus :
     W.join (A ⊞ C) (B ⊞ D) = W.join A B ⊞ W.join C D := by
   apply (h.join_left.plus k.join_left).join_eq (h.join_right.plus k.join_right)
@@ -104,10 +95,6 @@ theorem dist_mul_left :
     W.formDist (C * A) (C * B) = W.r C * W.formDist A B := by
   rw [formDist, h.gap_mul_left c, h.symm.gap_mul_left c, ← mul_add, formDist]
 
-theorem meet_mul :
-    W.meet (A * C) (B * C) = W.meet A B * C := by
-  rw [← (h.mul c.comm).domain_eq, W.η.ob_mulT, Ob.id_mul, h.domain_mul_id c, h.domain_eq]
-
 theorem mul_meet :
     W.meet (C * A) (C * B) = C * W.meet A B := by
   rw [← (c.comm.mul h).domain_eq, W.η.ob_mulT, Ob.id_mul, h.domain_id_mul c, h.domain_eq]
@@ -123,14 +110,6 @@ theorem mul_join :
   apply (c.below.mul h.join_left).join_eq (c.below.mul h.join_right)
   rw [W.d_mul c, W.d_mul c, h.join_right.r, h.d_join, h.gap_mul_left c]
   exact le_of_eq (by ring)
-
-theorem mul_below_right (ne : W.r C ≠ 0) :
-    W.Below (A * C) (B * C) ↔ W.Below A B := by
-  rw [← (h.mul c.comm).gap_zero_iff, h.gap_mul_right c, mul_eq_zero, or_iff_left ne, h.gap_zero_iff]
-
-theorem mul_below_left (ne : W.r C ≠ 0) :
-    W.Below (C * A) (C * B) ↔ W.Below A B := by
-  rw [← (c.comm.mul h).gap_zero_iff, h.gap_mul_left c, mul_eq_zero, or_iff_right ne, h.gap_zero_iff]
 
 end
 end Comm
@@ -271,12 +250,6 @@ theorem gap_pre : W.formGap (W.pre A X) (W.pre B X) ≤ W.formGap A B :=
 theorem gap_post : W.formGap (W.post A X) (W.post B X) ≤ W.formGap A B :=
   le_trans (le_add_of_nonneg_left (h.pre x).gap_nonneg) (h.gap_pre_post x)
 
-theorem dist_pre : W.formDist (W.pre A X) (W.pre B X) ≤ W.formDist A B :=
-  add_le_add (h.gap_pre x) (h.symm.gap_pre (h.reg_iff.mp x))
-
-theorem dist_post : W.formDist (W.post A X) (W.post B X) ≤ W.formDist A B :=
-  add_le_add (h.gap_post x) (h.symm.gap_post (h.reg_iff.mp x))
-
 end Comm
 end OAI.NumberTheory.BSD.RADCOM.Coh
 
@@ -286,25 +259,9 @@ open Sheet
 variable {W V : Coh} [W.Strict] [V.Strict] (F : W.Map V)
   {A B C : W.C.Ob} {f : W.G.Arr} {U : W.C.Cut}
 
-theorem integral_of_rational (h : W.Rational A B f) :
-    V.Integral (F.c.ob A) (F.c.ob B) (F.g.arr f) ↔ W.Integral A B f := by
-  rw [← (F.rational h).pole_zero_iff, F.pole h, h.pole_zero_iff]
-
-theorem below_of_comm (h : W.Comm A B) :
-    V.Below (F.c.ob A) (F.c.ob B) ↔ W.Below A B := by
-  rw [← (F.comm h).gap_zero_iff, F.formGap h, h.gap_zero_iff]
-
 theorem formDist (h : W.Comm A B) :
     V.formDist (F.c.ob A) (F.c.ob B) = W.formDist A B := by
   rw [Coh.formDist, Coh.formDist, F.formGap h, F.formGap h.symm]
-
-theorem ob_inj_of_comm (h : W.Comm A B) :
-    F.c.ob A = F.c.ob B ↔ A = B := by
-  rw [← (F.comm h).dist_zero_iff,F.formDist h,h.dist_zero_iff]
-
-theorem ob_meet (h : W.Comm A B) :
-    F.c.ob (W.meet A B) = V.meet (F.c.ob A) (F.c.ob B) := by
-  rw [← h.domain_eq,F.ob_domain h.toRational,F.g.arr_idT,← F.eta_ob,(F.comm h).domain_eq]
 
 theorem ob_codomain (h : W.Rational A B f) :
     F.c.ob (W.codomain A B f) = V.codomain (F.c.ob A) (F.c.ob B) (F.g.arr f) := by
@@ -312,10 +269,6 @@ theorem ob_codomain (h : W.Rational A B f) :
   have b := (k.integral_codomain_iff (F.below h.below_codomain)).mp
     (F.integral h.integral_codomain)
   exact Eq.symm (b.eq_of_d (by rw [F.d,k.d_codomain,F.pole h,F.d,h.d_codomain]))
-
-theorem ob_join (h : W.Comm A B) :
-    F.c.ob (W.join A B) = V.join (F.c.ob A) (F.c.ob B) := by
-  rw [← h.codomain_eq,F.ob_codomain h.toRational,F.g.arr_idT,← F.eta_ob,(F.comm h).codomain_eq]
 
 @[wt] theorem fullCut (h : W.FullCut A U) : V.FullCut (F.c.ob A) (F.c.cut U) :=
   ⟨F.bundle h.bundle, F.c.cut_le_fullT h.le, by rw [F.eta_cut,h.eta,F.g.cut_fullT,F.eta_ob]⟩

@@ -114,9 +114,6 @@ lemma countable_atoms : {t | a.μ {t} ≠ 0}.Countable := by
   intro s t h
   exact disjoint_singleton.mpr h
 
-lemma dense_no_atom : Dense {t | a.μ {t} = 0} := by
-  exact Measure.dense_of_ae (μ := volume) (ae_iff.mpr (a.countable_atoms.measure_zero volume))
-
 lemma Iic_eq (t) : a.μ.real (Iic t) = a.mass - a.μ.real (Ioi t) := by
   rw [← compl_Ioi, measureReal_compl measurableSet_Ioi]; rfl
 lemma Iio_eq (t) : a.μ.real (Iio t) = a.mass - a.μ.real (Ici t) := by
@@ -389,33 +386,9 @@ lemma restrict_eq_self {S} (h : ∀ᵐ x ∂a.μ, x ∈ S) : a.restrict S = a :=
 
 variable {a b}
 
-lemma restrict_Ici_add (ha : a.Lower t)
-    (hm : (a + b).μ.real (Ici t) ≤ a.mass) : (a + b).restrict (Ici t) = a := by
-  rw [← mass_restrict, restrict_add, a.restrict_eq_self (S := Ici t) ha, mass_add] at hm
-  have hz : b.restrict (Ici t) = 0 := (mass_eq_zero _).mp
-    (le_antisymm (by linarith) (mass_nonneg _))
-  rw [restrict_add, a.restrict_eq_self (S := Ici t) ha, hz, add_zero]
-
-lemma restrict_Ioi_add (hb : b.Upper t)
-    (hm : a.mass ≤ (a + b).μ.real (Ioi t)) : (a + b).restrict (Ioi t) = a := by
-  have hz : b.restrict (Ioi t) = 0 := by rwa [← mass_eq_zero, mass_restrict, ← upper_iff_Ioi]
-  rw [← mass_restrict, restrict_add, hz, add_zero] at hm
-  rw [restrict_add, hz, add_zero]
-  have e := a.restrict_add_compl (S := Ioi t) measurableSet_Ioi
-  rw [← congrArg mass e, mass_add] at hm
-  have hz' : a.restrict (Ioi t)ᶜ = 0 := (mass_eq_zero _).mp
-    (le_antisymm (by linarith) (mass_nonneg _))
-  rwa [hz', add_zero] at e
-
 lemma Lower.mass_le_Ici_add (ha : a.Lower t) (b : SLaw) :
     a.mass ≤ (a + b).μ.real (Ici t) := by
   rw [← mass_restrict, restrict_add, a.restrict_eq_self (S := Ici t) ha, mass_add]
   exact le_add_of_nonneg_right (mass_nonneg _)
-
-lemma Upper.Ioi_add_le_mass (hb : b.Upper t) (a : SLaw) :
-    (a + b).μ.real (Ioi t) ≤ a.mass := by
-  rw [← mass_restrict, restrict_add, mass_add, mass_restrict, mass_restrict,
-    (b.upper_iff_Ioi _).mp hb, add_zero]
-  exact a.measureReal_le_mass _
 
 end OAI.NumberTheory.BSD.RADCOM.SLaw

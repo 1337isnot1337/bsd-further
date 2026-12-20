@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Group
@@ -103,11 +104,5 @@ lemma embedding_map (h : IsEmbedding f) : IsEmbedding (GL2.map f) := by
   apply IsEmbedding.of_comp (GL2.continuous_map h.continuous) continuous_coords
   rw [coords_comp_map]
   exact (h.prodMap (h.prodMap (h.prodMap (h.prodMap h)))).comp embedding_coords
-
-lemma closedEmbedding_map [T2Space R] (h : IsClosedEmbedding f) :
-    IsClosedEmbedding (GL2.map f) := by
-  apply IsClosedEmbedding.of_comp embedding_coords
-  rw [coords_comp_map]
-  exact (h.prodMap (h.prodMap (h.prodMap (h.prodMap h)))).comp closedEmbedding_coords
 
 end OAI.NumberTheory.RankCircuits.LT.GL

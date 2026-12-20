@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
 
@@ -81,10 +82,6 @@ lemma mass_sub_eq_zero_iff :
 
 lemma comass_nonneg : 0 ≤ P.comass := by rw [← mass_rev]; exact P.rev.mass_nonneg
 
-lemma comass_mono {P Q : Profile G} (h : P ≤ Q) : P.comass ≤ Q.comass := by
-  rw [← mass_rev, ← mass_rev]
-  exact mass_mono (rev_mono h)
-
 @[simp] lemma comass_zero : (0 : Profile G).comass = 0 := by rw [← mass_rev, rev_zero, mass_zero]
 
 @[simp] lemma comass_add : (P + Q).comass = P.comass + Q.comass := by
@@ -93,10 +90,6 @@ lemma comass_mono {P Q : Profile G} (h : P ≤ Q) : P.comass ≤ Q.comass := by
 lemma comass_sum (s : Finset ι) (f : ι → Profile G) :
     (∑ i ∈ s, f i).comass = ∑ i ∈ s, (f i).comass :=
   map_sum (⟨⟨comass, comass_zero⟩, comass_add⟩ : Profile G →+ ℝ) f s
-
-lemma comass_sub {P Q : Profile G} (h : Q ≤ P) :
-    (P - Q).comass = P.comass - Q.comass :=
-  eq_sub_of_add_eq (by rw [← comass_add, tsub_add_cancel_of_le h])
 
 lemma comass_scale (c : ℝ) : (P.scale c).comass = max 0 c * P.comass := by
   rw [← mass_rev, rev_scale, mass_scale, mass_rev]
@@ -146,9 +139,6 @@ lemma dist_eq_zero_iff : dist P Q = 0 ↔ P.toFun =ᵐ[kappa G] Q := by
   rw [dist_eq_mass_sub_add_mass_sub,
     add_eq_zero_iff_of_nonneg (mass_nonneg _) (mass_nonneg _), mass_sub_eq_zero_iff, mass_sub_eq_zero_iff]
   exact ⟨fun h => h.1.antisymm h.2, fun h => ⟨h.le, h.symm.le⟩⟩
-
-lemma abs_mass_sub_le_dist : |P.mass - Q.mass| ≤ dist P Q := by
-  simpa only [dist_zero] using abs_dist_sub_le P Q 0
 
 @[fun_prop] lemma continuous_mass : Continuous (mass (G := G)) := by
   simpa only [dist_zero, id_eq] using
@@ -218,14 +208,6 @@ lemma dist_mono {P Q T U : Profile G}
   rw [dist_eq, dist_eq]
   exact integral_mono (P.integrable.sub Q.integrable).abs
     (T.integrable.sub U.integrable).abs h
-
-lemma dist_piece_le : dist (P.piece S) (Q.piece S) ≤ dist P Q := by
-  by_cases hs : MeasurableSet S
-  · apply dist_mono
-    intro z
-    rw [piece_apply _ hs, piece_apply _ hs]
-    by_cases hz : z ∈ S <;> simp [hz]
-  · simp [piece, hs]
 
 instance : IsIsometricVAdd (Profile G) (Profile G) where
   isometry_vadd p :=

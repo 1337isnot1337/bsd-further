@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.Defs
@@ -18,8 +19,6 @@ def age (B : Box) (n j : ℕ) : Box :=
 
 section
 variable (p : Param) {c : ℝ}
-
-theorem active_lo (c : ℝ) : (active p c).lo = Real.log (1/c) := rfl
 
 theorem active_ell (c : ℝ) : (active p c).ell = 0.1 :=
   by simp [active]

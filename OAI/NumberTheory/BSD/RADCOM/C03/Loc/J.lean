@@ -135,12 +135,6 @@ theorem J_mono (b : v.Lat A B) (c : v.Lat A C) (h : W.Below B C) :
   have k := x.J_gap_le b c
   rwa [h.formGap, ← mul_zero v.weight, mul_le_mul_iff_right₀ v.pos, sub_nonpos] at k
 
-theorem J_between (b : v.Bound l u A B) :
-    l * len X ≤ v.J A B X ∧ v.J A B X ≤ u * len X := by
-  rw [← x.J_shift, ← x.J_shift]
-  exact ⟨x.J_mono (v.lat_shift x.bundle l) b.lat b.lo,
-    x.J_mono b.lat (v.lat_shift x.bundle u) b.hi⟩
-
 theorem J_sub_le (y : v.Dom A Y) (b : v.Bound l u A B) :
     v.J A B X - v.J A B Y ≤ u * gap X Y - l * gap Y X := by
   apply (mul_le_mul_iff_right₀ v.pos).mp

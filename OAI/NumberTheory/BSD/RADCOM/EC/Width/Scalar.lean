@@ -45,11 +45,6 @@ theorem cast_gaussIm (hq : q ∈ qIntI) : (gaussIm q : ℝ) = q.imI := by
   obtain ⟨a, b, rfl⟩ := mem_qIntI.mp hq
   simp [gaussIm]
 
-theorem gaussRe_add_gaussIm (hq : q ∈ qIntI) :
-    (gaussRe q : ℍ) + gaussIm q * qi = q := by
-  obtain ⟨a, b, rfl⟩ := mem_qIntI.mp hq
-  simp [gaussRe, gaussIm]
-
 theorem gaussIm_star (hq : q ∈ qIntI) :
     gaussIm (star q) = -gaussIm q := by
   unfold gaussIm
@@ -205,10 +200,6 @@ variable {q r : ℍ}
 theorem scalar_indep (J : OptI A) (hq : q ∈ qInt) :
     E.scalar I a b q = E.scalar J a b q := by
   simp [scalar, gaussIm_of_qInt hq]
-
-theorem scalar_neg_star (hq : q ∈ qIntI) :
-    E.scalar (-I) a b (star q) = E.scalar I a b q := by
-  simp [scalar, gaussIm_star hq]
 
 theorem scalar_add (hr : r ∈ qIntI) :
     E.scalar I a b (q+r) = E.scalar I a b q + E.scalar I a b r := by

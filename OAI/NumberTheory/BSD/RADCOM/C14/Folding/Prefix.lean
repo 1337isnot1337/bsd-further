@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
@@ -26,12 +27,6 @@ def pfx (h : ℝ) (A : W.C.Ob) (s : ℝ) : W.C.Back.Cut :=
 
 @[wt] theorem pfx_le (p : 0 ≤ s) (l : s ≤ h) (A) :
     v.pfx h A s ≤ (v.bred h A).full := by unfold pfx; wt
-
-theorem pfx_self (p : 0 ≤ h) (A) : v.pfx h A h = (v.bred h A).full := by
-  rw [pfx, v.paste_self p, im_id]
-
-theorem pfx_zero (p : 0 ≤ h) (A) : v.pfx h A 0 = ⊥ := by
-  rw [pfx, ← map_full (v.src_paste le_rfl p A), empty_bred, full_zero, map_bot]
 
 theorem map_paste_pfx (p : 0 ≤ s) (st : s ≤ t) (l : t ≤ h) (A) :
     (v.paste t h A).map (v.pfx t A s) = v.pfx h A s := by

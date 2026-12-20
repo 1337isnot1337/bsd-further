@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.RectBasic
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Regular
@@ -84,10 +85,6 @@ theorem event_congr (he : e.Valid B s)
   · have ht := (Atom.valid_cone.mp (he _ ha)).sub
     exact cone_congr (L := L) (fun i hi => hj i (ht hi)) (fun i hi => hg i (ht hi))
   · rfl
-
-theorem event_bind {α : Type*} (e : PosExpr α) (f : α → Event) :
-    n.event B p (e.bind f) = e.kern n.hi (n.box B) (fun a => n.event B p (f a)) :=
-  e.kern_bind _ _ _ _
 
 variable [SupSet L] {sh : Shape} {rank : L → ℝ} {m : ℝ}
 

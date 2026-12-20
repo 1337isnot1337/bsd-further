@@ -175,12 +175,6 @@ theorem wordPack_append (e : J ⊕ Unit ≃ I) :
       (X.wordSplit e) := by
   simpa only [r.wordPack_unary (m ∘ e ∘ Sum.inr) ()] using! h.wordPack_split m e
 
-theorem wordPack_pair (e : Unit ⊕ Unit ≃ I) :
-    (r.wordPack m).Isom
-      (r.pack (m (e (.inl ()))) * r.pack (m (e (.inr ()))))
-      (X.wordSplit e) := by
-  simpa only [r.wordPack_unary (m ∘ e ∘ Sum.inl) ()] using! h.wordPack_append m e
-
 end Pack
 end Valid
 end OAI.NumberTheory.BSD.RADCOM.Realize

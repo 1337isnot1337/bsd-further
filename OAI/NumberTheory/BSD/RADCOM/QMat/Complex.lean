@@ -165,22 +165,6 @@ theorem complex_mul_of_right (A : QMat ι κ) (h : B.EntriesIn qComplex) :
   rw [complex_apply, mul_apply_fintype, map_sum, Matrix.mul_apply]
   exact Finset.sum_congr rfl fun k _ => complexProj_mul_of_right _ (h k j)
 
-theorem real_mul_of_left (h : A.EntriesIn qReal) (B : QMat κ γ) :
-    (A * B).real = A.real * B.real := by
-  refine Matrix.ext fun i j => ?_
-  rw [real_apply, mul_apply_fintype, re_sum, Matrix.mul_apply]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  obtain ⟨x,hx⟩ := mem_qReal.mp (h i k)
-  simp [← hx]
-
-theorem real_mul_of_right (A : QMat ι κ) (h : B.EntriesIn qReal) :
-    (A * B).real = A.real * B.real := by
-  refine Matrix.ext fun i j => ?_
-  rw [real_apply, mul_apply_fintype, re_sum, Matrix.mul_apply]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  obtain ⟨x,hx⟩ := mem_qReal.mp (h k j)
-  simp [← hx]
-
 end Mul
 
 end OAI.NumberTheory.BSD.RADCOM.QMat

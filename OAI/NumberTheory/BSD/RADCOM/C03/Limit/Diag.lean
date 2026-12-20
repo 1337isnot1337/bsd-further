@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Comp
@@ -109,17 +110,6 @@ theorem blink_arr {A B f} (ha : Z.Bundle A) (hb : Z.Bundle B) (hf : f :ₒ A ⟶
 @[simp] theorem blink_one : D.blink Z.bundle_one = 1 :=
   BLink.ext (funext fun i => (F i).c.ob_one) D.c.ob_one (by simp [Z.η.ob_one])
 
-theorem blink_plus {A B} (ha : Z.Bundle A) (hb : Z.Bundle B) :
-    D.blink (ha.plus hb) = (D.blink ha).plus (D.blink hb) :=
-  BLink.ext (funext fun i => (F i).c.ob_plusT ..) (D.c.ob_plusT ..) (by simp [Z.η.ob_plusT])
-
-theorem blink_mul {A B} (ha : Z.Bundle A) (hb : Z.Bundle B) :
-    D.blink (ha.mul hb) = D.blink ha * D.blink hb := by
-  apply BLink.ext
-  · funext i; exact (F i).c.ob_mul ((F i).c.dom_all A) ((F i).c.dom_all B)
-  · exact D.c.ob_mul (D.c.dom_all A) (D.c.dom_all B)
-  · simp [Z.η.ob_mul (Z.η.dom_all A) (Z.η.dom_all B)]
-
 variable {Z' : Coh} [Z'.Strict]
 
 /-- Precompose a diagonal extension. -/
@@ -140,15 +130,8 @@ def precomp (H : Z'.Strong Z) : L.Diag (fun i => (F i).comp H) where
     rw [← H.eta_ob]
     exact (D.blink (H.bundle h)).pass
 
-theorem precomp_toStrong (H : Z'.Strong Z) :
-    (D.precomp H).toStrong = D.toStrong.comp H := rfl
-
 theorem precomp_link (H : Z'.Strong Z) (X) :
     (D.precomp H).link X = D.link (H.g.ob X) := rfl
-
-theorem precomp_blink (H : Z'.Strong Z) {A} (h : Z'.Bundle A) :
-    (D.precomp H).blink h = D.blink (H.bundle h) :=
-  BLink.ext rfl rfl (by simp only [g_blink, D.precomp_link, H.eta_ob])
 
 end Diag
 

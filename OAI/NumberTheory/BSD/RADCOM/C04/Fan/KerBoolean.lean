@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.KernelPart
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Split
@@ -61,13 +62,6 @@ theorem kerSet_union (s t) :
   eq_of_forall_le_iff fun _ => by
     simp only [le_kerSet_iff, mem_union, or_imp, forall_and, le_inf_iff]
     rw [and_and_and_comm, and_self]
-
-theorem kerSet_image (f : H → G) (s) :
-    kerSet hi x (f '' s) = kerSet hi (x ∘ f) s :=
-  eq_of_forall_le_iff fun _ => by simp
-
-theorem kerSet_coe (s : Finset G) : kerSet hi x s = fmeet hi s x :=
-  eq_of_forall_le_iff fun _ => by simp
 
 theorem kerSet_lower (u : L) (s) :
     kerSet (u ⊓ hi) (fun i => u ⊓ x i) s = u ⊓ kerSet hi x s :=

@@ -123,26 +123,4 @@ theorem le_gradeFil [LinearOrder γ] (hc : f.Chain) (hx : d.Reg X) (hu : X ≤ f
 
 end Law
 
-theorem gradeFil_eq [LinearOrder γ] (hc : f.Chain) (h0 : d.deg ⊥ = 0)
-    (hu : X ≤ f.base.full) (hx : ∀ i, f.lo i ≤ X ∨ X ≤ f.lo i) :
-    (d.gradeFil f 0).deg (f.cut X) = d.deg X := by
-  let := Fintype.ofFinite γ
-  have e := hc.telesc (d.deg <| X ⊓ ·)
-  rw [inf_eq_left.mpr hu, inf_bot_eq, h0, sub_zero] at e
-  rw [gradeFil_deg_zero, ← e]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [hc.pull_cut]
-  rcases hx i with h|h
-  · rw [inf_eq_right.mpr h, sup_eq_left.mpr (le_inf h (f.lo_le_hi i))]
-  · rw [inf_eq_left.mpr h, inf_eq_left.mpr (h.trans (f.lo_le_hi i)), sup_eq_right.mpr h,
-        sub_self, sub_self]
-
-theorem gradeFil_deg_sub [Fintype γ] :
-    (d.gradeFil f s).deg X - (d.gradeFil f s).deg Y =
-      ∑ i, (d.deg (f.pull i X) - d.deg (f.pull i Y) +
-        (len (f.pull i X) - len (f.pull i Y)) • s i) := by
-  rw [gradeFil_deg, gradeFil_deg, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [add_sub_add_comm, ← sub_smul, sub_sub_sub_cancel_right, sub_sub_sub_cancel_right]
-
 end OAI.NumberTheory.BSD.RADCOM.Deg

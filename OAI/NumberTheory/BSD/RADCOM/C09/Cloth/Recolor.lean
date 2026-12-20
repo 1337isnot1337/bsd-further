@@ -151,10 +151,6 @@ theorem paint_reindex [Finite J] (h : Function.Surjective f) :
     c.paint d = (c.pull f).paint (f.trans d) :=
   batch_reindex (c.pairwise_dye d) h
 
-theorem paint_split [Finite J] [Finite K] (e : Divides f g) :
-    c.paint d = (c.pull f).paint (f.trans d) * (c.pull g).paint (g.trans d) :=
-  batch_split (c.pairwise_dye d) e
-
 theorem paint_peel [Finite J] {i} (e : Removes i f) :
     c.paint d = c.dye d i * (c.pull f).paint (f.trans d) :=
   batch_peel (c.pairwise_dye d) e
@@ -199,10 +195,6 @@ theorem paintG_cyl {i U} (hu : U ≤ (c.fiber i).full) :
   · rw [(paintG_on ..).src]; exact le_rfl
 
 variable [L.Ready]
-
-theorem paintG_kAt (b) [L.Mode b] (i P) :
-    (c.paintG d).map (c.kAt b i P) = (c.recolor d).kAt b i P := by
-  rw [kAt, c.paintG_cyl d (c.needle_le ..), c.dyeG_needle]; rfl
 
 theorem paintG_kAll (b) [L.Mode b] (F) :
     (c.paintG d).map (c.kAll b F) = (c.recolor d).kAll b F := by

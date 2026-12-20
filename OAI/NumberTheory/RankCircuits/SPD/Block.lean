@@ -124,15 +124,6 @@ theorem relabel_flat (g : GL n ℝ) (a : n → ℝ) :
     (flat g a).relabel e = flat (glReindex e g) (a ∘ e.symm) := by
   rw [flat, flat, relabel_pull, relabel_diagE]
 
-theorem logdet_relabel : (p.relabel e).logdet = p.logdet := by
-  simp [logdet, mat_relabel]
-
-theorem chord_relabel (t : ℝ) :
-    (p.relabel e).chord (q.relabel e) t = (p.chord q t).relabel e := by
-  obtain ⟨g,a,b,rfl,rfl⟩ := exists_flat p q
-  simp only [relabel_flat, chord_flat]
-  rfl
-
 theorem dsq_relabel :
     (p.relabel e).dsq (q.relabel e) = p.dsq q := by
   obtain ⟨g,a,b,rfl,rfl⟩ := exists_flat p q

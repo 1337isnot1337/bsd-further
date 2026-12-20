@@ -126,17 +126,9 @@ theorem profile (hf : s.IsFace F) : s.CapProfile rw (W.vol s F) m F where
   nonneg _ _ := W.vol_nonneg ..
   le _ := g.vol_le hf
 
-theorem vol_mono (hf : s.IsFace F) (ha : s.Valid rw A) (hb : s.Valid rw B)
-    (hle : F.cost.TLe A B) : W.vol s F A ≤ W.vol s F B :=
-  (g.profile hf).mono ha hb hle
-
 theorem vol_congr (hf : s.IsFace F) (ha : s.Valid rw A) (hb : s.Valid rw B)
     (heq : F.cost.TEq A B) : W.vol s F A = W.vol s F B :=
   (g.profile hf).congr ha hb heq
-
-theorem vol_continuousOn (hf : s.IsFace F) :
-    ContinuousOn (W.vol s F) {A | s.Valid rw A} :=
-  (g.profile hf).profile.continuousOn
 
 theorem vol_eq_zero (hf : s.IsFace F) (ha : s.Valid rw A)
     (hz : s.cap F A = 0) : W.vol s F A = 0 :=

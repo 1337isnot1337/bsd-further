@@ -86,9 +86,6 @@ theorem ink_ready (χ) : z.main.ReadyPilot (F.ink χ) := by
     rw [Matrix.mulVec_mulVec,i]
     exact @Matrix.one_mulVec _ _ _ _ (Classical.typeDecidableEq _) _
 
-theorem ink_clear : F.ink Window.clear = 1 := by
-  rw [ink,active_clear,F.batonMat_false,Dye.one]
-
 theorem twist_hom {s} (hs : z.main.Live s) (χ) :
     (F.twist χ s).hom = z.main.br s (F.ink χ) :=
   z.main.pilot_hom hs (F.ink_ready χ)

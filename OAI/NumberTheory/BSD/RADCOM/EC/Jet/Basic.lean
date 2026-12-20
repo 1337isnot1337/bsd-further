@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.GroupSpace
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Arc
@@ -76,16 +77,6 @@ theorem zAt_eq_zero {R : LR A} (Q : E.X A R) :
 
 @[simp] theorem thetaAt_zero : E.thetaAt (0 : E.Proj A) = E.theta A := by
   rw [thetaAt, minusProj_zero]
-  rfl
-
-theorem base_thetaAt (φ : A →+* B) :
-    (E.thetaAt P).base φ = E.thetaAt (P.map φ) := by
-  rw [thetaAt, thetaAt, ← base_minusProj]
-  rfl
-
-theorem extend_zAt (φ : A →+* B) :
-    (E.X A).extend φ (E.zAt P) = E.zAt (P.map φ) := by
-  rw [zAt, zAt, ← base_minusProj]
   rfl
 
 /-- Taylor hom evaluated in the canonical LR frame. -/

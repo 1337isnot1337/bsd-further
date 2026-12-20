@@ -60,30 +60,11 @@ def meld : Packet P.flow (A × B) where
   signal a := (p.signal a.1, q.signal a.2)
   inj _ _ h := Prod.ext (p.inj (congrArg Prod.fst h)) (q.inj (congrArg Prod.snd h))
 
-lemma sprig_meld : Sprig (meld p q).deck (p.deck.prod q.deck) :=
-  sprig_merge (p.desk.2.merge_pair _) _ _
-
 variable [AddCommGroup A] [AddCommGroup B]
-
-lemma meld_left (m : Mark P A) (h : m.accepts p) :
-    (m.pull (.fst ..)).accepts (meld p q) :=
-  m.carry h ((p.desk.2.carry_fst _).comp p.signal)
-
-lemma meld_right (m : Mark P B) (h : m.accepts q) :
-    (m.pull (.snd ..)).accepts (meld p q) :=
-  m.carry h ((p.desk.2.carry_snd _).comp q.signal)
 
 /-- Pack a linear image. -/
 def route (f : A →+ B) : Packet P.flow B :=
   clasp p.desk.2 (f ∘ p.signal)
-
-lemma sprig_route (f : A →+ B) :
-    Sprig (route p f).deck (p.deck.map f) :=
-  clasp.sprig ..
-
-lemma route_mark (f : A →+ B) (m : Mark P B) (h : (m.pull f).accepts p) :
-    m.accepts (route p f) :=
-  m.carry h (clasp.carries _ _)
 
 section
 variable (f : A →+ B)
@@ -118,15 +99,6 @@ def foldPackets : Packet P.flow (I → A) where
   desk := (Grading.merge (foldContext r)).choose.bundle
   signal a i := (r i).signal (a i)
   inj _ _ h := funext fun i => (r i).inj (congrFun h i)
-
-lemma sprig_foldPackets :
-    Sprig (foldPackets r).deck (Deck.pi (fun i => (r i).deck)) := by
-  simp only [Flow.Packet.deck, Deck.pi_mk]
-  exact sprig_merge (Grading.merge (foldContext r)).choose_spec _ _
-
-lemma foldPackets_mark (i : I) (m : Mark P A) (h : m.accepts (r i)) :
-    (m.pull (Pi.evalAddMonoidHom (fun _ : I => A) i)).accepts (foldPackets r) :=
-  m.carry h (((Grading.merge (foldContext r)).choose_spec.carry ⟨i,()⟩).comp (r i).signal)
 
 end
 

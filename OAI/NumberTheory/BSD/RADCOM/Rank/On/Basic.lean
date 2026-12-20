@@ -155,10 +155,6 @@ theorem gap_le_dist : rankGap r x y ≤ rankDist r x y := by
 theorem dist_nonneg : 0 ≤ rankDist r x y :=
   (h.gap_nonneg hx hy).trans (h.gap_le_dist hx hy)
 
-theorem abs_sub_le_dist : |r x - r y| ≤ rankDist r x y := by
-  rw [h.dist_eq_gap hx hy]
-  exact h.toVal.abs_sub_le_d1 ⟨_,hx⟩ ⟨_,hy⟩
-
 theorem dist_triangle (hz : z ∈ Icc a b) :
     rankDist r x z ≤ rankDist r x y + rankDist r y z := by
   rw [h.dist_eq_gap hx hz, h.dist_eq_gap hx hy, h.dist_eq_gap hy hz]

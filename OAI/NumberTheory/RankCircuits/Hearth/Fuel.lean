@@ -109,9 +109,6 @@ theorem OK.cap (h : f.OK) (m : f.Has r t) : |t| ≤ clockCap := by
 
 variable (f)
 
-theorem has_first : f.Has f.firstRow f.firstTime := by
-  cases f using Fuel.cases <;> simp
-
 @[simp] theorem shift_zero : f.shift 0 = f := by cases f using Fuel.cases <;> simp
 
 theorem shift_shift (a b) : (f.shift a).shift b = f.shift (a+b) := by

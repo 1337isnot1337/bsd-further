@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Housing.Bounds
@@ -111,9 +112,6 @@ theorem sector :
 
 theorem cone : p ∈ (cellSector e x).cone ↔ CellCone e x p :=
   (hx.solid v).cone v zero_lt_one
-
-theorem guard_cone : p ∈ (cellSector e x e.guard).cone ↔ CellCone e x p e.guard :=
-  (hx.solid v).cone v v.guard_lt
 
 theorem guard_le : cellSector e x e.guard ≤ cellSector e x := by
   simpa only [Cell.core_zero] using

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Line
 public import Mathlib.Algebra.Regular.Basic
@@ -43,12 +44,6 @@ lemma pull_D (hs : s ∈ L.sects) (f : Y ⟶ X) :
 
 lemma base_D (hs : s ∈ L.sects) (φ : A →+* B) :
     (L.D hs).base φ = (L.base φ).D (L.extend_mem φ hs) := rfl
-
-lemma pull_V (hs : s ∈ L.sects) (f : Y ⟶ X) :
-    (L.V hs).pull f = (L.pull f).V (L.comap_mem f hs) := rfl
-
-lemma base_V (hs : s ∈ L.sects) (φ : A →+* B) :
-    (L.V hs).base φ = (L.base φ).V (L.extend_mem φ hs) := rfl
 
 end Line
 namespace Space.Sub.Basic

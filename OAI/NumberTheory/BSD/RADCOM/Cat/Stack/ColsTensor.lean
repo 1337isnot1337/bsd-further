@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsBasic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
@@ -111,36 +112,7 @@ theorem tensorJoinLeft_natural (hf : f :ₒ X ⟶ X') (hg : g :ₒ Y ⟶ Y') :
 
 variable [C.Rectangle]
 
-theorem rowsTensor_box {U : ι → C.Cut} {V : κ → C.Cut}
-    (hu : ∀ i, U i ≤ X.full) (hv : ∀ j, V j ≤ Y.full) :
-    X.rowsTensor Y ι κ ((X.colsStack ι).box U) ((Y.colsStack κ).box V) =
-      ((X * Y).colsStack (ι × κ)).box (fun p => U p.1 * V p.2) := by
-  rw [rowsTensor, tensorJoin_eq, ← Stack.tensor_box]
-  · apply Stack.map_compare_box; rfl
-  · exact hu
-  · exact hv
-
-theorem map_tensorJoinRight_box {U : ι → C.Cut} {V : C.Cut}
-    (hu : ∀ i, U i ≤ X.full) (hv : V ≤ Y.full) :
-    (X.tensorJoinRight Y ι).map ((X.colsStack ι).box U * V) =
-      ((X * Y).colsStack ι).box (fun i => U i * V) := by
-  rw [tensorJoinRight_eq, ← Stack.tensorRight_box _ _ _ hv]
-  · apply Stack.map_compare_box; rfl
-  · exact hu
-
-theorem map_tensorJoinLeft_box {U : C.Cut} {V : κ → C.Cut}
-    (hu : U ≤ X.full) (hv : ∀ j, V j ≤ Y.full) :
-    (X.tensorJoinLeft Y κ).map (U * (Y.colsStack κ).box V) =
-      ((X * Y).colsStack κ).box (fun j => U * V j) := by
-  rw [tensorJoinLeft_eq, ← Stack.tensorLeft_box _ _ _ hu]
-  · apply Stack.map_compare_box; rfl
-  · exact hv
-
 variable {U V : C.Cut}
-
-theorem rowsTensor_mono {U' V' : C.Cut} (hu : U ≤ U') (hv : V ≤ V') :
-    X.rowsTensor Y ι κ U V ≤ X.rowsTensor Y ι κ U' V' :=
-  Arr.map_mono _ (mul_le_mul' hu hv)
 
 theorem map_rowsTensor_of_square {ι' κ' : Type*} [Finite ι'] [Finite κ'] {m : C.Arr}
     (hu : U ≤ f.src.full) (hv : V ≤ g.src.full)

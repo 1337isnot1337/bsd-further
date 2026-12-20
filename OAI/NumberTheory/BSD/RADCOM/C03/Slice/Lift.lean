@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Changing
@@ -69,14 +70,6 @@ theorem exists_flatten (k : W.Sat u) (e : u.host = s.host)
   exact ⟨t,h.of_flatten k f,f⟩
 
 variable [W.Strict]
-
-theorem flatten_of_eta (k : W.Sat t) (l : W.Sat u)
-    (a : u.host = s.host) (b : s.obj = t.host)
-    (e : (W.η.slice s).Flatten (W.η.slice t) (W.η.slice u)) :
-    s.Flatten t u := by
-  have p := h.valid.flatten k.valid b
-  have q := (h.thenDo k b).same_of_eta l a.symm ((p.map W.η).same e)
-  exact p.replace h.valid.same k.valid.same q
 
 /-- The saturated slice is determined by the host bundle and generic slice. -/
 theorem ext (k : W.Sat t) (a : s.host = t.host) (e : W.η.slice s = W.η.slice t) :

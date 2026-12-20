@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Leak
 
@@ -118,14 +119,6 @@ theorem travel_prod (U : X.Sub) (V : Y.Sub) (W : X.Sub) (Z : Y.Sub) :
 theorem travel_of_le (h : U ≤ V) : U.travel V = V.dim-U.dim := by
   rw [travel_inf,inf_eq_left.mpr h]
   ring
-
-theorem travel_inf_le (U V W Z : X.Sub) :
-    (U ⊓ V).travel (W ⊓ Z) ≤ U.travel W + V.travel Z :=
-  (le_add_of_nonneg_right (travel_nonneg ..)).trans (travel_sort U V W Z)
-
-theorem travel_sup_le (U V W Z : X.Sub) :
-    (U ⊔ V).travel (W ⊔ Z) ≤ U.travel W + V.travel Z :=
-  (le_add_of_nonneg_left (travel_nonneg ..)).trans (travel_sort U V W Z)
 
 end Obj.Sub
 

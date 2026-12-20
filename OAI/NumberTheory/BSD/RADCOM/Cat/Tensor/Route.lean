@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Unzip
 
@@ -207,20 +208,6 @@ theorem inv_weave (p : l.Perm k) (nd : l.Nodup) : (weave X l k).inv = weave X k 
   (iso_weave X p nd).inv_eq_of_right (by wt) (by
     rw [weave_comp X p p.symm (p.nodup nd), weave_self X (p.nodup nd), tgt_weave])
 
-theorem weave_swap (nd : (l ++ k).Nodup) :
-    weave X (l ++ k) (k ++ l) = (l.ten X).swap (k.ten X) :=
-  (Route.swap l k).weave_eq nd
-
-theorem weave_append {l' k' : List ι} (p : l.Perm l') (q : k.Perm k') (nd : (l ++ k).Nodup) :
-    weave X (l ++ k) (l' ++ k') = weave X l l' * weave X k k' := by
-  have h := List.nodup_append'.mp nd
-  exact ((route_weave X p h.1).mul (route_weave X q h.2.1)).weave_eq nd
-
-theorem weave_of_apart (p : l.Perm k) (nd : l.Nodup)
-    (a : l.Pairwise fun i j => (X i).Apart (X j)) :
-    weave X l k = (l.ten X).id :=
-  (route_weave X p nd).eq_id_of_apart a
-
 theorem unzipWord_weave (Y : ι → C.Ob) (p : l.Perm k) (nd : l.Nodup) :
     unzipWord k X Y ⊚ weave (fun i => X i * Y i) l k =
       weave X l k * weave Y l k ⊚ unzipWord l X Y := by
@@ -228,10 +215,6 @@ theorem unzipWord_weave (Y : ι → C.Ob) (p : l.Perm k) (nd : l.Nodup) :
   rw [e, ra.weave_eq nd, rb.weave_eq nd]
 
 variable {X}
-
-theorem weave_congr (p : l.Perm k) (nd : l.Nodup) (h : ∀ i ∈ l, X i = Y i) :
-    weave X l k = weave Y l k :=
-  (((route_weave X p nd).congr h).weave_eq nd).symm
 
 variable {κ : Type*} {Z : κ → C.Ob}
 

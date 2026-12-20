@@ -110,12 +110,6 @@ lemma continuous_mix : Continuous b.mix := by
   refine b.isometry_incl.continuous.comp (WProd.continuous_join.comp ?_)
   exact continuous_pi fun i => (continuous_restr _).comp (continuous_apply i)
 
-lemma isClosed_fits : IsClosed {x | b.Fits x} := by
-  have : {x | b.Fits x} = Set.range b.incl :=
-    Set.Subset.antisymm (fun _ h => Fits.exists_incl h) (by rintro _ ⟨_, rfl⟩; apply fits_incl)
-  rw [this]
-  exact b.isometry_incl.isClosedEmbedding.isClosed_range
-
 section
 variable {b} {x y : F L}
 
@@ -219,11 +213,6 @@ lemma Fits.clip (hx : b.Fits x) (s t : ℝ) : b.Fits (clip x s t) := by
 
 end
 
-lemma Split.fits_indic {b : Blocks L ι} {A} (h : b.Split A) : b.Fits (indic A) := by
-  intro t
-  rw [indic, cut_ind]
-  split_ifs <;> simp [h]
-
 lemma mix_cadd {x y : ι → F L} (hx : ∀ i, b.Fits (x i)) (hy : ∀ i, b.Fits (y i)) :
     b.mix (fun i => cadd (x i) (y i)) = cadd (b.mix x) (b.mix y) := by
   refine (b.fits_mix _).ext_restr ((b.fits_mix _).cadd (b.fits_mix _)) fun i => ?_
@@ -236,11 +225,6 @@ lemma Fits.add_eq_cadd (hx : b.Fits x) (s : ι → ℝ) :
     b.add x s = OAI.NumberTheory.HeckeWeil.AR.cadd x (b.flag s) := by
   simpa [add, hx.mix_const, flag] using b.mix_cadd (fun _ => hx) (fun i => b.fits_anchor (s i))
 
-lemma Fits.cadd_add_right (hx : b.Fits x) (hy : b.Fits y) (s : ι → ℝ) :
-    OAI.NumberTheory.HeckeWeil.AR.cadd x (b.add y s) = b.add (OAI.NumberTheory.HeckeWeil.AR.cadd x y) s := by
-  refine (hx.cadd (b.fits_add _ _)).ext_restr (b.fits_add _ _) fun i => ?_
-  rw [hx.restr_cadd (b.fits_add _ _), restr_add, restr_add, hx.restr_cadd hy, cadd_shift_right]
-
 lemma Fits.dist_add (hx : b.Fits x) (hy : b.Fits y) (s : ι → ℝ) :
     dist (b.add x s) (b.add y s) = dist x y := by
   refine (sq_eq_sq₀ dist_nonneg dist_nonneg).mp ?_
@@ -252,21 +236,12 @@ lemma Fits.gap_add (hx : b.Fits x) (hy : b.Fits y) (s : ι → ℝ) :
   rw [(b.fits_add _ _).gap_eq (b.fits_add _ _), hx.gap_eq hy]
   simp
 
-lemma Fits.d1_add (hx : b.Fits x) (hy : b.Fits y) (s : ι → ℝ) :
-    d1 (b.add x s) (b.add y s) = d1 x y := by
-  rw [(b.fits_add _ _).d1_eq (b.fits_add _ _), hx.d1_eq hy]
-  simp
-
 lemma Fits.pair_add (hx : b.Fits x) (hy : b.Fits y) (s : ι → ℝ) :
     pair (b.add x s) y = pair x y + pair (b.flag s) y := by
   rw [(b.fits_add _ _).pair_eq hy, hx.pair_eq hy, (b.fits_flag _).pair_eq hy]
   simp [pair_shift_left, Finset.sum_add_distrib]
 
 end
-
-lemma zero_add_eq_flag (s : ι → ℝ) : b.add 0 s = b.flag s := by
-  rw [b.fits_zero.add_eq_cadd]
-  simp
 
 lemma add_anchor (t : ℝ) (s : ι → ℝ) : b.add (anchor t) s = shift (b.flag s) t := by
   rw [(b.fits_anchor _).add_eq_cadd, anchor_cadd]

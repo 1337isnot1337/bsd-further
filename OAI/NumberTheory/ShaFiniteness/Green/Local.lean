@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.ShaFiniteness.Green.World
 public import OAI.NumberTheory.ShaFiniteness.Green.Defined
@@ -147,10 +148,6 @@ lemma delta_wact (E : Geo) (w g P) :
   rcases eq_or_ne P 0 with rfl|h
   · simp
   simpa [green, h] using green_wact E w g P
-
-lemma over_delta {K : Amb} {P} (hp : P ∈ Defined E K) :
-    Over K (fun w => E.delta w P) :=
-  over_iff.mpr (fun w g hg => by rw [delta_wact,hp g hg])
 
 lemma rho_fin_transport {w' : World} [Mist.Ultra w'.v] [Mist.Ultra w.v] (g : AutC)
     (P) (h : w'.v (g (E.T.x P)) = w.v (E.T.x P)) :

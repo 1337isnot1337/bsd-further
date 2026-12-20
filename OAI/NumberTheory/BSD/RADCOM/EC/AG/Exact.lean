@@ -72,10 +72,6 @@ def dual : Bundle X m :=
 
 lemma dual_act {S} (t : X.Test S) : V.dual.act t = (V.act t)⁻¹ᵀ := rfl
 
-lemma pull_dual (u : Y ⟶ X) : V.dual.pull u = (V.pull u).dual := rfl
-
-lemma base_dual (φ : A →+* B) : V.dual.base φ = (V.base φ).dual := rfl
-
 lemma dual_free : (free X m).dual = free X m := by
   apply ext; intros; rw [dual_act, free_act, inv_one, Matrix.transpose_one]
 

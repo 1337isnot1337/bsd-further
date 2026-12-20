@@ -160,9 +160,6 @@ lemma wLine_add (h : B.Standard True color) :
 lemma wLine_sub (h : B.Standard True color) :
     E.wLine (A-B) = E.wLine A - E.wLine B := width_sub _ _ h
 
-lemma wLine_neg (h : B.Standard True color) :
-    E.wLine (-B) = - E.wLine B := width_neg _ _ h
-
 lemma wLine_nsmul (h : B.Standard True color) (n : ℕ) :
     E.wLine (n • B) = n • E.wLine B := width_nsmul _ _ h n
 

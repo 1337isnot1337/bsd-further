@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.PacketAPI
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
@@ -127,15 +128,6 @@ end
 
 variable [W.Zonal] [M.Action] [M.Transfer] (P : T.E.dyadic)
 variable {p : Nat.Primes} {h : ℝ}
-
-lemma bar_dualPacket_rat [BackAPI] (hp : T.E.Good p) (hh : 0 ≤ h)
-    (hv : b.Row v) (hr : 0 ≤ r) (hf : b.Fits Q (r • v.sq)) :
-    (W.place p).bar h (M.obj b Q) (M.dualPacket b Q v P r) =
-      (M.redShort (W.place p) h b Q (r • v.sq) (wall T.E .E v P.val r)).ker := by
-  rw [M.dualPacket_rat P hv hr hf]
-  exact (M.spec_mult p hh hf (hv.adm P hr)).bar_back_ker_eq
-    (W.extended p) (M.wall_red_mono P hp hh hv hr hf)
-
 
 lemma bar_dualPacket_add_rat [BackAPI] (hp : T.E.Good p) (hh : 0 ≤ h)
     (hv : b.Row v) (hr : 0 ≤ r) (hs : 0 ≤ s) (hf : b.Fits Q ((r+s) • v.sq)) :

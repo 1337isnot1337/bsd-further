@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Domain
@@ -136,16 +137,6 @@ theorem add_mem_boxDom (hu : u.On S) (hv : v.On U) :
     u+v ∈ boxDom D E ↔ u ∈ D ∧ v ∈ E := by
   rw [mem_boxDom_iff hd he hs, onSet_add_left hu hv hs, onSet_add_right hu hv hs]
   simp
-
-theorem boxDom_inter (hd' : Widths S D') (he' : Widths U E') :
-    boxDom (D ∩ D') (E ∩ E') = boxDom D E ∩ boxDom D' E' := by
-  refine Set.Subset.antisymm (Set.subset_inter
-    (boxDom_mono Set.inter_subset_left Set.inter_subset_left)
-    (boxDom_mono Set.inter_subset_right Set.inter_subset_right)) ?_
-  rintro _ ⟨⟨u,hu,v,hv,rfl⟩,h⟩
-  obtain ⟨hu',hv'⟩ :=
-    (add_mem_boxDom hd' he' hs (hd.width hu).on (he.width hv).on).mp h
-  exact mem_boxDom ⟨hu,hu'⟩ ⟨hv,hv'⟩
 
 theorem uncurryBox_add {α : Sort*} (a : HMat ℕ → HMat ℕ → α) (hu : u ∈ D) (hv : v ∈ E) :
     uncurryBox D E a (u+v) = a u v := by

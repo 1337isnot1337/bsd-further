@@ -137,13 +137,6 @@ theorem expand_subst (d : ℕ+) (r : L.R) :
     L.hom_ext (by simp) (by simp [expand_coord])
   exact DFunLike.congr_fun h r
 
-theorem mapHom_subst (f : K →+* F) (r : L.R) :
-    mapHom f (L.subst ι x e r) = L.subst (f.comp ι) (x.map f) e r := by
-  have h : (mapHom f).comp (L.subst ι x e).toRingHom =
-      (L.subst (f.comp ι) (x.map f) e).toRingHom :=
-    L.hom_ext (by simp) (by simp [mapHom_coord])
-  exact DFunLike.congr_fun h r
-
 theorem rescale_subst (u : Kˣ) (hu : u ^ (e : ℕ) = 1) (r : L.R) :
     rescale u (L.subst ι x e r) = L.subst ι x e r := by
   have h : (rescale u).toRingHom.comp (L.subst ι x e).toRingHom =

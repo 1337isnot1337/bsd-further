@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Defs
@@ -109,14 +110,6 @@ theorem Sim.lift_eq {e f : Ext S T} (h : e.Sim f) (U : S.Tpl) :
 end Ext
 
 variable (S)
-
-theorem geoExt_lift {g : Geo Ω a} (e : S.toGeo.Ext g) (U : S.Tpl) :
-    (S.geoExt e).lift U = U.lift e.pe :=
-  Term.fat_refl (U.lift e.pe)
-
-theorem ampExt_lift {m : Scale s} (u : S.toScale.Amp m) (U : S.Tpl) :
-    (S.ampExt u).lift U = U.fat u.toFat :=
-  rfl
 
 end Stage
 end OAI.NumberTheory.BSD.RADCOM.C10

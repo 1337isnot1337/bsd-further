@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Charge
@@ -143,9 +144,6 @@ theorem uses_j : (j E r t).Uses (SingleRow r) :=
 
 theorem uses_ign : (ign E r t).Uses (SingleRow r) :=
   Uses.add (uses_j E r t) (uses_pen E r)
-
-theorem uses_proxy : (proxy E r t).Uses (SingleRow r) :=
-  Uses.add (Uses.scale _ _ (uses_bank E r t)) (uses_pen E r)
 
 theorem uses_flash (k) : (flash E r t k).Uses (SingleRow r) :=
   Uses.add (Uses.add (uses_axial E r t _) (Uses.scale _ _ (uses_j E r t))) (uses_pen E r)

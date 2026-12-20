@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.CylinderFlag
@@ -28,14 +29,6 @@ theorem rFlag_eq_push : X.rFlag Y = pushF (X.rectCut Y ⊤) :=
 theorem tensorFlag_eq : X.tensorFlag Y = rectF (X.rectCut Y) := by
   funext x y
   rw [tensorFlag, rectF, lFlag_eq_push, rFlag_eq_push]
-
-theorem tensorFlag_shift (x : X.Flag) (y : Y.Flag) (a b : ℝ) :
-    X.tensorFlag Y (shift x a) (shift y b) = shift (X.tensorFlag Y x y) (a + b) := by
-  rw [tensorFlag, (X.via_lFlag Y).map_shift, (X.via_rFlag Y).map_shift, cadd_shift, tensorFlag]
-
-theorem tensorFlag_mono {x x' : X.Flag} {y y' : Y.Flag} (h : x ≤ x') (k : y ≤ y') :
-    X.tensorFlag Y x y ≤ X.tensorFlag Y x' y' :=
-  cadd_mono ((X.via_lFlag Y).map_mono h) ((X.via_rFlag Y).map_mono k)
 
 theorem continuous_tensorFlag : Continuous (Function.uncurry (X.tensorFlag Y)) :=
   Continuous.cadd ((X.via_lFlag Y).continuous_map.comp continuous_fst)
@@ -73,13 +66,6 @@ theorem rotates_tensorFlag (x x' : X.Flag) (y y' : Y.Flag) :
   exact (X.isRect Y).rotates_rectF ..
 
 
-theorem tensorFlag_cadd (x x' : X.Flag) (y y' : Y.Flag) :
-    X.tensorFlag Y (cadd x x') (cadd y y') =
-      cadd (X.tensorFlag Y x y) (X.tensorFlag Y x' y') := by
-  simp only [tensorFlag_eq]
-  exact (X.isRect Y).rectF_cadd ..
-
-
 theorem pair_tensorFlag (x x' : X.Flag) (y y' : Y.Flag) :
     pair (X.tensorFlag Y x y) (X.tensorFlag Y x' y') =
       Y.rk * pair x x' + X.rk * pair y y' + len x * len y' + len x' * len y := by
@@ -97,20 +83,6 @@ theorem dil_tensorFlag (t : ℝ) (x : X.Flag) (y : Y.Flag) :
     dil t (X.tensorFlag Y x y) = X.tensorFlag Y (dil t x) (dil t y) := by
   simp only [tensorFlag_eq]
   exact (X.isRect Y).dil_rectF ..
-
-
-theorem chord_tensorFlag (x x' : X.Flag) (y y' : Y.Flag) (t : unitInterval) :
-    chord (X.tensorFlag Y x y) (X.tensorFlag Y x' y') t =
-      X.tensorFlag Y (chord x x' t) (chord y y' t) := by
-  simp only [tensorFlag_eq]
-  exact (X.isRect Y).chord_rectF ..
-
-
-theorem size_tensorFlag_sq (x : X.Flag) (y : Y.Flag) :
-    size (X.tensorFlag Y x y) ^ 2 =
-      Y.rk * size x ^ 2 + X.rk * size y ^ 2 + 2 * (len x * len y) := by
-  simp only [tensorFlag_eq]
-  exact (X.isRect Y).size_rectF_sq ..
 
 
 theorem dist_tensorFlag_sq (x x' : X.Flag) (y y' : Y.Flag) :

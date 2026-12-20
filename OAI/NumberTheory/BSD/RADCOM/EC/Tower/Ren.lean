@@ -129,14 +129,8 @@ lemma ren_coords {i} (hi : color (f i) = color i) :
   exact T.pull_coords (.selectOn hf)
     (QMat.unitRow_mul_selectOn (Finset.mem_singleton_self i) f)
 
-lemma ren_sx {i} (hi : color (f i) = color i) :
-    T.ren f (T.sx i) = T.sx (f i) := (T.ren_coords hi).1
-
 lemma ren_sy {i} (hi : color (f i) = color i) :
     T.ren f (T.sy i) = T.sy (f i) := (T.ren_coords hi).2.1
-
-lemma ren_sz {i} (hi : color (f i) = color i) :
-    T.ren f (T.sz i) = T.sz (f i) := (T.ren_coords hi).2.2
 
 lemma ren_inv (hs : s ∈ T.H W) (hI : W.On I)
     (hf : ∀ i ∈ I, color (f i) = color i) (hg : Set.LeftInvOn g f I) :

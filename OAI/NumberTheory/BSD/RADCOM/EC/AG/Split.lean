@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Frame
@@ -260,11 +261,6 @@ lemma splitMono_iff_injective {K : Type*} [Field K] {f : Matrix n m K} :
     exact ⟨r, Matrix.toLin'.injective (by rw [Matrix.toLin'_mul, Matrix.toLin'_one, e])⟩
 
 variable {f : Matrix n m X.Fn} {g : Matrix p n X.Fn}
-
-lemma splitMono_fn : SplitMono f ↔ ∀ ⦃R⦄ (x : X R), SplitMono (f.map (Fn.eval x)) := by
-  refine ⟨fun h _ _ => h.map _, fun h => ?_⟩
-  choose r e using h
-  exact ⟨fn @r, fn_ext fun x => by rw [Matrix.map_mul, fn_eval, e, map_one]⟩
 
 lemma splitEpi_fn : SplitEpi f ↔ ∀ ⦃R⦄ (x : X R), SplitEpi (f.map (Fn.eval x)) := by
   refine ⟨fun h _ _ => h.map _, fun h => ?_⟩

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Cost
@@ -134,18 +135,6 @@ theorem outside_eq (x : Obj X) (p : X) (t : ℝ) :
   rw [← value_top, show shift p (-t) ⊔ 0 = shift (p ⊔ anchor t) (-t) by simp [shift_sup, shift_anchor],
     value_shift, value_shift, gap_eq, inf_comm (cut p t)]
   linear_combination meetBill x p t - h
-
-theorem value_price (x y : Obj X) {c : ℝ} (hc : 0 ≤ c) {p : X} (hp : InCap 0 c p) :
-    value x p - value y p ≤ c * gap x y := by
-  rw [← hp.clip_eq, cap_formula x p hc, cap_formula y p hc,
-    zero_mul, zero_mul, zero_add, zero_add,
-    ← intervalIntegral.integral_sub (upper_anti x p).intervalIntegrable
-      (upper_anti y p).intervalIntegrable]
-  calc
-    _ ≤ ∫ _ in (0 : ℝ)..c, gap x y := intervalIntegral.integral_mono_on hc
-      ((upper_anti x p).intervalIntegrable.sub (upper_anti y p).intervalIntegrable)
-      intervalIntegrable_const (fun _ _ => (sub_le_gap ..).trans (gap_inf_right_le ..))
-    _ = _ := by simp
 
 /-- Scope of the supporting property (used with augmented costs). -/
 structure Supports (g : Obj X → WithTop ℝ) (p : X) : Prop where

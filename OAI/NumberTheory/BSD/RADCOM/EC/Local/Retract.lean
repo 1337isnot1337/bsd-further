@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Sector
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Kappa
@@ -91,9 +92,6 @@ theorem map_eq_self (h : f 1 = 1) {x : KB} (hx : x ∈ F) : f x = x := by
   simpa [h] using F.map_mul_left f hx 1
 
 variable {ι κ μ : Type*}
-
-theorem matrix_map_eq (h : f 1 = 1) (A : Matrix ι κ KB) (ha : ∀ i j, A i j ∈ F) :
-    A.map f = A := by ext i j; exact F.map_eq_self f h (ha i j)
 
 variable [Fintype κ]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Space
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.ColorCurve
@@ -53,16 +54,11 @@ theorem axes_comp {μ : Type} (f : κ → ι) (g : μ → κ) :
 
 variable {A}
 
-theorem base_powX (φ : A →+* B) : (E.powX A c).base φ = E.powX B c := rfl
-
 theorem base_axis (φ : A →+* B) (i : ι) :
     (E.axis A c i).base φ = E.axis B c i := rfl
 
 theorem base_axisLine (φ : A →+* B) (i : ι) :
     (E.axisLine A c i).base φ = E.axisLine B c i := rfl
-
-theorem base_axes (φ : A →+* B) (f : κ → ι) :
-    (E.axes A c f).base φ = E.axes B c f := rfl
 
 variable {E c}
 

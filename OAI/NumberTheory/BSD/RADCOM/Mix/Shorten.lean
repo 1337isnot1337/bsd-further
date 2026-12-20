@@ -27,14 +27,6 @@ open Sheet LitMult Filter
 variable {T : Tower} {W : Coh} {a : ℕ} (M : Mix T W a)
 variable {b c : Frame a} {Q R d e : HMat ℕ} {m n : LitMult T.E}
 
-lemma front_short (b Q d m) :
-    (M.short b Q d m).front = M.mult b Q d m :=
-  Arr.front_back _
-
-lemma front_redShort (v h b Q d m) :
-    (M.redShort v h b Q d m).front = M.redMult v h b Q d m :=
-  Arr.front_back _
-
 variable [W.Here] [M.Action]
 
 lemma spec_mult (p : Nat.Primes) {h} (hh : 0 ≤ h) (hf : b.Fits Q d) (hm : Adm d m) :
@@ -115,11 +107,6 @@ lemma short_congr (hf : b.Fits Q d) (hm : Adm d m) (he : m =ᶠ[divFilter] n) :
 
 variable [BackAPI]
 
-lemma short_add (hf : b.Fits Q d) (hm : Adm d m) (hn : Adm d n) :
-    M.short b Q d (m+n) = M.short b Q d m + M.short b Q d n := by
-  rw [short, M.mult_add hf hm hn, Arr.back_add]
-  rfl
-
 lemma short_mul (hd : b.Fits Q d) (he : b.Fits (Q-d) e)
     (hm : Adm d m) (hn : Adm e n) :
     M.short b Q (d+e) (m*n) =
@@ -151,10 +138,6 @@ section
 variable (p : Nat.Primes) {h : ℝ}
 local notation "v" => W.place p
 
-lemma redShort_congr (hf : b.Fits Q d) (hm : Adm d m) (he : m =ᶠ[divFilter] n) :
-    M.redShort v h b Q d m = M.redShort v h b Q d n :=
-  congrArg Arr.back (M.redMult_congr p hf hm he)
-
 variable [BackAPI] (hh : 0 ≤ h)
 include hh
 
@@ -171,11 +154,6 @@ lemma redShort_mul (hd : b.Fits Q d) (he : b.Fits (Q-d) e)
   rfl
 
 variable [M.Laws]
-
-lemma redShort_zero (hf : b.Fits Q d) :
-    M.redShort v h b Q d 0 = ((v).bred h (M.obj b Q)).zero ((v).bred h (M.obj b (Q-d))) := by
-  rw [redShort, M.redMult_zero p hh hf, Ob.back_zero_arr]
-  rfl
 
 lemma redShort_one (hq : b.OK Q) :
     M.redShort v h b Q 0 1 = ((v).bred h (M.obj b Q)).id := by

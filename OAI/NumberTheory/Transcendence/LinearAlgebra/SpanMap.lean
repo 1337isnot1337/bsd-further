@@ -47,23 +47,9 @@ lemma spanMap_eq_map [RingHomSurjective σ] (p : Submodule R M) :
     p.spanMap f = p.map f :=
   eq_of_forall_ge_iff fun _ => by rw [spanMap_le_iff_le_comap, map_le_iff_le_comap]
 
-lemma spanMap_id (p : Submodule R M) : p.spanMap LinearMap.id = p := by
-  rw [spanMap_eq_map, map_id]
-
-lemma spanMap_mono : Monotone (spanMap f) :=
-  (gc_spanMap_comap f).monotone_l
-
 @[simp]
 lemma spanMap_bot : spanMap f ⊥ = ⊥ :=
   (gc_spanMap_comap f).l_bot
-
-lemma spanMap_sup (p q : Submodule R M) :
-    (p ⊔ q).spanMap f = p.spanMap f ⊔ q.spanMap f :=
-  (gc_spanMap_comap f).l_sup
-
-lemma spanMap_iSup {ι : Sort*} (p : ι → Submodule R M) :
-    (⨆ i, p i).spanMap f = ⨆ i, (p i).spanMap f :=
-  (gc_spanMap_comap f).l_iSup
 
 lemma spanMap_top :
     spanMap f ⊤ = span S (Set.range f) := by
@@ -115,12 +101,6 @@ variable [Algebra R S] {f : M → N}
 lemma _root_.Submodule.baseChange_eq_spanMap (p : Submodule R M) :
     p.baseChange S = p.spanMap (IsBC.tensor R S M).linearMap :=
   baseChange_eq_span S p
-
-lemma map_baseChange (h : IsBC (algebraMap R S) f) (p : Submodule R M) :
-    (p.baseChange S).map h.equiv.toLinearMap = p.spanMap h.linearMap := by
-  rw [baseChange_eq_spanMap, ← spanMap_eq_map, spanMap_spanMap]
-  congr 1
-  exact LinearMap.ext h.equiv_apply
 
 /-- Extract a component along a linear form on the coefficient extension. -/
 def extract (h : IsBC (algebraMap R S) f) (l : S →ₗ[R] R) : N →+ M :=
@@ -231,29 +211,12 @@ lemma comap_spanMap (h : IsBC σ f) (p : Submodule K M) :
 lemma spanMap_injective (h : IsBC σ f) : Injective (spanMap f) :=
   LeftInverse.injective h.comap_spanMap
 
-lemma spanMap_le_spanMap_iff (h : IsBC σ f) {p q : Submodule K M} :
-    p.spanMap f ≤ q.spanMap f ↔ p ≤ q := by
-  rw [spanMap_le_iff_le_comap, h.comap_spanMap]
-
 lemma field_injective {f : M → N} (h : IsBC σ f) : Injective f := by
   have h' : IsBC σ h.linearMap := h
   rw [show f = (h.linearMap : M → N) from rfl, injective_iff_map_eq_zero]
   intro x hx
   rw [← mem_bot K, ← h'.apply_mem_spanMap_iff, hx]
   exact Submodule.zero_mem _
-
-lemma spanMap_inf (h : IsBC σ f) (p q : Submodule K M) :
-    (p ⊓ q).spanMap f = p.spanMap f ⊓ q.spanMap f := by
-  let := σ.toAlgebra
-  ext
-  simp only [h.mem_spanMap_iff, mem_inf, forall_and]
-
-lemma spanMap_iInf (h : IsBC σ f) {ι : Sort*} (p : ι → Submodule K M) :
-    (⨅ i, p i).spanMap f = ⨅ i, (p i).spanMap f := by
-  let := σ.toAlgebra
-  ext
-  simp only [h.mem_spanMap_iff, mem_iInf]
-  exact forall_comm
 
 variable {M' : Type*} [AddCommGroup M'] [Module K M']
 variable {N' : Type*} [AddCommGroup N'] [Module L N']
@@ -315,24 +278,11 @@ lemma apply_mem_span_image_iff {f : M → N} (h : IsBC σ f) {x} {s : Set M} :
   rw [show f = (h.linearMap : M → N) from rfl, ← spanMap_span]
   exact (show IsBC σ h.linearMap from h).apply_mem_spanMap_iff
 
-lemma linearIndependent_comp_iff {f : M → N} (h : IsBC σ f)
-    {ι : Type*} (v : ι → M) :
-    LinearIndependent L (f ∘ v) ↔ LinearIndependent K v := by
-  rw [linearIndependent_iff_notMem_span, linearIndependent_iff_notMem_span]
-  refine forall_congr' fun i => not_congr ?_
-  rw [Set.image_comp, comp_apply, h.apply_mem_span_image_iff]
-
 lemma map_injective_iff (h : IsBC σ f) (h' : IsBC σ g)
     (hs : ∀ x, a' (f x) = g (a x)) :
     Injective a' ↔ Injective a := by
   rw [← LinearMap.ker_eq_bot, ← LinearMap.ker_eq_bot, ← h.spanMap_injective.eq_iff,
     h.spanMap_ker h' hs, spanMap_bot]
-
-lemma map_surjective_iff (h : IsBC σ f) (h' : IsBC σ g)
-    (hs : ∀ x, a' (f x) = g (a x)) :
-    Surjective a' ↔ Surjective a := by
-  rw [← LinearMap.range_eq_top, ← LinearMap.range_eq_top, ← h'.spanMap_injective.eq_iff,
-    h.spanMap_range hs, h'.spanMap_top]
 
 end
 end OAI.NumberTheory.Transcendence.IsBC

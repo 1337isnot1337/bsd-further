@@ -64,12 +64,6 @@ lemma path_r_mono (hU : P.Named U) (hV : P.Named V) (hUV : U ≤ V) : P.r U ≤ 
   rw [← h.path_r hU hu, ← h.path_r hV hv]
   exact h.r_mono _ hUV
 
-lemma path_r_nonneg (hU : P.Named U) : 0 ≤ P.r U :=
-  (h.path_r_bot P).symm.trans_le (h.path_r_mono P.named_bot hU bot_le)
-
-lemma path_r_le (hU : P.Named U) : P.r U ≤ 1 :=
-  (h.path_r_mono hU P.named_top le_top).trans_eq (h.path_r_top P)
-
 lemma path_r_val (hU : P.Named U) (hV : P.Named V) :
     P.r (U ⊓ V) + P.r (U ⊔ V) = P.r U + P.r V := by
   obtain ⟨n, hu, hv⟩ := ((P.fresh hU).and (P.fresh hV)).exists
@@ -94,12 +88,6 @@ lemma path_grade (hU : P.Named U) {n : ℕ} (hu : O.Fresh (P.stage n) U) :
     h.path_r (P.named_inf hU (P.named_piece s)) (h.fresh_inf hu (h.fresh_piece _ s))
   funext a
   simp only [grade, hm]
-
-lemma path_d_le (hU : P.Named U) :
-    P.d U ≤ ∑ a, O.grade P.r U a • O.g a := by
-  obtain ⟨n, hu⟩ := (P.fresh hU).exists
-  rw [← h.path_d hU hu, ← h.path_grade hU hu]
-  exact h.d_le hu
 
 lemma path_grade_sum (hU : P.Named U) :
     ∑ a, O.grade P.r U a = P.r U := by

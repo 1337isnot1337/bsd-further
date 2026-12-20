@@ -54,20 +54,11 @@ theorem stable_total (s : W.G.Stack ι) (h : ∀ i, W.Form (a i) (s.part i)) :
     W.Stable s a (W.total s a) :=
   (W.stable_stack_canon h).total_compare rfl
 
-theorem form_total (s : W.G.Stack ι) (h : ∀ i, W.Form (a i) (s.part i)) :
-    W.Form (W.total s a) s.total :=
-  (W.stable_total s h).toForm
-
 theorem stable_iff {s : W.G.Stack ι} :
     W.Stable s a A ↔ (∀ i, W.Form (a i) (s.part i)) ∧ W.total s a = A := by
   constructor
   · exact fun h => ⟨h.part, h.total_eq⟩
   · rintro ⟨h, rfl⟩; exact W.stable_total s h
-
-theorem total_reindex [Finite κ] {s : W.G.Stack ι}
-    (h : ∀ i, W.Form (a i) (s.part i)) (e : κ ≃ ι) :
-    W.total (s.reindex e) (fun i => a (e i)) = W.total s a :=
-  ((W.stable_total s h).reindex e).total_eq
 
 end
 
@@ -116,11 +107,6 @@ theorem lift_mat (h : W.Stable s a A) (k : W.Stable u c B)
   rw [W.η.arr_matT, h.eta_stack, k.eta_stack,
     funext (fun j => funext (fun i => (hf j i).eta_lift))]
   exact fun _ _ => W.lift_on ..
-
-theorem lift_compare (h : W.Stable s a A) (k : W.Stable t a B) :
-    W.lift A B (s.compare t) = h.stack.compare k.stack := by
-  refine W.lift_eq h.bundle k.bundle (h.stack.compare_on ..) ?_
-  rw [W.η.arr_compareT h.stack k.stack rfl, h.eta_stack, k.eta_stack]
 
 end Stable
 

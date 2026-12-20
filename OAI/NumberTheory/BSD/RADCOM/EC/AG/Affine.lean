@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Spec
@@ -212,14 +213,6 @@ lemma isAffine_iff :
 lemma pt_reg_bijective (A : Type) [CommRing A] :
     Bijective (algebraMap A (pt A).Reg) :=
   (coordinates (Spec.ptIso A)).bijective
-
-lemma IsAffine.reg_injective (h : X.IsAffine) :
-    Injective (fun f : Y ⟶ X => f.reg) := by
-  intro f g e
-  apply Hom.ext
-  intro R y
-  apply (h.bijective R).1
-  exact congrArg (fun u => (evalReg y).comp u) e
 
 lemma IsAffine.exists_hom (h : X.IsAffine) (u : X.Reg →ₐ[A] Y.Reg) :
     ∃ f : Y ⟶ X, f.reg = u := by

@@ -312,9 +312,6 @@ theorem cap_pos_refines (h : s.IsFace F) (g : s.IsFace G) (r : G.Refines F)
     (hp : 0 < s.cap F A) : 0 < s.cap G A :=
   h.isCost.capacity_pos_mono_cost g.isCost (h.refines_rowLE g r) hp
 
-theorem cap_pos_of_empty (h : s.IsFace F) (hp : 0 < s.cap ∅ A) : 0 < s.cap F A :=
-  (face_empty _).cap_pos_refines h (Face.refines_empty _) hp
-
 theorem continuous_cap (h : s.IsFace F) : Continuous (s.cap F) :=
   h.isCost.continuous_capacity
 

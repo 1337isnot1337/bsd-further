@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Exact
@@ -148,12 +149,6 @@ lemma twist_tensor (L : Line X) : (V.twist L).tensor W = (V.tensor W).twist L :=
 lemma tensor_twist (L : Line X) : V.tensor (W.twist L) = (V.tensor W).twist L :=
   ext fun _ => Matrix.kronecker_smul ..
 
-lemma dual_tensor : (V.tensor W).dual = V.dual.tensor W.dual := by
-  apply ext
-  intro S t
-  rw [dual_act, tensor_act, Mat.kron_inv (V.unit t) (W.unit t)]
-  rfl
-
 lemma tensor_comm :
     (V.tensor W).reindex (Equiv.prodComm m n) = W.tensor V :=
   ext fun _ => Matrix.ext fun _ _ => mul_comm _ _
@@ -161,9 +156,6 @@ lemma tensor_comm :
 lemma tensor_assoc (P : Bundle X p) :
     ((V.tensor W).tensor P).reindex (Equiv.prodAssoc m n p) = V.tensor (W.tensor P) :=
   ext fun _ => Matrix.ext fun _ _ => mul_assoc _ _ _
-
-lemma tensor_bundle_left (L : Line X) :
-    (L.bundle.tensor V).reindex (Equiv.punitProd m) = V.twist L := rfl
 
 lemma tensor_bundle_right (L : Line X) :
     (V.tensor L.bundle).reindex (Equiv.prodPUnit m) = V.twist L :=
@@ -209,14 +201,7 @@ def vecEquivReg : V.hom W ≃ₗ[X.Reg] (V.ihom W).sects where
 def vecEquiv : V.hom W ≃ₗ[A] (V.ihom W).sects :=
   (vecEquivReg V W).restrictScalars A
 
-lemma pull_ihom (u : Y ⟶ X) : (V.ihom W).pull u = (V.pull u).ihom (W.pull u) := rfl
-
-lemma base_ihom (φ : A →+* B) : (V.ihom W).base φ = (V.base φ).ihom (W.base φ) := rfl
-
 lemma ihom_twist (L : Line X) : V.ihom (W.twist L) = (V.ihom W).twist L := tensor_twist ..
-
-lemma twist_ihom (L : Line X) : (V.twist L).ihom W = (V.ihom W).twist (-L) := by
-  rw [ihom, ihom, dual_twist, twist_tensor]
 
 @[simp] lemma vecEquiv_val (f : V.hom W) : (vecEquiv V W f).val = Mat.vec f.val := rfl
 

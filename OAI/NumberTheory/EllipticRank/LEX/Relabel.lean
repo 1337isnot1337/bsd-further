@@ -156,15 +156,6 @@ lemma gain_perm (A : Exact E.Ω) :
   funext v
   simp only [gain,gap,Test.pull_dil,← Test.widen_pull,q_perm]
 
-lemma perm_step (A B) :
-    (τ.step A B).perm π = (τ.perm π).step (A.pull π.act) (B.pull π.act) := by
-  rw [step,step]
-  simp only [Test.pull_stamp,← Test.add_pull,gain_perm,p_perm]
-  rfl
-
-lemma perm_start (π : E.Perm) (s) :
-    (start s).perm π = start (π.push s) := rfl
-
 lemma perm_enlarge (s) :
     (τ.enlarge s).perm π = (τ.perm π).enlarge (π.push s) := by
   classical

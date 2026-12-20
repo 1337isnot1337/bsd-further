@@ -28,15 +28,6 @@ theorem arr_plusAssoc (l m n : F.Link) :
     arr_comp _ (l ⊞ m), arr_comp _ (l ⊞ m),
     arr_fst, arr_fst_of, arr_snd, arr_snd_of, tgt_plus, plusAssoc]
 
-theorem arr_plusSwap_of (l m : F.Link) (x : X = l.src) (y : Y = m.src) :
-    (l ⊞ m).arr (m ⊞ l) (X.plusSwap Y) = l.tgt.plusSwap m.tgt := by
-  rw [x, y, arr_plusSwap]
-
-theorem arr_plusAssoc_of (l m n : F.Link) (x : X = l.src) (y : Y = m.src) (z : Z = n.src) :
-    ((l ⊞ m) ⊞ n).arr (l ⊞ (m ⊞ n)) (X.plusAssoc Y Z) =
-      l.tgt.plusAssoc m.tgt n.tgt := by
-  rw [x, y, z, arr_plusAssoc]
-
 variable [C.Tensor] [D.Tensor] [F.Sym]
 
 theorem arr_plusMul (l m n : F.Link) :

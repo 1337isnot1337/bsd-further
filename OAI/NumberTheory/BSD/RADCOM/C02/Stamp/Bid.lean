@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Trick
 
@@ -471,10 +472,6 @@ lemma Admissible.extend [WidthAPI] (stage : Stage E a) (adm : Admissible E a m)
     fun _ hb => r.upper (sub hb)⟩
 
 variable {F : Hand s D}
-
-lemma price_list (F : Hand s D) (l : List (Pile S D)) :
-    F.price l.prod = (l.map F.price).sum := by
-  induction l <;> simp_all [price_one,price_mul]
 
 lemma Step.admissible (step : Step E a F)
     (p : ∀ b ∈ m, F.price b.pile ≤ ↑b.val) : Admissible E a m := by

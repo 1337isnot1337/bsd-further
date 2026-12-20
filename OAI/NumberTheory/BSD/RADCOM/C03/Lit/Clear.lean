@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Approx
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Kappa
@@ -142,17 +143,5 @@ lemma exists_clear (ha : a.Over g) (ha0 : 0 ≤ a)
     rintro _ ⟨x,hx,y,hy,rfl⟩
     rw [mem_scalar.mp hx]
     exact hz.clears y hy
-
-lemma clear_arch {u : ℝ} (hs : Based g s) (hf : ∀ᶠ D in divFilter, (s D).Finite)
-    (hp : Pays (u • Bill.atRP none) s) :
-    ∃ z, Realizes g 0 z ∧ Whole (scalar z) ∧ Whole (scalar z * s) := by
-  simpa using exists_clear ((Bill.over_atRP none).smul (max u 0))
-    (smul_nonneg (le_max_right ..) (Bill.atRP_nonneg _)) hs hf
-    (hp.mono (Bill.smul_mono (Bill.atRP_nonneg _) (le_max_left ..)))
-
-lemma clear_paid (hs : Based g s) (hf : ∀ᶠ D in divFilter, (s D).Finite) (hp : Paid s) :
-    ∃ a z, Realizes g a z ∧ Whole (scalar z) ∧ Whole (scalar z * s) := by
-  obtain ⟨_,ha,ha0,h⟩ := hp.exists_over g
-  exact ⟨_,exists_clear ha ha0 hs hf h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Budget

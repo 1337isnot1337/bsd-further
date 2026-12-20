@@ -83,14 +83,6 @@ theorem finePt_shift (m : G.Mod a) :
     (X.shift a m).finePt = X.finePt.shift (G.res a) :=
   V.fine.project_shift X.fits_same m
 
-theorem finePt_seg (m : G.Mod a) :
-    (X.seg Y a).finePt = X.finePt.seg Y.finePt (G.res a) :=
-  V.fine.project_seg X.fits_same Y.fits_same m
-
-theorem finePt_clip (m : G.Mod a) (n : 0 ≤ a) :
-    (X.clip a m).finePt = X.finePt.clip (G.res a) :=
-  V.fine.project_clip X.fits_same m n
-
 theorem finePt_mono : Monotone (@finePt G κ C V) :=
   fun _ _ => V.fine.project_mono
 

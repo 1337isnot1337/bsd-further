@@ -51,18 +51,6 @@ theorem le_reduce_iff (h : D.ul.PosDef) (A : HMat J) :
     A ≤ D.reduce ↔ block 0 0 A ≤ D := by
   rw [reduce, le_schur_iff h, block_parts]
 
-theorem reduce_mono (h : D.ul.PosDef) {D' : HMat (I ⊕ J)} (he : D ≤ D') :
-    D.reduce ≤ D'.reduce :=
-  schur_mono h (by rw [block_parts, block_parts]; exact he)
-
-theorem reduce_le_lr (h : D.ul.PosDef) : D.reduce ≤ D.lr :=
-  schur_le h
-
-theorem reduce_add_right (D : HMat (I ⊕ J)) (A : HMat J) :
-    (D + block 0 0 A).reduce = D.reduce + A := by
-  rw [← block_parts D, add_block, reduce_block, reduce_block, add_zero, add_zero,
-    schur, schur, add_sub_right_comm]
-
 theorem reduce_of_isEmpty [IsEmpty I] (D : HMat (I ⊕ J)) : D.reduce = D.lr := by
   rw [reduce, Subsingleton.elim D.ur 0, schur_zero]
 

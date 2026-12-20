@@ -128,10 +128,6 @@ theorem right (h : SES A X B) (hx : v.Local X) : v.Local B := by
   obtain ⟨_,_,_,hp,hs⟩ := h
   exact hx.of_epi hp hs.epi
 
-theorem killed_left (h : SES A X B) (hx : v.Killed s X) : v.Killed s A := by
-  obtain ⟨_,_,hi,_,hs⟩ := h
-  exact hx.of_mono hi hs.mono
-
 theorem killed_right (h : SES A X B) (hx : v.Killed s X) : v.Killed s B := by
   obtain ⟨_,_,_,hp,hs⟩ := h
   exact hx.of_epi hp hs.epi

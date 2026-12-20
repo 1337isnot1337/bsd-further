@@ -236,11 +236,6 @@ theorem im_meet :
       W.sat (A ⊞ B) (W.η.ob A).id.graph := by
   rw [h.sat_graph, h.domain_eq, incl, incl, h.meet_left.eta]
 
-theorem saturated_meet :
-    W.Saturated (A ⊞ B) ((W.incl (W.meet A B) A).pair (W.incl (W.meet A B) B)).im := by
-  rw [h.im_meet]
-  exact h.graph.saturated
-
 theorem meet_mono (x : W.Below A C) (y : W.Below B D) :
     W.Below (W.meet A B) (W.meet C D) :=
   (h.meet_left.trans x).meet (h.meet_right.trans y)
@@ -338,14 +333,6 @@ theorem join_left : W.join B A = B :=
   h.comm.join_comm.symm.trans h.join_right
 
 end Below
-
-theorem comm_iff_lower :
-    W.Comm A B ↔ ∃ C, W.Below C A ∧ W.Below C B :=
-  ⟨fun h => ⟨_, h.meet_left, h.meet_right⟩, fun ⟨_,h,k⟩ => h.comm_right k⟩
-
-theorem comm_iff_upper :
-    W.Comm A B ↔ ∃ C, W.Below A C ∧ W.Below B C :=
-  ⟨fun h => ⟨_, h.join_left, h.join_right⟩, fun ⟨_,h,k⟩ => h.comm_left k⟩
 
 /-! ## Changing forms -/
 

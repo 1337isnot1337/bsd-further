@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Independent
 
@@ -10,10 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
 variable {L : Type*} [RankLat L] {ι : Type*}
-
-lemma len_finset_sup_le (s : Finset ι) (x : ι → L) :
-    len (s.sup x) ≤ ∑ i ∈ s, len (x i) := by
-  exact len_sum s x
 
 lemma gap_finset_sup_le (s : Finset ι) (x y : ι → L) :
     gap (s.sup x) (s.sup y) ≤ ∑ i ∈ s, gap (x i) (y i) := by

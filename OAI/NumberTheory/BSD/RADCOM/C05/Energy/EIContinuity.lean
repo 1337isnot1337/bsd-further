@@ -66,10 +66,6 @@ lemma adjust_le_pair (hf : ∀ i, d.Adm (f i))
   exact hr.trans (le_of_tendsto_of_tendsto' hxr (tendsto_const_nhds.pair hxt)
     (fun n => hb.support (hb.adm (hx n))))
 
-lemma cross_le_pair (hf : ∀ i, d.Adm (f i)) (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    d.cross e f a b ≤ pair (d.side f a).opt (d.side f b).opt := by
-  simpa using h.adjust_le_pair hf (.pure ha hb)
-
 lemma gap_add_side (hf : ∀ i, d.Adm (f i))
     {z : Side v ι} {k : ℝ} (hc : Compatible a b z k) (ht : 0 ≤ t) :
     (d.side f a).s + t * d.adjust e f a b z k +
@@ -172,21 +168,6 @@ lemma tendsto_s_test {X : Form v} {Y : J → Form v}
 lemma continuousOn_opt_test :
     ContinuousOn (fun X => (d.test X).opt) (Ici 0) :=
   fun _ hX => h.tendsto_opt_test hX self_mem_nhdsWithin
-    (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id)
-
-lemma continuousOn_s_test :
-    ContinuousOn (fun X => (d.test X).s) (Ici 0) :=
-  fun _ hX => h.tendsto_s_test hX self_mem_nhdsWithin
-    (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id)
-
-lemma continuousOn_opt_side (hf : ∀ i, d.Adm (f i)) :
-    ContinuousOn (fun a => (d.side f a).opt) (Ici 0) :=
-  fun _ ha => h.tendsto_opt_side hf ha self_mem_nhdsWithin tendsto_const_nhds
-    (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id)
-
-lemma continuousOn_s_side (hf : ∀ i, d.Adm (f i)) :
-    ContinuousOn (fun a => (d.side f a).s) (Ici 0) :=
-  fun _ ha => h.tendsto_s_side hf ha self_mem_nhdsWithin tendsto_const_nhds
     (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id)
 
 lemma continuous_opt_sq (k : B) :

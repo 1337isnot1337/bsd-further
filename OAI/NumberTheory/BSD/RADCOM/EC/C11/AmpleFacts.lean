@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Twist
@@ -87,20 +88,6 @@ variable [AmpleFacts] [Fintype I] (x : I → (X ⟶ M)) [IsIso (axes x)]
 variable {a b c : Type} [Fintype a] [DecidableEq a]
   [Fintype b] [DecidableEq b] [Fintype c] [DecidableEq c]
   {U : Bundle X a} {V : Bundle X b} {W : Bundle X c}
-
-lemma extend_multiple {f} (hf : f ∈ U.hom V) (he : Mat.SplitMono f)
-    {g} (hg : g ∈ U.hom W) :
-    ∀ᶠ n : ℕ in atTop, ∀ s ∈ (n • boxL x).sects,
-      ∃ h ∈ V.hom (W.twist (n • boxL x)), h * f = s • g :=
-  (extend x W hf he).mono fun _ h _ hs => h _ (Bundle.smul_mem hs hg)
-
-lemma lift_multiple {f} (hf : f ∈ U.hom V) (he : Mat.SplitEpi f)
-    {g} (hg : g ∈ W.hom V) :
-    ∀ᶠ n : ℕ in atTop, ∀ s ∈ (n • boxL x).sects,
-      ∃ h ∈ (W.twist (-(n • boxL x))).hom U, f * h = s • g := by
-  refine (lift x W hf he).mono fun n h s hs => h _ ?_
-  rw [Bundle.twist_left, neg_neg]
-  exact Bundle.smul_mem hs hg
 
 end AmpleFacts
 

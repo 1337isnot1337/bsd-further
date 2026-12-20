@@ -42,8 +42,6 @@ variable [Finite D] (z : ℝ) (hz : 0 ≤ z)
 theorem shift_cov (Z : HMat D) : (S.shift z hz).cov Z = S.cov (z • 1 + Z) :=
   S.toGeo.shift_cov z hz Z
 
-theorem shift_B : (S.shift z hz).B = S.B := rfl
-
 theorem mem_shift_dom {Z : HMat D} :
     Z ∈ (S.shift z hz).dom ↔ z • 1 + Z ∈ S.dom :=
   S.toGeo.mem_shift_dom z hz
@@ -57,14 +55,6 @@ theorem shift_ρ (U : S.Tpl) :
 theorem shift_dist (U V : S.Tpl) :
     (S.shift z hz).dist Z U V = S.dist (z • 1 + Z) U V := by
   rw [dist, dist, shift_ρ, shift_ρ]
-
-theorem shift_W (x : QCol D) (p : Pens ι S.Tpl) (t : ℝ) :
-    (S.shift z hz).W Z x p t = S.W (z • 1 + Z) x p t := by
-  simp only [W, shift_cov]; rfl
-
-theorem shift_F (x : QCol D) (U : S.Tpl) (t r : ℝ) :
-    (S.shift z hz).F Z x U t r = S.F (z • 1 + Z) x U t r := by
-  simp only [F, shift_cov]; rfl
 
 theorem shift_h (x : QCol D) (U : S.Tpl) :
     (S.shift z hz).h Z x U = S.h (z • 1 + Z) x U := by

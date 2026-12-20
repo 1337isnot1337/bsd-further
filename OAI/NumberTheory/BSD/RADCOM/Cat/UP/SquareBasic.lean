@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Square
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkSub
@@ -89,15 +90,5 @@ theorem send_sub [∀ i, (C' i).Reg] [D'.Reg]
   have e := q.arr (Map.UPLink.Arr.incl l A)
   rw [T.arr_inclT (l.cut_le_full A)] at e
   exact e.congr (Eventually.of_forall fun i => (S i).arr_inclT (h _))
-
-theorem send_quot [∀ i, (C i).Coker] [D.Coker] [∀ i, (C' i).Coker] [D'.Coker]
-    [∀ i, (S i).StrictQuot] [T.StrictQuot] (l : F.UPLink) {A}
-    (h : ∀ i, A i ≤ (l.src i).full) :
-    q.send (l.quot A) = (q.send l).quot (fun i => (S i).cut (A (φ i))) := by
-  refine eq_quot (funext fun i => (S i).ob_quotT (h _)) ?_
-  rw [q.cut_send l (Eventually.of_forall h)]
-  have e := q.arr (Map.UPLink.Arr.proj l A)
-  rw [T.arr_projT (l.cut_le_full A)] at e
-  exact e.congr (Eventually.of_forall fun i => (S i).arr_projT (h _))
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP.Square

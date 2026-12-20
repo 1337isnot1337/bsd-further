@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Budget.Defs
@@ -87,18 +88,6 @@ theorem evalK_mem (h : lo ≤ hi) (hx : ∀ i j, x i j ∈ Set.Icc lo hi)
   evalK_invariant _ ⟨le_rfl, h⟩ ⟨h, le_rfl⟩ hx
     (fun _ _ ha hb => ⟨ha.1.trans le_sup_left, sup_le ha.2 hb.2⟩)
     (fun _ _ ha hb => ⟨le_inf ha.1 hb.1, inf_le_left.trans ha.2⟩) t
-
-theorem evalK_rel {L' : Type*} [Lattice L'] {lo' hi' : L'} {x' : I → J → L'}
-    (R : L → L' → Prop) (hlo : R lo lo') (hhi : R hi hi') (hx : ∀ i j, R (x i j) (x' i j))
-    (hsup : ∀ a a' b b', R a a' → R b b' → R (a ⊔ b) (a' ⊔ b'))
-    (hinf : ∀ a a' b b', R a a' → R b b' → R (a ⊓ b) (a' ⊓ b'))
-    (t : Term I J) : R (evalK lo hi x t) (evalK lo' hi' x' t) :=
-  eval_rel (L := Lᵒᵈ) (L' := L'ᵒᵈ) R hhi hlo hx hinf hsup t
-
-theorem evalK_cover_eq [Fintype J] (h : lo ≤ hi) (hx : ∀ i j, x i j ∈ Set.Icc lo hi) (i : I)
-    (hcover : ∀ z, z ≤ hi → (∀ j, z ≤ x i j) → z ≤ lo) (t : Term I J) :
-    evalK lo hi x (t.cover i) = lo :=
-  @eval_cover_eq I J Lᵒᵈ _ hi lo x _ h (fun i j => ⟨(hx i j).2, (hx i j).1⟩) i hcover t
 
 variable (lo hi x)
 

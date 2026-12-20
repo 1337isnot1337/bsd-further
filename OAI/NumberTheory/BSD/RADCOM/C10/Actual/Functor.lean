@@ -60,9 +60,6 @@ lemma rk_window (h : l ≤ r) (hb : r-l ≤ v.b) :
     (s.window v k l r).rk = r-l :=
   s.rk_plug_ind _ h (fun x => hb.trans (s.le_indWidth v x))
 
-lemma rk_full_le : (s.full v k).rk ≤ v.h := by
-  simpa [full, max_eq_left (v.nonneg.trans v.fits)] using s.rk_window_le v k 0 v.h
-
 lemma rk_full (h : v.h = v.b) : (s.full v k).rk = v.b := by
   rw [full, s.rk_window _ _ (v.nonneg.trans v.fits) (by rw [sub_zero, h]), sub_zero, h]
 
@@ -119,10 +116,6 @@ lemma pinProject_self :
 lemma pinProject_comp (hpos : ∀ j, 0 < r' j) (h' : r' ≤ r) (h : r ≤ 1) :
     s.pinBetween P c r r' ⊚ s.pinProject P c r = s.pinProject P c r' :=
   s.pinBetween_comp P c hpos h' h le_rfl
-
-lemma pinProject_epi (hpos : ∀ j, 0 < r j) (h : r ≤ 1) :
-    (s.pinProject P c r).Epi :=
-  s.pinBetween_epi P c hpos h le_rfl
 
 variable (r r')
 
@@ -282,9 +275,6 @@ lemma boardRetag_comp (t t' t'' c d c' d') :
 
 lemma rk_panel : (s.panel A).rk = (s.tray A).rk := by
   rw [panel, s.rk_mul, s.rk_plate, one_mul]
-
-lemma rk_board (t) : (s.board t A).rk = (s.tray A).rk := by
-  rw [board, s.rk_mul, s.rk_panel, s.rk_anc, one_mul]
 
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.C10

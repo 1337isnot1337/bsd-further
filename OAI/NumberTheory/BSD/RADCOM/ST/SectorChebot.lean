@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Frob
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
@@ -69,20 +70,6 @@ lemma sector_comp (i : K →+* F) (g : Gal(K/ℚ)) :
 end General
 
 variable {K F : NF} [IsGalois ℚ K]
-
-lemma emb_down (h : K ≤ F) (g : Gal(K/ℚ)) :
-    LogDensity
-      (fun p ↦ ∑ σ : FinEmb F p,
-        if frobeniusAt (σ.comp (NF.incl h).toRingHom) = g then pWeight p else 0)
-      ((finrank ℚ F : ℝ) / finrank ℚ K) :=
-  emb_comp (NF.incl h).toRingHom g
-
-lemma sector_down (h : K ≤ F) (g : Gal(K/ℚ)) :
-    LogDensity
-      (fun p ↦ ∑ v : Sector F (some p),
-        if (v.down h).frob = g then v.weight * pWeight p else 0)
-      (1 / finrank ℚ K) :=
-  sector_comp (NF.incl h).toRingHom g
 
 end LogChebot
 end OAI.NumberTheory.BSD.RADCOM

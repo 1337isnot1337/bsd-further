@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Ren.Defs
@@ -54,11 +55,6 @@ theorem ren_pull (A : HMat ι) (M : QMat ι κ) (f : κ → γ) :
   apply ext
   rw [mat_ren, mat_pull, mat_pull, QMat.ren_mul, QMat.renL_mul, QMat.adj_renR]
 
-theorem ren_push (A : HMat ι) (M : QMat κ ι) (f : κ → γ) :
-    (A.push M).ren f = A.push (M.renL f) := by
-  apply ext
-  rw [mat_ren, mat_push, mat_push, QMat.ren_mul, QMat.renL_mul, QMat.adj_renL]
-
 @[simp] theorem ren_add (A B : HMat ι) (f : ι → κ) :
     (A+B).ren f = A.ren f + B.ren f :=
   ext (QMat.ren_add ..)
@@ -106,16 +102,6 @@ theorem sq_renR (A : QMat ι κ) (f : κ → γ) :
     (A.renR f).sq = A.sq.ren f := by
   apply HMat.ext
   rw [mat_sq, mat_ren, mat_sq, ren_mul, adj_renR]
-
-theorem cov_renL (A : QMat ι κ) (f : ι → γ) :
-    (A.renL f).cov = A.cov.ren f := by
-  apply HMat.ext
-  rw [mat_cov, mat_ren, mat_cov, ren_mul, adj_renL]
-
-theorem herm_ren (A : QMat ι ι) (f : ι → κ) :
-    (A.ren f f).herm = A.herm.ren f := by
-  apply HMat.ext
-  rw [mat_herm, mat_ren, mat_herm, ren_smul, ren_add, adj_ren]
 
 end QMat
 end OAI.NumberTheory.BSD.RADCOM
