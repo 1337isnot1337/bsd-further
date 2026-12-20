@@ -759,6 +759,10 @@ Run `python3 -B marked-eisenstein.py` from this directory with cypari2 installed
 
 Run `python3 -B marked-kernel.py` with assertions enabled. The script uses only the standard library. It tests 897 entries of the inert-prime table, 45 finite systems at split primes, the coefficient examples and the theta products in [the criterion for separate convergence](../notes/marked-kernel.md). The six transfers at inert primes and 30 changes at split primes use direct convolutions through index 768. The finite examples do not test the analytic convergence estimates in [the prime summation argument](../notes/marked-three.md).
 
+### Integral Cartan comparison
+
+Use `python3 -B marked-cartan-integral.py` with assertions enabled and the standard library. The [comparison](../notes/marked-cartan-integral.md) concerns the kernels of the last traces at depth at least two. The script checks 7,306 residual orbits, 6,148 commutators and the permutation identity on 1,080 group elements, including all elements at levels 4, 8 and 9 modulo scalar units. It does not check the geometric inputs to the separate [height formula](../notes/marked-telescope.md).
+
 ## Other programs
 
 | Argument | Programs and inputs |
