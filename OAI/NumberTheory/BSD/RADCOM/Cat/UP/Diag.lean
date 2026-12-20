@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Extras
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.StrictBuilder
