@@ -136,10 +136,6 @@ lemma P_change (hp : p.Nonneg) (hw : p.w = q.w) (t : ℝ) :
     D.P q t - D.P p t ≤ ∑ i, p.w i * gap (q.tgt i) (p.tgt i) :=
   h.sub_P_le_of_loss (fun _ _ ↦ hp.loss_change hw _) t
 
-lemma P_mono (hp : p.Nonneg) (hw : p.w = q.w) (ht : p.tgt ≤ q.tgt) (t : ℝ) :
-    D.P p t ≤ D.P q t :=
-  h.P_le_of_loss (fun _ _ ↦ hp.loss_ge hw ht _) t
-
 lemma P_append_le (p : Pens ι L) (hq : q'.Nonneg) (t : ℝ) :
     D.P (p.append q') t ≤ D.P p t :=
   h.P_le_of_loss (fun x _ ↦ by simp [hq.loss_nonneg]) t

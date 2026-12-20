@@ -180,17 +180,6 @@ theorem IsCost.tcompress_mono (h : I.IsCost C) (hle : C.TLe W Z) :
     I.tcompress C W ≤ I.tcompress C Z :=
   hle.pull_le h.tproj_tangent
 
-theorem IsCost.tcompress_congr (h : I.IsCost C) (he : C.TEq W Z) :
-    I.tcompress C W = I.tcompress C Z :=
-  he.pull_eq h.tproj_tangent
-
-theorem IsCost.tle_iff_tcompress (h : I.IsCost C)
-    (hw : W.mat.RowLE I.mat) (hz : Z.mat.RowLE I.mat) :
-    C.TLe W Z ↔ I.tcompress C W ≤ I.tcompress C Z :=
-  ⟨h.tcompress_mono,
-   fun hle => (teq_tcompress C hw).symm.tle.trans
-     ((TLe.of_le hle).trans (teq_tcompress C hz).tle)⟩
-
 theorem teq_zero_cost : (0 : HMat ι).TEq W Z ↔ W = Z := by
   constructor
   · intro h
@@ -265,11 +254,6 @@ theorem tinv_zero_cost (hw : W.mat.RowLE I.mat) :
   rw [mat_tinv, tcompress_zero_cost hw]
 
 /-! ## Dependence on region and cost support only -/
-
-theorem tproj_change (hi : I.mat.rowSpace = J.mat.rowSpace)
-    (hc : C.mat.rowSpace = D.mat.rowSpace) :
-    I.tproj C = J.tproj D := by
-  rw [tproj, tproj, QMat.rowSpace_eq_iff_proj.mp hi, QMat.rowSpace_eq_iff_proj.mp hc]
 
 /-! ## Coefficient control -/
 

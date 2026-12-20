@@ -87,16 +87,6 @@ theorem pr_cols (h : f :ₒ X ⟶ Y) (i : ι) :
     (Y.colsStack ι).pr i ⊚ f.cols ι = f ⊚ (X.colsStack ι).pr i := by
   rw [cols_eq ι h, Ob.pr_colsMap ι h]
 
-theorem map_cols_box (h : f :ₒ X ⟶ Y) (U : ι → C.Cut) :
-    (f.cols ι).map ((X.colsStack ι).box U) = (Y.colsStack ι).box (fun i => f.map (U i)) := by
-  rw [cols_eq ι h]
-  exact Stack.map_diag_box _ _ (f := fun _ => f) (fun _ => h) U
-
-theorem comap_cols_box (h : f :ₒ X ⟶ Y) (U : ι → C.Cut) :
-    (f.cols ι).comap ((Y.colsStack ι).box U) = (X.colsStack ι).box (fun i => f.comap (U i)) := by
-  rw [cols_eq ι h]
-  exact Stack.comap_diag_box _ _ (f := fun _ => f) (fun _ => h) U
-
 @[wt] theorem Mono.cols (h : f.Mono) : (f.cols ι).Mono :=
   (f.src.colsStack ι).mono_diag (f.tgt.colsStack ι) (f := fun _ => f)
     (fun _ => ⟨rfl,rfl⟩) (fun _ => h)

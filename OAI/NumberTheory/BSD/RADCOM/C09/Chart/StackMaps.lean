@@ -135,11 +135,6 @@ theorem rational_mat {f : κ → ι → C.Arr}
   rw [ht.part]
   exact hs.rational_desc hd (ht.ok_part j) (hf j)
 
-theorem rational_iff_entries {f : C.Arr} (hf : f :ₒ S.η A ⟶ S.η B) :
-    d.Rational A B f ↔ ∀ j i, d.Rational (a i) (b j) (t.pr j ⊚ f ⊚ s.inc i) := by
-  rw [hs.rational_iff_inc hd ht.ok hf, forall_comm (α := κ)]
-  exact forall_congr' fun i => ht.rational_iff_pr hd (hs.ok_part i) (hf.comp (hs.inc i).on)
-
 theorem integral_mat {f : κ → ι → C.Arr}
     (hf : ∀ j i, d.Integral (a i) (b j) (f j i)) : d.Integral A B (s.mat t f) := by
   rw [Stack.mat_eq_lift, hs.total]

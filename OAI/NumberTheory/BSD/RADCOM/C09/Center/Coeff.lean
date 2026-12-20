@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Sky
@@ -18,9 +19,6 @@ variable {ι κ : Type} {a : ℕ}
 
 /-- Read effective widths off a matrix. -/
 def widths (a : ℕ) (D : HMat ι) (i : ι) : ℝ := a * D.diagonal i
-
-lemma widths_apply (a : ℕ) (D : HMat ι) (i : ι) :
-    widths a D i = a * D.diagonal i := rfl
 
 @[simp] lemma widths_zero (a : ℕ) : widths a (0 : HMat ι) = 0 := by
   funext; simp [widths, HMat.diagonal]

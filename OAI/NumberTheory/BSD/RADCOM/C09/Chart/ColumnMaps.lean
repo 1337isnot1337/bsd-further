@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.StackMaps
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Column
@@ -74,10 +75,6 @@ theorem integral_sca_ratCast (hd : d.Law) (a : S.Ok A) (q : ℚ) :
     d.Integral A A ((S.η A).sca (q : K)) :=
   SubfieldClass.ratCast_mem (hd.integralScalars a K) q
 
-theorem integral_sca_rat [C.Linear ℚ] (hd : d.Law) (a : S.Ok A) (q : ℚ) :
-    d.Integral A A ((S.η A).sca q) := by
-  simpa using hd.integral_sca_ratCast (K := ℚ) a q
-
 end Law
 
 namespace Stable
@@ -139,14 +136,6 @@ include h
 theorem integral_mtrx (M : Matrix κ ι K) :
     d.Integral (W.colsCol ι) (W.colsCol κ) (W.mtrx M) :=
   hc.integral_mat hd (W.colsCol ι) (W.colsCol κ) (fun _ _ => h _)
-
-theorem integral_row (f : ι → K) :
-    d.Integral (W.colsCol ι) W.oneCol (W.row f) :=
-  (hc.stable (W.colsCol ι)).integral_desc hd trivial (fun _ => h _)
-
-theorem integral_col (f : ι → K) :
-    d.Integral W.oneCol (W.colsCol ι) (W.col f) :=
-  (hc.stable (W.colsCol ι)).integral_lift hd trivial (fun _ => h _)
 
 end Columns
 end OAI.NumberTheory.BSD.RADCOM.Chart

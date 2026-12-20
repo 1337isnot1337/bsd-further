@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Many
 
@@ -126,11 +127,8 @@ open C13
 
 def marks : Marks d := ⟨y, fun j => (p j).z, va, fun j => μ (p j).lane⟩
 
-theorem marks_Y : (marks p).Y = y := rfl
-theorem marks_Z : (marks p).Z = fun j => (p j).z := rfl
 theorem marks_vl : (marks p).vl = va := rfl
 theorem marks_mu : (marks p).mu = fun j => μ (p j).lane := rfl
-theorem marks_vr : (marks p).vr = fun j => (p j).u := rfl
 theorem marks_Ys : (marks p).Ys = Y d := rfl
 theorem marks_Zs : (marks p).Zs = (frames p).mark := (frames_mark p).symm
 

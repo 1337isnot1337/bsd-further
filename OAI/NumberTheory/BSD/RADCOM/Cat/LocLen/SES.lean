@@ -190,12 +190,6 @@ include h hn in
 
 variable {P d} {X : C.Ob} {U : C.Cut}
 
-lemma ofSES_local_iff :
-    (ofSES P d h hn).Local U ↔ ∀ X : C.Ob, P (X.sub U) := .rfl
-
-lemma ofSES_local (hu : U ≤ X.full) :
-    (ofSES P d h hn).Local U ↔ P (X.sub U) := h.on_single hu
-
 @[simp] lemma ofSES_local_full :
     (ofSES P d h hn).Local X.full ↔ P X := h.on_full
 

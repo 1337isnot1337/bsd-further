@@ -137,10 +137,6 @@ theorem gap_inf_right (hz : z ∈ Icc a b) :
     rankGap r x (y ⊓ z) ≤ rankGap r x y + rankGap r x z := by
   simpa only [inf_idem] using h.gap_inf_le hx hx hy hz
 
-theorem gap_sup_left (hz : z ∈ Icc a b) :
-    rankGap r (x ⊔ y) z ≤ rankGap r x z + rankGap r y z := by
-  simpa only [sup_idem] using h.gap_sup_le hx hy hz hz
-
 theorem dist_eq_gap : rankDist r x y = rankGap r x y + rankGap r y x :=
   (h.toVal.d1_eq_sub ⟨_,hx⟩ ⟨_,hy⟩).symm
 

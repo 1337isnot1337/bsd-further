@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.BoxDom
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Anchor
@@ -98,13 +99,6 @@ theorem Act.map_split (hf : F.Act)
       F.map (u'+v) (u'+v') t ⊚ F.map (u+v) (u'+v) s := by
   rw [hf.map_comp h hm h' (left_mem v hs) (right_mem u' ht), mul_comm]
 
-theorem Act.map_split' (hf : F.Act)
-    (h : u+v ∈ F.dom) (hm : u+v' ∈ F.dom) (h' : u'+v' ∈ F.dom)
-    (hs : s ∈ T.H (u'-u)) (ht : t ∈ T.H (v'-v)) :
-    F.map (u+v) (u'+v') (s*t) =
-      F.map (u+v') (u'+v') s ⊚ F.map (u+v) (u+v') t :=
-  (hf.map_comp h hm h' (right_mem u ht) (left_mem v' hs)).symm
-
 theorem HomBox.of_mul [T.BasicLaws] (on : ∀ {u v}, u ∈ D → v ∈ E →
       a u v :ₒ F.obj (u+v) ⟶ G.obj (u+v))
     (mul : ∀ {u u' v v' s t}, u ∈ D → u' ∈ D → v ∈ E → v' ∈ E →
@@ -114,14 +108,6 @@ theorem HomBox.of_mul [T.BasicLaws] (on : ∀ {u v}, u ∈ D → v ∈ E →
   on := on
   natural_left hu hu' hv hs := by simpa using mul hu hu' hv hv hs (T.one_at _)
   natural_right hu hv hv' hs := by simpa using mul hu hu hv hv' (T.one_at _) hs
-
-theorem HomOn.homBox {b : HMat ℕ → C.Arr} (h : F.HomOn G b (boxDom D E)) :
-    F.HomBox G (fun u v => b (u+v)) D E where
-  on hu hv := h.on (mem_boxDom hu hv)
-  natural_left hu hu' hv hs :=
-    h.natural (mem_boxDom hu hv) (mem_boxDom hu' hv) (left_mem _ hs)
-  natural_right hu hv hv' hs :=
-    h.natural (mem_boxDom hu hv) (mem_boxDom hu hv') (right_mem _ hs)
 
 section
 

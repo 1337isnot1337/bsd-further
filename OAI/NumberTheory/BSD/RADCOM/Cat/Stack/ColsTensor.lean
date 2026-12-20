@@ -26,13 +26,6 @@ theorem tensorJoin_eq :
 @[simp, wt] theorem iso_tensorJoin : (X.tensorJoin Y ι κ).Iso := by
   rw [tensorJoin_eq]; exact Stack.iso_compare _ _ rfl
 
-theorem pr_tensorJoin (i : ι) (j : κ) :
-    ((X * Y).colsStack (ι × κ)).pr (i,j) ⊚ X.tensorJoin Y ι κ =
-      (X.colsStack ι).pr i * (Y.colsStack κ).pr j := by
-  rw [tensorJoin_eq, Stack.pr_compare]
-  · rfl
-  · rfl
-
 theorem tensorJoinRight_eq :
     X.tensorJoinRight Y ι = ((X.colsStack ι).tensorRight Y).compare ((X * Y).colsStack ι) := by
   rw [Stack.compare_eq_lift]; rfl
@@ -53,13 +46,6 @@ theorem tensorJoinLeft_eq :
 
 @[simp, wt] theorem iso_tensorJoinLeft : (X.tensorJoinLeft Y κ).Iso := by
   rw [tensorJoinLeft_eq]; exact Stack.iso_compare _ _ rfl
-
-theorem pr_tensorJoinLeft (j : κ) :
-    ((X * Y).colsStack κ).pr j ⊚ X.tensorJoinLeft Y κ =
-      X.id * (Y.colsStack κ).pr j := by
-  rw [tensorJoinLeft_eq, Stack.pr_compare]
-  · rfl
-  · rfl
 
 variable {X' Y' : C.Ob} {f g : C.Arr}
 

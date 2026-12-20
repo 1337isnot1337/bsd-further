@@ -159,9 +159,6 @@ theorem ρ_mono (h : Z ∈ S.dom) : Monotone (S.ρ Z) :=
 theorem ρ_nonneg (h : Z ∈ S.dom) (U : S.Tpl) : 0 ≤ S.ρ Z U :=
   (S.ρ_bot h).ge.trans (S.ρ_mono h bot_le)
 
-theorem ρ_le (h : Z ∈ S.dom) (U : S.Tpl) : S.ρ Z U ≤ S.total :=
-  (S.ρ_mono h le_top).trans (S.ρ_top h).le
-
 theorem ρ_val (h : Z ∈ S.dom) (U V : S.Tpl) :
     S.ρ Z (U ⊓ V) + S.ρ Z (U ⊔ V) = S.ρ Z U + S.ρ Z V :=
   Spread.congr S.r_pos ((S.spread_ρ h _).add (S.spread_ρ h _))

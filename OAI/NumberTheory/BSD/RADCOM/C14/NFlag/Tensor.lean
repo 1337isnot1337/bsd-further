@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Action
@@ -130,19 +131,9 @@ instance : Monoid C.NFlag where
   one_mul y := (ll_eq 1 y).symm.trans (ll_one y)
   mul_one x := (rr_eq x 1).symm.trans (rr_one x)
 
-def hostHom : C.NFlag →* C.Ob where
-  toFun := host
-  map_one' := rfl
-  map_mul' _ _ := rfl
-
 theorem anchor_mul_anchor (X Y : C.Ob) (a b : ℝ) :
     X.anchor a * Y.anchor b = (X*Y).anchor (a+b) := by
   rw [mul_anchor, (push_rr _ _).anchor rfl, NFlag.shift_anchor]
-
-def zeroHom : C.Ob →* C.NFlag where
-  toFun X := X.anchor 0
-  map_one' := rfl
-  map_mul' X Y := by rw [anchor_mul_anchor, add_zero]
 
 theorem mul_add_mul (hx : x.host = z.host) (hy : y.host = w.host) :
     x*y + z*w = (x+z)*(y+w) := by
@@ -184,10 +175,6 @@ theorem InCap.mul {a b c d : ℝ} (hx : x.InCap a b) (hy : y.InCap c d) :
 theorem rr_add_mul (h : x.host = y.host) (z : C.NFlag) :
     x.rr z.host + y*z = (x+y)*z := by
   rwₒ [rr_eq, mul_add_mul, anchor_add, NFlag.shift_zero]
-
-theorem ll_add_mul (x : C.NFlag) (h : y.host = z.host) :
-    y.ll x.host + x*z = x*(y+z) := by
-  rwₒ [ll_eq, mul_add_mul, anchor_add, NFlag.shift_zero]
 
 section Cuts
 variable {a b c : ℝ}

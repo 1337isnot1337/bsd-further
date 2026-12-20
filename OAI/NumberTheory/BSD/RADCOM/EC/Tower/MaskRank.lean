@@ -98,12 +98,6 @@ theorem disjoint_colSpace_of_rowsOn {s : Set ι}
   exact ((colLE_iff_mem.mpr hva).rowsOn_eq hA).symm.trans
     ((colLE_iff_mem.mpr hvb).rowsOn_zero hB)
 
-theorem disjoint_colSpace_rowsOn {s t : Set ι} (A : QMat ι κ) (B : QMat ι γ)
-    (hd : Disjoint s t) :
-    Disjoint (A.rowsOn s).colSpace (B.rowsOn t).colSpace :=
-  disjoint_colSpace_of_rowsOn (rowsOn_idem ..)
-    (by rw [rowsOn_rowsOn, Set.disjoint_iff_inter_eq_empty.mp hd.symm, rowsOn_empty])
-
 end
 
 section Blocks
@@ -137,11 +131,6 @@ theorem blocks_pinv (h : A.rowsOn s = A.colsOn t) :
 theorem rowsOn_mul_rowsOn (h : A.rowsOn s = A.colsOn t) (B : QMat κ γ) :
     A.rowsOn s * B.rowsOn t = (A * B).rowsOn s := by
   rw [rowsOn_mul, mul_rowsOn, h, colsOn_idem]
-
-theorem rowsOn_mul₃ (h : A.rowsOn s = A.colsOn t) {B : QMat κ γ}
-    {u : Set γ} (hb : B.rowsOn t = B.colsOn u) {δ} (D : QMat γ δ) :
-    A.rowsOn s * B.rowsOn t * D.rowsOn u = (A * B * D).rowsOn s := by
-  rw [mul_assoc, rowsOn_mul_rowsOn hb, rowsOn_mul_rowsOn h, mul_assoc]
 
 end Blocks
 

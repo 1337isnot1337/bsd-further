@@ -37,12 +37,6 @@ variable [T.Laws] {F : Pen T C} {ℓ : C.LocLen} {u : HMat ℕ}
   (h : F.Ex) (hl : F.IsLocal ℓ)
 include h hl
 
-lemma shell_loc : (F.ep ℓ.obj).Shell F.supp :=
-  h.shell_ep (P := fun X => ℓ.Local X.full) hl ℓ.additiveOn
-
-lemma ep_loc (hu : u ∈ F.dom) : F.ep ℓ.obj u = ℓ.obj (F.obj u) :=
-  h.ep_eq (P := fun X => ℓ.Local X.full) hl ℓ.additiveOn hu
-
 end Pen.Ex
 
 namespace Coh
@@ -58,11 +52,6 @@ variable {W : Coh} [W.Strict] (v : W.Place)
 lemma kClosed_killed {r : ℝ} (hr : 0 ≤ r) : Pen.KClosed (v.Killed r) where
   zero := v.killed_zero hr
   plus := Killed.plus
-  kernel m e h _ := h.of_mono ⟨rfl,e.mid⟩ m
-
-lemma kClosed_local : Pen.KClosed v.Local where
-  zero := v.local_zero
-  plus := Local.plus
   kernel m e h _ := h.of_mono ⟨rfl,e.mid⟩ m
 
 include v
@@ -99,11 +88,6 @@ lemma tuned_tor : Y.c.Tuned Y.J W.Tor W.d :=
   h.tuned_d.restrict (fun _ _ => trivial) W.kClosed_tor (fun _ _ _ ha _ _ => ha.mul_right _)
 
 variable [W.Strict] (v : W.Place)
-
-include v in
-lemma tuned_loc : Y.c.Tuned Y.J (fun X => W.charge.loc.Local X.full) W.charge.loc.obj := by
-  simp_rw [v.charge_loc_local_iff]
-  exact h.tuned_tor
 
 end Tests.Good
 

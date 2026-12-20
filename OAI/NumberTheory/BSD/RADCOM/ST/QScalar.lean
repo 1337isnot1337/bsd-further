@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Quaternion
 
@@ -109,12 +110,6 @@ lemma qRe_le (p : ℍ) : |p.re| ≤ ‖p‖ := by
 @[simp, norm_cast] lemma coeComplex_div (z w : ℂ) :
     ((z / w : ℂ) : ℍ) = (z : ℍ) / (w : ℍ) := map_div₀ Quaternion.ofComplex _ _
 
-lemma coeComplex_I : (Complex.I : ℍ) = qi := rfl
-
-lemma qi_mul_complex (z : ℂ) : qi * (z : ℍ) = (z : ℍ) * qi := by ext <;> simp
-
-lemma qj_mul_complex (z : ℂ) : qj * (z : ℍ) = star (z : ℍ) * qj := by ext <;> simp
-
 @[simp, norm_cast] lemma qcoe_ratCast (x : ℚ) : ((x : ℝ) : ℍ) = (x : ℍ) :=
   map_ratCast (algebraMap ℝ ℍ) _
 
@@ -130,24 +125,11 @@ lemma qj_mul_complex (z : ℂ) : qj * (z : ℍ) = star (z : ℍ) * qj := by ext 
 @[simp] lemma qimK_ratCast (x : ℚ) : (x : ℍ).imK = 0 :=
   congrArg (fun q : ℍ => q.imK) (qcoe_ratCast x).symm
 
-lemma re_conj {u : ℍ} (hu : u ≠ 0) (x : ℍ) : (u * x * u⁻¹).re = x.re := by
-  rw [re_mul_comm, ← mul_assoc, inv_mul_cancel₀ hu, one_mul]
-
 lemma qi_mul_comm_iff (x : ℍ) : qi * x = x * qi ↔ x.imJ = 0 ∧ x.imK = 0 := by
   constructor
   · intro h
     have h₁ := congrArg (fun q : ℍ => q.imJ) h
     have h₂ := congrArg (fun q : ℍ => q.imK) h
-    simp at h₁ h₂
-    constructor <;> linarith
-  · rintro ⟨h₁, h₂⟩
-    ext <;> simp [h₁, h₂]
-
-lemma qi_mul_anticomm_iff (x : ℍ) : qi * x = -(x * qi) ↔ x.re = 0 ∧ x.imI = 0 := by
-  constructor
-  · intro h
-    have h₁ := congrArg (fun q : ℍ => q.re) h
-    have h₂ := congrArg (fun q : ℍ => q.imI) h
     simp at h₁ h₂
     constructor <;> linarith
   · rintro ⟨h₁, h₂⟩

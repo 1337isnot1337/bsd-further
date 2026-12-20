@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.PlaceDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
@@ -126,22 +127,6 @@ variable [W.Strict]
 lemma red_isLocal (F : Pen T W.C) {t} (p : 0 ≤ t) :
     (F.red v t).IsLocal W.charge.loc :=
   fun _ _ => (v.tor_red p _).strict
-
-lemma hom_reduce (F : Pen T W.C) :
-    F.HomOn (F.red v t) (fun u => v.reduce t (F.obj u)) F.dom where
-  on _ := v.reduce_on ..
-  natural _ _ _ := v.redArr_reduce t (F.map_on ..)
-
-lemma hom_down (F : Pen T W.C) {h k} (p : 0 ≤ h) (hle : h ≤ k) :
-    (F.red v k).HomOn (F.red v h) (fun u => v.down k h (F.obj u)) F.dom where
-  on _ := v.down_on p hle _
-  natural _ _ _ := (v.down_redArr p hle (F.map_on ..)).symm
-
-lemma hom_up (F : Pen T W.C) (h k) :
-    ((F.red v h).twist v (h-k)).HomOn (F.red v k)
-      (fun u => v.up h k (F.obj u)) F.dom where
-  on _ := v.up_on ..
-  natural _ _ _ := (v.up_redArr h k (F.map_on ..)).symm
 
 /-! ## Specialization -/
 

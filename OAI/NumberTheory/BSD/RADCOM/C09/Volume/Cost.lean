@@ -155,11 +155,6 @@ variable (S : Sky G a)
 @[simp] lemma raw_add_cost [Finite ι] (E : Edges ι (Profile G)) (k : ι → ℝ) :
     S.raw E (k + E.cost) = S.vol E k := by rw [raw, add_sub_cancel_right]
 
-lemma raw_aug [Fintype ι] (E : Edges ι (Profile G)) (p : ι → Profile G) (w : ι → ℝ) (W : ℝ) :
-    S.raw (E.aug p) (vaug w W) =
-      S.vol (E.aug p) (vaug (w - E.cost - fun i => (p i).comass) (W - ∑ i, (p i).mass)) := by
-  rw [raw, Edges.cost_aug, ← vaug_sub, sub_add_eq_sub_sub]
-
 lemma raw_erase [Finite ι] (E : Edges ι (Profile G)) (w : ι → ℝ) (i : ι) :
     S.raw (E.erase i) (verase w i - fun j : {j // j ≠ i} => (E i j).mass) =
       S.vol (E.erase i) (verase (w - E.cost) i) := by

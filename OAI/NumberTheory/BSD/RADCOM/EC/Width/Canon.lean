@@ -348,11 +348,6 @@ theorem cpull_mul (h : (P - L.pull f).Ready y) (k : (Q - M.pull f).Ready y) (s t
   rw [cpull_def, cpull_def, cpull_def, map_mul, pull_add, add_sub_add_comm,
       h.canon_add k, mul_mul_mul_comm]
 
-theorem extend_cpull (h : (P - L.pull f).Ready y) (φ : A →+* B) (s : X.Fn) :
-    Y.extend φ (L.cpull f P y s) =
-      (L.base φ).cpull (f.base φ) (P.base φ) (y.base φ) (X.extend φ s) := by
-  rw [cpull_def, cpull_def, map_mul, h.extend_canon, base_sub, base_pull, extend_comap]
-
 end Ready
 end Line
 end OAI.NumberTheory.BSD.RADCOM.AG

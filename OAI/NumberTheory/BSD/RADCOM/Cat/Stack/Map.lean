@@ -120,8 +120,6 @@ include d
 
 theorem via_inc (i) : (s.via F).inc i = F.arr (s.inc i) := by rw [s.via_eq_send F d]; rfl
 
-theorem via_pr (i) : (s.via F).pr i = F.arr (s.pr i) := by rw [s.via_eq_send F d]; rfl
-
 end Stack
 
 namespace Map

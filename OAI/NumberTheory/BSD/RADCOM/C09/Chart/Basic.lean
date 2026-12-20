@@ -412,20 +412,6 @@ section Id
 
 variable {T : Shell G} {e : Chart T ℝ} {D : T.F} {Z : G.Ob}
 
-/-- Matching by a generic identity: equivalent to degree data being the same. -/
-theorem Law.corr_id (hc : c.Law) (a : S.Ok A) (d : T.Ok D)
-    (hz : S.η A = Z) (hz' : T.η D = Z)
-    (hs : (c.D A).Same (e.D D)) :
-    c.Corr e A D Z.id := by
-  subst Z
-  refine ⟨a, d, by wt, iso_id _, ?_, ?_⟩
-  · intro X hx
-    rw [map_id, inf_eq_left.mpr hx]
-    exact hs.iff _
-  · intro X hx
-    rw [map_id, inf_eq_left.mpr (hc.le hx)]
-    exact (hs.eq hx).symm
-
 theorem Corr.same (h : c.Corr e A D Z.id) (hc : c.Law) (he : e.Law) :
     (c.D A).Same (e.D D) := by
   have sz : Z = S.η A := h.on.src

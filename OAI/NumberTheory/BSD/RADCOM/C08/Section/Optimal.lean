@@ -149,11 +149,6 @@ lemma tr_hi_Icc (z : Z G) (t : ℝ) :
 
 end
 
-omit [W.Metric] in
-lemma code_hi_le (hb : Φ.Code A b) (t : ℝ) :
-    Φ.Code A (((W.D A).restrict (· ≤ b)).hi t) := by
-  simpa using hb.code_PHi_le Pens.empty_nonneg (by simp) (-t)
-
 end Code
 end CoreAction
 
@@ -161,11 +156,6 @@ namespace Coh.Neutral
 variable (Φ : CoreAction W G) [Φ.Optimal] (h : W.Neutral A)
   (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
 include h hp hc
-
-lemma tr_PHi (z : Z G) (t : ℝ) :
-    Φ.tr A ((W.D A).PHi p t) z = (W.D A).PHi (Φ.trPens A p z) (z.R * t) := by
-  simpa only [h.tr_full Φ,Coh.restrict_le_full] using
-    (h.code_full Φ).tr_PHi_le hp hc z t
 
 end Coh.Neutral
 end OAI.NumberTheory.BSD.RADCOM

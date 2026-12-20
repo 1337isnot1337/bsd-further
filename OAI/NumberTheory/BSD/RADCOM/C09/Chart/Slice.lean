@@ -63,10 +63,6 @@ theorem pull_iff (le : X ≤ s.obj.full) :
     c.Reg A (s.pull X) ↔ c.Reg B X :=
   ⟨fun h => hs.valid.push_pull le ▸ hs.push hc h, hs.pull hc⟩
 
-theorem push_iff (lo : s.lo ≤ X) (hi : X ≤ s.hi) :
-    c.Reg B (s.push X) ↔ c.Reg A X :=
-  ⟨fun h => hs.valid.pull_push lo hi ▸ hs.pull hc h, hs.push hc⟩
-
 theorem deg_pull (hx : c.Reg B X) :
     c.deg A (s.pull X) = c.deg A s.lo + c.deg B X := by
   obtain ⟨_, hi, hp⟩ := hs.tight
@@ -341,12 +337,6 @@ theorem flatten (ht : c.Sliced B t C) (w : s.Flatten t u) :
     c.Sliced A u C := by
   have hi := hf.slice_i hc ((hs.ok_flatten_iff hc w).mpr (ht.ok hc))
   exact ⟨w.tot, _, hi, hs.flatten_p hc ht w hi⟩
-
-theorem flatten_iff (w : s.Flatten t u) :
-    c.Sliced A u C ↔ c.Sliced B t C := by
-  refine ⟨fun hu => ?_, fun ht => hs.flatten hc hf ht w⟩
-  have ht := hf.slice hc ((hs.ok_flatten_iff hc w).mp (hu.ok hc))
-  exact ht.change_tgt hc ((hs.flatten hc hf ht w).unique hc hu)
 
 theorem thenDo (ht : c.Sliced B t C) :
     c.Sliced A (s.thenDo t) C :=

@@ -58,13 +58,6 @@ theorem map_inc (h : G.Stacked F d) (u v s i) :
   rw [h.map]
   exact (d u).diag_inc (d v) (h.map_on_part u v s) _
 
-theorem homOn_inc (h : G.Stacked F d) (D) (i : ι) :
-    (F i).HomOn G (fun u => (d u).inc i) D where
-  on _ := by
-    rw [← h.part, ← h.total]
-    exact Stack.inc_on ..
-  natural _ _ _ := h.map_inc ..
-
 theorem homOn_lift (h : G.Stacked F d) {a : ι → HMat ℕ → C.Arr}
     (ha : ∀ i, H.HomOn (F i) (a i) D) :
     H.HomOn G (fun u => (d u).lift (H.obj u) (fun i => a i u)) D where
@@ -74,32 +67,6 @@ theorem homOn_lift (h : G.Stacked F d) {a : ι → HMat ℕ → C.Arr}
   natural {u v s} hu hv hs := by
     rw [h.map, Stack.diag_lift _ _ (h.map_on_part u v s),
       Stack.lift_comp _ (H.map_on ..)]
-    exact congrArg _ (funext fun i => (ha i).natural hu hv hs)
-
-theorem homOn_desc (h : G.Stacked F d) {a : ι → HMat ℕ → C.Arr}
-    (ha : ∀ i, (F i).HomOn H (a i) D) :
-    G.HomOn H (fun u => (d u).desc (H.obj u) (fun i => a i u)) D where
-  on _ := by
-    rw [← h.total]
-    exact Stack.desc_on ..
-  natural {u v s} hu hv hs := by
-    rw [h.map, Stack.desc_diag _ _ _ _ (h.map_on_part u v s),
-      Stack.comp_desc _ (H.map_on ..)]
-    exact congrArg _ (funext fun i => (ha i).natural hu hv hs)
-
-theorem homOn_diag {F' : ι → Pen T C} {G' : Pen T C} {d'}
-    (h : G.Stacked F d) (h' : G'.Stacked F' d')
-    {a : ι → HMat ℕ → C.Arr} (ha : ∀ i, (F i).HomOn (F' i) (a i) D) :
-    G.HomOn G' (fun u => (d u).diag (d' u) (fun i => a i u)) D where
-  on _ := by
-    rw [← h.total, ← h'.total]
-    exact Stack.diag_on ..
-  natural {u v s} hu hv hs := by
-    have on (i) : a i u :ₒ (d u).part i ⟶ (d' u).part i := by
-      rw [h.part, h'.part]
-      exact (ha i).on hu
-    rw [h'.map, h.map, Stack.diag_comp_diag _ _ _ on,
-      Stack.diag_comp_diag _ _ _ (h.map_on_part u v s)]
     exact congrArg _ (funext fun i => (ha i).natural hu hv hs)
 
 theorem map_on_total (h : G.Stacked F d) (u v s) :
@@ -252,14 +219,6 @@ theorem HomOn.plus (ha : F.HomOn F' a D) (hb : G.HomOn G' b D) :
     have := hb.on hu; have := hb.on hv
     rwₒ [plus_map, plus_map, Arr.plus_comp_plus, Arr.plus_comp_plus,
       ha.natural hu hv hs, hb.natural hu hv hs]
-
-theorem lexAt_plus_iff (u v s t) :
-    (F.plus G).LexAt u v s t ↔ F.LexAt u v s t ∧ G.LexAt u v s t := by
-  rw [(stacked_plus F G).lexAt_iff, Bool.forall_bool]; rfl
-
-theorem exAt_plus_iff (u v s t) :
-    (F.plus G).ExAt u v s t ↔ F.ExAt u v s t ∧ G.ExAt u v s t := by
-  rw [(stacked_plus F G).exAt_iff, Bool.forall_bool]; rfl
 
 private theorem plus_sub (F G : Pen T C) (i : Bool) :
     (F.plus G).dom ⊆ (cond i G F).dom :=

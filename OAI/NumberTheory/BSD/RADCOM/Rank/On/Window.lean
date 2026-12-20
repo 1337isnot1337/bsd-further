@@ -215,11 +215,6 @@ theorem map_glb (hr : IsRankOn a b r) (hs : IsStrictOn c d s)
 variable [SupSet β] [InfSet β] (hr : IsRankOn a b r) (hs : IsRankOn c d s)
 include hr hs
 
-theorem map_sSup {u : Set α} (hn : u.Nonempty) (hu : u ⊆ Icc a b) :
-    f (sSup u) = sSup (f '' u) :=
-  (hf.map_lub hr hs.toIsStrictOn hn hu).unique
-    (hs.lub (hn.image _) (image_subset_iff.mpr (fun _ hx => hf.mem (hu hx))))
-
 theorem map_sInf {u : Set α} (hn : u.Nonempty) (hu : u ⊆ Icc a b) :
     f (sInf u) = sInf (f '' u) :=
   (hf.map_glb hr hs.toIsStrictOn hn hu).unique

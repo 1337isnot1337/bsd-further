@@ -226,16 +226,6 @@ theorem legal_iff (X : HMat G.I) :
 theorem margin_pos : G.margin.PosDef :=
   (G.legal_iff _).mp G.legal
 
-theorem free_slot {A : Type} [Fintype A] (a : A) :
-    (G.P.slot a).Free := by
-  rw [G.half.free_iff (G.half.repeat A)]
-  intro i
-  constructor
-  · rintro ⟨⟨a',j⟩,hj⟩
-    exact ⟨j,congrArg Prod.snd hj⟩
-  · rintro ⟨j,rfl⟩
-    exact ⟨(a,j), rfl⟩
-
 
 theorem free_repeatEmb {A B : Type} [Fintype A] [Fintype B] (u : A ↪ B) :
     (G.P.repeatEmb u).Free := by

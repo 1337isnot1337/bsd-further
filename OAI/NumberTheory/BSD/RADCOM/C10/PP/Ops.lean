@@ -159,10 +159,6 @@ theorem map_inf_of_mono (U V : Term s P X) (hf : f :ₒ X ⟶ Y) (hm : f.Mono) :
 
 end Map
 
-theorem comap_sup_of_epi (U V : Term s P Y) (hf : f :ₒ X ⟶ Y) (he : f.Epi) :
-    (U ⊔ V).comap X f = U.comap X f ⊔ V.comap X f := by
-  rw [← comap_sup_map, map_comap_of_epi V hf he]
-
 instance : IsModularLattice (Term s P X) where
   sup_inf_le_assoc_of_le y _ h c := sup_inf_le_assoc_of_le (y.eval c) (h c)
 

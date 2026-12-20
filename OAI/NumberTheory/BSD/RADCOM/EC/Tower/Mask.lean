@@ -83,11 +83,6 @@ theorem Graded.rowsOn_mul_eq (h : A.Graded K c d) (B : QMat κ γ) (s : Set C) :
     (A * B).rowsOn (c ⁻¹' s) = A * B.rowsOn (d ⁻¹' s) := by
   rw [rowsOn_mul, h.rowsOn_eq_colsOn, mul_rowsOn]
 
-theorem Graded.colsOn_mul_eq {B : QMat κ γ} (h : B.Graded K d e)
-    (A : QMat ι κ) (s : Set C) :
-    (A * B).colsOn (e ⁻¹' s) = A.colsOn (d ⁻¹' s) * B := by
-  rw [colsOn_mul, ← h.rowsOn_eq_colsOn, mul_rowsOn]
-
 end QMat
 
 namespace HMat
@@ -122,11 +117,6 @@ theorem onSet_add_onSet_compl (h : A.Graded K c) (s : Set C) :
   apply ext
   rw [mat_add, h.onSet_eq_rowsOn, h.onSet_eq_rowsOn]
   exact A.mat.rowsOn_add_rowsOn_compl _
-
-theorem onSet_le (h : A.Graded K c) (h0 : 0 ≤ A) (s : Set C) :
-    A.onSet (c ⁻¹' s) ≤ A := by
-  conv_rhs => rw [← h.onSet_add_onSet_compl s]
-  exact le_add_of_nonneg_right (onSet_nonneg _ h0)
 
 end Graded
 

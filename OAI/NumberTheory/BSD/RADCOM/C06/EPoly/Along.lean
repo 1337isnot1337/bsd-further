@@ -141,14 +141,6 @@ theorem isClosed_along (p : Poly E) : IsClosed {v | p.Along v} := by
 
 open Filter Topology
 
-theorem along_of_tendsto {ι : Type*} {f : ι → Poly E} {l : Filter ι} [l.NeBot]
-    (hf : ∀ x, Tendsto (fun i => f i x) l (𝓝 (p x)))
-    (h : ∀ᶠ i in l, (f i).Along v) : p.Along v := by
-  simp_rw [along_iff] at h ⊢
-  intro x
-  exact tendsto_nhds_unique_of_eventuallyEq ((hf _).sub (hf _)) ((hf _).sub (hf _))
-    (h.mono fun i hi => hi x)
-
 theorem Along.d_nonneg (h : p.Along v) {x : E}
     (hh : ∀ t : ℝ, 0 ≤ t → 0 ≤ p (x + t • v)) : 0 ≤ (d v • p) x := by
   by_contra! hd
@@ -181,9 +173,5 @@ theorem shift_sum (h : ∀ i ∈ s, p.Along (v i)) :
     rw [Finset.sum_insert hi, Finset.prod_insert hi, shift_add,
       ih (fun j hj => h j (Finset.mem_insert_of_mem hj)), mul_smul]
     exact ((h i (Finset.mem_insert_self ..)).op _).shift_eq
-
-theorem eval_add_sum (h : ∀ i ∈ s, p.Along (v i)) (x : E) :
-    p (x + ∑ i ∈ s, v i) = ((∏ i ∈ s, (1 + d (v i))) • p) x := by
-  rw [← shift_apply, shift_sum h]
 
 end OAI.NumberTheory.BSD.RADCOM.Eul.Poly

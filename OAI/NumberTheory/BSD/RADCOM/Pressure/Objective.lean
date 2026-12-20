@@ -165,17 +165,6 @@ lemma Law.supermod_pObj (h : D.Law) (hp : p.Nonneg)
   simp only [pObj]
   linarith only [h.supermod hx hy, hp.loss_submod x y, congrArg (t * ·) (len_val x y)]
 
-omit [OrderBot L] in
-lemma penalize_increment (D : Deg L ℝ) (hp : p.Nonneg) :
-    D.Increment (D.penalize p) (-p.mass) 0 where
-  iff _ := .rfl
-  lower {x y} _ _ h := by
-    rw [deg_penalize, deg_penalize, ← gap_of_ge h]
-    linarith only [hp.loss_sub_le y x]
-  upper _ _ h := by
-    rw [deg_penalize, deg_penalize]
-    linarith only [hp.loss_mono h]
-
 variable [TopologicalSpace L] [ContinuousInf L] [ContinuousLen L]
 
 lemma Good.penalize (h : D.Good) (hp : p.Nonneg) : (D.penalize p).Good where

@@ -44,9 +44,6 @@ variable {l l' : Lane a} {j j' : Fin 4} {m n : ℕ} {s t : Finset (Lane a)}
 @[simp] lemma μ_inj : μ l j = μ l' j' ↔ l = l' ∧ j = j' := by
   simp [μ, Encodable.encode_injective.eq_iff]
 
-lemma μ_injective (l : Lane a) : Function.Injective (μ l) :=
-  fun _ _ h => (μ_inj.mp h).2
-
 @[simp] lemma ξ_inj : ξ m = ξ n ↔ m = n := by simp [ξ]
 
 lemma ξ_injective : Function.Injective ξ := fun _ _ => ξ_inj.mp

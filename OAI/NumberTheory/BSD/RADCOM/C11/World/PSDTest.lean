@@ -79,10 +79,6 @@ theorem test_columns (hX : 0 ≤ X) : (w.test q X).Columns :=
 section
 variable {A B : (W.word I).Col} {f : C.Arr}
 
-theorem test_integral (hX : 0 ≤ X) (hf : ∀ x, (w.probe q x).Integral A B f) :
-    (w.test q X).Integral A B f :=
-  (h.matrixLaw q).integral hX fun p => hf p.vec
-
 end
 
 section

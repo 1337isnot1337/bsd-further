@@ -63,8 +63,6 @@ theorem d_le {Y : C.Cut} (h : (g.d A).Reg Y) : Y ≤ V.full :=
 
 variable (g A)
 
-lemma dLat_reg (Y) : (g.dLat A).Reg Y ↔ (g.d A).Reg Y := .rfl
-lemma dLat_deg (Y) : (g.dLat A).deg Y = (g.d A).deg Y := rfl
 
 end Grid
 end OAI.NumberTheory.BSD.RADCOM.C11

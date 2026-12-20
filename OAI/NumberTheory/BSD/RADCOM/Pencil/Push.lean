@@ -241,15 +241,6 @@ end
 section
 variable {L} {K : C.Map D}
 
-theorem push_homOn (η : L.Trans K) (hf : F.All L.Dom) :
-    (F.push L).HomOn (F.push K) (fun u => η.app (F.obj u)) F.dom where
-  on _ := η.on _
-  natural {u v s} hu hv _ := by
-    unfold All at hf
-    have e := η.natural' (F.map u v s) (by wt) (by wt)
-    rw [src_map, tgt_map] at e
-    exact e
-
 end
 
 /-! ## Reflection -/

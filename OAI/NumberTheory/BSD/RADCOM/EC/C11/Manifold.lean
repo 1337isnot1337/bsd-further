@@ -64,8 +64,6 @@ instance (e : I ≃ J) : IsIso (rename e) :=
 lemma additive_axis (i : I) : (axis i).Additive := Hom.Additive.proj
 lemma additive_axes [Space.Group X] {x : I → (X ⟶ M)} (h : ∀ i, (x i).Additive) :
     (axes x).Additive := Hom.Additive.pi h
-lemma additive_rename (f : I → J) : (rename f).Additive :=
-  additive_axes fun _ => additive_axis _
 
 end Axis
 
@@ -94,8 +92,6 @@ def tors (a : I → Γ) : X ⟶ mp I := axes fun i => tor (a i)
 @[simp] lemma tors_axis (a : I → Γ) (i : I) :
     tors (X := X) a ≫ axis i = tor (a i) := rfl
 
-lemma tor_apply (x : Γ) (z : X R) :
-    tor x z = M.mapOne (Algebra.ofId KB R) (torpt x) := rfl
 lemma tor_apply_testKB (x : Γ) (z : X testKB) : tor x z = torpt x := value_tor x
 
 @[simp] lemma tors_apply (a : I → Γ) (z : X R) (i : I) :
@@ -106,8 +102,6 @@ lemma tors_apply_testKB (a : I → Γ) (z : X testKB) : tors a z = torspt a := v
 @[simp] lemma comp_tors (f : Y ⟶ X) (a : I → Γ) : f ≫ tors a = tors a := rfl
 lemma tors_rename (a : J → Γ) (f : I → J) :
     tors (X := X) a ≫ rename f = tors (a ∘ f) := rfl
-lemma rename_torspt (f : I → J) (a : J → Γ) :
-    rename f (torspt a) = torspt (a ∘ f) := rfl
 
 @[simp] lemma pull_theta_tor (x : Γ) : theta.pull (tor (X := X) x) = 0 := by
   exact congrArg (fun L => Line.pull L X.toPt) (Curve.theta_pt (Curve.aux.points KB x.val))

@@ -52,8 +52,6 @@ theorem grid_mono (h : n ∣ m) : E.grid n ≤ E.grid m := by
   intro P hp
   rw [mem_grid, Nat.mul_comm, mul_smul, E.mem_grid.mp hp, smul_zero]
 
-theorem mem_tors {P} : P ∈ E.tors ↔ IsOfFinAddOrder P := .rfl
-
 theorem mem_tors_grid {P} : P ∈ E.tors ↔ ∃ n, 0 < n ∧ P ∈ E.grid n :=
   isOfFinAddOrder_iff_nsmul_eq_zero
 

@@ -30,10 +30,6 @@ variable {μ : Measure α} {s : Set α}
 lemma piSystem (μ : Measure α) : IsPiSystem {s | ContinuitySet μ s} :=
   fun _ hs _ ht _ ↦ inter hs ht
 
-lemma of_ac (h : ContinuitySet μ s) {ν : Measure α} (hac : ν ≪ μ) :
-    ContinuitySet ν s :=
-  ⟨h.measurableSet, hac h.null⟩
-
 lemma preimage_ae [OpensMeasurableSpace β] {f : α → β} {t : Set β}
     (h : ContinuitySet (μ.map f) t) (hm : Measurable f) (hc : ∀ᵐ x ∂μ, ContinuousAt f x) :
     ContinuitySet μ (f ⁻¹' t) := by

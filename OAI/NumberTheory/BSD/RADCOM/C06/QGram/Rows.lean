@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Tensor
@@ -136,10 +137,6 @@ lemma rat_smul (h : x.RealRay c s) (r : ℚ) : (r • x).RealRay c s := by
 lemma mul {P : QMat ℕ ℕ} (h : x.RealRay c s) (hp : P.Tint) (hr : P.EntriesIn qReal)
     (hc : P.Cols t) : (x*P).RealRay c t :=
   ⟨h.tint.mul hp, h.real.mul hr, hc.mul x⟩
-
-lemma unitRow_mul {P : QMat ℕ ℕ} (hp : P.Tint) (hr : P.EntriesIn qReal)
-    (hc : P.Cols t) (i : ℕ) : (unitRow i * P).RealRay (color i) t :=
-  (unit (Finset.mem_singleton_self i)).mul hp hr hc
 
 lemma decomp (h : x.RealRay c s) :
     x = ∑ i ∈ s with color i = c, (x () i).re • unitRow i := by

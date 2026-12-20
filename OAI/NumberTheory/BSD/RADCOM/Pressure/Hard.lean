@@ -249,11 +249,6 @@ lemma tendsto_PLo_push (t : ℝ) :
     Tendsto (fun w => D.PLo (p.push w a) (t+w)) atTop (𝓝 ((D.restrict (a ≤ ·)).PLo p t)) :=
   (h.lower hp ne t).1
 
-lemma tendsto_P_push' (t : ℝ) :
-    Tendsto (fun w => D.P (p.push w a) (t+w) - w * len a) atTop
-      (𝓝 ((D.restrict (a ≤ ·)).P p t)) :=
-  (h.lower hp ne t).2
-
 end
 
 omit hp

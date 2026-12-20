@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
@@ -44,11 +45,6 @@ variable {Y : Tests T C} {S : Finset Edge}
 namespace Valid
 variable (h : Y.Valid)
 include h
-
-lemma fine_single (e : Edge) : (Y {e}).Fine := h.fine (.singleton e)
-
-lemma supp_single (e : Edge) : (Y {e}).supp = e.supp :=
-  (h.supp (.singleton e)).trans (footprint_singleton e)
 
 lemma disjoint {s : Finset ℕ} (hf : Fresh s S) : Disjoint s (Y S).supp :=
   h.supp hf.batch ▸ hf.disjoint

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.ThetaWord
@@ -103,22 +104,6 @@ theorem pairMark_apply (c : PairChannel I) :
 @[simp] theorem pairMark_right (a : Channel I) :
     pairMark (0, a) = markG a (fun i => axis (i, 1)) := by
   simp [pairMark_apply]
-
-theorem pairMark_gi_smul (c : PairChannel I) :
-    pairMark (gi • c) = pairMark c ≫ kbRootI.hom := by
-  simp [pairMark_apply, markG_gi_smul, kbRootI.additive.add_comp]
-
-theorem pairMark_split [Fintype J] [Fintype K] (e : J ⊕ K ≃ I)
-    {a : PairChannel I} {l : PairChannel J} {r : PairChannel K}
-    (hl₁ : ∀ j, a.1 (e (.inl j)) = l.1 j)
-    (hl₂ : ∀ j, a.2 (e (.inl j)) = l.2 j)
-    (hr₁ : ∀ k, a.1 (e (.inr k)) = r.1 k)
-    (hr₂ : ∀ k, a.2 (e (.inr k)) = r.2 k) :
-    pairMark a =
-      (rename (fun p => (e (.inl p.1), p.2)) ≫ pairMark l) +
-      (rename (fun p => (e (.inr p.1), p.2)) ≫ pairMark r) := by
-  rw [pairMark_apply, markG_split e hl₁ hr₁, markG_split e hl₂ hr₂, add_add_add_comm]
-  simp [pairMark_apply, comp_markG]
 
 /-- The geometric realization of a theta word. -/
 def wordLine : ThetaWord I →+ Line (mp (I × Fin 2)) :=

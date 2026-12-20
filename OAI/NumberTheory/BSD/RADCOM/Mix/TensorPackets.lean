@@ -186,12 +186,6 @@ lemma obj_marks (hp : Spread p) (hw : 0 < w) :
 variable [T.Laws] [M.Energy] [M.Transfer] [PacketAPI]
 
 omit [PacketAPI] in
-lemma hpacket_pure (t : Post a) (hw : 0 < w) (P r) :
-    M.hpacket t.pure (w • t.sq) t.z P r = W.jet T.E t.z w P r := by
-  rw [t.sq_eq]
-  exact M.hpacket_axis t.color_z hw _ _
-
-omit [PacketAPI] in
 lemma bpacket_pure (t : Post a) (hw : 0 < w) (P r) :
     M.bpacket t.pure (w • t.sq) t.z P r =
       (W.η.ob (W.unary t.z w)).perp (W.jet T.E t.z w P r) := by

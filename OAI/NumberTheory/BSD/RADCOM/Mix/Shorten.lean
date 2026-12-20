@@ -131,11 +131,6 @@ local notation "v" => W.place p
 variable [BackAPI] (hh : 0 ≤ h)
 include hh
 
-lemma redShort_add (hf : b.Fits Q d) (hm : Adm d m) (hn : Adm d n) :
-    M.redShort v h b Q d (m+n) = M.redShort v h b Q d m + M.redShort v h b Q d n := by
-  rw [redShort, M.redMult_add p hh hf hm hn, Arr.back_add]
-  rfl
-
 lemma redShort_mul (hd : b.Fits Q d) (he : b.Fits (Q-d) e)
     (hm : Adm d m) (hn : Adm e n) :
     M.redShort v h b Q (d+e) (m*n) =

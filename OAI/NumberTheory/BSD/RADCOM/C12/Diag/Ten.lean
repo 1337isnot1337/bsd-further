@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Perm
@@ -37,14 +38,8 @@ lemma tgt_ten : (s.ten P).tgt = s.ten (fun i => (P i).tgt) :=
 lemma b_list_ten : (l.ten P).b = l.ten (fun i => (P i).b) :=
   ten_map b rfl (fun _ _ => rfl) _ _
 
-lemma b_ten : (s.ten P).b = s.ten (fun i => (P i).b) :=
-  b_list_ten s.toList P
-
 lemma n_list_ten : (l.ten P).n = l.ten (fun i => (P i).n) :=
   ten_map n rfl (fun _ _ => rfl) _ _
-
-lemma n_ten : (s.ten P).n = s.ten (fun i => (P i).n) :=
-  n_list_ten s.toList P
 
 lemma src_list_ten : (l.ten P).src = l.ten (fun i => (P i).src) :=
   ten_map src rfl (fun _ _ => rfl) _ _
@@ -54,9 +49,6 @@ lemma src_ten : (s.ten P).src = s.ten (fun i => (P i).src) :=
 
 lemma g_list_ten : (l.ten P).g = l.ten (fun i => (P i).g) :=
   ten_map g rfl (fun _ _ => rfl) _ _
-
-lemma g_ten : (s.ten P).g = s.ten (fun i => (P i).g) :=
-  g_list_ten s.toList P
 
 end
 

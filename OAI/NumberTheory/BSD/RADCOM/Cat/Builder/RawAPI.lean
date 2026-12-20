@@ -239,10 +239,6 @@ theorem arrow_hom_of_on {a} (ha : a :ₒ r.obj A ⟶ r.obj B) :
   obtain ⟨f,hf,rfl⟩ := r.exists_arrow ha
   exact r.arrow_congr (r.hom_arrow f hf)
 
-theorem arrow_hom (A B a) :
-    r.arrow _ (r.admits_hom A B a) = (r.obj B).id ⊚ a ⊚ (r.obj A).id :=
-  Arr.ext rfl rfl fun _ => rfl
-
 theorem map_arrow (S) :
     (r.arrow f hf).map S = r.cut _ (hf.map (r.piece_good A S)) :=
   Cut.sg_injective (r.map_block S.sg f)
@@ -271,10 +267,6 @@ theorem piece_comap {a} (ha : a :ₒ r.obj A ⟶ r.obj B) (T) :
   obtain ⟨f,hf,rfl⟩ := r.exists_arrow ha
   rw [comap_arrow, piece_cut, hom_arrow]
 
-theorem ker_arrow :
-    (r.arrow f hf).ker = r.cut _ (hf.comap (r.good_bot B)) := by
-  rw [r.cut_comap f hf _ (r.good_bot B), cut_bot]; rfl
-
 theorem im_arrow :
     (r.arrow f hf).im = r.cut _ (hf.map (r.good_top A)) :=
   (r.cut_map f hf _ (r.good_top A)).symm
@@ -297,11 +289,6 @@ theorem cut_graph :
     r.cut (r.graph f) hf = (r.arrow f hf).graph := by
   rw [Arr.graph, src_arrow, ← arrow_id, ← arrow_both, im_arrow]
   exact r.cut_congr (r.graph_eq_map f)
-
-theorem piece_graph {a} (ha : a :ₒ r.obj A ⟶ r.obj B) :
-    r.piece (r.plus A B) a.graph = r.graph (r.hom A B a) := by
-  obtain ⟨f,hf,rfl⟩ := r.exists_arrow ha
-  rw [← cut_graph, piece_cut, hom_arrow]
 
 end Arrows
 end Raw

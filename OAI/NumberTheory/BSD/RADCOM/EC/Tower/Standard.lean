@@ -156,15 +156,6 @@ lemma pull {P : QMat ι κ} (h : A.Standard g c) (hp : P.Integral g c d)
   exact (h.sub_diagPart.pull hp).standard.add
     (of_diagonal (h.integral.diagPart.pull hp) ((diagPart_diagonal _).pull _ hs))
 
-lemma pull_select [Finite ι] {f : ι → κ} (h : A.Standard g c) (hf : ∀ i, d (f i) = c i) :
-    (A.pull (.select f)).Standard g d := by
-  classical
-  apply h.pull (.select hf)
-  intro i j k hj hk
-  have hj' : f i = j := Classical.byContradiction fun h => hj (by simp [QMat.select_apply,h])
-  have hk' : f i = k := Classical.byContradiction fun h => hk (by simp [QMat.select_apply,h])
-  exact hj'.symm.trans hk'
-
 lemma select [Finite κ] {f : κ → ι} (h : A.Standard g c)
     (hf : ∀ i, c (f i) = d i) (hi : Function.Injective f) :
     (A.select f).Standard g d := by

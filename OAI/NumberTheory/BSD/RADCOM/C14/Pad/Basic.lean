@@ -93,14 +93,6 @@ theorem move_add (f g) : S.move b (fun a => f a + g a) = S.move b f ⊚ S.move b
   unfold move
   rwₒ [h, (b.prod S.u).arrow_trans (b.prod S.u), comp_mul_id]
 
-theorem slide_neg (r : G) : S.slide (-r) = (S.slide r).inv :=
-  ((S.iso_slide r).inv_eq_of_left (by wt)
-    (by rw [← slide_add, neg_add_cancel, slide_zero, src_slide])).symm
-
-theorem move_neg (f) : S.move b (fun a => -f a) = (S.move b f).inv :=
-  ((S.iso_move b f).inv_eq_of_left (by wt)
-    (by rw [← move_add]; simp)).symm
-
 omit [BackAPI] in
 theorem move_const (r : G) : S.move b (fun _ => r) = b.box.back.id * S.slide r := by
   have h : shear (fun _ : α => r) = (Equiv.refl α).prodCongr (Equiv.addRight r) := by ext <;> rfl
@@ -147,10 +139,6 @@ theorem move_snd (f : β → G) :
 
 theorem shift_add (f g) : S.shift b (fun a => f a + g a) = S.shift b f ⊚ S.shift b g := by
   rwₒ [shift, shift, shift, move_add, W.Harr_comp]
-
-theorem shift_neg (f) : S.shift b (fun a => -f a) = (S.shift b f).inv :=
-  ((S.iso_shift b f).inv_eq_of_left (by wt)
-    (by rw [← shift_add]; simp)).symm
 
 variable [W.Strict]
 

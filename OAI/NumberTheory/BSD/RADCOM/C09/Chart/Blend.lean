@@ -148,13 +148,6 @@ private theorem eq_zero (g : ι → ℝ) {i : ι} (hi : 0 < w i)
   (mul_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hn j)).mp hs i
     (Finset.mem_univ _))).resolve_left hi.ne'
 
-theorem integral_of_pos (r : c.Integral A B f) {i} (hi : 0 < w i) :
-    (cs i).Integral A B f := by
-  have rat (j) := (h.rational_iff j).mp r.toRational
-  refine ⟨rat i, eq_zero (fun i => (cs i).pole A B f)
-    hi ((h.pole r.toRational).symm.trans r.pole_eq) ?_⟩
-  exact fun j => mul_nonneg (h.nonneg j) ((rat j).pole_nonneg (h.lawful j))
-
 theorem full [G.Ab] {q} (hs : ∀ i, (cs i).Full q) : c.Full q where
   incl hx := h.tight fun i => (hs i).incl ((h.reg i).mp hx)
   proj hx := h.tight fun i => (hs i).proj ((h.reg i).mp hx)

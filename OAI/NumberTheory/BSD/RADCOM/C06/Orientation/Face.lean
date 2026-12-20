@@ -108,11 +108,6 @@ lemma perm_outside {i} (hi : i ∉ e.supp) (hi' : i ∉ f.supp) : e.perm f i = i
   exact Eq.trans (Equiv.swap_apply_of_ne_of_ne ((swap e.a f.a).injective.ne hi.2)
     (h.symm ▸ hi'.2)) h
 
-private lemma color_swap {a b} (h : color a = color b) (i) :
-    color (swap a b i) = color i := by
-  rw [Equiv.swap_apply_def]
-  split_ifs <;> simp_all
-
 
 namespace Maps
 

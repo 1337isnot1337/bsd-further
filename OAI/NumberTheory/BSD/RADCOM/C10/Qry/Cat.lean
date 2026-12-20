@@ -270,22 +270,6 @@ theorem preserving_toWithPins {A : Atom I} {P : Pins I} {t : P.J ↪ Shade} (h :
     (A.toWithPins P t).Preserving :=
   ⟨stitch'_inr h, fun _ => rfl⟩
 
-def toWithInd (A : Atom I) (v : Ind I) (k : ℕ) :
-    AtomEmb (.refl _) A (A.withInd v k) where
-  spr := .refl _
-  ind := .inl
-  cols := (PinEmb.refl A.spr).compat
-  verts _ := (Ind.map_refl _).symm
-  edges _ _ := rfl
-
-def inclInd (A : Atom I) (v : Ind I) (k : ℕ) :
-    AtomEmb (.refl _) (v.atom k) (A.withInd v k) where
-  spr := show Empty ↪ _ from Function.Embedding.ofIsEmpty
-  ind := .inr
-  cols := QMat.ext fun _ j => Empty.elim j
-  verts _ := (Ind.map_refl _).symm
-  edges _ _ := rfl
-
 /-- Lift with no other changes. -/
 def mapEmb (A : Atom I) (f : I ↪ I') : AtomEmb f A (A.map f) where
   spr := .refl _

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Desk
@@ -241,10 +242,6 @@ variable (t : PinSplit P R Q) (t' : PinSplit P' R' Q')
 @[simp] theorem right_cross :
     t.right.trans (t.cross t' u v ha) = v.trans t'.right := by
   rw [cross, right_glue]
-
-def squareCross (hs : Function.Surjective v.pin) :
-    t.Square t' u (t.cross t' u v ha) :=
-  ⟨v, left_cross .., right_cross .., hs⟩
 
 end PinSplit
 

@@ -169,11 +169,6 @@ theorem arr_local (u : L P) (v : R P) (i j : I) :
     (left P u * right P v).arr i j = (u i).arr * (v j).arr := by
   rwₒ [arr_mul, arr_left, arr_right, ← comp_mul_comp, comp_id, id_comp]
 
-theorem commute_local (u : L P) (v : R P) : Commute (left P u) (right P v) := by
-  show _ * _ = _
-  ext i j : 1
-  rwₒ [arr_local, arr_mul, arr_left, arr_right, ← comp_mul_comp, comp_id, id_comp]
-
 /-- Two-by-two matrix at the left sites. -/
 def localBlock (u v w z : L P) : L (P*bit) := fun i =>
   let s := (P.l i).twice

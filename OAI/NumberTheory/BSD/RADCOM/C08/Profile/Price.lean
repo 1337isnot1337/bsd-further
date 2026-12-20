@@ -31,30 +31,6 @@ lemma regular_congr {k k' : KernelPrice G}
     rw [he h.lsc]
     exact h.finite w
 
-lemma basic_congr {k k' : KernelPrice G} [hk : k.Basic]
-    (he : ∀ ⦃P : Profile G⦄, P.Lsc → ∀ w, k.cost w P = k'.cost w P) : k'.Basic where
-  nonneg hp w := by rw [← he hp]; exact Basic.nonneg hp w
-  eq_zero hp _ hw := by rw [← he hp]; exact Basic.eq_zero hp hw
-  zero w := by rw [← he lsc_zero]; exact Basic.zero _
-  lower hp w := by rw [← he hp]; exact Basic.lower hp w
-  rt hp w z := by rw [← he hp, ← he (hp.rt z)]; exact Basic.rt hp w z
-  ltv hp w z := by rw [← he hp, ← he (hp.ltv z)]; exact Basic.ltv hp w z
-  scale hp w _ hr := by rw [← he hp, ← he (hp.scale _)]; exact Basic.scale hp w hr
-  regular hp _ hw hc := by
-    rw [← he hp] at hc
-    exact (regular_congr he).mp (Basic.regular hp hw hc)
-  regular_sup := by
-    intro _ _
-    simp only [← regular_congr he]
-    exact Basic.regular_sup
-  regular_inf := by
-    intro _ _
-    simp only [← regular_congr he]
-    exact Basic.regular_inf
-  exists_thin ε h := by
-    simp only [← regular_congr he]
-    exact Basic.exists_thin ε h
-
 variable (k : KernelPrice G) [k.Basic]
 
 lemma regular_zero : k.Regular 0 :=

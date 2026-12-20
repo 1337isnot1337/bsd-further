@@ -141,12 +141,6 @@ theorem extend_shiftFactor (h : (L-M).Ready 0) (t : pt A ⟶ X) (φ : A →+* B)
       h.extend_canon, h.symm.extend_canon, base_sub, base_sub]
   rfl
 
-theorem extend_shift (h : (L-M).Ready 0) (t : pt A ⟶ X) (φ : A →+* B) (s : X.Fn) :
-    X.extend φ (L.shift M t s) =
-      (L.base φ).shift (M.base φ) (t.base φ) (X.extend φ s) := by
-  rw [shift_def, map_mul, h.extend_shiftFactor, extend_comap, base_translate]
-  rfl
-
 end Ready
 
 variable {t}

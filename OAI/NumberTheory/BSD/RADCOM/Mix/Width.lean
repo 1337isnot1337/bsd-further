@@ -268,9 +268,6 @@ lemma ok_ray (c) {w : ℚ} (h : 0 < w) : p.OK (w • p.ray c) w :=
   p.ok ((p.width_ray c).rat_smul w)
     (by rw [HMat.onSet_rat_smul, p.mark_ray]) h
 
-lemma ok_sq {w : ℚ} (h : 0 < w) : p.OK (w • p.sq) w := by
-  simpa only [ray_zero] using p.ok_ray 0 h
-
 variable {p} {w w' r : ℚ}
 
 lemma OK.rat_smul (h : p.OK Q w) (hr : 0 < r) : p.OK (r • Q) (r*w) :=

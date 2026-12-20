@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Defs
@@ -38,8 +39,6 @@ def I : Set ℝ := Ioo w.left w.right
 lemma isOpen_I : IsOpen w.I := isOpen_Ioo
 
 lemma measurableSet_I : MeasurableSet w.I := w.isOpen_I.measurableSet
-
-lemma nonempty_I : w.I.Nonempty := nonempty_Ioo.mpr w.left_lt_right
 
 variable {G : QGroup}
 

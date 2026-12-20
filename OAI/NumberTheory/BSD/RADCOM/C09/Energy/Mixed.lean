@@ -61,14 +61,6 @@ lemma q_scale (a : ℝ) :
   simp only [amp, add_apply, add_mul]
   exact integral_add P.integrable_amp Q.integrable_amp
 
-lemma amp_sub {P Q : Profile G} (h : Q ≤ P) :
-    (P-Q).amp = P.amp - Q.amp := by
-  rw [eq_sub_iff_add_eq, ← amp_add, tsub_add_cancel_of_le h]
-
-lemma amp_sum {ι : Type*} (s : Finset ι) (f : ι → Profile G) :
-    (∑ i ∈ s, f i).amp = ∑ i ∈ s, (f i).amp :=
-  map_sum (⟨⟨amp, amp_zero⟩, amp_add⟩ : Profile G →+ ℝ) f s
-
 @[simp] lemma q_rt (y : Z G) : (P.rt y).q = P.q * y.s := by
   rw [q, q, ← integral_mul_right_eq_self _ y,
     ← integral_mul_const_of_integrable P.integrable_q]
@@ -105,19 +97,5 @@ lemma rev_smul_s_inv (z : Z G) :
   refine integral_congr_ae (Eventually.of_forall fun z => ?_)
   simpa only [norm_star, norm_smul, Real.norm_of_nonneg (P.nonneg z),
     Real.norm_of_nonneg (P.rev.nonneg z⁻¹)] using congrArg norm (P.rev_smul_s_inv z)
-
-/-- Estimate for a thin layer whose quaternion varies little. -/
-lemma norm_q_sub_smul_le (c : ℍ) {ε : ℝ}
-    (h : ∀ z ∈ P.support, dist z.s c ≤ ε) :
-    ‖P.q - P.mass • c‖ ≤ P.mass * ε := by
-  rw [q, mass, ← integral_smul_const, ← integral_mul_const,
-    ← integral_sub P.integrable_q (P.integrable.smul_const c)]
-  refine norm_integral_le_of_norm_le (P.integrable.mul_const ε)
-    (Eventually.of_forall fun z => ?_)
-  rw [← smul_sub, norm_smul, Real.norm_of_nonneg (P.nonneg z)]
-  by_cases hz : z ∈ P.support
-  · rw [← dist_eq_norm]
-    exact mul_le_mul_of_nonneg_left (h z hz) (P.nonneg z)
-  · rw [P.eq_zero_of_notMem_support hz, zero_mul, zero_mul]
 
 end OAI.NumberTheory.BSD.RADCOM.Profile

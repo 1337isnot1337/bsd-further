@@ -111,15 +111,6 @@ lemma mem_dual {d : Matrix m n X.Fn} :
   refine ⟨fun h => ?_, fun h => dual_mem h⟩
   simpa only [dual_dual] using dual_mem h
 
-def dualEquiv (V : Bundle X m) (W : Bundle X n) :
-    V.hom W ≃ₗ[X.Reg] W.dual.hom V.dual where
-  toFun d := ⟨d.valᵀ, dual_mem d.property⟩
-  invFun d := ⟨d.valᵀ, mem_dual.mp d.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
 lemma Frame.dual {e : Matrix m m X.Fn} (h : V.Frame e) : V.dual.Frame e⁻¹ᵀ where
   mem := by simpa only [dual_free] using dual_mem h.inv_mem
   unit := Mat.unit_transpose (Mat.unit_inv h.unit)

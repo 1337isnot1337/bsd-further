@@ -59,14 +59,10 @@ theorem region_mono (h : S ⊆ D) : region S ⊆ region D :=
 @[simp] theorem eyes_empty : eyes ∅ = ∅ := by simp [eyes]
 @[simp] theorem eyes_singleton : eyes {t} = {t.y} := by simp [eyes]
 theorem eyes_union : eyes (S ∪ D) = eyes S ∪ eyes D := Finset.image_union ..
-theorem eyes_mono (h : S ⊆ D) : eyes S ⊆ eyes D :=
-  Finset.image_subset_image h
 
 @[simp] theorem legs_empty : legs ∅ = ∅ := by simp [legs]
 @[simp] theorem legs_singleton : legs {t} = {t.z} := by simp [legs]
 theorem legs_union : legs (S ∪ D) = legs S ∪ legs D := Finset.image_union ..
-theorem legs_mono (h : S ⊆ D) : legs S ⊆ legs D :=
-  Finset.image_subset_image h
 
 @[simp] theorem edges_empty : edges ∅ = ∅ := by simp [edges]
 @[simp] theorem edges_singleton : edges {t} = t.tests := by simp [edges]
@@ -77,8 +73,6 @@ theorem edges_mono (h : S ⊆ D) : edges S ⊆ edges D :=
 @[simp] theorem pins_empty : pins ∅ = ∅ := by simp [pins]
 @[simp] theorem pins_singleton : pins {t} = footprint t.tests := by simp [pins]
 theorem pins_union : pins (S ∪ D) = pins S ∪ pins D := by simp [pins, edges_union]
-theorem pins_mono (h : S ⊆ D) : pins S ⊆ pins D :=
-  footprint_mono (edges_mono h)
 
 theorem mem_pins : i ∈ pins D ↔ ∃ t ∈ D, i ∈ footprint t.tests := by
   simp [pins, edges, footprint, Finset.biUnion_biUnion]

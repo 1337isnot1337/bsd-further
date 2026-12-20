@@ -69,14 +69,6 @@ theorem cone_singleton (n : Net Λ L) (p : Pairing Λ) (i : ℕ)
     exact ⟨⟨b, fun _ => g, fun _ => y, fun _ => z⟩,
       (Test.allows_singleton hp).mpr ⟨hb,hpaid⟩, rect_frame⟩
 
-theorem cone_congr
-    (hj : ∀ i ∈ t.s, p.j i = p'.j i) (hg : ∀ i ∈ t.s, p.tag i = p'.tag i) :
-    n.cone B p t = n.cone B p' t := by
-  have hr : n.rect p t.s = n.rect p' t.s := by
-    funext r
-    exact fjoin_congr fun i hi => by rw [hj i hi, hg i hi]
-  simp only [cone, span, hr]
-
 variable [SupSet L] {sh : Shape} {rank : L → ℝ} {m : ℝ}
 
 theorem Uniform.regular_of_pair (h : n.Uniform B sh rank m)

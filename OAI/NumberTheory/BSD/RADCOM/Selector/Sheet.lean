@@ -192,17 +192,6 @@ theorem intertwines_iff (hf : f :ₒ X ⟶ Y) :
   exact ⟨fun h s ↦ ((H s).mp (h.comm s)).1, fun h ↦
     ⟨hf, fun s ↦ (H s).mpr ⟨h s, h _⟩⟩⟩
 
-theorem intertwines_iff_singleton [Finite α] (hf : f :ₒ X ⟶ Y) :
-    P.Intertwines Q f ↔ ∀ a, f.map (P.cut {a}) ≤ Q.cut {a} := by
-  rw [P.intertwines_iff Q hf]
-  refine ⟨fun h _ ↦ h _, fun h s ↦ ?_⟩
-  have hs := s.toFinite
-  induction s, hs using Set.Finite.induction_on with
-  | empty => simp
-  | @insert a s _ _ ih =>
-    rw [← singleton_union, P.cut_union, Q.cut_union, Arr.map_sup]
-    exact sup_le_sup (h a) ih
-
 theorem commutes_iff_intertwines (f : X.End) :
     P.Commutes f ↔ P.Intertwines P f.arr :=
   ⟨fun h ↦ ⟨f.on, fun s ↦ congrArg Ob.Hom.arr (h s).symm.eq⟩,

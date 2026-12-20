@@ -29,15 +29,6 @@ theorem r (p : BPass L F G D b) {u} (hu : u ∈ D) :
   rw [p.tgt hu]
   exact (b u).r.congr' ((p.src hu).mono fun _ e => congrArg _ e.symm)
 
-theorem isoOn_cmp [L.BundleLaws] (p : BPass L F G D b) (p' : BPass L F G' D b') :
-    G.IsoOn G' (fun u => (b u).cmp (b' u)) D where
-  on hu := by rw [p.tgt hu, p'.tgt hu]; exact BLink.cmp_on ..
-  natural hu hv hs := (p.arr hu hv hs).cmp (p'.arr hu hv hs)
-  isIso hu := by
-    apply BLink.iso_cmp
-    filter_upwards [p.src hu, p'.src hu] with i h h'
-    exact h.symm.trans h'
-
 theorem eqOn (p : BPass L F G D b) (p' : BPass L F G' D b) : G.EqOn G' D where
   obj hu := (p.tgt hu).trans (p'.tgt hu).symm
   map hu hv hs := (p.arr hu hv hs).unique (p'.arr hu hv hs)

@@ -27,9 +27,6 @@ def pull (T : ι → X.Sub) (f : Y ⟶ X) : ι → Y.Sub :=
 def base (T : ι → X.Sub) (φ : A →+* B) : ι → (X.base φ).Sub :=
   fun i => (T i).base φ
 
-lemma basic_pre (h : BasicCover T) (f : Y' ⟶ X.base φ) : BasicCover (pre T f) :=
-  (h.base φ).pull f
-
 lemma basic_pull (h : BasicCover T) (f : Y ⟶ X) : BasicCover (pull T f) :=
   h.pull f
 
@@ -114,12 +111,6 @@ lemma Refines.meet_le {g : κ → ι} (h : Refines S T g) (w : Word κ n) :
     meet S w ≤ meet T (g ∘ w) :=
   le_meet fun j => (Cech.meet_le S w j).trans (h _)
 
-lemma meet_pre (f : Y' ⟶ X.base φ) (w : Word ι n) :
-    meet (pre T f) w = ((meet T w).base φ).pull f := rfl
-lemma meet_pull (f : Y ⟶ X) (w : Word ι n) :
-    meet (pull T f) w = (meet T w).pull f := rfl
-lemma meet_base (φ : A →+* B) (w : Word ι n) :
-    meet (base T φ) w = (meet T w).base φ := rfl
 
 lemma meet_nil (w : Word ι 0) : meet T w = ⊤ := eq_top_iff.mpr (le_meet (fun j => j.elim0))
 

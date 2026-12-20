@@ -83,9 +83,6 @@ def Hom.comp (g : Hom V W) (f : Hom U V) : Hom U W where
   app φ := (g.app φ).comp (f.app φ)
   comm φ x := by rw [LinearMap.comp_apply, f.comm, g.comm]; rfl
 
-lemma Good.zeroAll (h : U.Good) (hU : Subsingleton U.root) : U.ZeroAll :=
-  fun φ => (h.bc φ).subsingleton_target hU
-
 lemma ZeroAll.good (h : U.ZeroAll) : U.Good :=
   have := h (.id A)
   ⟨inferInstance, inferInstance, fun φ => IsBC.trivial_bc this (h φ)⟩

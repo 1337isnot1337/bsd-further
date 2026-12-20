@@ -169,10 +169,6 @@ theorem signal_div (f : Bool → ℝ) (k : ℝ) :
     w.signal (fun b => f b / k) = w.signal f / k := by
   unfold signal; ring
 
-theorem signal_mul (k : ℝ) (f : Bool → ℝ) :
-    w.signal (fun b => k * f b) = k * w.signal f := by
-  unfold signal; ring
-
 theorem glow_div (f : ℚ → ℚ → ℝ) (k : ℝ) :
     w.glow (fun i j => f i j / k) = w.glow f / k := by
   unfold glow; ring

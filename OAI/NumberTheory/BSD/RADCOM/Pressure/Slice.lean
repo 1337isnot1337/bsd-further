@@ -135,14 +135,6 @@ lemma H_pre (t : ℝ) :
     hx.bundle.score_bot, sub_zero] at e
   simpa using e
 
-lemma P_pre (p : Pens ι W.G.Cut) (t : ℝ) :
-    (W.D (W.pre A x)).P (p.map (W.η.arr (W.inc A x)).comap) t =
-      ((W.D A).restrict (· ≤ x)).P p t := by
-  have e := hx.preSlice.P p t
-  rw [obj_preSlice, host_preSlice, hx.eta_lo_preSlice, hx.eta_hi_preSlice,
-    hx.eta_push_preSlice, hx.bundle.law.pObj_bot, sub_zero] at e
-  simpa using e
-
 lemma pull_hi_pre (t : ℝ) :
     (W.η.arr (W.inc A x)).map ((W.D (W.pre A x)).hi t) =
       ((W.D A).restrict (· ≤ x)).hi t := by

@@ -216,9 +216,6 @@ theorem share_one
 theorem share_val :
     share (.sup e f) h x + share (.inf e f) h x = e.share h x + f.share h x :=
   measureReal_union_add_inter meas_region
-theorem frac_val :
-    frac (.sup e f) H x + frac (.inf e f) H x = e.frac H x + f.frac H x :=
-  share_val
 
 theorem frac_inf_box : frac (.inf e (box B)) H x = B.cell.half.indicator (e.frac H) x := by
   by_cases hx : x ∈ B.cell.half

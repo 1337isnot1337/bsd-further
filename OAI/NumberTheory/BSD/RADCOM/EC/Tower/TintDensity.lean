@@ -148,11 +148,5 @@ lemma Tint.mem_closure_width {A : HMat ℕ} (hA : A.Tint) (hs : A.On s) :
     A ∈ closure {x : HMat ℕ | x.Width s} :=
   closure_mono (by rintro x ⟨h,k⟩; exact ⟨h,k⟩) (hA.mem_closure_allowed hs)
 
-lemma closure_width (s : Finset ℕ) :
-    closure {x : HMat ℕ | x.Width s} = {x | x.Tint ∧ x.On s} := by
-  refine Set.Subset.antisymm (closure_minimal ?_ (isClosed_tint.inter (isClosed_on s))) ?_
-  · intro x hx; exact ⟨hx.allowed.tint,hx.on⟩
-  · rintro x ⟨h,hs⟩; exact h.mem_closure_width hs
-
 end HMat
 end OAI.NumberTheory.BSD.RADCOM

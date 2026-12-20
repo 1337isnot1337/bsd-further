@@ -29,12 +29,6 @@ variable (P R : QMat ℕ ℕ)
 and square/bracket row x to xP. -/
 def via : DiffOp (HMat ℕ) →ₐ[ℝ] DiffOp (HMat ℕ) := push (HMat.pullL P)
 
-lemma via_mul (A : DiffOp (HMat ℕ)) : via (P*R) A = via R (via P A) := by
-  have e : HMat.pullL (P*R) = (HMat.pullL R).comp (HMat.pullL P) :=
-    ContinuousLinearMap.ext fun W => HMat.pull_mul W P R
-  rw [via, e, push_comp]
-  rfl
-
 @[simp] lemma via_d (W : HMat ℕ) : via P (d W) = d (W.pull P) := push_d ..
 
 @[simp] lemma via_ux (x : QRow ℕ) : via P (ux x) = ux (x * P) := by
@@ -48,23 +42,12 @@ variable {A : DiffOp (HMat ℕ)}
 lemma On.via_diagId (h : A.On s) : via (.diagId s) A = A :=
   h fun _ hw => hw.pull_diagId
 
-lemma via_on {P : QMat ℕ ℕ} (hc : P.Cols t) (A : DiffOp (HMat ℕ)) :
-    (via P A).On t := by
-  intro f hf
-  unfold via
-  rw [← push_comp]
-  congr 2
-  exact ContinuousLinearMap.ext fun W => hf _ (W.on_pull hc)
-
 lemma On.push_eq (ha : A.On s)
     {f g : HMat ℕ →L[ℝ] HMat ℕ} (h : ∀ W, W.On s → f W = g W) :
     push f A = push g A := by
   rw [← ha.via_diagId, via, ← push_comp, ← push_comp]
   congr 2
   exact ContinuousLinearMap.ext fun W => h _ (W.on_pull_diagId s)
-
-lemma On.via_eq (ha : A.On s) (h : ∀ W : HMat ℕ, W.On s → W.pull P = W.pull R) :
-    via P A = via R A := ha.push_eq h
 
 lemma On.push (ha : A.On s)
     {f : HMat ℕ →L[ℝ] HMat ℕ} (h : ∀ W, W.On s → (f W).On t) :

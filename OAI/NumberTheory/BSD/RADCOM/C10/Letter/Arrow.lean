@@ -82,10 +82,6 @@ theorem rename_withCoeff_on (e : I ≃ K) {f : C.Arr} (hf : f :ₒ Y ⟶ Z) :
   unfold rename withCoeff
   rwₒ [← comp_mul_comp, ← comp_mul_comp, id_comp, comp_id, id_comp, comp_id]
 
-theorem rename_withCoeff (e : I ≃ K) (f : C.Arr) :
-    X.rename e f.tgt ⊚ X.withCoeff K f = X.withCoeff I f ⊚ X.rename e f.src :=
-  rename_withCoeff_on X e ⟨rfl, rfl⟩
-
 /-! ## peel -/
 
 theorem peel_eq (e : I ⊕ J ≃ K) (Y Z : C.Ob) :
@@ -106,11 +102,6 @@ theorem peel_withCoeff_on (e : I ⊕ J ≃ K)
   rwₒ [peel_eq, peel_eq, comp_assoc, withCoeff, ← comp_mul_comp, comp_id, id_comp, ← comp_assoc]
   unfold withCoeff
   rwₒ [← interchange_nat_on (id_on _) (id_on _) hf hg, comp_assoc, ← comp_mul_comp, ← id_mul, id_comp, comp_id]
-
-theorem peel_withCoeff (e : I ⊕ J ≃ K) (f g : C.Arr) :
-    X.peel e f.tgt g.tgt ⊚ X.withCoeff K (f * g) =
-      X.withCoeff I f * X.withCoeff J g ⊚ X.peel e f.src g.src :=
-  peel_withCoeff_on X e ⟨rfl, rfl⟩ ⟨rfl, rfl⟩
 
 theorem peel_mul (e : I ⊕ J ≃ K) (Y Z W : C.Ob) :
     X.peel e Y (Z * W) = X.peel e Y Z * W.id := by
@@ -135,10 +126,6 @@ theorem swap_peel (e : I ⊕ J ≃ K) (Y Z : C.Ob) :
   rwₒ [peel_eq, peel_eq, ← comp_assoc, interchange_swap_cols, comp_assoc,
     ← comp_mul_comp, swap_splitTen (fun _ => X) e, comp_id, comp_assoc,
     ← comp_mul_comp, id_comp, comp_id]
-
-theorem peel_rename (e : I ⊕ J ≃ K) (a : K ≃ L) (Y Z : C.Ob) :
-    X.peel e Y Z ⊚ X.rename a (Y * Z) = X.peel (e.trans a) Y Z := by
-  rwₒ [peel_eq, rename, comp_assoc, ← comp_mul_id, splitTen_reTen (fun _ => X) a, peel_eq]
 
 theorem rename_peel (e : I ⊕ J ≃ K) (a : L ≃ I) (b : M ≃ J) (Y Z : C.Ob) :
     X.rename a Y * X.rename b Z ⊚ X.peel e Y Z =
@@ -190,11 +177,6 @@ theorem extract_withCoeff_on (i : I ↪ K)
       X.withCoeff I f * (X.letter (Rest i) 1).id ⊚ X.extract i Y := by
   have h := peel_withCoeff_on X (Rest.split i) hf (id_on 1)
   rwa [withCoeff_id, id_one, mul_one] at h
-
-theorem extract_withCoeff (i : I ↪ K) (f : C.Arr) :
-    X.extract i f.tgt ⊚ X.withCoeff K f =
-      X.withCoeff I f * (X.letter (Rest i) 1).id ⊚ X.extract i f.src :=
-  extract_withCoeff_on X i ⟨rfl, rfl⟩
 
 theorem extract_mul (i : I ↪ K) (Y Z : C.Ob) :
     X.extract i (Y * Z) =

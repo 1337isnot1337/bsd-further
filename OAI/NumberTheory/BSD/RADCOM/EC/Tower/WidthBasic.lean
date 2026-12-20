@@ -73,11 +73,6 @@ lemma diagId (s : Finset ℕ) : (diagId s).Width s :=
 
 end Width
 
-open Filter in
-lemma Graded.eventually_width (h : A.Allowed) :
-    ∀ᶠ s in atTop, A.Width s :=
-  A.eventually_on.mono fun _ hs => ⟨h,hs⟩
-
 lemma Graded.pull_width (h : A.Allowed)
     {P : QMat ℕ ℕ} (hp : P.Allowed) (hps : P.Cols s) :
     (A.pull P).Width s :=

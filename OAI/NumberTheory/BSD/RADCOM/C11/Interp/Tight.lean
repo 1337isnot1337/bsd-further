@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Gauged
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Good
@@ -40,18 +41,6 @@ theorem tight_gaugedArr (he : P.Frame V e)
   rw [P.gaugedArr_eq]
   exact hi.comp_mono good.law hi.iso.mono
     (good.tight (fun _ => rfl) (fun _ => rfl) he (P.base_lines t) h hm)
-
-theorem tight_secArr [PathFacts] {L d} (h : IsTwist L d) (hd : 0 < d)
-    (a w) {R : Finset Γ} (hr : d < R.card)
-    (stable : c.Stable (W.colsStack R) (fun _ => F) B)
-    (gauge : ∀ t, c.Isom (P.objL q F (torLine t) (P.base t)) F (P.arrow t)) :
-    c.Tight (P.obj q F (W.colsStack (Fin d.toNat))
-        (pathVB a w L d) (P.frame (pathVB a w L d)))
-      B (P.secArr a w L d R) := by
-  classical
-  exact P.tight_gaugedArr good (P.frame_spec _)
-    (Bundle.mem_lines_right.mpr (fun x => PathFacts.pathRow_mem h hd a w _))
-    (.inl (PathFacts.pathRows_left h hd a w hr)) stable (fun _ => gauge _)
 
 end Good
 

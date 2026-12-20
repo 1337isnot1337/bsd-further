@@ -52,10 +52,6 @@ theorem shift_ρ (U : S.Tpl) :
     (S.shift z hz).ρ Z U = S.ρ (z • 1 + Z) U := by
   simp only [ρ, shift_cov]; rfl
 
-theorem shift_dist (U V : S.Tpl) :
-    (S.shift z hz).dist Z U V = S.dist (z • 1 + Z) U V := by
-  rw [dist, dist, shift_ρ, shift_ρ]
-
 variable {S} {T : Stage s Ω a}
 
 def Ext.shift (e : Ext S T) : Ext (S.shift z hz) (T.shift z hz) :=

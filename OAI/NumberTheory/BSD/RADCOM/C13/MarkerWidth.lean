@@ -33,10 +33,6 @@ theorem centerWidth_sub :
     centerWidth y r (a-b) t = centerWidth y r a t - centerWidth y r b t := by
   simp [centerWidth, sub_smul, sum_sub_distrib]
 
-theorem centerWidth_smul (s : ℚ) :
-    centerWidth y r (s • a) t = s • centerWidth y r a t := by
-  simp [centerWidth, smul_sum, smul_smul]
-
 @[simp] theorem diagWidth_zero :
     diagWidth y 0 = 0 := by simp [diagWidth]
 
@@ -47,10 +43,6 @@ theorem diagWidth_add :
 theorem diagWidth_sub :
     diagWidth y (a-b) = diagWidth y a - diagWidth y b := by
   simp [diagWidth, sub_smul, sum_sub_distrib]
-
-theorem diagWidth_smul (s : ℚ) :
-    diagWidth y (s • a) = s • diagWidth y a := by
-  simp [diagWidth, smul_sum, smul_smul]
 
 theorem centerWidth_onSet (s : Set ℕ) (hy : ∀ i, y i ∈ s) (hr : ∀ i, r i ∉ s) :
     (centerWidth y r a t).onSet s = diagWidth y a := by
@@ -103,11 +95,6 @@ theorem centerWidth_single (i : ι) (c : ℚ) :
 theorem diagWidth_single (i : ι) (c : ℚ) :
     diagWidth y (Pi.single i c) = c • (unitRow (y i)).sq := by
   simp [Pi.single, diagWidth_update]
-
-theorem centerWidth_add_single (i : ι) (c : ℚ) :
-    centerWidth y r (a + Pi.single i c) t = centerWidth y r a t +
-      c • (unitRow (y i) - t i • unitRow (r i)).sq := by
-  rw [centerWidth_add, centerWidth_single]
 
 theorem diagWidth_add_single (i : ι) (c : ℚ) :
     diagWidth y (a + Pi.single i c) = diagWidth y a +

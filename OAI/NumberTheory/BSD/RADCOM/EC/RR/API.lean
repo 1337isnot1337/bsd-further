@@ -50,8 +50,6 @@ lemma good_case {q} (hc : RRCase W q) : L.GoodBaseChange := (RR.rings h hc).2
 
 lemma acyclic (hp : W.PosDef) : L.Acyclic := h.concentrated_case (.pos hp)
 
-lemma goodBaseChange (hp : W.PosDef) : L.GoodBaseChange := h.good_case (.pos hp)
-
 end
 
 variable {F : Type} [Field F] [E.Smooth F] {I : OptI F} {L : Line (E.powX F c)}

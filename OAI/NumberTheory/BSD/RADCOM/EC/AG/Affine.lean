@@ -224,14 +224,6 @@ lemma IsAffine.exists_hom (h : X.IsAffine) (u : X.Reg →ₐ[A] Y.Reg) :
   refine Subtype.ext (Fn.ext _ _ fun y => ?_)
   exact congrArg (fun x => x b) (hom_inv_apply e (g y))
 
-def IsAffine.isoOfReg (h : X.IsAffine) (k : Y.IsAffine)
-    (f : Y ⟶ X) (hf : Bijective f.reg) : Y ≅ X :=
-  f.isoOfBijective (by
-    intro R
-    rw [← (h.bijective R).of_comp_iff']
-    exact ((AlgEquiv.ofBijective f.reg hf).symm.arrowCongr (AlgEquiv.refl (A₁ := R))).bijective.comp
-      (k.bijective R))
-
 end Space
 
 namespace Space

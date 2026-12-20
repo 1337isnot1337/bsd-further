@@ -46,11 +46,6 @@ lemma profile_lsc : (B.profile G).Lsc := fun i j => Packet.lsc_profile _ (B i j)
   simp only [profile_apply, single_apply]
   split_ifs <;> simp
 
-lemma profile_block (C : Edges κ Packet) (g : ι → κ → Packet) :
-    (B.block C g).profile G =
-      (B.profile G).block (C.profile G) (fun i j => (g i j).profile G) := by
-  apply ext; rintro (_|_) (_|_) <;> simp
-
 @[simp] lemma profile_block_zero (C : Edges κ Packet) :
     (B.block C 0).profile G = (B.profile G).block (C.profile G) 0 := by
   apply ext; rintro (_|_) (_|_) <;> simp

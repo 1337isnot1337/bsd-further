@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Wave
@@ -117,10 +118,6 @@ lemma biscale_eq (G : QGroup) :
 
 @[simp] lemma comass_biscale : (p.biscale x y).comass = Real.exp x * p.comass := by
   induction p <;> simp [*, mul_add]
-
-lemma profile_biscale (G : QGroup) :
-    (p.biscale x y).profile G = ((p.profile G).rt (Z.tau (x-y))).scale (Real.exp y) := by
-  rw [p.biscale_eq x y G, profile_scale, profile_rt]
 
 lemma star_biscale :
     star (p.biscale x y) = (star p).biscale y x := by

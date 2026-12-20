@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Basic
 import OAI.NumberTheory.ShaFiniteness.Flags.Convex
@@ -134,9 +135,6 @@ theorem InCap.cut_top (hx : x.InCap a b) (hc : c ≤ a) : x.cut c = x.host.full 
 theorem InCap.cut_bot (hx : x.InCap a b) (hc : b < c) : x.cut c = ⊥ := by
   flag_at x.host at hx ⊢
   rw [hx.cut_bot hc]; rfl
-
-theorem inCap_indic (X : C.Ob) (U : C.Cut) : (X.indic U).InCap 0 1 := by
-  flag_at X; exact inCap_ind _
 
 protected theorem inCap_clip (x : C.NFlag) (h : a ≤ b) : (x.clip a b).InCap a b := by
   flag_at x.host; exact inCap_clip _ h
@@ -342,10 +340,6 @@ theorem d₂_comm (h : x.host = y.host) : x.d₂ y = y.d₂ x := by
 theorem d₂_triangle (h : x.host = y.host) (h' : x.host = z.host) :
     x.d₂ z ≤ x.d₂ y + y.d₂ z := by
   flag_at x.host; exact dist_triangle ..
-
-theorem d₂_shift (h : x.host = y.host) (a : ℝ) :
-    (x.shift a).d₂ (y.shift a) = x.d₂ y := by
-  flag_at x.host; exact dist_shift ..
 
 theorem d₂_smul (h : x.host = y.host) (ha : 0 ≤ a) :
     (a • x).d₂ (a • y) = a * x.d₂ y := by

@@ -185,11 +185,6 @@ lemma H_tr_le (hb : Φ.Code A b) (z : Z G) (t : ℝ) :
       z.R * ((W.D A).restrict (· ≤ b)).H t := by
   simpa [Φ.trPens_empty] using hb.P_tr_le Pens.empty_nonneg (by simp) z (-t)
 
-lemma H_tr_ge (ha : Φ.Code A a) (z : Z G) (t : ℝ) :
-    ((W.D A).restrict (Φ.tr A a z ≤ ·)).H (z.R * t) =
-      z.R * ((W.D A).restrict (a ≤ ·)).H t := by
-  simpa [Φ.trPens_empty] using ha.P_tr_ge Pens.empty_nonneg (by simp) z (-t)
-
 
 lemma popt_tr_Icc (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b)
     (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i)) (hx : Φ.Code A x)

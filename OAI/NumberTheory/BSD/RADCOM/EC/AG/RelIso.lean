@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Affine
@@ -125,12 +126,6 @@ lemma hom_iff (hf : IsRelIso f) {s : Matrix n m X.Fn} :
 lemma sects_iff (hf : IsRelIso f) {s : Matrix m Unit X.Fn} :
     s.map f.relComap ∈ ((V.base φ).pull f).sects ↔ s ∈ V.sects :=
   hf.hom_iff (V := Bundle.free X Unit)
-
-lemma line_iff (hf : IsRelIso f) {s : X.Fn} {L : Line X} :
-    f.relComap s ∈ ((L.base φ).pull f).sects ↔ s ∈ L.sects :=
-  (Line.mem_bundle_sects ((L.base φ).pull f) (s := (Matrix.of fun _ _ => s).map f.relComap)).symm.trans
-    ((hf.sects_iff (s := Matrix.of fun _ _ => s) (V := L.bundle)).trans
-    (Line.mem_bundle_sects _))
 
 lemma hom_bijective (hf : IsRelIso f) (V : Bundle X m) (W : Bundle X n) :
     Bijective (fun s => (V.base φ).homPull (W.base φ) f (V.homBase W φ s)) := by
@@ -260,10 +255,6 @@ lemma IsRelIso.taut (A B : Type) [CommRing A] [CommRing B] [Algebra A B] :
     IsRelIso (Spec.taut A B) := by
   apply isRelIso_of_reg (.spec A B) (.pt B)
   exact ((Spec.reg_bijective A B).of_comp_iff _).mp (pt_reg_bijective B)
-
-lemma IsRelIso.specPair (B : Type) [CommRing B] [Algebra A B] (X : Space A) :
-    IsRelIso (Spec.pair B X) :=
-  (IsRelIso.taut A B).pair X
 
 lemma IsAffine.exists_relIso (hx : X.IsAffine) :
     ∃ (B : Type) (_ : CommRing B) (φ : A →+* B) (p : Space.pt B ⟶ X.base φ), IsRelIso p := by

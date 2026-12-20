@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
@@ -48,9 +49,6 @@ namespace CompactlyBelow
 
 lemma le (h : P ≪ₚ Q) : P ≤ Q := hypo_subset_iff.mp (subset_closure.trans h)
 
-lemma eval_lt (h : P ≪ₚ Q) {x : Z G} (hx : 0 < P x) : P x < Q x :=
-  (h (mk_mem_closure_hypo hx)).2
-
 lemma of_le_left (h : P ≪ₚ Q) (hle : R ≤ P) : R ≪ₚ Q :=
   (closure_mono (hypo_mono hle)).trans h
 
@@ -83,18 +81,6 @@ lemma slack (h : P ≪ₚ Q) (hl : Q.Lsc) :
       add_sub_cancel_left, abs_of_pos hd] using And.intro hxy (le_refl δ)
   exact hd' (Metric.mem_cthickening_of_dist_le _ _ _ _ (mk_mem_closure_hypo hx) he)
 
-lemma of_slack {δ : ℝ} (hδ : 0 < δ)
-    (h : ∀ ⦃x y⦄, 0 < P x → dist x y ≤ δ → P x + δ ≤ Q y) :
-    P ≪ₚ Q := by
-  intro p hp
-  refine ⟨nonneg_of_mem_closure_hypo hp, ?_⟩
-  obtain ⟨q, hq, hpq⟩ := Metric.mem_closure_iff.mp hp δ hδ
-  rw [Prod.dist_eq, max_lt_iff] at hpq
-  have hi := h (x := q.1) (y := p.1) (hq.1.trans_lt hq.2) (by rw [dist_comm]; exact hpq.1.le)
-  have hj := hq.2
-  have hk := (Real.dist_eq _ _ ▸ hpq.2 : |p.2 - q.2| < δ)
-  linarith [le_abs_self (p.2 - q.2)]
-
 lemma pull (h : P ≪ₚ Q) (e : Z G ≃ₜ Z G) : P.pull e ≪ₚ Q.pull e := by
   let f (p : Z G × ℝ) := (e p.1, p.2)
   have hf : MapsTo f (P.pull e).hypo P.hypo := fun _ hp => hp
@@ -126,15 +112,6 @@ lemma scale (h : P ≪ₚ Q) (c : ℝ) : P.scale c ≪ₚ Q.scale c := by
   · exact h.weight _ continuous_const (fun _ => hc.trans_le (le_max_right ..))
   · have he : P.scale c = 0 := by ext; simp [scale_apply, max_eq_left (not_lt.mp hc)]
     simp [he]
-
-lemma finset_sup_left {ι : Type*} {s : Finset ι} {f : ι → Profile G}
-    (h : ∀ i ∈ s, f i ≪ₚ P) : s.sup f ≪ₚ P := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sup_empty]; exact zero_compactlyBelow _
-  | @insert a s ha ih =>
-    rw [Finset.sup_insert]
-    exact (h a (by simp)).sup_left (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
 /-- Also get additive slack after multiplying by frequency (of either point). -/
 lemma freq_slack (h : P ≪ₚ Q) (hl : Q.Lsc) :

@@ -80,9 +80,6 @@ theorem iInf_mem [Nonempty ι] (hf : ∀ i, f i ∈ Icc a b) : (⨅ i, f i) ∈ 
 variable (hx : x ∈ Icc a b) (hs : s ⊆ Icc a b)
 include hx hs
 
-theorem sSup_insert_mem : sSup (insert x s) ∈ Icc a b :=
-  h.sSup_mem (insert_nonempty ..) (insert_subset hx hs)
-
 end HasBoundsOn
 
 namespace IsRankOn

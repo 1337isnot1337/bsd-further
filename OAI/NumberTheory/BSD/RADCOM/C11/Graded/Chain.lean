@@ -31,7 +31,6 @@ def fchain : FChain (Iic f.base.full) :=
     (fun h => Subtype.ext (hf.last h))
     (fun h => Subtype.ext (hf.empty h).symm)
 
-theorem fchain_ι : hf.fchain.ι = γ := rfl
 @[simp] theorem fchain_lo (i : γ) : (hf.fchain.lo i : C.Cut) = f.lo i := rfl
 @[simp] theorem fchain_hi (i : γ) : (hf.fchain.hi i : C.Cut) = f.hi i := rfl
 

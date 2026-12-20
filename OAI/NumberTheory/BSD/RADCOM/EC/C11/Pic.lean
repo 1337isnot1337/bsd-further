@@ -130,10 +130,6 @@ lemma pic_torLine_add (x y : I → Γ) :
     (torLine (x+y)).pic = (torLine x).pic + (torLine y).pic := by
   simp [torLine, tors_add, pic_Psum_add_left]
 
-private def pic_torLineHom (I : Type) [Fintype I] :
-    (I → Γ) →+ (mp I).Pic :=
-  .mk' (fun x => (torLine x).pic) pic_torLine_add
-
 lemma pic_Psum_path (x : X ⟶ M) (w : I → ℤ) (y : X ⟶ mp I) :
     (Psum (x ≫ path 0 w) y).pic = (P x (y ≫ row 0 w)).pic := by
   simp [Psum, stepM_mul, comp_row, pic_P_sum_right, pic_P_zsmul_left, pic_P_zsmul_right]
@@ -153,11 +149,6 @@ lemma pic_pull_torLine_path (x a : I → Γ) (w : I → ℤ) :
     ((torLine x).pull (path a w)).pic = (P (tor (rowT 0 w x)) (𝟙 M)).pic := by
   rw [pull_torLine, path_eq a, pic_Psum_add_right, Psum_tors, map_zero, zero_add,
     Psum_comm, ← Category.id_comp (path 0 w), pic_Psum_path, tors_row, P_comm]
-
-lemma pic_pull_torLine_aff (x a : I → Γ) (A : Matrix I J ℤ) :
-    ((torLine x).pull (aff a A)).pic = (torLine (affT 0 Aᵀ x)).pic := by
-  rw [pic_torLine_aff, Matrix.transpose_transpose, pull_torLine, pull_torLine,
-    aff_eq a, pic_Psum_add_right, Psum_tors, map_zero, zero_add]
 
 lemma pic_stepM (b : Γ) (n : ℤ) :
     (theta.pull (stepM b n)).pic = n^2 • theta.pic + (P (tor (n • b)) (𝟙 M)).pic := by

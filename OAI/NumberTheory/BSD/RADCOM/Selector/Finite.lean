@@ -107,13 +107,6 @@ theorem mix_mul (f g : α → R) (hf : ∀ a, Commute (P {a}) (f a)) :
     rw [P.left_mix, (hf a).left_comm, ← mul_assoc (P {a}), P.left_mix, (hf a).eq,
       mul_assoc, P.left_mix]
 
-theorem commutes_mix {f : α → R} (hf : ∀ a, P.Commutes (f a)) :
-    P.Commutes (P.mix f) := by
-  intro s
-  let := Fintype.ofFinite α
-  rw [P.mix_eq]
-  exact Commute.sum_right _ _ _ fun i _ ↦ (P.commute _ _).mul_right (hf i s)
-
 theorem mix_indicator (s : Set α) (f : α → R) :
     P.mix (s.indicator f) = P s * P.mix f :=
   P.eq_of_left fun i ↦ by

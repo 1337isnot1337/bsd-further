@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.PointClosed
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Const
@@ -61,14 +62,6 @@ theorem nonempty (h : X.Dense T) (x : X R) : T.Nonempty := by
   have h1 : (1 : X.Fn) ∈ (0 : Line X).sects := Line.one_mem
   have := congrArg (fun f : X.Fn => f x) (h.eq_zero h1 fun p hp => (hn ⟨p, hp⟩).elim)
   exact one_ne_zero this
-
-theorem image_of_split (h : X.Dense T) (p : X ⟶ Y) (i : Y ⟶ X) (hi : i ≫ p = 𝟙 Y) :
-    Y.Dense ((fun x => x ≫ p) '' T) := by
-  intro C _ _ φ Z hZ hh y
-  have hx := h φ _ (hZ.pull (p.base φ)) (fun x hx => hh _ ⟨x,hx,rfl⟩) (i.base φ y)
-  change Z ((i ≫ p).base φ y) at hx
-  rw [hi] at hx
-  exact hx
 
 theorem prod (h : X.Dense T) (h' : Y.Dense U) :
     (X.prod Y).Dense (Set.image2 (fun x y => x.pair y) T U) := by

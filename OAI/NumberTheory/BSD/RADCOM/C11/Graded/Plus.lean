@@ -134,14 +134,6 @@ theorem plus (h : f.Over g x y) (h' : f'.Over g' x' y') :
   · rintro (_|_); exact h.gr; exact h'.gr
   · rintro (_|_); exact h.arr; exact h'.arr
 
-theorem im_le_cut (h : f.Over g x y) : y.im ≤ g.cut x.im := by
-  rw [← Arr.map_full h.gr.src, ← h.src.cut_full]
-  exact h.map_cut_le (Arr.map_full h.arr.src).le
-
-theorem cut_le_ker (h : f.Over g x y) : f.cut x.ker ≤ y.ker := by
-  apply (Arr.map_eq_bot_iff (h.gr.src ▸ f.cut_le _)).mp
-  exact bot_unique ((h.map_cut_le x.map_ker.le).trans h.tgt.cut_bot.le)
-
 end Over
 
 variable {ι κ : Type*} [Finite ι] [Finite κ] {a b : C.Stack ι}

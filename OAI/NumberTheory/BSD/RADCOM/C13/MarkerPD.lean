@@ -190,17 +190,6 @@ theorem diagonal_diag_Z (a w) (i) :
   rw [diag, diagonal_add, diagonal_diagWidth h.z,
     (diagWidth_width ..).on.diagonal_eq_zero (h.Z_notMem_Ys i), zero_add]
 
-theorem diag_le_iff {a w a' w'} :
-    M.diag a w ≤ M.diag a' w' ↔ a ≤ a' ∧ w ≤ w' := by
-  constructor
-  · intro hle
-    constructor
-    · exact (diagWidth_le_iff h.y).mp (by
-        simpa only [h.onSet_diag_Ys] using onSet_mono M.Ys hle)
-    · exact (diagWidth_le_iff h.z).mp (by
-        simpa only [h.onSet_diag_Zs] using onSet_mono M.Zs hle)
-  · exact fun ⟨ha, hw⟩ => M.diag_mono ha hw
-
 theorem tail_eq (ta tw : ℚ) :
     M.tail ta tw = ta • HMat.diagId M.Ys + tw • HMat.diagId M.Zs := by
   rw [tail, diag, diagWidth_const h.y, diagWidth_const h.z]

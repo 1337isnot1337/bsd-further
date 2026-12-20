@@ -126,15 +126,4 @@ lemma Product.cylR_quot_iso
   refine ⟨f, hf, fun _ _ hu hv => (he _ (p.mem hu hv)).trans ?_⟩
   exact (p.jointMap_on q df dg ⟨rfl,rfl⟩ ⟨rfl,rfl⟩ hh.toAct hk.toLex hx.proj (.refl ..)).2 hu hv
 
-lemma Product.cylL_quot_iso
-    (p : H.Product F G) (q : K.Product F (G.quot Y))
-    (df : Domain F.supp F.dom) (dg : Domain G.supp G.dom)
-    (hh : H.Ex) (hk : K.Ex) (hy : G.Stable Y) :
-    ∃ f, (H.quot (H.cylL F G Y)).IsoOn K f H.dom ∧
-      ∀ ⦃u v⦄, u ∈ F.dom → v ∈ G.dom →
-        f (u+v) ⊚ H.proj (H.cylL F G Y) (u+v) = (F.obj u).id * G.proj Y v := by
-  obtain ⟨f,hf,he⟩ := (p.cylL_quot q df dg hh hk hy).iso
-  refine ⟨f, hf, fun _ _ hu hv => (he _ (p.mem hu hv)).trans ?_⟩
-  exact (p.jointMap_on q df dg ⟨rfl,rfl⟩ ⟨rfl,rfl⟩ hh.toAct hk.toLex (.refl ..) hy.proj).2 hu hv
-
 end OAI.NumberTheory.BSD.RADCOM.Pen

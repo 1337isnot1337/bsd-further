@@ -121,10 +121,6 @@ theorem clear_incident_of {T : Kernel W G} (P)
   rw [c.obj_peel (removesSubtype i), ← mul_assoc]
   exact (h i).mul (c.erase i).clear_full
 
-theorem clear_incident (r w P) :
-    W.Clear ((L.tape r w).obj * c.obj) (c.incident (L.tape r w) P) :=
-  c.clear_incident_of P (Ready.basic r w).neutral fun _ => Ready.clear_diag ..
-
 variable {M : W.G.Cut}
 
 theorem neutral_net_side (M i) : W.Neutral ((c.net M).side i) :=

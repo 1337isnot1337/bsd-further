@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -22,7 +23,6 @@ def cc (I : Band) : Set ℝ := Icc I.lo I.hi
 
 variable {I J : Band}
 
-theorem mem_cc {t : ℝ} : t ∈ I.cc ↔ I.lo ≤ t ∧ t ≤ I.hi := Iff.rfl
 theorem compact_cc : IsCompact I.cc := isCompact_Icc
 theorem cc_mono (h : I ≤ J) : I.cc ⊆ J.cc := Icc_subset_Icc h.1 h.2
 theorem oc_subset_cc : I.oc ⊆ I.cc := Ioc_subset_Icc_self

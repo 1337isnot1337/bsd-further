@@ -68,8 +68,6 @@ variable [CommRing R] [Fintype n]
 lemma srow_mul (x : Matrix n p R) (i) : srow (f*x) i = srow f i * x := rfl
 lemma scol_mul (x : Matrix p n R) (i) : scol (x*g) i = x * scol g i := rfl
 
-lemma srows_mul (x : Matrix n p R) : srows u * x = srows (fun i => u i * x) := rfl
-lemma mul_scols (x : Matrix p n R) : x * scols v = scols (fun i => x * v i) := rfl
 
 end
 
@@ -190,14 +188,6 @@ lemma Frame.sigma {e : ∀ i, Matrix (m i) (m i) X.Fn} (h : ∀ i, (V i).Frame (
   unit := Mat.blockDiagonal_unit _ (fun i => (h i).unit)
 
 variable (V W)
-
-def sigmaLeftEquiv : (sigma V).hom W ≃ₗ[X.Reg] (∀ i, (V i).hom W) where
-  toFun f i := ⟨_, mem_sigma_left.mp f.property i⟩
-  invFun f := ⟨_, scols_mem (fun i => (f i).property)⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
 
 def sigmaRightEquiv : W.hom (sigma V) ≃ₗ[X.Reg] (∀ i, W.hom (V i)) where
   toFun f i := ⟨_, mem_sigma_right.mp f.property i⟩

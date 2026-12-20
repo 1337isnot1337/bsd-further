@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Rank
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Rational
@@ -115,13 +116,6 @@ theorem vanSub_equiv (P : E.Proj F) (i n : ℕ) :
   · rintro ⟨s,hs⟩
     obtain ⟨t,ht,e⟩ := (mem_VanSub.mp hs).2.divide (mem_VanSub.mp hs).1
     exact ⟨⟨t,ht⟩, Subtype.ext e.symm⟩
-
-omit [IsAlgClosed F] in
-theorem finrank_VanSub (P : E.Proj F) {i n : ℕ} (hi : i < n) :
-    finrank F (E.VanSub P i n) = n-i := by
-  obtain ⟨e⟩ := vanSub_equiv P i n
-  rw [← e.finrank_eq, (residual_hasDiv P i n).finrank_pos (by omega)]
-  omega
 
 end Curve
 end OAI.NumberTheory.BSD.RADCOM

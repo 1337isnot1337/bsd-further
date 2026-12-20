@@ -68,13 +68,6 @@ theorem Same.rebase {V : Type*} {c d : Chart X.columnShell V}
     (c.rebase e).Same (d.rebase e) :=
   fun _ => h _
 
-theorem restriction_rebase (c : Chart X.columnShell ℝ) (e : X = Y) :
-    (c.rebase e).Restriction c (Ob.Col.rebase e.symm) where
-  ok := Iff.rfl
-  eta _ := rfl
-  plus _ _ := rfl
-  D _ := rfl
-
 variable {c : Chart X.columnShell ℝ}
 
 theorem Law.rebase (h : c.Law) (e : X = Y) :
@@ -138,10 +131,6 @@ theorem wordPair_on (e : Unit ⊕ Unit ≃ I) :
 def wordPrependBox (e : Unit ⊕ J ≃ I) :
     W.columnShell.Box (W.word J).columnShell (W.word I).columnShell :=
   columnBox (W.wordPrepend_on e) (W.wordSplit_iso e)
-
-def wordPairBox (e : Unit ⊕ Unit ≃ I) :
-    W.columnShell.Box W.columnShell (W.word I).columnShell :=
-  columnBox (W.wordPair_on e) (W.wordSplit_iso e)
 
 end Sheet.Ob
 

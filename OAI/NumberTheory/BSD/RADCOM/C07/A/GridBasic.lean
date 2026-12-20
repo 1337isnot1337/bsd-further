@@ -22,9 +22,6 @@ theorem Basic.lo_hi (Gd : G.Basic B) : G.lo ≤ G.hi :=
 theorem Basic.nested (Gd : G.Basic B) : G.Nested B G.box :=
   ⟨fun _ h => ⟨le_rfl, (Gd.bound h).2⟩, Gd.anti⟩
 
-theorem Basic.bandExact (Gd : G.Basic B) : BandExact B G.box :=
-  Gd.split_inf
-
 theorem Nested.mono (hx : G.Nested B x) (h : B' ≤ B) : G.Nested B' x :=
   ⟨fun _ hA => hx.bound (hA.trans h), fun _ _ hA hA' => hx.anti hA (hA'.trans h)⟩
 

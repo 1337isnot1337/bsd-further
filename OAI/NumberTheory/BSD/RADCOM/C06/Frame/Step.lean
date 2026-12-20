@@ -100,12 +100,6 @@ lemma diff_mul (c : ℝ) (A B) :
     diff (fun u => c * f u) A B = c * diff f A B := by
   unfold diff; ring
 
-lemma gap_sub (i j m n q) :
-    gap (fun u => f u - g u) i j m n q = gap f i j m n q - gap g i j m n q := by
-  unfold gap
-  rw [diff_sub, diff_sub]
-  ring
-
 lemma gap_mul (c : ℝ) (i j m n q) :
     gap (fun u => c * f u) i j m n q = c * gap f i j m n q := by
   unfold gap

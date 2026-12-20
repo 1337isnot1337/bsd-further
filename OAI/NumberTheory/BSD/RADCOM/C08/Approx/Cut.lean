@@ -79,11 +79,6 @@ theorem im_le : im f ≤ U ↔ f ∈ U := by
   obtain ⟨a, rfl⟩ := mem_im.mp hx
   exact Cut.mul_mem h _
 
-theorem test_im {g p q : R} (h : p * g = q * g) (hx : x ∈ im g) :
-    p * x = q * x := by
-  obtain ⟨a, rfl⟩ := mem_im.mp hx
-  rw [tail h, mul_assoc]
-
 theorem test_im_zero (h : f * g = 0) (hx : x ∈ im g) : f * x = 0 := by
   obtain ⟨a, rfl⟩ := mem_im.mp hx
   exact tail_zero h _

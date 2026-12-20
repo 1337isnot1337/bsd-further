@@ -142,11 +142,6 @@ theorem paint_self : c.paint c.color = c.obj.id := by
   rw [obj, batch, id_ten]
   exact Finset.ten_congr' (fun i _ => L.retag_self ..)
 
-theorem paint_comp (e : ι ↪ ℝ) : (c.recolor d).paint e ⊚ c.paint d = c.paint e := by
-  rw [paint, batch, paint, batch, ten_comp_ten]
-  · exact Finset.ten_congr' (fun i _ => L.retag_comp ..)
-  · exact fun i _ => (c.dye_on d i).tgt.trans ((c.recolor d).dye_on e i).src.symm
-
 theorem paint_reindex [Finite J] (h : Function.Surjective f) :
     c.paint d = (c.pull f).paint (f.trans d) :=
   batch_reindex (c.pairwise_dye d) h
@@ -167,10 +162,6 @@ theorem iso_paintG : (c.paintG d).Iso := W.η.iso_arrT (c.iso_paint ..)
 
 theorem paintG_batch : c.paintG d = batch (c.dyeG d) :=
   Finset.map_ten' _ W.η.arr_one W.η.arr_mulT _ _
-
-theorem paintG_peel [Finite J] {i} (e : Removes i f) :
-    c.paintG d = c.dyeG d i * (c.pull f).paintG (f.trans d) := by
-  rw [paintG, c.paint_peel d e, W.η.arr_mulT]; rfl
 
 theorem paintG_pair {i j} (h : i ≠ j) :
     c.paintG d = c.dyeG d i * c.dyeG d j *

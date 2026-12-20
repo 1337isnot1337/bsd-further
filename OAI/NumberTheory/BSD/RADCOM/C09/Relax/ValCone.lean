@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ValConeAPI
@@ -39,16 +40,6 @@ lemma Relax.restrict (h : Relax l rep d D)
   upper hx := by
     obtain ⟨xs, s, e⟩ := lift hx.1 hx.2
     exact ⟨xs, s.rep, hx, s.ev.and e, s.lim⟩
-
-lemma Relax.rep_congr (h : Relax l rep d D)
-    {rep' : (∀ i, L i) → X → Prop}
-    (he : ∀ xs x, (∀ᶠ i in l, (d i).Reg (xs i)) → (rep xs x ↔ rep' xs x)) :
-    Relax l rep' d D where
-  bdd := h.bdd
-  lower r ev lim := h.lower ((he _ _ ev).mpr r) ev lim
-  upper hx := by
-    obtain ⟨xs, s⟩ := h.upper hx
-    exact ⟨xs, (he _ _ s.ev).mp s.rep, hx, s.ev, s.lim⟩
 
 lemma Relax.plus (h : Relax l rep d D)
     {f : ∀ i, L i → ℝ} {F : X → ℝ}

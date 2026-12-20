@@ -97,15 +97,6 @@ theorem pair_full (h : x.host = X) : x.pair (X.indic X.full) = x.mean := by
   rw [indic_full]; flag_at X
   rw [pair_anchor, one_mul]
 
-theorem mean_layer (h : x.host = X) (hx : x.InCap a b) :
-    X.rk * x.mean = a * X.rk + ∫ t in Set.Ioc a b, len (x.cut t) := by
-  rw [← pair_full h, pair_layer h hx le_rfl]
-  simp_rw [show ∀ t, x.cut t ⊓ X.full = x.cut t from fun _ => inf_of_le_left (by wt)]
-  rfl
-
-theorem mean_lipschitz (h : x.host = y.host) : |x.mean - y.mean| ≤ x.d₁ y := by
-  flag_at x.host; exact abs_sub_le_d1 ..
-
 theorem pair_lipschitz (hx : x.host = X) (hy : y.host = X) (h : 0 < X.rk)
     (hu : U ≤ X.full) :
     |x.pair (X.indic U) - y.pair (X.indic U)| ≤ x.d₁ y := by

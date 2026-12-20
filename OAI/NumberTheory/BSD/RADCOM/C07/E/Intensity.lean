@@ -175,10 +175,6 @@ variable (P Q : Profile G)
 lemma mass_sup_add_mass_inf : (P ⊔ Q).mass + (P ⊓ Q).mass = P.mass + Q.mass := by
   simpa only [Intensity.m_haar] using (Intensity.haar G).m_sup_add_m_inf P Q
 
-lemma comass_sup_add_comass_inf :
-    (P ⊔ Q).comass + (P ⊓ Q).comass = P.comass + Q.comass := by
-  simpa only [Intensity.M_haar] using (Intensity.haar G).M_sup_add_M_inf P Q
-
 lemma dist_eq_mass_sup_sub_mass_inf : dist P Q = (P ⊔ Q).mass - (P ⊓ Q).mass := by
   rw [dist_comm, dist_eq, mass, mass,
     ← integral_sub (P ⊔ Q).integrable (P ⊓ Q).integrable]

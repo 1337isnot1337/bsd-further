@@ -88,10 +88,5 @@ lemma graph_realize (l m : o.g.Link) {f} (hf : f :ₒ l.src ⟶ m.src) :
   rw [o.graph_iff (o.nl_realize l) (o.nl_realize m), o.link_realize, o.link_realize]
   exact ⟨_,hf,rfl⟩
 
-lemma integral_obj (l m : o.g.Link) {f} (hf : f :ₒ l.src ⟶ m.src) :
-    D.Integral (o.obj l) (o.obj m) (l.arr m f) := by
-  rw [← o.tgt_realize, ← o.tgt_realize]
-  exact (o.graph_realize l m hf).integral
-
 end Outer
 end OAI.NumberTheory.BSD.RADCOM.Diag

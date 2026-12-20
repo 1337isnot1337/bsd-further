@@ -39,9 +39,6 @@ theorem axisAt_additive (i : ι) : (E.axisAt A a c i).Additive :=
 @[simp] theorem axisAt_self (i : ι) : E.axisAt A (c i) c i = E.axis A c i := by
   simp [axisAt]
 
-theorem axes_axisAt (f : κ → ι) (a : Color) (j : κ) :
-    E.axes A c f ≫ E.axisAt A a (c ∘ f) j = E.axisAt A a c (f j) := rfl
-
 end
 
 theorem base_axisAt (i : ι) (f : A →+* A') :
@@ -108,14 +105,6 @@ theorem lin_indep (J : OptI A) (h : B.Integral False c d) :
   rw [lin_axis, lin_axis]
   refine finsum_congr fun j => ?_
   rw [E.scalar_indep I _ _ J (by simpa using h.mem i j)]
-
-theorem comp_lin_eq {Y : Space A} {x y : Y ⟶ E.powX A d}
-    {s} (h : B.Cols s)
-    (he : ∀ j ∈ s, x ≫ E.axis A d j = y ≫ E.axis A d j) :
-    x ≫ E.lin I c d B = y ≫ E.lin I c d B := by
-  apply axes_ext; intro i
-  rw [Category.assoc, Category.assoc, lin_axis_of_cols _ _ _ _ h, Hom.comp_sum, Hom.comp_sum]
-  exact Finset.sum_congr rfl fun j hj => by rw [← Category.assoc, he _ hj, Category.assoc]
 
 /-- Additivity in the matrix. Even just the second addend integral suffices. -/
 theorem lin_add (h : B'.Integral g c d) :

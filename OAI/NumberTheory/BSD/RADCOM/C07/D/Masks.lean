@@ -177,12 +177,6 @@ theorem len_ker_proj (hm : MeasurableSet m) :
   rw [mul_sub, ← hF.rk_slot B w, ← hF.len_proj B w hm, ← F.src_proj B w m,
     ← Arr.len_add_ker, add_sub_cancel_left]
 
-theorem len_sub_proj (hm : MeasurableSet m) (hn : MeasurableSet n) :
-    len (F.proj B w m - F.proj B w n) =
-      F.fam.ρ * F.intensity.m (B.profile.piece (m ∆ n)) :=
-  (congrArg len ((hF.masks B w).im_sub hm hn)).trans
-    (hF.len_proj B w (hm.symmDiff hn))
-
 
 theorem proj_strip :
     F.proj B w B.strip = (W.η.ob (F.fam.S B w)).id := by
@@ -196,10 +190,6 @@ theorem proj_strip :
     rw [tgt_proj, hF.rk_slot, hF.len_proj B w B.measurableSet_strip, hp, Intensity.m_profile]
   apply (hep.cancel_iff (by wt) (by wt)).mp
   rwₒ [id_comp, ((hF.masks B w).proj B.measurableSet_strip).idem]
-
-theorem proj_strip_inter (hm : MeasurableSet m) :
-    F.proj B w (B.strip ∩ m) = F.proj B w m := by
-  rwₒ [hF.proj_inter B w B.measurableSet_strip hm, hF.proj_strip B w, id_comp]
 
 end Base
 end PhaseRF

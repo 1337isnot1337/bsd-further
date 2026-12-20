@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Normal
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pull
@@ -66,12 +67,6 @@ theorem sum {α : Type*} {s : Finset α} {f : α → Line (E.powX A c)} {w : α 
   | @insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
     exact (h i (Finset.mem_insert_self ..)).add (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
-
-theorem of_ready (h : E.StrictWidth I c L W) (r : (M-L).Ready 0) :
-    E.StrictWidth I c M W where
-  integral := h.integral
-  rigidified := (Line.ready_sub.mp r).1.symm.trans h.rigidified
-  double := by rw [← h.double, Line.pic_pull, Line.pic_pull, (Line.ready_sub.mp r).2]
 
 theorem ready (h : E.StrictWidth I c L W) :
     (E.width I c ((4:ℕ) • W) - L.pull (2 • 𝟙 _)).Ready 0 := by

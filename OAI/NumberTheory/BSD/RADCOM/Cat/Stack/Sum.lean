@@ -139,10 +139,6 @@ theorem sumAll_add (X Y : C.Ob) (hp : ∀ i, (f i).Par (g i)) :
     X.sumAll Y (fun i => f i + g i) = X.sumAll Y f + X.sumAll Y g :=
   sum_add X Y fun i _ => hp i
 
-theorem sumAll_sub (X Y : C.Ob) (hp : ∀ i, (f i).Par (g i)) :
-    X.sumAll Y (fun i => f i - g i) = X.sumAll Y f - X.sumAll Y g :=
-  sum_sub X Y fun i _ => hp i
-
 theorem comp_sumAll (X : C.Ob) {a : C.Arr} (ha : a :ₒ Y ⟶ Z)
     (f : ι → C.Arr) :
     a ⊚ X.sumAll Y f = X.sumAll Z fun i => a ⊚ f i :=

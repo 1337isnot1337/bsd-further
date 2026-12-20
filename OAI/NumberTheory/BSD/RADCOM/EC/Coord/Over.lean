@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Galois
@@ -121,13 +122,6 @@ lemma eq_of_proj {f g : X ⟶ Space.pi G}
     (h : ∀ i, f ≫ proj G i = g ≫ proj G i) : f = g :=
   ext _ _ fun x => funext fun i =>
     congrArg (fun m : X ⟶ G i => m x) (h i)
-
-lemma twist_pi (f : ∀ i, X ⟶ G i) :
-    twist σ (pi f) = pi fun i => twist σ (f i) := by
-  refine eq_of_proj fun i => ?_
-  calc
-    _ = twist σ (pi f ≫ proj G i) := by rw [twist_comp, twist_proj]
-    _ = _ := rfl
 
 end Hom
 

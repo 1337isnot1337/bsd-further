@@ -101,11 +101,6 @@ lemma eq_tangent (hp : p.Homog 1) (x : E) : p x = p.tangent 0 x := by
   rw [tangent_apply, ← coeff_one_line, hp.line_zero, coeff_mul_C]
   simp
 
-lemma eq_lin (hp : p.Homog 1) : p = Poly.lin (p.tangent 0) := by
-  ext x
-  rw [lin_apply]
-  exact hp.eq_tangent x
-
 lemma d_eq_zero (hp : p.Homog 0) (v : E) : d v • p = 0 := by
   rw [hp.eq_algebraMap, d_const]
 

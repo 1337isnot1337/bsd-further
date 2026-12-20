@@ -202,19 +202,6 @@ theorem const_right_limit [m.NeBot] {v : β → ℝ}
     f ≤ᵃ[l] (fun _ => a) := by
   simpa using (const_left_limit hv.neg (h.mono fun _ hi => hi.neg)).neg
 
-theorem exists_ge_tendsto (hfa : f ≤ᵃ[l] (fun _ => a)) :
-    ∃ g, Tendsto g l (𝓝 a) ∧ ∀ x, f x ≤ g x :=
-  ⟨fun x => Max.max (f x) a, tendsto
-    (of_forall fun _ => le_max_right _ _)
-    (by simpa using hfa.max (.refl (fun _ => a))),
-    fun _ => le_max_left _ _⟩
-
-theorem exists_le_tendsto (haf : (fun _ => a) ≤ᵃ[l] f) :
-    ∃ g, Tendsto g l (𝓝 a) ∧ ∀ x, g x ≤ f x :=
-  ⟨fun x => Min.min (f x) a, tendsto
-    (by simpa using haf.min (.refl (fun _ => a)))
-    (of_forall fun _ => min_le_right _ _), fun _ => min_le_left _ _⟩
-
 end ALE
 end OAI.NumberTheory.BSD.RADCOM
 

@@ -123,14 +123,6 @@ lemma Split.desc (h : Split f g) {a : Matrix q n R} (ha : a*f=0) :
   simpa only [Matrix.mul_add, ← Matrix.mul_assoc, ha, Matrix.zero_mul, zero_add, Matrix.mul_one]
     using congrArg (a * ·) e
 
-lemma Split.of_diag (h : g*f=0) (mo : SplitMono f) (e : SplitEpi g)
-    {r : Matrix m n R} {s : Matrix n p R} (k : f*r+s*g=1) : Split f g := by
-  refine ⟨h,r,s,mo.cancel ?_,e.cancel ?_,k⟩
-  · simpa only [Matrix.add_mul, Matrix.mul_assoc, h, Matrix.mul_zero, add_zero,
-      Matrix.one_mul, Matrix.mul_one] using congrArg (· * f) k
-  · simpa only [Matrix.mul_add, ← Matrix.mul_assoc, h, Matrix.zero_mul, zero_add,
-      Matrix.one_mul, Matrix.mul_one] using congrArg (g * ·) k
-
 lemma SplitMono.card [Nontrivial R] (h : SplitMono f) :
     Fintype.card m ≤ Fintype.card n := by
   obtain ⟨r,e⟩ := h

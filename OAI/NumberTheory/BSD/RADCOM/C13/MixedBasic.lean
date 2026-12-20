@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.MixedDefs
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Mask
@@ -207,19 +208,6 @@ theorem add_union (hd : Disjoint (m ∪ u) (n ∪ v))
       show (B-T').onSet (m ∪ n : Finset ℕ) = (B-T').onSet n from by rw [Finset.union_comm,
         (hb.1.on.sub ht').onSet_union_left (hd.symm.mono_right subset_union_left)]]
     exact ha.2.onSet_self.add_union hb.2.onSet_self (on_onSet_coe ..) (on_onSet_coe ..)
-
-theorem add_union_iff (hd : Disjoint (m ∪ u) (n ∪ v))
-    (ht : T.On (m ∪ u)) (ht' : T'.On (n ∪ v))
-    (ha : A.On (m ∪ u)) (hb : B.On (n ∪ v)) :
-    A+B ∈ mixedDom (m ∪ n) (u ∪ v) (T+T') ↔ A ∈ mixedDom m u T ∧ B ∈ mixedDom n v T' := by
-  constructor
-  · intro h
-    have hl := project_left hd ht' h
-    have hr := project_right hd ht h
-    rw [onSet_add, ha.onSet_eq, hb.onSet_eq_zero hd.symm, add_zero] at hl
-    rw [onSet_add, hb.onSet_eq, ha.onSet_eq_zero hd, zero_add] at hr
-    exact ⟨hl, hr⟩
-  · exact fun h => add_union hd ht ht' h.1 h.2
 
 theorem exists_add_union_le (hd : Disjoint (m ∪ u) (n ∪ v))
     (hmu : Disjoint m u) (hnv : Disjoint n v)

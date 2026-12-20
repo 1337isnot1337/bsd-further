@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Exact
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Witness
@@ -220,12 +221,6 @@ lemma boundary_natural {Z' : Space A} [Y.Admissible]
   boundaryFamily_natural hs h.family hs' h'.family v ha hb left
     (x := fun _ => x) (x' := fun _ => Hmap (comap_mem_sq hb sq) n ((M.pull u).Hpull r n x))
     (fun _ => .inr ⟨(),r,sq,rfl⟩)
-
-lemma Hbase_boundary (hs : s ∈ (M-L).sects) {u : Z ⟶ X} (h : Divisor s u)
-    (φ : A →+* B) (h₂ : Divisor (X.extend φ s) (u.base φ)) (x : (M.pull u).H n) :
-    L.Hbase φ _ (boundary hs u n x) =
-      boundary (extend_mem_sub φ hs) (u.base φ) n ((M.pull u).Hbase φ n x) :=
-  Hbase_boundaryFamily hs h.family φ h₂.family (fun _ => x)
 
 end Line
 end OAI.NumberTheory.BSD.RADCOM.AG

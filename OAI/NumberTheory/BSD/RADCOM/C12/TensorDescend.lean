@@ -47,10 +47,4 @@ theorem integral_mul_id_iff (a : W.Bundle A) (b : W.Bundle B) (c : W.Bundle C)
   refine ⟨fun h => ?_, fun h => h.mul (W.integral_id c)⟩
   exact (((W.rational_mul_id_iff a b c pos hf).mp h.rational).integral_mul_id c pos.ne').mp h
 
-theorem integral_id_mul_iff (a : W.Bundle A) (b : W.Bundle B) (c : W.Bundle C)
-    (pos : 0 < W.r C) (hf : f :ₒ W.η.ob A ⟶ W.η.ob B) :
-    W.Integral (C * A) (C * B) ((W.η.ob C).id * f) ↔ W.Integral A B f := by
-  refine ⟨fun h => ?_, fun h => (W.integral_id c).mul h⟩
-  exact (((W.rational_id_mul_iff a b c pos hf).mp h.rational).integral_id_mul c pos.ne').mp h
-
 end OAI.NumberTheory.BSD.RADCOM.Coh

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Reading
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
@@ -49,19 +50,11 @@ theorem q_host : R.q host = 0 := by
 theorem vdeg_bot (Y) : (R.v Y).deg ⊥ = 0 :=
   show ⟪R.q ⊥, Y⟫ = 0 by rw [g.q_bot, inner_zero_left]
 
-theorem vdeg_host (Y) : (R.v Y).deg host = 0 :=
-  show ⟪R.q host, Y⟫ = 0 by rw [g.q_host, inner_zero_left]
-
 end Input
 
 namespace Law
 variable (g : R.Law host)
 include g
-
-theorem q_nonpos (ha : R.OK a) : R.q a ≤ 0 := by
-  intro x
-  rw [HMat.zero_quad, g.quadratic ha]
-  exact g.deg_nonpos (ha.reg _)
 
 theorem q_supermod (ha : R.OK a) (hb : R.OK b) :
     R.q a + R.q b ≤ R.q (a ⊓ b) + R.q (a ⊔ b) := by

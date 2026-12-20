@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Valid
@@ -35,13 +36,6 @@ lemma ep_slice (hs : S ⊆ F.supp) (hne : (F.slice S b).dom.Nonempty) (hu : u.On
   let g := h.slice hs hne
   g.cone.eq_on (g.ink_ep hν) ((h.ink_ep hν).shift b)
     (fun _ hw => (g.ep_eq hν hw).trans (h.ep_eq hν hw.2).symm) u hu
-
-lemma ep_shift (hb : b.Width F.supp) :
-    (F.shift b).ep ν = Poly.shift b (F.ep ν) := by
-  refine (h.shift hb).ep_eq_of hν ((h.pins_ep hν).shift b) ?_
-  intro u hu
-  rw [Poly.shift_apply]
-  exact (h.ep_eq hν hu.2).symm
 
 lemma ep_pull (hq : FitsPull S F.supp Q) (hne : (F.pull S Q b).dom.Nonempty)
     (hu : u.On S) : (F.pull S Q b).ep ν u = F.ep ν (u.pull Q + b) :=

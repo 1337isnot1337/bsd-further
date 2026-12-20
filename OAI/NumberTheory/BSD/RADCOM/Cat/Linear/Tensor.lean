@@ -218,15 +218,6 @@ theorem reflect_compatible [C.Linear K] [D.Linear K] [F.Linear K]
     rwₒ [← Link.arr_inj (F.link X * F.link Y) (F.link X * F.link Y),
       Link.arr_sca_of, Link.arr_mul, Link.arr_sca_of, Link.arr_id_of, Link.tgt_mul, sca_tensor]
 
-variable (K) in
-theorem compatible_pull [F.PP] [F.Total] [F.Reflects] [F.Full]
-    [D.Linear K] [D.Compatible K] :
-    letI := F.pullLinear K
-    C.Compatible K := by
-  let := F.pullLinear K
-  let : F.Linear K := F.linear_pull K
-  exact F.reflect_compatible
-
 end Map
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

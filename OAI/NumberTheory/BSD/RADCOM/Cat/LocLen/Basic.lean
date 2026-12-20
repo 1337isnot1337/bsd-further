@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Defs
@@ -241,11 +242,6 @@ theorem arr_of_epi (hf : f.Epi) : ℓ.arr f = ℓ.obj f.tgt :=
 theorem arr_le_src (hs : ℓ.Local f.src.full) : ℓ.arr f ≤ ℓ.obj f.src := ℓ.map_le f hs
 theorem arr_le_tgt (ht : ℓ.Local f.tgt.full) : ℓ.arr f ≤ ℓ.obj f.tgt :=
   ℓ.mono ht f.im_le_full
-
-theorem obj_le_of_mono (hf : f.Mono) (ht : ℓ.Local f.tgt.full) :
-    ℓ.obj f.src ≤ ℓ.obj f.tgt := by
-  rw [← ℓ.arr_of_mono hf (ℓ.local_of_mono hf ht)]
-  exact ℓ.arr_le_tgt ht
 
 theorem obj_le_of_epi (hf : f.Epi) (hs : ℓ.Local f.src.full) :
     ℓ.obj f.tgt ≤ ℓ.obj f.src := by

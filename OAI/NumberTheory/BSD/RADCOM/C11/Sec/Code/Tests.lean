@@ -184,12 +184,6 @@ theorem mem_tests [Finite ι] (x) :
   have hx : s.evs e x ∈ (V.colsStack ι).total.full := (s.evs e).apply_mem _
   simp only [tests_eq, Arr.mem_comap, src_evs, Stack.mem_box, hx, pr_evs_apply, true_and]
 
-theorem mem_via (hS : S.Finite) (x) :
-    x ∈ s.via S Y ↔ x ∈ s.obj.full ∧ ∀ t ∈ S, s.ev t x ∈ Y := by
-  let := hS.fintype
-  rw [via, mem_tests]
-  exact and_congr Iff.rfl Subtype.forall
-
 variable {s S}
 
 theorem Detects.via_bot (h : s.Detects S) : s.via S ⊥ = ⊥ := by

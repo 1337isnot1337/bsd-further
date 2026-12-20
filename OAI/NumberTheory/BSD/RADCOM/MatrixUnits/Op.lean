@@ -137,20 +137,8 @@ lemma act_scalar (x : S) :
     m.act B hc (scalar I x) = B x := by
   rw [scalar_apply, act_diagonal, ← Finset.mul_sum, m.sum, mul_one]
 
-lemma act_mul_e (A : Matrix I I S) (i j : I) :
-    m.act B hc A * m.e i j = ∑ k, B (A k i) * m.e k j :=
-  m.op_mul_e (A.map B) i j
-
 lemma e_mul_act (A : Matrix I I S) (i j : I) :
     m.e i j * m.act B hc A = ∑ k, B (A j k) * m.e i k :=
   m.e_mul_op (A.map B) (fun _ _ _ _ => hc ..) i j
-
-lemma e_mul_act_mul_e (A : Matrix I I S) (i j k l : I) :
-    m.e i j * m.act B hc A * m.e k l = B (A j k) * m.e i l :=
-  m.e_mul_op_mul_e (A.map B) (fun _ _ _ _ => hc ..) i j k l
-
-lemma entry_from_act (A : Matrix I I S) (j k : I) :
-    ∑ i, m.e i j * m.act B hc A * m.e k i = B (A j k) :=
-  m.entry_from_op (A.map B) (fun _ _ _ _ => hc ..) j k
 
 end OAI.NumberTheory.BSD.RADCOM.MatrixUnits

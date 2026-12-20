@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Fat
@@ -48,7 +49,6 @@ def tensor (M : Scale s) (W : s.N.Ob) (hW : 0 < W.rk) : Amp M (M.tensor W hW) wh
   toFat := .tensor _ _
   r_eq := rfl
 
-theorem refl_toFat (M : Scale s) : (refl M).toFat = .refl _ := rfl
 theorem trans_toFat (u : Amp M N) (v : Amp N P) :
     (u.trans v).toFat = u.toFat.trans v.toFat := rfl
 
@@ -166,7 +166,6 @@ end Ext
 @[instance_reducible] def withScale (m : Scale s) : Stage s Ω a := ⟨S.toGeo, m⟩
 
 def geoExt {g : Geo Ω a} (e : S.toGeo.Ext g) : Ext S (S.withGeo g) := ⟨e, .refl _⟩
-def ampExt {m : Scale s} (u : S.toScale.Amp m) : Ext S (S.withScale m) := ⟨.refl _, u⟩
 
 end Stage
 end OAI.NumberTheory.BSD.RADCOM.C10

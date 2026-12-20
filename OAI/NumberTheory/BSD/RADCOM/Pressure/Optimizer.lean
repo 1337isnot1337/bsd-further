@@ -133,16 +133,6 @@ lemma P_push_small (hd : DifferentiableAt ℝ (D.P p) t) (hx : D.POpt p t x)
   replace hw : 0 < w := hw
   exact lt_of_le_of_lt (h.P_push_approx hp hx hw.le z) ((div_lt_iff₀ hw).mp he)
 
-lemma P_push_deriv (hd : DifferentiableAt ℝ (D.P p) t) (hx : D.POpt p t x) (z : L) :
-    Tendsto (fun w => (D.P p t - D.P (p.push w z) t) / w) (𝓝[>] (0 : ℝ)) (𝓝 (gap x z)) := by
-  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  filter_upwards [self_mem_nhdsWithin, h.P_push_small hp hd hx hε] with w hw he
-  replace hw : 0 < w := hw
-  rw [Real.dist_eq, abs_sub_comm, sub_div' hw.ne', abs_div, abs_of_pos hw, div_lt_iff₀ hw]
-  rw [show gap x z * w - (D.P p t - D.P (p.push w z) t) =
-      D.P (p.push w z) t - (D.P p t - w * gap x z) by ring]
-  exact he z
-
 end Sortable
 
 variable [MetricSpace L] [DistRank L] [IicComplete L]

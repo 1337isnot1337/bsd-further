@@ -130,12 +130,6 @@ theorem rk_map_of_mono (h : P.Legal X) {f : s.N.Arr}
   rw [comap_bot_of_mono hf hm, inf_bot_eq, rk_bot h, add_zero] at e
   exact e
 
-theorem rk_comap_of_epi (h : P.Legal X) {f : s.N.Arr}
-    (hf : f :ₒ Y ⟶ Z) (he : f.Epi) (V : Term s P Z) :
-    (V.comap Y f).rk X = len f.ker + V.rk X := by
-  rw [rk_comap h, comap_bot hf, map_top_of_epi hf he, top_inf_eq, rk_extCut h]
-  rw [← hf.src]; exact f.ker_le_full
-
 omit [s.PPRank] in
 /-- Rank distance. -/
 @[expose] noncomputable def rdist (X : HMat I) (U V : Term s P Y) : ℝ :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.StackMaps
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
@@ -196,14 +197,6 @@ theorem integral_diag_iff (on : ∀ i, f i :ₒ s.part i ⟶ t.part i) :
   rwₒ [s.diag_inc _ on, ← comp_assoc, t.pr_inc, id_comp] at r
   exact r
 
-theorem rational_diag_iff (on : ∀ i, f i :ₒ s.part i ⟶ t.part i) :
-    c.Rational A B (s.diag t f) ↔ ∀ i, c.Rational (a i) (b i) (f i) := by
-  refine ⟨fun h i => ?_, hs.rational_diag hc ht⟩
-  have := on i
-  have r := (ht.pr i).toRational.comp hc (h.comp hc (hs.inc i).toRational)
-  rwₒ [s.diag_inc _ on, ← comp_assoc, t.pr_inc, id_comp] at r
-  exact r
-
 theorem tight_diag (h : ∀ i, c.Tight (a i) (b i) (f i)) :
     c.Tight A B (s.diag t f) := by
   let := Fintype.ofFinite ι
@@ -314,14 +307,6 @@ theorem change_total {Z : G.Ob} (e : c.Isom A B Z.id) :
   total := hs.total.trans (e.on.src.symm.trans e.on.tgt)
   inc i := (hs.inc i).change_tgt hc e
   pr i := (hs.pr i).change_src hc e
-
-theorem change_parts {b : ι → S.F} {Z : ι → G.Ob}
-    (e : ∀ i, c.Isom (a i) (b i) (Z i).id) :
-    c.Stable s b A where
-  ok := hs.ok
-  total := hs.total
-  inc i := (hs.inc i).change_src hc (e i)
-  pr i := (hs.pr i).change_tgt hc (e i)
 
 theorem isom_total (ht : c.Stable s a B) :
     c.Isom A B s.total.id :=

@@ -72,12 +72,6 @@ lemma thetaMat_neg (T : Matrix I I ℤ) : thetaMat (-T) = -thetaMat T :=
   map_neg (thetaMatHom I) T
 lemma thetaMat_sub (T S : Matrix I I ℤ) :
     thetaMat (T-S) = thetaMat T - thetaMat S := map_sub (thetaMatHom I) T S
-lemma thetaMat_nsmul (n : ℕ) (T : Matrix I I ℤ) :
-    thetaMat (n • T) = n • thetaMat T := map_nsmul (thetaMatHom I) n T
-lemma thetaMat_zsmul (n : ℤ) (T : Matrix I I ℤ) :
-    thetaMat (n • T) = n • thetaMat T := map_zsmul (thetaMatHom I) n T
-lemma thetaMat_sum {ι : Type*} (s : Finset ι) (T : ι → Matrix I I ℤ) :
-    thetaMat (∑ i ∈ s, T i) = ∑ i ∈ s, thetaMat (T i) := map_sum (thetaMatHom I) T s
 
 lemma matrix_expand [DecidableEq I] (T : Matrix I I ℤ) (h : T.IsSymm) :
     (∑ i, T i i • Matrix.single i i (1 : ℤ)) +

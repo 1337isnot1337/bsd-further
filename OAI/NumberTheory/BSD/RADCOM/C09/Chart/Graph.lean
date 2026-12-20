@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Plus
@@ -38,7 +39,6 @@ def ac : G.Arr :=
   (A.plusAssoc C B).inv ⊚ (A.id ⊞ B.plusSwap C) ⊚ A.plusAssoc B C
 
 lemma src_ac : (ac A B C).src = (A ⊞ B) ⊞ C := by unfold ac; wt
-lemma tgt_ac : (ac A B C).tgt = (A ⊞ C) ⊞ B := by unfold ac; wt
 
 lemma ac_zip (x y z) : ac A B C (zip A B C x y z) = zip A C B x z y := by
   rwₒ [ac, comp_apply, comp_apply, zip, plusAssoc_zip,

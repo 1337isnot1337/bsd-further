@@ -121,11 +121,6 @@ theorem readVal_mul (hs : P.LFrame L s) (ht : P.LFrame M t) (hu : P.LFrame N u)
   rw [map_mul, ← mul_assoc, P.readVal_spec ht hu hg, mul_assoc, P.readVal_spec hs ht hf, map_mul,
     mul_assoc]
 
-theorem unit_readVal_iff (hs : P.LFrame L s) (ht : P.LFrame M t) (hf : f ∈ (M-L).sects) :
-    IsUnit (P.readVal s t f) ↔ IsUnit (P.y.comap f) := by
-  rw [← Spec.isUnit_coord_iff k, P.coord_readVal hs ht hf]
-  simp [ht.inv.unit, hs.unit]
-
 theorem readVal_prod {L' M' : Line X} {s' t' : P.aff.Fn}
     (hs : P.LFrame L s) (ht : P.LFrame M t) (hs' : P.LFrame L' s') (ht' : P.LFrame M' t')
     (hf : f ∈ (M-L).sects) (hg : g ∈ (M'-L').sects) :
@@ -219,12 +214,5 @@ theorem pi_readMat {U : Bundle X ι} {V : Bundle X κ} {f : Matrix κ ι X.Fn}
   erw [Matrix.map_mul, Matrix.map_mul, piFrame_eval, piFrame_eval, Matrix.one_mul, Matrix.mul_one]
     at h
   exact (Matrix.ext_iff.mpr h i j).trans (piEval_y x (f i j) ω)
-
-theorem pi_readVal {L M : Line X} {f : X.Fn} (hf : f ∈ (M-L).sects) (ω : Ω) :
-    (piSpot x).readVal (piLFrame x L) (piLFrame x M) f ω = f (x ω) := by
-  have h := congrArg (piEval k ω)
-    ((piSpot x).readVal_spec (piLFrame_spec x L) (piLFrame_spec x M) hf)
-  erw [map_mul, map_mul, piLFrame_eval, piLFrame_eval, one_mul, mul_one, piEval_y] at h
-  exact h
 
 end OAI.NumberTheory.BSD.RADCOM.C11

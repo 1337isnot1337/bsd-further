@@ -427,20 +427,6 @@ lemma Sunny.weight_diag (h : p.Sunny W) (hp : p.Shell (s ∪ t))
     ← Rat.cast_mul]
   exact hc _ (by positivity)
 
-lemma Sunny.homog_of_diag (h : p.Sunny 0) (hp : p.Shell t)
-    (hb : ∃ C : ℝ, ∀ v : ℚ, 0 < v → p (v • HMat.diagId t) ≤ C * (v:ℝ)^k) :
-    p.Homog k := by
-  have hs : p.Shell (∅ ∪ t) := by simpa
-  exact (h.weight_diag hs (HMat.on_zero ∅) (by simp) (fun _ _ => by simpa)).homog hp.pins
-
-lemma Sunny.zero_of_diag (h : p.Sunny W) (hp : p.Shell t) (hw : W.On t)
-    (hb : ∃ᶠ u : ℚ in atTop, p (u • HMat.diagId t) ≤ 0) : p = 0 := by
-  refine (IsCone.above hw).ext hp.pins .zero ?_
-  intro U hu
-  obtain ⟨u, hn, hu'⟩ := (hb.and_eventually (eventually_le_diagId hu.1.on)).exists
-  rw [zero_apply]
-  exact le_antisymm (((h.mono hu.2).le hp hu').trans hn) (h hu.2)
-
 end Poly
 end Eul
 end OAI.NumberTheory.BSD.RADCOM

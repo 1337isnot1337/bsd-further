@@ -164,12 +164,6 @@ lemma evalT_divS_one {D : Finset Γ} {x : Γ} (h : x ∉ D) :
   simp only [divS, map_prod, Finset.prod_apply]
   exact Finset.prod_eq_one fun _ hb => evalT_pointS_one (ne_of_mem_of_not_mem hb h).symm
 
-lemma evalT_divS (D : Finset Γ) (x : Γ) [Decidable (x ∈ D)] :
-    evalT (divS D) x = if x ∈ D then 0 else 1 := by
-  split
-  · exact (evalT_divS_zero ..).mpr ‹_›
-  · exact evalT_divS_one ‹_›
-
 lemma coprime_fn {s t : X.Fn} (h : ∀ {R} (x : X R), IsCoprime (s x) (t x)) :
     IsCoprime s t := by
   choose a b H using @h

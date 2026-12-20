@@ -59,11 +59,6 @@ theorem len_diag {f : ι → C.Arr} (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i)
     len (s.diag t f) = ∑ i, len (f i) :=
   s.charge_diag t (Length.charge C) hf
 
-theorem d1_box (hu : ∀ i, U i ≤ (s.part i).full) (hv : ∀ i, V i ≤ (s.part i).full) :
-    d1 (s.box U) (s.box V) = ∑ i, d1 (U i) (V i) := by
-  unfold d1
-  rw [s.gap_box hu, s.gap_box hv, Finset.sum_add_distrib]
-
 theorem gap_box_le (U V : ι → C.Cut) :
     gap (s.box U) (s.box V) ≤ ∑ i, gap (U i) (V i) := by
   rw [← box_inf_full, gap_box]

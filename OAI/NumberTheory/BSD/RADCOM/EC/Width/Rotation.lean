@@ -207,12 +207,6 @@ def hom : E.X A ⟶ E.X A where
 
 theorem base_hom (f : A →+* B) : u.hom.base f = (u.map f).hom := rfl
 
-theorem mul_hom : (u * v).hom = u.hom ≫ v.hom := by
-  apply Hom.ext
-  intro R x
-  rw [comp_apply, hom_apply, hom_apply, hom_apply, proj_proj]
-  simp only [over, mul_map]
-
 @[simp] theorem one_hom : (1 : Rot E A).hom = 𝟙 (E.X A) := by
   apply Hom.ext
   intro R x

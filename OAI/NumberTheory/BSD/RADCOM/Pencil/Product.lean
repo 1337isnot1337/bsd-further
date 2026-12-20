@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Knit
@@ -320,18 +321,6 @@ theorem right_lex (h : H.Joint F G) (hh : H.Lex)
     (hf : F.Act) (hg : Domain G.supp G.dom) (hu : u ∈ F.dom) :
     (G.tensL (F.obj u)).Lex :=
   (h.slice_right hf hu).symm.lex (hh.slice h.supp_right _) Finset.Subset.rfl
-    (h.subset_slice_right hg.toWidths hu) hg
-
-theorem left_ex (h : H.Joint F G) (hh : H.Ex)
-    (hf : Domain F.supp F.dom) (hg : G.Act) (hv : v ∈ G.dom) :
-    (F.tensR (G.obj v)).Ex :=
-  (h.slice_left hg hv).symm.ex (hh.slice h.supp_left _) Finset.Subset.rfl
-    (h.subset_slice_left hf.toWidths hv) hf
-
-theorem right_ex (h : H.Joint F G) (hh : H.Ex)
-    (hf : F.Act) (hg : Domain G.supp G.dom) (hu : u ∈ F.dom) :
-    (G.tensL (F.obj u)).Ex :=
-  (h.slice_right hf hu).symm.ex (hh.slice h.supp_right _) Finset.Subset.rfl
     (h.subset_slice_right hg.toWidths hu) hg
 
 end Joint

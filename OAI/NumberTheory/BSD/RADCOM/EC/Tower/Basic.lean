@@ -53,9 +53,6 @@ lemma allowed_of_ne_bot (h : T.H W ≠ ⊥) : W.Allowed :=
   let ⟨_,hs,nz⟩ := (Submodule.exists_mem_ne_zero_of_ne_bot h)
   T.allowed hs nz
 
-lemma H_eq_bot (h : ¬W.Allowed) : T.H W = ⊥ :=
-  not_ne_iff.mp (mt T.allowed_of_ne_bot h)
-
 lemma pts_nonempty : T.pts.Nonempty := by
   by_contra! h
   exact (one_ne_zero : (1:T.A) ≠ 0) (T.pts_ext (by simp [h]))
@@ -65,9 +62,6 @@ end Basic
 lemma nonneg_of_ne_bot [T.Laws] (h : T.H W ≠ ⊥) : 0 ≤ W :=
   let ⟨_,hs,nz⟩ := (Submodule.exists_mem_ne_zero_of_ne_bot h)
   T.nonneg hs nz
-
-lemma H_eq_bot_of_not_nonneg [T.Laws] (h : ¬0 ≤ W) : T.H W = ⊥ :=
-  not_ne_iff.mp (mt T.nonneg_of_ne_bot h)
 
 section Kunneth
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Cols
 
@@ -35,7 +36,5 @@ abbrev colsRes (h : S ⊆ T) : C.Arr := W.sel (Set.inclusion (show (S : Set α) 
 /-- Pad by zero outside. -/
 abbrev colsPad (h : S ⊆ T) : C.Arr := W.scatter (Set.inclusion (show (S : Set α) ⊆ T from h))
 
-theorem colsRes_on (h : S ⊆ T) : W.colsRes h :ₒ W.cols T ⟶ W.cols S := ⟨rfl, rfl⟩
-theorem colsPad_on (h : S ⊆ T) : W.colsPad h :ₒ W.cols S ⟶ W.cols T := ⟨rfl, rfl⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Ob

@@ -235,14 +235,6 @@ section Continuity
 
 variable {ι : Type*} {l : Filter ι} {x : ι → W.G.Cut} {v : ι → Z G}
 
-lemma Core.tendsto_tr (h : Φ.Core A X) (hc : ∀ᶠ i in l, Φ.Core A (x i))
-    (hx : Tendsto x l (𝓝 X)) (hv : Tendsto v l (𝓝 z)) :
-    Tendsto (fun i => Φ.tr A (x i) (v i)) l (𝓝 (Φ.tr A X z)) := by
-  apply ((h.continuous.tendsto z).comp hv).congr_dist
-  refine (tendsto_iff_dist_tendsto_zero.mp hx).congr' ?_
-  filter_upwards [hc] with i hi
-  simp only [Function.comp_apply, h.dist_tr hi, dist_comm X]
-
 end Continuity
 
 namespace Code

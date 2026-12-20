@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Domain
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Koszul
@@ -29,10 +30,6 @@ lemma scalar_at (u : HMat ℕ) (a : KB) : algebraMap KB T.A a ∈ T.H (u-u) := b
 lemma comp_mem {u v w s t} (ht : t ∈ T.H (w-v)) (hs : s ∈ T.H (v-u)) :
     t*s ∈ T.H (w-u) := by
   simpa using T.mul_mem ht hs
-
-lemma mul_at {u v w s t} (hs : s ∈ T.H (v-u)) (ht : t ∈ T.H (w-v)) :
-    s*t ∈ T.H (w-u) := by
-  rw [mul_comm]; exact T.comp_mem ht hs
 
 end Tower
 

@@ -79,11 +79,6 @@ namespace Valid
 variable (hf : f.Valid) (ha : ∀ i, a.part i = f.base) (hb : ∀ i, b.part i = f.gr)
 include hf ha
 
-theorem amp_cell_spec (k : γ) :
-    Slice.Bundle (fun _ => f.cell k) ((f.amp a b hb).cell k)
-      a ((f.stack.part k).colsStack ι) :=
-  bundle_cell_spec (fun _ => hf) ha hb k
-
 theorem amp_spec : Amp f (f.amp a b hb) a b := ⟨bundle_spec (fun _ => hf) ha hb, hf⟩
 
 theorem amp : (f.amp a b hb).Valid := (hf.amp_spec ha hb).total

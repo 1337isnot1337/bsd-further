@@ -180,12 +180,6 @@ lemma isBC_ΓpullReg (a : X.IsAffine) (u : Y ⟶ X) : IsBC (V.ΓpullReg u) := by
 lemma Γpull_surjective (a : X.IsAffine) (u : Y ⟶ X) (h : Surjective u.reg) :
     Surjective (V.Γpull u) := (V.isBC_ΓpullReg a u).surjective h
 
-def ΓevalReg {R} (x : X R) :
-    V.sects →ₛₗ[(evalReg x).toRingHom] Matrix m Unit R where
-  toFun := V.Γeval x
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
 end Bundle
 
 namespace Space

@@ -45,9 +45,6 @@ theorem Rigid.size_mul (h : (M-L).Rigid 0 s) (v : Abs r) (t : X.Fn) (x : X (LR.s
 
 namespace Ready
 
-theorem size_canon (h : L.Ready 0) (v : Abs r) (x : X (LR.self KB)) :
-    L.size v (L.canon 0) x = 1 := h.rigid.size v x
-
 theorem size_canon_mul (h : (M-L).Ready 0) (v : Abs r) (s : X.Fn) (x : X (LR.self KB)) :
     M.size v ((M-L).canon 0 * s) x = L.size v s x := h.rigid.size_mul v s x
 

@@ -40,13 +40,6 @@ theorem op_rational_iff (i) : P.Rational c F ↔ P.Rational (cs i) F :=
 
 variable [Nonempty ι]
 
-theorem op_integral (hs : ∀ i, P.Integral (cs i) F) : P.Integral c F :=
-  fun a => h.integral fun i => hs i a
-
-theorem op_pure {f : X ⟶ Y} {e : P.Edge f} (hs : ∀ i, P.Pure (cs i) F e) :
-    P.Pure c F e :=
-  fun a => h.integral fun i => hs i a
-
 variable [C.Ab] {q : S.Shapes}
 
 theorem op_good (hs : ∀ i, P.Good (cs i) q F) : P.Good c q F where

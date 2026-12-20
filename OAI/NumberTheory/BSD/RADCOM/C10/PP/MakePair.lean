@@ -55,11 +55,6 @@ def erasePinsEmb (d : Desk) (f : J ↪ d.P.J) :
 
 variable [Finite I]
 
-def adds_erase (d : Desk) {R : Pins I} (e : PinEmb R d.P) :
-    (d.erasePins e.pin).Adds d e.anc R (e.pin.trans d.paint) :=
-  ⟨d.erasePinsEmb e.pin, Function.surjective_id, e, rfl, fun _ => rfl,
-    (split_offEmb e.pin).symm⟩
-
 /-- Add pins (retaining colors if fresh). -/
 @[instance_reducible]
 def addPins (d : Desk) (f : I ↪ d.I) (R : Pins I) (α : R.J ↪ ℕ) : Desk :=
@@ -72,12 +67,6 @@ def addPinsEmb (d : Desk) (f : I ↪ d.I) (R : Pins I) (α : R.J ↪ ℕ) :
 def addedPins (d : Desk) (f : I ↪ d.I) (R : Pins I) (α : R.J ↪ ℕ) :
     PinEmb R (d.addPins f R α).P :=
   (R.mapEmb f).trans (d.P.inr _)
-
-def adds_add (d : Desk) (f : I ↪ d.I) (R : Pins I) {α : R.J ↪ ℕ}
-    (hs : Sep d.paint α) :
-    d.Adds (d.addPins f R α) f R α :=
-  ⟨d.addPinsEmb _ _ _, Function.surjective_id, d.addedPins .., rfl, stitch'_inr hs,
-    Split.inl_inr _ _⟩
 
 end Desk
 

@@ -54,12 +54,6 @@ lemma budget_mono {k l : ι → ℝ} (h : k ≤ l) : budget k ≤ budget l := by
   rw [budget_eq, budget_eq, Real.exp_le_exp]
   exact Finset.sum_le_sum fun i _ => sub_le_sub_right (h i) 1
 
-lemma budget_reindex (k : ι → ℝ) (f : κ ≃ ι) : budget (k ∘ f) = budget k := by
-  let := Fintype.ofFinite ι
-  let := Fintype.ofFinite κ
-  rw [budget_eq, budget_eq, ← Equiv.sum_comp f (fun i => k i - 1)]
-  rfl
-
 @[simp] lemma budget_sum (k : ι → ℝ) (l : κ → ℝ) :
     budget (Sum.elim k l) = budget k * budget l := by
   let := Fintype.ofFinite ι

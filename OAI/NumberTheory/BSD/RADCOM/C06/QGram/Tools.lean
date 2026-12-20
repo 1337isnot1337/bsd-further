@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Decompose
@@ -46,10 +47,6 @@ lemma gram_entry (hw : W.On s) (hi : i ∈ s) (hj' : j ∈ s)
     (he : Disjoint s e.supp) (ha : color i = color e.a) (hb : color j = color e.b) :
     ((br i e.a * br j e.b) • P {e}) W = -2 * (e.q * gram s P W i j).re := by
   simpa using h.gram_single hj hw he (.unit' hi ha) (.unit' hj' hb)
-
-lemma gram_br (hw : W.On s) (hi : i ∈ s) (hj' : j ∈ s) (hc : color i = color j) :
-    (br i j • P ∅) W = -2 * (gram s P W i j).re := by
-  simpa using h.gram_bra hj hw (.unit' hi hc) (.unit hj')
 
 lemma gram_ux (hw : W.On s) (hx : x.RealRay a s) :
     (ux x • P ∅) W = (gram s P W).quad x.adj := by

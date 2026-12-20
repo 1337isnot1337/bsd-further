@@ -85,10 +85,6 @@ lemma place_same_peer (h : F.PD e.supp) : (place F e e).Peer F := by
   rw [place,Face.perm_self]
   exact h.fine.peer_ren_id h.supp
 
-lemma place_peer (h : F.Peer G) (s : f.shape = e.shape) (hs : F.supp = e.supp) :
-    (place F e f).Peer (place G e f) :=
-  h.rename (hs.symm ▸ Face.axes s)
-
 omit [T.BasicLaws] in
 lemma ren_place_peer (h : F.Fine) (hs : F.supp = e.supp)
     (sg : g.shape = f.shape) (sf : f.shape = e.shape)
@@ -123,11 +119,6 @@ variable [T.Laws]
 lemma ep_diag (h : Single e F) (x y : ℝ) :
     F.ep Ob.rk (e.diag x y) = x+y :=
   e.diag_ext h.shell (fun _ _ hx hy => (h.ep (e.pd_diag hx hy)).trans (h.diag hx hy)) x y
-
-lemma of_peer (h : Single e F) (p : F.Peer G) (k : G.PD e.supp) : Single e G where
-  toPD := k
-  diag hx hy := (p.rk (h.mem (e.pd_diag hx hy)) (k.mem (e.pd_diag hx hy))).symm.trans
-    (h.diag hx hy)
 
 end Single
 end OAI.NumberTheory.BSD.RADCOM.Ori

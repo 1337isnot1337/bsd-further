@@ -45,16 +45,8 @@ lemma col_eq_colMap (d) : F.col u d s t = F.colMap u (u+d) s t := rfl
 
 lemma row_eq_rowMap (d) : F.row u d s t = F.rowMap (u+d) (u+d+d) s t := rfl
 
-lemma colMap_eq_col : F.colMap u v s t = F.col u (v-u) s t := by
-  rw [col_eq_colMap, add_sub_cancel]
-
 lemma rowMap_eq_row : F.rowMap u v s t = F.row (u-(v-u)) (v-u) s t := by
   rw [row_eq_rowMap, sub_add_cancel, add_sub_cancel]
-
-lemma rowMap_zip (x y) :
-    F.rowMap u v s t ((F.obj u).zip (F.obj u) x y) =
-      -F.map u v t x + F.map u v s y := by
-  rwₒ [rowMap, Arr.copair_zip, Arr.neg_apply]
 
 variable {F u v s t} {G : Pen T C} {a : HMat ℕ → C.Arr} {D : Set (HMat ℕ)}
 

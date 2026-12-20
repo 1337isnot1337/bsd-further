@@ -47,11 +47,6 @@ theorem gain_le_codom (f : C.Arr) (U : C.Cut) {V : C.Cut} (hv : V ≤ f.tgt.full
   rw [gain_cok]
   exact sub_le_sub (len_mono (sup_le (f.map_le_full _) hv)) le_rfl
 
-theorem gain_comp (f : C.Arr) (U : C.Cut) {b : C.Arr} (hb : f.tgt = b.src) (V : C.Cut) :
-    (b ⊚ f).gain U V = f.gain U (b.comap V) := by
-  rwₒ [gain, map_comp, b.gap_map]
-  rfl
-
 theorem gain_cross (f a : C.Arr) {b : C.Arr} (hb : f.tgt = b.src) :
     f.gain a.im b.ker = len (b ⊚ f ⊚ a) := by
   rwₒ [gain, ← b.len_map, ← im_comp, ← im_comp]

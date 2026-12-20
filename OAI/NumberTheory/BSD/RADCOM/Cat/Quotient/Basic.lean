@@ -56,8 +56,6 @@ lemma codim_eq_quot [C.Coker] (hu : U ≤ X.full) :
 end Charge
 
 namespace Ob
-lemma qprod_eq_cross [C.Tensor] [C.Rectangle] (X : C.Ob) (U : C.Cut) (Y : C.Ob)
-    (V : C.Cut) : X.qprod U Y V = X.cross Y U V := rfl
 
 variable [C.Length]
 
