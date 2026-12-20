@@ -38,6 +38,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Joint convexity, 3dbded56 | 14,155 | 1,949,310 | 74,601,370 | 139,658 (6.69%) |
 | Tensor product induction, 5420c15f | 14,154 | 1,949,227 | 74,599,084 | 139,741 (6.69%) |
 | Gaussian shifts, 2ead76fb | 14,153 | 1,949,140 | 74,595,832 | 139,828 (6.69%) |
+| Tensor widths from label prices, e055d68f | 14,117 | 1,943,886 | 74,385,860 | 145,082 (6.95%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -92,6 +93,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The coupling proof fixes one coordinate, applies induction on the others and increases a shift until the two bounds agree up to an arbitrary error. The contributor checked the new proof in Lean and reported the three standard axioms.
 * The proof now uses Mathlib induction on tensor products directly. The contributor checked the imports and four caller modules in Lean. The remaining callers have not yet been replayed.
 * The contributor compiled Bessel, Poisson, Lattice, Point and Theta in order against cached dependencies. The four checked declarations used only the three permitted axioms.
+* Lean checked the exact mask, triangle, Gaussian tie and width arguments together and tested the two applications with the flat and joint width laws supplied as hypotheses. The five axiom checks found only the three permitted axioms. Integration is still in progress.
 
 ## Reproduction
 
