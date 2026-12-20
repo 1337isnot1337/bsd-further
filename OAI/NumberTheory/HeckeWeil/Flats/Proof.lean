@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Spec
@@ -22,6 +23,11 @@ public theorem api : API := by
   let := Laws.hwAssembled
   let := Speed.Box.boxAPI
   let := Speed.Assemble.speedAPI
-  exact inductionAPI
+  apply inductionAPI
+  obtain ⟨p,h⟩ := Laws.plane ℚ
+  exact ⟨p.pull (fun x => EuclideanSpace.single 0 (x 0)), by
+    funext x y
+    rw [Price.d_pull, h]
+    simp [EuclideanSpace.dist_eq]⟩
 
 end OAI.NumberTheory.HeckeWeil.Flats

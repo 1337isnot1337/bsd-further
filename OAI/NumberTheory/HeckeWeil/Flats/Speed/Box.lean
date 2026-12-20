@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.BoxSpec
 public import OAI.NumberTheory.HeckeWeil.Flats.StampSpec
@@ -32,6 +33,6 @@ private theorem boxed [PairAPI] {c : Scale} (g : Data c) : Boxed c := by
 
 public theorem boxAPI [PairAPI] [Stamp.API] [Euc.FrameAPI] : BoxAPI where
   boxes _ hk fail :=
-    (data_large (by omega) fail).mono fun _ _ ⟨g⟩ => boxed g
+    (data_large hk fail).mono fun _ _ ⟨g⟩ => boxed g
 
 end OAI.NumberTheory.HeckeWeil.Flats.Speed.Box
