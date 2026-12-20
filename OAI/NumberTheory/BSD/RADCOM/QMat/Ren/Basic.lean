@@ -184,11 +184,6 @@ theorem Rows.renL_eq_zero (h : A.Rows s) (hf : Set.InjOn f s) :
     rw [← h.selectOn_mul_renL hf, h0, mul_zero]
   · rintro rfl; simp
 
-theorem ren_eq_zero_of_injOn (h : A.Rows s) (k : A.Cols t)
-    (hf : Set.InjOn f s) (hg : Set.InjOn g t) :
-    A.ren f g = 0 ↔ A = 0 :=
-  ((k.renL f).renR_eq_zero hg).trans (h.renL_eq_zero hf)
-
 theorem renR_injective (hg : Function.Injective g) :
     Function.Injective (fun A : QMat ι κ => A.renR g) := by
   intro A B h
@@ -212,10 +207,6 @@ theorem renR_eq_zero (hg : Function.Injective g) :
 theorem renL_eq_zero (hf : Function.Injective f) :
     A.renL f = 0 ↔ A = 0 :=
   (renL_injective hf).eq_iff' (renL_zero f)
-
-theorem ren_eq_zero (hf : Function.Injective f) (hg : Function.Injective g) :
-    A.ren f g = 0 ↔ A = 0 :=
-  (ren_injective hf hg).eq_iff' (ren_zero f g)
 
 theorem renR_mul_renL_of_injOn {B : QMat κ γ}
     (h : A.Cols t) (k : B.Rows t) (hg : Set.InjOn g t) :

@@ -70,10 +70,6 @@ theorem ren_mono (f : ι → κ) : Monotone (fun A : HMat ι => A.ren f) := by
   rw [ha.ren_eq, hb.ren_eq]
   exact pull_mono _ h
 
-theorem ren_nonneg (h : 0 ≤ A) (f : ι → κ) :
-    0 ≤ A.ren f :=
-  (ren_zero f).ge.trans (ren_mono f h)
-
 theorem On.ren_le_ren (ha : A.On s) (hb : B.On s) (hf : Set.InjOn f s) :
     A.ren f ≤ B.ren f ↔ A ≤ B := by
   refine ⟨fun h => ?_, fun h => ren_mono f h⟩

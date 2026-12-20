@@ -71,11 +71,6 @@ theorem RowLE.smul (h : A.RowLE B) (x : ℝ) : (x • A).RowLE B := by
 @[simp] theorem rowLE_one [Finite κ] (A : QMat ι κ) : A.RowLE (1 : QMat κ κ) := by
   rw [rowLE_iff_mul_rowProj, rowProj_one, mul_one]
 
-theorem sum_rowLE {α : Type*} {s : Finset α} {f : α → QMat ι κ}
-    (h : ∀ i ∈ s, (f i).RowLE B) : (∑ i ∈ s, f i).RowLE B := by
-  rw [rowLE_iff_mul_rowProj, sum_mul]
-  exact Finset.sum_congr rfl (fun i hi => (h i hi).mul_rowProj)
-
 theorem RowLE.mul_eq (h : A.RowLE B) {X Y : QMat κ δ} (he : B * X = B * Y) :
     A * X = A * Y := by
   obtain ⟨Z, rfl⟩ := h
@@ -411,13 +406,6 @@ theorem colSpace_mul (X : QMat δ κ) (A : QMat κ ι) :
   · rintro ⟨w, hw, rfl⟩
     obtain ⟨x, rfl⟩ := mem_colSpace.mp hw
     exact ⟨x, by rw [colMap_apply, ← mul_assoc]⟩
-
-theorem colSpace_add_le (A B : QMat κ ι) :
-    (A + B).colSpace ≤ A.colSpace ⊔ B.colSpace := by
-  intro v hv
-  obtain ⟨x, rfl⟩ := mem_colSpace.mp hv
-  rw [add_mul]
-  exact Submodule.add_mem_sup (mem_colSpace.mpr ⟨_, rfl⟩) (mem_colSpace.mpr ⟨_, rfl⟩)
 
 @[simp] theorem colProj_gram (A : QMat κ ι) : (A * A.adj).colProj = A.colProj := by
   rw [colProj_eq_iff]

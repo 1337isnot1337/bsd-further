@@ -236,9 +236,6 @@ theorem ren_eq_select [Finite ι] [Finite κ] (A : QMat ι κ) (f : ι → γ) (
     A.ren f g = (select f).adj * A * select g := by
   rw [ren, renR_eq_mul_select, renL_eq_adj_select_mul]
 
-theorem renR_renL (A : QMat ι κ) (f : ι → γ) (g : κ → δ) :
-    (A.renL f).renR g = A.ren f g := rfl
-
 theorem renL_renR (A : QMat ι κ) (f : ι → γ) (g : κ → δ) :
     (A.renR g).renL f = A.ren f g :=
   (A.renR_renL_comm f g).symm

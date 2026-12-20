@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Block
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Coords
@@ -60,11 +61,6 @@ theorem tr_split (A : QMat (ι ⊕ κ) (ι ⊕ κ)) :
   rw [tr_of_rows h', Finset.sum_disjSum, tr_of_rows h.top.left, tr_of_rows h.bot.right]
   rfl
 
-def topLinear : QMat (ι ⊕ κ) γ →ₗ[ℝ] QMat ι γ where
-  toFun := top
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
 theorem top_zero : (0 : QMat (ι ⊕ κ) γ).top = 0 := rfl
 
 theorem top_add (A B : QMat (ι ⊕ κ) γ) : (A+B).top = A.top + B.top := rfl
@@ -82,11 +78,6 @@ theorem top_mul (A : QMat (ι ⊕ κ) γ) (B : QMat γ δ) :
 theorem top_hcat (A : QMat (ι ⊕ κ) γ) (B : QMat (ι ⊕ κ) δ) :
     (hcat A B).top = hcat A.top B.top :=
   ext (by rintro i (j|j) <;> rfl)
-
-def botLinear : QMat (ι ⊕ κ) γ →ₗ[ℝ] QMat κ γ where
-  toFun := bot
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
 
 theorem bot_zero : (0 : QMat (ι ⊕ κ) γ).bot = 0 := rfl
 
@@ -106,11 +97,6 @@ theorem bot_hcat (A : QMat (ι ⊕ κ) γ) (B : QMat (ι ⊕ κ) δ) :
     (hcat A B).bot = hcat A.bot B.bot :=
   ext (by rintro i (j|j) <;> rfl)
 
-def leftLinear : QMat γ (ι ⊕ κ) →ₗ[ℝ] QMat γ ι where
-  toFun := left
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
 theorem left_zero : (0 : QMat γ (ι ⊕ κ)).left = 0 := rfl
 
 theorem left_add (A B : QMat γ (ι ⊕ κ)) : (A+B).left = A.left + B.left := rfl
@@ -128,11 +114,6 @@ theorem left_mul (A : QMat δ γ) (B : QMat γ (ι ⊕ κ)) :
 theorem left_vcat (A : QMat γ (ι ⊕ κ)) (B : QMat δ (ι ⊕ κ)) :
     (vcat A B).left = vcat A.left B.left :=
   ext (by rintro (i|i) j <;> rfl)
-
-def rightLinear : QMat γ (ι ⊕ κ) →ₗ[ℝ] QMat γ κ where
-  toFun := right
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
 
 theorem right_zero : (0 : QMat γ (ι ⊕ κ)).right = 0 := rfl
 

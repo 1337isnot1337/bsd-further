@@ -233,9 +233,6 @@ def restrL : HMat ι →L[ℝ] HMat s := selectL Subtype.val
 @[simp] theorem smul_restr (t : ℝ) (A : HMat ι) :
     restr (t • A) s = t • restr A s := map_smul (restrL s) t A
 
-theorem sum_restr {α : Type*} (u : Finset α) (a : α → HMat ι) :
-    restr (∑ i ∈ u, a i) s = ∑ i ∈ u, restr (a i) s := map_sum (restrL s) _ _
-
 end
 
 section Restriction
@@ -283,10 +280,6 @@ theorem On.restr_nonneg_iff (ha : A.On s) :
 
 theorem On.norm_restr (ha : A.On s) : ‖A.restr s‖ = ‖A‖ := by
   rw [← norm_pull_eq _ (QMat.pick_mul_adj s), ha.restr_pull_pick]
-
-theorem On.tr_restr (ha : A.On s) :
-    (A.restr s).tr = A.tr := by
-  rw [← tr_pull_eq _ (QMat.pick_mul_adj s), ha.restr_pull_pick]
 
 @[simp] theorem on_pull_pick (A : HMat s) : (A.pull (.pick s)).On s :=
   on_pull _ (QMat.cols_pick _)

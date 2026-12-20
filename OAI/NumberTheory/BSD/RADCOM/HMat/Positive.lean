@@ -200,17 +200,6 @@ theorem closure_posDef :
   exact mem_closure_of_tendsto t
     (eventually_nhdsWithin_of_forall fun _ ht => posDef_add_smul_one hA ht)
 
-theorem interior_nonneg :
-    interior (Set.Ici (0 : HMat ι)) = {A | A.PosDef} := by
-  refine le_antisymm ?_ (interior_maximal (fun _ h => PosDef.nonneg h) isOpen_posDef)
-  intro A h
-  have c : Continuous (fun t : ℝ => A - t • (1 : HMat ι)) := by fun_prop
-  have t : Tendsto (fun t : ℝ => A - t • (1 : HMat ι)) (𝓝[>] 0) (𝓝 A) := by
-    simpa using (c.continuousWithinAt (s := Set.Ioi 0) (x := 0)).tendsto
-  obtain ⟨r, hr, hle⟩ :=
-    ((eventually_mem_nhdsWithin).and (t.eventually (mem_interior_iff_mem_nhds.mp h))).exists
-  exact (posDef_one.smul hr).of_le (sub_nonneg.mp hle)
-
 /-! #### Continuity of inversion -/
 
 theorem _root_.OAI.NumberTheory.BSD.RADCOM.QMat.continuousAt_inv {M : QMat ι ι} (h : IsUnit M) :

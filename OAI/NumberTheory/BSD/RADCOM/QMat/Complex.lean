@@ -98,10 +98,6 @@ variable [Finite ι] [Finite κ]
   rintro ⟨M,rfl⟩
   rw [real_ofReal]
 
-theorem EntriesIn.ofReal_real {A : QMat ι κ} (h : A.EntriesIn qReal) :
-    ofReal A.real = A :=
-  ofReal_real_eq_self.mpr h
-
 end
 
 @[simp] theorem complex_zero : (0 : QMat ι κ).complex = 0 := rfl
@@ -139,10 +135,6 @@ variable [Finite ι] [Finite κ]
   refine ⟨fun h => ⟨_, h⟩, ?_⟩
   rintro ⟨M,rfl⟩
   rw [complex_ofComplex]
-
-theorem EntriesIn.ofComplex_complex {A : QMat ι κ} (h : A.EntriesIn qComplex) :
-    ofComplex A.complex = A :=
-  ofComplex_complex_eq_self.mpr h
 
 end
 
