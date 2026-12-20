@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -7,11 +8,11 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 
 /-!
-# Grid bootstrap
+# Grid interpolation
 
 Joint convexity by inserting one synchronization at a time. Inspired by
 coupling arguments in `OAI.NumberTheory.Transcendence/Tensor/WireGeometry/Crossing`
-and `OAI.NumberTheory.ExtendedRiemannHypothesis/Price/Joint`, simplified here via a near-infimum argument.
+and `OAI.NumberTheory.ExtendedRiemannHypothesis/Price/Joint`.
 -/
 
 @[expose] public section
@@ -42,7 +43,7 @@ lemma coord_mem {t : ℝ} (ht : t ∈ Set.Icc 0 1) (k : Knot) : coord t k ∈ Se
 
 abbrev Grid (J : Type) := J → Knot
 
-variable {J : Type} {t b : ℝ}
+variable {J : Type} {t : ℝ}
 
 def shave (t : ℝ) (f : Grid J → ℝ) (j : J) (c : ℝ) (k : Knot) (z : Grid J) : ℝ :=
   min (f z) (f (Function.update z j k) + (coord t (z j) - coord t k) * c)
@@ -82,46 +83,5 @@ private lemma choose_shave (ht : t ∈ Set.Ioo 0 1) (s : Finset J) (j : J) (hj :
     rw [coord] at l'
     linarith only [eqn, mul_le_mul_of_nonneg_left l' a.le,
       mul_le_mul_of_nonneg_left (r R (pt s L)) b.le]
-
-/-- If a predicate propagates by joining any two opposite shaves
-(at one slope in one coordinate) then it propagates from center-height
-control to interpolated-endpoint-height control. -/
-lemma bootstrap [Fintype J] (ht : t ∈ Set.Ioo 0 1)
-    (Good : (Grid J → ℝ) → Prop)
-    (base : ∀ f, f (fun _ => M) < b → Good f)
-    (split : ∀ f j c, Good (shave t f j c L) → Good (shave t f j c R) → Good f)
-    (f : Grid J → ℝ)
-    (hf : (1-t) * f (fun _ => L) + t * f (fun _ => R) < b) :
-    Good f := by
-  suffices aux : ∀ s f, ¬Good f → b ≤ avg t s f by
-    by_contra hd
-    refine hf.not_ge ?_
-    have p (k) : pt Finset.univ k = (fun _ : J => k) := by ext; simp [pt]
-    simpa only [avg, p] using aux Finset.univ f hd
-  clear hf f
-  intro s
-  induction s using Finset.induction with
-  | empty =>
-    intro f hf
-    have p (k) : pt ∅ k = (fun _ : J => M) := by ext; simp [pt]
-    simpa [avg, p, ← add_mul] using le_of_not_gt (mt (base f) hf)
-  | @insert j s hj ih =>
-    intro f hf
-    let A := avg t s '' {g | ¬ Good g ∧ g ≤ f}
-    have hn : A.Nonempty := ⟨_,f, ⟨hf,le_rfl⟩, rfl⟩
-    have low : ∀ x ∈ A, b ≤ x := by rintro _ ⟨g,hg,rfl⟩; exact ih g hg.1
-    suffices 2 * sInf A - avg t (insert j s) f ≤ sInf A by
-      linarith [le_csInf hn low]
-    apply le_csInf hn
-    rintro _ ⟨g,⟨ng,hg⟩,rfl⟩
-    obtain ⟨c,hL,hR⟩ := choose_shave ht s j hj g
-    have bound (k) (nk : ¬Good (shave t g j c k)) : sInf A ≤ avg t s (shave t g j c k) :=
-      csInf_le ⟨b, fun _ => low _⟩ ⟨_, ⟨nk, fun z => le_trans (min_le_left ..) (hg z)⟩, rfl⟩
-    have mono : avg t (insert j s) g ≤ avg t (insert j s) f :=
-      add_le_add (mul_le_mul_of_nonneg_left (hg _) (sub_nonneg.mpr ht.2.le))
-        (mul_le_mul_of_nonneg_left (hg _) ht.1.le)
-    by_cases h : Good (shave t g j c L)
-    · linarith only [hR,mono,bound R (mt (split g j c h) ng)]
-    · linarith only [hL,mono,bound L h]
 
 end OAI.NumberTheory.RankCircuits.Geo
