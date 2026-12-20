@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Laws
 public import OAI.NumberTheory.BSD.RADCOM.C02.FocusZero
@@ -21,7 +22,7 @@ variable {P : Type} {ν : P → ℝ} {K : Type} [Field K]
 theorem Has.reset [ResetAPI] (h : Has K v active S) : Has K v active S.reset := by
   intro r hr
   obtain ⟨w⟩ := h r hr
-  exact ⟨{ w with bound := fun c => (S.reset_le _).trans (w.bound c) }⟩
+  exact ⟨⟨w.A, { w.general with bound := fun c => (S.reset_le _).trans (w.bound c) }⟩⟩
 
 namespace General
 

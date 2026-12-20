@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Console
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Has
@@ -97,16 +98,15 @@ lemma graph [Nonempty P] (C : Console r) (vals : P → K → ℝ)
     refine w.p.plots (fun i {_ _} c => (R.zoom r (w.beat i)).play (s.signal c) a)
       (.of_forall fun i => ?_) (fun c => w.rel _ ha.le)
     rw [one_mul]; exact s.laws _ a ha
-  refine ⟨{
+  refine ⟨⟨s.A, {
     U := s.U
     fine := s.fine
-    A := s.A
     g := fun c => C.g.v (s.signal c)
     bound := fun c => (C.g.bound _).trans (WithTop.coe_le_coe.mpr (s.bound c))
     laws := ?_
     rank := ?_
     spec := ?_
-  }⟩
+  }⟩⟩
   · change Laws 1 (fun c => C.g.v (s.signal c))
     let d := C.g.d default
     refine d.passage.plots (fun t {_ _} c => (C.localRoom default).play (s.signal c) t)
