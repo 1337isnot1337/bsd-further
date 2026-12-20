@@ -41,7 +41,7 @@ lemma field_eq (x y : Plane) (p) :
     v.fieldTest x y (v.focus p) =
       test x √v.δ p.2 - test y √v.δ p.2 + 2 * v.B := by
   have c (a : Plane) : chart a (v.focus p) = test a √v.δ p.2 := by
-    simp [chart, pair, posn, dest, cloud, focus, WithLp.prod_inner_apply,
+    simp [chart, posn, dest, cloud, focus, WithLp.prod_inner_apply,
       real_inner_smul_right, test, posPart_def]
   simp [fieldTest, signal, c]; ring
 

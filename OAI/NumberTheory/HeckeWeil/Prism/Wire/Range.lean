@@ -70,7 +70,7 @@ def fieldTest (x y) := signal x v.B - signal y (-v.B)
 
 /-- Comparison integral. -/
 def readout (x y) :=
-  rexp (v.Rlog + v.δ) * ∫ z in v.cut, v.fieldTest x y z ∂bose 0
+  rexp (v.Rlog + v.δ) * ∫ z in v.cut, v.fieldTest x y z ∂bose
 
 lemma throw_limit [Finite R] (x y) :
     Tendsto (fun J =>
@@ -78,15 +78,15 @@ lemma throw_limit [Finite R] (x y) :
       (𝓝 (v.ν * (v.readout x y + 12 * rexp v.Rlog * v.W))) := by
   have ang z c l :
       Tendsto (fun J => amount (R := R) z J (v.t J + c) + l - J * v.Rlog) atTop
-        (𝓝 (v.d * (∫ a in v.cut, signal z c a ∂bose 0) + l)) :=
+        (𝓝 (v.d * (∫ a in v.cut, signal z c a ∂bose) + l)) :=
     ((v.amount_limit z c).add_const l).congr fun J => by ring
   unfold throw
   convert v.slopes (ang x v.B v.toll) (ang y (-v.B) (-v.toll)) using 2
   unfold readout toll fieldTest
   have e : v.ν * rexp (v.Rlog + v.δ) = v.d * rexp v.Rlog := by
     rw [← v.density, mul_assoc, ← exp_add]; ring_nf
-  simp only [PL.sub_apply]
-  rw [integral_sub (v.integrableOn_cut _) (v.integrableOn_cut _), mul_add,
+  simp only [Pi.sub_apply]
+  rw [integral_sub (v.integrableOn_cut _ _) (v.integrableOn_cut _ _), mul_add,
      ← mul_assoc, e]
   ring
 

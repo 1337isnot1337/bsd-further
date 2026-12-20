@@ -115,46 +115,32 @@ private lemma sector_le_sale [Price.ScoreRules] :
 
 end Layout
 
-/-- Tap endpoint. -/
-def pair (x : Plane) (i : Bool) : Pair Site := ⟨posn x i, 0⟩
+/-- Envelope of the two taps. -/
+def chart (x : Plane) (z : Site) := max ⟪posn x false, z⟫ ⟪posn x true, z⟫
 
-/-- Envelope of taps. -/
-def chart (x : Plane) := (pair x false).pl ⊔ (pair x true).pl
+def base (J t : ℝ) (z : Site) := ⟪hub J, z⟫ - t
 
-/-- Root at hub. -/
-def base (J t : ℝ) : Pair Site := ⟨hub J, -t⟩
-
-def excess (f g : PL Site) : ℝ := ∫ x, (f x - g x)⁺ ∂bose 0
+def excess (f g : Site → ℝ) := ∫ z, (f z - g z)⁺ ∂bose
 
 /-- Tape price formula. -/
-def amount (x : Plane) (J t : ℝ) := Nat.card R * excess (chart x) (base J t).pl
+def amount (x : Plane) (J t : ℝ) := Nat.card R * excess (chart x) (base J t)
 
 /-- Root intercept high enough. -/
 def ready (t : ℝ) := 0 < -t
 
 variable (x : Plane)
 
-private lemma bose_eq : bose 0 = Momentum.ν Site 1 := by
-  have : SFinite (bose 0) := by unfold bose; infer_instance
+private lemma bose_eq : bose = Momentum.ν Site 1 := by
+  have : SFinite bose := by unfold bose; infer_instance
   apply Bose.momentum_of_hinge one_pos
   constructor
   · rw [ae_iff]
     apply withDensity_absolutelyContinuous
     simp
   intro u a ha
-  have h : Integrable (fun p => (⟪u,p⟫ - a)⁺) (bose 0) := by
-    let d : Pair Site := ⟨u,-a⟩
-    apply bose_PL0_zero (f := d.pl⁺)
-    exact (d.lipschitz.continuous.continuousAt.eventually
-      (gt_mem_nhds (show d 0 < 0 from by simp [d,ha]))).mono
-      fun _ hp => posPart_eq_zero.mpr (le_of_lt hp)
   simp_rw [max_comm (0 : ℝ), ← posPart_def]
-  refine ⟨h, ?_⟩
-  rw [bose_hinge_zero _ ha]
-  by_cases hu : u = 0
-  · simp [hu, Bose.hingeCost]
-  rw [partition_full (div_pos ha (norm_pos_iff.mpr hu)), Real.log_inv]
-  simp [Bose.hingeCost, neg_div]
+  refine ⟨integrable_hinge _ ha, ?_⟩
+  rw [bose_hinge _ ha, Bose.hingeCost, div_one, neg_div]
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 
@@ -193,7 +179,7 @@ private lemma sale_tape [Price.ScoreRules] (J t : ℝ) :
 
 private lemma model_quote (J : ℝ) {t : ℝ} (ht : ready t) :
     (coldPrice P).sector (Bose.modelLayout (hub J) (posn x))
-      (single x J t).s (single x J t).val = ↑(excess (chart x) (base J t).pl) := by
+      (single x J t).s (single x J t).val = ↑(excess (chart x) (base J t)) := by
   let Q := coldPrice P
   let r : Chip.Pair Site := ⟨hub J, -t⟩
   let u : Bool → Chip.Pair Site := fun i => ⟨posn x i, 0⟩
@@ -222,20 +208,20 @@ private lemma model_quote (J : ℝ) {t : ℝ} (ht : ready t) :
   refine hc.symm.trans (congrArg Real.toEReal ?_)
   unfold excess
   refine integral_congr_ae (.of_forall fun p => ?_)
-  change Bose.gain r F p = (chart x p - (base J t).pl p)⁺
+  change Bose.gain r F p = (chart x p - (base J t) p)⁺
   apply le_antisymm
   · rw [Bose.gain_le_iff]
     refine ⟨posPart_nonneg _, ?_⟩
     intro q hq
     obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hq
     cases i <;>
-      simp [inner_sub_left, r, u, base, chart, pair, Pair.eval, posPart_def] <;> grind
+      simp [inner_sub_left, r, u, base, chart, posPart_def] <;> grind
   · rw [posPart_def, max_le_iff]
     have ⟨hn,hb⟩ := (Bose.gain_le_iff r F p _).mp (le_refl _)
     obtain ⟨ha,hc⟩ := And.intro (hb _ (Finset.mem_image_of_mem u (Finset.mem_univ false)))
       (hb _ (Finset.mem_image_of_mem u (Finset.mem_univ true)))
     refine ⟨?_,hn⟩
-    simp [inner_sub_left, r, u, base, chart, pair, Pair.eval] at ha hc ⊢
+    simp [inner_sub_left, r, u, base, chart] at ha hc ⊢
     grind
 
 lemma tape_price [WidthRules] [Price.ScoreRules] (J : ℝ) {t : ℝ} (ht : ready t) :

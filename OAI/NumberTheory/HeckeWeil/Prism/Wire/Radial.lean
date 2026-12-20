@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Range
@@ -24,7 +25,7 @@ def u (p) := ‖v.focus p‖ - v.δ
 def U (p : Coord) := p.1 + ‖p.2‖ ^ 2 / 2
 
 /-- Density in focus coordinates (not normalized). -/
-def conePDF (p) := v.δ * rexp (v.Rlog + v.δ) * betaSite 0 (v.focus p)
+def conePDF (p) := v.δ * rexp (v.Rlog + v.δ) * betaSite (v.focus p)
 
 /-- Limiting density in focus coordinates on positive halfspace. -/
 def idealPDF (p) := rexp (-U p) / (2 * π)
@@ -36,20 +37,6 @@ lemma exp_R : rexp v.Rlog ≤ 1 + 4 * v.ν := by
   refine le_of_mul_le_mul_left ?_ (show 0 < -v.Rlog + 1 by linarith [v.R_bulk.2])
   refine h.trans ?_
   nlinarith [v.R_bulk.2, v.ν_pos]
-
-/-- Rational correction in radial kernel. -/
-def tailFactor (z : ℝ) := (1 + z) / (1 - z) ^ 3
-
-lemma beta_formula (r : ℝ) :
-    beta 0 r = rexp (-r) * tailFactor (rexp (-r)) / (2 * π * r) := by
-  have h : rexp (- (r / 2)) = rexp (r / 2) * rexp (-r) := by rw [← exp_add]; ring_nf
-  rw [beta_unlimited, fullBeta, sinh_eq, cosh_eq, h,
-    ← mul_one_sub, ← mul_one_add]
-  have e : rexp (r / 2) ^ 2 * rexp (-r) = 1 := by rw [sq, ← exp_add, ← exp_add]; ring_nf; simp
-  unfold tailFactor
-  rw [← one_mul (_ / _)]
-  nth_rw 1 [← e]
-  field_simp; norm_num
 
 lemma factor_bounds {z} (hz : 0 ≤ z) (tiny : z ≤ v.ν) :
     1 ≤ rexp v.Rlog * tailFactor z ∧
@@ -74,7 +61,7 @@ def adj (p) := v.δ / ‖v.focus p‖ * (rexp v.Rlog * tailFactor (rexp (-‖v.f
 
 omit [Finite R] [Nonempty R] in
 lemma pdf_eq (p) : v.conePDF p = rexp (-v.u p) * v.adj p / (2 * π) := by
-  rw [conePDF, betaSite, beta_formula, u, adj, exp_add, neg_sub, sub_eq_add_neg, exp_add]
+  rw [conePDF, betaSite, fullBeta, u, adj, exp_add, neg_sub, sub_eq_add_neg, exp_add]
   ring
 
 variable {p : Coord} (hp : 0 ≤ p.1)

@@ -65,11 +65,12 @@ lemma recenter (x y) :
     ENNReal.toReal_ofReal v.δ_pos.le, smul_eq_mul,
     ← integral_const_mul, ← integral_const_mul]
   · refine integral_congr_ae (.of_forall fun p => ?_)
-    have : 0 ≤ betaSite 0 (v.focus p) := beta_nonneg_zero _
+    have : 0 ≤ betaSite (v.focus p) := betaSite_nonneg _
     dsimp only
     rw [smul_eq_mul, ENNReal.toReal_ofReal this, conePDF]
     ring
   · apply Measurable.aestronglyMeasurable
+    unfold fieldTest
     fun_prop
 
 section
