@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Rank
@@ -98,7 +99,6 @@ lemma tendsto_iff {α : Type*} {f : α → WProd L w} {p : Filter α} {x : WProd
 instance : RankLat (WProd L w) where
   len_bot := by simp [len_eq]
   dist_eq_d1 _ _ := rfl
-  strict := inferInstance
   complete := by
     constructor
     intro p hp
