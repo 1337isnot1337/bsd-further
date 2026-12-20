@@ -160,6 +160,34 @@ python3 -B tame-ramified.py
 
 The two half sums for the twist by 793 are 64 at conductor 793 and $`126+132\zeta_3+126\zeta_3^2`$ at conductor 15067. The code verifies these sums and the finite reduction and signature data. [The proposed order of Sha over the cubic field](../notes/tame-ramified.md) also uses the rational rank-zero formula, local duality and the integral Selmer comparison.
 
+## Prescribed cyclic towers and a nontrivial rational group
+
+From this directory, use Python 3.10 or later with assertions enabled.
+
+```sh
+python3 -B tame-transfer.py
+python3 -B tame-prescribed.py
+python3 -B tame-lifting.py
+```
+
+The first program uses [the real period table](cassels-period-table.txt) for the cyclotomic coefficient and calibration in [the transfer argument](../notes/tame-transfer.md). The others run seeded finite matrix tests for [the prescribed towers](../notes/tame-prescribed.md) and [the extension with old elementary divisors](../notes/tame-lifting.md). The scripts test the algebra of the proposed models. Prime selection, Selmer duality and the characteristic divisibility are separate arguments.
+
+For [the rank-zero example at conductor 13790](../notes/tame-13790.md), build with C++20 on a platform with 64-bit `long`. Use FLINT 3, GMP and MPFR. In Bash run
+
+```bash
+(
+  set -e
+  build=$(mktemp -d)
+  trap 'rm -f "$build/lift13790" && rmdir "$build"' EXIT
+  g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic \
+    -fsanitize=undefined -fno-sanitize-recover=all \
+    tame-13790.cc -o "$build/lift13790" -lflint -lgmp -lmpfr
+  "$build/lift13790"
+)
+```
+
+This should print 484 for twice the real central ratio, 3900 for the calibration and final quadratic coefficients 6, 6 and 3 modulo 11 for denominators 121, 23 and 727. The calculation includes point counts and interval evaluation of the real symbols.
+
 ## Two cyclic cubic fields and their compositum
 
 Run `python3 -B tame-cubic.py` from this directory using Python 3.11 or later with cypari2 and PARI. The [driver](tame-cubic.py) uses the modular symbols from [the plane calculation](tame-plane.py) and the following three GP files.
