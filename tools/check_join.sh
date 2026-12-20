@@ -20,7 +20,7 @@ awk '/^public theorem/ {skip=($3 ~ /[.]Join[.](EllipticRank[.]Upper|Lower|MainSt
 echo "Comparing expanded wiring through LowerShort, excluding the old Upper, Lower and MainStatement."
 echo "The scalar input changes from PNT.Effective to Zeta.RH ℚ. Arithmetic now receives HaarTraces from C07."
 echo "The endpoint supplies the local polynomials to Arithmetic and both prime estimates to LowerShort."
-echo "The new Haar proof has no upstream counterpart. Its five arguments are compared."
+echo "The new Haar proof has no upstream counterpart. Its eight arguments are compared."
 echo "The old modularity, Rankin and analytic providers are excluded. C09 gets the rational zero bound directly."
 echo "Aliases and TPM.supply are expanded. The comparison excludes provider internals."
 sed 's/RADCOM[.]pnt_effective$/RADCOM.rational_line/;
@@ -35,10 +35,10 @@ awk '
   }
   /^public theorem .*Join[.]RankCircuits[.]Arithmetic :$/ {
     print "public theorem " j "HaarInput :"
-    print "    @_root_.OAI.NumberTheory.RankCircuits.Window.Echo.HaarTraces :="
+    print "    @_root_.OAI.NumberTheory.RankCircuits.HW.HaarTraces :="
     print "  @_root_." r "haarTraces"
-    split("EvalTheory Tower.Existence C04.Construction C06.Stage C07.Stage", inputs, " ")
-    for (i=1; i<=5; ++i) print "      (@_root_." j inputs[i] ")"
+    split("EvalTheory Tower.Existence C04.Construction C06.Stage C07.Stage C08.PhasePriceTheory C08.PriceTheory PhaseRF.CollisionThm", inputs, " ")
+    for (i=1; i<=8; ++i) print "      (@_root_." j inputs[i] ")"
     print ""
     n++
   }
@@ -58,6 +58,8 @@ case "${2:-}" in
     printf 'module\npublic import Signatures\nimport Mathlib\n' > "$work/Compare.lean"
     ;;
   '')
+    # Let Lean infer Field and NumberField on the rational scalar input.
+    sed -i 's/@_root_[.]OAI[.]NumberTheory[.]RankCircuits[.]Zeta[.]RH ℚ :=$/_root_.OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=/' "$work/original"
     sed '/^\/-!/,$d' "$new" > "$work/Compare.lean"
     grep '^import ' "$service" >> "$work/Compare.lean"
     ;;
