@@ -4,8 +4,8 @@ A useful pull request can be as small as one lemma. A shorter argument, a failed
 
 ## Pick a starting point
 
-* **New to this proof?** [Issue #1](https://github.com/1337isnot1337/bsd-further/issues/1) asks for a finite sum of prime weights in an interval of length one. The file imports only Mathlib.
-* **Interested in asymptotics?** [Issue #2](https://github.com/1337isnot1337/bsd-further/issues/2) asks whether a limit argument in the three-label width bound can be simpler.
+* **New to this proof?** Browse [open first issues](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22). Look for a file that imports only Mathlib so you can build it on its own.
+* **Want a bigger problem?** See [open requests for help](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22help%20wanted%22). Check the latest comments for work in progress.
 * **Found a different shortcut?** Check the [open PRs](https://github.com/1337isnot1337/bsd-further/pulls) and [issues](https://github.com/1337isnot1337/bsd-further/issues) for the lemma name. A comment or a draft PR helps others see what you're trying. A proof sketch is welcome even if you don't write Lean.
 
 ## Check one change
@@ -19,7 +19,7 @@ lean --run checks/Closure.lean
 lean --run checks/Closure.lean . --list
 ```
 
-For a proof change, fetch the pinned dependencies and Mathlib cache once. Then build just the module you're editing. For example, for issue #1 run
+For a proof change, fetch the Mathlib cache once. Then build just the module you're editing. To try the example from [PR #5](https://github.com/1337isnot1337/bsd-further/pull/5), run
 
 ```sh
 lake exe cache get
@@ -37,6 +37,8 @@ For a larger change, [the verification notes](STATUS.md#reproduction) list focus
 ## What makes a useful reduction?
 
 Explain the step that became unnecessary. For example, [starting induction on a line](OAI/NumberTheory/HeckeWeil/Flats/Induction.lean) let us remove a separate construction of a plane. A clearer proof can be worthwhile even when no files disappear.
+
+Two small changes by [aggie7375](https://github.com/aggie7375) show what that looks like. [PR #5](https://github.com/1337isnot1337/bsd-further/pull/5) picks a minimal set of primes, then removes one prime to bound the sum. [PR #6](https://github.com/1337isnot1337/bsd-further/pull/6) keeps two errors over a common denominator so the finite inequality follows in one step.
 
 Keep the theorem, the comparator challenge and the pinned dependencies intact. Preserve upstream notices and mark changes to upstream files. You can copy the first comment from [the induction example](OAI/NumberTheory/HeckeWeil/Flats/Induction.lean). Avoid proof holes, new axioms and new unproved hypotheses. The [endpoint check](checks/Proof.lean) allows only `propext`, `Classical.choice` and `Quot.sound`.
 
