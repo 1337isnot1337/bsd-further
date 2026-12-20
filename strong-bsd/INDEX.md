@@ -315,6 +315,9 @@ The first draft of a calculation may use different notation from its review. A l
 - [Odd reflections and relative real leading coefficients at conductor 389](notes/dyadic-reflection.md)
 - [Exact initial values for the dyadic tower at 389](notes/dyadic-base.md)
 - [The quartic field and an explicit primitive CM point](notes/dyadic-quartic.md)
+- [A rank-five formula over the octic field of a root of $`-2`$](notes/dyadic-octic.md)
+- [Saturating a rank-four relative point lattice at conductor 389](notes/dyadic-saturation.md)
+- [A rank-nine leading coefficient in a degree-sixteen field](notes/dyadic-sixteen.md)
 
 ## CM traces over fields of degrees three, five and seven
 
