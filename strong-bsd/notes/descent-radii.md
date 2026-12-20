@@ -1,0 +1,157 @@
+# An arithmetic bound for every torsor degree on two curves
+
+Research note. The estimates here use classical theorems and a reproducible interval computation. They prove neither equality of the two real quantities nor finiteness of the full Tate–Shafarevich group. The choices of points also appear in [`finite-tests.md`](finite-tests.md) and [`numerics.md`](numerics.md). This proof establishes generation directly.
+
+## 1. Statement
+
+Use the two models $`y^2+y=x^3+Bx^2+Cx+E_0`$ below, with their indicated ordered point lists.
+
+| $`N`$ | $`B,C,E_0`$ | $`P_i`$ | $`r`$ |
+|---:|---|---|---:|
+| 389 | $`1,-2,0`$ | $`(0,0),(1,0)`$ | 2 |
+| 5077 | $`0,-7,6`$ | $`(1,0),(2,0),(0,2)`$ | 3 |
+
+Write $`R`$ for the regulator in the height $`H(P)=\lim 4^{-j}h_x(2^jP)`$, $`\Omega`$ for the full real period of the minimal differential, $`C_E=L^{(r)}(E,1)/r!`$, and $`h_k=|\mathrm{Ш}(E)[k]|`$. Put $`\epsilon=10^{-90}`$.
+
+On each curve the point list is a basis, the rational torsion and finite component groups are trivial, the analytic rank is $`r`$, and $`\mathrm{Ш}(E)[2^\infty]=0`$. We obtain the strict bounds
+```math
+\left|\frac{\Omega R}{C_E}-1\right|<\epsilon,\qquad
+  \left|\frac{C_E}{\Omega R}-1\right|<\epsilon.                         \tag{1}
+```
+In particular, for every positive integer $`k`$,
+```math
+\boxed{\displaystyle
+        \frac{h_k\Omega R}{C_E}>1-\epsilon .}                         \tag{2}
+```
+For every power of two the left side is also $`<1+\epsilon`$. For any $`k`$ with $`h_k>1`$ the left side exceeds $`3(1-\epsilon)`$, since $`h_k`$ is odd. If one assumes finiteness of $`\mathrm{Ш}(E)`$, replace 3 by 9. Indeed the perfect alternating Cassels–Tate pairing gives paired cyclic elementary divisors, hence every $`h_k`$ is a square. The odd part of $`\mathrm{Ш}`$ has not been determined.
+
+In the notation of [`saturated.md`](saturated.md), the small-radius coefficient $`d^2/R`$ in (12) therefore lies in
+```math
+(1-\epsilon)\Omega/C_E < 1/R < (1+\epsilon)\Omega/C_E.
+```
+Under the additional smoothed prime-product hypothesis used there, the limit in (14) exceeds $`\log(1-\epsilon)`$ for every torsor degree. For powers of two it lies between $`\log(1-\epsilon)`$ and $`\log(1+\epsilon)`$. Neither the descent nor (1)–(2) uses this hypothesis.
+
+## 2. Descent over a cubic field
+
+Direct computation gives minimal discriminant $`N`$, prime in each case. The only bad fiber has type $`I_1`$, so the conductor is $`N`$ and the finite Tamagawa numbers are one. The point counts at 2 and 3 are $`5,6`$ for 389 and $`5,7`$ for 5077. Injectivity on prime-to-residue-characteristic torsion excludes odd rational torsion. There is no rational point of order two by the irreducibility below.
+
+Put $`X=4x,\ Y=8y+4,\ D=4E_0+1`$. Then
+```math
+Y^2=X^3+4BX^2+16CX+16D,\qquad
+  f(z)=z^3+2Bz^2+4Cz+2D,\quad f(\beta)=0,\quad K=\mathbb Q(\beta).
+```
+The roots of the cubic on the right in the elliptic equation are the conjugates of $`2\beta`$. The two polynomials $`f`$ are $`z^3+2z^2-8z+2`$ and $`z^3-28z+50`$. They are Eisenstein at 2 with discriminants $`4N`$. In particular $`K`$ is totally real. The Eisenstein uniformizer gives the maximal order at 2, and no odd prime square divides the discriminant. Thus $`\mathcal O_K=\mathbb Z[\beta]`$, with a single totally ramified prime at 2.
+
+Use the usual cubic 2-descent. In the norm kernel of $`K^\times/K^{\times2}\to\mathbb Q^\times/\mathbb Q^{\times2}`$ the Kummer class of a point is $`X-2\beta`$, with the identity giving the trivial class. This is the split norm sequence on $`\mu_2`$ for an odd-degree algebra, with the three functions $`X-2\beta_i`$ having divisors $`2[(2\beta_i,0)]-2[O]`$. At a local place one may use ordinary points with no vanishing factor for every local class, by density and openness of multiplication by two over a local field of characteristic zero.
+
+Every 2-Selmer class has even valuations at **all** finite primes of $`K`$. Above 2 this follows from the square norm and residue degree one. At an odd prime $`p`$, take a local representing point. If $`v_p(X)<0`$ it is even by the cubic equation and controls the valuation in each factor. Otherwise only the prime with $`\beta\equiv X/2\bmod p`$ can divide $`X-2\beta`$. There is at most one such prime and its residue degree is one, by monogenicity. The norm condition again forces an even valuation. This includes $`p=N`$.
+
+For a squareclass with even valuations, writing its ideal as $`\mathfrak a^2`$ gives a map to $`\operatorname{Cl}(K)[2]`$, with kernel represented by units. Among units modulo squares the norm-positive subspace has dimension two by Dirichlet's unit theorem and $`N_{K/\mathbb Q}(-1)=-1`$. Thus
+```math
+\dim_{\mathbb F_2}\operatorname{Sel}_2(E)
+   \le 2+\dim_{\mathbb F_2}\operatorname{Cl}(K)/2 .
+```
+Here we used the equality of the dimensions of the kernel and cokernel of doubling on a finite group.
+
+**Conductor 389.** The Minkowski bound $`2\sqrt{4N}/9`$ is less than 9. The prime above 2 is generated by $`\beta`$. The only degree-one prime above 3 is generated by $`\beta-1`$, and 5 and 7 are inert. There are no further prime ideals of norm below 9. This proves class number one. The Kummer class of the first point has two negative real signs. The second class is totally positive, since the largest root of $`f`$ is less than 2, and is nonsquare modulo $`(11,\beta-4)`$, where $`4-2\beta=7\bmod11`$. The two classes are independent.
+
+**Conductor 5077.** The Minkowski bound is less than 32. The class over 2 has order dividing 3. The odd degree-one primes of norm below 32 have the following residue roots, obtained by substituting into $`f`$ modulo each prime up to 31.
+
+| prime | 3 | 5 | 7 | 11 | 13 | 17 | 19 | 23 | 29 | 31 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| roots | none | 0 | 3, 5, 6 | 10 | 8 | 9 | none | 1 | 11 | 9 |
+
+Higher-degree primes in this range contribute no further generators, since an inert prime is principal and a degree-two prime is inverse in the class group to the complementary degree-one prime. Denote the three classes above 7 by $`A,B',C'`$ in the order displayed, and the other degree-one classes by their prime subscripts $`u_p`$. In the quotient by doubles, $`A+B'+C'=0`$. From the principal ideals of $`\beta-t`$ we obtain
+
+| $`t`$ | $`f(t)`$ | expression equal to zero |
+|---:|---:|---|
+| 1 | 23 | $`u_{23}`$ |
+| −1 | 77 | $`C'+u_{11}`$ |
+| 3 | −7 | $`A`$ |
+| −5 | 65 | $`u_5+u_{13}`$ |
+| 5 | 35 | $`u_5+B'`$ |
+| −8 | −238 | $`C'+u_{17}`$ |
+| 9 | 527 | $`u_{17}+u_{31}`$ |
+| −18 | −5278 | $`A+u_{13}+u_{29}`$ |
+
+Thus the quotient has dimension at most one. The three nonsquare bits of $`X-2\beta`$ at the primes $`(7,\beta-3),(7,\beta-5),(23,\beta-1)`$, read as rows against the three points as columns, give the identity matrix. In particular the point classes are independent.
+
+On each curve the independent point classes meet the Selmer upper bound. The Kummer exact sequence gives rank $`r`$ and $`\mathrm{Ш}[2]=0`$, hence vanishing at all 2-powers. This step alone leaves possible odd index in the point list.
+
+## 3. Saturation and the regulator
+
+For $`x=u/v`$ in lowest terms use the duplication polynomials
+```math
+F=u^4-2Cu^2v^2-2Duv^3+(C^2-BD)v^4,\qquad
+ G=4u^3v+4Bu^2v^2+4Cuv^3+Dv^4 .
+```
+On these two curves $`\gcd(F,G)=1`$ for the coordinates of every rational point. At a prime dividing $`v`$ this follows from $`F`$, and at 2 with $`v`$ odd it follows from $`G`$. At an odd prime with $`v`$ a unit put $`z=u/v`$ and $`g(z)=4z^3+4Bz^2+4Cz+D`$. Then
+```math
+G(z,1)=g(z),\qquad F(z,1)=(g'(z)/4)^2-(2z+B)g(z).
+```
+Common vanishing would require a singular reduction of the point, since $`g(z)=(2y+1)^2`$. This is impossible on a good fiber. At the bad prime the point is in the smooth locus because the minimal fiber has type $`I_1`$ and component group of order one.
+
+For $`M_0=\max(|u|,|v|)`$ one has
+```math
+M_0^4\le F\le \max(|F|,|G|)\le128 M_0^4.
+```
+Indeed the part of $`F`$ after $`u^4`$ is $`v^2`$ times $`4u^2-2uv+3v^2`$ or $`14u^2-50uv+49v^2`$, each at least $`v^2`$ by completing the square. The upper bound follows by summing absolute coefficients. In particular $`H\ge h_x`$. Normalize the initial pair by $`M_0`$ and at each step divide the image under $`(F,G)`$ by its maximum absolute coordinate $`M_j`$. Then
+```math
+H=\log M_0+\sum_{j=1}^{156}4^{-j}\log M_j+\eta,\qquad
+             0\le\eta\le(\log128)4^{-156}/3<2^{-311}.
+```
+This gives fast intervals without large point coordinates.
+
+Write $`A_{ij}=(H(P_i+P_j)-H(P_i)-H(P_j))/2`$ off the diagonal and $`A_{ii}=H(P_i)`$. The $`x`$-coordinates of the pair sums are $`-2`$ for 389 and $`-3,3,-1`$ for 5077 in order $`12,13,23`$, by the addition law. The program bounds
+```math
+\frac14\sum_{i,j}|A_{ij}|<\begin{cases}1/4& N=389,\\1& N=5077.\end{cases}
+```
+Every coset of the point lattice has a representative whose basis coordinates lie in $`[-1/2,1/2]`$. Its height is at most this covering bound. Since $`H\ge h_x`$, any such representative other than $`O`$ has integral $`x`$ in $`\{0,\pm1\}`$ or $`\{0,\pm1,\pm2\}`$, respectively. Here the reduced denominator of a rational $`x`$-coordinate is a square. In the first case the only additional coordinate $`-1`$ is that of $`P_1-P_2`$. In the second case $`-2,-1`$ are the coordinates of $`P_1-P_2,P_2+P_3`$. The two points of a given coordinate are negatives. This proves index one. The determinant $`R=\det A`$ therefore uses the full Mordell–Weil group.
+
+## 4. Period and leading coefficient
+
+The analytic rank is at least two by the classical theorem of Gross–Zagier and Kolyvagin that analytic rank zero or one implies the same algebraic rank for elliptic curves over $`\mathbb Q`$. The sign at prime conductor is $`a_N`$, equal to $`+1,-1`$ here respectively by direct point counting on the nodal cubic. Thus the analytic rank is at least the indicated $`r`$. Its equality with $`r`$ follows from the positive computed interval for $`C_E`$.
+
+For the three real roots $`a>b>c`$ of $`g`$, the real period from both components is
+```math
+\Omega=2\pi/\operatorname{AGM}(\sqrt{a-c},\sqrt{a-b}).
+```
+The program bisects disjoint sign-changing intervals by exact integer evaluations, giving root errors at most $`2^{-400}`$.
+
+Set $`\alpha=2\pi/\sqrt N`$. By modularity, splitting the completed Mellin integral at its symmetry point gives
+```math
+C_E=2\alpha\sum_{n\ge1}a_n I_r(n\alpha),\qquad
+ I_r(x)=\frac1{r!}\int_1^\infty e^{-xy}(\log y)^r\,dy .
+```
+Indeed the two halves have factors $`y^s`$ and $`(-1)^r y^{-s}`$ in the expansion at $`1+s`$. After the lower derivatives vanish the leading completion factor is $`1/\alpha`$. The coefficients $`a_n`$ use the exact point counts and Hecke recurrences in [`fricke-check.cc`](../checks/fricke-check.cc). The program uses $`n\le n_0`$ with $`n_0=720,2600`$ respectively. It verifies $`\alpha>0.08`$ and $`220<n_0\alpha<250`$. Since $`I_r(x)\le e^{-x}/x^{r+1}`$ by $`\log y\le y-1`$, and $`|a_n|\le \tau(n)\sqrt n\le2n`$, the omitted absolute contribution is bounded by $`4e^{-220}/(1-e^{-0.08})<2^{-300}`$.
+
+To obtain the retained integrals use
+```math
+I_r(x)=\frac1x[s^r]\big(\Gamma(1+s)e^{-s\log x}\big)
+   -(-1)^r\sum_{j\ge0}\frac{(-x)^j}{j!(j+1)^{r+1}}.
+```
+This subtracts the integral from zero to one from the full gamma integral. With $`t=\gamma+\log x`$, the coefficients in the first term before division by $`x`$ are $`(t^2+\zeta(2))/2`$ and $`-(t^3+3t\zeta(2)+2\zeta(3))/6`$. For $`x<250`$, the tail of the second term starting at $`j=1200`$ is at most $`2(250/400)^{1200}<2^{-800}`$, by $`j!\ge(j/e)^j`$. The program uses ball arithmetic throughout, with 3072 working bits for heights and 1024 for the series. It includes all three explicit tail bounds.
+
+## 5. Reproduction
+
+The [source](../checks/descent-radii.cc) uses GCC 16.2.1 with FLINT 3.6.0 and GMP 6.3.0. From the checks directory, run the following in Bash.
+
+~~~sh
+set -eu
+
+work=$(mktemp -d)
+trap 'if test -f "$work/check"; then rm "$work/check"; fi; rmdir "$work"' EXIT
+TMPDIR="$work" g++ -std=c++20 -O2 -Wall -Wextra -fsanitize=undefined \
+  -fno-sanitize-recover=all descent-radii.cc \
+  -lflint -lgmpxx -lgmp -o "$work/check"
+"$work/check"
+~~~
+
+The table gives decimals with absolute error below $`10^{-15}`$ in the first three numerical columns. The last column bounds the two absolute errors in (1) using the full intervals.
+
+| $`N`$ | $`R`$ | $`\Omega`$ | $`C_E`$ | error bound |
+|---:|---:|---:|---:|---:|
+| 389 | 0.1524601779431438 | 4.9804251217101102 | 0.7593165002884268 | $`10^{-90}`$ |
+| 5077 | 0.4171435587583840 | 4.1516879830869330 | 1.7318499001193007 | $`10^{-90}`$ |
+
+The comparison with one uses unrounded intervals. This is a computer-assisted estimate relying on the stated theorems and software. In particular it supplies no discreteness theorem that would permit rounding the real ratio to an exact integer.

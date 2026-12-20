@@ -1,0 +1,234 @@
+# Index of the strong BSD notes
+
+Start with [the leading coefficient and the open problem](README.md). The [source list](SOURCES.md) gives the assumptions and the versions used. The [reproduction guide](checks/README.md) covers the programs and data.
+
+The first draft of a calculation may use different notation from its review. A label such as “proved” records a judgment in that note under its hypotheses. None of these arguments has been checked in Lean.
+
+- [Overview and normalization](#overview-and-normalization)
+- [Two pencils and three residues](#two-pencils-and-three-residues)
+- [Functional equations and reflections](#functional-equations-and-reflections)
+- [Finite comparisons and rational lifts](#finite-comparisons-and-rational-lifts)
+- [Characters and Selmer conditions](#characters-and-selmer-conditions)
+- [Periods and complex derivatives](#periods-and-complex-derivatives)
+- [Twists and auxiliary fields](#twists-and-auxiliary-fields)
+- [Heegner points and determinants](#heegner-points-and-determinants)
+- [Spectral arguments and heights](#spectral-arguments-and-heights)
+- [Lattices and torsors](#lattices-and-torsors)
+- [Divisors and secants](#divisors-and-secants)
+- [Orders and real measures](#orders-and-real-measures)
+- [Point pairs and translations](#point-pairs-and-translations)
+- [Internal checks](#internal-checks)
+- [Earlier calculations](#earlier-calculations)
+
+## Overview and normalization
+
+- [Strong Birch and Swinnerton-Dyer over the rationals](notes/PROGRESS.md)
+- [The scale integral and a formal duality identity](notes/scale-integral.md)
+- [Internal review of the strong BSD calculations](notes/LEDGER.md)
+
+## Two pencils and three residues
+
+- [Three residues with the same invariant](notes/affine-residues.md)
+- [Quadratic fibers and products of Hecke functions](notes/incidence-fibers.md)
+- [Split quadratic fibers, the two rational roots and their contour](notes/incidence-split.md)
+- [A rational double fiber of the incidence series](notes/incidence-double.md)
+- [Two height residues and the incidence residue](notes/incidence-face.md)
+- [The three incidence equations at all finite places](notes/incidence-bad.md)
+- [Local reflection relations for a smooth bidegree (2,2) curve](notes/incidence-braid.md)
+- [A triangular recurrence for the local incidence weight](notes/incidence-recursion.md)
+- [An affine symmetrizer at primes without rational ramification](notes/incidence-symmetrizer.md)
+- [A global tube for the three incidence reflections](notes/incidence-tube.md)
+- [Incidence between two quadratic pencils](notes/incidence-pair.md)
+- [Two Fourier variables for the incidence kernel](notes/incidence-conductors.md)
+- [Recovering the local toric coefficient from its poles](notes/incidence-toric.md)
+- [A compact operator for the local incidence equations](notes/incidence-energy.md)
+- [Uniqueness at fixed invariant parameter by an angular energy bound](notes/incidence-uniqueness.md)
+- [A uniform correction to the normalization of the two pencils](notes/incidence-verification.md)
+- [Incidence over splitting fields and a Gaussian ratio for arbitrary-period torsors](notes/incidence-tower.md)
+- [Continuing the simultaneous series and comparing two polar families](notes/joint-continuation.md)
+- [Adelic translations and the phase of the finite Selmer transform](notes/adelic-translations.md)
+
+## Functional equations and reflections
+
+- [Two functional equations on one global series](notes/global-reflections.md)
+- [An exact half-step ratio and its real boundary value](notes/half-step.md)
+- [A Poisson formula for quadratic pencils](notes/pencil-reflection.md)
+- [Simultaneous local reflections and an Askey–Wilson equation](notes/joint-reflections.md)
+- [An explicit series for the simultaneous reflections](notes/q-hahn.md)
+- [The real boundary of the simultaneous reflection equation](notes/reflection-boundary.md)
+- [Continuing the reflection for a quadratic pencil](notes/pencil-continuation.md)
+- [Selmer covers in the triple orbital integral](notes/kummer-reflections.md)
+- [The two real endpoint factors for a moving reflection](notes/real-step.md)
+- [Fourier reflection of the determinant in the two-direction kernel](notes/determinant-reflection.md)
+- [Exceptional primes and the normalization of the two residue coefficients](notes/exceptional-step.md)
+- [Polar lines of the two reflections](notes/resonance.md)
+
+## Finite comparisons and rational lifts
+
+- [An arithmetic bound for every torsor degree on two curves](notes/descent-radii.md)
+- [Translation averages and Hecke correspondences](notes/reciprocity.md)
+- [A sharp sum on the real boundary and two rational linear factors](notes/fricke.md)
+- [A rational lift of the finite regulator at every good prime](notes/rational.md)
+- [Integral comparisons for three curves](notes/finite-tests.md)
+- [An integral lift with the same Fricke symmetry](notes/augmentation.md)
+- [Squarefree moduli and a test at two primes](notes/mixed-tests.md)
+- [Testing a polynomial in heights and rational logarithms](notes/transfer.md)
+- [How large is the finite arithmetic regulator?](notes/order.md)
+- [Prescribing a divisor of the finite regulator order](notes/order-uniform.md)
+- [A rational lift of the modular-symbol moment](notes/rational-symbol.md)
+- [Variable modular units and the two regulator tests](notes/unit-transfer.md)
+- [Closed algebraic periods approaching the first nonzero Taylor coefficient](notes/units.md)
+- [Compatible products of logarithms on modular curves](notes/trace.md)
+- [Keeping the Mellin limit while changing the regulator](notes/perturbation.md)
+- [Modular symbols as regulators on one fixed elliptic curve](notes/symbol-regulator.md)
+- [A common rational motivic class for the centered symbols](notes/sharifi.md)
+- [A cyclotomic unit tensor for both kinds of moments](notes/cyclotomic.md)
+- [How the cyclotomic action separates the two real limits](notes/cyclotomic-action.md)
+
+## Characters and Selmer conditions
+
+- [A rational trace for the normalized leading coefficient](notes/rational-trace.md)
+- [The normalized leading term from global characters of the Poincaré extension](notes/global-characters.md)
+- [A common character law for modular symbols and the height determinant](notes/character-holonomy.md)
+- [A comparison entirely in the residue group](notes/toric-distribution.md)
+- [Unconditional cutoffs in the cyclic comparison](notes/toric-cutoffs.md)
+- [Finite Selmer coverings, flat characters and pairs of lifts](notes/selmer-holonomy.md)
+- [Manin paths and the prime phases in the common character law](notes/manin-holonomy.md)
+- [Mixed moments of the finite Poincaré regulator](notes/holonomy-moments.md)
+- [A rank-zero twist sum with a moving Kummer condition](notes/selmer-sign-trace.md)
+- [The multiplier m at the square-root scale](notes/kummer-critical.md)
+- [How far the Kummer comparison extends](notes/trace-comparison.md)
+- [The Gaussian transition for the original Kummer condition](notes/kummer-gaussian.md)
+
+## Periods and complex derivatives
+
+- [A two-variable comparison at the central point](notes/comparison.md)
+- [Genus characters and a height matrix over an unramified extension](notes/genus.md)
+- [Which periods would a higher derivative have to contain?](notes/heights.md)
+- [A uniqueness theorem for a polynomial height formula](notes/rigidity.md)
+- [Finite level changes in the harmonic pairing](notes/periods.md)
+- [A finite matrix test with a half-dimensional alternative](notes/zeros.md)
+- [A rank-one prime measure on norm-one characters](notes/prime-spectrum.md)
+
+## Twists and auxiliary fields
+
+- [Recovering the higher-rank leading term from low-rank twists](notes/twists.md)
+- [How much of the even-sign twist sum survives finite descent?](notes/truncation.md)
+- [A first moment on moving prime twists in one Selmer class](notes/prime-mean.md)
+- [Detecting the original 2-Selmer pairing with prime twists](notes/cassels-signs.md)
+- [Quadratic transfer with a prescribed Selmer pairing](notes/cassels-transfer.md)
+- [Quadratic points with a prescribed trace class in rank two](notes/double-theta.md)
+- [A simultaneous estimate for progressions and squarefree divisibility](notes/progression.md)
+- [Summing the divisibility errors through level one half](notes/progression-average.md)
+- [Recovering the leading term on twists with few prime divisors](notes/rough.md)
+- [A sieve for twists of 2-Selmer dimension at most two](notes/rough-two.md)
+- [Sparse deletions preserving the character tests and positivity](notes/deletion.md)
+- [Strong BSD in every prescribed rank over cubic-radical fields](notes/descent.md)
+
+## Heegner points and determinants
+
+- [Higher rank in the October Selmer argument](notes/selmer.md)
+- [Tame moments and the real leading coefficient of one modular symbol](notes/symbols.md)
+- [Divisibility and orders in the relaxed torsor group](notes/divisibility.md)
+- [A second-order calculation for the anticyclotomic Selmer determinant](notes/mixed.md)
+- [A vector of leading Heegner classes and the size of its lifts](notes/heegner.md)
+- [An odd-prime unit argument and a prescribed point direction](notes/odd-prime.md)
+- [Recovering a leading determinant from integral jets](notes/integral-jets.md)
+- [Divisibility of split Heegner moments and the elementary divisors of Sha](notes/leading-unit.md)
+
+## Spectral arguments and heights
+
+- [What restriction energies determine beyond the rank](notes/spectral.md)
+- [Separation of weighted quadratic twists](notes/separation.md)
+- [A section count for a ratio of completed elliptic functions](notes/modes.md)
+- [Eliminating spectral insertions in a fixed arithmetic background](notes/background.md)
+- [A positive finite sum over Selmer characters and reduction characters](notes/collision.md)
+- [What the energy in the intersection argument determines](notes/exact-energy.md)
+- [What the December rank paper proves at a finite scale](notes/finite-scale.md)
+- [Recovering distances to points from translated sections](notes/jet-lattice.md)
+- [Heights and the lattice](notes/heights-lattice.md)
+
+## Lattices and torsors
+
+- [A finite duality identity and a rank-two test](notes/volume.md)
+- [Bloch's extension and the size of the relaxed torsor group](notes/adelic.md)
+- [A real-frequency distribution for rational elliptic curves of rank two](notes/character-flow.md)
+- [The height boundary in the rank-two character count](notes/terminal.md)
+- [Leading coefficients from prime sums and a finite Selmer criterion](notes/asymptotic.md)
+- [A relative formula supported on prescribed classes of primes](notes/relative.md)
+- [A relative calculation with nontrivial Sha](notes/frobenius.md)
+- [An integral lattice for the full arithmetic factor](notes/lattice.md)
+- [Duality for locally marked torsors and the integral presentation](notes/lattice-dual.md)
+- [What a count of Weil–Châtelet classes measures](notes/torsor-duality.md)
+- [Prime sums, heights and a heat kernel](notes/numerics.md)
+
+## Divisors and secants
+
+- [Counting divisors by the discriminant away from a set of places](notes/divisor-count.md)
+- [Counting divisors with a character on the intersection of their components](notes/divisor-incidence.md)
+- [A quadratic divisor count without local separation](notes/quartic.md)
+- [Quadratic divisors with a growing set of split places](notes/quartic-uniform.md)
+- [Two counts on one binary quartic at a common cutoff](notes/marked.md)
+- [The pole and the regular part of one series on genus-one curves](notes/dual-series.md)
+- [A group of torsors and its character table in the divisor series](notes/dual-group.md)
+- [Torsor characters at the pole and in the regular part](notes/dual-vector.md)
+- [A second height range in the congruences for genus-one curves](notes/secants.md)
+- [Counting balanced allocations of prime powers](notes/allocations.md)
+- [Two radii for the gcd of a fixed system of quadrics](notes/saturated.md)
+- [The third height range and higher rational secants](notes/trisecants.md)
+
+## Orders and real measures
+
+- [All integral ideals of an order cut out on a smooth curve](notes/order-ideals.md)
+- [Ideal zeta functions averaged over sections of a genus-one curve](notes/ideal-mean.md)
+- [Local eigenfunctions for the two reflections of a binary quartic](notes/ideal-reflections.md)
+- [An exact two-dimensional calculation for the angular operator](notes/local-spectrum.md)
+- [An imprimitive correction for the quadratic pencil](notes/pencil-correction.md)
+- [The split directions detected by a product of local eigenfunctions](notes/split-sign.md)
+- [The real Fourier operator for the degree-two section series](notes/real-quartic.md)
+- [Products of positive operators as the reflection step tends to zero](notes/positive-transfer.md)
+- [Two coefficients of the height series for a pencil of quadrics](notes/quadric-residues.md)
+- [A sum of split torus integrals with no height cutoff](notes/pair-period.md)
+- [A triple of quadratic gamma factors on a binary quartic orbit](notes/triple-orbit.md)
+
+## Point pairs and translations
+
+- [A finite two-column Fourier formula using nonsplit directions](notes/finite-pairs.md)
+- [A common finite sum for the origin and primitive pairs](notes/central-theta.md)
+- [A fixed Selmer test in the finite two-column Fourier formula](notes/finite-kummer.md)
+- [Squarefree projective pairs and the local point discrepancy](notes/squarefree-theta.md)
+- [Translation incidence and the square root of the elliptic factor](notes/translation-theta.md)
+- [Selmer masks fixed by Fourier transform and their value at zero](notes/kummer-origin.md)
+- [Pure angular weights for Selmer tests and a discontinuity of rational restriction](notes/kummer-pairs.md)
+- [Which data of the translation matrices fix the two asymptotic constants?](notes/translation-stability.md)
+- [A prime-power derivative of translation incidence](notes/translation-derivative.md)
+- [A larger range for the volume asymptotic](notes/reduced-bases.md)
+- [Cancellation for the finite projective tests](notes/shifted-cones.md)
+- [Relative top coefficients under operator perturbations](notes/extremum.md)
+
+## Internal checks
+
+- [Check of the spectral modes](notes/modes-audit.md)
+- [Check of the lattice and the self-duality question](notes/lattice-audit.md)
+- [Check of the two divisor counts](notes/divisor-count-audit.md)
+- [Check of secant lines and large-ball density](notes/secants-audit.md)
+- [Check of the split selector and its normalization](notes/split-sign-audit.md)
+- [Independent constant checks for the two counting methods](notes/constants-audit.md)
+- [Check of the modular symbols and height comparisons](notes/symbols-audit.md)
+- [Independent audit of pair periods and finite Kummer averages](notes/pair-period-audit.md)
+- [Audit of two pencils on the same curve](notes/incidence-audit.md)
+- [Check of the arithmetic of the two pencils](notes/adelic-translations-audit.md)
+
+## Earlier calculations
+
+These drafts record intermediate arguments. Each opens with a note on the remaining gap or the later calculation that supersedes it.
+
+- [Weight-one Eisenstein derivatives](earlier/eisenstein.md)
+- [A difference quotient for Heegner points](earlier/heegner.md)
+- [Interpolation by heights on twists](earlier/modular.md)
+- [Transformation laws for extension periods](earlier/motivic.md)
+- [Two variables for the Mazur–Tate element](earlier/real-tame.md)
+- [Arithmetic surfaces and a mass formula](earlier/surface.md)
+- [A regularized determinant of the zero spectrum](earlier/adelic.md)
+- [The theta series in the twist calculation](earlier/families.md)
+- [Spectral norm and interpolation](earlier/waves.md)
