@@ -81,6 +81,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Restore the affine distance import, 570d0bc8 | 13,982 | 1,916,838 | 73,319,836 | 172,130 (8.24%) |
 | Finite tap envelope and replay fixes by AntDX316, 63df57a0 | 13,980 | 1,916,468 | 73,306,723 | 172,500 (8.26%) |
 | Wire price over the rationals by EpsilonPhoenix, 60ce680e | 13,980 | 1,916,371 | 73,303,614 | 172,597 (8.26%) |
+| Hecke–Weil interfaces, grid interpolation and arithmetic, b76a93a9 | 13,963 | 1,911,838 | 73,120,759 | 177,130 (8.48%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -180,6 +181,8 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * After 74611cf8 removed the import of Cube.Plane, Cube.Base lost the lemmas for distances along an affine line. Lean checked Cube.Base after we imported Mathlib.Analysis.Normed.Affine.AddTorsor directly.
 * In [PR #33](https://github.com/1337isnot1337/bsd-further/pull/33), [AntDX316](https://github.com/AntDX316) took the supremum over the finite set of placements and used convexity to obtain each tap. The same PR repaired callers in Padding, Song, TPM.Seed, the permutation estimates and Join. The contributor reported a successful incremental build of WeakBSD and a three-axiom endpoint check on e3ca2442, based on 70a78b29. That build predates the later changes on main. We updated the comparison script for the renamed Haar trace helper. Its abstract wiring check passed for 253 declarations.
 * The only caller of the wire estimate uses the cold tariff over ℚ at unit scale and zero offsets. In [PR #32](https://github.com/1337isnot1337/bsd-further/pull/32), EpsilonPhoenix specialized the proof to those parameters. The contributor reported builds through PanelProof and three axiom checks. The combined source passed the import check. The full theorem on this revision and the independent comparator remain unchecked.
+* EpsilonPhoenix removed unused fields and helpers from the Hecke–Weil interfaces in [PR #35](https://github.com/1337isnot1337/bsd-further/pull/35). In [PR #37](https://github.com/1337isnot1337/bsd-further/pull/37) they traced the callers of the capacitor and refraction constructions and kept only the arguments those callers use. They reported builds of 24 and nine targets respectively. The axiom checks on the image, map and integral proofs in #35 returned only the three permitted axioms.
+* At b76a93a9, the price argument applies the finite grid estimate with zero error to get joint convexity. Wire prices now use the same crossing proof as the rank argument. Polynomial identities use paired evaluations and Lean’s ring reasoning. The tensor and arithmetic changes passed focused checks, including a 150-module build through Capacity on ebcae7b3. The checks for Caption and two Endgame calculations used isolated tests. The combined source passed the import check.
 
 ## Reproduction
 
