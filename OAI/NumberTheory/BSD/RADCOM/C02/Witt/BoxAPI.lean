@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Box
@@ -24,11 +25,6 @@ class BoxAPI : Prop where
       (σ : FinEmb F p) (d : Dim M) (w : ℝ) (B : Box)
       {t : ℝ} (ht : 0 ≤ t) :
     box σ d w B t ≤ PosLat.shift ⊥ t
-  /-- Zero thickness. -/
-  box_thin {p : Nat.Primes} {M : WeightPlan}
-      {F : Type} [Field F] [NumberField F] [IsGalois ℚ F]
-      (σ : FinEmb F p) (d : Dim M) (w : ℝ) {B : Box} (h : B.h = 0) (t : ℝ) :
-    box σ d w B t ≤ ⊥
   /-- Monotonicity in box and duration. -/
   box_mono {p : Nat.Primes} {M : WeightPlan}
       {F : Type} [Field F] [NumberField F] [IsGalois ℚ F]

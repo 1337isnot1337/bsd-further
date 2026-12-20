@@ -1,10 +1,15 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.PP.TensorDefs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 public import OAI.NumberTheory.BSD.RADCOM.C06.PP.Raw
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Charge
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Product
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Existence
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Extend
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Fork
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Natural
 
 /-!
 # PP categories: passage to abelization
@@ -23,8 +28,6 @@ variable {Q : Shape} {C D E R : Sheet}
 namespace Generators
 open Ob Arr Slice Abel
 
-/- Adapted from Cat/Abel/Natural (arbitrary transformations instead of isos). -/
-
 structure Law (j : C.Map D) (H K : D.Map E) [H.PP] [K.PP]
     (a : C.Ob → E.Arr) : Prop where
   on (X) : j.Dom X → (a X :ₒ H.ob (j.ob X) ⟶ K.ob (j.ob X))
@@ -38,62 +41,10 @@ variable {j : C.Map D} {H K : D.Map E} [H.Total] [K.Total] [H.PP] [K.PP]
 variable {a : C.Ob → E.Arr} (h : Law j H K a)
 include h
 
-private lemma atPresentation (P : Presentation j) :
-    ∃ g, Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) g := by
-  refine Span.exists_over ⟨P.valid.map H, P.valid.map K, ?_, ?_, ?_⟩
-  · rw [H.host_slice, K.host_slice, P.host_eq]
-    exact h.on _ P.dom
-  · rw [P.valid.lo_map H, P.valid.lo_map K]
-    exact h.cuts _ P.dom _ (P.host_eq ▸ P.valid.lo_le)
-  · rw [P.valid.hi_map H, P.valid.hi_map K]
-    exact h.cuts _ P.dom _ (P.host_eq ▸ P.valid.hi_le)
-
-private lemma natural_induced {P Q : Presentation j} {f} (hf : P.Induced Q f) {b c}
-    (hb : Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) b)
-    (hc : Over (H.slice Q.toSlice) (K.slice Q.toSlice) (a Q.X) c) :
-    K.arr f ⊚ b = c ⊚ H.arr f := by
-  obtain ⟨u,hu,o⟩ := hf
-  have e := h.natural u (hu.src ▸ P.dom) (hu.tgt ▸ Q.dom)
-  rw [hu.src, hu.tgt] at e
-  have lhs := (o.map K).comp hb
-  rw [e] at lhs
-  exact lhs.unique (hc.comp (o.map H))
-
-private lemma natural_local [D.Reg] {P Q : Presentation j} {f} (hf : f :ₒ P.obj ⟶ Q.obj)
-    {b c} (hb : Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) b)
-    (hc : Over (H.slice Q.toSlice) (K.slice Q.toSlice) (a Q.X) c) :
-    K.arr f ⊚ b = c ⊚ H.arr f := by
-  obtain ⟨R,e,l,r⟩ := Presentation.fork hf
-  obtain ⟨g,hg⟩ := atPresentation h R
-  have t : g.tgt = K.ob P.obj := hg.obj.tgt.trans (congrArg K.ob e)
-  have eq := natural_induced h l hg hb
-  rw [H.arr_idT, K.arr_idT, id_comp t, comp_id (show b.src = H.ob P.obj from hb.obj.src)] at eq
-  exact eq ▸ natural_induced h r hg hc
-
 lemma extend [D.Reg] [j.Spans] :
-    ∃ η : H.Trans K, ∀ X, j.Dom X → η.app (j.ob X) = a X := by
-  choose P ep using Presentation.exists_obj j
-  choose b hb using fun Y => atPresentation h (P Y)
-  have on (Y) : b Y :ₒ H.ob Y ⟶ K.ob Y := by
-    have e := (hb Y).obj
-    rw [H.obj_slice, K.obj_slice, ep] at e
-    exact e
-  let η : H.Trans K := {
-    dom := fun _ => K.dom_all _
-    app := b
-    on := on
-    natural' := fun f _ _ =>
-      natural_local h ⟨(ep _).symm,(ep _).symm⟩ (hb f.src) (hb f.tgt) }
-  refine ⟨η, ?_⟩
-  intro X d
-  have ax : Over (H.slice (Presentation.gen d).toSlice) (K.slice (Presentation.gen d).toSlice)
-      (a (Presentation.gen d).X) (a X) := by
-    change Over (H.slice (j.ob X).whole) (K.slice (j.ob X).whole) (a X) (a X)
-    rw [H.slice_whole (H.dom_all _), K.slice_whole (K.dom_all _)]
-    exact over_whole (h.on _ d)
-  have eq := natural_local h (f := (j.ob X).id) ⟨(ep _).symm,rfl⟩ (hb (j.ob X)) ax
-  rw [K.arr_idT, H.arr_idT, id_comp (on _).tgt, comp_id (h.on _ d).src] at eq
-  exact eq
+    ∃ η : H.Trans K, ∀ X, j.Dom X → η.app (j.ob X) = a X :=
+  let ⟨η, eq, _⟩ := extend_of h.on h.natural h.cuts
+  ⟨η, eq⟩
 
 end Generators
 
@@ -120,11 +71,11 @@ lemma trans_abel [D.Reg] [j.Embeds]
   exact ⟨η,fun x => (t _ (by simp)).trans (a x)⟩
 
 omit [j.PP] in
-lemma trans_ext_abel [AbelTheory]
+lemma trans_ext_abel
     {η θ : F.Trans G} (h : ∀ x, η.app ((c.map j).ob x) = θ.app ((c.map j).ob x)) :
     η = θ := by
   have e : η.pre j = θ.pre j := g.trans_ext h
-  exact AbelTheory.trans_ext j fun X _ => congrArg (fun t => t.app X) e
+  exact Sheet.Abel.trans_ext j fun X _ => congrArg (fun t => t.app X) e
 
 end Generated
 
@@ -143,14 +94,14 @@ lemma Rep.Valid.pres_cost [C.Length] [D.Length] {c : Rep Q C} (h : c.Valid) (F :
 
 namespace Raw
 
-variable [AbelTheory] [C.Length] [D.Ab] [D.Length] {c : Rep Q C}
+variable [C.Length] [D.Ab] [D.Length] {c : Rep Q C}
     (j : C.Map D) [j.Total] [j.PP] [j.Spans] [j.Embeds] [j.LengthPreserving]
 
 lemma factor [E.Length] (g : Generated c) (F : D.Map E) [F.Total] [F.PP]
     {k} (h : ∀ t, ((c.map j).map F).cost t = k * c.cost t)
     (A : D.Ob) : (F.ob A).rk = k * A.rk := by
   have t : F.pullCharge (Length.charge E) = times k (Length.charge D) := by
-    apply (AbelTheory.charge j (times k (Length.charge C))).unique
+    apply (Sheet.Abel.charge j (times k (Length.charge C))).unique
     · intro X U d hu
       rw [F.pullCharge_apply _ (j.cut_le_fullT hu)]
       exact g.scale (F := F.comp j) h hu
@@ -175,7 +126,7 @@ lemma free [R.Length] [j.StrictAdd] {e : Rep Q R} (h : Raw e c)
   extend {E} _ _ _ {d} v k costs := by
     have l : Scales c d k := ⟨h.valid, v, fun t => by rw [costs, h.cost]⟩
     obtain ⟨G,_,_,_,rfl⟩ := h.extend l
-    obtain ⟨F,ft,fp,t⟩ := AbelTheory.extend j G inj.injOn (by simp)
+    obtain ⟨F,ft,fp,t⟩ := Sheet.Abel.extend j G inj.injOn (by simp)
     have r : (c.map j).map F = c.map G := by
       apply Rep.ext
       · funext x; exact t.ob _ (by simp)
@@ -196,7 +147,7 @@ lemma Braid.Strict.map [Monoid Q.Lane] {M : Braid Q}
   right _ _ := by rw [Rep.map_arr, s.right, j.arr_mulT, j.arr_idT]; rfl
   swap _ _ := by rw [Rep.map_arr, s.swap, j.arr_swapT]; rfl
 
-variable [AbelTheory] [R.Length] {e : Rep Q R}
+variable [R.Length] {e : Rep Q R}
 
 section
 variable [C.Length] [C.Ranked] {c : Rep Q C}
@@ -205,9 +156,9 @@ lemma Raw.abel (h : Raw e c) :
     ∃ (B : Sheet) (_ : B.Ab) (_ : B.Length) (_ : B.Ranked)
       (j : C.Map B) (_ : j.Total) (_ : j.PP) (_ : j.LengthPreserving),
       Free e (c.map j) := by
-  obtain ⟨B,ab,j,t,p,_,_,_,i⟩ := AbelTheory.abel C
-  obtain ⟨l,pres⟩ := AbelTheory.length j
-  exact ⟨B,ab,l, AbelTheory.ranked j,j,t,p,pres,h.free j i⟩
+  obtain ⟨B,ab,j,t,p,_,_,_,i⟩ := Sheet.Abel.abel C
+  obtain ⟨l,pres⟩ := Sheet.Abel.length j
+  exact ⟨B,ab,l, Sheet.Abel.ranked j,j,t,p,pres,h.free j i⟩
 
 lemma Raw.result [Monoid Q.Lane] {M : Braid Q}
     (h : Raw e c) [C.Tensor] [C.Rectangle] [C.PureRects] [C.ProductLength]
@@ -215,10 +166,10 @@ lemma Raw.result [Monoid Q.Lane] {M : Braid Q}
     ∃ (B : Sheet) (_ : B.Ab) (_ : B.Length) (_ : B.Ranked)
       (_ : B.Tensor) (_ : B.Rectangle) (_ : B.Biexact) (_ : B.ProductLength)
       (b : Rep Q B), Free e b ∧ M.Strict b := by
-  obtain ⟨B,ab,t,r,_,j,_,_,_,_,_,_,_,_,_,i,exact'⟩ := AbelTheory.tensor C
+  obtain ⟨B,ab,t,r,_,j,_,_,_,_,_,_,_,_,_,i,exact'⟩ := Sheet.Abel.tensor C
   have be := exact' inferInstance
-  obtain ⟨l,_⟩ := AbelTheory.length j
-  exact ⟨B,ab,l, AbelTheory.ranked j,t,r,be, AbelTheory.product_length j,
+  obtain ⟨l,_⟩ := Sheet.Abel.length j
+  exact ⟨B,ab,l, Sheet.Abel.ranked j,t,r,be, Sheet.Abel.product_length j,
     c.map j, h.free j i, s.map j⟩
 
 end

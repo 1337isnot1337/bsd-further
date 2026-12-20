@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Fork
 
@@ -64,12 +65,6 @@ theorem p0_mat (h : s.Fits t a b c d) :
   refine Arr.ext (by wt) (by wt) fun z => ?_
   rwₒ [comp_apply, mat_apply, p0_zip, id_apply, add_apply, comp_apply, comp_apply]
 
-theorem mat_i1 (h : s.Fits t a b c d) :
-    s.mat t a b c d ⊚ s.i1 = t.i0 ⊚ b + t.i1 ⊚ d := by
-  refine Arr.ext (by wt) (by wt) fun x => ?_
-  rwₒ [comp_apply, ← zip_zero_left, mat_zip h,
-    map_zero, map_zero, zero_add, zero_add, add_apply, comp_apply, comp_apply, zip]
-
 theorem p1_mat (h : s.Fits t a b c d) :
     t.p1 ⊚ s.mat t a b c d = c ⊚ s.p0 + d ⊚ s.p1 := by
   refine Arr.ext (by wt) (by wt) fun z => ?_
@@ -99,13 +94,6 @@ theorem neg_mat (s t : C.Fork) (a b c d : C.Arr) :
   refine Arr.ext (by wt) (by wt) fun z => ?_
   rw [neg_apply, mat_apply, mat_apply, ← zip_neg, neg_add, neg_add]
   simp only [neg_apply]
-
-theorem mat_sub (h : s.Fits t a b c d) (h' : s.Fits t a' b' c' d') :
-    s.mat t a b c d - s.mat t a' b' c' d' =
-      s.mat t (a-a') (b-b') (c-c') (d-d') := by
-  change s.mat t a b c d + -_ = _
-  rwₒ [neg_mat, mat_add h]
-  rfl
 
 theorem mat_zero (s t : C.Fork) :
     s.mat t (s.left.zero t.left) (s.right.zero t.left)
@@ -204,49 +192,6 @@ theorem iso_diag (ia : a.Iso) (id : d.Iso) : (s.diag t a d).Iso :=
   ⟨mono_diag ha hd ia.mono id.mono, epi_diag ha hd ia.epi id.epi⟩
 
 end
-
-theorem mat_eta (hf : f :ₒ s.total ⟶ t.total) :
-    s.mat t (t.p0 ⊚ f ⊚ s.i0) (t.p0 ⊚ f ⊚ s.i1)
-      (t.p1 ⊚ f ⊚ s.i0) (t.p1 ⊚ f ⊚ s.i1) = f := by
-  refine Arr.ext (by wt) (by wt) fun z => ?_
-  simp only [mat_apply, comp_apply]
-  rwₒ [← map_add, ← map_add t.p1.run, ← map_add, ← zip, zip_p, zip_p, apply_id, id_apply]
-
-theorem entry00 (h : s.Fits t a b c d) :
-    t.p0 ⊚ s.mat t a b c d ⊚ s.i0 = a := by
-  refine Arr.ext (by wt) (by wt) fun x => ?_
-  rwₒ [comp_apply, comp_apply, ← zip_zero_right, mat_zip h, p0_zip,
-    map_zero, add_zero, id_apply]
-
-theorem entry01 (h : s.Fits t a b c d) :
-    t.p0 ⊚ s.mat t a b c d ⊚ s.i1 = b := by
-  refine Arr.ext (by wt) (by wt) fun x => ?_
-  rwₒ [comp_apply, comp_apply, ← zip_zero_left, mat_zip h, p0_zip,
-    map_zero, zero_add, id_apply]
-
-theorem entry10 (h : s.Fits t a b c d) :
-    t.p1 ⊚ s.mat t a b c d ⊚ s.i0 = c := by
-  refine Arr.ext (by wt) (by wt) fun x => ?_
-  rwₒ [comp_apply, comp_apply, ← zip_zero_right, mat_zip h, p1_zip,
-    map_zero, add_zero, id_apply]
-
-theorem entry11 (h : s.Fits t a b c d) :
-    t.p1 ⊚ s.mat t a b c d ⊚ s.i1 = d := by
-  refine Arr.ext (by wt) (by wt) fun x => ?_
-  rwₒ [comp_apply, comp_apply, ← zip_zero_left, mat_zip h, p1_zip,
-    map_zero, zero_add, id_apply]
-
-theorem eq_mat_iff (hf : f :ₒ s.total ⟶ t.total) (h : s.Fits t a b c d) :
-    f = s.mat t a b c d ↔
-      t.p0 ⊚ f ⊚ s.i0 = a ∧ t.p0 ⊚ f ⊚ s.i1 = b ∧
-      t.p1 ⊚ f ⊚ s.i0 = c ∧ t.p1 ⊚ f ⊚ s.i1 = d := by
-  constructor
-  · rintro rfl; exact ⟨entry00 h, entry01 h, entry10 h, entry11 h⟩
-  · rintro ⟨rfl, rfl, rfl, rfl⟩; exact (mat_eta hf).symm
-
-theorem mat_inj (h : s.Fits t a b c d) (h' : s.Fits t a' b' c' d') :
-    s.mat t a b c d = s.mat t a' b' c' d' ↔ a = a' ∧ b = b' ∧ c = c' ∧ d = d' := by
-  rwₒ [eq_mat_iff _ h', entry00 h, entry01 h, entry10 h, entry11 h]
 
 end Fork
 end OAI.NumberTheory.BSD.RADCOM.Sheet

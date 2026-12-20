@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.Finset.NoncommProd
 
@@ -25,8 +26,7 @@ def ten (s : Finset ι) (f : ι → A) : A :=
 lemma ten_congr (hst : s = t) (h : ∀ i ∈ t, f i = g i) :
     s.ten f = t.ten g := by
   subst s
-  unfold ten
-  rw [List.map_congr_left (g := g) (fun i hi => h i (mem_toList.mp hi))]
+  exact congrArg List.prod (List.map_congr_left fun i hi => h i (mem_toList.mp hi))
 
 lemma ten_congr' (h : ∀ i ∈ s, f i = g i) :
     s.ten f = s.ten g := ten_congr rfl h
@@ -93,26 +93,11 @@ lemma commute_ten (a : A) (h : ∀ i ∈ s, Commute a (f i)) :
     Commute a (s.ten f) :=
   ten_induction (Commute a) (fun _ _ => Commute.mul_right) (Commute.one_right a) h
 
-lemma ten_mul_ten
-    (h : (s : Set ι).Pairwise fun i j => Commute (f i) (g j)) :
-    s.ten f * s.ten g = s.ten (fun i => f i * g i) := by
-  refine s.toList_induction (fun l =>
-    (l.map f).prod * (l.map g).prod = (l.map (fun i => f i * g i)).prod) (by simp) ?_
-  intro i hi l hs hn ih
-  simp only [List.map_cons, List.prod_cons, ← ih]
-  have hc : Commute (g i) (l.map f).prod := by
-    apply Commute.list_prod_right
-    intro x hx
-    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hx
-    exact (h (hs j hj) hi (ne_of_mem_of_not_mem hj hn)).symm
-  rw [hc.symm.mul_mul_mul_comm]
-
 lemma ten_eq_noncommProd (hc : (s : Set ι).Pairwise (Commute on f)) :
     s.ten f = s.noncommProd f hc := by
   classical
-  symm
-  exact (noncommProd_congr (show s = s.toList.toFinset by simp)
-    (fun _ _ => rfl) hc).trans (noncommProd_toFinset _ _ _ (nodup_toList _))
+  exact ((noncommProd_congr (show s = s.toList.toFinset by simp)
+    (fun _ _ => rfl) hc).trans (noncommProd_toFinset _ _ _ (nodup_toList _))).symm
 
 lemma ten_eq_prod {M : Type*} [CommMonoid M] (s : Finset ι) (f : ι → M) :
     s.ten f = s.prod f :=
@@ -121,10 +106,8 @@ lemma ten_eq_prod {M : Type*} [CommMonoid M] (s : Finset ι) (f : ι → M) :
 lemma ten_of_perm {l : List ι} (hc : (s : Set ι).Pairwise (Commute on f))
     (hl : s.toList.Perm l) :
     s.ten f = (l.map f).prod := by
-  apply (hl.map f).prod_eq'
-  apply List.pairwise_map.mpr
-  exact (nodup_toList s).imp_of_mem fun h₁ h₂ =>
-    hc (mem_toList.mp h₁) (mem_toList.mp h₂)
+  exact (hl.map f).prod_eq' (List.pairwise_map.mpr ((nodup_toList s).imp_of_mem fun h₁ h₂ =>
+    hc (mem_toList.mp h₁) (mem_toList.mp h₂)))
 
 lemma ten_cons {i : ι} (h : i ∉ s) (hc : (cons i s h : Set ι).Pairwise (Commute on f)) :
     (cons i s h).ten f = f i * s.ten f := by
@@ -160,10 +143,8 @@ lemma ten_bijOn {t : Finset κ} {g : κ → A} {e : ι → κ}
   have heq : s.toList.map f = s.toList.map (g ∘ e) :=
     List.map_congr_left fun i hi => h i (mem_toList.mp hi)
   rw [← heq] at hp
-  apply hp.prod_eq'
-  apply List.pairwise_map.mpr
-  exact (nodup_toList s).imp_of_mem fun h₁ h₂ =>
-    hc (mem_toList.mp h₁) (mem_toList.mp h₂)
+  exact hp.prod_eq' (List.pairwise_map.mpr ((nodup_toList s).imp_of_mem fun h₁ h₂ =>
+    hc (mem_toList.mp h₁) (mem_toList.mp h₂)))
 
 lemma toList_perm_biUnion [DecidableEq ι] {s : Finset κ} {t : κ → Finset ι}
     (h : (s : Set κ).PairwiseDisjoint t) :

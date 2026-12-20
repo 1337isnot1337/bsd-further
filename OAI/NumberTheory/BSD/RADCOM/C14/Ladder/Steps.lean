@@ -204,9 +204,6 @@ theorem sub [Sub α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) :
 theorem mul [Mul α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) :
     Stepped (fun x => f x * g x) := hf.zip hg (· * ·)
 
-theorem inf [Min α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) :
-    Stepped (fun x => f x ⊓ g x) := hf.zip hg (· ⊓ ·)
-
 theorem sup [Max α] {g : ℝ → α} (hf : Stepped f) (hg : Stepped g) :
     Stepped (fun x => f x ⊔ g x) := hf.zip hg (· ⊔ ·)
 
@@ -230,8 +227,7 @@ theorem Stepped.of_anti [PartialOrder α] (ha : Antitone f) (hfin : (range f).Fi
   refine ⟨bound (f x), Finite.mem_toFinset _ |>.mpr (mem_image_of_mem _ (mem_range_self _)), ?_⟩
   obtain ⟨l,hl',hl⟩ := mem_nhdsLE_iff_exists_Ioc_subset.mp (hl y)
   have hu : ∀ z ∈ {z | f z = f x}, z ≤ l := by
-    intro z hz
-    change f z = f x at hz
+    intro z (hz : f z = f x)
     by_contra! hlz
     have e : f (min z y) = f y := hl ⟨lt_min hlz hl', min_le_right _ _⟩
     have h := ha (min_le_left z y)
@@ -256,11 +252,8 @@ theorem expand_filter (hf : OnGrid s f) (hb : ∀ᶠ x in atTop, f x = b)
     have hr (u) : u ∈ s ∧ x ≤ u ↔ u = t ∨ u ∈ r := by
       simpa using congrArg (u ∈ ·) he
     obtain ⟨_,hxt⟩ := (hr t).mpr (Or.inl rfl)
-    have hhead : f x = f t := hf.eq_of_min hxt (by
-      intro u hu hxu
-      rcases (hr u).mp ⟨hu,hxu⟩ with rfl | h
-      · exact le_rfl
-      · exact (hmin _ h).le)
+    have hhead : f x = f t := hf.eq_of_min hxt fun u hu hxu =>
+      ((hr u).mp ⟨hu,hxu⟩).elim (·.ge) fun h => (hmin _ h).le
     obtain ⟨y,hy,hy'⟩ := ((right s t).and (hf.stepped.right t)).exists
     have htail : s.filter (y ≤ ·) = r := by
       ext u
@@ -289,9 +282,7 @@ theorem telescope (hf : OnGrid s f) (ha : ∀ᶠ x in atBot, f x = a)
 theorem mem (hf : OnGrid s f) (hne : f x ≠ after f x) : x ∈ s := by
   obtain ⟨y,h,e⟩ := ((right s x).and (hf.stepped.right x)).exists
   by_contra hh
-  apply hne
-  refine (hf ?_).trans e
-  intro t ht
+  refine hne ((hf fun t ht => ?_).trans e)
   rw [h t ht]
   exact ⟨fun le => le.lt_of_ne (fun he => hh (he ▸ ht)), le_of_lt⟩
 

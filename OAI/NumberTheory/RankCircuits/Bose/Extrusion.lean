@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.FlatMix
@@ -99,8 +100,6 @@ lemma U_sweep_ge (hr : r ∈ F) (hf : Good r F)
   have hr' := Finset.mem_image_of_mem (sweep u t) hr
   rw [← L.tariff_sweep u hst r, tariff, ← L.U_wire (h _ hr')]
   exact L.U_mono h (Finset.singleton_subset_iff.mpr hr')
-
-variable [Price.Geometry]
 
 lemma U_sweep_mix (hf : Good r F) {u : Pair E} (hu : u.score < 0)
     {s a b c t : ℝ} (ha : s ≤ a) (hb : s ≤ b) (ht : t ∈ Set.Icc 0 1)

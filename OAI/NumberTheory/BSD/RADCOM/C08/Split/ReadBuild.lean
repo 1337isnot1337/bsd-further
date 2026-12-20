@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Read
-public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Fitting
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Exact
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.FittingBuild
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Label
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Finset
 import Mathlib.Tactic.Linarith
@@ -55,41 +58,56 @@ private theorem chunks {C : Sheet} [C.Length] [C.Ranked] {X : C.Ob}
     Cut.len_nonneg (Q.cut O ⊓ W ⊓ Q.cut Oᶜ)]
 
 
-public theorem readTask [FittingTask] : ReadTask where
-  read := by
-    intro C _ _ _ _ _ _ char exactComm K _ _ _ _ _ bi ε hε hε'
-    obtain ⟨δ, hδ, f⟩ := exactComm K bi ε hε hε'
-    refine ⟨δ, hδ, ?_⟩
-    intro I _ _ _ _
-    obtain ⟨α, hα, g⟩ := f I
-    refine ⟨α, hα, ?_⟩
-    intro X P k hx hp
-    obtain ⟨J, _, _, n, v, S, H, d, hs, hh, mass, comm, comm'⟩ :=
-      g X _ k hx P.completeOrthogonal hp
-    let : MeasurableSpace J := ⊤
-    let : MeasurableSingletonClass J := ⟨fun _ => trivial⟩
-    obtain ⟨Q, cover, cent⟩ := FittingTask.decode char d n
-    refine ⟨S, H, Q.map v, hs, hh, ?_, ?_⟩
-    · have c {Y : C.Ob} (s t : Slot (X * S * (X * S) * H) Y)
-          (h : Commute (s.op d) (t.op d)) :
-          (s.lab (Q.map v)).Commutes (t.lab (Q.map v)) := by
-        intro A B
-        obtain ⟨A', hA⟩ := Q.event_map_mem v A
-        obtain ⟨B', hB⟩ := Q.event_map_mem v B
-        rw [Slot.event_lab, Slot.event_lab, ← hA, ← hB]
-        exact cent s _ (cent t _ h.symm B').symm A'
-      refine ⟨c _ _ comm, ?_⟩
-      rw [TestCol, ← Slot.comp_lab, ← Slot.comp_lab]
-      exact c _ _ comm'
+public theorem read
+    (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
+    [C.Ab] [C.Complete] (char : ℚ →+* (1 : C.Ob).End)
+    (exactComm : ExactComm C)
+    (K : Type) [MetricSpace K] [CompactSpace K] [Group K]
+    [MeasurableSpace K] [BorelSpace K] (bi : Bi K)
+    (ε : ℝ) (hε : 0 < ε) (hε' : ε < 1) :
+    ∃ δ : ℝ, 0 < δ ∧
+    ∀ (I : Type) [Fintype I] [Nonempty I] [MeasurableSpace I] [MeasurableSingletonClass I],
+    ∃ α : ℝ, 0 < α ∧
+    ∀ (X : C.Ob) (P : Label (X * X).End I) (k : I → K),
+    0 < X.rk → Flat δ α X (fun i => P.event {i}) k →
+    ∃ (S H : C.Ob) (T : Label (X * S * (X * S) * H).End K),
+      S.rk = 1 ∧ H.rk = 1 ∧ Test T ∧
+      ∀ O, MeasurableSet O →
+        gap (T.cut O)
+          ((Slot.ampTest X S H).cut (P.cut {i | ∃ y ∈ O, dist (k i) y ≤ ε})) ≤
+            ε * (X * S * (X * S) * H).rk := by
+  obtain ⟨δ, hδ, f⟩ := exactComm K bi ε hε hε'
+  refine ⟨δ, hδ, ?_⟩
+  intro I _ _ _ _
+  obtain ⟨α, hα, g⟩ := f I
+  refine ⟨α, hα, ?_⟩
+  intro X P k hx hp
+  obtain ⟨J, _, _, n, v, S, H, d, hs, hh, mass, comm, comm'⟩ :=
+    g X _ k hx P.completeOrthogonal hp
+  let : MeasurableSpace J := ⊤
+  let : MeasurableSingletonClass J := ⟨fun _ => trivial⟩
+  obtain ⟨Q, cover, cent⟩ := Fitting.decode char d n
+  refine ⟨S, H, Q.map v, hs, hh, ?_, ?_⟩
+  · have c {Y : C.Ob} (s t : Slot (X * S * (X * S) * H) Y)
+        (h : Commute (s.op d) (t.op d)) :
+        (s.lab (Q.map v)).Commutes (t.lab (Q.map v)) := by
+      intro A B
+      obtain ⟨A', hA⟩ := Q.event_map_mem v A
+      obtain ⟨B', hB⟩ := Q.event_map_mem v B
+      rw [Slot.event_lab, Slot.event_lab, ← hA, ← hB]
+      exact cent s _ (cent t _ h.symm B').symm A'
+    refine ⟨c _ _ comm, ?_⟩
+    rw [TestCol, ← Slot.comp_lab, ← Slot.comp_lab]
+    exact c _ _ comm'
 
-    · intro O hO
-      rw [Label.cut_map _ (measurable_of_finite v) hO]
-      refine chunks Q _ (fun j => ?_) mass ?_
-      · exact inf_le_left.trans (cover j)
-      · intro j hj
-        rw [← P.event_finset, ← Slot.cut_im, Label.arr_event, Label.im_proj]
-        refine inf_le_right.trans <| Slot.cut_mono _ (P.cut_mono .of_discrete ?_)
-        intro i hi
-        exact ⟨v j, hj, (Finset.mem_filter.mp hi).2⟩
+  · intro O hO
+    rw [Label.cut_map _ (measurable_of_finite v) hO]
+    refine chunks Q _ (fun j => ?_) mass ?_
+    · exact inf_le_left.trans (cover j)
+    · intro j hj
+      rw [← P.event_finset, ← Slot.cut_im, Label.arr_event, Label.im_proj]
+      refine inf_le_right.trans <| Slot.cut_mono _ (P.cut_mono .of_discrete ?_)
+      intro i hi
+      exact ⟨v j, hj, (Finset.mem_filter.mp hi).2⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Split

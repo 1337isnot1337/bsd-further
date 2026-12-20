@@ -1,5 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Upgrade
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Exact
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueTask
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Saturation.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.FullScale
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Task
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Placed
 import OAI.NumberTheory.BSD.RADCOM.Cat.Saturation.Const
@@ -208,14 +212,15 @@ theorem exactComm (h : EpiLift C) (ac : ApproxComm C) : ExactComm C := by
 end Upgrade
 
 
-public theorem upgradeTask [UPTheory] [SplitTask] [CommTask] : UpgradeTask where
-  upgrade := by
-    intro C _ _ _ _ _ _ _ _ char
-    have : C.Biexact := ProductLength.biexact
-    have scale (r : ℝ) (h : 0 < r) := C.exists_rk_eq h.le
-    let U : Ultrafilter ℕ := Ultrafilter.of atTop
-    have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
-    have epi := Upgrade.epiLift U (SplitTask.split C scale)
-    exact ⟨Upgrade.tail U, epi, Upgrade.exactComm U epi (CommTask.approx C scale char)⟩
+public theorem upgrade [UPTheory] [SplitTask] [CommTask]
+    (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
+    [C.Ab] [C.Complete] [C.FullScale] [C.Sat] (char : ℚ →+* (1 : C.Ob).End) :
+    Tail C ∧ EpiLift C ∧ ExactComm C := by
+  have : C.Biexact := ProductLength.biexact
+  have scale (r : ℝ) (h : 0 < r) := C.exists_rk_eq h.le
+  let U : Ultrafilter ℕ := Ultrafilter.of atTop
+  have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
+  have epi := Upgrade.epiLift U (SplitTask.split C scale)
+  exact ⟨Upgrade.tail U, epi, Upgrade.exactComm U epi (CommTask.approx C scale char)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Split

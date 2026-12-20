@@ -128,11 +128,6 @@ variable [Fintype I]
 
 abbrev roster : E.Roster (E.family d) := x
 
-lemma reads (v) (T : Test (E.port v) (∀ i, α i)) :
-    (start x.roots).q v (Test.exact 0 x.sym + T.pull x.sym) =
-      (E.family d).Q v 0 (T.dil E.D) / E.Z :=
-  x.roster.starts_zero v T
-
 lemma entropy {F : Type} (f : (∀ i, α i) → F) :
     (start x.roots).H (tap x.sym) (f ∘ x.sym) =
       (E.family d).ent f * (E.D / E.Z) :=
@@ -147,8 +142,6 @@ lemma sum_roots {G : Type*} [AddCommMonoid G] (f : E.Root → G) :
   rw [u,Finset.sum_map]; rfl
 
 lemma sum_rate : ∑ r ∈ x.roots, r.e = ∑ i, E.rate (d i) := by simp [x.sum_roots,root]
-
-lemma sum_ht : ∑ r ∈ x.roots, r.ht = ∑ i, E.ht (d i) := by simp [x.sum_roots,root]
 
 /-- Separate reads. -/
 def taps (s : I → ℝ) := ∑ i, tap (x.seat i).sym (s i)

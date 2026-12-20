@@ -3,8 +3,8 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Represent
 public import OAI.NumberTheory.RankCircuits.Bose.Hinge
-public import OAI.NumberTheory.RankCircuits.Momentum
-import OAI.NumberTheory.RankCircuits.PriceGeometry.Assembly
+public import OAI.NumberTheory.RankCircuits.Momentum.Absolute
+public import OAI.NumberTheory.RankCircuits.Momentum.Tails
 
 @[expose] public section
 noncomputable section
@@ -15,7 +15,6 @@ open scoped Classical RealInnerProductSpace
 section Real
 
 open Set Real
-
 
 private lemma kernel_integrable :
     IntegrableOn (fun x => -log (1 - exp (-x))) (Ioi 0) := by
@@ -55,31 +54,37 @@ variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 variable {ι : Type*} {K S : Type} [Field K]
 
-theorem Heat.formula (L : Heat ι E K S) {r F} (hf : Good r F) :
-    Integrable (gain r F) (ν E L.T) ∧
-      L.U r F = (∫ k, gain r F k ∂ν E L.T) := by
-  have := Geo.geometry
-  obtain ⟨μ,hμ,h0,hi,hg,hh⟩ := L.represent hf
-  suffices e : μ = ν E L.T by rw [← e]; exact ⟨hi,hg.symm⟩
-  have h : Hinge.Transform μ (fun x a => L.rate ⟨x,-a⟩) := ⟨h0,hh⟩
+/-- Identify the momentum law from its single-hinge prices. -/
+theorem momentum_of_hinge {μ : Measure E} [SFinite μ] {T : ℝ} (ht : 0 < T)
+    (h : Hinge.Transform μ (fun x a => hingeCost ‖x‖ (a / T))) :
+    μ = ν E T := by
   have dd (a b c : ℝ) : a / b / c = a / (b*c) := by ring
   apply h.unique
 
-  · refine ⟨?_,fun x a ha => ⟨integrable_hinge_ν x ha L.pos,?_⟩⟩
-    · have hν : ν E L.T {0} = 0 := le_antisymm
+  · refine ⟨?_,fun x a ha => ⟨integrable_hinge_ν x ha ht,?_⟩⟩
+    · have hν : ν E T {0} = 0 := le_antisymm
         ((ν_le_Λ _ _ _).trans_eq (Λ_singleton_zero _)) bot_le
       simpa [ae_iff,Set.ofPred_eq_eq_singleton] using hν
-    · rw [integral_hinge_ν x ha L.pos]
-      simp [Heat.rate, hingeCost,neg_div,dd]
+    · rw [integral_hinge_ν x ha ht]
+      simp [hingeCost,neg_div,dd]
   · intro x
     by_cases hx : x = 0
-    · simp [Heat.rate,hingeCost,hx]
+    · simp [hingeCost,hx]
     have hj := (integrableOn_Ioi_comp_mul_left_iff
       (fun y => -Real.log (1-Real.exp (-y))) 0
-      (inv_pos.mpr (mul_pos L.pos (norm_pos_iff.mpr hx)))).mpr (by
+      (inv_pos.mpr (mul_pos ht (norm_pos_iff.mpr hx)))).mpr (by
         rw [mul_zero]; exact kernel_integrable)
-    simpa only [Heat.rate,hingeCost,neg_neg,neg_div,dd,inv_mul_eq_div,IntegrableOn]
+    simpa only [hingeCost,neg_neg,neg_div,dd,inv_mul_eq_div,IntegrableOn]
       using hj.integrable.const_mul ‖x‖
+
+theorem Heat.formula (L : Heat ι E K S) {r F} (hf : Good r F) :
+    Integrable (gain r F) (ν E L.T) ∧
+      L.U r F = (∫ k, gain r F k ∂ν E L.T) := by
+  obtain ⟨μ,hμ,h0,hi,hg,hh⟩ := L.represent hf
+  suffices e : μ = ν E L.T by rw [← e]; exact ⟨hi,hg.symm⟩
+  apply momentum_of_hinge L.pos
+  simpa only [Heat.rate, neg_neg] using
+    (show Hinge.Transform μ (fun x a => L.rate ⟨x,-a⟩) from ⟨h0,hh⟩)
 
 /-- Temperatures tending to a fixed positive value. -/
 theorem Air.formula (A : Air ι E K S) {t : ι → ℝ} {T : ℝ}
@@ -100,7 +105,6 @@ def Air.const {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
   width := fun _ => W
   price := fun _ => p
   metric := fun x y => by simpa only [h] using tendsto_const_nhds
-
 
 /-- Web price formula on any Euclidean slice of a wire price. -/
 theorem thermal_formula {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}

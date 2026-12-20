@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Polar
@@ -22,12 +23,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.TPM.Ice
 
 variable {S : Type} (p : Ice S ℚ)
 
-attribute [local instance] Geo.geometry
-
 public lemma cat {a b c : S} {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (h : p.Between t a b c) (z : S) :
     p.dist c z ^ 2 ≤ (1-t)*p.dist a z ^ 2 + t*p.dist b z ^ 2 - t*(1-t)*p.dist a b ^ 2 :=
-  Price.Geometry.cat p.price ht h z
+  Geo.price_cat p.price ht h z
 
 lemma d_eq {W : Finset S → ℝ} (r : Price W (trivAV ℚ)) (x y : S) :
     (ofPrice r).dist x y = r.d x y :=
@@ -39,7 +38,7 @@ public lemma fill {I : Type} (a b : I → S) (t : I → ℝ)
       (∀ s, (q.pull g).width s = p.width s) ∧
       (∀ x y, q.dist (g x) (g y) = p.dist x y) ∧
       ∀ i, q.Between (t i) (g (a i)) (g (b i)) (z i) := by
-  obtain ⟨_,r,hr,h⟩ := Price.Geometry.insert_many p.price a b t ht
+  obtain ⟨_,r,hr,h⟩ := Price.insert_many p.price a b t ht
   have W (s) : ((ofPrice r).pull Sum.inl).width s = p.width s :=
     congrArg (fun x => WithBot.unbotD 0 x / Real.log 2) (hr _ _)
   refine ⟨_,ofPrice r,Sum.inl, Sum.inr,W,fun x y => ?_,fun i => ?_⟩

@@ -19,11 +19,8 @@ section
 def rowsOn (s : Set ι) (A : QMat ι κ) : QMat ι κ :=
   QMat.of (fun i j => if i ∈ s then A i j else 0) <| by
     obtain ⟨a,b,h⟩ := A.isFinite
-    refine ⟨a,b, ?_⟩
-    intro i j
-    split
-    · exact fun p => h p
-    · simp
+    refine ⟨a, b, fun i j hij => h ?_⟩
+    exact fun e => hij (by simp [e])
 
 variable (s : Set ι) (A B : QMat ι κ)
 
@@ -34,9 +31,6 @@ theorem rowsOn_apply (i : ι) (j : κ) [Decidable (i ∈ s)] :
 theorem rowsOn_ne_zero_iff (i : ι) (j : κ) :
     A.rowsOn s i j ≠ 0 ↔ i ∈ s ∧ A i j ≠ 0 := by
   simp [rowsOn_apply]
-
-@[simp] theorem rowsOn_univ : A.rowsOn Set.univ = A := by
-  exact ext fun _ _ => by simp [rowsOn_apply]
 
 @[simp] theorem rowsOn_empty : A.rowsOn ∅ = 0 := by
   exact ext fun _ _ => by simp [rowsOn_apply]
@@ -78,25 +72,16 @@ def rowsOnLinear : QMat ι κ →ₗ[ℝ] QMat ι κ where
 @[simp] theorem rowsOn_sub : (A-B).rowsOn s = A.rowsOn s - B.rowsOn s :=
   map_sub (rowsOnLinear s) _ _
 
-@[simp] theorem rowsOn_rat_smul (r : ℚ) : (r • A).rowsOn s = r • A.rowsOn s := by
-  refine ext fun i j => ?_
-  by_cases h : i ∈ s <;> simp [rowsOn_apply, h]
+@[simp] theorem rowsOn_rat_smul (r : ℚ) : (r • A).rowsOn s = r • A.rowsOn s :=
+  map_rat_smul (rowsOnLinear s) r A
 
 @[simp] theorem rowsOn_sum {α : Type*} (t : Finset α) (a : α → QMat ι κ) :
     (∑ i ∈ t, a i).rowsOn s = ∑ i ∈ t, (a i).rowsOn s :=
   map_sum (rowsOnLinear s) _ _
 
 theorem rowsOn_eq_self : A.rowsOn s = A ↔ ∀ ⦃i j⦄, A i j ≠ 0 → i ∈ s := by
-  constructor
-  · intro h i j p
-    rw [← h] at p
-    exact ((rowsOn_ne_zero_iff ..).mp p).1
-  · intro h
-    refine ext fun i j => ?_
-    rw [rowsOn_apply]
-    split
-    · rfl
-    · next hn => exact (not_ne_iff.mp fun p => hn (h p)).symm
+  simp only [QMat.ext_iff, rowsOn_apply, ite_eq_left_iff]
+  grind
 
 @[simp] theorem rowsOn_eq_self_coe (t : Finset ι) :
     A.rowsOn ↑t = A ↔ A.Rows t :=
@@ -117,9 +102,7 @@ theorem EntriesIn.rowsOn {S : Type} [SetLike S ℍ] [ZeroMemClass S ℍ] {U : S}
     (h : A.EntriesIn U) : (A.rowsOn s).EntriesIn U := by
   intro i j
   rw [rowsOn_apply]
-  split
-  · exact h _ _
-  · exact zero_mem _
+  exact ite_mem.mpr ⟨fun _ => h i j, fun _ => zero_mem _⟩
 
 end
 
@@ -129,11 +112,8 @@ section
 def colsOn (s : Set κ) (A : QMat ι κ) : QMat ι κ :=
   QMat.of (fun i j => if j ∈ s then A i j else 0) <| by
     obtain ⟨a,b,h⟩ := A.isFinite
-    refine ⟨a,b, ?_⟩
-    intro i j
-    split
-    · exact fun p => h p
-    · simp
+    refine ⟨a, b, fun i j hij => h ?_⟩
+    exact fun e => hij (by simp [e])
 
 variable (s : Set κ) (A B : QMat ι κ)
 
@@ -144,9 +124,6 @@ theorem colsOn_apply (i : ι) (j : κ) [Decidable (j ∈ s)] :
 theorem colsOn_ne_zero_iff (i : ι) (j : κ) :
     A.colsOn s i j ≠ 0 ↔ j ∈ s ∧ A i j ≠ 0 := by
   simp [colsOn_apply]
-
-@[simp] theorem colsOn_univ : A.colsOn Set.univ = A := by
-  exact ext fun _ _ => by simp [colsOn_apply]
 
 @[simp] theorem colsOn_empty : A.colsOn ∅ = 0 := by
   exact ext fun _ _ => by simp [colsOn_apply]
@@ -184,25 +161,16 @@ def colsOnLinear : QMat ι κ →ₗ[ℝ] QMat ι κ where
 @[simp] theorem colsOn_sub : (A-B).colsOn s = A.colsOn s - B.colsOn s :=
   map_sub (colsOnLinear s) _ _
 
-@[simp] theorem colsOn_rat_smul (r : ℚ) : (r • A).colsOn s = r • A.colsOn s := by
-  refine ext fun i j => ?_
-  by_cases h : j ∈ s <;> simp [colsOn_apply, h]
+@[simp] theorem colsOn_rat_smul (r : ℚ) : (r • A).colsOn s = r • A.colsOn s :=
+  map_rat_smul (colsOnLinear s) r A
 
 @[simp] theorem colsOn_sum {α : Type*} (t : Finset α) (a : α → QMat ι κ) :
     (∑ i ∈ t, a i).colsOn s = ∑ i ∈ t, (a i).colsOn s :=
   map_sum (colsOnLinear s) _ _
 
 theorem colsOn_eq_self : A.colsOn s = A ↔ ∀ ⦃i j⦄, A i j ≠ 0 → j ∈ s := by
-  constructor
-  · intro h i j p
-    rw [← h] at p
-    exact ((colsOn_ne_zero_iff ..).mp p).1
-  · intro h
-    refine ext fun i j => ?_
-    rw [colsOn_apply]
-    split
-    · rfl
-    · next hn => exact (not_ne_iff.mp fun p => hn (h p)).symm
+  simp only [QMat.ext_iff, colsOn_apply, ite_eq_left_iff]
+  grind
 
 @[simp] theorem colsOn_eq_self_coe (t : Finset κ) :
     A.colsOn ↑t = A ↔ A.Cols t :=
@@ -218,14 +186,6 @@ theorem Rows.colsOn {a} (h : A.Rows a) : (A.colsOn s).Rows a :=
 
 theorem Cols.colsOn {b} (h : A.Cols b) : (A.colsOn s).Cols b :=
   fun _ _ p => h ((colsOn_ne_zero_iff ..).mp p).2
-
-theorem EntriesIn.colsOn {S : Type} [SetLike S ℍ] [ZeroMemClass S ℍ] {U : S}
-    (h : A.EntriesIn U) : (A.colsOn s).EntriesIn U := by
-  intro i j
-  rw [colsOn_apply]
-  split
-  · exact h _ _
-  · exact zero_mem _
 
 end
 

@@ -24,23 +24,9 @@ class Levels (T : Tower) : Prop where
   finite_level (D W) : FiniteDimensional KB (T.level D W)
   mul_level {D W V s t} :
     s ∈ T.level D W → t ∈ T.level D V → s * t ∈ T.level D (W + V)
-  level_zero {D} : 0 < D → T.level D 0 = 1
-  level_mono {D D'} (hD' : 0 < D') (h : D ∣ D') (W) :
-    T.level D W ≤ T.level D' W
   level_standard {D W s} :
     s ∈ T.level D W → s ≠ 0 → 0 < D ∧ ((D^2) • W).Standard True color
 
-export Levels (level_le eventually_level finite_level mul_level level_zero level_mono level_standard)
-
-variable {T : Tower} [T.Levels] {D : ℕ} {W : HMat ℕ} {s : T.A}
-
-lemma one_level (hD : 0 < D) : (1 : T.A) ∈ T.level D 0 := by
-  rw [T.level_zero hD, Submodule.mem_one]; exact ⟨1,map_one _⟩
-
-lemma pow_level (hD : 0 < D) (h : s ∈ T.level D W) (n : ℕ) :
-    s ^ n ∈ T.level D (n • W) := by
-  induction n with
-  | zero => rw [pow_zero, zero_smul]; exact T.one_level hD
-  | succ n ih => rw [pow_succ, succ_nsmul]; exact T.mul_level ih h
+export Levels (level_le eventually_level finite_level mul_level level_standard)
 
 end OAI.NumberTheory.BSD.RADCOM.Tower

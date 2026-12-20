@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Edges
@@ -44,9 +45,7 @@ lemma sum_verase {M : Type*} [AddCommMonoid M] [Fintype ι] (i : ι) (f : ι →
     (∑ j : {j // j ≠ i}, f j) + f i = ∑ j, f j := by
   classical
   rw [add_comm]
-  convert (Fintype.sum_eq_add_sum_compl i f).symm using 1
-  congr 1
-  exact (Finset.sum_subtype _ (fun _ => by simp) f).symm
+  convert (Fintype.sum_eq_add_sum_subtype_ne f i).symm
 
 variable [Finite ι] [Finite κ]
 
@@ -54,12 +53,6 @@ lemma budget_mono {k l : ι → ℝ} (h : k ≤ l) : budget k ≤ budget l := by
   let := Fintype.ofFinite ι
   rw [budget_eq, budget_eq, Real.exp_le_exp]
   exact Finset.sum_le_sum fun i _ => sub_le_sub_right (h i) 1
-
-lemma budget_reindex (k : ι → ℝ) (f : κ ≃ ι) : budget (k ∘ f) = budget k := by
-  let := Fintype.ofFinite ι
-  let := Fintype.ofFinite κ
-  rw [budget_eq, budget_eq, ← Equiv.sum_comp f (fun i => k i - 1)]
-  rfl
 
 @[simp] lemma budget_sum (k : ι → ℝ) (l : κ → ℝ) :
     budget (Sum.elim k l) = budget k * budget l := by

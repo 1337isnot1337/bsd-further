@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -47,12 +48,9 @@ private lemma envelope (P : R → ℝ → Prop)
     obtain ⟨t,pos,h⟩ := nonneg x
     exact pos.trans (hi h)
   · intro x y
-    apply add_le_of_le_sub_right
-    apply lo
-    intro t ht
+    refine add_le_of_le_sub_right (lo fun t ht => ?_)
     rw [le_sub_iff_add_le, ← le_sub_iff_add_le']
-    apply lo
-    intro s hs
+    refine lo fun s hs => ?_
     rw [le_sub_iff_add_le']
     obtain ⟨_,h,h'⟩ := add ht hs
     exact h.trans (hi h')
@@ -121,10 +119,9 @@ theorem mono (h : Credit B m) {x y} (hB : ∀ z, B (x+z) ≤ B (y+z)) :
       exact hB _
   refine le_of_forall_pos_le_add fun ε hε => ?_
   obtain ⟨n,z,pos,t⟩ := h.tight y ε hε
-  refine le_of_mul_le_mul_left ?_ (Nat.cast_pos.mpr pos : (0:ℝ) < n)
-  apply le_of_add_le_add_right (a := m z)
-  exact le_trans (add_le_add (h.nsmul x n) le_rfl) <|
-    (h.add ..).trans ((h.le _).trans ((L n z).trans t.le))
+  exact le_of_mul_le_mul_left (le_of_add_le_add_right (a := m z) <|
+    le_trans (add_le_add (h.nsmul x n) le_rfl) <|
+      (h.add ..).trans ((h.le _).trans ((L n z).trans t.le))) (Nat.cast_pos.mpr pos : (0:ℝ) < n)
 
 end Credit
 

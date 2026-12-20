@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.Fin.Tuple.Sort
 
@@ -235,9 +236,7 @@ def Tent (x : Pos h → Prop) := Cup x ∨ Cup (fun i => ¬ x i)
 theorem Cup.tent {x : Pos h → Prop} (a : Cup x) : Tent x := .inl a
 
 theorem Tent.not {x : Pos h → Prop} (a : Tent x) : Tent (fun i => ¬ x i) := by
-  rcases a with a | a
-  · exact .inr (by simpa using a)
-  · exact .inl a
+  simpa [Tent, or_comm] using a
 
 theorem Tent.reverse {x : Pos h → Prop} (a : Tent x) (f : Bool) :
     Tent (x ∘ reverse f) := by
@@ -245,9 +244,8 @@ theorem Tent.reverse {x : Pos h → Prop} (a : Tent x) (f : Bool) :
   · exact a
   have anti : Antitone (@Bitonic.reverse h true) :=
     fun _ _ le => Fin.rev_le_rev.mpr le
-  rcases a with a | a
-  · exact .inl (fun _ _ _ p q e g => a (anti q) (anti p) g e)
-  · exact .inr (fun _ _ _ p q e g => a (anti q) (anti p) g e)
+  exact a.imp (fun a _ _ _ p q e g => a (anti q) (anti p) g e)
+    (fun a _ _ _ p q e g => a (anti q) (anti p) g e)
 
 /-- Comparing left and right arrays l,r along matching indices, we
 got a tent in each half and full separation. -/
@@ -287,15 +285,11 @@ theorem Cup.part {x : Pos (h + 1) → Prop} (a : Cup x) :
         (fun i j le e => a (half_le.mpr le) (half_lt ..).le e er)
         (fun i j le e => a (half_lt ..).le (half_le.mpr le) el e)
     · push Not at hr
-      constructor
-      · exact .inl (fun _ _ _ _ _ e => False.elim (hr _ e.2))
-      · simpa [Function.comp_def, hr] using (t false).tent
-      · exact fun _ _ e => False.elim (hr _ e.2)
+      exact ⟨.inl fun _ _ _ _ _ e => (hr _ e.2).elim,
+        by simpa [Function.comp_def, hr] using (t false).tent, fun _ _ e => (hr _ e.2).elim⟩
   · push Not at hl
-    constructor
-    · exact .inl (fun _ _ _ _ _ e => False.elim (hl _ e.1))
-    · simpa [Function.comp_def, hl] using (t true).tent
-    · exact fun _ _ e => False.elim (hl _ e.1)
+    exact ⟨.inl fun _ _ _ _ _ e => (hl _ e.1).elim,
+      by simpa [Function.comp_def, hl] using (t true).tent, fun _ _ e => (hl _ e.1).elim⟩
 
 theorem Tent.part {x : Pos (h + 1) → Prop} (a : Tent x) :
     Part (x ∘ half false) (x ∘ half true) :=
@@ -331,8 +325,7 @@ theorem merge_sort (h : ℕ) :
   induction h with
   | zero =>
     intro _ _ i j _
-    have e : i = j := Subsingleton.elim (α := Fin 1) i j
-    rw [e]
+    rw [Subsingleton.elim (α := Fin 1) i j]
   | succ h ih =>
     intro x t
     exact pivot_sort _ ih false x t.part

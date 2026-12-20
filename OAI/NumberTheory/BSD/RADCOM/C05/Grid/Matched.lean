@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Output
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.PadHom
@@ -43,7 +44,7 @@ theorem Good.soundSplit (g : W.Good s P p Y m)
   tail := y.split
   tail_typed ha := (y.isGrid ha).typed
 
-variable [HMat.RegionTheory] [T.BasicLaws] [C.Ranked]
+variable [T.BasicLaws] [C.Ranked]
   [C.Biexact] [C.ProductLength] [C.Compatible KB]
 
 namespace Good
@@ -149,7 +150,7 @@ open Sheet
 
 variable {T : Tower} {C : Sheet} {k : Kinds}
 variable [T.Laws] [C.Length] [C.Ab] [C.Linear KB] [C.Complete] [C.HonestMeets]
-  [HMat.RegionTheory] [SectionsTheory]
+  [SectionsTheory]
 variable {s : Shape k} {W V Z : Grid T C} {m n l : ℝ} {P : HMat ℕ}
 
 namespace Good
@@ -213,7 +214,7 @@ open Grid
 
 variable {T : Tower} {C : Sheet} {k : Kinds}
 variable [T.Laws] [C.Length] [C.Ab] [C.Linear KB] [C.Complete] [C.HonestMeets]
-  [HMat.RegionTheory] [SectionsTheory]
+  [SectionsTheory]
 variable [C.Tensor] [C.Rectangle] [C.Biexact]
 variable {s : Shape k} {p : Finset ℕ} {W Y : PadGrid T C} {m n : ℝ} {P : HMat ℕ}
   {U : Finset ℕ → Face → HMat ℕ → C.Cut}

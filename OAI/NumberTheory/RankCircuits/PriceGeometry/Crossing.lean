@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Cut
@@ -53,9 +54,8 @@ public theorem crossing (int : ∀ n : ℤ, v n ≤ 1)
     t * p.dist x y + u * p.dist z w ≤
       max (charge p.dist x y z w a b t u √(t^2+u^2+δ))
           (charge p.dist x y w z c d t u √(t^2+u^2-δ)) := by
-  obtain ⟨H,E,s, _, hx,hy,hp,hm⟩ := exists_scaled_dimensions t u δ ht hu hl hr
-  have hN := tendsto_natCast_atTop_atTop (R:=ℝ) |>.const_mul_atTop
-    (log_pos (by norm_num : (1:ℝ)<2))
+  obtain ⟨H,E,s,hx,hy,hp,hm⟩ := exists_scaled_dimensions t u δ ht hu hl hr
+  have hN := tendsto_natCast_atTop_atTop (R:=ℝ)
   rw [mul_comm t, mul_comm u, ← add_zero (max _ _)]
   unfold charge
   apply le_of_tendsto_of_tendsto ((hx.const_mul _).add (hy.const_mul _))
@@ -81,7 +81,7 @@ public theorem crossing (int : ∀ n : ℤ, v n ≤ 1)
     by_cases he : r = s <;> by_cases he' : i = j <;>
       simpa [wire, Cut.eval, flipY, Factors.entry, he, he'] using
         congrArg (Int.cast : ℤ → K) (hF i j r s)
-  all_goals rw [logb, div_div, vol, Nat.card_eq_fintype_card]
+  all_goals rw [vol, Nat.card_eq_fintype_card]
   · rw [Fintype.card_coe]
   · rw [card_channel, Fintype.card_coe]
   · rw [card_channel, Fintype.card_coe]

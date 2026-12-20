@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Degenerate
 public import OAI.NumberTheory.HeckeWeil.G.Reduction
@@ -23,10 +24,11 @@ variable [Copies F] [Blocks W]
 
 lemma Clocked.ten (h : Clocked D y) (z : W B) :
     Clocked (D ⊗ᵍ 0) (y ⊗ᵍ z) := by
-  intro t ht ε hε
-  obtain ⟨M, fin, p, d, hp, e, k⟩ := h t ht ε hε
-  refine ⟨M, fin, fun f => p f ⊗ᵍ 0, d, by intros; simp [hp, Lat.shift_ten], ?_, ?_⟩
-  · rwa [← ten_dil, dil_zero, Web.dist_ten_r]
+  obtain ⟨p, hp, hd, k⟩ := h
+  refine ⟨fun a b => p a b ⊗ᵍ 0, by intros; simp [hp, Lat.shift_ten], ?_, ?_⟩
+  · intro t ht
+    dsimp only
+    rw [hd t ht, ← ten_dil, dil_zero]
   · intro I m f
     obtain ⟨g, gy, gp⟩ := k I m f
     refine ⟨(F.assoc ..)⁻¹ᵍ ≫ᵍ (g ⊠ᵍ F.id B) ≫ᵍ F.assoc .., by simp [gy], ?_⟩
@@ -54,10 +56,6 @@ lemma reduction_clock (hc : Clocked D y) (hg : Touch D x y) (ht : 0 ≤ t) :
   intro _ z _ h
   have f := h.degenerate (hc.ten z) (hg.ten z) ht
   rwa [← ten_dil, dil_zero, S.gain_ten, S.gain_zero_right, add_zero] at f
-
-theorem clockAPI : ClockAPI where
-  degen hc hg z a h := ((reduction_clock hc hg (le_refl (0 : ℝ)) z h.swap).mono
-    (sub_le_self a (Bare.gain_nonneg ..))).swap
 
 lemma Proto.degenerate {h : HeightFn S} (H : Proto T h)
     (hc : Clocked D y) (hg : Touch D x y) (ht : 0 ≤ t) (s : Finset P) :

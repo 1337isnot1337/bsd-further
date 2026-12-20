@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.T.Core.Tag
+public import OAI.NumberTheory.HeckeWeil.T.Core.Move
 
 /-!
 # Sum assertions
@@ -17,6 +18,21 @@ open scoped Classical
 
 variable {E K X I : Type} [Field K] {p : Book E K}
 variable [Finite X] [Fintype I]
+
+/-- GHZ has an identity label at each site of s. -/
+abbrev ghzView (s : Finset E) (X : Type) := View.copies s (id : X → X)
+
+omit [Finite X] in
+lemma ghz_sep {s : Finset E} (hs : s.Nonempty) : (ghzView s X).Separates :=
+  fun _ _ r => hs.elim fun a ha => r a ha
+
+/-- Price of list tagged by all sites in `s`. -/
+def Book.tag (p : Book E K) (s : Finset E) (V : View E X) (T : I → X → K) :=
+  p.vval ((ghzView s I).prod V) (Function.uncurry T)
+
+/-- Sitewise disjoint supports (sparse version of `IsBlock`). -/
+def DisjointFamily (s : Finset E) (V : View E X) (T : I → X → K) : Prop :=
+  ∀ a ∈ s, ∀ i j x y, V.rel a x y → T i x ≠ 0 → T j y ≠ 0 → i = j
 
 /-- Soft sum upper bound at width w. -/
 structure Fold (p : Book E K) (s : Finset E) (w : ℝ) : Prop where
@@ -99,9 +115,12 @@ lemma Split.ghz (h : Split p s w) (r : Rules C p) (T : I → K) :
   rw [← r.vval_single (ghzView s I) i (T i)]
   congr 1; ext x; by_cases e : x = i <;> simp [e]
 
-lemma Split.rate (h : Split p s w) (r : Rules C p) : p.rate s = w := by
-  simp [Book.rate, Book.ghz, h.ghz r, OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const,
-    (Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne']
+lemma Rules.vval_tag_le (h : Rules C p) (s : Finset E) (V : View E X) (T : I → X → K) :
+    p.vval V (∑ i, T i) ≤ p.tag s V T + ↑(s.card * C.c * Real.log (Nat.card I)) := by
+  have b := h.drop_copies s (Prod.fst : I × X → I) (V.comap Prod.snd) (Function.uncurry T)
+  rw [bot_sup_eq, h.vval_comap] at b
+  rw [show ∑ i, T i = View.push Prod.snd (Function.uncurry T) by ext; simp [View.push_snd]]
+  exact b
 
 lemma Split.tag (h : Split p s w) (r : Rules C p) (hv : V.supp ⊆ s) (T : I → X → K) :
     p.tag s V T = soft w (fun i => p.vval V (T i)) := by
@@ -118,9 +137,8 @@ lemma Split.tag (h : Split p s w) (r : Rules C p) (hv : V.supp ⊆ s) (T : I →
       simpa only [Set.mem_ofPred_eq] using Set.mem_of_indicator_ne_zero ne
     exact ⟨x, by rw [e]⟩
 
-lemma Split.crude (h : Split p s w) (r : Rules C p) (hs : s.Nonempty) :
+lemma Split.crude (h : Split p s w) (r : Rules C p) (hw : 0 ≤ w) :
     Crude p s (w + s.card * C.c) := by
-  have hw := (h.rate r) ▸ r.rate_nonneg hs
   refine ⟨add_nonneg hw (mul_nonneg (by positivity) C.c_nonneg), ?_⟩
   intro X J _ _ L hL T c hb
   have ht := r.vval_tag_le s L.view T

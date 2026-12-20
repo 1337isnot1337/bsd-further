@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Recipe
@@ -32,15 +33,15 @@ def moment (a : ℝ) := ∫ x in q.band, q.f x * q.bankAt x * exp (a*x)
 def meet (q' : Strip) (p : PPIdx) : Set ℝ :=
   {x | x ∈ q.band ∧ x + shift p ∈ q'.band}
 
-def pay (q' : Strip) (d : Recipe) (h x y u v : ℝ) :=
+def pay (q' : Strip) (d : Recipe) (x y u v : ℝ) :=
   q.f x * q'.f y *
     (q.bankAt x * q'.bankAt y +
-      h * (Window.clip (q.clipAt x) u * Window.clip (q'.clipAt y) v) +
+      (Window.clip (q.clipAt x) u * Window.clip (q'.clipAt y) v) +
       d.η^2/3 * (Window.clip (q.clipAt x/d.η) u * Window.clip (q'.clipAt y/d.η) v))
 
 /-- Arc collision reward function, integrated against rail. -/
-def reward (q' : Strip) (d : Recipe) {S θ} (R : Tracks S θ) (χ : Color) (p : PPIdx) :=
-  Window.weight p * ∫ z, q.pay q' d (q.σ * q'.σ * hue χ p)
+def reward (q' : Strip) (d : Recipe) {S θ} (R : Tracks S θ) (p : PPIdx) :=
+  Window.weight p * ∫ z, q.pay q' d
     z.1 (z.1 + shift p) z.2.1 (rot (ppAngle θ p) z.2).1
     ∂R.strip p.1 (q.meet q' p)
 
@@ -49,9 +50,7 @@ end Strip
 structure Return where
   p : Nat.Primes
   k : ℕ
-  ζ : ℝ
   hk : 0 < k
-  sign : ζ = 1 ∨ ζ = -1
 
 namespace Return
 
@@ -59,8 +58,8 @@ variable (e : Return)
 
 def gap := 2 * e.k * logp e.p
 
-def error (d : Recipe) (θ : Nat.Primes → ℝ) :=
-  √(1 + e.ζ * cos (2 * e.k * θ e.p)) + (1-e.ζ)/2 * d.η
+def error (θ : Nat.Primes → ℝ) :=
+  √(1 + cos (2 * e.k * θ e.p))
 
 structure Pair (q q' : Strip) : Prop where
   x : q'.x = q.x - e.gap
@@ -68,7 +67,6 @@ structure Pair (q q' : Strip) : Prop where
   m : q'.m = q.m * exp (-e.gap/2)
   C : q'.C = q.C
   b : q'.b = q.b
-  σ : q'.σ = e.ζ * q.σ
 
 end Return
 
@@ -94,7 +92,6 @@ variable {I E : Type} (L : Layout I E)
 structure Legal (S : Set Nat.Primes) : Prop where
   prime : L.ret.p ∈ S
   pairs : ∀ i, L.ret.Pair (L.slot (i,false)) (L.slot (i,true))
-  rank : L.d.rank = true → L.ret.ζ = 1 ∧ ∀ j, (L.slot j).σ = 1
   separate : ∀ j j' x, x ∈ (L.slot j).band → x ∈ (L.slot j').band → j = j'
   span : ∀ i j, (L.slot (i,false)).x + (L.slot (i,false)).ℓ <
     (L.slot (j,false)).x + logp L.ret.p
@@ -107,8 +104,8 @@ structure Legal (S : Set Nat.Primes) : Prop where
 
 variable [Fintype I] [Fintype E]
 
-def reward {S θ} (R : Tracks S θ) (χ : Color) :=
-  ∑ a, (L.slot (L.step a).low).reward (L.slot (L.step a).high) L.d R χ (L.step a).q
+def reward {S θ} (R : Tracks S θ) :=
+  ∑ a, (L.slot (L.step a).low).reward (L.slot (L.step a).high) L.d R (L.step a).q
 
 def moment (a) := ∑ j, (L.slot j).moment a
 
@@ -119,20 +116,20 @@ def mass := ∑ j, (L.slot j).mass
 def cost := ∑ j, (L.slot j).cost L.d
 
 def debit {r} (G : Gear r) :=
-  if L.d.rank then (2 - 2/L.d.N) * G.g * L.mass else 0
+  (2 - 2/L.d.N) * G.g * L.mass
 
-def Bound {r S θ} (G : Gear r) (R : Tracks S θ) (χ : Color) (K : ℝ) : Prop :=
-  L.reward R χ - L.cover ≤
+def Bound {r S θ} (G : Gear r) (R : Tracks S θ) (K : ℝ) : Prop :=
+  L.reward R - L.cover ≤
     G.charge * (1 + 30/L.d.N) - L.debit G +
-    K * (L.cost + L.ret.error L.d θ * L.cover)
+    K * (L.cost + L.ret.error θ * L.cover)
 
 end Layout
 
-def Budget {r S θ} (G : Gear r) (R : Tracks S θ) (χ : Color) (K : ℝ) : Prop :=
+def Budget {r S θ} (G : Gear r) (R : Tracks S θ) (K : ℝ) : Prop :=
   ∀ {I E : Type} [Fintype I] [Fintype E] (L : Layout I E),
-    L.Legal S → (L.d.rank = true → χ = clear) → L.Bound G R χ K
+    L.Legal S → L.Bound G R K
 
 /-- Game budget hypothesis. -/
-def Budgets (S : Set Nat.Primes) (θ : Nat.Primes → ℝ) (χ : Color) (r : ℝ) : Prop :=
+def Budgets (S : Set Nat.Primes) (θ : Nat.Primes → ℝ) (r : ℝ) : Prop :=
   ∀ G : Gear r, ∃ (R : Tracks S θ) (K : ℝ),
-    1 ≤ K ∧ Budget G R clear K ∧ Budget G R χ K
+    1 ≤ K ∧ Budget G R K

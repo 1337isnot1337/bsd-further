@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.ShelfQueue
 public import OAI.NumberTheory.RankCircuits.NSA.Saturation
@@ -137,91 +138,7 @@ theorem shelf_cover : ∃ f : (ℕ → ℕ) → ShelfGrid ⟶ᵢ fixed Letter, �
   exact ⟨⟨⟨i,hi.trans_le (h.trans c)⟩,⟨j,hj.trans_le (b m hm)⟩⟩,
     by simp [List.getElem?_eq_getElem hi,List.getElem?_eq_getElem hj,ri,rj]⟩
 
-universe u v
-
-private theorem partial_choose {I : Obj.{u}} [Testable I] {J : Obj.{v}} [Testable J]
-    (x : J) (p : I → J → Prop) (hp : Legal p) :
-    ∃ f : I ⟶ᵢ J, ∀ i j, p i j → p i (f i) := by
-  let L i := ppred (p i)
-  have : Legal L := by unfold L; legal
-  obtain ⟨F,e⟩ := this.internal
-  have e' i j : p i j ↔ j ∈ F i := by
-    rw [← congrFun e i]
-    exact (mem_ppred (by legal) j).symm
-  simp only [e']
-  revert x
-  standardize
-  classical
-  intro x
-  exact ⟨fun i => if h : ∃ j, F i j then h.choose else x, fun i j g => by
-    dsimp; rw [dite_eq_left (show ∃ j, F i j from ⟨j,g⟩)]
-    exact Exists.choose_spec _⟩
-
-/-- The target type is not too big: internally it injects into a fixed Letter space. -/
-def LetterSized (J : Obj) := ★(Nonempty (J ↪ Letter))
-
-theorem letterSized_of_finite {J : Obj} (h : HFinite J) : LetterSized J := by
-  unfold LetterSized
-  standardize with h
-  let := Fintype.ofFinite J
-  let e := Fintype.equivFin J
-  refine ⟨fun j => ⟨0,(e j).val⟩, fun j k g => e.injective (Fin.ext ?_)⟩
-  exact eq_of_heq (Sigma.mk.inj g).2
-
-/-- Selection principle using strong saturation and queue coverage together. -/
-theorem squeeze {I : Obj.{u}} (hf : HFinite I) (hc : hcard I ≤ tinyHorizon)
-    {J : Obj.{v}} (hj : LetterSized J) (p : I → J → Prop)
-    (hp : Legal p) (h : ∀ i, ∃ j, p i j) :
-    ∃ f : I ⟶ᵢ J, ∀ i, p i (f i) := by
-  classical
-  cases isEmpty_or_nonempty I
-  · rename_i he
-    have hn : ¬Nonempty I := not_nonempty_iff.mpr he
-    obtain ⟨f⟩ : Nonempty (I ⟶ᵢ J) := by standardize with hn; exact ⟨fun i => (hn ⟨i⟩).elim⟩
-    exact ⟨f,isEmptyElim⟩
-  obtain ⟨x,-⟩ := h Classical.ofNonempty
-  obtain ⟨r,surj⟩ : ∃ r : fixed Letter ⟶ᵢ J, ∀ y, ∃ x, r x = y := by
-    unfold LetterSized at hj
-    revert x
-    standardize with hj
-    exact fun x => let ⟨e⟩ := hj; letI : Nonempty J := ⟨x⟩
-                   ⟨_,(Function.leftInverse_invFun e.injective).surjective⟩
-  have := testable_of_tiny hf hc
-  obtain ⟨book,cov⟩ := shelf_cover
-  obtain ⟨base⟩ : Nonempty ShelfGrid := by
-    have g := horizonN_gt 0
-    standardize with g
-    exact ⟨⟨0,g⟩,⟨0,g⟩⟩
-  have tryOne k : ∃ f : I ⟶ᵢ J, ∀ i j, p i (r (book k j)) → p i (f i) := by
-    obtain ⟨f,g⟩ := partial_choose base (fun i j => p i (r (book k j))) (by legal)
-    obtain ⟨b,e⟩ := (show Legal (fun i => r (book k (f i))) by legal).internal
-    exact ⟨b,fun i j h => (congrFun e i) ▸ g i j h⟩
-  choose get G using tryOne
-  have more (a : Finset (ℕ → ℕ)) :
-      ∃ f : I ⟶ᵢ J, ∀ i k, k ∈ a → p i (get k i) → p i (f i) := by
-    induction a using Finset.induction_on with
-    | empty => exact ⟨get id, by simp⟩
-    | insert k _ _ ih =>
-      obtain ⟨f,g⟩ := ih
-      obtain ⟨b,e⟩ := (show Legal (fun i => if p i (get k i) then get k i else f i) by legal).internal
-      refine ⟨b,fun i z m a => ?_⟩
-      rw [← congrFun e i]
-      split
-      · assumption
-      · rcases Finset.mem_insert.mp m with rfl|q
-        · contradiction
-        exact g _ _ q a
-  by_contra! fail
-  let P k := ppred fun i => ¬ p i (get k i)
-  have e k i : i ∈ P k ↔ ¬ p i (get k i) := mem_ppred (by legal) i
-  obtain ⟨i,g⟩ := strong_sat hf hc P (fun a => by
-    obtain ⟨f,w⟩ := more a
-    obtain ⟨i,no⟩ := fail f
-    exact ⟨i, fun k m => (e k i).mpr (no ∘ w i k m)⟩)
-  obtain ⟨j,hj⟩ := h i
-  obtain ⟨x,rfl⟩ := surj j
-  obtain ⟨k,y,rfl⟩ := cov x
-  exact (e k i).mp (g k) (G k i y hj)
+universe u
 
 /-- Each standard datum in one short book (for briefs). -/
 theorem standard_book {α : Type u} [Nonempty α] (e : α ↪ Letter) :

@@ -60,17 +60,8 @@ lemma cutRows_mulVec_le (x : κ → R) (h : k ≤ n) (i : Fin k) :
 
 lemma cutRows_mulVec_zero_iff (x : κ → R) :
     (cutRows k M).mulVec x = 0 ↔ ∀ i : Fin n, i.val < k → M.mulVec x i = 0 := by
-  constructor
-  · intro h i hi
-    have := congrFun h ⟨i,hi⟩
-    rw [cutRows_mulVec, dite_eq_left (show _ from i.isLt)] at this
-    exact this
-  · intro h
-    ext i
-    rw [cutRows_mulVec]
-    split
-    · exact h _ i.isLt
-    · rfl
+  simp only [funext_iff, cutRows_mulVec, Pi.zero_apply, dite_eq_right_iff]
+  exact ⟨fun h i hi => h ⟨i, hi⟩ i.isLt, fun h i hi => h ⟨i, hi⟩ i.isLt⟩
 
 variable (k)
 
@@ -93,15 +84,6 @@ lemma stackRows_apply [Zero R] (i : (a : ι) × Fin (k a)) (j : κ) :
     stackRows k M i j = cutRows (k i.1) (M i.1) i.2 j := rfl
 
 variable [NonUnitalNonAssocSemiring R] [Fintype κ]
-
-lemma stackRows_mulVec (x : κ → R) (i : (a : ι) × Fin (k a)) :
-    (stackRows k M).mulVec x i = (cutRows (k i.1) (M i.1)).mulVec x i.2 := rfl
-
-lemma stackRows_mulVec_zero_iff (x : κ → R) :
-    (stackRows k M).mulVec x = 0 ↔
-      ∀ i, (cutRows (k i) (M i)).mulVec x = 0 :=
-  ⟨fun h i => funext fun j => congrFun h ⟨i,j⟩,
-   fun h => funext fun i => congrFun (h i.1) i.2⟩
 
 lemma stackRows_mul (N : Matrix κ τ R) :
     stackRows k M * N = stackRows k (fun i => M i * N) := by

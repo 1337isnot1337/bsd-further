@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Factory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Workshop.Arr
@@ -17,12 +18,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.First.Workshop
 open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent OAI.NumberTheory.RankCircuits NumberField Filter
 open scoped Classical
 
-variable [IntegralAPI] [RecognitionAPI.{1}] [Enhanced]
+variable [RecognitionAPI.{1}] [Enhanced]
 variable {F K L : NF} {M : WeightPlan} {d e f : Dim M}
 variable (S : Sys M.scale (weight F)) [S.FullEA]
 variable {N N' N'' : Modulus}
 
-omit [IntegralAPI] [RecognitionAPI.{1}] [Enhanced] in
+omit [RecognitionAPI.{1}] [Enhanced] in
 section
 
 lemma wr (p : Nat.Primes) (w : ℝ) : (radix p w).width = max w 0 :=
@@ -145,8 +146,6 @@ lemma rad (d p s w u) :
     E.T.rad d p s w u =
       arr S (Op.scalar K d (radix p s).val) (standard w) (standard u) := by
   rw [First.rad, E.mat, IMat.radixMat, op_scalar]
-
-lemma slot (d w B g) : E.T.slot d w B g = E.t.cut (E.req d B g) (standard w) := rfl
 
 lemma beta (d w B g v) {t} (ht : 0 ≤ t) :
     (E.T.beta d w B g v t).val = (E.t.model v).beta (E.color v g) d (standard w) B t :=

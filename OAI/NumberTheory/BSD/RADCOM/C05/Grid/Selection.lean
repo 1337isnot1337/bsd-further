@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Pass
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Extract
@@ -94,7 +95,7 @@ theorem ground :
     Grid.Passes U (fun i => (W i).grid ∅) (k.coord (p.axes n)) true g := by
   simpa only [Finset.union_empty] using a.passes (Finset.empty_subset _)
 
-theorem pre [T.Laws] [HMat.RegionTheory] [Grid.VolumeTheory]
+theorem pre [T.Laws] [Grid.VolumeTheory]
     (hn : 2 ≤ n) (v : S.Balanced (k.coord (p.axes 2)))
     {t : ℕ → ℕ} (h : Tendsto t V U) :
     Success k p Y n S ε B V (W ∘ t) g where
@@ -147,7 +148,7 @@ theorem padded (hp : p.Valid k pool) (y : Y.Tail k true p.pad) :
 
 end Success
 
-variable [T.Laws] [HMat.RegionTheory] [Grid.VolumeTheory] [C.Rectangle] [C.ProductLength]
+variable [T.Laws] [Grid.VolumeTheory] [C.Rectangle] [C.ProductLength]
 
 /-- Countwise successful trials yield grid output on a single extension. -/
 theorem extract (hp : p.Valid k pool) (y : Y.Tail k true p.pad)

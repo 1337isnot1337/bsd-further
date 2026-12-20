@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble.Representation
-public import OAI.NumberTheory.HeckeWeil.Flats.Sort
+public import OAI.NumberTheory.HeckeWeil.Flats.Sort.Batch
 
 /-!
 # Small-height calls and signs by deterministic circuits

@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Algebra
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Borel
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Borel
 public import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.Topology.MetricSpace.HausdorffAlexandroff
-import Mathlib.Topology.Instances.CantorSet
+import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Topology
 
 /-!
 # Measurable blockwise frame selection
@@ -17,42 +17,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Frames
 
 open C12 QMat MeasureTheory Topology
 open scoped Quaternion ENNReal
-
-/-- Choose preimages measurably for a continuous map from a
-compact metric space. -/
-theorem compact_inverse {A B : Type*} [MetricSpace A] [CompactSpace A] [Nonempty A]
-    [MeasurableSpace A] [BorelSpace A] [TopologicalSpace B] [T2Space B]
-    [MeasurableSpace B] [BorelSpace B]
-    {f : A → B} (hf : Continuous f) :
-    ∃ g : B → A, Measurable g ∧ ∀ x, f (g (f x)) = f x := by
-  classical
-  have := isCompact_iff_compactSpace.mp isCompact_cantorSet
-  obtain ⟨u,hu,hu'⟩ := exists_nat_bool_continuous_surjective_of_compact A
-  let v := u ∘ cantorSetHomeomorphNatToBool
-  have hv : Continuous v := hu.comp cantorSetHomeomorphNatToBool.continuous
-  let p : cantorSet → Set.range f := Set.rangeFactorization f ∘ v
-  have hp : Continuous p := (hf.subtype_mk _).comp hv
-  have hp' : Function.Surjective p :=
-    Set.rangeFactorization_surjective.comp (hu'.comp cantorSetHomeomorphNatToBool.surjective)
-  choose k hk hk' using fun y =>
-    (isClosed_singleton (x := y) |>.preimage hp).isCompact.exists_isMinOn
-      (hp' y) continuous_subtype_val.continuousOn
-  have mk : Measurable k := by
-    suffices m : Measurable fun y => (k y).val from m.subtype_mk
-    refine measurable_of_Iic fun t => ?_
-    have e : (fun y => (k y).val) ⁻¹' Set.Iic t = p '' (Subtype.val ⁻¹' Set.Iic t) := by
-      ext y
-      constructor
-      · exact fun h => ⟨k y,h,hk y⟩
-      · rintro ⟨x,hx,rfl⟩
-        show (k (p x)).val ≤ t
-        exact le_trans (b := x.val) (hk' (p x) (show p x = p x from rfl)) hx
-    rw [e]
-    exact (hp.isClosedMap _ (isClosed_Iic.preimage continuous_subtype_val)).measurableSet
-  refine ⟨_, (hv.measurable.comp mk).dite (measurable_const (a := Classical.ofNonempty))
-    (isCompact_range hf).measurableSet, fun x => ?_⟩
-  rw [dite_eq_left (Set.mem_range_self _)]
-  exact congrArg Subtype.val (show p (k _) = Set.rangeFactorization f x from hk _)
 
 structure Selector (a : ℕ) (I : Type) [Finite I] where
   S : FrameSet a I
@@ -76,7 +40,7 @@ theorem of_frameSet (S : FrameSet a I) :
   classical
   let f (x : S.Val) := x.val.sq
   have hf : Continuous f := continuous_sq.comp continuous_subtype_val
-  obtain ⟨g,mg,hg⟩ := compact_inverse hf
+  obtain ⟨g,mg,hg⟩ := ST.Coset.compact_inverse hf
   let good := (Set.range f).piecewise (fun _ => true) (fun _ => false)
   have mgood : Measurable good :=
     measurable_const.piecewise (isCompact_range hf).measurableSet measurable_const
@@ -88,7 +52,7 @@ theorem of_frameSet (S : FrameSet a I) :
     rintro ⟨x,U⟩ ⟨y,V⟩ h
     obtain ⟨rfl,e⟩ := Prod.mk.inj h
     exact Prod.ext rfl (link_injective _ _ e)
-  obtain ⟨l,ml,hl⟩ := compact_inverse hk
+  obtain ⟨l,ml,hl⟩ := ST.Coset.compact_inverse hk
   let point (H : HMat (I ⊕ I)) := ((g (H.select Sum.inl),g (H.select Sum.inr)),span H)
   have mp : Measurable point :=
     ((mg.comp (HMat.continuous_select _).measurable).prodMk

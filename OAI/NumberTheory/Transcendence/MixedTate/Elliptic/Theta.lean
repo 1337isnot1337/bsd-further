@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Upper
 public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Summable
-import OAI.NumberTheory.Transcendence.Geo.Analytic.Montel
+import OAI.NumberTheory.Transcendence.Geo.Analytic.SCV
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
 
@@ -18,10 +19,8 @@ finite number of recurrence steps determines any expansion through finite
 order. For instance we do not need to produce power series in two variables
 explicitly.
 
-One of these derivatives evaluated on the diagonal is a Lambert series.
-
 Our odd theta function is normalized to derivative one at zero. Its
-log derivative `L` is the primitive of −℘−G₂; our proof also yields
+log derivative `L` is the primitive of −℘−η. Our proof also yields
 q-series formulas for ℘ and ℘', and proves joint holomorphy.
 -/
 
@@ -71,31 +70,8 @@ def P (q a : ℂ) : ℂ := ∏' n : ℕ, (1 - a * q^n)
 
 variable {q a : ℂ}
 
-lemma P_joint (hq : ‖q‖ < 1) (a) : Joint P q a := by
-  obtain ⟨r,hr,hr'⟩ := exists_between hq
-  obtain ⟨C,hC⟩ := exists_gt ‖a‖
-  let K := {p : ℂ × ℂ | ‖p.1‖ < r} ∩ {p | ‖p.2‖ < C}
-  have ho : IsOpen K :=
-    (isOpen_lt continuous_fst.norm continuous_const).inter
-      (isOpen_lt continuous_snd.norm continuous_const)
-  have h : HasProdLocallyUniformlyOn (fun n : ℕ => fun p : ℂ × ℂ => 1 + -(p.2 * p.1^n))
-      (fun p => P p.1 p.2) K := by
-    refine ((summable_geometric_of_lt_one ((norm_nonneg q).trans hr.le)
-      hr').mul_left C).hasProdLocallyUniformlyOn_nat_one_add ho
-        (.of_forall fun n p hp => ?_) (by fun_prop)
-    rcases hp with ⟨hp,hp'⟩
-    change ‖p.1‖ < r at hp
-    change ‖p.2‖ < C at hp'
-    rw [norm_neg, norm_mul, norm_pow]
-    have := (norm_nonneg a).trans hC.le
-    gcongr
-  exact Analytic.analyticOnNhd_of_limit h (.of_forall (fun s => by
-    dsimp
-    induction s using Finset.induction_on with
-    | empty => simp
-    | @insert i s hi ih =>
-      simp_rw [Finset.prod_insert hi]
-      exact DifferentiableOn.mul (by fun_prop) ih)) ho _ ⟨hr,hC⟩
+lemma P_joint (hq : ‖q‖ < 1) (a) : Joint P q a :=
+  Analytic.analyticAt_pochhammer hq
 
 lemma P_prod (hq : ‖q‖ < 1) (a) : HasProd (fun n : ℕ => 1 - a*q^n) (P q a) :=
   (multipliable_one_add_of_summable
@@ -132,12 +108,6 @@ lemma H_joint (hq : ‖q‖ < 1) (ha : P q a ≠ 0) : Joint H q a :=
 
 lemma R_joint (hq : ‖q‖ < 1) (ha : P q a ≠ 0) : Joint R q a :=
   analyticAt_snd.mul (H_joint hq ha).deriv.ana
-
-lemma S_joint (hq : ‖q‖ < 1) (ha : P q a ≠ 0) : Joint S q a :=
-  analyticAt_snd.mul (R_joint hq ha).deriv.ana
-
-@[simp] lemma R_zero (q) : R q 0 = 0 := zero_mul _
-@[simp] lemma S_zero (q) : S q 0 = 0 := zero_mul _
 
 lemma ne_next (hq : ‖q‖ < 1) (ha : P q a ≠ 0) :
     1-a ≠ 0 ∧ P q (a*q) ≠ 0 := by
@@ -181,44 +151,6 @@ lemma r_double (ha : 1-a ≠ 0) (hb : 1+a ≠ 0) : r a + r (-a) = 4 * r (a^2) :=
   rw [sub_neg_eq_add, show 1-a^2 = (1-a)*(1+a) by ring]
   field_simp
   ring
-
-lemma R_zero_q (ha : 1-a ≠ 0) : R 0 a = r a := by
-  rw [R_rec (by simp) (by rwa [zero_P]), mul_zero, R_zero, add_zero]
-
-lemma S_zero_q (ha : 1-a ≠ 0) : S 0 a = s a := by
-  rw [S_rec (by simp) (by rwa [zero_P]), mul_zero, S_zero, add_zero]
-
-open EisensteinSeries
-open scoped ArithmeticFunction.sigma
-
-lemma r_tsum (ha : ‖a‖ < 1) : ∑' c : ℕ+, ((c:ℕ):ℂ) * a^(c:ℕ) = r a := by
-  rw [r, ← tsum_coe_mul_geometric_of_norm_lt_one ha,
-    tsum_pnat_eq_tsum_succ (f := fun c => ((c:ℕ):ℂ) * a^c),
-    (hasSum_coe_mul_geometric_of_norm_lt_one ha).summable.tsum_eq_zero_add]
-  simp
-
-/-- The diagonal value. -/
-lemma R_diag (hq : ‖q‖ < 1) :
-    R q q = ∑' n : ℕ+, ((σ 1 (n:ℕ):ℕ):ℂ) * q^(n:ℕ) := by
-  let g (n : ℕ) := ∑' c : ℕ+, ((c:ℕ):ℂ)^1 * q^(n*(c:ℕ))
-  let f (n : ℕ) := R q (q^(n+1))
-  have hs : Summable (fun n => g (n+1)) :=
-    summable_pnat_iff_summable_succ.mp (summable_prod_mul_pow 1 hq).prod
-  have hg n : g (n+1) = f n - f (n+1) := by
-    have hn : ‖q^(n+1)‖ < 1 := by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hq (by omega)
-    simp only [g, pow_one, pow_mul, f]
-    rw [r_tsum hn, R_rec hq (unit_ne hq hn), ← pow_succ, add_sub_cancel_right]
-  have hf : Tendsto f atTop (𝓝 0) := by
-    rw [← R_zero q]
-    exact (R_joint hq (by simp)).slice.continuousAt.tendsto.comp
-      ((tendsto_pow_atTop_nhds_zero_of_norm_lt_one hq).comp (tendsto_add_atTop_nat 1))
-  rw [← tsum_prod_pow_eq_tsum_sigma 1 hq]
-  change R q q = ∑' n : ℕ+, g n
-  rw [tsum_pnat_eq_tsum_succ]
-  refine tendsto_nhds_unique ?_ hs.hasSum.tendsto_sum_nat
-  simp_rw [hg, Finset.sum_range_sub']
-  rw [show R q q = f 0 - 0 by simp [f]]
-  exact tendsto_const_nhds.sub hf
 
 end Poch
 
@@ -419,7 +351,7 @@ lemma deriv_L_reg (h : z ∉ lat τ) :
 
 open PeriodPair
 
-/-- The defect of L as primitive of −℘. We identify it with G₂ below. -/
+/-- The defect of L as primitive of −℘. -/
 def eta (t : ℂ) := - deriv (L0 t) 0
 
 lemma deriv_L_defect (hz : z ∉ lat τ) :
@@ -538,16 +470,6 @@ lemma eta_diag (τ : ℍ) : eta τ = ω^2 * (-1/12 + 2 * R (ex τ) (ex τ)) := b
   norm_num [f, r] at v
   linear_combination -v/3
 
-open EisensteinSeries
-
-lemma eta_E2 (τ : ℍ) : eta τ = -(ω^2) * E2 τ / 12 := by
-  rw [eta_diag, R_diag (ex_lt τ), E2_eq_tsum_cexp, ex, tatePeriod]
-  ring
-
-lemma eta_G2 (τ : ℍ) : eta τ = G2 τ := by
-  rw [eta_diag, R_diag (ex_lt τ), G2_eq_tsum_cexp, riemannZeta_two, tate_sq, ex, tatePeriod]
-  ring
-
 lemma ana_eta (τ : ℍ) : AnalyticAt ℂ eta (τ:ℂ) :=
   ((L0_joint τ).deriv.transp.slice).neg
 
@@ -566,18 +488,6 @@ lemma nearby_off (h : z ∉ lat τ) :
   obtain ⟨t,rfl⟩ := ht
   exact ⟨t, rfl, (theta_zero_iff _ _).not.mp he⟩
 
-lemma nearby_lat (τ : ℍ) :
-    ∀ᶠ p : ℂ × ℂ in 𝓝 ((τ:ℂ), 0), ∃ t : ℍ, p.1 = t ∧ (p.2 ∈ lat t → p.2 = 0) := by
-  filter_upwards [continuousAt_fst.eventually (nearby_tau τ),
-    (joint_thetaUnit τ).ana.continuousAt.eventually_ne (show _ ≠ 0 by simp [thetaUnit_zero])]
-    with ⟨t,x⟩ ht he
-  change ∃ t' : ℍ, t = t' at ht
-  obtain ⟨t,rfl⟩ := ht
-  refine ⟨t, rfl, fun h => ?_⟩
-  have := (theta_zero_iff _ _).mpr h
-  rw [theta_factor] at this
-  exact (mul_eq_zero.mp this).resolve_right he
-
 lemma X_joint (h : z ∉ lat τ) :
     Joint (fun t => ℘[stdPair (ofComplex t)]) τ z := by
   refine ((L_joint h).deriv.ana.neg.sub ((ana_eta τ).comp
@@ -591,32 +501,5 @@ lemma X_joint (h : z ∉ lat τ) :
 lemma Y_joint (h : z ∉ lat τ) :
     Joint (fun t => ℘'[stdPair (ofComplex t)]) τ z := by
   simpa using (X_joint h).deriv
-
-lemma X0_joint (τ : ℍ) :
-    Joint (fun t => (stdPair (ofComplex t)).weierstrassPExcept 0) τ 0 := by
-  refine ((L0_joint τ).deriv.ana.neg.sub ((ana_eta τ).comp
-    (f := Prod.fst) (x := ((τ:ℂ),(0:ℂ))) analyticAt_fst)).congr ?_
-  filter_upwards [nearby_lat τ] with ⟨t,x⟩ ht
-  obtain ⟨s,e,hx⟩ := ht
-  change t = s at e
-  subst t
-  by_cases h : x ∈ lat s
-  · obtain rfl : x = 0 := hx h
-    simp [eta]
-  · have e := deriv_L_defect h
-    rw [deriv_L_reg h, expand_X] at e
-    simp
-    linear_combination e
-
-lemma Y0_joint (τ : ℍ) :
-    Joint (fun t => (stdPair (ofComplex t)).derivWeierstrassPExcept 0) τ 0 := by
-  refine (X0_joint τ).deriv.ana.congr ?_
-  filter_upwards [nearby_lat τ] with ⟨t,x⟩ ht
-  obtain ⟨s,e,hx⟩ := ht
-  change t = s at e
-  subst t
-  simp
-  exact ((stdPair s).eqOn_deriv_weierstrassPExcept_derivWeierstrassPExcept 0)
-    (fun h => h.2 (hx h.1))
 
 end OAI.NumberTheory.Transcendence.MixedTate.Elliptic

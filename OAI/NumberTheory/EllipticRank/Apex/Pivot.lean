@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.Order.Ring.IsNonarchimedean
@@ -40,8 +41,7 @@ variable (v p) [Fintype ι]
 
 private lemma exact_depth {x : ι → K} (hx : x ≠ 0) :
     ∃ t k, Bound v p x t ∧ v (x k) = exp (p k - t) := by
-  obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := by
-    by_contra! h; exact hx (funext h)
+  obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := Function.ne_iff.mp hx
   obtain ⟨k, hk, h⟩ := exists_min_image (univ.filter fun j => x j ≠ 0)
     (fun j => p j - log (v (x j))) ⟨i, by simpa⟩
   refine ⟨p k - log (v (x k)), k, ?_, by rw [sub_sub_cancel, exp_log (v.pos (mem_filter.mp hk).2)]⟩
@@ -152,53 +152,42 @@ lemma Step.unit (h : Step p s q C) : IsUnit C.det :=
   isUnit_iff_ne_zero.mpr (fun e => by simpa [e] using h.det)
 
 include hv in
-/-- Reverse bound on coordinates: triangle orthogonality by peeling
-off the first nonzero one. -/
+/-- Remove the coefficients preceding the first violation all at once.
+The remaining vector would beat the optimum at that position. -/
 lemma Step.reverse (h : Step p s q C) (z : ι → K) (t : ℝ)
     (hz : Bound v p (C *ᵥ z) t) : Bound v q z t := by
-  suffices ∀ (u : Finset ι) (z : ι → K), Bound v p (C *ᵥ z) t →
-      (∀ j ∉ u, z j = 0) → Bound v q z t from this univ z hz (by simp)
-  intro u
-  induction u using strongInductionOn with
-  | _ u ih =>
-    intro z hz zu
-    rcases u.eq_empty_or_nonempty with rfl | hu
-    · intro j; rw [zu j (by simp), map_zero]; exact (exp_pos _).le
-    obtain ⟨i, hi, hf⟩ := exists_min_image u s.wt hu
-    have bi : v (z i) ≤ exp (q i - t) := by
-      by_cases hi' : z i = 0
-      · rw [hi', map_zero]; exact (exp_pos _).le
-      have first (j) (le : s.wt j ≤ s.wt i) :
-          ((s.A * C) *ᵥ z) j = (s.A * C) j i * z i := by
-        apply sum_eq_single_of_mem _ (mem_univ i)
-        intro k _ ne
-        change (s.A * C) j k * z k = 0
-        by_cases ku : k ∈ u
-        · rw [h.tri _ _ (le.trans_lt ((hf k ku).lt_of_ne (s.inj.ne ne.symm))), zero_mul]
-        · rw [zu k ku, mul_zero]
-      rw [← log_le_iff_le_exp (v.pos hi'), le_sub_iff_add_le]
-      apply h.opt _ _ ((z i)⁻¹ • (C *ᵥ z))
-      · rw [Leads, mulVec_smul, mulVec_mulVec]
-        exact ⟨by simp [first i le_rfl, h.diag, hi'],
-          fun j hj => by simp [first j hj.le, h.tri j i hj]⟩
-      · apply hz.smul
-        rw [map_inv₀, sub_add_eq_sub_sub, sub_right_comm, sub_self, zero_sub,
-          exp_neg, exp_log (v.pos hi')]
-    intro j
-    by_cases e : j = i
-    · exact e.symm ▸ bi
-    have b := ih _ (erase_ssubset hi) (z + Pi.single i (-z i))
-      (by
-        rw [mulVec_add, mulVec_single]
-        apply hz.add hv
-        simpa using (h.bound i).smul (show v (-z i) ≤ exp (q i - t) from by
-          rwa [AbsoluteValue.map_neg]))
-      (fun k nk => by
-        by_cases ek : k = i
-        · simp [ek]
-        simp [Pi.single_eq_of_ne ek, zu k (fun hk => nk (mem_erase.mpr ⟨ek, hk⟩))])
-      j
-    simpa [Pi.single_eq_of_ne e] using b
+  by_contra bad
+  unfold Bound at bad
+  push Not at bad
+  obtain ⟨j,hj⟩ := bad
+  obtain ⟨i,hi,first⟩ := exists_min_image (univ.filter fun i => exp (q i - t) < v (z i))
+    s.wt ⟨j,mem_filter.mpr ⟨mem_univ _,hj⟩⟩
+  have nz := v.pos_iff.mp ((exp_pos _).trans (mem_filter.mp hi).2)
+  let y (k) := if s.wt k < s.wt i then -z k else 0
+  have b : Bound v p (C *ᵥ y) t := by
+    have : Nonempty ι := ⟨i⟩
+    intro r
+    refine (hv.apply_sum_le_sup univ_nonempty).trans <| sup'_le _ _ fun k _ => ?_
+    by_cases a : s.wt k < s.wt i
+    · have e : v (z k) ≤ exp (q k - t) := le_of_not_gt fun g => a.not_ge (first k (mem_filter.mpr ⟨mem_univ _,g⟩))
+      simpa [y,a,Matrix.col,mul_comm] using (h.bound k).smul (t := t) (a := -z k) (by rwa [v.map_neg]) r
+    · simp [y,a,(exp_pos _).le]
+  have row (r) (hr : s.wt r ≤ s.wt i) :
+      ((s.A * C) *ᵥ (z+y)) r = (s.A * C) r i * z i := by
+    rw [mulVec, dotProduct, sum_eq_single_of_mem i (mem_univ i)]
+    · simp [y]
+    intro k _ ne
+    rcases lt_or_gt_of_ne (s.inj.ne ne) with a|a
+    · simp [y,a]
+    · rw [h.tri _ _ (hr.trans_lt a), zero_mul]
+  apply (mem_filter.mp hi).2.not_ge
+  rw [← log_le_iff_le_exp (v.pos nz), le_sub_iff_add_le]
+  apply h.opt _ _ ((z i)⁻¹ • (C *ᵥ (z+y)))
+  · rw [Leads, mulVec_smul, mulVec_mulVec]
+    exact ⟨by simp [row i le_rfl, h.diag, nz], fun j hj => by simp [row j hj.le, h.tri j i hj]⟩
+  · rw [mulVec_add]
+    apply (hz.add hv b).smul
+    rw [map_inv₀, sub_add_eq_sub_sub, sub_right_comm, sub_self, zero_sub, exp_neg, exp_log (v.pos nz)]
 
 include hv in
 private lemma det_bound {M : Matrix ι ι K} (p q : ι → ℝ)
@@ -280,7 +269,7 @@ private lemma strict_energy (ne : p ≠ q)
     (sum_le_sum fun i _ => est t i).trans (next t)
   calc
     energy m < ∑ j, ∑ i, max (p i) (m j) := by
-      obtain ⟨i, hi⟩ : ∃ i, p i ≠ q i := by_contra fun h => ne (funext (not_exists_not.mp h))
+      obtain ⟨i, hi⟩ := Function.ne_iff.mp ne
       refine sum_lt_sum (fun j _ => weak _) ⟨i, mem_univ _, ?_⟩
       apply lt_of_lt_of_le _ (next _)
       refine sum_lt_sum (fun j _ => est _ _) ⟨i, mem_univ _, ?_⟩

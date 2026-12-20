@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Defs
@@ -44,28 +45,10 @@ theorem join_mono [Finite I] {V W : I → View S X} (h : ∀ i, V i ≤ W i) :
     join V ≤ join W :=
   join_le fun i => (h i).trans (le_join _ i)
 
-theorem join_eq_sup {J : Type*} [Fintype J] (V : J → View S X) :
-    join V = Finset.univ.sup V := by
-  ext; simp
-
 @[simp]
 theorem join_const [Finite I] [Nonempty I] (V : View S X) :
     join (fun _ : I => V) = V := by
   ext; simp
-
-theorem join_surjective {J : Sort*} [Finite I] [Finite J] (V : I → View S X)
-    (r : J → I) (hr : Function.Surjective r) :
-    join (fun j => V (r j)) = join V := by
-  ext
-  simp only [rel_join, hr.forall]
-
-theorem join_join_comm {J : Sort*} [Finite I] [Finite J] (V : I → J → View S X) :
-    (join fun i => join (V i)) = join fun j => join fun i => V i j :=
-  ext fun _ _ _ => forall_comm
-
-theorem join_sup [Finite I] (V W : I → View S X) :
-    (join fun i => V i ⊔ W i) = join V ⊔ join W :=
-  ext fun _ _ _ => forall_and
 
 /-! ## Signals held -/
 
@@ -114,10 +97,6 @@ theorem Has.comp (h : V.Has s f) (a : A → B) : V.Has s (fun x => a (f x)) :=
 theorem Has.pair (hf : V.Has s f) (hg : V.Has s g) : V.Has s (fun x => (f x, g x)) :=
   fun _ _ h => Prod.ext (hf h) (hg h)
 
-theorem has_pi {I : Type*} {D : I → Type*} {f : X → ∀ i, D i}
-    (h : ∀ i, V.Has s (fun x => f x i)) : V.Has s f :=
-  fun _ _ k => funext fun i => h i k
-
 theorem Has.comap (h : V.Has s f) (r : Y → X) : (V.comap r).Has s (fun y => f (r y)) :=
   fun _ _ k => h k
 
@@ -143,14 +122,6 @@ theorem copies_empty (f : X → A) : copies (∅ : Finset S) f = ⊥ := by
 theorem copies_singleton (s : S) (f : X → A) : copies {s} f = copy s f := by
   ext; simp
 
-theorem copies_union [DecidableEq S] (t u : Finset S) (f : X → A) :
-    copies (t ∪ u) f = copies t f ⊔ copies u f := by
-  simp [copies_eq_sup, Finset.sup_union]
-
-theorem copy_injective (s : S) (f : X → A) (hf : Function.Injective f) :
-    copy s f = atom s X := by
-  ext; simp [hf.eq_iff]
-
 @[simp]
 theorem copy_const (s : S) (a : A) : copy s (fun _ : X => a) = ⊥ := by
   ext; simp
@@ -164,32 +135,8 @@ theorem comap_mono (h : V ≤ W) (r : Y → X) : V.comap r ≤ W.comap r :=
 @[simp]
 theorem comap_id (V : View S X) : V.comap id = V := rfl
 
-theorem comap_comap (V : View S X) (r : Y → X) (q : Z → Y) :
-    (V.comap r).comap q = V.comap (r ∘ q) := rfl
-
 @[simp]
 theorem comap_bot (r : Y → X) : (⊥ : View S X).comap r = ⊥ := rfl
-
-theorem comap_sup (V W : View S X) (r : Y → X) :
-    (V ⊔ W).comap r = V.comap r ⊔ W.comap r := rfl
-
-theorem comap_join [Finite I] (V : I → View S X) (r : Y → X) :
-    (join V).comap r = join fun i => (V i).comap r := rfl
-
-theorem comap_finset_sup {J : Type*} (t : Finset J) (V : J → View S X) (r : Y → X) :
-    (t.sup V).comap r = t.sup fun j => (V j).comap r := by
-  ext; simp
-
-theorem comap_copy (s : S) (f : X → A) (r : Y → X) :
-    (copy s f).comap r = copy s (f ∘ r) := rfl
-
-theorem comap_copies (t : Finset S) (f : X → A) (r : Y → X) :
-    (copies t f).comap r = copies t (f ∘ r) := rfl
-
-theorem comap_atom (s : S) (r : Y → X) : (atom s X).comap r = copy s r := rfl
-
-theorem comap_map (V : View S X) (p : S → S') (r : Y → X) :
-    (V.map p).comap r = (V.comap r).map p := rfl
 
 @[gcongr]
 theorem map_mono (h : V ≤ W) (p : S → S') : V.map p ≤ W.map p :=
@@ -248,9 +195,6 @@ theorem map_prod (V : View S X) (W : View S Y) (p : S → S') :
     (V.prod W).map p = (V.map p).prod (W.map p) :=
   map_sup _ _ _
 
-theorem comap_prod (V : View S X) (W : View S Y) (r : Z → X × Y) :
-    (V.prod W).comap r = V.comap (Prod.fst ∘ r) ⊔ W.comap (Prod.snd ∘ r) := rfl
-
 section
 variable {J : Type} [Finite J] {D : J → Type}
 
@@ -263,9 +207,6 @@ theorem map_pi (V : ∀ j, View S (D j)) (p : S → S') :
     (pi V).map p = pi fun j => (V j).map p :=
   map_join _ _
 
-theorem comap_pi (V : ∀ j, View S (D j)) (r : X → ∀ j, D j) :
-    (pi V).comap r = join fun j => (V j).comap (fun x => r x j) := rfl
-
 end
 
 @[gcongr]
@@ -276,88 +217,6 @@ theorem map_pow (V : View S X) (n : ℕ) (p : S → S') :
     (V.pow n).map p = (V.map p).pow n :=
   map_pi _ _
 
-theorem comap_pow (V : View S X) (n : ℕ) (r : Y → Fin n → X) :
-    (V.pow n).comap r = join fun i => V.comap (fun y => r y i) := rfl
-
-/-! ## Centering -/
-
-section
-variable [Zero S]
-
-theorem le_center (V : View S X) : V ≤ V.center := le_sup_left
-
-theorem atom_le_center (V : View S X) : atom 0 X ≤ V.center := le_sup_right
-
-@[simp]
-theorem has_center_zero (V : View S X) (f : X → A) : V.center.Has 0 f :=
-  (has_atom 0 f).mono V.atom_le_center
-
-theorem Has.center (h : V.Has s f) : V.center.Has s f :=
-  h.mono V.le_center
-
-@[gcongr]
-theorem center_mono (h : V ≤ W) : V.center ≤ W.center :=
-  sup_le_sup_right h _
-
-@[simp]
-theorem center_bot : (⊥ : View S X).center = atom 0 X :=
-  bot_sup_eq _
-
-@[simp]
-theorem center_center (V : View S X) : V.center.center = V.center :=
-  sup_eq_left.mpr V.atom_le_center
-
-theorem center_sup (V W : View S X) :
-    (V ⊔ W).center = V.center ⊔ W.center := by
-  simp only [center]
-  rw [sup_sup_sup_comm V (atom 0 X) W, sup_idem]
-
-theorem center_sup_left (V W : View S X) :
-    (V ⊔ W).center = V.center ⊔ W :=
-  sup_right_comm ..
-
-theorem center_sup_right (V W : View S X) :
-    (V ⊔ W).center = V ⊔ W.center :=
-  sup_assoc ..
-
-theorem comap_center_le (V : View S X) (r : Y → X) :
-    V.center.comap r ≤ (V.comap r).center :=
-  sup_le_sup le_rfl (has_atom 0 r).copy_le
-
-theorem comap_center (V : View S X) (r : Y → X) (hr : Function.Injective r) :
-    V.center.comap r = (V.comap r).center := by
-  rw [center, comap_sup, comap_atom, copy_injective _ _ hr]; rfl
-
-@[simp]
-theorem center_comap_center (V : View S X) (r : Y → X) :
-    (V.center.comap r).center = (V.comap r).center :=
-  le_antisymm (sup_le (comap_center_le _ _) (atom_le_center _))
-    (center_mono (comap_mono V.le_center r))
-
-theorem map_center [Zero S'] (V : View S X) (p : S → S') (hp : p 0 = 0) :
-    V.center.map p = (V.map p).center := by
-  simp [center, map_sup, map_atom, hp]
-
-theorem center_prod (V : View S X) (W : View S Y) :
-    (V.prod W).center = V.center.prod W.center :=
-  ext fun _ _ _ =>
-    ⟨fun ⟨⟨l, r⟩, h⟩ =>
-      ⟨⟨l, fun e => congrArg Prod.fst (h e)⟩, ⟨r, fun e => congrArg Prod.snd (h e)⟩⟩,
-     fun ⟨⟨l, hl⟩, ⟨r, hr⟩⟩ => ⟨⟨l, r⟩, fun e => Prod.ext (hl e) (hr e)⟩⟩
-
-theorem center_pi {J : Type} [Finite J] {D : J → Type}
-    (V : ∀ j, View S (D j)) :
-    (pi V).center = pi fun j => (V j).center :=
-  ext fun _ _ _ =>
-    ⟨fun h j => ⟨h.1 j, fun e => congrFun (h.2 e) j⟩,
-     fun h => ⟨fun j => (h j).1, fun e => funext fun j => (h j).2 e⟩⟩
-
-theorem center_pow (V : View S X) (n : ℕ) :
-    (V.pow n).center = V.center.pow n :=
-  center_pi _
-
-end
-
 /-! ## Separation -/
 
 theorem Separates.mono (h : V.Separates) (he : V ≤ W) : W.Separates :=
@@ -366,10 +225,6 @@ theorem Separates.mono (h : V.Separates) (he : V ≤ W) : W.Separates :=
 @[simp]
 theorem separates_atom (s : S) (X : Type) : (atom s X).Separates :=
   fun _ _ h => h s rfl
-
-@[simp]
-theorem separates_center [Zero S] (V : View S X) : V.center.Separates :=
-  (separates_atom _ _).mono V.atom_le_center
 
 @[simp]
 theorem separates_map_iff (V : View S X) (p : S → S') :
@@ -443,11 +298,6 @@ theorem supp_join {I : Sort*} [Finite I] (V : I → View S X) :
   obtain ⟨i, hn⟩ := not_forall.mp hn
   exact Set.mem_iUnion.mpr ⟨i, x, y, hn⟩
 
-theorem supp_center [Zero S] (V : View S X) :
-    V.center.supp ⊆ V.supp ∪ {0} := by
-  rw [center, supp_sup]
-  exact Set.union_subset_union (Set.Subset.refl _) (supp_atom ..)
-
 theorem supp_comap (V : View S X) (r : Y → X) :
     (V.comap r).supp ⊆ V.supp := by
   rintro s ⟨x, y, hn⟩
@@ -509,26 +359,7 @@ theorem supp_view (L : Layout S X) : L.view.supp = L.supp := rfl
 theorem view_atom (s : S) (X : Type) [Finite X] :
     (atom s X).view = View.atom s X := rfl
 
-theorem view_subsingle (S X : Type) [Subsingleton X] :
-    (subsingle S X).view = ⊥ := rfl
-
 theorem view_prod (L : Layout S X) (M : Layout S Y) :
     (L.prod M).view = L.view.prod M.view := rfl
-
-theorem view_pi {I : Type} [Finite I] {A : I → Type} [∀ i, Finite (A i)]
-    (L : ∀ i, Layout S (A i)) :
-    (pi L).view = View.pi (fun i => (L i).view) := rfl
-
-theorem view_pow (L : Layout S X) (n : ℕ) :
-    (L.pow n).view = L.view.pow n := rfl
-
-theorem view_comap (L : Layout S X) (e : Y ≃ X) :
-    (L.comap e).view = L.view.comap e := rfl
-
-theorem view_map (L : Layout S X) (p : S → S') :
-    (L.map p).view = L.view.map p := rfl
-
-theorem has_view_iff (L : Layout S X) (s : S) {A : Type} (f : X → A) :
-    L.view.Has s f ↔ L.At s f := Iff.rfl
 
 end OAI.NumberTheory.Transcendence.Tensor.Layout

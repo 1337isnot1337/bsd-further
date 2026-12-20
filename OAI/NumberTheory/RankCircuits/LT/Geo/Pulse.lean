@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.OpenPartialHomeomorph.Constructions
@@ -119,8 +120,7 @@ theorem Tide.symm (h : Tide μ ν e j) :
   have pj (y) (hy : y ∈ e.symm.source) : 0 < j (e.symm y) := h.pos _ (e.map_target hy)
   have cj : ContinuousOn (fun y => (j (e.symm y))⁻¹) e.symm.source :=
     (h.cont.comp e.continuousOn_symm e.mapsTo_symm).inv₀ (fun y hy => (pj _ hy).ne')
-  refine ⟨fun y hy => inv_pos.mpr (pj _ hy), cj, ?_⟩
-  intro t ht hsub
+  refine ⟨fun y hy => inv_pos.mpr (pj _ hy), cj, fun {t} ht hsub => ?_⟩
   have ms := tide_image_measurable ht hsub
   have ss : e.symm '' t ⊆ e.source := (image_mono hsub).trans e.symm.image_source_subset
   have eq : e '' (e.symm '' t) = t := by
@@ -186,9 +186,8 @@ theorem Pulse.trans [BorelSpace X] [BorelSpace Y] (h : Pulse μ ν f x r)
 theorem Pulse.smul (h : Pulse μ ν f x r) (c : ℝ≥0∞) :
     Pulse (c • μ) (c • ν) f x r := by
   obtain ⟨e,j,h,hx,rfl,hf⟩ := h
-  refine ⟨e,j,⟨h.pos,h.cont,?_⟩,hx,rfl,hf⟩
-  intro s hs hsub
-  rw [restrict_smul, lintegral_smul_measure, Measure.smul_apply, h.image hs hsub]
+  exact ⟨e,j,⟨h.pos,h.cont,fun hs hsub => by
+    rw [restrict_smul, lintegral_smul_measure, Measure.smul_apply, h.image hs hsub]⟩,hx,rfl,hf⟩
 
 theorem Pulse.continuousAt (h : Pulse μ ν f x r) : ContinuousAt f x := by
   obtain ⟨e,_,_,hx,_,hf⟩ := h
@@ -217,8 +216,7 @@ theorem Tide.of_gen [BorelSpace X] [BorelSpace Y] {C : Set (Set X)}
     intro s hs
     exact (iff' s (by rw [hg]; exact MeasurableSpace.measurableSet_generateFrom hs)).mpr
       (hj' s (.inl hs))
-  refine ⟨hj,hc,?_⟩
-  intro s hs hsub
+  refine ⟨hj,hc,fun {s} hs hsub => ?_⟩
   simpa only [inter_eq_self_of_subset_right hsub] using (iff' s hs).mp (by rw [eq])
 
 section pi
@@ -248,8 +246,8 @@ private theorem Tide.pi {d : ∀ i, OpenPartialHomeomorph (A i) (B i)} {k : ∀ 
     exact ⟨_,fun _ => MeasurableSet.univ,pi_univ _⟩
   let T i := (d i).source ∩ S i
   have m (i) : MeasurableSet (T i) := (d i).open_source.measurableSet.inter (ms i)
-  have p (i) : 0 ≤ᵐ[(α i).restrict (T i)] k i := by
-    exact (ae_restrict_mem (m i)).mono fun x hx => ((h i).pos _ hx.1).le
+  have p (i) : 0 ≤ᵐ[(α i).restrict (T i)] k i :=
+    (ae_restrict_mem (m i)).mono fun x hx => ((h i).pos _ hx.1).le
   have hint (i) : Integrable (k i) ((α i).restrict (T i)) := by
     refine ⟨(((h i).cont.mono inter_subset_left).aemeasurable (m i)).aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_iff_ofReal (p i), ← (h i).image (m i) inter_subset_left]

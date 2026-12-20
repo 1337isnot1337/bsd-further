@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Scene.Ballast
+public import OAI.NumberTheory.RankCircuits.Scene
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 @[expose] public section
 

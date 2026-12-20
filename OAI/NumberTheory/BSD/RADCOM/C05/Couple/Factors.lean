@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Paths
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -152,8 +153,6 @@ theorem sq (act : W.Acts X Y L.shape R.shape μ A B f)
     (g.total.point_on (g.total.ind.apart.point p q) (a.add_add b))
     act.on ((g.left p a).on q.node b) (act.comm p q)
 
-variable [HMat.RegionTheory]
-
 theorem detect :
     ∃ P Q, L.shape.Point P ∧ R.shape.Point Q ∧ ((V).res ∅ (P ∪ Q) (A+B)).Mono := by
   obtain ⟨P,p⟩ := L.shape.face_empty.exists_large a
@@ -210,7 +209,7 @@ theorem d_right (h : R.shape.Step false pencil)
 end Factors
 end Grid
 
-theorem Grid.IsAllGrid.change [Ambient C] [HMat.RegionTheory]
+theorem Grid.IsAllGrid.change [Ambient C]
     (g : W.IsAllGrid s false m) (h : s.Same t) :
     W.IsAllGrid t false (m * s.I.relDelta t.I) where
   toRegular := by rw [← h.all]; exact g.toRegular
@@ -234,7 +233,7 @@ theorem Acts.change [C.Tensor] {f : C.Arr}
 
 namespace Factors
 
-variable [Ambient C] [HMat.RegionTheory]
+variable [Ambient C]
 variable (g : W.Factors X Y L R μ) (a : L.shape.Valid false A)
   (b : R.shape.Valid false B) {f f' : C.Arr}
 include g
@@ -252,14 +251,14 @@ theorem change (l : L.Same L') (r : R.Same R') :
     rw [← l.shape.dom]
     exact g.right (r.shape.point.mpr q) (r.shape.valid.mpr b)
 
-omit g [HMat.RegionTheory] in
+omit g in
 private theorem iso_zero {I J : C.Ob} (i : I.rk = 0) (j : J.rk = 0) :
     (I.zero J).Iso := by
   rw [Ob.rk_eq_zero] at i j
   exact ⟨(Arr.ker_le_full _).trans_eq i |>.antisymm bot_le,
     (Arr.im_le_full _).antisymm (j.le.trans bot_le)⟩
 
-omit g [HMat.RegionTheory] in
+omit g in
 private theorem eq_zero {I J : C.Ob} (i : I.rk = 0) (h : f :ₒ I ⟶ J) (h' : f' :ₒ I ⟶ J) :
     f = f' := by
   apply (iso_zero i i).epi.cancel h.src.symm h'.src.symm

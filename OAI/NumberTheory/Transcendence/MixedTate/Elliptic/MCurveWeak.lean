@@ -136,15 +136,6 @@ lemma div (hf : Weak N k f) (hg : Weak N l g) (hne : ∀ z, g z ≠ 0) :
   rw [div_eq_mul_inv, sub_eq_add_neg]
   exact hf.mul (hg.inv hne)
 
-lemma zpow (hf : Weak N k f) (n : ℤ) (hne : ∀ z, f z ≠ 0) :
-    Weak N (k * n) (f ^ n) := by
-  cases n with
-  | ofNat n => simpa using hf.pow n
-  | negSucc n =>
-    rw [zpow_negSucc]
-    convert! (hf.pow (n+1)).inv (fun z => pow_ne_zero _ (hne z)) using 1
-    exact mul_neg k ((n+1 : ℕ) : ℤ)
-
 lemma mkSlow (h : InvAt k Γ(N) f) (hd : MDiff f)
     (hs : ∀ γ : SL(2, ℤ), Slow (f ∣[k] γ)) : Weak N k f :=
   ⟨h, hd, fun γ => (hs γ).expands (period_of_gamma (h.slash_SL γ)) (hd.slash k γ)⟩
@@ -183,9 +174,6 @@ def bundleCusp (h : InvAt k Γ f) (hd : MDiff f) (hb : Decays k f) : CuspForm Γ
 lemma Bounded.infty (hb : Bounded k f) : IsBoundedAtImInfty f := by
   simpa only [SlashAction.slash_one] using hb 1
 
-lemma Decays.bounded (hb : Decays k f) : Bounded k f :=
-  fun γ => (hb γ).isBoundedAtImInfty
-
 lemma Bounded.weak [NeZero N] (hb : Bounded k f) (h : InvAt k Γ(N) f) (hd : MDiff f) :
     Weak N k f where
   fixed := h
@@ -214,30 +202,10 @@ lemma has_level_one [ModularFormClass F 𝒮ℒ k] (f : F) :
     HasExpansion 1 f (qExpansion 1 f) :=
   hasExpansion_one (weak_level_one f).period (ModularFormClass.holo f) (bounded f).infty
 
-variable [NeZero N]
-
-lemma weak_gamma [ModularFormClass F Γ(N) k] (f : F) : Weak N k f :=
-  (bounded f).weak (fixed f) (ModularFormClass.holo f)
-
-lemma weak_gamma1 [ModularFormClass F (Gamma1 N) k] (f : F) : Weak N k f :=
-  (bounded f).weak ((fixed f).mono (gamma_le_gamma1 N)) (ModularFormClass.holo f)
-
-lemma has_gamma [ModularFormClass F Γ(N) k] (f : F) :
-    HasExpansion N f (qExpansion N f) :=
-  hasExpansion_qExpansion (weak_gamma f).period (ModularFormClass.holo f) (bounded f).infty
-
-lemma has_gamma1 [ModularFormClass F (Gamma1 N) k] (f : F) :
-    HasExpansion 1 f (qExpansion 1 f) :=
-  hasExpansion_one (period_of_gamma1 (fixed f)) (ModularFormClass.holo f) (bounded f).infty
-
 end forms
 
 def Weak.bundleOne (hf : Weak 1 k f) (hb : IsBoundedAtImInfty f) : ModularForm 𝒮ℒ k :=
   (bundle hf.fixed hf.holo (fun γ => by rw [hf.slash_level_one]; exact hb)).copy f rfl
-    Gamma_one_coe_eq_SL.symm
-
-def Weak.bundleOneCusp (hf : Weak 1 k f) (hb : IsZeroAtImInfty f) : CuspForm 𝒮ℒ k :=
-  (bundleCusp hf.fixed hf.holo (fun γ => by rw [hf.slash_level_one]; exact hb)).copy f rfl
     Gamma_one_coe_eq_SL.symm
 
 /-! ## Finite-level action -/
@@ -258,9 +226,6 @@ lemma act_mul (k l : ℤ) (α : Deck N) (f g : ℍ → ℂ) :
 
 lemma act_div (k l : ℤ) (α : Deck N) (f g : ℍ → ℂ) :
     act (k - l) α (f / g) = act k α f / act l α g := div_slash_SL2 ..
-
-lemma act_add (k : ℤ) (α : Deck N) (f g : ℍ → ℂ) :
-    act k α (f + g) = act k α f + act k α g := SlashAction.add_slash ..
 
 lemma act_sub (k : ℤ) (α : Deck N) (f g : ℍ → ℂ) :
     act k α (f - g) = act k α f - act k α g := by

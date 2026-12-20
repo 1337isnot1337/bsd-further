@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Triangle
 import OAI.NumberTheory.BSD.RADCOM.MRP.PackAPI
@@ -91,7 +92,7 @@ private theorem many (n : ℕ) :
       · exact inf_le_left.trans (v i j (e.trans c) c).le
       · exact inf_le_right.trans (z i j (e.trans c) c).le
 
-variable [HMat.RegionTheory] [C.Ranked] [C.PureRects] [C.ProductLength]
+variable [C.Ranked] [C.PureRects] [C.ProductLength]
 
 theorem approx {η : ℝ} (hη : t ≤ η)
     {n : ℕ} (hn : 0 < n) (he : n * t = 8) :

@@ -4,7 +4,9 @@ module
 public import OAI.NumberTheory.EllipticRank.Down.Thin
 public import OAI.NumberTheory.EllipticRank.Down.Guard
 
-public import OAI.NumberTheory.RankCircuits.Torque.Probe.MaskVia
+public import OAI.NumberTheory.RankCircuits.Torque.Probe.CutTest
+public import OAI.NumberTheory.RankCircuits.Torque.Prism.Stripe
+public import OAI.NumberTheory.RankCircuits.Flags.Via
 
 @[expose] public section
 noncomputable section

@@ -56,7 +56,7 @@ private theorem entry_hom [C.Linear KB] {τ : ResTest} (v : τ.Valid s.Node)
       exact (g.cross_res r d (v.refines (by simp [c]))).neg
 
 private theorem factor [C.Length] [C.Ranked] [C.Reg] [C.Linear KB]
-    [T.BasicLaws] [HMat.RegionTheory]
+    [T.BasicLaws]
     {τ : ResTest} (v : τ.Valid s.Node)
     (h : s.Apart t) (g : W.Laws ((s+t).all false)) (ha : s.Valid false A)
     (bi : ∀ ⦃F⦄, s.Node F → (W.freeze F A).IsGrid t false (m * s.cap F A)) :
@@ -81,7 +81,7 @@ private theorem factor [C.Length] [C.Ranked] [C.Reg] [C.Linear KB]
 end ResTest
 
 variable [T.Laws] [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB]
-variable [Grid.SectionsTheory] [HMat.RegionTheory]
+variable [Grid.SectionsTheory]
 
 theorem ScoreTest.Balanced.spectator {S : ScoreTest} (v : S.Balanced s)
     (h : s.Apart t) (g : W.IsGrid (s+t) false m)
@@ -110,7 +110,7 @@ def capSum (τ : ResTest) (s : Shape k) (A : HMat ℕ) : ℝ :=
 
 variable {τ : ResTest}
 
-theorem Valid.capSum_nonneg [HMat.RegionTheory] (h : τ.Valid s.Node) (A) :
+theorem Valid.capSum_nonneg (h : τ.Valid s.Node) (A) :
     0 ≤ τ.capSum s A := by
   let := Fintype.ofFinite τ.α
   rw [capSum, finsum_eq_sum_of_fintype]
@@ -136,7 +136,7 @@ namespace Balanced
 
 variable [C.Length] [C.Linear KB] {S : ScoreTest}
 
-theorem abs_eval_le [HMat.RegionTheory] (v : S.Balanced s) (g : W.IsGrid s false m) :
+theorem abs_eval_le (v : S.Balanced s) (g : W.IsGrid s false m) :
     |S.eval W m| ≤ S.bound s := by
   have nn := v.valid.capSum_nonneg S.A
   have ratio : S.test.len W S.A / m ≤ S.test.capSum s S.A := by
@@ -159,7 +159,7 @@ theorem mass_eval (v : S.Balanced s) (g : W.IsGrid s false m) :
     rw [le_antisymm h (ResTest.len_nonneg ..), zero_mul]
   · rw [mul_div_cancel₀ _ hm]
 
-theorem filtration [T.BasicLaws] [C.Ab] [C.Ranked] [HMat.RegionTheory]
+theorem filtration [T.BasicLaws] [C.Ab] [C.Ranked]
     (v : S.Balanced s) (g : W.IsGrid s false m)
     {n U} (u : W.StableGrid s false n U) :
     m * S.eval W m ≤
@@ -170,20 +170,11 @@ theorem filtration [T.BasicLaws] [C.Ab] [C.Ranked] [HMat.RegionTheory]
     v.nonneg
   linarith
 
-omit [C.Linear KB] in
-theorem iso (v : S.Balanced s) {Z f} (i : W.Iso (s.dom false) Z f) (m : ℝ) :
-    S.eval W m = S.eval Z m := by
-  rw [eval, eval, ResTest.Valid.len_iso v.valid i v.width]
-
 variable [C.Tensor] [C.Rectangle] [C.ProductLength] {X : C.Ob}
 
 theorem tensorLeft (v : S.Balanced s) (g : W.IsGrid s false m) (hx : X.rk ≠ 0) :
     S.eval (W.tensorLeft X) (X.rk * m) = S.eval W m := by
   rw [eval, eval, ResTest.Valid.len_tensorLeft v.valid g.typed v.width, mul_div_mul_left _ _ hx]
-
-theorem tensorRight (v : S.Balanced s) (g : W.IsGrid s false m) (hx : X.rk ≠ 0) :
-    S.eval (W.tensorRight X) (m * X.rk) = S.eval W m := by
-  rw [eval, eval, ResTest.Valid.len_tensorRight v.valid g.typed v.width, mul_div_mul_right _ _ hx]
 
 end Balanced
 end ScoreTest

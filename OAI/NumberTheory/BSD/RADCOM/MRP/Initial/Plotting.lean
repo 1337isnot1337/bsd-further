@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Plot
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
@@ -10,7 +11,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 namespace OAI.NumberTheory.BSD.RADCOM.MRP.Initial
 
-public theorem plotting [HMat.RegionTheory] : Plotting where
+public theorem plotting : Plotting where
   create {T} _ {C} _ _ _ _ _ _ _ _ _ {W} _ _ htri _ hwork hinf _ hη := by
     obtain ⟨t, ht, hle, n, hn, he⟩ := thin_exists hη
     refine ⟨2*n, fun R hR => ?_⟩

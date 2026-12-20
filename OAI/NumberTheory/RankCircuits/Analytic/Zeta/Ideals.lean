@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Box
@@ -90,34 +91,6 @@ lemma one_le_div (J I : FI K) : 1 ≤ J / I ↔ I ≤ J := by
   change (1 : FractionalIdeal (𝓞 K)⁰ K) ≤ (J / I).val ↔ I.val ≤ J.val
   rw [Units.val_div_eq_div_val, FractionalIdeal.le_div_iff_mul_le I.ne_zero, one_mul]
 
-lemma one_le_inv (J : FI K) : 1 ≤ J⁻¹ ↔ J ≤ 1 := by rw [← one_div, one_le_div]
-
-abbrev II (K : Type*) [Field K] := (Ideal (𝓞 K))⁰
-
-def fromII (I : II K) : FI K :=
-  Units.mk0 _ (FractionalIdeal.coeIdeal_ne_zero.mpr (nonZeroDivisors.ne_zero I.property))
-
-/-- Identify one-le FI with nonzero integral ideals. -/
-def entire : II K ≃ {J : FI K // 1 ≤ J} :=
-  Equiv.ofBijective (fun I ↦ ⟨(fromII I)⁻¹, (one_le_inv _).mpr FractionalIdeal.coeIdeal_le_one⟩)
-    (by
-      constructor
-      · intro I J h
-        exact Subtype.ext (FractionalIdeal.coeIdeal_injective (K := K)
-          (congrArg Units.val (inv_inj.mp (congrArg Subtype.val h))))
-      · rintro ⟨J,hJ⟩
-        have h : J⁻¹ ≤ 1 := (one_le_inv _).mp (by rwa [inv_inv])
-        obtain ⟨I,hI⟩ := FractionalIdeal.le_one_iff_exists_coeIdeal.mp h
-        have hn : I ≠ 0 := FractionalIdeal.coeIdeal_ne_zero.mp (hI.symm ▸ J⁻¹.ne_zero)
-        exact ⟨⟨I,mem_nonZeroDivisors_of_ne_zero hn⟩,
-          Subtype.ext (inv_eq_iff_eq_inv.mpr (Units.ext hI))⟩)
-
-lemma entire_mass (I : II K) : mass (entire I).val = -log (Ideal.absNorm I.val) := by
-  change mass (fromII I)⁻¹ = _
-  rw [mass_inv]
-  change -log ↑(FractionalIdeal.absNorm (I.val : FractionalIdeal (𝓞 K)⁰ K)) = _
-  rw [FractionalIdeal.coeIdeal_absNorm, Rat.cast_natCast]
-
 /-- Lattice nodes. -/
 abbrev Node (J : FI K) := ↥(J.val : Submodule (𝓞 K) K)
 
@@ -126,22 +99,5 @@ def latBasis (J : FI K) : Basis (Arch K) ℤ (Node J) :=
 
 lemma countable_field (K : Type*) [Field K] [NumberField K] : Countable K :=
   (integralBasis K).equivFun.injective.countable
-
-lemma countable_fi (K : Type*) [Field K] [NumberField K] : Countable (FI K) := by
-  have := countable_field K
-  let f (J : FI K) (i) := ((latBasis J) i).val
-  have mono (J I) (h : f J = f I) : J ≤ I := by
-    intro x hx
-    let z : Node J := ⟨x,hx⟩
-    let a := (latBasis J).repr z
-    have e : (∑ i, a i • f J i) = x := by
-      simpa [f, a, z, -Basis.sum_repr] using congrArg Subtype.val ((latBasis J).sum_repr z)
-    rw [← e, h]
-    exact I.val.val.sum_mem (fun i _ ↦ zsmul_mem ((latBasis I) i).property _)
-  exact Function.Injective.countable (f := f) fun _ _ h ↦ le_antisymm (mono _ _ h) (mono _ _ h.symm)
-
-lemma countable_ii (K : Type*) [Field K] [NumberField K] : Countable (II K) := by
-  have := countable_fi K
-  exact entire.injective.countable
 
 end OAI.NumberTheory.RankCircuits.Zeta

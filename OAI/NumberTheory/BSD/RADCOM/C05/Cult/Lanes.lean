@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Farm
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.TermLength
@@ -40,14 +41,12 @@ public theorem lane_pos {b : Border} (h : 0 < b.μ) (hp : 0 < b.mass s (l.full W
   (mul_pos_iff_of_pos_left h).mp <| by rwa [lane_mass] at hp
 end
 
-variable [HMat.RegionTheory]
-
 section
 variable {b : Border} {p : Finset ℕ}
   (hc : (HMat.diagId s).IsCost l.face.cost)
 include hc
 
-omit hc [HMat.RegionTheory] in
+omit hc in
 private theorem cont₂ {A B D : Type} [TopologicalSpace A] [TopologicalSpace B]
     [TopologicalSpace D] {f : A → B → D} (hf : Continuous (fun p : A × B => f p.1 p.2))
     {a : HMat ℕ → A} {b : HMat ℕ → B} {X}
@@ -85,7 +84,6 @@ section
 variable (hl : l.Valid W s)
 include hl
 
-omit [HMat.RegionTheory] in
 private theorem cap_pos {A} (ha : W.Valid s A) (hp : 0 < (l.X W s ∅ A).rk) :
     0 < cap s l A := by
   rw [hl.rk_base ha] at hp

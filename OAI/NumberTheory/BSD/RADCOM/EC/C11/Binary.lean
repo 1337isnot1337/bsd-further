@@ -188,12 +188,6 @@ lemma add_psd (h : BinPos B) (hs : B.IsSymm) {C : BMat}
 lemma add (h : BinPos B) (hs : B.IsSymm) {C : BMat} (g : BinPos C) (hc : C.IsSymm) :
     BinPos (B+C) := h.add_psd hs hc (g.qval_nonneg hc)
 
-lemma add_smul_outer (h : BinPos B) (hs : B.IsSymm) {n : ℤ} (hn : 0 ≤ n) (w : BVec) :
-    BinPos (B + n • outer w) :=
-  h.add_psd hs ((outer_symm w).smul n) fun x => by
-    rw [smul_qval, qval_outer]
-    exact mul_nonneg hn (sq_nonneg _)
-
 lemma of_diag_dom (hs : B.IsSymm)
     (h0 : |B 0 1| < B 0 0) (h1 : |B 0 1| < B 1 1) : BinPos B := by
   have hn := abs_nonneg (B 0 1)
@@ -237,10 +231,8 @@ section primitive
 
 variable {w : BVec}
 
-lemma ne_zero_of_primitive (h : IsCoprime (w 0) (w 1)) : w ≠ 0 := by
-  rintro rfl
-  obtain ⟨a,b,h⟩ := h
-  simp at h
+lemma ne_zero_of_primitive (h : IsCoprime (w 0) (w 1)) : w ≠ 0 :=
+  h.ne_zero
 
 lemma exists_perp_dot_one (h : IsCoprime (w 0) (w 1)) :
     ∃ v : BVec, perp w ⬝ᵥ v = 1 := by

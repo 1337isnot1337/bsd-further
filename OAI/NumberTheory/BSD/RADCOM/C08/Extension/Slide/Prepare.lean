@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Normalize
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Pad
@@ -65,7 +66,7 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
     {L : Joint U W D} [Shifted L]
     {Φ : CoreAction W G} [Φ.Optimal]
     {x : ℕ} {K : ZSeq G ι → Pen T D.C}
-    [BareTheory.{u}] [Pen.FamilyService] [Pen.Laws]
+    [BareTheory.{u}] [Pen.Laws]
 
 theorem prepare [PadTheory.{u}] (pad : Φ.PadSupply) (h : VerticalInput L Φ x K) :
     ∃ K' : ZSeq G ι → Pen T D.C, ∃ A : HMat ℕ → Part L,
@@ -96,7 +97,7 @@ theorem prepare [PadTheory.{u}] (pad : Φ.PadSupply) (h : VerticalInput L Φ x K
 
 end
 
-public theorem providePrep [BareTheory.{u}] [Pen.FamilyService] [Pen.Laws]
+public theorem providePrep [BareTheory.{u}] [Pen.Laws]
     [PadTheory.{u}] : PrepTheory.{u} where
   prepare pad _ _ h := prepare pad h
 

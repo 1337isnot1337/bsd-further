@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.InnerProductSpace.ProdL2
@@ -80,8 +81,6 @@ theorem site_smul (a : S.Apt E) {t : ℝ} (ht : 0 ≤ t) (v) :
     a.site (t • v) = t • a.site v :=
   Prod.ext rfl (a.y_smul ht _)
 
-theorem site_xy (a : S.Apt E) (r v) : a.site (xy r v) = (r,a.y v) := rfl
-
 @[simp] theorem site_xy_zero (a : S.Apt E) (r) : a.site (xy r 0) = S.core r :=
   Prod.ext rfl a.y_zero
 
@@ -155,10 +154,8 @@ theorem Step.refl (x : S.Site) : Step x x 0 := by
   simpa using apt a v v
 
 theorem Step.symm {x y : S.Site} {r} (h : Step x y r) : Step y x r := by
-  cases h with
-  | apt a p q =>
-    rw [dist_comm]
-    exact apt a q p
+  obtain ⟨a, p, q⟩ := h
+  exact dist_comm p q ▸ apt a q p
 
 /-- Nominal interpolation: 0,1,t. -/
 inductive Mix (t : ℝ) : S.Site → S.Site → S.Site → Prop where
@@ -174,9 +171,8 @@ theorem Mix.refl (t : ℝ) (x : S.Site) : Mix t x x x := by
 
 theorem Step.horiz (y : S.Y) (p q : ℝ) : Step (p,y) (q,y) (dist p q) := by
   obtain ⟨a,v,rfl⟩ := exists_y y
-  have := apt a (xy p v) (xy q v)
-  rw [WithLp.prod_dist_eq_of_L2] at this
-  simpa [Apt.site, xy, Real.sqrt_sq dist_nonneg] using this
+  simpa [Apt.site, xy, WithLp.prod_dist_eq_of_L2, Real.sqrt_sq dist_nonneg] using
+    apt a (xy p v) (xy q v)
 
 theorem Step.core (p q : ℝ) : Step (S.core p) (S.core q) (dist p q) :=
   Step.horiz 0 p q

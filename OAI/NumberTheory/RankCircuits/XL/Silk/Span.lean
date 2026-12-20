@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.Order.Copy
 
 /-!
 # Silk spans
@@ -33,28 +35,8 @@ def latt : CompleteLattice (Span F) := inferInstanceAs (CompleteLattice (Submodu
 def copyCL {α : Type*} (L : CompleteLattice α)
     (le : α → α → Prop) (sup : α → α → α) (bot : α)
     (eqs : le = L.le ∧ sup = L.sup ∧ bot = L.bot) :
-    CompleteLattice α where
-  le := le
-  lt a b := le a b ∧ ¬le b a
-  le_refl := by rw [eqs.1]; exact L.le_refl
-  le_trans := by rw [eqs.1]; exact L.le_trans
-  le_antisymm := by rw [eqs.1]; exact L.le_antisymm
-  sup := sup
-  le_sup_left := by rw [eqs.1, eqs.2.1]; exact L.le_sup_left
-  le_sup_right := by rw [eqs.1, eqs.2.1]; exact L.le_sup_right
-  sup_le := by rw [eqs.1, eqs.2.1]; exact L.sup_le
-  inf := L.inf
-  inf_le_left := by rw [eqs.1]; exact L.inf_le_left
-  inf_le_right := by rw [eqs.1]; exact L.inf_le_right
-  le_inf := by rw [eqs.1]; exact L.le_inf
-  sSup := L.sSup
-  sInf := L.sInf
-  isLUB_sSup := by rw [eqs.1]; exact L.isLUB_sSup
-  isGLB_sInf := by rw [eqs.1]; exact L.isGLB_sInf
-  top := L.top
-  le_top := by rw [eqs.1]; exact L.le_top
-  bot := bot
-  bot_le := by rw [eqs.1, eqs.2.2]; exact L.bot_le
+    CompleteLattice α :=
+  L.copy le eqs.1 L.top rfl bot eqs.2.2 sup eqs.2.1 L.inf rfl L.sSup rfl L.sInf rfl
 
 lemma lattEqs :
     (fun A B : Span F => ∀ ⦃x : F⦄, x ∈ A → x ∈ B) = latt.le ∧
@@ -120,10 +102,9 @@ lemma mul_mem (xA : x ∈ A) (yB : y ∈ B) : x * y ∈ A * B :=
 
 lemma mem_div : x ∈ A / B ↔ ∀ ⦃y : F⦄, y ∈ B → x * y ∈ A := Iff.rfl
 
-lemma le_div : A ≤ B / C ↔ A * C ≤ B := by
-  rw [mul_le]
-  exact ⟨fun h _ _ x y => mem_div.mp (h x) y,
-    fun h _ x => mem_div.mpr fun _ y => h x y⟩
+lemma le_div : A ≤ B / C ↔ A * C ≤ B :=
+  Iff.trans ⟨fun h _ _ x y => mem_div.mp (h x) y,
+    fun h _ x => mem_div.mpr fun _ y => h x y⟩ mul_le.symm
 
 end Span
 
@@ -141,8 +122,8 @@ def atom (x : F) : Span F := hull {x}
 @[simp]
 lemma atom_le : atom x ≤ A ↔ x ∈ A := by simp [atom, hull_le]
 
-lemma mem_mul_atom : y ∈ A * atom x ↔ ∃ a ∈ A, a * x = y := by
-  exact Submodule.mem_mul_span_singleton
+lemma mem_mul_atom : y ∈ A * atom x ↔ ∃ a ∈ A, a * x = y :=
+  Submodule.mem_mul_span_singleton
 
 scoped notation "⌜" x "⌝" => atom x
 
@@ -151,15 +132,13 @@ lemma mem_atom (x : F) : x ∈ ⌜x⌝ := atom_le.mp le_rfl
 lemma mem_atom_mul : y ∈ ⌜x⌝ * A ↔ ∃ a ∈ A, x * a = y := by
   simpa only [mul_comm] using (mem_mul_atom (x := x) (y := y) (A := A))
 
-lemma atom_mul (x y : F) : ⌜x * y⌝ = ⌜x⌝ * ⌜y⌝ := by
-  exact map_mul (Submodule.spanSingleton ℤ) x y
+lemma atom_mul (x y : F) : ⌜x * y⌝ = ⌜x⌝ * ⌜y⌝ :=
+  map_mul (Submodule.spanSingleton ℤ) x y
 
 @[simp] lemma atom_zero : atom (0 : F) = 0 := Submodule.span_zero_singleton ℤ
 @[simp] lemma atom_one : atom (1 : F) = 1 := Submodule.one_eq_span.symm
 
 lemma atom_pow (x : F) (n : ℕ) : ⌜x ^ n⌝ = ⌜x⌝ ^ n := by
-  induction n with
-  | zero => simp
-  | succ n h => rw [pow_succ, pow_succ, atom_mul, h]
+  induction n <;> simp [pow_succ, atom_mul, *]
 
 end OAI.NumberTheory.RankCircuits.XL.Silk

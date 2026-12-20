@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Region
 import OAI.NumberTheory.BSD.RADCOM.Region.Tangent
@@ -90,8 +91,6 @@ theorem invert_invert (hon : R.On p) : invert p (invert p R) = R :=
 
 end Cult
 
-variable [HMat.RegionTheory]
-
 namespace Cult
 namespace PD
 
@@ -170,7 +169,6 @@ end Border.Flowable
 namespace Border
 
 section
-omit [HMat.RegionTheory]
 variable (B p X)
 
 theorem flow_D :
@@ -235,7 +233,6 @@ structure Update (b c : Border) (q : QCol ℕ) (t : ℝ) : Prop where
   Cq : (1 + t * b.D.quad q) • (c.C * q) = b.C * q
   Dq : (1 + t * b.D.quad q) * c.D.quad q = b.D.quad q
 
-omit [HMat.RegionTheory] in
 private theorem mkUpdate (b c : Border) (q : QCol ℕ) (t : ℝ)
     (pos : 0 < 1 + t * b.D.quad q)
     (hm : c.μ = b.μ * (1 + t * b.D.quad q))
@@ -328,7 +325,6 @@ structure Cult.Push (k : Kinds) (p : Finset ℕ) (X : HMat ℕ) : Prop where
   nonneg : 0 ≤ X
 
 section
-omit [HMat.RegionTheory]
 
 theorem Cult.Push.input (hx : Push k p X) : Input p X :=
   ⟨hx.valid.on, hx.nonneg⟩
@@ -355,9 +351,7 @@ variable {I : Stage}
 def flow (I : Stage) (p : Finset ℕ) (X : HMat ℕ) : Stage :=
   ⟨I.axes, I.border.flow p X⟩
 
-omit [HMat.RegionTheory] in
 @[simp] theorem flow_axes : (I.flow p X).axes = I.axes := rfl
-omit [HMat.RegionTheory] in
 @[simp] theorem flow_border : (I.flow p X).border = I.border.flow p X := rfl
 
 namespace Valid

@@ -20,7 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11EC
 
 open CategoryTheory AG AG.Space
 
-variable [Cohigher] [Curve.ThetaPositive] [Curve.RR]
+variable [Curve.ThetaPositive] [Curve.RR]
 
 namespace IsMat
 open PathDivisor
@@ -28,7 +28,6 @@ open PathDivisor
 variable {L : Line surf} {B} (h : IsMat L B)
 include h
 
-omit [Cohigher] in
 lemma surj_path {F : Type} [Field F] (q : FiberPt surf F)
     (a : Tor2) (w : BVec) (hw : IsCoprime (w 0) (w 1))
     (hp : BinPos (B - outer (perp w))) :

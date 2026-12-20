@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Stages
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Harness
-public import OAI.NumberTheory.RankCircuits.LT.Theta.Dihedral
+public import OAI.NumberTheory.RankCircuits.LT.Theta.Encore
 
 @[expose] public section
 noncomputable section
@@ -13,14 +14,14 @@ open Nat (Primes)
 open XL Gal North Seed Filter Topology
 open scoped Classical
 
-theorem peak [Chebot] [CFT.Global] [Dihedral] : Peak := by
+theorem peak [Chebot] [CFT.Global] : Peak := by
   intro o L _ _ l
   have ac := allComplex ((l (Classical.arbitrary _)).le.trans o.quats_inside)
   obtain ⟨J,f,n,t,two,aj,χ,h⟩ := l.harness
   obtain ⟨x,kills,bad⟩ := h.witness
   obtain ⟨S,cof,a,occ,tone⟩ :=
-    Dihedral.occurs t two ac χ h.cont h.fin h.prin
-      ⟨x,kills, by rw [bad]; norm_num⟩ (h.fed.mono fun _ fed => fed.res)
+    Theta.dihedral ⟨t,two⟩ ⟨ac,χ,h.cont,h.fin,h.prin,
+      ⟨x,kills, by rw [bad]; norm_num⟩, h.fed.mono fun _ fed => fed.res⟩
   let S' := {p | p ∈ S ∧ Good L p ∧ Fed o t χ p}
   have high : High o S' a := by
     intro p hp v

@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Score.Map
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Split
+import OAI.NumberTheory.RankCircuits.QPrice.Nonarch
 
 /-!
 # Joint convexity in the nonarchimedean case via OAI.NumberTheory.ExtendedRiemannHypothesis.Price.real_between
@@ -11,7 +13,7 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Split
 namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
-open OAI.NumberTheory.ExtendedRiemannHypothesis (View logBot expBot)
+open OAI.NumberTheory.ExtendedRiemannHypothesis (View logBot logBot_mono logBot_one)
 open scoped Classical
 
 variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -19,45 +21,19 @@ variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 variable {C : Tariff K}
 
-namespace Tariff
-
-lemma scalar_ultra (hc : ¬ C.arch) (x y : K) :
-    C.scalar (x + y) ≤ max (C.scalar x) (C.scalar y) := by
-  rcases le_max_iff.mp (C.ultra hc x y) with h | h
-  · exact le_max_of_le_left (C.charge_mono (C.abv.nonneg _) h)
-  · exact le_max_of_le_right (C.charge_mono (C.abv.nonneg _) h)
-
-lemma abv_ultra (hc : ¬ C.arch) : IsNonarchimedean (fun x => expBot (C.scalar x)) := by
-  intro x y
-  rw [← OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_strictMono.monotone.map_max]
-  exact OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_strictMono.monotone (scalar_ultra hc x y)
-
-/-- Absolute value corresponding to the tariff charge. -/
-def abvOfUltra (hc : ¬ C.arch) : AbsoluteValue K ℝ where
-  toFun x := expBot (C.scalar x)
-  map_mul' x y := by rw [scalar_mul, OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_add]
-  nonneg' _ := OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_nonneg _
-  eq_zero' _ := by simp
-  add_le' x y := (abv_ultra hc x y).trans
-    (max_le (le_add_of_nonneg_right (OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_nonneg _))
-      (le_add_of_nonneg_left (OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_nonneg _)))
-
-end Tariff
-
 namespace Price
 
 variable (P : Price E C)
 
 /-- Use earlier OAI.NumberTheory.ExtendedRiemannHypothesis price results. -/
-def toERH (hc : ¬ C.arch) :
-    OAI.NumberTheory.ExtendedRiemannHypothesis.Price (width (E := E)) (Tariff.abvOfUltra hc) where
+def toERH (hc : ¬ C.arch) {w : AbsoluteValue K ℝ}
+    (hw : IsNonarchimedean w) (e : ∀ c, C.scalar c = logBot (w c)) :
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Price (width (E := E)) w where
   val := P.val
-  ultra := Tariff.abv_ultra hc
+  ultra := hw
   val_eq_bot := P.val_eq_bot
   val_tmul := P.val_tmul
-  val_smul L c T := by
-    change _ = logBot (expBot (C.scalar c)) + _
-    rw [OAI.NumberTheory.ExtendedRiemannHypothesis.logBot_expBot, P.val_smul]
+  val_smul L c T := by rw [P.val_smul, e]
   width_nonneg s _ := width_nonneg s
   width_singleton := width_singleton
   direct hs hL hT := by rw [P.direct hs hL hT, C.c_nonarch hc, add_zero]
@@ -69,8 +45,8 @@ def toERH (hc : ¬ C.arch) :
       ext; rw [h, mv_apply]; exact Finset.sum_congr rfl fun _ _ => mul_comm ..
     rw [he]
     refine P.rules.mono_mv ha (C.feeOp_ultra hc fun y x => ?_) T
-    apply OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_strictMono.le_iff_le.mp
-    simpa using! hi (x, y)
+    rw [e, ← logBot_one]
+    exact logBot_mono (w.nonneg _) (hi (x,y))
 
 variable {X S : Type} [Finite X]
 
@@ -83,7 +59,8 @@ lemma val_joint (hc : ¬ C.arch) (L : Layout S X) (f g : S → E) (T : X → K)
   by_cases hz : T = 0
   · rw [hz, P.rules.val_zero]; exact bot_le
   simp_rw [← P.rules.coe_real _ hz, mix_pair, WithBot.coe_le_coe]
-  refine (P.toERH hc).real_between L T f g _ ⟨hb, by linarith⟩ fun i _ => ?_
+  obtain ⟨w,hw,e⟩ := OAI.NumberTheory.RankCircuits.QPrice.exists_target (C.ultra hc) C.pos.le
+  refine (P.toERH hc hw e).real_between L T f g _ ⟨hb, by linarith⟩ fun i _ => ?_
   simp only [width_pair, Pi.add_apply, Pi.smul_apply, ← AffineMap.lineMap_apply_module,
     dist_left_lineMap, dist_lineMap_right]
   simp [abs_of_nonneg, ha, hb]

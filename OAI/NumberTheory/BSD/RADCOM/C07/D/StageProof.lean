@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Tasks
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Operations
@@ -5,12 +6,9 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Raw
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
 public import OAI.NumberTheory.BSD.RADCOM.ST.CosetService
-public import OAI.NumberTheory.BSD.RADCOM.ST.Rankin.Service
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
-import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Conclusion
 import OAI.NumberTheory.BSD.RADCOM.ST.QGroupOrder
-import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
-import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Relabel
 
 /-!
@@ -37,7 +35,7 @@ private theorem generate {B : EvalBase} (R₀ : Rotation B ⊤) :
   exact h p ω
 
 public theorem finish
-    [EvalTheory] [ST.CosetService] [ST.UpgradeService] [ST.FinishService] [ST.RankinService]
+    [EvalTheory] [ST.CosetService] [ST.UpgradeService] [ST.FinishService]
     [PhaseRF.PushThm]
     {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords] [W.TorComplete]
     {P : GoodSet} [W.RRegular P] {Y : Tests T W.N} {K : ℝ} (hY : Y.Good)
@@ -52,8 +50,7 @@ public theorem finish
           (∀ ⦃A : HMat ℕ⦄, A.DP y → ∃ M, W.Neutral M ∧ 0 < W.r M ∧
             v'.phase A = ((v.phase A).relabel s.relabel).right M)) :
     ∃ (G : QGroup) (R : Rotation (W.evalBase P) G) (F : PhaseRF W P G),
-      G.Full ∧ R.Haar ∧ R.Trace T.E.tr ∧ F.Ready R ∧ F.fam.ρ = 1 ∧
-      PhaseV.PrimedAll Y K R := by
+      R.Haar ∧ R.Trace T.E.tr ∧ F.Ready R ∧ PhaseV.PrimedAll Y K R := by
   obtain ⟨G, R, eqn, min⟩ := generate R₀
   have trace : R.Trace T.E.tr := fun p ω => by rw [← eqn]; exact htrace p ω
   obtain ⟨s⟩ := CosetGauge.nonempty (show G ≤ ⊤ from le_top)
@@ -69,21 +66,13 @@ public theorem finish
       rw [eqn]; exact (R.h p ω).property
     exact ⟨⟨h₀.toValid.relabel _, h₀.transport.adjust s eqn, (h.raw ha).rebase s turn⟩, turn⟩
 
-  -- Obtain one adjusted phase RF with multiplier 1.
-  obtain ⟨F, hF, fullF, rhoF⟩ :
-      ∃ F : PhaseRF W P G, F.Seeded R ∧ F.fam.IsRF P ∧ F.fam.ρ = 1 := by
-    let y : Finset ℕ := {4}
-    have hy : PhaseV.Axes y := ⟨by simp [y], by simp [y]⟩
-    obtain ⟨v, h⟩ := raw hy
-    refine ⟨_, (seed hy h (.diagId _)).1, W.isRF (v.q.X _), ?_⟩
-    change (W.rf (v.q.X (HMat.diagId y))).ρ = 1
-    rw [W.rho_rf, h.full.wall.rk (HMat.WallPD.diagId y).valid,
-      HMat.restr_diagId, HMat.detP_one, mul_one]
-
-  -- Use it to get Haar law (and fullness of phase group).
+  let y : Finset ℕ := {4}
+  have hy : PhaseV.Axes y := ⟨by simp [y], by simp [y]⟩
+  obtain ⟨v, h⟩ := raw hy
+  have hF := (seed hy h (.diagId _)).1
+  have fullF : (v.phase (HMat.diagId y)).fam.IsRF P := W.isRF (v.q.X _)
   have haar := ST.FinishService.haar hF fullF trace min
-  refine ⟨G, R, F, ST.shape R _ haar trace (ST.RankinService.bound _), haar, trace,
-    ⟨ST.UpgradeService.prefull hF haar, fullF⟩, rhoF, hY, ?_⟩
+  refine ⟨G, R, _, haar, trace, ⟨ST.UpgradeService.prefull hF haar, fullF⟩, hY, ?_⟩
 
   -- Now rebase markers to match adjusted masks.
   intro y hy
@@ -102,7 +91,7 @@ open PhaseV
 
 public theorem stage
     [EvalTheory] [RawThm] [CrossingTheory] [RebaseTheory]
-    [ST.CosetService] [ST.UpgradeService] [ST.FinishService] [ST.RankinService]
+    [ST.CosetService] [ST.UpgradeService] [ST.FinishService]
     [PhaseRF.PushThm] [RFTransport] [OperationTheory] :
     Stage where
   build {T} _ _ _ {W} _ _ _ _ _ _ {P} _ {Y K} h := by

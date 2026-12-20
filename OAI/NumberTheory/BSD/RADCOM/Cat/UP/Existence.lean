@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Seed
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.FitsCut
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Simulation
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Charge
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedPullback
-public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Service
+public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Spec
 
 /-!
 # Existence of rank ultraproducts

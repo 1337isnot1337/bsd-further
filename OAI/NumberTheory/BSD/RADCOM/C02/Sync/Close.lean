@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.HeckeWeil.AR.Fold
 import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Shear
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Song
 
@@ -25,39 +27,6 @@ variable {P : Pool (band W)}
 
 section
 
-/-- Halving spread without changing midpoint. -/
-lemma half_spread {X : Type*} [WBTCone X] {x y : X} {δ : ℝ} (d : 0 ≤ δ)
-    (lo : x ≤ y) (hi : y ≤ shift x δ) :
-    let a := shift x (δ/4)
-    let b := shift y (- (δ/4))
-    a ⊔ b ≤ shift (a ⊓ b) (δ/2) := by
-  dsimp only
-  rw [shift_inf, shift_shift, shift_shift, show -(δ/4) + δ/2 = δ/4 by ring]
-  refine sup_le (le_inf (monotone_shift _ (by linarith)) (shift_mono _ lo))
-    (le_inf ((shift_mono _ hi).trans ?_) (monotone_shift _ (by linarith)))
-  simp only [shift_shift]
-  exact monotone_shift _ (by linarith)
-
-
-omit [Copies F] in
-lemma spread_dist {Y : Web F} [Lat Y] {x y : Y A} {δ : ℝ}
-    (d : 0 ≤ δ) (lo : x ≤ y) (hi : y ≤ shift x δ) :
-    dist x y ≤ δ := by
-  apply le_of_sq_le_sq _ d
-  have h := WBT.len_mono hi
-  rw [len_shift, Lat.rate_one] at h
-  rw [sq δ]
-  exact (dist_sq_le_of_le lo hi).trans
-    (mul_le_mul_of_nonneg_left (by linarith) d)
-
-/-- Our invariant stores double-midpoint and squared-distance discrepancy. -/
-def mark (j : J) (x y : band W A) : band W A × ℝ :=
-  (cadd x y, dist x y ^ 2 - dist (coord j x) (coord j y) ^ 2)
-
-omit [Copies F] [∀ j, Blocks (W j)] in
-lemma mark_sort (j : J) (x y : band W A) : mark j (x ⊓ y) (x ⊔ y) = mark j x y := by
-  simp [mark, cadd_sort, dist_inf_sup]
-
 structure Floor (P : Pool (band W)) : Prop extends Dance P where
   closed (A : F) : IsClosed (P A)
   tight {A : F} {x : band W A} : x ∈ P A → Tight x
@@ -67,84 +36,40 @@ namespace Floor
 variable (p : Floor P) (j : J) {x y : band W A}
 include p
 
-lemma mark_shift (hx : x ∈ P A) (hy : y ∈ P A) (t : ℝ) :
-    mark j (shift x t) (shift y (-t)) = mark j x y := by
-  unfold mark
-  rw [cadd_shift_left, cadd_shift_right, shift_shift, neg_add_cancel, shift_zero, coord_shift,
-    coord_shift, dist_sq_shift_both, dist_sq_shift_both, p.sync hx, p.sync hy,
-    Lat.rate_one, Lat.rate_one]
-  congr 1
-  ring
-
-lemma shrink (hx : x ∈ P A) (hy : y ∈ P A) {δ : ℝ} (d : 0 ≤ δ)
-    (lo : x ≤ y) (hi : y ≤ shift x δ) (n : ℕ) :
-    ∃ a ∈ P A, ∃ b ∈ P A, a ≤ b ∧ b ≤ shift a (δ / 2^n) ∧ mark j a b = mark j x y := by
-  induction n with
-  | zero => exact ⟨x, hx, y, hy, lo, by simpa using hi, rfl⟩
-  | succ n ih =>
-    obtain ⟨a, ha, b, hb, l, u, e⟩ := ih
-    have s := p.shifts ha ((δ / 2^n) / 4)
-    have t := p.shifts hb (-((δ / 2^n) / 4))
-    rw [pow_succ, ← div_div]
-    exact ⟨_, p.meet s t, _, p.join s t, inf_le_left.trans le_sup_left,
-      half_spread (by positivity) l u,
-      (mark_sort ..).trans ((p.mark_shift j ha hb _).trans e)⟩
-
-lemma narrow (hx : x ∈ P A) (hy : y ∈ P A) {δ : ℝ} (d : 0 ≤ δ)
-    (lo : x ≤ y) (hi : y ≤ shift x δ) :
-    mark j x y ∈ (P A) ×ˢ ({0} : Set ℝ) := by
-  apply ((p.closed _).prod isClosed_singleton).closure_subset
-  rw [Metric.mem_closure_iff]
-  intro ε hε
-  have h := tendsto_const_nhds (x := δ) |>.div_atTop
-    (tendsto_pow_atTop_atTop_of_one_lt (show (1 : ℝ) < 2 by norm_num))
-  have h' := h.pow 2
-  rw [zero_pow (by decide : 2 ≠ 0)] at h'
-  obtain ⟨n, h₁, h₂⟩ := ((h.eventually (gt_mem_nhds hε)).and
-    (h'.eventually (gt_mem_nhds hε))).exists
-  obtain ⟨a, ha, b, hb, l, u, e⟩ := p.shrink j hx hy d lo hi n
-  have db := spread_dist (by positivity) l u
-  have dc := spread_dist (by positivity) ((band_le ..).mp l j) ((band_le ..).mp u j)
-  refine ⟨(dil 2 a, 0), ⟨p.scales _ ha, rfl⟩, ?_⟩
-  rw [← e, mark, Prod.dist_eq]
-  dsimp only
-  rw [← cadd_self, Real.dist_eq, sub_zero, max_lt_iff, abs_lt]
-  constructor
-  · refine (dist_cadd_le ..).trans_lt ?_
-    simpa [dist_comm b a] using db.trans_lt h₁
-  · constructor <;> linarith only [pow_le_pow_left₀ dist_nonneg db 2,
-      pow_le_pow_left₀ dist_nonneg dc 2, h₂, sq_nonneg (dist a b), sq_nonneg (dist (coord j a) (coord j b))]
-
-lemma clip_mem (hx : x ∈ P A) (l u : ℝ) : clip x l u ∈ P A :=
-  p.join (p.meet hx (p.scalar ..)) (p.scalar ..)
-
-lemma narrow_all (hx : x ∈ P A) (hy : y ∈ P A) :
-    mark j x y ∈ (P A) ×ˢ ({0} : Set ℝ) := by
-  have u := (p.tight hx).tendsto_clip
-  have v := (p.tight hy).tendsto_clip
-  have c := (coord_lipschitz (W := W) (A := A) j).continuous
-  have h : Tendsto (fun t => mark j (clip x (-t) t) (clip y (-t) t)) atTop
-      (𝓝 (mark j x y)) :=
-    (u.cadd v).prodMk_nhds (((u.dist v).pow _).sub (((c.tendsto _ |>.comp u).dist
-      (c.tendsto _ |>.comp v)).pow _))
-  apply ((p.closed _).prod isClosed_singleton).mem_of_tendsto h
-  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-  have r : -t ≤ t := by linarith
-  have ix := inCap_clip x r
-  have iy := inCap_clip y r
-  have cx := p.clip_mem hx (-t) t
-  have cy := p.clip_mem hy (-t) t
-  rw [← mark_sort]
-  exact p.narrow j (p.meet cx cy) (p.join cx cy) (sub_nonneg.mpr r)
-    (inf_le_left.trans le_sup_left) ((ix.sup iy).le_shift (ix.inf iy))
+/-- Folding preserves the squared-distance discrepancy, which vanishes
+when both endpoints converge to the same midpoint. -/
+lemma midpoint (hx : x ∈ P A) (hy : y ∈ P A) :
+    halfChord x y ∈ P A ∧ dist (coord j x) (coord j y) = dist x y := by
+  let gap (q : band W A × band W A) :=
+    dist q.1 q.2 ^ 2 - dist (coord j q.1) (coord j q.2) ^ 2
+  have hc := (coord_lipschitz (W := W) (A := A) j).continuous
+  have hg : Continuous gap :=
+    ((continuous_fst.dist continuous_snd).pow _).sub
+      (((hc.comp continuous_fst).dist (hc.comp continuous_snd)).pow _)
+  have step (l : List ℝ) :
+      Fold.run l (x, y) ∈ (P A ×ˢ P A) ∩ {q | gap q = gap (x, y)} := by
+    induction l with
+    | nil => exact ⟨⟨hx, hy⟩, rfl⟩
+    | cons r l ih =>
+      obtain ⟨⟨ha, hb⟩, e⟩ := ih
+      have a := p.shifts ha r
+      have b := p.shifts hb (-r)
+      refine ⟨⟨p.meet a b, p.join a b⟩, Eq.trans ?_ e⟩
+      simp only [gap, Fold.run, Fold.step, coord_inf, coord_sup, dist_inf_sup,
+        coord_shift, dist_sq_shift_both, p.sync ha, p.sync hb, Lat.rate_one]
+      ring
+  have h := closure_minimal (Set.range_subset_iff.mpr step)
+    (((p.closed _).prod (p.closed _)).inter (isClosed_eq hg continuous_const))
+    (Fold.limit (p.tight hx) (p.tight hy))
+  refine ⟨h.1.1, ((sq_eq_sq₀ dist_nonneg dist_nonneg).mp (sub_eq_zero.mp ?_)).symm⟩
+  simpa [gap] using Eq.symm h.2
 
 lemma cadd_mem (hx : x ∈ P A) (hy : y ∈ P A) : cadd x y ∈ P A :=
-  (p.narrow_all Classical.ofNonempty hx hy).1
+  p.scales _ (p.midpoint Classical.ofNonempty hx hy).1
 
 lemma isometric (hx : x ∈ P A) (hy : y ∈ P A) :
     dist (coord j x) (coord j y) = dist x y :=
-  ((sq_eq_sq₀ dist_nonneg dist_nonneg).mp
-    (sub_eq_zero.mp (p.narrow_all j hx hy).2)).symm
+  (p.midpoint j hx hy).2
 
 lemma chord_mem (hx : x ∈ P A) (hy : y ∈ P A) (t : unitInterval) : chord x y t ∈ P A := by
   rw [chord_eq_cadd]

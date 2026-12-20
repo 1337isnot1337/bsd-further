@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.BoxSpec
 import OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble.Iterate
@@ -23,7 +24,7 @@ theorem advance
   rw [Compile.rep_eval]
   exact g.near x
 
-theorem speed (large : radixFee (radixD c.M) ≤ c.r0) (boxed : Boxed c) : c.Speed := by
+public theorem speed (large : radixFee (radixD c.M) ≤ c.r0) (boxed : Boxed c) : c.Speed := by
   obtain ⟨layout, boxes⟩ := boxed
   apply iterate layout
   rintro π s rfl
@@ -33,17 +34,12 @@ theorem speed (large : radixFee (radixD c.M) ≤ c.r0) (boxed : Boxed c) : c.Spe
 open Filter
 
 omit [PairAPI] [RadixAPI] in
-theorem large (k : ℕ) : Scale.Large k (fun c => radixFee (radixD c.M) ≤ c.r0) := by
+public theorem large (k : ℕ) : Scale.Large k (fun c => radixFee (radixD c.M) ≤ c.r0) := by
   refine Eventually.of_forall fun M =>
     (eventually_ge_atTop (radixFee (radixD M))).mono fun R0 h =>
       Eventually.of_forall fun _ => Eventually.of_forall fun _ => ?_
   rintro c _ rfl rfl _ _
   rw [c.r0_eq]
   exact h.trans Nat.lt_two_pow_self.le
-
-/-- Speed from radix, pairing and catalyst boxes -/
-public theorem speedAPI [BoxAPI] : SpeedAPI where
-  speed k hk fail :=
-    ((large k).and (BoxAPI.boxes k hk fail)).mono fun _ _ h => speed h.1 h.2
 
 end OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble

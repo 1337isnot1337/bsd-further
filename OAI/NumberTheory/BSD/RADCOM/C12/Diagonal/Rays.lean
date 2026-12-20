@@ -16,7 +16,7 @@ open scoped Quaternion RealInnerProductSpace
 
 variable {T : Tower} {W : Coh} [T.Laws]
   [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [Pen.FamilyService] [GramTheory]
+  [Pen.Laws] [GramTheory]
 
 variable {u : HMat ℕ} {c t : ℚ}
 open QMat hiding mul_one one_mul

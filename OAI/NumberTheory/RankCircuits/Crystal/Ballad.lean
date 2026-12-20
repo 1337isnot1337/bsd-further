@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 public import OAI.NumberTheory.RankCircuits.Hearth.Mean
@@ -111,7 +112,7 @@ theorem relief_burn
     (stems : ∀ s, Sound gS s →
        Relief (D.lyric (topAudible 0) X f s) (D'.lyric a Y g s)) (c) :
     Relief (D.cost (.burn f c) X) (D'.band a ((Tag.burn g c).score E) Y) := by
-  simp only [cost,dense,Tag.score_burn,band_scale,Loss.smul_apply,ballad,refrain_quiet quiet]
+  simp only [cost_eq,dense,Tag.score_burn,band_scale,Loss.smul_apply,ballad,refrain_quiet quiet]
   apply Relief.scale (adjust_mod _)
   apply Relief.add
   · apply Relief.scale (by trop)

@@ -43,13 +43,6 @@ theorem Good.comap_up_split (h : D.Good) (s : B.Split F) {w}
   rwₒ [← (h.mono_up (s.le i) w).map_inj, map_comap, inf_comm]
   exact (h.direct_up s w).sup_inf (fun _ => map_le_im ..) _
 
-theorem Splits.comap_up (x : D.Splits B U) (h : D.Good) (l : A.band ≤ B.band)
-    (e : A.h = B.h) (w) :
-    (D.up A B w).comap (U B w) = U A w := by
-  obtain ⟨_, _, _, s, i, rfl⟩ := Box.exists_split_mem l e
-  rw [← x.split s]
-  exact h.comap_up_split s _ i ((x.part s i).regular w).le
-
 /-- A criterion handy when the data are supplied across all boxes. -/
 theorem Good.splits (h : D.Good)
     (p : ∀ A {u w}, u ≤ w → (D.del D.p A w u).map (U A w) = U A u)
@@ -216,15 +209,6 @@ theorem Calm.sup (x : D.Calm U) (h : D.Good) (y : D.Calm V) : D.Calm (U ⊔ V) w
     exact (le_add_of_nonneg_left ((x.stable _).inf h (y.stable _) |>.cost_nonneg h
       (by simp))).trans (((x.stable _).regular _).submod ((y.stable _).regular _))
 
-theorem Calm.of_le (h : D.Good) (x : ∀ B, D.Stable B (U B))
-    {f : Box → ℝ} (b : ∀ B, D.cost B (U B) B.mass ≤ f B)
-    (l : ∀ B : Box, Tendsto (fun t => f (B.translate t)) atBot (𝓝 0)) :
-    D.Calm U where
-  stable := x
-  low B := by
-    apply squeeze_zero (fun t => (x _).cost_nonneg h (by simp)) (fun t => ?_) (l B)
-    simpa only [Box.mass_translate] using b (B.translate t)
-
 omit [DrumAPI] in
 theorem Good.len_full (h : D.Good) (B w) : len (D.full B w) = D.ρ * B.mass := by
   rw [full_apply, ← Ob.rk, rk_H, h.rank_S]
@@ -277,11 +261,6 @@ theorem Good.tight_full (h : D.Good) : D.Tight D.full := by
   intro A B hab w
   rwₒ [full_apply, full_apply, ← h.tgt_up A B w, ← h.src_up A B w, comap_full]
 
-omit [BackAPI] in
-theorem Good.tight_bot (h : D.Good) : D.Tight ⊥ := by
-  intro A B hab w
-  exact (h.mono_up hab w).ker
-
 omit [DrumAPI] [W.Here] [BackAPI] in
 /-- Arbitrary unit-mass box to read fractions. -/
 @[expose] def sample : Box :=
@@ -302,18 +281,8 @@ theorem Stitched.mono {a b} (x : D.Stitched U a) (h : D.Good) (y : D.Stitched V 
   exact len_mono (l _ _)
 
 omit [DrumAPI] [BackAPI] in
-theorem Stitched.unique {a b} (x : D.Stitched U a) (h : D.Good) (y : D.Stitched U b) :
-    a = b :=
-  le_antisymm (x.mono h y le_rfl) (y.mono h x le_rfl)
-
-omit [DrumAPI] [BackAPI] in
 theorem Stitched.nonneg {a} (x : D.Stitched U a) (h : D.Good) : 0 ≤ a :=
   nonneg_of_mul_nonneg_right ((x.len_sample h 0) ▸ len_nonneg _) h.pos
-
-omit [DrumAPI] in
-theorem Stitched.le_one {a} (x : D.Stitched U a) (h : D.Good) : a ≤ 1 := by
-  rw [← mul_le_mul_iff_right₀ h.pos, ← x.len_sample h 0, ← mass_sample, ← h.len_full sample 0]
-  exact len_mono ((x.stable _).le_full _)
 
 end Stitch
 end OAI.NumberTheory.BSD.RADCOM.C14.Drum

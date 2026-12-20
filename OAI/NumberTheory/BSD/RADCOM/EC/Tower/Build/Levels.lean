@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Seeds
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
@@ -100,10 +101,6 @@ lemma levels [CubeLaw] [Curve.WidthRank] : T.Levels where
       (Submodule.mem_bot _).mpr (not_not.mp fun hn => h (Seeds.valid ha hn))
     rw [hz]; infer_instance
   mul_level := mul_lvl
-  level_zero := lvl_zero
-  level_mono hD' e W a ha := by
-    obtain ⟨n,rfl⟩ := e
-    exact (transition (Nat.pos_of_mul_pos_left hD') ha).1
   level_standard := Seeds.valid
 
 lemma mul_mem (ha : a ∈ T.H W) (hb : b ∈ T.H V) :

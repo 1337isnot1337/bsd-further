@@ -79,7 +79,7 @@ lemma code_div (h : IsTwist L d) {D : Finset Γ} (hD : (D.card : ℤ) = d)
 end
 
 public theorem provide_codeFacts
-    [Cohigher] [Curve.ThetaPositive] [Curve.RR]
+    [Curve.ThetaPositive] [Curve.RR]
     [CubeLaw] [UnaryRR] [Unary] [JetDivision] [UnaryDeck] : CodeFacts where
   evalT_injective L := (evalTLin_bijective L).1
   evalTs_injective L := (evalTsLin_bijective L).1
@@ -93,7 +93,7 @@ public theorem provide_codeFacts
   code_div := code_div
   boost := IsTwist.boost
   codeP_finite {_} _ {L _} _ :=
-    let := Line.GoodBaseChange.finite_sects (Cohigher.field L.bundle)
+    let := Line.GoodBaseChange.finite_sects (AG.Bundle.good_field L.bundle)
     Module.Finite.of_surjective _ (evalTsLin_surjective L)
   surf_finrank {L _} h hp :=
     (LinearEquiv.ofBijective _ (evalTsLin_bijective L)).finrank_eq.symm.trans

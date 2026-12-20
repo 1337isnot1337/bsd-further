@@ -5,7 +5,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Generator
 /-!
 # Tagged sum of generators
 
-Underlying view of a tagged sum, direct sum and concatenation.
+Underlying view of a tagged concatenation.
 -/
 
 @[expose] public noncomputable section
@@ -113,15 +113,6 @@ theorem sumView_score (s : Finset Plane) (g : ∀ i, Gen K (D i)) :
   simpa [lift] using h Finset.univ
 
 variable [Field K]
-
-/-- Tagged sum (with disjoint row blocks). -/
-def sum (s : Finset Plane) (g : ∀ i, Gen K (D i)) : Gen K (Σ i, D i) where
-  X := Σ i, (g i).X
-  view := sumView s g
-  sep := sumView_sep s g
-  s x := (g x.1).s x.2
-  hs := sumView_score s g
-  T := Matrix.blockDiagonal' (fun i => (g i).T)
 
 /-- Concatenate, all on the same rows. -/
 def concat (s : Finset Plane) (g : I → Gen K R) : Gen K R where

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Box
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Maps
@@ -15,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tape
 open OAI.NumberTheory.HeckeWeil AR Ent OAI.NumberTheory.RankCircuits
 open Witt hiding shift
 
-variable {M : WeightPlan} [EmAPI]
+variable {M : WeightPlan}
 
 /-- Realization of the positive model in entropy geometry. -/
 structure Model (p : Nat.Primes) (G : Geo M.scale) [ProjLaw G] where

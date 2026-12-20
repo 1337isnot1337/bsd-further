@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Law
-public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Flat
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.EpiKernel

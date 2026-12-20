@@ -9,8 +9,8 @@ import Mathlib.Algebra.Polynomial.Roots
 # Scalar restriction
 
 `Poly.line x v p` is the ordinary polynomial `t ↦ p (x + t • v)`.
-This file also proves analytic continuation, and that a directional derivative
-defined as coefficient 1 of the line is polynomial.
+The directional derivative is polynomial because it is the coefficient of
+degree one in this restriction.
 -/
 
 public section
@@ -81,22 +81,6 @@ theorem line_lin (L : E →L[ℝ] ℝ) : line x v (lin L) = C (L x) + X * C (L v
   apply Polynomial.funext
   intro t
   rw [eval_line, eval_add, eval_mul, eval_X, eval_C, eval_C, lin_apply, map_add, map_smul, smul_eq_mul]
-
-open Filter Topology
-
-/-- Polynomial continuation. -/
-theorem ext_nhds {p q : Poly E} {x : E} (h : p =ᶠ[𝓝 x] q) : p = q := by
-  apply Poly.ext
-  intro y
-  have hh : line x (y - x) p = line x (y - x) q := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    apply infinite_of_mem_nhds 0
-    simp only [eval_line]
-    have ht : Tendsto (fun t : ℝ => x + t • (y - x)) (𝓝 0) (𝓝 x) := by
-      have hc : Continuous (fun t : ℝ => x + t • (y - x)) := by fun_prop
-      simpa using hc.tendsto 0
-    exact ht.eventually h
-  simpa using congrArg (eval (1 : ℝ)) hh
 
 /-- Line coefficients are polynomial in both arguments (or any polynomial parameters). -/
 theorem isPoly_coeff_line {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]

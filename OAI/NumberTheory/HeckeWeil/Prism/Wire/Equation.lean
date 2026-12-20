@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Price
@@ -6,7 +7,7 @@ public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Price
 
 namespace OAI.NumberTheory.HeckeWeil.Prism.Wire.Studio
 
-open T Filter Real
+open T OAI.NumberTheory.Transcendence.Tensor Filter Real
 
 variable {R : Type} [Nonempty R]
 variable (v : Studio R)
@@ -97,10 +98,9 @@ def toll := 6 * v.W * v.ν
 /-- Reference score per occupation. -/
 def t (J : ℝ) := -(J * v.δ)
 
-lemma ready_late (c : ℝ) : ∀ᶠ J in atTop, v.ready (v.t J + c) := by
-  refine eventually_all.mpr fun i => ?_
-  filter_upwards [eventually_gt_atTop ((v.strike i + c) / v.δ)] with J h
-  unfold t; linarith [(div_lt_iff₀ v.δ_pos).mp h]
+lemma ready_late (c : ℝ) : ∀ᶠ J in atTop, ready (v.t J + c) := by
+  filter_upwards [eventually_gt_atTop (c / v.δ)] with J h
+  unfold ready t; linarith [(div_lt_iff₀ v.δ_pos).mp h]
 
 end
 
@@ -128,25 +128,25 @@ private lemma sandwich {w : ℝ} (hw : 0 < w) {DX DY : EReal}
   exact add_le_add_left sx _
 
 variable [Fintype R]
-variable {K : Type} [Field K] {T : Tariff K} [Quiet T] [SaleAPI] [Price.ScoreRules]
-variable (P : Price Site T)
+variable [Price.ScoreRules]
+variable (P : Price Site (Tariff.cold ℚ))
 
 lemma stamp_price (h : 0 < v.W) :
-    sale P (v.postage K v.B v.b) ≤ v.toll := by
+    sale P (v.postage v.B v.b) ≤ v.toll := by
   let f (m : Option Bool) := m.elim 0 (fun _ => -v.b)
   let g (_ : Bool) (_ : R) (n : ℕ) : ℝ := n * (-v.B)
   have e : bill (R := R) v.B v.b =
       fun p => f p.1 + ∑ i, ∑ z, g i z (p.2 i z) := by
     ext p
     simp [bill, load, deg, f, g, Finset.sum_mul, add_mul]
-  have F : sale P (ghz K v.Cne f) = ↑(v.W * log (1 + (v.ν + v.ν))) := by
+  have F : sale P (ghz ℚ v.Cne f) = ↑(v.W * log (1 + (v.ν + v.ν))) := by
     refine ghz_hasSum P _ h ?_
     have a : -v.b / width v.C = -v.D := by
       change -(v.W * v.D) / v.W = _
       field_simp
     simpa [Fintype.sum_option, f, a, ν, two_mul] using
       hasSum_fintype (fun i => rexp (f i / width v.C))
-  have G (i z) : sale P (ghz K v.Cne (g i z)) =
+  have G (i z) : sale P (ghz ℚ v.Cne (g i z)) =
       ↑(v.W * log ((1 - rexp (-v.δ))⁻¹)) := by
     refine ghz_hasSum P _ h ?_
     refine (hasSum_geometric_of_lt_one (exp_pos _).le v.exp_lt).congr_fun ?_
@@ -168,19 +168,19 @@ lemma stamp_price (h : 0 < v.W) :
   linarith [v.R_bulk.2, log_le_sub_one_of_pos (show 0 < 1 + (v.ν + v.ν) by linarith [v.ν_pos])]
 
 /-- Adjusted tape mass. -/
-def throw (x) (c l J : ℝ) := rexp ((v.amount x J (v.t J + c) + l) / v.w J)
+def throw (x : Plane) (c l J : ℝ) := rexp ((amount (R := R) x J (v.t J + c) + l) / v.w J)
 
 /-- Adjusted flash mass. -/
-def catchUp (x) (k J : ℝ) := rexp ((P.hubReal v.r (v.dial K x) J + (v.t J + k)) / v.w J)
+def catchUp (x : Plane) (k J : ℝ) := rexp ((P.hubReal 1 (dial (R := R) x) J + (v.t J + k)) / v.w J)
 
-lemma equation [MaskAPI] (pos : 0 < v.W) {x y} (hx : v.Covers x) (hy : v.Covers y) :
+lemma equation [WidthRules] (pos : 0 < v.W) {x y : Plane} (hx : v.Covers x) (hy : v.Covers y) :
     ∀ᶠ J in atTop, 0 < v.w J →
       v.catchUp P x (v.B - v.b) J - v.catchUp P y (-v.B - -v.b) J ≤
       v.throw x v.B v.toll J - v.throw y (-v.B) (-v.toll) J := by
   filter_upwards [v.ready_late v.B, v.ready_late (-v.B)] with J ex ey hw
   have p := v.duplex_le P (J := J) (t := v.t J) hx v.B v.b
   have q := v.tape_le P (J := J) (t := v.t J) hy v.B v.b
-  rw [tape_price _ _ _ _ ex] at p; rw [tape_price _ _ _ _ ey] at q
+  rw [tape_price _ _ _ ex] at p; rw [tape_price _ _ _ ey] at q
   unfold catchUp throw
   rw [← sub_eq_add_neg _ v.toll]
   exact sandwich hw

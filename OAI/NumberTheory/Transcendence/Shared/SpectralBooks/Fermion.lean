@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Block
@@ -5,7 +6,8 @@ public import Mathlib.Data.Nat.Choose.Vandermonde
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Algebra.Polynomial.Laurent
-import OAI.NumberTheory.Transcendence.Shared.Compound
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import Mathlib.LinearAlgebra.Matrix.Polynomial
 
 /-! # State labels, fields, channel dimensions and the Pascal inverse
 
@@ -262,20 +264,19 @@ open Finset Matrix
 
 
 -- Reconstitute the principal-minor form of Cauchy–Binet.
+open Polynomial in
 private theorem principal {k : ℕ} {m : Type} [Fintype m] [DecidableEq m]
     (A : Matrix (Fin k) m ℤ) (B : Matrix m (Fin k) ℤ) :
     Matrix.det (A * B) =
       ∑ s ∈ (Finset.univ : Finset m).powersetCard k,
         Matrix.det ((B * A).submatrix (Subtype.val : s → m) (Subtype.val : s → m)) := by
-  rw [Matrix.cauchyBinet]
-  refine Finset.sum_bij (fun I _ => I.val) (by simp)
-    (fun _ _ _ _ => Subtype.ext) ?_ ?_
-  · intro s hs
-    exact ⟨⟨s, (Finset.mem_powersetCard.mp hs).2⟩, Finset.mem_univ _, rfl⟩
-  · intro I _
-    rw [mul_comm, ← det_mul,
-      ← det_submatrix_equiv_self (enumSubEquiv I) ((B * A).submatrix _ _)]
-    rfl
+  have hcomm :
+      Matrix.det (1 + (X : ℤ[X]) • (A * B).map C) =
+        Matrix.det (1 + (X : ℤ[X]) • (B * A).map C) := by
+    simpa only [Matrix.smul_mul, Matrix.mul_smul, ← Matrix.map_mul] using
+      Matrix.det_one_add_mul_comm ((X : ℤ[X]) • A.map C) (B.map C)
+  rw [← Polynomial.coeff_det_X_add_C_card (A * B) 1, Matrix.map_one C (map_zero C) (map_one C),
+    add_comm, hcomm, Matrix.coeff_det_one_add_X_smul_eq_sum_minors, Fintype.card_fin]
 
 private theorem stateMinor_of_card (f : ℕ → ℕ → ℤ) {I J : Finset ℕ} {k : ℕ}
     (hI : I.card = k) (hJ : J.card = k) :
@@ -307,10 +308,10 @@ theorem pascal_gram_minor {N : ℕ} {I J : Finset ℕ} (hI : I ⊆ range N) :
       ∑ S ∈ (range N).powerset, pascalMinor I S * pascalMinor J S := by
   classical
   by_cases hJ : J.card = I.card
-  · let A : Matrix (Fin I.card) (Fin N) ℤ :=
-      Matrix.of fun i k ↦ ((I.orderEmbOfFin rfl i).choose k : ℤ)
-    let B : Matrix (Fin I.card) (Fin N) ℤ :=
-      Matrix.of fun j k ↦ ((J.orderEmbOfFin hJ j).choose k : ℤ)
+  · let rows (U : Finset ℕ) (h : U.card = I.card) : Matrix (Fin I.card) (Fin N) ℤ :=
+      Matrix.of fun i k ↦ ((U.orderEmbOfFin h i).choose k : ℤ)
+    let A := rows I rfl
+    let B := rows J hJ
     have hgram : stateMinor (fun i j ↦ ((i + j).choose i : ℤ)) I J = (A * B.transpose).det := by
       rw [stateMinor_of_card _ rfl hJ]
       congr 1
@@ -327,21 +328,17 @@ theorem pascal_gram_minor {N : ℕ} {I J : Finset ℕ} (hI : I ⊆ range N) :
         have hc := (mem_powersetCard.mp hS).2
         let e := (S.orderIsoOfFin hc).toEquiv
         let col := fun i : Fin I.card ↦ S.orderEmbOfFin hc i
-        have hA : (A.submatrix id col).det = pascalMinor I (S.map Fin.valEmbedding) := by
-          rw [pascalMinor, stateMinor_of_card _ rfl ((card_map _).trans hc)]
+        have minor (U : Finset ℕ) (h : U.card = I.card) :
+            ((rows U h).submatrix id col).det = pascalMinor U (S.map Fin.valEmbedding) := by
+          rw [pascalMinor, stateMinor_of_card _ h ((card_map _).trans hc)]
           congr 1
           ext i j
-          simp only [Matrix.submatrix_apply, Matrix.of_apply, id_eq, A, col, orderEmb_map_val]
-        have hB : (B.submatrix id col).det = pascalMinor J (S.map Fin.valEmbedding) := by
-          rw [pascalMinor, stateMinor_of_card _ hJ ((card_map _).trans hc)]
-          congr 1
-          ext i j
-          simp only [Matrix.submatrix_apply, Matrix.of_apply, id_eq, B, col, orderEmb_map_val]
+          simp only [Matrix.submatrix_apply, Matrix.of_apply, id_eq, rows, col, orderEmb_map_val]
         rw [← Matrix.det_submatrix_equiv_self e]
         change ((B.transpose * A).submatrix col col).det = _
         rw [← Matrix.submatrix_mul_equiv B.transpose A col (Equiv.refl _) col, Matrix.det_mul]
         change ((B.submatrix id col).transpose).det * (A.submatrix id col).det = _
-        rw [Matrix.det_transpose, hA, hB, mul_comm]
+        rw [Matrix.det_transpose, minor I rfl, minor J hJ, mul_comm]
       _ = ∑ S ∈ (range N).powersetCard I.card, F S := sum_powersetCard_fin_val ..
       _ = _ := by
         apply sum_subset (by simp [powersetCard_eq_filter])
@@ -373,8 +370,7 @@ open Finset Matrix
 @[simp] theorem pascalMinor_self (I : Finset ℕ) : pascalMinor I I = 1 := by
   classical
   unfold pascalMinor stateMinor
-  rw [dite_eq_left rfl]
-  rw [Matrix.det_of_isLowerTriangular]
+  rw [dite_eq_left rfl, Matrix.det_of_isLowerTriangular]
   · simp
   · intro i j hij
     change i < j at hij
@@ -550,8 +546,8 @@ def listMode : List ℕ → ℤ → State → State → ℤ
 def blockMode (I : State) := listMode (I.sort (· ≤ ·))
 
 private theorem weight_erase_add {s : State} {r : ℕ} (hr : r ∈ s) :
-    weight (s.erase r) + (2*r+1) = weight s := by
-  exact Finset.sum_erase_add _ _ hr
+    weight (s.erase r) + (2*r+1) = weight s :=
+  Finset.sum_erase_add _ _ hr
 
 def listWeight (l : List ℕ) := (l.map (fun r ↦ 2*r+1)).sum
 
@@ -621,10 +617,8 @@ def TruncatedIdentity : Prop :=
 private theorem states_subset {B : ℤ} {N : ℕ} (hN : B ≤ N) :
     states B ⊆ (range N).powerset := by
   intro S hS
-  apply mem_powerset.mpr
-  intro i hi
-  have hw := mem_states.mp hS
-  exact mem_range.mpr ((mode_lt_weight hi).trans_le (by omega))
+  exact mem_powerset.mpr fun i hi ↦
+    mem_range.mpr ((mode_lt_weight hi).trans_le (by have := mem_states.mp hS; omega))
 
 /-- Mode cutoff and intermediate-energy cutoff give the same weighted matrix
 entry. Only modes occupied by the field inputs and outputs can contribute. -/
@@ -747,8 +741,8 @@ namespace Fermion
 open LaurentPolynomial
 
 private theorem weight_erase_cast {α : State} {r : ℕ} (hr : r ∈ α) :
-    (weight (α.erase r) : ℤ) + (2 * r + 1) = weight α := by
-  exact_mod_cast (Finset.sum_erase_add α (fun i : ℕ ↦ 2*i+1) hr)
+    (weight (α.erase r) : ℤ) + (2 * r + 1) = weight α :=
+  mod_cast Finset.sum_erase_add α (fun i : ℕ ↦ 2*i+1) hr
 
 private theorem modeDegree_create (l : List ℕ) (j : ℕ) (α β : State) {r : ℕ} (hr : r ∈ α) :
     modeDegree l (α.erase r) β = modeDegree (j :: l) α β - r + j := by

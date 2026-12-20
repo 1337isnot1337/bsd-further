@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Topology.MetricSpace.Lipschitz
 public import Mathlib.Tactic.LinearCombination
@@ -53,17 +54,14 @@ theorem eq_chord (ha : dist z a ≤ t * dist a b)
   have h1 : 0 ≤ 1 - (t : ℝ) := sub_nonneg.mpr t.2.2
   linear_combination (1 - (t : ℝ)) * ha' + (t : ℝ) * hb'
 
-@[simp] theorem chord_zero (a b : X) : chord a b 0 = a := by
-  symm
-  exact eq_chord (by simp) (by simp)
+@[simp] theorem chord_zero (a b : X) : chord a b 0 = a :=
+  (eq_chord (by simp) (by simp)).symm
 
-@[simp] theorem chord_one (a b : X) : chord a b 1 = b := by
-  symm
-  exact eq_chord (by simp [dist_comm]) (by simp)
+@[simp] theorem chord_one (a b : X) : chord a b 1 = b :=
+  (eq_chord (by simp [dist_comm]) (by simp)).symm
 
-@[simp] theorem chord_same (a : X) (t : I) : chord a a t = a := by
-  symm
-  exact eq_chord (by simp) (by simp)
+@[simp] theorem chord_same (a : X) (t : I) : chord a a t = a :=
+  (eq_chord (by simp) (by simp)).symm
 
 private theorem chord_endpoints (a b : X) (t : I) :
     dist (chord a b t) a = t * dist a b ∧
@@ -80,9 +78,7 @@ private theorem chord_endpoints (a b : X) (t : I) :
     refine le_of_sq_le_sq ((cn _ _ _ _).trans ?_) (by positivity)
     rw [dist_self, dist_comm b a]
     exact le_of_eq (by ring)
-  constructor
-  · linarith [dist_triangle_left a b (chord a b t)]
-  · linarith [dist_triangle_left a b (chord a b t)]
+  constructor <;> linarith [dist_triangle_left a b (chord a b t)]
 
 @[simp] theorem dist_chord_left (a b : X) (t : I) :
     dist (chord a b t) a = t * dist a b := (chord_endpoints a b t).1
@@ -195,12 +191,6 @@ theorem univ : Geoconvex (Set.univ : Set X) :=
 theorem inter (hs : Geoconvex s) (hu : Geoconvex u) : Geoconvex (s ∩ u) :=
   fun _ ha _ hb t => ⟨hs ha.1 hb.1 t, hu ha.2 hb.2 t⟩
 
-theorem iInter {ι : Sort*} {S : ι → Set X} (h : ∀ i, Geoconvex (S i)) :
-    Geoconvex (⋂ i, S i) := by
-  intro a ha b hb t
-  simp only [Set.mem_iInter] at *
-  exact fun i => h i (ha i) (hb i) t
-
 theorem closure (hs : Geoconvex s) : Geoconvex (closure s) := by
   intro a ha b hb t
   refine map_mem_closure₂ (f := fun x y => chord x y t) ?_ ha hb (fun _ hx _ hy => hs hx hy t)
@@ -217,11 +207,6 @@ theorem of_range {Z : Type*} [MetricSpace Z] {f : Z → X}
 
 theorem space (hs : Geoconvex s) : Space s :=
   of_range (by simpa) isometry_subtype_coe
-
-theorem range_iso {f : Y → X} (hf : Isometry f) :
-    Geoconvex (Set.range f) := by
-  rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ t
-  exact ⟨_, map_chord hf a b t⟩
 
 theorem closedBall (x : X) (r : ℝ) : Geoconvex (Metric.closedBall x r) := by
   intro a ha b hb t
@@ -250,19 +235,9 @@ theorem fixed {f : X → X} (hf : LipschitzWith 1 f) :
 
 end Geoconvex
 
-theorem val_chord {s : Set X} [Space s] (a b : s) (t : I) :
-    ((chord a b t : s) : X) = chord (a : X) b t :=
-  map_chord isometry_subtype_coe a b t
-
 /-- Polarization on two directed chords. -/
 def cross (a b c d : X) : ℝ :=
   (dist a d ^ 2 + dist b c ^ 2 - dist a c ^ 2 - dist b d ^ 2) / 2
-
-omit [Space X] in
-theorem cross_symm (a b c d : X) : cross a b c d = cross c d a b := by
-  simp only [cross]
-  rw [dist_comm a d, dist_comm b c, dist_comm a c, dist_comm b d]
-  ring
 
 omit [Space X] in
 theorem cross_neg (a b c d : X) : cross a b d c = -cross a b c d := by
@@ -270,13 +245,7 @@ theorem cross_neg (a b c d : X) : cross a b d c = -cross a b c d := by
 
 omit [Space X] in
 @[simp] theorem cross_self (a b : X) : cross a b a b = dist a b ^ 2 := by
-  simp only [cross, dist_self, dist_comm b a]
-  ring
-
-omit [Space X] in
-theorem cross_add (a b c d m : X) :
-    cross a b c d = cross a b c m + cross a b m d := by
-  simp only [cross]; ring
+  simp only [cross, dist_self, dist_comm b a]; ring
 
 theorem cn_joint (a b c d : X) (t : I) :
     dist (chord a c t) (chord b d t) ^ 2 ≤
@@ -305,9 +274,9 @@ private theorem polar {A B c : ℝ} (a : 0 < A) (b : 0 < B)
 
 theorem cross_le (a b c d : X) : cross a b c d ≤ dist a b * dist c d := by
   by_cases hab : a = b
-  · subst b; simp only [cross, dist_self]; exact le_of_eq (by ring)
+  · subst b; simp [cross]
   by_cases hcd : c = d
-  · subst d; simp only [cross, dist_self]; exact le_of_eq (by ring)
+  · subst d; simp [cross]
   refine polar (dist_pos.mpr hab) (dist_pos.mpr hcd) ?_
   intro t
   rw [dist_comm c d, ← cross_neg]
@@ -412,10 +381,7 @@ def project (s : Set X) (x : X) : X := by
 theorem Geoconvex.projects (hs : Geoconvex s)
     (hc : IsComplete s) (hne : s.Nonempty) (x : X) : Projects s x (project s x) := by
   have hex : ∃ p, Projects s x p := by
-    have hb : BddBelow ((fun y => dist x y ^ 2) '' s) := by
-      refine ⟨0, ?_⟩
-      rintro _ ⟨_, -, rfl⟩
-      exact sq_nonneg _
+    have hb : BddBelow ((fun y => dist x y ^ 2) '' s) := ⟨0, by rintro _ ⟨_, -, rfl⟩; positivity⟩
     obtain ⟨p, hp, h⟩ := (quad_dist s x).exists_min hs hc hne hb (fun r =>
       hc.isClosed.inter (isClosed_le (show Continuous (fun y => dist x y ^ 2) by fun_prop)
         (continuous_const (y := r))))
@@ -426,10 +392,8 @@ theorem Geoconvex.projects (hs : Geoconvex s)
 omit [Space X] in
 theorem project_self {x : X} (h : x ∈ s) : project s x = x := by
   unfold project
-  split
-  · rename_i hp
-    exact (hp.choose_spec.unique h (by simp)).symm
-  · rfl
+  split_ifs with hp
+  exacts [(hp.choose_spec.unique h (by simp)).symm, rfl]
 
 theorem Geoconvex.lipschitz_project (hs : Geoconvex s)
     (hc : IsComplete s) (hne : s.Nonempty) : LipschitzWith 1 (project s) := by

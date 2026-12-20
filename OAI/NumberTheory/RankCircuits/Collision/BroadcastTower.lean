@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -96,21 +97,17 @@ lemma broadcast_plays {u : V.Aut} {X : (z.main.X t).Flag} {Y}
   exact ((d.scale m).unison v ((f.map _).scale m) ((f.map j).scale m)).trans p
 
 
-namespace Cable
-variable {A} [SQ.Passage] {χ : Color} {u : V.Aut} {a : Stage.Reindex}
-variable (w : A.Cable χ u a) {P : Phrase} (d : s.RadSub (P.q.slot ε))
-include w
+variable {P : Phrase} (d : s.RadSub (P.q.slot ε))
 
 lemma radio_y :
-    R.zoom.Plays u ((A.broadcast (R.piece d)).map (F.lamp _ y₀)) A.head :=
+    R.zoom.Plays 1 ((A.broadcast (R.piece d)).map (F.lamp _ y₀)) A.head :=
   A.broadcast_plays _ (F.fitLampR _ (ns_std _)) (fun x =>
     ((F.dawn_ret (ns_std _)).stable (by trop [R.rad.good P.q]) x).weaken (by trop))
-    (w.listen_y d)
+    (A.listen_y d)
 
-lemma radio_vote :
-    R.zoom.Plays u ((A.broadcast (R.piece d)).map (F.ideal P.d P.q P.j ε χ)) (A.output P a) :=
-  A.broadcast_plays _ (F.fitIdealR _ _ _ R.rad _) (F.wavy _ _ _ R.rad _).steady (w.listen_vote d)
+lemma radio_vote [SQ.Passage] :
+    R.zoom.Plays 1 ((A.broadcast (R.piece d)).map (F.ideal P.d P.q P.j ε)) (A.output P (iid lane)) :=
+  A.broadcast_plays _ (F.fitIdealR _ _ _ R.rad) (F.wavy _ _ _ R.rad).steady (A.listen_vote d)
 
-end Cable
 end Pickup
 end OAI.NumberTheory.RankCircuits.Collision

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.BridgeAPI
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.StrictN
@@ -26,8 +27,6 @@ class Seeds (T : Tower) [T.CoreBridge] : Prop where
     T.pull Q (T.pull P s) = T.pull (P * Q) s
   sx (i) : T.sx i = T.ofLevel 1 ((2:ℕ) • HMat.diagId {i})
     ((T.E.axis KB color i).comap ((T.curve i).sx KB))
-  sy (i) : T.sy i = T.ofLevel 1 ((3:ℕ) • HMat.diagId {i})
-    ((T.E.axis KB color i).comap ((T.curve i).sy KB))
   sz (i) : T.sz i = T.ofLevel 1 (HMat.diagId {i})
     ((T.E.axis KB color i).comap ((T.curve i).sz KB))
 

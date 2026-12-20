@@ -2,7 +2,7 @@
 module
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Box
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
@@ -71,9 +71,10 @@ theorem degree (hq : Q.Bun) {u} (hu : u ∈ F.dom) :
 
 end Display
 
-variable [W.Linear KB] [T.Laws] [W.Strict] [W.Metric] [FamilyService]
+variable [W.Linear KB] [T.Laws] [W.Strict] [W.Metric]
 
-lemma Family.product_of_joint
+omit [W.Strict] in
+lemma Family.product_of_joint [Laws]
     (hh : H.Family) (hf : F.Family) (hg : G.Family) (j : H.Joint F G) :
     H.Product F G := by
   refine ⟨j, ?_⟩

@@ -28,8 +28,7 @@ variable [UPTheory] {u : Ultrafilter ℕ} {C D : Sheet}
   {w : Step F β} {L : Label w.l.tgt.End GVal} {A : Assign s w}
 
 variable [D.ProductLength]
-  [C.Biexact] [D.Biexact] [C.Compatible KB] [D.Compatible KB]
-variable [CoupledPlane.API] [BinaryService]
+variable [CoupledPlane.API] [C11EC.CodeFacts]
 variable (ha : A.Valid S s w L) (hl : GradeStep S s w L)
   {P : ∀ n, WordOps (s n).W} {Q : WordOps w.l.tgt}
   {p : ∀ n, GaugeOp (s n).W (Fin 2)} {q : GaugeOp w.l.tgt (Fin 2)}
@@ -38,8 +37,8 @@ variable (ha : A.Valid S s w L) (hl : GradeStep S s w L)
     A.letter.MatchAt p (L.gradeSel S) (fun t => t.val) q v)
 include ha hl xp xq m
 
-omit [D.Linear ℂ] in
-theorem match_words
+omit [D.Linear ℂ] [C.Complete] in
+theorem match_words [GaugeOp.SecService] [C11EC.PathFacts]
     (comm : ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] E,
       (Q.point I).Comm (L.wordSel S I E)) :
     ∀ (I : Type) [Fintype I] [Nonempty I] [DecidableEq I] {v}, PathRows v →
@@ -47,7 +46,7 @@ theorem match_words
   apply GoodSplit.induction_dec
   · intro I _ _ _ v hv
     let e := Equiv.ofUnique Unit I
-    refine BinaryService.reindex (ha.setup I) ha.setup_letter
+    refine reindexMatch (sel₁ := L.gradeSel S) (T₁ := fun t => t.val) (ha.setup I)
       (Equiv.uniqueProd _ I).symm ((unaryLabel S).symm.trans (renameLabel e S).symm)
       (ha.unique I) (fun n => (xp n I).some) (xq I).some ?_ ?_ (comm I) v ?_
     · intro t
@@ -67,9 +66,9 @@ theorem match_words
       · exact m _ pv
       · have e0 : v ∘ (Equiv.uniqueProd _ I).symm = 0 := funext pv
         rw [e0]
-        exact BinaryService.zero ha.setup_letter
+        exact zero_match ha.setup_letter
   · intro I J K _ _ _ _ _ _ _ _ _ ihj ihk e he v hv
-    exact BinaryService.product (ha.setup I) (ha.setup J) (ha.setup K)
+    exact productMatch (ha.setup I) (ha.setup J) (ha.setup K)
       (splitCoord e _) (splitLabel e S).symm
       (ha.product he) (fun n => (P n).product e) (Q.product e)
       (hl.coupled.sel_split e) (wordBin_split e)

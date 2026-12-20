@@ -1,10 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Complex.ExponentialBounds
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Glow
 public import OAI.NumberTheory.RankCircuits.XL.GK.Num
-public import OAI.NumberTheory.Transcendence.Fields.Automorphism
+import Mathlib.FieldTheory.IsAlgClosed.Classification
+import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 
 @[expose] public section
@@ -19,6 +21,31 @@ open LaurentSeries (HasSumAt Represents)
 
 open IntermediateField
 
+/-- Two embeddings of a number field into ℂ differ by an automorphism.
+A transcendence basis over ℚ works for both algebra structures. -/
+private lemma extend_embedding (K : Type) [Field K] [NumberField K] (f g : K →+* ℂ) :
+    ∃ σ : Gal(ℂ/ℚ), ∀ x, σ (f x) = g x := by
+  obtain ⟨s, hs⟩ := exists_isTranscendenceBasis ℚ ℂ
+  let v : s → ℂ := Subtype.val
+  have lift (j : K →+* ℂ) : letI := j.toAlgebra
+      IsTranscendenceBasis K v := by
+    let := j.toAlgebra
+    exact (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ K).mp hs
+  have compare {E D : Type} [Field E] [Field D] [Algebra K E] [Algebra K D]
+      [IsAlgClosed E] [IsAlgClosed D] {a : s → E} {b : s → D}
+      (ha : IsTranscendenceBasis K a) (hb : IsTranscendenceBasis K b) :
+      ∃ e : E ≃+* D, ∀ x, e (algebraMap K E x) = algebraMap K D x := by
+    let := IsAlgClosed.isAlgClosure_of_transcendence_basis a ha
+    let := IsAlgClosed.isAlgClosure_of_transcendence_basis b hb
+    let e := ha.1.aevalEquiv.symm.trans hb.1.aevalEquiv
+    refine ⟨IsAlgClosure.equivOfEquiv E D e.toRingEquiv, fun x => ?_⟩
+    have h := IsAlgClosure.equivOfEquiv_algebraMap E D e.toRingEquiv
+      (algebraMap K (Algebra.adjoin K (Set.range a)) x)
+    rw [AlgEquiv.coe_ringEquiv, e.commutes] at h
+    exact h
+  obtain ⟨e, he⟩ := @compare ℂ ℂ _ _ f.toAlgebra g.toAlgebra _ _ v v (lift f) (lift g)
+  exact ⟨e.toRatAlgEquiv, he⟩
+
 lemma high_auto {x : ℂ} (hx : x ≠ 0) (hi : IsIntegral ℤ x) :
     ∃ σ : Gal(ℂ/ℚ), 1 ≤ ‖σ x‖ := by
   by_contra! h
@@ -30,8 +57,7 @@ lemma high_auto {x : ℂ} (hx : x ≠ 0) (hi : IsIntegral ℤ x) :
   obtain ⟨n,hn,e⟩ := NumberField.Embeddings.pow_eq_one_of_norm_le_one K ℂ ha
     ((isIntegral_algHom_iff (K.val.restrictScalars ℤ) K.val.injective).mp hi) (by
       intro φ
-      obtain ⟨σ,hσ⟩ := OAI.NumberTheory.Transcendence.Fields.exists_extend_adjoin
-        (Set.finite_singleton x) φ.toRatAlgHom
+      obtain ⟨σ,hσ⟩ := extend_embedding K K.val.toRingHom φ
       exact (hσ a) ▸ (h σ).le)
   have eq : ‖x‖ = 1 :=
     Complex.norm_eq_one_of_pow_eq_one (congrArg Subtype.val e) hn.ne'

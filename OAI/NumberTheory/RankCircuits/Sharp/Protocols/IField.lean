@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -15,10 +16,8 @@ theorem tc_of_i (h : ∃ x : F, x^2 = -1) : IsTotallyComplex F where
   isComplex _ := by
     obtain ⟨x,hx⟩ := h
     refine InfinitePlace.not_isReal_iff_isComplex.mp fun hr => ?_
-    let e := InfinitePlace.embedding_of_isReal hr
-    have hh := sq_nonneg (e x)
-    rw [← map_pow, hx, map_neg, map_one] at hh
-    norm_num at hh
+    have hh := sq_nonneg (InfinitePlace.embedding_of_isReal hr x)
+    norm_num [← map_pow, hx] at hh
 
 theorem common_field :
     ∃ (K : Type) (_ : Field K) (_ : NumberField K) (_ : IsGalois ℚ K),
@@ -26,8 +25,7 @@ theorem common_field :
       ∀ {F : Type} [Field F] [NumberField F], (∃ x : F, x^2 = -1) → Nonempty (K →+* F) := by
   let p : ℚ[X] := X^2 + 1
   refine ⟨p.SplittingField, inferInstance, {}, ?_, ?_, ?_⟩
-  · refine { to_normal := ?_ }
-    convert SplittingField.instNormal p
+  · exact { to_normal := by convert SplittingField.instNormal p }
   · have h := SplittingField.splits p
     rw [Polynomial.map_add, Polynomial.map_pow, map_X, Polynomial.map_one, ← C_1] at h
     obtain ⟨x,hx⟩ := h.exists_eval_eq_zero (by rw [degree_X_pow_add_C (by decide)]; decide)

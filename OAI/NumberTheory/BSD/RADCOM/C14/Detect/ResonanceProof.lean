@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Resonance
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Shear
@@ -114,9 +115,8 @@ theorem start_echo
   have len : len (d.extra M) = 1 := by
     rw [extra]
     exact M.packets.len_bpacket d.dummy_ok zero_le_one (by exact_mod_cast d.w_gt.le)
-  refine rules.mul (d.host_target M) (d.reg_extra M).toBHost e
-    (rules.target (d.reg_extra M) (len.symm ▸ zero_lt_one) ?_)
-  rw [len, mul_one, extra]
+  refine rules.adjoin (d.host_target M) (d.reg_extra M) e len ?_
+  rw [extra]
   exact dummy
 
 variable [M.Restores] [Kernel] [LitMult.Arithmetic]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
@@ -13,7 +14,7 @@ open scoped ENNReal
 
 namespace OAI.NumberTheory.BSD.RADCOM.HMat
 
-public theorem IsCost.pleasant_capacity [RegionTheory]
+public theorem IsCost.pleasant_capacity
     {ι : Type} {I C : HMat ι} (h : I.IsCost C) : Pleasant (I.capacity C) := by
   obtain ⟨K,_,hK⟩ := h.capacity_growth
   refine Pleasant.mono_continuous (by fun_prop) h.continuous_capacity (fun W =>

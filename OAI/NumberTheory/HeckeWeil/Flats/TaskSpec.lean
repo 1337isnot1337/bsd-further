@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.FeedbackSpec
 
@@ -109,9 +110,5 @@ def Tasks.eval (t : c.Tasks) (x : c.Exterior) : ℚ :=
 def Deploy (c : Scale) : Prop :=
   ∃ w : c.Worker, c.Taggable w ∧
     ∀ t : c.Tasks, ∃ p : c.Plan, ∀ x, t.eval x = p.eval w x
-
-/-- Deployment available at large parameters. -/
-class DeployAPI : Prop where
-  large (k : ℕ) : Large k Deploy
 
 end OAI.NumberTheory.HeckeWeil.Flats.Scale

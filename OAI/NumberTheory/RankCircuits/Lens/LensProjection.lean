@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.HitCost
-public import OAI.NumberTheory.RankCircuits.Lens.Product
 public import OAI.NumberTheory.RankCircuits.HX.BarProduct
 public import OAI.NumberTheory.RankCircuits.Rectangle.LensOn
 
@@ -40,30 +40,6 @@ structure HighProjection (s t : Slot) (p : HPrime) (k : ℕˢ)
 section
 variable {z} {s t : Slot} {p : HPrime} {k : ℕˢ}
 variable {E : RadialView Y} {f : ℕˢ → Y ⟶ₕ Y} {q : Y ⟶ₕ Z}
-variable {Y' Z' : z.H.Obj} {E' : RadialView Y'} {f' : ℕˢ → Y' ⟶ₕ Y'} {q' : Y' ⟶ₕ Z'}
-
-theorem LowProjection.prod (a : z.LowProjection s t p k E q)
-    (b : z.LowProjection s t p k E' q') :
-    z.LowProjection s t p k (E.prod E') (q.prod q') where
-  pairing := a.pairing
-  slice := by rw [Product.slice_prod,Product.comp_prod,a.slice,b.slice]
-  upper := by rw [Product.ker_prod,Obj.rollIm_prod]; exact Product.mono a.upper b.upper
-  lower := by
-    rw [Product.ker_prod,Product.slice_prod,Product.image_prod,Obj.rollIm_prod]
-    exact Product.mono a.lower b.lower
-
-theorem HighProjection.prod (a : z.HighProjection s t p k E f q)
-    (b : z.HighProjection s t p k E' f' q') :
-    z.HighProjection s t p k (E.prod E') (fun i => (f i).prod (f' i)) (q.prod q') where
-  pairing := a.pairing
-  slice := by rw [Product.slice_prod,Product.comp_prod,a.slice,b.slice]
-  upper ge := by
-    rw [Product.ker_prod,Product.range_prod]
-    exact Product.mono (a.upper ge) (b.upper ge)
-  lower le := by
-    rw [Product.ker_prod,Product.slice_prod,Product.image_prod,Product.range_prod]
-    exact Product.mono (a.lower le) (b.lower le)
-
 end
 
 variable {s t L H : Slot} {p : HPrime} {k : ℕˢ}

@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.QPrice.Block
 public import OAI.NumberTheory.RankCircuits.QPrice.Crude
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
-import OAI.NumberTheory.Transcendence.Tensor.Flat.Profile
+import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
 
 @[expose] public section
 noncomputable section
@@ -17,6 +18,23 @@ variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
 variable {s : Finset S} {w : ℝ} {X I : Type} [Finite X] [Fintype I]
   {n : ℕ}
 
+open Filter Topology in
+private lemma le_of_slow (I : Type) [Finite I] {x y c : ℝ} (hy : 0 ≤ y) (hc : 0 ≤ c)
+    (h : ∀ n : ℕ, x ^ n ≤ y ^ n * 2 ^ (c * bits (I → Fin (n + 1)))) : x ≤ y := by
+  have lim : Tendsto (fun ε : ℝ => y * (2:ℝ) ^ (c * ε)) (𝓝[>] 0)
+      (𝓝 (y * (2:ℝ) ^ (c * (0:ℝ)))) :=
+    tendsto_const_nhds.mul (tendsto_const_nhds.rpow
+      (tendsto_const_nhds.mul nhdsWithin_le_nhds) (.inl (by norm_num)))
+  rw [mul_zero, Real.rpow_zero, mul_one] at lim
+  apply ge_of_tendsto lim
+  filter_upwards [self_mem_nhdsWithin] with ε hε
+  obtain ⟨n, hn, he⟩ := ((eventually_gt_atTop 0).and
+    (eventually_bits_types I (show 0 < ε from hε))).exists
+  refine le_of_pow_le_pow_left₀ hn.ne' (by positivity) ((h n).trans ?_)
+  rw [mul_pow, ← Real.rpow_mul_natCast (by norm_num : (0:ℝ) ≤ 2), mul_assoc]
+  gcongr
+  norm_num
+
 private lemma expBot_nsmul (x) (n : ℕ) : expBot (n • x) = expBot x ^ n := by
   simpa using expBot_sum (Finset.range n) (fun _ => x)
 
@@ -25,7 +43,7 @@ private lemma le_of_log_types (I : Type) [Fintype I] {x y : WithBot ℝ} {c : �
     (h : ∀ n : ℕ, n • x ≤ n • y + ↑(c * Real.log (Fintype.card (I → Fin (n + 1))))) :
     x ≤ y := by
   rw [← expBot_le_expBot]
-  apply Flat.Profile.le_of_slow I (expBot_nonneg y) hc
+  apply le_of_slow I (expBot_nonneg y) hc
   intro n
   rw [mul_comm c, Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2), rpow_bits,
     Real.rpow_def_of_pos (by positivity)]

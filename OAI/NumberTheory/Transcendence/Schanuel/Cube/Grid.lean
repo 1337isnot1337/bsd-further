@@ -74,10 +74,7 @@ lemma expect_reset (hn : 0 < n) (f : (ι → ℕ) → ℝ) (i : ι) :
   have mem : ∀ a ∈ t, σ a ∈ t := by
     simp only [σ, t, Prod.forall, mem_product, mem_grid, mem_range]
     rintro x k ⟨hx,hk⟩
-    refine ⟨fun j => ?_, hx _⟩
-    by_cases h : j = i
-    · simpa [h]
-    rw [update_of_ne h]; exact hx j
+    exact ⟨fun j => by by_cases h : j = i <;> simp [h, hk, hx], hx _⟩
   rw [← expect_product']
   refine (expect_nbij' (g := fun p => f p.1) σ σ mem mem inv inv (fun _ _ => rfl)).trans ?_
   simp [t, expect_product, expect_const (nonempty_range_iff.mpr hn.ne')]
@@ -90,19 +87,12 @@ lemma expect_derivative_bound (hm : 0 < m) (hn : n ≤ 2*m) (i : ι)
   refine (abs_expect_le ..).trans (expect_le (grid_nonempty hm) fun x hx => ?_)
   have e (k : ℕ) : update x i k + step i 1 = update x i (k+1) := by
     ext j
-    by_cases h : j = i
-    · simp [h]
-    simp [update_of_ne h, step_of_ne h]
+    by_cases h : j = i <;> simp [h, update_of_ne, step_of_ne]
   rw [← mul_expect, expect_eq_sum_div_card, card_range]
   simp_rw [e]
   rw [sum_range_sub' (fun k => f (update x i k))]
-  have hx' (k : ℕ) (hk : k ≤ m) : update x i k ∈ box ι m := by
-    apply mem_box.mpr
-    intro j
-    by_cases h : j = i
-    · simpa [h]
-    rw [update_of_ne h]
-    exact (mem_grid.mp hx _).le
+  have hx' (k : ℕ) (hk : k ≤ m) : update x i k ∈ box ι m :=
+    mem_box.mpr fun j => by by_cases h : j = i <;> simp [h, hk, (mem_grid.mp hx j).le]
   rw [← mul_div_assoc, abs_div, abs_mul, Nat.abs_cast, Nat.abs_cast, div_le_iff₀ (by positivity)]
   calc
     _ ≤ (2*m : ℝ) * (C+C) :=
@@ -207,11 +197,6 @@ lemma core_twice : N r b ≤ 2*core r b := by
   unfold core
   omega
 
-lemma core_pos : 0 < core r b := by
-  have := N_pos r b
-  have := core_twice r b
-  omega
-
 lemma core_L : core r b + L r b = N r b := by
   have := twice_L_le r b
   unfold core; omega
@@ -242,10 +227,9 @@ lemma Batch.exists_ge (k : ℕ) : ∃ b : Batch, k ≤ b.n :=
 open Filter Topology
 
 lemma Batch.tendsto_h : Tendsto (fun k => (of k).h) atTop (𝓝 0) := by
-  unfold h
-  apply Tendsto.inv_tendsto_atTop
-  exact tendsto_natCast_atTop_atTop.comp (tendsto_atTop_mono (f := id)
-    (fun k => le_trans (Nat.le_succ _) Nat.lt_two_pow_self.le) tendsto_id)
+  simpa [h, of, Nat.cast_pow, ← inv_pow, pow_succ, mul_comm] using
+    (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (2 : ℝ)⁻¹) (by norm_num)
+      (by norm_num)).mul_const (2 : ℝ)⁻¹
 
 /-! ### Sites
 

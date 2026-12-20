@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Value
 
@@ -222,11 +223,6 @@ end Quasi
 lemma Tiny.pre_sub {g : Value A B} (k : Tiny (f - g)) (h : Value C A) :
     Tiny (f ∘ₑ h - g ∘ₑ h) := k.pre h
 
-lemma Onto.comp (hf : Onto f) {g : Value C A} (hg : Onto g) : Onto (f ∘ₑ g) := by
-  obtain ⟨r, k⟩ := hf.section_exists
-  obtain ⟨t, l⟩ := hg.section_exists
-  exact ⟨hf.quasi.comp hg.quasi, t ∘ₑ r, (hf.quasi.post_tiny (l.pre_sub r)).trans k⟩
-
 lemma MonoMap.unTiny (hf : MonoMap f) {g : Value C A} (k : Tiny (f ∘ₑ g)) : Tiny g := by
   obtain ⟨t, l⟩ := hf.decoder_exists
   have h := (k.post t).sub (l.pre_sub g)
@@ -246,23 +242,6 @@ lemma Quasi.monoMap_of (hf : Quasi f) (h : ∀ g : Value A A, Tiny (f ∘ₑ g) 
 lemma MonoMap.comp (hf : MonoMap f) {g : Value C A} (hg : MonoMap g) :
     MonoMap (f ∘ₑ g) :=
   (hf.quasi.comp hg.quasi).monoMap_of (fun _ h => hg.unTiny (hf.unTiny h))
-
-lemma Balanced.via_gate (hf : Balanced f) :
-    ∃ (K : Reg s) (g : Gate A (B ×ₑ K)), Value.fst _ _ ∘ₑ g.val = f := by
-  let k := fun i => {x : A i // f i x = f i 0}
-  have : ∀ i, Nonempty (k i) := fun _ => ⟨0, rfl⟩
-  let K : Reg s := {
-    carrier := k
-    group i := Reg.anyGroup _
-    bd := by
-      obtain ⟨M, h⟩ := A.bd
-      exact ⟨M, h.mono fun _ hi => (Scale.cost_mono
-        (Nat.card_le_card_of_injective _ Subtype.val_injective)).trans hi⟩ }
-  let e (i) (b) : {x : A i // f i x = b} ≃ K i :=
-    (Finite.card_eq.mp ((mul_left_inj' (Nat.card_pos.ne' : Nat.card (B i) ≠ 0)).mp
-      ((hf i b).trans (hf i _).symm))).some
-  use K, fun i => (Equiv.sigmaFiberEquiv (f i)).symm.trans (Equiv.sigmaEquivProdOfEquiv (e i))
-  rfl
 
 @[simp] lemma Onto.id : Onto (Value.id A) := Quasi.id.onto fun _ => Function.surjective_id
 

@@ -165,7 +165,6 @@ public theorem alignAPI [BackAPI] [Arithmetic] [SingleWall] [Pencil] :
     bpacket_le_test := fun h hr hw => M.proof_bpacket h hr hw
     align_short := fun ha h k he hr hw hw' hm => proof_short ha h k he hr hw hw' hm
     align_force := fun ha hn hk => deep_force ha hn hk
-    align_symm := proof_symm
     align_bracket := proof_bracket
   }
 

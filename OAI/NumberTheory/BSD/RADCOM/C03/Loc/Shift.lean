@@ -44,12 +44,6 @@ theorem shift_add (A) :
     v.shift t (v.shift (-t) A) = A := by
   rw [← shift_add, add_neg_cancel, shift_zero]
 
-theorem shift_injective : Function.Injective (v.shift t) :=
-  Function.LeftInverse.injective (v.shift_neg_shift t)
-
-@[simp] theorem shift_inj : v.shift t A = v.shift t B ↔ A = B :=
-  (v.shift_injective _).eq_iff
-
 theorem shift_mul (A B : W.C.Ob) :
     v.shift t (A * B) = v.shift t A * B :=
   (mul_assoc ..).symm
@@ -146,10 +140,6 @@ theorem shiftArr_add_arr (e : f.Par g) :
     v.shiftArr t (f + g) = v.shiftArr t f + v.shiftArr t g :=
   mul_add_arr _ e
 
-@[simp] theorem shiftArr_neg (f) :
-    v.shiftArr t (-f) = -v.shiftArr t f :=
-  mul_neg_arr ..
-
 theorem shiftArr_comp (e : f.tgt = g.src) :
     v.shiftArr t (g ⊚ f) = v.shiftArr t g ⊚ v.shiftArr t f :=
   id_mul_comp _ e
@@ -219,40 +209,17 @@ theorem shiftCut_im (f : W.C.Arr) :
   ⟨fun h => ⟨(v.mono_shiftArr t).mp h.mono, (v.epi_shiftArr t).mp h.epi⟩,
     fun h => ⟨(v.mono_shiftArr t).mpr h.mono, (v.epi_shiftArr t).mpr h.epi⟩⟩
 
-@[simp] theorem exact_shiftArr :
-    Exact (v.shiftArr t f) (v.shiftArr t g) ↔ Exact f g := by
-  constructor <;> rintro ⟨e, h⟩
-  · rw [src_shiftArr, tgt_shiftArr, shift_inj] at e
-    rw [← shiftCut_im, ← shiftCut_ker, shiftCut_inj] at h
-    exact ⟨e, h⟩
-  · refine ⟨by wt, ?_⟩
-    rw [← shiftCut_im, ← shiftCut_ker, h]
-
-@[simp] theorem shortExact_shiftArr :
-    ShortExact (v.shiftArr t f) (v.shiftArr t g) ↔ ShortExact f g :=
-  ⟨fun h => ⟨(v.exact_shiftArr t).mp h.toExact, (v.mono_shiftArr t).mp h.mono,
-      (v.epi_shiftArr t).mp h.epi⟩,
-    fun h => ⟨(v.exact_shiftArr t).mpr h.toExact, (v.mono_shiftArr t).mpr h.mono,
-      (v.epi_shiftArr t).mpr h.epi⟩⟩
-
 /-! ## Functor -/
 
 @[expose] section
 noncomputable section
 
 /-- Shift as a functor. -/
-def shiftMap : W.C.Map W.C where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob := v.shift t
-  arr := v.shiftArr t
-  src_arr := v.src_shiftArr t
-  tgt_arr := v.tgt_shiftArr t
-  arr_id' _ _ := shiftArr_id ..
-  arr_add' _ _ e _ _ := v.shiftArr_add_arr t e
-  arr_comp' _ _ e _ _ _ := v.shiftArr_comp t e
+def shiftMap : W.C.Map W.C :=
+  Sheet.Map.ofTotal (v.shift t) (v.shiftArr t) (v.src_shiftArr t) (v.tgt_shiftArr t)
+    (fun _ => shiftArr_id ..)
+    (fun _ _ e => v.shiftArr_add_arr t e)
+    (fun _ _ e => v.shiftArr_comp t e)
 
 instance : (v.shiftMap t).Total := ⟨fun _ => trivial⟩
 

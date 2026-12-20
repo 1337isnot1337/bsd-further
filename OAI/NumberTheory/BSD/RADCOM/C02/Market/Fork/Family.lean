@@ -389,11 +389,6 @@ namespace XReel
 variable {I : Type} [Fintype I] {Ω α : I → Type}
 variable {x y z : ∀ i, XReel C (Ω i) (α i)}
 
-lemma placeAt_pi (d : ℝ) : (pi x).placeAt d = pi (fun i => (x i).placeAt d) := by
-  ext1
-  · funext s; simp only [placeAt_shot, pi_shot, map_sum, XShot.pull_shift]
-  · rfl
-
 lemma Chase.pi {T : ∀ i, XCfg S K (α i)} {d : I → ℝ}
     (h : ∀ i, Chase (x i) (y i) (T i) (d i)) :
     Chase (pi x) (pi y) (∑ i, pull (proj i) (T i)) (∑ i, d i) where

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient
@@ -43,9 +44,8 @@ private theorem card_ann {M : Type*} [AddCommGroup M]
   rw [Nat.card_congr e.symm, Nat.card_congr e',
      Nat.card_congr (quotientEquivPiZMod N b h).toEquiv,
      Nat.card_pi, Nat.card_pi, ← Finset.prod_pow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Nat.card_zmod]
-  exact hG _ (smithNormalFormCoeffs_ne_zero b h i)
+  exact Finset.prod_congr rfl fun i _ => by
+    rw [Nat.card_zmod]; exact hG _ (smithNormalFormCoeffs_ne_zero b h i)
 
 public theorem card_integer_matrix_ker (A : Matrix ι ι ℤ) (hA : A.det ≠ 0) :
     Nat.card {x : ι → G // ∀ i, ∑ j, A i j • x j = 0} = A.det.natAbs ^ d := by
@@ -60,13 +60,9 @@ public theorem card_integer_matrix_ker (A : Matrix ι ι ℤ) (hA : A.det ≠ 0)
     _ = (LinearMap.det f).natAbs := (natAbs_det_equiv N e).symm
     _ = _ := by rw [LinearMap.det_toLin', Matrix.det_transpose]
   rw [← det, ← card_ann hG b N e.symm.finrank_eq]
-  refine Nat.card_congr ((b.constr ℤ).toEquiv.subtypeEquiv ?_)
-  intro x
+  refine Nat.card_congr ((b.constr ℤ).toEquiv.subtypeEquiv fun x => ?_)
   rw [zero_iff (b.map e)]
-  apply forall_congr'
-  intro i
-  rw [LinearMap.comp_apply, Basis.map_apply]
-  change _ ↔ b.constr ℤ x (f (b i)) = 0
-  simp [b,f,Matrix.toLin'_apply,Matrix.mulVec_single]
+  refine forall_congr' fun i => ?_
+  simp [b,f,e,N,Matrix.toLin'_apply,Matrix.mulVec_single, LinearMap.comp_apply, Basis.map_apply]
 
 end OAI.NumberTheory.BSD.RADCOM

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Spec
@@ -136,7 +137,6 @@ private theorem cost_eq (W : Coh) (A X) :
 variable (W) in
 public theorem towardRules [RedRules W] : TowardRules W where
   bundle_toward v hh a _ := v.bundle_qmod hh a _
-  below_toward v hh a _ := v.below_qmod hh a _
   H_toward v hh a _ := congrArg Ob.back (v.eta_qmod hh a _)
   r_toward v hh a _ := (v.below_qmod hh a _).r.symm
   regular_toward v hh a _ _ := by
@@ -156,7 +156,6 @@ public theorem towardRules [RedRules W] : TowardRules W where
     rw [toward_eq, cost_eq, cost_eq, v.eta_qmod hh x.bundle,
       v.qdeg_qmod hh x.reg (orth_le ..), bmass,
       ← W.charge.gap_orth _ (bar_le ..), orth_bar hh x]
-  toward_full v hh a := by rw [toward_eq, bred, orth_full, v.qmod_bot hh a]
   toward_mul_right v hh a hu b := by
     rw [toward_eq, toward_eq, ← v.rmul_full_bred hh hu, red_mul, orth_rmul_full hu]
     exact v.qmod_mul_full hh a b (orth_le ..)
@@ -283,15 +282,6 @@ private theorem mk_charge {f : W.C.Back.Arr}
       W.cost B Y - W.cost B (Y ⊔ (W.Harr f).map X) := by
   exact of_paid hh hf hub (paid_cost v hh rx ry hf)
 
-private theorem mk_charge_map {f : W.C.Back.Arr} (rx : W.Regular A X)
-    (b : W.Bundle B) (hf : f :ₒ A.back ⟶ B.back) (v : W.Place) (hh : 0 ≤ h) :
-    W.bmass.gap (v.bar h B ((W.Harr f).map X))
-        ((v.bredArr h f).map (v.bar h A X)) ≤
-      W.cost A X - W.cost A (X ⊓ (W.Harr f).ker) -
-        W.cost B ((W.Harr f).map X) := by
-  simpa only [bot_sup_eq, comap_bot, v.bar_bot hh b, cost_bot, add_zero] using
-    (paid_cost v hh rx b.regular_bot hf).2.1
-
 private theorem spent_pair (v : W.Place) (hh : 0 ≤ h) (x : W.Regular A X) (y : W.Regular A Y) :
     Spend (v.bar h A X ⊓ v.bar h A Y) (v.bar h A (X ⊓ Y))
       (W.cost A X - W.cost A (X ⊓ Y) + W.cost A Y - W.cost A (X ⊔ Y)) ∧
@@ -313,15 +303,11 @@ variable (W) in
 public theorem chargeRules : ChargeRules W where
   charge_many := mk_charge_many
   charge := mk_charge
-  charge_map := mk_charge_map
   charge_inf x y v hh := (spent_pair v hh x y).1.1
   charge_sup x y v hh := (spent_pair v hh x y).2.1
   bar_inf x y v hh :=
     ((spent_pair v hh x.toRegular y.toRegular).1.2 (by
       simp [x.cost, y.cost, (x.inf y).cost, (x.sup y).cost])).symm
-  bar_sup x y v hh :=
-    (spent_pair v hh x.toRegular y.toRegular).2.2 (by
-      simp [x.cost, y.cost, (x.inf y).cost, (x.sup y).cost])
   bar_map x b hf v hh := by
     simpa only [v.bar_bot hh b.bundle, bot_sup_eq] using
       (paid_free v hh x b.free_bot hf).2.2 le_rfl

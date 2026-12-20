@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Axes
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Diary
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.C12.Axes.Embed
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Constant
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
@@ -99,7 +99,7 @@ end Exhibits
 lemma calibrated (ho : Ortho o) : (spectrum H D o).Calibrated Y.c :=
   ⟨fun hf => Exhibits.gram hf ho⟩
 
-lemma laws [T.Laws] [Pen.Laws] [Pen.FamilyAPI T W] [H.Laws]
+lemma laws [T.Laws] [Pen.Laws] [H.Laws]
     (hh : Hot Y H) (ho : Ortho o) (hor : ∀ v, Shows H D (fun _ => eval o v)) :
     (spectrum H D o).Laws where
   family hf := (Exhibits.diag hf).family
@@ -111,11 +111,7 @@ lemma laws [T.Laws] [Pen.Laws] [Pen.FamilyAPI T W] [H.Laws]
   semi hf _ hu := by
     rw [← Exhibits.gram hf ho]
     exact (Exhibits.diag hf).semi_E (Exhibits.axis hf) hu
-  congr hf eq := by
-    obtain ⟨d,h,k,f⟩ := hf
-    exact ⟨d, h, k, fun i hi => by rw [f i hi, eq i hi]⟩
   iso hf := Exhibits.iso hf
-  prod hf := Exhibits.prod hf
   joint hf hg j hk := by
     have f := (Exhibits.diag hf).family
     have g := (Exhibits.diag hg).family
@@ -127,12 +123,6 @@ lemma laws [T.Laws] [Pen.Laws] [Pen.FamilyAPI T W] [H.Laws]
     obtain ⟨d,h,k,f⟩ := hf
     exact ⟨d.slice sub, fun i hi => h i (sub hi), k.slice,
       fun i hi => (d.vec_slice sub hi).trans (f i (sub hi))⟩
-  ren {F v s e} hf he sub := by
-    obtain ⟨d,h,k,f⟩ := hf
-    have ce : ∀ i ∈ s, color (e i) = color i :=
-      fun i hi => (h _ (sub i hi)).trans (he i hi).symm
-    exact ⟨d.ren ce sub, he, k.ren ce,
-      fun i hi => (d.vec_ren ce sub hi).trans (f _ (sub i hi))⟩
   of_one hf := Exhibits.of_one hh hf
   exists_shows := Exhibits.rich hh hor
 
@@ -183,7 +173,7 @@ lemma hot {V : Oven T W Z} (hy : Y.Good) (h : V.Heat (Y.push W.NIncl)) : Hot Y V
   sound hb := (hy.valid_c.fine hb).sound (fun _ _ => (Y.neutral ..).bundle)
   emp := hy.valid_c.emp
 
-public theorem synthesis [DiagonalTheory] [Pen.Laws] [Pen.FamilyService] :
+public theorem synthesis [DiagonalTheory] [Pen.Laws] :
     Synthesis where
   build _ _ _ _ hs _ hy _ _ _ _ hh hv st _ _ _ hc := by
     obtain ⟨d,hD⟩ := DiagonalTheory.diary hy

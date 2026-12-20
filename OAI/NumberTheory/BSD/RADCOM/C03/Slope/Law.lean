@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawDefs
 public import Mathlib.Analysis.Convex.Function
@@ -76,8 +77,6 @@ lemma le_dev (t : ℝ) : |a.moment - a.mass * t| ≤ a.dev t := by
   measureReal_nnreal_smul_apply _
 lemma mass_scale {r : ℝ} (hr : 0 ≤ r) : (a.scale r).mass = r * a.mass := by
   rw [scale, mass_smul, Real.coe_toNNReal _ hr]
-lemma mass_normalize : a.normalize.mass = a.mass / a.mass := by
-  rw [normalize, mass_scale _ (inv_nonneg.mpr a.mass_nonneg), div_eq_inv_mul]
 
 @[simp] lemma moment_zero : (0 : SLaw).moment = 0 := by simp [moment]
 @[simp] lemma moment_dirac (x) : (dirac x).moment = x := by simp [moment]
@@ -88,8 +87,6 @@ lemma mass_normalize : a.normalize.mass = a.mass / a.mass := by
   integral_smul_nnreal_measure _ _
 lemma moment_scale {r : ℝ} (hr : 0 ≤ r) : (a.scale r).moment = r * a.moment := by
   rw [scale, moment_smul, Real.coe_toNNReal _ hr]
-lemma moment_normalize : a.normalize.moment = a.moment / a.mass := by
-  rw [normalize, moment_scale _ (inv_nonneg.mpr a.mass_nonneg), div_eq_inv_mul]
 
 @[simp] lemma call_zero (t) : (0 : SLaw).call t = 0 := by simp [call]
 @[simp] lemma call_dirac (x) (t) : (dirac x).call t = max (x - t) 0 := by simp [call]
@@ -100,8 +97,6 @@ lemma moment_normalize : a.normalize.moment = a.moment / a.mass := by
   integral_smul_nnreal_measure _ _
 lemma call_scale {r : ℝ} (hr : 0 ≤ r) (t) : (a.scale r).call t = r * a.call t := by
   rw [scale, call_smul, Real.coe_toNNReal _ hr]
-lemma call_normalize (t) : a.normalize.call t = a.call t / a.mass := by
-  rw [normalize, call_scale _ (inv_nonneg.mpr a.mass_nonneg), div_eq_inv_mul]
 
 @[simp] lemma put_zero (t) : (0 : SLaw).put t = 0 := by simp [put]
 @[simp] lemma put_dirac (x) (t) : (dirac x).put t = max (t - x) 0 := by simp [put]
@@ -112,8 +107,6 @@ lemma call_normalize (t) : a.normalize.call t = a.call t / a.mass := by
   integral_smul_nnreal_measure _ _
 lemma put_scale {r : ℝ} (hr : 0 ≤ r) (t) : (a.scale r).put t = r * a.put t := by
   rw [scale, put_smul, Real.coe_toNNReal _ hr]
-lemma put_normalize (t) : a.normalize.put t = a.put t / a.mass := by
-  rw [normalize, put_scale _ (inv_nonneg.mpr a.mass_nonneg), div_eq_inv_mul]
 
 @[simp] lemma dev_zero (t) : (0 : SLaw).dev t = 0 := by simp [dev]
 @[simp] lemma dev_dirac (x) (t) : (dirac x).dev t = |x - t| := by simp [dev]
@@ -122,13 +115,8 @@ lemma put_normalize (t) : a.normalize.put t = a.put t / a.mass := by
   integral_add_measure (a.dev_int t) (b.dev_int t)
 @[simp] lemma dev_smul (r : ℝ≥0) (t) : (r • a).dev t = r * a.dev t :=
   integral_smul_nnreal_measure _ _
-lemma dev_scale {r : ℝ} (hr : 0 ≤ r) (t) : (a.scale r).dev t = r * a.dev t := by
-  rw [scale, dev_smul, Real.coe_toNNReal _ hr]
-lemma dev_normalize (t) : a.normalize.dev t = a.dev t / a.mass := by
-  rw [normalize, dev_scale _ (inv_nonneg.mpr a.mass_nonneg), div_eq_inv_mul]
 
 lemma μ_scale (r) : (a.scale r).μ = r.toNNReal • a.μ := rfl
-lemma μ_normalize : a.normalize.μ = a.mass⁻¹.toNNReal • a.μ := rfl
 
 section
 variable {ι : Type*} (s : Finset ι) (f : ι → SLaw)
@@ -169,14 +157,6 @@ instance : IsCancelAdd SLaw := by
 @[simp] lemma add_eq_zero : a + b = 0 ↔ a = 0 ∧ b = 0 := by
   rw [← mass_eq_zero, mass_add, add_eq_zero_iff_of_nonneg a.mass_nonneg b.mass_nonneg]
   simp
-
-lemma scale_mass_normalize : a.normalize.scale a.mass = a := by
-  by_cases h : a = 0
-  · simp [h, scale]
-  apply call_ext
-  intro t
-  rw [call_scale _ a.mass_nonneg, call_normalize,
-    mul_div_cancel₀ _ (a.mass_pos.mpr h).ne']
 
 @[simp] lemma normalize_zero : (0 : SLaw).normalize = 0 := by simp [normalize, scale]
 
@@ -228,11 +208,6 @@ lemma lower_iff (t) : a.Lower t ↔ a.put t = 0 := by
   rw [put, integral_eq_zero_iff_of_nonneg (f := fun x ↦ max (t - x) 0)
     (fun _ ↦ le_max_right ..) (a.put_int _)]
   exact eventually_congr (.of_forall fun _ ↦ (max_eq_right_iff.trans sub_nonpos).symm)
-
-lemma upper_reflect_iff (t) : a.reflect.Upper t ↔ a.Lower (-t) := by
-  rw [upper_iff, lower_iff, call_reflect]
-lemma lower_reflect_iff (t) : a.reflect.Lower t ↔ a.Upper (-t) := by
-  rw [upper_iff, lower_iff, put_reflect]
 
 section
 variable {a b}
@@ -341,12 +316,9 @@ lemma call_lipschitz : LipschitzWith ⟨a.mass, a.mass_nonneg⟩ a.call :=
   LipschitzWith.of_dist_le_mul fun s t ↦ by rw [Real.dist_eq, Real.dist_eq]; exact a.call_lip s t
 lemma put_lipschitz : LipschitzWith ⟨a.mass, a.mass_nonneg⟩ a.put :=
   LipschitzWith.of_dist_le_mul fun s t ↦ by rw [Real.dist_eq, Real.dist_eq]; exact a.put_lip s t
-lemma dev_lipschitz : LipschitzWith ⟨a.mass, a.mass_nonneg⟩ a.dev :=
-  LipschitzWith.of_dist_le_mul fun s t ↦ by rw [Real.dist_eq, Real.dist_eq]; exact a.dev_lip s t
 
 lemma call_continuous : Continuous a.call := a.call_lipschitz.continuous
 lemma put_continuous : Continuous a.put := a.put_lipschitz.continuous
-lemma dev_continuous : Continuous a.dev := a.dev_lipschitz.continuous
 
 lemma call_convex : ConvexOn ℝ univ a.call := by
   apply convexOn_of_slope_mono_adjacent convex_univ
@@ -354,16 +326,6 @@ lemma call_convex : ConvexOn ℝ univ a.call := by
   rw [← neg_le_neg_iff, ← neg_div, ← neg_div, neg_sub, neg_sub]
   exact (a.call_secant hyz).2.trans
     ((measureReal_mono Ioi_subset_Ici_self).trans (a.call_secant hxy).1)
-
-lemma put_convex : ConvexOn ℝ univ a.put := by
-  refine ⟨convex_univ, ?_⟩
-  intro s _ t _ x y hx hy h
-  simpa only [smul_neg, ← neg_add, call_reflect, neg_neg] using
-    a.reflect.call_convex.2 (mem_univ (-s)) (mem_univ (-t)) hx hy h
-
-lemma dev_convex : ConvexOn ℝ univ a.dev := by
-  rw [← funext (a.call_add_put)]
-  exact a.call_convex.add a.put_convex
 
 lemma call_tail : Tendsto a.call atTop (𝓝 0) := by
   rw [← integral_zero ℝ ℝ (μ := a.μ)]

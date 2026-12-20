@@ -1,11 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.LowerShort
 public import OAI.NumberTheory.RankCircuits.XL.Modularity
 public import OAI.NumberTheory.HeckeWeil.E1.Hadamard
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
-import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Atlas
+import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Nonvanishing
+import OAI.NumberTheory.BSD.RADCOM.ST.Rankin.Atlas
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.EulerLog
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Zeta
 import OAI.NumberTheory.RankCircuits.XL.Classic.Cadence
@@ -13,9 +14,8 @@ import OAI.NumberTheory.RankCircuits.XL.Classic.Cadence
 /-!
 # Analytic input to packet energy
 
-From the seed arithmetic, modularity and rational zeta inputs.
-The completed function used here is a particular Mellin completion;
-we use the Mellin description for growth.
+The price floor and the rational zeta bound rule out zeros on the right.
+The modular Mellin integral supplies growth and the functional equation.
 -/
 
 noncomputable section
@@ -121,15 +121,6 @@ lemma growth {N : ℕ} [NeZero N]
 
 end Growth
 
-lemma unique {E : WeierstrassCurve ℚ} {L Q : ℂ → ℂ}
-    (hL : IsLFunction E L) (hQ : IsLFunction E Q) : L = Q := by
-  have hu : L =ᶠ[𝓝 (2:ℂ)] Q := by
-    filter_upwards [(DirSeries.half_open (3/2)).mem_nhds
-      (show 3/2 < (2:ℂ).re by norm_num)] with s hs
-    exact (hL.2 s hs).unique (hQ.2 s hs)
-  exact AnalyticOnNhd.eq_of_eventuallyEq (fun z _ => hL.1.analyticAt z)
-    (fun z _ => hQ.1.analyticAt z) hu
-
 open Complex
 
 def factor (c z : ℂ) : ℂ := exp (c*z) * Gamma z
@@ -197,9 +188,8 @@ public theorem continuation {A : Atlas} (ha : A.Strong) {E : WeierstrassCurve �
     (he : ∀ p : Nat.Primes,
       (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val) = A.poly p) :
     ∃ L, IsLFunction E L ∧ (∀ s : ℂ, 3 / 2 < s.re → L s = LSeries A.tune s) ∧
-    ((∀ s : ℂ, 1 < s.re → L s ≠ 0) → ∀ a : ℕ, analyticOrderAt L 1 = (a : ℕ∞) →
-      ∀ tr, tr =ᶠ[cofinite] A.trace → ∀ S : Set Nat.Primes, Sᶜ.Finite →
-        Coarse (fun x => ramps S (pairTrace tr) x + a * x^2 / 2)) := by
+    (∀ a : ℕ, analyticOrderAt L 1 = (a : ℕ∞) →
+      ∀ tr, tr =ᶠ[cofinite] A.trace → PrimeEstimates tr a) := by
   obtain ⟨N, hn⟩ := ha
   let : NeZero N := ⟨hn.pos.ne'⟩
   obtain ⟨f, hs, hfr⟩ := hn.cusp
@@ -215,27 +205,14 @@ public theorem continuation {A : Atlas} (ha : A.Strong) {E : WeierstrassCurve �
     unfold OAI.NumberTheory.RankCircuits.HW.localFactor
     simp_rw [he]
     exact A.euler hσ
-  refine ⟨_, hQ, fun _ hσ => plain_eq hs hσ, fun hr a ho tr heq S hS => ?_⟩
+  refine ⟨_, hQ, fun _ hσ => plain_eq hs hσ, fun a ho tr heq =>
+    ⟨ST.Rankin.rankinBound_of_atlas A ⟨N, hn⟩ tr heq, ?_⟩⟩
+  intro B G m hG hR rh
   obtain ⟨T,hb,ht⟩ := logarithm he hQ.2 heq
+  have hr := m.price_nonvanishing hG hR rh hQ.1 hb ht
+  refine ⟨Scalar.bound rh, fun S hS => ?_⟩
   simpa only [zero_mul, sub_zero] using coarse_ramps (complete hd hw hf hr ho ht) hb hS
 
-theorem bound (hm : XL.Modularity) (har : Arithmetic)
-    {W : Curve} {a : ℕ} (h : HasOrder W a)
-    (S : Set Nat.Primes) (hS : Sᶜ.Finite) :
-    Coarse (fun x => ramps S (pairTrace W.tr) x + a * x^2 / 2) := by
-  obtain ⟨E,hE,u,hu,L,hL,ho⟩ := h
-  change IsLFunction E L at hL
-  obtain ⟨A,ha,he⟩ := hm E hE
-  obtain ⟨Q,hQ,_,ramp⟩ := continuation ha he
-  obtain rfl := unique hL hQ
-  exact ramp (har E hE L hL).1 a ho W.tr (eventually_trace u hu he) S hS
-
 end Elliptic
-
-public theorem provideAnalyticInput
-    (hm : OAI.NumberTheory.RankCircuits.XL.Modularity) (har : OAI.NumberTheory.RankCircuits.Arithmetic)
-    (rh : OAI.NumberTheory.RankCircuits.Zeta.RH ℚ) :
-    AnalyticInput where
-  ramps h := ⟨Scalar.bound rh, Elliptic.bound hm har h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Energy

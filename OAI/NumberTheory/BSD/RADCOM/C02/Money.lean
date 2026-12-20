@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Topology.Algebra.Group.ContinuousDiv
 
@@ -28,12 +29,10 @@ private def small : Submodule ℝ (I → ℝ) where
   carrier := {f | Tendsto f U (𝓝 0)}
   add_mem' := by
     intro _ _ hf hg
-    change Tendsto _ _ _
     simpa only [zero_add] using! Tendsto.add hf hg
   zero_mem' := tendsto_const_nhds
   smul_mem' := by
     intro c _ hf
-    change Tendsto _ _ _
     simpa only [mul_zero] using! Tendsto.const_mul c hf
 
 public section
@@ -195,9 +194,6 @@ theorem mk_add (f g : I → ℝ) :
 theorem mk_sub (f g : I → ℝ) :
     mk U (fun i => f i - g i) = mk U f - mk U g := map_sub (mk U) f g
 
-theorem mk_mul (a : ℝ) (f : I → ℝ) :
-    mk U (fun i => a * f i) = a • mk U f := map_smul (mk U) a f
-
 open Classical in
 /-- Send internal charges to `WithBot Money`. -/
 def bill (U : Ultrafilter I) (p : I → WithBot ℝ) : WithBot (Money U) :=
@@ -229,10 +225,8 @@ theorem cases_bill (U : Ultrafilter I) (p : I → WithBot ℝ) :
     ∃ f : I → ℝ, (∀ᶠ i in U, p i = (f i : WithBot ℝ)) ∧ bill U p = (mk U f : WithBot (Money U)) := by
   by_cases h : bill U p = ⊥
   · exact .inl ⟨bill_eq_bot.mp h, h⟩
-  · have k : ∀ᶠ i in U, p i = (((p i).unbotD 0 : ℝ) : WithBot ℝ) := (bill_ne_bot.mp h).mono (by
-      intro i hi
-      obtain ⟨_, he⟩ := WithBot.ne_bot_iff_exists.mp hi
-      simp [← he])
+  · have k : ∀ᶠ i in U, p i = (((p i).unbotD 0 : ℝ) : WithBot ℝ) := (bill_ne_bot.mp h).mono fun i hi => by
+      cases hp : p i <;> simp_all
     exact .inr ⟨_, k, bill_of_coe k⟩
 
 theorem bill_le :

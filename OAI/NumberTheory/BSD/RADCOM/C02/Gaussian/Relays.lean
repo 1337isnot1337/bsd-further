@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Whiten
+public import OAI.NumberTheory.HeckeWeil.G.DupStage
 public import OAI.NumberTheory.BSD.RADCOM.C02.Anchor
 
 /-!

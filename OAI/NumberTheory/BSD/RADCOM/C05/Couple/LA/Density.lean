@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
@@ -29,8 +30,6 @@ variable {k : Kinds}
 namespace Density
 
 section Split
-
-variable [HMat.RegionTheory]
 
 theorem shape_split {a s : Shape k} (h : a.Fits s) :
     ∃ b d, a.Same b ∧ b + d = s ∧ b.Apart d := by
@@ -144,8 +143,6 @@ theorem pad_mono (r : Response ad v)
 
 @[expose] public def pred (c : ℝ) (L : Slot k) : ℝ :=
   L.width.relDelta (L.width + c • L.pair)
-
-variable [HMat.RegionTheory]
 
 public theorem pred_unpaired (c : ℝ) (hd : L.pair = 0) : pred c L = 1 := by
   rw [pred, hd, smul_zero, add_zero, HMat.relDelta_self L.nonneg]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import OAI.NumberTheory.RankCircuits.Trop.Attr
@@ -75,7 +76,7 @@ inductive Form where
   | cmp (type g x y : Expr)
   | atom
 
-private def form (e : Expr) : MetaM Form := do
+def form (e : Expr) : MetaM Form := do
   if let .forallE _ p q _ := e then
     if !q.hasLooseBVars && (← isProp p) then return .imp p q
     return .atom
@@ -94,8 +95,11 @@ private def form (e : Expr) : MetaM Form := do
     | Growth.Grow k _ _ g x y => .cmp k g x y
     | _ => .atom
 
-/-- Guess the carrier from goals/hypotheses in order. -/
-partial def inferField? (cfg : Config) (props : List Expr) : MetaM (Option FieldCtx) :=
+/-- Guess the carrier from goals/hypotheses in order. `step` and `field`
+default to this parser's; xtrop passes its own. -/
+partial def inferField? (cfg : Config) (props : List Expr)
+    (step : Expr → MetaM (Option Expr) := step? cfg)
+    (field : Expr → MetaM (Option FieldCtx) := field?) : MetaM (Option FieldCtx) :=
   go props {} {}
 where
   go (props : List Expr) (seen tried : Std.HashSet Expr) : MetaM (Option FieldCtx) := do
@@ -103,14 +107,14 @@ where
     let e::rest := props | return none
     if seen.contains e then return ← go rest seen tried
     let seen := seen.insert e
-    if let some e' ← step? cfg e then return ← go (e'::rest) seen tried
+    if let some e' ← step e then return ← go (e'::rest) seen tried
     match ← form e with
     | .un p => go (p::rest) seen tried
     | .and p q | .or p q | .iff p q => go (p::q::rest) seen tried
     | .imp p q => go (q::p::rest) seen tried
     | .eq k .. | .order k .. | .cmp k .. =>
       if !tried.contains k then
-        if let some f ← field? k then return some f
+        if let some f ← field k then return some f
       go rest seen (tried.insert k)
     | _ => go rest seen tried
 
@@ -137,6 +141,10 @@ structure Context where
   config : Config
   hook : Hook := {}
 
+inductive Pending where
+  | trigger (e : Expr) (f : Name) (ns : Array Name)
+  | custom (idx : Nat)
+
 structure State where
   dag : Dag.State
   chain : NatChain.Calls := {}
@@ -144,18 +152,38 @@ structure State where
   known : Std.HashMap Expr Var := {}
   atoms : Std.HashMap Expr Var := {}
   checks : Std.HashMap (Expr × Expr) Bool := {}
-  pending : Array (Expr × Name × Array Name) := #[]
+  pending : Array Pending := #[]
 
 abbrev M := ReaderT Context (StateRefT State Canon.M)
 
-private def dag (t : Dag.M α) : M α :=
+/-- Optional low-level callbacks for derived frontends (e.g. `xtrop`).
+Defaults preserve plain `trop` behavior. -/
+structure Callbacks where
+  tag : String := "trop"
+  step? : Config → Expr → MetaM (Option Expr) := Parse.step?
+  homOps : Bool := false
+  fallback? : (Expr → M Var) → Expr → M (Option Var) := fun _ _ => pure none
+  onBinOp : Name → Var → Var → Var → M Unit := fun _ _ _ _ => pure ()
+  onAbs : Var → Var → M Unit := fun _ _ => pure ()
+  onParsedK : (Expr → M Var) → Expr → Var → M Unit := fun _ _ _ => pure ()
+  onAsk : Var → Bool → Bool → Option Expr → M Unit := fun _ _ _ _ => pure ()
+  liftEq? : (Expr → M Var) → Expr → Expr → Expr → Expr → M (Option Lit) :=
+    fun _ _ _ _ _ => pure none
+  liftOrder? : (Expr → M Var) → Expr → Expr → Bool → Bool → Expr → Expr → M (Option Lit) :=
+    fun _ _ _ _ _ _ _ => pure none
+  hint : (Expr → M Var) → Expr → Expr → M Var := fun _ x _ => do
+    throwError "trop: hint {x} should have type {(← read).f.type}"
+  onHint : Var → M Unit := fun _ => pure ()
+  pollCustom : (Expr → Expr → M Unit) → Nat → M Unit := fun _ _ => pure ()
+
+def dag (t : Dag.M α) : M α :=
   modifyGet fun s =>
     let (x,d) := t.run s.dag
     (x,{ s with dag := d })
 
 private def input (t : Input.M α) : M α := dag (Dag.input t)
 
-private def checkEq (x y : Expr) (mode : TransparencyMode := .instances) : M Bool := do
+def checkEq (x y : Expr) (mode : TransparencyMode := .instances) : M Bool := do
   if x == y then return true
   -- cache used with one mode per task
   if let some b := (← get).checks[(x,y)]? then return b
@@ -163,15 +191,18 @@ private def checkEq (x y : Expr) (mode : TransparencyMode := .instances) : M Boo
   modify fun s => { s with checks := s.checks.insert (x,y) b }
   return b
 
-private def fn (n : Name) : M Expr := return (← read).f.fn n
+def fn (n : Name) : M Expr := return (← read).f.fn n
 
 private def checkK (x : Expr) : M Bool := do checkEq x (← read).f.type
+
+def pushPending (p : Pending) : M Unit :=
+  modify fun s => { s with pending := s.pending.push p }
 
 private def pend (e : Expr) : M Unit := do
   if (← read).config.triggers then
     if let some f := e.getAppFn.constName? then
       if let some ns := (triggers.getState (← getEnv)).find? f then
-        modify fun s => { s with pending := s.pending.push (e,f,ns) }
+        pushPending (.trigger e f ns)
 
 private def canonical (e : Expr) (isProp := false) : M Expr := do
   let c := (← read).config
@@ -187,6 +218,7 @@ private def atomic (e : Expr) : M Var := do
   return v
 
 private def readNat? (e : Expr) : M (Option Nat) := do
+  if e.isConstOf ``Nat.zero then return some 0
   let some n ← getNatValue? e | return none
   if ← checkEq e (mkRawNatLit n) .default then return some n
   return none
@@ -199,109 +231,139 @@ private def readInt? (e : Expr) : M (Option Int) := do
   if ← checkEq e ctor .default then return some n
   return none
 
-private def unaryOK (e : Expr) (op : Name) : M Bool := do checkEq e.appFn! (← fn op)
-private def binaryOK (e : Expr) (op : Name) : M Bool := do checkEq e.appFn!.appFn! (← fn op)
+def unaryOK (e : Expr) (op : Name) : M Bool := do checkEq e.appFn! (← fn op)
+def binaryOK (e : Expr) (op : Name) : M Bool := do checkEq e.appFn!.appFn! (← fn op)
 
-private def natural (e nExpr : Expr) : M Var := do
-  let some n ← readNat? nExpr | atomic e
+private def fallback (cb : Callbacks) (recK : Expr → M Var) (e : Expr) : M Var := do
+  if let some v ← cb.fallback? recK e then return v
+  atomic e
+
+private def natural (cb : Callbacks) (recK : Expr → M Var) (e nExpr : Expr) : M Var := do
+  let some n ← readNat? nExpr | fallback cb recK e
   if n == 0 then
-    if ← checkEq e (← fn ``Op.zero) then dag Dag.zero else atomic e
+    if ← checkEq e (← fn ``Op.zero) then dag Dag.zero else fallback cb recK e
   else if n == 1 then
-    if ← checkEq e (← fn ``Op.one) then dag Dag.one else atomic e
+    if ← checkEq e (← fn ``Op.one) then dag Dag.one else fallback cb recK e
   else
     let ref := mkApp (← fn ``Op.natural) (mkRawNatLit (n-2))
-    if ← checkEq e ref then dag (Dag.natCast e n) else atomic e
+    if ← checkEq e ref then dag (Dag.natCast e n) else fallback cb recK e
 
-private def parsePow (recK : Expr → M Var) (e α β x n : Expr) : M Var := do
-  unless ← checkK α do return ← atomic e
+private def parsePow (cb : Callbacks) (recK : Expr → M Var) (e α β x n : Expr) : M Var := do
+  unless ← checkK α do return ← fallback cb recK e
   if ← checkEq β (mkConst ``Nat) then
     if ← binaryOK e ``Op.pow then
       if let some i ← readNat? n then return ← dag (Dag.pow e (← recK x) i)
   else if ← checkEq β (mkConst ``Int) then
     if ← binaryOK e ``Op.zpow then
       if let some i ← readInt? n then return ← dag (Dag.zpow e (← recK x) i)
-  atomic e
+  fallback cb recK e
 
-private def parseOp (recK : Expr → M Var) (e : Expr) : M Var := do
+private def parseOp (cb : Callbacks) (recK : Expr → M Var) (e : Expr) : M Var := do
+  let fb := fallback cb recK
   let unary name (x : Expr) (op : Expr → Var → Dag.M Var) : M Var := do
-    if ← unaryOK e name then dag (op e (← recK x)) else atomic e
+    if ← unaryOK e name then dag (op e (← recK x)) else fb e
   let binary name (x y : Expr) (op : Expr → Var → Var → Dag.M Var) : M Var := do
-    if ← binaryOK e name then dag (op e (← recK x) (← recK y)) else atomic e
+    unless ← binaryOK e name do return ← fb e
+    let x ← recK x
+    let y ← recK y
+    let z ← dag (op e x y)
+    cb.onBinOp name z x y
+    return z
   let hetero name (α β x y : Expr) op : M Var := do
-    if (← checkK α) && (← checkK β) then binary name x y op else atomic e
+    if (← checkK α) && (← checkK β) then binary name x y op else fb e
   match_expr e with
-    | OfNat.ofNat _ n _ => natural e n
+    | OfNat.ofNat _ n _ => natural cb recK e n
     | HAdd.hAdd α β _ _ x y => hetero ``Op.add α β x y Dag.add
     | HSub.hSub α β _ _ x y => hetero ``Op.sub α β x y Dag.sub
     | HMul.hMul α β _ _ x y => hetero ``Op.mul α β x y Dag.mul
     | HDiv.hDiv α β _ _ x y => hetero ``Op.div α β x y Dag.div
     | Neg.neg _ _ x => unary ``Op.neg x Dag.neg
     | Inv.inv _ _ x => unary ``Op.inv x Dag.inv
-    | abs _ _ _ x => unary ``Op.absolute x Dag.absolute
+    | abs _ _ _ x =>
+      unless ← unaryOK e ``Op.absolute do return ← fb e
+      let x ← recK x
+      let z ← dag (Dag.absolute e x)
+      cb.onAbs z x
+      return z
+    | Add.add _ _ x y => if cb.homOps then binary ``Op.add x y Dag.add else fb e
+    | Sub.sub _ _ x y => if cb.homOps then binary ``Op.sub x y Dag.sub else fb e
+    | Mul.mul _ _ x y => if cb.homOps then binary ``Op.mul x y Dag.mul else fb e
+    | Div.div _ _ x y => if cb.homOps then binary ``Op.div x y Dag.div else fb e
+    | Pow.pow α β _ x n => if cb.homOps then parsePow cb recK e α β x n else fb e
     | Max.max _ _ x y => binary ``Op.sup x y Dag.sup
     | Min.min _ _ x y => binary ``Op.inf x y Dag.inf
-    | HPow.hPow α β _ _ x n => parsePow recK e α β x n
+    | HPow.hPow α β _ _ x n => parsePow cb recK e α β x n
     | Nat.cast _ _ n =>
-      unless ← unaryOK e ``Op.natCast do return ← atomic e
-      let some i ← readNat? n | atomic e
+      unless ← unaryOK e ``Op.natCast do return ← fb e
+      let some i ← readNat? n | fb e
       dag (Dag.natCast e i)
     | HSMul.hSMul α β _ _ n x =>
       unless (← checkEq α (mkConst ``Nat)) && (← checkK β) &&
-          (← binaryOK e ``Op.nsmul) do return ← atomic e
-      let some i ← readNat? n | atomic e
+          (← binaryOK e ``Op.nsmul) do return ← fb e
+      let some i ← readNat? n | fb e
       dag (Dag.nsmul e i (← recK x))
-    | _ => atomic e
+    | _ => fb e
 
-private partial def parseK (e : Expr) : M Var := do
+private partial def parseK (cb : Callbacks) (e : Expr) : M Var := do
   if let some v := (← get).known[e]? then return v
   withIncRecDepth do
-    Lean.Core.checkSystem "trop"
+    Lean.Core.checkSystem cb.tag
     pend e
-    let v ← if let some e' ← step? (← read).config e then parseK e'
+    let v ← if let some e' ← cb.step? (← read).config e then parseK cb e'
       else do
         let r ← (← read).hook.scalar (← read).config e
         for t in r.pend do pend t
-        if let some t := r.step? then parseK t
-        else parseOp parseK e
+        if let some t := r.step? then parseK cb t
+        else parseOp cb (parseK cb) e
     let c ← if (← read).config.triggers then NatChain.record (← get).chain e
       else pure (← get).chain
     modify fun s => { s with known := s.known.insert e v, chain := c }
+    cb.onParsedK (parseK cb) e v
     return v
 
-private def iffLink (e : Expr) (l : Lit) (proof : Expr) : M Lit := input do
+def iffLink (e : Expr) (l : Lit) (proof : Expr) : M Lit := input do
   let a ← Input.atom e
   Input.iffRule a l proof
   return a
 
-private def eqLit (e : Expr) (x y : Var) : M Lit := do
+private def eqLit (cb : Callbacks) (e : Expr) (x y : Var) : M Lit := do
   let z ← dag Dag.zero
-  if y.idx == z.idx then return x.zero
+  if y.idx == z.idx then
+    cb.onAsk x true true none
+    return x.zero
   if x.idx == z.idx then
+    cb.onAsk y true true none
     return ← iffLink e y.zero (mkApp (← fn ``Op.eqZero) y.e)
   let d ← dag (Dag.diff x y)
+  cb.onAsk d true true none
   iffLink e d.zero (mkApp2 (← fn ``Op.eqSub) x.e y.e)
 
-private def leLit (e : Expr) (x y : Var) : M Lit := do
+private def leLit (cb : Callbacks) (e : Expr) (x y : Var) : M Lit := do
   let z ← dag Dag.zero
-  if y.idx == z.idx then return x.np
-  if x.idx == z.idx then return y.nn
+  if y.idx == z.idx then
+    cb.onAsk x true false none
+    return x.np
+  if x.idx == z.idx then
+    cb.onAsk y false true none
+    return y.nn
   let d ← dag (Dag.diff x y)
+  cb.onAsk d true false none
   iffLink e d.np (mkApp2 (← fn ``Op.leSub) x.e y.e)
 
-private def ordLit (e : Expr) (strict : Bool) (x y : Var) : M Lit := do
-  if !strict then return ← leLit e x y
-  let l ← leLit (mkApp2 (← fn ``Op.le) y.e x.e) y x
+private def ordLit (cb : Callbacks) (e : Expr) (strict : Bool) (x y : Var) : M Lit := do
+  if !strict then return ← leLit cb e x y
+  let l ← leLit cb (mkApp2 (← fn ``Op.le) y.e x.e) y x
   iffLink e l.flip (mkApp2 (← fn ``Op.ltNot) x.e y.e)
 
-private def parseScale (g : Expr) : M Scale := do
+private def parseScale (cb : Callbacks) (g : Expr) : M Scale := do
   -- Avoid a cost variable for the default scale 2.
   if g.isAppOfArity ``OfNat.ofNat 3 && (g.getArg! 1).rawNatLit? == some 2 then
     if ← checkEq g (mkApp (← fn ``Op.natural) (mkRawNatLit 0)) then
       pend g
       return (← get).dag.p.unitScale
-  input (Input.scaleFor (← parseK g))
+  input (Input.scaleFor (← parseK cb g))
 
-private def propBin (e p q : Expr) (a b : Lit) (kind : Form) : Input.M Lit := do
+def propBin (e p q : Expr) (a b : Lit) (kind : Form) : Input.M Lit := do
   let c ← Input.atom e
   let rule n := mkApp2 (mkConst n) p q
   match kind with
@@ -329,7 +391,7 @@ private def propBin (e p q : Expr) (a b : Lit) (kind : Form) : Input.M Lit := do
     Input.choice c.flip #[a,a.flip]
   return c
 
-private def parseForm (recP : Expr → M Lit) (e : Expr) : M Lit := do
+private def parseForm (cb : Callbacks) (recP : Expr → M Lit) (e : Expr) : M Lit := do
   let atomic : M Lit := do
     let key ← canonical e true
     if let some l := (← get).parsed[key]? then return l
@@ -350,69 +412,77 @@ private def parseForm (recP : Expr → M Lit) (e : Expr) : M Lit := do
   | .and p q | .or p q | .imp p q | .iff p q =>
     input <| propBin e p q (← recP p) (← recP q) kind
   | .eq k x y =>
-    if ← checkK k then eqLit e (← parseK x) (← parseK y)
+    if ← checkK k then eqLit cb e (← parseK cb x) (← parseK cb y)
+    else if let some l ← cb.liftEq? (parseK cb) e k x y then return l
     else atomic
   | .order k strict flip op x y =>
-    if (← checkK k) && (← binaryOK e op) then
-      let x ← parseK x
-      let y ← parseK y
-      if flip then ordLit e strict y x else ordLit e strict x y
+    if ← checkK k then
+      unless ← binaryOK e op do return ← atomic
+      let x ← parseK cb x
+      let y ← parseK cb y
+      if flip then ordLit cb e strict y x else ordLit cb e strict x y
+    else if let some l ← cb.liftOrder? (parseK cb) e k strict flip x y then return l
     else atomic
   | .cmp k g x y =>
     if (← checkK k) && (← checkEq e.appFn!.appFn!.appFn! (← fn ``Op.cmp)) then
-      input <| Input.inputCmp (← parseScale g) (← parseK x) (← parseK y)
+      input <| Input.inputCmp (← parseScale cb g) (← parseK cb x) (← parseK cb y)
     else atomic
   | .atom => atomic
 
-private partial def parseP (e : Expr) : M Lit := do
+private partial def parseP (cb : Callbacks) (e : Expr) : M Lit := do
   if let some l := (← get).parsed[e]? then return l
   withIncRecDepth do
-    Lean.Core.checkSystem "trop"
+    Lean.Core.checkSystem cb.tag
     pend e
-    let l ← if let some e' ← step? (← read).config e then parseP e'
+    let l ← if let some e' ← cb.step? (← read).config e then parseP cb e'
       else if let some r ← (← read).hook.prop (← read).config e then do
-        let l ← iffLink e (← parseP r.rhs) r.iffProof
+        let l ← iffLink e (← parseP cb r.rhs) r.iffProof
         modify fun s => { s with parsed := s.parsed.insert e l }
         for (p,h) in r.facts do
-          input <| Input.unit (← parseP p) h
+          input <| Input.unit (← parseP cb p) h
         pure l
-      else parseForm parseP e
+      else parseForm cb (parseP cb) e
     modify fun s => { s with parsed := s.parsed.insert e l }
     return l
 
-private def process (goal goalNeg : Expr) (facts : Array (Expr × Expr))
+private def process (cb : Callbacks) (goal goalNeg : Expr) (facts : Array (Expr × Expr))
     (hints : Array Expr) : M Dag.State := do
-  input <| Input.unit (← parseP goal).flip goalNeg
+  let addFact (p h : Expr) : M Unit := do
+    input <| Input.unit (← parseP cb p) h
+  input <| Input.unit (← parseP cb goal).flip goalNeg
   for (p,h) in facts do
-    input <| Input.unit (← parseP p) h
+    addFact p h
   for x in hints do
-    unless ← checkK (← inferType x) do
-      throwError "trop: hint {x} should have type {(← read).f.type}"
-    discard <| parseK x
+    let k ← instantiateMVars (← inferType x)
+    let v ← if ← checkK k then parseK cb x else cb.hint (parseK cb) x k
+    cb.onHint v
   for _ in [:(← read).config.maxRounds] do
     let todo ← modifyGet fun s => (s.pending,{s with pending := #[]})
     if todo.isEmpty then break
-    for (e,f,ns) in todo do
-      for n in ns do
-        if let some (h,pat) ← trigger? e f n then
-          let p ← instantiateMVars (← inferType h)
-          if !p.hasExprMVar then
-            input <| Input.unit (← parseP p) h
-            -- The instantiated pattern is defeq but may parse differently
-            -- from the trigger (atom canonicalization isn't complete).
-            -- Include equality (or iff) in case the difference matters.
-            if e != pat then
-              let (q,r) ← if ← isProp e then
-                pure (mkApp2 (mkConst ``Iff) e pat, mkApp (mkConst ``Iff.refl) e)
-              else
-                pure (← mkEq e pat, ← mkEqRefl e)
-              input <| Input.unit (← parseP q) r
+    for task in todo do
+      match task with
+      | .trigger e f ns =>
+        for n in ns do
+          if let some (h,pat) ← trigger? e f n then
+            let p ← instantiateMVars (← inferType h)
+            if !p.hasExprMVar then
+              addFact p h
+              -- The instantiated pattern is defeq but may parse differently
+              -- from the trigger (atom canonicalization isn't complete).
+              -- Include equality (or iff) in case the difference matters.
+              if e != pat then
+                let (q,r) ← if ← isProp e then
+                  pure (mkApp2 (mkConst ``Iff) e pat, mkApp (mkConst ``Iff.refl) e)
+                else
+                  pure (← mkEq e pat, ← mkEqRefl e)
+                addFact q r
+      | .custom idx => cb.pollCustom addFact idx
   for (p,h) in (← NatChain.facts (← get).chain) do
-    input <| Input.unit (← parseP p) h
+    addFact p h
   return (← get).dag
 
 def run (ctx : Context) (powCutoff : Nat) (goal goalNeg : Expr) (facts : Array (Expr × Expr))
-    (hints : Array Expr) : MetaM Dag.State :=
-  ((process goal goalNeg facts hints ctx).run' { dag := Dag.init ctx.f powCutoff }).run' {}
+    (hints : Array Expr) (cb : Callbacks := {}) : MetaM Dag.State :=
+  ((process cb goal goalNeg facts hints ctx).run' { dag := Dag.init ctx.f powCutoff }).run' {}
 
 end OAI.NumberTheory.RankCircuits.Tropic.Parse

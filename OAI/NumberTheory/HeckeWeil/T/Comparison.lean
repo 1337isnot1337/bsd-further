@@ -28,9 +28,9 @@ instance : GetsAPI where
     scale hg a _ hc := Gets.k_scale hg a hc
     zero := Gets.k_zero
     face hg _ hw hn _ ht := Gets.k_face hg hw hn ht
-    fork hh _ p _ ht := Gets.k_double _ (Gets.k_fork hh p ht)
+    fork na hh _ p _ ht := Gets.k_fork na hh p ht
     of_branch p i _ ht := Gets.k_of_branch p i ht
-    of_sum hg hh _ _ T e _ p := Gets.k_double _ (Gets.k_sum hg hh T e p)
+    of_sum na hg hh _ _ T e _ p := Gets.k_sum na hg hh T e p
     hub := Gets.k_hub }
 
 end OAI.NumberTheory.HeckeWeil.T

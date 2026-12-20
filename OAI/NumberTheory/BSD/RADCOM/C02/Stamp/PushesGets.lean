@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Card
@@ -37,7 +38,7 @@ public theorem Pushes.gets [GetsRules] [WidthRules] (p : Pushes C h g b) (hc : �
     simp [← acts, T, Matrix.sum_apply, Fintype.sum_prod_type,
       finsum_eq_sum_of_fintype]
   suffices ∀ i, Gets C r ∅ b (g.set (T i)) h by
-    simpa [hunit] using Gets.of_sum hg hh T he this
+    simpa [hunit] using Gets.of_sum hc hg hh T he this
   rintro ⟨x,y⟩
   refine Gets.piece (g := g.set (T (x,y))) hg hh (fun _ : Unit => x) (fun _ => y)
     (M x y) ?_ ?_ ?_ ?_ ?_

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Region.FramesProof
 public import OAI.NumberTheory.BSD.RADCOM.HMat.LDLDet
@@ -227,18 +228,6 @@ theorem capacity_pos {ι : Type} {I C W : HMat ι} (h : I.IsCost C) (hw : W.mat.
   exact ⟨t, (relDelta_pos h.ref_nonneg (supp_pad h hw t)).mp
     ((div_pos_iff_of_pos_right (pow_pos ht _)).mp htp)⟩
 
-theorem capacity_eq_zero {ι : Type} {I C W : HMat ι} (h : I.IsCost C) (hw : W.mat.RowLE I.mat) :
-    I.capacity C W = 0 ↔ ¬I.TStrict C W := by
-  rw [← capacity_pos h hw, not_lt]
-  exact eq_comm.trans (capacity_nonneg h W).ge_iff_eq.symm
-
-theorem capacity_eq_zero_of_quad {ι : Type} {I C W : HMat ι} (h : I.IsCost C)
-    (hw : W.mat.RowLE I.mat)
-    {x : QCol ι} (hx : C.mat * x = 0) (hix : 0 < I.quad x)
-    (hwx : W.quad x ≤ 0) :
-    I.capacity C W = 0 :=
-  (capacity_eq_zero h hw).mpr (fun hp => (tstrict_quad hp hx hix).not_ge hwx)
-
 theorem tstrict_iff_posDef {ι : Type} {I C W : HMat ι} (h : I.IsCost C)
     (hw : W.mat.RowLE I.mat)
     {κ : Type} [Finite κ] {Y : QMat ι κ} (hy : I.IsTFrame C Y) :
@@ -324,29 +313,6 @@ theorem capacity_change_ref {ι : Type} {I J C : HMat ι} (h : I.IsCost C)
   have hp := detP_pos.mpr (hcat_frame k hx hyj).posDef
   rw [div_mul_eq_mul_div, mul_div_cancel₀ _ hp.ne']
 
-theorem capacity_change_cost {ι : Type} {I C D : HMat ι} (h : I.IsCost C)
-    (hd : 0 ≤ D) (hs : C.mat.rowSpace = D.mat.rowSpace)
-    (W : HMat ι) :
-    I.capacity D W = C.relDelta D * I.capacity C W := by
-  have hs' := rowLE_of_eq hs.symm
-  have k : I.IsCost D := ⟨h.ref_nonneg, hd, hs'.trans h.rowLE⟩
-  obtain ⟨X, hx, -⟩ := getF h.nonneg
-  obtain ⟨Y, hy, hy'⟩ := getT h
-  rw [relDelta_frame h.nonneg hs' hx, capacity_frame_supported h W hx hy hy',
-    capacity_frame_supported k W (change_frame hd hs hx) (change_cost hs hy) hy',
-    ← mul_div_assoc, ← mul_assoc, div_mul_cancel₀ _ (detP_pos.mpr hx.posDef).ne']
-
-theorem relDelta_smul_self (hi : 0 ≤ I) {s : ℝ} (hs : 0 ≤ s) :
-    I.relDelta (s • I) = s ^ I.mat.rank := by
-  have hx := (ref_spec hi).1
-  rw [relDelta, smul_pull, detP_smul hs, hx.card,
-    mul_div_cancel_right₀ _ (detP_pos.mpr hx.posDef).ne']
-
-theorem capacity_smul_cost {ι : Type} {I C : HMat ι} (h : I.IsCost C) (W : HMat ι) {s : ℝ} (hs : 0 < s) :
-    I.capacity (s • C) W = s ^ C.mat.rank * I.capacity C W := by
-  rw [capacity_change_cost h (smul_nonneg hs.le h.nonneg)
-    (QMat.rowSpace_smul hs.ne' C.mat).symm, relDelta_smul_self h.nonneg hs.le]
-
 theorem capacity_pull {ι : Type} {I C W : HMat ι} (h : I.IsCost C)
     (hw : W.mat.RowLE I.mat)
     {κ : Type} {X : QMat ι κ} (hx : (I.pull X).mat.rank = I.mat.rank) :
@@ -371,20 +337,11 @@ theorem relDelta_diagId {ι : Type} (s : Finset ι) (W : HMat ι) :
       (by simpa only [adj_mat] using hs.adj),
     pull_adj, pull_adj, ← restr_eq, ← restr_eq, restr_diagId, detP_one, div_one]
 
-theorem strict_diagId {ι : Type} {W : HMat ι} {s : Finset ι} (hw : W.On s) :
-    (diagId s).Strict W ↔ W.PosDefOn s := by
-  have hs : W.mat.RowLE (diagId s).mat := QMat.rowLE_diagId.mpr hw.mat.2
-  rw [strict_iff_posDef (diagId_nonneg s) hs (frame_diag s), pull_adj, ← restr_eq, posDef_restr_iff]
-
 theorem frame_one [Finite ι] : (1 : HMat ι).IsFrame (1 : QMat ι ι) :=
   ⟨QMat.rank_one.symm, by rw [pull_one]; exact posDef_one⟩
 
 theorem relDelta_one {ι : Type} [Finite ι] (W : HMat ι) : relDelta 1 W = W.detP := by
   rw [relDelta_frame_supported posDef_one.nonneg W frame_one (.refl _),
     pull_one, pull_one, detP_one, div_one]
-
-theorem strict_one {ι : Type} {W : HMat ι} [Finite ι] : Strict 1 W ↔ W.PosDef := by
-  have hs : W.mat.RowLE (1 : HMat ι).mat := ⟨_, (QMat.mul_one _).symm⟩
-  rw [← relDelta_pos posDef_one.nonneg hs, relDelta_one, detP_pos]
 
 end OAI.NumberTheory.BSD.RADCOM.HMat.RegionProof

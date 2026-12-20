@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Spine
@@ -20,74 +21,8 @@ variable {S X Y I K : Type} [Field K]
 
 namespace OAI.NumberTheory.RankCircuits.QPrice
 
-lemma nn_log_card (X : Type) : 0 ≤ Real.log (Nat.card X) := by
-  by_cases h : Nat.card X = 0
-  · simp [h]
-  exact Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr h)
+variable {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} {p : QPrice S v na k}
 
-section Move
-
-variable {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
-
-structure Bearing (a b : S) (d : ℝ) : Prop where
-  nn : 0 ≤ d
-  move {X Y : Type} [Finite X] [Finite Y] (L : Layout S Y) (T) :
-    |p.real ((Layout.atom a X).prod L) T - p.real ((Layout.atom b X).prod L) T| ≤
-      d * Real.log (Nat.card X)
-
-variable [Finite X]
-
-lemma Bearing.one (L : Layout I X) (T : X → K) (f g : I → S) (i : I)
-    (h : ∀ j ≠ i, f j = g j) {d : ℝ} (hd : p.Bearing (f i) (g i) d) :
-    |p.real (L.map f) T - p.real (L.map g) T| ≤
-      d * Real.log (Nat.card (L.Leg i)) := by
-  cases isEmpty_or_nonempty X with
-  | inl hX =>
-    rw [show T = 0 from funext fun x => isEmptyElim x, p.real_zero, p.real_zero, sub_self, abs_zero]
-    exact mul_nonneg hd.nn (nn_log_card _)
-  | inr hX =>
-    obtain ⟨A,Y,_,_,_,R,e,hA,hR,hL⟩ := L.exists_split i
-    rw [hA, hL]
-    have hfg : R.map f = R.map g :=
-      R.map_congr fun j hj => h j (ne_of_mem_of_not_mem hj hR)
-    simp only [Layout.map_comap, Layout.map_prod, Layout.map_atom, p.real_on_comap, hfg]
-    exact hd.move ..
-
-lemma bearing_on (L : Layout I X) (T : X → K) (f g : I → S) (s : Finset I)
-    (h : ∀ i ∈ L.supp, i ∉ s → f i = g i)
-    (d : I → ℝ) (hd : ∀ i ∈ s, p.Bearing (f i) (g i) (d i)) :
-    |p.real (L.map f) T - p.real (L.map g) T| ≤
-      ∑ i ∈ s, d i * Real.log (Nat.card (L.Leg i)) := by
-  classical
-  induction s using Finset.induction_on generalizing f with
-  | empty =>
-    rw [L.map_congr (fun i hi => h i hi (by simp)), sub_self, abs_zero, Finset.sum_empty]
-  | @insert i s hi ih =>
-    let k := Function.update f i (g i)
-    have ki : k i = g i := Function.update_self ..
-    have ko : ∀ j ≠ i, f j = k j := fun _ h => (Function.update_of_ne h ..).symm
-    have h' : ∀ j ∈ L.supp, j ∉ s → k j = g j := by
-      intro j hj hn
-      obtain rfl|hne := eq_or_ne j i
-      · exact ki
-      rw [← ko _ hne]
-      exact h _ hj (by simpa [hne])
-    rw [Finset.sum_insert hi]
-    refine (abs_sub_le _ (p.real (L.map k) T) _).trans (add_le_add ?_ ?_)
-    · exact Bearing.one p L T f k i ko (ki.symm ▸ hd i (by simp))
-    · exact ih k h' (fun j hj => by
-        rw [← ko _ (ne_of_mem_of_not_mem hj hi)]
-        exact hd j (Finset.mem_insert_of_mem hj))
-
-lemma bearing_all (L : Layout I X) (T : X → K) (f g : I → S)
-    (d : I → ℝ) (hd : ∀ i ∈ L.supp, p.Bearing (f i) (g i) (d i)) :
-    |p.real (L.map f) T - p.real (L.map g) T| ≤
-      ∑ i ∈ L.finite_supp.toFinset, d i * Real.log (Nat.card (L.Leg i)) :=
-  p.bearing_on L T f g _
-    (fun _ hi hn => (hn (L.finite_supp.mem_toFinset.mpr hi)).elim)
-    d (fun _ hi => hd _ (L.finite_supp.mem_toFinset.mp hi))
-
-variable {p} in
 lemma Bearing.dist {a b : S} {d : ℝ} (h : p.Bearing a b d) (c : S) :
     |p.dist a c - p.dist b c| ≤ d := by
   have g := h.move (Layout.atom c Bool) (wire Bool K)
@@ -95,8 +30,6 @@ lemma Bearing.dist {a b : S} {d : ℝ} (h : p.Bearing a b d) (c : S) :
   simp [real, val_wire] at g
   rwa [← sub_mul, abs_mul, abs_of_pos (Real.log_pos one_lt_two),
     mul_le_mul_iff_left₀ (Real.log_pos one_lt_two)] at g
-
-end Move
 
 variable {v : Flavor K} {t : ℕ+} (p : QPrice S v.av v.na (v.k / (t : ℝ)))
 

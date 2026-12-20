@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Arithmetic
-public import OAI.NumberTheory.RankCircuits.Window.Echo.Pair
+public import OAI.NumberTheory.RankCircuits.Analytic.HW
 
 import OAI.NumberTheory.EllipticRank.Production
 import OAI.NumberTheory.EllipticRank.Desk.Premium
@@ -14,7 +14,7 @@ import OAI.NumberTheory.RankCircuits.Place.Complete
 namespace OAI.NumberTheory.EllipticRank
 open OAI.NumberTheory.RankCircuits
 
-public theorem arithmetic (haar : Window.Echo.HaarTraces) : Arithmetic := by
+public theorem arithmetic (haar : HW.HaarTraces) : Arithmetic := by
   have := placeAPI
   obtain ⟨rh,setup⟩ := production Desk.luxury
   apply Down.finish haar rh setup

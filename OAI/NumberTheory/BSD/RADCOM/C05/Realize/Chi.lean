@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Stamp
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Profile
@@ -73,7 +74,7 @@ def shift (n : ℕ) : HMat ℕ := (E.drum n).w
 
 lemma valid_shift (n) : E.D.Valid (E.shift n) := (E.valid_drum n).w.coord
 
-lemma factor_insert [HMat.RegionTheory] {p : Wall ℤ} (n : p ∉ E.F)
+lemma factor_insert {p : Wall ℤ} (n : p ∉ E.F)
     (g : E.shape.Point (insert p E.F)) :
     E.factor (insert p E.F) = E.factor E.F * p.wt.quad E.x := by
   have w : E.F.cost.quad E.x = 0 := by
@@ -85,7 +86,7 @@ lemma factor_insert [HMat.RegionTheory] {p : Wall ℤ} (n : p ∉ E.F)
     Face.cost_insert n, HMat.add_quad,w,add_zero]
 
 variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 
 lemma sample_diff (p : P.Valid i.axes) (a : E.D.Valid A) (b : E.D.Valid B) :

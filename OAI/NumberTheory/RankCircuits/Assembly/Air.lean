@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Deliver
@@ -16,17 +17,17 @@ set_option synthInstance.maxSize 4096
 
 
 variable {S T : Set Nat.Primes} (h : S ⊆ T) {θ : Nat.Primes → ℝ}
-variable {r K : ℝ} {χ : Color} {G : Gear r}
+variable {r K : ℝ} {G : Gear r}
 
 def divert (h : S ⊆ T) (R : Tracks T θ) : Tracks S θ :=
   ⟨fun p i => R.rail p (h i)⟩
 
-lemma Budget.divert {R : Tracks T θ} (b : Budget G R χ K) :
-    Budget G (divert h R) χ K := by
-  intro I E _ _ L l c
+lemma Budget.divert {R : Tracks T θ} (b : Budget G R K) :
+    Budget G (divert h R) K := by
+  intro I E _ _ L l
   have t : L.Legal T :=
     { l with prime := h l.prime, edges := fun a => ⟨h (l.edges a).1,(l.edges a).2⟩ }
-  have e : L.reward (Assembly.divert h R) χ = L.reward R χ := by
+  have e : L.reward (Assembly.divert h R) = L.reward R := by
     apply Finset.sum_congr rfl
     intro a _
     have s := (l.edges a).1
@@ -34,33 +35,26 @@ lemma Budget.divert {R : Tracks T θ} (b : Budget G R χ K) :
       Strip.reward,Tracks.strip,dite_eq_left (h s)]
     rfl
   rw [Layout.Bound,e]
-  exact b L t c
+  exact b L t
 
-lemma Budgets.divert (b : Budgets T θ χ r) (h : S ⊆ T) :
-    Budgets S θ χ r := by
+lemma Budgets.divert (b : Budgets T θ r) (h : S ⊆ T) :
+    Budgets S θ r := by
   intro G
-  obtain ⟨R,k,p,u,v⟩ := b G
-  exact ⟨_,k,p,u.divert h,v.divert h⟩
+  obtain ⟨R,k,p,u⟩ := b G
+  exact ⟨_,k,p,u.divert h⟩
 
 
 def AirBudget (z : Archive) :=
-  Budgets (airspace z) z.E.θ z.E.flip z.rankR
+  Budgets (airspace z) z.E.θ z.rankR
 
 lemma AirBudget.tests {z : Archive} (b : AirBudget z)
-    (r : ℕ) (hr : r = 0 ∨ r = z.E.r ∧ z.E.Untwisted)
     (T : Set Nat.Primes) (ht : Tᶜ.Finite) :
-    ∃ S ⊆ T, Sᶜ.Finite ∧ CellTests S z.E.θ z.E.flip r := by
+    ∃ S ⊆ T, Sᶜ.Finite ∧ CellTests S z.E.θ z.E.r := by
   refine ⟨airspace z ∩ T, Set.inter_subset_right, ?_, ?_⟩
   · have e : airspace z = (z.E.bad : Set Nat.Primes)ᶜ := rfl
     rw [e,Set.compl_inter,compl_compl]
     exact z.E.bad.finite_toSet.union ht
-  · apply (Budgets.divert b Set.inter_subset_left).deliver z.rankR_pos
-    rcases hr with zero | ⟨rfl,u⟩
-    · exact Or.inl zero
-    · right
-      refine ⟨le_rfl,?_⟩
-      funext p
-      simp [clear, EC.Base.flip, show z.E.rad = 1 from u]
+  · exact (Budgets.divert b Set.inter_subset_left).deliver z.rankR_pos _ le_rfl
 
 theorem sharp_air (z : Archive) (p : Nat.Primes) (hp : p ∉ z.E.bad) :
     Real.sin (z.E.θ p) ≠ 0 := by

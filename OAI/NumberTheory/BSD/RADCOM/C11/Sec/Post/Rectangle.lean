@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Scores
@@ -86,15 +87,17 @@ theorem payment_le (r : J → ℤ) (n) :
   have bot : d.deg ⊥ = 0 := by
     simp only [d, Deg.deg_charge, Deg.deg_charges, z, h.U_bot,
       pair_indic, inf_bot_eq, len_bot, zero_smul, Finset.sum_const_zero, add_zero]
+  have hc : D.comap (Subtype.val : V.Lat → _) = g.charLat A x Y a :=
+    addCuts_comap (g.delta A x) Y a
   have rw₁ : (fun t ↦ f (D.hi t)) = fun t ↦ d.deg (cut P t) := by
     funext t
     have he : D.hi t = (cut P t).val := by
       rw [hp.cut_opt]
-      exact (g.charLat_copy A x Y a).hi hp.full.toGood t
+      exact hi_comap_Iic (d := D) (D := g.charLat A x Y a) (fun _ hy ↦ hy.1) hc hp.full.toGood t
     rw [he]
     exact f_eq _
   have rw₂ : len P = D.deg V.full :=
-    hp.len_opt.trans ((g.charLat_copy A x Y a).eq ⊤).symm
+    hp.len_opt.trans (congrArg (fun d : Deg V.Lat ℝ ↦ d.deg ⊤) hc).symm
   have hc := (h.U_adm y n P).charges z b
   have fd : d.fd P = (h.U y n).fd P + (∑ j, b j * pair (z j) P) + H * D.deg V.full := by
     rw [hc.fd_charge, (h.U_adm y n P).fd_charges, pair_comm (indic ⊤),

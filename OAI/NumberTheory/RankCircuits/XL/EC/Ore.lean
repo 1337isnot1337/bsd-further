@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Flint
@@ -58,7 +59,11 @@ theorem cube {q : ℚ} {x : K} (h : x ^ 3 = q) : ∃ r : ℚ, r ^ 3 = q := by
     change (Rat.castHom K) (t ^ 3) = (Rat.castHom K) (q * q)
     rw [map_pow,map_mul]
     exact e'
-  exact ⟨q/t, by kron_field [u]⟩
+  refine ⟨q/t, ?_⟩
+  rw [div_pow, u]
+  by_cases hq : q = 0
+  · simp [hq]
+  field_simp
 
 end Gold
 

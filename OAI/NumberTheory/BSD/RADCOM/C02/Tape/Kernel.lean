@@ -153,7 +153,7 @@ lemma Bound.eventually_defect (h : A.Bound a)
 
 /-- Eventual approximate length preservation on digit tapes under bounded
 injective endomorphisms. Uniform in widths, geometries and points in the cap. -/
-lemma Bound.eventually_loss [MapAPI] {A : Op F d F d} (h : A.Bound a)
+lemma Bound.eventually_loss {A : Op F d F d} (h : A.Bound a)
     (hinj : ∀ᶠ i in limFilter, Injective (A i)) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ p in (cofinite : Filter Nat.Primes), ∀ (s : ℝ)
       {G : Geo M.scale} [GroupLaw G] [EA G] {t : ℝ}, 0 ≤ t →

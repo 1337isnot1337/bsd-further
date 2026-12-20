@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Set.Finite.Basic
@@ -22,13 +23,8 @@ theorem exists_finset_sum_disjoint {G : Type*} [AddCommGroup G] [Infinite G]
       (h2 a)).exists_notMem
     have hxD : x ∉ D := fun h => hx (.inl (.inl h))
     have hyD : a - x ∉ D := fun h => hx (.inl (.inr ⟨_, h, sub_sub_cancel ..⟩))
-    have hxy : x ≠ a - x := by
-      intro he
-      apply hx
-      right
-      change (2 : ℤ) • x = a
-      rw [two_smul]
-      exact (eq_sub_iff_add_eq).mp he
+    have hxy : x ≠ a - x := fun he =>
+      hx (.inr ((two_smul ℤ x).trans (eq_sub_iff_add_eq.mp he)))
     exact ⟨{x,a-x}, by simp [hxy], by simp [hxD, hyD], by simp [hxy]⟩
   | succ d _ ih =>
     obtain ⟨x,hx⟩ := Infinite.exists_notMem_finset D

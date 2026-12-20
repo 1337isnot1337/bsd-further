@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -47,16 +48,16 @@ private lemma sext_prod (h : Plucker p) (x y : ι → A)
   have hk : k ∉ s := by simp [s]
   have hu : univ = insert i (insert j (insert k s)) := by
     ext t
-    simp only [s, mem_insert, mem_sdiff, mem_singleton, mem_univ, true_and, true_iff]
+    simp [s]
     tauto
   let r := ∏ t ∈ s, p (x t) (y t)
   have hf (σ : Perm ι) (hσ : ∀ t, t ≠ i → t ≠ j → t ≠ k → σ t = t) :
       ∏ t, p (x t) (y (σ t)) =
         (p (x i) (y (σ i)) * p (x j) (y (σ j)) * p (x k) (y (σ k))) * r := by
-    have hrest : ∏ t ∈ s, p (x t) (y (σ t)) = r := by
-      refine prod_congr rfl fun t ht => ?_
-      simp [s] at ht
-      rw [hσ t ht.1 ht.2.1 ht.2.2]
+    have hrest : ∏ t ∈ s, p (x t) (y (σ t)) = r :=
+      prod_congr rfl fun t ht => by
+        simp [s] at ht
+        rw [hσ t ht.1 ht.2.1 ht.2.2]
     rw [hu, prod_insert hi, prod_insert hj, prod_insert hk, hrest]
     simp only [mul_assoc]
   simp only [sext]
@@ -95,23 +96,18 @@ private lemma D_transfer (p : A → A → R) (q : B → B → R) (σ : Perm ι) 
   ext
   simp [mul_comm]
 
-variable [IsAddTorsionFree R]
-
 private lemma tri (hp : Plucker p) (hq : Plucker q)
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
-    D p q x x' y y' (swap i j) + D p q x x' y y' (swap i k) + D p q x x' y y' (swap j k) = 0 := by
+    2 * D p q x x' y y' (swap i j) + 2 * D p q x x' y y' (swap i k) +
+      2 * D p q x x' y y' (swap j k) = 0 := by
   have h := sext_D x x' y y' hp q hij hik hjk
   have g := sext_D y y' x x' hq p hij hik hjk
   unfold sext at h g
   simp [D_transfer y y' x x' q p, Perm.sign_swap hij, Perm.sign_swap hik, Perm.sign_swap hjk] at g
-  apply nsmul_right_injective (n := 2) (by decide)
-  simp only [two_smul]
   linear_combination h - g
 
 private lemma edge_zero (f : Fin 5 → Fin 5 → R)
-    (h : ∀ i j k, i < j → j < k → f i j + f i k + f j k = 0) : f 0 1 = 0 := by
-  apply nsmul_right_injective (n := 6) (by decide)
-  simp only [smul_zero, nsmul_eq_mul]
+    (h : ∀ i j k, i < j → j < k → f i j + f i k + f j k = 0) : 6 * f 0 1 = 0 := by
   linear_combination
     2 * (h 0 1 2 (by decide) (by decide) + h 0 1 3 (by decide) (by decide) +
       h 0 1 4 (by decide) (by decide) + h 2 3 4 (by decide) (by decide)) -
@@ -119,16 +115,18 @@ private lemma edge_zero (f : Fin 5 → Fin 5 → R)
       h 0 3 4 (by decide) (by decide) + h 1 2 3 (by decide) (by decide) +
       h 1 2 4 (by decide) (by decide) + h 1 3 4 (by decide) (by decide))
 
-/-- Five-by-five determinant under Plücker relations. -/
-theorem det_five (hp : Plucker p) (hq : Plucker q)
+/-- Clearing the factors from the triangle and edge identities works over
+any commutative ring, including the quotient by a vector's annihilator. -/
+theorem twelve_det_five (hp : Plucker p) (hq : Plucker q)
     (hι : 5 ≤ Fintype.card ι) :
-    (Matrix.of (fun i j => p (x i) (x' j) * q (y i) (y' j))).det = 0 := by
+    12 * (Matrix.of (fun i j => p (x i) (x' j) * q (y i) (y' j))).det = 0 := by
   obtain ⟨ι₀⟩ : Nonempty (Fin 5 ↪ ι) := Function.Embedding.nonempty_of_card_le (by simpa)
   let x'' := x' ∘ swap (ι₀ 0) (ι₀ 1)
   have h := edge_zero (R := R)
-    (fun i j => D p q x x'' y y' (swap (ι₀ i) (ι₀ j)))
+    (fun i j => 2 * D p q x x'' y y' (swap (ι₀ i) (ι₀ j)))
     (fun i j k hij hjk => tri x x'' y y' hp hq
       (ι₀.injective.ne hij.ne) (ι₀.injective.ne (hij.trans hjk).ne) (ι₀.injective.ne hjk.ne))
+  rw [← mul_assoc, show (6 : R) * 2 = 12 by ring] at h
   simpa [D, x''] using h
 
 end Plucker
@@ -149,26 +147,15 @@ theorem PluckerAt.det_five [IsAddTorsionFree M]
   let π := Ideal.Quotient.mk I
   have h0 (r : R) : π r = 0 ↔ r • m = 0 :=
     Ideal.Quotient.eq_zero_iff_mem.trans LinearMap.mem_ker
-  have he (r s : R) : π r = π s ↔ r • m = s • m := by
-    rw [← sub_eq_zero, ← map_sub, h0, sub_smul, sub_eq_zero]
-  have ht : IsAddTorsionFree (R ⧸ I) := by
-    constructor
-    intro n hn x y h
-    obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-    obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective y
-    change n • π r = n • π s at h
-    rw [← map_nsmul, ← map_nsmul, he, smul_assoc, smul_assoc] at h
-    exact (he ..).mpr (nsmul_right_injective hn h)
-  have hp' : Plucker (fun i j => π (p i j)) := by
-    intro i j k l
+  have hp' : Plucker (fun i j => π (p i j)) := fun i j k l => by
     simpa only [map_add, map_mul] using (h0 _).mpr (hp i j k l)
-  have hq' : Plucker (fun i j => π (q i j)) := by
-    intro i j k l
+  have hq' : Plucker (fun i j => π (q i j)) := fun i j k l => by
     simpa only [map_add, map_mul] using (h0 _).mpr (hq i j k l)
-  rw [← h0, RingHom.map_det, ← Plucker.det_five x x' y y' hp' hq' hι]
-  apply congrArg Matrix.det
-  ext i j
-  exact map_mul π _ _
+  apply nsmul_right_injective (n := 12) (by decide)
+  simp only [smul_zero]
+  rw [← smul_assoc, ← h0, map_nsmul, nsmul_eq_mul, Nat.cast_ofNat, RingHom.map_det,
+    ← Plucker.twelve_det_five x x' y y' hp' hq' hι]
+  congr 2
 
 section Sparse
 
@@ -179,15 +166,10 @@ private lemma off_diag (σ : Perm (Option ι)) (hσ : σ ∉ Set.range (swap non
   by_contra! h
   let τ := swap none (σ.symm none)
   have eq (i : ι) : τ (some i) = σ (some i) := by
-    cases hs : σ (some i) with
-    | none =>
-      have e : some i = σ.symm none := (σ.eq_symm_apply).mpr hs
-      rw [e]
-      exact swap_apply_right ..
-    | some j =>
-      have e : i = j := by_contradiction fun ne => h i j ne hs
-      unfold τ
-      rw [swap_apply_of_ne_of_ne (by simp) (by rw [Ne, σ.eq_symm_apply, hs]; simp), e]
+    simp only [τ, swap_apply_def, reduceCtorEq, ite_false, σ.eq_symm_apply]
+    cases e : σ (some i) with
+    | none => simp
+    | some j => simp [show i = j from by_contradiction fun ne => h i j ne e]
   refine hσ ⟨σ.symm none, ?_⟩
   change τ = σ
   ext1 (_ | i)

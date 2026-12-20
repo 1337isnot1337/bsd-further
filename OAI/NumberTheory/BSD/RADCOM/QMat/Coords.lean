@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Algebra
 
@@ -36,10 +37,6 @@ theorem finrank [Finite ι] [Finite κ] :
   rw [toMatrixLinearEquiv.finrank_eq, Module.finrank_matrix, Quaternion.finrank_eq_four,
     Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, _root_.mul_comm _ 4,
     ← _root_.mul_assoc]
-
-theorem toMatrix_mul [Fintype κ] (A : QMat ι κ) (B : QMat κ γ) :
-    (A * B).toMatrix = A.toMatrix * B.toMatrix :=
-  Matrix.ext (fun i j => mul_apply_fintype _ _ i j)
 
 def mulLinear : QMat ι κ →ₗ[ℝ] QMat κ γ →ₗ[ℝ] QMat ι γ :=
   LinearMap.mk₂ ℝ (fun A B => A * B) add_mul smul_mul mul_add (fun r A => mul_smul A r)
@@ -515,16 +512,10 @@ theorem ext_col {A B : QMat ι κ}
 theorem diagId_eq_sum_single (s : Finset ι) : diagId s = ∑ i ∈ s, single i i 1 := by
   classical
   refine ext fun i j => ?_
-  rw [diagId_apply, sum_apply]
-  by_cases hi : i ∈ s
-  · rw [Finset.sum_eq_single_of_mem i hi]
-    · simp [single_apply, hi, eq_comm]
-    · intro k _ hk; simp [single_apply, hk.symm]
-  · rw [ite_eq_right (fun h => hi h.1)]
-    refine (Finset.sum_eq_zero ?_).symm
-    intro k hk
-    have : i ≠ k := by rintro rfl; contradiction
-    simp [single_apply, this]
+  simp only [diagId_apply, sum_apply, single_apply, ite_and, Finset.sum_ite_eq]
+  by_cases h : i = j
+  · subst h; rfl
+  · simp [h, Ne.symm h]
 
 
 theorem diagId_eq_sum (s : Finset ι) : diagId s = ∑ i ∈ s, unitCol i * unitRow i := by

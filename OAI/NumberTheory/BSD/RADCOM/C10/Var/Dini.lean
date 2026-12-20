@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Topology.Algebra.Group.Order
 
 /-!
 # A secant argument for pointwise limits
@@ -32,37 +34,29 @@ lemma mul (hf : Upper f t c) (ha : 0 < a) : Upper (fun x => a * f x) t (a*c) := 
   intro b hb
   filter_upwards [hf (b/a) ((lt_div_iff₀' ha).mpr hb)] with x h
   rw [← mul_sub]
-  refine (mul_le_mul_of_nonneg_left h ha.le).trans_eq ?_
-  field_simp
+  exact (mul_le_mul_of_nonneg_left h ha.le).trans_eq (by field_simp)
 
 lemma le (hf : Upper f t c) (hd : HasDerivAt f d t) : d ≤ c := by
   refine le_of_forall_gt_imp_ge_of_dense fun b hb =>
     le_of_tendsto hd.tendsto_slope_zero_right ?_
-  filter_upwards [hf b hb, self_mem_nhdsWithin] with x h (hx : 0 < x)
-  exact (inv_mul_le_iff₀ hx).mpr h
+  filter_upwards [hf b hb, self_mem_nhdsWithin] using fun x h hx => (inv_mul_le_iff₀ hx).mpr h
 
 lemma slope (hf : Upper f t c) {b} (hb : c < b) :
     ∀ᶠ x in 𝓝[>] t, slope f t x < b := by
   obtain ⟨b', h', h'b⟩ := exists_between hb
-  have ht : Tendsto (fun x => x - t) (𝓝[>] t) (𝓝[>] 0) := by
-    apply tendsto_nhdsWithin_iff.mpr
-    have hm : (𝓝[>] t) ≤ 𝓝 t := nhdsWithin_le_nhds
-    exact ⟨by simpa using ((tendsto_id'.mpr hm).sub_const t),
-      (eventually_mem_nhdsWithin).mono fun x (h : t < x) => sub_pos.mpr h⟩
-  filter_upwards [ht.eventually (hf b' h'), self_mem_nhdsWithin] with x h hx
-  rw [add_sub_cancel] at h
-  rw [slope_def_field]
-  exact ((div_le_iff₀' (sub_pos.mpr hx)).mpr h).trans_lt h'b
+  rw [show 𝓝[>] t = map (t + ·) (𝓝[>] 0) by rw [map_add_left_nhdsGT, add_zero], eventually_map]
+  filter_upwards [hf b' h', self_mem_nhdsWithin] with h hle (hh : 0 < h)
+  rw [slope_def_field, add_sub_cancel_left]
+  exact ((div_le_iff₀' hh).mpr hle).trans_lt h'b
 
 lemma segment (ht : 0 ≤ t) (hf : ContinuousOn f (Icc 0 t))
     (h : ∀ x ∈ Icc 0 t, Upper f x c) :
     f t - f 0 ≤ t*c := by
-  let B := fun x => f 0 + x*c
-  suffices h : f t ≤ B t by linarith [show B t = f 0 + t*c from rfl]
-  refine image_le_of_liminf_slope_right_le_deriv_boundary (B' := fun _ => c) hf
-    (by simp [B]) (by unfold B; fun_prop) ?_ ?_ (right_mem_Icc.mpr ht)
+  suffices h : f t ≤ f 0 + t*c by linarith
+  refine image_le_of_liminf_slope_right_le_deriv_boundary (B := fun x => f 0 + x*c)
+    (B' := fun _ => c) hf (by simp) (by fun_prop) ?_ ?_ (right_mem_Icc.mpr ht)
   · exact fun x _ => HasDerivAt.hasDerivWithinAt
-      (by simpa [B] using ((hasDerivAt_id' x).mul_const c).const_add (f 0))
+      (by simpa using ((hasDerivAt_id' x).mul_const c).const_add (f 0))
   · exact fun x hx _ hr => ((h x (Ico_subset_Icc_self hx)).slope hr).frequently
 
 end Upper
@@ -90,8 +84,8 @@ lemma secant (h : Decay b k w f g) (hw : ∀ j, 0 ≤ w j) {t} (ht : 0 ≤ t) :
   refine add_le_add (sub_le_sub_left ?_ _) (Finset.sum_le_sum fun j _ =>
     mul_le_mul_of_nonneg_left (sub_le_sub hx0 (h.aux j hx.1 ht hx.2)) (hw j))
   rcases le_total k 0 with hk|hk
-  · exact (min_le_left ..).trans (mul_le_mul_of_nonpos_left hx0 hk)
-  · exact (min_le_right ..).trans (mul_le_mul_of_nonneg_left hxt hk)
+  exacts [(min_le_left ..).trans (mul_le_mul_of_nonpos_left hx0 hk),
+    (min_le_right ..).trans (mul_le_mul_of_nonneg_left hxt hk)]
 
 /-- The upper bound passes to a pointwise limit wherever the auxiliaries
 are continuous. -/

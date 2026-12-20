@@ -17,8 +17,6 @@ variable (a b : SLaw) {s t : ℝ}
 
 lemma Ici_antitone : Antitone (fun t ↦ a.μ.real (Ici t)) :=
   fun _ _ h ↦ measureReal_mono (Ici_subset_Ici.mpr h)
-lemma Ioi_antitone : Antitone (fun t ↦ a.μ.real (Ioi t)) :=
-  fun _ _ h ↦ measureReal_mono (Ioi_subset_Ioi h)
 lemma Ioi_le_Ici (t) : a.μ.real (Ioi t) ≤ a.μ.real (Ici t) :=
   measureReal_mono Ioi_subset_Ici_self
 lemma Ici_le_Ioi (h : s < t) : a.μ.real (Ici t) ≤ a.μ.real (Ioi s) :=
@@ -97,16 +95,9 @@ lemma Ioi_atBot : Tendsto (fun s ↦ a.μ.real (Ioi s)) atBot (𝓝 a.mass) := b
   filter_upwards [eventually_lt_atBot x] with t ht
   exact iff_of_true ht (mem_univ _)
 
-lemma Ioi_atTop : Tendsto (fun s ↦ a.μ.real (Ioi s)) atTop (𝓝 0) :=
-  tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds a.Ici_atTop
-    (fun _ ↦ measureReal_nonneg) a.Ioi_le_Ici
 lemma Ici_atBot : Tendsto (fun s ↦ a.μ.real (Ici s)) atBot (𝓝 a.mass) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le a.Ioi_atBot tendsto_const_nhds
     a.Ioi_le_Ici (fun _ ↦ a.measureReal_le_mass _)
-
-lemma Ici_eq_Ioi_iff (t) : a.μ.real (Ici t) = a.μ.real (Ioi t) ↔ a.μ {t} = 0 := by
-  rw [← sub_eq_zero, ← measureReal_sdiff Ioi_subset_Ici_self measurableSet_Ioi,
-    measureReal_eq_zero_iff, show Ici t \ Ioi t = {t} by ext; simp]
 
 lemma Iic_eq (t) : a.μ.real (Iic t) = a.mass - a.μ.real (Ioi t) := by
   rw [← compl_Ioi, measureReal_compl measurableSet_Ioi]; rfl
@@ -128,10 +119,6 @@ lemma lower_iff_Ici (t) : a.Lower t ↔ a.μ.real (Ici t) = a.mass := by
 lemma Ici_shift (s t) : (a.shift s).μ.real (Ici t) = a.μ.real (Ici (t - s)) := by
   rw [μ_shift, Measure.real, Measure.map_apply (by fun_prop) measurableSet_Ici]
   simp [Measure.real]
-lemma Ioi_shift (s t) : (a.shift s).μ.real (Ioi t) = a.μ.real (Ioi (t - s)) := by
-  rw [μ_shift, Measure.real, Measure.map_apply (by fun_prop) measurableSet_Ioi]
-  simp [Measure.real]
-
 /-! ### Quantiles -/
 
 variable {r : ℝ}
@@ -167,19 +154,6 @@ lemma quant_mem (hr : r ∈ Ioo 0 a.mass) :
 
 lemma quant_of_notMem (hr : r ∉ Ioo 0 a.mass) : a.quant r = 0 :=
   ite_eq_right (mt mem_Ioo.mpr hr)
-
-lemma quant_left (hr : r ∈ Ioo 0 a.mass) :
-    Tendsto a.quant (𝓝[<] r) (𝓝 (a.quant r)) := by
-  have ev : Ioo 0 a.mass ∈ 𝓝[<] r := mem_nhdsWithin_of_mem_nhds (isOpen_Ioo.mem_nhds hr)
-  apply tendsto_order.2
-  constructor
-  · intro b hb
-    filter_upwards [ev, self_mem_nhdsWithin] with s hs hsr
-    exact hb.trans_le (a.quant_antitone hs hr (le_of_lt hsr))
-  · intro b hb
-    have h := eventually_gt_nhds ((a.quant_lt_iff hr).mp hb)
-    filter_upwards [ev, eventually_nhdsWithin_of_eventually_nhds h] with s hs hs'
-    exact (a.quant_lt_iff hs).mpr hs'
 
 lemma quant_measurable : Measurable a.quant := by
   apply measurable_of_restrict_of_restrict_compl (s := Ioo 0 a.mass) measurableSet_Ioo
@@ -354,29 +328,8 @@ lemma TailLE.mul {c d : SLaw} (h : a.TailLE b) (k : c.TailLE d) :
   (h.mul_right _).trans (k.mul_left _)
 
 variable (a b)
-lemma real_mul {S : Set ℝ} (hS : MeasurableSet S) :
-    (a * b).μ.real S = ∫ x, b.μ.real ((x + ·) ⁻¹' S) ∂a.μ := by
-  classical
-  have hi := (integrable_const (μ := (a * b).μ) (1 : ℝ)).indicator hS
-  have H (x : ℝ) : (∫ y, S.indicator (fun _ ↦ (1 : ℝ)) (x + y) ∂b.μ) =
-      b.μ.real ((x + ·) ⁻¹' S) := by
-    simp only [show ∀ y, S.indicator (fun _ ↦ (1 : ℝ)) (x + y) =
-        ((x + ·) ⁻¹' S).indicator (fun _ ↦ (1 : ℝ)) y by simp [indicator_apply]]
-    rw [integral_indicator_const _ (hS.preimage (by fun_prop)), smul_eq_mul, mul_one]
-  have E := a.integral_mul_iter b hi
-  rw [integral_indicator_const _ hS, smul_eq_mul, mul_one] at E
-  simpa only [H] using E
-
-lemma Ici_mul (t) : (a * b).μ.real (Ici t) = ∫ x, b.μ.real (Ici (t - x)) ∂a.μ := by
-  rw [real_mul _ _ measurableSet_Ici]; simp
-lemma Ioi_mul (t) : (a * b).μ.real (Ioi t) = ∫ x, b.μ.real (Ioi (t - x)) ∂a.μ := by
-  rw [real_mul _ _ measurableSet_Ioi]; simp
-
 lemma restrict_add (S) : (a + b).restrict S = a.restrict S + b.restrict S :=
   ext (Measure.restrict_add ..)
-
-lemma restrict_eq_self {S} (h : ∀ᵐ x ∂a.μ, x ∈ S) : a.restrict S = a :=
-  ext (Measure.restrict_eq_self_of_ae_mem h)
 
 variable {a b}
 

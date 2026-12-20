@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Increments
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.TermLength
@@ -28,7 +29,7 @@ include hW
 
 open OAI.NumberTheory.HeckeWeil.AR
 
-variable [C.Rectangle] [C.ProductLength] [HMat.RegionTheory]
+variable [C.Rectangle] [C.ProductLength]
   {v : QRow ℕ}
 
 /-- Lane rank profile on a transverse ray. -/
@@ -63,7 +64,7 @@ theorem fraction_ray (hu : Term W s l.single u)
     ((Carrier.valid_single.mp hu.valid).profile h r hv) hx
 
 /- Fraction inequalities telescope, using monotonicity. -/
-omit hW [HMat.RegionTheory] in
+omit hW in
 private theorem telescope {a b c x y z : ℝ} (xa : a ≤ x)
     (hx : 0 ≤ x) (hz : 0 ≤ z) (hxy : x ≤ y)
     (ab : a*y ≤ b*x) (bc : b*z ≤ c*y) :

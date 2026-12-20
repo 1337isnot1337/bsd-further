@@ -1,10 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C11.World.TestPD
 public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Album
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral
 public import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Moves
 public import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Quota
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Rank
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.PosSum
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Twist
@@ -95,7 +96,7 @@ private theorem states_zero (E) : states g r 0 E = g.val (r E).base := by
   rw [map_zero,g.val_eq h.isom_zero]
   exact g.val_eq (h.isom_change_line ((r E).point.lframe_spec _) (r E).point.lframe_one)
 
-variable [HiddenEI] [Label.Scored.API] [CostBound] [IsFiniteMeasure μ]
+variable [HiddenEI] [CostBound] [IsFiniteMeasure μ]
 
 private theorem feasible (law : c.MatrixLaw) {v : SVal I} (hv : v ∈ μ.support) :
     GradesTo.Feasible (states g r 0) (states g r)
@@ -122,7 +123,8 @@ private theorem rank [CodeFacts] [CubeLaw]
     (law : c.MatrixLaw)
     {v : SVal I} (hv : v ∈ μ.support) (hm : IsMass v.1)
     {a : ℕ} (ha : 0 < a) (hb : (β:ℝ) = (a:ℝ)⁻¹) :
-    (v.gram.pull (QMat.diag (fun i => x i ()))).rePart.mat.rank ≤ 4 * a := by
+    ∀ Y : QMat I I, Y.sq = v.gram →
+      Module.finrank ℝ (Y * QMat.diag (fun i => x i ())).vec.range ≤ 4 * a := by
   let r E := (pieces E).some
   have h := (r ⟨_,MeasurableSet.empty⟩).good
   obtain ⟨g⟩ := FrameBasis.exists_of_full h.law h.full h.ok
@@ -133,7 +135,7 @@ end General
 
 section Piece
 
-variable [StrongTheory] [Label.Scored.ChartAPI]
+variable [StrongTheory]
 variable {S : Shell C} {c : Chart S (β.Form (I × Fin 2))} {q : S.Shapes}
 variable {A : S.F} {X : C.Ob}
 
@@ -178,7 +180,7 @@ private theorem piece (setup : Setup c q) (strong : Strong c A)
 end Piece
 
 variable [CodeFacts] [CubeLaw] [HiddenEI] [CostBound]
-  [Label.Scored.API] [Label.Scored.ChartAPI] [StrongTheory]
+  [StrongTheory]
 
 private theorem thin [C.Tensor] [C.Rectangle] [Nonempty I]
     {a : ℕ} (ha : 0 < a) (hb : (β:ℝ) = (a:ℝ)⁻¹)

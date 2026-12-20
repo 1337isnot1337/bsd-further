@@ -1,9 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.Prism.Trace
+public import OAI.NumberTheory.HeckeWeil.Prism.Mux
 public import OAI.NumberTheory.HeckeWeil.Prism.Sale.Soft
-public import OAI.NumberTheory.HeckeWeil.T.FeeAPI
+public import OAI.NumberTheory.HeckeWeil.T.VolAPI
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
 
 @[expose] public noncomputable section
@@ -27,7 +27,7 @@ def seat (r : ℝ) (g : Gen K R) : Feat (R → K) :=
 /-- Include row query. -/
 @[reducible]
 def stub (r : ℝ) (g : Gen K R) (J : ℝ) (u : R → ℝ := 0) : Feat K :=
-  (podium K J u).onF (seat r g)
+  (Feature.atom (hub J) u id).both (seat r g) fun i f => f i
 
 variable [Quiet T] [Price.ScoreRules] [Finite R] [Nonempty R]
 
@@ -35,16 +35,12 @@ attribute [local instance] Quiet.full
 
 variable (P : Price Site T)
 
-lemma sale_stub_fee (r : ℝ) {g : Gen K R} (hg : g.Full) (J : ℝ) (u : R → ℝ) :
-    sale P (stub r g J u) = ↑(P.feeReal r g J u) := by
-  have : Finite (stub r g J u).X := inferInstanceAs (Finite (R × g.X))
-  rw [SaleProof.sale_finite, Feature.score]
-  rw [← P.scoreReal_mk (stub r g J u).sep _ (show (stub r g J u).val ≠ 0 from hg.tensor_ne_zero)]
-  rfl
-
 lemma sale_stub (r : ℝ) {g : Gen K R} (hg : g.Full) (J : ℝ) :
     sale P (stub r g J) = ↑(P.hubReal r g J) := by
-  rw [sale_stub_fee P r hg, Price.feeReal]
+  have : Finite (stub r g J).X := inferInstanceAs (Finite (R × g.X))
+  rw [SaleProof.sale_finite, Feature.score]
+  rw [← P.scoreReal_mk (stub r g J).sep _ (show (stub r g J).val ≠ 0 from hg.tensor_ne_zero)]
+  change costEmb ↑(P.scoreReal (g.place r (hub J)) (fun i => (0 : R → ℝ) i.1 + g.s i.2) g.tensor) = _
   rw [show (fun i : R × g.X => (0 : R → ℝ) i.1 + g.s i.2) = g.s ∘ Prod.snd from
     funext fun _ => zero_add _]
   rfl

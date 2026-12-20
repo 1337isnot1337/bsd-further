@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeDouble
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Restrict
@@ -72,15 +73,6 @@ theorem IsGrid.rat (g : W.IsGrid s rw m) : W.IsGrid s false m := by
   have h : s.dom false ≤ s.dom rw := ⟨s.wall_rat_le rw, id, id⟩
   exact ⟨g.toRegular.restrict h, g.cuts.restrict h, fun hf ha => g.rk hf (ha.ofRat rw)⟩
 
-theorem StableGrid.rat [C.Reg] (u : W.StableGrid s rw m U) :
-    W.StableGrid s false m U where
-  toStable := u.toStable.restrict ⟨s.wall_rat_le rw, id, id⟩
-  sub := u.sub.rat
-
-theorem IsAllGrid.rat (g : W.IsAllGrid s rw m) : W.IsAllGrid s false m := by
-  have h : s.all false ≤ s.all rw := ⟨s.wall_rat_le rw, id, id⟩
-  exact ⟨g.toRegular.restrict h, g.cuts.restrict h, fun hf ha => g.rk hf (ha.ofRat rw)⟩
-
 omit [C.Linear KB] in
 theorem Full.rat (h : W.Full s rw m F) : W.Full s false m F :=
   fun _ ha => h (ha.ofRat rw)
@@ -94,8 +86,6 @@ theorem StableGrid.len_eq [C.Reg] (u : W.StableGrid s rw m U) (hf : s.Node F) (h
     OAI.NumberTheory.HeckeWeil.AR.len (U F A) = m * s.cap F A := by
   have h := u.sub.rk hf ha
   rwa [sub_X, Ob.rk_sub (u.le hf ha)] at h
-
-variable [HMat.RegionTheory]
 
 theorem IsGrid.rk_std (g : W.IsGrid s rw m) (hp : s.Point P)
     (hc : P.cost = s.I) (ha : s.Valid rw A) :
@@ -112,18 +102,10 @@ theorem IsGrid.mass_unique (g : W.IsGrid s rw m) (g' : W.IsGrid s rw n) : m = n 
   obtain ⟨P, hp, hc⟩ := s.exists_point
   rw [← g.rk_std hp hc (s.valid_self rw), g'.rk_std hp hc (s.valid_self rw)]
 
-theorem StableGrid.mass_le [C.Reg] (u : W.StableGrid s rw n U) (g : W.IsGrid s rw m) :
-    n ≤ m := by
-  obtain ⟨P, hp, hc⟩ := s.exists_point
-  rw [← u.sub.rk_std hp hc (s.valid_self rw), ← g.rk_std hp hc (s.valid_self rw),
-    sub_X, Ob.rk_sub (u.le hp.node (s.valid_self rw))]
-  exact OAI.NumberTheory.HeckeWeil.AR.len_mono (u.le hp.node (s.valid_self rw))
-
 /-! ## Cutting costs -/
 
 variable {w : Wall ℤ}
 
-omit [HMat.RegionTheory] in
 theorem Cuts.len_ker {D : GridDom} (c : W.Cuts D) (h : W.Laws D)
     (hf : D.Node F) (hg : D.Node (insert w F)) (hw : w ∉ F)
     (hs : D.Step w) (ha : D.Valid A) (hb : D.Valid (A - w.wt)) :
@@ -132,7 +114,6 @@ theorem Cuts.len_ker {D : GridDom} (c : W.Cuts D) (h : W.Laws D)
   rw [← e.eq]
   exact m.len_eq.trans (congrArg Ob.rk ((h.wall hf).on hb hs).src)
 
-omit [HMat.RegionTheory] in
 theorem IsGrid.len_ker (g : W.IsGrid s rw m) (hf : s.Node F) (hg : s.Node (insert w F))
     (hw : w ∉ F) (ha : s.Valid rw A) :
     OAI.NumberTheory.HeckeWeil.AR.len (W.res F (insert w F) A).ker = m * s.cap F (A - w.wt) := by

@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Diag
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
-import OAI.NumberTheory.BSD.RADCOM.C12.Nearest.Transfer
+import OAI.NumberTheory.BSD.RADCOM.C12.Nearest.Limit
+import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
 
@@ -48,7 +50,9 @@ private theorem close_cylinder (δ : J.Const) {A B : W.C.Ob}
   obtain ⟨j,hj,hd⟩ := (hxs.host.and (((la.mul hxs).dist ly).eventually_lt_const h)).exists
   change xs j ≤ Y.full at hj
   change dist (X.full * xs j) y < ε at hd
-  obtain ⟨z,hz,hnear⟩ := W.exists_nearestClear hb (xs j)
+  obtain ⟨z,reg,flat,lub⟩ := hb.bundle.good.exists_flat_pinCost
+    Cut.isComplete_Iic (fun _ => hb.le) (xs j)
+  have hz : W.Clear B z := ⟨reg,hb,flat⟩
   refine ⟨z,hz,?_⟩
   have eq := tendsto_nhds_unique ((la.mul (δ.const_cut hz.reg.le)).dist ly) tendsto_const_nhds
   rw [eq]
@@ -56,10 +60,18 @@ private theorem close_cylinder (δ : J.Const) {A B : W.C.Ob}
   refine lt_of_le_of_lt (dist_triangle _ (X.full * xs j) _) ?_
   rw [two_mul]
   refine add_lt_add ?_ hd
-  rw [dist_comm, Cut.dist_mul_left le_rfl hj hz.reg.le, hnear]
-  change W.r A * W.clearDist B (xs j) < _
-  rw [← W.clearDist_full_mul ha hb hj]
-  exact lt_of_le_of_lt (W.clearDist_le hy _) hd
+  rw [dist_comm, Cut.dist_mul_left le_rfl hj hz.reg.le]
+  change W.r A * dist (xs j) z < _
+  refine lt_of_le_of_lt ?_ hd
+  rcases (W.r_nonneg A).eq_or_lt with h0 | hp
+  · rw [← h0, zero_mul]
+    exact dist_nonneg
+  refine (le_div_iff₀' hp).mp (lub.2 ?_)
+  rintro _ ⟨t, (ht : 0 < t), rfl⟩
+  rw [le_div_iff₀' hp, ← mul_div_assoc, div_le_iff₀' ht,
+    ← (ha.bundle.facts_full_mul hb.bundle hj).pinCost ha (add_nonneg ht.le ht.le), Cut.dist_eq]
+  simpa only [D_deg, hy.eq, neg_zero, zero_add] using
+    hy.reg.bundle.good.feasible.pinCost_le_d1 (X.full * xs j) t hy.reg
 
 public theorem outDescent_const [FreeUl U] [Pack.Theory.{u}]
     (δ : J.Const) (L : Joint U V D) :

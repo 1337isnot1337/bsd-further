@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Coords
 
@@ -75,14 +76,18 @@ theorem entriesIn_sum {α : Type*} {t : Finset α} {f : α → QMat ι κ}
   rw [sum_apply]
   exact sum_mem (fun x hx => h x hx i j)
 
+private theorem entriesIn_ite {P : ι → κ → Prop} [∀ i j, Decidable (P i j)] {q : ℍ}
+    (hA : ∀ i j, A i j = if P i j then q else 0) (hq : q ∈ s) : A.EntriesIn s := by
+  intro i j
+  rw [hA]
+  split
+  · exact hq
+  · exact zero_mem s
+
 @[simp] theorem entriesIn_select (s : S) [Finite ι] (f : ι → κ) :
     (select f).EntriesIn s := by
   classical
-  intro i j
-  rw [select_apply]
-  split
-  · exact one_mem s
-  · exact zero_mem s
+  exact entriesIn_ite (select_apply f) (one_mem s)
 
 @[simp] theorem entriesIn_pick (s : S) (t : Finset ι) :
     (pick t).EntriesIn s :=
@@ -95,22 +100,14 @@ theorem entriesIn_sum {α : Type*} {t : Finset α} {f : α → QMat ι κ}
 @[simp] theorem entriesIn_diagId (s : S) (t : Finset ι) :
     (diagId t).EntriesIn s := by
   classical
-  intro i j
-  rw [diagId_apply]
-  split
-  · exact one_mem s
-  · exact zero_mem s
+  exact entriesIn_ite (diagId_apply t) (one_mem s)
 
 @[simp] theorem entriesIn_single {i : ι} {j : κ} {q : ℍ} :
     (single i j q).EntriesIn s ↔ q ∈ s := by
   classical
   constructor
   · intro h; simpa [single_apply] using h i j
-  · intro h k l
-    rw [single_apply]
-    split
-    · exact h
-    · exact zero_mem s
+  · exact entriesIn_ite (single_apply i j q)
 
 @[simp] theorem entriesIn_unitRow (s : S) (i : ι) : (unitRow i).EntriesIn s :=
   entriesIn_single.mpr (one_mem s)
@@ -129,23 +126,6 @@ theorem EntriesIn.rat_smul (hA : A.EntriesIn s) (r : ℚ) :
   intro i j
   rw [rat_smul_apply, Rat.smul_def]
   exact mul_mem (SubfieldClass.ratCast_mem s r) (hA i j)
-
-variable [StarMemClass S ℍ]
-
-theorem subfield_re_mem {q : ℍ} (h : q ∈ s) : (q.re : ℍ) ∈ s := by
-  have H : (2 : ℍ) ∈ s := by simp
-  have H2 : (2 : ℍ) ≠ 0 := by
-    rw [← map_ofNat (algebraMap ℝ ℍ)]
-    exact ((map_ne_zero _).mpr (by norm_num : (2 : ℝ) ≠ 0))
-  have hh := mul_mem (inv_mem H) (add_mem h (star_mem h))
-  rwa [Quaternion.self_add_star, inv_mul_cancel_left₀ H2] at hh
-
-theorem EntriesIn.tr_mem {A : QMat ι ι} (hA : A.EntriesIn s) :
-    (A.tr : ℍ) ∈ s := by
-  obtain ⟨t, ht⟩ := A.exists_rows
-  change (algebraMap ℝ ℍ) A.tr ∈ s
-  rw [tr_of_rows ht, map_sum]
-  exact sum_mem (fun i _ => subfield_re_mem (hA i i))
 
 end Subfield
 

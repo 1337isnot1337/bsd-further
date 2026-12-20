@@ -1,16 +1,17 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Shared.TatePeriod
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weierstrass
-public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.J
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
 import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
 
 /-!
 # Lattices on the upper half-plane; j uniformization
 
 We relate homothety of the standard lattices to SL₂(ℤ) equivalence,
-compute their invariants as modular forms, and deduce `JTheory`.
-In particular every nonsingular complex short cubic is uniformized by ℘.
+compute their invariants as modular forms, and prove that j is surjective.
 -/
 
 @[expose] public section
@@ -53,11 +54,6 @@ lemma tau_mem (τ : ℍ) : (τ : ℂ) ∈ lat τ := (stdPair τ).ω₁_mem_latti
 lemma one_lat (τ : ℍ) : (1 : ℂ) ∈ lat τ := (stdPair τ).ω₂_mem_lattice
 
 lemma indep_int (τ : ℍ) {a b c d : ℤ}
-    (e : a*(τ:ℂ) + b = c*(τ:ℂ) + d) : a = c ∧ b = d := by
-  have h : (a : ℝ) = c ∧ (b : ℝ) = d := indep_real τ (by simpa)
-  exact_mod_cast h
-
-lemma indep_rat (τ : ℍ) {a b c d : ℚ}
     (e : a*(τ:ℂ) + b = c*(τ:ℂ) + d) : a = c ∧ b = d := by
   have h : (a : ℝ) = c ∧ (b : ℝ) = d := indep_real τ (by simpa)
   exact_mod_cast h
@@ -212,6 +208,9 @@ lemma std_disc (τ : ℍ) :
     disc (stdPair τ).g₂ (stdPair τ).g₃ = ω^12 * ModularForm.discriminant τ := by
   rw [disc, std_g₂, std_g₃, discriminant_eq_E₄_cube_sub_E₆_sq]; ring
 
+/-- Klein's modular invariant, normalized to start with q⁻¹ + 744. -/
+def j (τ : ℍ) : ℂ := E₄ τ ^ 3 / ModularForm.discriminant τ
+
 lemma j_pairJ (τ : ℍ) : j τ = pairJ (stdPair τ) := by
   rw [j, pairJ, invariant, std_disc, std_g₂,
     show 1728 * (ω^4 * E₄ τ / 12)^3 = ω^12 * (E₄ τ)^3 by ring,
@@ -241,10 +240,6 @@ lemma limit_q {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ} {F : Type*} [FunLike F 
 lemma limit_E₄ : Tendsto (⇑E₄) atImInfty (𝓝 1) := by
   simpa only [E₄, E_qExpansion_coeff_zero _ (by decide : Even 4)] using
     limit_q E₄ one_pos one_mem_strictPeriods_SL
-
-lemma limit_E₆ : Tendsto (⇑E₆) atImInfty (𝓝 1) := by
-  simpa only [E₆, E_qExpansion_coeff_zero _ (by decide : Even 6)] using
-    limit_q E₆ one_pos one_mem_strictPeriods_SL
 
 local notation "Δ" => ModularForm.discriminant
 
@@ -287,24 +282,6 @@ lemma surj_j : Function.Surjective j := by
   exact div_ne_zero one_ne_zero (sub_ne_zero.mpr (h UpperHalfPlane.I))
     ((congrFun ha _).trans this)
 
-theorem JTheory.assemblyStep : JTheory := ⟨holo_j, j_eq_iff, surj_j⟩
-
-lemma exists_scale_of_j {L : PeriodPair} (h : j τ = pairJ L) :
-    ∃ a, LatticeScale (stdPair τ) L a :=
-  pairJ_eq.mp ((j_pairJ _).symm.trans h)
-
-lemma exists_scale_std (L : PeriodPair) : ∃ τ a, LatticeScale (stdPair τ) L a := by
-  obtain ⟨τ,h⟩ := surj_j (pairJ L)
-  exact ⟨τ,exists_scale_of_j h⟩
-
-lemma uniformizing_pair (p q : ℂ) (h : disc p q ≠ 0) :
-    ∃ L : PeriodPair, L.g₂ = p ∧ L.g₃ = q := by
-  obtain ⟨τ,hτ⟩ := surj_j (invariant p q)
-  rw [j_pairJ] at hτ
-  obtain ⟨t,ht,hp,hq⟩ := scale_of_invariant (disc_ne _) h hτ
-  have s := scalePair_scale (stdPair τ) t ht
-  exact ⟨_,s.g₂.trans hp.symm,s.g₃.trans hq.symm⟩
-
 /-! ### Exponential notation -/
 
 def ex (z : ℂ) : ℂ := Complex.exp (ω*z)
@@ -323,12 +300,6 @@ lemma ex_sub (z t : ℂ) : ex (z-t) = ex z / ex t := by
 lemma ex_nat (n : ℕ) (z : ℂ) : ex (n*z) = ex z ^ n := by
   simp [ex, mul_left_comm ω, Complex.exp_nat_mul]
 
-lemma ex_int (n : ℤ) (z : ℂ) : ex (n*z) = ex z ^ n := by
-  simp [ex, mul_left_comm ω, Complex.exp_int_mul]
-
-@[simp] lemma ex_ic (n : ℤ) : ex n = 1 := by simpa using ex_int n 1
-@[simp] lemma ex_nc (n : ℕ) : ex n = 1 := by simpa using ex_nat n 1
-
 lemma ex_eq_one : ex z = 1 ↔ ∃ n : ℤ, z = n := by
   rw [ex, Complex.exp_eq_one_iff]
   refine exists_congr fun n => ?_
@@ -343,8 +314,6 @@ lemma ex_q (h : ℝ) (z : ℂ) : ex (z/h) = Function.Periodic.qParam h z := by
   rw [ex, tatePeriod, Function.Periodic.qParam, ← mul_div_assoc]
 
 lemma ex_lt (τ : ℍ) : ‖ex τ‖ < 1 := norm_exp_two_pi_I_lt_one τ
-
-lemma ex_lt' (h : 0 < z.im) : ‖ex z‖ < 1 := ex_lt ⟨_,h⟩
 
 lemma ex_deriv (z : ℂ) : HasDerivAt ex (ω * ex z) z := by
   rw [mul_comm]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Basic.Real.Basic
@@ -62,8 +63,7 @@ theorem reads [Nonempty X] : ∃ deck : Card X M → Fin M → X, Reads deck := 
         Fintype.equivOfCardEq (by simp [Fintype.card_sigma,s])
       exact ⟨fun i => (e i).1,fun _ f => by rw [e.sum_comp (fun p => f p.1), Fintype.sum_sigma]; simp⟩
     · exact ⟨fun _ => Classical.ofNonempty,fun h => (s h).elim⟩
-  choose deck k using h
-  exact ⟨deck,k⟩
+  exact ⟨fun c => (h c).choose, fun c => (h c).choose_spec⟩
 
 variable {deck : Card X M → Fin M → X} (d : Reads deck)
 variable (u : Card X M → X → ℝ) {R : ℝ}
@@ -77,9 +77,7 @@ include bd drop d pos
 theorem pick (w : X → ℝ) (nw : ∀ x, 0 ≤ w x) :
     ∃ c, ∑ x, w x * u c x ≤ 0 := by
   rcases (sum_nonneg (s := univ) (fun x _ => nw x)).eq_or_lt with h|h
-  · refine ⟨fun _ => 0, ?_⟩
-    have e := (sum_eq_zero_iff_of_nonneg (fun x _ => nw x)).mp h.symm
-    simp [e]
+  · exact ⟨fun _ => 0, by simp [(sum_eq_zero_iff_of_nonneg fun x _ => nw x).mp h.symm]⟩
   let m : ℝ := M / ∑ x, w x
   have t : 0 < m := div_pos (by positivity) h
   obtain ⟨a,s,g⟩ := round_counts univ (fun x => m * w x) M
@@ -103,16 +101,9 @@ theorem pick (w : X → ℝ) (nw : ∀ x, 0 ≤ w x) :
 omit bd drop d pos in
 private theorem phase {x y R : ℝ} (h : |y| ≤ R) :
     (max (y+x) 0)^2 ≤ (max x 0)^2 + 2*(max x 0 * y) + R^2 := by
-  calc
-    _ ≤ (max (y + max x 0) 0)^2 := by
-      apply pow_le_pow_left₀ (le_max_right ..)
-      exact max_le_max (by linarith only [le_max_left x 0]) le_rfl
-    _ ≤ (y + max x 0)^2 := by
-      rcases max_choice (y + max x 0) 0 with e|e
-      · rw [e]
-      · rw [e]; simpa using sq_nonneg _
-    _ ≤ _ := by
-      linarith only [sq_le_sq.mpr (h.trans (le_abs_self _))]
+  rcases le_total x 0 with hx | hx <;> rcases le_total (y + x) 0 with hy | hy <;>
+    simp only [max_eq_left, max_eq_right, hx, hy] <;>
+    nlinarith [abs_le.mp h, sq_abs y, sq_nonneg (x - R), sq_nonneg (x + R)]
 
 /-- Use positive parts of cumulative pay as weights to make the cross term nonpositive. -/
 theorem play (K : ℕ) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 import Mathlib.Data.Finset.Preimage
@@ -42,9 +43,7 @@ public theorem solve (hU : GoodUF U K) (R : K → ι → α → Prop)
   classical
   obtain ⟨_, a, _⟩ := (h ∅).exists
   let P (s : Finset K) := {i | ∃ a, ∀ k ∈ s, R k i a}
-  have hm : Antitone P := by
-    rintro s t hst i ⟨x, hx⟩
-    exact ⟨x, fun k hk => hx k (hst hk)⟩
+  have hm : Antitone P := fun _ _ hst _ ⟨x, hx⟩ => ⟨x, fun k hk => hx k (hst hk)⟩
   obtain ⟨r, hall, hr⟩ := hU P hm h
   let x (i : ι) := if h : i ∈ P (r i) then h.choose else a
   refine ⟨x, fun k => (hr.and (hall k)).mono ?_⟩
@@ -64,9 +63,7 @@ public theorem mono (hU : GoodUF U K) (f : α → K) (hf : Function.Injective f)
     GoodUF U α := by
   intro P hP h
   let q := fun t : Finset K => t.preimage f hf.injOn
-  have hm : Monotone q := by
-    intro s t h a
-    simpa [q] using fun ha : f a ∈ s => h ha
+  have hm : Monotone q := fun s _ h a => by simpa [q] using fun ha : f a ∈ s => h ha
   obtain ⟨r, hall, hr⟩ := hU (P <| q ·) (hP.comp_monotone hm) (fun t => h _)
   refine ⟨q ∘ r, fun a => ?_, hr⟩
   simpa [q] using hall (f a)
@@ -109,7 +106,6 @@ lemma partitions [Infinite I] :
     refine ⟨(s.filter (· ∈ p), s.filter (· ∉ p)), ⟨?_, ?_⟩, ?_⟩
     · exact fun i hi => (Finset.mem_filter.mp hi).2
     · exact fun i hi => (Finset.mem_filter.mp hi).2
-
     · intro q hq hmatch
       have hs : f q ∈ s := Finset.mem_image_of_mem _ hq
       exact hf q ⟨fun hp => hmatch.1 _ (Finset.mem_filter.mpr ⟨hs,hp⟩), not_imp_not.mp fun hp =>
@@ -172,20 +168,14 @@ lemma step (F : Filter I) (s : Set (Set I)) (hs : ∃ p, p ∉ s)
     rw [frequently_inf_principal]
     let a' q := if q = p then t else a q
     have hi := frequently_inf_principal.mp
-      (hh t (insert p d) (by
-        intro q hq
-        rcases Finset.mem_insert.mp hq with rfl|hq
-        · exact hp
-        · exact fun h => hd q hq (Or.inl h)) a')
-
+      (hh t (insert p d) ((Finset.forall_mem_insert ..).2
+        ⟨hp, fun q hq h => hd q hq (Or.inl h)⟩) a')
     refine hi.mono ?_
     rintro i ⟨hi, hz⟩
     have hzpi : z p i = t := by simpa [a'] using hz p (Finset.mem_insert_self ..)
     refine ⟨by simpa [hzpi] using hi, ?_⟩
     intro q hq
-    have hqp : q ≠ p := by
-      rintro rfl
-      exact hd q hq (Or.inr (Finset.mem_singleton_self q))
+    have hqp : q ≠ p := fun h => hd q hq (Or.inr (h ▸ Finset.mem_singleton_self q))
     simpa [a', hqp] using hz q (Finset.mem_insert_of_mem hq)
   · unfold Independent at hh
     push Not at hh
@@ -200,11 +190,8 @@ lemma step (F : Filter I) (s : Set (Set I)) (hs : ∃ p, p ∉ s)
       exact hne (hb p hp)
     intro d hd a
     rw [frequently_inf_principal]
-    refine (h (c ∪ d) (by
-      intro p hp
-      rcases Finset.mem_union.mp hp with hp|hp
-      · exact hc p hp
-      · exact fun h => hd p hp (Or.inl h)) (fun p => if p ∈ c then b p else a p)).mono ?_
+    refine (h (c ∪ d) (fun p hp => (Finset.mem_union.mp hp).elim (hc p)
+      fun hp h => hd p hp (Or.inl h)) (fun p => if p ∈ c then b p else a p)).mono ?_
     intro i hi
     constructor
     · intro p hp
@@ -232,7 +219,6 @@ lemma chain {J : Type u} [LinearOrder J] [WellFoundedLT J] [Infinite I]
     let G := ⨅ k : Iio j, F k
     let s := ⋃ k : Iio j, (c k : Set (Set I))
     have hs : #s < #(Set I) := by
-
       have hI : #I < #(Set I) := mk_set.symm ▸ cantor _
       have hi : ℵ₀ < #(Set I) := (aleph0_le_mk I).trans_lt hI
       apply (mk_iUnion_le _).trans_lt

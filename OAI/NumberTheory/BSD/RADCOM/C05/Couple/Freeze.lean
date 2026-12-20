@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Bi
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Kernel
@@ -27,7 +28,7 @@ theorem X_after (W : Grid T C) (L : Slot k) (Q B) :
     (W.after L).X Q B = (W.freeze Q B).anchorOb L := by
   rw [after, freeze_X, anchorOb, freeze_X, Finset.union_comm, add_comm]
 
-variable [Ambient C] [T.Laws] [HMat.RegionTheory] [SectionsTheory]
+variable [Ambient C] [T.Laws] [SectionsTheory]
 
 namespace Barred
 
@@ -89,7 +90,7 @@ end Grid
 
 namespace Couple.Slot
 
-theorem exists_dilate [HMat.RegionTheory] (L : Slot k) (c) {q : ℚ} (hq : 0 ≤ q) :
+theorem exists_dilate (L : Slot k) (c) {q : ℚ} (hq : 0 ≤ q) :
     ∃ L', L.Same L' ∧ L.shape.part (!c) = L'.shape.part (!c) ∧
       L'.width = L.width + q • (L.shape.part c).I := by
   have hv := ((L.shape.part c).valid_self false).rat_smul q
@@ -104,7 +105,7 @@ theorem exists_dilate [HMat.RegionTheory] (L : Slot k) (c) {q : ℚ} (hq : 0 ≤
   change _ = L'.width.onSet _
   rw [w, HMat.onSet_add, (L.shape.mono_part c).onSet_not hv, add_zero]
 
-theorem exists_split_ge [HMat.RegionTheory] {S : Slot k}
+theorem exists_split_ge {S : Slot k}
     (h : (L+R).Same S) (e : (L+R).shape.part (!c) = S.shape.part (!c)) :
     ∃ L' R', L.Same L' ∧ R.Same R' ∧
       L.shape.part (!c) = L'.shape.part (!c) ∧
@@ -127,7 +128,7 @@ end Couple.Slot
 
 namespace Grid
 
-variable [Ambient C] [T.Laws] [HMat.RegionTheory] [SectionsTheory]
+variable [Ambient C] [T.Laws] [SectionsTheory]
 
 namespace Runs
 

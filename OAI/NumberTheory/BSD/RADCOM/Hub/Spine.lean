@@ -26,6 +26,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.DiagHere
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Scaled
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
+import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Conclusion
 
 namespace OAI.NumberTheory.BSD.RADCOM.Spine
 
@@ -122,7 +123,8 @@ public theorem lowerShort
   -- Phases with common rotation.
   have primes := fun h => (packet _ (mem h)).1
   have input : C07.Input P Y K := ⟨primes, hY, tag, hK, supply⟩
-  obtain ⟨G, R, _, hG, haar, trc, ready, _, primed⟩ := C07.Stage.build input
+  obtain ⟨G, R, _, haar, trc, ready, primed⟩ := C07.Stage.build input
+  have hG := ST.shape R _ haar trc hord.rankin
 
   -- Energy, volume; action in W (optimal since law + tapes).
   obtain ⟨tapes, room⟩ := C09.Spine.room ha hord hG trc ⟨_, ready⟩
@@ -163,7 +165,7 @@ public theorem lowerShort
   -- Translations → points.
   have setup : C13.Setup T D R' :=
     ⟨primes .E _, primes .M _, hG, haar', trc', sat⟩
-  obtain ⟨mix, _, _, _, _, _⟩ :=
+  obtain ⟨mix, _, _, _, _⟩ :=
     C13.Stage.exists_mix i.toStrong Y' R' K S setup primed' calib aligned
   exact C15.Stage.points P mix ⟨ha, sat, book'', scalars N good.free, setup.good, setup.aux⟩
 

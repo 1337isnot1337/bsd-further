@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Algebra.Exact.Basic
@@ -30,24 +31,20 @@ def euler : ℝ := ∑ᶠ i : ℕ, (-1 : ℝ) ^ i * (finrank K (U i) : ℝ)
 
 theorem euler_sum (n : ℕ) (hn : ∀ i ≥ n, Subsingleton (U i)) :
     euler K U = ∑ i ∈ Finset.range n, (-1 : ℝ) ^ i * (finrank K (U i) : ℝ) := by
-  apply finsum_eq_sum_of_support_subset
-  intro i hi
-  apply Finset.mem_range.mpr
+  refine finsum_eq_sum_of_support_subset _ fun i hi => Finset.mem_range.mpr ?_
   by_contra! he
   have := hn i he
-  exact hi (by dsimp only; rw [finrank_zero_of_subsingleton, Nat.cast_zero, mul_zero])
+  simp [finrank_zero_of_subsingleton] at hi
 
 theorem euler_concentrated (q : ℕ) (h : ∀ i, i ≠ q → Subsingleton (U i)) :
     euler K U = (-1 : ℝ) ^ q * (finrank K (U q) : ℝ) := by
-  refine finsum_eq_single _ q ?_
-  intro i hi
+  refine finsum_eq_single _ q fun i hi => ?_
   have := h i hi
-  rw [finrank_zero_of_subsingleton, Nat.cast_zero, mul_zero]
+  simp [finrank_zero_of_subsingleton]
 
 theorem abs_euler_concentrated (q : ℕ) (h : ∀ i, i ≠ q → Subsingleton (U i)) :
     |euler K U| = finrank K (U q) := by
-  rw [euler_concentrated _ _ _ h, abs_mul, abs_pow, abs_neg, abs_one, one_pow,
-    one_mul, abs_of_nonneg (Nat.cast_nonneg _)]
+  simp [euler_concentrated _ _ _ h]
 
 theorem euler_zero (h : ∀ i, Subsingleton (U i)) : euler K U = 0 := by
   rw [euler_sum _ _ 0 (fun i _ => h i)]
@@ -56,10 +53,7 @@ theorem euler_zero (h : ∀ i, Subsingleton (U i)) : euler K U = 0 := by
 variable {K U V W}
 
 theorem euler_equiv (e : ∀ i, U i ≃ₗ[K] V i) : euler K U = euler K V := by
-  unfold euler
-  congr 1
-  funext i
-  rw [(e i).finrank_eq]
+  simp [euler, (e _).finrank_eq]
 
 variable [∀ i, FiniteDimensional K (U i)]
 variable [∀ i, FiniteDimensional K (V i)]

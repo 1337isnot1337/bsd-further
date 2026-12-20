@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.EGap
@@ -30,10 +31,7 @@ namespace ELat
 class Theory (X : Type*) [ELat X] : Prop where
   eD_triangle (x y z : X) : eD x z ≤ eD x y + eD y z
   eD_zero {x y : X} : eD x y = 0 ↔ x = y
-  eD1_le {x y : X} (h : eD x y < ⊤) :
-    eD1 x y ≤ ENNReal.ofReal (Real.sqrt (mass X)) * eD x y
   eD_inf_right_le (x y z : X) : eD (x ⊓ z) (y ⊓ z) ≤ eD x y
-  eD_sup_right_le (x y z : X) : eD (x ⊔ z) (y ⊔ z) ≤ eD x y
   eD_move (x y : X) (s : ℝ) : eD (move x s) (move y s) = eD x y
   eD_move_self (x : X) (s : ℝ) :
     eD (move x s) x = ENNReal.ofReal (Real.sqrt (mass X) * |s|)
@@ -43,14 +41,10 @@ class Theory (X : Type*) [ELat X] : Prop where
       (h₁ : ∀ s : ℝ, 0 < s → eCall x y (c * s) ≤ ENNReal.ofReal c * eCall z w s)
       (h₂ : ∀ s : ℝ, 0 < s → eCall y x (c * s) ≤ ENNReal.ofReal c * eCall w z s) :
     eD x y ≤ ENNReal.ofReal c * eD z w
-  eD_le_liminf {u v : ℕ → X} {x y : X}
-      (hu : Tendsto (fun n => eD1 (u n) x) atTop (𝓝 0))
-      (hv : Tendsto (fun n => eD1 (v n) y) atTop (𝓝 0)) :
-    eD x y ≤ liminf (fun n => eD (u n) (v n)) atTop
   full_of_full1 : Full1 X → Full X
 
-export Theory (eD_triangle eD_zero eD1_le eD_inf_right_le eD_sup_right_le
-  eD_move eD_move_self continuous_eCall eD_le_of_calls eD_le_liminf full_of_full1)
+export Theory (eD_triangle eD_zero eD_inf_right_le
+  eD_move eD_move_self continuous_eCall eD_le_of_calls full_of_full1)
 attribute [simp] Theory.eD_zero Theory.eD_move
 attribute [fun_prop] Theory.continuous_eCall
 
@@ -95,11 +89,6 @@ lemma le_iff_val {x y : Part o} : x ≤ y ↔ x.val ≤ y.val := (spec o).le_iff
 @[simp] lemma val_shift (x : Part o) (s : ℝ) : (shift x s).val = move x.val s :=
   (spec o).val_shift ..
 
-@[simp] lemma val_anchor (o : X) (s : ℝ) : (anchor s : Part o).val = move o s := by
-  simp [anchor]
-
-@[simp] lemma rate_part (o : X) : rate (Part o) = mass X := (spec o).rate
-
 lemma eGap_val (x y : Part o) : eGap x.val y.val = ENNReal.ofReal (gap x y) :=
   (spec o).eGap_val ..
 
@@ -110,13 +99,5 @@ end ELat.Part
 namespace ELat
 
 variable (X : Type*) [ELat X] [Theory X]
-
-/-- To make an instance if desired on a concrete type. -/
-abbrev emetric : EMetricSpace X where
-  edist := eD
-  edist_self := eD_self
-  edist_comm := eD_comm
-  edist_triangle := eD_triangle
-  eq_of_edist_eq_zero := eD_zero.mp
 
 end OAI.NumberTheory.HeckeWeil.AR.ELat

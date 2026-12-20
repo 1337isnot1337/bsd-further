@@ -357,13 +357,6 @@ theorem ker_mul_pure (f g : C.Arr) :
     (f*g).ker = f.src.cross g.src f.ker g.ker := by
   rw [ker, ker, ker, ← comap_mul_cross bot_le bot_le, cross_bot_left, mul_bot_cut]
 
-/-- Relative direct image law for crosses. -/
-theorem map_mul_cross_eq (hu : U ≤ f.src.full) (hv : V ≤ g.src.full) :
-    (f*g).map (f.src.cross g.src U V) =
-      (f*g).im ⊓ f.tgt.cross g.tgt (f.map U) (g.map V) := by
-  rwₒ [map_mul_cross, im_mul, mul_inf_cross,
-       inf_of_le_right (map_le_im ..), inf_of_le_right (map_le_im ..)]
-
 end Arr
 end
 end OAI.NumberTheory.BSD.RADCOM.Sheet

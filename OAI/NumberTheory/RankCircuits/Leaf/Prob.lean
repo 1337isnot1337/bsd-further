@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -62,27 +63,16 @@ def event (s : A → Prop) : ℝ :=
 
 theorem event_eq (s : A → Prop) [DecidablePred s] :
     p.event s = p.avg (fun x => if s x then 1 else 0) := by
-  unfold event
-  apply p.avg_congr
-  intro x
-  split_ifs <;> rfl
+  unfold event; convert rfl
 
-theorem event_nonneg (s : A → Prop) : 0 ≤ p.event s := by
-  unfold event
-  exact p.le_avg fun x => by split <;> norm_num
+theorem event_nonneg (s : A → Prop) : 0 ≤ p.event s :=
+  p.le_avg fun x => by split <;> norm_num
 
-theorem event_le_one (s : A → Prop) : p.event s ≤ 1 := by
-  unfold event
-  exact p.avg_le fun x => by split <;> norm_num
+theorem event_le_one (s : A → Prop) : p.event s ≤ 1 :=
+  p.avg_le fun x => by split <;> norm_num
 
-theorem event_mono {s t : A → Prop} (h : ∀ x, s x → t x) : p.event s ≤ p.event t := by
-  unfold event
-  apply p.avg_mono
-  intro x
-  split
-  · rename_i hx
-    rw [ite_eq_left (h x hx)]
-  · split <;> norm_num
+theorem event_mono {s t : A → Prop} (h : ∀ x, s x → t x) : p.event s ≤ p.event t :=
+  p.avg_mono fun x => by have := h x; split_ifs <;> simp_all
 
 /-- Singleton probability. -/
 def mass (x : A) : ℝ :=
@@ -94,11 +84,7 @@ theorem mass_le_one (x : A) : p.mass x ≤ 1 := p.event_le_one _
 theorem avg_ite (x : A) [DecidableEq A] (f : A → ℝ) :
     p.avg (fun y => if y = x then f y else 0) = p.mass x * f x := by
   rw [mass, event_eq, avg_mul]
-  apply p.avg_congr
-  intro y
-  split_ifs with h
-  · subst y; rw [one_mul]
-  · rw [zero_mul]
+  exact p.avg_congr fun y => by split_ifs with h <;> simp [h]
 
 theorem avg_eq_sum [Fintype A] (f : A → ℝ) :
     p.avg f = ∑ x, p.mass x * f x := by
@@ -116,8 +102,7 @@ theorem avg_mono_support [Finite A] {f g : A → ℝ}
     (h : ∀ x, 0 < p.mass x → f x ≤ g x) : p.avg f ≤ p.avg g := by
   let := Fintype.ofFinite A
   rw [avg_eq_sum, avg_eq_sum]
-  apply Finset.sum_le_sum
-  intro x _
+  refine Finset.sum_le_sum fun x _ => ?_
   rcases (p.mass_nonneg x).eq_or_lt with hx|hx
   · rw [← hx, zero_mul, zero_mul]
   exact mul_le_mul_of_nonneg_left (h x hx) hx.le
@@ -188,8 +173,7 @@ def prod (q : Prob B) : Prob (A × B) :=
 
 theorem event_map (f : A → B) (s : B → Prop) :
     (p.map f).event s = p.event (fun x => s (f x)) := by
-  unfold event
-  rw [avg_map]
+  rfl
 
 theorem mass_map (f : A → B) (b : B) :
     (p.map f).mass b = p.event (fun x => f x = b) :=
@@ -209,11 +193,9 @@ theorem mass_map_inj {f : A → B} (hf : Function.Injective f) (a : A) :
   rcases z with ⟨a,b⟩
   unfold mass event
   rw [avg_prod, p.avg_mul]
-  apply p.avg_congr
-  intro x
+  refine p.avg_congr fun x => ?_
   rw [q.mul_avg]
-  apply q.avg_congr
-  intro y
+  refine q.avg_congr fun y => ?_
   simp only [Prod.mk.injEq]
   split_ifs with h h₁ h₂ <;> simp_all
 
@@ -221,9 +203,6 @@ theorem mass_map_inj {f : A → B} (hf : Function.Injective f) (a : A) :
     (p.prod q).map Prod.fst = p := ext fun _ => by simp
 @[simp] theorem map_snd (q : Prob B) :
     (p.prod q).map Prod.snd = q := ext fun _ => by simp
-
-theorem map_prod (q : Prob B) (f : A → C) (g : B → D) :
-    (p.prod q).map (fun z => (f z.1, g z.2)) = (p.map f).prod (q.map g) := rfl
 
 theorem map_swap [Finite A] (q : Prob B) :
     (p.prod q).map Prod.swap = q.prod p :=

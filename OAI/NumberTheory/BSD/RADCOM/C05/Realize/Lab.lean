@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Pencil
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
@@ -97,10 +98,10 @@ lemma valid (i : G.Tree W) (f : L.shape.IsFace F) (a : W.Valid L.r A) :
     (L.loc i F A).Valid W i.axes :=
   L.test i f ((L.center_valid i).add (a.mono Finset.subset_union_right))
 
-lemma fac_pos [HMat.RegionTheory] (f : L.shape.IsFace F) : 0 < L.factor F :=
+lemma fac_pos (f : L.shape.IsFace F) : 0 < L.factor F :=
   f.cap_self_pos
 
-lemma pos [HMat.RegionTheory] (i : G.Tree W) (f : L.shape.IsFace F) :
+lemma pos (i : G.Tree W) (f : L.shape.IsFace F) :
     0 < L.scale i F := div_pos (L.positive i) (L.fac_pos f)
 
 variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
@@ -235,7 +236,7 @@ lemma valid_drum (n) : (E.drum n).Valid W.k E.r :=
 lemma valid_bump (a : W.Valid E.r A) (n) : W.Valid E.r (E.bump A n) :=
   (E.valid_drum n).w.add a
 
-lemma pos_norm [HMat.RegionTheory] (i : G.Tree W) : 0 < E.norm i :=
+lemma pos_norm (i : G.Tree W) : 0 < E.norm i :=
   E.pos i E.curve.face
 
 lemma eu_eq (p : P.Valid i.axes) (a : W.Valid E.r A) (n : ℕ) :
@@ -273,7 +274,7 @@ lemma kernel {c u} (k : Kernel W i.axes c u) (a : W.Valid E.r A) (n : ℕ) :
     E.h i (Patch.term W c u) A n = E.raw i (Patch.term W c u) A :=
   congrArg _ ((E.pencil i a n).kernel k)
 
-lemma miss_nonneg [HMat.RegionTheory] (p : P.Valid i.axes) (a : W.Valid E.r A)
+lemma miss_nonneg (p : P.Valid i.axes) (a : W.Valid E.r A)
     {u} (s : P.Sub i.axes u) (n) : 0 ≤ E.miss i P u A n :=
   mul_nonneg (E.pos_norm i).le (p.miss_nonneg (E.valid_spin i a n) s)
 

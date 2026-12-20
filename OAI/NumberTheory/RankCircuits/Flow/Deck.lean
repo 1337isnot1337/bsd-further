@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Raw
@@ -216,9 +217,7 @@ theorem prod_assoc : (x.prod y).prod z =
 @[simp] theorem retime_prod (h) :
     (x.prod y).retime h = (x.retime h).prod (y.retime h) := by
   induction x using induction; induction y using induction
-  rw [prod_mk, retime_mk, retime_mk, retime_mk, prod_mk]
-  congr 1
-  funext i; cases i <;> rfl
+  rw [prod_mk, retime_mk, retime_mk, retime_mk, prod_mk, Sum.comp_elim]
 
 /-! Support -/
 
@@ -256,9 +255,7 @@ theorem support_nonempty : x.support.Nonempty := by
     (x.prod y).support = x.support ×ˢ y.support := by
   induction x using induction; induction y using induction
   rw [prod_mk, support_mk, support_mk, support_mk]
-  ext ⟨a, b⟩
-  exact ⟨by rintro ⟨⟨i, j⟩, h⟩; exact ⟨⟨i, congrArg Prod.fst h⟩, ⟨j, congrArg Prod.snd h⟩⟩,
-    by rintro ⟨⟨i, rfl⟩, ⟨j, rfl⟩⟩; exact ⟨(i, j), rfl⟩⟩
+  exact Set.range_prodMap
 
 @[simp] theorem support_retime (h) : (x.retime h).support = x.support := by
   induction x using induction; rfl
@@ -367,10 +364,6 @@ theorem add_prod (x' : Deck F A) (y' : Deck F B) :
     (x + x').prod (y + y') = x.prod y + x'.prod y' := by
   simp only [prod_eq, add_map]
   rw [add_add_add_comm]
-
-theorem nsmul_prod (n : ℕ) :
-    n • (x.prod y) = (n • x).prod (n • y) := by
-  rw [prod_eq, prod_eq, nsmul_map, nsmul_map, smul_add]
 
 theorem sum_prod (s : Finset ι) (x : ι → Deck F A) (y : ι → Deck F B) :
     (∑ i ∈ s, x i).prod (∑ i ∈ s, y i) = ∑ i ∈ s, (x i).prod (y i) := by

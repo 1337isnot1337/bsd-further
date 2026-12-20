@@ -126,7 +126,7 @@ lemma clear_to_one {R : Type*} [CommRing R] (P : R → Prop)
     smul_mem' := mul
   }
   by_contra h
-  have hI : I ≠ ⊤ := fun e => h (show 1 ∈ I by rw [e]; trivial)
+  have hI : I ≠ ⊤ := I.ne_top_iff_one.mpr h
   obtain ⟨p,hp,hle⟩ := I.exists_le_maximal hI
   obtain ⟨d,hd⟩ := loc p
   exact d.property (hle hd)
@@ -223,14 +223,6 @@ lemma IsAffine.exists_hom (h : X.IsAffine) (u : X.Reg →ₐ[A] Y.Reg) :
   obtain ⟨b,rfl⟩ := (coordinates e).surjective s
   refine Subtype.ext (Fn.ext _ _ fun y => ?_)
   exact congrArg (fun x => x b) (hom_inv_apply e (g y))
-
-def IsAffine.isoOfReg (h : X.IsAffine) (k : Y.IsAffine)
-    (f : Y ⟶ X) (hf : Bijective f.reg) : Y ≅ X :=
-  f.isoOfBijective (by
-    intro R
-    rw [← (h.bijective R).of_comp_iff']
-    exact ((AlgEquiv.ofBijective f.reg hf).symm.arrowCongr (AlgEquiv.refl (A₁ := R))).bijective.comp
-      (k.bijective R))
 
 end Space
 

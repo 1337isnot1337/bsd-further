@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Deficit
@@ -91,8 +92,6 @@ theorem part_orth (hp : p.Valid k pool) (hs : p.axes n ⊆ s) (c : Bool) :
     rw [e,QMat.mul_assoc _ P.adj,h]
     simp
 
-variable [reg : RegionTheory]
-
 theorem cap_lim (hc : (I).IsCost C) (A : HMat ℕ) :
     Tendsto (fun t : ℝ ↦ (I).capacity 0 (A + t • C) / t ^ C.mat.rank)
       atTop (𝓝 ((I).capacity C A)) := by
@@ -131,7 +130,6 @@ theorem IsShift.avg_lim (hg : IsShift k p n M μ g) (hs : p.axes n ⊆ s)
   · rw [add_smul,one_smul]
     exact le_add_of_nonneg_right (smul_nonneg (norm_nonneg _) (smul_nonneg ht.le hc.nonneg))
 
-omit [RegionTheory] in
 theorem subseq {f : ℕ → X → ℝ} (hi : ∀ i, Integrable (f i) μ) (hn : ∀ i x, 0 ≤ f i x)
     (h : Tendsto (fun i ↦ avg μ (f i)) atTop (𝓝 0)) :
     ∃ u : ℕ → ℕ, StrictMono u ∧ ∀ᵐ x ∂μ, Tendsto (fun i ↦ f (u i) x) atTop (𝓝 0) := by
@@ -197,7 +195,6 @@ theorem Comparison.cofinal (D : Comparison k s 0 μ ν g h δ)
   · rw [Function.comp_apply, ← mul_div_assoc] at lt
     exact (div_le_div_iff_of_pos_right (wp _)).mp lt.le
 
-include reg in
 public theorem deficit_service : DeficitService where
   result := by
     intro k p n β M s pool X Y _ _ μ _ ν _ g h C δ L hp hs D

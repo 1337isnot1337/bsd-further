@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Measure
 public import Mathlib.NumberTheory.Modular
@@ -13,11 +14,10 @@ namespace OAI.NumberTheory.RankCircuits.XL.Classic
 open MeasureTheory UpperHalfPlane ModularGroup Set ENNReal
 
 theorem volume_open : Measure.IsOpenPosMeasure (volume : Measure ℍ) := by
-  constructor
-  intro s hs hn
+  refine ⟨fun s hs hn => ?_⟩
   rw [← pos_iff_ne_zero, volume_eq_lintegral, setLIntegral_pos_iff (by fun_prop)]
-  have h := (isOpenEmbedding_coe.isOpenMap s hs).measure_pos volume (hn.image _)
-  refine h.trans_le (measure_mono ?_)
+  refine ((isOpenEmbedding_coe.isOpenMap s hs).measure_pos volume (hn.image _)).trans_le
+    (measure_mono ?_)
   rintro _ ⟨z,hz,rfl⟩
   exact ⟨by simp [z.im_pos.ne'], _, hz, rfl⟩
 
@@ -31,11 +31,8 @@ theorem volume_fd : volume fd < ∞ := by
     apply Integrable.comp_snd (f := fun y => y ^ (-2:ℤ))
     simp_rw [← Real.rpow_intCast]
     exact integrableOn_Ioi_rpow_of_lt (by norm_num) (by norm_num)
-  have h2 : IntegrableOn (fun z : ℂ => z.im ^ (-2:ℤ))
-      (Complex.measurableEquivRealProd ⁻¹' R) :=
-    (hp.integrable_comp h1.1).mpr h1
   have h3 : IntegrableOn (fun z : ℂ => z.im ^ (-2:ℤ)) (UpperHalfPlane.coe '' fd) := by
-    apply h2.mono_set
+    refine IntegrableOn.mono_set ((hp.integrable_comp h1.1).mpr h1) ?_
     rintro _ ⟨z,hz,rfl⟩
     refine ⟨abs_le.mp hz.2, ?_⟩
     change 1/2 < z.im

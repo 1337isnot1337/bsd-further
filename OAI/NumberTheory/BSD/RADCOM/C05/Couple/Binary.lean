@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Factors
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
@@ -28,7 +29,7 @@ variable {k : Kinds} {L R : Slot k} {s t : Shape k}
 
 namespace Grid
 
-variable [Ambient C] [T.Laws] [HMat.RegionTheory] [SectionsTheory]
+variable [Ambient C] [T.Laws] [SectionsTheory]
 
 namespace Runs
 
@@ -171,7 +172,7 @@ namespace PadGrid
 open Grid
 variable {M N : PadGrid T C} {a b p : Finset ℕ}
 
-variable [Ambient C] [T.Laws] [HMat.RegionTheory] [SectionsTheory]
+variable [Ambient C] [T.Laws] [SectionsTheory]
 
 theorem Sound.after (g : M.Sound p N (L+R)) : (M.after L).Sound p N R where
   trail := g.trail
@@ -233,7 +234,7 @@ end PadGrid
 namespace Couple
 open Grid
 
-theorem split_service [HMat.RegionTheory] [SectionsTheory] [VolumeTheory] : SplitTheory where
+theorem split_service [SectionsTheory] [VolumeTheory] : SplitTheory where
   response := responses
   grid_after := Sound.after
   pad_after := PadGrid.Sound.after

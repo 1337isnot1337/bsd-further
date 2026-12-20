@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Job
 public import OAI.NumberTheory.RankCircuits.EC.Ratio
@@ -89,7 +90,6 @@ variable (E : Base)
 abbrev condN (n : ℕ) := n^2 * 2
 
 inductive Deck (n : ℕ) : ℂ → Prop where
-  | root : Deck n E.root
   | unity (z : ℂ) (hz : z ^ condN n = 1) : Deck n z
   | x (P : Pt) (hp : P ∈ E.level n) : Deck n (E.T.x P)
   | y (P : Pt) (hp : P ∈ E.level n) : Deck n (E.T.y P)
@@ -104,7 +104,6 @@ lemma in_field {z : ℂ} (hz : E.Deck n z) : z ∈ E.field n :=
   Subfield.subset_closure hz
 
 lemma mem_Fix
-    (root : g E.root = E.root)
     (unity : ∀ z : ℂ, z ^ condN n = 1 → g z = z)
     (point : ∀ P ∈ E.level n, E.auto g P = P)
     (lead : ∀ z, pr z ∈ E.level n → g (E.T.lead z) = E.T.lead z) :
@@ -112,7 +111,6 @@ lemma mem_Fix
   apply fixes_closure
   intro x hx
   cases hx with
-  | root => exact root
   | unity _ h => exact unity _ h
   | x P h => rw [← E.auto_x, point _ h]
   | y P h => rw [← E.auto_y, point _ h]
@@ -125,9 +123,6 @@ lemma fix_point (hg : g ∈ E.Fix n) {P} (hp : P ∈ E.level n) :
     E.auto g P = P :=
   (E.auto_congr (h:=1) (E.of_Fix hg (.x _ hp)) (E.of_Fix hg (.y _ hp))).trans
     (E.auto_one _)
-
-lemma root_pm (g : G) : g E.root = E.root ∨ g E.root = -E.root := by
-  rw [← sq_eq_sq_iff_eq_or_eq_neg, ← map_pow, E.root_sq, map_intCast]
 
 namespace Tune
 
@@ -166,10 +161,6 @@ lemma stable (n : ℕ) : Stable (E.field n) := by
   apply stable_closure
   intro g x hx
   cases hx with
-  | root =>
-    rcases E.root_pm g with e|e <;> rw [e]
-    · exact E.in_field .root
-    · exact (E.field n).neg_mem (E.in_field .root)
   | unity _ h => exact E.in_field (.unity _ (by rw [← map_pow, h, map_one]))
   | x P h => rw [← E.auto_x]; exact E.in_field (.x _ ((E.auto_level _).mpr h))
   | y P h => rw [← E.auto_y]; exact E.in_field (.y _ ((E.auto_level _).mpr h))

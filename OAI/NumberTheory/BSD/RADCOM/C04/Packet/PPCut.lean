@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Map
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalReflection
@@ -28,10 +29,6 @@ lemma pp_map_le (hf : f :ₒ X ⟶ Y) (hu : u ≤ X.full) (h : f.map u ≤ v) :
     (F.arr f).map (F.cut u) ≤ F.cut v := by
   rw [← F.cut_mapT (hf.src.symm ▸ hu)]
   exact F.cut_mono h
-
-lemma pp_map_eq (hf : f :ₒ X ⟶ Y) (hu : u ≤ X.full) (h : f.map u = v) :
-    (F.arr f).map (F.cut u) = F.cut v := by
-  rw [← F.cut_mapT (hf.src.symm ▸ hu), h]
 
 lemma pp_inf (hf : f :ₒ X ⟶ Y) (hu : u ≤ Y.full) (h : u ⊓ f.im = ⊥) :
     F.cut u ⊓ (F.arr f).im = ⊥ := by

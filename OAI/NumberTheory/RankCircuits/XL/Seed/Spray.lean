@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Shunt
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Moderate
 
-import Mathlib.NumberTheory.LSeries.MellinEqDirichlet
+import OAI.NumberTheory.RankCircuits.XL.Classic.Cadence
 import Mathlib.Analysis.MellinInversion
 
 @[expose] public section
@@ -20,20 +21,10 @@ open scoped Real Manifold
 namespace Echo
 variable (E : Echo)
 
-
-private lemma dir {s : ℂ} (h : 1 < s.re) :
-    HasSum (fun n ↦ E.coeff n / (n:ℂ)^s) (E.L s) :=
-  (E.lSeries h).congr_fun fun n ↦ by
-    rw [LSeries.term_def₀ E.coeff_zero,cpow_neg,div_eq_mul_inv]
-
-private lemma major {s : ℂ} (h : 1 < s.re) :
-    Summable (fun n ↦ ‖E.coeff n‖ / (n:ℝ)^s.re) :=
-  (E.dir h).summable.norm.congr fun n ↦ by
-    rw [norm_div,norm_natCast_cpow_of_re_ne_zero _ (one_pos.trans h).ne']
-
 lemma provide : ∃ f, Shows 1 (PowerSeries.mk E.coeff) f ∧ Moderate f := by
   have h : Summable (fun n ↦ ‖E.coeff n‖ / (n:ℝ)^2) := by
-    simpa using E.major (s := 2) (by norm_num)
+    refine (E.lSeries (s := 2) (by norm_num)).summable.norm.congr fun n ↦ ?_
+    simp [LSeries.term_of_ne_zero' (by norm_num : (2:ℂ) ≠ 0)]
   obtain ⟨k,b⟩ := pow_unbounded_of_one_lt (∑' n, ‖E.coeff n‖ / (n:ℝ)^2)
     (by norm_num : (1:ℝ) < 2)
   refine Moderate.expansion _ (k+2) (fun n ↦ ?_)
@@ -69,25 +60,6 @@ lemma nozzle_cont {y : ℝ} (hy : 0 < y) : ContinuousAt nozzle y := by
 variable (E : Echo) {N : ℚ} {s : ℂ}
 open Function.Periodic
 
-private def scaleOut (E : Echo) (t : ℝ) := E.spray (nozzle (t/(2*π)))
-
-private lemma scaleOut_mellin (h : 1 < s.re) :
-    mellin (scaleOut E) s = Gamma s * E.L s := by
-  have pos (n : ℕ) : E.coeff n = 0 ∨ 0 < (n:ℝ) :=
-    n.eq_zero_or_pos.imp (by rintro rfl; simp) (by exact_mod_cast id)
-  have terms (t) (ht : t ∈ Ioi 0) :
-      HasSum (fun n ↦ E.coeff n * Real.exp (-(n:ℝ)*t)) (scaleOut E t) := by
-    refine (E.spray_sum _).congr_fun (fun n ↦ ?_)
-    change 0 < t at ht
-    rw [qParam,nozzle_val (by positivity),← exp_nat_mul,ofReal_exp]
-    push_cast
-    congr 2
-    have : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
-    field_simp
-    simp
-  exact (hasSum_mellin pos (one_pos.trans h) terms (E.major h)).unique
-    (((E.dir h).mul_left _).congr_fun fun n ↦ by rw [ofReal_natCast,mul_div_assoc])
-
 private lemma nozzle_mellin (hn : 0 < N) (h : 1 < s.re) :
     mellin (fun t ↦ E.spray (nozzle (t / √(N:ℝ)))) s = completed E 1 N s := by
   have n : 0 < (N:ℝ) := by positivity
@@ -97,10 +69,12 @@ private lemma nozzle_mellin (hn : 0 < N) (h : 1 < s.re) :
     rw [← wave_log pos,Real.log_div (by positivity) (by positivity),
       Real.log_sqrt n.le,scale,← wave_add,wave,wave]
     push_cast; congr 1; ring
-  rw [show (fun t ↦ E.spray (nozzle (t / √(N:ℝ)))) =
-      (fun t ↦ scaleOut E (2*π/√(N:ℝ)*t)) by
-        unfold scaleOut; ext; congr 2; field_simp,
-    mellin_comp_mul_left _ _ pos,scaleOut_mellin E h,smul_eq_mul,pw,completed,zpow_one,diskGamma]
+  have eq := Classic.Cadence.mellin_score (g := E.spray) E.spray_sum E.coeff_zero
+    (one_pos.trans h) (E.lSeries h) (by positivity : 0 < √(N:ℝ))
+  rw [pw] at eq
+  simp only [Classic.Cadence.ray,mul_comm I] at eq
+  unfold nozzle
+  rw [eq,completed,zpow_one,diskGamma]
   ring
 
 lemma dial_spray (hn : 0 < N) {t} (ht : 0 < t) :

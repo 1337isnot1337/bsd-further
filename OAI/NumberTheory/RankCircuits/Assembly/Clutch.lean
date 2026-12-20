@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -50,8 +51,8 @@ lemma launch
   obtain ⟨x,u⟩ := (Set.finite_singleton K).insert (fuel G) |>.insert G.charge |>.insert
     (1000 * overhead z) |>.insert 3200 |>.bddAbove
   refine ⟨x,p,fr,h,t,?_,u (by simp),u (by simp),u (by simp),u (by simp)⟩
-  intro d q χ R r
-  obtain ⟨T,a,b,c⟩ := s d q χ R r
+  intro d q R r
+  obtain ⟨T,a,b,c⟩ := s d q R r
   exact ⟨T,a,b,c.mono (mul_le_mul_of_nonneg_right (u (by simp)) (q.loss_pos d).le)⟩
 
 variable (c : F.Clutch G ε K) [Fintype I]

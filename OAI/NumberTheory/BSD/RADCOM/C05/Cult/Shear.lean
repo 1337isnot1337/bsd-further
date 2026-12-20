@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Flow
 import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Space
@@ -37,11 +38,6 @@ theorem move_z (a : QCol ℕ) (X : HMat ℕ) : (d.move a X).z = d.z + X.mat * a 
 
 theorem move_k (a : QCol ℕ) (X : HMat ℕ) : (d.move a X).k = d.k + X.quad a := rfl
 
-@[simp] theorem move_zero_left (X : HMat ℕ) : d.move 0 X = d := by
-  simp [move]
-
-theorem axes (i : Stage) (e a) : (d.stage i e a).axes = insert e i.axes := rfl
-
 theorem stage_A (i : Stage) (e a) :
     (d.stage i e a).border.A = i.border.A +
       (d.K i.border)⁻¹ • (-(i.border.C * d.z) + QMat.unitCol e).cov := by
@@ -68,8 +64,6 @@ private theorem reset_move (H : Chart) (X : HMat ℕ) (a : QCol ℕ) :
   dsimp only
   apply Dial.ext <;> dsimp only <;> hmat
 
-variable [HMat.RegionTheory]
-
 private theorem reset_K (h : H.Regular p) (ha : a.Rows p) :
     (d.reset H a).K (H.decode p) = d.K (H.decode p) := by
   simp only [reset, K, Chart.decode]
@@ -88,13 +82,11 @@ private def newChart (H : Chart) (e : ℕ) (g : QCol ℕ) : Chart where
   P := H.P + d.k⁻¹ • (g + QMat.unitCol e).cov
   scale := H.scale * d.k
 
-omit [HMat.RegionTheory] in
 private theorem newChart_move (X : HMat ℕ) (H : Chart) (e g) :
     (d.newChart H e g).move X = d.newChart (H.move X) e g := by
   simp only [newChart, Chart.move]
   rw [add_right_comm]
 
-omit [HMat.RegionTheory] in
 private theorem fields (U U' : QMat ℕ ℕ) (D D' : HMat ℕ) (q u : QCol ℕ) (c K : ℝ)
     (hc : 0 < c) (hk : 0 < K) (eqk : K = c - D.quad q)
     (eu : U' = U - c⁻¹ • (u * q.adj))
@@ -202,7 +194,6 @@ theorem flow (hi : i.border.Flowable p) (hx : Input p X)
 variable {k : Kinds} {work : Set ℕ} {e : ℕ}
 
 section
-omit [HMat.RegionTheory]
 
 private theorem to_extStage (hi : i.Valid k work p) (mem : e ∈ work) (hne : e ∉ i.axes)
     (hz : k.Pin p (k e) d.z) (pos : 0 < d.K i.border)
@@ -239,7 +230,7 @@ end OAI.NumberTheory.BSD.RADCOM.C05.Post.Cult
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Post.Stage
 open Cult
 
-theorem To.flow [HMat.RegionTheory]
+theorem To.flow
     {i j : Stage} {k : Kinds} {work : Set ℕ} {p : Finset ℕ} {X : HMat ℕ}
     (h : i.To k work p j) (hi : i.Valid k work p) (hx : Push k p X) :
     (i.flow p X).To k work p (j.flow p X) := by

@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble.Report
-public import OAI.NumberTheory.HeckeWeil.Flats.Sort
+public import OAI.NumberTheory.HeckeWeil.Flats.Sort.Batch
 
 /-!
 # Dealing grids sorted by required room

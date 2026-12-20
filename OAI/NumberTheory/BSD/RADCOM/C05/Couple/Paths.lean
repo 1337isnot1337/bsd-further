@@ -52,7 +52,7 @@ structure Ride (L : Slot k) (F P Q : Face) (A : HMat ℕ) : Prop extends L.Port 
 theorem Port.loop (p : L.Port F P A) : L.Ride F P P A :=
   ⟨p,p.point,p.refines⟩
 
-theorem Port.refl [HMat.RegionTheory] (hp : L.shape.Point P) (ha : L.shape.Valid false A) :
+theorem Port.refl (hp : L.shape.Point P) (ha : L.shape.Valid false A) :
     L.Port P P A :=
   ⟨ha,hp.node.ortho L.pairing,hp.critical ha⟩
 
@@ -104,8 +104,6 @@ theorem axis_port (c : Bool) : L.Port (L.axis c) L.anchor L.width :=
 theorem leg₁ (hf : (L.shape.part c).Point (k.facePart c F)) :
     L.Ride (L.axis (!c)) L.anchor (L.via c F) L.width :=
   ⟨h.axis_port _, hf.parts (h.axis_point _), .of_subset Finset.subset_union_right⟩
-
-variable [HMat.RegionTheory]
 
 /-- Fix the first-kind bar at a point; the first-kind width can vary. -/
 theorem bar_port (hf : (L.shape.part c).Point F) (ha : (L.shape.part c).Valid false A) :
@@ -207,8 +205,6 @@ theorem trip_on (p : L.Ride F P Q A) :
     W.trip L F P Q A :ₒ W.X P A ⟶ W.X Q A :=
   g.trip_on_node p.toPort p.target.node p.refines'
 
-variable [HMat.RegionTheory]
-
 theorem port_iso (p : L.Port F P A) : ((V).res F P A).Iso :=
   g.res_iso (g.full p.face p.ortho) p.crit p.valid
 
@@ -252,10 +248,6 @@ theorem path_on_node (hf : L.shape.Node F)
     W.path L c F :ₒ W.anchorOb L ⟶ W.X F L.width :=
   (g.trip_on_node (g.ind.via_port hc) hf (.of_subset (k.facePart_subset ..))).comp
     (g.trip_on (g.ind.leg₁ hc))
-
-theorem path_on (c) (hf : L.shape.Point F) :
-    W.path L c F :ₒ W.anchorOb L ⟶ W.X F L.width :=
-  g.path_on_node hf.node (hf.part c)
 
 theorem path_eval (c) (hf : L.shape.Point F) :
     W.path L c F ⊚ W.evalAt L = (V).res ∅ F L.width := by

@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Monthly
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Satellite
-public import OAI.NumberTheory.RankCircuits.XL.Seed.Cottage
+public import OAI.NumberTheory.RankCircuits.XL.Seed.Raise
 
 @[expose] public section
 noncomputable section
@@ -87,10 +88,10 @@ lemma Letters.integral (l : Letters t S y) {a}
   rw [d.bad p hp k hk]
   exact zero_mem _
 
-lemma budding [Cottage] (m : Menu o t S) (l : Letters t S y) (good : GoodOne t S) :
+lemma budding [XL.Analytic.Lantern] (m : Menu o t S) (l : Letters t S y) (good : GoodOne t S) :
     ∃ N, 0 < N ∧ Bud trio N (lift y) := by
   obtain ⟨N,f,hn,dvd,ch,d⟩ := good
-  refine ⟨N,hn,Cottage.raise hn dvd ⟨0,dvd_mul_right ..⟩ f
+  refine ⟨N,hn,Seed.raiseWeight hn dvd f
     (fun g hg => (ch g hg).trans (by rw [tri_eq]; rfl)) (t := y) ⟨d.one,?_,?_⟩ ?_⟩
 
   · intro n
@@ -165,7 +166,7 @@ end GPin
 
 open GPin Analytic
 
-theorem Satellite.tepee [Chebot] [Cottage] [Germs] [Sparks] [Cofree] [Width] [Fiber.Spec]
+theorem Satellite.tepee [Chebot] [XL.Analytic.Lantern] [Germs] [Sparks] [Cofree] [Width] [Fiber.Spec]
     (satellite : Satellite) : Tepee := by
   intro o
   obtain ⟨t,S,m,good⟩ := satellite o
@@ -173,7 +174,7 @@ theorem Satellite.tepee [Chebot] [Cottage] [Germs] [Sparks] [Cofree] [Width] [Fi
   obtain ⟨N,pos,bud⟩ := budding m l good
   have : NeZero N := ⟨pos.ne'⟩
   have r := ready m l
-  obtain ⟨β,glean,prod⟩ := harvest (fun n => (stereo_bud bud r.diag n).month r)
+  obtain ⟨β,glean,prod⟩ := harvest (fun n => month (n := n) bud r)
     half (continuous_uh.comp (chi_continuous _)) y l.fin (Eventually.of_forall fun _ => rfl)
     delta det
   let b (g) := tune (β g)

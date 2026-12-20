@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Mirror
 
+import OAI.NumberTheory.HeckeWeil.E1.Zeros
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Complex.BorelCaratheodory
 import Mathlib.Analysis.Complex.HasPrimitives
@@ -28,40 +30,27 @@ private lemma shine (d : Differentiable ℂ g) (cg : cap M g) (cfg : cap M (f * 
     (lo : Real.exp (-M) ≤ ‖g 0‖) :
     ∃ b : ℂ → ℂ, Differentiable ℂ b ∧ cap M b ∧ cap M (f*b) ∧
       Real.exp (-M) ≤ ‖b 0‖ ∧ ∀ z ∈ ball 0 4, b z ≠ 0 := by
-  by_contra nope
-  have it (n : ℕ) : ∃ b : ℂ → ℂ, Differentiable ℂ b ∧ cap M b ∧ cap M (f*b) ∧
-      2 ^ n * Real.exp (-M) ≤ ‖b 0‖ := by
-    induction n with
-    | zero => exact ⟨g,d,cg,cfg,by simpa using lo⟩
-    | succ n ih =>
-      obtain ⟨b,p,c,e,l⟩ := ih
-      have hh : ¬ ∀ z ∈ ball 0 4, b z ≠ 0 := fun h ↦ nope ⟨b,p,c,e,
-        (le_mul_of_one_le_left (Real.exp_pos _).le (one_le_pow₀ (by norm_num))).trans l,h⟩
-      simp only [not_forall,mem_ball_zero_iff,not_not,ne_eq] at hh
-      obtain ⟨z,hz,eq⟩ := hh
-      let k x := 8 * dslope b z x
-      have en (x) : ‖x-z‖ * ‖k x‖ = 8 * ‖b x‖ := by
-        rw [← norm_mul,show (x-z)*k x = 8 * ((x-z) • dslope b z x) by
-          rw [smul_eq_mul,mul_left_comm _ (8:ℂ)],
-          sub_smul_dslope,eq,sub_zero,norm_mul]; norm_num
-      have boundary (x) (hx : ‖x‖ = 16) : ‖k x‖ ≤ ‖b x‖ := by
-        have : 8 ≤ ‖x-z‖ := by linarith [norm_sub_norm_le x z]
-        nlinarith [en x,norm_nonneg (k x)]
-      refine ⟨k,(differentiable_const _).mul (differentiableOn_univ.mp
-        ((differentiableOn_dslope univ_mem).mpr p.differentiableOn)),
-        fun x hx ↦ (boundary x hx).trans (c x hx),fun x hx ↦ le_trans ?_ (e x hx),?_⟩
-      · rw [Pi.mul_apply,Pi.mul_apply,norm_mul,norm_mul (f x)]
-        exact mul_le_mul_of_nonneg_left (boundary x hx) (norm_nonneg _)
-      · have en0 := en 0
-        rw [zero_sub,norm_neg] at en0
-        rw [pow_succ]
-        linarith [mul_le_mul_of_nonneg_right hz.le (norm_nonneg (k 0))]
-  obtain ⟨n,hn⟩ := pow_unbounded_of_one_lt (Real.exp M / Real.exp (-M))
-    (by norm_num : (1:ℝ) < 2)
-  obtain ⟨b,p,c,_,l⟩ := it n
-  exact hn.not_ge ((le_div_iff₀ (Real.exp_pos _)).mpr (l.trans (soft c p (by simp))))
+  have hn := norm_pos_iff.mp ((Real.exp_pos _).trans_le lo)
+  have hg : OAI.NumberTheory.HeckeWeil.E1.Entire g := ⟨d,0,hn⟩
+  obtain ⟨b,hb,e,ne⟩ := hg.factor_disk 0 4
+  let P (x : ℂ) := ∏ w ∈ hg.disk 0 4, (x - w.val)
+  change ∀ x, g x = P x * b x at e
+  have bound (x) (hx : ‖x‖ = 16) : ‖P 0 * b x‖ ≤ ‖g x‖ := by
+    rw [e,norm_mul,norm_mul]
+    refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+    unfold P
+    rw [norm_prod,norm_prod]
+    refine Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun w hw ↦ ?_
+    have h := hg.mem_disk.mp hw
+    rw [dist_zero_right] at h
+    rw [zero_sub,norm_neg]
+    linarith [norm_sub_norm_le x w.val]
+  refine ⟨fun z ↦ P 0 * b z, hb.diff.const_mul _,
+    fun x hx ↦ (bound x hx).trans (cg x hx), fun x hx ↦ le_trans ?_ (cfg x hx),
+    by simpa only [e] using lo, fun z hz ↦ mul_ne_zero (left_ne_zero_of_mul ((e 0).symm.trans_ne hn)) (ne z hz)⟩
+  rw [Pi.mul_apply,Pi.mul_apply,norm_mul,norm_mul (f x)]
+  exact mul_le_mul_of_nonneg_left (bound x hx) (norm_nonneg _)
 
--- Log estimate; cf. Partial in Analytic.Zeta.
 private lemma radiance (df : Differentiable ℂ f) (dg : Differentiable ℂ g) (hm : 0 < M)
     (cg : cap M g) (cfg : cap M (f * g)) (lo : Real.exp (-M) ≤ ‖g 0‖)
     {z : ℂ} (hz : ‖z‖ ≤ 2) : ‖f z‖ ≤ Real.exp (6*M) := by

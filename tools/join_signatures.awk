@@ -30,8 +30,8 @@ $1 ~ /^public theorem / {
     else if (p=="") {
       inputs=inputs " [" instantiate(r) "]"
       type[name]=type[name] " @" provider[base(r)] substr(r,length(base(r))+1)
-    } else if (r ~ /[.]Join[.]HaarInput$/) {
-      # The new arithmetic proof takes the rotation statement explicitly.
+    } else if (r ~ /[.]Join[.](HaarInput|RankCircuits[.]PNT[.]Effective)$/) {
+      # The Haar and rational zero bounds are explicit arguments.
       binders=binders " (_ : " instantiate(r) ")"
     } else binders=binders " [" instantiate(r) "]"
   }
@@ -47,5 +47,5 @@ $1 ~ /^public theorem / {
   print "theorem " p binders " : " type[name] " := ⟨" rhs "True.intro⟩"
   count++
 }
-# 751 retained upstream interfaces plus the explicit Haar input.
-END { if (count != 752) exit 1 }
+# 726 retained upstream interfaces plus the explicit Haar input.
+END { if (count != 727) exit 1 }

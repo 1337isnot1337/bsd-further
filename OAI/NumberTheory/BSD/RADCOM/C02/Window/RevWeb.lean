@@ -43,16 +43,10 @@ def revPt (x : W A) : W.rev A := ⟨x⟩
 
 namespace Reversed
 
-lemma val_act (g : A ⟶ᵍ B) (x : W.rev A) :
-    (g ▷ᵍ x).val = g ▷ᵍ x.val := rfl
-
 lemma val_ten (x : W.rev A) (y : W.rev B) :
     (x ⊗ᵍ y).val = x.val ⊗ᵍ y.val := rfl
 
-lemma val_zero : (0 : W.rev A).val = 0 := rfl
-
 lemma dist_eq (x y : W.rev A) : dist x y = dist x.val y.val := rfl
-lemma size_eq (x : W.rev A) : size x = size x.val := rfl
 
 lemma center (x : W.rev A) : Center x ↔ Center x.val := Iff.rfl
 
@@ -74,12 +68,6 @@ instance : Lat W.rev where
 
 lemma le_iff {x y : W.rev A} : x ≤ y ↔ y.val ≤ x.val := .rfl
 
-lemma len_eq (x : W.rev A) : len x = -len x.val := rfl
-
-lemma gap_eq (x y : W.rev A) : gap x y = gap y.val x.val := Rev.gap_eq ..
-
-lemma val_shift (x : W.rev A) (t) : (shift x t).val = shift x.val (-t) := rfl
-lemma val_anchor (t) : (anchor t : W.rev A).val = anchor (-t) := rfl
 lemma val_inf (x y : W.rev A) : (x ⊓ y).val = x.val ⊔ y.val := rfl
 lemma val_sup (x y : W.rev A) : (x ⊔ y).val = x.val ⊓ y.val := rfl
 
@@ -92,7 +80,6 @@ instance [AllTight W] : AllTight W.rev where
 instance [Conic W] : Conic W.rev where
   cone A := ConeKit.of (Rev (W A))
 
-lemma val_dil [Conic W] (x : W.rev A) (t) : (dil t x).val = dil t x.val := rfl
 end
 
 variable [Copies F]
@@ -143,8 +130,6 @@ private lemma rev_baseData : W.rev.BaseData :=
   W.rev.baseData_of
     (fun I J _ e x => Rev.ext (Blocks.perm_stack I J e (fun i => (x i).val)))
     (fun I J _ x => Rev.ext (Blocks.fuse_stack I J (fun i j => (x i j).val)))
-    (fun I _ x y => Rev.ext (Blocks.stack_sup I (fun i => (x i).val) (fun i => (y i).val)))
-    (fun I _ x y => Rev.ext (Blocks.stack_inf I (fun i => (x i).val) (fun i => (y i).val)))
 
 /-- Blocks for reversal. -/
 abbrev revBlocks (w : W.Windows) : Blocks W.rev where
@@ -170,7 +155,6 @@ abbrev revBlocks (w : W.Windows) : Blocks W.rev where
   mix_ten I _ _ g x y := Rev.ext (Blocks.mix_ten I (I.dual g) x.val y.val)
   mix_const I _ g x := Rev.ext (Blocks.mix_const I (I.dual g) x.val)
   mix_only := by exact Windows.mix_only w.rev rev_baseData
-  shear_elim := by exact Windows.shear_elim w.rev rev_baseData
 
 /-- The cocorner property follows from corner by modularity. -/
 theorem Corner.dual (c : W.Corner) {a b : ℝ} (hab : a ≤ b)

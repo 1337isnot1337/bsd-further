@@ -1,8 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Fabric
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Ledger
-import OAI.NumberTheory.EllipticRank.Star.Capacity.Spot
+import OAI.NumberTheory.EllipticRank.Star.Capacity.Cone
+import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
+import all OAI.NumberTheory.ExtendedRiemannHypothesis.SpectralPrice.TensorPrice
 
 /-!
 # Contracting a network with new-site kernels
@@ -118,27 +121,65 @@ open OAI.NumberTheory.RankCircuits
 open OAI.NumberTheory.ExtendedRiemannHypothesis
 open scoped OAI.NumberTheory.ExtendedRiemannHypothesis
 
-theorem extend {S T : Type} (p : Spot S) (g : S → T) (w : Obj ℚ T)
-    (d : ℝ) (dpos : 0 < d)
-    (h : ∀ (k : ℕ) x y, (Obj.map g x * w^k).Res (Obj.map g y) → p.q y ≤ p.q x * d^k) :
-    ∃ q : Spot T, (∀ x, q.q (Obj.map g x) = p.q x) ∧ q.q w ≤ d := by
-  let offer : Offers p g := {
-    cheap z a := ∃ (k : ℕ) (x : Obj ℚ S), x ≠ 0 ∧ z = Obj.map g x * w^k ∧ a = p.q x * d^k
-    pos := by
-      rintro _ _ ⟨k,x,hx,-,rfl⟩; exact mul_pos (p.pos hx) (pow_pos dpos _)
-    mul := by
-      rintro _ _ _ _ ⟨k,x,hx,rfl,rfl⟩ ⟨l,y,hy,rfl,rfl⟩
-      refine ⟨k+l,x*y,mul_ne_zero hx hy, ?_, ?_⟩ <;> rw [map_mul,pow_add,mul_mul_mul_comm]
-    old {_} hx := ⟨0,_,hx, by simp⟩
-    sound := by rintro _ _ _ ⟨k,x,-,rfl,rfl⟩; exact h k x _
+def bank {S : Type} [Fintype S] [Nonempty S] (p : Ice S ℚ) : Spot S where
+  q := {
+    toFun x := expBot (p.price.quoteVal x)
+    map_one' := by
+      change expBot (p.price.val (.subsingle _ Unit) (fun _ => 1)) = _
+      rw [p.price.val_one, expBot_zero]
+    map_mul' x y := by rw [p.price.quoteVal_mul, expBot_add]
   }
-  obtain ⟨q,e,c⟩ := offer.extend
-  exact ⟨q,e,c _ _ ⟨1,1,one_ne_zero,by simp⟩⟩
+  nonneg _ := expBot_nonneg _
+  zero := expBot_eq_zero.mpr (p.price.quoteVal_bot.mpr rfl)
+  res h := expBot_le_expBot.mpr (p.price.quoteVal_res h)
+  K := Real.exp (p.width Finset.univ * Real.log 2)
+  hp := Real.exp_pos _
+  triangle := by
+    intro _ _ _ h
+    cases h with
+    | atSum L a b =>
+      refine (expBot_le_expBot.mpr (p.price.val_add_le (L := L) Finset.univ_nonempty (by simp) a b)).trans ?_
+      rw [add_comm, expBot_add, ← mul_add]
+      refine mul_le_mul_of_nonneg_left ?_ (expBot_nonneg _)
+      rw [expBot_strictMono.monotone.map_max]
+      exact max_le (le_add_of_nonneg_right (expBot_nonneg _)) (le_add_of_nonneg_left (expBot_nonneg _))
 
-def quoteIce {S : Type} (q : Spot S) : Ice S ℚ := Ice.ofPrice q.rate
+def quoteIce {S : Type} (s : Spot S) : Ice S ℚ where
+  val L t := logBot (s.q (lot L t))
+  val_eq_bot := by
+    intro X _ L t
+    rw [logBot_eq_bot]
+    exact (show s.q (lot L t) = 0 ↔ lot L t = 0 from
+      ⟨fun h => of_not_not fun g => (s.pos g).ne' h, fun h => by rw [h, s.zero]⟩).trans Raw.obj_zero
+  val_tmul L M t u := by
+    change logBot (s.q (lot L t * lot M u)) = _
+    rw [map_mul, logBot_mul]
+  mono_kernel hf _ h :=
+    logBot_mono (s.nonneg _) (s.res ((Layout.res_iff ..).mpr ⟨_,hf,h⟩))
+  val_smul L c t := by
+    rw [Ice.triv_charge]
+    by_cases hc : c = 0
+    · subst c; simp [show lot L 0 = 0 from Raw.obj_zero.mpr rfl, s.zero]
+    have scalar (u : _ → ℚ) (a : ℚ) : s.q (lot L (a • u)) ≤ s.q (lot L u) := by
+      rw [show a • u = fun i => u i * a by ext; exact mul_comm ..]
+      exact s.res (Layout.res_mul u (L.pure_const _))
+    have g := scalar (c • t) c⁻¹
+    rw [inv_smul_smul₀ hc] at g
+    rw [le_antisymm (scalar t c) g]
+    simp [trivAV_eq_one hc]
+  binary _ _ := by
+    refine ⟨Real.log (2*s.K), ?_⟩
+    intro X _ L _ a b
+    rw [← expBot_le_expBot, expBot_add, expBot_strictMono.monotone.map_max,
+      expBot_logBot (s.nonneg _), expBot_logBot (s.nonneg _), expBot_logBot (s.nonneg _),
+      expBot_coe, Real.exp_log (mul_pos (by simp) s.hp), mul_comm _ (2*_),
+      mul_assoc, two_mul]
+    exact (s.triangle (.atSum L a b)).trans (add_le_add
+      (mul_le_mul_of_nonneg_left (le_max_left ..) s.hp.le)
+      (mul_le_mul_of_nonneg_left (le_max_right ..) s.hp.le))
 
 lemma quoteIce_entry {S X : Type} [Finite X] (q : Spot S) (L : Layout S X) (T) :
-    q.q (entry L T) = expBot ((quoteIce q).val L T) := q.lot_q L T
+    q.q (entry L T) = expBot ((quoteIce q).val L T) := (expBot_logBot (q.nonneg _)).symm
 
 lemma quoteIce_edge {S : Type} (q : Spot S) (x y : S) (D : Type) [Finite D] [Nonempty D] :
     q.q (Raw.edge ℚ x y D).obj =
@@ -179,14 +220,14 @@ public lemma finite_dual [Fintype S] (p : Ice S ℚ) (a b : ℕ) (c : ℝ)
     ∃ q : Ice (S ⊕ I) ℚ, (∀ x y, q.dist (.inl x) (.inl y) = p.dist x y) ∧
       bill o f q a b ≤ c := by
   have : Nonempty S := ⟨o⟩
-  refine (extend (bank p.price) Sum.inl (resource ℚ o f (Bits a) (Bits b))
-    _ (Real.exp_pos c) ?_).elim ?_
+  refine (Offers.extend (p := bank p) (f := Sum.inl)
+    ⟨resource ℚ o f (Bits a) (Bits b), _, Real.exp_pos c, ?_⟩).elim ?_
   · intro k x y r
     rw [resource_pow] at r
     obtain ⟨v,hv⟩ := resource_contract ℚ o f r
-    refine ((bank p.price).res hv).trans ?_
+    refine ((bank p).res hv).trans ?_
     rw [map_mul, ← Real.exp_nat_mul]
-    refine mul_le_mul_of_nonneg_left ?_ ((bank p.price).nonneg _)
+    refine mul_le_mul_of_nonneg_left ?_ ((bank p).nonneg _)
     rw [← expBot_coe]
     exact expBot_le_expBot.mpr ((p.val_le_real ..).trans (WithBot.coe_le_coe.mpr
       (h k _ _ (card_bits ..) (card_bits ..) v)))

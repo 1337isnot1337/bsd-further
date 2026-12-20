@@ -121,19 +121,6 @@ lemma Full.map [Finite R] {L : Type} [Field L] (h : g.Full) (f : K →+* L) :
 
 variable {I : Type} [Finite I] {B : I → Type}
 
-lemma full_sum [∀ i, Finite (B i)] {g : ∀ i, Gen K (B i)} (hg : ∀ i, (g i).Full)
-    (s : Finset Plane) : (sum s g).Full := by
-  let := Fintype.ofFinite I
-  let : ∀ i, Fintype (g i).X := fun _ => Fintype.ofFinite _
-  let : Fintype (sum s g).X := inferInstanceAs (Fintype (Σ i, (g i).X))
-  choose A hA using (fun i => full_iff_exists_mul.mp (hg i))
-  apply full_iff_exists_mul.mpr
-  refine ⟨Matrix.blockDiagonal' A, ?_⟩
-  change Matrix.blockDiagonal' (fun i => (g i).T) * Matrix.blockDiagonal' A = _
-  rw [← Matrix.blockDiagonal'_mul]
-  simp only [hA]
-  exact Matrix.blockDiagonal'_one
-
 lemma full_of_columns [Finite R] {h : Gen K R} (hg : g.Full) (f : g.X → h.X)
     (eqn : ∀ i x, h.T i (f x) = g.T i x) : h.Full := by
   let := Fintype.ofFinite R
@@ -150,10 +137,6 @@ lemma full_concat [Finite R] (g : I → Gen K R) {i : I} (h : (g i).Full) (s : F
 lemma Full.iso [Finite R] (hg : g.Full) {h : Gen K R} {e} (he : Iso g h e) :
     h.Full :=
   full_of_columns hg e (fun i x => (he.tensor i x).symm)
-
-lemma Full.card_le [Finite R] (hg : g.Full) : Nat.card R ≤ Nat.card g.X := by
-  let := Fintype.ofFinite R; let := Fintype.ofFinite g.X
-  simpa [Nat.card_eq_fintype_card] using LinearIndependent.fintype_card_le_finrank hg
 
 lemma Full.tensor_ne_zero [Nonempty R] (hg : g.Full) : g.tensor ≠ 0 := by
   intro he
@@ -205,10 +188,6 @@ lemma supp_sumView (g : ∀ i, Gen K (B i)) : (sumView s g).supp ⊆ tags s g :=
 
 lemma sumView_has (g : ∀ i, Gen K (B i)) {a} (ha : a ∈ tags s g) :
     (sumView s g).Has a Sigma.fst := fun _ _ h => (h ha).choose.symm
-
-lemma in_sum {g : ∀ i, Gen K (B i)} (hg : ∀ i, (g i).In s) (ht : t ⊆ s) :
-    (sum t g).In s :=
-  (supp_sumView g).trans (tags_subset hg ht)
 
 lemma in_concat {g : I → Gen K R} (hg : ∀ i, (g i).In s) (ht : t ⊆ s) :
     (concat t g).In s :=

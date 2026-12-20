@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.FocusSpec
 public import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Service
@@ -37,8 +38,6 @@ lemma Tangent.pos (h : Tangent k r F c x) : 0 < (k.coord r).I.quad x :=
 lemma Tangent.ne_zero (h : Tangent k r F c x) : x ≠ 0 :=
   fun e => by simpa [e] using h.pos
 
-variable [RegionTheory]
-
 lemma tangent_exists (hf : (k.coord r).Curve F) :
     ∃ c x, Tangent k r F c x := by
   let I := (k.coord r).I
@@ -69,7 +68,6 @@ lemma tangent_exists (hf : (k.coord r).Curve F) :
   rw [norm_quad pin.rows, norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity),
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr hy), one_pow]
 
-omit [RegionTheory] in
 lemma Tangent.support (h : Tangent k r F c x) : x.ColLE (k.coord r).I.mat := by
   exact QMat.colLE_diagId.mpr h.pin.rows
 
@@ -84,12 +82,10 @@ theorem focusSpec : FocusSpec where
   point hf _ := hf.cap_const ..
   cap hx _ _ := hx.cap _
 
-omit [RegionTheory] in
 lemma Tangent.of_refines (h : Tangent k r G c x) (hf : (k.coord r).Curve F)
     (le : G.Refines F) : Tangent k r F c x :=
   ⟨hf, h.pin, (hf.face.refines_rowLE h.curve.face le).mul_eq_zero h.ker, h.unit⟩
 
-omit [RegionTheory] in
 lemma Tangent.union (h : Tangent k r F c x) (hg : (k.coord s).Point G)
     (hd : Disjoint r s) : Tangent k (r ∪ s) (F ∪ G) c x := by
   have hr := h.pin.rows.mono (Finset.subset_union_left (s₂ := s))

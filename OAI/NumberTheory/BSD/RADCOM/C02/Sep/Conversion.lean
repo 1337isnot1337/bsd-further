@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.FareBasic
@@ -10,7 +11,7 @@ import OAI.NumberTheory.HeckeWeil.T.Core.Local
 
 Cold tariff: a rational linear operation at one letter is free,
 provided it respects scores. Cases of the row, center and transverse
-letter sites. Also taking minimum faces and sparse congruence.
+letter sites. Also taking minimum faces.
 -/
 
 @[expose] public section
@@ -79,15 +80,12 @@ variable (f : Fare)
 section
 variable [Law.VolRules] [Finite A] [Finite E] {x : QBox A E}
 
-lemma w_mix [Nonempty A] (hx : x.Full) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
+lemma w_mix (_hx : x.Full) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
     f.w (x.mix g) = f.w x := by
   let := Fintype.ofFinite A
-  have hd := (QBox.mix_det g).ne_zero
-  have hab : (Tariff.cold ℚ).abv _ = 1 := ite_eq_right hd
-  have h := Law.total_left f.law 1 (hx.plant f.z) hd
-  rw [hab, Real.log_one, mul_zero, add_zero, Law.total, Law.total,
-    Law.vol_iso _ _ (QBox.plant_mix g x f.z)] at h
-  exact mul_left_cancel₀ (Nat.cast_ne_zero.mpr Nat.card_pos.ne') h
+  have h := Law.vol_left f.law 1 (x.plant f.z) (QBox.mix_det g).ne_zero
+  rw [Law.vol_iso _ _ (QBox.plant_mix g x f.z)] at h
+  exact h
 
 lemma w_face (hx : x.Full) (a : A → ℝ) (b : x.C → ℝ)
     (h : ∀ i c j, x.col c i j ≠ 0 → a i ≤ b c)
@@ -113,29 +111,6 @@ variable [Price.ScoreRules] [Finite A]
 lemma price_real [Nonempty A] {g : Gen ℚ A} (hg : g.Full) (J : ℝ) :
     ↑(f.law.hubReal 1 g J) = f.price.hubPrice 1 g J :=
   Price.scoreReal_mk f.price (sep_place ..) _ hg.tensor_ne_zero
-
-/-- Sparse congruence for generators; covers the support columnwise. -/
-lemma vol_congr {g h : Gen ℚ A} {Z : Type}
-    (x : Z → g.X) (y : Z → h.X)
-    (rel : ∀ p i j, g.view.rel p (x i) (x j) ↔ h.view.rel p (y i) (y j))
-    (covg : ∀ a i, g.T a i ≠ 0 → i ∈ Set.range x)
-    (covh : ∀ a i, h.T a i ≠ 0 → i ∈ Set.range y)
-    (sc : ∀ i, g.s (x i) = h.s (y i))
-    (col : ∀ a i, g.T a (x i) = h.T a (y i)) :
-    f.law.vol 1 g = f.law.vol 1 h := by
-  change f.price.vol 1 g = f.price.vol 1 h
-  suffices f.price.hubPrice 1 g = f.price.hubPrice 1 h from by simp [Price.vol, this]
-  funext J
-  refine Price.score_congr f.price (sep_place ..) (sep_place ..)
-    (score_place ..) (score_place ..) (Prod.map id x) (Prod.map id y)
-    ?_ ?_ ?_ (fun _ => sc _) (fun _ => col _ _)
-  · exact fun _ _ _ => and_congr_right' (forall_congr' fun _ => forall_congr' fun _ => rel ..)
-  · rintro ⟨a,i⟩ hi
-    obtain ⟨i,rfl⟩ := covg _ _ hi
-    exact ⟨(a,i),rfl⟩
-  · rintro ⟨a,i⟩ hi
-    obtain ⟨i,rfl⟩ := covh _ _ hi
-    exact ⟨(a,i),rfl⟩
 
 omit [Price.ScoreRules] in
 private lemma as_layout [Finite E] (x : QBox A E) (J : ℝ) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Bpjt
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Defs
@@ -149,11 +150,6 @@ theorem bpjt_rmul (a : (W.place r).Local A.front) (b : (W.place r).Local B.front
     (S : Zone r) (hu : U ≤ A.full) (hv : V ≤ B.full) :
     (W.bpjt S A).map U ⊛ V = U ⊛ (W.bpjt S B).map V :=
   (W.bpjt_rmul_left a S hu hv).symm.trans (W.bpjt_rmul_right b S hu hv)
-
-theorem bpjt_map_map (a : (W.place r).Local A.front) (b : (W.place r).Local B.front)
-    (S : Zone r) (hf : f :ₒ A ⟶ B) (U : W.C.Back.Cut) :
-    (W.bpjt S B).map (f.map U) = f.map ((W.bpjt S A).map U) := by
-  rw [← Arr.map_comp, W.bpjt_natural S a b hf, Arr.map_comp]
 
 theorem bpjt_map_im (a : (W.place r).Local A.front) (b : (W.place r).Local B.front)
     (S : Zone r) (hf : f :ₒ A ⟶ B) :

@@ -43,11 +43,6 @@ lemma replay_coord (b : (z.Raw r).Label) (v) (i) :
   obtain ⟨l,j⟩ := j
   rw [z.record_coord _ (i,l) j,replay_coord,ZMod.coe_valMinAbs]
 
-@[simp] lemma replay_zero : z.replay (0 : (z.Raw r).Label) = 0 := by
-  funext v; apply z.encode.injective; funext i
-  rw [replay_coord, Pi.zero_apply,map_zero,Pi.zero_apply,ZMod.valMinAbs_zero,
-      Pi.zero_apply,map_zero,Pi.zero_apply]
-
 def channel : z.Path → (z.Duo r).Hom (z.Raw r)
   | .inl j => (z.pick r j).comp (LinearMap.fst ..)
   | .inr j => (z.pick r j).comp (LinearMap.snd ..)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Split
 public import OAI.NumberTheory.BSD.RADCOM.C14.Reel.Language
@@ -135,10 +136,6 @@ theorem slice_on (B w a u) :
     (D.bslice B w a u).tgt = (D.S B u).back :=
   (h.bslice_on ..).tgt
 
-@[wt] theorem src_slice (B w a u) :
-    (D.slice B w a u).src = W.H (D.S B w) :=
-  (h.slice_on ..).src
-
 @[wt] theorem tgt_slice (B w a u) :
     (D.slice B w a u).tgt = W.H (D.S B u) :=
   (h.slice_on ..).tgt
@@ -148,15 +145,6 @@ theorem slice_eq (B w a u) :
     D.slice B w a u = D.del D.p B (a+u) u ⊚ D.del D.q B w (a+u) := by
   rwₒ [slice, bslice, W.Harr_comp]
   rfl
-
-theorem bslice_alt (B w a u) :
-    D.bslice B w a u = D.bdel D.q B (w-a) u ⊚ D.bdel D.p B w (w-a) :=
-  h.bdel_comm _ _ _ (by linarith)
-
-theorem read_bev (B w a u) :
-    D.btape.read w a u ⊚ D.bev B w = D.bev B u ⊚ D.bslice B w a u := by
-  change (D.btrim .. ⊚ D.btrim ..) ⊚ _ = _
-  rw [Arr.comp_assoc, h.btrim_bev, ← Arr.comp_assoc, h.btrim_bev, Arr.comp_assoc, bslice]
 
 theorem read_ev (B w a u) :
     D.tape.read w a u ⊚ D.ev B w = D.ev B u ⊚ D.slice B w a u := by
@@ -245,10 +233,5 @@ theorem Stable.slice (x : D.Stable B U) (h : D.Good)
     {a u w} (ha : 0 ≤ a) (hw : a+u ≤ w) :
     (D.slice B w a u).map (U w) = U u := by
   rw [h.slice_eq, map_comp, x.q hw, x.p (le_add_of_nonneg_left ha)]
-
-theorem Stable.read_ev (x : D.Stable B U) (h : D.Good)
-    {a u w} (ha : 0 ≤ a) (hw : a+u ≤ w) :
-    (D.tape.read w a u).map ((D.ev B w).map (U w)) = (D.ev B u).map (U u) := by
-  rw [← map_comp, h.read_ev, map_comp, x.slice h ha hw]
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Drum

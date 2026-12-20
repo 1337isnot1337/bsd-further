@@ -2,11 +2,7 @@
 module
 
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurveTorsion
-public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.QGalois
-import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.FD
-import OAI.NumberTheory.Transcendence.Fields.Automorphism
 public import Mathlib.NumberTheory.Cyclotomic.CyclotomicCharacter
-import OAI.NumberTheory.Transcendence.LinearAlgebra.FixedCoordinates
 
 /-!
 # Galois action
@@ -14,9 +10,6 @@ import OAI.NumberTheory.Transcendence.LinearAlgebra.FixedCoordinates
 Conjugation on Laurent coefficients at the standard cusp determines
 a weak form, with prescribed coefficients at every cusp via twisting
 by the cyclotomic character. Indeed it suffices to check on generators.
-Boundedness and decay at all cusps are preserved, and we descend
-modular forms and cusp forms of Γ₁ level.
-
 -/
 
 @[expose] public section
@@ -74,19 +67,6 @@ lemma twist_eq (u : (ZMod N)ˣ) (α β : Deck N) :
 lemma twist_one (u : (ZMod N)ˣ) : twist u 1 = 1 := by
   rw [twist_eq]; simp
 
-lemma twist_a (u : (ZMod N)ˣ) (α : Deck N) : (twist u α).val 0 0 = α.val 0 0 := by
-  simp [twist_val, diag]
-
-lemma twist_d (u : (ZMod N)ˣ) (α : Deck N) : (twist u α).val 1 1 = α.val 1 1 := by
-  simp [twist_val, diag]
-  rw [mul_right_comm, Units.inv_mul, one_mul]
-
-lemma twist_b (u : (ZMod N)ˣ) (α : Deck N) : (twist u α).val 0 1 = α.val 0 1 * u.val := by
-  simp [twist_val, diag]
-
-lemma twist_c (u : (ZMod N)ˣ) (α : Deck N) : (twist u α).val 1 0 = u⁻¹.val * α.val 1 0 := by
-  simp [twist_val, diag]
-
 variable {v : Row N}
 
 lemma diag_ne (hv : v ≠ 0) (u : (ZMod N)ˣ) : v ᵥ* diag u ≠ 0 := by
@@ -125,24 +105,6 @@ def auto (σ : ℂ ≃+* ℂ) : ℂ⸨X⸩ →+* ℂ⸨X⸩ := mapHom (σ : ℂ 
 
 lemma auto_coeff (σ : ℂ ≃+* ℂ) (s : ℂ⸨X⸩) (n : ℤ) :
     (auto σ s).coeff n = σ (s.coeff n) := coeff_mapHom _ _ _
-
-lemma rats_iff_fixed (z : ℂ) : z ∈ rats ↔ ∀ σ : ℂ ≃+* ℂ, σ z = z := by
-  constructor
-  · intro h σ
-    obtain ⟨r, rfl⟩ := mem_rats.mp h
-    exact map_ratCast σ r
-  · intro h
-    exact (Fields.fixed_iff ℚ z).mp (fun σ => h σ.toRingEquiv)
-
-lemma rats_iff_auto {s : ℂ⸨X⸩} : Over rats s ↔ ∀ σ, auto σ s = s := by
-  constructor
-  · intro h σ
-    ext n
-    rw [auto_coeff]
-    exact (rats_iff_fixed _).mp (h n) σ
-  · intro h n
-    rw [rats_iff_fixed]
-    exact fun σ => by rw [← auto_coeff, h]
 
 lemma auto_orderTop (σ : ℂ ≃+* ℂ) (s : ℂ⸨X⸩) : (auto σ s).orderTop = s.orderTop := by
   refine eq_of_forall_le_iff (fun i => ?_)
@@ -218,7 +180,10 @@ theorem Weak.exists_conjugate [Weighted] (hf : Weak N k f) (σ : ℂ ≃+* ℂ) 
   · intro l g hg hr
     refine ⟨g, hg.of_one, hg.of_one, fun α => ?_⟩
     rw [hg.cuspExp_level, hg.cuspExp_level]
-    exact rats_iff_auto.mp (fun n => (bot_le : ⊥ ≤ rats) (hr.level hg n)) σ
+    ext n
+    rw [auto_coeff]
+    obtain ⟨z, hz⟩ := Subring.mem_bot.mp (hr.level (N := N) hg n)
+    rw [← hz, map_intCast]
   · intro l hl v hv
     refine ⟨_, weak_torsion hl hv, weak_torsion hl (diag_ne hv (cyc N σ)), fun α => ?_⟩
     rw [cuspExp, cuspExp, act_torsion hl, act_torsion hl,
@@ -234,21 +199,7 @@ lemma Conjugates.infinity (h : Conjugates N σ k f g) :
 def Matches (N : ℕ) [NeZero N] (σ : ℂ ≃+* ℂ) (γ δ : SL(2, ℤ)) : Prop :=
   twist (cyc N σ) (red N γ) = red N δ
 
-lemma matches_exists (N : ℕ) [NeZero N] (σ : ℂ ≃+* ℂ) (δ : SL(2, ℤ)) :
-    ∃ γ, Matches N σ γ δ :=
-  ⟨rep ((twist (cyc N σ)).symm (red N δ)), by
-    rw [Matches, red_rep, Equiv.apply_symm_apply]⟩
-
 variable {γ δ : SL(2, ℤ)}
-
-omit [NeZero N] in
-lemma gamma1_dev : γ ∈ Gamma1 N ↔
-    (red N γ).val 0 0 = 1 ∧ (red N γ).val 1 1 = 1 ∧ (red N γ).val 1 0 = 0 :=
-  Gamma1_mem ..
-
-lemma Matches.gamma1 (h : Matches N σ γ δ) (hδ : δ ∈ Gamma1 N) : γ ∈ Gamma1 N := by
-  rw [gamma1_dev, ← h, twist_a, twist_d, twist_c, Units.mul_right_eq_zero] at hδ
-  exact gamma1_dev.mpr hδ
 
 namespace Conjugates
 
@@ -257,96 +208,6 @@ lemma slash (h : Conjugates N σ k f g) (e : Matches N σ γ δ) :
   rw [← h.left.act_red, ← h.right.act_red, ← e]
   exact h.rule _
 
-lemma gamma1 (h : Conjugates N σ k f g) (hf : InvAt k (Gamma1 N) f) :
-    InvAt k (Gamma1 N) g := by
-  intro δ hδ
-  obtain ⟨γ, e⟩ := matches_exists N σ δ
-  exact (h.right.slash δ).ext h.right (by rw [← h.slash e, hf γ (e.gamma1 hδ), h.infinity])
-
-lemma bounded (h : Conjugates N σ k f g) (hf : Bounded k f) : Bounded k g := by
-  intro δ
-  obtain ⟨γ, e⟩ := matches_exists N σ δ
-  rw [(h.right.slash δ).has.bounded_iff, ← h.slash e, auto_orderTop,
-    ← (h.left.slash γ).has.bounded_iff]
-  exact hf γ
-
-lemma decays (h : Conjugates N σ k f g) (hf : Decays k f) : Decays k g := by
-  intro δ
-  obtain ⟨γ, e⟩ := matches_exists N σ δ
-  rw [(h.right.slash δ).has.zero_iff, ← h.slash e, auto_orderTop,
-    ← (h.left.slash γ).has.zero_iff]
-  exact hf γ
-
-lemma classicalQ (h : Conjugates N σ k f g) (hf : InvAt k (Gamma1 N) f)
-    (hb : Bounded k f) : QConjugates σ N k f g := by
-  constructor
-  · have h₁ := hasExpansion_one (period_of_gamma1 hf) h.left.holo hb.infty
-    have h₂ := hasExpansion_one (period_of_gamma1 (h.gamma1 hf)) h.right.holo
-      (h.bounded hb).infty
-    intro n
-    rw [← coeff_coe_powerSeries, ← coeff_coe_powerSeries,
-      ← h₂.expand_coeff N, ← h₁.expand_coeff N, ← h.infinity, auto_coeff]
-  · intro u hu D γ δ e n
-    have he : Matches N σ γ δ := by
-      rw [Matches, ← cyc_unique σ u hu, twist_eq]
-      exact e
-    have h₁ := hasExpansion_qExpansion (h.left.slash γ).period
-      (h.left.slash γ).holo (hb γ)
-    have h₂ := hasExpansion_qExpansion (h.right.slash δ).period
-      (h.right.slash δ).holo (h.bounded hb δ)
-    rw [← coeff_coe_powerSeries, ← coeff_coe_powerSeries,
-      ← h₁.eq, ← h₂.eq, ← h.slash he, auto_coeff]
-
 end Conjugates
-
-/-! ## Descent -/
-
-lemma conjugate_modular [Weighted] (σ : ℂ ≃+* ℂ) (f : ModularForm (Gamma1 N) k) :
-    ∃ g : ModularForm (Gamma1 N) k, QConjugates σ N k f g := by
-  obtain ⟨g, h⟩ := (weak_gamma1 f).exists_conjugate σ
-  exact ⟨bundle (h.gamma1 (fixed f)) h.right.holo (h.bounded (bounded f)),
-    h.classicalQ (fixed f) (bounded f)⟩
-
-lemma conjugate_cusp [Weighted] (σ : ℂ ≃+* ℂ) (f : CuspForm (Gamma1 N) k) :
-    ∃ g : CuspForm (Gamma1 N) k, QConjugates σ N k f g := by
-  obtain ⟨g, h⟩ := (weak_gamma1 f).exists_conjugate σ
-  exact ⟨bundleCusp (h.gamma1 (fixed f)) h.right.holo (h.decays (decays f)),
-    h.classicalQ (fixed f) (bounded f)⟩
-
-private lemma descend {F : Type*} [FunLike F ℍ ℂ] [AddCommGroup F] [Module ℂ F]
-    [FiniteDimensional ℂ F] [ModularFormClass F (Gamma1 N) k]
-    (zero : ⇑(0:F) = 0)
-    (add : ∀ f g : F, ⇑(f+g) = ⇑f + ⇑g)
-    (smul : ∀ (c : ℂ) (f : F), ⇑(c • f) = c • ⇑f)
-    (h : ∀ σ (f : F), ∃ g : F, QConjugates σ N k f g) :
-    Submodule.span ℂ {f : F | ∀ n, ∃ r : ℚ, (r : ℂ) = (qExpansion 1 f).coeff n} = ⊤ := by
-  let a (n : ℕ) : Module.Dual ℂ F := {
-    toFun f := (qExpansion 1 f).coeff n
-    map_add' _ _ := by rw [add, ModularForm.qExpansion_add one_pos (one_period N), map_add]
-    map_smul' _ _ := by rw [smul, ModularForm.qExpansion_smul one_pos (one_period N),
-      map_smul, RingHom.id_apply] }
-  have ext (f : F) (hf : ∀ n, a n f = 0) : f = 0 := by
-    apply DFunLike.coe_injective
-    rw [zero, ← qExpansion_eq_zero_iff one_pos
-      (SlashInvariantFormClass.periodic_comp_ofComplex f (one_period N))
-      (weak_gamma1 f).holo (bounded f).infty]
-    ext n; rw [map_zero]; exact hf n
-  have fix (σ : ℂ ≃+* ℂ) (f : F) : ∃ g, ∀ n, σ (a n f) = a n g := by
-    obtain ⟨g, h⟩ := h σ f
-    exact ⟨g, fun n => (h.1 n).symm⟩
-  apply top_unique
-  rw [← span_fixed_coordinates (fun σ : ℂ ≃+* ℂ => ↑σ) a ext fix]
-  exact Submodule.span_mono fun f hf n => mem_rats.mp ((rats_iff_fixed _).mpr
-    (fun σ => hf σ n))
-
-theorem assemblyStepQGalois [Weighted] : QGalois where
-  modular := conjugate_modular
-  cusp := conjugate_cusp
-  span N _ k := by
-    have := finiteDim_ModularForm (Gamma1 N) k
-    exact descend rfl (fun _ _ => rfl) (fun _ _ => rfl) conjugate_modular
-  span_cusp N _ k := by
-    have := finiteDim_CuspForm (Gamma1 N) k
-    exact descend rfl (fun _ _ => rfl) (fun _ _ => rfl) conjugate_cusp
 
 end OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve

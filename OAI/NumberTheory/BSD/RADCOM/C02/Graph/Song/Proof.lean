@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.SampleGoal
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.LatticeGoal
+import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Scale
 import OAI.NumberTheory.BSD.RADCOM.C02.Radio.Light
 import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Song.Line
 
@@ -188,36 +190,6 @@ lemma Ready.laws [CharZero K] [DisplAPI.{1}]
 
 end
 
--- Unit change, as in Graph/Scale (for Laws directly).
-lemma scaleLaws {K : Type} [Field K] {F : Frame} [Copies F]
-    {W : Web F} [Lat W] [Blocks W] {A : F} {g : Plots K W A} {t : ℝ}
-    (h : Laws t g) (c : ℝ) :
-    Laws (Rescale.factor c * t) (fun a => scalePt c (g a)) where
-  range a := by
-    obtain ⟨l,u⟩ := h.range a
-    refine ⟨?_, u⟩
-    change anchor (-(_ * t) / Rescale.factor c) ≤ g a
-    rwa [neg_div, mul_div_cancel_left₀ _ (Rescale.factor_pos c).ne']
-  shape a := by
-    rw [Scaled.size_eq, Scaled.len_eq, mul_pow, val_scalePt, h.shape]
-    ring
-  axes a ha := by
-    apply Rescale.ext
-    rw [Scaled.val_stack, val_scalePt, h.axes a ha]
-    congr 1
-    funext i
-    split
-    · rw [Scaled.val_anchor, neg_div, mul_div_cancel_left₀ _ (Rescale.factor_pos c).ne']
-    · rfl
-  sum _ _ _ _ _ _ _ hu := Rescale.ext (h.sum _ _ _ _ _ _ _ hu)
-  cyl _ _ _ _ _ _ _ hu := Rescale.ext (h.cyl _ _ _ _ _ _ _ hu)
-  swap _ _ _ _ _ hu := by
-    apply Rescale.ext
-    rw [Scaled.val_act, Scaled.val_mix, Scaled.val_pairStack,
-      Scaled.val_anchor, neg_div, mul_div_cancel_left₀ _ (Rescale.factor_pos c).ne']
-    exact h.swap _ _ _ _ _ hu
-
-
 namespace Build
 
 open Tape
@@ -265,27 +237,29 @@ lemma surf {I n} (c : Code F I n) :
 def sample :
     Sample F (fun v : Local F A => fun x => ‖v.val.2 x‖)
       (fun a : R.Beat => a.v) (R.zoom (B.room G)) P.r where
-  U := P.filter
-  fine := P.fine
   A := P.A
-  signal c := ⟨_,_,_,surf B G P acc h c⟩
-  bound _ := le_rfl
-  laws a t ht := by
-    have ha := R.pos a.i
-    have g := scaleLaws ((h a).laws (mul_pos ha ht).le) (R.rate a.i)⁻¹
-    rw [Rescale.factor_eq (inv_pos.mpr ha),inv_mul_cancel_left₀ ha.ne'] at g
-    exact g
-  rank c c' := by
-    obtain ⟨x,hx⟩ := P.overlap_exists c c'
-    refine ⟨x,P.allowance c c',hx,?_⟩
-    intro a t ht
-    have ha := (h a).rank c c' hx ht
-    change |Rescale.factor (R.rate a.i)⁻¹ * len
-      (P.pt (B a) (σ a.i a.v) c (R.rate a.i * t) ⊔ P.pt (B a) (σ a.i a.v) c' (R.rate a.i * t))
-      + t * x| ≤ _
-    rw [Rescale.factor_eq (inv_pos.mpr (R.pos a.i))]
-    exact ha
-  spec a _ _ _ _ _ _ e ht hd := Rescale.ext ((h a).spec e ht hd)
+  general := {
+    U := P.filter
+    fine := P.fine
+    signal c := ⟨_,_,_,surf B G P acc h c⟩
+    bound _ := le_rfl
+    laws a t ht := by
+      have ha := R.pos a.i
+      have g := General.Laws.scaled ((h a).laws (mul_pos ha ht).le) (R.rate a.i)⁻¹
+      rw [Rescale.factor_eq (inv_pos.mpr ha),inv_mul_cancel_left₀ ha.ne'] at g
+      exact g
+    rank c c' := by
+      obtain ⟨x,hx⟩ := P.overlap_exists c c'
+      refine ⟨x,P.allowance c c',hx,?_⟩
+      intro a t ht
+      have ha := (h a).rank c c' hx ht
+      change |Rescale.factor (R.rate a.i)⁻¹ * len
+        (P.pt (B a) (σ a.i a.v) c (R.rate a.i * t) ⊔ P.pt (B a) (σ a.i a.v) c' (R.rate a.i * t))
+        + t * x| ≤ _
+      rw [Rescale.factor_eq (inv_pos.mpr (R.pos a.i))]
+      exact ha
+    spec a _ _ _ _ _ _ e ht hd := Rescale.ext ((h a).spec e ht hd)
+  }
 
 end Build
 

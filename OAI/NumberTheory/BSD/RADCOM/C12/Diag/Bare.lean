@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Pack
 public import OAI.NumberTheory.BSD.RADCOM.C12.ZSeq
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionDefs
-import Mathlib.Order.Zorn
 
 @[expose] public section
 noncomputable section
@@ -109,10 +109,10 @@ structure Admissible (Φ : CoreAction W G) (S : System F L G) : Prop where
   bare {c P B} : S c P B → Bare Φ c P B
   mul {c d P Q B C} : S c P B → S d Q C → S (c+d) (P*Q) (B*C)
 
-/-- A maximal multiplicative system for vertical witnesses. -/
+/-- A multiplicative system for vertical witnesses. -/
 structure Rig (F : W.Strong V) (L : Joint U V D) (Φ : CoreAction W G) where
   system : System F L G
-  maximal : Maximal (Admissible Φ) system
+  good : Admissible Φ system
 
 variable {Φ : CoreAction W G} {c d : ι → ℝ} {P Q : Pack F L}
 variable {B C : ZSeq G ι → D.C.Ob} {s : Slide F L G}
@@ -122,45 +122,41 @@ lemma Slide.Shows.bare (h : s.Shows Φ c P B) : Bare Φ c P B :=
 
 namespace Rig
 
-/-- Members of the system are ready to use. -/
-structure Ready (M : Rig F L Φ) (c : ι → ℝ) (P : Pack F L)
+/-- A test remains bare after any prescribed factor on the right. -/
+structure Test (M : Rig F L Φ) (c : ι → ℝ) (P : Pack F L)
     (B : ZSeq G ι → D.C.Ob) : Prop extends Bare Φ c P B where
-  mem : M.system c P B
+  pair : ∀ ⦃d Q C⦄, M.system d Q C → Bare Φ (c+d) (P*Q) (B*C)
+
+/-- Ready factors are tests whose right multiplication preserves tests. -/
+structure Ready (M : Rig F L Φ) (c : ι → ℝ) (P : Pack F L)
+    (B : ZSeq G ι → D.C.Ob) : Prop extends M.Test c P B where
+  keep : ∀ ⦃d Q C⦄, M.Test d Q C → M.Test (d+c) (Q*P) (C*B)
 
 variable {M : Rig F L Φ}
 
-lemma ready_of_mem (h : M.system c P B) : M.Ready c P B :=
-  ⟨M.maximal.1.bare h, h⟩
+lemma Test.right (h : M.Test c P B) (k : M.system d Q C) :
+    M.Test (c+d) (P*Q) (B*C) := by
+  refine ⟨h.pair k, fun ⦃_ _ _⦄ v => ?_⟩
+  rw [add_assoc, mul_assoc, mul_assoc]
+  exact h.pair (M.good.mul k v)
 
 lemma Ready.mul (h : M.Ready c P B) (k : M.Ready d Q C) :
-    M.Ready (c+d) (P*Q) (B*C) :=
-  ready_of_mem (M.maximal.1.mul h.mem k.mem)
+    M.Ready (c+d) (P*Q) (B*C) := by
+  refine ⟨k.keep h.toTest, fun ⦃_ _ _⦄ v => ?_⟩
+  rw [← add_assoc, ← mul_assoc, ← mul_assoc]
+  exact k.keep (h.keep v)
 
 lemma Ready.bare (h : M.Ready c P B) : Bare Φ c P B := h.toBare
 
 end Rig
 
 lemma Admissible.exists_rig {S : System F L G} (h : Admissible Φ S) :
-    ∃ M : Rig F L Φ, ∀ ⦃c P B⦄, S c P B → M.Ready c P B := by
-  suffices ∃ m, S ≤ m ∧ Maximal (Admissible Φ) m by
-    obtain ⟨m, hm, hmax⟩ := this
-    exact ⟨⟨m,hmax⟩, fun _ _ _ h' => Rig.ready_of_mem (hm _ _ _ h')⟩
-  refine zorn_le_nonempty₀ {s | Admissible Φ s} ?_ S h
-  intro C sub chain _ _
-  have good (s) (hs : s ∈ C) : Admissible Φ s := sub hs
-  refine ⟨(fun c p b => ∃ s ∈ C, s c p b), ⟨?_, ?_⟩, ?_⟩
-  · rintro c p b ⟨s, hs, h'⟩
-    exact (good s hs).bare h'
-  · rintro c d p q b e ⟨s, hs, hp⟩ ⟨t, ht, hq⟩
-    rcases chain.total hs ht with le | le
-    · exact ⟨t, ht, (good t ht).mul (le _ _ _ hp) hq⟩
-    · exact ⟨s, hs, (good s hs).mul hp (le _ _ _ hq)⟩
-  · exact fun s hs _ _ _ h' => ⟨s, hs, h'⟩
+    ∃ M : Rig F L Φ, ∀ ⦃c P B⦄, S c P B → M.Ready c P B :=
+  ⟨⟨S,h⟩, fun ⦃_ _ _⦄ u => ⟨⟨h.bare u, fun ⦃_ _ _⦄ v => h.bare (h.mul u v)⟩,
+    fun ⦃_ _ _⦄ r => r.right u⟩⟩
 
 instance : Nonempty (Rig F L Φ) :=
-  let h : Admissible Φ (fun (_ : ι → ℝ) (_ : Pack F L) _ => False) :=
-    ⟨fun h => h.elim, fun h => h.elim⟩
-  ⟨h.exists_rig.choose⟩
+  ⟨⟨fun _ _ _ => False, ⟨fun h => h.elim, fun h => h.elim⟩⟩⟩
 
 /-- Primitive presentation data for an asymptotically full subcode. -/
 structure Seed (F : W.Strong V) (L : Joint U V D) (G : QGroup) where

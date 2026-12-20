@@ -1,10 +1,20 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Basic
+public import Mathlib.Lean.Meta.Simp
 
 /-!
 # kx.Wire elements (pins) and products
 -/
+
+public section
+
+/-- More aggressive HX element simp rules, in particular membership
+lemmas introducing existential quantifiers. -/
+register_simp_attr hx_mem
+
+end
 
 @[expose] public section
 noncomputable section

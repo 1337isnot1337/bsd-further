@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Pass
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score
@@ -17,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 
 open Grid Sheet Filter Topology
 
-variable [UPTheory] [HMat.RegionTheory] [SectionsTheory] [VolumeTheory]
+variable [UPTheory] [SectionsTheory] [VolumeTheory]
 
 namespace ScoreTest.Balanced
 

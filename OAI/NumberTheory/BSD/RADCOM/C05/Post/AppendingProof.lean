@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
@@ -106,8 +107,6 @@ theorem tendsto_ratio (hu : Term W s c u)
 
 end degree
 
-variable [RegionTheory]
-
 section append
 variable (hB : B.Valid W.k s p) (hd : Disjoint s r)
     {Z : QMat ℕ ℕ} (hz : W.k.Cross p r Z) {F : Face} {w : HMat ℕ} (hf : W.At r F w)
@@ -125,7 +124,6 @@ theorem lane {l : Lane C} (hl : l.Valid W s) :
 variable [Variation] (hu : Term W s c u)
 include hu
 
-omit [RegionTheory] in
 theorem schur :
     len (u (s ∪ r) F (B.appendWidth Z w)) =
       (diagId r).capacity F.cost (w + B.D.pull Z) *
@@ -177,7 +175,7 @@ theorem curve (hu : Term W s c u)
   rfl
 
 
-omit hW [RegionTheory] [Variation] in
+omit hW [Variation] in
 private theorem spectator_algebra (x v : QCol ℕ) (A : HMat ℕ) (t a : ℝ) :
     a • v.cov + (A + t • (x + v).cov) =
       (A + t • x.cov) + (t+a) • v.cov + (2:ℝ) • (t • (x*v.adj)).herm := by
@@ -257,7 +255,7 @@ end AppendingProof
 
 open AppendingProof
 
-public theorem appending [Variation] [RegionTheory] : Appending where
+public theorem appending [Variation] : Appending where
   dot_deg hu _ _ hp _ hB := dot_deg hu hp hB
   tendsto_ratio hu := tendsto_ratio hu
   append_lane hl _ _ hB _ hd _ hz _ _ hf := lane hB hd hz hf hl

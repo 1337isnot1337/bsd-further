@@ -58,7 +58,6 @@ theorem kernel : Nonempty Pair := by
   let K (t) := ‖(𝓕 h) t‖ ^ 2
   have nn t : 0 ≤ K t := sq_nonneg _
   have hi : Integrable K := ((𝓕 h).memLp _ volume).integrable_norm_pow (by norm_num)
-
   refine ⟨K, convolution (⇑h) j (ContinuousLinearMap.mul ℂ ℂ) volume, nn, hi, ?_,
     jp.continuous_convolution_right _ h.integrable.locallyIntegrable jc,
     hp.convolution _ jp, ?_⟩
@@ -178,7 +177,6 @@ theorem limit {c : ℝ} (hc : c ≠ 0) (x : ℝ) :
         unfold damp
         fun_prop
       simpa [ContinuousWithinAt, damp] using this
-
   have hr : ContinuousOn
       (fun ε => 𝓕 (fun y => p.g y * ((|c⁻¹|:ℝ) • L (z ε c y))) (-(x/c))) (Set.Ici 0) := by
     simp_rw [Real.fourier_real_eq_integral_exp_smul]
@@ -240,7 +238,6 @@ theorem visits {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) (s : ℝ) (hs : |s| =
       (Eventually.of_forall hm)
       (Eventually.of_forall fun c => Eventually.of_forall (hb c))
       (p.int.mul_const _)
-
     filter_upwards with t
     have hw : Tendsto (fun c => |c*t|) (𝓝[>] (0:ℝ)) (𝓝 0) := by
       have tt : Tendsto id (𝓝[>] (0:ℝ)) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
@@ -323,18 +320,14 @@ theorem val_primes (n : ℕ) :
     (primes n).map (Function.Embedding.subtype _) = n.primesLE := by
   ext p
   erw [Nat.mem_primesLE, Finset.mem_map]
-  constructor
-  · rintro ⟨q,hq,rfl⟩
-    exact ⟨mem_primes.mp hq, q.prop⟩
-  · rintro ⟨hp,hp'⟩
-    exact ⟨⟨p,hp'⟩,mem_primes.mpr hp,rfl⟩
+  exact ⟨fun ⟨q, hq, e⟩ => e ▸ ⟨mem_primes.mp hq, q.prop⟩,
+    fun ⟨hp, hp'⟩ => ⟨⟨p, hp'⟩, mem_primes.mpr hp, rfl⟩⟩
 
 theorem cheb_eq (x : ℝ) : Chebyshev.theta x = ∑ p ∈ primes ⌊x⌋₊, log p.val := by
   erw [Chebyshev.theta_eq_sum_primesLE, ← val_primes, Finset.sum_map]
   rfl
 
-theorem log_nn (p : Nat.Primes) : 0 ≤ log p.val := Real.log_nonneg (by
-  exact_mod_cast p.prop.pos)
+theorem log_nn (p : Nat.Primes) : 0 ≤ log p.val := Real.log_nonneg (mod_cast p.prop.one_lt.le)
 
 def theta (m : Nat.Primes → ℝ) (x : ℝ) : ℝ :=
   ∑ p ∈ primes ⌊x⌋₊, m p * log p.val
@@ -352,9 +345,8 @@ theorem summand_nn (p) : 0 ≤ m p * log p.val := mul_nonneg (w.nn p) (log_nn p)
 
 theorem theta_nn (x) : 0 ≤ theta m x := Finset.sum_nonneg fun _ _ => w.summand_nn _
 
-theorem theta_mono : Monotone (theta m) := by
-  intro x y hxy
-  exact Finset.sum_le_sum_of_subset_of_nonneg
+theorem theta_mono : Monotone (theta m) := fun _ _ hxy =>
+  Finset.sum_le_sum_of_subset_of_nonneg
     (fun _ hp => mem_primes.mpr ((mem_primes.mp hp).trans (Nat.floor_mono hxy)))
     (fun _ _ _ => w.summand_nn _)
 
@@ -410,17 +402,6 @@ theorem slow (ε : ℝ) (hε : 0 < ε) :
     (sub_nonneg.mpr (Real.one_le_exp (show 0 < δ from hδ).le))
   linarith
 
-def cut (m : Nat.Primes → ℝ) (S : Finset Nat.Primes) := (S : Set Nat.Primes).indicator m
-
-theorem cut_weight (S) : Weight (cut m S) C := by
-  refine ⟨fun p => ?_, fun p => ?_, w.c⟩
-  · rw [cut, Set.indicator]; split
-    · exact w.nn p
-    · exact le_rfl
-  rw [cut, Set.indicator]; split
-  · exact w.bound p
-  · exact w.c
-
 def ray (s : ℂ) (a : ℝ) : ℝ → ℂ :=
   (Set.Ici a).indicator (fun t => Complex.exp (-s * t))
 
@@ -437,65 +418,14 @@ theorem integral_ray {s : ℂ} (hs : 0 < s.re) (a) :
     integral_exp_mul_complex_Ioi (by simpa), neg_div_neg_eq]
 
 omit w in
-theorem cut_theta (S) (t) :
-    theta (cut m S) (exp t) =
-    ∑ p ∈ S, if log p.val ≤ t then m p * log p.val else 0 := by
-
-  simp only [theta, cut, Set.indicator, Finset.mem_coe, ite_mul, zero_mul, ← Finset.sum_filter]
-  refine Finset.sum_congr ?_ (fun _ _ => rfl)
-  ext
-  simp [cutoff, and_comm]
-
-omit w in
-theorem cut_error (S) (s : ℂ) (t : ℝ) :
-    Complex.exp (-s * t) * error (cut m S) t =
-    ∑ p ∈ S, (m p * log p.val : ℝ) * ray (s+1) (log p.val) t - ray s 0 t := by
-  rw [error, g, cut_theta, Complex.ofReal_sub, mul_sub]
-  congr 1
-  · rw [Complex.ofReal_mul, Complex.ofReal_sum, Finset.sum_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    by_cases h : log p.val ≤ t
-    · rw [ite_eq_left h, ray, Set.indicator_of_mem (Set.mem_Ici.mpr h)]
-      rw [show -(s+1) * (t:ℂ) = -s*t + ↑(-t) by push_cast; ring, Complex.exp_add, Complex.ofReal_exp]
-      ring
-    · simp [h, ray]
-  · by_cases h : 0 ≤ t <;> simp [ray,h]
-
-omit w in
-theorem cut_integral (S) {s : ℂ} (hs : 0 < s.re) :
-    ∫ t : ℝ, Complex.exp (-s * t) * error (cut m S) t =
-    (∑ p ∈ S, (m p * log p.val : ℝ) * Complex.exp (-(s+1) * log p.val)) / (s+1) - 1 / s := by
-  have hp : 0 < (s+1).re := by simp; linarith
-  simp_rw [cut_error]
-  rw [integral_sub _ (ray_int hs _), integral_finsetSum _ (fun _ _ => (ray_int hp _).const_mul _)]
-  · simp_rw [integral_const_mul, integral_ray hp, integral_ray hs, ← mul_div_assoc]
-    rw [← Finset.sum_div]
-    simp
-  · exact integrable_finsetSum _ (fun _ _ => (ray_int hp _).const_mul _)
-
-theorem integral_limit {s : ℂ} (hs : 0 < s.re) :
-    Tendsto (fun S => ∫ t : ℝ, Complex.exp (-s * t) * error (cut m S) t)
-      atTop (𝓝 (∫ t : ℝ, Complex.exp (-s * t) * error m t)) := by
-  apply tendsto_integral_filter_of_dominated_convergence
-    (fun t => ‖ray s 0 t‖ * (C * log 4 + 1))
-  · filter_upwards with S
-    apply Measurable.aestronglyMeasurable
-    exact Measurable.mul (by fun_prop) (Complex.measurable_ofReal.comp (w.cut_weight S).error_meas)
-  · filter_upwards with S
-    filter_upwards with t
-    by_cases h : 0 ≤ t
-    · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, ray,
-        Set.indicator_of_mem (Set.mem_Ici.mpr h)]
-      exact mul_le_mul_of_nonneg_left ((w.cut_weight S).error_bound _) (norm_nonneg _)
-    · simp [negative (lt_of_not_ge h), ray, h]
-  · exact (ray_int hs _).norm.mul_const _
-  · filter_upwards with t
-    apply tendsto_const_nhds.congr'
-    filter_upwards [eventually_ge_atTop (primes ⌊exp t⌋₊)] with S hS
-    have : theta (cut m S) (exp t) = theta m (exp t) :=
-      Finset.sum_congr rfl fun p hp => by
-        rw [cut, Set.indicator_of_mem (show p ∈ (S : Set Nat.Primes) from hS hp)]
-    simp [error, g, this]
+theorem integral_norm_ray {s : ℂ} (hs : 0 < s.re) (a : ℝ) :
+    ∫ t, ‖ray s a t‖ = ‖Complex.exp (-s * a)‖ / s.re := by
+  have h : (fun t => ‖ray s a t‖) = (Set.Ici a).indicator (fun t => exp (-s.re * t)) := by
+    funext t
+    by_cases ht : a ≤ t <;> simp [ray, ht, Complex.norm_exp]
+  rw [h, integral_indicator measurableSet_Ici, integral_Ici_eq_integral_Ioi,
+    integral_exp_mul_Ioi (neg_lt_zero.mpr hs), neg_div_neg_eq]
+  simp [Complex.norm_exp]
 
 theorem error_tendsto (h : Boundary m) : Tendsto (error m) atTop (𝓝 0) := by
   obtain ⟨F,hF,hS⟩ := h
@@ -511,14 +441,42 @@ theorem error_tendsto (h : Boundary m) : Tendsto (error m) atTop (𝓝 0) := by
       (fun _ hs => hr hs)).sub continuousOn_const).div
         (continuousOn_id.add continuousOn_const) (fun _ hs => hn hs)
   intro s hs
-  have hl := w.integral_limit hs
-  simp_rw [cut_integral _ hs] at hl
-  refine tendsto_nhds_unique ?_ hl
+  have hp : 0 < (s+1).re := zero_lt_one.trans_le (hr hs.le)
+  have hsum := hS (s+1) (by simpa)
+  let R (p : Nat.Primes) (t : ℝ) := (m p * log p.val : ℝ) * ray (s+1) (log p.val) t
+  have hR (p) : Integrable (R p) := (ray_int hp _).const_mul _
+  have hi := hasSum_integral_of_summable_integral_norm hR
+    ((hsum.summable.norm.div_const (s+1).re).congr fun p => by
+      simp_rw [R, norm_mul, integral_const_mul, integral_norm_ray hp, mul_div_assoc])
+  have he (t : ℝ) : Complex.exp (-s * t) * error m t + ray s 0 t = ∑' p, R p t := by
+    rw [tsum_eq_sum (s := primes ⌊exp t⌋₊) (fun p hp => by simp [R, ray, mt cutoff.mpr hp])]
+    have h0 : Complex.exp (-s * t) * ↑((Set.Ici (0:ℝ)).indicator (fun _ => (1:ℝ)) t) =
+        ray s 0 t := by by_cases h : 0 ≤ t <;> simp [ray,h]
+    rw [error, Complex.ofReal_sub, mul_sub, h0, sub_add_cancel, g, theta,
+      Complex.ofReal_mul, Complex.ofReal_sum, Finset.sum_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun p h => ?_
+    unfold R
+    rw [ray, Set.indicator_of_mem (Set.mem_Ici.mpr (cutoff.mp h)),
+      show -(s+1) * (t:ℂ) = -s*t + ↑(-t) by push_cast; ring,
+      Complex.exp_add, Complex.ofReal_exp]
+    ring
+  have hint : Integrable (fun t : ℝ => Complex.exp (-s * t) * error m t) := by
+    refine ((ray_int hs 0).norm.mul_const (C * log 4 + 1)).mono'
+      (Measurable.mul (by fun_prop) (Complex.measurable_ofReal.comp w.error_meas)).aestronglyMeasurable ?_
+    filter_upwards with t
+    by_cases h : 0 ≤ t
+    · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, ray, Set.indicator_of_mem (Set.mem_Ici.mpr h)]
+      exact mul_le_mul_of_nonneg_left (w.error_bound t) (norm_nonneg _)
+    · simp [negative (lt_of_not_ge h), ray, h]
+  simp_rw [← he, R, integral_const_mul, integral_ray hp, ← mul_div_assoc] at hi
+  rw [integral_add hint (ray_int hs _), integral_ray hs, Complex.ofReal_zero, mul_zero, Complex.exp_zero] at hi
   have nz := hn hs.le
   have sn : s ≠ 0 := by rintro rfl; simp at hs
-  rw [show L s = (F (s+1) + 1/(s+1-1))/(s+1) - 1/s by
-    unfold L; rw [add_sub_cancel_right]; field_simp; ring]
-  exact (Tendsto.div_const (hS (s+1) (by simpa)) _).sub_const _
+  rw [← sub_eq_of_eq_add ((hsum.div_const _).unique hi)]
+  unfold L
+  rw [add_sub_cancel_right]
+  field_simp
+  ring
 
 theorem theta_tendsto (h : Boundary m) :
     Tendsto (fun x => theta m x / x) atTop (𝓝 1) := by

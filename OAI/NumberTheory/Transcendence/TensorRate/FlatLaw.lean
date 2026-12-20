@@ -52,18 +52,16 @@ lemma wid_mono (p : LabelPrice K S) (f : E → S) :
     Monotone (wid p f) := fun _ _ h =>
   p.width_mono (by rintro _ ⟨x,rfl⟩; exact ⟨⟨_,h x.property⟩,rfl⟩)
 
+/-- A grid with k coordinates and n bits per coordinate has kn bits.
+First choose k to absorb the four extra coordinates, then n to cover the fixed cost. -/
 lemma homogenize (c : ℝ) {x y : ℝ}
-    (h : ∀ ε : ℝ, 0 < ε → ∃ d : ℝ, ∀ n : ℕ, n*x ≤ n*(y+ε*c) + d) : x ≤ y := by
+    (h : ∀ k : ℕ, ∃ d : ℝ, ∀ n : ℕ, x * ((k:ℝ)*n) ≤ y * ((k:ℝ)*n) + c*(d + 4*n)) : x ≤ y := by
   by_contra! hx
-  obtain ⟨ε,hε,e⟩ : ∃ ε : ℝ, 0 < ε ∧ ε*c < x-y := by
-    obtain ⟨ε,hε,e⟩ := exists_between (div_pos (sub_pos.mpr hx)
-      (show 0 < |c|+1 by positivity))
-    exact ⟨ε,hε,(mul_le_mul_of_nonneg_left
-      (show c ≤ |c|+1 by linarith only [le_abs_self c]) hε.le).trans_lt <|
-        (lt_div_iff₀ (by positivity)).mp e⟩
-  obtain ⟨d,hd⟩ := h ε hε
-  obtain ⟨n,hn⟩ := exists_nat_gt (d/(x-y-ε*c))
-  linarith only [(div_lt_iff₀ (by linarith only [e])).mp hn, hd n]
+  obtain ⟨k,hk⟩ := exists_nat_gt (4*c / (x-y))
+  have hg : 0 < (k:ℝ)*(x-y)-4*c := sub_pos.mpr ((div_lt_iff₀ (sub_pos.mpr hx)).mp hk)
+  obtain ⟨d,hd⟩ := h k
+  obtain ⟨n,hn⟩ := exists_nat_gt (c*d / ((k:ℝ)*(x-y)-4*c))
+  linarith only [(div_lt_iff₀ hg).mp hn, hd n]
 
 open Copy.LabelMask
 
@@ -82,11 +80,19 @@ lemma wid_submodular [Infinite K] (p : LabelPrice K S) (f : E → S) :
   let o : ↥(A ∩ B : Finset E) := Classical.ofNonempty
   rw [wid_eq p f c (by simp [c,a,b])]
   apply homogenize (wid p f B)
-  intro ε hε
-  obtain ⟨d,hd⟩ := masks K (f ∘ i) (f ∘ b) hε
-  refine ⟨wid p f B*d, fun n => ?_⟩
-  let J := Fin n → Fin 2
-  obtain ⟨P,chk,hP⟩ := hd J
+  intro k
+  let C := (k+1)*(Fintype.card (↥(A ∩ B : Finset E)) * 4 + Fintype.card B * 2)
+  refine ⟨(k+2)*Real.logb 2 (2*C+1), fun n => ?_⟩
+  let J := Fin k → Fin (2^n)
+  let v : J ↪ (Fin k → ℤ) :=
+    ⟨fun x d => (x d).val, fun x y he =>
+      funext fun d => Fin.ext (Int.ofNat_inj.mp (congrFun he d))⟩
+  have hv (j : J) (d) : |v j d| ≤ 2 ^ n := by
+    change |((j d).val : ℤ)| ≤ _
+    rw [abs_of_nonneg (by positivity)]
+    exact_mod_cast (j d).isLt.le
+  have chk := check o v (B := ↥B)
+  have hP := account (K := K) o v (f ∘ i) (f ∘ b) n hv
   let s := B.image f
   have hi (k) : (f ∘ i) k ∈ s := Finset.mem_image_of_mem f (Finset.mem_inter.mp k.property).2
   have hb (k) : (f ∘ b) k ∈ s := Finset.mem_image_of_mem f k.property
@@ -98,19 +104,19 @@ lemma wid_submodular [Infinite K] (p : LabelPrice K S) (f : E → S) :
       ext; simp [s,b,Set.range_comp]
     exact le_antisymm (p.width_mono eq.le) (p.width_mono eq.ge)
   rw [← e] at budget
-  let mask := Raw.of (sites (f ∘ i) (f ∘ b) J) (fun x => if P x then (1:K) else 0)
+  let mask := Raw.of (sites (f ∘ i) (f ∘ b) J) (fun x => if test o v x then (1:K) else 0)
   have get : ((Raw.label K (f ∘ a) J).obj * mask.obj).Res
       ((Raw.label K (f ∘ c) J).obj * (Raw.label K (f ∘ i) J).obj) := by
     let R := fun z : ((↥A ⊕ ↥B) → J) × (↥(A ∩ B : Finset E) → J) =>
       (z.1 ∘ Sum.inl, fun k => z.1 (.inl (ia k)), z.1 ∘ Sum.inr, z.2)
     change ((Layout.shared (f ∘ a) J).prod (sites (f ∘ i) (f ∘ b) J)).Res
-      (tmul (shared A J K) (fun x => if P x then (1:K) else 0))
+      (tmul (shared A J K) (fun x => if test o v x then (1:K) else 0))
       ((Layout.shared (f ∘ c) J).prod (Layout.shared (f ∘ i) J))
       (tmul (shared _ J K) (shared _ J K))
     have hR : ((Layout.shared (f ∘ c) J).prod (Layout.shared (f ∘ i) J)).Local
         ((Layout.shared (f ∘ a) J).prod (sites (f ∘ i) (f ∘ b) J)) R :=
       fun _ _ _ h => ⟨fun k => h.1 (.inl k), fun k => h.1 (.inl (ia k)), fun k => h.1 (.inr k), h.2⟩
-    convert Layout.res_pull (tmul (shared A J K) (fun x => if P x then (1:K) else 0)) hR using 1
+    convert Layout.res_pull (tmul (shared A J K) (fun x => if test o v x then (1:K) else 0)) hR using 1
     funext ⟨z,u⟩
     simp only [tmul_apply, shared, R, Function.comp_apply, ite_mul, one_mul, zero_mul, ← ite_and]
     congr 1
@@ -131,9 +137,12 @@ lemma wid_submodular [Infinite K] (p : LabelPrice K S) (f : E → S) :
       exact ⟨fun k l => (hall k).trans (hall l).symm, hm.2⟩
   have pay := (p.res get).trans ((p.mul_le ..).trans (add_le_add le_rfl budget))
   rw [p.mul (Raw.label_ne _ _ _) (Raw.label_ne _ _ _), p.label, p.label, p.label] at pay
-  have ej : bits J = n := by simp [J, bits_fun, bits_two]
+  have ej : bits J = (k:ℝ) * n := by
+    rw [bits_fun, Nat.card_fin, bits_eq, Fintype.card_fin]
+    simp [Real.logb_pow, Real.logb_self_eq_one]
   rw [ej] at pay
   change _ + wid p f _ * _ ≤ wid p f _ * _ + _ at pay
+  dsimp only [C] at *
   linarith only [pay]
 
 lemma width_pair (p : LabelPrice K S) (a b : S) : p.width (cond · a b) = p.d a b := by

@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Setup
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Primed
 public import OAI.NumberTheory.BSD.RADCOM.C12.Aligned
 public import OAI.NumberTheory.BSD.RADCOM.C13.Translation
 public import OAI.NumberTheory.BSD.RADCOM.Mix.TransferAPI
-public import OAI.NumberTheory.BSD.RADCOM.Mix.Copies
 
 /-!
 # Stage interface: translation
@@ -31,6 +31,6 @@ class Stage : Prop where
     PhaseV.PrimedAll Q K R →
     S.Calibrated (Q.c.push i.c) →
     S.Aligned i.toMap (·.Ready R) (·.Ready (R.push i)) →
-    ∃ M : Mix T D n, M.Core ∧ M.Energy ∧ M.Transfer ∧ M.Copies ∧ M.Translates Ps
+    ∃ M : Mix T D n, M.Core ∧ M.Energy ∧ M.Transfer ∧ M.Translates Ps
 
 end OAI.NumberTheory.BSD.RADCOM.C13

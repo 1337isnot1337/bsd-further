@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Chi
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Call
@@ -37,7 +38,7 @@ lemma mirror_spin [T.BasicLaws] [C.Ab] [C.Linear KB] [C.Compatible KB] [C.Biexac
                 tgtA := add_comm _ (E.drum n).w })
 
 variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 variable [Variation]
 
@@ -93,7 +94,7 @@ lemma total (i : G.Tree W) :
 end
 
 variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 variable [Variation]
 

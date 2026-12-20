@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -61,9 +62,8 @@ theorem avg_congr {t : Tree} {f g : ℕ → ℝ}
   le_antisymm (avg_mono fun i hi => (h i hi).le) (avg_mono fun i hi => (h i hi).ge)
 
 @[simp] theorem avg_const (t : Tree) (c : ℝ) : t.avg (fun _ => c) = c := by
-  induction t with
-  | nil => rfl
-  | cons w t ih => rw [avg_cons, ih]; ring
+  induction t <;> simp_all [avg_cons]
+  ring
 
 theorem avg_le {t : Tree} {f : ℕ → ℝ} {c : ℝ}
     (h : ∀ i < t.size, f i ≤ c) : t.avg f ≤ c :=
@@ -85,9 +85,7 @@ theorem fold_append {α : Type*} (seg : α → α → ℝ → α)
   | nil => simp [append, fold]
   | cons w t ih =>
     simp only [append, fold, ih, size_cons]
-    congr 1
-    · simp only [mul_add, mul_assoc]
-    · simp only [mul_add, mul_assoc, add_right_comm _ _ 1]
+    congr 1 <;> simp only [mul_add, mul_assoc, add_right_comm _ _ 1]
 
 theorem avg_append (t s : Tree) (f : ℕ → ℝ) :
     (t.append s).avg f =

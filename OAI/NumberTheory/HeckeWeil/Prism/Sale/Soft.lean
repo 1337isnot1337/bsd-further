@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Ghz
@@ -8,6 +9,7 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 
 namespace OAI.NumberTheory.HeckeWeil.Prism
 
+open SaleProof
 open T Filter Topology
 open OAI.NumberTheory.ExtendedRiemannHypothesis (soft expBot scaleBot)
 open scoped ENNReal
@@ -95,7 +97,7 @@ lemma mass_direct [Fintype I] {F : Feat K} {u : Finset Site}
         rw [Finset.sum_apply, Finset.sum_apply]] at e
   exact e
 
-lemma mass_sectors [SaleAPI] [Fintype I] {F : Feat K} {u : Finset Site}
+lemma mass_sectors [Fintype I] {F : Feat K} {u : Finset Site}
     (hu : u.Nonempty) (loc : F.Local u) (pos : 0 < width u)
     (k : F.X → I) (has : ∀ a ∈ u, F.v.Has a k) :
     mass (width u) (sale P F) =
@@ -108,7 +110,7 @@ lemma mass_sectors [SaleAPI] [Fintype I] {F : Feat K} {u : Finset Site}
     exact (key hi).symm.trans ((has a ha e).trans (key hj)))
   rw [show ∑ i, f i = F.val by ext; simp [f]] at h
   refine h.trans (Finset.sum_congr rfl fun i _ => congrArg _ ?_)
-  refine sale_match Subtype.val id
+  refine sale_match P Subtype.val id
     ⟨fun _ _ _ => Iff.rfl, ?_, fun x _ => ⟨x, rfl⟩, fun x => ite_eq_left x.2, fun _ _ => rfl⟩
   intro x (hx : f i x ≠ 0)
   exact ⟨⟨x, key hx⟩, rfl⟩
@@ -116,13 +118,13 @@ lemma mass_sectors [SaleAPI] [Fintype I] {F : Feat K} {u : Finset Site}
 end
 
 variable (P : Price Site T)
-variable [SaleAPI] {u : Finset Site} (hu : u.Nonempty)
+variable [Price.ScoreRules] {u : Finset Site} (hu : u.Nonempty)
 
 lemma sale_congr {F G : Feat K} (f : F.X → G.X) (surj : Function.Surjective f)
     (rel : ∀ a i j, F.v.rel a i j ↔ G.v.rel a (f i) (f j))
     (s : ∀ i, F.s i = G.s (f i)) (val : ∀ i, F.val i = G.val (f i)) :
     sale P F = sale P G :=
-  sale_match id f ⟨rel, fun x _ => ⟨x, rfl⟩, fun x _ => surj x, val, fun i _ => s i⟩
+  sale_match P id f ⟨rel, fun x _ => ⟨x, rfl⟩, fun x _ => surj x, val, fun i _ => s i⟩
 
 lemma sale_ghz_prod {J : Type} (s : I → ℝ) (t : J → ℝ) :
     sale P (ghz K hu (fun p : I × J => s p.1 + t p.2)) =
@@ -148,8 +150,8 @@ lemma sale_stamp {F G : Feat K} (send : F.X ≃ G.X) (msg : F.X → I) (s : I �
     (val : ∀ x, F.val x = G.val (send x))
     (score : ∀ x, G.s (send x) ≤ F.s x + s (msg x)) :
     sale P G ≤ sale P F + sale P (ghz K hu s) := by
-  rw [← sale_mul, ← Bell.scalar_le]
-  refine Bell.select (fun z => (send.symm z, msg (send.symm z))) ?_ ?_ ?_ ?_
+  rw [← sale_mul]
+  refine sale_select P (fun z => (send.symm z, msg (send.symm z))) ?_ ?_ ?_ ?_
   · intro a z w h
     simpa using route h.1 h.2
   · rintro ⟨x, j⟩ _ h

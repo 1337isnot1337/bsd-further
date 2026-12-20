@@ -1,12 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.PureTheorem
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShift
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Sandwich
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.API
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
 import OAI.NumberTheory.BSD.RADCOM.C11.GVal.API
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.SlidesWord
@@ -36,7 +37,7 @@ variable {C : Sheet} [C.Ab] [C.Tensor] [C.Length] [C.Complete] [C.Linear KB]
   {W : C.Ob} {P : WordOps W} {β : Beta} {cen unc : Plane β W}
   {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
   {J : Label (W.word I).End (SVal I)}
-  [Label.Scored.ChartAPI] [Label.Sandwich.API] [AmpleFacts]
+  [Label.Sandwich.API] [AmpleFacts]
 
 lemma PureCorrect.correct [CubeLaw] (h : PureCorrect P cen J)
     (v : P.Valid cen.words) : Correct P cen J where
@@ -51,7 +52,7 @@ lemma PureCorrect.correct [CubeLaw] (h : PureCorrect P cen J)
     rw [← J.column_oneCol]
     exact t
 
-omit [Nonempty I] [Label.Scored.ChartAPI] [Label.Sandwich.API] [AmpleFacts] in
+omit [Nonempty I] [Label.Sandwich.API] [AmpleFacts] in
 lemma shearScore_eq (x : QCol I) (z : BVec) (ε : I → ℤ) (B : BMat) :
     shearScore x z ε B = fun r =>
       ((B.det : ℝ)⁻¹^2 * monoScore r.1 x
@@ -63,7 +64,7 @@ lemma shearScore_eq (x : QCol I) (z : BVec) (ε : I → ℤ) (B : BMat) :
   push_cast
   field_simp
 
-variable [Label.Scored.API] [Label.ColumnShift.API] [Chart.FreeTheory]
+variable [Label.ColumnShift.API] [Chart.FreeTheory]
 
 lemma PureCorrect.sheared [C.Rectangle]
     (h : PureCorrect P cen J) (v : P.Valid cen.words)
@@ -86,8 +87,8 @@ lemma PureCorrect.sheared [C.Rectangle]
 end
 
 public theorem spectrum_service [PureTheorem] [CubeLaw] [AmpleFacts]
-    [Chart.FreeTheory] [Label.ColumnShift.API] [Label.Scored.API]
-    [Label.Scored.ChartAPI] [Label.Sandwich.API] :
+    [Chart.FreeTheory] [Label.ColumnShift.API]
+    [Label.Sandwich.API] :
     Theorem where
   exists_label hc hu coup rich I _ _ _ := by
     obtain ⟨J,tag,h⟩ := PureTheorem.exists_label hc hu coup rich I

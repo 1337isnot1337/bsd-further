@@ -44,30 +44,8 @@ def push (s : C.Stack ι) (Y : C.Ob) (e : C.Arr)
 theorem compare_push : s.compare (s.push Y e he hi) = e :=
   s.inc_ext (by wt) he fun i => s.compare_inc (s.push Y e he hi) rfl i
 
-theorem push_compare : (s.push Y e he hi).compare s = e.inv :=
-  s.pr_ext (X := Y) (by wt) (by wt) fun i => (s.push Y e he hi).pr_compare s rfl i
-
 theorem push_box (U : ι → C.Cut) : (s.push Y e he hi).box U = e.map (s.box U) := by
   simpa only [compare_push] using (s.map_compare_box (s.push Y e he hi) rfl U).symm
-
-theorem push_lift (X : C.Ob) (f : ι → C.Arr) :
-    (s.push Y e he hi).lift X f = e ⊚ s.lift X f := by
-  rw [lift, lift, comp_sumAll _ he]
-  rfl
-
-theorem push_desc (X : C.Ob) (f : ι → C.Arr) :
-    (s.push Y e he hi).desc X f = s.desc X f ⊚ e.inv := by
-  rw [desc, desc, sumAll_comp _ (show e.inv :ₒ Y ⟶ s.total by wt)]
-  rfl
-
-theorem push_diag (t : C.Stack ι) (f : ι → C.Arr) :
-    (s.push Y e he hi).diag t f = s.diag t f ⊚ e.inv := by
-  rw [diag_eq_desc, push_desc]; rfl
-
-
-theorem diag_push (t : C.Stack ι) (f : ι → C.Arr) :
-    t.diag (s.push Y e he hi) f = e ⊚ t.diag s f := by
-  rw [diag_eq_lift, push_lift]; rfl
 
 end
 
@@ -105,22 +83,6 @@ def repart (s : C.Stack ι) (p : ι → C.Ob) (e : ι → C.Arr)
 @[simp] theorem repart_pr (i : ι) :
     (s.repart p e he hi).pr i = (e i).inv ⊚ s.pr i := rfl
 
-theorem repart_box (U : ι → C.Cut) :
-    (s.repart p e he hi).box U = s.box fun i => (e i).map (U i) :=
-  eq_of_forall_ge_iff fun W => by simp only [box_le_iff, repart_inc, map_comp]
-
-theorem repart_lift (X : C.Ob) (f : ι → C.Arr) :
-    (s.repart p e he hi).lift X f = s.lift X fun i => e i ⊚ f i := rfl
-
-theorem repart_desc (X : C.Ob) (f : ι → C.Arr) :
-    (s.repart p e he hi).desc X f = s.desc X fun i => f i ⊚ (e i).inv := rfl
-
-theorem repart_diag (t : C.Stack ι) (f : ι → C.Arr) :
-    (s.repart p e he hi).diag t f = s.diag t fun i => f i ⊚ (e i).inv := rfl
-
-theorem diag_repart (t : C.Stack ι) (f : ι → C.Arr) :
-    t.diag (s.repart p e he hi) f = t.diag s fun i => e i ⊚ f i := rfl
-
 end
 
 /-! Construct from inclusions or projections -/
@@ -157,12 +119,6 @@ variable (hi : ((stack p).lift Y f).Iso)
 @[simp, wt] theorem ofPr_total : (ofPr p Y f hi).total = Y := rfl
 @[simp, wt] theorem ofPr_part : (ofPr p Y f hi).part = p := rfl
 @[wt] theorem ofPr_part_apply (i : ι) : (ofPr p Y f hi).part i = p i := rfl
-
-theorem ofPr_pr (hf : ∀ i, f i :ₒ Y ⟶ p i) :
-    (ofPr p Y f hi).pr = f := by
-  funext i
-  rw [ofPr, push_pr, hi.inv_inv]
-  exact (stack p).pr_lift hf i
 
 end
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Atom
@@ -55,8 +56,6 @@ theorem boost (r : Response ad v) (h : ad (M + R)) (c : Bool)
   refine HMat.TLe.add ?_ (.refl ..)
   exact (HMat.teq_zero_of_rowLE (((hb.trans hn).symm.shape.part c).fits)).tle.trans
     (.of_le (B.shape.part c).nonneg)
-
-variable [HMat.RegionTheory]
 
 theorem comparison (r : Response ad v) (h : ad (L + M + R))
     (hs : (L + M).Same (L' + M')) (c : Bool)
@@ -145,7 +144,6 @@ def z : AtomPair k :=
 def w : AtomPair k :=
   ⟨b.x - a.x, b.y, b.x_graded.sub a.x_graded, b.y_graded⟩
 
-omit [HMat.RegionTheory] in
 theorem first_same (t : ℚ) (Z : Slot k)
     (hi : (Z + a.slot t + b.slot 1).Independent) :
     (Z + a.slot t + b.slot 1).Same (Z + (z a b).slot t + (w a b).slot 1) := by
@@ -171,7 +169,6 @@ theorem first_same (t : ℚ) (Z : Slot k)
     abel
   · simp only [Slot.size_add, AtomPair.slot_size]
 
-omit [HMat.RegionTheory] in
 theorem teq (Z : Slot k) {t : ℚ} (ht : 0 < t) (s : QRow ℕ)
     (h : ∀ x : QCol ℕ, s * x = 0 → a.x * x = b.x * x ∧ a.y * x = b.y * x) :
     s.sq.TEq (Z + a.slot t).width (Z + b.slot t).width := by
@@ -242,7 +239,7 @@ theorem block (r : Response ad v) {ι : Type} (a b : ι → AtomPair k)
 
 end ShearProof
 
-public theorem shear [HMat.RegionTheory] [AtomAPI] : Shear where
+public theorem shear [AtomAPI] : Shear where
   swap r a b _ ht Z R h := ShearProof.swap a b r ht
     (r.change h ((((a.same _ _).add_left Z).add_right _).add_right R))
   block {k} _ _ r {ι} _ a b t ht R h := by

@@ -6,7 +6,10 @@ The checker uses Lake's header parser. No generated files or Mathlib sources cou
 open Lean
 
 def main (args : List String) : IO Unit := do
-  let base := System.FilePath.mk (args.headD ".")
+  let paths := args.filter fun arg => arg != "--list" && arg != "--lower"
+  if paths.length > 1 || paths.any (fun arg => arg.startsWith "--") then
+    throw <| IO.userError "Usage: Closure.lean [directory] [--list] [--lower]"
+  let base := System.FilePath.mk (paths.headD ".")
   let mut todo := if args.contains "--lower" then [`OAI.NumberTheory.BSD.RADCOM.Join.Part24]
                   else [`OAI.NumberTheory.BSD.WeakBSD]
   let mut seen : Std.HashSet Name := {}

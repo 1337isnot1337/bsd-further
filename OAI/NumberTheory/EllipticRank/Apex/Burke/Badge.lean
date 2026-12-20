@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Route
 
@@ -49,8 +50,8 @@ theorem lane_eq {i : r.Node} (h : r.Mark i) (j : Fin n) : r.x i j ↔ lane h = j
 
 def base (l : ℕ) : ℤ := 2*((l:ℤ)^2+1)
 
-/-- Competing injective column assignment f loses: first
-deviation increases column number; its weight outweighs any later savings. -/
+/-- Add a nonnegative column potential to twice the cost. Every displaced
+row pays strictly more, and injectivity bounds the total potential. -/
 private theorem priority_aux (cost : r.Node → Fin l → ℤ)
     (f : r.Node → Fin l) (inj : Function.Injective f)
     (wt : r.Node → ℕ)
@@ -58,55 +59,41 @@ private theorem priority_aux (cost : r.Node → Fin l → ℤ)
     (strict : ∀ i j, f i ≠ i → f j ≠ j → i.val < j.val → wt j < wt i)
     (ne : f ≠ Subtype.val) :
     ∑ i, cost i i < ∑ i, cost i (f i) := by
-  have bad : (Finset.univ.filter fun i => f i ≠ i).Nonempty := by
-    obtain ⟨i,h⟩ := Function.ne_iff.mp ne
-    exact ⟨i, by simp [h]⟩
-  obtain ⟨a,ha,first⟩ := Finset.exists_min_image _ Subtype.val bad
-  simp only [Finset.mem_filter, Finset.mem_univ,true_and] at ha first
-  have gt : a.val < f a := by
-    by_contra! le
-    let b : r.Node := ⟨f a,r.closed (r.row_mem a) le⟩
-    have e : f b = f a := by
-      by_contra h; exact ha (le.antisymm (first b h))
-    exact ha (congrArg Subtype.val (inj e))
+  let w (j : Fin l) : ℤ := if h : ∃ k, r.y j k then base l ^ wt ⟨j,h⟩ else 0
+  have W (i : r.Node) : w i = base l ^ wt i := dite_eq_left i.property
   have bp : 1 ≤ base l := by unfold base; nlinarith
-  have wp : ∀ k : ℕ, 0 < base l ^ k := fun k => pow_pos (by omega) k
-  let w := base l ^ wt a
-  have pos : 0 < w := wp _
-  have test (i : r.Node) :
-      (if i = a then base l * w else 0) ≤
-        w * l + base l * (cost i (f i) - cost i i) := by
-    have bn : 0 ≤ base l := by omega
-    split
-    · subst i
-      have le : w ≤ cost a (f a) - cost a a := by
-        rw [lin a ha,lin a ha, ←mul_sub]
-        exact le_mul_of_one_le_right pos.le (by omega)
-      exact (mul_le_mul_of_nonneg_left le bn).trans
-        (le_add_of_nonneg_left (by positivity))
-    · rename_i h
-      by_cases eq : f i = i
-      · rw [eq,sub_self,mul_zero,add_zero]; positivity
-      rw [lin i eq,lin i eq]
-      have small : base l * base l ^ wt i ≤ w := by
-        rw [←pow_succ']
-        apply pow_le_pow_right₀ bp
-        exact strict _ _ ha eq ((first i eq).lt_of_ne (fun e => h (Subtype.ext e.symm)))
-      rw [←mul_sub,←mul_assoc, ←neg_le_iff_add_nonneg, neg_mul_eq_mul_neg,neg_sub]
-      exact le_trans (mul_le_mul_of_nonneg_left
-        (show ((i.val.val:ℤ)-(f i).val) ≤ (l:ℤ) from by omega)
-        (mul_nonneg bn (wp _).le)) (mul_le_mul_of_nonneg_right small (by positivity))
-  have q := Finset.sum_le_sum (s := Finset.univ) (fun i _ => test i)
-  rw [Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _),
-    Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,
-    ←Finset.mul_sum, Finset.sum_sub_distrib] at q
-  have count : Fintype.card r.Node ≤ l := by
-    simpa using Fintype.card_le_of_injective
-      (Subtype.val : r.Node → Fin l) Subtype.val_injective
-  have area : (Fintype.card r.Node:ℤ) * l < base l := by
-    unfold base; norm_cast; nlinarith
-  by_contra! le
-  nlinarith [mul_lt_mul_of_pos_right area pos]
+  have nn j : 0 ≤ w j := by unfold w; split; exact pow_nonneg (by omega) _; exact le_rfl
+  have total : (∑ i, w (f i)) ≤ ∑ i : r.Node, w i := by
+    rw [Fintype.sum_of_injective Subtype.val Subtype.val_injective
+      (fun i : r.Node => w i) w _ (fun _ => rfl)]
+    · exact Finset.sum_le_sum_of_injOn f inj.injOn (Finset.subset_univ _)
+        (fun _ _ => le_rfl) (fun j _ _ => nn j)
+    · exact fun j hj => dite_eq_right fun h => hj ⟨⟨j,h⟩,rfl⟩
+  have move (i : r.Node) (hi : f i ≠ i) :
+      2 * cost i i + w i < 2 * cost i (f i) + w (f i) := by
+    rw [lin i hi, lin i hi, W i]
+    have pos := pow_pos (show 0 < base l by omega) (wt i)
+    rcases lt_or_gt_of_ne hi with h|h
+    · let j : r.Node := ⟨f i, r.closed (r.row_mem i) h.le⟩
+      have hj : f j ≠ j := fun he => hi (congrArg Subtype.val (show j = i from inj he))
+      have bound : base l ^ (wt i + 1) ≤ base l ^ wt j :=
+        pow_le_pow_right₀ bp (strict j i hj hi h)
+      rw [pow_succ] at bound
+      rw [show w (f i) = _ from W j]
+      have gap : 2 * (i.val.val : ℤ) + 1 < base l := by
+        unfold base
+        nlinarith [sq_nonneg ((l : ℤ) - 1), show (i.val.val : ℤ) < l by omega]
+      nlinarith [mul_lt_mul_of_pos_left gap pos, mul_nonneg pos.le (Int.natCast_nonneg (f i).val)]
+    · nlinarith [nn (f i), mul_le_mul_of_nonneg_left
+        (show (i.val.val : ℤ) + 1 ≤ (f i).val by omega) pos.le]
+  obtain ⟨i,hi⟩ := Function.ne_iff.mp ne
+  have weak (j : r.Node) : 2 * cost j j + w j ≤ 2 * cost j (f j) + w (f j) := by
+    by_cases e : f j = j
+    · rw [e]
+    exact (move j e).le
+  have h := Finset.sum_lt_sum (fun j _ => weak j) ⟨i, Finset.mem_univ _, move i hi⟩
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at h
+  omega
 
 def cx (i : Fin l) (j : Fin n) : ℤ := base l ^ j.val * i.val
 def cy (k : Fin m) (i : Fin l) : ℤ := base l ^ (m-k.val) * i.val

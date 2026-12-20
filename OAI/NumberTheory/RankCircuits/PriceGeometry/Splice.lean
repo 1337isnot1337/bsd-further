@@ -1,15 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Slant
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Grid
 
-/-!
-# Shaving one coordinate: wire estimate
-
-A four-terminal version before splicing into an arbitrary moving-leg
-problem. Large-slope coordinate, bounded log-size excess. Following the
-splicing methods in OAI.NumberTheory.Transcendence/Tensor/WireGeometry/Crossing and OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.
--/
+import all OAI.NumberTheory.RankCircuits.PriceGeometry.Slant
+import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Exterior
 
 @[expose] public section
 
@@ -17,24 +13,22 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Geo
 open Filter Topology Real OAI.NumberTheory.Transcendence.Tensor
-open Knot
+open Knot OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint
 
 variable {S : Type}
 
-def Near (d : S → S → ℝ) (site : Knot → S) (t length h η : ℝ) : Prop :=
-  ∀ i j, |d (site i) (site j) - |coord t i - coord t j| * length| *
-    (1 + |h|) ≤ η
+def Near (d : S → S → ℝ) (site : Knot → S) (t length η : ℝ) : Prop :=
+  ∀ i j, |d (site i) (site j) - |coord t i - coord t j| * length| ≤ η
 
 variable {t length : ℝ}
 
-private lemma Near.err {d : S → S → ℝ} {site : Knot → S} {h η : ℝ}
-    (hn : Near d site t length h η)
-    {A v : ℝ} (ha : 0 ≤ A) (hv : 0 ≤ v) (hb : v ≤ A * (1+|h|))
+private lemma Near.err {d : S → S → ℝ} {site : Knot → S} {η : ℝ}
+    (hn : Near d site t length η)
+    {A v : ℝ} (ha : 0 ≤ A) (hv : 0 ≤ v) (hb : v ≤ A)
     (i j : Knot) :
     |v * d (site i) (site j) - v * (|coord t i - coord t j| * length)| ≤ A*η := by
   rw [← mul_sub, abs_mul, abs_of_nonneg hv]
   refine le_trans (mul_le_mul_of_nonneg_right hb (abs_nonneg _)) ?_
-  rw [mul_assoc, mul_comm (1 + |h|)]
   exact mul_le_mul_of_nonneg_left (hn i j) ha
 
 section
@@ -75,10 +69,10 @@ private lemma ideal (ht : t ∈ Set.Icc 0 1)
 private lemma by_charge (ht : t ∈ Set.Icc 0 1) {s r : ℝ} {q q' : Knot}
     (hq : (q = L ∧ q' = R ∧ (r-vol Y)*length ≤ s) ∨
       (q = R ∧ q' = L ∧ (r-vol Y)*length ≤ -s))
-    {site : Knot → S} {h η : ℝ} (hn : Near p.dist site t length h η)
+    {site : Knot → S} {η : ℝ} (hn : Near p.dist site t length η)
     [Nonempty X] [Nonempty Y]
-    {A : ℝ} (ha : 0 ≤ A) (hx : vol X ≤ A * (1+|h|)) (hy : vol Y ≤ A * (1+|h|))
-    (hr0 : 0 ≤ r) (hr : r ≤ A * (1+|h|))
+    {A : ℝ} (ha : 0 ≤ A) (hx : vol X ≤ A) (hy : vol Y ≤ A)
+    (hr0 : 0 ≤ r) (hr : r ≤ A)
     {V : Quad X Y → K}
     (hv : ∀ x y, p.val ((Layout.wire x y X).prod (Layout.wire (site R) (site L) Y)) V ≤
       ↑(charge p.dist x y (site q') (site q) x y (vol X) (vol Y) r))
@@ -102,8 +96,8 @@ private lemma routes_zero (site : Knot → S) (t s e : ℝ) (q : Knot) :
 
 private lemma routes_id (ht : t ∈ Set.Icc 0 1) [Nonempty X] {s : ℝ} {q : Knot}
     (hq : (q = L ∧ vol X * length ≤ s) ∨ (q = R ∧ vol X * length ≤ -s))
-    {site : Knot → S} {h η : ℝ} (hn : Near p.dist site t length h η)
-    {A : ℝ} (ha : 0 ≤ A) (hx : vol X ≤ A * (1+|h|)) :
+    {site : Knot → S} {η : ℝ} (hn : Near p.dist site t length η)
+    {A : ℝ} (ha : 0 ≤ A) (hx : vol X ≤ A) :
     Routes p (tmul (wire X K) (wire Unit K)) site t s (6 * A * η) q := by
   have hu : vol Unit = 0 := by simp [vol]
   apply by_charge p ht (r:=vol X) (q':=if q = L then R else L) _ hn ha hx
@@ -118,61 +112,39 @@ private lemma routes_id (ht : t ∈ Set.Icc 0 1) [Nonempty X] {s : ℝ} {q : Kno
 
 end
 
-/-- Four-terminal decomposition. Error coefficient uniform as absolute
-target slope grows, provided the input leg log-size stays within the
-same scale plus a constant. -/
-lemma splice (ht : t ∈ Set.Icc 0 1) (hl : 0 ≤ length) {C : ℝ} (hc : 0 ≤ C) (c : ℝ) :
-    ∃ D : ℝ, 0 ≤ D ∧ ∀ {S K X : Type} [Field K] {v : AbsoluteValue K ℝ}
-      {na : Bool} {k : ℝ} (p : QPrice S v na k) [Fintype X] [Nonempty X]
-      {site : Knot → S} {h η : ℝ}, Near p.dist site t length h η → vol X ≤ C + |h| →
-      ∃ (Y : Type) (_ : Fintype Y) (_ : Nonempty Y) (V V' : Quad X Y → K),
-        V + V' = tmul (wire X K) (wire Y K) ∧
-        Routes p V site t (length*h + c) (D * η) L ∧
-        Routes p V' site t (length*h + c) (D * η) R := by
-  let b := c / length
-  let A := (1 + exp (C + |b|)) * (C+1)
-  have ha : 0 ≤ A := by unfold A; positivity
-  refine ⟨6*A, by positivity, ?_⟩
-  intro S K X _ v na k p _ _ site h η hn hx
-  have hb : vol X + exp (C + |b|) * vol X ≤ A * (1 + |h|) := by
-    rw [← one_add_mul]
-    unfold A
-    rw [mul_assoc _ (C+1)]
-    apply mul_le_mul_of_nonneg_left _ (by positivity)
-    linarith only [hx, mul_nonneg hc (abs_nonneg h)]
-  have hX : vol X ≤ A * (1 + |h|) :=
-    le_trans (le_add_of_nonneg_right (mul_nonneg (exp_pos _).le (vol_nonneg X))) hb
-  rcases le_or_gt (vol X * length) (length*h+c) with he|he
-  · exact ⟨Unit, inferInstance, inferInstance, _,0, add_zero _,
-      routes_id p ht (.inl ⟨rfl,he⟩) hn ha hX, routes_zero p _ _ _ _ _⟩
-  rcases le_or_gt (vol X * length) (-(length*h+c)) with he'|he'
-  · exact ⟨Unit, inferInstance, inferInstance, 0,_, zero_add _, routes_zero p _ _ _ _ _,
-      routes_id p ht (.inr ⟨rfl,he'⟩) hn ha hX⟩
-  have hpos : 0 < length :=
-    hl.lt_of_ne (by intro h0; rw [← h0] at he he'; linarith only [he,he'])
-  have heq : (h+b)*length = length*h+c := by
-    rw [add_mul, div_mul_cancel₀ _ hpos.ne', mul_comm h]
-  rw [← heq] at he he' ⊢
-  rw [← neg_mul] at he'
-  have hs := lt_of_mul_lt_mul_right he hl
-  have hs' := lt_of_mul_lt_mul_right he' hl
-  obtain ⟨Y,I,J,_,_,_,_,_,_,f,g,hy,hi,hj,he⟩ := slant v (max_lt hs hs')
-  have hfee : vol X + vol Y ≤ A * (1 + |h|) := by
-    refine le_trans (add_le_add le_rfl (le_trans hy (mul_le_mul_of_nonneg_right
-      (exp_le_exp.mpr ?_) (vol_nonneg _)))) hb
-    have ht : |h| ≤ |h+b| + |b| := by simpa using abs_add_le (h+b) (-b)
-    linarith only [hx,ht]
-  have hY : vol Y ≤ A * (1 + |h|) :=
-    le_trans (le_add_of_nonneg_left (vol_nonneg _)) hfee
-  refine ⟨Y, inferInstance, inferInstance, _,_, he, ?_, ?_⟩
-  · apply by_charge p ht (r:=vol I) (.inl ⟨rfl,rfl,?_⟩) hn ha hX hY
-      (vol_nonneg _) (by linarith only [hi,hfee,hs]) (fun x y => estimate p f ..)
-    apply mul_le_mul_of_nonneg_right _ hl
-    linarith only [hi]
-  · apply by_charge p ht (r:=vol J) (.inr ⟨rfl,rfl,?_⟩) hn ha hX hY
-      (vol_nonneg _) (by linarith only [hj,hfee,hs']) (fun x y => estimate_flip p g ..)
-    rw [← neg_mul]
-    apply mul_le_mul_of_nonneg_right _ hl
-    linarith only [hj]
+/-- Each of the three intermediate levels is a subset of the powerset of X,
+so the error bound is uniform in the slope. -/
+lemma splice {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
+    (p : QPrice S v na k) (ht : t ∈ Set.Icc 0 1)
+    {site : Knot → S} {C η : ℝ} (hn : Near p.dist site t length η)
+    (s : ℝ) {X : Type} [Fintype X] [Nonempty X] (hx : vol X ≤ C) :
+    ∃ (Y : Type) (_ : Fintype Y) (_ : Nonempty Y) (V V' : Quad X Y → K),
+      V + V' = tmul (wire X K) (wire Y K) ∧ Sparse V ∧ Sparse V' ∧
+      vol Y ≤ exp C ∧ Routes p V site t s (6 * exp C * η) L ∧ Routes p V' site t s (6 * exp C * η) R := by
+  classical
+  have hX : vol X ≤ exp C := hx.trans ((le_add_of_nonneg_right zero_le_one).trans (add_one_le_exp C))
+  have hu : vol Unit ≤ exp C := by simp [vol, (exp_pos C).le]
+  rcases le_or_gt (vol X * length) s with he|he
+  · exact ⟨Unit, inferInstance, inferInstance, _,0, add_zero _, sparseWire, sparseZero, hu,
+      routes_id p ht (.inl ⟨rfl,he⟩) hn (exp_pos C).le hX, routes_zero p _ _ _ _ _⟩
+  rcases le_or_gt (vol X * length) (-s) with he'|he'
+  · exact ⟨Unit, inferInstance, inferInstance, 0,_, zero_add _, sparseZero, sparseWire, hu,
+      routes_zero p _ _ _ _ _, routes_id p ht (.inr ⟨rfl,he'⟩) hn (exp_pos C).le hX⟩
+  let Q := Nat.card X
+  let e : X ≃ Fin Q := Finite.equivFin X
+  obtain ⟨b,hb,hp,hm⟩ := exists_level Q Nat.card_pos
+    (show |s| < length * log Q by rw [mul_comm]; exact max_lt he he')
+  have : Nonempty (Level Q (b+1)) := nonempty_Level (by omega)
+  have : Nonempty (Level Q (b+2)) := nonempty_Level hb
+  have : Nonempty (Level Q b) := nonempty_Level (by omega)
+  have hQ : (Q : ℝ) ≤ exp C := (log_le_iff_le_exp (by exact_mod_cast Nat.card_pos)).mp hx
+  have bound (i : ℕ) [Nonempty (Level Q i)] := (levelVol Q i).trans hQ
+  rw [mul_comm] at hp hm
+  refine ⟨Level Q (b+1), inferInstance, inferInstance, _, _, cut_sum v e,
+    (sparse_cuts v e).1, (sparse_cuts v e).2, bound _, ?_, ?_⟩
+  · exact by_charge p ht (.inl ⟨rfl,rfl,hp⟩) hn (exp_pos C).le hX (bound _)
+      (vol_nonneg _) (bound (b+2)) (fun _ _ => estimate p (plus v e) ..)
+  · exact by_charge p ht (.inr ⟨rfl,rfl,hm⟩) hn (exp_pos C).le hX (bound _)
+      (vol_nonneg _) (bound b) (fun _ _ => estimate_flip p (minus v e) ..)
 
 end OAI.NumberTheory.RankCircuits.Geo

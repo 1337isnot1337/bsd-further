@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Width
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.ColorCurve
@@ -15,7 +16,6 @@ structure Tower where
   [commRing : CommRing A]
   [algebra : Algebra KB A]
   [nontrivial : Nontrivial A]
-  [countable : Countable A]
   /-- Section spaces (zero if width not allowed). -/
   H : HMat ℕ → Submodule KB A
   /-- Subspaces from a given ordinary level, using standard lines at `n^2 • W`. -/
@@ -23,12 +23,11 @@ structure Tower where
   pull : QMat ℕ ℕ → A →ₐ[KB] A
   pts : Set (A →ₐ[KB] KB)
   sx : ℕ → A
-  sy : ℕ → A
   sz : ℕ → A
 
 namespace Tower
 
-attribute [instance] Tower.commRing Tower.algebra Tower.nontrivial Tower.countable
+attribute [instance] Tower.commRing Tower.algebra Tower.nontrivial
 
 variable (T : Tower)
 
@@ -66,15 +65,8 @@ class BasicLaws : Prop where
   pull_diagId {W : HMat ℕ} {I} {s} : W.On I → s ∈ T.H W → T.pull (.diagId I) s = s
 
   sx_mem (i) : T.sx i ∈ T.H ((2:ℕ) • HMat.diagId {i})
-  sy_mem (i) : T.sy i ∈ T.H ((3:ℕ) • HMat.diagId {i})
   sz_mem (i) : T.sz i ∈ T.H (.diagId {i})
   sx_bpf (i) : T.Bpf (T.sx i) (T.sz i)
-  sy_bpf (i) : T.Bpf (T.sy i) (T.sz i)
-  s_equation (i) : T.sy i ^ 2 =
-    T.sx i ^ 3 + (T.curve i).a * T.sx i * T.sz i ^ 4 + (T.curve i).b * T.sz i ^ 6
-  pull_coords {P : QMat ℕ ℕ} {i j} :
-    P.Allowed → QMat.unitRow i * P = QMat.unitRow j →
-    T.pull P (T.sx i) = T.sx j ∧ T.pull P (T.sy i) = T.sy j ∧ T.pull P (T.sz i) = T.sz j
 
   /-- Künneth surjectivity. -/
   tensorMul_range {W V : HMat ℕ} {I J} :
@@ -83,12 +75,10 @@ class BasicLaws : Prop where
     W.Width I → V.Width J → Disjoint I J → Function.Injective (T.tensorMul W V)
 
 export BasicLaws (pts_ext H_zero mul_mem allowed pull_mem pull_pts pull_pull pull_diagId
-  sx_mem sy_mem sz_mem sx_bpf sy_bpf s_equation pull_coords tensorMul_range tensorMul_injective)
+  sx_mem sz_mem sx_bpf tensorMul_range tensorMul_injective)
 
 class Laws : Prop extends T.BasicLaws where
   nonneg {W} {s} : s ∈ T.H W → s ≠ 0 → 0 ≤ W
-  pull_congr {P Q : QMat ℕ ℕ} {W} {s} :
-    P.Allowed → Q.Allowed → s ∈ T.H W → W.mat * P = W.mat * Q → T.pull P s = T.pull Q s
   exists_pencil {W : HMat ℕ} : W.Step → ∃ s t, T.Pencil W s t
   /-- Exactness at the middle of the pencil Koszul complex. -/
   pencil_kernel {W V} {s t a b} : T.Pencil W s t → a ∈ T.H V → b ∈ T.H V →
@@ -98,7 +88,7 @@ class Laws : Prop extends T.BasicLaws where
     (∃ r : ℝ, 2 < r ∧ r • W ≤ V) →
     ∃ u ∈ T.H (V-W), ∃ v ∈ T.H (V-W), a = s*u + t*v
 
-export Laws (nonneg pull_congr exists_pencil pencil_kernel pencil_lift)
+export Laws (nonneg exists_pencil pencil_kernel pencil_lift)
 
 end Tower
 end OAI.NumberTheory.BSD.RADCOM

@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Basic
-public import OAI.NumberTheory.RankCircuits.PriceGeometry.Interface
+public import OAI.NumberTheory.RankCircuits.PriceGeometry.Assembly
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Split
 
 /-! # Convexity of sector prices and of the scalar model -/
@@ -19,14 +20,25 @@ variable {S K : Type} {W : Finset S → ℝ}
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
+open OAI.NumberTheory.RankCircuits.ScoreSector
+open Trial
+
 variable {X I : Type}
 
 lemma Extends.sector {f : S → S'} (h : Q.Extends f P)
     {L : Layout S X} (hL : L.supp.Finite) {w : X → ℝ} (hw : L.IsScore w) (T : X → K) :
     Q.sector (L.map f) w T = P.sector L w T := by
-  have := Q.sector_scale P hL f id hw T zero_lt_one
-    (fun M _ D => by rw [one_mul,Layout.map_id]; exact congrArg (WithBot.unbotD 0) (h M D))
-  simpa using this
+  have eq (d : Trial L) (x : d.A) : d.mPay Q f w T x = d.payoff P w T x := by
+    have e : Q.real (d.M.map f) (d.read T) = P.real d.M (d.read T) :=
+      congrArg (WithBot.unbotD 0) (h d.M (d.read T))
+    rw [mPay, payoff, e]
+  apply le_antisymm
+  · refine Q.sector_map_le_of_hist hL f fun d hd _ x hx => ?_
+    rw [eq]
+    exact P.payoff_le_sector (hd.flat hw) hx
+  · refine P.sector_le_of_hist fun d hd x hx => ?_
+    rw [← eq]
+    exact Q.mPay_le_sector f (hd.flat hw) hx
 
 lemma sector_between (P : Price W v)
     {L : Layout I X} (hL : L.supp.Finite) {w a b : X → ℝ}
@@ -36,9 +48,17 @@ lemma sector_between (P : Price W v)
     (hw : ∀ x, T x ≠ 0 → w x ≤ (1-t)*a x + t*b x) :
     P.sector (L.map h) w T ≤
       (↑(1-t):EReal)*P.sector (L.map f) a T + t*P.sector (L.map g) b T := by
-
-  exact P.sector_interp P P hL h f g ha hb (sub_nonneg.mpr ht.2) ht.1
-    (fun M _ D => P.real_between M D f g h ht (fun i _ => hm i)) hw
+  refine P.sector_map_le_of_hist hL h fun d hd _ x hx => ?_
+  refine le_trans ?_ (add_le_add
+    (mul_le_mul_of_nonneg_left (P.mPay_le_sector f (hd.flat ha) hx) (by exact_mod_cast sub_nonneg.mpr ht.2))
+    (mul_le_mul_of_nonneg_left (P.mPay_le_sector g (hd.flat hb) hx) (by exact_mod_cast ht.1)))
+  rw [← EReal.coe_mul, ← EReal.coe_mul, ← EReal.coe_add, EReal.coe_le_coe_iff,
+    mPay, mPay, mPay, ← mul_div_assoc, ← mul_div_assoc, ← add_div, mul_add, mul_add t,
+    add_add_add_comm _ ((1-t) * _)]
+  refine div_le_div_of_nonneg_right (add_le_add
+    (P.real_between _ _ f g h ht (fun i _ => hm i)) ?_) d.cast_len_pos.le
+  rw [score, score, score, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun _ _ => hw _ (read_ne_zero_iff.mp hx _)
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
@@ -107,7 +127,7 @@ lemma model_convex {I : Type} [Fintype I]
     simp_rw [add_mul, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum] at ha
     linarith
 
-lemma model_approx [Price.Geometry] {I : Type} [Fintype I]
+lemma model_approx {I : Type} [Fintype I]
     (P : Price W v) (r : Pair S) (p q m : I → Pair S)
     {t : ℝ} (ht : t ∈ Set.Icc 0 1)
     (he : ∀ i, (m i).score < (1-t)*(p i).score+t*(q i).score) :
@@ -119,13 +139,13 @@ lemma model_approx [Price.Geometry] {I : Type} [Fintype I]
         (↑(1-t):EReal)*model P r (Finset.univ.image p) +
         t*model P r (Finset.univ.image q) +
         ↑(∑ i, hingeCost (d i) ((1-t)*(p i).score+t*(q i).score-(m i).score)) := by
-  obtain ⟨_,Q,hQ,hj⟩ := Price.Geometry.insert_many P
+  obtain ⟨_,Q,hQ,hj⟩ := Price.insert_many P
     (fun i => (p i).site) (fun i => (q i).site) _ (fun _ => ht)
   let f : S → S ⊕ I := Sum.inl
   refine ⟨fun i => Q.d (f (m i).site) (.inr i), fun i => ⟨Q.d_nonneg .., ?_⟩, ?_⟩
   · dsimp only
     rw [Q.d_comm]
-    simpa only [f,hQ.d] using Price.Geometry.cat Q ht (hj i) (f (m i).site)
+    simpa only [f,hQ.d] using OAI.NumberTheory.RankCircuits.Geo.price_cat Q ht (hj i) (f (m i).site)
 
   rw [← model_extend hQ, ← model_extend hQ r (Finset.univ.image p),
     ← model_extend hQ r (Finset.univ.image q),

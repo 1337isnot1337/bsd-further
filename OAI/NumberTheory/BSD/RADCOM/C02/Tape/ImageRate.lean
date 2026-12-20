@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.EN.MapAPI
+public import OAI.NumberTheory.HeckeWeil.EN.IntegralAPI
 import OAI.NumberTheory.HeckeWeil.AR.Shift
 
 /-!
@@ -29,11 +30,11 @@ abbrev imageReg (f : RHom P Q) : Reg s where
       (Nat.card_le_card_of_injective _ Subtype.val_injective)).trans hi⟩
 
 
-variable [MapAPI] {G : Geo s} [GroupLaw G] [EA G]
+variable {G : Geo s} [GroupLaw G] [EA G]
 
 lemma pull_anchor_monoMap {f : Value P Q} (hf : MonoMap f) {t : ℝ} (ht : 0 ≤ t) :
     pull 0 f (anchor t : Em G Q) = anchor t :=
-  (hf.pull_eq_restrict (anchor_mono ht)).trans (hf.restrict_anchor t)
+  hf.pull_anchor ht
 
 lemma len_pull_anchor (f : RHom P Q) {t : ℝ} (ht : 0 ≤ t) :
     len (pull 0 f.val (anchor t : Em G Q)) = (imageReg f).rate * t := by

@@ -27,20 +27,25 @@ namespace Hist
 @[simp] theorem cmd_snoc (h : Hist) (c) : (h.snoc c).cmd = c := by standardize; simp
 @[simp] theorem len_prev (h : Hist) : h.prev.len = h.len-1 := by standardize; simp
 
-def budget (h : Hist) : 𝕜 :=
-  1 + ρ ((min h.len histCap : ℕˢ) : ℝˢ)
+variable {G : Scale} [Fact (topS ≤ G)]
 
-@[legal] theorem legal_budget : Legal budget := by
-  change Legal (fun h : Hist => 1 + topS.res' ((min h.len histCap : ℕˢ) : ℝˢ)
-    (by xrtrop +cash))
+def budget (h : Hist) : G.R :=
+  1 + G.res ((min h.len histCap : ℕˢ) : ℝˢ)
+
+@[legal] theorem legal_budget : Legal (budget (G := G)) := by
+  change Legal (fun h : Hist => 1 + G.res' ((min h.len histCap : ℕˢ) : ℝˢ)
+    ((show topS.Mod _ by xrtrop +cash).mono Fact.out))
   legal
 
-private theorem budget_pos (h : Hist) : 1 ≤ h.budget := by unfold budget; xrtrop +cash
-private theorem budget_lt {h : Hist} (p : h.OK ∧ 0 < h.len) : h.prev.budget < h.budget := by
+private theorem budget_pos (h : Hist) : (1 : G.R) ≤ h.budget := by
+  have : G.Mod ((min h.len histCap : ℕˢ) : ℝˢ) := (show topS.Mod _ by xrtrop +cash).mono Fact.out
+  unfold budget; xrtrop +cash
+private theorem budget_lt {h : Hist} (p : h.OK ∧ 0 < h.len) : (h.prev.budget : G.R) < h.budget := by
+  have : G.Mod (histCap : ℝˢ) := (show topS.Mod _ by xrtrop +cash).mono Fact.out
   unfold budget; rw [len_prev]; xrtrop +cash unfold [OK]
 
 abbrev Position := HFin (histCap+1)
-instance : topS.Small Position := Scale.small_hFin (by xrtrop +cash)
+instance : G.Small Position := Scale.small_hFin ((show topS.Mod _ by xrtrop +cash).mono Fact.out)
 instance : Testable Position := Scale.Small.testable topS _
 
 @[internal] def pos (h : Hist) : Position :=
@@ -80,7 +85,8 @@ set_option synthInstance.maxSize 4096
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
 
-variable {A : Arena topS} [A.BoxCompact] {E : EC.Env} {V : A.Obj} (D : Instrument E V)
+variable {G : Scale} [Fact (topS ≤ G)] {A : Arena G} [A.BoxCompact] {E : EC.Env} {V : A.Obj}
+variable (D : Instrument E V)
 
 open Hist
 
@@ -92,7 +98,7 @@ def skip (S : V.Pt) (Y : Position → V.Pt) (h : Hist) : V.Pt :=
 
 def rewind (S : V.Pt) (h : Hist) (Y : Position → V.Pt) (i) := D.skip S Y (h.atPos i)
 
-@[legal] theorem legal_rewind : Legal (@rewind A _ E V) := by unfold rewind skip; legal
+@[legal] theorem legal_rewind : Legal (@rewind G _ A _ E V) := by unfold rewind skip; legal
 
 def timeline (S : V.Pt) (h : Hist) := frozen (D.rewind S h)
 
@@ -116,7 +122,7 @@ theorem rewinds (S : V.Pt) (h : Hist) (b) (p : 0 ≤ b) (x : S.box b) :
       rw [at_pos_prev]
       exact mul_lt_mul_of_pos_right (Hist.budget_lt ok) pos
     rw [Pt.d_self]
-    cash [Hist.budget_pos (h.atPos i)]
+    cash [Hist.budget_pos (G := G) (h.atPos i)]
 
 section
 variable {I : NSA.Obj.{3}} {D : I → Instrument E V} {x : I → V.Pt} {h : I → Hist}
@@ -125,7 +131,7 @@ variable {I : NSA.Obj.{3}} {D : I → Instrument E V} {x : I → V.Pt} {h : I �
     (hD : Petit D) (l : Petit r) (k : Petit y) (hx : Richly x) :
     Richly (fun i => (D i).duoseg (r i) (y i) (x i)) := by
   change Richly (fun i => ((D i).single (r i) (y i).a (x i)).seg
-    ((D i).single (r i) (y i).b (x i)) (topS.res' (y i).ratio (by trop)))
+    ((D i).single (r i) (y i).b (x i)) (G.res' (y i).ratio (by trop)))
   unfold single; rich
 
 @[rich] theorem rich_advance {a : I → Marker} {c : I → Cmd}
@@ -145,13 +151,13 @@ variable {I : NSA.Obj.{3}} {D : I → Instrument E V} {x : I → V.Pt} {h : I �
     (by rich) (by rich) (fun i => (D i).rewinds (x i) (h i) _ p (t i)) (by rich)).1
 end
 
-@[legal] theorem legal_timeline : Legal (@timeline A _ E V) := by
+@[legal] theorem legal_timeline : Legal (@timeline G _ A _ E V) := by
   legal_intro P D hD S hS h lh
   apply plot_iff_legal.mpr
   apply Richly.legal
   rich
 
-@[legal] theorem legal_start : Legal (@start A _ E V) := by unfold start; legal
+@[legal] theorem legal_start : Legal (@start G _ A _ E V) := by unfold start; legal
 
 variable (S : V.Pt)
 
@@ -182,10 +188,6 @@ theorem start_snoc {h : Hist} {c} (o : (h.snoc c).OK) :
 /-- Activate after a history. -/
 def activate (h : Hist) (f : Fuel) := D.stage f (D.start S h)
 
-@[legal] theorem legal_activate : Legal (@activate A _ E V) := by unfold activate; legal
-
-theorem start_tap {h : Hist} {r t} (o : (h.snoc (.tap r t)).OK) (b : |t| ≤ horizon) :
-    D.start S (h.snoc (.tap r t)) = D.activate S h (.one r t) := by
-  rw [D.start_snoc S o,D.advance_tap _ _ _ b,activate]
+@[legal] theorem legal_activate : Legal (@activate G _ A _ E V) := by unfold activate; legal
 
 end OAI.NumberTheory.RankCircuits.Harp.Instrument

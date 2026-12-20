@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Primed
 public import OAI.NumberTheory.BSD.RADCOM.C06.Tagged
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Rotation
-public import OAI.NumberTheory.BSD.RADCOM.ST.Full
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.N
 
@@ -25,8 +24,7 @@ class Stage [EvalTheory] : Prop where
     {P : GoodSet} [W.RRegular P] {Y : Tests T W.N} {K : ℝ}
     (h : Input P Y K) :
     ∃ (G : QGroup) (R : Rotation (W.evalBase P) G) (F : PhaseRF W P G),
-      G.Full ∧ R.Haar ∧ R.Trace T.E.tr ∧ F.Ready R ∧ F.fam.ρ = 1 ∧
-      PhaseV.PrimedAll Y K R
+      R.Haar ∧ R.Trace T.E.tr ∧ F.Ready R ∧ PhaseV.PrimedAll Y K R
   push {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {P : GoodSet}
     {W : Coh} [W.Coords] [W.RRegular P] [W.Scaled] [W.TorComplete]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Power
@@ -117,31 +118,84 @@ def dualShear : Slots.two.GLQ where
   map_add' x y := by funext b; cases b <;> simp; ring
   map_smul' c x := by funext b; cases b <;> simp [mul_sub]
 
-variable {F : Frame} [Copies F]
+/-! ## Power-register packages -/
 
-abbrev reg (A : F) (I : Slots) (n : ℕ) := F.copy I ▣ powReg A n
+variable {F : Frame}
 
-def sumGate (A : F) (J I L : Slots) (n : ℕ) (e : (J × I) ≃ L) :
+structure Powers (F : Frame) where
+  obj : ℕ → F
+  glue (n m k : ℕ) : n + m = k → obj n ▣ obj m ⟶ᵍ obj k
+
+theorem powers_eq (p q : Powers F) (e : p.obj = q.obj)
+    (h : ∀ n m k h, p.glue n m k h ≍ q.glue n m k h) : p = q := by
+  cases p; cases q; cases e
+  congr
+  funext n m k t
+  exact eq_of_heq (h n m k t)
+
+abbrev usual (A : F) : Powers F := ⟨powReg A, powGlue A⟩
+
+theorem zero_heq {M M' : F} (e : M = M') :
+    (F.swap F.unit M ≫ᵍ F.unitor _) ≍ (F.swap F.unit M' ≫ᵍ F.unitor _) := by
+  cases e; rfl
+
+theorem succ_heq (A : F) {N N' M M' T T' : F}
+    {g : N ▣ M ⟶ᵍ T} {g' : N' ▣ M' ⟶ᵍ T'}
+    (e : N = N') (e' : M = M') (e'' : T = T') (h : g ≍ g') :
+    (F.assoc A N M ≫ᵍ F.id A ⊠ᵍ g) ≍ (F.assoc A N' M' ≫ᵍ F.id A ⊠ᵍ g') := by
+  cases e; cases e'; cases e''; cases eq_of_heq h; rfl
+
+theorem Powers.eq_usual (p : Powers F) (A : F)
+    (o : p.obj 0 = F.unit)
+    (s : ∀ n, p.obj (n+1) = A ▣ p.obj n)
+    (z : ∀ m, p.glue 0 m m (Nat.zero_add m) ≍
+      (F.swap F.unit (p.obj m) ≫ᵍ F.unitor _))
+    (g : ∀ n m k h, p.glue (n+1) m (k+1) h ≍
+      (F.assoc A (p.obj n) (p.obj m) ≫ᵍ F.id A ⊠ᵍ p.glue n m k (by omega))) :
+    p = usual A := by
+  have e (n) : p.obj n = powReg A n := by
+    induction n with
+    | zero => exact o
+    | succ n ih => exact (s n).trans (congrArg _ ih)
+  refine powers_eq _ _ (funext e) ?_
+  intro n m
+  induction n with
+  | zero =>
+    intro k h
+    obtain rfl : m = k := by omega
+    exact (z m).trans (zero_heq (e m))
+  | succ n ih =>
+    rintro (_|k) h
+    · omega
+    · exact (g n m k h).trans (succ_heq _ (e n) (e m) (e k) (ih k (by omega)))
+
+variable [Copies F]
+
+namespace General
+
+abbrev reg (A : Powers F) (I : Slots) (n : ℕ) := F.copy I ▣ A.obj n
+
+def sumGate (A : Powers F) (J I L : Slots) (n : ℕ) (e : (J × I) ≃ L) :
     F.copy J ▣ reg A I n ⟶ᵍ reg A L n :=
   ((F.assoc _ _ _)⁻¹ᵍ ≫ᵍ F.fuse J I ⊠ᵍ F.id _) ≫ᵍ F.perm (J.prod I) L e ⊠ᵍ F.id _
 
-def cylGate (A : F) (I : Slots) (n m k : ℕ) (h : n + m = k) :
-    reg A I n ▣ powReg A m ⟶ᵍ reg A I k :=
-  F.assoc _ _ _ ≫ᵍ F.id _ ⊠ᵍ powGlue A n m k h
+def cylGate (A : Powers F) (I : Slots) (n m k : ℕ) (h : n + m = k) :
+    reg A I n ▣ A.obj m ⟶ᵍ reg A I k :=
+  F.assoc _ _ _ ≫ᵍ F.id _ ⊠ᵍ A.glue n m k h
 
-def swapGate (A : F) (n m k : ℕ) (h : n + m = k) :
+def swapGate (A : Powers F) (n m k : ℕ) (h : n + m = k) :
     reg A .two k ⟶ᵍ reg A .two k :=
   F.ctrl .two fun
     | false => F.id _
-    | true => (powGlue A n m k h)⁻¹ᵍ ≫ᵍ F.swap _ _ ≫ᵍ powGlue A m n k (by omega)
+    | true => (A.glue n m k h)⁻¹ᵍ ≫ᵍ F.swap _ _ ≫ᵍ A.glue m n k (by omega)
 
-/-- A graph family in the web, on powers of A. -/
-abbrev Plots (K : Type) [Field K] (W : Web F) (A : F) :=
+/-- A graph family in the web, on a power package `A`. -/
+abbrev Plots (K : Type) [Field K] (W : Web F) (A : Powers F) :=
   ∀ {I n}, Code K I n → W (reg A I n)
 
 /-- Equational laws at a fixed time (indicator shape and covariance).
 All laws are probability-normalized. -/
-structure Laws {W : Web F} [Lat W] [BlockData W] {A : F}
+structure Laws {W : Web F} [Lat W] [BlockData W] {A : Powers F}
     (t : ℝ) (g : Plots K W A) : Prop where
   range {I n} (c : Code K I n) : anchor (-t) ≤ g c ∧ g c ≤ 0
   shape {I n} (c : Code K I n) : size (g c)^2 = -t * len (g c)
@@ -156,16 +210,40 @@ structure Laws {W : Web F} [Lat W] [BlockData W] {A : F}
     Code.Swap n m k h u →
       g u = swapGate A n m k h ▷ᵍ mix .two dualShear (anchor (-t) ⊕ᵍ 0)
 
+end General
+
+abbrev reg (A : F) (I : Slots) (n : ℕ) := General.reg (usual A) I n
+
+abbrev sumGate (A : F) (J I L : Slots) (n : ℕ) (e : (J × I) ≃ L) :=
+  General.sumGate (usual A) J I L n e
+
+abbrev cylGate (A : F) (I : Slots) (n m k : ℕ) (h : n + m = k) :=
+  General.cylGate (usual A) I n m k h
+
+abbrev swapGate (A : F) (n m k : ℕ) (h : n + m = k) :=
+  General.swapGate (usual A) n m k h
+
+/-- A graph family in the web, on powers of A. -/
+abbrev Plots (K : Type) [Field K] (W : Web F) (A : F) :=
+  General.Plots K W (usual A)
+
+/-- Equational laws at a fixed time (indicator shape and covariance).
+All laws are probability-normalized. -/
+abbrev Laws {W : Web F} [Lat W] [BlockData W] {A : F}
+    (t : ℝ) (g : Plots K W A) : Prop :=
+  General.Laws t @g
+
 /-! ## Stage -/
 
 variable {P : Type} {ν : P → ℝ}
 
-/-- Witness on a stage, at scale r. -/
+namespace General
+
+/-- Witness on a stage, at scale r, on a power package `A`. -/
 structure Witness (K : Type) [Field K] (v : P → K → ℝ) (active : P → Prop)
-    (S : Stage ν) (r : ℝ) where
+    (S : Stage ν) (r : ℝ) (A : Powers S.F) where
   U : Ultrafilter ℕ
   fine : (U : Filter ℕ) ≤ divFilter
-  A : S.F
   g : Plots K S.X A
   bound {I n} (c : Code K I n) : S.h (g c) ≤ ↑(c.price r)
   laws : Laws 1 g
@@ -174,6 +252,32 @@ structure Witness (K : Type) [Field K] (v : P → K → ℝ) (active : P → Pro
   spec (p : P) {I n} (c c' : Code K I n) (d t : ℝ) :
     active p → Code.Close (v p) d c c' → 0 < t → r * t < d →
     S.R p (dil t (g c)) = S.R p (dil t (g c'))
+
+end General
+
+/-- Witness on a stage, at scale r. -/
+structure Witness (K : Type) [Field K] (v : P → K → ℝ) (active : P → Prop)
+    (S : Stage ν) (r : ℝ) where
+  A : S.F
+  general : General.Witness K v active S r (usual A)
+
+def General.Witness.witness {v : P → K → ℝ} {active : P → Prop} {S : Stage ν} {r : ℝ}
+    {A : S.F} (w : General.Witness K v active S r (usual A)) :
+    Graph.Witness K v active S r :=
+  ⟨A, w⟩
+
+namespace Witness
+variable {v : P → K → ℝ} {active : P → Prop} {S : Stage ν} {r : ℝ}
+
+abbrev U (w : Witness K v active S r) := w.general.U
+abbrev fine (w : Witness K v active S r) := w.general.fine
+abbrev g (w : Witness K v active S r) {I n} := w.general.g (I := I) (n := n)
+abbrev bound (w : Witness K v active S r) {I n} := w.general.bound (I := I) (n := n)
+abbrev laws (w : Witness K v active S r) := w.general.laws
+abbrev rank (w : Witness K v active S r) {I n} := w.general.rank (I := I) (n := n)
+abbrev spec (w : Witness K v active S r) := w.general.spec
+
+end Witness
 
 /-- Availability of global graphs at all positive scales. -/
 def Has (K : Type) [Field K] (v : P → K → ℝ) (active : P → Prop) (S : Stage ν) : Prop :=
@@ -185,12 +289,13 @@ open C02
 
 variable {σ : Type*} {S : Signals F}
 
-/-- Sample witness in final units. All places active. -/
+namespace General
+
+/-- Sample witness in final units, on a power package `A`. All places active. -/
 structure Sample (K : Type) [Field K] (v : P → K → ℝ) (place : σ → P)
-    (room : σ → Room S) (r : ℝ) where
+    (room : σ → Room S) (r : ℝ) (A : Powers F) where
   U : Ultrafilter ℕ
   fine : (U : Filter ℕ) ≤ divFilter
-  A : F
   signal {I n} : Code K I n → S.Var (reg A I n)
   bound {I n} (c : Code K I n) : S.cost (signal c) ≤ c.price r
   laws (a : σ) (t : ℝ) : 0 < t →
@@ -202,6 +307,27 @@ structure Sample (K : Type) [Field K] (v : P → K → ℝ) (place : σ → P)
   spec (a : σ) {I n} (c c' : Code K I n) (d t : ℝ) :
     Code.Close (v (place a)) d c c' → 0 < t → r * t < d →
     (room a).play (signal c) t = (room a).play (signal c') t
+
+end General
+
+/-- Sample witness in final units. All places active. -/
+structure Sample (K : Type) [Field K] (v : P → K → ℝ) (place : σ → P)
+    (room : σ → Room S) (r : ℝ) where
+  A : F
+  general : General.Sample K v place room r (usual A)
+
+namespace Sample
+variable {v : P → K → ℝ} {place : σ → P} {room : σ → Room S} {r : ℝ}
+
+abbrev U (s : Sample K v place room r) := s.general.U
+abbrev fine (s : Sample K v place room r) := s.general.fine
+abbrev signal (s : Sample K v place room r) {I n} := s.general.signal (I := I) (n := n)
+abbrev bound (s : Sample K v place room r) {I n} := s.general.bound (I := I) (n := n)
+abbrev laws (s : Sample K v place room r) := s.general.laws
+abbrev rank (s : Sample K v place room r) {I n} := s.general.rank (I := I) (n := n)
+abbrev spec (s : Sample K v place room r) := s.general.spec
+
+end Sample
 
 def HasSample (K : Type) [Field K] (v : P → K → ℝ) (place : σ → P)
     (room : σ → Room S) : Prop :=

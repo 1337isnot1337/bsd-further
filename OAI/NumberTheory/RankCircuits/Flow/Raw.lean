@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Test
@@ -120,25 +121,6 @@ def Request.rebate (r : Request F) (c : Ctx F) {A : Type} (f : c.Ω → A) : ℝ
   ∑ v ∈ r.places, F.weight v *
     (r.depth v * c.ent f - c.Q (some v) 0 (.exact (r.depth v) f))
 
-/-- The kernel and (possibly blocked) image guarantees of grading. -/
-structure Grade (d : F.Desk) {A : Type} (f : F.Sym d → A) (r : Request F) (ε : ℝ) where
-  I : Type
-  [fintype : Fintype I]
-  [inh : Nonempty I]
-  k : Packet F (F.Sym d)
-  y : Packet F (I → A)
-  k_dom : (Ctx.single k.desk).Dom k.signal (Ctx.single d) id
-  k_entropy : F.e k.desk = F.e d - (Ctx.single d).ent f
-  k_trivial : (Ctx.single k.desk).ent (f ∘ k.signal) = 0
-  y_dom : (Ctx.single y.desk).Dom y.signal
-    (.ofFamily (fun _ : I ↦ d)) (fun w i ↦ f (w i))
-  y_entropy : F.e y.desk = Fintype.card I * (Ctx.single d).ent f
-  budget :
-    F.ht k.desk + F.ht y.desk / (Fintype.card I : ℝ) + r.rebate (Ctx.single d) f ≤
-    F.ht d + ε
-
-attribute [instance] Grade.fintype Grade.inh
-
 class Laws (F : Flow) : Prop where
   weight_nonneg (v) : 0 ≤ F.weight v
   ht_nonneg (d) : 0 ≤ F.ht d
@@ -175,18 +157,6 @@ class Laws (F : Flow) : Prop where
 
   size (c : Ctx F) {A : Type} (f : c.Ω → A) :
     c.ent f ≤ Real.log (Nat.card (Set.range f))
-
-class Good (F : Flow) : Prop extends Laws F where
-  fresh (A : Type) [Nonempty A] [Finite A] :
-    ∃ p : Packet F A, Function.Surjective p.signal ∧
-      F.ht p.desk = 0 ∧ F.e p.desk = Real.log (Nat.card A)
-
-  pack (c : Ctx F) {A : Type} (f : c.Ω → A) :
-    ∃ p : Packet F A, (Ctx.single p.desk).Dom p.signal c f ∧
-      F.e p.desk = c.ent f ∧ F.ht p.desk ≤ c.height
-
-  grade (d : F.Desk) {A : Type} (f : F.Sym d → A) (r : Request F) (ε : ℝ) (h : 0 < ε) :
-    Nonempty (Grade d f r ε)
 
 end Flow
 end OAI.NumberTheory.RankCircuits

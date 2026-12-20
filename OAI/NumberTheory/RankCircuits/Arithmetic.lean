@@ -4,6 +4,8 @@ public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Calculus.LogDeriv
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Atlas
+public import OAI.NumberTheory.RankCircuits.XL.North.Prime
 
 @[expose] public section
 
@@ -42,11 +44,12 @@ def Estimate (L : ℂ → ℂ) (r : ℕ) : Prop :=
 
 end HW
 
-/-- The same continuation gives the upper rank bound and the zero-free half-plane
-needed to control the completed function in the lower bound. -/
+open scoped XL in
+/-- The rank is at most the order of the supplied continuation. -/
 def Arithmetic : Prop :=
   ∀ E : WeierstrassCurve ℚ, E.IsElliptic → ∀ L, HW.IsLFunction E L →
-    (∀ s : ℂ, 1 < s.re → L s ≠ 0) ∧
+    ∀ A : XL.Classic.Atlas, (∀ q : Nat.Primes,
+      (E.baseChange (Padic q.val)).localPolynomial (PadicInt q.val) = A.poly q) →
     ∃ a : ℕ, analyticOrderAt L 1 = a ∧ HW.pointRank E ≤ a
 
 end OAI.NumberTheory.RankCircuits

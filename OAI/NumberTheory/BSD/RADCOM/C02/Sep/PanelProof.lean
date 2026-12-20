@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Panel
@@ -7,9 +8,6 @@ public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
 public import OAI.NumberTheory.HeckeWeil.T.VolAPI
 import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Response
 import OAI.NumberTheory.HeckeWeil.Prism.Wire.Conclusion
-import OAI.NumberTheory.HeckeWeil.Prism.Pupil.Kernel
-import OAI.NumberTheory.HeckeWeil.Prism.Sale.Proof
-import OAI.NumberTheory.HeckeWeil.Prism.Mask.Proof
 
 
 /-!

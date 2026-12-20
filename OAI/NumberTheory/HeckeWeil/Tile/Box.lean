@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.ZMod.ValMinAbs
 public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.Basic
-public import OAI.NumberTheory.HeckeWeil.Interp.Common
 
 /-!
 # Integral boxes
@@ -12,7 +12,21 @@ noncomputable section
 
 open NumberField Real
 open scoped Classical
-namespace OAI.NumberTheory.HeckeWeil.Tile
+namespace OAI.NumberTheory.HeckeWeil
+
+section
+variable (K : Type*) [Field K] [NumberField K]
+
+/-- Absolute degree of `K` as a real number. -/
+def absDeg : ℝ := Module.finrank ℚ K
+
+theorem one_le_absDeg : 1 ≤ absDeg K := by
+  unfold absDeg; exact_mod_cast (Module.finrank_pos : 0 < Module.finrank ℚ K)
+
+theorem absDeg_pos : 0 < absDeg K := zero_lt_one.trans_le (one_le_absDeg K)
+end
+
+namespace Tile
 variable {K : Type} [Field K] [NumberField K]
 
 /-- Integral basis indices. -/
@@ -134,13 +148,6 @@ lemma read_code (x : 𝓞 K) (h : ∀ i, |(coord K x i : ℝ)| < n / 2) :
   · exact_mod_cast show -(n : ℝ) < coord K x i * 2 by linarith [(abs_lt.mp (h i)).1]
   · exact_mod_cast show (coord K x i : ℝ) * 2 ≤ n by linarith [(abs_lt.mp (h i)).2]
 
-lemma read_code_up [NeZero m] (h : n ≤ m) (a : Box K n) :
-    read (code K m (read a)) = read a := by
-  rcases h.eq_or_lt with rfl | lt
-  · rw [code_read]
-  · exact read_code _ fun i =>
-      (coord_read_le a i).trans_lt (by gcongr)
-
 omit [NeZero n] in
 lemma code_ker {x : 𝓞 K} (h : code K n x = 0) :
     ∃ y, x = n • y := by
@@ -168,19 +175,5 @@ lemma carry (a b : Box K n) :
   push_cast
   linarith [show (0 : ℝ) < n by exact_mod_cast NeZero.pos n]
 
-omit [NeZero n] in
-/-- Read cyclic quotients exactly for suitable sides. -/
-lemma quotient (f : 𝓞 K →+ ZMod m) (h : m ∣ n) :
-    ∃ r : Box K n →+ ZMod m, (∀ x, r (code K n x) = f x) ∧ (∀ a, f (read a) = r a) := by
-  have hker : (code K n).ker ≤ f.ker := by
-    intro x hx
-    obtain ⟨y, rfl⟩ := code_ker hx
-    change f _ = 0
-    rw [map_nsmul, nsmul_eq_mul, (CharP.cast_eq_zero_iff _ m _).mpr h, zero_mul]
-  have H := (code K n).liftOfRightInverse_comp read code_read ⟨f, hker⟩
-  refine ⟨(code K n).liftOfRightInverse read code_read ⟨f, hker⟩, DFunLike.congr_fun H, ?_⟩
-  intro a
-  simpa only [AddMonoidHom.coe_comp, Function.comp_apply, code_read] using
-    (DFunLike.congr_fun H (read a)).symm
-
-end OAI.NumberTheory.HeckeWeil.Tile
+end Tile
+end OAI.NumberTheory.HeckeWeil

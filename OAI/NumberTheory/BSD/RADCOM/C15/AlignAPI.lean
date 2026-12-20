@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Align
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Bracket
@@ -47,13 +48,6 @@ class Alignment [W.Zonal] : Prop where
     U ≠ ⊥ → U ≤ (M.test p A d x r).ker →
     p.OK A w → q.OK B w' → 0 < e → 0 ≤ r → 10*e+d.deg*r < w → 10*e < w' →
     V ≤ (M.test q B d x (2*e)).ker
-  /-- Alignment is symmetric. -/
-  align_symm {p q A B U V e w w'} :
-    M.Align p q A B U V e →
-    p.OK A w → q.OK B w' → 0 ≤ e → 2*e < w → 2*e < w' →
-    M.Align q p B A V U e
-
-
   /-- A bracket kills the aligned product. -/
   align_bracket {p q A B U V e} {d : Coord} {w w'} :
     M.Align p q A B U V e →
@@ -101,12 +95,6 @@ lemma Align.force {p q A B U V e} {d : Coord} {x} {r : ℚ} {w w'} :
     p.OK A w → q.OK B w' → 0 < e → 0 ≤ r → 10*e+d.deg*r < w → 10*e < w' →
     V ≤ (M.test q B d x (2*e)).ker :=
   Alignment.align_force (M := M)
-
-lemma Align.symm {p q A B U V e w w'} :
-    M.Align p q A B U V e →
-    p.OK A w → q.OK B w' → 0 ≤ e → 2*e < w → 2*e < w' →
-    M.Align q p B A V U e :=
-  Alignment.align_symm (M := M)
 
 lemma Align.bracket {p q A B U V e} {d : Coord} {w w'} :
     M.Align p q A B U V e →

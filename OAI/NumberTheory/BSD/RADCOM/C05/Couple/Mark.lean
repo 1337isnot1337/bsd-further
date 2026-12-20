@@ -43,7 +43,7 @@ theorem Valid.mono (h : D.Valid s) {s' : Shape k} (f : s.Fits s') :
 theorem trivial_valid [T.BasicLaws] : (trivial T).Valid s :=
   ⟨.zero,T.one_mem,T.one_mem⟩
 
-theorem trivial_fits [T.BasicLaws] [HMat.RegionTheory] : (trivial T).Fits L :=
+theorem trivial_fits [T.BasicLaws] : (trivial T).Fits L :=
   ⟨trivial_valid, by
     change 0 < L.shape.cap ∅ (L.width - 0)
     rw [sub_zero]
@@ -136,7 +136,6 @@ theorem markedCut_trivial (g : W.IsGrid L.shape false m) (i : L.Independent) :
 
 end IsGrid
 
-variable [HMat.RegionTheory]
 namespace Sound
 
 local notation "V" => W.sections (Slot.shape (L+R))
@@ -157,7 +156,6 @@ theorem atNode_left (hp : L.shape.Point P) (a : L.shape.Valid false A) :
     ← e hp.node (Face.refines_empty _)]
   exact Arr.im_comp_le_im ..
 
-omit [HMat.RegionTheory] in
 theorem mem_piece :
     x ∈ W.piece L R.shape B Q D ↔ x ∈ ((V).X ∅ (L.width+B)).full ∧
       (V).res ∅ (L.anchor ∪ Q) (L.width+B) x ∈ (W.freeze Q B).markedCut L D := by
@@ -165,7 +163,6 @@ theorem mem_piece :
     (Face.refines_empty _) (L.valid_width.add_add b)
   rw [piece, ← Slot.shape_add, Arr.mem_comap, on.src]
 
-omit [HMat.RegionTheory] in
 theorem piece_le (D) : W.piece L R.shape B Q D ≤ ((V).X ∅ (L.width+B)).full :=
   fun _ h => ((g.mem_piece q b).mp h).1
 

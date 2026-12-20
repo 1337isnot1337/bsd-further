@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Score.Product
 
@@ -51,17 +52,13 @@ lemma sc_fold (h : Fold P.book u w) (hv : V.supp ⊆ u) (hs : V.Score s)
     P.score V s (∑ i, A i) ≤ soft w (fun i => P.score V s (A i)) :=
   P.sum_upper hs A h.nonneg fun n _ => h.vbound ((V.supp_pow n).trans hv) _
 
-include P in
-lemma rate_nonneg (hu : u.Nonempty) : 0 ≤ width u + C.c :=
-  (P.split hu).rate P.rules ▸ P.rules.rate_nonneg hu
-
 lemma sc_sum_le (hu : u.Nonempty) (hv : V.supp ⊆ u) (hs : V.Score s)
     (A : I → X → K) :
     P.score V s (∑ i, A i) ≤ soft (width u + C.c) (fun i => P.score V s (A i)) +
       ↑(u.card * C.c * Real.log (Nat.card I)) := by
   refine (P.sc_fold (P.fold hu) hv hs A).trans ?_
   have hh : 0 ≤ (u.card : ℝ) * C.c := mul_nonneg (by positivity) C.c_nonneg
-  have e := soft_subadditive (P.rate_nonneg hu) hh (fun i => P.score V s (A i)) (fun _ => 0)
+  have e := soft_subadditive (add_nonneg (Width.nonneg u) C.c_nonneg) hh (fun i => P.score V s (A i)) (fun _ => 0)
   simp only [add_zero] at e
   refine e.trans (add_le_add le_rfl ?_)
   rw [Nat.card_eq_fintype_card, ← zero_add (↑(_ * Real.log _) : WithBot ℝ)]
@@ -70,15 +67,17 @@ lemma sc_sum_le (hu : u.Nonempty) (hv : V.supp ⊆ u) (hs : V.Score s)
 lemma sc_direct (hu : u.Nonempty) (hv : V.supp ⊆ u) (hs : V.Score s)
     {A : I → X → K} (hd : DisjointFamily u V A) :
     P.score V s (∑ i, A i) = soft (width u + C.c) (fun i => P.score V s (A i)) := by
-  have hw := P.rate_nonneg hu
+  have hw := add_nonneg (Width.nonneg u) C.c_nonneg
   have direct (n) (m : Marginal V n) :
       P.book.vval (V.pow n) (∑ f, m.cell.indicator (word A f)) =
         soft (width u + C.c) (fun f => P.book.vval (V.pow n) (m.cell.indicator (word A f))) := by
     refine (P.split hu).vdirect ((V.supp_pow n).trans hv) ?_
     intro a ha i j x y r hx hy
-    exact hd.word_pow n a ha i j x y r
-      (fun e => hx (by simp only [Set.indicator, e, ite_self]))
-      (fun e => hy (by simp only [Set.indicator, e, ite_self]))
+    have hi : word A i x ≠ 0 := fun e => hx (by simp only [Set.indicator, e, ite_self])
+    have hj : word A j y ≠ 0 := fun e => hy (by simp only [Set.indicator, e, ite_self])
+    exact funext fun k => hd a ha _ _ _ _ (r k)
+      (fun z => hi (Finset.prod_eq_zero (Finset.mem_univ k) z))
+      (fun z => hj (Finset.prod_eq_zero (Finset.mem_univ k) z))
   refine le_antisymm (P.sum_upper hs A hw fun n m => (direct n m).le) ?_
   apply le_of_thin
   intro ε he

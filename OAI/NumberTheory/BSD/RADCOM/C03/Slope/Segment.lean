@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Slope
 
@@ -69,6 +70,27 @@ structure Segment [OrderBot L] [TopologicalSpace L] (D : Deg L ℝ) (a b : L) : 
 variable [OrderBot L]
 variable {D : Deg L ℝ} {c x u : L} {s t : ℝ}
 
+lemma Feasible.H_interval_score [LenZero L] (h : D.Feasible)
+    (ha : D.Reg a) (hab : a ≤ b) (t : ℝ) :
+    (D.interval a b).H t = (D.restrict (· ∈ Icc a b)).H t - D.score t a := by
+  let : Fact (a ≤ b) := ⟨hab⟩
+  obtain ⟨B,hB⟩ := h.bdd
+  have hi : (D.interval a b).Feasible :=
+    { nonempty := ⟨⊥,ha⟩
+      bdd := ⟨B - D.deg a, fun _ hx => sub_le_sub_right (hB hx) _⟩ }
+  have hr : (D.restrict (· ∈ Icc a b)).Feasible :=
+    ⟨⟨a,ha,le_rfl,hab⟩, ⟨B,fun _ hx => hB hx.1⟩, ⟨b,fun _ hx => hx.2.2⟩⟩
+  apply le_antisymm
+  · rw [hi.H_le_iff]
+    intro x hx
+    rw [score_interval]
+    exact sub_le_sub (hr.score_le_H t (x := x.val) ⟨hx,x.prop⟩) le_rfl
+  · rw [sub_le_iff_le_add, hr.H_le_iff]
+    intro x hx
+    change D.score t x ≤ _
+    rw [← sub_le_iff_le_add, ← score_interval D a b t ⟨x,hx.2⟩]
+    exact hi.score_le_H t hx.1
+
 section
 variable [TopologicalSpace L]
 
@@ -124,17 +146,8 @@ lemma H_le_iff {z} : (D.onSeg a b).H t ≤ z ↔
     ∀ x, (D.onSeg a b).Reg x → D.score t x ≤ z := h.feasible.H_le_iff
 
 lemma H_interval (t) :
-    (D.interval a b).H t = (D.onSeg a b).H t - D.score t a := by
-  have := h.fact
-  apply le_antisymm
-  · rw [h.full.H_le_iff]
-    intro x hx
-    rw [score_interval]
-    exact sub_le_sub (h.score_le ⟨hx, x.prop⟩ t) le_rfl
-  · rw [sub_le_iff_le_add, h.H_le_iff]
-    intro x hx
-    rw [← sub_le_iff_le_add, ← score_interval D a b t ⟨x,hx.2⟩]
-    exact h.full.score_le_H t hx.1
+    (D.interval a b).H t = (D.onSeg a b).H t - D.score t a :=
+  h.good.feasible.H_interval_score h.left h.le t
 
 lemma opt_interval (x : Icc a b) :
     (D.interval a b).Opt t x ↔ (D.onSeg a b).Opt t x := by
@@ -230,12 +243,6 @@ lemma lower : (D.seg a b).Lower t ↔ (D.onSeg a b).Opt t b := by
   rw [SLaw.lower_iff, h.put, sub_eq_zero, eq_comm, Opt, and_iff_right h.right']
   rfl
 
-lemma upper_iff : (D.seg a b).Upper t ↔
-    ∀ x, D.Reg x → x ∈ Icc a b → D.score t x ≤ D.score t a := by
-  rw [h.upper, h.feasible.opt_iff, and_iff_right h.left']
-  simp only [onSeg, reg_restrict, and_imp]
-  rfl
-
 lemma lower_iff : (D.seg a b).Lower t ↔
     ∀ x, D.Reg x → x ∈ Icc a b → D.score t x ≤ D.score t b := by
   rw [h.lower, h.feasible.opt_iff, and_iff_right h.right']
@@ -260,10 +267,6 @@ lemma put_subadd (t) :
     (D.seg a c).put t ≤ (D.seg a b).put t + (D.seg b c).put t := by
   rw [(h.trans k).put, h.put, k.put]
   linarith [h.H_le k t]
-
-lemma call_mono (t) : (D.seg a b).call t ≤ (D.seg a c).call t := by
-  rw [h.call, (h.trans k).call]
-  exact sub_le_sub (h.H_mono_left k t) le_rfl
 
 lemma put_mono (t) : (D.seg b c).put t ≤ (D.seg a c).put t := by
   rw [k.put, (h.trans k).put]

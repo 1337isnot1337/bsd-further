@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import OAI.NumberTheory.RankCircuits.Trop.Builder
@@ -194,7 +195,7 @@ end State
 namespace Reconstruction
 
 /-- Apply a clause when all its premises are proven. -/
-private def clash (c : Clause) (pr : Expr) (ps : Array Expr) : Expr :=
+def clash (c : Clause) (pr : Expr) (ps : Array Expr) : Expr :=
   if c.oriented then
     let r := mkAppN pr ps.pop
     if c.prem.back!.neg then mkApp ps.back! r else mkApp r ps.back!
@@ -203,8 +204,8 @@ private def clash (c : Clause) (pr : Expr) (ps : Array Expr) : Expr :=
 /-- Apply a clause when all premises except `l.flip` are proven (dummy
 arguments for that premise). For contraposition, generate a little lemma
 so that premise proofs are not nested under abstractions. -/
-private def one (s : State) (c : Clause) (pr : Expr) (l : Lit) (ps : Array Expr) :
-    Expr := Id.run do
+def one (s : State) (c : Clause) (pr : Expr) (l : Lit) (ps : Array Expr)
+    (abstractType : Option Expr := none) : Expr := Id.run do
   let skip := l.flip
   if c.oriented && c.prem.back! == skip && !(c.prem.pop.contains skip) then
     return mkAppN pr ps.pop
@@ -219,10 +220,16 @@ private def one (s : State) (c : Clause) (pr : Expr) (l : Lit) (ps : Array Expr)
       args := args.push (mkBVar (arity-kept.size))
       kept := kept.push p
       types := types.push (s.prop a)
-  let mut body := lam #[s.prop skip] (clash c pr args)
+  -- The extended solver also abstracts the clause proof to preserve term sharing.
+  let proof := if abstractType.isSome then mkBVar (arity+1) else pr
+  let mut body := lam #[s.prop skip] (clash c proof args)
   if !l.neg then
     body := mkApp2 (mkConst ``Classical.byContradiction) (s.prop l) body
-  return mkAppN (lam types body) kept
+  let th := lam types body
+  let f := match abstractType with
+    | none => th
+    | some ty => mkApp (lam #[ty] th) pr
+  return mkAppN f kept
 
 private inductive Need where
   | clause (i : Nat)

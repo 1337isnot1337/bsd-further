@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalSub
@@ -110,16 +111,6 @@ theorem reg_incl_comap (k : W.Reg A Y) :
   rw [← h.eta_inc]
   exact k.comap h.bundle_pre (W.inc_on A X)
 
-theorem sat_incl_map (k : W.Reg (W.pre A X) Y) :
-    W.sat A (((W.η.ob A).incl X).map Y) = (W.inc A X).map (W.sat (W.pre A X) Y) := by
-  rw [← h.eta_inc]
-  exact k.sat_map_of_mono (W.inc_on A X) (W.mono_inc ..) h.saturated_inc
-
-theorem sat_incl_comap (k : W.Reg A Y) :
-    W.sat (W.pre A X) (((W.η.ob A).incl X).comap Y) = (W.inc A X).comap (W.sat A Y) := by
-  rw [← h.eta_inc]
-  exact k.sat_comap (W.inc_on A X)
-
 theorem deg_incl_map (k : W.Reg (W.pre A X) Y) :
     W.deg A (((W.η.ob A).incl X).map Y) = W.deg (W.pre A X) Y := by
   rw [← h.eta_inc]
@@ -136,18 +127,6 @@ theorem deg_incl_comap (k : W.Reg A Y) (l : Y ≤ X) :
 theorem le_pre (k : W.Reg (W.pre A X) Y) : Y ≤ ((W.η.ob A).sub X).full := by
   rw [← h.eta_pre]
   exact k.le
-
-theorem reg_incl_map_iff (y : Y ≤ ((W.η.ob A).sub X).full) :
-    W.Reg A (((W.η.ob A).incl X).map Y) ↔ W.Reg (W.pre A X) Y := by
-  refine ⟨fun k => ?_, h.reg_incl_map⟩
-  have := h.reg_incl_comap k
-  rwa [((W.η.ob A).mono_incl X).comap_map (by wt)] at this
-
-theorem reg_incl_comap_iff (l : Y ≤ X) :
-    W.Reg (W.pre A X) (((W.η.ob A).incl X).comap Y) ↔ W.Reg A Y := by
-  refine ⟨fun k => ?_, h.reg_incl_comap⟩
-  have := h.reg_incl_map k
-  rwa [Arr.map_comap, Ob.im_incl h.le, inf_eq_right.mpr l] at this
 
 /-! ## Quotient bundle identifies the upper interval -/
 
@@ -167,11 +146,6 @@ theorem sat_proj_map (k : W.Reg A Y) (l : X ≤ Y) :
   apply k.sat_map_of_epi (W.proj_on A X) (W.epi_proj ..)
   rwa [h.eta_proj, Ob.ker_proj h.le]
 
-theorem sat_proj_comap (k : W.Reg (W.post A X) Y) :
-    W.sat A (((W.η.ob A).proj X).comap Y) = (W.proj A X).comap (W.sat (W.post A X) Y) := by
-  rw [← h.eta_proj]
-  exact k.sat_comap (W.proj_on A X)
-
 theorem deg_proj_comap (k : W.Reg (W.post A X) Y) :
     W.deg A (((W.η.ob A).proj X).comap Y) = W.deg A X + W.deg (W.post A X) Y := by
   rw [← h.eta_proj, k.deg_comap_of_epi (W.proj_on A X) (W.epi_proj ..),
@@ -186,23 +160,6 @@ theorem deg_proj_map (k : W.Reg A Y) (l : X ≤ Y) :
     W.deg (W.post A X) (((W.η.ob A).proj X).map Y) = W.deg A Y - W.deg A X := by
   rw [h.deg_proj_map_sup k, sup_eq_right.mpr l]
 
-theorem le_post (k : W.Reg (W.post A X) Y) : Y ≤ ((W.η.ob A).quot X).full := by
-  rw [← h.eta_post]
-  exact k.le
-
-theorem reg_proj_comap_iff (y : Y ≤ ((W.η.ob A).quot X).full) :
-    W.Reg A (((W.η.ob A).proj X).comap Y) ↔ W.Reg (W.post A X) Y := by
-  refine ⟨fun k => ?_, h.reg_proj_comap⟩
-  have := h.reg_proj_map k
-  rwa [((W.η.ob A).epi_proj X).map_comap (by wt)] at this
-
-theorem reg_proj_map_iff (l : X ≤ Y) (y : Y ≤ (W.η.ob A).full) :
-    W.Reg (W.post A X) (((W.η.ob A).proj X).map Y) ↔ W.Reg A Y := by
-  refine ⟨fun k => ?_, h.reg_proj_map⟩
-  have := h.reg_proj_comap k
-  rwa [Arr.comap_map, Ob.ker_proj h.le, Ob.src_proj, inf_eq_left.mpr y,
-    sup_eq_right.mpr l] at this
-
 end Reg
 
 /-! ## Endpoints -/
@@ -213,26 +170,11 @@ variable [W.Strict]
 theorem pre_full (A) : W.pre A (W.η.ob A).full = A := by
   rw [pre, sat_full, Ob.sub_full]
 
-theorem post_full (A) : W.post A (W.η.ob A).full = 0 := by
-  rw [post, sat_full, Ob.quot_full]
-
-theorem inc_full (A) : W.inc A (W.η.ob A).full = A.id := by
-  rw [inc, sat_full, Ob.incl_full]
-
 theorem proj_full (A) : W.proj A (W.η.ob A).full = A.zero 0 := by
   rw [proj, sat_full, Ob.proj_full]
 
 namespace Bundle
 variable {W}
-
-theorem pre_bot (a : W.Bundle A) : W.pre A ⊥ = 0 := by
-  rw [Coh.pre, a.sat_bot, Ob.sub_bot]
-
-theorem post_bot (a : W.Bundle A) : W.post A ⊥ = A := by
-  rw [post, a.sat_bot, Ob.quot_bot]
-
-theorem inc_bot (a : W.Bundle A) : W.inc A ⊥ = (0 : W.C.Ob).zero A := by
-  rw [inc, a.sat_bot, Ob.incl_bot]
 
 theorem proj_bot (a : W.Bundle A) : W.proj A ⊥ = A.id := by
   rw [proj, a.sat_bot, Ob.proj_bot]
@@ -282,10 +224,6 @@ theorem postMap_proj : W.postMap f X Y ⊚ W.proj A X = W.proj B Y ⊚ f := by
 theorem mono_preMap (m : f.Mono) : (W.preMap f X Y).Mono := by
   rw [preMap, hf.src, hf.tgt]
   exact m.subMap (h.map_sat_le k hf l)
-
-theorem epi_postMap (e : f.Epi) : (W.postMap f X Y).Epi := by
-  rw [postMap, hf.src, hf.tgt]
-  exact e.quotMap (h.map_sat_le k hf l)
 
 theorem eta_preMap [W.Strict] : W.η.arr (W.preMap f X Y) = (W.η.arr f).subMap X Y := by
   rwₒ [preMap, hf.src, hf.tgt, W.η.arr_subMapT (h.map_sat_le k hf l), h.eta_sat, k.eta_sat]

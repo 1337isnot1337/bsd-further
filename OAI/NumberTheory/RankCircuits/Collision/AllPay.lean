@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -37,14 +38,12 @@ variable {m : ℤ} {t : Slot} (B : Pickup S m t c)
 variable {b : Board lane V}
 variable (P Q : Phrase)
 
-lemma folded (u : A.Console b) (v : B.Console b) (f : lane ⟶ᵢ lane) :
-    A.stereo B P Q (iid lane) f =ₐ[2]
-      rexpect (HDist.unif lane) (fun i => A.stereo B P Q (iconst _ i) (iconst _ (f i))) := by
-  have t : Track (fun j => A.stereo B P Q j (icomp f j)) :=
-    u.toVenue.clicks u.head ((u.output P).shift (by trop)) (((v.output Q).reindex f).shift (by trop))
-  have e : icomp f (iid lane) = f := by standardize; rfl
-  have cst i : icomp f (iconst lane i) = iconst lane (f i) := by standardize; rfl
-  simpa only [e,cst] using t.fold
+lemma folded (u : A.Console b) (v : B.Console b) :
+    A.stereo B P Q (iid lane) (iid lane) =ₐ[2]
+      rexpect (HDist.unif lane) (fun i => A.stereo B P Q (iconst _ i) (iconst _ i)) := by
+  have t : Track (fun j => A.stereo B P Q j j) :=
+    u.toVenue.clicks u.head ((u.output P).shift (by trop)) ((v.output Q).shift (by trop))
+  exact t.fold
 
 end Pickup
 end OAI.NumberTheory.RankCircuits.Collision

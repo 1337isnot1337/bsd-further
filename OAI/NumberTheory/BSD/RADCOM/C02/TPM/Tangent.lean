@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Polar
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Prism
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.IceLimits
-import OAI.NumberTheory.EllipticRank.Star.Screen.Margin
+import OAI.NumberTheory.ExtendedRiemannHypothesis.SpectralPrice.TensorPrice
+import all OAI.NumberTheory.Transcendence.TensorRate.FlatLaw
 
 /-!
 # Cube cost lower bound
@@ -135,11 +137,22 @@ lemma Tight.project (hp : p.Tight f) (y : S) :
 
 variable [DecidableEq S]
 
+-- The label price recovers the width on every nonempty finite set.
+open OAI.NumberTheory.Transcendence.TensorRate in
 lemma dimin (p : Ice S ℚ) {s t : Finset S} (hs : s.Nonempty) (h : s ⊆ t) (v : S) :
     p.width (insert v t) - p.width t ≤ p.width (insert v s) - p.width s := by
   cases Subsingleton.elim (show DecidableEq S from fun _ _ => Classical.propDecidable _)
     (inferInstance : DecidableEq S)
-  simpa only [Finset.union_singleton] using OAI.NumberTheory.EllipticRank.Star.Screen.diminishing p.price hs h {v}
+  let q := p.price.toLabelPrice
+  have width (u : Finset S) (hu : u.Nonempty) : WidthConvex.wid q id u = p.width u := by
+    have := hu.to_subtype
+    change p.price.toLabelPrice.width (Subtype.val : u → S) = _
+    rw [p.price.toLabelPrice_width, show (Set.finite_range (Subtype.val : u → S)).toFinset = u by ext; simp]
+  rw [← width (insert v t) (Finset.insert_nonempty ..), ← width t (hs.mono h),
+    ← width (insert v s) (Finset.insert_nonempty ..), ← width s hs]
+  exact DiagonalPrice.price_increment_le_of_subset (WidthConvex.wid q id)
+    (fun _ _ _ h => WidthConvex.wid_mono q id h)
+    (WidthConvex.wid_submodular q id) hs h v
 
 lemma gain (flat : p.Plane f) (y : S) (v : E)
     (proj : ∀ x, p.dist (f x) y ^ 2 = dist x v ^ 2 + p.dist (f v) y ^ 2)

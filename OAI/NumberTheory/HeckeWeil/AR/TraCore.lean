@@ -23,12 +23,7 @@ def sky : Ultrafilter ℝ := Ultrafilter.of atTop
 
 lemma sky_le : (sky : Filter ℝ) ≤ atTop := Ultrafilter.of_le _
 
-private lemma escapes : ∃ f : ℝ → ℕ, Tendsto f atTop atTop := by
-  choose f hf using (fun t : ℝ => exists_nat_gt t)
-  exact ⟨f, tendsto_atTop.2 fun n => (eventually_ge_atTop (n : ℝ)).mono fun t ht =>
-    Nat.cast_le (α := ℝ) |>.mp (ht.trans (hf t).le)⟩
-
-instance : UL.Free sky := ⟨escapes.imp fun _ h => h.mono_left sky_le⟩
+instance : UL.Free sky := ⟨_, tendsto_nat_floor_atTop.mono_left sky_le⟩
 
 abbrev Ambient (D : Tits X) := UL sky D.path
 
@@ -89,51 +84,26 @@ lemma tendsto_final_dist (hp : Good D p) (hq : Good D q) {c : ℝ}
       (hc.eventually_lt_const (show c < b - (b - c) / 2 by linarith))).exists
     exact (eventually_ge_atTop s).mono fun t ht => (hs t ht).trans_lt (by linarith)
 
--- Adapted from CAT.UL.diagonal as noted above (here atTop, not ultrafilter).
-private lemma diag {P : ℕ → ℝ → Prop} (h : ∀ n, ∀ᶠ t in atTop, P n t) :
-    ∃ d : ℝ → ℕ, Tendsto d atTop atTop ∧ ∀ᶠ t in atTop, P (d t) t := by
-  classical
-  obtain ⟨n, hn⟩ := escapes
-  refine ⟨fun t => Nat.findGreatest (fun k => P k t) (n t), tendsto_atTop.2 fun j => ?_, ?_⟩
-  · filter_upwards [hn.eventually (eventually_ge_atTop j), h j] with _ hi hp
-    exact Nat.le_findGreatest hi hp
-  · filter_upwards [h 0] with i hi
-    exact Nat.findGreatest_spec (P := fun k => P k i) (Nat.zero_le (n i)) hi
-
-/-- For converging points represented by good paths, diagonalize slowly so
-the new path stays eventually close to all sufficiently late paths (use actual
-distance convergence, not just ultra). Thus it's good and represents the limit. -/
+/-- The carrier is complete because a diagonal of good paths is again good. -/
 lemma isClosed_carrier (D : Tits X) : IsClosed (carrier D) := by
-  rw [isClosed_iff_frequently]
-  intro x hx
-  obtain ⟨a, ha, ha'⟩ := exists_seq_forall_of_frequently hx
-  choose p hp hp' using (fun n => show ∃ p, Good D p ∧ UL.Lim p (a n) from ha' n)
-  obtain ⟨b, hb, hb'⟩ : ∃ b : ℕ → ℝ, Tendsto b atTop (𝓝 0) ∧ ∀ n, 0 < b n :=
-    ⟨_, tendsto_one_div_add_atTop_nhds_zero_nat, fun _ => by positivity⟩
-  have hd (n : ℕ) : ∀ᶠ t in atTop, ∀ m ∈ Finset.Iic n,
-      dist (p m t) (p n t) < dist (a m) (a n) + b n :=
-    (eventually_all_finset _).mpr fun m _ =>
-      (tendsto_final_dist (hp m) (hp n) ((hp' m).dist (hp' n))).eventually_lt_const
-        (lt_add_of_pos_right _ (hb' n))
-  obtain ⟨d, hd₁, hd₂⟩ := diag hd
-  let q t := p (d t) t
-  have hrel (m : ℕ) {r : ℝ} (hr : dist (a m) x < r) :
-      ∀ᶠ t in atTop, dist (p m t) (q t) < r := by
-    have h := (((tendsto_const_nhds (x := a m)).dist ha).add hb).comp hd₁
-    filter_upwards [hd₂, hd₁.eventually (eventually_ge_atTop m),
-      h.eventually_lt_const (show _ < r by simpa using hr)] with t ht hm hk
-    exact (ht m (Finset.mem_Iic.mpr hm)).trans hk
-  have hq : Good D q := .approx fun ε hε => by
-    obtain ⟨m, hm⟩ := (Metric.tendsto_nhds.mp ha ε hε).exists
-    exact ⟨_, hp m, hrel m hm⟩
-  obtain ⟨z, hz⟩ := hq.near.lim
-  have e : x = z := dist_le_zero.mp (le_of_tendsto_of_tendsto' (ha.dist tendsto_const_nhds)
-    ((dist_self x) ▸ ha.dist (tendsto_const_nhds (x := x))) fun m => by
-      apply le_of_forall_gt_imp_ge_of_dense
-      intro r hr
-      exact le_of_tendsto ((hp' m).dist hz)
-        (sky_le ((hrel m hr).mono fun _ => le_of_lt)))
-  exact ⟨_, hq, e.symm ▸ hz⟩
+  apply IsComplete.isClosed
+  rw [← completeSpace_coe_iff_isComplete]
+  apply Metric.complete_of_cauchySeq_tendsto
+  intro q hq
+  choose p hp hlim using fun j => (q j).property
+  have hq' : CauchySeq (fun j => (q j).val) :=
+    Metric.cauchySeq_iff.mpr ((Metric.cauchySeq_iff (u := q)).mp hq)
+  obtain ⟨d, _, _, hd⟩ := UL.cauchy_representatives ⟨_, tendsto_nat_floor_atTop (α := ℝ)⟩ hq'
+    (fun j k => tendsto_final_dist (hp j) (hp k) ((hlim j).dist (hlim k)))
+    (fun _ => Eventually.of_forall fun _ => trivial)
+  let p' := fun i => p (d i) i
+  have hP : Good D p' := Good.approx fun ε hε => by
+    obtain ⟨N, hN⟩ := hd ε hε
+    exact ⟨_, hp N, hN N le_rfl⟩
+  obtain ⟨a, ha⟩ := hP.near.lim
+  exact ⟨⟨a, p', hP, ha⟩, tendsto_subtype_rng.mpr <|
+    UL.tendsto_of_representative_approx (fun j => (hlim j).dist ha)
+      (fun ε hε => (hd ε hε).imp fun _ hN j hj => (hN j hj).filter_mono sky_le)⟩
 
 end Tra
 

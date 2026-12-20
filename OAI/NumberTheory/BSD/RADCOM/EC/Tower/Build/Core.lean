@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Raw
 
@@ -162,7 +163,6 @@ private lemma seeds : @Seeds T R.core :=
     pull_pull hQ hP s := R.inj <| by
       rw [R.pre_eq hQ, R.pre_eq hP, R.pre_eq (hP.mul hQ), pre_comp]
     sx := R.sx
-    sy := R.sy
     sz := R.sz }
 
 public lemma exists_seeds [Curve.WidthRank] (E : Curve) :

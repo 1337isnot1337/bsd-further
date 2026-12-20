@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 public import OAI.NumberTheory.BSD.RADCOM.Region.InverseProof
@@ -44,14 +45,6 @@ theorem cap_mul_pos (h : I.IsCost C) :
     0 < I.capacity C W * J.capacity D Z ↔ 0 < I.capacity C W ∧ 0 < J.capacity D Z := by
   rw [mul_pos_iff]
   exact or_iff_left (fun ha => ha.1.not_ge (capacity_nonneg h _))
-
-theorem tstrict_sum {ι : Type} {I J C D W Z : HMat ι} (h : I.IsCost C)
-    (k : J.IsCost D) (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
-    (hw : W.mat.RowLE I.mat) (hz : Z.mat.RowLE J.mat) :
-    (I + J).TStrict (C + D) (W + Z) ↔ I.TStrict C W ∧ J.TStrict D Z := by
-  have hs : (W + Z).mat.RowLE (I + J).mat := row_sum h.ref_nonneg k.ref_nonneg hw hz
-  rw [← capacity_pos (h.add_add k) hs, capacity_sum h k d hw hz,
-    cap_mul_pos h, capacity_pos h hw, capacity_pos k hz]
 
 theorem factor_split (h : I.IsCost C) (k : J.IsCost D)
     (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
@@ -108,16 +101,6 @@ theorem capacity_schur {ι : Type} {I J C D W Z : HMat ι} (h : I.IsCost C)
   by_cases hp : (W.pull X).PosDef
   · rw [schur_frame h hw ((pos_iff h hw hx).mpr hp) Z hc hx]
   · rw [detP_of_not_posDef hp, mul_zero, zero_mul, zero_mul]
-
-theorem tstrict_schur {ι : Type} {I J C D W Z : HMat ι} (h : I.IsCost C)
-    (k : J.IsCost D) (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
-    (hw : W.mat.RowLE I.mat) (hz : Z.mat.RowLE J.mat)
-    {B : QMat ι ι} (hc : B.ColLE I.mat) (hr : B.RowLE J.mat) :
-    (I + J).TStrict (C + D) (W + Z + (2 : ℝ) • B.herm) ↔
-      I.TStrict C W ∧ J.TStrict D (Z - (I.tinv C W).pull B) := by
-  rw [← capacity_pos (h.add_add k) (row_cross h.ref_nonneg k.ref_nonneg hw hz hc hr),
-    capacity_schur h k d hw hz hc hr, cap_mul_pos h, capacity_pos h hw,
-    capacity_pos k (row_sub_corr hz hr _)]
 
 /-! ## Inverse splitting -/
 

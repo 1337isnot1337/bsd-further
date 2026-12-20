@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Bare
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
@@ -69,26 +70,9 @@ namespace Bare
 class Laws : Prop where
   reg {P : Packs} {c B x z} :
     Bare Φ c P B → P.Wit x → D.Reg (B z) x → ∀ w, D.Reg (B w) x
-  deg {P : Packs} {c B x} :
-    Bare Φ c P B → P.Wit x → D.Reg (B 1) x →
-    ∀ z, D.deg (B z) x = (z.lim U).R * D.deg (B 1) x
   d {P : Packs} {c B} :
     Bare Φ c P B → ∀ z, D.d (B z) = (z.lim U).R * D.d (B 1)
-  slope {P : Packs} {c B} :
-    Bare Φ c P B → ∀ z, D.slope (B z) = (D.slope (B 1)).dilate (z.lim U).R
-
-  integral {P Q : Packs} {c B C f z} :
-    Bare Φ c P B → Bare Φ c Q C → P.Graph Q f → D.Integral (B z) (C z) f →
-    ∀ w, D.Integral (B w) (C w) f
-  tight {P Q : Packs} {c B C f z} :
-    Bare Φ c P B → Bare Φ c Q C → P.Graph Q f → D.chart.Tight (B z) (C z) f →
-    ∀ w, D.chart.Tight (B w) (C w) f
-  unique {P : Packs} {c B C z} :
-    Bare Φ c P B → Bare Φ c P C → B z = C z → B = C
-  eq_of_ae {P : Packs} {c B} {z w : ZSeq G ι} :
-    Bare Φ c P B → (∀ᶠ i in U, z i = w i) → B z = B w
-
-export Laws (reg deg d slope integral tight unique eq_of_ae)
+export Laws (reg d)
 
 end Bare
 

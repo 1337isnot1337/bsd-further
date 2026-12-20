@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.StackFamily
@@ -152,7 +153,7 @@ lemma project_surj [CubeLaw] [UnaryRR] {F : Type} [Field F] (q : FiberPt (mp I) 
   simpa only [(t.testsN n).eq] using (t.testsN n).valid.vanish t.symm j q
 
 include n in
-lemma target_bundle [Cohigher] [CubeLaw] [UnaryRR] :
+lemma target_bundle [CubeLaw] [UnaryRR] :
     ∃ N : Bundle (mp I) ((s.negative Q E).target t.B v),
       Nonempty (N.fam.Iso (Q.div.targets t.line)) := by
   choose N e using t.negative_bundle n
@@ -213,7 +214,7 @@ lemma equation (l : Link P Q E)
   subst r
   exact (t.testsN n).isoA_val q b j x
 
-variable [CubeLaw] [UnaryRR] [Cohigher] [Curve.RR]
+variable [CubeLaw] [UnaryRR] [Curve.RR]
 
 theorem realize {p' q' : Bool → BVec} (C : Config p' q')
     (hc : C.Good t.B) (hd : t.B.det < 0) :
@@ -245,7 +246,7 @@ end Scene
 
 open Scene in
 theorem provide_incidenceFacts
-    [Curve.ThetaPositive] [Cohigher] [Curve.RR] [UnaryRR] [CubeLaw]
+    [Curve.ThetaPositive] [Curve.RR] [UnaryRR] [CubeLaw]
     [PathFacts] [CodeFacts] : IncidenceFacts where
   exists_incidence {I} _ _ A p q hp hq D hD S hS h0 good := by
     let s : Stage I := ⟨A,D,hD⟩

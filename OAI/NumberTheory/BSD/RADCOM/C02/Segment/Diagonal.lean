@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Literal
+public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Passive
 
 /-!
 # Diagonal literal ray
@@ -23,23 +25,7 @@ open scoped Classical
 
 variable {H : Hall} {i k : Slots} {a b : k}
 
-private def shear (h : a ≠ b) : k.GLQ where
-  toFun x c := if c = a then x c + x b else x c
-  invFun x c := if c = a then x c - x b else x c
-  left_inv x := by
-    funext c
-    by_cases hc : c = a <;> simp [hc, Ne.symm h]
-  right_inv x := by
-    funext c
-    by_cases hc : c = a <;> simp [hc, Ne.symm h]
-  map_add' x y := by
-    funext c
-    simp only [Pi.add_apply]
-    split <;> ring
-  map_smul' s x := by
-    funext c
-    simp only [Pi.smul_apply, RingHom.id_apply]
-    split <;> simp [mul_add]
+private abbrev shear (_h : a ≠ b) : k.GLQ := tweak k a b
 
 section
 
@@ -61,7 +47,8 @@ private lemma mem_twist (h : a ≠ b) (A : k → Submodule ℚ (i → U)) (u) :
     funext p
     refine dual_ext fun φ => ?_
     rw [row, eval_expand]
-    change (if c = a then φ _ - φ _ else φ _) = _
+    change (if c = a then (if b = a then φ _ / 2 else φ _ - φ _) else φ _) = _
+    rw [ite_eq_right h.symm]
     split
     · rw [Pi.sub_apply, map_sub]
     · rfl
@@ -83,25 +70,20 @@ private lemma twist_meet (h : a ≠ b) (A : k → Submodule ℚ (i → U))
   simp only [ite_eq_right h]
   constructor
   · rintro ⟨⟨ha, hc⟩, hA⟩
-    have hb := hc b h.symm
-    rw [ite_eq_left rfl] at hb
     refine ⟨ha, fun c hca => ?_⟩
-    by_cases hcb : c = b
+    split
     · subst c
-      rw [ite_eq_left rfl]
-      exact ⟨hb, by simpa using (A a).sub_mem (show row u a ∈ A a from hA a) ha, hA b⟩
-    · rw [ite_eq_right hcb]
-      exact hA c
+      exact ⟨by simpa using hc b h.symm,
+        by simpa using (A a).sub_mem (show row u a ∈ A a from hA a) ha, hA b⟩
+    · exact hA c
   · rintro ⟨ha, hc⟩
-    have hb := hc b h.symm
-    rw [ite_eq_left rfl] at hb
+    have hb : row u b ∈ E ⊓ (A a ⊓ A b) := by simpa using hc b h.symm
     refine ⟨⟨ha, fun c hca => ?_⟩, fun c => ?_⟩
-    · by_cases hcb : c = b
-      · subst c; rw [ite_eq_left rfl]; exact hb.1
-      · simpa [hcb] using hc c hca
+    · split
+      · subst c; exact hb.1
+      · simpa [‹c ≠ b›] using hc c hca
     · by_cases hca : c = a
-      · subst c
-        simpa using (A a).add_mem ha hb.2.1
+      · subst c; simpa using (A a).add_mem ha hb.2.1
       by_cases hcb : c = b
       · subst c; exact hb.2.2
       simpa [hcb] using hc c hca

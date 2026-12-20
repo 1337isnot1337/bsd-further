@@ -30,53 +30,13 @@ lemma even (s : ℂ) : X (-s) = X s := by
   rw [X, show -s+1/2 = 1-(s+1/2) by ring, Zeta.xi_symm]
   rfl
 
-lemma growth : SmallGrowth X := by
-  obtain ⟨C,hC,h⟩ := Zeta.growth ℚ
-  intro ε he
-  have ht : Tendsto (fun j : ℕ => C * ((j+1 : ℝ)/2^j)) atTop (𝓝 0) := by
-    have hp := fun k => tendsto_pow_const_div_const_pow_of_one_lt k (by norm_num : (1:ℝ) < 2)
-    simpa [add_div] using ((hp 1).add (hp 0)).const_mul C
-
-  obtain ⟨n,hn⟩ := eventually_atTop.1 (ht.eventually (ge_mem_nhds he))
-  refine ⟨ε * ((2:ℝ)^n)^2, fun z => ?_⟩
-  obtain ⟨j,hj,hj'⟩ := exists_nat_pow_near
-    (show 1 ≤ max ((2:ℝ)^n) ‖z‖ from (one_le_pow₀ (by norm_num)).trans (le_max_left ..))
-    (by norm_num : (1:ℝ) < 2)
-  have hjn : n ≤ j := Nat.lt_succ_iff.mp ((pow_lt_pow_iff_right₀ (by norm_num)).mp
-    ((le_max_left ..).trans_lt hj'))
-  have hz : ‖z+1/2‖ ≤ 4*(2:ℝ)^j := by
-    rw [pow_succ] at hj'
-    refine (norm_add_le ..).trans ?_
-    norm_num
-    linarith [one_le_pow₀ (n := j) (by norm_num : (1:ℝ) ≤ 2),
-      le_max_right ((2:ℝ)^n) ‖z‖]
-  refine (h j _ hz).trans (Real.exp_le_exp.mpr ?_)
-  have hjc : C * ((j+1 : ℝ)/2^j) ≤ ε := hn j hjn
-  rw [← mul_div_assoc, div_le_iff₀ (by positivity)] at hjc
-  calc
-    _ ≤ ε * (2^j)^2 := by
-      rw [Zeta.bill, ← mul_assoc, sq, ← mul_assoc ε]
-      gcongr
-    _ ≤ _ := by
-      rw [← mul_add]
-      gcongr
-      rcases le_max_iff.mp hj with hj|hj
-      · exact le_add_of_le_of_nonneg (by gcongr) (sq_nonneg _)
-      · exact le_add_of_nonneg_of_le (sq_nonneg _) (by gcongr)
-
 lemma spectral (rh : Zeta.RH ℚ) : Spectral X 0 where
   diff := X_diff
   symmetry := ⟨1, one_ne_zero, fun z => by rw [even,one_mul]⟩
   zeros z hz := by
-    have hz' : Zeta.normxi ℚ (z + 1/2) = 0 := by
-      rw [Zeta.normxi, show Zeta.xi ℚ (z + 1/2) = 0 from hz, zero_div]
-    have ord := ((Zeta.normxi_entire ℚ).analyticAt _).analyticOrderAt_ne_zero.mpr hz'
-    rw [← Zeta.order_cast] at ord
-    have pos : 0 < analyticOrderNatAt (Zeta.normxi ℚ) (z + 1/2) :=
-      Nat.pos_of_ne_zero (by exact_mod_cast ord)
-    have h : (z + 1/2).re = 1/2 := rh ⟨_,⟨0,pos⟩⟩
+    have h : (z + 1/2).re = 1/2 := rh ((Zeta.xi_whole ℚ).root (z := z + 1/2) hz)
     simpa using h
-  growth := growth
+  growth := Zeta.xi_smallGrowth ℚ (1/2) (by norm_num)
   center := by
     have : X 0 ≠ 0 := by simpa [X] using Zeta.no_real_zero (1/2)
     rw [analyticOrderNatAt, (X_diff.analyticAt 0).analyticOrderAt_eq_zero.mpr this]

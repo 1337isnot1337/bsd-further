@@ -16,17 +16,9 @@ variable {X Y Z W : C.Ob} {U V : C.Cut} {f g : C.Arr}
 theorem link_plusT (X : C.Ob) (Y : C.Ob) [F.StrictAdd] : F.link (X ⊞ Y) = F.link X ⊞ F.link Y :=
   F.link_plus (F.dom_all _) (F.dom_all _)
 
-theorem addator_pairT (h : f.src = g.src) :
-    F.addator f.tgt g.tgt ⊚ F.arr (f.pair g) = (F.arr f).pair (F.arr g) :=
-  F.addator_pair h (F.dom_all _) (F.dom_all _) (F.dom_all _)
-
 theorem copair_addatorT (h : f.tgt = g.tgt) :
     (F.arr f).copair (F.arr g) ⊚ F.addator f.src g.src = F.arr (f.copair g) :=
   F.copair_addator h (F.dom_all _) (F.dom_all _) (F.dom_all _)
-
-theorem addator_plusT (f : C.Arr) (g : C.Arr) :
-    F.addator f.tgt g.tgt ⊚ F.arr (f ⊞ g) = (F.arr f ⊞ F.arr g) ⊚ F.addator f.src g.src :=
-  F.addator_plus (F.dom_all _) (F.dom_all _) (F.dom_all _) (F.dom_all _)
 
 section
 variable [F.StrictAdd]
@@ -67,14 +59,6 @@ theorem split_natT (f : C.Arr) (g : C.Arr) :
 theorem split_nat_onT (hf : f :ₒ X ⟶ Y) (hg : g :ₒ Z ⟶ W) :
     F.arr f * F.arr g ⊚ F.split X Z = F.split Y W ⊚ F.arr (f * g) :=
   F.split_nat_on hf hg (F.dom_all _) (F.dom_all _) (F.dom_all _) (F.dom_all _)
-
-theorem split_nat_srcT (hf : f.src = X) (hg : g.src = Y) :
-    F.arr f * F.arr g ⊚ F.split X Y = F.split f.tgt g.tgt ⊚ F.arr (f * g) :=
-  F.split_nat_src hf hg (F.dom_all _) (F.dom_all _) (F.dom_all _) (F.dom_all _)
-
-theorem split_nat_tgtT (hf : f.tgt = X) (hg : g.tgt = Y) :
-    F.arr f * F.arr g ⊚ F.split f.src g.src = F.split X Y ⊚ F.arr (f * g) :=
-  F.split_nat_tgt hf hg (F.dom_all _) (F.dom_all _) (F.dom_all _) (F.dom_all _)
 
 theorem split_swapT (X : C.Ob) (Y : C.Ob) :
     (F.ob X).swap (F.ob Y) ⊚ F.split X Y = F.split Y X ⊚ F.arr (X.swap Y) :=

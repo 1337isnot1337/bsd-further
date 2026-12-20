@@ -1,8 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.AR.Height
 public import OAI.NumberTheory.HeckeWeil.G.DupWeb
-public import OAI.NumberTheory.HeckeWeil.G.Spectator
+public import OAI.NumberTheory.HeckeWeil.G.FactorDef
 
 @[expose] public section
 noncomputable section
@@ -21,8 +20,8 @@ y and z, such that their product is near a product of x with a
 For fixed z with its tape, this condition on y is closed, convex, and
 preserved by padding to larger tapes. Such solvable criteria always
 have mobile solutions, by minimizing the norm over all tapes and exploiting the
-uniqueness of the minimizer on each tape. We can also add in other
-constraints: centering and possibly a height bound.
+uniqueness of the minimizer on each tape. Centering is closed, convex,
+and preserved by padding, so we impose it on both factors.
 
 Hence we can replace y by a mobile factor (possibly changing its
 tape), and then do the same for z. In the spectator extension we
@@ -118,39 +117,33 @@ lemma tube_pad (p : Pad S T) {x : W A} {r} :
 
 variable [Rich F]
 
-lemma mobile_tube (c : ∀ A, Set (W A)) (cl : ∀ A, IsClosed (c A)) (cv : ∀ A, Geoconvex (c A))
-    (grow : ∀ {A B} (p : Pad A B) (x : W A), p.flow x ∈ c B ↔ x ∈ c A)
-    (x : W B) (r : ℝ)
+lemma mobile_tube (x : W B) (r : ℝ)
     (tape : F → F)
     (f : ∀ T, W (A ▣ T) → W (B ▣ tape T))
     (iso : ∀ T, Isometry (f T))
     (pad : ∀ {S T} (p : Pad S T),
       ∃ p' : Pad (tape S) (tape T), ∀ y, p'.run (f S y) = f T (p.run y))
-    (y : W (A ▣ U)) (hy : y ∈ c _) (ok : f U y ∈ tube x (tape U) r) :
-    ∃ T, ∃ z ∈ c (A ▣ T), Mobile z ∧ f T z ∈ tube x (tape T) r := by
+    (y : W (A ▣ U)) (hy : Center y) (ok : f U y ∈ tube x (tape U) r) :
+    ∃ T, ∃ z : W (A ▣ T), Center z ∧ Mobile z ∧ f T z ∈ tube x (tape T) r := by
   obtain ⟨T, z, ⟨hz, h⟩, m⟩ := mobile_solution
-    (fun T => c _ ∩ f T ⁻¹' tube x _ r)
-    (fun T => (cl _).inter ((closed_tube ..).preimage (iso T).continuous))
+    (fun T => {z | Center z} ∩ f T ⁻¹' tube x _ r)
+    (fun T => isClosed_center.inter ((closed_tube ..).preimage (iso T).continuous))
     (by
       rintro T y ⟨hy, h⟩ z ⟨hz, k⟩ t
-      refine ⟨cv _ hy hz t, ?_⟩
+      refine ⟨Center.chord hy hz t, ?_⟩
       rw [Set.mem_preimage, (iso T).map_chord]
       exact convex_tube _ _ _ h k t)
     (by
       rintro S T p y ⟨hy, h⟩
       obtain ⟨q, e⟩ := pad p
-      refine ⟨(grow (p.after _) y).mpr hy, ?_⟩
+      refine ⟨((p.after _).center_flow y).mpr hy, ?_⟩
       rw [Set.mem_preimage, ← e]
       exact tube_pad q h)
     ⟨U, y, hy, ok⟩
   exact ⟨T, z, hz, m, h⟩
 
-lemma split [Idempotent W]
-    (c : ∀ A, Set (W A)) (cl : ∀ A, IsClosed (c A)) (cv : ∀ A, Geoconvex (c A))
-    (grow : ∀ {A B} (p : Pad A B) (x : W A), p.flow x ∈ c B ↔ x ∈ c A)
-    (cen : ∀ A, ∀ x ∈ c A, Center x)
-    (x : W (A ▣ B)) (hx : x ∈ c _) :
-    ∃ a ∈ c A, ∃ b ∈ c B, dist x (a ⊗ᵍ b) ≤ swapDefect x := by
+lemma factor [Idempotent W] : Factor W := by
+  intro A B x hx
   let z := F.swap A B ▷ᵍ x
   have start : weave x z ∈ tube x _ (swapDefect x) := by
     refine ⟨z, ?_⟩
@@ -162,56 +155,27 @@ lemma split [Idempotent W]
     congr 1
     unfold weave z Frame.swapRight
     route_via
-  have hz : z ∈ c _ := by
-    have e := (grow (Pad.iso (F.swap A B)) x).mpr hx
-    unfold Pad.iso at e
-    simpa [Pad.flow, z] using e
+  have hz : Center z := hx.act _
   -- Replace the first factor by a mobile solution.
-  obtain ⟨S, y, hy, my, h⟩ := mobile_tube c cl cv grow x (swapDefect x)
+  obtain ⟨S, y, hy, my, h⟩ := mobile_tube x (swapDefect x)
     (fun S => S ▣ A) (fun _ y => weave y z)
     (fun _ => (W.act_isometry _).comp (isometry_ten_r z))
     (fun p => ⟨p.par (Pad.iso (F.id _)), fun y => by rw [Pad.run_weave]; simp⟩)
     x hx start
   -- And now the second.
-  obtain ⟨T, u, hu, mu, w, h⟩ := mobile_tube c cl cv grow x (swapDefect x)
+  obtain ⟨T, u, hu, mu, w, h⟩ := mobile_tube x (swapDefect x)
     (fun T => S ▣ T) (fun _ u => weave y u)
     (fun _ => (W.act_isometry _).comp (isometry_ten_l y))
     (fun p => ⟨(Pad.iso (F.id _)).par p, fun u => by rw [Pad.run_weave]; simp⟩)
     z hz h
   obtain ⟨a, rfl⟩ := Idempotent.pure y my
   obtain ⟨b, rfl⟩ := Idempotent.pure u mu
-  have ha := (grow (Pad.left A S) a).mp (by unfold Pad.left; simpa [Pad.flow] using hy)
-  have hb := (grow (Pad.left B T) b).mp (by unfold Pad.left; simpa [Pad.flow] using hu)
-  refine ⟨a, ha, b, hb, le_trans ?_ h⟩
+  have ha := (center_ten_zero ..).mp hy
+  have hb := (center_ten_zero ..).mp hu
+  refine ⟨a, b, ha, hb, le_trans ?_ h⟩
   rw [weave, act_shuffle, ten_zero, dist_comm x]
   refine le_of_sq_le_sq ?_ dist_nonneg
-  rw [((cen _ _ ha).ten (cen _ _ hb)).dist_sq_ten (cen _ _ hx)]
+  rw [(ha.ten hb).dist_sq_ten hx]
   exact le_add_of_nonneg_right (sq_nonneg _)
-
-lemma factor [Idempotent W] : Factor W := by
-  intro A B x hx
-  obtain ⟨a, ha, b, hb, h⟩ := split (fun _ => {y | Center y})
-    (fun _ => isClosed_center)
-    (fun _ _ ha _ hb => Center.chord ha hb)
-    (fun p => p.center_flow)
-    (fun _ _ => id)
-    x hx
-  exact ⟨a, b, ha, hb, h⟩
-
-lemma height_factor {P : Type} {ν : P → ℝ} (D : Stage ν) [Rich D.F] [Idempotent D.X] :
-    HeightFactor D := by
-  intro A B x hx
-  obtain ⟨a, ⟨ha, ga⟩, b, ⟨hb, gb⟩, h⟩ := split (fun _ => {y | Center y ∧ D.h y ≤ D.h x})
-    (fun _ => isClosed_center.inter (D.arith.lsc.isClosed_preimage _))
-    (by
-      rintro _ _ ⟨ha, ga⟩ _ ⟨hb, gb⟩ t
-      exact ⟨ha.chord hb t, D.arith.convex.level _ ga gb t⟩)
-    (by
-      intro _ _ p y
-      simp only [Set.mem_ofPred, Pad.center_flow]
-      rw [Pad.flow, D.isHeight.h_act, D.isHeight.h_ten, D.arith.zero, add_zero])
-    (fun _ _ => And.left)
-    x ⟨hx, le_rfl⟩
-  exact ⟨a, b, ha, hb, h, ga, gb⟩
 
 end OAI.NumberTheory.HeckeWeil.G.Dup

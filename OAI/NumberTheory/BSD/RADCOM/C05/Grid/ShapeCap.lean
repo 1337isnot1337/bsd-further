@@ -200,7 +200,7 @@ end OAI.NumberTheory.BSD.RADCOM.C05.Shape
 /-!
 ## Capacities, large and critical completions
 
-Interface to `RegionTheory` in the face/shape language.
+Capacity estimates in the face/shape language.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Shape
@@ -281,8 +281,6 @@ end Sum
 
 /-! ### Capacity -/
 
-variable [HMat.RegionTheory]
-
 theorem cap_empty (s : Shape k) (A) : s.cap ∅ A = s.I.relDelta A := by
   rw [cap, Face.cost_empty, HMat.capacity_zero_cost]
 
@@ -301,10 +299,6 @@ theorem Apart.cap_union [DecidableEq (Wall ℤ)] (h : s.Apart t)
 namespace IsFace
 
 theorem cap_nonneg (h : s.IsFace F) (A) : 0 ≤ s.cap F A := h.isCost.capacity_nonneg A
-
-theorem cap_pos (h : s.IsFace F) (ha : s.Valid rw A) :
-    0 < s.cap F A ↔ s.I.TStrict F.cost A :=
-  h.isCost.capacity_pos ha.rowLE
 
 theorem cap_self_pos (h : s.IsFace F) : 0 < s.cap F s.I := h.isCost.capacity_self_pos
 
@@ -367,9 +361,6 @@ theorem cap_cost (h : s.Point P) (hf : F ⊆ P) (B) :
     F.cost.teq_self_zero.add (HMat.TEq.refl _ G.cost)
 
 end Point
-
-theorem Large.cap_le (h : s.Large F P A) (B) : s.cap F A ≤ s.cap P B :=
-  (h.face.cap_mono_tle h.tle).trans_eq (h.point.cap_cost h.subset B)
 
 theorem Critical.cap_eq (h : s.Critical F P A) (B) : s.cap F A = s.cap P B :=
   (h.face.cap_congr h.teq).trans (h.point.cap_cost h.subset B)
@@ -501,8 +492,6 @@ private theorem interior_closure_subset {V : Type} [NormedAddCommGroup V] [Norme
   rw [← (h.closure.interior_nonempty_iff_affineSpan_eq_top.mp ⟨x, hx⟩)]
   exact affineSpan_le.mpr <|
     closure_minimal (subset_affineSpan _ _) (affineSpan ℝ U).closed_of_finiteDimensional
-
-variable [HMat.RegionTheory]
 
 private theorem steps_of_strict_real (ha : s.Valid true A) (h : s.I.Strict A) :
     s.Steps true A := by

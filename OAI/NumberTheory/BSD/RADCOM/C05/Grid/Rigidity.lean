@@ -27,8 +27,6 @@ variable {C : Sheet} {T : Tower} {m n : ℝ}
 
 namespace Shape
 
-variable [HMat.RegionTheory]
-
 theorem Curve.cap_add (hf : s.Curve F) {rw : Bool}
     (ha : s.Valid rw A) (hb : s.Valid rw B)
     (a : F.cost.TLe 0 A) (b : F.cost.TLe 0 B) :
@@ -111,7 +109,7 @@ variable {W : Grid T C} {U : Face → HMat ℕ → C.Cut} {rw : Bool}
 
 section Short
 
-variable [HMat.RegionTheory] [C.Length] [C.Linear KB]
+variable [C.Length] [C.Linear KB]
 
 theorem IsGrid.mid_rk (g : W.IsGrid s rw m) (hf : s.Node F) (ha : s.Valid rw A)
     (a : F.cost.TLe 0 A) {p : Pattern T} (hp : p.Valid s rw F) :
@@ -174,7 +172,7 @@ theorem KillsMembers.quot [C.Coker] {D : GridDom} (k : W.KillsMembers D)
 
 namespace StableGrid
 
-variable [HMat.RegionTheory] [C.Length] [C.Ranked] [C.Ab] [C.Linear KB]
+variable [C.Length] [C.Ranked] [C.Ab] [C.Linear KB]
 
 private theorem quot_pattern (u : W.StableGrid s rw n U) (g : W.IsGrid s rw m)
     (hf : s.Node F) (ha : s.Valid rw A) {p : Pattern T} (hp : p.Valid s rw F) :
@@ -249,7 +247,7 @@ private theorem quot_pattern (u : W.StableGrid s rw n U) (g : W.IsGrid s rw m)
   refine ⟨W.proj U F A a, by rw [lq.src]; exact (j.on hf ha).apply_mem _, ?_⟩
   rw [← Arr.comp_apply, ← jl, Arr.comp_apply, e', map_sub, cm.toExact.apply_apply, sub_zero]
 
-omit [HMat.RegionTheory] [C.Ranked] in
+omit [C.Ranked] in
 theorem quot_rk (u : W.StableGrid s rw n U) (g : W.IsGrid s rw m)
     (hf : s.Node F) (ha : s.Valid rw A) :
     ((W.quot U).X F A).rk = (m-n) * s.cap F A := by
@@ -310,7 +308,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.Grid
 open Sheet
 open scoped Classical
 
-variable [HMat.RegionTheory]
 variable {T : Tower} [T.BasicLaws] {C : Sheet} [C.Length] [C.Ranked] [C.Ab] [C.Linear KB]
 variable {k : Kinds} {s : Shape k}
 variable {W Z : Grid T C} {U V : Face → HMat ℕ → C.Cut} {f : Face → HMat ℕ → C.Arr}

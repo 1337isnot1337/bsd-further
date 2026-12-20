@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -44,9 +45,6 @@ lemma logp_pos (p : Nat.Primes) : 0 < logp p := by linarith [half_le_logp p]
 
 lemma logp_le_shift (q : PPIdx) : logp q.1 ≤ shift q :=
   le_mul_of_one_le_left (logp_pos q.1).le (by unfold ppow; split <;> norm_num)
-
-lemma width_lt_shift (q : PPIdx) : width < shift q :=
-  width_lt_half.trans_le ((half_le_logp q.1).trans (logp_le_shift q))
 
 lemma weight_pos (q : PPIdx) : 0 < weight q :=
   mul_pos (logp_pos _) (exp_pos _)
@@ -96,21 +94,20 @@ def ppAngle (θ : Nat.Primes → ℝ) (q : PPIdx) : ℝ := ppow q * θ q.1
 def K (θ : Nat.Primes → ℝ) : ℝ → ℝ :=
   kernel S (fun q => 2 * cos (ppAngle θ q))
 
-def polyBound (f : ℝ → ℝ) : Prop :=
-  ∃ (C : ℝ) (n : ℕ), 0 < C ∧ ∀ x, 0 ≤ x → |f x| ≤ C * (1+x)^n
+def boundedKernel (f : ℝ → ℝ) : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ x, 0 ≤ x → |f x| ≤ C
 
 def lap (f : ℝ → ℝ) (σ : ℝ) : ℝ :=
   ∫ x in Set.Ioi (0:ℝ), exp (-σ*x) * f x
 
 /-- Input on scalar primes. -/
 structure KernelFacts : Prop where
-  patch_mass : ∃ C : ℝ, 0 < C ∧ ∀ d, ∑ q ∈ patch S d, weight q ≤ C * exp (d/2)
-  poly_Z : polyBound (Z S)
+  bound_Z : boundedKernel (Z S)
   lap_Z : ∃ C : ℝ, 0 < C ∧ ∀ᶠ σ in 𝓝[>] 0, |lap (Z S) σ| ≤ C
 
 /-- Target scores for prime kernel. -/
 structure RadialScores (θ : Nat.Primes → ℝ) (r : ℕ) : Prop where
-  poly_K : polyBound (K S θ)
+  bound_K : boundedKernel (K S θ)
   lap_K : ∀ c : ℝ, c < r → ∀ᶠ σ in 𝓝[>] 0, σ * lap (K S θ) σ ≤ -(width^2) * c
 
 lemma tent_nonneg (x : ℝ) : 0 ≤ tent x := le_max_right _ _

@@ -76,10 +76,9 @@ lemma further (p : (G.orchard W).Interval i a b) (hop : i ≤ j) :
   ⟨p.le, (frame_valid p).lower.mono (E.above hop), (frame_valid p).upper.mono (E.above hop)⟩
 
 variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 
-omit [HMat.RegionTheory] in
 lemma price_frame {z : Probe v} (hz : G.coords.col z.idx z.vec = E.q)
     (p : (G.orchard W).Interval i a b) :
     E.price i (frame a b) A = (G.orchard W).pay i a b z (A.quad E.x) := by
@@ -153,7 +152,7 @@ private lemma lone (ok : G.OK W)
     rw [HMat.smul_quad, unit, mul_one]
 
 variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending] [HMat.RegionTheory]
+  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 variable [Variation]
 

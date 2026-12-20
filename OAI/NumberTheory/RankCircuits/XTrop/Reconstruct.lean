@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public meta import OAI.NumberTheory.RankCircuits.Trop.Cdcl
 
@@ -21,38 +22,6 @@ private def clauseType (s : State) (c : Clause) : Expr :=
   let arr a := mkForall `_ .default (s.prop a)
   if c.oriented then c.prem.pop.foldr arr (s.prop c.prem.back!.flip)
   else c.prem.foldr arr (mkConst ``False)
-
-/-- Apply a clause when all its premises are proven. -/
-private def clash (c : Clause) (pr : Expr) (ps : Array Expr) : Expr :=
-  if c.oriented then
-    let r := mkAppN pr ps.pop
-    if c.prem.back!.neg then mkApp ps.back! r else mkApp r ps.back!
-  else mkAppN pr ps
-
-/-- Apply a clause when all premises except `l.flip` are proven (dummy
-arguments for that premise). For contraposition, generate a little lemma
-so that premise proofs are not nested under abstractions. -/
-private def one (s : State) (c : Clause) (pr : Expr) (l : Lit) (ps : Array Expr) :
-    Expr := Id.run do
-  let skip := l.flip
-  if c.oriented && c.prem.back! == skip && !(c.prem.pop.contains skip) then
-    return mkAppN pr ps.pop
-  let arity := c.prem.foldl (fun n a => if a == skip then n else n+1) 0
-  let mut args := #[]
-  let mut types := #[]
-  let mut kept := #[]
-  for a in c.prem, p in ps do
-    if a == skip then
-      args := args.push (mkBVar 0)
-    else
-      args := args.push (mkBVar (arity-kept.size))
-      kept := kept.push p
-      types := types.push (s.prop a)
-  let mut body := lam #[s.prop skip] (clash c (mkBVar (arity+1)) args)
-  if !l.neg then
-    body := mkApp2 (mkConst ``Classical.byContradiction) (s.prop l) body
-  let th := lam #[clauseType s c] (lam types body)
-  return mkAppN (mkApp th pr) kept
 
 private inductive Need where
   | clause (i : Nat)
@@ -95,8 +64,8 @@ private def derive [Monad m] (s : State) (need : Need → m Expr) (id : Nat)
     if let some p := ctx[a]? then return p
     need (.root a)
   return match goal with
-  | some l => one s c pr l ps
-  | none => clash c pr ps
+  | some l => Reconstruction.one s c pr l ps (some (clauseType s c))
+  | none => Reconstruction.clash c pr ps
 
 private def rup [Monad m] (s : State) (need : Need → m Expr)
     (prem : Array Lit) (chain : Array (Lit × Nat)) (conflict : Nat) : m Expr := do

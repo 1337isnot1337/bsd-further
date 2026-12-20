@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Color
 
@@ -42,9 +43,6 @@ variable {l l' : Lane a} {j j' : Fin 4} {m n : ℕ} {s t : Finset (Lane a)}
 
 @[simp] lemma μ_inj : μ l j = μ l' j' ↔ l = l' ∧ j = j' := by
   simp [μ, Encodable.encode_injective.eq_iff]
-
-lemma μ_injective (l : Lane a) : Function.Injective (μ l) :=
-  fun _ _ h => (μ_inj.mp h).2
 
 @[simp] lemma ξ_inj : ξ m = ξ n ↔ m = n := by simp [ξ]
 
@@ -240,32 +238,20 @@ section
 variable {ι : Type*} {s : Finset ι} {f : ι → Frame a}
 
 lemma mark_finset_sup :
-    (s.sup f).mark = s.biUnion fun i => (f i).mark := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | @insert i s _ ih => rw [Finset.sup_insert, mark_sup, ih, Finset.biUnion_insert]
+    (s.sup f).mark = s.biUnion fun i => (f i).mark :=
+  (Finset.apply_sup_eq_sup_comp mark mark_sup rfl).trans (Finset.sup_eq_biUnion _ _)
 
 lemma slots_finset_sup :
-    (s.sup f).slots = s.biUnion fun i => (f i).slots := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | @insert i s _ ih => rw [Finset.sup_insert, slots_sup, ih, Finset.biUnion_insert]
+    (s.sup f).slots = s.biUnion fun i => (f i).slots :=
+  (Finset.apply_sup_eq_sup_comp slots slots_sup rfl).trans (Finset.sup_eq_biUnion _ _)
 
 lemma aux_finset_sup :
-    (s.sup f).aux = s.biUnion fun i => (f i).aux := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | @insert i s _ ih => rw [Finset.sup_insert, aux_sup, ih, Finset.biUnion_insert]
+    (s.sup f).aux = s.biUnion fun i => (f i).aux :=
+  (Finset.apply_sup_eq_sup_comp aux aux_sup aux_bot).trans (Finset.sup_eq_biUnion _ _)
 
 lemma axes_finset_sup :
-    (s.sup f).axes = s.biUnion fun i => (f i).axes := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | @insert i s _ ih => rw [Finset.sup_insert, axes_sup, ih, Finset.biUnion_insert]
+    (s.sup f).axes = s.biUnion fun i => (f i).axes :=
+  (Finset.apply_sup_eq_sup_comp axes axes_sup axes_bot).trans (Finset.sup_eq_biUnion _ _)
 
 lemma valid_finset_sup (hv : ∀ i ∈ s, (f i).Valid)
     (hd : (s : Set ι).Pairwise fun i j => (f i).Apart (f j)) : (s.sup f).Valid := by

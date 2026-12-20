@@ -80,11 +80,6 @@ theorem map_q_bar [BackLocal] (x : D.Pinned B U) (h : D.Good)
       D.bar D.p d B u (U u) := by
   rw [h.map_q_bar hd l (x.regular _).toBHost, x.q l]
 
-theorem map_up (x : D.Pinned A U) (h : D.Good) (B) :
-    D.Pinned B (fun w => (D.up A B w).map (U w)) where
-  regular w := h.regular_map_up (x.regular _) _
-  q l := by rwₒ [← map_comp, h.del_up, map_comp, x.q l]
-
 end Pinned
 
 omit [W.Here] in

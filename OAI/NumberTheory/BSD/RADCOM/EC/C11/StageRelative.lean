@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Stage
@@ -24,7 +25,7 @@ open scoped Matrix
 variable {s : Stage I} (t : Label s)
 variable {u v : BVec} {P : Parallel u} {Q : Parallel v} {E : Finset Γ}
 
-lemma middle_bundle [Curve.ThetaPositive] [Cohigher] [CubeLaw] [Curve.RR] (h : t.B.det < 0) :
+lemma middle_bundle [Curve.ThetaPositive] [CubeLaw] [Curve.RR] (h : t.B.det < 0) :
     ∃ U : Bundle surf (middle t.B), Shear t.B U ∧
       (U.pull (aff 0 s.Aᵀ)).Realizes t.line 1 := by
   obtain ⟨U,hU⟩ := Line.Relative.realize (t.width.relative_indefinite h) proj_surf
@@ -42,7 +43,7 @@ lemma negative_vanish [Curve.RR] (h : Neg Q E t.B) (q : FiberPt (mp I) F) :
     Subsingleton ((q.fiber t.line - Q.Z.base q.φ).H 1) :=
   (((t.specialization q).add (Q.width.wide _).neg).negDef h.ample 1 (by decide) : _)
 
-lemma negative_bundle [Curve.ThetaPositive] [Cohigher] [CubeLaw] [UnaryRR]
+lemma negative_bundle [Curve.ThetaPositive] [CubeLaw] [UnaryRR]
     (h : Neg Q E t.B) (j : Fin Q.k) :
     ∃ N : Bundle (mp I) (Fin (-qval t.B v).toNat),
       N.Realizes (t.line.pull ((Q.g j).prod (𝟙 _))) 1 := by

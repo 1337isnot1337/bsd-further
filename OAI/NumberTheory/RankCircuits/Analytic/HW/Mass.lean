@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.RankCircuits.Analytic.HW.Scalar
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Zeta
-import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Formula
+public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Formula
 
 /-! The triangular window is the second difference of the scalar ramp. -/
 noncomputable section
@@ -11,85 +11,26 @@ namespace OAI.NumberTheory.RankCircuits.HW
 
 open Window Real Set
 open OAI.NumberTheory.BSD.RADCOM (logPrime)
-open OAI.NumberTheory.BSD.RADCOM.C09.Energy (Coarse ramps polar)
+open OAI.NumberTheory.BSD.RADCOM.C09.Energy (Coarse ramps polar pairTrace
+  cut transform transform_cut transform_summable)
 
 variable (S : Set Nat.Primes)
 
-private def primes (a : ℝ) := ((finite_logp_le a).subset
-    (show {p : Nat.Primes | p ∈ S ∧ logp p ≤ a} ⊆ _ from fun _ h => h.2)).toFinset
-
-private def box (a : ℝ) : Finset PPIdx := primes S a ×ˢ Finset.univ
-
-private lemma in_box {q : PPIdx} {a : ℝ} : q ∈ box S a ↔ q.1 ∈ S ∧ logp q.1 ≤ a := by
-  simp [box, primes]
-
-private lemma ramp_sum {a x : ℝ} (hx : |x| ≤ a) :
-    ramps S (fun _ _ => 1) x = ∑ q ∈ box S a, weight q * max (|x|-shift q) 0 := by
-  classical
-  let f (p : Nat.Primes) := ∑ b : Bool, weight (p,b) * max (|x|-shift (p,b)) 0
-  have e : ramps S (fun _ _ => 1) x = ∑' p : S, f p := by
-    refine tsum_congr fun p => ?_
-    rw [show Finset.Icc (1:ℕ) 2 = {1,2} by decide]
-    simp [f, weight, shift, ppow, logp, logPrime, add_comm]
-  rw [e,tsum_subtype S f,tsum_eq_sum (s := primes S a),box,Finset.sum_product]
-  · exact Finset.sum_congr rfl fun p hp =>
-      indicator_of_mem (show p ∈ S from ((Set.Finite.mem_toFinset _).mp hp).1) f
-  intro p hp
-  by_cases hs : p ∈ S
-  · rw [indicator_of_mem hs]
-    have hl : a < logp p := lt_of_not_ge fun h => hp ((Set.Finite.mem_toFinset _).mpr ⟨hs,h⟩)
-    exact Finset.sum_eq_zero fun b _ => mul_eq_zero_of_right _ (max_eq_right
-      (sub_nonpos.mpr ((hx.trans hl.le).trans (logp_le_shift (p,b)))))
-  exact indicator_of_notMem hs _
-
-private lemma triangle (x h a : ℝ) (hh : 0 ≤ h) (ha : 0 ≤ a) :
-    max (|x+h|-a) 0 + max (|x-h|-a) 0 - 2 * max (|x|-a) 0 =
-      max (h-|x-a|) 0 + max (h-|x+a|) 0 := by
-  have reflect (y : ℝ) : max (|y|-a) 0 = max (y-a) 0 + max (-y-a) 0 := by
-    simp only [abs_eq_max_neg, max_def]; grind
-  have step (y : ℝ) : max (y+h) 0 + max (y-h) 0 - 2 * max y 0 = max (h-|y|) 0 := by
-    simp only [abs_eq_max_neg, max_def]; grind
-  simp_rw [reflect]
-  rw [show |x+a| = |-x-a| by rw [← neg_add', abs_neg], ← step, ← step]
-  simp only [show x+h-a = x-a+h by ring,show x-h-a = x-a-h by ring,
-    show -(x+h)-a = -x-a-h by ring,show -(x-h)-a = -x-a+h by ring]
+public lemma match_powers {a : Nat.Primes → ℤ} {θ : Nat.Primes → ℝ} (i : PPIdx)
+    (h : 2 * Real.sqrt i.1.val * Real.cos (θ i.1) = (a i.1 : ℝ)) :
+    pairTrace a i.1 (ppow i) = 2 * Real.cos (ppAngle θ i) := by
+  have pos : 0 < (i.1.val:ℝ) := by exact_mod_cast i.1.prop.pos
+  have ht : (a i.1 : ℝ) / Real.sqrt i.1.val = 2 * Real.cos (θ i.1) := by
+    rw [div_eq_iff (by positivity), ← h]
+    ring
+  unfold pairTrace ppAngle
+  rw [ht]
+  by_cases hi : i.2 <;> simp [ppow,hi,Real.cos_two_mul]
   ring
-
-private def delta (x h : ℝ) := ∑ q ∈ box S (|x|+h), weight q *
-  (max (h-|x-shift q|) 0 + max (h-|x+shift q|) 0)
 
 private def gain (h : ℝ) := 4 * (exp (h/2) + exp (-h/2) - 2)
 
 private def err (x : ℝ) := ramps S (fun _ _ => 1) x - polar x
-
-private lemma delta_eq (x h : ℝ) (hh : 0 ≤ h) :
-    delta S x h - gain h * (exp (x/2) + exp (-x/2)) =
-      (err S (x+h) - err S x) + (err S (x-h) - err S x) := by
-  have e : delta S x h = ramps S (fun _ _ => 1) (x+h) + ramps S (fun _ _ => 1) (x-h)
-      - 2 * ramps S (fun _ _ => 1) x := by
-    rw [delta, ramp_sum S ((abs_add_le x h).trans (by rw [abs_of_nonneg hh])),
-      ramp_sum S ((abs_sub x h).trans (by rw [abs_of_nonneg hh])),
-      ramp_sum S (le_add_of_nonneg_right hh), Finset.mul_sum, ← Finset.sum_add_distrib,
-      ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun q _ => ?_
-    rw [← triangle _ _ _ hh (width_pos.le.trans (width_lt_shift _).le)]
-    ring
-  have p : gain h * (exp (x/2) + exp (-x/2)) = polar (x+h) + polar (x-h) - 2*polar x := by
-    simp only [gain,polar,sub_eq_add_neg,neg_add,neg_neg,add_div,exp_add]
-    ring
-  rw [e,p]; unfold err; ring
-
-private lemma difference {C : ℝ} (hC : ∀ x y : ℝ,
-    |(ramps S (fun _ _ => 1) x - polar x) - (ramps S (fun _ _ => 1) y - polar y)| ≤
-      C * (1 + |x-y|)) (x h : ℝ) (hh : 0 ≤ h) :
-    |delta S x h - gain h * (exp (x/2) + exp (-x/2))| ≤ 2*C*(1+h) := by
-  have u := hC (x+h) x
-  have v := hC (x-h) x
-  rw [add_sub_cancel_left,abs_of_nonneg hh] at u
-  rw [sub_sub_cancel_left,abs_neg,abs_of_nonneg hh] at v
-  rw [delta_eq S x h hh]; unfold err
-  exact abs_le.mpr (by constructor <;> linarith [(abs_le.mp u).1,(abs_le.mp u).2,
-    (abs_le.mp v).1,(abs_le.mp v).2])
 
 private lemma moment_gain : tentMoment = gain width := by
   have h (a : ℝ) : boxR a * a = exp (a*width) - 1 := by
@@ -107,26 +48,34 @@ private lemma moment_gain : tentMoment = gain width := by
       have e := h (-(1/2)); rw [show -(1/2)*width = -width/2 by ring] at e; linarith]
   linear_combination -4 * prod
 
-private lemma at_width (x : ℝ) (hx : 0 ≤ x) : delta S x width = kernel S (fun _ => 1) x := by
-  rw [kernel_eq_sum _ _ _ (box S (|x|+width)) (fun q h => ((in_box S).mp h).1)]
-  · refine Finset.sum_congr rfl fun q _ => ?_
-    rw [abs_of_pos (show 0 < x+shift q by linarith [width_pos,width_lt_shift q]),
-      max_eq_right (show width - (x+shift q) ≤ 0 by linarith [width_lt_shift q]),add_zero,mul_one]
-    rfl
-  intro q hq h
-  exact (in_box S).mpr ⟨hq,(logp_le_shift q).trans (by linarith [(abs_lt.mp h).1,le_abs_self x])⟩
-
-private lemma patch_le (x : ℝ) : ∑ q ∈ patch S x, weight q ≤ delta S x 2 := by
-  have sub : patch S x ⊆ box S (|x|+2) := by
-    intro q h
-    obtain ⟨hq,h⟩ := (mem_patch S).mp h
-    exact (in_box S).mpr ⟨hq,(logp_le_shift q).trans (by linarith [(abs_le.mp h).1,le_abs_self x])⟩
-  unfold delta
-  refine le_trans ?_ (Finset.sum_le_sum_of_subset_of_nonneg sub fun q _ _ =>
-    mul_nonneg (weight_pos q).le (add_nonneg (le_max_right ..) (le_max_right ..)))
-  refine Finset.sum_le_sum fun q h => le_mul_of_one_le_right (weight_pos q).le ?_
-  exact le_add_of_le_of_nonneg (le_max_of_le_left (by linarith [((mem_patch S).mp h).2]))
-    (le_max_right ..)
+private lemma second (x : ℝ) (hx : 0 ≤ x) :
+    Z S x = (err S (x+width) - err S x) - (err S x - err S (x-width)) := by
+  let A := cut S (fun _ _ => 1)
+  have r (y : ℝ) : HasSum (fun q => A q * max (|y| - q.y) 0) (ramps S (fun _ _ => 1) y) :=
+    (transform_cut S _ y) ▸ (transform_summable A |y|).hasSum
+  have e : kernel S (fun _ => 1) x = ramps S (fun _ _ => 1) (x+width) +
+      ramps S (fun _ _ => 1) (x-width) - 2 * ramps S (fun _ _ => 1) x := by
+    refine (Scalar.one.ker_sum S (fun _ => 1) (fun _ _ => rfl) x).unique
+      ((((r (x+width)).add (r (x-width))).sub ((r x).mul_left 2)).congr_fun (fun q => ?_))
+    have hy : width < q.y := width_lt_half.trans_le ((half_le_logp q.p).trans
+      (le_mul_of_one_le_left (logp_pos q.p).le (by exact_mod_cast q.k_pos)))
+    have he : (Scalar.one.lo S).ampl q = A q := by
+      simp only [Table.ampl, Table.lo, Scalar.one, A, cut, indicator, logp, logPrime]
+      split <;> ring
+    have ht : tent (x-q.y) =
+        max (|x+width| - q.y) 0 + max (|x-width| - q.y) 0 - 2*max (|x|-q.y) 0 := by
+      have hw := width_pos
+      simp only [tent, abs_eq_max_neg, max_def]
+      grind
+    simp only [he, ht]
+    ring
+  have p : gain width * (exp (x/2) + exp (-x/2)) =
+      polar (x+width) + polar (x-width) - 2*polar x := by
+    simp only [gain,polar,sub_eq_add_neg,neg_add,neg_neg,add_div,exp_add]
+    ring
+  rw [Z, e, moment_gain, p]
+  unfold err
+  ring
 
 open MeasureTheory Filter
 
@@ -181,43 +130,26 @@ private lemma lap_step {g : ℝ → ℝ} {B : ℝ} (mg : Measurable g)
       Real.volume_real_Ioc_of_le (by linarith [width_pos])]
     exact le_of_eq (by ring)
 
-private theorem scalar_bounds (h : Coarse (err S)) : KernelFacts S := by
-  obtain ⟨C,hC,h⟩ := h
+public theorem kernelFacts (rh : Zeta.RH ℚ) {S : Set Nat.Primes} (hS : Sᶜ.Finite) :
+    KernelFacts S := by
+  obtain ⟨C,hC,h⟩ : Coarse (err S) :=
+    OAI.NumberTheory.BSD.RADCOM.C09.Energy.Scalar.bound rh S hS
   have w := width_pos
-  refine ⟨?_,?_,?_⟩
-  · refine ⟨1 + (6*C + 2*|gain 2|) * exp 1, by positivity, fun d => ?_⟩
-    by_cases hd : -1 ≤ d
-    · have e : 1 ≤ exp 1 * exp (d/2) := by rw [← exp_add]; exact one_le_exp_iff.mpr (by linarith)
-      have b : exp (d/2) + exp (-d/2) ≤ 2 * (exp 1 * exp (d/2)) := by
-        rw [← exp_add,two_mul]
-        exact add_le_add (exp_le_exp.mpr (by linarith)) (exp_le_exp.mpr (by linarith))
-      refine (patch_le S d).trans ?_
-      have m := mul_le_mul (le_abs_self (gain 2)) b (by positivity) (abs_nonneg _)
-      nlinarith only [m, (abs_le.mp (difference S h d 2 (by norm_num))).2,
-        mul_le_mul_of_nonneg_left e hC, exp_pos (d/2)]
-    · refine le_trans (Finset.sum_nonpos fun q hq => ?_) (by positivity)
-      exact False.elim (by linarith [(abs_le.mp ((mem_patch S).mp hq).2).1,
-        width_pos, width_lt_shift q])
-  · refine ⟨2*C*(1+width)+1,0,by positivity,fun d hd => ?_⟩
-    rw [Z, ← at_width S d hd, moment_gain,pow_zero,mul_one]
-    exact (difference S h d width width_pos.le).trans (by linarith)
-  · let g (x : ℝ) := err S (x+width) - err S x
-    have mg : Measurable g := by
+  let g (x : ℝ) := err S (x+width) - err S x
+  have bg (x) : ‖g x‖ ≤ C*(1+width) := by
+    simpa only [g,Real.norm_eq_abs,add_sub_cancel_left,abs_of_pos w] using h (x+width) x
+  have hz (x : ℝ) (hx : 0 ≤ x) : Z S x = g x - g (x-width) := by
+    simpa only [g, sub_add_cancel] using second S x hx
+  refine ⟨⟨2*C*(1+width)+1,by positivity,fun d hd => ?_⟩, ?_⟩
+  · rw [hz d hd, ← Real.norm_eq_abs]
+    exact (norm_sub_le ..).trans (by linarith [bg d, bg (d-width)])
+  · have mg : Measurable g := by
       have m : Measurable (err S) := by
         unfold err ramps
         exact (Measurable.tsum fun _ => by fun_prop).sub (by unfold polar; fun_prop)
       exact (m.comp (by fun_prop : Measurable (fun x : ℝ => x+width))).sub m
-    have bg (x) : ‖g x‖ ≤ C*(1+width) := by
-      simpa only [g,Real.norm_eq_abs,add_sub_cancel_left,abs_of_pos w] using h (x+width) x
     refine ⟨2*width*(C*(1+width))+1,by positivity,?_⟩
     filter_upwards [self_mem_nhdsWithin] with s hs
-    refine le_trans (lap_step S mg bg ?_ hs) (by linarith)
-    intro x hx
-    rw [Z, ← at_width S x hx.le, moment_gain, delta_eq S _ _ w.le]
-    simp only [g,sub_add_cancel]
-    ring
-
-public theorem kernelFacts (rh : Zeta.RH ℚ) {S : Set Nat.Primes} (hS : Sᶜ.Finite) : KernelFacts S :=
-  scalar_bounds S (OAI.NumberTheory.BSD.RADCOM.C09.Energy.Scalar.bound rh S hS)
+    exact (lap_step S mg bg (fun x hx => hz x hx.le) hs).trans (by linarith)
 
 end OAI.NumberTheory.RankCircuits.HW

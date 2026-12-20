@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Prefix
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.CellLocal
+import OAI.NumberTheory.BSD.RADCOM.Pressure.PinLimit
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.PrefixTail
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTail
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -132,23 +134,12 @@ include hd
 lemma reg_of_point {x : C.Cut} (k : ℝ)
     (p : ∀ i : ℝ, 0 ≤ i → k + i * len x ≤ (d.penalizeSeg x x i).H 0) :
     d.Reg x := by
-  by_contra hn
-  obtain ⟨ε, e, l⟩ := Metric.eventually_nhds_iff.mp
-    (hd.usc.eventually (x := x) (t := k) (fun h ↦ (hn h).elim))
-  obtain ⟨i,hi,b⟩ : ∃ i : ℝ, 0 ≤ i ∧ d.H 0 - k < i * ε :=
-    ⟨max 0 ((d.H 0 - k) / ε + 1), le_max_left ..,
-      (div_lt_iff₀ e).mp ((lt_add_one _).trans_le (le_max_right ..))⟩
-  let y := (d.penalizeSeg x x i).hi 0
-  have opt : (d.penalizeSeg x x i).Opt 0 y := (Clamp.penalizeSeg hd x x hi).hi_opt 0
-  have hy : d.Reg y := opt.1
-  have lb : k + i * dist x y ≤ d.deg y := by
-    have := (p i hi).trans_eq opt.2.symm
-    rw [Deg.score_zero, Deg.penalizeSeg_deg, ← d1_eq, ← Cut.dist_eq] at this
-    linarith only [this]
-  have ub : d.deg y ≤ d.H 0 := by simpa only [Deg.score_zero] using hd.score_le_H 0 hy
-  have lt : dist x y < ε := lt_of_mul_lt_mul_left (by linarith only [lb,ub,b]) hi
-  exact (l (by rwa [dist_comm]) hy).not_ge ((le_add_of_nonneg_right
-    (mul_nonneg hi dist_nonneg)).trans lb)
+  refine ((hd.closedLaw.pinCost_diag_le_iff (x := x) (c := -k)).mp ?_).1
+  intro i hi
+  have opt := (Clamp.penalizeSeg hd x x hi).hi_opt 0
+  have lb := (p i hi).trans_eq opt.2.symm
+  rw [Deg.score_zero, Deg.penalizeSeg_deg] at lb
+  linarith only [lb, hd.feasible.pinCost_le x i i (y := (d.penalizeSeg x x i).hi 0) opt.1]
 
 lemma reg_of_factor {x y : C.Cut} {d₁ : Deg C.Cut ℝ} {V₁}
     (hd₁ : d₁.FullOn V₁) (hx : d₁.Reg x) (a : SLaw)

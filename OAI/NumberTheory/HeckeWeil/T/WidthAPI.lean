@@ -45,14 +45,11 @@ class WidthRules : Prop where
 export WidthRules (width_nonneg width_mono width_singleton width_pair
   width_smul width_isometry width_le_sum)
 
-/-- More width rules (including hub asymptotic). -/
+/-- More width rules. -/
 class WidthAPI : Prop where
   widthRules : WidthRules
   width_cloud [DecidableEq Site] (r : ℝ) (s : Finset Plane) :
     width (s.image (cloud r)) = |r| * width s
-  width_hub [DecidableEq Site] (r : ℝ) {s : Finset Plane} (hs : s.Nonempty) :
-    Tendsto (fun J => width (insert (hub J) (s.image (cloud r))) - J)
-      atTop (𝓝 (|r| * width s / 2))
   width_triangle {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       [FiniteDimensional ℝ E] [DecidableEq E] (x y z : E) :
     width {x, y, z} = (dist x y + dist y z + dist z x) / 2
@@ -61,6 +58,6 @@ class WidthAPI : Prop where
 
 attribute [instance] WidthAPI.widthRules
 
-export WidthAPI (width_cloud width_hub width_triangle width_ball)
+export WidthAPI (width_cloud width_triangle width_ball)
 
 end OAI.NumberTheory.HeckeWeil.T

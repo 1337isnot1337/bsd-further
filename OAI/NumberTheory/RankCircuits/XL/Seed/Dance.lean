@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.GroupTheory.Index
-import OAI.Logic.Equiv.ApplyEq
+import Mathlib.Logic.Equiv.Defs
 
 @[expose] public section
 noncomputable section
@@ -52,7 +53,7 @@ def perm (g : G) : Equiv.Perm X := ⟨s g,s g⁻¹,s.inv_act g,s.act_inv g⟩
 lemma injective (g : G) : Function.Injective (s g) := (s.perm g).injective
 
 lemma eq (g : G) (x y : X) : s g x = y ↔ x = s g⁻¹ y :=
-  (s.perm g).apply_eq_iff_eq_symm
+  (s.perm g).eq_symm_apply.symm
 
 /-- A free orbit-point (no stabilizer in Q). -/
 def Free (Q : Subgroup G) (x : X) : Prop := ∀ g ∈ Q, s g x = x → g = 1
@@ -137,9 +138,6 @@ def fixed (Q : Subgroup G) : AddSubgroup A where
   zero_mem' := fun _ _ ↦ map_zero _
   add_mem' ha hb g h := by rw [map_add,ha g h,hb g h]
   neg_mem' ha g h := by rw [map_neg,ha g h]
-
-lemma mem_fixed (Q : Subgroup G) (a : A) :
-    a ∈ r.fixed Q ↔ ∀ g ∈ Q, r g a = a := .rfl
 
 def delta (g : G) : A →+ A := r g - .id _
 lemma delta_apply (g : G) (a : A) : r.delta g a = r g a - a := rfl

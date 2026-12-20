@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -14,6 +15,7 @@ namespace OAI.NumberTheory.RankCircuits.Zeta.Moments
 
 
 open Set MeasureTheory Filter
+open scoped Topology
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
@@ -75,45 +77,58 @@ lemma tsum_both {ι : Type*} [Countable ι] {F : ι → ℝ → 𝕜} {v : ι �
 
 end Moment
 
+/-- Vanishing power moments kill continuous tests of the same coordinate.
+The integrable weight may have either sign. -/
+theorem integral_nonpos_of_moments {μ : Measure ℝ} {y F g : ℝ → ℝ}
+    (cy : Continuous y) (ym : ∀ᵐ x ∂μ, y x ∈ I) (iF : Integrable F μ)
+    (h : ∀ n : ℕ, ∫ x, y x^n * F x ∂μ = 0) (hg : ContinuousOn g I) :
+    (∫ x, g (y x) * F x ∂μ) ≤ 0 := by
+  have int (p : Polynomial ℝ) : Integrable (fun x => p.eval (y x) * F x) μ := by
+    obtain ⟨_, hb⟩ := (isCompact_Icc (a := (0:ℝ)) (b := 1)).exists_bound_of_continuousOn
+      p.continuous.continuousOn
+    exact iF.bdd_mul (p.continuous.comp cy).aestronglyMeasurable (ym.mono fun _ hx => hb _ hx)
+  have poly (p : Polynomial ℝ) : ∫ x, p.eval (y x) * F x ∂μ = 0 := by
+    induction p using Polynomial.induction_on' with
+    | add p q ih jh =>
+      simp only [Polynomial.eval_add, add_mul, integral_add (int p) (int q), ih, jh, add_zero]
+    | monomial n a =>
+      simp only [Polynomial.eval_monomial, mul_assoc, integral_const_mul, h, mul_zero]
+  by_cases hi : Integrable (fun x => g (y x) * F x) μ
+  · have lim : Tendsto (fun ε : ℝ => ε * ∫ x, ‖F x‖ ∂μ) (𝓝[>] 0) (𝓝 0) := by
+      simpa using (tendsto_nhdsWithin_of_tendsto_nhds
+        ((show Tendsto id (𝓝 (0:ℝ)) _ from tendsto_id).mul_const (∫ x, ‖F x‖ ∂μ)))
+    apply ge_of_tendsto lim
+    filter_upwards [self_mem_nhdsWithin] with ε he
+    obtain ⟨p,hp⟩ := exists_polynomial_near_of_continuousOn 0 1 g hg ε he
+    rw [← sub_zero (∫ x, g (y x) * F x ∂μ), ← poly p, ← integral_sub hi (int p),
+      ← integral_const_mul]
+    apply le_trans (le_abs_self _)
+    rw [← Real.norm_eq_abs]
+    refine norm_integral_le_of_norm_le (iF.norm.const_mul _) ?_
+    filter_upwards [ym] with x hx
+    rw [← sub_mul, norm_mul, Real.norm_eq_abs, abs_sub_comm]
+    exact mul_le_mul_of_nonneg_right (hp _ hx).le (norm_nonneg _)
+  · rw [integral_undef hi]
+
 private lemma real_unique {f : ℝ → ℝ} (hc : ContinuousOn f I)
     (h : ∀ n : ℕ, ∫ x in (0:ℝ)..1, (x^2)^n * f x = 0) {x : ℝ} (hx : x ∈ I) :
     f x = 0 := by
   by_contra hn
-  let L := ∫ x in (0:ℝ)..1, (f x)^2
-  have hp : 0 < L :=
+  have hp : 0 < ∫ x in (0:ℝ)..1, (f x)^2 :=
     intervalIntegral.integral_pos zero_lt_one (hc.pow _) (fun _ _ ↦ sq_nonneg _)
       ⟨_,hx,sq_pos_of_ne_zero hn⟩
-  have hi (p : Polynomial ℝ) :
-      IntervalIntegrable (fun x ↦ p.eval (x^2) * f x) volume 0 1 :=
-    ((p.continuous.comp (continuous_id'.pow _)).continuousOn.mul hc).intervalIntegrable_of_Icc
-      zero_le_one
-  have hz (p : Polynomial ℝ) : ∫ x in (0:ℝ)..1, p.eval (x^2) * f x = 0 := by
-    induction p using Polynomial.induction_on' with
-    | add p q ih jh =>
-      simp only [Polynomial.eval_add, add_mul, intervalIntegral.integral_add (hi p) (hi q),
-        ih, jh, add_zero]
-    | monomial n a =>
-      simp only [Polynomial.eval_monomial, mul_assoc, intervalIntegral.integral_const_mul,
-        h, mul_zero]
   have hsqrt : MapsTo Real.sqrt I I := by
     rintro y ⟨h0,h1⟩
     exact ⟨Real.sqrt_nonneg _, by cash⟩
-  obtain ⟨p,hq⟩ := exists_polynomial_near_of_continuousOn 0 1 _
-    (hc.comp Real.continuous_sqrt.continuousOn hsqrt) (√(L/2)) (by positivity)
-  have hh : L ≤ L/2 := calc
-    _ ≤ ∫ y in (0:ℝ)..1, 2 * (p.eval (y^2) * f y) + L/2 := by
-      refine intervalIntegral.integral_mono_on zero_le_one
-        ((hc.pow 2).intervalIntegrable_of_Icc zero_le_one)
-        (((hi p).const_mul _).add intervalIntegrable_const) ?_
-      rintro y ⟨hy,hy'⟩
-      have he := hq (y^2) ⟨by cash, by cash⟩
-      simp only [Function.comp_apply, Real.sqrt_sq hy] at he
-      cash [p.eval (y^2) - f y]
-    _ = _ := by
-      rw [intervalIntegral.integral_add ((hi p).const_mul _) intervalIntegrable_const,
-        intervalIntegral.integral_const_mul, hz]
-      simp
-  cash
+  simp only [intervalIntegral.integral_of_le zero_le_one] at h hp
+  have ae := ae_restrict_mem (μ := (volume : Measure ℝ)) (measurableSet_Ioc (a := (0:ℝ)) (b := 1))
+  have bound := integral_nonpos_of_moments (y := fun y : ℝ => y^2)
+    (by fun_prop) (ae.mono fun _ hy => ⟨sq_nonneg _, pow_le_one₀ hy.1.le hy.2⟩)
+    (hc.intervalIntegrable_of_Icc zero_le_one).1 h
+    (hc.comp Real.continuous_sqrt.continuousOn hsqrt)
+  refine hp.not_ge (le_trans (le_of_eq (integral_congr_ae ?_)) bound)
+  filter_upwards [ae] with y hy
+  rw [Function.comp_apply, Real.sqrt_sq hy.1.le, sq]
 
 lemma moment_unique {f g : ℝ → ℂ}
     (h : ∀ n : ℕ, ∃ v, Moment (2*n+2) f v ∧ Moment (2*n+2) g v)

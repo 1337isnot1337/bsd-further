@@ -57,9 +57,6 @@ theorem vanishes (h : V ≤ U) (hk : V ≤ ker f) : out f U ≤ mass U - mass V 
   le_sub_iff_add_le'.mpr <|
     (add_le_add (mass_mono (le_inf h hk)) le_rfl).trans (nullity _ _).le
 
-theorem ker_anti (U : Cut R) (h : ker f ≤ ker g) : out g U ≤ out f U := by
-  linarith only [nullity f U, nullity g U, mass_mono (inf_le_inf_left U h)]
-
 /-- Cancel left factor at cost of kernel loss. -/
 theorem cancel (f : R) (h : U.map g ≤ W) :
     out g U ≤ mass (W ⊓ ker f) + out (f * g) U := by
@@ -103,30 +100,17 @@ theorem sum_mem {g : I → R} (h : ∀ i ∈ w, g i ∈ U) : ∑ i ∈ w, g i �
   Finset.sum_induction _ (· ∈ U) (fun _ _ => add_mem) (zero_mem _) h
 
 theorem map_sup_finset (f : R) (w : Finset I) (F : I → Cut R) :
-    map f (w.sup F) = w.sup fun i => map f (F i) := by
-  classical
-  induction w using Finset.induction_on with
-  | empty => simp
-  | @insert i w hi ih => rw [Finset.sup_insert, Finset.sup_insert, map_sup, ih]
+    map f (w.sup F) = w.sup fun i => map f (F i) :=
+  map_finset_sup (⟨⟨map f, map_sup f⟩, map_bot f⟩ : SupBotHom (Cut R) (Cut R)) w F
 
 theorem local_inf_finset {s : Set ℕ} (hs : s.Nonempty) (h : ∀ i ∈ w, (F i).Local s) :
-    (w.inf F).Local s := by
-  classical
-  induction w using Finset.induction_on with
-  | empty => exact local_top
-  | @insert i w hi ih =>
-    rw [Finset.inf_insert]
-    exact (h i (Finset.mem_insert_self ..)).inf
-      (ih fun j hj => h j (Finset.mem_insert_of_mem hj)) hs
+    (w.inf F).Local s :=
+  Finset.inf_induction (p := fun U : Cut R => U.Local s) local_top
+    (fun _ hU _ hV => hU.inf hV hs) h
 
 theorem mass_sup_finset_le (w : Finset I) (F : I → Cut R) :
-    mass (w.sup F) ≤ ∑ i ∈ w, mass (F i) := by
-  classical
-  induction w using Finset.induction_on with
-  | empty => simp
-  | @insert i w hi ih =>
-    rw [Finset.sup_insert, Finset.sum_insert hi]
-    exact (mass_sup_le ..).trans (add_le_add le_rfl ih)
+    mass (w.sup F) ≤ ∑ i ∈ w, mass (F i) :=
+  w.apply_sup_le_sum mass_bot (mass_sup_le ..)
 
 /-- Simultaneous kernel constraints, rank union bound. -/
 theorem mass_inf_kers (U : Cut R) (w : Finset I) (a : I → R) :

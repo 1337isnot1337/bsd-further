@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
 
@@ -41,5 +42,4 @@ theorem Cab.airBudget (F : Cab z) (r : F.Lit) (c : F.Choreography)
   have u : Por.Span F ξ ε := ⟨by trop only [w], by trop only [v]⟩
 
   obtain ⟨K,l⟩ := Clutch.launch v.1 fr h (flight.tow v hv h) games
-  exact ⟨M.tracks,1024*K,by linarith only [l.big], l.budget M _ u (Or.inl rfl),
-    l.budget M _ u (Or.inr rfl)⟩
+  exact ⟨M.tracks,1024*K,by linarith only [l.big], l.budget M u⟩

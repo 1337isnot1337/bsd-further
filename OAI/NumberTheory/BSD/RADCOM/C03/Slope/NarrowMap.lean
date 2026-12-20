@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NarrowTensor
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.StrictBuilder
@@ -11,18 +12,11 @@ open Ob Arr Cut
 
 variable {C : Sheet} [C.Ab]
 
-def narrowIncl (C : Sheet) [C.Ab] (P : C.Ob → Prop) [Wide P] : (C.narrow P).Map C where
-  Dom _ := True
-  dom_zero := trivial
-  dom_plus _ _ := trivial
-  dom_iso _ _ := trivial
-  ob := Ob.widen
-  arr := Arr.widen
-  src_arr _ := rfl
-  tgt_arr _ := rfl
-  arr_id' _ _ := rfl
-  arr_add' _ _ _ _ _ := rfl
-  arr_comp' _ _ _ _ _ _ := rfl
+def narrowIncl (C : Sheet) [C.Ab] (P : C.Ob → Prop) [Wide P] : (C.narrow P).Map C :=
+  Sheet.Map.ofTotal Ob.widen Arr.widen (fun _ => rfl) (fun _ => rfl)
+    (fun _ => rfl)
+    (fun _ _ _ => rfl)
+    (fun _ _ _ => rfl)
 
 variable {P : C.Ob → Prop} [Wide P]
 
@@ -58,13 +52,6 @@ instance : (ι).Full where
   surj X Y _ _ g h :=
     ⟨g.narrow (by rw [h.src]; exact X.widen_property) (by rw [h.tgt]; exact Y.widen_property),
      widen_on.mp h, rfl⟩
-
-theorem narrowIncl_embeds_of_sub
-    (sub : ∀ X U, P X → P (X.sub U)) : (ι).Embeds := by
-  refine { cut_surj := ?_ }
-  intro X _ U u
-  have h := (narrow_iff X.widen_property u).mpr (sub _ _ X.widen_property)
-  exact ⟨U.narrow h, u, rfl⟩
 
 variable [C.Tensor] [WideTensor P]
 

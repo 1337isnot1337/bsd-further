@@ -82,11 +82,6 @@ def liftAlg (f : R →ₐ[A] S) (y : S) (h : y^2 = f m) : Double m →ₐ[A] S :
     liftAlg f y h (incl m x) = f x :=
   lift_incl f.toRingHom y h x
 
-theorem algHom_ext {f g : Double m →ₐ[A] S}
-    (hincl : ∀ x, f (incl m x) = g (incl m x))
-    (hgen : f (gen m) = g (gen m)) : f = g :=
-  AlgHom.coe_ringHom_injective (ringHom_ext hincl hgen)
-
 end Algebra
 
 theorem domain [IsDomain R]
@@ -98,13 +93,10 @@ theorem domain [IsDomain R]
     have hi := hm _ _ hz
     rw [hi, zero_pow (by decide), mul_zero, sq_eq_zero_iff] at hz
     exact QuadraticAlgebra.ext hz hi
-  have : NoZeroDivisors (Double m) := by
-    constructor
-    intro x y h
-    have e := congrArg QuadraticAlgebra.norm h
-    rw [map_mul, QuadraticAlgebra.norm_zero, mul_eq_zero] at e
-    exact e.imp (hn _) (hn _)
-  exact NoZeroDivisors.to_isDomain _
+  refine @NoZeroDivisors.to_isDomain _ _ _ ⟨fun {x y} h ↦ ?_⟩
+  have e := congrArg QuadraticAlgebra.norm h
+  rw [map_mul, QuadraticAlgebra.norm_zero, mul_eq_zero] at e
+  exact e.imp (hn _) (hn _)
 
 section Poly
 
@@ -116,10 +108,7 @@ theorem domain_poly [IsDomain R] {p : R[X]} (hp : Odd p.natDegree) :
   intro x y h
   by_contra hy
   obtain ⟨k,hk⟩ := hp
-  have hp' : p ≠ 0 := by
-    intro hz
-    rw [hz, natDegree_zero] at hk
-    omega
+  have hp' : p ≠ 0 := by rintro rfl; simp at hk
   have e := congrArg natDegree h
   rw [natDegree_pow, natDegree_mul hp' (pow_ne_zero _ hy), natDegree_pow, hk] at e
   omega
@@ -128,19 +117,14 @@ variable {p : R[X]}
 
 theorem incl_C (p : R[X]) (r : R) :
     incl p (C r) = algebraMap R (Double p) r := by
-  rw [← Polynomial.algebraMap_eq]
   rfl
 
 theorem ringHom_ext_poly {f g : Double p →+* S}
     (hc : ∀ r, f (algebraMap R _ r) = g (algebraMap R _ r))
     (hx : f (incl p X) = g (incl p X))
     (hy : f (gen p) = g (gen p)) : f = g := by
-  refine Double.ringHom_ext ?_ hy
-  have h : f.comp (incl p) = g.comp (incl p) :=
-    Polynomial.ringHom_ext (fun r => by
-      rw [RingHom.comp_apply, RingHom.comp_apply, incl_C]
-      exact hc r) hx
-  exact DFunLike.congr_fun h
+  refine Double.ringHom_ext (DFunLike.congr_fun (Polynomial.ringHom_ext (f := f.comp (incl p))
+    (g := g.comp (incl p)) (fun r => by simpa [incl_C] using hc r) hx)) hy
 
 theorem algHom_ext_poly [Algebra R S] {f g : Double p →ₐ[R] S}
     (hx : f (incl p X) = g (incl p X))

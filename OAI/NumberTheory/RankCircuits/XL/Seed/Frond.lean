@@ -2,7 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Salve
-public import OAI.NumberTheory.RankCircuits.XL.Seed.Cottage
+public import OAI.NumberTheory.RankCircuits.XL.Seed.Trio
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Bud
 
 import OAI.NumberTheory.RankCircuits.XL.Seed.Couple
 import OAI.NumberTheory.RankCircuits.XL.North.Current
@@ -14,6 +15,22 @@ open scoped Classical
 
 open North Gal Filter
 open scoped ComplexConjugate
+
+section
+open UpperHalfPlane CongruenceSubgroup North Filter
+open scoped ModularForm
+
+def Doffs (f : ℍ → ℂ) (m : ℕ) : Prop :=
+  ∀ γ ∈ Gamma0 m, f ∣[(1:ℤ)] γ = ω (γ 1 1) • f
+
+def GoodDoff (a : ℕ → ℂ) (t : Nat.Primes → ℤ_[trio]) : Prop :=
+  a 1 = 1 ∧
+  (∀ n, ‖beam trio (a n)‖ ≤ 1) ∧
+  ∀ᶠ q : Nat.Primes in cofinite, ∀ n : ℕ, 0 < n →
+    a (q.val * n) + (if q.val ∣ n then ω q * a (n / q.val) else 0) =
+      (beam trio).symm (algebraMap _ _ (t q)) * a n
+
+end
 
 /-! The meromorphic setup of the seed. -/
 

@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Grid
-public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Binary
+public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Cofinal
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Basic
 import OAI.NumberTheory.BSD.RADCOM.Selector.Sheet
@@ -133,10 +134,10 @@ lemma predict_path (t a) {w : BVec} (hw : IsCoprime (w 0) (w 1))
 
 end
 
-lemma matched [GrAssign.BinaryService] [D.Ab] [∀ ω, (C ω).Ab] [∀ ω, (C ω).Ranked]
+lemma matched [CodeFacts] [D.Ab] [∀ ω, (C ω).Ab] [∀ ω, (C ω).Ranked]
     (comm : ∀ s, P.Comm (sel s)) {w : BVec} (hw : IsCoprime (w 0) (w 1)) :
     gr.MatchAt ops sel T P w := by
-  refine GrAssign.BinaryService.cofinal h.toSetup comm ?_
+  refine GrAssign.cofinal_match h.toSetup comm ?_
   intro a t N
   obtain ⟨d,hd,hn,hp⟩ := high_test (T t) b hw N
   have twist := isTwist_adj ((rect_symm d).sub (h.symm t)) a w

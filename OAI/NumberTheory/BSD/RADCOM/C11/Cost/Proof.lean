@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Statement
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.API
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.EnergyAPI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.EnergyProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Hilbert
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Host
@@ -86,7 +87,7 @@ private theorem charged_on (L : Label X.End α) (D : Deg C.Cut ℝ)
   change _ = (len (U.val ⊓ L.cut (u i).s) + (u i).c * len U.val) * _
   ring
 
-private theorem charged_energy [C.Ab] [Label.Scored.API] [Label.Scored.EnergyAPI]
+private theorem charged_energy [C.Ab]
     {D : Deg C.Cut ℝ} (hd : (onX X D).EBase) (host : ∀ {U}, D.Reg U → U ≤ X.full)
     {f : α → ℝ} (hs : L.Scored D f) {g : Room L.law} (hg : g =ᵐ[L.law] f)
     (u : ι → Cell α) (a : ι → ℝ) (ha : 0 ≤ a) :
@@ -147,8 +148,6 @@ private theorem cost_eq {l r b : α → ℝ} (sl : MemLp l 2 L.law)
   rw [integral_sub,integral_const_mul]
   · exact sl.integrable_mul sr
   · exact (sb.integrable_mul sb).const_mul _
-
-variable [Label.Scored.API] [Label.Scored.EnergyAPI]
 
 private theorem result [C.Ab] {p q : Probe v} {l r b : α → ℝ}
     (s : CostCert L d p q l r b) {e : ℝ}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
@@ -8,7 +9,7 @@ import Mathlib.RingTheory.Valuation.Integral
 * Relate normalized absolute values to Mathlib valuations; formula for the
   value on the residue characteristic.
 * Characterize finite-place absolute values by ultrametricity and normalization.
-* Pullback, uniqueness, integral elements, finite support.
+* Uniqueness, integral elements and finite support.
 -/
 
 @[expose] public section
@@ -20,7 +21,7 @@ open scoped Classical
 
 namespace OAI.NumberTheory.Transcendence.Arith
 
-variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
+variable {K : Type*} [Field K] [NumberField K]
 
 open IsDedekindDomain WithZero
 open scoped NNReal
@@ -63,8 +64,6 @@ private lemma toNNReal_exp {b : ℝ≥0} (hb : b ≠ 0) (n : ℤ) :
 
 @[simp] lemma valToReal_zero : v.valToReal 0 = 0 := rfl
 
-@[simp] lemma valToReal_one : v.valToReal 1 = 1 := by simp [valToReal]
-
 @[simp] lemma valToReal_exp (n : ℤ) : v.valToReal (exp n) = v.step ^ n :=
   toNNReal_exp v.one_lt_step_nn.ne_zero n
 
@@ -78,21 +77,9 @@ lemma abv_eq_val (x : K) : v.abv x = v.valToReal (v.valuation K x) := by
   rw [← exp_log hz, toNNReal_exp, valToReal_exp, ← zpow_natCast, ← zpow_mul, mul_comm,
     zpow_mul, zpow_natCast, step_pow_deg, NNReal.coe_natCast]
 
-lemma abv_eq_step {x : K} (hx : x ≠ 0) :
-    v.abv x = v.step ^ log (v.valuation K x) := by
-  rw [abv_eq_val, ← valToReal_exp, exp_log (by simpa)]
-
 lemma abv_eq_step_zpow_iff (x : K) (n : ℤ) :
     v.abv x = v.step ^ n ↔ v.valuation K x = exp n := by
   rw [abv_eq_val, ← valToReal_exp, v.valToReal_strictMono.injective.eq_iff]
-
-lemma abv_le_step_zpow_iff (x : K) (n : ℤ) :
-    v.abv x ≤ v.step ^ n ↔ v.valuation K x ≤ exp n := by
-  rw [abv_eq_val, ← valToReal_exp, v.valToReal_strictMono.le_iff_le]
-
-lemma exists_abv_eq_step_zpow (n : ℤ) : ∃ x, v.abv x = v.step ^ n := by
-  simp_rw [abv_eq_step_zpow_iff]
-  exact v.valuation_surjective K _
 
 lemma abv_le_iff (x y : K) : v.abv x ≤ v.abv y ↔ v.valuation K x ≤ v.valuation K y := by
   rw [abv_eq_val, abv_eq_val, v.valToReal_strictMono.le_iff_le]
@@ -105,19 +92,6 @@ lemma abv_le_one (x : 𝓞 K) : v.abv (x:K) ≤ 1 :=
 
 lemma abv_eq_one_iff (x : 𝓞 K) : v.abv (x:K) = 1 ↔ x ∉ v.asIdeal := by
   rw [← abv_lt_one_iff, not_lt, (v.abv_le_one x).ge_iff_eq]
-
-lemma mem_pow_iff (x : 𝓞 K) (n : ℕ) :
-    x ∈ v.asIdeal ^ n ↔ v.abv (x:K) ≤ v.step ^ (-(n:ℤ)) := by
-  rw [abv_le_step_zpow_iff, RingOfIntegers.coe_eq_algebraMap,
-    HeightOneSpectrum.valuation_of_algebraMap, v.intValuation_le_pow_iff_mem]
-
-lemma isIntegral_iff (x : K) :
-    IsIntegral ℤ x ↔ ∀ v : FinPlace K, v.abv x ≤ 1 := by
-  refine ⟨fun h v => v.abv_le_one ⟨x,h⟩, ?_⟩
-  intro h
-  have hval : ∀ v : FinPlace K, v.valuation K x ≤ 1 := fun v => (v.abv_le_one_iff x).mp (h v)
-  obtain ⟨y, rfl⟩ := HeightOneSpectrum.mem_integers_of_valuation_le_one K x hval
-  exact y.property
 
 lemma valuation_resPrime :
     v.valuation K v.resPrime.val = exp (-(v.e : ℤ)) := by
@@ -240,36 +214,12 @@ lemma abv_eq_of_equiv {w : AbsoluteValue K ℝ} (h : v.abv.IsEquiv w)
   ext x
   simpa using congrFun e x
 
-@[simp] lemma abv_comap (f : K →+* L) (w : FinPlace L) (x : K) :
-    (w.comap f).abv x = w.abv (f x) := by
-  let u := w.abv.comp f.injective
-  have hu : IsNonarchimedean u := by
-    intro x y
-    change w.abv (f (x+y)) ≤ _
-    rw [map_add]
-    exact w.isNonarchimedean ..
-  have e : (w.comap f).abv = u := by
-    apply abv_eq_of_equiv
-    · rw [isEquiv_iff _ hu]
-      intro y
-      rw [mem_comap_asIdeal, ← abv_lt_one_iff]
-      rfl
-    · rw [resPrime_comap]
-      change w.abv (f _) = _
-      rw [map_natCast, abv_resPrime]
-  rw [e]
-  rfl
-
 end FinPlace
 
 namespace PPlace
 
 lemma abv_p (v : PPlace K p) : v.val.abv p = (p : ℝ)⁻¹ := by
   simpa only [v.property] using v.val.abv_resPrime
-
-@[simp] lemma abv_comap (f : K →+* L) (w : PPlace L p) (x : K) :
-    (w.comap f).val.abv x = w.val.abv (f x) :=
-  FinPlace.abv_comap ..
 
 lemma exists_abv_eq {w : AbsoluteValue K ℝ} (hw : IsNonarchimedean w)
     (h : p.Prime) (hp : w p = (p : ℝ)⁻¹) :
@@ -301,52 +251,6 @@ instance : Subsingleton (PPlace ℚ p) :=
 
 namespace Place
 
-variable (v : Place K)
-
-@[simp] lemma abv_comap (f : K →+* L) (w : Place L) (x : K) :
-    (w.comap f).abv x = w.abv (f x) := by
-  cases w with
-  | inf _ => rfl
-  | fin _ => exact FinPlace.abv_comap ..
-
-lemma isNontrivial : v.abv.IsNontrivial := by
-  obtain ⟨x, hx⟩ := v.exists_one_lt_abv
-  exact ⟨x, v.abv.pos_iff.mp (zero_lt_one.trans hx), hx.ne'⟩
-
-lemma not_isEquiv_fin_inf (w : FinPlace K) (z : InfinitePlace K) :
-    ¬w.abv.IsEquiv z.val := by
-  intro h
-  have hp : z w.resPrime.val < 1 := h.lt_one_iff.mp w.abv_resPrime_lt_one
-  rw [InfinitePlace.map_natCast] at hp
-  exact hp.not_ge (by exact_mod_cast w.resPrime.property.one_lt.le)
-
-lemma isEquiv_iff_eq (w : Place K) : v.abv.IsEquiv w.abv ↔ v = w := by
-  refine ⟨fun h => ?_, by rintro rfl; exact AbsoluteValue.IsEquiv.rfl⟩
-  cases v <;> cases w
-  · exact congrArg inf (InfinitePlace.eq_iff_isEquiv.mpr h)
-  · exact False.elim (not_isEquiv_fin_inf _ _ h.symm)
-  · exact False.elim (not_isEquiv_fin_inf _ _ h)
-  · exact congrArg fin (FinPlace.eq_of_equiv h)
-
-lemma abv_injective : Function.Injective (abv (K := K)) :=
-  fun v w h => (v.isEquiv_iff_eq w).mp (h ▸ AbsoluteValue.IsEquiv.rfl)
-
-lemma ext {v w : Place K} (h : ∀ x, v.abv x = w.abv x) : v = w :=
-  abv_injective (AbsoluteValue.ext h)
-
-@[simp] lemma comap_id : v.comap (RingHom.id K) = v :=
-  ext (by simp)
-
-lemma comap_comp {M : Type*} [Field M] [NumberField M]
-    (f : L →+* K) (g : M →+* L) : v.comap (f.comp g) = (v.comap f).comap g :=
-  ext (by simp)
-
-lemma rat_base_injective : Function.Injective (base (K := ℚ)) := by
-  intro v w h
-  cases v <;> cases w <;> simp at h
-  · exact congrArg inf (Subsingleton.elim ..)
-  · exact congrArg fin (FinPlace.rat_resPrime_injective h)
-
 lemma finite_isInf : {v : Place K | v.IsInf}.Finite := by
   apply (Set.finite_range (inf (K := K))).subset
   intro v h
@@ -355,9 +259,6 @@ lemma finite_isInf : {v : Place K | v.IsInf}.Finite := by
   · exact False.elim (not_isInf_fin _ h)
 
 open Filter
-
-lemma eventually_not_isInf : ∀ᶠ v : Place K in cofinite, ¬v.IsInf := by
-  simpa [eventually_cofinite] using finite_isInf (K := K)
 
 lemma eventually_iff_fin {P : Place K → Prop} :
     (∀ᶠ v in cofinite, P v) ↔ ∀ᶠ w in cofinite, P (fin w) := by
@@ -384,35 +285,7 @@ lemma hasFiniteMulSupport {x : K} (hx : x ≠ 0) :
     Function.HasFiniteMulSupport (fun v : Place K => v.abv x) :=
   eventually_cofinite.mp (eventually_one hx)
 
-lemma eventually_le_one (x : K) :
-    ∀ᶠ v : Place K in cofinite, v.abv x ≤ 1 := by
-  by_cases hx : x = 0
-  · simp [hx]
-  exact (eventually_one hx).mono fun _ h => h.le
-
-lemma eventually_log (x : K) :
-    ∀ᶠ v : Place K in cofinite, Real.log (v.abv x) = 0 := by
-  by_cases hx : x = 0
-  · simp [hx]
-  filter_upwards [eventually_one hx] with v hv
-  rw [hv, Real.log_one]
-
-lemma hasFiniteSupport_log (x : K) :
-    Function.HasFiniteSupport (fun v : Place K => Real.log (v.abv x)) :=
-  eventually_cofinite.mp (eventually_log x)
-
 end Place
-
-lemma FinPlace.abv_lt_step_iff (v : FinPlace K) (x : K) :
-    v.abv x < v.step ↔ v.abv x ≤ 1 := by
-  refine ⟨?_, fun h => h.trans_lt v.one_lt_step⟩
-  by_cases hx : x = 0
-  · simp [hx]
-  rw [v.abv_eq_step hx]
-  generalize log (v.valuation K x) = n
-  intro h
-  rw [← zpow_zero v.step, zpow_le_zpow_iff_right₀ v.one_lt_step]
-  exact Int.le_of_lt_add_one ((zpow_lt_zpow_iff_right₀ v.one_lt_step).mp (by simpa using h))
 
 lemma FinPlace.finite_resPrime (K : Type*) [Field K] [NumberField K] (p : ℕ) :
     {v : FinPlace K | v.resPrime.val = p}.Finite := by
@@ -441,12 +314,6 @@ lemma Place.finite_base (K : Type*) [Field K] [NumberField K] (b : Option Nat.Pr
 
 instance (b : Option Nat.Primes) : Finite {v : Place K // v.base = b} :=
   (Place.finite_base K b).to_subtype
-
-lemma Place.finite_comap (f : K →+* L) (v : Place K) :
-    {w : Place L | w.comap f = v}.Finite := by
-  apply (finite_base L v.base).subset
-  rintro w rfl
-  exact (w.base_comap f).symm
 
 instance : Countable (Place K) :=
   Countable.of_equiv _ (Equiv.sigmaFiberEquiv Place.base)

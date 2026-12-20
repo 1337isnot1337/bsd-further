@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Box
@@ -67,14 +68,18 @@ def Separates (r : Request) (i : Slots) (z : ℝ → H.Pt ((fins r.D).prod i)) :
   ∀ t : ℝ, 0 < t → t ≤ 1 →
     Meets r (fun k _ g => H.dp (fins k) (fins r.D) i g (z t) / t)
 
-abbrev diag (i : Slots) (u : i → ℝ) : H.Pt i :=
-  H.rows.perm (i.prod (.of Unit)) i (Equiv.prodPUnit i)
-    (H.rows.stack i (.of Unit) (fun j => anchor (u j)))
+/-- Tests built from scalar rays by the row operations. -/
+inductive Pattern : (i : Slots) → (ℝ → H.Pt i) → Prop
+  | scalar (i : Slots) (u : ℝ) : Pattern i (fun t => anchor (t*u))
+  | stack (k i : Slots) {x : k → ℝ → H.Pt i} (hx : ∀ j, Pattern i (x j)) :
+      Pattern (k.prod i) (fun t => H.rows.stack k i (fun j => x j t))
+  | perm {i j : Slots} {x : ℝ → H.Pt i} (e : i ≃ j) (hx : Pattern i x) :
+      Pattern j (fun t => H.rows.perm i j e (x t))
+  | mix {i : Slots} {x : ℝ → H.Pt i} (g : i.GLQ) (hx : Pattern i x) :
+      Pattern i (fun t => H.rows.mix i g (x t))
 
 def Literal (i : Slots) (z : ℝ → H.Pt i) : Prop :=
-  IsRay z ∧ ∃ (u : i → ℝ) (g : i.GLQ) (C : ℝ),
-    ∀ t : ℝ, 0 ≤ t →
-      dist (z t) (H.rows.mix i g (H.diag i fun j => t * u j)) ≤ C
+  IsRay z ∧ ∃ y, H.Pattern i y ∧ ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → dist (z t) (y t) ≤ C
 
 structure Witness (r : Request) where
   i : Slots

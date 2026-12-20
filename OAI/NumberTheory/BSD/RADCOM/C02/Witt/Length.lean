@@ -179,11 +179,6 @@ lemma comap (h : Sized L' ⊤) (f : M →ₗ[Ainf p] N) :
     Sized (L'.comap f) ⊤ := by
   simpa only [top_inf_eq] using (h.pullback f (U := ⊤) le_top).1
 
-lemma comap_le (h : Sized L' ⊤) (f : M →ₗ[Ainf p] N) :
-    colength (L'.comap f) ≤ colength L' := by
-  unfold colength
-  simpa only [top_inf_eq] using (h.pullback f (U := ⊤) le_top).2
-
 lemma inf (h : Sized L ⊤) (g : Sized U ⊤) : Sized (L ⊓ U) ⊤ :=
   ((Link.swap L U).symm.sized (g.below le_sup_left)).trans h
 
@@ -201,8 +196,6 @@ lemma comap_eq (h : Sized L' ⊤) (f : M →ₗ[Ainf p] N) (hf : Function.Surjec
 end Sized
 
 namespace Tight
-
-lemma le (h : Tight L U) : L ≤ U := h.sized.le
 
 lemma refl (L : Submodule (Ainf p) M) : Tight L L := ⟨_,.refl⟩
 

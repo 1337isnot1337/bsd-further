@@ -38,7 +38,7 @@ theorem ResTest.Valid.kernelLaw [C.Length] [C.Tensor] [C.Rectangle] [C.ProductLe
     (fun _ hf => (h hf a).1) (fun _ hf => (h hf a).2)
   tensorLeft w := v.len_tensorLeft w a
 
-theorem Shape.IsFace.pleasant_cap [HMat.RegionTheory] (hf : s.IsFace F) :
+theorem Shape.IsFace.pleasant_cap (hf : s.IsFace F) :
     Pleasant (s.cap F) := by
   obtain ⟨K, pos, le⟩ := hf.cap_growth
   apply Pleasant.of_continuous hf.continuous_cap K (s.dim-F.card) pos.le; intro B
@@ -46,7 +46,7 @@ theorem Shape.IsFace.pleasant_cap [HMat.RegionTheory] (hf : s.IsFace F) :
   exact (le B).trans (mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (norm_nonneg _) (le_add_of_nonneg_left zero_le_one) _) pos.le)
 
-theorem Shape.IsFace.pleasant_shift [HMat.RegionTheory] (hf : s.IsFace F) (A) :
+theorem Shape.IsFace.pleasant_shift (hf : s.IsFace F) (A) :
     Pleasant (fun B => s.cap F (A+B)) :=
   hf.pleasant_cap.comp (by fun_prop)
 
@@ -69,8 +69,6 @@ theorem Lane.step (h : R.Lane s a) (u : Filter ℕ) : R.Step s a u where
   cuts i x := (h.cuts i x).restrict (s.dom_le_all true)
   tendsto hf ha := by simpa only [h.rk _ _ hf.face ha, sub_self, abs_zero, Deck.avg_const]
     using (tendsto_const_nhds (x := (0 : ℝ)))
-
-variable [HMat.RegionTheory]
 
 theorem Lane.passes (h : R.Lane s a) (lift : GridLaw.Lift K R.g g)
     (x : K.Ω) (v : s.Valid true (g x)) :
@@ -167,7 +165,6 @@ omit [C.Length] [C.Tensor] [C.Linear KB] in
 theorem valid_right (x) : (k.coord (p.axes n ∪ a)).Valid true (cl.h x) :=
   (cl.law.step.valid x).coord.mono (k.fits_coord Finset.subset_union_left)
 
-variable [HMat.RegionTheory]
 include runs
 
 theorem passes_left (ha : a ⊆ p.pad) (x) :
@@ -241,7 +238,7 @@ theorem dct_vol (q : Grid.VolumeTests s F) (mom : HasMom ν h)
     rw [Real.norm_of_nonneg (ResTest.len_nonneg ..)]
     exact q.bound (w y) (v y) n
 
-variable [Grid.VolumeTheory] [HMat.RegionTheory]
+variable [Grid.VolumeTheory]
 
 theorem deficit_bound (z : GridCompare s μ ν g h L R)
     (mg : HasMom μ g) (mh : HasMom ν h)

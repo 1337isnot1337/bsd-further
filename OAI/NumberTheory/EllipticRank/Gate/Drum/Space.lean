@@ -133,10 +133,6 @@ lemma XTyped.cheap (h : XTyped f) : Cheap f (xCap E A R I k) := by
   rw [xCap_sum]
   exact .pi fun r => .pi fun i => .pi fun x => .typed (h r i x)
 
-lemma YTyped.cheap (h : YTyped g) : Cheap g (yCap E A R) := by
-  rw [yCap_sum]
-  exact .pi fun r => .pi fun y => .typed (h r y)
-
 lemma xPad_typed (s : E.lex.Seat (xPad E A R I k)) : XTyped s.sym :=
   fun r i x => (xPad_hue E A R I k r i x).seat s
 

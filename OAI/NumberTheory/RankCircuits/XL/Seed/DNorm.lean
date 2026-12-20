@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Approx
@@ -11,7 +12,7 @@ open scoped Classical
 
 /-! Norms of divisors and indices of lattices. -/
 
-variable {K : Type} [Field K] [NumberField K]
+variable {K : Type*} [Field K] [NumberField K]
 
 namespace D
 

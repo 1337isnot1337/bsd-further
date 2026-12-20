@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -66,7 +67,7 @@ def center (r : d.Reg) : V.Flag := (p.M (no r)).move p.y.base
 def ante (r : d.Reg) : V.Flag := (p.M (no r)).move p.x.base
 
 def post : d.Reg → V.Flag
-| .none => if d.rank then (p.M 0).move (p.x.run (iconst lane ε)) else p.ante none
+| .none => (p.M 0).move (p.x.run (iconst lane ε))
 | .some j => p.ante (some j)
 
 def goal (j : d.Run) : V.Flag :=

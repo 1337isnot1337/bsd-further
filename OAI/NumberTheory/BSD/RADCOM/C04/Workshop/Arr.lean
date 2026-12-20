@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Matrix
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Place
@@ -19,7 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.First.Workshop
 open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent OAI.NumberTheory.RankCircuits NumberField Filter
 open scoped Classical
 
-variable [IntegralAPI] [RecognitionAPI.{1}] [Enhanced]
+variable [RecognitionAPI.{1}] [Enhanced]
 variable {F K L : NF} {M : WeightPlan} {d e f : Dim M}
 variable (S : Sys M.scale (weight F)) [S.FullEA]
 variable {N N' N'' : Modulus}
@@ -57,7 +58,7 @@ lemma arr_congr {A B : Op L e K d} (h : ∀ᶠ i in limFilter, A i = B i) (N N')
 lemma arr_id (N : Modulus) (x) : (arr S (Op.id K d) N N).map x = x := by
   rw [arr_map, Op.eval_id, pullObj_id]
 
-omit [IntegralAPI] [RecognitionAPI.{1}] [Enhanced] in
+omit [RecognitionAPI.{1}] [Enhanced] in
 private lemma eval_zero : (0 : Op L e K d).eval N N' = 0 :=
   add_eq_left.mp ((Op.eval_add 0 0 _ _).symm.trans (by rw [add_zero]))
 
@@ -79,7 +80,7 @@ lemma arr_add (A B : Op L e K d) (N N' : Modulus) (x) :
 lemma arr_add_loc (A B : Op L e K d) (N N' : Modulus) (v t x) :
     ((arr S (A+B) N N').loc v t).map x ≤
       ((arr S A N N').loc v t).map x ⊔ ((arr S B N N').loc v t).map x := by
-  change pull 0 _ _ ≤ pull 0 _ _ ⊔ pull 0 _ _
+  change pull 0 ((A+B).eval N' N) x.val ≤ pull 0 (A.eval N' N) x.val ⊔ pull 0 (B.eval N' N) x.val
   rw [Op.eval_add]
   exact (A.quasi ..).pull_add (B.quasi ..) _ _
 

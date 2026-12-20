@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.HasOrder
+public import OAI.NumberTheory.BSD.RADCOM.LowerShort
 public import OAI.NumberTheory.BSD.RADCOM.ST.Full
 public import OAI.NumberTheory.BSD.RADCOM.ST.Trace
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
@@ -12,7 +13,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomGood
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
 public class Spine [EvalTheory] [Sheet.UPTheory] : Prop where
-  room {E : Curve} {a : ℕ} (ha : 0 < a) (hord : HasOrder E a)
+  room {E : Curve} {a : ℕ} (ha : 0 < a) (hord : PrimeEstimates E.tr a)
       {W : Coh} [W.Here] [W.Dense] [W.Trimmed] [W.Monster]
       [W.Scaled] [W.TorComplete]
       {P : GoodSet} {G : QGroup} (hG : G.Full)

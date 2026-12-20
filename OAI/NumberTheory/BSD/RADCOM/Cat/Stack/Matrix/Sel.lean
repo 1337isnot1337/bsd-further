@@ -27,33 +27,9 @@ variable (f : ι → κ) (g : κ → η)
     (W.colsStack ι).pr i (W.sel f x) = (W.colsStack κ).pr (f i) x :=
   congr_apply (W.pr_sel f i) x
 
-@[simp] theorem scatter_inc_apply (i : ι) (x : C.El) :
-    W.scatter f ((W.colsStack ι).inc i x) = (W.colsStack κ).inc (f i) x :=
-  congr_apply (W.scatter_inc f i) x
-
 theorem pr_sel_assoc (i : ι) (a : C.Arr) :
     (W.colsStack ι).pr i ⊚ W.sel f ⊚ a = (W.colsStack κ).pr (f i) ⊚ a := by
   rw [← comp_assoc, pr_sel]
-
-theorem scatter_inc_assoc (i : ι) (a : C.Arr) :
-    W.scatter f ⊚ (W.colsStack ι).inc i ⊚ a = (W.colsStack κ).inc (f i) ⊚ a := by
-  rw [← comp_assoc, scatter_inc]
-
-@[simp] theorem sel_id : W.sel (_root_.id : ι → ι) = (W.cols ι).id :=
-  (W.colsStack ι).lift_pr
-
-@[simp] theorem scatter_id : W.scatter (_root_.id : ι → ι) = (W.cols ι).id :=
-  (W.colsStack ι).desc_inc_id
-
-theorem sel_comp_sel : W.sel f ⊚ W.sel g = W.sel (g ∘ f) := by
-  refine (W.colsStack ι).pr_ext ((W.sel_on f).comp (W.sel_on g)) (W.sel_on _) fun i => ?_
-  rw [pr_sel_assoc, pr_sel, pr_sel]
-  rfl
-
-theorem scatter_comp_scatter : W.scatter g ⊚ W.scatter f = W.scatter (g ∘ f) := by
-  refine (W.colsStack ι).inc_ext ((W.scatter_on g).comp (W.scatter_on f)) (W.scatter_on _) fun i => ?_
-  rw [comp_assoc, scatter_inc, scatter_inc, scatter_inc]
-  rfl
 
 @[simp] theorem sel_pack (x : κ → C.El) :
     W.sel f ((W.colsStack κ).pack x) = (W.colsStack ι).pack (fun i => x (f i)) := by
@@ -68,13 +44,6 @@ theorem sel_lift (X : C.Ob) (a : κ → C.Arr) :
   rw [pr_sel_assoc, Stack.pr_lift', Stack.pr_lift']
   rfl
 
-theorem desc_scatter (X : C.Ob) (a : κ → C.Arr) :
-    (W.colsStack κ).desc X a ⊚ W.scatter f = (W.colsStack ι).desc X (fun i => a (f i)) := by
-  refine (W.colsStack ι).inc_ext (((W.colsStack κ).desc_on X a).comp (W.scatter_on f))
-    ((W.colsStack ι).desc_on X _) (fun i => ?_)
-  rw [comp_assoc, scatter_inc, Stack.desc_inc', Stack.desc_inc']
-  rfl
-
 theorem sel_diag (X : C.Ob) (a : κ → C.Arr) :
     W.sel f ⊚ (X.colsStack κ).diag (W.colsStack κ) a
     = (X.colsStack ι).diag (W.colsStack ι) (fun i => a (f i)) ⊚ X.sel f := by
@@ -83,95 +52,11 @@ theorem sel_diag (X : C.Ob) (a : κ → C.Arr) :
   rw [Stack.lift_comp _ (X.sel_on f)]
   simp only [comp_assoc, pr_sel]
 
-theorem diag_scatter (X : C.Ob) (a : κ → C.Arr) :
-    (W.colsStack κ).diag (X.colsStack κ) a ⊚ W.scatter f
-    = X.scatter f ⊚ (W.colsStack ι).diag (X.colsStack ι) (fun i => a (f i)) := by
-  rw [Stack.diag_eq_desc, desc_scatter, Stack.diag_eq_desc]
-  simp only [colsStack_total]
-  rw [Stack.comp_desc _ (X.scatter_on f)]
-  simp only [scatter_inc_assoc]
-
 theorem sel_colsMap (X : C.Ob) (a : C.Arr) :
     W.sel f ⊚ X.colsMap W κ a = X.colsMap W ι a ⊚ X.sel f :=
   W.sel_diag f X (fun _ => a)
 
-theorem colsMap_scatter (X : C.Ob) (a : C.Arr) :
-    W.colsMap X κ a ⊚ W.scatter f = X.scatter f ⊚ W.colsMap X ι a :=
-  W.diag_scatter f X (fun _ => a)
-
-theorem sel_inc (hf : Function.Injective f) (i : ι) :
-    W.sel f ⊚ (W.colsStack κ).inc (f i) = (W.colsStack ι).inc i := by
-  refine (W.colsStack ι).pr_ext (X := W)
-    ((W.sel_on f).comp ((W.colsStack κ).inc_on _)) ((W.colsStack ι).inc_on _) (fun j => ?_)
-  rw [pr_sel_assoc]
-  by_cases h : j = i
-  · rw [h, Stack.pr_inc, Stack.pr_inc]; rfl
-  · rw [Stack.pr_inc_ne _ (hf.ne h), Stack.pr_inc_ne _ h]; rfl
-
-theorem sel_scatter (hf : Function.Injective f) :
-    W.sel f ⊚ W.scatter f = (W.cols ι).id := by
-  refine (W.colsStack ι).inc_ext ((W.sel_on f).comp (W.scatter_on f)) ⟨rfl,rfl⟩ (fun i => ?_)
-  rw [comp_assoc, scatter_inc, sel_inc W f hf, id_comp]
-  exact (W.colsStack ι).tgt_inc i
-
-theorem pr_scatter (hf : Function.Injective f) (i : ι) :
-    (W.colsStack κ).pr (f i) ⊚ W.scatter f = (W.colsStack ι).pr i := by
-  rw [← W.pr_sel f, comp_assoc, W.sel_scatter f hf]
-  exact comp_id ((W.colsStack ι).src_pr _)
-
-theorem pr_scatter_not_mem (j : κ) (hj : j ∉ Set.range f) :
-    (W.colsStack κ).pr j ⊚ W.scatter f = (W.cols ι).zero W := by
-  refine (W.colsStack ι).inc_ext (((W.colsStack κ).pr_on _).comp (W.scatter_on f))
-    ⟨rfl,rfl⟩ (fun i => ?_)
-  rw [comp_assoc, scatter_inc, Stack.pr_inc_ne _ (fun he => hj ⟨i, he.symm⟩)]
-  simp
-
-theorem sel_box_le (U : κ → C.Cut) :
-    (W.sel f).map ((W.colsStack κ).box U) ≤ (W.colsStack ι).box (fun i => U (f i)) := by
-  rintro _ ⟨x,hx,rfl⟩
-  rw [Stack.mem_box]
-  refine ⟨(W.sel_on f).apply_mem x, fun i => ?_⟩
-  rw [pr_sel_apply]
-  exact (W.colsStack κ).pr_mem_of_mem_box hx _
-
-theorem scatter_box_le (U : κ → C.Cut) :
-    (W.scatter f).map ((W.colsStack ι).box (fun i => U (f i))) ≤ (W.colsStack κ).box U := by
-  rw [Stack.map_box_le_iff]
-  intro i
-  rw [scatter_inc]
-  exact (W.colsStack κ).map_inc_le_box U (f i)
-
-theorem sel_box (hf : Function.Injective f) (U : κ → C.Cut) :
-    (W.sel f).map ((W.colsStack κ).box U) = (W.colsStack ι).box (fun i => U (f i)) := by
-  refine le_antisymm (W.sel_box_le f U) ?_
-  intro x hx
-  refine ⟨W.scatter f x, W.scatter_box_le f U ⟨x,hx,rfl⟩, ?_⟩
-  rw [← comp_apply, W.sel_scatter f hf]
-  exact id_apply ((W.colsStack ι).box_le_full _ hx)
-
 variable {α : Type*} {S T R : Finset α}
-
-theorem colsRes_comp (h : S ⊆ T) (h' : T ⊆ R) :
-    W.colsRes h ⊚ W.colsRes h' = W.colsRes (h.trans h') :=
-  W.sel_comp_sel _ _
-
-theorem colsPad_comp (h : S ⊆ T) (h' : T ⊆ R) :
-    W.colsPad h' ⊚ W.colsPad h = W.colsPad (h.trans h') :=
-  W.scatter_comp_scatter _ _
-
-theorem colsRes_colsPad (h : S ⊆ T) :
-    W.colsRes h ⊚ W.colsPad h = (W.cols S).id :=
-  W.sel_scatter _ (Set.inclusion_injective _)
-
-theorem pr_colsPad_of_mem (h : S ⊆ T) (i : T) (hi : i.val ∈ S) :
-    (W.colsStack T).pr i ⊚ W.colsPad h = (W.colsStack S).pr ⟨i,hi⟩ :=
-  W.pr_scatter (Set.inclusion (show (S : Set α) ⊆ T from h))
-    (Set.inclusion_injective _) ⟨i,hi⟩
-
-theorem pr_colsPad_of_not_mem (h : S ⊆ T) (i : T) (hi : i.val ∉ S) :
-    (W.colsStack T).pr i ⊚ W.colsPad h = (W.cols S).zero W := by
-  refine W.pr_scatter_not_mem _ _ ?_
-  rintro ⟨j,rfl⟩; exact hi j.property
 
 theorem mem_ker_sel (x : C.El) :
     x ∈ (W.sel f).ker ↔

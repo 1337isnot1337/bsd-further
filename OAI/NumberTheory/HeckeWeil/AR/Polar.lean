@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.GeometryDefs
@@ -44,7 +45,6 @@ lemma dist_origin (x : X) : dist x 0 = size x := rfl
 lemma dist_origin_left (x : X) : dist 0 x = size x := dist_comm ..
 
 lemma size_nonneg (x : X) : 0 ≤ size x := dist_nonneg
-lemma size_pos {x : X} : 0 < size x ↔ x ≠ 0 := dist_pos
 @[simp] lemma size_zero : size (0 : X) = 0 := dist_self _
 @[simp] lemma size_eq_zero {x : X} : size x = 0 ↔ x = 0 := dist_eq_zero
 
@@ -144,10 +144,6 @@ lemma abs_pair_sub_right (x y z : X) :
     |pair x y - pair x z| ≤ size x * dist y z := by
   rw [pair_comm x, pair_comm x, mul_comm]
   exact abs_pair_sub_left ..
-
-lemma size_chord_le (x y : X) (t : I) :
-    size (chord x y t) ≤ (1 - (t : ℝ)) * size x + t * size y := by
-  simpa only [chord_same, dist_origin] using dist_chord_le x y 0 0 t
 
 lemma size_sq_chord_le (x y : X) (t : I) :
     size (chord x y t) ^ 2 ≤

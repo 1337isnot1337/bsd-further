@@ -69,13 +69,8 @@ theorem dist_pull (hu : U ≤ s.obj.full) (hv : V ≤ s.obj.full) :
 theorem len_push (hu : U ≤ s.hi) : len (s.push U) = gap U s.lo :=
   h.charge_push (Length.charge C) hu
 
-theorem gap_push (hu : U ≤ s.hi) (V : C.Cut) :
-    gap (s.push U) V = gap U (s.pull V) :=
-  h.charge_gap_push (Length.charge C) hu V
-
 end Valid
 variable [C.Length]
-
 
 theorem dist_pull_le (s : C.Slice) (U V : C.Cut) :
     dist (s.pull U) (s.pull V) ≤ dist U V :=
@@ -95,7 +90,6 @@ theorem lipschitz_push (s : C.Slice) : LipschitzWith 1 s.push :=
 
 theorem continuous_push (s : C.Slice) : Continuous s.push := s.lipschitz_push.continuous
 
-
 theorem Over.len_eq (h : Over s t f g) : len g = gap (f.map s.hi) t.lo := by
   rw [← Arr.len_im,h.im,h.tgt.len_push h.span.hi]
 
@@ -111,12 +105,6 @@ theorem Over.tgt_sub_len (h : Over s t X.id g) :
     t.obj.rk - len g ≤ gap t.hi s.hi := by
   rw [h.tgt.rk_obj, ← gap_of_ge t.lo_le_hi,h.len_id]
   exact sub_le_iff_le_add.mpr (gap_triangle ..)
-
-theorem Valid.rk_sub (hs : s.Valid) (ht : t.Valid) :
-    s.obj.rk - t.obj.rk ≤ gap s.hi t.hi + gap t.lo s.lo := by
-  rw [hs.rk_obj,ht.rk_obj,sub_sub_sub_comm]
-  rw [sub_eq_add_neg,neg_sub]
-  exact add_le_add (sub_le_gap _ _) (sub_le_gap _ _)
 
 theorem Valid.dist_rk (hs : s.Valid) (ht : t.Valid) :
     dist s.obj.rk t.obj.rk ≤ dist s.hi t.hi + dist s.lo t.lo := by

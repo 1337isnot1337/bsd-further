@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.GroupTheory.Perm.ViaEmbedding
@@ -41,7 +42,6 @@ theorem inj (σ : FPerm) : Function.Injective σ := σ.equiv.injective
 @[simp] theorem coe_one : ⇑(1 : FPerm) = id := rfl
 theorem coe_mul (σ τ : FPerm) : ⇑(σ * τ) = σ ∘ τ := rfl
 @[simp] theorem mul_apply (σ τ : FPerm) (i : ℕ) : (σ * τ) i = σ (τ i) := rfl
-@[simp] theorem inv_apply (σ : FPerm) (i : ℕ) : σ⁻¹ (σ i) = i := σ.equiv.symm_apply_apply _
 @[simp] theorem apply_inv (σ : FPerm) (i : ℕ) : σ (σ⁻¹ i) = i := σ.equiv.apply_symm_apply _
 
 /-- Supported on `s`. -/
@@ -61,14 +61,8 @@ theorem On.mul (h : σ.On s) (k : τ.On s) : (σ * τ).On s :=
 theorem On.inv (h : σ.On s) : σ⁻¹.On s :=
   fun _ hi => σ.inj ((apply_inv ..).trans (h hi).symm)
 
-theorem On.mem (h : σ.On s) {i} (hi : i ∈ s) : σ i ∈ s := by
-  by_contra hn
-  exact hn ((σ.inj (h hn)).symm ▸ hi)
-
-theorem On.image (h : σ.On s) : s.image σ = s := by
-  ext i
-  rw [mem_image]
-  exact ⟨by rintro ⟨j,hj,rfl⟩; exact h.mem hj, fun hi => ⟨_,h.inv.mem hi,apply_inv ..⟩⟩
+theorem On.mem (h : σ.On s) {i} (hi : i ∈ s) : σ i ∈ s :=
+  Classical.byContradiction fun hn => hn ((σ.inj (h hn)).symm ▸ hi)
 
 theorem On.fix (h : σ.On s) (d : Disjoint s t) {i} (hi : i ∈ t) : σ i = i :=
   h (fun e => disjoint_left.mp d e hi)
@@ -124,8 +118,7 @@ theorem push_aux (h : σ.On s) (e : ℕ ↪ ℕ) {i} (hi : i ∉ s.image e) :
     σ.equiv.viaEmbedding e i = i := by
   by_cases hr : i ∈ Set.range e
   · obtain ⟨j,rfl⟩ := hr
-    rw [Equiv.Perm.viaEmbedding_apply]
-    exact congrArg e (h (hi <| mem_image_of_mem _ ·))
+    exact (Equiv.Perm.viaEmbedding_apply ..).trans (congrArg e (h (hi <| mem_image_of_mem _ ·)))
   · exact Equiv.Perm.viaEmbedding_apply_of_notMem _ _ _ hr
 
 /-- Push support along an embedding. -/
@@ -159,9 +152,8 @@ theorem push_push (σ : FPerm) (e f) : (σ.push e).push f = σ.push (e.trans f) 
   rw [he]
   intro i hi
   obtain ⟨j,-,rfl⟩ := mem_image.mp hi
-  rw [push_apply σ]
-  change (σ.push e).push f (f (e j)) = f (e (σ j))
-  rw [push_apply, push_apply]
+  exact (push_apply _ f _).trans (congrArg f (push_apply σ e j) |>.trans
+    (push_apply σ (e.trans f) j).symm)
 
 theorem On.intertwine {e : ℕ ↪ ℕ} (h : σ.On s) (ext : Set.EqOn τ e s) :
     τ * σ = σ.push e * τ := by

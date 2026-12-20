@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Productive
 public import OAI.NumberTheory.BSD.RADCOM.C02.Lift
@@ -11,7 +12,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tape
 open OAI.NumberTheory.HeckeWeil AR Ent G C02 OAI.NumberTheory.RankCircuits
 
 /-- Simultaneous approximation. -/
-class Approximation [IntegralAPI] [RecognitionAPI.{1}] : Prop where
+class Approximation [RecognitionAPI.{1}] : Prop where
   exists_system :
     ∃ C : ℝ, 0 < C ∧
     ∃ D₀ : ℕ → ℕ,

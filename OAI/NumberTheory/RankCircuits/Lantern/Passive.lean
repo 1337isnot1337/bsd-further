@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: Exact shelving via binned packet recodings.
 public import OAI.NumberTheory.RankCircuits.Lantern.Node
@@ -53,7 +54,7 @@ open Harp Leaf
 theorem cost_parallel {p : Permit} {d} (h : p.Allows d) {f : HPerm (Actor z.E)}
     (m : ∀ r, r ∈ p.rows → Parallel r f) (Y : z.Z.Pt) :
     z.harp.cost d (z.permActor f Y) = z.harp.cost d Y :=
-  z.range_silent _ ((Tag.score_uses z.E d 0).mono (by
+  z.range_silent (topAudible 0) ((Tag.score_uses z.E d 0).mono (by
     rintro i ⟨r,h',k⟩; exact z.sound_comm_parallel k (m r (h.rows h')))) _
 
 variable {z}
@@ -63,12 +64,6 @@ theorem Node.d_parallel (h : z.Node p Y) {f : HPerm (Actor z.E)}
     (m : ∀ r, r ∈ p.rows → Parallel r f) :
     Y.d (z.permActor f Y) ≤ z.seed.d (z.permActor f z.seed) :=
   h.d_aut _ fun _ a => z.cost_parallel a m
-
-theorem Node.parallel (h : z.Node p Y) {f : HPerm (Actor z.E)}
-    (m : ∀ r, r ∈ p.rows → Parallel r f)
-    (e : z.permActor f z.seed = z.seed) :
-    z.permActor f Y = Y :=
-  h.aut _ (fun _ a => z.cost_parallel a m) e
 
 /-- Fixed by all row-local note actions. -/
 def Shelves (z : Archive) [z.Ukulele] (r : Row) (Z : z.Z.Pt) : Prop :=
@@ -82,7 +77,7 @@ theorem Shelves.smul (h : z.Shelves r Z) (a : topS.R) : z.Shelves r (a • Z) :=
 
 theorem cost_shelved (k : ∀ r, r ∈ p.rows → z.Shelves r Z)
     {d} (h : p.Allows d) : z.harp.cost d Z = 0 :=
-  z.range_zero _ ((Tag.score_uses z.E d 0).mono (by
+  z.range_zero (topAudible 0) ((Tag.score_uses z.E d 0).mono (by
     rintro i ⟨r,h',m⟩; exact k r (h.rows h') i m))
 
 theorem Node.pair_shelved (h : z.Node p Y) (k : ∀ r, r ∈ p.rows → z.Shelves r Z) :

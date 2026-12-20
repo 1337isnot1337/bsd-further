@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Fn
@@ -26,9 +27,7 @@ def Hom.isoOfBijective (f : X ⟶ Y) (h : ∀ R, Function.Bijective (f (R := R))
     natural {ι R S} g x := by
       apply (h S).1
       rw [f.natural]
-      have e (T) (y : Y T) : f ((Equiv.ofBijective _ (h T)).symm y) = y :=
-        Equiv.apply_symm_apply (Equiv.ofBijective _ (h T)) y
-      simp_rw [e]
+      simp only [Equiv.ofBijective_apply_symm_apply]
   }
   hom_inv_id := Hom.ext _ _ fun {_} x =>
     Equiv.symm_apply_apply (Equiv.ofBijective _ (h _)) x
@@ -96,12 +95,6 @@ def lift (φ : B →ₐ[A] X.Reg) : X ⟶ Spec A B where
 
 @[simp] lemma lift_apply (φ : B →ₐ[A] X.Reg) {R} (x : X R) (b : B) :
     lift φ x b = (φ b).val x := rfl
-
-def homEquiv : (X ⟶ Spec A B) ≃ (B →ₐ[A] X.Reg) where
-  toFun f := f.reg.comp (reg A B)
-  invFun := lift
-  left_inv _ := rfl
-  right_inv _ := rfl
 
 def map (φ : B →ₐ[A] C) : Spec A C ⟶ Spec A B where
   app x := x.comp φ

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Routes
@@ -65,13 +66,8 @@ private lemma wire [WireAPI] :
         f.h * √(log (Nat.card A)) * (√(2 * π))⁻¹| ≤ C * log (2 + log (Nat.card A)) := by
   obtain ⟨C,_,h⟩ := Prism.WireAPI.vol_sub_call
   refine ⟨C * f.h, fun A _ _ => ?_⟩
-  have hs : (fun i : Bool => if i then (Gen.wire ℚ A 0).shift (-0)
-      else Gen.wire ℚ A f.z) = (fun i => Gen.wire ℚ A (f.dest i)) := by
-    funext i
-    cases i <;> simp [Gen.shift, Gen.wire, dest]
-  specialize h A (t := Tariff.cold ℚ) not_false f.price one_pos f.z 0 0
+  specialize h A f.price f.z
   dsimp only at h
-  simp only [hs, one_mul, mul_one, dist_zero_right, sub_zero, norm_zero, add_zero] at h
   rw [halfGauss _ (by positivity)] at h
   exact h
 

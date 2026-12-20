@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Defs
 
@@ -18,20 +19,6 @@ variable {S : Set (Z G)} {a b : ℝ} {z : Z G}
 @[simp] lemma sum_apply (s : Finset ι) (f : ι → Profile G) (x : Z G) :
     (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x :=
   map_sum (⟨⟨fun P => P x, rfl⟩, fun _ _ => rfl⟩ : Profile G →+ ℝ) f s
-
-lemma finset_sup'_apply {s : Finset ι} (hs : s.Nonempty) (f : ι → Profile G) (x : Z G) :
-    (s.sup' hs f) x = s.sup' hs (fun i => f i x) :=
-  map_finset_sup' (⟨fun P => P x, fun _ _ => rfl⟩ : SupHom (Profile G) ℝ) hs f
-
-lemma finset_sup_apply {s : Finset ι} (hs : s.Nonempty) (f : ι → Profile G) (x : Z G) :
-    (s.sup f) x = s.sup' hs (fun i => f i x) := by
-  rw [← Finset.sup'_eq_sup hs, finset_sup'_apply]
-
-lemma lt_finset_sup_apply {s : Finset ι} {f : ι → Profile G} (ha : 0 ≤ a) :
-    a < (s.sup f) z ↔ ∃ i ∈ s, a < f i z := by
-  obtain rfl | hs := s.eq_empty_or_nonempty
-  · simp [bot_eq_zero, ha]
-  · rw [finset_sup_apply hs, Finset.lt_sup'_iff]
 
 /-! ### Support and height -/
 
@@ -67,9 +54,6 @@ lemma disjoint_iff_support_disjoint : Disjoint P Q ↔ Disjoint P.support Q.supp
 lemma height_le_iff : P.height ≤ b ↔ ∀ z, P z ≤ b :=
   ciSup_le_iff P.bddAbove
 
-lemma height_mono {P Q : Profile G} (h : P ≤ Q) : P.height ≤ Q.height :=
-  P.height_le_iff.mpr fun z => (h z).trans (Q.le_height z)
-
 @[simp] lemma height_zero : (0 : Profile G).height = 0 := by simp [height]
 
 @[simp] lemma height_eq_zero : P.height = 0 ↔ P = 0 := by
@@ -77,9 +61,6 @@ lemma height_mono {P Q : Profile G} (h : P ≤ Q) : P.height ≤ Q.height :=
   exact nonpos_iff_eq_zero (a := P)
 
 /-! ### Scaling -/
-
-lemma scale_mono {P Q : Profile G} (h : P ≤ Q) (c : ℝ) : P.scale c ≤ Q.scale c :=
-  fun z => mul_le_mul_of_nonneg_left (h z) (le_max_left ..)
 
 lemma scale_mono_right (h : a ≤ b) : P.scale a ≤ P.scale b :=
   fun z => mul_le_mul_of_nonneg_right (max_le_max_left _ h) (P.nonneg z)
@@ -91,15 +72,6 @@ lemma scale_mono_right (h : a ≤ b) : P.scale a ≤ P.scale b :=
 
 @[simp] lemma scale_zero : P.scale 0 = 0 := by ext; simp [scale_apply]
 
-lemma add_scale (c : ℝ) : (P + Q).scale c = P.scale c + Q.scale c :=
-  ext fun _ => mul_add ..
-
-lemma scale_add (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    P.scale (a + b) = P.scale a + P.scale b := by
-  ext
-  rw [scale_apply_of_nonneg _ (add_nonneg ha hb), add_apply,
-    scale_apply_of_nonneg _ ha, scale_apply_of_nonneg _ hb, add_mul]
-
 lemma scale_scale (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (P.scale a).scale b = P.scale (b * a) := by
   ext
@@ -108,12 +80,6 @@ lemma scale_scale (ha : 0 ≤ a) (hb : 0 ≤ b) :
 
 lemma support_scale (ha : 0 < a) : (P.scale a).support = P.support := by
   ext; simp [scale_apply_of_nonneg _ ha.le, mul_pos_iff_of_pos_left ha]
-
-lemma scale_sup (c : ℝ) : (P ⊔ Q).scale c = P.scale c ⊔ Q.scale c :=
-  ext fun _ => mul_max_of_nonneg _ _ (le_max_left ..)
-
-lemma scale_inf (c : ℝ) : (P ⊓ Q).scale c = P.scale c ⊓ Q.scale c :=
-  ext fun _ => mul_min_of_nonneg _ _ (le_max_left ..)
 
 /-! ### Translations and reversal -/
 
@@ -159,13 +125,7 @@ lemma ltv_ltv (x y : Z G) : (P.ltv x).ltv y = P.ltv (y * x) := by
 
 @[simp] lemma ltv_zero (x : Z G) : (0 : Profile G).ltv x = 0 := rfl
 
-lemma ltv_add (x : Z G) : (P + Q).ltv x = P.ltv x + Q.ltv x := rfl
-
 lemma ltv_sub (x : Z G) : (P - Q).ltv x = P.ltv x - Q.ltv x := rfl
-
-lemma ltv_sup (x : Z G) : (P ⊔ Q).ltv x = P.ltv x ⊔ Q.ltv x := rfl
-
-lemma ltv_inf (x : Z G) : (P ⊓ Q).ltv x = P.ltv x ⊓ Q.ltv x := rfl
 
 lemma rev_mono {P Q : Profile G} (h : P ≤ Q) : P.rev ≤ Q.rev :=
   fun z => mul_le_mul_of_nonneg_left (h _) z⁻¹.R_pos.le
@@ -183,8 +143,6 @@ def revOrderIso : Profile G ≃o Profile G where
 
 lemma rev_sup : (P ⊔ Q).rev = P.rev ⊔ Q.rev := map_sup revOrderIso _ _
 
-lemma rev_inf : (P ⊓ Q).rev = P.rev ⊓ Q.rev := map_inf revOrderIso _ _
-
 lemma rev_sub : (P - Q).rev = P.rev - Q.rev := by
   ext z
   rw [rev_apply, sub_apply, sub_apply, rev_apply, rev_apply,
@@ -193,17 +151,10 @@ lemma rev_sub : (P - Q).rev = P.rev - Q.rev := by
 @[simp] lemma rev_inv (x : Z G) : P.rev x⁻¹ = x.R * P x := by
   rw [rev_apply, inv_inv]
 
-lemma rev_pos : 0 < P.rev z ↔ 0 < P z⁻¹ :=
-  mul_pos_iff_of_pos_left z⁻¹.R_pos
-
 lemma rev_scale (c : ℝ) : (P.scale c).rev = P.rev.scale c :=
   ext fun _ => mul_left_comm ..
 
 lemma rt_scale (c : ℝ) (x : Z G) : (P.scale c).rt x = (P.rt x).scale c := rfl
-
-lemma ltv_scale (c : ℝ) (x : Z G) : (P.scale c).ltv x = (P.ltv x).scale c := rfl
-
-lemma rt_ltv (x y : Z G) : (P.ltv x).rt y = (P.rt y).ltv x := by ext; simp [mul_assoc]
 
 lemma rev_rt (x : Z G) : (P.rt x).rev = (P.rev.ltv x⁻¹).scale x.R := by
   ext z
@@ -237,9 +188,6 @@ lemma piece_apply_of_notMem (hz : z ∉ S) : P.piece S z = 0 := by
 lemma support_piece (h : MeasurableSet S) : (P.piece S).support = S ∩ P.support := by
   ext x; by_cases hx : x ∈ S <;> simp [piece_apply _ h, hx]
 
-lemma piece_add_piece_compl (h : MeasurableSet S) : P.piece S + P.piece Sᶜ = P := by
-  ext x; by_cases hx : x ∈ S <;> simp [piece_apply _ h, piece_apply _ h.compl, hx]
-
 lemma step_apply_of_mem (hm : MeasurableSet S) (hs : Bornology.IsBounded S)
     (hb : 0 ≤ b) (hz : z ∈ S) : step S b z = b := by
   rw [step_apply_of_nonneg hm hs hb, indicator_of_mem hz]
@@ -258,21 +206,8 @@ lemma step_apply_le (hb : 0 ≤ b) (S : Set (Z G)) (z : Z G) : step S b z ≤ b 
 lemma support_step_subset : (step S b).support ⊆ S :=
   fun _ hz => by_contra fun hz' => hz (step_apply_of_notMem hz' _)
 
-lemma support_step (hm : MeasurableSet S) (hs : Bornology.IsBounded S)
-    (hb : 0 < b) : (step S b).support = S :=
-  support_step_subset.antisymm fun z hz => by rw [mem_support, step_apply_of_mem hm hs hb.le hz]; exact hb
-
 @[simp] lemma step_zero : step S 0 = 0 :=
   le_antisymm (step_apply_le le_rfl _) zero_le
-
-lemma le_step (hm : MeasurableSet S) (hs : Bornology.IsBounded S) (hsupp : P.support ⊆ S)
-    (hb : ∀ z, P z ≤ b) : P ≤ step S b := by
-  intro z
-  by_cases hz : z ∈ P.support
-  · rw [step_apply_of_mem hm hs ((P.nonneg z).trans (hb z)) (hsupp hz)]
-    exact hb z
-  · rw [P.eq_zero_of_notMem_support hz]
-    exact (step S b).nonneg z
 
 lemma step_le (h : ∀ z ∈ S, b ≤ P z) : step S b ≤ P := by
   by_cases hs : MeasurableSet S ∧ Bornology.IsBounded S
@@ -358,9 +293,5 @@ lemma ltv (h : P.Lsc) (x : Z G) : (P.ltv x).Lsc := h.pull _
 lemma rev (h : P.Lsc) : P.rev.Lsc := (h.weight _ _).pull _
 
 end Lsc
-
-lemma lsc_finset_sup {s : Finset ι} {f : ι → Profile G} (h : ∀ i ∈ s, (f i).Lsc) :
-    (s.sup f).Lsc :=
-  Finset.sup_induction (p := Lsc) lsc_zero (fun _ h _ => h.sup) h
 
 end OAI.NumberTheory.BSD.RADCOM.Profile

@@ -137,8 +137,6 @@ theorem regular : Flat s.A X := by
 
 theorem lift : ∃ X', s.lifts X X' := ⟨_, s.base.lift h.regular⟩
 
-variable [Pen.FamilyService]
-
 theorem displayLift {X'} (k : s.lifts X X') :
     p.F.Display (fun u => X' (u+p.b)) (p.zLR f) := by
   refine (h.display p).product p.famA (p.fam_zL h.test) s.famH p.famF

@@ -50,8 +50,7 @@ variable {R : Type u} [CommRing R]
 theorem adams_scale (n : ℕ) (r x z : R) :
     adams n (r*x) (r^2*z) = r^n * adams n x z := by
   induction n using Nat.twoStepInduction with
-  | zero => simp
-  | one => simp
+  | zero | one => simp
   | more n h h' =>
     rw [adams_add_two, h, h', adams_add_two]
     ring
@@ -62,20 +61,16 @@ theorem adams_stride (x z : R) (k n : ℕ) :
   | zero => simp; ring
   | one => simpa using adams_add_two k x z
   | more n h h' =>
-    calc
-      _ = x * adams (k+1+(n+1)+(n+1)) x z - z * adams (k+2+n+n) x z := by
-        rw [show k+(n+2)+(n+2)=k+2+n+n+2 by omega, adams_add_two,
-          show k+1+(n+1)+(n+1)=k+2+n+n+1 by omega]
-      _ = _ := by
-        rw [h', h, show k+1+(n+1)=k+(n+2) by omega, show k+2+n=k+(n+2) by omega,
-          adams_add_two k, adams_add_two n]
-        ring
+    rw [show k+(n+2)+(n+2)=k+2+n+n+2 by omega, adams_add_two,
+      show k+2+n+n+1=k+1+(n+1)+(n+1) by omega, h' (k+1), h (k+2),
+      show k+1+(n+1)=k+(n+2) by omega, show k+2+n=k+(n+2) by omega,
+      adams_add_two k, adams_add_two n]
+    ring
 
 theorem adams_mul (m n : ℕ) (x z : R) :
     adams (m*n) x z = adams n (adams m x z) (z^m) := by
   induction n using Nat.twoStepInduction with
-  | zero => simp
-  | one => simp
+  | zero | one => simp
   | more n h h' =>
     rw [adams_add_two n, show m*(n+2)=m*n+m+m by ring, adams_stride, h,
       show m*n+m=m*(n+1) by ring, h']

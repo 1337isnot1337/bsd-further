@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.LimitService
-import OAI.NumberTheory.BSD.RADCOM.C11.Pad.ShadowPair
+import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
 
@@ -32,14 +32,14 @@ include hb h hR
 theorem recover (hx : a.Recover x u) (hr : ∀ᶠ i in U, R i (x i)) :
     b.Recover (fun i => (s.src i).full * x i) (s.tgt.full * u) := by
   obtain ⟨-, -, hu, hu'⟩ := a.recover_iff_ui.mp hx
-  refine b.recover_iff_ui.mpr ⟨?_, (h.and hr).mono (fun i hi => hi.1.right hi.2),
+  refine b.recover_iff_ui.mpr ⟨?_, (h.and hr).mono (fun i hi => (hi.1.cut hi.2).right),
     hu.congr ?_, hu'.congr ?_⟩
   · rw [hb]
     exact (Map.UPLink.Cut.full s).mul hx.cut
   · filter_upwards [h, hR, hr] with i hi hm hr
     simpa using (hi.pair hm.bot hr bot_le).seg.symm
   · filter_upwards [h, hR, hr, a.eta_src, b.eta_src] with i hi hm hr ha hb'
-    have e := (hi.pair hr hm.top (hi.left hr).le).seg
+    have e := (hi.pair hr hm.top ((hi.cut hr).left).le).seg
     rw [show ((X i).η.ob (b.src i)).full =
       (s.src i).full * ((X i).η.ob (a.src i)).full by rw [hb', hb, ha]; exact Ob.full_mul ..]
     exact e.symm
@@ -72,12 +72,12 @@ theorem shadow_pair (hx : a.Recover x u) (hy : a.Recover y v)
 public theorem limit {r : D.G.Cut → Prop}
     (hr : ∀ u, r u → ∃ x, a.Recover x u ∧ (∀ᶠ i in U, R i (x i))) :
     D.Shadowing s.tgt a.tgt b.tgt r := by
-  apply build
+  constructor
   · intro u hu
     obtain ⟨x,hx,e⟩ := hr u hu
     have hx' := recover hb h hR hx e
     exact ⟨hx.reg, hx'.reg, tendsto_nhds_unique_of_eventuallyEq hx'.lim hx.lim
-      ((h.and e).mono fun _ hi => hi.1.deg hi.2)⟩
+      ((h.and e).mono fun _ hi => (hi.1.cut hi.2).deg)⟩
   · intro u v hu hv le
     obtain ⟨x,hx,e⟩ := hr u hu
     obtain ⟨y,hy,f⟩ := hr v hv

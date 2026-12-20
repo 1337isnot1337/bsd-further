@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Sizing
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Greedy
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 @[expose] public section
 noncomputable section
@@ -22,13 +24,23 @@ lemma prob_pos (X : S → A) (s) : 0 < (law X).mass (X s) := by
 lemma H_max (X : S → A) : H X ≤ log (Nat.card S) :=
   (show Factors X id from fun _ _ => congrArg X).H_le.trans (H_le_log_card _)
 
+/-- Factor uniform averages over the independent coordinates of a block. -/
+private lemma avg_block (f : Fin B → S → ℝ) :
+    (unif (Fin B → S)).avg (fun x => ∏ i, f i (x i)) = ∏ i, (unif S).avg (f i) := by
+  let := Fintype.ofFinite S
+  simp only [Prob.avg_eq_sum, Fintype.prod_sum, mass_unif, Finset.prod_mul_distrib,
+    Nat.card_pi, Nat.cast_prod, Finset.prod_inv_distrib]
+
 lemma log_rep [Finite A] (X : S → A) (x : Fin B → S) :
     log ((law (rep B X)).mass (rep B X x)) =
       ∑ i, log ((law X).mass (X (x i))) := by
-  have eq : law (rep B X) = Prob.pi (fun _ => law X) := by
-    rw [law,← Prob.pi_unif]
-    exact Prob.map_pi _ (fun _ => X)
-  rw [eq,Prob.mass_pi]
+  have eq : (law (rep B X)).mass (rep B X x) = ∏ i, (law X).mass (X (x i)) := by
+    simp only [law, Prob.mass_map, Prob.event_eq]
+    rw [← avg_block (fun i s => if X s = X (x i) then 1 else 0)]
+    apply Prob.avg_congr
+    intro y
+    simp [rep, Finset.prod_ite_zero, funext_iff]
+  rw [eq]
   exact log_prod (fun i _ => (prob_pos X (x i)).ne')
 
 namespace Ready
@@ -75,7 +87,7 @@ lemma tail (f : S → ℝ) (mean : (unif S).avg f = 0) (b : ∀ s, |f s| ≤ q) 
         simpa only [slack,d,div_eq_mul_inv] using h
       · exact (exp_pos _).le
     _ ≤ exp (B * -(t*d/2)) := by
-      rw [← Prob.pi_unif,Prob.avg_pi _ (fun _ s => exp (g s)),
+      rw [avg_block (fun _ s => exp (g s)),
         Finset.prod_const,Finset.card_univ,Fintype.card_fin,exp_nat_mul]
       exact pow_le_pow_left₀ ((unif S).le_avg fun _ => (exp_pos _).le) m _
     _ ≤ _ := by

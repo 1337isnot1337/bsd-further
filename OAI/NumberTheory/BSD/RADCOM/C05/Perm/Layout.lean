@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Signs
@@ -149,6 +150,9 @@ theorem card_label (n) : Fintype.card (Label n) = 2^(8*bits n) := by
   unfold Label
   rw [Fintype.card_fun, ZMod.card, Fintype.card_fin, nbits]
 
+private theorem le_bits {n h : ℕ} (hn : 64 * h ≤ n) : h ≤ bits n :=
+  (Nat.le_div_iff_mul_le (by decide : 0 < 64)).2 (by rwa [Nat.mul_comm])
+
 private theorem layoutOfBlocks (n g h J : ℕ) (hh : 10^16 ≤ h) (hn : 64*h ≤ n)
     (e : Slots g h ≃ Fin J × Label n) :
     Nonempty (Layout n g h (2^(bits n * Fintype.card (Slots g h)))) := by
@@ -159,7 +163,8 @@ private theorem layoutOfBlocks (n g h J : ℕ) (hh : 10^16 ≤ h) (hn : 64*h ≤
     refine funext fun i => Equiv.ext fun y => ?_
     simpa [lab] using congrFun eq (e.symm (i,y))
   have j := (card_congr e).trans (card_prod _ _)
-  obtain ⟨f, hf⟩ := packing (bits n) (by unfold bits; omega) (card_label n)
+  obtain ⟨f, hf⟩ := packing (bits n)
+    ((Nat.one_le_pow 16 10 (by decide)).trans (hh.trans (le_bits hn))) (card_label n)
     (permCount (bits n) (card_label n) j) lab inj _ le_rfl
   refine ⟨⟨hh, hn, rfl, (decode e <| f ·), (lab <| f ·),
     (fun x z => e.symm ((e x).1,z)), fun _ _ => rfl, ?_⟩⟩
@@ -173,13 +178,14 @@ theorem exists_layout (n h : ℕ) (hh : 10^16 ≤ h) (hn : 64*h ≤ n) (D₀ : �
   have gt : t ≤ g := Nat.le_mul_of_pos_right _ card_pos
   have e : Fintype.card (Slots g h) = Fintype.card (Fin (t*h) × Label n) := by
     simp [Slots, g, mul_right_comm]
-  refine ⟨g, _, lt_of_lt_of_le (by dsimp [t]; omega) gt, ?_,
+  refine ⟨g, _, (show 0 < 2 by decide).trans_le ((le_max_right _ _).trans gt), ?_,
     layoutOfBlocks n g h (t*h) hh hn (equivOfCardEq e)⟩
   apply le_trans gt
   apply le_trans _ Nat.lt_two_pow_self.le
-  apply le_trans _ (Nat.le_mul_of_pos_left _ (by unfold bits; omega))
+  have pos := (Nat.one_le_pow 16 10 (by decide)).trans hh
+  apply le_trans _ (Nat.le_mul_of_pos_left _ (pos.trans (le_bits hn)))
   rw [card_prod, Fintype.card_fin, Fintype.card_fin]
-  exact Nat.le_mul_of_pos_right _ (by omega)
+  exact Nat.le_mul_of_pos_right _ pos
 
 variable {n g h D : ℕ}
 
@@ -259,17 +265,13 @@ theorem count_pos (g h : ℕ) [NeZero g] [NeZero h] : 2 ≤ count g h := by
   unfold count
   exact Nat.le_mul_of_pos_right _ card_pos
 
-theorem Layout.bits_ge (L : Layout n g h D) : h ≤ bits n := by
-  have := L.plenty
-  unfold bits
-  omega
+theorem Layout.bits_ge (L : Layout n g h D) : h ≤ bits n := le_bits L.plenty
 
-theorem bits_le (n : ℕ) : 64 * bits n ≤ n := by unfold bits; omega
+theorem bits_le (n : ℕ) : 64 * bits n ≤ n := Nat.mul_div_le n 64
 
 theorem Layout.bits_lower (L : Layout n g h D) : n ≤ 128 * bits n := by
-  have := L.plenty
-  have := L.large
-  unfold bits
+  have := (Nat.one_le_pow 16 10 (by decide)).trans (L.large.trans L.bits_ge)
+  unfold bits at *
   omega
 
 end OAI.NumberTheory.BSD.RADCOM.Permutations

@@ -19,9 +19,6 @@ variable {A B : W.C.Ob} {f g : W.C.Back.Arr}
 @[simp] theorem front_bred (A) : (v.bred h A).front = v.red h A :=
   Ob.front_back _
 
-@[simp] theorem front_bredArr (f) : (v.bredArr h f).front = v.redArr h f.front :=
-  Arr.front_back _
-
 @[simp] theorem bredArr_back (f) : v.bredArr h f.back = (v.redArr h f).back := by
   rw [bredArr, Arr.front_back]
 
@@ -61,11 +58,6 @@ theorem bredArr_comp (mid : f.tgt = g.src) :
 @[wt] theorem iso_bredArr (i : f.Iso) : (v.bredArr h f).Iso := by
   rw [bredArr_eq]; wt
 
-theorem exact_bredArr (p : Exact f g) (m : f.Mono) :
-    Exact (v.bredArr h f) (v.bredArr h g) := by
-  rw [bredArr_eq, bredArr_eq]
-  exact p.id_mul_of_back_mono m _
-
 theorem bredArr_add (p : f.Par g) :
     v.bredArr h (f + g) = v.bredArr h f + v.bredArr h g := by
   rw [bredArr_eq, bredArr_eq, bredArr_eq, mul_add_arr _ p]
@@ -73,9 +65,6 @@ theorem bredArr_add (p : f.Par g) :
 /-! ### Line -/
 
 variable {U V : W.C.Back.Cut}
-
-omit [BackAPI] in
-@[simp] theorem front_bline (s) : (v.bline s).front = v.line (-s) := Ob.front_back _
 
 @[simp, wt] theorem bline_zero : v.bline 0 = 1 := by
   rw [bline, neg_zero, v.zero, Ob.back_one]
@@ -93,10 +82,6 @@ theorem bline_add (s t) : v.bline (s+t) = v.bline s * v.bline t := by
   rw [← bline_add, neg_add_cancel, bline_zero]
 
 variable {D : W.C.Back.Ob}
-
-@[simp, wt] theorem bline_mul_neg_mul (s D) :
-    v.bline s * (v.bline (-s) * D) = D := by
-  rw [← mul_assoc, bline_mul_neg, one_mul]
 
 @[simp, wt] theorem bline_neg_mul_mul (s D) :
     v.bline (-s) * (v.bline s * D) = D := by
@@ -162,10 +147,5 @@ theorem ker_bredArr_bproj (hh : 0 ≤ h) (x : W.Regular A X) :
   rw [bproj, bredArr_back, ← perp_im, bar, v.spec_reg hh x.reg,
     redArr, im_mul, im_id, inc, im_incl x.reg.sat_le, tgt_mul, tgt_id, tgt_incl]
   rfl
-
-theorem im_bredArr_binc (hh : 0 ≤ h) (x : W.Regular A X) :
-    (v.bredArr h (W.binc A X)).im = v.bar h A X := by
-  rw [(v.exact_bredArr h (W.shortExact_binc A X).toExact (by wt)).eq,
-    v.ker_bredArr_bproj hh x]
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

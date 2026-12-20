@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Coords
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Ren
@@ -65,17 +66,9 @@ public lemma full_bridge [CubeLaw] : Nonempty T.Bridge :=
   ⟨{
     toCoreBridge := core
     levelSection_transition hn ha := (transition hn ha).2
-    pull_level hd hw hb e ha := (pull_level hd hw hb e ha).1
     levelSection_pull hd hw hb e ha := (pull_level hd hw hb e ha).2
-    sx_level hd i := T.level_mono hd (one_dvd _) _ (sx_one T i).1
-    levelSection_sx i := (sx_one T i).2
-    sy_level hd i := T.level_mono hd (one_dvd _) _ (sy_one T i).1
-    levelSection_sy i := (sy_one T i).2
-    sz_level hd i := T.level_mono hd (one_dvd _) _ (sz_one T i).1
-    levelSection_sz i := (sz_one T i).2
     levelSection_congr hon e _ := congr_level hon e _ _
     levelLine_ren hon _ := line_comp _ hon
-    ren_level hon hc hi ha := (sect_ren hon hc hi ha).1
     levelSection_ren hon hc hi h ha := by
       rw [(sect_ren hon hc hi ha).2, ← comp_comap]
       exact congr_level hon (reindex_comp h) _ _

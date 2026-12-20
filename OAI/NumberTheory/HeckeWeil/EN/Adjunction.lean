@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Twist
 
@@ -12,14 +13,7 @@ open AR
 
 variable {s : Scale} {G : Geo s} {A B : Reg s}
 
-variable [EA G] [EmAPI] [ProjLaw G] {f : Value A B}
-
-lemma emit_twist (hf : Quasi f) {C : Reg s} {z : G C} {a} (hz : Lower z a)
-    (g : Value C (B ×ₑ A)) (x : Em G A) (y : Em G B) :
-    Emit z g (twist f x y).val ↔
-      Emit z (Value.snd _ _ ∘ₑ g) x.val ∧
-      Emit z ((Value.fst _ _ + f ∘ₑ Value.snd _ _) ∘ₑ g) y.val :=
-  twist_in hf (bottomed hz) g x y
+variable [EA G] [ProjLaw G] {f : Value A B}
 
 lemma emit_pull (hf : Quasi f) {C : Reg s} {x : G C} {a} (hx : Lower x a)
     (g : Value C A) (y : Em G B) :
@@ -68,10 +62,6 @@ lemma port_twist (hf : Quasi f) (x : Em G A) {b} {y : Em G B} (hy : y ≤ anchor
   rw [le_tp hf, le_inf_iff, le_push hf]
   exact ⟨fun p => ⟨p.1, p.1.trans hy, p.2⟩, fun p => ⟨p.1, p.2.2⟩⟩
 
-lemma val_pull (hf : Quasi f) (a) (y : Em G B) :
-    (pull a f y).val = promote (anchor a) f y.val := by
-  rw [pull, val_ker, val_twist hf, Em.val_anchor]; rfl
-
 lemma pull_upper (hf : Quasi f) {a b} (h : a ≤ b)
     {y : Em G B} (hy : y ≤ anchor b) :
     pull a f y ≤ anchor b := by
@@ -118,10 +108,6 @@ lemma pull_mono (hf : Quasi f) (a) :
     Monotone (pull (G := G) a f) := by
   intro y z h; rw [← sup_eq_right, ← pull_sup hf, sup_eq_right.mpr h]
 
-lemma push_mono (hf : Quasi f) (b) :
-    Monotone (push (G := G) b f) := by
-  intro x z h; rw [← inf_eq_left, ← push_inf hf, inf_eq_left.mpr h]
-
 lemma pull_raise (hf : Quasi f) {a b} (h : a ≤ b) (y : Em G B) :
     pull a f y ⊔ anchor b = pull b f y := by
   refine eq_of_forall_ge_iff (fun x => ?_)
@@ -134,14 +120,6 @@ lemma push_lowering (hf : Quasi f) {a b} (h : a ≤ b) (x : Em G A) :
   rw [le_inf_iff, le_push hf, le_push hf]
   exact ⟨fun p => ⟨p.2, p.1.2⟩, fun p => ⟨⟨p.1.trans (anchor_mono h), p.2⟩, p.1⟩⟩
 
-lemma pull_clip (hf : Quasi f) {a c d} (h : a ≤ c) (h' : c ≤ d)
-    (y : Em G B) :
-    pull c f (clip y c d) ≤ clip (pull a f y) c d := by
-  unfold clip
-  rw [pull_sup hf, pull_anchor hf, ← pull_raise hf h]
-  exact sup_le (sup_le (le_sup_of_le_left (le_inf (pull_mono hf _ inf_le_left)
-    (pull_upper hf (h.trans h') inf_le_right))) le_sup_right) le_sup_right
-
 lemma shift_pull (hf : Quasi f) (a) (y : Em G B) (t) :
     shift (pull a f y) t = pull (a + t) f (shift y t) := by
   refine eq_of_forall_ge_iff (fun x => ?_)
@@ -149,17 +127,7 @@ lemma shift_pull (hf : Quasi f) (a) (y : Em G B) (t) :
     ← emit_shift_iff _ _ _ t, Em.val_shift, shift_shift, neg_add_cancel, shift_zero,
     Em.val_shift]
 
-lemma shift_push (hf : Quasi f) (b) (x : Em G A) (t) :
-    shift (push b f x) t = push (b + t) f (shift x t) := by
-  refine eq_of_forall_le_iff (fun y => ?_)
-  rw [le_shift_iff, le_push hf, le_push hf, ← le_shift_iff, shift_anchor,
-    ← emit_shift_iff _ _ _ t, Em.val_shift, shift_shift, neg_add_cancel, shift_zero,
-    Em.val_shift]
-
 lemma pull_shift (hf : Quasi f) (a) (y : Em G B) (t) :
     pull a f (shift y t) = shift (pull (a - t) f y) t := by rw [shift_pull hf, sub_add_cancel]
-
-lemma push_shift (hf : Quasi f) (b) (x : Em G A) (t) :
-    push b f (shift x t) = shift (push (b - t) f x) t := by rw [shift_push hf, sub_add_cancel]
 
 end OAI.NumberTheory.HeckeWeil.Ent.ENProof

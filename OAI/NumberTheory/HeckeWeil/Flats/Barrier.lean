@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Barrier.Obstruction
-public import OAI.NumberTheory.HeckeWeil.Flats.Goal
+public import OAI.NumberTheory.HeckeWeil.Flats.TripSpec
+public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Frame
 public import OAI.NumberTheory.HeckeWeil.T.Exact.Exists
 
 /-!
@@ -47,10 +48,5 @@ theorem no_trip (c : Scale) (flat : Euc.Flat c.k) : ¬c.Trip := by
     exact_mod_cast le
   · exact save hE pos (by oom)
   · exact acc pos (by oom)
-
-instance : BarrierAPI where
-  barrier _ _ flat := by
-    iterate 4 refine Eventually.of_forall (fun _ => ?_)
-    exact fun c e _ _ _ _ => no_trip c (e.symm ▸ flat)
 
 end OAI.NumberTheory.HeckeWeil.Flats.Barrier

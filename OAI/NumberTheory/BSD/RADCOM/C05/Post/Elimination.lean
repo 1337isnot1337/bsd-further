@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.BorderBasic
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.TermLength
@@ -65,8 +66,6 @@ theorem test_base : W.Test s s ∅ e.base :=
 
 theorem apart : Disjoint (diagId s).mat.rowSpace (diagId e.t).mat.rowSpace :=
   (QMat.cols_diagId _).disjoint_rowSpace (QMat.cols_diagId _) e.disjoint
-
-variable [RegionTheory]
 
 theorem weight_nonneg : 0 ≤ e.weight :=
   e.fresh.face.kcost.capacity_nonneg _

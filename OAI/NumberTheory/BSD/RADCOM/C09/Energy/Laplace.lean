@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Topology.ContinuousMap.Weierstrass
+import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Moments
 
 /-!
 # Laplace values for integrated explicit formula
@@ -187,44 +189,12 @@ lemma zero_of_moments (h : ∀ n : ℕ, Lap (2 * ((n:ℝ) + 1)) f 0) {t : ℝ} (
     obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0:ℝ)) (b := 1)).exists_bound_of_continuousOn hg.continuousOn
     exact iF.bdd_mul (hg.comp cy).aestronglyMeasurable
       (ym.mono fun x hx => hC _ hx)
-  have poly (p : Polynomial ℝ) : (∫ x in Ioi (0:ℝ), p.eval (y x) * F x) = 0 := by
-    induction p using Polynomial.induction_on' with
-    | add p q ihp ihq =>
-      simp_rw [Polynomial.eval_add, add_mul]
-      rw [integral_add (int p.continuous) (int q.continuous), ihp, ihq, add_zero]
-
-    | monomial n a =>
-      simp_rw [Polynomial.eval_monomial, y, F]
-      have e (x : ℝ) :
-          a * exp (-2*x)^n * (f x * y x) =
-          a * (f x * exp (-(2 * ((n:ℝ)+1))*x)) := by
-        rw [show -(2 * ((n:ℝ)+1))*x = -2*x + n*(-2*x) by ring, exp_add, exp_nat_mul]
-        unfold y
-        ring
-      simp_rw [e]
-      rw [integral_const_mul, (h n).eq, zero_div, mul_zero]
-  have bound {g : ℝ → ℝ} (hg : Continuous g) :
-      (∫ x in Ioi (0:ℝ), g (y x) * F x) ≤ 0 := by
-    let b := ∫ x in Ioi (0:ℝ), ‖F x‖
-    suffices h : ∀ ε : ℝ, 0 < ε → (∫ x in Ioi (0:ℝ), g (y x) * F x) ≤ ε * b by
-      have hlim : Tendsto (fun ε : ℝ => ε * b) (𝓝[>] 0) (𝓝 0) := by
-        simpa using (tendsto_nhdsWithin_of_tendsto_nhds
-          ((show Tendsto id (𝓝 (0:ℝ)) _ from tendsto_id).mul_const b))
-      exact ge_of_tendsto hlim (eventually_mem_nhdsWithin.mono h)
-    intro ε he
-    obtain ⟨p, hp⟩ := exists_polynomial_near_of_continuousOn 0 1 g hg.continuousOn ε he
-    unfold b
-    calc
-      _ = ∫ x in Ioi (0:ℝ), g (y x) * F x - p.eval (y x) * F x := by
-        rw [integral_sub (int hg) (int p.continuous), poly, sub_zero]
-      _ ≤ ∫ x in Ioi (0:ℝ), ε * ‖F x‖ := by
-        apply le_trans (le_abs_self _)
-        rw [← Real.norm_eq_abs]
-        refine norm_integral_le_of_norm_le (iF.norm.const_mul _) ?_
-        filter_upwards [ym] with x hx
-        rw [← sub_mul, norm_mul, Real.norm_eq_abs, abs_sub_comm]
-        exact mul_le_mul_of_nonneg_right (hp _ hx).le (norm_nonneg _)
-      _ = _ := integral_const_mul _ _
+  have moments (n : ℕ) : ∫ x in Ioi (0:ℝ), y x^n * F x = 0 := by
+    have e (x : ℝ) : y x^n * F x = f x * exp (-(2 * ((n:ℝ)+1))*x) := by
+      rw [show -(2 * ((n:ℝ)+1))*x = -2*x + n*(-2*x) by ring, exp_add, exp_nat_mul]
+      unfold F y
+      ring
+    simp_rw [e, (h n).eq, zero_div]
   by_contra ht0
   obtain ⟨δ, hd, ht'⟩ := exists_between (show 0 < y t from exp_pos _)
   let g (u : ℝ) := max (u-δ) 0 * F (log (max u δ) / -2)
@@ -242,7 +212,9 @@ lemma zero_of_moments (h : ∀ n : ℕ, Lap (2 * ((n:ℝ) + 1)) f 0) {t : ℝ} (
       rw [log_exp, mul_div_cancel_left₀ _ (by norm_num : (-2:ℝ) ≠ 0)]
       ring
 
-  refine (bound cg).not_gt ((integral_pos_iff_support_of_nonneg_ae ?_ (int cg)).mpr ?_)
+  have bound := OAI.NumberTheory.RankCircuits.Zeta.Moments.integral_nonpos_of_moments
+    cy ym iF moments cg.continuousOn
+  refine bound.not_gt ((integral_pos_iff_support_of_nonneg_ae ?_ (int cg)).mpr ?_)
   · filter_upwards with x
     simp only [Pi.zero_apply, eval]
     positivity

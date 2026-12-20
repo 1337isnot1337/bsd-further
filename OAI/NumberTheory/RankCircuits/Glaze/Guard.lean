@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Matrix.Block
@@ -34,21 +35,16 @@ lemma weight_add (a b : K) : weight (a+b) ≤ weight a + weight b := by
     ((norm_add_le ..).trans (add_le_add (norm_weight _) (norm_weight _)))
 
 lemma weight_sum (s : Finset I) (f : I → K) :
-    weight (∑ i ∈ s, f i) ≤ ∑ i ∈ s, weight (f i) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (weight_add ..).trans (add_le_add le_rfl ih)
+    weight (∑ i ∈ s, f i) ≤ ∑ i ∈ s, weight (f i) :=
+  Finset.le_sum_of_subadditive weight weight_zero.le weight_add s f
 
 lemma weight_mul (a b : K) : weight (a*b) ≤ weight a * weight b := by
   by_cases h : a*b = 0
   · rw [h, weight_zero]
     exact mul_nonneg (weight_nn _) (weight_nn _)
   rw [weight, ite_eq_right h]
-  have ha : a ≠ 0 := by rintro rfl; simp at h
-  have hb : b ≠ 0 := by rintro rfl; simp at h
-  exact max_le (one_le_mul_of_one_le_of_one_le (weight_ne ha) (weight_ne hb))
+  exact max_le (one_le_mul_of_one_le_of_one_le (weight_ne (left_ne_zero_of_mul h))
+      (weight_ne (right_ne_zero_of_mul h)))
     ((norm_mul_le ..).trans (mul_le_mul (norm_weight _) (norm_weight _) (norm_nonneg _) (weight_nn _)))
 
 /-- Log bound for nonzero entry count and norm. -/
@@ -149,19 +145,6 @@ lemma support [Fintype J] [DecidableEq K] (h : Guard u A) (i) :
   split
   · exact weight_ne ‹_›
   exact weight_nn _
-
-lemma viaRows [Finite J] [Finite L] {C : Matrix I L K}
-    (f : I → J ↪ L)
-    (off : ∀ i l, l ∉ Set.range (f i) → C i l = 0)
-    (each : ∀ i, ∑' j, weight (C i (f i j)) ≤ exp u) : Guard u C := by
-  cases nonempty_fintype J
-  cases nonempty_fintype L
-  refine iff.mpr fun i => ?_
-  have hj := each i
-  rw [tsum_fintype] at hj
-  refine le_of_eq_of_le (Fintype.sum_of_injective (f i) (f i).injective _ (fun l => weight (C i l)) ?_ (fun _ => rfl)).symm hj
-  intro l hl
-  rw [off i l hl, weight_zero]
 
 end Guard
 end OAI.NumberTheory.RankCircuits.Glaze

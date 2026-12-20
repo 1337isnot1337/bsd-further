@@ -1,10 +1,52 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.QPrice.Diagonal
-public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Movement
+public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
 
 @[expose] public section
 noncomputable section
+namespace OAI.NumberTheory.Transcendence.Tensor.Layout
+
+/-- Present a finite, nonempty layout splitting off the leg at `i`. -/
+lemma exists_split {S X : Type} [Finite X] [Nonempty X] (L : Layout S X) (i : S) :
+    ∃ (A Y : Type) (_ : Finite A) (_ : Finite Y) (_ : Nonempty A)
+      (R : Layout S Y) (e : X ≃ A × Y), Nat.card (L.Leg i) = Nat.card A ∧ i ∉ R.supp ∧
+      L = ((atom i A).prod R).comap e := by
+  classical
+  let R := pi fun j : {j // j ≠ i} => atom j.val (L.Leg j)
+  let e := L.legEquiv.trans (Equiv.piSplitAt i _)
+  refine ⟨_, _, inferInstance, ?_, inferInstance, R, e, rfl, ?_, ?_⟩
+  · exact Finite.of_surjective (Prod.snd ∘ e) (Prod.snd_surjective.comp e.surjective)
+  · rintro ⟨x,y,h⟩
+    exact h fun j hij => (j.property hij.symm).elim
+  · apply (local_equiv_iff _).mp
+    exact Local.prod (L.at_coord i).local_atom (local_pi fun j => (L.at_coord j).local_atom)
+
+lemma sum_log_card_leg {S X : Type} [Finite X] (L : Layout S X) :
+    ∑ i ∈ L.finite_supp.toFinset, Real.log (Nat.card (L.Leg i)) = Real.log (Nat.card X) := by
+  cases isEmpty_or_nonempty X with
+  | inl h =>
+    have : L.finite_supp.toFinset = ∅ := Finset.eq_empty_of_forall_notMem fun i hi =>
+      let ⟨x, _⟩ := L.finite_supp.mem_toFinset.mp hi; isEmptyElim x
+    simp [this]
+  | inr h =>
+    let e := L.legEquivOn L.finite_supp.toFinset (by simp)
+    rw [← Finset.sum_attach, Finset.attach_eq_univ, Nat.card_congr e,
+      Nat.card_pi, Nat.cast_prod, Real.log_prod]
+    · rfl
+    intro i _
+    exact Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+
+/-- Collapse all legs. -/
+lemma map_const {S I X : Type} (L : Layout S X) (a : I) :
+    L.map (fun _ => a) = atom a X := by
+  ext b x y
+  exact ⟨fun h e => L.separate fun s => h s e.symm,
+    fun h _ e => by rw [h e.symm]⟩
+
+end OAI.NumberTheory.Transcendence.Tensor.Layout
+
 namespace OAI.NumberTheory.RankCircuits.QPrice
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -32,7 +74,7 @@ lemma real_on_comap (L : Layout S X) (e : Y ≃ X) (T : Y → K) :
     p.real (L.comap e) T = p.real L (T ∘ e.symm) := by
   simpa [Function.comp_def] using p.real_comap L (T ∘ e.symm) e
 
-private lemma log_card_nonneg (X : Type) : 0 ≤ Real.log (Nat.card X) := by
+lemma nn_log_card (X : Type) : 0 ≤ Real.log (Nat.card X) := by
   by_cases h : Nat.card X = 0
   · simp [h]
   exact Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr h)
@@ -42,7 +84,7 @@ lemma move_leg_left (L : Layout S Y) (T : X × Y → K) (a b : S) :
       p.dist a b * Real.log (Nat.card X) := by
   by_cases hT : T = 0
   · rw [hT, p.real_zero, p.real_zero, sub_self, abs_zero]
-    exact mul_nonneg (p.dist_nonneg ..) (log_card_nonneg _)
+    exact mul_nonneg (p.dist_nonneg ..) (nn_log_card _)
   have : Nonempty X := ⟨(Function.ne_iff.mp hT).choose.1⟩
   have h (c d : S) :
       p.real ((atom d X).prod L) T - p.real ((atom c X).prod L) T ≤
@@ -60,26 +102,33 @@ lemma move_leg (L : Layout S X) (T : X × Y → K) (a b : S) :
   rw [h, p.real_on_comap, h, p.real_on_comap]
   exact p.move_leg_left ..
 
-lemma move_one (L : Layout I X) (T : X → K) (f g : I → S) (i : I)
-    (h : ∀ j ≠ i, f j = g j) :
+structure Bearing (a b : S) (d : ℝ) : Prop where
+  nn : 0 ≤ d
+  move {X Y : Type} [Finite X] [Finite Y] (L : Layout S Y) (T) :
+    |p.real ((Layout.atom a X).prod L) T - p.real ((Layout.atom b X).prod L) T| ≤
+      d * Real.log (Nat.card X)
+
+lemma Bearing.one (L : Layout I X) (T : X → K) (f g : I → S) (i : I)
+    (h : ∀ j ≠ i, f j = g j) {d : ℝ} (hd : p.Bearing (f i) (g i) d) :
     |p.real (L.map f) T - p.real (L.map g) T| ≤
-      p.dist (f i) (g i) * Real.log (Nat.card (L.Leg i)) := by
+      d * Real.log (Nat.card (L.Leg i)) := by
   cases isEmpty_or_nonempty X with
   | inl hX =>
     rw [show T = 0 from funext fun x => isEmptyElim x, p.real_zero, p.real_zero, sub_self, abs_zero]
-    exact mul_nonneg (p.dist_nonneg ..) (log_card_nonneg _)
+    exact mul_nonneg hd.nn (nn_log_card _)
   | inr hX =>
     obtain ⟨A,Y,_,_,_,R,e,hA,hR,hL⟩ := L.exists_split i
     rw [hA, hL]
     have hfg : R.map f = R.map g :=
       R.map_congr fun j hj => h j (ne_of_mem_of_not_mem hj hR)
     simp only [Layout.map_comap, Layout.map_prod, Layout.map_atom, p.real_on_comap, hfg]
-    exact p.move_leg_left ..
+    exact hd.move ..
 
-lemma move_on (L : Layout I X) (T : X → K) (f g : I → S) (s : Finset I)
-    (h : ∀ i ∈ L.supp, i ∉ s → f i = g i) :
+lemma bearing_on (L : Layout I X) (T : X → K) (f g : I → S) (s : Finset I)
+    (h : ∀ i ∈ L.supp, i ∉ s → f i = g i)
+    (d : I → ℝ) (hd : ∀ i ∈ s, p.Bearing (f i) (g i) (d i)) :
     |p.real (L.map f) T - p.real (L.map g) T| ≤
-      ∑ i ∈ s, p.dist (f i) (g i) * Real.log (Nat.card (L.Leg i)) := by
+      ∑ i ∈ s, d i * Real.log (Nat.card (L.Leg i)) := by
   classical
   induction s using Finset.induction_on generalizing f with
   | empty =>
@@ -96,9 +145,25 @@ lemma move_on (L : Layout I X) (T : X → K) (f g : I → S) (s : Finset I)
       exact h _ hj (by simpa [hne])
     rw [Finset.sum_insert hi]
     refine (abs_sub_le _ (p.real (L.map k) T) _).trans (add_le_add ?_ ?_)
-    · rw [← ki]; exact p.move_one L T f k i ko
-    · exact (ih k h').trans_eq (Finset.sum_congr rfl fun j hj =>
-        by rw [← ko _ (ne_of_mem_of_not_mem hj hi)])
+    · exact Bearing.one p L T f k i ko (ki.symm ▸ hd i (by simp))
+    · exact ih k h' (fun j hj => by
+        rw [← ko _ (ne_of_mem_of_not_mem hj hi)]
+        exact hd j (Finset.mem_insert_of_mem hj))
+
+lemma bearing_all (L : Layout I X) (T : X → K) (f g : I → S)
+    (d : I → ℝ) (hd : ∀ i ∈ L.supp, p.Bearing (f i) (g i) (d i)) :
+    |p.real (L.map f) T - p.real (L.map g) T| ≤
+      ∑ i ∈ L.finite_supp.toFinset, d i * Real.log (Nat.card (L.Leg i)) :=
+  p.bearing_on L T f g _
+    (fun _ hi hn => (hn (L.finite_supp.mem_toFinset.mpr hi)).elim)
+    d (fun _ hi => hd _ (L.finite_supp.mem_toFinset.mp hi))
+
+lemma move_on (L : Layout I X) (T : X → K) (f g : I → S) (s : Finset I)
+    (h : ∀ i ∈ L.supp, i ∉ s → f i = g i) :
+    |p.real (L.map f) T - p.real (L.map g) T| ≤
+      ∑ i ∈ s, p.dist (f i) (g i) * Real.log (Nat.card (L.Leg i)) :=
+  p.bearing_on L T f g s h (fun i => p.dist (f i) (g i))
+    (fun _ _ => ⟨p.dist_nonneg .., fun L T => p.move_leg_left L T _ _⟩)
 
 /-- Movement cost over all legs. -/
 lemma move (L : Layout I X) (T : X → K) (f g : I → S) :
@@ -113,7 +178,7 @@ lemma move_le (L : Layout I X) (T : X → K) (f g : I → S)
     |p.real (L.map f) T - p.real (L.map g) T| ≤ d * Real.log (Nat.card X) := by
   rw [← L.sum_log_card_leg, Finset.mul_sum]
   exact (p.move ..).trans <| Finset.sum_le_sum fun i hi =>
-    mul_le_mul_of_nonneg_right (hd i (by simpa using hi)) (log_card_nonneg _)
+    mul_le_mul_of_nonneg_right (hd i (by simpa using hi)) (nn_log_card _)
 
 open View (push)
 

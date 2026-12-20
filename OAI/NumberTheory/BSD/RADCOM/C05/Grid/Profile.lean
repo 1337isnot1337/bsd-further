@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeCap
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
@@ -169,8 +170,6 @@ end Profile
 
 /-! ## Steps around a positive buffer -/
 
-variable [HMat.RegionTheory]
-
 theorem steps_add_buffer (hd : s.Valid rw D) (hn : 0 ≤ D) {t : ℚ} (tp : 0 < t) :
     s.Steps rw (D + t • s.I) := by
   apply (hd.add ((s.valid_self rw).rat_smul t)).steps_of_strict
@@ -220,7 +219,6 @@ end Profile
 
 /-! ## Order on tangent space -/
 
-omit [HMat.RegionTheory] in
 theorem Valid.tendsto_add_I (ha : s.Valid rw A) :
     Tendsto (fun t : ℚ => A + t • s.I) (𝓝[>] 0)
       (𝓝[{B | s.Valid rw B}] A) := by
@@ -254,18 +252,12 @@ theorem IsFace.mono_tle_of_steps (hf : s.IsFace F) (ha : s.Valid rw A) (hb : s.V
   obtain ⟨n, hn⟩ := hf.steps_of_tle ha hb hle ht
   exact (step hn).trans_eq (inv (hb.add ((s.valid_self rw).rat_smul t)) n)
 
-theorem Profile.mono (h : s.Profile rw f) (ha : s.Valid rw A) (hb : s.Valid rw B)
-    (hle : A ≤ B) : f A ≤ f B :=
-  (s.face_empty).mono_tle_of_steps ha hb (.of_le hle) (h.continuousOn _ hb)
-    (h.mono_steps ha) (by simp)
-
 /-- The profile is bounded on negative cones for the tangent order. -/
 def TBounded (s : Shape k) (rw : Bool) (f : HMat ℕ → ℝ) (F : Face) : Prop :=
   ∀ ⦃A⦄, s.Valid rw A → ∃ K, ∀ ⦃B⦄, s.Valid rw B → F.cost.TLe B A → f B ≤ K
 
 namespace TBounded
 
-omit [HMat.RegionTheory] in
 theorem profile (h : s.TBounded rw f F) (mid : s.Midpoint rw f) :
     s.Profile rw f where
   mid := mid
@@ -273,7 +265,6 @@ theorem profile (h : s.TBounded rw f F) (mid : s.Midpoint rw f) :
     obtain ⟨K, hk⟩ := h ha
     exact ⟨K, fun _ hb le => hk hb (.of_le le)⟩
 
-omit [HMat.RegionTheory] in
 theorem eq_step (h : s.TBounded rw f F) (mid : s.Midpoint rw f)
     (ha : s.Valid rw A) (hw : s.Step rw w) (le : F.cost.TLe w.wt 0) :
     f (A + w.wt) = f A := by
@@ -287,7 +278,6 @@ theorem eq_step (h : s.TBounded rw f F) (mid : s.Midpoint rw f)
   have tle := (HMat.TLe.refl F.cost A).add (le.smul (show 0 ≤ (t : ℝ) by positivity))
   simpa only [smul_zero, add_zero, Rat.cast_smul_eq_qsmul] using tle
 
-omit [HMat.RegionTheory] in
 theorem eq_steps (h : s.TBounded rw f F) (mid : s.Midpoint rw f)
     (ha : s.Valid rw A) (hd : s.Steps rw D) (le : F.cost.TLe D 0) :
     f (A + D) = f A := by
@@ -341,15 +331,10 @@ theorem tBounded (h : s.CapProfile rw f m F) : s.TBounded rw f F := by
 
 theorem profile (h : s.CapProfile rw f m F) : s.Profile rw f := h.tBounded.profile h.mid
 
-theorem mono (h : s.CapProfile rw f m F)
-    (ha : s.Valid rw A) (hb : s.Valid rw B) (le : F.cost.TLe A B) : f A ≤ f B :=
-  h.tBounded.mono_tle h.mid h.face ha hb le
-
 theorem congr (h : s.CapProfile rw f m F)
     (ha : s.Valid rw A) (hb : s.Valid rw B) (e : F.cost.TEq A B) : f A = f B :=
   h.tBounded.congr h.mid h.face ha hb e
 
-omit [HMat.RegionTheory] in
 theorem eq_zero (h : s.CapProfile rw f m F) (ha : s.Valid rw A) (hz : s.cap F A = 0) :
     f A = 0 := by
   apply le_antisymm _ (h.nonneg ha)

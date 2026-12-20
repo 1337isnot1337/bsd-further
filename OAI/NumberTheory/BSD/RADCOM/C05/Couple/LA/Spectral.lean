@@ -248,7 +248,7 @@ end Density
 
 namespace Density
 
-variable {k : Kinds} [HMat.RegionTheory]
+variable {k : Kinds}
 
 /-- Atomic determinant calculation, also used for `AtomAPI.area` at c=0. -/
 public theorem atom_delta (a : AtomPair k) (ha : (a.width 1).mat.rank = 2)
@@ -297,7 +297,7 @@ end Density
 
 open Density
 
-public theorem volumeDensity [HMat.RegionTheory] [AtomAPI] : VolumeDensity := by
+public theorem volumeDensity [AtomAPI] : VolumeDensity := by
   constructor
   intro k p pool hp b _ u _ R hR T hT l ad v resp h κ hκ diag S hS
   subst T

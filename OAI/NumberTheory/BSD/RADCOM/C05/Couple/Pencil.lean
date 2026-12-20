@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Mark
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Rigidity
@@ -130,8 +131,6 @@ theorem marked_high (d : D.Sharp s) {Z : Duo T} (z : Z.Valid s)
   exact sup_le (step z.left) (step z.right)
 
 end IsGrid
-
-variable [HMat.RegionTheory]
 
 omit [SectionsTheory] in
 private theorem IsGrid.joint_test (g : W.IsGrid s false m)

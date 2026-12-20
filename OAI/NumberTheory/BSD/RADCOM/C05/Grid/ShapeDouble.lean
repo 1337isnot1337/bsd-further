@@ -38,10 +38,6 @@ variable {F G H : Face} {w : Wall ℤ} {k : Kinds} {s : Shape k}
 
 namespace Double
 
-theorem mem' (h : F.Double w G) : w + w ∈ G := by
-  rw [h.eq]
-  exact Finset.mem_insert_self ..
-
 theorem card (h : F.Double w G) : G.card = F.card := by
   rw [h.eq, Finset.card_insert_of_notMem h.fresh, Finset.card_erase_add_one h.mem]
 
@@ -94,7 +90,7 @@ theorem disjoint (h : F.Double w G) (du : Disjoint F H) (hf : s.IsFace (F ∪ H)
 theorem doubles (h : F.Double w G) : F.Doubles G :=
   Relation.ReflTransGen.single ⟨w, h⟩
 
-theorem cap [HMat.RegionTheory] (h : F.Double w G) (hf : s.IsFace F) (A) :
+theorem cap (h : F.Double w G) (hf : s.IsFace F) (A) :
     s.cap G A = 2 * s.cap F A := by
   have ht := hf.pos h.mem
   have hv := (hf.step h.mem).ray.rowLE
@@ -129,9 +125,6 @@ theorem card (h : F.Doubles G) : G.card = F.card :=
 
 theorem refines (h : F.Doubles G) : F.Refines G :=
   h.induction (.refl _) fun _ hw ih => ih.trans hw.refines
-
-theorem cost_le (h : F.Doubles G) : F.cost ≤ G.cost :=
-  h.induction le_rfl fun _ hw ih => ih.trans hw.cost_le
 
 theorem face (h : F.Doubles G) (hf : s.IsFace F) : s.IsFace G :=
   h.induction hf fun _ hw => hw.face
@@ -201,7 +194,7 @@ theorem IsFace.doubles_scale (h : s.IsFace F) (i : ℕ) : F.Doubles (F.scale (2^
     rw [pow_succ', Face.scale_mul]
     exact ih.trans ((ih.face h).doubles_scale_two)
 
-theorem IsFace.cap_scale [HMat.RegionTheory] (h : s.IsFace (F ∪ G))
+theorem IsFace.cap_scale (h : s.IsFace (F ∪ G))
     (d : Disjoint F G) (i : ℕ) (A) :
     s.cap (F.scale (2^i) ∪ G) A = ((2:ℝ)^i)^F.card * s.cap (F ∪ G) A := by
   have hf := h.subset Finset.subset_union_left

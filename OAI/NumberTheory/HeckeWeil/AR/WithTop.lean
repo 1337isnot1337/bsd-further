@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.BigOperators.WithTop
@@ -133,11 +134,7 @@ lemma mul_add (c : ℝ) (x y : WithTop ℝ) :
     ↑c * (x + y) = ↑c * x + ↑c * y := by
   rcases eq_or_ne (c : WithTop ℝ) 0 with h | h
   · simp [h]
-  cases x <;> cases y
-  · simp [WithTop.mul_top h]
-  · simp [WithTop.mul_top h]
-  · simp [WithTop.mul_top h]
-  · rw [← coe_add, ← coe_mul, _root_.mul_add, coe_add, coe_mul, coe_mul]
+  cases x <;> cases y <;> simp [WithTop.mul_top h, ← coe_add, ← coe_mul, _root_.mul_add]
 
 def scaleHom (c : ℝ) : WithTop ℝ →+ WithTop ℝ where
   toFun x := ↑c * x
@@ -152,9 +149,7 @@ lemma mul_strict (h : 0 < r) : StrictMono (fun x : WithTop ℝ => ↑r * x) :=
   WithTop.mul_right_strictMono (coe_pos.mpr h) coe_ne_top
 
 lemma mul_le (h : 0 ≤ r) (hxy : x ≤ y) : ↑r * x ≤ ↑r * y := by
-  rcases h.eq_or_lt with h | h
-  · simp [← h]
-  · exact (mul_strict h).monotone hxy
+  exact h.eq_or_lt.elim (fun h => by simp [← h]) fun h => (mul_strict h).monotone hxy
 
 lemma mul_nonneg (h : 0 ≤ r) (hx : 0 ≤ x) : 0 ≤ ↑r * x :=
   (mul_zero (r : WithTop ℝ)).symm.le.trans (mul_le h hx)
@@ -175,9 +170,9 @@ def scale (r : ℝ) (h : 0 < r) : WithTop ℝ ≃o WithTop ℝ where
   map_rel_iff' := mul_le_iff h
 
 lemma continuous_scale (h : 0 ≤ r) : Continuous (fun x : WithTop ℝ => ↑r * x) := by
-  rcases h.eq_or_lt with h | h
-  · simpa [← h] using (continuous_const (y := (0 : WithTop ℝ)))
-  · exact (scale _ h).continuous
+  exact h.eq_or_lt.elim
+    (fun h => by simpa [← h] using (continuous_const (y := (0 : WithTop ℝ))))
+    fun h => (scale _ h).continuous
 
 lemma _root_.LowerSemicontinuous.wtMul {X : Type*} [TopologicalSpace X]
     {f : X → WithTop ℝ} (hf : LowerSemicontinuous f) (h : 0 ≤ r) :
@@ -188,16 +183,6 @@ lemma _root_.Filter.Tendsto.wtMul {X : Type*} {l : Filter X}
     {f : X → WithTop ℝ} (hf : Tendsto f l (𝓝 x)) (h : 0 ≤ r) :
     Tendsto (fun i => ↑r * f i) l (𝓝 (↑r * x)) :=
   ((continuous_scale h).tendsto _).comp hf
-
-/-- Right scalar monotonicity on nonnegative reals. -/
-lemma mul_le_right (hx : 0 ≤ x) (ha : 0 ≤ a) (h : a ≤ b) : ↑a * x ≤ ↑b * x := by
-  rcases h.eq_or_lt with rfl | h
-  · exact le_rfl
-  cases x with
-  | top => rw [WithTop.mul_top (coe_pos.mpr (ha.trans_lt h)).ne']; exact le_top
-  | coe x =>
-    rw [← coe_mul, ← coe_mul, coe_le_coe]
-    exact mul_le_mul_of_nonneg_right h.le (coe_nonneg.mp hx)
 
 lemma add_mul (ha : 0 ≤ a) (hb : 0 ≤ b) (x : WithTop ℝ) :
     ↑(a + b : ℝ) * x = ↑a * x + ↑b * x := by

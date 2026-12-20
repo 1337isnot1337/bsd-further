@@ -55,8 +55,6 @@ def region (s : Gates F) : Set F.M := {k | ∀ f ∈ s, k ∈ f.side}
 @[simp] lemma region_insert (s : Gates F) (f) :
     region (insert f s) = region s ∩ f.side := by ext; simp [region,and_comm]
 
-@[simp] lemma region_singleton (f : Fence F) : region {f} = f.side := by simp [region]
-
 def Away (s : Gates F) := ∃ f ∈ s, f.b < 0
 
 lemma Away.insert {s : Gates F} (h : Away s) (f) : Away (insert f s) :=

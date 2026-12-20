@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lookup.Bisect
 
@@ -29,45 +30,20 @@ def code (y) : Bucket k y ≃ Fin (size k y) :=
   letI := Fintype.ofFinite (Bucket k y)
   Fintype.equivOfCardEq (by rw [Fintype.card_fin, size, Nat.card_eq_fintype_card])
 
-def slot (x : X) : ℕ := code k _ ⟨x,rfl⟩
-
-lemma slot_eq {x y} (h : k x = y) : slot k x = code k y ⟨x,h⟩ := by subst y; rfl
-
-lemma ext {x z} (e : k x = k z) (h : slot k x = slot k z) : x = z := by
-  rw [slot_eq k e,slot_eq k (rfl : k z = k z)] at h
-  exact congrArg Subtype.val ((code k _).injective (Fin.ext h))
-
-private lemma lift_exists (q : Grouped (size k)) :
-    ∃ p : Perm X, (∀ x, k (p x) = join (size k) q (k x)) ∧
-      (∀ x, slot k (p x) = slot k x) := by
-  let g := join (size k) q
-  have step (x) : ∃ z, k z = g (k x) ∧ slot k z = slot k x := by
-    have lt : slot k x < size k (g (k x)) := by
-      rw [keeps_join (size k) q]
-      exact (code k (k x) ⟨x,rfl⟩).isLt
-    let z := (code k _).symm ⟨slot k x, lt⟩
-    refine ⟨z.val,z.property,?_⟩
-    rw [slot_eq k z.property]
-    simp [z]
-  choose f key rank using step
-  have i : Function.Injective f := by
-    intro x z e
-    apply ext k
-    · apply g.injective
-      rw [← key,← key,e]
-    · rw [← rank x, ← rank z,e]
-  exact ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp i), key, rank⟩
-
-/-- Between equal-size buckets. Constructed by preserving positions. -/
+/-- Number each bucket. Permute equal-sized buckets without changing the numbers. -/
 private lemma action_exists :
     ∃ m : Grouped (size k) →* Perm X,
       ∀ q x, k (m q x) = join (size k) q (k x) := by
-  choose f key rank using lift_exists k
-  refine ⟨⟨⟨f,?_⟩,?_⟩,key⟩
-  · refine Equiv.ext fun x => ext k ?_ ?_ <;> simp [key,rank]
-  · intro p q
-    change f (p*q) = _
-    refine Equiv.ext fun x => ext k ?_ ?_ <;> simp [key,rank]
+  let T := Σ y, Fin (size k y)
+  let e : X ≃ T := (sigmaFiberEquiv k).symm.trans (sigmaCongrRight (code k))
+  let act : Grouped (size k) →* Perm T :=
+    { toFun q := sigmaCongr (join (size k) q) fun y => finCongr (keeps_join _ q y).symm
+      map_one' := Equiv.ext fun x => rfl
+      map_mul' p q := Equiv.ext fun x => by
+        have h := congrArg (fun g : Perm Y => g x.1) (map_mul (join (size k)) p q)
+        exact Sigma.ext h ((Fin.heq_ext_iff (congrArg (size k) h)).mpr rfl) }
+  refine ⟨e.symm.permCongrHom.toMonoidHom.comp act, fun q x => ?_⟩
+  exact congrArg Sigma.fst (e.apply_symm_apply (act q (e x)))
 
 variable [Finite Y]
 

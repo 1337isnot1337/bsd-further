@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Separated
@@ -229,7 +230,6 @@ theorem involution_cost [CharZero k] (T : L → R → M₂ k)
     ∃ n, ∀ {I Λ Ξ : Type} [Fintype I] [DecidableEq I]
         (π : Λ → Equiv.Perm I) (l : Ξ → I → L) (r : Ξ → I → R),
       Cost π n (fun w => leftTensor fun i => T (l w.2 i) (r w.2 (π w.1 i))) := by
-  simpa only [switch_of_involution _ (hT ..), zip_left] using
-    (Generated.switch_mem hs).exists_cost
+  simpa only [zip_left] using (Generated.involution hs hT).exists_cost
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL.Pencil

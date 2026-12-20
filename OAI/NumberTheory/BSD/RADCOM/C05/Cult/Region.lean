@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Border
@@ -21,8 +22,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.HMat
 variable {ι : Type} {I C W : HMat ι} {x : QCol ι}
 
 namespace IsCost
-
-variable [RegionTheory]
 
 /-- Rank-one update of capacity in terms of tangent inverse.
 No independence hypothesis needed. -/
@@ -58,7 +57,6 @@ theorem capacity_cov_of_pos (h : I.IsCost C) (hp : 0 < I.capacity C W)
       I.capacity C W * (1 + t * (I.tinv C W).quad x) := by
   rw [h.capacity_cov hp hx, max_eq_left ((h.capacity_cov_pos_iff hp hx).mp hp').le]
 
-omit [RegionTheory] in
 private theorem invUpdate {A B : HMat ι} {t : ℝ}
     (h : A.mat - B.mat = A.mat * (t • x.cov).mat * B.mat)
     (hp : 0 < 1 + t * A.quad x) :

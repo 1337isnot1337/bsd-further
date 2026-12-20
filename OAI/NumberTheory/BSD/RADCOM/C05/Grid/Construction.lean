@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Packet
@@ -75,7 +76,7 @@ theorem star_of_exists (a : s.Valid rw A) {X p}
         rwa [w.res_self f a, Ob.id_apply hx, Ob.id_apply hy] at e }
   exact Classical.epsilon_spec (p := W.Limit (Star s.Node F) A) ⟨⟨X,p⟩, l⟩
 
-variable [HMat.RegionTheory] [C.Complete]
+variable [C.Complete]
 
 theorem closed {d x y} (a : s.Valid rw A) (sub : d ≤ s.Node)
     (hx : W.Compatible d A x) (hy : W.Compatible d A y) :
@@ -175,7 +176,7 @@ end OAI.NumberTheory.BSD.RADCOM.C05.Grid
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Grid
 
-public theorem volumeTheory [HMat.RegionTheory] : VolumeTheory where
+public theorem volumeTheory : VolumeTheory where
   exists_tests f :=
     let ⟨q⟩ := Exhaust.sequence f
     ⟨{
@@ -218,7 +219,7 @@ theorem Raised.eval {u v} (r : Raised W s F A B u v) (g : Star s.Node F G) (x : 
 
 namespace IsGrid
 
-variable [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB] [HMat.RegionTheory]
+variable [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB]
   (w : W.IsGrid s rw m)
 
 local notation "V" => Grid.sections W s
@@ -394,7 +395,7 @@ theorem raised_regular [T.BasicLaws] : (V).Regular (s.all rw) := by
 
 end IsGrid
 
-public theorem sectionsTheory [HMat.RegionTheory] : SectionsTheory where
+public theorem sectionsTheory : SectionsTheory where
   spec w := {
     regular := w.raised_regular
     limit := w.solved

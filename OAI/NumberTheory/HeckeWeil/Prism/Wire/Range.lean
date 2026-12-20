@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Focus
@@ -6,7 +7,7 @@ public import OAI.NumberTheory.HeckeWeil.Prism.Wire.Focus
 
 namespace OAI.NumberTheory.HeckeWeil.Prism.Wire.Studio
 
-open T Filter Topology Real MeasureTheory
+open T OAI.NumberTheory.Transcendence.Tensor Filter Topology Real MeasureTheory
 
 variable {R : Type}
 variable (v : Studio R)
@@ -64,54 +65,52 @@ lemma slopes {f g : ℝ → ℝ} {x y s : ℝ}
 
 variable [Nonempty R]
 
-variable [KernelAPI]
-
 /-- Comparison integrand. -/
-def fieldTest (x y) := v.signal x v.B - v.signal y (-v.B)
+def fieldTest (x y) := signal x v.B - signal y (-v.B)
 
 /-- Comparison integral. -/
 def readout (x y) :=
-  rexp (v.Rlog + v.δ) * ∫ z in v.cut, v.fieldTest x y z ∂bose 0
+  rexp (v.Rlog + v.δ) * ∫ z in v.cut, v.fieldTest x y z ∂bose
 
 lemma throw_limit [Finite R] (x y) :
     Tendsto (fun J =>
       v.w J * (v.throw x v.B v.toll J - v.throw y (-v.B) (-v.toll) J)) atTop
       (𝓝 (v.ν * (v.readout x y + 12 * rexp v.Rlog * v.W))) := by
   have ang z c l :
-      Tendsto (fun J => v.amount z J (v.t J + c) + l - J * v.Rlog) atTop
-        (𝓝 (v.d * (∫ a in v.cut, v.signal z c a ∂bose 0) + l)) :=
+      Tendsto (fun J => amount (R := R) z J (v.t J + c) + l - J * v.Rlog) atTop
+        (𝓝 (v.d * (∫ a in v.cut, signal z c a ∂bose) + l)) :=
     ((v.amount_limit z c).add_const l).congr fun J => by ring
   unfold throw
   convert v.slopes (ang x v.B v.toll) (ang y (-v.B) (-v.toll)) using 2
   unfold readout toll fieldTest
   have e : v.ν * rexp (v.Rlog + v.δ) = v.d * rexp v.Rlog := by
     rw [← v.density, mul_assoc, ← exp_add]; ring_nf
-  simp only [PL.sub_apply]
-  rw [integral_sub (v.integrableOn_cut _) (v.integrableOn_cut _), mul_add,
+  simp only [Pi.sub_apply]
+  rw [integral_sub (v.integrableOn_cut _ _) (v.integrableOn_cut _ _), mul_add,
      ← mul_assoc, e]
   ring
 
 variable [Fintype R]
-variable {K : Type} [Field K] {T : Tariff K} [Quiet T] [Law.VolRules]
-variable (P : Price Site T)
+variable [Law.VolRules]
+variable (P : Price Site (Tariff.cold ℚ))
 
 /-- Switch volume. -/
-def V (x) := P.vol v.r (v.dial K x)
+def V (x : Plane) := P.vol 1 (dial (R := R) x)
 
-omit [Nonempty R] [KernelAPI] in
-lemma catch_limit (x y) (k l) :
+omit [Nonempty R] in
+lemma catch_limit (x y : Plane) (k l : ℝ) :
     Tendsto (fun J => v.w J * (v.catchUp P x k J - v.catchUp P y l J)) atTop
-      (𝓝 (v.ν * (v.V P x + k - (v.V P y + l)))) := by
+      (𝓝 (v.ν * (V (R := R) P x + k - (V (R := R) P y + l)))) := by
   have h z a :
-      Tendsto (fun J => P.hubReal v.r (v.dial K z) J + (v.t J + a) - J * (-v.D))
-        atTop (𝓝 (v.V P z + a)) := by
-    refine ((hub_limit P v.r (v.full K z)).add_const _).congr fun J => ?_
+      Tendsto (fun J => P.hubReal 1 (dial (R := R) z) J + (v.t J + a) - J * (-v.D))
+        atTop (𝓝 (V (R := R) P z + a)) := by
+    refine ((hub_limit P 1 (full z)).add_const _).congr fun J => ?_
     unfold t δ L d; ring
   exact v.slopes (h x k) (h y l)
 
-lemma range [SaleAPI] [Price.ScoreRules] [MaskAPI]
-    (pos : 0 < v.W) {x y} (hx : v.Covers x) (hy : v.Covers y) :
-    v.V P x - v.V P y + 2 * (v.B - v.b) ≤ v.readout x y + 12 * rexp v.Rlog * v.W := by
+lemma range [Price.ScoreRules]
+    (pos : 0 < v.W) {x y : Plane} (hx : v.Covers x) (hy : v.Covers y) :
+    V (R := R) P x - V (R := R) P y + 2 * (v.B - v.b) ≤ v.readout x y + 12 * rexp v.Rlog * v.W := by
   have lim := le_of_tendsto_of_tendsto (v.catch_limit P x y (v.B - v.b) (-v.B - -v.b))
     (v.throw_limit x y) ?_
   · have := (mul_le_mul_iff_right₀ v.ν_pos).mp lim; linarith

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Defs
 
@@ -239,12 +240,6 @@ theorem tr_of_rows {A : QMat ι ι} {s} (hA : A.Rows s) :
     intro i p
     exact hA (i := i) (j := i) (fun h => p (congrArg (fun q : ℍ => q.re) h)))
 
-theorem tr_of_cols {A : QMat ι ι} {s} (hA : A.Cols s) :
-    A.tr = ∑ i ∈ s, (A i i).re :=
-  finsum_eq_sum_of_support_subset _ (by
-    intro i p
-    exact hA (i := i) (j := i) (fun h => p (congrArg (fun q : ℍ => q.re) h)))
-
 theorem tr_fintype [Fintype ι] (A : QMat ι ι) :
     A.tr = ∑ i, (A i i).re :=
   tr_of_rows (rows_univ _)
@@ -279,9 +274,8 @@ theorem tr_fintype [Fintype ι] (A : QMat ι ι) :
   simp [tr_fintype]
 
 theorem re_sum {α : Type*} (s : Finset α) (f : α → ℍ) :
-    (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re := by
-  classical
-  induction s using Finset.induction_on <;> simp_all
+    (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re :=
+  map_sum (QuaternionAlgebra.reₗ _ _ _) f s
 
 theorem re_mul_comm (p q : ℍ) : (p * q).re = (q * p).re := by
   simp [mul_comm]

@@ -1,7 +1,10 @@
+/- Modified by the bsd-further project. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Tactic
 public import Mathlib.Order.Filter.CountableInter
+
+import OAI.NumberTheory.Transcendence.Schanuel.CAT.PointedLimit
 
 /-!
 # Diagonal selection with countable saturation
@@ -25,7 +28,7 @@ open scoped Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frames.Line
 
-open OAI.NumberTheory.RankCircuits.Growth
+open OAI.NumberTheory.RankCircuits.Growth OAI.NumberTheory.Transcendence.Schanuel.CAT
 
 variable (u : Line) {ι : Type*}
 
@@ -42,15 +45,8 @@ theorem sat {X : ℕ → Type*} [∀ n, Nonempty (X n)] [Countable ι]
   obtain ⟨S,hS⟩ := exists_seq_tendsto (atTop : Filter (Finset ι))
   let Q n j := ∃ x, ∀ i ∈ S j, P i n x
   have hQ j : ∀ᶠ n in u.l, Q n j := h _
-  let k n := Nat.findGreatest (Q n) n
-  have hk : Tendsto k u.l atTop := by
-    apply tendsto_atTop.2
-    intro j
-    filter_upwards [hQ j, (eventually_ge_atTop j).filter_mono u.top] with n hn hj
-    exact Nat.le_findGreatest hj hn
-  have hsol : ∀ᶠ n in u.l, ∃ x, ∀ i ∈ S (k n), P i n x :=
-    (hQ 0).mono fun n hn => Nat.findGreatest_spec (Nat.zero_le _) hn
-  obtain ⟨x,hx⟩ := u.choose hsol
+  obtain ⟨k, hk, hsol⟩ := UL.diagonal_filter ⟨id, tendsto_id.mono_left u.top⟩ hQ
+  obtain ⟨x,hx⟩ := u.choose (P := fun n x => ∀ i ∈ S (k n), P i n x) hsol
   refine ⟨x,fun i => ?_⟩
   filter_upwards [hx,(hS.comp hk).eventually (eventually_ge_atTop {i})] with n hn hi
   exact hn i (hi (Finset.mem_singleton_self i))

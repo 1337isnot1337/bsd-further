@@ -30,8 +30,6 @@ def cap (x : Cell) : ℝ := (HMat.diagId x.axes).capacity x.face.cost x.width
 
 def tangent (x : Cell) : HMat ℕ := (HMat.diagId x.axes).tinv x.face.cost x.width
 
-variable [HMat.RegionTheory]
-
 theorem add_cap {x y : Cell} (hx : x.OK W) (hy : y.OK W) (hd : x.Apart y) :
     (x + y).cap = x.cap * y.cap := by
   rw [cap, add_axes, add_face, add_width, HMat.diagId_union hd,
@@ -75,7 +73,7 @@ def AxisPair.inv (a : AxisPair) (ε : ℝ) : HMat ℕ :=
 
 namespace AxisPair.Good
 
-variable [HMat.RegionTheory] {a : AxisPair} (h : a.Good W)
+variable {a : AxisPair} (h : a.Good W)
 include h
 
 theorem cell_cap (m : Bool) : (a.cell 4 m (!m)).cap = 8 := by
@@ -98,7 +96,7 @@ theorem tangent (m : Bool) :
 
 end AxisPair.Good
 
-theorem Layout.Ready.tangent [HMat.RegionTheory] {L : Layout R}
+theorem Layout.Ready.tangent {L : Layout R}
     (h : L.Ready W) (r σ) :
     (HMat.diagId L.axes).tinv (L.face σ (plus r)).cost
       (L.offset σ (minus r) + (4 : ℝ) • HMat.diagId L.axes) =
@@ -265,7 +263,7 @@ private theorem pair_quad (h : keeps r σ) {z : QCol ℕ} {x y : Pos R → ℝ}
 private def slot (b : Bool) (x : Fin R → ℝ) (i : Pos R) : ℝ :=
   if b = i.1 then x i.2 else 0
 
-theorem Ready.slope [HMat.RegionTheory] (h : L.Ready W)
+theorem Ready.slope (h : L.Ready W)
     (hr : keeps r σ) (b : Bool) (x y : Fin R → ℝ) :
     (Form.sq (launchDims R) b (Sum.elim x y)).dot (L.coords.drop
       (L.corner r -
@@ -297,7 +295,7 @@ theorem Ready.slope [HMat.RegionTheory] (h : L.Ready W)
     · simp [he, L.coords.col_apply_of_ne he]
 
 set_option maxHeartbeats 800000 in
-theorem Ready.design [HMat.RegionTheory] [C.Tensor] (h : L.Ready W) :
+theorem Ready.design [C.Tensor] (h : L.Ready W) :
     (L.plot W).Design W := by
   constructor <;> simp only [plot, Plot.border, Plot.axes, Plot.center]
   · intro r μ

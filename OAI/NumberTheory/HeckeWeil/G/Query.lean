@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Scene
 public import OAI.NumberTheory.HeckeWeil.AR.Height
@@ -116,23 +117,6 @@ lemma Arrow.improves : size (opt c q) ≤ size (opt c (a.send q)) := by
   rw [← a.gen.size_eq (center_opt c q)]
   exact ((opt_bid c q).send a (center_opt ..)).size_le
 
-/-- No further improvement of old queries, if the first n flips
-are preserved. -/
-def Arrow.Lock (a : Arrow S T) (n : ℕ) : Prop :=
-  ∀ {V} (b : Arrow T V), b.Pres n → ∀ (c : Spec ν) {A : F} (q : Query S A),
-    size (opt c ((a.trans b).send q)) ≤ size (opt c (a.send q))
-
-variable {a} {n : ℕ}
-
-lemma Arrow.Lock.trans (ha : a.Lock n) {b : Arrow T V} (hb : b.Pres n) : (a.trans b).Lock n :=
-  fun _ hc _ _ _ => (ha _ (hb.trans hc) _ _).trans (b.improves ..)
-
-lemma Arrow.Lock.lift (ha : a.Lock n) {b : Arrow T V} (hb : b.Pres n) :
-    b.gen.pt (opt c (a.send q)) = opt c ((a.trans b).send q) := by
-  apply ((opt_bid ..).send b (center_opt ..)).eq
-  rw [b.gen.size_eq (center_opt ..)]
-  exact ha _ hb c q
-
 /-- Observations on each register of S. -/
 structure Test (S : Scene ν F) where
   A : F
@@ -143,6 +127,4 @@ structure Test (S : Scene ν F) where
 def Arrow.profile (a : Arrow S T) (p : Test S) : ℝ := size (opt p.c (a.send p.q))
 
 -- Universe for attainable profiles
-example : Type 1 := Test S → ℝ
-
 end OAI.NumberTheory.HeckeWeil.G.Scene

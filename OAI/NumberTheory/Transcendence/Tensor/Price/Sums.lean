@@ -1,15 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.Transcendence.Tensor.Price.Power
+public import OAI.NumberTheory.Transcendence.Tensor.Price.Basic
 
 /-!
-# Adding price bounds
+# Counting words with fixed multiplicities
 
-Expand a block power of a sum and group the words by type. Within one type
-the terms are restrictions of a common resource (in fact permutations), so
-we can use `TP.sum_res`. This charges width times the log of the type class
-size. There are just subexponentially many types, so the block criterion lets
-us combine without further loss.
+The number of types grows subexponentially. The Kraft inequality bounds
+the size of a type class by the length of any word in the class.
 -/
 
 @[expose] public section
@@ -86,106 +84,5 @@ theorem bits_wordType_fiber [Fintype I] (f : Fin n → I)
   have : Nonempty {g // wordType g = wordType f} := ⟨⟨f,rfl⟩⟩
   rw [bits_le_iff]
   simpa using (div_le_iff₀ (by positivity)).mp ha
-
-variable {S X : Type} [Dist S] {L : Layout S X}
-
-omit [Dist S] in
-/-- Products of the same type are mutual restrictions by local permutation. -/
-theorem res_of_wordType_eq [Finite X] {f g : Fin n → I} (h : wordType f = wordType g)
-    (L : Layout S X) (T : I → X → ℂ) :
-    (L.pow n).Res (tpi fun j => T (f j)) (L.pow n) (tpi fun j => T (g j)) := by
-  obtain ⟨e,he⟩ := perm_of_wordType_eq h
-  have ha : (L.pow n).Local (L.pow n) (fun x j => x (e j)) := fun _ _ _ h j => h _
-  have eq : (fun x => tpi (fun j => T (f j)) (fun j => x (e j))) =
-      tpi (fun j => T (g j)) := by
-    funext x
-    exact Fintype.prod_equiv e _ _ (fun j => by simp only [he])
-  rw [← eq]
-  exact Layout.res_pull _ ha
-
-variable [Finite X] {w p q : ℝ}
-
-/-- Assign each summand a length. Pay width times length. -/
-theorem tp_sum_length [Fintype I] {T : I → X → ℂ}
-    (hw : Width L.supp w)
-    (ℓ : I → ℝ) (hℓ : ∑ i, (2:ℝ)^(-ℓ i) ≤ 1)
-    (h : ∀ i, TP L (T i) (p - w * ℓ i)) :
-    TP L (fun x => ∑ i, T i x) p := by
-  classical
-  apply tp_of_blocks
-  intro ε hε
-  obtain ⟨n,hn,hcard⟩ :=
-    ((Filter.eventually_gt_atTop 0).and (eventually_bits_types I hε)).exists
-  let U (f : Fin n → I) := tpi (fun j => T (f j))
-  let V (a : I → Fin (n+1)) (x : Fin n → X) :=
-    ∑ f : {f // wordType f = a}, U f x
-  refine ⟨n, I → Fin (n+1), inferInstance, V, hn, hcard, ?_, ?_⟩
-  · intro a
-    rcases isEmpty_or_nonempty {f // wordType f = a} with he | hne
-    · exact (TP.zero _ _).congr (fun x => by simp [V])
-    obtain ⟨⟨f,rfl⟩⟩ := hne
-    have hu := TP.tpi (fun j => h (f j))
-    have hw' : Width ((L.pow n).supp ∪ (L.pow n).supp) w :=
-      hw.subset (Set.union_subset (L.supp_pow n) (L.supp_pow n))
-    have hv := hu.sum_res hw' (fun g : {g // wordType g = wordType f} =>
-      res_of_wordType_eq g.property.symm L T)
-    refine hv.mono ?_
-    simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    linarith only [mul_le_mul_of_nonneg_left (bits_wordType_fiber f ℓ hℓ) hw.nonneg,
-                   mul_nonneg hε.le (Nat.cast_nonneg n)]
-  · intro x
-    exact (Fintype.prod_sum (fun j i => T i (x j))).trans
-      (Fintype.sum_fiberwise wordType (fun f => U f x)).symm
-
-/-- Uniform sum bound. -/
-theorem TP.sum [Fintype I] {T : I → X → ℂ}
-    (hw : Width L.supp w) (h : ∀ i, TP L (T i) p) :
-    TP L (fun x => ∑ i, T i x) (p + w * bits I) := by
-  refine tp_sum_length hw (fun _ => bits I) ?_ (fun i => (h i).mono (by linarith))
-  simp only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,
-    Real.rpow_neg (by norm_num : (0:ℝ) ≤ 2), ← div_eq_mul_inv]
-  exact (div_le_one (by positivity)).mpr (card_le_rpow_bits _)
-
-/-- Sharp sum bound, in exponential form. -/
-theorem TP.sum_sharp [Fintype I] {T : I → X → ℂ} {p : I → ℝ}
-    (hw : Width L.supp w) (hw0 : 0 < w)
-    (h : ∀ i, TP L (T i) (p i))
-    (hq : ∑ i, (2:ℝ)^(p i/w) ≤ (2:ℝ)^(q/w)) :
-    TP L (fun x => ∑ i, T i x) q := by
-  refine tp_sum_length hw (fun i => q/w - p i/w) ?_ (fun i => (h i).mono ?_)
-  · simp only [neg_sub, Real.rpow_sub (by norm_num : (0:ℝ)<2), ← Finset.sum_div]
-    exact (div_le_one (by positivity)).mpr hq
-  · exact le_of_eq (by field_simp; ring)
-
-theorem TP.sum_finset {s : Finset I} {T : I → X → ℂ}
-    (hw : Width L.supp w) (h : ∀ i ∈ s, TP L (T i) p) :
-    TP L (fun x => ∑ i ∈ s, T i x) (p + w * Real.logb 2 s.card) := by
-  have h' := TP.sum hw (fun i : s => h i i.property)
-  rw [bits_eq, Fintype.card_coe] at h'
-  exact h'.congr (fun x =>
-    (s.sum_subtype (p := (· ∈ s)) (fun _ => Iff.rfl) (fun i => T i x)).symm)
-
-theorem TP.add {T U : X → ℂ}
-    (h : TP L T p) (k : TP L U q) (hw : Width L.supp w) :
-    TP L (T + U) (max p q + w) := by
-  let V (i : Bool) := if i then T else U
-  have hv : ∀ i, TP L (V i) (max p q) := by
-    intro i
-    cases i
-    · exact k.mono (le_max_right ..)
-    · exact h.mono (le_max_left ..)
-  have z := TP.sum hw hv
-  rw [bits_bool,mul_one] at z
-  exact z.congr (fun x => by simp [V])
-
-theorem TP.neg {T : X → ℂ} (h : TP L T p) : TP L (-T) p := by
-  simpa using h.smul (-1)
-
-theorem TP.sub {T U : X → ℂ}
-    (h : TP L T p) (k : TP L U q) (hw : Width L.supp w) :
-    TP L (T - U) (max p q + w) := by
-  rw [sub_eq_add_neg]
-  exact h.add k.neg hw
 
 end OAI.NumberTheory.Transcendence.Tensor

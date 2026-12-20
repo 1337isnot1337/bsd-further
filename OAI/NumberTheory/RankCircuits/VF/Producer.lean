@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Pool
@@ -23,14 +24,10 @@ def outlook (s : Slot) (X : (z.main.X hiSlot).Flag) (T : (z.main.X s).Flag) :=
 @[legal] theorem legal_outlook (s : Slot) : Legal (outlook z s) := by unfold outlook; legal
 
 /-- Forecast approximation, for one low slot s.
-On dial and cutwise affordable. Close through mist to `Y s`,
-with outlook minimizing through mist. -/
+Close through mist to `Y s`, with outlook minimizing through mist. -/
 structure Forecast (X : (z.main.X hiSlot).Flag) (o : Output z)
     (s : Slot) (F : (z.main.X s).Flag) : Prop where
-  onDial : F.On dial
-  budget (u) :
-    -(z.vf.body s 0).d (F.cut u) / z.main.G.res (wickRatio * s.nu)
-      ≤ z.main.G.res (Q 4200)
+  box : F.box amplitude
   near : F.nd (o.Y s) =ₐ[z.main.G.res mist.v] 0
   optimal (T) :
     T.box amplitude →

@@ -40,25 +40,14 @@ private lemma mp_resample [DecidableEq ι] (i : ι) :
     MeasurePreserving (fun p => Function.update p.2 i p.1)
       (law.prod (cube ι)) (cube ι) := by
   let f (p : ℝ × (ι → ℝ)) := Function.update p.2 i p.1
-  have mf : Measurable f := by
-    refine Measurable.of_eval fun j => ?_
-    by_cases h : j = i
-    · simpa only [f, h, Function.update_self] using measurable_fst
-    · simpa only [f, Function.update_of_ne h] using! (measurable_pi_apply j).comp measurable_snd
+  have mf : Measurable f := (measurable_update' (a := i)).comp measurable_swap
   refine ⟨mf, Eq.symm (Measure.pi_eq fun s ms => ?_)⟩
   have pre : f ⁻¹' (univ.pi s) = s i ×ˢ (univ.pi (Function.update s i univ)) := by
     ext p
-    simp only [f, mem_preimage, mem_pi, mem_univ, forall_true_left, mem_prod]
-    constructor
-    · intro h
-      refine ⟨by simpa using h i, fun j => ?_⟩
-      by_cases he : j = i
-      · simp [he]
-      · simpa [he] using h j
-    · rintro ⟨h, h'⟩ j
-      by_cases he : j = i
-      · simpa [he] using h
-      · simpa [he] using h' j
+    simp only [f, mem_preimage, mem_univ_pi, mem_prod]
+    rw [Function.forall_update_iff p.2 (fun j x => x ∈ s j),
+      Function.forall_update_iff s (fun j t => p.2 j ∈ t)]
+    simp
   rw [Measure.map_apply mf (MeasurableSet.univ_pi ms), pre, Measure.prod_prod, cube,
     Measure.pi_pi]
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), Function.update_self,
@@ -124,12 +113,6 @@ lemma integrable_pow :
 
 lemma moment_nonneg : 0 ≤ moment r s c u :=
   integral_nonneg fun _ => pow_nonneg (le_max_right ..) _
-
-omit [Fintype ι] in
-lemma score_le_one (hc : ∀ i ∈ s, 0 ≤ c i) (hu : 0 ≤ u)
-    {x} (hx : ∀ i, 0 ≤ x i) : score s c u x ≤ 1 :=
-  max_le ((sub_le_self _ (Finset.sum_nonneg fun i hi => mul_nonneg (hc i hi) (hx i))).trans
-    (sub_le_self _ hu)) zero_le_one
 
 lemma moment_congr {d : ι → ℝ} (h : ∀ i ∈ s, c i = d i) :
     moment r s c u = moment r s d u := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Bracket
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
@@ -104,18 +105,6 @@ lemma kill_wall_pow (hv : v.Integral True (fun _ => .E) color)
   obtain ⟨_,h⟩ := param_sections (v := v) (P := P)
   filter_upwards [wall_associated E hv hp hr] with D hD R z hw
   exact thick_one h hf hz z (Kernel.nil_of_wall hD hw)
-
-
-
-lemma kill_wall_flip (hi : color i = .E) (hj : color j = .E) (hr : 0 ≤ r) :
-    ∀ᶠ D in divFilter, ∀ {R} (z : E.world R),
-      wall E .E (QMat.unitRow i - QMat.unitRow j) 0 r D z = 0 →
-      wall E .E (QMat.unitRow j - QMat.unitRow i) 0 r D z = 0 := by
-  obtain ⟨_,h⟩ := param_sections (E := E) (v := QMat.unitRow j - QMat.unitRow i) (P := 0)
-  filter_upwards [kill_wall_pow ((intRow hi).sub (intRow hj)) .zero hr h
-    (fun _ z hz => (param_diff_eq_zero hi z).mpr ((param_diff_eq_zero hj z).mp hz).symm),
-    wall_associated E ((intRow hj).sub (intRow hi)) .zero hr] with D k l R z hz
-  exact Kernel.zero_pow_dvd l.symm.dvd (k z hz)
 
 namespace Coord
 variable (d : Coord)

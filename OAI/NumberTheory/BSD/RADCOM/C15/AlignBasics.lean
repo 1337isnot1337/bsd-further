@@ -112,22 +112,4 @@ lemma proof_short [W.Here] [M.Laws] [M.Action] [BackAPI] [Arithmetic]
       (ha.apart.fits_diff h k he (by linarith) hw') hf hm
       (adm_wall _ ha.apart.row_diff.integral .zero he) ha.kill
 
-variable [W.Zonal] [M.Transfer] [BackAPI] [Arithmetic] [SingleWall]
-
-lemma proof_symm [M.Laws]
-    (ha : M.Align p q A B U V e) (h : p.OK A w) (k : q.OK B w')
-    (he : 0 ≤ e) (hw : 2*e < w) (hw' : 2*e < w') :
-    M.Align q p B A V U e where
-  apart := ha.apart.symm
-  le := ha.right
-  right := ha.le
-  kill := by
-    have hf := ha.apart.symm.fits_diff k h he hw' hw
-    rw [sup_comm, add_comm] at hf ⊢
-    rw [← ((M.apart_H ha.apart.fr h.ok k.ok).commute_cut ha.le ha.right).eq]
-    exact ha.kill.trans (M.wall_ker_le ha.apart.row_diff ⟨_,ha.apart.diff_one⟩ .zero he
-      (ha.apart.fits_diff h k he hw hw') hf
-      (adm_wall _ ha.apart.symm.row_diff.integral .zero he)
-      (kill_wall_flip p.color_z q.color_z he))
-
 end OAI.NumberTheory.BSD.RADCOM.Mix

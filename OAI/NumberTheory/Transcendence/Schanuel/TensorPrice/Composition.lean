@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Duality
@@ -5,8 +6,8 @@ public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Duality
 /-!
 # TensorPrice: amortized splicing and transactions
 
-This file proves the part of the interface called `Laws.splice`,
-and develops properties of transactions preparing for separation.
+This file proves the splicing lemma and develops properties of transactions
+used in the separation argument.
 -/
 
 @[expose] public section
@@ -311,8 +312,6 @@ lemma splice (x : Obj K S) (V : Set (Obj K S)) (hl : Live V)
 lemma Live.mono (h : Live U) (g : U ⊆ V) : Live V :=
   let ⟨_,a,b⟩ := h; ⟨_,g a,b⟩
 
-lemma Live.one : Live (1 : Set (Obj K S)) := ⟨1,rfl,one_ne_zero⟩
-
 lemma Live.singleton (h : x ≠ 0) : Live ({x} : Set (Obj K S)) := ⟨_,rfl,h⟩
 
 lemma Live.mul (h : Live U) (g : Live V) : Live (U*V) :=
@@ -366,9 +365,6 @@ lemma AsymptoticOrder.run (h : AsymptoticOrder U V) [Finite S] [Nonempty S] (hx 
   have e : ⇑(Obj.map id) = id (α := Obj K S) := funext Obj.map_id
   rw [e, Set.image_id, pow_one] at h
   simpa using h hx _ _ g
-
-lemma AsymptoticOrder.buy (h : AsymptoticOrder U V) [Finite S] [Nonempty S] (hx : x ∈ U) : AsymptoticSpan x V := by
-  simpa using h.run hx (s := 1) (z := x) (by rw [one_mul])
 
 lemma AsymptoticOrder.trans (h : AsymptoticOrder U V) (g : AsymptoticOrder V W) (l : Live W) : AsymptoticOrder U W := by
   intro T _ _ f m x hx s z r
@@ -436,12 +432,6 @@ def Supplied (x : Obj K S) (V : Set (Obj K S)) (p : ℝ) : Prop :=
 namespace Supplied
 
 variable {p q : ℝ} {y : Obj K S}
-
-lemma mono (h : Supplied x U p) (g : U ⊆ V) (l : p ≤ q) :
-    Supplied x V q :=
-  let ⟨r,e,J,f,n,b,t,j,z⟩ := h
-  ⟨r,e,J,f,n,b.trans l,t,j,fun i =>
-    let ⟨y,a,r⟩ := z i; ⟨y,g a,r⟩⟩
 
 lemma of_mem (h : x ∈ U) : Supplied x U 0 := by
   obtain ⟨r,rfl⟩ := x.exists_rep

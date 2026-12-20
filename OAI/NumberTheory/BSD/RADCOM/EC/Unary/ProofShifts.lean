@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.ProofDeck
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Higher
@@ -43,14 +44,14 @@ private theorem shifts {u : X ⟶ X} {T : Line X} (h : T.Polar) (hu : (T.pull u)
     pull _ x := (Bundle.Hpull_delta hf hg s u x).symm
   }⟩⟩
 
-public theorem unaryShifts [Curve.ThetaPositive] [CubeLaw] [Cohigher] :
+public theorem unaryShifts [Curve.ThetaPositive] [CubeLaw] :
     UnaryShifts where
   pi {_} _ E {F} _ _ _ {n} hn := by
     have hn' : n ≠ 0 := by rintro rfl; simp at hn
     apply shifts
-    · exact Cohigher.polarized_pi _ (fun i => (E i).theta_polar F)
+    · exact Line.polar_pi _ (fun i => (E i).theta_polar F)
     rw [pull_box _ (fun i => n • 𝟙 ((E i).X F)) _ (fun _ => rfl)]
-    apply Cohigher.polarized_pi
+    apply Line.polar_pi
     intro i
     have hn2 := sq_pos_of_ne_zero hn'
     apply (((E i).theta_polar F).nsmul (show 0 < (n^2).toNat by omega)).of_pic

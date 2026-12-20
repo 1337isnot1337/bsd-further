@@ -83,9 +83,6 @@ lemma vec_emb : x.vec ∘ x.chart.emb = x.symEq := by
   · erw [Chart.emb_enum]
     exact (cast_heq ..).symm.trans (heq_of_eq (x.tab.symm_apply i ω).symm)
 
-lemma vec_surjective : Function.Surjective x.vec :=
-  Function.Surjective.of_comp (by rw [x.vec_emb]; exact x.symEq.surjective)
-
 abbrev backing (i) :
     (XKit.item x.ordered i).Ω ≃ (XKit.item c i).Ω := (E.code _).back
 
@@ -130,11 +127,6 @@ lemma atQ (v : E.Mode) (s : E.Spot → ℝ) (T : Test (E.port v) c.Ω) :
     exact congrArg (fun p => E.D * s p.val) (x.chart.enum.apply_symm_apply (x.idx i))
   rw [← he]
   exact XLab.pay_iso _ (x.iso _) (XKit.rig_run c _) _
-
-lemma chart_q (v : E.Mode) (u : ℝ) (T : Test (E.port v) c.Ω) :
-    x.chart.q v u (T.pull x.vec) =
-      c.Q v (fun _ => E.D * u) (T.dil E.D) / E.Z :=
-  atQ x v (fun _ => u) T
 
 lemma feed_le_reveals (t : E.Spot → ℝ) (s : c.I → ℝ)
     (e : ∀ i, t (x.idx i).val = s i) {P : Flow.Ports} :

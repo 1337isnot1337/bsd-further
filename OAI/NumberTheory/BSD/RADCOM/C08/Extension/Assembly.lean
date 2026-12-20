@@ -3,14 +3,14 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Prep
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Task
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Display
 
 namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Coh Diag Filter
 universe u
 
-variable [Pen.FamilyService] [SeatTheory.{u}] [MixedTheory.{u}] [LiftTheory.{u}]
+variable [SeatTheory.{u}] [MixedTheory.{u}] [LiftTheory.{u}]
 
 section
 variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]

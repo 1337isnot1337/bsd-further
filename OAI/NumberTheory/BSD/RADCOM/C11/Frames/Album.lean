@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.API
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Mass
 public import OAI.NumberTheory.BSD.RADCOM.C11.DToE
 public import OAI.NumberTheory.BSD.RADCOM.C11.Dimension
@@ -90,7 +91,7 @@ variable {W : C.Ob} {β : Beta} {w : Plane β W} {P : WordOps W} {j : Album W}
 variable [DecidableEq I] [Nonempty I]
 
 set_option synthInstance.maxSize 1024 in
-theorem Correct.scored_int [Label.Scored.API] (hj : j.Correct w P)
+theorem Correct.scored_int (hj : j.Correct w P)
     (x : I → ℤ) (z : I → ℍ) (n : ℤ) :
     (j.gram I).Scored (P.evalD w.words (probe ∘ z) (n • unaryLine x))
       (fun H => n • H.quad (castTimes x z)) := by
@@ -111,7 +112,7 @@ theorem Correct.scored_int [Label.Scored.API] (hj : j.Correct w P)
       rw [QMat.diag_mul_apply]; rfl
     rw [e]; rfl
 
-theorem Correct.scored [Label.Scored.API] (hj : j.Correct w P)
+theorem Correct.scored (hj : j.Correct w P)
     (x : I → ℤ) (z : I → ℍ) :
     (j.gram I).Scored (P.evalD w.words (probe ∘ z) (unaryLine x))
       (fun H => H.quad (castTimes x z)) := by

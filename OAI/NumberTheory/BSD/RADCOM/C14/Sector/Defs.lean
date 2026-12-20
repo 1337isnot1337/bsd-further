@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Basic
@@ -56,16 +57,11 @@ lemma le_sum (U : ι → W.G.Back.Cut) (i : ι) :
     U i * Z.part i ≤ Z.sum U :=
   Finset.le_sup (f := fun i => U i * Z.part i) (Finset.mem_univ i)
 
-lemma le_lsum (v : W.Place) (h : ℝ) (U : ι → W.C.Back.Cut) (i : ι) :
-    U i ⊛ Z.bar v h i ≤ Z.lsum v h U :=
-  Finset.le_sup (f := fun i => U i ⊛ Z.bar v h i) (Finset.mem_univ i)
-
 variable {Z}
 
 lemma Good.le (h : Z.Good) (i : ι) : Z.part i ≤ (W.H Z.E).full :=
   h.direct.le i
 
-lemma Even.neutral (h : Z.Even) : W.Neutral Z.E := h.register.neutral
 lemma Even.pos (h : Z.Even) : 0 < W.r Z.E := h.register.pos
 
 end Sector

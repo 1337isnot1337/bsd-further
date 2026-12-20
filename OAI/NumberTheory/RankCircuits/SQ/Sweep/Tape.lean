@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -34,8 +35,7 @@ variable (i : I)
 abbrev best (X : (z.X (q.s i)).Sub) (M : (k.screen (q.s i)).Sub) :=
   (k.cog (q.good_f i)).Best (k.read (q.s i) X) M
 
-/-- Variant of `Correction.Wheel.schedule` with external-to-the-chain
-parameters (the legal family needed for Varying Flags). -/
+/-- Choose a legal family of stores on the same grid, optimal at each cut. -/
 theorem stores (T : B → q.Card i) (grid : ∀ b, (T b).On (q.face i).grid)
     (l : Legal T) :
     ∃ M : B → q.Store i,
@@ -159,10 +159,6 @@ theorem over (i) {t} (h : q.wall i < t) : x.gate i t = ⊥ :=
 
 theorem mono (i) : Antitone (x.gate i) := fun _ _ h =>
   ⟨(x.T i).antitone h,(x.M i).antitone h⟩
-
-theorem aligned (i) {t u} (h : Together q.η t u) :
-    x.gate i t = x.gate i u :=
-  Prod.ext ((q.face i).equal (x.target i) h) ((q.face i).equal (x.stored i) h)
 
 theorem sound (p : x.Paid) (i t) :
     Sound (q.good_f i) (x.gate i t).1 (x.gate i t).2 :=

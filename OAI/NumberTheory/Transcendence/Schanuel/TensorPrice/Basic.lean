@@ -4,8 +4,8 @@ module
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Tensor
 public import OAI.NumberTheory.Transcendence.Tensor.Price
 public import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Defs
-public import OAI.NumberTheory.Transcendence.Tensor.Flat.Profile
-public import Mathlib.NumberTheory.NumberField.Basic
+public import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 public import Mathlib.Algebra.Group.Pointwise.Set.BigOperators
 
 @[expose] public section
@@ -169,12 +169,6 @@ lemma ρ_res {x y} (h : x.Res y) : p.ρ y ≤ p.ρ x := by
   rw [p.ρ_of hy, p.ρ_of (h.ne hy)]
   exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (p.res h)
 
-@[simp] lemma ρ_one : p.ρ 1 = 1 := by simp [ρ]
-
-lemma ρ_prod {J : Type*} (s : Finset J) (f : J → Obj K S) :
-    p.ρ (∏ i ∈ s, f i) = ∏ i ∈ s, p.ρ (f i) :=
-  map_prod (⟨⟨p.ρ,p.ρ_one⟩,p.ρ_mul⟩ : Obj K S →* ℝ) _ _
-
 end Price
 
 /-! ### Changing the sites and scale -/
@@ -328,19 +322,6 @@ end Price
 /-- Price comparisons and geometry of wire metrics. -/
 class Laws : Prop where
 
-  /-- General purchase introduction. To prove a purchase:
-  at each accuracy it suffices to ticket at sufficiently large
-  multiples of some fixed block size. Even packets known to be
-  purchasable suffice. -/
-  splice {K S : Type} [Field K] (x : Obj K S) (V : Set (Obj K S)) (hl : Live V)
-    (h : ∀ c : ℝ, 0 < c → ∀ ε : ℝ, 0 < ε →
-      ∃ (J : ℕ), 0 < J ∧
-        ∃ (A : Alpha K S), A.Finite ∧
-        (∀ m y, (m,y) ∈ A → 0 < m → AsymptoticSpan y (V^m)) ∧
-        ∀ᶠ n in atTop,
-          DualBound (Words A (J*n)) (c * (J*n : ℕ)) (ε * (J*n : ℕ)) (x^(J*n))) :
-    AsymptoticSpan x V
-
   /-- Tropical separation implies transactions, including all spectators. -/
   compare {K S : Type} [Field K] [Finite S] [Nonempty S]
     (U V : Set (Obj K S)) (hu : U.Finite) (hu' : Live U)
@@ -366,29 +347,12 @@ class Laws : Prop where
   compact {K S : Type} [Field K] (D : S → S → ℝ) :
     IsCompact {p : Price K S | ∀ a b, p.d a b ≤ D a b}
 
-  /-- Extend exactly on complex tensors. Fit to ordinary profile
-  formalism (for Plane) below. -/
-  lift {K S : Type} [Field K] (σ : K →+* ℂ) (p : Price K S) :
-    ∃ q : Price ℂ S, ∀ x, q (Obj.base σ x) = p x
-  profile (p : Price ℂ Plane) :
-    ∃ v : Flat.Profile, ∀ {X} [Finite X] [Nonempty X] (L : Layout Plane X) t,
-      v.ρ L t = p.ρ (Raw.of L t).obj
-
   /-- Sharp sum cost at the actual site set. -/
   summation {K S : Type} [Field K] (p : Price K S)
     {X I J : Type} [Finite X] [Finite I] [Fintype J] [Nonempty J]
     (L : Layout S X) (t : J → X → K)
     (g : I → S) (h : L.supp ⊆ Set.range g) :
     ∃ j, p (Raw.of L (∑ j, t j)).obj ≤ p (Raw.of L (t j)).obj + p.width g * bits J
-
-  wire {K S : Type} [Field K] (p : Price K S)
-    (a b : S) (X : Type) [Finite X] [Nonempty X] :
-    p (Raw.edge K a b X).obj = p.d a b * bits X
-
-  label {K S : Type} [Field K] (p : Price K S)
-    {I : Type} [Finite I] (g : I → S)
-    (X : Type) [Finite X] [Nonempty X] :
-    p (Raw.label K g X).obj = p.width g * bits X
 
   width_mono {K S : Type} [Field K] (p : Price K S)
     {I J : Type} [Finite I] [Finite J] (f : I → S) (g : J → S)
@@ -419,13 +383,6 @@ class Laws : Prop where
 
 variable [Laws]
 
-lemma compare_one [Finite S] [Nonempty S]
-    (x y : Obj K S) (hne : x ≠ 0) (hne' : y ≠ 0)
-    (h : ∀ p : Price K S, p x ≤ p y) :
-    AsymptoticOrder {x} {y} :=
-  Laws.compare _ _ (Set.finite_singleton _) ⟨_,rfl,hne⟩ (Set.finite_singleton _) ⟨_,rfl,hne'⟩
-    (by rintro p _ rfl; exact ⟨_,rfl,h p⟩)
-
 lemma buy_of_prices [Finite S] [Nonempty S] (x : Obj K S)
     (V : Set (Obj K S)) (hV : V.Finite) (hl : Live V)
     (h : ∀ p : Price K S, ∃ y ∈ V, p x ≤ p y) :
@@ -442,21 +399,6 @@ lemma buy_of_prices [Finite S] [Nonempty S] (x : Obj K S)
   rw [e, Set.image_id, pow_one] at t
   specialize t (by simp) 1 x (by rw [one_mul])
   simpa using t
-
-omit [Laws] in
-lemma Price.mono_context (p : Price K S)
-    (x y : Obj K S) (hy : y ≠ 0)
-    (h : ∀ {T} [Finite T] [Nonempty T] (f : S → T) (m : ℕ) (s z : Obj K T),
-      (s * Obj.map f x ^ m).Res z → AsymptoticSpan z {s * Obj.map f y ^ m}) :
-    p x ≤ p y := by
-  have t : AsymptoticOrder {x} {y} := by
-    intro T _ _ f m
-    rw [Set.image_singleton, Set.image_singleton, Set.singleton_pow, Set.singleton_pow]
-    rintro _ rfl s z g
-    rw [Set.singleton_mul_singleton]
-    exact h _ _ _ _ g
-  obtain ⟨_,rfl,b⟩ := p.tx (Set.finite_singleton _) ⟨_,rfl,hy⟩ t
-  exact b
 
 namespace Price
 

@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Order.TeichmullerTukey
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Trick
 
 /-!
@@ -9,8 +10,8 @@ A bid is an upper bound on prospective price. A menu of bids is
 admissible if on products it bounds the floor from above.
 We maximize the admissible set of bids (a way to minimize prices).
 
-No finiteness-of-excess condition is used **in Zorn itself**;
-for maximal bids to determine actual prices, we will require a
+Maximizing a menu only uses the finite character of the list tests.
+For maximal bids to determine actual prices, we will require a
 finite-real-excess bid for every live pile. The layout identity trick
 will let us check it just for layout identities.
 -/
@@ -25,6 +26,16 @@ open scoped Classical
 open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
+
+/-- Each list tests only a finite subset of a menu. -/
+theorem maximal_list_test {α : Type*} (P : List α → Prop) {s : Set α}
+    (h : ∀ l, (∀ b ∈ l, b ∈ s) → P l) :
+    ∃ t, s ⊆ t ∧ Maximal (fun t : Set α => ∀ l, (∀ b ∈ l, b ∈ t) → P l) t := by
+  refine Order.IsOfFiniteCharacter.exists_maximal
+    (F := {t | ∀ l, (∀ b ∈ l, b ∈ t) → P l}) ?_ h
+  intro x
+  exact ⟨fun hx _ sub _ l hl => hx l fun b hb => sub (hl b hb),
+    fun hx l hl => hx _ (fun _ hb => hl _ hb) (List.finite_toSet l) l (fun _ hb => hb)⟩
 
 variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
   {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
@@ -78,23 +89,6 @@ lemma Admissible.mono {n : Set (Bid s D)} (sub : n ⊆ m)
     (h : Admissible E a m) : Admissible E a n :=
   fun l hl => h l (fun b hb => sub (hl b hb))
 
-lemma Admissible.maximize_within (h : Admissible E a m) {R : Set (Bid s D)}
-    (sub : m ⊆ R) :
-    ∃ n, m ⊆ n ∧ Maximal (fun n => Admissible E a n ∧ n ⊆ R) n := by
-  refine zorn_subset_nonempty {n | Admissible E a n ∧ n ⊆ R} ?_ m ⟨h,sub⟩
-  intro c hc ch ne
-  refine ⟨⋃₀ c, ⟨?_, Set.sUnion_subset fun t ht => (hc ht).2⟩,
-    fun _ ht => Set.subset_sUnion_of_mem ht⟩
-  intro l hl
-  have : ∀ b : {b // b ∈ l}, ∃ t : c, b.1 ∈ t.1 := by
-    intro b
-    obtain ⟨t,ht,hb⟩ := hl b.1 b.2
-    exact ⟨⟨t,ht⟩,hb⟩
-  choose f p using this
-  have := ne.coe_sort
-  obtain ⟨t,ht⟩ := ch.directedOn.directed_val.finite_le f
-  exact (hc t.property).1 l fun b hb => ht ⟨b,hb⟩ (p ⟨b,hb⟩)
-
 lemma admissible_range {ι : Type*} (f : ι → Bid s D) :
     Admissible E a (Set.range f) ↔ ∀ l : List ι, Safe E a (l.map f).prod := by
   constructor
@@ -116,7 +110,7 @@ def Full (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) : Prop :=
   Maximal (Admissible E a) m
 
 lemma Admissible.maximize (h : Admissible E a m) : ∃ n, m ⊆ n ∧ Full E a n := by
-  simpa [Full] using h.maximize_within (Set.subset_univ m)
+  exact maximal_list_test (fun l : List (Bid s D) => E.Safe a l.prod) h
 
 lemma Full.adm (h : Full E a m) : Admissible E a m := h.1
 

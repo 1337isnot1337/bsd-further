@@ -56,9 +56,6 @@ theorem Book.read_le (h : R.Book H) (ha : 0 ≤ a) (hu : 0 ≤ u) (haw : a+u ≤
   exact (Arr.map_mono _ (h.pre_le (add_nonneg ha hu) haw)).trans
     (h.suf_le hu (le_add_of_nonneg_left ha))
 
-theorem Book.rev (h : R.Book H) : R.rev.Book H :=
-  ⟨h.bound, h.suf_le, h.pre_le⟩
-
 theorem Book.sup (h : R.Book H) (h' : R.Book J) : R.Book (H ⊔ J) where
   bound hw := sup_le (h.bound hw) (h'.bound hw)
   pre_le hu huw := by
@@ -87,10 +84,6 @@ theorem Good.last_suf_le (h : R.Good) (hd : 0 ≤ d) (hdw : d ≤ w) (U : C.Cut)
   have := (R.suf w d).map_mono hle
   rw [← Arr.map_comp, h.suf_put hd hdw, Ob.map_id, inf_eq_left.mpr (by wt)] at this
   exact this
-
-theorem Book.last_le (h : R.Book H) (hh : R.Good) (hd : 0 ≤ d) (hdw : d ≤ w) :
-    R.last d w (H w) ≤ H d :=
-  (hh.last_suf_le hd hdw _).trans (h.suf_le hd hdw)
 
 theorem Book.last_anti (h : R.Book H) (hh : R.Good)
     (hd : 0 ≤ d) (hdu : d ≤ u) (huw : u ≤ w) :
@@ -140,11 +133,6 @@ theorem Stops.len_eq (h : R.Stops H N) (ht : R.Tree H) (hh : R.Good)
   rw [h.last hh hd hdw (by linarith), Cut.len_bot, sub_sub_cancel] at e
   linarith
 
-theorem Calibrated.rev (h : R.Calibrated) : R.rev.Calibrated where
-  toGood := h.toGood.rev
-  pos := h.pos
-  len_full := h.len_full
-
 theorem Book.len_le (h : R.Book H) (hh : R.Calibrated) (hw : 0 ≤ w) :
     len (H w) ≤ R.ρ * w :=
   (len_mono (h.bound hw)).trans_eq (hh.len_full hw)
@@ -191,9 +179,6 @@ theorem lang_self_le (H) (t) : R.lang H t t ≤ H t := by
   have hh := h.lang_pre H (le_refl t)
   rwa [h.pre_self, Ob.map_id, inf_eq_left.mpr (by wt)] at hh
 
-theorem lang_of_full (w) (he : H t = R.full t) : R.lang H t w = R.full w :=
-  (R.lang_bound ..).antisymm (h.le_lang le_rfl (by intros; rw [he]; wt))
-
 theorem lang_read_le (H) (t) (ha : 0 ≤ a) (haw : a+u ≤ w) :
     (R.read w a u).map (R.lang H t w) ≤ R.lang H t u := by
   refine h.le_lang (by wt) (fun b hb hbu => ?_)
@@ -218,21 +203,6 @@ theorem le_lang (ht : 0 ≤ t) (hw : 0 ≤ w) : H w ≤ R.lang H t w :=
 
 theorem lang_self (ht : 0 ≤ t) : R.lang H t t = H t :=
   (hh.lang_self_le ..).antisymm (h.le_lang hh ht ht)
-
-theorem lang_anti (hu : 0 ≤ u) (hut : u ≤ t) (htw : t ≤ w) :
-    R.lang H t w ≤ R.lang H u w := by
-  refine hh.le_lang (by wt) fun a ha haw => ?_
-  rcases le_total (a+t) w with h'|h'
-  · rw [← hh.pre_read ha h' hut, Arr.map_comp]
-    exact (Arr.map_mono _ (hh.lang_read H ha h')).trans (h.pre_le hu hut)
-  · have hb := sub_nonneg.mpr htw
-    have hbw := (sub_add_cancel w t).le
-    have hc : 0 ≤ a-(w-t) := by linarith
-    have hct : a-(w-t)+u ≤ t := by linarith
-    have e := hh.read_read hb hbw hc hct
-    rw [add_sub_cancel] at e
-    rw [← e, Arr.map_comp]
-    exact (Arr.map_mono _ (hh.lang_read H hb hbw)).trans (h.read_le hc hu hct)
 
 end Book
 

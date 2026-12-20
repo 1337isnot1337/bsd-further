@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.SectionsHom
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.TestOps
@@ -100,7 +101,7 @@ theorem IsGrid.vol_tensorRight (w : W.IsGrid s rw m) (X : C.Ob)
 
 namespace Iso
 
-variable [SectionsTheory] [HMat.RegionTheory] {n : ℝ} {X : C.Ob}
+variable [SectionsTheory] {n : ℝ} {X : C.Ob}
   {f : Face → HMat ℕ → C.Arr}
   (i : (W.tensorRight X).Iso (s.dom rw) Z f)
   (w : W.IsGrid s rw m) (z : Z.IsGrid s rw n)

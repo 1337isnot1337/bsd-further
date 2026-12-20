@@ -122,11 +122,6 @@ theorem defect_add (i : I) :
     defect (fun t => b t + c t) i = defect b i + defect c i := by
   rw [defect, defect, defect, Finset.sum_add_distrib, add_sub_add_comm]
 
-variable (b) in
-theorem defect_mul (r : ℝ) (i : I) :
-    defect (fun t => r * b t) i = r * defect b i := by
-  rw [defect, defect, ← Finset.mul_sum, mul_sub]
-
 theorem defect_sum {K : Type*} (s : Finset K) (d : K → Term I J → ℝ) (i : I) :
     defect (fun t => ∑ k ∈ s, d k t) i = ∑ k ∈ s, defect (d k) i := by
   unfold defect
@@ -179,20 +174,12 @@ private theorem bound (hd : ∀ᶠ k in F, Law (d k)) {L : ℝ}
     filter_upwards [hlo, hD, hM] with k hlo hD hM
     exact (atom_le hlo i j).trans
       (add_le_add (sub_le_sub (add_le_add hD hM) le_rfl) le_rfl)
-  | sup a b ha hb =>
+  | sup a b ha hb | inf a b ha hb =>
     obtain ⟨A, hA⟩ := ha
     obtain ⟨B, hB⟩ := hb
     refine ⟨A + B - L, ?_⟩
     filter_upwards [hd, hlo, hA, hB] with k hd hlo hA hB
-    rw [le_sub_iff_add_le]
-    exact (add_le_add le_rfl (hlo _)).trans ((hd.submod _ _).trans (add_le_add hA hB))
-  | inf a b ha hb =>
-    obtain ⟨A, hA⟩ := ha
-    obtain ⟨B, hB⟩ := hb
-    refine ⟨A + B - L, ?_⟩
-    filter_upwards [hd, hlo, hA, hB] with k hd hlo hA hB
-    rw [le_sub_iff_add_le, add_comm _ L]
-    exact (add_le_add (hlo _) le_rfl).trans ((hd.submod _ _).trans (add_le_add hA hB))
+    linarith [hd.submod a b, hlo (.sup a b), hlo (.inf a b)]
 
 /-- Ultralimit of laws with lower and upper bounds exists. -/
 theorem Law.ultralimit {U : Ultrafilter K} (hd : ∀ᶠ k in U, Law (d k)) {L : ℝ}

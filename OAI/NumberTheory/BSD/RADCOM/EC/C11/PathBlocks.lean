@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Relative
@@ -33,7 +34,7 @@ lemma Degree.multiply {F : Type} [Field F] {φ : KB →+* F}
   rw [add_comm] at hs
   exact ⟨x,hx,y,hy, Line.pencil_surj hx hy hxy hvan hs⟩
 
-lemma IsTwist.row_blocks [Cohigher] [Fintype I] [Fintype J] [Fintype K]
+lemma IsTwist.row_blocks [Fintype I] [Fintype J] [Fintype K]
     {L₁ L₂ : Line M} {q₁ q₂} (h₁ : IsTwist L₁ q₁) (h₂ : IsTwist L₂ q₂)
     (hq : 2 ≤ q₁) (hlt : q₁ < q₂)
     (e : I ⊕ J ≃ K) (a : K → Γ) (w : K → ℤ) :

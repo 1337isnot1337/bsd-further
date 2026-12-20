@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Extract
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.PositiveScore
@@ -28,7 +29,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 open Sheet Filter MeasureTheory Gauss
 
 variable {k : Kinds} {T : Tower} {C : Sheet}
-variable [HMat.RegionTheory]
 
 
 namespace ResTest.Valid

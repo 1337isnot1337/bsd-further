@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Meter.Lattice
-public import OAI.NumberTheory.RankCircuits.NSA.Chain
+public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
 
 @[expose] public section
 noncomputable section
@@ -25,8 +26,6 @@ variable (s : Grain G)
 
 def atMark (u : IPred s.cell) (t : ℝˢ) : Prop :=
   ∀ i, i ∈ u ↔ s.right i ≤ t
-
-@[legal] theorem legal_atMark : Legal (atMark s) := by unfold atMark; legal
 
 private theorem le {t v u} (m : t ∈ s) (n : v ∈ s)
     (p : atMark s u t) (q : atMark s u v) : t ≤ v := by

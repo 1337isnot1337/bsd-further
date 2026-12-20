@@ -90,24 +90,8 @@ section
 variable (A) (d : A.K ↪ ℕ) (l r l' r' : A.K → ℝ) [IsEmpty A.K]
 
 omit [s.PlugLaw] in
-lemma trayWindows_empty : s.trayWindows A l r = 1 := by
-  rw [trayWindows, Finset.univ_eq_empty, Finset.ten_empty]
-
-omit [s.PlugLaw] in
-lemma trayBetween_empty : s.trayBetween A l r l' r' = 1 := by
-  rw [trayBetween, Finset.univ_eq_empty, Finset.ten_empty]
-
-omit [s.PlugLaw] in
-lemma trayWindowsRetag_empty : s.trayWindowsRetag A d l r = 1 := by
-  rw [trayWindowsRetag, Finset.univ_eq_empty, Finset.ten_empty]
-
-omit [s.PlugLaw] in
 lemma tray_empty : s.tray A = 1 := by
   rw [tray, Finset.univ_eq_empty, Finset.ten_empty]
-
-omit [s.PlugLaw] in
-lemma trayProject_empty : s.trayProject A l r = 1 := by
-  rw [trayProject, Finset.univ_eq_empty, Finset.ten_empty]
 
 omit [s.PlugLaw] in
 lemma trayRetag_empty : s.trayRetag A d = 1 := by
@@ -119,21 +103,6 @@ section
 variable (A) (d : A.K ↪ ℕ) (l r l' r' : A.K → ℝ) [Subsingleton A.K]
 
 omit [s.PlugLaw] in
-lemma trayWindows_subsingleton (k : A.K) :
-    s.trayWindows A l r = s.window (A.ind k) (A.ink k) (l k) (r k) :=
-  Finset.ten_univ_unique _ _
-
-omit [s.PlugLaw] in
-lemma trayBetween_subsingleton (k : A.K) :
-    s.trayBetween A l r l' r' = s.between (A.ind k) (A.ink k) (l k) (r k) (l' k) (r' k) :=
-  Finset.ten_univ_unique _ _
-
-omit [s.PlugLaw] in
-lemma trayWindowsRetag_subsingleton (k : A.K) :
-    s.trayWindowsRetag A d l r = s.retag (.ind (A.ink k)) (.ind (d k))
-      (s.indPlug (A.ind k) (l k) (r k)) := Finset.ten_univ_unique _ _
-
-omit [s.PlugLaw] in
 lemma tray_subsingleton (k : A.K) :
     s.tray A = s.full (A.ind k) (A.ink k) := Finset.ten_univ_unique _ _
 
@@ -141,11 +110,6 @@ omit [s.PlugLaw] in
 lemma trayProject_subsingleton (k : A.K) :
     s.trayProject A l r = s.project (A.ind k) (A.ink k) (l k) (r k) :=
   Finset.ten_univ_unique _ _
-
-omit [s.PlugLaw] in
-lemma trayRetag_subsingleton (k : A.K) :
-    s.trayRetag A d = s.retag (.ind (A.ink k)) (.ind (d k))
-      (s.indPlug (A.ind k) 0 (A.ind k).h) := Finset.ten_univ_unique _ _
 
 end
 
@@ -155,15 +119,6 @@ variable (d : A.K ↪ ℕ) (l r l' r' : A.K → ℝ)
   (h : Function.Surjective e₁.ind)
   (h₁ : ∀ k, A.ink (e₁.ind k) = A₁.ink k)
 include h h₁
-
-lemma trayWindows_surj :
-    s.trayWindows A l r =
-      s.trayWindows A₁ (l ∘ e₁.ind) (r ∘ e₁.ind) := by
-  unfold trayWindows
-  refine Finset.ten_univ_pull e₁.ind h (s.commuteTray A l r) ?_
-  · intro k
-    rw [e₁.verts, h₁, window_map]
-    rfl
 
 lemma tray_surj :
     s.tray A =
@@ -182,15 +137,6 @@ lemma trayProject_surj :
     rw [e₁.verts, h₁, project_map]
     rfl
 
-lemma trayRetag_surj :
-    s.trayRetag A d =
-      s.trayRetag A₁ (e₁.ind.trans d) := by
-  unfold trayRetag
-  refine Finset.ten_univ_pull e₁.ind h (s.commuteTrayRetag A d 0 (fun k => (A.ind k).h)) ?_
-  · intro k
-    rw [h₁, e₁.verts, Fees.indPlug_map]
-    rfl
-
 end
 
 section
@@ -200,19 +146,6 @@ variable (d : A.K ↪ ℕ) (l r l' r' : A.K → ℝ)
   (h₁ : ∀ k, A.ink (e₁.ind k) = A₁.ink k)
   (h₂ : ∀ k, A.ink (e₂.ind k) = A₂.ink k)
 include h h₁ h₂
-
-lemma trayWindows_split :
-    s.trayWindows A l r =
-      s.trayWindows A₁ (l ∘ e₁.ind) (r ∘ e₁.ind) *
-      s.trayWindows A₂ (l ∘ e₂.ind) (r ∘ e₂.ind) := by
-  unfold trayWindows
-  refine Finset.ten_univ_split e₁.ind e₂.ind h.disj h.cover (s.commuteTray A l r) ?_ ?_
-  · intro k
-    rw [e₁.verts, h₁, window_map]
-    rfl
-  · intro k
-    rw [e₂.verts, h₂, window_map]
-    rfl
 
 lemma tray_split :
     s.tray A =

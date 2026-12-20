@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Fold
+public import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
 
 /-!
 # Method of types for soft sums
@@ -112,27 +114,5 @@ lemma sum_groupWord (T : I → X → K) (n : ℕ) :
     tpow (∑ i, T i) n = ∑ a, groupWord T a := by
   rw [sum_word]
   exact (Fintype.sum_fiberwise wordType _).symm
-
-variable {E : Type}
-
-omit [DecidableEq I] [Fintype I] in
-lemma DisjointFamily.word_pow {s : Finset E} {V : View E X} {T : I → X → K}
-    (hd : DisjointFamily s V T) (n : ℕ) :
-    DisjointFamily s (V.pow n) (word T) := by
-  intro a ha f g x y r hx hy
-  exact funext fun i => hd a ha _ _ _ _ (r i)
-    (fun z => hx (Finset.prod_eq_zero (Finset.mem_univ i) z))
-    (fun z => hy (Finset.prod_eq_zero (Finset.mem_univ i) z))
-
-omit [DecidableEq I] [Fintype I] in
-lemma Cell.word_iso {a : Counts I n} (f g : Cell a)
-    (V : View E X) (T : I → X → K) :
-    ∃ e : (Fin n → X) ≃ (Fin n → X),
-      (∀ b x y, (V.pow n).rel b x y ↔ (V.pow n).rel b (e x) (e y)) ∧
-        ∀ x, word T f.val x = word T g.val (e x) := by
-  obtain ⟨d, hd⟩ := perm_of_wordType_eq (g.2.trans f.2.symm)
-  refine ⟨d.symm.arrowCongr (Equiv.refl X), fun b x y => ?_, fun x => ?_⟩
-  · exact (d.forall_congr_right).symm
-  · symm; exact Fintype.prod_equiv d _ _ fun i => by dsimp only; rw [hd]; rfl
 
 end OAI.NumberTheory.HeckeWeil.T

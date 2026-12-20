@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.IRes
+public import OAI.NumberTheory.Transcendence.Tensor.Layout
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Defs
 
 /-!
@@ -64,16 +65,5 @@ theorem rel_layout_encode (s : S) (x y : X) :
 /-- The tensor: sum of weighted basis vectors indexed by observations. -/
 def expand [AddCommMonoid K] (T : X → K) : V.Space → K :=
   push V.encode T
-
-variable {V}
-
-/-- Restriction over a subring on tensors given by views. -/
-def IRes [CommRing K] (R : Subring K) (V : View S X) (T : X → K)
-    (W : View S Y) (U : Y → K) : Prop :=
-  V.layout.IRes R (V.expand T) W.layout (W.expand U)
-
-/-- Restriction on tensors given by views. -/
-abbrev Res [CommRing K] (V : View S X) (T : X → K) (W : View S Y) (U : Y → K) : Prop :=
-  V.IRes ⊤ T W U
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.View

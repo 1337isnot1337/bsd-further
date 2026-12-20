@@ -14,7 +14,7 @@ open scoped Classical
 
 /-! Finite ray groups and smooth quotients. -/
 
-variable {K : Type} [Field K] [NumberField K]
+variable {K : Type*} [Field K] [NumberField K]
 
 
 def divAdd : Additive Kˣ →+ D K where
@@ -51,7 +51,7 @@ lemma ray_surj (F : D K) (c : F.Ray) :
     ∃ I, Away F.bad I ∧ F.ray I = c :=
   ⟨_, c.out.property, (ray_mk c.out).trans (Quotient.out_eq _)⟩
 
-lemma class_representatives (K : Type) [Field K] [NumberField K] :
+lemma class_representatives (K : Type*) [Field K] [NumberField K] :
     ∃ s : Set (D K), s.Finite ∧ ∀ J, ∃ I ∈ s, ∃ x : Kˣ, divisor (x : K) = J-I := by
   let Cl := FI K ⧸ (toPrincipalIdeal (𝓞 K) K).range
   have : Finite Cl := Finite.of_equiv _ (ClassGroup.equiv K).toEquiv
@@ -140,11 +140,6 @@ lemma Smooth.post (h : Smooth t q) (f : A →+ B) : Smooth t (f.comp q) :=
 lemma Smooth.mono (h : Smooth t q) (s : t ⊆ u) : Smooth u q :=
   let ⟨_,hr⟩ := h
   hr.smooth (by simpa)
-
-lemma Smooth.congr {q' : D K →+ A} (h : Smooth t q)
-    (e : ∀ I, Away t I → q I = q' I) : Smooth t q' :=
-  let ⟨n,hr⟩ := h
-  ⟨n,fun x hx ↦ by rw [← e _ (by simpa using hx.away)]; exact hr x hx⟩
 
 lemma Smooth.move (h : Smooth t q) (hi : Away t I) (u : Finset (V K)) :
     ∃ J, Away u J ∧ q J = q I := by

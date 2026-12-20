@@ -93,10 +93,6 @@ lemma H₀_right_sub (h : τ.Good A) (d : Disjoint τ.roots t)
 
 variable {I : Type} {X : I → Type} {x : ∀ i, XStation E.C (X i)} (w : E.Batch x)
 
-lemma H₀_batch [Finite I] (l : L₀ w.roots f) :
-    H₀ w.roots f = (start w.roots).H (tap w.sym) f :=
-  H_congr (good_roots ..) (w.good _) l (.le (w.to_roots _)) (.le (w.from_roots _))
-
 lemma Hw_batch [Finite I] (h : τ.Good A) (d : Disjoint τ.roots w.roots)
     (l : Lw τ A w.roots f) :
     Hw τ A w.roots f = (τ.enlarge w.roots).H (A + tap w.sym) f :=

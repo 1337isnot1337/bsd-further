@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.ModularForms.QExpansion
@@ -142,12 +143,6 @@ variable [NeZero N]
 lemma comp_q (hs : HasExpansion N f s) : cuspFunction N f ∘ q N =ᶠ[atImInfty] f :=
   (ofDisk hs.atZero).eventuallyEq hs
 
-lemma eventually_ne (hs : HasExpansion N f s) (hs₀ : s ≠ 0) :
-    ∀ᶠ z in atImInfty, f z ≠ 0 := by
-  filter_upwards [hs.comp_q, (tendsto_q N).eventually (hs.atZero.eventually_ne hs₀)]
-  rintro z hz h
-  exact hz ▸ h
-
 lemma inv (hs : HasExpansion N f s) : HasExpansion N f⁻¹ s⁻¹ :=
   (ofDisk hs.atZero.inv).congr hs.comp_q.inv
 
@@ -155,11 +150,6 @@ lemma div (hs : HasExpansion N f s) (ht : HasExpansion N g t) :
     HasExpansion N (f / g) (s / t) := by
   rw [div_eq_mul_inv, div_eq_mul_inv]
   exact hs.mul ht.inv
-
-lemma zpow (hs : HasExpansion N f s) (n : ℤ) : HasExpansion N (f ^ n) (s ^ n) := by
-  cases n with
-  | ofNat n => simpa using hs.pow n
-  | negSucc n => simpa using (hs.pow (n+1)).inv
 
 lemma tendsto_iff (hs : HasExpansion N f s) {L : Filter ℂ} :
     Tendsto f atImInfty L ↔ Tendsto (cuspFunction N f) (𝓝[≠] 0) L :=
@@ -220,25 +210,16 @@ lemma add (hf : Expands N f) (hg : Expands N g) : Expands N (f + g) :=
 lemma sub (hf : Expands N f) (hg : Expands N g) : Expands N (f - g) :=
   (hf.has.sub hg.has).expands
 
-lemma neg (hf : Expands N f) : Expands N (-f) :=
-  hf.has.neg.expands
-
 lemma pow (hf : Expands N f) (n : ℕ) : Expands N (f ^ n) :=
   (hf.has.pow n).expands
 
 lemma smul (hf : Expands N f) (c : ℂ) : Expands N (c • f) :=
   (hf.has.smul c).expands
 
-lemma congr (hf : Expands N f) (h : f =ᶠ[atImInfty] g) : Expands N g :=
-  (hf.has.congr h).expands
-
 variable [NeZero N]
 
 lemma inv (hf : Expands N f) : Expands N f⁻¹ :=
   hf.has.inv.expands
-
-lemma div (hf : Expands N f) (hg : Expands N g) : Expands N (f / g) :=
-  (hf.has.div hg.has).expands
 
 lemma mul_pow (hf : Expands N f) (hg : Expands N g) (hg₀ : IsZeroAtImInfty g) :
     ∃ n : ℕ, IsBoundedAtImInfty (f * g ^ n) := by
@@ -299,10 +280,5 @@ lemma hasExpansion_one (hp : Period 1 f) (hd : MDiff f) (hb : IsBoundedAtImInfty
 lemma HasExpansion.expand_one (hs : HasExpansion 1 f s) (N : ℕ) [NeZero N] :
     HasExpansion N f (LaurentSeries.expand ⟨N, NeZero.pos N⟩ s) := by
   simpa using hs.expand ⟨N, NeZero.pos N⟩
-
-lemma HasExpansion.expand_coeff (hs : HasExpansion 1 f s) (N : ℕ) [NeZero N] (i : ℤ) :
-    (expansion N f).coeff (N * i) = s.coeff i := by
-  rw [(hs.expand_one N).eq]
-  exact coeff_expand_mul ⟨N, NeZero.pos N⟩ _ _
 
 end OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve

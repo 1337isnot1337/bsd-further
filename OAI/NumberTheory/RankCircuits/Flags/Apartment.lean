@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Code
-public import OAI.NumberTheory.RankCircuits.NSA.Chain
+public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
 
 /-!
 # A joint apartment by rectangles

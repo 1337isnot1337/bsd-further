@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -98,9 +99,7 @@ lemma D_fold (x y z w : P) (t : ℝ) :
     D (fold t x y) (fold t z w) ≤ D x z + D y w := by
   refine le_trans ?_ (sorting x y z w)
   unfold fold
-  split
-  · exact le_add_of_nonneg_right (D_nn ..)
-  · exact le_add_of_nonneg_left (D_nn ..)
+  split <;> simp [D_nn]
 
 lemma D_shift₂ (x y : P) (a b : ℝ) :
     D (shift x a) (shift y b) =
@@ -132,8 +131,7 @@ lemma pair_sym (x y : P) : pair x y = pair y x := by unfold pair; rw [D_sym x y,
 
 @[simp] lemma pair_self (x : P) : pair x x = D x 0 := by
   unfold pair
-  rw [D_self]
-  ring
+  linarith [D_self x]
 
 @[simp] lemma pair_zero (x : P) : pair x 0 = 0 := by simp [pair]
 
@@ -141,8 +139,7 @@ lemma pair_sym (x y : P) : pair x y = pair y x := by unfold pair; rw [D_sym x y,
 
 lemma pair_shift (x y : P) (a : ℝ) :
     pair (shift x a) y = pair x y + a*tr y := by
-  unfold pair
-  rw [D_shift, D_shift, tr_zero]
+  simp only [pair, D_shift, tr_zero]
   ring
 
 lemma pair_diff_mono {x y u v : P} (h : x ≤ y) (g : u ≤ v) :
@@ -161,36 +158,31 @@ lemma pair_pos {x : P} (hx : 0 < x) : 0 < pair x x := by
 
 lemma pair_disjoint {x y : P} (h : x ⊓ y = 0) : pair x y = 0 := by
   have g := D_bot x y
-  rw [h, D_sym 0 y] at g
+  rw [h] at g
   unfold pair
-  rw [g]
-  ring
+  linarith [D_sym 0 y]
 
 lemma pair_orth_sup (x y : P) :
     pair (x ⊔ y) (x ⊔ y) + pair x y = pair (x ⊔ y) y + pair x (x ⊔ y) := by
-  unfold pair
-  rw [D_self]
+  simp only [pair, D_self]
   linear_combination (D_top x y)/2
 
 /-- Entire geodesic with speed squared k (no strict positivity required). -/
 def Runs (f : ℝ → P) (k : ℝ) : Prop :=
   ∀ s t, D (f s) (f t) = (s-t)^2 * k
 
-theorem runs_shift (x : P) : Runs (shift x) 1 := by
-  intro s t
+theorem runs_shift (x : P) : Runs (shift x) 1 := fun s t => by
   rw [D_shift₂, D_self]
   ring
 
 lemma Runs.seg_eq {f : ℝ → P} {k} (h : Runs f k) (x y : ℝ) {t : ℝ} (ht : UnitSeg t) :
     seg (f x) (f y) t = f ((1-t)*x+t*y) := by
-  apply eq_of_D
-  refine le_trans (cat _ _ _ ht) (le_of_eq ?_)
+  refine eq_of_D <| le_trans (cat _ _ _ ht) (le_of_eq ?_)
   rw [h, h, h]
   ring
 
 lemma Runs.reparam {f : ℝ → P} {k} (h : Runs f k) (a b : ℝ) :
-    Runs (fun t => f (a+t*b)) (b^2*k) := by
-  intro x y
+    Runs (fun t => f (a+t*b)) (b^2*k) := fun x y => by
   rw [h]
   ring
 

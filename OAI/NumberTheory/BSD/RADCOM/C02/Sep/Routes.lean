@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Signal
@@ -79,7 +80,7 @@ lemma compare (f : Fare) [Gen.GetsRules] [Law.VolRules] [Finite A] [Nonempty A]
     (r : Routes g) (t : Routes h) (hr : r.Flat) (ht : t.Flat)
     (he : ∀ i, r.view i = t.view i) :
     f.law.vol 1 g ≤ f.law.vol 1 h + noise s := by
-  refine Law.vol_gets _ (Gen.Gets.of_sum hg hh r.slice ?_ (fun i => ?_)) r.full
+  refine Law.vol_gets _ (Gen.Gets.of_sum not_false hg hh r.slice ?_ (fun i => ?_)) r.full
   · ext a k
     rw [Matrix.sum_apply, ← slices]
   · refine Gen.Gets.piece (g := g.set (r.slice i)) hg hh (r.x i) (t.x i) 1 ?_ ?_ ?_ ?_ ?_

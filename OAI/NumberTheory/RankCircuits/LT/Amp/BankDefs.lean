@@ -68,11 +68,11 @@ lemma continuous_of_late {α : Type*} [TopologicalSpace α] {f : α → G}
     ⟨fun i => (h i).tendsto x, (tendsto_snd.eventually e).mono fun _ hi => hi _⟩
 
 @[fun_prop] lemma continuous_send (i) : Continuous (b.send i) := by
-  refine b.continuous_of_late (fun j => ?_) ?_
-  · by_cases h : j = i
-    · subst j; simp only [get_send]; exact continuous_id
-    simp only [b.get_send_of_ne h]; exact continuous_const
-  exact (eventually_cofinite_ne i).mono fun j h => by simp [b.get_send_of_ne h]
+  refine b.continuous_of_late (fun j => ?_)
+    ((eventually_cofinite_ne i).mono fun j h => by simp [b.get_send_of_ne h])
+  by_cases h : j = i
+  · subst j; simp only [get_send]; exact continuous_id
+  simpa only [b.get_send_of_ne h] using continuous_const
 
 /-- Product box. -/
 def box (W : ∀ i, Set (X i)) : Set G := {g | ∀ i, b.get i g ∈ W i}
@@ -94,10 +94,8 @@ lemma compact_box {W : ∀ i, Set (X i)} (h : ∀ i, IsCompact (W i))
     rw [mem_box]
     refine ⟨fun hx => ⟨fun i => ⟨_,hx i⟩, b.ext fun i => hf _ i⟩, ?_⟩
     rintro ⟨y,rfl⟩ i
-    rw [hf]
-    exact (y i).property
-  rw [this]
-  exact isCompact_range c
+    simp [hf]
+  exact this ▸ isCompact_range c
 
 lemma box_mem_nhds {g : G} {W : ∀ i, Set (X i)}
     (h : ∀ i, W i ∈ 𝓝 (b.get i g))
@@ -110,9 +108,7 @@ lemma box_mem_nhds {g : G} {W : ∀ i, Set (X i)}
     (eventually_all_finite (show tᶜ.Finite from ht)).mpr
       (fun i _ => (b.continuous_get i).tendsto g (h i))
   filter_upwards [hs,l] with x hx hx' i
-  by_cases hi : i ∈ t
-  · exact hst (a := (x,i)) ⟨hx,hi⟩
-  exact hx' i hi
+  exact (em (i ∈ t)).elim (fun hi => hst (a := (x,i)) ⟨hx,hi⟩) (hx' i)
 
 lemma open_box {W : ∀ i, Set (X i)}
     (h : ∀ i, IsOpen (W i))

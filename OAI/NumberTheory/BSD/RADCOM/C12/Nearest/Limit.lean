@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Sorted
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Pin
+import Mathlib.Topology.Order.LiminfLimsup
 
 /-!
 # Nearest clear via pin costs
@@ -25,47 +27,36 @@ lemma DistRank.exists_of_join {ι : Type*} [Nonempty ι] {s : ι → Set L}
     (ne : ∀ i, (s i).Nonempty) (directed : Directed (· ⊇ ·) s)
     (join : ∀ i, ∃ j, ∀ x ∈ s j, ∀ y ∈ s j, x ⊔ y ∈ s i) :
     ∃ x, ∀ i, x ∈ s i := by
-  let r (i : ι) := sSup (len '' s i)
-  have rle (i) (x) (hx : x ∈ s i) : len x ≤ r i := by
-    refine le_csSup ⟨len u, ?_⟩ (mem_image_of_mem _ hx)
-    rintro _ ⟨y, hy, rfl⟩
-    exact len_mono (bound i hy)
-  let R := ⨅ i, r i
-  have Rle (i) : R ≤ r i := by
-    refine ciInf_le ⟨len (⊥ : L), ?_⟩ i
-    rintro _ ⟨j, rfl⟩
-    obtain ⟨y, hy⟩ := ne j
-    exact (len_mono bot_le).trans (rle j y hy)
-  have : Nonempty (Iio R) := (nonempty_Iio).to_subtype
-  let t (p : ι × Iio R) := {x ∈ s p.1 | p.2.val < len x}
-  let l := ⨅ p, 𝓟 (t p)
-  have basis : l.HasBasis (fun _ => True) t := by
-    refine hasBasis_iInf_principal ?_
-    rintro ⟨i, a⟩ ⟨j, b⟩
-    obtain ⟨k, hi, hj⟩ := directed i j
-    exact ⟨(k, ⟨max a.val b.val, mem_Iio.mpr (max_lt a.2 b.2)⟩),
-      fun x hx => ⟨hi hx.1, (max_lt_iff.mp hx.2).1⟩,
-      fun x hx => ⟨hj hx.1, (max_lt_iff.mp hx.2).2⟩⟩
-  have : l.NeBot := by
-    refine basis.neBot_iff.mpr ?_
-    rintro ⟨i, a⟩ -
-    have lt : a.val < r i := lt_of_lt_of_le a.2 (Rle i)
-    obtain ⟨_, ⟨x, hx, rfl⟩, h⟩ := exists_lt_of_lt_csSup ((ne i).image _) lt
-    exact ⟨x, hx, h⟩
-  have smem (i : ι) : s i ∈ l :=
-    basis.mem_iff.mpr ⟨(i, Classical.ofNonempty), trivial, fun x hx => hx.1⟩
-  have cauchy : Cauchy l := by
-    refine Metric.cauchy_iff.mpr ⟨inferInstance, fun ε hε => ?_⟩
-    obtain ⟨i, hi⟩ := exists_lt_of_ciInf_lt (show R < R + ε/4 by linarith)
-    obtain ⟨j, hj⟩ := join i
-    refine ⟨t (j, ⟨R - ε/4, mem_Iio.mpr (by linarith)⟩), basis.mem_iff.mpr ⟨_, trivial, le_rfl⟩, ?_⟩
-    rintro x ⟨hx, (hx' : R - ε/4 < len x)⟩ y ⟨hy, (hy' : R - ε/4 < len y)⟩
-    rw [DistRank.eq, d1_eq_sub]
-    linarith only [hx', hy', (rle i _ (hj x hx y hy)).trans_lt hi, len_val x y]
+  let l := ⨅ i, 𝓟 (s i)
+  have basis : l.HasBasis (fun _ => True) s := hasBasis_iInf_principal directed
+  have : l.NeBot := basis.neBot_iff.mpr (fun {i} _ => ne i)
+  have smem (i) : s i ∈ l := basis.mem_iff.mpr ⟨i, trivial, le_rfl⟩
   obtain ⟨i⟩ := ‹Nonempty ι›
-  obtain ⟨x, -, hx⟩ := hc l cauchy (le_principal_iff.mpr (mem_of_superset (smem i) (bound i)))
-  have hx' : Tendsto id l (𝓝 x) := tendsto_id.mono_right hx
-  exact ⟨x, fun j => (closed j).mem_of_tendsto hx' (smem j)⟩
+  have ub : Iic u ∈ l := mem_of_superset (smem i) (bound i)
+  have hb : l.IsBoundedUnder (· ≤ ·) len :=
+    ⟨len u, show ∀ᶠ x in l, len x ≤ len u from mem_of_superset ub (fun _ h => len_mono h)⟩
+  have low : l.IsCoboundedUnder (· ≤ ·) len :=
+    isCoboundedUnder_le_of_le l (fun _ => len_mono (bot_le (α := L)))
+  let r := limsup len l
+  let k := comap len (𝓝 r) ⊓ l
+  have : k.NeBot := neBot_inf_comap_iff_map'.mpr (MapClusterPt.limsup low hb)
+  have hr : Tendsto len k (𝓝 r) := tendsto_comap.mono_left inf_le_left
+  have kl : k ≤ l := inf_le_right
+  have cauchy : Cauchy k := by
+    refine Metric.cauchy_iff.mpr ⟨inferInstance, fun ε hε => ?_⟩
+    have h : ∀ᶠ x in l, len x < r + ε/4 :=
+      eventually_lt_of_limsup_lt (lt_add_of_pos_right r (by positivity)) hb
+    obtain ⟨i, _, hi⟩ := basis.eventually_iff.mp h
+    obtain ⟨j, hj⟩ := join i
+    have close : ∀ᶠ x in k, x ∈ s j ∧ r - ε/4 < len x :=
+      Eventually.and (kl (smem j)) (hr.eventually (lt_mem_nhds (by linarith)))
+    refine ⟨_, close, ?_⟩
+    rintro x ⟨hx, hx'⟩ y ⟨hy, hy'⟩
+    rw [DistRank.eq, d1_eq_sub]
+    linarith only [hx', hy', hi (hj x hx y hy), len_val x y]
+  obtain ⟨x, -, hx⟩ := hc k cauchy (le_principal_iff.mpr (kl ub))
+  have hx' : Tendsto id k (𝓝 x) := tendsto_id.mono_right hx
+  exact ⟨x, fun j => (closed j).mem_of_tendsto hx' (kl (smem j))⟩
 
 namespace Deg.Good
 

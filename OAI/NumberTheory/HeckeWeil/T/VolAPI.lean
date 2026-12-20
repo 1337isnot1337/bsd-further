@@ -11,13 +11,13 @@ public import OAI.NumberTheory.HeckeWeil.T.System
 namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
-open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
+open OAI.NumberTheory.ExtendedRiemannHypothesis (View soft)
 open Filter Topology
 open scoped Classical
 
 namespace Law
 
-/-- Rules for volumes in laws (averages), including determinant, product,
+/-- Rules for volumes in laws (averages), including cold row operations, product,
 comparison, splitting, convexity. Apply also to a single price using point mass. -/
 class VolRules : Prop where
   vol_limit {K : Type} [Field K] {C : Tariff K} [C.Full] {R : Type} [Finite R]
@@ -39,10 +39,10 @@ class VolRules : Prop where
   vol_rows {K : Type} [Field K] {C : Tariff K} [C.Full] {R : Type} [Finite R]
       (L : Law Site C) (r : ℝ) {D : Type} [Finite D] (g : Gen K R) (e : D ≃ R) :
     L.vol r (g.rows e) = L.vol r g
-  total_left {K : Type} [Field K] {C : Tariff K} [C.Full] {R : Type} [Finite R]
-      (L : Law Site C) (r : ℝ) [Fintype R] [DecidableEq R]
-      {g : Gen K R} (hg : g.Full) {A : Matrix R R K} (h : A.det ≠ 0) :
-    L.total r (g.left A) = L.total r g + C.lam * Real.log (C.abv A.det)
+  vol_left {K : Type} [Field K] {R : Type} [Finite R]
+      (L : Law Site (Tariff.cold K)) (r : ℝ) [Fintype R] [DecidableEq R]
+      (g : Gen K R) {A : Matrix R R K} (h : A.det ≠ 0) :
+    L.vol r (g.left A) = L.vol r g
 
   vol_shift {K : Type} [Field K] {C : Tariff K} [C.Full] {R : Type} [Finite R]
       [Nonempty R] (L : Law Site C) (r : ℝ) {g : Gen K R} (hg : g.Full) (c : ℝ) :
@@ -83,7 +83,7 @@ class VolRules : Prop where
       b * L.vol r (Gen.placed hV T g t (ht.map _))
 
 export VolRules (vol_limit vol_le_hub vol_subsingleton vol_wire vol_iso vol_rows
-  total_left vol_shift vol_prod vol_face vol_gets vol_transl vol_convex vol_joint)
+  vol_left vol_shift vol_prod vol_face vol_gets vol_transl vol_convex vol_joint)
 end Law
 
 /-- Volume rules and the exact entropy correction for tagged sums. -/
@@ -92,9 +92,12 @@ class VolAPI : Prop where
   total_sum {K : Type} [Field K] {C : Tariff K} [C.Full]
       (L : Law Site C) (r : ℝ)
       {I : Type} [Fintype I] {D : I → Type} [∀ i, Finite (D i)]
-      {g : ∀ i, Gen K (D i)} (hg : ∀ i, (g i).Full) {s} (ig : ∀ i, (g i).In s) :
-    L.total r (Gen.sum s g) = (∑ i, L.total r (g i)) +
-      |r| * width (insert 0 s) / 2 *
+      {g : ∀ i, Gen K (D i)} (hg : ∀ i, (g i).Full)
+      {h : Gen K (Σ i, D i)} (hh : h.Full) {x : Plane}
+      (he : ∀ J, L.price.hubPrice r h J = soft (width {hub J, cloud r 0, cloud r x} + C.c)
+        (fun i => L.price.hubPrice r (g i) J)) :
+    L.total r h = (∑ i, L.total r (g i)) +
+      |r| * width (insert 0 {x}) / 2 *
         (Nat.card (Σ i, D i) * Real.log (Nat.card (Σ i, D i)) -
          ∑ i, Nat.card (D i) * Real.log (Nat.card (D i)))
 

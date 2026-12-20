@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
@@ -60,10 +61,6 @@ private theorem term_summable (p : ProbabilityMeasure X) : Summable (term · p) 
     summable_geometric_two
 
 omit [BorelSpace X] in
-public theorem energy_nonneg (p : ProbabilityMeasure X) : 0 ≤ energy p :=
-  tsum_nonneg fun n => term_nonneg n p
-
-omit [BorelSpace X] in
 public theorem energy_le_two (p : ProbabilityMeasure X) : energy p ≤ 2 :=
   ((term_summable p).tsum_le_tsum (fun n => term_bound n p) summable_geometric_two).trans
     tsum_geometric_two.le
@@ -86,10 +83,8 @@ private theorem eq_of_test (p q : ProbabilityMeasure X) (h : ∀ n, eval n p = e
     p = q := by
   have eq := (denseRange_denseSeq C(X, ℝ)).equalizer (continuous_test p) (continuous_test q)
     (funext h)
-  have hlim : Tendsto (fun _ : Unit => p) (pure ()) (𝓝 q) := by
-    refine ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.2 fun f => ?_
-    exact (congrArg (@nhds ℝ _) (congrFun eq f.toContinuousMap)) ▸ tendsto_const_nhds
-  exact tendsto_nhds_unique tendsto_const_nhds hlim
+  exact ProbabilityMeasure.toMeasure_injective
+    (ext_of_forall_integral_eq_of_IsFiniteMeasure fun f => congrFun eq f.toContinuousMap)
 
 variable [Nonempty X]
 

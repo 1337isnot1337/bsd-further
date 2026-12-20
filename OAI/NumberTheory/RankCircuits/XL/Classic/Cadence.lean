@@ -2,8 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Stages
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Song
-public import Mathlib.NumberTheory.LSeries.AbstractFuncEq
-public import Mathlib.NumberTheory.LSeries.MellinEqDirichlet
+public import Mathlib.NumberTheory.ModularForms.LFunction
 public import OAI.NumberTheory.Transcendence.MixedTate.Modular.Slash
 
 /-! The completed L-function of strongly modular Euler data. -/
@@ -32,29 +31,12 @@ theorem ray_im (hd : 0 < d) (hx : 0 < x) : (ray d x).im = x/d := by
   change ((ray d x : ℂ)).im = _
   rw [ray_val hd hx, Complex.I_mul_im, Complex.ofReal_re]
 
-theorem ray_cont (hd : 0 < d) : ContinuousOn (ray d) (Set.Ioi 0) := by
-  rw [isEmbedding_coe.continuousOn_iff]
-  have hc : Continuous (fun x : ℝ => Complex.I * (x/d : ℝ)) := by fun_prop
-  exact hc.continuousOn.congr fun _ hx => ray_val hd hx
-
 theorem ray_top (hd : 0 < d) : Tendsto (ray d) atTop atImInfty := by
   rw [atImInfty, tendsto_comap_iff]
   exact (tendsto_id.atTop_div_const hd).congr'
     ((eventually_gt_atTop (0:ℝ)).mono fun x hx => (ray_im hd hx).symm)
 
 variable {N : ℕ} [NeZero N] {f : CuspForm (Gamma0 N) 2}
-
-theorem rapid (hd : 0 < d) (f : CuspForm (Gamma0 N) 2) (r : ℝ) :
-    (fun x => f (ray d x) - 0) =O[atTop] (· ^ r) := by
-  obtain ⟨c, hc, ho⟩ := CuspFormClass.exp_decay_atImInfty' f
-  simp only [sub_zero]
-  apply (ho.comp_tendsto (ray_top hd)).trans
-  apply Asymptotics.IsBigO.trans _ (isLittleO_exp_neg_mul_rpow_atTop (div_pos hc hd) r).isBigO
-  apply EventuallyEq.isBigO
-  filter_upwards [eventually_gt_atTop (0:ℝ)] with x hx
-  rw [Function.comp_apply, ray_im hd hx]
-  congr 1
-  ring
 
 theorem ray_invert {w : ℂ} (he : fricke N f = -w • (f : ℍ → ℂ)) (x : ℝ) (hx : 0 < x) :
     f (ray (√N) (1/x)) = (w * (x ^ (2:ℝ) : ℝ)) • f (ray (√N) x) := by
@@ -82,46 +64,31 @@ theorem ray_invert {w : ℂ} (he : fricke N f = -w • (f : ℍ → ℂ)) (x : �
 def completed (f : CuspForm (Gamma0 N) 2) : ℂ → ℂ :=
   mellin (fun x => f (ray (√N) x))
 
-theorem fe {w : ℂ} (hw : w ≠ 0) (he : fricke N f = -w • (f : ℍ → ℂ)) :
+theorem fe {w : ℂ} (_hw : w ≠ 0) (he : fricke N f = -w • (f : ℍ → ℂ)) :
     Differentiable ℂ (completed f) ∧
       ∀ s, completed f (2 - s) = w * completed f s := by
-  have hn := NeZero.pos N
-  have hd : 0 < √N := by positivity
-  have hi := (f.holo'.continuous.comp_continuousOn (ray_cont hd)).locallyIntegrableOn
-    (μ := volume) measurableSet_Ioi
-  let P : WeakFEPair ℂ := {
-    f := fun x => f (ray (√N) x)
-    g := fun x => f (ray (√N) x)
-    k := 2
-    ε := w
-    f₀ := 0
-    g₀ := 0
-    hf_int := hi
-    hg_int := hi
-    hk := by norm_num
-    hε := hw
-    h_feq := ray_invert he
-    hf_top := rapid hd f
-    hg_top := rapid hd f }
-  have hP : IsStrongFEPair P := ⟨rfl, rfl⟩
-  refine ⟨?_, fun s => ?_⟩
-  · change Differentiable ℂ (mellin P.f)
-    rw [← hP.Λ_eq]
-    exact hP.differentiable_Λ
-  · have h := P.functional_equation s
-    rw [hP.Λ_eq, hP.symm_Λ_eq, show (P.k : ℂ) = 2 from Complex.ofReal_ofNat _] at h
-    exact h
+  constructor
+  · have ha : 0 < (√N : ℝ)⁻¹ := by have := NeZero.pos N; positivity
+    have hk : (0:ℤ) < 2 := by decide
+    have e : completed f = fun s => (((√N : ℝ)⁻¹ : ℝ) : ℂ)^(-s) * ModularForm.Λ hk f s := by
+      funext s
+      rw [CuspForm.Λ_eq_mellin, completed, ← smul_eq_mul, ← mellin_comp_mul_right _ _ ha]
+      simp only [ray, div_eq_mul_inv]
+    rw [e]
+    exact (differentiable_id.neg.const_cpow
+      (Or.inl (Complex.ofReal_ne_zero.mpr ha.ne'))).mul (CuspForm.differentiable_Λ hk f)
+  · intro s
+    let F (t : ℝ) := f (ray (√N) t)
+    change mellin F (2-s) = w • mellin F s
+    rw [← neg_sub, ← mellin_comp_inv]
+    calc
+      _ = mellin (fun t => w • ((t : ℂ) ^ (2:ℂ) • F t)) (s-2) := by
+        refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+        simp only [F, ← one_div t, ray_invert he t ht, Real.rpow_ofNat,
+          Complex.ofReal_pow, Complex.cpow_two, mul_smul]
+      _ = _ := by rw [mellin_const_smul,mellin_cpow_smul,sub_add_cancel]
 
 def scale (N : ℕ) (s : ℂ) := (((2 * π / √N : ℝ) : ℂ))^(-s)
-
-theorem completed_scale (s : ℂ) (f : CuspForm (Gamma0 N) 2) :
-    completed f s = scale N s * mellin (fun x => f (ray (2*π) x)) s := by
-  have hn := NeZero.pos N
-  rw [scale, ← smul_eq_mul, ← mellin_comp_mul_left _ _ (by positivity), completed]
-  congr 2
-  ext x
-  dsimp only [ray]
-  rw [show (2*π / √N) * x / (2*π) = x / √N by field_simp]
 
 theorem score_ray {g : ℍ → ℂ} {a} (ha : Score g a) (hx : 0 < x) :
     HasSum (fun n => a n * Real.exp (-(n : ℝ) * x)) (g (ray (2*π) x)) := by
@@ -135,26 +102,37 @@ theorem score_ray {g : ℍ → ℂ} {a} (ha : Score g a) (hx : 0 < x) :
   rw [Complex.I_sq]
   ring
 
+theorem mellin_score {g : ℍ → ℂ} {a : ℕ → ℂ} (ha : Score g a) (h0 : a 0 = 0)
+    {s L : ℂ} (hs : 0 < s.re) (h : LSeriesHasSum a s L) (hd : 0 < d) :
+    mellin (fun t => g (ray d t)) s =
+      ((2 * π / d : ℝ) : ℂ)^(-s) * (Complex.Gamma s * L) := by
+  have e : (fun t => g (ray d t)) = (fun t => g (ray (2*π) (2*π/d*t))) := by
+    funext t
+    rw [ray,ray,show 2*π/d*t/(2*π) = t/d by field_simp]
+  rw [e,mellin_comp_mul_left (fun t => g (ray (2*π) t)) _ (by positivity),smul_eq_mul]
+  congr 1
+  have hm := hasSum_mellin (a := a) (p := fun n => (n : ℝ)) (s := s)
+    ?_ hs (fun _ hx => score_ray ha hx) ?_
+  · apply hm.unique
+    refine (h.mul_left _).congr_fun fun n => ?_
+    rw [LSeries.term_def₀ h0, Complex.cpow_neg, div_eq_mul_inv,
+      Complex.ofReal_natCast, mul_assoc]
+  · rintro (_|n)
+    · exact Or.inl h0
+    · right; positivity
+  · refine h.summable.norm.congr fun n => ?_
+    rw [LSeries.norm_term_eq]
+    split
+    · next h => simp [h, h0]
+    · rfl
+
 variable {A : Atlas}
 
 theorem equals_L (ha : Score f A.tune) {s : ℂ} (hs : 3/2 < s.re) :
     completed f s = scale N s * Complex.Gamma s * LSeries A.tune s := by
-  rw [mul_assoc, completed_scale]
-  congr 1
-  have hm := hasSum_mellin (a := A.tune) (p := fun n => (n : ℝ)) (s := s)
-    ?_ (by linarith) (fun _ hx => score_ray ha hx) ?_
-  · apply hm.unique
-    refine ((A.tune_summable hs).hasSum.mul_left _).congr_fun fun n => ?_
-    rw [LSeries.term_def₀ A.tune_zero, Complex.cpow_neg, div_eq_mul_inv,
-      Complex.ofReal_natCast, mul_assoc]
-  · rintro (_|n)
-    · exact Or.inl A.tune_zero
-    · right; positivity
-  · refine (A.tune_summable hs).norm.congr fun n => ?_
-    rw [LSeries.norm_term_eq]
-    split
-    · next h => simp [h]
-    · rfl
+  rw [mul_assoc]
+  exact mellin_score ha A.tune_zero (by linarith : 0 < s.re)
+    (A.tune_summable hs).hasSum (by have := NeZero.pos N; positivity)
 
 theorem nz (N : ℕ) [NeZero N] : ((2 * π / √N : ℝ) : ℂ) ≠ 0 := by
   have hn := NeZero.pos N

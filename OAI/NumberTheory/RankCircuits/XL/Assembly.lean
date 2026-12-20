@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Auto.Bridge
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Ihara
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Dream
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Finale
-public import OAI.NumberTheory.RankCircuits.XL.Classic.Recital
 public import OAI.NumberTheory.RankCircuits.XL.Cross.CofreeProof
 public import OAI.NumberTheory.RankCircuits.XL.Cross.FanProof
 public import OAI.NumberTheory.RankCircuits.XL.DL.Tempest
@@ -47,7 +46,6 @@ scoped instance : Iw.Beam := Iw.beam
 scoped instance : Cross.Fan := Cross.fan
 scoped instance : Analytic.Lantern := Quasi.lantern
 scoped instance : Quasi.Criterion := Quasi.criterion
-scoped instance : Classic.Voice := Classic.voice
 scoped instance : Classic.Reverie := Classic.reverie
 
 -- Geometry

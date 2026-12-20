@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -73,7 +74,7 @@ lemma butter (k) :
     intro s i
     exact congrArg (_ * ·) (u s i)
   rw [h.stroke,steam,braid_eq,braid_eq,wrap,icomp_apply]
-  exact pitch d q h.oval h.lo h.hi _ _ _
+  exact pitch d q h.oval h.lo _ _ _
 
 lemma bill : hexp D.w ≼ₐ[ε⁻¹] 1 := by
   rw [h.w,show hexp (std (q.taxLog d)) = std (Real.exp (q.taxLog d)) by standardize; rfl]

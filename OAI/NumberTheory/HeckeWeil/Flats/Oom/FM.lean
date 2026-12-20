@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import Lean
@@ -51,12 +52,9 @@ public def dot (k : Int) (x y : ℝ) : ℝ := k * x + y
 public def Holds (strict : Bool) (p : ℝ) : Prop :=
   if strict then p > 0 else p ≥ 0
 
-public theorem dot_eq (k : Int) (x y : ℝ) : dot k x y = k * x + y := by
-  unfold dot; rfl
-public theorem dotZ_eq : dotZ = 0 := by
-  unfold dotZ; rfl
-public theorem dotU_eq : dotU = 1 := by
-  unfold dotU; rfl
+public theorem dot_eq (k : Int) (x y : ℝ) : dot k x y = k * x + y := by simp [dot]
+public theorem dotZ_eq : dotZ = 0 := by simp [dotZ]
+public theorem dotU_eq : dotU = 1 := by simp [dotU]
 
 public def Miss (s : Bool) (p : ℝ) : Prop := ¬Holds s p
 
@@ -99,8 +97,8 @@ private theorem holds_add {s t : Bool} {p q : ℝ} (h : Holds s p) (k : Holds t 
     Holds (s || t) (p + q) := by
   cases s <;> cases t <;> simp_all [Holds] <;> linarith
 
-private theorem pos {n : Int} (h : decide (0 < n) = true) : (0 : ℝ) < n := by
-  exact_mod_cast of_decide_eq_true h
+private theorem pos {n : Int} (h : decide (0 < n) = true) : (0 : ℝ) < n :=
+  mod_cast of_decide_eq_true h
 
 public theorem fuse_pos (a b c : Int) (p q r : ℝ) (hf : Fuse a b c p q r)
     (ha : decide (0 < a) = true) (hc : decide (0 < c) = true)
@@ -138,16 +136,12 @@ public theorem weaken (s t : Bool) (a b : Int) (x : ℝ)
     (h : decide (if !s && t then a < b else a ≤ b) = true)
     (k : Miss t (dot b dotU x)) : Miss s (dot a dotU x) := by
   intro e; apply k
-  have le : dot a dotU x ≤ dot b dotU x := by
-    simpa [dot, dotU] using show a ≤ b from by
-      have hh := of_decide_eq_true h
-      split at hh <;> omega
-  cases s <;> cases t
-  · exact le_trans e le
-  · have lt : dot a dotU x < dot b dotU x := by simpa [dot, dotU] using h
-    exact lt_of_le_of_lt e lt
-  · exact (lt_of_lt_of_le e le).le
-  · exact lt_of_lt_of_le e le
+  have hh := of_decide_eq_true h
+  have le : (a : ℝ) ≤ b := by exact_mod_cast (by split at hh <;> omega : a ≤ b)
+  have lt : !s && t → (a : ℝ) < b := fun h' => by
+    simp only [h', ite_true] at hh; exact_mod_cast hh
+  cases s <;> cases t <;> simp [Holds, Miss, dot, dotU] at e k ⊢ <;>
+    first | linarith | linarith [lt rfl]
 
 
 -- Helps share proof subterms: pass parent proofs as arguments instead of

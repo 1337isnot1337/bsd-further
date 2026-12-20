@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Lead
 public import OAI.NumberTheory.EllipticRank.Apex.Pivot
@@ -17,55 +18,47 @@ variable {I σ : Type} [Fintype I] [Fintype σ] {D : σ → ℕ}
 namespace Reg
 
 /-- Gives separating additive ordering weight with pure monomial first.
-Build lex order one coordinate at a time. -/
+Use signed digits in radix D s + 1, negating the digit at the chosen copy. -/
 private lemma sep (D : σ → ℕ) (o : I) (u : Finset (I × σ)) :
     ∃ w : Weight (I × σ),
       (∀ m : Reg I D, w (pure D o).expo ≤ w m.expo) ∧
       ∀ m n : Reg I D, w m.expo = w n.expo →
         ∀ k ∈ u, m.expo k = n.expo k := by
-  have : Nonempty I := ⟨o⟩
   induction u using Finset.cons_induction with
   | empty => exact ⟨0, fun _ => le_rfl, by simp⟩
   | cons k u _ ih =>
     obtain ⟨w, low, inj⟩ := ih
     rcases k with ⟨i,s⟩
+    let B : ℤ := D s + 1
+    have pos : 0 < B := by unfold B; omega
+    have bound (m : Reg I D) : m s i ≤ D s :=
+      (single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ i)).trans_eq (m s).total
     let d : Weight (I × σ) :=
       { toFun := fun a => if o = i then -(a (i,s) : ℤ) else a (i,s)
         map_zero' := by simp
         map_add' := by intros; split <;> simp [add_comm] }
-    have dl (m : Reg I D) : d (pure D o).expo ≤ d m.expo := by
-      by_cases e : o = i
-      · subst i
-        have h : m s o ≤ D s := (single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ o)).trans_eq
-          (m s).total
-        simpa [d, pure, Parts.whole_self]
-      · simp [d, e, pure, Parts.whole_ne e]
-    let L := w (pure D o).expo
-    let H := univ.sup' univ_nonempty fun m : Reg I D => w m.expo
-    let B := H - L + 1
-    have hi (m : Reg I D) : w m.expo ≤ H := le_sup' (fun n => w n.expo) (mem_univ m)
-    have blo (m n : Reg I D) : w m.expo < B + w n.expo := by
-      have h : L ≤ w n.expo := low n
-      have := hi m; omega
-    have b : 0 ≤ B := by have := blo (pure D o) (pure D o); omega
     let f : Weight (I × σ) :=
-      { toFun := fun a => w a + B * d a
+      { toFun := fun a => B * w a + d a
         map_zero' := by simp
         map_add' := by intros; rw [map_add, map_add]; ring }
-    have strict (m n : Reg I D) (lt : d m.expo < d n.expo) : f m.expo < f n.expo := by
-      have := mul_le_mul_of_nonneg_left (show d m.expo + 1 ≤ d n.expo by omega) b
-      rw [mul_add, mul_one] at this
-      change w m.expo + B * d m.expo < w n.expo + B * d n.expo
-      have := blo m n; omega
-    refine ⟨f, fun m => add_le_add (low m) (mul_le_mul_of_nonneg_left (dl m) b), ?_⟩
+    refine ⟨f, fun m => add_le_add (mul_le_mul_of_nonneg_left (low m) pos.le) ?_, ?_⟩
+    · by_cases e : o = i
+      · subst i; simpa [d, pure, Parts.whole_self] using bound m
+      · simp [d, e, pure, Parts.whole_ne e]
     intro m n h j hj
-    have e : d m.expo = d n.expo :=
-      le_antisymm (le_of_not_gt fun lt => (strict _ _ lt).ne h.symm)
-        (le_of_not_gt fun lt => (strict _ _ lt).ne h)
+    change B * w m.expo + d m.expo = B * w n.expo + d n.expo at h
+    have e : d m.expo = d n.expo := by
+      apply sub_eq_zero.mp
+      apply Int.eq_zero_of_abs_lt_dvd (m := B) ⟨w n.expo - w m.expo, by linear_combination h⟩
+      have := bound m
+      have := bound n
+      simp only [d, B, AddMonoidHom.coe_mk, ZeroHom.coe_mk, expo_apply, abs_lt]
+      split <;> omega
     rcases mem_cons.mp hj with rfl | mem
     · simp only [d, AddMonoidHom.coe_mk, ZeroHom.coe_mk] at e
       split at e <;> omega
-    exact inj m n (by simpa [f, e] using h) _ mem
+    rw [e] at h
+    exact inj m n (mul_left_cancel₀ pos.ne' (add_right_cancel h)) _ mem
 
 variable {K : Type} [Field K] (v : AbsoluteValue K ℝ) (hv : IsNonarchimedean v)
 

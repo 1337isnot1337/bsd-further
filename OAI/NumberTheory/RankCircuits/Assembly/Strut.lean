@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -50,10 +51,10 @@ lemma grain_waste : q.grain d ≤ q.waste d := by
 lemma grain_kindling (r : Strut ε) : Kindling (ε * std (q.grain d)) := by
   trop only [r, show 0 < std (q.grain d) from std_strictMono (q.grain_pos d)]
 
-lemma grain_phase (p : Pace ε) (rk : d.rank = true) (i) :
+lemma grain_phase (p : Pace ε) (i) :
     |phase (s).a (marker d q 0 ε i)| ≤ ε * std (q.grain d) := by
   have b := marker_bound d q 0 p.1.le i
-  have u : |(beat d 0 : ℝ)| + d.η = d.η := by simp [beat,rk]
+  have u : |(beat 0 : ℝ)| + d.η = d.η := by simp [beat]
   rw [u] at b
   rw [phase, slot_a, abs_div, abs_div, abs_of_pos (by trop only : 0 < shearBase)]
 
@@ -75,7 +76,7 @@ variable (F : Cab z)
 def brace (ε : ℝˢ) :=
   F.torch.girder (q.slot ε) (ε * std (q.grain d)) (F.word d q 0 ε)
 
-lemma brace_freight (r : Strut ε) (rk : d.rank = true) :
+lemma brace_freight (r : Strut ε) :
     z.main.Freight s (F.brace d q ε).hom
       (std (coarseK z.E * q.grain d) * ((s).mu * ε)) := by
   have h := q.grain_kindling d r
@@ -86,7 +87,7 @@ lemma brace_freight (r : Strut ε) (rk : d.rank = true) :
     ring
   · intro i
     rw [word_eq,icomp_apply]
-    exact q.grain_phase d r.1 rk _
+    exact q.grain_phase d r.1 _
 
 
 section
@@ -107,11 +108,11 @@ end
 
 local notation "μ" => z.main.G.res (Slot.mu (q.slot ε))
 
-lemma brace_pole (r : Strut ε) (rk : d.rank = true) :
+lemma brace_pole (r : Strut ε) :
     Capped (((body).pole (body) (F.brace d q ε).hom +
       (body).pole (body) (F.brace d q ε).symm.hom)/μ/e)
       (2 * coarseK z.E * q.waste d) := by
-  have f := F.brace_freight d q r rk
+  have f := F.brace_freight d q r
   rw [div_div,← Scale.res_mul (by trop only [r.1.site q]) (by trop only [r.1])]
 
   apply Capped.mono (a:=2*(coarseK z.E * q.grain d)) _

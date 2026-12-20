@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Polyhedron
@@ -50,12 +51,6 @@ lemma hull_split {r : Mom ι} (m : r ∈ (hull k l).cone) :
   obtain ⟨t,t0,x,⟨p,p0,q0⟩,rfl⟩ := m
   exact ⟨_,Sector.smul t0 p0,_,Sector.smul t0 q0,by rw [←smul_add,add_sub_cancel]⟩
 
-lemma hull_le {n : Sector ι} (m : k ≤ n) (j : l ≤ n) :
-    hull k l ≤ n := by
-  intro x mx
-  obtain ⟨p,h,q,g,e⟩ := hull_split ((Sector.dir_mem_cone x).mpr mx)
-  exact (Sector.dir_mem_cone _).mp (e ▸ Sector.add (Sector.cone_mono m h) (Sector.cone_mono j g))
-
 lemma side_cone {f : Face ι} (m : k.carrier ⊆ side f) {p : Mom ι} (hp : p ∈ k.cone) :
     f p ≤ 0 := by
   obtain ⟨t,t0,x,h,rfl⟩ := hp
@@ -74,9 +69,8 @@ lemma hull_interior {r : Mom ι} (m : r ∈ interior (hull k l).cone) :
     ∃ p ∈ interior k.cone, ∃ q ∈ interior l.cone, p + q = r := by
   obtain ⟨x,hx⟩ := k.solid
   obtain ⟨y,hy⟩ := l.solid
-  have t : Tendsto (fun t : ℝ => r - t • (dir x + dir y)) (𝓝[>] 0) (𝓝 r) := by
-    simpa using ((show Tendsto id (𝓝[>] (0:ℝ)) (𝓝 0) from
-      nhdsWithin_le_nhds).smul_const (dir x + dir y)).const_sub r
+  have t : Tendsto (fun t : ℝ => r - t • (dir x + dir y)) (𝓝[>] 0) (𝓝 r) :=
+    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) 0 r (by simp))
   obtain ⟨t,t0,g⟩ := ((eventually_mem_nhdsWithin).and (t.eventually
     (mem_interior_iff_mem_nhds.mp m))).exists
   obtain ⟨p,h,q,j,e⟩ := hull_split g

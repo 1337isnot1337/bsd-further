@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Good
 public import OAI.NumberTheory.RankCircuits.EC.Growth
@@ -139,14 +140,8 @@ lemma inertia (h : Inertia (E.field n) e g)
     (Nat.not_dvd_of_pos_of_lt (by decide) (lt_of_lt_of_le (by decide) good.1))
   have hd : v (condN n:ℂ) = 1 := by
     rw [condN,Nat.cast_mul,Nat.cast_pow,map_mul,map_pow,two,hn]; simp
-  refine E.mem_Fix ?_ ?_ (fun _ => inertia_point h good hn)
+  refine E.mem_Fix ?_ (fun _ => inertia_point h good hn)
     (fun _ hz => T.inertia_lead h good hd hz (inertia_point h good hn hz))
-  · have unit : v E.root ^ 2 = 1 := by
-      rw [← map_pow,E.root_sq]
-      exact (World.v_int_unit ..).mpr (E.clean_rad _ hp)
-    apply h.radical two (E.in_field .root) (by mist only [unit])
-    rw [div_pow,← map_pow,E.root_sq,map_intCast,div_self]
-    exact_mod_cast E.rad_ne
   · intro z hz
     apply h.radical hd (E.in_field (.unity _ hz)) (World.v_of_pow w (NeZero.pos _) hz)
     rw [div_pow,← map_pow,hz,map_one,div_one]

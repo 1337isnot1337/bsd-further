@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Profile
@@ -31,7 +32,6 @@ private def cap (hf : Good r F) : Zone E →C_c ℝ where
     by_contra! hn
     exact hz (h _ _ (by simpa using show C ≤ (z.2:ℝ) from (lt_of_not_ge hn).le))
 
-
 private theorem cap_mono {G} {hf : Good r F} {hg : Good r G} (h : cap hf ≤ cap hg)
     (k : E) (a : ℝ) (ha : 0 ≤ a) :
     excess r F k a ≤ excess r G k a := by
@@ -52,10 +52,6 @@ variable {ι : Type*} {K S : Type} [Field K] (L : Heat ι E K S)
 private def graph (r : Pair E) : Set ((Zone E →C_c ℝ) × ℝ) :=
   {y | ∃ (F : Finset (Pair E)), r ∈ F ∧ ∃ h : Good r F, y = (cap h,L.U r F)}
 
-variable [Price.Geometry]
-
-
-omit [Price.Geometry] in
 private theorem graph_zero (r : Pair E) : 0 ∈ L.graph r := by
   refine ⟨insert r ∅,Finset.mem_insert_self ..,by simp [Good],Prod.ext ?_ ?_⟩
   · ext; change 0 = excess _ _ _ _
@@ -117,7 +113,7 @@ private theorem polar (hf : Good r F) :
     obtain ⟨x,hx,e,e'⟩ := L.hinge r u hu
     exact ⟨_,e,(he x hx).trans e'⟩
 
-omit [Price.Geometry] [InnerProductSpace ℝ E] [BorelSpace E] [MeasurableSpace E] [FiniteDimensional ℝ E] in
+omit [InnerProductSpace ℝ E] [BorelSpace E] [MeasurableSpace E] [FiniteDimensional ℝ E] in
 private theorem rate_tendsto (x : E) :
     Tendsto (fun a => L.rate ⟨x,a⟩) atBot (𝓝 0) := by
   by_cases hx : x = 0
@@ -129,7 +125,6 @@ private theorem rate_tendsto (x : E) :
 
 open TopologicalSpace
 
-omit [Price.Geometry] in
 private theorem boundary {μ : Measure (Zone E)} [IsLocallyFiniteMeasure μ]
     (h : ∀ u : Pair E, u.score < 0 → ∃ f : Zone E →C_c ℝ,
         (∀ z, f z = max 0 (linear u z.1 z.2)) ∧ (∫ z, f z ∂μ) = L.rate u) :
@@ -156,7 +151,6 @@ private theorem boundary {μ : Measure (Zone E)} [IsLocallyFiniteMeasure μ]
     fun x => (denseRange_denseSeq E).induction_on x
       (isClosed_le (by fun_prop) continuous_const) (fun n => hz n h0)
   exact (not_le.mpr zero_lt_one) (show (1:ℝ) ≤ 0 by simpa using h1 z.1)
-
 
 lemma represent (hf : Good r F) :
     ∃ ν : Measure E, SFinite ν ∧ (∀ᵐ k ∂ν, k ≠ 0) ∧ Integrable (gain r F) ν ∧

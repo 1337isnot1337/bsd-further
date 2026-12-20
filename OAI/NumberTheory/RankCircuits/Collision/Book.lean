@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -43,10 +44,6 @@ include h
 lemma get (i) : File g b (X (iconst S i)) :=
   ⟨h.fits _, fun _ hp => h.hears hp (Fits.const _ _)⟩
 
-
-lemma reindex (u : S ⟶ᵢ S) : Book g b (fun d => X (icomp u d)) :=
-  have lx : Legal X := h.reg
-  ⟨by legal, fun _ => h.fits _, fun _ _ _ hp hf => h.hears hp (hf.map _)⟩
 
 lemma shift {a ma} (ha : g.Mod a) : Book g b (fun d => (X d).shift a ma) :=
   have lx : Legal X := h.reg

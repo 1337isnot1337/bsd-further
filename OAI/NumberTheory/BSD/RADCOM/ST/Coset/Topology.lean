@@ -14,6 +14,42 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.ST.Coset
 open Set Function Filter Topology
 
+/-- Choose preimages measurably for a continuous map from a
+compact metric space. -/
+theorem compact_inverse {A B : Type*} [MetricSpace A] [CompactSpace A] [Nonempty A]
+    [MeasurableSpace A] [BorelSpace A] [TopologicalSpace B] [T2Space B]
+    [MeasurableSpace B] [BorelSpace B]
+    {f : A → B} (hf : Continuous f) :
+    ∃ g : B → A, Measurable g ∧ ∀ x, f (g (f x)) = f x := by
+  classical
+  have := isCompact_iff_compactSpace.mp isCompact_cantorSet
+  obtain ⟨u,hu,hu'⟩ := exists_nat_bool_continuous_surjective_of_compact A
+  let v := u ∘ cantorSetHomeomorphNatToBool
+  have hv : Continuous v := hu.comp cantorSetHomeomorphNatToBool.continuous
+  let p : cantorSet → Set.range f := Set.rangeFactorization f ∘ v
+  have hp : Continuous p := (hf.subtype_mk _).comp hv
+  have hp' : Function.Surjective p :=
+    Set.rangeFactorization_surjective.comp (hu'.comp cantorSetHomeomorphNatToBool.surjective)
+  choose k hk hk' using fun y =>
+    (isClosed_singleton (x := y) |>.preimage hp).isCompact.exists_isMinOn
+      (hp' y) continuous_subtype_val.continuousOn
+  have mk : Measurable k := by
+    suffices m : Measurable fun y => (k y).val from m.subtype_mk
+    refine measurable_of_Iic fun t => ?_
+    have e : (fun y => (k y).val) ⁻¹' Set.Iic t = p '' (Subtype.val ⁻¹' Set.Iic t) := by
+      ext y
+      constructor
+      · exact fun h => ⟨k y,h,hk y⟩
+      · rintro ⟨x,hx,rfl⟩
+        show (k (p x)).val ≤ t
+        exact le_trans (b := x.val) (hk' (p x) (show p x = p x from rfl)) hx
+    rw [e]
+    exact (hp.isClosedMap _ (isClosed_Iic.preimage continuous_subtype_val)).measurableSet
+  refine ⟨_, (hv.measurable.comp mk).dite (measurable_const (a := Classical.ofNonempty))
+    (isCompact_range hf).measurableSet, fun x => ?_⟩
+  rw [dite_eq_left (Set.mem_range_self _)]
+  exact congrArg Subtype.val (show p (k _) = Set.rangeFactorization f x from hk _)
+
 section Cosets
 
 variable {G : Type*} [MetricSpace G] [Group G] [IsTopologicalGroup G]
@@ -22,30 +58,9 @@ variable {G : Type*} [MetricSpace G] [Group G] [IsTopologicalGroup G]
 lemma inverse_representative (K : Subgroup G) (hK : IsClosed (K : Set G)) :
     ∃ f : G ⧸ K → G, Measurable f ∧ ∀ g : G, f (QuotientGroup.mk g) * g ∈ K := by
   let : IsClosed (K : Set G) := hK
-  let := isCompact_iff_compactSpace.mp isCompact_cantorSet
-  obtain ⟨t, ht, hts⟩ := exists_nat_bool_continuous_surjective_of_compact G
-  let g := t ∘ cantorSetHomeomorphNatToBool
-  have hg : Continuous g := ht.comp cantorSetHomeomorphNatToBool.continuous
-  let p := (QuotientGroup.mk : G → G ⧸ K) ∘ g
-  have hp : Continuous p := QuotientGroup.continuous_mk.comp hg
-  have hps : Surjective p := QuotientGroup.mk_surjective.comp
-    (hts.comp cantorSetHomeomorphNatToBool.surjective)
-  choose s hs hs' using fun y =>
-    ((isClosed_singleton (x := y)).preimage hp).isCompact.exists_isMinOn (hps y)
-      continuous_subtype_val.continuousOn
-  have sm : Measurable s := by
-    suffices Measurable (fun y => (s y).val) from this.subtype_mk
-    refine measurable_of_Iic fun x => ?_
-    have e : (fun y => (s y).val) ⁻¹' Iic x = p '' (Subtype.val ⁻¹' Iic x) := by
-      ext y
-      constructor
-      · exact fun hy => ⟨s y, hy, hs y⟩
-      · rintro ⟨a, ha, e⟩
-        exact le_trans (show (s y).val ≤ a.val from hs' y (show a ∈ _ from e)) ha
-    rw [e]
-    exact ((isClosed_Iic.preimage continuous_subtype_val).isCompact.image hp).isClosed.measurableSet
-  exact ⟨(Inv.inv ∘ g) ∘ s, hg.inv.measurable.comp sm,
-    fun x => QuotientGroup.eq.mp (show p _ = _ from hs _)⟩
+  obtain ⟨g, hg, right⟩ := compact_inverse
+    (QuotientGroup.continuous_mk : Continuous (QuotientGroup.mk : G → G ⧸ K))
+  exact ⟨fun x => (g x)⁻¹, hg.inv, fun x => QuotientGroup.eq.mp (right x)⟩
 
 end Cosets
 

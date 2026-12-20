@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Controls
@@ -142,8 +143,7 @@ public lemma grid (site : J → Knot → S) (hτ : τ ∈ Set.Ioo 0 1)
       mul_le_mul_of_nonneg_left (osc z (fun _ => L)) (sub_nonneg.mpr hτ.2.le),
       mul_le_mul_of_nonneg_left (osc z (fun _ => R)) hτ.1.le]
 
-  -- Restrict to a finite set of sites and control toll
-  -- (as in RankCircuits.PriceGeometry.Landscape).
+  -- Restrict to a finite set of sites and control toll.
   let S' := Option (J × Knot)
   let g : S' → S := fun x => Option.elim x a (fun z => site z.1 z.2)
   let q := p.pull g
@@ -203,3 +203,56 @@ public lemma grid (site : J → Knot → S) (hτ : τ ∈ Set.Ioo 0 1)
     _ le_rfl diag.le Z
 
 end OAI.NumberTheory.BSD.RADCOM.TPM.Motion
+
+namespace OAI.NumberTheory.RankCircuits.Geo
+
+open Filter Topology Real OAI.NumberTheory.Transcendence.Tensor Knot
+open OAI.NumberTheory.BSD.RADCOM.TPM.Motion
+
+/-- Interpolate at nearby three-point segments. First choose an amplification
+making the grid error small, then choose the metric tolerance for all slopes. -/
+public lemma landscape {J : Type} [Fintype J] {t b : ℝ} {length : J → ℝ}
+    {f : Grid J → ℝ} (ht : t ∈ Set.Ioo 0 1)
+    (hf : (1-t) * f (fun _ => L) + t * f (fun _ => R) < b) {C : ℝ} (hc : 0 ≤ C) :
+    ∃ η : ℝ, 0 < η ∧
+    ∀ {S K X : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
+      (p : QPrice S v na k) (site : J → Knot → S) (a : S),
+    p.dist a a ≤ C → (∀ j i, p.dist a (site j i) ≤ C) →
+    (∀ j, Near p.dist (site j) t (length j) η) →
+    ∀ [Finite X] (N : Layout J X) (T : X → K),
+      (∀ j, vol (N.Leg j) ≤ C) →
+      (∀ z, p.val (N.map (place site z)) T ≤ ↑(f z)) →
+      p.val (N.map (place site (fun _ => M))) T ≤ ↑b := by
+  let r : ℝ := Fintype.card J * ((C+C)*C)
+  let err (n : ℕ) : ℝ := Fintype.card J * (r / 2^n + (1 + tollCap J (C+C)) / n)
+  have lim : Tendsto err atTop (𝓝 0) := by
+    have u := (tendsto_pow_atTop_atTop_of_one_lt (show (1:ℝ)<2 by norm_num)).const_div_atTop r
+    have v := tendsto_natCast_atTop_atTop.const_div_atTop (1 + tollCap J (C+C))
+    simpa [err] using (u.add v).const_mul (Fintype.card J : ℝ)
+  obtain ⟨n,hn,he⟩ := ((eventually_gt_atTop 0).and
+    (lim.eventually_lt_const (sub_pos.mpr hf))).exists
+  let A := (n:ℝ)^2 * C
+  refine ⟨(6 * exp A)⁻¹, by positivity, ?_⟩
+  intro S K X _ v na k p site a ha hs hnear _ N T hcap hp
+  by_cases hT : T = 0
+  · simp [hT]
+  have split (j) : CanSplit p (site j) t ((n:ℝ)^2 * vol (N.Leg j)) 1 := by
+    intro s Y _ _ hy
+    have le : vol Y ≤ A := hy.trans (mul_le_mul_of_nonneg_left (hcap j) (sq_nonneg _))
+    obtain ⟨Z,_,_,U,V,h,_,_,_,hr⟩ := splice p ⟨ht.1.le,ht.2.le⟩ (hnear j) s le
+    exact ⟨Z, inferInstance, inferInstance, U, V, h, by
+      simpa only [mul_inv_cancel₀ (by positivity : (6:ℝ)*exp A ≠ 0)] using hr⟩
+  have bound (j i l) : p.dist (site j i) (site j l) ≤ C+C :=
+    (p.dist_triangle _ a _).trans (add_le_add ((p.dist_comm ..).le.trans (hs j i)) (hs j l))
+  have hh (z) : p.real (N.map (place site z)) T ≤ f z := by
+    rw [← WithBot.coe_le_coe, ← p.val_eq_real _ hT]
+    exact hp z
+  rw [p.val_eq_real _ hT, WithBot.coe_le_coe]
+  refine (grid p site ht a (ha.trans (le_add_of_nonneg_right hc))
+    (fun j i => (hs j i).trans (le_add_of_nonneg_right hc)) bound hc hn N hcap split T hT).trans ?_
+  refine (add_le_add (add_le_add
+    (mul_le_mul_of_nonneg_left (hh (fun _ => L)) (sub_nonneg.mpr ht.2.le))
+    (mul_le_mul_of_nonneg_left (hh (fun _ => R)) ht.1.le)) (le_refl (err n))).trans ?_
+  exact (lt_sub_iff_add_lt'.mp he).le
+
+end OAI.NumberTheory.RankCircuits.Geo

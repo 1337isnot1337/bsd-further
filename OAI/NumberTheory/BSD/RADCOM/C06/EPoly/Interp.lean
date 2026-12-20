@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Along
 import OAI.NumberTheory.BSD.RADCOM.C13.RatConvex
-import Mathlib.Algebra.Polynomial.Roots
 
 /-!
 # Extrapolation from midpoint identities
@@ -35,52 +34,9 @@ variable {p q : Poly X} {L : X →L[ℝ] Y}
 
 namespace Depends
 
-theorem algebraMap (r : ℝ) : (algebraMap _ _ r : Poly X).Depends L := by
-  intro x y _
-  simp
-
-theorem zero : (0 : Poly X).Depends L := by intro x y _; simp
-theorem one : (1 : Poly X).Depends L := by intro x y _; simp
-
-theorem add (h : p.Depends L) (k : q.Depends L) : (p + q).Depends L := by
-  intro x y e
-  simp [h e, k e]
-
-theorem neg (h : p.Depends L) : (-p).Depends L := by
-  intro x y e
-  simp [h e]
-
 theorem sub (h : p.Depends L) (k : q.Depends L) : (p - q).Depends L := by
   intro x y e
   simp [h e, k e]
-
-theorem mul (h : p.Depends L) (k : q.Depends L) : (p * q).Depends L := by
-  intro x y e
-  simp [h e, k e]
-
-theorem smul (h : p.Depends L) (r : ℝ) : (r • p).Depends L := by
-  intro x y e
-  simp [h e]
-
-theorem sum {ι : Type*} {s : Finset ι} {f : ι → Poly X}
-    (h : ∀ i ∈ s, (f i).Depends L) : (∑ i ∈ s, f i).Depends L := by
-  intro x y e
-  rw [sum_apply, sum_apply]
-  exact Finset.sum_congr rfl fun i hi => h i hi e
-
-theorem prod {ι : Type*} {s : Finset ι} {f : ι → Poly X}
-    (h : ∀ i ∈ s, (f i).Depends L) : (∏ i ∈ s, f i).Depends L := by
-  intro x y e
-  rw [prod_apply, prod_apply]
-  exact Finset.prod_congr rfl fun i hi => h i hi e
-
-theorem op (h : p.Depends L) (A : DiffOp X) : (A • p).Depends L := by
-  intro x y e
-  have hs : shift x p = shift y p := by
-    ext
-    rw [shift_apply, shift_apply]
-    exact h (by rw [map_add, map_add, e])
-  rw [← zero_add x, ← zero_add y, ← shift_apply, ← shift_apply, ← smul_shift, ← smul_shift, hs]
 
 theorem shift (h : p.Depends L) (x : X) : (shift x p).Depends L := by
   intro y z e
@@ -91,9 +47,6 @@ theorem d_eq (h : p.Depends L) {x y : X} (e : L x = L y) : d x • p = d y • p
   rw [← sub_eq_zero, ← sub_smul, ← map_sub, d_eq_zero_iff]
   intro z
   exact h (by rw [map_add, map_sub, e, sub_self, add_zero])
-
-theorem along (h : p.Depends L) {x y : X} (e : L x = L y) (hy : p.Along y) : p.Along x := by
-  rw [Along, pow_two, mul_smul, h.d_eq e, (h.op _).d_eq e, ← mul_smul, ← pow_two, hy.sq]
 
 end Depends
 
@@ -111,52 +64,6 @@ variable {D : Set X}
 
 theorem RayUpper.add {v x : X} (h : RayUpper D v) (hx : x ∈ D) : x + v ∈ D := by
   simpa using h hx zero_le_one
-
-theorem RayUpper.nat {v x : X} (h : RayUpper D v) (hx : x ∈ D) (n : ℕ) :
-    x + (n : ℝ) • v ∈ D := by
-  simpa using h hx (Nat.cast_nonneg n)
-
-namespace Poly
-
-variable {ι : Type*} {p q : Poly X}
-
-/-- Equality on D propagates along any finite linear combination of upper rays. -/
-theorem eval_eq_of_eqOn_ray_sum {s : Finset ι} {v : ι → X}
-    (hu : ∀ i ∈ s, RayUpper D (v i))
-    (h : Set.EqOn p q D)
-    {x : X} (hx : x ∈ D) (t : ι → ℝ) :
-    p (x + ∑ i ∈ s, t i • v i) = q (x + ∑ i ∈ s, t i • v i) := by
-  classical
-  induction s using Finset.induction_on generalizing x with
-  | empty => simpa using h hx
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi, ← add_assoc, add_right_comm x,
-      ← eval_line, ← eval_line]
-    congr 1
-    apply Polynomial.eq_of_infinite_eval_eq
-    refine (Set.infinite_range_of_injective (Nat.cast_injective (R := ℝ))).mono ?_
-    rintro _ ⟨n, rfl⟩
-    rw [Set.mem_ofPred_eq, eval_line, eval_line, add_right_comm x]
-    exact ih (fun j hj => hu _ (Finset.mem_insert_of_mem hj))
-      ((hu i (Finset.mem_insert_self ..)).nat hx n)
-
-/-- Uniqueness on an upper domain. -/
-theorem ext_ray [Fintype ι] (hne : D.Nonempty) {P : X →L[ℝ] X}
-    (hP : ∀ x, P (P x) = P x)
-    {v : ι → X}
-    (hu : ∀ i, RayUpper D (v i))
-    (hspan : ∀ x, ∃ t : ι → ℝ, P x = ∑ i, t i • v i)
-    (hp : p.Depends P) (hq : q.Depends P)
-    (h : Set.EqOn p q D) : p = q := by
-  obtain ⟨x0, hx0⟩ := hne
-  ext x
-  have e : P x = P (x0 + P (x - x0)) := by
-    rw [map_add, hP, map_sub, add_sub_cancel]
-  obtain ⟨t, ht⟩ := hspan (x - x0)
-  rw [hp e, hq e, ht]
-  exact eval_eq_of_eqOn_ray_sum (fun i _ => hu i) h hx0 _
-
-end Poly
 
 /-- Midpoint affinity condition in ray direction v. -/
 @[expose] def RayMid (D : Set X) (f : X → ℝ) (v : X) : Prop :=
@@ -242,9 +149,7 @@ private theorem sample_aux {ι : Type*} {s : Finset ι} {v : ι → X}
 
 open Poly
 
-/-- Interpolation weights for a domain with a frame and rational coordinates.
-
-Use `Poly.ext_ray` for uniqueness if P is idempotent and the frame spans its range. -/
+/-- Interpolation weights for a domain with a frame and rational coordinates. -/
 theorem sample_interp {ι : Type*} [Fintype ι] (hne : D.Nonempty)
     {P : X →L[ℝ] X} (hP : ∀ x ∈ D, P x = x)
     {v : ι → X}

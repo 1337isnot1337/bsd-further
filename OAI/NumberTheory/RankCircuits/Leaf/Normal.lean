@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -40,9 +41,8 @@ theorem hinge_mem : MemLp (fun x => max (σ*x+a) 0) 2 μ :=
 
 private theorem hinge_add (x : ℝ) :
     max ((σ+τ)*x+(a+b)) 0 ≤ max (σ*x+a) 0 + max (τ*x+b) 0 := by
-  refine max_le ?_ (add_nonneg (le_max_right ..) (le_max_right ..))
-  rw [add_mul, add_add_add_comm]
-  exact add_le_add (le_max_left ..) (le_max_left ..)
+  exact max_le (by linarith [le_max_left (σ*x+a) 0, le_max_left (τ*x+b) 0])
+    (add_nonneg (le_max_right ..) (le_max_right ..))
 
 private theorem cs :
     ∫ x, max (σ*x+a) 0 * max (τ*x+b) 0 ∂μ ≤ tail σ a * tail τ b := by
@@ -75,8 +75,7 @@ theorem tail_add : tail (σ+τ) (a+b) ≤ tail σ a + tail τ b := by
   have i (s c : ℝ) : Integrable (fun x => z x * max (s*x+c) 0) μ :=
     (hinge_mem ..).integrable_mul (hinge_mem ..)
   rw [← integral_add (i ..) (i ..)]
-  refine integral_mono (hinge_mem ..).integrable_sq ((i ..).add (i ..)) ?_
-  intro x
+  refine integral_mono (hinge_mem ..).integrable_sq ((i ..).add (i ..)) fun x => ?_
   dsimp [z]
   rw [sq, ← mul_add]
   gcongr
@@ -92,8 +91,7 @@ theorem tail_le : tail σ a ≤ |σ| + |a| := by
       rw [variance_eq_integral (by fun_prop), integral_id_gaussianReal] at h
       simpa using h
     conv_rhs => rw [← mul_one (σ^2), ← m, ← integral_const_mul]
-    refine integral_mono (hinge_mem ..).integrable_sq (x_mem.integrable_sq.const_mul _) ?_
-    intro x
+    refine integral_mono (hinge_mem ..).integrable_sq (x_mem.integrable_sq.const_mul _) fun x => ?_
     dsimp
     rw [add_zero, ← mul_pow]
     cases max_choice (σ*x) 0 <;> simp [*,sq_nonneg]
@@ -105,11 +103,10 @@ theorem tail_le : tail σ a ≤ |σ| + |a| := by
 theorem owe_le : owe σ a ≤ |σ| + |a| := (owe_le_tail ..).trans (tail_le ..)
 
 theorem tail_lip : |tail σ a - tail τ b| ≤ |σ-τ| + |a-b| := by
-  rw [abs_sub_le_iff]
-  constructor
-  · exact (sub_le_iff_le_add.mpr (by simpa using tail_add (σ-τ) (a-b) τ b)).trans (tail_le ..)
-  · rw [abs_sub_comm σ, abs_sub_comm a]
-    exact (sub_le_iff_le_add.mpr (by simpa using tail_add (τ-σ) (b-a) σ a)).trans (tail_le ..)
+  refine abs_sub_le_iff.mpr ⟨(sub_le_iff_le_add.mpr (by simpa using tail_add (σ-τ) (a-b) τ b)).trans
+    (tail_le ..), ?_⟩
+  rw [abs_sub_comm σ, abs_sub_comm a]
+  exact (sub_le_iff_le_add.mpr (by simpa using tail_add (τ-σ) (b-a) σ a)).trans (tail_le ..)
 
 theorem tail_mono {a b : ℝ} (h : a ≤ b) : tail σ a ≤ tail σ b := by
   simpa [tail_zero,h] using tail_add 0 (a-b) σ b
@@ -128,10 +125,6 @@ private theorem scale {t : ℝ} (p : 0 ≤ t) (x : ℝ) :
     max (t*σ*x+t*a) 0 = t * max (σ*x+a) 0 := by
   rw [mul_max_of_nonneg _ _ p, mul_zero, mul_add, mul_assoc]
 
-theorem owe_scale {t : ℝ} (p : 0 ≤ t) : owe (t*σ) (t*a) = t * owe σ a := by
-  simp_rw [owe, scale _ _ p]
-  exact integral_const_mul _ _
-
 theorem tail_scale {t : ℝ} (p : 0 ≤ t) : tail (t*σ) (t*a) = t * tail σ a := by
   apply (sq_eq_sq₀ (tail_nonneg ..) (mul_nonneg p (tail_nonneg ..))).mp
   rw [tail_sq,mul_pow,tail_sq]
@@ -144,9 +137,8 @@ theorem tail_exp : tail σ a ≤ Real.exp (a + σ^2) := by
   rw [tail_sq]
   calc
     _ ≤ ∫ x, Real.exp (2*a) * Real.exp (2*σ*x) ∂μ := by
-      apply integral_mono (hinge_mem ..).integrable_sq
-        ((integrable_exp_mul_gaussianReal _).const_mul _)
-      intro x
+      refine integral_mono (hinge_mem ..).integrable_sq
+        ((integrable_exp_mul_gaussianReal _).const_mul _) fun x => ?_
       dsimp
       rw [← Real.exp_add, show 2*a+2*σ*x=2*(σ*x+a) by ring,  two_mul (σ*x+a), Real.exp_add, ← sq]
       gcongr

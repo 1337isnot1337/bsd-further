@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Ledger
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
@@ -36,7 +37,7 @@ private theorem weight {m n x y z : ℝ} (p : 0 < m)
   rwa [mul_add, ← mul_assoc, mul_div_cancel₀ _ p.ne', ← mul_assoc m, mul_sub, mul_one,
     mul_div_cancel₀ _ p.ne']
 
-variable [Ambient C] [HMat.RegionTheory]
+variable [Ambient C]
 
 theorem StableGrid.rebase (u : W.StableGrid L.shape false n U) (h : L.Same R) :
     W.StableGrid R.shape false (n * L.width.relDelta R.width) U where
@@ -172,7 +173,7 @@ open Grid
 variable {W Y : PadGrid T C} {p a b : Finset ℕ}
   {U : Finset ℕ → Face → HMat ℕ → C.Cut} {P Q : Face} {A B : HMat ℕ}
 
-variable [Ambient C] [T.Laws] [HMat.RegionTheory] [SectionsTheory] [VolumeTheory]
+variable [Ambient C] [T.Laws] [SectionsTheory] [VolumeTheory]
 
 namespace Sound
 
@@ -239,7 +240,7 @@ end PadGrid
 namespace Couple
 open Grid
 
-public theorem condition [HMat.RegionTheory] [SectionsTheory] [VolumeTheory] :
+public theorem condition [SectionsTheory] [VolumeTheory] :
     Conditioning where
   unit g := g.unit
   condition {_} _ {_} _ {W Y} _ {L R Z} {p} g _ d := by

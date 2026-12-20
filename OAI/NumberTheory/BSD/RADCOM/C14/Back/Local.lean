@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Reduction
 
@@ -11,8 +12,6 @@ variable {W : Coh}
 namespace BackLocalData
 
 class RedRules (W : Coh) : Prop where
-  tor_bred {h : ℝ} (v : W.Place) (hh : 0 ≤ h) (A : W.C.Ob) :
-    W.Tor (v.bred h A).front
   strict_bred {h : ℝ} (v : W.Place) (hh : 0 ≤ h) (A : W.C.Ob) :
     W.bmass.Strict (v.bred h A).full
   bmass_bred {h : ℝ} {A : W.C.Ob} (v : W.Place) (hh : 0 ≤ h) (a : W.Bundle A) :
@@ -21,22 +20,12 @@ class RedRules (W : Coh) : Prop where
       (p : ShortExact f g) (a : W.Bundle f.src.front)
       (b : W.Bundle f.tgt.front) (d : W.Bundle g.tgt.front) :
     ShortExact (v.bredArr h f) (v.bredArr h g)
-  empty_bred (v : W.Place) (A : W.C.Ob) :
-    v.bred 0 A = 0
-  bline_central (v : W.Place) (s : ℝ) :
-    (v.bline s).Central
-  bred_mul_left {h : ℝ} (v : W.Place) (hh : 0 ≤ h) (A : W.C.Ob) (B : W.C.Ob) :
-    v.bred h (A * B) = A.back * v.bred h B
   bred_mul {h : ℝ} (v : W.Place) (hh : 0 ≤ h) (A : W.C.Ob) (B : W.C.Ob) :
     v.bred h (A * B) = v.bred h A * v.bred h B
   apart_bred {h : ℝ} {A B : W.C.Ob} (v : W.Place) (hh : 0 ≤ h) (ap : A.Apart B) :
     (v.bred h A).Apart (v.bred h B)
-  bredArr_mul_left {h : ℝ} (v : W.Place) (hh : 0 ≤ h) (f : W.C.Back.Arr) (g : W.C.Back.Arr) :
-    v.bredArr h (f * g) = f * v.bredArr h g
   bredArr_mul {h : ℝ} (v : W.Place) (hh : 0 ≤ h) (f : W.C.Back.Arr) (g : W.C.Back.Arr) :
     v.bredArr h (f * g) = v.bredArr h f * v.bredArr h g
-  bredArr_swap {h : ℝ} (v : W.Place) (hh : 0 ≤ h) (A : W.C.Ob) (B : W.C.Ob) :
-    v.bredArr h (A.back.swap B.back) = (v.bred h A).swap (v.bred h B)
   bredArr_local {h : ℝ} {A B : W.C.Ob} {f : W.C.Back.Arr} (v : W.Place) (hh : 0 ≤ h)
       (rf : f :ₒ v.bred h A ⟶ v.bred h B) :
     v.bredArr h f = f
@@ -64,21 +53,9 @@ class BarRules (W : Coh) : Prop where
       (e : v.Extended) (hh : 0 ≤ h) (x : W.BHost A X) (b : W.Bundle B) (hf : f :ₒ A.back ⟶ B.back)
       (i : f.Iso) :
     (v.bredArr h f).map (v.bar h A X) = v.bar h B ((W.Harr f).map X)
-  comap_bar_of_iso {v : W.Place} {h : ℝ} {A B : W.C.Ob} {Y : W.G.Back.Cut} {f : W.C.Back.Arr}
-      (e : v.Extended) (hh : 0 ≤ h) (a : W.Bundle A) (y : W.BHost B Y) (hf : f :ₒ A.back ⟶ B.back)
-      (i : f.Iso) :
-    (v.bredArr h f).comap (v.bar h B Y) = v.bar h A ((W.Harr f).comap Y)
   epi_bredArr_bproj {h : ℝ} {A : W.C.Ob} {X : W.G.Back.Cut} (v : W.Place) (hh : 0 ≤ h)
       (rx : W.Regular A X) :
     (v.bredArr h (W.bproj A X)).Epi
-  map_bar_binc {v : W.Place} (e : v.Extended) {h} (hh : 0 ≤ h) {A X Y}
-      (x : W.Regular A X) (y : W.BHost (W.bpre A X) Y) :
-    (v.bredArr h (W.binc A X)).map (v.bar h (W.bpre A X) Y) =
-      v.bar h A (((W.H A).incl X).map Y)
-  comap_bar_bproj {v : W.Place} (e : v.Extended) {h} (hh : 0 ≤ h) {A X Y}
-      (x : W.Regular A X) (y : W.BHost (W.bpost A X) Y) :
-    (v.bredArr h (W.bproj A X)).comap (v.bar h (W.bpost A X) Y) =
-      v.bar h A (((W.H A).proj X).comap Y)
 
 class NormalRules (W : Coh) : Prop where
   bmass_bred {v : W.Place} {h : ℝ} {A : W.C.Ob} (n : v.Normal) (hh : 0 ≤ h) (a : W.Bundle A) :
@@ -132,10 +109,6 @@ class SliceRules (W : Coh) : Prop where
     (v.tail s h A).src = v.bred h A
   tgt_tail {s h : ℝ} (v : W.Place) (hs : 0 ≤ s) (lsh : s ≤ h) (A : W.C.Ob) :
     (v.tail s h A).tgt = v.bline s * v.bred (h-s) A
-  paste_on {s h : ℝ} (v : W.Place) (hs : 0 ≤ s) (lsh : s ≤ h) (A : W.C.Ob) :
-    v.paste s h A :ₒ v.bred s A ⟶ v.bred h A
-  tail_on {s h : ℝ} (v : W.Place) (hs : 0 ≤ s) (lsh : s ≤ h) (A : W.C.Ob) :
-    v.tail s h A :ₒ v.bred h A ⟶ v.bline s * v.bred (h-s) A
   shortExact_paste {s h : ℝ} {A : W.C.Ob} (v : W.Place) (hs : 0 ≤ s) (lsh : s ≤ h)
       (a : W.Bundle A) :
     ShortExact (v.paste s h A) (v.tail s h A)
@@ -151,14 +124,8 @@ class SliceRules (W : Coh) : Prop where
     v.tail s h B ⊚ v.bredArr h f = (v.bline s).id * v.bredArr (h-s) f ⊚ v.tail s h A
   paste_mul_right {s h : ℝ} (v : W.Place) (hs : 0 ≤ s) (lsh : s ≤ h) (A : W.C.Ob) (B : W.C.Ob) :
     v.paste s h (A*B) = v.paste s h A * B.back.id
-  tail_mul_right {s h : ℝ} (v : W.Place) (hs : 0 ≤ s) (lsh : s ≤ h) (A : W.C.Ob) (B : W.C.Ob) :
-    v.tail s h (A*B) = v.tail s h A * B.back.id
   paste_mul_left {s h : ℝ} (v : W.Place) (hs : 0 ≤ s) (lsh : s ≤ h) (A : W.C.Ob) (B : W.C.Ob) :
     v.paste s h (A*B) = A.back.id * v.paste s h B
-  tail_mul_left {s h : ℝ} (v : W.Place) (hs : 0 ≤ s) (lsh : s ≤ h) (A : W.C.Ob) (B : W.C.Ob) :
-    v.tail s h (A*B) = A.back.id * v.tail s h B
-  paste_self {h : ℝ} (v : W.Place) (hh : 0 ≤ h) (A : W.C.Ob) :
-    v.paste h h A = (v.bred h A).id
   paste_comp {s t h : ℝ} (v : W.Place) (hs : 0 ≤ s) (lst : s ≤ t) (lth : t ≤ h) (A : W.C.Ob) :
     v.paste t h A ⊚ v.paste s t A = v.paste s h A
 
@@ -177,8 +144,6 @@ class PartRules (W : Coh) : Prop where
     Monotone (v.tailPre s h A)
   map_frontPart (v : W.Place) (s : ℝ) (h : ℝ) (A : W.C.Ob) (U : W.C.Back.Cut) :
     (v.paste s h A).map (v.frontPart s h A U) = (v.paste s h A).im ⊓ U
-  map_tail {s h : ℝ} (v : W.Place) (hs : 0 ≤ s) (lsh : s ≤ h) (A : W.C.Ob) (U : W.C.Back.Cut) :
-    (v.tail s h A).map U = (v.bline s).full ⊛ v.tailPart s h A U
   tailPart_le_iff {s h : ℝ} {A : W.C.Ob} {U V : W.C.Back.Cut} (v : W.Place) (hs : 0 ≤ s)
       (lsh : s ≤ h) (hu : U ≤ (v.bred h A).full) (hvk : V ≤ (v.bred (h-s) A).full) :
     v.tailPart s h A U ≤ V ↔ U ≤ v.tailPre s h A V
@@ -191,10 +156,6 @@ class PartRules (W : Coh) : Prop where
   bmass_split {s h : ℝ} {A : W.C.Ob} {U : W.C.Back.Cut} (v : W.Place) (hs : 0 ≤ s) (lsh : s ≤ h)
       (a : W.Bundle A) (hu : U ≤ (v.bred h A).full) :
     W.bmass (v.frontPart s h A U) + W.bmass (v.tailPart s h A U) = W.bmass U
-  frontPart_comap {s h : ℝ} {A B : W.C.Ob} {f : W.C.Back.Arr} (v : W.Place) (hs : 0 ≤ s)
-      (lsh : s ≤ h) (hf : f :ₒ A.back ⟶ B.back) (V : W.C.Back.Cut) :
-    v.frontPart s h A ((v.bredArr h f).comap V) =
-      (v.bredArr s f).comap (v.frontPart s h B V)
   tailPart_map {s h : ℝ} {A B : W.C.Ob} {f : W.C.Back.Arr} (v : W.Place) (hs : 0 ≤ s)
       (lsh : s ≤ h) (hf : f :ₒ A.back ⟶ B.back) (U : W.C.Back.Cut) :
     v.tailPart s h B ((v.bredArr h f).map U) =
@@ -203,10 +164,6 @@ class PartRules (W : Coh) : Prop where
       {f} (hf : f :ₒ A.back ⟶ B.back) {V} (hv : V ≤ (v.bred (h-s) B).full) :
     v.tailPre s h A ((v.bredArr (h-s) f).comap V) =
       (v.bredArr h f).comap (v.tailPre s h B V)
-  map_frontPart_le (v : W.Place) {s h} (hs : 0 ≤ s) (lsh : s ≤ h) {A B : W.C.Ob}
-      {f} (hf : f :ₒ A.back ⟶ B.back)
-      {U} (hu : U ≤ (v.bred h A).full) {V} (l : (v.bredArr h f).map U ≤ V) :
-    (v.bredArr s f).map (v.frontPart s h A U) ≤ v.frontPart s h B V
 
 class PrefixRules (W : Coh) : Prop where
   prefix_bound {s h : ℝ} {A : W.C.Ob} {U : W.C.Back.Cut} (v : W.Place) (hs : 0 ≤ s) (lsh : s ≤ h)
@@ -223,25 +180,6 @@ class RestrictRules (W : Coh) : Prop where
   tailPart_bar {v : W.Place} {s h : ℝ} {A : W.C.Ob} {X : W.G.Back.Cut} (e : v.Extended)
       (hs : 0 ≤ s) (lsh : s ≤ h) (x : W.BHost A X) :
     v.tailPart s h A (v.bar h A X) = v.bar (h-s) A X
-  frontPart_rmul {s h : ℝ} {A B : W.C.Ob} {U V : W.C.Back.Cut} (v : W.Place) (hs : 0 ≤ s)
-      (lsh : s ≤ h) (hu : U ≤ (v.bred h A).full) (hv : V ≤ (v.bred h B).full) :
-    v.frontPart s h (A*B) (U ⊛ V) =
-      v.frontPart s h A U ⊛ v.frontPart s h B V
-  tailPart_rmul_le {s h : ℝ} {A B : W.C.Ob} {U V : W.C.Back.Cut} (v : W.Place) (hs : 0 ≤ s)
-      (lsh : s ≤ h) (a : W.Bundle A) (b : W.Bundle B) (hu : U ≤ (v.bred h A).full)
-      (hv : V ≤ (v.bred h B).full) :
-    v.tailPart s h (A*B) (U ⊛ V) ≤
-      v.tailPart s h A U ⊛ v.tailPart s h B V
-  tailPart_bar_rmul {v : W.Place} {s h : ℝ} {A B : W.C.Ob} {X : W.G.Back.Cut} {V : W.C.Back.Cut}
-      (e : v.Extended) (hs : 0 ≤ s) (lsh : s ≤ h) (x : W.BHost A X) (b : W.Bundle B)
-      (hv : V ≤ (v.bred h B).full) :
-    v.tailPart s h (A*B) (v.bar h A X ⊛ V) =
-      v.bar (h-s) A X ⊛ v.tailPart s h B V
-  tailPart_rmul_bar {v : W.Place} {s h : ℝ} {A B : W.C.Ob} {Y : W.G.Back.Cut} {U : W.C.Back.Cut}
-      (e : v.Extended) (hs : 0 ≤ s) (lsh : s ≤ h) (a : W.Bundle A) (hu : U ≤ (v.bred h A).full)
-      (y : W.BHost B Y) :
-    v.tailPart s h (A*B) (U ⊛ v.bar h B Y) =
-      v.tailPart s h A U ⊛ v.bar (h-s) B Y
 
 class ChargeRules (W : Coh) : Prop where
   charge_many {ι : Type} {A B X Y}
@@ -262,12 +200,6 @@ class ChargeRules (W : Coh) : Prop where
       W.bmass.gap ((v.bredArr h f).map U) (v.bar h B Y) ≤
     W.cost A X - W.cost A (X ⊓ (W.Harr f).comap Y) +
       W.cost B Y - W.cost B (Y ⊔ (W.Harr f).map X)
-  charge_map {h : ℝ} {A B : W.C.Ob} {X : W.G.Back.Cut} {f : W.C.Back.Arr} (rx : W.Regular A X)
-      (b : W.Bundle B) (hf : f :ₒ A.back ⟶ B.back) (v : W.Place) (hh : 0 ≤ h) :
-    W.bmass.gap (v.bar h B ((W.Harr f).map X))
-        ((v.bredArr h f).map (v.bar h A X)) ≤
-      W.cost A X - W.cost A (X ⊓ (W.Harr f).ker) -
-        W.cost B ((W.Harr f).map X)
   charge_inf {h : ℝ} {A : W.C.Ob} {X Y : W.G.Back.Cut} (rx : W.Regular A X) (rya : W.Regular A Y)
       (v : W.Place) (hh : 0 ≤ h) :
     W.bmass.gap (v.bar h A X ⊓ v.bar h A Y) (v.bar h A (X ⊓ Y)) ≤
@@ -279,9 +211,6 @@ class ChargeRules (W : Coh) : Prop where
   bar_inf {h : ℝ} {A : W.C.Ob} {X Y : W.G.Back.Cut} (fx : W.Free A X) (fya : W.Free A Y)
       (v : W.Place) (hh : 0 ≤ h) :
     v.bar h A (X ⊓ Y) = v.bar h A X ⊓ v.bar h A Y
-  bar_sup {h : ℝ} {A : W.C.Ob} {X Y : W.G.Back.Cut} (fx : W.Free A X) (fya : W.Free A Y)
-      (v : W.Place) (hh : 0 ≤ h) :
-    v.bar h A (X ⊔ Y) = v.bar h A X ⊔ v.bar h A Y
   bar_map {h : ℝ} {A B : W.C.Ob} {X : W.G.Back.Cut} {f : W.C.Back.Arr} (fx : W.Free A X)
       (nb : W.Neutral B) (hf : f :ₒ A.back ⟶ B.back) (v : W.Place) (hh : 0 ≤ h) :
     v.bar h B ((W.Harr f).map X) = (v.bredArr h f).map (v.bar h A X)
@@ -293,9 +222,6 @@ class TowardRules (W : Coh) : Prop where
   bundle_toward {h : ℝ} {A : W.C.Ob} {U : W.C.Back.Cut} (v : W.Place) (hh : 0 ≤ h)
       (a : W.Bundle A) (hu : U ≤ (v.bred h A).full) :
     W.Bundle (v.toward h A U)
-  below_toward {h : ℝ} {A : W.C.Ob} {U : W.C.Back.Cut} (v : W.Place) (hh : 0 ≤ h) (a : W.Bundle A)
-      (hu : U ≤ (v.bred h A).full) :
-    W.Below A (v.toward h A U)
   H_toward {h : ℝ} {A : W.C.Ob} {U : W.C.Back.Cut} (v : W.Place) (hh : 0 ≤ h) (a : W.Bundle A)
       (hu : U ≤ (v.bred h A).full) :
     W.H (v.toward h A U) = W.H A
@@ -308,8 +234,6 @@ class TowardRules (W : Coh) : Prop where
   cost_toward {h : ℝ} {A : W.C.Ob} {X : W.G.Back.Cut} {U : W.C.Back.Cut} (v : W.Place)
       (hh : 0 ≤ h) (rx : W.Regular A X) (hu : U ≤ (v.bred h A).full) :
     W.cost (v.toward h A U) X = W.cost A X + W.bmass.gap (v.bar h A X) U
-  toward_full {h : ℝ} {A : W.C.Ob} (v : W.Place) (hh : 0 ≤ h) (a : W.Bundle A) :
-    v.toward h A (v.bred h A).full = A
   toward_mul_right {h : ℝ} {A B : W.C.Ob} {U : W.C.Back.Cut} (v : W.Place) (hh : 0 ≤ h)
       (a : W.Bundle A) (hu : U ≤ (v.bred h A).full) (b : W.Bundle B) :
     v.toward h (A*B) (U ⊛ (v.bred h B).full) = v.toward h A U * B
@@ -333,37 +257,31 @@ open BackLocalData
 
 namespace Place
 export RedRules (
-  tor_bred strict_bred bmass_bred shortExact_bredArr empty_bred bline_central bred_mul_left
-      bred_mul apart_bred bredArr_mul_left bredArr_mul bredArr_swap bredArr_local rmul_full_bred
-      full_bred_rmul)
+  strict_bred bmass_bred shortExact_bredArr bred_mul apart_bred bredArr_mul bredArr_local
+      rmul_full_bred full_bred_rmul)
 export BarRules (
   epi_bredArr_bproj)
 export SliceRules (
-  src_paste tgt_paste src_tail tgt_tail paste_on tail_on shortExact_paste mono_paste epi_tail
-      paste_nat tail_nat paste_mul_right tail_mul_right paste_mul_left tail_mul_left paste_self
-      paste_comp)
+  src_paste tgt_paste src_tail tgt_tail shortExact_paste mono_paste epi_tail paste_nat
+      tail_nat paste_mul_right paste_mul_left paste_comp)
 export PartRules (
   frontPart_le tailPart_le tailPre_le frontPart_mono tailPart_mono tailPre_mono map_frontPart
-      map_tail tailPart_le_iff tailPre_tailPart tailPart_tailPre bmass_split frontPart_comap
-      tailPart_map tailPre_comap map_frontPart_le)
+      tailPart_le_iff tailPre_tailPart tailPart_tailPre bmass_split tailPart_map tailPre_comap)
 export PrefixRules (
   prefix_bound map_im_paste_le)
-export RestrictRules (
-  frontPart_rmul tailPart_rmul_le)
 export TowardRules (
-  bundle_toward below_toward H_toward r_toward regular_toward cost_toward toward_full
-      toward_mul_right toward_mul_left exists_toward_arr)
+  bundle_toward H_toward r_toward regular_toward cost_toward toward_mul_right toward_mul_left
+      exists_toward_arr)
 end Place
 
 namespace Place.Extended
 export BarRules (
-  bmass_bar bar_inf_le le_bar_sup gap_bar_le map_bar_of_iso comap_bar_of_iso map_bar_binc
-      comap_bar_bproj)
+  bmass_bar bar_inf_le le_bar_sup gap_bar_le map_bar_of_iso)
 export ProductRules (
   bmass_bar_rmul bmass_rmul_bar bar_rmul_sup sup_rmul_bar map_bar_rmul map_rmul_bar bar_mul
       bar_cross)
 export RestrictRules (
-  frontPart_bar tailPart_bar tailPart_bar_rmul tailPart_rmul_bar)
+  frontPart_bar tailPart_bar)
 end Place.Extended
 
 namespace Place.Normal
@@ -373,12 +291,12 @@ end Place.Normal
 
 namespace Regular
 export ChargeRules (
-  charge_many charge charge_map charge_inf charge_sup)
+  charge_many charge charge_inf charge_sup)
 end Regular
 
 namespace Free
 export ChargeRules (
-  bar_inf bar_sup bar_map bar_comap)
+  bar_inf bar_map bar_comap)
 end Free
 
 /-- Local dual arithmetic laws. -/

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.LocallyConvex.Separation
@@ -22,21 +23,17 @@ theorem frequencies (s : Set (ι → ℝ)) (cs : Convex ℝ s)
   obtain ⟨f,u,lo,hi⟩ := geometric_hahn_banach_open ct ot cs
     (Set.disjoint_left.mpr (fun y h hy => no y hy (fun i => h i (Set.mem_univ i))))
   -- All nonpositive vectors are in the closure.
-
-  have up (y : ι → ℝ) (hy : y ≤ 0) : f y ≤ u := by
-    have hy' : y ∈ closure t := by
-      simp only [t,closure_pi_set,closure_Iio]
-      exact fun i _ => hy i
-    exact closure_minimal (t := {y | f y ≤ u}) (fun z hz => (lo z hz).le)
-      (isClosed_le f.continuous continuous_const) hy'
+  have up (y : ι → ℝ) (hy : y ≤ 0) : f y ≤ u :=
+    closure_minimal (t := {y | f y ≤ u}) (fun z hz => (lo z hz).le)
+      (isClosed_le f.continuous continuous_const)
+      (by simp only [t,closure_pi_set,closure_Iio]; exact fun i _ => hy i)
   have nn : 0 ≤ u := by simpa using up 0 le_rfl
   let e (i : ι) : ι → ℝ := Pi.single i 1
   let g i := f (e i)
   have ng i : 0 ≤ g i := by
     by_contra! h
-    let a := (u+1)/g i
-    have ha : a < 0 := div_neg_of_pos_of_neg (by linarith) h
-    have k := up (a • e i) (fun j => mul_nonpos_of_nonpos_of_nonneg ha.le
+    have ha : (u+1)/g i < 0 := div_neg_of_pos_of_neg (by linarith) h
+    have k := up (((u+1)/g i) • e i) (fun j => mul_nonpos_of_nonpos_of_nonneg ha.le
       (show 0 ≤ e i j by simp only [e,Pi.single_apply]; split <;> simp))
     rw [map_smul,smul_eq_mul] at k
     change (u+1)/g i * g i ≤ u at k

@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Alternating
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Spectral
-public import OAI.NumberTheory.RankCircuits.XL.Classic.Voice
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Recital
 
 @[expose] public section
 noncomputable section
@@ -39,13 +40,12 @@ lemma Post.portrait (h : b.Post S) {α : GQ → QL p} {x : b.sea}
     rw [this, hy g, smul_comm f]
   · exact fun z => n (show x ∈ (⊥ : Submodule (QL p) b.sea) from z.le e)
 
-variable [Classic.Voice]
+variable [Cross.Fan] [Analytic.Lantern]
 
-omit [Width] in
 lemma Post.trim (h : b.Post S) :
     ∀ᶠ q in cofinite, Trim (b.lap (Fr q)) (Wave.over (QL p) S) := by
   obtain ⟨_,g,l⟩ := h.level
-  filter_upwards [Classic.Voice.simple b.large b.diagnostic g, g.eventually_top,
+  filter_upwards [Classic.simple b.large b.diagnostic g, g.eventually_top,
     eventually_cofinite_ne p] with q ss top ne
   intro a x y hx hy e d
   refine Wave.out_injective (ss a x.out y.out (fun z => l (hx z)) (fun z => l (hy z))
@@ -105,6 +105,6 @@ lemma Plays.song {p : Primes} {V : GRep p} {x} (h : Plays V x) :
   apply SymH.val_injective
   rw [SymH.val_Hec, map_smul, e, hq z]
 
-theorem water [Classic.Voice] : Current where
+theorem water [Cross.Fan] [Analytic.Lantern] : Current where
   flow := Bay.flowing
   plays := Plays.song

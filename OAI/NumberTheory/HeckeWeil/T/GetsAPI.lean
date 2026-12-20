@@ -86,7 +86,7 @@ class GetsRules : Prop where
 
   fork {K : Type} [Field K] {C : Tariff K} [C.Full] {r : ℝ}
       {s : Finset Plane} {R : Type} [Finite R]
-      {I : Type} [Finite I] {g : I → Gen K R} {h : Gen K R} (hh : h.In s) {c}
+      {I : Type} [Finite I] {g : I → Gen K R} {h : Gen K R} (na : ¬ C.arch) (hh : h.In s) {c}
       (p : ∀ i, Gets C r s c (g i) h) {t} (ht : t ⊆ s) :
     Gets C r s (c + 2 * C.unit r s * Real.log (Nat.card I)) (Gen.concat t g) h
   of_branch {K : Type} [Field K] {C : Tariff K} [C.Full] {r : ℝ}
@@ -98,7 +98,7 @@ class GetsRules : Prop where
   /-- Add across a finite index. -/
   of_sum {K : Type} [Field K] {C : Tariff K} [C.Full] {r : ℝ}
       {s : Finset Plane} {R : Type} [Finite R]
-      {g h : Gen K R} (hg : g.In s) (hh : h.In s)
+      {g h : Gen K R} (na : ¬ C.arch) (hg : g.In s) (hh : h.In s)
       {I : Type} [Fintype I] (T : I → Matrix R g.X K) (he : g.T = ∑ i, T i)
       {c} (p : ∀ i, Gets C r s c (g.set (T i)) h) :
     Gets C r s (c + 2 * C.unit r s * Real.log (Nat.card I)) g h

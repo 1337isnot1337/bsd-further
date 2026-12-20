@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Ring.Hom.InjSurj
 public import Mathlib.RingTheory.AdjoinRoot
@@ -50,25 +51,17 @@ lemma Generates.scale (g : Generates ι y) (hr : 0 < r) (h : ζ ^ r = 1) :
   refine g S base ?_
   obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr.ne'
   have d := S.mul_mem (base (ζ ^ k)) mem
-  rw [←mul_assoc,←map_mul,←pow_succ,h,map_one,one_mul] at d
-  exact d
+  rwa [←mul_assoc,←map_mul,←pow_succ,h,map_one,one_mul] at d
 
 lemma Generates.order (g : Generates ι y) (h : ζ ^ r = 1)
     {τ : C₀ ≃+* C₀} (base : ∀ a, τ (ι a) = ι a) (turn : τ y = ι ζ * y) :
     τ ^ r = 1 := by
   have fix (a : A) (i : ℕ) : (τ ^ i) (ι a) = ι a := by
-    induction i with
-    | zero => simp
-    | succ i ih =>
-      rw [pow_succ']
-      exact (congrArg τ ih).trans (base a)
+    induction i <;> simp [pow_succ', *]
   have rotate (i : ℕ) : (τ ^ i) y = ι (ζ ^ i) * y := by
     induction i with
     | zero => simp
-    | succ i ih =>
-      rw [pow_succ']
-      refine (congrArg τ ih).trans ?_
-      rw [map_mul,base,turn,←mul_assoc,pow_succ,map_mul]
+    | succ i ih => simp [pow_succ', ih, base, turn, mul_assoc, mul_left_comm]
   apply DFunLike.ext
   refine g (RingHom.eqLocus (τ ^ r).toRingHom (RingHom.id _))
     (fun a => fix a r) ?_
@@ -83,18 +76,15 @@ lemma prime_binomial (hr : 0 < r) (ha : Squarefree a) (nu : ¬ IsUnit a) :
   have prime := (Ideal.span_singleton_prime q.prime.ne_zero).mpr q.prime
   have m := monic_X_pow_sub_C a hr.ne'
   refine (irreducible_of_eisenstein_criterion prime ?_ ?_ ?_ ?_ m.isPrimitive).prime
-  · rw [m.leadingCoeff]
-    exact prime.one_notMem
+  · simpa [m.leadingCoeff] using prime.one_notMem
   · intro n hn
     rw [degree_X_pow_sub_C hr] at hn
     have hn : n < r := WithBot.coe_lt_coe.mp hn
     rw [coeff_sub,coeff_X_pow,ite_eq_right hn.ne,coeff_C,zero_sub,
       Ideal.mem_span_singleton,dvd_neg]
     split
-    · exact dvd
-    · exact dvd_zero _
-  · rw [degree_X_pow_sub_C hr]
-    exact WithBot.coe_lt_coe.mpr hr
+    exacts [dvd, dvd_zero _]
+  · simpa [degree_X_pow_sub_C hr] using hr
   · rw [Ideal.span_singleton_pow,coeff_sub,coeff_X_pow,ite_eq_right hr.ne,coeff_C_zero,
       zero_sub,Ideal.mem_span_singleton,dvd_neg,sq]
     exact fun d => q.not_isUnit (ha p d)

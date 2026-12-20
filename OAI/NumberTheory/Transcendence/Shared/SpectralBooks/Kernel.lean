@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Wick
@@ -102,23 +103,11 @@ theorem difference_reverseKernel (k : ℕ) :
     show -(s-1) - ((k : ℤ)+1) = -s-k by ring, ← h]
   ring
 
-private theorem iterate_forwardKernel (n k : ℕ) :
-    kernelDifference^[n] (forwardKernel (k+n)) = forwardKernel k := by
+private theorem iterate_kernel (g : ℕ → ℤ → ℤ) (hg : ∀ k, kernelDifference (g (k+1)) = g k)
+    (n k : ℕ) : kernelDifference^[n] (g (k+n)) = g k := by
   induction n with
   | zero => rfl
-  | succ n ih =>
-    rw [Function.iterate_succ_apply]
-    change kernelDifference^[n] (kernelDifference (forwardKernel ((k+n)+1))) = _
-    rw [difference_forwardKernel, ih]
-
-private theorem iterate_reverseKernel (n k : ℕ) :
-    kernelDifference^[n] (reverseKernel (k+n)) = reverseKernel k := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [Function.iterate_succ_apply]
-    change kernelDifference^[n] (kernelDifference (reverseKernel ((k+n)+1))) = _
-    rw [difference_reverseKernel, ih]
+  | succ n ih => rw [Function.iterate_succ_apply, ← Nat.add_assoc, hg, ih]
 
 theorem kernel_zero_equal : forwardKernel 0 = reverseKernel 0 := by
   funext s
@@ -137,16 +126,16 @@ theorem kernel_partial_cancellation (L k : ℕ) (h : k ≤ L) :
   obtain ⟨n,rfl⟩ := Nat.exists_eq_add_of_le h
   rw [add_comm k n, Function.iterate_add_apply, Function.iterate_add_apply]
   rw [show kernelDifference^[k] (forwardKernel k) = forwardKernel 0 by
-        simpa using iterate_forwardKernel k 0,
+        simpa using iterate_kernel _ difference_forwardKernel k 0,
       show kernelDifference^[k] (reverseKernel k) = reverseKernel 0 by
-        simpa using iterate_reverseKernel k 0, kernel_zero_equal]
+        simpa using iterate_kernel _ difference_reverseKernel k 0, kernel_zero_equal]
 
 /-- Leaving one pole produces the formal delta distribution. Every integer
 degree has coefficient one. -/
 theorem kernel_full_delta (L : ℕ) (s : ℤ) :
     (kernelDifference^[L] (forwardKernel (L+1))) s -
       (kernelDifference^[L] (reverseKernel (L+1))) s = 1 := by
-  rw [add_comm L 1, iterate_forwardKernel, iterate_reverseKernel]
+  rw [add_comm L 1, iterate_kernel _ difference_forwardKernel, iterate_kernel _ difference_reverseKernel]
   rcases s with n | n
   · rw [reverseKernel, show -Int.ofNat n - (↑(1:ℕ) : ℤ) = Int.negSucc n by simp [Int.ofNat_eq_natCast, Int.negSucc_eq]; omega]
     simp [forwardKernel, invOneSubPow]
@@ -220,34 +209,6 @@ theorem mul {rev : Bool} {k l : ℕ} {c d : ℤ} {p q : ℕ → LaurentPolynomia
 
 end PoleApprox
 
-/-- A single kernel retaining precisely the first `n` nonnegative coefficients
-in its chosen expansion variable. -/
-def trimPole (rev : Bool) (k : ℕ) (c : ℤ) (n : ℕ) : LaurentPolynomial ℤ :=
-  if rev then ∑ t ∈ Finset.range n,
-    LaurentPolynomial.C ((-1)^k * c * forwardKernel k (t:ℤ)) * T (-(t:ℤ)-k)
-  else ∑ t ∈ Finset.range n, LaurentPolynomial.C (c * forwardKernel k (t:ℤ)) * T t
-
-private def approxPoly (k : ℕ) (c : ℤ) (n : ℕ) : Polynomial ℤ :=
-  ∑ t ∈ Finset.range n, Polynomial.monomial t (c*forwardKernel k t)
-
-private theorem trimPole_eq_embed (rev : Bool) (k : ℕ) (c : ℤ) (n : ℕ) :
-    trimPole rev k c n = poleEmbed rev k (approxPoly k c n) := by
-  cases rev
-  · simp [trimPole, poleEmbed, approxPoly, map_sum]
-  · simp only [trimPole, poleEmbed, ite_true, approxPoly, map_sum, Polynomial.toLaurent_C_mul_T,
-      map_mul, invert_C, invert_T, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro t _
-    rw [sub_eq_add_neg, T_add]
-    ring
-
-theorem PoleApprox.trim (rev : Bool) (k : ℕ) (c : ℤ) (d : ℕ) :
-    PoleApprox rev k c (fun N ↦ trimPole rev k c (N-d)) := by
-  refine ⟨fun N ↦ approxPoly k c (N-d), fun N ↦ trimPole_eq_embed _ _ _ _, fun n ↦ ?_⟩
-  filter_upwards [eventually_ge_atTop (n+d+1)] with N hN
-  have hn : n < N-d := by omega
-  simp [approxPoly, Polynomial.coeff_monomial, hn]
-
 private theorem coeff_toLaurent_nat (P : Polynomial ℤ) (n : ℕ) :
     P.toLaurent.coeff n = P.coeff n := by
   rw [LaurentPolynomial.coeff_toLaurent]
@@ -287,54 +248,13 @@ end
 
 end
 
-section -- Fermion/WickContractionForward
+section -- Fermion/WickContractionApprox
 
-/-! # The forward finite contraction kernel
+/-! # Pole approximation for a single contraction -/
 
-Only modes `r ≥ j` contribute to the contraction of a field at one with
-a field at `X`. Reindexing by `t = r - j` yields the truncation of the
-forward power series at degree `N - j` (exclusive).
--/
-
-namespace Fermion
-
-open LaurentPolynomial Finset
 noncomputable section
-
-/-- The contraction at `(1, X)` is the truncated Taylor expansion of the kernel. -/
-theorem contractionPolynomial_forward (N i j : ℕ) :
-    contractionPolynomial N (false, i) (true, j) =
-      ∑ t ∈ range (N - j), C (kernelNumerator i j * forwardKernel (i + j + 1) (t : ℤ)) *
-        T (t : ℤ) := by
-  rw [contractionPolynomial, Fin.sum_univ_eq_sum_range
-    (fun r ↦ annihilationCoeff (false, i) r * creationCoeff (true, j) r)]
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [sum_range_succ, ih]
-    by_cases hj : j ≤ N
-    · rw [show N + 1 - j = (N - j) + 1 by omega, sum_range_succ]
-      congr 1
-      simp only [annihilationCoeff, creationCoeff, fieldExponent, Bool.false_eq_true, ite_false,
-        ite_true, T_zero, mul_one, Nat.cast_sub hj, ← mul_assoc, ← map_mul, differentiated_kernel]
-    · have h₀ : N.choose j = 0 := Nat.choose_eq_zero_of_lt (by omega)
-      simp [show N + 1 - j = 0 by omega, show N - j = 0 by omega, creationCoeff, h₀]
-
-end
-end Fermion
-
-end
-
-section -- Fermion/WickContractionReverse
-
-/-! # Reverse Laurent expansion of a truncated contraction
-
-For the reversed pair the first possible mode is `i`, and its translate by
-`t` contributes at Laurent degree `-t-i-j-1`.
--/
-
 namespace Fermion
-open LaurentPolynomial
+open LaurentPolynomial Finset Filter
 
 private theorem reverse_kernelNumerator (i j : ℕ) :
     -kernelNumerator j i = (-1) ^ (i + j + 1) * kernelNumerator i j := by
@@ -343,68 +263,67 @@ private theorem reverse_kernelNumerator (i j : ℕ) :
   rw [add_comm j i, ← Nat.choose_symm_add (a := i) (b := j), pow_succ, pow_add]
   linear_combination ((-1 : ℤ)^j * ((i+j).choose i : ℤ)) * hsign
 
-private theorem reverse_contraction_mode (i j t : ℕ) :
-    -(annihilationCoeff (true,j) (i+t) * creationCoeff (false,i) (i+t)) =
-      C (((-1) ^ (i+j+1) : ℤ) * kernelNumerator i j * forwardKernel (i+j+1) (t : ℤ)) *
-        T (-(t : ℤ) - i - j - 1) := by
-  have hd := differentiated_kernel (i+t) j i
-  rw [Nat.cast_add, add_sub_cancel_left, add_comm j i] at hd
-  simp only [annihilationCoeff, creationCoeff, fieldExponent, ite_true, Bool.false_eq_true, ite_false,
-    T_zero, mul_one, Nat.cast_add]
-  rw [mul_right_comm (C _) (T _) (C _), ← map_mul, ← neg_mul, ← map_neg, hd, ← neg_mul,
-    reverse_kernelNumerator]
+/-- Interchange the variables by inverting the Laurent variable and shifting
+the degree. The shift is independent of the mode. -/
+private theorem reverse_contraction (N i j : ℕ) :
+    contractionPolynomial N (true,j) (false,i) =
+      T (-(i+j+1 : ℤ)) * invert (contractionPolynomial N (false,j) (true,i)) := by
+  rw [contractionPolynomial, contractionPolynomial, map_sum, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro r _
+  simp only [creationCoeff, annihilationCoeff, fieldExponent, Bool.false_eq_true, ite_false,
+    ite_true, T_zero, mul_one, map_mul, invert_C, invert_T]
+  rw [mul_right_comm (C _) (T _) (C _), ← mul_assoc (C _) (C _), mul_left_comm (T _), ← T_add]
   congr 2
   ring
 
-/-- The negative truncated contraction of a reversed field pair, as a Laurent
-polynomial in the second variable. -/
-theorem neg_contractionPolynomial_reverse (N i j : ℕ) :
-    -contractionPolynomial N (true,j) (false,i) =
-      ∑ t ∈ Finset.range (N-i),
-        C (((-1)^(i+j+1) : ℤ) * kernelNumerator i j * forwardKernel (i+j+1) (t:ℤ)) *
-          T (-(t:ℤ)-i-j-1) := by
-  unfold contractionPolynomial
-  rw [Fin.sum_univ_eq_sum_range (fun r ↦ annihilationCoeff (true,j) r * creationCoeff (false,i) r),
-    ← Finset.sum_neg_distrib]
-  have hvanish (n : ℕ) (hn : n ≤ i) :
-      ∑ r ∈ Finset.range n, -(annihilationCoeff (true,j) r * creationCoeff (false,i) r) = 0 := by
-    apply Finset.sum_eq_zero
-    intro r hr
-    simp [creationCoeff, Nat.choose_eq_zero_of_lt ((Finset.mem_range.mp hr).trans_le hn)]
-  rcases le_total N i with hN | hN
-  · rw [hvanish N hN, Nat.sub_eq_zero_of_le hN]
-    simp
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hN
-    rw [Finset.sum_range_add, hvanish i le_rfl, zero_add, Nat.add_sub_cancel_left]
-    exact Finset.sum_congr rfl fun t _ ↦ reverse_contraction_mode i j t
+private theorem forward_approx (i j : ℕ) :
+    PoleApprox false (i+j+1) (kernelNumerator i j)
+      (fun N ↦ contractionPolynomial N (false,i) (true,j)) := by
+  refine ⟨fun N ↦ ∑ t ∈ range (N-j), Polynomial.monomial t
+    (kernelNumerator i j * forwardKernel (i+j+1) t), fun N ↦ ?_, fun n ↦ ?_⟩
+  · simp only [contractionPolynomial, poleEmbed, Bool.false_eq_true, ite_false, map_sum,
+      Polynomial.toLaurent_C_mul_T]
+    rw [Fin.sum_univ_eq_sum_range
+      (fun r ↦ annihilationCoeff (false,i) r * creationCoeff (true,j) r)]
+    induction N with
+    | zero => simp
+    | succ N ih =>
+      rw [sum_range_succ, ih]
+      by_cases hj : j ≤ N
+      · rw [show N + 1 - j = (N - j) + 1 by omega, sum_range_succ]
+        congr 1
+        simp only [annihilationCoeff, creationCoeff, fieldExponent, Bool.false_eq_true, ite_false,
+          ite_true, T_zero, mul_one, Nat.cast_sub hj, ← mul_assoc, ← map_mul, differentiated_kernel]
+      · simp [show N + 1 - j = 0 by omega, show N - j = 0 by omega, creationCoeff,
+          Nat.choose_eq_zero_of_lt (by omega : N < j)]
+  · filter_upwards [eventually_ge_atTop (n+j+1)] with N hN
+    simp [Polynomial.coeff_monomial, show n < N-j by omega]
 
-end Fermion
-
-end
-
-section -- Fermion/WickContractionApprox
-
-/-! # Pole approximation for a single contraction
-
-At $(1,X)$ the forward contraction and the negative reversed contraction
-give the two Laurent expansions of the same differentiated propagator.
--/
-
-namespace Fermion
-
-/-- Both orientations of the finite-mode contraction approximate the pole
-of order `i+j+1` and numerator `kernelNumerator i j`. -/
+/-- Both orientations approximate the same differentiated propagator. -/
 theorem poleApprox_contractionPolynomial (rev : Bool) (i j : ℕ) :
     PoleApprox rev (i+j+1) (kernelNumerator i j)
       (fun N ↦ if rev then -contractionPolynomial N (true,j) (false,i)
         else contractionPolynomial N (false,i) (true,j)) := by
   cases rev
-  · simpa only [Bool.false_eq_true, ite_false, contractionPolynomial_forward, trimPole] using
-      PoleApprox.trim false (i+j+1) (kernelNumerator i j) j
-  · simpa only [ite_true, neg_contractionPolynomial_reverse, trimPole, Nat.cast_add, Nat.cast_one,
-      sub_add_eq_sub_sub] using PoleApprox.trim true (i+j+1) (kernelNumerator i j) i
+  · exact forward_approx i j
+  obtain ⟨P,hP,cp⟩ := forward_approx j i
+  rw [add_comm j i] at hP cp
+  let d : ℤ := (-1)^(i+j+1)
+  have hd : d*d = 1 := by unfold d; rw [← mul_pow]; simp
+  refine ⟨fun N ↦ Polynomial.C (-d) * P N, fun N ↦ ?_, fun n ↦ ?_⟩
+  · simp only [ite_true, reverse_contraction, hP, poleEmbed, Bool.false_eq_true, ite_false,
+      Nat.cast_add, Nat.cast_one, map_mul, Polynomial.toLaurent_C, invert_C, map_neg]
+    have hm : C d * C d = 1 := by rw [← map_mul, hd, map_one]
+    change _ = C d * _
+    linear_combination T (-(i+j+1 : ℤ)) * invert (P N).toLaurent * hm
+  · filter_upwards [cp n] with N hn
+    rw [Polynomial.coeff_C_mul, hn, ← mul_assoc, neg_mul, ← mul_neg, reverse_kernelNumerator,
+      ← mul_assoc, hd, one_mul]
 
 end Fermion
+
+end
 
 end
 
@@ -583,149 +502,19 @@ noncomputable section
 namespace Fermion
 open Filter LaurentPolynomial
 
-/-- The coefficient action of a Laurent polynomial on a two-sided sequence. -/
-def laurentAction (P : LaurentPolynomial ℤ) (f : ℤ → ℤ) (s : ℤ) : ℤ :=
-  ∑ t ∈ P.coeff.support, f (s-t) * P.coeff t
-
-theorem laurentAction_coeff (P Q : LaurentPolynomial ℤ) (s : ℤ) :
-    (Q * P).coeff s = laurentAction P Q.coeff s := by
-  simpa only [laurentAction, Finsupp.sum, sub_eq_add_neg] using
-    AddMonoidAlgebra.coeff_mul_apply_right Q P s
-
-/-- Coefficientwise stabilization is preserved by a fixed Laurent residual. -/
-theorem eventually_coeff_mul_residual (p : ℕ → LaurentPolynomial ℤ) (f : ℤ → ℤ)
-    (h : ∀ s, ∀ᶠ N : ℕ in atTop, (p N).coeff s = f s)
-    (P : LaurentPolynomial ℤ) (s : ℤ) :
-    ∀ᶠ N : ℕ in atTop, (p N * P).coeff s = laurentAction P f s := by
-  have hall : ∀ᶠ N : ℕ in atTop, ∀ t ∈ P.coeff.support, (p N).coeff (s-t) = f (s-t) :=
-    (eventually_all_finset _).mpr (fun t _ => h (s-t))
-  filter_upwards [hall] with N hN
-  rw [laurentAction_coeff]
-  exact Finset.sum_congr rfl fun t ht => congrArg (· * P.coeff t) (hN t ht)
-
-/-- Multiplying by the clearing polynomial takes iterated backward differences. -/
-theorem coeff_clear_pow (Q : LaurentPolynomial ℤ) (L : ℕ) (s : ℤ) :
-    ((1 - T 1)^L * Q).coeff s = (kernelDifference^[L] Q.coeff) s := by
+/-- Multiplication by each factor `1 - T 1` takes one backward difference. -/
+private theorem eventually_coeff_clear (p : ℕ → LaurentPolynomial ℤ) (a : ℤ) (f : ℤ → ℤ)
+    (h : ∀ s, ∀ᶠ N : ℕ in atTop, (p N).coeff s = a * f s) (L : ℕ) (s : ℤ) :
+    ∀ᶠ N : ℕ in atTop, ((1 - T 1)^L * p N).coeff s =
+      a * (kernelDifference^[L] f) s := by
   induction L generalizing s with
-  | zero => simp
-  | succ L ih =>
-    rw [pow_succ', mul_assoc, sub_mul, one_mul, Function.iterate_succ_apply']
-    rw [AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply]
-    simp only [kernelDifference, T, AddMonoidAlgebra.coeff_single_mul_apply, one_mul, ← ih]
-    rw [show -(1 : ℤ) + s = s - 1 by omega]
-
-private theorem eventually_kernelDifference_iterate (p : ℕ → ℤ → ℤ) (f : ℤ → ℤ)
-    (h : ∀ s, ∀ᶠ N : ℕ in atTop, p N s = f s) (L : ℕ) (s : ℤ) :
-    ∀ᶠ N : ℕ in atTop, (kernelDifference^[L] (p N)) s = (kernelDifference^[L] f) s := by
-  induction L generalizing s with
-  | zero => exact h s
+  | zero => simpa using h s
   | succ L ih =>
     filter_upwards [ih s, ih (s-1)] with N h₁ h₂
-    simp only [Function.iterate_succ_apply', kernelDifference, h₁, h₂]
-
-/-- Clear the kernel denominator and then convolve with the finite residual. -/
-theorem eventually_coeff_clear_residual (p : ℕ → LaurentPolynomial ℤ) (f : ℤ → ℤ)
-    (h : ∀ s, ∀ᶠ N : ℕ in atTop, (p N).coeff s = f s)
-    (P : LaurentPolynomial ℤ) (L : ℕ) (s : ℤ) :
-    ∀ᶠ N : ℕ in atTop, ((1 - T 1)^L * (p N * P)).coeff s =
-      laurentAction P (kernelDifference^[L] f) s := by
-  simp_rw [← mul_assoc]
-  apply eventually_coeff_mul_residual
-  intro t
-  simp_rw [coeff_clear_pow]
-  exact eventually_kernelDifference_iterate (fun N => (p N).coeff) f h L t
-
-/-- The residuals of an incompletely contracted term cancel after all its poles are cleared. -/
-theorem laurentAction_kernel_partial_cancellation (P : LaurentPolynomial ℤ) (L k : ℕ)
-    (h : k ≤ L) (s : ℤ) :
-    laurentAction P (kernelDifference^[L] (forwardKernel k)) s =
-      laurentAction P (kernelDifference^[L] (reverseKernel k)) s := by
-  rw [kernel_partial_cancellation L k h]
-
-/-- With one remaining simple pole, the residual multiplies the formal delta
-by the sum of its coefficients. -/
-theorem laurentAction_kernel_full_delta (P : LaurentPolynomial ℤ) (L : ℕ) (s : ℤ) :
-    laurentAction P (kernelDifference^[L] (forwardKernel (L+1))) s -
-      laurentAction P (kernelDifference^[L] (reverseKernel (L+1))) s =
-      ∑ t ∈ P.coeff.support, P.coeff t := by
-  unfold laurentAction
-  rw [← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun t _ => by rw [← sub_mul, kernel_full_delta, one_mul]
-
-/-- Differencing leaves a constant integral numerator in front of the kernel. -/
-theorem iterate_kernelDifference_const_mul (a : ℤ) (f : ℤ → ℤ) (L : ℕ) :
-    kernelDifference^[L] (fun s => a * f s) = fun s => a * (kernelDifference^[L] f) s := by
-  induction L with
-  | zero => rfl
-  | succ L ih =>
-    funext s
-    simp only [Function.iterate_succ_apply', ih, kernelDifference, mul_sub]
-
-theorem laurentAction_const_mul (P : LaurentPolynomial ℤ) (a : ℤ) (f : ℤ → ℤ) (s : ℤ) :
-    laurentAction P (fun t => a * f t) s = a * laurentAction P f s := by
-  simp only [laurentAction, Finset.mul_sum, mul_assoc]
-
-/-- A common integral numerator survives the cutoff, clearing and convolution. -/
-theorem eventually_coeff_clear_residual_const_mul (p : ℕ → LaurentPolynomial ℤ)
-    (a : ℤ) (f : ℤ → ℤ) (h : ∀ s, ∀ᶠ N : ℕ in atTop, (p N).coeff s = a * f s)
-    (P : LaurentPolynomial ℤ) (L : ℕ) (s : ℤ) :
-    ∀ᶠ N : ℕ in atTop, ((1 - T 1)^L * (p N * P)).coeff s =
-      a * laurentAction P (kernelDifference^[L] f) s := by
-  simpa only [iterate_kernelDifference_const_mul, laurentAction_const_mul] using
-    eventually_coeff_clear_residual p _ h P L s
-
-/-- Forward and reverse cutoff terms cancel for any pole order at most the
-clearing order, at every fixed degree and with a common Laurent residual. -/
-theorem eventually_coeff_clear_partial (p q : ℕ → LaurentPolynomial ℤ) (a : ℤ)
-    (k L : ℕ) (hk : k ≤ L)
-    (hp : ∀ s, ∀ᶠ N : ℕ in atTop, (p N).coeff s = a * forwardKernel k s)
-    (hq : ∀ s, ∀ᶠ N : ℕ in atTop, (q N).coeff s = a * reverseKernel k s)
-    (P : LaurentPolynomial ℤ) (s : ℤ) :
-    ∀ᶠ N : ℕ in atTop, ((1 - T 1)^L * (p N * P)).coeff s -
-      ((1 - T 1)^L * (q N * P)).coeff s = 0 := by
-  filter_upwards [eventually_coeff_clear_residual_const_mul p a _ hp P L s,
-    eventually_coeff_clear_residual_const_mul q a _ hq P L s] with N h₁ h₂
-  rw [h₁, h₂, laurentAction_kernel_partial_cancellation P L k hk, sub_self]
-
-/-- Forward and reverse cutoff terms with one pole left produce the delta
-coefficient times the common numerator and the residual evaluated at one. -/
-theorem eventually_coeff_clear_full (p q : ℕ → LaurentPolynomial ℤ) (a : ℤ) (L : ℕ)
-    (hp : ∀ s, ∀ᶠ N : ℕ in atTop, (p N).coeff s = a * forwardKernel (L+1) s)
-    (hq : ∀ s, ∀ᶠ N : ℕ in atTop, (q N).coeff s = a * reverseKernel (L+1) s)
-    (P : LaurentPolynomial ℤ) (s : ℤ) :
-    ∀ᶠ N : ℕ in atTop, ((1 - T 1)^L * (p N * P)).coeff s -
-      ((1 - T 1)^L * (q N * P)).coeff s = a * ∑ t ∈ P.coeff.support, P.coeff t := by
-  filter_upwards [eventually_coeff_clear_residual_const_mul p a _ hp P L s,
-    eventually_coeff_clear_residual_const_mul q a _ hq P L s] with N h₁ h₂
-  rw [h₁, h₂, ← mul_sub, laurentAction_kernel_full_delta]
-
-end Fermion
-
-end
-
-end
-
-section -- Fermion/WickClearMatching
-
-/-! # Coefficients of an individual cleared Wick matching
-
-Both expansion orders have a common normal-ordered residual Laurent polynomial.
-A complete matching has the empty residual, whose matrix element is the Kronecker delta.
--/
-
-noncomputable section
-namespace Fermion
-
-open LaurentPolynomial Filter
-
-private theorem sum_empty_residual (α β : State) :
-    ∑ t ∈ (mixedNormal [] α β).coeff.support, (mixedNormal [] α β).coeff t =
-      (if α = β then 1 else 0) := by
-  by_cases h : α = β
-  · simp only [mixedNormal, ite_eq_left h, AddMonoidAlgebra.one_def, AddMonoidAlgebra.coeff_single,
-      Finsupp.support_single _ (one_ne_zero : (1 : ℤ) ≠ 0), Finset.sum_singleton,
-      Finsupp.single_eq_same]
-  · simp [mixedNormal, h]
+    rw [pow_succ', mul_assoc, sub_mul, one_mul, Function.iterate_succ_apply',
+      AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply]
+    simp only [kernelDifference, T, AddMonoidAlgebra.coeff_single_mul_apply, one_mul] at *
+    rw [show -(1 : ℤ) + s = s - 1 by omega, h₁, h₂, mul_sub]
 
 /-- Coefficientwise stabilization of the two matching weights suffices for the cleared
 matrix entry. The finite pole-order computation distinguishes full and partial matchings. -/
@@ -740,29 +529,30 @@ theorem Matching.eventually_clear_of_coeff {l r : List FieldLabel} (p : Matching
     ∀ᶠ N in atTop, ((1-T 1)^L * (f N * P)).coeff s -
       ((1-T 1)^L * (g N * P)).coeff s =
       if p.residual = [] then a * (if α = β then 1 else 0) else 0 := by
+  let L := order (wordWeight Prod.snd l) (wordWeight Prod.snd r)
+  let P := mixedNormal p.residual α β
+  have h₁ := eventually_coeff_clear f a _ hf L
+  have h₂ := eventually_coeff_clear g a _ hg L
   dsimp only
   by_cases hp : p.residual = []
-  · have hk := p.poleOrder_eq_of_residual_nil Prod.snd hlen hne hp
-    rw [hk] at hf hg
-    simpa only [hp, ite_true, sum_empty_residual] using
-      eventually_coeff_clear_full f g a _ hf hg (mixedNormal p.residual α β) s
-  · simpa only [ite_eq_right hp] using eventually_coeff_clear_partial f g a _ _
-      (p.poleOrder_le_of_residual_ne_nil Prod.snd hlen hp) hf hg (mixedNormal p.residual α β) s
-
-end Fermion
-
-end
-
-end
-
-section -- Fermion/WickClearTerm
-
-/-! # Cancellation of individual forward and reverse fermionic contractions -/
-
-noncomputable section
-namespace Fermion
-
-open LaurentPolynomial Filter
+  · filter_upwards [h₁ s, h₂ s] with N hf' hg'
+    have hk := p.poleOrder_eq_of_residual_nil Prod.snd hlen hne hp
+    by_cases h : α = β
+    · simp only [hp, mixedNormal, ite_true, h, mul_one]
+      rw [hf', hg', hk, ← mul_sub, kernel_full_delta, mul_one]
+    · simp [hp, mixedNormal, h]
+  · have h : ∀ t, ∀ᶠ N in atTop, ((1 - T 1)^L * f N).coeff t =
+        ((1 - T 1)^L * g N).coeff t := by
+      intro t
+      filter_upwards [h₁ t, h₂ t] with N hf' hg'
+      rw [hf', hg', kernel_partial_cancellation L _ (p.poleOrder_le_of_residual_ne_nil
+        Prod.snd hlen hp)]
+    filter_upwards [(eventually_all_finset P.coeff.support).mpr
+      (fun t _ ↦ h (s-t))] with N hN
+    rw [ite_eq_right hp, sub_eq_zero, ← mul_assoc, ← mul_assoc,
+      AddMonoidAlgebra.coeff_mul_apply_right, AddMonoidAlgebra.coeff_mul_apply_right]
+    simp only [Finsupp.sum, ← sub_eq_add_neg]
+    exact Finset.sum_congr rfl fun t ht ↦ congrArg (· * P.coeff t) (hN t ht)
 
 /-- After coefficientwise stabilization and clearing, exactly the full matchings
 remain. Their integral numerators multiply the identity on the input state. -/
@@ -782,67 +572,23 @@ theorem Matching.eventually_clear_term {l r : List FieldLabel} (p : Matching l r
   · intro t
     simpa only [↓reduceIte] using (Matching.weightPoleApprox true l r p hl hr).coeff t
 
-end Fermion
-
-end
-
-end
-
-section -- Fermion/WickMultiplier
-
-/-! # Coefficients of the clearing polynomial
-
-The signed binomial multiplier of the fermionic coefficient identity is the
-finite-difference stencil for multiplication by a power of `1 - T 1`.
--/
-
-namespace Fermion
-
-open Finset LaurentPolynomial
-
-private theorem multiplier_succ_succ (L a : ℕ) :
-    multiplier (L+1) (a+1) = multiplier L (a+1) - multiplier L a := by
-  simp only [multiplier, pow_succ, Nat.choose_succ_succ, Nat.cast_add]
-  ring
-
-/-- The binomial multiplier gives the coefficients of the iterated backward difference. -/
-theorem iterate_kernelDifference_eq_sum (f : ℤ → ℤ) (L : ℕ) (s : ℤ) :
-    (kernelDifference^[L] f) s = ∑ a ∈ range (L+1), multiplier L a * f (s-a) := by
-  induction L generalizing s with
-  | zero => simp [multiplier]
-  | succ L ih =>
-    rw [Function.iterate_succ_apply', kernelDifference, ih, ih, sum_range_succ' (n := L+1)]
-    simp_rw [multiplier_succ_succ, sub_mul]
-    rw [sum_sub_distrib]
-    have hsum : (∑ a ∈ range (L+1), multiplier L (a+1) * f (s-(a+1 : ℕ))) +
-        multiplier L 0 * f (s-(0 : ℕ)) = ∑ a ∈ range (L+1), multiplier L a * f (s-a) := by
-      rw [← sum_range_succ' (fun a ↦ multiplier L a * f (s-a))]
-      rw [sum_range_succ]
-      simp [multiplier]
-    have hshift (a : ℕ) : s-(a+1 : ℕ) = s-1-a := by push_cast; ring
-    simp only [hshift] at *
-    simp only [multiplier, pow_zero, Nat.choose_zero_right, Nat.cast_one, one_mul,
-      Nat.cast_zero, sub_zero] at *
-    omega
-
-/-- Padding the multiplier sum with zero coefficients gives the finite index
-used in the integral coefficient identity. -/
-theorem iterate_kernelDifference_eq_fin_sum (f : ℤ → ℤ) {L H : ℕ} (h : L ≤ H) (s : ℤ) :
-    (kernelDifference^[L] f) s = ∑ a : Fin (H+1), multiplier L a * f (s-a) := by
-  rw [iterate_kernelDifference_eq_sum, Fin.sum_univ_eq_sum_range (fun a : ℕ ↦ multiplier L a * f (s-a))]
-  apply sum_subset_zero_on_sdiff (Finset.range_mono (by omega))
-  · intro a ha
-    have hla : L < a := by simpa using (mem_sdiff.mp ha).2
-    simp [multiplier, Nat.choose_eq_zero_of_lt hla]
-  · intro _ _
-    rfl
+open Finset
 
 /-- Extract the signed binomial convolution from a cleared Laurent coefficient. -/
 theorem coeff_clear_pow_multiplier (f : LaurentPolynomial ℤ) (L : ℕ) (s : ℤ) :
     ((1 - T 1)^L * f).coeff s = ∑ a ∈ range (L+1), multiplier L a * f.coeff (s-a) := by
-  rw [coeff_clear_pow, iterate_kernelDifference_eq_sum]
+  rw [sub_eq_add_neg, add_comm, add_pow, Finset.sum_mul, AddMonoidAlgebra.coeff_sum,
+    Finsupp.finsetSum_apply]
+  apply Finset.sum_congr rfl
+  intro a _
+  rw [neg_pow, T_pow, mul_one, one_pow, mul_one, mul_right_comm _ (T ↑a),
+    show (-1 : LaurentPolynomial ℤ)^a * ↑(L.choose a) = C (multiplier L a) by simp [multiplier],
+    ← single_eq_C_mul_T, AddMonoidAlgebra.coeff_single_mul_apply]
+  rw [sub_eq_add_neg, add_comm]
 
 end Fermion
+
+end
 
 end
 

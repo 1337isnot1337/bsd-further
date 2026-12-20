@@ -1,5 +1,5 @@
 module
-public import OAI.NumberTheory.RankCircuits.XL.EC.Wind
+public import OAI.NumberTheory.RankCircuits.XL.EC.Kron
 public import Mathlib.Algebra.Polynomial.Derivative
 
 /- Arithmetic portions of the remaining six calls in Endgame, Grotto and Turn. -/
