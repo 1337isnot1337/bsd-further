@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.End.Gaps
@@ -102,7 +103,7 @@ private lemma cancel {x a b u v D : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
   · constructor <;> linarith [mul_nonpos_of_nonneg_of_nonpos hu h,
       mul_nonpos_of_nonneg_of_nonpos hv h]
 
-lemma angular_poly (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p))
+lemma angular_poly (hS : Echo.Pairs S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p))
     (hf : KernelFacts S) (hs : CellShort S θ χ) :
     ∃ n : ℕ, ∀ᶠ X in atTop, ∀ P : Palette, P.cap ≤ 4*X^4 → P.n ≤ exp (2*X) →
       |P.angular S θ χ X| ≤ X^n := by
@@ -135,7 +136,7 @@ lemma angular_poly (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p))
     · exact scaled_scalar P hx0 hM (hm _) le_rfl (hg _ lo le_rfl)
     · exact scaled_scalar P hx0 hM (hm _) lo (hg _ le_rfl lo)
   obtain ⟨g,k,hg,hk,hgk,b,b'⟩ := (hs P hcap hn 1 (.inl rfl)).gaps
-    (hs P hcap hn (-1) (.inr rfl)) hS ht goal (by unfold ε; positivity : 0 < ε)
+    (hs P hcap hn (-1) (.inr rfl)) hS goal (by unfold ε; positivity : 0 < ε)
   specialize hg 1 b
   specialize hk (-1) b'
   rw [one_mul] at hg

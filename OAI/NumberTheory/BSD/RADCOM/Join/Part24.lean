@@ -1385,6 +1385,31 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
        Join.ST.CosetService) (@ST.provideRankinService RankCircuits.LT.modularity)
     Join.PhaseRF.PushThm rfTransport Join.PhaseV.OperationTheory
 
+private theorem Join.haarTraces [EvalTheory] [Tower.Existence] [C04.Construction]
+    [C06.Stage] [C07.Stage] : RankCircuits.Window.Echo.HaarTraces := by
+  classical
+  intro E
+  obtain ⟨T, rfl, _, _, ⟨_⟩⟩ := Tower.exists_tower E
+
+  -- One system for both colors.
+  let s : Finset Curve := {T.E, Curve.aux}
+  have mem (h : Color) : h.curve T.E ∈ s := by cases h <;> simp [s]
+  obtain ⟨P, W, _, _, _, _, _, _, _, _, sep, packet⟩ :=
+    C04.Construction.simultaneous s ⟨_, mem .E⟩
+  obtain ⟨⟨Y, hY, tag⟩, K, hK, supply⟩ :=
+    C06.Stage.build T W P sep (fun h => packet _ (mem h))
+
+  -- Phases with common rotation.
+  have primes := fun h => (packet _ (mem h)).1
+  have input : C07.Input P Y K := ⟨primes, hY, tag, hK, supply⟩
+  obtain ⟨G, R, _, hG, haar, trc, _, _, _⟩ := C07.Stage.build input
+  exact ⟨_, G, R, hG, haar, trc⟩
+
+public theorem Join.arithmetic : RankCircuits.Arithmetic :=
+  EllipticRank.arithmetic (@Join.haarTraces Coh.Place.Evaluation.eval
+    (@Tower.Construction.existence cubeLaw Join.UnaryCover Join.Curve.WidthRank)
+    Join.C04.Construction Join.C06.Stage Join.C07.Stage)
+
 theorem Join.Coh.Pan.Theory : Coh.Pan.Theory :=
   @Coh.Pan.theory Sheet.upTheory Join.Coh.Limit.Theory.{0} Join.Coh.Limit.DiagTheory.{0}
     Join.Coh.ReturnTheory.{0}
@@ -1402,7 +1427,7 @@ theorem Join.C09.Spine : @C09.Spine Coh.Place.Evaluation.eval Sheet.upTheory :=
     Join.C08.PriceTheory
     (@PhaseRF.collisionThm Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory
        Join.PhaseRF.PrSlotTheory PhaseRF.localTheory Join.SlotTheory)
-    (@C09.Energy.provideAnalyticInput RankCircuits.LT.modularity EllipticRank.arithmetic
+    (@C09.Energy.provideAnalyticInput RankCircuits.LT.modularity Join.arithmetic
        rational_line) @C09.Energy.numeric.{1} Join.C09.Weaver.Service
     (@C09.lawServiceProof Join.C08.CoreTheory Join.C08.PriceTheory Join.C08.RectangleTheory
        Join.C08.StarTheory.{0} tensorPressureTheory)

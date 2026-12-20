@@ -6,11 +6,10 @@ cd "$(dirname "$0")/.."
 emit() {
   sed '
     /^import .*\.Join\.Part24$/d
-    /^import .*\.EllipticRank\.Main$/d
     /^import .*\.LT\.Coda$/cimport OAI.NumberTheory.RankCircuits.XL.Modularity
     s/^theorem weakBSD :/private theorem weakBSD_of_inputs (modularity : RankCircuits.XL.Modularity)\n    (arithmetic : RankCircuits.Arithmetic) (lower : BSD.RADCOM.LowerShort) :/
     s/RankCircuits.LT.modularity E/modularity E/
-    s/EllipticRank.arithmetic E/arithmetic E/
+    s/BSD\.RADCOM\.Join\.arithmetic E/arithmetic E/
     s/BSD.RADCOM.Join.LowerShort E/lower E/
   ' OAI/NumberTheory/BSD/WeakBSD.lean
   echo '#print axioms WeierstrassCurve.Affine.Rat.weakBSD_of_inputs'

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Cell.Average
@@ -18,7 +19,7 @@ variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ}
 
 /-- Obtain layouts with positive-polarity echoes; another layout with nearby
 negative-polarity gap if given both tests. -/
-private lemma pick_gaps (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p))
+private lemma pick_gaps (hS : Echo.Pairs S θ)
     {A B : ℝ → Prop}
     (ha : ∃ T : ℝ, ∃ δ : ℝ, 0 < δ ∧
       ∀ p ∈ S, T < logp p → ∀ k : ℕ, 0 < k → |cos (2 * k * θ p) - -1| < δ →
@@ -31,34 +32,33 @@ private lemma pick_gaps (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p
   obtain ⟨T,δ,hδ,ha⟩ := ha
   obtain ⟨T',δ',hδ',hb⟩ := hb
   obtain ⟨U,hU⟩ := eventually_atTop.mp hg
-  obtain ⟨p,hp,q,hq,m,n,hm,hn,hpl,hql,hg,hc,hc'⟩ :=
-    Echo.exists_pair hS ht (max U (max T T')) (show 0 < min ε (min δ δ') by positivity)
+  obtain ⟨p,hp,q,hq,hpl,hql,hg,hc,hc'⟩ :=
+    hS (max U (max T T')) (show 0 < min ε (min δ δ') by positivity)
   rw [max_lt_iff, max_lt_iff] at hpl hql
   rw [lt_min_iff, lt_min_iff] at hg hc hc'
-  have aux {p} (hp : U < logp p) {m : ℕ} (hm : 0 < m) : G (2 * m * logp p) := by
-    have : (1:ℝ) ≤ m := by exact_mod_cast hm
-    exact hU _ (hp.le.trans (le_mul_of_one_le_left (logp_pos _).le (by linarith only [this])))
-  exact ⟨_, _, aux hpl.1 hm, aux hql.1 hn, hg.1.le,
-    ha p hp hpl.2.1 m hm hc.2.1,
-    hb q hq hql.2.2 n hn (by rw [neg_neg]; exact hc'.2.2)⟩
+  have aux {p} (hp : U < logp p) : G (2 * logp p) :=
+    hU _ (by linarith [logp_pos p])
+  refine ⟨_, _, aux hpl.1, aux hql.1, hg.1.le, ?_, ?_⟩
+  · simpa using ha p hp hpl.2.1 1 zero_lt_one (by simpa using hc.2.1)
+  · simpa using hb q hq hql.2.2 1 zero_lt_one (by simpa using hc'.2.2)
 
 variable {χ : Color} {spin : Bool} {P : Palette} {X U D c : ℝ} {G : ℝ → Prop}
 
 lemma CellBound.gaps (h : CellBound S θ χ spin P X U D c 1)
     (h' : CellBound S θ χ spin P X U D c (-1))
-    (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p))
+    (hS : Echo.Pairs S θ)
     (hg : ∀ᶠ g in atTop, G g) {ε : ℝ} (he : 0 < ε) :
     ∃ g g', G g ∧ G g' ∧ |g-g'| ≤ ε ∧
       LayoutBound S θ χ spin P X U D c 1 g ∧
       LayoutBound S θ χ spin P X U D c (-1) g' :=
-  pick_gaps hS ht h h' hg he
+  pick_gaps hS h h' hg he
 
 lemma CellBound.gap (h : CellBound S θ χ spin P X U D c 1)
-    (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p))
+    (hS : Echo.Pairs S θ)
     (hg : ∀ᶠ g in atTop, G g) :
     ∃ g, G g ∧ LayoutBound S θ χ spin P X U D c 1 g := by
   obtain ⟨g,g',hg,-,-,hb,-⟩ := pick_gaps (B := fun _ => True)
-    (A := LayoutBound S θ χ spin P X U D c 1) hS ht h
+    (A := LayoutBound S θ χ spin P X U D c 1) hS h
     ⟨0, 1, zero_lt_one, by simp⟩ hg zero_lt_one
   exact ⟨g,hg,hb⟩
 

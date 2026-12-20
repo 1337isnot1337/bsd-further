@@ -21,7 +21,6 @@ module
 public import Mathlib
 import OAI.NumberTheory.BSD.RADCOM.Join.Part24
 import OAI.NumberTheory.BSD.RADCOM.HasOrder
-import OAI.NumberTheory.EllipticRank.Main
 import OAI.NumberTheory.RankCircuits.Analytic.HW.Model
 import OAI.NumberTheory.RankCircuits.LT.Coda
 import OAI.NumberTheory.RankCircuits.XL.Classic.Song
@@ -118,7 +117,7 @@ open OAI.NumberTheory in
 theorem weakBSD : NumberField.WeakBSD E := by
   obtain ⟨A, hA, hp⟩ := RankCircuits.LT.modularity E inferInstance
   obtain ⟨L, hL, hseries⟩ := hA.continuation E hp
-  obtain ⟨a, ha, hr⟩ := (EllipticRank.arithmetic E inferInstance).1 L hL
+  obtain ⟨a, ha, hr⟩ := (BSD.RADCOM.Join.arithmetic E inferInstance).1 L hL
   refine ⟨L, ⟨fun z => (hL.1.analyticAt z).meromorphicAt, ?_⟩, ?_⟩
   · intro s hs
     rw [hseries s hs, WeierstrassCurve.LSeries, BSD.atlas_tune E A hp]

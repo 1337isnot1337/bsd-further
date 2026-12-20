@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Kernel
@@ -50,17 +51,5 @@ lemma TraceAngle.irrational {p : Nat.Primes} {θ : ℝ}
   apply injOn_cos h.mem ⟨by positivity, by linarith [pi_pos]⟩
   rw [cos_pi_div_two]
   exact (mul_eq_zero.mp ha).resolve_left (by positivity)
-
-lemma TraceAngle.even_of_relation {p : Nat.Primes} {θ : ℝ}
-    (h : TraceAngle p θ) {j k : ℤ} (he : j + k * (θ / π) = 0) : Even k := by
-  by_cases hk : k = 0
-  · simp [hk]
-  have : θ = π/2 := by
-    by_contra hn
-    refine h.irrational hn ⟨-(j:ℚ) / k, ?_⟩
-    push_cast
-    exact (div_eq_iff (by exact_mod_cast hk)).mpr (by linarith)
-  rw [this, show π/2/π = 1/2 by field_simp] at he
-  exact ⟨-j, by exact_mod_cast (show (k:ℝ) = -j + -j by linarith)⟩
 
 end OAI.NumberTheory.RankCircuits.Window

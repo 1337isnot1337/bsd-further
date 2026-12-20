@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.End.Cancel
@@ -113,7 +114,7 @@ private lemma polar {X M B : ℝ} (hx : 1 ≤ X) (hM : 0 < M) (hm : mass S X ≤
   constructor <;> linarith only [abs_le.mp (step ha hb), abs_le.mp (step ha ha),
     abs_le.mp (step hb hb)]
 
-theorem mixed_poly {χ : Color} (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p))
+theorem mixed_poly {χ : Color} (hS : Echo.Pairs S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p))
     (hf : KernelFacts S) (hs : CellShort S θ χ) : MixedPoly S (colored θ χ) := by
   obtain ⟨n,h⟩ := angular_poly hS ht hf hs
   obtain ⟨M,hM,hm⟩ := hf.patch_mass

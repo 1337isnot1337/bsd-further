@@ -68,7 +68,7 @@ private lemma match_powers {a : Nat.Primes → ℤ} {θ : Nat.Primes → ℝ} (i
   ring
 
 theorem arithmetic_of_window
-    (modularity : XL.Modularity) (rh : Zeta.RH ℚ) (hec : EC.Existence) (hw : Tests) :
+    (haar : Echo.HaarTraces) (modularity : XL.Modularity) (rh : Zeta.RH ℚ) (hec : EC.Existence) (hw : Tests) :
     Arithmetic := by
   intro E hE
   obtain ⟨A,ha,hp⟩ := modularity E hE
@@ -83,8 +83,9 @@ theorem arithmetic_of_window
     filter_upwards [agree, h, eventually_large 4] with p ht hp h4
     exact ⟨ht,hp,traceAngle e p h4 _ hp⟩
   obtain ⟨S,hs,hS,ht⟩ := hw e r he U hU
+  have hpair : Echo.Pairs S e.θ := Echo.pairs haar ⟨e.a, e.b, e.disc⟩ hS
   have hk : RadialScores S e.angle r :=
-    ht.radial hS (fun p hp => (hs hp).2.2) (kernelFacts rh hS)
+    ht.radial hpair (fun p hp => (hs hp).2.2) (kernelFacts rh hS)
   refine continued_scores hL hlog hS hk fun i hi => ?_
   exact ((hs hi).1 (inc i).2 (inc_small i)).trans
     (match_powers (a := A.trace) (θ := e.angle) i (hs hi).2.1)

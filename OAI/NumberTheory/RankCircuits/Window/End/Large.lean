@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.End.Polar
@@ -56,7 +57,7 @@ lemma SepBound.weaken {U D : ℝ} {F G} (h : SepBound U D F)
   have ⟨hj,hj'⟩ := hx _ hj
   exact ⟨abs_nonneg _, abs_le.mpr ⟨by linarith,by linarith⟩⟩
 
-private lemma CellBound.wide (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p))
+private lemma CellBound.wide (hS : Echo.Pairs S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p))
     (hf : KernelFacts S) (hp : MixedPoly S θ) (hp' : MixedPoly S (colored θ χ))
     {spin P X U D c} (h : CellBound S θ χ spin P X U D c 1) (hx : 0 < X)
     (hj : ∀ d ∈ Set.Icc 0 U, |jitWeight X * P.mixedAvg S θ (jitter X) d| ≤ X⁻¹ / 4) :
@@ -66,7 +67,7 @@ private lemma CellBound.wide (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p 
     (((PowGrowth.const _).mul (growth_of_poly hf.poly_Z)).add
       ((PowGrowth.const _).mul (P.growth hp _))).add ((PowGrowth.const _).mul (P.growth hp' _))
   have he : 0 < X⁻¹ / 4 := by positivity
-  obtain ⟨g,hg,hb⟩ := h.gap hS ht (eventually_all.mpr (fun a =>
+  obtain ⟨g,hg,hb⟩ := h.gap hS (eventually_all.mpr (fun a =>
     eventually_all.mpr (fun b => (hg (mark spin a b)).gap U he)))
   apply (hb.sep ht).weaken
   intro a b d hd
@@ -89,7 +90,7 @@ lemma z_size : ∀ᶠ X in atTop, ∀ P : Palette, |P.zCoeff X| ≤ X^11 := by
     _ = _ := by ring
 
 theorem CellTests.radial {r} (h : CellTests S θ χ r)
-    (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p)) (hf : KernelFacts S) :
+    (hS : Echo.Pairs S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p)) (hf : KernelFacts S) :
     RadialScores S (colored θ χ) r := by
   have hp := mixed_poly hS ht hf h.raw
   rw [show colored θ clear = θ by ext; simp [colored, clear]] at hp

@@ -17,10 +17,32 @@ args=(-j1 -DautoImplicit=false -Dbackward.isDefEq.respectTransparency=false
 awk '/^public theorem/ {skip=($3 ~ /[.]Join[.](EllipticRank[.]Upper|Lower|MainStatement)$/)}
   !skip && !/^((public )?import|module)/' "$src"/"$join"/Part*.lean > "$work/upstream"
 # The scalar estimate now receives the rational zero bound directly.
-echo "Comparing the expanded wiring with the scalar input changed to Zeta.RH ℚ."
+echo "Comparing expanded wiring through LowerShort, excluding the old Upper, Lower and MainStatement."
+echo "The scalar input changes from PNT.Effective to Zeta.RH ℚ. Arithmetic now receives HaarTraces from C07."
+echo "The new Haar proof has no upstream counterpart. Its five arguments are compared."
+echo "Aliases and TPM.supply are expanded. The comparison excludes provider internals."
 sed 's/RADCOM[.]pnt_effective$/RADCOM.rational_line/;
      s/@_root_[.]OAI[.]NumberTheory[.]RankCircuits[.]PNT[.]Effective :=$/@_root_.OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=/' \
-  "$work/upstream" > "$work/original"
+  "$work/upstream" |
+# Keep the original provider order and make the new argument to arithmetic explicit.
+awk '
+  BEGIN { r="OAI.NumberTheory.BSD.RADCOM."; j=r "Join." }
+  /^public theorem .*Join[.]RankCircuits[.]Arithmetic :$/ {
+    print "public theorem " j "HaarInput :"
+    print "    @_root_.OAI.NumberTheory.RankCircuits.Window.Echo.HaarTraces :="
+    print "  @_root_." r "haarTraces"
+    split("EvalTheory Tower.Existence C04.Construction C06.Stage C07.Stage", inputs, " ")
+    for (i=1; i<=5; ++i) print "      (@_root_." j inputs[i] ")"
+    print ""
+    n++
+  }
+  { sub(/Join[.]RankCircuits[.]Arithmetic/, "Join.arithmetic"); print }
+  /^  @_root_[.]OAI[.]NumberTheory[.]EllipticRank[.]arithmetic$/ {
+    print "      (@_root_." j "HaarInput)"
+    m++
+  }
+  END { if (n!=1 || m!=1) exit 1 }
+' > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. No upstream mathematical proofs checked."
@@ -37,6 +59,15 @@ case "${2:-}" in
 esac
 {
   echo 'import Lean'
+  if [[ -z ${2:-} ]]; then
+    echo 'namespace OAI.NumberTheory.BSD.RADCOM'
+    # The full check elaborates the actual new proof once, under a shared name.
+    awk '/^private theorem Join[.]haarTraces / {take=1; n++; sub(/Join[.]/,"")}
+         /^public theorem Join[.]arithmetic / {take=0}
+         take
+         END { if (n!=1 || take) exit 1 }' "$new"
+    echo 'end OAI.NumberTheory.BSD.RADCOM'
+  fi
   sed 's/^public theorem/theorem/;s/OAI.NumberTheory.BSD.RADCOM.Join\./OAI.NumberTheory.BSD.RADCOM.OldJoin./g' "$work/original"
   awk '
     NR==FNR {
@@ -47,8 +78,10 @@ esac
     }
     /^\/-!/ { emit=1 }
     emit && /^ +TPM[.]supply$/ { printf "    (\n%s    )\n", body; n++; next }
-    emit { print }
-    END { if (n!=1 || !body) exit 1 }
+    /^private theorem Join[.]haarTraces / { helper=1; next }
+    /^public theorem Join[.]arithmetic / { helper=0 }
+    emit && !helper { uses+=sub(/@Join[.]haarTraces /,"@haarTraces "); print }
+    END { if (n!=1 || !body || uses!=1) exit 1 }
   ' "$service" "$new"
   n=$(grep -Ec '^(public )?theorem ' "$new")
   sed "s/NUMBER_REDUCED/$n/" tools/join_compare.lean.in
