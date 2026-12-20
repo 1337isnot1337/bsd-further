@@ -16,6 +16,7 @@ The first draft of a calculation may use different notation from its review. A l
 - [Finite comparisons and rational lifts](#finite-comparisons-and-rational-lifts)
 - [Characters and Selmer conditions](#characters-and-selmer-conditions)
 - [Periods and complex derivatives](#periods-and-complex-derivatives)
+- [Marked periods and Green pairings](#marked-periods-and-green-pairings)
 - [Twists and auxiliary fields](#twists-and-auxiliary-fields)
 - [Higher pairings and quadratic signs](#higher-pairings-and-quadratic-signs)
 - [Twist averages and field tests](#twist-averages-and-field-tests)
@@ -219,6 +220,15 @@ The first draft of a calculation may use different notation from its review. A l
 - [A finite matrix test with a half-dimensional alternative](notes/zeros.md)
 - [A rank-one prime measure on norm-one characters](notes/prime-spectrum.md)
 
+## Marked periods and Green pairings
+
+- [A marked elliptic curve with a balanced period at the central point](notes/marked-period.md)
+- [Rigidity of the marked comparison with split Tate terms](notes/marked-rigidity.md)
+- [Marked elliptic comparisons with Artin coefficients](notes/marked-artin.md)
+- [A direct summand in tensor comparisons of a marked elliptic curve](notes/marked-tensors.md)
+- [A cuspidal logarithmic expansion for the real rank-two coefficient](notes/marked-eisenstein.md)
+- [Degree-zero Green pairings in the logarithmic projection](notes/marked-green.md)
+
 ## Twists and auxiliary fields
 
 - [Recovering the higher-rank leading term from low-rank twists](notes/twists.md)
@@ -314,6 +324,7 @@ The first draft of a calculation may use different notation from its review. A l
 - [The tame Bockstein on rational points](notes/tame-height.md)
 - [What an equivariant unit comparison could determine](notes/tame-units.md)
 - [Passing from quadratic twists to the trivial twist](notes/tame-binary.md)
+- [Filling in the exceptional quadratic twist](notes/tame-binary-unit.md)
 - [Small simultaneous rank-zero quadratic twists in triples](notes/tame-triples.md)
 - [Sharp tame character bounds and growth of the elementary divisors](notes/tame-norm-bound.md)
 - [Sha of a quadratic twist over the cubic and degree-nine fields at 19](notes/tame-norm-example.md)
