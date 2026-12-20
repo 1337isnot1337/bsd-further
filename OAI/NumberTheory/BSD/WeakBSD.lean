@@ -118,7 +118,7 @@ open OAI.NumberTheory in
 theorem weakBSD : NumberField.WeakBSD E := by
   obtain ⟨A, hA, hp⟩ := RankCircuits.LT.modularity E inferInstance
   obtain ⟨L, hL, hseries, _⟩ := BSD.RADCOM.C09.Energy.Elliptic.continuation hA hp
-  obtain ⟨a, ha, hr⟩ := (BSD.RADCOM.Join.arithmetic E inferInstance).1 L hL
+  obtain ⟨a, ha, hr⟩ := (BSD.RADCOM.Join.arithmetic E inferInstance L hL).2
   refine ⟨L, ⟨fun z => (hL.1.analyticAt z).meromorphicAt, ?_⟩, ?_⟩
   · intro s hs
     rw [hseries s hs, WeierstrassCurve.LSeries, BSD.atlas_tune E A hp]

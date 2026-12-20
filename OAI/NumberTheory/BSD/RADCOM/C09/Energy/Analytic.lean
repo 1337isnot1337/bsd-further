@@ -130,39 +130,6 @@ lemma unique {E : WeierstrassCurve ℚ} {L Q : ℂ → ℂ}
   exact AnalyticOnNhd.eq_of_eventuallyEq (fun z _ => hL.1.analyticAt z)
     (fun z _ => hQ.1.analyticAt z) hu
 
-open OAI.NumberTheory.Transcendence.MixedTate.Modular UpperHalfPlane in
-/-- One Mellin continuation identifies the Euler series and supplies the growth estimate. -/
-public theorem continuation {A : Atlas} (ha : A.Strong) {E : WeierstrassCurve ℚ}
-    (he : ∀ p : Nat.Primes,
-      (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val) = A.poly p) :
-    ∃ L, IsLFunction E L ∧ (∀ s : ℂ, 3 / 2 < s.re → L s = LSeries A.tune s) ∧
-    ∃ Λ, IsCompletion E L Λ ∧ (EllipticRH E →
-      _root_.OAI.NumberTheory.HeckeWeil.E1.SmallGrowth (fun s => Λ (s+1))) := by
-  obtain ⟨N, hn⟩ := ha
-  let : NeZero N := ⟨hn.pos.ne'⟩
-  obtain ⟨f, hs, hfr⟩ := hn.cusp
-  change Score f A.tune at hs
-  obtain ⟨w, hw, hw'⟩ : ∃ w : ℂ, (w = 1 ∨ w = -1) ∧ fricke N f = -w • (f : ℍ → ℂ) := by
-    rcases hfr with hf|hf
-    · exact ⟨-1, Or.inr rfl, by simpa using hf⟩
-    · exact ⟨1, Or.inl rfl, by simpa using hf⟩
-  obtain ⟨hd, hf⟩ := fe (by rcases hw with rfl|rfl <;> simp) hw'
-  have hQ : IsLFunction E (plain f) := by
-    refine ⟨plain_diff hd, fun s hσ => ?_⟩
-    rw [plain_eq hs hσ]
-    unfold OAI.NumberTheory.RankCircuits.HW.localFactor
-    simp_rw [he]
-    exact A.euler hσ
-  have hc : IsCompletion E (plain f) (completed f) := by
-    refine ⟨hQ, hd, ⟨N, hn.pos, fun s hσ => ?_⟩, w, hw, hf⟩
-    rw [← scale_eq]
-    exact plain_complete hσ
-  refine ⟨_, hQ, fun _ hσ => plain_eq hs hσ, _, hc, fun hr => growth f (fun h => ?_) (fun s => ?_)⟩
-  · have := hr _ _ hc 0 h
-    simp at this
-  · rw [hf]
-    rcases hw with rfl|rfl <;> simp
-
 open Complex
 
 def factor (c z : ℂ) : ℂ := exp (c*z) * Gamma z
@@ -188,61 +155,82 @@ lemma factor_log (c : ℂ) {z : ℂ} (hz : 0 < z.re) :
     logDeriv_apply, hd.deriv, mul_div_cancel_left₀ _ (exp_ne_zero _), mul_one,
     digamma_def]
 
-variable {E : WeierstrassCurve ℚ} {L Λ : ℂ → ℂ}
-
-
-lemma normalization (hc : IsCompletion E L Λ) :
-    ∃ c, ∀ z : ℂ, 0 < z.re → Λ =ᶠ[𝓝 z] factor c * L := by
-  obtain ⟨N,hn,h⟩ := hc.2.2.1
-  refine ⟨-log ((2*Real.pi / Real.sqrt N : ℝ) : ℂ), fun z hz => ?_⟩
-  have hne : ((2*Real.pi / Real.sqrt N : ℝ) : ℂ) ≠ 0 := by
-    rw [ofReal_ne_zero]
-    positivity
-  filter_upwards [(DirSeries.half_open 0).mem_nhds hz] with s hs
-  rw [Pi.mul_apply, h s hs, factor, ← scale_eq, scale,
-    cpow_def_of_ne_zero hne, mul_neg, neg_mul]
-
-lemma spectral (hr : EllipticRH E) (hc : IsCompletion E L Λ)
-    (hg : _root_.OAI.NumberTheory.HeckeWeil.E1.SmallGrowth (fun s => Λ (s+1)))
-    {a : ℕ} (ho : analyticOrderAt L 1 = (a : ℕ∞)) :
-    Spectral (fun s => Λ (s+1)) a where
-  diff := hc.2.1.comp (differentiable_id.add_const _)
-  symmetry := by
-    obtain ⟨w,hw,h⟩ := hc.2.2.2
-    refine ⟨w, by rcases hw with rfl|rfl <;> simp, fun s => ?_⟩
-    rw [show -s+1 = 2-(s+1) by ring, h]
-  zeros s hs := by simpa using hr _ _ hc (s+1) hs
-  growth := hg
-
-  center := by
-    obtain ⟨c,hc'⟩ := normalization hc
-    have hs : 0 < (1:ℂ).re := by simp
-    have hf := factor_analytic c 1 hs
-    have hL := (hc.1.1.differentiableOn.analyticOnNhd isOpen_univ) 1 (mem_univ _)
-    change analyticOrderNatAt (Λ ∘ (fun s => s+1)) 0 = _
-    rw [analyticOrderNatAt, analyticOrderAt_comp_of_deriv_ne_zero (by fun_prop) (by simp),
-      zero_add, analyticOrderAt_congr (hc' _ hs), analyticOrderAt_mul hf hL,
-      hf.analyticOrderAt_eq_zero.mpr (factor_ne c hs), zero_add, ho,
-      ENat.toNat_natCast]
-
-lemma complete {T : Table}
-    (ht : ∀ s : ℂ, 1/2 < s.re → L (s+1) ≠ 0 ∧ logDeriv L (s+1) = -T.tone s)
-    (hc : IsCompletion E L Λ) {a : ℕ} (h : Spectral (fun s => Λ (s+1)) a) :
+/-- Reflection and nonvanishing on the right locate every zero of this Mellin
+transform. Its gamma factor preserves the central order. -/
+lemma complete {N : ℕ} [NeZero N] {f : CuspForm (CongruenceSubgroup.Gamma0 N) 2}
+    (hd : Differentiable ℂ (completed f)) {w : ℂ} (hw : w = 1 ∨ w = -1)
+    (hf : ∀ s, completed f (2 - s) = w * completed f s)
+    (hn : ∀ s : ℂ, 1 < s.re → plain f s ≠ 0)
+    {a : ℕ} (ho : analyticOrderAt (plain f) 1 = (a : ℕ∞)) {T : Table}
+    (ht : ∀ s : ℂ, 1/2 < s.re → plain f (s+1) ≠ 0 ∧ logDeriv (plain f) (s+1) = -T.tone s) :
     Completion T 0 a := by
-  obtain ⟨c,hc'⟩ := normalization hc
-  refine ⟨_, c.re, 1, 1, h, zero_lt_one, Or.inl rfl, fun s hs => ?_⟩
+  let c := -log ((2*Real.pi / Real.sqrt N : ℝ) : ℂ)
+  have norm (z : ℂ) (hz : 0 < z.re) : completed f =ᶠ[𝓝 z] factor c * plain f := by
+    filter_upwards [(DirSeries.half_open 0).mem_nhds hz] with s hs
+    rw [Pi.mul_apply, plain_complete hs, factor, scale,
+      cpow_def_of_ne_zero (Cadence.nz N), mul_neg, neg_mul]
+  have right {z : ℂ} (h : 1 < z.re) : completed f z ≠ 0 := by
+    have hz : 0 < z.re := by linarith
+    rw [(norm z hz).self_of_nhds]
+    exact mul_ne_zero (factor_ne c hz) (hn _ h)
+  have zeros (z : ℂ) (h : completed f z = 0) : z.re = 1 := by
+    rcases lt_trichotomy z.re 1 with hl|he|hr
+    · exact (right (z := 2-z) (by simp; linarith) (by rw [hf, h, mul_zero])).elim
+    · exact he
+    · exact (right hr h).elim
+  refine ⟨fun s => completed f (s+1), c.re, 1, 1, ⟨hd.comp (differentiable_id.add_const _),
+    ⟨w, by rcases hw with rfl|rfl <;> simp, ?_⟩, ?_, ?_, ?_⟩,
+    zero_lt_one, Or.inl rfl, fun s hs => ?_⟩
+  · intro s
+    rw [show -s+1 = 2-(s+1) by ring, hf]
+  · exact fun s hs => by simpa using zeros (s+1) hs
+  · refine growth f (fun h => by simpa using zeros 0 h) (fun s => ?_)
+    rw [hf]
+    rcases hw with rfl|rfl <;> simp
+  · have hs : 0 < (1:ℂ).re := by simp
+    have ha := factor_analytic c 1 hs
+    change analyticOrderNatAt (completed f ∘ (fun s => s+1)) 0 = _
+    rw [analyticOrderNatAt, analyticOrderAt_comp_of_deriv_ne_zero (by fun_prop) (by simp),
+      zero_add, analyticOrderAt_congr (norm _ hs), analyticOrderAt_mul ha ((plain_diff hd).analyticAt 1),
+      ha.analyticOrderAt_eq_zero.mpr (factor_ne c hs), zero_add, ho, ENat.toNat_natCast]
   have hz : 0 < ((s:ℂ)+1).re := by simp; linarith [hs.gt_one]
-  obtain ⟨hn,hd⟩ := ht s (by simpa using (by linarith [hs.gt_one] : (1:ℝ)/2 < s))
-
-  have hdx : logDeriv (fun s => Λ (s+1)) s = c + digamma ((s:ℂ)+1) - T.tone s := by
-    rw [logDeriv_apply, deriv_comp_add_const, (hc' _ hz).deriv_eq,
-      (hc' _ hz).self_of_nhds, ← logDeriv_apply]
-    change logDeriv (fun z => factor c z * L z) _ = _
-    erw [logDeriv_mul _ (factor_ne c hz) hn
-      (factor_analytic c _ hz).differentiableAt (hc.1.1 _), factor_log c hz, hd, sub_eq_add_neg]
+  obtain ⟨hn',hd'⟩ := ht s (by simpa using (by linarith [hs.gt_one] : (1:ℝ)/2 < s))
+  have hdx : logDeriv (fun s => completed f (s+1)) s = c + digamma ((s:ℂ)+1) - T.tone s := by
+    rw [logDeriv_apply, deriv_comp_add_const, (norm _ hz).deriv_eq,
+      (norm _ hz).self_of_nhds, ← logDeriv_apply]
+    change logDeriv (fun z => factor c z * plain f z) _ = _
+    erw [logDeriv_mul _ (factor_ne c hz) hn'
+      (factor_analytic c _ hz).differentiableAt (plain_diff hd _), factor_log c hz, hd', sub_eq_add_neg]
   rw [hdx, arch]
   simp
 
+open OAI.NumberTheory.Transcendence.MixedTate.Modular UpperHalfPlane in
+/-- One Mellin continuation identifies the Euler series and supplies the elliptic ramp bound. -/
+public theorem continuation {A : Atlas} (ha : A.Strong) {E : WeierstrassCurve ℚ}
+    (he : ∀ p : Nat.Primes,
+      (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val) = A.poly p) :
+    ∃ L, IsLFunction E L ∧ (∀ s : ℂ, 3 / 2 < s.re → L s = LSeries A.tune s) ∧
+    ((∀ s : ℂ, 1 < s.re → L s ≠ 0) → ∀ a : ℕ, analyticOrderAt L 1 = (a : ℕ∞) →
+      ∀ tr, tr =ᶠ[cofinite] A.trace → ∀ S : Set Nat.Primes, Sᶜ.Finite →
+        Coarse (fun x => ramps S (pairTrace tr) x + a * x^2 / 2)) := by
+  obtain ⟨N, hn⟩ := ha
+  let : NeZero N := ⟨hn.pos.ne'⟩
+  obtain ⟨f, hs, hfr⟩ := hn.cusp
+  change Score f A.tune at hs
+  obtain ⟨w, hw, hw'⟩ : ∃ w : ℂ, (w = 1 ∨ w = -1) ∧ fricke N f = -w • (f : ℍ → ℂ) := by
+    rcases hfr with hf|hf
+    · exact ⟨-1, Or.inr rfl, by simpa using hf⟩
+    · exact ⟨1, Or.inl rfl, by simpa using hf⟩
+  obtain ⟨hd, hf⟩ := fe (by rcases hw with rfl|rfl <;> simp) hw'
+  have hQ : IsLFunction E (plain f) := by
+    refine ⟨plain_diff hd, fun s hσ => ?_⟩
+    rw [plain_eq hs hσ]
+    unfold OAI.NumberTheory.RankCircuits.HW.localFactor
+    simp_rw [he]
+    exact A.euler hσ
+  refine ⟨_, hQ, fun _ hσ => plain_eq hs hσ, fun hr a ho tr heq S hS => ?_⟩
+  obtain ⟨T,hb,ht⟩ := logarithm he hQ.2 heq
+  simpa only [zero_mul, sub_zero] using coarse_ramps (complete hd hw hf hr ho ht) hb hS
 
 theorem bound (hm : XL.Modularity) (har : Arithmetic)
     {W : Curve} {a : ℕ} (h : HasOrder W a)
@@ -251,12 +239,9 @@ theorem bound (hm : XL.Modularity) (har : Arithmetic)
   obtain ⟨E,hE,u,hu,L,hL,ho⟩ := h
   change IsLFunction E L at hL
   obtain ⟨A,ha,he⟩ := hm E hE
-  have hr := (har E hE).2
-  obtain ⟨Q,hQ,_,Λ,hc,hg⟩ := continuation ha he
+  obtain ⟨Q,hQ,_,ramp⟩ := continuation ha he
   obtain rfl := unique hL hQ
-  obtain ⟨T,hb,ht⟩ := logarithm he hL.2 (eventually_trace u hu he)
-  have hspec := spectral hr hc (hg hr) ho
-  simpa only [zero_mul, sub_zero] using coarse_ramps (complete ht hc hspec) hb hS
+  exact ramp (har E hE L hL).1 a ho W.tr (eventually_trace u hu he) S hS
 
 end Elliptic
 

@@ -70,10 +70,10 @@ private lemma match_powers {a : Nat.Primes → ℤ} {θ : Nat.Primes → ℝ} (i
 theorem arithmetic_of_window
     (haar : Echo.HaarTraces) (modularity : XL.Modularity) (rh : Zeta.RH ℚ) (hec : EC.Existence) (hw : Tests) :
     Arithmetic := by
-  intro E hE
+  intro E hE L hL
   obtain ⟨A,_,hp⟩ := modularity E hE
-  apply bounds_of_estimates
-  intro L hL r hr
+  apply bounds_of_estimates hL
+  intro r hr
   obtain ⟨T,agree,hlog⟩ := BSD.RADCOM.C09.Energy.Elliptic.logarithm hp hL.2 EventuallyEq.rfl
   obtain ⟨e,he,h⟩ := env_trace hec E hp r hr
   let U := {p | (∀ j : ℕ+, j.val ≤ 2 → T.a (p,j) = pairTrace A.trace p j.val) ∧

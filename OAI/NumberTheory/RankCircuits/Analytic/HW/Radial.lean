@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Arithmetic
 public import Mathlib.Analysis.Calculus.LogDeriv
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 @[expose] public section
 
@@ -16,7 +15,7 @@ namespace OAI.NumberTheory.RankCircuits.HW
 open Filter
 open scoped Topology
 
-variable {E : WeierstrassCurve ℚ} {L L' Λ : ℂ → ℂ}
+variable {E : WeierstrassCurve ℚ} {L L' : ℂ → ℂ}
 
 private theorem logDeriv_congr {z : ℂ} (h : L =ᶠ[𝓝 z] L') : logDeriv L z = logDeriv L' z := by
   simp [logDeriv, h.deriv_eq, h.self_of_nhds]
@@ -57,41 +56,25 @@ private theorem le_order_of_estimate {r a : ℕ} (h : IsLFunction E L) (ha : ana
     (fun c hc => ge_of_tendsto hr (hL c hc |>.mono fun _ hx => hx.le))
   exact_mod_cast this
 
-theorem IsCompletion.zero_iff (h : IsCompletion E L Λ) {s : ℂ} (hs : 0 < s.re) :
-    Λ s = 0 ↔ L s = 0 := by
-  obtain ⟨N,hN,e⟩ := h.2.2.1
-  rw [e s hs, mul_eq_zero, or_iff_right]
-  rw [Complex.cpow_def_of_ne_zero (by exact_mod_cast hN.ne' : (N:ℂ) ≠ 0),
-    Complex.cpow_def_of_ne_zero (mul_ne_zero (by norm_num) (by exact_mod_cast Real.pi_ne_zero))]
-  exact mul_ne_zero (mul_ne_zero (Complex.exp_ne_zero _) (Complex.exp_ne_zero _))
-    (Complex.Gamma_ne_zero_of_re_pos hs)
-
-/-- Apply the estimates to the same L-function used for the rank and zero bounds. -/
-theorem bounds_of_estimates
-    (h : ∀ L, IsLFunction E L → ∀ r : ℕ, (r : Cardinal) ≤ pointRank E →
+/-- The estimate at rank zero rules out an infinite order of vanishing.
+Testing at one above the actual order then gives the upper bound. -/
+theorem bounds_of_estimates (hL : IsLFunction E L)
+    (h : ∀ r : ℕ, (r : Cardinal) ≤ pointRank E →
       (∀ s : ℂ, 1 < s.re → L s ≠ 0) ∧ Estimate L r) :
-    RankBound E ∧ EllipticRH E := by
-  have nonzero {L} (hL : IsLFunction E L) := (h L hL 0 (by simp)).1
-  constructor
-  · intro L hL
-    have htop : analyticOrderAt L 1 ≠ ⊤ := by
-      intro ht
-      have e : L = fun _ => 0 := AnalyticOnNhd.eq_of_eventuallyEq (fun z _ => hL.1.analyticAt z)
-        (fun _ _ => analyticAt_const) (analyticOrderAt_eq_top.mp ht)
-      exact nonzero hL 2 (by norm_num) (by rw [e])
-    obtain ⟨a,ha⟩ := ENat.ne_top_iff_exists.mp htop
-    refine ⟨a, ha.symm, ?_⟩
-    by_contra! hlt
-    obtain ⟨-,he⟩ := h L hL (a+1) (by
-      simpa [Cardinal.succ_natCast] using Order.succ_le_of_lt hlt)
-    exact (Nat.not_succ_le_self _) (le_order_of_estimate hL ha.symm he)
-  · intro L Λ hcomp s hs
-    have hnot {z : ℂ} (hz : 1 < z.re) : Λ z ≠ 0 := fun he =>
-      nonzero hcomp.1 z hz ((hcomp.zero_iff (by linarith)).mp he)
-    rcases lt_trichotomy s.re 1 with hlt|he|hgt
-    · obtain ⟨w,-,e⟩ := hcomp.2.2.2
-      exact False.elim (hnot (z := 2-s) (by simp; linarith) (by rw [e, hs, mul_zero]))
-    · exact he
-    · exact (hnot hgt hs).elim
+    (∀ s : ℂ, 1 < s.re → L s ≠ 0) ∧
+    ∃ a : ℕ, analyticOrderAt L 1 = a ∧ pointRank E ≤ a := by
+  have nz := (h 0 (by simp)).1
+  refine ⟨nz, ?_⟩
+  have htop : analyticOrderAt L 1 ≠ ⊤ := by
+    intro ht
+    have e : L = fun _ => 0 := AnalyticOnNhd.eq_of_eventuallyEq (fun z _ => hL.1.analyticAt z)
+      (fun _ _ => analyticAt_const) (analyticOrderAt_eq_top.mp ht)
+    exact nz 2 (by norm_num) (by rw [e])
+  obtain ⟨a,ha⟩ := ENat.ne_top_iff_exists.mp htop
+  refine ⟨a, ha.symm, ?_⟩
+  by_contra! hlt
+  obtain ⟨-,he⟩ := h (a+1) (by
+    simpa [Cardinal.succ_natCast] using Order.succ_le_of_lt hlt)
+  exact (Nat.not_succ_le_self _) (le_order_of_estimate hL ha.symm he)
 
 end OAI.NumberTheory.RankCircuits.HW

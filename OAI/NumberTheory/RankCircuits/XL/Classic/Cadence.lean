@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Stages
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Song
@@ -155,19 +156,7 @@ theorem equals_L (ha : Score f A.tune) {s : ℂ} (hs : 3/2 < s.re) :
     · next h => simp [h]
     · rfl
 
-omit [NeZero N] in
-theorem scale_eq (s) :
-    scale N s = (N : ℂ) ^ (s/2) * (2*(π:ℂ))^(-s) := by
-  have hn : (0:ℝ) ≤ N := by positivity
-  have hx : 2*π / √N = (N : ℝ) ^ (-(1/2:ℝ)) * (2*π) := by
-    rw [Real.rpow_neg hn, ← Real.sqrt_eq_rpow, div_eq_mul_inv]
-    exact mul_comm ..
-  rw [scale, hx, Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg (by positivity)
-    (by positivity), ← Complex.cpow_mul_ofReal_nonneg hn]
-  push_cast
-  rw [show -(1/2) * -s = s/2 by ring]
-
-private theorem nz (N : ℕ) [NeZero N] : ((2 * π / √N : ℝ) : ℂ) ≠ 0 := by
+theorem nz (N : ℕ) [NeZero N] : ((2 * π / √N : ℝ) : ℂ) ≠ 0 := by
   have hn := NeZero.pos N
   exact_mod_cast (show (2*π / √N : ℝ) ≠ 0 by positivity)
 

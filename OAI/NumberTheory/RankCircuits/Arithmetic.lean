@@ -4,7 +4,6 @@ public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Calculus.LogDeriv
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 @[expose] public section
 
@@ -38,33 +37,16 @@ def Euler (L : ℂ → ℂ) : Prop :=
 def IsLFunction (L : ℂ → ℂ) : Prop :=
   Differentiable ℂ L ∧ Euler E L
 
-/-- Λ is the completed L-function, with its functional equation.
-We quantify over conductor candidates as there is no need to compute the conductor.
-The normalization on Re s > 0 suffices by analytic continuation. -/
-def IsCompletion (L Λ : ℂ → ℂ) : Prop :=
-  IsLFunction E L ∧
-  Differentiable ℂ Λ ∧
-  (∃ N : ℕ, 0 < N ∧ ∀ s : ℂ, 0 < s.re →
-    Λ s = (N : ℂ) ^ (s / 2) * (2 * (Real.pi : ℂ)) ^ (-s) * Complex.Gamma s * L s) ∧
-  (∃ w : ℂ, (w = 1 ∨ w = -1) ∧ ∀ s : ℂ, Λ (2 - s) = w * Λ s)
-
-/-- Rank inequality, including finiteness of the order at 1. -/
-def RankBound : Prop :=
-  ∀ L : ℂ → ℂ, IsLFunction E L →
-    ∃ a : ℕ, analyticOrderAt L 1 = a ∧ pointRank E ≤ a
-
-/-- Elliptic RH: every zero of the completed function is on the line Re s = 1. -/
-def EllipticRH : Prop :=
-  ∀ L Λ : ℂ → ℂ, IsCompletion E L Λ → ∀ s : ℂ, Λ s = 0 → s.re = 1
-
 def Estimate (L : ℂ → ℂ) (r : ℕ) : Prop :=
   ∀ c : ℝ, c < r → ∀ᶠ x : ℝ in 𝓝[>] 0, c < x * (logDeriv L (1 + x)).re
 
 end HW
 
-/-- The arithmetic branch. -/
+/-- The same continuation gives the upper rank bound and the zero-free half-plane
+needed to control the completed function in the lower bound. -/
 def Arithmetic : Prop :=
-  ∀ E : WeierstrassCurve ℚ, E.IsElliptic →
-    HW.RankBound E ∧ HW.EllipticRH E
+  ∀ E : WeierstrassCurve ℚ, E.IsElliptic → ∀ L, HW.IsLFunction E L →
+    (∀ s : ℂ, 1 < s.re → L s ≠ 0) ∧
+    ∃ a : ℕ, analyticOrderAt L 1 = a ∧ HW.pointRank E ≤ a
 
 end OAI.NumberTheory.RankCircuits
