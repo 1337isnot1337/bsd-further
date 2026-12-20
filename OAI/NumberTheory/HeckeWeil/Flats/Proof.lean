@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Spec
 import OAI.NumberTheory.HeckeWeil.Flats.Induction
+import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Square
 import OAI.NumberTheory.HeckeWeil.Flats.Barrier
 import OAI.NumberTheory.HeckeWeil.Flats.Stamp
 import OAI.NumberTheory.HeckeWeil.Flats.Diag.Close
@@ -23,11 +24,6 @@ public theorem api : API := by
   let := Laws.hwAssembled
   let := Speed.Box.boxAPI
   let := Speed.Assemble.speedAPI
-  apply inductionAPI
-  obtain ⟨p,h⟩ := Laws.plane ℚ
-  exact ⟨p.pull (fun x => EuclideanSpace.single 0 (x 0)), by
-    funext x y
-    rw [Price.d_pull, h]
-    simp [EuclideanSpace.dist_eq]⟩
+  exact inductionAPI Laws.line
 
 end OAI.NumberTheory.HeckeWeil.Flats

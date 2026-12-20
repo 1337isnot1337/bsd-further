@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Tensor
@@ -324,11 +325,7 @@ end Price
 
 /-! ### Main interface -/
 
-/--
-Auxiliary law package for the Schanuel proof. Absolute,
-including existence crucial to the argument (wire metric is the
-Euclidean plane on some dual price).
--/
+/-- Price comparisons and geometry of wire metrics. -/
 class Laws : Prop where
 
   /-- General purchase introduction. To prove a purchase:
@@ -365,10 +362,6 @@ class Laws : Prop where
     (t : ℝ) (ht : t ∈ Set.Icc (0:ℝ) 1) :
     ∃ q : Price K T, q.pull i = p ∧
       ∀ x, q x ≤ (1-t) * p (Obj.map f x) + t * p (Obj.map g x)
-
-  /-- Planar prices exist despite dual obstruction tests only asking about
-  small functionals. -/
-  plane (K : Type) [Field K] [NumberField K] : ∃ p : Price K Plane, p.d = dist
 
   compact {K S : Type} [Field K] (D : S → S → ℝ) :
     IsCompact {p : Price K S | ∀ a b, p.d a b ≤ D a b}

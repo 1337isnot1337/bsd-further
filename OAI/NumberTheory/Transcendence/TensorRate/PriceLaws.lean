@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.TensorRate.Basic
@@ -23,10 +24,6 @@ Also:
 * `ProfileSpan` identifies with an earlier plane convention.
 * `Planar` existence of floor price.
 
-For more API on TensorPrice prices also try TensorPrice.Labels onwards. In
-particular, if trying *not* to invoke existence of the plane, don't
-use TensorPrice.Laws (which includes the plane);
-e.g., TensorPrice.AsymptoticOrder.of_prices instead of Laws.compare.
 -/
 
 @[expose] public noncomputable section

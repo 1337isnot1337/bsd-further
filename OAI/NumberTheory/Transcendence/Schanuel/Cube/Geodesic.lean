@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic
@@ -114,24 +115,6 @@ def family (K : Type) [Field K] [Geometry K] : Family where
     exact ⟨q.d, ⟨q, rfl⟩, by rw [← dist_pull, e], h⟩
   laws := by
     rintro _ _ _ _ ⟨p, rfl⟩; exact Geometry.wirelaws p
-
-theorem plane [Finite S] [Nonempty S] (p : Price K S) (h : NonTree p.d) :
-    ∃ q : Price K Plane, q.d = dist := by
-  let := Fintype.ofFinite S
-  let A := Finset Plane
-  let site (s : A) : Option s → Plane := fun x => x.elim 0 Subtype.val
-  let f (s : A) (x : Plane) : Option s := if hx : x ∈ s then some ⟨x, hx⟩ else none
-  let d (s : A) (x y : Plane) := dist (site s (f s x)) (site s (f s y))
-  have lim : Tendsto d atTop (𝓝 dist) := by
-    refine tendsto_pi_nhds.mpr fun x => tendsto_pi_nhds.mpr fun y =>
-      tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_finset_mem_atTop x, eventually_finset_mem_atTop y]
-      with s (hx : x ∈ s) (hy : y ∈ s)
-    simp [d, f, site, hx, hy]
-  apply proper.isClosed_range.mem_of_tendsto lim
-  refine Eventually.of_forall fun s => ?_
-  obtain ⟨q, e⟩ := (family K).plane ⟨p, rfl⟩ h (site s)
-  exact ⟨q.pull (f s), by rw [dist_pull, e]; rfl⟩
 
 lemma space_of_segments [MetricSpace S] (p : Price K S) (e : p.d = dist)
     (h : ∀ (a b : S) (t : I), ∃ c, Between dist a b c t) : CAT.Space S where
