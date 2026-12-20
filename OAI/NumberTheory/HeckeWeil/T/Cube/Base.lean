@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Cube.Spec
-public import Mathlib.Analysis.Normed.Affine.AddTorsor
 
 @[expose] public noncomputable section
 
@@ -56,41 +55,26 @@ lemma Homog.place {p : Price K E} (h : Homog p) {t : ℝ} (ht : 0 ≤ t)
   rw [show (fun i => t • v i) = (t • ·) ∘ v from rfl, Price.pull_comp]
   exact h _ ht (Obj.map v x)
 
-private def zoom (p : Price K E) {t : ℝ} (ht : 0 < t) :=
-  (p.pull (t • ·)).scale t⁻¹ (by positivity)
-
-private lemma zoom_d {p : Price K E} (h : p.d = dist) {t : ℝ} (ht : 0 < t) :
-    (zoom p ht).d = dist := by
-  funext x y
-  rw [zoom, Price.d_scale, Price.d_pull, h, dist_smul₀, Real.norm_of_nonneg ht.le,
-    inv_mul_cancel_left₀ ht.ne']
-
-section
-variable [Laws] [Geometry K] {p : Price K E}
-
-private lemma convex (h : p.d = dist) (f g : S → E)
-    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) (x) :
-    p.pull (fun i => (1 - t) • f i + t • g i) x ≤
-      (1 - t) * p.pull f x + t * p.pull g x := by
-  refine Geodesic.joint p f g _ ht (fun i => ?_) x
-  rw [h, ← AffineMap.lineMap_apply_module]
-  constructor
-  · rw [dist_left_lineMap, Real.norm_of_nonneg ht.1]
-  · rw [dist_lineMap_right, Real.norm_of_nonneg (sub_nonneg.mpr ht.2)]
-
-private lemma zoom_le (h : p.d = dist) {t : ℝ} (ht : 0 < t) (hle : t ≤ 1)
-    (x) : zoom p ht x ≤ p x := by
-  rw [zoom, Price.scale_apply, inv_mul_le_iff₀ ht]
-  have g := convex h (fun _ => 0) id ⟨ht.le, hle⟩ x
-  rw [Geodesic.pull_id, show p.pull (fun _ => 0) x = 0 from Laws.colocate ..] at g
-  simpa only [mul_zero, smul_zero, zero_add, id_eq] using g
-
-omit [Geometry K] in
-private lemma homogeneous (h : ∀ {t : ℝ} (ht : 0 < t), t ≤ 1 → zoom p ht = p) : Homog p := by
-  have small (t : ℝ) (ht : 0 < t) (hle : t ≤ 1) (x) :
+lemma Base.homog [Laws] [Geometry K] {p : Price K E} (h : Base p) : Homog p := by
+  have small (t : ℝ) (ht : 0 < t) (hle : t ≤ 1) (x : Obj K E) :
       p.pull (t • ·) x = t * p x := by
-    rw [← inv_mul_eq_iff_eq_mul₀ ht.ne']
-    exact congrArg (fun q : Price K E => q x) (h ht hle)
+    let q := (p.pull (t • ·)).scale t⁻¹ (by positivity)
+    have eq : q = p := by
+      apply h.minimal
+      · funext x y
+        rw [Price.d_scale, Price.d_pull, h.dist, dist_smul₀, Real.norm_of_nonneg ht.le,
+          inv_mul_cancel_left₀ ht.ne']
+      intro y
+      rw [Price.scale_apply, inv_mul_le_iff₀ ht]
+      have g := Geodesic.joint p (fun _ => 0) id (t • ·) ⟨ht.le, hle⟩ (fun i => by
+        rw [h.dist]
+        constructor
+        · rw [dist_zero_left, dist_zero_left, norm_smul, Real.norm_of_nonneg ht.le]; rfl
+        · rw [dist_comm, dist_eq_norm, id_eq, show i - t • i = (1 - t) • i by rw [sub_smul, one_smul], norm_smul,
+            Real.norm_of_nonneg (sub_nonneg.mpr hle), dist_zero_left]) y
+      rwa [Geodesic.pull_id, show p.pull (fun _ => 0) y = 0 from Laws.colocate ..,
+        mul_zero, zero_add] at g
+    exact (inv_mul_eq_iff_eq_mul₀ ht.ne').mp (congrArg (fun q : Price K E => q x) eq)
   intro t ht x
   rcases ht.eq_or_lt with rfl | ht
   · simp only [zero_smul, zero_mul]; exact Laws.colocate ..
@@ -101,10 +85,6 @@ private lemma homogeneous (h : ∀ {t : ℝ} (ht : 0 < t), t ≤ 1 → zoom p ht
     funext fun _ => inv_smul_smul₀ ht.ne' _, Obj.map_id] at g
   exact (inv_mul_eq_iff_eq_mul₀ ht.ne').mp g.symm
 
-lemma Base.homog (h : Base p) : Homog p :=
-  homogeneous fun ht hle => h.minimal _ (zoom_d h.dist ht) (zoom_le h.dist ht hle)
-
-end
 end
 
 /-! ### Finite test for minimality -/
