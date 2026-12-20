@@ -1,9 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
+/- Change notice: use derivation identities on the generators of Poly. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Poly
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.RingTheory.Derivation.Lie
 
 /-!
 # Scalar restriction
@@ -33,22 +35,18 @@ private theorem scalarInv_bijective : Function.Bijective scalarInv := by
     apply Polynomial.funext
     intro t
     rw [← scalarInv_apply, ← scalarInv_apply, h]
-  · intro p
-    induction p using Poly.induction with
-    | algebraMap r => exact ⟨_, scalarInv.commutes r⟩
-    | lin L =>
-      refine ⟨Polynomial.X * C (L 1), ?_⟩
-      ext t
+  · have hlin (L : ℝ →L[ℝ] ℝ) : lin L ∈ scalarInv.range := by
+      refine ⟨X * C (L 1), Poly.ext fun t => ?_⟩
+      change scalarInv (X * C (L 1)) t = _
       rw [scalarInv_apply, eval_mul, eval_X, eval_C, lin_apply]
-      simpa using (map_smul L t (1 : ℝ)).symm
-    | add p q hp hq =>
-      obtain ⟨p, rfl⟩ := hp
-      obtain ⟨q, rfl⟩ := hq
-      exact ⟨_, map_add _ _ _⟩
-    | mul p q hp hq =>
-      obtain ⟨p, rfl⟩ := hp
-      obtain ⟨q, rfl⟩ := hq
-      exact ⟨_, map_mul _ _ _⟩
+      simpa only [smul_eq_mul, mul_one] using (map_smul L t (1 : ℝ)).symm
+    intro p
+    show p ∈ scalarInv.range
+    induction p using Poly.induction with
+    | algebraMap r => exact scalarInv.range.algebraMap_mem r
+    | lin L => exact hlin L
+    | add p q hp hq => exact add_mem hp hq
+    | mul p q hp hq => exact mul_mem hp hq
 
 /-- Scalar polynomials are ordinary polynomials. -/
 def scalar : Poly ℝ ≃ₐ[ℝ] Polynomial ℝ :=
@@ -115,69 +113,48 @@ private theorem coeff_one_mul (p q : Polynomial ℝ) :
 private theorem isPoly_coeff_one : IsPoly (fun x => (line x v p).coeff 1) :=
   p.isPoly_coeff_line IsPoly.lin (fun _ => IsPoly.const _) 1
 
-/-- Directional derivative. See the more convenient notation `d v • p` in `DiffOp`. -/
-def directional (v : E) : Module.End ℝ (Poly E) where
-  toFun p := (isPoly_coeff_one v p).poly
-  map_add' := by intros; ext; simp
-  map_smul' := by intros; ext; simp
+def directionalDerivation (v : E) : Derivation ℝ (Poly E) (Poly E) :=
+  Derivation.mk' {
+    toFun p := (isPoly_coeff_one v p).poly
+    map_add' := by intros; ext; simp
+    map_smul' := by intros; ext; simp
+  } fun p q => by
+    apply Poly.ext
+    intro x
+    dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
+    simp only [smul_eq_mul, add_apply, mul_apply, IsPoly.poly_apply, map_mul,
+      coeff_one_mul, coeff_zero_line]
+    ring
 
-theorem directional_apply : directional v p x = (line x v p).coeff 1 :=
+theorem directionalDerivation_apply : directionalDerivation v p x = (line x v p).coeff 1 :=
   IsPoly.poly_apply ..
 
-theorem directional_const (r : ℝ) : directional v (algebraMap ℝ (Poly E) r) = 0 := by
-  ext x
-  rw [directional_apply, line_const, zero_apply, coeff_C]
-  simp
+@[simp] theorem directionalDerivation_lin (L : E →L[ℝ] ℝ) :
+    directionalDerivation v (lin L) = algebraMap ℝ (Poly E) (L v) :=
+  Poly.ext fun x => by simp [directionalDerivation_apply, line_lin, coeff_add, coeff_C]
 
-theorem directional_lin (L : E →L[ℝ] ℝ) :
-    directional v (lin L) = algebraMap ℝ (Poly E) (L v) := by
-  ext x
-  rw [directional_apply, line_lin, algebraMap_apply, coeff_add, coeff_mul_C, coeff_C]
-  simp
+private theorem derivation_ext {D D' : Derivation ℝ (Poly E) (Poly E)}
+    (h : ∀ L : E →L[ℝ] ℝ, D (lin L) = D' (lin L)) : D = D' :=
+  Derivation.ext fun p => by
+    induction p using Poly.induction <;>
+      simp only [Derivation.map_algebraMap, map_add, Derivation.leibniz, *]
 
-theorem directional_mul : directional v (p * q) = directional v p * q + p * directional v q := by
-  ext x
-  simp only [add_apply, mul_apply, directional_apply, map_mul, coeff_one_mul, coeff_zero_line]
+/-- The generator of the differential-operator action in direction `v`. -/
+def directional : E →ₗ[ℝ] Module.End ℝ (Poly E) where
+  toFun v := (directionalDerivation v).toLinearMap
+  map_add' v w := congrArg Derivation.toLinearMap
+    (show directionalDerivation (v + w) = directionalDerivation v + directionalDerivation w from
+      derivation_ext fun L => by simp)
+  map_smul' r v := congrArg Derivation.toLinearMap
+    (show directionalDerivation (r • v) = r • directionalDerivation v from
+      derivation_ext fun L => by simp [Algebra.smul_def])
 
-theorem directional_add (w : E) : directional (v + w) = directional v + directional w := by
-  apply LinearMap.ext
-  intro p
-  rw [LinearMap.add_apply]
-  induction p using Poly.induction with
-  | algebraMap r => simp [directional_const]
-  | lin L => simp [directional_lin]
-  | add p q hp hq =>
-    rw [map_add, map_add, map_add, hp, hq, add_add_add_comm]
-  | mul p q hp hq =>
-    rw [directional_mul, directional_mul, directional_mul, hp, hq,
-      add_mul, mul_add, add_add_add_comm]
-
-theorem directional_smul (r : ℝ) : directional (r • v) = r • directional v := by
-  apply LinearMap.ext
-  intro p
-  rw [LinearMap.smul_apply]
-  induction p using Poly.induction with
-  | algebraMap s => simp [directional_const]
-  | lin L =>
-    rw [directional_lin, directional_lin, map_smul, smul_eq_mul, map_mul, Algebra.smul_def r]
-  | add p q hp hq =>
-    rw [map_add, map_add, hp, hq, smul_add]
-  | mul p q hp hq =>
-    rw [directional_mul, directional_mul, hp, hq, smul_mul_assoc, mul_smul_comm, smul_add]
+theorem directional_eq : directional v = (directionalDerivation v).toLinearMap := by rfl
 
 theorem directional_commute (w : E) : Commute (directional v) (directional w) := by
-  apply LinearMap.ext
-  intro p
-  rw [Module.End.mul_apply, Module.End.mul_apply]
-  induction p using Poly.induction with
-  | algebraMap r => simp [directional_const]
-  | lin L => simp [directional_lin, directional_const]
-  | add p q hp hq => simp only [map_add, hp, hq]
-  | mul p q hp hq =>
-    simp only [directional_mul, map_add, hp, hq]
-    rw [add_assoc, add_assoc]
-    congr 1
-    rw [add_left_comm]
+  have h : ⁅directionalDerivation v, directionalDerivation w⁆ = 0 :=
+    derivation_ext fun L => by simp [Derivation.commutator_apply]
+  exact sub_eq_zero.mp (congrArg Derivation.toLinearMap h)
 
 end Poly
 
