@@ -92,8 +92,8 @@ lemma tape_price [WidthRules] [Price.ScoreRules] (J) {t} (ht : v.ready t) :
     ⟨⟨none, rfl⟩, fun | none => .refl _ | some i => .inr (ht i)⟩
   have henv : env a = (base J t).pl ⊔ v.chart x := by
     apply le_antisymm
-    · refine finSup_le ?_
-      rintro (_ | (_ | _))
+    · refine Finset.sup'_le _ _ ?_
+      rintro (_ | (_ | _)) _
       · exact le_sup_left
       · exact le_sup_left.trans le_sup_right
       · exact le_sup_right.trans le_sup_right

@@ -244,10 +244,6 @@ def rescale (f : PL V) (t : ℝ) : PL V := t⁻¹ • f.preScale t
 
 @[simp] lemma rescale_one : f.rescale 1 = f := by ext; simp
 
-/-- Convex (PL V): represented by a finite maximum of pairs. -/
-def Cvx (f : PL V) : Prop :=
-  ∃ (s : Finset (Pair V)) (hs : s.Nonempty), f = s.sup' hs Pair.pl
-
 /-- Homogeneous of degree 1 under scaling by nonnegative reals. -/
 def Homog (f : PL V) : Prop :=
   ∀ (a : ℝ), 0 ≤ a → ∀ P, f (a • P) = a * f P
@@ -259,9 +255,6 @@ end PL
 namespace Pair
 
 variable (p q : Pair V) (r : ℝ)
-
-lemma cvx : p.pl.Cvx :=
-  ⟨{p}, Finset.singleton_nonempty _, by simp⟩
 
 lemma homog (h : p.b = 0) : p.pl.Homog := by
   intro a _ P

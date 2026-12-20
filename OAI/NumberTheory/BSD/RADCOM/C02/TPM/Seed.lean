@@ -34,7 +34,7 @@ variable {X : Type} [Finite X]
 
 lemma crude {C : Tariff K} (P : Price E C) {s} (hs : Finset.Nonempty s) :
     Crude P.book s (width s + C.c + s.card * C.c) :=
-  (P.direct_book.split hs).crude P.rules hs
+  (P.fold hs).crude
 
 /-- HW exact prices are frost. -/
 def ice (H : ExactPrice E K) : Ice E K where
@@ -68,8 +68,10 @@ lemma ice_width (H : ExactPrice E K) (s : Finset E) (hs : s.Nonempty) :
     (ice H).width s = width s := by
   have g : OAI.NumberTheory.HeckeWeil.T.Split H.book s ((ice H).width s) :=
     ⟨fun hL _ hd => (ice H).direct hs hL hd⟩
-  rw [← g.rate H.rules, (H.direct_book.split hs).rate H.rules,
-    Tariff.c_nonarch _ not_false, add_zero]
+  apply mul_right_cancel₀ (Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne'
+  have e := (g.ghz H.rules (1 : Bool → K)).symm.trans ((H.direct_book.split hs).ghz H.rules 1)
+  simpa [OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const] using
+    congrArg (fun x : WithBot ℝ => x.unbotD 0) e
 
 def frost (H : ExactPrice E K) : Frost E K where
   ice := ice H

@@ -3,8 +3,7 @@ module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Bell.Extra
 public import OAI.NumberTheory.HeckeWeil.Prism.Therm
-public import OAI.NumberTheory.HeckeWeil.Prism.Sensor
-public import OAI.NumberTheory.HeckeWeil.Prism.PL.FinSup
+public import OAI.NumberTheory.HeckeWeil.Prism.PL.Basic
 
 @[expose] public noncomputable section
 
