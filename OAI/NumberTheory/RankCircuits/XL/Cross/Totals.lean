@@ -59,10 +59,9 @@ theorem map (h : Totals f a)
 theorem sum [Fintype J] {v : J → I → M} {w : J → M}
     (h : ∀ j, Totals (v j) (w j)) :
     Totals (fun i => ∑ j, v j i) (∑ j, w j) := by
-  classical
-  induction Finset.univ (α := J) using Finset.induction with
-  | empty => simp only [Finset.sum_empty]; exact zero
-  | @insert j s hj ih => simp only [Finset.sum_insert hj]; exact (h j).add ih
+  refine ⟨HasFiniteSupport.sum (fun j => (h j).finite) Finset.univ, ?_⟩
+  rw [finsum_sum_comm Finset.univ (fun i j => v j i) (fun j _ => (h j).finite)]
+  exact Finset.sum_congr rfl fun j _ => (h j).eq
 
 theorem equiv (h : Totals f a) (e : J ≃ I) :
     Totals (fun j => f (e j)) a :=
@@ -75,14 +74,10 @@ theorem push (h : Totals f a) (u : I → J) (hu : Injective u) {v : J → M}
     (cover : ∀ j, v j ≠ 0 → ∃ i, u i = j) :
     Totals v a := by
   have hc : support v ⊆ Set.range u := cover
-  constructor
-  · apply (Set.Finite.image u h.finite).subset
-    intro j hj
-    obtain ⟨i, rfl⟩ := hc hj
-    exact ⟨i, show f i ≠ 0 by rw [e]; exact hj, rfl⟩
-  · rw [← finsum_mem_support v, ← Set.inter_eq_self_of_subset_right hc,
-      finsum_mem_inter_support, finsum_mem_range hu]
-    exact (h.congr e).eq
+  refine ⟨Set.finite_of_finite_preimage (h.congr e).finite hc, ?_⟩
+  rw [← finsum_mem_support v, ← Set.inter_eq_self_of_subset_right hc,
+    finsum_mem_inter_support, finsum_mem_range hu]
+  exact (h.congr e).eq
 
 end Totals
 
