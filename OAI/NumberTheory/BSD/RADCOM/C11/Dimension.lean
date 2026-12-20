@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Expected
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Real
@@ -44,147 +45,41 @@ private theorem cube [SFinite μ] {f g h : α → ℝ} {u v : ℝ}
     (Eventually.of_forall fun x => ?_) (by ring)
   ring
 
-private theorem fourth [SFinite μ] {a b c d : α → ℝ} {u v w z s t : ℝ}
-    (a₁ : AtMean μ a 0) (b₁ : AtMean μ b 0) (c₁ : AtMean μ c 0) (d₁ : AtMean μ d 0)
-    (ab : AtMean μ (fun x => a x * b x) u)
-    (cd : AtMean μ (fun x => c x * d x) v)
-    (ac : AtMean μ (fun x => a x * c x) w)
-    (bd : AtMean μ (fun x => b x * d x) z)
-    (ad : AtMean μ (fun x => a x * d x) s)
-    (bc : AtMean μ (fun x => b x * c x) t)
-    (abc : Integrable (fun x => a x * b x * c x) μ)
-    (abd : Integrable (fun x => a x * b x * d x) μ)
-    (acd : Integrable (fun x => a x * c x * d x) μ)
-    (bcd : Integrable (fun x => b x * c x * d x) μ) :
-    AtMean (μ.prod μ) (fun x =>
-      (a x.1+a x.2) * (b x.1+b x.2) * ((c x.1+c x.2) * (d x.1+d x.2))
-      - a x.1 * b x.1 * (c x.1 * d x.1)
-      - a x.2 * b x.2 * (c x.2 * d x.2)) (2*u*v + 2*w*z + 2*s*t) := by
-  have h₁ := (sym₂_zero a₁ bcd).add (sym₂_zero b₁ acd)
-  have h₂ := (sym₂_zero c₁ abd).add (sym₂_zero d₁ abc)
-  have h₃ := ((sym₂ ab cd).add (sym₂ ac bd)).add (sym₂ ad bc)
-  refine (h₃.add (h₁.add h₂)).congr (Eventually.of_forall fun x => ?_) (by ring)
-  ring
-
 namespace Doubling
 
 variable {g : α → GVal} {v : α → ℝ} {u : ℝ}
-
-/-- Expected difference at the sum of two i.i.d. inputs. -/
-private def Delta (μ : Measure α) (g : α → GVal) (v : α → ℝ)
-    (p : GVal → ℝ → ℝ) (c : ℝ) :=
-  AtMean (μ.prod μ) (fun x =>
-    p (g x.1 + g x.2) (v x.1 + v x.2) -
-      p (g x.1) (v x.1) - p (g x.2) (v x.2)) c
-
-namespace Delta
-variable {p p' : GVal → ℝ → ℝ} {c c' : ℝ}
-
-private theorem congr (h : Delta μ g v p c)
-    (hp : ∀ x z, p x z = p' x z) (hc : c = c') : Delta μ g v p' c' :=
-  funext (fun x => funext (hp x)) ▸ hc ▸ h
-
-private theorem add (h : Delta μ g v p c) (k : Delta μ g v p' c') :
-    Delta μ g v (fun x z => p x z + p' x z) (c+c') :=
-  (AtMean.add h k).congr (Eventually.of_forall fun _ => by ring) rfl
-
-private theorem sub (h : Delta μ g v p c) (k : Delta μ g v p' c') :
-    Delta μ g v (fun x z => p x z - p' x z) (c-c') :=
-  (AtMean.sub h k).congr (Eventually.of_forall fun _ => by ring) rfl
-
-private theorem scale (h : Delta μ g v p c) (b : ℝ) :
-    Delta μ g v (fun x z => b * p x z) (b*c) :=
-  (AtMean.const_mul h b).congr (Eventually.of_forall fun _ => by ring) rfl
-
-end Delta
-
 variable (h : GradeLaw u μ g) (hv : MemLp v 2 μ) (he : ∫ x, v x ∂μ = u)
 
 open GradeLaw
-
-section
-include h hv he
-
-private theorem cubeMix (i j) :
-    Delta μ g v (fun x z => z * (x.g i j * x.r i j))
-      (2*u*crossCoeff i j i j u) := by
-  have := h.prob
-  simp only [Delta, GVal.add_r, Matrix.add_apply]
-  exact cube (f := v) (g := fun x => (g x).g i j) (h := fun x => (g x).r i j)
-    ⟨hv.integrable (by norm_num), he⟩
-    (h.mean_entry_g i j) (h.mean_entry_r i j)
-    (hv.integrable_mul (h.entry_g_memLp i j))
-    (hv.integrable_mul (h.entry_r_memLp i j 2))
-    (h.mean_entry_mixed i j i j)
-
-private theorem through_cash (β) :
-    Delta μ g v (fun x z => z^2 - z * x.cash β) (-(2+2*β)*u^2) := by
-  have := h.prob
-  have m : AtMean μ v u := ⟨hv.integrable (by norm_num), he⟩
-  have s : Delta μ g v (fun _ z => z^2) (2*u*u) :=
-    (sym₂ m m).congr (Eventually.of_forall fun _ => by ring) rfl
-  refine (s.sub (((cubeMix h hv he 0 0).add (cubeMix h hv he 1 1)).add
-    ((cubeMix h hv he 0 1).scale (2*β)))).congr ?_ ?_
-  · intro x z
-    unfold GVal.cash
-    ring
-  · simp [crossCoeff]
-    ring
-
-end
-
-private def gg (μ : Measure α) (g : α → GVal) (i j k l : Fin 2) :=
-  ∫ x, (g x).g i j * (g x).g k l ∂μ
-
-private def rr (μ : Measure α) (g : α → GVal) (i j k l : Fin 2) :=
-  ∫ x, (g x).r i j * (g x).r k l ∂μ
-
 include h
 
-private theorem rr_eq : rr μ g 0 0 1 1 = rr μ g 0 1 1 0 := by
-  have := h.prob
-  have d := h.det
-  simp_rw [Matrix.det_fin_two] at d
-  rw [integral_sub] at d
-  · exact sub_eq_zero.mp d
-  · exact (h.entry_r_memLp 0 0 2).integrable_mul (h.entry_r_memLp 1 1 2)
-  · exact (h.entry_r_memLp 0 1 2).integrable_mul (h.entry_r_memLp 1 0 2)
-
-private theorem fourthMix (v : α → ℝ) (i j k l m n o p : Fin 2) :
-    Delta μ g v (fun x _ => x.g i j * x.g k l * (x.r m n * x.r o p))
-      (2 * gg μ g i j k l * rr μ g m n o p +
-       2 * crossCoeff i j m n u * crossCoeff k l o p u +
-       2 * crossCoeff i j o p u * crossCoeff k l m n u) := by
+/-- The pure determinant terms have zero mean, leaving only cross moments. -/
+private theorem detMix (i j k l : Fin 2) :
+    AtMean (μ.prod μ) (fun x =>
+      ((g x.1).g i j + (g x.2).g i j) * ((g x.1).g k l + (g x.2).g k l) *
+        ((g x.1).r + (g x.2).r).det -
+      (g x.1).g i j * (g x.1).g k l * (g x.1).r.det -
+      (g x.2).g i j * (g x.2).g k l * (g x.2).r.det)
+      (2 * crossCoeff i j 0 0 u * crossCoeff k l 1 1 u +
+       2 * crossCoeff i j 1 1 u * crossCoeff k l 0 0 u -
+      (2 * crossCoeff i j 0 1 u * crossCoeff k l 1 0 u +
+       2 * crossCoeff i j 1 0 u * crossCoeff k l 0 1 u)) := by
   have := h.prob
   have a := h.entry_g_memLp i j
   have b := h.entry_g_memLp k l
-  have c := h.entry_r_memLp m n
-  have d := h.entry_r_memLp o p
-  simp only [Delta, GVal.add_r, Matrix.add_apply]
   have ab := a.fun_mul (r := 1) b
-  exact fourth (h.mean_entry_g i j) (h.mean_entry_g k l)
-    (h.mean_entry_r m n) (h.mean_entry_r o p)
-    ⟨a.integrable_mul b, rfl⟩ ⟨(c 2).integrable_mul (d 2), rfl⟩
-    (h.mean_entry_mixed i j m n) (h.mean_entry_mixed k l o p)
-    (h.mean_entry_mixed i j o p) (h.mean_entry_mixed k l m n)
-    (ab.integrable_mul (c ∞))
-    (ab.integrable_mul (d ∞))
-    ((a.fun_mul (r := 2) (c ∞)).integrable_mul (d 2))
-    ((b.fun_mul (r := 2) (c ∞)).integrable_mul (d 2))
-
-private theorem final_term (v : α → ℝ) (β : ℝ) :
-    Delta μ g v (fun x _ => x.r.det * GVal.q β x.g) ((2+β)*u^2) := by
-  have d₁ := (fourthMix h v 0 0 1 1 0 0 1 1).sub
-    (fourthMix h v 0 0 1 1 0 1 1 0)
-  have d₂ := (fourthMix h v 0 1 0 1 0 0 1 1).sub
-    (fourthMix h v 0 1 0 1 0 1 1 0)
-  refine (d₁.sub (d₂.scale β)).congr ?_ ?_
-  · intro x t
-    rw [Matrix.det_fin_two, GVal.q]
-    ring
-  · rw [rr_eq h]
-    simp [crossCoeff]
-    ring
+  have d := (sym₂_zero h.mean_det (a.integrable_mul b)).add
+    ((sym₂_zero (h.mean_entry_g i j) (b.integrable_mul (h.det_memLp 2))).add
+      (sym₂_zero (h.mean_entry_g k l) (a.integrable_mul (h.det_memLp 2))))
+  have block (m n o p : Fin 2) :=
+    ((sym₂_zero (h.mean_entry_r m n) (ab.integrable_mul (h.entry_r_memLp o p ∞))).add
+      (sym₂_zero (h.mean_entry_r o p) (ab.integrable_mul (h.entry_r_memLp m n ∞)))).add
+    ((sym₂ (h.mean_entry_mixed i j m n) (h.mean_entry_mixed k l o p)).add
+      (sym₂ (h.mean_entry_mixed i j o p) (h.mean_entry_mixed k l m n)))
+  refine (d.add ((block 0 0 1 1).sub (block 0 1 1 0))).congr
+    (Eventually.of_forall fun x => ?_) (by ring)
+  simp only [Pi.mul_apply, Matrix.det_fin_two, Matrix.add_apply]
+  ring
 
 include hv he
 
@@ -195,13 +90,19 @@ theorem corrected (β : ℝ) (D : α → ℝ) (hD : Integrable D μ) :
   have := h.prob
   have m := AtMean.auto ((h.integrable_penalty β hv).sub hD)
   have pair := (m.comp measurePreserving_fst).add (m.comp measurePreserving_snd)
-  have delta : Delta μ g v (GVal.penalty β) (-(2+2*β)*u^2 + (2+β)*u^2) :=
-    (through_cash h hv he β).add (final_term h v β)
+  have mv : AtMean μ v u := ⟨hv.integrable (by norm_num), he⟩
+  have mix (i j) := cube (f := v) (g := fun x => (g x).g i j) (h := fun x => (g x).r i j)
+    mv (h.mean_entry_g i j) (h.mean_entry_r i j)
+    (hv.integrable_mul (h.entry_g_memLp i j))
+    (hv.integrable_mul (h.entry_r_memLp i j 2))
+    (h.mean_entry_mixed i j i j)
+  have cash := ((mix 0 0).add (mix 1 1)).add ((mix 0 1).const_mul (2*β))
+  have q := (detMix h 0 0 1 1).sub ((detMix h 0 1 0 1).const_mul β)
   apply AtMean.eq
-  refine (pair.add delta).congr (Eventually.of_forall fun _ => ?_) ?_
-  · simp only [Pi.sub_apply]
+  refine (pair.add (((sym₂ mv mv).sub cash).add q)).congr (Eventually.of_forall fun _ => ?_) ?_
+  · simp only [Pi.sub_apply, GVal.penalty, GVal.cash, GVal.q, GVal.add_r, GVal.g, Prod.fst_add, Matrix.add_apply]
     ring
-  · simp only [Pi.sub_apply]
+  · simp [crossCoeff]
     ring
 
 end Doubling
