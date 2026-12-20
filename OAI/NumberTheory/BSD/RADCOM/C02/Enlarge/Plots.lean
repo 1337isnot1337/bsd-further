@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Attack
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Has
-import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Powers
 
 /-!
 # Transport of graph samples
@@ -36,7 +36,7 @@ lemma swap_gate (A : F) (n m k : ℕ) (h : n + m = k) :
     plainGate D (swapGate A n m k h) =
       General.swapGate (plainPowers D A) n m k h := by
   apply plain_ext
-  unfold swapGate General.swapGate
+  unfold General.swapGate
   change F.ctrl .two _ = F.ctrl .two _
   congr 1
   funext i
@@ -107,10 +107,6 @@ public theorem Gain.hasSample (e : Gain r r') (h : HasSample K v pl r) :
   have : General.Sample K v pl r' c (usual (plain D w.A)) := by
     rw [← plainPowers_eq]
     exact general_sample e w
-  exact ⟨{
-    this with
-    A := plain D w.A
-    laws := fun a t ht => { this.laws a t ht with }
-  }⟩
+  exact ⟨⟨plain D w.A, this⟩⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

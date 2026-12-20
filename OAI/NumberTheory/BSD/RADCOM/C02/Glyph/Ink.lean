@@ -142,7 +142,7 @@ lemma plot_sum {J I L : Slots} {n} {e : (J × I) ≃ L}
       ((S.rev w).F.rowsFuse _ J I ▷ᵍ G.stack J (fun j => plot w a (c j))) := by
   apply Rev.ext
   have := a.laws.sum J I L n e c u h
-  rw [sumGate, Web.act_seq] at this
+  rw [General.sumGate, Web.act_seq] at this
   exact this
 
 lemma plot_axis {I n} (c : Code F I n) (hm : ∀ D, c.mat D = 0) :
