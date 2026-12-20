@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Frame
 public import OAI.NumberTheory.Transcendence.Schanuel.Cube.Geodesic
-import all OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Kirsz
+import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Kirsz
 
 set_option autoImplicit false
 @[expose] public section
@@ -61,17 +62,7 @@ lemma d_quad (a b c d : S) :
   rw [e] at s
   simpa [r] using s
 
-omit [Laws] in
-/-- No extra constraints in the wire family. -/
-def free (F : Family) : Constraint F Empty where
-  holds _ := F.good
-  closed _ := F.closed _
-  pull f _ h := F.pull h f
-  good := id
-  insert := F.insert
-
-/-- Extending wire distances through a Euclidean placement, via the `Kirsz` file (`import all`
-to access the `extend` proof). -/
+/-- Extend wire distances through a Euclidean placement. -/
 lemma kirsz [Finite S] [Nonempty S] {T E : Type} [Finite T]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     (f : T → E) (i : S → T) (inj : Function.Injective i)
@@ -82,7 +73,7 @@ lemma kirsz [Finite S] [Nonempty S] {T E : Type} [Finite T]
   let := Fintype.ofFinite T
   have := Nonempty.map i inferInstance
   obtain ⟨_, ⟨q, rfl⟩, h', cap⟩ :=
-    WireGeometry.extend (free (family ℚ)) f (d := p.d) (i := Empty.elim) ⟨p, rfl⟩ i inj h
+    WireGeometry.extend (family ℚ) f (d := p.d) ⟨p, rfl⟩ i inj h
   exact ⟨q, congrFun₂ h', cap⟩
 
 /-- Pointwise ultralimits of bounded wire distances via properness. -/

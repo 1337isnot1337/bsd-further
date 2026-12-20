@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -7,9 +8,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 Following the spectral geometry argument (shifted crossing and its
 consequences) in *Euclidean geometry in the asymptotic spectrum of
 tensors*. We use classes of finite distance matrices instead of spaces and
-ultralimits. Two outputs:
-* Kirszbraun for wire metrics. This also extends auxiliary constraints.
-* A non-tree wire metric yields the Euclidean plane.
+ultralimits. We use CAT(0) comparison to extend finite wire metrics.
 
 See §2 of *Robust Euclidean tensor costs...* for context about the
 ordinary and modular spectra.
@@ -43,9 +42,6 @@ abbrev IsPseudo.space {d : Distance I} (h : IsPseudo d) : PseudoMetricSpace I wh
 theorem isPseudo_dist (I : Type) [PseudoMetricSpace I] : IsPseudo (dist : Distance I) :=
   ⟨dist_self, dist_comm, dist_triangle⟩
 
-/-- Strict violation of the four-point condition. -/
-def NonTree (d : Distance I) : Prop :=
-  ∃ a b c e, max (d a c + d b e) (d a e + d b c) < d a b + d c e
 
 /-- A point a fraction of the way from a to b. -/
 def Between (d : Distance I) (a b z : I) (t : ℝ) : Prop :=
@@ -80,38 +76,5 @@ structure Family where
     ∃ d' : Distance (Option I), good d' ∧ d'.pull some = d ∧
       Between d' (some a) (some b) none t
   laws : ∀ {I : Type} [Fintype I] [Nonempty I] {d : Distance I}, good d → WireLaws d
-
-/-- An extra condition to be preserved while inserting new points.
-The condition can depend on an arbitrary marking of sites parametrized by A. -/
-structure Constraint (F : Family) (A : Type) where
-  holds : ∀ {I : Type} [Fintype I] [Nonempty I], (A → I) → Distance I → Prop
-  closed : ∀ {I : Type} [Fintype I] [Nonempty I] (i : A → I), IsClosed {d | holds i d}
-  pull : ∀ {I J : Type} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
-    {d : Distance J} (f : I → J) (i : A → I), holds (f ∘ i) d → holds i (d.pull f)
-  good : ∀ {I : Type} [Fintype I] [Nonempty I] {d : Distance I} {i : A → I},
-    holds i d → F.good d
-  insert : ∀ {I : Type} [Fintype I] [Nonempty I] {d : Distance I} {i : A → I},
-    holds i d → ∀ a b : I, ∀ t ∈ Set.Icc (0 : ℝ) 1,
-    ∃ d' : Distance (Option I), holds (some ∘ i) d' ∧ d'.pull some = d ∧
-      Between d' (some a) (some b) none t
-
-/-- Results in the purely metric part of the argument. -/
-class MetricResults : Prop where
-  /-- Kirszbraun-type theorem with extra constraints. If the allowed
-  distances are majorized by planar distances (with a fixed factor),
-  more points can be added preserving the majorization. -/
-  extend (F : Family) {A : Type} (C : Constraint F A)
-    {I J : Type} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
-    {d : Distance I} {i : A → I} (h : C.holds i d)
-    (f : I → J) (hf : Function.Injective f)
-    (p : J → EuclideanSpace ℝ (Fin 2)) {s : ℝ} (hs : 0 ≤ s)
-    (hd : ∀ a b, d a b ≤ s * dist (p (f a)) (p (f b))) :
-    ∃ d' : Distance J, C.holds (f ∘ i) d' ∧ d'.pull f = d ∧
-      ∀ a b, d' a b ≤ s * dist (p a) (p b)
-  /-- A non-tree metric gives rise to planar metrics. -/
-  plane (F : Family) {I : Type} [Fintype I] [Nonempty I] {d : Distance I}
-    (hd : F.good d) (hnt : NonTree d) {J : Type} [Fintype J] [Nonempty J]
-    (p : J → EuclideanSpace ℝ (Fin 2)) :
-    F.good (fun x y => dist (p x) (p y))
 
 end OAI.NumberTheory.Transcendence.Tensor.WireGeometry

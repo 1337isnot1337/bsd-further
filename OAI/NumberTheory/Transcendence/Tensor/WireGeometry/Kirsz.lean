@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import Mathlib.Analysis.Normed.Affine.AddTorsor
@@ -6,7 +7,7 @@ public import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Defs
 import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Comparison
 import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Realize
 
-/-! # Kirszbraun extension with auxiliary constraints
+/-! # Kirszbraun extension for finite wire metrics
 
 Here is a simple proof from CAT(0) comparison. For one more point, first
 allow its majorizing Euclidean position to vary. Feasible positions form a
@@ -22,7 +23,7 @@ namespace OAI.NumberTheory.Transcendence.Tensor.WireGeometry
 
 open Set Filter Topology AffineMap
 
-variable {F : Family} {A : Type} (C : Constraint F A)
+variable {F : Family}
 variable {I J : Type} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
@@ -55,15 +56,15 @@ theorem min_flip (x y z : E)
 section Insert
 
 -- just a predicate on positions and metrics
-def feasible (i : A → I) (d : Distance I) (p : I → E)
+def feasible (F : Family) (d : Distance I) (p : I → E)
     (x : E) (e : Distance (Option I)) : Prop :=
-  C.holds (some ∘ i) e ∧ e.pull some = d ∧
+  F.good e ∧ e.pull some = d ∧
   ∀ a, e none (some a) ≤ dist x (p a)
 
-variable {C} {i : A → I} {d : Distance I} {p : I → E}
+variable {d : Distance I} {p : I → E}
 
 theorem feasible.compact [FiniteDimensional ℝ E] (z : E) (R : ℝ) :
-    IsCompact {P : E × Distance (Option I) | dist P.1 z ≤ R ∧ feasible C i d p P.1 P.2} := by
+    IsCompact {P : E × Distance (Option I) | dist P.1 z ≤ R ∧ feasible F d p P.1 P.2} := by
   let b : Distance (Option I)
     | none, none => 0
     | some a, none => R + dist z (p a)
@@ -73,14 +74,14 @@ theorem feasible.compact [FiniteDimensional ℝ E] (z : E) (R : ℝ) :
   apply ((isCompact_closedBall z R).prod
     (isCompact_Icc (a := 0) (b := b))).of_isClosed_subset
   · refine (isClosed_le (by fun_prop) continuous_const).and
-      (((C.closed _).preimage continuous_snd).and
+      (((F.closed _).preimage continuous_snd).and
       ((isClosed_eq ((Distance.continuous_pull _).comp continuous_snd) continuous_const).and
         ?_))
     rw [Set.ofPred_forall]
     exact isClosed_iInter fun a => isClosed_le (by fun_prop) (by fun_prop)
   · rintro ⟨x, e⟩ ⟨hx, he, hed, hr⟩
     change dist x z ≤ R at hx
-    have hl : WireLaws e := F.laws (C.good he)
+    have hl : WireLaws e := F.laws he
     refine ⟨hx, hl.nonneg, ?_⟩
     change e ≤ b
     have hub (a : I) : e none (some a) ≤ R + dist z (p a) :=
@@ -94,22 +95,22 @@ theorem feasible.compact [FiniteDimensional ℝ E] (z : E) (R : ℝ) :
 
 /-- We can move towards any active site. -/
 theorem feasible.move (hd : ∀ a b, d a b ≤ dist (p a) (p b))
-    {x : E} {e : Distance (Option I)} (h : feasible C i d p x e)
+    {x : E} {e : Distance (Option I)} (h : feasible F d p x e)
     {a : I} (ha : e none (some a) = dist x (p a))
     {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) :
-    ∃ e', feasible C i d p (lineMap x (p a) t) e' := by
-  obtain ⟨e', he', he, hb⟩ := C.insert h.1 none (some a) _ ht
+    ∃ e', feasible F d p (lineMap x (p a) t) e' := by
+  obtain ⟨e', he', he, hb⟩ := F.insert h.1 none (some a) _ ht
   let g : Option I → Option (Option I) := Option.map some
-  refine ⟨e'.pull g, C.pull _ _ he', ?_, ?_⟩
+  refine ⟨e'.pull g, F.pull he' g, ?_, ?_⟩
   · change (e'.pull some).pull some = d
     rw [he, h.2.1]
   · intro b
-    have hc := F.cat (C.good he') ht hb (some (some b))
+    have hc := F.cat he' ht hb (some (some b))
     simp only [Distance.of_pull_eq he] at hc
     rw [ha] at hc
     apply le_of_sq_le_sq (hc.trans _) dist_nonneg
     rw [dist_move _ _ _ ht.1]
-    have hpos := (F.laws (C.good h.1)).nonneg
+    have hpos := (F.laws h.1).nonneg
     have ht' := sub_nonneg.mpr ht.2
     have ht0 := ht.1
     gcongr
@@ -119,16 +120,16 @@ theorem feasible.move (hd : ∀ a b, d a b ≤ dist (p a) (p b))
     · rw [Distance.of_pull_eq h.2.1]
       exact hd _ _
 
-theorem insert [FiniteDimensional ℝ E] (hc : C.holds i d)
+theorem insert [FiniteDimensional ℝ E] (hc : F.good d)
     (hd : ∀ a b, d a b ≤ dist (p a) (p b)) (z : E) :
-    ∃ e, feasible C i d p z e := by
+    ∃ e, feasible F d p z e := by
   let a₀ : I := Classical.ofNonempty
   let g : Option I → I := (·.getD a₀)
-  have hf : feasible C i d p (p a₀) (d.pull g) := ⟨C.pull _ _ hc, rfl, hd _⟩
+  have hf : feasible F d p (p a₀) (d.pull g) := ⟨F.pull hc g, rfl, hd _⟩
   obtain ⟨⟨x,e⟩, ⟨hx, h⟩, hmin⟩ := (feasible.compact z (dist (p a₀) z)).exists_isMinOn
     ⟨(p a₀, _), le_rfl, hf⟩ (continuous_fst.dist (continuous_const (y := z))).continuousOn
-  change feasible C i d p x e at h
-  have hm {y e'} (hy : feasible C i d p y e') : dist x z ≤ dist y z := by
+  change feasible F d p x e at h
+  have hm {y e'} (hy : feasible F d p y e') : dist x z ≤ dist y z := by
     rcases le_total (dist y z) (dist (p a₀) z) with hy' | hy'
     · exact @hmin (y,e') ⟨hy',hy⟩
     · exact hx.trans hy'
@@ -158,17 +159,16 @@ end Insert
 variable [FiniteDimensional ℝ E]
 open Function
 
-theorem extend (p : J → E) {I : Type} [Fintype I] [Nonempty I]
-    {i : A → I} {d : Distance I} (hc : C.holds i d)
+public theorem extend (F : Family) (p : J → E) {I : Type} [Fintype I] [Nonempty I]
+    {d : Distance I} (hc : F.good d)
     (f : I → J) (hf : Injective f)
     (hd : ∀ a b, d a b ≤ dist (p (f a)) (p (f b))) :
-    ∃ e : Distance J, C.holds (f ∘ i) e ∧ e.pull f = d ∧
+    ∃ e : Distance J, F.good e ∧ e.pull f = d ∧
       ∀ a b, e a b ≤ dist (p a) (p b) := by
   by_cases hs : Surjective f
   · obtain ⟨g, hg⟩ := hs.hasRightInverse
     have hl := hg.leftInverse_of_injective hf
-    refine ⟨d.pull g, C.pull _ _ ?_, ?_, ?_⟩
-    · simpa only [← comp_assoc, hl.id, id_comp]
+    refine ⟨d.pull g, F.pull hc g, ?_, ?_⟩
     · funext a b; simp [Distance.pull, hl a, hl b]
     · intro a b; simpa only [Distance.pull, hg a, hg b] using hd (g a) (g b)
   simp only [Surjective, not_forall, not_exists] at hs
@@ -181,14 +181,14 @@ theorem extend (p : J → E) {I : Type} [Fintype I] [Nonempty I]
     · exact (hy _ h).elim
     · exact congrArg some (hf h)
   obtain ⟨e, he, heq, hr⟩ := insert hc (p := p ∘ f) hd (p y)
-  have hl := F.laws (C.good he)
+  have hl := F.laws he
   have hd' : ∀ a b, e a b ≤ dist (p (g a)) (p (g b)) := by
     rintro (_|a) (_|b)
     · rw [hl.self]; exact dist_nonneg
     · exact hr _
     · rw [hl.comm, dist_comm]; exact hr _
     · rw [Distance.of_pull_eq heq]; exact hd _ _
-  obtain ⟨e', he', he'e, hr'⟩ := extend p he g hg hd'
+  obtain ⟨e', he', he'e, hr'⟩ := extend F p he g hg hd'
   refine ⟨e', he', ?_, hr'⟩
   change (e'.pull g).pull some = _
   rw [he'e, heq]
@@ -197,13 +197,5 @@ decreasing_by
   have := Fintype.card_le_of_injective _ hg
   rw [Fintype.card_option] at this ⊢
   omega
-
-public theorem MetricResults.assemblyStep : MetricResults where
-  plane := by intro F _ _ _ _ hd hnt _ _ _ p; exact F.plane hd hnt p
-  extend := by
-    intro F A C I J _ _ _ _ d i h f hf p s hs hd
-    simpa only [dist_smul₀, Real.norm_of_nonneg hs] using
-      WireGeometry.extend C (fun j => s • p j) h f hf (fun a b => by
-        simpa only [dist_smul₀, Real.norm_of_nonneg hs] using hd a b)
 
 end OAI.NumberTheory.Transcendence.Tensor.WireGeometry
