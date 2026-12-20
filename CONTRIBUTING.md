@@ -16,7 +16,7 @@ To inspect the size of the proof you only need Lean. The second command lists th
 
 ```sh
 lean --run checks/Closure.lean
-lean --run checks/Closure.lean . --list
+lean --run checks/Closure.lean --list
 ```
 
 For a proof change, fetch the Mathlib cache once. Then build just the module you're editing. To try the example from [PR #5](https://github.com/1337isnot1337/bsd-further/pull/5), run
