@@ -149,14 +149,6 @@ lemma net_lim (hg : g.Full) : Tendsto (P.net r g) atTop (𝓝 (P.vol r g)) := by
 lemma net_ge (hg : g.Full) (J : ℝ) : P.vol r g ≤ P.net r g J :=
   (P.net_anti r hg).le_of_tendsto (P.net_lim r hg) J
 
-lemma vol_bnd (hg : g.Full) : Bounded (fun P : Price Site C => P.vol r g) := by
-  obtain ⟨m, hm⟩ := net_bound (C := C) r hg
-  exact ⟨m, fun Q => le_of_tendsto (Q.net_lim r hg).abs
-    ((eventually_ge_atTop 0).mono (hm Q))⟩
-
-lemma total_bnd (hg : g.Full) : Bounded (fun P : Price Site C => P.total r g) :=
-  (Bounded.const _).mul (vol_bnd r hg)
-
 end Price
 
 end OAI.NumberTheory.HeckeWeil.T

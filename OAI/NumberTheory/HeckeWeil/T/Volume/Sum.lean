@@ -128,8 +128,7 @@ lemma t_sum (hg : ∀ i, (g i).Full)
     L.total r (Gen.sum t g) = (∑ i, L.total r (g i)) +
       |r| * width (insert 0 s) / 2 *
         (Nat.card (Σ i, D i) * Gibbs.entropy (share D (per (Σ i, D i)))) := by
-  simp only [← L.avg_total, Price.t_sum r _ hg he, L.avg_add, L.const]
-  rw [← avg_sum]
+  exact L.price.t_sum r hg he
 
 lemma t_sum_full (hg : ∀ i, (g i).Full) (ig : ∀ i, (g i).In s) :
     L.total r (Gen.sum s g) = (∑ i, L.total r (g i)) +

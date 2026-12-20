@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Volume.Mean
 public import Mathlib.LinearAlgebra.Matrix.Transvection
@@ -209,6 +210,6 @@ end Price
 lemma Law.t_left [Fintype R] [DecidableEq R] (L : Law Site C) (r : ℝ)
     (hg : g.Full) {A : Matrix R R K} (ha : A.det ≠ 0) :
     L.total r (g.left A) = L.total r g + C.amount A.det := by
-  simp only [← L.avg_total, Price.t_left _ _ hg ha, L.avg_add, L.const]
+  exact L.price.t_left r hg ha
 
 end OAI.NumberTheory.HeckeWeil.T

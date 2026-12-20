@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Compare
 
@@ -157,11 +158,6 @@ class ScoreRules : Prop where
       (P : Price E C) (h : ¬ C.arch) {V : View E X} (hV : V.Separates)
       {s} (hs : V.Score s) (T : X → K) (e : E) :
     P.score (V.map (· + e)) s T = P.score V s T
-  score_bound {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      [FiniteDimensional ℝ E] {K : Type} [Field K] {C : Tariff K} [C.Full]
-      {X : Type} [Finite X]
-      {V : View E X} (hV : V.Separates) {s} (hs : V.Score s) (T : X → K) :
-    Bounded (fun P : Price E C => P.scoreReal V s T)
   score_mv {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       [FiniteDimensional ℝ E] {K : Type} [Field K] {C : Tariff K} [C.Full]
       {X : Type} [Finite X]
@@ -180,7 +176,7 @@ class ScoreRules : Prop where
 export ScoreRules (score_eq_bot scoreReal_mk score_const score_const_layout score_atom
   score_delta score_congr score_face score_box score_tmul score_smul score_shift score_le
   score_direct score_sum_le score_ghz score_move score_convex score_joint score_transl
-  score_bound score_mv score_expand)
+  score_mv score_expand)
 end Price
 
 /-- Scored-price interface; homogeneity for exact prices. -/
