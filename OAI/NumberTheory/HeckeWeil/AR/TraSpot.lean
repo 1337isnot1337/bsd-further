@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.TraLongitude
@@ -48,10 +49,6 @@ lemma fee_dil (d x : X) {r : ℝ} (hr : 0 ≤ r) (t : ℝ) :
 
 lemma lit_origin (d : X) : Lit R d 0 :=
   ⟨0, by simp [fee, hR.charge_zero_left]⟩
-
-lemma lit_d (d : X) : Lit R d d := by
-  refine ⟨0, fun t ht => ?_⟩
-  rw [fee_dir hR, ← hR.rayPair_dir, rayPair_self _ ht, hR.speed, pair_self, sub_self]
 
 lemma lit_scale (hx : Lit R d x) (r : ℝ) : Lit R d (dil r x) := by
   rcases le_total r 0 with h | h

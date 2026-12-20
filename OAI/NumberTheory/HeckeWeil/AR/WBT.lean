@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Axial
@@ -395,11 +396,6 @@ lemma pair_supermod (x y z : X) :
 
 lemma cadd_of_disjoint (h : x ⊓ y = 0) : cadd x y = x ⊔ y := by
   rw [← cadd_sort, h, zero_cadd]
-
-lemma pair_of_disjoint (h : x ⊓ y = 0) : pair x y = 0 := by
-  have p := size_sq_sort x y
-  rw [h, size_zero, ← cadd_of_disjoint h, size_sq_cadd] at p
-  linarith
 
 end
 end OAI.NumberTheory.HeckeWeil.AR

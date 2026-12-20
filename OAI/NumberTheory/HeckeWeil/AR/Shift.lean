@@ -37,9 +37,6 @@ lemma shift_anchor (s t : ℝ) : shift (anchor s : X) t = anchor (s + t) := shif
 @[simp] lemma shift_shift_neg (x : X) (s : ℝ) : shift (shift x s) (-s) = x := by
   rw [shift_shift, add_neg_cancel, shift_zero]
 
-lemma shift_right_comm (x : X) (s t : ℝ) : shift (shift x s) t = shift (shift x t) s := by
-  rw [shift_shift, shift_shift, add_comm]
-
 end
 
 variable {X : Type*} [ShiftLat X] {x y : X} {s t a b : ℝ}
@@ -182,10 +179,6 @@ lemma clip_of_le (x : X) (h : b ≤ a) : clip x a b = anchor a :=
 
 lemma InCap.clip_eq (h : InCap a b x) : clip x a b = x := by
   rw [clip, inf_eq_left.mpr h.2, sup_eq_left.mpr h.1]
-
-lemma shift_clip (x : X) (a b s : ℝ) :
-    shift (clip x a b) s = clip (shift x s) (a + s) (b + s) := by
-  rw [clip, shift_sup, shift_inf, shift_anchor, shift_anchor, clip]
 
 lemma gap_clip_le (x y : X) (a b : ℝ) : gap (clip x a b) (clip y a b) ≤ gap x y :=
   (gap_sup_right_le ..).trans (gap_inf_right_le ..)

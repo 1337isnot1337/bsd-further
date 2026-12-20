@@ -121,12 +121,6 @@ lemma sun_dil (hx : Lit R d x) (s : ℝ) :
   · rw [dil_nonpos hs, dil_nonpos hs, proj_zero]
   rw [dil_proj hs]
 
-lemma lim_dil (hx : Lit R d x) (s : ℝ) :
-    Lim (fun t => flow (hR.dir x) (R (dil t d)) s)
-      (sun hR d (dil s (proj (rad d) x))) := by
-  rw [sun_dil hR hx]
-  exact lim_spot_dil hR hx s
-
 lemma charge_rebase (hx : Lit R d x) {z : ℝ → Y} {b : Tra (hR.dir d)} (hz : Lim z b) :
     Tendsto (fun t => charge R x (z t) - t * pair x d)
       atTop (𝓝 (charge (sun hR d) (proj (rad d) x) b + corr R d x)) := by
