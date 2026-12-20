@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.HMat.Cross
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Bounds
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Residual
 
@@ -11,34 +13,13 @@ variable {I : Type}
 
 /-! ### Polarization of rank-one tests -/
 
-def polar : QCol I →ₗ[ℝ] QCol I →ₗ[ℝ] HMat I where
-  toFun x :=
-    { toFun := fun y => (x * y.adj).herm
-      map_add' := by
-        intro y z
-        apply HMat.ext
-        simp only [QMat.adj_add, QMat.mul_add, HMat.mat_add, HMat.mat_herm, smul_add]
-        exact add_add_add_comm ..
-      map_smul' := by
-        intro r y
-        apply HMat.ext
-        simp only [QMat.adj_smul, QMat.mul_smul, HMat.mat_herm, HMat.mat_smul,
-          RingHom.id_apply, ← smul_add]
-        exact smul_comm .. }
-  map_add' x y := by
-    refine LinearMap.ext fun z => HMat.ext ?_
-    simp only [LinearMap.coe_mk, AddHom.coe_mk, QMat.add_mul, HMat.mat_herm, QMat.adj_add,
-      LinearMap.add_apply, HMat.mat_add, smul_add]
-    exact add_add_add_comm ..
-  map_smul' r x := by
-    refine LinearMap.ext fun z => HMat.ext ?_
-    simp only [LinearMap.coe_mk, AddHom.coe_mk, QMat.smul_mul, HMat.mat_herm, QMat.adj_smul,
-      LinearMap.smul_apply, HMat.mat_smul, RingHom.id_apply, ← smul_add]
-    exact smul_comm ..
+def polar : QCol I →ₗ[ℝ] QCol I →ₗ[ℝ] HMat I :=
+  (2⁻¹ : ℝ) • QMat.crossLinear.compl₁₂ QMat.adjLinearEquiv.toLinearMap
+    QMat.adjLinearEquiv.toLinearMap
 
 lemma polar_mat (x y : QCol I) :
     (polar x y).mat = (2⁻¹ : ℝ) • (x * y.adj + y * x.adj) := by
-  change (x * y.adj).herm.mat = _
+  change ((2⁻¹ : ℝ) • x.adj.cross y.adj).mat = _
   simp
 
 lemma polar_symm (x y : QCol I) : polar x y = polar y x :=
@@ -256,12 +237,8 @@ variable {J : Type} [Fintype J]
 omit hp [Nonempty I] in
 lemma select_eq_adj (e : I ≃ J) : QMat.select e = (QMat.select e.symm).adj := by
   classical
-  apply QMat.ext
-  intro i j
-  simp only [QMat.adj_apply, QMat.select_apply, Equiv.symm_apply_eq]
-  split
-  · next h => simp [h]
-  · next h => simp [Ne.symm h]
+  refine QMat.ext fun i j => ?_
+  simp [QMat.select_apply, Equiv.eq_symm_apply, eq_comm, apply_ite]
 
 omit hp [Nonempty I] in
 lemma diag_reindex (e : I ≃ J) :
