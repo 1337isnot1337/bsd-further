@@ -101,21 +101,6 @@ theorem quotMap : W.Rational (W.post A X) (W.post B Y) (f.quotMap X Y) :=
   (h.below.post (h.below.reg_iff.mpr x)).rational
     (h.integral.quotMap (h.below.reg_iff.mpr x) y le)
 
-/-- Sum of poles on subquotients ≤ total. -/
-theorem pole_pre_post :
-    W.pole (W.pre A X) (W.pre B Y) (f.subMap X Y) +
-      W.pole (W.post A X) (W.post B Y) (f.quotMap X Y) ≤ W.pole A B f := by
-  have x' := h.below.reg_iff.mpr x
-  have l := (h.below.pre x').pole_le (h.integral.subMap x' y le)
-  have r := (h.below.post x').pole_le (h.integral.quotMap x' y le)
-  refine (add_le_add l r).trans_eq ?_
-  rw [h.pole_eq, x.d_pre, x.d_post, x'.d_pre, x'.d_post]
-  ring
-
-theorem pole_quotMap :
-    W.pole (W.post A X) (W.post B Y) (f.quotMap X Y) ≤ W.pole A B f :=
-  le_trans (le_add_of_nonneg_left (h.subMap x y le).pole_nonneg)
-    (h.pole_pre_post x y le)
 end
 
 /-! ## Cancellation -/

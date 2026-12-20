@@ -184,18 +184,6 @@ theorem arr_inc (h : W.Reg A X) : F.c.arr (W.inc A X) = V.inc (F.c.ob A) (F.g.cu
 theorem arr_proj (h : W.Reg A X) : F.c.arr (W.proj A X) = V.proj (F.c.ob A) (F.g.cut X) := by
   rw [proj, proj, F.c.arr_projT h.sat_le, F.cut_sat h]
 
-theorem arr_preMap (hf : f :ₒ A ⟶ B) (h : W.Reg A X) (k : W.Reg B Y)
-    (l : (W.η.arr f).map X ≤ Y) :
-    F.c.arr (W.preMap f X Y) = V.preMap (F.c.arr f) (F.g.cut X) (F.g.cut Y) := by
-  rwₒ [preMap, preMap, F.c.src_arr, F.c.tgt_arr, hf.src, hf.tgt,
-    F.c.arr_subMapT (h.map_sat_le k hf l), F.cut_sat h, F.cut_sat k]
-
-theorem arr_postMap (hf : f :ₒ A ⟶ B) (h : W.Reg A X) (k : W.Reg B Y)
-    (l : (W.η.arr f).map X ≤ Y) :
-    F.c.arr (W.postMap f X Y) = V.postMap (F.c.arr f) (F.g.cut X) (F.g.cut Y) := by
-  rwₒ [postMap, postMap, F.c.src_arr, F.c.tgt_arr, hf.src, hf.tgt,
-    F.c.arr_quotMapT (h.map_sat_le k hf l), F.cut_sat h, F.cut_sat k]
-
 @[wt] theorem visible (h : W.Visible A X) : V.Visible (F.c.ob A) (F.g.cut X) := by
   refine ⟨F.host h.toHost, ?_⟩
   have cont := (F.g.lipschitzOn_cut (F.g.dom_all (W.η.ob A))).continuousOn
@@ -253,12 +241,6 @@ theorem pole (h : W.Rational A B p) :
     V.pole (F.c.ob A) (F.c.ob B) (F.g.arr p) = W.pole A B p := by
   rw [Coh.pole, Coh.pole, F.d, ← F.c.ob_plusT, ← F.g.cut_graphT, F.deg h.graph]
 
-theorem ob_domain (h : W.Rational A B p) :
-    F.c.ob (W.domain A B p) = V.domain (F.c.ob A) (F.c.ob B) (F.g.arr p) := by
-  have s := h.graph.sat_le
-  rwₒ [domain, domain, F.c.ob_subT, F.c.cut_mapT,
-    F.cut_sat h.graph, F.c.arr_fstT, F.c.ob_plusT, F.g.cut_graphT]
-
 @[wt] theorem comm (h : W.Comm A B) : V.Comm (F.c.ob A) (F.c.ob B) := by
   refine ⟨?_⟩
   rw [F.eta_ob, ← F.g.arr_idT]
@@ -267,10 +249,6 @@ theorem ob_domain (h : W.Rational A B p) :
 theorem formGap (h : W.Comm A B) :
     V.formGap (F.c.ob A) (F.c.ob B) = W.formGap A B := by
   rw [Coh.formGap, Coh.formGap, F.eta_ob, ← F.g.arr_idT, F.pole h.toRational]
-
-theorem ob_band (h : W.Below A B) :
-    F.c.ob (W.band A B) = V.band (F.c.ob A) (F.c.ob B) := by
-  rwₒ [band, band, F.c.ob_quotT, F.c.cut_imT, F.arr_incl h]
 
 theorem arr_bandProj (h : W.Below A B) :
     F.c.arr (W.bandProj A B) = V.bandProj (F.c.ob A) (F.c.ob B) := by

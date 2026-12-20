@@ -178,8 +178,6 @@ variable (W)
 @[simp,wt] theorem tgt_bandProj (A B) : (W.bandProj A B).tgt = W.band A B :=
   B.tgt_proj _
 
-theorem bandProj_on (A B) : W.bandProj A B :ₒ B ⟶ W.band A B := by wt
-
 @[wt] theorem epi_bandProj (A B) : (W.bandProj A B).Epi := B.epi_proj _
 
 theorem ker_bandProj (A B) : (W.bandProj A B).ker = (W.incl A B).im :=
@@ -194,14 +192,7 @@ theorem ker_bandProj (A B) : (W.bandProj A B).ker = (W.incl A B).im :=
 namespace Below
 variable {W}
 
-theorem shortExact_band (h : W.Below A B) :
-    ShortExact (W.incl A B) (W.bandProj A B) :=
-  ⟨⟨by wt, (W.ker_bandProj A B).symm⟩, h.mono_incl, W.epi_bandProj A B⟩
-
 @[wt] theorem tor_band (h : W.Below A B) : W.Tor (W.band A B) := h.fullCut.tor
-
-theorem d_band (h : W.Below A B) : W.d (W.band A B) = W.d B - W.d A := by
-  rwₒ [band, W.d_quot, h.charge_im]
 
 theorem bandCut_right (h : W.Below A B) :
     W.bandCut A B B = (W.band A B).full := by
@@ -211,11 +202,6 @@ theorem bandCut_right (h : W.Below A B) :
 theorem comap_bandCut (h : W.Below A C) (k : W.Below C B) :
     (W.bandProj A B).comap (W.bandCut A B C) = (W.incl C B).im :=
   Arr.comap_map_of_le ((W.ker_bandProj A B).le.trans (h.im_mono k)) (by wt)
-
-theorem bandCut_le_bandCut (h : W.Below C B) (l : W.Below A D) (k : W.Below D B) :
-    W.bandCut A B C ≤ W.bandCut A B D ↔ W.Below C D := by
-  rwₒ [h.below_iff k, ← l.comap_bandCut k, ← Arr.map_le_iff_le_comap]
-  rfl
 
 theorem charge_bandCut (h : W.Below A C) (k : W.Below C B) :
     W.charge (W.bandCut A B C) = W.d C - W.d A := by
