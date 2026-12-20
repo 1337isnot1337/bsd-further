@@ -611,6 +611,39 @@ The [twist calculations](../INDEX.md#angular-measures-and-quadratic-characters) 
 
 [The twelfth cyclotomic field check](incidence-character-twelve-check.py) includes the four projections, point searches for saturation and integer bounds on the derivatives. [The four-prime check](incidence-character-quartic-check.py) tests both possible values of a quadratic symbol in the descent and the local sign counts at small primes. The numerical samples in this series illustrate the limiting expressions. They cannot certify a limit, an assumed prime estimate or the rank-one leading formula.
 
+### Rank-two twists, square factors and the modular degree
+
+Run these checks in this directory with Python 3.10 or later and assertions enabled. They use the standard library. The interval calculation of the [modular degree ratio](../notes/incidence-character-degree.md) additionally needs a C++17 compiler and FLINT 3, GMP and MPFR.
+
+```bash
+(
+  set -e
+  build=$(mktemp -d)
+  trap 'rm -f "$build/degree" && rmdir "$build"' EXIT
+  g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic \
+    -fsanitize=undefined -fno-sanitize-recover=all \
+    incidence-character-degree-check.cc -o "$build/degree" -lflint -lmpfr -lgmp
+  "$build/degree"
+  for test in squareparts even even-moments even-inverse even-shift \
+              even-jets even-edge mixed square-mean square-field high-factors
+  do
+    python3 -B "incidence-character-$test-check.py"
+  done
+)
+```
+
+| Calculation | Finite evidence |
+| --- | --- |
+| [Modular degree ratio](../notes/incidence-character-degree.md) and [square factors](../notes/incidence-character-squareparts.md) | Interval within 1/16 of 3,072 and four primitive duplications on a sample tuple |
+| [Prescribed point and second height](../notes/incidence-character-even.md) | Descent rows, two prime tuples and conic formulas on 624 pairs |
+| [Positive moments](../notes/incidence-character-even-moments.md) and [reciprocals](../notes/incidence-character-even-inverse.md) | Local models and sieve identities, including 32 forms and 120 pairs at ten primes |
+| [Shifts](../notes/incidence-character-even-shift.md), [Taylor coefficients](../notes/incidence-character-even-jets.md) and [Fourier transforms](../notes/incidence-character-even-edge.md) | Finite products, coefficient probabilities, derivative identities and normalizations |
+| [Two factors over a quadratic field](../notes/incidence-character-mixed.md) | The twist by 101 has central value between 2.81 and 3.17, and 360 finite Gauss identities hold |
+| [Integer square mean](../notes/incidence-character-square-mean.md) and [two-primary groups](../notes/incidence-character-square-field.md) | Torsion reductions, local factors, 243 weighted identities and 1,210 module examples |
+| [Large factors of cubic values](../notes/incidence-character-high-factors.md) | 16,492 least-common-multiple identities, 25 Fourier evaluations and 297 higher powers |
+
+The scripts check individual identities and finite examples. The asymptotic estimates and their analytic inputs require separate review.
+
 ## Other programs
 
 | Argument | Programs and inputs |
