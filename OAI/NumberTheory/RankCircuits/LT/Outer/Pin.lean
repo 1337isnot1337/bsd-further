@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Monthly
@@ -173,7 +174,7 @@ theorem Satellite.tepee [Chebot] [Cottage] [Germs] [Sparks] [Cofree] [Width] [Fi
   obtain ⟨N,pos,bud⟩ := budding m l good
   have : NeZero N := ⟨pos.ne'⟩
   have r := ready m l
-  obtain ⟨β,glean,prod⟩ := harvest (fun n => (stereo_bud bud r.diag n).month r)
+  obtain ⟨β,glean,prod⟩ := harvest (fun n => month (n := n) bud r)
     half (continuous_uh.comp (chi_continuous _)) y l.fin (Eventually.of_forall fun _ => rfl)
     delta det
   let b (g) := tune (β g)

@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.LT.Outer.Stereo
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Playback
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Tympanum
 
 @[expose] public section
@@ -26,10 +27,11 @@ variable {p : Primes} {t : Primes → ℤ_[p]} {n : ℕ}
 
 open Analytic
 
-lemma Stereo.month [Chebot] [Germs] [Sparks] [Cofree] [Width] [Fiber.Spec]
-    (audio : Stereo p t n) (r : Ready t) :
+lemma month [Chebot] [Germs] [Sparks] [Cofree] [Width] [Fiber.Spec]
+    {N : ℕ} [NeZero N] (bud : Classic.Bud p N t) (r : Ready t) :
     ∃ d, Monthly p t n d := by
-  obtain ⟨ι,_,x,d,recQ⟩ := audio
+  obtain ⟨_, step⟩ := bud n
+  obtain ⟨ι,_,x,d,_,recQ⟩ := step.detect r.diag
   let D (g) := ∑ i : ι, d i (drum t g (x i))
   have large : ∀ᶠ q in cofinite, q ≠ p ∧ ∀ i, Sph q (x i) :=
     (eventually_cofinite_ne p).and (eventually_all.mpr fun i => eventually_sph (x i))

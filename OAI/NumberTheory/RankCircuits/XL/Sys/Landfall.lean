@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sounding
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Jump
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Playback
 
 @[expose] public section
 noncomputable section
@@ -55,12 +57,12 @@ lemma play_roll (s : Script p) (g : GA) : Commute (play b.tr s) (roll p b.H g) :
 
 variable [Chebot] [Cofree] [Sea] [Width]
 
-lemma hearing {N r} (h : Classic.Heard p N r b.seed.trFr) :
+lemma hearing {N r} [NeZero N] (h : Classic.Step p N r b.seed.trFr) :
     ∃ t : Finset b.H, (∀ x ∈ t, Fixed (Level.gamma0 N) x) ∧
       ∀ s : Script p, (∀ x ∈ t, play b.tr s x = 0) →
         ‖b.line s‖ ≤ (p.val : ℝ)⁻¹ ^ r := by
   classical
-  obtain ⟨ι, _, x, d, fx, -, e⟩ := h
+  obtain ⟨ι, _, x, d, fx, e⟩ := h.detect b.diagnostic
   let z := Divs.coin p r
   let t : Finset b.H := Finset.univ.image x
   have mem i : x i ∈ t := Finset.mem_image_of_mem _ (Finset.mem_univ _)
@@ -68,7 +70,7 @@ lemma hearing {N r} (h : Classic.Heard p N r b.seed.trFr) :
   have app u : L u = ∑ i, d i (u (x i)) := LinearMap.sum_apply ..
 
   have ht g : L (b.tr g) = b.seed.tr g • z := by
-    obtain ⟨q,test,u,w⟩ := b.replace_seed g t (Divs.torsion p z) e
+    obtain ⟨q,test,u,w⟩ := b.replace_seed g t (Divs.torsion p z) (e.mono fun _ h => h.1)
     rw [app,w]
     exact (Finset.sum_congr rfl (fun i _ => congrArg (d i) (u _ (mem i)))).trans test
   refine ⟨t, ?_, fun s k => ?_⟩
@@ -90,7 +92,7 @@ end Bay
 
 variable [Chebot] [Cofree] [Sea] [Width]
 
-lemma Voyage.visible [Gal.Inertia] [Classic.Voice]
+lemma Voyage.visible [Gal.Inertia]
     {b : Bay p} {goal N} (v : Voyage b goal N) (bud : Classic.Bud p N b.seed.trFr) :
     Visible b.tr (Harbor b.H v.L v.sourceU) v.Z := by
   classical
@@ -98,8 +100,8 @@ lemma Voyage.visible [Gal.Inertia] [Classic.Voice]
   obtain ⟨r,hr⟩ := exists_pow_lt_of_lt_one hε
     (inv_lt_one_of_one_lt₀ (show (1:ℝ) < p.val by exact_mod_cast p.property.one_lt))
   obtain ⟨e,step⟩ := bud r
-  obtain ⟨t,f,test⟩ := b.hearing (Classic.Voice.detect b.large b.diagnostic
-    (mul_ne_zero v.launch.level.ne' (pow_ne_zero _ p.property.ne_zero)) step)
+  let : NeZero (N * p.val^e) := ⟨mul_ne_zero v.launch.level.ne' (pow_ne_zero _ p.property.ne_zero)⟩
+  obtain ⟨t,f,test⟩ := b.hearing step
   let g := heel v.slots
   refine ⟨t.image (g • ·), ?_, fun s hs => ?_⟩
   · intro y hy
@@ -142,7 +144,7 @@ lemma Bay.relocate (b : Bay p) (t : Primes → ℤ_[p]) {M d B r : ℕ} (hr : 0 
   · apply SymH.val_injective
     rw [SymH.val_Hec, map_smul, hy, ← SymH.val_Hec, e q h, map_smul]
 
-theorem jump [Current] [Classic.Voice] [Gal.Inertia]
+theorem jump [Current] [Gal.Inertia]
     [Ihara] [TyphoonLaw] [Patch.Standard] : Jump where
   signal {p seed goal N} h bud := by
     obtain ⟨b,rfl,⟨v⟩⟩ := h.voyage
