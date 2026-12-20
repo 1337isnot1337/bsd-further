@@ -40,7 +40,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Gaussian shifts, 2ead76fb | 14,153 | 1,949,140 | 74,595,832 | 139,828 (6.69%) |
 | Tensor widths from label prices, e055d68f | 14,117 | 1,943,886 | 74,385,860 | 145,082 (6.95%) |
 | Cartesian Gaussian density, 13544990 | 14,105 | 1,942,423 | 74,334,154 | 146,545 (7.02%) |
-| Direct sums of tensor prices, f28507a9 | 14,097 | 1,941,348 | 74,292,711 | 147,620 (7.07%) |
+| Direct sums of tensor prices, e6a0022e | 14,097 | 1,941,348 | 74,292,723 | 147,620 (7.07%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
