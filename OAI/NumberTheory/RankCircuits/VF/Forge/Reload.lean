@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Sublimate
-public import OAI.NumberTheory.RankCircuits.VF.Forge.Forecast
+public import OAI.NumberTheory.RankCircuits.VF.Forge.Frost
 
 @[expose] public section
 noncomputable section

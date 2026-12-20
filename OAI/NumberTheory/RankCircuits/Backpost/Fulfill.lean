@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Backpost.Post
@@ -54,7 +55,7 @@ theorem Forecast.arrives {F} (f : Forecast X o s F)
   obtain ⟨T,b,c⟩ := competitor l p box
   have e : (outlook z s X F).val ≤ₐ[mist.v] ((z.localTube l).symm.envelope.D x).val := by
     rtrop [f.optimal T b]
-  have fits := (dial_box f.onDial).fits (g := gS) (by trop)
+  have fits := f.box.fits (g := gS) (by trop)
   obtain ⟨u,h⟩ : ∃ u, (z.stageView s).Projects F u :=
     ⟨_,(z.stageView s).projects_project _ fits⟩
   obtain ⟨v,k⟩ : ∃ v, (z.Pool s).Projects ((z.main.poolLow s hiSlot).map F) v :=

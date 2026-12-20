@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Ash
@@ -77,6 +78,6 @@ theorem Fired.forecast (h : Fired X Z) {o : Output z} (l : Low s)
   obtain ⟨p,_,_,_,_,r,u,_,rfl⟩ := h
   obtain ⟨W,c,a,b⟩ := fuse l (p.low false) k.sleet y' (r.frost false)
   have e := k.glue c (p.low false) (r.ash u false) b
-  exact y'.forecast k.sleet (ash_forward l e port a)
+  exact ⟨_, y'.box, (ash_forward l e port a).eq (mist_G z), fun _ t => y'.optimal k.sleet t⟩
 
 end OAI.NumberTheory.RankCircuits.VF.Forge
