@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: >-
+  If you use the reductions, please cite https://itsdavis.com/ and the revision you used
+  from https://github.com/1337isnot1337/bsd-further. Credit the original proof at
+  https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md.
+title: "bsd-further: Shortening the Lean proof of weak BSD over the rationals"
+type: software
+authors:
+  - family-names: Davis
+    given-names: Cinna
+    website: https://itsdavis.com/
+repository-code: https://github.com/1337isnot1337/bsd-further
+license: Apache-2.0
+references:
+  - type: software
+    title: "OpenAI Math, result 386"
+    authors:
+      - name: OpenAI
+    commit: da599f2cecbc41da346df8a6f7af76ef37f27771
+    repository-code: https://github.com/openai/math
+    url: https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md

@@ -1,0 +1,36 @@
+# bsd-further
+
+This project shortens OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ. The current source uses **70,594 fewer lines (3.38%)** across the full import graph. The goal is a 90% reduction.
+
+**Verification is incomplete.** Several new arguments have passed Lean. The full proof and the independent comparator still need a complete replay. See [the checks and their scope](STATUS.md).
+
+For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
+
+| Reachable Lean source | Modules | Lines |
+| --- | ---: | ---: |
+| OpenAI Math result 386 | 14,694 | 2,088,968 |
+| bsd-further | 14,359 | 2,018,374 |
+
+Both counts start at the solution and include every local module it imports, directly or indirectly. They include comments and blank lines. Mathlib and the test suite are outside both counts.
+
+## Two examples
+
+* [Euler factors](OAI/NumberTheory/BSD/AtlasEuler.lean). The modular form already supplies the local polynomials. Comparing coefficients at prime powers and using multiplicativity gives the full L-series identity.
+* [Prime densities](OAI/NumberTheory/BSD/RADCOM/ST/ChebotProof.lean). The modularity argument counts primes for certain cyclic subgroups. Adding a cyclotomic coordinate modulo a power of two leaves at most one uncontrolled lift in each fiber. The fibers grow without bound, so that exception disappears from the density estimate.
+
+## Reproduce the count
+
+With Lean 4.34.1 installed, run the following from the repository root. The counter uses Lean’s import parser and needs no Mathlib build.
+
+```sh
+lean --run checks/Closure.lean
+```
+
+The [original subset](https://github.com/1337isnot1337/bsd-further/tree/8ba50cc1611ea809033a20e2b382a9972ad6be52) comes from [OpenAI Math result 386](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md). OpenAI and the original contributors wrote the upstream formalization. This repository contains Cinna Davis’s AI-assisted reduction work. The Lean source is distributed under [Apache 2.0](LICENSE).
+
+<details>
+<summary>Citation</summary>
+
+If you use the reductions, please cite https://itsdavis.com/ and the revision you used from https://github.com/1337isnot1337/bsd-further. Credit the original proof at https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md. For author context, see Cinna Davis on [GitHub](https://github.com/1337isnot1337) and [X](https://x.com/1337isnot1337).
+
+</details>
