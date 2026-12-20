@@ -705,6 +705,10 @@ Run these checks in this directory with Python 3.10 or later and assertions enab
 
 The scripts check individual identities and finite examples. The asymptotic estimates and their analytic inputs require separate review.
 
+### Periods and the Eisenstein integral
+
+Run `python3 -B marked-eisenstein.py` from this directory with cypari2 installed and assertions enabled. The [normalization argument](../notes/marked-eisenstein.md) uses the area ratio 3,072 and the factor 8 for the twist by −3. The script computes the area from 56 closed polygons and checks the twist by an edge between cusps. It uses PARI to generate the integer Hecke coefficients. The [independent interval computation](../notes/incidence-character-degree.md) also tests the area ratio.
+
 ## Other programs
 
 | Argument | Programs and inputs |
