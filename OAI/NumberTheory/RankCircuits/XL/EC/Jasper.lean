@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Coral
@@ -43,12 +44,13 @@ lemma launch (a : K) (h : a ≠ 0) (k : 4*a ≠ 27) (g : Gyre (A4 a) (A6 a)) :
   unfold A4 A6 at rel f
   obtain ⟨s,rfl⟩ : ∃ s, x = s+2*a/3 := ⟨_,(sub_add_cancel x _).symm⟩
   obtain ⟨p,rfl⟩ : ∃ p, y = p+(s*a/3+a^2/9) := ⟨_,(sub_add_cancel y _).symm⟩
-  have n : p ≠ 0 := by kron_field [h,rel,f]
+  field_simp at rel f
+  have n : p ≠ 0 := by kron_ideal [h,rel,f]
   let v := s^2/p
   have ratio : s^2 = p*v := (mul_div_cancel₀ _ n).symm
   refine ⟨s,p,v,h,k,n,ratio,?_,?_⟩
-  · kron_field [rel,f]
-  · kron_field [rel,f,ratio,n]
+  · kron_ideal [rel,f]
+  · kron_ideal [rel,f,ratio,n]
 
 variable {a s p v : K}
 
@@ -94,19 +96,21 @@ lemma model {E : WeierstrassCurve K} [E.IsShortNF] [E.IsElliptic]
   have nx : x ≠ 0 := by kron_ideal [ha,h]
   have ne : 3*x^2+E.a₄ ≠ 0 := by kron_ideal [nx,h,short_nd E]
   let r := 6*x/(3*x^2+E.a₄)
-  have nr : r ≠ 0 := by dsimp [r]; kron_field [nx,ne]
+  have nr : r ≠ 0 := by dsimp [r]; exact div_ne_zero (mul_ne_zero (by norm_num) nx) ne
   let a := 3*x*r
-  have e4 : A4 a = E.a₄*r^2 := by dsimp [A4,a,r]; kron_field [ne]
-  have e6 : A6 a = E.a₆*r^3 := by dsimp [A6,a,r]; kron_field [ne,h]
+  have e4 : A4 a = E.a₄*r^2 := by dsimp [A4,a,r]; field_simp; ring
+  have e6 : A6 a = E.a₆*r^3 := by dsimp [A6,a,r]; field_simp; kron_ideal [h]
   have g : 4*A4 a^3 + 27*A6 a^2 ≠ 0 := by
     rw [e4,e6]; kron_ideal [nr,short_nd E]
   have gj : E.j*(4*A4 a^3 + 27*A6 a^2) = 6912*A4 a^3 := by
     rw [e4,e6]; kron_ideal [short_j E]
   unfold A4 A6 at g gj
+  field_simp at g gj
+  replace g := (div_ne_zero_iff.mp g).1
   refine ⟨a,r,?_,?_,nr,e4,e6,?_⟩
-  · kron_field [g]
-  · kron_field [g]
-  · kron_field [g,gj]
+  · kron_ideal [g]
+  · kron_ideal [g]
+  · kron_ideal [g,gj]
 
 theorem classify [LowTide] {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
     (j : E.j ≠ 0) (rich : Rich E.a₄ E.a₆)
@@ -121,6 +125,7 @@ theorem classify [LowTide] {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsEllipti
   have : 4*a = -5 ∨ 128*a = 135 ∨ 8*a = -675 ∨ 4*a = 25 := by
     exact_mod_cast glimpse G a (by exact_mod_cast n) (by exact_mod_cast k) (map_ratCast ..) z
   unfold Jasper
-  rcases this with b|b|b|b <;> kron_field [e,b]
+  field_simp
+  rcases this with b|b|b|b <;> kron_ideal [e,b]
 
 end Jasper

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Glow
@@ -135,7 +136,10 @@ end Jasper
 
 lemma shellLight {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
     (a : E.a₄ = 0) (r : ℚ) (b : E.a₆ = r^3*(-135/4)) : Beacon E := by
-  have n : r ≠ 0 := by kron_field [short_nd E,a,b]
+  have n : r ≠ 0 := by
+    rintro rfl
+    simp at b
+    exact short_nd E (by simp [a,b])
   intro K _ _ l D _ _ t f
   apply Glow.spill
   apply (shellGlow l t f).scale (Rat.cast_ne_zero.mpr n) (by prism_alg) (l.on r)

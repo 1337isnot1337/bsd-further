@@ -206,7 +206,7 @@ lemma level [D.IsElliptic] (f : Full D) : Route D.j := by
       X i ^ 2 * X k * X r = c*(1-X i) := by
     rw [(m i k r s).2]; kron_ideal [t.2]
   exact course _ _ _ _ (X 3) (X 4) (X 5) (X 6) j dn nc
-    (by kron_field [t.2,nc]) (by kron_ideal [t.1])
+    (by field_simp; kron_ideal [t.2]) (by kron_ideal [t.1])
     (one ▸ ne 3 1 (by decide)) (two ▸ ne 3 2 (by decide))
     (one ▸ ne 4 1 (by decide)) (two ▸ ne 4 2 (by decide))
     (ne 3 4 (by decide))
