@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Pleasant
-public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Attr
 
 /-!
 # Algebraic averages: linearity, inequalities, Fubini and maps
