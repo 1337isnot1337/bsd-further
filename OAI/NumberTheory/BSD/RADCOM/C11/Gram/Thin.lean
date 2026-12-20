@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C11.World.TestPD
 public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Album
@@ -122,7 +123,8 @@ private theorem rank [CodeFacts] [CubeLaw]
     (law : c.MatrixLaw)
     {v : SVal I} (hv : v ∈ μ.support) (hm : IsMass v.1)
     {a : ℕ} (ha : 0 < a) (hb : (β:ℝ) = (a:ℝ)⁻¹) :
-    (v.gram.pull (QMat.diag (fun i => x i ()))).rePart.mat.rank ≤ 4 * a := by
+    ∀ Y : QMat I I, Y.sq = v.gram →
+      Module.finrank ℝ (Y * QMat.diag (fun i => x i ())).vec.range ≤ 4 * a := by
   let r E := (pieces E).some
   have h := (r ⟨_,MeasurableSet.empty⟩).good
   obtain ⟨g⟩ := FrameBasis.exists_of_full h.law h.full h.ok

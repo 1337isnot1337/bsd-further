@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Defs
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
@@ -34,7 +35,7 @@ variable [Finite J]
 /-- Gram conditions. -/
 structure Thin (a : ℕ) (H : HMat J) : Prop where
   nonneg : 0 ≤ H
-  rank (z : J → ℍ) : (H.pull (diag z)).rePart.mat.rank ≤ 4*a
+  rank (z : J → ℍ) (X : QMat J J) : X.sq = H → Module.finrank ℝ (X * diag z).vec.range ≤ 4*a
 
 theorem injective_vec_iff (X : QMat K J) :
     Function.Injective X.vec ↔ X.sq.rePart.PosDef := by
@@ -46,27 +47,9 @@ theorem injective_vec_iff (X : QMat K J) :
 
 section Range
 
-
-private theorem range_le (X : QMat K J) :
-    Module.finrank ℝ X.vec.range ≤ X.sq.rePart.mat.rank := by
-  let := Fintype.ofFinite J
-  let e := (Module.finBasis ℝ X.vec.range).equivFun.symm
-  obtain ⟨g,hg⟩ := X.vec.rangeRestrict.exists_rightInverse_of_surjective X.vec.range_rangeRestrict
-  let M := LinearMap.toMatrix' (g.comp e.toLinearMap)
-  have he x : (X * ofReal M).vec x = (e x).val := by
-    rw [mul_ofReal_vec, ← Matrix.toLin'_apply]
-    dsimp only [M]
-    rw [Matrix.toLin'_toMatrix']
-    exact congrArg Subtype.val (LinearMap.congr_fun hg (e x))
-  have hp : Function.Injective (X * ofReal M).vec := fun x y h =>
-    e.injective (Subtype.ext (by simpa only [← he]))
-  rw [injective_vec_iff, sq_mul, ← HMat.toHMat_real, HMat.real_pull, SymMat.toHMat_pull,
-    HMat.toHMat_real, HMat.posDef_iff_nonneg_and_isFullCol] at hp
-  simpa only [hp.2.rank_eq, Nat.card_fin] using X.sq.rePart.rank_pull_le (ofReal M)
-
 variable [Finite I]
 
-private theorem range_block {X : QMat K J} (h : Thin a X.sq)
+private theorem range_block {X : QMat J J} (h : Thin a X.sq)
     (hc : Nat.card I = 4*a)
     {f : I → J} (hf : (X.sq.select f).rePart.PosDef)
     {z : J → ℍ} (hz : ∀ i, z (f i) = 1) :
@@ -76,17 +59,17 @@ private theorem range_block {X : QMat K J} (h : Thin a X.sq)
   rw [← block_sq, ← injective_vec_iff] at hf
   have hfin : Module.finrank ℝ (block X f).vec.range = 4*a := by
     rw [LinearMap.finrank_range_of_inj hf, ← hc]; simp
-  have he : (block X f).vec.range = _ := Submodule.eq_of_le_of_finrank_le (by
+  have he : (block X f).vec.range = (X * diag z).vec.range := Submodule.eq_of_le_of_finrank_le (by
     rintro _ ⟨x,rfl⟩
     have : block X f = block (X * diag z) f := by
       ext i j : 1; simp [block, mul_diag_apply, hz]
     obtain ⟨M,hM⟩ := (exists_ofReal_iff _).mpr (entriesIn_select qReal f).adj
     rw [this, block, ← hM, mul_ofReal_vec]
-    exact ⟨_,rfl⟩) ((range_le (X * diag z)).trans (by rw [sq_mul, hfin]; exact h.rank z))
+    exact ⟨_,rfl⟩) (by rw [hfin]; exact h.rank z X rfl)
   exact ⟨he, he ▸ hfin⟩
 
 
-private theorem dimension {X : QMat K J} (h : Thin a X.sq)
+private theorem dimension {X : QMat J J} (h : Thin a X.sq)
     (hc : Nat.card I = 4*a)
     {f g : I → J} (hfg : ∀ i j, f i ≠ g j)
     (hf : (X.sq.select f).rePart.PosDef) (hg : (X.sq.select g).rePart.PosDef) :

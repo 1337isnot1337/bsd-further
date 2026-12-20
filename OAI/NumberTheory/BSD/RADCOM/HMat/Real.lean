@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.SymMat
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Split
@@ -77,10 +78,6 @@ theorem tr_toHMat (A : SymMat ι) : (toHMat A).tr = A.mat.trace := by
 theorem toHMat_dot (A B : SymMat ι) : ⟪toHMat A, toHMat B⟫ = A.dot B := by
   rw [HMat.inner_toHMat, HMat.real_toHMat]
 
-theorem toHMat_pull (M : Matrix ι κ ℝ) (A : SymMat ι) :
-    toHMat (pull M A) = (toHMat A).pull (QMat.ofReal M) :=
-  HMat.ext (by simp [mat_pull, QMat.ofReal_mul])
-
 theorem toHMat_sq (x : ι → ℝ) : toHMat (sq x) = (QMat.realCol x).cov := by
   refine HMat.ext (QMat.ext fun i j => ?_)
   simp [mat_sq, Matrix.vecMulVec_apply, QMat.mul_apply_fintype]
@@ -96,12 +93,6 @@ theorem ev_real_self (A : HMat ι) (x : ι → ℝ) :
     (real A).ev x x = A.quad (QMat.realCol x) := by
   rw [← SymMat.dot_sq, ← inner_toHMat, SymMat.toHMat_sq,
     inner_eq_tr, mat_cov, ← QMat.mul_assoc, QMat.tr_mul_comm, quad, QMat.mul_assoc]
-
-theorem real_pull (M : Matrix ι κ ℝ) (A : HMat ι) :
-    real (A.pull (QMat.ofReal M)) = SymMat.pull M (real A) := by
-  refine SymMat.ext_ev fun x => ?_
-  rw [SymMat.ev_pull, ev_real_self, ev_real_self, ← QMat.ofReal_vec, QMat.vec_def]
-  simp only [quad, mat_pull, QMat.adj_mul, QMat.mul_assoc]
 
 theorem monotone_real : Monotone (real (ι := ι)) := by
   intro A B h
