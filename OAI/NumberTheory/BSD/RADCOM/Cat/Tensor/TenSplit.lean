@@ -32,11 +32,7 @@ variable [Fintype ι] [Fintype κ] {e : κ ↪ ι} {f : κ → A}
 lemma ten_univ_pull (e : κ ↪ ι) (hs : Function.Surjective e)
     (h : Pairwise (Commute on g)) (he : ∀ k, g (e k) = f k) :
     univ.ten g = univ.ten f := by
-  have hu : univ.map e = univ :=
-    eq_univ_of_forall (fun i => mem_map.mpr <| by
-      obtain ⟨k, rfl⟩ := hs i
-      exact ⟨k, mem_univ _, rfl⟩)
-  rw [← hu]
+  rw [← map_univ_of_surjective hs]
   exact ten_map_embedding e univ h (fun k _ => he k)
 
 lemma ten_univ_emb (e : κ ↪ ι) (h : Pairwise (Commute on g))
