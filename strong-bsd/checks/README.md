@@ -763,6 +763,35 @@ Run `python3 -B marked-kernel.py` with assertions enabled. The script uses only 
 
 Use `python3 -B marked-cartan-integral.py` with assertions enabled and the standard library. The [comparison](../notes/marked-cartan-integral.md) concerns the kernels of the last traces at depth at least two. The script checks 7,306 residual orbits, 6,148 commutators and the permutation identity on 1,080 group elements, including all elements at levels 4, 8 and 9 modulo scalar units. It does not check the geometric inputs to the separate [height formula](../notes/marked-telescope.md).
 
+### Discriminant minus 59 at conductor 19040
+
+Use Python 3.10 or newer with assertions enabled, cypari2 and a C++20 compiler. Run from this directory in Bash.
+
+```bash
+(
+  set -eo pipefail
+  build=$(mktemp -d)
+  trap 'rm -f "$build/coefficients" && rmdir "$build"' EXIT
+  g++ -std=c++20 -O3 -Wall -Wextra -Wpedantic \
+    -fsanitize=undefined -fno-sanitize-recover=all \
+    marked-coefficients.cc -o "$build/coefficients"
+  python3 -B - <<'PY' | "$build/coefficients"
+from cypari2 import Pari
+p = Pari()
+p("default(nbthreads,1)")
+p.allocatemem(64 << 20,512 << 20,silent=True)
+e = p.ellinit([0,-27,0,170,0])
+for a in p.ellan(e,12*19040):
+    print(int(a))
+PY
+  python3 -B marked-59.py
+  python3 -B marked-59-norm.py
+  python3 -B marked-59-euler.py
+)
+```
+
+The first calculation checks the Hecke coefficients in [the period calculation](../notes/marked-eisenstein.md) and [the twist calculation](../notes/marked-59.md) against 20,301 direct prime counts and the Hecke recursion. The normalized twist value is 32 and the Fourier test scalar is −1,554,432. The [torsion norm](../notes/marked-59-norm.md) tests include the case of 308 points over the field with 331 elements. Its small real diagnostics use floating point. The [integral Frobenius matrices](../notes/marked-59-euler.md) give two lattices of determinant 90,832,896. The divisor convolution is checked through 4,096. These calculations leave the independent evaluation of the Laurent coefficient open.
+
 ## Other programs
 
 | Argument | Programs and inputs |

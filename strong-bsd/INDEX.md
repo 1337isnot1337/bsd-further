@@ -250,6 +250,16 @@ The first draft of a calculation may use different notation from its review. A l
 - [A finite-group calculation for the nonsplit Cartan orders](notes/marked-cartan.md)
 - [Integral comparison of the two Cartan quotients in positive depth](notes/marked-cartan-integral.md)
 - [Removing all four exceptional towers from the real height formula](notes/marked-telescope.md)
+- [An ordinary prime-order height formula using discriminant minus 59](notes/marked-59.md)
+- [All moving levels in the discriminant minus 59 formula](notes/marked-59-all.md)
+- [Rational points, quadratic twists and the signs of the height series](notes/marked-59-points.md)
+- [A pure second derivative and separation of the rational points](notes/marked-59-pure.md)
+- [The diagonal derivative as a closed form and an integral Hecke cycle](notes/marked-59-closed.md)
+- [Recovering the real height matrix from the same closed Eisenstein family](notes/marked-59-green.md)
+- [Positive determinants, the scalar Eisenstein series and the singular term at one](notes/marked-59-orbits.md)
+- [A common ordinary determinant series and a limit of algebraic period areas](notes/marked-59-theta.md)
+- [Rational torsion norms, period areas and the integral tame determinant](notes/marked-59-norm.md)
+- [Integral Frobenius matrices and a Dirichlet series of rational torsion norms](notes/marked-59-euler.md)
 
 ## Twists and auxiliary fields
 
