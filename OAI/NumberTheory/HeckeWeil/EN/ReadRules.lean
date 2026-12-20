@@ -55,24 +55,6 @@ lemma entropy_le (x y : G (A ×ₑ B))
   filter_upwards [eventually_ge_atTop 0] with t ht
   gcongr; exact h _
 
-lemma entropy_pad (x : G (A ×ₑ B)) (y : G C) :
-    entropy ((Gate.assoc _ _ _).act (x ⊗ₑ y)) = entropy x := by
-  apply tendsto_nhds_unique_of_eventuallyEq (entropy_limit _) (entropy_limit _)
-  filter_upwards with t
-  rw [show reading G A (B ×ₑ C) t =
-    (Gate.assoc _ _ _).act (reading G A B t ⊗ₑ 0) by simp [reading]]
-  simp
-
-lemma entropy_extend (x : G A) (y : G (B ×ₑ C)) :
-    entropy ((Gate.assoc _ _ _).symm.act (x ⊗ₑ y)) = entropy y - len x := by
-  apply tendsto_nhds_unique_of_eventuallyEq (entropy_limit _) ((entropy_limit y).sub_const _)
-  filter_upwards [eventually_gt_atTop 0] with t ht
-  rw [show reading G (A ×ₑ B) C t =
-    (Gate.assoc _ _ _).symm.act (anchor t ⊗ₑ reading G B C t) by simp [reading],
-    Gate.pair_act, pair_tensor, pair_anchor_left]
-  field_simp
-  ring
-
 lemma dist_grade_left (a : G A) (b : G B) (x : G (A ×ₑ B)) :
     dist (a ⊗ₑ b) ((grade x).1 ⊗ₑ (grade x).2) ≤ dist (a ⊗ₑ b) x := by
   simpa [dist_comm] using grade_bound x le_rfl a b
