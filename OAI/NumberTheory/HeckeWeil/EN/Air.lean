@@ -44,24 +44,6 @@ def anchors : Anchors W r 1 where
   ten _ _ _ := by rw [← i.tensor, tensor_anchor]
   control f _ _ h := by rw [← i.tensor, ← i.act]; exact congrArg _ (G.control f h)
 
-lemma fits (x : G A) : i.anchors.Fits (i x) :=
-  ⟨i.center x, fun t => by simp [anchors, pair_apply]⟩
-
-variable (d : Decode i.anchors H)
-
-lemma dist_read (x y : G A) :
-    Dist.dist (d.get (i x)) (d.get (i y)) = Dist.dist x y := by
-  rw [d.dist (i.fits x) (i.fits y), inv_one, one_mul, i.dist]
-
-/-- Embed then decode all states. -/
-def read : Mor G H where
-  apply x := d.get (i x)
-  dist_le _ _ _ := (i.dist_read d ..).le
-  size _ _ := by rw [d.size (i.fits _), inv_one, one_mul, size_apply]
-  shift _ := Extract.respects_shift (fun _ => d.anchor ..) (fun _ _ => (i.dist_read d ..).le)
-  act _ _ _ _ := by rw [i.act, d.act _ (i.fits _)]
-  tensor _ _ _ _ := by rw [i.tensor, d.ten (i.fits _) (i.fits _)]
-
 /-- Continue embedding via a centered embedding. -/
 abbrev through [CompleteCat W] {J : Frame} {V : Web J} {k : Recode F J}
     (e : CEmb W V k) : Site G V (r.trans k) where
@@ -97,12 +79,6 @@ abbrev landing : Landing s U where
     (congrArg _ ((S.solar v).anchor t))
   free A t := le_antisymm
     ((h.height (anchor t : S.G A)).trans ((S.good A).anchor t).le) (T.arith.nonneg _)
-
-/-- Hosted generic states inside landing system. -/
-def rise : Mor S.G (h.landing U).X := h.gen.read (h.landing U).decodeX
-
-lemma h_rise (x : S.G A) : (h.landing U).h (h.rise U x) ≤ S.h x :=
-  ((h.landing U).decode_height (h.gen.fits x)).trans (h.height x)
 
 end Hosting
 

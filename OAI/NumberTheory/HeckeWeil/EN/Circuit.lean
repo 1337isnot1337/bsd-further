@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Tensor
 
@@ -106,9 +107,6 @@ lemma strip (z : G C) (t : Trip (x ⊗ₑ z) (g.prod (.refl _)) (y ⊗ₑ z) r) 
 
 lemma strip' (z : G C) (t : Trip (z ⊗ₑ x) ((Gate.refl _).prod g) (z ⊗ₑ y) r) :
     Trip x g y r := by simpa [Trip] using t
-
-lemma stripEq (z : G C) (t : Trip (x ⊗ₑ z) (g.prod (.refl _)) (y ⊗ₑ z) 0) :
-    g.act x = y := zero_iff.mp (strip _ t)
 
 end Trip
 
