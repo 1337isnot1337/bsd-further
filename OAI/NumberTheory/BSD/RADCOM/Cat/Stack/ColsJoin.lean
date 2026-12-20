@@ -43,14 +43,5 @@ theorem colsJoin_inc (i : ι) (j : κ) :
       (X.colsStack (ι × κ)).inc (i,j) :=
   (X.colsPair ι κ).compare_inc (X.colsStack _) rfl (i,j)
 
-theorem colsJoin_colsMap (f : C.Arr) :
-    Y.colsJoin ι κ ⊚ (X.cols κ).colsMap (Y.cols κ) ι (X.colsMap Y κ f) =
-      X.colsMap Y (ι × κ) f ⊚ X.colsJoin ι κ := by
-  have h := (X.colsPair ι κ).compare_diag (X.colsStack _) (Y.colsPair ι κ)
-    (Y.colsStack _) rfl rfl (fun _ => f)
-  unfold colsPair at h
-  rw [Stack.prod_diag] at h
-  exact h
-
 end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet

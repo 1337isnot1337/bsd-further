@@ -164,9 +164,6 @@ def closed (s : Set X.Reg) : X.Sub where
     exact (f.property ⟨g,x⟩).trans (show g (fun i => evalReg (x i) f) = 0 by
       rw [show (fun i => evalReg (x i) f) = 0 from funext fun i => h i f hf, map_zero])
 
-lemma closed_apply (s : Set X.Reg) {S} (x : X S) :
-    closed s x ↔ ∀ f ∈ s, evalReg x f = 0 := Iff.rfl
-
 lemma closed_span_le (s : Set X.Reg) :
     Ideal.span s ≤ RingHom.ker (closed s).ι.reg :=
   Ideal.span_le.mpr (fun _ hf =>
