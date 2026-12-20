@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
@@ -23,16 +24,8 @@ open OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 variable {S K E : Type} [Field K]
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- The two spectral rate APIs have the same point axioms. Transporting
-the witnesses leaves the price of each tensor unchanged. -/
-private def asRates (q : ExtendedRiemannHypothesis.TensorRate.Rates K S) : Rates K S := by
-  refine ⟨q.val, fun s => ?_⟩
-  rcases q.property s with h | ⟨⟨f, hf⟩, a, ha, he⟩
-  · exact Or.inl h
-  · exact Or.inr ⟨⟨f, hf.nonneg, hf.zero, hf.one, hf.res, hf.mul, hf.direct⟩, a, ha, he⟩
-
 private lemma rates_d (p : Ice S K) (a b : S) :
-    (asRates p.price.toRates).d a b = p.dist a b := by
+    p.price.toRates.d a b = p.dist a b := by
   classical
   rw [Rates.d, Raw.edge_label]
   let f (i : Bool) := if i then b else a
@@ -49,7 +42,7 @@ public lemma gaussian [DecidableEq S] (p : Ice S K) {C : Set E} (hc : Convex ℝ
   let : BorelSpace E := ⟨rfl⟩
   have := hs.to_subtype
   let g (x : s) : C := ⟨x, hsc x.prop⟩
-  have h := FlatLaw.holds (asRates p.price.toRates) C hc (f ∘ Subtype.val)
+  have h := FlatLaw.holds p.price.toRates C hc (f ∘ Subtype.val)
     (fun x y => by rw [rates_d]; exact hd x x.prop y y.prop) g
   have e : (Set.finite_range ((f ∘ Subtype.val) ∘ g)).toFinset = s.image f := by
     ext; simp [g]

@@ -1,28 +1,25 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Defs
-public import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Basic
+public import OAI.NumberTheory.Transcendence.TensorRate.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
-import OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.BaseChange
+import OAI.NumberTheory.Transcendence.TensorRate.Singleton
+import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 
 /-!
 # From prices to spectral spaces
 
-For any sites, `Price.toRates` turns a price with trivial absolute value
-into compatible logarithmic spectral prices. The map `Price.toTensorPrice`
-realizes the same conversion for fields that are not number fields,
-including finite fields.
-
-Both maps convert natural logarithms to binary logarithms and preserve
-width, even when the width is zero.
+A price with trivial absolute value gives a logarithmic rate. Converting from natural
+to binary logarithms preserves the width, including when the width is zero.
 -/
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
 noncomputable section
 
-open OAI.NumberTheory.Transcendence Tensor Schanuel OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate
+open OAI.NumberTheory.Transcendence Tensor Schanuel OAI.NumberTheory.Transcendence.TensorRate
 open TensorPrice (Raw Obj)
 open scoped Classical
 
@@ -139,10 +136,6 @@ private lemma quoteVal_isRates :
 /-- A price with trivial absolute value gives compatible log-spectral prices. -/
 public def toRates : Rates K S := ⟨_, p.quoteVal_isRates⟩
 
-/-- Conversion of log-price. Both zero at zero. -/
-public theorem toRates_apply {X : Type} [Finite X] (L : Layout S X) (t : X → K) :
-    p.toRates (Raw.of L t).obj = p.real L t / Real.log 2 := Eq.refl _
-
 /-- Agreement of width. -/
 public theorem toRates_width {I : Type} [Finite I] [Nonempty I] (g : I → S) :
     p.toRates.width g = W (Set.finite_range g).toFinset := by
@@ -150,34 +143,6 @@ public theorem toRates_width {I : Type} [Finite I] [Nonempty I] (g : I → S) :
   rw [p.quoteVal_label, WithBot.unbotD_coe, Nat.card_fin, Nat.cast_ofNat,
     mul_div_cancel_right₀ _ (Real.log_pos (by norm_num)).ne']
 
-attribute [local instance] priceCorrespondence
-
-/-- The tensor price corresponding to a price with trivial absolute value. -/
-public def toTensorPrice (hn : ¬ NumberField K) : TensorPrice.Price K S :=
-  ⟨_, PriceCorrespondence.price hn p.toRates⟩
-
-/-- Conversion of log-price. Both zero at zero. -/
-public theorem toTensorPrice_apply (hn : ¬ NumberField K) {X : Type} [Finite X]
-    (L : Layout S X) (t : X → K) :
-    p.toTensorPrice hn (Raw.of L t).obj = p.real L t / Real.log 2 := Eq.refl _
-
-/-- Agreement of width. -/
-public theorem toTensorPrice_width (hn : ¬ NumberField K) {I : Type}
-    [Finite I] [Nonempty I] (g : I → S) :
-    (p.toTensorPrice hn).width g = W (Set.finite_range g).toFinset :=
-  p.toRates_width g
-
-/-- Agreement of distance on the plane. -/
-public theorem toTensorPrice_d (q : PlanePrice (trivAV K)) (hn : ¬ NumberField K) :
-    (q.toTensorPrice hn).d = dist := by
-  funext a b
-  rw [TensorPrice.Price.d, Raw.edge_label]
-  let f (i : Bool) := if i = true then b else a
-  change (q.toTensorPrice hn).width f = _
-  have e : (Set.finite_range f).toFinset = {a, b} := by
-    ext
-    simp [f, eq_comm]
-  rw [q.toTensorPrice_width, e, Flat.Cap.width_pair]
-
 end
+
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Price
