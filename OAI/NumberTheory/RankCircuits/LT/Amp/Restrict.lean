@@ -19,7 +19,7 @@ lemma Bound.restrict (h : A.Bound C s) (h' : A.Within t) : A.Bound C t := by
   refine ⟨h.nonneg,?_⟩
   intro f hf r hr b
   obtain rfl|rpos := hr.eq_or_lt
-  · rw [within_iff_zero.mp h' hf (by simpa using b)] ; simp
+  · rw [within_iff_zero.mp h' hf (by simpa using b)]; simp
   let g := fun x => (r / max r ‖f x‖) • f x
   have m x : 0 < max r ‖f x‖ := rpos.trans_le (le_max_left ..)
   have cg : Continuous g := (continuous_const.div (by fun_prop)

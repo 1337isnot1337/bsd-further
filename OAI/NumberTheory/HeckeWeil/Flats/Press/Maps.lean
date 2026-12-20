@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Format
 
@@ -33,7 +34,7 @@ fits easily (`E` incorporates `2^h`). -/
   wire
   simp only [Nat.add_zero, Nat.zero_add]
   unfold sortCost
-  gcongr ; oom
+  gcongr; oom
 
 @[scoped wire_rule] lemma add_bit :
     Gates (fun p : ZMod 2 × ZMod 2 => p.1 + p.2) 4096 := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Stage
 
@@ -176,7 +177,6 @@ instance : Lat (W.decor D) where
   act_inf g := Lat.act_inf (W := W) g.1
   act_shift g := Lat.act_shift (W := W) g.1
   inf_ten := Lat.inf_ten (W := W)
-  sup_ten := Lat.sup_ten (W := W)
   shift_ten := Lat.shift_ten (W := W)
 
 instance [Conic W] : Conic (W.decor D) where
@@ -192,8 +192,6 @@ instance [Blocks W] : Blocks (W.decor D) where
   stack I _ := stack I (W := W)
   mix I _ := mix I (W := W)
   stack_inf I A := Blocks.stack_inf (W := W) I (A := A.1)
-  stack_sup I A := Blocks.stack_sup (W := W) I (A := A.1)
-  stack_shift I A := Blocks.stack_shift (W := W) I (A := A.1)
   dist_stack I A := Blocks.dist_stack (W := W) I (A := A.1)
   stack_const I A := Blocks.stack_const (W := W) I (A := A.1)
   stack_ten I A B := Blocks.stack_ten (W := W) I (A := A.1) (B := B.1)
@@ -203,7 +201,6 @@ instance [Blocks W] : Blocks (W.decor D) where
   mix_id I A := Blocks.mix_id (W := W) I (A := A.1)
   mix_trans I A := Blocks.mix_trans (W := W) I (A := A.1)
   mix_inf I A := Blocks.mix_inf (W := W) I (A := A.1)
-  mix_shift I A := Blocks.mix_shift (W := W) I (A := A.1)
   dist_mix I A := Blocks.dist_mix (W := W) I (A := A.1)
   mix_act I _ _ g e := Blocks.mix_act (W := W) I g e.1
   mix_ten I A B := Blocks.mix_ten (W := W) I (A := A.1) (B := B.1)

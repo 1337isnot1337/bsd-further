@@ -51,12 +51,6 @@ instance [Rich F] : Blocks (web W) where
   stack_inf I _ a b := by
     obtain ⟨_, _, _, h, k⟩ := many₂ a b
     exact (st I fun i => (h i).inf (k i)).eq ((st I h).inf (st I k)) (stack_inf ..)
-  stack_sup I _ a b := by
-    obtain ⟨_, _, _, h, k⟩ := many₂ a b
-    exact (st I fun i => (h i).sup (k i)).eq ((st I h).sup (st I k)) (stack_sup ..)
-  stack_shift I _ a s := by
-    obtain ⟨_, _, h⟩ := many a
-    exact (st I fun i => (h i).shift s).eq ((st I h).shift s) (stack_shift ..)
   dist_stack I _ a b := by
     obtain ⟨_, x, y, h, k⟩ := many₂ a b
     simp_rw [(st I h).dist (st I k), fun i => (h i).dist (k i)]
@@ -89,9 +83,6 @@ instance [Rich F] : Blocks (web W) where
     obtain ⟨T, x, y, h, i⟩ := two a b
     exact ((h.split.inf i.split).mix I g).eq
       ((h.split.mix I g).inf (i.split.mix I g)) (mix_inf ..)
-  mix_shift I _ g a s := by
-    obtain ⟨T, x, h⟩ := one a
-    exact ((h.split.shift s).mix I g).eq ((h.split.mix I g).shift s) (mix_shift ..)
   dist_mix I _ g a b := by
     obtain ⟨T, x, y, h, i⟩ := two a b
     rw [(h.split.mix I g).dist (i.split.mix I g), h.split.dist i.split, dist_mix]

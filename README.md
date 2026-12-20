@@ -1,6 +1,8 @@
 # bsd-further
 
-Our rewrite of OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ uses **889 fewer project modules (6.05%)** and 203,393 fewer lines (9.74%). We aim to shorten the proof by 90% through simpler arguments.
+**Our goal is to simplify the mathematics in OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conjecture over ℚ.** We want readers to see why the proof works. A longer proof can be an improvement if it makes a key idea easier to follow.
+
+Please avoid code golf. Keep helpful intermediate lemmas and explanations, even when a dense tactic sequence would take fewer lines.
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
@@ -8,10 +10,16 @@ Our rewrite of OpenAI’s Lean proof of the weak Birch and Swinnerton-Dyer conje
 
 For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
 
+## Measuring progress
+
+We hope simpler arguments will eventually reduce the size of the proof by 90% (stretch goal). That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
+
+The current proof uses **941 fewer project modules (6.40%)** and 243,639 fewer lines (11.66%) than the original.
+
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,805 | 1,885,575 |
+| bsd-further | 13,753 | 1,845,329 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
 
@@ -21,7 +29,7 @@ We count every local module the theorem imports, directly or indirectly. The lin
 * [Wick expansion](OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Wick.lean). To exchange two blocks of fermion fields, expand at the first field of either block. The two sums over contracted positions commute. The unpaired fields change sign when exchanged. This removes the need to reverse each matching and track the sign of that reversal.
 * [Choosing the lanes](OAI/NumberTheory/BSD/RADCOM/C13/BuildMix/SeedProof.lean). The spectrum realizes the prescribed vectors directly on each lane. The translation proof only needs their values and support, so we can skip the coordinate changes that identified lanes on the same axis.
 * [Nonvanishing](OAI/NumberTheory/BSD/RADCOM/C09/Energy/Nonvanishing.lean). We [average over Gaussian directions](OAI/NumberTheory/BSD/RADCOM/C09/Energy/ClippedControl.lean) to bound a weighted sum over primes. Clipping the projections keeps each term small. A single tail estimate controls the error as the clipping thresholds grow. The resulting uniform bound works for both rank arguments.
-* [Euclidean distances](OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Square.lean). The old proof built a plane before starting induction on dimension. The [induction step](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean) works in dimension one. A pigeonhole argument gives a segment of positive length, and limits of rescaled segments give a line. Starting there removes 77 modules.
+* [Euclidean distances](OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Square.lean). The old proof built a plane before starting induction on dimension. The [induction step](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean) works in dimension one. A pigeonhole argument gives a segment of positive length, and limits of rescaled segments give a line. The [change to the induction](https://github.com/1337isnot1337/bsd-further/commit/12c50e922278486a16da6b0b83c7e1aecce4e3c7) added one line overall. The [direct construction of the line](https://github.com/1337isnot1337/bsd-further/commit/068b9e9836edc04bdf0e42f6e66f84a8e68de861) then removed 77 modules and 25,196 lines.
 * [Euler factors](OAI/NumberTheory/BSD/AtlasEuler.lean). The modular form already supplies the local polynomials. Comparing coefficients at prime powers and using multiplicativity gives the full L-series identity.
 * [Prime densities](OAI/NumberTheory/BSD/RADCOM/ST/ChebotProof.lean). The modularity argument counts primes for certain cyclic subgroups. Adding a cyclotomic coordinate modulo a power of two leaves at most one uncontrolled lift in each fiber. The fibers grow without bound, so that exception disappears from the density estimate.
 
@@ -29,7 +37,7 @@ We count every local module the theorem imports, directly or indirectly. The lin
 
 This is a shared effort. Thank you to everyone who has sent a pull request, listed by first contribution:
 
-[aggie7375](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaggie7375) · [EpsilonPhoenix](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AEpsilonPhoenix) · [ahrazzle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aahrazzle) · [AntDX316](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AAntDX316) · [TeranUpchurch](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ATeranUpchurch) · [aksbhaskar](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaksbhaskar) · [kdreagle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akdreagle) · [orda-aska](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aorda-aska) · [kian1s](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akian1s) · [ChaloupeMusic](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AChaloupeMusic) · [aadrianvv](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaadrianvv) · [trentmeta](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Atrentmeta) · [555tery](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3A555tery)
+[aggie7375](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaggie7375) · [EpsilonPhoenix](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AEpsilonPhoenix) · [ahrazzle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aahrazzle) · [AntDX316](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AAntDX316) · [TeranUpchurch](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ATeranUpchurch) · [aksbhaskar](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaksbhaskar) · [kdreagle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akdreagle) · [orda-aska](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aorda-aska) · [kian1s](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akian1s) · [ChaloupeMusic](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AChaloupeMusic) · [aadrianvv](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaadrianvv) · [trentmeta](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Atrentmeta) · [555tery](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3A555tery) · [Deicyde](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ADeicyde)
 
 Each name links to that person's pull requests. To join in, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -50,6 +58,10 @@ Another goal is to prove the strong Birch and Swinnerton-Dyer conjecture over �
 <details>
 <summary>Citation</summary>
 
-If you use the reductions or research notes, please credit OpenAI Codex and Cinna Davis. Cite https://itsdavis.com/ and the specific revision, note or computation from https://github.com/1337isnot1337/bsd-further. For the weak BSD proof, credit OpenAI and the original contributors at https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md. For author context, see Cinna Davis on [GitHub](https://github.com/1337isnot1337) and [X](https://x.com/1337isnot1337).
+If you use a specific improvement, credit its author or coauthors by name and cite the pull request or commit that introduced it. For a research note or computation, credit its authors and cite the exact version you used.
+
+For the project as a whole, please credit OpenAI Codex and Cinna Davis. Cite https://itsdavis.com/ and the revision you used from https://github.com/1337isnot1337/bsd-further.
+
+For the weak BSD proof, credit OpenAI and the original contributors at https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md. For author context, see Cinna Davis on [GitHub](https://github.com/1337isnot1337) and [X](https://x.com/1337isnot1337).
 
 </details>

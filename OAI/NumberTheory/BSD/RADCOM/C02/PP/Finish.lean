@@ -210,8 +210,6 @@ lemma looseWin : Mark.LooseWindow (web E) := fun _ => win
 local instance : Mark.Loose (web E) where
   toLooseData := inferInstance
   lstk_inf I := array_inf I
-  lstk_sup I := array_sup I
-  lstk_shift I := array_shift I
   dist_lstk I := array_dist I
   lstk_const I := array_const I
   lstk_ten I := array_tensor I
@@ -222,7 +220,6 @@ local instance : Mark.Loose (web E) where
   lmix_id I := blend_id I
   lmix_trans I := blend_trans I
   lmix_inf I _ g := motion_inf (.mix I g) _
-  lmix_shift I _ g := motion_shift (.mix I g) _
   dist_lmix I _ g := motion_dist (.mix I g) _
   lmix_act I _ _ g e := blend_act I g e.1 e.2
   lmix_ten I := blend_tensor I

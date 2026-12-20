@@ -1,0 +1,44 @@
+# Working on bsd-further
+
+## Simplify the mathematics
+
+Make the argument easier to understand and check. A longer proof can be better.
+Our [project-wide aim](README.md#measuring-progress) is to reduce the size of the proof
+by 90% (stretch goal). Individual changes have no line or module quota.
+
+- Identify the mathematical step you can remove, weaken or explain more clearly.
+  For example, [starting induction in dimension one](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean)
+  let us avoid constructing a plane.
+- Keep useful intermediate claims, descriptive names and comments that explain why a step works.
+  Prefer a named lemma when it helps a reader follow or reuse an argument.
+- Avoid code golf. Do not pack tactics together, erase explanations or merge files just to lower a count.
+  If you move a proof into a helper or tactic, review the helper and its callers together.
+- Report maintenance and build speedups separately from mathematical simplifications.
+  A passing linter cannot tell whether a proof is clear.
+
+## Check a change
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and check for overlapping pull requests.
+Preserve the weak BSD statement, comparator challenge, pinned dependencies and upstream notices.
+Mark modified upstream files. Do not add proof holes, new axioms or unproved assumptions.
+The [endpoint check](checks/Proof.lean) permits only `propext`, `Classical.choice` and `Quot.sound`.
+
+Build the affected Lean modules. When you change an interface or import, check callers too.
+Run `scripts/check-imports.sh` on the committed changes to verify reachability.
+The import check does not check proof terms.
+
+In the PR, explain the old argument and the new idea in ordinary mathematical language.
+Say what the new proof still needs, including any work transferred to another module.
+List the checks you ran and any gaps. Distinguish a focused build from a full theorem
+build and an independent comparison. See [STATUS.md](STATUS.md) for the verification steps.
+
+## Review a pull request
+
+Run `pre-commit run --all-files` and `scripts/lint-style.sh` as described in
+[CONTRIBUTING.md](CONTRIBUTING.md#pull-request-checks). Resolve failing formatting,
+style and import checks before merging. Review any new lint exception and its reason.
+These checks run on pull requests. Direct pushes remain available.
+
+For a proof change, trace the new argument through its helpers. Can you explain which
+hypothesis, case or construction it saves, or why the proof is easier to follow?
+Ask for a clearer proof if a smaller diff hides the same work in dense tactic chains.

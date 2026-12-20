@@ -253,14 +253,18 @@ theorem Web.copyLatticeModular {F : Frame} {W : Web F} [Lat W] (A : F) :
 class Blocks (W : Web F) [Lat W] extends BlockData W where
   stack_inf (I : Slots) {A : F} (x y : I → W A) :
     stack I (fun i => x i ⊓ y i) = stack I x ⊓ stack I y
-  stack_sup (I : Slots) {A : F} (x y : I → W A) :
-    stack I (fun i => x i ⊔ y i) = stack I x ⊔ stack I y
-  stack_shift (I : Slots) {A : F} (x : I → W A) (s : ℝ) :
-    stack I (fun i => shift (x i) s) = shift (stack I x) s
   dist_stack (I : Slots) {A : F} (x y : I → W A) :
     dist (stack I x) (stack I y) ^ 2 = (∑ i, dist (x i) (y i) ^ 2) / Fintype.card I
+  stack_sup (I : Slots) {A : F} (x y : I → W A) :
+    stack I (fun i => x i ⊔ y i) = stack I x ⊔ stack I y :=
+    map_sup_of_map_inf_of_average (stack I) (stack_inf I) (dist_stack I) x y
   stack_const (I : Slots) {A : F} (x : W A) :
     stack I (fun _ => x) = 0 ⊗ᵍ x
+  stack_shift (I : Slots) {A : F} (x : I → W A) (s : ℝ) :
+    stack I (fun i => shift (x i) s) = shift (stack I x) s :=
+    map_shift_of_average (stack I) (by rw [Lat.rate_one, Lat.rate_one])
+      (by rw [stack_const, Web.ten_zero])
+      (by rw [stack_const, zero_ten_anchor]) (dist_stack I) x s
   stack_ten (I : Slots) {A B : F} (x : I → W A) (y : W B) :
     F.assoc _ _ _ ▷ᵍ (stack I x ⊗ᵍ y) = stack I (fun i => x i ⊗ᵍ y)
   ctrl_stack (I : Slots) {A B : F} (g : I → (A ⟶ᵍ B)) (x : I → W A) :
@@ -277,8 +281,6 @@ class Blocks (W : Web F) [Lat W] extends BlockData W where
     mix I (g.trans h) x = mix I h (mix I g x)
   mix_inf (I : Slots) {A : F} (g : I.GLQ) (x y : W (F.copy I ▣ A)) :
     mix I g (x ⊓ y) = mix I g x ⊓ mix I g y
-  mix_shift (I : Slots) {A : F} (g : I.GLQ) (x : W (F.copy I ▣ A)) (s : ℝ) :
-    mix I g (shift x s) = shift (mix I g x) s
   dist_mix (I : Slots) {A : F} (g : I.GLQ) (x y : W (F.copy I ▣ A)) :
     dist (mix I g x) (mix I g y) = dist x y
   mix_act (I : Slots) {A B : F} (g : I.GLQ) (e : A ⟶ᵍ B) (x : W (F.copy I ▣ A)) :
@@ -288,6 +290,11 @@ class Blocks (W : Web F) [Lat W] extends BlockData W where
       F.assoc _ _ _ ▷ᵍ (mix I g x ⊗ᵍ y)
   mix_const (I : Slots) {A : F} (g : I.GLQ) (x : W A) :
     mix I g (stack I (fun _ => x)) = stack I (fun _ => x)
+  mix_shift (I : Slots) {A : F} (g : I.GLQ) (x : W (F.copy I ▣ A)) (s : ℝ) :
+    mix I g (shift x s) = shift (mix I g x) s :=
+    map_shift_of_isometry (mix I g) (Isometry.of_dist_eq (dist_mix I g)) rfl
+      (by simpa only [stack_const, Web.ten_zero] using mix_const I g (0 : W A))
+      (by simpa only [stack_const, zero_ten_anchor] using mix_const I g (anchor 1 : W A)) x s
   mix_only (I : Slots) {A : F} (g : I.GLQ) (i j : I) (hg : I.Single g i j)
       (x u : W A) (h : u ≤ x) :
     mix I g (stack I (I.only i x u)) = stack I (I.only j x u)

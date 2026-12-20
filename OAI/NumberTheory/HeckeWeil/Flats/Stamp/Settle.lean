@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Stamp.Series
 
@@ -80,7 +81,7 @@ lemma Stencil.settle (pos : 0 < n) (hn : n ≤ r.mass) (hL : 0 < L)
     rw [show Nat.succ 0 = 1 by rfl, one_mul, Nat.mul_sub] at a
     unfold d; omega
   obtain ⟨lo, up, a, hl, hu', ha, total⟩ := Lattice.transfer r.card_le
-    (hi.trans (by gcongr ; omega)) rs_coeff
+    (hi.trans (by gcongr; omega)) rs_coeff
     (fun i x => ((T i).core_coeff x).mono (widths i).1) ht
     (show _ ≤ d by omega)
   let t := d + h + 2

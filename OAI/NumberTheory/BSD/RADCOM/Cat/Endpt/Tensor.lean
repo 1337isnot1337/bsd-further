@@ -34,18 +34,8 @@ theorem Under.of_over_hi [F.PP] [D.Length] [F.LengthPreserving]
     (q : ∀ᶠ i in (U : Filter ι), (s i).Over (t i) (s i).host.id (f i))
     (hi : Close U (fun i => (s i).hi) (fun i => (t i).hi))
     (a : l.Arr m f l.tgt.id) :
-    Under l s m t := by
-  have h : Compat l s :=
-    ⟨q.mono fun _ o => o.src, (a.host.and q).mono fun _ g => g.1.src.symm.trans g.2.obj.src⟩
-  have k : Compat m t :=
-    ⟨q.mono fun _ o => o.tgt, (a.host.and q).mono fun _ g => g.1.tgt.symm.trans g.2.obj.tgt⟩
-  refine .of_over h k ⟨h.valid, k.valid, q.mono (fun _ o => o.host_tgt), ?_, hi⟩ q a
-  have eq : l.tgt = m.tgt := a.tgt
-  have d := hi.symm.tendsto_sub_len.sub (k.rk.sub h.rk)
-  rw [eq, sub_self, sub_zero] at d
-  refine d.congr' ?_
-  filter_upwards [q] with i o
-  rw [o.src.rk_obj, o.tgt.rk_obj, sub_sub_sub_comm (len (t i).hi) (len (t i).lo), sub_sub_cancel, Cut.dist_eq, d1_of_le o.lo]
+    Under l s m t :=
+  .of_over_of_close q (.inr hi) a
 
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
 variable {X Y : ∀ i, (C i).Ob} {W : ∀ i, (C i).Cut}

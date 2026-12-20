@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Defs
 public import OAI.NumberTheory.HeckeWeil.AR.Rank
@@ -147,55 +148,20 @@ theorem isComplete {s : Set C.Cut} (hb : BddAbove s) (hc : IsClosed s) :
 theorem isComplete_Icc (U V : C.Cut) : IsComplete (Icc U V) :=
   isComplete bddAbove_Icc isClosed_Icc
 
-private theorem supConv {L : Type*} [Lattice L] [MetricSpace L] [SortMetric L]
-    (hc : ∀ a b : L, IsComplete (Icc a b)) : SupConvergenceClass L := by
-  constructor
-  intro a s h
-  rcases (atTop : Filter s).eq_or_neBot with hn | hn
-  · simp [hn]
-  have := SortMetric.closed (L := L)
-  obtain ⟨b⟩ := nonempty_of_neBot (atTop : Filter s)
-  have c : CauchySeq (Subtype.val : s → L) :=
-    SortMetric.cauchy (fun _ _ => id) (by simpa using h.bddAbove)
-  obtain ⟨x, -, hx⟩ := hc b a _ c (le_principal_iff.mpr (mem_map.mpr
-    (mem_of_superset (mem_atTop b) (fun y hy => ⟨hy, h.1 y.2⟩))))
-  change Tendsto _ _ _ at hx
-  have hx' : IsLUB s x := by
-    constructor
-    · exact fun y hy => ge_of_tendsto hx (eventually_ge_atTop (⟨y, hy⟩ : s))
-    · exact fun y hy => le_of_tendsto' hx fun i => hy i.2
-  rwa [h.unique hx']
+instance : SupConvergenceClass C.Cut := SortMetric.supConvergence_of_isComplete_Icc isComplete_Icc
 
-instance : SupConvergenceClass C.Cut := supConv isComplete_Icc
+instance : InfConvergenceClass C.Cut := SortMetric.infConvergence_of_isComplete_Icc isComplete_Icc
 
-instance : InfConvergenceClass C.Cut := by
-  have hc (a b : C.Cutᵒᵈ) : IsComplete (Icc a b) := by
-    have e : Icc a b = (Icc b.ofDual a.ofDual : Set C.Cut) :=
-      Set.ext (fun _ => and_comm)
-    rw [e]
-    exact isComplete_Icc b.ofDual a.ofDual
-  exact ⟨(supConv hc).tendsto_coe_atTop_isLUB⟩
-
-theorem isLUB_sSup_bdd {s : Set C.Cut} (h : BddAbove s) :
-    IsLUB s (sSup s) := by
+theorem isLUB_sSup_bdd {s : Set C.Cut} (h : BddAbove s) : IsLUB s (sSup s) := by
   apply Classical.epsilon_spec
-  obtain ⟨U, hU⟩ := h
-  let g (x : s) : Iic U := ⟨x.val, hU x.2⟩
-  refine ⟨(iSup g).val, ?_, ?_⟩
-  · exact fun x hx => le_iSup g ⟨x, hx⟩
-  · intro V hV
-    apply le_trans _ (inf_le_left (b := U))
-    change iSup g ≤ ⟨_, show V ⊓ U ≤ U from inf_le_right⟩
-    apply iSup_le
-    intro x
-    exact le_inf (hV x.2) (hU x.2)
+  rcases s.eq_empty_or_nonempty with rfl | hs
+  · exact ⟨⊥, isLUB_empty⟩
+  · exact SortMetric.exists_lub_of_isComplete_Icc isComplete_Icc s hs h
 
 instance : ConditionallyCompleteLattice C.Cut where
   isLUB_csSup _ _ := isLUB_sSup_bdd
-  isGLB_csInf s hs _ :=
-    Classical.epsilon_spec <| by
-      obtain ⟨x, hx⟩ := hs
-      exact ⟨_, isLUB_lowerBounds.mp (isLUB_sSup_bdd ⟨x, fun _ h => h hx⟩)⟩
+  isGLB_csInf s hs h :=
+    Classical.epsilon_spec (SortMetric.exists_glb_of_isComplete_Icc isComplete_Icc s hs h)
 
 omit [C.Complete] in
 lemma gap_Icc {U V : C.Cut} (x y : Icc U V) :
