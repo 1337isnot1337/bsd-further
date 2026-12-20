@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse).
 Ready.spectator restricted to Full for OAI.NumberTheory.EllipticRank. -/
 module
@@ -80,7 +81,7 @@ theorem cool_produced (x : Ready z X) {p : (wheel z).Pick}
     obtain ⟨F,f⟩ := d.forecast l
     refine ⟨F, { f with optimal := ?_ }⟩
     intro T t
-    trop -triggers only [outlook_round x.box (dial_box f.onDial) p,
+    trop -triggers only [outlook_round x.box f.box p,
       outlook_round x.box t p,f.optimal T t]
 
 theorem producer_of_sleet
