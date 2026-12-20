@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Topology.Algebra.Group.Order
 
 /-!
 # A secant argument for pointwise limits
@@ -44,15 +46,10 @@ lemma le (hf : Upper f t c) (hd : HasDerivAt f d t) : d ≤ c := by
 lemma slope (hf : Upper f t c) {b} (hb : c < b) :
     ∀ᶠ x in 𝓝[>] t, slope f t x < b := by
   obtain ⟨b', h', h'b⟩ := exists_between hb
-  have ht : Tendsto (fun x => x - t) (𝓝[>] t) (𝓝[>] 0) := by
-    apply tendsto_nhdsWithin_iff.mpr
-    have hm : (𝓝[>] t) ≤ 𝓝 t := nhdsWithin_le_nhds
-    exact ⟨by simpa using ((tendsto_id'.mpr hm).sub_const t),
-      (eventually_mem_nhdsWithin).mono fun x (h : t < x) => sub_pos.mpr h⟩
-  filter_upwards [ht.eventually (hf b' h'), self_mem_nhdsWithin] with x h hx
-  rw [add_sub_cancel] at h
-  rw [slope_def_field]
-  exact ((div_le_iff₀' (sub_pos.mpr hx)).mpr h).trans_lt h'b
+  rw [show 𝓝[>] t = map (t + ·) (𝓝[>] 0) by rw [map_add_left_nhdsGT, add_zero], eventually_map]
+  filter_upwards [hf b' h', self_mem_nhdsWithin] with h hle (hh : 0 < h)
+  rw [slope_def_field, add_sub_cancel_left]
+  exact ((div_le_iff₀' hh).mpr hle).trans_lt h'b
 
 lemma segment (ht : 0 ≤ t) (hf : ContinuousOn f (Icc 0 t))
     (h : ∀ x ∈ Icc 0 t, Upper f x c) :
