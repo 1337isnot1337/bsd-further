@@ -44,6 +44,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Direct submodularity, 5ca675c0 | 14,094 | 1,941,163 | 74,285,645 | 147,805 (7.08%) |
 | Finite height inequality, f7892cbf | 14,082 | 1,939,110 | 74,201,713 | 149,858 (7.17%) |
 | Fixed coordinates, 99a584db | 14,071 | 1,934,204 | 74,013,868 | 154,764 (7.41%) |
+| Analytic limits, 1c530da1 | 14,071 | 1,934,049 | 74,006,336 | 154,919 (7.42%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -106,6 +107,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The new proof uses a mask on shared labels. Lean checked the submodularity proof in isolation and compiled the label price conversion and both checks in checks/Rates.lean. The full flat law and its callers still need a replay.
 * Both pricing arguments now use a finite height inequality directly. A combined Lean test checked Anchor.balance, Barrier.obstruction and Seed.done with the existing width bounds supplied as hypotheses. All three used only the permitted axioms. The production imports and remaining consumers still need verification.
 * A dual basis replaces the general construction of frames on covers. The contributor compiled the new theorem and its full caller MCurveGalois with cached dependencies. The theorem uses only the three permitted axioms.
+* Only the weighted prime estimate and the locally uniform limit are needed. The contributor compiled both edited modules and their two direct callers against cached dependencies.
 
 ## Reproduction
 
