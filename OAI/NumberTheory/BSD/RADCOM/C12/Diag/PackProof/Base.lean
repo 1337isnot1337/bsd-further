@@ -126,7 +126,7 @@ private theorem ae_of_fit {n b} (h : Fit F U n b) :
   | line v t =>
     exact Eventually.of_forall fun _ => ⟨W.neutral_one, by simp [(v.isLine t).eta, Map.ob_one]⟩
 
-private theorem quote_bot (P : Pack F L) : P.Quote (fun _ => ⊥) ⊥ 0 where
+public theorem quote_bot (P : Pack F L) : P.Quote (fun _ => ⊥) ⊥ 0 where
   clear := (ae_of_fit P.fit).mono fun _ h => h.1.clear_bot
   reg := P.b.bundle_src.mono fun _ h => F.g.cut_bot.symm ▸ h.reg_bot
   cut := by
@@ -137,7 +137,7 @@ private theorem quote_bot (P : Pack F L) : P.Quote (fun _ => ⊥) ⊥ 0 where
     rw [F.g.cut_bot]
     exact h.deg_bot.symm)
 
-private theorem quote_full (P : Pack F L) :
+public theorem quote_full (P : Pack F L) :
     P.Quote (fun i => (W.η.ob (P.n i)).full) P.base.full (D.d P.tgt) where
   clear := (ae_of_fit P.fit).mono fun _ h => h.1.clear_full
   reg := by
@@ -163,28 +163,31 @@ private theorem line_zero_pf : line F L 0 = 1 := by
   · exact funext fun _ => (V.place none).zero
   · exact (D.place none).zero
 
-private theorem line_add_pf (s t) : line F L (s+t) = line F L s * line F L t := by
+public theorem line_add_pf (s t) : line F L (s+t) = line F L s * line F L t := by
   refine ext (Ultra.BLink.ext ?_ ?_ (one_mul _).symm) (one_mul _).symm
   · exact funext fun _ => (V.place none).add _ _
   · exact (D.place none).add _ _
 end
 
+public theorem base_line_pf [Shifted L] (t) : (line F L t).base = 1 :=
+  ((D.place none).isLine t).eta
+
+omit [D.Here] in
+public theorem price_bot_pf (P : Pack F L) : P.Price ⊥ 0 := (quote_bot P).price
+omit [D.Here] in
+public theorem price_full_pf (P : Pack F L) : P.Price P.base.full (D.d P.tgt) :=
+  (quote_full P).price
+
 public theorem laws [FreeUl U] : Laws F L where
   ae P := ae_of_fit P.fit
-  base_zero := D.η.ob_zero
   base_one := D.η.ob_one
   base_plus P Q := D.η.ob_plusT _ _
   base_mul P Q := D.η.ob_mul (D.η.dom_all _) (D.η.dom_all _)
-  base_line t := ((D.place none).isLine t).eta
   base_shift P t := by
     change D.η.ob ((D.place none).line t * P.tgt) = _
     rw [D.η.ob_mul (D.η.dom_all _) (D.η.dom_all _), ((D.place none).isLine t).eta, one_mul]
-  line_zero := line_zero_pf
-  line_add := line_add_pf
   shift_zero P := by simp only [shift, line_zero_pf, one_mul]
   shift_add P s t := by simp only [shift, line_add_pf, mul_assoc]
-  price_bot P := (quote_bot P).price
-  price_full P := (quote_full P).price
   wit_bot P := (quote_bot P).price.wit P.bundle.deg_bot.le
   wit_full P := (quote_full P).price.wit (D.deg_full _).le
   closed_price := closed_price_pf

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Perm
@@ -178,22 +179,6 @@ lemma Isom.ten (h : ∀ i ∈ s, (P i).Isom (Q i) (f i)) :
 lemma Isom.ten_univ [Fintype I] (h : ∀ i, (P i).Isom (Q i) (f i)) :
     (univ.ten P).Isom (univ.ten Q) (univ.ten f) :=
   Isom.ten fun i _ => h i
-
-lemma Arr.list_ten (h : ∀ i ∈ l, (P i).Arr (Q i) (a i)) :
-    (l.ten P).Arr (l.ten Q) (l.ten a) := by
-  induction l with
-  | nil => simp only [List.ten_nil]; exact .one
-  | cons i l ih =>
-    simp only [List.ten_cons]
-    exact (h i (.head _)).mul (ih fun j hj => h j (.tail _ hj))
-
-lemma Arr.ten (h : ∀ i ∈ s, (P i).Arr (Q i) (a i)) :
-    (s.ten P).Arr (s.ten Q) (s.ten a) :=
-  Arr.list_ten (l := s.toList) fun i hi => h i (mem_toList.mp hi)
-
-lemma Arr.ten_univ [Fintype I] (h : ∀ i, (P i).Arr (Q i) (a i)) :
-    (univ.ten P).Arr (univ.ten Q) (univ.ten a) :=
-  Arr.ten fun i _ => h i
 
 lemma Sliced.list_ten (h : ∀ i ∈ l, (P i).Sliced (c i) (Q i)) :
     (l.ten P).Sliced (l.ten c) (l.ten Q) := by

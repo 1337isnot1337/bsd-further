@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Base
@@ -15,7 +16,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 public theorem theory [Coh.ChartTheory] : Theory where
   family F L := by
     have : Laws F L := laws
-    have : Price.Laws F L := lawsPrice
     have : Graph.Laws F L := lawsGraph
     have : Tight.Laws F L := lawsTight
     have : Isom.Laws F L := lawsIsom
@@ -23,7 +23,7 @@ public theorem theory [Coh.ChartTheory] : Theory where
     have : NL.Laws F L := lawsNL
     have : Sat.Laws F L := lawsSat
     have : Sliced.Laws F L := lawsSliced
-    exact ⟨‹_›, ‹_›, lawsWit, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›,
-      lawsSliceOK, lawsStable, lawsTotal, lawsArr⟩
+    exact ⟨‹_›, lawsWit, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›,
+      lawsSliceOK, lawsStable, lawsTotal⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack
