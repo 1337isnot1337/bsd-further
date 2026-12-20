@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Complex.Circle
@@ -26,10 +27,7 @@ lemma glow_injective : Function.Injective glow := fun _ _ h ↦ Subtype.ext h
 @[simp] lemma glow_zero : glow 0 = 1 := rfl
 lemma glow_add (x y : Phase) : glow (x+y) = glow x * glow y := rfl
 lemma glow_neg (x : Phase) : glow (-x) = conj (glow x) := Circle.coe_inv_eq_conj _
-lemma glow_sub (x y : Phase) : glow (x-y) = glow x / glow y := by simp [glow]
 lemma glow_nsmul (n : ℕ) (x : Phase) : glow (n • x) = glow x ^ n := by simp [glow]
-lemma glow_zsmul (n : ℤ) (x : Phase) : glow (n • x) = glow x ^ n := by simp [glow]
-
 @[simp] lemma norm_glow (x : Phase) : ‖glow x‖ = 1 := by simp [glow]
 lemma glow_ne (x : Phase) : glow x ≠ 0 := by simp [glow]
 @[simp] lemma glow_eq_one {x : Phase} : glow x = 1 ↔ x = 0 := by
@@ -48,9 +46,6 @@ def val (J : D K) := if Away t J then glow (χ J) else 0
 lemma norm_val_le (J : D K) : ‖val t χ J‖ ≤ 1 := by unfold val; split <;> simp
 
 @[simp] lemma val_zero : val t χ 0 = 1 := by simp [val,Away.zero]
-
-lemma val_conj (J : D K) : val t (-χ) J = conj (val t χ J) := by
-  unfold val; split <;> simp [glow_neg]
 
 lemma away_add {I J : D K} (hi : 0 ≤ I) (hj : 0 ≤ J) :
     Away t (I+J) ↔ Away t I ∧ Away t J := by
@@ -105,13 +100,6 @@ lemma echo_part (p : Nat.Primes) :
   · subst p; rfl
   · exact (Finset.sum_eq_zero (fun v hv ↦ by
       rw [leaf_apply,ite_eq_right]; rw [mem_above.mp hv]; exact fun h ↦ ‹q.p ≠ p› h.1)).symm
-
-lemma echo_bar : echo t (-χ) = (echo t χ).bar := by
-  ext q
-  rw [echo_apply,Echo.bar_apply,echo_apply,map_sum]
-  refine Finset.sum_congr rfl (fun v hv ↦ ?_)
-  rw [leaf_apply,leaf_apply,val_conj]
-  split <;> simp
 
 lemma echo_congr (η : Tint K) (h : ∀ v ∉ t, χ v.atom = η v.atom) :
     echo t χ = echo t η := by

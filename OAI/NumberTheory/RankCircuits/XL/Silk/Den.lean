@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Basic
 
@@ -115,8 +116,6 @@ end Denom
 /-- The multiplicative set for localization. -/
 def surround (R P : Span F) : Set F := {x | x ∈ R ∧ x ∉ P}
 
-lemma loc_eq_den (R P : Span F) : loc R P = den R (surround R P) := rfl
-
 lemma PrimeAt.surround (p : PrimeAt R P) : Denom R (surround R P) :=
   ⟨p.box, fun _ h => h.1, ⟨p.box.one_mem, by silk⟩,
     fun _ _ ⟨_,_⟩ ⟨_,_⟩ => ⟨by silk, by silk⟩, fun _ ⟨_,_⟩ => by silk⟩
@@ -169,17 +168,6 @@ lemma loc_le_local (l : Local S m) : loc R P ≤ S ↔ R ≤ S ∧ R ⊓ m ≤ P
 
 end PrimeAt
 
-lemma Local.loc_eq (l : Local R m) : loc R m = R :=
-  ((l.prime.loc_le_local l).mpr ⟨le_rfl, inf_le_right⟩).antisymm l.prime.le_loc
-
-lemma MaxAt.loc_lift (h : MaxAt R m) (hx : x ∈ loc R m) :
-    ∃ y ∈ R, x-y ∈ loc R m * m := by
-  obtain ⟨a,ha,ga,w⟩ := h.prime.mem_loc.mp hx
-  obtain ⟨b,hb,e⟩ := h.field ha ga
-  refine ⟨x*(a*b), by silk, ?_⟩
-  rw [← mul_one_sub]
-  silk
-
 lemma Box.mem_of_local (r : Box R) (m : Over R M)
     (h : ∀ Q, MaxAt R Q → x ∈ loc R Q * M) : x ∈ M := by
   by_contra g
@@ -215,8 +203,5 @@ lemma Box.frac_eq (r : Box R) (b : Box S) (h : R ≤ S) (g : S ≤ frac R) : fra
 
 lemma Denom.frac_den (d : Denom R s) : frac (den R s) = frac R :=
   d.box.frac_eq d.box_den d.le_den (d.den_le_safe d.box.safe_frac d.box.le_frac)
-
-lemma PrimeAt.frac_loc (p : PrimeAt R P) : frac (loc R P) = frac R :=
-  p.surround.frac_den
 
 end OAI.NumberTheory.RankCircuits.XL.Silk

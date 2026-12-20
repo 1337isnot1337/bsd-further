@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.RankCircuits.EC.Hasse
 import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
@@ -46,8 +47,6 @@ variable {D K}
 lemma x_fr (P : Pt (island D K)) : (fr D K P).x = P.x ^ q.val := Pt.x_map ..
 lemma y_fr (P : Pt (island D K)) : (fr D K P).y = P.y ^ q.val := Pt.y_map ..
 @[simp] lemma fr_eq_zero (P : Pt (island D K)) : fr D K P = 0 ↔ P = 0 := Pt.map_eq_zero ..
-
-lemma fr_injective : Function.Injective (fr D K) := Pt.map_injective ..
 
 variable (D K)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Sight
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Bands
@@ -65,8 +66,6 @@ def rev {M : Type} [CommMonoid M] (r : G p →* M) : G p →* M where
   toFun g := r g⁻¹
   map_one' := by rw [inv_one,map_one]
   map_mul' _ _ := by rw [mul_inv_rev,map_mul,mul_comm]
-
-lemma rev_val {M : Type} [CommMonoid M] (r : G p →* M) (g) : rev r g = r g⁻¹ := rfl
 
 lemma char_cancel {M : Type} [CommMonoid M] (r : G p →* M) (g) : r g * r g⁻¹ = 1 := by
   rw [← map_mul,mul_inv_cancel,map_one]

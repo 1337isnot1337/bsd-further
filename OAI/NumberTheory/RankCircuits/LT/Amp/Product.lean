@@ -162,10 +162,6 @@ lemma prod_smul (c : ℂ) (A : Amp X) (B : Amp Y) :
     A.prod (c • B) = c • A.prod B :=
   map_smul (prodBilin A) c B
 
-lemma prod_sub (A : Amp X) (B B' : Amp Y) :
-    A.prod (B - B') = A.prod B - A.prod B' :=
-  map_sub (prodBilin A) B B'
-
 lemma prod_point (A : Amp X) (y : Y) :
     A.prod (point y) = A.push (fun x => (x,y)) := by
   ext f hf

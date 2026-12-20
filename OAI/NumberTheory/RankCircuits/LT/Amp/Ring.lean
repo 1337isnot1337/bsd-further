@@ -228,7 +228,6 @@ lemma eval_const (A : Amp X) (c : ℂ) : A (fun _ => c) = A.mass * c := by
 
 
 @[simp] lemma mass_zero : (0 : Amp X).mass = 0 := rfl
-lemma mass_add (A B : Amp X) : (A+B).mass = A.mass + B.mass := rfl
 lemma mass_smul (c : ℂ) (A : Amp X) : (c • A).mass = c*A.mass := rfl
 
 lemma mass_push (A : Amp X) {p : X → Y} (hp : Continuous p) :

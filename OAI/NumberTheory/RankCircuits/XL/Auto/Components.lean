@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Strong
@@ -110,8 +111,6 @@ def compRep (u : (ZMod N)ˣ) : KA := KA.diagA (UnitHat.lift N u)
 
 /-- Component number at principal N. -/
 def compNo : GA →* (ZMod N)ˣ := (UnitHat.res N).comp dpos
-
-lemma continuous_compNo : Continuous (compNo N) := (UnitHat.continuous_res N).comp continuous_dpos
 
 @[simp] lemma compNo_irat (x : QG) : compNo N (irat x) = 1 := by simp [compNo]
 

@@ -14,14 +14,6 @@ variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : R
 variable {p : Nat.Primes}
 
 
-private lemma frob_close {x : QL p} (hx : ‖x‖ ≤ 1) (n : ℕ) :
-    ‖(frob p ^ n) x - x ^ p.val ^ n‖ < 1 := by
-  rw [← small_eq_iff p (by rw [norm_gloc]; exact hx)
-    (by rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) hx), small_pow]
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ', AlgEquiv.mul_apply, small_frob, ih, pow_succ, pow_mul]
-
 namespace Good
 variable (h : Good K p)
 include h
@@ -98,23 +90,3 @@ lemma split_iff_fix (b : Emb L) (h : Spot.of (some p) (b.comp t.i) = v) :
   · rename_i hs
     simp only [hs, false_iff]
     exact Nat.not_dvd_of_pos_of_lt v.deg_pos (lt_mul_of_one_lt_right v.deg_pos t.prime.one_lt)
-
-lemma fix_comp (b : Emb L) (h : Spot.of (some p) (b.comp t.i) = v) :
-    ∃ j < t.d, b.comp (t.deck j) = loc p (frob p) ^ v.deg • b := by
-  apply t.comp_trans
-  rw [Emb.smul_comp, ← h]
-  exact ((good.under t.i).fix_deg _).symm
-
-lemma nonsplit_frob (h : w.under t.i = v) (hs : ¬ t.Split v) :
-    ∃ j < t.d, 0 < j ∧ ∀ x : w.F, ‖x‖ ≤ 1 →
-      ‖(t.localJob h hs)^[j] x - x ^ v.size‖ < 1 := by
-  have hh : Spot.of (some p) (w.rep.comp t.i) = v := by rw [← Spot.under_of, Spot.of_rep, h]
-  obtain ⟨j,hj,e⟩ := t.fix_comp good w.rep hh
-  refine ⟨j,hj,Nat.pos_of_ne_zero ?_,fun x hx => ?_⟩
-  · rintro rfl
-    rw [deck_zero] at e
-    exact hs ((t.split_iff_fix good _ hh).mpr e.symm)
-  · obtain ⟨x,rfl⟩ := w.read_surjective x
-    rw [localJob_iterate_read, ← deckB, ← w.norm_embed, map_sub, map_pow, w.embed_read,
-      w.embed_read, B.map_apply, e, ← map_pow, ← airLoc_some, x.equiv]
-    exact frob_close (by rwa [← w.embed_read, w.norm_embed]) _

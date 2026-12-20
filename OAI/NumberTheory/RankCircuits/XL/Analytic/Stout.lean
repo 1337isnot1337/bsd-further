@@ -44,10 +44,6 @@ lemma ne (h : Stout q P) : P ≠ 0 := by
 lemma tame (hq : ¬ q.val ∣ N) (h : P ≠ 0) : Stout q P :=
   ⟨N,1,hq,col_kill _,by simpa⟩
 
-lemma from_mul {b : ℕ} (hq : ¬ q.val ∣ b) (h : b • P = 0) (hn : P ≠ 0) :
-    Stout q P :=
-  ⟨b,1,hq,by rw [one_smul, h],by simpa⟩
-
 lemma neg (h : Stout q P) : Stout q (-P) := by
   simpa only [Stout, smul_neg, Ne, neg_eq_zero] using h
 

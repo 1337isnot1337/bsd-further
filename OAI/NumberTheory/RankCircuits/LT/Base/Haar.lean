@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Product
 import OAI.Algebra.Order.MultiplicationBounds
@@ -151,10 +152,3 @@ lemma measure_smul (x : (Ade K)ˣ) (s : Set (Ade K)) :
 lemma measure_mul (x : (Ade K)ˣ) (s : Set (Ade K)) :
     μ ((x.val * ·) '' s) = ENNReal.ofReal (mass x) * μ s :=
   measure_smul μ x s
-
-lemma map_mul_measure (x : (Ade K)ˣ) :
-    μ.map (x.val * ·) = ENNReal.ofReal ((mass x)⁻¹) • μ := by
-  ext s hs
-  rw [Measure.map_apply (by fun_prop) hs, Measure.smul_apply, smul_eq_mul, ← mass_inv,
-    ← measure_smul]
-  exact congrArg μ (Set.preimage_smul x s)

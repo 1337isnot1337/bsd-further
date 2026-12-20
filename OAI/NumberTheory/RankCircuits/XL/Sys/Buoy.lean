@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sea
@@ -82,10 +83,6 @@ structure Post (S : Submodule ℤ_[p] b.H) : Prop where
 
 lemma post_pier {L : Level} (g : L.Good) : b.Post (b.pier L) :=
   ⟨⟨_,g,le_rfl⟩, fun k _ h => Fixed.map h _ (b.tr_ga k)⟩
-
-lemma post_of_gq {S : Submodule ℤ_[p] b.H} {L : Level} (g : L.Good) (l : S ≤ b.pier L)
-    (m : ∀ u : GQ, ∀ x ∈ S, u • x ∈ S) : b.Post S :=
-  ⟨⟨_,g,l⟩, fun _ _ h => S.add_mem (m _ _ h) (S.smul_mem _ (m _ _ h))⟩
 
 variable {b} {V : b.packets} {S S' : Submodule ℤ_[p] b.H} {L : Level} {x y : b.sea}
 

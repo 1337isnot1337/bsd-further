@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Grid
@@ -29,17 +30,6 @@ abbrev spins := gust (reel p H) (facet p H Q)
 variable {H}
 
 lemma roll_smul (g : GA) (x : H) : roll p H g x = g • x := rfl
-lemma reel_smul (k : Kq p) (x : H) : reel p H k x = hereK p k • x := rfl
-lemma facet_smul (q : Q) (x : H) : facet p H Q q x = jewel q • x := rfl
-
-lemma spins_inl (i : Fin 3) (x : H) :
-    spins p H Q (.inl i) x = hereK p (gen p i) • x - x := rfl
-
-lemma spins_inr (q : Q) (x : H) :
-    spins p H Q (.inr q) x = jewel q • x - x := rfl
-
-lemma ball_iff (n) (x : H) : FixedBall (reel p H) n x ↔ Stable p (ball p n) x := Iff.rfl
-
 variable {p Q}
 
 lemma reel_spin [AdSmooth H] (ct : ∀ x : H, Centered x)
@@ -93,19 +83,6 @@ lemma cool_shift {q : Primes} (qp : q ≠ p) (nq : q ∉ Q)
   refine hx.map (commute_spins fun l hl k => ?_)
   have ne : q ≠ l := by rintro rfl; exact hl.elim qp nq
   exact (commute_hereG_ne ne g (kin l k)).map (roll p H)
-
-lemma map_reel {Y : Type} [AddCommGroup Y] [Module ℤ_[p] Y]
-    [DistribMulAction GA Y] [SMulCommClass GA ℤ_[p] Y]
-    (f : H →+ Y) (hf : ∀ (g : GA) x, f (g • x) = g • f x)
-    {d : ℕ} {x : H} (hx : Cool (kPieces (reel p H)) d x) :
-    Cool (kPieces (reel p Y)) d (f x) := by
-  refine hx.transfer (fun x y => f x = y) rfl ?_ ?_ ?_
-  · rintro _ rfl; exact map_zero _
-  · rintro _ _ rfl; exact map_nsmul ..
-  rintro x _ rfl i
-  refine .inr ⟨i, ?_⟩
-  change f (hereK p _ • x - x) = hereK p _ • f x - f x
-  rw [map_sub, hf]
 
 variable (p Q)
 

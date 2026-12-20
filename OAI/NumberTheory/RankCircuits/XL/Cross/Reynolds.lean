@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Cross.Columns
@@ -46,10 +47,6 @@ theorem inverse_reps (r : Reps U V g) (norm : U ≤ Subgroup.normalizer (V : Set
   unique i j e := by
     rw [inv_inv, Subgroup.mem_normalizer_iff'.mp (norm (U.inv_mem (r.mem j)))] at e
     exact (r.unique j i e).symm
-
-theorem right_reps (r : Reps U V g) (norm : U ≤ Subgroup.normalizer (V : Set G))
-    {a : G} (ha : a ∈ U) : Reps U V (fun i => g i * a) := by
-  simpa using inverse_reps ((inverse_reps r norm).left (U.inv_mem ha)) norm
 
 end
 

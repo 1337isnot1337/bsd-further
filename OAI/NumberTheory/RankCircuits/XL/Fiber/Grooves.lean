@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Cross
 
@@ -108,10 +109,5 @@ lemma smooth : A.fabric.Smooth := by
   exact (Point.trim k).slit h
 
 end Page
-
-lemma knot_seat [FiberAPI] (q : Primes) :
-    ∃ r : Seat q, r.OverKnot :=
-  let ⟨x,k⟩ := (Page.first q 1).knot_exists one_ne_zero
-  ⟨x.seat,_, x.lands.symm ▸ k⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Fiber

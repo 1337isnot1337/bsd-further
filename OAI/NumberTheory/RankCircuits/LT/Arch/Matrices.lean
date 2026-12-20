@@ -287,11 +287,6 @@ lemma depth_snap (g : GL2 𝕜) : depth (snap g) = depth g := by simp [depth, de
 lemma snap_pos {g : GL2 𝕜} (hg : g ∈ pos 𝕜) : snap g ∈ pos 𝕜 := by
   simpa only [pos_iff, det_snap] using hg
 
-lemma snap_rots {g : GL2 𝕜} (hg : g ∈ rots 𝕜) : snap g ∈ rots 𝕜 := by
-  obtain ⟨k,hk,l,hl,e⟩ := kak hg.2 (snap_pos hg.2) (radial_snap g).symm (depth_snap g).symm
-  rw [e]
-  exact mul_mem (mul_mem hk hg) hl
-
 lemma snap_mul (g h : GL2 𝕜) : snap (g*h) = snap h * snap g := by
   ext <;> simp [snap] <;> ring
 

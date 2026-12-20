@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Normed.Ring.Ultra
@@ -34,10 +35,6 @@ lemma restrict {T} (h : Soft S r x) (sub : T ⊆ S) : Soft T r x :=
 
 lemma map (h : Soft S r x) (f : K →+* L) : Soft S r (f x) :=
   fun _ p a ↦ h p (a.comp f)
-
-lemma map_iff [NumberField K] [NumberField L] (f : K →+* L) :
-    Soft S r (f x) ↔ Soft S r x :=
-  ⟨fun h _ p a ↦ by obtain ⟨b,rfl⟩ := a.extend f; exact h p b, (·.map f)⟩
 
 lemma zero (hr : 0 ≤ r) : Soft S r (0 : K) := fun _ _ _ ↦ by simp [hr]
 

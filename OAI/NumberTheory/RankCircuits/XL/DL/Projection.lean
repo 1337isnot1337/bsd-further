@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.DL.Echo
 public import Mathlib.Algebra.Module.Injective
@@ -98,10 +99,6 @@ structure Slot (U : Subgroup J) (T : Representation R J V) (q : Primes) where
 
 namespace Slot
 variable (S : Slot U T q) {L : G q → R}
-
-theorem ker_comm (g) {j} (hj : S.π j = 1) :
-    Commute (S.r g) (T j) := by
-  rw [S.factor,hj,map_one,mul_one]; exact (S.commute ..).symm
 
 def chord (L : G q → R) : V →ₗ[R] (J → V) :=
   LinearMap.pi (fun j => L (S.π j) • S.rest j)

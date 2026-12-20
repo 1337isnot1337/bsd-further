@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Shelf
 /- Following Taylor–Wiles et al. -/
@@ -42,9 +43,6 @@ end
 lemma mem_invisible :
     w ∈ invisible q R ↔ ∀ k (e : k.det = 1), tab q k e • w ∈ R := Iff.rfl
 
-lemma mem_ice :
-    w ∈ ice q R C ↔ w ∈ C ∧ w ∈ invisible q R := Iff.rfl
-
 namespace Anchored
 
 variable (a : Anchored q J)
@@ -54,8 +52,6 @@ lemma plain (hw : w ∈ J) {g : Link} (e : g.base = 1) : g • w ∈ J :=
   a g ⟨1, by simp [e]⟩ w hw
 
 lemma slot_mem (hw : w ∈ J) (x hx) : slot q x hx • w ∈ J := a.plain hw rfl
-
-lemma tab_mem (hw : w ∈ J) (k hk) : tab q k hk • w ∈ J := a.plain hw rfl
 
 lemma bow_mem (hw : w ∈ J) (t ht) : bow q t ht • w ∈ J :=
   a _ ⟨t, rfl⟩ w hw

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Batch
@@ -73,10 +74,6 @@ variable (q : Primes)
 
 @[simp] lemma HecN_prime (x : X) : HecN q.val x = Hec q x := by rw [HecN_eq,Euler.term_prime]; rfl
 
-lemma HecN_mul {m n : ℕ} (c : m.Coprime n) (x : X) :
-    HecN (m*n) x = HecN m (HecN n x) := by
-  rw [HecN_eq,HecN_eq,HecN_eq,Euler.term_mul _ _ c]; rfl
-
 lemma HecN_comm (m n : ℕ) (x : X) :
     HecN m (HecN n x) = HecN n (HecN m x) := by
   simp_rw [HecN_eq]
@@ -107,10 +104,6 @@ variable (n : ℕ)
 
 @[simp] lemma HecN_neg (x : X) : HecN n (-x) = - HecN n x :=
   map_neg (op X n) x
-
-lemma HecN_sum {ι : Type*} (s : Finset ι) (f : ι → X) :
-    HecN n (∑ i ∈ s, f i) = ∑ i ∈ s, HecN n (f i) :=
-  map_sum (op X n) f s
 
 lemma Hec_HecN (q : Primes) (x : X) :
     Hec q (HecN n x) = HecN n (Hec q x) := by

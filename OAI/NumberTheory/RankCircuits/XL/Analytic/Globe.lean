@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Actions
@@ -107,10 +108,6 @@ lemma Horiz.unraise {L : Subfield X} {m : ℕ}
 section
 variable [ReturnLaw]
 
-lemma descent_prime (p : Primes) (hN : 3 ≤ N)
-    (hz : Horiz (full N) p.val (z ^ p.val)) : z ∈ full N :=
-  ReturnLaw.descent p (k := 1) hN (by rw [pow_one]; exact hz)
-
 lemma At.rep (h : At N w) (hN : 3 ≤ N) (hk : (p.val ^ k : ℕ) • w = 0) :
     ∃ x, Rep (p.val ^ k) w x ∧ Horiz (full N) (p.val ^ k) x := by
   obtain ⟨m,z,hz,hz'⟩ := h
@@ -178,29 +175,6 @@ lemma shine_diag (σ) (x) : shine (diagAct σ x) = σ (shine x) := by
       rw [← diagAct_coeff]
       exact coeff_order_eq_zero.not.mpr ((map_ne_zero _).mpr hx')
   rw [shine_apply, shine_apply, leadingCoeff_eq, leadingCoeff_eq, o, diagAct_coeff]
-
-lemma root_based (hn : n ≠ 0) (hx : x ^ n ∈ based K) (h : shine x ∈ K) :
-    x ∈ based K := by
-  by_cases he : x = 0
-  · simp [he]
-  exact based_of_fixed fun σ hσ => shine_ext he hn (by
-    rw [← map_pow, diagAct_fixed hx hσ]) (by rw [shine_diag, hσ _ h])
-
-lemma fiber_power_const (hn : n ≠ 0) (hx : x ∈ based K)
-    (r : ∃ y ∈ full N, y ^ n = x) :
-    ∃ c ∈ K, ∃ z ∈ fiber N K, constX c * z ^ n = x := by
-  obtain ⟨y,hy,rfl⟩ := r
-  by_cases e : y = 0
-  · subst y; exact ⟨1,one_mem _,0,zero_mem _,by rw [map_one, one_mul]⟩
-  have hy' := (map_ne_zero shine).mpr e
-  have hc := shine_mem hx
-  rw [map_pow] at hc
-  refine ⟨_,hc,y / constX (shine y), ⟨(full N).div_mem hy (constX_mem_full ..), root_based hn ?_ ?_⟩, ?_⟩
-  · rw [div_pow, ← map_pow]
-    exact div_mem hx (constX_mem_based.mpr hc)
-  · rw [map_div₀, shine_const, div_self hy']
-    exact one_mem _
-  · rw [map_pow, div_pow, mul_div_cancel₀ _ (pow_ne_zero _ ((map_ne_zero _).mpr hy'))]
 
 end
 

@@ -95,8 +95,6 @@ lemma clip_noncommProd (s : Finset ι) (g) :
 
 abbrev view (s : Set ι) : G →* (∀ i : s, X i) := b.read Subtype.val
 
-lemma view_apply (s : Set ι) (g i) : b.view s g i = b.get i g := rfl
-
 def zoneView (h : s.Finite) : b.zone s ≃ₜ* (∀ i : s, X i) :=
   letI : Finite s := h
   b.zoneBatch Subtype.val_injective Subtype.range_val

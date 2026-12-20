@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Basic
@@ -43,9 +44,6 @@ lemma Converges.unique [l.NeBot] (h : Converges l u A) (g : Converges l u B) : A
 lemma Converges.congr {v : α → Amp X} (h : Converges l u A) (e : u =ᶠ[l] v) :
     Converges l v A :=
   fun f hf => (h f hf).congr' (e.mono fun _ eq => by rw [eq])
-
-lemma converges_const (A : Amp X) : Converges l (fun _ => A) A :=
-  fun _ _ => tendsto_const_nhds
 
 lemma Converges.push {p : X → Y} (h : Converges l u A) (c : Continuous p) :
     Converges l (fun a => (u a).push p) (A.push p) := by

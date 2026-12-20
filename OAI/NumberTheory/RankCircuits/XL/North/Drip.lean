@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Rise
 public import OAI.NumberTheory.RankCircuits.XL.North.Current
@@ -48,11 +49,6 @@ lemma rem_close {z : QL p} (h : v p (x - pour p z) < 1) : rem p x = small p z :=
 lemma rem_pour (z : QL p) : rem p (pour p z) = small p z := rem_close p (by simp)
 
 lemma rem_arch (x : QB) : rem p (arch x) = small p (via p x) := by rw [← pour_via p, rem_pour]
-
-lemma rem_eq_of_close (h : v p (x - y) < 1) : rem p x = rem p y := by
-  obtain ⟨z,hz⟩ := approx p y one_pos
-  rw [rem_close p hz]
-  exact rem_close p ((v_triangle p _ y _).trans_lt (max_lt h hz))
 
 lemma rem_ne_zero : rem p x ≠ 0 ↔ v p x = 1 := by
   obtain ⟨z,hz⟩ := approx p x one_pos
@@ -173,10 +169,6 @@ lemma rem_rise (g : GLoc p) (x : ℂ) : rem p (rise p g x) = air p g (rem p x) :
 lemma rem_inertia {g : GLoc p} (hg : g ∈ inertia p) (x : ℂ) :
     rem p (rise p g x) = rem p x := by rw [rem_rise, (air_eq_one p).mpr hg]; rfl
 
-lemma rem_frob (x : ℂ) :
-    rem p (rise p (frob p) x) = rem p x ^ (p : ℕ) := by
-  rw [rem_rise, (air_eq_drift p).mpr (froben_frob p), drift_apply]
-
 lemma rem_ratio_congr {g : GLoc p} (hg : g ∈ inertia p) (h : v p x = v p y) :
     rem p (rise p g x / x) = rem p (rise p g y / y) := by
   obtain rfl | hy := eq_or_ne y 0
@@ -200,13 +192,6 @@ lemma rem_hue {g : GLoc p} (hg : g ∈ inertia p) {z : QL p} (hz : ‖z‖ = v p
     rem p (rise p g x / x) = hue p g z := by
   rw [rem_ratio_congr p hg ((v_pour p z).trans hz).symm, rise_pour, ← map_div₀, rem_pour]
   rfl
-
-lemma rem_tame {g : GLoc p} (hg : g ∈ inertia p)
-    {n : ℕ} (hn : ¬ (p : ℕ) ∣ n) {m : ℤ} (hx : v p x ^ n = v p (p : ℕ) ^ m) :
-    rem p (rise p g x / x) = (rem p (arch (zeta n)) ^ (tame p n g).val) ^ m := by
-  obtain ⟨z,hz⟩ := exists_v_local p x
-  rw [rem_hue p hg hz, rem_arch]
-  exact hue_formula hg hn (by rwa [hz, ← v_p_norm])
 
 lemma rem_tau {n : ℕ} (hn : ¬ (p : ℕ) ∣ n) {m : ℤ} (hx : v p x ^ n = v p (p : ℕ) ^ m) :
     rem p (rise p (tau p) x / x) = rem p (arch (zeta n)) ^ m := by

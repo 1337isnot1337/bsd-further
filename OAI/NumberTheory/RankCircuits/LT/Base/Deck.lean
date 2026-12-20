@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Transfer
 
@@ -112,11 +113,3 @@ lemma N_i (x : K) : t.N (t.i x) = x ^ t.d := by
   apply t.i.injective
   rw [i_N]
   simp_rw [← deck_iterate]; simp
-
-lemma N_job (x : L) : t.N (t.job x) = t.N x := by
-  apply t.i.injective
-  calc
-    _ = t.job (t.i (t.N x)) := by
-      rw [i_N, i_N, map_prod]
-      simp_rw [← Function.iterate_succ_apply, Function.iterate_succ_apply']
-    _ = _ := t.job_i _

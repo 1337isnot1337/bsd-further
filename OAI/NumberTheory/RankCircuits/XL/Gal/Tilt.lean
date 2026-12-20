@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Packet
@@ -138,9 +139,6 @@ end GRes
 /-- Reduction on bases. -/
 def baseRed (p : Nat.Primes) : (Mat ℤ_[p])ˣ →* (Mat (ZMod p))ˣ :=
   turnMap PadicInt.toZMod
-
-lemma baseRed_val (u : (Mat ℤ_[p])ˣ) :
-    (baseRed p u).val = PadicInt.toZMod.mapMatrix u.val := rfl
 
 lemma mat_unit (m : Mat ℤ_[p]) :
     IsUnit m ↔ IsUnit (PadicInt.toZMod.mapMatrix m) := by

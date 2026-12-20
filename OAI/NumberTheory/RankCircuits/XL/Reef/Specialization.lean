@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Transport
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Lagoon
@@ -207,8 +208,6 @@ def shore : AddSubgroup (Pt E) where
   zero_mem' := ⟨_,v.spec_zero⟩
   add_mem' := by rintro _ _ ⟨_,hp⟩ ⟨_,hq⟩; exact ⟨_,c.spec_add hp hq⟩
   neg_mem' := by rintro _ ⟨_,hp⟩; exact ⟨_,c.spec_neg hp⟩
-
-lemma mem_shore : P ∈ c.shore ↔ ∃ P' : Pt D, v.Spec P P' := Iff.rfl
 
 variable [D.IsElliptic]
 

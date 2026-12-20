@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Band
@@ -35,9 +36,6 @@ def tri : DirichletCharacter ℂ 3 where
     simp [this,three]
 
 @[simp] lemma tri_neg_one : tri (-1) = -1 := neg
-
-lemma tri_sq {x : ZMod 3} (hx : x ≠ 0) : tri x ^ 2 = 1 := by
-  rcases (signs x).resolve_left hx with rfl|rfl <;> simp
 
 open UpperHalfPlane CongruenceSubgroup
 open scoped ModularForm

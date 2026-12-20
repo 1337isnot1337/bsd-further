@@ -159,9 +159,6 @@ lemma nonsplit_read (x : B L r) :
   apply (Spot.map t.i h).injective
   rw [t.read_NB h hs, t.nonsplit_norm h hs]
 
-lemma nonsplit_norm_job (x : w.F) : t.NSpot h (t.localJob h hs x) = t.NSpot h x := by
-  obtain ⟨x,rfl⟩ := w.read_surjective x
-  rw [localJob_read, ← t.nonsplit_read h hs, ← t.nonsplit_read h hs, NB_job]
 end
 
 lemma NSpot_map (x : v.F) : t.NSpot h (Spot.map t.i h x) = x ^ t.stretch v := by

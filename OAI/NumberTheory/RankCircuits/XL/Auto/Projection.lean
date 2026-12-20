@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Discard
@@ -130,16 +131,6 @@ lemma proj_shift [AdSmooth X] (g : GA) (x : X) :
     proj p t (g • x) = g • proj p t x :=
   chooseLocal_eq t _ _ ((proj_local t x).shift g)
     (by rw [← smul_sub]; exact (proj_discard t x).shift g)
-
-lemma proj_mem {W : Submodule ℤ_[p] X}
-    (h : ∀ᶠ q in cofinite, ∀ x ∈ W, Hec q x ∈ W) {x : X} (m : x ∈ W) :
-    proj p t x ∈ W := by
-  obtain ⟨V,v,f,k⟩ := TailFinite.window (p := p) x
-  have e : ∀ᶠ q in cofinite, ∀ x ∈ V ⊓ W, Hec q x ∈ (V ⊓ W : Submodule ℤ_[p] X) :=
-    (k.and h).mono (fun _ r _ y => ⟨r.1 _ y.1,r.2 _ y.2⟩)
-  obtain ⟨y,my,l,d⟩ := exists_local_mem t (U := V ⊓ W) (f.subset (fun _ i => i.1)) e (show x ∈ _ from ⟨v,m⟩)
-  have : proj p t x = y := chooseLocal_eq t _ _ l d
-  exact this.symm ▸ my.2
 
 variable {t}
 

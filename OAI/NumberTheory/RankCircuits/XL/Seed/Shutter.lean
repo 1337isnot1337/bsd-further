@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Airy
@@ -95,10 +96,6 @@ lemma light_airy [Finite G] {Q : Subgroup G}
 def dusk (r : Dance G A) : AddSubgroup A := (r e.z + AddMonoidHom.id _).ker
 
 lemma dusk_mem (x : A) : x ∈ e.dusk r ↔ r e.z x = -x := eq_neg_iff_add_eq_zero.symm
-
-lemma dusk_map (u : r.Sync s i) {x : A} (h : x ∈ e.dusk r) :
-    i x ∈ e.dusk s := by
-  rw [dusk_mem,← u,(e.dusk_mem _).mp h,map_neg]
 
 lemma dusk_stable (r : Dance G A) : r.Stable (e.dusk r) :=
   fun g x hx ↦ (e.dusk_mem _).mpr (by

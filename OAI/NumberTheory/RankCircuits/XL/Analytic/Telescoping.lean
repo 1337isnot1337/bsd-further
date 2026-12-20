@@ -68,11 +68,6 @@ lemma hoist_lower (d : N ∣ M) (P) :
     hoist d (lower d P) = (M/N) • P := by
   ext <;> simp [hoist_fst, hoist_snd, lower_fst, lower_snd, shuttle_down, nsmul_eq_mul]
 
-lemma lower_hoist (d : N ∣ M) (P) :
-    lower d (hoist d P) = (M/N) • P := by
-  obtain ⟨P,rfl⟩ := lower_surj d P
-  rw [hoist_lower, map_nsmul]
-
 lemma col_kill (P : Col N) : N • P = 0 := by
   ext <;> simp [nsmul_eq_mul]
 
@@ -89,16 +84,6 @@ lemma down_trans {L : ℕ} (d : N ∣ M) (e : M ∣ L) (x) :
     down d (down e x) = down (d.trans e) x := by
   obtain ⟨x,rfl⟩ := ZMod.intCast_surjective x
   simp
-
-lemma lower_trans {L : ℕ} (d : N ∣ M) (e : M ∣ L) (P) :
-    lower d (lower e P) = lower (d.trans e) P :=
-  Prod.ext (down_trans d e _) (down_trans d e _)
-
-lemma hoist_trans {L : ℕ} (d : N ∣ M) (e : M ∣ L) (P) :
-    hoist e (hoist d P) = hoist (d.trans e) P := by
-  obtain ⟨P,rfl⟩ := lower_surj (d.trans e) P
-  rw [hoist_lower, ← lower_trans d e, hoist_lower, map_nsmul, hoist_lower,
-    ← mul_smul, mul_comm, ← Nat.mul_div_assoc _ d, Nat.div_mul_cancel e]
 
 lemma index_pos [NeZero M] (d : N ∣ M) : 0 < M/N :=
   Nat.pos_of_ne_zero fun e => NeZero.ne M (by
@@ -159,16 +144,6 @@ lemma char_shuttle (d : N ∣ M) (x) :
 lemma dewdrop_hoist (d : N ∣ M) (P) : dewdrop (hoist d P) = dewdrop P := by
   simp only [dewdrop, hoist_fst, hoist_snd, char_shuttle,
     (shuttle_inj d).eq_iff' (map_zero _)]
-
-lemma arg_hoist (d : N ∣ M) (P) :
-    arg (asRow (hoist d P)) = arg (asRow P) := by
-  funext τ
-  simp [arg, asRow, hoist_fst, hoist_snd, ← map_neg, val_shuttle,
-    mul_assoc, ← mul_add, divide_index d]
-
-lemma tx_hoist (d : N ∣ M) (P) : tx (hoist d P) = tx P := by
-  funext τ
-  rw [tx, tx, torsion, torsion, arg_hoist]
 
 end FieldChart
 end OAI.NumberTheory.RankCircuits.XL.Analytic

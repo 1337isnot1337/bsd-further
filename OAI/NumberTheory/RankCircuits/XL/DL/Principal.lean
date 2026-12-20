@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Stock
 public import OAI.NumberTheory.RankCircuits.XL.DL.Modulation
@@ -74,10 +75,6 @@ structure Principal (q : Primes) (M : Submodule R X) : Prop where
 namespace Principal
 
 variable {M : Submodule R X}
-
-theorem principal_pool (q : Primes) :
-    Principal q (stableSpace R X q (pool q 1)) :=
-  ⟨fun _ h => h,fun k _ h => pool_move h k⟩
 
 theorem quarter (h : L q = pool q 1) :
     Principal q (fixedSpace R X L) := by

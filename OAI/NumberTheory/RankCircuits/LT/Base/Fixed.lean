@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Deck
 
@@ -55,14 +56,6 @@ lemma NB_i (x : B K r) : t.NB r (B.map r t.i x) = x ^ t.d := by
   simp_rw [h]
   simp
 
-lemma NB_job (x : B L r) : t.NB r (B.map r t.job x) = t.NB r x := by
-  apply (B.map_isometry r t.i).injective
-  calc
-    _ = B.map r t.job (B.map r t.i (t.NB r x)) := by
-      rw [i_NB, i_NB, map_prod]
-      simp_rw [← Function.iterate_succ_apply, Function.iterate_succ_apply']
-    _ = _ := t.jobB_i _
-
 lemma trace_exists (x : B L r) :
     ∃ y, B.map r t.i y = ∑ j ∈ Finset.range t.d, (B.map r t.job)^[j] x := by
   apply (t.fixedB _).mp
@@ -100,14 +93,6 @@ lemma jobA_d (x : Ade L) : (Ade.map t.job)^[t.d] x = x :=
 lemma jobA_i (x : Ade K) : Ade.map t.job (Ade.map t.i x) = Ade.map t.i x :=
   Ade.ext fun _ => by rw [Ade.map_apply, Ade.map_apply, jobB_i]
 
-lemma fixedA (x : Ade L) :
-    Ade.map t.job x = x ↔ ∃ y, Ade.map t.i y = x := by
-  refine ⟨fun h => ?_, by rintro ⟨_,rfl⟩; exact jobA_i ..⟩
-  choose y hy using fun r => (t.fixedB (x r)).mp (by rw [← Ade.map_apply, h])
-  refine ⟨Ade.mk y (x.late.mono fun r hx => ?_), Ade.ext (fun r => by
-    rw [Ade.map_apply, Ade.mk_apply, hy])⟩
-  rwa [← B.map_int t.i, hy]
-
 lemma i_NA (x : Ade L) :
     Ade.map t.i (t.NA x) = ∏ j ∈ Finset.range t.d, (Ade.map t.job)^[j] x := by
   ext r : 1
@@ -118,8 +103,3 @@ lemma NA_i (x : Ade K) : t.NA (Ade.map t.i x) = x ^ t.d := by
   ext r : 1
   simp only [NA, Ade.normMap_apply, Ade.map_apply, Ade.pow_apply]
   exact t.NB_i _
-
-lemma NA_job (x : Ade L) : t.NA (Ade.map t.job x) = t.NA x := by
-  ext r : 1
-  simp only [NA, Ade.normMap_apply, Ade.map_apply]
-  exact t.NB_job _

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Motion
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Extend
@@ -203,26 +204,12 @@ lemma Thin.move {y : A.Point} (h : x.Thin)
   rw [← smul_inv_smul a f,← e,smul_add,smul_mul',smul_mul',za]
   silk [r b',r c']
 
-lemma thin_extend {E : Page q} (h : A ≤ E) (m : A.M = E.M)
-    {r} (t : (A.land r).Thin) : (E.land r).Thin := by
-  obtain ⟨u,f,k⟩ := t
-  refine ⟨_,mono_m h _ f,?_⟩
-  silk [extend_m h m r,Terrace.z_mono h.2,(E.land r).kit,mono_land h r]
-
 def Slit (x : A.Point) (i : A.Panel) :=
   Slender x.R x.m (x.R ⊓ (i.W * ⌜A.z⌝))
 
 lemma Thin.slit (h : x.Thin) {i : A.Panel} (inc : x.R ≤ i.W) : x.Slit i := by
   obtain ⟨u,f,k⟩ := h
   exact ⟨_,f,by silk [x.kit]⟩
-
-lemma slender_unique {I} (p : Pocket x.R I) (sl : Slender x.R x.m I)
-    {s u} (i : x.On s) (j : x.On u)
-    (v : ∀ f ∈ I, s.w f < 1) (w : ∀ f ∈ I, u.w f < 1) :
-    A.panel s = A.panel u :=
-  A.fabric.unique ((x.on_panel s).mp i) ((x.on_panel u).mp j) p sl
-    (fun _ h => (A.tick s).vanishes.mpr ⟨x.le (p.le h),v _ h⟩)
-    (fun _ h => (A.tick u).vanishes.mpr ⟨x.le (p.le h),w _ h⟩)
 
 lemma Thin.unique (h : x.Thin) {s u} (i : x.On s) (j : x.On u) :
     A.panel s = A.panel u :=

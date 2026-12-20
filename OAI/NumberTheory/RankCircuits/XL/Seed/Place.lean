@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.NumberField.Basic
@@ -44,12 +45,6 @@ def p : Nat.Primes :=
 
 lemma under_eq : v.asIdeal.under ℤ = Ideal.span {(v.p.val : ℤ)} :=
   (Int.ideal_span_absNorm_eq_self _).symm
-
-lemma p_eq_of_under_eq {p : Nat.Primes}
-    (h : v.asIdeal.under ℤ = Ideal.span {(p.val : ℤ)}) : v.p = p := by
-  apply Subtype.ext
-  unfold V.p
-  simp [h]
 
 lemma mem_asIdeal_natCast (n : ℕ) :
     (n : 𝓞 K) ∈ v.asIdeal ↔ v.p.val ∣ n := by

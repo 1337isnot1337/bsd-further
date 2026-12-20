@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Buoy
@@ -99,8 +100,3 @@ lemma Post.vanish (hp : b.Post S) (hs : Spills S)
     (hit : ∀ W, ¬ b.Occurs S W) {x} (hx : x ∈ S) : x = 0 :=
   hp.detect hs (· = 0) rfl (by rintro _ _ rfl rfl; exact add_zero _)
     (fun W y hy n e => (hit W ⟨y,hy,n,e⟩).elim) hx
-
-lemma Post.occurs (hp : b.Post S) (hs : Spills S) (n : S ≠ ⊥) :
-    ∃ W, b.Occurs S W := by
-  by_contra! h
-  exact n (eq_bot_iff.mpr fun _ hx => hp.vanish hs h hx)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Pt
 public import OAI.NumberTheory.RankCircuits.Analytic.HW.Variable
@@ -61,9 +62,6 @@ lemma exists_map {Q : Pt B} (hx : Q.x ∈ Set.range f) (hy : Q.y ∈ Set.range f
   refine ⟨ofNS hns, eq_of_xy (map_ne_zero _ _ (ofNS_ne hns)) hq ?_ ?_⟩
   · rw [x_map, x_ofNS, hu]
   · rw [y_map, y_ofNS, hv]
-
-lemma map_surjective (hf : Function.Surjective f) : Function.Surjective (map f h) :=
-  fun _ => exists_map f h (hf _) (hf _)
 
 lemma map_map (g : K →+* L) (hg : B.map g = D) (P : Pt E) :
     map g hg (map f h P) =
@@ -158,10 +156,6 @@ lemma act_injective : Function.Injective (act (A := A) f) :=
 
 @[simp] lemma act_inj {P Q : Pt (spread A F)} : act f P = act f Q ↔ P = Q :=
   (act_injective f).eq_iff
-
-lemma exists_act {Q : Pt (spread A K)} (hx : Q.x ∈ Set.range f) (hy : Q.y ∈ Set.range f) :
-    ∃ P : Pt (spread A F), act f P = Q :=
-  exists_map f _ hx hy
 
 section
 variable [A.IsElliptic] {A' : WeierstrassCurve ℚ}

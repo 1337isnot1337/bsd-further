@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Cover
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Rotor
@@ -120,8 +121,6 @@ lemma alpha_prim : IsPrimitiveRoot (alpha q) (q.val ^ 2 - 1) :=
   (amber_prim q).map_of_injective constX.injective
 
 lemma alpha_ne : alpha q ≠ 0 := (alpha_prim q).ne_zero (cool_full q).ne
-lemma beta_ne : beta q ≠ 0 := pow_ne_zero _ (alpha_ne q)
-
 lemma glimmer_mul : glimmer q * alpha q = beta q :=
   div_mul_cancel₀ _ (alpha_ne q)
 

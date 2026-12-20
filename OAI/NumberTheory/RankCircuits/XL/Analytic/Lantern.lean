@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
@@ -36,22 +37,6 @@ variable (N : ℕ) (r s : ZMod N) (i j n : ℕ)
 lemma coeff_torch :
     (torch N r s i j).coeff n = ∑ᶠ a, torchTerm N r s i j n a :=
   PowerSeries.coeff_mk _ _
-
-lemma coeff_zero_torch : (torch N r s i j).coeff 0 = 0 := by
-  simp [coeff_torch, torchTerm]
-
-lemma finite_support_torchTerm : (Function.support (torchTerm N r s i j n)).Finite := by
-  have he := Set.finite_Icc (-(n : ℤ)) n
-  refine (he.prod he).subset fun a h => ?_
-  rw [Function.mem_support, torchTerm] at h
-  split at h
-  · rename_i ha
-    obtain ⟨hn, e, _⟩ := ha
-    have bound (c : ℤ) (d : c ∣ n) : c ∈ Set.Icc (-(n : ℤ)) n := by
-      have := Int.natAbs_le_of_dvd_ne_zero d (by omega)
-      rw [Set.mem_Icc]; omega
-    exact ⟨bound _ (e ▸ dvd_mul_right ..), bound _ (e ▸ dvd_mul_left ..)⟩
-  · exact (h rfl).elim
 
 lemma coeff_torch_succ :
     (torch N r s (i+1) (j+1)).coeff n = n * (torch N r s i j).coeff n := by

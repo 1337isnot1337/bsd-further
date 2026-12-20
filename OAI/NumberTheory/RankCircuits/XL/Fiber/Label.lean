@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Local
@@ -172,10 +173,6 @@ def third (u : (Dig q n)ˣ) : Kq q := upper ((u : Dig q n).val : ℤ_[q]) * turn
 
 lemma third_c (u : (Dig q n)ˣ) : (third u).c = 1 := by simp [third]
 lemma third_digit (u : (Dig q n)ˣ) : residue q n (third u).a = u := by simp [third]
-
-lemma third_unit_a (hn : n ≠ 0) (u : (Dig q n)ˣ) : IsUnit (third u).a := by
-  rw [←isUnit_residue q n hn,third_digit]
-  exact u.isUnit
 
 lemma third_distinct {u v : (Dig q n)ˣ}
     (h : line n (third u) = line n (third v)) : u = v := by

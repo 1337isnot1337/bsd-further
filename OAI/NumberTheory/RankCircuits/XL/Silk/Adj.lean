@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Bridge
 public import Mathlib.RingTheory.Polynomial.Basic
@@ -50,9 +51,6 @@ lemma adj_mul (M N : Span F) (x : F) : adj M x * adj N x = adj (M * N) x := by
 lemma Over.adj (h : Over R M) (x : F) : Over (adj R x) (adj M x) := by
   rw [Over, adj_mul]
   exact adj_mono h _
-
-lemma adj_add (M N : Span F) (x : F) : adj M x + adj N x = adj (M + N) x := by
-  simp [adj, add_mul]
 
 lemma Pocket.adj (h : Pocket R M) (x : F) : Pocket (adj R x) (adj M x) :=
   ⟨h.over.adj _, adj_mono h.le _⟩
@@ -127,10 +125,6 @@ lemma Noeth.adj (h : Noeth R M) (r : Box R) (x : F) : Noeth (adj R x) (adj M x) 
     exact .zero _
   exact (r.noeth_adj (h.ring_of_nonzero r ne) x).of_fg (r.box_adj x) (h.fg.adj r x)
 
-lemma adj_comm (M : Span F) (x y : F) : adj (adj M x) y = adj (adj M y) x := by
-  unfold adj
-  silk +rotate
-
 lemma shift_adj (M : Span F) (x : F) : ⌜x⌝ * adj M x ≤ adj M x := by
   rw [mul_comm, ← Span.le_div, adj_le]
   intro a ha n
@@ -188,14 +182,6 @@ lemma Box.powSet (r : Box R) (nx : x ≠ 0) (hx : x ∈ R) : Denom R (powSet x) 
   one := ⟨0,pow_zero x⟩
   mul := by rintro _ _ ⟨m,rfl⟩ ⟨n,rfl⟩; exact ⟨m+n,pow_add ..⟩
   ne := by rintro _ ⟨n,rfl⟩; exact pow_ne_zero n nx
-
-lemma adj_inv_eq_den (nx : x ≠ 0) (s : ⌜x⌝ * M ≤ M) :
-    adj M x⁻¹ = den M (powSet x) := by
-  refine le_antisymm (fun y h => ?_) (den_le.mpr ?_)
-  · obtain ⟨n,g⟩ := (mem_adj_inv nx s).mp h
-    exact mem_den ⟨n,rfl⟩ g
-  · rintro _ _ ⟨n,rfl⟩ g
-    exact (mem_adj_inv nx s).mpr ⟨n,g⟩
 
 lemma FG.twist (r : Box R) (nx : x ≠ 0) (h : FG R M)
     (n : Over (Silk.adj R x⁻¹) N) (le : M ≤ Silk.adj N x) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Spool
 
@@ -53,10 +54,6 @@ variable (r)
 lemma strand_kill (P : Harbor E X) (k) (v) : (p.val^k : ℕ) • strand r P k v = 0 := by
   obtain ⟨_,h⟩ := tag_exists r P k v
   exact (strand_rep h).kill
-
-lemma strand_at (hp : Home N P) (k) (v) : At N (strand r P k v) := by
-  obtain ⟨_,h⟩ := tag_exists r P k v
-  exact (strand_rep h).gives_at (h.horiz hp)
 
 lemma strand_compat (P : Harbor E X) (k) (v) :
     strand r P k v = p.val • strand r P (k+1) v := by

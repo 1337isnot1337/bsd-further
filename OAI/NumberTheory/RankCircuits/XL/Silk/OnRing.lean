@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Bridge
 
@@ -212,13 +213,6 @@ lemma send_mul (h : M ≤ R) (g : N ≤ R) : send u (M*N) = send u M * send u N 
     rintro _ _ ⟨x,hx,rfl⟩ ⟨y,hy,rfl⟩
     rw [← a.mul (h hx) (g hy)]
     exact mem_send u (Span.mul_mem hx hy)
-
-lemma send_pow (h : M ≤ R) (n : ℕ) : send u (M ^ n) = send u M ^ n := by
-  induction n with
-  | zero => simpa using a.send_one
-  | succ n ih =>
-    rw [pow_succ,pow_succ,a.send_mul _ h,ih]
-    silk only [h,a.box]
 
 lemma box_send : Box (send u R) :=
   ⟨a.send_one ▸ send_mono u a.box.one,

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.FixedAdd
@@ -169,9 +170,6 @@ def mapL (f : X →ₗ[R] Y) (h : ∀ (γ : QG) x, f (γ • x) = γ • f x) :
 
 @[simp] lemma mapL_apply (f : X →ₗ[R] Y) (h) (s : Sect X) (g) :
     mapL f h s g = f (s g) := rfl
-
-lemma mapL_shift (f : X →ₗ[R] Y) (h) (a : GA) (s : Sect X) :
-    mapL f h (a • s) = a • mapL f h s := rfl
 
 end Sect
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.FixedAdd
@@ -21,8 +22,6 @@ structure Calm (p : Primes) (L : Level) : Prop extends Stock L where
   neat : L ≤ Level.neat p
 
 variable {p q : Primes} {L : Level}
-
-lemma stock_top : Stock ⊤ := ⟨Level.good_top, Level.central_top⟩
 
 lemma Stock.plus (h : L.Good) : Stock L.plus := ⟨h.plus, L.central_plus⟩
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Den
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Mic
@@ -191,17 +192,6 @@ lemma mem_core (hv : v ∈ V) : x ∈ core v ↔ v x < 1 := Silk.mem_core (c.ult
 lemma le_disk (hv : v ∈ V) : R ≤ disk v := fun _ hx => (c.mem_disk hv).mpr (c.bound hv hx)
 lemma center (hv : v ∈ V) : PrimeAt R (R ⊓ core v) :=
   (local_disk (c.ultra _ hv)).prime.contract c.box (c.le_disk hv)
-
-lemma incident_iff : v ∈ incident V (surround R P) ↔ v ∈ V ∧ R ⊓ core v ≤ P := by
-  rw [mem_incident]
-  refine and_congr_right fun hv => ⟨?_,?_⟩
-  · intro h x hx
-    obtain ⟨h1,h2⟩ := Span.mem_inf.mp hx
-    by_contra n
-    exact ((c.mem_core hv).mp h2).ne (h x ⟨h1,n⟩)
-  · rintro h x ⟨hx,n⟩
-    refine (c.bound hv hx).eq_or_lt.resolve_right fun lt => ?_
-    silk [(c.mem_core hv).mpr lt]
 
 end Cuts
 

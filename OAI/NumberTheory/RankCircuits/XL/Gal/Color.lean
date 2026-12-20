@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Normed.Group.Ultra
@@ -144,8 +145,6 @@ lemma unink_ink (u : ℤ_[p]) : unink (ink p u) = u :=
   Function.leftInverse_invFun (ink_injective p) _
 
 lemma isInk_ink (u : ℤ_[p]) : IsInk (ink p u) := ⟨u, rfl⟩
-
-lemma isInk_iff_mem : IsInk x ↔ x ∈ (⊥ : Subalgebra ℤ_[p] (QL p)) := by rfl
 
 namespace IsInk
 

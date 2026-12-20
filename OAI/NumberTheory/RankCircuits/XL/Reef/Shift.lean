@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Island
@@ -51,9 +52,6 @@ lemma move_Δ : (move E x y).Δ = E.Δ := by
 
 lemma move_c₄ : (move E x y).c₄ = E.c₄ := by
   simp [move,variableChange_c₄,slide]
-
-lemma move_b₂ : (move E x y).b₂ = E.b₂ + 12*x := by
-  simp [move,variableChange_b₂,slide]
 
 lemma move_b₄ : (move E x y).b₄ = E.b₄ + x*E.b₂ + 6*x^2 := by
   simp [move,variableChange_b₄,slide]

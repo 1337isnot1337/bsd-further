@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Compact
@@ -107,9 +108,6 @@ def sgK : SG →* KA where
   intro q
   simp
 
-lemma sgK_injective : Function.Injective sgK :=
-  fun _ _ h => sg_injective _ (congrFun h default)
-
 @[simp] lemma det_sgK (γ : SG) : KA.det (sgK γ) = 1 := by
   funext q
   simp
@@ -139,12 +137,6 @@ lemma irat_mem_range_ig (x : QG) :
       QG.ext (GL2.ext ha hb hc hd)⟩
   · rintro ⟨γ,rfl⟩
     exact ⟨_, (irat_sgQ γ).symm⟩
-
-lemma exists_sg_of_irat_eq_ig {x : QG} {k : KA} (h : irat x = ig k) :
-    ∃ γ, sgQ γ = x ∧ sgK γ = k := by
-  obtain ⟨γ,rfl⟩ := (irat_mem_range_ig x).mp ⟨_,h.symm⟩
-  rw [irat_sgQ] at h
-  exact ⟨γ,rfl,ig_injective h⟩
 
 variable (q : Primes)
 

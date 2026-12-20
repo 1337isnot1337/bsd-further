@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Octave
 
@@ -64,11 +65,6 @@ lemma Round.wave (h : A.Round n f) (o : Octave p n) :
     ∃ w : V p, Rep n w f := by
   obtain ⟨_,rfl⟩ := o
   exact Horiz.exists_rep _ h.horiz (NeZero.pos _)
-
-lemma Round.at_level (h : A.Round n f) (o : Octave p n) (r : Rep n w f) :
-    At A.M w := by
-  obtain ⟨_,rfl⟩ := o
-  exact ⟨_,_,r,h.horiz⟩
 
 lemma Round.to_mild (h : A.Round n f) (vert : ∀ s : Sail q, ∃ x ∈ A.F, s.w (f * x^n) = 1) :
     A.Mild n f := by

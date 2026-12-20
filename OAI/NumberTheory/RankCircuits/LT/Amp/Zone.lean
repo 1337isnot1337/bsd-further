@@ -48,8 +48,6 @@ lemma mem_tail {x} : x ∈ b.tail s ↔
 
 lemma zone_mono (h : s ⊆ t) : b.zone s ≤ b.zone t :=
   fun _ hx i hi => hx i (mt (@h _) hi)
-lemma window_mono (h : s ⊆ t) : b.window s ≤ b.window t :=
-  fun _ hx i hi => hx i (mt (@h _) hi)
 lemma patch_mono (h : s ⊆ t) : b.patch s ≤ b.patch t :=
   fun _ hx => ⟨b.zone_mono h hx.1,hx.2⟩
 
@@ -83,8 +81,6 @@ lemma commute_send {i j} (h : i ≠ j) (x y) : Commute (b.send i x) (b.send j y)
 @[simp] lemma zone_empty : b.zone ∅ = ⊥ :=
   bot_unique fun _ hx => Subgroup.mem_bot.mpr (b.ext fun i => by simp [hx i (by simp)])
 @[simp] lemma patch_empty : b.patch ∅ = ⊥ := by simp [patch]
-
-lemma window_empty : b.window ∅ = b.patch Set.univ := by ext; simp [mem_window, mem_patch]
 
 lemma send_get {i} {g} (h : g ∈ b.zone {i}) : b.send i (b.get i g) = g := by
   refine b.ext fun j => ?_

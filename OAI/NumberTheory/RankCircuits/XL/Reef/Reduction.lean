@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Specialization
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Hinge
@@ -96,13 +97,6 @@ lemma reduce_inj (hn : (n : k) ≠ 0) (tp : n • P = 0) (tq : n • Q = 0)
 
 lemma reduce_ne (hn : (n : k) ≠ 0) (tp : n • P = 0) (hp : P ≠ 0) : c.reduce P ≠ 0 :=
   fun h => hp (c.reduce_inj hn tp (smul_zero _) (by rw [map_zero,h]))
-
-lemma reduce_xy (hn : (n : k) ≠ 0) (tp : n • P = 0) :
-    v.Res P.x (c.reduce P).x ∧ v.Res P.y (c.reduce P).y := by
-  by_cases hp : P = 0
-  · simp only [hp,map_zero,x_zero,y_zero]; exact ⟨v.zero,v.zero⟩
-  have hw := (c.spec_reduce P).wet (c.reduce_ne hn tp hp)
-  exact ⟨hw.x,hw.y⟩
 
 lemma reduce_map
     {L k' : Type*} [Field L] [Field k'] {B : WeierstrassCurve L} {B' : WeierstrassCurve k'}

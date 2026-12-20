@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Kummer
@@ -35,8 +36,6 @@ def companionV (p : Primes) : CV →* AddMonoid.End (V p) :=
 instance : DistribMulAction CV (V p) :=
   .compHom _ (companionV p)
 
-lemma companionV_apply (a) (w) : companionV p a w = a • w := rfl
-
 instance : SMulCommClass CV ℤ_[p] (V p) :=
   ⟨fun a r w => Primary.map_smul (companionV p a) r (V.torsion w)⟩
 
@@ -54,8 +53,6 @@ def viaGalois (p : Primes) : GQ →* Module.End ℤ_[p] (Sect (V p)) :=
 
 instance : DistribMulAction GQ (Sect (V p)) :=
   .compHom _ (viaGalois p)
-
-lemma viaGalois_apply (σ) (s) : viaGalois p σ s = σ • s := rfl
 
 instance : SMulCommClass GQ ℤ_[p] (Sect (V p)) :=
   ⟨fun σ r s => map_smul (viaGalois p σ) r s⟩

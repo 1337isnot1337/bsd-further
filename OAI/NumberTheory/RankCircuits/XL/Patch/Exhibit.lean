@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Entropy
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Garden
@@ -26,8 +27,6 @@ def pages : Script p →ₐ[ℤ_[p]] (s → QL p) :=
 def Pages := (pages s).range
 
 def atom (g : GQ) : Script p := FreeAlgebra.ι _ g
-
-theorem pages_apply (f) (Z) : pages s f Z = page Z.val f := rfl
 
 theorem pages_atom (g : GQ) :
     pages s (atom g) = fun Z => Z.val.tr g :=

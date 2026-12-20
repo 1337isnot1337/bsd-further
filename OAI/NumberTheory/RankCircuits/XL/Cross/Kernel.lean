@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Cross.Color
@@ -123,10 +124,6 @@ theorem kernel_shift_left {a : GA} (ha : a ∈ U.ga) :
   (totals_kernel ..).match_of (totals_kernel ..) (by
     intro γ
     simp [incidence, Chord.shift, ← mul_assoc, U.ga.mul_mem_cancel_right ha])
-
-theorem kernel_shift_right {a : GA} (ha : a ∈ U.ga) :
-    kernel U X (Y.shift a) = kernel U X Y := by
-  rw [kernel_swap, kernel_shift_left _ _ _ ha, ← kernel_swap]
 
 theorem kernel_normal {a : GA} (ha : a ∈ Subgroup.normalizer (U.ga : Set GA)) :
     kernel U (X.shift a) Y = kernel U X (Y.shift a⁻¹) :=

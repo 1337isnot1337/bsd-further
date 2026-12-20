@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Paint
@@ -69,13 +70,6 @@ lemma paint_unram (u : H.F = 0) (J : D K) (x : K) :
     · simp [h]
     exact H.prim.respects (Units.mk0 x h) (by rw [u]; exact Near.empty _)
   simp [paint,Tight,u,hd]
-
-lemma paint_origin (r : H.F ≠ 0) (J : D K) : H.paint J 0 = 0 := by
-  obtain ⟨v,hv⟩ := H.bad_some r
-  exact ite_eq_right (fun t ↦ (t v hv).1 rfl)
-
-lemma paint_zero (J : D K) (x : K) : (0 : Hecke K).paint J x = 1 := by
-  simp [(0 : Hecke K).paint_unram rfl]
 
 lemma paint_bound (J : D K) (x : K) : ‖H.paint J x‖ ≤ 1 := by
   unfold paint; split <;> simp

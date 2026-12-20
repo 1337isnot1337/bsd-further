@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Approx
@@ -67,8 +68,6 @@ lemma Away.cut_eq (h : Away t I) : cut t I = I := by
 
 def toAway (t : Finset (V K)) : D K →+ awayGroup t :=
   (cut t).codRestrict _ (away_cut t)
-
-lemma toAway_val (t : Finset (V K)) (I : D K) : (toAway t I).val = cut t I := rfl
 
 namespace D
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Glassy
@@ -70,11 +71,6 @@ def hoist (i : K →+* L) : D K →+ D L where
 
 lemma hoist_apply (i : K →+* L) (J) (w) : hoist i J w = J (w.below i) := rfl
 
-lemma hoist_inj (i : K →+* L) : Function.Injective (hoist i) :=
-  fun _ _ h ↦ Finsupp.ext fun v ↦ by
-    obtain ⟨w,rfl⟩ := below_surj i v
-    exact DFunLike.congr_fun h w
-
 lemma hoist_id (J : D K) : hoist (RingHom.id K) J = J :=
   Finsupp.ext fun _ ↦ by rw [hoist_apply,below_id]
 
@@ -112,9 +108,6 @@ def fly (i : K →+* L) : Track K S →+ Track L S :=
 
 lemma fly_val (i : K →+* L) (J : Track K S) :
     (fly i J).val = hoist i J.val := rfl
-
-lemma fly_inj (i : K →+* L) : Function.Injective (fly (S := S) i) :=
-  fun _ _ e ↦ Subtype.ext (hoist_inj i (congrArg Subtype.val e))
 
 lemma fly_id (J : Track K S) : fly (RingHom.id K) J = J := Subtype.ext (hoist_id _)
 

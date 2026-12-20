@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Topology.Algebra.Group.Units
 public import OAI.NumberTheory.RankCircuits.LT.Base.Signal
@@ -78,7 +79,3 @@ namespace Ade
 
 lemma lateU (x : (Ade K)ˣ) : ∀ᶠ r in cofinite, getU r x ∈ B.intU K r :=
   (x.val.late.and x⁻¹.val.late).mono fun _ h => B.mem_intU.mpr h
-
-lemma lateU_place (x : (Ade K)ˣ) :
-    ∀ᶠ v : Place K in cofinite, v.readU x ∈ v.intU :=
-  Place.cofinite_iff.mpr ((lateU x).mono fun _ => B.intU_iff.mp)

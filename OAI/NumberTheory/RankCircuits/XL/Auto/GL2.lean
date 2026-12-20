@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
@@ -312,9 +313,6 @@ variable (g : Matrix.SpecialLinearGroup (Fin 2) R)
 lemma ofSL_injective : Function.Injective (ofSL (R := R)) := by
   intro g h e
   exact Subtype.ext (by simpa using congrArg mat e)
-
-lemma exists_ofSL (h : det X = 1) : ∃ g, ofSL g = X :=
-  ⟨⟨mat X, by simp [h]⟩, rfl⟩
 
 end GL2
 

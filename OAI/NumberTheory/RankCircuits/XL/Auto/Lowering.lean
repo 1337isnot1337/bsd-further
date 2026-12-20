@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.UpLevel
@@ -71,12 +72,6 @@ lemma Stable.lower (h : Stable q (flag q (n+1)) x) :
     rw [Lower_succ_succ]
     exact (Hecke.lower_reps q _ n.succ_ne_zero).stable h
 
-lemma Stable.lower_succ_succ (h : Stable q (flag q (n+1)) x) :
-    Lower q (n+2) x = q.val • x := by
-  rw [Lower_succ_succ]
-  simp_rw [h _ (Hecke.lower_mem ..)]
-  simp
-
 lemma Stable.lower_W (h : Stable q (flag q (n+2)) x) :
     Lower q (n+2) (Wq q (n+2) • x) = Wq q (n+1) • Up q x := by
   rw [Lower_succ_succ, Hecke.Up_lifts (Hecke.lifts_fin q).neg
@@ -88,10 +83,6 @@ lemma Stable.lower_W (h : Stable q (flag q (n+2)) x) :
 
 lemma New.up_succ_succ (h : New q (n+2) x) : Up q x = 0 := by
   simpa [h.stable.lower_W,smul_eq_zero_iff_eq] using h.right
-
-lemma new_succ_succ_iff (h : Stable q (flag q (n+2)) x) :
-    New q (n+2) x ↔ Lower q (n+2) x = 0 ∧ Up q x = 0 :=
-  ⟨fun t => ⟨t.left,t.up_succ_succ⟩, fun ⟨l,u⟩ => ⟨h,l,by simp [h.lower_W,u]⟩⟩
 
 lemma stable_center_shift_iff {U : Subgroup (Kq q)} {z : GA}
     (m : z ∈ Subgroup.center GA) :

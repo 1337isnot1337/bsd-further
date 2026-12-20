@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Grade
@@ -38,14 +39,6 @@ lemma Spark.lower (hx : Spark D (a+b) x) (gr : Grade D) :
   · intro c hc hne
     rw [gr.fuse hx.cool c b (by rw [Multiset.card_add, hc])]
     exact hx.other (by simp [hc]) (by simpa using hne)
-
-lemma Spark.dim_of_same (hx : Spark D a x) (hy : Spark D a y) (gr : Grade D)
-    (e : ink D a x = ink D a y) : Cool D a.card (x-y) := by
-  apply gr.match_ink hx.cool hy.cool
-  intro b hb
-  by_cases h : b = a
-  · exact h ▸ e
-  · rw [hx.other hb h, hy.other hb h]
 
 lemma spark_interp [Finite ι] (f : Multiset (Option ι) → H)
     (hf : ∀ a : Multiset (Option ι), a.card = d → f a ≠ 0 →

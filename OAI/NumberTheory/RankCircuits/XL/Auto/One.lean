@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Components
@@ -57,18 +58,8 @@ lemma exists_one (d : L.FullDet) {x : X} (h : OneFixed L x) :
 def ofOne (d : L.FullDet) (x : X) (h : OneFixed L x) : Sect X :=
   (exists_one d h).choose
 
-lemma fixed_ofOne (d : L.FullDet) (x : X) (h : OneFixed L x) :
-    Fixed L (ofOne d x h) := (exists_one d h).choose_spec.1
-
 @[simp] lemma ofOne_one (d : L.FullDet) (x : X) (h : OneFixed L x) :
     ofOne d x h 1 = x := (exists_one d h).choose_spec.2
-
-lemma fixed_larger (d : L.FullDet) {M : Level} (d' : M.FullDet)
-    (m : L ≤ M) {s : Sect X} (h : Fixed L s) :
-    Fixed M s ↔ OneFixed M (s 1) := by
-  refine ⟨oneFixed, fun t => ?_⟩
-  obtain ⟨u,f,e⟩ := exists_one d' t
-  rwa [← ext_one d (f.mono m) h e]
 
 end Sect
 

@@ -54,8 +54,6 @@ lemma mem_ballG {x : GL2 v.F} :
 
 lemma upper_mem_ballG {z : v.F} : upper z ∈ v.ballG ↔ ‖z‖ ≤ 1 := by simp [ballG_some]
 lemma lower_mem_ballG {z : v.F} : lower z ∈ v.ballG ↔ ‖z‖ ≤ 1 := by simp [ballG_some]
-lemma turn_mem_ballG (v : Spot K (some p)) : turn ∈ v.ballG := by simp [ballG_some]
-
 lemma diagA_mem_ballG {z : v.Fˣ} : diagA z ∈ v.ballG ↔ ‖(z : v.F)‖ = 1 := by
   simp [mem_ballG, and_iff_right_of_imp]
   exact le_of_eq

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.FlagCenter
@@ -75,9 +76,6 @@ lemma centered_of_rat_integral
 lemma primeHat_smul (h : ∀ z, irat (QG.scalar z) • x = x)
     (q : Primes) : ig (KA.scalar (primeHat q)) • x = (Zq q)⁻¹ • x := by
   rw [eq_inv_smul_iff,← mul_smul,Zq,← irat_primeScalar,h]
-
-lemma Centered.Zq_smul (h : Centered x) (q : Primes) : Zq q • x = x :=
-  h _ (Zq_mem_center q)
 
 lemma centered_of_Zq [AdSmooth X]
     (h : ∀ z, irat (QG.scalar z) • x = x)

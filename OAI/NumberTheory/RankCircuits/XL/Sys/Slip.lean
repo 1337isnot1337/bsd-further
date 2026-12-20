@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Auxiliary
@@ -16,8 +17,6 @@ def Tidy (p : Primes) (o : Option Primes) (L : Level) : Prop :=
   ∀ q, o = some q → q ≠ p ∧ L q = flag q 1
 
 variable {p q : Primes} {L L' : Level} {o : Option Primes}
-
-lemma tidy_none : Tidy p none L := by intro _; simp
 
 lemma tidy_some (h : q ≠ p) (l : L q = flag q 1) : Tidy p (some q) L := by
   rintro _ ⟨⟩; exact ⟨h,l⟩

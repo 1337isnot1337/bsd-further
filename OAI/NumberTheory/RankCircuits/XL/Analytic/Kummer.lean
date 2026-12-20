@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.X
@@ -32,7 +33,6 @@ lemma classOf_zero {x : Ωˣ} : classOf x = 0 ↔ ∃ f, liftX f = ↑x := by
       exact x.ne_zero (hf.symm.trans (map_zero _))
     exact ⟨Units.mk0 f hn, Units.ext hf⟩
 
-lemma classOf_one : classOf 1 = 0 := rfl
 lemma classOf_mul (x y) : classOf (x*y) = classOf x + classOf y := rfl
 lemma classOf_inv (x) : classOf x⁻¹ = -classOf x := rfl
 lemma classOf_pow (x) (n : ℕ) : classOf (x^n) = n • classOf x := rfl
@@ -249,13 +249,6 @@ lemma eq_iff (h : Rep n u f) (h' : Rep n v g) (hn : n ≠ 0) :
     u = v ↔ ∃ z, z ^ n = f/g :=
   sub_eq_zero.symm.trans ((h.sub h').zero_iff hn)
 
-lemma gives_at (h : Rep (p.val ^ k) u f)
-    (hf : Horiz (full N) (p.val ^ k) f) : At N u := ⟨_, _, h, hf⟩
-
-lemma at_prime (h : Rep p.val u f)
-    (hf : Horiz (full N) p.val f) : At N u :=
-  gives_at (k := 1) (by rw [pow_one]; exact h) (by rw [pow_one]; exact hf)
-
 end Rep
 
 lemma Horiz.exists_rep (p : Primes) (hf : Horiz (full N) (p.val ^ k) f) (hN : 0 < N) :
@@ -264,10 +257,6 @@ lemma Horiz.exists_rep (p : Primes) (hf : Horiz (full N) (p.val ^ k) f) (hN : 0 
   have hm : x ∈ horizontal p := ⟨N, hN, k, f, hx, hf⟩
   obtain ⟨u, rfl⟩ := (forget_range x).mpr hm
   exact ⟨u, rep_iff.mpr hx⟩
-
-lemma Horiz.exists_prime (p : Primes) (hf : Horiz (full N) p.val f) (hN : 0 < N) :
-    ∃ u : V p, Rep p.val u f := by
-  simpa only [pow_one] using exists_rep (k := 1) (f := f) p (by rw [pow_one]; exact hf) hN
 
 lemma at_cover (u : V p) : ∃ N, 0 < N ∧ At N u := by
   obtain ⟨N, hN, h⟩ := (forget_range (p := p) (forget u)).mp ⟨u, rfl⟩
@@ -313,7 +302,5 @@ def stage (p : Primes) (N : ℕ) : Submodule ℤ_[p] (V p) where
   zero_mem' := At.zero
   add_mem' := At.add
   smul_mem' := fun a _ h => At.smul h a
-
-lemma mem_stage : u ∈ stage p N ↔ At N u := Iff.rfl
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic

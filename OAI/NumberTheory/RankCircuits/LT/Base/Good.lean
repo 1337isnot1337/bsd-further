@@ -100,9 +100,3 @@ lemma bound {x : v.F} : ‖x‖ < 1 ↔ ‖x‖ ≤ ‖(p.val : v.F)‖ := by
   refine ⟨?_, fun hx => hx.trans_lt v.norm_p_lt_one⟩
   simp only [← v.norm_embed, map_natCast]
   exact unram_bound (h.inertia_embed v x)
-
-lemma boundB {x : B K (some p)} (hx : ‖x‖ < 1) : ‖x‖ ≤ (p.val : ℝ)⁻¹ := by
-  apply B.norm_le_spots.mpr
-  intro w
-  rw [← w.norm_p, ← h.bound w]
-  exact (B.norm_le_spots.mp le_rfl w).trans_lt hx

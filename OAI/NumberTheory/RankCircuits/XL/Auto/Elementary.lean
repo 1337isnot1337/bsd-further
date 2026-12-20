@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.GL2
@@ -23,24 +24,11 @@ lemma turn_mul_upper : turn * upper x = lower (-x) * turn := by ext <;> simp
 
 lemma turn_mul_lower : turn * lower x = upper (-x) * turn := by ext <;> simp
 
-lemma turn_mul_diagA : turn * diagA u = diagD u * turn := by ext <;> simp
-
-lemma turn_mul_diagD : turn * diagD u = diagA u * turn := by ext <;> simp
-
 lemma diagA_mul_upper :
     diagA u * upper x = upper (u * x) * diagA u := by ext <;> simp
 
-lemma diagD_mul_lower :
-    diagD u * lower x = lower (u * x) * diagD u := by ext <;> simp
-
 lemma upper_mul_diagD :
     upper x * diagD u = diagD u * upper (u * x) := by ext <;> simp [mul_comm]
-
-lemma lower_mul_diagA :
-    lower x * diagA u = diagA u * lower (u * x) := by ext <;> simp [mul_comm]
-
-lemma diagA_mul_lower :
-    diagA u * lower x = lower (↑(u⁻¹) * x) * diagA u := by simp [lower_mul_diagA]
 
 lemma diagD_mul_upper :
     diagD u * upper x = upper (↑(u⁻¹) * x) * diagD u := by simp [upper_mul_diagD]
@@ -58,14 +46,6 @@ lemma ext_of_acd {g h : GL2 R} (hc : IsUnit g.c) (a : g.a = h.a)
   have := congrArg Units.val e
   simpa [val_det, ← a, ← c, ← d] using this
 
-lemma ext_of_abc {g h : GL2 R} (ha : IsUnit g.a) (a : g.a = h.a)
-    (b : g.b = h.b) (c : g.c = h.c) (e : det g = det h) :
-    g = h := by
-  refine GL2.ext a b c ?_
-  apply ha.mul_left_cancel
-  have := congrArg Units.val e
-  simpa [val_det, ← a, ← b, ← c] using this
-
 variable (g : GL2 R)
 
 lemma factor_of_c (hc : IsUnit g.c) (h : det g = 1) :
@@ -80,16 +60,6 @@ lemma factor_of_c (hc : IsUnit g.c) (h : det g = 1) :
 
 lemma units_of_c_zero (hc : g.c = 0) : IsUnit g.a ∧ IsUnit g.d := by
   simpa [hc] using g.unit
-
-lemma factor_of_a (ha : IsUnit g.a) :
-    ∃ x y v, g = lower x * (diagA ha.unit * diagD v) * upper y := by
-  obtain ⟨x,hx⟩ := ha.dvd (a := g.c)
-  obtain ⟨y,hy⟩ := ha.dvd (a := g.b)
-  refine ⟨x,y,ha.unit⁻¹ * det g,ext_of_abc ha ?_ ?_ ?_ ?_⟩
-  · simp [-map_mul]
-  · simp [-map_mul, hy]
-  · simp [-map_mul, hx, mul_comm]
-  · simp
 
 lemma factor_upper (hc : g.c = 0) :
     ∃ u v y, g = diagA u * diagD v * upper y := by
@@ -108,9 +78,6 @@ lemma units_or :
 
 lemma isUnit_a_or_c : IsUnit g.a ∨ IsUnit g.c :=
   g.units_or.imp And.left And.right
-
-lemma isUnit_d_or_c : IsUnit g.d ∨ IsUnit g.c :=
-  g.units_or.imp And.right And.right
 
 lemma exists_lower_isUnit_c :
     ∃ x : R, IsUnit (lower x * g).c := by

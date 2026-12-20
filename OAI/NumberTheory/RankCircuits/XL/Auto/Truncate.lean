@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Principal
@@ -86,24 +87,6 @@ lemma mem_of_components {U : Subgroup GA} (c : IsClosed (U : Set GA))
   | @insert q s n ih =>
     rw [Finset.coe_insert, keep_insert (by simpa)]
     exact U.mul_mem (h q) ih
-
-lemma keep_mem_ga {L : Level} {g : GA} (h : g ∈ L.ga) (S : Set Primes) :
-    keep S g ∈ L.ga := by
-  rw [Level.mem_ga_iff] at *
-  intro q
-  by_cases u : q ∈ S
-  · rw [evG_keep_mem u]
-    exact h q
-  · rw [evG_keep_notMem u]
-    exact Subgroup.one_mem _
-
-lemma continuous_keep (S : Set Primes) : Continuous (keep S) := by
-  apply continuous_of_continuousAt_one
-  rw [ContinuousAt, map_one]
-  apply Level.full_basis_ga.tendsto_right_iff.mpr
-  intro N hN
-  exact (Level.full_basis_ga.eventually_iff).mpr
-    ⟨N,hN,fun _ h => keep_mem_ga h S⟩
 
 end GA
 

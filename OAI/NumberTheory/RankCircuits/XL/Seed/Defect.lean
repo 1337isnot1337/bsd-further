@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.ZMod.Basic
@@ -102,9 +103,6 @@ lemma transfer [Finite A] {g : G} (gen : Subgroup.zpowers g = Q)
     (show (⟨e x,x,rfl⟩ : e.range) ∈ s.fixed Q from
       fun k hk ↦ Subtype.ext (sync.map_fixed hx k hk))
   exact ⟨a, (vk.map_sweep Q a).symm.trans (congrArg Subtype.val ha)⟩
-
-lemma minus_surj (g : G) : Function.Surjective (r.minus Q g) :=
-  QuotientAddGroup.mk'_surjective _
 
 lemma plus_surj : Function.Surjective (r.plus Q) := QuotientAddGroup.mk'_surjective _
 

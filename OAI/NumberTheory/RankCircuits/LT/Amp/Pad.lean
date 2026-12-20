@@ -104,20 +104,4 @@ lemma pad_commute_of_singleton {A : Amp G}
   b.pad_induct (P := (Commute · A)) (Commute.one_left _) h (fun _ _ => Commute.mul_left)
     (fun _ _ c a => c.commute (Eventually.of_forall a))
 
-lemma pad_commute_window {A : Amp G} (h : A.Within (b.window s)) (d : Disjoint s t) :
-    Commute A (b.pad t) := by
-  apply h.commute_of_point
-  intro x hx
-  conv_lhs => rw [← b.clip_mul_compl t x, point_mul]
-  have ht : b.clip t x ∈ b.patch t := by
-    refine ⟨b.clip_mem _ _, fun i => ?_⟩
-    rw [get_clip]
-    split
-    · exact hx i (Set.disjoint_left.mp d.symm ‹_›)
-    · exact one_mem _
-  refine Commute.mul_left ?_ ?_
-  · exact ((b.avg_pad t).left _ ht).trans ((b.avg_pad t).right _ ht).symm
-  exact b.amp_commute disjoint_compl_left
-    ((within_point _).mono (Set.singleton_subset_iff.mpr (b.clip_mem _ _))) (b.pad_within _)
-
 end OAI.NumberTheory.RankCircuits.LT.Bank

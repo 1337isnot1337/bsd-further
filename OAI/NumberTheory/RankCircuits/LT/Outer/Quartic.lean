@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Axle
@@ -65,15 +66,6 @@ lemma tone_trace (hg : g ∈ o.axle) : o.tone g + (o.tone g)⁻¹ = o.tr g := by
     have : (o.tone g)⁻¹ = -o.tone g :=
       inv_eq_of_mul_eq_one_right (by rw [mul_neg, ← pow_two, o.tone_sq hg q, neg_neg])
     rw [this,add_neg_cancel]
-
-lemma humming {J : Type} [Field J] [NumberField J] (a : Emb J) (e : a.den = o.axle) :
-    ∃ χ : Hum J, ∀ g ∈ a.den, glow (χ.val a g) = o.tone g := by
-  have m : ∀ g ∈ a.den, ∀ h ∈ a.den, o.note (g*h) = o.note g + o.note h := by
-    rw [e]; exact fun _ hg _ hh => o.note_mul hg hh
-  have v := (IsLocallyConstant.iff_eventually_eq _).mp o.local_rho 1
-  obtain ⟨χ,h⟩ := Hum.extend a o.note m (v.mono fun g hg _ => by
-    rw [note,hg,map_one,o.cantor.one])
-  exact ⟨χ,fun _ hg => congrArg glow (h _ hg)⟩
 
 end Oct
 

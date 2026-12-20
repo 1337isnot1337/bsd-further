@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Crisp
@@ -153,12 +154,6 @@ lemma verse_balance [Finite G] [Finite B] [Finite C]
 lemma Winged.prod [Finite G] (h : Winged p r) (k : Winged p s) :
     Winged p (r.prod s) :=
   fun Q gen ↦ (h Q gen).prod (k Q gen)
-
-lemma verse_trivial [Finite G] (S : Spy p G) (A : Type) [AddCommGroup A] :
-    S.Verse (Dance.trivial G A) := by
-  intro Q g gen ord e a x hx
-  rw [Eye.blot_apply]
-  simp
 
 lemma Verse.prod [Finite G] {S : Spy p G} (h : S.Verse r) (k : S.Verse s) :
     S.Verse (r.prod s) := by

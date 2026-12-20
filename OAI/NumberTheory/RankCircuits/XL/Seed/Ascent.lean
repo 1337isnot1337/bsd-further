@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Echo
@@ -22,9 +23,6 @@ lemma ramp_add (B C : ℝ) (s : ℂ) : ramp (B+C) s = ramp B s * ramp C s := by
 
 lemma ramp_le {B C : ℝ} (h : B ≤ C) (s : ℂ) : ramp B s ≤ ramp C s :=
   Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right h (by positivity))
-
-lemma one_le_ramp {B : ℝ} (h : 0 ≤ B) (s : ℂ) : 1 ≤ ramp B s :=
-  Real.one_le_exp (by positivity)
 
 lemma le_ramp {B : ℝ} (h : 0 ≤ B) (s : ℂ) : B ≤ ramp B s := by
   exact ((lt_add_one B).le.trans (Real.add_one_le_exp _)).trans

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Prime
 public import Mathlib.NumberTheory.Padics.RingHoms
@@ -91,5 +92,3 @@ def beam : ℂ ≃ₐ[ℚ] QL p := (sky_isomorphism (mk_QL p)).some
   ((beam p).toAlgHom.toRingHom.comp arch).toAlgebra
 
 abbrev via : QB →+* QL p := algebraMap QB (QL p)
-
-lemma beam_arch (x : QB) : beam p (arch x) = via p x := by rfl

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -21,8 +22,6 @@ def Emb.air : Emb K ≃ Arch K :=
     ⟨fun _ _ e ↦ Emb.ext fun x ↦ arch.injective (DFunLike.congr_fun e x),
     Emb.card K |>.trans ((Fintype.card_congr (RingHom.equivRatAlgHom K ℂ)).trans
       (AlgHom.card ..)).symm⟩)
-
-lemma Emb.air_apply (a : Emb K) (x : K) : a.air x = arch (a x) := rfl
 
 lemma Emb.air_conj (a : Emb K) : (conjInf • a).air = ComplexEmbedding.conjugate a.air :=
   RingHom.ext fun _ ↦ arch_conjInf _

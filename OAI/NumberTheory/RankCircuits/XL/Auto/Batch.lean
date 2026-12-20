@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Hecke
@@ -125,10 +126,6 @@ variable (q : Primes)
     (r : R) (x : X) :
     Hec q (r • x) = r • Hec q x := (Hecke.batch q).act_smul r x
 
-lemma Hec_sum {ι : Type*} (s : Finset ι) (f : ι → X) :
-    Hec q (∑ i ∈ s, f i) = ∑ i ∈ s, Hec q (f i) :=
-  (Hecke.batch q).act_sum s f
-
 lemma map_Hec (f : F) (hf : ∀ (g : GA) (t : X), f (g • t) = g • f t) (x : X) :
     f (Hec q x) = Hec q (f x) :=
   (Hecke.batch q).map f hf x
@@ -175,17 +172,9 @@ variable (q : Primes)
     (r : R) (x : X) :
     Up q (r • x) = r • Up q x := (Hecke.upBatch q).act_smul r x
 
-lemma Up_sum {ι : Type*} (s : Finset ι) (f : ι → X) :
-    Up q (∑ i ∈ s, f i) = ∑ i ∈ s, Up q (f i) :=
-  (Hecke.upBatch q).act_sum s f
-
 lemma map_Up (f : F) (hf : ∀ (g : GA) (t : X), f (g • t) = g • f t) (x : X) :
     f (Up q x) = Up q (f x) :=
   (Hecke.upBatch q).map f hf x
-
-lemma Up_shift {g : GA} (h : evG q g = 1) (x : X) :
-    Up q (g • x) = g • Up q x :=
-  (Hecke.upBatch q).commute_shift _ (fun _ => commute_hereG _ (by rw [h]; exact Commute.one_left _)) x
 
 variable {R : Type*} [Semiring R] [Module R X] [SMulCommClass GA R X]
 
@@ -224,10 +213,6 @@ variable (q : Primes) (n : ℕ)
 @[simp] lemma Lower_smul {R : Type*} [DistribSMul R X] [SMulCommClass GA R X]
     (r : R) (x : X) :
     Lower q n (r • x) = r • Lower q n x := (Hecke.lowerBatch q n).act_smul r x
-
-lemma Lower_sum {ι : Type*} (s : Finset ι) (f : ι → X) :
-    Lower q n (∑ i ∈ s, f i) = ∑ i ∈ s, Lower q n (f i) :=
-  (Hecke.lowerBatch q n).act_sum s f
 
 lemma map_Lower (f : F) (hf : ∀ (g : GA) (t : X), f (g • t) = g • f t) (x : X) :
     f (Lower q n x) = Lower q n (f x) :=
@@ -307,25 +292,12 @@ def newSpace (R : Type*) [Semiring R]
   add_mem' := New.add
   smul_mem' r _ h := New.smul h r
 
-lemma mem_newSpace (R : Type*) [Semiring R]
-    [Module R X] [SMulCommClass GA R X] :
-    x ∈ newSpace R X q n ↔ New q n x := Iff.rfl
-
 end
 
 lemma Hec_comm (p q : Primes) (x : X) : Hec p (Hec q x) = Hec q (Hec p x) := by
   rcases eq_or_ne p q with rfl|ne
   · rfl
   exact (Hecke.batch p).commute (Hecke.batch q) ne x
-
-lemma Up_comm (p q : Primes) (x : X) : Up p (Up q x) = Up q (Up p x) := by
-  rcases eq_or_ne p q with rfl|ne
-  · rfl
-  exact (Hecke.upBatch p).commute (Hecke.upBatch q) ne x
-
-lemma Hec_Up {p q : Primes} (ne : p ≠ q) (x : X) :
-    Hec p (Up q x) = Up q (Hec p x) :=
-  (Hecke.batch p).commute (Hecke.upBatch q) ne x
 
 lemma New.map {p : Primes} {n : ℕ} {x : X} (h : New p n x)
     (f : F) (hf : ∀ (g : GA) (t : X), f (g • t) = g • f t) :

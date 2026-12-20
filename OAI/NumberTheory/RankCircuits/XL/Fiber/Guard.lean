@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Terrace
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Noeth
@@ -44,9 +45,6 @@ def guard : Subgroup CX where
     fun c h => by change x.base (y.base c) = c; rw [hy.2 c h,hx.2 c h]⟩
   inv_mem' {x} hx := ⟨by rw [Duo.inv_base,map_inv,hx.1],
     fun c h => by simpa using congrArg x.base.symm (hx.2 c h).symm⟩
-
-lemma guard_mem {a} :
-    a ∈ A.guard ↔ Duo.diag cyclC a.base = a ∧ ∀ c ∈ A.K, a.base c = c := Iff.rfl
 
 lemma guard_rise {a} (h : a ∈ A.guard) :
     ∃ τ ∈ inertia q, rise q τ = a.base :=

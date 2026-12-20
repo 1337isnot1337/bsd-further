@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Strong
@@ -96,21 +97,5 @@ lemma factor_upper_ig (g : GA) :
   obtain ⟨x,k,rfl⟩ := factor_irat_ig g
   obtain ⟨b,h,γ,rfl⟩ := x.factor_upper_sg
   exact ⟨b,h,sgK γ * k,by simp [mul_assoc]⟩
-
-lemma factor_ig_upper (g : GA) :
-    ∃ b : QG, b.m.c = 0 ∧ ∃ k, ig k * irat b = g := by
-  obtain ⟨k,x,rfl⟩ := factor_ig_irat g
-  obtain ⟨b,h,γ,rfl⟩ := x.factor_sg_upper
-  exact ⟨b,h,k * sgK γ,by simp [mul_assoc]⟩
-
-lemma factor_upper_kin (q : Primes) (g : Gq q) :
-    ∃ b : Gq q, b.c = 0 ∧ ∃ k, b * kin q k = g := by
-  obtain ⟨x,h,k,e⟩ := factor_upper_ig (hereG q g)
-  exact ⟨qrat q x, by simp [h], k q, by simpa using congrArg (evG q) e⟩
-
-lemma factor_kin_upper (q : Primes) (g : Gq q) :
-    ∃ b : Gq q, b.c = 0 ∧ ∃ k, kin q k * b = g := by
-  obtain ⟨x,h,k,e⟩ := factor_ig_upper (hereG q g)
-  exact ⟨qrat q x, by simp [h], k q, by simpa using congrArg (evG q) e⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Auto

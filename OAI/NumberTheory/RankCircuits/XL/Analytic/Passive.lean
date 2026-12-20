@@ -137,14 +137,6 @@ lemma dew_eq (q : Primes) (n : ℕ) (T : ℤ_[q] × ℤ_[q]) :
     dew q n T =
       if Auto.residue q n T.2 = 0 then 1 - ZMod.stdAddChar (Auto.residue q n T.1) else 1 := rfl
 
-lemma tooth_congr (b : ℕ) (q : Primes) (n : ℕ) {S T : ℤ_[q] × ℤ_[q]}
-    (h₁ : Auto.residue q n S.1 = Auto.residue q n T.1)
-    (h₂ : Auto.residue q n S.2 = Auto.residue q n T.2) :
-    tooth b q n S = tooth b q n T := by
-  have h : resCol q n S = resCol q n T := Prod.ext h₁ h₂
-  rw [tooth, stopDelta_eq]
-  simp only [h]
-
 lemma dew_eq_zero {q : Primes} {n : ℕ} {T : ℤ_[q] × ℤ_[q]} :
     dew q n T = 0 ↔ Auto.residue q n T.1 = 0 ∧ Auto.residue q n T.2 = 0 := by
   rw [dew_eq]

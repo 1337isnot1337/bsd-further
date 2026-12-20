@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Chill
 
@@ -264,11 +265,6 @@ lemma joint_tame {S : Set (GLoc p)} (hc : IsClosed S) (a : ∀ n : ℕ, ZMod n)
     T hd hne (fun i => (htc i).isCompact) htc
   exact ⟨g,g.2,(Set.mem_iInter.mp hg o).1,
     fun n hn => (Set.mem_iInter.mp hg ⟨n,hn⟩).2⟩
-
-lemma choose_tide (p : Nat.Primes) :
-    ∃ t ∈ inertia p, ∀ n, ¬(p : ℕ) ∣ n → tame p n t = 1 := by
-  simpa using joint_tame (p := p) isClosed_univ (fun _ => 1)
-    (fun _ _ _ _ => map_one _) (fun n hn => by simpa using tame_onto hn 1)
 
 lemma div_wild (hg : g ∈ inertia p) (hh : h ∈ inertia p)
     (he : ∀ n, ¬(p : ℕ) ∣ n → tame p n g = tame p n h) : g / h ∈ wild p :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Cuts
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Noeth
@@ -67,14 +68,6 @@ lemma mixed (hn : 0 < n) (hf : f ∈ K)
   rw [mul_pow,mul_pow, pow_right_comm x i n, pow_right_comm y j n]
   rw [show f ^ n = f ^ i * f ^ j by rw [← pow_add,e]]
   silk +rotate [c.box, mul_pow f (x ^ n) i, mul_pow f (y ^ n) j]
-
-lemma vest_pair (hn : 0 < n) (hf : f ∈ R) (hx : x ∈ vest K R n f) :
-    ∃ a ∈ R, a * x = f * x ^ n := by
-  have one := c.le_vest hn hf c.box.one_mem
-  have e : n-1+1=n := Nat.sub_add_cancel hn
-  have h := c.mixed hn (c.le hf) hx one e
-  rw [one_pow,mul_one] at h
-  exact ⟨_,h,by rw [mul_assoc, ← pow_succ,e]⟩
 
 end Cuts
 

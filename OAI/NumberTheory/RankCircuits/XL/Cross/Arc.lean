@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Line
@@ -187,13 +188,5 @@ theorem link_chain
     link x y a b + link y z a b = link x z a b := by
   rw [link_disjoint xa xb ya yb, link_disjoint ya yb za zb, link_disjoint xa xb za zb]
   abel
-
-theorem link_chain_right
-    (ax : a ≠ x) (ay : a ≠ y)
-    (bx : b ≠ x) (by' : b ≠ y)
-    (cx : c ≠ x) (cy : c ≠ y) :
-    link x y a b + link x y b c = link x y a c := by
-  rw [link_swap x y a b, link_swap x y b c, link_swap x y a c,
-    ← neg_add, link_chain ax ay bx by' cx cy]
 
 end OAI.NumberTheory.RankCircuits.XL.Cross

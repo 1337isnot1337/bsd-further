@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Grooves
 
@@ -28,8 +29,6 @@ namespace Sail
 
 variable (s : Sail q)
 
-lemma push_one : s.push (one_mem _) = s := Sail.ext (slide_one _)
-
 lemma push_mul {a b} (g : a ∈ harbor q) (h : b ∈ harbor q) :
     s.push (mul_mem g h) = (s.push h).push g :=
   Sail.ext (slide_mul ..)
@@ -37,10 +36,6 @@ lemma push_mul {a b} (g : a ∈ harbor q) (h : b ∈ harbor q) :
 lemma push_pull {a} (g : a ∈ harbor q) :
     (s.push (inv_mem g)).push g = s :=
   Sail.ext (slide_slide_inv ..)
-
-lemma pull_push {a} (g : a ∈ harbor q) :
-    (s.push g).push (inv_mem g) = s :=
-  Sail.ext (slide_inv_slide ..)
 
 end Sail
 

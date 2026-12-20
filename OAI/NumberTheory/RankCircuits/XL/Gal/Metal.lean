@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.North.Seal
@@ -75,18 +76,6 @@ lemma mint_fg [Finite ι] (E : ι → IntermediateField ℚ_[p] (QL p))
   refine (Submodule.fg_pi hM).of_le fun x hm i _ => ?_
   have hi := mem_mint.mp hm i
   exact hx i _ hi.1 hi.2
-
-lemma sample_fg [Finite ι] {s : Set (ι → QL p)}
-    (hs : s.Finite) (h : ∀ x ∈ s, ∀ i, ‖x i‖ ≤ 1) :
-    (Algebra.adjoin ℤ_[p] s).toSubmodule.FG := by
-  let E i := IntermediateField.adjoin ℚ_[p] ((fun x => x i) '' s)
-  have fin (i) : FiniteDimensional ℚ_[p] (E i) := by
-    have : Finite ((fun x => x i) '' s) := hs.image _
-    exact IntermediateField.finiteDimensional_adjoin fun _ _ => Algebra.IsIntegral.isIntegral _
-  apply (mint_fg E fin).of_le
-  change Algebra.adjoin ℤ_[p] s ≤ mint E
-  exact Algebra.adjoin_le (fun x hx => mem_mint.mpr fun i =>
-    ⟨IntermediateField.subset_adjoin _ _ ⟨x, hx, rfl⟩, h x hx i⟩)
 
 lemma sample_compact {R : Subalgebra ℤ_[p] (ι → QL p)} (h : R.toSubmodule.FG) :
     IsCompact (R : Set (ι → QL p)) := by

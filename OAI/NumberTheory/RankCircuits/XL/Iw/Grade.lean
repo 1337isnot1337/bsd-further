@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Depth
@@ -89,11 +90,6 @@ lemma dim (hx : Cool D (d+1) x)
   intro l hl
   rw [gr.agree hx l l rfl (by simp [hl])]
   exact h _ hl
-
-lemma match_ink (hx : Cool D (d+1) x) (hy : Cool D (d+1) y)
-    (h : ∀ a : Multiset (Option ι), a.card = d → ink D a x = ink D a y) :
-    Cool D d (x-y) :=
-  gr.dim (hx.sub hy) fun a ha => by rw [map_sub, h a ha, sub_self]
 
 lemma fuse (hx : Cool D d x) (a b : Multiset (Option ι)) (hd : d ≤ a.card + b.card + 1) :
     ink D a (ink D b x) = ink D (a+b) x := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Flag
@@ -104,8 +105,6 @@ lemma good_top : Good ⊤ where
   isOpen _ := isOpen_univ
   eventually_top := Eventually.of_forall fun _ => rfl
 
-lemma central_top : Central ⊤ := fun _ => le_top
-
 lemma Good.inf (h : L.Good) (h' : M.Good) : Good (L ⊓ M) where
   isOpen q := (h.isOpen q).inter (h'.isOpen q)
   eventually_top := by
@@ -127,12 +126,6 @@ lemma central_plus (L : Level) : L.plus.Central :=
   fun _ => le_sup_right
 
 lemma Good.plus (h : L.Good) : L.plus.Good := h.mono (le_plus _)
-
-lemma plus_mono : Monotone plus :=
-  fun _ _ h q => sup_le_sup (h q) le_rfl
-
-lemma plus_le (h : L ≤ M) (c : M.Central) : L.plus ≤ M :=
-  fun q => sup_le (h q) (c q)
 
 section Set
 
@@ -207,9 +200,6 @@ lemma Good.isClosed_ka (h : L.Good) : IsClosed (L.ka : Set KA) :=
 
 lemma Good.compact_ka (h : L.Good) : IsCompact (L.ka : Set KA) :=
   h.isClosed_ka.isCompact
-
-lemma Good.compact_ga (h : L.Good) : IsCompact (L.ga : Set GA) :=
-  h.compact_ka.image continuous_ig
 
 end Level
 

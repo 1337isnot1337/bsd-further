@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Axis
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Hat
@@ -50,11 +51,6 @@ lemma cyclHat_pow_complex (g : Gal(ℂ/ℚ)) {x : ℂ} (hx : x ^ n = 1) :
     g x = x ^ (UnitHat.res n (cyclHat (resC g)) : ZMod n).val := by
   obtain ⟨i,_,rfl⟩ := ((primitive_zeta (NeZero.ne n)).map_of_injective arch.injective).eq_pow_of_pow_eq_one hx
   rw [map_pow, ← arch_resC, cyclHat_zeta, map_pow, pow_right_comm]
-
-lemma cyclHat_pow_loc (p : Nat.Primes) (g : GLoc p) {x : QL p} (hx : x ^ n = 1) :
-    g x = x ^ (UnitHat.res n (cyclHat (loc p g)) : ZMod n).val := by
-  obtain ⟨i,_,rfl⟩ := (via_primitive p (NeZero.ne n)).eq_pow_of_pow_eq_one hx
-  rw [map_pow, ← via_loc, cyclHat_zeta, map_pow, pow_right_comm]
 
 open Polynomial in
 lemma surjective_cyclHat_res : Surjective (fun g => UnitHat.res n (cyclHat g)) := by

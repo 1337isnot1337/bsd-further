@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Cusps
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Label
@@ -84,10 +85,6 @@ lemma push_whirl (h) : (whirl h).push (helm_harbor g) = whirl (g*h) := by
   ext
   rw [Sail.push_w,whirl_w,whirl_w,mul_inv_rev,map_mul,mul_smul,map_inv _ g]
 
-lemma whirl_action (h) (x) :
-    (whirl g).w (helm h • x) = (whirl (h⁻¹*g)).w x := by
-  rw [whirl_w,whirl_w,mul_inv_rev,inv_inv,map_mul,mul_smul]
-
 namespace Page
 
 variable (A : Page q)
@@ -104,10 +101,6 @@ lemma factor_away {l : Primes} (ne : l ≠ q) :
   have : l.val ≠ q.val := fun e => ne (Subtype.ext e)
   simp [M,Nat.factorization_mul (NeZero.ne _) (NeZero.ne _),
     q.2.factorization_pow,this.symm]
-
-lemma slot_away {l : Primes} (ne : l ≠ q) :
-    Level.full A.M l = Level.full A.N l := by
-  rw [Level.full_apply,A.factor_away ne,Level.full_apply]
 
 lemma wind_res {a b} (ha : a ∈ deck A.N) (hb : b ∈ deck A.N)
     (e : Kq.res q A.n (wind a q) = Kq.res q A.n (wind b q)) :

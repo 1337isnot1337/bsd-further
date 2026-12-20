@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Residue
@@ -126,11 +127,6 @@ lemma coins_eq (a : ZMod (p.val ^ n)) :
 
 @[simp] lemma coins_one : coins p n 1 = coin p n := by
   simpa using coins_residue p n 1
-
-lemma smul_coins (a : ℤ_[p]) (b : ZMod (p.val ^ n)) :
-    a • coins p n b = coins p n (residue p n a * b) := by
-  obtain ⟨c,rfl⟩ := ZMod.ringHom_surjective (residue p n) b
-  rw [← map_mul, coins_residue, coins_residue, mul_smul]
 
 lemma coins_injective : Function.Injective (coins p n) := by
   intro a b h

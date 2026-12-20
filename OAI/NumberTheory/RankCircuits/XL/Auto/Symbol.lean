@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Sect
@@ -71,9 +72,6 @@ def pushL (u : W →ₗ[R] V) : Symb W →ₗ[R] Symb V :=
 
 @[simp] lemma pushL_apply (u : W →ₗ[R] V) (s : Symb W) (g x y) :
     pushL u s g x y = u (s g x y) := rfl
-
-lemma pushL_shift (u : W →ₗ[R] V) (a : GA) (s : Symb W) :
-    pushL u (a • s) = a • pushL u s := rfl
 
 variable (R) in
 def value (g : GA) (x y : P) : Symb W →ₗ[R] W where

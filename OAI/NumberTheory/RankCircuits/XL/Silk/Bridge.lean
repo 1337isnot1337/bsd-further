@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Noeth
 public import Mathlib.RingTheory.Noetherian.Basic
@@ -23,12 +24,6 @@ def Safe.field (s : Safe K) : Subfield F where
   __ := s.box.ring
   inv_mem' := s.inv
 
-lemma Box.mem_ring (r : Box R) : x ∈ r.ring ↔ x ∈ R := Iff.rfl
-lemma Safe.mem_field (s : Safe K) : x ∈ s.field ↔ x ∈ K := Iff.rfl
-
-lemma Safe.subfield_field (s : Safe K) : subfield s.field = K :=
-  Span.ext fun _ => mem_subfield
-
 def Over.module (m : Over R M) (r : Box R) : Submodule r.ring F where
   carrier := M
   zero_mem' := zero_mem M
@@ -41,7 +36,6 @@ def Pocket.ideal (p : Pocket R I) (r : Box R) : Ideal r.ring where
   add_mem' := fun {x y} hx hy => show (x:F) + (y:F) ∈ I from add_mem hx hy
   smul_mem' x _ h := p.over.mul_mem x.prop h
 
-lemma Over.mem_module (m : Over R M) (r : Box R) : x ∈ m.module r ↔ x ∈ M := Iff.rfl
 lemma Pocket.mem_ideal (p : Pocket R I) (r : Box R) {x : r.ring} :
     x ∈ p.ideal r ↔ (x : F) ∈ I := Iff.rfl
 
@@ -70,9 +64,6 @@ lemma over_unpack (m : Submodule r.ring F) : Over R (r.unpack m) :=
 lemma unpack_module (m : Over R M) : r.unpack (m.module r) = M :=
   Span.ext fun _ => r.mem_unpack
 
-lemma module_unpack (m : Submodule r.ring F) : (r.over_unpack m).module r = m :=
-  SetLike.ext fun _ => r.mem_unpack
-
 variable {m n : Submodule r.ring F}
 
 lemma unpack_le : r.unpack m ≤ r.unpack n ↔ m ≤ n :=
@@ -89,9 +80,6 @@ lemma unpack_sup (m n : Submodule r.ring F) :
 
 lemma unpack_inf (m n : Submodule r.ring F) :
     r.unpack (m ⊓ n) = r.unpack m ⊓ r.unpack n :=
-  Span.ext fun _ => by simp [mem_unpack]
-
-lemma unpack_bot : r.unpack ⊥ = 0 :=
   Span.ext fun _ => by simp [mem_unpack]
 
 lemma unpack_span (s : Set F) :
@@ -177,17 +165,6 @@ lemma ideal_le (p : Pocket R I) (q : Pocket R J) : p.ideal r ≤ q.ideal r ↔ I
 lemma ideal_top (p : Pocket R I) : p.ideal r = ⊤ ↔ 1 ≤ I := by
   rw [Ideal.eq_top_iff_one, Span.one_le]
   rfl
-
-lemma fg_unpackIdeal : FG R (r.unpackIdeal i) ↔ i.FG :=
-  r.fg_unpack.trans (Submodule.fg_map_iff _ Subtype.val_injective)
-
-lemma fg_ideal (p : Pocket R I) : (p.ideal r).FG ↔ FG R I := by
-  rw [← r.fg_unpackIdeal, r.unpackIdeal_ideal]
-
-lemma prime_ideal (p : Pocket R I) : (p.ideal r).IsPrime ↔ PrimeAt R I := by
-  rw [Ideal.isPrime_iff, ne_eq, r.ideal_top]
-  exact ⟨fun ⟨n,h⟩ => ⟨r,p,n,fun x y a b => h (x := ⟨x,a⟩) (y := ⟨y,b⟩)⟩,
-    fun g => ⟨g.proper, fun {x y} => g.prime x.prop y.prop⟩⟩
 
 lemma maximal_ideal (p : Pocket R I) : (p.ideal r).IsMaximal ↔ MaxAt R I := by
   constructor

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.GRep
@@ -90,8 +91,6 @@ lemma mem_fixSl_comm {x : sl p} :
 
 def h0 : ℕ := Module.finrank (ZMod p) r.fixSl
 
-lemma h0_le : r.h0 ≤ 3 := r.fixSl.finrank_le.trans (finrank_sl p).le
-
 def IsCocycle (c : G → sl p) : Prop :=
   Continuous c ∧ ∀ g h, c (g*h) = c g + r.adj g (c h)
 
@@ -121,22 +120,9 @@ def cobd : sl p →ₗ[ZMod p] (G → sl p) where
 
 lemma cobd_apply (x : sl p) (g : G) : r.cobd x g = r.adj g x - x := rfl
 
-lemma ker_cobd : r.cobd.ker = r.fixSl := by
-  apply Submodule.ext
-  intro x
-  simp only [LinearMap.mem_ker, funext_iff, cobd_apply, Pi.zero_apply, sub_eq_zero, mem_fixSl]
-
-lemma finrank_cobd_add : Module.finrank (ZMod p) r.cobd.range + r.h0 = 3 := by
-  rw [h0, ← ker_cobd, r.cobd.finrank_range_add_finrank_ker, finrank_sl]
-
 lemma adj_continuous [IsTopologicalGroup G] (x : sl p) :
     Continuous (fun g => r.adj g x) :=
   ((r.continuous.mul continuous_const).mul (r.continuous.comp continuous_inv)).subtype_mk _
-
-lemma cobd_isCocycle [IsTopologicalGroup G] (x : sl p) : r.IsCocycle (r.cobd x) := by
-  refine ⟨(r.adj_continuous x).sub continuous_const, fun g h => ?_⟩
-  rw [cobd_apply, cobd_apply, cobd_apply, map_mul, Module.End.mul_apply, map_sub]
-  abel
 
 end Resid
 

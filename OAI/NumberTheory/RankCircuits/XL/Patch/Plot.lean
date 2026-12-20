@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Site
 
@@ -110,8 +111,6 @@ def view : (P.sites → QL p) →ₐ[ℤ_[p]] (P.s → QL p) :=
   AlgHom.pi fun Z => Pi.evalAlgHom _ _ (P.packet Z)
 
 def proj := P.view.comp P.ring.val
-
-theorem proj_apply (x : P.ring) (Z) : P.proj x Z = x.val (P.packet Z) := rfl
 
 def Exact : Prop := P.proj.range = Pages P.s
 

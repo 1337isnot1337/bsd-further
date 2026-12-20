@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Spherical
@@ -127,30 +128,5 @@ lemma Stable.mira_Up (h : Stable q (flagOne q n) x) (hn : n ≠ 0) :
     Stable q (flagOne q n) (Up q x) := by
   rw [Hecke.Up_trace]
   exact ((Hecke.lifts_fin q).upper_reps hn).stable (Hecke.diag_stable h)
-
-lemma Stable.flag_Up (h : Stable q (flag q n) x) (hn : n ≠ 0) :
-    Stable q (flag q n) (Up q x) := by
-  rw [← flagOne_sup_center] at *
-  apply ((h.mono le_sup_left).mira_Up hn).sup
-  intro z hz
-  have c := hereK_mem_center q hz
-  rw [Up, ← Batch.commute_shift _ _ (fun _ => (Subgroup.mem_center_iff.mp c _).symm),
-    (h.mono le_sup_right) z hz]
-
-lemma Fixed.gamma1_Up {N : ℕ} (h : Fixed (Level.gamma1 N) x)
-    (hN : N ≠ 0) (d : q.val ∣ N) :
-    Fixed (Level.gamma1 N) (Up q x) := by
-  intro l
-  rcases eq_or_ne l q with rfl|ne
-  · exact (h l).mira_Up (l.property.factorization_pos_of_dvd hN d).ne'
-  exact (h l).Up_away ne
-
-lemma Fixed.gamma0_Up {N : ℕ} (h : Fixed (Level.gamma0 N) x)
-    (hN : N ≠ 0) (d : q.val ∣ N) :
-    Fixed (Level.gamma0 N) (Up q x) := by
-  intro l
-  rcases eq_or_ne l q with rfl|ne
-  · exact (h l).flag_Up (l.property.factorization_pos_of_dvd hN d).ne'
-  exact (h l).Up_away ne
 
 end OAI.NumberTheory.RankCircuits.XL.Auto

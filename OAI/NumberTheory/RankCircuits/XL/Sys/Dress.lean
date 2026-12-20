@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Stock
@@ -76,9 +77,6 @@ variable {X : Type*} [MulAction GA X] {x : X}
 lemma dressed_cut (hx : Fixed (dress Q d L) x) (hq : q ∈ Q) :
     Stable q (cut q d) x := dress_in (L := L) hq ▸ hx q
 
-lemma rim_iw (hx : Fixed (rim Q L) x) (hq : q ∈ Q) :
-    Stable q (flag q 1) x := rim_in (L := L) hq ▸ hx q
-
 lemma dressed_shift (hx : Fixed (dress Q d L) x) (hq : q ∈ Q) :
     Fixed (dress Q d L) (jewel q • x) := by
   intro k
@@ -88,9 +86,6 @@ lemma dressed_shift (hx : Fixed (dress Q d L) x) (hq : q ∈ Q) :
 
 lemma dressed_pow (hx : Fixed (dress Q d L) x) (hq : q ∈ Q) (hd : d ∣ q.val - 1) :
     jewel q ^ d • x = x := cut_power (dressed_cut hx hq) hd
-
-lemma rim_jewel (hx : Fixed (rim Q L) x) (hq : q ∈ Q) :
-    jewel q • x = x := rim_iw hx hq _ (diamond_mem _)
 
 lemma undress (ord : ∀ q, orderOf (gem q) = q.val - 1)
     (hd : ∀ q ∈ Q, d ∣ q.val - 1) (hx : Fixed (dress Q d L) x)

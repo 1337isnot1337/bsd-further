@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Wind
@@ -61,15 +62,5 @@ lemma gauss_ride_integral {v : AbsoluteValue ℂ ℝ} (hv : IsNonarchimedean v) 
   refine ⟨(Duo.rat cyclC g)⁻¹ * a, ⟨k,?_⟩, by simp, fun y => ?_⟩
   · rw [Duo.mul_ga, Duo.inv_ga, Duo.rat_ga, ← hk, inv_mul_cancel_left]
   · rw [← gauss_rat hv hg ((_ * a) • y), mul_smul, smul_inv_smul]
-
-lemma cusp_residue {K : Subfield ℂ} {N} [NeZero N]
-    (hw : XPlace w) (hc : Cusp w) (hK : HasRoots K N)
-    (hx : x ∈ fiber N K) (hle : w x ≤ 1) :
-    ∃ c ∈ K, w (x - constX c) < 1 := by
-  obtain ⟨γ,hγ⟩ := agree_cusp N hw hc
-  refine ⟨_, mem_based.mp (sgAct_fiber hK hx γ).2 0,
-    (hγ.lt (sub_mem hx.1 (constX_mem_full ..))).mpr ?_⟩
-  rw [turn_apply, map_sub, sgAct, ratAct_const]
-  exact far_sub_coeff ((hγ hx.1).mp hle)
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic

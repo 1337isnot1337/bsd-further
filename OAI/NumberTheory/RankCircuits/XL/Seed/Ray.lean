@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Near
@@ -20,8 +21,6 @@ def divAdd : Additive Kˣ →+ D K where
   toFun x := divisor x.toMul.val
   map_zero' := divisor_one
   map_add' x y := divisor_mul x.toMul.ne_zero y.toMul.ne_zero
-
-lemma divAdd_apply (x : Kˣ) : divAdd (.ofMul x) = divisor (x : K) := rfl
 
 namespace D
 

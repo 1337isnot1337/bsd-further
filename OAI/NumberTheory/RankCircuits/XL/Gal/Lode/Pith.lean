@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Branch
@@ -29,9 +30,6 @@ lemma tau_period (r : LRes p q) : ∃ n : ℕ, ¬ q.val ∣ n ∧ r.rho (tau q) 
     r.continuous.continuousAt.eventually (show ∀ᶠ x in 𝓝 (r.rho 1), x = 1 by simp)
   obtain ⟨n,hn,e⟩ := (gentle_tau q).hit h
   exact ⟨n,hn,by rw [← map_pow]; exact e⟩
-
-lemma residual_finite (r : LRes p q) (g) : IsOfFinOrder (r.rho g) :=
-  isOfFinOrder_iff_isUnit.mpr (r.rho.toHomUnits g).isUnit
 
 include hq
 

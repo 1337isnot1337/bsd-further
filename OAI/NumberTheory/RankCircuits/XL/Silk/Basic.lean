@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Tactic
 public import Mathlib.Order.ModularLattice
@@ -110,9 +111,6 @@ lemma hull_empty : hull (∅ : Set F) = 0 :=
 lemma hull_singleton (x : F) : hull {x} = ⌜x⌝ :=
   eq_of_forall_ge_iff fun _ => by simp [hull_le]
 
-lemma hull_self (M : Span F) : hull (M : Set F) = M :=
-  eq_of_forall_ge_iff fun _ => hull_le
-
 lemma hull_union (s t : Set F) : hull (s ∪ t) = hull s + hull t :=
   eq_of_forall_ge_iff fun _ =>
     hull_le.trans ((Set.union_subset_iff).trans
@@ -121,14 +119,8 @@ lemma hull_union (s t : Set F) : hull (s ∪ t) = hull s + hull t :=
 lemma hull_insert (x : F) (s : Set F) : hull (insert x s) = ⌜x⌝ + hull s := by
   rw [← Set.singleton_union, hull_union, hull_singleton]
 
-lemma hull_sum (s : Finset F) : hull (s : Set F) = ∑ x ∈ s, ⌜x⌝ :=
-  eq_of_forall_ge_iff fun _ => by simp [Span.sum_le, hull_le]
-
 lemma hull_mono (h : s ⊆ t) : hull s ≤ hull t :=
   hull_le.mpr fun _ hx => mem_hull (h hx)
-
-lemma hull_range_le {ι : Sort*} {f : ι → F} : hull (Set.range f) ≤ M ↔ ∀ i, f i ∈ M := by
-  simp [hull_le]
 
 lemma range_mem_hull {ι : Sort*} (f : ι → F) (i : ι) :
     f i ∈ hull (Set.range f) := mem_hull ⟨i, rfl⟩
@@ -172,13 +164,6 @@ lemma mul_hull_induction {p : F → Prop} (zero : p 0)
     Span.mem_ofPred.mpr ⟨base a b, by rw [← neg_mul]; exact base (neg_mem a) b⟩
   exact (Span.mem_ofPred.mp (k hx)).1
 
-lemma Span.mul_induction {p : F → Prop}
-    (base : ∀ ⦃x y⦄, x ∈ M → y ∈ N → p (x * y))
-    (add : ∀ ⦃x y⦄, p x → p y → p (x + y))
-    (hx : x ∈ M * N) : p x := by
-  rw [← hull_self N] at hx
-  exact mul_hull_induction (by simpa using base (zero_mem _) (zero_mem _)) add base hx
-
 end Hull
 
 section Sum
@@ -209,27 +194,6 @@ lemma Span.mem_sum : x ∈ ∑ i ∈ s, A i ↔
       exact ⟨ha, fun j hj => (e j hj).symm ▸ hg j hj⟩
     · rw [Finset.sum_insert hi, ei, Finset.sum_congr rfl e]
 
-lemma mem_mul_sum_atom : x ∈ M * (∑ i ∈ s, ⌜f i⌝) ↔
-    ∃ g : ι → F, (∀ i ∈ s, g i ∈ M) ∧ ∑ i ∈ s, g i * f i = x := by
-  rw [Finset.mul_sum, Span.mem_sum]
-  simp only [mem_mul_atom]
-  constructor
-  · rintro ⟨a, h, rfl⟩
-    choose! g hg he using h
-    exact ⟨g, hg, Finset.sum_congr rfl he⟩
-  · rintro ⟨g, h, rfl⟩
-    exact ⟨_, fun i hi => ⟨g i, h i hi, rfl⟩, rfl⟩
-
-lemma Span.prod_mem_prod (h : ∀ i ∈ s, f i ∈ A i) :
-    ∏ i ∈ s, f i ∈ ∏ i ∈ s, A i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.prod_empty, Finset.prod_empty]; silk
-  | @insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.prod_insert hi]
-    rw [Finset.forall_mem_insert] at h
-    exact Span.mul_mem h.1 (ih h.2)
-
 lemma Box.prod_mem (r : Box R) (h : ∀ i ∈ s, f i ∈ R) : ∏ i ∈ s, f i ∈ R := by
   classical
   induction s using Finset.induction_on with
@@ -242,10 +206,6 @@ lemma Box.prod_mem (r : Box R) (h : ∀ i ∈ s, f i ∈ R) : ∏ i ∈ s, f i �
 end Sum
 
 section Pocket
-
-lemma Pocket.pow_antitone (p : Pocket R I) : Antitone (fun n : ℕ => R * I ^ n) := by
-  refine antitone_nat_of_succ_le fun n => ?_
-  silk
 
 lemma Pocket.pow_le_pow (p : Pocket R I) {n m : ℕ} (hn : 0 < n) (h : n ≤ m) :
     I ^ m ≤ I ^ n := by
@@ -266,8 +226,6 @@ lemma UnitAt.div (r : Box R) (u : UnitAt R x) (v : UnitAt R y) :
 
 lemma UnitAt.pow (r : Box R) (u : UnitAt R x) (n : ℕ) : UnitAt R (x ^ n) := by
   silk [inv_pow x n]
-
-lemma Box.unit_one (r : Box R) : UnitAt R 1 := by silk [inv_one (G := F)]
 
 lemma Box.int_mem (r : Box R) (n : ℤ) : (n : F) ∈ R := by
   simpa using zsmul_mem r.one_mem n
@@ -296,13 +254,6 @@ lemma MaxAt.field (h : MaxAt R m) (hx : x ∈ R) (g : x ∉ m) :
   obtain ⟨a, ha, e⟩ := Span.mem_add_iff.mp (Span.one_le.mp k)
   obtain ⟨y, hy, rfl⟩ := mem_atom_mul.mp ha
   exact ⟨y, hy, by silk⟩
-
-lemma maxAt_of_field (r : Box R) (p : Pocket R m) (proper : ¬1 ≤ m)
-    (h : ∀ ⦃x⦄, x ∈ R → x ∉ m → ∃ y ∈ R, x*y - 1 ∈ m) : MaxAt R m := by
-  refine ⟨r, p, proper, fun _ _ _ _ x hx => ?_⟩
-  by_contra g
-  obtain ⟨_,_,_⟩ := h (by silk) g
-  silk
 
 lemma MaxAt.prime (h : MaxAt R m) : PrimeAt R m := by
   refine ⟨h.box, h.pocket, h.proper, fun x y hx _ _ => ?_⟩

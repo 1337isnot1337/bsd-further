@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Level
@@ -67,11 +68,6 @@ lemma good_gamma0 (N : ℕ) : (gamma0 N).Good where
     · exact Eventually.of_forall fun q => by simp [gamma0, h]
     exact (large_not_dvd h).mono fun _ d => gamma0_of_not_dvd d
 
-lemma gamma0_anti {N M : ℕ} (hN : N ≠ 0) (h : M ∣ N) :
-    gamma0 N ≤ gamma0 M :=
-  fun q => flag_anti q
-    ((Nat.factorization_le_iff_dvd (ne_zero_of_dvd_ne_zero hN h) hN).mpr h _)
-
 @[simp] lemma gamma0_prime_power (q : Primes) (n : ℕ) :
     gamma0 (q.val ^ n) q = flag q n := by
   simp [gamma0, q.property.factorization_pow]
@@ -79,9 +75,6 @@ lemma gamma0_anti {N M : ℕ} (hN : N ≠ 0) (h : M ∣ N) :
 /-- Product level `flagOne`. For N=0 this is by convention trivial level (top). -/
 def gamma1 (N : ℕ) : Level :=
   fun q => flagOne q (N.factorization q.val)
-
-lemma gamma1_apply (N : ℕ) (q : Primes) :
-    gamma1 N q = flagOne q (N.factorization q.val) := rfl
 
 lemma gamma1_of_not_dvd {N : ℕ} {q : Primes} (h : ¬ q.val ∣ N) :
     gamma1 N q = ⊤ := by
@@ -93,11 +86,6 @@ lemma good_gamma1 (N : ℕ) : (gamma1 N).Good where
     by_cases h : N = 0
     · exact Eventually.of_forall fun q => by simp [gamma1, h]
     exact (large_not_dvd h).mono fun _ d => gamma1_of_not_dvd d
-
-lemma gamma1_anti {N M : ℕ} (hN : N ≠ 0) (h : M ∣ N) :
-    gamma1 N ≤ gamma1 M :=
-  fun q => flagOne_anti q
-    ((Nat.factorization_le_iff_dvd (ne_zero_of_dvd_ne_zero hN h) hN).mpr h _)
 
 @[simp] lemma gamma1_prime_power (q : Primes) (n : ℕ) :
     gamma1 (q.val ^ n) q = flagOne q n := by
@@ -114,10 +102,6 @@ lemma mem_full (N : ℕ) [NeZero N] (k : KA) :
     k ∈ (full N).ka ↔ KA.res N k = 1 := by
   rw [mem_ka, ← map_one (KA.res N), KA.res_eq_iff]
   simp [full, mem_ball]
-
-lemma full_ka (N : ℕ) [NeZero N] :
-    (full N).ka = (KA.res N).ker :=
-  SetLike.ext fun k => mem_full N k
 
 instance (N : ℕ) : (full N).ka.Normal where
   conj_mem _ hx k :=
@@ -179,9 +163,6 @@ lemma full_basis_ga :
 lemma ka_le_iff {L M : Level} : L.ka ≤ M.ka ↔ L ≤ M :=
   ⟨fun h q x hx => (single_mem_ka ..).mp (h ((single_mem_ka L q x).mpr hx)), fun h => ka_mono h⟩
 
-lemma ga_le_iff {L M : Level} : L.ga ≤ M.ga ↔ L ≤ M :=
-  ⟨fun h q x hx => (hereK_mem_ga ..).mp (h ((hereK_mem_ga L q x).mpr hx)), fun h => ga_mono h⟩
-
 lemma Good.exists_full {L : Level} (h : L.Good) :
     ∃ N, N ≠ 0 ∧ full N ≤ L := by
   obtain ⟨N,e,h⟩ := full_basis_ka.mem_iff.mp (h.isOpen_ka.mem_nhds (Subgroup.one_mem _))
@@ -218,20 +199,5 @@ lemma good_neat (q : Primes) : (neat q).Good := (good_tiny q).plus
 lemma central_neat (q : Primes) : (neat q).Central := central_plus _
 
 end Level
-
-lemma ball_basis (q : Primes) :
-    (𝓝 (1 : Kq q)).HasBasis (fun _ => True) (fun n => (ball q n : Set (Kq q))) := by
-  constructor
-  intro U
-  constructor
-  · intro h
-    have e : (fun k : KA => k q) ⁻¹' U ∈ 𝓝 (1 : KA) :=
-      (continuous_apply q).continuousAt h
-    obtain ⟨N,_,d⟩ := Level.full_basis_ka.mem_iff.mp e
-    refine ⟨N.factorization q.val, trivial, fun x hx => ?_⟩
-    have : KA.single q x q ∈ U := d ((Level.single_mem_ka (Level.full N) q x).mpr hx)
-    rwa [KA.single_self] at this
-  · rintro ⟨n,_,h⟩
-    exact mem_of_superset ((isOpen_ball q n).mem_nhds (Subgroup.one_mem _)) h
 
 end OAI.NumberTheory.RankCircuits.XL.Auto

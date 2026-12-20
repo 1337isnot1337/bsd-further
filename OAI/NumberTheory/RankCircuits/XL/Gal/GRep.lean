@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.North.Pole
@@ -145,8 +146,6 @@ lemma bar_rho_apply (g : GQ) (i j : Fin 2) :
 
 lemma bar_tr (g : GQ) : V.bar.tr g = PadicInt.toZMod (V.tr g) :=
   (map_mat_trace _ _).symm
-
-lemma bar_trFr (q : Nat.Primes) : V.bar.trFr q = PadicInt.toZMod (V.trFr q) := V.bar_tr _
 
 abbrev Irred : Prop := V.bar.Irred
 abbrev Adequate : Prop := V.bar.Adequate

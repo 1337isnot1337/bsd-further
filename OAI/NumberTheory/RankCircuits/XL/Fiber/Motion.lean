@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Point
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Peak
@@ -213,9 +214,6 @@ lemma inverse {z : A.Point} (h : Sends a x.R z.R) :
 
 lemma sends_some (x : A.Point) : ∃ z : A.Point, Sends a x.R z.R :=
   ⟨_, by simpa only [x.lands] using sends d A x.seat⟩
-
-lemma mem_stop_of (h : Sends a x.R x.R) :
-    a ∈ stop (deck (plinth q)) x.R := ⟨d,h,inverse d h⟩
 
 end Deck
 

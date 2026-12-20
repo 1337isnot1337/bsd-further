@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import OAI.NumberTheory.RankCircuits.XL.North.Prime
@@ -165,17 +166,6 @@ theorem deep_mul {n m} {x y : A} (hx : x ∈ w.deep p f n) (hy : y ∈ w.deep p 
   change stain p f l * stain p f k ∈ w.deep p f (n + m)
   rw [← stain_append]
   exact w.stain_mem_deep p f (by rw [mass_append]; exact Nat.add_le_add hl hk)
-
-theorem deep_mul_of_le {k n m} (hk : k ≤ n + m) {x y : A}
-    (hx : x ∈ w.deep p f n) (hy : y ∈ w.deep p f m) :
-    x * y ∈ w.deep p f k :=
-  w.deep_anti p f hk (deep_mul hx hy)
-
-theorem deep_pow {n} {x : A} (hx : x ∈ w.deep p f n) (m : ℕ) :
-    x ^ m ∈ w.deep p f (n*m) := by
-  induction m with
-  | zero => rw [mul_zero, pow_zero]; exact w.one_mem_deep p f
-  | succ m ih => rw [Nat.mul_succ, pow_succ]; exact deep_mul ih hx
 
 variable (p w f)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.StrongK
@@ -50,11 +51,5 @@ lemma exists_res_det (x : GL2 (ZMod N)) (u : UnitHat) (e : x.det = UnitHat.res N
   · rw [map_mul, det_diagA, mul_inv_cancel_left]
 
 end KA
-
-lemma exists_sg_lift {N : ℕ} [NeZero N] (x : GL2 (ZMod N)) (h : x.det = 1) :
-    ∃ γ, sg _ γ = x := by
-  obtain ⟨k,rfl,hk⟩ := KA.exists_res_det N x 1 (by simp [h])
-  obtain ⟨γ,e⟩ := exists_sgK_res hk N
-  exact ⟨γ, by rwa [← res_sgK]⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Auto

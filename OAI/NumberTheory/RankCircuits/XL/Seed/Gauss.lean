@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Hecke
@@ -60,8 +61,6 @@ lemma buzz_unit {x : K} (h : x ∈ D.lat (-different K)) : buzz x = 1 :=
 lemma buzz_period {x y : K} (h : x-y ∈ D.lat (-different K)) : buzz x = buzz y :=
   calc _ = buzz ((x-y)+y) := by rw [sub_add_cancel]
        _ = _ := by rw [buzz_add,buzz_unit h,one_mul]
-
-lemma buzz_norm (x : K) : ‖buzz x‖ = 1 := by simp [buzz,Complex.norm_exp,Complex.mul_re]
 
 namespace Hecke
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Tip
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Tap
@@ -26,10 +27,6 @@ def diff (r : G p → ℤ_[p]) (y : G p → R) (g h) :=
 lemma diff_sub (r : G p → ℤ_[p]) (x y : G p → R) (g h) :
     diff r (x-y) g h = diff r x g h - diff r y g h := by
   simp only [diff,Pi.sub_apply,smul_sub]; abel
-
-lemma diff_add (r : G p → ℤ_[p]) (x y : G p → R) (g h) :
-    diff r (x+y) g h = diff r x g h + diff r y g h := by
-  simp only [diff,Pi.add_apply,smul_add]; abel
 
 lemma diff_one (y : G p → R) (g h) :
     diff 1 y g h = y (g*h) - y g - y h := by simp [diff]

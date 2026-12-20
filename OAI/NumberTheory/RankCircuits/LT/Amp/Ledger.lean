@@ -81,8 +81,5 @@ abbrev placeG : Bank (GL2 (Ade K)) (fun v : Place K => GL2 v.F) where
 
 variable {K}
 
-lemma lateG (g : GL2 (Ade K)) :
-    ∀ᶠ r in cofinite, getG r g ∈ B.ballG K r := (rowG K).late g
-
 end Ade
 end OAI.NumberTheory.RankCircuits.LT

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Truncate
@@ -103,9 +104,6 @@ lemma Fixed.eq_ig [AdSmooth X] (h : Fixed L x) {k : KA} (hk : k ∈ L.ka) :
 lemma Fixed.of_eq (h : ∀ g ∈ L.ga, g • x = x) : Fixed L x :=
   fun _ _ hk => h _ ((Level.hereK_mem_ga ..).mpr hk)
 
-lemma Fixed.of_eq_ig (h : ∀ k ∈ L.ka, ig k • x = x) : Fixed L x :=
-  Fixed.of_eq (by rintro _ ⟨_,hk,rfl⟩; exact h _ hk)
-
 lemma fixed_iff [AdSmooth X] :
     Fixed L x ↔ ∀ g ∈ L.ga, g • x = x :=
   ⟨fun h _ => h.eq, Fixed.of_eq⟩
@@ -204,17 +202,6 @@ lemma Stable.shift_ig (h : Stable q U x) (a : KA)
 lemma Fixed.shift_ig (h : Fixed L x) (a : KA)
     (ha : ∀ q k, k ∈ M q → (a q)⁻¹ * k * a q ∈ L q) :
     Fixed M (ig a • x) := fun q => (h q).shift_ig a (ha q)
-
-lemma Fixed.shift_full {N : ℕ} (h : Fixed (Level.full N) x) (k : KA) :
-    Fixed (Level.full N) (ig k • x) := by
-  apply h.shift_ig
-  intro q u hu
-  simpa using Subgroup.Normal.conj_mem (inferInstanceAs (ball q _).Normal) u hu (k q)⁻¹
-
-lemma Fixed.set_shift (h : Fixed L x) (g : Gq q)
-    (v : Stable q U (hereG q g • x)) :
-    Fixed (L.set q U) (hereG q g • x) :=
-  fixed_set_iff.mpr ⟨v,fun l n => (h l).away n g⟩
 
 end
 

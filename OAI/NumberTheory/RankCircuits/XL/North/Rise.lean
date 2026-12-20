@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Snow
 
@@ -104,15 +105,6 @@ lemma rise_onto (f : Gal(ℂ/ℚ)) (hf : ∀ x ∈ snow p, f x = x) :
       (fun x => (rise_pour p g x).trans (comm x))
     have hh := DFunLike.congr_fun h
     exact DFunLike.ext _ _ hh
-
-lemma mem_snow_iff (x : ℂ) : x ∈ snow p ↔ ∀ g ∈ inertia p, rise p g x = x := by
-  refine ⟨fun hx g hg => rise_fix p hg hx, fun h => ?_⟩
-  have fix (f : Gal(ℂ/snow p)) : f x = x := by
-    obtain ⟨g,hg,he⟩ := rise_onto p (f.restrictScalars ℚ) fun z hz => f.commutes ⟨z,hz⟩
-    change f.restrictScalars ℚ x = x
-    rw [← he, h g hg]
-  obtain ⟨c,rfl⟩ := of_gal_fixed (snow p) fix
-  exact c.2
 
 scoped instance : IsAlgClosure (snow p) ℂ := ⟨inferInstance, inferInstance⟩
 scoped instance : IsGalois (snow p) ℂ := ⟨⟩

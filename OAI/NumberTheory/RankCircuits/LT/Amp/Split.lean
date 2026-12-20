@@ -45,8 +45,6 @@ def split (s : Set ι) : G ≃ₜ* (b.zone s × b.zone sᶜ) where
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
 
-lemma split_symm (s) (z) : (b.split s).symm z = z.1 * (z.2 : G) := rfl
-
 def splitWithin {H A B : Subgroup G} (d : Disjoint s t)
     (hz : H ≤ b.zone (s ∪ t)) (az : A ≤ b.zone s) (bz : B ≤ b.zone t)
     (a : A ≤ H) (c : B ≤ H)

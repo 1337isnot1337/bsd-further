@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Hum
@@ -36,9 +37,6 @@ def ofHom (f : H →* Multiplicative Phase) : Cant H where
   mul {g h} hg hh := by
     rw [dite_eq_left hg,dite_eq_left hh,dite_eq_left (H.mul_mem hg hh)]
     exact congrArg Multiplicative.toAdd (map_mul f ⟨g,hg⟩ ⟨h,hh⟩)
-
-lemma ofHom_val (f : H →* Multiplicative Phase) (g : H) :
-    (ofHom f).val g.val = (f g).toAdd := dite_eq_left g.prop
 
 def pulse {A : Type*} [Zero A] (u : Phase → A) (g : G) : A :=
   if g ∈ H then u (ν.val g) else 0

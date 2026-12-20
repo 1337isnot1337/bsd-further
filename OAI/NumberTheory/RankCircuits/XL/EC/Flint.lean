@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Transport
@@ -58,9 +59,6 @@ theorem short_ell [CharZero F] (a b : F) (h : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0) :
   ⟨isUnit_iff_ne_zero.mpr (by
     rw [Δ_of_isShortNF]
     exact mul_ne_zero (by norm_num) h)⟩
-
-theorem short_eq [E.IsShortNF] : E = short E.a₄ E.a₆ :=
-  short_ext rfl rfl
 
 variable [E.IsShortNF] [D.IsShortNF]
 

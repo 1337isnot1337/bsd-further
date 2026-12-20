@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Tide
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
@@ -130,10 +131,6 @@ lemma Froben.cycl_action {g : GLoc q} (hg : Froben q g) (ne : p ≠ q) :
   apply (via q).injective
   rw [via_loc,map_natCast,root_nat hz,map_pow]
   exact hg.root_action (by rw [← map_pow,hz,map_one]) (other_ndvd ne n)
-
-lemma cycl₁_unram (ne : p ≠ q) {g : GLoc q} (hg : g ∈ inertia q) : cycl₁ p (loc q g) = 1 := by
-  ext
-  rw [cycl₁_val, cycl_unram ne hg, Units.val_one, map_one, Units.val_one]
 
 lemma cycl₁_onto_inertia (p : Nat.Primes) (x : (ZMod p)ˣ) :
     ∃ g ∈ inertia p, cycl₁ p (loc p g) = x := by

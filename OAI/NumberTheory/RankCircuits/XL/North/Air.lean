@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Seal
 public import OAI.NumberTheory.RankCircuits.XL.North.Axis
@@ -109,8 +110,6 @@ lemma air_eq_one {g : GLoc p} : air p g = 1 ↔ g ∈ inertia p := by
     obtain ⟨x, rfl⟩ := red_surjective p x
     rw [air_red, AlgEquiv.one_apply, red_eq_iff, ← OL.norm_coe, map_sub, OL.coe_act]
     exact h _ x.bound
-
-lemma inertia_ker : inertia p = (air p).ker := Subgroup.ext fun _ => (air_eq_one p).symm
 
 lemma air_eq_drift {g : GLoc p} : air p g = drift p ↔ Froben p g := by
   constructor

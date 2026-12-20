@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Pole
 public import Mathlib.RingTheory.Valuation.ValuationSubring
@@ -101,9 +102,6 @@ instance : NormSMulClass ℤ_[p] (OL p) := ⟨fun a x => by
 
 instance : NormSMulClass (OL p) (QL p) :=
   ⟨fun a x => norm_mul (a : QL p) x⟩
-
-lemma isometry_coe : Isometry ((↑) : OL p → QL p) :=
-  AddMonoidHomClass.isometry_of_norm _ norm_coe
 
 lemma dvd_iff {x y : OL p} : x ∣ y ↔ ‖y‖ ≤ ‖x‖ := by
   constructor
@@ -247,11 +245,6 @@ lemma small_of_close {x y : QL p} (h : ‖x - y‖ < 1) : small p x = small p y 
   by_cases hy : ‖y‖ ≤ 1
   · exact (small_eq_iff p (trans x y h hy) hy).mpr h
   rw [small_out p (mt (trans y x (by rwa [norm_sub_rev])) hy), small_out p hy]
-
-lemma locally_small : IsLocallyConstant (small p) := by
-  refine (IsLocallyConstant.iff_eventually_eq _).mpr fun x => ?_
-  filter_upwards [Metric.ball_mem_nhds x one_pos] with y hy
-  exact small_of_close p (by rwa [← dist_eq_norm])
 
 instance : IsLocalHom (red p) :=
   inferInstanceAs (IsLocalHom (residue (OL p)))

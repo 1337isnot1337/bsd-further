@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Fixed
@@ -68,10 +69,6 @@ def stableSpace (R : Type*) [Semiring R]
   add_mem' := Stable.add
   smul_mem' r _ h := Stable.smul h r
 
-lemma mem_stableSpace (R : Type*) [Semiring R]
-    [Module R X] [SMulCommClass GA R X] :
-    x ∈ stableSpace R X q U ↔ Stable q U x := Iff.rfl
-
 end
 
 section
@@ -120,10 +117,6 @@ def centeredSpace (R : Type*) [Semiring R]
   zero_mem' := Centered.zero
   add_mem' := Centered.add
   smul_mem' r _ h := Centered.smul h r
-
-lemma mem_centeredSpace (R : Type*) [Semiring R]
-    [Module R X] [SMulCommClass GA R X] :
-    x ∈ centeredSpace R X ↔ Centered x := Iff.rfl
 
 end
 
@@ -175,10 +168,6 @@ def fixedSpace (R : Type*) [Semiring R]
   zero_mem' := Fixed.zero
   add_mem' := Fixed.add
   smul_mem' r _ h := Fixed.smul h r
-
-lemma mem_fixedSpace (R : Type*) [Semiring R]
-    [Module R X] [SMulCommClass GA R X] :
-    x ∈ fixedSpace R X L ↔ Fixed L x := Iff.rfl
 
 end
 

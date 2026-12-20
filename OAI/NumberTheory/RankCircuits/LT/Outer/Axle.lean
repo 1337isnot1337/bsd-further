@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Skein
@@ -29,8 +30,6 @@ lemma spoke_palm : o.spoke ≤ palm :=
 lemma axle_quats : o.axle ≤ o.quats := fun _ hg => o.spoke_palm hg
 
 lemma ax_spoke : o.ax ∈ o.spoke := Subgroup.mem_zpowers _
-lemma spike_axle : o.spike ∈ o.axle := o.ax_spoke
-
 lemma commute_ax (hg : g ∈ o.axle) : Commute o.ax (o.ρ g) := by
   obtain ⟨n, hn⟩ := hg
   rw [← hn]

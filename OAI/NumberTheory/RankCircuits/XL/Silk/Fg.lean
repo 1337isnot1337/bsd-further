@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Den
 
@@ -114,26 +115,6 @@ lemma compact (h : FG R M) (r : Box R)
     obtain ⟨j,_⟩ := (Span.directed_mem_iSup d).mp this
     obtain ⟨k,_,_⟩ := d i j
     exact ⟨k, by silk [o k]⟩
-
-lemma finite_cover (h : FG R M) (r : Box R) {s : Set F} (le : M ≤ R * Silk.hull s) :
-    ∃ t : Finset F, ↑t ⊆ s ∧ M ≤ R * Silk.hull t := by
-  classical
-  let ι := {t : Finset F // ↑t ⊆ s}
-  have : Nonempty ι := ⟨⟨∅, by simp⟩⟩
-  let f (i : ι) := R * Silk.hull (i.val : Set F)
-  have d : Directed (· ≤ ·) f := by
-    rintro ⟨u,a⟩ ⟨v,b⟩
-    refine ⟨⟨u ∪ v, by rw [Finset.coe_union]; exact Set.union_subset a b⟩, ?_, ?_⟩
-      <;> simp only [f, Finset.coe_union, hull_union]
-      <;> silk
-  have o (i : ι) : Over R (f i) := by silk
-  have w : M ≤ ⨆ i, f i := by
-    refine le.trans ((Over.iSup o).hull_le (fun x hx => ?_))
-    refine Span.mem_iSup (A := f) ⟨{x}, by simpa⟩ ?_
-    simp only [f, Finset.coe_singleton, hull_singleton]
-    silk
-  obtain ⟨i,g⟩ := h.compact r d o w
-  exact ⟨i.val,i.prop,g⟩
 
 lemma clear (h : FG R M) {s : Set F} (d : Denom R s)
     (o : Over R N) (le : M ≤ Silk.den N s) :

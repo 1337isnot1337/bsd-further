@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.DNorm
@@ -15,8 +16,6 @@ variable {K : Type} [Field K] [NumberField K]
 
 
 abbrev deg (K : Type) [Field K] [NumberField K] := Module.finrank ℚ K
-lemma deg_pos (K : Type) [Field K] [NumberField K] : 0 < deg K := Module.finrank_pos
-
 namespace D
 
 variable {I J : D K} {p : Nat.Primes}

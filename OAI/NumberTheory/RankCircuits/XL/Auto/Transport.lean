@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.SymH
@@ -41,14 +42,6 @@ open scoped Classical in
 /-- Total choice of bridge. -/
 def bridge : SymH p t →ₗ[ℤ_[p]] Sect V :=
   if h : ∃ f, IsBridge p t loop f then h.choose else 0
-
-lemma bridge_shift (g : GA) (x : SymH p t) :
-    bridge p t loop (g • x) = g • bridge p t loop x := by
-  unfold bridge
-  split
-  · next h => exact h.choose_spec.shift g x
-  · simp
-
 
 lemma isBridge_bridge (h : ∃ f, IsBridge p t loop f) :
     IsBridge p t loop (bridge p t loop) := by

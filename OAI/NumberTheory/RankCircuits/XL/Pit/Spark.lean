@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.North.Current
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Thin
@@ -55,8 +56,6 @@ lemma μ_add (a b : F p) : μ (a+b) = μ a * μ b := root_add (root_p p) a b
 lemma μ_mul (a b : F p) : μ (a*b) = μ a ^ b.val := root_mul (root_p p) a b
 
 lemma μ_zero : μ (0 : F p) = 1 := by simp [μ]
-
-lemma μ_one : μ (1 : F p) = via p (zeta p) := root_one (root_p p)
 
 lemma μ_neg (a : F p) : μ (-a) = (μ a)⁻¹ := root_neg (root_p p) a
 
