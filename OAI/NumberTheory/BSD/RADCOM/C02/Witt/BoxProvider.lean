@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxAPI
@@ -159,15 +160,6 @@ lemma box_le (w : ℝ) (B : Box) (ht : 0 ≤ t) :
   refine Eventually.of_forall fun i m => ?_
   rw [box_packed, DigitAPI.val_shift _ ht, Digit.Pos.val_bot]
   exact packed_shift_le (coord_shift_le ..)
-
-lemma box_thin (w : ℝ) (h : B.h = 0) (t : ℝ) :
-    box σ d w B t ≤ ⊥ := by
-  rw [Digit.Pos.le_iff]
-  refine Eventually.of_forall fun i m => ?_
-  have he : boxCoord σ B t m = ⊤ := by
-    simp [boxCoord, layers, h, jet_pow_zero]
-  rw [box_packed, he, packed_top]
-  exact le_top
 
 lemma box_mono (w : ℝ) (hAB : A ≤ B) (hst : s ≤ t) :
     box σ d w A s ≤ box σ d w B t := by
@@ -451,7 +443,6 @@ open OAI.NumberTheory.RankCircuits
 public theorem boxAPI [DigitAPI] [PrismAPI] : BoxAPI where
   box_val σ d w B t := BoxProof.box_val σ d w B t
   box_le σ d w B _ ht := BoxProof.box_le σ d w B ht
-  box_thin σ d w _ h t := BoxProof.box_thin σ d w h t
   box_mono σ d w _ _ hAB _ _ _ hst := BoxProof.box_mono σ d w hAB hst
   box_cross hu v g d w k _ _ hb hh _ ht hl := BoxProof.box_cross d hu v g w k hb hh ht hl
   box_suffix σ d _ _ _ _ hs ht hw := BoxProof.box_suffix σ d hs ht hw

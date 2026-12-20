@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Cell
@@ -130,11 +131,6 @@ lemma ker_comp (f : E →+ D) :
   simp only [Submodule.mem_comap, mem_ker, comp, List.mem_map, forall_exists_index,
     and_imp, forall_apply_eq_imp_iff₂, Row.ker_comp]
 
-lemma len_comp_le (f : E →+ D) :
-    (l.comp f).len ≤ l.len := by
-  rw [len, ker_comp]
-  exact l.sized.comap_le _
-
 lemma len_comp_surj (f : E →+ D) (hf : Function.Surjective f) :
     (l.comp f).len = l.len := by
   rw [len, ker_comp]
@@ -223,26 +219,5 @@ lemma shift_anti (hab : a ≤ b) : (l.shift b).ker ≤ (l.shift a).ker := by
   exact inf_le_inf (l.plus_anti hab) (uniform_anti _ hab)
 
 end Rows
-
-lemma Sized.inf_bound {M : Type*} [AddCommGroup M] [Module (Ainf p) M]
-    {L U L' U' : Submodule (Ainf p) M} (h : Sized L U) (h' : Sized L' U') :
-    len (L ⊓ L') (U ⊓ U') ≤ len L U + len L' U' := by
-  obtain ⟨hs,hb⟩ := h.inf_mono L'
-  obtain ⟨hs',hb'⟩ := h'.inf_mono U
-  rw [inf_comm L', inf_comm U'] at hs' hb'
-  rw [hs.add hs']
-  exact add_le_add hb hb'
-
-lemma Rows.uniform_gap (rs : List (Row p D)) (hab : a ≤ b) :
-    Witt.len (Rows.uniform rs b).ker (Rows.uniform rs a).ker ≤
-      (rs.map fun r => (r.k : ℝ)).sum * (b - a) := by
-  induction rs with
-  | nil => simp [Rows.uniform, len_self]
-  | cons r rs ih =>
-    rw [Rows.uniform, Rows.uniform, List.map_cons, List.map_cons,
-      Rows.ker_cons, Rows.ker_cons, List.map_cons, List.sum_cons, add_mul]
-    exact (((r.sized b).below (r.ker_anti hab)).inf_bound
-      ((Rows.uniform rs b).sized.below (Rows.uniform_anti rs hab))).trans
-        (add_le_add (r.gap hab) ih)
 
 end OAI.NumberTheory.BSD.RADCOM.Witt
