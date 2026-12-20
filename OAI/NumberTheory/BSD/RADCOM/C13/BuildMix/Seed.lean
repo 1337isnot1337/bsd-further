@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Spectrum
-public import OAI.NumberTheory.BSD.RADCOM.Mix.Copies
+public import OAI.NumberTheory.BSD.RADCOM.Mix.Defs
 
 /-!
 # Seeding Mix with realizations of aligned vectors
@@ -28,6 +28,6 @@ lemma row_μ {a : ℕ} (l : Lane a) (j) :
 class SeedService : Prop where
   exists_seed {T : Tower} {W : Coh} {a : ℕ} [T.Laws] [W.C.Linear KB] [W.Strict]
     (S : C12.Spectrum T W a) [S.Laws] :
-    ∃ A, Seed A ∧ LaneCopies A ∧ ∀ l : Lane a, S.Shows (A l) (row a)
+    ∃ A, Seed A ∧ ∀ l : Lane a, S.Shows (A l) (row a)
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

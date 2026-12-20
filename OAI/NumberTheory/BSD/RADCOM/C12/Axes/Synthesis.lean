@@ -111,11 +111,7 @@ lemma laws [T.Laws] [Pen.Laws] [Pen.FamilyAPI T W] [H.Laws]
   semi hf _ hu := by
     rw [← Exhibits.gram hf ho]
     exact (Exhibits.diag hf).semi_E (Exhibits.axis hf) hu
-  congr hf eq := by
-    obtain ⟨d,h,k,f⟩ := hf
-    exact ⟨d, h, k, fun i hi => by rw [f i hi, eq i hi]⟩
   iso hf := Exhibits.iso hf
-  prod hf := Exhibits.prod hf
   joint hf hg j hk := by
     have f := (Exhibits.diag hf).family
     have g := (Exhibits.diag hg).family
@@ -127,12 +123,6 @@ lemma laws [T.Laws] [Pen.Laws] [Pen.FamilyAPI T W] [H.Laws]
     obtain ⟨d,h,k,f⟩ := hf
     exact ⟨d.slice sub, fun i hi => h i (sub hi), k.slice,
       fun i hi => (d.vec_slice sub hi).trans (f i (sub hi))⟩
-  ren {F v s e} hf he sub := by
-    obtain ⟨d,h,k,f⟩ := hf
-    have ce : ∀ i ∈ s, color (e i) = color i :=
-      fun i hi => (h _ (sub i hi)).trans (he i hi).symm
-    exact ⟨d.ren ce sub, he, k.ren ce,
-      fun i hi => (d.vec_ren ce sub hi).trans (f _ (sub i hi))⟩
   of_one hf := Exhibits.of_one hh hf
   exists_shows := Exhibits.rich hh hor
 
