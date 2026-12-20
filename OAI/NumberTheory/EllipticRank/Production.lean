@@ -2,6 +2,7 @@ module
 
 public import OAI.NumberTheory.EllipticRank.Desk.Result
 public import OAI.NumberTheory.EllipticRank.Desk.Luxury
+public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
 
 import OAI.NumberTheory.EllipticRank.Apex.Hospitality
 import OAI.NumberTheory.EllipticRank.Star.Main
@@ -23,14 +24,14 @@ import OAI.NumberTheory.RankCircuits.W.Rules
 namespace OAI.NumberTheory.EllipticRank
 open OAI.NumberTheory.RankCircuits
 
-public theorem production (lux : Desk.Luxury) : PNT.Effective ∧ Desk.Arranges := by
+public theorem production (lux : Desk.Luxury) : Zeta.RH ℚ ∧ Desk.Arranges := by
   have := prismAPI
   have := Spectrum.wapi_of_prism
 
   -- Prices to tensor geometry, inventory and uniform fees
   have host := Apex.hospitality Star.star_done
   have gate := Gate.fullAudience
-  obtain ⟨fees,hp⟩ := Casting.fees host
+  obtain ⟨fees,rh⟩ := Casting.fees host
 
   -- Phase sampling and veto
   have geo := Geo.relative (fun c V => SAM.sampling c V)
@@ -40,6 +41,6 @@ public theorem production (lux : Desk.Luxury) : PNT.Effective ∧ Desk.Arranges 
 
   -- Refine around a requested concert
   have flux := Flux.reduction PlateBuild.build XTR.solver
-  exact ⟨hp, Desk.arranges flux Desk.sheet_music lux Desk.rebase_done raw⟩
+  exact ⟨rh, Desk.arranges flux Desk.sheet_music lux Desk.rebase_done raw⟩
 
 end OAI.NumberTheory.EllipticRank

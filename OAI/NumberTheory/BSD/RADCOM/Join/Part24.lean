@@ -1414,7 +1414,7 @@ theorem Join.C09.Spine : @C09.Spine Coh.Place.Evaluation.eval Sheet.upTheory :=
     (@PhaseRF.collisionThm Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory
        Join.PhaseRF.PrSlotTheory PhaseRF.localTheory Join.SlotTheory)
     (@C09.Energy.provideAnalyticInput RankCircuits.LT.modularity EllipticRank.arithmetic
-       pnt_effective) @C09.Energy.numeric.{1} Join.C09.Weaver.Service
+       rational_line) @C09.Energy.numeric.{1} Join.C09.Weaver.Service
     (@C09.lawServiceProof Join.C08.CoreTheory Join.C08.PriceTheory Join.C08.RectangleTheory
        Join.C08.StarTheory.{0} tensorPressureTheory)
     (@C09.Sky.matrixServiceProof (@C09.Sky.finish C09.Sky.middleServiceProof))

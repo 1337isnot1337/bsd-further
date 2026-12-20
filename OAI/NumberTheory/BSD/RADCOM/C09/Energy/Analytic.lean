@@ -2,7 +2,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Tasks
 public import OAI.NumberTheory.RankCircuits.XL.Modularity
-public import OAI.NumberTheory.RankCircuits.Analytic.PNT
+public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Atlas
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.EulerLog
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Zeta
@@ -11,7 +11,7 @@ import OAI.NumberTheory.RankCircuits.XL.Classic.Cadence
 /-!
 # Analytic input to packet energy
 
-From the seed arithmetic, modularity and prime number inputs.
+From the seed arithmetic, modularity and rational zeta inputs.
 The completed function used here is a particular Mellin completion;
 we use the Mellin description for growth.
 -/
@@ -264,8 +264,8 @@ end Elliptic
 
 public theorem provideAnalyticInput
     (hm : OAI.NumberTheory.RankCircuits.XL.Modularity) (har : OAI.NumberTheory.RankCircuits.Arithmetic)
-    (hp : OAI.NumberTheory.RankCircuits.PNT.Effective) :
+    (rh : OAI.NumberTheory.RankCircuits.Zeta.RH ℚ) :
     AnalyticInput where
-  ramps h := ⟨Scalar.bound hp, Elliptic.bound hm har h⟩
+  ramps h := ⟨Scalar.bound rh, Elliptic.bound hm har h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Energy

@@ -14,8 +14,8 @@ open OAI.NumberTheory.RankCircuits
 
 public theorem arithmetic : Arithmetic := by
   have := placeAPI
-  obtain ⟨hp,setup⟩ := production Desk.luxury
-  apply Down.finish hp setup
+  obtain ⟨rh,setup⟩ := production Desk.luxury
+  apply Down.finish rh setup
 
   -- Activation
   intro _ _

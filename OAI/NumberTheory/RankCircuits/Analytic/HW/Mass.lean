@@ -1,252 +1,222 @@
 module
+public import OAI.NumberTheory.RankCircuits.Analytic.HW.Scalar
+public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
+import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Zeta
+import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Formula
 
-public import OAI.NumberTheory.RankCircuits.Analytic.HW.Lap
-
-@[expose] public section
-
+/-! The triangular window is the second difference of the scalar ramp. -/
 noncomputable section
-
 namespace OAI.NumberTheory.RankCircuits.HW
 
-open Window MeasureTheory Set Real
-
-def cut (S : Set Nat.Primes) (x : ℝ) : Finset PPIdx :=
-  ((finite_shift_le x).subset
-    (show {i : PPIdx | i.1 ∈ S ∧ shift i ≤ x} ⊆ _ from fun _ hi => hi.2)).toFinset
+open Window Real Set
+open OAI.NumberTheory.BSD.RADCOM (logPrime)
+open OAI.NumberTheory.BSD.RADCOM.C09.Energy (Coarse ramps polar)
 
 variable (S : Set Nat.Primes)
 
-lemma mem_cut {x : ℝ} {i : PPIdx} : i ∈ cut S x ↔ i.1 ∈ S ∧ shift i ≤ x :=
-  Set.Finite.mem_toFinset _
+private def primes (a : ℝ) := ((finite_logp_le a).subset
+    (show {p : Nat.Primes | p ∈ S ∧ logp p ≤ a} ⊆ _ from fun _ h => h.2)).toFinset
 
-lemma cut_sum {x y : ℝ} (h : x ≤ y) (a : PPIdx → ℝ) :
-    ∑ i ∈ cut S x, a i = ∑ i ∈ cut S y, if shift i ≤ x then a i else 0 := by
+private def box (a : ℝ) : Finset PPIdx := primes S a ×ˢ Finset.univ
+
+private lemma in_box {q : PPIdx} {a : ℝ} : q ∈ box S a ↔ q.1 ∈ S ∧ logp q.1 ≤ a := by
+  simp [box, primes]
+
+private lemma ramp_sum {a x : ℝ} (hx : |x| ≤ a) :
+    ramps S (fun _ _ => 1) x = ∑ q ∈ box S a, weight q * max (|x|-shift q) 0 := by
   classical
-  rw [← Finset.sum_filter]
-  congr 1
-  ext i
-  simp only [Finset.mem_filter, mem_cut]
-  exact ⟨fun ⟨hi,hl⟩ => ⟨⟨hi,hl.trans h⟩,hl⟩, fun ⟨⟨hi,_⟩,hl⟩ => ⟨hi,hl⟩⟩
+  let f (p : Nat.Primes) := ∑ b : Bool, weight (p,b) * max (|x|-shift (p,b)) 0
+  have e : ramps S (fun _ _ => 1) x = ∑' p : S, f p := by
+    refine tsum_congr fun p => ?_
+    rw [show Finset.Icc (1:ℕ) 2 = {1,2} by decide]
+    simp [f, weight, shift, ppow, logp, logPrime, add_comm]
+  rw [e,tsum_subtype S f,tsum_eq_sum (s := primes S a),box,Finset.sum_product]
+  · exact Finset.sum_congr rfl fun p hp =>
+      indicator_of_mem (show p ∈ S from ((Set.Finite.mem_toFinset _).mp hp).1) f
+  intro p hp
+  by_cases hs : p ∈ S
+  · rw [indicator_of_mem hs]
+    have hl : a < logp p := lt_of_not_ge fun h => hp ((Set.Finite.mem_toFinset _).mpr ⟨hs,h⟩)
+    exact Finset.sum_eq_zero fun b _ => mul_eq_zero_of_right _ (max_eq_right
+      (sub_nonpos.mpr ((hx.trans hl.le).trans (logp_le_shift (p,b)))))
+  exact indicator_of_notMem hs _
 
-def mass (x : ℝ) : ℝ := ∑ i ∈ cut S x, weight i
-def raw (x : ℝ) : ℝ := ∑ i ∈ cut S x, logp i.1
+private lemma triangle (x h a : ℝ) (hh : 0 ≤ h) (ha : 0 ≤ a) :
+    max (|x+h|-a) 0 + max (|x-h|-a) 0 - 2 * max (|x|-a) 0 =
+      max (h-|x-a|) 0 + max (h-|x+a|) 0 := by
+  have reflect (y : ℝ) : max (|y|-a) 0 = max (y-a) 0 + max (-y-a) 0 := by
+    simp only [abs_eq_max_neg, max_def]; grind
+  have step (y : ℝ) : max (y+h) 0 + max (y-h) 0 - 2 * max y 0 = max (h-|y|) 0 := by
+    simp only [abs_eq_max_neg, max_def]; grind
+  simp_rw [reflect]
+  rw [show |x+a| = |-x-a| by rw [← neg_add', abs_neg], ← step, ← step]
+  simp only [show x+h-a = x-a+h by ring,show x-h-a = x-a-h by ring,
+    show -(x+h)-a = -x-a-h by ring,show -(x-h)-a = -x-a+h by ring]
+  ring
 
-lemma cut_mono {x y : ℝ} (h : x ≤ y) : cut S x ⊆ cut S y := by
-  intro i hi
-  rw [mem_cut] at *
-  exact ⟨hi.1, hi.2.trans h⟩
+private def delta (x h : ℝ) := ∑ q ∈ box S (|x|+h), weight q *
+  (max (h-|x-shift q|) 0 + max (h-|x+shift q|) 0)
 
+private def gain (h : ℝ) := 4 * (exp (h/2) + exp (-h/2) - 2)
 
-lemma mass_mono : Monotone (mass S) :=
-  fun _ _ h => Finset.sum_le_sum_of_subset_of_nonneg (cut_mono S h) (fun i _ _ => (weight_pos i).le)
+private def err (x : ℝ) := ramps S (fun _ _ => 1) x - polar x
 
-lemma raw_mono : Monotone (raw S) :=
-  fun _ _ h => Finset.sum_le_sum_of_subset_of_nonneg (cut_mono S h) (fun i _ _ => (logp_pos i.1).le)
-
-lemma raw_all (x : ℝ) : raw univ x = PNT.W x + PNT.W (x/2) := by
-  classical
-  let u := (PNT.primesLE x) ×ˢ ({false} : Finset Bool)
-  let v := (PNT.primesLE (x/2)) ×ˢ ({true} : Finset Bool)
-  have e : cut univ x = u ∪ v := by
-    ext ⟨p,b⟩
-    cases b <;> simp [mem_cut, ppow, shift, u, v, PNT.logp, logp]
-    exact (le_div_iff₀' (by norm_num)).symm
-  have hd : Disjoint u v := Finset.disjoint_left.mpr fun i hi hj => by
-    simp [u,v] at hi hj
-    grind
-  rw [raw, e, Finset.sum_union hd, PNT.W_eq_sum, PNT.W_eq_sum]
-  simp [u,v,PNT.logp,logp]
-
-
-lemma raw_gap (hS : Sᶜ.Finite) : ∃ B, 0 ≤ B ∧ ∀ x, |raw univ x - raw S x| ≤ B := by
-  classical
-  refine ⟨∑ i ∈ hS.toFinset ×ˢ Finset.univ, logp (i : PPIdx).1,
-    Finset.sum_nonneg (fun i _ => (logp_pos _).le), fun x => ?_⟩
-  have hsub : cut S x ⊆ cut univ x := fun i hi => by
-    rw [mem_cut] at *
-    exact ⟨trivial, hi.2⟩
-  unfold raw
-  rw [← Finset.sum_sdiff_eq_sub hsub, abs_of_nonneg (Finset.sum_nonneg (fun i _ => (logp_pos _).le))]
-  refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun i _ _ => (logp_pos _).le)
-  intro i hi
-  simp [mem_cut] at hi ⊢
-  exact fun h => (hi.2 h).not_ge hi.1
-
-
-lemma raw_est (hS : Sᶜ.Finite) (hp : PNT.Effective) :
-    ∃ C, 0 < C ∧ ∀ x, 0 ≤ x → |raw S x - exp x| ≤ C * exp (x/2) * (1+x)^2 := by
-  obtain ⟨A,hA,h⟩ := hp
-  obtain ⟨B,hB,h'⟩ := raw_gap S hS
-  refine ⟨2*A+1+B, by cash, fun x hx => ?_⟩
-  have h1 := h' x
-  rw [raw_all] at h1
-  have he : |raw S x - exp x| ≤
-      B + A*exp (x/2)*(1+x)^2 + (exp (x/2) + A*exp (x/2/2)*(1+x/2)^2) := by
-    cash only [h1, h x hx, h (x/2) (by cash), exp_pos (x/2)]
-  have h2 : A*exp (x/2/2)*(1+x/2)^2 ≤ A*exp (x/2)*(1+x)^2 := by
-    gcongr <;> cash
-  refine he.trans ?_
-  have hex : 1 ≤ exp (x/2) := one_le_exp (by cash)
-  have hsq : 1 ≤ (1+x)^2 := by cash
-  cash only [h2, le_mul_of_one_le_right hB (one_le_mul_of_one_le_of_one_le hex hsq),
-    le_mul_of_one_le_right (exp_pos (x/2)).le hsq]
-
-private lemma int_weight (i : PPIdx) (x : ℝ) (hi : shift i ≤ x) :
-    (∫ t in Ioc 0 x, (if shift i ≤ t then logp i.1 else 0) * (exp (-t/2)/2)) =
-      weight i - logp i.1 * exp (-x/2) := by
-  have he (t : ℝ) : (if shift i ≤ t then logp i.1 else 0) * (exp (-t/2)/2) =
-      (Ici (shift i)).indicator (fun t => logp i.1 * (exp (-t/2)/2)) t := by
-    simp [indicator, ite_mul]
-  have hlo := width_pos.trans (width_lt_shift i)
-  have hi' : Ioc 0 x ∩ Ici (shift i) = Icc (shift i) x := by
-    ext t; exact ⟨fun h => ⟨h.2,h.1.2⟩, fun h => ⟨⟨hlo.trans_le h.1,h.2⟩,h.1⟩⟩
-  simp_rw [he]
-  rw [setIntegral_indicator measurableSet_Ici, hi', integral_Icc_eq_integral_Ioc,
-    integral_const_mul, ← intervalIntegral.integral_of_le hi]
-  have hd (t : ℝ) : HasDerivAt (fun y => -exp (-y/2)) (exp (-t/2)/2) t :=
-    ((hasDerivAt_id' t).neg.div_const 2).exp.neg.congr_deriv (by cash)
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hd t)
-    ((by fun_prop : Continuous _).intervalIntegrable _ _)]
-  cash unfold [weight]
-
-lemma mass_int (x : ℝ) :
-    (∫ t in Ioc 0 x, raw S t * (exp (-t/2)/2)) =
-      mass S x - raw S x * exp (-x/2) := by
-  unfold raw mass
-  rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
-  have he : ∀ t ∈ Ioc 0 x, (∑ i ∈ cut S t, logp i.1) * (exp (-t/2)/2) =
-      ∑ i ∈ cut S x, (if shift i ≤ t then logp i.1 else 0) * (exp (-t/2)/2) := by
-    intro t ht; rw [cut_sum S ht.2, Finset.sum_mul]
-  rw [setIntegral_congr_fun measurableSet_Ioc he, integral_finsetSum]
-  · exact Finset.sum_congr rfl (fun i hi => int_weight i x ((mem_cut S).mp hi).2)
-  · intro i _
-    have hmono : Monotone (fun t => if shift i ≤ t then logp i.1 else 0) := by
-      intro t u h; dsimp; split_ifs <;> cash [logp_pos i.1]
-    exact (hmono.intervalIntegrable.mul_continuousOn
-      (g := fun t => exp (-t/2)/2) (by fun_prop)).1
-
-lemma mass_est (hS : Sᶜ.Finite) (hp : PNT.Effective) :
-    ∃ C, 0 < C ∧ ∀ x, |mass S x - 2*exp (x/2)| ≤ C * (1+max x 0)^3 := by
-  obtain ⟨A,hA,h⟩ := raw_est S hS hp
-  refine ⟨A+2, by cash, fun x => ?_⟩
-  rcases le_total x 0 with hx|hx
-  · have hc : cut S x = ∅ := Finset.eq_empty_of_forall_notMem
-      (fun i hi => (width_pos.trans (width_lt_shift i)).not_ge (((mem_cut S).mp hi).2.trans hx))
-    rw [mass, hc, Finset.sum_empty, max_eq_right hx]
-    cash [exp_pos (x/2), exp_le_one_iff.mpr (show x/2 ≤ 0 by cash)]
-  rw [max_eq_left hx]
-  have hrt (t) (ht : 0 ≤ t) : |raw S t * exp (-t/2) - exp (t/2)| ≤ A*(1+t)^2 := by
-    rw [neg_div, exp_neg, ← div_eq_mul_inv, div_sub' (exp_pos _).ne', abs_div,
-      abs_of_pos (exp_pos _), div_le_iff₀ (exp_pos _), ← exp_add, add_halves]
-    cash only [h t ht]
-  have hd (t : ℝ) : HasDerivAt (fun t => exp (t/2)) (exp (t/2)/2) t :=
-    ((hasDerivAt_id' t).div_const 2).exp.congr_deriv (by cash)
-  have hc : Continuous (fun t => exp (t/2)/2) := by fun_prop
-  have hn (t : ℝ) (ht : t ∈ Ioc 0 x) :
-      ‖raw S t * (exp (-t/2)/2) - exp (t/2)/2‖ ≤ A*(1+x)^2 := by
-    have hle : A*(1+t)^2 ≤ A*(1+x)^2 := by
-      have := ht.1; gcongr; exact ht.2
-    rw [Real.norm_eq_abs]
-    cash only [hrt t ht.1.le, hle]
-  have hi := norm_setIntegral_le_of_norm_le_const (μ := volume) measure_Ioc_lt_top hn
-  rw [integral_sub (((raw_mono S).intervalIntegrable.mul_continuousOn (by fun_prop)).1)
-      (hc.integrableOn_Icc.mono_set Ioc_subset_Icc_self),
-    mass_int, ← intervalIntegral.integral_of_le hx,
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hd t) (hc.intervalIntegrable 0 x),
-    zero_div, exp_zero, Real.norm_eq_abs, volume_real_Ioc_of_le hx, sub_zero] at hi
-  cash only [hi, hrt x hx, one_le_pow₀ (show 1 ≤ 1+x by cash) (n := 3)]
-
-
-lemma patch_bound (hS : Sᶜ.Finite) (hp : PNT.Effective) :
-    ∃ C, 0 < C ∧ ∀ d, ∑ q ∈ patch S d, weight q ≤ C * exp (d/2) := by
-  obtain ⟨A,hA,h⟩ := mass_est S hS hp
-  obtain ⟨B,hB,h'⟩ := sub_exp (f := fun t => mass S t - 2*exp (t/2))
-    ⟨A, 3, hA, fun t ht => by simpa [max_eq_left ht] using h t⟩ (show (0:ℝ)<1/2 by cash)
-  have hm (t) : mass S t ≤ (B+2)*exp (t/2) := by
-    by_cases ht : 0 ≤ t
-    · specialize h' t ht
-      rw [one_div, inv_mul_eq_div] at h'
-      cash only [h']
-    have hc : cut S t = ∅ := Finset.eq_empty_of_forall_notMem
-      (fun i hi => ht ((width_pos.trans (width_lt_shift i)).le.trans ((mem_cut S).mp hi).2))
-    rw [mass,hc,Finset.sum_empty]
-    positivity
-  refine ⟨(B+2)*exp (1/2), by positivity, fun d => ?_⟩
-  rw [mul_assoc, ← exp_add, ← add_div]
-  refine le_trans ?_ (hm _)
-  refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun i _ _ => (weight_pos i).le)
-  intro i hi
-  obtain ⟨hp',hd⟩ := (mem_patch S).mp hi
-  exact (mem_cut S).mpr ⟨hp', by cash only [hd]⟩
-
-
-lemma ker_mass (x : ℝ) :
-    kernel S (fun _ => 1) x =
-      ∫ u in Ico 0 width, mass S (x+u) - mass S (x+u-width) := by
-  rw [kernel_eq_sum _ _ _ (cut S (x+width)) (fun i hi => ((mem_cut S).mp hi).1)
-    (fun i hi he => (mem_cut S).mpr ⟨hi, by cash⟩)]
-  have h (u : ℝ) (hu : u ∈ Ico 0 width) : mass S (x+u) - mass S (x+u-width) =
-      ∑ i ∈ cut S (x+width), slice x (shift i) (weight i) u := by
-    unfold mass
-    rw [cut_sum S (show x+u ≤ x+width by cash [hu.2]),
-      cut_sum S (show x+u-width ≤ x+width by cash [hu.2,width_pos]),
+private lemma delta_eq (x h : ℝ) (hh : 0 ≤ h) :
+    delta S x h - gain h * (exp (x/2) + exp (-x/2)) =
+      (err S (x+h) - err S x) + (err S (x-h) - err S x) := by
+  have e : delta S x h = ramps S (fun _ _ => 1) (x+h) + ramps S (fun _ _ => 1) (x-h)
+      - 2 * ramps S (fun _ _ => 1) x := by
+    rw [delta, ramp_sum S ((abs_add_le x h).trans (by rw [abs_of_nonneg hh])),
+      ramp_sum S ((abs_sub x h).trans (by rw [abs_of_nonneg hh])),
+      ramp_sum S (le_add_of_nonneg_right hh), Finset.mul_sum, ← Finset.sum_add_distrib,
       ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    unfold slice
-    split_ifs <;> grind [width_pos]
-  rw [setIntegral_congr_fun measurableSet_Ico h,
-    integral_finsetSum _ (fun i _ => slice_integrable _ _ _)]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [slice_integral, smul_eq_mul]
-  cash
+    refine Finset.sum_congr rfl fun q _ => ?_
+    rw [← triangle _ _ _ hh (width_pos.le.trans (width_lt_shift _).le)]
+    ring
+  have p : gain h * (exp (x/2) + exp (-x/2)) = polar (x+h) + polar (x-h) - 2*polar x := by
+    simp only [gain,polar,sub_eq_add_neg,neg_add,neg_neg,add_div,exp_add]
+    ring
+  rw [e,p]; unfold err; ring
 
+private lemma difference {C : ℝ} (hC : ∀ x y : ℝ,
+    |(ramps S (fun _ _ => 1) x - polar x) - (ramps S (fun _ _ => 1) y - polar y)| ≤
+      C * (1 + |x-y|)) (x h : ℝ) (hh : 0 ≤ h) :
+    |delta S x h - gain h * (exp (x/2) + exp (-x/2))| ≤ 2*C*(1+h) := by
+  have u := hC (x+h) x
+  have v := hC (x-h) x
+  rw [add_sub_cancel_left,abs_of_nonneg hh] at u
+  rw [sub_sub_cancel_left,abs_neg,abs_of_nonneg hh] at v
+  rw [delta_eq S x h hh]; unfold err
+  exact abs_le.mpr (by constructor <;> linarith [(abs_le.mp u).1,(abs_le.mp u).2,
+    (abs_le.mp v).1,(abs_le.mp v).2])
 
-private lemma pole_int (x : ℝ) :
-    (∫ u in Ico 0 width, 2*exp ((x+u)/2) - 2*exp ((x+u-width)/2)) =
-      tentMoment * exp (x/2) := by
-  have hd (u : ℝ) : HasDerivAt (fun t => -2*exp (-(1/2)*t)) (exp (-(1/2)*u)) u :=
-    (((hasDerivAt_id' u).const_mul _).exp.const_mul _).congr_deriv (by cash)
-  have hb : boxR (-(1/2)) = 2 - 2*exp (-(1/2)*width) := by
-    rw [boxR, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hd u)
-      ((by fun_prop : Continuous _).intervalIntegrable _ _), mul_zero, exp_zero]
-    cash
-  rw [integral_Ico_eq_integral_Ioc, ← intervalIntegral.integral_of_le width_pos.le,
-    tentMoment_eq, momentR, hb, boxR, ← intervalIntegral.integral_mul_const,
-    ← intervalIntegral.integral_mul_const]
-  refine intervalIntegral.integral_congr fun u _ => ?_
-  rw [show (x+u-width)/2=(x+u)/2+-(1/2)*width by cash,
-    show (x+u)/2=x/2+(1/2)*u by cash, exp_add, exp_add, exp_add]
-  cash
+private lemma moment_gain : tentMoment = gain width := by
+  have h (a : ℝ) : boxR a * a = exp (a*width) - 1 := by
+    have hd (x : ℝ) : HasDerivAt (fun t => exp (a*t)) (exp (a*x)*a) x :=
+      by simpa using ((hasDerivAt_id' x).const_mul a).exp
+    rw [boxR, ← intervalIntegral.integral_mul_const,
+      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hd u)
+        ((by fun_prop : Continuous _).intervalIntegrable _ _),mul_zero,exp_zero]
+  have prod : exp (width/2) * exp (-width/2) = 1 := by
+    rw [← exp_add,show width/2 + -width/2 = 0 by ring,exp_zero]
+  rw [tentMoment_eq, momentR, gain,
+    show boxR (1/2) = 2 * (exp (width/2) - 1) by
+      rw [show width/2 = 1/2*width by ring, ← h]; ring,
+    show boxR (-(1/2)) = 2 * (1 - exp (-width/2)) by
+      have e := h (-(1/2)); rw [show -(1/2)*width = -width/2 by ring] at e; linarith]
+  linear_combination -4 * prod
 
+private lemma at_width (x : ℝ) (hx : 0 ≤ x) : delta S x width = kernel S (fun _ => 1) x := by
+  rw [kernel_eq_sum _ _ _ (box S (|x|+width)) (fun q h => ((in_box S).mp h).1)]
+  · refine Finset.sum_congr rfl fun q _ => ?_
+    rw [abs_of_pos (show 0 < x+shift q by linarith [width_pos,width_lt_shift q]),
+      max_eq_right (show width - (x+shift q) ≤ 0 by linarith [width_lt_shift q]),add_zero,mul_one]
+    rfl
+  intro q hq h
+  exact (in_box S).mpr ⟨hq,(logp_le_shift q).trans (by linarith [(abs_lt.mp h).1,le_abs_self x])⟩
 
-lemma z_poly (hS : Sᶜ.Finite) (hp : PNT.Effective) : polyBound (Z S) := by
-  obtain ⟨A,hA,h⟩ := mass_est S hS hp
-  refine ⟨16*A+|tentMoment|, 3, by positivity, fun x hx => ?_⟩
-  have ht (t : ℝ) (ht : t ≤ x+width) : |mass S t - 2*exp (t/2)| ≤ 8*A*(1+x)^3 := by
-    rw [show 8*A*(1+x)^3 = A*(2*(1+x))^3 by cash]
-    refine (h t).trans ?_
-    gcongr
-    cash [width_lt_half]
-  have hb (u : ℝ) (hu : u ∈ Ico 0 width) :
-      ‖mass S (x+u) - mass S (x+u-width) -
-        (2*exp ((x+u)/2)-2*exp ((x+u-width)/2))‖ ≤ 16*A*(1+x)^3 := by
-    rw [Real.norm_eq_abs]
-    cash only [ht (x+u) (by cash [hu.2]), ht (x+u-width) (by cash [hu.2,width_pos])]
-  have hi := norm_setIntegral_le_of_norm_le_const (μ := volume) measure_Ico_lt_top hb
-  have hm : Monotone (fun u => mass S (x+u)) := fun a b h => mass_mono _ (by cash)
-  have hm' : Monotone (fun u => mass S (x+u-width)) := fun a b h => mass_mono _ (by cash)
-  rw [integral_sub, ← ker_mass, pole_int, Real.norm_eq_abs, volume_real_Ico_of_le width_pos.le,
-    sub_zero] at hi
+private lemma patch_le (x : ℝ) : ∑ q ∈ patch S x, weight q ≤ delta S x 2 := by
+  have sub : patch S x ⊆ box S (|x|+2) := by
+    intro q h
+    obtain ⟨hq,h⟩ := (mem_patch S).mp h
+    exact (in_box S).mpr ⟨hq,(logp_le_shift q).trans (by linarith [(abs_le.mp h).1,le_abs_self x])⟩
+  unfold delta
+  refine le_trans ?_ (Finset.sum_le_sum_of_subset_of_nonneg sub fun q _ _ =>
+    mul_nonneg (weight_pos q).le (add_nonneg (le_max_right ..) (le_max_right ..)))
+  refine Finset.sum_le_sum fun q h => le_mul_of_one_le_right (weight_pos q).le ?_
+  exact le_add_of_le_of_nonneg (le_max_of_le_left (by linarith [((mem_patch S).mp h).2]))
+    (le_max_right ..)
 
-  · rw [Z, mul_add, ← sub_sub, add_mul]
-    refine (abs_sub _ _).trans (add_le_add (hi.trans (mul_le_of_le_one_right (by positivity)
-      (by cash [width_lt_half]))) ?_)
-    rw [abs_mul, abs_of_pos (exp_pos _)]
-    exact mul_le_mul_of_nonneg_left ((exp_le_one_iff.mpr (by cash)).trans
-      (one_le_pow₀ (by cash))) (abs_nonneg _)
-  · exact ((hm.intervalIntegrable (a := -1) (b := width)).sub hm'.intervalIntegrable).1.mono_set
-      (fun u hu => ⟨by cash [hu.1], hu.2.le⟩)
-  · exact (by fun_prop : Continuous
-      (fun u => 2*exp ((x+u)/2)-2*exp ((x+u-width)/2))).integrableOn_Icc.mono_set Ico_subset_Icc_self
+open MeasureTheory Filter
+
+/-- A bounded first difference gives a uniformly bounded Laplace transform of
+the second difference. Translating the exponential weight costs at most twice
+the window width in L¹. -/
+private lemma lap_step {g : ℝ → ℝ} {B : ℝ} (mg : Measurable g)
+    (bg : ∀ x, ‖g x‖ ≤ B) (hz : ∀ x, 0 < x → Z S x = g x - g (x-width))
+    {s : ℝ} (hs : 0 < s) : |lap (Z S) s| ≤ 2 * width * B := by
+  let a := (Ioi (0:ℝ)).indicator fun x => exp (-s*x)
+  let b := (Ioc (-width) 0).indicator fun _ => (2:ℝ)
+  have ia : Integrable a := (integrable_indicator_iff measurableSet_Ioi).mpr
+    (integrableOn_exp_mul_Ioi (neg_neg_of_pos hs) 0)
+  have ib : Integrable b := (integrable_indicator_iff measurableSet_Ioc).mpr
+    (integrableOn_const measure_Ioc_lt_top.ne)
+  have i : Integrable (fun x => a x - a (x+width)) := ia.sub (ia.comp_add_right width)
+  have j := ia.mul_bdd mg.aestronglyMeasurable (.of_forall bg)
+  have k : Integrable (fun x => a x * g (x-width)) :=
+    ia.mul_bdd (mg.comp (by fun_prop : Measurable (fun x : ℝ => x-width))).aestronglyMeasurable
+      (.of_forall fun x => bg _)
+  have eq : lap (Z S) s = ∫ x, (a x - a (x+width)) * g x := by
+    simp_rw [sub_mul]
+    rw [integral_sub j (by simpa using k.comp_add_right width)]
+    conv_rhs => rhs; rw [show (∫ x, a (x+width)*g x) = ∫ x, a x*g (x-width) by
+      simpa using integral_add_right_eq_self (fun x => a x*g (x-width)) width]
+    rw [← integral_sub j k,lap,← integral_indicator measurableSet_Ioi]
+    apply integral_congr_ae
+    filter_upwards with x
+    by_cases h : 0 < x
+    · simp [a,indicator,h,hz x h,mul_sub]
+    simp [a,indicator,h]
+  have vary (x : ℝ) : |a x - a (x+width)| ≤ a x - a (x+width) + b x := by
+    by_cases h : 0 < x
+    · simp only [a,b,indicator,mem_Ioi,mem_Ioc,h,add_pos h width_pos,ite_true,
+        h.not_ge,and_false,ite_false,add_zero]
+      exact le_of_eq (abs_of_nonneg (sub_nonneg.mpr (exp_le_exp.mpr
+        (by nlinarith [width_pos]))))
+    by_cases j : -width < x
+    · have l : 0 < x + width := by linarith
+      simp [a,b,h,l,j,le_of_not_gt h]
+      linarith [exp_le_one_iff.mpr (show -(s * (x+width)) ≤ 0 by nlinarith)]
+    simp [a,b,h,j,show ¬0 < x+width by linarith]
+  rw [eq, ← Real.norm_eq_abs]
+  refine (norm_integral_le_of_norm_le ((i.add ib).mul_const B) (.of_forall fun x => ?_)).trans ?_
+  · rw [norm_mul,Real.norm_eq_abs]
+    exact mul_le_mul (vary x) (bg x) (norm_nonneg _) ((abs_nonneg _).trans (vary x))
+  · simp only [Pi.add_apply]
+    rw [integral_mul_const,integral_add i ib,integral_sub ia (ia.comp_add_right width),
+      integral_add_right_eq_self,sub_self,zero_add]
+    unfold b
+    rw [integral_indicator measurableSet_Ioc,setIntegral_const,smul_eq_mul,
+      Real.volume_real_Ioc_of_le (by linarith [width_pos])]
+    exact le_of_eq (by ring)
+
+private theorem scalar_bounds (h : Coarse (err S)) : KernelFacts S := by
+  obtain ⟨C,hC,h⟩ := h
+  have w := width_pos
+  refine ⟨?_,?_,?_⟩
+  · refine ⟨1 + (6*C + 2*|gain 2|) * exp 1, by positivity, fun d => ?_⟩
+    by_cases hd : -1 ≤ d
+    · have e : 1 ≤ exp 1 * exp (d/2) := by rw [← exp_add]; exact one_le_exp_iff.mpr (by linarith)
+      have b : exp (d/2) + exp (-d/2) ≤ 2 * (exp 1 * exp (d/2)) := by
+        rw [← exp_add,two_mul]
+        exact add_le_add (exp_le_exp.mpr (by linarith)) (exp_le_exp.mpr (by linarith))
+      refine (patch_le S d).trans ?_
+      have m := mul_le_mul (le_abs_self (gain 2)) b (by positivity) (abs_nonneg _)
+      nlinarith only [m, (abs_le.mp (difference S h d 2 (by norm_num))).2,
+        mul_le_mul_of_nonneg_left e hC, exp_pos (d/2)]
+    · refine le_trans (Finset.sum_nonpos fun q hq => ?_) (by positivity)
+      exact False.elim (by linarith [(abs_le.mp ((mem_patch S).mp hq).2).1,
+        width_pos, width_lt_shift q])
+  · refine ⟨2*C*(1+width)+1,0,by positivity,fun d hd => ?_⟩
+    rw [Z, ← at_width S d hd, moment_gain,pow_zero,mul_one]
+    exact (difference S h d width width_pos.le).trans (by linarith)
+  · let g (x : ℝ) := err S (x+width) - err S x
+    have mg : Measurable g := by
+      have m : Measurable (err S) := by
+        unfold err ramps
+        exact (Measurable.tsum fun _ => by fun_prop).sub (by unfold polar; fun_prop)
+      exact (m.comp (by fun_prop : Measurable (fun x : ℝ => x+width))).sub m
+    have bg (x) : ‖g x‖ ≤ C*(1+width) := by
+      simpa only [g,Real.norm_eq_abs,add_sub_cancel_left,abs_of_pos w] using h (x+width) x
+    refine ⟨2*width*(C*(1+width))+1,by positivity,?_⟩
+    filter_upwards [self_mem_nhdsWithin] with s hs
+    refine le_trans (lap_step S mg bg ?_ hs) (by linarith)
+    intro x hx
+    rw [Z, ← at_width S x hx.le, moment_gain, delta_eq S _ _ w.le]
+    simp only [g,sub_add_cancel]
+    ring
+
+public theorem kernelFacts (rh : Zeta.RH ℚ) {S : Set Nat.Primes} (hS : Sᶜ.Finite) : KernelFacts S :=
+  scalar_bounds S (OAI.NumberTheory.BSD.RADCOM.C09.Energy.Scalar.bound rh S hS)
 
 end OAI.NumberTheory.RankCircuits.HW

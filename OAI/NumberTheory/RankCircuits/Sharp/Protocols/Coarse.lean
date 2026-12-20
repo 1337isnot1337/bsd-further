@@ -73,7 +73,7 @@ theorem coarse : Coarse P ι := by
   · simpa only [l] using f.excess x c
 
 theorem calibrate [NumberField.IsTotallyComplex K] :
-    Calibrated P ι ∧ PNT.Effective :=
+    Calibrated P ι ∧ Zeta.RH ℚ :=
   Destruction.eliminate ι s.coarse
 
 end Studio

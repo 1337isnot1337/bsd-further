@@ -2,7 +2,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Marker
 public import OAI.NumberTheory.RankCircuits.Sharp.Batch
-public import OAI.NumberTheory.RankCircuits.Analytic.PNT
+public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
 
 @[expose] public section
 
@@ -52,6 +52,6 @@ class Destruction (P : Setup F S) : Prop where
     (ι : K →+* F) (m : ℕ) : ∃ T : ℝ, 0 ≤ T ∧ Caps P ι m T
   eliminate {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] [IsTotallyComplex K]
     (ι : K →+* F) :
-    Coarse P ι → Calibrated P ι ∧ PNT.Effective
+    Coarse P ι → Calibrated P ι ∧ Zeta.RH ℚ
 
 end OAI.NumberTheory.RankCircuits.Analytic

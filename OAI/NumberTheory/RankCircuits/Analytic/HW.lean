@@ -1,6 +1,6 @@
 module
 
-public import OAI.NumberTheory.RankCircuits.Analytic.HW.Scalar
+public import OAI.NumberTheory.RankCircuits.Analytic.HW.Mass
 public import OAI.NumberTheory.RankCircuits.Analytic.HW.Model
 public import OAI.NumberTheory.RankCircuits.Analytic.HW.Continue
 public import OAI.NumberTheory.RankCircuits.Window.End.Large
@@ -30,7 +30,7 @@ private lemma traceAngle (e : EC.Env) (p : Nat.Primes) (hp : 4 < p.val)
     exact ⟨-a, by push_cast; rw [← ha, neg_neg]⟩
   · exact ⟨a,ha⟩
 
-theorem arithmetic_of_window (hp : PNT.Effective) (hec : EC.Existence) (hw : Tests) :
+theorem arithmetic_of_window (rh : Zeta.RH ℚ) (hec : EC.Existence) (hw : Tests) :
     Arithmetic := by
   intro E hE
   suffices h : Radial E from ⟨h.rankBound,h.ellipticRH,h⟩
@@ -44,7 +44,7 @@ theorem arithmetic_of_window (hp : PNT.Effective) (hec : EC.Existence) (hw : Tes
     exact ⟨hn, traceAngle e p h4 a ha⟩
   obtain ⟨S,hs,hS,ht⟩ := hw e r he T hT
   have hk : RadialScores S e.angle r :=
-    ht.radial hS (fun p hp => (hs hp).2) (kernelFacts hp hS)
+    ht.radial hS (fun p hp => (hs hp).2) (kernelFacts rh hS)
   exact continued_scores hS hk (fun p hp => (hs hp).1)
 
 end OAI.NumberTheory.RankCircuits.HW

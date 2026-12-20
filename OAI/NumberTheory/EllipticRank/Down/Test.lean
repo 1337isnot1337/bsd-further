@@ -3,11 +3,13 @@ public import OAI.NumberTheory.EllipticRank.Down.Activate
 public import OAI.NumberTheory.EllipticRank.Desk.Result
 public import OAI.NumberTheory.RankCircuits.Assembly.Coupon
 public import OAI.NumberTheory.RankCircuits.Arithmetic
+public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
 public import OAI.NumberTheory.RankCircuits.SQ.Carrier
 public import OAI.NumberTheory.RankCircuits.SQ.Tight
 public import OAI.NumberTheory.RankCircuits.SQ.Eng.Contract
 public import OAI.NumberTheory.RankCircuits.WFlags.PassagePlus
 
+import OAI.NumberTheory.RankCircuits.Analytic.Zeta.PNT
 import OAI.NumberTheory.RankCircuits.Assembly.Sink
 import OAI.NumberTheory.RankCircuits.EC.Existence
 import OAI.NumberTheory.RankCircuits.Place.Calibrate
@@ -22,16 +24,16 @@ set_option synthInstance.maxSize 4096
 
 public theorem arithmetic
     [PlaceAPI] [SQ.Soundness] [SQ.Tight] [SQ.PassagePlus] [SQ.Eng.Engine]
-    (hp : PNT.Effective) (setup : Desk.Arranges) (activate : Activate)
+    (rh : Zeta.RH ℚ) (setup : Desk.Arranges) (activate : Activate)
     (coupons : ∀ {z : Archive} (F : Cab z), F.Coupons) :
     Arithmetic := by
-  apply OAI.NumberTheory.RankCircuits.HW.arithmetic_of_window hp EC.existence
+  apply OAI.NumberTheory.RankCircuits.HW.arithmetic_of_window rh EC.existence
 
   intro E
   obtain ⟨k,k1,start⟩ := setup
   obtain ⟨p,flare⟩ := activate
   have kl : 1 ≤ std k := by standardize; linarith only [k1]
-  obtain ⟨a,rfl,ak,⟨air⟩⟩ := Filing.exists_air E AdFrame.calibrates hp (std k) ⟨kl,by trop⟩
+  obtain ⟨a,rfl,ak,⟨air⟩⟩ := Filing.exists_air E AdFrame.calibrates (Zeta.effective rh) (std k) ⟨kl,by trop⟩
   obtain ⟨d,⟨album⟩,hist⟩ := start a ak (p a)
   let z : Archive := ⟨a,d⟩
   obtain ⟨t⟩ := flare z album air

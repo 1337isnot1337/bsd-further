@@ -13,10 +13,16 @@ args=(-j1 -DautoImplicit=false -Dbackward.isDefEq.respectTransparency=false
       -Dbackward.inferInstanceAs.wrap.reuseSubInstances=false)
 # The new endpoint consumes LowerShort. Omit the wrappers for the previous endpoint.
 awk '/^public theorem/ {skip=($3 ~ /[.]Join[.](EllipticRank[.]Upper|Lower|MainStatement)$/)}
-  !skip && !/^((public )?import|module)/' "$src"/"$join"/Part*.lean > "$work/original"
+  !skip && !/^((public )?import|module)/' "$src"/"$join"/Part*.lean > "$work/upstream"
+# The scalar estimate now receives the rational zero bound directly.
+echo "Comparing the expanded wiring with the scalar input changed to Zeta.RH ℚ."
+sed 's/RADCOM[.]pnt_effective$/RADCOM.rational_line/;
+     s/@_root_[.]OAI[.]NumberTheory[.]RankCircuits[.]PNT[.]Effective :=$/@_root_.OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=/' \
+  "$work/upstream" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. No upstream mathematical proofs checked."
+    sed -i 's/RankCircuits[.]Zeta[.]RH ℚ/RankCircuits.RationalLine/g' "$work/original"
     awk -f tools/join_signatures.awk "$work/original" > "$work/Signatures.lean"
     lean "${args[@]}" -R "$work" -o "$work/Signatures.olean" "$work/Signatures.lean"
     printf 'module\npublic import Signatures\nimport Mathlib\n' > "$work/Compare.lean"

@@ -248,6 +248,6 @@ theorem destruction (P : Setup F S) [Laws P] [Harvest P] [Rebates P] :
   eliminate ι coarse := by
     have h := fade coarse
     obtain ⟨_,_,_,_,shadow⟩ := h.shadow coarse
-    exact ⟨h.close (fun _ _ _ _ => Shadow.resolve), effective shadow.line.1⟩
+    exact ⟨h.close (fun _ _ _ _ => Shadow.resolve), shadow.line.1⟩
 
 end OAI.NumberTheory.RankCircuits.DES
