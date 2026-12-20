@@ -1382,7 +1382,7 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
   @C07.stage Coh.Place.Evaluation.eval Join.C07.RawThm Join.PhaseV.CrossingTheory
     Join.PhaseV.RebaseTheory Join.ST.CosetService Join.ST.UpgradeService
     (@ST.finish Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory Join.ST.CheapService
-       Join.ST.CosetService) (@ST.provideRankinService RankCircuits.LT.modularity)
+       Join.ST.CosetService)
     Join.PhaseRF.PushThm rfTransport Join.PhaseV.OperationTheory
 
 private theorem haarTraces [EvalTheory] [Tower.Existence] [C04.Construction]
@@ -1402,8 +1402,8 @@ private theorem haarTraces [EvalTheory] [Tower.Existence] [C04.Construction]
   -- Phases with common rotation.
   have primes := fun h => (packet _ (mem h)).1
   have input : C07.Input P Y K := ⟨primes, hY, tag, hK, supply⟩
-  obtain ⟨G, R, _, hG, haar, trc, _, _, _⟩ := C07.Stage.build input
-  exact ⟨_, G, R, hG, haar, trc⟩
+  obtain ⟨G, R, _, haar, trc, _, _⟩ := C07.Stage.build input
+  exact ⟨_, G, R, haar, trc⟩
 
 public theorem Join.arithmetic : RankCircuits.Arithmetic :=
   EllipticRank.arithmetic (@haarTraces Coh.Place.Evaluation.eval
@@ -1888,8 +1888,8 @@ theorem Join.Split.Theory.{u} : @Split.Theory.{u} Sheet.upTheory :=
 public theorem Join.LowerShort : LowerShort :=
   @Spine.lowerShort Sheet.upTheory Coh.Place.Evaluation.eval
     (@Tower.Construction.existence cubeLaw Join.UnaryCover Join.Curve.WidthRank)
-    Join.C04.Construction Join.C06.Stage Join.C07.Stage Join.C09.Spine Join.C10.Spine
-    Join.C11.Stage
+    Join.C04.Construction Join.C06.Stage Join.C07.Stage
+    (@ST.provideRankinService RankCircuits.LT.modularity) Join.C09.Spine Join.C10.Spine Join.C11.Stage
     (@C12.installer Join.Coh.Limit.Theory.{1} Join.Coh.Limit.DiagTheory.{1}
        Join.Coh.Limit.FlattenTheory.{1, 1, 1} Coh.coordTheory) Join.C12.Stage Join.C13.Stage
     Join.C15.Stage Permutations.permService Join.RestrictionTheory Coh.coordTheory

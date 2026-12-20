@@ -21,13 +21,16 @@ echo "Comparing expanded wiring through LowerShort, excluding the old Upper, Low
 echo "The scalar input changes from PNT.Effective to Zeta.RH ℚ. Arithmetic now receives HaarTraces from C07."
 echo "Arithmetic gives rank and nonvanishing on Re s > 1 for the supplied L. C09 uses the Mellin completion directly."
 echo "The new Haar proof has no upstream counterpart. Its five arguments are compared."
+echo "The Rankin bound moves from C07 to LowerShort, where fullness is needed."
 echo "Aliases and TPM.supply are expanded. The comparison excludes provider internals."
 sed 's/RADCOM[.]pnt_effective$/RADCOM.rational_line/;
      s/@_root_[.]OAI[.]NumberTheory[.]RankCircuits[.]PNT[.]Effective :=$/@_root_.OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=/' \
   "$work/upstream" |
-# Keep the original provider order and make the new argument to arithmetic explicit.
+# Move the Rankin argument to LowerShort and make the Haar argument explicit.
 awk '
   BEGIN { r="OAI.NumberTheory.BSD.RADCOM."; j=r "Join." }
+  /[.]Join[.]ST[.]RankinService[)]$/ { rankin=$0; seen++; next }
+  /[.]Join[.]C07[.]Stage[)]$/ { print; print rankin; moved++; next }
   /^public theorem .*Join[.]RankCircuits[.]Arithmetic :$/ {
     print "public theorem " j "HaarInput :"
     print "    @_root_.OAI.NumberTheory.RankCircuits.Window.Echo.HaarTraces :="
@@ -42,7 +45,7 @@ awk '
     print "      (@_root_." j "HaarInput)"
     m++
   }
-  END { if (n!=1 || m!=1) exit 1 }
+  END { if (n!=1 || m!=1 || seen!=1 || moved!=1) exit 1 }
 ' > "$work/original"
 case "${2:-}" in
   --wiring)

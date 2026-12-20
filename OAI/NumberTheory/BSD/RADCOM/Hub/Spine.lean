@@ -26,6 +26,8 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.DiagHere
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Scaled
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
+public import OAI.NumberTheory.BSD.RADCOM.ST.Rankin.Service
+import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Conclusion
 
 namespace OAI.NumberTheory.BSD.RADCOM.Spine
 
@@ -97,7 +99,7 @@ set_option maxHeartbeats 1000000 in
 public theorem lowerShort
     [UPTheory] [EvalTheory]
     -- stages
-    [Tower.Existence] [C04.Construction] [C06.Stage] [C07.Stage]
+    [Tower.Existence] [C04.Construction] [C06.Stage] [C07.Stage] [ST.RankinService]
     [C09.Spine] [C10.Spine] [C11.Stage]
     [C12.Installer] [C12.Stage] [C13.Stage] [C15.Stage]
     -- additional inputs
@@ -122,7 +124,8 @@ public theorem lowerShort
   -- Phases with common rotation.
   have primes := fun h => (packet _ (mem h)).1
   have input : C07.Input P Y K := ⟨primes, hY, tag, hK, supply⟩
-  obtain ⟨G, R, _, hG, haar, trc, ready, _, primed⟩ := C07.Stage.build input
+  obtain ⟨G, R, _, haar, trc, ready, primed⟩ := C07.Stage.build input
+  have hG := ST.shape R _ haar trc (ST.RankinService.bound _)
 
   -- Energy, volume; action in W (optimal since law + tapes).
   obtain ⟨tapes, room⟩ := C09.Spine.room ha hord hG trc ⟨_, ready⟩
