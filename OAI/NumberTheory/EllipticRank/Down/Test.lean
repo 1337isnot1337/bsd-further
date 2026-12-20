@@ -10,6 +10,7 @@ public import OAI.NumberTheory.RankCircuits.SQ.Eng.Contract
 public import OAI.NumberTheory.RankCircuits.WFlags.PassagePlus
 
 import OAI.NumberTheory.RankCircuits.Analytic.Zeta.PNT
+import OAI.NumberTheory.RankCircuits.LT.Coda
 import OAI.NumberTheory.RankCircuits.Assembly.Sink
 import OAI.NumberTheory.RankCircuits.EC.Existence
 import OAI.NumberTheory.RankCircuits.Place.Calibrate
@@ -27,7 +28,7 @@ public theorem arithmetic
     (rh : Zeta.RH ℚ) (setup : Desk.Arranges) (activate : Activate)
     (coupons : ∀ {z : Archive} (F : Cab z), F.Coupons) :
     Arithmetic := by
-  apply OAI.NumberTheory.RankCircuits.HW.arithmetic_of_window rh EC.existence
+  apply OAI.NumberTheory.RankCircuits.HW.arithmetic_of_window LT.modularity rh EC.existence
 
   intro E
   obtain ⟨k,k1,start⟩ := setup

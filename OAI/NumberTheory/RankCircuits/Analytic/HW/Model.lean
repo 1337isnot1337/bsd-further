@@ -1,6 +1,9 @@
 module
 
-public import OAI.NumberTheory.RankCircuits.Analytic.HW.Local
+public import OAI.NumberTheory.RankCircuits.Analytic.HW.Reduction
+public import OAI.NumberTheory.RankCircuits.Arithmetic
+public import Mathlib.NumberTheory.Padics.RingHoms
+public import OAI.NumberTheory.RankCircuits.Cash
 public import OAI.NumberTheory.RankCircuits.EC.Atlas
 public import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
 
@@ -12,7 +15,16 @@ namespace OAI.NumberTheory.RankCircuits.HW
 
 open WeierstrassCurve Filter
 
+abbrev pFact (p : Nat.Primes) : Fact p.val.Prime := ⟨p.property⟩
+
 attribute [local instance] pFact
+
+open Polynomial in
+def lp (E : WeierstrassCurve ℚ) (p : Nat.Primes) : ℤ[X] :=
+  (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val)
+
+lemma res_card (p : Nat.Primes) : Nat.card (IsLocalRing.ResidueField (PadicInt p.val)) = p.val :=
+  (Nat.card_congr PadicInt.residueField.toEquiv).trans (Nat.card_zmod _)
 
 private lemma clear_denom (x y : ℚ) :
     ∃ (u : ℚˣ) (a b : ℤ), u^4 * x = a ∧ u^6 * y = b := by
@@ -78,25 +90,5 @@ theorem eventually_lp {E : WeierstrassCurve ℚ} {W : WeierstrassCurve ℤ} (hW 
   unfold V EC.curveTrace
   rw [WeierstrassCurve.map_map, WeierstrassCurve.map_map,
     Subsingleton.elim (RingHom.comp _ _) (Int.castRingHom _)]
-
-
-theorem exists_env (hec : EC.Existence) (E : WeierstrassCurve ℚ) [E.IsElliptic]
-    (r : ℕ) (hr : (r : Cardinal) ≤ pointRank E) :
-    ∃ e : EC.Env, (r = 0 ∨ (r = e.r ∧ e.Untwisted)) ∧
-      ∀ᶠ p in cofinite, Nice E p (e.angle p) ∧
-        ∃ a : ℤ, 2 * Real.sqrt p.val * Real.cos (e.angle p) = a := by
-  obtain ⟨W,hW,c,hc⟩ := exists_short E
-  have hle : (r : Cardinal) ≤ pointRank (W.map (Int.castRingHom ℚ)) := by
-    rwa [← hc, pointRank, (VC.equiv E c).toIntLinearEquiv.rank_eq]
-  obtain ⟨P,hP⟩ := Module.le_rank_iff.mp hle
-  obtain ⟨e,he⟩ := hec W hW r P hP
-  refine ⟨e,he.rank_or,?_⟩
-  have hcof : ∀ᶠ p in cofinite, p ∉ e.bad :=
-    e.bad.finite_toSet.subset (fun _ h => not_not.mp h)
-  filter_upwards [eventually_lp hW.2.2.2 c hc, hcof] with p hp hp'
-  refine ⟨fun s => ?_, _, he.cos p hp'⟩
-  rw [he.cos p hp', den, hp]
-  rw [Polynomial.eval₂_add, Polynomial.eval₂_sub, Polynomial.eval₂_mul, Polynomial.eval₂_C]
-  simp [Polynomial.eval₂_mul]
 
 end OAI.NumberTheory.RankCircuits.HW

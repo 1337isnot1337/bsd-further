@@ -1,125 +1,75 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.HW.Radial
-public import OAI.NumberTheory.RankCircuits.Analytic.HW.Euler
-public import Mathlib.Analysis.Complex.HasPrimitives
+public import OAI.NumberTheory.RankCircuits.Analytic.HW.Table
 
 @[expose] public section
 
 noncomputable section
-
 namespace OAI.NumberTheory.RankCircuits.HW
 
 open Filter Set Window DirSeries
 open scoped Topology
 
-private lemma same_integral {f F G : ℂ → ℂ} {U : Set ℂ}
-    (ho : IsOpen U) (hc : IsPreconnected U)
-    (hF : ∀ z ∈ U, HasDerivAt F (f z) z)
-    (hG : ∀ z ∈ U, HasDerivAt G (f z) z)
-    (h₁ : (1:ℂ) ∈ U) (he : F 1 = G 1) {z} (hz : z ∈ U) : F z = G z := by
-  have hd (w) (hw : w ∈ U) : HasDerivAt (fun z => F z - G z) 0 w := by
-    rw [← sub_self (f w)]
-    exact (hF w hw).sub (hG w hw)
-  have h := ho.is_const_of_deriv_eq_zero hc
-    (fun w hw => (hd w hw).differentiableAt.differentiableWithinAt)
-    (fun w hw => (hd w hw).deriv) hz h₁
-  exact sub_eq_zero.mp (h.trans (sub_eq_zero.mpr he))
-
-
-private theorem primitive {f : ℂ → ℂ} (hf : ∀ s, 0 < s.re → DifferentiableAt ℂ f s) (c : ℂ) :
-    ∃ F : ℂ → ℂ, F 1 = c ∧ ∀ s, 0 < s.re → HasDerivAt F (f s) s := by
-  have hex (z : ℂ) (hz : 0 < z.re) :
-      ∃ F : ℂ → ℂ, ∃ U : Set ℂ,
-        IsOpen U ∧ Convex ℝ U ∧ 1 ∈ U ∧ z ∈ U ∧ F 1 = c ∧ ∀ s ∈ U, HasDerivAt F (f s) s := by
-    obtain ⟨R,hR⟩ := exists_gt (max 1 ((z.re*z.re + z.im*z.im)/(2*z.re)))
-    rw [max_lt_iff, div_lt_iff₀ (by cash)] at hR
-    let U := Metric.ball (R : ℂ) R
-    have hdiff : DifferentiableOn ℂ f U := by
-      intro s hs
-      have h := lt_of_le_of_lt (Complex.abs_re_le_norm (s-R))
-        (by simpa [U, dist_eq_norm] using hs : ‖s-(R : ℂ)‖ < R)
-      rw [Complex.sub_re, Complex.ofReal_re] at h
-      exact (hf s (by cash)).differentiableWithinAt
-    obtain ⟨F,e,d⟩ := hdiff.isExactOn_ball.with_val_at 1 c
-    refine ⟨F,U,Metric.isOpen_ball,convex_ball _ _,?_,?_,e,d⟩ <;>
-      rw [Metric.mem_ball, dist_eq_norm, ← sq_lt_sq₀ (norm_nonneg _) (by cash), Complex.sq_norm,
-        Complex.normSq_apply] <;> simp <;> cash
-
-  choose! F U ho hc h₁ hz he hd using hex
-  refine ⟨fun z => F z z, he 1 (by simp), fun z h => (hd z h z (hz z h)).congr_of_eventuallyEq ?_⟩
-  filter_upwards [(ho z h).eventually_mem (hz z h), (halfOpen 0).eventually_mem h] with w hw h'
-  exact same_integral ((ho w h').inter (ho z h)) ((hc w h').inter (hc z h)).isPreconnected
-    (fun _ hs => hd w h' _ hs.1) (fun _ hs => hd z h _ hs.2) ⟨h₁ w h', h₁ z h⟩
-    ((he w h').trans (he z h).symm) ⟨hz w h', hw⟩
+/-- Continue the differential equation, avoiding division by L at a possible zero.
+An analytic solution nonzero at 1 cannot have an isolated zero of positive order. -/
+private lemma continue_log {F G : ℂ → ℂ} (d : Differentiable ℂ F)
+    (g : ∀ z : ℂ, 0 < z.re → DifferentiableAt ℂ G z)
+    (right : ∀ z : ℂ, 1/2 < z.re → F z ≠ 0 ∧ logDeriv F z = G z)
+    (s : ℂ) (hs : 0 < s.re) : F s ≠ 0 ∧ logDeriv F s = G s := by
+  let U := {z : ℂ | 0 < z.re}
+  have hg : AnalyticOnNhd ℂ G U :=
+    DifferentiableOn.analyticOnNhd (fun z hz => (g z hz).differentiableWithinAt) (halfOpen _)
+  have eq : EqOn (deriv F) (G * F) U := by
+    refine AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq
+      (fun z _ => (d.analyticAt z).deriv) (fun z hz => (hg z hz).mul (d.analyticAt z))
+      (halfConvex 0).isPreconnected (show (1:ℂ) ∈ U by simp [U]) ?_
+    filter_upwards [(halfOpen (1/2)).mem_nhds (show 1/2 < (1:ℂ).re by norm_num)] with z hz
+    exact (div_eq_iff (right z hz).1).mp (right z hz).2
+  have n : F s ≠ 0 := by
+    intro hz
+    have ht : analyticOrderAt F s ≠ ⊤ := by
+      intro h
+      have e : F = fun _ => 0 := AnalyticOnNhd.eq_of_eventuallyEq
+        (fun z _ => d.analyticAt z) (fun _ _ => analyticAt_const) (analyticOrderAt_eq_top.mp h)
+      exact (right 1 (by norm_num)).1 (by rw [e])
+    have h : analyticOrderAt (deriv F) s + 1 = analyticOrderAt F s := by
+      simpa [hz] using (d.analyticAt s).analyticOrderAt_deriv_add_one
+    rw [analyticOrderAt_congr (eq.eventuallyEq_of_mem ((halfOpen _).mem_nhds hs)),
+      analyticOrderAt_mul (hg s hs) (d.analyticAt s)] at h
+    obtain ⟨k,hk⟩ := ENat.ne_top_iff_exists.mp ht
+    rw [← hk] at h
+    have q : (k : ℕ∞) + 1 ≤ k := (add_le_add_left (le_add_self) _).trans h.le
+    exact (Nat.not_succ_le_self k) (by exact_mod_cast q)
+  exact ⟨n, (div_eq_iff n).mpr (eq hs)⟩
 
 variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ} {r : ℕ} {E : WeierstrassCurve ℚ}
 
-def pitch (S : Set Nat.Primes) (θ : Nat.Primes → ℝ) (s : ℂ) : ℂ :=
-  xlap (K S θ) s / moment s + ((angles S θ).hi S).tone s
-
-lemma pitch_eq {s : ℂ} (hs : 1/2 < s.re) :
-    pitch S θ s = (angles S θ).tone s := by
-  have h := (angles S θ).ker_lap S (fun i => 2 * Real.cos (ppAngle θ i))
-    (fun i hi => Set.indicator_of_mem hi (fun p => 2*Real.cos (ppow i * θ p))) hs
-  rw [pitch, K, h, mul_div_cancel_right₀ _ (moment_regular (by cash)).1,
-    Table.tone_split _ _ hs]
-
-
-lemma continued_pitch (hS : Sᶜ.Finite) (hky : RadialScores S θ r)
-    (hn : ∀ p ∈ S, Nice E p (θ p)) :
-    ∃ L : ℂ → ℂ, Continued E L ∧ (∀ s : ℂ, 1 < s.re → L s ≠ 0) ∧
-      ∀ s : ℂ, 0 < s.re →
-        logDeriv L (1+s) = logDeriv (badPart E hS) (1+s) - pitch S θ s := by
-  let T := angles S θ
-  let D := fun s => total T.coeff (s+1/2)
-  obtain ⟨F, heq, hd⟩ := primitive (f := fun s => -pitch S θ s)
-    (fun s hs => ((((xlap_diff (continuous_K _ _) hky.poly_K hs).div
-      (moment_regular hs).2 (moment_regular hs).1).add (T.hi_tone_diff S hS hs.le)).neg)) (D 1)
-  have he (z : ℂ) (hz : 1/2 < z.re) : F z = D z := by
-    refine same_integral (halfOpen (1/2)) (half_conn _)
-      (fun s (hs : 1/2 < s.re) => hd s (by cash)) ?_ (by norm_num) heq hz
-    intro s (hs : 1/2 < s.re)
-    obtain ⟨u,hu,h⟩ := exists_between (show 1 < (s+1/2).re by simp; cash)
-    rw [pitch_eq hs]
-    exact (((T.coeff_abs hu).hasDerivAt h).comp s ((hasDerivAt_id' s).add_const _)).congr_deriv
-      (mul_one _)
-
-  let G (z) := Complex.exp (F (z-1))
-  have hg (z : ℂ) (hz : 1 < z.re) : HasDerivAt G (G z * -pitch S θ (z-1)) z := by
-    have hf := hd (z-1) (by simpa using hz)
-    exact ((hf.comp z ((hasDerivAt_id' z).sub_const _)).congr_deriv (mul_one _)).cexp
-  refine ⟨fun z => badPart E hS z * G z, ⟨?_, fun {z} hz =>
-    (badPart_reg hS hz.le).1.differentiableAt.mul (hg z hz).differentiableAt⟩,
-    fun z hz => mul_ne_zero (badPart_reg hS hz.le).2 (Complex.exp_ne_zero _), ?_⟩
-  · intro z hz
-    have hs : 1/2 < (z-1).re := by simp; cash
-    unfold G
-    dsimp only
-    rw [he (z-1) hs]
-    simpa only [show 1+(z-1)=z by ring] using angles_prod hS hn hs
-  · intro z hz
-    have hz' : 1 < (1+z).re := by simpa
-    have hb := badPart_reg (E := E) hS hz'.le
-    have hne : G (1+z) ≠ 0 := Complex.exp_ne_zero _
-    erw [logDeriv_mul _ hb.2 hne hb.1.differentiableAt (hg _ hz').differentiableAt, sub_eq_add_neg]
-    congr 1
-    rw [logDeriv_apply, (hg _ hz').deriv, mul_div_cancel_left₀ _ hne, add_sub_cancel_left]
-
-
-theorem continued_scores (hS : Sᶜ.Finite) (hky : RadialScores S θ r)
-    (hn : ∀ p ∈ S, Nice E p (θ p)) :
+/-- The same full Euler logarithm supplies the rank bound and the elliptic ramp law. -/
+theorem continued_scores {T : Table} {L : ℂ → ℂ} (hL : IsLFunction E L)
+    (hlog : ∀ s : ℂ, 1/2 < s.re → L (s+1) ≠ 0 ∧ logDeriv L (s+1) = -T.tone s)
+    (hS : Sᶜ.Finite) (hky : RadialScores S θ r)
+    (hn : ∀ i : PPIdx, i.1 ∈ S → T.a (inc i) = 2 * Real.cos (ppAngle θ i)) :
     ∃ L : ℂ → ℂ, Continued E L ∧ (∀ s : ℂ, 1 < s.re → L s ≠ 0) ∧ Estimate L r := by
-  obtain ⟨L,hl,hn,he⟩ := continued_pitch hS hky hn
-  refine ⟨L,hl,hn,?_⟩
-  let Z (x : ℂ) := logDeriv (badPart E hS) (1+x) - ((angles S θ).hi S).tone x
-  have hz : ContinuousAt Z 0 := by
-    obtain ⟨hb,hb'⟩ := badPart_reg (E := E) hS (show 1 ≤ ((1:ℂ)+0).re by simp)
-    have hu : AnalyticAt ℂ (logDeriv (badPart E hS)) (1+0) := by
-      simp only [logDeriv]
-      exact hb.deriv.div hb hb'
-    exact (hu.continuousAt.comp (continuousAt_const.add continuousAt_id)).sub
-      ((angles S θ).hi_tone_diff S hS (by simp)).continuousAt
+  let Z (s : ℂ) := -(T.hi S).tone s
+  let G (s : ℂ) := Z s - xlap (K S θ) s / moment s
+  have hd (s : ℂ) (hs : 0 < s.re) : DifferentiableAt ℂ G s :=
+    (T.hi_tone_diff S hS hs.le).neg.sub
+      ((xlap_diff (continuous_K _ _) hky.poly_K hs).div (moment_regular hs).2 (moment_regular hs).1)
+  have he (s : ℂ) (hs : 0 < s.re) : L (s+1) ≠ 0 ∧ logDeriv L (s+1) = G s := by
+    have eq (s : ℂ) : logDeriv (fun z => L (z+1)) s = logDeriv L (s+1) := by
+      rw [logDeriv_apply, deriv_comp_add_const, logDeriv_apply]
+    rw [← eq]
+    refine continue_log (hL.1.comp (differentiable_id.add_const _)) hd (fun z hz => ?_) s hs
+    refine ⟨(hlog z hz).1, ?_⟩
+    change logDeriv (fun z => L (z+1)) z = G z
+    unfold G Z
+    rw [eq, (hlog z hz).2, K, T.ker_lap S _ hn hz,
+      mul_div_cancel_right₀ _ (moment_regular (by linarith)).1, ← T.tone_split S hz]
+    ring
+  refine ⟨L,hL.continued,fun z hz => ?_,?_⟩
+  · simpa only [sub_add_cancel] using (he (z-1) (by simpa)).1
+  have hz : ContinuousAt Z 0 := (T.hi_tone_diff S hS (by simp)).neg.continuousAt
   intro c hc
   obtain ⟨d,hcd,hdr⟩ := exists_between hc
   have hc' : ContinuousAt (fun x : ℝ => (c-x*(Z x).re)*momentR x) 0 := by
@@ -136,9 +86,9 @@ theorem continued_scores (hS : Sᶜ.Finite) (hky : RadialScores S θ r)
       (lt_mem_nhds (momentR_zero.symm ▸ hw))
   filter_upwards [hlim, hpos, hky.lap_K d hdr, self_mem_nhdsWithin] with x hx hp hk hx0
   have e : logDeriv L (1+x) = Z x - ((lap (K S θ) x / momentR x : ℝ) : ℂ) := by
-    rw [he x hx0, pitch, xlap_real, moment_real, Complex.ofReal_div]
-    unfold Z
-    ring
+    rw [add_comm (1:ℂ), (he x hx0).2]
+    unfold G
+    rw [xlap_real, moment_real, Complex.ofReal_div]
   rw [e, Complex.sub_re, Complex.ofReal_re, mul_sub, ← mul_div_assoc,
     lt_sub_comm, div_lt_iff₀ hp]
   cash only [hk,hx]

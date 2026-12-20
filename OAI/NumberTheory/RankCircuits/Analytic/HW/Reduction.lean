@@ -110,30 +110,4 @@ theorem point_card_congr {L : Type*} [Field L] (e : K ≃+* L) (W : WeierstrassC
   exact Nat.card_congr (Equiv.optionCongr ((Equiv.prodCongr e.toEquiv e.toEquiv).subtypeEquiv
     (fun _ => (map_nonsingular _ (f := e.toRingHom) e.injective _ _).symm)))
 
-theorem point_card_bound [Finite K] (W : WeierstrassCurve K) :
-    0 < Nat.card W.toAffine.Point ∧ Nat.card W.toAffine.Point ≤ 2 * Nat.card K + 1 := by
-  classical
-  let pts := {xy : K × K // W.toAffine.Nonsingular xy.1 xy.2}
-  rw [Nat.card_congr (nonsingularPointEquiv _)]
-  change 0 < Nat.card (Option pts) ∧ Nat.card (Option pts) ≤ _
-  let y₀ (x : K) := Classical.epsilon (W.toAffine.Equation x)
-  let f : pts → Bool × K := fun ⟨(x,y),_⟩ => (decide (y = y₀ x), x)
-  have hy (x y : K) (h : W.toAffine.Equation x y) (hne : y ≠ y₀ x) :
-      y = W.toAffine.negY x (y₀ x) := by
-    by_contra! h'
-    exact hne (Y_eq_of_Y_ne h (Classical.epsilon_spec ⟨y,h⟩) rfl h')
-  have inj : Function.Injective f := by
-    rintro ⟨⟨x,y⟩,h⟩ ⟨⟨x',y'⟩,h'⟩ he
-    simp only [f, Prod.mk.injEq, decide_eq_decide] at he
-    obtain ⟨he,rfl⟩ := he
-    have : y = y' := by
-      by_cases hy' : y' = y₀ x
-      · exact (he.mpr hy').trans hy'.symm
-      · exact (hy x y h.1 (mt he.mp hy')).trans (hy x y' h'.1 hy').symm
-    subst y'
-    rfl
-  let := Fintype.ofFinite K
-  refine ⟨Nat.card_pos, ?_⟩
-  simpa [Nat.card_eq_fintype_card] using Nat.card_le_card_of_injective f inj
-
 end OAI.NumberTheory.RankCircuits.HW.VC

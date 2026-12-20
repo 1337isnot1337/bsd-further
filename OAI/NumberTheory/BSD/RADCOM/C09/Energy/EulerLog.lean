@@ -9,8 +9,6 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 # Elliptic log derivative from the actual Euler product
 
 Use the atlas polynomial at every prime, including bad primes.
-Compare RankCircuits.Analytic.HW.Euler, which used a series omitting
-finitely many primes.
 -/
 
 noncomputable section
@@ -144,7 +142,6 @@ lemma poly (p : Nat.Primes) (s : ℂ) :
 
 lemma logsum {z : ℂ} (hz : ‖z‖ < 1) :
     HasSum (fun k : ℕ+ => z^k.val / k.val) (-log (1-z)) := by
-  -- As in RankCircuits.Analytic.HW.Euler
   refine (Function.Injective.hasSum_iff (g := fun k : ℕ+ => k.val)
     Subtype.val_injective ?_).mpr (hasSum_taylorSeries_neg_log hz)
   rintro (_|n) hn
