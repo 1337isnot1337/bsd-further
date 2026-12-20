@@ -56,6 +56,9 @@ The first local commit contains that source unchanged. The pinned environment us
 | Principal minors by EpsilonPhoenix, f100a96c | 14,068 | 1,932,842 | 73,954,881 | 156,126 (7.47%) |
 | One Gaussian tower by aggie7375, 5ad815f8 | 14,061 | 1,931,800 | 73,915,890 | 157,168 (7.52%) |
 | Summing a relation by EpsilonPhoenix, 71c56ad3 | 14,061 | 1,931,797 | 73,915,839 | 157,171 (7.52%) |
+| Tuple counting by EpsilonPhoenix, 5f687926 | 14,061 | 1,931,792 | 73,915,937 | 157,176 (7.52%) |
+| Right-hand slopes by EpsilonPhoenix, b97a6544 | 14,061 | 1,931,789 | 73,915,830 | 157,179 (7.52%) |
+| Modular forms by aggie7375, 2233a2ec | 14,053 | 1,930,632 | 73,868,081 | 158,336 (7.58%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -130,6 +133,9 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * In [PR #10](https://github.com/1337isnot1337/bsd-further/pull/10), [EpsilonPhoenix](https://github.com/EpsilonPhoenix) derived the principal minor formula directly from two Mathlib determinant identities. The separate Compound module is gone. We compiled Fermion and checked the axioms of its 22 public theorems. The contributor also built Energy and Wick.
 * [PR #9](https://github.com/1337isnot1337/bsd-further/pull/9) by [aggie7375](https://github.com/aggie7375) removed seven modules. The admissible tower already provides the two factors needed for each flip. The contributor rebuilt Gaussian.Focus and reported only the three permitted axioms for Dup.factor, Gaussian.upgrade and Focus.api. The merged import graph passed our checks.
 * In [PR #11](https://github.com/1337isnot1337/bsd-further/pull/11), [EpsilonPhoenix](https://github.com/EpsilonPhoenix) used the membership proofs in Finset.attach to apply the Mathlib sum lemma directly. Lean checked SectionEval, and the axiom checks for sum and decompose passed.
+* In [PR #14](https://github.com/1337isnot1337/bsd-further/pull/14), [EpsilonPhoenix](https://github.com/EpsilonPhoenix) counted the tuples that miss at least one event. Any remaining tuple gives a hitting set. Lean checked Graph and five axiom reports, including greedy and Web.exists_hits.
+* In [PR #15](https://github.com/1337isnot1337/bsd-further/pull/15), EpsilonPhoenix used Mathlib’s translation rule for right-hand neighborhoods. Lean checked Dini. Upper.slope and Upper.segment use only the three permitted axioms.
+* In [PR #12](https://github.com/1337isnot1337/bsd-further/pull/12), [aggie7375](https://github.com/aggie7375) used a common transcendence basis to compare two number field embeddings. Sampling the norm of a modular form at level one also gave a shorter proof of finite dimensionality. The contributor reported a focused build of the changed modules and their direct callers. We checked extend_embedding separately with the file’s Mathlib imports. It used only the three permitted axioms.
 
 ## Reproduction
 
