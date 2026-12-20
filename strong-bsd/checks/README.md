@@ -429,6 +429,31 @@ To generate the sums and the real interval, use cypari2 with PARI, a 64-bit GNU 
 
 The full calculation trusts the PARI traces, the stated interval arithmetic and the mathematical bounds in the note. The interpretation via twist central values also requires the cited rank-zero inputs. The direct arithmetic route uses the cubic descent and the Cassels–Tate comparison.
 
+## Plane cubic congruences
+
+Use Python 3.10 or later from this directory, with assertions enabled. All six programs use the standard library.
+
+```sh
+(
+  set -e
+  for test in lines-check lines-finite-check divisibility-check geometric reciprocal single-prime-check
+  do
+    python3 -B "incidence-character-$test.py"
+  done
+)
+```
+
+| Calculation | Finite checks |
+| --- | --- |
+| [The line series](../notes/incidence-character-lines.md) | Local projections, projective lifts and 160 complete Fourier sums |
+| [The finite transform](../notes/incidence-character-lines-finite.md) | Direct and inverse transforms, the origin and primitive vectors |
+| [Divisor switching](../notes/incidence-character-divisibility.md) | Ramanujan sums and the local coefficient formulas |
+| [Two rational counts](../notes/incidence-character-geometric.md) | Mellin moments, dilations, multiplicativity and projected counts |
+| [Inverting the origin count](../notes/incidence-character-reciprocal.md) | Integer rounding, bad-prime projective counts and all 40 good moduli through 121 |
+| [A prime discrepancy](../notes/incidence-character-single-prime.md) | Finite Fourier coefficients, integral factorizations on rational lines and subgroup tests |
+
+The reciprocal program imports routines from the geometric program. It counts all residue triples directly at the tested good moduli. These are checks on the finite identities used in the limits. The global estimates and the remaining equality with Sha require separate arguments.
+
 ## Incidence weights
 
 Use Python 3 with assertions enabled. The four-coordinate and spectral mean tests also need NumPy. The table distinguishes exact checks from numerical diagnostics. The [complex boundary argument](../notes/incidence-boundary.md) uses the local diagonal formula as a hypothesis. Its finite certificate checks a zero of the limiting series.
