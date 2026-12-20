@@ -4,9 +4,8 @@ module
 public import OAI.NumberTheory.RankCircuits.Window.Kernel
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import OAI.NumberTheory.BSD.RADCOM.EC.Defs
-public import OAI.NumberTheory.BSD.RADCOM.ST.Full
 public import OAI.NumberTheory.BSD.RADCOM.ST.Trace
-import Mathlib.Analysis.Real.Cardinality
+import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Conclusion
 import OAI.NumberTheory.BSD.RADCOM.ST.RotationFacts
 import OAI.NumberTheory.BSD.RADCOM.ST.Shape.RealParts
 import OAI.NumberTheory.BSD.RADCOM.ST.Vague
@@ -20,22 +19,12 @@ open scoped Quaternion
 
 def HaarTraces : Prop :=
   ∀ E : Curve, ∃ (B : EvalBase.{1}) (G : QGroup) (R : Rotation B G),
-    G.Full ∧ R.Haar ∧ R.Trace E.tr
+    R.Haar ∧ R.Trace E.tr
 
 def Pairs (S : Set Nat.Primes) (θ : Nat.Primes → ℝ) : Prop :=
   ∀ T : ℝ, ∀ {ε : ℝ}, 0 < ε →
     ∃ p ∈ S, ∃ q ∈ S, T < logp p ∧ T < logp q ∧ |2 * logp p - 2 * logp q| < ε ∧
       |cos (2 * θ p) - (-1)| < ε ∧ |cos (2 * θ q) - 1| < ε
-
-private lemma infinite_of_full {G : QGroup} (h : G.Full) : Infinite G := by
-  rw [← not_finite_iff_infinite]
-  intro hfin
-  let f : (Σ n : ℕ, Fin n → G) → ℝ := fun u => (∑ i, (u.2 i : ℍ)).re
-  have hf : Function.Surjective f := by
-    intro r
-    obtain ⟨n, _, g, hg⟩ := h.sum (r : ℍ)
-    exact ⟨⟨n, g⟩, by simp [f, hg]⟩
-  exact not_countable (Function.Surjective.countable hf)
 
 private lemma near_angle {B : EvalBase} {G : QGroup} {R : Rotation B G}
     (haar : R.Haar) (g : G) {ε : ℝ} (he : 0 < ε) :
@@ -59,8 +48,8 @@ theorem pairs (h : HaarTraces) (E : Curve) {S : Set Nat.Primes} (hs : Sᶜ.Finit
   let θ (p : Nat.Primes) := arccos ((E.tr p : ℝ) / (2 * √p.val))
   change Pairs S θ
   intro T ε he
-  obtain ⟨B, G, R, hG, haar, tr⟩ := h E
-  have := infinite_of_full hG
+  obtain ⟨B, G, R, haar, tr⟩ := h E
+  have := ST.Shape.infinite haar tr
   obtain ⟨g, hg⟩ := QGroup.exists_re (G := G) le_rfl zero_le_one
   obtain ⟨M, hM⟩ := (hs.image logp).bddAbove
   obtain ⟨n, ⟨p, hp, h₁⟩, ⟨q, hq, h₂⟩, hn⟩ :=

@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Statement
 import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Moment
 import OAI.NumberTheory.BSD.RADCOM.ST.RotationFacts
 import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
+import OAI.NumberTheory.BSD.RADCOM.ST.Vague
 import Mathlib.NumberTheory.Real.Irrational
 
 /-!
@@ -22,36 +24,21 @@ namespace Shape
 
 variable {G : QGroup} {B : EvalBase} {R : Rotation B G} {a : Nat.Primes → ℤ}
 
-private lemma phase_ne_one (tr : R.Trace a) (p : B.good) (ω : B.Ω p) :
-    R.h p ω ≠ 1 := by
-  intro e
-  have he := tr p ω
-  rw [e] at he
-  simp only [OneMemClass.coe_one, Quaternion.re_one, mul_one] at he
-  apply p.val.property.irrational_sqrt
-  exact ⟨(a p : ℚ)/2, by push_cast; linarith⟩
-
-private lemma infinite (haar : R.Haar) (tr : R.Trace a) : Infinite G := by
+public theorem infinite (haar : R.Haar) (tr : R.Trace a) : Infinite G := by
   rw [← not_finite_iff_infinite]
   intro h
-  let U := (Z.g ⁻¹' ({1} : Set G)) ∩ Metric.ball 1 1
-  have hop : IsOpen U := ((isOpen_discrete _).preimage Z.continuous_g).inter Metric.isOpen_ball
-  obtain ⟨f,hzero,hone,hbound⟩ := exists_continuous_zero_one_of_isClosed hop.isClosed_compl
-    (isClosed_singleton (x := (1 : Z G))) (by simp [U])
-  have hc : HasCompactSupport f := by
-    apply HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (1 : Z G) 1)
-    intro z hz
-    have : z ∈ U := by_contra fun hn => hz (hzero hn)
-    exact Metric.ball_subset_closedBall this.2
-  have hpos : 0 < ∫ z, f z ∂(kappa G) :=
-    integral_pos_of_integrable_nonneg_nonzero f.continuous
-      (f.continuous.integrable_of_hasCompactSupport hc)
-      (fun z => (hbound z).1)
-      (by rw [show f 1 = 1 from hone rfl]; norm_num)
-  obtain ⟨n,hn⟩ := ((haar _ f.continuous hc).eventually (lt_mem_nhds hpos)).exists
-  have e (p : B.good) (ω) : f (R.θ n ⟨p,ω⟩) = 0 :=
-    hzero (fun h => phase_ne_one tr p ω h.1)
-  exact hn.ne (by rw [R.integral_window (f.continuous.integrable_of_hasCompactSupport hc)]; simp [e])
+  let U := Z.g ⁻¹' ({1} : Set G)
+  have hop : IsOpen U := (isOpen_discrete _).preimage Z.continuous_g
+  obtain ⟨c,hc,h⟩ := VagueTendsto.near_support haar (x := (1 : Z G))
+    (by rw [Measure.support_eq_univ]; trivial) (hop.mem_nhds (by simp [U]))
+  obtain ⟨n,hn⟩ := h.exists
+  rw [Rotation.window, Measure.map_apply (R.measurable_θ n) hop.measurableSet] at hn
+  obtain ⟨⟨p,ω⟩,he⟩ := nonempty_of_measure_ne_zero ((ENNReal.ofReal_pos.mpr hc).trans_le hn).ne'
+  have et := tr p ω
+  rw [show R.h p ω = 1 from he] at et
+  simp only [OneMemClass.coe_one, Quaternion.re_one, mul_one] at et
+  apply p.val.property.irrational_sqrt
+  exact ⟨(a p : ℚ)/2, by push_cast; linarith⟩
 
 private lemma taper {a : ℝ} (ha : a < 1) :
     ∃ f : ℝ → ℝ, Continuous f ∧ (∀ t, f t ≤ 1) ∧ (∀ t, t ∉ Ioo 0 1 → f t = 0) ∧
