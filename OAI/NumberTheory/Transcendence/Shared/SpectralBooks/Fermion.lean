@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Block
@@ -5,7 +6,7 @@ public import Mathlib.Data.Nat.Choose.Vandermonde
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Algebra.Polynomial.Laurent
-import OAI.NumberTheory.Transcendence.Shared.Compound
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-! # State labels, fields, channel dimensions and the Pascal inverse
 
@@ -262,20 +263,34 @@ open Finset Matrix
 
 
 -- Reconstitute the principal-minor form of Cauchy–Binet.
+open Polynomial in
 private theorem principal {k : ℕ} {m : Type} [Fintype m] [DecidableEq m]
     (A : Matrix (Fin k) m ℤ) (B : Matrix m (Fin k) ℤ) :
     Matrix.det (A * B) =
       ∑ s ∈ (Finset.univ : Finset m).powersetCard k,
         Matrix.det ((B * A).submatrix (Subtype.val : s → m) (Subtype.val : s → m)) := by
-  rw [Matrix.cauchyBinet]
-  refine Finset.sum_bij (fun I _ => I.val) (by simp)
-    (fun _ _ _ _ => Subtype.ext) ?_ ?_
-  · intro s hs
-    exact ⟨⟨s, (Finset.mem_powersetCard.mp hs).2⟩, Finset.mem_univ _, rfl⟩
-  · intro I _
-    rw [mul_comm, ← det_mul,
-      ← det_submatrix_equiv_self (enumSubEquiv I) ((B * A).submatrix _ _)]
-    rfl
+  have hcard :
+      (Matrix.det (1 + (X : ℤ[X]) • (A * B).map C)).coeff (Fintype.card (Fin k)) =
+        (A * B).det := by
+    rw [Matrix.coeff_det_one_add_X_smul_eq_sum_minors]
+    have hsets : (Finset.univ : Finset (Fin k)).powersetCard (Fintype.card (Fin k)) =
+        {Finset.univ} := by
+      ext s
+      simp only [Finset.mem_powersetCard, Finset.subset_univ, true_and, Finset.mem_singleton]
+      exact Finset.card_eq_iff_eq_univ s
+    rw [hsets, Finset.sum_singleton]
+    let e : (Finset.univ : Finset (Fin k)) ≃ Fin k :=
+      { toFun := Subtype.val
+        invFun := fun i => ⟨i, Finset.mem_univ i⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+    exact Matrix.det_submatrix_equiv_self e (A * B)
+  have hcomm :
+      Matrix.det (1 + (X : ℤ[X]) • (A * B).map C) =
+        Matrix.det (1 + (X : ℤ[X]) • (B * A).map C) := by
+    simpa only [Matrix.smul_mul, Matrix.mul_smul, ← Matrix.map_mul] using
+      Matrix.det_one_add_mul_comm ((X : ℤ[X]) • A.map C) (B.map C)
+  rw [← hcard, hcomm, Matrix.coeff_det_one_add_X_smul_eq_sum_minors, Fintype.card_fin]
 
 private theorem stateMinor_of_card (f : ℕ → ℕ → ℤ) {I J : Finset ℕ} {k : ℕ}
     (hI : I.card = k) (hJ : J.card = k) :
