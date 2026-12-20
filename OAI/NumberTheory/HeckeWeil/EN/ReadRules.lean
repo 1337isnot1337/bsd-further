@@ -46,24 +46,6 @@ lemma entropy_congr_gate {E : Reg s} (x : G E)
     (p : Gate E (A ×ₑ B)) (q : Gate E (C ×ₑ D)) (g : Gate A C)
     (h : ∀ i a, (q i a).1 = g i (p i a).1) :
     entropy (p.act x) = entropy (q.act x) := by
-  simpa using (entropy_change (p.symm.trans q) g (by simp [h]) (p.act x)).symm
-
-lemma entropy_le (x y : G (A ×ₑ B))
-    (h : ∀ t, dist (reading G A B t) x ≤ dist (reading G A B t) y) :
-    entropy x ≤ entropy y := by
-  apply le_of_tendsto_of_tendsto (tendsto_entropy x) (tendsto_entropy y)
-  filter_upwards [eventually_ge_atTop 0] with t ht
-  gcongr; exact h _
-
-lemma entropy_pad (x : G (A ×ₑ B)) (y : G C) :
-    entropy ((Gate.assoc _ _ _).act (x ⊗ₑ y)) = entropy x := by
-  apply tendsto_nhds_unique_of_eventuallyEq (entropy_limit _) (entropy_limit _)
-  filter_upwards with t
-  rw [show reading G A (B ×ₑ C) t =
-    (Gate.assoc _ _ _).act (reading G A B t ⊗ₑ 0) by simp [reading]]
-  simp
-
-lemma entropy_extend (x : G A) (y : G (B ×ₑ C)) :
     entropy ((Gate.assoc _ _ _).symm.act (x ⊗ₑ y)) = entropy y - len x := by
   apply tendsto_nhds_unique_of_eventuallyEq (entropy_limit _) ((entropy_limit y).sub_const _)
   filter_upwards [eventually_gt_atTop 0] with t ht
