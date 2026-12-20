@@ -38,23 +38,6 @@ private theorem preserves_right (b : W.Neutral Z) :
   redArr p d f := ((W.place p).redArr_mul d f Z.id).symm
   sharp h := h.mul_id b.bundle
 
-private theorem preserves_left (b : W.Neutral Z) :
-    PreservesRF Z.tensorLeft (W.r Z) where
-  nonneg := W.r_nonneg Z
-  bundle a := b.bundle.mul a
-  neutral a := b.mul a
-  r U := (W.r_mul Z U).trans (mul_comm ..)
-  d U := by
-    change W.d (Z * U) = _
-    rw [W.d_mul b.bundle, b.eq, zero_mul, add_zero, mul_comm]
-  degKer {U} f s a := by
-    change W.deg (Z * U) (W.η.arr (Z.id * f)).ker = _
-    rw [W.η.arr_mulT, W.η.arr_idT, ker_id_mul, (a.reg_ker s).deg_full_mul b.bundle,
-      b.eq, zero_mul, add_zero, mul_comm]
-  red p d U := ((W.place p).mul_red d Z U).symm
-  redArr p d f := ((W.place p).mul_redArr d Z.id f).symm
-  sharp h := h.id_mul b.bundle
-
 theorem WeakRF.right (h : F.WeakRF P) (b : W.Neutral Z) : (F.right Z).WeakRF P :=
   (preserves_right b).weakRF h
 
