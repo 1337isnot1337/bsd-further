@@ -35,6 +35,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Unused modularity lemmas, 4f214fd2 | 14,155 | 1,949,531 | 74,611,621 | 139,437 (6.67%) |
 | Finite place labels, a1a9cb17 | 14,155 | 1,949,497 | 74,610,164 | 139,471 (6.68%) |
 | Direct metric comparison, c3da1929 | 14,155 | 1,949,342 | 74,602,838 | 139,626 (6.68%) |
+| Joint convexity, 3dbded56 | 14,155 | 1,949,310 | 74,601,370 | 139,658 (6.69%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -86,6 +87,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * Lean parsed each of the 220 deleted lemmas as a single declaration. We checked the names against every transitive importer and the tests. These are static checks. The callers still need to be elaborated.
 * The supplied finite place labels already give the required conclusion. Lean checked the three revised modules. The statements about places, the posting rule and its norm formula reported the three standard axioms.
 * The line argument needs the squared distance estimate alone. The sector argument now proves that estimate directly. The extension theorem handles the unmarked metrics used here. Lean checked all four modified files as well as the realization and geodesic arguments with cached dependencies.
+* The coupling proof fixes one coordinate, applies induction on the others and increases a shift until the two bounds agree up to an arbitrary error. The contributor checked the new proof in Lean and reported the three standard axioms.
 
 ## Reproduction
 
