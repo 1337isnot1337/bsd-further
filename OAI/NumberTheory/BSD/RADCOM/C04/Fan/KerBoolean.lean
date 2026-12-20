@@ -269,11 +269,6 @@ theorem KernelPart.coarsen : KernelPart lo hi y where
   univ := by rw [← kerSet_preimage f he, preimage_univ, h.univ]
   sup j := by rw [← he, ← kerSet_preimage f he, preimage_compl]; exact (h.compl _).sup
 
-theorem KernelPart.coarsen_stable (hu : KerStable lo hi x u) :
-    KerStable lo hi y u where
-  mem := hu.mem
-  splits j := by rw [← he, ← kerSet_preimage f he, preimage_compl]; exact h.splits hu _
-
 end Coarsen
 
 end OAI.NumberTheory.BSD.RADCOM

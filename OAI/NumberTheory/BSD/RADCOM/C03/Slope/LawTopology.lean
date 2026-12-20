@@ -211,9 +211,6 @@ instance : ContinuousSMul ℝ≥0 SLaw where
 lemma _root_.Filter.Tendsto.slShift (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
     (hg : Tendsto g l (𝓝 t)) : Tendsto (fun i ↦ (f i).shift (g i)) l (𝓝 (a.shift t)) :=
   ((continuous_shift continuous_fst continuous_snd).tendsto _).comp (h.prodMk_nhds hg)
-lemma _root_.Filter.Tendsto.slScale (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
-    (hg : Tendsto g l (𝓝 t)) : Tendsto (fun i ↦ (f i).scale (g i)) l (𝓝 (a.scale t)) :=
-  ((continuous_scale continuous_fst continuous_snd).tendsto _).comp (h.prodMk_nhds hg)
 
 section
 variable {X : Type*} [TopologicalSpace X] {f g : X → SLaw} {u : X → ℝ}
@@ -225,11 +222,6 @@ lemma isClosed_lower (hf : Continuous f) (hu : Continuous u) :
     IsClosed {x | (f x).Lower (u x)} := by
   simp only [lower_iff]; exact isClosed_eq (continuous_put₂ hf hu) continuous_const
 
-lemma isClosed_putLE (hf : Continuous f) (hg : Continuous g) :
-    IsClosed {x | (f x).PutLE (g x)} := by
-  simp only [PutLE, ofPred_forall]
-  exact isClosed_iInter fun t ↦ isClosed_le ((continuous_put t).comp hf)
-    ((continuous_put t).comp hg)
 end
 
 section
