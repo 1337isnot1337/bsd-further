@@ -1,7 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.SyncAve
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Function.LpSpace.Complete
+import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 
 @[expose] public section
 noncomputable section
@@ -9,7 +12,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Split.Exchange
 
 open Filter Finset MeasureTheory
-open scoped Topology
+open scoped Topology ENNReal
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   {E : Type*} [MeasurableSpace E] [NormedAddCommGroup E]
@@ -85,9 +88,6 @@ variable [IsProbabilityMeasure μ]
 theorem int (i : ℕ) : Integrable (f i) μ :=
   .of_bound (hf.meas i).aestronglyMeasurable _ (.of_forall (hf.bound i))
 
-theorem int_A (n : ℕ) : Integrable (A f n) μ :=
-  .of_bound (hf.meas_A n).aestronglyMeasurable _ (.of_forall (hf.bound_A n))
-
 theorem covariance_diff (i n m : ℕ)
     (hn : ∀ k ∈ block n, k ∉ s) (hm : ∀ k ∈ block m, k ∉ s) :
     ‖∫ ω, (A f n ω - A f m ω) * f i ω ∂μ‖ ≤
@@ -132,81 +132,39 @@ theorem covariance_diff (i n m : ℕ)
   rw [← sub_sub_sub_cancel_right _ _ (a j)]
   exact (norm_sub_le ..).trans (add_le_add (close n hn) (close m hm))
 
-/-- Successive differences of averages have exponentially decaying second moments. -/
-theorem second :
-    ∀ᶠ n in atTop, ∫ ω, (A f n ω - A f (n+1) ω)^2 ∂μ ≤
-      ((4:ℝ)^n)⁻¹ * (5*c^2) := by
-  filter_upwards [ev_avoid s, (tendsto_add_atTop_nat 1).eventually (ev_avoid s)] with n hn hm
-  have hdiff : Integrable (fun ω => A f n ω - A f (n+1) ω) μ :=
-    (hf.int_A _).sub (hf.int_A _)
-  simp_rw [pow_two]
-  rw [hf.integral_mul_diff hdiff]
-  apply (le_trans (le_abs_self _))
-  apply (abs_sub _ _).trans
-  exact (add_le_add
-    (norm_blockAvg_le (fun i _ => hf.covariance_diff i _ _ hn hm))
-    (norm_blockAvg_le (fun i _ => hf.covariance_diff i _ _ hn hm))).trans_eq (by
-      rw [pow_succ _ n, mul_inv_rev]
-      ring)
-
-theorem summable_diff :
-    Summable (fun n => ∫ ω, |A f n ω - A f (n+1) ω| ∂μ) := by
-  have geom : Summable (fun n : ℕ => ((2:ℝ)⁻¹)^n) :=
-    summable_geometric_of_lt_one (by norm_num) (by norm_num)
-  apply (geom.mul_left ((5*c^2+1)/2)).of_norm_bounded_eventually_nat
-  filter_upwards [hf.second] with n hn
-  rw [Real.norm_of_nonneg (integral_nonneg (fun _ => abs_nonneg _))]
-  let t := ((2:ℝ)⁻¹)^n
-  have ht : 0 < t := by unfold t; positivity
-  have ht2 : ((4:ℝ)^n)⁻¹ = t ^ 2 := by
-    unfold t
-    rw [pow_right_comm, inv_pow, inv_pow]
-    norm_num
-  rw [ht2] at hn
-  let d ω := A f n ω - A f (n+1) ω
-  have id : Integrable d μ := (hf.int_A _).sub (hf.int_A _)
-  have iq : Integrable (fun ω => (d ω)^2) μ := by
-    simp_rw [sq]
-    apply id.mul_bdd id.aestronglyMeasurable
-    exact .of_forall fun ω => (norm_sub_le _ _).trans
-      (add_le_add (hf.bound_A n ω) (hf.bound_A (n+1) ω))
-
-  apply le_of_mul_le_mul_left _ (by positivity : 0 < 2*t)
-  rw [← integral_const_mul]
-  calc
-    _ ≤ ∫ ω, (d ω)^2 + t^2 ∂μ := by
-      apply integral_mono (id.abs.const_mul _) (iq.add (integrable_const _))
-      intro ω
-      change 2*t*|d ω| ≤ (d ω)^2 + t^2
-      rw [← sq_abs]
-      linarith only [sq_nonneg (|d ω| - t)]
-    _ ≤ t^2 * (5*c^2) + t^2 := by
-      rw [integral_add iq (integrable_const _), integral_const,
-          probReal_univ, one_smul]
-      exact add_le_add_left hn _
-    _ = 2*t*(((5*c^2+1)/2)*t) := by ring
-
 theorem ae_tendsto :
     ∀ᵐ ω ∂μ, Tendsto (fun n => A f n ω) atTop (𝓝 (avg (f · ω))) := by
-  let d n ω := |A f n ω - A f (n+1) ω|
-  let e n ω := ENNReal.ofReal (d n ω)
-  have hd n : Integrable (d n) μ := ((hf.int_A _).sub (hf.int_A _)).abs
-  have he n : AEMeasurable (e n) μ := (hd n).aemeasurable.ennreal_ofReal
-  have summ : ∀ᵐ ω ∂μ, ∑' n, e n ω < ⊤ := by
-    apply ae_lt_top' (.tsum he)
-    rw [lintegral_tsum he]
-    have h n : ∫⁻ ω, e n ω ∂μ = ENNReal.ofReal (∫ ω, d n ω ∂μ) :=
-      (ofReal_integral_eq_lintegral_ofReal (hd n) (.of_forall fun _ => abs_nonneg _)).symm
-    simp_rw [h]
-    exact hf.summable_diff.tsum_ofReal_ne_top
-  filter_upwards [summ] with ω hω
-  have hc : CauchySeq (fun n => A f n ω) :=
-    cauchySeq_of_edist_le_of_tsum_ne_top _
-      (fun n => by rw [edist_dist, Real.dist_eq])
-      hω.ne
-  obtain ⟨x,hx⟩ := cauchySeq_tendsto_of_complete hc
-  rw [avg_eq (f := (f · ω)) hx]
-  exact hx
+  obtain ⟨k,hk⟩ := eventually_atTop.mp (ev_avoid s)
+  have geom := (summable_geometric_of_lt_one (by norm_num : 0 ≤ (2:ℝ)⁻¹)
+    (by norm_num)).mul_right (Real.sqrt (8*c^2 + 1))
+  suffices ∀ᵐ ω ∂μ, ∃ l : ℝ, Tendsto (fun n => A f (n+k) ω) atTop (𝓝 l) by
+    filter_upwards [this] with ω h
+    obtain ⟨l,hl⟩ := h
+    have hl' := (tendsto_add_atTop_iff_nat k).mp hl
+    rwa [avg_eq (f := (f · ω)) hl']
+  refine Lp.ae_tendsto_of_cauchy_eLpNorm (fun n => (hf.meas_A (n+k)).aestronglyMeasurable)
+    (by norm_num : (1:ℝ≥0∞) ≤ 2) geom.tsum_ofReal_ne_top ?_
+  intro N n m hn hm
+  have hA (j) : MemLp (A f j) 2 μ :=
+    .of_bound (hf.meas_A j).aestronglyMeasurable _ (.of_forall (hf.bound_A j))
+  have d := (hA (n+k)).sub (hA (m+k))
+  rw [← ofReal_lpNorm d, ENNReal.ofReal_lt_ofReal_iff (by positivity),
+    lpNorm_eq_integral_norm_rpow_toReal (by norm_num) (by norm_num) d.aestronglyMeasurable]
+  rw [show (2:ℝ≥0∞).toReal = 2 by norm_num, ← one_div (2:ℝ), ← Real.sqrt_eq_rpow]
+  simp only [Real.rpow_two, Real.norm_eq_abs, sq_abs]
+  rw [Real.sqrt_lt' (by positivity), mul_pow, Real.sq_sqrt (by positivity),
+    one_div, pow_right_comm, inv_pow (2:ℝ) 2, show (2:ℝ)^2 = 4 by norm_num, inv_pow]
+  have b i := hf.covariance_diff i (n+k) (m+k) (hk _ (by omega)) (hk _ (by omega))
+  simp_rw [Pi.sub_apply, sq (A f _ _ - A f _ _)]
+  have hd : Integrable (fun ω => A f (n+k) ω - A f (m+k) ω) μ :=
+    d.integrable (by norm_num)
+  rw [hf.integral_mul_diff hd]
+  refine lt_of_le_of_lt ((le_abs_self _).trans ((abs_sub ..).trans (add_le_add
+    (norm_blockAvg_le fun i _ => b i) (norm_blockAvg_le fun i _ => b i)))) ?_
+  have h n (hn : N ≤ n) : ((4:ℝ)^(n+k))⁻¹ ≤ ((4:ℝ)^N)⁻¹ :=
+    inv_anti₀ (by positivity) (pow_le_pow_right₀ (by norm_num) (by omega))
+  nlinarith only [mul_le_mul_of_nonneg_right (h n hn) (sq_nonneg c),
+    mul_le_mul_of_nonneg_right (h m hm) (sq_nonneg c), show 0 < ((4:ℝ)^N)⁻¹ by positivity]
 
 theorem meas_avg_real : AEMeasurable (fun ω => avg (f · ω)) μ :=
   aemeasurable_of_tendsto_metrizable_ae atTop hf.meas_A hf.ae_tendsto
