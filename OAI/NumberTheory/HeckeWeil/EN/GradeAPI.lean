@@ -21,10 +21,17 @@ class LatticeResults (G : Geo s) : Prop where
     (x ⊞ₑ y).val = x.val ⊗ₑ y.val
   box_le_box [EmAPI] [ProjLaw G] {A B} (x y : Em G A) (z w : Em G B) :
     x ⊞ₑ z ≤ y ⊞ₑ w ↔ x ≤ y ∧ z ≤ w
+  fresh [EmAPI] [ProjLaw G] {A} {x : G A} {y : Em G A}
+      (h : Emit x (Value.id _) y.val) (hy : 0 ≤ y) :
+    size y ^ 2 + dist x y.val ^ 2 ≤ size x ^ 2
 
 namespace Em
 export LatticeResults (val_box box_le_box)
 end Em
+
+namespace Emit
+export LatticeResults (fresh)
+end Emit
 
 attribute [simp]
   LatticeResults.val_box LatticeResults.box_le_box
