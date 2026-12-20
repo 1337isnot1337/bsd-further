@@ -24,9 +24,8 @@ jobs:
           tar --zstd -xf lean.tar.zst
           echo "$PWD/lean-4.34.1-linux/bin" >> "$GITHUB_PATH"
       - name: Check imports against the PR base
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -o pipefail
-          scripts/check-imports.sh "$BASE_SHA" 2>&1 | tee "$RUNNER_TEMP/imports.txt"
+          # The first parent is the base GitHub actually merged into, even if main moved.
+          scripts/check-imports.sh HEAD^1 2>&1 | tee "$RUNNER_TEMP/imports.txt"
           sed 's/^/    /' "$RUNNER_TEMP/imports.txt" >> "$GITHUB_STEP_SUMMARY"
