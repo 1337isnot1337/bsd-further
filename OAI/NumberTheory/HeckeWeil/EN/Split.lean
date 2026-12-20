@@ -75,13 +75,6 @@ lemma dist_sq_split (x y : G (A ×ₑ B)) :
   rw [← dist_sq_tensor]
   exact pow_le_pow_left₀ dist_nonneg (dist_projected x y) _
 
-lemma split_shift (x : G (A ×ₑ B)) (t : ℝ) :
-    split (shift x t) = (shift (split x).1 t, shift (split x).2 t) := by
-  apply split_eq
-  intro c d
-  rw [← shift_tensor, dist_shift, dist_shift_left, shift_tensor]
-  exact projected_min ..
-
 lemma split_act_prod (g : Gate A C) (h : Gate B D) (x : G (A ×ₑ B)) :
     split ((g.prod h).act x) = (g.act (split x).1, h.act (split x).2) := by
   apply split_eq

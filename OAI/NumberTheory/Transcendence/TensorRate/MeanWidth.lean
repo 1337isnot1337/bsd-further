@@ -432,12 +432,4 @@ theorem W_translate (S : Finset E) (a : E) : W (S.image (a + ·)) = W S := by
     ext; simp only [Finset.mem_image, Finset.mem_add, Finset.mem_singleton, exists_eq_left],
     W_add (Finset.singleton_nonempty _) hs, W_singleton, zero_add]
 
-omit [BorelSpace E] in
-theorem W_union_of_subset (hs : S.Nonempty)
-    (ht : (T : Set E) ⊆ convexHull ℝ (S : Set E)) : W (S ∪ T) = W S := by
-  cases Subsingleton.elim (show DecidableEq E from fun _ _ => Classical.propDecidable _) dec
-  classical
-  rw [W_eq (hs.mono Finset.subset_union_left), W_eq hs]
-  exact meanWidth_union_of_subset_convexHull _ ht
-
 end OAI.NumberTheory.Transcendence.TensorRate
