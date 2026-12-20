@@ -490,6 +490,38 @@ Keep the programs for the preceding layers in this directory. Use Python 3.10 or
 
 Expect 323 accepted polynomial subintervals, 16 nonzero projections at 4507, and 2,859 candidates with 36 direct counts, one alternate addition and one referral to the separate check. No prime in that range is unresolved. For a full run, omit both pairs of range arguments or use matching, disjoint half-open intervals covering $`[2,3\,633\,047\,000)`$. The full check is substantial. A production build can omit the sanitizer flags and add `-fopenmp` with `OMP_NUM_THREADS` set to the intended thread count. The verifier returns status 2 for any unresolved case. An input or arithmetic error also prevents success.
 
+### Full degree-64 replay
+
+The [saturation argument](../notes/dyadic-sieve-replay.md) uses 37 disjoint half-open intervals. With Python 3.10 or later, assertions enabled and cypari2 available, the following runs the independent prime count, [integral basis check](../notes/dyadic-rank-thirty-three-basis.md) and [separate division-polynomial calculation](../notes/dyadic-sieve-division.md). The first command only needs the standard library.
+
+```bash
+(
+  set -e
+  python3 -B dyadic-sieve-replay.py
+  python3 -B dyadic-rank-thirty-three-basis.py
+  python3 -B dyadic-sieve-division.py
+  python3 -B dyadic-sieve-127.py
+)
+```
+
+To repeat **all local rank tests** from fresh traces, run the longer calculation below as well. Use a little-endian machine and a compiler supporting 128-bit integers. The optional OpenMP flags select two workers. For a single range, append `--block 36` to the last command, replacing 36 with any index from 0 through 36. Block 36 is the shortest and has 93,611 primes.
+
+```bash
+(
+  set -eo pipefail
+  build=$(mktemp -d)
+  trap 'rm -f "$build/verify" && rmdir "$build"' EXIT
+  python3 -B dyadic-sieve-local.py --matrix | cmp - dyadic-sieve-matrix.inc
+  g++ -std=c++20 -O3 -march=native -Wall -Wextra -fopenmp \
+      dyadic-sieve-local.cc -o "$build/verify"
+  export OMP_NUM_THREADS=2
+  python3 -B dyadic-sieve-replay.py --probe "$build/verify"
+  python3 -B dyadic-sieve-replay.py --replay "$build/verify"
+)
+```
+
+The [table](dyadic-sieve-ranges.tsv) gives the candidate count and four counters per interval, followed by SHA-256 digests of the input and output. The 36 direct trace counts are included among the 10,833,484 primes. Expect six alternate additions, one referral to the separate check at 127 and zero unresolved cases. The replay regenerates the streams one block at a time, so it does not require any stored trace files. Use `--receipts DIRECTORY` instead of `--replay VERIFIER` to check existing pairs of `traces-START.bin` and `local-INDEX.out` files, with `START` equal to 100,000,000 times the zero-based index even in the first block. This last option only compares saved data.
+
 ### Two congruence classes in the dyadic tower
 
 Use Python 3.10 or later and a C++17 compiler with assertions enabled. Run in this directory. The earlier frame calculation uses the same executable.

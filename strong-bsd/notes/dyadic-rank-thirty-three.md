@@ -148,4 +148,4 @@ The remaining odd divisibility tests can therefore use only the displayed coordi
 | $`31,33`$ | $`42\,882`$ |
 | $`1,63`$ | $`7\,943\,000\,000`$ |
 
-These are upper bounds for candidate primes. The identification by (3) does not show that the odd index is trivial.
+These are upper bounds for candidate primes. The [later packing estimate](dyadic-ternary.md) lowers the second bound. The [complete local calculation](dyadic-sieve-replay.md) excludes the remaining primes.
