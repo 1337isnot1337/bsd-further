@@ -110,6 +110,12 @@ The first draft of a calculation may use different notation from its review. A l
 - [Large Fourier coefficients of the contact test](notes/incidence-character-contact.md)
 - [One finite Fourier table for points and the reciprocal Euler factor](notes/incidence-character-dual.md)
 - [A single limit over all Selmer coverings](notes/incidence-character-diagonal.md)
+- [Finite pencil shapes and the entire smoothed polynomial in rank two](notes/incidence-character-mahler.md)
+- [A discriminant height on contact sections and an exact theta identity](notes/incidence-character-discriminant-height.md)
+- [Interpolating the origin of a quadratic pencil while preserving its primitive data](notes/incidence-character-pencil-exact.md)
+- [Sharp coefficient growth for the origin of a Fourier-invariant pencil](notes/incidence-character-pencil-growth.md)
+- [A fixed Fourier table for the simultaneous reflections and its large prime-power coefficients](notes/incidence-character-pencil-saddle.md)
+- [Nonsplit pencil values and a common finite Selmer limit](notes/incidence-character-pencil-nonsplit.md)
 
 ## Plane cubic congruences
 

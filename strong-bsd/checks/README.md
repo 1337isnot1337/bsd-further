@@ -526,6 +526,31 @@ Use Python 3.10 or later from this directory, with assertions enabled. The progr
 
 These programs test identities used in the proofs. They do not compute arbitrary Selmer groups or verify the equality with the period.
 
+### Contact pencils and the discriminant height
+
+Use Python 3.10 or later with the standard library and assertions enabled.
+
+```bash
+(
+  set -e
+  for test in mahler discriminant-height pencil-exact pencil-growth \
+              pencil-saddle pencil-nonsplit
+  do
+    python3 -B "incidence-character-$test-check.py"
+  done
+)
+```
+
+| Calculation | Finite evidence |
+| --- | --- |
+| [Shapes of the pencils](../notes/incidence-character-mahler.md) | 14,700 split sections, local lattice changes and component signatures |
+| [Discriminant height](../notes/incidence-character-discriminant-height.md) | 100 quintics including repeated roots, 5,772 sample fibers and twelve comparisons of truncated Gaussian sums |
+| [Changing the Fourier coefficient at the origin](../notes/incidence-character-pencil-exact.md) and [growth thresholds](../notes/incidence-character-pencil-growth.md) | Finite transforms, endpoint derivatives, content formulas and rational multipliers |
+| [Asymptotics for the simultaneous table](../notes/incidence-character-pencil-saddle.md) | Four exceptional pairs, symbolic expansions and numerical comparisons at depth 384 |
+| [Nonsplit values](../notes/incidence-character-pencil-nonsplit.md) | Local recurrences, 480 root count and scalar checks, and 166 discriminants tested with an integer cutoff of 8,192 |
+
+The finite tests illustrate the formulas. They do not establish the asymptotic estimates or the equality with the period.
+
 ## Plane cubic congruences
 
 Use Python 3.10 or later from this directory, with assertions enabled. All six programs use the standard library.
