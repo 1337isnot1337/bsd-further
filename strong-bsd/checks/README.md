@@ -469,6 +469,27 @@ Use Python 3.10 or newer with assertions enabled, cypari2, a C++20 compiler and 
 
 The [moments](../notes/dyadic-seventh.md) use 281,402 supplied traces. The program checks bounds of 29.74, 24.33 and 18.31 for the three grouped means. The [archimedean bound](../notes/dyadic-green.md) and [four Poisson sums](../notes/dyadic-packing.md) restrict the prime divisors of the index. The [point calculation](../notes/dyadic-rank-thirty-three.md) checks a field tower, the coordinates of sixteen points, four CM arguments and the abscissa comparison using 32,768 Fourier coefficients.
 
+### Local divisibility in degree 64
+
+Keep the programs for the preceding layers in this directory. Use Python 3.10 or later with assertions enabled, cypari2 for the trace supply and a little-endian C++20 compiler with 128-bit integer support. From Bash, the following checks the [packing bound](../notes/dyadic-ternary.md), all 16 factors at 127, the matrix and an initial range of the [local test](../notes/dyadic-sieve-local.md).
+
+```bash
+(
+  set -eo pipefail
+  build=$(mktemp -d)
+  trap 'rm -f "$build/verify" && rmdir "$build"' EXIT
+  python3 -B dyadic-ternary.py
+  python3 -B dyadic-sieve-127.py
+  python3 -B dyadic-sieve-local.py --matrix | cmp - dyadic-sieve-matrix.inc
+  g++ -std=c++20 -O3 -Wall -Wextra -Wpedantic \
+    -fsanitize=undefined -fno-sanitize-recover=all \
+    dyadic-sieve-local.cc -o "$build/verify"
+  python3 -B dyadic-sieve-local.py 2 500000 | "$build/verify" 2 500000
+)
+```
+
+Expect 323 accepted polynomial subintervals, 16 nonzero projections at 4507, and 2,859 candidates with 36 direct counts, one alternate addition and one referral to the separate check. No prime in that range is unresolved. For a full run, omit both pairs of range arguments or use matching, disjoint half-open intervals covering $`[2,3\,633\,047\,000)`$. The full check is substantial. A production build can omit the sanitizer flags and add `-fopenmp` with `OMP_NUM_THREADS` set to the intended thread count. The verifier returns status 2 for any unresolved case. An input or arithmetic error also prevents success.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.

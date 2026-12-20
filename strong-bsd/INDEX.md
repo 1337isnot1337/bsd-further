@@ -407,6 +407,9 @@ The first draft of a calculation may use different notation from its review. A l
 - [A lower height bound with three linear factors](notes/dyadic-green.md)
 - [Four nested Poisson sums at the seventh layer](notes/dyadic-packing.md)
 - [Identifying an explicit point with the CM orbit in degree 64](notes/dyadic-rank-thirty-three.md)
+- [A rank-sixteen packing bound with reductions at three and seven](notes/dyadic-ternary.md)
+- [Three local norms for testing a missing divisor](notes/dyadic-screen.md)
+- [Testing the odd index by the Frobenius relation](notes/dyadic-sieve-local.md)
 
 ## CM traces over fields of degrees three, five and seven
 
