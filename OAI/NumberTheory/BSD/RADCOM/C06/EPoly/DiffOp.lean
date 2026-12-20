@@ -1,3 +1,5 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
+/- Change notice: construct the symmetric-algebra action directly from commuting derivations. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Line
@@ -43,26 +45,14 @@ theorem induction {motive : DiffOp X → Prop}
     (A) : motive A :=
   SymmetricAlgebra.induction _ _ algebraMap d mul add A
 
-section
-
-variable {R : Type*} [CommSemiring R] [Algebra ℝ R]
-
-/-- Freeness. -/
-def lift (f : X →ₗ[ℝ] R) : DiffOp X →ₐ[ℝ] R :=
-  SymmetricAlgebra.lift f
-
-@[simp] theorem lift_d (f : X →ₗ[ℝ] R) (x : X) : lift f (d x) = f x :=
-  SymmetricAlgebra.lift_ι_apply f x
-
-end
-
 /-- Pushforward of generators. -/
-def push (L : X →L[ℝ] Y) : DiffOp X →ₐ[ℝ] DiffOp Y := lift (d.comp L.toLinearMap)
+def push (L : X →L[ℝ] Y) : DiffOp X →ₐ[ℝ] DiffOp Y :=
+  SymmetricAlgebra.lift (d.comp L.toLinearMap)
 
 variable (A : DiffOp X) (L : X →L[ℝ] Y)
 
 @[simp] theorem push_d (x : X) : push L (d x) = d (L x) :=
-  lift_d (d.comp L.toLinearMap) x
+  SymmetricAlgebra.lift_ι_apply (d.comp L.toLinearMap) x
 
 @[simp] theorem push_id : push (ContinuousLinearMap.id ..) A = A := by
   induction A using DiffOp.induction <;> simp [*]
@@ -71,29 +61,19 @@ theorem push_comp (M : Y →L[ℝ] Z) : push (M.comp L) A = push M (push L A) :=
   induction A using DiffOp.induction <;> simp [*]
 
 open scoped IsMulCommutative in
-private theorem exists_lift_nc {R : Type*} [Semiring R] [Algebra ℝ R]
-    (f : X →ₗ[ℝ] R) (h : ∀ x y, Commute (f x) (f y)) :
-    ∃ g : DiffOp X →ₐ[ℝ] R, ∀ x, g (d x) = f x := by
-  let S := Algebra.adjoin ℝ (Set.range f)
-  have hc : IsMulCommutative S := by
-    apply Algebra.isMulCommutative_adjoin
-    rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
-    exact fun _ => h x y
-  let f' : X →ₗ[ℝ] S :=
-    f.codRestrict S.toSubmodule fun x => Algebra.subset_adjoin ⟨x, rfl⟩
-  refine ⟨S.val.comp (lift (R := ↥S) f'), fun x => ?_⟩
-  rw [AlgHom.comp_apply, lift_d]
+private def repSpec :
+    {f : SymmetricAlgebra ℝ X →ₐ[ℝ] Module.End ℝ (Poly X) //
+      ∀ x, f (SymmetricAlgebra.ι ℝ X x) = Poly.directional x} := by
+  let S := Algebra.adjoin ℝ (Set.range (Poly.directional (E := X)))
+  letI : IsMulCommutative S := Algebra.isMulCommutative_adjoin ℝ (by
+    rintro _ ⟨v, rfl⟩ _ ⟨w, rfl⟩
+    exact fun _ => Poly.directional_commute v w)
+  let f := Poly.directional.codRestrict S.toSubmodule fun v => Algebra.subset_adjoin ⟨v, rfl⟩
+  refine ⟨S.val.comp (SymmetricAlgebra.lift f), fun x => ?_⟩
+  rw [AlgHom.comp_apply, SymmetricAlgebra.lift_ι_apply]
   rfl
 
-private theorem rep_exists (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] :
-    ∃ g : DiffOp X →ₐ[ℝ] Module.End ℝ (Poly X), ∀ x, g (d x) = Poly.directional x :=
-  exists_lift_nc {
-    toFun := Poly.directional
-    map_add' := Poly.directional_add
-    map_smul' := fun r x => Poly.directional_smul x r
-  } Poly.directional_commute
-
-private def rep : DiffOp X →ₐ[ℝ] Module.End ℝ (Poly X) := (rep_exists X).choose
+private def rep : DiffOp X →ₐ[ℝ] Module.End ℝ (Poly X) := (repSpec (X := X)).val
 
 @[no_expose] instance : Module (DiffOp X) (Poly X) := Module.compHom _ rep.toRingHom
 
@@ -116,25 +96,25 @@ open DiffOp
 
 variable (p q : Poly X) (v : X)
 
-theorem d_eq_directional : d v • p = directional v p := by
-  change DiffOp.rep (d v) p = _
-  rw [show DiffOp.rep (d v) = _ from (rep_exists X).choose_spec v]
+private theorem d_eq_derivation : d v • p = directionalDerivation v p :=
+  congrArg (fun f : Module.End ℝ (Poly X) => f p) (((repSpec (X := X)).property v).trans (directional_eq v))
 
 theorem coeff_one_line (x : X) : (line x v p).coeff 1 = (d v • p) x := by
-  rw [d_eq_directional, directional_apply]
+  rw [d_eq_derivation, directionalDerivation_apply]
 
-@[simp] theorem d_const (r : ℝ) : d v • algebraMap ℝ (Poly X) r = 0 := by
-  rw [d_eq_directional, directional_const]
+@[simp] theorem d_const (r : ℝ) : d v • algebraMap ℝ (Poly X) r = 0 :=
+  (d_eq_derivation ..).trans ((directionalDerivation v).map_algebraMap r)
 
-@[simp] theorem d_one : d v • (1 : Poly X) = 0 := by
-  rw [← map_one (algebraMap ℝ _), d_const]
+@[simp] theorem d_one : d v • (1 : Poly X) = 0 :=
+  (d_eq_derivation ..).trans ((directionalDerivation v).map_one_eq_zero)
 
 @[simp] theorem d_lin (L : X →L[ℝ] ℝ) :
-    d v • lin L = algebraMap ℝ (Poly X) (L v) := by
-  rw [d_eq_directional, directional_lin]
+    d v • lin L = algebraMap ℝ (Poly X) (L v) :=
+  (d_eq_derivation ..).trans (directionalDerivation_lin v L)
 
 theorem d_mul : d v • (p * q) = (d v • p) * q + p * (d v • q) := by
-  simp only [d_eq_directional, directional_mul]
+  simpa only [d_eq_derivation, smul_eq_mul, mul_comm, add_comm] using
+    (directionalDerivation v).leibniz p q
 
 /-- Polynomial dependence on argument and direction. -/
 theorem isPoly_d {x v : Y → X}

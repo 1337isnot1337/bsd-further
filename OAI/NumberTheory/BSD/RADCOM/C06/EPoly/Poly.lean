@@ -1,4 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
+/- Change notice: reuse the bundled polynomial for closure and substitution. -/
 module
 
 public import Mathlib.Analysis.Normed.Module.Basic
@@ -124,28 +125,26 @@ theorem lin (L : X →L[ℝ] ℝ) : IsPoly L :=
 
 theorem id : IsPoly (fun x : ℝ => x) := lin (ContinuousLinearMap.id ..)
 
-theorem add (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x + g x) := by
-  obtain ⟨p, rfl⟩ := hf
-  obtain ⟨q, rfl⟩ := hg
-  exact (p + q).isPoly
+/-- Bundle. -/
+def poly (hf : IsPoly f) : Poly X := hf.choose
 
-theorem neg (hf : IsPoly f) : IsPoly (fun x => -f x) := by
-  obtain ⟨p, rfl⟩ := hf
-  exact (-p).isPoly
+@[simp]
+theorem poly_apply (hf : IsPoly f) (x : X) : hf.poly x = f x := congrFun hf.choose_spec x
 
-theorem sub (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x - g x) := by
-  obtain ⟨p, rfl⟩ := hf
-  obtain ⟨q, rfl⟩ := hg
-  exact (p - q).isPoly
+theorem add (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x + g x) :=
+  ⟨hf.poly + hg.poly, funext fun _ => by simp⟩
 
-theorem mul (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x * g x) := by
-  obtain ⟨p, rfl⟩ := hf
-  obtain ⟨q, rfl⟩ := hg
-  exact (p * q).isPoly
+theorem neg (hf : IsPoly f) : IsPoly (fun x => -f x) :=
+  ⟨-hf.poly, funext fun _ => by simp⟩
 
-theorem pow (hf : IsPoly f) (n : ℕ) : IsPoly (fun x => f x ^ n) := by
-  obtain ⟨p, rfl⟩ := hf
-  exact ⟨p ^ n, funext fun _ => Poly.pow_apply ..⟩
+theorem sub (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x - g x) :=
+  ⟨hf.poly - hg.poly, funext fun _ => by simp⟩
+
+theorem mul (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x * g x) :=
+  ⟨hf.poly * hg.poly, funext fun _ => by simp⟩
+
+theorem pow (hf : IsPoly f) (n : ℕ) : IsPoly (fun x => f x ^ n) :=
+  ⟨hf.poly ^ n, funext fun _ => by simp⟩
 
 theorem sum {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ s, IsPoly (f i)) :
     IsPoly (fun x => ∑ i ∈ s, f i x) :=
@@ -155,15 +154,8 @@ theorem prod {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ 
     IsPoly (fun x => ∏ i ∈ s, f i x) :=
   (Finset.prod_induction f IsPoly (fun _ _ => mul) (const 1) h).congr (Finset.prod_apply · s f)
 
-theorem continuous (hf : IsPoly f) : Continuous f := by
-  obtain ⟨p, rfl⟩ := hf
-  exact p.continuous
-
-/-- Bundle. -/
-def poly (hf : IsPoly f) : Poly X := hf.choose
-
-@[simp]
-theorem poly_apply (hf : IsPoly f) (x : X) : hf.poly x = f x := congrFun hf.choose_spec x
+theorem continuous (hf : IsPoly f) : Continuous f :=
+  hf.poly.continuous.congr hf.poly_apply
 
 theorem comp (hf : IsPoly f) {g : Y → X}
     (hg : ∀ L : X →L[ℝ] ℝ, IsPoly (fun y => L (g y))) :
