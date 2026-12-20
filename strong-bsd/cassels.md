@@ -55,6 +55,14 @@ The [cyclotomic calculation at three](notes/cassels-cyclotomic.md) works with th
 
 For the base curve the [first cubic layer](notes/cassels-cyclotomic-exact.md) has proposed relative factor one. The [degree-nine field](notes/cassels-cyclotomic-odd.md) has relative factor nine and a proposed additional group $`(\mathbb Z/3)^2`$. The same argument gives a rank-zero comparison with full order 11664 for the twist by 15121 over the real cubic field. These statements use the cohomology and period comparisons, whose proof status is recorded in the notes.
 
+## Tame characters and determinants
+
+The [augmentation argument](notes/tame-augmentation.md) works in the largest elementary abelian quotient of each squarefree modulus, including when the Selmer dimension is at least the coefficient prime. In the [common determinant argument](notes/tame-bockstein.md), the obstruction to lifting a Selmer class in a character direction is a symmetric pairing. Its determinant gives the proposed leading form up to a scalar in every positive dimension. In dimension two at three one also needs a plane on which the form is anisotropic.
+
+For the basis $`(1,12),(8,12)`$, the [finite height formula](notes/tame-height.md) and the [complete calibration](checks/tame-bockstein.py) give scalar two for each odd prime below 100,000, using the connected real period. The [unit comparison](notes/tame-units.md) shows why individual character norms alone cannot determine a leading scalar in general.
+
+The [five pairs of primes](notes/tame-plane.md) give composita in which the cyclic subfields have no new primary classes yet the full field does. The [larger fields](notes/tame-towers.md) have a proposed formula for every elementary divisor. For the two degree-81 fields ramified at 163 and 3079, the three-primary group in their compositum has 108 factors of order 3, 36 of order 27, 12 of order 243 and 4 of order 2187, subject to the stated inputs.
+
 ## What remains
 
 The [real interval calculation](notes/cassels-full-analytic.md) gives $`|B_{\mathbb Q}-1|<10^{-49}`$. Its integrality is unknown. Every equation in the table remains unchanged if all four leading terms are scaled by the same positive number. Certifying the central twist values therefore leaves an absolute comparison with the rational regulator and the odd part of the rational Tate–Shafarevich group.

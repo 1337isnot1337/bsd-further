@@ -16,6 +16,7 @@ The first draft of a calculation may use different notation from its review. A l
 - [Quadratic towers and explicit descents](#quadratic-towers-and-explicit-descents)
 - [Descent at three and the rank-four comparison](#descent-at-three-and-the-rank-four-comparison)
 - [Selmer bounds and cyclic fields](#selmer-bounds-and-cyclic-fields)
+- [Tame characters and determinants](#tame-characters-and-determinants)
 - [Heegner points and determinants](#heegner-points-and-determinants)
 - [Spectral arguments and heights](#spectral-arguments-and-heights)
 - [Lattices and torsors](#lattices-and-torsors)
@@ -219,6 +220,15 @@ The first draft of a calculation may use different notation from its review. A l
 - [Two-descent at every real cyclotomic layer](notes/cassels-cyclotomic-two.md)
 - [The full relative formula at the first real cubic layer](notes/cassels-cyclotomic-exact.md)
 - [The degree-nine field and a rank-zero cubic with all primary orders](notes/cassels-cyclotomic-odd.md)
+
+## Tame characters and determinants
+
+- [An integral order of vanishing from character tests](notes/tame-augmentation.md)
+- [A common determinant in all tame directions](notes/tame-bockstein.md)
+- [The tame Bockstein on rational points](notes/tame-height.md)
+- [What an equivariant unit comparison could determine](notes/tame-units.md)
+- [New Sha in a compositum with no growth in the cyclic subfields](notes/tame-plane.md)
+- [Elementary divisors from the fields of prime degree](notes/tame-towers.md)
 
 ## Heegner points and determinants
 
