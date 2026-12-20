@@ -429,6 +429,29 @@ To generate the sums and the real interval, use cypari2 with PARI, a 64-bit GNU 
 
 The full calculation trusts the PARI traces, the stated interval arithmetic and the mathematical bounds in the note. The interpretation via twist central values also requires the cited rank-zero inputs. The direct arithmetic route uses the cubic descent and the Cassels–Tate comparison.
 
+## Hyperplanes on Selmer coverings
+
+Use Python 3.10 or later from this directory, with assertions enabled. The programs use the standard library. The first imports the plane cubic weights and the third uses the section routines from the second program.
+
+```sh
+(
+  set -e
+  for test in covers contact dual diagonal
+  do
+    python3 -B "incidence-character-$test.py"
+  done
+)
+```
+
+| Calculation | Finite checks |
+| --- | --- |
+| [Residual quadratic](../notes/incidence-character-covers.md) | 101 quintic sections, translated quadratic forms and finite group scales |
+| [Contact and Fourier sums](../notes/incidence-character-contact.md) | Jets on 88,841 projective sections and 2,883 triples of complete transforms |
+| [Normalization](../notes/incidence-character-dual.md) | All directions in degree five over the field of three elements, and 25,960 additional cyclic group cases |
+| [Simultaneous limit](../notes/incidence-character-diagonal.md) | Coordinate bounds, finite orthogonality and integer rounding |
+
+These programs test identities used in the proofs. They do not compute arbitrary Selmer groups or verify the equality with the period.
+
 ## Plane cubic congruences
 
 Use Python 3.10 or later from this directory, with assertions enabled. All six programs use the standard library.

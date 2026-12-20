@@ -8,6 +8,7 @@ The first draft of a calculation may use different notation from its review. A l
 - [Two pencils and three residues](#two-pencils-and-three-residues)
 - [Counting points and quadratic phases](#counting-points-and-quadratic-phases)
 - [Angular measures and quadratic characters](#angular-measures-and-quadratic-characters)
+- [Hyperplanes on Selmer coverings](#hyperplanes-on-selmer-coverings)
 - [Plane cubic congruences](#plane-cubic-congruences)
 - [Point lattices over multiquadratic fields](#point-lattices-over-multiquadratic-fields)
 - [Functional equations and reflections](#functional-equations-and-reflections)
@@ -101,6 +102,13 @@ The first draft of a calculation may use different notation from its review. A l
 - [A central polynomial and a moving shift on restricted prime pairs](notes/incidence-character-central.md)
 - [A centered rank-zero numerator against a reciprocal approaching the center](notes/incidence-character-cancellation.md)
 - [Recovering the central Taylor series from relative arithmetic masses](notes/incidence-character-derivative.md)
+
+## Hyperplanes on Selmer coverings
+
+- [Averaging hyperplanes over all locally soluble coverings](notes/incidence-character-covers.md)
+- [Large Fourier coefficients of the contact test](notes/incidence-character-contact.md)
+- [One finite Fourier table for points and the reciprocal Euler factor](notes/incidence-character-dual.md)
+- [A single limit over all Selmer coverings](notes/incidence-character-diagonal.md)
 
 ## Plane cubic congruences
 
