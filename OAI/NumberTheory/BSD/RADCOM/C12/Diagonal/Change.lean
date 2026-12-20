@@ -18,7 +18,7 @@ open scoped Quaternion RealInnerProductSpace
 
 variable {T : Tower} {W : Coh} [T.Laws]
   [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [GramTheory]
+  [Pen.Laws] [Pen.FamilyService] [GramTheory]
 
 variable {y : Desk T W} (l : y.Travel)
 variable {u : HMat ℕ} {f g : T.A}

@@ -1,4 +1,3 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Foundation
 
@@ -19,7 +18,7 @@ open scoped Quaternion RealInnerProductSpace
 
 variable {T : Tower} {W : Coh} [T.Laws]
   [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [GramTheory]
+  [Pen.Laws] [Pen.FamilyService] [GramTheory]
 
 variable {F G K : Pen T W.C} {u v : HMat ℕ} {s t : Finset ℕ} {P Q : QMat ℕ ℕ}
 open QMat

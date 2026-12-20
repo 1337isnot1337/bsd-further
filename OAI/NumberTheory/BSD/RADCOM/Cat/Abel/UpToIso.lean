@@ -1,9 +1,5 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
-import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Existence
-import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Extend
-import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.ExtendSym
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Spec
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Quasi
@@ -11,7 +7,8 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Quasi
 /-!
 # Extension up to isomorphism
 
-Theorem `Abel.extendUpToIso` applies the universal property to a total
+Consequences of abelization and its universal property. Under
+`[AbelTheory]`, proves `AbelTheory.extendUpToIso`: given total
 monoidal abelization `j` of a flat rectangle source, without
 assuming object injectivity, can extend any total PP monoidal functor
 (with rectangle and flat-image hypotheses) to a PP monoidal functor,
@@ -214,11 +211,11 @@ end Sim
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map
 
-namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Abel
+namespace OAI.NumberTheory.BSD.RADCOM.Sheet.AbelTheory
 
 /-- Universal property without object-injectivity hypothesis, for
 total monoidal abelizations. -/
-theorem extendUpToIso {C D E : Sheet}
+theorem extendUpToIso [AbelTheory] {C D E : Sheet}
     [C.Tensor] [C.Rectangle] [C.FlatRects]
     [D.Ab] [D.Tensor] [D.Rectangle] [D.RightExact]
     [E.Ab] [E.Tensor] [E.Rectangle] [E.RightExact]
@@ -236,4 +233,4 @@ theorem extendUpToIso {C D E : Sheet}
   exact (Map.IsoCompatible.assoc K G.quasi j).trans <|
     ((g.isoCompatible gs).quasi_comp.post K).trans (k.isoCompatible ks)
 
-end OAI.NumberTheory.BSD.RADCOM.Sheet.Abel
+end OAI.NumberTheory.BSD.RADCOM.Sheet.AbelTheory

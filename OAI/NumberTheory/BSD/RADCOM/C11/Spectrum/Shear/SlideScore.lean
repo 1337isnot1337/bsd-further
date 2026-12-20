@@ -1,11 +1,10 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Slide
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.PureTheorem
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Sandwich
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.SlideLimits
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.SlidesFits
@@ -53,7 +52,7 @@ private lemma band_limit (μ : Measure (SVal I)) (D : ℤ) (T R : MonoWord I) :
   simpa only [value, nsmul_eq_mul, Nat.cast_pow]
     using l1_slide_limit μ D (value x T) (value x R)
 
-variable [Label.Sandwich.API] [AmpleFacts]
+variable [Label.Sandwich.API] [Label.Scored.ChartAPI] [AmpleFacts]
 
 theorem PureCorrect.slide_score
     (h : PureCorrect P cen J) (v : P.Valid cen.words)

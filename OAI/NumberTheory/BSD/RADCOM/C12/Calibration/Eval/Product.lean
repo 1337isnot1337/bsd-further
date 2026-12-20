@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Sandwich
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.Grid
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
 import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.API
 import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.Linear
 import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.Exact
@@ -27,7 +27,7 @@ lemma Sandwich.family [W.Linear KB] [M.Linear KB] {F : κ → Pen T W.C}
   let p := h.admissible.bPass M.toUltra S
   ⟨BPass.ex p h.toEvEx, BPass.linear p h.toEvLinear, p.bun (fun _ => id), rfl⟩
 
-variable {M}
+variable {M} [FamilyService]
 
 lemma d_prod_of_joint
     {F G P : κ → Pen T W.C} {x y z : HMat ℕ → M.BLink} {a}

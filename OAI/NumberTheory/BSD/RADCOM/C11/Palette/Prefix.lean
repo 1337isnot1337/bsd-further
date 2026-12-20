@@ -1,4 +1,3 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Shadow
@@ -38,13 +37,10 @@ private theorem ae_opt {A B : D.C.Ob} {b : Deg D.G.Cut ℝ}
       b.H t = I.H t - (D.D A).score t s.lo ∧
       ∀ x, b.Opt t x → ∃ y ∈ Set.Icc s.lo s.hi,
         I.Opt t y ∧ (Q.whole * s).pull x = Q.full * y := by
-  have l := ha.cut hs.lo
-  have u := ha.cut hs.hi
-  have pair := ha.pair hs.lo hs.hi s.lo_le_hi
-  have GA := l.left.bundle.good
-  have GB := l.right.bundle.good
-  have ga := GA.segment l.left u.left s.lo_le_hi
-  have gb := GB.segment l.right u.right (mul_le_mul' le_rfl s.lo_le_hi)
+  have GA := (ha.left hs.lo).bundle.good
+  have GB := (ha.right hs.lo).bundle.good
+  have ga := GA.segment (ha.left hs.lo) (ha.left hs.hi) s.lo_le_hi
+  have gb := GB.segment (ha.right hs.lo) (ha.right hs.hi) (mul_le_mul' le_rfl s.lo_le_hi)
   have g := (hb.good GB.closedLaw).closedLaw
   have el : (Q.whole * s).lo = Q.full * s.lo := hs.valid.lo_whole_mul Q
   have eu : (Q.whole * s).hi = Q.full * s.hi := by rw [Slice.hi_mul, Ob.hi_whole]
@@ -53,12 +49,12 @@ private theorem ae_opt {A B : D.C.Ob} {b : Deg D.G.Cut ℝ}
     (g.differentiableAt_H_iff.mp diff).symm, ?_, ?_⟩
   · rw [hb.H GB.feasible, el, eu]
     exact (gb.call t).symm.trans ((congrArg (fun a : SLaw => a.call t)
-      pair.seg).trans (ga.call t))
+      (ha.slope hs.lo hs.hi s.lo_le_hi)).trans (ga.call t))
   · intro x hx
-    obtain ⟨y,hy,hz⟩ := pair.opt t
-    refine ⟨y,hy.1.2,hy,?_⟩
-    rw [g.opt_unique diff hx (g.hi_opt t), hb.pull_hi GB.closedLaw, el, eu]
-    exact gb.closedLaw.opt_unique db (gb.closedLaw.hi_opt t) hz
+    obtain ⟨y,z,hy,hz,he⟩ := ha.opt hs.lo hs.hi s.lo_le_hi t
+    refine ⟨y,y.prop,(ga.opt_interval y).mp hy,?_⟩
+    rw [g.opt_unique diff hx (g.hi_opt t), hb.pull_hi GB.closedLaw, el, eu, ← he]
+    exact gb.closedLaw.opt_unique db (gb.closedLaw.hi_opt t) ((gb.opt_interval z).mp hz)
 
 /-- Slice and pad: transfer of the prefix comparison at simultaneous
 non-jump thresholds. Use with cylinder descent of out-clear cuts. -/

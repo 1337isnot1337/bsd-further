@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Sum
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.API
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.SVal
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Probe
 public import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Pencil
@@ -92,8 +92,7 @@ private def Bounded (x : QCol I) (T : ThetaWord I) (μ : Measure (SVal I)) : Pro
 
 private abbrev px (β : Beta) (x : QCol I) (z) := β.probe (probeVec x z)
 
-omit [C.Ab] in
-private theorem cert
+private theorem cert [Label.Scored.API]
     {A : S.F} {X : C.Ob} {L : Label X.End (SVal I)} {T : ThetaWord I}
     (law : c.MatrixLaw) (s : Slot x c A L T) (bd : Bounded x T L.law) :
     CostCert L (c.D A) (px β x fstDir) (px β x sndDir)
@@ -126,7 +125,7 @@ variable {ι : Type} [Fintype ι]
 private def bill (β : Beta) (x : QCol I) (T : ThetaWord I) (v : SVal I) : ℝ :=
   f x T fstDir v * f x T sndDir v - (β:ℝ) * cross x T v ^ 2
 
-private theorem integrated [CostBound]
+private theorem integrated [Label.Scored.API] [CostBound]
     (law : c.MatrixLaw)
     {X : C.Ob} {L : Label X.End (SVal I)} {T : ι → ThetaWord I} {F : ι → S.F}
     (s : ∀ i, Slot x c (F i) L (T i))
@@ -173,7 +172,7 @@ private theorem near_bd (v : SVal I) (x : QCol I) (T : ThetaWord I) :
 
 
 /-- If slots can be hosted on every event, cost has nonnegative sum. -/
-public theorem quota [CostBound]
+public theorem quota [Label.Scored.API] [CostBound]
     (law : c.MatrixLaw) (T : ι → ThetaWord I)
     {μ : Measure (SVal I)} [IsFiniteMeasure μ]
     (host : ∀ E, MeasurableSet E → ∃ (X : C.Ob) (L : Label X.End (SVal I)) (F : ι → S.F),

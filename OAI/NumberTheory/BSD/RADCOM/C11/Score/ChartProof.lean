@@ -1,9 +1,6 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Column
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Shapes
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.Basic
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
@@ -11,7 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.SumH
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.PressureStack
 
 /-!
-# Transporting scores through chart operations
+# Chart score API
 -/
 
 noncomputable section
@@ -24,7 +21,7 @@ variable {c : Chart S ℝ} {c' : Chart T ℝ} {A : S.F} {X Y : C.Ob}
 variable {α : Type} [MeasurableSpace α]
 variable {L : Label X.End α} {M : Label Y.End α} {s : α → ℝ}
 
-public lemma corr {B : T.F} (h : L.Scored (c.D A) s) (hc : c.Law) (hc' : c'.Law)
+private lemma corr' {B : T.F} (h : L.Scored (c.D A) s) (hc : c.Law) (hc' : c'.Law)
     {f} (k : c.Corr c' A B f) (i : L.Intertwines M f) : M.Scored (c'.D B) s where
   measurable := h.measurable
   integrable := i.law_eq k.iso ▸ h.integrable
@@ -36,7 +33,7 @@ public lemma corr {B : T.F} (h : L.Scored (c.D A) s) (hc : c.Law) (hc' : c'.Law)
     rw [← (k.inv hc').score_map hc' hu, ← i.law_eq k.iso]
     exact h.bound ((k.inv hc').map hc' hu) t
 
-public lemma event {B : S.F} (h : L.Scored (c.D A) s) (hc : c.Law)
+private lemma event' {B : S.F} (h : L.Scored (c.D A) s) (hc : c.Law)
     {f : C.Arr} {E} (k : c.Tight B A f) (m : f.Mono)
     (hi : f.im = L.cut E) (i : M.Intertwines L f) : M.Scored (c.D B) s := by
   obtain ⟨E,he,hi⟩ : ∃ E, MeasurableSet E ∧ f.im = L.cut E := by
@@ -61,14 +58,14 @@ public lemma event {B : S.F} (h : L.Scored (c.D A) s) (hc : c.Law)
     rw [Deg.score, d, m.len_map (by rw [k.on.src]; exact hc.le hu)] at b
     exact b
 
-public lemma sub [C.Ab] [Nonempty α] {q : S.Shapes} (h : L.Scored (c.D A) s)
+private lemma sub' [C.Ab] [Nonempty α] {q : S.Shapes} (h : L.Scored (c.D A) s)
     (hc : c.Law) (hf : c.Full q) (e : S.η A = X) (E) :
     (L.sub (L.cut E)).Scored (c.D (q.sub A (L.cut E))) s := by
   subst X
-  exact h.event hc (hf.incl (h.reg E)) (Ob.mono_incl ..)
+  exact h.event' hc (hf.incl (h.reg E)) (Ob.mono_incl ..)
     (Ob.im_incl (L.cut_le_full E)) (L.stable_cut E).incl
 
-public lemma stack [Nonempty α] {ι : Type} [Finite ι] {w : C.Stack ι}
+private lemma stack' [Nonempty α] {ι : Type} [Finite ι] {w : C.Stack ι}
     {a : ι → S.F} {N : ∀ i, Label (w.part i).End α}
     (hc : c.Law) (hw : c.Stable w a A) (hs : Measurable s)
     (h : ∀ i, (N i).Scored (c.D (a i)) s) : (w.label N).Scored (c.D A) s := by
@@ -90,5 +87,11 @@ public lemma stack [Nonempty α] {ι : Type} [Finite ι] {w : C.Stack ι}
     rw [hw.H_sum hc f, w.law_label, integral_finsetSum_measure
       (fun i _ => int_payoff (h i).integrable t)]
     exact Finset.sum_congr rfl fun i _ => (h i).H' t
+
+public theorem chartService : ChartAPI where
+  corr h hc hc' := h.corr' hc hc'
+  event h hc := h.event' hc
+  sub h := h.sub'
+  stack := stack'
 
 end OAI.NumberTheory.BSD.RADCOM.Label.Scored

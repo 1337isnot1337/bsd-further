@@ -1,9 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Record
-public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
-public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
+public import OAI.NumberTheory.BSD.RADCOM.C10.Spectator.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.Spectator.Approx
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Half
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
@@ -34,7 +31,7 @@ section
 namespace Spectator
 
 /-- Inclusion of the active word into the greater active word. -/
-public structure Face (C R J D E : Type) where
+structure Face (C R J D E : Type) where
   e : C ⊕ R ≃ J
   a : D ↪ C
   b : E ↪ J
@@ -509,7 +506,7 @@ variable [G.ProductLength] [Nonempty R]
 
 open Filter
 
-public theorem stable {p : Pens ι G.Cut} (hp : ∀ i, S.Vis C y (p.tgt i)) (t : ℝ) :
+theorem stable {p : Pens ι G.Cut} (hp : ∀ i, S.Vis C y (p.tgt i)) (t : ℝ) :
     (Q).P (p.map cyl) t = (L).P p t * (S.host R z).rk := by
   rw [hr.host_rank]
   have hL := hr.law f.a y
@@ -534,6 +531,13 @@ public theorem stable {p : Pens ι G.Cut} (hp : ∀ i, S.Vis C y (p.tgt i)) (t :
       (.of_forall fun n => hr.pstep f y z x hz (u n) t)
 
 end Portfolio.Record.StageLaw
+
+public theorem Spectator.service : SpectatorService where
+  stable := fun hr => fun z e a b j => fun compat h _ hp t => by
+    obtain ⟨x, rfl⟩ := HMat.exists_sum_cov_fintype h
+    rw [HMat.sum_push]
+    simp only [← QMat.cov_mul]
+    exact hr.stable ⟨e,a,b,j,compat⟩ _ z x hp t
 
 end
 

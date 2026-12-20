@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Album
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral
 public import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Moves
 public import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Quota
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
 import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Rank
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.PosSum
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Twist
@@ -96,7 +96,7 @@ private theorem states_zero (E) : states g r 0 E = g.val (r E).base := by
   rw [map_zero,g.val_eq h.isom_zero]
   exact g.val_eq (h.isom_change_line ((r E).point.lframe_spec _) (r E).point.lframe_one)
 
-variable [HiddenEI] [CostBound] [IsFiniteMeasure μ]
+variable [HiddenEI] [Label.Scored.API] [CostBound] [IsFiniteMeasure μ]
 
 private theorem feasible (law : c.MatrixLaw) {v : SVal I} (hv : v ∈ μ.support) :
     GradesTo.Feasible (states g r 0) (states g r)
@@ -135,7 +135,7 @@ end General
 
 section Piece
 
-variable [StrongTheory]
+variable [StrongTheory] [Label.Scored.ChartAPI]
 variable {S : Shell C} {c : Chart S (β.Form (I × Fin 2))} {q : S.Shapes}
 variable {A : S.F} {X : C.Ob}
 
@@ -180,7 +180,7 @@ private theorem piece (setup : Setup c q) (strong : Strong c A)
 end Piece
 
 variable [CodeFacts] [CubeLaw] [HiddenEI] [CostBound]
-  [StrongTheory]
+  [Label.Scored.API] [Label.Scored.ChartAPI] [StrongTheory]
 
 private theorem thin [C.Tensor] [C.Rectangle] [Nonempty I]
     {a : ℕ} (ha : 0 < a) (hb : (β:ℝ) = (a:ℝ)⁻¹)

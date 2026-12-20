@@ -1,9 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Fee
-public import OAI.NumberTheory.BSD.RADCOM.C03.Core
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Extra
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Mean
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
@@ -199,8 +196,7 @@ private lemma Fee.lim {ι : Type*} {l : Filter ι} [l.NeBot]
 
 namespace Mean
 
-/-- Intersecting tensor rectangles along two opposing chains adds their normalized fees. -/
-public lemma stair (ha : W.Bundle A) (hb : W.Bundle B)
+private lemma stair (ha : W.Bundle A) (hb : W.Bundle B)
     {ι : Type} [LinearOrder ι] {x y : ι → W.G.Cut} {a b : ℝ}
     (hx : Antitone x) (hy : Monotone y)
     (hxa : 0 ≤ a) (hyb : 0 ≤ b)
@@ -432,8 +428,7 @@ private lemma pass (hT : 0 < T) (hy : Antitone Y)
   rw [dist_comm, Cut.dist_eq, d1_of_le (zl n)]
   exact sub_le_sub (len_mono (zr n)) le_rfl
 
-/-- Transfer a uniform fee estimate along one comparing map per dyadic scale. -/
-public lemma comparison
+private lemma comparison
     (hb : W.Bundle B) (hx : Antitone X) (hy : Antitone Y)
     (hT : 0 < T) (hK : 0 ≤ K) (nn : ∀ x, W.Reg A x → 0 ≤ W.qdeg A x)
     (xz : ∀ t ≤ 0, X t = (W.η.ob A).full)
@@ -441,8 +436,8 @@ public lemma comparison
     (xf : ∀ t, W.Fee A (X t) J)
     (arrows : ∀ j : ℕ, ∃ f, W.Rational B A f ∧
       W.pole B A f ≤ K * (j + 1 : ℝ) ^ 2 ∧
-      ∀ t, t + T * (1/2)^j / 16 ≤ T →
-        Y (t + T * (1/2)^j / 16) ≤ f.comap (X t) ∧ f.comap (X t) ≤ Y (t - T * (1/2)^j / 16)) :
+      ∀ t, t + scale T j / 16 ≤ T →
+        Y (t + scale T j / 16) ≤ f.comap (X t) ∧ f.comap (X t) ≤ Y (t - scale T j / 16)) :
     W.MeanFee T B Y (2 * J + 12 * K) := by
   choose f hf hp arr using arrows
   obtain ⟨E,he⟩ := envelope hT nn xz xf
@@ -474,5 +469,18 @@ public lemma comparison
     exact ⟨Z,zl,zr,zf.mono (by linarith)⟩
 
 end Mean
+
+public theorem feeTheory : FeeTheory where
+  stair := Mean.stair
+  compare := by
+    intro W _ A B ha hb nn X Y hx hy T J K hT hK xz yz xf arrows
+    refine Mean.comparison (X := fun t => X (min t T)) hb
+      (fun _ _ le => hx (min_le_min_right _ le)) hy hT hK nn
+      (fun t ht => xz _ (le_trans (min_le_left t T) ht)) yz
+      (fun _ => xf _ (min_le_right ..)) (fun j => ?_)
+    obtain ⟨f,hf,hp,arr⟩ := arrows j
+    refine ⟨f,hf,hp, fun t ht => ?_⟩
+    rw [min_eq_left (show t ≤ T by linarith [Mean.scale_pos hT j])]
+    exact arr t ht
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

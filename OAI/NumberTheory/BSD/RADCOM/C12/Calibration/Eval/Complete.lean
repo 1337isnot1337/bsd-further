@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Filling
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Product
 import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.API
@@ -49,7 +49,7 @@ private lemma pair_d (i j ρ τ) :
   filter_upwards [h.pair_pic T i j] with k e
   exact ((h.ex_pair ..).d_congr e).symm
 
-variable [Pen.Laws] [UPTheory] [Small.{1} κ]
+variable [Pen.Laws] [FamilyService] [UPTheory] [Small.{1} κ]
   [T.Laws] [T.Levels] [W.Core] [D.Core] [D.Linear KB]
   (M : Limit H (fun _ => W) D) [M.Linear KB]
 
@@ -87,7 +87,7 @@ lemma stage : (p.stage r (p.unaryE T) M).Good s := by
 end Good
 end Germ
 
-public theorem evaluation [CubeLaw] [Pen.Laws] : EvalThm where
+public theorem evaluation [CubeLaw] [Pen.Laws] [FamilyService] : EvalThm where
   eval := by
     intros
     rename_i h

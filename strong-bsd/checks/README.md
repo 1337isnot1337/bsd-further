@@ -125,30 +125,6 @@ python3 -B tame-bockstein.py
 
 The [height calculation](tame-bockstein.py) uses [the 9,591 witnesses](prime-selmer.csv). It compares rational denominators and the finite section formula for the eight rows with auxiliary prime at most 103. It then checks the leading scalar at every row. For a quicker test pass `--limit 500 --direct 0` to the height calculation and `--skip-paths` to the Smith tests. The full checks use the cohomological comparisons as proposed mathematical inputs.
 
-## Norms and the degree-nine field of conductor 19
-
-From this directory, run Python 3.10 or later with assertions enabled. The first program recomputes both half sums for the twist by 4937 from [the real period table](cassels-period-table.txt). The second checks the local data, recorded signed sums, determinants and valuations for [the auxiliary CM extensions](../notes/tame-hilbert.md).
-
-```sh
-python3 -B tame-norm-example.py
-python3 -B tame-hilbert.py
-```
-
-For all twelve path sums use C++20 and FLINT 3 with GMP and MPFR. The full run takes several minutes on one CPU. The [program](tame-hilbert.cc) uses [the imaginary-period algorithm](companion-three.cc) and [the real-period algorithm](prime-selmer.cc). For example, in Bash use a new build directory.
-
-```bash
-(
-  set -e
-  build=$(mktemp -d)
-  trap 'rm -f "$build/hilbert" && rmdir "$build"' EXIT
-  g++ -std=c++20 -O3 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all \
-    tame-hilbert.cc -o "$build/hilbert" -lflint -lgmp -lmpfr
-  python3 -B tame-hilbert.py --program "$build/hilbert"
-)
-```
-
-The calculation determines the valuation of the complex quotient after the common periods cancel. It does not check the interpolation of the two integral functions or the Selmer argument.
-
 ## Rank-zero twists and a ramified cubic
 
 Run in this directory with Python 3.10 or later and assertions enabled. The [triples](tame-triples.py) test the local binary descent and all seven nonempty products of three explicit discriminants. The [cubic](tame-ramified.py) uses [the period table](cassels-period-table.txt) and [backward paths](prime-selmer.py).
@@ -159,34 +135,6 @@ python3 -B tame-ramified.py
 ```
 
 The two half sums for the twist by 793 are 64 at conductor 793 and $`126+132\zeta_3+126\zeta_3^2`$ at conductor 15067. The code verifies these sums and the finite reduction and signature data. [The proposed order of Sha over the cubic field](../notes/tame-ramified.md) also uses the rational rank-zero formula, local duality and the integral Selmer comparison.
-
-## Prescribed cyclic towers and a nontrivial rational group
-
-From this directory, use Python 3.10 or later with assertions enabled.
-
-```sh
-python3 -B tame-transfer.py
-python3 -B tame-prescribed.py
-python3 -B tame-lifting.py
-```
-
-The first program uses [the real period table](cassels-period-table.txt) for the cyclotomic coefficient and calibration in [the transfer argument](../notes/tame-transfer.md). The others run seeded finite matrix tests for [the prescribed towers](../notes/tame-prescribed.md) and [the extension with old elementary divisors](../notes/tame-lifting.md). The scripts test the algebra of the proposed models. Prime selection, Selmer duality and the characteristic divisibility are separate arguments.
-
-For [the rank-zero example at conductor 13790](../notes/tame-13790.md), build with C++20 on a platform with 64-bit `long`. Use FLINT 3, GMP and MPFR. In Bash run
-
-```bash
-(
-  set -e
-  build=$(mktemp -d)
-  trap 'rm -f "$build/lift13790" && rmdir "$build"' EXIT
-  g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic \
-    -fsanitize=undefined -fno-sanitize-recover=all \
-    tame-13790.cc -o "$build/lift13790" -lflint -lgmp -lmpfr
-  "$build/lift13790"
-)
-```
-
-This should print 484 for twice the real central ratio, 3900 for the calibration and final quadratic coefficients 6, 6 and 3 modulo 11 for denominators 121, 23 and 727. The calculation includes point counts and interval evaluation of the real symbols.
 
 ## Two cyclic cubic fields and their compositum
 
@@ -246,62 +194,6 @@ cat "$build/output-cubic"
 ```
 
 The [cubic calculation](../notes/cassels-cyclotomic-cubic.md) checks a normalized interval for the twist by −3. The interval does not certify exact equality. The [all-layer claim](../notes/cassels-cyclotomic-four.md) requires the separate integral proof.
-
-## The dyadic tower at conductor 389
-
-From this directory, use Python 3.10 or later with assertions enabled.
-
-```sh
-python3 -B dyadic-depth.py
-python3 -B dyadic-control.py
-python3 -B dyadic-derivative.py
-python3 -B dyadic-quartic.py
-```
-
-The first three check the interval bounds, small layers and a finite adjacency relation for [the tower](../notes/dyadic-tower.md). The fourth checks the height inequalities, small-coordinate exclusion, explicit point and tail estimates in [the quartic calculation](../notes/dyadic-quartic.md). To recompute the truncated derivative, use C++20 with FLINT 3, GMP and MPFR. In Bash run
-
-```bash
-(
-  set -e
-  build=$(mktemp -d)
-  trap 'rm -f "$build/quartic" && rmdir "$build"' EXIT
-  g++ -std=c++20 -O3 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all \
-    dyadic-quartic.cc -o "$build/quartic" -lflint -lmpfr -lgmp
-  "$build/quartic"
-)
-```
-
-The sum uses 5,795 traces and 9,278 nonzero terms. Its enclosure lies strictly between 19 and 20. The calculations do not verify the Selmer arguments or the height formula for character sums.
-
-### The next two fields
-
-For the [octic bound](../notes/dyadic-octic.md) and the [degree-sixteen formula](../notes/dyadic-sixteen.md) run
-
-```sh
-python3 -B dyadic-octic.py
-python3 -B dyadic-sixteen.py
-python3 -B dyadic-saturation.py
-```
-
-The octic check eliminates 1,205,128 pairs. The next program bounds the duplication error by subdivision, eliminates 1,205 numerators against 12 denominators and bounds two derivative tails. Both use integer and rational arithmetic. The [saturation calculation](../notes/dyadic-saturation.md) checks the field, point, Gram determinant and all 60 residue conditions on the possible index. Its use of the short-point bound is explained in the note.
-
-For the two primitive derivative means use the same libraries as for the quartic calculation. The mean at a prime can vanish when some multiples contribute. The programs check every relevant multiple before skipping a large prime.
-
-```bash
-(
-  set -e
-  build=$(mktemp -d)
-  trap 'rm -f "$build/octic" "$build/sixteen" && rmdir "$build"' EXIT
-  for layer in octic sixteen
-  do
-    g++ -std=c++20 -O3 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all \
-      "dyadic-$layer.cc" -o "$build/$layer" -lflint -lmpfr -lgmp
-    "$build/$layer"
-  done
-)
-```
-
-The partial means lie in the intervals $`(15,16)`$ and $`(21,22)`$. The programs check finite arithmetic and bounds. They do not check the Gross–Zagier input or the Selmer theorems.
 
 ## The curve of conductor 1088
 

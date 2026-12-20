@@ -1,7 +1,6 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Mean.Theorem
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Mean
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Horizontal
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -30,7 +29,7 @@ theorem fee_bot {A : W.C.Ob} (ha : W.Neutral A) {F : ℝ} (hf : 0 ≤ F) :
     W.Fee A ⊥ F :=
   ⟨ha.bundle.reg_bot, by rw [ha.bundle.qdeg_bot, ha.eq]; exact hf⟩
 
-theorem stair [W.Core]
+theorem stair [W.Core] [Coh.FeeTheory]
     {A B : W.C.Ob} (ha : W.Bundle A) (hb : W.Bundle B)
     {ι : Type} [LinearOrder ι] {x y : ι → W.G.Cut} {a b : ℝ}
     (hx : Antitone x) (hy : Monotone y)
@@ -41,7 +40,7 @@ theorem stair [W.Core]
       (meets (W.η.ob A * W.η.ob B).full fun i =>
         (W.η.ob A).cross (W.η.ob B) (x i) (y i))
       ((a + b) * W.r (A * B)) := by
-  refine (Coh.Mean.stair ha hb hx hy
+  refine (Coh.FeeTheory.stair ha hb hx hy
     (mul_nonneg hxa (W.r_nonneg A)) (mul_nonneg hyb (W.r_nonneg B)) xfee yfee).mono ?_
   rw [W.r_mul]
   exact le_of_eq (by ring)
@@ -84,7 +83,7 @@ private theorem fee_add {A D : HMat ℕ} {i : ℕ}
   have : j ∉ ({i} : Finset ℕ) := by simpa using ne_of_mem_of_not_mem hj hi
   rw [HMat.diagonal_add, ha.on.diagonal_eq_zero this, zero_add]
 
-theorem simplexFee (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E)
+theorem simplexFee [Coh.FeeTheory] (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E)
     (τ : ℕ → E.dyadic) (e : ℝ) :
     W.Fee (W.horiz E C)
       ((W.η.ob (W.horiz E C)).horizontal (W.hdy E .E C) z τ e)

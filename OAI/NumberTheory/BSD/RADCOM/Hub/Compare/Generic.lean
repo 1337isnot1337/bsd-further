@@ -1,8 +1,5 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
-import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.UpToIso
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
+public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.AbelUpTo
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.GenericSpec
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Simulate.Spec
 import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Subcarpet
@@ -81,11 +78,11 @@ variable [C.Tensor] [C.Rectangle] [C.PureRects]
       [E.Ab] [E.Tensor] [E.Rectangle] [E.Biexact] [E.Tag] [E.StrictZero]
       [j.Sym] [j.Rect] [k.Sym] [k.Rect]
 
-lemma extend_strict :
+lemma extend_strict [AbelUpToTheory] :
     ∃ (G : D.Map E) (_ : G.Total) (_ : G.PP) (_ : G.Sym) (_ : G.Strict)
       (η : (G.comp j).Trans k),
       η.IsIso ∧ η.Monoidal ∧ η.Respects ∧ (∀ X, (G.ob X).rk = X.rk) := by
-  obtain ⟨g,gt,gp,gs,η,yi,ym,yr⟩ := Sheet.Abel.extendUpToIso j k
+  obtain ⟨g,gt,gp,gs,η,yi,ym,yr⟩ := AbelUpToTheory.extend j k
   obtain ⟨G,t,p,s,d,ε,ei,em⟩ := g.strictify_simple
   let θ := ε.inv ei (by intros; wt)
   have θi : θ.IsIso := Trans.isIso_inv _ _
@@ -179,7 +176,7 @@ end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.Trans
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Carpet
 
-public theorem genericViaTheory [SimulationTheory] :
+public theorem genericViaTheory [AbelUpToTheory] [SimulationTheory] :
     GenericViaTheory where
   generic {I W V} _ _ _ _ _ _ {A B} p cover := by
     obtain ⟨P,pure,v,hv⟩ := A.exists_full_carpet

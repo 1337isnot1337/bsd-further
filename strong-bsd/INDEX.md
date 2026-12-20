@@ -21,7 +21,6 @@ The first draft of a calculation may use different notation from its review. A l
 - [Selmer bounds and cyclic fields](#selmer-bounds-and-cyclic-fields)
 - [Tame characters and determinants](#tame-characters-and-determinants)
 - [Heegner points and determinants](#heegner-points-and-determinants)
-- [The dyadic tower at conductor 389](#the-dyadic-tower-at-conductor-389)
 - [CM traces over fields of degrees three, five and seven](#cm-traces-over-fields-of-degrees-three-five-and-seven)
 - [Spectral arguments and heights](#spectral-arguments-and-heights)
 - [Lattices and torsors](#lattices-and-torsors)
@@ -275,15 +274,8 @@ The first draft of a calculation may use different notation from its review. A l
 - [What an equivariant unit comparison could determine](notes/tame-units.md)
 - [Passing from quadratic twists to the trivial twist](notes/tame-binary.md)
 - [Small simultaneous rank-zero quadratic twists in triples](notes/tame-triples.md)
-- [Sharp tame character bounds and growth of the elementary divisors](notes/tame-norm-bound.md)
-- [Sha of a quadratic twist over the cubic and degree-nine fields at 19](notes/tame-norm-example.md)
-- [Two CM extensions and a common Hilbert period](notes/tame-hilbert.md)
 - [A ramified cubic with a new group of order nine](notes/tame-ramified.md)
 - [Prescribing an alternating pairing in cyclic extensions](notes/tame-alternating.md)
-- [Cyclotomic transfer at 11 for ramified characters](notes/tame-transfer.md)
-- [Primary groups, pairings and maps at every step of a cyclic tower](notes/tame-prescribed.md)
-- [Lifting the elementary divisors of a nontrivial base Sha](notes/tame-lifting.md)
-- [A rank-zero base with Sha of order 121](notes/tame-13790.md)
 - [New Sha in a compositum with no growth in the cyclic subfields](notes/tame-plane.md)
 - [A relative leading formula with new groups at two and three](notes/tame-cubic.md)
 - [Detecting order four by splitting one class over a sextic field](notes/tame-cubic-four.md)
@@ -312,16 +304,6 @@ The first draft of a calculation may use different notation from its review. A l
 - [A real comparison on the conductor 1088 tower](notes/tower-real.md)
 - [The index of the CM traces, a positive inverse system and two Eisenstein residues](notes/projective-1088.md)
 - [An exact ordinary logarithm of the integral antiderivative](notes/ordinary-log-1088.md)
-
-## The dyadic tower at conductor 389
-
-- [Rational CM derivatives and the two-primary Selmer groups of a ring class tower](notes/dyadic-tower.md)
-- [Odd reflections and relative real leading coefficients at conductor 389](notes/dyadic-reflection.md)
-- [Exact initial values for the dyadic tower at 389](notes/dyadic-base.md)
-- [The quartic field and an explicit primitive CM point](notes/dyadic-quartic.md)
-- [A rank-five formula over the octic field of a root of $`-2`$](notes/dyadic-octic.md)
-- [Saturating a rank-four relative point lattice at conductor 389](notes/dyadic-saturation.md)
-- [A rank-nine leading coefficient in a degree-sixteen field](notes/dyadic-sixteen.md)
 
 ## CM traces over fields of degrees three, five and seven
 

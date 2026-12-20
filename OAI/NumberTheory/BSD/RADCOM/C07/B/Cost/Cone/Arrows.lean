@@ -85,10 +85,9 @@ theorem arrows (l : ℕ) :
     ∃ f, W.Rational (k.V * k.H) (k.V' * k.H) f ∧
       W.pole (k.V * k.H) (k.V' * k.H) f ≤ W.r (k.V' * k.H) * k.P * (l+1 : ℝ)^2 ∧
       ∀ t, t + k.δ l ≤ k.T →
-        k.Y (t + k.δ l) ≤ f.comap (k.X (min t k.T)) ∧ f.comap (k.X (min t k.T)) ≤ k.Y (t - k.δ l) := by
+        k.Y (t + k.δ l) ≤ f.comap (k.X t) ∧ f.comap (k.X t) ≤ k.Y (t - k.δ l) := by
   obtain ⟨f,hf,pole,test⟩ := k.arrow l
   refine ⟨f,hf,pole,fun t ht => ?_⟩
-  rw [min_eq_left ((le_add_of_nonneg_right (k.δ_nn l)).trans ht)]
   have s := hf.on.src.trans k.etaY
   have u := hf.on.tgt.trans k.etaX
   constructor
@@ -103,17 +102,19 @@ theorem arrows (l : ℕ) :
     rw [← test]
     exact f.comap_mono (k.X_le r)
 
-theorem result :
+theorem result [Coh.FeeTheory] :
     W.MeanFee k.T (k.V * k.Z * k.M) k.Y
       (costBound k.K k.I k.B k.A k.A' k.T k.N k.F * W.r (k.V * k.Z * k.M)) := by
   rw [mul_assoc]
   refine Coh.MeanFee.mono ?_ k.p.pos.le k.final_bound
-  exact Coh.Mean.comparison (X := fun t => k.X (min t k.T))
+  exact Coh.FeeTheory.compare
+    (k.bundleV'.mul k.neutralH.bundle)
     (k.bundleV.mul k.neutralH.bundle)
-    (fun _ _ h => k.X_anti (min_le_min_right _ h)) k.Y_anti k.p.pos
-    (mul_nonneg (W.r_nonneg _) k.P_nn) k.X_qdeg_nonneg
-    (fun _ ht => by rw [k.X_nonpos ((min_le_left ..).trans ht), k.etaX])
+    k.X_qdeg_nonneg k.X_anti k.Y_anti k.p.pos
+    (mul_nonneg (W.r_nonneg _) k.P_nn)
+    (fun _ ht => by rw [k.X_nonpos ht, k.etaX])
     (fun _ ht => by rw [k.Y_nonpos ht, k.etaY])
-    (fun _ => k.X_fee (min_le_right ..)) k.arrows
+    (fun _ ht => k.X_fee ht)
+    k.arrows
 
 end OAI.NumberTheory.BSD.RADCOM.Cones.CostProof.Case

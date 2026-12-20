@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Fits
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Sandwich
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartAPI
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Good
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Twist
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
@@ -55,6 +55,8 @@ lemma Good.integral_label (h : P.Good c q F) (hz : ∀ E, P.Centralizes (J.event
   intro E
   rw [J.proj_column]
   exact h.integral_diag_of_centralizes (hz E) (hi E) hs he
+
+variable [Label.Scored.ChartAPI]
 
 lemma Good.exists_scored_copies (h : P.Good c q F)
     {L : Line X} {u} (hu : P.LFrame L u) {a : α → ℝ}

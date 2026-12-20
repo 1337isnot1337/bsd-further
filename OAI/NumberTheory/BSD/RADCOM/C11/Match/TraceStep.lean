@@ -1,8 +1,7 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Request
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Choose
-public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.InstallProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Install
 import OAI.NumberTheory.BSD.RADCOM.C11.Match.TraceBounds
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneAPI
@@ -73,6 +72,8 @@ theorem estimate_trace {L : Type*} [RankLat L]
 
 end Scale
 
+variable [WordGrid.InstallService]
+
 section Arena
 
 variable {C N : Sheet} {Φ : N.Map C} {J Λ : Type}
@@ -81,6 +82,21 @@ variable {C N : Sheet} {Φ : N.Map C} {J Λ : Type}
   {P : PairData β.val} {B : Backdrop C} {A : Arena Φ J (Fin r) Λ}
   {w : Raw A.lane.total (Slots r)} {F : A.lane.total.Flag}
   [C.Ab] [C.Biexact] [C.ProductLength] [C.Compatible KB] [N.Linear KB] [Φ.Linear KB]
+
+omit [Φ.PP] in
+/-- Transfer install lemma along an arbitrary object equality. -/
+theorem install_of_eq {W : C.Ob} {α U : Type}
+    (l : Φ.Link) (g₀ : WordGrid l.src α Unit) (valid : g₀.Valid)
+    (s : C.Stack Λ) (e : W = s.total * l.tgt)
+    (d : Words W U) (law : d.Law) (spec : d.Spectates s.total l)
+    (lane : ∀ (i : Λ) (x : U), (d.letter x).Integral W.oneCol W.oneCol
+      ((s.inc i ⊚ s.pr i) * l.tgt.id)) :
+    ∃ g : WordGrid W α Λ, g.Valid ∧ g.Integral d ∧
+      (∀ i, (g.letter.lane {i}).arr = (s.inc i ⊚ s.pr i) * l.tgt.id) ∧
+      (∀ f, ∃ a : l.tgt.End, (g.letter.zone f).arr = s.total.id * a.arr) ∧
+      (∀ v, ∃ a : l.tgt.End, (g.letter.σ v).arr = s.total.id * a.arr) := by
+  subst W
+  exact WordGrid.InstallService.install l g₀ valid s d law spec lane
 
 theorem Response.install (hr : Response P D δ B A w)
     (hs : Choose.Spectator B A F) :
@@ -92,7 +108,7 @@ theorem Response.install (hr : Response P D δ B A w)
   obtain ⟨y₀, z, s₀, g₀, m, ey, vs, host, es, em, ew, valid, lane, stable⟩ := hs
   have spec : w.words.Spectates m.total z := em ▸ hr.spectator y₀ z s₀ ey vs host es
   obtain ⟨g, vg, ig, el, ez, eσ⟩ :=
-    WordGrid.install_of_eq z g₀ valid m ew w.words hr.valid.law spec fun i x => by
+    install_of_eq z g₀ valid m ew w.words hr.valid.law spec fun i x => by
       rw [← lane]
       exact hr.integral x i
   refine ⟨g, vg, ig, fun l => (el l).trans (lane l).symm, ?_, ?_⟩

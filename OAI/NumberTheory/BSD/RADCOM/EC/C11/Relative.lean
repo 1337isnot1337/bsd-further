@@ -1,4 +1,3 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Wide
@@ -103,7 +102,7 @@ lemma proj_M [Curve.ThetaPositive] {S : Type} [CommRing S] (φ : KB →+* S) :
     (M.base φ).Projective :=
   inferInstanceAs (Curve.aux.X S).Projective
 
-lemma proj_surf [Curve.ThetaPositive] {S : Type} [CommRing S] (φ : KB →+* S) :
+lemma proj_surf [Curve.ThetaPositive] [Cohigher] {S : Type} [CommRing S] (φ : KB →+* S) :
     (surf.base φ).Projective :=
   inferInstanceAs (Space.pi (fun _ : Fin 2 => Curve.aux.X S)).Projective
 
@@ -134,7 +133,7 @@ lemma relative_neg (hd : d < 0) :
     (family (path a w) L).Relative 1 (-d).toNat :=
   fun _ => (h.degree_family ..).neg hd
 
-lemma hasRel [Curve.ThetaPositive] (hd : 0 < d) :
+lemma hasRel [Curve.ThetaPositive] [Cohigher] (hd : 0 < d) :
     HasRel (family (path a w) L) d.toNat :=
   Line.Relative.hasRel proj_M (h.relative_pos a w hd)
 
@@ -153,7 +152,7 @@ lemma relative_pos (hp : BinPos B) :
     (family (𝟙 _) L).Relative 0 B.det.toNat :=
   fun _ => (h.wide_family _).pos hp
 
-lemma hasRel [Curve.ThetaPositive] (hp : BinPos B) :
+lemma hasRel [Curve.ThetaPositive] [Cohigher] (hp : BinPos B) :
     HasRel (family (𝟙 _) L) B.det.toNat :=
   Line.Relative.hasRel proj_surf (h.relative_pos hp)
 

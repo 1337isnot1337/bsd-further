@@ -1,4 +1,3 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Arrows
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Horizontal
@@ -30,7 +29,7 @@ private theorem paired_unit {W : Coh} [W.Core] {Λ : Type} [Add Λ] (l : Loom W 
 
 public theorem provide
     [SlotTheory] [SpectralSwitch.{0}] [Coh.MarkerAPI] [Coh.HJetAPI]
-    [PacketRF.RetrofitTheory] [LoomTheory] [PairedThm.{0, 1}] [JetLaw] :
+    [PacketRF.RetrofitTheory] [LoomTheory] [PairedThm.{0, 1}] [Coh.FeeTheory] [JetLaw] :
     CostTheory := by
   constructor
   · intro W _ _ _ Ps _ E good q y c K full G retro I z j B A A' C L T N prm

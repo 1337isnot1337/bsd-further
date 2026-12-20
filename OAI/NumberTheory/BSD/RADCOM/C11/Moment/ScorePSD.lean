@@ -4,7 +4,7 @@ import Mathlib.MeasureTheory.Order.Group.Lattice
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Probe
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.API
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Unary
 import Mathlib.RingTheory.Coprime.Lemmas
@@ -92,7 +92,7 @@ theorem integer_dense {p : (Fin 2 → ℝ) → Prop} (hc : IsClosed {z | p z})
   · convert hs (x 1) _ (line (x 0 / x 1)) using 1
     ext i; fin_cases i <;> simp; field_simp
 
-public theorem of_integer_squares {C : Sheet}
+public theorem of_integer_squares [API] {C : Sheet}
     [C.Ab] [C.Length] [C.Complete] {W : C.Ob}
     {D : Deg C.Cut (β.Form (Fin 2))} (hd : ∀ X, 0 ≤ X → (D.test X).Law)
     [Nonempty α] {s : α → β.Form (Fin 2)} {L : Label W.End α}

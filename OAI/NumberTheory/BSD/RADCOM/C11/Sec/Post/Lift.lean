@@ -1,4 +1,3 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Spec
@@ -10,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Energy.SystemClosed
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Subdegree
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.IntProbe
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Integral
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Host
 
 noncomputable section
 
@@ -121,7 +119,14 @@ variable [SectionBasic]
 include h in
 lemma d_system : (g.dLat A).ESystem := by
   have hf := g.dFacts A
-  have base : (g.dLat A).EBase := ⟨hf.law.comap_Iic _,hf.reg_full⟩
+  have base : (g.dLat A).EBase := {
+    sup := fun h₁ h₂ ↦ hf.law.sup h₁ h₂
+    inf := fun h₁ h₂ ↦ hf.law.inf h₁ h₂
+    supermod := fun h₁ h₂ ↦ hf.law.supermod h₁ h₂
+    bot := hf.law.bot
+    deg_bot := hf.law.deg_bot
+    top := hf.reg_full
+  }
   refine ⟨⟨base,?_⟩,h.d_closed⟩
   let M := ∑ i, ‖A.cost i‖
   have hM : 0 ≤ M := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
@@ -271,8 +276,15 @@ public theorem provide_deltaCalls [SurfaceTheorem] [DeltaQuad] [SectionBasic] : 
   obtain ⟨h⟩ := (SurfaceTheorem.surface g A).data
   let Y (j) : V.Lat := ⟨Z j,d_le (hZ j)⟩
   have hY (j) : (g.dLat A).Reg (Y j) := hZ j
-  have ht := addCuts_H ((g.d A).test (zSq x)) Y a (fun _ hy ↦ d_le hy)
-  have hs := addCuts_H (g.delta A x) Y a (fun _ hy ↦ hy.1)
-  exact ht.trans ((h.payoff x hY ha).2.2.1.trans hs.symm)
+  refine Eq.trans ?_ ((h.payoff x hY ha).2.2.1.trans (g.charLat_copy A x Y a).H.symm)
+  exact LatCopy.H {
+    le := fun hy ↦ d_le hy
+    reg := fun _ ↦ .rfl
+    eq := fun W ↦ by
+      rw [Deg.addCuts_deg, Deg.deg_charges]
+      refine congrArg₂ (· + ·) rfl (Finset.sum_congr rfl fun j _ ↦ ?_)
+      rw [pair_indic, smul_eq_mul, mul_comm _ (a j), inf_comm (Y j)]
+      rfl
+  }
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Grid

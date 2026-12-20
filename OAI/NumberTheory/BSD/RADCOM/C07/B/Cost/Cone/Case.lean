@@ -185,7 +185,7 @@ theorem R_nn : 0 ≤ k.R :=
 def J := (k.K + 2) * k.R + k.F
 
 theorem X_fee [Coh.HorizontalAPI] [Coh.HJetAPI]
-    [PacketRF.RetrofitTheory] [W.TorComplete]
+    [PacketRF.RetrofitTheory] [W.TorComplete] [Coh.FeeTheory]
     {t} (ht : t ≤ k.T) : W.Fee (k.V' * k.H) (k.X t) (k.J * W.r (k.V' * k.H)) := by
   rw [X, J, ← k.etaV', ← k.etaH]
   refine stair k.bundleV' k.neutralH.bundle k.pre_anti ?_

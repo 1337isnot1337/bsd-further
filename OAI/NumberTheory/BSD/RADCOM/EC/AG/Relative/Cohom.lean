@@ -81,6 +81,7 @@ def Relative (L : Line (T.prod Y)) (i r : ℕ) : Prop :=
 
 namespace Relative
 
+variable [Cohigher]
 variable {L : Line (T.prod Y)} {i r : ℕ} (h : L.Relative i r)
 variable (hp : ∀ {R} [CommRing R] (f : A →+* R), (T.base f).Projective)
 include h hp
@@ -88,7 +89,7 @@ include h hp
 lemma fibers (q : FiberPt Y R) :
     (q.fiber L).Concentrated i ∧ (q.fiber L).GoodBaseChange :=
   let := hp q.φ
-  AG.Bundle.of_fibers _ _ fun f => (h (q.map f)).1
+  Cohigher.of_fibers _ _ fun f => (h (q.map f)).1
 
 variable [T.Admissible]
 

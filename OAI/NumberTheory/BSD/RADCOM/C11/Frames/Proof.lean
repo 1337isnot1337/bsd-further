@@ -1,4 +1,3 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Album
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.PowerLemmas
@@ -117,7 +116,7 @@ private theorem gram_marg (hk : j.Coherent)
 
 variable [C.Biexact] [C.PureRects] [C.Compatible KB]
 
-private theorem assemble [CylinderTheorem] [ThinTheorem] [Chart.FreeTheory]
+private theorem assemble [CylinderTheorem] [ThinTheorem] [Chart.FreeTheory] [Label.Scored.API]
     {a : ℕ} (ha : 0 < a) (hb : (β:ℝ) = (a:ℝ)⁻¹) (hw : w.Valid) (hP : P.Rich w.words)
     (h : j.Valid w P L) (hc : Fintype.card I = 4*a) :
     ∃ e : StageE W a I, e.Valid w.words P := by
@@ -134,7 +133,8 @@ private theorem assemble [CylinderTheorem] [ThinTheorem] [Chart.FreeTheory]
     exact hs
   exact ⟨_, stage_valid hw hP hcn h.correct hk ht hp (hk.cocycle s ht hcn)⟩
 
-public theorem fromDToE [CylinderTheorem] [ThinTheorem] [Chart.FreeTheory] : DToE where
+public theorem fromDToE [CylinderTheorem] [ThinTheorem] [Chart.FreeTheory]
+    [Label.Scored.API] : DToE where
   exists_frames ha hb _ _ _ _ _ hw hP h _ _ _ _ hc := assemble ha hb hw hP h hc
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Album

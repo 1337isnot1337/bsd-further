@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Axes
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Diary
-public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.API
 import OAI.NumberTheory.BSD.RADCOM.C12.Axes.Embed
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Constant
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
@@ -99,7 +99,7 @@ end Exhibits
 lemma calibrated (ho : Ortho o) : (spectrum H D o).Calibrated Y.c :=
   ⟨fun hf => Exhibits.gram hf ho⟩
 
-lemma laws [T.Laws] [Pen.Laws] [H.Laws]
+lemma laws [T.Laws] [Pen.Laws] [Pen.FamilyAPI T W] [H.Laws]
     (hh : Hot Y H) (ho : Ortho o) (hor : ∀ v, Shows H D (fun _ => eval o v)) :
     (spectrum H D o).Laws where
   family hf := (Exhibits.diag hf).family
@@ -173,7 +173,7 @@ lemma hot {V : Oven T W Z} (hy : Y.Good) (h : V.Heat (Y.push W.NIncl)) : Hot Y V
   sound hb := (hy.valid_c.fine hb).sound (fun _ _ => (Y.neutral ..).bundle)
   emp := hy.valid_c.emp
 
-public theorem synthesis [DiagonalTheory] [Pen.Laws] :
+public theorem synthesis [DiagonalTheory] [Pen.Laws] [Pen.FamilyService] :
     Synthesis where
   build _ _ _ _ hs _ hy _ _ _ _ hh hv st _ _ _ hc := by
     obtain ⟨d,hD⟩ := DiagonalTheory.diary hy

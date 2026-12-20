@@ -1,4 +1,3 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Album
 public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Select
@@ -127,6 +126,8 @@ private theorem deg_le (h : L.Scored D f) (m : MeasurableSet E) {b : ℝ}
   rw [h.eq m, Label.len_cut, Label.len_proj _ m, ← smul_eq_mul, ← setIntegral_const]
   exact integral_mono_ae h.integrable.integrableOn (integrable_const _) ((ae_restrict_iff' m).mpr hb)
 
+variable [C.Ab] [Nonempty α] [Label.Scored.API]
+
 private theorem high_opt_aux (h : L.Scored D f) (hd : D.Law) (m : MeasurableSet E)
     {V} (hv : V ≤ L.cut E) (hr : D.Reg V) (t : ℝ) :
     D.score t V ≤ D.score t (L.cut (E ∩ {x | t < f x})) := by
@@ -178,7 +179,7 @@ private theorem high_event (j : Album W) (s : Selector a I) (x : I → ℤ) (t :
   rw [eq]
 
 variable [C.Ab] [C.Rectangle] [C.ProductLength] [C.Linear KB]
-variable [Chart.FreeTheory]
+variable [Chart.FreeTheory] [Label.Scored.API]
 
 theorem stage_valid
     {β : Beta} {w : Plane β W} {P : WordOps W} {s : Selector a I}
