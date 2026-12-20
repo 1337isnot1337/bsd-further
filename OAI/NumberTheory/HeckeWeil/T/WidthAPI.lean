@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Compare
 
@@ -57,12 +58,9 @@ class WidthAPI : Prop where
     width {x, y, z} = (dist x y + dist y z + dist z x) / 2
   width_ball {s : Finset Site} {R : ℝ} (h : 0 ≤ R) (hs : ∀ x ∈ s, ‖x‖ ≤ R) :
     width s ≤ 10 * R
-  width_insert_ball [DecidableEq Site] {s : Finset Site} {R : ℝ} (h : 0 ≤ R)
-      (hs : ∀ x ∈ s, ‖x‖ ≤ R) (y : Site) :
-    width (insert y s) ≤ ‖y‖ + 10 * R
 
 attribute [instance] WidthAPI.widthRules
 
-export WidthAPI (width_cloud width_hub width_triangle width_ball width_insert_ball)
+export WidthAPI (width_cloud width_hub width_triangle width_ball)
 
 end OAI.NumberTheory.HeckeWeil.T

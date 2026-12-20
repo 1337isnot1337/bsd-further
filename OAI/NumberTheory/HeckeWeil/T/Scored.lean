@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 public import OAI.NumberTheory.HeckeWeil.T.Score.Transfer
-public import OAI.NumberTheory.HeckeWeil.T.Score.Symmetry
 public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
 
 /-!
@@ -43,11 +42,9 @@ instance : ScoreAPI where
       exact P.ghz_score hu s T
     score_move := fun P => fun _ => fun hs => fun f => fun g => fun T => by
       rw [freight_fin]; exact P.sc_move _ hs f g T
-    score_convex := fun P => fun hv => fun hs => fun ht => P.real_convex hv hs ht
     score_joint := fun P => fun hc => fun hv => fun hs => fun ht => P.real_joint hc hv hs ht
     score_transl := fun P => fun hc => fun hv => fun hs => P.sc_transl hc hv hs
     score_mv := fun P => fun hs => fun ht => P.sc_mv hs ht
     score_expand := fun P => fun _ => fun hs => P.sc_expand hs }
-  score_hom := fun H => fun hv => H.sc_hom hv
 
 end OAI.NumberTheory.HeckeWeil.T

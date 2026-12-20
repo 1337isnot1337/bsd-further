@@ -11,7 +11,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Compare
 namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
-open OAI.NumberTheory.ExtendedRiemannHypothesis (View soft scaleBot)
+open OAI.NumberTheory.ExtendedRiemannHypothesis (View soft)
 open scoped Classical
 
 namespace Price
@@ -136,14 +136,6 @@ class ScoreRules : Prop where
       {s} (hs : V.Score s) (f g : S → E) (T : X → K) :
     P.score (V.map g) s T ≤ P.score (V.map f) s T +
       ↑(∑ᶠ a, dist (f a) (g a) * Real.log (Nat.card (Quotient (V.setoid a))))
-  score_convex {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      [FiniteDimensional ℝ E] {K : Type} [Field K] {C : Tariff K} [C.Full]
-      {X : Type} [Finite X]
-      (P : Price E C) {V : View E X} (hV : V.Separates)
-      {s} (hs : V.Score s) {t} (ht : V.Score t) (T : X → K)
-      {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
-    P.scoreReal V (a • s + b • t) T ≤
-      a * P.scoreReal V s T + b * P.scoreReal V t T
   score_joint {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       [FiniteDimensional ℝ E] {K : Type} [Field K] {C : Tariff K} [C.Full]
       {X : Type} [Finite X]
@@ -175,23 +167,14 @@ class ScoreRules : Prop where
 
 export ScoreRules (score_eq_bot scoreReal_mk score_const score_const_layout score_atom
   score_delta score_congr score_face score_box score_tmul score_smul score_shift score_le
-  score_direct score_sum_le score_ghz score_move score_convex score_joint score_transl
+  score_direct score_sum_le score_ghz score_move score_joint score_transl
   score_mv score_expand)
 end Price
 
-/-- Scored-price interface; homogeneity for exact prices. -/
+/-- Scored-price interface. -/
 class ScoreAPI : Prop where
   scores : Price.ScoreRules
-  score_hom {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      [FiniteDimensional ℝ E] {K : Type} [Field K] {X : Type} [Finite X]
-      (H : ExactPrice E K) {V : View E X} (hV : V.Separates) {s} (hs : V.Score s)
-      (T : X → K) {a : ℝ} (ha : 0 ≤ a) :
-    H.score (V.map (a • ·)) (a • s) T = scaleBot a (H.score V s T)
 
 attribute [instance] ScoreAPI.scores
-
-namespace ExactPrice
-export ScoreAPI (score_hom)
-end ExactPrice
 
 end OAI.NumberTheory.HeckeWeil.T

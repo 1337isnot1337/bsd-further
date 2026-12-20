@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.InnerProductSpace.Convex
 public import Mathlib.Analysis.Convex.StrictConvexBetween
@@ -148,16 +149,6 @@ lemma ball_site {s : Finset Site} {R : ℝ} (hr : 0 ≤ R) (h : ∀ x ∈ s, ‖
   refine (ball hr h).trans ?_
   rw [finrank_site]
   gcongr; norm_num
-
-lemma insert_ball_site [DecidableEq Site] {s : Finset Site} {R : ℝ}
-    (hr : 0 ≤ R) (h : ∀ x ∈ s, ‖x‖ ≤ R) (y : Site) :
-    width (insert y s) ≤ ‖y‖ + 10 * R := by
-  refine (mono (Finset.insert_subset_insert y
-    (Finset.subset_insert (0 : Site) s))).trans
-    ((insert_le (Finset.mem_insert_self ..) y).trans ?_)
-  rw [dist_zero_right]
-  apply add_le_add le_rfl (ball_site hr ?_)
-  simpa [hr]
 
 end Width
 

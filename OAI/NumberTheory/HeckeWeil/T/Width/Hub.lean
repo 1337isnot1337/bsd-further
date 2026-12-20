@@ -126,6 +126,5 @@ instance : WidthAPI where
   width_hub := Width.hub_rule
   width_triangle := Width.triangle
   width_ball := Width.ball_site
-  width_insert_ball := Width.insert_ball_site
 
 end OAI.NumberTheory.HeckeWeil.T
