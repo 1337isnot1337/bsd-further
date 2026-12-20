@@ -1,6 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
 
 /-!
@@ -22,37 +21,38 @@ lemma Ioi_le_Ici (t) : a.μ.real (Ioi t) ≤ a.μ.real (Ici t) :=
 lemma Ici_le_Ioi (h : s < t) : a.μ.real (Ici t) ≤ a.μ.real (Ioi s) :=
   measureReal_mono (Ici_subset_Ioi.mpr h)
 
-private lemma real_tendsto {ι : Type*} {S : ι → Set ℝ} {T : Set ℝ}
-    {l : Filter ι} [l.IsCountablyGenerated]
-    (hS : ∀ i, MeasurableSet (S i)) (hT : MeasurableSet T)
-    (h : ∀ x, ∀ᶠ i in l, x ∈ S i ↔ x ∈ T) :
-    Tendsto (fun i ↦ a.μ.real (S i)) l (𝓝 (a.μ.real T)) := by
-  classical
-  suffices Tendsto (fun i ↦ ∫ x, (S i).indicator (fun _ ↦ (1 : ℝ)) x ∂a.μ)
-      l (𝓝 (∫ x, T.indicator (fun _ ↦ (1 : ℝ)) x ∂a.μ)) by
-    simpa only [integral_indicator_const _ (hS _), integral_indicator_const _ hT,
-      smul_eq_mul, mul_one] using this
-  apply tendsto_integral_filter_of_dominated_convergence (fun _ ↦ 1)
-    (.of_forall fun i ↦ aestronglyMeasurable_const.indicator (hS i))
-    _ (integrable_const _)
-  · filter_upwards with x
-    apply tendsto_const_nhds.congr'
-    filter_upwards [h x] with i hi
-    simp only [indicator_apply, hi]
-  · filter_upwards with i
-    filter_upwards with x
-    rw [indicator_apply]
-    split <;> simp
+lemma Iic_eq (t) : a.μ.real (Iic t) = a.mass - a.μ.real (Ioi t) := by
+  rw [← compl_Ioi, measureReal_compl measurableSet_Ioi]; rfl
+lemma Iio_eq (t) : a.μ.real (Iio t) = a.mass - a.μ.real (Ici t) := by
+  rw [← compl_Ici, measureReal_compl measurableSet_Ici]; rfl
+
+lemma Ici_reflect (t) : a.reflect.μ.real (Ici t) = a.mass - a.μ.real (Ioi (-t)) := by
+  rw [μ_reflect, Measure.real, Measure.map_apply measurable_neg measurableSet_Ici, ← Iic_eq]
+  simp [Measure.real]
+lemma Ioi_reflect (t) : a.reflect.μ.real (Ioi t) = a.mass - a.μ.real (Ici (-t)) := by
+  rw [μ_reflect, Measure.real, Measure.map_apply measurable_neg measurableSet_Ioi, ← Iio_eq]
+  simp [Measure.real]
 
 lemma Ici_left (t) :
     Tendsto (fun s ↦ a.μ.real (Ici s)) (𝓝[<] t) (𝓝 (a.μ.real (Ici t))) := by
-  apply a.real_tendsto (fun _ ↦ measurableSet_Ici) measurableSet_Ici
-  intro x
-  rcases lt_or_ge x t with h|h
-  · filter_upwards [eventually_nhdsWithin_of_eventually_nhds (eventually_gt_nhds h)] with s hs
-    exact iff_of_false hs.not_ge h.not_ge
+  have hI : (⋂ s : Iio t, Ici (s : ℝ)) = Ici t := by
+    ext x
+    simp only [mem_iInter, mem_Ici, Subtype.forall, mem_Iio]
+    refine ⟨fun hx ↦ le_of_not_gt fun hxt ↦ ?_, fun hx s hs ↦ hs.le.trans hx⟩
+    obtain ⟨s, hxs, hst⟩ := exists_between hxt
+    exact hxs.not_ge (hx s hst)
+  have h := (ENNReal.tendsto_toReal (measure_ne_top a.μ _)).comp
+    (tendsto_measure_iInter_atTop (μ := a.μ) (s := fun s : Iio t ↦ Ici (s : ℝ))
+      (fun _ ↦ measurableSet_Ici.nullMeasurableSet)
+      (fun _ _ h ↦ Ici_subset_Ici.mpr h)
+      ⟨⟨t - 1, sub_one_lt t⟩, measure_ne_top _ _⟩)
+  rw [hI] at h
+  refine tendsto_order.mpr ⟨fun c hc ↦ ?_, fun c hc ↦ ?_⟩
   · filter_upwards [self_mem_nhdsWithin] with s hs
-    exact iff_of_true (le_trans (le_of_lt hs) h) h
+    exact hc.trans_le (a.Ici_antitone (le_of_lt hs))
+  · obtain ⟨⟨u, hu⟩, huc⟩ := (h.eventually (gt_mem_nhds hc)).exists
+    filter_upwards [Ioo_mem_nhdsLT hu] with s hs
+    exact (a.Ici_antitone hs.1.le).trans_lt huc
 
 lemma Ioi_left (t) :
     Tendsto (fun s ↦ a.μ.real (Ioi s)) (𝓝[<] t) (𝓝 (a.μ.real (Ici t))) :=
@@ -62,13 +62,12 @@ lemma Ioi_left (t) :
 
 lemma Ioi_right (t) :
     Tendsto (fun s ↦ a.μ.real (Ioi s)) (𝓝[>] t) (𝓝 (a.μ.real (Ioi t))) := by
-  apply a.real_tendsto (fun _ ↦ measurableSet_Ioi) measurableSet_Ioi
-  intro x
-  rcases lt_or_ge t x with h|h
-  · filter_upwards [eventually_nhdsWithin_of_eventually_nhds (eventually_lt_nhds h)] with s hs
-    exact iff_of_true hs h
-  · filter_upwards [self_mem_nhdsWithin] with s hs
-    exact iff_of_false (lt_of_le_of_lt h hs).not_gt h.not_gt
+  have hneg : Tendsto Neg.neg (𝓝[>] t) (𝓝[<] (-t)) :=
+    tendsto_nhdsWithin_iff.mpr
+      ⟨continuous_neg.continuousAt.tendsto.mono_left nhdsWithin_le_nhds,
+        by filter_upwards [self_mem_nhdsWithin] with s hs; exact neg_lt_neg (mem_Ioi.mp hs)⟩
+  have h := (tendsto_const_nhds (x := a.mass)).sub ((a.reflect.Ici_left (-t)).comp hneg)
+  simpa only [Function.comp_def, Ici_reflect, neg_neg, sub_sub_cancel] using h
 
 lemma Ici_right (t) :
     Tendsto (fun s ↦ a.μ.real (Ici s)) (𝓝[>] t) (𝓝 (a.μ.real (Ioi t))) :=
@@ -83,33 +82,22 @@ lemma call_secant_right (t) :
     (by filter_upwards [self_mem_nhdsWithin] with s hs; exact (a.call_secant hs).2)
 
 lemma Ici_atTop : Tendsto (fun s ↦ a.μ.real (Ici s)) atTop (𝓝 0) := by
-  rw [← measureReal_empty (μ := a.μ)]
-  apply a.real_tendsto (fun _ ↦ measurableSet_Ici) MeasurableSet.empty
-  intro x
-  filter_upwards [eventually_gt_atTop x] with t ht
-  exact iff_of_false ht.not_ge (notMem_empty _)
+  have hI : (⋂ s : ℝ, Ici s) = ∅ :=
+    eq_empty_of_forall_notMem fun x hx ↦
+      (lt_add_one x).not_ge (mem_iInter.mp hx (x + 1))
+  have h := (ENNReal.tendsto_toReal (measure_ne_top a.μ _)).comp
+    (tendsto_measure_iInter_atTop (μ := a.μ) (s := Ici)
+      (fun _ ↦ measurableSet_Ici.nullMeasurableSet)
+      (fun _ _ h ↦ Ici_subset_Ici.mpr h) ⟨0, measure_ne_top _ _⟩)
+  simpa only [hI, measure_empty, ENNReal.toReal_zero, Function.comp_def, Measure.real] using h
 
 lemma Ioi_atBot : Tendsto (fun s ↦ a.μ.real (Ioi s)) atBot (𝓝 a.mass) := by
-  apply a.real_tendsto (fun _ ↦ measurableSet_Ioi) MeasurableSet.univ
-  intro x
-  filter_upwards [eventually_lt_atBot x] with t ht
-  exact iff_of_true ht (mem_univ _)
+  have h := (tendsto_const_nhds (x := a.mass)).sub (a.reflect.Ici_atTop.comp tendsto_neg_atBot_atTop)
+  simpa only [Function.comp_def, Ici_reflect, neg_neg, sub_sub_cancel, sub_zero] using h
 
 lemma Ici_atBot : Tendsto (fun s ↦ a.μ.real (Ici s)) atBot (𝓝 a.mass) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le a.Ioi_atBot tendsto_const_nhds
     a.Ioi_le_Ici (fun _ ↦ a.measureReal_le_mass _)
-
-lemma Iic_eq (t) : a.μ.real (Iic t) = a.mass - a.μ.real (Ioi t) := by
-  rw [← compl_Ioi, measureReal_compl measurableSet_Ioi]; rfl
-lemma Iio_eq (t) : a.μ.real (Iio t) = a.mass - a.μ.real (Ici t) := by
-  rw [← compl_Ici, measureReal_compl measurableSet_Ici]; rfl
-
-lemma Ici_reflect (t) : a.reflect.μ.real (Ici t) = a.mass - a.μ.real (Ioi (-t)) := by
-  rw [μ_reflect, Measure.real, Measure.map_apply measurable_neg measurableSet_Ici, ← Iic_eq]
-  simp [Measure.real]
-lemma Ioi_reflect (t) : a.reflect.μ.real (Ioi t) = a.mass - a.μ.real (Ici (-t)) := by
-  rw [μ_reflect, Measure.real, Measure.map_apply measurable_neg measurableSet_Ioi, ← Iio_eq]
-  simp [Measure.real]
 
 lemma upper_iff_Ioi (t) : a.Upper t ↔ a.μ.real (Ioi t) = 0 := by
   rw [Upper, ae_iff, measureReal_eq_zero_iff]; simp [Ioi]
