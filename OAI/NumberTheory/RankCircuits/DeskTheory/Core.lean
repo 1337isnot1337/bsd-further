@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.API
@@ -115,11 +116,6 @@ lemma Confinement.comp (h : x.Confinement F n f) (a : A → B) :
 lemma forward (x : Desk P α) [Probing P] (v) : (x.world v).Forward :=
   (Probing.single x v).forward
 
-abbrev packet (x : Desk P α) : Flow.Packet P.flow α where
-  desk := x.bundle
-  signal := id
-  inj := Function.injective_id
-
 end Desk
 
 namespace Merge
@@ -164,49 +160,6 @@ lemma liquid' (h : Kernel x f k r) (t : Ticket K α) :
 lemma ht' (h : Kernel x f k r) : k.ht + r ≤ x.ht := h.liquid' 0
 
 end Kernel
-
-namespace Block
-
-variable {x : Desk P α} {f : α → A} {r ε : ℝ}
-
-abbrev packet (b : Block x f r ε) : Flow.Packet P.flow (b.I → A) where
-  desk := b.y.bundle
-  signal a i := (a i).val
-  inj := fun _ _ h => funext fun i => Subtype.ext (congrFun h i)
-
-lemma ht_div (b : Block x f r ε) :
-    b.y.ht / (Fintype.card b.I : ℝ) ≤ r + ε :=
-  (div_le_iff₀' (by positivity)).mpr b.ht
-
-def grade [Grading P] (b : Block x f r ε) {k : Desk P α}
-    (h : Kernel x f k r) (a : Request P.flow) : Flow.Grade x.bundle f a ε where
-  I := b.I
-  k := k.packet
-  y := b.packet
-  k_dom := h.dom
-  k_entropy := h.e
-  k_trivial := h.trivial
-  y_dom := b.dom.comp (fun z i => (z i).val)
-  y_entropy := b.e
-  budget := by
-    change k.ht + b.y.ht / _ + a.rebate x.ctx f ≤ x.ht + ε
-    linarith only [b.ht_div, h.ht a]
-
-end Block
-
-instance [Grading P] : Flow.Good P.flow where
-  fresh A _ _ := by
-    obtain ⟨x,hx,h⟩ := Grading.fresh (P := P) A
-    exact ⟨x.packet, Function.surjective_id, h, hx⟩
-  pack c _ f := by
-    obtain ⟨x,hx⟩ := Grading.merge c
-    obtain ⟨y,hy⟩ := Grading.image x f
-    exact ⟨⟨y.bundle,Subtype.val,Subtype.val_injective⟩,
-      hy.dom.trans (hx.dom f), hy.e.trans (hx.H f), hy.ht.trans hx.ht⟩
-  grade d _ f a ε hε := by
-    obtain ⟨k,r,h,block⟩ := Grading.reveal d.2 f
-    obtain ⟨b⟩ := block ε hε
-    exact ⟨b.grade h a⟩
 
 /-- Relabeling on an alphabet equivalence (new-to-old direction). -/
 abbrev relabelCtx (x : Desk P α) (e : β ≃ α) : Ctx P.flow :=

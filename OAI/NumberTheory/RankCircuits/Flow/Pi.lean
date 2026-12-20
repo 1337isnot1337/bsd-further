@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Pack
@@ -188,13 +189,6 @@ theorem pi_nsmul (n : ℕ) :
   classical
   simp [pi_eq]
 
-theorem budget_pi {x : ∀ i, Deck F (A i)} {h : I → ℝ}
-    (b : ∀ i, (x i).Budget (h i)) :
-    (pi x).Budget (∑ i, h i) := by
-  classical
-  rw [pi_eq]
-  exact budget_sum (fun i _ ↦ (b i).map _)
-
 theorem fullAt_pi {x : ∀ i, Deck F (A i)} {d}
     (h : ∀ i, (x i).FullAt d) :
     (pi x).FullAt d := by
@@ -280,10 +274,6 @@ theorem block_mono {x y : Deck F A} (h : x ≤ y) : x.block I ≤ y.block I :=
 
 theorem Full.block {x : Deck F A} (h : x.Full) : (x.block I).Full :=
   full_pi (fun _ ↦ h)
-
-theorem Budget.block {x : Deck F A} {h} (b : x.Budget h) :
-    (x.block I).Budget (Fintype.card I * h) := by
-  simpa using! budget_pi (fun _ : I ↦ b)
 
 @[simp] theorem block_add : (x + y).block I = x.block I + y.block I :=
   pi_add ..
