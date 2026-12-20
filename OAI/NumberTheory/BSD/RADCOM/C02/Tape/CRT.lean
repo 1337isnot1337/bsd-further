@@ -16,12 +16,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tape
 
 open OAI.NumberTheory.HeckeWeil Ent AR
 
-variable [MapAPI] {M : WeightPlan}
+variable {M : WeightPlan}
 variable {F : Type} [Field F] [NumberField F] {d : Dim M}
 variable {G : Geo M.scale} [GroupLaw G] [EA G]
 
 
-omit [MapAPI] in
 lemma mono_digit_pair {N : Modulus} {p q : Nat.Primes} (hpq : p ≠ q)
     {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : N.width ≤ u + v) :
     MonoMap ((digit F d N p u).pair (digit F d N q v)) := by
@@ -52,7 +51,6 @@ lemma sup_digit {N : Modulus} {p q : Nat.Primes} (hpq : p ≠ q)
   rw [← Quasi.pull_pair (quasi_digit ..) (quasi_digit ..), he]
   exact pull_anchor_monoMap (mono_digit_pair hpq hu hv hw) ht
 
-omit [MapAPI] in
 lemma onto_digit {N : Modulus} (p : Nat.Primes)
     {u : ℝ} (hu : 0 ≤ u) (hw : u ≤ N.width) :
     Onto (digit F d N p u) :=

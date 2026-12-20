@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Factory
@@ -121,7 +122,7 @@ end
 namespace Env
 variable {F K L : NF}
 
-variable [IntegralAPI] [RecognitionAPI.{1}] [Enhanced] [BoxAPI]
+variable [RecognitionAPI.{1}] [Enhanced] [BoxAPI]
 variable {S : Sys M.scale (Tape.weight F)} [S.FullEA] {C : ℝ} (E : Env S C K)
 
 lemma cost_slot (hc : 0 < C) (d w B g) (hw : 0 ≤ w)
@@ -265,7 +266,7 @@ lemma fiber_price [E.T.Slots] (hc : 0 < C) : E.T.FiberPrice C :=
 
 end Env
 
-public theorem factory [IntegralAPI] [RecognitionAPI.{1}] [Enhanced]
+public theorem factory [RecognitionAPI.{1}] [Enhanced]
     [BoxAPI] [DigitAPI] [CutAPI.{1}] [AngleAPI.{1,0}] [SeedThm] : Factory where
   get {F M C S} hc _ hs t {K} ok h := by
     let E : Env S C K := ⟨t, ok, h⟩

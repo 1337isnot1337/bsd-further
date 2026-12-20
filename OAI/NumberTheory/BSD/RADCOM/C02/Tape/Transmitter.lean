@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Request
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Model
-public import OAI.NumberTheory.HeckeWeil.EN.IntegralAPI
+public import OAI.NumberTheory.HeckeWeil.EN.Determinant
 
 /-!
 # Simultaneous packets
@@ -14,7 +15,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tape
 
 open OAI.NumberTheory.HeckeWeil AR Ent OAI.NumberTheory.RankCircuits
 
-variable [IntegralAPI] [RecognitionAPI.{1}]
+variable [RecognitionAPI.{1}]
 
 /-- Simultaneous packets at all widths. -/
 structure Transmitter (F : NF) (M : WeightPlan) (C : ℝ)

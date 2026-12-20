@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Workshop.Kit
@@ -16,7 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.First.Workshop
 open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent OAI.NumberTheory.RankCircuits NumberField Filter
 open scoped Classical
 
-variable [IntegralAPI] [RecognitionAPI.{1}] [Enhanced]
+variable [RecognitionAPI.{1}] [Enhanced]
 variable {F K L : NF} {M : WeightPlan} {d e f : Dim M}
 variable (S : Sys M.scale (weight F)) [S.FullEA]
 variable {N N' N'' : Modulus}
@@ -40,7 +41,7 @@ lemma drop_slot (d) {w u} (hw : u ≤ w) (B g) :
   rw [E.drop]
   exact E.t.pull_id (E.req d B g) (by rw [ws, ws]; gcongr)
 
-omit [IntegralAPI] [RecognitionAPI.{1}] [Enhanced] [BoxAPI] in
+omit [RecognitionAPI.{1}] [Enhanced] [BoxAPI] in
 lemma wrad {u s w : ℝ} (hu : 0 ≤ u) (hw : u+s ≤ w) :
     (standard u).width + s ≤ (standard w).width := by
   rw [ws_pos hu, ws]

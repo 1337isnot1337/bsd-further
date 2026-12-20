@@ -642,7 +642,6 @@ import OAI.NumberTheory.HeckeWeil.AR.RescaleCost
 import OAI.NumberTheory.HeckeWeil.AR.Revaluation
 import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 import OAI.NumberTheory.HeckeWeil.AR.Transverse
-import OAI.NumberTheory.HeckeWeil.EN.ProveIntegral
 import OAI.NumberTheory.HeckeWeil.G.ResetProof
 import OAI.NumberTheory.HeckeWeil.T.Proof
 import OAI.NumberTheory.RankCircuits.Place.Complete
@@ -709,9 +708,6 @@ theorem Join.HW.AR.RecognitionAPI.{u} : HeckeWeil.AR.RecognitionAPI.{u} :=
 theorem Join.JetRowThm : JetRowThm :=
   from_providers Curve.RowAux.jetRow_service cubeLaw Curve.Lattes.api bandStack Join.Unary
     jetDivision Curve.BandChange.basis
-
-theorem Join.HW.Ent.IntegralAPI : HeckeWeil.Ent.IntegralAPI :=
-  from_providers HeckeWeil.Ent.ENProof.integralAPI
 
 theorem Join.HW.AR.TransverseAPI.{u} : HeckeWeil.AR.TransverseAPI.{u} :=
   from_providers HeckeWeil.AR.transverseAPI
@@ -782,7 +778,7 @@ theorem Join.C04.PairSupply : @C04.Join.PairSupply Join.HW.AR.RecognitionAPI.{1}
     C04.Lift.provide_transfer Jet.launchAPI Jet.geometryAPI HeckeWeil.AR.cutAPI Join.JetRowThm
     Curve.rowStack bandStack cubeLaw Join.Unary jetDivision Curve.BandChange.basis
     Curve.Lattes.api Curve.packetFields rowContact RankCircuits.placeAPI C04.Join.company
-    Join.HW.Ent.IntegralAPI HeckeWeil.AR.scoreAPI HeckeWeil.AR.displAPI Tape.approximation
+    HeckeWeil.AR.scoreAPI HeckeWeil.AR.displAPI Tape.approximation
     Witt.digitAPI Witt.boxAPI Rostrum.prism C02.produce HeckeWeil.AR.rescaleAPI
     HeckeWeil.G.resetAPI Join.HW.AR.TransverseAPI Graph.service_proof C02.provideWindows
     C02.Gaussian.Focus.api C02.festival Join.C02.Opening C02.Sync.sync C02.Sync.core

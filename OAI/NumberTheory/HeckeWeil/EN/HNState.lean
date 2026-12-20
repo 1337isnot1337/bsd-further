@@ -80,8 +80,6 @@ lemma tendsto_hn {I : Type*} {l : Filter I}
   simpa using (tendsto_iff_dist_tendsto_zero.mp hf).add (tendsto_finsetSum V (fun v _ =>
     tendsto_const_nhds (x := ν v) |>.mul (tendsto_iff_dist_tendsto_zero.mp (hp v))))
 
-variable [EmAPI]
-
 lemma hn_emitter (p : ∀ v, Em (S.L v) A) (f : Em S.G A) {a b}
     (hp : ∀ v, InCap a b (p v)) (hf : InCap a b f) :
     IsEmitter (S.hn V (fun v => (p v).val) f.val) := by

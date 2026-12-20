@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Approximation
 public import OAI.NumberTheory.BSD.RADCOM.C02.ProductiveService
@@ -136,10 +137,10 @@ end
 end Width
 
 public theorem approximation
-    [IntegralAPI] [RecognitionAPI.{1}] [DisplAPI.{1}]
+    [RecognitionAPI.{1}] [DisplAPI.{1}]
     [DigitAPI] [BoxAPI] [ProductiveService] [FestivalTheorem] :
     Approximation := by
-  let : Width.Inputs := ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance⟩
+  let : Width.Inputs := ⟨inferInstance, inferInstance, inferInstance, inferInstance⟩
   exact Width.assemble
 
 end OAI.NumberTheory.BSD.RADCOM.Tape

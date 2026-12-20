@@ -13,7 +13,7 @@ open Filter AR
 
 variable {s : Scale} {G : Geo s} {A B C D : Reg s}
 
-variable [EmAPI] [ProjLaw G]
+variable [ProjLaw G]
 
 lemma box_anchor (a : ℝ) :
     (anchor a : Em G A) ⊞ₑ (anchor a : Em G B) = anchor a :=

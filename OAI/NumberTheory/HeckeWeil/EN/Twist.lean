@@ -84,7 +84,7 @@ lemma member_diff (hx : Member x) (hy : Member y) :
 
 end
 
-variable [EmAPI] [ProjLaw G]
+variable [ProjLaw G]
 
 lemma val_twist (x : Em G A) (y : Em G B) :
     (twist f x y).val = (Gate.difference f).act (x.val ⊗ₑ y.val) :=

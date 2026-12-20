@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.HeckeWeil.Ent
 open Filter AR
 
 variable {s : Scale} {G : Geo s} {A B C : Reg s}
-variable [EmAPI] [ProjLaw G]
+variable [ProjLaw G]
 
 /-- Difference presentation: write a simultaneous reading in
 coordinates `(b − f(a), a)`. -/

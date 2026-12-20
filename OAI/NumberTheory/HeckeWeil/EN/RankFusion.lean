@@ -22,7 +22,7 @@ open AR
 
 variable {s : Scale} {G : Geo s} {A B : Reg s}
 
-variable [EA G] [EmAPI] [ProjLaw G] {f : Value A B}
+variable [EA G] [ProjLaw G] {f : Value A B}
 
 section
 variable (hf : Quasi f)

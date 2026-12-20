@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Lattice
 
@@ -97,7 +98,7 @@ def em (x : Em G A) : Em H A where
 
 @[simp] lemma val_em (x : Em G A) : (f.em x).val = f x.val := rfl
 
-variable [EmAPI] [ProjLaw G] [ProjLaw H]
+variable [ProjLaw G] [ProjLaw H]
 
 @[simp] lemma len_em (x : Em G A) : AR.len (f.em x) = AR.len x := by
   rw [← Em.len_val, val_em, len, Em.len_val]

@@ -13,7 +13,7 @@ open AR
 
 variable {s : Scale} {G : Geo s} {A B : Reg s}
 
-variable [EA G] [EmAPI] [ProjLaw G] {f : Value A B}
+variable [EA G] [ProjLaw G] {f : Value A B}
 
 lemma emit_pull (hf : Quasi f) {C : Reg s} {x : G C} {a} (hx : Lower x a)
     (g : Value C A) (y : Em G B) :

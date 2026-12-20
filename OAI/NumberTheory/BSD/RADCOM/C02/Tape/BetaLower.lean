@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Beta
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
@@ -53,7 +54,7 @@ private lemma common_upper {L : Type*} [PosLat L] [PosLat.Laws L] {P : L → Pro
 
 namespace Model
 
-variable {p : Nat.Primes} {M : WeightPlan} [MapAPI]
+variable {p : Nat.Primes} {M : WeightPlan}
 variable {G : Geo M.scale} [GroupLaw G] [EA G] (m : Model p G)
 variable {F : Type} [Field F] [NumberField F] [IsGalois ℚ F]
 variable (d : Dim M) (N : Modulus) [BoxAPI]

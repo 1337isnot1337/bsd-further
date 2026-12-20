@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Price
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Rules
@@ -18,7 +19,7 @@ open Tape OAI.NumberTheory.HeckeWeil AR Ent OAI.NumberTheory.RankCircuits
 /-- A standard modulus of prescribed width. -/
 def standard (w : ℝ) := radix ⟨2,Nat.prime_two⟩ w
 
-variable [IntegralAPI] [RecognitionAPI.{1}]
+variable [RecognitionAPI.{1}]
 variable {F : NF} {M : WeightPlan}
 
 abbrev reg (K : NF) (d : Dim M) (w : ℝ) := label K d (standard w)
@@ -54,7 +55,7 @@ abbrev Kit.born (k : Kit S K) : First where
   radial := k.radial
 
 /-- First system theorem. -/
-class Factory [IntegralAPI] [RecognitionAPI.{1}] : Prop where
+class Factory [RecognitionAPI.{1}] : Prop where
   get {F : NF} {M : WeightPlan} {C : ℝ} {S : Sys M.scale (weight F)}
     (hc : 0 < C) (hF : FieldOK F) (hs : S.FullEA)
     (t : Transmitter F M C S)

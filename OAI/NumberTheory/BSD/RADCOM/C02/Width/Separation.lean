@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.EN.IntegralAPI
+public import OAI.NumberTheory.HeckeWeil.EN.Determinant
 import OAI.NumberTheory.HeckeWeil.EN.Tensor
 import OAI.NumberTheory.HeckeWeil.AR.Height
 import OAI.NumberTheory.HeckeWeil.AR.Ind
@@ -82,7 +83,7 @@ lemma emit_detect (hv : 0 < ν v)
   exact he t ht
 
 section
-variable [SysAPI] [RecognitionAPI.{1}]
+variable [RecognitionAPI.{1}]
 
 abbrev token (x : (S.arith A).L) : S.G A := ((ind x : Em S.G A)).val
 

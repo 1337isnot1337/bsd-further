@@ -17,7 +17,7 @@ open AR
 
 variable {s : Scale} {G : Geo s} {A B C D : Reg s}
 
-variable [EA G] [EmAPI] [ProjLaw G] {f : Value A B}
+variable [EA G] [ProjLaw G] {f : Value A B}
 
 lemma pull_comp (hf : Quasi f) {C : Reg s} {g : Value C A} (hg : Quasi g)
     (a) (y : Em G B) :

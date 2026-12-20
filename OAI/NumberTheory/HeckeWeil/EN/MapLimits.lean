@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.RankFusion
 
@@ -58,7 +59,7 @@ lemma tendsto_cap (x : X) : Tendsto (fun b => x ⊓ anchor b) atTop (𝓝 x) := 
 
 end
 
-variable [EA G] [EmAPI] [ProjLaw G] {p i : Value A B}
+variable [EA G] [ProjLaw G] {p i : Value A B}
 
 lemma onto_bound (hp : Onto p) {b} {x : Em G A} {y : Em G B}
     (hx : x ≤ anchor b) (e : Emit x.val p y.val) : y ≤ anchor b := by

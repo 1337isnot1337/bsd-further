@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Model
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.CarryPull
@@ -23,7 +24,7 @@ lemma Op.radix_bound {M : WeightPlan} {F : Type} [Field F] [NumberField F]
 
 namespace Model
 
-variable {p : Nat.Primes} {M : WeightPlan} [MapAPI]
+variable {p : Nat.Primes} {M : WeightPlan}
 variable {G : Geo M.scale} [GroupLaw G] [EA G]
 variable (m : Model p G)
 variable {F : Type} [Field F] [NumberField F] [IsGalois ℚ F]
@@ -33,7 +34,7 @@ variable [BoxAPI] {s t b : ℝ}
 
 variable {B : Box}
 
-omit [MapAPI] [BoxAPI] in
+omit [BoxAPI] in
 private lemma b_nonneg (ht : 0 ≤ t) (hb : Precise p b B t) : 0 ≤ b :=
   le_trans (add_nonneg (mul_nonneg B.h_nonneg (lg_pos p).le)
     (div_nonneg ht B.nuLo_pos.le)) hb.le

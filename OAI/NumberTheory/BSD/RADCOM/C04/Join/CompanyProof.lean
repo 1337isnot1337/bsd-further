@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.Company
 public import OAI.NumberTheory.BSD.RADCOM.C02.Approximation
@@ -15,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.Join
 
 open Tape OAI.NumberTheory.HeckeWeil AR Ent G
 
-variable [IntegralAPI] [RecognitionAPI.{1}]
+variable [RecognitionAPI.{1}]
   [StrikeAPI] [ScoreAPI.{1}] [DisplAPI.{1}] [CutAPI.{1}]
 
 /-- The factory output supports the joint trial. -/

@@ -20,7 +20,7 @@ open AR
 
 variable {s : Scale} {G : Geo s} {A B : Reg s}
 
-variable [EA G] [EmAPI] [ProjLaw G] {p i : Value A B}
+variable [EA G] [ProjLaw G] {p i : Value A B}
 
 lemma push_eq (hp : Onto p) (b) (x : Em G A) :
     push b p x = project p x ⊓ anchor b := by

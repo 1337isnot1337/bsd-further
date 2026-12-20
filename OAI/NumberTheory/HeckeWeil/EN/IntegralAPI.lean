@@ -1,7 +1,15 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.EN.MapAPI
-public import OAI.NumberTheory.HeckeWeil.EN.SystemAPI
+public import OAI.NumberTheory.HeckeWeil.EN.EmLaws
+public import OAI.NumberTheory.HeckeWeil.EN.Tiny
+public import OAI.NumberTheory.HeckeWeil.EN.Image
+public import OAI.NumberTheory.HeckeWeil.EN.RankFusion
+public import OAI.NumberTheory.HeckeWeil.EN.FunctorOps
+public import OAI.NumberTheory.HeckeWeil.EN.Inflate
+public import OAI.NumberTheory.HeckeWeil.EN.HNState
+public import OAI.NumberTheory.HeckeWeil.AR.Arith
+public import OAI.NumberTheory.HeckeWeil.AR.Present
+public import OAI.NumberTheory.HeckeWeil.AR.Ind
 
 @[expose] public section
 set_option autoImplicit false
@@ -12,52 +20,55 @@ namespace OAI.NumberTheory.HeckeWeil.Ent
 
 open AR
 
-variable {s : Scale} {G : Geo s} {A B : Reg s}
+namespace Em
+export ENProof (val_box box_le_box)
+end Em
 
-/-- Image on indicators. -/
-def pullObj [EmAPI] [ProjLaw G] [Conical G] [RecognitionAPI.{1}] (f : Value A B)
-    (U : Obj (Em G B)) : Obj (Em G A) :=
-  cut (pull 0 f (ind U)) 1
-
-/-- Images induced on generic objects. -/
-class ObjResults (G : Geo s) {A B : Reg s} (f : Value A B) : Prop where
-  ind_pullObj [EmAPI] [ProjLaw G] [Conical G] [RecognitionAPI.{1}]
-      (hf : Quasi f) (U : Obj (Em G B)) :
-    ind (pullObj f U) = pull 0 f (ind U)
-  len_pullObj [EmAPI] [ProjLaw G] [Conical G] [RecognitionAPI.{1}]
-      (hf : Quasi f) (U : Obj (Em G B)) :
-    len (pullObj f U) ≤ len U
+attribute [simp] ENProof.val_box ENProof.box_le_box
 
 namespace Quasi
-export ObjResults (ind_pullObj len_pullObj)
+export ENProof (
+  emit_pull le_push pull_emit emit_push pull_lower push_upper pull_upper pull_cap push_cap
+  pull_anchor push_anchor pull_raise push_lowering pull_shift pull_mono pull_sup push_inf
+  pull_comp pull_pair pull_neg pull_add pull_tiny gap_pull_push gap_pull len_pull_zero
+  val_twist twist_cap ker_twist port_twist sup_twist)
 end Quasi
 
-variable {ι : Type} {ν : ι → ℝ}
+export ENProof (pull_id pull_zero)
+attribute [simp] ENProof.pull_id ENProof.pull_zero
+
+namespace Onto
+export ENProof (len_inflate_zero)
+end Onto
+
+namespace MonoMap
+export ENProof (pull_eq_restrict restrict_anchor)
+end MonoMap
+
+variable {s : Scale} {ι : Type} {ν : ι → ℝ}
+
+/-- Filtration presentation. -/
+instance [RecognitionAPI.{1}] (G : Geo s) [ProjLaw G] [Conical G]
+    (A : Reg s) : Flags (Em G A) := recognized _
 
 namespace Sys
-
-/-- Compatibility and height inequality for generic images. -/
-class IntegralResults (S : Sys s ν) {A B : Reg s} (f : Value A B) : Prop where
-  include_spec [SysAPI] [RecognitionAPI.{1}] (hf : Quasi f) (v) (X : (S.arith B).L)
-      {t} (ht : 0 ≤ t) :
-    pull 0 f ((S.arith B).spec v X t) ≤ (S.arith A).spec v (pullObj f X) t
-  determinant [SysAPI] [RecognitionAPI.{1}] (hf : Quasi f) (X : (S.arith B).L)
-      (V : Finset ι) (t : ι → ℝ) (ht : ∀ v ∈ V, 0 ≤ t v) :
-    (S.arith A).ht (pullObj f X) +
-      (↑(∑ v ∈ V, ν v * (t v * len (pullObj f X) -
-        len (pull 0 f ((S.arith B).spec v X (t v)))) : ℝ) : WithTop ℝ) ≤
-      (S.arith B).ht X
-
-export IntegralResults (include_spec determinant)
-
+export ENProof (arithmetic val_emHN)
 end Sys
 
-/-- Determinant bound API. -/
-class IntegralAPI : Prop extends SysAPI, MapAPI where
-  obj {s : Scale} (G : Geo s) [EA G] {A B : Reg s} (f : Value A B) : ObjResults G f
-  sys {s : Scale} {ι : Type} {ν : ι → ℝ} (S : Sys s ν) [S.FullEA] {A B : Reg s} (f : Value A B) :
-    S.IntegralResults f
+/-- Bundling the arithmetic structure (optional). -/
+abbrev Sys.arith [RecognitionAPI.{1}] (S : Sys s ν) (A : Reg s) :
+    Arith ν where
+  X := Em S.G A
+  Y v := Em (S.L v) A
+  R := S.emR
+  h := S.emH
+  arith := S.arithmetic A
 
-attribute [instance] IntegralAPI.obj IntegralAPI.sys
+variable {G : Geo s} {A B : Reg s}
+
+/-- Image on indicators. -/
+def pullObj [ProjLaw G] [Conical G] [RecognitionAPI.{1}] (f : Value A B)
+    (U : Obj (Em G B)) : Obj (Em G A) :=
+  cut (pull 0 f (ind U)) 1
 
 end OAI.NumberTheory.HeckeWeil.Ent

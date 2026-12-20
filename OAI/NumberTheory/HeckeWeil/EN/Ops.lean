@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Grading
 public import OAI.NumberTheory.HeckeWeil.EN.Lattice
@@ -16,7 +17,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Ent
 
-variable {s : Scale} {G : Geo s} {A B : Reg s} [EmAPI] [ProjLaw G]
+variable {s : Scale} {G : Geo s} {A B : Reg s} [ProjLaw G]
 
 namespace Em
 

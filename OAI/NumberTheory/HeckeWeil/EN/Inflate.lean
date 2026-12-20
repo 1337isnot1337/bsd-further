@@ -21,7 +21,7 @@ open AR
 
 variable {s : Scale} {G : Geo s} {A B : Reg s}
 
-variable [EA G] [EmAPI] [ProjLaw G] {p : Value A B}
+variable [EA G] [ProjLaw G] {p : Value A B}
 
 lemma tp_onto (hp : Onto p) (x : Em G A) (y : Em G B) :
     (twist p x y).port = y ⊓ project p x := by

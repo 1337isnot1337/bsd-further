@@ -14,7 +14,7 @@ open AR
 
 variable {s : Scale} {G : Geo s} {A B : Reg s}
 
-variable [EmAPI] [ProjLaw G]
+variable [ProjLaw G]
 
 lemma val_act (g : RIso A B) (x : Em G A) :
     (g.act x).val = g.gate.act x.val :=
