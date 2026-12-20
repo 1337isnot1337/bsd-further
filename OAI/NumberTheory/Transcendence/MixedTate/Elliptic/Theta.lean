@@ -1,10 +1,14 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Upper
 public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Summable
-import OAI.NumberTheory.Transcendence.Geo.Analytic.Montel
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import Mathlib.Analysis.Analytic.Inverse
+import Mathlib.Topology.ContinuousMap.Compact
 
 /-!
 # The q-Pochhammer product and theta functions
@@ -71,31 +75,121 @@ def P (q a : ℂ) : ℂ := ∏' n : ℕ, (1 - a * q^n)
 
 variable {q a : ℂ}
 
+private abbrev Bdy (C : ℝ) := ↥(Metric.sphere (0 : ℂ) C)
+
+open Classical in
+private def extBdy {C : ℝ} (g : C(Bdy C, ℂ)) (z : ℂ) : ℂ :=
+  if h : z ∈ Metric.sphere (0 : ℂ) C then g ⟨z, h⟩ else 0
+
+private lemma circleInt_extBdy {C : ℝ} (hC : 0 ≤ C) (g : C(Bdy C, ℂ)) :
+    CircleIntegrable (extBdy g) 0 C := by
+  apply ContinuousOn.circleIntegrable hC
+  rw [continuousOn_iff_continuous_domRestrict]
+  exact g.continuous.congr fun z => by
+    change g z = extBdy g z.val
+    simp [extBdy]
+
+open circleIntegral in
+private def bdyCLM {C : ℝ} (hC : 0 ≤ C) : C(Bdy C, ℂ) →L[ℂ] ℂ :=
+  LinearMap.mkContinuous
+    { toFun := fun g => circleIntegral (extBdy g) 0 C
+      map_add' := fun g h => by
+        rw [← integral_add (circleInt_extBdy hC g) (circleInt_extBdy hC h)]
+        exact integral_congr hC fun z hz => by simp only [extBdy, dite_eq_left hz]; rfl
+      map_smul' := fun c g => by
+        rw [RingHom.id_apply, ← integral_smul]
+        exact integral_congr hC fun z hz => by simp only [extBdy, dite_eq_left hz]; rfl }
+    (2 * Real.pi * C)
+    (fun g => norm_integral_le_of_norm_le_const hC fun z hz => by
+      rw [extBdy, dite_eq_left hz]
+      exact g.norm_coe_le_norm _)
+
 lemma P_joint (hq : ‖q‖ < 1) (a) : Joint P q a := by
-  obtain ⟨r,hr,hr'⟩ := exists_between hq
-  obtain ⟨C,hC⟩ := exists_gt ‖a‖
-  let K := {p : ℂ × ℂ | ‖p.1‖ < r} ∩ {p | ‖p.2‖ < C}
-  have ho : IsOpen K :=
-    (isOpen_lt continuous_fst.norm continuous_const).inter
-      (isOpen_lt continuous_snd.norm continuous_const)
-  have h : HasProdLocallyUniformlyOn (fun n : ℕ => fun p : ℂ × ℂ => 1 + -(p.2 * p.1^n))
-      (fun p => P p.1 p.2) K := by
-    refine ((summable_geometric_of_lt_one ((norm_nonneg q).trans hr.le)
-      hr').mul_left C).hasProdLocallyUniformlyOn_nat_one_add ho
-        (.of_forall fun n p hp => ?_) (by fun_prop)
-    rcases hp with ⟨hp,hp'⟩
-    change ‖p.1‖ < r at hp
-    change ‖p.2‖ < C at hp'
-    rw [norm_neg, norm_mul, norm_pow]
-    have := (norm_nonneg a).trans hC.le
-    gcongr
-  exact Analytic.analyticOnNhd_of_limit h (.of_forall (fun s => by
-    dsimp
-    induction s using Finset.induction_on with
-    | empty => simp
-    | @insert i s hi ih =>
-      simp_rw [Finset.prod_insert hi]
-      exact DifferentiableOn.mul (by fun_prop) ih)) ho _ ⟨hr,hC⟩
+  obtain ⟨r, hr, hr'⟩ := exists_between hq
+  obtain ⟨C, hC⟩ := exists_gt ‖a‖
+  have hC0 : 0 < C := (norm_nonneg a).trans_lt hC
+  have : Nonempty (Bdy C) := ⟨⟨(C : ℂ), by simp [hC0.le]⟩⟩
+  let idB : C(Bdy C, ℂ) := ⟨Subtype.val, continuous_subtype_val⟩
+  have hidB : ‖idB‖ ≤ C := (ContinuousMap.norm_le _ hC0.le).2 fun z => by
+    have hz : dist z.val 0 = C := Metric.mem_sphere.mp z.2
+    rw [dist_zero_right] at hz
+    exact hz.le
+  have hsum : Summable fun n : ℕ => C * r ^ n :=
+    (summable_geometric_of_lt_one ((norm_nonneg q).trans hr.le) hr').mul_left C
+  let F : ℕ → ℂ → C(Bdy C, ℂ) := fun n y => 1 + -(y ^ n • idB)
+  let g : ℂ → C(Bdy C, ℂ) := fun y => ∏' n : ℕ, F n y
+  have hF : HasProdLocallyUniformlyOn F g (Metric.ball 0 r) := by
+    refine hsum.hasProdLocallyUniformlyOn_nat_one_add Metric.isOpen_ball
+      (.of_forall fun n y hy => ?_) (fun n => by fun_prop)
+    have hy' : ‖y‖ < r := by simpa using hy
+    rw [norm_neg, norm_smul, norm_pow, mul_comm]
+    exact mul_le_mul hidB (pow_le_pow_left₀ (norm_nonneg y) hy'.le n) (by positivity) hC0.le
+  have hg_diff : DifferentiableOn ℂ g (Metric.ball 0 r) :=
+    hF.differentiableOn (.of_forall fun s => by
+      induction s using Finset.induction_on with
+      | empty => simp
+      | @insert i s hi ih =>
+        simp_rw [Finset.prod_insert hi]
+        exact DifferentiableOn.mul (by fun_prop) ih) Metric.isOpen_ball
+  have hg_ana : AnalyticAt ℂ g q :=
+    hg_diff.analyticAt (Metric.isOpen_ball.mem_nhds (by simpa using hr))
+  have hgeval : ∀ y ∈ Metric.ball (0 : ℂ) r, ∀ z : Bdy C, g y z = P y z.val := fun y hy z => by
+    have hm : Multipliable (fun n => F n y) := (hF.hasProd hy).multipliable
+    simpa [g, F, P, idB, sub_eq_add_neg, mul_comm] using (ContinuousMap.tprod_apply hm z).symm
+  have hP_diff : ∀ y ∈ Metric.ball (0 : ℂ) r, DifferentiableOn ℂ (P y) (Metric.closedBall 0 C) := by
+    intro y hy
+    have hy' : ‖y‖ < r := by simpa using hy
+    have hp : HasProdLocallyUniformlyOn (fun n w => 1 + -(w * y ^ n)) (P y)
+        (Metric.ball 0 (C + 1)) := by
+      refine ((summable_geometric_of_lt_one ((norm_nonneg q).trans hr.le) hr').mul_left
+        (C + 1)).hasProdLocallyUniformlyOn_nat_one_add Metric.isOpen_ball
+        (.of_forall fun n w hw => ?_) (fun n => by fun_prop)
+      have hw' : ‖w‖ < C + 1 := by simpa using hw
+      rw [norm_neg, norm_mul, norm_pow]
+      exact mul_le_mul hw'.le (pow_le_pow_left₀ (norm_nonneg y) hy'.le n) (by positivity)
+        (by linarith)
+    refine (hp.differentiableOn (.of_forall fun s => by
+      induction s using Finset.induction_on with
+      | empty => simp
+      | @insert i s hi ih =>
+        simp_rw [Finset.prod_insert hi]
+        exact DifferentiableOn.mul (by fun_prop) ih) Metric.isOpen_ball).mono
+      (Metric.closedBall_subset_ball (by linarith))
+  have hunit : ∀ w ∈ Metric.ball (0 : ℂ) C, IsUnit (idB - w • (1 : C(Bdy C, ℂ))) := by
+    intro w hw
+    have hne : ∀ z : Bdy C, (idB - w • (1 : C(Bdy C, ℂ))) z ≠ 0 := fun z h => by
+      have : z.val = w := sub_eq_zero.mp (by simpa [idB] using h)
+      exact (Metric.mem_ball.mp hw).ne (this ▸ z.2)
+    exact IsUnit.of_mul_eq_one ⟨_, (idB - w • (1 : C(Bdy C, ℂ))).continuous.inv₀ hne⟩
+      (ContinuousMap.ext fun z => mul_inv_cancel₀ (hne z))
+  let R : ℂ × ℂ → ℂ := fun p =>
+    (2 * Real.pi * Complex.I)⁻¹ • bdyCLM hC0.le (Ring.inverse (idB - p.2 • 1) * g p.1)
+  have hR_ana : AnalyticAt ℂ R (q, a) := by
+    have hd : AnalyticAt ℂ (fun p : ℂ × ℂ => idB - p.2 • (1 : C(Bdy C, ℂ))) (q, a) :=
+      analyticAt_const.sub (analyticAt_snd.smul analyticAt_const)
+    have hi : AnalyticAt ℂ Ring.inverse (idB - a • (1 : C(Bdy C, ℂ))) :=
+      analyticAt_inverse (hunit a (by simpa using hC)).unit
+    have hmul : AnalyticAt ℂ (fun p : ℂ × ℂ => Ring.inverse (idB - p.2 • 1) * g p.1) (q, a) :=
+      (hi.comp_of_eq hd rfl).mul (hg_ana.comp_of_eq (analyticAt_fst (𝕜 := ℂ)) rfl)
+    exact (analyticAt_const (v := ((2 * Real.pi * Complex.I)⁻¹ : ℂ))).smul
+      (((bdyCLM hC0.le).analyticAt _).comp hmul)
+  refine hR_ana.congr ?_
+  have hU : Metric.ball (0 : ℂ) r ×ˢ Metric.ball (0 : ℂ) C ∈ 𝓝 (q, a) :=
+    (Metric.isOpen_ball.prod Metric.isOpen_ball).mem_nhds ⟨by simpa using hr, by simpa using hC⟩
+  filter_upwards [hU] with p ⟨hy, hw⟩
+  have hinv : ∀ z : Bdy C, Ring.inverse (idB - p.2 • (1 : C(Bdy C, ℂ))) z = (z.val - p.2)⁻¹ :=
+    fun z => (inv_eq_of_mul_eq_one_right <| by
+      simpa [idB] using DFunLike.congr_fun (Ring.mul_inverse_cancel _ (hunit p.2 hw)) z).symm
+  have hc : bdyCLM hC0.le (Ring.inverse (idB - p.2 • 1) * g p.1) =
+      circleIntegral (fun z => (z - p.2)⁻¹ • P p.1 z) 0 C :=
+    circleIntegral.integral_congr hC0.le fun z hz => by
+      simp only [extBdy, dite_eq_left hz, ContinuousMap.mul_apply, hinv ⟨z, hz⟩,
+        hgeval p.1 hy ⟨z, hz⟩, smul_eq_mul]
+  show R p = P p.1 p.2
+  rw [show R p = (2 * Real.pi * Complex.I)⁻¹ •
+      bdyCLM hC0.le (Ring.inverse (idB - p.2 • 1) * g p.1) from rfl, hc,
+    (hP_diff p.1 hy).circleIntegral_sub_inv_smul hw, smul_smul,
+    inv_mul_cancel₀ (by simp [Real.pi_ne_zero, Complex.I_ne_zero]), one_smul]
 
 lemma P_prod (hq : ‖q‖ < 1) (a) : HasProd (fun n : ℕ => 1 - a*q^n) (P q a) :=
   (multipliable_one_add_of_summable
