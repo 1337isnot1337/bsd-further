@@ -7,6 +7,7 @@ public import Mathlib.NumberTheory.Padics.RingHoms
 public import OAI.NumberTheory.RankCircuits.Cash
 public import OAI.NumberTheory.RankCircuits.EC.Atlas
 public import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
+import OAI.NumberTheory.Transcendence.Modularity.GalEC.Model
 
 @[expose] public section
 
@@ -71,23 +72,28 @@ private lemma eventually_unit (n : ℤ) (hn : n ≠ 0) :
     (by simpa using Int.natAbs_dvd_natAbs.mpr h))
 
 
+open OAI.NumberTheory.Transcendence.Modularity.EC (IsModel economical_good localPolynomial_eq redPair) in
 open Polynomial in
 theorem eventually_lp {E : WeierstrassCurve ℚ} {W : WeierstrassCurve ℤ} (hW : W.Δ ≠ 0)
     (c : VariableChange ℚ) (e : c • E = W.map (Int.castRingHom ℚ)) :
     ∀ᶠ p in cofinite, lp E p =
       1 - C (EC.curveTrace W p) * X + C (p.val : ℤ) * X^2 := by
-  filter_upwards [eventually_unit _ hW, eventually_unit 2 (by decide), eventually_unit 3 (by decide)]
-    with p h h₂ h₃
-  norm_num at h₂ h₃
+  filter_upwards [eventually_unit _ hW] with p h
   let V := W.map (Int.castRingHom (PadicInt p.val))
   have : V.IsElliptic := by simpa [V, isElliptic_iff] using h
-  obtain ⟨hg,he⟩ := VC.reduction_card h₂ h₃ V (E.baseChange (Padic p.val))
-    (c.map (algebraMap _ _)) (by
-      rw [baseChange, map_variableChange, e, WeierstrassCurve.map_map]
-      unfold V
-      rw [WeierstrassCurve.map_map, Subsingleton.elim (RingHom.comp _ _) (RingHom.comp _ _)])
-  rw [lp, WeierstrassCurve.localPolynomial, ite_eq_left hg, he, res_card,
-    VC.point_card_congr PadicInt.residueField]
+  let v := c.map (algebraMap ℚ (Padic p.val))
+  have hv : v • E.baseChange (Padic p.val) = V.map (algebraMap _ (Padic p.val)) := by
+    unfold v
+    rw [baseChange, map_variableChange, e, WeierstrassCurve.map_map]
+    unfold V
+    rw [WeierstrassCurve.map_map, Subsingleton.elim (RingHom.comp _ _) (RingHom.comp _ _)]
+  have : (E.baseChange (Padic p.val)).IsElliptic := by
+    rw [← inv_smul_smul v (E.baseChange (Padic p.val)), hv]
+    infer_instance
+  have hm : IsModel (E.baseChange (Padic p.val)) V := ⟨⟨v,hv⟩, economical_good _ _ V⟩
+  have hd := (V.map (IsLocalRing.residue (PadicInt p.val))).isUnit_Δ.ne_zero
+  rw [lp, localPolynomial_eq, hm.localPair_eq, redPair, ite_eq_left hd]
+  simp only [res_card, VC.point_card_congr PadicInt.residueField]
   unfold V EC.curveTrace
   rw [WeierstrassCurve.map_map, WeierstrassCurve.map_map,
     Subsingleton.elim (RingHom.comp _ _) (Int.castRingHom _)]

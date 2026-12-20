@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Tangent
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Ledge
 import OAI.NumberTheory.RankCircuits.Analytic.HW.Model
+import OAI.NumberTheory.Transcendence.Modularity.GalEC.Model
 
 @[expose] public section
 noncomputable section
@@ -65,84 +67,22 @@ lemma hasse {g a} (h : Pier E q g a) : a^2 ≤ 4 * (q.val : ℤ) := by
   · have hq : (1:ℤ) < q.val := by exact_mod_cast q.prop.one_lt
     nlinarith [abs_le.mp (bad h hg)]
 
-open IsDiscreteValuationRing IsDedekindDomain.HeightOneSpectrum
-
-private lemma valq : valuation ℚ_[q] (maximalIdeal ℤ_[q]) q.val < 1 := by
-  have h : (q.val : ℤ_[q]) ∈ IsLocalRing.maximalIdeal ℤ_[q] := by
-    rw [PadicInt.maximalIdeal_eq_span_p]
-    exact Ideal.subset_span rfl
-  rw [← map_natCast (algebraMap ℤ_[q] ℚ_[q])]
-  exact (valuation_lt_one_iff_mem _ _).mpr h
+open OAI.NumberTheory.Transcendence.Modularity.EC
+  (localPair localPolynomial_eq redPair redPair_equiv economical_integralModel)
 
 private lemma tight (D : WeierstrassCurve ℚ_[q]) [D.IsElliptic] [D.IsMinimal ℤ_[q]] :
     Tight (D.integralModel ℤ_[q]) := by
-  intro c hc
-  have e : pond (D.integralModel ℤ_[q]) = D := D.baseChange_integralModel_eq _
-  rw [e]
-  intro hi
-  have hmax : (valuation_Δ_aux ℤ_[q] (c • D)).val ≤
-      (valuation_Δ_aux ℤ_[q] ((1 : VariableChange ℚ_[q]) • D)).val :=
-    (IsMinimal.val_Δ_maximal (W := D)).le hi
-  rw [one_smul,valuation_Δ_aux_eq_of_isIntegral,valuation_Δ_aux_eq_of_isIntegral,
-    variableChange_Δ,map_mul,map_pow,Units.val_inv_eq_inv_val,map_inv₀,hc] at hmax
-  let v := valuation ℚ_[q] (maximalIdeal ℤ_[q])
-  have hv : 0 < v D.Δ := pos_iff_ne_zero.mpr ((map_ne_zero v).mpr D.isUnit_Δ.ne_zero)
-  have hq : 0 < v q.val := pos_iff_ne_zero.mpr
-    ((map_ne_zero v).mpr (Nat.cast_ne_zero.mpr q.prop.ne_zero))
-  have hs : 1 < (v q.val)⁻¹ ^ 12 :=
-    one_lt_pow₀ ((one_lt_inv₀ hq).mpr valq) (by decide)
-  exact (lt_mul_of_one_lt_left hv hs).not_ge hmax
-
-section
-variable (D : WeierstrassCurve ℚ_[q]) [D.IsMinimal ℤ_[q]]
-local notation "U" => integralModel ℤ_[q] D
-local notation "D₀" => shoal U
-
-private lemma reduce :
-    (D.reduction ℤ_[q]).map PadicInt.residueField.toRingHom = D₀ := by
-  rw [reduction,WeierstrassCurve.map_map,← PadicInt.toZMod_eq_residueField_comp_residue]
-
-private lemma cardD :
-    Nat.card (D.reduction ℤ_[q]).toAffine.Point = Nat.card (Pt D₀) := by
-  rw [HW.VC.point_card_congr PadicInt.residueField,reduce]
-  rfl
-
-private lemma good : D.HasGoodReduction ℤ_[q] ↔ (D₀).IsElliptic := by
-  rw [hasGoodReduction_iff_isElliptic_reduction,← reduce,isElliptic_iff,isElliptic_iff,
-    map_Δ,isUnit_iff_ne_zero,isUnit_iff_ne_zero,_root_.map_ne_zero]
-
-private lemma cval :
-    valuation ℚ_[q] (maximalIdeal ℤ_[q]) D.c₄ = 1 ↔ (D₀).c₄ ≠ 0 := by
-  rw [← integralModel_c₄_eq ℤ_[q] D,valuation_eq_one_iff_notMem,
-    ← reduce,map_c₄,_root_.map_ne_zero,reduction,map_c₄,Ne,IsLocalRing.residue_eq_zero_iff]
-  rfl
-
-private lemma mult (hn : ¬D.HasGoodReduction ℤ_[q]) :
-    D.HasMultiplicativeReduction ℤ_[q] ↔ (D₀).c₄ ≠ 0 := by
-  rw [← cval]
-  rcases D.hasGoodReduction_or_hasMultiplicativeReduction_or_hasAdditiveReduction ℤ_[q] with
-    h|h|h
-  · exact (hn h).elim
-  · exact iff_of_true h h.multiplicativeReduction
-  · exact ⟨fun m => m.multiplicativeReduction,fun e => (h.additiveReduction.ne e).elim⟩
-
-private lemma split_test (hm : D.HasMultiplicativeReduction ℤ_[q]) :
-    D.HasSplitMultiplicativeReduction ℤ_[q] ↔ (fork D₀).Splits := by
-  have t : D.HasSplitMultiplicativeReduction ℤ_[q] ↔
-      (fork (D.reduction ℤ_[q])).Splits := by
-    rw [reduction,← fork_map]
-    exact ⟨fun h => h.splitMultiplicativeReduction,fun h => ⟨h⟩⟩
-  rw [t,← reduce,← fork_map]
-  constructor
-  · exact fun h => h.map _
-  · intro h
-    have h' := h.map PadicInt.residueField.symm.toRingHom
-    rwa [Polynomial.map_map,
-      show RingHom.comp _ _ = RingHom.id _ from DFunLike.ext _ _
-        (fun x => PadicInt.residueField.symm_apply_apply x),
-      Polynomial.map_id] at h'
-
-end
+  intro c hc hi
+  obtain ⟨W,he⟩ := hi.integral
+  obtain ⟨a,ha⟩ := economical_integralModel ℤ_[q] D c W he
+  have hu : (q.val : ℤ_[q]) * a = 1 := by
+    apply IsFractionRing.injective ℤ_[q] ℚ_[q]
+    rw [map_mul, map_natCast, map_one, ← hc, ha]
+    exact c.u.mul_inv
+  have h : IsUnit (q.val : ℤ_[q]) := ⟨⟨_,a,hu,(mul_comm _ _).trans hu⟩,rfl⟩
+  apply IsLocalRing.notMem_maximalIdeal.mpr h
+  rw [PadicInt.maximalIdeal_eq_span_p]
+  exact Ideal.subset_span rfl
 
 private lemma lift (x : ZMod q.val) : ∃ x' : ℤ_[q], PadicInt.toZMod x' = x :=
   ⟨x.val, (map_natCast _ _).trans (ZMod.natCast_zmod_val _)⟩
@@ -188,26 +128,22 @@ private lemma shape_at (E : WeierstrassCurve ℚ) [E.IsElliptic] (q : Nat.Primes
     ⟨(exists_isMinimal ℤ_[q] (E.baseChange ℚ_[q])).choose, by
       rw [eh]
       exact (D.baseChange_integralModel_eq _).symm⟩
-  rw [HW.lp,localPolynomial,HW.res_card]
-  by_cases hg : D.HasGoodReduction ℤ_[q]
-  · refine ⟨True,echo (shoal W), ⟨W,hh,ht,.inl ⟨(good D).mp hg,trivial,rfl⟩⟩,?_⟩
-    rw [ite_eq_left hg,cardD,ite_eq_left trivial]
+  have hpair : localPair ℤ_[q] (E.baseChange ℚ_[q]) = redPair (shoal W) := by
+    change redPair (D.reduction ℤ_[q]) = _
+    rw [← redPair_equiv _ PadicInt.residueField, reduction, WeierstrassCurve.map_map,
+      ← PadicInt.toZMod_eq_residueField_comp_residue]
+  rw [HW.lp, localPolynomial_eq, hpair, redPair]
+  by_cases hg : (shoal W).Δ ≠ 0
+  · have : (shoal W).IsElliptic := ⟨isUnit_iff_ne_zero.mpr hg⟩
+    refine ⟨True,echo (shoal W), ⟨W,hh,ht,.inl ⟨this,trivial,rfl⟩⟩,?_⟩
+    rw [ite_eq_left hg, Nat.card_zmod, ite_eq_left trivial]
     rfl
-  have hd : (shoal W).Δ = 0 :=
-    of_not_not (fun h => hg ((good D).mpr
-      ((shoal W).isElliptic_iff.mpr (isUnit_iff_ne_zero.mpr h))))
-  refine ⟨False,_,bad_shape hh ht hd, ?_⟩
-  rw [ite_eq_right hg,ite_eq_right id,map_zero,zero_mul,add_zero]
+  refine ⟨False, _, bad_shape hh ht (not_not.mp hg), ?_⟩
+  rw [ite_eq_right hg, ite_eq_right id]
   by_cases hc : (shoal W).c₄ = 0
-  · have nm : ¬D.HasMultiplicativeReduction ℤ_[q] := (mult D hg).not.mpr (not_not.mpr hc)
-    have ns : ¬D.HasSplitMultiplicativeReduction ℤ_[q] := fun _ => nm inferInstance
-    rw [ite_eq_left hc,map_zero,zero_mul,sub_zero,ite_eq_right ns,ite_eq_right nm]
-  have hm := (mult D hg).mpr hc
-  rw [ite_eq_right hc,ite_eq_left hm]
-  by_cases hs : (fork (shoal W)).Splits
-  · rw [ite_eq_left hs,ite_eq_left ((split_test D hm).mpr hs),map_one,one_mul]
-  · rw [ite_eq_right hs,ite_eq_right ((split_test D hm).not.mpr hs),map_neg,map_one,
-      neg_mul,one_mul,sub_neg_eq_add]
+  · simp [hc]
+  rw [ite_eq_left hc, ite_eq_right hc]
+  rfl
 
 private lemma coeff_quad (a b : ℤ) :
     (1 - C a * X + C b * X^2).coeff 2 = b := by

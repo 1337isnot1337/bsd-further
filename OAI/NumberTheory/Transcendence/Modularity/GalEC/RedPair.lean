@@ -39,17 +39,8 @@ lemma tangentPoly_eval_change (W : WeierstrassCurve R) (v : VariableChange R) (r
   unfold c₄
   ring
 
-@[simp] lemma slope_one (r : R) : slope 1 r = r := by simp [slope, VariableChange.one_def]
-
-lemma slope_mul (v w : VariableChange R) (r : R) :
-    slope (v*w) r = slope v (slope w r) := by
-  simp only [slope, VariableChange.mul_def, mul_inv_rev, Units.val_mul]
-  linear_combination -((v.u⁻¹ : Rˣ).val * v.s) * w.u.inv_mul
-
 lemma slope_bijective (v : VariableChange R) : Function.Bijective (slope v) :=
-  Function.bijective_iff_has_inverse.mpr ⟨slope v⁻¹,
-    fun _ => by rw [← slope_mul, inv_mul_cancel, slope_one],
-    fun _ => by rw [← slope_mul, mul_inv_cancel, slope_one]⟩
+  (Units.mulLeft_bijective v.u⁻¹).comp (Equiv.subRight v.s).bijective
 
 end
 
@@ -61,10 +52,8 @@ lemma tangentPoly_splits (h : W.c₄ ≠ 0) :
   have hd : (tangentPoly W).natDegree = 2 := by
     rw [tangentPoly, sub_eq_add_neg, ← map_neg]
     exact natDegree_quadratic h
-  exact ⟨fun hs => hs.exists_eval_eq_zero (by
-    intro hz
-    rw [natDegree, hz] at hd
-    contradiction), fun ⟨_,h'⟩ => .of_natDegree_eq_two hd h'⟩
+  exact ⟨fun hs => hs.exists_eval_eq_zero (degree_ne_of_natDegree_ne (by simp [hd])),
+    fun ⟨_,h'⟩ => .of_natDegree_eq_two hd h'⟩
 
 open Classical in
 /-- Local parameter pair (linear trace, quadratic determinant) for a reduction equation. -/
@@ -100,10 +89,8 @@ lemma redPair_equiv (i : k ≃+* k') :
   classical
   have hs : (tangentPoly (W.map i.toRingHom)).Splits ↔ (tangentPoly W).Splits := by
     rw [tangentPoly_map]
-    refine ⟨fun h => ?_, fun h => h.map _⟩
-    have := h.map i.symm.toRingHom
-    rwa [Polynomial.map_map,
-      RingEquiv.symm_toRingHom_comp_toRingHom, Polynomial.map_id] at this
+    exact ⟨fun h => h.of_splits_map_of_injective i.injective (fun x _ => i.surjective x),
+      fun h => h.map _⟩
   unfold redPair
   simp only [hs, map_Δ, map_c₄, ne_eq, map_eq_zero]
   split

@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.Transcendence.Modularity.GalEC.RedPair
-public import OAI.NumberTheory.Transcendence.Modularity.GalEC.Integral
 
 /-!
 # Economical integral models
@@ -31,39 +30,31 @@ structure IsModel (E : WeierstrassCurve K) (M : WeierstrassCurve R) : Prop where
 
 variable {M N : WeierstrassCurve R} {E : WeierstrassCurve K}
 
-section
-
-variable [IsIntegrallyClosedIn R K]
-
-lemma Economical.change (h : Economical K M) (h' : Economical K N)
-    (v : VariableChange K)
-    (e : v • M.map (algebraMap R K) = N.map (algebraMap R K)) :
-    ∃ w : VariableChange R, w.map (algebraMap R K) = v ∧ w • M = N := by
-  apply exists_change_of_unit e
-  obtain ⟨b,hb⟩ := h v N e
-  obtain ⟨a,ha⟩ := h' v⁻¹ M (by rw [← e, inv_smul_smul])
-  have ha' : algebraMap R K a = v.u := by rw [ha]; rfl
-  have he : a*b = 1 := by
-    apply IsIntegralClosure.algebraMap_injective R R K
-    rw [map_mul, map_one, ha', hb]
-    exact v.u.mul_inv
-  exact ⟨⟨a,b,he, (mul_comm _ _).trans he⟩, ha'⟩
-
-lemma IsModel.change (h : IsModel E M) (h' : IsModel E N) :
-    ∃ w : VariableChange R, w • M = N := by
+lemma IsModel.redPair_eq [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRing R K]
+    (h : IsModel E M) (h' : IsModel E N) {k : Type} [Field k] (i : R →+* k) :
+    redPair (M.map i) = redPair (N.map i) := by
   obtain ⟨v,e⟩ := h.iso
   obtain ⟨v',e'⟩ := h'.iso
-  obtain ⟨w,-,hw⟩ := h.eco.change h'.eco (v' * v⁻¹) (by
-    rw [mul_smul, ← e, inv_smul_smul, e'])
-  exact ⟨w, hw⟩
-
-lemma IsModel.redPair_eq (h : IsModel E M) (h' : IsModel E N)
-    {k : Type} [Field k] (i : R →+* k) :
-    redPair (M.map i) = redPair (N.map i) := by
-  obtain ⟨w,rfl⟩ := h.change h'
-  rw [← map_variableChange, redPair_change]
-
-end
+  let c := v' * v⁻¹
+  have hc : c • M.map (algebraMap R K) = N.map (algebraMap R K) := by
+    unfold c
+    rw [mul_smul, ← e, inv_smul_smul, e']
+  obtain ⟨b,hb⟩ := h.eco c N hc
+  obtain ⟨a,ha⟩ := h'.eco c⁻¹ M (by rw [← hc, inv_smul_smul])
+  have ha' : algebraMap R K a = c.u := by rw [ha]; rfl
+  have he : a*b = 1 := by
+    apply IsFractionRing.injective R K
+    rw [map_mul, map_one, ha', hb]
+    exact c.u.mul_inv
+  let u : Rˣ := ⟨a,b,he,(mul_comm _ _).trans he⟩
+  have : (M.map (algebraMap R K)).IsIntegral R := ⟨⟨M,rfl⟩⟩
+  have : (N.map (algebraMap R K)).IsIntegral R := ⟨⟨N,rfl⟩⟩
+  obtain ⟨w,hw⟩ := variableChange_integral_of_u_integral hc (u := u) ha'
+  have hMN : w • M = N := by
+    apply WeierstrassCurve.map_injective (IsFractionRing.injective R K)
+    beta_reduce
+    rw [← map_variableChange, show w.map (algebraMap R K) = c from hw, hc]
+  rw [← hMN, ← map_variableChange, redPair_change]
 
 section Transport
 variable {S L : Type} [CommRing S] [Field L] [Algebra S L]
@@ -115,19 +106,28 @@ lemma economical_integralModel (E : WeierstrassCurve K) [E.IsMinimal R] [E.IsEll
     ← mul_le_mul_iff_left₀ (((maximalIdeal R).valuation K).pos_iff.mpr E.isUnit_Δ.ne_zero), one_mul]
   exact h
 
-variable (E)
+/-- An integral equation with unit discriminant is already economical. -/
+lemma economical_good (K : Type) [Field K] [Algebra R K] [IsFractionRing R K]
+    (M : WeierstrassCurve R) [M.IsElliptic] : Economical K M := by
+  intro v N h
+  refine mem_integers_of_valuation_le_one K _ fun w => ?_
+  have he : valuation K w (M.map (algebraMap R K)).Δ = 1 := by
+    rw [map_Δ, valuation_eq_one_iff_notMem]
+    exact fun hm => w.isPrime.ne_top (w.asIdeal.eq_top_of_isUnit_mem hm M.isUnit_Δ)
+  have hn : valuation K w (v • M.map (algebraMap R K)).Δ ≤ 1 := by
+    rw [h, map_Δ]
+    exact valuation_le_one w _
+  rwa [variableChange_Δ, map_mul, map_pow, he, mul_one,
+    pow_le_one_iff_of_nonneg zero_le (by decide : 12 ≠ 0)] at hn
 
-lemma isModel_integralModel [E.IsElliptic] (F : WeierstrassCurve K) [F.IsMinimal R]
-    (hi : ∃ v : VariableChange K, v • E = F) :
-    IsModel E (F.integralModel R) := by
-  obtain ⟨v,rfl⟩ := hi
-  exact ⟨⟨v, (baseChange_integralModel_eq ..).symm⟩, economical_integralModel R _⟩
+variable (E)
 
 def model : WeierstrassCurve R :=
   (E.minimal R).integralModel R
 
-lemma isModel [E.IsElliptic] : IsModel E (model R E) :=
-  isModel_integralModel R E (E.minimal R) ⟨_,rfl⟩
+lemma isModel [E.IsElliptic] : IsModel E (model R E) := by
+  have : (E.minimal R).IsElliptic := by unfold minimal; infer_instance
+  exact ⟨⟨(E.exists_isMinimal R).choose, (baseChange_integralModel_eq R (E.minimal R)).symm⟩, economical_integralModel R _⟩
 
 open IsLocalRing
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Shift
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
@@ -15,9 +16,6 @@ open Polynomial
 def fork (D : WeierstrassCurve R) : R[X] :=
   C D.c₄ * X^2 + C (D.a₁ * D.c₄) * X -
     C (54*D.b₆ - 3*D.b₂*D.b₄ + D.a₂*D.c₄)
-
-lemma fork_map (D : WeierstrassCurve R) (f : R →+* S) : (fork D).map f = fork (D.map f) := by
-  simp [fork,map_ofNat]
 
 def shear (a : R) : VariableChange R := ⟨1,0,a,0⟩
 abbrev leanBy (E : WeierstrassCurve R) (a : R) := shear a • E
