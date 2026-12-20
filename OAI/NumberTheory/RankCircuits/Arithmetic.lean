@@ -57,24 +57,14 @@ def RankBound : Prop :=
 def EllipticRH : Prop :=
   ∀ L Λ : ℂ → ℂ, IsCompletion E L Λ → ∀ s : ℂ, Λ s = 0 → s.re = 1
 
-structure Continued (E : WeierstrassCurve ℚ) (L : ℂ → ℂ) : Prop where
-  euler : Euler E L
-  diff : ∀ {s : ℂ}, 1 < s.re → DifferentiableAt ℂ L s
-
 def Estimate (L : ℂ → ℂ) (r : ℕ) : Prop :=
   ∀ c : ℝ, c < r → ∀ᶠ x : ℝ in 𝓝[>] 0, c < x * (logDeriv L (1 + x)).re
-
-/-- Each lower bound on the point rank has its own continuation witness.
-Uniqueness on the half-plane lets us transfer its estimate when needed. -/
-def Radial : Prop :=
-  ∀ r : ℕ, (r : Cardinal) ≤ pointRank E →
-    ∃ L, Continued E L ∧ (∀ s : ℂ, 1 < s.re → L s ≠ 0) ∧ Estimate L r
 
 end HW
 
 /-- The arithmetic branch. -/
 def Arithmetic : Prop :=
   ∀ E : WeierstrassCurve ℚ, E.IsElliptic →
-    HW.RankBound E ∧ HW.EllipticRH E ∧ HW.Radial E
+    HW.RankBound E ∧ HW.EllipticRH E
 
 end OAI.NumberTheory.RankCircuits

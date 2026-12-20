@@ -51,7 +51,7 @@ theorem continued_scores {T : Table} {L : ℂ → ℂ} (hL : IsLFunction E L)
     (hlog : ∀ s : ℂ, 1/2 < s.re → L (s+1) ≠ 0 ∧ logDeriv L (s+1) = -T.tone s)
     (hS : Sᶜ.Finite) (hky : RadialScores S θ r)
     (hn : ∀ i : PPIdx, i.1 ∈ S → T.a (inc i) = 2 * Real.cos (ppAngle θ i)) :
-    ∃ L : ℂ → ℂ, Continued E L ∧ (∀ s : ℂ, 1 < s.re → L s ≠ 0) ∧ Estimate L r := by
+    (∀ s : ℂ, 1 < s.re → L s ≠ 0) ∧ Estimate L r := by
   let Z (s : ℂ) := -(T.hi S).tone s
   let G (s : ℂ) := Z s - xlap (K S θ) s / moment s
   have hd (s : ℂ) (hs : 0 < s.re) : DifferentiableAt ℂ G s :=
@@ -68,7 +68,7 @@ theorem continued_scores {T : Table} {L : ℂ → ℂ} (hL : IsLFunction E L)
     rw [eq, (hlog z hz).2, K, T.ker_lap S _ hn hz,
       mul_div_cancel_right₀ _ (moment_regular (by linarith)).1, ← T.tone_split S hz]
     ring
-  refine ⟨L,hL.continued,fun z hz => ?_,?_⟩
+  refine ⟨fun z hz => ?_,?_⟩
   · simpa only [sub_add_cancel] using (he (z-1) (by simpa)).1
   have hz : ContinuousAt Z 0 := (T.hi_tone_diff S hS (by simp)).neg.continuousAt
   intro c hc

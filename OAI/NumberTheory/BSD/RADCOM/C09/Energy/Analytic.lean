@@ -255,7 +255,7 @@ theorem bound (hm : XL.Modularity) (har : Arithmetic)
   obtain ⟨E,hE,u,hu,L,hL,ho⟩ := h
   change IsLFunction E L at hL
   obtain ⟨A,ha,he⟩ := hm E hE
-  have hr := (har E hE).2.1
+  have hr := (har E hE).2
   obtain ⟨Λ,hc,hg⟩ := exists_small ha he hr hL
   obtain ⟨T,hb,ht⟩ := logarithm he hL.2 (eventually_trace u hu he)
   have hspec := spectral hr hc hg ho

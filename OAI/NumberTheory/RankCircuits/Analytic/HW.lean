@@ -71,11 +71,10 @@ theorem arithmetic_of_window
     (haar : Echo.HaarTraces) (modularity : XL.Modularity) (rh : Zeta.RH ℚ) (hec : EC.Existence) (hw : Tests) :
     Arithmetic := by
   intro E hE
-  obtain ⟨A,ha,hp⟩ := modularity E hE
-  obtain ⟨L,hL,_⟩ := ha.continuation E hp
+  obtain ⟨A,_,hp⟩ := modularity E hE
+  apply bounds_of_estimates
+  intro L hL r hr
   obtain ⟨T,agree,hlog⟩ := BSD.RADCOM.C09.Energy.Elliptic.logarithm hp hL.2 EventuallyEq.rfl
-  suffices h : Radial E from ⟨h.rankBound,h.ellipticRH,h⟩
-  intro r hr
   obtain ⟨e,he,h⟩ := env_trace hec E hp r hr
   let U := {p | (∀ j : ℕ+, j.val ≤ 2 → T.a (p,j) = pairTrace A.trace p j.val) ∧
     2 * Real.sqrt p.val * Real.cos (e.angle p) = (A.trace p : ℝ) ∧ TraceAngle p (e.θ p)}
