@@ -73,5 +73,5 @@ int main() {
     i64 m=prod(small,split), b=prod(absolute,rough);
     std::cout << "main factor < " << ceilq(1000*m,S)+1 << "/1000\n"
               << "absolute factor < " << ceilq(b,S)+1 << '\n';
-    assert(20*m<49*S && b<500*S);
+    assert(1000*m<2385*S && b<101*S);
 }

@@ -383,6 +383,15 @@ The first draft of a calculation may use different notation from its review. A l
 - [Extending the short derivative estimate through level twenty](notes/dyadic-bridge.md)
 - [A modular equation for the difference between two neighbors](notes/dyadic-siblings.md)
 - [Excluding the last five primes in two residue classes](notes/dyadic-fricke.md)
+- [A simultaneous bound for prime powers in the dyadic index](notes/dyadic-marked.md)
+- [The first two residual primes modulo thirty-two](notes/dyadic-thirty-two.md)
+- [At most eight possible products in the classes 15 and 17 modulo 32](notes/dyadic-fifth.md)
+- [A single possible prime in the classes 15 and 17 modulo 32](notes/dyadic-reach.md)
+- [Specialization at the candidate prime in the split case](notes/dyadic-ordinary.md)
+- [Inert specialization on first-order deformations](notes/dyadic-deformations.md)
+- [A common-zero bound in the split case](notes/dyadic-osculation.md)
+- [Simultaneous vanishing from earlier CM parents](notes/dyadic-frames.md)
+- [A simultaneous lower bound from four dyadic depths](notes/dyadic-units.md)
 
 ## CM traces over fields of degrees three, five and seven
 
