@@ -125,6 +125,30 @@ python3 -B tame-bockstein.py
 
 The [height calculation](tame-bockstein.py) uses [the 9,591 witnesses](prime-selmer.csv). It compares rational denominators and the finite section formula for the eight rows with auxiliary prime at most 103. It then checks the leading scalar at every row. For a quicker test pass `--limit 500 --direct 0` to the height calculation and `--skip-paths` to the Smith tests. The full checks use the cohomological comparisons as proposed mathematical inputs.
 
+## Norms and the degree-nine field of conductor 19
+
+From this directory, run Python 3.10 or later with assertions enabled. The first program recomputes both half sums for the twist by 4937 from [the real period table](cassels-period-table.txt). The second checks the local data, recorded signed sums, determinants and valuations for [the auxiliary CM extensions](../notes/tame-hilbert.md).
+
+```sh
+python3 -B tame-norm-example.py
+python3 -B tame-hilbert.py
+```
+
+For all twelve path sums use C++20 and FLINT 3 with GMP and MPFR. The full run takes several minutes on one CPU. The [program](tame-hilbert.cc) uses [the imaginary-period algorithm](companion-three.cc) and [the real-period algorithm](prime-selmer.cc). For example, in Bash use a new build directory.
+
+```bash
+(
+  set -e
+  build=$(mktemp -d)
+  trap 'rm -f "$build/hilbert" && rmdir "$build"' EXIT
+  g++ -std=c++20 -O3 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all \
+    tame-hilbert.cc -o "$build/hilbert" -lflint -lgmp -lmpfr
+  python3 -B tame-hilbert.py --program "$build/hilbert"
+)
+```
+
+The calculation determines the valuation of the complex quotient after the common periods cancel. It does not check the interpolation of the two integral functions or the Selmer argument.
+
 ## Rank-zero twists and a ramified cubic
 
 Run in this directory with Python 3.10 or later and assertions enabled. The [triples](tame-triples.py) test the local binary descent and all seven nonempty products of three explicit discriminants. The [cubic](tame-ramified.py) uses [the period table](cassels-period-table.txt) and [backward paths](prime-selmer.py).
