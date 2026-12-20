@@ -2,7 +2,10 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.Basic
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Order.Zorn
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Multiset
+import Mathlib.Topology.Order.MonotoneConvergence
+import Mathlib.Topology.Algebra.Ring.Real
+import Mathlib.Data.Multiset.Filter
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Abel
 
@@ -41,12 +44,9 @@ lemma holes {A X : S} {t : Multiset S} {k : ℕ}
   let f : Option S → S := fun i => i.elim X id
   let B' : Option S → S := fun i => i.elim B (fun _ => 0)
   let v' : Option S → Multiset S := fun i => i.elim v (fun x => n • {x})
-  have vf (r : Multiset S) : (r.map (v' ∘ some)).sum = n • r := by
-    induction r using Multiset.induction with
-    | empty => simp
-    | cons x r ih =>
-      rw [map_cons, sum_cons, ih, ← singleton_add, nsmul_add]
-      rfl
+  have vf : (t.map (v' ∘ some)).sum = n • t := by
+    change (t.map (fun x => n • ({x} : Multiset S))).sum = _
+    rw [sum_map_nsmul, sum_map_singleton]
   have bf : (t.map (B' ∘ some)).sum = (0 : S) := by
     change (t.map (fun _ => (0 : S))).sum = 0
     simp
@@ -116,15 +116,6 @@ lemma Reaches.pencil {i j k : ι} (hi : Reaches root f i)
 
 /-! ## Zorn argument -/
 
-private lemma sum_le {v w : ι → ℝ} (h : v ≤ w) (t : Multiset ι) :
-    (t.map v).sum ≤ (t.map w).sum := by
-  induction t using Multiset.induction with
-  | empty => simp
-  | cons i t ih =>
-    rw [map_cons, sum_cons, map_cons, sum_cons]
-    exact add_le_add (h i) ih
-
-
 variable (root f) in
 def Feasible (v : ι → ℝ) : Prop :=
   ∀ (t : Multiset ι) (n : ℕ), GradesTo (n • root) (t.map f) → 0 ≤ (t.map v).sum
@@ -133,35 +124,32 @@ private lemma lower {c : ι → ℝ} (hr : ∀ i, Reaches root f i)
     (D : Set (ι → ℝ)) (sub : D ⊆ {v | Feasible root f v ∧ v ≤ c})
     (chain : IsChain (fun v w => w ≤ v) D) (y) (hy : y ∈ D) :
     ∃ m ∈ {v | Feasible root f v ∧ v ≤ c}, ∀ v ∈ D, m ≤ v := by
-  let B (i : ι) := (fun v : ι → ℝ => v i) '' D
-  have ne (i) : (B i).Nonempty := ⟨_, y, hy, rfl⟩
-  have bd (i) : BddBelow (B i) := by
+  have : Nonempty D := ⟨⟨y,hy⟩⟩
+  have : IsDirected D (· ≥ ·) := ⟨fun u v => by
+    rcases chain.total u.2 v.2 with h | h
+    · exact ⟨v, h, le_rfl⟩
+    · exact ⟨u, le_rfl, h⟩⟩
+  have bd (i : ι) : BddBelow (Set.range fun v : D => v.val i) := by
     obtain ⟨n, t, ht⟩ := hr i
     refine ⟨-(t.map c).sum, ?_⟩
-    rintro _ ⟨v, hv, rfl⟩
-    obtain ⟨hF, hle⟩ := sub hv
+    rintro _ ⟨v, rfl⟩
+    obtain ⟨hF, hle⟩ := sub v.2
     have h := hF (t + {i}) n (by rw [Multiset.map_add, map_singleton]; exact ht)
     rw [Multiset.map_add, map_singleton, sum_add, sum_singleton] at h
-    linarith only [h, sum_le hle t]
-  let m i := sInf (B i)
-  have mle (v) (hv : v ∈ D) : m ≤ v := fun _ => csInf_le (bd _) ⟨v, hv, rfl⟩
-  refine ⟨m, ⟨?_, le_trans (mle y hy) (sub hy).2⟩, mle⟩
-  have approx (t : Multiset ι) (ε : ℝ) (hp : 0 < ε) :
-      ∃ v ∈ D, (t.map v).sum < (t.map m).sum + ε := by
-    induction t using Multiset.induction generalizing ε with
-    | empty => exact ⟨y, hy, by simpa using hp⟩
-    | cons i t ih =>
-      obtain ⟨v, hv, hv'⟩ := ih _ (half_pos hp)
-      have lt : sInf (B i) < m i + ε / 2 := lt_add_of_pos_right _ (half_pos hp)
-      obtain ⟨_, ⟨w, hw, rfl⟩, hw'⟩ := (csInf_lt_iff (bd i) (ne i)).mp lt
-      simp only [map_cons, sum_cons]
-      rcases chain.total hv hw with hwv|hvw
-      · exact ⟨w, hw, by linarith only [hw', hv', sum_le hwv t]⟩
-      · exact ⟨v, hv, by linarith only [hw', hv', hvw i]⟩
+    linarith only [h, sum_map_le_sum_map (s := t) v.val c (fun j _ => hle j)]
+  let m i := ⨅ v : D, v.val i
+  have mle (v) (hv : v ∈ D) : m ≤ v := fun i => ciInf_le (bd i) ⟨v,hv⟩
+  refine ⟨m, ⟨?_, (mle y hy).trans (sub hy).2⟩, mle⟩
   intro t n ht
-  refine le_of_forall_pos_le_add (fun ε hp => ?_)
-  obtain ⟨v, hv, hv'⟩ := approx t ε hp
-  exact ((sub hv).1 t n ht).trans hv'.le
+  have lim : Filter.Tendsto (fun v : D => (t.map v.val).sum) Filter.atBot
+      (nhds (t.map m).sum) := by
+    clear ht
+    induction t using Multiset.induction with
+    | empty => simp
+    | cons i t ih =>
+      simp only [map_cons, sum_cons]
+      exact (tendsto_atBot_ciInf (f := fun v : D => v.val i) (fun x y h => (show x.val ≤ y.val from h) i) (bd i)).add ih
+  exact ge_of_tendsto lim (Filter.Eventually.of_forall fun v => (sub v.2).1 t n ht)
 
 private lemma minimal (hr : ∀ i, Reaches root f i)
     {c : ι → ℝ} (hc : Feasible root f c) :
@@ -200,39 +188,26 @@ private lemma price_single (hv : Minimal (Feasible root f) v) (i : ι) :
     Price root f v (f i) (v i) := by
   classical
   intro ε hp
-  let w j := if j = i then v i - ε else v j
-  have wi : w i = v i - ε := ite_eq_left rfl
-  have le : w ≤ v := by
-    intro j
-    unfold w
-    split
-    · subst j; exact sub_le_self _ hp.le
-    · exact le_rfl
-  have bad : ¬ Feasible root f w := by
-    intro hw
-    have eq := hv.eq_of_le hw le
-    rw [eq] at wi
-    linarith only [wi, hp]
+  let w := Function.update v i (v i - ε)
+  have wi : w i = v i - ε := Function.update_self ..
+  have bad : ¬ Feasible root f w := fun hw =>
+    (sub_lt_self (v i) hp).not_ge ((hv.2 hw (update_le_self_iff.mpr
+      (sub_le_self _ hp.le))) i |>.trans_eq wi)
   unfold Feasible at bad
   push Not at bad
   obtain ⟨s, n, hs, neg⟩ := bad
-  have split (r : Multiset ι) :
-      ∃ (t : Multiset ι) (k : ℕ), r = t + k • {i} ∧ (t.map w).sum = (t.map v).sum := by
-    induction r using Multiset.induction with
-    | empty => exact ⟨0,0,by simp⟩
-    | cons j r ih =>
-      obtain ⟨t, k, rfl, ht⟩ := ih
-      by_cases hji : j = i
-      · subst j
-        refine ⟨t, k + 1, ?_, ht⟩
-        rw [add_nsmul, one_nsmul, ← singleton_add]; abel
-      · refine ⟨j ::ₘ t, k, by rw [cons_add], ?_⟩
-        rw [map_cons, map_cons, sum_cons, sum_cons, ht, show w j = v j from ite_eq_right hji]
-  obtain ⟨t, k, rfl, ht⟩ := split s
+  let t := s.filter (fun j => ¬ j = i)
+  let k := s.count i
+  have ht : (t.map w).sum = (t.map v).sum :=
+    congrArg Multiset.sum (Multiset.map_congr rfl fun j h =>
+      Function.update_of_ne (mem_filter.mp h).2 ..)
+  have eq : s = t + k • {i} := by
+    rw [add_comm, nsmul_singleton, ← filter_eq']
+    exact (filter_add_not _ _).symm
+  rw [eq] at hs neg
   have kp : 0 < k := by
     by_contra h
-    obtain rfl : k = 0 := Nat.eq_zero_of_not_pos h
-    rw [zero_nsmul, add_zero] at hs neg
+    rw [Nat.eq_zero_of_not_pos h, zero_nsmul, add_zero] at hs neg
     rw [ht] at neg
     exact neg.not_ge (hv.1 t n hs)
   rw [Multiset.map_add, Multiset.map_nsmul, map_singleton] at hs neg
