@@ -14,9 +14,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.ST.Rankin
 open Real Finset
 open Nat (Primes)
 
-@[expose] public def Band (v : Primes → ℝ) : Prop :=
-  ∃ C : ℝ, ∀ x : ℝ, 0 < x → ∀ W : Finset (Finset Primes),
-    (∀ s ∈ W, ∏ p ∈ s, (p.val : ℝ) ∈ Set.Ico x (exp 1 * x)) →
+@[expose] public def Band (v : Primes → ℝ) (S : Set Primes) : Prop :=
+  ∃ r : ℝ, 1 < r ∧ ∃ C : ℝ, ∀ x : ℝ, 0 < x → ∀ W : Finset (Finset Primes),
+    (∀ s ∈ W, (∀ p ∈ s, p ∈ S) ∧ ∏ p ∈ s, (p.val : ℝ) ∈ Set.Ico x (r * x)) →
     ∑ s ∈ W, ∏ p ∈ s, v p ≤ C
 
 private lemma geo {α : Type} (f X : α → ℝ) (V : Finset α)
@@ -56,7 +56,7 @@ private lemma geo {α : Type} (f X : α → ℝ) (V : Finset α)
     _ ≤ _ := mul_le_mul_of_nonneg_left (rpow_le_rpow_of_nonpos hx (lo a ha) hs.le) cp
 
 
-variable {v : Primes → ℝ}
+variable {v : Primes → ℝ} {S : Set Primes}
 
 private def factor (v : Primes → ℝ) (ε : ℝ) (p : Primes) :=
   1 + v p * (p.val : ℝ)^(-ε)
@@ -67,20 +67,22 @@ private lemma factor_nonneg (hv : 0 ≤ v) (ε : ℝ) (p : Primes) :
     0 ≤ factor v ε p :=
   add_nonneg zero_le_one (mul_nonneg (hv p) (rpow_nonneg (Q p).le _))
 
-private lemma euler (hv : 0 ≤ v) (hb : Band v) :
-    ∃ C, ∀ ε > 0, ∀ V : Finset Primes,
-      (∏ p ∈ V, factor v ε p) * (1 - exp (-ε)) ≤ C := by
-  obtain ⟨C,b⟩ := hb
-  refine ⟨C,fun ε hε V => ?_⟩
+private lemma euler (hv : 0 ≤ v) (hb : Band v S) :
+    ∃ r : ℝ, 1 < r ∧ ∃ C, ∀ ε > 0, ∀ V : Finset Primes, (∀ p ∈ V, p ∈ S) →
+      (∏ p ∈ V, factor v ε p) * (1 - exp (-(ε * log r))) ≤ C := by
+  obtain ⟨r,hr,C,b⟩ := hb
+  refine ⟨r,hr,C,fun ε hε V hV => ?_⟩
   have h := geo (fun s => ∏ p ∈ s, v p) (fun s => ∏ p ∈ s, (p.val : ℝ)) V.powerset
     (fun _ => prod_nonneg fun p _ => hv p)
     (fun _ => prod_pos fun p _ => Q p)
-    (one_lt_exp_iff.mpr one_pos) (fun y yp W _ => b y yp W)
+    hr (fun y yp W sub w => b y yp W fun s hs =>
+      ⟨fun p hp => hV p (mem_powerset.mp (sub hs) hp), w s hs⟩)
     (neg_lt_zero.mpr hε) 1 one_pos (fun _ _ => one_le_prod₀ (by
       intro p _; exact_mod_cast p.property.one_lt.le))
   unfold factor
   rw [prod_one_add]
-  rw [one_rpow,mul_one, ← exp_mul, one_mul] at h
+  rw [one_rpow, mul_one, Real.rpow_def_of_pos (zero_lt_one.trans hr), mul_neg,
+    mul_comm (log r)] at h
   convert h using 2
   apply sum_congr rfl
   intro s _
@@ -149,19 +151,22 @@ private lemma excess_large {b : ℝ} (hb : 1 < b) (N : ℕ) (D : ℝ) :
   ring
 
 private lemma product_lower (hv : 0 ≤ v) {c : ℝ} (hc : 0 < c) {N : ℕ}
-    (h : ∀ n ≥ N, ∃ s : Finset Primes,
+    (h : ∀ n ≥ N, ∃ s : Finset Primes, (∀ p ∈ s, p ∈ S) ∧
       (∀ p ∈ s, logPrime p ∈ Set.Ioo (n : ℝ) (n+1)) ∧
       c ≤ ∑ p ∈ s, logPrime p * v p)
     (k : ℕ) {ε δ : ℝ} (hε : 0 < ε) (hd : (k + (N : ℝ) + 1) * ε = δ) :
-    ∃ V : Finset Primes, lower (c * exp (-δ)) N k ≤ ∏ p ∈ V, factor v ε p := by
+    ∃ V : Finset Primes, (∀ p ∈ V, p ∈ S) ∧ lower (c * exp (-δ)) N k ≤ ∏ p ∈ V, factor v ε p := by
   classical
-  choose s hs hlo using (fun i => h (i+N) (by omega))
+  choose s hS hs hlo using (fun i => h (i+N) (by omega))
   have dis (i j : ℕ) (hij : i < j) : Disjoint (s i) (s j) := by
     apply Finset.disjoint_left.mpr
     intro p hpi hpj
     have : ((i+N : ℕ) : ℝ) + 1 ≤ ((j+N : ℕ) : ℝ) := by exact_mod_cast (show i+N+1 ≤ j+N by omega)
     linarith [(hs i p hpi).2, (hs j p hpj).1]
-  refine ⟨(range k).biUnion s, ?_⟩
+  refine ⟨(range k).biUnion s, ?_, ?_⟩
+  · intro p hp
+    obtain ⟨i, _, hi⟩ := mem_biUnion.mp hp
+    exact hS i p hi
   rw [prod_biUnion]
   · refine prod_le_prod₀ (fun _ _ => by positivity) (fun i hi => ?_)
     rw [← Nat.cast_add]
@@ -184,34 +189,42 @@ private lemma exp_loss {ε δ : ℝ} (h : 0 < ε) (h' : ε ≤ δ) :
       linarith [add_one_le_exp ε]
     _ = _ := by rw [sub_mul, ← exp_add]; simp
 
-public theorem rankinBound_of_band (a : Primes → ℤ)
-    (hb : Band (fun p => ((a p : ℝ) / p.val)^2)) : RankinBound a := by
-  intro c hc h
-  let v (p : Primes) := ((a p : ℝ) / p.val)^2
-  have hv : 0 ≤ v := fun _ => sq_nonneg _
+/-- A geometric band bound precludes an eventual excess in every unit log window. -/
+public theorem no_excess (hv : 0 ≤ v) (hb : Band v S) (c : ℝ) (hc : 1 < c) :
+    ¬ ∀ᶠ n : ℕ in atTop, ∃ s : Finset Primes, (∀ p ∈ s, p ∈ S) ∧
+      (∀ p ∈ s, logPrime p ∈ Set.Ioo (n : ℝ) (n+1)) ∧
+      c ≤ ∑ p ∈ s, logPrime p * v p := by
+  intro h
   obtain ⟨N,hN⟩ := eventually_atTop.mp h
-  obtain ⟨C,upper⟩ := euler hv hb
+  obtain ⟨r,hr,C,upper⟩ := euler hv hb
+  have hl := log_pos hr
   obtain ⟨δ, hδ, hd⟩ := exists_between (log_pos hc)
   have hc₀ : 0 < c := by linarith
   let b := c * exp (-δ)
   have hb₁ : 1 < b := by
     rw [show b = c / exp δ by simp [b, exp_neg, div_eq_mul_inv], one_lt_div (exp_pos δ)]
     exact (exp_lt_exp.mpr hd).trans_eq (exp_log hc₀)
-  let scale := δ * exp (-δ) / (N + 1)
+  let scale := δ * log r * exp (-(δ * log r)) / (N + 1)
   obtain ⟨k, hk⟩ := excess_large hb₁ N (C / scale)
   let ε := δ / (k + (N : ℝ) + 1)
   have hε : 0 < ε := by unfold ε; positivity
   have hεδ : ε ≤ δ := div_le_self hδ.le (le_add_of_nonneg_left (by positivity))
-  obtain ⟨V,hV⟩ := product_lower hv hc₀ hN k hε (δ := δ) (by unfold ε; field_simp)
-  apply (upper ε hε V).not_gt
+  obtain ⟨V,hS,hV⟩ := product_lower hv hc₀ hN k hε (δ := δ) (by unfold ε; field_simp)
+  apply (upper ε hε V hS).not_gt
   calc
     C < excess b N k * scale := (div_lt_iff₀ (by unfold scale; positivity)).mp hk
-    _ = lower b N k * (ε * exp (-δ)) := by
+    _ = lower b N k * (ε * log r * exp (-(δ * log r))) := by
       rw [telescoping]
       unfold scale ε
       field_simp
-    _ ≤ _ := mul_le_mul hV (exp_loss hε hεδ) (by positivity)
+    _ ≤ _ := mul_le_mul hV (exp_loss (mul_pos hε hl) (mul_le_mul_of_nonneg_right hεδ hl.le)) (by positivity)
       (prod_nonneg fun p _ => factor_nonneg hv ε p)
+
+public theorem rankinBound_of_band (a : Primes → ℤ)
+    (hb : Band (fun p => ((a p : ℝ) / p.val)^2) Set.univ) : RankinBound a := by
+  intro c hc h
+  apply no_excess (fun _ => sq_nonneg _) hb c hc
+  exact h.mono fun _ ⟨s,hs⟩ => ⟨s,fun _ _ => trivial,hs⟩
 
 public lemma rankinBound_congr {a b : Primes → ℤ} (h : RankinBound a)
     (he : ∀ᶠ p in cofinite, b p = a p) : RankinBound b := by

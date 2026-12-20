@@ -141,13 +141,13 @@ private lemma weighted_le_damped {x : ℝ} (hx : 0 < x) {n : ℕ}
       field_simp
 
 private lemma band (h : A.Strong) :
-    Band (fun p => ((A.trace p : ℝ) / p.val)^2) := by
+    Band (fun p => ((A.trace p : ℝ) / p.val)^2) Set.univ := by
   obtain ⟨N,hN⟩ := h
   have : NeZero N := ⟨hN.pos.ne'⟩
   obtain ⟨f,hf,-⟩ := hN.cusp
   obtain ⟨C,hC⟩ := CuspFormClass.exists_bound f
   have hK : 0 < K := exp_pos _
-  refine ⟨(C/K)^2, ?_⟩
+  refine ⟨exp 1, one_lt_exp_iff.mpr one_pos, (C/K)^2, ?_⟩
   intro x hx W hW
   have hy := inv_pos.mpr hx
   have hb (t) : ‖f (point hy t)‖ ≤ C*x := by
@@ -159,7 +159,7 @@ private lemma band (h : A.Strong) :
   refine Finset.sum_le_sum fun s hs => ?_
   rw [weight_product]
   apply weighted_le_damped hx
-  simpa [number] using hW s hs
+  simpa [number] using (hW s hs).2
 
 public theorem rankinBound_of_atlas (h : A.Strong) (a : Nat.Primes → ℤ)
     (he : ∀ᶠ p in cofinite, a p = A.trace p) : RankinBound a :=
