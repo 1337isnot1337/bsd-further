@@ -32,6 +32,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Direct construction of a line, 068b9e98 | 14,164 | 1,952,629 | 74,734,793 | 136,339 (6.53%) |
 | Octahedral representation, 3b87f2bc | 14,164 | 1,952,589 | 74,733,440 | 136,379 (6.53%) |
 | Tensor rate hypotheses, 1f7c769a | 14,155 | 1,950,464 | 74,645,322 | 138,504 (6.63%) |
+| Unused modularity lemmas, 4f214fd2 | 14,155 | 1,949,531 | 74,611,621 | 139,437 (6.67%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -80,6 +81,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * A pigeonhole argument gives an edge of positive length. Rescaling segments through its endpoints and taking a limit gives the real line. Induction now gives all finite dimensions without constructing a plane separately. This supersedes the lattice argument in c436bbb0. Lean checked the new line proof and the price laws and reported only the three standard axioms. The check in [Line.lean](checks/Line.lean) makes the wire geometry input explicit. A separate induction test used simplified scale hypotheses. The full assembly remains unchecked.
 * The modularity argument uses the kernel, trace and determinant. Embedding the coefficients in the complex numbers preserves all three, so the proof can omit conjugation to a unitary representation. Lean checked Silk and Might and the changed constructor in Fern. The rest of Fern was outside the test.
 * The remaining clients use the flat law, the price correspondence and the convexity bound. Removing the recession and planar profile results drops nine modules. Lean checked the revised price interface. The other removals were checked against the import graph and callers.
+* Lean parsed each of the 220 deleted lemmas as a single declaration. We checked the names against every transitive importer and the tests. These are static checks. The callers still need to be elaborated.
 
 ## Reproduction
 
