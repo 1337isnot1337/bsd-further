@@ -245,6 +245,36 @@ The first three check the interval bounds, small layers and a finite adjacency r
 
 The sum uses 5,795 traces and 9,278 nonzero terms. Its enclosure lies strictly between 19 and 20. The calculations do not verify the Selmer arguments or the height formula for character sums.
 
+### The next two fields
+
+For the [octic bound](../notes/dyadic-octic.md) and the [degree-sixteen formula](../notes/dyadic-sixteen.md) run
+
+```sh
+python3 -B dyadic-octic.py
+python3 -B dyadic-sixteen.py
+python3 -B dyadic-saturation.py
+```
+
+The octic check eliminates 1,205,128 pairs. The next program bounds the duplication error by subdivision, eliminates 1,205 numerators against 12 denominators and bounds two derivative tails. Both use integer and rational arithmetic. The [saturation calculation](../notes/dyadic-saturation.md) checks the field, point, Gram determinant and all 60 residue conditions on the possible index. Its use of the short-point bound is explained in the note.
+
+For the two primitive derivative means use the same libraries as for the quartic calculation. The mean at a prime can vanish when some multiples contribute. The programs check every relevant multiple before skipping a large prime.
+
+```bash
+(
+  set -e
+  build=$(mktemp -d)
+  trap 'rm -f "$build/octic" "$build/sixteen" && rmdir "$build"' EXIT
+  for layer in octic sixteen
+  do
+    g++ -std=c++20 -O3 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all \
+      "dyadic-$layer.cc" -o "$build/$layer" -lflint -lmpfr -lgmp
+    "$build/$layer"
+  done
+)
+```
+
+The partial means lie in the intervals $`(15,16)`$ and $`(21,22)`$. The programs check finite arithmetic and bounds. They do not check the Gross–Zagier input or the Selmer theorems.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.
