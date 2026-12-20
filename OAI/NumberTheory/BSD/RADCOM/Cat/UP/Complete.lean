@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
@@ -8,7 +9,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
 
 @[expose] public section
 noncomputable section
-open Filter OAI.NumberTheory.HeckeWeil.AR
+open Filter OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.Transcendence.Schanuel.CAT
 open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
@@ -51,24 +52,11 @@ theorem diagonal_cut (ha : FitsCut U A) (B : ℕ → ∀ i, (C i).Cut)
     ∃ d : ι → ℕ, Tendsto d U atTop ∧
       (∀ᶠ i in (U : Filter ι), B (d i) i ≤ A i ∧ P (d i) i) ∧
       Tendsto (fun n => cut U (B n)) atTop (𝓝 (cut U (fun i => B (d i) i))) := by
-  obtain ⟨r, -, rpos, rlim⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
-  let q n := cut U (B n)
   have hs n := ha.mono (hb n)
-  have hm n : ∀ᶠ i in (U : Filter ι), (B n i ≤ A i ∧ P n i) ∧
-      ∀ k ≤ n, dist (B k i) (B n i) < dist (q k) (q n) + r n := by
-    refine ((hb n).and (hp n)).and ?_
-    exact (eventually_all_finite (Set.finite_le_nat n)).mpr fun k _ =>
-      (cut_dist (hs k) (hs n)).eventually_lt_const
-        (lt_add_of_pos_right _ (rpos n))
-  obtain ⟨d, hd, h⟩ := FreeUl.diagonal hm
-  refine ⟨d, hd, h.mono fun _ => And.left, Metric.tendsto_atTop.mpr fun ε hε => ?_⟩
-  have hs' : FitsCut U (fun i => B (d i) i) := ha.mono (h.mono fun _ hi => hi.1.1)
-  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hc (ε/3) (by positivity)
-  refine ⟨N, fun k hk => lt_of_le_of_lt (le_of_tendsto (cut_dist (hs k) hs') ?_)
-    (show ε/3 + ε/3 < ε by linarith only [hε])⟩
-  filter_upwards [h, hd.eventually (eventually_ge_atTop k),
-    hd.eventually (rlim.eventually_lt_const (show 0 < ε/3 by positivity))] with i hi hi' hr
-  exact (hi.2 k hi').le.trans (add_le_add (hN _ hk _ (le_trans hk hi')).le hr.le)
+  obtain ⟨d, hd, h, hclose⟩ := UL.cauchy_representatives (UL.Free.exists_tendsto (U := U)) hc
+    (fun j k => cut_dist (hs j) (hs k)) (fun n => (hb n).and (hp n))
+  have hnew := ha.mono (h.mono fun _ hi => hi.1)
+  exact ⟨d, hd, h, UL.tendsto_of_representative_approx (fun j => cut_dist (hs j) hnew) hclose⟩
 
 instance : (UP U C).Complete where
   complete a := by
