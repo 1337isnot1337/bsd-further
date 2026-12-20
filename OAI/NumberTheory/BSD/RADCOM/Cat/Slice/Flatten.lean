@@ -174,23 +174,20 @@ theorem Valid.exists_flatten [C.Reg] (hs : s.Valid) (hu : u.Valid)
   have jmono : j.Mono := Ob.mono_incl _ _
   have ji : j.im = g.im := Ob.im_incl (by rw [← hg.obj.tgt]; exact g.im_le_full)
   have jt : j.tgt = s.obj := Ob.tgt_incl _ _
-  obtain ⟨b,hb,bg⟩ := (Arr.exists_comp_eq_iff jmono (hg.obj.tgt.trans jt.symm)).mpr ji.ge
-  have bs : b.src = u.mid := hb.src.trans hg.obj.src
-  have epi : b.Epi := by
-    have he : j.map b.im = j.im := by rw [← Arr.im_comp, bg, ji]
-    rw [Arr.Epi, hb.tgt, ← jmono.map_inj _ le_rfl]
-    · exact he
-    rw [← hb.tgt]; exact b.im_le_full
+  obtain ⟨b, bt, epi, bg⟩ :=
+    jmono.exists_epi_over (hg.obj.tgt.trans jt.symm) ji.symm
+  have bs : b.src = u.mid := by
+    rw [← Arr.src_comp j b, bg, hg.obj.src, Ob.obj_whole]
   have kb : b.ker ≤ u.p.ker := by
-    rw [← jmono.ker_comp hb.tgt, bg]
+    rw [← jmono.ker_comp bt, bg]
     exact kg
   obtain ⟨p,hp,bp⟩ := (Arr.exists_eq_comp_iff epi (hu.p.src.trans bs.symm)).mpr kb
   have pe : p.Epi := Arr.Epi.of_comp (f := b) (by rw [bp]; exact hu.epi)
   let t : C.Slice := ⟨s.obj,j.src,u.obj,j,p⟩
   have ht : t.Valid :=
-    ⟨⟨rfl,jt⟩,⟨hp.src.trans hb.tgt,hp.tgt.trans hu.p.tgt⟩,jmono,pe⟩
+    ⟨⟨rfl,jt⟩,⟨hp.src.trans bt,hp.tgt.trans hu.p.tgt⟩,jmono,pe⟩
   have r : Over u.mid.whole t g u.p :=
-    ⟨Ob.valid_whole _, ht, hg.obj, hu.p, b, ⟨bs,hb.tgt⟩,
+    ⟨Ob.valid_whole _, ht, hg.obj, hu.p, b, ⟨bs,bt⟩,
       (Arr.comp_id (show g.src = u.mid from hg.obj.src)).trans bg.symm,
       (Arr.comp_id hu.p.src).trans bp.symm⟩
   refine ⟨t, (SubFlat.of_witness hu hg r).flat ?_⟩
