@@ -4,7 +4,7 @@ public import OAI.NumberTheory.EllipticRank.Down.Activate
 public import OAI.NumberTheory.EllipticRank.Desk.Result
 public import OAI.NumberTheory.RankCircuits.Assembly.Coupon
 public import OAI.NumberTheory.RankCircuits.Arithmetic
-public import OAI.NumberTheory.RankCircuits.Window.Echo.Pair
+public import OAI.NumberTheory.RankCircuits.Analytic.HW
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
 public import OAI.NumberTheory.RankCircuits.SQ.Carrier
 public import OAI.NumberTheory.RankCircuits.SQ.Tight
@@ -26,7 +26,7 @@ set_option synthInstance.maxSize 4096
 
 public theorem arithmetic
     [PlaceAPI] [SQ.Soundness] [SQ.Tight] [SQ.PassagePlus] [SQ.Eng.Engine]
-    (haar : Window.Echo.HaarTraces) (rh : Zeta.RH ℚ) (setup : Desk.Arranges) (activate : Activate)
+    (haar : HW.HaarTraces) (rh : Zeta.RH ℚ) (setup : Desk.Arranges) (activate : Activate)
     (coupons : ∀ {z : Archive} (F : Cab z), F.Coupons) :
     Arithmetic := by
   apply OAI.NumberTheory.RankCircuits.HW.arithmetic_of_window haar rh EC.existence

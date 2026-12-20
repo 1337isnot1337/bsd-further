@@ -98,18 +98,18 @@ lemma mean_sortedScore (R : Tracks S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p))
 
 end Palette
 
-lemma LayoutBound.sep {S θ spin P X U D c ζ g}
-    (h : LayoutBound S θ spin P X U D c ζ g)
+lemma LayoutBound.sep {S θ P X U D c g}
+    (h : LayoutBound S θ false P X U D c 1 g)
     (ht : ∀ p ∈ S, TraceAngle p (θ p)) :
-    SepBound U D (fun a b d =>
-      P.echoAvg X S θ ζ g (mark spin a b) d + (width^2*c - X⁻¹/4)) := by
+    SepBound U D (fun d =>
+      P.echoAvg X S θ 1 g 1 d + (width^2*c - X⁻¹/4)) := by
   obtain ⟨R,hR⟩ := h
-  intro n s x m σ hx hsep hm
+  intro n s x m hx hsep hm
   exact TwinMean.random (s := s.offDiag) Prod.fst Prod.snd
     (fun _ hp => (Finset.mem_offDiag.mp hp).2.2)
     (fun p _ =>
-      ((P.mean_sortedScore X R ht ζ g (x p.1) (x p.2)
-        (mark spin (σ p.1) (σ p.2))).add (.const _ (width^2*c - X⁻¹/4))).mul
-          (m p.1 * m p.2)) (hR n s x m σ hx hsep hm)
+      ((P.mean_sortedScore X R ht 1 g (x p.1) (x p.2) 1).add
+        (.const _ (width^2*c - X⁻¹/4))).mul (m p.1 * m p.2))
+    (hR n s x m (fun _ => false) hx hsep hm)
 
 end OAI.NumberTheory.RankCircuits.Window

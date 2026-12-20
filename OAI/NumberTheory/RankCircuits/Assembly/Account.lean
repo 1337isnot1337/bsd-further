@@ -21,7 +21,7 @@ theorem Return.error_nonneg (e : Return) (d : Recipe) (θ) : 0 ≤ e.error d θ 
 
 structure Scenario {r} (G : Gear r) (K : ℝ) (S : Scene) (d : Recipe) (U D c : ℝ) : Prop where
   regime : S.Regime d
-  length : U ≤ S.X^27
+  length : U ≤ S.X^90
   diagonal : d.N * S.X^10 ≤ D
   target_nonneg : 0 ≤ c
   rank : d.rank = true → G.charge - 4*G.g ≤ -2*c

@@ -116,20 +116,10 @@ def CellBound (spin : Bool) (P : Palette) (X U D c ζ : ℝ) : Prop :=
     ∀ p ∈ S, T < logp p → ∀ k : ℕ, 0 < k → |cos (2 * k * θ p) - -ζ| < δ →
       LayoutBound S θ spin P X U D c ζ (2 * k * logp p)
 
-/-- Two-sign tests in a short span. -/
-def CellShort : Prop :=
-  ∀ᶠ X in atTop, ∀ P : Palette, P.cap ≤ 4*X^4 → P.n ≤ exp (2*X) →
-    ∀ ζ, ζ = 1 ∨ ζ = -1 → CellBound S θ true P X X (X^10) 0 ζ
-
-/-- Wide-span tests including rank debit. -/
-def CellLong (r : ℕ) : Prop :=
-  ∀ c : ℝ, c < r → ∃ c' ≥ c, ∃ k : ℕ, 11 ≤ k ∧
+/-- Wide-span rank tests. -/
+def CellTests (r : ℕ) : Prop :=
+  ∀ c : ℝ, c < r → ∃ c' ≥ c,
     ∀ᶠ X in atTop, ∀ P : Palette, P.cap ≤ 4*X^4 → (∀ a, 2*X^4 ≤ P.c a) → P.n = 1 →
-      CellBound S θ true P X (X^(k+3)) (X^10) 0 1 ∧
-      CellBound S θ false P X (X^(k+3)) (X^k) c' 1
-
-structure CellTests (r : ℕ) : Prop where
-  raw : CellShort S θ
-  long : CellLong S θ r
+      CellBound S θ false P X (X^90) (X^24) c' 1
 
 end OAI.NumberTheory.RankCircuits.Window

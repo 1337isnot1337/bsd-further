@@ -1385,7 +1385,9 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
     Join.PhaseRF.PushThm rfTransport Join.PhaseV.OperationTheory
 
 private theorem haarTraces [EvalTheory] [Tower.Existence] [C04.Construction]
-    [C06.Stage] [C07.Stage] : RankCircuits.Window.Echo.HaarTraces := by
+    [C06.Stage] [C07.Stage]
+    [C08.PhasePriceTheory] [C08.PriceTheory] [PhaseRF.CollisionThm] :
+    RankCircuits.HW.HaarTraces := by
   classical
   intro E
   obtain ⟨T, rfl, _, _, ⟨_⟩⟩ := Tower.exists_tower E
@@ -1401,13 +1403,19 @@ private theorem haarTraces [EvalTheory] [Tower.Existence] [C04.Construction]
   -- Phases with common rotation.
   have primes := fun h => (packet _ (mem h)).1
   have input : C07.Input P Y K := ⟨primes, hY, tag, hK, supply⟩
-  obtain ⟨G, R, _, haar, trc, _, _⟩ := C07.Stage.build input
-  exact ⟨_, G, R, haar, trc⟩
+  obtain ⟨G, R, _, haar, trc, ready, _⟩ := C07.Stage.build input
+  have := ready.toPrefull.hasTapes
+  have := Rotation.rotor_law haar
+  exact ⟨_, G, ⟨R, _, _, PhaseRF.CollisionThm.collision ready,
+    C09.scaling R.rotor.price ready.toPrefull.h_eq_price⟩, haar, trc⟩
 
 public theorem Join.arithmetic : RankCircuits.Arithmetic :=
   EllipticRank.arithmetic (@haarTraces Coh.Place.Evaluation.eval
     (@Tower.Construction.existence cubeLaw Join.UnaryCover Join.Curve.WidthRank)
-    Join.C04.Construction Join.C06.Stage Join.C07.Stage)
+    Join.C04.Construction Join.C06.Stage Join.C07.Stage
+    Join.C08.PhasePriceTheory Join.C08.PriceTheory
+    (@PhaseRF.collisionThm Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory
+       Join.PhaseRF.PrSlotTheory PhaseRF.localTheory Join.SlotTheory))
 
 theorem Join.Coh.Pan.Theory : Coh.Pan.Theory :=
   @Coh.Pan.theory Sheet.upTheory Join.Coh.Limit.Theory.{0} Join.Coh.Limit.DiagTheory.{0}

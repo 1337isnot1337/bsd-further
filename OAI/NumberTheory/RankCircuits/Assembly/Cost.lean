@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Residual
@@ -194,15 +195,15 @@ namespace Picture
 
 variable {I : Type} [Fintype I] {A : Set Nat.Primes} (P : Picture I A)
 
-private theorem fee_count (hu : P.U ≤ P.S.X ^ 27) :
+private theorem fee_count (hu : P.U ≤ P.S.X ^ 90) :
     Fintype.card I * (exp (3*P.S.X) * (P.M ^ 2 / exp (100*P.S.X))) ≤ P.M ^ 2 / P.S.X^4 := by
   have hx := P.S.big
-  have hn : Fintype.card I ≤ exp (28*P.S.X) := by
-    rw [show 28*P.S.X = 27*P.S.X + P.S.X by cash,exp_add]
-    cash [P.count,power_exp hx 27 (r:=27) (by norm_num),add_one_le_exp P.S.X,
-      one_le_pow₀ (n:=27) hx]
+  have hn : Fintype.card I ≤ exp (91*P.S.X) := by
+    rw [show 91*P.S.X = 90*P.S.X + P.S.X by cash,exp_add]
+    cash [P.count,power_exp hx 90 (r:=90) (by norm_num),add_one_le_exp P.S.X,
+      one_le_pow₀ (n:=90) hx]
   have he : (Fintype.card I * exp (3*P.S.X)) * P.S.X^4 ≤ exp (100*P.S.X) := by
-    rw [show 100*P.S.X = (28*P.S.X+3*P.S.X) + 69*P.S.X by cash,exp_add,exp_add]
+    rw [show 100*P.S.X = (91*P.S.X+3*P.S.X) + 6*P.S.X by cash,exp_add,exp_add]
     gcongr; exact power_exp hx _ (by norm_num)
   rw [← mul_assoc]
   cash [exp_pos (100*P.S.X), (Fintype.card I * exp (3*P.S.X)) * P.M^2]
@@ -215,7 +216,7 @@ theorem reserve_terms :
   unfold reserve
   refine ⟨?_,?_,?_⟩ <;> cash [P.S.big,P.Q_nonneg]
 
-theorem cost_le (g : P.S.Regime P.d) (hu : P.U ≤ P.S.X ^ 27)
+theorem cost_le (g : P.S.Regime P.d) (hu : P.U ≤ P.S.X ^ 90)
     (hm : P.M = P.S.target P.d) :
     P.plan.cost ≤ 10^15 * P.reserve := by
   change ∑ j, (P.plan.slot j).cost P.d ≤ _

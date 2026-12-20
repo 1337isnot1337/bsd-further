@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Mix
@@ -23,8 +24,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09.Energy
 
 variable {G : QGroup} {B : EvalBase}
 
-/-- Frequency step, 0.05. -/
-def step : ℝ := 1/20
+/-- Frequency step, 0.10. -/
+def step : ℝ := 1/10
 
 lemma step_pos : 0 < step := by unfold step; norm_num
 lemma step_small : step ≤ 0.54 := by unfold step; norm_num
@@ -94,7 +95,7 @@ def base := Band.ofEll 0 step step_pos step_small
 def small : Band := ⟨-step,step, by linarith [step_pos], by unfold step; norm_num⟩
 
 def big : Band :=
-  ⟨-(4*step),4*step, by linarith [step_pos], by unfold step; norm_num⟩
+  ⟨-(2*step),3*step, by linarith [step_pos], by unfold step; norm_num⟩
 
 lemma base_le : base ≤ big := by
   simp [Band.le_def, base, big]
@@ -121,12 +122,12 @@ lemma bump :
     intro he; exact hz (by rw [square_apply, he]; simp)
   exact (hps this).2
 
-def K : Set (Z G) := Z.t ⁻¹' Icc (-(2*step)) (2*step)
+def K : Set (Z G) := Z.t ⁻¹' Icc (-step) (2*step)
 
 lemma compact_K : IsCompact (K (G := G)) := Z.isCompact_t isCompact_Icc
 
 lemma small_le {y : Z G} (hy : y ∈ K) : small.translate y.t ≤ big := by
-  change -(4*step) ≤ -step + y.t ∧ step + y.t ≤ 4*step
+  change -(2*step) ≤ -step + y.t ∧ step + y.t ≤ 3*step
   constructor <;> linarith [hy.1, hy.2, step_pos]
 
 def Cloud (U : Profile G) (f : G → ℝ) (y : Z G) : Profile G :=

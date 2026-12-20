@@ -15,20 +15,24 @@ open Energy
 
 /-- Equality of costs on lower-semicontinuous profiles suffices:
 scaling is only needed there, and packets are lsc. -/
+public theorem scaling {G : QGroup} {h : Price G} (k : KernelPrice G) [k.Basic]
+    (he : ∀ w, ∀ {P : Profile G}, P.Lsc → h w P = k.cost w P) :
+    ScalingLaw h := by
+  constructor
+  · intro P hP w _
+    rw [he w hP]
+    exact KernelPrice.Basic.lower hP w
+  · intro P hP w _ z
+    rw [he _ (hP.rt z), he w hP]
+    exact KernelPrice.Basic.rt hP w z
+  · intro P hP w _ r hr
+    rw [he _ (hP.scale r), he w hP]
+    exact KernelPrice.Basic.scale hP w hr
+
 theorem transfer {G : QGroup} {h : Price G} (k : KernelPrice G) [k.Basic] {a : ℕ}
     (he : ∀ w, ∀ {P : Profile G}, P.Lsc → h w P = k.cost w P)
     (pb : ScalingLaw h → PacketBound a h) : PacketBound a k.cost := by
-  have hs : ScalingLaw h := by
-    constructor
-    · intro P hP w _
-      rw [he w hP]
-      exact KernelPrice.Basic.lower hP w
-    · intro P hP w _ z
-      rw [he _ (hP.rt z), he w hP]
-      exact KernelPrice.Basic.rt hP w z
-    · intro P hP w _ r hr
-      rw [he _ (hP.scale r), he w hP]
-      exact KernelPrice.Basic.scale hP w hr
+  have hs := scaling k he
   obtain ⟨C,hC,hb⟩ := pb hs
   refine ⟨C,hC,?_⟩
   intro p t ht

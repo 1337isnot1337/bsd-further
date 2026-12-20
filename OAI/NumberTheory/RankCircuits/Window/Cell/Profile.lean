@@ -91,22 +91,10 @@ lemma intable_cov (φ t : ℝ) :
     Integrable (fun a => P.ff a * clipCov φ (P.C a.1 / t) (P.C a.2 / t)) P.two :=
   P.intable_weighted (by fun_prop) (fun _ => clipCov_le ..)
 
-lemma covAvg_le (φ t : ℝ) : |P.covAvg φ t| ≤ 2 :=
-  P.abs_weighted (fun _ => clipCov_le ..)
-
 variable (S : Set Nat.Primes) (θ : Nat.Primes → ℝ)
 
 def mixedAvg (t d : ℝ) :=
   kernel S (fun q => P.covAvg (ppAngle θ q) t) d
-
-lemma cont_mixedAvg (t : ℝ) : Continuous (P.mixedAvg S θ t) := continuous_kernel ..
-
-lemma mixedAvg_le (t d : ℝ) : |P.mixedAvg S θ t d| ≤ mass S d * 2 :=
-  kernel_bound S (fun _ => P.covAvg_le ..)
-
-lemma mixedAvg_lip (t : ℝ) {d d' : ℝ} (hd : |d-d'| ≤ 1/2) :
-    |P.mixedAvg S θ t d - P.mixedAvg S θ t d'| ≤ mass S d' * (|d-d'| * 2) :=
-  kernel_lip S (fun _ => P.covAvg_le ..) hd
 
 lemma mixedAvg_int (t d : ℝ) :
     P.mixedAvg S θ t d =

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -104,8 +105,7 @@ def lap (f : ℝ → ℝ) (σ : ℝ) : ℝ :=
 
 /-- Input on scalar primes. -/
 structure KernelFacts : Prop where
-  patch_mass : ∃ C : ℝ, 0 < C ∧ ∀ d, ∑ q ∈ patch S d, weight q ≤ C * exp (d/2)
-  poly_Z : polyBound (Z S)
+  bound_Z : ∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → |Z S d| ≤ C
   lap_Z : ∃ C : ℝ, 0 < C ∧ ∀ᶠ σ in 𝓝[>] 0, |lap (Z S) σ| ≤ C
 
 /-- Target scores for prime kernel. -/

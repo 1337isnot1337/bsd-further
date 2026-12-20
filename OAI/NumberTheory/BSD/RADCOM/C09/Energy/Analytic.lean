@@ -209,7 +209,7 @@ public theorem continuation {A : Atlas} (ha : A.Strong) {E : WeierstrassCurve �
     ⟨ST.Rankin.rankinBound_of_atlas A ⟨N, hn⟩ tr heq, ?_⟩⟩
   intro B G m hG hR rh
   obtain ⟨T,hb,ht⟩ := logarithm he hQ.2 heq
-  have hr := m.price_nonvanishing hG hR (Scalar.bound rh B.good B.cofinite) hQ.1 hb ht
+  have hr := m.price_nonvanishing hG hR rh hQ.1 hb ht
   refine ⟨Scalar.bound rh, fun S hS => ?_⟩
   simpa only [zero_mul, sub_zero] using coarse_ramps (complete hd hw hf hr ho ht) hb hS
 

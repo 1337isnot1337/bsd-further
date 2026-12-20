@@ -5,6 +5,12 @@ public import OAI.NumberTheory.RankCircuits.Analytic.HW.Mass
 public import OAI.NumberTheory.RankCircuits.Analytic.HW.Model
 public import OAI.NumberTheory.RankCircuits.Analytic.HW.Continue
 public import OAI.NumberTheory.RankCircuits.Window.End.Large
+public import OAI.NumberTheory.BSD.RADCOM.EC.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Model
+public import OAI.NumberTheory.BSD.RADCOM.ST.Trace
+import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Nonvanishing
+import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Conclusion
+import OAI.NumberTheory.BSD.RADCOM.ST.Shape.RealParts
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.EulerLog
 
 @[expose] public section
@@ -14,6 +20,11 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.HW
 
 open Window Filter
+
+open BSD.RADCOM in
+def HaarTraces : Prop :=
+  ∀ E : Curve, ∃ (B : EvalBase.{1}) (G : QGroup) (m : C09.Energy.Model B G),
+    m.R.Haar ∧ m.R.Trace E.tr
 
 /-- Runs cell tests for each environment, on some cofinite set avoiding
 an arbitrary finite initial segment or exceptions. -/
@@ -44,7 +55,7 @@ private lemma env_trace (hec : EC.Existence) (E : WeierstrassCurve ℚ) [E.IsEll
   exact_mod_cast (show EC.curveTrace W p = A.trace p by simpa [Atlas.poly, coeff_X_pow] using eq)
 
 theorem arithmetic_of_window
-    (haar : Echo.HaarTraces) (rh : Zeta.RH ℚ) (hec : EC.Existence) (hw : Tests) :
+    (haar : HaarTraces) (rh : Zeta.RH ℚ) (hec : EC.Existence) (hw : Tests) :
     Arithmetic := by
   intro E hE L hL A hp
   obtain ⟨T,agree,hlog⟩ := BSD.RADCOM.C09.Energy.Elliptic.logarithm (A := A) hp hL.2 EventuallyEq.rfl
@@ -56,9 +67,14 @@ theorem arithmetic_of_window
   have hU : U ∈ cofinite := by
     filter_upwards [agree, h, eventually_large 4] with p ht hp h4
     exact ⟨ht,hp,⟨h4,⟨Real.arccos_nonneg _, Real.arccos_le_pi _⟩,_,hp⟩⟩
-  obtain ⟨S,hs,hS,ht⟩ := hw e U hU
-  have hpair : Echo.Pairs S e.θ := Echo.pairs haar ⟨e.a, e.b, e.disc⟩ hS
-  have hk := ht.radial hpair (fun p hp => (hs hp).2.2) (kernelFacts rh hS)
+  obtain ⟨B,G,m,hhaar,htr⟩ := haar ⟨e.a,e.b,e.disc⟩
+  have := BSD.RADCOM.ST.Shape.infinite hhaar htr
+  obtain ⟨S,hsub,hS,ht⟩ := hw e (U ∩ B.good)
+    (inter_mem hU (Filter.mem_cofinite.mpr B.cofinite))
+  have hs : S ⊆ U := hsub.trans Set.inter_subset_left
+  obtain ⟨hm,hu⟩ := m.trace_control (BSD.RADCOM.QGroup.neg_one_mem_of_infinite G) htr rh
+    (hsub.trans Set.inter_subset_right) hS
+  have hk := ht.radial hS (fun p hp => (hs hp).2.2) (kernelFacts rh hS) hm hu
   refine continued_scores hL hlog hS hk fun i hi => ?_
   exact ((hs hi).1 (inc i).2 (inc_small i)).trans
     (match_powers (a := A.trace) (θ := e.θ) i (hs hi).2.1)

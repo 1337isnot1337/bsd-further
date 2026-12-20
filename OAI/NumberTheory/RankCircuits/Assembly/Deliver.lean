@@ -127,52 +127,25 @@ def recipe (S : Scene) (rank : Bool) : Recipe where
   small := by cash [S.big,jitter_high S.X,add_one_le_exp (100*S.X)]
   integer := ⟨_,rfl⟩
 
-theorem test_regime (S : Scene) : S.Regime (S.recipe false) :=
-  ⟨rfl, by simpa [recipe] using one_le_pow₀ (n:=13) S.big, by simp [recipe]⟩
-
 end Scene
 
 private def threshold (G : Gear r) (K : ℝ) := max 2 (10^20 * (K+G.charge+G.g))
 
-private theorem trial {ζ : ℝ}
-    (h : threshold G K ≤ S.X) (hr : 0 < r) (hk : 1 ≤ K) (b : Budget G R K)
-    (hz : ζ = 1 ∨ (ζ = -1 ∧ U ≤ S.X))
-    (hu : U ≤ S.X^27) (hd : S.X^10 ≤ D) :
-    CellBound A θ spin S.P S.X U D 0 ζ := by
-  have hs : Scenario G K S (S.recipe false) U D 0 :=
-    ⟨S.test_regime,hu,by simpa [Scene.recipe],le_refl _,by simp [Scene.recipe],
-      fun _ => rfl,(max_le_iff.mp h).2⟩
-  exact hs.deliver hr hk b hz (by simp [Scene.recipe])
-
-theorem Budget.short (b : Budget G R K) (hr : 0 < r) (hk : 1 ≤ K) :
-    CellShort A θ := by
-  filter_upwards [eventually_ge_atTop (threshold G K)] with X h P hc hn ζ hz
-  have hx : 1 ≤ X := by cash unfold [threshold]
-  exact trial (S:= ⟨X,hx,P,hc,hn⟩) h hr hk b
-    (hz.imp_right (fun h => ⟨h,le_refl X⟩))
-    (by simpa using pow_le_pow_right₀ hx (show 1 ≤ 27 by decide)) le_rfl
-
-/-- The same untwisted budget gives the short and long cell tests. -/
 theorem Budgets.deliver (b : Budgets A θ r) (hr : 0 < r)
     (rt : ℕ) (ht : (rt : ℝ) ≤ r) : CellTests A θ rt := by
-  obtain ⟨G,_⟩ := Gear.choose hr hr
-  obtain ⟨R,K,hk,h₀⟩ := b G
-  refine ⟨h₀.short hr hk,?_⟩
   intro c hc
   have hr' : max c 0 < r := max_lt (hc.trans_le ht) hr
   obtain ⟨g,hg⟩ := Gear.choose hr hr'
   obtain ⟨T,k,hk',hb⟩ := b g
-  refine ⟨max c 0,le_max_left _ _,24,by decide,?_⟩
+  refine ⟨max c 0,le_max_left _ _,?_⟩
   filter_upwards [eventually_ge_atTop (threshold g k)] with X h P hp hl hn
   obtain ⟨hx₂,hx⟩ := max_le_iff.mp h
   have hx₁ : 1 ≤ X := by cash
   let S : Scene := ⟨X,hx₁,P,hp,by rw [hn]; push_cast; exact one_le_exp (by cash)⟩
-  constructor
-  · exact trial (S:=S) h hr hk' hb (.inl rfl) le_rfl le_rfl
   have hn : ((S.recipe true).N : ℝ) ≤ X^13 := by
     change (⌈X^12⌉₊ : ℝ) ≤ _
     cash [one_le_pow₀ (n:=12) hx₁]
-  have hs : Scenario g k S (S.recipe true) (X^27) (X^24) (max c 0) := by
+  have hs : Scenario g k S (S.recipe true) (X^90) (X^24) (max c 0) := by
     refine ⟨⟨rfl,hn,fun _ => ⟨Nat.le_ceil _,hl⟩⟩,le_rfl,?_,le_max_right _ _,fun _ => hg.le,
       by simp [Scene.recipe],hx⟩
     change ((S.recipe true).N : ℝ) * X^10 ≤ _
