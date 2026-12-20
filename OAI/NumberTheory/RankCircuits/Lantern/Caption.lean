@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Lantern.Rays
-public import OAI.NumberTheory.RankCircuits.Lantern.Dub
 public import OAI.NumberTheory.EllipticRank.XTR.Lookup.H
 
 @[expose] public section
@@ -49,11 +49,10 @@ theorem compile (strong : Hy Bool) (cat : IPred (HPerm (Packet E)))
   standardize with a s x
   classical
   let p (z : Subtype cat) := if Pres X strong z.1 then z.1 else 1
-  obtain ⟨g,h,e⟩ := SceneDub.captioned Rack.hitEar
-    (lookup X a s x strong p (by
-      intro z; unfold p; split
-      · assumption
-      · exact ⟨fun _ _ => Iff.rfl,fun _ _ => rfl⟩))
+  obtain ⟨g,h,e⟩ := XTR.Lookup.captioned Rack.hitEar X a s x strong p (by
+    intro z; unfold p; split
+    · assumption
+    · exact ⟨fun _ _ => Iff.rfl,fun _ _ => rfl⟩)
   refine ⟨fun i z => if hz : cat z then g i ⟨z,hz⟩ else 1, fun i => ?_, ?_⟩
   · rcases h i with d | ⟨q,r,t⟩
     · exact Or.inl fun z hz => by simp only [dite_eq_left hz]; exact d _
