@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.LiftStep
 public import OAI.NumberTheory.HeckeWeil.G.Replicate
 public import OAI.NumberTheory.HeckeWeil.G.ScaleStage
-public import OAI.NumberTheory.HeckeWeil.G.Spectator
+public import OAI.NumberTheory.HeckeWeil.G.FactorDef
 
 @[expose] public section
 noncomputable section
@@ -142,43 +143,6 @@ lemma installs [CompleteCat W] (hW : Factor W) : (link S n (W := W)).Installs n 
       ((flips S n).part n A B ▷ᵍ (x ⊗ᵍ x)))
     rw [Rescale.factor_eq (by positivity), mul_inv_cancel_left₀ (by positivity)]
 
-lemma exists_installs_of_factor (hx : Factor S.st.X) (hy : ∀ v, Factor (S.st.Y v)) :
-    ∃ T, ∃ a : Arrow S T, a.Pres n ∧ a.Installs n := by
-  refine ⟨out S n, S.liftArrowWith _ _, ?_,
-    installs S n hx, fun v => installs S n (hy v)⟩
-  intro m hm
-  apply S.lift_sync_with
-  funext A
-  exact ite_eq_right hm.ne
-
 end Double
-
-/-! Prep with spectator amplification. -/
-
-def _root_.OAI.NumberTheory.HeckeWeil.G.Emb.onCenter {W D : Web F} (e : Emb W D) : CEmb W D (Recode.refl F) where
-  pt := e.map
-  zero := e.zero
-  center hx := (e.center _).mpr hx
-  dist _ _ := e.dist ..
-  act g x _ := e.act g x
-  ten _ _ := (e.ten ..).trans (act_id _ _).symm
-
-def _root_.OAI.NumberTheory.HeckeWeil.G.Exhibit.step [Amplifier] {s : Stage ν} (d : Exhibit s) :
-    Step s d.stage where
-  r := Recode.refl _
-  gen := d.gen.onCenter
-  loc v := (s.Y v).inc.onCenter
-  solar v x _ := (d.solar v x).symm
-  height _ := d.height _
-
-/-- Installing a new flip and preserving all earlier flips. -/
-lemma exists_installs [RescaleAPI.{1}] [SpectatorAPI] (S : Scene ν F) (n : ℕ) :
-    ∃ T, ∃ a : Arrow S T, a.Pres n ∧ a.Installs n := by
-  let d := SpectatorAPI.exhibit S.st
-  obtain ⟨T, a, ha, h⟩ := Double.exists_installs_of_factor (S.lift d.step) n
-    (HeightFactor.factor d.factor)
-    (fun v => Amplifier.factor (S.st.Y v))
-  exact ⟨T, (S.liftArrow d.step).trans a,
-    .trans (fun _ _ => S.lift_sync _ _) ha, h.pre _⟩
 
 end OAI.NumberTheory.HeckeWeil.G.Scene

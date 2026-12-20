@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.LiftStep
 public import OAI.NumberTheory.HeckeWeil.G.Repeat
 public import OAI.NumberTheory.HeckeWeil.G.ReplicationCLT
 public import OAI.NumberTheory.HeckeWeil.G.UScene
-public import OAI.NumberTheory.HeckeWeil.G.Amplify
+public import OAI.NumberTheory.HeckeWeil.G.DupWeb
 
 @[expose] public section
 noncomputable section
@@ -57,6 +58,47 @@ def Stage.replication [RescaleAPI.{1}] (s : Stage ν) {n : ℕ} (hn : 0 < n) :
     Step s (s.scaled (√n)⁻¹) :=
   repeatStep s n (by positivity)
     (by rw [inv_pow, Real.sq_sqrt (by positivity), inv_mul_cancel₀ (by positivity)])
+
+end
+
+section
+open OAI.NumberTheory.Transcendence.Schanuel.CAT UL Filter
+
+namespace Ultra
+
+variable {ι : Type 1} (U : Ultrafilter ι)
+
+open Dup
+
+lemma pad_ae {F : ι → Frame} {S T : frame U F} (h : ∀ᶠ i in U, S i ≤ T i) : S ≤ T := by
+  classical
+  let X : frame U F := fun i =>
+    if h : Nonempty (Pad (S i) (T i)) then (Classical.choice h).rest else (F i).unit
+  let p : Patch U := ⟨_, h⟩
+  exact ⟨X, gate p (fun i (hi : Nonempty _) => by
+    change (S i ▣ X i) ⟶ᵍ T i
+    dsimp [X]
+    rw [dite_eq_left hi]
+    exact (Classical.choice hi).via)⟩
+
+instance [Free U] {F : ι → Frame} : Rich (frame U F) where
+  bound S := by
+    obtain ⟨n, hn⟩ := Free.exists_tendsto (U := U)
+    have b (i : ι) : ∃ T, ∀ k ≤ n i, S k i ≤ T := by
+      obtain ⟨T, h⟩ := ((Set.finite_Iic (n i)).image (fun k => S k i)).bddAbove
+      exact ⟨T, fun k hk => h ⟨k, hk, rfl⟩⟩
+    choose T h using b
+    exact ⟨T, fun k => pad_ae U ((hn.eventually (eventually_ge_atTop k)).mono fun i => h i k)⟩
+
+end Ultra
+
+def Ultra.standard : Ultrafilter (ULift.{1} ℕ) :=
+  Ultrafilter.of (Filter.map ULift.up atTop)
+
+lemma Ultra.down : Tendsto (ULift.down : ULift.{1} ℕ → ℕ) standard atTop :=
+  Tendsto.mono_left (by simp [Tendsto, map_map, Function.comp_def]) (Ultrafilter.of_le _)
+
+instance : Free Ultra.standard := ⟨⟨_, Ultra.down⟩⟩
 
 end
 
@@ -144,41 +186,6 @@ lemma target (x : S.st.X (S.r A)) (hx : Center x) :
   obtain ⟨b, l, -, h⟩ := whiten S x hx 1 (by decide) (.of_forall fun _ => mul_one _) tends
   exact ⟨b, l, h⟩
 
-lemma exists_white : ∃ b : Arrow S (world S), b.White := by
-  obtain ⟨b, hb⟩ := Ultra.exists_arrow (U := U) ⊤ (fun i _ => jump S i) (by
-    intro A x hx
-    obtain ⟨_, l, -⟩ := target S x hx
-    exact ⟨_, l⟩)
-  refine ⟨b, fun n => hb.sync (.of_forall fun _ _ => S.lift_sync _ n),
-    Ultra.robust U (fun i => (node S i).st), ?_, ?_⟩
-  · intro A x hx
-    obtain ⟨y, ly, ny⟩ := target S x hx
-    have e : b.gen.pt x = y := Region.ext ((hb.gen hx).unique ly)
-    exact e.symm ▸ ny
-  intro A k hk
-  let m := fun i => N i / k
-  have hm : ∀ᶠ i in U, m i * k = N i :=
-    (dvd k hk).mono fun _ => Nat.div_mul_cancel
-  let p : G.Patch U := ⟨_, hm⟩
-  choose f hf using fun (i : I) (hi : p i) =>
-    mul_powReg (S.st.X.scaled (√(N i))⁻¹) (S.r A) (n := m i) (k := k) (m := N i) hi
-  obtain ⟨g, hg⟩ := Ultra.pow_assembly ((world S).r A) (reg S A m) k p f
-  refine ⟨reg S A m, g, fun x hx => ?_⟩
-  obtain ⟨y, ly, cy, ny⟩ := whiten S x hx k hk hm (tends_div k hk)
-  have l := hb.gen hx
-  rw [Ultra.aGen_top] at l
-  refine ⟨y, cy, ny, hg l ly ?_⟩
-  intro i hi
-  change f i hi ▷ᵍ powPt (scalePt (√(N i))⁻¹ (powPt x (m i))) k =
-    scalePt (√(N i))⁻¹ (powPt x (N i))
-  rw [scalePt_pow, scalePt_pow, hf]
-
 end White
-
-variable [RescaleAPI.{1}] [ResetAPI]
-  [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
-
-theorem exists_white (S : Scene ν F) : ∃ T, ∃ a : Arrow S T, a.White :=
-  ⟨_, White.exists_white S⟩
 
 end OAI.NumberTheory.HeckeWeil.G.Scene

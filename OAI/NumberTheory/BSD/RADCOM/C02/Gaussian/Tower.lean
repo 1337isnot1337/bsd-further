@@ -1,7 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Gaussian.Clones
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stable
-public import OAI.NumberTheory.HeckeWeil.G.GaussianConstruction
+public import OAI.NumberTheory.HeckeWeil.G.DupSplit
+public import OAI.NumberTheory.HeckeWeil.G.Ladder
+public import OAI.NumberTheory.HeckeWeil.G.Query
 
 /-!
 # Locking and Gaussian upgrade
@@ -18,8 +21,8 @@ open OAI.NumberTheory.HeckeWeil AR Ent G
 open Scene Web Filter Topology OAI.NumberTheory.Transcendence.Schanuel.CAT.UL
 
 /-!
-Adaptation of HW G/{Whiten, Query, Pareto, Tower, GaussianConstruction}.
-We restrict to scenes on admissible stages, and require arrows to relay anchors.
+Build the tower directly on admissible stages with arrows that relay anchors.
+The whitened stage already provides the factors needed to install each flip.
 -/
 
 variable {P : Type} {ν : P → ℝ} {F : Frame} {A B : F}
@@ -141,6 +144,25 @@ lemma Locked.lift (ha : Locked ok a n) {b : Arrow T V} (hb : Allowed ok n b) :
 end
 
 section
+variable {ι : Type 1} {U : Ultrafilter ι} [Free U] [ResetAPI]
+
+/-- Bids pass to ultralimits. -/
+private lemma bid_limit {T : ι → Scene ν F} {q : ∀ i, Query (T i) A}
+    {Q : Query (Ultra.scene U T) A}
+    {x : ∀ i, (T i).st.X ((T i).r A)} {y : (Ultra.scene U T).st.X ((Ultra.scene U T).r A)}
+    (hg : Lim (fun i => (q i).g) Q.g.val)
+    (hz : ∀ v, Lim (fun i => (q i).z v) (Q.z v))
+    (hx : Lim x y.val)
+    {c : Spec ν} (hb : ∀ i, Bid c (q i) (x i)) : Bid c Q y :=
+  Ultra.stage_le_lim hx
+    (show Tendsto (fun i => ask c (q i) (x i)) U (𝓝 (ask c Q y)) from
+      ((hx.pair hg).add (tendsto_finsetSum _ fun v _ =>
+        (Ultra.lim_charge v hx (hz v)).const_mul _)).sub (hx.size.pow 2)).wt
+    (.of_forall hb)
+
+end
+
+section
 variable [RescaleAPI.{1}] [ResetAPI] [TransverseAPI.{1}]
   [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
 
@@ -172,7 +194,7 @@ lemma upper (U : Ultrafilter ι) [Free U] {T : ι → Scene ν F} (n : ℕ)
     (R := fun i => (W i).st) (A := (Ultra.scene U W).r A) xn
     (.of_forall fun i => (hw i).normal (center_opt ..))
   have hy : Bid c (b.send q) y := by
-    refine Pareto.bid_limit (q := fun i => (d i).send q) ?_ ?_ ly
+    refine bid_limit (q := fun i => (d i).send q) ?_ ?_ ly
       (fun i => (opt_bid ..).send (w i) (center_opt ..))
     · have h := hb.gen q.cg
       rw [Ultra.aGen_top] at h
@@ -331,6 +353,16 @@ lemma cocone (hk : Stable ok) : ∃ T, Nonempty (d.Cocone T) := by
     rfl
 
 end High
+
+private lemma opt_tends (c : Spec ν) (q : ℕ → Query T A) (r : Query T A)
+    (hg : Tendsto (fun n => (q n).g) atTop (𝓝 r.g))
+    (hz : ∀ v, Tendsto (fun n => (q n).z v) atTop (𝓝 (r.z v))) :
+    Tendsto (fun n => opt c (q n)) atTop (𝓝 (opt c r)) := by
+  rw [tendsto_iff_dist_tendsto_zero]
+  refine squeeze_zero (fun _ => dist_nonneg) (fun _ => (c.good T A).hn_dist ..) ?_
+  have h := (hg.dist (tendsto_const_nhds (x := r.g))).add (tendsto_finsetSum c.places fun v _ =>
+    ((hz v).dist (tendsto_const_nhds (x := r.z v))).const_mul (c.μ v))
+  simpa using h
 
 namespace High.Cocone
 
