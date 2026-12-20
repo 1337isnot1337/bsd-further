@@ -99,6 +99,8 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The contributor compiled Density and tested the three arguments from its caller in isolation. The ideal evaluation used only the three permitted axioms. The whole caller still needs a replay.
 * Lean checked the conversion to logarithmic prices with the existing flat equality as a hypothesis. The axiom check showed only the standard three. The new import for the shared expansion and downstream users still need a replay.
 
+* Lean checked the new line construction together with the actual dimension induction in `checks/Assembly.lean`. This check assumes the price geometry, feedback, speed, diagonal and barrier interfaces. The combined theorem, induction and line used only the three permitted axioms. The full replay must still construct those interfaces.
+
 ## Reproduction
 
 Run these from the checkout with its pinned toolchain. The first command needs only Lean. The focused checks need Mathlib. The wiring check expects the original OpenAI Lean directory in the environment variable `UPSTREAM_LEAN`.
@@ -117,6 +119,8 @@ lake build OAI.NumberTheory.ExtendedRiemannHypothesis.SpectralPrice.TensorPrice
 lake env lean checks/Rates.lean
 lake build OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Square
 lake env lean -DautoImplicit=false checks/Line.lean
+lake build OAI.NumberTheory.HeckeWeil.Flats.Induction
+lake env lean -DautoImplicit=false checks/Assembly.lean
 lake build OAI.NumberTheory.RankCircuits.XL.EC.Lamp OAI.NumberTheory.RankCircuits.XL.EC.Cusp OAI.NumberTheory.RankCircuits.XL.EC.Shoal
 lake env lean -DautoImplicit=false checks/Arithmetic.lean
 lake env lean -DautoImplicit=false checks/Identities.lean
