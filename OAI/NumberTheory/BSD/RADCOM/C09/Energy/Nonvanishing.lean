@@ -58,7 +58,7 @@ public theorem price_nonvanishing (hG : G.Full) (hR : m.R.Trace tr)
   have hV : Vᶜ.Finite := Filter.mem_cofinite.mp (inter_mem (Filter.mem_cofinite.mpr B.cofinite) hag)
   let θ (p : Nat.Primes) := Real.arccos ((tr p : ℝ) / (2 * Real.sqrt p.val))
   obtain ⟨C,hC,h⟩ := (m.trace_control hG.neg_one_mem hR rh inter_subset_left hV).1
-  have hk : polyBound (K V θ) := ⟨C,0,hC,fun d hd => by simpa using (h d hd).1⟩
+  have hk : boundedKernel (K V θ) := ⟨C,hC,fun d hd => (h d hd).1⟩
   have he := continue_kernel hL hlog hV hk (by
     intro i hi
     refine (hi.2 (inc i).2 (inc_small i)).trans (match_powers i ?_)

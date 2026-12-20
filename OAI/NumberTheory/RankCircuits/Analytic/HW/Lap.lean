@@ -36,47 +36,34 @@ lemma test_norm (f : ℝ → ℝ) (s : ℂ) (x : ℝ) :
 
 variable {f : ℝ → ℝ} {s : ℂ}
 
-lemma sub_exp (hg : polyBound f) {a : ℝ} (ha : 0 < a) :
-    ∃ B, 0 < B ∧ ∀ x, 0 ≤ x → |f x| ≤ B * Real.exp (a*x) := by
-  obtain ⟨C,n,hC,h⟩ := hg
-  refine ⟨C * (n.factorial / a^n * Real.exp a), by positivity, fun x hx => (h x hx).trans ?_⟩
-  rw [mul_assoc, mul_assoc, ← Real.exp_add]
-  apply mul_le_mul_of_nonneg_left _ hC.le
-  rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity), mul_comm, ← mul_pow,
-    ← div_le_iff₀' (by positivity), show a+a*x=a*(1+x) by cash]
-  exact Real.pow_div_factorial_le_exp _ (by positivity) _
-
-lemma test_integrable (hf : Continuous f) (hg : polyBound f) (hs : 0 < s.re) :
+lemma test_integrable (hf : Continuous f) (hg : boundedKernel f) (hs : 0 < s.re) :
     IntegrableOn (test f s) (Ioi (0 : ℝ)) := by
-  obtain ⟨a, ha, ha'⟩ := exists_between hs
-  obtain ⟨B, -, hB⟩ := sub_exp hg ha
-  refine ((integrableOn_exp_mul_Ioi (sub_neg.mpr ha') 0).const_mul B).mono'
+  obtain ⟨C,_,hC⟩ := hg
+  refine ((integrableOn_exp_mul_Ioi (neg_neg_of_pos hs) 0).mul_const C).mono'
     (test_cont hf s).aestronglyMeasurable ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-  rw [test_norm, show (a-s.re)*x = -s.re*x+a*x by cash, Real.exp_add, mul_left_comm]
-  exact mul_le_mul_of_nonneg_left (hB x (le_of_lt hx)) (Real.exp_pos _).le
+  rw [test_norm]
+  exact mul_le_mul_of_nonneg_left (hC x (le_of_lt hx)) (Real.exp_pos _).le
 
-
-lemma xlap_diff (hf : Continuous f) (hg : polyBound f) (hs : 0 < s.re) :
+open OAI.NumberTheory.BSD.RADCOM.C09.Energy (Lap) in
+lemma xlap_diff (hf : Continuous f) (hg : boundedKernel f) (hs : 0 < s.re) :
     DifferentiableAt ℂ (xlap f) s := by
   obtain ⟨a, ha, ha'⟩ := exists_between hs
+  obtain ⟨C,hC,h⟩ := hg
   let g := fun x => -x * f x
   have hc : Continuous g := continuous_id.neg.mul hf
-  have hpg : polyBound g := by
-    obtain ⟨C,n,hC,h⟩ := hg
-    refine ⟨C,n+1,hC,fun x hx => ?_⟩
-    rw [pow_succ, ← mul_assoc, mul_comm (C*_)]
-    rw [show g x = -x * f x from rfl, abs_mul, abs_neg, abs_of_nonneg hx]
-    exact mul_le_mul (by cash) (h x hx) (abs_nonneg _) (by cash)
   refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := test f) ((DirSeries.half_open a).mem_nhds ha')
     (.of_forall fun _ => (test_cont hf _).aestronglyMeasurable)
-    (test_integrable hf hg hs) (F' := test g) (test_cont hc _).aestronglyMeasurable ?_
-    (test_integrable hc hpg (s := (a : ℂ)) ha).norm ?_).2.differentiableAt
+    (test_integrable hf ⟨C,hC,h⟩ hs) (F' := test g) (test_cont hc _).aestronglyMeasurable ?_
+    ((Lap.linear ha).int.mul_const C) ?_).2.differentiableAt
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx z hz
-    rw [test_norm, test_norm, Complex.ofReal_re]
-    exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr
-      (mul_le_mul_of_nonneg_right (neg_le_neg (le_of_lt hz)) (le_of_lt hx))) (abs_nonneg _)
+    have hx' : 0 ≤ x := le_of_lt hx
+    rw [test_norm, show g x = -x * f x from rfl, abs_mul, abs_neg, abs_of_nonneg hx',
+      ← mul_assoc, mul_comm (Real.exp _)]
+    exact mul_le_mul (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
+      (mul_le_mul_of_nonneg_right (neg_le_neg (le_of_lt hz)) hx')) hx') (h _ hx')
+        (abs_nonneg _) (by positivity)
   · refine .of_forall fun x z _ => ?_
     unfold test
     refine (((hasDerivAt_id' z).neg.mul_const _).cexp.mul_const _).congr_deriv ?_
@@ -132,8 +119,8 @@ lemma moment_regular (hs : 0 < s.re) : moment s ≠ 0 ∧ DifferentiableAt ℂ m
   let h' := boxC_regular (s := -s) (by simp [hs.ne'])
   ⟨mul_ne_zero h.1 h'.1, h.2.mul (h'.2.comp s differentiableAt_id.neg)⟩
 
-private lemma tent_bound (y : ℝ) : polyBound (fun x => tent (x-y)) :=
-  ⟨width, 0, width_pos, fun x _ => by simp [abs_of_nonneg (tent_nonneg _), tent_le]⟩
+private lemma tent_bound (y : ℝ) : boundedKernel (fun x => tent (x-y)) :=
+  ⟨width, width_pos, fun x _ => by simp [abs_of_nonneg (tent_nonneg _), tent_le]⟩
 
 open OAI.NumberTheory.BSD.RADCOM.C09.Energy (Lap) in
 lemma tent_lap (hs : 0 < s.re) {y : ℝ} (hy : width < y) :

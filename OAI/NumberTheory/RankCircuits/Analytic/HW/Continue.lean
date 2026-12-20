@@ -46,7 +46,7 @@ variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ} {r : ℕ} {E : Weierstra
 
 theorem continue_kernel {T : Table} {L : ℂ → ℂ} (hL : Differentiable ℂ L)
     (hlog : ∀ s : ℂ, 1/2 < s.re → L (s+1) ≠ 0 ∧ logDeriv L (s+1) = -T.tone s)
-    (hS : Sᶜ.Finite) (hky : polyBound (K S θ))
+    (hS : Sᶜ.Finite) (hky : boundedKernel (K S θ))
     (hn : ∀ i : PPIdx, i.1 ∈ S → T.a (inc i) = 2 * Real.cos (ppAngle θ i)) :
     ∀ s : ℂ, 0 < s.re → L (s+1) ≠ 0 ∧
       logDeriv L (s+1) = -(T.hi S).tone s - xlap (K S θ) s / moment s := by
@@ -76,7 +76,7 @@ theorem continued_scores {T : Table} {L : ℂ → ℂ} (hL : IsLFunction E L)
   let Z (s : ℂ) := -(T.hi S).tone s
   let G (s : ℂ) := Z s - xlap (K S θ) s / moment s
   have he (s : ℂ) (hs : 0 < s.re) : L (s+1) ≠ 0 ∧ logDeriv L (s+1) = G s :=
-    continue_kernel hL.1 hlog hS hky.poly_K hn s hs
+    continue_kernel hL.1 hlog hS hky.bound_K hn s hs
   have hz : ContinuousAt Z 0 := (T.hi_tone_diff S hS (by simp)).neg.continuousAt
   intro c hc
   obtain ⟨d,hcd,hdr⟩ := exists_between hc

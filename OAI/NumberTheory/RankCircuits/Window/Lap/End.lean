@@ -22,11 +22,9 @@ def LargeBounds (θ : Nat.Primes → ℝ) (r : ℕ) : Prop :=
     SepBound (X^90) (X^24) (profile S X z (width^2*c) (K S θ))
 
 theorem radial_of_large {θ r} (hf : KernelFacts S)
-    (hp : ∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → |K S θ d| ≤ C) (hb : LargeBounds S θ r) :
+    (hp : boundedKernel (K S θ)) (hb : LargeBounds S θ r) :
     RadialScores S θ r := by
-  refine ⟨?_, fun c hc => ?_⟩
-  · obtain ⟨C,hC,hK⟩ := hp
-    exact ⟨C,0,hC,by simpa using hK⟩
+  refine ⟨hp, fun c hc => ?_⟩
   obtain ⟨c',hcc,hc'⟩ := exists_between hc
   have he : 0 < width^2*(c'-c)/3 :=
     div_pos (mul_pos (pow_pos width_pos _) (sub_pos.mpr hcc)) (by norm_num)

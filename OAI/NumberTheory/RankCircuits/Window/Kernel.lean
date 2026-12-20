@@ -97,20 +97,20 @@ def ppAngle (θ : Nat.Primes → ℝ) (q : PPIdx) : ℝ := ppow q * θ q.1
 def K (θ : Nat.Primes → ℝ) : ℝ → ℝ :=
   kernel S (fun q => 2 * cos (ppAngle θ q))
 
-def polyBound (f : ℝ → ℝ) : Prop :=
-  ∃ (C : ℝ) (n : ℕ), 0 < C ∧ ∀ x, 0 ≤ x → |f x| ≤ C * (1+x)^n
+def boundedKernel (f : ℝ → ℝ) : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ x, 0 ≤ x → |f x| ≤ C
 
 def lap (f : ℝ → ℝ) (σ : ℝ) : ℝ :=
   ∫ x in Set.Ioi (0:ℝ), exp (-σ*x) * f x
 
 /-- Input on scalar primes. -/
 structure KernelFacts : Prop where
-  bound_Z : ∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → |Z S d| ≤ C
+  bound_Z : boundedKernel (Z S)
   lap_Z : ∃ C : ℝ, 0 < C ∧ ∀ᶠ σ in 𝓝[>] 0, |lap (Z S) σ| ≤ C
 
 /-- Target scores for prime kernel. -/
 structure RadialScores (θ : Nat.Primes → ℝ) (r : ℕ) : Prop where
-  poly_K : polyBound (K S θ)
+  bound_K : boundedKernel (K S θ)
   lap_K : ∀ c : ℝ, c < r → ∀ᶠ σ in 𝓝[>] 0, σ * lap (K S θ) σ ≤ -(width^2) * c
 
 lemma tent_nonneg (x : ℝ) : 0 ≤ tent x := le_max_right _ _

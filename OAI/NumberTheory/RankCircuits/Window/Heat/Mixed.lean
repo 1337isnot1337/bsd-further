@@ -87,16 +87,9 @@ lemma mixed_local (D : ℝ) {ε : ℝ} (he : 0 < ε) :
   rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
   nlinarith
 
-/-- Common polynomial bound. -/
+/-- Common bound for the ordinary and clipped kernels. -/
 def MixedBound (d B : ℝ) : Prop :=
   |K S θ d| ≤ B ∧ ∀ a b, |mixed S θ d a b| ≤ B
-
-def MixedPoly : Prop :=
-  ∃ (C : ℝ) (n : ℕ), 0 < C ∧ ∀ d, 0 ≤ d → MixedBound S θ d (C * (1+d)^n)
-
-lemma MixedPoly.poly_K {S θ} (h : MixedPoly S θ) : polyBound (K S θ) := by
-  obtain ⟨C,n,hC,h⟩ := h
-  exact ⟨C,n,hC,fun d hd => (h d hd).1⟩
 
 lemma MixedBound.mono {S θ d B B'} (h : MixedBound S θ d B) (hh : B ≤ B') :
     MixedBound S θ d B' :=
