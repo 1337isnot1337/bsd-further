@@ -89,6 +89,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Shared thermal formula, 855345a3 | 13,946 | 1,906,410 | 72,901,957 | 182,558 (8.74%) |
 | Forecast and cyclotomic lift, b2d11e1b | 13,945 | 1,906,349 | 72,899,773 | 182,619 (8.74%) |
 | Direct sector bounds and PRs #52–53 | 13,937 | 1,904,326 | 72,811,358 | 184,642 (8.84%) |
+| Radial Bose density, d4f25ce4 | 13,934 | 1,903,682 | 72,788,693 | 185,286 (8.87%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -204,6 +205,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The forecast now supplies just the box and optimality estimate used by its callers. The inertia argument reuses the one-step cyclotomic lift from the prime-density proof. The contributor reported focused Lean checks through `Fired` and `Backpost.Fulfill`, builds of `Scouts`, `Swoop` and `ChebotProof`, and two axiom checks. The merged import graph contains one fewer module and 61 fewer lines.
 * [The build at fd534782](https://github.com/1337isnot1337/bsd-further/actions/runs/50598656643) compiled the proof. A local check matched the source and object hashes for all 13,980 reachable modules and ran `checks/Proof.lean` against those objects. The theorem gave the stated equality with only `propext`, `Classical.choice` and `Quot.sound`. This check covers fd534782. Later revisions still need a joint build and the independent comparator check.
 * Using the sector price bounds directly removed five modules and 937 lines. The focused Lean build covered 19 modules through Wire.Conclusion and PanelProof. TeranUpchurch removed unused slope lemmas in [PR #52](https://github.com/1337isnot1337/bsd-further/pull/52) and used GradeAPI directly in [PR #53](https://github.com/1337isnot1337/bsd-further/pull/53). The contributor reported focused Lean builds. The combined import check counted 2,023 fewer lines across the three changes.
+* At d4f25ce4 the affine bounds come from integrating the radial Bose density in three dimensions. This removes the separate piecewise linear construction and saves 644 lines across the proof. The focused Lean build reached Wire.Conclusion. It used the earlier ScoreSector dependency. The combined source passed the import check.
 
 ## Reproduction
 
