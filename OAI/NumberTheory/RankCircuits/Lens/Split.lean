@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Radial
@@ -70,12 +71,6 @@ theorem preimage (s : P.Split g U) {f : Y ⟶ₕ X}
   refine mk ?_; intro x z
   rw [Hom.mem_preimage,Hom.mem_preimage,← Hom.comp_apply,← comm,Hom.comp_apply]
   exact s.dot x
-
-theorem prod (s : P.Split g U) {T : Y.Sub} (t : Q.Split g T) :
-    (P.prod Q).Split g (U.prod T) := by
-  refine mk ?_; intro x z
-  simp [RadialView.prod]
-  exact fun hu hv => ⟨s.dot x hu,t.dot x hv⟩
 
 theorem cut (s : P.Split g U) (on : P.On a b) (x : ℝˢ) : P.Split g ((P x).image U) :=
   s.image fun _ => on.comm _ _

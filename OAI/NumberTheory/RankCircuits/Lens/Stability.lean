@@ -95,12 +95,6 @@ theorem preimage (s : ScalarStableFor z w g T) {f : X ⟶ₕ Y}
   rw [Hom.mem_preimage,Hom.mem_preimage,← Hom.comp_apply,← comm c hc,Hom.comp_apply]
   exact s.dot hc
 
-theorem prod (s : ScalarStableFor z v g U) (t : ScalarStableFor z w g T) :
-    ScalarStableFor z (fun A => (v A).prod (w A)) g (U.prod T) := by
-  refine mk ?_
-  intro c hc x; simp
-  exact fun hx hy => ⟨s.dot hc hx,t.dot hc hy⟩
-
 end ScalarStableFor
 
 namespace StableFor
@@ -122,10 +116,6 @@ theorem inf (s : StableFor z P v g U) (t : StableFor z P v g V) :
 theorem sup (s : StableFor z P v g U) (t : StableFor z P v g V) :
     StableFor z P v g (U ⊔ V) :=
   ⟨s.split.sup t.split,s.scalar.sup t.scalar⟩
-
-theorem prod (s : StableFor z P v g U) (t : StableFor z Q w g T) :
-    StableFor z (P.prod Q) (fun A => (v A).prod (w A)) g (U.prod T) :=
-  ⟨s.split.prod t.split,s.scalar.prod t.scalar⟩
 
 theorem image (s : StableFor z P v g U) {f : X ⟶ₕ Y}
     (radial : ∀ x, (Q x).comp f = f.comp (P x))

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Lens.Rate
@@ -15,10 +16,10 @@ set_option synthInstance.maxSize 4096
 open RateGrid
 open scoped Tally
 
-variable {g G : Scale} {κC : HX.Sig G} {C : HX G κC} {s : Slot}
+variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {s : Slot}
 
 namespace RadialView
-variable {X Y : C.Obj}
+variable {X : C.Obj}
 
 /-- Horizontal length.
 Upper mesh integral of dimensions of radial prefix projections. -/
@@ -35,7 +36,7 @@ def hl' (P : RadialView X) (s : Slot) (U : X.Sub) : G.R :=
 @[legal] theorem legal_hl' : Legal (@hl' G _ C) := by unfold hl'; legal
 
 namespace On
-variable {P : RadialView X} {Q : RadialView Y} {U V : X.Sub}
+variable {P : RadialView X} {U V : X.Sub}
 
 theorem hl_sum (p : P.On s.a s.b) (U : X.Sub) :
     P.hl s U = (s.hrate G / N G) *
@@ -138,21 +139,6 @@ theorem hl_le (p : P.On s.a s.b) (hs : s.InRange G) (U : X.Sub) :
 theorem hl_ge (p : P.On s.a s.b) (hs : s.InRange G) (U : X.Sub) :
     G.res s.b⁻¹ * U.dim ≤ P.hl s U := by
   simpa [p.hl_bot] using p.hl_slope_lower hs (bot_le (a:=U))
-
-theorem hl_prod (p : P.On s.a s.b) (q : Q.On s.a s.b) (U : X.Sub) (V : Y.Sub) :
-    (P.prod Q).hl s (U.prod V) = P.hl s U + Q.hl s V := by
-  have lp : Legal P := p.legal
-  have lq : Legal Q := q.legal
-  unfold hl; focus_sum
-  intro i
-  rw [← mul_add, ← Obj.Sub.dim_prod]
-  congr 2
-  apply Obj.Sub.ext
-  rw [Obj.El.forall_pair]
-  simp [hx_mem,RadialView.prod,Obj.El.exists_pair]
-  intro x y
-  exact ⟨by rintro ⟨_,_,⟨u,v⟩,a,b⟩; exact ⟨⟨_,u,a⟩,⟨_,v,b⟩⟩,
-    by rintro ⟨⟨_,u,a⟩,⟨_,v,b⟩⟩; exact ⟨_,_,⟨u,v⟩,a,b⟩⟩
 
 end On
 end RadialView
