@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.BigOperators.Expect
@@ -83,33 +84,27 @@ lemma Web.Hits.bound {G : Web I d} (g : G.Hits τ) (A B : I → Prop) :
   exact or_iff_not_imp_right.mpr fun h ↦ ⟨⟨hi, h⟩, hj⟩
 
 
-/-- Greedy hitting set for events of density ≥ τ. -/
-private lemma greedy (ok : I → J → Prop) (hτ : τ ≤ 1)
+/-- Hitting set for events of density ≥ τ, by counting length-`k` tuples. -/
+private lemma greedy (ok : I → J → Prop)
     (k : ℕ) (s : Finset J) (hs : ∀ j ∈ s, τ ≤ 𝔼 i, mark (ok i j))
     (hk : (1 - τ)^k * #s < 1) :
     ∃ t : Finset I, #t ≤ k ∧ ∀ j ∈ s, ∃ i ∈ t, ok i j := by
-  induction k generalizing s with
-  | zero =>
-    have : #s < 1 := by exact_mod_cast (show (#s : ℝ) < 1 from by simpa using hk)
-    have : s = ∅ := card_eq_zero.mp (by omega)
-    exact ⟨∅, by simp [this]⟩
-  | succ k ih =>
-    have : 𝔼 i, ∑ j ∈ s, mark (¬ok i j) ≤ (1-τ) * #s := by
-      rw [expect_sum_comm, mul_comm]
-      refine (sum_le_card_nsmul _ _ (1-τ) ?_).trans_eq (nsmul_eq_mul ..)
-      intro j hj
-      simp only [mark.not, expect_sub_distrib, Fintype.expect_const]
-      exact sub_le_sub_left (hs j hj) _
-    obtain ⟨i, _, hi⟩ := exists_le_of_expect_le univ_nonempty this
-    rw [sum_mark] at hi
-    rw [pow_succ, mul_assoc] at hk
-    obtain ⟨t, ht, hj⟩ := ih {j ∈ s | ¬ok i j} (fun j h ↦ hs j (mem_filter.mp h).1)
-      (lt_of_le_of_lt (mul_le_mul_of_nonneg_left hi (pow_nonneg (sub_nonneg.mpr hτ) _)) hk)
-    refine ⟨insert i t, (card_insert_le ..).trans (by omega), fun j h ↦ ?_⟩
-    by_cases hh : ok i j
-    · exact ⟨i, mem_insert_self .., hh⟩
-    obtain ⟨i', hi', hh'⟩ := hj j (mem_filter.mpr ⟨h,hh⟩)
-    exact ⟨i', mem_insert_of_mem hi', hh'⟩
+  let bad j := Fintype.piFinset fun _ : Fin k ↦ ({i | ¬ok i j} : Finset I)
+  have hlt : (#(s.biUnion bad) : ℝ) < #(univ : Finset (Fin k → I)) := by
+    refine ((Nat.cast_le (α := ℝ)).mpr card_biUnion_le).trans_lt ?_
+    rw [Nat.cast_sum]
+    refine (sum_le_card_nsmul s _ (((1 - τ) * Fintype.card I) ^ k) fun j hj ↦ ?_).trans_lt ?_
+    · rw [Fintype.card_piFinset_const, Nat.cast_pow]
+      refine pow_le_pow_left₀ (Nat.cast_nonneg _) ((div_le_iff₀ (by positivity)).mp ?_) _
+      simpa only [← sum_mark, ← Fintype.expect_eq_sum_div_card, mark.not, expect_sub_distrib,
+        Fintype.expect_const] using sub_le_sub_left (hs j hj) 1
+    · rw [nsmul_eq_mul, mul_pow, mul_left_comm (#s : ℝ), ← mul_assoc, card_univ,
+        Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
+      simpa only [one_mul] using mul_lt_mul_of_pos_right hk (by positivity)
+  obtain ⟨f, -, hf⟩ := exists_mem_notMem_of_card_lt_card (Nat.cast_lt.mp hlt)
+  refine ⟨univ.image f, card_image_le.trans (by simp), fun j hj ↦ ?_⟩
+  by_contra! h
+  exact hf (by simpa [bad] using ⟨j, hj, fun a ↦ h _ (mem_image_of_mem f (mem_univ a))⟩)
 
 omit [Nonempty I] in
 lemma pair_avg [Fintype J] (f : I × J → ℝ) :
@@ -130,7 +125,7 @@ private lemma sparse (hτ : τ ≤ 1) (hb : (1-τ)^b < (1/4 : ℝ)) :
     refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left hn' (pow_nonneg hp _)) ?_
     rw [pow_mul, ← mul_pow]
     exact pow_lt_one₀ (by positivity) (by linarith) Fintype.card_ne_zero
-  obtain ⟨t, ht, hs⟩ := greedy ok hτ _ s (fun y h ↦ by simpa [s] using h) miss
+  obtain ⟨t, ht, hs⟩ := greedy ok _ s (fun y h ↦ by simpa [s] using h) miss
   refine ⟨t, ht, fun A B h ↦ ?_⟩
   by_contra! hτ'
   let y : Set I × Set I := (A,B)
