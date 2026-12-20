@@ -9,7 +9,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
-open OAI.NumberTheory.Transcendence.Tensor
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits
 open Filter Topology
 open scoped Classical
 
@@ -63,43 +63,19 @@ lemma tendsto_soft {J : Type*} [Fintype J] {l : Filter I} {r : ℝ}
     rfl
 
 
-lemma width_move (p : Price W v) [Fintype T] [Nonempty T]
-    (f g : T → S) {D : ℝ} (h : ∀ i, p.d (f i) (g i) ≤ D) :
-    |W (Finset.univ.image f) - W (Finset.univ.image g)| ≤ Fintype.card T * D := by
-  let L := Layout.shared (@id T) (Fin 2)
-  let t := shared T (Fin 2) K
-  have eqn (f : T → S) :
-      p.real (L.map f) t = W (Finset.univ.image f) * Real.log 2 := by
-    have hh := (p.pull f).val_shared (@id T) (Fin 2)
-    simpa [FlexPrice.real,pull_val,L,t] using congrArg (WithBot.unbotD 0) hh
-  have hh := p.move_le L t f g (fun i _ => h i)
-  rw [eqn,eqn, ← sub_mul, abs_mul, abs_of_pos (Real.log_pos (by norm_num : (1:ℝ)<2))]
-    at hh
-  rw [Nat.card_fun, Nat.card_fin, Nat.cast_pow, Real.log_pow, Nat.card_eq_fintype_card,
-      ← mul_assoc, mul_comm D] at hh
-  exact le_of_mul_le_mul_right (by simpa using hh) (Real.log_pos (by norm_num : (1:ℝ)<2))
-
-
-lemma width_le (p : Price W v) (a : S) {s : Finset S} (hs : s.Nonempty)
-    {D : ℝ} (h : ∀ i ∈ s, p.d i a ≤ D) :
-    W s ≤ s.card * D := by
-  have := hs.to_subtype
-  have hh := le_of_abs_le (p.width_move ((↑) : s → S) (fun _ => a) (fun i => h i i.2))
-  rw [show Finset.univ.image ((↑) : s → S) = s by ext; simp] at hh
-  rw [show Finset.univ.image (fun _ : s => a) = {a} by ext; simp [eq_comm]] at hh
-  simpa [p.width_singleton] using hh
-
 lemma eventually_width_le {Ws : I → Finset S → ℝ} (l : Filter I)
     (ps : ∀ i, Price (Ws i) v)
     (hb : ∀ a b, ∃ C, ∀ᶠ i in l, (ps i).d a b ≤ C)
     {s : Finset S} (hs : s.Nonempty) :
     ∃ C, ∀ᶠ i in l, Ws i s ≤ C := by
   let a := hs.choose
-  choose C hC using fun x => hb x a
-  refine ⟨s.card * s.sup' hs C, ?_⟩
+  choose C hC using fun x => hb a x
+  refine ⟨∑ x ∈ s, C x, ?_⟩
   filter_upwards [eventually_all.mpr (fun x : s => hC x)] with i hi
-  exact (ps i).width_le a hs (fun x hx => (hi ⟨x,hx⟩).trans (Finset.le_sup' _ hx))
-
+  rw [← show (QPrice.ofUnitPrice (ps i)).width s = Ws i s from QPrice.ofPrice_width _ _ _ hs]
+  refine ((QPrice.ofUnitPrice (ps i)).width_le_star a s).trans ?_
+  rw [(ps i).unit_d, (ps i).d_self, zero_add]
+  exact Finset.sum_le_sum fun x hx => hi ⟨x,hx⟩
 
 lemma eventually_val_le {Ws : I → Finset S → ℝ} (l : Filter I)
     (ps : ∀ i, Price (Ws i) v)

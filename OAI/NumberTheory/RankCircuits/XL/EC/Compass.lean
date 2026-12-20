@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Astrolabe
@@ -137,11 +138,14 @@ private lemma navigate (a b v : K[X]) (c : K)
     have ne : C c ≠ 0 := C_ne_zero.mpr nc
     simp only [jets_succ]
     refine ⟨⟨u,w⟩,⟨w,peel e k ?_⟩,⟨h,peel e k ?_⟩,⟨g,peel e k ?_⟩⟩
-    · rw [show 12*v*∂(∂v) = 11 * ((∂v)^2 - H a b) by kron_ideal [pv,ne]]
+    · rw [show 12*v*∂(∂v) = 11 * ((∂v)^2 - H a b) by
+        apply mul_left_cancel₀ (pow_ne_zero 2 ne); linear_combination pv]
       exact mul_mem (ofNat_mem ..) (sub_mem (pow_mem w _) h)
-    · rw [show 12*v*∂(H a b) = 20 * (∂v*H a b + G a b) by kron_ideal [ph,ne]]
+    · rw [show 12*v*∂(H a b) = 20 * (∂v*H a b + G a b) by
+        apply mul_left_cancel₀ ne; linear_combination ph]
       exact mul_mem (ofNat_mem ..) (add_mem (mul_mem w h) g)
-    · rw [show 12*v*∂(G a b) = 30 * (∂v*G a b + (H a b)^2) by kron_ideal [pg,ne]]
+    · rw [show 12*v*∂(G a b) = 30 * (∂v*G a b + (H a b)^2) by
+        apply mul_left_cancel₀ ne; linear_combination pg]
       exact mul_mem (ofNat_mem ..) (add_mem (mul_mem w g) (pow_mem h _))
 
 private lemma line (x y : K) :

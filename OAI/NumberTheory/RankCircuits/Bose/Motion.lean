@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Basic
@@ -19,14 +20,25 @@ variable {S K : Type} {W : Finset S → ℝ}
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
+open OAI.NumberTheory.RankCircuits.ScoreSector
+open Trial
+
 variable {X I : Type}
 
 lemma Extends.sector {f : S → S'} (h : Q.Extends f P)
     {L : Layout S X} (hL : L.supp.Finite) {w : X → ℝ} (hw : L.IsScore w) (T : X → K) :
     Q.sector (L.map f) w T = P.sector L w T := by
-  have := Q.sector_scale P hL f id hw T zero_lt_one
-    (fun M _ D => by rw [one_mul,Layout.map_id]; exact congrArg (WithBot.unbotD 0) (h M D))
-  simpa using this
+  have eq (d : Trial L) (x : d.A) : d.mPay Q f w T x = d.payoff P w T x := by
+    have e : Q.real (d.M.map f) (d.read T) = P.real d.M (d.read T) :=
+      congrArg (WithBot.unbotD 0) (h d.M (d.read T))
+    rw [mPay, payoff, e]
+  apply le_antisymm
+  · refine Q.sector_map_le_of_hist hL f fun d hd _ x hx => ?_
+    rw [eq]
+    exact P.payoff_le_sector (hd.flat hw) hx
+  · refine P.sector_le_of_hist fun d hd x hx => ?_
+    rw [← eq]
+    exact Q.mPay_le_sector f (hd.flat hw) hx
 
 lemma sector_between (P : Price W v)
     {L : Layout I X} (hL : L.supp.Finite) {w a b : X → ℝ}
@@ -36,9 +48,17 @@ lemma sector_between (P : Price W v)
     (hw : ∀ x, T x ≠ 0 → w x ≤ (1-t)*a x + t*b x) :
     P.sector (L.map h) w T ≤
       (↑(1-t):EReal)*P.sector (L.map f) a T + t*P.sector (L.map g) b T := by
-
-  exact P.sector_interp P P hL h f g ha hb (sub_nonneg.mpr ht.2) ht.1
-    (fun M _ D => P.real_between M D f g h ht (fun i _ => hm i)) hw
+  refine P.sector_map_le_of_hist hL h fun d hd _ x hx => ?_
+  refine le_trans ?_ (add_le_add
+    (mul_le_mul_of_nonneg_left (P.mPay_le_sector f (hd.flat ha) hx) (by exact_mod_cast sub_nonneg.mpr ht.2))
+    (mul_le_mul_of_nonneg_left (P.mPay_le_sector g (hd.flat hb) hx) (by exact_mod_cast ht.1)))
+  rw [← EReal.coe_mul, ← EReal.coe_mul, ← EReal.coe_add, EReal.coe_le_coe_iff,
+    mPay, mPay, mPay, ← mul_div_assoc, ← mul_div_assoc, ← add_div, mul_add, mul_add t,
+    add_add_add_comm _ ((1-t) * _)]
+  refine div_le_div_of_nonneg_right (add_le_add
+    (P.real_between _ _ f g h ht (fun i _ => hm i)) ?_) d.cast_len_pos.le
+  rw [score, score, score, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun _ _ => hw _ (read_ne_zero_iff.mp hx _)
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 

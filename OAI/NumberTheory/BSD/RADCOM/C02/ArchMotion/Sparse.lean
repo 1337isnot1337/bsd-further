@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Splice
 import all OAI.NumberTheory.RankCircuits.PriceGeometry.Splice
 import all OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Exterior
-import all OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Cut
+import all OAI.NumberTheory.RankCircuits.PriceGeometry.Slant
 
 set_option autoImplicit false
 
@@ -79,35 +80,7 @@ section cuts
 
 variable {Q b : ℕ} (v : AbsoluteValue ℂ ℝ) (e : X ≃ Fin Q)
 
-private def plus : Cut v X (Level Q (b+1)) (Level Q (b+2)) :=
-  ⟨fun i r k => create ℂ (e i) k r,
-    fun j t k => contract ℂ (e j) t k,
-    fun _ _ _ => v_create .., fun _ _ _ => v_contract ..⟩
-
-private def minus : Cut v X (Level Q (b+1)) (Level Q b) :=
-  ⟨fun i t k => create ℂ (e i) t k,
-    fun j r k => contract ℂ (e j) k r,
-    fun _ _ _ => v_create .., fun _ _ _ => v_contract ..⟩
-
 omit [Fintype X] [Nonempty X]
-
-private lemma plus_entry (i j : X) (r t : Level Q (b+1)) :
-    (plus v e).eval ((i,j),r,t) =
-      (contract (b:=b+1) ℂ (e j) * create (b:=b+1) ℂ (e i)) t r := by
-  rw [Matrix.mul_apply]
-  exact Finset.sum_congr rfl fun _ _ => mul_comm ..
-
-private lemma minus_entry (i j : X) (r t : Level Q (b+1)) :
-    ((minus v e).eval ∘ flipY) ((i,j),r,t) =
-      (create (b:=b) ℂ (e i) * contract (b:=b) ℂ (e j)) t r := rfl
-
-private lemma cut_sum :
-    (plus (b:=b) v e).eval + (minus v e).eval ∘ flipY = tmul (wire X ℂ) (wire _ ℂ) := by
-  funext ⟨⟨i,j⟩,r,t⟩
-  rw [Pi.add_apply, plus_entry, minus_entry, ← Matrix.add_apply, anticommutator]
-  by_cases h : i = j
-  · simp [h, Matrix.one_apply, wire, eq_comm]
-  · simp [h, wire]
 
 private lemma sparse_plus : Sparse ((plus (b:=b) v e).eval) := by
   constructor
@@ -147,16 +120,6 @@ private lemma sparse_minus : Sparse ((minus (b:=b) v e).eval ∘ flipY) := by
 
 end cuts
 
-private lemma levelVol (Q b : ℕ) [Nonempty (Level Q b)] :
-    vol (Level Q b) ≤ Q := by
-  have h : (Nat.card (Level Q b) : ℝ) ≤ 2 ^ Q := by
-    rw [Nat.card_eq_fintype_card, card_level]
-    exact_mod_cast Nat.choose_le_two_pow Q b
-  apply (log_le_log (by exact_mod_cast Nat.card_pos) h).trans
-  rw [log_pow]
-  exact mul_le_of_le_one_right (by positivity) (by
-    exact (log_le_sub_one_of_pos (by norm_num)).trans (by norm_num))
-
 /-- Sparse four-terminal decomposition for exact wire distances. -/
 public lemma sparse_splice (hτ : τ ∈ Set.Icc 0 1)
     (hex : ExactSegment p site τ d) (s : ℝ) :
@@ -166,8 +129,8 @@ public lemma sparse_splice (hτ : τ ∈ Set.Icc 0 1)
       Routes p V site τ s 0 L ∧ Routes p V' site τ s 0 R := by
   have unit (q) (hq : q = L ∧ vol X * d ≤ s ∨ q = R ∧ vol X * d ≤ -s) :
       Routes p (tmul (wire X ℂ) (wire Unit ℂ)) site τ s 0 q := by
-    have hn : Near p.dist site τ d 0 0 := fun i j => by rw [hex]; simp
-    simpa using routes_id p hτ hq hn (vol_nonneg X) (by simp)
+    have hn : Near p.dist site τ d 0 := fun i j => by rw [hex]; simp
+    simpa using routes_id p hτ hq hn (vol_nonneg X) le_rfl
   have hu : vol Unit ≤ exp (vol X) := by
     rw [show vol Unit = 0 by simp [vol]]; positivity
   rcases le_or_gt (vol X * d) s with hl | hl

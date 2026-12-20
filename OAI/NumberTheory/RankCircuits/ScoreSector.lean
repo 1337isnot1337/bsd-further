@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.ScoreSector.Move
+public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Movement
+public import Mathlib.Data.EReal.Inv
 public import OAI.NumberTheory.RankCircuits.ScoreSector.Wire
 
 /-!
@@ -29,7 +31,6 @@ Main API, in `OAI.NumberTheory.ExtendedRiemannHypothesis.Price` unless otherwise
   `sector_le_of_rectangle` (finite subrectangles),
   `sector_le_of_finite_match` (match finite set of entries),
   `sector_le_of_pull_contract_finsum` (infinite locally finite contraction).
-* `Move`: `sector_move_on`, `sector_interp`, `sector_scale`.
 * `Product`: `sector_tmul`, `sector_tpi`, `sector_tpow`.
 * `Sum`: `sector_sum_le_soft`, `sector_sum_le`, `sector_le_soft_entry`,
   `sector_const_eq` using embedding `OAI.NumberTheory.RankCircuits.ScoreSector.embedBot`

@@ -45,14 +45,36 @@ private lemma invariant (A B c U V p t : F)
   have r : W^2 = -(p^4*(p-1)) + (-(p^3+p-1))*W := by
     dsimp [W]; linear_combination (p-1)*quad
   have s : U = W/(p-1) := (eq_div_iff p1).mpr rfl
-  unfold I disc H L
-  rw [ea,eb,t']
-  field_simp
-  rw [ec]
-  field_simp
-  rw [e,s]
-  field_simp
-  kron_ideal [r]
+  have h : H t * (p*(p-1))^2 = (p^2-p+1)^3 := by
+    unfold H
+    rw [t']
+    field_simp
+    ring
+  have i : I A B * (U+1)^2 = (p^2-p+1) * L t * p^2 := by
+    unfold I L
+    rw [ea,eb,t']
+    field_simp
+    rw [ec]
+    field_simp
+    rw [e,s]
+    field_simp
+    clear * - r
+    grind -zetaDelta only
+  have hd : disc A B c * (U+1)^6 = t * p^8 * (p-1)^2 := by
+    unfold disc
+    rw [ea,eb,t']
+    field_simp
+    rw [ec]
+    field_simp
+    rw [e,s]
+    field_simp
+    clear * - r
+    grind -zetaDelta only
+  apply mul_right_cancel₀ (pow_ne_zero 6 u1)
+  rw [mul_right_comm, mul_right_comm (disc A B c), hd,
+    show I A B ^ 3 * (U+1)^6 = (I A B * (U+1)^2)^3 by ring, i,
+    mul_pow, mul_pow, ← h]
+  ring
 
 def Route (j : F) : Prop :=
   ∃ t : F, j*t = H t * L t ^ 3 ∧ IsSquare (E t)
@@ -110,7 +132,8 @@ private lemma course (j A B c u v w z : F)
   · use (2*(p-1)*U+(p^3+p-1))/(p*(p-1))
     unfold E T
     field_simp
-    kron_ideal [quad]
+    clear * - quad
+    grind -zetaDelta only
 
 variable {D : WeierstrassCurve F} [D.IsShortNF] {P Q : Pt D}
 
@@ -201,7 +224,8 @@ lemma level [D.IsElliptic] (f : Full D) : Route D.j := by
   rw [one,two] at t
   have nc : c ≠ 0 := by
     unfold disc at dn
-    kron_ideal [dn,t.2]
+    clear * - dn t
+    grind -zetaDelta only
   have step (i k r) (s : i ≠ 0 ∧ k ≠ 0 ∧ r ≠ 0 ∧ k = i+1 ∧ r = i-1) :
       X i ^ 2 * X k * X r = c*(1-X i) := by
     rw [(m i k r s).2]; kron_ideal [t.2]

@@ -1,9 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Interface
 import OAI.NumberTheory.RankCircuits.PriceGeometry.Insert
 import OAI.NumberTheory.RankCircuits.PriceGeometry.Crossing
-import OAI.NumberTheory.RankCircuits.PriceGeometry.Landscape
+import OAI.NumberTheory.BSD.RADCOM.C02.ArchMotion.Grid
 import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Comparison
 
 noncomputable section
@@ -22,10 +23,7 @@ def raw (S : Type) : Set (Distance S) :=
 
 lemma mem_raw (p : OAI.NumberTheory.ExtendedRiemannHypothesis.Price W v) : p.d ∈ raw S := ⟨K,inferInstance,v,W,p,rfl⟩
 
-lemma d_eq (p : OAI.NumberTheory.ExtendedRiemannHypothesis.Price W v) : (QPrice.ofUnitPrice p).dist = p.d := by
-  funext x y
-  exact QPrice.ofPrice_width _ _ _ (by simp)
-
+open OAI.NumberTheory.ExtendedRiemannHypothesis.Price (unit_d)
 
 lemma eval_tendsto {ι : Type*} {l : Filter ι} {g : ι → Distance S}
     (hg : Tendsto g l (𝓝 d)) (x y : S) :
@@ -59,7 +57,7 @@ lemma kd_tendsto (site : Bool → Knot → S) (d : Distance S) (z : Grid Bool) :
   (tendsto_d d _ _).mul_const _
 
 lemma knot_convex (hd : d ∈ closure (raw S))
-    (site : Bool → Knot → S) (length : Bool → ℝ) (hl : ∀ j, 0 ≤ length j)
+    (site : Bool → Knot → S) (length : Bool → ℝ)
     {t : ℝ} (ht : t ∈ Ioo 0 1)
     (hs : ∀ j i k, d (site j i) (site j k) = |coord t i - coord t k| * length j) :
     kd site d (fun _ => M) ≤
@@ -77,16 +75,16 @@ lemma knot_convex (hd : d ∈ closure (raw S))
   obtain ⟨C,h0,hC⟩ := (exists_gt (max 0 c)).imp (fun _ h => max_lt_iff.mp h)
   have hb (j k) : vol (N.Leg j) < C ∧ d a (site j k) < C :=
     max_lt_iff.mp (lt_of_le_of_lt (hc ⟨(j,k),rfl⟩) hC)
-  obtain ⟨η,hη,h⟩ := landscape ht hl hf h0.le
+  obtain ⟨η,hη,h⟩ := landscape (length := length) ht hf h0.le
   have h₁ : ∀ᶠ e in 𝓝[raw S] d, ∀ j k, e a (site j k) ≤ C :=
     eventually_all.mpr fun j => eventually_all.mpr fun k =>
       (tendsto_d d ..).eventually (ge_mem_nhds (hb j k).2)
   have h₂ : ∀ᶠ e in 𝓝[raw S] d, ∀ z, kd site e z ≤ f z :=
     eventually_all.mpr fun z => (kd_tendsto site d z).eventually
       (ge_mem_nhds (lt_add_of_pos_right _ (half_pos hε)))
-  have h₃ : ∀ᶠ e in 𝓝[raw S] d, ∀ j, Near e (site j) t (length j) 0 η := by
+  have h₃ : ∀ᶠ e in 𝓝[raw S] d, ∀ j, Near e (site j) t (length j) η := by
     refine eventually_all.mpr fun j => eventually_all.mpr fun i => eventually_all.mpr fun k => ?_
-    refine (((tendsto_d d (site j i) (site j k)).sub_const _).abs.mul_const _).eventually
+    refine ((tendsto_d d (site j i) (site j k)).sub_const _).abs.eventually
       (ge_mem_nhds ?_)
     simpa [hs]
   apply le_of_tendsto (kd_tendsto site d _)
@@ -96,13 +94,13 @@ lemma knot_convex (hd : d ∈ closure (raw S))
   have eq (z) : p.val (N.map (place site z)) (wire _ K) = ↑(kd site P.d z) := by
     simp only [N, Layout.wire, Layout.map_prod, Layout.map_atom]
     rw [p.val_wire]
-    simp [place,p,d_eq,kd]
+    simp [place,p,unit_d,kd]
   have fin := h p site a
-    (by rw [d_eq]; exact he₁ false L) (by rwa [d_eq]) 0 (by rwa [d_eq])
-    0 (Drift.zero _ _) N (wire _ K)
-    (fun j => by simpa using (hb j L).1.le)
-    (fun z => by simpa only [eq,WithBot.coe_le_coe,Pi.zero_apply,zero_add] using he₂ z)
-  simpa only [eq,WithBot.coe_le_coe,Pi.zero_apply,zero_add] using fin
+    (by rw [unit_d]; exact he₁ false L) (by rwa [unit_d]) (by rwa [unit_d])
+    N (wire _ K)
+    (fun j => (hb j L).1.le)
+    (fun z => by simpa only [eq,WithBot.coe_le_coe] using he₂ z)
+  simpa only [eq,WithBot.coe_le_coe] using fin
 
 lemma convex (hd : d ∈ closure (raw S)) (x y z X Y Z : S) (t : ℝ) (ht : t ∈ Icc 0 1)
     (hx : Between d x y z t) (hX : Between d X Y Z t) :
@@ -120,12 +118,9 @@ lemma convex (hd : d ∈ closure (raw S)) (x y z X Y Z : S) (t : ℝ) (ht : t �
     · exact hx
     · exact hX
   let len (j) := d (site j L) (site j R)
-  have hl (j) : 0 ≤ len j := by
-    let := hp.space
-    exact dist_nonneg (x:=site j L)
   apply le_of_mul_le_mul_right _ (log_pos (by norm_num : (1:ℝ)<2))
   rw [add_mul,mul_assoc,mul_assoc t]
-  refine knot_convex hd site len hl ⟨ht₀,ht₁⟩ ?_
+  refine knot_convex hd site len ⟨ht₀,ht₁⟩ ?_
   intro j i k
   unfold len
   cases i <;> cases k
@@ -153,7 +148,7 @@ lemma laws (hd : d ∈ closure (raw S)) : WireLaws d where
       ((conv ..).max (conv ..))
     filter_upwards [self_mem_nhdsWithin] with e he
     obtain ⟨_,_,_,_,p,rfl⟩ := he
-    rw [← d_eq]
+    rw [← unit_d]
     exact crossing _ (fun _ => p.ultra.apply_intCast_le_one (by simp) (map_one _) (by intro x; simp))
       x y z w t u δ ht hu hl hr a b a' b'
 

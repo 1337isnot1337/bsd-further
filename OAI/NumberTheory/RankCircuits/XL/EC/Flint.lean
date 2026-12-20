@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Transport
 public import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
-public import OAI.NumberTheory.RankCircuits.XL.EC.WindCore
+public import OAI.NumberTheory.RankCircuits.XL.EC.Kron
 
 @[expose] public section
 noncomputable section

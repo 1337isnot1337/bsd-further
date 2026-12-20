@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lookup.Line
 public import OAI.NumberTheory.EllipticRank.XTR.Lookup.Partition
@@ -96,6 +97,17 @@ lemma compile (mask : Mask A S m n) {p : A → Perm X} (f : Factors l p ok) :
 def Pres (k : X → Y) (strong : Bool) (p : Perm X) :=
   Respects k p ∧ (strong → Keeps k p)
 
+private theorem tableFactors [Finite A] [Finite X] (k : X → Y)
+    (x : Nat.card X ≤ 2^n) (strong : Bool)
+    (p : A → Perm X) (h : ∀ i, Pres k strong (p i)) :
+    Factors (4*n) p (Pres k strong) := by
+  by_cases b : strong
+  · have f := factors_keeps k x p (fun i => (h i).2 b)
+    exact (f.pad (by omega) (fun _ => rfl)).mono fun _ e =>
+      ⟨Keeps.respects k e, fun _ => e⟩
+  · exact (factors_respects k x p (fun i => (h i).1)).mono
+      fun _ e => ⟨e, fun eq => absurd eq b⟩
+
 /-- Compile permutation table with scratch and partition constraint. -/
 theorem lookup [Finite A] [Finite S] [Finite X] (k : X → Y)
     (a : Nat.card A ≤ 2^m) (s : 2^(m*(m+1)) ∣ Nat.card S)
@@ -103,10 +115,25 @@ theorem lookup [Finite A] [Finite S] [Finite X] (k : X → Y)
     (strong : Bool)
     (p : A → Perm X) (h : ∀ i, Pres k strong (p i)) :
     Compiles S (Pres k strong) (length m n) p := by
-  apply compile (mask a s)
-  by_cases b : strong
-  · have f := factors_keeps k x p (fun i => (h i).2 b)
-    exact (f.pad (by omega) (fun _ => rfl)).mono fun _ e =>
-      ⟨Keeps.respects k e, fun _ => e⟩
-  · exact (factors_respects k x p (fun i => (h i).1)).mono
-      fun _ e => ⟨e, fun eq => absurd eq b⟩
+  exact compile (mask a s) (tableFactors k x strong p h)
+
+/-- Apply the payload representation to the factors before compilation.
+Each controlled gate then carries a preimage preserving the key. -/
+theorem captioned {W : Type} [Finite A] [Finite S] [Finite X]
+    (φ : Perm X →* Perm W) (k : X → Y)
+    (a : Nat.card A ≤ 2^m) (s : 2^(m*(m+1)) ∣ Nat.card S)
+    (x : Nat.card X ≤ 2^n) (strong : Bool)
+    (p : A → Perm X) (h : ∀ i, Pres k strong (p i)) :
+    ∃ g : Fin (length m n) → A → Perm (S × W),
+      (∀ i, (∀ a s y, (g i a (s,y)).2 = y) ∨
+        ∃ q : S → Perm X, (∀ s, Pres k strong (q s)) ∧ ∀ a, g i a = ask (φ ∘ q)) ∧
+      ∀ a, word (fun i => g i a) = payload (φ (p a)) := by
+  let ok (r : Perm W) := ∃ q, Pres k strong q ∧ r = φ q
+  obtain ⟨g,hg,e⟩ := compile (ok := ok) (mask a s)
+    ((tableFactors k x strong p h).map φ (fun q hq => ⟨q,hq,rfl⟩))
+  refine ⟨g,fun i => ?_,e⟩
+  rcases hg i with ⟨d,c⟩ | ⟨q,r,t⟩
+  · left; intro a s y
+    rcases c a with eq|eq <;> rw [eq] <;> rfl
+  · choose u valid eq using r
+    exact Or.inr ⟨u,valid,fun a => (t a).trans (congrArg ask (funext eq))⟩
