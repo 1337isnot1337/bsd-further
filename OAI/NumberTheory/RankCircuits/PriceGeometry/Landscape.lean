@@ -28,7 +28,7 @@ variable {S K X : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ
   (p : QPrice S v na k) (site : J → Knot → S)
   [Finite X] [Nonempty X]
 
-private lemma lift_amplify {n : ℕ} (hn : 0 < n) {cap : J → ℝ}
+lemma lift_amplify {n : ℕ} (hn : 0 < n) {cap : J → ℝ}
     (hh : Controls p site (fun j => n * cap j) (fun z => n * f z) (n * b))
     (N : Layout J X) (T : X → K)
     (hcap : ∀ j, vol (N.Leg j) ≤ cap j)
