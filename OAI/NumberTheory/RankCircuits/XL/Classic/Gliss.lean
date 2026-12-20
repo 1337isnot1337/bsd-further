@@ -1,125 +1,23 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Resultant
 public import OAI.NumberTheory.RankCircuits.XL.Cross.Fan
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Baton
-public import OAI.NumberTheory.RankCircuits.XL.Classic.Chord
-public import OAI.NumberTheory.RankCircuits.XL.Auto.Spherical
-public import OAI.NumberTheory.RankCircuits.XL.Classic.Ear
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Jordan
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Harp
 
-/-! Characteristic-zero linear tests on families. -/
-
-@[expose] public section
-noncomputable section
-
-namespace OAI.NumberTheory.RankCircuits.XL.Classic
-
-open Auto North
-open Nat (Primes)
-
-variable {p : Primes}
-
-namespace Ear
-
-def pull (a : QL p) (e : Ear p) : Ear p :=
-  e ∘ₗ Algebra.lmul ℤ_[p] (QL p) a
-
-theorem pull_apply (a) (e : Ear p) (b) : pull a e b = e (a*b) := rfl
-
-/-- Additive test, linear in precomposition. -/
-def LinearTest (l : Ear p →+ ℂ) : Prop :=
-  ∀ (a : QL p) e, l (pull a e) = (beam p).symm a * l e
-
-theorem test (e : Ear p) (h : ∀ l, LinearTest l → l e = 0) : e = 0 := by
-  let : SMul (QL p) (Ear p) := ⟨pull⟩
-  have act (a : QL p) (g : Ear p) (x) : (a • g) x = g (a*x) := rfl
-  let : Module (QL p) (Ear p) :=
-    { smul := pull
-      one_smul := fun _ => LinearMap.ext fun _ => by simp [act]
-      mul_smul := fun a b e => LinearMap.ext fun x => by simp [act,mul_assoc,mul_left_comm]
-      smul_zero := fun _ => rfl
-      smul_add := fun _ _ _ => rfl
-      add_smul := fun a b e => LinearMap.ext fun x => by simp [act,add_mul]
-      zero_smul := fun _ => LinearMap.ext fun _ => by simp [act] }
-  refine (Module.forall_dual_apply_eq_zero_iff (QL p) e).mp (fun l => ?_)
-  apply (beam p).symm.injective
-  rw [map_zero]
-  refine h ((beam p).symm.toAlgHom.toAddMonoidHom.comp l.toAddMonoidHom) ?_
-  intro a g
-  change (beam p).symm (l (a • g)) = _
-  rw [map_smul, smul_eq_mul, map_mul]
-  rfl
-
-end Ear
-end OAI.NumberTheory.RankCircuits.XL.Classic
-end
-end
-
-/-! Semisimplicity for large-prime Hecke on classical forms. -/
+/-! Semisimplicity tests on characteristic-zero families. -/
 
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Classic
 open Nat (Primes)
-open Filter Auto
-
-namespace Music
-open Floor
-open scoped ComplexConjugate
-
-variable {f t : Music} {q : Primes}
-
-theorem Cusp.chord_hec (hf : Cusp f) (sf : Sph q f) (st : Sph q t) :
-    chord f (Hec q t) = (q.val + 1 : ℂ) * chord f (Wq q 1 • t) := by
-  have he (k : Kq q) (y : Music) : hf.chordL (hereK q k • y) = hf.chordL y := by
-    change chord f _ = _
-    rw [adjoint, ← map_inv, sf _ (by trivial)]
-    rfl
-  change hf.chordL _ = _ * hf.chordL _
-  rw [← st.lower_one_W, Lower_one, map_sum]
-  simp_rw [he]; simp
-
-theorem Cusp.adjoint_hec (hf : Cusp f) (ht : Cusp t)
-    (sf : Sph q f) (st : Sph q t) (z : Zq q • f = f) :
-    chord f (Hec q t) = conj (chord t (Hec q f)) := by
-  rw [hf.chord_hec sf st, ht.chord_hec st sf, map_mul, conj_chord, adjoint]
-  have h : (Wq q 1)⁻¹ • f = Wq q 1 • f := by
-    rw [inv_smul_eq_iff, ← mul_smul, Wq_sq, pow_one, mul_smul, sf _ (by trivial), z]
-  rw [h]; simp
-
-theorem jordan {x y : Music} (hx : Cusp x) (hy : Cusp y)
-    (sx : Sph q x) (sy : Sph q y) (z : Zq q • y = y)
-    {a : ℂ} (tx : Hec q x = a • x + y) (ty : Hec q y = a • y) : y = 0 := by
-  by_contra h
-  have hn : chord y y ≠ 0 := mt hy.neglect h
-  have hpair (t : Music) (ht : Cusp t) (st : Sph q t) :
-      hy.chordL (Hec q t) = conj a * hy.chordL t := by
-    apply (hy.adjoint_hec ht sy st z).trans
-    change conj (ht.chordL _) = _
-    rw [ty, map_smul, smul_eq_mul, map_mul, ← show chord t y = ht.chordL y from rfl, conj_chord]
-    rfl
-  have ha : a = conj a := by
-    apply mul_right_cancel₀ hn
-    simpa only [ty, map_smul, smul_eq_mul] using! hpair y hy sy
-  have herr := hpair x hx sx
-  rw [tx, map_add, map_smul, smul_eq_mul, ← ha, add_eq_left] at herr
-  exact hn herr
-
-end Music
-end OAI.NumberTheory.RankCircuits.XL.Classic
-end
-end
+open Filter Auto Cross
+open Analytic North
 
 /-! Jordan criterion on coefficients after washing. -/
 
-@[expose] public section
-noncomputable section
-
-namespace OAI.NumberTheory.RankCircuits.XL.Classic
-open Nat (Primes)
-open Filter Auto
 namespace Music
 
 def rinse (r : Primes) : Module.End ℂ Music :=
@@ -135,8 +33,8 @@ theorem z_rinse (q r : Primes) (f : Music) :
     Zq q • rinse r f = rinse r (Zq q • f) := by
   rw [rinse_apply, rinse_apply, smul_sub, smul_comm (Zq q) (_ : ℂ)]
   congr 1
-  simp only [Hec_formula, Finset.smul_sum, ← mul_smul]
-  exact Finset.sum_congr rfl fun i _ => by rw [Subgroup.mem_center_iff.mp (Zq_mem_center q)]
+  exact ((Hecke.batch r).commute_shift (Zq q)
+    (fun g => (Subgroup.mem_center_iff.mp (Zq_mem_center q) (hereG r g)).symm) f).symm
 
 variable {N : ℕ} {q r : Primes} {f : Music}
 
@@ -153,11 +51,13 @@ theorem Sheet.rinse_first (hf : Sheet N f) (r : Primes) :
 
 theorem rinse_jordan
     {x y : ℕ → ℂ} {a : ℂ} (hx : Records N x) (hy : Records N y)
-    (c : Crisp N q) (hr : ¬ r.val ∣ N) (h : r.val ≡ 1 [MOD N])
+    (c : Crisp N q) (h : r.val ≡ 1 [MOD N])
     (tx : ∀ n, a * x n + y n = x (q.val*n) +
       if q.val ∣ n then q.val • x (n/q.val) else 0)
     (ty : ∀ n, a * y n = y (q.val*n) + if q.val ∣ n then q.val • y (n/q.val) else 0) :
     y r.val = (r.val+1 : ℕ) • y 1 := by
+  -- A prime dividing the level would divide 1 by the same congruence.
+  have hr : ¬ r.val ∣ N := fun d => r.property.not_dvd_one ((h.dvd_iff d).mp dvd_rfl)
   obtain ⟨f,hf,rfl⟩ := ofRecords hx
   obtain ⟨g,hg,rfl⟩ := ofRecords hy
   obtain ⟨ex,_⟩ := c.pitch hf ((hf.smul a).add hg) (fun n _ => by
@@ -170,19 +70,6 @@ theorem rinse_jordan
   exact sub_eq_zero.mp ((hg.rinse_first r).symm.trans (by rw [hz,map_zero]))
 
 end Music
-end OAI.NumberTheory.RankCircuits.XL.Classic
-end
-end
-
-/-! Semisimplicity tests on characteristic-zero families. -/
-
-@[expose] public section
-noncomputable section
-
-namespace OAI.NumberTheory.RankCircuits.XL.Classic
-open Nat (Primes)
-open Filter Auto Cross
-open Analytic North
 
 namespace Gliss
 
@@ -240,12 +127,12 @@ theorem washed [NeZero K] (h : Stage p t M B N K)
     (hx : stays M x) (hy : stays M y)
     (hq : B < q.val) (c : Crisp K q)
     (tx : ∀ i, Hec q (x i) = x (a*i) + y i) (ty : ∀ i, Hec q (y i) = y (a*i))
-    (hr : B < r.val) (ha : ¬ r.val ∣ K) (hm : r.val ≡ 1 [MOD K]) (i) :
+    (hr : B < r.val) (hm : r.val ≡ 1 [MOD K]) (i) :
     P.b 1 (Hec r (y i) - (r.val+1 : ℕ) • y i) = 0 := by
   have e : b P y r.val - (r.val+1 : ℕ) • b P y 1 = 0 := by
     refine Ear.test _ fun l hl => ?_
     rw [map_sub, map_nsmul, sub_eq_zero]
-    refine rinse_jordan (h P _ hx l) (h P _ hy l) c ha hm (b_pitch P hq tx hl) (fun n => ?_)
+    refine rinse_jordan (h P _ hx l) (h P _ hy l) c hm (b_pitch P hq tx hl) (fun n => ?_)
     have z : b P 0 n = 0 := LinearMap.comp_zero _
     simpa only [z,map_zero,add_zero] using
       (b_pitch P hq (x := y) (a := a) (y := 0) (by simpa) hl n)

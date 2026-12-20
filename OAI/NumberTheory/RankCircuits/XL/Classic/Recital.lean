@@ -46,12 +46,12 @@ theorem simple [Fan] [Lantern] [Width] {p : Primes} {t : Primes → ℤ_[p]} {L 
   filter_upwards [large_val B, crisp K] with q hq c a x y hx hy tx ty
   apply LinearMap.ext
   intro i
-  obtain ⟨r,⟨hm,u⟩,hr,ha,n⟩ := ((hd K hK.ne').and_eventually
-    ((large_val B).and ((large_not_dvd hK.ne').and (y i).localized))).exists
+  obtain ⟨r,⟨hm,u⟩,hr,n⟩ := ((hd K hK.ne').and_eventually
+    ((large_val B).and (y i).localized)).exists
   refine drowned u n ?_
   by_contra ne
   obtain ⟨P,np⟩ := F hd _ ne
   exact np (washed P st (fun i => (hx i).mono le) (fun i => (hy i).mono le)
-    hq c tx ty hr ha hm i)
+    hq c tx ty hr hm i)
 
 end OAI.NumberTheory.RankCircuits.XL.Classic
