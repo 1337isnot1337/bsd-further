@@ -23,6 +23,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Rectangular entropy estimate, d8a2f6e8 | 14,297 | 1,990,316 | 76,180,880 | 98,652 (4.72%) |
 | Shared logarithmic derivative, eb00bf2d | 14,297 | 1,990,291 | 76,179,816 | 98,677 (4.72%) |
 | Generator comparisons, fffc969b | 14,296 | 1,990,015 | 76,168,993 | 98,953 (4.74%) |
+| Direct lattice approximation, c436bbb0 | 14,274 | 1,983,143 | 75,905,262 | 105,825 (5.07%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -62,6 +63,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * The rectangular argument uses subadditivity across columns and the average entropy and price of a block. Dropping the unused single-column argument freed four more modules. The revised Mark, Shard and Capacity passed Lean together with selected dependencies. The entire chain of importers remains to be checked.
 * The Mellin proof now combines the exponential and gamma derivatives with a single product rule. Lean checked the three revised modules and the Hasse–Weil bound using cached imports.
 * The generator comparison interface no longer asks for a bound for arbitrary sums of local maps. This drops a factorial estimate. Lean checked Sum and GetsAPI in isolation. The implementation and its users still need a joint replay.
+* A dual ticket gives four bounded tables. Applying lattice transference to their columns yields the crossing rule directly and eliminates 22 modules. Lean checked the complete replacement in Square with its real imports. The axiom report on TensorPrice.of_estimates listed only propext, Classical.choice and Quot.sound. The final assembly with all diagonal estimates remains unchecked.
 
 ## Reproduction
 
