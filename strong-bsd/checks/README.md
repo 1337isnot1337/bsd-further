@@ -522,6 +522,17 @@ To repeat **all local rank tests** from fresh traces, run the longer calculation
 
 The [table](dyadic-sieve-ranges.tsv) gives the candidate count and four counters per interval, followed by SHA-256 digests of the input and output. The 36 direct trace counts are included among the 10,833,484 primes. Expect six alternate additions, one referral to the separate check at 127 and zero unresolved cases. The replay regenerates the streams one block at a time, so it does not require any stored trace files. Use `--receipts DIRECTORY` instead of `--replay VERIFIER` to check existing pairs of `traces-START.bin` and `local-INDEX.out` files, with `START` equal to 100,000,000 times the zero-based index even in the first block. This last option only compares saved data.
 
+### Real reflection and the quartics
+
+Run both commands with assertions enabled in Python 3.10 or later. They use the standard library.
+
+```bash
+python3 -B dyadic-real-quartic.py
+python3 -B dyadic-even-reflection.py
+```
+
+The [quartic check](../notes/dyadic-real-quartic.md) verifies the three points, the discriminants, the local witnesses at real and dyadic places, the slopes and their norm data. The odd parts modulo four are 1, 1, 3 at two and 3, 3, 1 from the odd primes. The [integral module check](../notes/dyadic-even-reflection.md) varies the rational terms in the norm relation in four models through layer seven. It tests both signs of the lattice, the surviving norm classes and the transition maps. The proof for arbitrary layers is in the note.
+
 ### Two congruence classes in the dyadic tower
 
 Use Python 3.10 or later and a C++17 compiler with assertions enabled. Run in this directory. The earlier frame calculation uses the same executable.
