@@ -280,9 +280,6 @@ lemma product_mono {L K : ι → Lat p D} (h : ∀ i, L i ≤ K i) :
     product L ≤ product K :=
   iInf_mono fun i => Submodule.comap_mono (h i)
 
-lemma product_top : product (fun _ : ι => (⊤ : Lat p D)) = ⊤ :=
-  eq_top_iff.mpr fun _ _ => mem_product.mpr fun _ => trivial
-
 lemma product_shift_le {L : ι → Lat p D} {a}
     (h : ∀ i, shift ⊤ a ≤ L i) : shift ⊤ a ≤ product L := by
   rw [shift_le_iff]
@@ -390,9 +387,6 @@ abbrev packed (d : Dim M) (N : Modulus) (i : ℕ) (L : Lat p (𝓞 F)) :
 lemma packed_mono {L K : Lat p (𝓞 F)} (h : L ≤ K) :
     packed d N i L ≤ packed d N i K :=
   product_mono fun _ => Submodule.map_mono h
-
-lemma packed_top : packed d N i (⊤ : Lat p (𝓞 F)) = ⊤ := by
-  simp only [packed, amb_map_top _ code_surj, product_top]
 
 lemma packed_tight {L : Lat p (𝓞 F)} (h : Tight L ⊤) : Tight (packed d N i L) ⊤ :=
   (h.code _).product
