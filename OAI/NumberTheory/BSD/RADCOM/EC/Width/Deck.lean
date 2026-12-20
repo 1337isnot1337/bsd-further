@@ -8,7 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Lower
 # Deck laws for widths
 
 At width n² times a standard width, an action of n-torsion,
-independent of n. Functoriality with width pullbacks.
+independent of n. Compatibility with multiplication and row pullbacks.
 -/
 
 @[expose] public section
@@ -18,12 +18,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve
 open AG AG.Space CategoryTheory
 
 variable (E : Curve) {A : Type} [CommRing A] [E.Smooth A] (I : OptI A)
-  {ι κ : Type} (c : ι → Color)
+  {ι : Type} (c : ι → Color)
 
 @[simp] theorem deck_zero (W : HMat ι) (s : (E.powX A c).Fn) : E.deck I c W 0 s = s :=
   Line.shift_zero ..
 
-variable [CubeLaw] {c} {d : κ → Color} {W V : HMat ι} {g : Prop}
+variable [CubeLaw] {c} {W V : HMat ι} {g : Prop}
   {n : ℕ} {t u : pt A ⟶ E.powX A c}
 
 theorem ready_lower (hn : 0 < n) (h : (W.lower n).Standard g c) :
@@ -59,22 +59,6 @@ theorem deck_mul (hn : 0 < n) (h : (W.lower n).Standard g c)
   rw [E.deck_eq I hn ha ht, E.deck_eq I hn h ht, E.deck_eq I hn k ht,
       HMat.lower_add, E.width_add I (k.raise hn), E.width_add I k, Line.pull_add]
   exact (E.ready_lower I hn h).shift_mul (E.ready_lower I hn k) ..
-
-/-- Deck intertwines linear substitutions, at doubled lower width. -/
-theorem widthPull_deck (hn : 0 < n) (h : (W.lower n).Doubled I.isSome c)
-    {B : QMat ι κ} (hb : B.Integral I.isSome c d)
-    {t : pt A ⟶ E.powX A d} (ht : n • t = 0) (s : (E.powX A c).Fn) :
-    E.widthPull I c d W B (E.deck I c W (t ≫ E.lin I c d B) s) =
-      E.deck I d (W.pull B) t (E.widthPull I c d W B s) := by
-  have ht' : n • (t ≫ E.lin I c d B) = 0 := by
-    rw [← (E.lin_additive ..).nsmul_comp, ht, (E.lin_additive ..).zero_comp]
-  have hk : ((W.pull B).lower n).Standard I.isSome d := by
-    rw [HMat.lower_pull]
-    exact (h.pull hb).standard
-  rw [E.deck_eq I hn h.standard ht', E.deck_eq I hn hk ht]
-  exact (E.ready_lower I hn hk).cpull_shift_nsmul
-    (E.ready_lower I hn h.standard) (E.lin_additive ..)
-    (by rw [HMat.lower_pull]; exact E.ready_lin I h hb) ht s
 
 theorem deck_widthPullN (hn : 0 < n) (h : W.Standard g c)
     (ht : n • t = 0) (s : (E.powX A c).Fn) :

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Base
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Graph
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
 
@@ -24,7 +25,7 @@ variable {F : W.Strong V} {L : Joint U V D}
 
 open Sheet.Arr
 
-variable [Pack.Laws F L] [Price.Laws F L] [Graph.Laws F L] [Tight.Laws F L]
+variable [Pack.Laws F L] [Graph.Laws F L] [Tight.Laws F L]
 variable [Same.Laws F L]
 variable {I : Type} {P P' : I → Pack F L} {Q R : Pack F L}
 
@@ -77,7 +78,7 @@ private theorem price_box [Fintype I] {t : D.G.Stack I} (h : Stable t P Q)
     simpa [b] using this Finset.univ
   intro s
   induction s using Finset.induction_on with
-  | empty => simpa [b] using Q.price_bot
+  | empty => simpa [b] using price_bot_pf Q
   | @insert i s hi ih =>
     have a := (h.inc i).price_map_of_mono (p i) (t.mono_inc i)
     rw [← t.box_single] at a
@@ -142,7 +143,7 @@ private theorem exists_stable_fin (n : ℕ) (p : Fin n → Pack F L) :
     ∃ (t : D.G.Stack (Fin n)) (Q : Pack F L), Stable t p Q ∧ ((∀ i, (p i).NL) → Q.NL) := by
   induction n with
   | zero =>
-    exact ⟨Stack.nil _,0,⟨base_zero,fun i => Fin.elim0 i,fun i => Fin.elim0 i,fun i => Fin.elim0 i⟩, fun _ => .zero⟩
+    exact ⟨Stack.nil _,0,⟨D.η.ob_zero,fun i => Fin.elim0 i,fun i => Fin.elim0 i,fun i => Fin.elim0 i⟩, fun _ => .zero⟩
   | succ n ih =>
     obtain ⟨t,Q,h,k⟩ := ih (fun i => p i.succ)
     refine ⟨Stack.cons (p 0).base t,p 0 + Q,?_,fun a => (a 0).plus (k (fun i => a i.succ))⟩
@@ -185,7 +186,6 @@ private theorem total_spec [Finite I] (s : D.G.Stack I) (he : ∀ i, (P i).base 
 
 public theorem lawsTotal : Total.Laws F L where
   stable_total t _ h := (total_spec t h).1
-  tgt_total t _ h := tgt_eq (total_spec t h).1
   nl_total t _ h := (total_spec t h).2
   stable_amp P _ p h := (total_spec (P := fun _ => P) p.stack fun i => h.trans (p.part i).symm).1
   tgt_amp P _ p h := tgt_eq (total_spec (P := fun _ => P) p.stack fun i => h.trans (p.part i).symm).1

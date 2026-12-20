@@ -29,11 +29,6 @@ def deck (A : HMat ℕ) (t : pt KB ⟶ E.world) : W.C.Arr :=
   W.lift (W.horiz E A) (W.horiz E A) <|
     W.hsend E A A fun D => E.deck kbI color (D^2 • A) t
 
-/-- Renaming; use for f injective and color-preserving on the support. -/
-def hren (A : HMat ℕ) (f : ℕ → ℕ) : W.C.Arr :=
-  W.lift (W.horiz E A) (W.horiz E (A.ren f)) <|
-    W.η.arr (W.hpull E A (.selectOn (Classical.epsilon A.PD) f))
-
 variable (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.CoreBridge]
 
 def mark (A B : HMat ℕ) (s : T.A) : W.C.Arr :=

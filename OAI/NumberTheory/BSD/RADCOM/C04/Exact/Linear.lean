@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Action
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Action.Linear
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Tower
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Linear
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tower
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NarrowTargetLinear
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
 

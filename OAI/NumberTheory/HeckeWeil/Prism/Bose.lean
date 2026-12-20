@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Momentum
+public import OAI.NumberTheory.RankCircuits.Momentum.Absolute
+public import OAI.NumberTheory.RankCircuits.Momentum.Tails
 public import OAI.NumberTheory.HeckeWeil.T.Generator
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
