@@ -23,8 +23,7 @@ structure IsCone (s : Finset ℕ) (D : Set (HMat ℕ)) : Prop where
 
 /-- Step midpoint relations. -/
 def StepMid (s : Finset ℕ) (D : Set (HMat ℕ)) (f : HMat ℕ → ℝ) : Prop :=
-  ∀ ⦃W X⦄, W ∈ D → X.Step → X.On s →
-    f (W+X) + f (W+X) = f W + f (W+X+X)
+  ∀ ⦃W X⦄, W ∈ D → X.Step → X.On s → f (W + X) + f (W + X) = f W + f (W + X + X)
 
 variable {s t : Finset ℕ} {D E : Set (HMat ℕ)}
 variable {W U X : HMat ℕ} {x : QRow ℕ} {c : Color}
@@ -216,10 +215,11 @@ instance (s : Finset ℕ) : FiniteDimensional ℝ (subspace s) := by
   rw [h]
   exact Module.Finite.of_fg (Submodule.fg_span (Set.finite_range _))
 
-/-- Function on widths given by a pinned polynomial. Useful for
-continuation in one variable at a time, e.g. split identities. -/
-def IsInk (f : HMat ℕ → ℝ) : Prop :=
-  ∃ (p : Poly (HMat ℕ)) (s : Finset ℕ), p.Pins s ∧ f = p
+/--
+Function on widths given by a pinned polynomial. Useful for
+continuation in one variable at a time, e.g. split identities.
+-/
+def IsInk (f : HMat ℕ → ℝ) : Prop := ∃ (p : Poly (HMat ℕ)) (s : Finset ℕ), p.Pins s ∧ f = p
 
 lemma Poly.Pins.ink (hp : p.Pins s) : IsInk p := ⟨p, s, hp, rfl⟩
 

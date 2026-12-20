@@ -15,8 +15,9 @@ construction. The limiting kernel lengths on curves are actual calls.
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
 variable {a b : G.Terms W}
@@ -37,8 +38,9 @@ lemma mirror_spin [T.BasicLaws] [C.Ab] [C.Linear KB] [C.Compatible KB] [C.Biexac
     (E.beam p { active := .wall f u (Kinds.step_coord.mpr (E.valid_drum n).p)
                 tgtA := add_comm _ (E.drum n).w })
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
+variable
+  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 variable [Variation]
 
@@ -66,7 +68,7 @@ namespace Lab
 variable (L : Lab W G) {F : Face} {c : Bool} {x : QCol ℕ} {d : Sat.Dial W.k}
 
 def experiment (h : Transverse d) (t : Tangent W.k L.r F c x) : Experiment W G :=
-  ⟨L,F,c,x,t.curve,t.pin,t.ker,t.unit,d.v L.r F,(d.ray t.curve).coord,h t⟩
+  ⟨L, F, c, x, t.curve, t.pin, t.ker, t.unit, d.v L.r F, (d.ray t.curve).coord, h t⟩
 
 include L in
 lemma grove (i : G.Tree W) : G.carrier.Valid W i.axes :=
@@ -93,8 +95,9 @@ lemma total (i : G.Tree W) :
 
 end
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
+variable
+  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 variable [Variation]
 

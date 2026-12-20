@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Coin
@@ -18,8 +19,7 @@ namespace Env
 variable {E : Env}
 
 /-- Raw spectral source. -/
-abbrev Chart.gallery (c : E.Chart) : Desk E.P c.ctx.Ω :=
-  E.kit.box (Kit.rig_ready c.ctx).box
+abbrev Chart.gallery (c : E.Chart) : Desk E.P c.ctx.Ω := E.kit.box (Kit.rig_ready c.ctx).box
 
 /-- Datum visible in the raw spectral source is carried to this station. -/
 def Chart.Casts (c : E.Chart) {α : Type} (f : E.Ω → α) (d : Station E.C α) : Prop :=
@@ -28,14 +28,15 @@ def Chart.Casts (c : E.Chart) {α : Type} (f : E.Ω → α) (d : Station E.C α)
 namespace Chart
 variable {α β : Type}
 
-/-- Optional: also carry a second datum to an intermediate station,
-where it vanishes spectrally. -/
-def Tints (c : E.Chart) (f : E.Ω → α) (ghost : E.Ω → β)
-    (d : Station E.C α) : Prop :=
+/--
+Optional: also carry a second datum to an intermediate station,
+where it vanishes spectrally.
+-/
+def Tints (c : E.Chart) (f : E.Ω → α) (ghost : E.Ω → β) (d : Station E.C α) : Prop :=
   let pair := fun x => (f x, ghost x)
-  ∃ j : Station E.C (Set.range pair), c.Casts (wrap pair) j ∧
-    (E.kit.box j).Vanish (fun b => b.val.2) ∧
-    (E.kit.box j).Carries (fun b => b.val.1) (E.kit.box d) id
+  ∃ j : Station E.C (Set.range pair),
+    c.Casts (wrap pair) j ∧ (E.kit.box j).Vanish (fun b => b.val.2)
+      ∧ (E.kit.box j).Carries (fun b => b.val.1) (E.kit.box d) id
 
 end Chart
 end Env

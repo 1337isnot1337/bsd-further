@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.CapDefs
@@ -27,18 +28,21 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 variable {W : Coh} {G : QGroup}
 local notation "e[" A "]" => Ob.full (W.η.ob A)
 
-@[expose] def Allowed (R : Rotor W G) (A : W.C.Ob) (X : W.G.Cut)
-    (P : Profile G) (y : Z G) (η : ℝ) : Prop :=
-  0 ≤ η ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ ⦃z : Z G⦄ ⦃F : Profile G⦄ ⦃H : W.G.Cut⦄,
-    F.ThinAt z δ → W.Visible A H → H ≤ R.action.tr A X z →
-    R.Agree A F P H (R.action.tr A X y) η
+@[expose]
+def Allowed (R : Rotor W G) (A : W.C.Ob) (X : W.G.Cut) (P : Profile G) (y : Z G) (η : ℝ) : Prop :=
+  0 ≤ η
+    ∧ ∃ δ : ℝ,
+      0 < δ
+        ∧ ∀ ⦃z : Z G⦄ ⦃F : Profile G⦄ ⦃H : W.G.Cut⦄,
+          F.ThinAt z δ → W.Visible A H → H ≤ R.action.tr A X z
+            → R.Agree A F P H (R.action.tr A X y) η
 
-inductive Paid (T : Kernel W G) (R : Rotor W G) (A : W.C.Ob) (X : W.G.Cut) :
-    W.G.Cut → ℝ → Prop
+inductive Paid (T : Kernel W G) (R : Rotor W G) (A : W.C.Ob) (X : W.G.Cut) : W.G.Cut → ℝ → Prop
   | full {p} : 0 ≤ p → T.Paid R A X e[T.obj * A] p
   | meet {U V p q} : T.Paid R A X U p → T.Paid R A X V q → T.Paid R A X (U ⊓ V) (p + q)
-  | test {P y η} : Allowed R A X P y η →
-      T.Paid R A X (W.cyl T.obj A (T.ker P) (R.action.tr A X y)) (T.ρ * P.mass * η)
+  | test {P y η}
+    : Allowed R A X P y η
+      → T.Paid R A X (W.cyl T.obj A (T.ker P) (R.action.tr A X y)) (T.ρ * P.mass * η)
 
 variable {T : Kernel W G} {R : Rotor W G} {A : W.C.Ob} {X H U : W.G.Cut} {p : ℝ}
 
@@ -102,10 +106,12 @@ end
 
 variable {z : Z G}
 
-private def Loss (T : Kernel W G) (R : Rotor W G) (A : W.C.Ob) (z : Z G)
-    (H U : W.G.Cut) (p : ℝ) : Prop :=
-  ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ ε : ℝ in 𝓝[>] 0, ∀ F, T.GoodFocus F z e[T.obj] ε →
-    ∃ L, R.Gain T A F H U L ∧ L ≤ p + ε * C
+private def Loss (T : Kernel W G) (R : Rotor W G) (A : W.C.Ob) (z : Z G) (H U : W.G.Cut) (p : ℝ)
+    : Prop :=
+  ∃ C : ℝ,
+    0 ≤ C
+      ∧ ∀ᶠ ε : ℝ in 𝓝[>] 0, ∀ F, T.GoodFocus F z e[T.obj] ε →
+        ∃ L, R.Gain T A F H U L ∧ L ≤ p + ε * C
 
 variable [R.GainRules]
 

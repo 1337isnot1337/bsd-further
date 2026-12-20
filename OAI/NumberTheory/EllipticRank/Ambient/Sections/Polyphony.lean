@@ -54,8 +54,7 @@ variable {p}
 variable {w u : ℝ} {M : z.Beam}
 
 /-- Uniform log-radius shift bound when mixing lines. -/
-def Budgeted (p : z.Panel S) (M : z.Beam) (u : ℝ) :=
-  ∀ w x, p.Box w x → p.Box (w+u) (p.mix M x)
+def Budgeted (p : z.Panel S) (M : z.Beam) (u : ℝ) := ∀ w x, p.Box w x → p.Box (w + u) (p.mix M x)
 
 lemma Box.mix {x} (h : p.Box w x) (b : p.Budgeted M u) :
     p.Box (w+u) (p.mix M x) := b _ _ h

@@ -41,8 +41,7 @@ lemma volume_update (a : Fin d → ℚ) (i b) :
   congr 1
   exact prod_congr rfl (fun j hj => by rw [update_of_ne (mem_erase.mp hj).1])
 
-def Neighbor (t u : Fin d → ℚ) (i : Fin d) : Prop :=
-  ∀ j, j ≠ i → t j = u j
+def Neighbor (t u : Fin d → ℚ) (i : Fin d) : Prop := ∀ j, j ≠ i → t j = u j
 
 lemma Neighbor.symm (h : Neighbor t u i) : Neighbor u t i :=
   fun j hj => (h j hj).symm
@@ -138,13 +137,14 @@ lemma width_add (Y : Fin d → ℕ) (l : ℕ) (a t i) (b q r : ℚ) :
 
 /-! ## Doubling widths -/
 
-/-- All positive widths along the step have diagonal marker block with
+/--
+All positive widths along the step have diagonal marker block with
 volume proportional to the ray parameter, with source and target at 1 and 2.
-This is suitable to apply the zero-ray doubling lemma. -/
+This is suitable to apply the zero-ray doubling lemma.
+-/
 structure Double (Y : Fin d → ℕ) (l : ℕ) (Q R : HMat ℕ) : Prop where
-  step : (R-Q).Step
-  ray : ∃ m : ℝ, ∀ q : ℚ, 0 < q → ∃ a,
-    Block Y l (Q - (R-Q) + q • (R-Q)) a ∧ volume a = q * m
+  step : (R - Q).Step
+  ray : ∃ m : ℝ, ∀ q : ℚ, 0 < q → ∃ a, Block Y l (Q - (R - Q) + q • (R - Q)) a ∧ volume a = q * m
 
 variable {Q R : HMat ℕ}
 

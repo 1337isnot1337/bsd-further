@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.CofreeAPI
@@ -15,7 +16,7 @@ theorem cofree : Cofree where
     intro p odd t d
     have hp : 3 ≤ p.val := by
       have := p.property.two_le
-      obtain ⟨_,_⟩ := odd
+      obtain ⟨_, _⟩ := odd
       omega
     have := width
     have := ihara

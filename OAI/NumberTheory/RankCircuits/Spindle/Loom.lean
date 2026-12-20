@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Prism
@@ -15,11 +16,11 @@ namespace OAI.NumberTheory.RankCircuits.Spindle
 
 open Surface NumberField WPrism Real
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-  {p : Nat.Primes} {v : FinEmb K p} {J : ℤ}
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ}
 
 def period (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] (p : Nat.Primes) : ℕ+ :=
-  ⟨padF K p,padF_pos⟩
+  ⟨padF K p, padF_pos⟩
 
 local notation "R" => Surface p (period K p)
 local notation "T" => Over K R
@@ -41,34 +42,30 @@ def μ := (log q / padE K p) * q⁻¹ ^ P.D
 def k (j : Shift J) := p.val ^ (P.D - j.val : ℤ).toNat
 def e (j) := P.k j * padE K p
 
-
 lemma μ_pos : 0 < P.μ :=
   mul_pos (div_pos (W.log_pos p) (by exact_mod_cast padE_pos)) (pow_pos (inv_pos.mpr (W.q_pos p)) _)
 
 open Filter Topology
 
-theorem fine (v : FinEmb K p) (J : ℤ) (ε : ℝ) (hε : 0 < ε) :
-    ∃ P : Loom v J, P.μ < ε := by
+theorem fine (v : FinEmb K p) (J : ℤ) (ε : ℝ) (hε : 0 < ε) : ∃ P : Loom v J, P.μ < ε := by
   have h := (W.inv_pow_tendsto p).const_mul (log q / padE K p)
   rw [mul_zero] at h
-  obtain ⟨D,hμ,hD⟩ := ((h.eventually (gt_mem_nhds hε)).and (eventually_ge_atTop J.toNat)).exists
+  obtain ⟨D, hμ, hD⟩ := ((h.eventually (gt_mem_nhds hε)).and (eventually_ge_atTop J.toNat)).exists
   obtain ⟨M⟩ := marker_exists v
-  have h0 : ‖v M.t - W.ghost 0 M.c‖ < 1 := by
-    rw [norm_sub_rev,M.radius]; exact padRadius_lt
-  obtain ⟨s,hs,e⟩ := W.teich_exists _ h0.le
+  have h0 : ‖v M.t - W.ghost 0 M.c‖ < 1 := by rw [norm_sub_rev, M.radius]; exact padRadius_lt
+  obtain ⟨s, hs, e⟩ := W.teich_exists _ h0.le
   let t := W.phi (-D) s
-  have hD' : W.ghost D t = v M.t - W.ghost 0 M.c := by simp [t,e]
+  have hD' : W.ghost D t = v M.t - W.ghost 0 M.c := by simp [t, e]
   have ht := hs.phi (-D)
   have ht' : ‖W.ghost 0 t‖ < 1 :=
     (W.norm_ghost_le ..).lt_of_ne (fun h => by
-      rw [← W.unit_ghost, W.unit_ghost _ D,hD'] at h
+      rw [← W.unit_ghost, W.unit_ghost _ D, hD'] at h
       exact h0.ne h)
-  obtain ⟨F,hu,hb⟩ := Surface.exists_map (f:=period K p) t ht'
-  exact ⟨⟨M,D,by omega,F,hb,hu.symm ▸ ht,hu.symm ▸ hD'⟩,hμ⟩
+  obtain ⟨F, hu, hb⟩ := Surface.exists_map (f := period K p) t ht'
+  exact ⟨⟨M, D, by omega, F, hb, hu.symm ▸ ht, hu.symm ▸ hD'⟩, hμ⟩
 
 lemma diff_nonneg (j : Shift J) : 0 ≤ (P.D - j.val : ℤ) :=
   sub_nonneg.mpr (j.prop.trans P.large)
-
 
 lemma k_pos (j) : 0 < P.k j := pow_pos p.prop.pos _
 lemma e_pos (j) : 0 < P.e j := mul_pos (P.k_pos _) padE_pos
@@ -99,7 +96,6 @@ def ρ (j) := ‖P.ζ j u‖
 lemma ζ_t (j) : P.ζ j u ^ P.k j = v P.t - W.ghost 0 P.c := by
   rw [ζ,RingHom.comp_apply,k,teich_pow P.teich,Int.toNat_of_nonneg (P.diff_nonneg j),
     add_sub_cancel,P.spec]
-
 
 lemma ρ_k (j) : P.ρ j ^ P.k j = padRadius K p := by
   rw [ρ,← norm_pow,P.ζ_t,norm_sub_rev,P.radius]
@@ -135,7 +131,8 @@ private lemma has_mark (j : Shift J) : ∃ x, P.ζ j x = v P.t ∧
   · rw [map_add,map_pow,con_u,zero_pow (P.k_pos _).ne',zero_add,con_inB,Base.age,
       RingHom.comp_apply,ha,W.ghost_phi,add_neg_cancel]
 
-@[no_expose] def mark (j) := (P.has_mark j).choose
+@[no_expose]
+def mark (j) := (P.has_mark j).choose
 
 lemma ζ_mark (j) : P.ζ j (P.mark j) = v P.t := (P.has_mark j).choose_spec.1
 lemma con_mark (j) : Base.age j.val (con (P.mark j)) = W.ghost 0 P.c := (P.has_mark j).choose_spec.2
@@ -157,7 +154,8 @@ private lemma has_Xi (j : Shift J) : ∃ x, ∏ σ : G, P.β (j,σ⁻¹) = Over.
   rw [MulSemiringAction.charpoly,_root_.map_prod]
   simp [β]
 
-@[no_expose] def Xi (j) := (P.has_Xi j).choose
+@[no_expose]
+def Xi (j) := (P.has_Xi j).choose
 
 lemma prod_beta_inv (j) : ∏ σ, P.β (j,σ⁻¹) = Over.ofL K (P.Xi j) :=
   (P.has_Xi j).choose_spec
@@ -183,7 +181,6 @@ lemma strand (j) : Strand (P.ζ j) (P.Xi j) where
   mass := ⟨j.val, by
     rw [← RingHom.comp_apply,P.Xi_eval,RingHom.comp_apply,P.con_mark]
     exact P.mass⟩
-
 
 lemma Xi_eq (j) : ∃ a b : R, IsUnit a ∧ IsUnit b ∧
     P.Xi j = (p.val:R) * a - u ^ P.e j * b :=

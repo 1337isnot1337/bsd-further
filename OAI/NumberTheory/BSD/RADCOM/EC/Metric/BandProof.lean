@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandAPI
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandSamples
@@ -20,7 +21,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve.Lattes
 variable {E : Curve} {r : RP} {v : Abs r} {M : ℝ}
 variable {d h : ℕ} {P T : E.Point KB}
 
-def digit (j : ℕ) : Fin 4 := ⟨j%4, Nat.mod_lt _ (by decide)⟩
+def digit (j : ℕ) : Fin 4 := ⟨j % 4, Nat.mod_lt _ (by decide)⟩
 
 lemma Test.pre_shape (t : Test T h) (e : (2:ℕ) • P = T)
     (i : ℕ) (hi : i < 4) (hid : i ≤ d) :
@@ -62,8 +63,7 @@ variable {ι : Type}
 def combo (s : Finset ι) (j : ι → ℕ) (c : ι → KB) (d : ℕ) (P : E.Point KB) : KB :=
   ∑ i ∈ s, c i * row E d (j i) P.x 1
 
-def block (s : Finset ι) (j : ι → ℕ) (k : Fin 4) :=
-  s.filter fun i => digit (j i) = k
+def block (s : Finset ι) (j : ι → ℕ) (k : Fin 4) := s.filter fun i => digit (j i) = k
 
 section Blocks
 variable {s : Finset ι} {j : ι → ℕ} {c : ι → KB} {B : ℝ}
@@ -83,10 +83,9 @@ lemma Test.combo_shape (t : Test T h) (e : (2:ℕ) • P = T) (hd : d ≠ 0)
   dsimp [digit]
   ring
 
-def Tested (E : Curve) (v : Abs r) (h d : ℕ)
-    (s : Finset ι) (j : ι → ℕ) (c : ι → KB) (B : ℝ) : Prop :=
-  ∀ P : E.Point KB, Test P h →
-    E.greenV v P ^ (2*d) * v.abs (combo s j c d P) ≤ B
+def Tested (E : Curve) (v : Abs r) (h d : ℕ) (s : Finset ι) (j : ι → ℕ) (c : ι → KB) (B : ℝ)
+    : Prop :=
+  ∀ P : E.Point KB, Test P h → E.greenV v P ^ (2 * d) * v.abs (combo s j c d P) ≤ B
 
 lemma Tested.nonneg (hb : Tested E v h d s j c B) : 0 ≤ B := by
   obtain ⟨P,hp⟩ := Test.exists_test E h
@@ -162,9 +161,9 @@ end Blocks
 open AG AG.Space
 variable {n : ℕ}
 
-def small (n) := Finset.univ.filter fun i : Fin n => (i:ℕ) ≤ n/2
-def large (n) := Finset.univ.filter fun i : Fin n => ¬ (i:ℕ) ≤ n/2
-def shifted (i : Fin n) := i.val - (n/2+1)
+def small (n) := Finset.univ.filter fun i : Fin n => (i : ℕ) ≤ n / 2
+def large (n) := Finset.univ.filter fun i : Fin n => ¬ (i : ℕ) ≤ n / 2
+def shifted (i : Fin n) := i.val - (n / 2 + 1)
 
 lemma split (t : Test P h) (c : Fin n → KB) :
     E.bandSec KB n c (R := LR.self KB) P.toProj =
@@ -290,9 +289,9 @@ lemma bandBound_zero (E : Curve) (v : Abs r) : E.BandBound 0 v 1 where
 
 public theorem api : BandAPI where
   bound E := by
-    obtain ⟨C,hc,R⟩ := ready_budget E
+    obtain ⟨C, hc, R⟩ := ready_budget E
     have := one_pos.trans_le hc
-    refine ⟨815*C, by positivity, fun n r v => ?_⟩
+    refine ⟨815 * C, by positivity, fun n r v => ?_⟩
     by_cases hz : n = 0
     · simpa [hz] using bandBound_zero E v
     refine ((R _ v).conditioned (Nat.lt_pow_succ_log_self (by decide) n)).mono ?_

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Stripe
@@ -27,13 +28,10 @@ structure Discount (p : Price K S) where
   tests : Finset (Obj K S)
   slope : ℝ
   nonneg : 0 ≤ slope
-  bond {T : Type} {I : Type 1}
-      (f : S → T) (P : Policy K T I) (scale err : I → ℝ) :
-    (∀ i, 0 ≤ scale i) →
-    (∀ i, P.slope i = scale i * slope) →
-    (∀ i, ∀ x ∈ tests, P.price i (Obj.map f x) ≤ scale i * p x + err i) →
-    Bond P (Obj.map f tile) (-1)
-      (fun i => scale i * (p tile - 20) + 2 * err i)
+  bond {T : Type} {I : Type 1} (f : S → T) (P : Policy K T I) (scale err : I → ℝ)
+    : (∀ i, 0 ≤ scale i) → (∀ i, P.slope i = scale i * slope)
+      → (∀ i, ∀ x ∈ tests, P.price i (Obj.map f x) ≤ scale i * p x + err i)
+      → Bond P (Obj.map f tile) (-1) (fun i => scale i * (p tile - 20) + 2 * err i)
 
 variable [Laws] [Finite S] {p : Price K S} {L : Layout S X} {v : X → K}
 
@@ -90,11 +88,14 @@ open Filter
 /-- Height obstruction on a finite site set. -/
 def Fence (K S : Type) [Field K] [NumberField K] [Ports K] (p : Price K S) : Prop :=
   ∀ {X} [Fintype X] (L : Layout S X) (v : X → K),
-    v ≠ 0 → IntegralEntries v →
-    ∀ (a : Till K → ℝ), tax a < 0 → ∀ δ : ℝ, 0 < δ →
-      ¬ ∃ᶠ n : ℕ in atTop, ∀ t, ∃ e, Fits t e (n * a t) ∧
-        AtMost p (Raw.of (L.pow n) (tpow v n - e)).obj
-          (n * (p (Raw.of L v).obj - δ))
+    v ≠ 0 → IntegralEntries v
+      → ∀ (a : Till K → ℝ),
+        tax a < 0
+          → ∀ δ : ℝ,
+            0 < δ
+              → ¬ ∃ᶠ n : ℕ in atTop, ∀ t, ∃ e, Fits t e (n * a t) ∧
+                  AtMost p (Raw.of (L.pow n) (tpow v n - e)).obj
+                    (n * (p (Raw.of L v).obj - δ))
 
 omit [Laws] in
 lemma eventually_large {c : ℝ} (hc : 0 < c) (a : ℝ) :
@@ -104,14 +105,19 @@ lemma eventually_large {c : ℝ} (hc : 0 < c) (a : ℝ) :
   exact (div_le_iff₀ hc).mp hn
 
 omit [Laws] in
-private theorem fits_shift (hv : IntegralEntries v) (a : Till K → ℝ) :
-    ∃ C : ℕ, (0 : ℝ) < C ∧ ∀ t, Fits t v (a t + C) := by
+private theorem fits_shift (hv : IntegralEntries v) (a : Till K → ℝ)
+    : ∃ C : ℕ, (0 : ℝ) < C ∧ ∀ t, Fits t v (a t + C) := by
   obtain ⟨b, hb⟩ := solid_fits hv
   obtain ⟨m, hm⟩ := (Set.finite_range (fun t => b - a t)).bddAbove
   obtain ⟨C, hc⟩ := exists_nat_gt (max m 0)
-  exact ⟨C, (le_max_right ..).trans_lt hc, fun t => (hb t).mono
-    (by have h : b - a t ≤ m := hm ⟨t, rfl⟩
-        linarith only [h, (le_max_left ..).trans hc.le])⟩
+  exact ⟨
+    C,
+    (le_max_right ..).trans_lt hc,
+    fun t =>
+      (hb t).mono (by
+        have h : b - a t ≤ m := hm ⟨t, rfl⟩
+        linarith only [h, (le_max_left ..).trans hc.le])
+  ⟩
 
 /-- If a discount tile is impossible, the height obstruction holds. -/
 theorem fence_of_no_discount (ng : Discount p → False) : Fence K S p := by
@@ -121,11 +127,10 @@ theorem fence_of_no_discount (ng : Discount p → False) : Fence K S p := by
   have hr : 0 < r := div_pos (half_pos hd) hc
   have rC : r * C = δ / 2 := div_mul_cancel₀ _ hc.ne'
   obtain ⟨M, hM⟩ := (eventually_large hr (20 + 2 * p.width id)).exists
-  obtain ⟨n, choose, taxroom, room⟩ := (fail.and_eventually
-    ((eventually_large (neg_pos.mpr ha) (M + 3)).and
-    (eventually_large (half_pos hd) (20 + p.width id)))).exists
-  have block : (Raw.of (L.pow n) (tpow v n)).obj = (Raw.of L v).obj ^ n :=
-    (Raw.of L v).power_obj n
+  obtain ⟨n, choose, taxroom, room⟩ :=
+    (fail.and_eventually ((eventually_large (neg_pos.mpr ha) (M + 3)).and
+      (eventually_large (half_pos hd) (20 + p.width id)))).exists
+  have block : (Raw.of (L.pow n) (tpow v n)).obj = (Raw.of L v).obj ^ n := (Raw.of L v).power_obj n
   have live : (Raw.of (L.pow n) (tpow v n)).obj ≠ 0 :=
     block.symm ▸ pow_ne_zero n (mt Raw.obj_zero.mp hn)
   let u := fun t => n * a t + ((M : ℝ) + 2)
@@ -137,27 +142,29 @@ theorem fence_of_no_discount (ng : Discount p → False) : Fence K S p := by
   refine discount_binary live (hv.pow n) hu hr.le ?_
   intro t
   obtain ⟨e, he, low⟩ := choose t
-  refine ⟨(fun i => if i then tpow v n - e else e),
+  refine ⟨
+    (fun i => if i then tpow v n - e else e),
     (fun i => if i then n * C else -(M : ℤ)),
-    by simp, ?_⟩
+    by simp,
+    ?_
+  ⟩
   intro i
   cases i with
   | false =>
-    simp only [Bool.false_eq_true, ↓reduceIte, Int.cast_neg, Int.cast_natCast]
+    simp only [Bool.false_eq_true, ↓ reduceIte, Int.cast_neg, Int.cast_natCast]
     refine ⟨he.mono (by unfold u; linarith only), fun _ => ?_⟩
-    have weak : AtMost p (Raw.of (L.pow n) (tpow v n - e)).obj
-        (p (Raw.of (L.pow n) (tpow v n)).obj) := by
+    have weak
+        : AtMost p (Raw.of (L.pow n) (tpow v n - e)).obj (p (Raw.of (L.pow n) (tpow v n)).obj) := by
       refine low.mono ?_
       rw [block, p.pow]
       exact mul_le_mul_of_nonneg_left (sub_le_self _ hd.le) (Nat.cast_nonneg _)
     exact (cost_other e weak).trans (by linarith only [hM])
   | true =>
-    simp only [↓reduceIte, Int.cast_mul, Int.cast_natCast]
+    simp only [↓ reduceIte, Int.cast_mul, Int.cast_natCast]
     refine ⟨?_, low.mono ?_⟩
     · rw [sub_eq_add_neg (tpow v n)]
       refine (((fit t).pow n).add (he.neg.mono ?_)).mono ?_
-      · exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hc.le)
-          (Nat.cast_nonneg _)
+      · exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hc.le) (Nat.cast_nonneg _)
       · unfold u
         linarith only [Nat.cast_nonneg (α := ℝ) M]
     · rw [block, p.pow, mul_left_comm r, rC]

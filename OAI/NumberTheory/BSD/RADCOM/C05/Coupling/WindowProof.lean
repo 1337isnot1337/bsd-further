@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Window
 import OAI.NumberTheory.BSD.RADCOM.HMat.Countable
@@ -17,11 +18,13 @@ section
 variable {G : Type} [AddCommGroup G] {I : Type} [Fintype I]
 
 /-- Short chains backing up from an edge force sparsity of edges. -/
-private theorem few_edges {F : Finset G} {x : G} (n : ℕ)
-    (chain : ∀ y ∈ F, y + x ∉ F → ∀ k ≤ n, y - k • x ∈ F) :
-    (F.filter (fun y => y + x ∉ F)).card * (n+1) ≤ F.card := by
-  have lt {y z : G} {i j : ℕ} (hy : y + x ∉ F) (hz : z ∈ F) (hn : z+x ∉ F)
-      (hj : j ≤ n) (e : y - i • x = z - j • x) : j ≤ i := by
+private theorem few_edges
+    {F : Finset G} {x : G} (n : ℕ) (chain : ∀ y ∈ F, y + x ∉ F → ∀ k ≤ n, y - k • x ∈ F)
+    : (F.filter (fun y => y + x ∉ F)).card * (n + 1) ≤ F.card := by
+  have lt
+      {y z : G} {i j : ℕ}
+      (hy : y + x ∉ F) (hz : z ∈ F) (hn : z + x ∉ F) (hj : j ≤ n) (e : y - i • x = z - j • x)
+      : j ≤ i := by
     by_contra! h
     obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt h
     apply hy
@@ -29,27 +32,27 @@ private theorem few_edges {F : Finset G} {x : G} (n : ℕ)
       rw [← sub_add_cancel y (i • x), e, add_smul, add_smul, one_smul]; abel
     rw [this]
     exact chain _ hz hn _ (by omega)
-  rw [← Finset.card_range (n+1), ← Finset.card_product]
+  rw [← Finset.card_range (n + 1), ← Finset.card_product]
   refine Finset.card_le_card_of_injOn (fun p => p.1 - p.2 • x) ?_ ?_
-  · rintro ⟨y,i⟩ h
-    simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_filter,
-      Finset.mem_range, Nat.lt_succ_iff] at h
+  · rintro ⟨y, i⟩ h
+    simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_filter, Finset.mem_range,
+        Nat.lt_succ_iff]
+      at h
     exact chain y h.1.1 h.1.2 i h.2
-  · rintro ⟨y,i⟩ h ⟨z,j⟩ g e
-    simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_filter,
-      Finset.mem_range, Nat.lt_succ_iff] at h g
-    obtain rfl := le_antisymm (lt h.1.2 g.1.1 g.1.2 g.2 e)
-                              (lt g.1.2 h.1.1 h.1.2 h.2 e.symm)
+  · rintro ⟨y, i⟩ h ⟨z, j⟩ g e
+    simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_filter, Finset.mem_range,
+        Nat.lt_succ_iff]
+      at h g
+    obtain rfl := le_antisymm (lt h.1.2 g.1.1 g.1.2 g.2 e) (lt g.1.2 h.1.1 h.1.2 h.2 e.symm)
     simpa using e
 
 private def box (x : I → G) (n : ℕ) : Finset G :=
-  Finset.univ.image fun c : I → Fin (n+1) => ∑ i, (c i).val • x i
+  Finset.univ.image fun c : I → Fin (n + 1) => ∑ i, (c i).val • x i
 
-private theorem box_ne (x : I → G) (n : ℕ) : (box x n).Nonempty :=
-  Finset.univ_nonempty.image _
+private theorem box_ne (x : I → G) (n : ℕ) : (box x n).Nonempty := Finset.univ_nonempty.image _
 
-private theorem box_bound (x : I → G) (n : ℕ) (i : I) :
-    ((box x n).filter (fun y => y + x i ∉ box x n)).card * (n+1) ≤ (box x n).card := by
+private theorem box_bound (x : I → G) (n : ℕ) (i : I)
+    : ((box x n).filter (fun y => y + x i ∉ box x n)).card * (n + 1) ≤ (box x n).card := by
   apply few_edges
   intro y hy h
   obtain ⟨c, _, rfl⟩ := Finset.mem_image.mp hy
@@ -74,12 +77,10 @@ end
 
 variable (a : PairData)
 
-public theorem windows :
-    ∃ w : ℕ → a.Window,
-      ∀ H, a.grade H → Tendsto (fun n => (w n).loss H) atTop (𝓝 0) := by
-  have ct : Set.Countable {H | a.grade H} :=
-    (HMat.countable_entriesIn qRat).mono fun _ h => h.2
-  obtain ⟨f, hf⟩ := ct.exists_eq_range ⟨_,(a.frame.markClosed ∅).zero⟩
+public theorem windows
+    : ∃ w : ℕ → a.Window, ∀ H, a.grade H → Tendsto (fun n => (w n).loss H) atTop (𝓝 0) := by
+  have ct : Set.Countable {H | a.grade H} := (HMat.countable_entriesIn qRat).mono fun _ h => h.2
+  obtain ⟨f, hf⟩ := ct.exists_eq_range ⟨_, (a.frame.markClosed ∅).zero⟩
   have ok (n) : a.grade (f n) := show f n ∈ {H | a.grade H} from hf ▸ Set.mem_range_self _
   let w (n : ℕ) : a.Window := {
     F := box (fun i : Fin n => f i) n
@@ -91,8 +92,8 @@ public theorem windows :
   }
   refine ⟨w, fun H h => ?_⟩
   obtain ⟨k, rfl⟩ := (hf ▸ h : H ∈ Set.range f)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    tendsto_const_nhds tendsto_one_div_add_atTop_nhds_zero_nat ?_ ?_
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    tendsto_one_div_add_atTop_nhds_zero_nat ?_ ?_
   · exact .of_forall fun n => mul_nonneg (Nat.cast_nonneg _) (w n).pos.le
   · filter_upwards [eventually_gt_atTop k] with n hn
     rw [Window.loss, Window.scale, ← div_eq_mul_inv,

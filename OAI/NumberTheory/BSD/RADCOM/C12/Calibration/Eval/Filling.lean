@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Sandwich
@@ -17,9 +18,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.CalBase
 open Coh Sheet CategoryTheory Filter
 open scoped Quaternion
 
-variable {W D : Coh} {a : ℕ} {I : Type} [Fintype I] {Z Z' : Type*}
-  {c : CalBase W a I Z} {κ : Type*} {p : c.Germ κ}
-  {r : κ → Z' → Z} {H : Ultrafilter κ} {s : Z' → ℍ}
+variable
+  {W D : Coh} {a : ℕ} {I : Type} [Fintype I]
+  {Z Z' : Type*} {c : CalBase W a I Z} {κ : Type*}
+  {p : c.Germ κ} {r : κ → Z' → Z} {H : Ultrafilter κ} {s : Z' → ℍ}
   (T : Tower)
 
 namespace Germ

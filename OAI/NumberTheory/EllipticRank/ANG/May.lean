@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Realm
@@ -20,14 +21,14 @@ open LEX.Env Filter
 
 namespace Sound
 
-def LocalHas {c : E.lex.Chart} (b : Booth E.C c.ctx.Ω) (u : Config E.S E.K c.ctx.Ω)
-    (s : ℝ) (X : Exact E.Ω) : Prop :=
+def LocalHas
+    {c : E.lex.Chart} (b : Booth E.C c.ctx.Ω) (u : Config E.S E.K c.ctx.Ω) (s : ℝ) (X : Exact E.Ω)
+    : Prop :=
   ∀ r ∈ X, ANG.Knows b u E.a (r.fn ∘ c.emb) ((E.D * (r.depth - s)) • coord none)
 
 variable {Y : Exact E.Ω}
 
-def shift (E : Studio ι) (s : ℝ) (p : Temp ι) : Face ι :=
-  E.D • (p s - vert s s)
+def shift (E : Studio ι) (s : ℝ) (p : Temp ι) : Face ι := E.D • (p s - vert s s)
 
 lemma shift_vert (s d) : shift E s (vert d) = (E.D * (d-s)) • coord none := by
   rw [shift,vert,vert,mul_smul,sub_smul d s (coord (ι := ι) none)]
@@ -84,7 +85,7 @@ def realm (Y : Exact E.Ω) : Realm E where
   key := key
   ground _ := by
     refine .of_forall fun c w => .of_forall fun z b _ u _ => ?_
-    rw [shift,sub_self,smul_zero]
+    rw [shift, sub_self, smul_zero]
     exact Offer.base
   down h le := by
     filter_upwards [h] with c h w
@@ -170,20 +171,26 @@ private lemma reorder {F : LEX.Env} {τ : F.Trace} {X Y : Exact F.Ω}
 end Sound
 open Sound
 
-/-- Soundness. Any angular deduction licenses appending the inferred
-vertical taps amidst ordinary reads in LEX. No support preconditions. -/
-theorem may {τ : E.lex.Trace} {X Y : Exact E.Ω}
-    (h : ∀ R : Realm E, R.Has Y → R.Has X) :
-    τ.May X Y := by
+/--
+Soundness. Any angular deduction licenses appending the inferred
+vertical taps amidst ordinary reads in LEX. No support preconditions.
+-/
+theorem may {τ : E.lex.Trace} {X Y : Exact E.Ω} (h : ∀ R : Realm E, R.Has Y → R.Has X)
+    : τ.May X Y := by
   intro v δ d
   filter_upwards [valid (Y := Y) (X := X) (h _ (Sound.has Y))] with c j
-  have k : ∀ᶠ κ in τ.far, ∀ b : Booth E.C c.ctx.Ω, b.x = gallery c → ∀ u,
+  have k
+      : ∀ᶠ κ in τ.far, ∀ b : Booth E.C c.ctx.Ω, b.x = gallery c → ∀ u,
         LocalHas b u (-(2*τ.w κ)) (c.lead (τ.w κ) (τ.z κ) + Y) →
-          LocalHas b u (-(2*τ.w κ)) X := fast_pair (P := fun w z =>
-            ∀ b : Booth E.C c.ctx.Ω, b.x = gallery c → ∀ u,
-              LocalHas b u (-(2*w)) (c.lead w z + Y) → LocalHas b u (-(2*w)) X) j τ.rows.length
+          LocalHas b u (-(2*τ.w κ)) X :=
+    fast_pair
+      (P := fun w z =>
+        ∀ b : Booth E.C c.ctx.Ω,
+          b.x = gallery c
+            → ∀ u, LocalHas b u (-(2 * w)) (c.lead w z + Y) → LocalHas b u (-(2 * w)) X)
+      j τ.rows.length
   filter_upwards [k] with κ hk T
   apply le_trans _ (le_add_of_nonneg_right d.le)
-  exact reorder c κ v (Sound.compare (c := c) (-(2*τ.w κ)) v X (c.lead (τ.w κ) (τ.z κ) + Y) hk) T
+  exact reorder c κ v (Sound.compare (c := c) (-(2 * τ.w κ)) v X (c.lead (τ.w κ) (τ.z κ) + Y) hk) T
 
 end OAI.NumberTheory.EllipticRank.ANG

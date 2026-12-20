@@ -40,7 +40,6 @@ lemma hasDerivAt_qmap (z : ℂ) : HasDerivAt qmap (ω * qmap z) z := by
   rw [funext qmap_apply]
   simpa [mul_comm (ω)] using ((hasDerivAt_id' z).const_mul (ω)).cexp
 
-
 lemma tendsto_qmap : Tendsto (fun z : ℍ => qmap z) atImInfty (𝓝 0) :=
   qParam_tendsto_atImInfty one_pos
 

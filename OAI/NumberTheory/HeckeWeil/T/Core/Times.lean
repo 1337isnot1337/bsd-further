@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.View
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
@@ -21,12 +22,13 @@ variable [Finite X]
 
 /-- Multiplicativity and local reindexing invariance. -/
 structure Times (p : Book E K) : Prop where
-  val_iso {X Y : Type} [Finite X] [Finite Y]
-      {L : Layout E X} {M : Layout E Y} {T : X → K} {U : Y → K} (f : X ≃ Y)
-      (r : ∀ a x y, L.rel a x y ↔ M.rel a (f x) (f y))
-      (hm : ∀ x, T x = U (f x)) : p.val L T = p.val M U
-  val_tmul {X Y : Type} [Finite X] [Finite Y] (L : Layout E X) (M : Layout E Y) (T U) :
-    p.val (L.prod M) (tmul T U) = p.val L T + p.val M U
+  val_iso
+    {X Y : Type} [Finite X] [Finite Y]
+    {L : Layout E X} {M : Layout E Y} {T : X → K} {U : Y → K}
+    (f : X ≃ Y) (r : ∀ a x y, L.rel a x y ↔ M.rel a (f x) (f y)) (hm : ∀ x, T x = U (f x))
+    : p.val L T = p.val M U
+  val_tmul {X Y : Type} [Finite X] [Finite Y] (L : Layout E X) (M : Layout E Y) (T U)
+    : p.val (L.prod M) (tmul T U) = p.val L T + p.val M U
   one {X : Type} [Finite X] [Unique X] (L : Layout E X) : p.val L 1 = 0
 
 namespace Times

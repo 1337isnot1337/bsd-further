@@ -11,8 +11,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04
 
 variable {α : Type*}
 
-/-- Legality of a thickness vector; the subgroup is for rational thickness.
-`G` designates the allowed entries. -/
+/--
+Legality of a thickness vector; the subgroup is for rational thickness.
+`G` designates the allowed entries.
+-/
 structure IndexLegal (H : AddSubgroup ℝ) (G : α → Prop) (x : α →₀ ℝ) : Prop where
   nonneg : 0 ≤ x
   mem (i : α) : x i ∈ H

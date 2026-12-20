@@ -37,23 +37,18 @@ variable {R S K : Type*} [CommRing R] [CommRing S] [Field K]
 scoped instance [Algebra S R] : IsScalarTower S R⟦X⟧ R⸨X⸩ :=
   .of_algebraMap_eq fun s => ((ofPowerSeriesAlg ℤ S).commutes s).symm
 
-scoped instance : IsScalarTower R[X] R⟦X⟧ R⸨X⸩ :=
-  .of_algebraMap_eq fun _ => rfl
+scoped instance : IsScalarTower R[X] R⟦X⟧ R⸨X⸩ := .of_algebraMap_eq fun _ => rfl
 
 scoped instance [Algebra S R] : IsScalarTower S R[X] R⸨X⸩ :=
   .of_algebraMap_eq fun s =>
-    show C (algebraMap S R s) =
-      (ofPowerSeries ℤ R) (Polynomial.C (algebraMap S R s) : R[X]) by
-        rw [Polynomial.coe_C, ofPowerSeries_C]
+    show C (algebraMap S R s) = (ofPowerSeries ℤ R) (Polynomial.C (algebraMap S R s) : R[X]) by
+      rw [Polynomial.coe_C, ofPowerSeries_C]
 
-scoped instance [Algebra S K] : IsScalarTower S K⟮X⟯ K⸨X⸩ :=
-  .to₁₃₄ S K[X] K⟮X⟯ K⸨X⸩
+scoped instance [Algebra S K] : IsScalarTower S K⟮X⟯ K⸨X⸩ := .to₁₃₄ S K[X] K⟮X⟯ K⸨X⸩
 
-scoped instance : FaithfulSMul R R⸨X⸩ :=
-  (faithfulSMul_iff_algebraMap_injective ..).mpr C_injective
+scoped instance : FaithfulSMul R R⸨X⸩ := (faithfulSMul_iff_algebraMap_injective ..).mpr C_injective
 
-scoped instance [CharZero R] : CharZero R⸨X⸩ :=
-  charZero_of_injective_ringHom (C_injective (R := R))
+scoped instance [CharZero R] : CharZero R⸨X⸩ := charZero_of_injective_ringHom (C_injective (R := R))
 
 scoped instance (p : ℕ) [CharP R p] : CharP R⸨X⸩ p :=
   charP_of_injective_ringHom (C_injective (R := R)) _
@@ -126,8 +121,7 @@ lemma mem_range_mapHom {y : S⸨X⸩} :
 
 /-- Substitute `X ↦ X ^ e`. -/
 def expand (e : ℕ+) : R⸨X⸩ →ₐ[R] R⸨X⸩ :=
-  embDomainAlgHom (.mulLeft (e : ℤ))
-    (mul_right_injective₀ (by positivity : (e : ℤ) ≠ 0))
+  embDomainAlgHom (.mulLeft (e : ℤ)) (mul_right_injective₀ (by positivity : (e : ℤ) ≠ 0))
     (fun _ _ => mul_le_mul_iff_right₀ (by positivity : 0 < (e : ℤ)))
 
 variable (e : ℕ+)
@@ -151,17 +145,23 @@ lemma coeff_expand (x : R⸨X⸩) (i : ℤ) :
 def rescale (u : Rˣ) : R⸨X⸩ →ₐ[R] R⸨X⸩ where
   toFun x := ⟨fun i => ↑(u ^ i) * x.coeff i, x.isPWO_support.mono fun _ h => right_ne_zero_of_mul h⟩
   map_zero' := by ext i; exact mul_zero _
-  map_one' := by ext i; exact show ↑(u ^ i) * (1 : R⸨X⸩).coeff i = (1 : R⸨X⸩).coeff i by rw [coeff_one]; split <;> simp [*]
+  map_one' := by
+    ext i
+    exact show ↑(u ^ i) * (1 : R⸨X⸩).coeff i = (1 : R⸨X⸩).coeff i by
+      rw [coeff_one]; split <;> simp [*]
   map_add' _ _ := by ext; simp only [coeff_add]; exact mul_add ..
-  commutes' r := by ext i; exact show ↑(u ^ i) * (C r).coeff i = (C r).coeff i by rw [C_apply, coeff_single]; split <;> simp [*]
+  commutes' r := by
+    ext i
+    exact show ↑(u ^ i) * (C r).coeff i = (C r).coeff i by
+      rw [C_apply, coeff_single]; split <;> simp [*]
   map_mul' x y := by
     ext i
     change ↑(u ^ i) * (x * y).coeff i = _
     rw [coeff_mul, coeff_mul, Finset.mul_sum]
     refine Finset.sum_congr (by ext; simp [Finset.mem_antidiagonal, Units.mul_right_eq_zero])
       fun j hj => ?_
-    change ↑(u ^ i) * (x.coeff j.1 * y.coeff j.2) =
-      (↑(u ^ j.1) * x.coeff j.1) * (↑(u ^ j.2) * y.coeff j.2)
+    change ↑(u ^ i) * (x.coeff j.1 * y.coeff j.2)
+      = (↑(u ^ j.1) * x.coeff j.1) * (↑(u ^ j.2) * y.coeff j.2)
     rw [mul_mul_mul_comm _ (x.coeff j.1), ← Units.val_mul, ← zpow_add,
       (Finset.mem_antidiagonal.mp hj).2.2]
 
@@ -174,8 +174,7 @@ end Basic
 /-! ## Evaluation on `ℂ` -/
 
 /-- Summation at a point. Meaningful for nonzero `z`; at zero returns the constant coefficient. -/
-def HasSumAt (s : ℂ⸨X⸩) (z w : ℂ) : Prop :=
-  HasSum (fun n : ℤ => s.coeff n * z ^ n) w
+def HasSumAt (s : ℂ⸨X⸩) (z w : ℂ) : Prop := HasSum (fun n : ℤ => s.coeff n * z ^ n) w
 
 variable {s t : ℂ⸨X⸩} {z x y : ℂ}
 
@@ -276,8 +275,7 @@ def Represents (s : ℂ⸨X⸩) (r : ℝ) (f : ℂ → ℂ) : Prop :=
   ∀ ⦃z : ℂ⦄, z ≠ 0 → ‖z‖ < r → HasSumAt s z (f z)
 
 /-- The Laurent expansion as a meromorphic germ at `0`. -/
-def AtZero (s : ℂ⸨X⸩) (f : ℂ → ℂ) : Prop :=
-  ∀ᶠ z in 𝓝[≠] (0 : ℂ), HasSumAt s z (f z)
+def AtZero (s : ℂ⸨X⸩) (f : ℂ → ℂ) : Prop := ∀ᶠ z in 𝓝[≠] (0 : ℂ), HasSumAt s z (f z)
 
 /-- Open punctured disk around `0`. -/
 def punctured (r : ℝ) : Set ℂ := {z | z ≠ 0 ∧ ‖z‖ < r}

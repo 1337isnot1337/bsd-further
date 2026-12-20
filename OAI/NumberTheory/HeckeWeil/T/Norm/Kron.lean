@@ -37,8 +37,7 @@ lemma mv_kron_tmul (A : Matrix Y X K) (B : Matrix Y' X' K) (T) (T') :
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
 /-- Sum of scores, on product. -/
-def pairScore {X Y : Type} (s : X → ℝ) (t : Y → ℝ) : X × Y → ℝ :=
-  fun i => s i.1 + t i.2
+def pairScore {X Y : Type} (s : X → ℝ) (t : Y → ℝ) : X × Y → ℝ := fun i => s i.1 + t i.2
 
 lemma pairScore_zero (X Y : Type) :
     pairScore (0 : X → ℝ) (0 : Y → ℝ) = 0 := by ext; simp [pairScore]

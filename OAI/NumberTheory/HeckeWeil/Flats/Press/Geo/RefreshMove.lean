@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Rates
@@ -22,8 +23,7 @@ open OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 namespace Refresh
 
 variable (a : Batch)
-variable {k : ℕ} {D B Y : Type}
-  [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
+variable {k : ℕ} {D B Y : Type} [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
 variable (f : Fabric D B (Y × Vec k)) (good : f.Good) (room : Room a D)
 
 local notation "pat" => pattern a f
@@ -87,8 +87,7 @@ lemma cap (hl : l ∈ heads k (span f b)) : wt f (pat) z ≤ xscale f + drift f 
 local notation "σ" => schedule a f b
 
 /-- Volume allowance per mesh port. -/
-def amount (z' : Box (shape a D k) B Y) :=
-  (16 * 2 ^ k / a.M) * f.level + drift f (pat) z'
+def amount (z' : Box (shape a D k) B Y) := (16 * 2 ^ k / a.M) * f.level + drift f (pat) z'
 
 lemma amount0 : 0 ≤ amount a f z :=
   add_nonneg (by positivity) (drift0 ..)
@@ -194,8 +193,7 @@ lemma billing : Bill f (pat) 1 (3 * a.M) where
 variable (D)
 
 /-- Series with amplification and surcharge independent of `k`. -/
-theorem exists_series (cost : Market → ℕ) :
-    Nonempty (Series cost 1 D (Dir a)) := by
+theorem exists_series (cost : Market → ℕ) : Nonempty (Series cost 1 D (Dir a)) := by
   refine ⟨⟨3 * a.M, amp (shape a D 0) (cost (market a)), amp0, Eventually.of_forall fun k => ?_⟩⟩
   refine ⟨⟨shape a D k, stencil a⟩, rfl, ?_⟩
   intro B Y _ _ _ f good

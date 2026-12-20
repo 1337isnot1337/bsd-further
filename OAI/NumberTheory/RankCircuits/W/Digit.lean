@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Shell
@@ -33,7 +34,6 @@ lemma unit_int {x : ℤ} (hx : ¬(p.val:ℤ) ∣ x) : IsUnit (x : Ainf p) := by
     simpa using congrArg (Int.cast : ℤ → Ainf p) e
   exact isUnit_of_mul_isUnit_right (show IsUnit ((b:Ainf p) * x) by
     rw [e']; exact unit_one_add (by simp))
-
 
 /-- Separation of residues by δ iterates. -/
 lemma digit_separate {x y : ℤ} {k : ℕ} (h : ¬x ≡ y [ZMOD (p.val:ℤ)^k]) :
@@ -118,7 +118,6 @@ lemma Model.Symbol.wval_D {M : Model S (Cp p)} (x : M.Symbol α) (f) :
   rw [D_spec,phi_wval,← map_pow,← map_sub,← map_natCast x.wval,← map_mul]
   exact congrArg _ (funext fun i => by simp [D_spec])
 
-
 lemma Model.Symbol.wval_iter {M : Model S (Cp p)} (x : M.Symbol α) (f) (i : ℕ) :
     x.wval (fun a => D^[i] (f a)) = D^[i] (x.wval f) := by
   induction i with
@@ -135,22 +134,20 @@ private lemma slope_const (r : Ainf p) :
   rw [AlgHom.commutes,w.M.algebraMap_apply]
   exact Model.slope_scalar r
 
-private def slopeRing (w : World S p α) (F : Frame S) (k : ℕ) (d : ℝ) :
-    Subring (α → Ainf p) where
+private def slopeRing (w : World S p α) (F : Frame S) (k : ℕ) (d : ℝ) : Subring (α → Ainf p) where
   carrier := {f | w.M.Slope F k d 0 (w.x.wval f)}
   zero_mem' := slope_const 0
   one_mem' := slope_const 1
   add_mem' := by
-    simp only [Set.mem_ofPred_eq,map_add]
+    simp only [Set.mem_ofPred_eq, map_add]
     exact fun hf hg => Model.Slope.add hf hg
   neg_mem' := by
-    simp only [Set.mem_ofPred_eq,map_neg]
+    simp only [Set.mem_ofPred_eq, map_neg]
     exact fun hf => (w.M.slope_filtered ..).neg hf
   mul_mem' := by
-    simp only [Set.mem_ofPred_eq,map_mul]
+    simp only [Set.mem_ofPred_eq, map_mul]
     intro f g hf hg
     simpa using hf.mul hg
-
 
 /-- Integer digits slope readout on finite alphabets. -/
 lemma finite_digit [Finite α] (hw : w.Forward) (x : α → ℤ)
@@ -174,7 +171,6 @@ lemma Forward.mapped_digit {β : Type} (hw : w.Forward) (f : α → β) :
   intro F U h g v
   rw [proj_map]
   exact hw F U h g _
-
 
 lemma slope_dvd (hw : w.Forward) (f : α → Ainf p) (hf : ∀ i, (p.val:Ainf p)^k ∣ f i) :
     w.M.Slope F k d 0 (w.x.wval f) := by

@@ -46,16 +46,14 @@ open Dusk
 open Fan Stamp
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 
-variable {F : NF} {M : Tape.WeightPlan} {A : Finset Nat.Primes}
-         {c : Camp F M A}
-         {τ : Type} {D : Decor τ}
-         {B : frame}
+variable
+  {F : NF} {M : Tape.WeightPlan} {A : Finset Nat.Primes} {c : Camp F M A} {τ : Type}
+  {D : Decor τ} {B : frame}
 
 open OAI.NumberTheory.HeckeWeil.G
 
 /-- Trivial test, exposing all rows. -/
-abbrev bare (F : NF) (B : frame) : Test F B Unit :=
-  Spin.trivial _ F
+abbrev bare (F : NF) (B : frame) : Test F B Unit := Spin.trivial _ F
 
 namespace Slot
 
@@ -65,8 +63,7 @@ section Base
 
 variable (l : Bool) (v : Tape.Local F A)
 
-abbrev base (t : ℕ+) : Flight Plane (K v) :=
-  (w.slid s R l v t).expose 0
+abbrev base (t : ℕ+) : Flight Plane (K v) := (w.slid s R l v t).expose 0
 
 lemma solo_base :
     R.solo c l v (w.base s R l v) = R.drop c l v (w.reel s R (bare F B) l v) := by

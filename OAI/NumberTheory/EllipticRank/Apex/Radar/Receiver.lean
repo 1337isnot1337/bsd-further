@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.High
 public import OAI.NumberTheory.RankCircuits.Spectrum.Arena
@@ -17,10 +18,8 @@ variable {H : Config.Costs S K}
 variable [Finite α] [Nonempty α]
 
 /-- A model realizes arena norms on words with leaves available at zero. -/
-def Accepts (R : Arena H v) (c : Config S K α) (ts)
-    {M : Model.{1} S (Cp p)} (x : M.Symbol α) :=
-  ∀ (w : Word S (Cp p) α), w.All (c.Holds (S.core 0)) →
-    ‖x.eval w‖ = R.N c ts 0 w
+def Accepts (R : Arena H v) (c : Config S K α) (ts) {M : Model.{1} S (Cp p)} (x : M.Symbol α) :=
+  ∀ (w : Word S (Cp p) α), w.All (c.Holds (S.core 0)) → ‖x.eval w‖ = R.N c ts 0 w
 
 /-- Joint model via a signal carrying all available information. -/
 lemma receiver (R : Arena H v) {c : Config S K α} {ts : Multiset (ATest S (Cp p) α)} (hc : Valid c ts) :

@@ -30,7 +30,7 @@ def logp (p : Nat.Primes) : ℝ := log (p.val : ℝ)
 
 def shift (q : PPIdx) : ℝ := ppow q * logp q.1
 
-def weight (q : PPIdx) : ℝ := logp q.1 * exp (-shift q / 2)
+def weight (q : PPIdx) : ℝ := logp q.1 * exp (- shift q / 2)
 
 lemma width_pos : 0 < width := by norm_num [width]
 
@@ -78,27 +78,21 @@ def patch (d : ℝ) : Finset PPIdx := (patch_finite S d).toFinset
 lemma mem_patch {d : ℝ} {q : PPIdx} : q ∈ patch S d ↔ q.1 ∈ S ∧ |d - shift q| ≤ 1 :=
   Set.Finite.mem_toFinset _
 
-def kernel (f : PPIdx → ℝ) (d : ℝ) : ℝ :=
-  ∑ q ∈ patch S d, weight q * tent (d - shift q) * f q
+def kernel (f : PPIdx → ℝ) (d : ℝ) : ℝ := ∑ q ∈ patch S d, weight q * tent (d - shift q) * f q
 
-def tentMoment : ℝ :=
-  (∫ x in Set.Ioc 0 width, exp (x/2)) * (∫ x in Set.Ioc 0 width, exp (-x/2))
+def tentMoment : ℝ := (∫ x in Set.Ioc 0 width, exp (x/2)) * (∫ x in Set.Ioc 0 width, exp (-x/2))
 
 /-- Scalar prime error kernel on positive half-line. -/
-def Z (d : ℝ) : ℝ :=
-  kernel S (fun _ => 1) d - tentMoment * (exp (d/2) + exp (-d/2))
+def Z (d : ℝ) : ℝ := kernel S (fun _ => 1) d - tentMoment * (exp (d / 2) + exp (-d / 2))
 
 /-- Angle at prime power. -/
 def ppAngle (θ : Nat.Primes → ℝ) (q : PPIdx) : ℝ := ppow q * θ q.1
 
-def K (θ : Nat.Primes → ℝ) : ℝ → ℝ :=
-  kernel S (fun q => 2 * cos (ppAngle θ q))
+def K (θ : Nat.Primes → ℝ) : ℝ → ℝ := kernel S (fun q => 2 * cos (ppAngle θ q))
 
-def boundedKernel (f : ℝ → ℝ) : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ x, 0 ≤ x → |f x| ≤ C
+def boundedKernel (f : ℝ → ℝ) : Prop := ∃ C : ℝ, 0 < C ∧ ∀ x, 0 ≤ x → |f x| ≤ C
 
-def lap (f : ℝ → ℝ) (σ : ℝ) : ℝ :=
-  ∫ x in Set.Ioi (0:ℝ), exp (-σ*x) * f x
+def lap (f : ℝ → ℝ) (σ : ℝ) : ℝ := ∫ x in Set.Ioi (0:ℝ), exp (-σ*x) * f x
 
 /-- Input on scalar primes. -/
 structure KernelFacts : Prop where

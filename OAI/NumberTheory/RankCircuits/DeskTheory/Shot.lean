@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Config Clock Filter
 open scoped Topology NumberField
 
@@ -26,8 +25,8 @@ namespace Shot
 
 variable {x y z : Shot C Ω} {s t : ℝ}
 
-instance : Zero (Shot C Ω) := ⟨⟨0,0⟩⟩
-instance : Add (Shot C Ω) := ⟨fun x y => ⟨x.cfg+y.cfg,x.q+y.q⟩⟩
+instance : Zero (Shot C Ω) := ⟨⟨0, 0⟩⟩
+instance : Add (Shot C Ω) := ⟨fun x y => ⟨x.cfg + y.cfg, x.q + y.q⟩⟩
 
 @[simp] lemma cfg_zero : (0 : Shot C Ω).cfg = 0 := rfl
 @[simp] lemma q_zero : (0 : Shot C Ω).q = 0 := rfl
@@ -42,20 +41,19 @@ instance : AddCommMonoid (Shot C Ω) where
   nsmul := nsmulRec
 
 def pull (f : Ω' → Ω) : Shot C Ω →+ Shot C Ω' where
-  toFun x := ⟨Config.pull f x.cfg,x.q⟩
+  toFun x := ⟨Config.pull f x.cfg, x.q⟩
   map_zero' := rfl
   map_add' _ _ := by ext1 <;> simp
 
-def prod (x : Shot C Ω) (y : Shot C Ω') : Shot C (Ω × Ω') :=
-  pull Prod.fst x + pull Prod.snd y
+def prod (x : Shot C Ω) (y : Shot C Ω') : Shot C (Ω × Ω') := pull Prod.fst x + pull Prod.snd y
 
 def shift (s : ℝ) : Shot C Ω →+ Shot C Ω where
-  toFun x := ⟨Config.shift s x.cfg,x.q⟩
+  toFun x := ⟨Config.shift s x.cfg, x.q⟩
   map_zero' := rfl
   map_add' _ _ := by ext1 <;> simp
 
 def scale (s : ℝ) : Shot C Ω →+ Shot C Ω where
-  toFun x := ⟨Config.scale s x.cfg,s*x.q⟩
+  toFun x := ⟨Config.scale s x.cfg, s * x.q⟩
   map_zero' := by ext1 <;> simp
   map_add' _ _ := by ext1 <;> simp [mul_add]
 
@@ -132,8 +130,7 @@ end Adv
 
 variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 
-def bill (x : Shot C Ω) (v : Flavor K) : ℝ :=
-  C.cost v x.cfg - x.q
+def bill (x : Shot C Ω) (v : Flavor K) : ℝ := C.cost v x.cfg - x.q
 
 variable (v : Flavor K)
 

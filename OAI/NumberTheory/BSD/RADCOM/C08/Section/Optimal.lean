@@ -23,15 +23,15 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet OAI.NumberTheory.HeckeWeil.AR Set
 
-variable {W : Coh} {G : QGroup} {A : W.C.Ob} {a b : W.G.Cut}
-  {ι : Type*} [Fintype ι] {p : Pens ι W.G.Cut}
+variable
+  {W : Coh} {G : QGroup} {A : W.C.Ob} {a b : W.G.Cut} {ι : Type*} [Fintype ι] {p : Pens ι W.G.Cut}
 
 namespace CoreAction.Code
 variable {Φ : CoreAction W G} [Φ.Optimal]
 
 section
-variable (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b)
-  (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
+variable
+  (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b) (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
 include ha hb hab hp hc
 
 lemma code_PHi_Icc (t : ℝ) :
@@ -53,8 +53,8 @@ end
 end CoreAction.Code
 
 namespace Coh.Neutral
-variable (Φ : CoreAction W G) [Φ.Optimal] (h : W.Neutral A)
-  (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
+variable
+  (Φ : CoreAction W G) [Φ.Optimal] (h : W.Neutral A) (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
 include h hp hc
 
 lemma code_PHi (t : ℝ) : Φ.Code A ((W.D A).PHi p t) := by
@@ -78,14 +78,14 @@ instance (priority := low) (Φ : CoreAction W G) [Φ.Optimal] : Φ.PScaling wher
   P_tr h _ _ hp hc z t := by
     refine le_antisymm ?_ (P_le_tr Φ h hp hc z t)
     have e := P_le_tr Φ h (hp.tr Φ _ z) (fun i => (hc i).tr z) z⁻¹ (z.R * t)
-    rw [Z.R_inv,inv_mul_cancel_left₀ z.R_pos.ne',
-      Φ.trPens_trPens_inv (fun i => (hc i).core)] at e
+    rw [Z.R_inv, inv_mul_cancel_left₀ z.R_pos.ne', Φ.trPens_trPens_inv (fun i => (hc i).core)] at e
     exact (inv_mul_le_iff₀ z.R_pos).mp e
 
 namespace Code
 
 section
-variable {Φ : CoreAction W G} [Φ.Basic] [Φ.Scaling]
+variable
+  {Φ : CoreAction W G} [Φ.Basic] [Φ.Scaling]
   {x y : W.G.Cut} (hx : Φ.Code A x) (hy : Φ.Code A y)
   {P Q : W.G.Cut → Prop} {z : Z G}
 include hx hy
@@ -105,8 +105,8 @@ end
 
 variable {Φ : CoreAction W G} [Φ.Optimal]
 section
-variable (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b)
-  (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
+variable
+  (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b) (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
 include ha hb hab hp hc
 
 lemma tr_PHi_Icc (z : Z G) (t : ℝ) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
@@ -8,7 +9,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
 class PermService : Prop where
-  hasPerm {C : Sheet} [C.Length] [C.Complete] [C.Linear ℚ] {D₀ : ℕ → ℕ} :
-    Sep.CatSep D₀ C → HasPerm C
+  hasPerm {C : Sheet} [C.Length] [C.Complete] [C.Linear ℚ] {D₀ : ℕ → ℕ}
+    : Sep.CatSep D₀ C → HasPerm C
 
 end OAI.NumberTheory.BSD.RADCOM

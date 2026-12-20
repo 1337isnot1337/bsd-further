@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Random
@@ -11,11 +12,10 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 /-- Mean obtained exactly by averaging finitely many translates. -/
 inductive ShiftMean : (ℝ → ℝ) → ℝ → Prop
   | const (c) : ShiftMean (fun _ => c) c
-  | step {f c} (d : ℝ) : ShiftMean (fun t => (f t + f (t+d)) / 2) c → ShiftMean f c
+  | step {f c} (d : ℝ) : ShiftMean (fun t => (f t + f (t + d)) / 2) c → ShiftMean f c
 
 namespace ShiftMean
 

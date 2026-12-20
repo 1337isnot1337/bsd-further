@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Contact
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
@@ -13,8 +14,7 @@ open Matrix AG Curve
 
 variable {E : Curve} {n : ℕ} (p : Site E)
 
-def bit (j : Fin n) : (E.X KB).Fn :=
-  E.bandSec KB n ((E.adapt n p)⁻¹ *ᵥ Pi.single j 1)
+def bit (j : Fin n) : (E.X KB).Fn := E.bandSec KB n ((E.adapt n p)⁻¹ *ᵥ Pi.single j 1)
 
 lemma bit_mem (j : Fin n) : bit p j ∈ (n • E.theta KB).sects :=
   E.bandSec_mem ..
@@ -31,8 +31,7 @@ lemma band_eq_sum (i : Fin n) : E.band KB n i =
     one_mulVec, bandSec_single, one_smul]
 
 open scoped Classical in
-def skip (j : Fin n) : ℕ :=
-  if j.val+1 = n ∧ E.Van p.toProj n (bit p j) then n else j.val
+def skip (j : Fin n) : ℕ := if j.val + 1 = n ∧ E.Van p.toProj n (bit p j) then n else j.val
 
 lemma le_skip (j : Fin n) : j.val ≤ skip p j := by unfold skip; split <;> omega
 

@@ -16,12 +16,10 @@ namespace OAI.NumberTheory.HeckeWeil.Flats.Press
 
 open scoped Classical
 
-variable {I S : Type} {X : I → Type} [Fintype (∀ i, X i)]
-  (atSite : I → S) (zero : ∀ i, X i)
+variable {I S : Type} {X : I → Type} [Fintype (∀ i, X i)] (atSite : I → S) (zero : ∀ i, X i)
 
 /-- Vary only coordinates assigned to `s`. -/
-def restricted (s : S) : Finset (∀ i, X i) :=
-  {x | ∀ i, atSite i ≠ s → x i = zero i}
+def restricted (s : S) : Finset (∀ i, X i) := {x | ∀ i, atSite i ≠ s → x i = zero i}
 
 lemma product_sum_restricted [Fintype S] {R : Type} [CommSemiring R]
     (f : S → (∀ i, X i) → R)

@@ -16,8 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM
 
 open scoped RealInnerProductSpace
 
-instance : CharZero ℍ := ⟨fun _ _ h => Nat.cast_injective (R := ℝ)
-  (congrArg (fun q : ℍ => q.re) h)⟩
+instance : CharZero ℍ := ⟨fun _ _ h => Nat.cast_injective (R := ℝ) (congrArg (fun q : ℍ => q.re) h)⟩
 
 def qi : ℍ := ⟨0, 1, 0, 0⟩
 def qj : ℍ := ⟨0, 0, 1, 0⟩
@@ -53,8 +52,7 @@ def qk : ℍ := ⟨0, 0, 0, 1⟩
 @[simp] lemma star_qk : star qk = -qk := Quaternion.star_eq_neg.mpr rfl
 
 /-- Standard orthonormal basis $(1, i, j, k)$. -/
-def qb : OrthonormalBasis (Fin 4) ℝ ℍ :=
-  .ofRepr Quaternion.linearIsometryEquivTuple
+def qb : OrthonormalBasis (Fin 4) ℝ ℍ := .ofRepr Quaternion.linearIsometryEquivTuple
 
 @[simp] lemma qb_zero : qb 0 = 1 := by rw [qb, OrthonormalBasis.coe_ofRepr]; rfl
 @[simp] lemma qb_one : qb 1 = qi := by rw [qb, OrthonormalBasis.coe_ofRepr]; rfl

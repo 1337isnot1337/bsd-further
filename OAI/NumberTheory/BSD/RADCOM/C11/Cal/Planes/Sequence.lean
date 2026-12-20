@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Pair
@@ -30,8 +31,10 @@ lemma polar_lane (A : FrameBridge.Data) (L : Axis →ₗ[ℝ] Param A.r) (x y : 
 
 namespace Hand
 
-variable [SectionBasic] {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete]
-  [C.Rectangle] [C.Ab] {G : Guard C} {β : Beta}
+variable
+  [SectionBasic]
+  {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle] [C.Ab]
+  {G : Guard C} {β : Beta}
 
 lemma Valid.defect {H : Hand C β} (h : H.Valid G) (x y) :
     (H.b.p false).defect β false x y = H.F.eError false false (H.z false x) (H.z false y) := by

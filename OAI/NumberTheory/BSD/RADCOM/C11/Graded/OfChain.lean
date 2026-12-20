@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Chain
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Fil
@@ -18,6 +19,7 @@ variable {C : Sheet} [C.Ab] {X : C.Ob}
 def toFil (c : FChain (Set.Iic X.full)) : C.Fil c.ι :=
   Fil.ofCuts X (fun i => c.lo i) (fun i => c.hi i)
 
-@[simp] theorem toFil_base (c : FChain (Set.Iic X.full)) : c.toFil.base = X := rfl
+@[simp]
+theorem toFil_base (c : FChain (Set.Iic X.full)) : c.toFil.base = X := rfl
 
 end OAI.NumberTheory.BSD.RADCOM.FChain

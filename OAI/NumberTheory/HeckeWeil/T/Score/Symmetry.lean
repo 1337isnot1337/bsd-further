@@ -14,8 +14,8 @@ open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open scoped Classical
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 variable {C : Tariff K}
 

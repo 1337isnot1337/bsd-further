@@ -65,8 +65,7 @@ lemma Session.Catch.excludes
     (mul_pos pu s.pos)).not_ge c
 
 namespace Found
-variable {v : W.Place} {R : ℝ} {c : ℚ} {f k x y : Post a}
-    (b : M.Found v R c f k x y)
+variable {v : W.Place} {R : ℝ} {c : ℚ} {f k x y : Post a} (b : M.Found v R c f k x y)
 
 abbrev courtF (N : ℕ) := f.deck c (b.mF N)
 abbrev courtK (N : ℕ) := k.deck c (b.mK N)
@@ -94,9 +93,10 @@ def Bond (P : HMat ℕ) (U : W.G.Back.Cut) : Prop :=
 
 /-- A cut aligned up to N. -/
 def Clear (N : ℕ) (z : Post a) (P : HMat ℕ) (w : ℚ) (U : W.G.Back.Cut) : Prop :=
-  ∀ {n : ℕ}, b.n₀ ≤ n → n ≤ N → (n : ℚ) ≤ w →
-    M.Align z x P ((n : ℚ) • x.ray c) U (b.low n) (n / 100000) ∧
-    M.Align z y P ((n : ℚ) • y.ray c) U (b.high n) (n / 100000)
+  ∀ {n : ℕ},
+    b.n₀ ≤ n → n ≤ N → (n : ℚ) ≤ w
+      → M.Align z x P ((n : ℚ) • x.ray c) U (b.low n) (n / 100000)
+        ∧ M.Align z y P ((n : ℚ) • y.ray c) U (b.high n) (n / 100000)
 
 lemma bond_key {N} (h : b.n₀ ≤ N) : b.Bond (b.courtK N).shape (b.key N) :=
   fun h' => b.key_final h h'
@@ -111,9 +111,9 @@ variable [W.Zonal]
 
 /-- The session catches all clear cuts up to width. -/
 def Supplies (s : Session M) : Prop :=
-  ∀ d {N z P w U}, z.OK P w → b.Clear N z P w U →
-    s.q.val * b.n₀ ≤ N → s.q.val * (b.n₀ : ℚ) ≤ w →
-      s.Catch d b.n₀ z P U
+  ∀ d {N z P w U},
+    z.OK P w → b.Clear N z P w U → s.q.val * b.n₀ ≤ N → s.q.val * (b.n₀ : ℚ) ≤ w
+      → s.Catch d b.n₀ z P U
 
 def Ranging (ρ : ℝ) (q : Nat.Primes) : Prop :=
   ∃ s : Session M, s.q = q ∧ s.h = ρ * logPrime q ∧ b.Supplies s
@@ -121,8 +121,7 @@ def Ranging (ρ : ℝ) (q : Nat.Primes) : Prop :=
 variable [M.Alignment]
 
 section
-variable {b} {N : ℕ} {z : Post a} {P : HMat ℕ} {w e : ℚ}
-  {U : W.G.Back.Cut} {m : LitMult T.E}
+variable {b} {N : ℕ} {z : Post a} {P : HMat ℕ} {w e : ℚ} {U : W.G.Back.Cut} {m : LitMult T.E}
 
 lemma Bond.step (bond : b.Bond P U) (hz : k.OK P w) (he : 0 ≤ e)
     (hw : 2+e < w) (hm : Adm (e • k.sq) m) :

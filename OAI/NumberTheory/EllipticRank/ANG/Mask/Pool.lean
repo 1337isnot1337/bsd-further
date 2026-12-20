@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Mask.Pallet
@@ -22,8 +23,7 @@ abbrev Port (t : Theater) := t.stock.slot × t.Row
 
 abbrev site {t : Theater} (p : Port t) := t.site p.2 (t.stock.color p.1)
 
-def unit (p : Port t) (r : Shard) :=
-  t.base * (Nat.card r.label * (site p).mass)
+def unit (p : Port t) (r : Shard) := t.base * (Nat.card r.label * (site p).mass)
 
 lemma total (t : Theater) (r) :
     (∑ᶠ p : Port t, unit p r) = t.E r := by
@@ -77,12 +77,12 @@ lemma rate_total : (A.e - slack t) * t.E B.w ≤ B.desk.e := by
   exact Finset.sum_le_sum fun i _ => (B.rate i.1).trans (Kit.e_eq _).le
 
 def letter (u : B.Ω) (p : Port t) (j : B.w.label) : t.Lane → ℤ :=
-  (B.P p).x (u ⟨p,((B.link p).coord j).1⟩) ((B.link p).coord j).2
+  (B.P p).x (u ⟨p, ((B.link p).coord j).1⟩) ((B.link p).coord j).2
 
-def signal (u : B.Ω) : (t.Pair B.w).Label :=
-  fun i => (t.Pair B.w).coord.symm fun
-    | .inl (l,a) => B.letter u (l,i.2) i.1 (.inl a)
-    | .inr (l,a) => B.letter u (l,i.2) i.1 (.inr a)
+def signal (u : B.Ω) : (t.Pair B.w).Label := fun i =>
+  (t.Pair B.w).coord.symm fun
+    | .inl (l, a) => B.letter u (l, i.2) i.1 (.inl a)
+    | .inr (l, a) => B.letter u (l, i.2) i.1 (.inr a)
 
 lemma pitch (u : B.Ω) (i l a) :
     t.pitch B.w (a := t.Pair B.w) i (t.line B.w l a) (B.signal u) =
@@ -120,7 +120,7 @@ lemma tone (i l a) :
 abbrev pile : Pile t B.w (t.Pair B.w) where
   packet := ⟨B.desk.bundle, B.signal, B.inj⟩
   tone := by
-    rintro i (⟨l,a⟩|⟨l,a⟩)
+    rintro i (⟨l, a⟩ | ⟨l, a⟩)
     · exact B.tone i l (.inl a)
     · exact B.tone i l (.inr a)
 

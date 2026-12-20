@@ -18,21 +18,19 @@ open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
 
-
 open Chip
-variable {K α β : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p}
-  {C : Config.Costs S K}
-  {ts : Multiset (Test S (Cp p) α)} {us : Multiset (Test S (Cp p) β)}
-  {c : Config S K α} {d : Config S K β}
-  {t : Tape S (Cp p) α} {u : Tape S (Cp p) β}
+variable
+  {K α β : Type} [Field K] [NumberField K]
+  {p : Nat.Primes} {v : FinEmb K p} {C : Config.Costs S K} {ts : Multiset (Test S (Cp p) α)}
+  {us : Multiset (Test S (Cp p) β)} {c : Config S K α} {d : Config S K β} {t : Tape S (Cp p) α}
+  {u : Tape S (Cp p) β}
 
 structure Pool (C : Config.Costs S K) (v : FinEmb K p) where
   I : Type 1
   eng : I → Eng S v
   E : Mean I
-  agree {α : Type} [Finite α] [Nonempty α] (c : Config S K α) (h : c.Valid) :
-    ∃ f : I → ℝ, (∀ i, (eng i).cost c 0 = f i) ∧
-      Mean.Bounded f ∧ C.cost (.fin ⟨p,v⟩) c = E.avg f
+  agree {α : Type} [Finite α] [Nonempty α] (c : Config S K α) (h : c.Valid)
+    : ∃ f : I → ℝ, (∀ i, (eng i).cost c 0 = f i) ∧ Mean.Bounded f ∧ C.cost (.fin ⟨p, v⟩) c = E.avg f
 
 lemma pool (a : Agree C v) : Nonempty (Pool C v) := by
   let : Infinite (Row S (Cp p)) := ⟨fun _ => rows_infinite S (Cp p) (toFinite _)⟩

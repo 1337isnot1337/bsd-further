@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Width
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Crown
@@ -9,38 +10,37 @@ open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Wind
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.DeskTheory OAI.NumberTheory.RankCircuits.DeskTheory.Proof
+open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.DeskTheory
+  OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 open Config Spectrum Aperture Filter MeasureTheory
 open scoped RealInnerProductSpace NumberField
 
-variable {S : Scene} {ι : Type} [Fintype ι]
-  {F : Type} [Field F] [NumberField F]
+variable {S : Scene} {ι : Type} [Fintype ι] {F : Type} [Field F] [NumberField F]
 
 section Width
-theorem weight_eq_mass (a : Chart S ι) (K : Sector ι) :
-    chamberWeight (frame a) K.normals = K.mass := by
+theorem weight_eq_mass (a : Chart S ι) (K : Sector ι)
+    : chamberWeight (frame a) K.normals = K.mass := by
   have m := margin (frame a) K.normals K.zero_notMem_normals
   have hU := Finset.singleton_nonempty (0 : Face ι)
   have w := width_limit K hU (Finset.subset_insert (coord none) _)
   simp only [camp, Finset.image_insert, Finset.image_singleton, dual_void, map_zero,
-    Finset.union_insert, Finset.union_singleton,
-    faceTop_sup hU, faceTop_sup (Finset.insert_nonempty _ _),
-    Finset.sup'_insert hU, Finset.sup'_singleton, zero_apply,
-    coord_apply, dir_none, sup_of_le_left zero_le_one, sub_zero, setIntegral_const, smul_eq_mul,
-    mul_one] at w
+      Finset.union_insert, Finset.union_singleton, faceTop_sup hU,
+      faceTop_sup (Finset.insert_nonempty _ _), Finset.sup'_insert hU, Finset.sup'_singleton,
+      zero_apply, coord_apply, dir_none, sup_of_le_left zero_le_one, sub_zero, setIntegral_const,
+      smul_eq_mul, mul_one]
+    at w
   refine tendsto_nhds_unique m (w.congr fun t => ?_)
   unfold rays
-  rw [show (fun x y : (frame a).E => Classical.propDecidable (x = y)) =
-      (inferInstance : DecidableEq (EuclideanSpace ℝ ι)) from Subsingleton.elim ..]
+  rw [show (fun x y : (frame a).E => Classical.propDecidable (x = y))
+      = (inferInstance : DecidableEq (EuclideanSpace ℝ ι)) from
+    Subsingleton.elim ..]
   rfl
 end Width
 
 section Fresh
-variable (C : Costs S F) (a : Chart S ι) (K : Sector ι)
-  (α : Type) [Finite α] [Nonempty α]
+variable (C : Costs S F) (a : Chart S ι) (K : Sector ι) (α : Type) [Finite α] [Nonempty α]
 
-def sectorReel : Reel C α α :=
-  (reel α (frame a) C K.normals).promote
+def sectorReel : Reel C α α := (reel α (frame a) C K.normals).promote
 
 lemma sectorReady : (sectorReel C a K α).Ready :=
   (stock α (frame a) C _ K.zero_notMem_normals).promote

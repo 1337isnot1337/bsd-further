@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Radio.MarkerBuoy
@@ -16,8 +17,7 @@ attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Run
 open Filter
-variable [PrismAPI] (z : Run) [z.toPlayhouse.OffBook]
-    {p : HPrime} {o : Obs z.G} (hp : z.cfg.Has p)
+variable [PrismAPI] (z : Run) [z.toPlayhouse.OffBook] {p : HPrime} {o : Obs z.G} (hp : z.cfg.Has p)
 include hp
 
 lemma sonar_sail {x} (hx : z.Size x)

@@ -67,12 +67,14 @@ lemma mix_scale (x : Config S K α) (ht : t ∈ Set.Icc 0 1) {a b : ℝ}
     simp only [scale_mask]
     convert Mix.mask using 2 <;> ring
 
-/-- Compatibility of `x` with a recession direction `y` and endpoint `z`.
+/--
+Compatibility of `x` with a recession direction `y` and endpoint `z`.
 Typically these are matching lists of records and sensors, with sites of
 corresponding records in `x` and `y` adding in some apartment to give
-the site in `z`. -/
+the site in `z`.
+-/
 def Push (x y z : Config S K α) : Prop :=
-  ∀ t ∈ Set.Ioo (0:ℝ) 1, Mix t (scale (1-t)⁻¹ x) (scale t⁻¹ y) z
+  ∀ t ∈ Set.Ioo (0 : ℝ) 1, Mix t (scale (1 - t)⁻¹ x) (scale t⁻¹ y) z
 
 namespace Push
 

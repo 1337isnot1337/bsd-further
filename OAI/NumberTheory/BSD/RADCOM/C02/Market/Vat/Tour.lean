@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Press
 
@@ -35,7 +36,7 @@ variable (p : Press K U) (M : Mesh) (n : ℕ) {H : Prop}
 variable [Finite α] [Nonempty α]
 
 def Tour (θ : ℝ) (H : Prop) (x : Corner → XCfg D.S K α) :=
-  Trace θ H (n * (fees M).total (x lo)) (D:=D) (U:=U) (α:=Fin n → α)
+  Trace θ H (n * (fees M).total (x lo)) (D := D) (U := U) (α := Fin n → α)
     (fun t b d => (p.jar M n t b).menu (scale d.s (x d.k)))
 
 variable {p M n}

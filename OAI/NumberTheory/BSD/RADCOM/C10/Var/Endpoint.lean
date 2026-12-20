@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Service
@@ -37,11 +38,11 @@ lemma psd_spans : Spans {Y : HMat D | 0 ≤ Y} where
       (Submodule.subset_span (smul_nonneg (norm_nonneg y) HMat.posDef_one.nonneg))
       (Submodule.subset_span (sub_nonneg.mpr y.le_norm_smul_one))
 
-variable {s : Kit} {Ω : Samples} {C : Type} {a : D → C}
-  (S : Stage s Ω a) (K T : S.Tpl) (M : HMat D → HMat D)
+variable
+  {s : Kit} {Ω : Samples} {C : Type} {a : D → C} (S : Stage s Ω a) (K T : S.Tpl)
+  (M : HMat D → HMat D)
 
-def corrected (Z : HMat D) : HMat D :=
-  M Z + ((s.a : ℝ) * S.ρ Z K) • 1
+def corrected (Z : HMat D) : HMat D := M Z + ((s.a : ℝ) * S.ρ Z K) • 1
 
 variable {S K T M} [s.Law] [s.CostLimit]
 

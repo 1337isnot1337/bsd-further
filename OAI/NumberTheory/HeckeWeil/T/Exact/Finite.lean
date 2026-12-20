@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.T.Core.Direct
@@ -11,19 +12,24 @@ open OAI.NumberTheory.Transcendence Tensor Arith
 open Filter Topology Finset
 open scoped Classical
 
-variable {E K X : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K] [NumberField K] [Finite X]
+variable
+  {E K X : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
+  [NumberField K] [Finite X]
 variable {H : ExactPrice E K} {L : Layout E X} {T : X → K}
 variable {t : ℝ} {ht : 0 < t} {v : Place K} {k : Coeff v}
 
 /-- A decomposition of the tensor with a budget for adding up the pieces. -/
-def Bid (H : ExactPrice E K) (k : Coeff v) (ht : 0 < t) (L : Layout E X)
-    (T : X → K) (b : ℝ) : Prop :=
-  ∃ (s : Finset E), s.Nonempty ∧ L.supp ⊆ s ∧
-    ∃ (I : Type) (_ : Fintype I) (U : I → X → K), (∑ i, U i) = T ∧
-      ∀ i, H.val L (U i) + (k.tariff ht).mass (k.emb ∘ U i) ≤
-        ↑(H.real L T + b - ((Tariff.cold K).pad s + ((k.tariff ht).c + (k.tariff ht).c)) *
-          Real.log (Nat.card I))
+def Bid (H : ExactPrice E K) (k : Coeff v) (ht : 0 < t) (L : Layout E X) (T : X → K) (b : ℝ)
+    : Prop :=
+  ∃ (s : Finset E),
+    s.Nonempty ∧ L.supp ⊆ s
+      ∧ ∃ (I : Type) (_ : Fintype I) (U : I → X → K),
+        (∑ i, U i) = T
+          ∧ ∀ i,
+            H.val L (U i) + (k.tariff ht).mass (k.emb ∘ U i)
+              ≤ ↑(H.real L T + b
+                - ((Tariff.cold K).pad s + ((k.tariff ht).c + (k.tariff ht).c))
+                  * Real.log (Nat.card I))
 
 local notation "C" => k.tariff ht
 

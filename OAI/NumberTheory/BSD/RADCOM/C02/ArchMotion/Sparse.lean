@@ -35,12 +35,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.TPM.Motion
 open Real OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits Geo Knot
 open scoped Classical
 
-variable {S : Type} {v : AbsoluteValue ℂ ℝ} {na : Bool} {k : ℝ}
-    (p : QPrice S v na k) {τ d : ℝ} {site : Knot → S}
-    {X : Type} [Fintype X] [Nonempty X]
+variable
+  {S : Type} {v : AbsoluteValue ℂ ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
+  {τ d : ℝ} {site : Knot → S} {X : Type} [Fintype X] [Nonempty X]
 
 /-- Exact wire distances along the three-point segment. -/
-@[expose] public def ExactSegment (site : Knot → S) (τ d : ℝ) : Prop :=
+@[expose]
+public def ExactSegment (site : Knot → S) (τ d : ℝ) : Prop :=
   ∀ i j, p.dist (site i) (site j) = |coord τ i - coord τ j| * d
 
 /-- Sparse four-terminal decomposition for exact wire distances. -/

@@ -15,8 +15,8 @@ variable {S A K : Type} [Field K]
 def costEmb (x : WithBot ℝ) : EReal := WithBot.recBotCoe ⊥ (fun r => (r : EReal)) x
 
 /-- Restricting to matched support. -/
-structure MatchFeatures [Zero A] (F G : Feature S A)
-    {I : Type} (f : I → F.X) (g : I → G.X) : Prop where
+structure MatchFeatures [Zero A] (F G : Feature S A) {I : Type} (f : I → F.X) (g : I → G.X)
+    : Prop where
   rel : ∀ a i j, F.v.rel a (f i) (f j) ↔ G.v.rel a (g i) (g j)
   fst : ∀ x, F.val x ≠ 0 → x ∈ Set.range f
   snd : ∀ x, G.val x ≠ 0 → x ∈ Set.range g

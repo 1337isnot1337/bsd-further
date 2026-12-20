@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Product
@@ -21,8 +22,8 @@ open Set
 variable {I : Type} {S : Finset I} {R : I → Sector ι}
 
 def Apart (S : Finset I) (R : I → Sector ι) : Prop :=
-  ∀ i ∈ S, ∀ h ∈ S, i ≠ h →
-    Disjoint (interior (R i : Set (Slope ι))) (interior (R h : Set (Slope ι)))
+  ∀ i ∈ S, ∀ h ∈ S,
+    i ≠ h → Disjoint (interior (R i : Set (Slope ι))) (interior (R h : Set (Slope ι)))
 
 private lemma expansion (tx : Typed k x) (apart : Apart S R)
     (f : (E.Ω → ZMod m) → E.Ω → ZMod m)

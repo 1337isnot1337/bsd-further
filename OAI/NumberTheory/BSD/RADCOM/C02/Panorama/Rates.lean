@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Panorama.Issue
 public import OAI.NumberTheory.BSD.RADCOM.C02.Fan.Content
@@ -30,8 +31,7 @@ def band (a : Ap) (B : Box) : OAI.NumberTheory.RankCircuits.Band where
   pos := mul_pos a.lo_pos (by positivity)
   lt := by
     exact mul_lt_mul_of_pos_of_nonneg' a.lo_lt_hi
-      ((inv_lt_inv₀ B.nuHi_pos B.nuLo_pos).mpr B.nuLo_lt_nuHi).le
-      (by positivity) a.hi_pos.le
+      ((inv_lt_inv₀ B.nuHi_pos B.nuLo_pos).mpr B.nuLo_lt_nuHi).le (by positivity) a.hi_pos.le
 
 lemma band_ell (a : Ap) (B : Box) : (band a B).ell = B.ell + log a.hi - log a.lo := by
   rw [OAI.NumberTheory.RankCircuits.Band.ell, Real.log_div (band a B).pos'.ne' (band a B).pos.ne']
@@ -44,7 +44,7 @@ lemma band_wider (a : Ap) (B : Box) : B.ell ≤ (band a B).ell := by
   rw [band_ell]
   linarith [Real.log_le_log a.lo_pos a.lo_lt_hi.le]
 
-def fee (g : Grid) : ℝ := log (2*(4*g.n:ℝ)^4)
+def fee (g : Grid) : ℝ := log (2 * (4 * g.n : ℝ) ^ 4)
 
 lemma pad_log (g : Grid) {M : ℕ} (h : 0 < M) :
     log (↑(2 * pad g M)) = fee g + log M := by
@@ -53,12 +53,16 @@ lemma pad_log (g : Grid) {M : ℕ} (h : 0 < M) :
   rw [← mul_assoc, Real.log_mul (by have := g.pos; positivity) (by positivity)]
   rfl
 
-def overhead (F : Type) [Field F] [NumberField F] (C t s : ℝ)
-    (b : OAI.NumberTheory.RankCircuits.Band) (m : ℕ) : ℝ :=
-  t + m * (2*rdLog F + C * log (2/b.ell)) + C * s^6 / b.ell
+def overhead
+    (F : Type) [Field F] [NumberField F]
+    (C t s : ℝ) (b : OAI.NumberTheory.RankCircuits.Band) (m : ℕ)
+    : ℝ :=
+  t + m * (2 * rdLog F + C * log (2 / b.ell)) + C * s ^ 6 / b.ell
 
-def loss (F : Type) [Field F] [NumberField F] (s : ℝ) (b : OAI.NumberTheory.RankCircuits.Band) (m : ℕ) : ℝ :=
-  m*b.ell + OAI.NumberTheory.HeckeWeil.absDeg F*m*exp (-s)
+def loss
+    (F : Type) [Field F] [NumberField F] (s : ℝ) (b : OAI.NumberTheory.RankCircuits.Band) (m : ℕ)
+    : ℝ :=
+  m * b.ell + OAI.NumberTheory.HeckeWeil.absDeg F * m * exp (-s)
 
 lemma axial [IsGalois ℚ F] [IsTotallyComplex F] [Laws A] {C : ℝ} (hs : Supply A C)
     (σ : F →+* K) :

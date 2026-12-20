@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Acquire
@@ -18,8 +19,8 @@ variable {S : Scene} {L : Type} [NormedField L]
 
 open Chip
 
-variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : World S v α}
-  {z w : Sig S L α}
+variable
+  {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : World S v α} {z w : Sig S L α}
 
 namespace World
 
@@ -78,7 +79,7 @@ lemma Tap.mul {x : ℕ → S.Site} {a b : ℕ → ℝ}
 
 end World
 
-def rod {X : Type} (x : X) (a : ℝ) : Line X := fun _ => ⟨x,a⟩
+def rod {X : Type} (x : X) (a : ℝ) : Line X := fun _ => ⟨x, a⟩
 
 namespace World
 
@@ -120,13 +121,11 @@ end World
 
 variable {F : Frame S}
 
-def plot (F : Frame S) (p : Line F.M) : Line S.Site :=
-  fun n => (p n).map F.site
+def plot (F : Frame S) (p : Line F.M) : Line S.Site := fun n => (p n).map F.site
 
 abbrev Lines (F : Frame S) := Finset (Line F.M)
 
-def design (F : Frame S) (s : Shape F.M) : Shape S.Site :=
-  fun n => (s n).map F.site
+def design (F : Frame S) (s : Shape F.M) : Shape S.Site := fun n => (s n).map F.site
 
 section Data
 
@@ -138,19 +137,19 @@ lemma fits_map {p q : Pair X} (h : p.Fits q) (f : X → Y) :
 lemma pairs_map (A : Book X) (f : X → Y) :
     (A.map f).pairs = A.pairs.image (Pair.map f) := by simp [Book.pairs, Book.map]
 
-def Under (p : Pair X) (s : Finset (Pair X)) : Prop :=
-  ∃ q ∈ s, p.Fits q
+def Under (p : Pair X) (s : Finset (Pair X)) : Prop := ∃ q ∈ s, p.Fits q
 
 /-- Lines at level n. -/
 def level (T : Finset (Line X)) (n : ℕ) := T.image (· n)
 
-def Licensed (T : Finset (Line X)) (A : Book X) (n : ℕ) : Prop :=
-  ∀ p ∈ A.pairs, Under p (level T n)
+def Licensed (T : Finset (Line X)) (A : Book X) (n : ℕ) : Prop := ∀ p ∈ A.pairs, Under p (level T n)
 
 end Data
 
-/-- A valid recipe requesting given lines as input, exposing
-a row when executed. -/
+/--
+A valid recipe requesting given lines as input, exposing
+a row when executed.
+-/
 structure Recipe (F : Frame S) (T : Lines F) where
   A : ℕ → Book F.M
   s : Shape F.M
@@ -186,7 +185,6 @@ private lemma licensed_has {t : Tape S L α} {n} {A : Book F.M}
   obtain ⟨p,hp,fit⟩ := h q hq'
   obtain ⟨p,hp',rfl⟩ := Finset.mem_image.mp hp
   exact has_weaken (g p hp') (fits_map fit F.site)
-
 
 omit [Finite α] in
 private lemma from_book {t : Tape S L α} {n A}

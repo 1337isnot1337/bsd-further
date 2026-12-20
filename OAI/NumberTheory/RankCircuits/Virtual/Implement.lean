@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Probe
@@ -17,15 +18,17 @@ open Real (exp)
 variable {S : Scene} {L : Type} [NormedField L]
 
 open Chip
-variable {K α β : Type} [Field K] {v : K →+* L}
-  {t : Test S L α} {z : Sig S L α} {p q : Tape S L α} {f : β → α}
+variable
+  {K α β : Type} [Field K]
+  {v : K →+* L} {t : Test S L α} {z : Sig S L α} {p q : Tape S L α} {f : β → α}
   {ts us : Multiset (Test S L α)} {c : Config S K α}
 
 /-- Implementation of a test multiset on disjoint slots. -/
 inductive Impl (v : K →+* L) : Multiset (Test S L α) → Tape S L α → Prop
-| zero : Impl v 0 0
-| single {t : _} {p : _} {z : _} : Prep v t p z → Impl v {t} (p + finalTape t z)
-| add {ts : _} {p : _} {us : _} {q : _} : Impl v ts p → Impl v us q → Apart p q → Impl v (ts+us) (p+q)
+  | zero : Impl v 0 0
+  | single {t : _} {p : _} {z : _} : Prep v t p z → Impl v {t} (p + finalTape t z)
+  | add {ts : _} {p : _} {us : _} {q : _}
+    : Impl v ts p → Impl v us q → Apart p q → Impl v (ts + us) (p + q)
 
 lemma Prep.footprint (P : Prep v t p z) :
     used (p + finalTape t z) = used p := by
@@ -130,7 +133,7 @@ abbrev Eng (S : Scene) (v : K →+* L) := Engine S (Row S L) v
 variable (E : Eng S v)
 
 def Impl.site (i : Impl v ts p) (g : Valid c ts) : World S v α :=
-  ⟨⟨c,g.config.good,p,i.physical⟩,E⟩
+  ⟨⟨c, g.config.good, p, i.physical⟩, E⟩
 
 lemma Impl.dup (i : Impl v ts p) (j : Impl v ts q) (g : Valid c ts) (d : Apart p q) :
     E.cost c (p+q) = E.cost c p :=

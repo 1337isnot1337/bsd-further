@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Rise
@@ -58,16 +59,18 @@ lemma Hue.offer {f : α → A} (h : Hue a d k f) (p) {L} (lg : rangeLog f ≤ L)
   rw [zero_add, sub_zero]
   exact (h.solo_le_rise p).trans (mul_le_mul_of_nonneg_left lg (rise_nonneg ..))
 
-/-- Information cheap on one side, plus a main term; transmit a
-small increase in alphabet-size. -/
-structure Tilt (a : Chart S ι) (d : Station C α) (k : Sector ι)
-    (r : α → A) (L H : ℝ) (q : Face ι) : Prop where
-  via :
-    ∃ (l : Sector ι), l.carrier ⊆ side q ∧
-    ∃ (U V : Type) (u : α → U) (v : α → V),
-      Hue a d l u ∧ rangeLog u ≤ L ∧
-      Hue a d k v ∧ rangeLog v ≤ L + 2/H^2 ∧
-      ∀ x y, u x = u y → v x = v y → r x = r y
+/--
+Information cheap on one side, plus a main term; transmit a
+small increase in alphabet-size.
+-/
+structure Tilt (a : Chart S ι) (d : Station C α) (k : Sector ι) (r : α → A) (L H : ℝ) (q : Face ι)
+    : Prop where
+  via
+    : ∃ (l : Sector ι),
+      l.carrier ⊆ side q
+        ∧ ∃ (U V : Type) (u : α → U) (v : α → V),
+          Hue a d l u ∧ rangeLog u ≤ L ∧ Hue a d k v ∧ rangeLog v ≤ L + 2 / H ^ 2
+            ∧ ∀ x y, u x = u y → v x = v y → r x = r y
 
 variable {r : α → A} {L H : ℝ}
 

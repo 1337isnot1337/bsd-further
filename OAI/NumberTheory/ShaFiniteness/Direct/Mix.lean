@@ -26,8 +26,7 @@ variable [FTh L]
 def Fits (x : F L) : Prop := ∀ t, b.Split (cut x t)
 
 /-- Assemble a blockwise choice. The fit condition on inputs is not required. -/
-def mix (x : ι → F L) : F L :=
-  assemble (F L) (fun t => b.glue fun i => cut (x i) t)
+def mix (x : ι → F L) : F L := assemble (F L) (fun t => b.glue fun i => cut (x i) t)
 
 /-- Scalar scores per block. -/
 def flag (s : ι → ℝ) : F L := b.mix fun i => anchor (s i)

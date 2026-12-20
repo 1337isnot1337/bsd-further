@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 structure TraceAngle (p : Nat.Primes) (θ : ℝ) : Prop where
   large : 4 < p.val
   mem : θ ∈ Set.Icc 0 π

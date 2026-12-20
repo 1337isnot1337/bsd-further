@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Bank.Tune
 
@@ -36,10 +37,12 @@ structure Rig (b : Log S P α) (q p : ℝ) : Prop where
   note (e z) : T.Dial b (N.pan z) (D.note e z)
   ask : T.Reach b q (T.Passes (Ask J L D.f))
   full : T.Reach b p (T.Passes (Full L D.f))
-  finish (g : J.Good) {d : ℝ} (hd : 1 ≤ d) {k : F.I → ℝ} (hn : ∀ i, 0 ≤ k i)
-    {x} (win : T.Reach b x
-      (fun u => T.Passes (Full L D.f) u ∧ T.Shines D.w d k u)) :
-    p + ((∑ s, d*C.mass (J.D s)) + F.payoff J.R J.q k) ≤ x
+  finish
+    (g : J.Good)
+    {d : ℝ} (hd : 1 ≤ d)
+    {k : F.I → ℝ} (hn : ∀ i, 0 ≤ k i)
+    {x} (win : T.Reach b x (fun u => T.Passes (Full L D.f) u ∧ T.Shines D.w d k u))
+    : p + ((∑ s, d*C.mass (J.D s)) + F.payoff J.R J.q k) ≤ x
 
 variable {R : T.Rehearsal}
 
@@ -51,7 +54,7 @@ lemma play_old
   rw [word,Word.all_map,center,readout_all _ _ (by intro _ _ _; rfl)] at h
   exact h i
 
-abbrev base (R : T.Rehearsal) (B : Block R.J) : Log S P α := ⟨_,B.physical⟩
+abbrev base (R : T.Rehearsal) (B : Block R.J) : Log S P α := ⟨_, B.physical⟩
 
 /-- Equip the midpoint argument with its semantic budgets and dials.
 Get a suitable common starting tape from eventuality in the `stage` filter. -/

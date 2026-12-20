@@ -40,16 +40,15 @@ lemma on_vec : On x.roots x.vec := x.on_roots.map _
 
 /-- Context desk i placed at this spot of the chart. -/
 def idx : c.I ≃ x.chart.ctx.I :=
-  Equiv.ofBijective (fun i => ⟨Spot.root (x.root i),Chart.mem_roots.mpr (x.mem i)⟩)
-    (by
-      constructor
-      · exact fun _ _ e => x.inj (Spot.root.inj (congrArg Subtype.val e))
-      · rintro ⟨p,m⟩
-        obtain ⟨r,l,rfl⟩ := Finset.mem_map.mp m
-        change r ∈ (x.roots : Set E.Root) at l
-        rw [Batch.coe_roots] at l
-        obtain ⟨i,rfl⟩ := l
-        exact ⟨i,rfl⟩)
+  Equiv.ofBijective (fun i => ⟨Spot.root (x.root i), Chart.mem_roots.mpr (x.mem i)⟩) (by
+    constructor
+    · exact fun _ _ e => x.inj (Spot.root.inj (congrArg Subtype.val e))
+    · rintro ⟨p, m⟩
+      obtain ⟨r, l, rfl⟩ := Finset.mem_map.mp m
+      change r ∈ (x.roots : Set E.Root) at l
+      rw [Batch.coe_roots] at l
+      obtain ⟨i, rfl⟩ := l
+      exact ⟨i, rfl⟩)
 
 def symEq : x.chart.ctx.Ω ≃ c.Ω :=
   ((Equiv.piCongrLeft (fun p : x.chart.ctx.I => p.val.Sym) x.idx).symm.trans
@@ -67,8 +66,7 @@ lemma vec_emb : x.vec ∘ x.chart.emb = x.symEq := by
   rw [symEq_sym,sym_vec]
   exact congrArg _ (Chart.emb_at (x.idx i).2 ω)
 
-abbrev backing (i) :
-    (Kit.item x.chart.ctx (x.idx i)).Ω ≃ (Kit.item c i).Ω := (E.code _).back
+abbrev backing (i) : (Kit.item x.chart.ctx (x.idx i)).Ω ≃ (Kit.item c i).Ω := (E.code _).back
 
 def labEq : Kit.labels x.chart.ctx ≃ Kit.labels c :=
   (Equiv.piCongrLeft (fun p => (Kit.item x.chart.ctx p).Ω) x.idx).symm.trans

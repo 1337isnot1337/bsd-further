@@ -25,8 +25,7 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.HeckeWeil.T.Gen
 
-variable {K : Type} [Field K] {C : Tariff K}
-  {R A : Type}
+variable {K : Type} [Field K] {C : Tariff K} {R A : Type}
 
 /-! ## Raw score with no row -/
 
@@ -101,8 +100,11 @@ end
 
 /-! ## Pin via trace -/
 
-@[instance_reducible] def traceProd (g h : Gen K R) : Gen K Unit :=
-  { g.prod h with T := Matrix.of fun _ p => ∑ᶠ r, g.T r p.1 * h.T r p.2 }
+@[instance_reducible]
+def traceProd (g h : Gen K R) : Gen K Unit := {
+  g.prod h with
+  T := Matrix.of fun _ p => ∑ᶠ r, g.T r p.1 * h.T r p.2
+}
 
 section
 variable [Finite R] (P : Price Site C)
@@ -169,8 +171,11 @@ lemma pin_left [Fintype R] [Fintype A] (P : Price Site C)
   simp only [← mul_assoc, mul_comm (z.T _ _) (M _ _)]
 
 /-- Pull back pinning against a product `g * h` to pinning against `g`. -/
-@[instance_reducible] def curryRight (z : Gen K (R × A)) (h : Gen K A) : Gen K R :=
-  { z.prod h with T := Matrix.of fun r p => ∑ᶠ a, z.T (r,a) p.1 * h.T a p.2 }
+@[instance_reducible]
+def curryRight (z : Gen K (R × A)) (h : Gen K A) : Gen K R := {
+  z.prod h with
+  T := Matrix.of fun r p => ∑ᶠ a, z.T (r,a) p.1 * h.T a p.2
+}
 
 lemma pin_prod [Finite R] [Finite A] [ScoreAPI] [C.Full]
     (P : Price Site C) (z : Gen K (R × A)) (g : Gen K R) (h : Gen K A) :

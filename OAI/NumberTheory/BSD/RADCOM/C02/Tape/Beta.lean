@@ -31,7 +31,6 @@ variable {F : Type} [Field F] [NumberField F] [IsGalois ℚ F]
 variable (σ : FinEmb F p) (d : Dim M) (N : Modulus)
 variable [BoxAPI] {s t b : ℝ}
 
-
 variable {B : Box}
 
 omit [BoxAPI] in
@@ -54,7 +53,6 @@ lemma beta_eq (ht : 0 ≤ t) (hb : Precise p b B t) :
   rcases le_total b₀ b with h | h
   · exact change m σ d N ht hb₀ h
   · exact (change m σ d N ht hb h).symm
-
 
 omit [BoxAPI] [IsGalois ℚ F] in
 lemma beta_nonneg (B : Box) (t : ℝ) : 0 ≤ m.beta σ d N B t := by
@@ -81,7 +79,6 @@ lemma beta_mono {A : Box} (hAB : A ≤ B) (hs : 0 ≤ s) (hst : s ≤ t) :
 lemma beta_zero (B : Box) : m.beta σ d N B 0 = 0 :=
   le_antisymm ((m.beta_le σ d N B le_rfl).trans_eq anchor_zero) (m.beta_nonneg ..)
 
-
 lemma beta_suffix (B : Box) (hs : 0 ≤ s) (ht : 0 ≤ t) :
     m.beta σ d N B (s+t) ⊔ anchor s = AR.shift (m.beta σ d N B t) s := by
   have : ∃ b, Precise p b B (s+t) ∧ Precise p b B t := by
@@ -102,7 +99,6 @@ lemma len_beta_le (B : Box) (ht : 0 ≤ t) :
   rw [m.beta_eq σ d N ht hb]
   exact ((quasi_digit ..).len_pull_zero (m.nonneg (box σ d b B t))).trans_eq
     ((m.len_send (box σ d b B t)).trans (BoxAPI.len_box σ d ht hb))
-
 
 variable {N} {N' : Modulus}
 variable {K : Type} [Field K] [NumberField K] {e : Dim M}

@@ -22,8 +22,8 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR Rotor Rotor.Atlas Filter
 variable {W : Coh} {G : QGroup} (T : Kernel W G) {R : Rotor W G}
 
 /-- Sequence for low pin. -/
-def sweep (g : R.rotation.Germ) (P : Profile G) : ℝ → W.G.Cut :=
-  fun n => T.ker (P.rt (g.z⁻¹ * Z.tau (-n)))
+def sweep (g : R.rotation.Germ) (P : Profile G) : ℝ → W.G.Cut := fun n =>
+  T.ker (P.rt (g.z⁻¹ * Z.tau (-n)))
 
 lemma sweep_rt (g : R.rotation.Germ) (P : Profile G) :
     T.sweep g (P.rt g.z) = fun n => T.ker (P.rt (Z.tau (-n))) := by
@@ -43,8 +43,7 @@ def high (g : R.rotation.Germ) (b : ℝ) (P : Profile G) : Lat g b T.obj :=
   pin g b T.obj (fun _ => T.ker P)
 
 /-- Low pin of profile. -/
-def low (g : R.rotation.Germ) (b : ℝ) (P : Profile G) : Lat g b T.obj :=
-  pin g b T.obj (T.sweep g P)
+def low (g : R.rotation.Germ) (b : ℝ) (P : Profile G) : Lat g b T.obj := pin g b T.obj (T.sweep g P)
 
 end
 

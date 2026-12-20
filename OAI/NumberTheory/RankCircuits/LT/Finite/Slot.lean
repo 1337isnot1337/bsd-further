@@ -19,8 +19,7 @@ namespace Place
 variable (v : Place K)
 
 /-- Fill in unused places with the characteristic polynomial of 1. -/
-def plate (z : v.F × v.F) : Ade K × Ade K :=
-  (v.post z.1 + v.post 0, v.post z.2)
+def plate (z : v.F × v.F) : Ade K × Ade K := (v.post z.1 + v.post 0, v.post z.2)
 
 @[fun_prop] lemma plate_cont : Continuous v.plate := by unfold plate; fun_prop
 
@@ -36,8 +35,8 @@ end Place
 
 namespace Flight
 
-variable (t : Flight K L) {r : Row} {v : Spot K r} {w : Spot L r}
-    (h : w.under t.i = v) (hs : ¬ t.Split v)
+variable
+  (t : Flight K L) {r : Row} {v : Spot K r} {w : Spot L r} (h : w.under t.i = v) (hs : ¬ t.Split v)
 
 lemma castUp_post (x : GL2 w.F) :
     t.castUp (w.place.postG x) =

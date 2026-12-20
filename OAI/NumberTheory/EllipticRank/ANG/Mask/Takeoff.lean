@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Mask.Flight
@@ -28,19 +29,16 @@ open LEX LEX.Env LEX.Env.Trace
 
 variable {r : Shard} {P : Source A r}
 
-abbrev crate (P : Source A r) :=
-  piSt (fun _ : Fin (len t) => Kit.st P.desk)
+abbrev crate (P : Source A r) := piSt (fun _ : Fin (len t) => Kit.st P.desk)
 
 abbrev tray (P : Source A r) : (space t).lex.Seat (crate P) := ⟨0⟩
 abbrev tank (r : Shard) : (space t).lex.Seat (fuel (space t) F.problem r.label) := ⟨1⟩
 
 variable (P)
 
-abbrev letter (i : r.label) (x : Fin (len t)) (u : (space t).Ω) :=
-  P.x ((tray P).sym u x) i
+abbrev letter (i : r.label) (x : Fin (len t)) (u : (space t).Ω) := P.x ((tray P).sym u x) i
 
-def f : (space t).Ω → X F.problem r.label t.Lane t.k :=
-  fun u i a x => letter P i x u a
+def f : (space t).Ω → X F.problem r.label t.Lane t.k := fun u i a x => letter P i x u a
 
 abbrev trace0 := start {(tray P).root}
 
@@ -105,7 +103,7 @@ lemma input : len t * P.desk.e ≤ (trace0 P).H (Env.tap (tray P).sym) (F.f P) :
 abbrev out0 := output F.problem (F.f P) (F.tank r).sym
 
 abbrev m := Huge.m t.toDial F.Z
-abbrev shards (r : Shard) : Shard := {label := r.label × Fin F.m}
+abbrev shards (r : Shard) : Shard := { label := r.label × Fin F.m }
 
 def out (u) (j : (F.shards r).label) (i) := F.out0 P u j.1 i j.2
 

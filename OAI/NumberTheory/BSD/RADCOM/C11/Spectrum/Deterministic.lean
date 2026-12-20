@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.CutMass
@@ -76,8 +77,7 @@ variable {I : Type} [Fintype I]
 
 open FreeAbelianGroup (of)
 
-private def letter (p : BVec) (a : Channel I) :=
-  onlyLine p (of a)
+private def letter (p : BVec) (a : Channel I) := onlyLine p (of a)
 
 private lemma pull_letter (u : I → BVec) (a : Channel I) :
     (monoLine (of a)).pull (pick u) =
@@ -141,8 +141,7 @@ namespace Scene
 
 variable (D : Scene S β I)
 
-private def delta (K : C.Cut) (L : Line (mp (I × Fin 2))) :=
-  D.c.deg (D.line L) K - D.c.deg D.base K
+private def delta (K : C.Cut) (L : Line (mp (I × Fin 2))) := D.c.deg (D.line L) K - D.c.deg D.base K
 
 private def d (K : C.Cut) (x : QCol I) (z : BVec) (L : Line (mp (I × Fin 2))) :=
   (D.col x z).deg (D.line L) K

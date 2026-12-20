@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Banner
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Single
@@ -17,8 +18,7 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.HeckeWeil.T.Gen
 
-variable {K : Type} [Field K] {C : Tariff K}
-  {R A : Type}
+variable {K : Type} [Field K] {C : Tariff K} {R A : Type}
 
 lemma exposed_wire [ScoreAPI] [WidthAPI] (na : ¬ C.arch) (P : Price Site C)
     {dir : Plane} (unit : ‖dir‖ = 1) {J : ℝ} (hJ : 0 ≤ J)
@@ -59,8 +59,9 @@ end OAI.NumberTheory.HeckeWeil.T.Gen
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 variable [ScoreAPI] [WidthAPI] {J : ℝ}
 

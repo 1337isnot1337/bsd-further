@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Raise
 
@@ -36,12 +37,13 @@ open scoped Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
-variable {P : Type} [Fintype P] {ν : P → ℝ} {R : Rhythm ν}
-  {V : Venue R I D} {k : Contact D}
-  {A E : Type 1} {T : Tour V A E}
+variable
+  {P : Type} [Fintype P]
+  {ν : P → ℝ} {R : Rhythm ν} {V : Venue R I D} {k : Contact D} {A E : Type 1} {T : Tour V A E}
 variable {i : ℕ}
 
 lemma avg_smul (x : ℝ) (f : ∀ v, R.Sample i v → ℝ) :
@@ -111,8 +113,9 @@ namespace Rise
 
 variable {g : Rise T k} {v : P} {j : R.outer.Sample i v}
 
-def score (g : Rise T k) (e : E) (c : Calibration) (long : Bool)
-    (t n m i : ℕ) (v : P) (l : R.Sample i v) : ℝ :=
+def score
+    (g : Rise T k) (e : E) (c : Calibration) (long : Bool) (t n m i : ℕ) (v : P) (l : R.Sample i v)
+    : ℝ :=
   c.score (T.clock.J n) (((g.sweep m).band i).adj T long v l (.move e t n))
 
 omit [WidthAPI] [GetsAPI] [Shear.Estimate] in
@@ -233,6 +236,6 @@ theorem transfer [DigitMove] [FanBound] [SliceAPI] : Transfer := by
   intro P _ _ ν R I τ D V hc A E T h k
   obtain ⟨g⟩ := Rise.make hc h k
   let p i v j := (g.post i v j).some
-  exact ⟨g.book,_,g.sharp,fun i v j => (p i v j).agrees,Rise.transfers h p⟩
+  exact ⟨g.book, _, g.sharp, fun i v j => (p i v j).agrees, Rise.transfers h p⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Stamp

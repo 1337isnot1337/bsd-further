@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Money.Parse
 
@@ -18,10 +19,13 @@ def dedup (fs : Array Input) : Array Input := Id.run do
   for f in fs do
     let k := (f.x, f.y, f.rel)
     if let some i := seen[k]? then
-      out := out.modify i fun g =>
-        { g with focus := f.focus || g.focus
-                 gap? := g.gap? <|> f.gap?
-                 gapRev? := g.gapRev? <|> f.gapRev? }
+      out :=
+        out.modify i fun g => {
+          g with
+          focus := f.focus || g.focus
+          gap? := g.gap? <|> f.gap?
+          gapRev? := g.gapRev? <|> f.gapRev?
+        }
     else
       seen := seen.insert k out.size
       out := out.push f
@@ -29,11 +33,16 @@ def dedup (fs : Array Input) : Array Input := Id.run do
 
 /-- Traverse subterms into a visited bitset and array. -/
 partial def collect (a : Arena) (i : Nat) (s : Nat × Array Nat) : Nat × Array Nat :=
-  if s.1.testBit i then s
-  else (a.op i).args.foldl (fun s j => collect a j s)
-    (s.1 ||| (1 <<< i), s.2.push i)
+  if s.1.testBit i then
+    s
+  else
+    (a.op i).args.foldl (fun s j => collect a j s) (s.1 ||| (1 <<< i), s.2.push i)
 
-def atoms (a : Arena) := a.terms.map (fun t => match t.op with | .atom _ => true | _ => false)
+def atoms (a : Arena) :=
+  a.terms.map (fun t =>
+    match t.op with
+    | .atom _ => true
+    | _ => false)
 
 /-- Open terms (containing an atom). -/
 def features (a : Arena) (atom : Array Bool) : Array Bool :=
@@ -53,15 +62,22 @@ def edges (a : Arena) (fs : Array Input) : Array Edge :=
   let open_ := features a atom
   fs.mapIdx fun i f =>
     let terms := (collect a f.y (collect a f.x (0, #[]))).2
-    { index := i, fact := f, terms,
-      atoms := terms.filter (atom[·]!), keys := terms.filter (open_[·]!) }
+    {
+      index := i
+      fact := f
+      terms
+      atoms := terms.filter (atom[·]!)
+      keys := terms.filter (open_[·]!)
+    }
 
 def far := 100
 
-/-- Set fees on edges by approximate graph distances. Traversal cost includes
+/--
+Set fees on edges by approximate graph distances. Traversal cost includes
 a log branching factor (term frequency) to favor low-degree paths.
 In addition to distance to reach an edge, charge distance needed to
-reach all its atoms, and charge a little for introducing new key terms. -/
+reach all its atoms, and charge a little for introducing new key terms.
+-/
 def fees (n : Nat) (es : Array Edge) : Array Edge := Id.run do
   let mut freq : Array Nat := .replicate n 0
   let mut d : Array Nat := .replicate n far
@@ -77,8 +93,10 @@ def fees (n : Nat) (es : Array Edge) : Array Edge := Id.run do
   -- approximate shortest distances by relaxation
   let sweep := fun (d : Array Nat) (e : Edge) =>
     let m := distance d e
-    if m == far then d
-    else e.keys.foldl (fun d i => d.modify i (min m)) d
+    if m == far then
+      d
+    else
+      e.keys.foldl (fun d i => d.modify i (min m)) d
   for _ in [:3] do
     d := es.foldl sweep d
     d := es.foldr (fun e d => sweep d e) d
@@ -88,10 +106,12 @@ def fees (n : Nat) (es : Array Edge) : Array Edge := Id.run do
     let last := e.atoms.foldl (fun m i => max m d'[i]!) 0
     let novelty := e.keys.foldl (fun m i => if d'[i]! == 0 then m else m + 1) 0
     let fee :=
-      if e.fact.focus then 0
-      else if via >= far then far * 10
-      else 1 + 3 * last + via +
-        (if e.atoms.size ≤ 1 then min 32 (3 * novelty) else min 4 novelty)
+      if e.fact.focus then
+        0
+      else if via >= far then
+        far * 10
+      else
+        1 + 3 * last + via + (if e.atoms.size ≤ 1 then min 32 (3 * novelty) else min 4 novelty)
     { e with fee }
 
 /-- Profile over terms in a scope. -/
@@ -104,16 +124,21 @@ structure Profile where
   transcendental : Bool := false
 
 def profile (a : Arena) (xs : Array Nat) : Profile :=
-  xs.foldl (fun p i =>
-    match a.op i with
-    | .mul x _ =>
-      if (a.term x).posQ?.isNone then { p with nonlinear := p.nonlinear + 1 } else p
-    | .pow .. | .sqrt .. => { p with nonlinear := p.nonlinear + 1 }
-    | .inv .. => { p with nonlinear := p.nonlinear + 1, inverse := true }
-    | .rpow _ j => { p with nonlinear := p.nonlinear + 1, transcendental := true
-                            variablePower := p.variablePower || (a.rat? j).isNone }
-    | .log .. | .exp .. => { p with nonlinear := p.nonlinear + 1, transcendental := true }
-    | _ => p) { size := xs.size }
+  xs.foldl
+    (fun p i =>
+      match a.op i with
+      | .mul x _ => if (a.term x).posQ?.isNone then { p with nonlinear := p.nonlinear + 1 } else p
+      | .pow .. | .sqrt .. => { p with nonlinear := p.nonlinear + 1 }
+      | .inv .. => { p with nonlinear := p.nonlinear + 1, inverse := true }
+      | .rpow _ j => {
+        p with
+        nonlinear := p.nonlinear + 1
+        transcendental := true
+        variablePower := p.variablePower || (a.rat? j).isNone
+      }
+      | .log .. | .exp .. => { p with nonlinear := p.nonlinear + 1, transcendental := true }
+      | _ => p)
+    { size := xs.size }
 
 structure Scope where
   label : String
@@ -123,10 +148,12 @@ structure Scope where
 def order (es : Array Edge) : Array Edge :=
   es.qsort fun x y => if x.fee == y.fee then x.index < y.index else x.fee < y.fee
 
-/-- Take low-fee edges, within a complexity budget, without permuting inputs.
-`es` in original order; `ranked` in fee order. -/
-def select (label : String) (a : Arena) (ranked es : Array Edge) (fee budget : Nat) :
-    Scope := Id.run do
+/--
+Take low-fee edges, within a complexity budget, without permuting inputs.
+`es` in original order; `ranked` in fee order.
+-/
+def select (label : String) (a : Arena) (ranked es : Array Edge) (fee budget : Nat)
+    : Scope := Id.run do
   let mut chosen := 0
   let mut spent := 0
   let mut seen := 0
@@ -136,13 +163,16 @@ def select (label : String) (a : Arena) (ranked es : Array Edge) (fee budget : N
     chosen := chosen ||| (1 <<< e.index)
     if !e.fact.focus then spent := spent + 1
     for i in e.terms do
-      if !seen.testBit i then
+      if ! seen.testBit i then
         seen := seen ||| (1 <<< i)
         xs := xs.push i
         if !e.fact.focus then spent := spent + 2
   let mask := chosen
-  return ⟨label, es.filterMap (fun e => if mask.testBit e.index then some e.fact else none),
-    profile a xs⟩
+  return ⟨
+    label,
+    es.filterMap (fun e => if mask.testBit e.index then some e.fact else none),
+    profile a xs
+  ⟩
 
 def full (a : Arena) (fs : Array Input) : Scope :=
   let (_, xs) := fs.foldl (fun s f => collect a f.x (collect a f.y s)) (0, #[])
@@ -159,8 +189,10 @@ def portfolio (p : Problem) (prune : Bool) : Array Scope := Id.run do
   let core := select "core" a ranked es 18 52
   let near := select "near" a ranked es (far * 10 - 1) 128
   let last :=
-    if all.profile.size <= 150 && fs.size <= 200 then all
-    else select "wide" a ranked es (far * 10) 320
+    if all.profile.size <= 150 && fs.size <= 200 then
+      all
+    else
+      select "wide" a ranked es (far * 10) 320
   -- Skip intermediate scopes if barely smaller.
   let worth := fun (s t : Scope) =>
     0 < s.facts.size && s.profile.size + s.facts.size + 4 < t.profile.size + t.facts.size

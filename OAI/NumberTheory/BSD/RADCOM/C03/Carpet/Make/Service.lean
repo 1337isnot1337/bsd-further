@@ -21,12 +21,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.Carpet
 
 open Sheet
 
-theorem realizationService [SimulationTheory] [FreeReplacement]
-    [Envelope.Available] : RealizationTheory where
+theorem realizationService [SimulationTheory] [FreeReplacement] [Envelope.Available]
+    : RealizationTheory where
   realize hp := by
     obtain ⟨W, strict, metric, free, R, g, sp⟩ := Realization.via_envelope hp
     refine ⟨W, strict, metric, R.dense sp hp, R.trimmed g, free, ?_, R, g, sp⟩
-    exact fun hu => ⟨fun hx hy =>
-      SLaw.call_ext fun t => (R.upper sp hu hx hy t).antisymm (Coh.call_lower hx hy t)⟩
+    exact fun hu =>
+      ⟨fun hx hy =>
+        SLaw.call_ext fun t => (R.upper sp hu hx hy t).antisymm (Coh.call_lower hx hy t)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Carpet

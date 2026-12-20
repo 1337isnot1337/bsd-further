@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Bridge.Roster
 public import OAI.NumberTheory.RankCircuits.Flow.Pack
@@ -15,13 +16,11 @@ variable {A B : Type}
 
 /-- Display an ordinary deck among given fresh roots. -/
 def Display (s : Finset E.Root) (f : E.Ω → A) (a : Deck E.flow A) : Prop :=
-  ∃ (c : Ctx E.flow) (x : E.Roster c) (p : c.Ω → A),
-    s = x.roots ∧ f = p ∘ x.vec ∧ a = Deck.mk c 0 p
+  ∃ (c : Ctx E.flow) (x : E.Roster c) (p : c.Ω → A), s = x.roots ∧ f = p ∘ x.vec ∧ a = Deck.mk c 0 p
 
 attribute [local instance] Kit.flow_laws
 namespace Display
-variable {s t : Finset E.Root} {f : E.Ω → A} {g : E.Ω → B}
-  {a : Deck E.flow A} {b : Deck E.flow B}
+variable {s t : Finset E.Root} {f : E.Ω → A} {g : E.Ω → B} {a : Deck E.flow A} {b : Deck E.flow B}
 
 lemma live (h : Display s f a) : L₀ s f := by
   rcases h with ⟨_,x,p,rfl,rfl,rfl⟩

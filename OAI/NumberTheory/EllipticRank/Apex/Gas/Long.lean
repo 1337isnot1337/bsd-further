@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.ScoreSector.Product
 
@@ -8,7 +9,8 @@ open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.RankCircuits.ScoreSector Trial
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
+  OAI.NumberTheory.RankCircuits.ScoreSector Trial
 
 variable {S X K : Type} [Field K] {L : Layout S X}
 variable {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}

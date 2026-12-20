@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Noon
@@ -41,9 +42,9 @@ private lemma digit {N : ℕ} [NeZero N] (r : ZMod N) :
   exact_mod_cast r.val_lt.le
 
 variable [BackAPI] [Book.EncAPI] [Affordable.API]
-variable {E : Curve} {q : Param} {σ : Type} {J : ℝ}
-  {P : Polar W (E.grid p.D) p.D σ} {g : Gadget W p (E.grid p.D)}
-  {b : g.book.Enc (ZMod (B q))}
+variable
+  {E : Curve} {q : Param} {σ : Type} {J : ℝ}
+  {P : Polar W (E.grid p.D) p.D σ} {g : Gadget W p (E.grid p.D)} {b : g.book.Enc (ZMod (B q))}
 
 omit [BackAPI] in
 private lemma detect (sp : g.Spark b) (fg : Flare q P g)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Density
 
@@ -41,12 +42,13 @@ def offset : ℝ := -(∫ r, K.h r ∂dR) / 2
 def total (x : ℝ) : ℝ := ∫ r, K.g r x ∂dR
 
 /-- Directed excess. -/
-def excess (H : ℝ) : ℝ :=
-  ∫ y in Ioi (0:ℝ), K.total (H*y) ∂slope
+def excess (H : ℝ) : ℝ := ∫ y in Ioi (0:ℝ), K.total (H*y) ∂slope
 
 def pair (H : ℝ) (q : ℝ × ℝ) : ℝ :=
-  if 0 ≤ q.2 then K.h q.1 + K.g q.1 (H*q.2)
-  else L.h q.1 + L.g q.1 (H*(-q.2))
+  if 0 ≤ q.2 then
+    K.h q.1 + K.g q.1 (H * q.2)
+  else
+    L.h q.1 + L.g q.1 (H * (-q.2))
 
 variable {K L}
 

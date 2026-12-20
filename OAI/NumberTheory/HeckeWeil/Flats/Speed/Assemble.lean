@@ -13,10 +13,9 @@ variable [PairAPI] [RadixAPI] {c : Scale}
 
 /-- Plug together one stage of advancement -/
 theorem advance
-    (large : radixFee (radixD c.M) ≤ c.r0)
-    (π : c.Partition) (s : Stage c)
-    (box : Box s.layout s.focus) :
-    Advance π s := by
+    (large : radixFee (radixD c.M) ≤ c.r0) (π : c.Partition)
+    (s : Stage c) (box : Box s.layout s.focus)
+    : Advance π s := by
   intro r
   obtain ⟨m⟩ := mid s r large
   let g := Splice.spliced π (Substitute.cell m box)

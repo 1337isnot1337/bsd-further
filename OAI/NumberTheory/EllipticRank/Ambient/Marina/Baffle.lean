@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Clarion
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Cells
@@ -20,14 +21,19 @@ namespace Earshot
 variable {ι : Type} [Fintype ι] {S : Scene} {p : Nat.Primes}
 variable {F : Type} [Field F] [NumberField F] {G : Setup F S} {C : Ctx G.flow} {v : FinEmb F p}
 
-/-- The signal is not heard in cells beyond the angular stop, in any
-attested world. -/
-def Baffled (C : Ctx G.flow) (v : FinEmb F p) (a : Chart S ι) (k : Sector ι)
-    {A : Type} (x : C.Ω → A) : Prop :=
-  ∀ ⦃t w⦄, Attest C v t w →
-    ∀ ⦃U : Set (Space ι)⦄, IsCell U → PosBand U →
-    ∀ f ∈ k.faces, (∀ q ∈ U, 0 < f (mom ι q)) →
-    ∀ g : A → Ainf p, w.proj (frame a) U (g ∘ x) = 0
+/--
+The signal is not heard in cells beyond the angular stop, in any
+attested world.
+-/
+def Baffled
+    (C : Ctx G.flow) (v : FinEmb F p) (a : Chart S ι) (k : Sector ι) {A : Type} (x : C.Ω → A)
+    : Prop :=
+  ∀ ⦃t w⦄,
+    Attest C v t w
+      → ∀ ⦃U : Set (Space ι)⦄,
+        IsCell U → PosBand U
+          → ∀ f ∈ k.faces,
+            (∀ q ∈ U, 0 < f (mom ι q)) → ∀ g : A → Ainf p, w.proj (frame a) U (g ∘ x) = 0
 
 variable {a : Chart S ι} {k : Sector ι} {b : Band} {m : ℕ} {h : ℝ}
 variable {A : Type} {x : C.Ω → A} {g : A → Ainf p}

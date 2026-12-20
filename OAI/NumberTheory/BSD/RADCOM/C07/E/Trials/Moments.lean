@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Averages
@@ -183,8 +184,7 @@ lemma recompose (x : ℍ) : ∑ i, ⟪axis i, x⟫ • axis i = x := by
 lemma dot (x y : ℍ) : ∑ i, ⟪axis i, x⟫ * ⟪axis i, y⟫ = ⟪x,y⟫ := by
   simpa only [frame_apply, real_inner_comm x (axis _)] using frame.sum_inner_mul_inner x y
 
-def J (t : Trial) (i : Fin 4) (ω : Ω) : ℝ :=
-  bipolar (fun s => successInd t i s ω)
+def J (t : Trial) (i : Fin 4) (ω : Ω) : ℝ := bipolar (fun s => successInd t i s ω)
 
 variable {C : Sheet} (c : Cell C)
 
@@ -242,9 +242,10 @@ end Decode
 open Decode
 namespace Cell.StageLaws
 
-variable {C : Sheet} [C.Length] {c : Cell C} {m : Stage}
-    (h : c.StageLaws m) (hc : c.Good) {t u : Trial}
-    {r : ℝ × ℝ → ℝ}
+variable
+  {C : Sheet} [C.Length]
+  {c : Cell C} {m : Stage} (h : c.StageLaws m) (hc : c.Good)
+  {t u : Trial} {r : ℝ × ℝ → ℝ}
 
 include h hc
 

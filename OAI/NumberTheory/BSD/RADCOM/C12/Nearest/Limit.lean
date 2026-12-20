@@ -62,35 +62,31 @@ namespace Deg.Good
 
 variable [LenZero L] {D : Deg L ℝ}
 
-/-- There is a clear point whose distance from x is
+/--
+There is a clear point whose distance from x is
 the supremum of the pin cost quotients. This is the nearest
-distance since every clear point gives an upper bound. -/
-theorem exists_flat_pinCost (h : D.Good)
-    (hc : ∀ u : L, IsComplete (Iic u))
-    (hn : ∀ y, D.Reg y → D.deg y ≤ 0)
-    (x : L) : ∃ y, D.Reg y ∧ D.deg y = 0 ∧
-      IsLUB ((fun t => D.pinCost x t t / t) '' Ioi 0) (dist x y) := by
+distance since every clear point gives an upper bound.
+-/
+theorem exists_flat_pinCost
+    (h : D.Good) (hc : ∀ u : L, IsComplete (Iic u)) (hn : ∀ y, D.Reg y → D.deg y ≤ 0) (x : L)
+    : ∃ y, D.Reg y ∧ D.deg y = 0 ∧ IsLUB ((fun t => D.pinCost x t t / t) '' Ioi 0) (dist x y) := by
   let v (t : ℝ) := D.pinCost x t t / t
   let c (t : ℝ) (y : L) := dist x y + (- D.deg y) / t
-  have lev (t a : ℝ) (ht : 0 < t) :
-      a ≤ v t ↔ ∀ y, D.Reg y → a ≤ c t y := by
+  have lev (t a : ℝ) (ht : 0 < t) : a ≤ v t ↔ ∀ y, D.Reg y → a ≤ c t y := by
     rw [show v t = _ / t from rfl, le_div_iff₀ ht, h.feasible.le_pinCost_diag_iff]
     refine forall_congr' fun y => imp_congr_right fun _ => ?_
     rw [show c t y = _ + _ from rfl, ← sub_le_iff_le_add' (a := a), le_div_iff₀ ht, DistRank.eq]
     constructor <;> intro <;> linarith
-  have vc (t y) (ht : 0 < t) (hy : D.Reg y) : v t ≤ c t y :=
-    (lev t _ ht).mp le_rfl y hy
-  have anti {t t' : ℝ} (ht : 0 < t) (ht' : t ≤ t') {y} (hy : D.Reg y) :
-      c t' y ≤ c t y := by
+  have vc (t y) (ht : 0 < t) (hy : D.Reg y) : v t ≤ c t y := (lev t _ ht).mp le_rfl y hy
+  have anti {t t' : ℝ} (ht : 0 < t) (ht' : t ≤ t') {y} (hy : D.Reg y) : c t' y ≤ c t y := by
     have ny : 0 ≤ - D.deg y := neg_nonneg.mpr (hn _ hy)
     exact add_le_add le_rfl (div_le_div_of_nonneg_left ny ht ht')
-  have submod {t : ℝ} (ht : 0 < t) {y z} (hy : D.Reg y) (hz : D.Reg z) :
-      c t (y ⊓ z) + c t (y ⊔ z) ≤ c t y + c t z := by
+  have submod {t : ℝ} (ht : 0 < t) {y z} (hy : D.Reg y) (hz : D.Reg z)
+      : c t (y ⊓ z) + c t (y ⊔ z) ≤ c t y + c t z := by
     have d := d1_sort x x y z
     rw [inf_idem, sup_idem] at d
     simp only [c, DistRank.eq]
-    rw [add_add_add_comm, add_add_add_comm (d1 x y), ← add_div, ← add_div,
-      ← neg_add, ← neg_add]
+    rw [add_add_add_comm, add_add_add_comm (d1 x y), ← add_div, ← add_div, ← neg_add, ← neg_add]
     exact add_le_add d (div_le_div_of_nonneg_right (neg_le_neg (h.supermod hy hz)) ht.le)
   let V := v '' Ioi 0
   have upper {y} (hy : D.Reg y) (flat : D.deg y = 0) : dist x y ∈ upperBounds V := by
@@ -105,10 +101,10 @@ theorem exists_flat_pinCost (h : D.Good)
     obtain ⟨u, hu⟩ := h.host
     refine DistRank.exists_of_join (hc u) ?_ (fun p y hy => hu hy.1) ?_ ?_ ?_
     · rintro ⟨⟨t, (ht : 0 < t)⟩, ⟨b, _⟩⟩
-      let f (y : L) := (y, - ((b - dist x y) * t))
+      let f (y : L) := (y, -((b - dist x y) * t))
       convert h.closed.preimage (f := f) (by unfold f; fun_prop) using 1
       ext y
-      change D.Reg y ∧ dist x y + _ ≤ b ↔ D.Reg y ∧ - _ ≤ D.deg y
+      change D.Reg y ∧ dist x y + _ ≤ b ↔ D.Reg y ∧ -_ ≤ D.deg y
       rw [← le_sub_iff_add_le', div_le_iff₀ ht, neg_le]
     · rintro ⟨t, b⟩
       have lt : v t < b := lt_of_le_of_lt (ha.1 (mem_image_of_mem v t.2)) b.2
@@ -116,14 +112,13 @@ theorem exists_flat_pinCost (h : D.Good)
       push Not at lt
       obtain ⟨y, hy, low⟩ := lt
       exact ⟨y, hy, low.le⟩
-    · have mono : Monotone s :=
-        fun {p _} le _ hy => ⟨hy.1, (anti p.1.2 le.1 hy.1).trans (hy.2.trans le.2)⟩
+    · have mono : Monotone s := fun {p _} le _ hy =>
+        ⟨hy.1, (anti p.1.2 le.1 hy.1).trans (hy.2.trans le.2)⟩
       exact mono.directed_ge
     · rintro ⟨t, ⟨b, (hb : a < b)⟩⟩
       let δ := (b - a) / 3
       have hδ : 0 < δ := by dsimp [δ]; linarith
-      obtain ⟨_, ⟨t', ht', rfl⟩, lt, -⟩ :=
-        ha.exists_between (show a - δ < a by linarith)
+      obtain ⟨_, ⟨t', ht', rfl⟩, lt, -⟩ := ha.exists_between (show a - δ < a by linarith)
       let w := min t.val t'
       have hw : 0 < w := lt_min t.2 ht'
       refine ⟨(⟨w, hw⟩, ⟨a + δ, mem_Ioi.mpr (by linarith)⟩), ?_⟩

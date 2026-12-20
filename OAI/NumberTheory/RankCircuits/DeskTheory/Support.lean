@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Config Clock Filter
 open scoped Topology NumberField
 

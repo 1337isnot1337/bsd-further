@@ -121,8 +121,8 @@ lemma price_machine (hx : x.Ready) (hy : y.Ready) (v : Flavor K)
   rw [zero_add,add_zero] at q
   exact q.symm
 
-def output (x : XReel C Ω α) (f : α → A) (n : ℕ) (y : XReel C Ω' β)
-    (T : XCfg S K ((Fin n → α) × β)) :=
+def output
+    (x : XReel C Ω α) (f : α → A) (n : ℕ) (y : XReel C Ω' β) (T : XCfg S K ((Fin n → α) × β)) :=
   ((x.copies n).prod y).flight (senders n f) T
 
 namespace Ready
@@ -233,8 +233,7 @@ variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 variable {x : XReel C Ω α} {y : XReel C Ω' β}
 variable {T U : XCfg S K α}
 
-def up (x : XReel C Ω α) (v : Flavor K) (T : XCfg S K α) :=
-  x.price v T - x.price v 0
+def up (x : XReel C Ω α) (v : Flavor K) (T : XCfg S K α) := x.price v T - x.price v 0
 
 @[simp] lemma up_zero (v : Flavor K) : x.up v 0 = 0 := sub_self _
 
@@ -248,8 +247,7 @@ lemma Iso.up {e E} (i : x.Iso y e E) (hy : y.Roll) (v : Flavor K)
   unfold XReel.up; rw [h,i.price hy v hT]
 
 /-- Negative offset from finite places. -/
-def localSum (x : XReel C Ω α) :=
-  x.pot 0 - wt K * (∑ w, x.price (.arch w) 0)
+def localSum (x : XReel C Ω α) := x.pot 0 - wt K * (∑ w, x.price (.arch w) 0)
 
 lemma Roll.local_tendsto (hx : x.Roll) :
     Tendsto (fun s => wt K * ∑ v ∈ s, x.price (.fin v) 0) atTop (𝓝 x.localSum) := by
@@ -283,8 +281,7 @@ namespace Ready
 
 variable {t u : Arch K → XCfg S K α}
 
-def liquid (hx : x.Ready) (t : Arch K → XCfg S K α) :=
-  hx.ht + wt K * ∑ w, x.up (.arch w) (t w)
+def liquid (hx : x.Ready) (t : Arch K → XCfg S K α) := hx.ht + wt K * ∑ w, x.up (.arch w) (t w)
 
 lemma liquid_eq (hx : x.Ready) (t : Arch K → XCfg S K α) :
     hx.liquid t = x.localSum - hx.cap + wt K * ∑ w, x.price (.arch w) (t w) := by

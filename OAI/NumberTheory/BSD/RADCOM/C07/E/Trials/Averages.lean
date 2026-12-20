@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -17,9 +18,9 @@ open scoped RealInnerProductSpace
 
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
-variable {Ω' : Type*} [MeasurableSpace Ω']
-    {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X]
-    [TopologicalSpace Y] [MeasurableSpace Y]
+variable
+  {Ω' : Type*} [MeasurableSpace Ω']
+  {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X] [TopologicalSpace Y] [MeasurableSpace Y]
 
 @[fun_prop]
 structure RV (f : Ω' → X) : Prop where
@@ -84,15 +85,14 @@ end
 
 noncomputable section
 
-def block (n : ℕ) := Finset.Ico (4^n) (2*4^n)
+def block (n : ℕ) := Finset.Ico (4 ^ n) (2 * 4 ^ n)
 
 @[simp] lemma card_block (n) : #(block n) = 4^n := by simp [block]; omega
 
 section
 variable [NormedSpace ℝ E]
 
-def av (n : ℕ) (f : ℕ → E) : E :=
-  ((4 : ℝ)^n)⁻¹ • ∑ i ∈ block n, f i
+def av (n : ℕ) (f : ℕ → E) : E := ((4 : ℝ) ^ n)⁻¹ • ∑ i ∈ block n, f i
 
 variable (n : ℕ)
 
@@ -164,8 +164,9 @@ lemma inner_av (n) (x : E) (f) :
     ⟪x, av n f⟫ = av n (fun i => ⟪x, f i⟫) := by
   simp [av, real_inner_smul_right, inner_sum]
 
-variable [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
-    {μ : Measure Ω'} [IsFiniteMeasure μ]
+variable
+  [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+  {μ : Measure Ω'} [IsFiniteMeasure μ]
 
 open scoped ENNReal
 

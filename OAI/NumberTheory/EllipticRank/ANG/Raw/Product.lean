@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Type
@@ -21,11 +22,12 @@ variable {x : Station C α} {b : Booth C α} {u : Config S K α} {k l : Sector �
 
 variable {β : Type}
 
-abbrev prodSt (x : Station C α) (y : Station C β) : Station C (α × β) :=
-  (x.ready.prod y.ready).box
+abbrev prodSt (x : Station C α) (y : Station C β) : Station C (α × β) := (x.ready.prod y.ready).box
 
-abbrev rigSt {K : Type} [Field K] [NumberField K] {S : Scene} {C : Costs S K}
-    {k : Kit C} (c : Flow.Ctx k.flow) : Station C c.Ω :=
+abbrev rigSt
+    {K : Type} [Field K] [NumberField K]
+    {S : Scene} {C : Costs S K} {k : Kit C} (c : Flow.Ctx k.flow)
+    : Station C c.Ω :=
   (Kit.rig_ready c).box
 
 variable (a) (x : Station C α) (y : Station C β)

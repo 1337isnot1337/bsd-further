@@ -33,11 +33,11 @@ lemma BiDir.exists_w {w : BVec} (h : IsCoprime (w 0) (w 1)) :
 
 section
 
-variable {C : Sheet} [C.Ab] [C.Tensor] [C.Length] [C.Complete] [C.Linear KB]
-  {W : C.Ob} {P : WordOps W} {β : Beta} {cen unc : Plane β W}
-  {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
-  {J : Label (W.word I).End (SVal I)}
-  [Label.Sandwich.API] [AmpleFacts]
+variable
+  {C : Sheet} [C.Ab] [C.Tensor] [C.Length] [C.Complete] [C.Linear KB]
+  {W : C.Ob} {P : WordOps W} {β : Beta} {cen unc : Plane β W} {I : Type}
+  [Fintype I] [DecidableEq I] [Nonempty I]
+  {J : Label (W.word I).End (SVal I)} [Label.Sandwich.API] [AmpleFacts]
 
 lemma PureCorrect.correct [CubeLaw] (h : PureCorrect P cen J)
     (v : P.Valid cen.words) : Correct P cen J where
@@ -86,13 +86,12 @@ lemma PureCorrect.sheared [C.Rectangle]
 
 end
 
-public theorem spectrum_service [PureTheorem] [CubeLaw] [AmpleFacts]
-    [Chart.FreeTheory] [Label.ColumnShift.API]
-    [Label.Sandwich.API] :
-    Theorem where
+public theorem spectrum_service
+    [PureTheorem] [CubeLaw] [AmpleFacts] [Chart.FreeTheory] [Label.ColumnShift.API]
+    [Label.Sandwich.API]
+    : Theorem where
   exists_label hc hu coup rich I _ _ _ := by
-    obtain ⟨J,tag,h⟩ := PureTheorem.exists_label hc hu coup rich I
-    exact ⟨J, tag, h.correct rich.toValid,
-      h.sheared rich.toValid hc.toLaw hu tag coup⟩
+    obtain ⟨J, tag, h⟩ := PureTheorem.exists_label hc hu coup rich I
+    exact ⟨J, tag, h.correct rich.toValid, h.sheared rich.toValid hc.toLaw hu tag coup⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

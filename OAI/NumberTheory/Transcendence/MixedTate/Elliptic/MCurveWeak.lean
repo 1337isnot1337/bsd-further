@@ -28,10 +28,12 @@ structure Weak (N : ℕ) (k : ℤ) (f : ℍ → ℂ) : Prop where
 
 variable {N M : ℕ} {Γ : Subgroup SL(2, ℤ)} {k l : ℤ} {f g : ℍ → ℂ}
 
-def slashBundle (h : InvAt k Γ f) : SlashInvariantForm Γ k :=
-  ⟨f, by
+def slashBundle (h : InvAt k Γ f) : SlashInvariantForm Γ k := ⟨
+  f,
+  by
     rintro _ ⟨γ, hγ, rfl⟩
-    exact h γ hγ⟩
+    exact h γ hγ
+⟩
 
 lemma period_of_gamma (h : InvAt k Γ(N) f) : Period N f :=
   SlashInvariantFormClass.periodic_comp_ofComplex (slashBundle h)
@@ -152,24 +154,26 @@ end Weak
 
 /-! ## Matching Mathlib forms -/
 
-def Bounded (k : ℤ) (f : ℍ → ℂ) : Prop :=
-  ∀ γ : SL(2, ℤ), IsBoundedAtImInfty (f ∣[k] γ)
+def Bounded (k : ℤ) (f : ℍ → ℂ) : Prop := ∀ γ : SL(2, ℤ), IsBoundedAtImInfty (f ∣[k] γ)
 
-def Decays (k : ℤ) (f : ℍ → ℂ) : Prop :=
-  ∀ γ : SL(2, ℤ), IsZeroAtImInfty (f ∣[k] γ)
+def Decays (k : ℤ) (f : ℍ → ℂ) : Prop := ∀ γ : SL(2, ℤ), IsZeroAtImInfty (f ∣[k] γ)
 
 open scoped ModularGroup
 
 lemma leSL (Γ : Subgroup SL(2, ℤ)) : (Γ : Subgroup (GL (Fin 2) ℝ)) ≤ 𝒮ℒ := by
   rintro _ ⟨γ, -, rfl⟩; exact ⟨γ, rfl⟩
 
-def bundle (h : InvAt k Γ f) (hd : MDiff f) (hb : Bounded k f) : ModularForm Γ k :=
-  ⟨slashBundle h, hd, fun hc => (OnePoint.isBoundedAt_iff_forall_SL2Z (hc.mono (leSL Γ))).mpr
-    fun γ _ => hb γ⟩
+def bundle (h : InvAt k Γ f) (hd : MDiff f) (hb : Bounded k f) : ModularForm Γ k := ⟨
+  slashBundle h,
+  hd,
+  fun hc => (OnePoint.isBoundedAt_iff_forall_SL2Z (hc.mono (leSL Γ))).mpr fun γ _ => hb γ
+⟩
 
-def bundleCusp (h : InvAt k Γ f) (hd : MDiff f) (hb : Decays k f) : CuspForm Γ k :=
-  ⟨slashBundle h, hd, fun hc => (OnePoint.isZeroAt_iff_forall_SL2Z (hc.mono (leSL Γ))).mpr
-    fun γ _ => hb γ⟩
+def bundleCusp (h : InvAt k Γ f) (hd : MDiff f) (hb : Decays k f) : CuspForm Γ k := ⟨
+  slashBundle h,
+  hd,
+  fun hc => (OnePoint.isZeroAt_iff_forall_SL2Z (hc.mono (leSL Γ))).mpr fun γ _ => hb γ
+⟩
 
 lemma Bounded.infty (hb : Bounded k f) : IsBoundedAtImInfty f := by
   simpa only [SlashAction.slash_one] using hb 1
@@ -212,14 +216,12 @@ def Weak.bundleOne (hf : Weak 1 k f) (hb : IsBoundedAtImInfty f) : ModularForm �
 
 abbrev Deck (N : ℕ) := SL(2, ZMod N)
 
-def rep (α : Deck N) : SL(2, ℤ) :=
-  Classical.epsilon fun γ => red N γ = α
+def rep (α : Deck N) : SL(2, ℤ) := Classical.epsilon fun γ => red N γ = α
 
 lemma red_rep (α : Deck N) : red N (rep α) = α :=
   Classical.epsilon_spec (SL2_surjective_mod _ _)
 
-def act (k : ℤ) (α : Deck N) (f : ℍ → ℂ) : ℍ → ℂ :=
-  f ∣[k] rep α
+def act (k : ℤ) (α : Deck N) (f : ℍ → ℂ) : ℍ → ℂ := f ∣[k] rep α
 
 lemma act_mul (k l : ℤ) (α : Deck N) (f g : ℍ → ℂ) :
     act (k + l) α (f * g) = act k α f * act l α g := mul_slash_SL2 ..
@@ -284,17 +286,21 @@ lemma pow (h : Closed P) (hf : P k f) (n : ℕ) : P (k * n) (f ^ n) := by
     rw [Nat.cast_succ, mul_add, mul_one, pow_succ]
     exact h.mul ih hf
 
-/-- If a putative generating family separates nonidentity deck transformations
-(with invertible differences), generation follows from level one. -/
-theorem generate (h : Closed P) [NeZero N]
+/--
+If a putative generating family separates nonidentity deck transformations
+(with invertible differences), generation follows from level one.
+-/
+theorem generate
+    (h : Closed P)
+    [NeZero N]
     (base : ∀ k f, Weak 1 k f → P k f)
-    (sep : ∀ α : Deck N, α ≠ 1 → ∃ l g, Weak N l g ∧ P l g ∧
-      ∀ z, g z ≠ act l α g z)
-    (hf : Weak N k f) : P k f := by
+    (sep : ∀ α : Deck N, α ≠ 1 → ∃ l g, Weak N l g ∧ P l g ∧ ∀ z, g z ≠ act l α g z)
+    (hf : Weak N k f)
+    : P k f := by
   -- Build a mask that still lets us use level-one traces.
-  have mask (S : Finset (Deck N)) (hne : 1 ∉ S) :
-      ∃ w : Deck N → ℍ → ℂ, w 1 = 1 ∧ (∀ α ∈ S, w α = 0) ∧
-        ∀ k f, Weak N k f → P k (∑ β, w β * act k β f) := by
+  have mask (S : Finset (Deck N)) (hne : 1 ∉ S)
+      : ∃ w : Deck N → ℍ → ℂ,
+        w 1 = 1 ∧ (∀ α ∈ S, w α = 0) ∧ ∀ k f, Weak N k f → P k (∑ β, w β * act k β f) := by
     induction S using Finset.induction_on with
     | empty =>
       refine ⟨fun _ => 1, rfl, by simp, fun k f hf => ?_⟩

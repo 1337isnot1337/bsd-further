@@ -23,11 +23,9 @@ namespace CompleteSublattice
 section
 variable {L : Type*} [CompleteLattice L] (S : CompleteSublattice L)
 
-theorem sup_mem {x y : L} (hx : x ∈ S) (hy : y ∈ S) : x ⊔ y ∈ S :=
-  S.supClosed' hx hy
+theorem sup_mem {x y : L} (hx : x ∈ S) (hy : y ∈ S) : x ⊔ y ∈ S := S.supClosed' hx hy
 
-theorem inf_mem {x y : L} (hx : x ∈ S) (hy : y ∈ S) : x ⊓ y ∈ S :=
-  S.infClosed' hx hy
+theorem inf_mem {x y : L} (hx : x ∈ S) (hy : y ∈ S) : x ⊓ y ∈ S := S.infClosed' hx hy
 
 theorem iSup_mem {ι : Sort*} {f : ι → L} (h : ∀ i, f i ∈ S) : ⨆ i, f i ∈ S :=
   sSupClosed (range_subset_iff.mpr h)
@@ -36,9 +34,10 @@ theorem iInf_mem {ι : Sort*} {f : ι → L} (h : ∀ i, f i ∈ S) : ⨅ i, f i
   sInfClosed (range_subset_iff.mpr h)
 
 instance : InfSet (CompleteSublattice L) where
-  sInf t := mk' {x | ∀ s ∈ t, x ∈ s}
-    (fun _ h s hs => sSupClosed fun _ hu => h hu s hs)
-    (fun _ h s hs => sInfClosed fun _ hu => h hu s hs)
+  sInf t :=
+    mk' {x | ∀ s ∈ t, x ∈ s}
+      (fun _ h s hs => sSupClosed fun _ hu => h hu s hs)
+      (fun _ h s hs => sInfClosed fun _ hu => h hu s hs)
 
 -- These lemmas concern the lattice of sublattices, not the elements of a
 -- sublattice of sets as in Mathlib.Order.CompleteLattice.SetLike.
@@ -46,13 +45,17 @@ instance : InfSet (CompleteSublattice L) where
     x ∈ sInf t ↔ ∀ s ∈ t, x ∈ s := Iff.rfl
 
 instance : CompleteLattice (CompleteSublattice L) where
-  __ := completeLatticeOfInf _ fun _ =>
-    ⟨fun s hs _ h => Family.mem_sInf.mp h s hs, fun _ h _ hx => Family.mem_sInf.mpr fun _ hs => h hs hx⟩
+  __ :=
+    completeLatticeOfInf _ fun _ => ⟨
+      fun s hs _ h => Family.mem_sInf.mp h s hs,
+      fun _ h _ hx => Family.mem_sInf.mpr fun _ hs => h hs hx
+    ⟩
   top := ⊤
   le_top _ _ _ := mem_univ _
-  inf s t := mk' (s ∩ t : Set L)
-    (fun _ h => ⟨sSupClosed fun _ hu => (h hu).1, sSupClosed fun _ hu => (h hu).2⟩)
-    (fun _ h => ⟨sInfClosed fun _ hu => (h hu).1, sInfClosed fun _ hu => (h hu).2⟩)
+  inf s t :=
+    mk' (s ∩ t : Set L)
+      (fun _ h => ⟨sSupClosed fun _ hu => (h hu).1, sSupClosed fun _ hu => (h hu).2⟩)
+      (fun _ h => ⟨sInfClosed fun _ hu => (h hu).1, sInfClosed fun _ hu => (h hu).2⟩)
   inf_le_left _ _ _ h := h.1
   inf_le_right _ _ _ h := h.2
   le_inf _ _ _ h k _ hx := ⟨h hx, k hx⟩
@@ -108,21 +111,23 @@ open OAI.NumberTheory.ShaFiniteness
 variable {L : Type*} [RankLat L]
 
 /-- Constructor from closure under finite operations and limits. -/
-def ofClosed (s : Set L) (bot : ⊥ ∈ s) (top : ⊤ ∈ s)
-    (sup : ∀ ⦃x y⦄, x ∈ s → y ∈ s → x ⊔ y ∈ s)
-    (inf : ∀ ⦃x y⦄, x ∈ s → y ∈ s → x ⊓ y ∈ s) (cl : IsClosed s) :
-    CompleteSublattice L where
+def ofClosed
+    (s : Set L) (bot : ⊥ ∈ s) (top : ⊤ ∈ s) (sup : ∀ ⦃x y⦄, x ∈ s → y ∈ s → x ⊔ y ∈ s)
+    (inf : ∀ ⦃x y⦄, x ∈ s → y ∈ s → x ⊓ y ∈ s) (cl : IsClosed s)
+    : CompleteSublattice L where
   carrier := s
   supClosed' _ hx _ hy := sup hx hy
   infClosed' _ hx _ hy := inf hx hy
   sSupClosed' t h := by
     rw [sSup_eq_iSup']
-    exact cl.mem_of_tendsto (tendsto_finset_sup _) (.of_forall fun _ =>
-      Finset.sup_mem s bot (fun _ hx _ hy => sup hx hy) _ _ fun i _ => h i.property)
+    exact cl.mem_of_tendsto (tendsto_finset_sup _)
+      (.of_forall fun _ =>
+        Finset.sup_mem s bot (fun _ hx _ hy => sup hx hy) _ _ fun i _ => h i.property)
   sInfClosed' t h := by
     rw [sInf_eq_iInf']
-    exact cl.mem_of_tendsto (tendsto_finset_inf _) (.of_forall fun _ =>
-      Finset.inf_mem s top (fun _ hx _ hy => inf hx hy) _ _ fun i _ => h i.property)
+    exact cl.mem_of_tendsto (tendsto_finset_inf _)
+      (.of_forall fun _ =>
+        Finset.inf_mem s top (fun _ hx _ hy => inf hx hy) _ _ fun i _ => h i.property)
 
 lemma isClosed (S : CompleteSublattice L) : IsClosed (S : Set L) := by
   apply isClosed_of_closure_subset

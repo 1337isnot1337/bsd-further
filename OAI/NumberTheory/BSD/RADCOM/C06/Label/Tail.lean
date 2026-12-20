@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Joint
 
@@ -18,10 +19,9 @@ open scoped Classical
 open scoped RankedRing symmDiff
 
 namespace Label
-variable {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
+variable
+  {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
   {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
-
-
 
 def ofTail (p : ℝ → R) : Label R ℝ :=
   pick (fun L ↦ ∀ t, L.event (Ioi t) = p t) (fun _ ↦ inferInstance)

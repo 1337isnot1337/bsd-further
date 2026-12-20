@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
@@ -9,13 +10,12 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 # Profile-event pixels on legal tails
 -/
 
-
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn
 
-public theorem formTheory [PhaseV.ProfileTheory] [VMark.JointTheory]
-    [VMark.PECTheory] : FormTheory where
+public theorem formTheory [PhaseV.ProfileTheory] [VMark.JointTheory] [VMark.PECTheory]
+    : FormTheory where
   form {b} x := by
     have law := (b.valid.pec b.good x.room).events x.valid x.signed
     have slot := (b.valid.toActions.jointLaw x.room.disjoint).slot_pd b.B b.w

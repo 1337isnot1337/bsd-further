@@ -19,14 +19,11 @@ open LEX.Env Filter
 
 variable {k : Sector ι} {f : Face ι} {m : ℕ} [NeZero m]
 
-abbrev modSignal {α : Type} (m : ℕ) (x : α → ℤ) : α → ZMod m :=
-  fun u => (x u : ZMod m)
+abbrev modSignal {α : Type} (m : ℕ) (x : α → ℤ) : α → ZMod m := fun u => (x u : ZMod m)
 
-abbrev onPaper {m : ℕ} {α : Type} (x : α → ZMod m) : α → ℤ :=
-  fun u => ((x u).val : ℤ)
+abbrev onPaper {m : ℕ} {α : Type} (x : α → ZMod m) : α → ℤ := fun u => ((x u).val : ℤ)
 
-def fits {α : Type} (x : α → ℤ) (w : ℝ) : Prop :=
-  ∀ u, |(x u : ℝ)| ≤ w
+def fits {α : Type} (x : α → ℤ) (w : ℝ) : Prop := ∀ u, |(x u : ℝ)| ≤ w
 
 lemma onPaper_fits {α : Type} (x : α → ZMod m) : fits (onPaper x) m :=
   fun u => by

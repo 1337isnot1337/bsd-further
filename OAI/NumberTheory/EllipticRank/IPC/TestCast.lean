@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Expedition
@@ -19,8 +20,7 @@ variable {E : Env} {P : Palette} {D : Expedition E P}
 section
 variable {Ω F : Type} {P Q : Flow.Ports} (e : P = Q)
 
-private def tcast (e : P = Q) : Test P Ω → Test Q Ω :=
-  cast (congrArg (Test · Ω) e)
+private def tcast (e : P = Q) : Test P Ω → Test Q Ω := cast (congrArg (Test · Ω) e)
 
 private lemma lift_zero : tcast e (0 : Test P Ω) = 0 := by cases e; rfl
 

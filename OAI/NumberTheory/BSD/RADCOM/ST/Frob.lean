@@ -32,8 +32,7 @@ def IsFrob (v : AV K (some p)) (g : Gal(K/ℚ)) : Prop :=
   ∀ x, v.abs x ≤ 1 → v.abs (g x - x ^ p.val) < 1
 
 /-- A choice of arithmetic Frobenius lift. -/
-def frob (v : AV K (some p)) : Gal(K/ℚ) :=
-  Classical.epsilon v.IsFrob
+def frob (v : AV K (some p)) : Gal(K/ℚ) := Classical.epsilon v.IsFrob
 
 end General
 

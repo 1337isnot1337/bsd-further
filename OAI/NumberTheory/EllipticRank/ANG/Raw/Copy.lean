@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Type
@@ -75,8 +76,7 @@ lemma offer_sharp {U V : Finset (Face ι)}
   exact (j.fetch (holds_sum m holds_record)).weaken (by simp)
 
 /-- Positive-part angular integral. -/
-def rise (k : Sector ι) (p : Face ι) :=
-  ∫ s in k.carrier, max (p (dir s)) 0 ∂angular ι
+def rise (k : Sector ι) (p : Face ι) := ∫ s in k.carrier, max (p (dir s)) 0 ∂angular ι
 
 lemma solo_le_rise (h : ∀ r ∈ k.faces, solo x a f r = 0) (p) :
     solo x a f p ≤ rise k p * rangeLog f := by

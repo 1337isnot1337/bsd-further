@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Recover
@@ -9,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Config Clock Filter
 open scoped Topology NumberField
 
@@ -18,14 +18,15 @@ variable {Ω Ω' α β : Type}
 
 namespace Reel
 
-/-- This bit of the port can be recovered arbitrarily far behind. The
-record may be different for each bit. -/
+/--
+This bit of the port can be recovered arbitrarily far behind. The
+record may be different for each bit.
+-/
 def Trail (x : Reel C Ω α) (f : α → Bool) :=
   ∀ a : ℝ, ∀ᶠ s in horizon, ∃ d ≤ a, (x.shot s).cfg.Holds (S.core d) (f ∘ x.port)
 
 /-- The bits recovered behind separate the alphabet. -/
-def Behind (x : Reel C Ω α) :=
-  ∀ ⦃i j : α⦄, i ≠ j → ∃ f : α → Bool, x.Trail f ∧ f i ≠ f j
+def Behind (x : Reel C Ω α) := ∀ ⦃i j : α⦄, i ≠ j → ∃ f : α → Bool, x.Trail f ∧ f i ≠ f j
 
 variable {x : Reel C Ω α} {y : Reel C Ω' β}
 

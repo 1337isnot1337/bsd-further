@@ -18,9 +18,9 @@ open scoped Pointwise
 
 private def rest (K : Type) [Field K] [NumberField K] (r : Row) : AddSubgroup (Ade K) where
   carrier := {x | x r = 0}
-  add_mem' := by intro x y hx hy; exact (add_apply ..).trans (by rw [hx,hy,add_zero])
+  add_mem' := by intro x y hx hy; exact (add_apply ..).trans (by rw [hx, hy, add_zero])
   zero_mem' := zero_apply _
-  neg_mem' := by intro x hx; exact (neg_apply ..).trans (by rw [hx,neg_zero])
+  neg_mem' := by intro x hx; exact (neg_apply ..).trans (by rw [hx, neg_zero])
 
 private local instance : LocallyCompactSpace (rest K r) :=
   (show IsClosed (rest K r : Set (Ade K)) from
@@ -77,8 +77,8 @@ private lemma delta_post (x : (B K r)ˣ) :
     (ENNReal.mul_lt_top hs.measure_lt_top ht.measure_lt_top).ne).mp e
 
 /-- A convenient additive compact neighborhood (also stable under multiplication). -/
-@[expose] def box (K : Type) [Field K] [NumberField K] : Set (Ade K) :=
-  {x | ∀ r, x r ∈ Metric.closedBall 0 1}
+@[expose]
+def box (K : Type) [Field K] [NumberField K] : Set (Ade K) := {x | ∀ r, x r ∈ Metric.closedBall 0 1}
 
 lemma box_compact : IsCompact (box K) :=
   compact_box _ (fun _ => isCompact_closedBall ..)

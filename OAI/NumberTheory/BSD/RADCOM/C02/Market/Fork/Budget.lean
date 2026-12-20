@@ -59,8 +59,10 @@ lemma match_prodX {A B : Type} (d : ℝ) (f : α → A) (g : β → B) :
 
 namespace XReel
 
-/-- The second reel is up to recovery the first reel with a test
-(and fee adjusted by a scalar). -/
+/--
+The second reel is up to recovery the first reel with a test
+(and fee adjusted by a scalar).
+-/
 structure Chase (x y : XReel C Ω α) (T : XCfg S K α) (d : ℝ) : Prop where
   port : y.port = x.port
   recover : ∀ᶠ s in horizon, XMatch (y.shot s).cfg (x.trial T s).cfg
@@ -129,8 +131,7 @@ lemma Roll.price_match (hx : x.Roll) (v : Flavor K) {U : XCfg S K α}
   exact ((m.pull x.port).add_left _).cost C v (hx.trial_valid hT hs) (hx.trial_valid hU hs)
 
 /-- Cold unit transmission price. -/
-def H (x : XReel C Ω α) (f : α → β) : ℝ :=
-  x.price .cold (sendX 1 f)
+def H (x : XReel C Ω α) (f : α → β) : ℝ := x.price .cold (sendX 1 f)
 
 abbrev e (x : XReel C Ω α) := x.H id
 
@@ -232,27 +233,32 @@ namespace XReel
 
 variable [Finite Ω] [Nonempty Ω]
 
-/-- Line through a reel, forming a cone with the clock variables.
-We record the slope of the charge along that line. -/
+/--
+Line through a reel, forming a cone with the clock variables.
+We record the slope of the charge along that line.
+-/
 structure Rail (x : XReel C Ω α) (M : ℝ → XReel C Ω α) (r : ℝ) : Prop where
   zero : M 0 = x
   onto : Function.Surjective x.port
   pulse (a) : (M a).Pulse
   ported (a) : (M a).Ported
-  joined (a b) : Joined (M a) (M b) (M (a+b))
-  scaled {t : ℝ} (ht : 0 ≤ t) (a) : Scaled (M a) (M (t*a)) t
-  q (a s) : ((M a).shot s).q = (x.shot s).q + a*r
+  joined (a b) : Joined (M a) (M b) (M (a + b))
+  scaled {t : ℝ} (ht : 0 ≤ t) (a) : Scaled (M a) (M (t * a)) t
+  q (a s) : ((M a).shot s).q = (x.shot s).q + a * r
 
-/-- A line such that positive displacement implements a slide: move
-the base configuration left, with an added read at zero. -/
-structure Mobile (x : XReel C Ω α) (M : ℝ → XReel C Ω α) (r : ℝ) : Prop
-    extends Rail x M r where
-  slide {a : ℝ} (ha : 0 ≤ a) :
-    ∀ᶠ s in horizon, XMatch ((M a).shot s).cfg
-      (shift (-a) (x.shot s).cfg + sendX 0 x.port)
+/--
+A line such that positive displacement implements a slide: move
+the base configuration left, with an added read at zero.
+-/
+structure Mobile (x : XReel C Ω α) (M : ℝ → XReel C Ω α) (r : ℝ) : Prop extends Rail x M r where
+  slide {a : ℝ} (ha : 0 ≤ a)
+    : ∀ᶠ s in horizon, XMatch ((M a).shot s).cfg
+        (shift (-a) (x.shot s).cfg + sendX 0 x.port)
 
-/-- A stock ready for movement, with arbitrarily far behind trails.
-These will be the desks. -/
+/--
+A stock ready for movement, with arbitrarily far behind trails.
+These will be the desks.
+-/
 structure Ready (x : XReel C Ω α) : Prop extends Stock x where
   behind : x.Behind
   mobile : ∃ M, Mobile x M x.e
@@ -433,12 +439,10 @@ variable {T U : XCfg S K α}
 def profile (x : XReel C Ω α) (T : XCfg S K α) (v : Flavor K) := x.price v T
 
 /-- PF potential. -/
-def pot (x : XReel C Ω α) (T : XCfg S K α) :=
-  ⨅ s, flux (x.profile T) s
+def pot (x : XReel C Ω α) (T : XCfg S K α) := ⨅ s, flux (x.profile T) s
 
 /-- Ceiling for credit. -/
-def budget (x : XReel C Ω α) :=
-  ⨅ T : {T : XCfg S K α // T.Good}, x.pot T
+def budget (x : XReel C Ω α) := ⨅ T : {T : XCfg S K α // T.Good}, x.pot T
 
 lemma le_pot {a : ℝ} (h : ∀ s, a ≤ flux (x.profile T) s) : a ≤ x.pot T :=
   le_ciInf h

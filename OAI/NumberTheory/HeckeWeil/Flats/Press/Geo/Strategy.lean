@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.ShrinkMove
@@ -92,8 +93,8 @@ def rise : ℝ := 1000001 / 1000000
 
 lemma rise_gt : 1 < rise := by unfold rise; norm_num
 
-variable {a} {cost : Market → ℕ} {last : ℕ}
-  (shrink : ∀ i, Series cost 0 (dirs a i) (dirs a (i + 1)))
+variable
+  {a} {cost : Market → ℕ} {last : ℕ} (shrink : ∀ i, Series cost 0 (dirs a i) (dirs a (i + 1)))
   (refresh : Series cost 1 (dirs a last) (dirs a 0))
 
 /-- Weight on V: drops rapidly during shrink to cover amplification. -/

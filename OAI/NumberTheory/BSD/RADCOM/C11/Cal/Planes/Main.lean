@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Program
@@ -64,8 +65,7 @@ namespace Sub
 
 variable {D : Desk C} (p : Ticket D) (m : Mode)
 
-def tick : Ticket D :=
-  { p with X := p.X.comp (arg m false), Y := p.Y.comp (arg m true) }
+def tick : Ticket D := { p with X := p.X.comp (arg m false), Y := p.Y.comp (arg m true) }
 
 omit [C.Length] [C.Complete] in
 lemma h (x) : (tick p m).h x = p.h (arg m false x) := rfl
@@ -194,10 +194,9 @@ lemma Sequence.prepared (v : Sequence f β G α p) :
 
 end Pair
 
-public theorem planes [SectionBasic] [Supply]
-    [FrameBridge.Extraction.{1}] : Planes where
+public theorem planes [SectionBasic] [Supply] [FrameBridge.Extraction.{1}] : Planes where
   prepare hu ha hg := by
-    obtain ⟨α,b,v⟩ := pairs hu ha hg
-    exact ⟨_,_,v.prepared⟩
+    obtain ⟨α, b, v⟩ := pairs hu ha hg
+    exact ⟨_, _, v.prepared⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

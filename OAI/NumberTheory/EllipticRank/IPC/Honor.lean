@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Mask
@@ -21,8 +22,8 @@ namespace Stage
 
 variable {S T : D.Stage} {m : P.Menu} {u : P.Mask} {ws : Warm P} {p : P.Table}
 
-structure AGREEMENT (S : D.Stage) (m : P.Menu) (u : P.Mask) (ws : Warm P) (p : P.Table)
-    : Prop extends S.Model S where
+structure AGREEMENT (S : D.Stage) (m : P.Menu) (u : P.Mask) (ws : Warm P) (p : P.Table) : Prop
+    extends S.Model S where
   ink : S.ink ≤ P.s.H
   has : ∀ v l, m.fits l → S.wallet.Has ((back ws v).slots.prod (l.map u.play.slot))
   agrees : ∀ v (A : Block _ _), m.fits A.slots → p.cost v A = S.wallet.quotes ws u v A

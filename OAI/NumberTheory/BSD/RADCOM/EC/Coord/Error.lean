@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
-def jetErr (a x : ℝ) : ℝ := x * (1 + Real.log (a/x))
+def jetErr (a x : ℝ) : ℝ := x * (1 + Real.log (a / x))
 
 variable {a b x y : ℝ}
 

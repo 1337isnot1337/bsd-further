@@ -22,10 +22,8 @@ lemma H_congr (h : τ.Good A) (i : τ.Good B) (l : τ.Live A f)
 /-- Foot with taps at zero on a set of extra roots. -/
 abbrev wings (A : Exact E.Ω) (s) := A + rootsTest s 0
 /-- Frame entropy after adjoining spectators. -/
-abbrev Hw (τ : E.Trace) (A : Exact E.Ω) (s) (f : E.Ω → F) :=
-  (τ.enlarge s).H (wings A s) f
-abbrev Lw (τ : E.Trace) (A : Exact E.Ω) (s) (f : E.Ω → F) :=
-  (τ.enlarge s).Live (wings A s) f
+abbrev Hw (τ : E.Trace) (A : Exact E.Ω) (s) (f : E.Ω → F) := (τ.enlarge s).H (wings A s) f
+abbrev Lw (τ : E.Trace) (A : Exact E.Ω) (s) (f : E.Ω → F) := (τ.enlarge s).Live (wings A s) f
 
 variable {s t : Finset E.Root}
 

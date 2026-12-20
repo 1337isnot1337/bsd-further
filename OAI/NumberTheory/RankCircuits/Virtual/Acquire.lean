@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Names
@@ -42,8 +43,10 @@ namespace World
 
 variable [Finite α] (W : World S v α)
 
-/-- Admissible extensions; no new physical rows, and designated rows
-can only appear together with their split. -/
+/--
+Admissible extensions; no new physical rows, and designated rows
+can only appear together with their split.
+-/
 structure Ok (u : Tape S L α) : Prop where
   seed : W.tape ≤ u
   keeps : used u ∩ rows S L ⊆ used W.tape
@@ -57,14 +60,14 @@ variable [Nonempty α]
 def Bound (D : Base S K L α) (t : Tape S L α) (b : ℝ) :=
   W.eng.cost D.c (t + D.tape) ≤ W.eng.cost W.c t + b
 
-/-- Can enforce P for price b: a price bound proved for extensions
-having P passes to one without, adding b. -/
+/--
+Can enforce P for price b: a price bound proved for extensions
+having P passes to one without, adding b.
+-/
 def Can (b : ℝ) (P : Tape S L α → Prop) :=
-  ∀ ⦃D t r⦄, W.Ok t →
-    (∀ u, t ≤ u → W.Ok u → P u → W.Bound D u r) → W.Bound D t (r+b)
+  ∀ ⦃D t r⦄, W.Ok t → (∀ u, t ≤ u → W.Ok u → P u → W.Bound D u r) → W.Bound D t (r + b)
 
-variable {W} {t u : Tape S L α} {P Q : Tape S L α → Prop}
-    {a b : ℝ} {D : Base S K L α}
+variable {W} {t u : Tape S L α} {P Q : Tape S L α → Prop} {a b : ℝ} {D : Base S K L α}
 
 lemma Can.apply (h : W.Can 0 P) (ht : W.Ok t)
     (g : ∀ u, t ≤ u → W.Ok u → P u → W.Bound D u a) : W.Bound D t a := by
@@ -84,7 +87,6 @@ lemma Can.weaken (h : W.Can a P) (hab : a ≤ b) : W.Can b P :=
 
 lemma Can.map (h : W.Can a P) (g : ∀ u, P u → Q u) : W.Can a Q :=
   fun _ _ _ ht f => h ht fun u le ok hu => f u le ok (g u hu)
-
 
 lemma Can.pair (h : W.Can a P) (g : W.Can b Q) (m : Monotone P) :
     W.Can (a+b) (fun u => P u ∧ Q u) := by
@@ -144,8 +146,7 @@ lemma Can.tap (h : W.Can 0 P)
   exact W.eng.mono_tap D.good z p
 
 /-- Recipe present or virtually acquirable. -/
-def Exposes (W : World S v α) (r) (z : Sig S L α) (s) :=
-  W.Can 0 (fun t => Extra.split r z s ∈ t)
+def Exposes (W : World S v α) (r) (z : Sig S L α) (s) := W.Can 0 (fun t => Extra.split r z s ∈ t)
 
 lemma Can.split (h : W.Can 0 P)
     (step : ∀ u, P u → vars z ⊆ used u ∧
@@ -181,12 +182,16 @@ lemma Can.install_tap (h : W.Can b (Lit z p)) (phys : vars z ⊆ rows S L) :
   h.finish W.good (by rwa [Physical,used_single,Extra.vars]) fun _ _ lit =>
     W.eng.free_tap W.good (Eventually.mono lit fun _ => Free.weaken)
 
-/-- A split is virtually available; for input confined to the seed
-it can actually be installed at any fresh physical row. -/
+/--
+A split is virtually available; for input confined to the seed
+it can actually be installed at any fresh physical row.
+-/
 structure Ready (W : World S v α) (z : Sig S L α) (s : Shape S.Site) : Prop where
   get : ∃ r, W.Exposes r z s
-  install : vars z ⊆ used W.tape → ∀ r ∈ rows S L, r ∉ used W.tape →
-    W.eng.cost W.c (W.tape + {.split r z s}) = W.eng.cost W.c W.tape
+  install
+    : vars z ⊆ used W.tape
+      → ∀ r ∈ rows S L,
+        r ∉ used W.tape → W.eng.cost W.c (W.tape + {.split r z s}) = W.eng.cost W.c W.tape
 
 lemma Can.ready (h : W.Can 0 P)
     (step : ∀ u, P u → vars z ⊆ used u ∧
@@ -201,8 +206,7 @@ lemma Can.ready (h : W.Can 0 P)
   · exact fun u ok hu => (step u hu).2 r (fun x => fresh (ok.keeps ⟨x,row⟩))
 
 /-- Virtual tap. -/
-def Tap (W : World S v α) (z : Sig S L α) (p : Line S.Site) :=
-  W.Can 0 (Lit z p)
+def Tap (W : World S v α) (z : Sig S L α) (p : Line S.Site) := W.Can 0 (Lit z p)
 
 end World
 end OAI.NumberTheory.RankCircuits.Virtual

@@ -16,7 +16,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tape
 open OAI.NumberTheory.HeckeWeil AR Ent OAI.NumberTheory.RankCircuits Filter Topology
 open Witt hiding len shift
 
-
 private lemma by_small {P : ℝ → Prop}
     (addP : ∀ s t, 0 ≤ s → 0 ≤ t → P s → P t → P (s+t))
     (start : ∀ᶠ t in 𝓝 0, 0 ≤ t → P t) {t : ℝ} (ht : 0 ≤ t) : P t := by
@@ -30,7 +29,6 @@ private lemma by_small {P : ℝ → Prop}
       rw [Nat.cast_succ, add_mul, one_mul]
       exact addP _ _ (by positivity) (by positivity) ih (h (by positivity))
   simpa [mul_div_cancel₀ t (Nat.cast_ne_zero.mpr hn.ne')] using claim n
-
 
 /-- Close a finite family in model positive lattice preserving bounding condition. -/
 private lemma common_upper {L : Type*} [PosLat L] [PosLat.Laws L] {P : L → Prop}
@@ -51,7 +49,6 @@ private lemma common_upper {L : Type*} [PosLat L] [PosLat.Laws L] {P : L → Pro
   let := Fintype.ofFinite ι
   simpa using key .univ
 
-
 namespace Model
 
 variable {p : Nat.Primes} {M : WeightPlan}
@@ -60,8 +57,7 @@ variable {F : Type} [Field F] [NumberField F] [IsGalois ℚ F]
 variable (d : Dim M) (N : Modulus) [BoxAPI]
 
 /-- Lower bound on length of a joint observation, at one duration. -/
-private def Lower {ι : Type} (σ : ι → FinEmb F p) (I : ι → Band)
-    (h r t : ℝ) : Prop :=
+private def Lower {ι : Type} (σ : ι → FinEmb F p) (I : ι → Band) (h r t : ℝ) : Prop :=
   ∀ z, 0 ≤ z → (∀ i, m.beta (σ i) d N ((I i).box h) t ≤ z) → t * (r * h) ≤ len z
 
 variable {m d N}
@@ -87,7 +83,6 @@ private lemma lower_add {ι : Type} {σ : ι → FinEmb F p} {I : ι → Band}
   have h₃ := len_val z (anchor s)
   rw [len_anchor] at h₃
   linarith
-
 
 variable [DigitAPI] (m d N)
 
@@ -121,7 +116,6 @@ private lemma lower_wide {ι : Type} [Finite ι] (σ : ι → FinEmb F p) (I : �
   refine (hmodel _ u hu hp x hxi).trans (le_trans ?_ (len_mono hx))
   exact ((onto.len_inflate_zero (m.nonneg x)).trans (m.len_send x)).ge
 
-
 private lemma lower {ι : Type} [Finite ι] (σ : ι → FinEmb F p) (I : ι → Band)
     (r : ℝ)
     (hmodel : ∀ (h : ℝ), 0 ≤ h → ∀ (b t : ℝ), 0 ≤ t →
@@ -144,7 +138,6 @@ private lemma lower {ι : Type} [Finite ι] (σ : ι → FinEmb F p) (I : ι →
     ⟨le_refl (I i), max_le_max_right _ hy.2.le⟩
   exact (m.beta_mono _ _ _ hle ht le_rfl).trans (hb i)
 
-
 variable {d N}
 
 /-- Full expected length of one box when width ≥ h log p. -/
@@ -159,7 +152,6 @@ lemma len_beta (σ : FinEmb F p) (d : Dim M) {B : Box} (hw : B.h * lg p ≤ N.wi
   refine le_trans ?_ (PosLat.len_mono (hx ()))
   rw [BoxAPI.len_box σ d hu (hp ()), Box.mass, Band.h_box_of_nonneg _ hh, Band.band_box]
   exact le_of_eq (by ring)
-
 
 /-- Joint length lower bound for period partitions. -/
 lemma len_beta_period (hu : Unram F p) (v : FinEmb F p)

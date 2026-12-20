@@ -107,14 +107,14 @@ lemma orth_trivial : x.Orth trivial :=
 
 def fst : Port (A × B) A where
   get := Prod.fst
-  put s a := (a,s.2)
+  put s a := (a, s.2)
   get_put _ _ := rfl
   put_get _ := rfl
   put_put _ _ _ := rfl
 
 def snd : Port (A × B) B where
   get := Prod.snd
-  put s b := (s.1,b)
+  put s b := (s.1, b)
   get_put _ _ := rfl
   put_get _ := rfl
   put_put _ _ _ := rfl
@@ -205,8 +205,7 @@ lemma Orth.pair {z : Port S C} (hx : z.Orth x) (hy : z.Orth y) (h : x.Orth y) :
   other := hx.other.pair hy.other h
   put _ _ _ := by rw [pair_put, pair_put, hy.put, hx.put]
 
-def coord {ι : Type*} [DecidableEq ι] (T : ι → Type*) (i : ι) :
-    Port ((k : ι) → T k) (T i) where
+def coord {ι : Type*} [DecidableEq ι] (T : ι → Type*) (i : ι) : Port ((k : ι) → T k) (T i) where
   get s := s i
   put s a := Function.update s i a
   get_put _ _ := by simp

@@ -31,6 +31,7 @@ instance : GetsAPI where
     fork na hh _ p _ ht := Gets.k_fork na hh p ht
     of_branch p i _ ht := Gets.k_of_branch p i ht
     of_sum na hg hh _ _ T e _ p := Gets.k_sum na hg hh T e p
-    hub := Gets.k_hub }
+    hub := Gets.k_hub
+  }
 
 end OAI.NumberTheory.HeckeWeil.T

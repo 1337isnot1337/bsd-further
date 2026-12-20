@@ -16,21 +16,18 @@ open scoped RealInnerProductSpace Pointwise
 variable {S : Scene} {F : Frame S} {p : Nat.Primes}
 variable {α : Type} [Finite α] [Nonempty α]
 
-
 open Topology Chip Bose
-
 
 def bcode (p : Nat.Primes) (b : Bool) : Cp p := if b then 1 else 0
 
 variable (p) {a d : ℝ}
 
 def tent (s t : S.Site) (ha : 0 < a) : Duo S.Site where
-  lo := ⟨s,-a⟩
-  hi := ⟨t,1⟩
+  lo := ⟨s, -a⟩
+  hi := ⟨t, 1⟩
   ok := Or.inl ((neg_lt_zero.mpr ha).trans zero_lt_one)
 
-private def toll (d a : ℝ) :=
-  d * Real.log (d / (1 - -a)) - d * Real.log (d / (1 - -(2*a)))
+private def toll (d a : ℝ) := d * Real.log (d / (1 - -a)) - d * Real.log (d / (1 - -(2 * a)))
 
 private lemma toll_zero (hd : 0 < d) :
     Tendsto (toll d) (𝓝[>] 0) (𝓝 0) := by

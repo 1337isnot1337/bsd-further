@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Defs
@@ -57,8 +58,7 @@ instance : Op a R.Ob N.Ob := ⟨a.ob⟩
 instance : Op a R.Arr N.Arr := ⟨a.arr⟩
 
 def cut (U : R.Cut) (V : N.Cut) : R.Cut :=
-  Cut.extend (fun X T =>
-    Cut.extend (fun Y S => (X.incl T ⋆[a] Y.incl S).im) V) U
+  Cut.extend (fun X T => Cut.extend (fun Y S => (X.incl T ⋆[a] Y.incl S).im) V) U
 
 instance : Op a R.Cut N.Cut := ⟨a.cut⟩
 

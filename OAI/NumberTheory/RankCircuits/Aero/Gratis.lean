@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Flex
@@ -8,13 +9,13 @@ public import OAI.NumberTheory.RankCircuits.Aero.Flex
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 namespace Inner
 open Chip Spectrum Set Filter Topology
-variable {S : Scene} {K L : Type} [Field K] [NormedField L]
-  (d : Inner K L) (i : d.State S)
+variable {S : Scene} {K L : Type} [Field K] [NormedField L] (d : Inner K L) (i : d.State S)
 open Spool
 variable {R α β : Type} (n : ℕ)
 

@@ -26,11 +26,11 @@ end Em
 attribute [simp] ENProof.val_box ENProof.box_le_box
 
 namespace Quasi
-export ENProof (
-  emit_pull le_push pull_emit emit_push pull_lower push_upper pull_upper pull_cap push_cap
-  pull_anchor push_anchor pull_raise push_lowering pull_shift pull_mono pull_sup push_inf
-  pull_comp pull_pair pull_neg pull_add pull_tiny gap_pull_push gap_pull len_pull_zero
-  val_twist twist_cap ker_twist port_twist sup_twist)
+export ENProof
+  (emit_pull le_push pull_emit emit_push pull_lower push_upper pull_upper pull_cap push_cap
+    pull_anchor push_anchor pull_raise push_lowering pull_shift pull_mono pull_sup push_inf
+    pull_comp pull_pair pull_neg pull_add pull_tiny gap_pull_push gap_pull len_pull_zero val_twist
+    twist_cap ker_twist port_twist sup_twist)
 end Quasi
 
 export ENProof (pull_id pull_zero)
@@ -92,16 +92,15 @@ lemma len_inflate_zero {G : Geo s} {A B : Reg s} [EA G] [ProjLaw G] {p : Value A
 end Onto
 
 /-- Filtration presentation. -/
-instance [RecognitionAPI.{1}] (G : Geo s) [ProjLaw G] [Conical G]
-    (A : Reg s) : Flags (Em G A) := recognized _
+instance [RecognitionAPI.{1}] (G : Geo s) [ProjLaw G] [Conical G] (A : Reg s) : Flags (Em G A) :=
+  recognized _
 
 namespace Sys
 export ENProof (arithmetic val_emHN)
 end Sys
 
 /-- Bundling the arithmetic structure (optional). -/
-abbrev Sys.arith [RecognitionAPI.{1}] (S : Sys s ν) (A : Reg s) :
-    Arith ν where
+abbrev Sys.arith [RecognitionAPI.{1}] (S : Sys s ν) (A : Reg s) : Arith ν where
   X := Em S.G A
   Y v := Em (S.L v) A
   R := S.emR
@@ -111,8 +110,8 @@ abbrev Sys.arith [RecognitionAPI.{1}] (S : Sys s ν) (A : Reg s) :
 variable {G : Geo s} {A B : Reg s}
 
 /-- Image on indicators. -/
-def pullObj [ProjLaw G] [Conical G] [RecognitionAPI.{1}] (f : Value A B)
-    (U : Obj (Em G B)) : Obj (Em G A) :=
+def pullObj [ProjLaw G] [Conical G] [RecognitionAPI.{1}] (f : Value A B) (U : Obj (Em G B))
+    : Obj (Em G A) :=
   cut (pull 0 f (ind U)) 1
 
 end OAI.NumberTheory.HeckeWeil.Ent

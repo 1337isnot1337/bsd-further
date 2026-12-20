@@ -19,10 +19,10 @@ def half (x : E) (b : ℝ) : Set E := {k | ⟪x, k⟫ < b}
 
 /-- An open polyhedron, containing or at positive distance from zero. -/
 inductive IsCell : Set E → Prop
-| univ : IsCell univ
-| empty : IsCell ∅
-| cut {U : Set E} (h : IsCell U) (x : E) (b : ℝ) (hx : x ≠ 0) (hok : 0 ∈ U → b ≠ 0) :
-    IsCell (U ∩ half x b)
+  | univ : IsCell univ
+  | empty : IsCell ∅
+  | cut {U : Set E} (h : IsCell U) (x : E) (b : ℝ) (hx : x ≠ 0) (hok : 0 ∈ U → b ≠ 0)
+    : IsCell (U ∩ half x b)
 
 @[simp] lemma mem_half {x k : E} {b : ℝ} : k ∈ half x b ↔ ⟪x, k⟫ < b := Iff.rfl
 

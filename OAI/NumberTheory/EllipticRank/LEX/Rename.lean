@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Symmetry
@@ -18,10 +19,8 @@ namespace Rename
 variable {c d : Ctx F} (R : Rename c d)
 
 def send : c.Ω ≃ d.Ω :=
-  (c.symbols.trans ((Equiv.piCongrRight
-      (fun i => Equiv.cast (congrArg F.Sym (R.agrees i)))).trans
-      (Equiv.piCongrLeft (fun j => F.Sym (d.desk j)) R.key))).trans
-    d.symbols.symm
+  (c.symbols.trans ((Equiv.piCongrRight (fun i => Equiv.cast (congrArg F.Sym (R.agrees i)))).trans
+    (Equiv.piCongrLeft (fun j => F.Sym (d.desk j)) R.key))).trans d.symbols.symm
 
 lemma apply (i : c.I) (x : c.Ω) :
     cast (congrArg F.Sym (R.agrees i)) (c.sym i x) = d.sym (R.key i) (R.send x) := by
@@ -36,9 +35,9 @@ lemma symm_apply (i : c.I) (y : d.Ω) :
   rw [← R.apply, Equiv.symm_apply_apply, cast_cast, cast_eq]
 
 open DeskTheory DeskTheory.Proof
-variable {K : Type} [Field K] [NumberField K] {S : Scene}
-  {C : Config.Costs S K} {k : Kit C}
-  {c d : Ctx k.flow}
+variable
+  {K : Type} [Field K] [NumberField K]
+  {S : Scene} {C : Config.Costs S K} {k : Kit C} {c d : Ctx k.flow}
 
 lemma reindex (R : Rename c d) (v s t) :
     c.Q v (s ∘ R.key) (t.pull R.send) = d.Q v s t :=

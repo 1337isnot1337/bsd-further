@@ -18,8 +18,7 @@ structure Patch {L : Type*} [RankLat L] (D : Set L) : Prop where
   top_mem : ⊤ ∈ D
   inf_mem {x y} : x ∈ D → y ∈ D → x ⊓ y ∈ D
   sup_mem {x y} : x ∈ D → y ∈ D → x ⊔ y ∈ D
-  distrib {x y z} : x ∈ D → y ∈ D → z ∈ D →
-    x ⊓ (y ⊔ z) = (x ⊓ y) ⊔ (x ⊓ z)
+  distrib {x y z} : x ∈ D → y ∈ D → z ∈ D → x ⊓ (y ⊔ z) = (x ⊓ y) ⊔ (x ⊓ z)
 
 variable {X : Type*} [Flags X]
 
@@ -61,9 +60,11 @@ lemma measurableSet_seen (U : Obj X) : MeasurableSet (seen U) :=
 /-- Coordinates readable with complements within this flat. -/
 def opposables (S : Set X) : Set X := {x ∈ S | ∃ y ∈ S, cadd x y = 0}
 
-/-- Sigma algebra of observations of coordinates having opposites in the flat.
+/--
+Sigma algebra of observations of coordinates having opposites in the flat.
 The `ScoreLaw.boolean` property says all these events can be represented, up to
-null sets, by `seen` of objects in the patch. -/
+null sets, by `seen` of objects in the patch.
+-/
 abbrev booleanEvents (S : Set X) : MeasurableSpace (X → ℝ) :=
   MeasurableSpace.comap (fun ω (x : opposables S) => ω x) inferInstance
 
@@ -76,8 +77,7 @@ structure ScoreLaw (S : Set X) (μ : Measure (X → ℝ)) (c : ℝ := 1) : Prop 
   integral {x} : x ∈ S → (∫ ω, ω x ∂μ) = c * len x
   integral_mul {x y} : x ∈ S → y ∈ S → (∫ ω, ω x * ω y ∂μ) = c * pair x y
   map_eval {x} : x ∈ S → μ.map (fun ω => ω x) = ENNReal.ofReal c • displ 0 x
-  map_diff {x y} : x ∈ S → y ∈ S →
-    μ.map (fun ω => ω y - ω x) = ENNReal.ofReal c • displ x y
+  map_diff {x y} : x ∈ S → y ∈ S → μ.map (fun ω => ω y - ω x) = ENNReal.ofReal c • displ x y
   /- Arithmetic -/
   ae_zero : ∀ᵐ ω ∂μ, ω 0 = 0
   ae_anchor (t) : ∀ᵐ ω ∂μ, ω (anchor t) = t
@@ -86,8 +86,7 @@ structure ScoreLaw (S : Set X) (μ : Measure (X → ℝ)) (c : ℝ := 1) : Prop 
   ae_shift {x} : x ∈ S → ∀ t, ∀ᵐ ω ∂μ, ω (shift x t) = ω x + t
   ae_dil {x} : x ∈ S → ∀ {t : ℝ}, 0 ≤ t → ∀ᵐ ω ∂μ, ω (dil t x) = t * ω x
   ae_cadd {x y} : x ∈ S → y ∈ S → ∀ᵐ ω ∂μ, ω (cadd x y) = ω x + ω y
-  ae_chord {x y} : x ∈ S → y ∈ S → ∀ t : I,
-    ∀ᵐ ω ∂μ, ω (chord x y t) = (1 - (t : ℝ)) * ω x + t * ω y
+  ae_chord {x y} : x ∈ S → y ∈ S → ∀ t : I, ∀ᵐ ω ∂μ, ω (chord x y t) = (1 - (t : ℝ)) * ω x + t * ω y
   ae_ind {U} : ind U ∈ S → ∀ᵐ ω ∂μ, ω (ind U) = 0 ∨ ω (ind U) = 1
   /- Events -/
   measure_seen {U} : ind U ∈ S → μ.real (seen U) = c * len U
@@ -109,13 +108,12 @@ class ScoreTheory (X : Type*) [Flags X] : Prop where
   /-- Maximal flats carry scores. -/
   scores_scale {S : Set X} : MaxFlat S → ∀ {c}, 0 ≤ c → ∃ μ, ScoreLaw S μ c
   /-- Arbitrary two chains fit a maximal flat. -/
-  chains_flat {C D : Set (Obj X)} : IsChain (· ≤ ·) C → IsChain (· ≤ ·) D →
-    ∃ S : Set X, MaxFlat S ∧ (∀ U ∈ C, ind U ∈ S) ∧ (∀ U ∈ D, ind U ∈ S)
+  chains_flat {C D : Set (Obj X)}
+    : IsChain (· ≤ ·) C → IsChain (· ≤ ·) D
+      → ∃ S : Set X, MaxFlat S ∧ (∀ U ∈ C, ind U ∈ S) ∧ (∀ U ∈ D, ind U ∈ S)
   /-- Level formula for pairing. -/
-  integrable_layer_pair (x y : X) :
-    Integrable (layer (fun U => pair (ind U) y) x)
-  integral_layer_pair (x y : X) :
-    (∫ t, layer (fun U => pair (ind U) y) x t) = pair x y
+  integrable_layer_pair (x y : X) : Integrable (layer (fun U => pair (ind U) y) x)
+  integral_layer_pair (x y : X) : (∫ t, layer (fun U => pair (ind U) y) x t) = pair x y
 
 export ScoreTheory (patch_flat scores_scale chains_flat integrable_layer_pair integral_layer_pair)
 

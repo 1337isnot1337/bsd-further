@@ -56,7 +56,6 @@ lemma peel (x : R) (hx : ¬ IsUnit x) : ∃ a b, x = u * a + ξ * b := by
   obtain ⟨a,ha⟩ := (u_dvd (x - ξ * inB c)).mpr (by simp [h])
   exact ⟨a,inB c,sub_eq_iff_eq_add.mp ha⟩
 
-
 lemma form (x : R) (hx : ¬ ξ ∣ x) :
     ∃ (n : ℕ) (a : R), IsUnit a ∧ ξ ∣ x - u^n * a := by
   let S := R ⧸ Ideal.span {ξ}
@@ -100,7 +99,6 @@ lemma dvd (x : R) : ξ ∣ x ↔ ζ x = 0 := by
   have e' := H.kills e
   rw [map_sub,sub_eq_zero,h,map_mul,map_pow] at e'
   exact mul_ne_zero (pow_ne_zero _ (norm_pos_iff.mp H.pos)) (ha.map _).ne_zero e'.symm
-
 
 lemma unit_norm (x : R) : IsUnit x ↔ ‖ζ x‖ = 1 := by
   constructor

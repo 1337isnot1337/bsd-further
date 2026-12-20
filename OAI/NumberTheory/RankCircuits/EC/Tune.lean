@@ -77,8 +77,10 @@ lemma lead_sq_congr (T : Theta) {z w}
 
 namespace Base
 
-/-- Tuning: finite generation of the lifts of seed, bar-projection
-integral and lead rational there. -/
+/--
+Tuning: finite generation of the lifts of seed, bar-projection
+integral and lead rational there.
+-/
 structure Tune (E : Base) (ι : Type) where
   gen : ι → Z
   generates : AddSubgroup.closure (Set.range gen) = E.seed.comap pr
@@ -87,7 +89,7 @@ structure Tune (E : Base) (ι : Type) where
 
 variable (E : Base)
 
-abbrev condN (n : ℕ) := n^2 * 2
+abbrev condN (n : ℕ) := n ^ 2 * 2
 
 inductive Deck (n : ℕ) : ℂ → Prop where
   | unity (z : ℂ) (hz : z ^ condN n = 1) : Deck n z

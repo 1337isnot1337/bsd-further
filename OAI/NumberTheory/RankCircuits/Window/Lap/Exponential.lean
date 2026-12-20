@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Integral
@@ -14,14 +15,12 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 namespace Lap
 
 open Set
 
 def expo (t : ℝ) : Measure ℝ :=
-  (volume.restrict (Ioi 0)).withDensity fun x =>
-    ENNReal.ofReal (t⁻¹ * exp (-t⁻¹*x))
+  (volume.restrict (Ioi 0)).withDensity fun x => ENNReal.ofReal (t⁻¹ * exp (-t⁻¹ * x))
 
 lemma ae_expo (t : ℝ) : ∀ᵐ x ∂expo t, 0 < x :=
   (withDensity_absolutelyContinuous _ _).ae_le (ae_restrict_mem measurableSet_Ioi)

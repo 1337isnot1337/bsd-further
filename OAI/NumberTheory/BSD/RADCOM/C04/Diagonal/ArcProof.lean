@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Arc
 import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Take
@@ -119,8 +120,7 @@ end Slice
 
 public theorem provideArcTheory : ArcTheory where
   laws := fun _ => Slice.laws _ _
-  contact {W} _ {E Ps B a K} h g {P Q x y l δ d}
-      hP hQ hy hxy hδ hl ed {p} hp {F} s rP rQ el := by
+  contact {W} _ {E Ps B a K} h g {P Q x y l δ d} hP hQ hy hxy hδ hl ed {p} hp {F} s rP rQ el := by
     intro Z
     have hd : 0 < Z.d :=
       show 0 < d from ed.symm ▸ mul_pos hδ (mul_pos (mul_pos B.nuLo_pos h.apos) hl)
@@ -129,10 +129,10 @@ public theorem provideArcTheory : ArcTheory where
     have x₂ := h.reg_age g.v_mem
     have l₁ := h.anti_age g.u_mem g.v_mem g.uv
     have l₂ : f (K.age g.v) ≤ f (K.age g.u) := Z.take_mono hd.le x₂ x₁ l₁
-    have form {R} (hR : R ∈ E.labels) (z : ℝ) :
-        f (K.gp g a R z) = f (K.age g.u) ⊓ (f (K.age g.v) ⊔ f (K.pkt R (a*z))) := by
-      have ev := Z.take_sup (h.exact_age hp g.v_mem hR hd (a*z))
-      change Z.take _ (K.age g.u ⊓ (K.age g.v ⊔ K.pkt R (a*z))) = _
+    have form {R} (hR : R ∈ E.labels) (z : ℝ)
+        : f (K.gp g a R z) = f (K.age g.u) ⊓ (f (K.age g.v) ⊔ f (K.pkt R (a * z))) := by
+      have ev := Z.take_sup (h.exact_age hp g.v_mem hR hd (a * z))
+      change Z.take _ (K.age g.u ⊓ (K.age g.v ⊔ K.pkt R (a * z))) = _
       rw [Z.take_inf hd.le x₁ (x₂.sup (h.reg hR _)), ev]
       rw [← sup_assoc, sup_of_le_left l₁, ev, ← sup_assoc,
         sup_of_le_left (show Z.take _ _ ≤ _ from l₂)]
@@ -142,10 +142,9 @@ public theorem provideArcTheory : ArcTheory where
     refine le_inf inf_le_left ?_
     rw [inf_comm, sup_inf_assoc_of_le _ l₂, inf_comm]
     refine sup_le le_sup_left ?_
-    have dur : d = B.nuLo * (a*δ) * l := by rw [ed]; ring
+    have dur : d = B.nuLo * (a * δ) * l := by rw [ed]; ring
     exact Z.take_contact hd.le
-      (h.contact hp s hQ hP rQ rP ((E.contact_sub_swap ..).trans el) hl
-        (mul_pos h.apos hδ) dur g.lo g.uv g.hi (mul_nonneg h.apos.le hy)
-        (by linear_combination hxy))
+      (h.contact hp s hQ hP rQ rP ((E.contact_sub_swap ..).trans el) hl (mul_pos h.apos hδ) dur g.lo
+        g.uv g.hi (mul_nonneg h.apos.le hy) (by linear_combination hxy))
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.DivLip
@@ -18,15 +19,15 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.DivBound
 open Set Topology Filter MeasureTheory
 
-variable {E Y : Type*}
-  [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+variable
+  {E Y : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
   {Ω : Set E} {s : Set Y} {F : E → E} {G : E → Y} {c : E → ℝ}
 
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ Y]
 
 section
-variable [MeasurableSpace E] [MeasurableSpace Y] [BorelSpace E] [BorelSpace Y]
+variable
+  [MeasurableSpace E] [MeasurableSpace Y] [BorelSpace E] [BorelSpace Y]
   (μ : Measure E) (ν : Measure Y) [μ.IsAddHaarMeasure] [ν.IsAddHaarMeasure]
 
 /-- Divergence bound on the product. -/

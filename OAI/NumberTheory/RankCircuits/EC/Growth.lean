@@ -68,8 +68,7 @@ lemma point_step {H : Subgroup G} (hle : H ≤ E.Fix n)
   refine ⟨K,hK,D,fun g hg => T.fixes_level (fun i => sub_eq_zero.mp ?_)⟩
   exact congrArg (fun y => (Multiplicative.toAdd y i).val) (F g hg)
 
-def rate (ι : Type) : ℕ :=
-  2 * Nat.card ι + 2 * Nat.card (Option (ι ⊕ ι × ι))
+def rate (ι : Type) : ℕ := 2 * Nat.card ι + 2 * Nat.card (Option (ι ⊕ ι × ι))
 
 lemma step {H : Subgroup G} (hle : H ≤ E.Fix n)
     (h : ∀ g ∈ H, ∀ P ∈ grid m, E.auto g P = P)

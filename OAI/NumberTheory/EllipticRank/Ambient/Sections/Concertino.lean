@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Sections.Polyphony
 public import OAI.NumberTheory.EllipticRank.Ambient.Sections.Audition
@@ -22,11 +23,9 @@ open scoped Classical
 abbrev duo (k l : z.U) := (p.lot k).prod (p.lot l)
 abbrev Twin := p.Sock.prod p.Sock
 
-def linkLeft (a : z.Path) : p.Twin.Hom S :=
-  (p.spool a).comp (LinearMap.fst ..)
+def linkLeft (a : z.Path) : p.Twin.Hom S := (p.spool a).comp (LinearMap.fst ..)
 
-def linkRight (b : z.Path) : p.Twin.Hom S :=
-  (p.spool b).comp (LinearMap.snd ..)
+def linkRight (b : z.Path) : p.Twin.Hom S := (p.spool b).comp (LinearMap.snd ..)
 
 /-- First plus mixed second. -/
 def zip (a b : z.Path) (M : z.Beam) : p.Twin.Hom S :=
@@ -36,8 +35,7 @@ def zip (a b : z.Path) (M : z.Beam) : p.Twin.Hom S :=
 abbrev stems (k l : z.U) (s : p.Twin.Hom S) := p.replay ∘ z.hear (p.duo k l) s
 
 variable {k l : z.U} {f g : Flyer z.toScenery}
-variable (x : f.Print (z.item k).sku z.tix) (y : g.Print (z.item l).sku z.tix)
-  (h : z.Curtained)
+variable (x : f.Print (z.item k).sku z.tix) (y : g.Print (z.item l).sku z.tix) (h : z.Curtained)
 
 include h x in
 lemma blendLeft (a : z.Path) :

@@ -49,8 +49,7 @@ lemma tau (τ : ℍ) (x w : ℂ) : kron τ (x+τ) w = ex (-w) * kron τ x w := b
     mul_div_mul_left _ _ (neg_ne_zero.mpr (ex_ne _)), mul_div_assoc]
   rfl
 
-def hat (τ : ℍ) (w x : ℂ) :=
-  theta τ (x+w) / (thetaUnit τ x * theta τ w)
+def hat (τ : ℍ) (w x : ℂ) := theta τ (x + w) / (thetaUnit τ x * theta τ w)
 
 def reg (τ : ℍ) (w : ℂ) := dslope (hat τ w) 0
 
@@ -234,7 +233,7 @@ end Kron
 namespace Chord
 
 /-- The slope through the points at x, y. -/
-def m (τ : ℍ) (x y : ℂ) := 2 * (L τ (x+y) - L τ x - L τ y)
+def m (τ : ℍ) (x y : ℂ) := 2 * (L τ (x + y) - L τ x - L τ y)
 
 lemma symm (τ : ℍ) (x y : ℂ) : m τ x y = m τ y x := by
   rw [m,m,add_comm x]; ring
@@ -306,7 +305,7 @@ end Chord
 structure IsChord (p x y x' y' x'' y'' m : ℂ) : Prop where
   slope : y - y' = m * (x - x')
   tangent : x = x' → 6 * x ^ 2 - p / 2 = m * y
-  X : x'' = m^2 / 4 - x - x'
+  X : x'' = m ^ 2 / 4 - x - x'
   Y : y'' = m * (x - x'') - y
 
 lemma IsChord.scale {p x y x' y' x'' y'' m a : ℂ}

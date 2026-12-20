@@ -68,8 +68,7 @@ def inter (I J : Band) (h : ¬ I.Disj J) : Band where
   lo_lt_hi := by
     rw [max_lt_iff, lt_min_iff, lt_min_iff]
     exact ⟨⟨I.lo_lt_hi, (not_disj.mp h).2⟩, (not_disj.mp h).1, J.lo_lt_hi⟩
-  small :=
-    (sub_le_sub (min_le_left ..) (le_max_left ..)).trans I.small
+  small := (sub_le_sub (min_le_left ..) (le_max_left ..)).trans I.small
 
 section
 variable (h : ¬ I.Disj J)

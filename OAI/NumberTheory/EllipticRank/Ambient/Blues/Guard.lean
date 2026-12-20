@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Blues.ReturnTickets
 
@@ -43,5 +44,5 @@ lemma colored_jazz (sec : SectionPage (z.plates p)) :
 end
 
 theorem blues : z.Guard := by
-  rintro ⟨stars,_,p,sec⟩ sale
-  exact ⟨z.jazz p,z.colored_jazz sale p sec⟩
+  rintro ⟨stars, _, p, sec⟩ sale
+  exact ⟨z.jazz p, z.colored_jazz sale p sec⟩

@@ -12,11 +12,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
-
 
 namespace Hecke
 
@@ -61,8 +59,7 @@ lemma lower_mul_w (i : Fin q.val) :
 
 end Hecke
 
-variable {X : Type*} [AddCommGroup X] [DistribMulAction GA X]
-    {q : Primes} {n : ℕ} {x : X}
+variable {X : Type*} [AddCommGroup X] [DistribMulAction GA X] {q : Primes} {n : ℕ} {x : X}
 
 lemma Stable.lower (h : Stable q (flag q (n+1)) x) :
     Stable q (flag q n) (Lower q (n+1) x) := by

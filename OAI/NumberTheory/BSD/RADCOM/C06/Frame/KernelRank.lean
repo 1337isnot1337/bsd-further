@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Laws
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
@@ -47,9 +48,10 @@ lemma Ok.exists_add_of_diagonal {v : HMat ℕ} (h : Ok (p ∪ q) v) (hd : v.Diag
 
 namespace Frame
 
-variable {T : Tower} [T.Laws] {C : Sheet} [C.Linear KB] [C.Tensor] [C.Length]
-  [Laws T C] {F G : Frame T C} {Ω : Set Pos}
-  {w z d : HMat ℕ}
+variable
+  {T : Tower} [T.Laws]
+  {C : Sheet} [C.Linear KB] [C.Tensor] [C.Length] [Laws T C]
+  {F G : Frame T C} {Ω : Set Pos} {w z d : HMat ℕ}
 
 private lemma half_diff (hf : F.Ready Ω)
     (hpq : Disjoint p q) (hp : (↑p : Set Pos) ⊆ Ω) (hq : (↑q : Set Pos) ⊆ Ω)
@@ -132,7 +134,6 @@ lemma Hom.ker_diagonal (ha : F.Hom Ω G a) (hf : F.Ready Ω) (hg : G.Ready Ω)
     (by simpa using hp hx)
     (fun _ hu => hp (Finset.mem_of_mem_erase hu))
     (by simp) hy hz (hon.mono (by simpa)) hd
-
 
 lemma Hom.kernel_flat [C.Ranked] (ha : F.Hom Ω G a) (hf : F.Ready Ω) (hg : G.Ready Ω)
     (hp : (↑p : Set Pos) ⊆ Ω) :

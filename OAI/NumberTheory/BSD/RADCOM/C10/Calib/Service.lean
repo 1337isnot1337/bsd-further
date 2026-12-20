@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Rounded
@@ -10,8 +11,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Calib
 open Sheet
 
 class Service : Prop where
-  finish [UPTheory] {W : Coh} [W.Core] {G : QGroup} {a : ℕ}
-      (r : Room W G a) [r.QueryLaw] [r.Rounded] [r.sky.MatrixLaw] :
-    r.Secants ∧ r.limit.Calib
+  finish
+    [UPTheory]
+    {W : Coh} [W.Core]
+    {G : QGroup} {a : ℕ} (r : Room W G a) [r.QueryLaw] [r.Rounded] [r.sky.MatrixLaw]
+    : r.Secants ∧ r.limit.Calib
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Calib

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
@@ -19,14 +20,15 @@ open scoped BigOperators
 variable {C : Sheet} [C.Length] [C.Complete]
 variable {ι : Type} [Fintype ι]
 
-private theorem gradeNear (s : C.Stack ι) (x y : s.total.Flag)
-    (S : Sublattice (Set.Iic s.total.full))
-    (h : ∀ i, s.blocks.block i ∈ S)
-    (sx : Simple x) (hx : ∀ t, cut x t ∈ S)
-    {κ : Type} [Fintype κ] (p : ι → κ) (c : κ → ℝ)
-    (hy : (s.blocks.coarsen p).Fits y) :
-    ∃ z : s.total.Flag, Simple z ∧ (∀ t, cut z t ∈ S) ∧
-      dist x z ≤ 2 * dist x y ∧ s.width z (fun i => c (p i)) ≤ 0 := by
+private theorem gradeNear
+    (s : C.Stack ι) (x y : s.total.Flag) (S : Sublattice (Set.Iic s.total.full))
+    (h : ∀ i, s.blocks.block i ∈ S) (sx : Simple x) (hx : ∀ t, cut x t ∈ S)
+    {κ : Type} [Fintype κ]
+    (p : ι → κ)
+    (c : κ → ℝ) (hy : (s.blocks.coarsen p).Fits y)
+    : ∃ z : s.total.Flag,
+      Simple z ∧ (∀ t, cut z t ∈ S) ∧ dist x z ≤ 2 * dist x y
+        ∧ s.width z (fun i => c (p i)) ≤ 0 := by
   let : LinearOrder κ := LinearOrder.lift' _ (Fintype.equivFin κ).injective
   let b := s.blocks.coarsen p
   have lat : IsBasisLattice (S : Set (Set.Iic s.total.full)) := by
@@ -48,12 +50,14 @@ private theorem gradeNear (s : C.Stack ι) (x y : s.total.Flag)
 public theorem clearanceProof : Clearance := by
   constructor
   intro C _ _ _ ι I _ _ _ P K γ n h2 hK hw
-  refine ⟨P.X.blocks,
+  refine ⟨
+    P.X.blocks,
     fun i => (P.X.coe_block i).trans (P.X.mask_singleton i),
-    P.X.width_eq, fun z S hb hf => ?_⟩
+    P.X.width_eq,
+    fun z S hb hf => ?_
+  ⟩
   let p : ι → I → ZMod 2 := fun i j => z.2 (P.π i j)
-  let c (w : I → ZMod 2) : ℝ :=
-    (∑ j, signVal (z.1 j) * signVal (w j)) / Real.sqrt (Fintype.card I)
+  let c (w : I → ZMod 2) : ℝ := (∑ j, signVal (z.1 j) * signVal (w j)) / Real.sqrt (Fintype.card I)
   obtain ⟨y, d, h⟩ := P.X.exists_signFixed_bits P.F p
   have fit := P.X.coarsen_split_of_separates h2 y p h
   obtain ⟨Y, hY, m, D, W⟩ := gradeNear P.X P.F y S hb hw.simple hf p c fit
@@ -68,6 +72,5 @@ public theorem clearanceProof : Clearance := by
       rw [mul_pow, Real.sq_sqrt P.X.total.rk_nonneg]
       linarith [hw.dispersion_le]
   nlinarith [Real.sqrt_nonneg P.X.total.rk]
-
 
 end OAI.NumberTheory.BSD.RADCOM

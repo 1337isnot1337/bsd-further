@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Here
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Comp
@@ -40,8 +41,7 @@ instance : (id W).Here := by
   rw [id_toMap]
   infer_instance
 
-instance (G : W.Strong V) (F : U.Strong W) [G.Here] [F.Here] :
-    (G.comp F).Here := by
+instance (G : W.Strong V) (F : U.Strong W) [G.Here] [F.Here] : (G.comp F).Here := by
   rw [comp_toMap]
   infer_instance
 

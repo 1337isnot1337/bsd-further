@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Enlarge
@@ -34,8 +35,7 @@ abbrev reel := Kit.rig c.ctx 0
 
 lemma reel_ready : c.reel.Ready := Kit.rig_ready _
 
-def manifestAt (u) (X : Exact E.Ω) :=
-  manifest E.S E.K (((X.dil E.D).pull c.emb).shift (-(E.D * u)))
+def manifestAt (u) (X : Exact E.Ω) := manifest E.S E.K (((X.dil E.D).pull c.emb).shift (-(E.D * u)))
 
 lemma up (v : E.Mode) (u) (X : Exact E.Ω) :
     c.q v u (widen X) =

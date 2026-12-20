@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Base
@@ -28,15 +29,16 @@ variable (E : Curve) (A : HMat ℕ)
 private def fit (f : ℕ → FinFrame E.world) : Prop :=
   ∀ s, A.Width s → A.PosDefOn s → E.FramesOK A s f
 
-private def test (i : ℕ) : Prop :=
-  0 < A.diagonal i ∧ A = A.diagonal i • (QMat.unitRow i).sq
+private def test (i : ℕ) : Prop := 0 < A.diagonal i ∧ A = A.diagonal i • (QMat.unitRow i).sq
 
 open scoped Classical in
 def frame : ℕ → FinFrame E.world :=
-  if A = 0 then fun _ => ⟨1, Frame.one _⟩
-  else if h : ∃ i, test A i then
-    fun D => ⟨_, E.axisFrame h.choose (usize (A.diagonal h.choose) D)⟩
-  else Classical.epsilon (E.fit A)
+  if A = 0 then fun _ =>
+    ⟨1, Frame.one _⟩
+  else if h : ∃ i, test A i then fun D =>
+    ⟨_, E.axisFrame h.choose (usize (A.diagonal h.choose) D)⟩
+  else
+    Classical.epsilon (E.fit A)
 
 end Curve
 end OAI.NumberTheory.BSD.RADCOM

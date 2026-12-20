@@ -10,13 +10,13 @@ public import OAI.NumberTheory.RankCircuits.Aero.Copy
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 open Filter Topology Config NumberField
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L]
-
 
 namespace Inner
 scoped instance decSite : DecidableEq S.Site := fun _ _ => Classical.propDecidable _
@@ -25,8 +25,7 @@ variable (d : Inner K L)
 section
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-def air (p : d.Rep S) (a : S.Apt E) :
-    Air (d.State S) (FloorSpace E) L S.Site where
+def air (p : d.Rep S) (a : S.Apt E) : Air (d.State S) (FloorSpace E) L S.Site where
   u := p.u
   site _ := a.site
   av := d.w

@@ -113,8 +113,7 @@ lemma brings {G M : Type*} [Group G] [Monoid M] (f : G →* M) (u v : G) :
   intro e
   exact (congrArg f (div_mul_cancel u v)).symm.trans (by rw [map_mul, e, one_mul])
 
-def sample (r : LRes p q) : Mat (ZMod p) → wild q :=
-  Function.invFun fun w : wild q => r.rho w
+def sample (r : LRes p q) : Mat (ZMod p) → wild q := Function.invFun fun w : wild q => r.rho w
 
 include hq
 

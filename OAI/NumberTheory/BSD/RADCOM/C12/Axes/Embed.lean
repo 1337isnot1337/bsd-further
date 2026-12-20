@@ -45,15 +45,18 @@ private lemma gram_congr {s' : Finset ℕ} {P P' : PSys} (h : ∀ S, Fresh s' S 
   unfold gram GramAux.raw
   simp only [h _ (h₁ _ _ _)]
 
-theorem Hot.gram_invariant (hv : Hot Y V) (st : V.Stable s) {F} (k : V.Kept F)
-    (hf : ∀ z, (F z).Sound W.Bundle) {z} (hz : ‖s z‖ = 1) (u) :
-    (F z).gram Y.c W.d u = (F 1).gram Y.c W.d u := by
+theorem Hot.gram_invariant
+    (hv : Hot Y V) (st : V.Stable s)
+    {F} (k : V.Kept F) (hf : ∀ z, (F z).Sound W.Bundle)
+    {z} (hz : ‖s z‖ = 1)
+    (u)
+    : (F z).gram Y.c W.d u = (F 1).gram Y.c W.d u := by
   unfold Pen.gram
   rw [k.supp z]
   refine gram_congr (fun S hs => ?_) u
   exact ep_invariant st
-    (k.prod (hv.kept hs.batch) hf (fun _ => hv.sound hs.batch)
-      (by rw [hv.supp hs.batch]; exact hs.disjoint))
+    (k.prod (hv.kept hs.batch) hf (fun _ => hv.sound hs.batch) (by
+      rw [hv.supp hs.batch]; exact hs.disjoint))
     hz
 
 variable {a : ℕ} {J : Type} [Fintype J] {c : BasisStage T W a J Z}
@@ -112,21 +115,22 @@ private lemma pair_H (i j ρ τ) :
 end
 
 /-- Embedded, with adjunction, and identifying the diary vectors at every read. -/
-theorem embed (hv : Hot Y V) (st : V.Stable s) (hs : Span s)
-    {H : Oven T W PUnit} (hc : Launch H V s c) :
-    ∃ I : QCol (Fin a) →ₗᵢ[ℝ] D.L, Adjoint I ∧ ∀ i ρ,
-      I (c.read s i ρ) = D.vec (c.F i ρ) 1 := by
+theorem embed
+    (hv : Hot Y V) (st : V.Stable s) (hs : Span s) {H : Oven T W PUnit} (hc : Launch H V s c)
+    : ∃ I : QCol (Fin a) →ₗᵢ[ℝ] D.L, Adjoint I ∧ ∀ i ρ, I (c.read s i ρ) = D.vec (c.F i ρ) 1 := by
   have g := hc.good
-  obtain ⟨I,hI⟩ := gram_embed (fun x : J × Setting Z => c.read s x.1 x.2)
-    (fun x => D.vec (c.F x.1 x.2) 1) (fun i => (i,.lhs))
-    (by simpa [BasisStage.read] using g.basis) (fun _ _ => inner D g ..)
-  refine ⟨I, adjoint_of_invariance I g.basis.2 hs.sum ?_, fun i ρ => hI (i,ρ)⟩
+  obtain ⟨I, hI⟩ :=
+    gram_embed
+      (fun x : J × Setting Z => c.read s x.1 x.2)
+      (fun x => D.vec (c.F x.1 x.2) 1)
+      (fun i => (i, .lhs))
+      (by simpa [BasisStage.read] using g.basis)
+      (fun _ _ => inner D g ..)
+  refine ⟨I, adjoint_of_invariance I g.basis.2 hs.sum ?_, fun i ρ => hI (i, ρ)⟩
   intro i j z hz
-  have vert (i z) :
-      I (c.v i * QMat.scalar (s z)) = D.vec (c.F i (.vert 1 z)) 1 := by
+  have vert (i z) : I (c.v i * QMat.scalar (s z)) = D.vec (c.F i (.vert 1 z)) 1 := by
     simpa [BasisStage.read] using hI (i, .vert 1 z)
-  have base (i) : I (c.v i) = D.vec (c.F i (.vert 1 1)) 1 := by
-    simpa [hs.one] using vert i 1
+  have base (i) : I (c.v i) = D.vec (c.F i (.vert 1 1)) 1 := by simpa [hs.one] using vert i 1
   rw [vert, vert, base, base, pair_H D g, pair_H D g]
   have k : V.Kept (fun t => c.pair i j (.vert 1 t) (.vert 1 t)) :=
     (hc.vert i 1).prod ((hc.vert j 1).ren swap_color)
@@ -139,8 +143,10 @@ variable (V)
 
 /-- Realizable on any E-axis. -/
 def Shows (v : Z → D.L) : Prop :=
-  ∀ x, color x = .E → ∃ F, V.Kept F ∧ (∀ z, D.Diagonal (F z)) ∧
-    (∀ z, (F z).supp = {x}) ∧ (∀ z, D.vec (F z) x = v z)
+  ∀ x,
+    color x = .E
+      → ∃ F,
+        V.Kept F ∧ (∀ z, D.Diagonal (F z)) ∧ (∀ z, (F z).supp = {x}) ∧ (∀ z, D.vec (F z) x = v z)
 
 variable {V}
 
@@ -216,16 +222,17 @@ lemma shows_changeCurve (hv : Hot Y V) {F} (k : V.Kept F)
   exact ⟨_, kg.slice, fun z => (dg z).slice (sub z), fun _ => rfl,
     fun z => ((dg z).vec_slice (sub z) (by simp)).trans (vg z)⟩
 
-/-- There is an orthonormal frame for which we realize the desired
-horizontal combinations and the vertical rotations. -/
-theorem realized_frame {H : Oven T W PUnit} [H.Laws]
-    (hh : Hot Y H) (hv : Hot Y V) (st : V.Stable s) (hs : Span s)
-    (hc : Launch H V s c) :
-    ∃ o : Fin a → D.L, Ortho o ∧
-      (∀ v, Shows H D (fun _ => eval o v)) ∧
-      ∀ i, Shows V D (fun z => s z • o i) := by
-  obtain ⟨I,adj,hI⟩ := embed D hv st hs hc
-  obtain ⟨o,ho,cent⟩ := central_frame I adj
+/--
+There is an orthonormal frame for which we realize the desired
+horizontal combinations and the vertical rotations.
+-/
+theorem realized_frame
+    {H : Oven T W PUnit} [H.Laws]
+    (hh : Hot Y H) (hv : Hot Y V) (st : V.Stable s) (hs : Span s) (hc : Launch H V s c)
+    : ∃ o : Fin a → D.L,
+      Ortho o ∧ (∀ v, Shows H D (fun _ => eval o v)) ∧ ∀ i, Shows V D (fun z => s z • o i) := by
+  obtain ⟨I, adj, hI⟩ := embed D hv st hs hc
+  obtain ⟨o, ho, cent⟩ := central_frame I adj
   have sur := hc.good.basis.2
   refine ⟨o, ho, ?_, ?_⟩
   · intro v
@@ -239,17 +246,21 @@ theorem realized_frame {H : Oven T W PUnit} [H.Laws]
     intro k j q
     simp only [mul_one]
     rw [show I (c.v j * QMat.scalar q.val) = D.vec _ 1 from hI j (.hor q)]
-    exact shows_changeCurve D hh (hc.hor j q) (fun _ => diagonal D hc.good ..)
-      (fun _ => hc.good.supp ..) k
+    exact shows_changeCurve D hh (hc.hor j q)
+      (fun _ => diagonal D hc.good ..)
+      (fun _ => hc.good.supp ..)
+      k
   · intro i
     change _ ∈ monoid D hv
     have r := realize I s sur (monoid D hv) ?_ (cent i) 1
     · simpa using r
     intro k j q
-    have e (z) : I (c.v j * QMat.scalar (q.val * s z)) =
-        D.vec (c.F j (.vert q z)) 1 := hI j (.vert q z)
+    have e (z) : I (c.v j * QMat.scalar (q.val * s z)) = D.vec (c.F j (.vert q z)) 1 :=
+      hI j (.vert q z)
     simp_rw [e]
-    exact shows_changeCurve D hv (hc.vert j q) (fun _ => diagonal D hc.good ..)
-      (fun _ => hc.good.supp ..) k
+    exact shows_changeCurve D hv (hc.vert j q)
+      (fun _ => diagonal D hc.good ..)
+      (fun _ => hc.good.supp ..)
+      k
 
 end OAI.NumberTheory.BSD.RADCOM.C12.Axes

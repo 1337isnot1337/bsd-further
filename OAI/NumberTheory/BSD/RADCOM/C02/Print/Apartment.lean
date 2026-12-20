@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.LatticeGoal
@@ -29,12 +30,13 @@ open scoped Classical Topology ENNReal BigOperators
 /-! ## Compact empirical laws -/
 
 section
-variable {C : Type} [MetricSpace C] [MeasurableSpace C] [BorelSpace C]
-    {A : Type} [Fintype A] [Nonempty A]
+variable
+  {C : Type} [MetricSpace C] [MeasurableSpace C] [BorelSpace C] {A : Type} [Fintype A] [Nonempty A]
 
-def empirical (x : A → C) : ProbabilityMeasure C :=
-  ⟨(Fintype.card A : ℝ≥0∞)⁻¹ • ∑ j, Measure.dirac (x j),
-    ⟨by simp [Measure.finsetSum_apply, ENNReal.inv_mul_cancel]⟩⟩
+def empirical (x : A → C) : ProbabilityMeasure C := ⟨
+  (Fintype.card A : ℝ≥0∞)⁻¹ • ∑ j, Measure.dirac (x j),
+  ⟨by simp [Measure.finsetSum_apply, ENNReal.inv_mul_cancel]⟩
+⟩
 
 lemma integral_empirical (x : A → C) (f : C → ℝ) :
     (∫ t, f t ∂(empirical x : Measure C)) = 𝔼 j, f (x j) := by
@@ -147,8 +149,7 @@ variable [CharZero K] {S : Setup K I} {D : Decor τ} {s : Spec S}
 lemma near (M : ∀ i, Matrix (A i) (A i) K) (b : Levels A) :
     Near S.u (array M b) := .centered (Eventually.of_forall (center M b))
 
-variable [Nonempty I] (F : Printer S D) [F.Works]
-    {g : Rot K A} {b c : Levels A}
+variable [Nonempty I] (F : Printer S D) [F.Works] {g : Rot K A} {b c : Levels A}
 
 lemma deck_mono (M : ∀ i, Matrix (A i) (A i) K) (h : b ≤ c) :
     F.deck A (array M b) ≤ F.deck A (array M c) := by
@@ -324,29 +325,31 @@ theorem laws : g.Laws F where
   align := aligns v z
   R hb hc hj := moment v z hb hc hj
   displ {b c} hb hc f hf := by
-    obtain ⟨B,hB⟩ := hb
-    obtain ⟨C,hC⟩ := hc
-    obtain ⟨μ,hμ,hi,k⟩ := empirical_limit S.u (fun i j => c i j - b i j) (C+B)
-      ((hC.and hB).mono fun i h j => (abs_sub ..).trans (add_le_add (h.1 j) (h.2 j)))
-    have hb : Bdd S b := ⟨B,hB⟩
-    have hc : Bdd S c := ⟨C,hC⟩
+    obtain ⟨B, hB⟩ := hb
+    obtain ⟨C, hC⟩ := hc
+    obtain ⟨μ, hμ, hi, k⟩ :=
+      empirical_limit S.u
+        (fun i j => c i j - b i j)
+        (C + B) ((hC.and hB).mono fun i h j => (abs_sub ..).trans (add_le_add (h.1 j) (h.2 j)))
+    have hb : Bdd S b := ⟨B, hB⟩
+    have hc : Bdd S c := ⟨C, hC⟩
     suffices displ (g.pt F b) (g.pt F c) = μ by
       rw [this]
       exact k f hf
     apply Or.resolve_right (strike_dominance (displ_sq ..) hi ?_ ?_ ?_)
     · rw [displ_second (bt_tight _) (bt_tight _)]
-      exact not_lt_of_ge (second v z hb hc (k (fun t => t^2) (by fun_prop)))
+      exact not_lt_of_ge (second v z hb hc (k (fun t => t ^ 2) (by fun_prop)))
     · rw [displ_mass, Lat.rate_one]
       simp
     · rw [displ_mean]
       exact (mean v z hb hc (k (fun t => t) continuous_id)).symm
     · intro t
-      obtain ⟨hd,h⟩ := point_max v z hb hc t
+      obtain ⟨hd, h⟩ := point_max v z hb hc t
       rw [displ_call, call_left, gap_eq_sup, sup_comm]
       refine (sub_le_sub_right (len_mono h) _).trans_eq ?_
       symm
       apply mean v z hb hd
-      refine (k (fun x => max (x-t) 0) (by fun_prop)).congr fun i => ?_
+      refine (k (fun x => max (x - t) 0) (by fun_prop)).congr fun i => ?_
       refine Finset.expect_congr rfl fun j _ => ?_
       rw [← max_sub_sub_right, sub_self, max_comm, sub_right_comm]
 
@@ -354,8 +357,8 @@ end OAI.NumberTheory.BSD.RADCOM.Print.Rot
 
 namespace OAI.NumberTheory.BSD.RADCOM.Print
 open OAI.NumberTheory.HeckeWeil
-public theorem apartment [T.ScoreAPI] [T.WidthAPI]
-    [AR.StrikeAPI] [AR.DisplAPI.{1}] : LatticeGoal where
+public theorem apartment [T.ScoreAPI] [T.WidthAPI] [AR.StrikeAPI] [AR.DisplAPI.{1}]
+    : LatticeGoal where
   rot test _ v := Rot.laws v test
 
 end OAI.NumberTheory.BSD.RADCOM.Print

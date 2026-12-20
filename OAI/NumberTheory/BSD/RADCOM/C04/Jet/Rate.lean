@@ -13,8 +13,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 open Set Tape First Filter OAI.NumberTheory.RankCircuits Topology
 
 /-- Arch exponent per axis. -/
-def rate (E : Curve) (a : ℝ) (P : E.Point KB) (d : ℝ) :=
-  a * E.height P + E.jetC * jetErr a d
+def rate (E : Curve) (a : ℝ) (P : E.Point KB) (d : ℝ) := a * E.height P + E.jetC * jetErr a d
 
 namespace Page
 
@@ -36,7 +35,6 @@ lemma exists_datum [JetRowThm] {K : NF} {P : E.Point KB} (hP : P ∈ E.rational 
 def exponent (E : Curve) (a : ℝ) (P : E.Point KB) (d D : ℝ) (m : ℕ) :=
   m * E.height P + E.jetC * (m / a * jetErr a d) + D * Real.sqrt m
 
-
 lemma Datum.le {K : NF} {P : E.Point KB} {q D} (H : Datum K P q D)
     {a d : ℝ} (ha : 0 < a) (hd : d ≤ a) (σ : Arch KB)
     {m : ℕ} (i j : Fin m) (hi : Slot.mid a i ≤ d) :
@@ -52,7 +50,6 @@ lemma Datum.le {K : NF} {P : E.Point KB} {q D} (H : Datum K P q D)
     linarith
   · rw [div_mul_eq_mul_div, div_le_iff₀ ha]
     gcongr
-
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι}
 
@@ -72,7 +69,6 @@ lemma tendsto_exponent (hp : p.Valid) (i P d D) :
   refine h'.congr fun k => ?_
   unfold exponent
   ring
-
 
 /-- Masked frame entries, reduced to active factors. -/
 lemma slice_cases (p : Page T E ι) (q I P S k) (x y : (p.slot k).idx) :
@@ -98,7 +94,6 @@ lemma slice_cases (p : Page T E ι) (q I P S k) (x y : (p.slot k).idx) :
     rw [ops,ite_eq_left hi]
   · intro i _ hi
     rw [ops,ite_eq_right hi, h i hi, Matrix.one_apply_eq]
-
 
 namespace Valid
 
@@ -140,10 +135,8 @@ lemma rows_good (hp : p.Valid) {P} (hP : ∀ i, P i ∈ E.rational T.K) (U u) :
 
 end Valid
 
-
 /-- Age-downset (without constraint on axis dependence). -/
-def Desc {κ : Type} (U : Event κ) : Prop :=
-  ∀ ⦃u t y⦄, t ≤ u → (u,y) ∈ U → (t,y) ∈ U
+def Desc {κ : Type} (U : Event κ) : Prop := ∀ ⦃u t y⦄, t ≤ u → (u, y) ∈ U → (t, y) ∈ U
 
 lemma desc {κ : Type} {U : Event κ} (h : IsLowerSet U) : Desc U :=
   fun u t y le hu => h (show (t,y) ≤ (u,y) from ⟨le,le_rfl⟩) hu

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Palette
@@ -13,4 +14,4 @@ open scoped Classical
 theorem swoop : Ells ∧ Scout ∧ North.Chebot := by
   have := fillElls
   have := fillScout
-  exact ⟨fillElls,this,fillChebot⟩
+  exact ⟨fillElls, this, fillChebot⟩

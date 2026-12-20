@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ReceiveComponent
@@ -30,12 +31,10 @@ open scoped ENNReal
 
 namespace Receiver
 
-variable {L : Type*} [RankLat L] {h : L → ℝ≥0∞}
-  {V : Coh} [V.Core] (r : Receiver V h)
+variable {L : Type*} [RankLat L] {h : L → ℝ≥0∞} {V : Coh} [V.Core] (r : Receiver V h)
 
 section
-variable {W : Coh} [W.Core] [W.Dense] [W.Trimmed]
-  (F : Strong W V) [F.Trim]
+variable {W : Coh} [W.Core] [W.Dense] [W.Trimmed] (F : Strong W V) [F.Trim]
 
 lemma trim :
     ∃ q : Receiver W h, ∀ v w, F.Places v w → ∀ δ, r.Matches w δ → q.Matches v δ := by
@@ -77,8 +76,7 @@ lemma trim :
 
 end
 
-variable {W : Coh} [W.Coords] [W.Dense] [W.Trimmed]
-  (F : Strong W V) [F.Trim]
+variable {W : Coh} [W.Coords] [W.Dense] [W.Trimmed] (F : Strong W V) [F.Trim]
 
 lemma trim_tuned (δ : SectorData L) (S : V.Lit ⊤) (l : F.PreservesLit W.lit S)
     (m : ∀ p K s, r.Matches (S.sectorPlace s) (δ p K s)) :
@@ -100,10 +98,10 @@ end Receiver
 /-! ## Receiver on each restriction -/
 
 section
-variable {K : NF} {B : Arith.{1} (Tape.weight K)}
-  {W : Coh} [W.Core] {L : W.Lit K}
-  {Λ ε : ℝ} (hΛ : 0 < Λ) {C : B.L} (hc : 0 < len C)
-  (ht : B.ht C ≤ ↑(ε * Λ * len C : ℝ))
+variable
+  {K : NF} {B : Arith.{1} (Tape.weight K)} {W : Coh} [W.Core]
+  {L : W.Lit K} {Λ ε : ℝ} (hΛ : 0 < Λ)
+  {C : B.L} (hc : 0 < len C) (ht : B.ht C ≤ ↑(ε * Λ * len C : ℝ))
 
 include hΛ hc ht
 
@@ -137,8 +135,7 @@ lemma restrictedRx (hs : W.Scaled) (recHere : ReceivesHere B Λ L) :
   exact g.matches_scale a rk r e (q.matches_restrict cf (hq p F s hf))
 
 omit hc ht
-variable {p : Nat.Primes} {F : NF} (s : Sector F (some p)) (hf : F ≤ K)
-  {t : ℝ} (ht' : 0 < t)
+variable {p : Nat.Primes} {F : NF} (s : Sector F (some p)) (hf : F ≤ K) {t : ℝ} (ht' : 0 < t)
 
 include hf ht'
 
@@ -161,11 +158,14 @@ end
 
 section
 
-variable {ι : Type} {U : Ultrafilter ι} [FreeUl U]
-  {K : ι → NF} {B : ∀ i, Arith.{1} (Tape.weight (K i))} {Λ : ι → ℝ}
-  [UPTheory] {W : ι → Coh} [∀ i, (W i).Core] {L : ∀ i, (W i).Lit (K i)}
-  {V : Coh} [V.Core] (D : Limit U W V) {S : V.Lit ⊤}
-  {Z : Coh} [Z.Coords] [Z.Dense] [Z.Trimmed] (F : Strong Z V) [F.Trim]
+variable
+  {ι : Type} {U : Ultrafilter ι} [FreeUl U]
+  {K : ι → NF} {B : ∀ i, Arith.{1} (Tape.weight (K i))} {Λ : ι → ℝ} [UPTheory]
+  {W : ι → Coh} [∀ i, (W i).Core]
+  {L : ∀ i, (W i).Lit (K i)} {V : Coh} [V.Core]
+  (D : Limit U W V)
+  {S : V.Lit ⊤} {Z : Coh} [Z.Coords] [Z.Dense] [Z.Trimmed]
+  (F : Strong Z V) [F.Trim]
 
 lemma receives_trim
     (hg : Ultra.Exhaust U (fun i => (K i : Ground)))
@@ -201,9 +201,10 @@ lemma receives_trim
 
 end
 
-public theorem receive_service [ReceiveComponent] [CoordTheory] [TrimTheory]
-    [UPTheory] [Limit.Theory.{0}] [Sep.LimitKeep.{0}]
-    [BookData.Compact.{0}] [BookData.Keep] : Receive where
+public theorem receive_service
+    [ReceiveComponent] [CoordTheory] [TrimTheory] [UPTheory] [Limit.Theory.{0}] [Sep.LimitKeep.{0}]
+    [BookData.Compact.{0}] [BookData.Keep]
+    : Receive where
   receive U _ D₀ K hK T href hprod hpaged Λ hΛ := by
     let l i := if 0 < Λ i then Λ i else 1
     have pos i : 0 < l i := by
@@ -214,8 +215,8 @@ public theorem receive_service [ReceiveComponent] [CoordTheory] [TrimTheory]
     choose W core lin L scale book sep rx using fun i =>
       ReceiveComponent.receive D₀ (K i) (T i) (href i) (hprod i) (hpaged i) (l i) (pos i)
     obtain ⟨V, _, ⟨D⟩⟩ := Limit.Theory.exists_limit U W
-    have hg : Ultra.Exhaust U (fun i => (K i : Ground)) :=
-      fun E => by simpa using hK.eventually (eventually_ge_atTop E)
+    have hg : Ultra.Exhaust U (fun i => (K i : Ground)) := fun E => by
+      simpa using hK.eventually (eventually_ge_atTop E)
     obtain ⟨Z, c, _, _, F, S, ready, _, t, p⟩ := inner_trim D scale book sep hg L
     refine ⟨Z, c, ready, fun A => receives_trim D F hg hΛ scale (fun i hi => ?_) t p⟩
     simpa only [l, ite_eq_left hi] using rx i (A i)

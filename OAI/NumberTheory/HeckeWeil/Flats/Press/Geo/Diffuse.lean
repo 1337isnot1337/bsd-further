@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Probe
@@ -24,8 +25,7 @@ open OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 
 namespace Refresh
 
-variable {k : ℕ} {D B Y : Type}
-  [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
+variable {k : ℕ} {D B Y : Type} [Fintype D] [Fintype B] [Fintype Y] [AddCommGroup Y]
 
 def g (D : Type) [Fintype D] : ℝ := Fintype.card (Role D)
 lemma g1 (D : Type) [Fintype D] : 1 ≤ g D := by unfold g; exact_mod_cast Fintype.card_pos

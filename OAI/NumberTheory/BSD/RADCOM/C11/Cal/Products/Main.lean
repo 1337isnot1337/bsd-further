@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Program
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Product
@@ -19,8 +20,8 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 variable {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle]
 
-structure OK (P : Program C) (v : HV P.D.W P.D.σ) {J : Deck}
-    (p : Ticket (group P.D J)) (t : Time) : Prop where
+structure OK (P : Program C) (v : HV P.D.W P.D.σ) {J : Deck} (p : Ticket (group P.D J)) (t : Time)
+    : Prop where
   valid : p.Valid
   ready : p.Ready
   e (x y) : p.e x y = bill t (fun s => (P.p s).e x y)
@@ -30,8 +31,9 @@ structure OK (P : Program C) (v : HV P.D.W P.D.σ) {J : Deck}
 def holds (P : Program C) (v : HV P.D.W P.D.σ) (l : Lot) (t : Time) : Prop :=
   ∃ (J : Deck) (p : Ticket (group P.D J)), p.lot = l ∧ OK P v p t
 
-variable {P : Program C} {J : Deck} {β : Beta} {G : Guard C} (hG : G.Valid β)
-  (hP : P.Valid β G) {v : HV P.D.W P.D.σ} (hv : v.Valid P.D.r β)
+variable
+  {P : Program C} {J : Deck} {β : Beta} {G : Guard C} (hG : G.Valid β) (hP : P.Valid β G)
+  {v : HV P.D.W P.D.σ} (hv : v.Valid P.D.r β)
 include hG hP hv
 
 variable [C.ProductLength]
@@ -129,10 +131,10 @@ open ProdStep
 
 public theorem products [SectionBasic] [SectionProduct] : Products where
   run {C} _ _ _ _ _ _ _ _ _ _ {P G β} hg hp := by
-    obtain ⟨v,hv⟩ := hg.hv hp.desk.raw hp.desk.guard
+    obtain ⟨v, hv⟩ := hg.hv hp.desk.raw hp.desk.guard
     refine ⟨holds P v, ⟨start hg hp hv, ?_⟩, fun _ _ => claim hg hp hv⟩
-    rintro _ t ⟨J,p,rfl,h⟩ m b q _
-    let s : Step P J := ⟨p,m,b,q⟩
-    exact ⟨_,step hg hp hv s h⟩
+    rintro _ t ⟨J, p, rfl, h⟩ m b q _
+    let s : Step P J := ⟨p, m, b, q⟩
+    exact ⟨_, step hg hp hv s h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Steps
@@ -10,10 +11,12 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Room
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet
 
-private theorem both [KernelService] [PPTheory] [Room.SignalStep] [Room.RecoveryStep]
-    [UPTheory] {W : Coh} [W.Core] [W.Scaled] {G : QGroup} (hG : G.Full)
-    {a : ℕ} (r : Room W G a) [r.Good] [r.Φ.Optimal] :
-    r.limit.Law ∧ r.Seq := by
+private theorem both
+    [KernelService] [PPTheory] [Room.SignalStep] [Room.RecoveryStep] [UPTheory]
+    {W : Coh} [W.Core] [W.Scaled]
+    {G : QGroup} (hG : G.Full)
+    {a : ℕ} (r : Room W G a) [r.Good] [r.Φ.Optimal]
+    : r.limit.Law ∧ r.Seq := by
   have rank := KernelService.rankLaw r.limit
   have pp := PPTheory.law r.limit
   have kern := KernelService.kernelLaw r.limit
@@ -23,9 +26,8 @@ private theorem both [KernelService] [PPTheory] [Room.SignalStep] [Room.Recovery
   obtain ⟨seq, star⟩ := Room.RecoveryStep.recovery hG r
   exact ⟨⟨inferInstance, rank, kern, pp, rk, ll, star⟩, seq⟩
 
-public theorem queryService
-    [KernelService] [PPTheory] [Room.SignalStep] [Room.RecoveryStep] :
-    QueryService where
+public theorem queryService [KernelService] [PPTheory] [Room.SignalStep] [Room.RecoveryStep]
+    : QueryService where
   law hG _ r _ _ := (both hG r).1
   seq hG _ r _ _ := (both hG r).2
 

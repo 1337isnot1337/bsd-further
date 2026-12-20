@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Curve
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Sites
@@ -26,8 +27,11 @@ variable {ops : (ω : Ω) → GaugeOp (X ω) (Fin 2)}
 
 open scoped Classical
 
-structure Sharp (gr : GrAssign X W) (ops : (ω : Ω) → GaugeOp (X ω) (Fin 2))
-    (sel : Selector W.End Λ) (T : Λ → BMat) : Prop extends Test gr ops sel T where
+structure Sharp
+    (gr : GrAssign X W) (ops : (ω : Ω) → GaugeOp (X ω) (Fin 2)) (sel : Selector W.End Λ)
+    (T : Λ → BMat)
+    : Prop
+    extends Test gr ops sel T where
   moment_det : ∑ t, len (sel.cut {t}) * ((T t).det : ℝ) = 0
 
 lemma Sharp.sum_det (h : Sharp gr ops sel T) (B : BMat) :

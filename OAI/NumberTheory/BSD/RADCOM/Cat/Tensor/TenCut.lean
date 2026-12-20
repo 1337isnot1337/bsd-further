@@ -15,8 +15,7 @@ variable {ι : Type*} {s : Finset ι} {l : List ι}
 
 section
 
-variable {M : Type*} [Monoid M] [Preorder M] [MulLeftMono M] [MulRightMono M]
-  {f g : ι → M}
+variable {M : Type*} [Monoid M] [Preorder M] [MulLeftMono M] [MulRightMono M] {f g : ι → M}
 
 lemma List.ten_le_ten (h : ∀ i ∈ l, f i ≤ g i) : l.ten f ≤ l.ten g := by
   induction l with

@@ -178,17 +178,15 @@ lemma incl_read {x} (hx : x ∈ J.S) : J.incl (J.read x) = x := by
   rfl
 
 instance : Countable J.K :=
-  Cardinal.mk_le_aleph0_iff.mp
-    ((Algebra.IsAlgebraic.cardinalMk_le_max ℚ _).trans (max_le Cardinal.mk_le_aleph0 le_rfl))
+  Cardinal.mk_le_aleph0_iff.mp ((Algebra.IsAlgebraic.cardinalMk_le_max ℚ _).trans
+    (max_le Cardinal.mk_le_aleph0 le_rfl))
 
-def arch (e : Arch J.K) : ℂ ≃+* ℂ :=
-  (extend_pair J.incl e).choose
+def arch (e : Arch J.K) : ℂ ≃+* ℂ := (extend_pair J.incl e).choose
 
 lemma arch_incl (e : Arch J.K) (x : J.K) : J.arch e (J.incl x) = e x :=
   (extend_pair J.incl e).choose_spec x
 
-def fin {p} (e : FinEmb J.K p) : ℂ ≃+* Cp p :=
-  (extend_pair_Cp J.incl e).choose
+def fin {p} (e : FinEmb J.K p) : ℂ ≃+* Cp p := (extend_pair_Cp J.incl e).choose
 
 lemma fin_incl {p} (e : FinEmb J.K p) (x : J.K) : J.fin e (J.incl x) = e x :=
   (extend_pair_Cp J.incl e).choose_spec x
@@ -267,11 +265,11 @@ lemma exists_i : ∃ x : J.K, x^2 = -1 := by
 
 instance : IsTotallyComplex J.K where
   isComplex w := by
-    rw [←InfinitePlace.not_isReal_iff_isComplex]
+    rw [← InfinitePlace.not_isReal_iff_isComplex]
     intro h
     let g := w.embedding_of_isReal h
-    obtain ⟨x,e⟩ := J.exists_i
-    have : g x ^ 2 = -1 := by rw [←map_pow,e,map_neg,map_one]
+    obtain ⟨x, e⟩ := J.exists_i
+    have : g x ^ 2 = -1 := by rw [← map_pow, e, map_neg, map_one]
     nlinarith
 
 end Job

@@ -116,15 +116,15 @@ public theorem residues [CellAPI] [DigitAPI] : ResidueAPI where
   residue {S} F {p α} _ _ {Ω} sh x y f k := by
     classical
     let := Fintype.ofFinite α
-    let g i := (f i : ZMod (p.val^k))
+    let g i := (f i : ZMod (p.val ^ k))
     let z (j i : α) : Bool := decide (g i = g j)
-    refine le_trans (stamp_le_sum S p _ (g:=z) ?_) ?_
+    refine le_trans (stamp_le_sum S p _ (g := z) ?_) ?_
     · intro i j h
-      simpa [z,g] using h j
-    · rw [show F.site y = F.site (x+(y-x)) by rw [add_sub_cancel]]
+      simpa [z, g] using h j
+    · rw [show F.site y = F.site (x + (y - x)) by rw [add_sub_cancel]]
       refine sum_le_token fun i _ => copy_bit sh x _ f k (z i) ?_
       intro a b h
       have e : g a = g b := (ZMod.intCast_eq_intCast_iff ..).mpr (by simpa)
-      simp [z,e]
+      simp [z, e]
 
 end OAI.NumberTheory.BSD.RADCOM.Dusk.Inner

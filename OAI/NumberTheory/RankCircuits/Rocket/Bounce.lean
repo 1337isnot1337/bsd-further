@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Tunnel.Turnstile
@@ -15,7 +16,6 @@ open Square Igneous NSA Growth HX Arena Tunnel
 set_option synthInstance.maxSize 4096
 variable (z : Archive) [z.Ukulele]
 variable [PlaceAPI] [Rails] {s : Slot}
-
 
 open Harp
 omit [PlaceAPI] [Rails] in

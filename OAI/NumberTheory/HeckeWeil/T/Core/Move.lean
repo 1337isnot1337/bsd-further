@@ -23,8 +23,7 @@ variable [Finite X] [Finite Y]
 
 /-- Cost for changing information, allowing arbitrary other information. -/
 def Change (p : Book E K) (V W : View E X) (c : ℝ) : Prop :=
-  ∀ (B : View E X) (T : X → K),
-    p.vval (W ⊔ B) T ≤ p.vval (V ⊔ B) T + ↑c
+  ∀ (B : View E X) (T : X → K), p.vval (W ⊔ B) T ≤ p.vval (V ⊔ B) T + ↑c
 
 namespace Change
 
@@ -113,8 +112,7 @@ end Rules
 variable {S : Type}
 
 /-- Log leg alphabet size at one site. -/
-def logLeg (V : View S X) (a : S) : ℝ :=
-  Real.log (Nat.card (Quotient (V.setoid a)))
+def logLeg (V : View S X) (a : S) : ℝ := Real.log (Nat.card (Quotient (V.setoid a)))
 
 /-- Distance-times-log-alphabet movement charge. -/
 def freight (V : View S X) (f g : S → E) : ℝ :=

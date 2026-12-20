@@ -128,7 +128,6 @@ private lemma pd_update_iff (hx : p.Live E x) (hr : Ready p.R x.1 r) (i : Fin p.
     HMat.inv_diag (fun j => (hr.apos j).ne'), HMat.quad_unitCol, HMat.diagonal_diag,
     _root_.neg_mul, ← sub_eq_add_neg, sub_pos, ← div_eq_mul_inv, div_lt_one (hr.apos i)]
 
-
 namespace Hatch
 variable {s : Study} (h : Hatch s x)
 
@@ -159,8 +158,7 @@ variable {g : ℕ} {P P' : Type} [AddCommGroup P] [AddCommGroup P']
 namespace Query
 
 open scoped Classical in
-def column (v : QRow ℕ) (u : P) : Query g P :=
-  if v.Normed then .ray v u else .ray (-v) (-u)
+def column (v : QRow ℕ) (u : P) : Query g P := if v.Normed then .ray v u else .ray (-v) (-u)
 
 variable {v : QRow ℕ}
 

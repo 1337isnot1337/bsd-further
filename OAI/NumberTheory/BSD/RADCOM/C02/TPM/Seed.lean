@@ -28,8 +28,7 @@ open scoped Classical OAI.NumberTheory.RankCircuits
 namespace OAI.NumberTheory.BSD.RADCOM.TPM.Seed
 
 variable {K : Type} [Field K]
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E]
+variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 variable {X : Type} [Finite X]
 
 lemma crude {C : Tariff K} (P : Price E C) {s} (hs : Finset.Nonempty s) :
@@ -46,23 +45,24 @@ def ice (H : ExactPrice E K) : Ice E K where
     congr 1
     by_cases h : a = 0
     · simp [h]
-    · rw [Tariff.cold_scalar h, show OAI.NumberTheory.ExtendedRiemannHypothesis.trivAV K a = 1 from ite_eq_right h]
+    · rw [Tariff.cold_scalar h,
+        show OAI.NumberTheory.ExtendedRiemannHypothesis.trivAV K a = 1 from ite_eq_right h]
       simp
   mono_kernel := by
     intro X Y _ _ L M T U f hf _ h
-    let A := Matrix.of fun y x => f (x,y)
-    have sw : (M.prod L).Local (L.prod M) Prod.swap := fun _ _ _ g => ⟨g.2,g.1⟩
+    let A := Matrix.of fun y x => f (x, y)
+    have sw : (M.prod L).Local (L.prod M) Prod.swap := fun _ _ _ g => ⟨g.2, g.1⟩
     have loc : IsLocal L M A := hf.pull sw
     rw [show U = mv A T from funext fun y => by simp [mv_apply, A, h, mul_comm]]
-    exact (H.val_mv loc T).trans (add_le_of_nonpos_right (by
-      rw [← Tariff.feeOp]; exact Tariff.cold_feeOp_nonpos _))
+    exact (H.val_mv loc T).trans
+      (add_le_of_nonpos_right (by rw [← Tariff.feeOp]; exact Tariff.cold_feeOp_nonpos _))
   binary s hs := by
     let c := (Tariff.cold K).c
     refine ⟨(width s + c + s.card * c) * Real.log (Nat.card Bool), fun L hL T U => ?_⟩
     let f : Bool → _ := fun b => if b then T else U
     rw [show T + U = ∑ b, f b by simp [f]]
-    exact (crude H.toPrice hs).bound hL f (by
-      rintro (_|_); exact le_max_right ..; exact le_max_left ..)
+    exact (crude H.toPrice hs).bound hL f
+      (by rintro (_ | _); exact le_max_right ..; exact le_max_left ..)
 
 lemma ice_width (H : ExactPrice E K) (s : Finset E) (hs : s.Nonempty) :
     (ice H).width s = width s := by
@@ -75,7 +75,8 @@ lemma ice_width (H : ExactPrice E K) (s : Finset E) (hs : s.Nonempty) :
 
 def frost (H : ExactPrice E K) : Frost E K where
   ice := ice H
-  exact_dist x y := by rw [OAI.NumberTheory.RankCircuits.QPrice.dist_eq, ice_width _ _ (by simp), Width.pair]
+  exact_dist x y := by
+    rw [OAI.NumberTheory.RankCircuits.QPrice.dist_eq, ice_width _ _ (by simp), Width.pair]
   hom L T r hr := by
     change (H.val _ _).unbotD 0 = r * (H.val L T).unbotD 0
     rw [H.hom _ _ hr]
@@ -88,8 +89,7 @@ variable [NumberField K]
 open NumberField
 
 /-- Use the same finite-place map in the flavor and in its fiber. -/
-def primePlace (p : Nat.Primes) (σ : OAI.NumberTheory.RankCircuits.FinEmb K p) :
-    PPlace K p.val :=
+def primePlace (p : Nat.Primes) (σ : OAI.NumberTheory.RankCircuits.FinEmb K p) : PPlace K p.val :=
   PPlace.ofHom p.val σ
 
 /-- Place of a flavor (cold sent to a dummy). -/
@@ -280,11 +280,11 @@ public theorem done [TargetAPI] : Seed := by
   intro K _ _ _ E _ _ _
   have h : Ready (Duet E ℂ) K := by
     have dim : 2 ≤ Module.finrank ℝ (Duet E ℂ) := by
-      rw [(WithLp.linearEquiv 2 ℝ (E × ℂ)).finrank_eq,
-        Module.finrank_prod, Complex.finrank_real_complex]
+      rw [(WithLp.linearEquiv 2 ℝ (E × ℂ)).finrank_eq, Module.finrank_prod,
+        Complex.finrank_real_complex]
       omega
     have : Nontrivial (Duet E ℂ) := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
-    obtain ⟨H,hH⟩ := TargetAPI.anchors K (Duet E ℂ)
+    obtain ⟨H, hH⟩ := TargetAPI.anchors K (Duet E ℂ)
     exact ⟨frost H, lists_of_anchor H Coeff.completed hH⟩
   exact h.pull (.inl Charts.euclidean)
 

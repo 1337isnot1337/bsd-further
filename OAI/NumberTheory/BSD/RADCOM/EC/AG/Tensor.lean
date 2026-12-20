@@ -33,7 +33,7 @@ variable {R S : Type*}
 /-- Column-vectorization. -/
 def vec (f : Matrix n m R) : Matrix (m × n) Unit R := .of fun i _ => f i.2 i.1
 
-def unvec (v : Matrix (m × n) Unit R) : Matrix n m R := .of fun i j => v (j,i) ()
+def unvec (v : Matrix (m × n) Unit R) : Matrix n m R := .of fun i j => v (j, i) ()
 
 @[simp] lemma unvec_vec (f : Matrix n m R) : unvec (vec f) = f := rfl
 @[simp] lemma vec_unvec (v : Matrix (m × n) Unit R) : vec (unvec v) = v := rfl
@@ -96,7 +96,8 @@ namespace Bundle
 variable (V : Bundle X m) (W : Bundle X n)
 
 def tensor : Bundle X (m × n) :=
-  mkFast (fun t => V.act t ⊗ₖ W.act t)
+  mkFast
+    (fun t => V.act t ⊗ₖ W.act t)
     (fun t => Mat.kron_unit (V.unit t) (W.unit t))
     (fun _ _ _ => by dsimp only; rw [V.proj, W.proj, Matrix.one_kronecker_one])
     (fun _ _ _ => by dsimp only; rw [V.comp, W.comp, Matrix.mul_kronecker_mul, Grid.mat_kron])
@@ -158,8 +159,7 @@ def vecEquivReg : V.hom W ≃ₗ[X.Reg] (V.ihom W).sects where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-def vecEquiv : V.hom W ≃ₗ[A] (V.ihom W).sects :=
-  (vecEquivReg V W).restrictScalars A
+def vecEquiv : V.hom W ≃ₗ[A] (V.ihom W).sects := (vecEquivReg V W).restrictScalars A
 
 lemma ihom_twist (L : Line X) : V.ihom (W.twist L) = (V.ihom W).twist L := tensor_twist ..
 
@@ -213,7 +213,8 @@ lemma tmul_mem {s : Matrix m Unit X.Fn} {t : Matrix n Unit X.Fn}
 variable (V W)
 
 def Γtensor : V.sects →ₗ[A] W.sects →ₗ[A] (V.tensor W).sects :=
-  LinearMap.mk₂ A (fun s t => ⟨_,tmul_mem s.property t.property⟩)
+  LinearMap.mk₂ A
+    (fun s t => ⟨_, tmul_mem s.property t.property⟩)
     (fun _ _ _ => Subtype.ext (Matrix.ext fun _ _ => add_mul ..))
     (fun a s t => Subtype.ext (Matrix.ext fun i u => smul_mul_assoc a (s.val i.1 u) (t.val i.2 u)))
     (fun _ _ _ => Subtype.ext (Matrix.ext fun _ _ => mul_add ..))

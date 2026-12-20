@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.DeskTheory.API
 public import OAI.NumberTheory.RankCircuits.Flow.Motion
@@ -11,23 +12,20 @@ open Flow (Ctx Ports Read Test)
 
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
-variable {F : Type} [Field F] [NumberField F] {G : Setup F S}
-  {C : Ctx G.flow} {v : FinEmb F p}
+variable {F : Type} [Field F] [NumberField F] {G : Setup F S} {C : Ctx G.flow} {v : FinEmb F p}
 
 abbrev port (S : Scene) (p : Nat.Primes) : Ports := ⟨WLabel S, fun _ => Ainf p⟩
 abbrev Sheet (S : Scene) (p : Nat.Primes) := Test (port S p)
 
-abbrev rate (C : Ctx G.flow) (v : FinEmb F p) (t : Sheet S p C.Ω) :=
-  C.Q (some ⟨p,v⟩) 0 t
+abbrev rate (C : Ctx G.flow) (v : FinEmb F p) (t : Sheet S p C.Ω) := C.Q (some ⟨p, v⟩) 0 t
 
 /-- Incremental cost bound, spectator-robust. -/
 def Pays (C : Ctx G.flow) (v : FinEmb F p) (t u : Sheet S p C.Ω) (r : ℝ) : Prop :=
-  ∀ z, rate C v (t+z+u) ≤ rate C v (t+z) + r
+  ∀ z, rate C v (t + z + u) ≤ rate C v (t + z) + r
 
 namespace Pays
 
 variable [Flow.Laws G.flow] {t u a b : Sheet S p C.Ω} {r s : ℝ}
-
 
 omit [Flow.Laws G.flow] in
 lemma relax (h : Pays C v t u r) (le : r ≤ s) : Pays C v t u s :=
@@ -56,7 +54,6 @@ lemma add (h : Pays C v t a r) (k : Pays C v t b s) : Pays C v t (a+b) (r+s) := 
   refine (k (z+a)).trans ?_
   rw [← add_assoc, ← add_assoc]
   exact add_le_add (h _) le_rfl
-
 
 lemma step (h : Pays C v t a r) (k : Pays C v (t+a) b s) : Pays C v t b (r+s) := by
   intro z
@@ -88,15 +85,14 @@ lemma gratis {ι : Type*} {f : ι → Sheet S p C.Ω}
 
 end Pays
 
-
 abbrev Attest (C : Ctx G.flow) (v : FinEmb F p) (t : Sheet S p C.Ω) (w : World S p C.Ω) :=
-  Sound C ⟨p,v⟩ 0 t 0 w
+  Sound C ⟨p, v⟩ 0 t 0 w
 
 lemma attest [Probing G] (C : Ctx G.flow) (v : FinEmb F p) (t) : ∃ w, Attest C v t w :=
   Probing.sound C ⟨p,v⟩ 0 t 0 fun _ => le_rfl
 
-structure Checks (C : Ctx G.flow) (v : FinEmb F p)
-    (u : Sheet S p C.Ω) (R : World S p C.Ω → Prop) : Prop where
+structure Checks (C : Ctx G.flow) (v : FinEmb F p) (u : Sheet S p C.Ω) (R : World S p C.Ω → Prop)
+    : Prop where
   forces {t w} : Attest C v t w → (∀ r ∈ u, r ∈ t) → R w
   free {t w} : Attest C v t w → R w → Pays C v t u 0
 
@@ -108,7 +104,6 @@ lemma iff (h : Checks C v a R) (e : ∀ w, R w ↔ T w) : Checks C v a T :=
 
 lemma forces_self (h : Checks C v a R) {w} (att : Attest C v a w) : R w :=
   h.forces att fun _ => id
-
 
 lemma implies [Probing G] (h : Checks C v a R) (k : Checks C v b T)
     (l : ∀ w, R w → T w) : Pays C v a b 0 := by

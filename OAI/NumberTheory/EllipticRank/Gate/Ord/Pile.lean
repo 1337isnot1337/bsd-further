@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Tone
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Solo
@@ -45,7 +46,8 @@ def nil : Pile t r a where
   packet := {
     desk := (t.kit.fresh_desk (α := Unit)).choose.bundle
     signal := fun _ => 0
-    inj := fun _ _ _ => rfl}
+    inj := fun _ _ _ => rfl
+  }
   tone := by
     intro i z p _
     rw [solo, tap, ← zero_add (Config.record ..)]
@@ -75,8 +77,9 @@ abbrev copy : Pile t s (t.adjust s a) where
   tone := by
     intro i z p h
     let j := u.rep t.toStage i
-    exact (together_solo (fun _ : u.I => x.packet) t.frame j.1
-      (t.pitch r (a := a) j.2 z ∘ x.packet.signal) p).trans (x.tone _ _ _ h)
+    exact (together_solo
+      (fun _ : u.I => x.packet)
+      t.frame j.1 (t.pitch r (a := a) j.2 z ∘ x.packet.signal) p).trans (x.tone _ _ _ h)
 
 lemma copy_pile :
     (x.copy u).pile ≤ u.copy a x.pile ∧ u.copy a x.pile ≤ (x.copy u).pile := by

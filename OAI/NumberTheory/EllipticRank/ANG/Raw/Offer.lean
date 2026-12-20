@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Solo
@@ -22,8 +23,10 @@ variable {ι : Type} [Fintype ι]
 variable {a : Chart S ι} {p q : Face ι} {f : α → A} {g : α → B}
 variable {b : Booth C α} {u v w : Config S K α} {c d : ℝ}
 
-/-- Recovering an auxiliary test from the background. If charging c,
-may use the entire test arbitrarily often in subsequent steps. -/
+/--
+Recovering an auxiliary test from the background. If charging c,
+may use the entire test arbitrarily often in subsequent steps.
+-/
 structure Offer (b : Booth C α) (u v : Config S K α) (c : ℝ) : Prop where
   good : v.Good
   le {z} : (u + z).Good → b.q (u + z + v) ≤ b.q (u + z) + c

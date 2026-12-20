@@ -24,8 +24,7 @@ variable [LogChebot]
 
 section General
 
-variable {K F : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-  [Field F] [NumberField F]
+variable {K F : Type} [Field K] [NumberField K] [IsGalois ℚ K] [Field F] [NumberField F]
 
 lemma expect_emb_comp (i : K →+* F) (g : Gal(K/ℚ)) :
     LogDensity

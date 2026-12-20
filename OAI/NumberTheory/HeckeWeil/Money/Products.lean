@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Money.Linear
 
@@ -36,12 +37,10 @@ theorem mulMM (x y : ℝ) : x < 0 → y < 0 → 0 < x * y := mul_pos_of_neg_of_n
 theorem mulPM (x y : ℝ) : 0 < x → y < 0 → x * y < 0 := mul_neg_of_pos_of_neg
 theorem mulMP (x y : ℝ) : x < 0 → 0 < y → x * y < 0 := mul_neg_of_neg_of_pos
 
-theorem mulLogP (x y : ℝ) (p : 0 < x * y) :
-    Real.log (x * y) = Real.log x + Real.log y :=
+theorem mulLogP (x y : ℝ) (p : 0 < x * y) : Real.log (x * y) = Real.log x + Real.log y :=
   Real.log_mul (left_ne_zero_of_mul p.ne') (right_ne_zero_of_mul p.ne')
 
-theorem mulLogM (x y : ℝ) (p : x * y < 0) :
-    Real.log (x * y) = Real.log x + Real.log y :=
+theorem mulLogM (x y : ℝ) (p : x * y < 0) : Real.log (x * y) = Real.log x + Real.log y :=
   Real.log_mul (left_ne_zero_of_mul p.ne) (right_ne_zero_of_mul p.ne)
 
 theorem square (x : ℝ) : 0 ≤ x * x := mul_self_nonneg _
@@ -57,13 +56,11 @@ theorem scaleSame (a b : ℕ) (x : ℝ) : Same x (qp a b * x) := by
   have p := qp_pos a b
   exact ⟨mul_nonneg p.le, mul_pos p, mul_nonpos_of_nonneg_of_nonpos p.le, mul_neg_of_pos_of_neg p⟩
 
-theorem mulScale (a b : ℕ) (x : ℝ) :
-    scale b.succ (qp a b * x) = scale a.succ x := by
+theorem mulScale (a b : ℕ) (x : ℝ) : scale b.succ (qp a b * x) = scale a.succ x := by
   unfold scale
   rw [← mul_assoc, qp_def, mul_div_cancel₀ _ (by positivity)]
 
-theorem invSame (x : ℝ) : Same x x⁻¹ :=
-  ⟨inv_nonneg.mpr, inv_pos.mpr, inv_nonpos.mpr, inv_neg''.mpr⟩
+theorem invSame (x : ℝ) : Same x x⁻¹ := ⟨inv_nonneg.mpr, inv_pos.mpr, inv_nonpos.mpr, inv_neg''.mpr⟩
 
 theorem oddSame (x : ℝ) (k : ℕ) : Same x (x ^ (k.add k).succ) := by
   have o : Odd (k.add k).succ := ⟨k, by change k + k + 1 = _; rw [two_mul]⟩
@@ -80,8 +77,7 @@ theorem evenNeg (x : ℝ) (k : ℕ) (h : x < 0) : 0 < x ^ (k.add k) :=
 theorem powZero (x : ℝ) (k : ℕ) (h : 0 ≤ x) (g : x ≤ 0) : x ^ k.succ ≤ 0 := by
   rw [le_antisymm g h, zero_pow k.succ_ne_zero]
 
-theorem powLog (x : ℝ) (n : ℕ) :
-    Real.log (x ^ n) = scale n (Real.log x) := Real.log_pow _ _
+theorem powLog (x : ℝ) (n : ℕ) : Real.log (x ^ n) = scale n (Real.log x) := Real.log_pow _ _
 
 /- Real powers. Treat nonnegative bases. -/
 
@@ -90,11 +86,11 @@ theorem rpPos (x y : ℝ) (h : 0 < x) : 0 < x ^ y := Real.rpow_pos_of_pos h _
 theorem rpZero (x y : ℝ) (h : 0 ≤ y) (g : y ≤ 0) : x ^ y = 1 := by
   rw [le_antisymm g h, Real.rpow_zero]
 
-theorem rpZeroPos (x y : ℝ) (p : 0 < y) (h : 0 ≤ x) (g : x ≤ 0) :
-    x ^ y ≤ 0 := by rw [le_antisymm g h, Real.zero_rpow p.ne']
+theorem rpZeroPos (x y : ℝ) (p : 0 < y) (h : 0 ≤ x) (g : x ≤ 0) : x ^ y ≤ 0 := by
+  rw [le_antisymm g h, Real.zero_rpow p.ne']
 
-theorem rpZeroNeg (x y : ℝ) (p : y < 0) (h : 0 ≤ x) (g : x ≤ 0) :
-    x ^ y ≤ 0 := by rw [le_antisymm g h, Real.zero_rpow p.ne]
+theorem rpZeroNeg (x y : ℝ) (p : y < 0) (h : 0 ≤ x) (g : x ≤ 0) : x ^ y ≤ 0 := by
+  rw [le_antisymm g h, Real.zero_rpow p.ne]
 
 private theorem log_rp (x y : ℝ) (h : 0 ≤ x) : Real.log (x ^ y) = y * Real.log x := by
   rcases eq_or_lt_of_le h with h | h
@@ -107,12 +103,12 @@ private theorem log_rp (x y : ℝ) (h : 0 ≤ x) : Real.log (x ^ y) = y * Real.l
 theorem rpLog (x y z : ℝ) (e : y * Real.log x = z) (h : 0 ≤ x) : Real.log (x ^ y) = z :=
   (log_rp x y h).trans e
 
-theorem rpQ (x : ℝ) (a b : ℕ) (h : 0 ≤ x) :
-    scale b.succ (Real.log (x ^ qp a b)) = scale a.succ (Real.log x) := by
+theorem rpQ (x : ℝ) (a b : ℕ) (h : 0 ≤ x)
+    : scale b.succ (Real.log (x ^ qp a b)) = scale a.succ (Real.log x) := by
   rw [log_rp x _ h, mulScale]
 
-theorem rpM (x : ℝ) (a b : ℕ) (h : 0 ≤ x) :
-    scale b.succ (Real.log (x ^ (-qp a b))) = scale a.succ (-Real.log x) := by
+theorem rpM (x : ℝ) (a b : ℕ) (h : 0 ≤ x)
+    : scale b.succ (Real.log (x ^ (- qp a b))) = scale a.succ (- Real.log x) := by
   rw [log_rp x _ h, neg_mul, ← mul_neg, mulScale]
 
 theorem sqrtP (x : ℝ) : 0 < x → 0 < √x := Real.sqrt_pos.mpr
@@ -172,7 +168,7 @@ def invRules (k i : Nat) : M Unit := do
   let h := (head · #[w.arena.v i])
   same (h ``invSame) i k
   if w.logs then
-    tell (h ``Real.log_inv) (.eq (ofId (w.l k)) (-ofId (w.l i))) true
+    tell (h ``Real.log_inv) (.eq (ofId (w.l k)) (- ofId (w.l i))) true
 
 def powRules (k i n : Nat) : M Unit := do
   let w ← read
@@ -200,9 +196,9 @@ def rpRules (k i j : Nat) : M Unit := do
   let q? := w.arena.rat? j
   clause (h ``rpPos) #[.lt 0 x] (.lt 0 z)
   clause (h ``rpNN) #[.le 0 x] (.le 0 z)
-  if !q?.any (· < 0) then
+  if ! q?.any (· < 0) then
     clause (h ``rpZeroPos) #[.lt 0 y, .le 0 x, .le x 0] (.le z 0) false (some 2)
-  if !q?.any (· > 0) then
+  if ! q?.any (· > 0) then
     clause (h ``rpZeroNeg) #[.lt y 0, .le 0 x, .le x 0] (.le z 0) false (some 2)
   if q?.isNone then
     imp (h ``rpZero) #[.le 0 y, .le y 0] (.eq z one)
@@ -254,15 +250,17 @@ def termRules (k : Nat) : M Unit := do
     let e := #[w.arena.v x]
     tell (head ``Real.exp_pos e) (.lt 0 z)
     if w.logs then tell (head ``Real.log_exp e) (.eq (ofId (w.l k)) (ofId x)) true
-  | .log x =>
-    imp (head ``logZero #[w.arena.v x]) #[.le 0 (ofId x), .le (ofId x) 0] (.eq z 0)
+  | .log x => imp (head ``logZero #[w.arena.v x]) #[.le 0 (ofId x), .le (ofId x) 0] (.eq z 0)
 
 /-- Generate basic theory, extra rules, and process inputs. -/
 def basic : M Unit := do
   let w ← read
-  for i in w.live do termRules i
-  for r in w.extra do post r true
-  for f in w.inputs do inputRules f
+  for i in w.live do
+    termRules i
+  for r in w.extra do
+    post r true
+  for f in w.inputs do
+    inputRules f
   units
   if let some l := w.l? 0 then tell (mkConst ``Real.log_zero) (.eq (ofId l) 0) true
 

@@ -67,8 +67,7 @@ lemma len_sum (s : Finset α) (x : α → L) :
   simpa [gap_eq] using gap_sup_sum s x ⊥
 
 /-- Directness defect. -/
-def redundancy (s : Finset α) (x : α → L) :=
-  (∑ i ∈ s, len (x i)) - len (s.sup x)
+def redundancy (s : Finset α) (x : α → L) := (∑ i ∈ s, len (x i)) - len (s.sup x)
 
 lemma redundancy_nonneg (s : Finset α) (x : α → L) : 0 ≤ redundancy s x :=
   sub_nonneg.mpr (len_sum ..)

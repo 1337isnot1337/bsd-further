@@ -20,9 +20,10 @@ lemma pair_eq_of_cut {X Y : Type*} [Flags X] [Flags Y] [ScoreTheory Y] {x : X} {
   rw [layer, h, ht, tailLen, sub_mul, ite_mul, zero_mul]
 
 section RotatesPair
-variable {X : Type*} [Cone X] {x x' y y' : X}
-  (hl : Rotates x x' y) (hl' : Rotates x x' y')
-  (hr : Rotates y y' x) (hr' : Rotates y y' (cadd x x'))
+variable
+  {X : Type*} [Cone X]
+  {x x' y y' : X} (hl : Rotates x x' y) (hl' : Rotates x x' y') (hr : Rotates y y' x)
+  (hr' : Rotates y y' (cadd x x'))
 include hl hl' hr hr'
 
 lemma rotates_cadd : Rotates (cadd x y) x' y' := by

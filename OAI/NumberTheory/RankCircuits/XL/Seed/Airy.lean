@@ -53,8 +53,8 @@ def Airy (r : Dance G A) (Q : Subgroup G) := r.fixed Q ≤ (r.sweep Q).range
 
 def breeze (r : Dance G A) (Q : Subgroup G) (f : A →+ B) : A →+ Q → B where
   toFun x g := f (r g x)
-  map_zero' := funext fun _ ↦ by rw [map_zero,map_zero]; rfl
-  map_add' := fun _ _ ↦ funext fun _ ↦ by rw [map_add,map_add]; rfl
+  map_zero' := funext fun _ ↦ by rw [map_zero, map_zero]; rfl
+  map_add' := fun _ _ ↦ funext fun _ ↦ by rw [map_add, map_add]; rfl
 
 omit [Finite G] in
 lemma breeze_apply (x : A) (g : Q) (f : A →+ B) :

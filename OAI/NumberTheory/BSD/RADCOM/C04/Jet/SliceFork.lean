@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Rig
 import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Bounds
@@ -22,8 +23,8 @@ variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
 open OAI.NumberTheory.RankCircuits
 open scoped Matrix
 
-private def tuft {ι : Type} [Fintype ι] (s : Slot ι) (i : ι) (M : Motif E k) (u : ℝ) :
-    Submodule KB (s.idx → KB) :=
+private def tuft {ι : Type} [Fintype ι] (s : Slot ι) (i : ι) (M : Motif E k) (u : ℝ)
+    : Submodule KB (s.idx → KB) :=
   s.row (fun _ => E.adapt _ M.P) {y | M.test u (y i)}
 
 private lemma slicer {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -82,14 +83,12 @@ private lemma slicer {ι : Type} [Fintype ι] [DecidableEq ι]
     rw [he x hx, sub_self]
     exact zero_mem _
 
-
 private def Ready (P : Label E k) (t u : ℝ) : Prop :=
-  ∀ {n b : ℕ}, b ≤ t * (n : ℝ) → ∀ z : ℕ,
-    ∃ L : Matrix (Fin n) (Fin n) KB,
-      PrefixSplit (E.adapt _ P) b z L ∧
-      (∀ x y, L x y ∈ E.packetField k) ∧
-      (∀ x y, IsIntegral ℤ (L x y)) ∧
-      ∀ (σ : Arch KB) x y, ‖σ (L x y)‖ ≤ z + Real.exp (u*n)
+  ∀ {n b : ℕ},
+    b ≤ t * (n : ℝ)
+      → ∀ z : ℕ, ∃ L : Matrix (Fin n) (Fin n) KB,
+        PrefixSplit (E.adapt _ P) b z L ∧ (∀ x y, L x y ∈ E.packetField k)
+          ∧ (∀ x y, IsIntegral ℤ (L x y)) ∧ ∀ (σ : Arch KB) x y, ‖σ (L x y)‖ ≤ z + Real.exp (u * n)
 
 private lemma ready_exists [RowSplitThm] (R : Rig a) (P : Label E k) :
     ∃ t u, R.d < t*a ∧ 0 ≤ u ∧ Ready P t u := by
@@ -103,7 +102,6 @@ private lemma ready_exists [RowSplitThm] (R : Rig a) (P : Label E k) :
   have hr := hv (Emb.av (r := none) σ) x y
   change ‖σ (L x y)‖ ≤ ‖σ z‖ + _ at hr
   rwa [map_natCast, Complex.norm_natCast] at hr
-
 
 variable {T : First} {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι} {i : ι}
 

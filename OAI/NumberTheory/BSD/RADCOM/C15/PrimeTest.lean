@@ -19,16 +19,16 @@ variable {T : Tower} {W : Coh} [W.Zonal] {a : ℕ} {M : Mix T W a}
 namespace Session
 variable (s : Session M)
 
-abbrev phi (d : Coord) (n : ℚ) (z : Post a) :=
-  d.brKey T.E z.z z.z s.q.val (n/20)
+abbrev phi (d : Coord) (n : ℚ) (z : Post a) := d.brKey T.E z.z z.z s.q.val (n / 20)
 
 abbrev bar (C : Court a) := s.v.bar s.h (M.obj C.fr C.shape)
 
-/-- A positive fraction of this cut is killed locally by the
-prime-field test. -/
+/--
+A positive fraction of this cut is killed locally by the
+prime-field test.
+-/
 def Catch (d : Coord) (n : ℚ) (z : Post a) (P : HMat ℕ) (U : W.G.Back.Cut) : Prop :=
-  0.0001 * (len U * s.h) ≤
-    W.bmass (s.bar (z.court P) U ⊓ s.ker (z.court P) (s.phi d n z))
+  0.0001 * (len U * s.h) ≤ W.bmass (s.bar (z.court P) U ⊓ s.ker (z.court P) (s.phi d n z))
 
 lemma normal : s.v.Normal := ⟨W.extended _, W.place_weight _⟩
 

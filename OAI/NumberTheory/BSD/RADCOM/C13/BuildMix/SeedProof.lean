@@ -19,8 +19,7 @@ variable {T : Tower} {W : Coh} {a : ℕ}
 section
 variable [W.Strict]
 
-private def tagged (F : Pen T W.C) (t : ℝ) : Pen T W.C :=
-  F.relabel (fun u => (F.obj u).enter t)
+private def tagged (F : Pen T W.C) (t : ℝ) : Pen T W.C := F.relabel (fun u => (F.obj u).enter t)
 
 private lemma tagged_iso (F : Pen T W.C) (t : ℝ) (D) :
     F.IsoOn (tagged F t) (fun u => (F.obj u).enter t) D :=
@@ -50,14 +49,18 @@ public theorem seedService : SeedService where
     let A := fun l => tagged (F l) (t l)
     have h (l) : S.Shows (A l) (row a) := tagged_shows (hF l) _
     have fam l := (h l).family
-    refine ⟨A, {
-      supp := hs
-      dom := fun l => (fam l).dom.trans (congrArg Pen.all (hs l))
-      ex := fun l => (fam l).ex
-      linear := fun l => (fam l).linear
-      bundle := fun l => (fam l).bun
-      colors := ?_
-    }, h⟩
+    refine ⟨
+      A,
+      {
+        supp := hs
+        dom := fun l => (fam l).dom.trans (congrArg Pen.all (hs l))
+        ex := fun l => (fam l).ex
+        linear := fun l => (fam l).linear
+        bundle := fun l => (fam l).bun
+        colors := ?_
+      },
+      h
+    ⟩
     intro l u _
     dsimp only [A]
     rw [tagged_obj]

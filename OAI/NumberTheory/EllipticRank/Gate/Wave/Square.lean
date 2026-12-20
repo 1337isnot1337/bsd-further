@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Wave.Effects
 public import OAI.NumberTheory.EllipticRank.Gate.Song.Center
@@ -17,8 +18,7 @@ open Wind hiding Chart
 open scoped Classical
 open Housing
 
-variable {t : Theater} {r : Shard} (w : t.Mic r)
-  {a : t.stock.Table} {f g : t.Note r}
+variable {t : Theater} {r : Shard} (w : t.Mic r) {a : t.stock.Table} {f g : t.Note r}
 
 lemma wave_double (h : t.Tune _ f) (a b) (i z k) :
     Agree (proj (t.dais i z) (t.ear _ (i,z,k) (t.wave w a (t.wave w b f))))

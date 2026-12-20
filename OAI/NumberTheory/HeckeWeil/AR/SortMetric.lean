@@ -27,8 +27,7 @@ open scoped Topology
 
 /-- Metrics occurring on our lattices, weak common interface. -/
 class SortMetric (L : Type*) [Lattice L] [MetricSpace L] : Prop where
-  dist_sq_chain {x y z : L} : x ≤ y → y ≤ z →
-    dist x y ^ 2 + dist y z ^ 2 ≤ dist x z ^ 2
+  dist_sq_chain {x y z : L} : x ≤ y → y ≤ z → dist x y ^ 2 + dist y z ^ 2 ≤ dist x z ^ 2
   dist_inf_right_le (x y z : L) : dist (x ⊓ z) (y ⊓ z) ≤ dist x y
   dist_sup_right_le (x y z : L) : dist (x ⊔ z) (y ⊔ z) ≤ dist x y
 
@@ -189,13 +188,15 @@ abbrev complete [BoundedOrder L] : CompleteLattice L where
   toBoundedOrder := inferInstance
   sSup s := epsilon (IsLUB s)
   sInf s := epsilon (IsGLB s)
-  isLUB_sSup s := epsilon_spec (by
-    rcases s.eq_empty_or_nonempty with h | h
-    · subst s; exact ⟨_, isLUB_empty⟩
-    · exact exists_lub s h (OrderTop.bddAbove _))
-  isGLB_sInf s := epsilon_spec (by
-    rcases s.eq_empty_or_nonempty with h | h
-    · subst s; exact ⟨_, isGLB_empty⟩
-    · exact exists_glb s h (OrderBot.bddBelow _))
+  isLUB_sSup s :=
+    epsilon_spec (by
+      rcases s.eq_empty_or_nonempty with h | h
+      · subst s; exact ⟨_, isLUB_empty⟩
+      · exact exists_lub s h (OrderTop.bddAbove _))
+  isGLB_sInf s :=
+    epsilon_spec (by
+      rcases s.eq_empty_or_nonempty with h | h
+      · subst s; exact ⟨_, isGLB_empty⟩
+      · exact exists_glb s h (OrderBot.bddBelow _))
 
 end OAI.NumberTheory.HeckeWeil.AR.SortMetric

@@ -16,18 +16,18 @@ structure Face where
   a : ℕ
   b : ℕ
   ne : a ≠ b
-  deriving DecidableEq
+deriving DecidableEq
 
 /-- Color data. -/
 @[ext]
 structure Shape where
   src : Color
   tgt : Color
-  deriving DecidableEq
+deriving DecidableEq
 
 namespace Face
 
-instance : Inhabited Face := ⟨⟨0,1,by simp⟩⟩
+instance : Inhabited Face := ⟨⟨0, 1, by simp⟩⟩
 
 variable (e f : Face)
 
@@ -35,7 +35,7 @@ def supp : Finset ℕ := {e.a, e.b}
 
 def shape : Shape := ⟨color e.a, color e.b⟩
 
-def rv : Face := ⟨e.b,e.a,e.ne.symm⟩
+def rv : Face := ⟨e.b, e.a, e.ne.symm⟩
 
 /-- Diagonal width. -/
 def diag (x y : ℝ) : HMat ℕ := x • HMat.diagId {e.a} + y • HMat.diagId {e.b}
@@ -79,8 +79,7 @@ structure Maps (σ : ℕ → ℕ) : Prop where
   b : σ e.b = f.b
 
 /-- Canonical permutation between faces, moving as few axes as possible. -/
-def perm : Perm ℕ :=
-  (swap e.a f.a).trans (swap ((swap e.a f.a) e.b) f.b)
+def perm : Perm ℕ := (swap e.a f.a).trans (swap ((swap e.a f.a) e.b) f.b)
 
 lemma perm_b : e.perm f e.b = f.b :=
   Equiv.swap_apply_left _ _
@@ -122,7 +121,6 @@ lemma bijOn (h : e.Maps f σ) : Set.BijOn σ e.supp f.supp := by
     rcases (f.mem_supp i).mp hi with rfl|rfl
     · exact ⟨e.a,e.a_mem,h.a⟩
     · exact ⟨e.b,e.b_mem,h.b⟩
-
 
 lemma eqOn {τ} (h : e.Maps f σ) (h' : e.Maps f τ) : Set.EqOn σ τ e.supp := by
   intro i hi

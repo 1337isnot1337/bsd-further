@@ -24,8 +24,7 @@ lemma charge_eq {a b} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   rw [le_antisymm_iff, C.charge_le_charge ha hb, C.charge_le_charge hb ha, ← le_antisymm_iff]
 
 /-- Inverse of charge. -/
-def uncharge (p : WithBot ℝ) : ℝ :=
-  expBot (scaleBot C.lam⁻¹ p)
+def uncharge (p : WithBot ℝ) : ℝ := expBot (scaleBot C.lam⁻¹ p)
 
 @[simp] lemma charge_uncharge (p) : C.charge (C.uncharge p) = p := by
   rw [charge, uncharge, OAI.NumberTheory.ExtendedRiemannHypothesis.logBot_expBot, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_scaleBot,

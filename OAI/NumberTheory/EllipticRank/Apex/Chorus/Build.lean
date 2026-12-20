@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Chorus.Dial
 
@@ -34,7 +35,7 @@ namespace Rehearsal
 variable {T} (R : T.Rehearsal)
 
 def atLog (u : Log S L α) : Trial R.J :=
-  ⟨α,id,Function.surjective_id,T.showAt u,by rw [Word.map_id]; exact R.held⟩
+  ⟨α, id, Function.surjective_id, T.showAt u, by rw [Word.map_id]; exact R.held⟩
 
 lemma installed {u : Log S L α} {B : Block R.J} (l : B.tape ≤ u.1) :
     (R.atLog u).Has B := by
@@ -44,8 +45,7 @@ lemma installed {u : Log S L α} {B : Block R.J} (l : B.tape ≤ u.1) :
 /-- A voice available on this block. -/
 structure Cue (B : Block R.J) (x : T.Voice) (z : Sig S L α) : Prop where
   own : B.Owns z
-  tap : ∃ a : ℝ, ∀ t : Trial R.J, t.Has B →
-    t.W.Tap (signalPull t.f z) (rod (S.core 0) a)
+  tap : ∃ a : ℝ, ∀ t : Trial R.J, t.Has B → t.W.Tap (signalPull t.f z) (rod (S.core 0) a)
   voicing (u : Log S L α) : B.tape ≤ u.1 → (T.showAt u).val 0 z = x u
 
 lemma Cue.eval {B : Block R.J} {x : T.Voice} {z} (h : R.Cue B x z)
@@ -55,33 +55,38 @@ lemma Cue.eval {B : Block R.J} {x : T.Voice} {z} (h : R.Cue B x z)
     (tap (R.atLog u) (R.installed l)).eval
   rwa [sig_id] at t
 
-/-- Eventual if holds on a dense open above first block.
-Thus combine any finite number of compilation requests. -/
+/--
+Eventual if holds on a dense open above first block.
+Thus combine any finite number of compilation requests.
+-/
 def stage : Filter (Block R.J) where
   sets := {s | ∀ B, R.first ≤ B → ∃ A, B ≤ A ∧ ∀ G, A ≤ G → G ∈ s}
-  univ_sets B _ := ⟨B,le_rfl,by simp⟩
+  univ_sets B _ := ⟨B, le_rfl, by simp⟩
   sets_of_superset h f _ l :=
-    let ⟨_,e,g⟩ := h _ l
-    ⟨_,e,fun _ le => f (g _ le)⟩
+    let ⟨_, e, g⟩ := h _ l
+    ⟨_, e, fun _ le => f (g _ le)⟩
   inter_sets h k B l :=
-    let ⟨A,a,u⟩ := h B l
-    let ⟨_,g,w⟩ := k A (l.trans a)
-    ⟨_,a.trans g,fun _ le => ⟨u _ (g.trans le),w _ le⟩⟩
+    let ⟨A, a, u⟩ := h B l
+    let ⟨_, g, w⟩ := k A (l.trans a)
+    ⟨_, a.trans g, fun _ le => ⟨u _ (g.trans le), w _ le⟩⟩
 
 omit [Finite α] [Nonempty α] in
-instance : R.stage.NeBot := Filter.neBot_iff.mpr (by
-  intro eq
-  have h : ∀ᶠ _ in R.stage, False := by simp [eq]
-  obtain ⟨_,_,k⟩ := h _ le_rfl
-  exact k _ le_rfl)
+instance : R.stage.NeBot :=
+  Filter.neBot_iff.mpr (by
+    intro eq
+    have h : ∀ᶠ _ in R.stage, False := by simp [eq]
+    obtain ⟨_, _, k⟩ := h _ le_rfl
+    exact k _ le_rfl)
 
 omit [Finite α] [Nonempty α] in
 lemma began : ∀ᶠ B in R.stage, R.first ≤ B :=
   fun B l => ⟨B,le_rfl,fun _ le => l.trans le⟩
 
-/-- Voice eventually available: there is a signal on block giving this
+/--
+Voice eventually available: there is a signal on block giving this
 voice, with tap control on all trials containing the block
-(so that we can apply `Block.project`). -/
+(so that we can apply `Block.project`).
+-/
 def Plays (x : T.Voice) := ∀ᶠ B in R.stage, ∃ z, R.Cue B x z
 
 lemma silence : R.Plays 0 :=

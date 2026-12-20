@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Tests
@@ -63,8 +64,9 @@ end StageA
 
 namespace CAL.Mixed.Valid
 
-variable [C.Rectangle] {β : Beta} {K γ ε : ℝ} {A : StageA C}
-  {m : Mixed A} (hm : m.Valid) (h : A.Valid β K γ ε)
+variable
+  [C.Rectangle]
+  {β : Beta} {K γ ε : ℝ} {A : StageA C} {m : Mixed A} (hm : m.Valid) (h : A.Valid β K γ ε)
 
 variable [C.Ab] [SectionBasic]
 

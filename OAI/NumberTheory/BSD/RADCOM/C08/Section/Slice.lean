@@ -18,9 +18,10 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet OAI.NumberTheory.HeckeWeil.AR Set
 
-variable {W : Coh} {G : QGroup} {Φ : CoreAction W G} {A : W.C.Ob}
-  {z : Z G} {s t : W.C.Slice}
-  {ι : Type*} [Fintype ι] {p q : Pens ι W.G.Cut}
+variable
+  {W : Coh} {G : QGroup} {Φ : CoreAction W G} {A : W.C.Ob} {z : Z G} {s t : W.C.Slice} {ι : Type*}
+  [Fintype ι]
+  {p q : Pens ι W.G.Cut}
 
 namespace CoreAction
 
@@ -32,8 +33,8 @@ structure Slice (Φ : CoreAction W G) (A : W.C.Ob) (s : W.C.Slice) : Prop where
   hi : Φ.Code A (W.η.slice s).hi
 
 /-- Relation between two slices. -/
-structure MoveSlice (Φ : CoreAction W G) (A : W.C.Ob) (s t : W.C.Slice) (z : Z G) :
-    Prop extends Φ.Slice A s where
+structure MoveSlice (Φ : CoreAction W G) (A : W.C.Ob) (s t : W.C.Slice) (z : Z G) : Prop
+    extends Φ.Slice A s where
   sat' : W.Sat t
   host' : t.host = A
   lower : Φ.tr A (W.η.slice s).lo z = (W.η.slice t).lo
@@ -51,8 +52,8 @@ lemma target [Φ.Basic] [Φ.Scaling] : Φ.Slice A t where
 
 variable [Φ.PScaling] [W.Metric]
 section
-variable (hp : p.Nonneg)
-  (hc : ∀ i, Φ.Code A ((W.η.slice s).pull (p.tgt i)))
+variable
+  (hp : p.Nonneg) (hc : ∀ i, Φ.Code A ((W.η.slice s).pull (p.tgt i)))
   (eq : Φ.trPens A (p.map (W.η.slice s).pull) z = q.map (W.η.slice t).pull)
 include hp hc eq
 
@@ -120,8 +121,8 @@ namespace MoveSlice
 variable (m : Φ.MoveSlice A s t z)
 include m
 section
-variable (hp : p.Nonneg)
-  (hc : ∀ i, Φ.Code A ((W.η.slice s).pull (p.tgt i)))
+variable
+  (hp : p.Nonneg) (hc : ∀ i, Φ.Code A ((W.η.slice s).pull (p.tgt i)))
   (eq : Φ.trPens A (p.map (W.η.slice s).pull) z = q.map (W.η.slice t).pull)
 include hp hc eq
 

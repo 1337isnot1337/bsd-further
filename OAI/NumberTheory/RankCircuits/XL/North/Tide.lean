@@ -11,9 +11,12 @@ open Function Filter Topology
 
 variable (p : Nat.Primes)
 
-/-- Fractional action on x, reduced. Multiplicative in x, crossed multiplicative in g.
-For inertia, depends only on the norm of x. -/
-@[expose] def hue (g : GLoc p) (x : QL p) : kL p := small p (g x / x)
+/--
+Fractional action on x, reduced. Multiplicative in x, crossed multiplicative in g.
+For inertia, depends only on the norm of x.
+-/
+@[expose]
+def hue (g : GLoc p) (x : QL p) : kL p := small p (g x / x)
 
 variable {p} {x y : QL p} {g h : GLoc p}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Projection
@@ -16,9 +17,10 @@ variable {A B D : Type}
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
 
 section Fresh
-variable {S : Scene} {K : Type} [Field K] [NumberField K]
-    (C : Config.Costs S K) (a : Chart S ι) (k : Sector ι)
-    (A : Type) [Finite A] [Nonempty A]
+variable
+  {S : Scene} {K : Type} [Field K] [NumberField K]
+  (C : Config.Costs S K) (a : Chart S ι) (k : Sector ι)
+  (A : Type) [Finite A] [Nonempty A]
 
 lemma fresh_hue :
     Hue a (sectorStation C a k A) k id :=

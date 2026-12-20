@@ -16,7 +16,6 @@ open scoped Classical
 
 variable {K : Type*} [Field K] [NumberField K]
 
-
 def divAdd : Additive Kˣ →+ D K where
   toFun x := divisor x.toMul.val
   map_zero' := divisor_one
@@ -26,18 +25,17 @@ namespace D
 
 def principal (F : D K) : AddSubgroup (awayGroup F.bad) where
   carrier := {J | ∃ x : Kˣ, Near F x ∧ divisor (x : K) = J.val}
-  zero_mem' := ⟨1,Near.one _,divisor_one⟩
+  zero_mem' := ⟨1, Near.one _, divisor_one⟩
   add_mem' := by
-    rintro _ _ ⟨x,hx,e⟩ ⟨y,hy,e'⟩
-    exact ⟨x*y,hx.mul hy,(divisor_mul x.ne_zero y.ne_zero).trans (congrArg₂ _ e e')⟩
+    rintro _ _ ⟨x, hx, e⟩ ⟨y, hy, e'⟩
+    exact ⟨x * y, hx.mul hy, (divisor_mul x.ne_zero y.ne_zero).trans (congrArg₂ _ e e')⟩
   neg_mem' := by
-    rintro _ ⟨x,hx,e⟩
-    exact ⟨x⁻¹,by simpa using hx.inv,by simp [divisor_inv,e]⟩
+    rintro _ ⟨x, hx, e⟩
+    exact ⟨x⁻¹, by simpa using hx.inv, by simp [divisor_inv, e]⟩
 
 abbrev Ray (F : D K) := awayGroup F.bad ⧸ F.principal
 
-def ray (F : D K) : D K →+ F.Ray :=
-  (QuotientAddGroup.mk' _).comp (toAway F.bad)
+def ray (F : D K) : D K →+ F.Ray := (QuotientAddGroup.mk' _).comp (toAway F.bad)
 
 lemma ray_mk {F : D K} (J : awayGroup F.bad) : F.ray J.val = (J : F.Ray) :=
   congrArg _ (Subtype.ext (Away.cut_eq J.property) : toAway _ J.val = J)
@@ -108,11 +106,9 @@ end D
 variable {A B : Type*} [AddCommGroup A] [AddCommGroup B]
 variable {q : D K →+ A} {t u : Finset (V K)} {F G I J : D K}
 
-def Respects (F : D K) (q : D K →+ A) : Prop :=
-  ∀ (x : Kˣ), Near F x → q (divisor (x : K)) = 0
+def Respects (F : D K) (q : D K →+ A) : Prop := ∀ (x : Kˣ), Near F x → q (divisor (x : K)) = 0
 
-def Smooth (t : Finset (V K)) (q : D K →+ A) : Prop :=
-  ∃ n, Respects (deep t n) q
+def Smooth (t : Finset (V K)) (q : D K →+ A) : Prop := ∃ n, Respects (deep t n) q
 
 lemma Respects.mono (h : Respects F q) (le : F ≤ G) : Respects G q :=
   fun x hx ↦ h x (hx.mono le)
@@ -175,7 +171,7 @@ lemma IsSmoothQuot.mono (h : IsSmoothQuot t q) (s : t ⊆ u) : IsSmoothQuot u q 
 def awayImage (t : Finset (V K)) (q : D K →+ A) : AddSubgroup A := (awayGroup t).map q
 
 def toImage (t : Finset (V K)) (q : D K →+ A) : D K →+ awayImage t q :=
-  (q.comp (cut t)).codRestrict _ (fun I ↦ ⟨_,away_cut t I,rfl⟩)
+  (q.comp (cut t)).codRestrict _ (fun I ↦ ⟨_, away_cut t I, rfl⟩)
 
 omit [NumberField K] in
 lemma Away.toImage_val (h : Away t I) (q : D K →+ A) : (toImage t q I).val = q I :=

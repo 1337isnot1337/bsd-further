@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Wash
@@ -29,9 +30,7 @@ lemma fee_add [Add A] (g : τ.Good X) {x y : E.Ω → A}
 lemma live_const {x : E.Ω → A} (e : ∀ u v, x u = x v) : τ.Live X x :=
   .le (Flow.Test.exact_le.mpr fun _ _ _ => e _ _)
 
-variable {T : SKU E.K A} {r r' s s' b b' : ℝ}
-    {x y u v : E.Ω → A → ℤ}
-    {f g : E.Ω → A → ZMod m}
+variable {T : SKU E.K A} {r r' s s' b b' : ℝ} {x y u v : E.Ω → A → ℤ} {f g : E.Ω → A → ZMod m}
 
 lemma Clear.mono (h : Clear k T r s x) (hr : r ≤ r') (hs : s ≤ s') :
     Clear k T r' s' x where

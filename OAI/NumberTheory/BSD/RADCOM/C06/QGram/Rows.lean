@@ -21,8 +21,7 @@ namespace HMat
 variable {ι κ : Type}
 
 /-- Hermitian pairing on row vectors. -/
-def rowPair (A : HMat ι) (x y : QRow ι) : ℍ :=
-  (x * A.mat * y.adj) () ()
+def rowPair (A : HMat ι) (x y : QRow ι) : ℍ := (x * A.mat * y.adj) () ()
 
 variable (A : HMat ι) (x y z : QRow ι)
 

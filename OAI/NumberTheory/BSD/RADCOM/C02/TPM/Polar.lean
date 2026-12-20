@@ -20,8 +20,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.TPM
 
 section
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [DecidableEq E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [DecidableEq E]
 
 public lemma width_half {s : Finset E} (hs : s.Nonempty) {p a b : E} (h : p+p = a+b) :
     width (insert p (insert a s)) + width (insert p (insert b s)) + width s ≤
@@ -77,7 +77,7 @@ end
 
 namespace Tile
 
-public abbrev Axis (m : ℕ) := Fin (m^2)
+public abbrev Axis (m : ℕ) := Fin (m ^ 2)
 public abbrev Box (m : ℕ) := EuclideanSpace ℝ (Axis m)
 public abbrev Sign (m : ℕ) := Axis m → Bool
 

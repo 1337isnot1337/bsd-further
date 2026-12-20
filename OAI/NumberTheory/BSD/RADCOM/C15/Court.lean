@@ -21,14 +21,15 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Mix
 open Sheet LitMult
 
-@[ext] structure Court (a : ℕ) where
+@[ext]
+structure Court (a : ℕ) where
   fr : Frame a
   shape : HMat ℕ
 
 variable {T : Tower} {W : Coh} {a : ℕ} {M : Mix T W a}
 variable {A B C : Court a} {E : Curve}
 
-abbrev Post.court (p : Post a) (Q : HMat ℕ) : Court a := ⟨p.fr,Q⟩
+abbrev Post.court (p : Post a) (Q : HMat ℕ) : Court a := ⟨p.fr, Q⟩
 
 namespace Court
 
@@ -72,14 +73,12 @@ structure Session (M : Mix T W a) where
   small : h ≤ 0.0001 * logPrime q
 
 namespace Session
-variable [W.Zonal] (s : Session M)
-  {k l : Key T.E} {X : W.C.Back.Cut}
+variable [W.Zonal] (s : Session M) {k l : Key T.E} {X : W.C.Back.Cut}
 
 abbrev v := W.place s.q
 abbrev obj (A : Court a) := s.v.bred s.h (M.obj A.fr A.shape)
 abbrev top (A : Court a) := (s.obj A).full
-abbrev arr (A : Court a) (k : Key T.E) :=
-  M.redShort s.v s.h A.fr A.shape k.d k.m
+abbrev arr (A : Court a) (k : Key T.E) := M.redShort s.v s.h A.fr A.shape k.d k.m
 
 def ker (A : Court a) (k : Key T.E) := (s.arr A k).ker
 

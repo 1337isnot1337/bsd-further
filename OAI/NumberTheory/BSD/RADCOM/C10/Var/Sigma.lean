@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.World
@@ -25,8 +26,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Walk
 open Filter Topology DualVar Drift OAI.NumberTheory.HeckeWeil.AR
 open scoped RealInnerProductSpace
 
-variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
-  [Finite D] {G : Sheet} [G.Length]
+variable
+  {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} [Finite D]
+  {G : Sheet} [G.Length]
   {S T : Stage s Ω a} {g : HMat D} {U : Ultrafilter (HMat D)}
 
 local notation "𝕌" => (U : Filter (HMat D))
@@ -89,7 +91,6 @@ lemma euler_lift :
 
 end Frame
 
-
 namespace World
 
 variable (w : World s Ω a G) {i j : w.r.Idx}
@@ -141,7 +142,6 @@ lemma sigma_strong {A : (w.r.stage i).Tpl} {Q} (h : (w.r.stage i).Strong 0 A Q) 
   filter_upwards [(h.lower w.hy c hc).filter_mono hU.near, hU.pd, w.diff_rank hU A]
     with Z hZ hz hd using (hZ (by simpa) hd).le
 
-
 variable [Finite C]
 
 lemma sigma_le [s.FirstVar] [s.PosReturn] (A : (w.r.stage i).Tpl) :
@@ -162,7 +162,6 @@ lemma sigma_le [s.FirstVar] [s.PosReturn] (A : (w.r.stage i).Tpl) :
   have hline : HasDerivAt (fun t : ℝ => Z + t • w.Y) w.Y 0 := by
     simpa using ((hasDerivAt_id' (0 : ℝ)).smul_const w.Y).const_add Z
   exact ((hu A).le (hd.hasFDerivAt.comp_hasDerivAt_of_eq _ hline (by simp))).trans hv.le
-
 
 omit [Finite C] in
 lemma sigma_T (F : w.frame i) :

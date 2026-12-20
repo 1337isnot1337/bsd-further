@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Support
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Support
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -17,8 +17,7 @@ variable {Ω Ω' α β : Type}
 namespace Reel
 
 /-- Fresh raw stock. -/
-def germ (C : Costs S K) (α : Type) : Reel C α α :=
-  ⟨fun _ => ⟨send 0 id, 0⟩, id⟩
+def germ (C : Costs S K) (α : Type) : Reel C α α := ⟨fun _ => ⟨send 0 id, 0⟩, id⟩
 
 @[simp] lemma germ_cfg (s) : ((germ C α).shot s).cfg = send 0 id := rfl
 @[simp] lemma germ_q (s) : ((germ C α).shot s).q = 0 := rfl
@@ -90,16 +89,14 @@ lemma fresh_bound (v : Flavor K) {T : Config S K α} (hT : T.Good)
 
 variable {I : Type} [Fintype I]
 
-def array (S : Scene) (b : I → Band) (f : I → α → 𝓞 K) : Config S K α :=
-  ∑ i, mask (b i) (f i) 0 1
+def array (S : Scene) (b : I → Band) (f : I → α → 𝓞 K) : Config S K α := ∑ i, mask (b i) (f i) 0 1
 
 variable {b : I → Band} {f : I → α → 𝓞 K}
 
 omit [NumberField K] [Finite α] [Nonempty α] in
 lemma good_array : (array S b f).Good := by simp [array]
 
-def mark (C : Costs S K) (b : I → Band) (f : I → α → 𝓞 K) :=
-  (fresh C α).upgrade (array S b f)
+def mark (C : Costs S K) (b : I → Band) (f : I → α → 𝓞 K) := (fresh C α).upgrade (array S b f)
 
 lemma mark_ready : (mark C b f).Ready := fresh_ready.upgrade good_array
 

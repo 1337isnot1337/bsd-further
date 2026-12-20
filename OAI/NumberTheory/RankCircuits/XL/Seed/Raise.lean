@@ -32,8 +32,7 @@ private lemma norm_spool (x) : ‖ι x‖ = ‖x‖ := by
   rw [IsScalarTower.algebraMap_apply _ ℚ_[trio],norm_algebraMap,norm_one,mul_one]
   rfl
 
-private def lift (j : ZMod (trio.val ^ r)) :=
-  toZModPow r (uh j.val)
+private def lift (j : ZMod (trio.val ^ r)) := toZModPow r (uh j.val)
 
 private lemma close {x y : ℤ_[trio]} :
     toZModPow r x = toZModPow r y ↔ dist x y ≤ rad ^ r := by
@@ -177,16 +176,15 @@ end Raise
 open scoped ModularForm
 
 /-- Weight raising only changes the power of three in the level. -/
-theorem raiseWeight [Analytic.Lantern] {m : ℕ} (hn : 0 < m) (hm : 3 ∣ m)
-    (f : ModularForm (Gamma1 m) 1) (hf : Doffs f m)
-    {t t' : Nat.Primes → ℤ_[trio]}
-    (coeff : GoodDoff (fun n ↦ (qExpansion 1 f).coeff n) t)
-    (twist : ∀ᶠ q : Nat.Primes in cofinite, t' q = uh q * t q) :
-    Bud trio m t' := by
+theorem raiseWeight
+    [Analytic.Lantern]
+    {m : ℕ} (hn : 0 < m) (hm : 3 ∣ m) (f : ModularForm (Gamma1 m) 1) (hf : Doffs f m)
+    {t t' : Nat.Primes → ℤ_[trio]} (coeff : GoodDoff (fun n ↦ (qExpansion 1 f).coeff n) t)
+    (twist : ∀ᶠ q : Nat.Primes in cofinite, t' q = uh q * t q)
+    : Bud trio m t' := by
   have : NeZero m := ⟨hn.ne'⟩
   intro r
-  obtain ⟨F,hF⟩ := Raise.dolls hm
-    (L := m * trio.val ^ (r*2)) (dvd_mul_right ..)
-    (r := r) (by rw [pow_mul]; apply dvd_mul_left)
-    f hf coeff.2.1
-  exact ⟨_,F,Raise.fresh coeff twist hF⟩
+  obtain ⟨F, hF⟩ :=
+    Raise.dolls hm (L := m * trio.val ^ (r * 2)) (dvd_mul_right ..) (r := r)
+      (by rw [pow_mul]; apply dvd_mul_left) f hf coeff.2.1
+  exact ⟨_, F, Raise.fresh coeff twist hF⟩

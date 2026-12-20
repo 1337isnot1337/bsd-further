@@ -14,16 +14,15 @@ import Mathlib.Tactic.LinearCombination
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 
-variable {G H V W : Type*} [AddCommGroup G] [AddCommGroup H]
-  [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
+variable
+  {G H V W : Type*}
+  [AddCommGroup G] [AddCommGroup H] [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
 
 /-- Parallelogram identity. -/
-def Para (f : G → V) : Prop :=
-  ∀ x y, f (x+y) + f (x-y) = (2:ℝ) • (f x + f y)
+def Para (f : G → V) : Prop := ∀ x y, f (x + y) + f (x - y) = (2 : ℝ) • (f x + f y)
 
 /-- Polarization (normalized to agree on diagonal). -/
-def polar (f : G → V) (x y : G) : V :=
-  (1/2:ℝ) • (f (x+y) - f x - f y)
+def polar (f : G → V) (x y : G) : V := (1 / 2 : ℝ) • (f (x + y) - f x - f y)
 
 lemma plus_two_polar (f : G → V) (x y : G) :
     f x + f y + (2:ℝ) • polar f x y = f (x+y) := by

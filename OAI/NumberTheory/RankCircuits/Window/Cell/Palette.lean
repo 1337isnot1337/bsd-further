@@ -15,7 +15,6 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 abbrev Style := ℝ
 
 namespace Palette
@@ -38,14 +37,12 @@ lemma wrap_wrap (x : ℝ) : wrap (wrap x) = wrap x := wrap_self (wrap_mem x)
     funext (toIocMod_eq_sub_fract_mul width_pos 0)]
   fun_prop
 
-def law : Measure ℝ :=
-  (ENNReal.ofReal width)⁻¹ • volume.restrict (Ioc 0 width)
+def law : Measure ℝ := (ENNReal.ofReal width)⁻¹ • volume.restrict (Ioc 0 width)
 
 instance : IsProbabilityMeasure law := by
   constructor
   simp [law]
-  exact ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr width_pos).ne'
-    ENNReal.ofReal_ne_top
+  exact ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr width_pos).ne' ENNReal.ofReal_ne_top
 
 lemma int_law (f : ℝ → ℝ) :
     ∫ x, f x ∂law = width⁻¹ * ∫ x in (0:ℝ)..width, f x := by
@@ -65,7 +62,7 @@ lemma int_rotate (t : ℝ) (f : ℝ → ℝ) :
     (fun _ hx => congrArg f (wrap_self hx)))
 
 /-- The style at relative coordinate t. -/
-def atStyle (t : ℝ) (a : Style) : Style := wrap (t+a)
+def atStyle (t : ℝ) (a : Style) : Style := wrap (t + a)
 
 @[fun_prop] lemma meas_atStyle : Measurable (Function.uncurry atStyle) := by
   unfold Function.uncurry atStyle; fun_prop
@@ -81,9 +78,9 @@ lemma at_mp (t : ℝ) : MeasurePreserving (atStyle t) law law := by
   exact aestronglyMeasurable_const.indicator hs
 
 def z (x : ℝ) : ℝ := exp (wrap x / 2)
-def C (X : ℝ) (a : Style) : ℝ := z a * (2*X^4)
+def C (X : ℝ) (a : Style) : ℝ := z a * (2 * X ^ 4)
 def norm : ℝ := ∫ x, exp (-wrap x) ∂law
-def f (x : ℝ) : ℝ := exp (-wrap x) / norm
+def f (x : ℝ) : ℝ := exp (- wrap x) / norm
 
 @[fun_prop] lemma meas_z : Measurable z := by unfold z; fun_prop
 @[fun_prop] lemma meas_C (X : ℝ) : Measurable (C X) := by unfold C; fun_prop

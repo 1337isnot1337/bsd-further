@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Burn.Hydro
 public import OAI.NumberTheory.RankCircuits.Aero.Board
@@ -79,7 +80,7 @@ lemma pot_eq :
   rfl
 
 /-- Gross gas price including center taps. -/
-def gross := (c.gas d n i).gross (d.price i) (a/i.t) (fun j => h j/i.t)
+def gross := (c.gas d n i).gross (d.price i) (a / i.t) (fun j => h j / i.t)
 
 variable [Finite α]
 

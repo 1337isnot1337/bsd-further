@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Money.Parse
 
@@ -23,17 +24,20 @@ open Lean
 structure Port where
   x : Nat
   l : Nat
-  deriving Inhabited
+deriving Inhabited
 
 def Lin.ofId (x : Nat) : Lin := if x == 0 then .zero else .var x
 
-/-- Contrapose an implication (must involve inequalities only), moving premise
+/--
+Contrapose an implication (must involve inequalities only), moving premise
 `idx` to conclusion, negating the old conclusion and putting it first.
-Not for learned rules (`lemma?` must be `none`). -/
+Not for learned rules (`lemma?` must be `none`).
+-/
 def Rule.contra (v : Search.Env) (r : Rule) (idx : Nat) : Rule :=
   let u := r.deps[idx]!
   let deps := #[r.out.opposite] ++ r.deps.eraseIdx! idx
-  { r with
+  {
+    r with
     out := u.opposite
     deps
     pf := fun hs => Id.run do
@@ -44,8 +48,9 @@ def Rule.contra (v : Search.Env) (r : Rule) (idx : Nat) : Rule :=
       let p := r.pf (other.insertIdx! idx (.bvar 0))
       let n := if r.out.rel == .le then ``absurdLe else ``absurdLt
       let bad := mkApp4 (mkConst n) (r.out.l.expr v) (r.out.r.expr v) p (.bvar k)
-      let root := mkApp3 (mkConst (if u.rel == .le then ``refuteLe else ``refuteLt))
-        (u.l.expr v) (u.r.expr v) (mkLambda `p .default (u.expr v) bad)
+      let root :=
+        mkApp3 (mkConst (if u.rel == .le then ``refuteLe else ``refuteLt)) (u.l.expr v) (u.r.expr v)
+          (mkLambda `p .default (u.expr v) bad)
       let tys := deps.map (Fact.expr v)
       let ty := tys.foldr (mkForall `p .default) (u.opposite.expr v)
       let f := mkApp2 (mkConst ``protectCut) ty (tys.foldr (mkLambda `p .default) root)
@@ -56,33 +61,41 @@ namespace Closure
 
 structure State extends Problem where
   logs : Bool
-  /-- IDs of the active terms (closed under subterms, in a topological order).
+  /--
+  IDs of the active terms (closed under subterms, in a topological order).
   Can be a small subset of the arena: pruning and derived terms
-  that don't survive normalization. -/
+  that don't survive normalization.
+  -/
   live : Array Nat := #[]
   seen : Nat := 0
-  /-- Reductions of `y * log x` at live `rpow` terms with `y` nonliteral,
-  if `logs`. -/
+  /--
+  Reductions of `y * log x` at live `rpow` terms with `y` nonliteral,
+  if `logs`.
+  -/
   powers : Std.HashMap Nat Reduction := {}
   /-- Extra rules (extensions can contribute). -/
   extra : Array Rule := #[]
-  deriving Inhabited
+deriving Inhabited
 
 abbrev M := StateM State
 
-@[inline] def build {α} (b : Build α) : M α :=
+@[inline]
+def build {α} (b : Build α) : M α :=
   modifyGet fun s =>
     let (r, a) := b s.arena
     (r, { s with arena := a })
 
-/-- Activate a term, closing under subterms and generated powers auxiliary terms.
+/--
+Activate a term, closing under subterms and generated powers auxiliary terms.
 For termination, `rpow` depth doesn't increase on subterms, and
-strictly decreases on the generated term. -/
+strictly decreases on the generated term.
+-/
 partial def need (i : Nat) : M Unit := do
   if (← get).seen.testBit i then return
   let op := (← get).arena.op i
   modify fun s => { s with seen := s.seen ||| (1 <<< i) }
-  for x in op.args do need x
+  for x in op.args do
+    need x
   modify fun s => { s with live := s.live.push i }
   if (← get).logs then
     if let .rpow x y := op then
@@ -109,19 +122,23 @@ structure World extends Closure.State where
   links : Std.HashMap Nat Nat := {}
   /-- index of log 2, used for dyadic comparisons if logs -/
   L : Nat := 0
-  deriving Inhabited
+deriving Inhabited
 
-@[inline] def World.l? (w : World) (x : Nat) := w.links[x]?
-@[inline] def World.l (w : World) (x : Nat) := w.links[x]!
+@[inline]
+def World.l? (w : World) (x : Nat) := w.links[x]?
+@[inline]
+def World.l (w : World) (x : Nat) := w.links[x]!
 
 namespace Closure
 abbrev W := StateM World
 
-def mark (x : Nat) : W Unit := modify fun w =>
-  if (w.l? x).isSome then w
-  else
-    let (t, a) := Build.mk (.log x) w.arena
-    { w with arena := a, ports := w.ports.push ⟨x, t.id⟩, links := w.links.insert x t.id }
+def mark (x : Nat) : W Unit :=
+  modify fun w =>
+    if (w.l? x).isSome then
+      w
+    else
+      let (t, a) := Build.mk (.log x) w.arena
+      { w with arena := a, ports := w.ports.push ⟨x, t.id⟩, links := w.links.insert x t.id }
 
 partial def literal (x : Nat) : W Unit := do
   match (← get).arena.op x with
@@ -157,16 +174,18 @@ def finish (s : State) : World := Id.run do
 
 end Closure
 
-/-- Static rule database. Picker queues contain those rules to be tried as splitters
+/--
+Static rule database. Picker queues contain those rules to be tried as splitters
 by scanning for violations. They're intended to cover (logically) all the rules
-modulo linear arithmetic and unconditional facts. -/
+modulo linear arithmetic and unconditional facts.
+-/
 structure DB where
   rules : Array Rule := #[]
   urgent : Array Rule := #[]
   picker : Array Rule := #[]
   /-- Potential value-space constraints for guiding bridge comparisons. -/
   rows : Array Fact := #[]
-  deriving Inhabited
+deriving Inhabited
 
 namespace DB
 abbrev M := ReaderT World (StateM DB)
@@ -178,27 +197,39 @@ def post (r : Rule) (row := false) (pick := true) (urgent := false) : M Unit :=
   modify fun d =>
     let d := { d with rules := d.rules.push r }
     let d := if row then { d with rows := d.rows.push r.out } else d
-    if !pick || r.skipLP || r.deps.isEmpty then d
-    else if urgent then { d with urgent := d.urgent.push r }
-    else { d with picker := d.picker.push r }
+    if !pick || r.skipLP || r.deps.isEmpty then
+      d
+    else if urgent then {
+      d with
+      urgent := d.urgent.push r
+    }
+    else {
+      d with
+      picker := d.picker.push r
+    }
 
-def tell (pf : Expr) (out : Fact) (row := false) : M Unit :=
-  post (.unit out pf) row
+def tell (pf : Expr) (out : Fact) (row := false) : M Unit := post (.unit out pf) row
 
 def base (pf : Expr) (out : Fact) : M Unit := tell pf out true
 
 def imp (pf : Expr) (deps : Array Fact) (out : Fact) (row := false) : M Unit :=
   post { out, deps, pf := mkAppN pf } row
 
-/-- LP-redundant implication. Only if conclusion follows *linearly*
-from premises and unit facts. (Avoid cycles of skipped facts.) -/
+/--
+LP-redundant implication. Only if conclusion follows *linearly*
+from premises and unit facts. (Avoid cycles of skipped facts.)
+-/
 def red (pf : Expr) (deps : Array Fact) (out : Fact) : M Unit :=
   post { out, deps, pf := mkAppN pf, skipLP := true }
 
-/-- Also add contrapositives. For clauses on inequalities only. Can
-designate a contrapositive as preferred direction for searching. -/
-def clause (pf : Expr) (deps : Array Fact) (out : Fact)
-    (redundant := false) (prefer : Option Nat := none) (urgent := false) : M Unit := do
+/--
+Also add contrapositives. For clauses on inequalities only. Can
+designate a contrapositive as preferred direction for searching.
+-/
+def clause
+    (pf : Expr) (deps : Array Fact) (out : Fact)
+    (redundant := false) (prefer : Option Nat := none) (urgent := false)
+    : M Unit := do
   let r : Rule := { out, deps, pf := mkAppN pf, skipLP := redundant }
   post r (pick := prefer.isNone) (urgent := urgent)
   for i in [:deps.size] do

@@ -19,7 +19,7 @@ abbrev Duo (r : Shard) := z.stage.Pair r
 
 /-- Cyclic recording. -/
 def record : z.Song r →+ (z.Raw r).Label where
-  toFun f i := (z.Raw r).coord.symm (fun a => z.encode (f (i,a.1)) a.2)
+  toFun f i := (z.Raw r).coord.symm (fun a => z.encode (f (i, a.1)) a.2)
   map_zero' := by funext; simp; rfl
   map_add' _ _ := by funext; simp
 
@@ -28,8 +28,8 @@ lemma record_coord (f : z.Song r) (v : z.Seat r) (i) :
   congrFun ((z.Raw r).coord.apply_symm_apply _) _
 
 /-- Canonical playback. -/
-def replay (b : (z.Raw r).Label) : z.Song r :=
-  fun v => z.decode (fun i => ((z.Raw r).coord (b v.1) (v.2,i)).valMinAbs)
+def replay (b : (z.Raw r).Label) : z.Song r := fun v =>
+  z.decode (fun i => ((z.Raw r).coord (b v.1) (v.2, i)).valMinAbs)
 
 lemma replay_coord (b : (z.Raw r).Label) (v) (i) :
     z.encode (z.replay b v) i = ((z.Raw r).coord (b v.1) (v.2,i)).valMinAbs :=
@@ -53,8 +53,7 @@ lemma channel_ext {b c : (z.Duo r).Sig}
     ((z.pack r).injective (funext fun j => h (.inl j)))
     ((z.pack r).injective (funext fun j => h (.inr j)))
 
-abbrev album (b : (z.Duo r).Label) (a) :=
-  z.replay (fun i => z.channel a (b i))
+abbrev album (b : (z.Duo r).Label) (a) := z.replay (fun i => z.channel a (b i))
 
 lemma album_injective : Function.Injective (@album z r) :=
   fun _ _ h => funext fun _ => z.channel_ext fun a =>

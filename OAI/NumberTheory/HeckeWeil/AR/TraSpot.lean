@@ -15,12 +15,10 @@ namespace Spot
 
 attribute [local instance] longitudeTheory
 
-variable {X Y : Type*} [Cone X] [Cat Y] {R : X → Y}
-    (hR : IsSolar R) {d x : X}
+variable {X Y : Type*} [Cone X] [Cat Y] {R : X → Y} (hR : IsSolar R) {d x : X}
 
 /-- Point in the transverse space reached by launch (for lit x). -/
-def spot (d x : X) : Tra (hR.dir d) :=
-  point _ (fun t => hR.launch (hR.dir d t) x)
+def spot (d x : X) : Tra (hR.dir d) := point _ (fun t => hR.launch (hR.dir d t) x)
 
 include hR
 
@@ -130,12 +128,13 @@ lemma lim_spot_dil (hx : Lit R d x) (s : ℝ) :
 
 def spotRay (hx : Lit R d x) : Tits (Tra (hR.dir d)) where
   path s := spot hR d (dil s x)
-  isRay := isRay_of_dist (v := size (hR.dir x 1)) fun {s t} hs ht =>
-    tendsto_nhds_unique ((lim_spot_dil hR hx s).dist (lim_spot_dil hR hx t)) (by
-      simp only [dist_flow_time _ _ hs ht]
-      exact tendsto_const_nhds)
-  nonpos _ hs := size_eq_zero.mp ((size_spot hR (lit_scale hR hx _)).trans (by
-    rw [dil_nonpos hs, size_zero]))
+  isRay :=
+    isRay_of_dist (v := size (hR.dir x 1)) fun {s t} hs ht =>
+      tendsto_nhds_unique ((lim_spot_dil hR hx s).dist (lim_spot_dil hR hx t)) (by
+        simp only [dist_flow_time _ _ hs ht]
+        exact tendsto_const_nhds)
+  nonpos _ hs :=
+    size_eq_zero.mp ((size_spot hR (lit_scale hR hx _)).trans (by rw [dil_nonpos hs, size_zero]))
 
 lemma chord_spot (hx : Lit R d x) {k : ℝ} (hk : 1 ≤ k) :
     chord 0 (spot hR d (dil k x)) (fraction 1 k) = spot hR d x := by

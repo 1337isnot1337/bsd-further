@@ -26,8 +26,7 @@ lemma line_pull_sum {ι : Type*} (s : Finset ι) (L : ι → Line X) (f : Y ⟶ 
   map_sum (Line.pullAdd f) L s
 
 /-- Poincaré line on a pair. Definitionally `Curve.poincare`. -/
-def P (x y : X ⟶ M) : Line X :=
-  theta.pull (x+y) - (theta.pull x + theta.pull y)
+def P (x y : X ⟶ M) : Line X := theta.pull (x + y) - (theta.pull x + theta.pull y)
 
 lemma P_comm (x y : X ⟶ M) : P x y = P y x := by
   rw [P, P, add_comm x, add_comm (theta.pull x)]
@@ -46,8 +45,7 @@ section Psum
 variable [Fintype I] [Fintype J] [Fintype K]
 
 /-- Paired Poincaré line. -/
-def Psum (x y : X ⟶ mp I) : Line X :=
-  ∑ i, P (x ≫ axis i) (y ≫ axis i)
+def Psum (x y : X ⟶ mp I) : Line X := ∑ i, P (x ≫ axis i) (y ≫ axis i)
 
 lemma Psum_comm (x y : X ⟶ mp I) : Psum x y = Psum y x :=
   Finset.sum_congr rfl fun _ _ => P_comm ..
@@ -101,15 +99,15 @@ end Psum
 /-- A twist on one curve. -/
 inductive IsTwist : Line M → ℤ → Prop where
   | zero : IsTwist 0 0
-  | step (b : Γ) (n : ℤ) : IsTwist (theta.pull (stepM b n)) (n^2)
-  | add {L N d e} : IsTwist L d → IsTwist N e → IsTwist (L+N) (d+e)
+  | step (b : Γ) (n : ℤ) : IsTwist (theta.pull (stepM b n)) (n ^ 2)
+  | add {L N d e} : IsTwist L d → IsTwist N e → IsTwist (L + N) (d + e)
   | neg {L d} : IsTwist L d → IsTwist (-L) (-d)
 
 /-- A matrix twist on a power. -/
 inductive IsMat {I : Type} [Fintype I] : Line (mp I) → Matrix I I ℤ → Prop where
   | zero : IsMat 0 0
   | row (b : Γ) (v : I → ℤ) : IsMat (theta.pull (row b v)) (outer v)
-  | add {L N T S} : IsMat L T → IsMat N S → IsMat (L+N) (T+S)
+  | add {L N T S} : IsMat L T → IsMat N S → IsMat (L + N) (T + S)
   | neg {L T} : IsMat L T → IsMat (-L) (-T)
 
 private lemma exists_countable_span {ι G : Type*} [Countable ι] [AddCommGroup G] (f : ι → G) :
@@ -174,7 +172,7 @@ lemma countable : Set.Countable {L : Line M | ∃ d, IsTwist L d} := by
 instance : Countable {L : Line M // ∃ d, IsTwist L d} := countable.to_subtype
 
 instance (d : ℤ) : Countable {L // IsTwist L d} :=
-  (countable.mono (s₁ := {L | IsTwist L d}) (by intro _ h; exact ⟨d,h⟩)).to_subtype
+  (countable.mono (s₁ := {L | IsTwist L d}) (by intro _ h; exact ⟨d, h⟩)).to_subtype
 
 end IsTwist
 
@@ -225,7 +223,7 @@ lemma countable : Set.Countable {L : Line (mp I) | ∃ d, IsMat L d} := by
 instance : Countable {L : Line (mp I) // ∃ d, IsMat L d} := countable.to_subtype
 
 instance (d : Matrix I I ℤ) : Countable {L // IsMat L d} :=
-  (countable.mono (s₁ := {L | IsMat L d}) (by intro _ h; exact ⟨d,h⟩)).to_subtype
+  (countable.mono (s₁ := {L | IsMat L d}) (by intro _ h; exact ⟨d, h⟩)).to_subtype
 
 end IsMat
 

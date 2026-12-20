@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Mask.Wall
@@ -18,8 +19,7 @@ variable {ι : Type} [Fintype ι] {a : Chart S ι} {k : Sector ι}
 open DeskTheory.Proof Config Set
 open scoped Classical
 
-private def tilt (u : ℝ) (i : ι) (r : ℝ) :=
-  r • coord (some i) - u • coord none
+private def tilt (u : ℝ) (i : ι) (r : ℝ) := r • coord (some i) - u • coord none
 
 variable {u : ℝ}
 

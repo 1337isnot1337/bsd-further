@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Defs
 
@@ -13,7 +14,8 @@ steps. `Key.Against[At]` is a literal ideal-membership test.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.LitMult
 
-@[ext] structure Key (E : Curve) where
+@[ext]
+structure Key (E : Curve) where
   d : HMat ℕ
   m : LitMult E
 
@@ -41,18 +43,14 @@ instance : CommMonoid (Key E) where
 
 /-- Literal image containment against a list, for any allowed residual width. -/
 def Against (ks : List (Key E)) (k : Key E) : Prop :=
-  ∀ A, (A - k.d).Allowed →
-    ImgLE A k.d k.m (fun i => (ks.get i).d) (fun i => (ks.get i).m)
+  ∀ A, (A - k.d).Allowed → ImgLE A k.d k.m (fun i => (ks.get i).d) (fun i => (ks.get i).m)
 
 /-- Local literal image containment against a list. -/
-def AgainstAt {q : Nat.Primes} (v : Abs (some q)) (b : ℝ)
-    (ks : List (Key E)) (k : Key E) : Prop :=
-  ∀ A, (A - k.d).Allowed →
-    ImgLEAt v b A k.d k.m (fun i => (ks.get i).d) (fun i => (ks.get i).m)
+def AgainstAt {q : Nat.Primes} (v : Abs (some q)) (b : ℝ) (ks : List (Key E)) (k : Key E) : Prop :=
+  ∀ A, (A - k.d).Allowed → ImgLEAt v b A k.d k.m (fun i => (ks.get i).d) (fun i => (ks.get i).m)
 
 /-- Conjunction for keys. Named to allow a convenient constructor. -/
-def All (P : Key E → Prop) (ks : List (Key E)) : Prop :=
-  ∀ k ∈ ks, P k
+def All (P : Key E → Prop) (ks : List (Key E)) : Prop := ∀ k ∈ ks, P k
 
 namespace All
 variable {P : Key E → Prop} {ks : List (Key E)} {k : Key E}

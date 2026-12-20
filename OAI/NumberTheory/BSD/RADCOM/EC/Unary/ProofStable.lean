@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cover
 
@@ -9,11 +10,13 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open AG Function
 
 public class UnaryStableInput : Prop where
-  eval {E : Curve} {F : Type} [Field F] [E.Smooth F]
+  eval
+    {E : Curve} {F : Type} [Field F] [E.Smooth F]
     {L : Line (E.X F)} {d : ℤ} {a : E.Point F} (h : L.HasDiv d a) (hd : 0 < d)
-    {ι : Type} [Fintype ι] (hι : (Fintype.card ι : ℤ) = d)
-    (x : ι → E.Point F) (hi : Injective x) (hx : ∑ i, x i ≠ a) :
-    Bijective (fun s : L.sects => fun i : ι => s.val (R := .of F F) (x i).toProj)
+    {ι : Type} [Fintype ι]
+    (hι : (Fintype.card ι : ℤ) = d)
+    (x : ι → E.Point F) (hi : Injective x) (hx : ∑ i, x i ≠ a)
+    : Bijective (fun s : L.sects => fun i : ι => s.val (R := .of F F) (x i).toProj)
 
 private lemma exists_reps {G ι : Type} [AddCommGroup G] [Infinite G]
     [Fintype ι] (K : AddSubgroup G) [Finite K] :
@@ -41,19 +44,17 @@ public theorem unaryStable [UnaryStableInput] [UnaryCover] : UnaryStable where
     have := UnaryCover.infinite E F
     let := Fintype.ofFinite K
     let := Fintype.ofFinite ι
-    have hc : (Fintype.card (ι × K) : ℤ) = d := by
-      simpa [Nat.card_eq_fintype_card] using hι
-    obtain ⟨x,hi⟩ := exists_reps (ι := ι) K
-    obtain ⟨b,hb⟩ := exists_ne a
-    obtain ⟨t,ht⟩ := UnaryCover.surjective E F hd.ne'
-      (b - ∑ i : ι × K, (x i.1 + i.2.val))
+    have hc : (Fintype.card (ι × K) : ℤ) = d := by simpa [Nat.card_eq_fintype_card] using hι
+    obtain ⟨x, hi⟩ := exists_reps (ι := ι) K
+    obtain ⟨b, hb⟩ := exists_ne a
+    obtain ⟨t, ht⟩ := UnaryCover.surjective E F hd.ne' (b - ∑ i : ι × K, (x i.1 + i.2.val))
     have hi' : Injective (fun i : ι × K => t + x i.1 + i.2.val) := by
       simp_rw [add_assoc]
       exact fun _ _ e => hi (add_left_cancel e)
     refine ⟨fun i => t + x i, hi', UnaryStableInput.eval h hd hc _ hi' ?_⟩
     simp_rw [add_assoc]
     beta_reduce at ht
-    rwa [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, ← natCast_zsmul, hc,
-      ht, sub_add_cancel]
+    rwa [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, ← natCast_zsmul, hc, ht,
+      sub_add_cancel]
 
 end OAI.NumberTheory.BSD.RADCOM

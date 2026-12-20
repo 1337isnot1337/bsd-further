@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.BaseLaw
@@ -42,11 +43,11 @@ lemma width_tel {u v k l : ι → ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
     unfold f at h; linarith only [h]
 
 section
-variable (p' p'' : ι → Packet)
-    (hd : ∀ i, Disjoint ((p' i).profile G).support ((p'' i).profile G).support)
-    {t T : ℝ} (ht : 0 ≤ t) (hT : t ≤ T)
-    (hm' : (∑ i, (p' i).mass) ≤ t) (hm'' : (∑ i, (p'' i).mass) ≤ t)
-    {N : ℕ} (hN : 0 < N)
+variable
+  (p' p'' : ι → Packet) (hd : ∀ i, Disjoint ((p' i).profile G).support ((p'' i).profile G).support)
+  {t T : ℝ}
+  (ht : 0 ≤ t) (hT : t ≤ T) (hm' : (∑ i, (p' i).mass) ≤ t) (hm'' : (∑ i, (p'' i).mass) ≤ t)
+  {N : ℕ} (hN : 0 < N)
 include hd ht hT hm' hm'' hN
 
 lemma raw_tel {k l : ι → ℝ} (hkl : k + (N:ℝ) • (fun i => (p'' i).comass) ≤ l)
@@ -145,7 +146,7 @@ lemma wave_list {s : ℝ} (hs : 1 < s) (hsb : 96*b ≤ s)
     refine (hco i).trans ?_
     gcongr; linarith
 
-def shiftAtt (s : ℝ) (i : ι) := 96/s * ‖x i ()‖
+def shiftAtt (s : ℝ) (i : ι) := 96 / s * ‖x i ()‖
 
 lemma co_est (p : ι → Packet) {s : ℝ} (hs : 0 < s)
     (hc : ∀ i, (p i).comass ≤ exp (-(3*s)) * (16/s) * ‖x i ()‖) :
@@ -178,10 +179,9 @@ lemma co_est (p : ι → Packet) {s : ℝ} (hs : 0 < s)
         ring
       _ ≤ _ := by gcongr
 
-def K (b : ℝ) := exp 1 * exp 1 * (S.C * (8*b)^2 + S.C * (8*b)^2 + 16*b)
+def K (b : ℝ) := exp 1 * exp 1 * (S.C * (8 * b) ^ 2 + S.C * (8 * b) ^ 2 + 16 * b)
 
-def test (D : HMat ι) (s : ℝ) :=
-  S.loss B (D + wdiag a (shiftAtt x s)) x (exp (4*s))
+def test (D : HMat ι) (s : ℝ) := S.loss B (D + wdiag a (shiftAtt x s)) x (exp (4 * s))
 
 lemma step (D : HMat ι) {s : ℝ} (hs : 1 < s) (hsb : 96*b ≤ s) :
     S.test B x D (3/2*s) - S.test B x D s ≤ budget (widths a D) * (S.K b / s) := by

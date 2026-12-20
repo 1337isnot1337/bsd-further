@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Moving
@@ -25,7 +26,8 @@ variable {G : QGroup} {a : ℕ} {ι : Type} [Fintype ι]
 
 public structure Tangent (S : Sky G a) (B : Edges ι Packet) (r : ι → ℕ)
   extends UpperTest
-    (fun x : Edges ι Packet × (ι → ℝ) => x.1.coeff a x.2) (fun x => x.1.err r)
+    (fun x : Edges ι Packet × (ι → ℝ) => x.1.coeff a x.2)
+    (fun x => x.1.err r)
     (fun x => S.v (B + x.1) x.2) where
 
 public lemma centered (S : Sky G a) [S.BaseLaw] (B : Edges ι Packet)
@@ -61,19 +63,16 @@ def loge (n : ℕ) := Real.log (T.step n)
 def weight (n : ℕ) := Real.exp (∑ _ : ι, T.loge n)
 
 /-- Base background in large units. -/
-def big (n : ℕ) := (T.bg n).rescale (fun _ => -T.loge n)
+def big (n : ℕ) := (T.bg n).rescale (fun _ => - T.loge n)
 
-def actual (b : ι → ℝ) (n : ℕ) :=
-  (T.step n)⁻¹ • T.k n + b + (T.big n).fee
+def actual (b : ι → ℝ) (n : ℕ) := (T.step n)⁻¹ • T.k n + b + (T.big n).fee
 
 def baseV (C : Edges ι Packet) (v : ι → ℝ) (n : ℕ) :=
   S.v (T.bg n + C.rescale (fun _ => T.loge n)) (T.k n + T.step n • v)
 
-def slope (C : Edges ι Packet) (v : ι → ℝ) (n : ℕ) :=
-  (T.baseV C v n - T.vol n) / T.step n
+def slope (C : Edges ι Packet) (v : ι → ℝ) (n : ℕ) := (T.baseV C v n - T.vol n) / T.step n
 
-def bound (C : Edges ι Packet) (v : ι → ℝ) :=
-  T.lin (C.coeff a v) + T.N * C.err r
+def bound (C : Edges ι Packet) (v : ι → ℝ) := T.lin (C.coeff a v) + T.N * C.err r
 
 def probeV (W : ℝ) (b : ι → ℝ) (p : ι → Profile G) (n : ℕ) :=
   S.raw (((T.big n).profile G).aug p) (vaug (T.actual b n) W)
@@ -172,7 +171,8 @@ lemma integrable_slope (hi : Integrable id μ) (n : ℕ) :
   exact (abs_add_le ..).trans
     (add_le_add_left (T.slope_abs C v i n x) _)
 
-@[expose] public def diagFee (i : ι) := T.lin (wdiag a (atOne i 1))
+@[expose]
+public def diagFee (i : ι) := T.lin (wdiag a (atOne i 1))
 
 lemma integral_slope (hi : Integrable id μ) :
     (fun n => ∫ x, T.slope C (v+atOne i x) n ∂μ) ≤ᵃ[atTop]

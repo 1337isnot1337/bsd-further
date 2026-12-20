@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sonar
@@ -20,17 +21,14 @@ open Sys Analytic
 
 variable {p : Primes} {t : Primes → ℤ_[p]}
 
-abbrev move (t : Primes → ℤ_[p]) : GQ →* End ℤ_[p] (SymH p t) :=
-  SymH.transport p t Loop GQ
+abbrev move (t : Primes → ℤ_[p]) : GQ →* End ℤ_[p] (SymH p t) := SymH.transport p t Loop GQ
 
-abbrev bridge (t : Primes → ℤ_[p]) : SymH p t →ₗ[ℤ_[p]] Sect (V p) :=
-  SymH.bridge p t Loop
+abbrev bridge (t : Primes → ℤ_[p]) : SymH p t →ₗ[ℤ_[p]] Sect (V p) := SymH.bridge p t Loop
 
 lemma shift (g : GQ) (k : GA) (x : SymH p t) :
     move t g (k • x) = k • move t g x := SymH.transport_shift ..
 
-def drum (t : Primes → ℤ_[p]) : GQ → End ℤ_[p] (SymH p t) :=
-  pulse (move t) (chi p)
+def drum (t : Primes → ℤ_[p]) : GQ → End ℤ_[p] (SymH p t) := pulse (move t) (chi p)
 
 lemma sound (g) (x : SymH p t) :
     drum t g x = move t g x + chi p g • move t g⁻¹ x := pulse_apply ..

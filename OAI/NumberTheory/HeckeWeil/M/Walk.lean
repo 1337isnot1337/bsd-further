@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Reader
 
@@ -44,8 +45,7 @@ def Brownian (S : Model ι) : Prop :=
 variable (h : ℝ)
 
 /-- Walk stays above or on the boundary at every test tick. -/
-def pass : Set (Sample ι) :=
-  {ω | ∀ k ∈ w.ticks, w.time k / 2 - h ≤ w.X k ω}
+def pass : Set (Sample ι) := {ω | ∀ k ∈ w.ticks, w.time k / 2 - h ≤ w.X k ω}
 
 /-- First failure at tick k. -/
 def reject (k : ℕ) : Set (Sample ι) :=

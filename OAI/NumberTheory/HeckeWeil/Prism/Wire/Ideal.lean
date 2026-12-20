@@ -55,7 +55,7 @@ lemma exp_R : rexp v.Rlog ≤ 1 + 4 * v.ν := by
 
 def quoteScale : ℝ := rexp (v.Rlog + v.δ) * amountFactor v.δ
 
-def baseMass : ℝ := rexp v.Rlog / (1-rexp (-v.δ))
+def baseMass : ℝ := rexp v.Rlog / (1 - rexp (-v.δ))
 
 lemma baseMass_le : v.baseMass ≤ 1 + 8 * v.ν := by
   rw [baseMass, div_le_iff₀ (sub_pos.mpr v.exp_lt)]

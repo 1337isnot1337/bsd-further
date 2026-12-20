@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Iris
@@ -11,7 +12,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.CouplingTape
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
-
 
 open Weaver Sheet Filter Topology OAI.NumberTheory.HeckeWeil.AR
 open scoped Classical
@@ -92,8 +92,9 @@ lemma field_aug_le [L.Ready] (b : L.Cloth (ι ⊕ Unit))
 
 end Weaver.Cloth
 
-variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [C08.StarTheory.{0}]
-  [C08.CoreTheory] [TensorPressureTheory] [C08.RectangleTheory]
+variable
+  [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [C08.StarTheory.{0}] [C08.CoreTheory]
+  [TensorPressureTheory] [C08.RectangleTheory]
 
 namespace Weaver.Link
 

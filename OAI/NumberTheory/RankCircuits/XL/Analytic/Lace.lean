@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Glimmer
@@ -27,8 +28,7 @@ open OAI.NumberTheory.Transcendence.MixedTate.Elliptic MCurve
 open UpperHalfPlane ModularForm CongruenceSubgroup
 open scoped Manifold OnePoint
 
-def tilt (F : ℍ → ℂ) (γ : SG) : ℍ → ℂ :=
-  fun τ => F ((sgQ γ)⁻¹ • τ)
+def tilt (F : ℍ → ℂ) (γ : SG) : ℍ → ℂ := fun τ => F ((sgQ γ)⁻¹ • τ)
 
 lemma tilt_one (F : ℍ → ℂ) : tilt F 1 = F := by
   funext _; simp [tilt]

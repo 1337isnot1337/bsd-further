@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.PilePi
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Relay
@@ -15,18 +16,21 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S} {a : ℝ}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S} {a : ℝ}
 
 namespace Scroll
 
 variable {g h : Scroll S D}
 
-@[instance_reducible] def slice (g : Scroll S D) (k : ℕ) : Scroll S D :=
-  { g with
-    card i := Gen.slice (g.card i) (g.wt i) k
-    caged := g.caged
-    bound := g.bound }
+@[instance_reducible]
+def slice (g : Scroll S D) (k : ℕ) : Scroll S D := {
+  g with
+  card i := Gen.slice (g.card i) (g.wt i) k
+  caged := g.caged
+  bound := g.bound
+}
 
 lemma slice_T (g : Scroll S D) (k i r x) :
     ((g.slice k).card i).T r x = if g.wt i x = k then (g.card i).T r x else 0 := rfl
@@ -39,7 +43,8 @@ lemma Rel.slice (k : ℕ) : Rel g h → Rel (g.slice k) (h.slice k) := by
   rw [slice_T, slice_T, H.wt, H.T]
   rfl
 
-@[instance_reducible] def erase (g : Scroll S D) : Scroll S D := plain g.caged
+@[instance_reducible]
+def erase (g : Scroll S D) : Scroll S D := plain g.caged
 
 lemma Rel.erase : Rel g h → Rel g.erase h.erase := by
   rintro ⟨e,p⟩
@@ -109,11 +114,13 @@ abbrev Control (g : Scroll S D) := ∀ i, g.X i → Hom g.lay g.lay
 def Visible (g : Scroll S D) (a : ℝ) (σ : g.Control) : Prop :=
   ∀ᶠ i in S.u, (g.card i).view.Has 0 (σ i) ∧ (g.card i).view.Has (D.spot a) (σ i)
 
-@[instance_reducible] def twirl (g : Scroll S D) (σ : g.Control) : Scroll S D :=
-  { g with
-    card i := D.twirl (g.card i) (σ i)
-    caged := g.caged
-    bound := g.bound }
+@[instance_reducible]
+def twirl (g : Scroll S D) (σ : g.Control) : Scroll S D := {
+  g with
+  card i := D.twirl (g.card i) (σ i)
+  caged := g.caged
+  bound := g.bound
+}
 
 lemma twirl_T (g : Scroll S D) (σ : g.Control) (i r x) :
     ((g.twirl σ).card i).T r x = (g.card i).T (((σ i x).relabel D.alpha).symm r) x := rfl
@@ -154,8 +161,7 @@ end Scroll
 namespace Pile
 
 def Turn (a : ℝ) (x y : Pile S D) : Prop :=
-  ∃ (g : Scroll S D) (σ : g.Control), g.Visible a σ ∧
-    g.pile = x ∧ (g.twirl σ).pile = y
+  ∃ (g : Scroll S D) (σ : g.Control), g.Visible a σ ∧ g.pile = x ∧ (g.twirl σ).pile = y
 
 variable {x y : Pile S D}
 
@@ -195,8 +201,8 @@ lemma two_rel (p q : Plane) {B : Type} (r : Plane) (x y : B) :
 
 namespace Scroll
 
-@[instance_reducible] def banner (S : Setup K I) (D : Decor τ) (a : ℝ) (B : Type)
-    [Finite B] : Scroll S D :=
+@[instance_reducible]
+def banner (S : Setup K I) (D : Decor τ) (a : ℝ) (B : Type) [Finite B] : Scroll S D :=
   plain (caged_const (D.blank (Gen.banner K B {D.spot a})))
 
 variable {B : Type} [Finite B]
@@ -233,8 +239,8 @@ lemma Caged.fan {u : Ultrafilter I} {g : I → Card K D L} (hg : Caged u g)
 
 namespace Scroll
 
-@[instance_reducible] def fan (g : Scroll S D) (a : ℝ) (σ : B → Hom g.lay g.lay) :
-    Scroll S D where
+@[instance_reducible]
+def fan (g : Scroll S D) (a : ℝ) (σ : B → Hom g.lay g.lay) : Scroll S D where
   lay := g.lay
   card i := D.fan a σ (g.card i)
   caged := g.caged.fan _ _
@@ -261,18 +267,24 @@ lemma price_fan [ScoreAPI] [WidthAPI] {F : Hand s D} (ha : 0 < a) (r : F.Relay a
 
 /-! ## Tags -/
 
-def post {M N : Layout τ} (e : Hom M N) : Hom L M ≃ Hom L N :=
-  ⟨fun σ => σ.trans e, fun σ => σ.trans e.symm,
-    fun σ => by simp [Hom.trans_assoc], fun σ => by simp [Hom.trans_assoc]⟩
+def post {M N : Layout τ} (e : Hom M N) : Hom L M ≃ Hom L N := ⟨
+  fun σ => σ.trans e,
+  fun σ => σ.trans e.symm,
+  fun σ => by simp [Hom.trans_assoc],
+  fun σ => by simp [Hom.trans_assoc]
+⟩
 
-def pre {M N : Layout τ} (e : Hom N L) : Hom L M ≃ Hom N M :=
-  ⟨fun σ => e.trans σ, fun σ => e.symm.trans σ,
-    fun σ => by simp [← Hom.trans_assoc], fun σ => by simp [← Hom.trans_assoc]⟩
+def pre {M N : Layout τ} (e : Hom N L) : Hom L M ≃ Hom N M := ⟨
+  fun σ => e.trans σ,
+  fun σ => e.symm.trans σ,
+  fun σ => by simp [← Hom.trans_assoc],
+  fun σ => by simp [← Hom.trans_assoc]
+⟩
 
-def conjugate {M : Layout τ} (e : Hom L M) : Hom L L ≃ Hom M M :=
-  (post e).trans (pre e.symm)
+def conjugate {M : Layout τ} (e : Hom L M) : Hom L L ≃ Hom M M := (post e).trans (pre e.symm)
 
-@[instance_reducible] def tag (g : Scroll S D) (a : ℝ) := g.fan a id
+@[instance_reducible]
+def tag (g : Scroll S D) (a : ℝ) := g.fan a id
 
 lemma tag_T (g : Scroll S D) (a : ℝ) (i r x) :
     ((g.tag a).card i).T r x = (g.card i).T ((x.2.relabel D.alpha).symm r) x.1 := rfl
@@ -323,8 +335,9 @@ def tag (x : Pile S D) (a : ℝ) : Pile S D :=
   Quotient.map (fun g => Scroll.tag g a) (fun _ _ => Scroll.Rel.tag a) x
 
 def rent (x : Pile S D) (a : ℝ) : ℝ :=
-  Quotient.lift (fun g : Scroll S D => Stamp.rent a g.lay)
-    (by rintro g h ⟨e,_⟩; unfold Stamp.rent; rw [Nat.card_congr (Scroll.conjugate e)]) x
+  Quotient.lift
+    (fun g : Scroll S D => Stamp.rent a g.lay)
+    (by rintro g h ⟨e, _⟩; unfold Stamp.rent; rw [Nat.card_congr (Scroll.conjugate e)]) x
 
 lemma Turn.tag {x y : Pile S D} : Turn a x y → x.tag a = y.tag a := by
   rintro ⟨g,σ,p,rfl,rfl⟩
@@ -367,11 +380,17 @@ lemma price_tag (ha : 0 < a) (r : F.Relay a) (x : Pile S D) :
   obtain ⟨g⟩ := x; exact Scroll.price_fan ha r g id
 
 def Tight (E F : Hand s D) (a : ℝ) : Prop :=
-  ∀ x : Pile S D, x.Live → ∀ ε : ℝ, 0 < ε →
-    ∃ n : ℕ, 0 < n ∧ ∃ y : Pile S D, y.Live ∧
-      let z := x ^ n * y
-      F.price z + ↑(Money.cast s.u (z.rent a)) ≤
-        E.price (z.tag a) + ↑(Money.cast s.u (n * ε))
+  ∀ x : Pile S D,
+    x.Live
+      → ∀ ε : ℝ,
+        0 < ε
+          → ∃ n : ℕ,
+            0 < n
+              ∧ ∃ y : Pile S D,
+                y.Live
+                  ∧ let z := x ^ n * y
+                    F.price z + ↑(Money.cast s.u (z.rent a))
+                      ≤ E.price (z.tag a) + ↑(Money.cast s.u (n * ε))
 
 omit [WidthAPI] in
 lemma Tight.erase (tight : Tight E F a) (x : Pile S D) (hx : x.Live)

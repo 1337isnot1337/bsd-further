@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
@@ -113,7 +114,8 @@ def level : E.Spot → ℕ
   | root _ => 0
   | key a => a.n + 1
 
-@[reducible] def Sym : E.Spot → Type
+@[reducible]
+def Sym : E.Spot → Type
   | root r => r.Sym
   | key a => E.Pad a.kind
 
@@ -140,27 +142,30 @@ def Root.sym (r : E.Root) : E.Ω → r.Sym := (Spot.root r).sym
 def Key.pad (a : E.Key) : E.Ω → E.Pad a.kind := (Spot.key a).sym
 
 def levels (n : ℕ) (ω : E.Ω) : E.Levels n :=
-  ⟨fun r => r.sym ω, fun i k name => ω (.key ⟨i,k,name⟩)⟩
+  ⟨fun r => r.sym ω, fun i k name => ω (.key ⟨i, k, name⟩)⟩
 
-def Key.arg (a : E.Key) : E.Ω → E.Arg a.kind :=
-  Name.equiv _ _ a.name ∘ levels _
+def Key.arg (a : E.Key) : E.Ω → E.Arg a.kind := Name.equiv _ _ a.name ∘ levels _
 
-def Key.res (a : E.Key) (ω : E.Ω) : E.Out a.kind :=
-  E.residual _ (a.arg ω) (a.pad ω)
+def Key.res (a : E.Key) (ω : E.Ω) : E.Out a.kind := E.residual _ (a.arg ω) (a.pad ω)
 
-/-- Eligible to furnish a split signal at argument f (argument nonconstant,
-minimal possible level). Not requiring legality yet. -/
+/--
+Eligible to furnish a split signal at argument f (argument nonconstant,
+minimal possible level). Not requiring legality yet.
+-/
 def First {k : E.Kind} (f : E.Ω → E.Arg k) (n : ℕ) (name : E.Name n k) : Prop :=
-  (∃ x y, f x ≠ f y) ∧
-  (Key.mk n k name).arg = f ∧
-  ∀ m (b : E.Name m k), (Key.mk m k b).arg = f → n ≤ m
+  (∃ x y, f x ≠ f y) ∧ (Key.mk n k name).arg = f
+    ∧ ∀ m (b : E.Name m k), (Key.mk m k b).arg = f → n ≤ m
 
 open Classical in
-/-- The canonical split pad. Returns a constant in the absence of a `First` name.
-In particular returns a constant for constant f. -/
+/--
+The canonical split pad. Returns a constant in the absence of a `First` name.
+In particular returns a constant for constant f.
+-/
 def split (E : Env) (k : E.Kind) (f : E.Ω → E.Arg k) : E.Ω → E.Pad k :=
-  if h : ∃ n, ∃ a, First f n a then (Key.mk h.choose k h.choose_spec.choose).pad
-  else fun _ ↦ Classical.ofNonempty
+  if h : ∃ n, ∃ a, First f n a then
+    (Key.mk h.choose k h.choose_spec.choose).pad
+  else fun _ ↦
+    Classical.ofNonempty
 
 end Env
 end OAI.NumberTheory.EllipticRank.LEX

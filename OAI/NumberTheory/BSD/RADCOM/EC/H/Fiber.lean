@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Contract
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Serre
@@ -29,8 +30,7 @@ variable {A B : Type} [CommRing A] [CommRing B]
 
 namespace Web
 
-def ZeroFields (U : Web A) : Prop :=
-  ∀ {F : Type} [Field F] (φ : A →+* F), Subsingleton (U.fiber φ)
+def ZeroFields (U : Web A) : Prop := ∀ {F : Type} [Field F] (φ : A →+* F), Subsingleton (U.fiber φ)
 
 lemma ZeroAll.fields {U : Web A} (h : U.ZeroAll) : U.ZeroFields := fun φ => h φ
 
@@ -106,8 +106,8 @@ end Web
 
 open CategoryTheory Space
 variable {X : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 
 namespace Bundle
 
@@ -116,7 +116,7 @@ namespace Step
 variable [X.Admissible] {V : Bundle X m} {P : Bundle X p} {Q : Bundle X q}
 variable (s : Step V P Q)
 
-def webDelta (n : ℕ) : Web.Hom (Q.Hweb n) (V.Hweb (n+1)) where
+def webDelta (n : ℕ) : Web.Hom (Q.Hweb n) (V.Hweb (n + 1)) where
   app φ := delta (extend_mem φ s.hi) (extend_mem φ s.hj) n
   comm φ x := (Hbase_delta s.hi s.hj s.split φ x).symm
 

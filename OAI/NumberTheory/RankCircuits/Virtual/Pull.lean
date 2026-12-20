@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Acquire
@@ -17,8 +18,9 @@ open Real (exp)
 variable {S : Scene} {L : Type} [NormedField L]
 
 open Chip
-variable {K α β γ : Type} [Field K] {v : K →+* L} {z w : Sig S L α}
-  {t u : Tape S L α} {f : β → α} {g : γ → β}
+variable
+  {K α β γ : Type} [Field K]
+  {v : K →+* L} {z w : Sig S L α} {t u : Tape S L α} {f : β → α} {g : γ → β}
 
 def copy (f : β → α) (t : Tape S L α) : Tape S L β := t.map (Extra.pull f)
 
@@ -87,7 +89,7 @@ lemma Physical.add (p : Physical t) (q : Physical u) : Physical (t+u) := by
   exact union_subset p q
 
 def World.after (W : World S v α) (p : Physical t) : World S v α :=
-  ⟨⟨W.c,W.good,W.tape+t,W.physical.add p⟩,W.eng⟩
+  ⟨⟨W.c, W.good, W.tape + t, W.physical.add p⟩, W.eng⟩
 
 def Own (t : Tape S L α) (z : Sig S L α) := vars z ⊆ used t
 

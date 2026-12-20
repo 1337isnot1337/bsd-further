@@ -50,55 +50,58 @@ private lemma kernel_integrable :
 
 end Real
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
 variable {ι : Type*} {K S : Type} [Field K]
 
 /-- Identify the momentum law from its single-hinge prices. -/
-theorem momentum_of_hinge {μ : Measure E} [SFinite μ] {T : ℝ} (ht : 0 < T)
-    (h : Hinge.Transform μ (fun x a => hingeCost ‖x‖ (a / T))) :
-    μ = ν E T := by
-  have dd (a b c : ℝ) : a / b / c = a / (b*c) := by ring
+theorem momentum_of_hinge
+    {μ : Measure E} [SFinite μ]
+    {T : ℝ} (ht : 0 < T) (h : Hinge.Transform μ (fun x a => hingeCost ‖x‖ (a / T)))
+    : μ = ν E T := by
+  have dd (a b c : ℝ) : a / b / c = a / (b * c) := by ring
   apply h.unique
 
-  · refine ⟨?_,fun x a ha => ⟨integrable_hinge_ν x ha ht,?_⟩⟩
-    · have hν : ν E T {0} = 0 := le_antisymm
-        ((ν_le_Λ _ _ _).trans_eq (Λ_singleton_zero _)) bot_le
-      simpa [ae_iff,Set.ofPred_eq_eq_singleton] using hν
+  · refine ⟨?_, fun x a ha => ⟨integrable_hinge_ν x ha ht, ?_⟩⟩
+    · have hν : ν E T {0} = 0 := le_antisymm ((ν_le_Λ _ _ _).trans_eq (Λ_singleton_zero _)) bot_le
+      simpa [ae_iff, Set.ofPred_eq_eq_singleton] using hν
     · rw [integral_hinge_ν x ha ht]
-      simp [hingeCost,neg_div,dd]
+      simp [hingeCost, neg_div, dd]
   · intro x
     by_cases hx : x = 0
-    · simp [hingeCost,hx]
-    have hj := (integrableOn_Ioi_comp_mul_left_iff
-      (fun y => -Real.log (1-Real.exp (-y))) 0
-      (inv_pos.mpr (mul_pos ht (norm_pos_iff.mpr hx)))).mpr (by
-        rw [mul_zero]; exact kernel_integrable)
-    simpa only [hingeCost,neg_neg,neg_div,dd,inv_mul_eq_div,IntegrableOn]
-      using hj.integrable.const_mul ‖x‖
+    · simp [hingeCost, hx]
+    have hj :=
+      (integrableOn_Ioi_comp_mul_left_iff
+          (fun y => - Real.log (1 - Real.exp (-y)))
+          0 (inv_pos.mpr (mul_pos ht (norm_pos_iff.mpr hx)))).mpr
+        (by rw [mul_zero]; exact kernel_integrable)
+    simpa only [hingeCost, neg_neg, neg_div, dd, inv_mul_eq_div, IntegrableOn] using
+      hj.integrable.const_mul ‖x‖
 
-theorem Heat.formula (L : Heat ι E K S) {r F} (hf : Good r F) :
-    Integrable (gain r F) (ν E L.T) ∧
-      L.U r F = (∫ k, gain r F k ∂ν E L.T) := by
-  obtain ⟨μ,hμ,h0,hi,hg,hh⟩ := L.represent hf
-  suffices e : μ = ν E L.T by rw [← e]; exact ⟨hi,hg.symm⟩
+theorem Heat.formula (L : Heat ι E K S) {r F} (hf : Good r F)
+    : Integrable (gain r F) (ν E L.T) ∧ L.U r F = (∫ k, gain r F k ∂ν E L.T) := by
+  obtain ⟨μ, hμ, h0, hi, hg, hh⟩ := L.represent hf
+  suffices e : μ = ν E L.T by rw [← e]; exact ⟨hi, hg.symm⟩
   apply momentum_of_hinge L.pos
   simpa only [Heat.rate, neg_neg] using
-    (show Hinge.Transform μ (fun x a => L.rate ⟨x,-a⟩) from ⟨h0,hh⟩)
+    (show Hinge.Transform μ (fun x a => L.rate ⟨x, -a⟩) from ⟨h0, hh⟩)
 
 /-- Temperatures tending to a fixed positive value. -/
-theorem Air.formula (A : Air ι E K S) {t : ι → ℝ} {T : ℝ}
-    (hp : 0 < T) (ht : Tendsto t A.u (𝓝 T)) {r F} (hf : Good r F) :
-    Integrable (gain r F) (ν E T) ∧
-      Tendsto (fun i => thermal (A.price i) (A.site i) (t i) r F) A.u
-        (𝓝 (∫ k, gain r F k ∂ν E T)) :=
-  let L : Heat ι E K S := ⟨A,t,T,hp,ht⟩
+theorem Air.formula
+    (A : Air ι E K S)
+    {t : ι → ℝ} {T : ℝ} (hp : 0 < T) (ht : Tendsto t A.u (𝓝 T))
+    {r F} (hf : Good r F)
+    : Integrable (gain r F) (ν E T) ∧ Tendsto
+      (fun i => thermal (A.price i) (A.site i) (t i) r F)
+      A.u (𝓝 (∫ k, gain r F k ∂ν E T)) :=
+  let L : Heat ι E K S := ⟨A, t, T, hp, ht⟩
   ⟨(L.formula hf).1, (L.formula hf).2 ▸ L.tendsto_thermal hf⟩
 
-def Air.const {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
-    (p : Price W v) (σ : E → S)
-    (h : ∀ x y, p.d (σ x) (σ y) = dist x y) :
-    Air Unit E K S where
+def Air.const
+    {W : Finset S → ℝ} {v : AbsoluteValue K ℝ} (p : Price W v)
+    (σ : E → S) (h : ∀ x y, p.d (σ x) (σ y) = dist x y)
+    : Air Unit E K S where
   u := pure ()
   site := fun _ => σ
   av := fun _ => v
@@ -107,14 +110,14 @@ def Air.const {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
   metric := fun x y => by simpa only [h] using tendsto_const_nhds
 
 /-- Web price formula on any Euclidean slice of a wire price. -/
-theorem thermal_formula {W : Finset S → ℝ} {v : AbsoluteValue K ℝ}
-    (p : Price W v) (σ : E → S)
-    (h : ∀ x y, p.d (σ x) (σ y) = dist x y)
-    {r F} (hf : Good r F) {T} (hp : 0 < T) :
-    Integrable (gain r F) (ν E T) ∧
-      thermal p σ T r F = ∫ k, gain r F k ∂ν E T :=
-  let ⟨hi,ht⟩ := (Air.const p σ h).formula hp tendsto_const_nhds hf
-  ⟨hi,tendsto_nhds_unique tendsto_const_nhds ht⟩
+theorem thermal_formula
+    {W : Finset S → ℝ} {v : AbsoluteValue K ℝ} (p : Price W v)
+    (σ : E → S) (h : ∀ x y, p.d (σ x) (σ y) = dist x y)
+    {r F} (hf : Good r F)
+    {T} (hp : 0 < T)
+    : Integrable (gain r F) (ν E T) ∧ thermal p σ T r F = ∫ k, gain r F k ∂ν E T :=
+  let ⟨hi, ht⟩ := (Air.const p σ h).formula hp tendsto_const_nhds hf
+  ⟨hi, tendsto_nhds_unique tendsto_const_nhds ht⟩
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 lemma gain_le_iff (r : Pair E) (F : Finset (Pair E)) (k : E) (s : ℝ) :

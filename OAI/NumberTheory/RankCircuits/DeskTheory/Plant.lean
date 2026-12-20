@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Lift
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Lift
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -25,7 +25,7 @@ variable [Finite Ω] [Nonempty Ω] {x : Reel C Ω α}
 variable {T : Config S K α} {b : Band} {f : α → 𝓞 K} {t : ℝ}
 
 def Shutter (b : Band) (t : ℝ) (e : Band) : Prop :=
-  -1 < t ∧ t < 1 ∧ e.a = b.a/(1+t) ∧ e.b = b.b/(1-t)
+  -1 < t ∧ t < 1 ∧ e.a = b.a / (1 + t) ∧ e.b = b.b / (1 - t)
 
 lemma shutter_zero (b : Band) : Shutter b 0 b := by simp [Shutter]
 

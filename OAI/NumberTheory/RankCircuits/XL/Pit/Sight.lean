@@ -21,8 +21,7 @@ lemma red_dvd {x : ℤ_[p]} (h : 𝔯 p x = 0) : 𝔭 p ∣ x :=
 variable {R : Type} [AddCommGroup R] [Module ℤ_[p] R]
 
 /-- Cauchy difference with twisting scalar. -/
-def diff (r : G p → ℤ_[p]) (y : G p → R) (g h) :=
-  y (g*h) - y g - r g • y h
+def diff (r : G p → ℤ_[p]) (y : G p → R) (g h) := y (g * h) - y g - r g • y h
 
 lemma diff_sub (r : G p → ℤ_[p]) (x y : G p → R) (g h) :
     diff r (x-y) g h = diff r x g h - diff r y g h := by
@@ -37,7 +36,7 @@ variable [TopologicalSpace R]
 structure Sight (S T : Submodule ℤ_[p] R) where
   see : R → F p
   cont : ContinuousOn see S
-  add {x y} : x ∈ S → y ∈ S → see (x+y) = see x + see y
+  add {x y} : x ∈ S → y ∈ S → see (x + y) = see x + see y
   scale (c : ℤ_[p]) {x} : x ∈ S → see (c • x) = 𝔯 p c * see x
   kills {x} : x ∈ S → x ∈ T → see x = 0
 

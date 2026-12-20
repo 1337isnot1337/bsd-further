@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.AffineBundle
@@ -16,8 +17,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.AG
 
 open Space
 
-variable {B m n p : Type} [CommRing B] [Fintype m] [Fintype n] [Fintype p]
-  [DecidableEq m] [DecidableEq n] [DecidableEq p]
+variable
+  {B m n p : Type}
+  [CommRing B] [Fintype m] [Fintype n] [Fintype p] [DecidableEq m] [DecidableEq n] [DecidableEq p]
 
 namespace Spec
 
@@ -90,8 +92,7 @@ variable {R S : Type*} [CommRing R] [CommRing S]
 
 /-- Every polynomial whose values generate the unit ideal takes a unit value. -/
 def Good (R : Type*) [CommRing R] : Prop :=
-  ∀ p : Polynomial R,
-    (∀ P : Ideal R, P.IsMaximal → ∃ x, p.eval x ∉ P) → ∃ x, IsUnit (p.eval x)
+  ∀ p : Polynomial R, (∀ P : Ideal R, P.IsMaximal → ∃ x, p.eval x ∉ P) → ∃ x, IsUnit (p.eval x)
 
 lemma good_of_primitive
     (h : ∀ p : Polynomial R,

@@ -135,8 +135,11 @@ local notation "X" => E.powX KB c
 
 open scoped Classical in
 private def keep (S : Set ι) (x : X (LR.self KB)) : X ⟶ X :=
-  Hom.pi fun i => if i ∈ S then E.axis KB c i
-    else ((X).toPt ≫ ofValue x) ≫ E.axis KB c i
+  Hom.pi fun i =>
+    if i ∈ S then
+      E.axis KB c i
+    else
+      ((X).toPt ≫ ofValue x) ≫ E.axis KB c i
 
 variable (S : Set ι) (x y : E.powX KB c (LR.self KB))
 
@@ -173,12 +176,11 @@ private lemma pull_keep_zero (h : A.On s) (hs : ∀ i ∈ s, i ∉ S) :
 variable [WidthRank]
 
 /-- Multiplication is bijective on disjoint supports. -/
-theorem kunneth_width (hA : A.On s) (hB : B.On t) (hd : Disjoint s t) :
-    Function.Bijective (TensorProduct.lift ((E.width I c A).Γmul (E.width I c B))) := by
+theorem kunneth_width (hA : A.On s) (hB : B.On t) (hd : Disjoint s t)
+    : Function.Bijective (TensorProduct.lift ((E.width I c A).Γmul (E.width I c B))) := by
   classical
   have := WidthRank.finite E I c A
-  apply Line.kunneth_aux (E.dense_powX_kb c) _ _ (E.keep c s)
-    (E.keep c (s : Set ι)ᶜ)
+  apply Line.kunneth_aux (E.dense_powX_kb c) _ _ (E.keep c s) (E.keep c (s : Set ι)ᶜ)
   · intro x y
     funext i
     by_cases h : i ∈ s <;> simp [keep_apply, h]
@@ -186,12 +188,11 @@ theorem kunneth_width (hA : A.On s) (hB : B.On t) (hd : Disjoint s t) :
     funext i
     simp [keep_apply]
   · intro y
-    rw [Line.pull_add, E.pull_keep I c _ y hA (fun _ hi => hi),
-      E.pull_keep_zero I c _ y hB, add_zero]
+    rw [Line.pull_add, E.pull_keep I c _ y hA (fun _ hi => hi), E.pull_keep_zero I c _ y hB,
+      add_zero]
     exact fun _ ht hs => Finset.disjoint_left.mp hd hs ht
   · intro x
-    have h : ∀ i ∈ t, i ∈ (s : Set ι)ᶜ :=
-      fun _ ht hs => Finset.disjoint_left.mp hd hs ht
+    have h : ∀ i ∈ t, i ∈ (s : Set ι)ᶜ := fun _ ht hs => Finset.disjoint_left.mp hd hs ht
     rw [Line.pull_add, E.pull_keep I c _ x hB h, E.pull_keep_zero I c _ x hA, zero_add]
     exact fun _ hs hn => hn hs
   · intro x y z
@@ -203,9 +204,9 @@ theorem kunneth_width (hA : A.On s) (hB : B.On t) (hd : Disjoint s t) :
     exact fun hs => Finset.disjoint_left.mp hd hs hi
 
 open scoped Pointwise in
-theorem sects_mul_width (hA : A.On s) (hB : B.On t) (hd : Disjoint s t) :
-    (E.width I c A + E.width I c B).sects.restrictScalars KB =
-      (E.width I c A).sects.restrictScalars KB * (E.width I c B).sects.restrictScalars KB :=
+theorem sects_mul_width (hA : A.On s) (hB : B.On t) (hd : Disjoint s t)
+    : (E.width I c A + E.width I c B).sects.restrictScalars KB
+      = (E.width I c A).sects.restrictScalars KB * (E.width I c B).sects.restrictScalars KB :=
   Line.sects_mul_of_kunneth (E.kunneth_width I c hA hB hd).2
 
 end Curve

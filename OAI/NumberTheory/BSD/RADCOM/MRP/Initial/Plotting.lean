@@ -14,9 +14,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.MRP.Initial
 public theorem plotting : Plotting where
   create {T} _ {C} _ _ _ _ _ _ _ _ _ {W} _ _ htri _ hwork hinf _ hη := by
     obtain ⟨t, ht, hle, n, hn, he⟩ := thin_exists hη
-    refine ⟨2*n, fun R hR => ?_⟩
+    refine ⟨2 * n, fun R hR => ?_⟩
     obtain ⟨L, hw, h⟩ := Layout.exists_ready W hR hwork hinf
-    exact ⟨L.plot W, hw, ⟨h.space, h.testing, h.design, h.taped⟩,
-      h.approx htri ht hle hn he⟩
+    exact ⟨L.plot W, hw, ⟨h.space, h.testing, h.design, h.taped⟩, h.approx htri ht hle hn he⟩
 
 end OAI.NumberTheory.BSD.RADCOM.MRP.Initial

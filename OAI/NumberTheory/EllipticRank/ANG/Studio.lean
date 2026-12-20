@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Fresh
@@ -42,10 +43,12 @@ attribute [instance] Kind.ne
 
 variable (E : Studio ι)
 
-/-- LEX environment for angular calculus. Menu of split declarations
+/--
+LEX environment for angular calculus. Menu of split declarations
 by sum in a cyclic group; fresh pads on a pair of sectors.
 The Key.Legal price-test will certify these for arguments typed
-on a sector segmented into the pair. -/
+on a sector segmented into the pair.
+-/
 abbrev lex : LEX.Env where
   K := E.K
   S := E.S
@@ -66,8 +69,7 @@ abbrev Ω := E.lex.Ω
 
 end Studio
 
-abbrev gallery {E : LEX.Env} (c : E.Chart) : Station E.C c.ctx.Ω :=
-  (Kit.rig_ready c.ctx).box
+abbrev gallery {E : LEX.Env} (c : E.Chart) : Station E.C c.ctx.Ω := (Kit.rig_ready c.ctx).box
 
 /-- Sector type in the universal product. -/
 structure Typed {E : Studio ι} {A : Type} (K : Sector ι) (f : E.Ω → A) : Prop where

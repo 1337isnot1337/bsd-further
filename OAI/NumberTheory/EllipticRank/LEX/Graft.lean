@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Roll
@@ -15,14 +16,13 @@ namespace Clock
 
 def drop : ℕ → Clock → Clock
   | 0 => id
-  | n+1 => fun s => drop n s.rest
+  | n + 1 => fun s => drop n s.rest
 
 def graft : ℕ → Clock → Clock → Clock
   | 0 => fun _ t => t
-  | n+1 => fun s t => cons s.now (graft n s.rest t)
+  | n + 1 => fun s t => cons s.now (graft n s.rest t)
 
-def Short {A : Type*} (n : ℕ) (f : Clock → A) : Prop :=
-  ∀ s t, (∀ i, i < n → s i = t i) → f s = f t
+def Short {A : Type*} (n : ℕ) (f : Clock → A) : Prop := ∀ s t, (∀ i, i < n → s i = t i) → f s = f t
 
 variable (n : ℕ) (s t : Clock)
 

@@ -29,11 +29,9 @@ open Filter Topology PeriodPair
 variable {f g : ℂ → ℂ} {x y z : ℂ} {L M : PeriodPair}
 
 /-- Extends holomorphically across `x`. -/
-def ExtHol (f : ℂ → ℂ) (x : ℂ) : Prop :=
-  ∃ g, AnalyticAt ℂ g x ∧ f =ᶠ[𝓝[≠] x] g
+def ExtHol (f : ℂ → ℂ) (x : ℂ) : Prop := ∃ g, AnalyticAt ℂ g x ∧ f =ᶠ[𝓝[≠] x] g
 
-def fill (f : ℂ → ℂ) (x : ℂ) : ℂ :=
-  limUnder (𝓝[≠] x) f
+def fill (f : ℂ → ℂ) (x : ℂ) : ℂ := limUnder (𝓝[≠] x) f
 
 lemma fill_of_eq (hg : ContinuousAt g x) (h : f =ᶠ[𝓝[≠] x] g) :
     fill f x = g x :=
@@ -78,8 +76,7 @@ lemma punct_sub (x y : ℂ) : Tendsto (· - y) (𝓝[≠] x) (𝓝[≠] (x-y)) :
   punct_add x (-y)
 
 /-- Period equation holds up to discrete failures. -/
-def Per (f : ℂ → ℂ) (z : ℂ) : Prop :=
-  ∀ x, (fun y => f (y + z)) =ᶠ[𝓝[≠] x] f
+def Per (f : ℂ → ℂ) (z : ℂ) : Prop := ∀ x, (fun y => f (y + z)) =ᶠ[𝓝[≠] x] f
 
 namespace Per
 
@@ -307,13 +304,13 @@ lemma Y_zero (L : PeriodPair) (z : ℂ) : ℘'[L] z = 0 ↔ 2*z ∈ L.lattice :=
 /-- Multiplication by `a` identifies the lattices of `L` and `M`. -/
 structure LatticeScale (L M : PeriodPair) (a : ℂ) : Prop where
   ne : a ≠ 0
-  mem (z : ℂ) : a*z ∈ M.lattice ↔ z ∈ L.lattice
+  mem (z : ℂ) : a * z ∈ M.lattice ↔ z ∈ L.lattice
 
 variable {a : ℂ}
 
 def scalePair (L : PeriodPair) (a : ℂ) (ha : a ≠ 0) : PeriodPair where
-  ω₁ := a*L.ω₁
-  ω₂ := a*L.ω₂
+  ω₁ := a * L.ω₁
+  ω₂ := a * L.ω₂
   indep := by
     rw [LinearIndependent.pair_iff]
     intro r s h
@@ -388,9 +385,9 @@ end LatticeScale
 variable {K : Type*} [Field K]
 
 /-- Discriminant in (g₂,g₃) coordinates. -/
-def disc (p q : K) : K := p^3 - 27*q^2
+def disc (p q : K) : K := p ^ 3 - 27 * q ^ 2
 
-def invariant (p q : K) : K := 1728 * p^3 / disc p q
+def invariant (p q : K) : K := 1728 * p ^ 3 / disc p q
 
 def pairJ (L : PeriodPair) : ℂ := invariant L.g₂ L.g₃
 

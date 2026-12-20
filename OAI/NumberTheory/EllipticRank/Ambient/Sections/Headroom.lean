@@ -15,12 +15,10 @@ namespace Production.Panel
 variable {z : Production} {S : z.Shape} (p : z.Panel S)
 
 /-- Integer-coordinate log bound `w` (raw, not divided by n). -/
-def Box (w : ℝ) (x : p.Line) :=
-  ∀ j, z.Range w (x j)
+def Box (w : ℝ) (x : p.Line) := ∀ j, z.Range w (x j)
 
 /-- A timbrous line. -/
-def Timbre (c : z.StageDoor) (x : c.Ω → p.Line) :=
-  ∀ j, z.Timbre c (fun a => x a j)
+def Timbre (c : z.StageDoor) (x : c.Ω → p.Line) := ∀ j, z.Timbre c (fun a => x a j)
 
 /-- Range and timbre for all voices. -/
 structure Blend (c : z.StageDoor) (w : ℝ) (x : c.Ω → p.Line) : Prop where

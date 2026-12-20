@@ -33,8 +33,9 @@ def pullHom (U : X.Sub) (f : Y ⟶ X) : (U.pull f).space ⟶ U.space :=
 
 def pullIso (U : X.Sub) (e : Y ≅ X) : (U.pull e.hom).space ≅ U.space where
   hom := U.pullHom e.hom
-  inv := (U.pull e.hom).lift (U.ι ≫ e.inv) (fun x => show U (e.hom (e.inv x.1)) by
-    rw [hom_inv_apply]; exact x.2)
+  inv :=
+    (U.pull e.hom).lift (U.ι ≫ e.inv)
+      (fun x => show U (e.hom (e.inv x.1)) by rw [hom_inv_apply]; exact x.2)
   hom_inv_id := Hom.ext _ _ (fun x => Subtype.ext (inv_hom_apply e x.1))
   inv_hom_id := Hom.ext _ _ (fun x => Subtype.ext (hom_inv_apply e x.1))
 
@@ -120,8 +121,7 @@ def ChartAffine (f : Y' ⟶ X.base φ) : Prop :=
   ∀ ⦃U : X.Sub⦄, U.IsChart → ((U.base φ).pull f).space.IsAffine
 
 /-- Fixed-base version of `ChartAffine`. -/
-def ChartAffine' (f : Y ⟶ X) : Prop :=
-  ChartAffine (φ := RingHom.id A) f
+def ChartAffine' (f : Y ⟶ X) : Prop := ChartAffine (φ := RingHom.id A) f
 
 lemma Atlas.pre (h : Atlas T) {f : Y' ⟶ X.base φ}
     (hf : ChartAffine f) : Atlas (fun i => ((T i).base φ).pull f) :=
@@ -157,8 +157,7 @@ def Opens (L : Line X) (U : X.Sub) : Prop :=
   ∃ (n : ℕ), 0 < n ∧ ∃ (s : X.Fn) (hs : s ∈ (n • L).sects), U = (n • L).D hs
 
 /-- There is an atlas by nonvanishing loci for positive multiples. -/
-def AmpleCover (L : Line X) : Prop :=
-  ∃ (ι : Type) (T : ι → X.Sub), Atlas T ∧ ∀ i, L.Opens (T i)
+def AmpleCover (L : Line X) : Prop := ∃ (ι : Type) (T : ι → X.Sub), Atlas T ∧ ∀ i, L.Opens (T i)
 
 variable {L : Line X} {U : X.Sub}
 

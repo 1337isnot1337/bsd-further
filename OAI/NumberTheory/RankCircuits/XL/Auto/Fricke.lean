@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Batch
@@ -10,7 +11,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Auto.Batch
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
-
 
 open Nat (Primes)
 open Filter
@@ -54,7 +54,6 @@ lemma conjugate_w_exists (k : Kq q) (h : k ∈ flag q n) :
   · rw [mem_flag, residue_eq_zero_iff]
     exact dvd_neg.mpr (dvd_mul_right ..)
   · ext <;> simp [k',e,mul_comm]
-
 
 end Hecke
 

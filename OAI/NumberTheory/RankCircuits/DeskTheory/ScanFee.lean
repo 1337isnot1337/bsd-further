@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Momentum.Homogeneous
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Pass
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -82,9 +82,8 @@ lemma Open.one_test (hx : x.Open c f) (r : l.Ready v.1 j h d)
     rw [e]
     exact p j (s.ready r) n hn
 
-def first (l : WLabel S) (f : Ω → Ainf v.1) (j : ℤ) (c h d : ℝ) (m : ℕ) :
-    Exams S v Ω :=
-  WLabel.compile {l with k := m} f j c h d
+def first (l : WLabel S) (f : Ω → Ainf v.1) (j : ℤ) (c h d : ℝ) (m : ℕ) : Exams S v Ω :=
+  WLabel.compile { l with k := m } f j c h d
 
 lemma Open.further (hx : x.Open c f) (r : l.Ready v.1 j h d)
     {a b : ℝ} (s : Slack l a b) (p : x.Has R c l (h-a) (d-b) f)

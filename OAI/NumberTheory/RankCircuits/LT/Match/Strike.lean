@@ -16,7 +16,8 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
+variable
+  {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
   {S : Set Nat.Primes} {m : Score E S}
 
 private lemma grab {A : Parcel K} {p : GL2 (Ade K) → Prop}
@@ -29,8 +30,7 @@ namespace Side
 variable (P : Side m K)
 
 /-- Test in middle presentation. -/
-def strike (n : ℕ) (M : Parcel K) (N : ℕ) : Parcel K :=
-  P.spike n * M * bell (P.C ^ N)
+def strike (n : ℕ) (M : Parcel K) (N : ℕ) : Parcel K := P.spike n * M * bell (P.C ^ N)
 
 def Traces (A : Parcel K) (z : ℂ) : Prop :=
   Ade.rightLevel K A ∧ ∃ f, A.Has f ∧ Kernel.tr P.s P.spin f = z

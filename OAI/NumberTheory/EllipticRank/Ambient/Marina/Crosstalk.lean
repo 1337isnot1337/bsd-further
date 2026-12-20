@@ -15,8 +15,8 @@ open Flow (Test Deck)
 namespace Scenery
 variable {z : Scenery} {T I : Type}
 
-variable {s : z.Stops T} {w : ℝ} {c d : z.StageDoor}
-  {x : c.Ω → T → z.Tape I} {y : d.Ω → T → z.Tape I}
+variable
+  {s : z.Stops T} {w : ℝ} {c d : z.StageDoor} {x : c.Ω → T → z.Tape I} {y : d.Ω → T → z.Tape I}
 
 lemma scanTime_nonneg (z : Scenery) : 0 ≤ z.scanTime :=
   mul_nonneg (mul_nonneg (by norm_num) z.depth_fit.1) (by positivity)

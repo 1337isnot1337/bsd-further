@@ -35,8 +35,9 @@ open Filter Topology
 
 /-- Roots descend to the level if horizontal. -/
 class ReturnLaw : Prop extends OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted where
-  descent (p : Primes) {k N : ℕ} (hN : 3 ≤ N) {z : X}
-    (hz : Horiz (full N) (p.val ^ k) (z ^ (p.val ^ k))) : z ∈ full N
+  descent
+    (p : Primes) {k N : ℕ} (hN : 3 ≤ N) {z : X} (hz : Horiz (full N) (p.val ^ k) (z ^ (p.val ^ k)))
+    : z ∈ full N
 
 /-- Coupled action and descent targets. -/
 class Globe : Prop extends ReturnLaw where

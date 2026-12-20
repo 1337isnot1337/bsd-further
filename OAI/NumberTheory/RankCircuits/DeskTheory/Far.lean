@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Config Clock Filter
 open scoped Topology NumberField
 
@@ -24,8 +23,9 @@ open scoped RealInnerProductSpace Pointwise
 
 /-- A wall held at arbitrarily far depth (uniform in a cell). -/
 def Far (x : Clock → Session S v Ω) (h : ℝ) (f : Ω → α) (F : Frame S) (U : Set F.M) :=
-  ∀ B : ℝ, ∀ᶠ s in horizon, ∃ z : F.M,
-    (x s).c.Holds (Scene.shift h (F.site z)) f ∧ ∀ q ∈ U, B ≤ ⟪z,q⟫
+  ∀ B : ℝ,
+    ∀ᶠ s in horizon, ∃ z : F.M,
+      (x s).c.Holds (Scene.shift h (F.site z)) f ∧ ∀ q ∈ U, B ≤ ⟪z,q⟫
 
 variable [Finite Ω] [Nonempty Ω]
 variable {x : Clock → Session S v Ω} {R : Arena C v.2}

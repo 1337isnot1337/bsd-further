@@ -23,8 +23,7 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.HeckeWeil.T.Gen
 
-variable {K : Type} [Field K] {C : Tariff K}
-  {R A : Type}
+variable {K : Type} [Field K] {C : Tariff K} {R A : Type}
 
 lemma exists_ne_T {g : Gen K R} (h : g.T ≠ 0) : ∃ r x, g.T r x ≠ 0 := by
   contrapose! h
@@ -101,9 +100,9 @@ end OAI.NumberTheory.HeckeWeil.T.Gen
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} {I : Type 1} {u : Ultrafilter I}
-  {R A : I → Type} {g : ∀ i, Gen K (R i)} {h : ∀ i, Gen K (A i)}
-  {τ : Type} {D : Decor τ} {L M : Layout τ}
+variable
+  {K : Type} {I : Type 1} {u : Ultrafilter I} {R A : I → Type} {g : ∀ i, Gen K (R i)}
+  {h : ∀ i, Gen K (A i)} {τ : Type} {D : Decor τ} {L M : Layout τ}
 
 lemma Caged.translate (hg : Caged u g) (v : Plane) :
     Caged u (fun i => (g i).move (· - v)) := by

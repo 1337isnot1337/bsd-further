@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Perfect
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.GrSecBasic
@@ -64,8 +65,11 @@ variable [∀ ω, (C ω).Length] [D.Length]
 variable {Λ : Type} [Fintype Λ] {sel : Selector W.End Λ} {T : Λ → BMat}
 variable {ops : (ω : Ω) → GaugeOp (X ω) (Fin 2)}
 
-structure Test (gr : GrAssign X W) (ops : (ω : Ω) → GaugeOp (X ω) (Fin 2))
-    (sel : Selector W.End Λ) (T : Λ → BMat) : Prop extends gr.Setup sel T where
+structure Test
+    (gr : GrAssign X W) (ops : (ω : Ω) → GaugeOp (X ω) (Fin 2)) (sel : Selector W.End Λ)
+    (T : Λ → BMat)
+    : Prop
+    extends gr.Setup sel T where
   detect : gr.Detect ops sel T
 
 namespace Test

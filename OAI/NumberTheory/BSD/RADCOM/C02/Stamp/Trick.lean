@@ -64,8 +64,8 @@ lemma pin_socket_bound [ScoreAPI] (na : ¬ C.arch) (P : Price Site C)
   rw [WithBot.coe_zero,add_zero] at h
   exact h.trans (P.score_box (p.sep.map _) (p.hs.map _) _ box)
 
-@[instance_reducible] def openRow (g : Gen K R) :=
-  socket (View.separates_atom 0 R) g
+@[instance_reducible]
+def openRow (g : Gen K R) := socket (View.separates_atom 0 R) g
 
 variable [ScoreAPI]
 
@@ -102,8 +102,9 @@ end OAI.NumberTheory.HeckeWeil.T.Gen
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 variable {g : I → Card K D L} {z : I → Gen K Unit}
 

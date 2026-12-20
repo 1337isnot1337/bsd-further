@@ -42,8 +42,7 @@ lemma Stock.residual_ext (hx : x.Stock) (f : α → β) :
     Extension x (x.residual f) id :=
   hx.attach_ext good_sendX
 
-def itinerary (x : XReel C Ω α) (f : α → β) (T : XCfg S K α) (a b : ℝ) :
-    Script S K α where
+def itinerary (x : XReel C Ω α) (f : α → β) (T : XCfg S K α) (a b : ℝ) : Script S K α where
   A := scale a (sendX 1 f) + scale b T
   fee := a * x.H f + b * (x.residual f).price .cold T
   depth := a

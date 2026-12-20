@@ -274,7 +274,7 @@ private lemma interpolate (x y : ℕ → ∀ i, F (L i))
   exact c.limF_mono (unif hz) (unif v) (.of_forall fun i => ciSup_le fun n => p n (by omega) i)
 
 private def step {N : Type*} [RankLat N] [FTh N] (a b : ℝ) (u : N) : F N :=
-  shift (dil (b-a) (indic u)) a
+  shift (dil (b - a) (indic u)) a
 
 private lemma cut_step {N : Type*} [RankLat N] [FTh N] (u : N) (t : ℝ) :
     cut (step a b u) t = if t ≤ a then ⊤ else if t ≤ b then u else ⊥ := by

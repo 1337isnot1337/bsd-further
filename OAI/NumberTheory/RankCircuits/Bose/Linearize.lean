@@ -18,8 +18,7 @@ section Linear
 variable {V : Type} [AddCommGroup V] [Module ℝ V]
 
 /-- A ray of translations preserving the graph. -/
-def Extends (S : Set (V × ℝ)) (x : V × ℝ) : Prop :=
-  ∀ y ∈ S, ∀ r : ℝ, 0 < r → y + r • x ∈ S
+def Extends (S : Set (V × ℝ)) (x : V × ℝ) : Prop := ∀ y ∈ S, ∀ r : ℝ, 0 < r → y + r • x ∈ S
 
 variable {S : Set (V × ℝ)} {x y : V × ℝ}
 
@@ -36,20 +35,25 @@ lemma Extends.smul (hx : Extends S x) {t : ℝ} (ht : 0 < t) :
   rw [smul_smul]
   exact hx _ hz _ (mul_pos hr ht)
 
-
 private def rel (S : Set (V × ℝ)) (x : V × ℝ) : Submodule ℝ (V × ℝ) where
   carrier := {y | ∃ a b, Extends S a ∧ Extends S b ∧ ∃ r : ℝ, y = a - b + r • x}
-  zero_mem' := ⟨0,0,.zero,.zero,0,by simp⟩
+  zero_mem' := ⟨0, 0, .zero, .zero, 0, by simp⟩
   add_mem' := by
-    rintro _ _ ⟨a,b,ha,hb,r,rfl⟩ ⟨c,d,hc,hd,t,rfl⟩
-    exact ⟨_,_,ha.add hc,hb.add hd,r+t,by rw [add_smul]; abel⟩
+    rintro _ _ ⟨a, b, ha, hb, r, rfl⟩ ⟨c, d, hc, hd, t, rfl⟩
+    exact ⟨_, _, ha.add hc, hb.add hd, r + t, by rw [add_smul]; abel⟩
   smul_mem' := by
-    rintro r _ ⟨a,b,ha,hb,t,rfl⟩
+    rintro r _ ⟨a, b, ha, hb, t, rfl⟩
     rcases lt_trichotomy 0 r with h | rfl | h
-    · exact ⟨_,_,ha.smul h,hb.smul h,r*t,by rw [smul_add,smul_sub,smul_smul]⟩
-    · exact ⟨0,0,.zero,.zero,0,by simp⟩
-    · exact ⟨_,_, hb.smul (neg_pos.mpr h),ha.smul (neg_pos.mpr h),r*t,
-        by rw [smul_add,smul_sub,smul_smul,neg_smul,neg_smul]; abel⟩
+    · exact ⟨_, _, ha.smul h, hb.smul h, r * t, by rw [smul_add, smul_sub, smul_smul]⟩
+    · exact ⟨0, 0, .zero, .zero, 0, by simp⟩
+    · exact ⟨
+        _,
+        _,
+        hb.smul (neg_pos.mpr h),
+        ha.smul (neg_pos.mpr h),
+        r * t,
+        by rw [smul_add, smul_sub, smul_smul, neg_smul, neg_smul]; abel
+      ⟩
 
 private lemma rotate (h0 : 0 ∈ S) (hx : x ∈ S) (hy : y ∈ rel S x) :
     ∃ c ∈ S, ∃ d ∈ S, ∃ s : ℝ, 0 < s ∧ s • y = d - c := by
@@ -107,8 +111,9 @@ lemma Extends.sum {ι : Type*} (s : Finset ι) (e : ι → V × ℝ) (h : ∀ i,
 
 end Linear
 
-variable {X : Type} [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X]
-  [MeasurableSpace X] [BorelSpace X]
+variable
+  {X : Type}
+  [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X] [MeasurableSpace X] [BorelSpace X]
 
 lemma representing {S : Set ((X →C_c ℝ) × ℝ)} {x} (h0 : 0 ∈ S) (hx : x ∈ S)
     (hm : ∀ a ∈ S, ∀ b ∈ S, a.1 ≤ b.1 → a.2 ≤ b.2)

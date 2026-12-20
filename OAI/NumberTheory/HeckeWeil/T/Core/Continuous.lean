@@ -21,8 +21,7 @@ open Filter Topology
 open scoped Classical OAI.NumberTheory.ExtendedRiemannHypothesis
 
 /-- Exponential at temperature w. -/
-def normOut (w : ℝ) (x : WithBot ℝ) : ℝ :=
-  expBot (scaleBot w⁻¹ x)
+def normOut (w : ℝ) (x : WithBot ℝ) : ℝ := expBot (scaleBot w⁻¹ x)
 
 lemma normOut_add (w : ℝ) (x y : WithBot ℝ) :
     normOut w (x + y) = normOut w x * normOut w y := by

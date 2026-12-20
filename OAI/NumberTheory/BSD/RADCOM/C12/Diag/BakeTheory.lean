@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Oven
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Bake
@@ -23,20 +24,20 @@ variable {W D : Coh} [W.Here] {G : QGroup}
 variable (T : Tower)
 
 /-- Use Bake as retention criterion. -/
-def Flavor.oven {L : Joint U W D} {Z : Type 1} [One Z]
-    (S : Flavor (Strong.id W) L Z) : Oven T D Z := ⟨fun F => Bake S F⟩
+def Flavor.oven {L : Joint U W D} {Z : Type 1} [One Z] (S : Flavor (Strong.id W) L Z)
+    : Oven T D Z :=
+  ⟨fun F => Bake S F⟩
 
-abbrev horizontal (L : Joint U W D) :=
-  (horiz (Strong.id W) L).oven T
+abbrev horizontal (L : Joint U W D) := (horiz (Strong.id W) L).oven T
 
-abbrev Rig.vertical {L : Joint U W D} {Φ : CoreAction W G}
-    (M : Rig (Strong.id W) L Φ) :=
+abbrev Rig.vertical {L : Joint U W D} {Φ : CoreAction W G} (M : Rig (Strong.id W) L Φ) :=
   M.vert.oven T
 
 variable [D.Here] [D.Linear KB]
 
-structure ReadyOvens {L : Joint U W D} (i : L.Const) {Φ : CoreAction W G}
-    (M : Rig (Strong.id W) L Φ) : Prop where
+structure ReadyOvens
+    {L : Joint U W D} (i : L.Const) {Φ : CoreAction W G} (M : Rig (Strong.id W) L Φ)
+    : Prop where
   hor : (horizontal T L).Laws
   vert : (M.vertical T).Laws
   heat_h (Y : Tests T W.N) : (horizontal T L).Heat ((Y.push W.NIncl).push i.c)
@@ -44,12 +45,16 @@ structure ReadyOvens {L : Joint U W D} (i : L.Const) {Φ : CoreAction W G}
   stable : (M.vertical T).Stable (fun z => (z.lim U).s)
 
 class BakeTheory : Prop where
-  ready [UPTheory] {ι : Type 1} {U : Ultrafilter ι} [FreeUl U]
-    {W D : Coh} [W.Here] [D.Here] [D.Linear KB] {G : QGroup}
+  ready
+    [UPTheory]
+    {ι : Type 1} {U : Ultrafilter ι} [FreeUl U]
+    {W D : Coh} [W.Here] [D.Here] [D.Linear KB]
+    {G : QGroup}
     (T : Tower) [T.Laws]
-    {L : Joint U W D} [Shifted L] (i : L.Const)
+    {L : Joint U W D} [Shifted L]
+    (i : L.Const)
     {Φ : CoreAction W G} [Φ.Optimal]
-    (M : Rig (Strong.id W) L Φ) :
-    ReadyOvens T i M
+    (M : Rig (Strong.id W) L Φ)
+    : ReadyOvens T i M
 
 end OAI.NumberTheory.BSD.RADCOM.Diag

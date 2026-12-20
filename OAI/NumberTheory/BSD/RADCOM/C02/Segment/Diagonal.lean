@@ -31,12 +31,10 @@ section
 
 variable {U : Type*} [AddCommGroup U] [Module ℚ U]
 
-private def twist (h : a ≠ b) (A : k → Submodule ℚ (i → U)) :
-    Submodule ℚ (k.prod i → U) :=
+private def twist (h : a ≠ b) (A : k → Submodule ℚ (i → U)) : Submodule ℚ (k.prod i → U) :=
   (striped U A).comap (expand U (extendGL k i (shear h)).symm.toLinearMap)
 
-private abbrev row (u : k.prod i → U) (a : k) : i → U :=
-  fun p => u (a, p)
+private abbrev row (u : k.prod i → U) (a : k) : i → U := fun p => u (a, p)
 
 private lemma mem_twist (h : a ≠ b) (A : k → Submodule ℚ (i → U)) (u) :
     u ∈ twist h A ↔
@@ -135,11 +133,9 @@ private lemma twist_join (h : a ≠ b) (A : k → Submodule ℚ (i → U)) :
 
 end
 
-private abbrev replace (b : k) (x : k → H.Pt i) (e : H.Pt i) :=
-  fun c => if c = b then e else x c
+private abbrev replace (b : k) (x : k → H.Pt i) (e : H.Pt i) := fun c => if c = b then e else x c
 
-private def twisted (h : a ≠ b) (x : k → H.Pt i) :=
-  H.act k (shear h) (H.pack k i x)
+private def twisted (h : a ≠ b) (x : k → H.Pt i) := H.act k (shear h) (H.pack k i x)
 
 private lemma Face.replace (b : k) {x : k → H.Pt i} {e : H.Pt i} {B : k → H.Shapes i}
     {D : H.Shapes i} (hx : ∀ c, H.Face (x c) (B c)) (he : H.Face e D) (c) :
@@ -159,11 +155,9 @@ private lemma twisted_join (h : a ≠ b) (x : k → H.Pt i) :
   ((Face.twisted h hx).sup (Face.pack _ _ hx)).eq
     (Face.pack _ _ (Face.replace a hx ((hx a).sup (hx b)))) (fun _ => twist_join ..)
 
-private def stripe (_h : a ≠ b) (x : k → H.Pt i) (t : ℝ) :=
-  replace b x (shift (x a ⊓ x b) t)
+private def stripe (_h : a ≠ b) (x : k → H.Pt i) (t : ℝ) := replace b x (shift (x a ⊓ x b) t)
 
-private def rail (h : a ≠ b) (x : k → H.Pt i) (t : ℝ) :=
-  twisted h (stripe h x t)
+private def rail (h : a ≠ b) (x : k → H.Pt i) (t : ℝ) := twisted h (stripe h x t)
 
 private lemma rail_meet (h : a ≠ b) (x : k → H.Pt i) {t} (ht : 0 ≤ t) :
     rail h x t ⊓ H.pack k i x = rail h x 0 := by
@@ -209,8 +203,7 @@ private lemma rail_literal (h : a ≠ b) (x : k → H.Pt i) (s : ℝ) :
 
 /-- Diagonal ray from stack x, trading blocks b → a with speed s. -/
 @[no_expose]
-def diagonal (h : a ≠ b) (x : k → H.Pt i) (s t : ℝ) :=
-  rail h x (t*s) ⊔ H.pack k i x
+def diagonal (h : a ≠ b) (x : k → H.Pt i) (s t : ℝ) := rail h x (t * s) ⊔ H.pack k i x
 
 private lemma diagonal_dist (h : a ≠ b) (x : k → H.Pt i)
     {s t u : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hu : 0 ≤ u) :

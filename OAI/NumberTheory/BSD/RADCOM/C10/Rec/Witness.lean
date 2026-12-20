@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.FreezeLaw
@@ -60,16 +61,14 @@ variable {G : Sheet} [G.Length] (r : Run s Ω a G.Cut)
 /-- A weak realization model, at target A. -/
 structure Model (h : QCol D → Deg G.Cut ℝ) (A : G.Cut) : Prop where
   nonpos {x} : (h x).Reg A → (h x).deg A ≤ 0
-  cost_limit {x} : (h x).Reg A →
-    Tendsto (fun t => (h x).pinCost A t t) atTop (𝓝 (-(h x).deg A))
-  cost_detect {x c} : (∀ t, 0 ≤ t → (h x).pinCost A t t ≤ -c) →
-    (h x).Reg A ∧ c ≤ (h x).deg A
+  cost_limit {x} : (h x).Reg A → Tendsto (fun t => (h x).pinCost A t t) atTop (𝓝 (- (h x).deg A))
+  cost_detect {x c} : (∀ t, 0 ≤ t → (h x).pinCost A t t ≤ -c) → (h x).Reg A ∧ c ≤ (h x).deg A
   dist_eq (i U V) : (r.stage i).dist 0 U V = dist (r.eval i U) (r.eval i V)
-  flat (i U x) {t} : 0 ≤ t →
-    |(r.stage i).F 0 x U t t - (h x).pinCost A t t| ≤ t * dist (r.eval i U) A
+  flat (i U x) {t}
+    : 0 ≤ t → |(r.stage i).F 0 x U t t - (h x).pinCost A t t| ≤ t * dist (r.eval i U) A
   nonempty : Nonempty r.Idx
-  fine (i : r.Idx) {ε} : 0 < ε → ∃ (j : r.Idx) (U : (r.stage j).Tpl),
-    r.Le i j ∧ dist (r.eval j U) A < ε
+  fine (i : r.Idx) {ε}
+    : 0 < ε → ∃ (j : r.Idx) (U : (r.stage j).Tpl), r.Le i j ∧ dist (r.eval j U) A < ε
 
 def reprobe {E : Type} (M : QMat D E) : Run s Ω (fun _ : E => ()) G.Cut where
   Idx := r.Idx
@@ -137,9 +136,8 @@ end Model
 
 /-- Witness at error ε; permits a further extension past the run. -/
 def Witness (A : G.Cut) (Q : HMat D) (ε : ℝ) : Prop :=
-  ∃ (i : r.Idx) (U : (r.stage i).Tpl),
-    ∃ (T : Stage s Ω a) (e : (r.stage i).Ext T) (V : T.Tpl),
-      T.Strong 0 V Q ∧ dist (r.eval i U) A + T.dist 0 V (e.lift U) ≤ ε
+  ∃ (i : r.Idx) (U : (r.stage i).Tpl), ∃ (T : Stage s Ω a) (e : (r.stage i).Ext T) (V : T.Tpl),
+    T.Strong 0 V Q ∧ dist (r.eval i U) A + T.dist 0 V (e.lift U) ≤ ε
 
 variable {r} {h : QCol D → Deg G.Cut ℝ} {A : G.Cut} {Q : HMat D} {ε : ℝ}
 
@@ -161,7 +159,6 @@ lemma Model.exists_witness
 end Run
 end OAI.NumberTheory.BSD.RADCOM.C10
 
-
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Run
 
 variable {D : Type}
@@ -174,8 +171,7 @@ structure Contact (f : QCol D → ℝ) (Q : HMat D) : Prop where
   axes (i) : Q.quad (unitCol i) = f (unitCol i)
 
 def Framed (f : QCol D → ℝ) : Prop :=
-  ∀ {E : Type} [Finite E] [Nonempty E] (M : QMat D E),
-    ∃ Q, Contact (fun y : QCol E => f (M * y)) Q
+  ∀ {E : Type} [Finite E] [Nonempty E] (M : QMat D E), ∃ Q, Contact (fun y : QCol E => f (M * y)) Q
 
 variable {f : QCol D → ℝ} {Q : HMat D}
 

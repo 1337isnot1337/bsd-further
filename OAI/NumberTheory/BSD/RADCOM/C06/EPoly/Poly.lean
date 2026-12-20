@@ -27,64 +27,80 @@ private def SA (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] : Subalgeb
   Algebra.adjoin ℝ (Set.range fun L : X →L[ℝ] ℝ => ⇑L)
 
 /-- Real-valued functions generated over ℝ by continuous linear forms. -/
-def Poly (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] :=
-  ↥(SA X)
+def Poly (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] := ↥(SA X)
 
 namespace Poly
 
-@[no_expose] instance : CommRing (Poly X) := inferInstanceAs (CommRing (SA X))
+@[no_expose]
+instance : CommRing (Poly X) := inferInstanceAs (CommRing (SA X))
 
-@[no_expose] instance : Algebra ℝ (Poly X) := inferInstanceAs (Algebra ℝ (SA X))
+@[no_expose]
+instance : Algebra ℝ (Poly X) := inferInstanceAs (Algebra ℝ (SA X))
 
-@[no_expose] instance : FunLike (Poly X) X ℝ where
+@[no_expose]
+instance : FunLike (Poly X) X ℝ where
   coe p := (p : SA X).val
   coe_injective := Subtype.val_injective
 
 @[ext]
-theorem ext {p q : Poly X} (h : ∀ x, p x = q x) : p = q :=
-  DFunLike.ext _ _ h
+theorem ext {p q : Poly X} (h : ∀ x, p x = q x) : p = q := DFunLike.ext _ _ h
 
 /-- Evaluation hom. -/
-def ev (x : X) : Poly X →ₐ[ℝ] ℝ :=
-  (Pi.evalAlgHom ℝ (fun _ : X => ℝ) x).comp (SA X).val
+def ev (x : X) : Poly X →ₐ[ℝ] ℝ := (Pi.evalAlgHom ℝ (fun _ : X => ℝ) x).comp (SA X).val
 
 variable (p q : Poly X) (x : X) (r : ℝ)
 
-@[simp] theorem ev_apply : ev x p = p x := by rfl
+@[simp]
+theorem ev_apply : ev x p = p x := by rfl
 
-@[simp] theorem algebraMap_apply : algebraMap ℝ (Poly X) r x = r := by rfl
-@[simp] theorem zero_apply : (0 : Poly X) x = 0 := by rfl
-@[simp] theorem one_apply : (1 : Poly X) x = 1 := by rfl
-@[simp] theorem natCast_apply (n : ℕ) : (n : Poly X) x = n := map_natCast (ev x) _
-@[simp] theorem intCast_apply (n : ℤ) : (n : Poly X) x = n := map_intCast (ev x) _
-@[simp] theorem ofNat_apply (n : ℕ) [n.AtLeastTwo] :
-    (OfNat.ofNat n : Poly X) x = OfNat.ofNat n := map_ofNat (ev x) _
-@[simp] theorem add_apply : (p + q) x = p x + q x := by rfl
-@[simp] theorem sub_apply : (p - q) x = p x - q x := by rfl
-@[simp] theorem neg_apply : (-p) x = -p x := by rfl
-@[simp] theorem mul_apply : (p * q) x = p x * q x := by rfl
-@[simp] theorem pow_apply (n : ℕ) : (p ^ n) x = p x ^ n := map_pow (ev x) _ _
-@[simp] theorem smul_apply : (r • p) x = r * p x := by rfl
+@[simp]
+theorem algebraMap_apply : algebraMap ℝ (Poly X) r x = r := by rfl
+@[simp]
+theorem zero_apply : (0 : Poly X) x = 0 := by rfl
+@[simp]
+theorem one_apply : (1 : Poly X) x = 1 := by rfl
+@[simp]
+theorem natCast_apply (n : ℕ) : (n : Poly X) x = n := map_natCast (ev x) _
+@[simp]
+theorem intCast_apply (n : ℤ) : (n : Poly X) x = n := map_intCast (ev x) _
+@[simp]
+theorem ofNat_apply (n : ℕ) [n.AtLeastTwo] : (OfNat.ofNat n : Poly X) x = OfNat.ofNat n :=
+  map_ofNat (ev x) _
+@[simp]
+theorem add_apply : (p + q) x = p x + q x := by rfl
+@[simp]
+theorem sub_apply : (p - q) x = p x - q x := by rfl
+@[simp]
+theorem neg_apply : (-p) x = - p x := by rfl
+@[simp]
+theorem mul_apply : (p * q) x = p x * q x := by rfl
+@[simp]
+theorem pow_apply (n : ℕ) : (p ^ n) x = p x ^ n := map_pow (ev x) _ _
+@[simp]
+theorem smul_apply : (r • p) x = r * p x := by rfl
 
-@[simp] theorem sum_apply {ι : Type*} (s : Finset ι) (f : ι → Poly X) :
-    (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x := map_sum (ev x) f s
+@[simp]
+theorem sum_apply {ι : Type*} (s : Finset ι) (f : ι → Poly X) : (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x :=
+  map_sum (ev x) f s
 
-@[simp] theorem prod_apply {ι : Type*} (s : Finset ι) (f : ι → Poly X) :
-    (∏ i ∈ s, f i) x = ∏ i ∈ s, f i x := map_prod (ev x) f s
+@[simp]
+theorem prod_apply {ι : Type*} (s : Finset ι) (f : ι → Poly X)
+    : (∏ i ∈ s, f i) x = ∏ i ∈ s, f i x :=
+  map_prod (ev x) f s
 
 /-- Polynomial from a continuous linear form. -/
-def lin (L : X →L[ℝ] ℝ) : Poly X :=
-  ⟨⇑L, Algebra.subset_adjoin ⟨L, rfl⟩⟩
+def lin (L : X →L[ℝ] ℝ) : Poly X := ⟨⇑L, Algebra.subset_adjoin ⟨L, rfl⟩⟩
 
-@[simp] theorem lin_apply (L : X →L[ℝ] ℝ) : lin L x = L x := by rfl
+@[simp]
+theorem lin_apply (L : X →L[ℝ] ℝ) : lin L x = L x := by rfl
 
 @[elab_as_elim]
-theorem induction {motive : Poly X → Prop}
-    (algebraMap : ∀ r, motive (algebraMap ℝ (Poly X) r))
-    (lin : ∀ L, motive (lin L))
-    (add : ∀ p q, motive p → motive q → motive (p + q))
+theorem induction
+    {motive : Poly X → Prop} (algebraMap : ∀ r, motive (algebraMap ℝ (Poly X) r))
+    (lin : ∀ L, motive (lin L)) (add : ∀ p q, motive p → motive q → motive (p + q))
     (mul : ∀ p q, motive p → motive q → motive (p * q))
-    (p) : motive p := by
+    (p)
+    : motive p := by
   obtain ⟨p, hp⟩ := p
   induction hp using Algebra.adjoin_induction with
   | mem f hf =>
@@ -108,7 +124,8 @@ instance : ContinuousMapClass (Poly X) X ℝ := ⟨Poly.continuous⟩
 end Poly
 
 /-- Unbundled polynomial predicate. -/
-@[expose] def IsPoly (f : X → ℝ) : Prop := ∃ p : Poly X, ⇑p = f
+@[expose]
+def IsPoly (f : X → ℝ) : Prop := ∃ p : Poly X, ⇑p = f
 
 theorem Poly.isPoly (p : Poly X) : IsPoly p := ⟨p, rfl⟩
 
@@ -120,8 +137,7 @@ theorem congr (hf : IsPoly f) (h : ∀ x, f x = g x) : IsPoly g := funext h ▸ 
 theorem const (r : ℝ) : IsPoly (fun _ : X => r) :=
   ⟨algebraMap _ _ r, funext fun _ => Poly.algebraMap_apply ..⟩
 
-theorem lin (L : X →L[ℝ] ℝ) : IsPoly L :=
-  ⟨Poly.lin L, funext fun _ => Poly.lin_apply ..⟩
+theorem lin (L : X →L[ℝ] ℝ) : IsPoly L := ⟨Poly.lin L, funext fun _ => Poly.lin_apply ..⟩
 
 theorem id : IsPoly (fun x : ℝ => x) := lin (ContinuousLinearMap.id ..)
 
@@ -134,8 +150,7 @@ theorem poly_apply (hf : IsPoly f) (x : X) : hf.poly x = f x := congrFun hf.choo
 theorem add (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x + g x) :=
   ⟨hf.poly + hg.poly, funext fun _ => by simp⟩
 
-theorem neg (hf : IsPoly f) : IsPoly (fun x => -f x) :=
-  ⟨-hf.poly, funext fun _ => by simp⟩
+theorem neg (hf : IsPoly f) : IsPoly (fun x => - f x) := ⟨-hf.poly, funext fun _ => by simp⟩
 
 theorem sub (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x - g x) :=
   ⟨hf.poly - hg.poly, funext fun _ => by simp⟩
@@ -146,20 +161,18 @@ theorem mul (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x * g x) :=
 theorem pow (hf : IsPoly f) (n : ℕ) : IsPoly (fun x => f x ^ n) :=
   ⟨hf.poly ^ n, funext fun _ => by simp⟩
 
-theorem sum {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ s, IsPoly (f i)) :
-    IsPoly (fun x => ∑ i ∈ s, f i x) :=
+theorem sum {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ s, IsPoly (f i))
+    : IsPoly (fun x => ∑ i ∈ s, f i x) :=
   (Finset.sum_induction f IsPoly (fun _ _ => add) (const 0) h).congr (Finset.sum_apply · s f)
 
-theorem prod {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ s, IsPoly (f i)) :
-    IsPoly (fun x => ∏ i ∈ s, f i x) :=
+theorem prod {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ s, IsPoly (f i))
+    : IsPoly (fun x => ∏ i ∈ s, f i x) :=
   (Finset.prod_induction f IsPoly (fun _ _ => mul) (const 1) h).congr (Finset.prod_apply · s f)
 
-theorem continuous (hf : IsPoly f) : Continuous f :=
-  hf.poly.continuous.congr hf.poly_apply
+theorem continuous (hf : IsPoly f) : Continuous f := hf.poly.continuous.congr hf.poly_apply
 
-theorem comp (hf : IsPoly f) {g : Y → X}
-    (hg : ∀ L : X →L[ℝ] ℝ, IsPoly (fun y => L (g y))) :
-    IsPoly (fun y => f (g y)) := by
+theorem comp (hf : IsPoly f) {g : Y → X} (hg : ∀ L : X →L[ℝ] ℝ, IsPoly (fun y => L (g y)))
+    : IsPoly (fun y => f (g y)) := by
   obtain ⟨p, rfl⟩ := hf
   induction p using Poly.induction with
   | algebraMap r => exact const _
@@ -184,15 +197,16 @@ def subst (hg : ∀ L : Y →L[ℝ] ℝ, IsPoly (fun x => L (g x))) : Poly Y →
   map_add' := by intros; ext; simp
   commutes' r := by ext; simp
 
-@[simp] theorem subst_apply (p : Poly Y) (x : X) : subst hg p x = p (g x) :=
-  (p.isPoly.comp hg).poly_apply x
+@[simp]
+theorem subst_apply (p : Poly Y) (x : X) : subst hg p x = p (g x) := (p.isPoly.comp hg).poly_apply x
 
 end
 
 /-- Pullback along `x ↦ v + L x`. -/
 def aff (L : X →L[ℝ] Y) (v : Y) : Poly Y →ₐ[ℝ] Poly X :=
-  subst (g := fun x => v + L x) fun M =>
-    ((IsPoly.const (M v)).add (IsPoly.lin (M.comp L))).congr fun _ => (map_add ..).symm
+  subst
+    (g := fun x => v + L x)
+    fun M => ((IsPoly.const (M v)).add (IsPoly.lin (M.comp L))).congr fun _ => (map_add ..).symm
 
 /-- Pullback along `L`. -/
 def comp (L : X →L[ℝ] Y) : Poly Y →ₐ[ℝ] Poly X := aff L 0
@@ -202,22 +216,27 @@ def shift (v : X) : Poly X →ₐ[ℝ] Poly X := aff (ContinuousLinearMap.id ..)
 
 variable (L : X →L[ℝ] Y) (v : Y) (p : Poly Y) (x : X)
 
-@[simp] theorem aff_apply : aff L v p x = p (v + L x) := subst_apply ..
-@[simp] theorem comp_apply : comp L p x = p (L x) := by simp [comp]
-@[simp] theorem shift_apply (y : Y) : shift v p y = p (y + v) := by simp [shift, add_comm]
+@[simp]
+theorem aff_apply : aff L v p x = p (v + L x) := subst_apply ..
+@[simp]
+theorem comp_apply : comp L p x = p (L x) := by simp [comp]
+@[simp]
+theorem shift_apply (y : Y) : shift v p y = p (y + v) := by simp [shift, add_comm]
 
 theorem comp_eq_aff : comp L = aff L 0 := by rfl
 theorem shift_eq_aff : shift v = aff (ContinuousLinearMap.id ..) v := by rfl
 
-@[simp] theorem shift_zero : shift 0 p = p := by ext; simp
+@[simp]
+theorem shift_zero : shift 0 p = p := by ext; simp
 theorem shift_add (w : Y) : shift (v + w) p = shift v (shift w p) := by
   ext
   simp [add_assoc]
 
-@[simp] theorem comp_id : comp (ContinuousLinearMap.id ..) p = p := by ext; simp
+@[simp]
+theorem comp_id : comp (ContinuousLinearMap.id ..) p = p := by ext; simp
 
-theorem aff_lin (M : Y →L[ℝ] ℝ) :
-    aff L v (lin M) = algebraMap _ _ (M v) + lin (M.comp L) := by ext; simp
+theorem aff_lin (M : Y →L[ℝ] ℝ) : aff L v (lin M) = algebraMap _ _ (M v) + lin (M.comp L) := by
+  ext; simp
 
 end Poly
 

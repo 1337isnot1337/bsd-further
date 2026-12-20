@@ -20,7 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Mean
 open MeasureTheory Filter Set
 open scoped ENNReal
 
-private def scale (T : ℝ) (n : ℕ) := T * (1/2)^n
+private def scale (T : ℝ) (n : ℕ) := T * (1 / 2) ^ n
 
 private lemma scale_pos {T : ℝ} (h : 0 < T) (n : ℕ) : 0 < scale T n := by
   unfold scale; positivity
@@ -87,7 +87,7 @@ private lemma int_bound {a b C : ℝ} {f : ℝ → ℝ} (hab : a ≤ b)
 
 private def inc (T : ℝ) (E p : ℕ → ℝ → ℝ) (j : ℕ) (t : ℝ) :=
   let u := t - scale T j / 8
-  (E (j+2) u - E j u) + (p j u - p j (u - scale T j))
+  (E (j + 2) u - E j u) + (p j u - p j (u - scale T j))
 
 private lemma recurrence {T J K : ℝ}
     (hT : 0 < T) (hK : 0 ≤ K) (f r : ℕ → ℝ)
@@ -301,16 +301,13 @@ of E and a difference of p.
 
 open MeasureTheory
 
-private structure Envelope (A : W.C.Ob) (X : ℝ → W.G.Cut)
-    (T J : ℝ) (E : ℕ → ℝ → ℝ) : Prop where
+private structure Envelope (A : W.C.Ob) (X : ℝ → W.G.Cut) (T J : ℝ) (E : ℕ → ℝ → ℝ) : Prop where
   meas j : Measurable (E j)
-  le j t : E j t ≤ E (j+2) t
+  le j t : E j t ≤ E (j + 2) t
   bd j t : E j t ∈ Set.Icc 0 J
   zero j t : t ≤ 0 → E j t = 0
-  inf {j t a b} {U} : a < t → X a ≤ U → t - scale T j < b → U ≤ X b →
-    W.Reg A U → E j t ≤ W.qdeg A U
-  pick j t c : E j t < c → ∃ U a b, a < t ∧ X a ≤ U ∧
-    t - scale T j < b ∧ U ≤ X b ∧ W.Fee A U c
+  inf {j t a b} {U} : a < t → X a ≤ U → t - scale T j < b → U ≤ X b → W.Reg A U → E j t ≤ W.qdeg A U
+  pick j t c : E j t < c → ∃ U a b, a < t ∧ X a ≤ U ∧ t - scale T j < b ∧ U ≤ X b ∧ W.Fee A U c
 
 variable {X Y : ℝ → W.G.Cut} {T J K : ℝ}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Play
 
@@ -201,7 +202,8 @@ end Signal
 
 section Display
 
-variable {l : Filter ℕ} [l.NeBot]
+variable
+  {l : Filter ℕ} [l.NeBot]
   {R S : ℕ → Readings p} {T : Tower} {C : Sheet} [C.Linear KB] [C.Length]
   {F G : Pen T C}
 

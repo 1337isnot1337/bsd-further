@@ -21,11 +21,10 @@ open Sheet Filter
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-
 namespace Portfolio.Record.Presses
-variable {s : Kit} {Ω : Samples} {I : Type 1} [Preorder I] [Nonempty I] [IsDirectedOrder I]
-  {p : Portfolio s Ω I}
-  {G : Sheet} [G.Length] [G.Tensor] [G.Rectangle] [G.Ranked] [G.ProductLength]
+variable
+  {s : Kit} {Ω : Samples} {I : Type 1} [Preorder I] [Nonempty I] [IsDirectedOrder I]
+  {p : Portfolio s Ω I} {G : Sheet} [G.Length] [G.Tensor] [G.Rectangle] [G.Ranked] [G.ProductLength]
   {Φ : s.N.Map G} [Φ.PP] [Φ.Sym]
   {r : p.Record Φ} {S : Slots Φ} (h : r.Presses S)
   {C C' J : Type} [Fintype C] [Fintype C'] [Fintype J] [Nonempty C] [Nonempty C'] [Nonempty J]
@@ -53,12 +52,10 @@ theorem input (a : D ↪ C) (y) : (S.read a y).Input (S.host C y).full where
     rw [QMat.mul_smul]
     exact (h.smul_deg hU hx hc).2
 
-theorem run_le (a : D ↪ C) (y) {i j : I} (hij : i ≤ j) :
-    (r.run a y).Le i j :=
+theorem run_le (a : D ↪ C) (y) {i j : I} (hij : i ≤ j) : (r.run a y).Le i j :=
   ⟨(p.step hij).ext a y.src, h.lift hij y⟩
 
-theorem run_law (hp : p.Law) (a : D ↪ C) (y) :
-    (r.run a y).Law (S.read a y) (S.host C y).full where
+theorem run_law (hp : p.Law) (a : D ↪ C) (y) : (r.run a y).Law (S.read a y) (S.host C y).full where
   toInput := h.input a y
   nonempty := inferInstanceAs (Nonempty I)
   directed i j := by
@@ -82,13 +79,12 @@ theorem stageLaw (hp : p.Law) : r.StageLaw S where
   law := h.run_law hp
 
 omit [G.Ranked] in
-theorem slotsLaw [s.CostLimit] [s.Recovery]
-    [G.Ab] [G.Biexact] [G.Complete] (hp : p.Law) : S.Law where
+theorem slotsLaw [s.CostLimit] [s.Recovery] [G.Ab] [G.Biexact] [G.Complete] (hp : p.Law)
+    : S.Law where
   rk := h.rk
   read a y := (Kit.Recovery.out (h.run_law hp a y)).toLaw
   continuous_P := h.continuous_P
   scale_P := h.scale_P
-
   vis_coeff := h.vis_coeff
   vis_map hf hU := h.vis_map hf hU
   vis_comap hf hV := h.vis_comap hf hV
@@ -99,42 +95,52 @@ theorem slotsLaw [s.CostLimit] [s.Recovery]
     obtain ⟨x, rfl⟩ := HMat.exists_sum_cov_fintype hY
     rw [HMat.sum_push]
     simp only [← QMat.cov_mul]
-    exact (h.stageLaw hp).stable ⟨e,a,b,j,compat⟩ _ z x vis t
+    exact (h.stageLaw hp).stable ⟨e, a, b, j, compat⟩ _ z x vis t
 
 end Portfolio.Record.Presses
 
 namespace Portfolio.Record.StageLaw
 
-variable {s : Kit} {I : Type 1} [Preorder I] {G : Sheet} [G.Length] [G.Tensor] [G.Rectangle]
-    {Φ : s.N.Map G} [Φ.PP] [Φ.Sym] {S : Slots Φ}
+variable
+  {s : Kit} {I : Type 1} [Preorder I]
+  {G : Sheet} [G.Length] [G.Tensor] [G.Rectangle]
+  {Φ : s.N.Map G} [Φ.PP] [Φ.Sym]
+  {S : Slots Φ}
 
-theorem extract_prog {Ω : Samples} {p : Portfolio s Ω I} {r : p.Record Φ}
-    (h : r.StageLaw S) {g} {i} (hg : p.prog i = g) :
-    ∃ e : g.Eval Φ, e.Natural S.M ∧
-      ∀ {C D : Type} [Fintype C] [Fintype D] (a : D ↪ C) (y : Φ.Link),
-        (r.run a y).Contains (g.stage a y.src) (e.atWord C y) := by
+theorem extract_prog
+    {Ω : Samples} {p : Portfolio s Ω I} {r : p.Record Φ} (h : r.StageLaw S)
+    {g} {i} (hg : p.prog i = g)
+    : ∃ e : g.Eval Φ,
+      e.Natural S.M
+        ∧ ∀ {C D : Type} [Fintype C] [Fintype D] (a : D ↪ C) (y : Φ.Link),
+          (r.run a y).Contains (g.stage a y.src) (e.atWord C y) := by
   subst g
   refine ⟨r.eval i, h.natural i, ?_⟩
   intro C D _ _ a y
   exact ⟨i, .refl _, fun T => congrArg ((r.eval i).atWord C y) (Stage.Ext.refl_lift T)⟩
 
-theorem extract_root (g : Root s) {p : Portfolio s g.Ω I} {r : p.Record Φ}
-    (h : r.StageLaw S) {i} (hg : p.prog i = g.prog) :
-    ∃ e : SlotEval g Φ, e.Natural S ∧ e.RunOK S := by
+theorem extract_root
+    (g : Root s)
+    {p : Portfolio s g.Ω I} {r : p.Record Φ} (h : r.StageLaw S)
+    {i} (hg : p.prog i = g.prog)
+    : ∃ e : SlotEval g Φ, e.Natural S ∧ e.RunOK S := by
   obtain ⟨e, he, hc⟩ := h.extract_prog hg
   refine ⟨⟨e.atWord⟩, ?_, ?_⟩
-  · exact
-      { eval_ext := he.exterior
-        eval_cyl := by
-          intro C J _ _ _ _ f y T
-          -- Regard the cylinder as peel with second coefficient 1,
-          -- changing the map codomain along mul_one.
-          exact (congrArg (fun z : Φ.Link => e.atWord J z
-            (((T.lift (g.geo.P.repeatEmb f)).amp (g.Cf.letter (Rest f) 1)).map
-              _ (g.Cf.extract f y.src).inv)) (mul_one y).symm).trans
-              (he.peel (Rest.split f) y 1 T)
-        eval_image := he.image
-        eval_amp := he.amp }
+  · exact {
+      eval_ext := he.exterior
+      eval_cyl := by
+        intro C J _ _ _ _ f y T
+        -- Regard the cylinder as peel with second coefficient 1,
+        -- changing the map codomain along mul_one.
+        exact (congrArg
+          (fun z : Φ.Link =>
+            e.atWord J z
+              (((T.lift (g.geo.P.repeatEmb f)).amp (g.Cf.letter (Rest f) 1)).map _
+                (g.Cf.extract f y.src).inv))
+          (mul_one y).symm).trans (he.peel (Rest.split f) y 1 T)
+      eval_image := he.image
+      eval_amp := he.amp
+    }
   · intro C D _ _ _ _ a y
     exact ⟨r.run a y, h.law a y, hc a y⟩
 

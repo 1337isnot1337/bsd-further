@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Heights
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Axes
@@ -21,11 +22,12 @@ open scoped RealInnerProductSpace
 
 open NumberField OAI.NumberTheory.HeckeWeil Height
 
-variable {S : Scene} (F : Frame S) (p : Nat.Primes)
+variable
+  {S : Scene} (F : Frame S)
+  (p : Nat.Primes)
   {K : Type} [Field K] [NumberField K]
   {α : Type} [Finite α] [Nonempty α]
-  (σ : K →+* Cp p) (x : F.M) (f : α → 𝓞 K) (q : ℕ)
-  (g h : Height F.M)
+  (σ : K →+* Cp p) (x : F.M) (f : α → 𝓞 K) (q : ℕ) (g h : Height F.M)
 
 /-- Gross cost for any number of digits. -/
 public lemma gross [DigitAPI] :
@@ -46,8 +48,7 @@ def axisRow (i : Tile.I K) : Row p (𝓞 K) where
   val z := Tile.coord K z i
   add _ _ := by simp
 
-def axisRows : List (Row p (𝓞 K)) :=
-  Finset.univ.toList.map (axisRow p q)
+def axisRows : List (Row p (𝓞 K)) := Finset.univ.toList.map (axisRow p q)
 
 lemma axes_eq [Dusk.DigitAPI] :
     ask F x f (Folio.uniform (axisRows p q) g) = axes F p x f q g := by

@@ -16,11 +16,13 @@ variable {ι : Type} [Fintype ι]
 
 namespace Frame
 
-def time (r b : Batch) : I :=
-  ⟨r.h / N r b, by
-    have hp : (1:ℝ) ≤ N r b := by exact_mod_cast N_pos r b
-    exact ⟨div_nonneg r.hpos.le (by positivity),
-      div_le_one_of_le₀ (r.h_le.trans hp) (by positivity)⟩⟩
+def time (r b : Batch) : I := ⟨
+  r.h / N r b,
+  by
+    have hp : (1 : ℝ) ≤ N r b := by exact_mod_cast N_pos r b
+    exact
+      ⟨div_nonneg r.hpos.le (by positivity), div_le_one_of_le₀ (r.h_le.trans hp) (by positivity)⟩
+⟩
 
 lemma n_mul_time (r b : Batch) : N r b * ((time r b):ℝ) = r.h :=
   mul_div_cancel₀ _ (by exact_mod_cast (N_pos ..).ne')
@@ -44,20 +46,20 @@ variable {X : Type} [MetricSpace X] [Space X]
 
 abbrev Mesh (ι X : Type) := (ι → ℕ) → X
 
-def mid (f g : Mesh ι X) : Mesh ι X :=
-  fun x => chord (f x) (g x) halfTime
+def mid (f g : Mesh ι X) : Mesh ι X := fun x => chord (f x) (g x) halfTime
 
-/-- Axis Lip bounds at specified step lengths, allowing a padding also
-determined by the lengths. -/
+/--
+Axis Lip bounds at specified step lengths, allowing a padding also
+determined by the lengths.
+-/
 def Axis (m n : ℕ) (p : ι → ℝ) (h : ι → ℕ) (g : Mesh ι X) : Prop :=
-  ∀ (i : ι) (x : ι → ℕ), (∀ j, (x + step i (h i)) j ≤ m + h j) →
-    n * dist (g x) (g (x + step i (h i))) ≤ h i * p i
+  ∀ (i : ι) (x : ι → ℕ),
+    (∀ j, (x + step i (h i)) j ≤ m + h j) → n * dist (g x) (g (x + step i (h i))) ≤ h i * p i
 
 /-- `g` obtained using pointwise midpoints of shifted inputs. -/
 def Smooth (l : ℕ) (f g : Mesh ι X) : Prop :=
-  ∀ P : Mesh ι X → Prop, (∀ y ∈ box ι l, P (fun x => f (x + y))) →
-    (∀ u v, P u → P v → P (mid u v)) →
-    P g
+  ∀ P : Mesh ι X → Prop,
+    (∀ y ∈ box ι l, P (fun x => f (x + y))) → (∀ u v, P u → P v → P (mid u v)) → P g
 
 omit [Fintype ι] in
 private lemma halve {m n : ℕ} {p : ι → ℝ} {h : ι → ℕ} (k : ι) {g : Mesh ι X}
@@ -156,8 +158,7 @@ lemma Axis.fine {m n : ℕ} {p : ι → ℝ} {g : Mesh ι X}
 
 end Regularize
 
-def mark (r b : Batch) (x : ι → ℕ) : Boundary ι r :=
-  anchor r (cell b.n x)
+def mark (r b : Batch) (x : ι → ℕ) : Boundary ι r := anchor r (cell b.n x)
 
 lemma Batch.sq_le (r : Batch) : r.h^2 ≤ r.h := pow_le_of_le_one r.hpos.le r.h_le (by decide)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Tip
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Count
@@ -24,7 +25,7 @@ lemma char_wild (hc : Continuous σ) {g} (hg : g ∈ wild p) : σ g = 1 := by
   | succ k ih => rw [pow_succ',pow_mul,ZMod.pow_card] at hk; exact ih hk
 
 private def All (σ : G p →* F p) (x : G p → F p) :=
-  Continuous x ∧ ∀ g h, x (g*h) = x g + σ g * x h
+  Continuous x ∧ ∀ g h, x (g * h) = x g + σ g * x h
 
 private lemma lc {x : G p → F p} (h : Continuous x) : IsLocallyConstant x :=
   fun S => (isOpen_discrete S).preimage h

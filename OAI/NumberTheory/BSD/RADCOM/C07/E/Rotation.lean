@@ -40,8 +40,7 @@ namespace Coh.Map
 variable (F : W.Map V) [F.Here]
 
 /-- Restrict site (prime, evaluation). -/
-def site (i : (V.evalBase P).Site) : (W.evalBase P).Site :=
-  ⟨i.1, F.eval _ i.2⟩
+def site (i : (V.evalBase P).Site) : (W.evalBase P).Site := ⟨i.1, F.eval _ i.2⟩
 
 theorem measurable_site : Measurable (F.site (P := P)) :=
   (V.evalBase P).measurable_iff.mpr fun p =>
@@ -56,8 +55,7 @@ theorem map_site : (V.evalBase P).β.map F.site = (W.evalBase P).β := by
   exact (Measure.map_apply (F.measurable_eval (some p.val)) ht).symm.trans
     (congrArg (fun μ => μ t) (F.map_eval _))
 
-theorem measurePreserving_site :
-    MeasurePreserving F.site (V.evalBase P).β (W.evalBase P).β :=
+theorem measurePreserving_site : MeasurePreserving F.site (V.evalBase P).β (W.evalBase P).β :=
   ⟨F.measurable_site, F.map_site⟩
 
 end Coh.Map

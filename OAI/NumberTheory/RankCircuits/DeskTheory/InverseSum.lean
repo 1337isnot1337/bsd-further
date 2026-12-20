@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.PNT
@@ -7,7 +8,6 @@ public import Mathlib.Algebra.BigOperators.Field
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Real Filter PNT
 open scoped Topology
@@ -38,8 +38,7 @@ lemma empty (yx : y ≤ x) (t : ℝ) : window x y t = 0 :=
   Finset.sum_eq_zero fun _ h => by rw [mem_primesOC] at h; linarith
 
 /-- Eventual relative estimate on short windows. -/
-def Bandwidth (C x y : ℝ) :=
-  ∀ᶠ t in atTop, (y-x)/C ≤ window x y t ∧ window x y t ≤ (y-x)*C
+def Bandwidth (C x y : ℝ) := ∀ᶠ t in atTop, (y-x)/C ≤ window x y t ∧ window x y t ≤ (y-x)*C
 
 lemma short (pnt : Basic) (xy : x < y) {C : ℝ} (h : exp (y-x) < C) :
     Bandwidth C x y := by
@@ -96,24 +95,24 @@ lemma full (pnt : Basic) (xy : x < y) {C : ℝ} (h : 1 < C) : Bandwidth C x y :=
       show y-x = ((x+δ)-x)+(y-(x+δ)) by ring,add_div,add_mul]
     exact ⟨add_le_add l.1 r.1, add_le_add l.2 r.2⟩
 
-theorem tendsto_window (pnt : Basic) (x y : ℝ) :
-    Tendsto (window x y) atTop (𝓝 (max 0 (y-x))) := by
-  rcases le_or_gt y x with le|gt
-  · rw [max_eq_left (sub_nonpos.mpr le),show window x y = fun _ => 0 from funext (empty le)]
+theorem tendsto_window (pnt : Basic) (x y : ℝ)
+    : Tendsto (window x y) atTop (𝓝 (max 0 (y - x))) := by
+  rcases le_or_gt y x with le | gt
+  · rw [max_eq_left (sub_nonpos.mpr le), show window x y = fun _ => 0 from funext (empty le)]
     exact tendsto_const_nhds
   rw [max_eq_right (sub_nonneg.mpr gt.le)]
   have lim : Tendsto id (𝓝[>] (1:ℝ)) (𝓝 1) := tendsto_id'.mpr nhdsWithin_le_nhds
   apply tendsto_order.2
   constructor
   · intro b hb
-    have l := (tendsto_const_nhds (x := y-x)).div lim one_ne_zero
+    have l := (tendsto_const_nhds (x := y - x)).div lim one_ne_zero
     rw [div_one] at l
-    obtain ⟨C,h,lt⟩ := (eventually_mem_nhdsWithin.and (l.eventually (lt_mem_nhds hb))).exists
+    obtain ⟨C, h, lt⟩ := (eventually_mem_nhdsWithin.and (l.eventually (lt_mem_nhds hb))).exists
     exact (full pnt gt h).mono fun _ a => lt.trans_le a.1
   · intro b hb
-    have l := lim.const_mul (y-x)
+    have l := lim.const_mul (y - x)
     rw [mul_one] at l
-    obtain ⟨C,h,lt⟩ := (eventually_mem_nhdsWithin.and (l.eventually (gt_mem_nhds hb))).exists
+    obtain ⟨C, h, lt⟩ := (eventually_mem_nhdsWithin.and (l.eventually (gt_mem_nhds hb))).exists
     exact (full pnt gt h).mono fun _ a => a.2.trans_lt lt
 
 end Reciprocal

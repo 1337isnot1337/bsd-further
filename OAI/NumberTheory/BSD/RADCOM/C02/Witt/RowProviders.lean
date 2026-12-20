@@ -34,8 +34,8 @@ public theorem rowAPI : RowAPI where
 namespace Transfer
 
 universe u
-variable {p : Nat.Primes}
-  {B : Type u} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
+variable
+  {p : Nat.Primes} {B : Type u} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
   {ι J : Type} [Fintype ι] [Fintype J]
   {k l : ℕ} {a b : ℝ}
 
@@ -50,8 +50,7 @@ lemma test_single [DecidableEq ι] (v : ι → Ainf p) (i : ι) :
   change (∑ j, (Pi.single i 1 : ι → Ainf p) j * v j) = _
   simp [Pi.single_apply]
 
-def eval (v : ι → Ainf p) (z : ι → W p B) : W p B :=
-  ∑ i, z i * W.scalar B (v i)
+def eval (v : ι → Ainf p) (z : ι → W p B) : W p B := ∑ i, z i * W.scalar B (v i)
 
 lemma eval_self (v z : ι → Ainf p) : eval v z = test v z := by
   simp only [eval, W.scalar_self]; rfl
@@ -103,7 +102,7 @@ lemma eval_smul (v : ι → Ainf p) (r : Ainf p) (y : ι → W p B) :
   exact Finset.sum_congr rfl (fun _ _ => mul_left_comm ..)
 
 def up (K : ℕ) (A : ℝ) (k : ℕ) (a : ℝ) (v : ι → Ainf p) : ι → Ainf p :=
-  ((p.val : Ainf p) ^ (K-k) * theta p (A-a)) • v
+  ((p.val : Ainf p) ^ (K - k) * theta p (A - a)) • v
 
 lemma up_iff (ha : Attain p a) (hb : Attain p b) (hab : a ≤ b) (hkl : k ≤ l)
     {v : ι → Ainf p} {y : ι → W p B} :

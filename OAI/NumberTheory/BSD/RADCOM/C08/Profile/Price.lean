@@ -17,7 +17,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.KernelPrice
 
 variable {G : QGroup}
 
-
 variable (k : KernelPrice G) [k.Basic]
 
 lemma regular_zero : k.Regular 0 :=

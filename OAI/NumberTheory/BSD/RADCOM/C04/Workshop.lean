@@ -18,7 +18,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.First.Workshop
 
-open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent OAI.NumberTheory.RankCircuits NumberField Filter Function Module
+open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent
+  OAI.NumberTheory.RankCircuits NumberField Filter Function Module
 open OAI.NumberTheory.BSD.RADCOM.Witt hiding len
 open scoped Classical
 variable {M : WeightPlan}
@@ -26,8 +27,8 @@ variable {M : WeightPlan}
 abbrev amplify (d : Dim M) (r : ℕ) : Dim M where
   idx i := Fin r × d.idx i
   bd := by
-    obtain ⟨c,h⟩ := d.bd
-    refine ⟨r*c, ?_⟩
+    obtain ⟨c, h⟩ := d.bd
+    refine ⟨r * c, ?_⟩
     filter_upwards [h] with i hi
     rw [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, mul_div_assoc]
     gcongr
@@ -59,10 +60,11 @@ variable (b : Fin r → 𝓞 K)
 
 local notation "f" => RingOfIntegers.mapRingHom (algebraMap L K)
 
-def mix : Op L (amplify d r) K d := fun _ =>
-  { toFun := fun x j => ∑ k, f (x (k,j)) * b k
-    map_zero' := by ext; simp
-    map_add' := by intros; ext; simp [add_mul, Finset.sum_add_distrib] }
+def mix : Op L (amplify d r) K d := fun _ => {
+  toFun := fun x j => ∑ k, f (x (k,j)) * b k
+  map_zero' := by ext; simp
+  map_add' := by intros; ext; simp [add_mul, Finset.sum_add_distrib]
+}
 
 omit [NumberField K] [NumberField L] in
 lemma mix_coe (i) (x : Vec L (amplify d r) i) (j) :
@@ -146,8 +148,7 @@ lemma cost_slot (hc : 0 < C) (d w B g) (hw : 0 ≤ w)
 
 variable [IsGalois ℚ L] (hL : NF.imag ≤ L) (h : L ≤ K)
 
-abbrev sub : Env S C L :=
-  ⟨E.t, NF.fieldOK hL, h.trans E.le⟩
+abbrev sub : Env S C L := ⟨E.t, NF.fieldOK hL, h.trans E.le⟩
 
 omit [Enhanced] [BoxAPI] [S.FullEA] in
 lemma color_sub (v σ) :
@@ -173,7 +174,7 @@ lemma loc_slot {w} (ha : A.Bound 0)
   rw [node, E.color_sub]
   exact BoxAPI.pull_box_field (NF.incl h).toRingHom (E.color v σ) A hl _ _ _
 
-variable [AngleAPI.{1,0}] [DigitAPI]
+variable [AngleAPI.{1, 0}] [DigitAPI]
 
 lemma map_slot (ha : A.Bound 0)
     (hl : ∀ i (a : 𝓞 L) x, A i (a • x) = RingOfIntegers.mapRingHom (NF.incl h).toRingHom a • A i x)
@@ -202,7 +203,7 @@ lemma map_slot (ha : A.Bound 0)
 def join (g : Gal(L/ℚ)) (d : Dim M) (w : ℝ) (B : Box) :=
   ⨆ σ, ⨆ (_ : NF.restrictGal h σ = g), E.T.slot d w B σ
 
-omit [AngleAPI.{1,0}] [DigitAPI] in
+omit [AngleAPI.{1, 0}] [DigitAPI] in
 lemma len_join [E.T.Slots] (g : Gal(L/ℚ)) (d : Dim M)
     {w} {B : Box} (hw : B.mass ≤ w) :
     len (E.join h g d w B) =
@@ -266,8 +267,9 @@ lemma fiber_price [E.T.Slots] (hc : 0 < C) : E.T.FiberPrice C :=
 
 end Env
 
-public theorem factory [RecognitionAPI.{1}] [Enhanced]
-    [BoxAPI] [DigitAPI] [CutAPI.{1}] [AngleAPI.{1,0}] [SeedThm] : Factory where
+public theorem factory
+    [RecognitionAPI.{1}] [Enhanced] [BoxAPI] [DigitAPI] [CutAPI.{1}] [AngleAPI.{1, 0}] [SeedThm]
+    : Factory where
   get {F M C S} hc _ hs t {K} ok h := by
     let E : Env S C K := ⟨t, ok, h⟩
     have := E.seed hc

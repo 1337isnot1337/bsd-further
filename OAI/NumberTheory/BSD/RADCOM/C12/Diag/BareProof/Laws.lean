@@ -21,14 +21,16 @@ open Sheet Coh Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
 universe u
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
-  {W V D : Coh} [W.Here] [V.Here] [D.Here] {G : QGroup}
-  {F : W.Strong V} {L : Joint U V D} {Φ : CoreAction W G}
+variable
+  [UPTheory]
+  {ι : Type u} [Small.{1} ι]
+  {U : Ultrafilter ι} {W V D : Coh} [W.Here] [V.Here] [D.Here]
+  {G : QGroup} {F : W.Strong V} {L : Joint U V D} {Φ : CoreAction W G}
 variable {P : Pack F L} {c : ι → ℝ} {B : ZSeq G ι → D.C.Ob}
 variable [Φ.Optimal]
 
-variable {Q : Pack F L} {C : ZSeq G ι → D.C.Ob}
-  [FreeUl U] [Pack.Family F L] [SlideOps F L Φ] [ChartTheory]
+variable
+  {Q : Pack F L} {C : ZSeq G ι → D.C.Ob} [FreeUl U] [Pack.Family F L] [SlideOps F L Φ] [ChartTheory]
   {z : ZSeq G ι} {f : D.G.Arr} {x : D.G.Cut}
 
 lemma plus (a : Bare Φ c P B) (b : Bare Φ c Q C) :

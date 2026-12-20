@@ -36,7 +36,8 @@ open Spectrum
 variable {v : FinPlace K}
 
 /-- Spectral session consisting of a configuration with installed probe tests. -/
-@[ext] structure XSession (S : Scene) (v : FinPlace K) (Ω : Type) where
+@[ext]
+structure XSession (S : Scene) (v : FinPlace K) (Ω : Type) where
   c : XCfg S K Ω
   ts : Exams S v Ω
 
@@ -50,8 +51,7 @@ structure Open (x : XSession S v Ω) (h : ℝ) (a : Ω → α) : Prop where
   valid : Spectrum.XValid x.c x.ts
   held : x.c.Holds (S.core h) a
 
-def Sub (x y : XSession S v Ω) : Prop :=
-  (∃ d, y.c = x.c + d) ∧ (∃ us, y.ts = x.ts + us)
+def Sub (x y : XSession S v Ω) : Prop := (∃ d, y.c = x.c + d) ∧ (∃ us, y.ts = x.ts + us)
 
 /-- Shift-pullback extension. -/
 structure Grows (x : XSession S v Ω) (f : Ω' → Ω) (m : ℝ) (y : XSession S v Ω') : Prop where
@@ -59,9 +59,9 @@ structure Grows (x : XSession S v Ω) (f : Ω' → Ω) (m : ℝ) (y : XSession S
   cfg : ∃ d, y.c = XCfg.pull f (XCfg.shift m x.c) + d
   exams : ∃ us, y.ts = (x.ts.map (ATest.shift m)).map (ATest.pull f) + us
 
-def ask (x : XSession S v Ω) (us : Exams S v Ω) : XSession S v Ω := ⟨x.c,x.ts + us⟩
+def ask (x : XSession S v Ω) (us : Exams S v Ω) : XSession S v Ω := ⟨x.c, x.ts + us⟩
 
-def put (x : XSession S v Ω) (c : XCfg S K Ω) : XSession S v Ω := ⟨x.c + c,x.ts⟩
+def put (x : XSession S v Ω) (c : XCfg S K Ω) : XSession S v Ω := ⟨x.c + c, x.ts⟩
 
 abbrev valid (x : XSession S v Ω) := Spectrum.XValid x.c x.ts
 
@@ -182,8 +182,8 @@ namespace XSession
 variable [Finite Ω] [Nonempty Ω] {x y : XSession S v Ω} {R : XArena C v.2}
 variable {l : WLabel S} {c c' h d : ℝ} {f g : Ω → Ainf v.1} {j : ℤ}
 
-def Has (x : XSession S v Ω) (R : XArena C v.2) (c : ℝ) (l : WLabel S)
-    (h d : ℝ) (f : Ω → Ainf v.1) : Prop :=
+def Has (x : XSession S v Ω) (R : XArena C v.2) (c : ℝ) (l : WLabel S) (h d : ℝ) (f : Ω → Ainf v.1)
+    : Prop :=
   Pass (R.N x.c x.ts c) l h d f
 
 lemma has_comp {a : Ω → α} {b : α → Ainf v.1} :
@@ -388,23 +388,21 @@ variable (T U : XTranslator S v)
 
 def wick (c : ℝ) : XTranslator S v where
   c := c
-  dial l d := (l.eventually_ready v.1 0 (d-c)).exists.choose
+  dial l d := (l.eventually_ready v.1 0 (d - c)).exists.choose
 
 def fixed (c : ℝ) (j : ℤ) : XTranslator S v := ⟨c, fun _ _ => j⟩
 
 def scan (q : Query (Hot S v) Ω) : Exams S v Ω :=
-  WLabel.compile q.l q.f (T.dial q.l q.d) T.c 0 (q.d-T.c)
+  WLabel.compile q.l q.f (T.dial q.l q.d) T.c 0 (q.d - T.c)
 
 def translate : Tape (Hot S v) Ω →+ Exams S v Ω where
   toFun w := w.bind T.scan
   map_zero' := by simp
   map_add' _ _ := by simp
 
-def run (d : XCfg S K Ω) (w : Tape (Hot S v) Ω) : XSession S v Ω :=
-  ⟨d,T.translate w⟩
+def run (d : XCfg S K Ω) (w : Tape (Hot S v) Ω) : XSession S v Ω := ⟨d, T.translate w⟩
 
-def Ready (w : Tape (Hot S v) Ω) :=
-  ∀ q ∈ w, WLabel.Ready v.1 q.l (T.dial q.l q.d) 0 (q.d-T.c)
+def Ready (w : Tape (Hot S v) Ω) := ∀ q ∈ w, WLabel.Ready v.1 q.l (T.dial q.l q.d) 0 (q.d - T.c)
 
 variable {w u : Tape (Hot S v) Ω} {x : XCfg S K Ω}
 
@@ -536,14 +534,15 @@ def hotLabX (R : XArena C v.2) : XLab C (.fin v) (Hot S v) where
   free {α} _ _ {h} _ _ hx _ _ _ hp := R.free ((wick h).valid hx) hp
   anchor hx hy := cost_eq _ _ R (wick_ready _ _) (wick_ready _ _) hx hy
   convex {α} _ _ {h} _ _ _ {w u r} hx hy hz _ hs mix tm := by
-    obtain ⟨j,rx,ry,rz⟩ := ((fixed_ready h w).and ((fixed_ready h u).and (fixed_ready h r))).exists
-    rw [cost_eq _ _ R (wick_ready h w) rx hx hx,
-      cost_eq _ _ R (wick_ready h u) ry hy hy, cost_eq _ _ R (wick_ready h r) rz hz hz]
-    exact R.convex ((fixed h j).valid hx) ((fixed h j).valid hy) ((fixed h j).valid hz)
-      hs mix (fixed_mix h j tm)
+    obtain ⟨j, rx, ry, rz⟩ :=
+      ((fixed_ready h w).and ((fixed_ready h u).and (fixed_ready h r))).exists
+    rw [cost_eq _ _ R (wick_ready h w) rx hx hx, cost_eq _ _ R (wick_ready h u) ry hy hy,
+      cost_eq _ _ R (wick_ready h r) rz hz hz]
+    exact R.convex ((fixed h j).valid hx) ((fixed h j).valid hy) ((fixed h j).valid hz) hs mix
+      (fixed_mix h j tm)
   exact {α} _ _ {h x w} hx {d l f} ha hd := by
-    have o : ((wick h).run x w).Open h f := ⟨(wick h).valid hx,ha⟩
-    exact wick_add R h x w o (o.has_exact ⟨o.valid,hd⟩)
+    have o : ((wick h).run x w).Open h f := ⟨(wick h).valid hx, ha⟩
+    exact wick_add R h x w o (o.has_exact ⟨o.valid, hd⟩)
   shallow {α} _ _ {h x w} hx {d e l f} hf le := by
     have o : ((wick h).run x w).Open h f := (wick h).exposed hx hf
     exact wick_add R h x w o
@@ -551,7 +550,7 @@ def hotLabX (R : XArena C v.2) : XLab C (.fin v) (Hot S v) where
   diff {α} _ _ {h x w} hx {d l f g} hf hg := by
     have o : ((wick h).run x w).Open h f := (wick h).exposed hx hf
     have u : ((wick h).run x w).Open h g := (wick h).exposed hx hg
-    exact wick_add R h x w ⟨o.valid, fun _ _ e => congrArg₂ (·-·) (o.held e) (u.held e)⟩
+    exact wick_add R h x w ⟨o.valid, fun _ _ e => congrArg₂ (· - ·) (o.held e) (u.held e)⟩
       (((wick h).installed R (wick_ready h w) hx hf).diff
         ((wick h).installed R (wick_ready h w) hx hg) o u)
 

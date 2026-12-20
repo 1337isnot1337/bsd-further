@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.API
@@ -8,16 +9,16 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Config Clock Filter
 open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
 
-
-/-- Weighted sum of hot-cold discrepancies over archimedean places and
-the indicated finite places. -/
+/--
+Weighted sum of hot-cold discrepancies over archimedean places and
+the indicated finite places.
+-/
 def flux (P : Flavor K → ℝ) (s : Finset (FinPlace K)) :=
   wt K * ((∑ σ, (P (.arch σ) - P .cold)) + ∑ v ∈ s, (P (.fin v) - P .cold))
 
@@ -48,12 +49,10 @@ variable {T U : Config S K α}
 def profile (x : Reel C Ω α) (T : Config S K α) (v : Flavor K) := x.price v T
 
 /-- PF potential. -/
-def pot (x : Reel C Ω α) (T : Config S K α) :=
-  ⨅ s, flux (x.profile T) s
+def pot (x : Reel C Ω α) (T : Config S K α) := ⨅ s, flux (x.profile T) s
 
 /-- Ceiling for credit. -/
-def budget (x : Reel C Ω α) :=
-  ⨅ T : {T : Config S K α // T.Good}, x.pot T
+def budget (x : Reel C Ω α) := ⨅ T : {T : Config S K α // T.Good}, x.pot T
 
 lemma le_pot {a : ℝ} (h : ∀ s, a ≤ flux (x.profile T) s) : a ≤ x.pot T :=
   le_ciInf h

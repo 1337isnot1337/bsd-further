@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Lift
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
@@ -33,7 +34,7 @@ variable (hp : p.Valid Φ c S ρ P)
 include hp
 
 theorem cap {A B X} (h : p.Lifts Φ c A B X) : (ℓ).Cap A B X := by
-  obtain ⟨s,t,j,hr⟩ := h
+  obtain ⟨s, t, j, hr⟩ := h
   have pure := hr.hot.toPure
   unfold Loom.Cap
   dsimp only
@@ -57,8 +58,7 @@ theorem sound : (ℓ).Sound where
 
 end
 
-public theorem liftTheory [BareTheory.{u}] [RightTheory.{u}] :
-    LiftTheory.{u} where
+public theorem liftTheory [BareTheory.{u}] [RightTheory.{u}] : LiftTheory.{u} where
   sound := sound
 
 end OAI.NumberTheory.BSD.RADCOM.Renew

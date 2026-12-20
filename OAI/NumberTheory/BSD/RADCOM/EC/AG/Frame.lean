@@ -26,8 +26,9 @@ variable {m n : Type} [Fintype m] [DecidableEq m]
 namespace Mat
 
 section
-variable {R S : Type*} [CommRing R] [CommRing S] {F : Type*}
-  [FunLike F R S] [RingHomClass F R S]
+variable
+  {R S : Type*} [CommRing R] [CommRing S]
+  {F : Type*} [FunLike F R S] [RingHomClass F R S]
   {f : Matrix m m R}
 
 lemma unit_det (u : IsUnit f) : IsUnit f.det := (Matrix.isUnit_iff_isUnit_det _).mp u
@@ -163,8 +164,7 @@ section product
 variable {ι : Type} (R : ι → LR A) (V : Bundle (Spec A (∀ i, R i)) m)
 
 /-- Canonical frame, identity on the given tuple of local rings. -/
-def piFrame : Matrix m m (Spec A (∀ i, R i)).Fn :=
-  Mat.fn fun g => V.act ⟨g, Grid.proj R⟩
+def piFrame : Matrix m m (Spec A (∀ i, R i)).Fn := Mat.fn fun g => V.act ⟨g, Grid.proj R⟩
 
 lemma piFrame_proj (i : ι) :
     (piFrame R V).map (Fn.eval (Grid.proj R i)) = 1 := V.proj ..
@@ -281,9 +281,10 @@ lemma Line.eval_bijective (L : Line X) (h : Universal x) :
 
 end initial
 
-/-- Total coefficient readback for scalar functions. Inverse to `coord`
-on regular functions (proved with the affine calculation). -/
-def Spec.coeff [Algebra A B] : (Spec A B).Fn → B :=
-  Function.invFun (Spec.coord A B)
+/--
+Total coefficient readback for scalar functions. Inverse to `coord`
+on regular functions (proved with the affine calculation).
+-/
+def Spec.coeff [Algebra A B] : (Spec A B).Fn → B := Function.invFun (Spec.coord A B)
 
 end OAI.NumberTheory.BSD.RADCOM.AG

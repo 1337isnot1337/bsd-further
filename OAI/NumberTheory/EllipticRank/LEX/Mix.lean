@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Convex.Continuous
@@ -21,10 +22,8 @@ variable {P : Ports} {Ω : Type} {s : ℝ} {X Y T : Test P Ω}
 
 /-- Mix the depths. -/
 inductive Mix (s : ℝ) : Test P Ω → Test P Ω → Test P Ω → Prop
-  | shift (T : Test P Ω) (a b) :
-      Mix s (T.shift a) (T.shift b) (T.shift ((1-s)*a + s*b))
-  | add {X Y T X' Y' T'} :
-      Mix s X Y T → Mix s X' Y' T' → Mix s (X + X') (Y + Y') (T + T')
+  | shift (T : Test P Ω) (a b) : Mix s (T.shift a) (T.shift b) (T.shift ((1 - s) * a + s * b))
+  | add {X Y T X' Y' T'} : Mix s X Y T → Mix s X' Y' T' → Mix s (X + X') (Y + Y') (T + T')
 
 lemma Mix.refl (T : Test P Ω) : Mix s T T T := by simpa using Mix.shift (s := s) T 0 0
 
@@ -106,8 +105,7 @@ lemma pay_mix {x y z : Reel C Ω α} (hx : x.Run) (hy : y.Run) (hz : z.Run)
 end Lab
 
 namespace Kit
-variable {k : Kit C} (c : Ctx k.flow) (v : Option (FinPlace K))
-  {X Y T : Test (ports S v) c.Ω}
+variable {k : Kit C} (c : Ctx k.flow) (v : Option (FinPlace K)) {X Y T : Test (ports S v) c.Ω}
 
 lemma Q_mix {s : ℝ} (hs : s ∈ Set.Icc 0 1) (m : Test.Mix s X Y T) (a b) :
     c.Q v ((1-s) • a + s • b) T ≤ (1-s)*c.Q v a X + s*c.Q v b Y := by

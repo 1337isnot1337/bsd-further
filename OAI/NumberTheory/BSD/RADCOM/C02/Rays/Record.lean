@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Cross
 
@@ -15,18 +16,19 @@ open Filter OAI.NumberTheory.RankCircuits CT Fan Dusk
 
 variable {p : Nat.Primes} {A B : Rows ℕ} {D : TPM.Deck E}
 
-/-- Centering, used for all models: shift by minus half this
-`height`. Here we use the record formula for height. -/
-def recordShift (α : Type) (s : ℝ) : ℝ :=
-  -(logCard α * s) / 2
+/--
+Centering, used for all models: shift by minus half this
+`height`. Here we use the record formula for height.
+-/
+def recordShift (α : Type) (s : ℝ) : ℝ := -(logCard α * s) / 2
 
 /-- The two-stamp record line. -/
 def Line.record (p : Nat.Primes) (α : Type) [Finite α] (s : ℝ) : Line p α :=
   ((wire p α 0).prod (wire p α s)).bonus (recordShift α s)
 
 /-- The record prototype at time t. -/
-def Vox.record (p : Nat.Primes) (A : Rows ℕ) (t : ℝ) : Vox p A :=
-  fun n => Line.record p _ (Tape.n n * t)
+def Vox.record (p : Nat.Primes) (A : Rows ℕ) (t : ℝ) : Vox p A := fun n =>
+  Line.record p _ (Tape.n n * t)
 
 namespace Line
 variable {α : Type} [Finite α]

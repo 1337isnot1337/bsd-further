@@ -39,8 +39,8 @@ private lemma closed_domain {X Y : Type*} [MetricSpace X] [MetricSpace Y]
 variable {X Y : Type*}
 
 section
-variable [Cone X] [Cat Y] {R : X → Y} {hR : IsSolar R} {d x : X}
-    {a : Tra (rad d)} {b : Tra (hR.dir d)}
+variable
+  [Cone X] [Cat Y] {R : X → Y} {hR : IsSolar R} {d x : X} {a : Tra (rad d)} {b : Tra (hR.dir d)}
 
 @[elab_as_elim]
 lemma extend {P : Tra (rad d) → Tra (hR.dir d) → Prop}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Sweep
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.MixWrap
@@ -32,14 +33,15 @@ open OAI.NumberTheory.BSD.RADCOM.C02
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 def rawTax (c : Cold D) (L : Layout τ) : ℝ := (Quest.ident D L).raw c
 
 def Session.diary {c : Cold D} {k : Contact D} (z : Session c k) : Book D where
   tax := z.tax
-  v r := z.quote ⟨r,z.a,z.pos⟩ - z.tax r.L
+  v r := z.quote ⟨r, z.a, z.pos⟩ - z.tax r.L
 
 def Session.cap (c : Cold D) (k : Contact D) (L : Layout τ) : ℝ :=
   ∑ i, (|rawTax c (.one (L.tag i))| + 2 * (k.box (L.tag i)).radius)
@@ -107,9 +109,9 @@ lemma tax_bound (h : z.Holds F) (L : Layout τ) :
 
 end Session.Holds
 
-variable {P : Type} [Fintype P] {ν : P → ℝ} {R : Rhythm ν}
-  {V : Venue R I D} {k : Contact D}
-  {A E : Type 1} {T : Tour V A E}
+variable
+  {P : Type} [Fintype P]
+  {ν : P → ℝ} {R : Rhythm ν} {V : Venue R I D} {k : Contact D} {A E : Type 1} {T : Tour V A E}
 
 structure Rise (T : Tour V A E) (k : Contact D) where
   sweep : ℕ → Sweep T k
@@ -175,8 +177,7 @@ namespace Rise
 
 variable (g : Rise T k)
 
-abbrev hands (i : ℕ) (v : P) (p : ℕ × R.Sample i v) :=
-  ((g.sweep p.1).band i).hand v p.2
+abbrev hands (i : ℕ) (v : P) (p : ℕ × R.Sample i v) := ((g.sweep p.1).band i).hand v p.2
 
 structure Post (i : ℕ) (v : P) (j : R.outer.Sample i v) where
   hand : Hand (V.outer i v j) D

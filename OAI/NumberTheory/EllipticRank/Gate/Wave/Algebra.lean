@@ -33,8 +33,7 @@ lemma color_lamp {y : E.Ω → Dig} (n : ℕ) (h : Colorful y) :
     Colorful (lamp n y) :=
   h.map (fun d => (d.val : Bits n))
 
-variable {n : ℕ} {x : E.Ω → Bits n} {y : E.Ω → Dig}
-    (j : Sector ι)
+variable {n : ℕ} {x : E.Ω → Bits n} {y : E.Ω → Dig} (j : Sector ι)
 
 lemma proj_smul (a : ℤ) (h : Colorful x) :
     Agree (proj j (a • x)) (a • proj j x) :=
@@ -58,8 +57,7 @@ lemma proj_beam {k : Sector ι} (e : j ≤ k) (h : Colorful x) (g : Colorful y) 
 open Set
 variable {k l m : Sector ι} {z : E.Ω → Dig}
 
-abbrev DisjointSlope (m j : Sector ι) :=
-  Disjoint (m : Set (Slope ι)) (j : Set (Slope ι))
+abbrev DisjointSlope (m j : Sector ι) := Disjoint (m : Set (Slope ι)) (j : Set (Slope ι))
 
 lemma mirror_trip (via : Sector ι) (tx : Typed k x) (ty : Typed l y) (tz : Typed m z)
     (dis : DisjointSlope m j)

@@ -25,8 +25,9 @@ private lemma ac_pi {μ ρ : Measure ℝ} [SigmaFinite μ] [SigmaFinite ρ] (h :
       ← ((measurePreserving_piFinSuccAbove (fun _ => ρ) (0 : Fin (n+1))).symm _).map_eq]
     exact (h.prod ih).map (MeasurableEquiv.measurable _)
 
-variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable
+  (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
 
 lemma ac_stdGaussian : stdGaussian E ≪ volume := by
   let e := (stdOrthonormalBasis ℝ E).repr.symm

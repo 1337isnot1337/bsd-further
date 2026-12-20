@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Pool
@@ -17,13 +18,12 @@ open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
 
-
 open Chip
-variable {K α β : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p}
-  {C : Config.Costs S K}
-  {ts : Multiset (Test S (Cp p) α)} {us : Multiset (Test S (Cp p) β)}
-  {c : Config S K α} {d : Config S K β}
-  {t : Tape S (Cp p) α} {u : Tape S (Cp p) β}
+variable
+  {K α β : Type} [Field K] [NumberField K]
+  {p : Nat.Primes} {v : FinEmb K p} {C : Config.Costs S K} {ts : Multiset (Test S (Cp p) α)}
+  {us : Multiset (Test S (Cp p) β)} {c : Config S K α} {d : Config S K β} {t : Tape S (Cp p) α}
+  {u : Tape S (Cp p) β}
 
 section
 omit [NumberField K]

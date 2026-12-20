@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Prices
@@ -17,13 +18,12 @@ open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
 
-
 open Chip
-variable {K α β : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p}
-  {C : Config.Costs S K}
-  {ts : Multiset (Test S (Cp p) α)} {us : Multiset (Test S (Cp p) β)}
-  {c : Config S K α} {d : Config S K β}
-  {t : Tape S (Cp p) α} {u : Tape S (Cp p) β}
+variable
+  {K α β : Type} [Field K] [NumberField K]
+  {p : Nat.Primes} {v : FinEmb K p} {C : Config.Costs S K} {ts : Multiset (Test S (Cp p) α)}
+  {us : Multiset (Test S (Cp p) β)} {c : Config S K α} {d : Config S K β} {t : Tape S (Cp p) α}
+  {u : Tape S (Cp p) β}
 
 namespace Pool
 variable (P : Pool C v) [Finite α] [Nonempty α]
@@ -88,7 +88,7 @@ def arena : Arena C v where
   model _ _ _ _ _ := ((worst_theory v _ _).model _).map _
   extend := by
     intro α β _ _ _ _ c ts _ m f _ x w _ d us _
-    exact ((worst_theory v _ _).restrict (d:=d) (us:=us) m f).le x w
+    exact ((worst_theory v _ _).restrict (d := d) (us := us) m f).le x w
   transport _ := (worst_theory v _ _).transport
   wall _ := (worst_theory v _ _).wall
   test _ := (worst_theory v _ _).test
@@ -101,7 +101,6 @@ def arena : Arena C v where
 end Pool
 
 /-- Spectral arena from finite-place chip engines. -/
-theorem arena (a : Agree C v) : Nonempty (Arena C v) :=
-  (pool a).map Pool.arena
+theorem arena (a : Agree C v) : Nonempty (Arena C v) := (pool a).map Pool.arena
 
 end OAI.NumberTheory.RankCircuits.Virtual

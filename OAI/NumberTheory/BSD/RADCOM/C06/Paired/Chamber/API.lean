@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Expand
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Shape
@@ -37,9 +38,10 @@ lemma pairing_signed [AddCommGroup Λ] (p) : (pairing (Λ := Λ) p).Signed :=
 
 namespace Session
 
-variable {T : Tower} {h : Color} {W : Coh} [W.Coords]
-  {P : GoodSet} [W.RRegular P] {v : VMark T h W P} {K : ℝ}
-  (S : Session v p K)
+variable
+  {T : Tower} {h : Color} {W : Coh} [W.Coords]
+  {P : GoodSet} [W.RRegular P]
+  {v : VMark T h W P} {K : ℝ} (S : Session v p K)
 
 include S
 

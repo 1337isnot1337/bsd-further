@@ -112,7 +112,6 @@ lemma whirl_add (hf : t.Reed v f) (hg : t.Reed v g) (d : v.F) (y : t.J v) :
   simp only [whirl_def,mul_add]
   exact integral_add (hf.ping ..).integ (hg.ping ..).integ
 
-
 lemma ping_period {d : v.F} {y : t.J v} (hy : t.whirl v d f y ≠ 0)
     (z : t.J v) (hz : ∀ x, f (x+z) = f x) :
     t.ping v d y z = 1 := by
@@ -148,7 +147,6 @@ lemma Reed.whirl (hf : t.Reed v f) {d : v.F} (hd : d ≠ 0) :
   refine .of_support_subset_isCompact (isCompact_closedBall 0 C) fun y hy => ?_
   rw [Metric.mem_closedBall,dist_zero_right]
   exact hC y fun z hz => (ping_shift hd y z).symm.trans (ping_period hy _ hz)
-
 
 lemma whirl_inj (hf : t.Reed v f) (hg : t.Reed v g) {d : v.F} (hd : d ≠ 0)
     (h : t.whirl v d f = t.whirl v d g) : f = g := by

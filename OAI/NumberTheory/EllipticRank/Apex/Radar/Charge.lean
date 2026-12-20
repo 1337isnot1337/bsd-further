@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Hoist.Bool
 public import OAI.NumberTheory.EllipticRank.Apex.Radar.Spray
@@ -48,10 +49,13 @@ variable (g) (hd : 0 < d) (i : A.Wire)
 
 /-- Λ-integral of target valuation minus base threshold, over window. -/
 def fee (g : B.Good) (d : ℝ) (i : A.Wire) :=
-  (F).mass (g.area d i) * (-(2*beat)) + (F).moment (g.area d i) * B.depth i
+  (F).mass (g.area d i) * (-(2 * beat)) + (F).moment (g.area d i) * B.depth i
 
-def tilt (P : Cabin C α) : ATest S (Cp two) α :=
-  { full (g.desk hd) P.pin i with h := 0, d := B.depth i }
+def tilt (P : Cabin C α) : ATest S (Cp two) α := {
+  full (g.desk hd) P.pin i with
+  h := 0
+  d := B.depth i
+}
 
 lemma room : B.depth i * (g.band i).b ≤ L := by
   rw [g.depth_end]
@@ -96,8 +100,7 @@ lemma val_bool (z : ZMod 2) : (if bool z then (1:Cp two) else 0) = val z := by
 
 variable {ε : ℝ}
 
-def bill (P : Cabin C α) : Config S K α :=
-  Config.record (S.core (B.depth i)) (P.wire i)
+def bill (P : Cabin C α) : Config S K α := Config.record (S.core (B.depth i)) (P.wire i)
 
 /-- Buy input tap by paying upgrade fee plus error, via Hoist. -/
 lemma pays [WAPI] (he : 0 < ε) :

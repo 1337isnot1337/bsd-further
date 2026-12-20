@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Raw
@@ -24,25 +25,26 @@ variable {c d : E.Chart} (g : Disjoint c d)
 include g
 
 def sumUnion : c ⊕ d ≃ (↑(c ∪ d : E.Chart) : Type) :=
-  let f : c ⊕ d → ↥(c ∪ d : E.Chart) := Sum.elim
-    (fun p => ⟨p.val,Finset.mem_union_left _ p.2⟩)
-    (fun p => ⟨p.val,Finset.mem_union_right _ p.2⟩)
+  let f : c ⊕ d → ↥(c ∪ d : E.Chart) :=
+    Sum.elim
+      (fun p => ⟨p.val, Finset.mem_union_left _ p.2⟩)
+      (fun p => ⟨p.val, Finset.mem_union_right _ p.2⟩)
   Equiv.ofBijective f (by
     refine ⟨?_, ?_⟩
-    · rintro (⟨p,h⟩|⟨p,h⟩) (⟨q,k⟩|⟨q,k⟩) e
+    · rintro (⟨p, h⟩ | ⟨p, h⟩) (⟨q, k⟩ | ⟨q, k⟩) e
       all_goals obtain rfl : p = q := congrArg Subtype.val e
       · rfl
       · exact (Finset.disjoint_left.mp g h k).elim
       · exact (Finset.disjoint_left.mp g k h).elim
       · rfl
-    · rintro ⟨p,h⟩
-      rcases Finset.mem_union.mp h with l|r
-      · exact ⟨.inl ⟨p,l⟩,rfl⟩
-      · exact ⟨.inr ⟨p,r⟩,rfl⟩)
+    · rintro ⟨p, h⟩
+      rcases Finset.mem_union.mp h with l | r
+      · exact ⟨.inl ⟨p, l⟩, rfl⟩
+      · exact ⟨.inr ⟨p, r⟩, rfl⟩)
 
 def join : (c.ctx.prod d.ctx).Rename (ctx (c ∪ d)) where
   key := sumUnion g
-  agrees := by rintro (_|_) <;> rfl
+  agrees := by rintro (_ | _) <;> rfl
 
 lemma join_fst : c.read ∘ (emb (c ∪ d) ∘ (join g).send) = Prod.fst := by
   funext x p

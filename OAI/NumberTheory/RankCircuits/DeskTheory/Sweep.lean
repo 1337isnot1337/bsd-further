@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.PNT
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Analytic.PNT
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 namespace Sweep
 
@@ -148,27 +148,26 @@ lemma monochrome {ε : ℝ} (h : 0 < ε) (color : ℝ → I → Prop)
   rw [show t+d-x i = t-(x i - d) by ring]
   exact hit i (Finset.mem_univ i)
 
-theorem cover (δ : ℝ) (h : 0 < δ) (color : ℝ → I → Prop)
-    (hc : ∀ᶠ t in atTop, ∃ i, color t i) :
-    ∃ (i : I) (a : A) (J : Type), Finite J ∧
-      ∀ M : ℝ, ∃ f : J → ℝ,
-        (∀ j, M ≤ f j ∧ color (f j) i) ∧
-        ∀ x : ℝ, ∃ (j : J) (k : ℤ), x + k*S.period a ∈ Set.Ioo (f j) (f j+δ) := by
-  have h4 : 0 < δ/4 := by positivity
-  obtain ⟨i,a,g⟩ := S.monochrome h4 color hc
-  obtain ⟨J,_,fin,net⟩ :=
-    (isCompact_Icc (a := 0) (b := S.period a)).finite_cover_balls h4
-  refine ⟨i,a,J,fin,?_⟩
+theorem cover (δ : ℝ) (h : 0 < δ) (color : ℝ → I → Prop) (hc : ∀ᶠ t in atTop, ∃ i, color t i)
+    : ∃ (i : I) (a : A) (J : Type),
+      Finite J
+        ∧ ∀ M : ℝ, ∃ f : J → ℝ,
+          (∀ j, M ≤ f j ∧ color (f j) i)
+            ∧ ∀ x : ℝ, ∃ (j : J) (k : ℤ), x + k * S.period a ∈ Set.Ioo (f j) (f j + δ) := by
+  have h4 : 0 < δ / 4 := by positivity
+  obtain ⟨i, a, g⟩ := S.monochrome h4 color hc
+  obtain ⟨J, _, fin, net⟩ := (isCompact_Icc (a := 0) (b := S.period a)).finite_cover_balls h4
+  refine ⟨i, a, J, fin, ?_⟩
   intro M
   choose f ge col hit using fun j : J => g M (j.val-δ/2)
-  refine ⟨f,fun j => ⟨ge j,col j⟩, ?_⟩
+  refine ⟨f, fun j => ⟨ge j, col j⟩, ?_⟩
   intro x
-  obtain ⟨z,hz⟩ := reset (S.pos a) x
-  obtain ⟨y,m,d⟩ := Set.mem_iUnion₂.mp (net hz)
-  let j : J := ⟨y,m⟩
-  have d' : |x-z*S.period a-j.val| < δ/4 := d
-  obtain ⟨w,hw⟩ := hit j
-  refine ⟨j,w-z,?_⟩
+  obtain ⟨z, hz⟩ := reset (S.pos a) x
+  obtain ⟨y, m, d⟩ := Set.mem_iUnion₂.mp (net hz)
+  let j : J := ⟨y, m⟩
+  have d' : |x-z*S.period a-j.val| < δ / 4 := d
+  obtain ⟨w, hw⟩ := hit j
+  refine ⟨j, w - z, ?_⟩
   rw [abs_le] at hw
   rw [abs_lt] at d'
   push_cast
@@ -178,23 +177,24 @@ end Source
 
 open PNT
 
-def prime (D : ℝ) (hD : 0 < D) (pnt : Basic) (good : Nat.Primes → Prop)
-    (hg : ∀ᶠ p in cofinite, good p) : Source {p : Nat.Primes // good p} where
+def prime
+    (D : ℝ) (hD : 0 < D) (pnt : Basic) (good : Nat.Primes → Prop) (hg : ∀ᶠ p in cofinite, good p)
+    : Source {p : Nat.Primes // good p} where
   period p := D * logp p
   pos _ := mul_pos hD (logp_pos _)
   late δ h := by
     rw [eventually_cofinite] at hg
-    obtain ⟨M,hm⟩ := (Set.Finite.image logp hg).bddAbove
+    obtain ⟨M, hm⟩ := (Set.Finite.image logp hg).bddAbove
     have lim : Tendsto (· / D) atTop atTop := tendsto_id.atTop_div_const hD
     filter_upwards [lim.eventually (pnt.prime (div_pos h hD)),
       lim.eventually (eventually_ge_atTop M)] with t ht tm
-    obtain ⟨p,l,r⟩ := ht
+    obtain ⟨p, l, r⟩ := ht
     rw [add_zero] at l
     rw [← add_div] at r
     have gp : good p := by
       by_contra np
-      exact (tm.trans_lt l).not_ge (hm ⟨p,np,rfl⟩)
-    refine ⟨⟨p,gp⟩,?_⟩
+      exact (tm.trans_lt l).not_ge (hm ⟨p, np, rfl⟩)
+    refine ⟨⟨p, gp⟩, ?_⟩
     change |D*logp p-t| ≤ δ
     rw [abs_le]
     constructor

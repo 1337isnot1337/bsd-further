@@ -53,8 +53,7 @@ def defectCDF : StieltjesFunction ℝ where
       exact tendsto_F_zero (mem_nhdsWithin_of_mem_nhds (Iic_mem_nhds h))
     · simpa [F] using tendsto_F (l := 𝓝[>] 0) self_mem_nhdsWithin D_atZero
     · rw [F, ite_eq_left h]
-      exact tendsto_F (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds h))
-        (D_cont h).continuousWithinAt
+      exact tendsto_F (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds h)) (D_cont h).continuousWithinAt
 
 lemma defectCDF_top : Tendsto defectCDF atTop (𝓝 1) := by
   change Tendsto F _ _
@@ -84,8 +83,7 @@ lemma defect_tail (h : 0 < x) :
 end Theta
 
 /-- Probability version of the radial defect. -/
-def defectLaw (t : ℝ) : Measure ℝ :=
-  Theta.defectCDF.measure.map ((t * √(2*π)) * ·)
+def defectLaw (t : ℝ) : Measure ℝ := Theta.defectCDF.measure.map ((t * √(2 * π)) * ·)
 
 instance (t) : IsProbabilityMeasure (defectLaw t) :=
   (Measure.isProbabilityMeasure_map_iff (by fun_prop)).2 inferInstance
@@ -117,7 +115,7 @@ lemma rayleigh_lt {u} (hu : 0 < u) (hx : 0 < x) :
   rw [rayleigh, lt_sqrt hx.le, ← log_lt_iff_lt_exp hu]
   constructor <;> intro <;> linarith
 
-def radius (t : ℝ) (n : ℕ) (u : ℝ) := t * rayleigh u / ((n:ℝ) + 1)
+def radius (t : ℝ) (n : ℕ) (u : ℝ) := t * rayleigh u / ((n : ℝ) + 1)
 
 @[fun_prop] lemma measurable_radius (t) (n) : Measurable (radius t n) := by
   unfold radius; fun_prop
@@ -187,12 +185,12 @@ lemma homogeneousLaw_eq (ht : 0 < t) :
     rw [Theta.D, inv_div, scaleInv]
     field_simp; ring
 
-variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable
+  (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
 
 /-- Defect in momentum measure. -/
-def defect (t : ℝ) : Measure E :=
-  ENNReal.ofReal t⁻¹ • blend E (defectLaw t)
+def defect (t : ℝ) : Measure E := ENNReal.ofReal t⁻¹ • blend E (defectLaw t)
 
 lemma blend_add (μ ρ : Measure ℝ) [SFinite μ] [SFinite ρ] :
     blend E (μ + ρ) = blend E μ + blend E ρ := by
@@ -208,8 +206,7 @@ lemma defect_univ_le (t) : defect E t univ ≤ ENNReal.ofReal t⁻¹ := by
   apply le_trans (Measure.restrict_le_self _)
   rw [Measure.map_apply (by fun_prop) MeasurableSet.univ, preimage_univ, measure_univ]
 
-instance (t) : IsFiniteMeasure (defect E t) :=
-  ⟨(defect_univ_le E t).trans_lt ENNReal.ofReal_lt_top⟩
+instance (t) : IsFiniteMeasure (defect E t) := ⟨(defect_univ_le E t).trans_lt ENNReal.ofReal_lt_top⟩
 
 omit [BorelSpace E] in
 lemma ν_of_nonpos (ht : t ≤ 0) : ν E t = 0 := by
@@ -222,9 +219,11 @@ lemma ν_le_Λ (t) : ν E t ≤ Λ E := by
   · rw [Λ_eq E ht]; intro s; rw [Measure.add_apply]; exact le_self_add
   · rw [ν_of_nonpos E ht]; exact bot_le
 
-instance (t) : SigmaFinite (ν E t) :=
-  ⟨⟨⟨spanningSets (Λ E), fun _ => trivial,
-    fun n => (ν_le_Λ E t _).trans_lt (measure_spanningSets_lt_top _ n),
-    iUnion_spanningSets _⟩⟩⟩
+instance (t) : SigmaFinite (ν E t) := ⟨⟨⟨
+  spanningSets (Λ E),
+  fun _ => trivial,
+  fun n => (ν_le_Λ E t _).trans_lt (measure_spanningSets_lt_top _ n),
+  iUnion_spanningSets _
+⟩⟩⟩
 
 end OAI.NumberTheory.RankCircuits.Momentum

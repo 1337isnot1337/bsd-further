@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.LeafService
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
@@ -10,8 +11,8 @@ open C09 Weaver
 
 variable [C08.CoreTheory] [C08.StarTheory.{0}]
 
-private theorem Hut.actual {W : Coh} [W.Core] [W.Scaled] {G : QGroup} {a : ℕ}
-    (h : Hut W G a) : h.room.Actual where
+private theorem Hut.actual {W : Coh} [W.Core] [W.Scaled] {G : QGroup} {a : ℕ} (h : Hut W G a)
+    : h.room.Actual where
   toQueryLaw := h.queryLaw
   toTrialLaw := h.trialLaw
   toRounded := h.rounded

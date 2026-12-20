@@ -15,25 +15,28 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.CalBase
 open Coh Sheet CategoryTheory Filter
 open scoped Quaternion
 
-variable {W D : Coh} {a : ℕ} {I : Type} [Fintype I] {Z Z' : Type*}
-  {c : CalBase W a I Z} {κ : Type*} {p : c.Germ κ}
-  {r : κ → Z' → Z} {H : Ultrafilter κ} {s : Z' → ℍ}
+variable
+  {W D : Coh} {a : ℕ} {I : Type} [Fintype I]
+  {Z Z' : Type*} {c : CalBase W a I Z} {κ : Type*}
+  {p : c.Germ κ} {r : κ → Z' → Z} {H : Ultrafilter κ} {s : Z' → ℍ}
   (T : Tower)
 
 open AG AG.Space
 
 variable (c) in
 def axis (i : I) : c.X ⟶ T.X :=
-  Hom.pi fun k => match k with
-  | 1 => c.marks i
-  | _ => 0
+  Hom.pi fun k =>
+    match k with
+    | 1 => c.marks i
+    | _ => 0
 
 variable (c) in
 def axisPair (i j : I) : c.P ⟶ T.X :=
-  Hom.pi fun k => match k with
-  | 1 => c.left ≫ c.marks i
-  | 3 => c.right ≫ c.marks j
-  | _ => 0
+  Hom.pi fun k =>
+    match k with
+    | 1 => c.left ≫ c.marks i
+    | 3 => c.right ≫ c.marks j
+    | _ => 0
 
 namespace Germ
 

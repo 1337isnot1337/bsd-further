@@ -13,9 +13,9 @@ open OAI.NumberTheory.RankCircuits
 
 namespace Length
 
-variable {p : Nat.Primes} {M : Type*} [AddCommGroup M] [Module (Ainf p) M]
-  {tight : Prop} {L U V : Submodule (Ainf p) M} {a b c : ℝ}
-  {x y z : M}
+variable
+  {p : Nat.Primes} {M : Type*} [AddCommGroup M] [Module (Ainf p) M]
+  {tight : Prop} {L U V : Submodule (Ainf p) M} {a b c : ℝ} {x y z : M}
 
 lemma smul_mem_of_dvd {r s : Ainf p} (h : r ∣ s) (hx : r • x ∈ L) : s • x ∈ L := by
   obtain ⟨t,rfl⟩ := h

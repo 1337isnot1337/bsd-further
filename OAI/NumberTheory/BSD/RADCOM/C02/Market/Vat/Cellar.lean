@@ -76,25 +76,25 @@ def complete (l : Lift B u) (hl : l.Good) : Brew T l where
 end
 
 /-- The ordinary configuration cost is the average of the original engine costs. -/
-public theorem ordinary [TPM.Buckets] (T : TPM.Table B u) :
-    ∃ C : Config.Costs D.S K, ∀ (v : FinPlace K) (hd : (Inner.fin v.2).Nominal) (R : Type)
-      {α : Type} [Finite α] [Nonempty α] (c : Config D.S K α), c.Valid →
-      ∃ f : TPM.Sample B u (.fin v) → ℝ,
-        (∀ s, ((Inner.fin v.2).engine s.rep hd R).cost c 0 = f s) ∧
-        Mean.Bounded f ∧ C.cost (.fin v) c = (T.mean (.fin v)).avg f := by
+public theorem ordinary [TPM.Buckets] (T : TPM.Table B u)
+    : ∃ C : Config.Costs D.S K,
+      ∀ (v : FinPlace K) (hd : (Inner.fin v.2).Nominal) (R : Type) {α : Type} [Finite α]
+          [Nonempty α] (c : Config D.S K α),
+        c.Valid
+          → ∃ f : TPM.Sample B u (.fin v) → ℝ,
+            (∀ s, ((Inner.fin v.2).engine s.rep hd R).cost c 0 = f s) ∧ Mean.Bounded f
+              ∧ C.cost (.fin v) c = (T.mean (.fin v)).avg f := by
   refine ⟨Config.restrict (system T), ?_⟩
   intro v hd R α _ _ c hc
   let d := Inner.fin v.2
-  refine ⟨fun s => (hotRep s).price (Config.bare c), ?_,
-    (Frost.bounded _ hc.bare).comp hotRep, rfl⟩
+  refine ⟨fun s => (hotRep s).price (Config.bare c), ?_, (Frost.bounded _ hc.bare).comp hotRep, rfl⟩
   intro s
-  refine tendsto_nhds_unique (d.tendsto_fare (R:=R) s.rep c 0)
+  refine tendsto_nhds_unique (d.tendsto_fare (R := R) s.rep c 0)
     ((((hotRep s).tendsto hc.bare).comp (d.tendsto_snd_spin s.rep)).congr ?_)
   intro i
   rw [Inner.board_empty, Spool.play_plant]
   simp [Function.comp_apply, rawX_def, extras, Config.bare, XCfg.base, d]
 
-public theorem provide [TPM.Buckets] : BrewService :=
-  fun T l hl => ⟨complete T l hl⟩
+public theorem provide [TPM.Buckets] : BrewService := fun T l hl => ⟨complete T l hl⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Rostrum.Winery

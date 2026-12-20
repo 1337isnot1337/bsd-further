@@ -18,7 +18,7 @@ namespace OAI.NumberTheory.RankCircuits.HW
 open Window MeasureTheory Set Filter
 open scoped Topology
 
-def test (f : ℝ → ℝ) (s : ℂ) (x : ℝ) : ℂ := Complex.exp (-s*x) * f x
+def test (f : ℝ → ℝ) (s : ℂ) (x : ℝ) : ℂ := Complex.exp (-s * x) * f x
 
 def xlap (f : ℝ → ℝ) (s : ℂ) : ℂ := ∫ x in Ioi (0 : ℝ), test f s x
 
@@ -32,7 +32,6 @@ lemma test_cont {f : ℝ → ℝ} (hf : Continuous f) (s : ℂ) : Continuous (te
 
 lemma test_norm (f : ℝ → ℝ) (s : ℂ) (x : ℝ) :
     ‖test f s x‖ = Real.exp (-s.re*x) * |f x| := by simp [test, Complex.norm_exp]
-
 
 variable {f : ℝ → ℝ} {s : ℂ}
 
@@ -69,7 +68,6 @@ lemma xlap_diff (hf : Continuous f) (hg : boundedKernel f) (hs : 0 < s.re) :
     refine (((hasDerivAt_id' z).neg.mul_const _).cexp.mul_const _).congr_deriv ?_
     simp [g]; ring
 
-
 def boxR (a : ℝ) : ℝ := ∫ x in (0 : ℝ)..width, Real.exp (a*x)
 def boxC (s : ℂ) : ℂ := ∫ x in (0 : ℝ)..width, Complex.exp (s*x)
 def momentR (a : ℝ) := boxR a * boxR (-a)
@@ -94,7 +92,6 @@ lemma momentR_cont : Continuous momentR := by
 
 lemma boxC_eq (hs : s ≠ 0) : boxC s = (Complex.exp (s*width) - 1) / s := by
   simp [boxC, integral_exp_mul_complex hs]
-
 
 lemma boxC_regular (hs : s.re ≠ 0) : boxC s ≠ 0 ∧ DifferentiableAt ℂ boxC s := by
   have hne : s ≠ 0 := by contrapose! hs; simp [hs]

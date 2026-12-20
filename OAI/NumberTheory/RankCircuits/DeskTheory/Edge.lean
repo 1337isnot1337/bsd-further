@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Ready
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Ready
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -47,8 +47,7 @@ lemma Rail.rebase (h : Rail x M r) {f : α → β} (hf : Function.Surjective f)
   q := h.q
 
 /-- Residual reel: attach a record in the far positive direction. -/
-def residual (x : Reel C Ω α) (f : α → β) :=
-  x.attach (send 1 f)
+def residual (x : Reel C Ω α) (f : α → β) := x.attach (send 1 f)
 
 lemma Stock.residual (hx : x.Stock) (f : α → β) :
     (x.residual f).Stock :=
@@ -65,7 +64,7 @@ lemma residual_cfg (f : α → β) {s : Clock} (hs : 0 ≤ s.now) :
 section Line
 
 private def script (x : Reel C Ω α) (f : α → β) (b t : ℝ) : Shot C α :=
-  ⟨shift b (scale t (send 1 f)), (t+b)*x.H f⟩
+  ⟨shift b (scale t (send 1 f)), (t + b) * x.H f⟩
 
 variable (f : α → β)
 
@@ -129,8 +128,10 @@ lemma Ready.residual_result (hx : x.Ready) :
 
 end Line
 
-/-- Extend by a suffix at the old port, then fly to the far end of the
-edge (rebasing the coordinate system). -/
+/--
+Extend by a suffix at the old port, then fly to the far end of the
+edge (rebasing the coordinate system).
+-/
 def flight (x : Reel C Ω α) (f : α → β) (T : Config S K α) :=
   ((x.residual f).attach T).rebase f (fun s => -s.rest.now)
 
@@ -165,15 +166,12 @@ lemma Stock.flight_behind (hx : x.Stock) (f : α → β) (T : Config S K α) :
 
 section
 
-private def extending (x : Reel C Ω α) (f : α → β) (T : Config S K α)
-    (a : ℝ) : Reel C Ω α :=
-  (x.install (script x f a)).install
-    (fun t => Shot.scale t ((x.residual f).tariff T))
+private def extending (x : Reel C Ω α) (f : α → β) (T : Config S K α) (a : ℝ) : Reel C Ω α :=
+  (x.install (script x f a)).install (fun t => Shot.scale t ((x.residual f).tariff T))
 
-private def rear (a : ℝ) (s : Clock) := -(s.rest.now+a)
+private def rear (a : ℝ) (s : Clock) := -(s.rest.now + a)
 
-private def soaring (x : Reel C Ω α) (f : α → β) (T : Config S K α)
-    (a : ℝ) : Reel C Ω β :=
+private def soaring (x : Reel C Ω α) (f : α → β) (T : Config S K α) (a : ℝ) : Reel C Ω β :=
   (extending x f T a).rebase f (rear a)
 
 private lemma soaring_cfg (a : ℝ) {s : Clock} (hs : 0 ≤ s.rest.now) :

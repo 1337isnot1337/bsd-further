@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
 
@@ -45,8 +46,7 @@ def restrict [NumberField K] (C : XCfg.Costs S K) : Costs S K where
   shift v _ hx d := C.shift v hx.bare d
   convex v _ _ _ hx hy _ ht hz := C.convex v hx.bare hy.bare ht hz.bare
   move v x _ _ _ h _ f hx := C.move v (x := bare x) h (f := f) hx.bare
-  diag v α _ _ a _ hs := by
-    simpa only [map_sum, bare_record] using C.diag v α a hs
+  diag v α _ _ a _ hs := by simpa only [map_sum, bare_record] using C.diag v α a hs
   pair v α _ _ _ _ _ h := C.pair v α h
   copy hv _ hx a _ _ hs hr _ _ h := by
     simpa only [map_add, map_sum, bare_record] using C.copy hv hx.bare a hs hr h
@@ -56,11 +56,10 @@ def restrict [NumberField K] (C : XCfg.Costs S K) : Costs S K where
   arch_held hx _ hz h _ _ hb bound := C.arch_held hx.bare hz h hb bound
   fees := ⟨C.fees.fee, C.fees.nonneg⟩
   fin_le hx v := C.fin_le hx.bare v
-  arch_le hx σ := by
-    simpa [XCfg.Fees.total, Fees.total, bare] using C.arch_le hx.bare σ
+  arch_le hx σ := by simpa [XCfg.Fees.total, Fees.total, bare] using C.arch_le hx.bare σ
   pf hx s := C.pf hx.bare s
   cert hd c _ hε := by
-    simpa only [cluster, XCfg.cluster, map_add, map_sum, bare_record, mask, XCfg.mask,
-      bare_sensor] using C.cert hd c hε
+    simpa only [cluster, XCfg.cluster, map_add, map_sum, bare_record, mask, XCfg.mask, bare_sensor]
+      using C.cert hd c hε
 
 end OAI.NumberTheory.RankCircuits.Config

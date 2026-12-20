@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Mesh
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Polish
@@ -46,11 +47,15 @@ instance [Laws] : MeshAPI where
     obtain ⟨s, hs⟩ := Filter.eventually_atTop.mp h
     let m := q * (s + start)
     let n := l * m
-    have large : s + start ≤ n :=
-      (Nat.le_mul_of_pos_left _ q0).trans (Nat.le_mul_of_pos_left _ l0)
+    have large : s + start ≤ n := (Nat.le_mul_of_pos_left _ q0).trans (Nat.le_mul_of_pos_left _ l0)
     specialize hs n (by omega) (dvd_mul_of_dvd_right (dvd_mul_right ..) _)
-    refine ⟨l * n, (by omega : start ≤ n).trans (Nat.le_mul_of_pos_left _ l0),
-      Fintype.card (Ports n l m), ?_, transport (r := l) le_rfl ?_⟩
+    refine ⟨
+      l * n,
+      (by omega : start ≤ n).trans (Nat.le_mul_of_pos_left _ l0),
+      Fintype.card (Ports n l m),
+      ?_,
+      transport (r := l) le_rfl ?_
+    ⟩
     · apply (Nat.pow_le_pow_left (degree m) r).trans
       rw [← pow_mul, show (n + l * m) * r = l * n by unfold n l; ring]
     · intro p h

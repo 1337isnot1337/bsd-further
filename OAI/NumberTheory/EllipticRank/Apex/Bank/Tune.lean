@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Bank.Reel
 
@@ -31,13 +32,13 @@ variable {u : Log S P α}
 abbrev Pitch (N : Lens J) := N.Fine → ℝ
 abbrev Bass (N : Lens J) := N.Zoom → ℝ
 
-/-- Demand three threshold families: differences at full depth;
+/--
+Demand three threshold families: differences at full depth;
 slot pieces and output pieces at specified levels (expanded or kept
-output, depending on e). -/
+output, depending on e).
+-/
 def Tune (e : Edges F) (a : Pitch N) (b : Bass N) (u : Log S P α) :=
-  (∀ i, High L.d (D.diff i u)) ∧
-  (∀ s, High (a s) (D.tone s u)) ∧
-  ∀ z, High (b z) (D.note e z u)
+  (∀ i, High L.d (D.diff i u)) ∧ (∀ s, High (a s) (D.tone s u)) ∧ ∀ z, High (b z) (D.note e z u)
 
 variable {D}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Family
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Family
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -81,8 +81,7 @@ variable {A : Type} {n : ℕ}
 
 abbrev copies (x : Reel C Ω α) (n : ℕ) := pi (fun _ : Fin n => x)
 abbrev batch (n : ℕ) (f : α → A) (a : Fin n → α) (i : Fin n) := f (a i)
-abbrev senders (n : ℕ) (f : α → A) : (Fin n → α) × β → Fin n → A :=
-  batch n f ∘ Prod.fst
+abbrev senders (n : ℕ) (f : α → A) : (Fin n → α) × β → Fin n → A := batch n f ∘ Prod.fst
 
 lemma Ready.copies (hx : x.Ready) (n : ℕ) : (x.copies n).Ready := Ready.pi (fun _ => hx)
 
@@ -122,8 +121,8 @@ lemma price_machine (hx : x.Ready) (hy : y.Ready) (v : Flavor K)
   rw [zero_add,add_zero] at q
   exact q.symm
 
-def output (x : Reel C Ω α) (f : α → A) (n : ℕ) (y : Reel C Ω' β)
-    (T : Config S K ((Fin n → α) × β)) :=
+def output
+    (x : Reel C Ω α) (f : α → A) (n : ℕ) (y : Reel C Ω' β) (T : Config S K ((Fin n → α) × β)) :=
   ((x.copies n).prod y).flight (senders n f) T
 
 namespace Ready

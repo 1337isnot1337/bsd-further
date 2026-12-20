@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
@@ -13,7 +14,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Filter Topology MeasureTheory
 
 variable {W V : Coh} {G : QGroup}
-
 
 lemma Strong.PreserveCore.mk' [W.Strict] [V.Strict] {F : W.Strong V}
     {Φ : CoreAction W G} {Ψ : CoreAction V G} [Ψ.Basic]
@@ -37,7 +37,8 @@ def restrictGerm (g : (R.push F).Germ) : R.Germ where
     rw [Ultrafilter.map_map] at h
     apply g.avoid (fun n => F.site ⁻¹' A n)
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h
-      (fun _ => bot_le) (fun n => F.measurePreserving_site.measure_preimage_le _)
+      (fun _ => bot_le)
+      (fun n => F.measurePreserving_site.measure_preimage_le _)
 
 variable {A : W.C.Ob} {x y : ℝ → W.G.Cut} {b : ℝ}
 

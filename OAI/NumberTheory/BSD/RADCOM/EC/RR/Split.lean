@@ -41,8 +41,10 @@ variable {Y : Space A}
 def piLift (f : Y ⟶ X j) (g : Y ⟶ piRest X j) : Y ⟶ pi X := by
   classical
   exact Hom.pi fun i =>
-    if h : i = j then Eq.ndrec (motive := fun i => Y ⟶ X i) f h.symm
-    else g ≫ proj (fun k : {i // i ≠ j} => X k.val) ⟨i,h⟩
+    if h : i = j then
+      Eq.ndrec (motive := fun i => Y ⟶ X i) f h.symm
+    else
+      g ≫ proj (fun k : {i // i ≠ j} => X k.val) ⟨i, h⟩
 
 @[simp] lemma piLift_same (f : Y ⟶ X j) (g : Y ⟶ piRest X j) (y : Y R) :
     piLift X j f g y j = f y := by simp [piLift]

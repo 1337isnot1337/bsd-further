@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.BandJets
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Division
@@ -36,24 +37,22 @@ lemma stackLift {A : Type} [CommRing A] [IsLocalRing A]
   exact fun y => ⟨B *ᵥ ((T * B)⁻¹ *ᵥ y),
     by rw [mulVec_mulVec, mulVec_mulVec, mul_nonsing_inv _ hu, one_mulVec]⟩
 
-public theorem bandStack [CubeLaw] [Unary] [JetDivision] [BandBasis] :
-    BandStack where
+public theorem bandStack [CubeLaw] [Unary] [JetDivision] [BandBasis] : BandStack where
   surj := by
     intro ι _ E A _ _ _ P hP n k hk y
-    let T : Matrix ((i : ι) × Fin (k i)) (Fin n) A := of fun p =>
-      E.bandJets (P p.1) n (k p.1) p.2
+    let T : Matrix ((i : ι) × Fin (k i)) (Fin n) A := of fun p => E.bandJets (P p.1) n (k p.1) p.2
     suffices h : Function.Surjective (T.map (residue A)).mulVec by
-      obtain ⟨x,hx⟩ := stackLift T h (fun p => y p.1 p.2)
-      exact ⟨x, fun i => funext fun j => congrFun hx ⟨i,j⟩⟩
+      obtain ⟨x, hx⟩ := stackLift T h (fun p => y p.1 p.2)
+      exact ⟨x, fun i => funext fun j => congrFun hx ⟨i, j⟩⟩
     let Q (i) := (P i).map (residue A)
     have := E.smooth_map (residue A)
     have hr := (AG.Line.HasDiv.nsmul_theta n).jetSeqs_surjective Q hP k (by exact_mod_cast hk)
     intro z
-    obtain ⟨s,hs⟩ := hr (fun i j => z ⟨i,j⟩)
-    obtain ⟨x,hx⟩ := BandBasis.surj E _ (by omega : 0 < n) s.property
+    obtain ⟨s, hs⟩ := hr (fun i j => z ⟨i, j⟩)
+    obtain ⟨x, hx⟩ := BandBasis.surj E _ (by omega : 0 < n) s.property
     refine ⟨x, ?_⟩
     funext p
-    obtain ⟨i,j⟩ := p
+    obtain ⟨i, j⟩ := p
     change ((E.bandJets (P i) n (k i)).map (residue A) *ᵥ x) j = _
     rw [E.map_bandJets, E.bandJets_mulVec, hx]
     exact congrFun (congrFun hs i) j

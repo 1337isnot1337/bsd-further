@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Split
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatService
@@ -15,9 +16,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Build
 open Sheet
 
 public theorem sequence
-    [PowerService] [PowerGradeService] [Energy.GradedEI.{1}]
-    [UPTheory] [PowerRealService.{1}] [Realize.SplitService.{1}] :
-    SequenceTask where
+    [PowerService] [PowerGradeService] [Energy.GradedEI.{1}] [UPTheory] [PowerRealService.{1}]
+    [Realize.SplitService.{1}]
+    : SequenceTask where
   grade := by
     intro _ G _ W T D _ _ _ _ _ _ Φ _ hpad F _ _ ι U _ L _ _ R u _ β S _ s hs _ hg
     have hr i := (hs.valid i).realize hpad (hg i)

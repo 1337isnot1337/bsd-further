@@ -12,28 +12,23 @@ open Matrix
 variable {ι κ : Type*} {m : ℕ}
 
 /-- Binomial evaluation matrix. -/
-def binM (m : ℕ) (z : ι → ℤ) : Matrix ι (Fin m) ℤ :=
-  of fun i j => Ring.choose (z i) j
+def binM (m : ℕ) (z : ι → ℤ) : Matrix ι (Fin m) ℤ := of fun i j => Ring.choose (z i) j
 
 /-- Binomial evaluation at consecutive natural points. -/
-def pasM (m : ℕ) : Matrix (Fin m) (Fin m) ℤ :=
-  binM m (fun i => i)
+def pasM (m : ℕ) : Matrix (Fin m) (Fin m) ℤ := binM m (fun i => i)
 
 /-- Inverse of `pasM`. -/
 def diffM (m : ℕ) : Matrix (Fin m) (Fin m) ℤ :=
-  of fun i j => (-1)^(i.val-j.val) * i.val.choose j
+  of fun i j => (-1) ^ (i.val - j.val) * i.val.choose j
 
 /-- Interpolation from consecutive natural points to nodes `z`. -/
-def interpM (m : ℕ) (z : ι → ℤ) : Matrix ι (Fin m) ℤ :=
-  binM m z * diffM m
+def interpM (m : ℕ) (z : ι → ℤ) : Matrix ι (Fin m) ℤ := binM m z * diffM m
 
 /-- Action translating row locations: value at `i` becomes previous value at `i+t`. -/
-def shiftM (m : ℕ) (t : ℤ) : Matrix (Fin m) (Fin m) ℤ :=
-  interpM m (fun i => i+t)
+def shiftM (m : ℕ) (t : ℤ) : Matrix (Fin m) (Fin m) ℤ := interpM m (fun i => i + t)
 
 /-- Column fundamental polynomials. -/
-def cardPoly (j : Fin m) (x : ℤ) : ℤ :=
-  ∑ i : Fin m, Ring.choose x i * diffM m i j
+def cardPoly (j : Fin m) (x : ℤ) : ℤ := ∑ i : Fin m, Ring.choose x i * diffM m i j
 
 /-- Cast integer matrix. -/
 def icast (R : Type*) [Ring R] (P : Matrix ι κ ℤ) : Matrix ι κ R := P.map (↑)

@@ -15,8 +15,7 @@ open CategoryTheory Space
 variable {A B : Type} [CommRing A] [CommRing B] {X Y : Space A}
 
 /-- A subspace is basic if the nonvanishing locus of a section of some line. -/
-def Space.Sub.Basic (U : X.Sub) : Prop :=
-  ∃ (L : Line X) (s : X.Fn) (hs : s ∈ L.sects), U = L.D hs
+def Space.Sub.Basic (U : X.Sub) : Prop := ∃ (L : Line X) (s : X.Fn) (hs : s ∈ L.sects), U = L.D hs
 
 namespace Line
 variable {s t : X.Fn}
@@ -112,8 +111,10 @@ lemma inf (h : BasicCover T) {S : κ → X.Sub} (k : BasicCover S) :
   ⟨inferInstance, fun _ => (h.basic _).inf (k.basic _), h.covers.inf k.covers⟩
 end BasicCover
 
-/-- Through every point there is a local germ where `s` evaluates to
-a regular element. Used for effective Cartier divisor sections. -/
+/--
+Through every point there is a local germ where `s` evaluates to
+a regular element. Used for effective Cartier divisor sections.
+-/
 def Cartier (X : Space A) (s : X.Fn) : Prop :=
   ∀ ⦃R⦄ (x : X R), ∃ (S : LR A) (y : X S) (f : S →ₐ[A] R),
     IsLocalHom f ∧ X.mapOne f y = x ∧ IsRegular (s y)

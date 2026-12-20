@@ -29,8 +29,7 @@ namespace Mat
 
 set_option linter.unusedSectionVars false
 
-variable {R S : Type*} [CommRing R] [CommRing S] {F : Type*}
-  [FunLike F R S] [RingHomClass F R S]
+variable {R S : Type*} [CommRing R] [CommRing S] {F : Type*} [FunLike F R S] [RingHomClass F R S]
 
 lemma map_neg (φ : F) (a : Matrix m n R) :
     (-a).map φ = -a.map φ := Matrix.ext fun _ _ => _root_.map_neg φ _

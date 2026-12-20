@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 namespace Palette
 
 variable (X : ℝ)

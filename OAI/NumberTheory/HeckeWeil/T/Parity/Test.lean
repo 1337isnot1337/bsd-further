@@ -41,8 +41,7 @@ lemma sum {I : Type*} (h : Sublinear f) (s : Finset I) (g : I → G) :
     exact (h.add ..).trans (add_le_add le_rfl ih)
 
 /-- Derivative at `v` in direction `x`, via translation to infinity. -/
-def tilt (f : G → ℝ) (v x : G) :=
-  ⨅ n : ℕ, (f (x + n • v) - n * f v)
+def tilt (f : G → ℝ) (v x : G) := ⨅ n : ℕ, (f (x + n • v) - n * f v)
 
 variable (h : Sublinear f)
 include h
@@ -119,8 +118,8 @@ end Sublinear
 variable {I : Type*} [Finite I] {J : I → Type*} [∀ i, Fintype (J i)]
 
 /-- Fix all groups at base points `z`, perturb wires just in group `i`. -/
-def focus (x : ∀ i, J i → G) (z : I → G) (i : I) : ∀ b, J b → G :=
-  fun b j => if b = i then z b - x b j else z b
+def focus (x : ∀ i, J i → G) (z : I → G) (i : I) : ∀ b, J b → G := fun b j =>
+  if b = i then z b - x b j else z b
 
 /-- Lower bound assuming single-group perturbations recover sums of values of `δ`. -/
 lemma sublinear_groups {f : (∀ i, J i → G) → ℝ} {δ : (I → G) → ℝ}
@@ -155,13 +154,12 @@ end Tilt
 
 namespace ExactPrice
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 variable (H : ExactPrice E K) {I X : Type} [Finite X]
 
 /-- Sparse exact quote (with 0 default). -/
-def heightReal (V : View E X) (T : X → K) :=
-  (H.book.vval V T).unbotD 0
+def heightReal (V : View E X) (T : X → K) := (H.book.vval V T).unbotD 0
 
 lemma coe_heightReal {V : View E X} (hv : V.Separates) {T : X → K} (hT : T ≠ 0) :
     ↑(H.heightReal V T) = H.book.vval V T := by
@@ -196,8 +194,8 @@ namespace Parity
 
 section Sublinear
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 variable {I B Z : Type} [Fintype I] [Finite B] [Finite Z]
 variable {J : I → Type} [∀ i, Fintype (J i)]
 variable (H : ExactPrice E K) (r : ∀ i, Z ≃ (J i → B))
@@ -209,11 +207,9 @@ def wires : View (Sigma J) Z where
   fin := Set.toFinite _
 
 /-- Wires in all systems, placed. -/
-def wired (x : ∀ i, J i → E) : View E Z :=
-  (wires r).map (fun a => x a.1 a.2)
+def wired (x : ∀ i, J i → E) : View E Z := (wires r).map (fun a => x a.1 a.2)
 
-omit [Finite B] [Finite Z] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] in
+omit [Finite B] [Finite Z] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 lemma rel_wired (x : ∀ i, J i → E) (a z z') :
     (wired r x).rel a z z' ↔ ∀ i j, x i j = a → r i z j = r i z' j := by
   simp [wired, wires, Sigma.forall]
@@ -224,8 +220,7 @@ def tags (I B : Type) [Fintype I] : View I B where
   equivalence _ := ⟨fun _ => rfl, Eq.symm, Eq.trans⟩
   fin := Set.toFinite _
 
-omit [Finite B] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] in
+omit [Finite B] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 lemma tags_map [DecidableEq E] (x : I → E) :
     (tags I B).map x = ghzView (Finset.univ.image x) B := by
   ext
@@ -281,8 +276,8 @@ lemma rotation (x : ∀ i, J i → E) (z : I → E) (i : I) :
   rw [← WithBot.coe_sum]
   rfl
 
-omit [Finite B] [Nonempty B] [Finite Z] [NormedAddCommGroup E]
-  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+omit [Finite B] [Nonempty B] [Finite Z] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] in
 lemma wired_sep (x : ∀ i, J i → E) : (wired r x).Separates := by
   obtain ⟨i⟩ := ‹Nonempty I›
   intro b c h
@@ -322,8 +317,7 @@ def touch (i : I) (y : Cell I n) (j : I) : Fin (n + 1) :=
   if j = i then (y j).castSucc else (y j).succ
 
 /-- Origins not touching checks (in direction `i`). -/
-abbrev Free (n : ℕ) (i : I) : Type :=
-  ↥(Set.range (touch (n := n) i))ᶜ
+abbrev Free (n : ℕ) (i : I) : Type := ↥ (Set.range (touch (n := n) i))ᶜ
 
 /-- Binary field. -/
 abbrev Bit := ZMod 2
@@ -338,8 +332,7 @@ abbrev Word (I : Type) (n : ℕ) := Cell I (n + 1) → Bit
 abbrev Syndrome (I : Type) (n : ℕ) := Cell I n → Bit
 
 /-- Evaluate checks. -/
-def checks (g : Grid I n) (y : Cell I n) : Bit :=
-  ∑ i, g (touch i y) i
+def checks (g : Grid I n) (y : Cell I n) : Bit := ∑ i, g (touch i y) i
 
 /-- Repeat a word in every direction. -/
 def repeatBit (b : Word I n) : Grid I n := fun o _ => b o
@@ -366,8 +359,7 @@ lemma touch_inj (i : I) : Function.Injective (touch (n := n) i) := by
 
 /-- Partition into checked and free. -/
 def freeSplit (i : I) : Cell I n ⊕ Free n i ≃ Cell I (n + 1) :=
-  (Equiv.sumCongr (Equiv.ofInjective _ (touch_inj i)) (Equiv.refl _)).trans
-    (Equiv.Set.sumCompl _)
+  (Equiv.sumCongr (Equiv.ofInjective _ (touch_inj i)) (Equiv.refl _)).trans (Equiv.Set.sumCompl _)
 
 lemma word_ext (i : I) {b c : Word I n} (hp : parity b = parity c)
     (hf : ∀ o : Free n i, b o = c o) : b = c := by
@@ -487,8 +479,7 @@ lemma probe_int (g : Board I n) : IsIntegral ℤ (probe g : K) := by
 variable [Nonempty I]
 
 /-- Translate from zero syndrome; embeds probe as subtensor of sync. -/
-def mask (s : Syndrome I n) (g : Board I n) : Grid I n :=
-  g.val + repeatBit (parity_surj s).choose
+def mask (s : Syndrome I n) (g : Board I n) : Grid I n := g.val + repeatBit (parity_surj s).choose
 
 lemma mask_local (s : Syndrome I n) : (test x n).Local (raw x n) (mask s) := by
   intro a g h r

@@ -37,8 +37,7 @@ theorem score (hx : D.Reg x) (t : ℝ) : E.score t (f x) = D.score t x := by
 theorem opt_iff (hx : D.Reg x) : E.Opt t (f x) ↔ D.Opt t x := by
   rw [Opt, Opt, and_iff_right (h.reg hx), and_iff_right hx, h.score hx, h.H]
 
-theorem opt (hx : D.Opt t x) : E.Opt t (f x) :=
-  (h.opt_iff hx.1).mpr hx
+theorem opt (hx : D.Opt t x) : E.Opt t (f x) := (h.opt_iff hx.1).mpr hx
 
 end
 

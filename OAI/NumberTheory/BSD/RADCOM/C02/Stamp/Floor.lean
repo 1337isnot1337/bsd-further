@@ -13,8 +13,9 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 /-! ## Fan adjunction -/
 
@@ -132,8 +133,7 @@ lemma floor_turn {x y : Pile S D} (h : Pile.Turn a x y) :
   rw [floor, h.tag, h.rent]; rfl
 
 /-- Replacement inequality valid also inside a product. -/
-def Swap (x y : Pile S D) (c : Money s.u) : Prop :=
-  ∀ z, E.floor a (x*z) ≤ E.floor a (y*z) + ↑c
+def Swap (x y : Pile S D) (c : Money s.u) : Prop := ∀ z, E.floor a (x * z) ≤ E.floor a (y * z) + ↑c
 
 lemma swap_cheaper {g h : I → Card K D L} (hg : Caged S.u g) (hh : Caged S.u h)
     {c : I → ℝ} (p : ∀ᶠ i in S.u, Gen.Cheaper (S.C i) (g i) (h i) (c i)) :

@@ -18,7 +18,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.SF
 open Function Equiv
 
 /-- Position. -/
-@[ext] structure Pos where
+@[ext]
+structure Pos where
   copy : ℕ
   src : Color
   n : ℕ
@@ -26,7 +27,7 @@ deriving DecidableEq, Inhabited
 
 instance : Countable Pos :=
   Function.Injective.countable (f := fun (x : Pos) => (x.copy, x.src, x.n)) <| by
-    rintro ⟨_,_,_⟩ ⟨_,_,_⟩ e
+    rintro ⟨_, _, _⟩ ⟨_, _, _⟩ e
     simpa using e
 
 namespace Pos
@@ -49,8 +50,7 @@ lemma kind_swap (h : x.kind = y.kind) (z) : (swap x y z).kind = z.kind := by
   rw [swap_apply_def]; split_ifs <;> subst_vars <;> simp [h]
 
 /-- Change of copy index. -/
-def recopy (f : ℕ → ℕ) (x : Pos) : Pos :=
-  ⟨f x.copy, x.src, x.n⟩
+def recopy (f : ℕ → ℕ) (x : Pos) : Pos := ⟨f x.copy, x.src, x.n⟩
 
 @[simp] lemma copy_recopy (f) (x : Pos) : (recopy f x).copy = f x.copy := rfl
 @[simp] lemma src_recopy (f) (x : Pos) : (recopy f x).src = x.src := rfl
@@ -91,10 +91,10 @@ lemma axis_injective : Injective axis := by
   exact Nat.eq_of_mul_eq_mul_left (by decide) hh
 
 /-- Incoming mark. -/
-def a (x : Pos) : ℕ := axis (x,false)
+def a (x : Pos) : ℕ := axis (x, false)
 
 /-- Outgoing mark. -/
-def b (x : Pos) : ℕ := axis (x,true)
+def b (x : Pos) : ℕ := axis (x, true)
 
 @[simp] lemma color_a (x : Pos) : color x.a = x.src := by simp [a, axis]
 @[simp] lemma color_b (x : Pos) : color x.b = .M := by simp [b, axis]
@@ -152,8 +152,7 @@ lemma disjoint_marks (h : Disjoint p q) : Disjoint (marks p) (marks q) := by
   · simpa using Finset.disjoint_left.mp h hx
 
 /-- Extend a position map to a marker map. -/
-def axisMap (f : Pos → Pos) : ℕ → ℕ :=
-  Function.extend axis (fun p => axis (f p.1,p.2)) id
+def axisMap (f : Pos → Pos) : ℕ → ℕ := Function.extend axis (fun p => axis (f p.1, p.2)) id
 
 variable (f g : Pos → Pos)
 

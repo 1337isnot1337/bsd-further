@@ -26,8 +26,7 @@ abbrev Bdy (r : ℝ) := ↥(sphere (0 : ℂ) r)
 variable {r : ℝ}
 
 open Classical in
-def extBdy (g : C(Bdy r, ℂ)) (z : ℂ) : ℂ :=
-  if h : z ∈ sphere 0 r then g ⟨z, h⟩ else 0
+def extBdy (g : C(Bdy r, ℂ)) (z : ℂ) : ℂ := if h : z ∈ sphere 0 r then g ⟨z, h⟩ else 0
 
 lemma extBdy_eq (g : C(Bdy r, ℂ)) {z : ℂ} (hz : z ∈ sphere 0 r) :
     extBdy g z = g ⟨z, hz⟩ := dite_eq_left hz
@@ -41,7 +40,8 @@ lemma circleInt_extBdy (hr : 0 ≤ r) (g : C(Bdy r, ℂ)) :
 open circleIntegral in
 def bdyCLM (hr : 0 ≤ r) : C(Bdy r, ℂ) →L[ℂ] ℂ :=
   LinearMap.mkContinuous
-    { toFun := fun g ↦ circleIntegral (extBdy g) 0 r
+    {
+      toFun := fun g ↦ circleIntegral (extBdy g) 0 r
       map_add' := by
         intro g h
         rw [← integral_add (circleInt_extBdy hr g) (circleInt_extBdy hr h)]
@@ -49,10 +49,12 @@ def bdyCLM (hr : 0 ≤ r) : C(Bdy r, ℂ) →L[ℂ] ℂ :=
       map_smul' := by
         intro c g
         rw [RingHom.id_apply, ← integral_smul]
-        exact integral_congr hr fun z hz ↦ by simp only [extBdy_eq _ hz]; rfl }
+        exact integral_congr hr fun z hz ↦ by simp only [extBdy_eq _ hz]; rfl
+    }
     (2 * Real.pi * r)
-    (fun g ↦ norm_integral_le_of_norm_le_const hr (fun z hz ↦ by
-      rw [extBdy_eq _ hz]; exact g.norm_coe_le_norm _))
+    (fun g ↦
+      norm_integral_le_of_norm_le_const hr
+        (fun z hz ↦ by rw [extBdy_eq _ hz]; exact g.norm_coe_le_norm _))
 
 def denom (r : ℝ) (w : ℂ) : C(Bdy r, ℂ) :=
   (⟨Subtype.val, continuous_subtype_val⟩ : C(Bdy r, ℂ)) - w • 1
@@ -112,8 +114,8 @@ lemma analytic_prod {A : Type*} [NormedCommRing A] [NormOneClass A]
     apply DifferentiableOn.fun_finsetProd
     exact fun n _ ↦ ((differentiable_const (1 : A)).add ((hq.pow n).smul ha).neg).differentiableOn
 
-public theorem analyticAt_pochhammer {q a : ℂ} (hq : ‖q‖ < 1) :
-    AnalyticAt ℂ (fun p : ℂ × ℂ ↦ ∏' n : ℕ, (1 - p.2 * p.1 ^ n)) (q,a) := by
+public theorem analyticAt_pochhammer {q a : ℂ} (hq : ‖q‖ < 1)
+    : AnalyticAt ℂ (fun p : ℂ × ℂ ↦ ∏' n : ℕ, (1 - p.2 * p.1 ^ n)) (q, a) := by
   obtain ⟨r, hr⟩ := exists_gt ‖a‖
   have hr' := (norm_nonneg a).trans hr.le
   have ha : a ∈ ball (0 : ℂ) r := by simpa using hr
@@ -122,11 +124,10 @@ public theorem analyticAt_pochhammer {q a : ℂ} (hq : ‖q‖ < 1) :
   let g (z : ℂ) := ∏' n : ℕ, (1 - z ^ n • b)
   have hg : AnalyticAt ℂ g q :=
     analytic_prod (q := id) (a := fun _ ↦ b) differentiable_id (differentiable_const _) hq
-  have hd : AnalyticAt ℂ (fun p : ℂ × ℂ ↦ denom r p.2) (q,a) :=
+  have hd : AnalyticAt ℂ (fun p : ℂ × ℂ ↦ denom r p.2) (q, a) :=
     analyticAt_const.sub (analyticAt_snd.smul analyticAt_const)
-  have hi : AnalyticAt ℂ Ring.inverse (denom r a) :=
-    analyticAt_inverse (denom_isUnit ha).unit
-  have h : AnalyticAt ℂ (fun p : ℂ × ℂ ↦ reconstruct hr' p.2 (g p.1)) (q,a) :=
+  have hi : AnalyticAt ℂ Ring.inverse (denom r a) := analyticAt_inverse (denom_isUnit ha).unit
+  have h : AnalyticAt ℂ (fun p : ℂ × ℂ ↦ reconstruct hr' p.2 (g p.1)) (q, a) :=
     analyticAt_const.mul <| ((bdyCLM hr').analyticAt _).comp
       ((hi.comp_of_eq hd rfl).mul (hg.comp_of_eq analyticAt_fst rfl))
   refine h.congr ?_
@@ -144,8 +145,10 @@ public theorem analyticAt_pochhammer {q a : ℂ} (hq : ‖q‖ < 1) :
     rw [← ContinuousMap.tprod_apply hm t]
     simp [b, mul_comm]
   · intro t _
-    have ht := analytic_prod (q := fun _ ↦ z) (a := id) (x := t)
-      (differentiable_const _) differentiable_id hz
+    have ht :=
+      analytic_prod
+        (q := fun _ ↦ z)
+        (a := id) (x := t) (differentiable_const _) differentiable_id hz
     simpa only [smul_eq_mul, mul_comm, id_eq] using
       (ht.differentiableAt.differentiableWithinAt (s := closedBall 0 r))
 

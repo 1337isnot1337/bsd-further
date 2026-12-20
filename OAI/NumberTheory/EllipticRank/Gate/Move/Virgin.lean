@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Move.Tune
 
@@ -37,8 +38,8 @@ variable (t : Theater) {r : Shard} (a : Shape (t.g r))
 
 /-- Full-rate source. -/
 def spring : Station t.C a.Label :=
-  recode (E := t.space r) (t.see a).toEquiv (piAir (F := t.space r)
-    (fun x => sectorStation t.C t.frame (t.air a x) t.R))
+  recode (E := t.space r) (t.see a).toEquiv
+    (piAir (F := t.space r) (fun x => sectorStation t.C t.frame (t.air a x) t.R))
 
 lemma spring_open : OpenAir (t.space r) (t.spring a) a.vol := by
   rw [← t.caps a]

@@ -25,8 +25,10 @@ namespace OAI.NumberTheory.RankCircuits.Geo
 open scoped Classical
 
 inductive Knot
-  | L | R | M
-  deriving DecidableEq, Fintype
+  | L
+  | R
+  | M
+deriving DecidableEq, Fintype
 
 open Knot
 
@@ -47,8 +49,7 @@ def shave (t : ℝ) (f : Grid J → ℝ) (j : J) (c : ℝ) (k : Knot) (z : Grid 
 
 private def pt (s : Finset J) (k : Knot) (j : J) : Knot := if j ∈ s then k else M
 
-private def avg (t : ℝ) (s : Finset J) (f : Grid J → ℝ) :=
-  (1-t) * f (pt s L) + t * f (pt s R)
+private def avg (t : ℝ) (s : Finset J) (f : Grid J → ℝ) := (1 - t) * f (pt s L) + t * f (pt s R)
 
 private lemma choose_shave (ht : t ∈ Set.Ioo 0 1) (s : Finset J) (j : J) (hj : j ∉ s)
     (f : Grid J → ℝ) :

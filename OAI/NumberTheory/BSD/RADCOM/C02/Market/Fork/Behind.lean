@@ -17,10 +17,10 @@ variable {x y z : XCfg S K Ω} {p : S.Site} {f : Ω → α}
 
 /-- Appending records by chords. -/
 inductive XAmend : XCfg S K Ω → XCfg S K Ω → Prop where
-  | chord {x : XCfg S K Ω} {p q m : S.Site} {A : Type} {g : Ω → A} {t : ℝ}
-      (ht : t ∈ Set.Icc 0 1) (hm : Scene.Mix t p q m)
-      (hp : x.Holds p g) (hq : x.Holds q g) :
-      XAmend x (x + record m g)
+  | chord
+    {x : XCfg S K Ω} {p q m : S.Site} {A : Type} {g : Ω → A} {t : ℝ}
+    (ht : t ∈ Set.Icc 0 1) (hm : Scene.Mix t p q m) (hp : x.Holds p g) (hq : x.Holds q g)
+    : XAmend x (x + record m g)
   | refl (x : XCfg S K Ω) : XAmend x x
   | trans {x y z : XCfg S K Ω} : XAmend x y → XAmend y z → XAmend x z
 
@@ -68,12 +68,12 @@ end XAmend
 
 /-- Conditions sufficient to show free recovery. -/
 structure XChordCompatible (P : XCfg S K Ω → Prop) (c : XCfg S K Ω → ℝ) : Prop where
-  valid {x y : XCfg S K Ω} : P x → y.Good → P (x+y)
-  mono {x y : XCfg S K Ω} : P x → y.Good → c x ≤ c (x+y)
-  free {x : XCfg S K Ω} {p : S.Site} {A : Type} {g : Ω → A} :
-    P x → x.Holds p g → c (x + record p g) = c x
-  convex {x y z : XCfg S K Ω} {t : ℝ} :
-    P x → P y → P z → t ∈ Set.Icc 0 1 → Mix t x y z → c z ≤ (1-t)*c x + t*c y
+  valid {x y : XCfg S K Ω} : P x → y.Good → P (x + y)
+  mono {x y : XCfg S K Ω} : P x → y.Good → c x ≤ c (x + y)
+  free {x : XCfg S K Ω} {p : S.Site} {A : Type} {g : Ω → A}
+    : P x → x.Holds p g → c (x + record p g) = c x
+  convex {x y z : XCfg S K Ω} {t : ℝ}
+    : P x → P y → P z → t ∈ Set.Icc 0 1 → Mix t x y z → c z ≤ (1 - t) * c x + t * c y
 
 namespace XChordCompatible
 
@@ -150,8 +150,7 @@ lemma cost [NumberField K] [Finite Ω] [Nonempty Ω] (h : XMatch x y)
 end XMatch
 
 /-- Recoverable reading. -/
-def XRD (x : XCfg S K Ω) (p : S.Site) (f : Ω → α) : Prop :=
-  XMatch x (x + record p f)
+def XRD (x : XCfg S K Ω) (p : S.Site) (f : Ω → α) : Prop := XMatch x (x + record p f)
 
 namespace XRD
 
@@ -326,8 +325,7 @@ lemma Roll.install_pulse (hx : x.Roll)
       rw [← trial_zero (x := x.install D), install_bill, add_zero,
         now_sub,rest_sub,now_cons,rest_cons])
 
-def tariff (x : XReel C Ω α) (T : XCfg S K α) : XShot C α :=
-  ⟨T,x.price .cold T⟩
+def tariff (x : XReel C Ω α) (T : XCfg S K α) : XShot C α := ⟨T, x.price .cold T⟩
 
 /-- Attach a test and pay its asymptotic cold price. -/
 def attach (x : XReel C Ω α) (T : XCfg S K α) : XReel C Ω α :=
@@ -525,14 +523,15 @@ variable {Ω Ω' α β : Type}
 
 namespace XReel
 
-/-- This bit of the port can be recovered arbitrarily far behind. The
-record may be different for each bit. -/
+/--
+This bit of the port can be recovered arbitrarily far behind. The
+record may be different for each bit.
+-/
 def Trail (x : XReel C Ω α) (f : α → Bool) :=
   ∀ a : ℝ, ∀ᶠ s in horizon, ∃ d ≤ a, (x.shot s).cfg.Holds (S.core d) (f ∘ x.port)
 
 /-- The bits recovered behind separate the alphabet. -/
-def Behind (x : XReel C Ω α) :=
-  ∀ ⦃i j : α⦄, i ≠ j → ∃ f : α → Bool, x.Trail f ∧ f i ≠ f j
+def Behind (x : XReel C Ω α) := ∀ ⦃i j : α⦄, i ≠ j → ∃ f : α → Bool, x.Trail f ∧ f i ≠ f j
 
 variable {x : XReel C Ω α} {y : XReel C Ω' β}
 

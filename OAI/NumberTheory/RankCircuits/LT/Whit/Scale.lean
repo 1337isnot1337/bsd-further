@@ -23,8 +23,7 @@ variable {t : Primes → ℂ} {f : GL2 (Ade ℚ) → ℂ}
 
 private def high (a : ℚˣ) : ℂ := Real.sqrt (a.val : ℝ)
 
-private def loud (f : GL2 (Ade ℚ) → ℂ) (a : ℚˣ) :=
-  high a * note f a 1
+private def loud (f : GL2 (Ade ℚ) → ℂ) (a : ℚˣ) := high a * note f a 1
 
 namespace Royal
 variable (h : Royal S ω t f)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Age.Defs
 import OAI.NumberTheory.HeckeWeil.AR.Gap
@@ -26,8 +27,7 @@ section Split
 variable {L : Type*} [Lattice L] {a b x y z : L}
 
 /-- Split as join of parts inside a pair. -/
-def Split (a b x : L) : Prop :=
-  x ≤ (x ⊓ a) ⊔ (x ⊓ b)
+def Split (a b x : L) : Prop := x ≤ (x ⊓ a) ⊔ (x ⊓ b)
 
 namespace Split
 
@@ -51,7 +51,6 @@ lemma sup (hx : Split a b x) (hy : Split a b y) : Split a b (x ⊔ y) :=
   sup_le
     (hx.eq.le.trans (by gcongr <;> exact le_sup_left))
     (hy.eq.le.trans (by gcongr <;> exact le_sup_right))
-
 
 variable [IsModularLattice L]
 
@@ -124,8 +123,10 @@ lemma split_of_len {a b x : L} (d : Disjoint a b)
   rw [len_sup_disjoint (d.mono inf_le_right inf_le_right)] at this
   exact (this.not_ge h).elim
 
-/-- Family to adjoin. Require exact set disjointness for complementary events;
-the events can be adjusted later by chart completion. -/
+/--
+Family to adjoin. Require exact set disjointness for complementary events;
+the events can be adjusted later by chart completion.
+-/
 structure Requests (C : Prechart L μ) (ι : Type*) where
   e : ι → Set Ω
   left : ι → L
@@ -136,11 +137,10 @@ structure Requests (C : Prechart L μ) (ι : Type*) where
   split_left (i j) : Split (left i) (right i) (left j)
   split_right (i j) : Split (left i) (right i) (right j)
   split_root {s x} (i) : C.Has s x → Split (left i) (right i) x
-  len_root {s x} (i) : C.Has s x →
-    len (x ⊓ left i) = C.scale * μ.real (s ∩ e i)
-  chain (i j) :
-    C.Has (e i) (left i) ∨ C.Has (e j) (left j) ∨
-      ((e i ⊆ e j) ∧ left i ≤ left j) ∨ ((e j ⊆ e i) ∧ left j ≤ left i)
+  len_root {s x} (i) : C.Has s x → len (x ⊓ left i) = C.scale * μ.real (s ∩ e i)
+  chain (i j)
+    : C.Has (e i) (left i) ∨ C.Has (e j) (left j) ∨ ((e i ⊆ e j) ∧ left i ≤ left j)
+      ∨ ((e j ⊆ e i) ∧ left j ≤ left i)
 
 namespace Requests
 
@@ -171,11 +171,11 @@ private lemma splits_P (i j : ι) : Split (R.P i) (R.Q i) (R.P j) :=
 private lemma splits_Q (i j : ι) : Split (R.P i) (R.Q i) (R.Q j) :=
   R.splits_of i (R.split_right i j)
 
-private def error (_R : Requests C ι) (x : Set Ω × L) : ℝ :=
-  len x.2 - C.scale * μ.real x.1
+private def error (_R : Requests C ι) (x : Set Ω × L) : ℝ := len x.2 - C.scale * μ.real x.1
 
-local instance prodMod {A B : Type*} [Lattice A] [Lattice B]
-    [IsModularLattice A] [IsModularLattice B] : IsModularLattice (A × B) := by
+local instance prodMod
+    {A B : Type*} [Lattice A] [Lattice B] [IsModularLattice A] [IsModularLattice B]
+    : IsModularLattice (A × B) := by
   rw [isModularLattice_iff_inf_sup_inf_assoc]
   intros
   exact Prod.ext IsModularLattice.inf_sup_inf_assoc IsModularLattice.inf_sup_inf_assoc
@@ -304,21 +304,30 @@ private lemma exists_good (lo : C.lo = ⊥) :
     · rw [(R.pq_disjoint i).symm.eq_bot, bot_inf_eq]
     · rw [inf_idem, inf_eq_right.mpr le_sup_right]
 
-theorem adjoin (lo : C.lo = ⊥) :
-    ∃ D : Prechart L μ, D.lo = ⊥ ∧ D.hi = C.hi ∧ D.scale = C.scale ∧
-      (∀ ⦃s x⦄, C.Has s x → D.Has s x) ∧
-      ∀ i, D.Has (R.e i) (R.left i) ∧ D.Has (R.e i)ᶜ (R.right i) := by
+theorem adjoin (lo : C.lo = ⊥)
+    : ∃ D : Prechart L μ,
+      D.lo = ⊥ ∧ D.hi = C.hi ∧ D.scale = C.scale ∧ (∀ ⦃s x⦄, C.Has s x → D.Has s x)
+        ∧ ∀ i, D.Has (R.e i) (R.left i) ∧ D.Has (R.e i)ᶜ (R.right i) := by
   obtain ⟨S, h, hs⟩ := R.exists_good lo
-  exact ⟨{ C with
-    Has := fun s x => (s, x) ∈ S
-    empty := h.root C.empty
-    univ := h.root C.univ
-    nullMeasurable := fun hx => (h.fine hx).meas
-    len_eq := fun hx => by
-      rw [lo, len_bot, zero_add]
-      exact sub_eq_zero.mp (h.fine hx).zero
-    has_union := fun hx hy => h.sup hx hy
-    has_inter := fun hx hy => h.inf hx hy }, lo, rfl, rfl, fun _ _ hx => h.root hx, hs⟩
+  exact ⟨
+    {
+      C with
+      Has := fun s x => (s, x) ∈ S
+      empty := h.root C.empty
+      univ := h.root C.univ
+      nullMeasurable := fun hx => (h.fine hx).meas
+      len_eq := fun hx => by
+        rw [lo, len_bot, zero_add]
+        exact sub_eq_zero.mp (h.fine hx).zero
+      has_union := fun hx hy => h.sup hx hy
+      has_inter := fun hx hy => h.inf hx hy
+    },
+    lo,
+    rfl,
+    rfl,
+    fun _ _ hx => h.root hx,
+    hs
+  ⟩
 
 end
 

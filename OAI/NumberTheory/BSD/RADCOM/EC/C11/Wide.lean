@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Probe
@@ -53,8 +54,7 @@ lemma shifted_zero (t : X ⟶ M) (φ : KB →+* F) :
 /-- Ordinary RR width on a power of the auxiliary elliptic curve. -/
 def Wide (φ : KB →+* F) (L : Line ((mp I).base φ)) (B : Matrix I I ℤ) : Prop :=
   let := Curve.aux.smooth_map φ
-  ∃ W : HMat I, W.mat = QMat.ofInt B ∧
-    Curve.aux.HasWidth .none (fun _ => .E) L W
+  ∃ W : HMat I, W.mat = QMat.ofInt B ∧ Curve.aux.HasWidth .none (fun _ => .E) L W
 
 namespace Wide
 
@@ -87,8 +87,7 @@ lemma sum_zero {α : Type*} (s : Finset α) (L : α → Line ((mp I).base φ))
   | empty => rw [Finset.sum_empty]; exact zero
   | @insert i s hi ih => rw [Finset.sum_insert hi]; simpa using (h i).add ih
 
-private def qrow (v : I → ℤ) : QRow I :=
-  QMat.ofInt (Matrix.of fun _ => v)
+private def qrow (v : I → ℤ) : QRow I := QMat.ofInt (Matrix.of fun _ => v)
 
 private lemma qrow_sq (v : I → ℤ) :
     (qrow v).sq.mat = QMat.ofInt (outer v) := by

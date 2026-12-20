@@ -14,17 +14,17 @@ instance : Countable qRatH := by
   let f (v : ℚ × ℚ × ℚ × ℚ) : ℍ := ⟨v.1, v.2.1, v.2.2.1, v.2.2.2⟩
   have h : (qRatH : Set ℍ) ⊆ Set.range f := by
     intro x hx
-    obtain ⟨⟨a,ha⟩,⟨b,hb⟩,⟨c,hc⟩,⟨d,hd⟩⟩ := mem_qRatH.mp hx
-    exact ⟨(a,b,c,d), by ext <;> assumption⟩
+    obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨d, hd⟩⟩ := mem_qRatH.mp hx
+    exact ⟨(a, b, c, d), by ext <;> assumption⟩
   exact ((Set.countable_range f).mono h).to_subtype
 
 instance : Countable qRatI :=
-  (Set.countable_coe_iff.mp (show Countable qRatH from inferInstance) |>.mono
-    qRatI_le_qRatH).to_subtype
+  (Set.countable_coe_iff.mp (show Countable qRatH from inferInstance)
+    |>.mono qRatI_le_qRatH).to_subtype
 
 instance : Countable qRat :=
-  (Set.countable_coe_iff.mp (show Countable qRatH from inferInstance) |>.mono
-    (qRat_le _)).to_subtype
+  (Set.countable_coe_iff.mp (show Countable qRatH from inferInstance)
+    |>.mono (qRat_le _)).to_subtype
 
 instance (a : Color) : Countable a.coeff := by
   cases a
@@ -32,8 +32,8 @@ instance (a : Color) : Countable a.coeff := by
   · exact inferInstanceAs (Countable qRatI)
 
 instance (g : Prop) (a : Color) : Countable (Color.intCoeff g a) :=
-  (Set.countable_coe_iff.mp (show Countable a.coeff from inferInstance) |>.mono
-    (Color.intCoeff_subset a)).to_subtype
+  (Set.countable_coe_iff.mp (show Countable a.coeff from inferInstance)
+    |>.mono (Color.intCoeff_subset a)).to_subtype
 
 variable {ι κ C S : Type} [Countable ι] [Countable κ] [SetLike S ℍ]
 
@@ -63,12 +63,11 @@ lemma countable_of_entries {P : QMat ι κ → Prop} (K : ι → κ → Set ℍ)
   obtain ⟨s,t,hst⟩ := A.isFinite
   exact Set.mem_iUnion₂.mpr ⟨s,t,hA,hst⟩
 
-instance (K : S) [Countable K] :
-    Countable {A : QMat ι κ // A.EntriesIn K} :=
+instance (K : S) [Countable K] : Countable {A : QMat ι κ // A.EntriesIn K} :=
   countable_of_entries (fun _ _ => K) (fun _ h => h)
 
-instance (K : C → S) [∀ i, Countable (K i)] (c : ι → C) (d : κ → C) :
-    Countable {A : QMat ι κ // A.Graded K c d} :=
+instance (K : C → S) [∀ i, Countable (K i)] (c : ι → C) (d : κ → C)
+    : Countable {A : QMat ι κ // A.Graded K c d} :=
   countable_of_entries (fun i _ => K (c i)) (fun _ h => h.mem)
 
 end QMat
@@ -84,8 +83,7 @@ lemma countable_of_mat {P : HMat ι → Prop} (Q : QMat ι ι → Prop) [Countab
 instance (K : S) [Countable K] : Countable {A : HMat ι // A.EntriesIn K} :=
   countable_of_mat (fun B => B.EntriesIn K) fun _ h => h
 
-instance (K : C → S) [∀ i, Countable (K i)] (c : ι → C) :
-    Countable {A : HMat ι // A.Graded K c} :=
+instance (K : C → S) [∀ i, Countable (K i)] (c : ι → C) : Countable {A : HMat ι // A.Graded K c} :=
   countable_of_mat (fun B => B.Graded K c c) fun _ h => h
 
 lemma countable_allowed : {A : HMat ℕ | A.Allowed}.Countable :=
@@ -94,8 +92,7 @@ lemma countable_allowed : {A : HMat ℕ | A.Allowed}.Countable :=
 lemma countable_width (s : Finset ℕ) : {A | Width A s}.Countable :=
   countable_allowed.mono fun _ h => h.allowed
 
-instance (s : Finset ℕ) : Countable {A // Width A s} :=
-  (countable_width s).to_subtype
+instance (s : Finset ℕ) : Countable {A // Width A s} := (countable_width s).to_subtype
 
 end HMat
 end OAI.NumberTheory.BSD.RADCOM

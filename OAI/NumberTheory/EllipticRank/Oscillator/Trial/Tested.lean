@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Trial.Hear
 public import OAI.NumberTheory.EllipticRank.Oscillator.Trial.Cost
@@ -17,5 +18,4 @@ variable {E : EC.Env} {A : Arena topS} {V : A.Obj}
 namespace Console
 
 /-- Provide enamel with the Costed laws. -/
-theorem tested [Oven V] (c : Console E V) : c.Tested :=
-  ⟨c.enamelwork,costed c⟩
+theorem tested [Oven V] (c : Console E V) : c.Tested := ⟨c.enamelwork, costed c⟩

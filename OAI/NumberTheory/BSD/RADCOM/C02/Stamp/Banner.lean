@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Raw
 public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
@@ -18,12 +19,11 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.HeckeWeil.T.Gen
 
-variable {K : Type} [Field K] {C : Tariff K}
-  {R A : Type}
+variable {K : Type} [Field K] {C : Tariff K} {R A : Type}
 
 /-- Diagonal on the sites `insert 0 s`. -/
-@[instance_reducible] def banner (K : Type) [Field K] (R : Type) [Finite R]
-    (s : Finset Plane) : Gen K Unit where
+@[instance_reducible]
+def banner (K : Type) [Field K] (R : Type) [Finite R] (s : Finset Plane) : Gen K Unit where
   X := R
   view := View.copies (insert 0 s) id
   sep := fun _ _ h => h 0 (Finset.mem_insert_self ..)
@@ -45,8 +45,9 @@ end OAI.NumberTheory.HeckeWeil.T.Gen
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 variable {R : I → Type} [∀ i, Finite (R i)]
 

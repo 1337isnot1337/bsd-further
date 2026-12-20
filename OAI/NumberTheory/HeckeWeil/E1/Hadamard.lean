@@ -18,8 +18,7 @@ namespace OAI.NumberTheory.HeckeWeil.E1
 open Complex Metric
 
 /-- Little-oh of quadratic exponential, global form. -/
-def SmallGrowth (f : ℂ → ℂ) :=
-  ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, ∀ z, ‖f z‖ ≤ Real.exp (C + ε * ‖z‖ ^ 2)
+def SmallGrowth (f : ℂ → ℂ) := ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, ∀ z, ‖f z‖ ≤ Real.exp (C + ε * ‖z‖ ^ 2)
 
 variable {f : ℂ → ℂ}
 
@@ -104,8 +103,7 @@ def reflect (s : ℂ) := 1 - conj s
 @[simp] lemma reflect_re (s) : (reflect s).re = 1 - s.re := by simp [reflect]
 
 /-- Difference kernel for `s` and its reflection. -/
-def splitKernel (s ρ : ℂ) : ℂ :=
-  (s - ρ)⁻¹ - (reflect s - ρ)⁻¹
+def splitKernel (s ρ : ℂ) : ℂ := (s - ρ)⁻¹ - (reflect s - ρ)⁻¹
 
 namespace splitKernel
 variable {s ρ : ℂ}

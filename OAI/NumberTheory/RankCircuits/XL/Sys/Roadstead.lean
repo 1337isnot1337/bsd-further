@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Reel
@@ -19,8 +20,7 @@ attribute [local instance] ink_continuousSMul
 
 namespace Bay
 
-variable {p : Primes} {b : Bay p} {S : Submodule ℤ_[p] b.H}
-  {V : b.packets} {L : Level}
+variable {p : Primes} {b : Bay p} {S : Submodule ℤ_[p] b.H} {V : b.packets} {L : Level}
 
 lemma Eigen.script {x : b.sea} (e : b.Eigen V x) (f : Script p) :
     Wave.act (QL p) (play b.tr f) x = page V f • x :=

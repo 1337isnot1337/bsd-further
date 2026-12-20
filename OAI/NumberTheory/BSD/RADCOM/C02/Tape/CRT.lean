@@ -20,7 +20,6 @@ variable {M : WeightPlan}
 variable {F : Type} [Field F] [NumberField F] {d : Dim M}
 variable {G : Geo M.scale} [GroupLaw G] [EA G]
 
-
 lemma mono_digit_pair {N : Modulus} {p q : Nat.Primes} (hpq : p ≠ q)
     {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : N.width ≤ u + v) :
     MonoMap ((digit F d N p u).pair (digit F d N q v)) := by
@@ -36,7 +35,6 @@ lemma mono_digit_pair {N : Modulus} {p q : Nat.Primes} (hpq : p ≠ q)
   refine h.comp (mono_eval_id ?_)
   rw [Modulus.width_times, width_radix p hu, width_radix q hv]
   exact hw
-
 
 lemma sup_digit {N : Modulus} {p q : Nat.Primes} (hpq : p ≠ q)
     {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : N.width ≤ u + v)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Implement
@@ -17,11 +18,12 @@ open Real (exp)
 variable {S : Scene} {L : Type} [NormedField L]
 
 open Chip
-variable {K α β : Type} [Field K] {v : K →+* L}
-  {t : Test S L α} {z : Sig S L α} {p q : Tape S L α} {f : β → α}
+variable
+  {K α β : Type} [Field K]
+  {v : K →+* L} {t : Test S L α} {z : Sig S L α} {p q : Tape S L α} {f : β → α}
   {ts us : Multiset (Test S L α)} {c : Config S K α}
 
-abbrev blend (x a b : ℝ) := (1-x)*a + x*b
+abbrev blend (x a b : ℝ) := (1 - x) * a + x * b
 
 lemma mix_final {x a b c d : ℝ} :
     Mix x (finalTape (retarget t a b) z) (finalTape (retarget t c d) z)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Calibration
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Rows
@@ -51,8 +52,8 @@ variable {M : WeightPlan} {d : Dim M}
 
 open scoped Classical in
 /-- Keep selected columns. -/
-def columns (D : IMat d d) (S : ∀ k, Set (d.idx k)) : IMat d d :=
-  fun k => Matrix.of fun i j => if j ∈ S k then D k i j else 0
+def columns (D : IMat d d) (S : ∀ k, Set (d.idx k)) : IMat d d := fun k =>
+  Matrix.of fun i j => if j ∈ S k then D k i j else 0
 
 lemma columns_univ (D : IMat d d) : columns D (fun _ => univ) = D := by
   ext; simp [columns]
@@ -70,8 +71,8 @@ end
 
 namespace Page
 
-variable {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
-  {p : Page T E ι} {v : T.Place}
+variable
+  {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι} {v : T.Place}
 
 lemma columns_slice (D : IMat p.dim p.dim) (r I Q S R) :
     (columns D S).mul (p.slice r I Q R) = (columns D (S ⊓ R)).mul (p.frame r I Q) := by
@@ -212,7 +213,7 @@ lemma sweep [AngleAPI.{1,0}] (hw : Wide v.1 z w B) (ha : a ∈ Icc 0 B.h)
       T.radial_mul v (columns_int hd _) (p.frame_int ..)]
     exact ih _ (exc b c hc hcb hb hbc S)
 
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 lemma contact_ray [RowContact] (hw : Wide v.1 z w B)
     (ha : a ∈ Icc 0 B.h)

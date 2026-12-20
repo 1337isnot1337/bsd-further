@@ -31,8 +31,7 @@ structure Suede (R : Type*) where
 
 variable {R : Type*}
 
-def Suede.mat [Ring R] (W : Suede R) (p : R) :=
-  cup p W.a * cup p W.b * cup p W.c * cup 1 W.d
+def Suede.mat [Ring R] (W : Suede R) (p : R) := cup p W.a * cup p W.b * cup p W.c * cup 1 W.d
 
 lemma Suede.det [CommRing R] (W : Suede R) (p : R) :
     (W.mat p).det = p ^ 6 := by
@@ -53,8 +52,7 @@ private lemma cup_factor [Field R] (A : Square R) (h : A.det = 1) (d : R)
   · linear_combination h
   all_goals ring
 
-def Tucked (A : Square ℂ) (r : ℝ) : Prop :=
-  ∀ i j, ‖A i j‖ ≤ r
+def Tucked (A : Square ℂ) (r : ℝ) : Prop := ∀ i j, ‖A i j‖ ≤ r
 
 variable {A B : Square ℂ} {r s : ℝ}
 

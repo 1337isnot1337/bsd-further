@@ -11,7 +11,8 @@ public import OAI.NumberTheory.RankCircuits.PriceGeometry.Assembly
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 open Filter Topology Config NumberField
@@ -45,7 +46,7 @@ lemma exists_w (i : d.State S) :
 def window (i : d.State S) := (d.exists_w ht i).choose
 
 def lane (i : d.State S) (l r : S.Site) : Lane (d.window ht i) :=
-  ⟨l,r,.inr (l,r),(d.exists_w ht i).choose_spec l r⟩
+  ⟨l, r, .inr (l, r), (d.exists_w ht i).choose_spec l r⟩
 
 lemma window_dist (i : d.State S) (x y : S.Site) :
     (d.window ht i).q.d ((d.window ht i).inc x) ((d.window ht i).inc y) = i.price.dist x y :=
@@ -59,7 +60,7 @@ lemma core_path (p : d.Rep S) (x y : ℝ) :
   exact mix_dist ht x y
 
 def gap (l r m : S.Site) (i : d.State S) :=
-  (d.window ht i).q.d (.inr (l,r)) ((d.window ht i).inc m)
+  (d.window ht i).q.d (.inr (l, r)) ((d.window ht i).inc m)
 
 lemma gap_sq (l r m : S.Site) (i : d.State S) :
     d.gap ht l r m i ^ 2 ≤

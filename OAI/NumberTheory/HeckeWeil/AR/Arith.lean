@@ -14,8 +14,7 @@ noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
 /-- Specialization of an object to a local window of length parameter t. -/
-def specialize {X : Type*} [Flags X] {Y : Type*}
-    (R : X → Y) (U : Obj X) (t : ℝ) : Y :=
+def specialize {X : Type*} [Flags X] {Y : Type*} (R : X → Y) (U : Obj X) (t : ℝ) : Y :=
   R (dil t (ind U))
 
 universe u v

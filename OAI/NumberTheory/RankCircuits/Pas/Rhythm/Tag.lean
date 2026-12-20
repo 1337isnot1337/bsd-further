@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Place.API
 
@@ -11,16 +12,16 @@ def SamePrime (v w : FinEmb K p) : Prop := ∀ x, ‖v x‖ = ‖w x‖
 
 variable [NumberField K]
 
-def verticalAt (v : FinEmb K p) (σ : Gal(K/ℚ)) : FinEmb K p :=
-  v.comp (σ : K →+* K)
+def verticalAt (v : FinEmb K p) (σ : Gal(K/ℚ)) : FinEmb K p := v.comp (σ : K →+* K)
 
 lemma verticalAt_apply (v : FinEmb K p) (σ : Gal(K/ℚ)) (x : K) :
     verticalAt v σ x = v (σ x) := rfl
 
-/-- Tag transition from the reference slot to the slot
-`j` Frobenius steps lower in frequency. -/
-def tag (v : FinEmb K p) (j : ℤ) (σ : Gal(K/ℚ)) : Gal(K/ℚ) :=
-  frobeniusAt v ^ (-j) * σ
+/--
+Tag transition from the reference slot to the slot
+`j` Frobenius steps lower in frequency.
+-/
+def tag (v : FinEmb K p) (j : ℤ) (σ : Gal(K/ℚ)) : Gal(K/ℚ) := frobeniusAt v ^ (-j) * σ
 
 lemma tag_zero (v : FinEmb K p) (σ : Gal(K/ℚ)) : tag v 0 σ = σ := by simp [tag]
 
@@ -28,7 +29,6 @@ lemma tag_add (v : FinEmb K p) (i j : ℤ) (σ : Gal(K/ℚ)) :
     tag v (i+j) σ = tag v i (tag v j σ) := by
   rw [tag,neg_add,zpow_add,mul_assoc]
   rfl
-
 
 lemma tag_raise (v : FinEmb K p) (k : ℕ) (σ : Gal(K/ℚ)) :
     tag v (-(k:ℤ)) σ = frobeniusAt v ^ k * σ := by simp [tag]
@@ -60,7 +60,6 @@ lemma frob_vertical (v : FinEmb K p) (σ : Gal(K/ℚ)) (hp : Unram K p) :
     frobeniusAt (verticalAt v σ) = σ⁻¹ * frobeniusAt v * σ := by
   refine (PlaceAPI.eq_frobeniusAt hp (fun x hx => ?_)).symm
   simpa [verticalAt_apply] using PlaceAPI.frobeniusAt_spec v (σ x) hx
-
 
 lemma inv_tag_step (v : FinEmb K p) (j : ℤ) (σ : Gal(K/ℚ)) (hp : Unram K p) :
     (tag v (j+1) σ)⁻¹ = frobeniusAt (verticalAt v σ) * (tag v j σ)⁻¹ := by

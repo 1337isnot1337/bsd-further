@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Pmix
@@ -90,10 +91,9 @@ lemma haze_walls (N : Finset (Face ι)) (nz : 0 ∉ N)
 
 /-- Sharper confinement available on fresh pads. -/
 def Crisp (a : Chart S ι) (k : Sector ι) (d : Desk P α) (x : α → ℤ) : Prop :=
-  Haze a k d x ∧
-    ∀ v, ∀ U : Set (Space ι), IsCell U → PosBand U →
-      (∀ q ∈ U, mom ι q ∉ interior k.cone) →
-        Bare (d.world v) (frame a) U x
+  Haze a k d x
+    ∧ ∀ v, ∀ U : Set (Space ι),
+      IsCell U → PosBand U → (∀ q ∈ U, mom ι q ∉ interior k.cone) → Bare (d.world v) (frame a) U x
 
 lemma Crisp.carry {d' : Desk P β} {x' : β → ℤ}
     (h : Crisp a k d x) (j : d.Carries x d' x') : Crisp a k d' x' :=

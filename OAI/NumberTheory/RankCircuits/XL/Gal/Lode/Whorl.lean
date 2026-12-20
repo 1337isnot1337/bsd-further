@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Pith
@@ -16,8 +17,8 @@ variable {p q : Nat.Primes}
 
 structure Spin (V W : GRep p) (z : QB) : Prop where
   ne : z ≠ 0
-  rat : ∃ d : ℚ, z^2 = d
-  acts (g : GQ) : (g z = z ∧ W.rho g = V.rho g) ∨ (g z = -z ∧ W.rho g = -V.rho g)
+  rat : ∃ d : ℚ, z ^ 2 = d
+  acts (g : GQ) : (g z = z ∧ W.rho g = V.rho g) ∨ (g z = -z ∧ W.rho g = - V.rho g)
 
 def Spun (V W : GRep p) := ∃ z, Spin V W z
 

@@ -24,8 +24,7 @@ variable {A : Type} [CommRing A] {X Y Z : Space A}
 
 namespace Space
 
-def castExtend (σ : A →+* A) (e : X.base σ = Y) :
-    X.Fn →+* Y.Fn := e ▸ X.extend σ
+def castExtend (σ : A →+* A) (e : X.base σ = Y) : X.Fn →+* Y.Fn := e ▸ X.extend σ
 
 lemma castExtend_smul (σ : A →+* A) (e : X.base σ = Y)
     (k : A) (s : X.Fn) :
@@ -41,8 +40,7 @@ end Space
 
 namespace Line
 
-def castBase (σ : A →+* A) (e : X.base σ = Y) :
-    Line X →+ Line Y := e ▸ baseAdd σ
+def castBase (σ : A →+* A) (e : X.base σ = Y) : Line X →+ Line Y := e ▸ baseAdd σ
 
 lemma castExtend_mem (σ : A →+* A) (e : X.base σ = Y)
     {L : Line X} {s : X.Fn} (hs : s ∈ L.sects) :
@@ -62,8 +60,10 @@ variable {X : Space KB}
 
 namespace Space
 
-/-- Base changing the space along any Galois action is strictly the
-same space, as is convenient for spaces defined over the integers. -/
+/--
+Base changing the space along any Galois action is strictly the
+same space, as is convenient for spaces defined over the integers.
+-/
 class GalStable (X : Space KB) : Prop where
   base_eq (σ : Gal(KB/ℚ)) : X.base σ.toRingHom = X
 
@@ -101,8 +101,7 @@ namespace Line
 variable [X.GalStable]
 
 /-- Twist a line via Galois action. -/
-def twist (σ : Gal(KB/ℚ)) : Line X →+ Line X :=
-  castBase σ.toRingHom (GalStable.base_eq σ)
+def twist (σ : Gal(KB/ℚ)) : Line X →+ Line X := castBase σ.toRingHom (GalStable.base_eq σ)
 
 variable (σ τ : Gal(KB/ℚ)) (L : Line X)
 
@@ -127,10 +126,11 @@ variable [X.GalStable]
 
 namespace Space.Fn
 
-/-- A raw function (e.g. a line section) defined over a given number
-field, in Galois action sense. -/
-def Over (F : NF) (s : X.Fn) : Prop :=
-  ∀ σ ∈ F.field.fixingSubgroup, X.twist σ s = s
+/--
+A raw function (e.g. a line section) defined over a given number
+field, in Galois action sense.
+-/
+def Over (F : NF) (s : X.Fn) : Prop := ∀ σ ∈ F.field.fixingSubgroup, X.twist σ s = s
 
 namespace Over
 
@@ -173,8 +173,7 @@ end Space.Fn
 
 namespace Line
 
-def Over (F : NF) (L : Line X) : Prop :=
-  ∀ σ ∈ F.field.fixingSubgroup, twist σ L = L
+def Over (F : NF) (L : Line X) : Prop := ∀ σ ∈ F.field.fixingSubgroup, twist σ L = L
 
 namespace Over
 

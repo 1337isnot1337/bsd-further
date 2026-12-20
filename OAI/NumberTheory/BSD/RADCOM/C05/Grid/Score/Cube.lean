@@ -20,8 +20,10 @@ gives the vanishing of the score K−model.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Four
 
-/-- Both blocks varying over the same rectangular box with endpoints in
-a subfield. -/
+/--
+Both blocks varying over the same rectangular box with endpoints in
+a subfield.
+-/
 structure Cube (S : Subfield ℝ) where
   lo : Block
   hi : Block
@@ -44,15 +46,18 @@ def corner (e : Ends) : Duo := fun b i => cond (e b i) (c.hi i) (c.lo i)
 
 theorem has_corner (e : Ends) : c.Has (c.corner e) where
   mem b i := by
-    unfold corner; cases e b i
+    unfold corner
+    cases e b i
     · exact c.lo_in i
     · exact c.hi_in i
   lo b i := by
-    unfold corner; cases e b i
+    unfold corner
+    cases e b i
     · exact le_rfl
     · exact c.le i
   hi b i := by
-    unfold corner; cases e b i
+    unfold corner
+    cases e b i
     · exact c.le i
     · exact le_rfl
 
@@ -61,22 +66,26 @@ def Pins (u : Duo) (I : Finset (Bool × Fin 3)) : Prop :=
   ∀ b i, (b, i) ∉ I → u b i = c.lo i ∨ u b i = c.hi i
 
 def Mid (f : Duo → ℝ) : Prop :=
-  ∀ u v, Duo.Cost S v → c.Has u → c.Has (u + v) → c.Has (u + v + v) →
-    2 * f (u + v) ≤ f u + f (u + v + v)
+  ∀ u v,
+    Duo.Cost S v → c.Has u → c.Has (u + v) → c.Has (u + v + v) → 2 * f (u + v) ≤ f u + f (u + v + v)
 
 variable {c} {u : Duo}
 
-/-- Move both ways until one endpoint pins the chosen coordinate.
-Midpoint convexity then doubles any excess over the bound on the smaller faces. -/
-private theorem reflect {f : Duo → ℝ} (mid : c.Mid f)
-    {I : Finset (Bool × Fin 3)} {k : ℝ} {b i}
-    (bound : ∀ {v}, c.Has v → c.Pins v I → f v ≤ k)
-    (hu : c.Has u) (hp : c.Pins u (insert (b, i) I)) :
-    ∃ v, c.Has v ∧ c.Pins v (insert (b, i) I) ∧ 2 * f u ≤ f v + k := by
+/--
+Move both ways until one endpoint pins the chosen coordinate.
+Midpoint convexity then doubles any excess over the bound on the smaller faces.
+-/
+private theorem reflect
+    {f : Duo → ℝ} (mid : c.Mid f)
+    {I : Finset (Bool × Fin 3)} {k : ℝ} {b i} (bound : ∀ {v}, c.Has v → c.Pins v I → f v ≤ k)
+    (hu : c.Has u) (hp : c.Pins u (insert (b, i) I))
+    : ∃ v, c.Has v ∧ c.Pins v (insert (b, i) I) ∧ 2 * f u ≤ f v + k := by
   let t := min (u b i - c.lo i) (c.hi i - u b i)
   let d := Duo.cost b (.axis i) t
-  have ht : t ∈ S := min_rec' (fun z => z ∈ S) (S.sub_mem (hu.mem b i) (c.lo_in i))
-    (S.sub_mem (c.hi_in i) (hu.mem b i))
+  have ht : t ∈ S :=
+    min_rec'
+      (fun z => z ∈ S)
+      (S.sub_mem (hu.mem b i) (c.lo_in i)) (S.sub_mem (c.hi_in i) (hu.mem b i))
   have tn : 0 ≤ t := le_min (sub_nonneg.mpr (hu.lo b i)) (sub_nonneg.mpr (hu.hi b i))
   have cost : Duo.Cost S d := .step _ _ ht tn
   have axis : d b i = t := by simp [d, Duo.cost, Ray.vec]
@@ -85,9 +94,10 @@ private theorem reflect {f : Duo → ℝ} (mid : c.Mid f)
     · have ne : j ≠ i := fun e' => h (Prod.ext e e')
       simp [d, Duo.cost, Ray.vec, e, ne]
     · simp [d, Duo.cost, e]
-  have side (v : Duo) (hv : v.In S) (same : ∀ a j, (a, j) ≠ (b, i) → v a j = u a j)
-      (lo : c.lo i ≤ v b i) (hi : v b i ≤ c.hi i) :
-      c.Has v ∧ c.Pins v (insert (b, i) I) ∧ (v b i = c.lo i ∨ v b i = c.hi i → f v ≤ k) := by
+  have side
+      (v : Duo) (hv : v.In S) (same : ∀ a j, (a, j) ≠ (b, i) → v a j = u a j) (lo : c.lo i ≤ v b i)
+      (hi : v b i ≤ c.hi i)
+      : c.Has v ∧ c.Pins v (insert (b, i) I) ∧ (v b i = c.lo i ∨ v b i = c.hi i → f v ≤ k) := by
     have box (a j) : c.lo j ≤ v a j ∧ v a j ≤ c.hi j := by
       by_cases e : (a, j) = (b, i)
       · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
@@ -106,10 +116,15 @@ private theorem reflect {f : Duo → ℝ} (mid : c.Mid f)
     exact p a j (by simp [eq, ha])
   have l : t ≤ u b i - c.lo i := min_le_left ..
   have r : t ≤ c.hi i - u b i := min_le_right ..
-  obtain ⟨hl, pl, fl⟩ := side (u - d) (fun a j => S.sub_mem (hu.mem a j) (cost.mem a j))
-    (fun a j h => by simp [off a j h]) (by simp [axis]; linarith) (by simp [axis]; linarith)
-  obtain ⟨hr, pr, fr⟩ := side (u + d) (hu.mem.add cost.mem)
-    (fun a j h => by simp [off a j h]) (by simp [axis]; linarith) (by simp [axis]; linarith)
+  obtain ⟨hl, pl, fl⟩ :=
+    side (u - d)
+      (fun a j => S.sub_mem (hu.mem a j) (cost.mem a j))
+      (fun a j h => by simp [off a j h])
+      (by simp [axis]; linarith) (by simp [axis]; linarith)
+  obtain ⟨hr, pr, fr⟩ :=
+    side (u + d) (hu.mem.add cost.mem)
+      (fun a j h => by simp [off a j h])
+      (by simp [axis]; linarith) (by simp [axis]; linarith)
   have h := mid (u - d) d cost hl
   rw [sub_add_cancel] at h
   rcases le_total (u b i - c.lo i) (c.hi i - u b i) with e | e
@@ -128,10 +143,10 @@ private theorem Pins.corner' (h : c.Pins u ∅) : ∃ e, u = c.corner e := by
 
 variable {f : Duo → ℝ} {k : ℝ}
 
-theorem maximum (mid : c.Mid f)
-    (bounded : ∃ M, ∀ u, c.Has u → f u ≤ M)
-    (corners : ∀ e, f (c.corner e) ≤ k)
-    (hu : c.Has u) : f u ≤ k := by
+theorem maximum
+    (mid : c.Mid f) (bounded : ∃ M, ∀ u, c.Has u → f u ≤ M) (corners : ∀ e, f (c.corner e) ≤ k)
+    (hu : c.Has u)
+    : f u ≤ k := by
   obtain ⟨M, hM⟩ := bounded
   suffices ∀ I, c.Pins u I → f u ≤ k from
     this Finset.univ (fun b i n => False.elim (n (Finset.mem_univ _)))
@@ -145,8 +160,7 @@ theorem maximum (mid : c.Mid f)
     intro h
     by_contra! bad
     -- A single violation yields arbitrarily large violations on this same face.
-    have grow (n : ℕ) : ∃ v, c.Has v ∧ c.Pins v (insert p I) ∧
-        f u + n * (f u - k) ≤ f v := by
+    have grow (n : ℕ) : ∃ v, c.Has v ∧ c.Pins v (insert p I) ∧ f u + n * (f u - k) ≤ f v := by
       induction n with
       | zero => exact ⟨u, hu, h, by simp⟩
       | succ n ih' =>
@@ -159,17 +173,18 @@ theorem maximum (mid : c.Mid f)
     obtain ⟨v, hv, _, le⟩ := grow n
     linarith [(div_lt_iff₀ (sub_pos.mpr bad)).mp hn, hM v hv]
 
-theorem Mid.sub (mid : c.Mid f) {g : Duo → ℝ}
-    (aff : ∀ u d, Duo.Cost S d → g u + g (u + d + d) = 2 * g (u + d)) :
-    c.Mid (fun u => f u - g u) := by
+theorem Mid.sub
+    (mid : c.Mid f) {g : Duo → ℝ} (aff : ∀ u d, Duo.Cost S d → g u + g (u + d + d) = 2 * g (u + d))
+    : c.Mid (fun u => f u - g u) := by
   intro u v cost a b e
   linarith only [aff u _ cost, mid u v cost a b e]
 
-theorem compare (mid : c.Mid f) {g : Duo → ℝ}
-    (aff : ∀ u d, Duo.Cost S d → g u + g (u + d + d) = 2 * g (u + d))
-    (bounded : ∃ M, ∀ u, c.Has u → f u - g u ≤ M)
-    (corners : ∀ e, f (c.corner e) ≤ g (c.corner e))
-    (hu : c.Has u) : f u ≤ g u :=
+theorem compare
+    (mid : c.Mid f)
+    {g : Duo → ℝ} (aff : ∀ u d, Duo.Cost S d → g u + g (u + d + d) = 2 * g (u + d))
+    (bounded : ∃ M, ∀ u, c.Has u → f u - g u ≤ M) (corners : ∀ e, f (c.corner e) ≤ g (c.corner e))
+    (hu : c.Has u)
+    : f u ≤ g u :=
   sub_nonpos.mp (maximum (mid.sub aff) bounded (fun e => sub_nonpos.mpr (corners e)) hu)
 
 end Cube
@@ -216,8 +231,7 @@ theorem diag_has (hu : u.Box S) (d : u.Diagonal) : (diag S).Has u where
     · change u b 1 ≤ 1; rw [(u b).coord₁, d b, sub_zero]; exact (hu.2 b).le_b
     · exact (d b).le
 
-theorem diag_flat (hu : (diag S).Has u) : u.Diagonal :=
-  fun b => le_antisymm (hu.hi b 2) (hu.lo b 2)
+theorem diag_flat (hu : (diag S).Has u) : u.Diagonal := fun b => le_antisymm (hu.hi b 2) (hu.lo b 2)
 
 theorem diag_box (hu : (diag S).Has u) : u.Box S := by
   refine ⟨hu.mem, fun b => ?_⟩
@@ -233,25 +247,24 @@ theorem diag_box (hu : (diag S).Has u) : u.Box S := by
 
 private def bit (e : Bool) : ℝ := cond e 1 0
 
-private theorem bit_t (a b c d : Bool) :
-    min (min (bit b * bit d) (bit a * bit b * bit c))
-      (bit a * (bit c * bit d)) ≤ (bit a * bit b) * (bit c * bit d) := by
+private theorem bit_t (a b c d : Bool)
+    : min (min (bit b * bit d) (bit a * bit b * bit c)) (bit a * (bit c * bit d))
+      ≤ (bit a * bit b) * (bit c * bit d) := by
   cases a <;> cases b <;> cases c <;> cases d <;> simp [bit]
 
-private theorem bit_k (a b c d : Bool) :
-    min (bit b + bit d)
-      (min (min (bit a + bit b) (bit a + bit d))
-        (min (bit c + bit b) (bit c + bit d))) ≤
-      bit b * bit d + bit a * bit b * bit c + bit a * (bit c * bit d) -
-        (bit a * bit b) * (bit c * bit d) := by
+private theorem bit_k (a b c d : Bool)
+    : min (bit b + bit d)
+        (min (min (bit a + bit b) (bit a + bit d)) (min (bit c + bit b) (bit c + bit d)))
+      ≤ bit b * bit d + bit a * bit b * bit c + bit a * (bit c * bit d)
+        - (bit a * bit b) * (bit c * bit d) := by
   cases a <;> cases b <;> cases c <;> cases d <;> simp [bit]
 
 variable {v : Duo → Values} (h : FullProfile S v)
 include h
 
-theorem corners (e : Cube.Ends) :
-    let r := (diag S).corner e
-    (v r).t ≤ r.cap .D ∧ (v r).k ≤ r.model := by
+theorem corners (e : Cube.Ends)
+    : let r := (diag S).corner e
+      (v r).t ≤ r.cap .D ∧ (v r).k ≤ r.model := by
   intro r
   have hr : (diag S).Has r := (diag S).has_corner e
   have x (b) := diag_flat hr b
@@ -262,22 +275,27 @@ theorem corners (e : Cube.Ends) :
   have g := h.good (diag_box hr)
   constructor
   · apply g.upper_t.trans
-    simp only [h.cap (diag_box hr), Duo.cap_X, Duo.cap_Y, Duo.cap_Z, Duo.cap_D,
-      Block.det, a, q, x, zero_pow (by decide : 2 ≠ 0), sub_zero]
+    simp only [h.cap (diag_box hr), Duo.cap_X, Duo.cap_Y, Duo.cap_Z, Duo.cap_D, Block.det, a, q, x,
+      zero_pow (by decide : 2 ≠ 0), sub_zero]
     exact bit_t ..
   · apply g.upper_k.trans
     simp only [h.cap (diag_box hr), Duo.model, Duo.cap_X, Duo.cap_Y, Duo.cap_Z, Duo.cap_D,
-      Duo.cap_A, Duo.cap_B, Duo.cap_C, Duo.cap_H, Block.det,
-      a, q, x, zero_pow (by decide : 2 ≠ 0), sub_zero]
+      Duo.cap_A, Duo.cap_B, Duo.cap_C, Duo.cap_H, Block.det, a, q, x, zero_pow (by decide : 2 ≠ 0),
+      sub_zero]
     exact bit_k ..
 
 theorem diag_t (hu : (diag S).Has u) : (v u).ExactT := by
   refine le_antisymm (h.good (diag_box hu)).lower_t ?_
   rw [h.cap (diag_box hu)]
-  refine Cube.compare (f := fun u => (v u).t) (g := fun u => u.cap .D)
-    ?_ (fun u _ c => c.cap u .D) ?_ (fun e => (h.corners e).1) hu
-  · exact fun _ _ c x y z =>
-      (h.step c (diag_box x) (diag_box y) (diag_box z)).mid_t
+  refine Cube.compare
+    (f := fun u => (v u).t)
+    (g := fun u => u.cap .D)
+    ?_
+    (fun u _ c => c.cap u .D)
+    ?_
+    (fun e => (h.corners e).1)
+    hu
+  · exact fun _ _ c x y z => (h.step c (diag_box x) (diag_box y) (diag_box z)).mid_t
   · refine ⟨1, fun u a => ?_⟩
     have b := diag_box a
     have l := ((h.good b).upper_t.trans (min_le_right ..))
@@ -286,12 +304,16 @@ theorem diag_t (hu : (diag S).Has u) : (v u).ExactT := by
 
 theorem diag_k (hu : (diag S).Has u) : (v u).ExactK := by
   refine le_antisymm (h.good (diag_box hu)).lower_k ?_
-  rw [← (show (v u).r .D = (v u).t from h.diag_t hu), h.cap (diag_box hu),
-    add_comm (u.cap .D), ← le_sub_iff_add_le]
-  refine Cube.compare (f := fun u => (v u).k) (g := Duo.model)
-    ?_ (fun u _ c => c.model u) ?_ (fun e => (h.corners e).2) hu
-  · exact fun _ _ c x y z =>
-      (h.step c (diag_box x) (diag_box y) (diag_box z)).mid_k
+  rw [← (show (v u).r .D = (v u).t from h.diag_t hu), h.cap (diag_box hu), add_comm (u.cap .D),
+    ← le_sub_iff_add_le]
+  refine Cube.compare
+    (f := fun u => (v u).k)
+    (g := Duo.model) ?_
+    (fun u _ c => c.model u)
+    ?_
+    (fun e => (h.corners e).2)
+    hu
+  · exact fun _ _ c x y z => (h.step c (diag_box x) (diag_box y) (diag_box z)).mid_k
   · refine ⟨3, fun u a => ?_⟩
     have b := diag_box a
     have l := ((h.good b).upper_k.trans (min_le_left ..))
@@ -304,18 +326,20 @@ theorem t_eq (hu : u.In S) (hs : u.Small 3) : (v u).t = u.cap .D := by
   rw [← h.cap (hs.box hu (by norm_num))]
   symm
   change (v u).ExactT
-  rw [show (3:ℝ) = 1 + 2 by norm_num] at hs
-  refine Duo.propagate le_rfl (P := fun u => (v u).ExactT)
-    (fun _ b d => h.diag_t (diag_has b d)) ?_ hu hs
+  rw [show (3 : ℝ) = 1 + 2 by norm_num] at hs
+  refine Duo.propagate le_rfl
+    (P := fun u => (v u).ExactT)
+    (fun _ b d => h.diag_t (diag_has b d))
+    ?_ hu hs
   intro r d c a x y z
   have b := a.add c.mem
   exact (h.step c ⟨a, x⟩ ⟨b, y⟩ ⟨b.add c.mem, z⟩).down_t
 
 theorem exact_k (hu : u.In S) (hs : u.Small 5) : (v u).ExactK := by
-  have le : (1:ℝ) ≤ 3 := by norm_num
-  rw [show (5:ℝ) = 3 + 2 by norm_num] at hs
-  refine Duo.propagate le (P := fun u => (v u).ExactK)
-    (fun _ b d => h.diag_k (diag_has b d)) ?_ hu hs
+  have le : (1 : ℝ) ≤ 3 := by norm_num
+  rw [show (5 : ℝ) = 3 + 2 by norm_num] at hs
+  refine
+    Duo.propagate le (P := fun u => (v u).ExactK) (fun _ b d => h.diag_k (diag_has b d)) ?_ hu hs
   intro r d c a x y z mid
   have b := a.add c.mem
   have f := b.add c.mem
@@ -327,7 +351,6 @@ theorem k_eq (hu : u.In S) (hs : u.Small 5) : (v u).k = u.model := by
   rw [Values.ExactK, h.cap (hs.box hu (by norm_num))] at a
   unfold Duo.model
   linarith only [a, h.t_eq hu (hs.mono (by norm_num))]
-
 
 end FullProfile
 

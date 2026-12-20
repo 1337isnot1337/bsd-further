@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Rebase.Datum
 public import OAI.NumberTheory.EllipticRank.Rebase.Glass
@@ -35,8 +36,8 @@ theorem roll_sound : (roll z).Sound where
 /-- Joint rank comparison. -/
 theorem roll_soundScan : (roll z).SoundScan := by
   intro b
-  obtain ⟨c,d,e,i⟩ := b.fill
-  refine ⟨c,d,e,?_⟩
+  obtain ⟨c, d, e, i⟩ := b.fill
+  refine ⟨c, d, e, ?_⟩
   intro s hs _ p hp I _ t A lt la h f _
   exact (add_le_add (add_le_add (b.current hs hp lt la h f) (c.current hs hp lt la h f))
     (d.current hs hp lt la h f)).trans (i _)

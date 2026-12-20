@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Momentum.Defs
@@ -20,8 +21,8 @@ open MeasureTheory ProbabilityTheory Set Real Filter
 open scoped ENNReal RealInnerProductSpace Topology
 namespace Theta
 
-def c (n : ℕ) : ℝ := π * ((n:ℝ) + 1) ^ 2
-def f (x : ℝ) (n : ℕ) : ℝ := exp (-(c n * x^2))
+def c (n : ℕ) : ℝ := π * ((n : ℝ) + 1) ^ 2
+def f (x : ℝ) (n : ℕ) : ℝ := exp (-(c n * x ^ 2))
 def T (x : ℝ) : ℝ := ∑' n, f x n
 def D (x : ℝ) : ℝ := x⁻¹ - 2 * T x
 
@@ -101,7 +102,7 @@ private lemma D_small : AntitoneOn D (Ioc 0 2) := by
   · rw [mem_Ici, one_div]; exact inv_anti₀ hy.1 hy.2
   · rw [mem_Ici, one_div]; exact inv_anti₀ hx.1 hx.2
 
-private def w (n : ℕ) : ℝ := (1/2) ^ (n + 1)
+private def w (n : ℕ) : ℝ := (1 / 2) ^ (n + 1)
 private lemma sum_w : HasSum w 1 := by
   unfold w
   simp_rw [pow_succ]

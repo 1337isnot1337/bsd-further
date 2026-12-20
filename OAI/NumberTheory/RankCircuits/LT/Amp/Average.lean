@@ -10,9 +10,9 @@ namespace OAI.NumberTheory.RankCircuits.LT.Amp
 open Filter Topology
 
 open scoped Pointwise
-variable {G H : Type*}
-  [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+variable
+  {G H : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [Group H] [TopologicalSpace H]
+  [IsTopologicalGroup H]
 variable {A B D : Amp G} {s t : Set G} {f g : G → ℂ} {C C' : ℝ}
 
 variable {K L : Subgroup G}

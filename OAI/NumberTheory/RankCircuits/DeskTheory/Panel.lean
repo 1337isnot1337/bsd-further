@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Stable
@@ -9,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Cap
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -56,8 +56,7 @@ lemma run_exact (d : ℝ) (f : α → β) (r : Clock) :
     p.run (t + Test.exact d f) r = (p.run t r).put (send d (f ∘ p.a)) := by
   simp [run,Translator.run,stage_add,stage_exact,Session.put]
 
-def dial (p : Panel S K Ω α) (v : FinPlace K) (l : WLabel S) (d : ℝ) :=
-  (wick (v := v) p.h).dial l d
+def dial (p : Panel S K Ω α) (v : FinPlace K) (l : WLabel S) (d : ℝ) := (wick (v := v) p.h).dial l d
 
 lemma ready (p : Panel S K Ω α) (v : FinPlace K) (l : WLabel S) (d : ℝ) :
     l.Ready v.1 (p.dial v l d) 0 (d-p.h) :=
@@ -191,8 +190,7 @@ lemma Run.panel_prices [World.Rules S v.1] (R : Arena C v.2)
     (x.panel h).Prices R ((hotLab R).pay x) :=
   prices R hx a (hx.panel _) (Eventually.of_forall fun _ => Match.refl _)
 
-def console (x : Reel C Ω α) : Panel S K Ω α :=
-  ⟨fun r => (x.shot r).cfg, x.port, 0⟩
+def console (x : Reel C Ω α) : Panel S K Ω α := ⟨fun r => (x.shot r).cfg, x.port, 0⟩
 
 lemma Ready.console (hx : x.Ready) : x.console.Valid :=
   (eventually_ge 0).mono fun _ hr => ⟨hx.valid hr,hx.ported hr⟩

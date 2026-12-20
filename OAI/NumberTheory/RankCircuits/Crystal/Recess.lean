@@ -10,7 +10,7 @@ open Real Filter
 variable {K : Type} [Field K] [NumberField K] {q : Nat.Primes}
 
 def fee (K : Type) [Field K] [NumberField K] (q : Nat.Primes) (N n : ℕ) :=
-  adelicCost K + (N:ℝ)^2 + n * log q.val
+  adelicCost K + (N : ℝ) ^ 2 + n * log q.val
 
 lemma fee_nonneg (N n : ℕ) : 0 ≤ fee K q N n := by
   have := rdLog_nonneg K
@@ -18,7 +18,7 @@ lemma fee_nonneg (N n : ℕ) : 0 ≤ fee K q N n := by
   unfold fee adelicCost
   positivity
 
-def err (q : Nat.Primes) (n : ℕ) := (q.val:ℝ)⁻¹ ^ n
+def err (q : Nat.Primes) (n : ℕ) := (q.val : ℝ)⁻¹ ^ n
 
 structure Hit (q : Nat.Primes) (N n : ℕ) (x : FinEmb K q → K) (z y : K) : Prop where
   arch : ∀ σ : Arch K, ‖σ y‖ ≤ exp (fee K q N n)

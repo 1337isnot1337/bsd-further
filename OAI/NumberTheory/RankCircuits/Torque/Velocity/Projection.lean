@@ -35,7 +35,6 @@ structure Chart (R : Label → P) : Prop where
   zero : R (fun _ => 0) = 0
   shifted {f} : PL f → ∀ c : ℝ, R (fun z => f z + c) = shift (R f) c
   sup {f g} : PL f → PL g → R (fun z => max (f z) (g z)) = R f ⊔ R g
-
   inf {f g} : PL f → PL g → R (fun z => min (f z) (g z)) = R f ⊓ R g
 
 lemma Plane.chart (A : Plane P) : Chart A.render :=
@@ -115,7 +114,7 @@ lemma Twin.iso (h : Twin R S) (p : PL f) (q : PL g) :
   rw [← D_top (R f), ← D_top (S f), k p q,
     D_sym (R f), sup_comm (R f), k q p, sup_comm (S g), D_sym _ (S f)]
 
-def aim (R : Label → P) (v : Phase) : P := R (fun z => v.1*z.1 + v.2*z.2)
+def aim (R : Label → P) (v : Phase) : P := R (fun z => v.1 * z.1 + v.2 * z.2)
 
 lemma Chart.aim_zero (h : Chart R) : aim R 0 = 0 := by simp [aim,h.zero]
 
@@ -141,11 +140,11 @@ def Twin.plane (h : Twin R A.render) : Plane P where
   base := aim R
   flat := by
     have d (x y : Phase) : D (aim R x) (aim R y) = D (A.base x) (A.base y) := by
-      rw [← A.aim_eq,← A.aim_eq]
+      rw [← A.aim_eq, ← A.aim_eq]
       exact h.iso (PL.dir ..) (PL.dir ..)
-    refine ⟨⟨h.left.aim_zero,fun x y c => by rw [d,d,A.flat.move]⟩,?_⟩
+    refine ⟨⟨h.left.aim_zero, fun x y c => by rw [d, d, A.flat.move]⟩, ?_⟩
     intro x t
-    rw [← h.left.aim_zero,d,d,A.flat.base,A.flat.speed]
+    rw [← h.left.aim_zero, d, d, A.flat.base, A.flat.speed]
 
 lemma Chart.same (h : Chart R) {S : Label → P}
     (mono : ∀ {f g}, PL f → PL g → f ≤ g → S f ≤ S g)

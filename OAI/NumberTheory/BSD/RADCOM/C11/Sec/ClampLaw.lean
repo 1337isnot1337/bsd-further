@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Clamp
@@ -21,8 +22,8 @@ open scoped Topology
 namespace SLaw
 
 def CallDiffLimit (a : ℝ → SLaw) (b : SLaw) : Prop :=
-  ∃ k : ℝ, ∀ s t, Tendsto (fun i => (a i).call s - (a i).call t)
-    atTop (𝓝 (b.call s - b.call t + k * (t-s)))
+  ∃ k : ℝ, ∀ s t,
+    Tendsto (fun i => (a i).call s - (a i).call t) atTop (𝓝 (b.call s - b.call t + k * (t - s)))
 
 namespace CallDiffLimit
 variable {a a' : ℝ → SLaw} {b b' : SLaw}

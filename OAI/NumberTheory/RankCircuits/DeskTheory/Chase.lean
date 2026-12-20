@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Behind
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Behind
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -56,8 +56,10 @@ lemma match_prod {A B : Type} (d : ℝ) (f : α → A) (g : β → B) :
 
 namespace Reel
 
-/-- The second reel is up to recovery the first reel with a test
-(and fee adjusted by a scalar). -/
+/--
+The second reel is up to recovery the first reel with a test
+(and fee adjusted by a scalar).
+-/
 structure Chase (x y : Reel C Ω α) (T : Config S K α) (d : ℝ) : Prop where
   port : y.port = x.port
   recover : ∀ᶠ s in horizon, Match (y.shot s).cfg (x.trial T s).cfg
@@ -126,8 +128,7 @@ lemma Roll.price_match (hx : x.Roll) (v : Flavor K) {U : Config S K α}
   exact ((m.pull x.port).add_left _).cost C v (hx.trial_valid hT hs) (hx.trial_valid hU hs)
 
 /-- Cold unit transmission price. -/
-def H (x : Reel C Ω α) (f : α → β) : ℝ :=
-  x.price .cold (send 1 f)
+def H (x : Reel C Ω α) (f : α → β) : ℝ := x.price .cold (send 1 f)
 
 abbrev e (x : Reel C Ω α) := x.H id
 

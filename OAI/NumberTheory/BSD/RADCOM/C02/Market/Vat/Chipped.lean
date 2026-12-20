@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Local
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Sample
@@ -23,7 +24,8 @@ open Filter Topology
 
 namespace EngineCell
 
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device Chip Spectrum Set Spool Aero.Inner
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device Chip Spectrum Set Spool Aero.Inner
 open scoped Classical
 
 variable {D : Deck} {K L : Type} [Field K] [NormedField L]
@@ -33,8 +35,7 @@ variable {R α β : Type} (n : ℕ)
 section
 
 /-- XCfguration board with extras. -/
-def board (c : XCfg D.S K α) (t : Extras D.S R L α) :=
-  plant (rawX d i c) + d.solders i n t
+def board (c : XCfg D.S K α) (t : Extras D.S R L α) := plant (rawX d i c) + d.solders i n t
 
 variable (c : XCfg D.S K α) (t : Extras D.S R L α)
 
@@ -125,8 +126,7 @@ end
 
 section
 
-variable {u : ℝ} (hu : u ∈ Icc 0 1)
-  {t w j : Extras D.S R L α}
+variable {u : ℝ} (hu : u ∈ Icc 0 1) {t w j : Extras D.S R L α}
 
 variable (r : Frost D d)
 
@@ -197,8 +197,7 @@ end
 
 section
 
-variable (r : Frost D d) [Finite α] [Finite β]
-  {a b c : XCfg D.S K α} {t w j : Extras D.S R L α}
+variable (r : Frost D d) [Finite α] [Finite β] {a b c : XCfg D.S K α} {t w j : Extras D.S R L α}
 
 def fare (c : XCfg D.S K α) (t : Extras D.S R L α) :=
   limUnder (d.spin r.toRep).toFilter fun x => play (board d x.2 x.1 c t)
@@ -278,8 +277,7 @@ end
 
 section
 
-variable (r : Frost D d) [Finite α] [Finite β]
-  {a b c : XCfg D.S K α} {t w j : Extras D.S R L α}
+variable (r : Frost D d) [Finite α] [Finite β] {a b c : XCfg D.S K α} {t w j : Extras D.S R L α}
 
 lemma fare_tap_mono (c : XCfg D.S K α) (z p) :
     fare d r c t ≤ fare d r c (t + {.tap z p}) :=
@@ -380,12 +378,14 @@ end
 def engine (solid : r.Solid) (hd : d.Nominal) (R : Type) : XEngine D.S R d.σ where
   cost := fare d r
   prod _ _ _ _ _ _ _ _ h _ _ := fare_prod d r h
-  pull _ _ _ _ _ e := fare_eq d r (.of_forall fun _ _ => by rw [board_pull,play_link])
+  pull _ _ _ _ _ e := fare_eq d r (.of_forall fun _ _ => by rw [board_pull, play_link])
   mono _ _ _ h := transfer_zero d r _ (r.rawX_more h)
   mono_tap _ _ z p := fare_tap_mono d r _ z p
   mono_split _ _ _ _ s hr hz := fare_split_mono d r _ hr hz s
-  free _ _ _ _ _ h := fare_eq d r (.of_forall fun _ i => by
-    rw [board,map_add (rawX d i),rawX_record,(rawX_hand d i h).eq,board])
+  free _ _ _ _ _ h :=
+    fare_eq d r
+      (.of_forall fun _ i => by
+        rw [board, map_add (rawX d i), rawX_record, (rawX_hand d i h).eq, board])
   convex ha _ _ _ hb _ _ _ _ hu h h' _ _ := fare_convex d r solid hu ha hb h h'
   move _ _ _ _ _ h _ f := transfer d r _ (r.context (r.record_trade h f) _)
   copy _ _ F _ _ hs hr _ _ h := transfer d r _ (r.copy_trade F.apt hs hr h)
@@ -394,7 +394,8 @@ def engine (solid : r.Solid) (hd : d.Nominal) (R : Type) : XEngine D.S R d.σ wh
       (transfer_zero d r _ (r.context (r.zero_sensor_trade b f c).2 _))
   bit _ _ z := bit d r _ _ z
   sensor _ _ _ hm _ hr := fare_sensor d r _ hm hr
-  free_sensor _ _ _ hm _ h := fare_eq d r (h.mono fun n hn i => by rw [board_free_sensor d i n _ hm hn.1 hn.2])
+  free_sensor _ _ _ hm _ h :=
+    fare_eq d r (h.mono fun n hn i => by rw [board_free_sensor d i n _ hm hn.1 hn.2])
   free_tap _ _ _ _ h := fare_free_tap d r _ hd h
   tap _ _ _ _ _ _ h _ := fare_tap d r _ h
   split _ _ _ _ hr hz _ _ _ h := fare_split d r _ hr hz h
@@ -408,16 +409,23 @@ lemma engine_empty (solid : r.Solid) (hd : d.Nominal) (R : Type) [Finite α] [No
   rw [board_empty, play_plant]
   rfl
 
-theorem agree [NumberField K] (C : XCfg.Costs D.S K) {B : TPM.Board D K} {u : Ultrafilter ℕ+}
+theorem agree
+    [NumberField K]
+    (C : XCfg.Costs D.S K)
+    {B : TPM.Board D K} {u : Ultrafilter ℕ+}
     (v : FinPlace K) (m : Mean (TPM.Sample B u (.fin v)))
-    (h : ∀ {α} [Finite α] [Nonempty α] (x : XCfg D.S K α), x.Valid →
-      C.cost (.fin v) x = m.avg fun s => (hotRep s).price x) :
-    XAgree C v.2 := by
-  have hd : (fin v.2).Nominal := ⟨rfl,fun _ => rfl⟩
+    (h : ∀ {α} [Finite α] [Nonempty α] (x : XCfg D.S K α),
+      x.Valid → C.cost (.fin v) x = m.avg fun s => (hotRep s).price x)
+    : XAgree C v.2 := by
+  have hd : (fin v.2).Nominal := ⟨rfl, fun _ => rfl⟩
   intro R _
-  exact ⟨_, (fun s => engine _ _ (hotSolid s) hd R), m,
-    fun x hx => ⟨_, fun s => engine_empty _ _ (hotSolid s) hd R hx,
-      (Frost.bounded _ hx).comp hotRep, h x hx⟩⟩
+  exact ⟨
+    _,
+    (fun s => engine _ _ (hotSolid s) hd R),
+    m,
+    fun x hx =>
+      ⟨_, fun s => engine_empty _ _ (hotSolid s) hd R hx, (Frost.bounded _ hx).comp hotRep, h x hx⟩
+  ⟩
 
 end EngineCell
 

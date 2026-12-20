@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Session
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Session
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -19,8 +19,10 @@ open Spectrum
 variable {v : FinPlace K}
 
 /-- World seen at an anchor by the run of sessions. -/
-structure Sees [Finite Ω] [Nonempty Ω] (R : Arena C v.2)
-    (x : Clock → Session S v Ω) (h : ℝ) (a : Ω → α) (w : World S v.1 α) : Prop where
+structure Sees
+    [Finite Ω] [Nonempty Ω]
+    (R : Arena C v.2) (x : Clock → Session S v Ω) (h : ℝ) (a : Ω → α) (w : World S v.1 α)
+    : Prop where
   exposed : ∀ᶠ s in horizon, (x s).Open h a
   lim : Tendsto (fun s => (x s).signal R h a) horizon (𝓝 w.N)
 

@@ -25,13 +25,14 @@ variable {K : Type}
 
 /-- Bill's HMat evaluated at fraction `s`. -/
 def test (r c : ℝ) (b : QCol K) (D : HMat K) (s : ℝ) : HMat (K ⊕ Unit) :=
-  HMat.aug (D - (s / path c s) • b.cov) ((path c s)⁻¹ • b)
-    (rate c s - rate r s)
+  HMat.aug (D - (s / path c s) • b.cov) ((path c s)⁻¹ • b) (rate c s - rate r s)
 
-/-- Sweeping-kernel bill after eliminating all spread indices,
+/--
+Sweeping-kernel bill after eliminating all spread indices,
 divided by the determinant power of the deleted minor's spread block.
 Exit parameter `r`; residual after eliminating all spread except the
-exiting index is `HMat.aug D b c`. -/
+exiting index is `HMat.aug D b c`.
+-/
 def bill (V : Vol) (a : ℕ) [Fintype K] (r c : ℝ) (b : QCol K) (D : HMat K) : ℝ :=
   ⨆ s : Set.Icc (0 : ℝ) 1, path c s ^ a * V (test r c b D s)
 

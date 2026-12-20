@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Good
@@ -12,7 +13,7 @@ open Energy
 universe uI uL
 
 public class Dynamics : Prop where
-  pulsates {B : Blocks} {v : Dims B} {O : Orchard.{uI, uL} v} {P : O.Path} (H : P.Hull) :
-    O.Good → P.Reflects → Pulsates H
+  pulsates {B : Blocks} {v : Dims B} {O : Orchard.{uI, uL} v} {P : O.Path} (H : P.Hull)
+    : O.Good → P.Reflects → Pulsates H
 
 end OAI.NumberTheory.BSD.RADCOM.Orchard

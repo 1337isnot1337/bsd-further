@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Extension
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Edge
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -42,8 +42,7 @@ lemma Stock.residual_ext (hx : x.Stock) (f : α → β) :
     Extension x (x.residual f) id :=
   hx.attach_ext good_send
 
-def itinerary (x : Reel C Ω α) (f : α → β) (T : Config S K α) (a b : ℝ) :
-    Script S K α where
+def itinerary (x : Reel C Ω α) (f : α → β) (T : Config S K α) (a b : ℝ) : Script S K α where
   A := scale a (send 1 f) + scale b T
   fee := a * x.H f + b * (x.residual f).price .cold T
   depth := a

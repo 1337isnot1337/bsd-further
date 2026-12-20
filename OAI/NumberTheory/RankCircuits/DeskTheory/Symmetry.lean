@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
@@ -7,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Config Clock Filter
 open scoped Topology NumberField
 
@@ -15,7 +15,6 @@ variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
 
 open Flow (Test Read Ctx Request)
-
 
 namespace Kit
 
@@ -79,8 +78,8 @@ lemma item_iso {x y : k.flow.Desk} (h : x = y) :
   cases h; exact Reel.Iso.refl _
 
 section Reindex
-variable (a : c.I ≃ d.I) (b : c.Ω ≃ d.Ω)
-  (ha : ∀ i, c.desk i = d.desk (a i))
+variable
+  (a : c.I ≃ d.I) (b : c.Ω ≃ d.Ω) (ha : ∀ i, c.desk i = d.desk (a i))
   (hb : ∀ i x, cast (congrArg k.flow.Sym (ha i)) (c.sym i x) = d.sym (a i) (b x))
 
 def indexLabel (ha : ∀ i, c.desk i = d.desk (a i)) : labels c ≃ labels d :=

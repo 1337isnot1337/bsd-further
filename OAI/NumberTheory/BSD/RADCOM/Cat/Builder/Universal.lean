@@ -18,16 +18,15 @@ namespace OAI.NumberTheory.BSD.RADCOM.Builder
 open Sheet
 namespace Seed.Display
 universe u v w
-variable {O : Type u} {Hom : O → O → Type v} [∀ A B, AddCommGroup (Hom A B)]
-  {P : Preadd O Hom} {Cut : O → Type w}
-  [∀ A, Lattice (Cut A)] [∀ A, BoundedOrder (Cut A)]
-  {s : Seed P Cut}
-  {C D : Sheet} (F : Display s C)
+variable
+  {O : Type u} {Hom : O → O → Type v} [∀ A B, AddCommGroup (Hom A B)]
+  {P : Preadd O Hom} {Cut : O → Type w} [∀ A, Lattice (Cut A)] [∀ A, BoundedOrder (Cut A)]
+  {s : Seed P Cut} {C D : Sheet} (F : Display s C)
 variable {F}
 
 /-- Every display factors through the simulation by a total PP map. -/
-theorem Simulation.universal (h : F.Simulation) (G : Display s D) :
-    ∃ (H : C.Map D) (_ : H.PP), H.Total ∧ F.Relates G H := by
+theorem Simulation.universal (h : F.Simulation) (G : Display s D)
+    : ∃ (H : C.Map D) (_ : H.PP), H.Total ∧ F.Relates G H := by
   let A := h.action G
   refine ⟨A.extend, inferInstance, inferInstance, ⟨?_, ?_, ?_⟩⟩
   · intro X

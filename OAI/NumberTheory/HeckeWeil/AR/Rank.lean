@@ -104,8 +104,9 @@ lemma rankSortMetric (h : ∀ x y : L, dist x y = d1 x y) : SortMetric L where
   dist_sup_right_le x y z := by simpa only [h] using d1_sup_right_le x y z
 
 /-- Constructor. -/
-abbrev RankLat.of [BoundedOrder L] [CompleteSpace L] (bot : len (⊥ : L) = 0)
-    (h : ∀ x y : L, dist x y = d1 x y) : RankLat L where
+abbrev RankLat.of
+    [BoundedOrder L] [CompleteSpace L] (bot : len (⊥ : L) = 0) (h : ∀ x y : L, dist x y = d1 x y)
+    : RankLat L where
   toCompleteLattice := letI := rankSortMetric L h; SortMetric.complete
   len_mono := AR.len_mono
   len_val := AR.len_val

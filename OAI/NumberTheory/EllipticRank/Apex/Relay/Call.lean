@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Relay.Crowd
 public import OAI.NumberTheory.EllipticRank.Apex.Radar.Rate
@@ -19,7 +20,7 @@ theorem call [WAPI] (bank : Bank R) : Call E := by
   intro A P x h
   let := Fintype.ofFinite A.X
   let := Fintype.ofFinite A.Y
-  obtain ⟨B,g,k⟩ := h.shine E.a
+  obtain ⟨B, g, k⟩ := h.shine E.a
   apply le_of_mul_le_mul_left _ (div_pos beat_pos E.D_pos)
   refine le_trans ?_ (credit P g (Beacon.radar bank g))
   refine le_trans ?_ (div_le_div_of_nonneg_right k E.Z_pos.le)

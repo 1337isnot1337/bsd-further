@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Square.Station
@@ -11,9 +12,11 @@ open OAI.NumberTheory.RankCircuits Square
 open NumberField
 open scoped Classical
 
-/-- Ordinary data, before making the marker list and script. This
+/--
+Ordinary data, before making the marker list and script. This
 configuration fixes the stock lane type (including padding), arithmetic
-pressure, retained places and reduction duration. -/
+pressure, retained places and reduction duration.
+-/
 structure Scenery extends StationField where
   kit : Square.Kit K
   L : Type
@@ -46,7 +49,8 @@ variable (s : Scenery)
 abbrev Rows := s.L × Arch s.K
 abbrev Pad := Fin s.pad
 
-@[implicit_reducible] def stage : Gate.Stage where
+@[implicit_reducible]
+def stage : Gate.Stage where
   toDial := s.dial
   stock := s.stock
   fits := s.fits
@@ -58,14 +62,15 @@ abbrev Pad := Fin s.pad
 
 def retain : Finset (FinPlace s.K) := s.primes.sigma fun _ => Finset.univ
 
-@[simp] theorem retain_card :
-    s.retain.card = s.primes.card * Module.finrank ℚ s.K := by
+@[simp]
+theorem retain_card : s.retain.card = s.primes.card * Module.finrank ℚ s.K := by
   simp [retain, FinEmb, Embeddings.card]
 
-@[simp] theorem mem_retain (x : FinPlace s.K) :
-    x ∈ s.retain ↔ x.1 ∈ s.primes := by simp [retain]
+@[simp]
+theorem mem_retain (x : FinPlace s.K) : x ∈ s.retain ↔ x.1 ∈ s.primes := by simp [retain]
 
-@[implicit_reducible] def theater : Gate.Theater where
+@[implicit_reducible]
+def theater : Gate.Theater where
   toStage := s.stage
   K := s.K
   scene := s.scene
@@ -79,27 +84,24 @@ def retain : Finset (FinPlace s.K) := s.primes.sigma fun _ => Finset.univ
     · exact_mod_cast s.prime_fit
     · exact_mod_cast Module.finrank_pos (R := ℚ) (M := s.K) |>.ne'
 
-def emb {p} (hp : p ∈ s.primes) :
-    FinEmb s.K p ↪ s.retain where
+def emb {p} (hp : p ∈ s.primes) : FinEmb s.K p ↪ s.retain where
   toFun v := ⟨⟨p, v⟩, (s.mem_retain _).mpr hp⟩
   inj' := fun _ _ h => sigma_mk_injective (congr_arg Subtype.val h)
 
 def group (p : Nat.Primes) : Finset s.retain :=
   if hp : p ∈ s.primes then Finset.univ.map (s.emb hp) else ∅
 
-theorem group_eq {p} (hp : p ∈ s.primes) :
-    s.group p = Finset.univ.map (s.emb hp) := dite_eq_left hp
+theorem group_eq {p} (hp : p ∈ s.primes) : s.group p = Finset.univ.map (s.emb hp) := dite_eq_left hp
 
-theorem group_mass {p} (hp : p ∈ s.primes) :
-    ∑ _v ∈ s.group p, DeskTheory.wt s.K = 1 := by
+theorem group_mass {p} (hp : p ∈ s.primes) : ∑ _v ∈ s.group p, DeskTheory.wt s.K = 1 := by
   simp [group_eq _ hp, DeskTheory.wt, FinEmb, Embeddings.card, Module.finrank_pos.ne']
 
-theorem group_disjoint {p q} (hp : p ∈ s.primes) (hq : q ∈ s.primes) (h : p ≠ q) :
-    Disjoint (s.group p) (s.group q) := by
+theorem group_disjoint {p q} (hp : p ∈ s.primes) (hq : q ∈ s.primes) (h : p ≠ q)
+    : Disjoint (s.group p) (s.group q) := by
   rw [s.group_eq hp, s.group_eq hq, Finset.disjoint_left]
   rintro v hp' hq'
-  obtain ⟨x,_,e⟩ := Finset.mem_map.mp hp'
-  obtain ⟨y,_,f⟩ := Finset.mem_map.mp hq'
+  obtain ⟨x, _, e⟩ := Finset.mem_map.mp hp'
+  obtain ⟨y, _, f⟩ := Finset.mem_map.mp hq'
   exact h (congrArg (fun z : s.retain => z.val.fst) (e.trans f.symm))
 
 end Scenery

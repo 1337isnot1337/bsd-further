@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: install on a fair Boat. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Install.Digits
@@ -36,6 +37,6 @@ end Boat
 
 theorem regatta [PrismAPI] : Regatta := by
   intro z fair
-  exact ⟨z.stencil,z.fitted,z.gauges,z.air,z.wind⟩
+  exact ⟨z.stencil, z.fitted, z.gauges, z.air, z.wind⟩
 
 end OAI.NumberTheory.RankCircuits.Square

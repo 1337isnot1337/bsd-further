@@ -70,8 +70,7 @@ lemma sample_injective :
       rw [Line.pull_nsmul, Line.pull_nsmul, theta, Curve.theta_pt, smul_zero, smul_zero]
   exact fun _ _ k => ((n • boxL x).Γiso e.symm).injective (h k)
 
-def gen (u : I → (n • (2 • theta)).sects) : (n • boxL x).sects :=
-  ⟨boxGen x n u, boxGen_mem x n u⟩
+def gen (u : I → (n • (2 • theta)).sects) : (n • boxL x).sects := ⟨boxGen x n u, boxGen_mem x n u⟩
 
 lemma gen_eval (u : I → (n • (2 • theta)).sects) (j : I → J) :
     ev _ (samples x y) (gen x n u) j = ∏ i, ev _ y (u i) (j i) := by

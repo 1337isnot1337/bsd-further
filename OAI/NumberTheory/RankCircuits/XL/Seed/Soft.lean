@@ -22,8 +22,7 @@ variable {x y : K}
 def Soft (S : Finset Nat.Primes) (r : ℝ) (x : K) : Prop :=
   ∀ ⦃p⦄, p ∈ S → ∀ a : Emb K, ‖via p (a x)‖ ≤ r
 
-def Calm (S : Finset Nat.Primes) (x : K) : Prop :=
-  ∀ ⦃p⦄, p ∈ S → ∀ a : Emb K, ‖via p (a x)‖ = 1
+def Calm (S : Finset Nat.Primes) (x : K) : Prop := ∀ ⦃p⦄, p ∈ S → ∀ a : Emb K, ‖via p (a x)‖ = 1
 
 namespace Soft
 

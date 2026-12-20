@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Factory
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Factory
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -20,9 +20,7 @@ variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 variable {x : Reel C Ω α} {y : Reel C Ω' β}
 variable {T U : Config S K α}
 
-
-def up (x : Reel C Ω α) (v : Flavor K) (T : Config S K α) :=
-  x.price v T - x.price v 0
+def up (x : Reel C Ω α) (v : Flavor K) (T : Config S K α) := x.price v T - x.price v 0
 
 @[simp] lemma up_zero (v : Flavor K) : x.up v 0 = 0 := sub_self _
 
@@ -36,8 +34,7 @@ lemma Iso.up {e E} (i : x.Iso y e E) (hy : y.Roll) (v : Flavor K)
   unfold Reel.up; rw [h,i.price hy v hT]
 
 /-- Negative offset from finite places. -/
-def localSum (x : Reel C Ω α) :=
-  x.pot 0 - wt K * (∑ w, x.price (.arch w) 0)
+def localSum (x : Reel C Ω α) := x.pot 0 - wt K * (∑ w, x.price (.arch w) 0)
 
 lemma Roll.local_tendsto (hx : x.Roll) :
     Tendsto (fun s => wt K * ∑ v ∈ s, x.price (.fin v) 0) atTop (𝓝 x.localSum) := by
@@ -71,8 +68,7 @@ namespace Ready
 
 variable {t u : Arch K → Config S K α}
 
-def liquid (hx : x.Ready) (t : Arch K → Config S K α) :=
-  hx.ht + wt K * ∑ w, x.up (.arch w) (t w)
+def liquid (hx : x.Ready) (t : Arch K → Config S K α) := hx.ht + wt K * ∑ w, x.up (.arch w) (t w)
 
 lemma liquid_eq (hx : x.Ready) (t : Arch K → Config S K α) :
     hx.liquid t = x.localSum - hx.cap + wt K * ∑ w, x.price (.arch w) (t w) := by

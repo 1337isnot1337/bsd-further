@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Iw.Bin
@@ -18,8 +19,7 @@ local notation "O" => ℤ_[p]
 local notation "G" => (ball p 2)
 variable {n m d e : ℕ}
 
-variable {H : Type} [AddCommGroup H] [Module ℤ_[p] H] {x : H}
-  {W : Kq p →* End ℤ_[p] H}
+variable {H : Type} [AddCommGroup H] [Module ℤ_[p] H] {x : H} {W : Kq p →* End ℤ_[p] H}
 
 lemma Cool.ray (hx : Cool (kPieces W) d x) (i) (n : ℕ) :
     W (gen p i ^ n) x = ∑ k ∈ Finset.range d,
@@ -78,7 +78,7 @@ lemma see_all (hp : 3 ≤ p.val) (hs : ∃ n, FixedBall W n x)
 
 theorem beam : Beam where
   lift hp hs hc hx ℓ := by
-    obtain ⟨P,deg,e⟩ := (see_all hp hs hc hx ℓ).lift
-    exact ⟨P, deg.trans (by omega), fun u hu => e ⟨u,hu⟩⟩
+    obtain ⟨P, deg, e⟩ := (see_all hp hs hc hx ℓ).lift
+    exact ⟨P, deg.trans (by omega), fun u hu => e ⟨u, hu⟩⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Iw

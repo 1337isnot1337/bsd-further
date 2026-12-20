@@ -23,8 +23,7 @@ variable {p : Nat.Primes} {M : WeightPlan}
 variable {s t : ℝ}
 
 /-- Extensive convergence. -/
-def Grows (u : ℕ → ℝ) (a : ℝ) : Prop :=
-  Tendsto (fun i => u i / n i) limFilter (𝓝 a)
+def Grows (u : ℕ → ℝ) (a : ℝ) : Prop := Tendsto (fun i => u i / n i) limFilter (𝓝 a)
 
 namespace Grows
 variable {u v : ℕ → ℝ} {a b : ℝ}
@@ -305,9 +304,8 @@ open PosLat (Same)
 
 variable {p : Nat.Primes} {M : WeightPlan}
 
-
 def HasCost (M : WeightPlan) (f : ∀ i, Mesh p i → ℝ) (a : ℝ) : Prop :=
-  Tendsto (fun i => Mesh.avg (f i) / ((n i : ℝ)^2 * M.val i)) limFilter (𝓝 a)
+  Tendsto (fun i => Mesh.avg (f i) / ((n i : ℝ) ^ 2 * M.val i)) limFilter (𝓝 a)
 
 section
 variable {f g : ∀ i, Mesh p i → ℝ} {a b : ℝ}
@@ -366,36 +364,35 @@ variable [PrismAPI] [DigitAPI]
 variable {F : Type} [Field F] [NumberField F] [IsGalois ℚ F] (σ : FinEmb F p)
 variable {w : ℝ}
 
-theorem len_box (ht : 0 ≤ t) (hw : Precise p w B t) :
-    PosLat.len (box σ d w B t) = t * (d.ratio * B.mass) := by
+theorem len_box (ht : 0 ≤ t) (hw : Precise p w B t)
+    : PosLat.len (box σ d w B t) = t * (d.ratio * B.mass) := by
   apply (cost_mass d B p ht).eq
   filter_upwards [safe σ hw ht] with i hi m
   rw [box_packed, packed_length ((coord_tight σ B t m).sized) (hi m), bill]
   by_cases h : ∃ j, Active p B.band m.r j
-  · obtain ⟨j,hj⟩ := h
+  · obtain ⟨j, hj⟩ := h
     rw [boxCoord_active σ t hj, jet_length, max_eq_left (m.depth_nonneg t), m.depth_eq,
       Folding.active_id _ _ m.r_pos hj, mul_comm _ m.r]
   · rw [boxCoord_inactive σ t h, colength_top, Folding.inactive _ h]
     ring
 
-theorem len_pull_box (hs : 0 ≤ s) (hl : (s + B.h*lg p)*B.nuHi < t)
-    (hw : Precise p w B t) :
-    PosLat.len (pull (tapeDigit p F d w)
-        ((Op.scalar F d (radix p s).val).reduce (radix p w) (radix p w))
-        (box σ d w B t)) = t * (d.ratio * B.mass) - s * (d.ratio * B.vol) := by
+theorem len_pull_box (hs : 0 ≤ s) (hl : (s + B.h * lg p) * B.nuHi < t) (hw : Precise p w B t)
+    : PosLat.len (pull (tapeDigit p F d w)
+        ((Op.scalar F d (radix p s).val).reduce (radix p w) (radix p w)) (box σ d w B t))
+      = t * (d.ratio * B.mass) - s * (d.ratio * B.vol) := by
   have ht := late_nonneg hs hl
   apply ((cost_mass d B p ht).sub (cost_vol d B p hs)).eq
   filter_upwards [safe σ hw ht, late hs hl] with i hi hbudget m
   rw [DigitAPI.val_pull, ambMap_scalar, box_packed,
     packed_scalar_length ((coord_tight σ B t m).sized) (hi m), bill, bill]
   by_cases h : ∃ j, Active p B.band m.r j
-  · obtain ⟨j,hj⟩ := h
-    rw [boxCoord_active σ t hj, colength_jet_pull (radix_val p s i) (hbudget m j hj),
-      m.depth_eq, pitch, Folding.active_id _ _ m.r_pos hj, Folding.active _ m.r_pos hj]
+  · obtain ⟨j, hj⟩ := h
+    rw [boxCoord_active σ t hj, colength_jet_pull (radix_val p s i) (hbudget m j hj), m.depth_eq,
+      pitch, Folding.active_id _ _ m.r_pos hj, Folding.active _ m.r_pos hj]
     simp only [nominal, lg]
     ring
-  · rw [boxCoord_inactive σ t h, Submodule.comap_top, colength_top,
-      Folding.inactive _ h, Folding.inactive _ h]
+  · rw [boxCoord_inactive σ t h, Submodule.comap_top, colength_top, Folding.inactive _ h,
+      Folding.inactive _ h]
     ring
 
 open PrismRaw (changeColor)
@@ -448,14 +445,12 @@ public theorem boxAPI [DigitAPI] [PrismAPI] : BoxAPI where
   box_suffix σ d _ _ _ _ hs ht hw := BoxProof.box_suffix σ d hs ht hw
   pull_box_change σ d _ _ _ _ ht hw hw' := BoxProof.pull_box_change σ d ht hw hw'
   pull_box_matrix σ _ _ C w B t := BoxProof.pull_box_matrix σ C w B t
-  pull_box_deep σ _ _ C _ hC w _ _ hb hh _ ht hl :=
-    BoxProof.pull_box_deep σ C hC w hb hh ht hl
+  pull_box_deep σ _ _ C _ hC w _ _ hb hh _ ht hl := BoxProof.pull_box_deep σ C hC w hb hh ht hl
   pull_box_field f τ _ _ C hC w B t := BoxProof.pull_box_field f τ C hC w B t
   pull_box_other σ d w _ h s B t := BoxProof.pull_box_other σ d w h s B t
   pull_box_early σ d w _ _ _ _ ht hlt := BoxProof.pull_box_early σ d w ht hlt
   len_box σ d _ B _ ht hw := BoxProof.len_box d B σ ht hw
   len_pull_box σ d _ B _ _ hs hl hw := BoxProof.len_pull_box d B σ hs hl hw
-  len_period hu v _ _ _ _ hh _ _ _ hf _ ht hw _ hx :=
-    BoxProof.len_period hu v hh hf ht hw hx
+  len_period hu v _ _ _ _ hh _ _ _ hf _ ht hw _ hx := BoxProof.len_period hu v hh hf ht hw hx
 
 end OAI.NumberTheory.BSD.RADCOM.Witt

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Etch
@@ -10,8 +11,10 @@ namespace OAI.NumberTheory.RankCircuits.XL.Seed
 open NumberField
 open scoped Classical
 
-/-- A congruence group with clear H¹ and no kernel for our
-archimedean marking. -/
+/--
+A congruence group with clear H¹ and no kernel for our
+archimedean marking.
+-/
 structure Breath (K : Type) [Field K] [NumberField K] (S : Finset Nat.Primes) where
   U : AddSubgroup (Token K)
   stable : tokens.Stable U
@@ -23,8 +26,6 @@ structure Breath (K : Type) [Field K] [NumberField K] (S : Finset Nat.Primes) wh
 variable {K : Type} [Field K] [NumberField K]
 variable {S : Finset Nat.Primes}
 
-def Breath.action (b : Breath K S) : Dance (Deck K) b.U :=
-  tokens.sub b.stable
+def Breath.action (b : Breath K S) : Dance (Deck K) b.U := tokens.sub b.stable
 
-def Breath.Thin (b : Breath K S) (r : ℝ) : Prop :=
-  ∀ x ∈ b.U, Soft S r (x.raw - 1)
+def Breath.Thin (b : Breath K S) (r : ℝ) : Prop := ∀ x ∈ b.U, Soft S r (x.raw - 1)

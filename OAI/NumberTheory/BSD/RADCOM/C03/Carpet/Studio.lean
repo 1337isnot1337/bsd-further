@@ -163,8 +163,7 @@ lemma braid_one_right (A) :
   simp
 
 /-- Maps exhibiting a biproduct. -/
-structure Double (i : S.Hom A C) (j : S.Hom B C)
-    (p : S.Hom C A) (q : S.Hom C B) : Prop where
+structure Double (i : S.Hom A C) (j : S.Hom B C) (p : S.Hom C A) (q : S.Hom C B) : Prop where
   pi : S.comp p i = S.id A
   pj : S.comp p j = 0
   qi : S.comp q i = 0

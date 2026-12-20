@@ -15,20 +15,19 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tower.Construction
 
 open CategoryTheory AG AG.Space Filter
 
-abbrev Valid (D : ℕ) (W : HMat ℕ) : Prop :=
-  0 < D ∧ (D ^ 2 • W).Standard True color
+abbrev Valid (D : ℕ) (W : HMat ℕ) : Prop := 0 < D ∧ (D ^ 2 • W).Standard True color
 
 class Seeds (T : Tower) [T.CoreBridge] : Prop where
   valid {D W s} : s ∈ T.level D W → s ≠ 0 → Valid D W
   mem {W s} : s ∈ T.H W ↔ ∀ᶠ D in divFilter, s ∈ T.level D W
   pts_ext {s t : T.A} : (∀ p ∈ T.pts, p s = p t) → s = t
   pull_pts {P : QMat ℕ ℕ} {p} : P.Allowed → p ∈ T.pts → p.comp (T.pull P) ∈ T.pts
-  pull_pull {P Q : QMat ℕ ℕ} (hQ : Q.Allowed) (hP : P.Allowed) (s) :
-    T.pull Q (T.pull P s) = T.pull (P * Q) s
-  sx (i) : T.sx i = T.ofLevel 1 ((2:ℕ) • HMat.diagId {i})
-    ((T.E.axis KB color i).comap ((T.curve i).sx KB))
-  sz (i) : T.sz i = T.ofLevel 1 (HMat.diagId {i})
-    ((T.E.axis KB color i).comap ((T.curve i).sz KB))
+  pull_pull {P Q : QMat ℕ ℕ} (hQ : Q.Allowed) (hP : P.Allowed) (s)
+    : T.pull Q (T.pull P s) = T.pull (P * Q) s
+  sx (i)
+    : T.sx i
+      = T.ofLevel 1 ((2 : ℕ) • HMat.diagId {i}) ((T.E.axis KB color i).comap ((T.curve i).sx KB))
+  sz (i) : T.sz i = T.ofLevel 1 (HMat.diagId {i}) ((T.E.axis KB color i).comap ((T.curve i).sz KB))
 
 variable {D n : ℕ} {W : HMat ℕ}
 

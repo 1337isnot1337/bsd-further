@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.AmpDefs
 import OAI.NumberTheory.BSD.RADCOM.C13.MarkerPD
@@ -18,8 +19,8 @@ variable {M : Marks d} {B : Pen T W.C} {N : HMat ℕ → W.G.Cut}
 variable {ta tw : ℚ} {ν ρ : ℝ}
 
 /-- Combined hypotheses for amplification. -/
-structure Context (M : Marks d) (B : Pen T W.C) (ta tw : ℚ) (ν ρ : ℝ)
-    (N : HMat ℕ → W.G.Cut) : Prop extends Background M B ta tw ν ρ where
+structure Context (M : Marks d) (B : Pen T W.C) (ta tw : ℚ) (ν ρ : ℝ) (N : HMat ℕ → W.G.Cut) : Prop
+    extends Background M B ta tw ν ρ where
   joint : Joint M B ta tw N
   conservedN : Conserved M ta tw (B.cutDeg N)
 

@@ -70,7 +70,8 @@ variable {v : Flavor K} {t : ℕ+}
 
 section Panel
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {D : Deck E} {P : Primer D K}
 
 lemma Panel.bearing (p : Panel P v t) {a b : D.S.Site} {d} (h : Scene.Step a b d) :
@@ -145,9 +146,11 @@ lemma move_val [Finite Y] (L : Layout S Y) (T : X × Y → v.L) (a b : S) :
 
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-def toHW (q : Quote E v t)
-    (h : ∀ s : Finset E, s.Nonempty → q.price.width s = OAI.NumberTheory.HeckeWeil.T.width s + (v.tariff t).c) :
-    OAI.NumberTheory.HeckeWeil.T.Price E (v.tariff t) where
+def toHW
+    (q : Quote E v t)
+    (h : ∀ s : Finset E,
+      s.Nonempty → q.price.width s = OAI.NumberTheory.HeckeWeil.T.width s + (v.tariff t).c)
+    : OAI.NumberTheory.HeckeWeil.T.Price E (v.tariff t) where
   val := q.price.val
   val_eq_bot := q.price.val_eq_bot
   val_tmul := q.price.val_tmul

@@ -11,7 +11,6 @@ open Square Igneous NSA Growth HX Arena Harp Dynamo
 set_option synthInstance.maxSize 4096
 variable (z : Archive) [z.Ukulele]
 
-
 variable {A : ActorMat z.E}
 
 lemma relays_actor (h : Varnish z.E A) {c : topS.R} {d : gS.R} (t : Tracks c d) :

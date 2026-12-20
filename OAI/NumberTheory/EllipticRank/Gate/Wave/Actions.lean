@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Wave.Effects
 public import OAI.NumberTheory.EllipticRank.Arrow.Lane
@@ -17,8 +18,7 @@ open Wind hiding Chart
 open scoped Classical
 open Housing
 
-variable {t : Theater} {r : Shard} (w : t.Mic r)
-  {a : t.stock.Table} {f g : t.Note r}
+variable {t : Theater} {r : Shard} (w : t.Mic r) {a : t.stock.Table} {f g : t.Note r}
 
 lemma wave_missing (h : t.Tune _ f) (m : Missing t.toEnv t.stock a) :
     Agree (t.wave w a f) 0 := by
@@ -36,8 +36,7 @@ lemma wave_missing (h : t.Tune _ f) (m : Missing t.toEnv t.stock a) :
     (((t.fits.bricks y).cone t.valid).mp (interior_subset hq))
     (t.site_cellCone (interior_subset hz)) u)
 
-abbrev transpose (e : (t.S r).Hom (t.S r)) (f : t.Note r) : t.Note r :=
-  fun u i => e (f u i)
+abbrev transpose (e : (t.S r).Hom (t.S r)) (f : t.Note r) : t.Note r := fun u i => e (f u i)
 
 lemma ear_lane (L) (i z k) :
     t.ear _ (i,z,k) (transpose (t.laneMul r L) f) =

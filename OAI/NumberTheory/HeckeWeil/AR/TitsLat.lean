@@ -91,7 +91,8 @@ instance : ValLat (Tits X) where
   len_mono _ _ h := len_mono (h 1)
   len_val a b :=
     tendsto_nhds_unique_of_eventuallyEq ((heads_inf a b).len.add (heads_sup a b).len)
-      (a.heads.len.add b.heads.len) (by
+      (a.heads.len.add b.heads.len)
+      (by
         filter_upwards with t
         rw [← add_div, ← add_div, len_val])
 

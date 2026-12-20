@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Levels
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const
@@ -15,8 +16,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tower.Construction
 
 open CategoryTheory AG AG.Space Filter
 
-variable {T : Tower} [T.CoreBridge] {D D' : ℕ} {W V : HMat ℕ} {I : Finset ℕ} {a : T.A}
-  {P B : QMat ℕ ℕ}
+variable
+  {T : Tower} [T.CoreBridge] {D D' : ℕ} {W V : HMat ℕ} {I : Finset ℕ} {a : T.A} {P B : QMat ℕ ℕ}
 
 lemma on_scale (h : W.On I) (D : ℕ) : (D^2 • W).On I := by
   rw [← Nat.cast_smul_eq_nsmul ℝ]

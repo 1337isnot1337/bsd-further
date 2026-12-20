@@ -13,7 +13,8 @@ namespace OAI.NumberTheory.RankCircuits.XL.Sys
 
 open Module
 
-variable {G R M : Type} [Group G] [CommRing R] [AddCommGroup M] [Module R M]
+variable
+  {G R M : Type} [Group G] [CommRing R] [AddCommGroup M] [Module R M]
   (U : G →* End R M) (χ : G →* R)
 
 def pulse (g : G) : End R M := U g + χ g • U g⁻¹

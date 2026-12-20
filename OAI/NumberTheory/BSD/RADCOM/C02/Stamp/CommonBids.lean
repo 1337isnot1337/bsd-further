@@ -24,11 +24,11 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
-abbrev toField (K : Type) [Field K] {R : Type} (g : Gen ℚ R) :=
-  g.map (fun a => (a : K))
+abbrev toField (K : Type) [Field K] {R : Type} (g : Gen ℚ R) := g.map (fun a => (a : K))
 
 section baseChange
 
@@ -83,7 +83,7 @@ def one : Tile D := ⟨empty, D.idCard ℚ empty, 0⟩
 def mul (x y : Tile D) : Tile D := ⟨_, D.prod x.g y.g, x.v + y.v⟩
 
 def bid (x : Tile D) (s : Spec S) : Bid s D :=
-  ⟨(caged_const (toField K x.g)).pile,Money.cast s.u x.v⟩
+  ⟨(caged_const (toField K x.g)).pile, Money.cast s.u x.v⟩
 
 lemma bid_one (s : Spec S) : (one (D := D)).bid s = 1 := by
   unfold bid; simp only [one,toField_one,map_zero]; rfl
@@ -92,8 +92,7 @@ lemma bid_mul (x y : Tile D) (s : Spec S) :
     (x.mul y).bid s = x.bid s * y.bid s := by
   unfold bid; simp only [mul,toField_prod,map_add]; rfl
 
-def Safe (x : Tile D) (c : Cold D) (a : ℝ) : Prop :=
-  c (D.fan a id x.g) - rent a x.L ≤ x.v
+def Safe (x : Tile D) (c : Cold D) (a : ℝ) : Prop := c (D.fan a id x.g) - rent a x.L ≤ x.v
 
 lemma safe_iff [ScoreAPI] (h : s.Common c) (x : Tile D) (a : ℝ) (p : (x.bid s).pile.Live) :
     (s.raw D).Safe a (x.bid s) ↔ x.Safe c a := by
@@ -106,7 +105,8 @@ lemma safe_iff [ScoreAPI] (h : s.Common c) (x : Tile D) (a : ℝ) (p : (x.bid s)
 
 end Tile
 
-@[instance_reducible] def QRC.reed (r : QRC D) (S : Setup K I) : Reed S D where
+@[instance_reducible]
+def QRC.reed (r : QRC D) (S : Setup K I) : Reed S D where
   lay := r.L
   rows := Rows.const I r.r
   y _ := r.box.toGen K
@@ -160,8 +160,7 @@ end Quest
 def Ticket.total (t : Ticket D K I) (F : Hand s D) : Money s.u :=
   Money.cast s.u (t.adjusted F) + F.tax t.L
 
-def Bid.Accept (b : Bid s D) [ScoreAPI] (F : Hand s D) : Prop :=
-  F.price b.pile ≤ ↑b.val
+def Bid.Accept (b : Bid s D) [ScoreAPI] (F : Hand s D) : Prop := F.price b.pile ≤ ↑b.val
 
 abbrev Quest.total (q : Quest D) (F : Hand s D) := (q.ticket K I).total F
 
@@ -251,8 +250,7 @@ lemma fair_iff (h : s.Common c) :
 
 end Offer
 
-def Contact.quest (k : Contact D) {a : ℝ} (ha : 0 < a) (t : τ) : Quest D :=
-  ⟨k.rc t,a,ha⟩
+def Contact.quest (k : Contact D) {a : ℝ} (ha : 0 < a) (t : τ) : Quest D := ⟨k.rc t, a, ha⟩
 
 def Contact.offer (k : Contact D) (c : Cold D) {a : ℝ} (ha : 0 < a) (t : τ) : Offer D :=
   ⟨k.quest ha t, (k.quest ha t).raw c⟩
@@ -285,8 +283,7 @@ lemma make [ScoreAPI] [WidthAPI] (h : s.Common c) (k : Contact D)
 
 variable {k : Contact D}
 
-def quote (z : Session c k) (q : Quest D) : ℝ :=
-  sInf {v : ℝ | ⟨q,v⟩ ∈ z.m}
+def quote (z : Session c k) (q : Quest D) : ℝ := sInf {v : ℝ | ⟨q,v⟩ ∈ z.m}
 
 def tax (z : Session c k) (L : Layout τ) := z.quote (.ident D L)
 

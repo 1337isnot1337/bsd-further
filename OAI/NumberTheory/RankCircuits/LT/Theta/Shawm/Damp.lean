@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Law
 
@@ -75,7 +76,6 @@ lemma Law.clear (h : t.Law v d F) (g : GL2 v.F) (r z y : v.F)
     · field_simp
   rw [← lz.2 g, ← uy.1 (g * lower z), ← lr.2 j,e,ux.1]
   simpa using h.dia (det g) 1
-
 
 lemma Law.lc_one (h : t.Law v d F) : ∀ᶠ g in 𝓝 1, F g = F 1 := by
   obtain ⟨R,hR,quiet⟩ := Metric.mem_nhds_iff.mp h.tiny

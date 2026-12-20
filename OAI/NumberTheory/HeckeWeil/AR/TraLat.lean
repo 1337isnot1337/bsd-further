@@ -176,7 +176,8 @@ lemma slide_tight (hD : ∀ t, Tight (D t)) {a : Tra D} (ha : Tight a) (s : ℝ)
 end Tra
 
 instance {X : Type*} [BT X] {D : Tits X} : BT (Tra D) where
-  tight a := a.induction isClosed_tight
-    fun _ _ => Tra.slide_tight (fun _ => bt_tight _) (Tra.proj_tight D (bt_tight _)) _
+  tight a :=
+    a.induction isClosed_tight fun _ _ =>
+      Tra.slide_tight (fun _ => bt_tight _) (Tra.proj_tight D (bt_tight _)) _
 
 end OAI.NumberTheory.HeckeWeil.AR

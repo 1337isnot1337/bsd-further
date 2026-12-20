@@ -14,8 +14,8 @@ open Sheet Filter Topology
 variable {W : Coh} [W.Strict]
 
 section Tensor
-variable [W.Metric] [W.TensorCompat]
-    {v : ℕ → W.Place} (fresh : Pairwise fun i j => (v i).Coprime (v j))
+variable
+  [W.Metric] [W.TensorCompat] {v : ℕ → W.Place} (fresh : Pairwise fun i j => (v i).Coprime (v j))
 include fresh
 
 lemma tensor_fresh {X Y : W.G.Ob} {A B : W.C.Ob} (a : W.Bundle A) (b : W.Bundle B)
@@ -55,9 +55,11 @@ lemma infPlaces (F : W.Map V) (h : W.InfPlaces) : V.InfPlaces := by
   exact ⟨fun i => F.pushPlace (v i), fun _ _ ne =>
     (F.places_pushPlace _).coprime (F.places_pushPlace _) (fresh ne)⟩
 
-variable [W.Metric] [V.Metric] (F : W.Map V) (fresh : W.InfPlaces)
-    (hs : ∀ ⦃A⦄, W.Bundle A → V.slope (F.c.ob A) = W.slope A)
-    {X : W.G.Ob} {A : W.C.Ob}
+variable
+  [W.Metric] [V.Metric]
+  (F : W.Map V)
+  (fresh : W.InfPlaces) (hs : ∀ ⦃A⦄, W.Bundle A → V.slope (F.c.ob A) = W.slope A)
+  {X : W.G.Ob} {A : W.C.Ob}
 include fresh hs
 
 lemma tilt_rational (a : W.Bundle A) {n : ℕ} {x : Fin n → X.Flag}
@@ -107,7 +109,7 @@ end Map
 
 public theorem prove_freshness : Freshness where
   tilt h := by
-    obtain ⟨_,h⟩ := h
+    obtain ⟨_, h⟩ := h
     exact tilt_fresh h
   push := Map.infPlaces
   P_fin F h hs _ a := F.P_fresh h hs a

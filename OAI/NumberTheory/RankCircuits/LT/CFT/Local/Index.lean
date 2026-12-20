@@ -10,8 +10,7 @@ namespace OAI.NumberTheory.RankCircuits.LT.CFT.Local
 
 open Subgroup
 
-variable {X : Type} [CommGroup X]
-    (D N : X →* X)
+variable {X : Type} [CommGroup X] (D N : X →* X)
 
 lemma step (P : Subgroup X) (hP : P.index ≠ 0)
     (hD : P.comap D = P ⊔ D.ker) (h : N.ker = D.range)

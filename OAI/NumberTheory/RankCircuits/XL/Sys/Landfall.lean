@@ -144,15 +144,14 @@ lemma Bay.relocate (b : Bay p) (t : Primes → ℤ_[p]) {M d B r : ℕ} (hr : 0 
   · apply SymH.val_injective
     rw [SymH.val_Hec, map_smul, hy, ← SymH.val_Hec, e q h, map_smul]
 
-theorem jump [Current] [Gal.Inertia]
-    [Ihara] [TyphoonLaw] [Patch.Standard] : Jump where
+theorem jump [Current] [Gal.Inertia] [Ihara] [TyphoonLaw] [Patch.Standard] : Jump where
   signal {p seed goal N} h bud := by
-    obtain ⟨b,rfl,⟨v⟩⟩ := h.voyage
-    obtain ⟨M,nz,C,w⟩ := v.sunshine b.sounding (v.visible bud)
-    obtain ⟨B,out⟩ := large_iff.mp ((eventually_cofinite_ne p).and (large_not_dvd nz))
+    obtain ⟨b, rfl, ⟨v⟩⟩ := h.voyage
+    obtain ⟨M, nz, C, w⟩ := v.sunshine b.sounding (v.visible bud)
+    obtain ⟨B, out⟩ := large_iff.mp ((eventually_cofinite_ne p).and (large_not_dvd nz))
     let := bell
-    refine ⟨Bell.diagnostic goal h.three_le h.adequate.irred, M,B,C,nz,fun r hr => ?_⟩
-    obtain ⟨x,f,n,c,e⟩ := w r
+    refine ⟨Bell.diagnostic goal h.three_le h.adequate.irred, M, B, C, nz, fun r hr => ?_⟩
+    obtain ⟨x, f, n, c, e⟩ := w r
     refine b.relocate _ hr f c n (fun q hq => ?_)
-    obtain ⟨ne,nd⟩ := out q hq
+    obtain ⟨ne, nd⟩ := out q hq
     exact (b.es ne (f.sph (by rw [blank_ne _ ne, Level.full_of_not_dvd nd]))).symm.trans (e _)

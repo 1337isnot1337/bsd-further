@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Provider
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
@@ -33,8 +34,7 @@ def mode : Dial G ι → WaveMode G ι PProbe
 
 abbrev unary (m : Dial G ι) : I → WaveMode G ι PProbe := fun _ => mode m
 
-abbrev dual (m n : Dial G ι) : I ⊕ I → WaveMode G ι PProbe :=
-  Sum.elim (unary m) (unary n)
+abbrev dual (m n : Dial G ι) : I ⊕ I → WaveMode G ι PProbe := Sum.elim (unary m) (unary n)
 
 lemma unary_h (m : Dial G ι) (h : m.IsH) (i : I) :
     (unary m i).IsH := by cases m <;> exact h
@@ -81,9 +81,10 @@ lemma dual_probe (m n : Dial G ι) :
 
 section Build
 
-variable {D : Coh} [D.Here] [D.Linear KB]
-  {β : Beta} {X : D.G.Ob} {w : Plane β X}
-  (hw : w.Valid) [Fintype I] [DecidableEq I] [Nonempty I]
+variable
+  {D : Coh} [D.Here] [D.Linear KB]
+  {β : Beta} {X : D.G.Ob} {w : Plane β X} (hw : w.Valid)
+  [Fintype I] [DecidableEq I] [Nonempty I]
 
 local notation "uc" q:arg => w.words.chart (unaryProbe (I := I) q)
 local notation "pc" q:arg r:arg => w.words.chart (pairProbe (I := I) q r)
@@ -91,11 +92,14 @@ local notation "US" => Ob.columnShell (X.word I)
 local notation "PS" => Ob.columnShell (X.word (I ⊕ I))
 local notation "box" => X.wordBox (Equiv.refl (I ⊕ I))
 
-include hw in lemma law (q) : (uc q).Law := hw.law.law _
+include hw in
+lemma law (q) : (uc q).Law := hw.law.law _
 
-include hw in lemma law2 (q q') : (pc q q').Law := hw.law.law _
+include hw in
+lemma law2 (q q') : (pc q q').Law := hw.law.law _
 
-include hw in lemma boxed (q q') : (uc q).Boxed (uc q') (pc q q') box :=
+include hw in
+lemma boxed (q q') : (uc q).Boxed (uc q') (pc q q') box :=
   by
     have h := hw.law.boxed (.refl (I ⊕ I)) (pairProbe q q')
     rw [show pairProbe q q' ∘ Equiv.refl (I ⊕ I) ∘ Sum.inl = unaryProbe q from rfl,
@@ -104,11 +108,13 @@ include hw in lemma boxed (q q') : (uc q).Boxed (uc q') (pc q q') box :=
 
 variable [Chart.FreeTheory]
 
-include hw in lemma ok :
+include hw in
+lemma ok :
     (box).FreeOK (w.chart I).Reg (w.chart I).Reg (w.chart (I ⊕ I)).Reg :=
   Chart.FreeTheory.freeOK (law hw _) (law hw _) (law2 hw _ _) (boxed hw 0 0)
 
-include hw in lemma boxLaws :
+include hw in
+lemma boxLaws :
     w.BoxLaws (I := I) ((box).free (ok hw)) where
   boxed q q' :=
     Chart.FreeTheory.boxed (law hw _) (law hw _) (law2 hw _ _) (boxed hw q q') _
@@ -124,14 +130,14 @@ include hw in lemma boxLaws :
       exact hw.spectator.zero hy
     rw [Chart.free_deg, z hx, z ((law hw 0).sliced_free ha).lo, sub_zero]
 
-variable [UPTheory] [FreeUl U] [BareTheory.{1}] [ChartTheory]
+variable
+  [UPTheory] [FreeUl U] [BareTheory.{1}] [ChartTheory]
   {W V : Coh} [W.Here] [V.Here]
-  {F : W.Strong V} [F.Here] {L : Joint U V D} [Shifted L]
+  {F : W.Strong V} [F.Here]
+  {L : Joint U V D} [Shifted L]
   {Φ : CoreAction W G} [Φ.Optimal]
-  {M : Rig F L Φ}
-  {r : Realize G F L PProbe} {p : Realize.Pad G F L PProbe}
-  (hr : r.Final w.words PProbe.translate)
-  (hp : p.Works r M X (fun i _ _ _ => (w.chart i).Reg))
+  {M : Rig F L Φ} {r : Realize G F L PProbe} {p : Realize.Pad G F L PProbe}
+  (hr : r.Final w.words PProbe.translate) (hp : p.Works r M X (fun i _ _ _ => (w.chart i).Reg))
 
 local notation "Q" => p.Root I
 local notation "uD" m:arg => p.column r (X := X) (unary (I := I) m)
@@ -255,13 +261,12 @@ lemma build [OutDescent F L] :
 end Build
 
 public theorem paletteProvider
-    [BareTheory.{1}] [ChartTheory] [Chart.FreeTheory] [TensorPressureTheory] :
-    PaletteProvider where
-  palette {_ _ _ _} _ _ _ _ {_} _ {_ δ} _ {_ _} _ {L} _ {_ _} _ {_ _ _ _}
-      hw {_} hr hp I _ _ _ := by
-    obtain ⟨p,hp⟩ := hp
+    [BareTheory.{1}] [ChartTheory] [Chart.FreeTheory] [TensorPressureTheory]
+    : PaletteProvider where
+  palette {_ _ _ _} _ _ _ _ {_} _ {_ δ} _ {_ _} _ {L} _ {_ _} _ {_ _ _ _} hw {_} hr hp I _ _ _ := by
+    obtain ⟨p, hp⟩ := hp
     have := outDescent_const δ L
-    obtain ⟨a,ha⟩ := build (I := I) hw hr hp
-    exact ⟨_,a, boxLaws hw, ha⟩
+    obtain ⟨a, ha⟩ := build (I := I) hw hr hp
+    exact ⟨_, a, boxLaws hw, ha⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Ferry

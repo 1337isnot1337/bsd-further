@@ -24,15 +24,15 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Grid
 
 open Sheet Energy
 
-variable {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
-  {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] {V : C.Ob}
-  {g : Grid V I Λ} {A : Atlas I Λ}
+variable
+  {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+  {C : Sheet} [C.Linear KB] [C.Length] [C.Complete]
+  {V : C.Ob} {g : Grid V I Λ} {A : Atlas I Λ}
 
 section
 variable (g A)
 
-def deltaLat (x : I → ℤ) : Deg V.Lat ℝ :=
-  (g.delta A x).comap Subtype.val
+def deltaLat (x : I → ℤ) : Deg V.Lat ℝ := (g.delta A x).comap Subtype.val
 
 /-- Section surface results with scores fixed. -/
 structure SurfaceData where
@@ -132,8 +132,8 @@ end SurfaceData
 variable {J : Type} [Fintype J]
 
 /-- Cut-charged scalar degree on lattice. -/
-def charLat (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
-    (Y : J → V.Lat) (a : J → ℝ) : Deg V.Lat ℝ :=
+def charLat (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ) (Y : J → V.Lat) (a : J → ℝ)
+    : Deg V.Lat ℝ :=
   (g.deltaLat A x).charges (fun j ↦ indic (Y j)) a
 
 omit [DecidableEq I] [Fintype Λ] in
@@ -148,8 +148,7 @@ lemma charLat_deg (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
 
 namespace SurfaceData
 
-variable (h : g.SurfaceData A) (x : I → ℤ) (Y : J → V.Lat)
-  {a : J → ℝ} (ha : ∀ j, 0 ≤ a j)
+variable (h : g.SurfaceData A) (x : I → ℤ) (Y : J → V.Lat) {a : J → ℝ} (ha : ∀ j, 0 ≤ a j)
 
 include h ha in
 lemma char_good : (g.charLat A x Y a).EGood :=
@@ -208,7 +207,6 @@ lemma support :
     ((le_of_abs_le (abs_dist_sub_le ..)).trans (dist_inf_right_le ..)) (ha j)
 
 end SurfaceData
-
 
 omit [C.Linear KB]
 /-- Cut charges restrict to the corresponding flag charges on the host lattice. -/

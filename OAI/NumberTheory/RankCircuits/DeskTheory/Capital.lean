@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Budget
@@ -9,13 +10,11 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Config Clock Filter
 open scoped Topology NumberField
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
-
 
 /-- Packaged Ready reel. Our desks. -/
 structure Station (C : Costs S K) (α : Type) where
@@ -43,15 +42,15 @@ structure Bundle (C : Costs S K) where
 
 namespace Bundle
 
-def prod (x y : Bundle C) : Bundle C :=
-  ⟨_, (x.st.ready.prod y.st.ready).box⟩
+def prod (x y : Bundle C) : Bundle C := ⟨_, (x.st.ready.prod y.st.ready).box⟩
 
 instance : Setoid (Bundle C) where
   r x y := ∃ e E, x.st.reel.Iso y.st.reel e E
-  iseqv :=
-    ⟨fun _ => ⟨_, _, Reel.Iso.refl _⟩,
-     by rintro _ _ ⟨_,_,h⟩; exact ⟨_, _, h.symm⟩,
-     by rintro _ _ _ ⟨_,_,h⟩ ⟨_,_,g⟩; exact ⟨_, _, h.trans g⟩⟩
+  iseqv := ⟨
+    fun _ => ⟨_, _, Reel.Iso.refl _⟩,
+    by rintro _ _ ⟨_, _, h⟩; exact ⟨_, _, h.symm⟩,
+    by rintro _ _ _ ⟨_, _, h⟩ ⟨_, _, g⟩; exact ⟨_, _, h.trans g⟩
+  ⟩
 
 end Bundle
 
@@ -66,11 +65,11 @@ lemma exists_rep (t : Classes C) : ∃ b, mk b = t := Quotient.exists_rep _
 lemma congr {x y : Bundle C} {e E} (i : x.st.reel.Iso y.st.reel e E) :
     mk x = mk y := Quotient.sound ⟨_,_,i⟩
 
-instance : Zero (Classes C) := ⟨mk ⟨_,Reel.ready_unit.box⟩⟩
+instance : Zero (Classes C) := ⟨mk ⟨_, Reel.ready_unit.box⟩⟩
 instance : Add (Classes C) :=
   ⟨Quotient.map₂ Bundle.prod (by
-    rintro _ _ ⟨_,_,h⟩ _ _ ⟨_,_,k⟩
-    exact ⟨_,_,h.prod k⟩)⟩
+    rintro _ _ ⟨_, _, h⟩ _ _ ⟨_, _, k⟩
+    exact ⟨_, _, h.prod k⟩)⟩
 
 lemma zero_eq : (0 : Classes C) = mk ⟨_,Reel.ready_unit.box⟩ := rfl
 lemma add_eq (x y : Bundle C) : mk x + mk y = mk (x.prod y) := rfl
@@ -91,24 +90,23 @@ instance : AddCommMonoid (Classes C) where
   add_comm := comm
   zero_add _ := (comm ..).trans (ident _)
   add_assoc a b c := by
-    obtain ⟨x,rfl⟩ := exists_rep a
-    obtain ⟨y,rfl⟩ := exists_rep b
-    obtain ⟨z,rfl⟩ := exists_rep c
+    obtain ⟨x, rfl⟩ := exists_rep a
+    obtain ⟨y, rfl⟩ := exists_rep b
+    obtain ⟨z, rfl⟩ := exists_rep c
     simp only [add_eq]
     exact congr (Reel.prod_assoc_iso x.st.reel y.st.reel z.st.reel)
   nsmul := nsmulRec
 
 def budget : Classes C → ℝ :=
   Quotient.lift (fun x : Bundle C => x.st.reel.budget) (by
-    rintro x y ⟨_,_,i⟩
+    rintro x y ⟨_, _, i⟩
     exact i.budget y.st.ready.roll)
 
 lemma budget_nonneg (a : Classes C) : 0 ≤ a.budget := by
   obtain ⟨x,rfl⟩ := exists_rep a
   exact x.st.ready.roll.budget_nonneg
 
-def cap : Classes C → ℝ :=
-  (Credit.exists_credit budget_nonneg).choose
+def cap : Classes C → ℝ := (Credit.exists_credit budget_nonneg).choose
 
 lemma credit : Credit (budget (C := C)) cap :=
   (Credit.exists_credit budget_nonneg).choose_spec
@@ -123,7 +121,7 @@ variable {T U : Config S K α}
 
 namespace Ready
 
-def cls (hx : x.Ready) : Classes C := Classes.mk ⟨_,hx.box⟩
+def cls (hx : x.Ready) : Classes C := Classes.mk ⟨_, hx.box⟩
 
 lemma unit_cls : (ready_unit (C := C)).cls = 0 := rfl
 lemma prod_cls (hx : x.Ready) (hy : y.Ready) :

@@ -19,28 +19,27 @@ section Coh
 variable {F : Type} [Field F] {X Y : Space F}
 
 private theorem point (L : Line (pt F)) : L.euler = 1 := by
-  let e : L.sects ≃ₗ[F] F := LinearEquiv.ofBijective
-    (L.Γeval (show pt F (LR.self F) from ())) (L.eval_bijective (Universal.pt F))
+  let e : L.sects ≃ₗ[F] F :=
+    LinearEquiv.ofBijective (L.Γeval (show pt F (LR.self F) from ()))
+      (L.eval_bijective (Universal.pt F))
   rw [Line.euler, euler_concentrated _ _ 0 (L.acyclic_of_affine (IsAffine.pt F)),
-      ← L.equivH0.finrank_eq, e.finrank_eq, Module.finrank_self, pow_zero, Nat.cast_one, mul_one]
+    ← L.equivH0.finrank_eq, e.finrank_eq, Module.finrank_self, pow_zero, Nat.cast_one, mul_one]
 
 variable [X.Projective] [Y.Projective]
 
 private theorem finite (L : Line X) (i : ℕ) : FiniteDimensional F (L.H i) :=
   (AG.Bundle.good_field L.bundle).finite i
 
-private theorem divisor {L M : Line X} {s : X.Fn} (hs : s ∈ (M - L).sects)
-    {f : Y ⟶ X} (hd : Divisor s f) :
-    M.euler = L.euler + (M.pull f).euler := by
+private theorem divisor
+    {L M : Line X} {s : X.Fn} (hs : s ∈ (M - L).sects) {f : Y ⟶ X} (hd : Divisor s f)
+    : M.euler = L.euler + (M.pull f).euler := by
   have h := Line.les hs hd
   have := finite L
   have := finite M
   have := finite (M.pull f)
-  exact euler_add
-    (Filter.eventually_atTop.mpr L.H_bounded)
-    (Filter.eventually_atTop.mpr M.H_bounded)
-    (Filter.eventually_atTop.mpr (M.pull f).H_bounded)
-    _ _ _ h.inj_zero h.exact_b h.exact_c h.exact_a
+  exact euler_add (Filter.eventually_atTop.mpr L.H_bounded)
+    (Filter.eventually_atTop.mpr M.H_bounded) (Filter.eventually_atTop.mpr (M.pull f).H_bounded) _ _
+    _ h.inj_zero h.exact_b h.exact_c h.exact_a
 
 end Coh
 
@@ -53,28 +52,26 @@ public theorem cohomology : Coh where
   of_pic h q _ := (Line.nonempty_H_equiv h q).some.injective.subsingleton
   of_pull L f g q hi _ := by
     refine ⟨fun x y => hi ?_⟩
-    rw [← L.Hpull_Hpull, ← L.Hpull_Hpull,
-      Subsingleton.elim (L.Hpull f q x) (L.Hpull f q y)]
+    rw [← L.Hpull_Hpull, ← L.Hpull_Hpull, Subsingleton.elim (L.Hpull f q x) (L.Hpull f q y)]
   external_concentrated := Line.concentrated_pi
   external_vanishes := Line.vanishes_pi
   projective_pi _ _ := inferInstance
   finrank_sects L := L.equivH0.finrank_eq
 
-public theorem elliptic [Curve.ThetaPositive] [UnaryCover] [UnaryCoh] :
-    EllInput where
+public theorem elliptic [Curve.ThetaPositive] [UnaryCover] [UnaryCoh] : EllInput where
   projective _ _ _ _ := inferInstance
   cartier E _ _ _ _ := E.cartier_sz_fst _ _
   injective L _ hn q := Line.injective_Hpull_zsmul_pi _ hn L q
   nonzero_double E F _ _ _ := by
     have := UnaryCover.infinite E F
-    obtain ⟨x,hx⟩ := exists_ne (0 : E.Point F)
-    obtain ⟨y,rfl⟩ := E.nsmul_surjective_algClosed F (n := 2) (by decide) x
+    obtain ⟨x, hx⟩ := exists_ne (0 : E.Point F)
+    obtain ⟨y, rfl⟩ := E.nsmul_surjective_algClosed F (n := 2) (by decide) x
     exact ⟨E.points F y, by rwa [← map_nsmul, Ne, EmbeddingLike.map_eq_zero_iff]⟩
 
 public theorem diagonalization : DiagInput where
   safe h _ hp hne := by
-    obtain ⟨B,C,n,_,hn,hB,hC,e,_,d⟩ := h.exists_diag_p hp hne
-    exact ⟨B,C,n,hn,hB,hC,e,d⟩
+    obtain ⟨B, C, n, _, hn, hB, hC, e, _, d⟩ := h.exists_diag_p hp hne
+    exact ⟨B, C, n, hn, hB, hC, e, d⟩
 
 section Width
 
@@ -82,9 +79,8 @@ variable {E : Curve} {F : Type} [Field F] [E.Smooth F]
 variable {I : OptI F} {ι : Type} [Fintype ι] {c : ι → Color}
 variable {L : Line (E.powX F c)} {W : HMat ι}
 
-private theorem width_insert (h : E.HasWidth I c L W)
-    (j : ι) (b : pt F ⟶ (coord E c j).X F) :
-    E.HasWidth I (tailColor c j) (L.pull (insertAxis E c j b))
+private theorem width_insert (h : E.HasWidth I c L W) (j : ι) (b : pt F ⟶ (coord E c j).X F)
+    : E.HasWidth I (tailColor c j) (L.pull (insertAxis E c j b))
       (W.select (Subtype.val : {i // i ≠ j} → ι)) := by
   let f : {i // i ≠ j} → ι := Subtype.val
   have hf : Function.Injective f := Subtype.val_injective
@@ -102,21 +98,20 @@ private theorem width_insert (h : E.HasWidth I c L W)
       rw [insertAxis_self, h0, zero_add]
       rfl
     · rw [insertAxis_ne E c j b hj, (E.axis_additive ..).zero_comp, Hom.comp_zero, add_zero]
-      exact (E.pad_axis F c hf ⟨i,hj⟩).symm
+      exact (E.pad_axis F c hf ⟨i, hj⟩).symm
   rw [e]
   exact k
 
-private theorem double_model [CubeLaw] (h : E.HasWidth I c L W) (hd : W.Diagonal) :
-    ∃ d, (∀ j, (d j : ℝ) = 4 * W.diagonal j) ∧ DoubleModel L d := by
-  obtain ⟨p,hp⟩ := h.normal
-  have hd' : ((4:ℕ) • W).Diagonal := by
+private theorem double_model [CubeLaw] (h : E.HasWidth I c L W) (hd : W.Diagonal)
+    : ∃ d, (∀ j, (d j : ℝ) = 4 * W.diagonal j) ∧ DoubleModel L d := by
+  obtain ⟨p, hp⟩ := h.normal
+  have hd' : ((4 : ℕ) • W).Diagonal := by
     rw [← Nat.cast_smul_eq_nsmul ℝ]
     exact hd.smul _
   refine ⟨fun j => ⌊((4:ℕ) • W).diagonal j⌋, fun j => ?_, fun j => p ≫ E.axis F c j, ?_⟩
-  · obtain ⟨a,ha⟩ := (h.integral.nsmul 4).int_diagonal j
+  · obtain ⟨a, ha⟩ := (h.integral.nsmul 4).int_diagonal j
     dsimp only
-    rw [← ha, Int.floor_intCast, ha, ← Nat.cast_smul_eq_nsmul ℝ, HMat.diagonal_smul,
-      Nat.cast_ofNat]
+    rw [← ha, Int.floor_intCast, ha, ← Nat.cast_smul_eq_nsmul ℝ, HMat.diagonal_smul, Nat.cast_ofNat]
   · rw [hp, E.width_of_diag I c (HMat.on_univ _) hd', map_sum, Curve.pairing_fintype,
       ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun j _ => ?_)

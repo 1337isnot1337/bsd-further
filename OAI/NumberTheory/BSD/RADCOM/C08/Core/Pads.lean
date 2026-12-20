@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.InputDefs
@@ -22,9 +23,8 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM
 
 class C08.PadTheory : Prop where
-  padSupply {W : Coh} [W.Core] {G : QGroup} (R : Rotor W G)
-    [R.Law] [R.HasTapes] [R.action.Scaling] :
-    R.action.PadSupply
+  padSupply {W : Coh} [W.Core] {G : QGroup} (R : Rotor W G) [R.Law] [R.HasTapes] [R.action.Scaling]
+    : R.action.PadSupply
 
 namespace Rotor
 export C08.PadTheory (padSupply)

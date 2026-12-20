@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Cell
 
@@ -33,8 +34,7 @@ structure Exchange (g : Shape) (k : ℕ) (D D' B Y J : Type) [AddCommGroup Y] wh
 
 namespace Exchange
 
-variable [AddCommGroup Y]
-  (x : Exchange g k D D' B Y J)
+variable [AddCommGroup Y] (x : Exchange g k D D' B Y J)
 
 /-- Transaction fee per box. -/
 def fee (b) := (x.sheet b).fee
@@ -71,8 +71,10 @@ def oldAt := x.net.oldAt x.mode x.host
 /-- Routing address for supply pins. -/
 def saleAt := x.net.supplyAt x.mode x.host
 
-/-- Global width schedule: widths as a function of side and cable address (cell,
-direction-or-internal, tag). -/
+/--
+Global width schedule: widths as a function of side and cable address (cell,
+direction-or-internal, tag).
+-/
 def table (t : Bool) (v : At g D' B Y) := (x.batch v.1).table t v.2
 
 lemma bill_box (t : Bool) (f : At g D' B Y → ℕ) (b : Box g B Y) :

@@ -13,20 +13,25 @@ open Polynomial Finset Filter
 
 set_option autoImplicit false
 
-/-- Required properties: nonzero integral polynomial with bounded degree/coefficients,
+/--
+Required properties: nonzero integral polynomial with bounded degree/coefficients,
 satisfying homogeneous ideal conditions up to given multiplicities. Our homogeneous
-variables are ordered **affine variable first**, homogenizing variable second. -/
-public structure SmallPolynomial (S : Finset Nat.Primes) (L h : ℕ)
-    (f : ℤ[X]) : Prop where
+variables are ordered **affine variable first**, homogenizing variable second.
+-/
+public structure SmallPolynomial (S : Finset Nat.Primes) (L h : ℕ) (f : ℤ[X]) : Prop where
   h_pos : 0 < h
   dvd : ∀ q ∈ S, q.val * L ∣ h
   ne_zero : f ≠ 0
   degree : f.natDegree ≤ h
   coeff : ∀ i, |(f.coeff i : ℝ)| ≤ Real.exp (8 * h)
-  congruence : ∀ q ∈ S, ∃ A B, f.homogenize h =
-    (MvPolynomial.X 1 * MvPolynomial.X 0 ^ q.val -
-      MvPolynomial.X 0 * MvPolynomial.X 1 ^ q.val) ^ (h / (q.val * L)) * A +
-    (q.val : MvPolynomial _ ℤ) ^ (h / (q.val * L)) * B
+  congruence
+    : ∀ q ∈ S, ∃ A B,
+      f.homogenize h
+        = (MvPolynomial.X 1 * MvPolynomial.X 0 ^ q.val
+                - MvPolynomial.X 0 * MvPolynomial.X 1 ^ q.val)
+              ^ (h / (q.val * L))
+            * A
+          + (q.val : MvPolynomial _ ℤ) ^ (h / (q.val * L)) * B
 
 namespace SmallPolynomial
 
@@ -57,8 +62,8 @@ private lemma mass {P : Nat.Primes → Prop} (hP : ∀ᶠ q in cofinite, P q) (L
   exact (div_le_one (by positivity)).2 (Real.log_le_self (by positivity))
 
 /-- The first `q*r` coefficients of the remainder, recorded modulo `q^r`. -/
-private def transcript (q r : ℕ) (g : ℤ[X]) (i : Fin (q*r)) : ZMod (q^r) :=
-  (((g %ₘ ((X ^ q - X) ^ r)).coeff i : ℤ) : ZMod (q^r))
+private def transcript (q r : ℕ) (g : ℤ[X]) (i : Fin (q * r)) : ZMod (q ^ r) :=
+  (((g %ₘ ((X ^ q - X) ^ r)).coeff i : ℤ) : ZMod (q ^ r))
 
 private lemma homogenize_pow (g : ℤ[X]) (d : ℕ) (hd : g.natDegree ≤ d) (r : ℕ) :
     (g ^ r).homogenize (d*r) = g.homogenize d ^ r := by
@@ -200,15 +205,20 @@ private lemma build {S : Finset Nat.Primes} {h L : ℕ} (hh : 0 < h) (hL : 4 ≤
     exact congruence_of_transcript_eq q.property.one_lt ht de (congrFun hte ⟨q,hq⟩)
 
 /-- Arbitrarily large prime mass, with a simultaneous auxiliary polynomial. -/
-public theorem exists_many {P : Nat.Primes → Prop} (hP : ∀ᶠ q in cofinite, P q)
-    {L : ℕ} (hL : 4 ≤ L) :
-    ∃ S : Finset Nat.Primes, (∀ q ∈ S, P q) ∧
-      (L:ℝ) ^ 2 ≤ ∑ q ∈ S, Real.log q.val / q.val ∧
-      ∃ h f, SmallPolynomial S L h f := by
-  obtain ⟨S,hS,hlo,hhi⟩ := mass hP L
-  exact ⟨S, hS, hlo, ∏ q ∈ S, q.val * L,
+public theorem exists_many {P : Nat.Primes → Prop} (hP : ∀ᶠ q in cofinite, P q) {L : ℕ} (hL : 4 ≤ L)
+    : ∃ S : Finset Nat.Primes,
+      (∀ q ∈ S, P q) ∧ (L : ℝ) ^ 2 ≤ ∑ q ∈ S, Real.log q.val / q.val
+        ∧ ∃ h f, SmallPolynomial S L h f := by
+  obtain ⟨S, hS, hlo, hhi⟩ := mass hP L
+  exact ⟨
+    S,
+    hS,
+    hlo,
+    ∏ q ∈ S, q.val * L,
     build (prod_pos fun q _ => Nat.mul_pos q.property.pos (by omega)) hL
-      (fun q hq => dvd_prod_of_mem _ hq) hhi⟩
+      (fun q hq => dvd_prod_of_mem _ hq)
+      hhi
+  ⟩
 
 end SmallPolynomial
 

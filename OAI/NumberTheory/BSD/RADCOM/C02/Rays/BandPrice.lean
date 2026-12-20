@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Lamp
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxPrice
@@ -14,7 +15,8 @@ set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
-open CT Fan Dusk Filter MeasureTheory OAI.NumberTheory.RankCircuits Momentum OAI.NumberTheory.HeckeWeil
+open CT Fan Dusk Filter MeasureTheory OAI.NumberTheory.RankCircuits Momentum
+  OAI.NumberTheory.HeckeWeil
 open scoped RealInnerProductSpace
 
 namespace Lamp
@@ -94,8 +96,10 @@ end Lamp
 
 namespace BandCaption
 
-variable {F : NF} {M : Tape.WeightPlan}
-  (D : TPM.Deck E) (v : FinPlace F) (R : Tape.Request F M)
+variable
+  {F : NF} {M : Tape.WeightPlan}
+  (D : TPM.Deck E) (v : FinPlace F)
+  (R : Tape.Request F M)
   (W : Tape.Modulus) (L : Lamp R.B.band)
 
 abbrev label (n : ℕ) := Tile.Box R.K (W.val n)
@@ -183,8 +187,10 @@ lemma ticket_zero (n) (ι) (q) :
 
 structure Starts (x : Range v.1 (rows R W)) : Prop where
   close {t : ℝ} : 0 ≤ t → (x t).Close
-  bill {t : ℝ} : 0 ≤ t → ∀ᶠ n in Tape.limFilter, ∀ ι q,
-    (x t).bill D n ι q = ticket D v R W L t n ι q
+  bill {t : ℝ}
+    : 0 ≤ t
+      → ∀ᶠ n in Tape.limFilter, ∀ ι q,
+        (x t).bill D n ι q = ticket D v R W L t n ι q
 
 lemma has_start [Witt.JetRowAPI] [RealizeAPI] [DigitAPI] :
     ∃ x, Starts D v R W L x := by

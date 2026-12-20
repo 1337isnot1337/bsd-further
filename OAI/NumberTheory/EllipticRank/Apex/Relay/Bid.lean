@@ -22,7 +22,7 @@ variable {E : ANG.Studio ι} {B : Beacon A E.a} {C : B.Coast}
 namespace Beacon
 variable [Fintype A.Wire] {v : FinEmb E.K two}
 
-abbrev mode (v : FinEmb E.K two) : E.lex.Mode := some ⟨two,v⟩
+abbrev mode (v : FinEmb E.K two) : E.lex.Mode := some ⟨two, v⟩
 
 namespace Cabin
 
@@ -39,8 +39,7 @@ def far : Exact E.Ω := ∑ i, tap (P.wire i) (B.depth i / E.D)
 
 def Legal : Prop := ∀ q, ANG.Typed (C.color q) (P.send q)
 
-private def report (c : E.lex.Chart) (u : ℝ) :
-    Exact E.Ω →+ Config E.S E.K c.ctx.Ω where
+private def report (c : E.lex.Chart) (u : ℝ) : Exact E.Ω →+ Config E.S E.K c.ctx.Ω where
   toFun := c.manifestAt u
   map_zero' := by simp [Chart.manifestAt]
   map_add' := by simp [Chart.manifestAt]

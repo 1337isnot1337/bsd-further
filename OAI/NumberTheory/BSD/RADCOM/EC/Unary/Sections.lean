@@ -14,25 +14,24 @@ namespace AG.Line.HasDiv
 
 open Classical in
 /-- The Riemann–Roch number in degree zero cohomology. -/
-def h0 (d : ℤ) (a : E.Point F) : ℕ :=
-  if d = 0 ∧ a = 0 then 1 else d.toNat
+def h0 (d : ℤ) (a : E.Point F) : ℕ := if d = 0 ∧ a = 0 then 1 else d.toNat
 
 end AG.Line.HasDiv
 
 open Line.HasDiv
 
 class Unary : Prop where
-  sections : ∀ {E : Curve} {F : Type} [Field F] [E.Smooth F]
-    {L : Line (E.X F)} {d : ℤ} {a : E.Point F}, L.HasDiv d a →
-    Module.Finite F L.sects ∧ finrank F L.sects = h0 d a
-  unique : ∀ {E : Curve} {F : Type} [Field F] [E.Smooth F]
-    {L : Line (E.X F)} {d e : ℤ} {a b : E.Point F},
-    L.HasDiv d a → L.HasDiv e b → d = e ∧ a = b
+  sections
+    : ∀ {E : Curve} {F : Type} [Field F] [E.Smooth F] {L : Line (E.X F)} {d : ℤ} {a : E.Point F},
+      L.HasDiv d a → Module.Finite F L.sects ∧ finrank F L.sects = h0 d a
+  unique
+    : ∀ {E : Curve} {F : Type} [Field F] [E.Smooth F] {L : Line (E.X F)} {d e : ℤ}
+        {a b : E.Point F},
+      L.HasDiv d a → L.HasDiv e b → d = e ∧ a = b
 
 namespace AG.Line.HasDiv
 
-variable [Unary] {L : Line (E.X F)} {d e : ℤ} {a b : E.Point F}
-  (h : L.HasDiv d a)
+variable [Unary] {L : Line (E.X F)} {d e : ℤ} {a b : E.Point F} (h : L.HasDiv d a)
 
 include h
 

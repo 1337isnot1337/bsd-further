@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Sigma
 
@@ -17,8 +18,7 @@ namespace Theta
 variable {T : Theta} {d e : ℤ} {z w : Z} {f g : Z → ℂ}
 
 /-- First derivative in local trivialization. -/
-def diff (T : Theta) (d : ℤ) (z : Z) (f : Z → ℂ) (x : Z) : ℂ :=
-  deriv (T.trace d z f x) 0
+def diff (T : Theta) (d : ℤ) (z : Z) (f : Z → ℂ) (x : Z) : ℂ := deriv (T.trace d z f x) 0
 
 lemma diff_period (hp : Period d f) (z) : Period d (T.diff d z f) := by
   intro l hl x

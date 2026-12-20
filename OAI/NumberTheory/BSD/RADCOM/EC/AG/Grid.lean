@@ -25,8 +25,7 @@ variable {X Y Z : Space A}
 
 open Space
 
-variable {ι κ : Type} {R : ι → LR A} {S : LR A}
-  {m : Type} [Fintype m] [DecidableEq m]
+variable {ι κ : Type} {R : ι → LR A} {S : LR A} {m : Type} [Fintype m] [DecidableEq m]
 
 namespace Grid
 
@@ -108,9 +107,9 @@ end Grid
 
 section covers
 
-variable {J : Type*} [Finite J] {W : J → Space A}
-  (u : ∀ j, W j ⟶ X)
-  (cov : ∀ ⦃T⦄ (x : X T), ∃ j y, u j y = x)
+variable
+  {J : Type*} [Finite J]
+  {W : J → Space A} (u : ∀ j, W j ⟶ X) (cov : ∀ ⦃T⦄ (x : X T), ∃ j y, u j y = x)
 
 include cov
 
@@ -152,8 +151,9 @@ end covers
 
 section
 
-variable {n : Type} [Fintype n] [DecidableEq n] {V : Bundle X m} {P : Bundle X n}
-  {f : Matrix n m X.Fn} {L : Line X} {s : X.Fn}
+variable
+  {n : Type} [Fintype n] [DecidableEq n]
+  {V : Bundle X m} {P : Bundle X n} {f : Matrix n m X.Fn} {L : Line X} {s : X.Fn}
 
 lemma Bundle.mem_hom_of_surjective (u : Y ⟶ X)
     (h : ∀ T, Function.Surjective (u (R := T)))
@@ -161,8 +161,7 @@ lemma Bundle.mem_hom_of_surjective (u : Y ⟶ X)
   Bundle.mem_hom_of_family (W := fun _ : Unit => Y) (fun _ => u)
     (fun T x => ⟨(), h T x⟩) (fun _ => hf)
 
-variable {J : Type*} (U : J → X.Sub)
-  (cov : ∀ ⦃T⦄ (x : X T), ∃ j, U j x)
+variable {J : Type*} (U : J → X.Sub) (cov : ∀ ⦃T⦄ (x : X T), ∃ j, U j x)
 include cov
 
 lemma Space.Sub.exists_lift ⦃T⦄ (x : X T) : ∃ j y, (U j).ι y = x := by
@@ -209,10 +208,11 @@ instance : SemilatticeSup X.Sub where
   sup U V := {
     mem x := U x ∨ V x
     map_mem g x h := by
-      let W : Bool → X.Sub | false => U | true => V
-      have : ∀ i, ∃ b, W b (x i) := fun i =>
-        (h i).elim (fun a => ⟨false,a⟩) (fun a => ⟨true,a⟩)
-      obtain ⟨b,hb⟩ := g.exists_large _ this
+      let W : Bool → X.Sub
+        | false => U
+        | true => V
+      have : ∀ i, ∃ b, W b (x i) := fun i => (h i).elim (fun a => ⟨false, a⟩) (fun a => ⟨true, a⟩)
+      obtain ⟨b, hb⟩ := g.exists_large _ this
       cases b
       · exact .inl (U.map_mem_of_large g x hb)
       · exact .inr (V.map_mem_of_large g x hb)
@@ -247,7 +247,7 @@ lemma Space.mapOne_comp (f : D →ₐ[A] S) (g : S →ₐ[A] T) (x : X D) :
 
 namespace Space
 
-def Test.one (f : D →ₐ[A] S) (x : X D) : X.Test S := ⟨.one f,fun _ => x⟩
+def Test.one (f : D →ₐ[A] S) (x : X D) : X.Test S := ⟨.one f, fun _ => x⟩
 
 end Space
 

@@ -23,9 +23,9 @@ open Config
 variable {τ : E.Trace} {c d : E.Chart} {X : Exact E.Ω} {α : Type} {f : E.Ω → α}
 
 /-- Final cashout. -/
-theorem Good.mint (g : τ.Good X) (l : τ.Live X f) (o : Function.Surjective f) :
-    ∀ᶠ d in E.charts, ∃ y, τ.Coin X f y ∧ d.Colors f y :=
-  (g.mount l o).mono fun _ ⟨_,h⟩ => ⟨_,h.coin,h.colors⟩
+theorem Good.mint (g : τ.Good X) (l : τ.Live X f) (o : Function.Surjective f)
+    : ∀ᶠ d in E.charts, ∃ y, τ.Coin X f y ∧ d.Colors f y :=
+  (g.mount l o).mono fun _ ⟨_, h⟩ => ⟨_, h.coin, h.colors⟩
 
 lemma Live.wrap (l : τ.Live X f) : τ.Live X (Env.wrap f) :=
   l.of fun _ _ h => Subtype.ext h

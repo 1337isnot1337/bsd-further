@@ -26,7 +26,8 @@ variable {L : Type*} [RankLat L] {b d : Deg L ℝ} {s t : ℝ} {x y : L}
 /-- A signed degree, used for the two choices of sign. -/
 def twist (b : Deg L ℝ) (i : Bool) : Deg L ℝ where
   Reg := b.Reg
-  deg := match i with
+  deg :=
+    match i with
     | true => b.deg
     | false => fun x => -(b.deg x)
 

@@ -23,7 +23,7 @@ theorem inner_colsOn : ⟪A.colsOn t, B⟫ = ⟪A, B.colsOn t⟫ := by
   rw [inner_def, inner_def, adj_colsOn, mul_rowsOn]
 
 theorem norm_rowsOn_le : ‖A.rowsOn s‖ ≤ ‖A‖ := by
-  rcases norm_nonneg (A.rowsOn s) |>.eq_or_lt with h|h
+  rcases norm_nonneg (A.rowsOn s) |>.eq_or_lt with h | h
   · exact h.symm.trans_le (norm_nonneg _)
   · apply le_of_mul_le_mul_right _ h
     rw [← pow_two, ← real_inner_self_eq_norm_sq, inner_rowsOn, rowsOn_idem]
@@ -37,13 +37,15 @@ theorem norm_colsOn_le : ‖A.colsOn t‖ ≤ ‖A‖ := by
 def rowsOnL : QMat ι κ →L[ℝ] QMat ι κ :=
   (rowsOnLinear s).mkContinuous 1 fun A => by simpa using norm_rowsOn_le s A
 
-@[simp] theorem rowsOnL_apply : rowsOnL s A = A.rowsOn s := rfl
+@[simp]
+theorem rowsOnL_apply : rowsOnL s A = A.rowsOn s := rfl
 
 /-- colsOn as a continuous linear map. -/
 def colsOnL : QMat ι κ →L[ℝ] QMat ι κ :=
   (colsOnLinear t).mkContinuous 1 fun A => by simpa using norm_colsOn_le t A
 
-@[simp] theorem colsOnL_apply : colsOnL t A = A.colsOn t := rfl
+@[simp]
+theorem colsOnL_apply : colsOnL t A = A.colsOn t := rfl
 
 end QMat
 
@@ -62,7 +64,8 @@ theorem norm_onSet_le : ‖A.onSet s‖ ≤ ‖A‖ :=
 def onSetL : HMat ι →L[ℝ] HMat ι :=
   (onSetLinear s).mkContinuous 1 fun A => by simpa using norm_onSet_le s A
 
-@[simp] theorem onSetL_apply : onSetL s A = A.onSet s := rfl
+@[simp]
+theorem onSetL_apply : onSetL s A = A.onSet s := rfl
 
 end HMat
 

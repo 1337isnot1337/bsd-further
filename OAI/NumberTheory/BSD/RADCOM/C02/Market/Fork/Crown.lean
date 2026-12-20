@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Lift
@@ -346,15 +347,16 @@ end
 variable {K} (C : Costs S K)
 variable (N : Finset F.M)
 
-/-- Crown reel. The large fee has a part linear in the fast scale
+/--
+Crown reel. The large fee has a part linear in the fast scale
 (distance to the walls), and one in the slower scale (fee of the
-second row). -/
+second row).
+-/
 def reel : XReel C α α where
   shot s :=
     let u := s.now
     let t := s.rest.now
-    ⟨crown K α F N t u,
-      (t * gwidth (insert 0 N) + u * litWeight F N) * Real.log (Nat.card α)⟩
+    ⟨crown K α F N t u, (t * gwidth (insert 0 N) + u * litWeight F N) * Real.log (Nat.card α)⟩
   port := id
 
 variable [Finite α] [Nonempty α] (v : Flavor K)

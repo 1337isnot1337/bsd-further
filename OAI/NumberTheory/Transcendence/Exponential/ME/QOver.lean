@@ -25,8 +25,7 @@ open scoped Manifold MatrixGroups Real Topology
 
 /-- Admitting a q-expansion over R. -/
 def QOver (R : Subring ℂ) (f : ℍ → ℂ) : Prop :=
-  ∃ a : ℕ → ℂ, (∀ n, a n ∈ R) ∧
-    ∀ z : ℍ, HasSum (fun n => a n * qmap z ^ n) (f z)
+  ∃ a : ℕ → ℂ, (∀ n, a n ∈ R) ∧ ∀ z : ℍ, HasSum (fun n => a n * qmap z ^ n) (f z)
 
 namespace QOver
 

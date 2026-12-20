@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Decode
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Decode
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -27,8 +27,7 @@ structure Plug (h : ℝ) (x : Config S K Ω) (p : Ω → α) : Prop where
   port : x.Holds (S.core h) p
 
 /-- Installing the exact part. -/
-def stage (x : Config S K Ω) (p : Ω → α) (t : Test P α) :=
-  x + pull p (manifest S K t)
+def stage (x : Config S K Ω) (p : Ω → α) (t : Test P α) := x + pull p (manifest S K t)
 
 omit [NumberField K]
 

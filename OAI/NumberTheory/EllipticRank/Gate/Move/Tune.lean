@@ -23,13 +23,13 @@ open scoped Classical
 variable (t : Theater) {r : Shard} (a : Shape (t.g r))
 
 /-- One wire signal. -/
-abbrev ear (x : t.Wire a) (f : t.Ω r → a.Label) : t.Ω r → t.R :=
-  fun u => t.see a (f u) x
+abbrev ear (x : t.Wire a) (f : t.Ω r → a.Label) : t.Ω r → t.R := fun u => t.see a (f u) x
 
-/-- Sector typing on each wire in the lab (contrast `Tone` on
-ordinary packets, `Tuned` which additionally concerns SKUs). -/
-def Tune (f : t.Ω r → a.Label) : Prop :=
-  ∀ x, Typed (t.air a x) (t.ear a x f)
+/--
+Sector typing on each wire in the lab (contrast `Tone` on
+ordinary packets, `Tuned` which additionally concerns SKUs).
+-/
+def Tune (f : t.Ω r → a.Label) : Prop := ∀ x, Typed (t.air a x) (t.ear a x f)
 
 variable {t a} {f g : t.Ω r → a.Label} {τ : (t.lab r).Trace} {G : Exact (t.Ω r)}
 

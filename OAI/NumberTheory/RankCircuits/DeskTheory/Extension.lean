@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Capital
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Capital
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -20,15 +20,19 @@ variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 variable {x : Reel C Ω α} {y : Reel C Ω' β}
 variable {T U : Config S K α}
 
-/-- One desk extends another: joint entropy decreases, budget increases.
-Both comparisons allow independent spectators. -/
+/--
+One desk extends another: joint entropy decreases, budget increases.
+Both comparisons allow independent spectators.
+-/
 structure Extension (x : Reel C Ω α) (y : Reel C Ω' β) (f : α → β) : Prop where
   onto : Function.Surjective f
-  dom {Ω₁ γ : Type} [Finite Ω₁] [Nonempty Ω₁] {z : Reel C Ω₁ γ} (hz : z.Ready)
-    {A : Type} (g : β × γ → A) :
-      (y.prod z).H g ≤ (x.prod z).H (g ∘ Prod.map f id)
-  mono {Ω₁ γ : Type} [Finite Ω₁] [Nonempty Ω₁] {z : Reel C Ω₁ γ} (hz : z.Ready) :
-    (x.prod z).budget ≤ (y.prod z).budget
+  dom
+    {Ω₁ γ : Type} [Finite Ω₁] [Nonempty Ω₁]
+    {z : Reel C Ω₁ γ} (hz : z.Ready)
+    {A : Type} (g : β × γ → A)
+    : (y.prod z).H g ≤ (x.prod z).H (g ∘ Prod.map f id)
+  mono {Ω₁ γ : Type} [Finite Ω₁] [Nonempty Ω₁] {z : Reel C Ω₁ γ} (hz : z.Ready)
+    : (x.prod z).budget ≤ (y.prod z).budget
 
 variable {f : α → β}
 
@@ -87,7 +91,6 @@ lemma Roll.budget_le_of (hx : x.Roll) (hy : y.Roll)
 
 section Scripts
 
-
 variable {y : Reel C Ω β}
 
 /-- Description of upper shot in terms of lower shot. -/
@@ -109,7 +112,7 @@ structure OpenScript (x : Reel C Ω α) (y : Reel C Ω β) (m : Script S K α) :
 structure Scripted (x : Reel C Ω α) (y : Reel C Ω β) (f : α → β) : Prop where
   port : y.port = f ∘ x.port
   cover {t : Clock} : 0 ≤ t → ∃ m, OpenScript x y m ∧ ∃ s, 0 ≤ s ∧ Play x y m s t
-  zero : ∃ A, OpenScript x y ⟨scale 0 A,0,0⟩
+  zero : ∃ A, OpenScript x y ⟨scale 0 A, 0, 0⟩
 
 variable {m : Script S K α} {γ : Type} {z : Reel C Ω' γ} {s t : Clock}
 
@@ -120,7 +123,6 @@ omit [Finite Ω] [Nonempty Ω] in
 lemma OpenScript.good_aug (hm : OpenScript x y m)
     (f : α → β) {T : Config S K (β × γ)} (hT : T.Good) : (m.augment f T).Good := by
   simp [Script.augment, hm.good, hT]
-
 
 lemma Play.bill (p : Play x y m s t) (port : y.port = f ∘ x.port)
     (hy : y.Pulse) (ht : 0 ≤ t) (v : Flavor K) {T : Config S K β} (hT : T.Good) :

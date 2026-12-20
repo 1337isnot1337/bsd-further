@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Coh
 public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Split
@@ -27,19 +28,18 @@ open CategoryTheory AG AG.Space
 
 /-- Elliptic geometry inputs. -/
 class EllInput : Prop where
-  projective (E : Curve) (A : Type) [CommRing A] [E.Smooth A] :
-    (E.X A).Projective
-
-  cartier (E : Curve) {F : Type} [Field F] [E.Smooth F] (Y : Space F) :
-    ((E.X F).prod Y).Cartier ((fst ..).comap (E.sz F))
-
-  injective {E : Curve} {F : Type} [Field F] [IsAlgClosed F] [E.Smooth F]
-    {ι : Type} [Finite ι] {c : ι → Color}
-    (L : Line (E.powX F c)) (n : ℤ) (hn : (n:F) ≠ 0) (q : ℕ) :
-    Function.Injective (L.Hpull (n • 𝟙 _) q)
-
-  nonzero_double (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F] :
-    ∃ b : pt F ⟶ E.X F, (2 : ℕ) • b ≠ 0
+  projective (E : Curve) (A : Type) [CommRing A] [E.Smooth A] : (E.X A).Projective
+  cartier (E : Curve) {F : Type} [Field F] [E.Smooth F] (Y : Space F)
+    : ((E.X F).prod Y).Cartier ((fst ..).comap (E.sz F))
+  injective
+    {E : Curve} {F : Type} [Field F] [IsAlgClosed F] [E.Smooth F]
+    {ι : Type} [Finite ι]
+    {c : ι → Color} (L : Line (E.powX F c))
+    (n : ℤ) (hn : (n : F) ≠ 0)
+    (q : ℕ)
+    : Function.Injective (L.Hpull (n • 𝟙 _) q)
+  nonzero_double (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F]
+    : ∃ b : pt F ⟶ E.X F, (2 : ℕ) • b ≠ 0
 
 attribute [local instance] EllInput.projective
 
@@ -55,8 +55,7 @@ abbrev coord (j : ι) : Curve := (c j).curve E
 abbrev tailColor (j : ι) : {i // i ≠ j} → Color := fun i => c i
 
 /-- Insert a constant in one coordinate. -/
-def insertAxis (j : ι) (b : pt F ⟶ (coord E c j).X F) :
-    E.powX F (tailColor c j) ⟶ E.powX F c :=
+def insertAxis (j : ι) (b : pt F ⟶ (coord E c j).X F) : E.powX F (tailColor c j) ⟶ E.powX F c :=
   piInsert (fun i => (coord E c i).X F) j (toPt _ ≫ b)
 
 lemma insertAxis_self (j : ι) (b : pt F ⟶ (coord E c j).X F) :

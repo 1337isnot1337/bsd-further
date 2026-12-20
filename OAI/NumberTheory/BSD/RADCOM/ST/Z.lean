@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -44,8 +45,7 @@ instance : Group (Z G) :=
 @[simp] lemma t_div (z w : Z G) : (z/w).t = z.t - w.t := rfl
 @[simp] lemma g_div (z w : Z G) : (z/w).g = z.g / w.g := rfl
 
-instance : MetricSpace (Z G) :=
-  .induced equivProdAux equivProdAux.injective inferInstance
+instance : MetricSpace (Z G) := .induced equivProdAux equivProdAux.injective inferInstance
 
 lemma dist_eq (z w : Z G) :
     dist z w = max (dist z.t w.t) (dist z.g w.g) := rfl
@@ -61,15 +61,16 @@ def equivProd : Z G ≃ᵢ ℝ × G where
 @[simp] lemma equivProd_apply (z : Z G) : equivProd z = (z.t, z.g) := rfl
 @[simp] lemma equivProd_symm_apply (p : ℝ × G) : equivProd.symm p = mk p.1 p.2 := rfl
 
-instance : ProperSpace (Z G) := LipschitzWith.properSpace
-  (f := equivProd) equivProd.toHomeomorph.isProperMap equivProd.isometry.lipschitzWith
+instance : ProperSpace (Z G) :=
+  LipschitzWith.properSpace (f := equivProd) equivProd.toHomeomorph.isProperMap
+    equivProd.isometry.lipschitzWith
 
 instance : IsIsometricSMul (Z G) (Z G) := by
   constructor
   intro a
   rw [isometry_iff_dist_eq]
   intro x y
-  change dist (a*x) (a*y) = _
+  change dist (a * x) (a * y) = _
   simp only [dist_eq, t_mul, g_mul, dist_add_left, dist_mul_left]
 
 instance : IsIsometricSMul (Z G)ᵐᵒᵖ (Z G) := by
@@ -77,7 +78,7 @@ instance : IsIsometricSMul (Z G)ᵐᵒᵖ (Z G) := by
   intro a
   rw [isometry_iff_dist_eq]
   intro x y
-  change dist (x*a.unop) (y*a.unop) = _
+  change dist (x * a.unop) (y * a.unop) = _
   simp only [dist_eq, t_mul, g_mul, dist_add_right, dist_mul_right]
 
 @[fun_prop] lemma continuous_t : Continuous (t : Z G → ℝ) := equivProd.continuous.fst
@@ -97,9 +98,9 @@ instance : IsIsometricSMul (Z G)ᵐᵒᵖ (Z G) := by
   equivProd.symm.continuous.measurable.comp (ht.prodMk hg)
 
 instance : IsTopologicalGroup (Z G) where
-  continuous_mul := continuous_mk ((continuous_t.comp continuous_fst).add
-    (continuous_t.comp continuous_snd)) ((continuous_g.comp continuous_fst).mul
-    (continuous_g.comp continuous_snd))
+  continuous_mul :=
+    continuous_mk ((continuous_t.comp continuous_fst).add (continuous_t.comp continuous_snd))
+      ((continuous_g.comp continuous_fst).mul (continuous_g.comp continuous_snd))
   continuous_inv := isometry_inv.continuous
 
 /-- Pure time translation. -/
@@ -124,8 +125,7 @@ def s (z : Z G) : ℍ[ℝ] := Real.exp (z.t / 2) • (z.g : ℍ[ℝ])
 end Z
 
 /-- Haar measure, normalized so the time marginal is Lebesgue. -/
-def kappa (G : QGroup) : Measure (Z G) :=
-  Measure.map Z.equivProd.symm (volume.prod G.haar)
+def kappa (G : QGroup) : Measure (Z G) := Measure.map Z.equivProd.symm (volume.prod G.haar)
 
 lemma kappa_fromProd :
     MeasurePreserving Z.equivProd.symm (volume.prod G.haar) (kappa G) :=
@@ -139,25 +139,27 @@ lemma kappa_time :
     MeasurePreserving Z.t (kappa G) volume := measurePreserving_fst.comp kappa_toProd
 
 instance : (kappa G).IsHaarMeasure where
-  toIsOpenPosMeasure :=
-    Z.equivProd.symm.continuous.isOpenPosMeasure_map Z.equivProd.symm.surjective
+  toIsOpenPosMeasure := Z.equivProd.symm.continuous.isOpenPosMeasure_map Z.equivProd.symm.surjective
   lt_top_of_isCompact K hK := by
     rw [kappa, Measure.map_apply Z.equivProd.symm.continuous.measurable hK.measurableSet]
     apply IsCompact.measure_lt_top
     exact Z.equivProd.symm.toHomeomorph.isCompact_preimage.2 hK
   map_mul_left_eq_self z :=
-    (kappa_fromProd.comp (((measurePreserving_add_left volume z.t).prod
-      (measurePreserving_mul_left G.haar z.g)).comp kappa_toProd)).map_eq
+    (kappa_fromProd.comp
+      (((measurePreserving_add_left volume z.t).prod (measurePreserving_mul_left G.haar z.g)).comp
+        kappa_toProd)).map_eq
 
 instance : (kappa G).IsMulRightInvariant where
   map_mul_right_eq_self z :=
-    (kappa_fromProd.comp (((measurePreserving_add_right volume z.t).prod
-      (measurePreserving_mul_right G.haar z.g)).comp kappa_toProd)).map_eq
+    (kappa_fromProd.comp
+      (((measurePreserving_add_right volume z.t).prod (measurePreserving_mul_right G.haar z.g)).comp
+        kappa_toProd)).map_eq
 
 instance : (kappa G).IsInvInvariant where
   inv_eq_self :=
-    (kappa_fromProd.comp (((volume : Measure ℝ).measurePreserving_neg.prod
-      G.haar.measurePreserving_inv).comp kappa_toProd)).map_eq
+    (kappa_fromProd.comp
+      (((volume : Measure ℝ).measurePreserving_neg.prod G.haar.measurePreserving_inv).comp
+        kappa_toProd)).map_eq
 
 lemma integral_kappa {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : Z G → E}
     (hf : Integrable f (kappa G)) :

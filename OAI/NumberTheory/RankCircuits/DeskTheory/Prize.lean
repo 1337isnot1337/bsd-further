@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Plant
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Plant
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -66,8 +66,7 @@ lemma prize_shape (b : Band) (f : α → 𝓞 K) {k r : ℝ} (hk : 1 < k) (hr : 
       dsimp [s,u] at *
       linarith
 
-def zone {L : Type} (w : Word S L α) (F : Frame S) (b : Band) :=
-  w.cut F (F.slab b) (F.slab_cell b)
+def zone {L : Type} (w : Word S L α) (F : Frame S) (b : Band) := w.cut F (F.slab b) (F.slab_cell b)
 
 lemma zone_mono {L : Type} [NormedField L] {N : Word S L α → ℝ}
     (h : Realizable.{1} N) (w : Word S L α) (F : Frame S)

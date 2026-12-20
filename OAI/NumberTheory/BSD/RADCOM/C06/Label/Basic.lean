@@ -24,9 +24,9 @@ open scoped Classical
 
 open scoped symmDiff
 
-variable {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
+variable
+  {R S : Type*} [Ring R] [MetricSpace R] [Ring S] [MetricSpace S]
   {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
-
 
 lemma rr_pos {x : R} : 0 < rr x ↔ x ≠ 0 := dist_pos
 
@@ -76,9 +76,8 @@ instance subring (A : Subring R) : RankedRing A where
   rr_mul_le_left x y := rr_mul_le_left (x : R) y
   rr_mul_le_right x y := rr_mul_le_right (x : R) y
   rr_add_of_orthogonal {x y} hx hy h h' :=
-    rr_add_of_orthogonal (x := (x : R)) (y := (y : R))
-      (congrArg Subtype.val hx) (congrArg Subtype.val hy)
-      (congrArg Subtype.val h) (congrArg Subtype.val h')
+    rr_add_of_orthogonal (x := (x : R)) (y := (y : R)) (congrArg Subtype.val hx)
+      (congrArg Subtype.val hy) (congrArg Subtype.val h) (congrArg Subtype.val h')
 
 end RankedRing
 
@@ -201,8 +200,7 @@ lemma law_eq_zero [Subsingleton R] : L.law = 0 := by
   rw [← Measure.measure_univ_eq_zero, ← L.event_eq_zero .univ]
   exact Subsingleton.elim _ _
 
-instance [Nontrivial R] : NeZero L.law :=
-  ⟨mt Measure.measure_univ_eq_zero.mpr L.law_univ_pos.ne'⟩
+instance [Nontrivial R] : NeZero L.law := ⟨mt Measure.measure_univ_eq_zero.mpr L.law_univ_pos.ne'⟩
 
 lemma prob_apply (s) : L.prob s = L.law s / L.law univ := by
   rw [prob, Measure.smul_apply, smul_eq_mul, mul_comm, div_eq_mul_inv]
@@ -220,7 +218,7 @@ lemma prob_eq_zero [Subsingleton R] : L.prob = 0 := by
   rw [prob, law_eq_zero, smul_zero]
 
 instance : IsZeroOrProbabilityMeasure L.prob := by
-  rcases subsingleton_or_nontrivial R with _|_
+  rcases subsingleton_or_nontrivial R with _ | _
   · rw [prob_eq_zero]
     infer_instance
   · infer_instance

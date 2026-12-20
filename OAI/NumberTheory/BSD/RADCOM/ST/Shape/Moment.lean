@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Full
 import OAI.NumberTheory.BSD.RADCOM.ST.Shape.RealParts
@@ -22,7 +23,8 @@ open scoped RealInnerProductSpace
 variable (G : QGroup)
 
 /-- Second moment of the real part. -/
-@[expose] public def moment : ℝ := ∫ g : G, (g : ℍ).re ^ 2 ∂G.haar
+@[expose]
+public def moment : ℝ := ∫ g : G, (g : ℍ).re ^ 2 ∂G.haar
 
 private lemma Mint (x : ℍ) :
     Integrable (fun g : G => ⟪(g : ℍ), x⟫ • (g : ℍ)) G.haar :=
@@ -30,8 +32,7 @@ private lemma Mint (x : ℍ) :
 
 private def M : ℍ →ₗ[ℝ] ℍ where
   toFun x := ∫ g : G, ⟪(g : ℍ), x⟫ • (g : ℍ) ∂G.haar
-  map_add' x y := by
-    simp only [inner_add_right, add_smul, integral_add (Mint G x) (Mint G y)]
+  map_add' x y := by simp only [inner_add_right, add_smul, integral_add (Mint G x) (Mint G y)]
   map_smul' c x := by simp only [real_inner_smul_right, mul_smul, integral_smul, RingHom.id_apply]
 
 private lemma inner_M (y x : ℍ) :
@@ -95,8 +96,7 @@ private lemma covariance (h : moment G ≤ 1/4) (x : ℍ) :
   rw [e]
   rfl
 
-private def SumRep (x : ℍ) : Prop :=
-  ∃ n : ℕ, 0 < n ∧ ∃ g : Fin n → G, ∑ i, (g i : ℍ) = x
+private def SumRep (x : ℍ) : Prop := ∃ n : ℕ, 0 < n ∧ ∃ g : Fin n → G, ∑ i, (g i : ℍ) = x
 
 variable {G}
 

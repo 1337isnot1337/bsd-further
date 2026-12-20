@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Input
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Scales
@@ -11,16 +12,19 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 
 open Sheet
 
-/-- A good world, with initial terms satisfying the dispersion hypotheses,
-provides the two diagram laws in an ultrapower. -/
+/--
+A good world, with initial terms satisfying the dispersion hypotheses,
+provides the two diagram laws in an ultrapower.
+-/
 class GridProduction [UPTheory] : Prop where
-  produce {T : Tower} [T.Laws]
-      {C : Sheet} [C.Length] [C.Complete] [C.Ab] [C.Tensor] [C.Rectangle]
-      [C.ProductLength] [C.Biexact] [C.Linear KB] [C.Compatible KB]
-      (scales : Scales C) {W : World T C} [W.Good] {p : Pairs}
-      (hp : p.Valid W.k W.pool)
-      (warm : W.Warm (p.work W.pool))
-      (U : Ultrafilter ℕ) [FreeUl U] :
-    GridInput W.k p (W.toPadGrid.map (UP.diag U C))
+  produce
+    {T : Tower} [T.Laws]
+    {C : Sheet} [C.Length] [C.Complete] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
+    [C.Biexact] [C.Linear KB] [C.Compatible KB]
+    (scales : Scales C)
+    {W : World T C} [W.Good]
+    {p : Pairs} (hp : p.Valid W.k W.pool) (warm : W.Warm (p.work W.pool))
+    (U : Ultrafilter ℕ) [FreeUl U]
+    : GridInput W.k p (W.toPadGrid.map (UP.diag U C))
 
 end OAI.NumberTheory.BSD.RADCOM.C05

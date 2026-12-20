@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.RigTasks
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Seed
@@ -55,9 +56,12 @@ namespace Rig
 
 public section
 
-variable {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords]
-    {P : GoodSet} [W.RRegular P] (r : Rig T W P)
-    {j : ℕ}
+variable
+  {T : Tower} [T.CoreBridge]
+  {W : Coh} [W.Coords]
+  {P : GoodSet} [W.RRegular P]
+  (r : Rig T W P)
+  {j : ℕ}
 
 lemma axes_mono (j) : r.y j ⊆ r.y (j+1) := by
   rw [r.insert_axis]
@@ -138,15 +142,15 @@ lemma has_extra (ha : A.DP (r.y 0)) {i k} (hi : i ∈ r.y 0) (hk : k % 8 = 0)
 
 end
 
-public theorem supplyThm
-    [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed] : SupplyThm where
+public theorem supplyThm [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
+    : SupplyThm where
   supply {T} _ _ _ {W} _ _ _ {P} _ _ _ _ {Y K} h {s} hs := by
     -- Engine and schedule
     obtain ⟨o, ho⟩ := BatchService.engine P K (h.primes .E) h.good h.tagged
     obtain ⟨d, hd⟩ := exists_run s
     let y : ℕ → Finset ℕ := Nat.rec s fun j => insert (d j).y
-    have ins (j) : y (j+1) = insert (d j).y (y j) := rfl
-    have mono (j) : y j ⊆ y (j+1) := Finset.subset_insert ..
+    have ins (j) : y (j + 1) = insert (d j).y (y j) := rfl
+    have mono (j) : y j ⊆ y (j + 1) := Finset.subset_insert ..
     have ne (j) : (y j).Nonempty := by
       cases j with
       | zero => exact hs.nonempty
@@ -154,13 +158,13 @@ public theorem supplyThm
     have axes (j) : ∀ i ∈ y j, color i = .E := by
       induction j with
       | zero =>
-          intro i hi
-          have := hs.mod i hi
-          exact ite_eq_left (by omega)
+        intro i hi
+        have := hs.mod i hi
+        exact ite_eq_left (by omega)
       | succ j ih =>
-          rw [ins, Finset.forall_mem_insert]
-          exact ⟨(d j).ey, ih⟩
-    have fresh (j) : y (j+1) \ y j = {(d j).y} := by
+        rw [ins, Finset.forall_mem_insert]
+        exact ⟨(d j).ey, ih⟩
+    have fresh (j) : y (j + 1) \ y j = {(d j).y} := by
       have hj : (d j).y ∉ y j :=
         Finset.disjoint_right.mp (ahead_aux hd ins (le_refl j)) (d j).y_supp
       rw [ins]
@@ -168,38 +172,48 @@ public theorem supplyThm
       simp
       grind
     -- Apply unfreezing to the input packet supply
-    have fit (j) :
-        let t := y (j+1) \ y j
-        let B := (d j).vertical
-        (WallDom.rat t).Valid B ∧ B.PosDefOn t ∧ B.Diagonal ∧
-          (B.restr t).detP * (ho.toExtern.bundle (d j)).rk = 1 := by
+    have fit (j)
+        : let t := y (j + 1) \ y j
+          let B := (d j).vertical
+          (WallDom.rat t).Valid B ∧ B.PosDefOn t ∧ B.Diagonal
+            ∧ (B.restr t).detP * (ho.toExtern.bundle (d j)).rk = 1 := by
       rw [fresh]
       have hp := (d j).dp_vertical
       refine ⟨hp.wallPD.valid, hp.pd, hp.diag, ?_⟩
       rw [volume_product hp, Finset.prod_singleton, Draw.vertical_y, ← W.r_widen]
       change _ * W.r (o.x (d j)) = _
       rw [ho.rank, one_div, mul_inv_cancel₀ (Rat.cast_pos.mpr (d j).w.a_pos).ne']
-    obtain ⟨q, m, wake, tower⟩ := C06.Transfer.Unfreeze.tower T
-      (fun j => (d j).vertical) (fun j => ho.toExtern.bundle (d j)) (h.primes .E)
-      mono fit fun j => h.supply _ (ne j) (axes j)
+    obtain ⟨q, m, wake, tower⟩ :=
+      C06.Transfer.Unfreeze.tower T
+        (fun j => (d j).vertical)
+        (fun j => ho.toExtern.bundle (d j))
+        (h.primes .E) mono fit
+        fun j => h.supply _ (ne j) (axes j)
 
-    exact ⟨{
-      Y, K
-      input := h
-      o
-      furnished := ho
-      y
-      draw := d
-      run := hd
-      axes := hs
-      insert_axis := ins
-      q, m
-      marked j := (tower j).2.1
-      armed j := ⟨(tower j).1.vmark_strong (tower j).2.1, axes j⟩
-      wake
-      iso j := (tower j).2.2.1
-      intertwine j := (tower j).2.2.2
-    }, rfl, rfl, rfl⟩
+    exact ⟨
+      {
+        Y
+        K
+        input := h
+        o
+        furnished := ho
+        y
+        draw := d
+        run := hd
+        axes := hs
+        insert_axis := ins
+        q
+        m
+        marked j := (tower j).2.1
+        armed j := ⟨(tower j).1.vmark_strong (tower j).2.1, axes j⟩
+        wake
+        iso j := (tower j).2.2.1
+        intertwine j := (tower j).2.2.2
+      },
+      rfl,
+      rfl,
+      rfl
+    ⟩
 
 end Rig
 

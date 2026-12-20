@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Present
@@ -68,8 +69,10 @@ end IsInd
 
 namespace IndicatorObj
 
-/- We expose the intrinsic structure the proof will use;
-not a global instance (RecognitionAPI supplies abstract instances). -/
+/-
+We expose the intrinsic structure the proof will use;
+not a global instance (RecognitionAPI supplies abstract instances).
+-/
 
 lemma val_injective : Function.Injective (val : IndicatorObj X → X) :=
   fun _ _ h => IndicatorObj.ext h

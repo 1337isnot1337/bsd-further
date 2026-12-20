@@ -13,8 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Bose
 open scoped Classical
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S A B C K : Type} {W : Finset S → ℝ}
-  [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
+variable {S A B C K : Type} {W : Finset S → ℝ} [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
 
 /-- A scored tensor. -/
 structure Device (S A : Type) where
@@ -24,15 +23,13 @@ structure Device (S A : Type) where
   isScore : loc.IsScore w
   val : X → A
 
-abbrev Reader (S K A : Type) [Field K] [AddCommMonoid A] [Module K A] :=
-  Device S (A →ₗ[K] K)
+abbrev Reader (S K A : Type) [Field K] [AddCommMonoid A] [Module K A] := Device S (A →ₗ[K] K)
 
 namespace Device
 
 /-- Map of coefficients. -/
 @[simps!]
-abbrev map (D : Device S A) (f : A → B) : Device S B :=
-  { D with val := fun x => f (D.val x) }
+abbrev map (D : Device S A) (f : A → B) : Device S B := { D with val := fun x => f (D.val x) }
 
 /-- Constant device with trivial layout. -/
 @[simps]
@@ -65,8 +62,7 @@ abbrev join (D : Device S A) (E : Device S B) (f : A → B → C) : Device S C w
 abbrev prod [Mul A] (D E : Device S A) : Device S A := D.join E (· * ·)
 
 @[simps]
-abbrev pi [CommMonoid A] {I : Type} [Fintype I] (D : I → Device S A) :
-    Device S A where
+abbrev pi [CommMonoid A] {I : Type} [Fintype I] (D : I → Device S A) : Device S A where
   X := ∀ i, (D i).X
   loc := .pi fun i => (D i).loc
   w := fun x => ∑ i, (D i).w (x i)
@@ -74,14 +70,14 @@ abbrev pi [CommMonoid A] {I : Type} [Fintype I] (D : I → Device S A) :
   val := fun x => ∏ i, (D i).val (x i)
 
 @[simps]
-abbrev bonus (D : Device S A) (c : ℝ) : Device S A :=
-  { D with
-    w := fun x => D.w x + c
-    isScore := D.isScore.add (.const _ _) }
+abbrev bonus (D : Device S A) (c : ℝ) : Device S A := {
+  D with
+  w := fun x => D.w x + c
+  isScore := D.isScore.add (.const _ _)
+}
 
 /-- Price of a device. -/
-def price (D : Device S K) : EReal :=
-  P.sector D.loc D.w D.val
+def price (D : Device S K) : EReal := P.sector D.loc D.w D.val
 
 lemma price_eq {D E : Device S K} (e : D.X ≃ E.X)
     (hl : D.loc.Local E.loc e)
@@ -103,12 +99,10 @@ section Read
 variable [AddCommMonoid A] [Module K A]
 
 @[simps!]
-abbrev read (R : Reader S K A) (D : Device S A) : Device S K :=
-  R.join D (fun l x => l x)
+abbrev read (R : Reader S K A) (D : Device S A) : Device S K := R.join D (fun l x => l x)
 
 /-- Price of pairing with a reader. -/
-def bill (R : Reader S K A) (D : Device S A) : EReal :=
-  (read R D).price P
+def bill (R : Reader S K A) (D : Device S A) : EReal := (read R D).price P
 
 /-- Contextual preorder. -/
 structure Le (D E : Device S A) : Prop where

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Word
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Gain
@@ -66,8 +67,7 @@ lemma concentration {f : Word n b → ℝ} {e c : ℝ} (pos : 0 < e)
   linarith [lip_step c0 lip a]
 
 /-- Distances bounded by scaled sqrt normalized Hamming. -/
-def Smooth (A : ℝ) (p : Price ℚ (Word n b)) : Prop :=
-  ∀ x y, hop p x y ≤ A ^ 2 / n * H x y
+def Smooth (A : ℝ) (p : Price ℚ (Word n b)) : Prop := ∀ x y, hop p x y ≤ A ^ 2 / n * H x y
 
 lemma diameter {A} {p : Price ℚ (Word n b)} (pos : 0 < A) (h : Smooth A p)
     (np : 0 < n) (x y) : p.d x y ≤ A := by

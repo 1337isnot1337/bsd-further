@@ -13,7 +13,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
-
 open PowerSeries _root_.OAI.NumberTheory.RankCircuits.XL.Quasi.Frame
 
 namespace Vertical
@@ -21,7 +20,7 @@ namespace Vertical
 variable {δ : Derivation ℤ QField QField} {p : Pack} {f : ZSer}
 
 def across (δ : Derivation ℤ QField QField) (s : PowerSeries ℂ) (u : Aff) : QField :=
-  (u.m:QField) * δ (incl (u.sub s))
+  (u.m : QField) * δ (incl (u.sub s))
 
 lemma across_e2 (hv : Vertical δ) (u : Aff) : across δ e2 u = 1 := by
   have z := hv.vanish u.pos (u.defect e2_moderate)
@@ -81,10 +80,9 @@ private lemma no_odd (n d : ZSer) (dn : d ≠ 0) (ord : order n = order d)
     one_pow, one_mul, ← two_mul] at hc
   exact mul_ne_zero two_ne_zero (order_eq_nat.mp oq).1 hc
 
-theorem removal (h : RoughHecke B a) {w : ℕ} (hp : p.Homog 2 w)
-    (hi : p.Irred (PowerSeries.mk a)) :
-    ∃ k, ∀ x ∈ p.s, x.i = k := by
-  obtain ⟨δ,hv⟩ := exists_vertical
+theorem removal (h : RoughHecke B a) {w : ℕ} (hp : p.Homog 2 w) (hi : p.Irred (PowerSeries.mk a))
+    : ∃ k, ∀ x ∈ p.s, x.i = k := by
+  obtain ⟨δ, hv⟩ := exists_vertical
   apply hi.fixed
   by_contra hn
   let f := PowerSeries.mk a
@@ -92,19 +90,18 @@ theorem removal (h : RoughHecke B a) {w : ℕ} (hp : p.Homog 2 w)
   let d := anomaly * p.marked Quad.l f
   have nn : n ≠ 0 := neg_ne_zero.mpr (mul_ne_zero h.series_ne hn)
   have dn : d ≠ 0 := mul_ne_zero anomaly_ne (hi.marked_l_ne hp h.series_ne)
-  have eq (u : Aff) :
-      incl (u.sub (castS d)) * across δ (intSeries a) u = incl (u.sub (castS n)) := by
+  have eq (u : Aff)
+      : incl (u.sub (castS d)) * across δ (intSeries a) u = incl (u.sub (castS n)) := by
     rw [← castS_mk]
     exact hv.across_eq hi.1 u
-  have ord := Reduction.orders B n d _ nn dn eq
-    (fun l hl hb => ⟨a l,across_trace δ h hl hb⟩)
+  have ord := Reduction.orders B n d _ nn dn eq (fun l hl hb => ⟨a l, across_trace δ h hl hb⟩)
   refine no_odd n d dn ord (δ (incl (intSeries a))) ?_ ?_
   · have e := eq (Aff.dil 1 one_ne_zero)
-    rw [across,Aff.sub_dil,Aff.sub_dil,Aff.sub_dil] at e
+    rw [across, Aff.sub_dil, Aff.sub_dil, Aff.sub_dil] at e
     simpa [Aff.dil] using e
   · have e := eq (Aff.twist 2 (by decide) 1)
-    rw [across,h.series_odd,map_neg,map_neg,Aff.sub_twist,Aff.sub_twist] at e
-    simpa [Aff.twist,root_two] using e
+    rw [across, h.series_odd, map_neg, map_neg, Aff.sub_twist, Aff.sub_twist] at e
+    simpa [Aff.twist, root_two] using e
 
 end Vertical
 end OAI.NumberTheory.RankCircuits.XL.Quasi

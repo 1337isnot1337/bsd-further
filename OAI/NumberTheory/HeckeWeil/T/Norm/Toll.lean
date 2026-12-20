@@ -73,8 +73,8 @@ lemma marks_level {s : X → ℝ} {T : X → K} {a} (h : ∀ x, T x ≠ 0 → s 
 end Tariff
 
 /-- Product matrix (many factors). -/
-def tpiMat {I : Type} [Fintype I] {A B : I → Type} (M : ∀ i, Matrix (B i) (A i) K) :
-    Matrix (∀ i, B i) (∀ i, A i) K :=
+def tpiMat {I : Type} [Fintype I] {A B : I → Type} (M : ∀ i, Matrix (B i) (A i) K)
+    : Matrix (∀ i, B i) (∀ i, A i) K :=
   Matrix.of fun y x => ∏ i, M i (y i) (x i)
 
 lemma Tariff.toll_pi {I : Type} [Fintype I] {A B : I → Type}

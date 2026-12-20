@@ -69,7 +69,7 @@ lemma chart_inc (c : E.Chart) (v w z) (T : Test (E.port v) E.Ω) :
     (π.chart c).inc v w z (T.pull π.act) = c.inc v w z T := by
   rw [Chart.inc,← chart_lead,← Test.widen_pull,← Test.add_pull,chart_q,chart_tax]; rfl
 
-def row (r : E.Row) : E.Row := ⟨r.taps.pull π.act,r.fee⟩
+def row (r : E.Row) : E.Row := ⟨r.taps.pull π.act, r.fee⟩
 
 lemma tapsAt_pull (l : List E.Row) (κ) :
     (tapsAt l κ).pull π.act = tapsAt (l.map π.row) κ := by
@@ -88,7 +88,7 @@ end Perm
 namespace Trace
 variable (τ : E.Trace) (π ρ : E.Perm)
 
-def perm : E.Trace := ⟨π.push τ.roots,τ.rows.map π.row,τ.earned⟩
+def perm : E.Trace := ⟨π.push τ.roots, τ.rows.map π.row, τ.earned⟩
 
 @[simp] lemma roots_perm : (τ.perm π).roots = π.push τ.roots := rfl
 

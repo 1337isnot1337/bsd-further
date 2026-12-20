@@ -63,23 +63,25 @@ lemma W_eq [WidthRules] : v.W = ‖v.a‖ := by simp [W, C, width_pair, cloud]
 variable [Fintype R]
 
 /-- Branch generator. -/
-@[reducible] def strand (x : Plane) (i : Bool) := Gen.wire ℚ R (dest x i)
+@[reducible]
+def strand (x : Plane) (i : Bool) := Gen.wire ℚ R (dest x i)
 
 /-- Switch generator. -/
-@[reducible] def dial (x : Plane) : Gen ℚ R := Gen.concat ∅ (strand x)
+@[reducible]
+def dial (x : Plane) : Gen ℚ R := Gen.concat ∅ (strand x)
 
 lemma full (x : Plane) : (dial (R := R) x).Full :=
   Gen.full_concat (strand x) (i := false) (Gen.full_wire ℚ R (dest x false)) _
 
 /-- Encode branch and wire indices. -/
-def flashIx (x : Plane) (p : Bool × R) : R × (dial (R := R) x).X :=
-  ⟨p.2, p.1, p.2⟩
+def flashIx (x : Plane) (p : Bool × R) : R × (dial (R := R) x).X := ⟨p.2, p.1, p.2⟩
 
 lemma flash_inj (x : Plane) : Function.Injective (flashIx (R := R) x) :=
   Function.LeftInverse.injective (g := fun p => (p.2.1, p.1)) (fun _ => rfl)
 
 /-- Flash (dial stub trimmed to support). -/
-@[reducible] def flash (x : Plane) (J : ℝ) : Feat ℚ :=
+@[reducible]
+def flash (x : Plane) (J : ℝ) : Feat ℚ :=
   (stub 1 (dial (R := R) x) J).comap (flashIx (R := R) x) (flash_inj (R := R) x)
 
 lemma flash_val (x : Plane) (J : ℝ) (p : Bool × R) : (flash x J).val p = 1 := by

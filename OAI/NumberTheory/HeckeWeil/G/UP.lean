@@ -29,16 +29,14 @@ instance : CoeFun (Patch U) (fun _ => ι → Prop) := ⟨Patch.on⟩
 
 instance : Top (Patch U) := ⟨⟨fun _ => True, Eventually.of_forall fun _ => trivial⟩⟩
 
-instance : Min (Patch U) :=
-  ⟨fun p q => ⟨fun i => p i ∧ q i, p.often.and q.often⟩⟩
+instance : Min (Patch U) := ⟨fun p q => ⟨fun i => p i ∧ q i, p.often.and q.often⟩⟩
 
 /-- Sections over a patch. -/
 abbrev Patch.Sec (p : Patch U) (X : ι → Type*) := ∀ i, p i → X i
 
 namespace UP
 
-def rel (U : Ultrafilter ι) (X : ι → Type*) :
-    Setoid (Σ p : Patch U, p.Sec X) where
+def rel (U : Ultrafilter ι) (X : ι → Type*) : Setoid (Σ p : Patch U, p.Sec X) where
   r a b := ∀ᶠ i in U, ∀ h k, a.2 i h = b.2 i k
   iseqv := {
     refl := fun _ => Eventually.of_forall fun _ _ _ => rfl
@@ -56,11 +54,9 @@ namespace UP
 
 variable {X : ι → Type*} {Y : ι → Type*} {Z : ι → Type*}
 
-def mk (p : Patch U) (x : p.Sec X) : UP U X :=
-  Quotient.mk (rel U X) ⟨p, x⟩
+def mk (p : Patch U) (x : p.Sec X) : UP U X := Quotient.mk (rel U X) ⟨p, x⟩
 
-def all (U : Ultrafilter ι) (x : ∀ i, X i) : UP U X :=
-  mk ⊤ fun i _ => x i
+def all (U : Ultrafilter ι) (x : ∀ i, X i) : UP U X := mk ⊤ fun i _ => x i
 
 instance [∀ i, Nonempty (X i)] : Nonempty (UP U X) :=
   ⟨all U (fun _ => Classical.choice inferInstance)⟩
@@ -110,14 +106,16 @@ lemma mk_surjective [∀ i, Nonempty (X i)] (p : Patch U) :
 
 instance [∀ i, Subsingleton (X i)] : Subsingleton (UP U X) where
   allEq a b := by
-    cases a; cases b
+    cases a
+    cases b
     exact mk_eq.mpr (Eventually.of_forall fun _ _ _ => Subsingleton.elim ..)
 
 def map (f : ∀ i, X i → Y i) : UP U X → UP U Y :=
   Quotient.lift
     (fun a => mk a.1 fun i h => f i (a.2 i h))
-    (fun _ _ h => mk_eq.mpr ((show ∀ᶠ _ in (U : Filter ι), _ from h).mono
-      (fun i e _ _ => congrArg (f i) (e ..))))
+    (fun _ _ h =>
+      mk_eq.mpr ((show ∀ᶠ _ in (U : Filter ι), _ from h).mono
+        (fun i e _ _ => congrArg (f i) (e ..))))
 
 @[simp] lemma map_mk (f : ∀ i, X i → Y i) (p : Patch U) (x : p.Sec X) :
     map f (mk p x) = mk p (fun i h => f i (x i h)) := rfl
@@ -126,14 +124,12 @@ def map (f : ∀ i, X i → Y i) : UP U X → UP U Y :=
     map f (all U x) = all U (fun i => f i (x i)) := rfl
 
 def map₂ (f : ∀ i, X i → Y i → Z i) : UP U X → UP U Y → UP U Z :=
-  Quotient.lift₂
-    (fun a b => mk (a.1 ⊓ b.1) fun i h => f i (a.2 i h.1) (b.2 i h.2))
-    (by
-      intro a b a' b' h k
-      refine mk_eq.mpr ?_
-      change ∀ᶠ i in (U : Filter ι), _ at h k
-      filter_upwards [h, k] with i hi ki s t
-      rw [hi _ t.1, ki _ t.2])
+  Quotient.lift₂ (fun a b => mk (a.1 ⊓ b.1) fun i h => f i (a.2 i h.1) (b.2 i h.2)) (by
+    intro a b a' b' h k
+    refine mk_eq.mpr ?_
+    change ∀ᶠ i in (U : Filter ι), _ at h k
+    filter_upwards [h, k] with i hi ki s t
+    rw [hi _ t.1, ki _ t.2])
 
 @[simp] lemma map₂_mk (f : ∀ i, X i → Y i → Z i) (p : Patch U)
     (x : p.Sec X) (y : p.Sec Y) :
@@ -142,8 +138,8 @@ def map₂ (f : ∀ i, X i → Y i → Z i) : UP U X → UP U Y → UP U Z :=
   exact mk_eq.mpr (Eventually.of_forall fun _ _ _ => rfl)
 
 /-- Ultraproduct commutes with a fixed finite product. -/
-def project {J : Type*} (a : UP U (fun i => J → X i)) : J → UP U X :=
-  fun j => map (fun _ x => x j) a
+def project {J : Type*} (a : UP U (fun i => J → X i)) : J → UP U X := fun j =>
+  map (fun _ x => x j) a
 
 lemma project_mk {J : Type*} (p : Patch U) (x : ∀ i, p i → J → X i) :
     project (mk p x) = fun j => mk p (fun i h => x i h j) := rfl

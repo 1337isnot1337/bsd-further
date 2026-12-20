@@ -16,7 +16,7 @@ open OAI.NumberTheory.RankCircuits
 
 public theorem arithmetic (haar : HW.HaarTraces) : Arithmetic := by
   have := placeAPI
-  obtain ⟨rh,setup⟩ := production Desk.luxury
+  obtain ⟨rh, setup⟩ := production Desk.luxury
   apply Down.finish haar rh setup
 
   -- Activation

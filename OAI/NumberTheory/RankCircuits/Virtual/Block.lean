@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Value
@@ -20,8 +21,9 @@ open Real (exp)
 variable {S : Scene} {L : Type} [NormedField L]
 
 open Chip
-variable {K α β γ : Type} [Field K] {v : K →+* L} {z w : Sig S L α}
-  {t u : Tape S L α} {f : β → α} {g : γ → β}
+variable
+  {K α β γ : Type} [Field K]
+  {v : K →+* L} {z w : Sig S L α} {t u : Tape S L α} {f : β → α} {g : γ → β}
 
 /-- Compilation job: target word at a center; avoid these slots. -/
 structure Job (S : Scene) (v : K →+* L) (α : Type) where
@@ -45,23 +47,25 @@ attribute [instance] Trial.fin Trial.ne
 
 variable {J : Job S v α}
 
-def Trial.after (x : Trial J) (p : Physical t) : Trial J :=
-  { x with W := x.W.after (p.copy x.surj) }
+def Trial.after (x : Trial J) (p : Physical t) : Trial J := {
+  x with
+  W := x.W.after (p.copy x.surj)
+}
 
 /-- Preparation block. -/
 structure Block (J : Job S v α) where
   tape : Tape S L α
   physical : Physical tape
   fresh : Disjoint J.avoid (used tape)
-  free (x : Trial J) (d : Disjoint (used x.W.tape \ used J.seed) (used tape)) :
-    x.W.eng.cost x.W.c (x.W.tape + copy x.f tape) = x.W.eng.cost x.W.c (x.W.tape + copy x.f J.seed)
+  free (x : Trial J) (d : Disjoint (used x.W.tape \ used J.seed) (used tape))
+    : x.W.eng.cost x.W.c (x.W.tape + copy x.f tape)
+      = x.W.eng.cost x.W.c (x.W.tape + copy x.f J.seed)
 
 instance : Preorder (Block J) := .lift Block.tape
 
-def Block.first (J : Job S v α) (p : Physical J.seed)
-    (a : Disjoint J.avoid (used J.seed)) : Block J :=
-  ⟨J.seed,p,a,fun _ _ => rfl⟩
-
+def Block.first (J : Job S v α) (p : Physical J.seed) (a : Disjoint J.avoid (used J.seed))
+    : Block J :=
+  ⟨J.seed, p, a, fun _ _ => rfl⟩
 
 variable {B C : Block J} {x : Trial J}
 

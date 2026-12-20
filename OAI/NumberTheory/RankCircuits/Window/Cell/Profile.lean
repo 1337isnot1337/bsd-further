@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 lemma bank_nonneg (X : ℝ) : 0 ≤ bank X := by unfold bank; positivity
 
 lemma jitter_pos (X : ℝ) : 0 < jitter X := by unfold jitter; positivity
@@ -81,8 +80,7 @@ lemma zCoeff_le : |zCoeff X| ≤ (2 * (bank X * 2))^2 := by
   gcongr
   exact abs_int_le (abs_fb X)
 
-def covAvg (φ t : ℝ) :=
-  ∫ a, ff a * clipCov φ (C X a.1 / t) (C X a.2 / t) ∂two
+def covAvg (φ t : ℝ) := ∫ a, ff a * clipCov φ (C X a.1 / t) (C X a.2 / t) ∂two
 
 lemma intable_cov (φ t : ℝ) :
     Integrable (fun a => ff a * clipCov φ (C X a.1 / t) (C X a.2 / t)) two :=
@@ -90,8 +88,7 @@ lemma intable_cov (φ t : ℝ) :
 
 variable (S : Set Nat.Primes) (θ : Nat.Primes → ℝ)
 
-def mixedAvg (t d : ℝ) :=
-  kernel S (fun q => covAvg X (ppAngle θ q) t) d
+def mixedAvg (t d : ℝ) := kernel S (fun q => covAvg X (ppAngle θ q) t) d
 
 lemma mixedAvg_int (t d : ℝ) :
     mixedAvg X S θ t d =
@@ -111,19 +108,14 @@ lemma mixedAvg_bound (t : ℝ) {d B : ℝ} (h : MixedBound S θ d B) :
   rw [mixedAvg_int]
   exact abs_weighted fun _ => h.2 ..
 
-def scalar (d : ℝ) :=
-  zCoeff X * Z S d + jitWeight X * mixedAvg X S θ (jitter X) d
+def scalar (d : ℝ) := zCoeff X * Z S d + jitWeight X * mixedAvg X S θ (jitter X) d
 
-def angular (d : ℝ) :=
-  mixedAvg X S θ 1 d
+def angular (d : ℝ) := mixedAvg X S θ 1 d
 
-def cellAvg (i d : ℝ) :=
-  scalar X S θ d + i * angular X S θ d
+def cellAvg (i d : ℝ) := scalar X S θ d + i * angular X S θ d
 
 def echoAvg (ζ g i d : ℝ) :=
-  cellAvg X S θ i d + exp (-g/2) * (
-    cellAvg X S θ (ζ*i) (g+d) +
-    cellAvg X S θ (ζ*i) (g-d))
+  cellAvg X S θ i d + exp (-g / 2) * (cellAvg X S θ (ζ * i) (g + d) + cellAvg X S θ (ζ * i) (g - d))
 
 end Palette
 

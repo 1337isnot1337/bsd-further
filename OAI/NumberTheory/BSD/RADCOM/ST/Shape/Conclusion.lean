@@ -29,16 +29,17 @@ public theorem infinite (haar : R.Haar) (tr : R.Trace a) : Infinite G := by
   intro h
   let U := Z.g ⁻¹' ({1} : Set G)
   have hop : IsOpen U := (isOpen_discrete _).preimage Z.continuous_g
-  obtain ⟨c,hc,h⟩ := VagueTendsto.near_support haar (x := (1 : Z G))
-    (by rw [Measure.support_eq_univ]; trivial) (hop.mem_nhds (by simp [U]))
-  obtain ⟨n,hn⟩ := h.exists
+  obtain ⟨c, hc, h⟩ :=
+    VagueTendsto.near_support haar (x := (1 : Z G)) (by rw [Measure.support_eq_univ]; trivial)
+      (hop.mem_nhds (by simp [U]))
+  obtain ⟨n, hn⟩ := h.exists
   rw [Rotation.window, Measure.map_apply (R.measurable_θ n) hop.measurableSet] at hn
-  obtain ⟨⟨p,ω⟩,he⟩ := nonempty_of_measure_ne_zero ((ENNReal.ofReal_pos.mpr hc).trans_le hn).ne'
+  obtain ⟨⟨p, ω⟩, he⟩ := nonempty_of_measure_ne_zero ((ENNReal.ofReal_pos.mpr hc).trans_le hn).ne'
   have et := tr p ω
   rw [show R.h p ω = 1 from he] at et
   simp only [OneMemClass.coe_one, Quaternion.re_one, mul_one] at et
   apply p.val.property.irrational_sqrt
-  exact ⟨(a p : ℚ)/2, by push_cast; linarith⟩
+  exact ⟨(a p : ℚ) / 2, by push_cast; linarith⟩
 
 private lemma taper {a : ℝ} (ha : a < 1) :
     ∃ f : ℝ → ℝ, Continuous f ∧ (∀ t, f t ≤ 1) ∧ (∀ t, t ∉ Ioo 0 1 → f t = 0) ∧
@@ -107,12 +108,12 @@ public theorem shape.{u} : Shape.{u} := by
   have := infinite haar tr
   apply QGroup.full_of_moment
   by_contra! h
-  obtain ⟨f, hf, hb, hz, ht⟩ := taper (a := 1 / (4 * G.moment))
-    ((div_lt_iff₀ (by linarith)).mpr (by linarith))
+  obtain ⟨f, hf, hb, hz, ht⟩ :=
+    taper (a := 1 / (4 * G.moment)) ((div_lt_iff₀ (by linarith)).mpr (by linarith))
   have cont : Continuous (test (G := G) f) := by unfold test; fun_prop
   have hc : HasCompactSupport (test (G := G) f) := by
-    apply HasCompactSupport.of_support_subset_isCompact
-      (Z.isCompact_t (isCompact_Icc (a := 0) (b := 1)))
+    apply HasCompactSupport.of_support_subset_isCompact (Z.isCompact_t (isCompact_Icc (a := 0)
+      (b := 1)))
     intro z h
     apply Ioo_subset_Icc_self
     by_contra hn
@@ -121,12 +122,12 @@ public theorem shape.{u} : Shape.{u} := by
     rw [integral_kappa (cont.integrable_of_hasCompactSupport hc)]
     simp only [test, integral_const_mul]
     rw [integral_mul_const, integral_mul_const, mul_assoc]
-    exact (div_lt_iff₀ (by linarith : 0 < 4*G.moment)).mp ht
-  obtain ⟨c,hc₁,hc₂⟩ := exists_between hlim
+    exact (div_lt_iff₀ (by linarith : 0 < 4 * G.moment)).mp ht
+  obtain ⟨c, hc₁, hc₂⟩ := exists_between hlim
   apply rankin c hc₁
   filter_upwards [((haar _ cont hc).comp tendsto_natCast_atTop_atTop).eventually
     (lt_mem_nhds hc₂)] with n hn
-  obtain ⟨s,hs,hle⟩ := window_le tr n hb hz (cont.integrable_of_hasCompactSupport hc)
-  exact ⟨s,hs,le_trans (le_of_lt hn) hle⟩
+  obtain ⟨s, hs, hle⟩ := window_le tr n hb hz (cont.integrable_of_hasCompactSupport hc)
+  exact ⟨s, hs, le_trans (le_of_lt hn) hle⟩
 
 end OAI.NumberTheory.BSD.RADCOM.ST

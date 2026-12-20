@@ -15,8 +15,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
 open Sheet Arr
 
-variable {T : Tower} {C : Sheet} {F G : Pen T C} {X Y : HMat ℕ → C.Cut}
-  {D : Set (HMat ℕ)} {u v d : HMat ℕ} {s t : T.A}
+variable
+  {T : Tower} {C : Sheet}
+  {F G : Pen T C} {X Y : HMat ℕ → C.Cut} {D : Set (HMat ℕ)} {u v d : HMat ℕ} {s t : T.A}
 
 lemma Stable.maps (h : F.Stable X) (hu : u ∈ F.dom) (hv : v ∈ F.dom)
     (hs : s ∈ T.H (v-u)) {x} (hx : x ∈ X u) : F.map u v s x ∈ X v :=

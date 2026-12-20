@@ -28,19 +28,22 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
 /-- Each list tests only a finite subset of a menu. -/
-theorem maximal_list_test {α : Type*} (P : List α → Prop) {s : Set α}
-    (h : ∀ l, (∀ b ∈ l, b ∈ s) → P l) :
-    ∃ t, s ⊆ t ∧ Maximal (fun t : Set α => ∀ l, (∀ b ∈ l, b ∈ t) → P l) t := by
-  refine Order.IsOfFiniteCharacter.exists_maximal
-    (F := {t | ∀ l, (∀ b ∈ l, b ∈ t) → P l}) ?_ h
+theorem maximal_list_test
+    {α : Type*} (P : List α → Prop) {s : Set α} (h : ∀ l, (∀ b ∈ l, b ∈ s) → P l)
+    : ∃ t, s ⊆ t ∧ Maximal (fun t : Set α => ∀ l, (∀ b ∈ l, b ∈ t) → P l) t := by
+  refine Order.IsOfFiniteCharacter.exists_maximal (F := {t | ∀ l, (∀ b ∈ l, b ∈ t) → P l}) ?_ h
   intro x
-  exact ⟨fun hx _ sub _ l hl => hx l fun b hb => sub (hl b hb),
-    fun hx l hl => hx _ (fun _ hb => hl _ hb) (List.finite_toSet l) l (fun _ hb => hb)⟩
+  exact ⟨
+    fun hx _ sub _ l hl => hx l fun b hb => sub (hl b hb),
+    fun hx l hl => hx _ (fun _ hb => hl _ hb) (List.finite_toSet l) l (fun _ hb => hb)
+  ⟩
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
-@[ext] structure Bid (s : Spec S) (D : Decor τ) where
+@[ext]
+structure Bid (s : Spec S) (D : Decor τ) where
   pile : Pile S D
   val : Money s.u
 
@@ -48,7 +51,7 @@ namespace Bid
 
 instance : CommMonoid (Bid s D) where
   mul b c := ⟨b.pile * c.pile, b.val + c.val⟩
-  one := ⟨1,0⟩
+  one := ⟨1, 0⟩
   npow n b := ⟨b.pile ^ n, n • b.val⟩
   npow_zero _ := Bid.ext (pow_zero _) (zero_nsmul _)
   npow_succ _ _ := Bid.ext (pow_succ ..) (succ_nsmul ..)
@@ -76,8 +79,7 @@ namespace Hand
 
 variable [ScoreAPI] {E : Hand s D} {a : ℝ} {m : Set (Bid s D)}
 
-def Safe (E : Hand s D) (a : ℝ) (b : Bid s D) : Prop :=
-  E.floor a b.pile ≤ ↑b.val
+def Safe (E : Hand s D) (a : ℝ) (b : Bid s D) : Prop := E.floor a b.pile ≤ ↑b.val
 
 def Admissible (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) : Prop :=
   ∀ l : List (Bid s D), (∀ b ∈ l, b ∈ m) → E.Safe a l.prod
@@ -106,8 +108,7 @@ lemma admissible_range {ι : Type*} (f : ι → Bid s D) :
       exact ⟨i :: k, rfl⟩
 
 /-- Maximal on the full domain. -/
-def Full (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) : Prop :=
-  Maximal (Admissible E a) m
+def Full (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) : Prop := Maximal (Admissible E a) m
 
 lemma Admissible.maximize (h : Admissible E a m) : ∃ n, m ⊆ n ∧ Full E a n := by
   exact maximal_list_test (fun l : List (Bid s D) => E.Safe a l.prod) h
@@ -295,13 +296,12 @@ lemma Full.minimum (stage : Stage E a) (h : Full E a m) (fund : Funded m) (hx : 
 
 /-! ## Prices read from a full menu -/
 
-structure Read (E : Hand s D) (a : ℝ) (m : Set (Bid s D))
-    (f : Pile S D → WithBot (Money s.u)) : Prop where
+structure Read (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) (f : Pile S D → WithBot (Money s.u))
+    : Prop where
   stage : Stage E a
   full : Full E a m
   ne_bot (x : Pile S D) : f x ≠ ⊥ ↔ x.Live
-  mem {x : Pile S D} (hx : x.Live) (v : Money s.u) :
-    (⟨x,v⟩ : Bid s D) ∈ m ↔ f x ≤ ↑v
+  mem {x : Pile S D} (hx : x.Live) (v : Money s.u) : (⟨x, v⟩ : Bid s D) ∈ m ↔ f x ≤ ↑v
 
 lemma Full.read (stage : Stage E a) (h : Full E a m) (fund : Funded m) :
     ∃ f, Read E a m f := by

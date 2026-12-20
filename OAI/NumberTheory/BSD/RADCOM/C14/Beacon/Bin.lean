@@ -201,8 +201,7 @@ def torGrid (N : ℕ) [NeZero N] : Chart (Dig N) N :=
 
 namespace Grid
 
-def top (h : ∀ g : G, N • g = 0) : Grid G N G :=
-  ⟨.id _, fun _ _ => id, h, fun g _ => ⟨g, rfl⟩⟩
+def top (h : ∀ g : G, N • g = 0) : Grid G N G := ⟨.id _, fun _ _ => id, h, fun g _ => ⟨g, rfl⟩⟩
 
 lemma kill_self (p : Grid G N A) (a : A) : N • a = 0 :=
   p.inj (by rw [map_nsmul, p.kill, map_zero])
@@ -251,9 +250,11 @@ lemma card [NeZero N] (p : Grid G N A) (c : Chart G D) (h : N ∣ D) : Nat.card 
 
 end Grid
 
-def chartOf [Finite G] [NeZero D] (f : G →+ Tor)
-    (hf : Function.Injective f) (hk : ∀ g : G, D • g = 0) (hc : Nat.card G = D^2) :
-    Chart G D where
+def chartOf
+    [Finite G] [NeZero D]
+    (f : G →+ Tor) (hf : Function.Injective f)
+    (hk : ∀ g : G, D • g = 0) (hc : Nat.card G = D ^ 2)
+    : Chart G D where
   val := f
   inj := hf
   kill g := by rw [← map_nsmul, hk, map_zero]
@@ -262,8 +263,9 @@ def chartOf [Finite G] [NeZero D] (f : G →+ Tor)
     let p := torGrid D
     obtain ⟨g, hg⟩ := p.lift_exists f (fun a => by rw [← map_nsmul, hk, map_zero])
     have hin : Function.Injective g := fun a b h => hf (by rw [← hg, ← hg, h])
-    let e : G ≃ Dig D := Fintype.equivOfCardEq (by
-      rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hc, card_dig])
+    let e : G ≃ Dig D :=
+      Fintype.equivOfCardEq (by
+        rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hc, card_dig])
     obtain ⟨b, rfl⟩ := p.full x hx
     obtain ⟨a, rfl⟩ := (Finite.injective_iff_surjective_of_equiv e).mp hin b
     exact ⟨a, (hg a).symm⟩

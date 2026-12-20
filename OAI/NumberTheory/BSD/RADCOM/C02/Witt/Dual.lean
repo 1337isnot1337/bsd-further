@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Cell
@@ -12,12 +13,14 @@ open OAI.NumberTheory.RankCircuits
 
 open Length
 
-variable {p : Nat.Primes}
-  {M : Type*} [AddCommGroup M] [Module (Ainf p) M]
+variable
+  {p : Nat.Primes} {M : Type*} [AddCommGroup M] [Module (Ainf p) M]
   {L U B : Submodule (Ainf p) M} {x : M} {a b : ℝ} {k : ℕ}
 
-/-- The fixed lower submodule contains the rectangle multiples of the ambient.
-All extension problems will require vanishing there. Precision k+1 positive. -/
+/--
+The fixed lower submodule contains the rectangle multiples of the ambient.
+All extension problems will require vanishing there. Precision k+1 positive.
+-/
 structure BoundCell (B : Submodule (Ainf p) M) (k : ℕ) (a : ℝ) : Prop where
   attain : Attain p a
   depth (x : M) : theta p a • x ∈ B

@@ -217,8 +217,7 @@ open QMat (unitRow)
 variable {x : QRow ℕ}
 
 /-- Attach an edge and link its tail to row x by a square derivative. -/
-def PSys.link (P : PSys) (e : Edge) (x : QRow ℕ) : PSys :=
-  ux (x - unitRow e.a) • P.bind {e}
+def PSys.link (P : PSys) (e : Edge) (x : QRow ℕ) : PSys := ux (x - unitRow e.a) • P.bind {e}
 
 @[simp] lemma PSys.link_apply (P : PSys) (e x T) :
     P.link e x T = ux (x - unitRow e.a) • P (insert e T) := by

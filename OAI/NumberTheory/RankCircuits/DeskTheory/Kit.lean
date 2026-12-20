@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Run
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Fresh
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -21,7 +21,8 @@ open Flow (Test Read Ctx Request)
 def Reel.ray [Finite Ω] [Nonempty Ω] (x : Reel C Ω α) (p : S.Site) : Prop :=
   x.price .cold (record p id) = 0
 
-@[reducible] def flavor : Option (FinPlace K) → Flavor K
+@[reducible]
+def flavor : Option (FinPlace K) → Flavor K
   | none => .cold
   | some v => .fin v
 
@@ -40,8 +41,8 @@ def setup (k : Kit C) : Setup K S where
   finite := Station.finite
   nonempty := Station.nonempty
   liquid x t := x.ready.liquid (fun w => manifest S K (t w))
-  cost v _ _ _ x _ e s t := (k.lab v).pay
-    ((Reel.pi fun i => (x i).reel.placeAt (s i)).rename e (.refl _)) t
+  cost v _ _ _ x _ e s t :=
+    (k.lab v).pay ((Reel.pi fun i => (x i).reel.placeAt (s i)).rename e (.refl _)) t
   ray x := x.reel.ray
   world := k.world
 
@@ -68,8 +69,7 @@ abbrev labels := ∀ i, (item c i).Ω
 def part (s : c.I → ℝ) (i : c.I) := (item c i).reel.placeAt (s i)
 
 /-- Rigging a context. -/
-def rig (s : c.I → ℝ) : Reel C (labels c) c.Ω :=
-  (Reel.pi (part c s)).rename c.symbols (.refl _)
+def rig (s : c.I → ℝ) : Reel C (labels c) c.Ω := (Reel.pi (part c s)).rename c.symbols (.refl _)
 
 lemma Q_eq (v) (s) (t) : c.Q v s t = (k.lab v).pay (rig c s) t := rfl
 

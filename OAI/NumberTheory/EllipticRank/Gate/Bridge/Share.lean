@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Bridge.Display
 public import OAI.NumberTheory.EllipticRank.LEX.Cash
@@ -19,8 +20,7 @@ variable {A : Type}
 def Share (τ : E.Trace) (X : Exact E.Ω) (f : E.Ω → A) (p : Packet E.flow A) : Prop :=
   ∃ z, τ.Coin X z (Kit.st p.desk.2) ∧ f = p.signal ∘ z
 
-variable {τ : E.Trace} {X : Exact E.Ω} {f : E.Ω → A}
-  {p : Packet E.flow A}
+variable {τ : E.Trace} {X : Exact E.Ω} {f : E.Ω → A} {p : Packet E.flow A}
 
 namespace Share
 variable (h : Share τ X f p)
@@ -59,7 +59,7 @@ lemma joint {s} {B F : Type} {g : E.Ω → B} {b : Deck E.flow B}
 end Share
 
 abbrev rangePacket (x : Station E.C (Set.range f)) : Packet E.flow A :=
-  ⟨E.bundle x,Subtype.val,Subtype.val_injective⟩
+  ⟨E.bundle x, Subtype.val, Subtype.val_injective⟩
 
 lemma rangePacket_share (x : Station E.C (Set.range f))
     (c : τ.Coin X (wrap f) x) :

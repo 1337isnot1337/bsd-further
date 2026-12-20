@@ -22,8 +22,7 @@ open Config
 variable {α β : Type}
 
 /-- Signal rate inside a station. -/
-def value (E : Env) (x : Station E.C α) (g : α → β) :=
-  x.reel.H g * (E.D / E.Z)
+def value (E : Env) (x : Station E.C α) (g : α → β) := x.reel.H g * (E.D / E.Z)
 
 attribute [local instance] Kit.flow_laws
 

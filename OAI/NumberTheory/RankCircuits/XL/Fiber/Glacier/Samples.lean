@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.High
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Fricke
@@ -37,8 +38,7 @@ lemma new_top (hx : New q n x) (hn : 2 ≤ n) :
 variable {A : Type*} [AddCommGroup A]
 
 variable (q) in
-def sample (f : M →+ A) (x : M) (g : Gq q) :=
-  f (hereG q g • x)
+def sample (f : M →+ A) (x : M) (g : Gq q) := f (hereG q g • x)
 
 lemma sample_one (f : M →+ A) (x : M) : sample q f x 1 = f x := by simp [sample]
 

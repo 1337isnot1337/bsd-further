@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Chip.Interface
@@ -43,22 +44,21 @@ variable [Finite α]
 def key : Sig S L α × Shape S.Site ↪ Aux S L :=
   Classical.choice (show #(Sig S L α × Shape S.Site) ≤ #(Aux S L) by
     have h := aleph0_le_mk (Aux S L)
-    have hl : #L ≤ #(Aux S L) :=
-      ⟨⟨Sum.inr ∘ Sum.inl, Sum.inr_injective.comp Sum.inl_injective⟩⟩
+    have hl : #L ≤ #(Aux S L) := ⟨⟨Sum.inr ∘ Sum.inl, Sum.inr_injective.comp Sum.inl_injective⟩⟩
     have hs : #(Shape S.Site) ≤ #(Aux S L) :=
       ⟨⟨Sum.inr ∘ Sum.inr, Sum.inr_injective.comp Sum.inr_injective⟩⟩
-    rw [mk_prod,lift_id,lift_id]
+    rw [mk_prod, lift_id, lift_id]
     refine mul_le_of_le h (MvPolynomial.cardinalMk_le_max.trans ?_) hs
     refine sup_le (sup_le ?_ ?_) h
-    · rw [mk_arrow,lift_id,lift_id]
+    · rw [mk_arrow, lift_id, lift_id]
       refine (power_le_power_right hl).trans ?_
       cases nonempty_fintype α
-      rw [mk_fintype α,power_natCast]
+      rw [mk_fintype α, power_natCast]
       exact power_nat_le h
-    · rw [Row,mk_sum,lift_id,lift_id,mk_nat]
+    · rw [Row, mk_sum, lift_id, lift_id, mk_nat]
       exact add_le_of_le h h le_rfl)
 
-def name (z : Sig S L α) (s : Shape S.Site) : Row S L := .inr (key (z,s))
+def name (z : Sig S L α) (s : Shape S.Site) : Row S L := .inr (key (z, s))
 
 lemma not_rows (z : Sig S L α) (s) : name z s ∉ rows S L := by simp [name,rows]
 
@@ -107,14 +107,12 @@ lemma free_used [Nonempty α] {c : Config S K α} {n p} (h : Free c t n z p) :
   | mul h g => exact vars_mul (has_used h) (has_used g)
 
 /-- Literal tap. -/
-def Lit (z : Sig S L α) (p : Line S.Site) (t : Tape S L α) :=
-  ∀ᶠ n in atTop, Has t n z (p n)
+def Lit (z : Sig S L α) (p : Line S.Site) (t : Tape S L α) := ∀ᶠ n in atTop, Has t n z (p n)
 
 variable {p q : Line S.Site}
 
 lemma Lit.mono (h : Lit z p t) (hu : t ≤ u) : Lit z p u :=
   Eventually.mono h fun _ ⟨e,he,h⟩ => ⟨e,Multiset.mem_of_le hu he,h⟩
-
 
 lemma fits_refl {X : Type} (p : Pair X) : p.Fits p := ⟨rfl,le_rfl⟩
 

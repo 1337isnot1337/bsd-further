@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Blend
 public import OAI.NumberTheory.RankCircuits.Aero.Wire
@@ -27,7 +28,6 @@ variable {d : Aero.Inner K L}
 
 section
 variable {S : Scene}
-
 
 lemma shift_mix (x : XCfg S K α) (t r s) :
     Mix t (shift r x) (shift s x) (shift ((1-t)*r+t*s) x) := by
@@ -183,8 +183,10 @@ lemma pair {p q : D.S.Site} {w} (h : Scene.Step p q w) :
   simpa [a] using r.wire (α:=α) a (w:=w)
     (by simpa [a, QPrice.dist] using r.good.step h)
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] (a : D.S.Apt E)
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+  (a : D.S.Apt E)
   {s g : Finset (FloorSpace E)}
 
 lemma diag (hs : s.Nonempty) :

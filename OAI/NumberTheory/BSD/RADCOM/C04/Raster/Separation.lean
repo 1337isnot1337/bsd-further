@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.UnaryLocal
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
@@ -91,7 +92,7 @@ private lemma ledge_eq [ProjectionAPI] {ι : Type} [Fintype ι] {d} {f : ι → 
     · filter_upwards [s.known l] with i hi
       exact (h.indep_packet hw.le hb i).mono (fun k => h.sheet_le (hm k) hi j t)
 
-variable [AngleAPI.{1,0}] [LocalAPI]
+variable [AngleAPI.{1, 0}] [LocalAPI]
 
 omit [GeometryAPI] in
 private lemma disjoint_sheet (hp : s.E.PGood p)
@@ -137,7 +138,7 @@ end Faced
 end Hatch
 
 namespace Study
-variable [ProjectionAPI] [AngleAPI.{1,0}] [LocalAPI]
+variable [ProjectionAPI] [AngleAPI.{1, 0}] [LocalAPI]
 variable (s : Study) (hx : s.p.Live s.E x) (hp : s.E.PGood p)
 variable (v : Sector F (some p)) (hm : A.h * logPrime p ≤ s.p.w x)
 variable (hb : 0 < β) (hr : RatReal t) (ht : 0 < t) {P : s.Pt} {u : QRow ℕ}

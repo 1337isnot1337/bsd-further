@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Bake
@@ -19,14 +20,11 @@ open scoped Quaternion
 namespace Germ
 namespace Usable
 
-variable [UPTheory] {T : Tower}
-  {ι κ : Type 1} {U : Ultrafilter ι} {H : Ultrafilter κ}
-  {W V D₀ D : Coh} [D₀.Here]
-  {G : QGroup}
-  {a : ℕ} {I : Type} [Fintype I]
-  {c : CalBase D₀ a I (ZSeq G ι)}
-  {p : c.Germ κ} {e : I → κ → Stencil T c.X}
-  (h : p.Usable row e H)
+variable
+  [UPTheory]
+  {T : Tower} {ι κ : Type 1} {U : Ultrafilter ι} {H : Ultrafilter κ} {W V D₀ D : Coh} [D₀.Here]
+  {G : QGroup} {a : ℕ} {I : Type} [Fintype I]
+  {c : CalBase D₀ a I (ZSeq G ι)} {p : c.Germ κ} {e : I → κ → Stencil T c.X} (h : p.Usable row e H)
   (M : Joint H D₀ D)
 include h
 
@@ -39,12 +37,11 @@ lemma pass (i ρ) {u} (hu : u ∈ all {1}) :
   rw [(h.adm i ρ).src M.toUltra hu] at hp
   exact hp
 
-variable [FlatTheory.{1,1,1}] [FreeUl U] [FreeUl H] [W.Here] [V.Here] [D.Here]
-  {F : W.Strong V} {Φ : CoreAction W G}
-  {L : Joint U V D₀} {R₀ : Rig F L Φ}
-  {M} {N : Joint (fubiniOn H (fun _ => U) Prod.mk) V D}
-  (ν : Limit.Flatten Prod.mk (fun _ => V) (fun _ => L) M N)
-  (vis : ∀ k, Visible R₀ (p.unary k))
+variable
+  [FlatTheory.{1, 1, 1}] [FreeUl U] [FreeUl H] [W.Here] [V.Here] [D.Here]
+  {F : W.Strong V} {Φ : CoreAction W G} {L : Joint U V D₀} {R₀ : Rig F L Φ} {M}
+  {N : Joint (fubiniOn H (fun _ => U) Prod.mk) V D}
+  (ν : Limit.Flatten Prod.mk (fun _ => V) (fun _ => L) M N) (vis : ∀ k, Visible R₀ (p.unary k))
 include ν vis
 
 open Pen
@@ -112,7 +109,7 @@ lemma vertical {R : Rig F N Φ} (hr : Rig.Flat ν (fun _ => R₀) R)
 end Usable
 end Germ
 
-public theorem bake [FlatTheory.{1,1,1}] : BakeThm where
+public theorem bake [FlatTheory.{1, 1, 1}] : BakeThm where
   bake := by
     intros
     rename_i ν vis h good

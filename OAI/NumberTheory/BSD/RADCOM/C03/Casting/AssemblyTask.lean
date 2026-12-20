@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Pattern
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Grading
@@ -33,13 +34,14 @@ lemma materialExists [Cell.ExactTheory] (S : Stage ν) (h : S.Refined) :
    h.robust, h.trimmed⟩
 
 class Assembly : Prop where
-  produce [RecognitionAPI.{1}] [CutAPI.{1}] [Cell.ExactTheory] [Stage.GridTheory]
-    {We : Type} {ν : We → ℝ}
-    {S : Stage ν} (m : Material S) :
-    ∃ (U : Studio) (P : Carpet U) (D : Drawing P ν), Pattern S D
+  produce
+    [RecognitionAPI.{1}] [CutAPI.{1}] [Cell.ExactTheory] [Stage.GridTheory]
+    {We : Type} {ν : We → ℝ} {S : Stage ν} (m : Material S)
+    : ∃ (U : Studio) (P : Carpet U) (D : Drawing P ν), Pattern S D
 
-theorem patternTheory [RecognitionAPI.{1}] [CutAPI.{1}] [Cell.ExactTheory]
-    [Stage.GridTheory] [Assembly] : PatternTheory where
+theorem patternTheory
+    [RecognitionAPI.{1}] [CutAPI.{1}] [Cell.ExactTheory] [Stage.GridTheory] [Assembly]
+    : PatternTheory where
   produce S h := Assembly.produce (materialExists S h).some
 
 end OAI.NumberTheory.BSD.RADCOM.C03.Casting

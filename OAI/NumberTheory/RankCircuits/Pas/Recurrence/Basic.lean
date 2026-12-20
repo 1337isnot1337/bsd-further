@@ -14,9 +14,9 @@ variable {X : Type*} [MetricSpace X]
 /-- Moving rays with quadratic Frobenius recurrence. -/
 structure Roll (o : X) (M : ℤ → ℝ → X → X) (θ C : ℝ) : Prop where
   /-- RMT only needs j≥0 (fills dummy M's arbitrarily at j<0). -/
-  recu : ∀ j, 0 ≤ j → ∀ x, M j x o = M (j+1) (2 * cos θ * x) (M (j+2) (-x) o)
+  recu : ∀ j, 0 ≤ j → ∀ x, M j x o = M (j + 1) (2 * cos θ * x) (M (j + 2) (-x) o)
   iso : ∀ j x, Isometry (M j x)
-  add : ∀ j x y, M j x (M j y o) = M j (x+y) o
+  add : ∀ j x y, M j x (M j y o) = M j (x + y) o
   speed : ∀ j x, dist (M j x o) o ≤ C * |x|
   comm0 : ∀ j x y, Function.Commute (M 0 y) (M j x)
   comm1 : ∀ j x y, Function.Commute (M 1 y) (M j x)
@@ -198,14 +198,13 @@ private lemma formula (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
     simp [va, vb, sin_sub, sin_add, cos_sub, cos_add]
     ring
 
-theorem formula_nn (j : ℤ) (hj : 0 ≤ j) (x : ℝ) :
-    M j x o = beam o M (va θ (j*θ)*x) (vb θ (j*θ)*x) :=
+theorem formula_nn (j : ℤ) (hj : 0 ≤ j) (x : ℝ)
+    : M j x o = beam o M (va θ (j * θ) * x) (vb θ (j * θ) * x) :=
   h.formula _ (.inl rfl) h.recu j hj x
 
 theorem formula_all
-    (hM : ∀ j x, M j x o = M (j+1) (2 * cos θ * x) (M (j+2) (-x) o))
-    (j : ℤ) (x : ℝ) :
-    M j x o = beam o M (va θ (j*θ)*x) (vb θ (j*θ)*x) :=
+    (hM : ∀ j x, M j x o = M (j + 1) (2 * cos θ * x) (M (j + 2) (-x) o)) (j : ℤ) (x : ℝ)
+    : M j x o = beam o M (va θ (j * θ) * x) (vb θ (j * θ) * x) :=
   h.formula _ (.inr rfl) (fun j _ => hM j) j trivial x
 
 end Roll

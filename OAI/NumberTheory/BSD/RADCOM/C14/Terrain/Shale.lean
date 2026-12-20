@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Climb
 public import OAI.NumberTheory.BSD.RADCOM.C14.Gadget.Defs
@@ -11,8 +12,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14.Terrain
 open OAI.NumberTheory.ShaFiniteness
 
 class Shale : Prop where
-  cliff {W : Coh} [W.Zonal] {p : Param} {E : Curve} {w : ℝ}
-    (P : Packets W p.d E) (h : P.Good w) :
-    Cliff P.vert (orbitRel p (E.grid p.D)) (E.stageSites p) P.D.p w
+  cliff {W : Coh} [W.Zonal] {p : Param} {E : Curve} {w : ℝ} (P : Packets W p.d E) (h : P.Good w)
+    : Cliff P.vert (orbitRel p (E.grid p.D)) (E.stageSites p) P.D.p w
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Terrain

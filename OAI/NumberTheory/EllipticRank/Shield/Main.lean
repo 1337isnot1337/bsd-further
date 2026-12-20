@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Shield.Split
@@ -51,10 +52,10 @@ lemma balance (h : (up t).Balance) : t.Balance := by
 end Reduce
 
 theorem wear {y : Trial true} (h : History y) : Wear y.toPlates := by
-  obtain ⟨z,root,r,span,s,b,F,pages,rfl,gau,split,mod,test⟩ := h
-  refine Deck.wear_of_balance (z := b.out) ⟨mod,test⟩ ?_
+  obtain ⟨z, root, r, span, s, b, F, pages, rfl, gau, split, mod, test⟩ := h
+  refine Deck.wear_of_balance (z := b.out) ⟨mod, test⟩ ?_
   intro idx t
   let : HIdx z.L := idx
   let : HIdx (r.trial span).L := idx
   apply Reduce.balance _ F
-  exact Split.balance _ gau ⟨mod.mono s.le,test⟩ split
+  exact Split.balance _ gau ⟨mod.mono s.le, test⟩ split

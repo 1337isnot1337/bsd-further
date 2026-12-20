@@ -23,9 +23,9 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open Eul
 open scoped Quaternion RealInnerProductSpace
 
-variable {T : Tower} {W : Coh} [T.Laws]
-  [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [GramTheory]
+variable
+  {T : Tower} {W : Coh}
+  [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [GramTheory]
 
 variable {F G K : Pen T W.C} {u v : HMat ℕ} {s t : Finset ℕ} {P Q : QMat ℕ ℕ}
 
@@ -71,8 +71,7 @@ lemma has_one (T : Tower) (W : Coh) [T.Laws] [W.Linear KB] :
     ∃ F : Pen T W.C, F.IsOne :=
   ⟨_, Pen.constant_isOne⟩
 
-structure Desk (T : Tower) (W : Coh)
-    [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] where
+structure Desk (T : Tower) (W : Coh) [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] where
   Y : Tests T W.N
   good : Y.Good
 
@@ -80,8 +79,7 @@ namespace Desk
 variable (y : Desk T W)
 
 /-- Gram (of a based family). -/
-def hg (F : Pen T W.C) : HMat ℕ :=
-  F.gram y.Y.c W.d 0
+def hg (F : Pen T W.C) : HMat ℕ := F.gram y.Y.c W.d 0
 
 lemma hg_on (F : Pen T W.C) : (y.hg F).On F.supp := F.gram_on ..
 
@@ -167,9 +165,9 @@ structure Transform (F G : Pen T W.C) (P : QMat ℕ ℕ) : Prop where
   right : G.Based
   rows : P.Rows G.supp
   cols : P.Cols F.supp
-  spect {K : Pen T W.C} : K.Based →
-    Disjoint F.supp K.supp → Disjoint G.supp K.supp →
-    y.hg (G.prod K) = (y.hg (F.prod K)).push (P + diagId K.supp)
+  spect {K : Pen T W.C}
+    : K.Based → Disjoint F.supp K.supp → Disjoint G.supp K.supp
+      → y.hg (G.prod K) = (y.hg (F.prod K)).push (P + diagId K.supp)
 
 lemma Transform.self {y : Desk T W} (m : y.Transform F G P) :
     y.hg G = (y.hg F).push P := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Cavity
@@ -119,7 +120,6 @@ private lemma ink_root_factor (hp : p ≠ 0) {G H A : ℂ⟦X⟧}
   rw [ht, map_mul] at hne e ⊢
   rw [mul_pow] at e
   exact ⟨_,⟨t,rfl⟩,mul_left_cancel₀ hn e,rfl,right_ne_zero_of_mul hne⟩
-
 
 lemma Fleck.value_zero (hp : p ≠ 0) {n} (hn : 0 < n) {G : ℂ⟦X⟧} {b}
     (h : Fleck R p n (G^p) b) (hg : G ∈ ink R) (hne : G ≠ 0) :

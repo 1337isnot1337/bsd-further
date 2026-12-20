@@ -18,8 +18,8 @@ open OAI.NumberTheory.Transcendence Tensor
 open Filter Topology
 open scoped Classical
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 open OAI.NumberTheory.HeckeWeil.T OAI.NumberTheory.HeckeWeil.T.Parity
 open OAI.NumberTheory.RankCircuits
@@ -187,7 +187,7 @@ lemma balance (u : Finset (Flavor K)) (hu : Team u) :
 end Sky
 
 public theorem parity : Parity := by
-  rintro K _ _ _ σ₀ E _ _ _ ⟨A,sy⟩
+  rintro K _ _ _ σ₀ E _ _ _ ⟨A, sy⟩
   refine A.clean sy A.morning_eq ?_
   intro s hs
   have := hs.to_subtype

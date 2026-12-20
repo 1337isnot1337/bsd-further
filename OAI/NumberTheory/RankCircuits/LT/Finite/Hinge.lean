@@ -14,23 +14,21 @@ open Filter Topology
 namespace Spot
 open GL2 Amp
 
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-    (v : Spot K (some p))
+variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes} (v : Spot K (some p))
 
 def iw : Subgroup (GL2 v.F) where
   carrier := {x | x ∈ v.ballG ∧ ‖x.c‖ < 1}
   one_mem' := ⟨v.ballG.one_mem, by simp⟩
   mul_mem' := by
-    rintro x y ⟨hx,cx⟩ ⟨hy,cy⟩
+    rintro x y ⟨hx, cx⟩ ⟨hy, cy⟩
     refine ⟨v.ballG.mul_mem hx hy, ?_⟩
     rw [mul_c]
     apply (IsUltrametricDist.norm_add_le_max ..).trans_lt
     rw [norm_mul, norm_mul]
-    exact max_lt
-      (lt_of_le_of_lt (mul_le_of_le_one_right (norm_nonneg _) (mem_ballG.mp hy).1) cx)
+    exact max_lt (lt_of_le_of_lt (mul_le_of_le_one_right (norm_nonneg _) (mem_ballG.mp hy).1) cx)
       (lt_of_le_of_lt (mul_le_of_le_one_left (norm_nonneg _) (mem_ballG.mp hx).2.2.2.1) cy)
   inv_mem' := by
-    rintro x ⟨hx,cx⟩
+    rintro x ⟨hx, cx⟩
     refine ⟨v.ballG.inv_mem hx, ?_⟩
     simpa [inv_c, (mem_ballG.mp hx).2.2.2.2]
 
@@ -47,14 +45,13 @@ lemma iw_compact : IsCompact (v.iw : Set (GL2 v.F)) :=
 
 def eI : Amp (GL2 (Ade K)) := (Amp.sub v.iw).push v.place.postG
 
-def U : Amp (GL2 (Ade K)) :=
-  v.rootQ • (v.eI * point (diagA v.P) * v.eI)
+def U : Amp (GL2 (Ade K)) := v.rootQ • (v.eI * point (diagA v.P) * v.eI)
 
 def CI (k n : ℕ) : Amp (GL2 (Ade K)) :=
-  (v.U^(k*(n+2)) - ((v.size : ℂ)⁻¹ ^ k) • (v.Z^k * v.U^(k*n))) * v.eI
+  (v.U ^ (k * (n + 2)) - ((v.size : ℂ)⁻¹ ^ k) • (v.Z ^ k * v.U ^ (k * n))) * v.eI
 
 def CS (k n : ℕ) : Amp (GL2 (Ade K)) :=
-  (adams (k*(n+2)) v.T v.Z - ((v.size : ℂ)⁻¹ ^ k) • (v.Z^k * adams (k*n) v.T v.Z)) * v.eK
+  (adams (k * (n + 2)) v.T v.Z - ((v.size : ℂ)⁻¹ ^ k) • (v.Z ^ k * adams (k * n) v.T v.Z)) * v.eK
 
 lemma eI_avg : v.eI.Avg (v.iw.map v.place.postG) :=
   (avg_sub v.iw_compact).push v.place.continuous_postG

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.ReelIso
@@ -7,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Config Clock Filter
 open scoped Topology NumberField
 
@@ -16,8 +16,7 @@ variable {Ω Ω' α β : Type}
 
 namespace Reel
 
-def unit (C : Costs S K) : Reel C Unit Unit :=
-  ⟨fun _ => 0,id⟩
+def unit (C : Costs S K) : Reel C Unit Unit := ⟨fun _ => 0, id⟩
 
 @[simp] lemma unit_shot (s) : (unit C).shot s = 0 := rfl
 @[simp] lemma unit_port : (unit C).port = id := rfl

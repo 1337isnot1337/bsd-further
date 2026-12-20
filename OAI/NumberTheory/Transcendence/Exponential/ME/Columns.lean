@@ -27,18 +27,18 @@ noncomputable section
 namespace OAI.NumberTheory.Transcendence.Exponential.ME
 
 /-- Fourier coefficients of E₂, E₄, E₆, parameterized by power and multiplier. -/
-def eisCoeff (p : ℕ) (c : ℤ) (n : ℕ) : ℤ :=
-  if n = 0 then 1 else c * ArithmeticFunction.sigma p n
+def eisCoeff (p : ℕ) (c : ℤ) (n : ℕ) : ℤ := if n = 0 then 1 else c * ArithmeticFunction.sigma p n
 
-def eis (p : ℕ) (c : ℤ) (q : ℂ) : ℂ :=
-  ∑' n : ℕ, eisCoeff p c n * q ^ n
+def eis (p : ℕ) (c : ℤ) (q : ℂ) : ℂ := ∑' n : ℕ, eisCoeff p c n * q ^ n
 
 abbrev eq2 := eis 1 (-24)
 abbrev eq4 := eis 3 240
 abbrev eq6 := eis 5 (-504)
 
-/-- Column indices: fibre degree index, second-coordinate exponent
-index, modular power index. There are `d*d*k` such columns. -/
+/--
+Column indices: fibre degree index, second-coordinate exponent
+index, modular power index. There are `d*d*k` such columns.
+-/
 abbrev Col (k d : ℕ) := Fin d × Fin d × Fin k
 
 section
@@ -72,17 +72,14 @@ lemma weight : 4 * c.b + 6 * c.a + c.e = 12 * k + c.x := by
   omega
 
 /-- The column before including the exponential-polynomial factor. -/
-def val {R : Type*} [CommSemiring R] (E4 E6 X B : R) : R :=
-  E4 ^ c.b * E6 ^ c.a * X ^ c.x * B ^ c.e
+def val {R : Type*} [CommSemiring R] (E4 E6 X B : R) : R := E4 ^ c.b * E6 ^ c.a * X ^ c.x * B ^ c.e
 
-def cusp (q X Y : ℂ) : ℂ :=
-  c.val (eq4 q) (eq6 q) X (eq2 q * X + 12 * Y)
+def cusp (q X Y : ℂ) : ℂ := c.val (eq4 q) (eq6 q) X (eq2 q * X + 12 * Y)
 
 end Col
 
 /-- `r`-th derivative at zero of `t^i exp(nt)`. -/
-def jet (r n i : ℕ) : ℕ :=
-  r.descFactorial i * n ^ (r - i)
+def jet (r n i : ℕ) : ℕ := r.descFactorial i * n ^ (r - i)
 
 /-- Coefficients specifying an auxiliary function. -/
 abbrev ArrayCoeff (k d L : ℕ) := (Col k d × Fin L) → ℤ
@@ -126,11 +123,10 @@ abbrev ArrayCoeff := ME.ArrayCoeff p.k p.d p.L
 /-- Nonzero certificate, tests small throughout a deep cusp chart. -/
 structure Deep (c V : ℝ) (θ : ℂ) (P : p.ArrayCoeff) : Prop where
   nz : P ≠ 0
-  coefficients (r : ℕ) (hr : r < p.tests) (j : Col p.k p.d) :
-    |(P.test r j : ℝ)| ≤ Real.exp ((p.1 : ℝ) ^ 2 * p.k)
-  small (r : ℕ) (hr : r < p.tests) (q X : ℂ)
-    (hq : ‖q‖ ≤ Real.exp (-c * p.depth)) (hX : ‖X‖ ≤ V) :
-    ‖P.testCusp r q X θ‖ ≤ Real.exp (-((p.1 : ℝ) ^ 43 * p.k))
+  coefficients (r : ℕ) (hr : r < p.tests) (j : Col p.k p.d)
+    : |(P.test r j : ℝ)| ≤ Real.exp ((p.1 : ℝ) ^ 2 * p.k)
+  small (r : ℕ) (hr : r < p.tests) (q X : ℂ) (hq : ‖q‖ ≤ Real.exp (-c * p.depth)) (hX : ‖X‖ ≤ V)
+    : ‖P.testCusp r q X θ‖ ≤ Real.exp (-((p.1 : ℝ) ^ 43 * p.k))
 
 end Param
 

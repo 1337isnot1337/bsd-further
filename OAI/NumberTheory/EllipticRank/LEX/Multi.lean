@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Extension
@@ -32,11 +33,9 @@ def pre (x : Reel C Ω α) : Reel C Ω α where
   shot s := x.shot (drop m.n s) + Shot.pull x.port (m.cue s)
 
 /-- Reel after the attachment and port switch. -/
-def emit (x : Reel C Ω α) : Reel C Ω β :=
-  (m.pre x).rebase m.out (-m.depth)
+def emit (x : Reel C Ω α) : Reel C Ω β := (m.pre x).rebase m.out (-m.depth)
 
-def script (s : Clock) : Script S K α :=
-  ⟨(m.cue s).cfg, (m.cue s).q, m.depth s⟩
+def script (s : Clock) : Script S K α := ⟨(m.cue s).cfg, (m.cue s).q, m.depth s⟩
 
 variable {m} {x : Reel C Ω α}
 
@@ -55,15 +54,14 @@ structure Booked (m : Multi C α β) (x : Reel C Ω α) : Prop where
   depth : Short m.n m.depth
   good (s) : (m.cue s).cfg.Good
   depth_pos {s} : 0 ≤ s → 0 ≤ m.depth s
-  depth_add (s t) : m.depth (s+t) = m.depth s + m.depth t
+  depth_add (s t) : m.depth (s + t) = m.depth s + m.depth t
   depth_smul (r : ℝ) (s) : m.depth (r • s) = r * m.depth s
-  adv (s t) : (m.cue s).Adv (m.cue t) (m.cue (s+t))
+  adv (s t) : (m.cue s).Adv (m.cue t) (m.cue (s + t))
   hom {r : ℝ} : 0 ≤ r → ∀ s, m.cue (r • s) = Shot.scale r (m.cue s)
   onto : Function.Surjective m.out
   held (s) : (m.cue s).cfg.Holds (S.core (m.depth s)) m.out
-  capture (a : Clock) :
-    Tendsto (fun s => x.price .cold (m.cue (s-a)).cfg - (m.cue (s-a)).q)
-      horizon (𝓝 0)
+  capture (a : Clock)
+    : Tendsto (fun s => x.price .cold (m.cue (s - a)).cfg - (m.cue (s - a)).q) horizon (𝓝 0)
 
 lemma pre_bill (v : Flavor K) (s : Clock) :
     ((m.pre x).shot s).bill v =

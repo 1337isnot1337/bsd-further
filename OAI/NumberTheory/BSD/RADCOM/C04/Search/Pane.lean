@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Plan
 
@@ -25,8 +26,7 @@ section
 
 variable {L : Type*} [RankLat L] {ι κ : Type*}
 
-def stack (x : L) (P : ι → L) (s : Finset ι) : L :=
-  x ⊔ s.sup P
+def stack (x : L) (P : ι → L) (s : Finset ι) : L := x ⊔ s.sup P
 
 lemma stack_empty (x : L) (P : ι → L) : stack x P ∅ = x := by simp [stack]
 
@@ -134,8 +134,7 @@ variable {g n k : ℕ} {L : Type 1}
 namespace Atlas
 
 /-- A shape on any label of this axis (earlier labels fixed). -/
-def onLabel (A : Atlas g n L) (r : Frame g n k) {i : Axis g}
-    (a : Lab n i) (s : Shape n i) : L :=
+def onLabel (A : Atlas g n L) (r : Frame g n k) {i : Axis g} (a : Lab n i) (s : Shape n i) : L :=
   A.put (r.withLab i a) s
 
 variable (A : Atlas g n L) (r : Frame g n k) {i : Axis g}
@@ -161,8 +160,9 @@ end Atlas
 variable [RankLat L]
 
 /-- Pane invariant. -/
-structure Pane (A : Atlas g n L) (r : Frame g n k) (l : ℕ)
-    (W : Window L) (c : Set (Coord g n)) (ρ : ℝ) : Prop where
+structure Pane
+    (A : Atlas g n L) (r : Frame g n k) (l : ℕ) (W : Window L) (c : Set (Coord g n)) (ρ : ℝ)
+    : Prop where
   start : l = 0 → W = .root
   box : Box (early g l) c ρ
   rank : W.step.rank = ρ
@@ -172,8 +172,7 @@ structure Pane (A : Atlas g n L) (r : Frame g n k) (l : ℕ)
 
 namespace Pane
 
-variable {A : Atlas g n L} {r : Frame g n k}
-  {W : Window L} {c : Set (Coord g n)} {ρ : ℝ}
+variable {A : Atlas g n L} {r : Frame g n k} {W : Window L} {c : Set (Coord g n)} {ρ : ℝ}
 
 lemma root (ok : A.Ok) (one : total L = 1) :
     Pane A r 0 .root Set.univ 1 := by

@@ -19,8 +19,7 @@ variable {σ τ : Type} {S T U : Signals σ} {M : Moves σ} {k l : ℕ}
 
 def Signals.free (S : Signals σ) : Signals σ := S ∪ Set.range fun b _ => b
 
-def Signals.pull (S : Signals σ) (f : τ → σ) : Signals τ :=
-  (· ∘ f) '' S
+def Signals.pull (S : Signals σ) (f : τ → σ) : Signals τ := (· ∘ f) '' S
 
 lemma Signals.free_mono (h : S ⊆ T.free) : S.free ⊆ T.free :=
   Set.union_subset h Set.subset_union_right
@@ -30,16 +29,15 @@ lemma Signals.pull_free (f : τ → σ) : (S.pull f).free = S.free.pull f := by
 
 /-- Operation to derive one new signal: a binary Boolean function or a move. -/
 inductive Op (M : Moves σ) (S : Signals σ) : (σ → Bool) → Prop
-  | compute (f : Bool → Bool → Bool) {x y} (hx : x ∈ S.free) (hy : y ∈ S.free) :
-      Op M S (fun s => f (x s) (y s))
-  | shift {f x} (hf : f ∈ M) (hx : x ∈ S.free) :
-      Op M S (x ∘ f)
+  | compute (f : Bool → Bool → Bool) {x y} (hx : x ∈ S.free) (hy : y ∈ S.free)
+    : Op M S (fun s => f (x s) (y s))
+  | shift {f x} (hf : f ∈ M) (hx : x ∈ S.free) : Op M S (x ∘ f)
 
 /-- Can derive all signals in T from S for cost ≤ k, given moves M. -/
 inductive Makes (M : Moves σ) : Signals σ → Signals σ → ℕ → Prop
   | free {S T : Signals σ} {k : ℕ} (h : T ⊆ S.free) : Makes M S T k
-  | step {S T : Signals σ} {k : ℕ} {z} (hz : Op M S z) (more : Makes M (insert z S) T k) :
-      Makes M S T (k + 1)
+  | step {S T : Signals σ} {k : ℕ} {z} (hz : Op M S z) (more : Makes M (insert z S) T k)
+    : Makes M S T (k + 1)
 
 namespace Makes
 
@@ -172,8 +170,7 @@ export Bus (Pin send)
 /-- Bit width of an encoding (assuming finitely many pins). -/
 def width (α : Type) [Bus α] : ℕ := Nat.card (Pin α)
 
-variable {α β : Type} [Bus α] [Bus β] {D : Deck σ}
-  {x : σ → α} {y : σ → β}
+variable {α β : Type} [Bus α] [Bus β] {D : Deck σ} {x : σ → α} {y : σ → β}
 
 lemma Bus.card (α : Type) [Bus α] [Finite (Pin α)] : Nat.card α ≤ 2 ^ width α :=
   (Nat.card_le_card_of_injective _ (Bus.inj (α := α))).trans
@@ -182,8 +179,7 @@ lemma Bus.card (α : Type) [Bus α] [Finite (Pin α)] : Nat.card α ≤ 2 ^ widt
 lemma Bus.finite (α : Type) [Bus α] [Finite (Pin α)] : Finite α :=
   Finite.of_injective _ (Bus.inj (α := α))
 
-def signals (x : σ → α) : Signals σ :=
-  Set.range (fun i s => send (x s) i)
+def signals (x : σ → α) : Signals σ := Set.range (fun i s => send (x s) i)
 
 lemma signals_pull (x : σ → α) (f : τ → σ) :
     (signals x).pull f = signals (x ∘ f) :=
@@ -193,15 +189,12 @@ def Deck.src (x : σ → α) : Deck σ := { wires := signals x }
 
 def Deck.own (α : Type) [Bus α] := Deck.src (@id α)
 
-def Deck.add (D : Deck σ) (x : σ → α) : Deck σ :=
-  { D with wires := D.wires ∪ signals x }
+def Deck.add (D : Deck σ) (x : σ → α) : Deck σ := { D with wires := D.wires ∪ signals x }
 
-def Deck.pull (D : Deck σ) (f : τ → σ) : Deck τ :=
-  { wires := D.wires.pull f }
+def Deck.pull (D : Deck σ) (f : τ → σ) : Deck τ := { wires := D.wires.pull f }
 
 /-- Cost of deriving the tuple x of signals. -/
-def Cost (D : Deck σ) (x : σ → α) (k : ℕ) : Prop :=
-  Makes D.moves D.wires (signals x) k
+def Cost (D : Deck σ) (x : σ → α) (k : ℕ) : Prop := Makes D.moves D.wires (signals x) k
 
 /-- Gate count bound for implementing f. -/
 def Gates (f : α → β) (k : ℕ) := Cost (.own α) f k
@@ -275,7 +268,8 @@ lemma Cost.eval {x : σ → ∀ i, A i} (h : Cost D x k) (i : ι) :
   h.makes.restrict (by rintro _ ⟨j, rfl⟩; exact ⟨⟨i, j⟩, rfl⟩)
 
 /-- Finite sum with only a Finite assumption. -/
-@[oom_hint] def tally [Finite ι] (f : ι → ℕ) : ℕ :=
+@[oom_hint]
+def tally [Finite ι] (f : ι → ℕ) : ℕ :=
   letI := Fintype.ofFinite ι
   ∑ i, f i
 

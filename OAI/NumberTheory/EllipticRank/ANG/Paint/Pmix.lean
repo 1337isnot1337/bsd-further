@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Trim
@@ -20,11 +21,10 @@ variable {ι : Type} [Fintype ι] {a : Chart S ι} {k : Sector ι}
 variable {w : World S p α} {U : Set (Space ι)}
 variable {F : Frame S}
 
-abbrev iproj (w : World S p α) (F : Frame S) (U : Set F.M)
-    (x : α → ℤ) := w.proj F U (fun u => (x u : Ainf p))
+abbrev iproj (w : World S p α) (F : Frame S) (U : Set F.M) (x : α → ℤ) :=
+  w.proj F U (fun u => (x u : Ainf p))
 
-def Bare (w : World S p α) (F : Frame S) (U : Set F.M) (x : α → ℤ) : Prop :=
-  iproj w F U x = 0
+def Bare (w : World S p α) (F : Frame S) (U : Set F.M) (x : α → ℤ) : Prop := iproj w F U x = 0
 
 lemma bare_zero {U : Set F.M} : Bare w F U 0 := by
   unfold Bare iproj
@@ -136,12 +136,13 @@ lemma shim_inside {c : Stripe K A} {r : ℝ}
   have lt := v.trans ((mul_le_of_le_one_left j.pos.le (by linarith : 1-δ ≤ 1)).trans_lt (j.lt.trans p))
   exact ⟨⟨a,b,m.trans u,lt⟩, ⟨u,q⟩, ⟨by linarith,v,p⟩⟩
 
-def Inky (a : Chart S ι) (z : Sector ι) (T : SKU K A) (trim : ℝ) (d : Desk P α)
-    (x : α → A → ℤ) : Prop :=
-  ∀ v, ∀ c ∈ T.stripes, ∀ j, SKU.In c trim j →
-    ∀ U : Set (Space ι), IsCell U → U ⊆ (frame a).slab j →
-    (∀ q ∈ U, mom ι q ∈ z.cone) →
-      (d.world v).Tag (frame a) U (v.2.comp c.emb) c.m (c.form ∘ x)
+def Inky (a : Chart S ι) (z : Sector ι) (T : SKU K A) (trim : ℝ) (d : Desk P α) (x : α → A → ℤ)
+    : Prop :=
+  ∀ v, ∀ c ∈ T.stripes, ∀ j,
+    SKU.In c trim j
+      → ∀ U : Set (Space ι),
+        IsCell U → U ⊆ (frame a).slab j → (∀ q ∈ U, mom ι q ∈ z.cone)
+          → (d.world v).Tag (frame a) U (v.2.comp c.emb) c.m (c.form ∘ x)
 
 lemma pmix_inky [Finite A] {T : SKU K A} {r : ℝ} {d : Desk P α}
     (hw : ∀ v, (d.world v).Forward)

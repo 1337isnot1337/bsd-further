@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Maps
@@ -16,8 +17,7 @@ open AG AG.Space QMat CategoryTheory Curve
 variable {E : Curve} {ι κ : Type}
 variable {L M : Line (Box E ι)} {w u : HMat ι}
 
-def model (E : Curve) (w : HMat ι) : Line (Box E ι) :=
-  E.width .none pureE w
+def model (E : Curve) (w : HMat ι) : Line (Box E ι) := E.width .none pureE w
 
 /-- Line of doubled width, defined over Q. -/
 structure Tracks (L : Line (Box E ι)) (w : HMat ι) : Prop where

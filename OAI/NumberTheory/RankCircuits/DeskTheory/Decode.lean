@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Lab
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Lab
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config
 open Flow (Ports Test Read)
@@ -30,13 +30,11 @@ lemma test_contains {t : Test P α} {r} (hr : r ∈ t) : ∃ u, t = {r} + u := b
   obtain ⟨u,h⟩ := Multiset.exists_cons_of_mem (show _ ∈ t.reads from hr)
   exact ⟨u,h.trans (Multiset.singleton_add ..).symm⟩
 
-def foldTest {M : Type*} [AddCommMonoid M] (F : Read P α → M) :
-    Test P α →+ M where
+def foldTest {M : Type*} [AddCommMonoid M] (F : Read P α → M) : Test P α →+ M where
   toFun t := (t.reads.map F).sum
   map_zero' := rfl
   map_add' t u := by
-    rw [show (t+u).reads = t.reads + u.reads from rfl,
-      Multiset.map_add, Multiset.sum_add]
+    rw [show (t + u).reads = t.reads + u.reads from rfl, Multiset.map_add, Multiset.sum_add]
 
 lemma fold_single {M : Type*} [AddCommMonoid M] (F : Read P α → M) (r) :
     foldTest F {r} = F r := Multiset.sum_singleton _
@@ -44,16 +42,16 @@ lemma fold_single {M : Type*} [AddCommMonoid M] (F : Read P α → M) (r) :
 /-- Probe queries. -/
 def tape : Test P α →+ Tape P α :=
   foldTest fun
-    | ⟨_,.exact _,_⟩ => 0
-    | ⟨d,.probe l,f⟩ => Tape.read d l f
+    | ⟨_, .exact _, _⟩ => 0
+    | ⟨d, .probe l, f⟩ => Tape.read d l f
 
 variable (S : Scene) (K : Type) [Field K]
 
 /-- Exact records. -/
 def manifest : Test P α →+ Config S K α :=
   foldTest fun
-    | ⟨d,.exact _,f⟩ => send d f
-    | ⟨_,.probe _,_⟩ => 0
+    | ⟨d, .exact _, f⟩ => send d f
+    | ⟨_, .probe _, _⟩ => 0
 
 @[simp] lemma tape_exact (d : ℝ) (f : α → β) : tape (P := P) (.exact d f) = 0 := by
   rw [tape, Test.exact, fold_single]; rfl

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Observe
@@ -82,13 +83,12 @@ lemma readPath [PathFacts] [CubeLaw] [CodeFacts] (S : Subalgebra KB W.End) {d : 
     · change (↑((p r * (P.gauge a)⁻¹)⁻¹) : W.End) ∈ S
       simpa [p0] using hs r 0
 
-theorem readingService [PathFacts] [CubeLaw] [CodeFacts] :
-    ReadingService where
+theorem readingService [PathFacts] [CubeLaw] [CodeFacts] : ReadingService where
   read {C} _ _ _ {W I} _ P a w S hp d hd h := by
     have := direct W
-    obtain ⟨n,rfl⟩ : ∃ n : ℕ, d = n := ⟨_,(Int.toNat_of_nonneg (by omega)).symm⟩
-    have obs : Observes P a w n S := observes_of (by omega) (fun D hD => by
-      simpa only [natCast_zsmul] using h D (by omega))
+    obtain ⟨n, rfl⟩ : ∃ n : ℕ, d = n := ⟨_, (Int.toNat_of_nonneg (by omega)).symm⟩
+    have obs : Observes P a w n S :=
+      observes_of (by omega) (fun D hD => by simpa only [natCast_zsmul] using h D (by omega))
     exact readPath P a w S (by omega) obs (obs.avoids hp (by omega))
 
 end OAI.NumberTheory.BSD.RADCOM.C11.XY

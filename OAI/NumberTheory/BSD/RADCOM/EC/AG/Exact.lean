@@ -61,11 +61,14 @@ namespace Bundle
 variable (V : Bundle X m) (W : Bundle X n)
 
 def dual : Bundle X m :=
-  mkFast (fun t => (V.act t)⁻¹ᵀ)
+  mkFast
+    (fun t => (V.act t)⁻¹ᵀ)
     (fun t => Mat.unit_transpose (Mat.unit_inv (V.unit t)))
     (fun _ _ _ => by dsimp only; rw [V.proj, inv_one, Matrix.transpose_one])
-    (fun _ _ _ => by dsimp only; rw [V.comp, Matrix.mul_inv_rev, Matrix.transpose_mul,
-      Grid.mat_transpose, Grid.mat_inv _ (fun _ => V.unit _)])
+    (fun _ _ _ => by
+      dsimp only
+      rw [V.comp, Matrix.mul_inv_rev, Matrix.transpose_mul, Grid.mat_transpose,
+        Grid.mat_inv _ (fun _ => V.unit _)])
 
 lemma dual_act {S} (t : X.Test S) : V.dual.act t = (V.act t)⁻¹ᵀ := rfl
 

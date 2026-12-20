@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 /-!
@@ -28,8 +29,11 @@ public meta section
 namespace OAI.NumberTheory.HeckeWeil.Money
 
 /-- Relation of a constraint. -/
-inductive Rel where | le | lt | eq
-  deriving Inhabited, Repr, BEq
+inductive Rel where
+  | le
+  | lt
+  | eq
+deriving Inhabited, Repr, BEq
 
 abbrev Vec := List (Nat × Rat)
 
@@ -37,30 +41,35 @@ namespace Simplex
 
 /-- Linear combination for suspended columns. -/
 inductive Trace where
-| zero
-| unit (x : Nat)
-| axpy (a : Nat) (k : Rat) (b : Nat)
-  deriving Inhabited
+  | zero
+  | unit (x : Nat)
+  | axpy (a : Nat) (k : Rat) (b : Nat)
+deriving Inhabited
 
-/-- Dictionary row: linear combination of live variables (nonzero coefficients,
-strictly descending indices), plus suspended variables (encoded by `trace`). -/
+/--
+Dictionary row: linear combination of live variables (nonzero coefficients,
+strictly descending indices), plus suspended variables (encoded by `trace`).
+-/
 structure Row where
   live : Vec := []
   trace : Nat := 0
-  deriving Inhabited
+deriving Inhabited
 
 /-- Variable status (original or slack). -/
 structure Cell where
   /-- For slacks only. -/
   rel : Rel := .le
-  /-- Value under the canonical dictionary assignment (nonbasic vars at their
-  lower bounds, or zero for free vars). -/
+  /--
+  Value under the canonical dictionary assignment (nonbasic vars at their
+  lower bounds, or zero for free vars).
+  -/
   val : Rat := 0
   /-- Dictionary row if basic. -/
   row : Option Row := none
-  deriving Inhabited
+deriving Inhabited
 
-@[inline] def lower (r : Rel) : Rat := if r == .lt then 1 else 0
+@[inline]
+def lower (r : Rel) : Rat := if r == .lt then 1 else 0
 
 /-- Sparse vector operation, descending indices. Assumes `k ≠ 0` to preserve sparsity. -/
 partial def axpy (a : Vec) (k : Rat) (b : Vec) : Vec :=
@@ -72,15 +81,25 @@ partial def axpy (a : Vec) (k : Rat) (b : Vec) : Vec :=
     | (i, x) :: a' =>
       if i == j then
         let s := x + k * y
-        if s == 0 then axpy a' k b'
-        else (i, s) :: axpy a' k b'
-      else if i > j then (i, x) :: axpy a' k b
-      else (j, k * y) :: axpy a k b'
+        if s == 0 then
+          axpy a' k b'
+        else
+          (i, s) :: axpy a' k b'
+      else if i > j then
+        (i, x) :: axpy a' k b
+      else
+        (j, k * y) :: axpy a k b'
 
 partial def atIdx (i : Nat) (a : Vec) : Option Rat :=
   match a with
   | [] => none
-  | (j, q) :: a => if i == j then some q else if i > j then none else atIdx i a
+  | (j, q) :: a =>
+    if i == j then
+      some q
+    else if i > j then
+      none
+    else
+      atIdx i a
 
 end Simplex
 
@@ -98,36 +117,54 @@ structure Simplex where
   work : Nat := 0
   /-- Criss-cross repair count since last reaching feasibility. -/
   repairs : Nat := 0
-  deriving Inhabited
+deriving Inhabited
 
 namespace Simplex
 
-def init (n : Nat) : Simplex :=
-  { n, cs := .replicate n {}, deps := .replicate n 0, traces := #[.zero] }
+def init (n : Nat) : Simplex := {
+  n
+  cs := .replicate n {}
+  deps := .replicate n 0
+  traces := #[.zero]
+}
 
-@[inline] def val (s : Simplex) (i : Nat) := s.cs[i]!.val
+@[inline]
+def val (s : Simplex) (i : Nat) := s.cs[i]!.val
 
-@[inline] def sign (c : Cell) : Bool := c.rel == .eq && c.val > 0
+@[inline]
+def sign (c : Cell) : Bool := c.rel == .eq && c.val > 0
 
-@[inline] def violated (c : Cell) : Bool :=
-  if c.rel == .eq then c.val != 0 else c.val < lower c.rel
+@[inline]
+def violated (c : Cell) : Bool := if c.rel == .eq then c.val != 0 else c.val < lower c.rel
 
-@[inline] def setBit (a i : Nat) (b : Bool) : Nat :=
-  if b then a ||| (1 <<< i)
-  else if a.testBit i then a ^^^ (1 <<< i)
-  else a
+@[inline]
+def setBit (a i : Nat) (b : Bool) : Nat :=
+  if b then
+    a ||| (1 <<< i)
+  else if a.testBit i then
+    a ^^^ (1 <<< i)
+  else
+    a
 
-@[inline] def setCell (s : Simplex) (i : Nat) (c : Cell) : Simplex :=
-  let violations := if i < s.n then s.violations
-    else setBit s.violations i (violated c)
+@[inline]
+def setCell (s : Simplex) (i : Nat) (c : Cell) : Simplex :=
+  let violations :=
+    if i < s.n then
+      s.violations
+    else
+      setBit s.violations i (violated c)
   { s with cs := s.cs.set! i c, violations }
 
-@[inline] def rowAxpy (s : Simplex) (a : Row) (k : Rat) (b : Row) : Row × Simplex :=
+@[inline]
+def rowAxpy (s : Simplex) (a : Row) (k : Rat) (b : Row) : Row × Simplex :=
   let live := axpy a.live k b.live
   let s := { s with work := s.work + b.live.length + 4 }
-  if b.trace == 0 then (⟨live, a.trace⟩, s)
-  else if a.trace == 0 && k == 1 then (⟨live, b.trace⟩, s)
-  else (⟨live, s.traces.size⟩, { s with traces := s.traces.push (.axpy a.trace k b.trace) })
+  if b.trace == 0 then
+    (⟨live, a.trace⟩, s)
+  else if a.trace == 0 && k == 1 then
+    (⟨live, b.trace⟩, s)
+  else
+    (⟨live, s.traces.size⟩, { s with traces := s.traces.push (.axpy a.trace k b.trace) })
 
 def markMore (s : Simplex) (more : Vec) (mask : Nat) : Simplex := Id.run do
   let ⟨n, cs, deps, traces, violations, work, repairs⟩ := s
@@ -136,8 +173,10 @@ def markMore (s : Simplex) (more : Vec) (mask : Nat) : Simplex := Id.run do
     deps := deps.set! i (deps[i]! ||| mask)
   return ⟨n, cs, deps, traces, violations, work, repairs⟩
 
-/-- Pivot. Leaving i is always slack, entering j a live column, with coefficient k.
-Make i nonbasic and vary j to enforce i at its lower bound. -/
+/--
+Pivot. Leaving i is always slack, entering j a live column, with coefficient k.
+Make i nonbasic and vary j to enforce i at its lower bound.
+-/
 def pivot (s : Simplex) (i j : Nat) (k : Rat) : Simplex := Id.run do
   let old := s.cs[i]!
   let inv := k⁻¹
@@ -147,7 +186,8 @@ def pivot (s : Simplex) (i j : Nat) (k : Rat) : Simplex := Id.run do
   let (unit, s) :=
     if old.rel == .eq then
       ({ trace := s.traces.size : Row }, { s with traces := s.traces.push (.unit i) })
-    else ({ live := [(i, 1)] : Row }, s)
+    else
+      ({ live := [(i, 1)] : Row }, s)
   let (d, s) := s.rowAxpy {} (-inv) old.row.get!
   let (d, s) := s.rowAxpy d inv unit
   let newLive := d.live.filter (·.1 != j)
@@ -158,8 +198,10 @@ def pivot (s : Simplex) (i j : Nat) (k : Rat) : Simplex := Id.run do
     let h := mask.log2
     mask := mask ^^^ (1 <<< h)
     let c := s.cs[h]!
-    let some r := c.row | continue
-    let some q := atIdx j r.live | continue
+    let some r := c.row
+      | continue
+    let some q := atIdx j r.live
+      | continue
     let (r', s') := s.rowAxpy r q d
     s := s'.setCell h { c with val := c.val + q * delta, row := some r' }
     moved := moved ||| (1 <<< h)
@@ -168,8 +210,10 @@ def pivot (s : Simplex) (i j : Nat) (k : Rat) : Simplex := Id.run do
   s := { s with deps := s.deps.set! j 0 }
   return s.markMore newLive moved
 
-/-- Substitute an original-variable vector by dictionary RHS's.
-Input can have repeats; zero coefficients skipped. -/
+/--
+Substitute an original-variable vector by dictionary RHS's.
+Input can have repeats; zero coefficients skipped.
+-/
 def subst (s : Simplex) (v : Vec) : Row × Rat × Simplex := Id.run do
   let mut st := s
   let mut val := 0
@@ -229,10 +273,10 @@ def explain (s : Simplex) (i : Nat) : Vec := Id.run do
   return out
 
 inductive Check where
-| sat (s : Simplex)
-| unsat (s : Simplex) (cert : Vec)
-| pause (s : Simplex)
-  deriving Inhabited
+  | sat (s : Simplex)
+  | unsat (s : Simplex) (cert : Vec)
+  | pause (s : Simplex)
+deriving Inhabited
 
 /-- Prefer short rows for immediate conflict; otherwise Bland order. -/
 def leaving (s : Simplex) : Nat := Id.run do
@@ -252,12 +296,16 @@ def leaving (s : Simplex) : Nat := Id.run do
     lim := lim - 1
   return best
 
-/-- Check feasibility, using a criss-cross style repair with Bland's rule
+/--
+Check feasibility, using a criss-cross style repair with Bland's rule
 (greatest-index variables both leaving and entering, with a variation
-in leaving for the first few pivots). -/
+in leaving for the first few pivots).
+-/
 partial def check (s : Simplex) (budget : Nat) : Check :=
-  if s.violations == 0 then .sat { s with repairs := 0 }
-  else if s.work >= budget then .pause s
+  if s.violations == 0 then
+    .sat { s with repairs := 0 }
+  else if s.work >= budget then
+    .pause s
   else
     let i := leaving s
     let c := s.cs[i]!

@@ -16,8 +16,9 @@ characteristics tend to zero. On points they vanish outright.
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
 open scoped Classical
@@ -27,8 +28,9 @@ variable {F H : Face} {s : Stamp} {z : Sat.Trial T}
 namespace Lab
 variable (L : Lab W G)
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
+variable
+  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 
 lemma sample_point (f : L.shape.Point F) (p : P.Valid i.axes)
@@ -85,8 +87,9 @@ lemma factor_insert {p : Wall ℤ} (n : p ∉ E.F)
     max_eq_left (HMat.nonneg_iff.mp g.face.cost_nonneg _),
     Face.cost_insert n, HMat.add_quad,w,add_zero]
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
+variable
+  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 
 lemma sample_diff (p : P.Valid i.axes) (a : E.D.Valid A) (b : E.D.Valid B) :

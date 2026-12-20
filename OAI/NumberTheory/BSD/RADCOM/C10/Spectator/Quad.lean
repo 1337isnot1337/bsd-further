@@ -25,12 +25,11 @@ namespace Quad
 
 variable {Ω : Samples}
 
-def avg (q : Quad Ω) (f : Ω → ℝ) : ℝ :=
-  ∑ i, q.wt i * f (q.pt i)
+def avg (q : Quad Ω) (f : Ω → ℝ) : ℝ := ∑ i, q.wt i * f (q.pt i)
 
 /-- Independent power. Use the classical equality instance on `C`. -/
-@[instance_reducible] def pi (q : Quad Ω) (C : Type) [Fintype C] :
-    Quad (Ω.power C) where
+@[instance_reducible]
+def pi (q : Quad Ω) (C : Type) [Fintype C] : Quad (Ω.power C) where
   I := C → q.I
   pt t c := q.pt (t c)
   wt t := ∏ c, q.wt (t c)
@@ -40,15 +39,14 @@ def avg (q : Quad Ω) (f : Ω → ℝ) : ℝ :=
 lemma pi_wt (q : Quad Ω) (C : Type) [Fintype C] (t : C → q.I) :
     (q.pi C).wt t = ∏ c, q.wt (t c) := rfl
 
-/-- Mesh certificate via a continuous partition (literally subordinate;
-sum possibly deficient on a null set). -/
+/--
+Mesh certificate via a continuous partition (literally subordinate;
+sum possibly deficient on a null set).
+-/
 def Mesh (q : Quad Ω) (r : ℝ) : Prop :=
   ∃ u : q.I → Ω → ℝ,
-    (∀ i, Continuous (u i)) ∧
-    (∀ i ω, 0 ≤ u i ω) ∧
-    (∀ ω, ∑ i, u i ω ≤ 1) ∧
-    (∀ i, ∫ ω, u i ω ∂Ω.μ = q.wt i) ∧
-    ∀ i ω, u i ω ≠ 0 → dist (q.pt i) ω ≤ r
+    (∀ i, Continuous (u i)) ∧ (∀ i ω, 0 ≤ u i ω) ∧ (∀ ω, ∑ i, u i ω ≤ 1)
+      ∧ (∀ i, ∫ ω, u i ω ∂Ω.μ = q.wt i) ∧ ∀ i ω, u i ω ≠ 0 → dist (q.pt i) ω ≤ r
 
 lemma Mesh.pi {q : Quad Ω} {r : ℝ} (hq : q.Mesh r) (hr : 0 ≤ r)
     (C : Type) [Fintype C] : (q.pi C).Mesh r := by
@@ -141,7 +139,8 @@ lemma exists_mesh (Ω : Samples) {r : ℝ} (hr : 0 < r) :
     exact h (by simp [u, h0])
 
 /-- Split each occurrence into n copies. -/
-@[instance_reducible] def split (q : Quad Ω) (n : ℕ) (hn : 0 < n) : Quad Ω where
+@[instance_reducible]
+def split (q : Quad Ω) (n : ℕ) (hn : 0 < n) : Quad Ω where
   I := q.I × Fin n
   pt p := q.pt p.1
   wt p := q.wt p.1 / n
@@ -215,8 +214,7 @@ end Quad
 namespace Samples
 
 /-- The finite positive-weight quadrature rule. -/
-def quad (Ω : Samples) (δ : Ω → ℝ) (k : ℕ) : Quad Ω :=
-  (Quad.exists_quad Ω δ k).choose
+def quad (Ω : Samples) (δ : Ω → ℝ) (k : ℕ) : Quad Ω := (Quad.exists_quad Ω δ k).choose
 
 variable {ι Z : Type*} [TopologicalSpace Z] {C : Type} [Fintype C]
 

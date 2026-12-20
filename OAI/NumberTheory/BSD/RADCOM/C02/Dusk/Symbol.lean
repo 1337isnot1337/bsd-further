@@ -14,8 +14,7 @@ open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momen
 open Real (exp)
 open scoped Classical RealInnerProductSpace
 
-variable {S : Scene} {p : Nat.Primes} {A : Type}
-  [CommRing A] [Algebra (Cp p) A]
+variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 variable {u : Store S p A}
@@ -23,12 +22,10 @@ variable {r : S.Site} {T : Scene}
 
 variable {F : Frame S} {x : F.M}
 
-
 namespace Store
 
 /-- Store can have x at no cost. -/
-def Has (u : Store S p A) (x : Asset S p A) :=
-  Free (issue u.val x) u.r
+def Has (u : Store S p A) (x : Asset S p A) := Free (issue u.val x) u.r
 
 variable {x y : Asset S p A}
 
@@ -58,7 +55,6 @@ lemma eq_of_sat [Token x] [Token y]
 
 end Store
 
-
 namespace Sat
 variable (s : Sat u) (q : Place r T)
 
@@ -83,7 +79,6 @@ lemma tap (h : s.Reads q x a) {d : ℝ} (ha : ‖a‖ < exp (-d)) :
 lemma le (h : s.Reads q x a) {d : ℝ} (g : s.Tapped (flat r d) x) :
     ‖a‖ ≤ exp (-d) :=
   h.norm ▸ g.norm_le
-
 
 lemma add (h : s.Reads q x a) (g : s.Reads q y b) :
     s.Reads q (x+y) (a+b) :=
@@ -122,11 +117,9 @@ variable {r : S.Site} {T : Scene}
 
 variable {F : Frame S} {x : F.M}
 
-
 namespace Store
 
-def Held (u : Store S p (α → Cp p)) (r : S.Site) (f : α → X) :=
-  u.Has (stamp S p r f)
+def Held (u : Store S p (α → Cp p)) (r : S.Site) (f : α → X) := u.Has (stamp S p r f)
 
 variable {f : α → X} {g : α → Y}
 
@@ -135,7 +128,6 @@ lemma held_const (a : X) : u.Held r (fun _ => a) := by
 
 lemma Held.mono (h : u.Held r f) (e : ∀ a b, f a = f b → g a = g b) : u.Held r g :=
   Has.weaken h (stamp_le _ _ _ e)
-
 
 lemma Held.comp (h : u.Held r f) (k : X → Y) : u.Held r (k ∘ f) :=
   h.mono fun _ _ => congrArg k
@@ -155,7 +147,6 @@ lemma held_pi {ι : Type} [Finite ι] {X : ι → Type} {f : ∀ i, α → X i}
   rw [Held,← stamp_sum, Has,map_sum]
   exact free_sum fun i _ => h i
 
-
 lemma exists_rep :
     ∃ j : α → α, u.Held r j ∧
       ∀ {X : Type} {f : α → X}, u.Held r f → f ∘ j = f := by
@@ -174,7 +165,7 @@ lemma exists_rep :
 
 variable (u r)
 
-def rep := (exists_rep (u:=u) (r:=r)).choose
+def rep := (exists_rep (u := u) (r := r)).choose
 
 lemma held_rep : u.Held r (u.rep r) :=
   (exists_rep (u:=u) (r:=r)).choose_spec.1
@@ -194,7 +185,6 @@ lemma Held.tap (h : u.Held r f) (s : Sat u) {a : ℝ}
   rw [← issue_tap]
   exact Has.weaken h (tap_stamp _ _ ha)
 
-
 lemma Held.eval (h : u.Held r f) (s : Sat u) : s.Eval r (s.val f) := by
   obtain ⟨c,hc⟩ := (Set.finite_range fun a => ‖f a‖).bddAbove
   exact (h.tap s (a:= -c) fun i => (hc (Set.mem_range_self i)).trans
@@ -209,7 +199,6 @@ lemma Held.norm (h : u.Held r f) (s : Sat u) {c : ℝ} (hc : 0 ≤ c)
 
 end Store
 
-
 namespace Sat
 variable (s : Sat u) (r)
 
@@ -218,8 +207,8 @@ lemma rep_eval (f) : s.Eval r (s.val (f ∘ u.rep r)) :=
 
 def leaf : (α → Cp p) →ₐ[Cp p] s.D r where
   toFun f := s.den r (s.val (f ∘ u.rep r))
-  map_one' := by change s.den r (s.val 1) = 1; rw [map_one,den_one]
-  map_zero' := by change s.den r (s.val 0) = 0; rw [map_zero,den_zero]
+  map_one' := by change s.den r (s.val 1) = 1; rw [map_one, den_one]
+  map_zero' := by change s.den r (s.val 0) = 0; rw [map_zero, den_zero]
   map_add' f g := by rw [← (s.rep_eval r f).den_add (s.rep_eval r g), ← map_add]; rfl
   map_mul' f g := by rw [← (s.rep_eval r f).den_mul (s.rep_eval r g), ← map_mul]; rfl
   commutes' c := by
@@ -240,7 +229,6 @@ lemma symbol_reads {f} (h : u.Held r f) :
   refine ⟨h.eval s,?_⟩
   change _ = s.dense q (s.den r (s.val (f ∘ u.rep r)))
   rw [h.rep]
-
 
 lemma ghost_symbol_reads {f} (h : u.Held r f) (i : ℤ) :
     s.Reads q (s.val (fun a => W.ghost i (f a))) (W.ghost i ((s.symbol q).wval f)) := by

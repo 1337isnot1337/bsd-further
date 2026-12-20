@@ -30,18 +30,18 @@ to get cancellation also in the soft case.
 namespace OAI.NumberTheory.BSD.RADCOM.CoreAction
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {W : Coh} {G : QGroup} {Φ : CoreAction W G} {R : Rotor W G}
-  {A : W.C.Ob} {X : W.G.Cut}
+variable {W : Coh} {G : QGroup} {Φ : CoreAction W G} {R : Rotor W G} {A : W.C.Ob} {X : W.G.Cut}
 
 section Hard
 variable {ι : Type*} [Fintype ι] {p : Pens ι W.G.Cut} {t w : ℝ}
 
 /-- Last hypothesis of `Rotor.orbit_of_cancellation`. -/
 def Cancels (Φ : CoreAction W G) (A : W.C.Ob) (x : Z G → W.G.Cut) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ (S : W.C.Ob) (K B : W.G.Cut),
-    Φ.Core S K ∧ Φ.Core (S * A) B ∧ len K < W.r S ∧
-    ∀ z, dist (W.cyl S A (Φ.tr S K z) (x z)) (Φ.tr (S * A) B z)
-      ≤ ε * (W.r S - len K)
+  ∀ ε : ℝ,
+    0 < ε
+      → ∃ (S : W.C.Ob) (K B : W.G.Cut),
+        Φ.Core S K ∧ Φ.Core (S * A) B ∧ len K < W.r S
+          ∧ ∀ z, dist (W.cyl S A (Φ.tr S K z) (x z)) (Φ.tr (S * A) B z) ≤ ε * (W.r S - len K)
 
 variable [W.Core]
 
@@ -115,8 +115,9 @@ private lemma two_small {a b : ℝ} (h : a < b) (M N : ℝ) :
     simpa using ((t.mul_const M).const_add a).add_const (N*η)
   exact (pos.and ((t.eventually (ge_mem_nhds hσ)).and (l.eventually (ge_mem_nhds e)))).exists
 
-variable [C08.CoreTheory] [C08.SectionTheory] [TensorPressureTheory]
-  [W.Scaled] [R.Law] [R.HasTapes] [R.action.PScaling]
+variable
+  [C08.CoreTheory] [C08.SectionTheory] [TensorPressureTheory] [W.Scaled] [R.Law] [R.HasTapes]
+  [R.action.PScaling]
 
 /-- Hard optimizer: spectator is a tape of the optimizer's width. The
 cylinder base of small colength is the focused kernel; the approximating core is
@@ -240,8 +241,9 @@ lemma MeshApprox.compare [Φ.PScaling] (hx : Φ.Code A X) (hp : p.Nonneg)
   refine le_of_mul_le_mul_left ?_ zp
   linear_combination o + ew + ep + em + sort + z.R*t*tri
 
-variable [C08.CoreTheory] [C08.SectionTheory] [TensorPressureTheory]
-  [C09.SoftHard.Service.{0}] [W.Scaled] [R.Law] [R.HasTapes] [R.action.PScaling]
+variable
+  [C08.CoreTheory] [C08.SectionTheory] [TensorPressureTheory] [C09.SoftHard.Service.{0}] [W.Scaled]
+  [R.Law] [R.HasTapes] [R.action.PScaling]
 
 /-- Soft optimizer: spectator is the mesh product; approximating core
 is the hard optimizer in its constraint domain. -/
@@ -295,8 +297,9 @@ end OAI.NumberTheory.BSD.RADCOM.CoreAction
 
 namespace OAI.NumberTheory.BSD.RADCOM.C08
 
-public theorem optimizerTheory [TensorPressureTheory] [CoreTheory] [SectionTheory]
-    [C09.SoftHard.Service.{0}] : OptimizerTheory where
+public theorem optimizerTheory
+    [TensorPressureTheory] [CoreTheory] [SectionTheory] [C09.SoftHard.Service.{0}]
+    : OptimizerTheory where
   optimal R := by
     intro _ _
     let := CoreAction.mesh_scaling R

@@ -18,11 +18,11 @@ intersection lengths.
 
 namespace OAI.NumberTheory.BSD.RADCOM.C03.Casting
 open OAI.NumberTheory.HeckeWeil AR G Sheet
-variable {P : Type} {ν : P → ℝ} {W : Coh} [W.Strict] {S : Stage ν}
-    {shift : P → ℝ → W.C.Ob → W.C.Ob} {A : S.F} {B : W.C.Ob}
-    (d : Item S shift A B)
-    (p : P) (v : W.Place) (hs : shift p = v.shift) (hw : v.weight = ν p)
-    {t : ℝ} (ht : 0 ≤ t)
+variable
+  {P : Type} {ν : P → ℝ} {W : Coh} [W.Strict]
+  {S : Stage ν} {shift : P → ℝ → W.C.Ob → W.C.Ob} {A : S.F} {B : W.C.Ob} (d : Item S shift A B)
+  (p : P) (v : W.Place) (hs : shift p = v.shift) (hw : v.weight = ν p)
+  {t : ℝ} (ht : 0 ≤ t)
 
 include d hs ht in
 lemma pairing (z : S.Y p A) (hz : InCap 0 t z) :

@@ -13,9 +13,7 @@ variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : R
 open MeasureTheory MeasureTheory.Measure
 open scoped ENNReal
 
-
-instance (r : Row) : Geo.JacGround (Ground r) := by
-  cases r <;> dsimp [Ground] <;> infer_instance
+instance (r : Row) : Geo.JacGround (Ground r) := by cases r <;> dsimp [Ground] <;> infer_instance
 
 namespace Spot
 variable (v : Spot K r)

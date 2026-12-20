@@ -9,7 +9,6 @@ public import OAI.NumberTheory.HeckeWeil.T.VolAPI
 import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Response
 import OAI.NumberTheory.HeckeWeil.Prism.Wire.Conclusion
 
-
 /-!
 # Panel theorem
 
@@ -39,8 +38,7 @@ private def back (s : Scene H F) (e : E ≃ F) : Scene H E where
   pt i x := s.pt i (x.relabel e)
   tax := s.tax
 
-variable [Fintype E] [Fintype F] [Law.VolRules]
-  {p : Panel E} {e : E ≃ F} {f : Fare}
+variable [Fintype E] [Fintype F] [Law.VolRules] {p : Panel E} {e : E ≃ F} {f : Fare}
 
 private lemma scene {s : Scene H F} (h : s.Renders f (rename p e)) :
     (back s e).Renders f p where
@@ -68,12 +66,11 @@ private lemma works_rename {q : Request} (h : p.Works q f) (e : E ≃ F) :
 
 end Panel
 
-public theorem panelAPI
-    [GetsAPI] [WidthAPI] [ScoreAPI] [VolAPI] [StripAPI] : PanelAPI where
+public theorem panelAPI [GetsAPI] [WidthAPI] [ScoreAPI] [VolAPI] [StripAPI] : PanelAPI where
   panels := by
     obtain ⟨A, h⟩ := plans
     refine ⟨A, fun q hq E _ he => ?_⟩
-    obtain ⟨r,rfl⟩ := h q hq
+    obtain ⟨r, rfl⟩ := h q hq
     let e := Fintype.equivOfCardEq (r.card_E.trans he.symm)
     exact ⟨_, fun _ hf => Panel.works_rename (r.works hf) e⟩
 

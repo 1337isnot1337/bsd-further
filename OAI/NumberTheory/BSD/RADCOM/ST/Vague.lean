@@ -23,8 +23,9 @@ namespace VagueTendsto
 
 open CompactlySupported
 
-variable {X : Type*} [MetricSpace X] [MeasurableSpace X]
-    {ι : Type*} {μ : ι → Measure X} {l : Filter ι} {ν : Measure X}
+variable
+  {X : Type*} [MetricSpace X] [MeasurableSpace X]
+  {ι : Type*} {μ : ι → Measure X} {l : Filter ι} {ν : Measure X}
 
 lemma mono {l' : Filter ι} (h : VagueTendsto μ l ν) (hl : l' ≤ l) :
     VagueTendsto μ l' ν :=

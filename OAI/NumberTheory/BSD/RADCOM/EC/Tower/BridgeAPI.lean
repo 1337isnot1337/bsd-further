@@ -101,8 +101,8 @@ lemma ofLevel_eq_iff (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color)
   · rintro rfl
     exact T.ofLevel_levelSection ha
 
-def levelEquiv (T : Tower) [T.CoreBridge] (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color) :
-    T.level D W ≃ₗ[KB] (T.levelLine D W).sects where
+def levelEquiv (T : Tower) [T.CoreBridge] (hD : 0 < D) (hW : (D ^ 2 • W).Standard True color)
+    : T.level D W ≃ₗ[KB] (T.levelLine D W).sects where
   toFun a := ⟨T.levelSection D W a, T.levelSection_mem _ _ _⟩
   map_add' _ _ := Subtype.ext (map_add _ _ _)
   map_smul' _ _ := Subtype.ext (map_smul _ _ _)

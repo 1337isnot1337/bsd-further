@@ -17,23 +17,24 @@ lemma inert (P : GoodSet) : ∃ q ∈ P, q.val % 4 = 3 := by
   obtain ⟨q,⟨prime,mod⟩,good⟩ := (inf.sdiff (P.cofinite.image Subtype.val)).nonempty
   exact ⟨⟨q,prime⟩, by_contra fun h => good ⟨⟨q,prime⟩, h, rfl⟩, mod⟩
 
-public theorem proveTheory [Sheet.UPTheory] [Coh.NSatTheory]
-    [Last] [Play] [StageTheory] [AntiTheory] : Theory where
+public theorem proveTheory
+    [Sheet.UPTheory] [Coh.NSatTheory] [Last] [Play] [StageTheory] [AntiTheory]
+    : Theory where
   seed T _ _ _ W P _ _ _ _ _ _ _ good mark := by
     refine ⟨level / 2, half_pos level_pos, ?_⟩
     intro p h size kind
-    obtain ⟨K,v,nonneg,strong⟩ := mark h (yAxes p) (by simpa) (by
-      intro i hi
-      obtain ⟨x,_,rfl⟩ := Finset.mem_image.mp hi
-      exact x.color_b)
-    have sess : Session v p K :=
-      ⟨strong, nonneg, fun hx => congrArg Prod.snd (kind _ hx), good⟩
+    obtain ⟨K, v, nonneg, strong⟩ :=
+      mark h (yAxes p) (by simpa) (by
+        intro i hi
+        obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hi
+        exact x.color_b)
+    have sess : Session v p K := ⟨strong, nonneg, fun hx => congrArg Prod.snd (kind _ hx), good⟩
     let U := Ultrafilter.of (Filter.atTop (α := ℕ))
     have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
-    obtain ⟨q,hq,mod⟩ := inert P
-    obtain ⟨k,k',g,g',dub⟩ := Chamber.exists_shrinks q (FreeUl.le_atTop U)
-    obtain ⟨s,F,d⟩ := StageTheory.stage sess g
-    obtain ⟨s',F',d'⟩ := StageTheory.stage sess g'
+    obtain ⟨q, hq, mod⟩ := inert P
+    obtain ⟨k, k', g, g', dub⟩ := Chamber.exists_shrinks q (FreeUl.le_atTop U)
+    obtain ⟨s, F, d⟩ := StageTheory.stage sess g
+    obtain ⟨s', F', d'⟩ := StageTheory.stage sess g'
     let := Coh.NSatTheory.sat W
     refine Last.raw (Play.test s s' ?_ d d')
     intro σ test A fit _

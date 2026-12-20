@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Motion
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalCarrier
@@ -10,8 +11,8 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Trials.Rig
 open Sheet Arr
 
-variable {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords]
-    {P : GoodSet} [W.RRegular P] (r : Rig T W P)
+variable
+  {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] (r : Rig T W P)
 variable {j : ℕ} {A A' : HMat ℕ} {B B' : Box} {u v : ℝ}
 
 variable {r}

@@ -16,7 +16,8 @@ namespace Spot
 
 variable (v : Spot K r)
 
-@[expose] def intU : Subgroup v.Fˣ := v.int.toSubmonoid.units
+@[expose]
+def intU : Subgroup v.Fˣ := v.int.toSubmonoid.units
 
 variable {v} in
 lemma mem_intU {x : v.Fˣ} : x ∈ v.intU ↔ x.val ∈ v.int ∧ x⁻¹.val ∈ v.int :=
@@ -46,7 +47,8 @@ abbrev Place.intU (v : Place K) := v.spot.intU
 
 namespace B
 
-@[expose] def intU (K : Type) [Field K] [NumberField K] (r : Row) : Subgroup (B K r)ˣ :=
+@[expose]
+def intU (K : Type) [Field K] [NumberField K] (r : Row) : Subgroup (B K r)ˣ :=
   (int K r).toSubmonoid.units
 
 lemma mem_intU {x : (B K r)ˣ} :

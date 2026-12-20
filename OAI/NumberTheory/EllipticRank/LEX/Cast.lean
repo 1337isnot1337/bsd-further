@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Cash
@@ -41,10 +42,10 @@ lemma Mount.casts (h : τ.Mount c d X f) (e : Estate E.kit) : d.Casts f h.medal 
     exact ⟨0,(add_zero _).symm⟩
   · exact funext fun z => h.uses.emb (d.emb (d.reel.port z))
 
-theorem Good.mint_cast (g : τ.Good X) (e : Estate E.kit)
-    (l : τ.Live X f) (o : Function.Surjective f) :
-    ∀ᶠ d in E.charts, ∃ y, τ.Coin X f y ∧ d.Colors f y ∧ d.Casts f y :=
-  (g.mount l o).mono fun _ ⟨_,h⟩ => ⟨_,h.coin,h.colors,h.casts e⟩
+theorem Good.mint_cast
+    (g : τ.Good X) (e : Estate E.kit) (l : τ.Live X f) (o : Function.Surjective f)
+    : ∀ᶠ d in E.charts, ∃ y, τ.Coin X f y ∧ d.Colors f y ∧ d.Casts f y :=
+  (g.mount l o).mono fun _ ⟨_, h⟩ => ⟨_, h.coin, h.colors, h.casts e⟩
 
 end Trace
 end Env

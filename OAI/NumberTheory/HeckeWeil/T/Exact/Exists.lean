@@ -20,8 +20,9 @@ open OAI.NumberTheory.Transcendence Tensor Arith
 open Filter
 open scoped Classical
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K] [NumberField K]
+variable
+  {E K : Type}
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K] [NumberField K]
 
 open OAI.NumberTheory.Transcendence.Schanuel
 open TensorHeight.PlaceGrid
@@ -54,8 +55,8 @@ private lemma fits [Ports K] {X : Type} [Fintype X]
 open TensorPrice (Raw Obj)
 
 variable (K) in
-theorem anchor_exists [Nontrivial E] (seed : ∃ p : TensorPrice.Price ℚ E, p.d = dist) :
-    ∃ H : ExactPrice E K, Anchor H := by
+theorem anchor_exists [Nontrivial E] (seed : ∃ p : TensorPrice.Price ℚ E, p.d = dist)
+    : ∃ H : ExactPrice E K, Anchor H := by
   have := TensorPrice.Laws.hwAssembled
   obtain ⟨p, hd, hp, fence⟩ := exists_fence K seed
   have l : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -84,7 +85,8 @@ theorem anchor_exists [Nontrivial E] (seed : ∃ p : TensorPrice.Price ℚ E, p.
   intro nz
   rw [Convert.real] at hz
   change Convert.v p _ Z ≤ _ at hz
-  rwa [Convert.v_eq _ (mt Raw.obj_zero.mpr nz), WithBot.coe_le_coe,
-    ← le_div_iff₀ l, mul_div_assoc, sub_div, mul_div_cancel_right₀ _ l.ne'] at hz
+  rwa [Convert.v_eq _ (mt Raw.obj_zero.mpr nz), WithBot.coe_le_coe, ← le_div_iff₀ l, mul_div_assoc,
+      sub_div, mul_div_cancel_right₀ _ l.ne']
+    at hz
 
 end OAI.NumberTheory.HeckeWeil.T

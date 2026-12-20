@@ -25,8 +25,10 @@ namespace DiffOp
 
 variable (P R : QMat ℕ ℕ)
 
-/-- Operator substitution: transport direction W to `W.pull P`,
-and square/bracket row x to xP. -/
+/--
+Operator substitution: transport direction W to `W.pull P`,
+and square/bracket row x to xP.
+-/
 def via : DiffOp (HMat ℕ) →ₐ[ℝ] DiffOp (HMat ℕ) := push (HMat.pullL P)
 
 @[simp] lemma via_d (W : HMat ℕ) : via P (d W) = d (W.pull P) := push_d ..

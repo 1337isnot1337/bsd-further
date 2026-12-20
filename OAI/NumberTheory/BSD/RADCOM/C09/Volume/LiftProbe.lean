@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.ProbeLine
@@ -11,7 +12,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
-
 
 open Filter
 open scoped Topology Classical

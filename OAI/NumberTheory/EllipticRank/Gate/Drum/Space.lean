@@ -20,8 +20,8 @@ structure OpenAir (E : Studio ι) {A : Type} (x : Station E.C A) (cap : ℝ) : P
   rate : E.lex.rate x = cap
   height : x.ready.ht = 0
 
-def piAir {F : Studio ι} {I : Type} [Finite I] {A : I → Type} (x : ∀ i, Station F.C (A i)) :
-    Station F.C (∀ i, A i) :=
+def piAir {F : Studio ι} {I : Type} [Finite I] {A : I → Type} (x : ∀ i, Station F.C (A i))
+    : Station F.C (∀ i, A i) :=
   letI := Fintype.ofFinite I; piSt x
 
 namespace OpenAir
@@ -71,8 +71,8 @@ variable [Finite R] [Finite I]
 
 /-- Input pad source. -/
 def xPad : Station E.C (X A R I k) :=
-  piAir (F := E) fun _ => piAir (F := E) fun _ => piAir (F := E) fun x =>
-    sectorStation E.C E.a (A.sx x) (Bits k)
+  piAir (F := E) fun _ =>
+    piAir (F := E) fun _ => piAir (F := E) fun x => sectorStation E.C E.a (A.sx x) (Bits k)
 
 def fuel : Station E.C (Y A R) :=
   piAir (F := E) fun _ => piAir (F := E) fun y => sectorStation E.C E.a (A.sy y) Dig

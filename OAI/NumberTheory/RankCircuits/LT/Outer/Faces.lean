@@ -115,28 +115,30 @@ def palm : Subgroup Cube where
   carrier := {x | Scalar x ∨ Quarter x}
   one_mem' := Or.inl (Or.inl rfl)
   mul_mem' := by
-    rintro x y (r|h) (s|k)
-    · left; rcases r with rfl|rfl <;> rcases s with rfl|rfl <;> simp [Scalar]
-    · right; rcases r with rfl|rfl
+    rintro x y (r | h) (s | k)
+    · left; rcases r with rfl | rfl <;> rcases s with rfl | rfl <;> simp [Scalar]
+    · right
+      rcases r with rfl | rfl
       · rwa [one_mul]
       · simpa using k.neg
-    · right; rcases s with rfl|rfl
+    · right
+      rcases s with rfl | rfl
       · rwa [mul_one]
       · simpa using h.neg
     rcases h.prod k with rfl | rfl | p
     · left; exact Or.inr h.mul_self
-    · left; exact Or.inl (by rw [neg_mul,k.mul_self,neg_neg])
+    · left; exact Or.inl (by rw [neg_mul, k.mul_self, neg_neg])
     · right; exact p
   inv_mem' := by
-    rintro x (r|h)
-    · left; rcases r with rfl|rfl <;> simp [Scalar]
+    rintro x (r | h)
+    · left; rcases r with rfl | rfl <;> simp [Scalar]
     · right; rw [h.inv]; exact h.neg
 
 instance : palm.Normal := by
   constructor
-  rintro x (r|h) y
-  · left; rcases r with rfl|rfl <;> simp [Scalar]
-  · right; rw [Quarter,det3_conj,tr3_conj]; exact h
+  rintro x (r | h) y
+  · left; rcases r with rfl | rfl <;> simp [Scalar]
+  · right; rw [Quarter, det3_conj, tr3_conj]; exact h
 
 lemma palm_det (h : x ∈ palm) : det3 x = 1 := h.elim Scalar.det And.left
 
@@ -166,8 +168,8 @@ lemma inside_cube (d : det3 x = 1) (h : x ∉ palm) : Scalar (x^3) := by
 private def shear (a : F3) : Cube where
   val := !![1,a;0,1]
   inv := !![1,-a;0,1]
-  val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply,Fin.sum_univ_two]
-  inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply,Fin.sum_univ_two]
+  val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+  inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 private lemma chart (d : det3 x = 1) : ∃ a, x * shear a ∈ palm := by
   by_cases c : x.val 1 0 = 0

@@ -27,8 +27,8 @@ variable [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 namespace Poly
 
 /-- Dependence via a linear map (constant on its fibers). -/
-@[expose] def Depends (p : Poly X) (L : X →L[ℝ] Y) : Prop :=
-  ∀ ⦃x y⦄, L x = L y → p x = p y
+@[expose]
+def Depends (p : Poly X) (L : X →L[ℝ] Y) : Prop := ∀ ⦃x y⦄, L x = L y → p x = p y
 
 variable {p q : Poly X} {L : X →L[ℝ] Y}
 
@@ -57,8 +57,8 @@ theorem depends_aff (L : X →L[ℝ] Y) (y : Y) (p : Poly Y) : (aff L y p).Depen
 end Poly
 
 /-- Closed under positive rational increments along v. -/
-@[expose] def RayUpper (D : Set X) (v : X) : Prop :=
-  ∀ ⦃x⦄, x ∈ D → ∀ ⦃t : ℚ⦄, 0 ≤ t → x + (t : ℝ) • v ∈ D
+@[expose]
+def RayUpper (D : Set X) (v : X) : Prop := ∀ ⦃x⦄, x ∈ D → ∀ ⦃t : ℚ⦄, 0 ≤ t → x + (t : ℝ) • v ∈ D
 
 variable {D : Set X}
 
@@ -66,15 +66,18 @@ theorem RayUpper.add {v x : X} (h : RayUpper D v) (hx : x ∈ D) : x + v ∈ D :
   simpa using h hx zero_le_one
 
 /-- Midpoint affinity condition in ray direction v. -/
-@[expose] def RayMid (D : Set X) (f : X → ℝ) (v : X) : Prop :=
-  ∀ ⦃x⦄, x ∈ D → ∀ ⦃t : ℚ⦄, 0 < t →
-    f (x + (t : ℝ) • v) + f (x + (t : ℝ) • v) =
-      f x + f (x + (t : ℝ) • v + (t : ℝ) • v)
+@[expose]
+def RayMid (D : Set X) (f : X → ℝ) (v : X) : Prop :=
+  ∀ ⦃x⦄,
+    x ∈ D
+      → ∀ ⦃t : ℚ⦄,
+        0 < t → f (x + (t : ℝ) • v) + f (x + (t : ℝ) • v) = f x + f (x + (t : ℝ) • v + (t : ℝ) • v)
 
-theorem RayMid.eval_add {f : X → ℝ} {v : X}
-    (h : RayMid D f v) (hu : RayUpper D v) {x : X} (hx : x ∈ D)
-    {t : ℝ} (ht : ∃ r : ℚ, t = (r : ℝ)) (hy : x + t • v ∈ D) :
-    f (x + t • v) = f x * (1 - t) + f (x + v) * t := by
+theorem RayMid.eval_add
+    {f : X → ℝ} {v : X} (h : RayMid D f v) (hu : RayUpper D v)
+    {x : X} (hx : x ∈ D)
+    {t : ℝ} (ht : ∃ r : ℚ, t = (r : ℝ)) (hy : x + t • v ∈ D)
+    : f (x + t • v) = f x * (1 - t) + f (x + v) * t := by
   obtain ⟨r, rfl⟩ := ht
   let g := fun s : ℚ => f (x + (s : ℝ) • v)
   have hm : MidAffine (min 0 r) g := by
@@ -90,37 +93,43 @@ theorem RayMid.eval_add {f : X → ℝ} {v : X}
   rw [hh]
   ring
 
-theorem Poly.Along.rayMid {p : Poly X} {v : X} (h : p.Along v) (D : Set X) :
-    RayMid D p v := by
+theorem Poly.Along.rayMid {p : Poly X} {v : X} (h : p.Along v) (D : Set X) : RayMid D p v := by
   intro x _ t _
   rw [add_assoc, ← add_smul, h.eval_add_smul, h.eval_add_smul]
   ring
 
-private theorem sample_aux {ι : Type*} {s : Finset ι} {v : ι → X}
-    (hu : ∀ i ∈ s, RayUpper D (v i))
-    (c : ι → Poly X) :
-    ∃ (J : Type) (_ : Fintype J) (a : J → X) (w : J → Poly X),
-    (∀ x ∈ D, ∀ j, x + a j ∈ D) ∧
-    ∀ (f : X → ℝ), (∀ i ∈ s, RayMid D f (v i)) →
-    ∀ z, (∀ i ∈ s, ∃ r : ℚ, c i z = (r : ℝ)) →
-    ∀ x ∈ D, x + (∑ i ∈ s, c i z • v i) ∈ D →
-      f (x + ∑ i ∈ s, c i z • v i) = ∑ j, f (x + a j) * w j z := by
+private theorem sample_aux
+    {ι : Type*} {s : Finset ι} {v : ι → X} (hu : ∀ i ∈ s, RayUpper D (v i)) (c : ι → Poly X)
+    : ∃ (J : Type) (_ : Fintype J) (a : J → X) (w : J → Poly X),
+      (∀ x ∈ D, ∀ j, x + a j ∈ D)
+        ∧ ∀ (f : X → ℝ),
+          (∀ i ∈ s, RayMid D f (v i))
+            → ∀ z,
+              (∀ i ∈ s, ∃ r : ℚ, c i z = (r : ℝ))
+                → ∀ x ∈ D,
+                  x + (∑ i ∈ s, c i z • v i) ∈ D
+                    → f (x + ∑ i ∈ s, c i z • v i) = ∑ j, f (x + a j) * w j z := by
   classical
   induction s using Finset.induction_on with
-  | empty =>
-    exact ⟨Unit, inferInstance, fun _ => 0, fun _ => 1, by simp⟩
+  | empty => exact ⟨Unit, inferInstance, fun _ => 0, fun _ => 1, by simp⟩
   | @insert i s hi ih =>
     obtain ⟨J, hJ, a, w, ha, ih⟩ := ih fun j hj => hu _ (Finset.mem_insert_of_mem hj)
     have hui := hu i (Finset.mem_insert_self ..)
-    refine ⟨J ⊕ J, inferInstance,
+    refine ⟨
+      J ⊕ J,
+      inferInstance,
       Sum.elim a (fun j => v i + a j),
       Sum.elim (fun j => w j * (1 - c i)) (fun j => w j * c i),
-      ?_, ?_⟩
+      ?_,
+      ?_
+    ⟩
     · rintro x hx (j | j)
       · exact ha x hx j
       · simpa [add_assoc] using ha _ (hui.add hx) j
     intro f hf z hz x hx hy
-    specialize ih f (fun j hj => hf _ (Finset.mem_insert_of_mem hj)) z
+    specialize ih f
+      (fun j hj => hf _ (Finset.mem_insert_of_mem hj))
+      z
       (fun j hj => hz _ (Finset.mem_insert_of_mem hj))
     have hfi := hf i (Finset.mem_insert_self ..)
     have hzi := hz i (Finset.mem_insert_self ..)
@@ -143,29 +152,27 @@ private theorem sample_aux {ι : Type*} {s : Finset ι} {v : ι → X}
       rw [Rat.cast_neg, ← hr, neg_smul, add_neg_cancel_right] at hy₀
       have hy₁ := hui.add hy₀
       rw [add_right_comm] at hy₁
-      rw [hfi.eval_add hui hy₀ ⟨r, hr⟩ hy, ih _ hx hy₀, add_right_comm,
-        ih _ (hui.add hx) hy₁]
+      rw [hfi.eval_add hui hy₀ ⟨r, hr⟩ hy, ih _ hx hy₀, add_right_comm, ih _ (hui.add hx) hy₁]
       simp only [Finset.sum_mul, add_assoc, mul_assoc]
 
 open Poly
 
 /-- Interpolation weights for a domain with a frame and rational coordinates. -/
-theorem sample_interp {ι : Type*} [Fintype ι] (hne : D.Nonempty)
+theorem sample_interp
+    {ι : Type*} [Fintype ι]
+    (hne : D.Nonempty)
     {P : X →L[ℝ] X} (hP : ∀ x ∈ D, P x = x)
-    {v : ι → X}
-    (hu : ∀ i, RayUpper D (v i))
+    {v : ι → X} (hu : ∀ i, RayUpper D (v i))
     (c : ι → X →L[ℝ] ℝ)
-    (hspan : ∀ x ∈ D, x = ∑ i, c i x • v i)
-    (hrat : ∀ x ∈ D, ∀ i, ∃ r : ℚ, c i x = (r : ℝ)) :
-    ∃ (J : Type) (_ : Fintype J) (a : J → X) (w : J → Poly X),
-    (∀ j, a j ∈ D) ∧ (∀ j, (w j).Depends P) ∧
-    ∀ f : X → ℝ, (∀ i, RayMid D f (v i)) →
-      Set.EqOn (∑ j, f (a j) • w j : Poly X) f D := by
+    (hspan : ∀ x ∈ D, x = ∑ i, c i x • v i) (hrat : ∀ x ∈ D, ∀ i, ∃ r : ℚ, c i x = (r : ℝ))
+    : ∃ (J : Type) (_ : Fintype J) (a : J → X) (w : J → Poly X),
+      (∀ j, a j ∈ D) ∧ (∀ j, (w j).Depends P)
+        ∧ ∀ f : X → ℝ, (∀ i, RayMid D f (v i)) → Set.EqOn (∑ j, f (a j) • w j : Poly X) f D := by
   obtain ⟨J, hJ, a, w, ha, hw⟩ :=
     sample_aux (s := Finset.univ) (fun i _ => hu i) (fun i => lin (c i))
   obtain ⟨x₀, hx₀⟩ := hne
-  refine ⟨J, hJ, fun j => x₀ + a j, fun j => aff P (-x₀) (w j),
-    ha x₀ hx₀, fun j => depends_aff .., ?_⟩
+  refine
+    ⟨J, hJ, fun j => x₀ + a j, fun j => aff P (-x₀) (w j), ha x₀ hx₀, fun j => depends_aff .., ?_⟩
   intro f hf x hx
   have hs : x₀ + (∑ i, lin (c i) (-x₀ + x) • v i) = x := by
     simp only [lin_apply, map_add, map_neg, add_smul, neg_smul, Finset.sum_add_distrib,
@@ -177,18 +184,16 @@ theorem sample_interp {ι : Type*} [Fintype ι] (hne : D.Nonempty)
   obtain ⟨r, hr⟩ := hrat x hx i
   exact ⟨-s + r, by simp [hs, hr]⟩
 
-theorem RayMid.along {v : X} {f : X → ℝ}
-    (h : RayMid D f v) (hu : RayUpper D v)
-    {p : Poly X} {L : X →L[ℝ] Y}
-    (hp : p.Depends L) (he : Set.EqOn p f D)
-    (hext : ∀ p q : Poly X, p.Depends L → q.Depends L → Set.EqOn p q D → p = q) :
-    p.Along v := by
+theorem RayMid.along
+    {v : X} {f : X → ℝ} (h : RayMid D f v) (hu : RayUpper D v)
+    {p : Poly X} {L : X →L[ℝ] Y} (hp : p.Depends L) (he : Set.EqOn p f D)
+    (hext : ∀ p q : Poly X, p.Depends L → q.Depends L → Set.EqOn p q D → p = q)
+    : p.Along v := by
   have hh : shift v (shift v p) - shift v p = shift v p - p := by
     apply hext _ _ (((hp.shift v).shift v).sub (hp.shift v)) ((hp.shift v).sub hp)
     intro x hx
-    rw [Poly.sub_apply, Poly.sub_apply, shift_apply, shift_apply, shift_apply,
-      he hx, he (hu.add hx), he (hu.add (hu.add hx)), sub_eq_sub_iff_add_eq_add,
-      add_comm _ (f x)]
+    rw [Poly.sub_apply, Poly.sub_apply, shift_apply, shift_apply, shift_apply, he hx,
+      he (hu.add hx), he (hu.add (hu.add hx)), sub_eq_sub_iff_add_eq_add, add_comm _ (f x)]
     simpa using (h hx zero_lt_one).symm
   exact along_iff.mpr fun x => by simpa using DFunLike.congr_fun hh x
 

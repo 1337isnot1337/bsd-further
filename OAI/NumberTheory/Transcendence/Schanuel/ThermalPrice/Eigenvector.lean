@@ -62,8 +62,7 @@ lemma compact : IsCompact E.slice := by
     fun p hp x _ => ⟨E.nonneg hp.1 x, by simpa [hp.2] using h x p hp.1⟩
 
 /-- A closed half-test. -/
-def half (x : X) (a b : ℝ) : Set (X → ℝ) :=
-  {p | ∀ z, a * p z ≤ b * p (E.act x z)}
+def half (x : X) (a b : ℝ) : Set (X → ℝ) := {p | ∀ z, a * p z ≤ b * p (E.act x z)}
 
 def split (x : X) (a : ℝ) := E.half x a 1 ∪ E.half x (-a) (-1)
 
@@ -92,8 +91,7 @@ lemma keeps_shift {p q : X → ℝ} (hq : E.ok q) (h : E.keeps p q) (y : X) :
   rw [Function.comp_apply, Function.comp_apply, E.commute hq y x]
   exact h x a b hp _
 
-def growth (p : X → ℝ) (x : X) (b : ℝ) : Prop :=
-  ∃ᶠ n in atTop, b ^ n ≤ p ((E.act x)^[n] E.e)
+def growth (p : X → ℝ) (x : X) (b : ℝ) : Prop := ∃ᶠ n in atTop, b ^ n ≤ p ((E.act x)^[n] E.e)
 
 lemma step {p} (hp : p ∈ E.slice) (x : X) {b : ℝ} (hb : 0 < b) :
     ∃ q ∈ E.slice, E.keeps p q ∧ q ∈ E.split x b ∧
@@ -191,31 +189,36 @@ lemma split_to_mul {q} (hq : q ∈ E.slice)
   linarith
 
 /-- Multiplicative extraction, preserving orbit growth. -/
-theorem find {p} (hp : p ∈ E.slice) (x : X) :
-    ∃ q ∈ E.slice, (∀ y z, q (E.act y z) = q y * q z) ∧
-      ∀ b, q x < b → ∀ᶠ n in atTop, p ((E.act x)^[n] E.e) < b ^ n := by
+theorem find {p} (hp : p ∈ E.slice) (x : X)
+    : ∃ q ∈ E.slice,
+      (∀ y z, q (E.act y z) = q y * q z)
+        ∧ ∀ b, q x < b → ∀ᶠ n in atTop, p ((E.act x)^[n] E.e) < b ^ n := by
   classical
   let B := {r : ℝ // 0 < r ∧ E.growth p x r}
   let target := ⋂ b : B, E.half x b.1 1
   have nt : (E.slice ∩ target).Nonempty := by
     refine E.compact.inter_iInter_nonempty _ (fun _ => E.closed_half ..) (fun s => ?_)
-    rcases s.eq_empty_or_nonempty with rfl|hne
-    · exact ⟨p,hp,by simp⟩
+    rcases s.eq_empty_or_nonempty with rfl | hne
+    · exact ⟨p, hp, by simp⟩
     let b := s.max' hne
-    obtain ⟨q,hq,_,_,h⟩ := E.step hp x b.property.1
-    refine ⟨q,hq,Set.mem_iInter₂.mpr fun a ha z => ?_⟩
-    exact (mul_le_mul_of_nonneg_right (show a.1 ≤ b.1 from s.le_max' a ha)
-      (E.nonneg hq.1 _)).trans (h b.property.2 z)
+    obtain ⟨q, hq, _, _, h⟩ := E.step hp x b.property.1
+    refine ⟨q, hq, Set.mem_iInter₂.mpr fun a ha z => ?_⟩
+    exact (mul_le_mul_of_nonneg_right (show a.1 ≤ b.1 from s.le_max' a ha) (E.nonneg hq.1 _)).trans
+      (h b.property.2 z)
   have ct : IsCompact (E.slice ∩ target) :=
     E.compact.inter_right (isClosed_iInter fun _ => E.closed_half ..)
-  refine Exists.elim (ct.inter_iInter_nonempty
-    (fun a : X × {r : ℝ // 0 < r} => E.split a.1 a.2.1) (fun _ => E.closed_split ..) ?_) ?_
+  refine Exists.elim
+    (ct.inter_iInter_nonempty
+      (fun a : X × {r : ℝ // 0 < r} => E.split a.1 a.2.1)
+      (fun _ => E.closed_split ..)
+      ?_)
+    ?_
   swap
-  · rintro q ⟨⟨hq,ht⟩,hs⟩
-    refine ⟨q,hq,E.split_to_mul hq (fun y a ha => Set.mem_iInter.mp hs ⟨y,a,ha⟩), ?_⟩
+  · rintro q ⟨⟨hq, ht⟩, hs⟩
+    refine ⟨q, hq, E.split_to_mul hq (fun y a ha => Set.mem_iInter.mp hs ⟨y, a, ha⟩), ?_⟩
     intro b hb
     by_contra! hg
-    have := Set.mem_iInter.mp ht ⟨b,(E.nonneg hq.1 x).trans_lt hb,hg⟩ E.e
+    have := Set.mem_iInter.mp ht ⟨b, (E.nonneg hq.1 x).trans_lt hb, hg⟩ E.e
     change b * _ ≤ _ at this
     rw [hq.2, E.unit hq.1, mul_one, one_mul] at this
     exact hb.not_ge this
@@ -223,11 +226,14 @@ theorem find {p} (hp : p ∈ E.slice) (x : X) :
     induction s using Finset.induction with
     | empty => simpa using nt
     | @insert a s _ ih =>
-      obtain ⟨q', ⟨hq',ht'⟩, hs'⟩ := ih
-      obtain ⟨q,hq,hk,hs,_⟩ := E.step hq' a.1 a.2.2
-      refine ⟨q, ⟨hq, Set.mem_iInter.mpr fun b => hk _ _ _ (Set.mem_iInter.mp ht' b)⟩,
-        Set.mem_iInter₂.mpr fun z hz => ?_⟩
-      rcases Finset.mem_insert.mp hz with rfl|hz
+      obtain ⟨q', ⟨hq', ht'⟩, hs'⟩ := ih
+      obtain ⟨q, hq, hk, hs, _⟩ := E.step hq' a.1 a.2.2
+      refine ⟨
+        q,
+        ⟨hq, Set.mem_iInter.mpr fun b => hk _ _ _ (Set.mem_iInter.mp ht' b)⟩,
+        Set.mem_iInter₂.mpr fun z hz => ?_
+      ⟩
+      rcases Finset.mem_insert.mp hz with rfl | hz
       · exact hs
       · exact Or.imp (hk _ _ _) (hk _ _ _) (Set.mem_iInter₂.mp hs' z hz)
 

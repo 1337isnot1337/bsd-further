@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Chase
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Chase
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -18,27 +18,32 @@ namespace Reel
 
 variable [Finite Ω] [Nonempty Ω]
 
-/-- Line through a reel, forming a cone with the clock variables.
-We record the slope of the charge along that line. -/
+/--
+Line through a reel, forming a cone with the clock variables.
+We record the slope of the charge along that line.
+-/
 structure Rail (x : Reel C Ω α) (M : ℝ → Reel C Ω α) (r : ℝ) : Prop where
   zero : M 0 = x
   onto : Function.Surjective x.port
   pulse (a) : (M a).Pulse
   ported (a) : (M a).Ported
-  joined (a b) : Joined (M a) (M b) (M (a+b))
-  scaled {t : ℝ} (ht : 0 ≤ t) (a) : Scaled (M a) (M (t*a)) t
-  q (a s) : ((M a).shot s).q = (x.shot s).q + a*r
+  joined (a b) : Joined (M a) (M b) (M (a + b))
+  scaled {t : ℝ} (ht : 0 ≤ t) (a) : Scaled (M a) (M (t * a)) t
+  q (a s) : ((M a).shot s).q = (x.shot s).q + a * r
 
-/-- A line such that positive displacement implements a slide: move
-the base configuration left, with an added read at zero. -/
-structure Mobile (x : Reel C Ω α) (M : ℝ → Reel C Ω α) (r : ℝ) : Prop
-    extends Rail x M r where
-  slide {a : ℝ} (ha : 0 ≤ a) :
-    ∀ᶠ s in horizon, Match ((M a).shot s).cfg
-      (shift (-a) (x.shot s).cfg + send 0 x.port)
+/--
+A line such that positive displacement implements a slide: move
+the base configuration left, with an added read at zero.
+-/
+structure Mobile (x : Reel C Ω α) (M : ℝ → Reel C Ω α) (r : ℝ) : Prop extends Rail x M r where
+  slide {a : ℝ} (ha : 0 ≤ a)
+    : ∀ᶠ s in horizon, Match ((M a).shot s).cfg
+        (shift (-a) (x.shot s).cfg + send 0 x.port)
 
-/-- A stock ready for movement, with arbitrarily far behind trails.
-These will be the desks. -/
+/--
+A stock ready for movement, with arbitrarily far behind trails.
+These will be the desks.
+-/
 structure Ready (x : Reel C Ω α) : Prop extends Stock x where
   behind : x.Behind
   mobile : ∃ M, Mobile x M x.e

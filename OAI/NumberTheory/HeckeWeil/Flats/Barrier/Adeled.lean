@@ -54,7 +54,6 @@ lemma mass_inf (hv : v.IsInf) {d : ℕ} (hd : Nat.card X = 2 ^ (2 * d)) {z : ℤ
     WithBot.coe_le_coe, Nat.cast_mul, Nat.cast_ofNat]
   exact le_of_eq (by ring)
 
-
 local notation "∞₀" => (Place.inf default : Place ℚ)
 
 lemma integral_inf (h : Anchor H) (hi : ∀ x, IsIntegral ℤ (T x)) {a : ℝ}

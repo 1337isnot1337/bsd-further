@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Place
 public import Mathlib.FieldTheory.IsAlgClosed.Classification
@@ -39,9 +40,7 @@ lemma mk_Cp (p : Nat.Primes) : #(Cp p) = 𝔠 := by
     (dense_le (Padic.denseRange_ratCast p.val)
       (mk_le_aleph0.trans aleph0_lt_continuum.le)) aleph0_lt_continuum.le)
 
-variable {K L M : Type}
-  [Field L] [IsAlgClosed L]
-  [Field M] [IsAlgClosed M]
+variable {K L M : Type} [Field L] [IsAlgClosed L] [Field M] [IsAlgClosed M]
 
 /-- Extend a pair of embeddings of a countable ring in algebraically
 closed fields of continuum cardinality, by transcendence bases. -/

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Hoist.Forward
 public import OAI.NumberTheory.RankCircuits.W.Depth
@@ -16,16 +17,15 @@ variable {S : Scene} {p : Nat.Primes} {α : Type}
 namespace Hoist
 
 variable (F : Frame S) (b : Band) {d ε : ℝ}
-variable (ratio : b.b = p.val * b.a) (pos : 0 < d) (room : d*b.b ≤ Real.log p.val)
+variable (ratio : b.b = p.val * b.a) (pos : 0 < d) (room : d * b.b ≤ Real.log p.val)
 
 def lit (p : Nat.Primes) : Word S (Cp p) Bool := .leaf (fun z => if z then 1 else 0)
 
 /-- Valuation target with slope `d` on one band. -/
-def Lit (d : ℝ) (N : Word S (Cp p) Bool → ℝ) :=
-  Meets N (lit p) F (F.slab b) (d * ·)
+def Lit (d : ℝ) (N : Word S (Cp p) Bool → ℝ) := Meets N (lit p) F (F.slab b) (d * ·)
 
 def Beam (N : Word S (Cp p) Bool → ℝ) (d ε : ℝ) (j : Band) :=
-  N ((lit p).cut F (F.slab j) (F.slab_cell j)) ≤ Real.exp (ε - d*j.a)
+  N ((lit p).cut F (F.slab j) (F.slab_cell j)) ≤ Real.exp (ε - d * j.a)
 
 def cast (z : Bool) : ℤ := if z then 1 else 0
 

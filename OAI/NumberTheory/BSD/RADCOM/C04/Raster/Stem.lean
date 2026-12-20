@@ -26,8 +26,7 @@ variable {s : Study} {x y : TI} {l : Wall}
 namespace Study
 variable (s : Study)
 
-private def walls (w : WI) : s.L :=
-  ⨆ l : w.support, (s.sweep default l (w l)).cut
+private def walls (w : WI) : s.L := ⨆ l : w.support, (s.sweep default l (w l)).cut
 
 /-- Index cut. -/
 def stem (x : TI) : s.L := s.walls x.1 ⊔ s.X.dcut x.2
@@ -264,8 +263,8 @@ lemma stem_digit (p : Nat.Primes) {t : ℝ} (ht : 0 ≤ t) :
     sup_assoc, sup_eq_right.mpr (s.dcut_mono h.digit_nonneg (le_add_of_nonneg_right hd))]
 
 /-- Image of a wall increment. -/
-@[expose] def ledge (l : Wall) (t : ℝ) : h.Y.L :=
-  h.p.map (s.stem (x + TI.wall l.1 l.2 t))
+@[expose]
+def ledge (l : Wall) (t : ℝ) : h.Y.L := h.p.map (s.stem (x + TI.wall l.1 l.2 t))
 
 /-- Width conditions for a mixed test on a wall increment. -/
 structure Faced (l : Wall) (j : s.Ax) (t : ℝ) : Prop where

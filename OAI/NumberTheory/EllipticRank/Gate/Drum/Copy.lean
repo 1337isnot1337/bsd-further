@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.LEX.Entropy
 public import OAI.NumberTheory.EllipticRank.ANG.Core
@@ -16,7 +17,7 @@ variable {ι : Type} [Fintype ι] {E : Studio ι}
 
 /-- Can pay to increase tap depth at the given rate. -/
 structure Cheap {F : Env} {A : Type} (f : F.Ω → A) (cap : ℝ) : Prop where
-  climb (τ : F.Trace) {a b} : a ≤ b → τ.May (tap f b) (tap f a) ((b-a)*cap)
+  climb (τ : F.Trace) {a b} : a ≤ b → τ.May (tap f b) (tap f a) ((b - a) * cap)
 
 namespace Cheap
 variable {F : Env} {A B : Type} {f : F.Ω → A} {cap : ℝ}

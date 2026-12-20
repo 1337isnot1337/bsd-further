@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Spec
@@ -18,8 +19,10 @@ full-cut scalar degrees.
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open C11EC Sheet OAI.NumberTheory.HeckeWeil.AR Energy Rand Grid Filter MeasureTheory
 
-variable {I J Λ : Type} [Fintype I] [Fintype J]
-  {C : Sheet} [C.Linear KB] {V : C.Ob}
+variable
+  {I J Λ : Type} [Fintype I] [Fintype J]
+  {C : Sheet} [C.Linear KB]
+  {V : C.Ob}
   (p : SitePlane I J) (g : Grid V I Λ) (A : Atlas I Λ)
 
 namespace SitePlane
@@ -122,10 +125,15 @@ end SitePlane
 public theorem surfaceTheorem [CodeFacts] [Clamp] : SurfaceTheorem where
   surface g A := by
     choose T hT using fun x ↦ Trial.exists_seq g A x
-    refine ⟨fun x ↦ g.delta_fullOn A x, fun x _ hY m ↦ g.deg_zsmul A x m (hY x),
-      _, trial_scores g T hT, ?_⟩
+    refine ⟨
+      fun x ↦ g.delta_fullOn A x,
+      fun x _ hY m ↦ g.deg_zsmul A x m (hY x),
+      _,
+      trial_scores g T hT,
+      ?_
+    ⟩
     intro x y n J _ F hF a ha r B
-    obtain ⟨k,hB,hk,hp,ht⟩ := SitePlane.exists_k A x y r a B ((T y n).H.deg + 4)
-    exact ⟨k,k,hB, SitePlane.bound ⟨x,y,k,r⟩ g A F hF a ha (T y n) hk hp ht⟩
+    obtain ⟨k, hB, hk, hp, ht⟩ := SitePlane.exists_k A x y r a B ((T y n).H.deg + 4)
+    exact ⟨k, k, hB, SitePlane.bound ⟨x, y, k, r⟩ g A F hF a ha (T y n) hk hp ht⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11

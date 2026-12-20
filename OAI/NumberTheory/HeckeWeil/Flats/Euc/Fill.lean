@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Tools
 
@@ -25,12 +26,10 @@ variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 def Contract (p : Price ℚ E) : Prop := ∀ x y, p.d x y ≤ dist x y
 
 /-- Displacements parallel to `v` (anywhere) give exact distances. -/
-def Exact (p : Price ℚ E) (v : E) : Prop :=
-  ∀ t : ℝ, ∀ x, p.d x (x + t • v) = ‖t • v‖
+def Exact (p : Price ℚ E) (v : E) : Prop := ∀ t : ℝ, ∀ x, p.d x (x + t • v) = ‖t • v‖
 
 /-- Lower bound for distances between antipodes along `v`. -/
-def AxisHit (p : Price ℚ E) (v : E) : Prop :=
-  ∀ t : ℝ, 0 ≤ t → 2 * t * ‖v‖ ≤ p.d ((-t) • v) (t • v)
+def AxisHit (p : Price ℚ E) (v : E) : Prop := ∀ t : ℝ, 0 ≤ t → 2 * t * ‖v‖ ≤ p.d ((-t) • v) (t • v)
 
 variable {p : Price ℚ E} {u v : E}
 variable [Laws]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Inv.Contract
 public import OAI.NumberTheory.EllipticRank.Oracle.Defs
@@ -5,7 +6,8 @@ public import OAI.NumberTheory.EllipticRank.Oracle.Defs
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank
-open Gems OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
+open Gems OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA
+  OAI.NumberTheory.RankCircuits.Growth
 set_option synthInstance.maxSize 4096
 
 namespace Gems
@@ -41,29 +43,25 @@ structure Reader (P : Inv.Palette) (E : P.Extra) (book : Book P.K) where
   fee : Oracle.World → P.C.Tok → ℝ
   blanket (w) : Inv.Palette.Blanket (table w)
   cap (w) : Inv.Palette.Cap (fee w)
-  honors (t : P.Ticket) (q : Requested book t) :
-    ∃ x : Oracle.Ticket, ∀ w : Oracle.World, w.card ≤ P.s.M → x ∈ w →
-      Inv.Palette.Holds E (table w) (fee w) t
+  honors (t : P.Ticket) (q : Requested book t)
+    : ∃ x : Oracle.Ticket, ∀ w : Oracle.World,
+      w.card ≤ P.s.M → x ∈ w → Inv.Palette.Holds E (table w) (fee w) t
 
 namespace Reader
 
 variable {P : Inv.Palette} {E : P.Extra} {b : Book P.K} (r : Reader P E b)
 
 /-- Quote on token catalog (arbitrary queries). -/
-def quote (u : Query P.C.tokens.Sym P.K) : Oracle.Reader :=
-  fun w => r.table w u
+def quote (u : Query P.C.tokens.Sym P.K) : Oracle.Reader := fun w => r.table w u
 
 /-- Fee reader on tokens. -/
-def spend (t : P.C.Tok) : Oracle.Reader :=
-  fun w => r.fee w t
+def spend (t : P.C.Tok) : Oracle.Reader := fun w => r.fee w t
 
 /-- Quote on primitives. -/
-def fresh (u : Query P.C.Sym P.K) : Oracle.Reader :=
-  r.quote (P.C.offer.query u)
+def fresh (u : Query P.C.Sym P.K) : Oracle.Reader := r.quote (P.C.offer.query u)
 
 /-- Primitive query cost reader. -/
-def ask (v) (d : Block P.C.Sym (P.K.ports v)) : Oracle.Reader :=
-  r.fresh ⟨d.c, v, d.s, d.t⟩
+def ask (v) (d : Block P.C.Sym (P.K.ports v)) : Oracle.Reader := r.fresh ⟨d.c, v, d.s, d.t⟩
 
 end Reader
 
@@ -80,5 +78,4 @@ structure Frame extends Inv.Palette where
   labels : Finset Label
   group : Label → Finset K.V
   grouped (p) (hp : p ∈ labels) : (∑ v ∈ group p, K.wt v) = 1
-  disjoint (p q) (hp : p ∈ labels) (hq : q ∈ labels) (h : p ≠ q) :
-    Disjoint (group p) (group q)
+  disjoint (p q) (hp : p ∈ labels) (hq : q ∈ labels) (h : p ≠ q) : Disjoint (group p) (group q)

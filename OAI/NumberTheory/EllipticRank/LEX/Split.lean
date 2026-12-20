@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Canvas
@@ -23,8 +24,7 @@ namespace Levels
 
 def embed (x : E.Levels n) : E.Ω
   | .root r => x.1 r
-  | .key a =>
-      if h : a.n < n then x.2 ⟨a.n,h⟩ a.kind a.name else Classical.ofNonempty
+  | .key a => if h : a.n < n then x.2 ⟨a.n, h⟩ a.kind a.name else Classical.ofNonempty
 
 lemma left (x : E.Levels n) : levels n (embed x) = x := by
   refine Prod.ext rfl ?_

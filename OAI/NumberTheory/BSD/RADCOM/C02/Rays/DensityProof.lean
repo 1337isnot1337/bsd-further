@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Order.Group.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Density
@@ -22,7 +23,7 @@ open OAI.NumberTheory.RankCircuits.Momentum OAI.NumberTheory.RankCircuits.DeskTh
 open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped ENNReal RealInnerProductSpace Classical
 
-def leg (x : ℝ) := Real.sqrt (1 + x^2)
+def leg (x : ℝ) := Real.sqrt (1 + x ^ 2)
 def component (x : ℝ) := x / leg x
 def fraction (x : ℝ) := (1 + component x) / 2
 
@@ -326,7 +327,7 @@ public theorem density_service : Density where
       ((show Measurable (fun q => ⟪r ι,q⟫) by fun_prop).prodMk (ratio_meas _ _))
     have := slope_prob
     have : SigmaFinite dR := by unfold dR; infer_instance
-    refine ⟨m,(Measure.prod_eq (fun s t hs ht => ?_)).symm⟩
+    refine ⟨m, (Measure.prod_eq (fun s t hs ht => ?_)).symm⟩
     rw [Measure.map_apply m (hs.prod ht)]
     exact rectangle (norm_r ι) (norm_z ι) (inner_r_z ι) hs ht
 

@@ -22,8 +22,7 @@ def Timbre (c : z.StageDoor) (f : c.Ω → z.Song r) :=
   ∀ v, Hue z.chart (rigSt c) (z.aperture v) (fun a => f a v)
 
 /-- Crate of raw log bound w. -/
-def Range (w : ℝ) (x : z.Song r) :=
-  ∀ v i, |(z.encode (x v) i : ℝ)| ≤ exp w
+def Range (w : ℝ) (x : z.Song r) := ∀ v i, |(z.encode (x v) i : ℝ)| ≤ exp w
 
 variable {z} {c d : z.StageDoor} {f g : c.Ω → z.Song r} {x y : ℝ} {s t : z.Song r}
 

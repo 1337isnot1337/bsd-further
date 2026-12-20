@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.MaskFlag
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Cut
@@ -27,8 +28,7 @@ lemma lim_join {ι κ : Type*} {l : Filter ι} {L : ι → Type*} {M : Type*}
 namespace Study
 variable (s : Study)
 
-private def bar (p : Nat.Primes) : s.Mesh :=
-  fun _ n => (s.T n).digit (s.source n).dim p s.p.W
+private def bar (p : Nat.Primes) : s.Mesh := fun _ n => (s.T n).digit (s.source n).dim p s.p.W
 
 private lemma bar_ok {p} (hp : s.E.PGood p) : s.MeshOK (s.bar p) where
   gen := .of_forall fun _ => .digit p hp
@@ -148,7 +148,7 @@ lemma dcut_le_ker [ProjectionAPI] :
   have hd := h.digit 0 le_rfl
   rwa [add_zero, h.dcut_zero, Pull.map_eq_bot_iff] at hd
 
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 lemma cost_bot : h.Y.cost ⊥ = 0 := by
   rw [← h.Y.cone.lim_bot, h.Y.cost_lim]

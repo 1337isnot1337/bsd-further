@@ -27,7 +27,8 @@ public theorem TPM.assemble (h₁ : TPM.BoardTheorem) (h₂ : TPM.TableTheorem) 
 public theorem TPM.supply : TPM.Theorem :=
   @TPM.assemble
     (@TPM.board_done (@TPM.Seed.done (@HeckeWeil.T.API.toTargetAPI HeckeWeil.T.api))
-      (@TPM.grow (@TPM.foundation (@TPM.Shear.bonus TPM.Tile.capacity))) TPM.warmup
-      TPM.symmetrize TPM.parity) @TPM.table_done
+      (@TPM.grow (@TPM.foundation (@TPM.Shear.bonus TPM.Tile.capacity))) TPM.warmup TPM.symmetrize
+      TPM.parity)
+    @TPM.table_done
 
 end OAI.NumberTheory.BSD.RADCOM

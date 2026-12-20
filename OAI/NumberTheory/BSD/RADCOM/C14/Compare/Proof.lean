@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.Mix.Register
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Horizontal
@@ -13,9 +14,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Compare
 open C14 Mix Coh Sheet Filter Translation
 attribute [local instance] Coh.blFrac
 
-variable {T : Tower} {W : Coh} [W.Zonal] {a : ℕ}
-  {M : Mix T W a} {Ps : GoodSet}
-  {x y z : Post a} {p p' : Nat.Primes} {C R : ℝ} {c : ℚ}
+variable
+  {T : Tower} {W : Coh} [W.Zonal]
+  {a : ℕ} {M : Mix T W a} {Ps : GoodSet} {x y z : Post a} {p p' : Nat.Primes} {C R : ℝ} {c : ℚ}
   {k : Bank W T.E} {i : Fin a}
 
 private lemma surrogate_post (xy : x.Twin y) : ∃ z, x.Twin z ∧ y.Twin z := by
@@ -88,9 +89,11 @@ private lemma compares (hz : Horizontal M) (t : Translation.At M Ps C)
 
 public theorem providesComparison [HorizontalThm] : ComparisonThm where
   comparison Ps _ _ M _ _ _ _ f := by
-    obtain ⟨C,one,t⟩ := M.translation Ps
-    refine ⟨10^93 * C, fun R hR _ hp _ _ _ xy =>
-      compares (HorizontalThm.horizontal Ps M f) t ⟨one, ?_⟩ hp xy⟩
+    obtain ⟨C, one, t⟩ := M.translation Ps
+    refine ⟨
+      10 ^ 93 * C,
+      fun R hR _ hp _ _ _ xy => compares (HorizontalThm.horizontal Ps M f) t ⟨one, ?_⟩ hp xy
+    ⟩
     linear_combination (1/10^13) * hR
 
 end OAI.NumberTheory.BSD.RADCOM.Compare

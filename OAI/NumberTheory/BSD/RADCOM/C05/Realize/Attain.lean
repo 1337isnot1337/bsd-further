@@ -14,18 +14,18 @@ public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
 namespace Spectator
 
-variable {E : Experiment W G} {u : QCol ℕ} {b : ℝ}
-  (S : Spectator E i u b)
+variable {E : Experiment W G} {u : QCol ℕ} {b : ℝ} (S : Spectator E i u b)
 
 -- price calculation when choosing b² = A.quad x + D q
 
-private def half : ℝ := -(1/2)
+private def half : ℝ := -(1 / 2)
 
 private def mesh (n : ℕ) : ℝ := 1 / (2 * n)
 
@@ -55,8 +55,9 @@ private lemma tilt_scalar (sq : A.quad E.x + i.border.D.quad E.q = b^2)
   field_simp
   ring
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
+variable
+  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 
 private lemma half_price (pin : b • u = i.border.C * E.q)
@@ -151,20 +152,19 @@ private lemma sharp {c z} (hz : Kernel W i.axes c z)
 end Spectator
 
 namespace Experiment
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
+variable
+  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 variable [Variation]
 
 /-- All patches are sharp. -/
-theorem sharp (E : Experiment W G)
-    (w : W.Valid E.r A) (p : P.Valid i.axes) :
-    E.Sharp A i P := by
+theorem sharp (E : Experiment W G) (w : W.Valid E.r A) (p : P.Valid i.axes) : E.Sharp A i P := by
   refine sharp_of_kernel w ?_ p
   intro nz j c z hz
   have k := Patch.term_valid hz.term
   let t := A.quad E.x + j.border.D.quad E.q
-  rcases le_or_gt t 0 with le|pos
+  rcases le_or_gt t 0 with le | pos
   · apply sharp_bottom k
     refine Eventually.of_forall (fun n => ?_)
     rw [E.kernel hz w, E.raw_eq k w, Patch.profile_eq, max_eq_right le, zero_mul]

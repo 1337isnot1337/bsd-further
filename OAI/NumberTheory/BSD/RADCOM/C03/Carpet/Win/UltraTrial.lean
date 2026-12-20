@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Ultra
 
@@ -186,7 +187,6 @@ def trial : Trial σ where
   bound_strip hx hx' h hy := (L.mixed hx hx' h hy).2
   twist_strip g _ _ _ _ hx hx' h hy := L.twist hx hx' h hy g
 
-
 include L in
 lemma attain (v : Ticket P → ℝ)
     (h : ∀ j, ∃ f : s.I → ℝ,
@@ -233,8 +233,7 @@ theorem closedness : Closedness := by
   intro S' P' σ' v h
   let I := Finset (Ticket P') × ℕ
   let U : Ultrafilter I := Ultrafilter.of atTop
-  have ge (i₀ : I) : ∀ᶠ i in U, i₀ ≤ i :=
-    Ultrafilter.of_le _ (eventually_ge_atTop i₀)
+  have ge (i₀ : I) : ∀ᶠ i in U, i₀ ≤ i := Ultrafilter.of_le _ (eventually_ge_atTop i₀)
   have ht : Tendsto (fun i : I => i.2) U atTop :=
     tendsto_atTop.mpr fun n => (ge (∅, n)).mono fun _ hi => hi.2
   obtain ⟨δ, _, pos, lim⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
@@ -250,7 +249,11 @@ theorem closedness : Closedness := by
   refine L.attain v fun j => ?_
   have hf := (lim.comp ht).const_sub (v j)
   rw [sub_zero] at hf
-  exact ⟨_, hf, (ge ({j}, 0)).mono fun i hi =>
-    sub_le_iff_le_add.mpr (score i j (hi.1 (Finset.mem_singleton_self j)))⟩
+  exact ⟨
+    _,
+    hf,
+    (ge ({j}, 0)).mono fun i hi =>
+      sub_le_iff_le_add.mpr (score i j (hi.1 (Finset.mem_singleton_self j)))
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Carpet.Win

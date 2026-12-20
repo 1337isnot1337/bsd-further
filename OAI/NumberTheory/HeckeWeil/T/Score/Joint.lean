@@ -16,8 +16,8 @@ open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View logBot logBot_mono logBot_one)
 open scoped Classical
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 variable {C : Tariff K}
 
@@ -26,9 +26,10 @@ namespace Price
 variable (P : Price E C)
 
 /-- Use earlier OAI.NumberTheory.ExtendedRiemannHypothesis price results. -/
-def toERH (hc : ¬ C.arch) {w : AbsoluteValue K ℝ}
-    (hw : IsNonarchimedean w) (e : ∀ c, C.scalar c = logBot (w c)) :
-    OAI.NumberTheory.ExtendedRiemannHypothesis.Price (width (E := E)) w where
+def toERH
+    (hc : ¬C.arch)
+    {w : AbsoluteValue K ℝ} (hw : IsNonarchimedean w) (e : ∀ c, C.scalar c = logBot (w c))
+    : OAI.NumberTheory.ExtendedRiemannHypothesis.Price (width (E := E)) w where
   val := P.val
   ultra := hw
   val_eq_bot := P.val_eq_bot
@@ -46,7 +47,7 @@ def toERH (hc : ¬ C.arch) {w : AbsoluteValue K ℝ}
     rw [he]
     refine P.rules.mono_mv ha (C.feeOp_ultra hc fun y x => ?_) T
     rw [e, ← logBot_one]
-    exact logBot_mono (w.nonneg _) (hi (x,y))
+    exact logBot_mono (w.nonneg _) (hi (x, y))
 
 variable {X S : Type} [Finite X]
 

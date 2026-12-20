@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Slide
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxPrice
@@ -45,8 +46,9 @@ lemma backward : a.Ahead (a.site 1 - a.f) := by
 lemma forward : a.Ahead (runup a.u • core - a.site 1) := by
   intro q h; rw [inner_sub_left]; exact sub_nonneg.mpr (ha.cone_chain h).2.2
 
-variable (dvd : p.val ^ a.m ∣ a.side) (hs : 0 < s)
-  (hy : Fits a.wide y) (paid : Paid D σ a.m a.cone a.zone state y)
+variable
+  (dvd : p.val ^ a.m ∣ a.side) (hs : 0 < s) (hy : Fits a.wide y)
+  (paid : Paid D σ a.m a.cone a.zone state y)
   [BoxCopyAPI]
 include dvd hs hy paid
 
@@ -158,7 +160,8 @@ lemma stock_holder {V : Haze D.S p α} (hx : Has V (a.holder D σ s x)) :
   exact (hx.right.add hg).mono h
 
 variable [BoxCopyAPI]
-variable (dvd : p.val ^ a.m ∣ a.side) (hx : Fits a.side x) (hy : Fits a.wide y)
+variable
+  (dvd : p.val ^ a.m ∣ a.side) (hx : Fits a.side x) (hy : Fits a.wide y)
   (paid : Paid D σ a.m a.cone a.zone state y)
 include dvd hx hy paid
 
@@ -215,17 +218,21 @@ end OAI.NumberTheory.BSD.RADCOM.CT.Slide
 namespace OAI.NumberTheory.BSD.RADCOM.CT
 open Fan Dusk
 
-public theorem slide_provider [Density] [DigitAPI] [BranchAPI] [BoxCopyAPI]
-    [BoxPriceAPI] : SlideAPI where
+public theorem slide_provider [Density] [DigitAPI] [BranchAPI] [BoxCopyAPI] [BoxPriceAPI]
+    : SlideAPI where
   licit a _ _ _ _ _ := a.depth_licit ..
   price ha _ _ _ _ D _ σ dvd d _ _ hs ht := ha.leg_price D σ dvd d hs ht
-  rates a ha K _ _ _ _ :=
-    ⟨a.shortPay K, a.longPay K, a.backPay K, a.fwdPay K, {
+  rates a ha K _ _ _ _ := ⟨
+    a.shortPay K,
+    a.longPay K,
+    a.backPay K,
+    a.fwdPay K,
+    {
       sum := ha.sum_pay K
-      coupled _ dvd _ hs _ _ _ hx hy paid :=
-        ⟨ha.short hs dvd hx hy paid, ha.long dvd hs hx paid⟩
+      coupled _ dvd _ hs _ _ _ hx hy paid := ⟨ha.short hs dvd hx hy paid, ha.long dvd hs hx paid⟩
       copies _ dvd _ hs _ _ hy paid :=
         ⟨ha.from_zero dvd hs hy paid ha.backward, ha.to_core dvd hs hy paid⟩
-    }⟩
+    }
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.CT

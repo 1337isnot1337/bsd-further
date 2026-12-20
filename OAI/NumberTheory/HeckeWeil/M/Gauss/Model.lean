@@ -19,8 +19,7 @@ variable {ι : Type*}
 abbrev Sample (ι : Type*) := ι → ℝ
 
 /-- Span of coordinate functions. -/
-def rvSpan (ι : Type*) : Submodule ℝ (Sample ι → ℝ) :=
-  Submodule.span ℝ (range fun i ω => ω i)
+def rvSpan (ι : Type*) : Submodule ℝ (Sample ι → ℝ) := Submodule.span ℝ (range fun i ω => ω i)
 
 /-- Linear forms in model outcomes. -/
 def RV (ι : Type*) := ↥(rvSpan ι)
@@ -35,8 +34,7 @@ def RV.eval (X : RV ι) (ω : Sample ι) : ℝ := X.val ω
 instance : CoeFun (RV ι) (fun _ => Sample ι → ℝ) := ⟨RV.eval⟩
 
 /-- Coordinate projection as linear form. -/
-def coord (i : ι) : RV ι :=
-  ⟨_, Submodule.subset_span (mem_range_self i)⟩
+def coord (i : ι) : RV ι := ⟨_, Submodule.subset_span (mem_range_self i)⟩
 
 namespace RV
 
@@ -85,8 +83,10 @@ lemma measurable : Measurable X := by
 
 end RV
 
-/-- Joint centered Gaussian law, specified via finite linear combinations of coordinates.
-Use product σ-algebra even with many coordinates. -/
+/--
+Joint centered Gaussian law, specified via finite linear combinations of coordinates.
+Use product σ-algebra even with many coordinates.
+-/
 structure Model (ι : Type*) where
   P : Measure (Sample ι)
   prob : IsProbabilityMeasure P

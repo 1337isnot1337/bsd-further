@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Diagonal
@@ -26,11 +27,9 @@ namespace Mix
 variable {f : Z G → Profile G} {K : Set (Z G)}
 
 /-- Pointwise integral. -/
-def avg (f : Z G → Profile G) (K : Set (Z G)) (z : Z G) : ℝ :=
-  ∫ y in K, f y z ∂kappa G
+def avg (f : Z G → Profile G) (K : Set (Z G)) (z : Z G) : ℝ := ∫ y in K, f y z ∂kappa G
 
-variable (hc : Continuous f) (hm : Measurable (fun x : Z G × Z G => f x.1 x.2))
-    (hK : IsCompact K)
+variable (hc : Continuous f) (hm : Measurable (fun x : Z G × Z G => f x.1 x.2)) (hK : IsCompact K)
 include hc hm hK
 
 lemma integrable {s : Set (Z G)} (hs : s ⊆ K) :

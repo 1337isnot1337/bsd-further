@@ -25,17 +25,17 @@ open scoped Classical
 variable {K S I E : Type} [Field K]
 
 /-- Joint convexity is only needed for widths of nonempty finite configurations. -/
-@[expose] public def WidthConvex (p : LabelPrice K S) : Prop :=
-  ∀ {I : Type} [Finite I] [Nonempty I] (f g h : I → S) (t : ℝ), t ∈ Set.Icc (0:ℝ) 1 →
-    (∀ i, p.d (f i) (h i) = t * p.d (f i) (g i) ∧
-      p.d (h i) (g i) = (1 - t) * p.d (f i) (g i)) →
-    p.width h ≤ (1 - t) * p.width f + t * p.width g
+@[expose]
+public def WidthConvex (p : LabelPrice K S) : Prop :=
+  ∀ {I : Type} [Finite I] [Nonempty I] (f g h : I → S) (t : ℝ),
+    t ∈ Set.Icc (0 : ℝ) 1
+      → (∀ i, p.d (f i) (h i) = t * p.d (f i) (g i) ∧ p.d (h i) (g i) = (1 - t) * p.d (f i) (g i))
+      → p.width h ≤ (1 - t) * p.width f + t * p.width g
 
 namespace WidthConvex
 
 /-- Evaluate via a map f (fixed through the application of flatDiagonalLaw). -/
-def wid (p : LabelPrice K S) (f : E → S) (s : Finset E) : ℝ :=
-  p.width (fun i : s => f i)
+def wid (p : LabelPrice K S) (f : E → S) (s : Finset E) : ℝ := p.width (fun i : s => f i)
 
 lemma wid_eq [Finite I] (p : LabelPrice K S) (f : E → S)
     {s : Finset E} (i : I → E) (h : Set.range i = s) :
@@ -186,12 +186,14 @@ lemma wid_laws [Infinite K] (p : LabelPrice K S) (jc : WidthConvex p) (f : E →
 
 end WidthConvex
 
-public theorem WidthConvex.flat [Infinite K] [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    (p : LabelPrice K S) (jc : WidthConvex p) {C : Set E} (hc : Convex ℝ C)
+public theorem WidthConvex.flat
+    [Infinite K] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E]
+    (p : LabelPrice K S) (jc : WidthConvex p)
+    {C : Set E} (hc : Convex ℝ C)
     (f : E → S) (hd : ∀ x ∈ C, ∀ y ∈ C, p.d (f x) (f y) = dist x y)
-    {s : Finset E} (hs : s.Nonempty) (hsc : (s : Set E) ⊆ C) :
-    p.width (fun i : s => f i) = W s := by
+    {s : Finset E} (hs : s.Nonempty) (hsc : (s : Set E) ⊆ C)
+    : p.width (fun i : s => f i) = W s := by
   rw [W_eq hs]
   exact flatDiagonalLaw (WidthConvex.wid_laws p jc f C hc hd) hc s hs hsc
 

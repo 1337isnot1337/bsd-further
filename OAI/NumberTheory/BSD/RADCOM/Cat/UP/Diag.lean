@@ -14,19 +14,15 @@ open Filter OAI.NumberTheory.HeckeWeil.AR
 open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
-
 variable {ι : Type*} (U : Ultrafilter ι) {C : Sheet} [C.Length]
 
-theorem Fits.const (X : C.Ob) :
-    Fits U (C := fun _ => C) (fun _ => X) :=
+theorem Fits.const (X : C.Ob) : Fits U (C := fun _ => C) (fun _ => X) :=
   ⟨_, .of_forall fun _ => le_rfl⟩
 
-theorem FitsArr.const (f : C.Arr) :
-    FitsArr U (C := fun _ => C) (fun _ => f) :=
+theorem FitsArr.const (f : C.Arr) : FitsArr U (C := fun _ => C) (fun _ => f) :=
   ⟨.const .., .const ..⟩
 
-theorem FitsCut.const (A : C.Cut) :
-    FitsCut U (C := fun _ => C) (fun _ => A) := by
+theorem FitsCut.const (A : C.Cut) : FitsCut U (C := fun _ => C) (fun _ => A) := by
   induction A using Cut.induction_sup with
   | single X A h => exact (Fits.const U X).cut (.of_forall fun _ => h)
   | sup A B ha hb => exact ha.sup hb
@@ -34,8 +30,10 @@ theorem FitsCut.const (A : C.Cut) :
 variable [Small.{1} ι] [UPTheory]
 variable (C)
 
-/-- Constant map. Preserves `PP` and length; strict additive, tensor,
-tags (not strict sub/quot). -/
+/--
+Constant map. Preserves `PP` and length; strict additive, tensor,
+tags (not strict sub/quot).
+-/
 def diag : C.Map (UP U (fun _ => C)) :=
   Sheet.Map.ofTotal
     (fun X => ob U (fun _ => X))
@@ -63,8 +61,7 @@ theorem diag_ob (X : C.Ob) : (diag U C).ob X = ob U (fun _ => X) := rfl
 theorem diag_arr (f : C.Arr) : (diag U C).arr f = arr U (fun _ => f) := rfl
 theorem diag_cut (A : C.Cut) : (diag U C).cut A = cut U (fun _ => A) := rfl
 
-theorem len_diag_cut (A : C.Cut) :
-    len ((diag U C).cut A) = len A :=
+theorem len_diag_cut (A : C.Cut) : len ((diag U C).cut A) = len A :=
   tendsto_nhds_unique (cut_len (FitsCut.const U A)) tendsto_const_nhds
 
 theorem injective_diag_ob : Function.Injective (diag U C).ob := by

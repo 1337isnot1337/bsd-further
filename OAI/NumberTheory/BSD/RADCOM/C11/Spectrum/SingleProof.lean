@@ -36,8 +36,9 @@ section
 variable {W : C.Ob} {x : C.Cut}
 
 omit [C.Ab] in
-private theorem from_inv {s : Set W.End} {e} (h : FromInv s e) (hx : x ≤ W.full)
-    (hs : ∀ a ∈ s, a.arr.map x ≤ x) : e.arr.map x ≤ x := by
+private theorem from_inv
+    {s : Set W.End} {e} (h : FromInv s e) (hx : x ≤ W.full) (hs : ∀ a ∈ s, a.arr.map x ≤ x)
+    : e.arr.map x ≤ x := by
   induction h with
   | of w => exact hs _ w
   | zero => simp
@@ -281,8 +282,7 @@ private lemma finish (h : D.Centered) (l : Lens I) (B : BiDir) (U V)
 end Centered
 end Scene
 
-public theorem singleTheorem [AmpleFacts] [MassTheorem] [TransparencyTheorem] :
-    SingleTheorem where
+public theorem singleTheorem [AmpleFacts] [MassTheorem] [TransparencyTheorem] : SingleTheorem where
   optimum h l B U V := by exact fun hk _ hr t => h.finish l B U V hk hr t
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

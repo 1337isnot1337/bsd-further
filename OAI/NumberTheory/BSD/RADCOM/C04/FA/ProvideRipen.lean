@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Ripe
@@ -82,8 +83,7 @@ structure Table (b : L) (Y Z : ℝ → L) (r : ℝ) : Prop where
   z0 : Z 0 = b
   ymono {x y : ℝ} : Good x → Good y → x ≤ y → Y x ≤ Y y
   zmono {x y : ℝ} : Good x → Good y → x ≤ y → Z x ≤ Z y
-  join {x y : ℝ} : Good x → Good y →
-    len (⊤ : L) - len (Y x ⊔ Z y) = r * (4-x) * (4-y)
+  join {x y : ℝ} : Good x → Good y → len (⊤ : L) - len (Y x ⊔ Z y) = r * (4 - x) * (4 - y)
 
 variable {b : L} {Y Z : ℝ → L} {r : ℝ}
 
@@ -176,7 +176,8 @@ end Triangle
 
 open Triangle QMat
 
-variable [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] {E : Curve} {p : Triple} {T : Tariff E} {M : Bay}
+variable
+  [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] {E : Curve} {p : Triple} {T : Tariff E} {M : Bay}
 
 namespace Station
 

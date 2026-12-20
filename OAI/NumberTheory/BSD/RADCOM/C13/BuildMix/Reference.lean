@@ -18,29 +18,32 @@ the spectrum, giving calibration and mixing renewal.
 namespace OAI.NumberTheory.BSD.RADCOM.Mix
 open C12
 
-variable {T : Tower} {V D : Coh} {a : ℕ} {P : GoodSet} {G : QGroup}
-    [T.Laws] [T.Levels] [T.Bridge] [V.Here] [D.Coords]
-    {i : V.Map D} {old : PhaseRF V P G → Prop} {new : PhaseRF D P G → Prop}
-    {Y : Tests T D.C}
+variable
+  {T : Tower} {V D : Coh} {a : ℕ} {P : GoodSet} {G : QGroup}
+  [T.Laws] [T.Levels] [T.Bridge] [V.Here] [D.Coords]
+  {i : V.Map D} {old : PhaseRF V P G → Prop} {new : PhaseRF D P G → Prop} {Y : Tests T D.C}
 
 /-- Construct the horizontal system for translation. -/
 public theorem exists_from_spectrum
     [SeedService] [Construction] [Coh.HorizontalAPI] [EnergyService] [TransferAPI]
-    (sat : D.IsoSat D.place) (S : Spectrum T D a) [S.Laws]
-    (cal : S.Calibrated Y) (al : S.Aligned i old new) :
-    ∃ M : Mix T D a, M.Core ∧ M.Energy ∧ M.Transfer ∧
-      M.Calibrated Y ∧ M.Aligned i old new := by
+    (sat : D.IsoSat D.place)
+    (S : Spectrum T D a) [S.Laws]
+    (cal : S.Calibrated Y) (al : S.Aligned i old new)
+    : ∃ M : Mix T D a, M.Core ∧ M.Energy ∧ M.Transfer ∧ M.Calibrated Y ∧ M.Aligned i old new := by
   obtain ⟨A, seed, shows⟩ := SeedService.exists_seed S
   obtain ⟨M, core, lanes⟩ := Construction.extend A seed
-  have r : M.Realizes S :=
-    realizes_of_lanes fun l => (lanes l).symm ▸ shows l
+  have r : M.Realizes S := realizes_of_lanes fun l => (lanes l).symm ▸ shows l
   have en := M.energy_of_aux r.auxEnergy
-  refine ⟨M, core, en, TransferAPI.transfer M sat,
-    { gram := r.gram cal
-      neutral := fun hm => (r hm).neutral
-      rank := fun hm => (r hm).rank }, ?_⟩
+  refine ⟨
+    M,
+    core,
+    en,
+    TransferAPI.transfer M sat,
+    { gram := r.gram cal, neutral := fun hm => (r hm).neutral, rank := fun hm => (r hm).rank },
+    ?_
+  ⟩
   intro j x hx
-  obtain ⟨o,h⟩ := al.axis j hx
+  obtain ⟨o, h⟩ := al.axis j hx
   refine ⟨o, h.valid, ?_⟩
   intro b hm l hl he k hne
   have sub : {μ l k} ⊆ (M.pen b).supp := by

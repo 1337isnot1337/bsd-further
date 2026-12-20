@@ -10,37 +10,38 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Flow.Test
 open DeskTheory
-variable {P : Ports} {Ω A : Type} {ι : Type*}
-  (T U : Test P Ω) (r : Read P Ω) (a b : ℝ)
+variable {P : Ports} {Ω A : Type} {ι : Type*} (T U : Test P Ω) (r : Read P Ω) (a b : ℝ)
 
 /-- Induction for exact tests. -/
 @[elab_as_elim]
-theorem plain_induction {motive : Exact Ω → Prop} (T : Exact Ω)
-    (zero : motive 0)
-    (exact : ∀ (A : Type) (f : Ω → A) d, motive (.exact d f))
-    (add : ∀ S T, motive S → motive T → motive (S + T)) :
-    motive T := by
+theorem plain_induction
+    {motive : Exact Ω → Prop}
+    (T : Exact Ω)
+    (zero : motive 0) (exact : ∀ (A : Type) (f : Ω → A) d, motive (.exact d f))
+    (add : ∀ S T, motive S → motive T → motive (S + T))
+    : motive T := by
   induction T using Test.induction with
   | zero => exact zero
   | step r T ih =>
     refine add _ _ ?_ ih
-    obtain ⟨d,_|i,f⟩ := r
+    obtain ⟨d, _ | i, f⟩ := r
     · exact exact _ _ _
     exact i.elim
 
 /-- Induction for all tests. -/
 @[elab_as_elim]
-theorem four {motive : Test P Ω → Prop} (T : Test P Ω)
-    (zero : motive 0)
-    (exact : ∀ (A : Type) (f : Ω → A) d, motive (.exact d f))
+theorem four
+    {motive : Test P Ω → Prop}
+    (T : Test P Ω)
+    (zero : motive 0) (exact : ∀ (A : Type) (f : Ω → A) d, motive (.exact d f))
     (probe : ∀ (p : P.Label) (f : Ω → P.Val p) d, motive (.probe d p f))
-    (add : ∀ S T, motive S → motive T → motive (S + T)) :
-    motive T := by
+    (add : ∀ S T, motive S → motive T → motive (S + T))
+    : motive T := by
   induction T using Test.induction with
   | zero => exact zero
   | step r T ih =>
     refine add _ _ ?_ ih
-    obtain ⟨d,_|_,f⟩ := r
+    obtain ⟨d, _ | _, f⟩ := r
     · exact exact _ _ _
     exact probe _ _ _
 

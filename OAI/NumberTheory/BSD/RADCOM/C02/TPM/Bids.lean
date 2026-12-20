@@ -36,29 +36,32 @@ variable (e : K →+* F) (C : Tariff F)
 
 /-- Density for arch tariffs. -/
 def DenseArch : Prop :=
-  C.arch → ∃ (_ : TopologicalSpace F) (_ : IsTopologicalRing F),
-    DenseRange e ∧ Continuous C.scalar
+  C.arch → ∃ (_ : TopologicalSpace F) (_ : IsTopologicalRing F), DenseRange e ∧ Continuous C.scalar
 
-/-- Upper bounds, cost inheritance and a burst rule: local extraction of
+/--
+Upper bounds, cost inheritance and a burst rule: local extraction of
 many disjoint identical copies yields a lower bound (at infinity the copies
-pay a bonus reflecting the thermal Euclidean size). -/
+pay a bonus reflecting the thermal Euclidean size).
+-/
 structure Fair (p : Book E F) : Prop where
-  upper {X : Type} [Finite X] (L : Layout E X) (T : X → K) :
-    p.val L (e ∘ T) ≤ H.val L T + C.mass (e ∘ T)
-  free {X Y : Type} [Finite X] [Finite Y]
-      {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (h : IsLocal L M A) (T) :
-    p.val M (mv (A.map e) T) ≤ p.val L T + C.feeOp (A.map e)
-  move {X Y : Type} [Finite X] [Finite Y] (L : Layout E Y) (a b : E) (T) :
-    p.val ((Layout.atom b X).prod L) T ≤
-      p.val ((Layout.atom a X).prod L) T + ↑(H.dist a b * Real.log (Nat.card X))
-  burst {X Y I : Type} [Finite X] [Finite Y] [Fintype I] [Nonempty I]
-      {L : Layout E X} {M : Layout E Y} (f : I → Y → X)
-      (hf : ∀ i, M.Local L (f i))
-      (inj : Function.Injective (Function.uncurry f))
-      {T U} (eq : ∀ i, T ∘ f i = U) :
-    p.val M U + ↑(C.c * Real.log (Fintype.card I)) ≤ p.val L T
-  scalar {X : Type} [Finite X] (L : Layout E X) (a : F) (T) :
-    p.val L (a • T) ≤ p.val L T + C.scalar a
+  upper {X : Type} [Finite X] (L : Layout E X) (T : X → K)
+    : p.val L (e ∘ T) ≤ H.val L T + C.mass (e ∘ T)
+  free
+    {X Y : Type} [Finite X] [Finite Y]
+    {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (h : IsLocal L M A)
+    (T)
+    : p.val M (mv (A.map e) T) ≤ p.val L T + C.feeOp (A.map e)
+  move {X Y : Type} [Finite X] [Finite Y] (L : Layout E Y) (a b : E) (T)
+    : p.val ((Layout.atom b X).prod L) T
+      ≤ p.val ((Layout.atom a X).prod L) T + ↑(H.dist a b * Real.log (Nat.card X))
+  burst
+    {X Y I : Type} [Finite X] [Finite Y] [Fintype I] [Nonempty I]
+    {L : Layout E X} {M : Layout E Y}
+    (f : I → Y → X) (hf : ∀ i, M.Local L (f i)) (inj : Function.Injective (Function.uncurry f))
+    {T U} (eq : ∀ i, T ∘ f i = U)
+    : p.val M U + ↑(C.c * Real.log (Fintype.card I)) ≤ p.val L T
+  scalar {X : Type} [Finite X] (L : Layout E X) (a : F) (T)
+    : p.val L (a • T) ≤ p.val L T + C.scalar a
 
 namespace Fair
 
@@ -166,13 +169,18 @@ lemma bits (hc : ¬C.arch) {L : Layout E X} {M : Layout E Y} {B}
   refine C.feeOp_ultra hc fun y x => ?_
   by_cases d : (y, x) ∈ B <;> simp [A, d]
 
-theorem val_mv (hd : DenseArch e C) {r w} (hw : 0 ≤ w) (hm : Minor r w p)
-    {L : Layout E X} {M : Layout E Y} {A : Matrix Y X F} (ha : IsLocal L M A) (T) :
-    p.val M (mv A T) ≤ p.val L T + C.feeOp A := by
+theorem val_mv
+    (hd : DenseArch e C)
+    {r w} (hw : 0 ≤ w) (hm : Minor r w p)
+    {L : Layout E X} {M : Layout E Y} {A : Matrix Y X F} (ha : IsLocal L M A)
+    (T)
+    : p.val M (mv A T) ≤ p.val L T + C.feeOp A := by
   by_cases hc : C.arch
   · obtain ⟨_, _, hd, cs⟩ := hd hc
     refine ha.induction e hd
-      (P := fun B => p.val M (mv B T) ≤ p.val L T + C.feeOp B) ?_ (fun _ e => h.free e T)
+      (P := fun B => p.val M (mv B T) ≤ p.val L T + C.feeOp B)
+      ?_
+      (fun _ e => h.free e T)
     have cq : Continuous (p.val M) :=
       continuous_of_sum_rule cs hw (hm.soft M) fun _ _ => (h.val_smul ..).le
     refine isClosed_le (cq.comp ?_) (continuous_const.add (Tariff.continuous_feeOp cs))
@@ -181,8 +189,9 @@ theorem val_mv (hd : DenseArch e C) {r w} (hw : 0 ≤ w) (hm : Minor r w p)
   · refine ultra_mv hw ?_ hm.soft h.scalar (h.bits hc) ha T
     refine ⟨h.iso, hm.mul, ?_⟩
     intro X _ _ L
-    refine (h.iso (M := Layout.subsingle E Unit) (U := 1)
-      (Equiv.equivPUnit X) ?_ (fun _ => rfl)).trans hm.unit
+    refine
+      (h.iso (M := Layout.subsingle E Unit) (U := 1) (Equiv.equivPUnit X) ?_ (fun _ => rfl)).trans
+        hm.unit
     intro a x y
     rw [Subsingleton.elim x y]
     simp
@@ -199,8 +208,7 @@ def piece (T : X → K) (a : F) : X → F := a • (e ∘ T)
 variable [Finite X]
 
 /-- Asking price: exact price plus thermal size. -/
-def bid (L : Layout E X) (T : X → K) (a : F) :=
-  H.val L T + C.mass (piece e T a)
+def bid (L : Layout E X) (T : X → K) (a : F) := H.val L T + C.mass (piece e T a)
 
 /-- Assemble atoms by addition, charging via softmax. -/
 def offers (L : Layout E X) (T : X → F) : Set (WithBot ℝ) :=
@@ -500,9 +508,8 @@ variable [MetricSpace E]
 
 /-- An admissible thermal bid. -/
 public structure Bid extends Quote E v t where
-  dom {X : Type} [Finite X] (L : Layout E X) (T : X → K) :
-    price.real L (v.emb σ₀ ∘ T) ≤
-      H.real L T + v.k / (t : ℝ) * v.mass (v.emb σ₀ ∘ T)
+  dom {X : Type} [Finite X] (L : Layout E X) (T : X → K)
+    : price.real L (v.emb σ₀ ∘ T) ≤ H.real L T + v.k / (t : ℝ) * v.mass (v.emb σ₀ ∘ T)
 
 local notation "C" => v.tariff t
 local notation "ι" => v.emb σ₀
@@ -581,6 +588,5 @@ public lemma bid_for [Zero E] (hd : ∀ x y, H.dist x y = dist x y)
   rw [show ι ∘ tpow T n = tpow (ι ∘ T) n by ext; simp [tpow],
     ← mul_add, add_sub_cancel]
   rwa [← WithBot.coe_nsmul, nsmul_eq_mul] at e
-
 
 end OAI.NumberTheory.BSD.RADCOM.TPM

@@ -33,47 +33,53 @@ structure XLegit (h : ℝ) (x : XCfg S K α) (w : Tape P α) : Prop where
 
 /-- Assign prices to anchored tapes. -/
 structure XLab (C : Costs S K) (v : Flavor K) (P : Ports) where
-  cost {α : Type} [Finite α] [Nonempty α] :
-    ℝ → XCfg S K α → Tape P α → ℝ
-  base {α : Type} [Finite α] [Nonempty α] (h) {x : XCfg S K α} (hx : x.Valid) :
-    cost h x 0 = C.cost v x
-  prod {α β : Type} [Finite α] [Nonempty α] [Finite β] [Nonempty β]
+  cost {α : Type} [Finite α] [Nonempty α] : ℝ → XCfg S K α → Tape P α → ℝ
+  base {α : Type} [Finite α] [Nonempty α] (h) {x : XCfg S K α} (hx : x.Valid)
+    : cost h x 0 = C.cost v x
+  prod
+    {α β : Type} [Finite α] [Nonempty α] [Finite β] [Nonempty β]
     {h} {x : XCfg S K α} {w} (hx : XLegit h x w)
-    {y : XCfg S K β} {u} (hy : XLegit h y u) :
-    cost h (x.prod y) (w.prod u) = cost h x w + cost h y u
-  pull {α β : Type} [Finite α] [Nonempty α] [Finite β] [Nonempty β]
-    {h} {x : XCfg S K α} {w} (hx : XLegit h x w) (e : β ≃ α) :
-    cost h (XCfg.pull e x) (Tape.pull e w) = cost h x w
-  mono {α : Type} [Finite α] [Nonempty α]
-    {h} {x y : XCfg S K α} {w u} (hx : XLegit h x w) (hy : XLegit h (x+y) (w+u)) :
-    cost h x w ≤ cost h (x+y) (w+u)
-  free {α : Type} [Finite α] [Nonempty α]
+    {y : XCfg S K β} {u} (hy : XLegit h y u)
+    : cost h (x.prod y) (w.prod u) = cost h x w + cost h y u
+  pull
+    {α β : Type} [Finite α] [Nonempty α] [Finite β] [Nonempty β]
     {h} {x : XCfg S K α} {w} (hx : XLegit h x w)
-    {p : S.Site} {A : Type} {f : α → A} (hp : x.Holds p f) :
-    cost h (x + record p f) w = cost h x w
-  convex {α : Type} [Finite α] [Nonempty α]
-    {h} {x y z : XCfg S K α} {w u r}
-    (hx : XLegit h x w) (hy : XLegit h y u) (hz : XLegit h z r)
-    {s : ℝ} (hs : s ∈ Set.Icc 0 1) (mix : Mix s x y z) (tm : Tape.Mix s w u r) :
-    cost h z r ≤ (1-s)*cost h x w + s*cost h y u
-  anchor {α : Type} [Finite α] [Nonempty α]
-    {h k} {x : XCfg S K α} {w} (hx : XLegit h x w) (hy : XLegit k x w) :
-    cost h x w = cost k x w
-  exact {α : Type} [Finite α] [Nonempty α]
+    (e : β ≃ α)
+    : cost h (XCfg.pull e x) (Tape.pull e w) = cost h x w
+  mono
+    {α : Type} [Finite α] [Nonempty α]
+    {h} {x y : XCfg S K α} {w u} (hx : XLegit h x w) (hy : XLegit h (x + y) (w + u))
+    : cost h x w ≤ cost h (x + y) (w + u)
+  free
+    {α : Type} [Finite α] [Nonempty α]
     {h} {x : XCfg S K α} {w} (hx : XLegit h x w)
-    {d : ℝ} {l : P.Label} {f : α → P.Val l}
-    (ha : x.Holds (S.core h) f) (hd : x.Holds (S.core d) f) :
-    cost h x (w + Tape.read d l f) ≤ cost h x w
-  shallow {α : Type} [Finite α] [Nonempty α]
+    {p : S.Site} {A : Type} {f : α → A} (hp : x.Holds p f)
+    : cost h (x + record p f) w = cost h x w
+  convex
+    {α : Type} [Finite α] [Nonempty α]
+    {h} {x y z : XCfg S K α} {w u r} (hx : XLegit h x w) (hy : XLegit h y u) (hz : XLegit h z r)
+    {s : ℝ} (hs : s ∈ Set.Icc 0 1) (mix : Mix s x y z) (tm : Tape.Mix s w u r)
+    : cost h z r ≤ (1 - s) * cost h x w + s * cost h y u
+  anchor
+    {α : Type} [Finite α] [Nonempty α]
+    {h k} {x : XCfg S K α} {w} (hx : XLegit h x w) (hy : XLegit k x w)
+    : cost h x w = cost k x w
+  exact
+    {α : Type} [Finite α] [Nonempty α]
     {h} {x : XCfg S K α} {w} (hx : XLegit h x w)
-    {d e : ℝ} {l : P.Label} {f : α → P.Val l}
-    (hf : (⟨e,l,f⟩ : Query P α) ∈ w) (hde : d ≤ e) :
-    cost h x (w + Tape.read d l f) ≤ cost h x w
-  diff {α : Type} [Finite α] [Nonempty α]
+    {d : ℝ} {l : P.Label} {f : α → P.Val l} (ha : x.Holds (S.core h) f) (hd : x.Holds (S.core d) f)
+    : cost h x (w + Tape.read d l f) ≤ cost h x w
+  shallow
+    {α : Type} [Finite α] [Nonempty α]
+    {h} {x : XCfg S K α} {w} (hx : XLegit h x w)
+    {d e : ℝ} {l : P.Label} {f : α → P.Val l} (hf : (⟨e, l, f⟩ : Query P α) ∈ w) (hde : d ≤ e)
+    : cost h x (w + Tape.read d l f) ≤ cost h x w
+  diff
+    {α : Type} [Finite α] [Nonempty α]
     {h} {x : XCfg S K α} {w} (hx : XLegit h x w)
     {d : ℝ} {l : P.Label} {f g : α → P.Val l}
-    (hf : (⟨d,l,f⟩ : Query P α) ∈ w) (hg : (⟨d,l,g⟩ : Query P α) ∈ w) :
-    cost h x (w + Tape.read d l (f-g)) ≤ cost h x w
+    (hf : (⟨d, l, f⟩ : Query P α) ∈ w) (hg : (⟨d, l, g⟩ : Query P α) ∈ w)
+    : cost h x (w + Tape.read d l (f - g)) ≤ cost h x w
 
 namespace XLegit
 omit [NumberField K]
@@ -85,8 +91,7 @@ lemma add_cfg (a : XLegit h x w) (hy : y.Good) : XLegit h (x+y) w :=
 end XLegit
 
 namespace XLab
-variable [Finite α] [Nonempty α] {h : ℝ} {x y : XCfg S K α} {w u : Tape P α}
-  (L : XLab C v P)
+variable [Finite α] [Nonempty α] {h : ℝ} {x y : XCfg S K α} {w u : Tape P α} (L : XLab C v P)
 
 lemma mono_cfg (hx : XLegit h x w) (hy : y.Good) :
     L.cost h x w ≤ L.cost h (x+y) w := by
@@ -135,8 +140,8 @@ variable (S : Scene) (K : Type) [Field K]
 /-- Exact records. -/
 def manifestX : Test P α →+ XCfg S K α :=
   foldTest fun
-    | ⟨d,.exact _,f⟩ => sendX d f
-    | ⟨_,.probe _,_⟩ => 0
+    | ⟨d, .exact _, f⟩ => sendX d f
+    | ⟨_, .probe _, _⟩ => 0
 
 @[simp] lemma manifest_exactX (d : ℝ) (f : α → β) :
     manifestX S K (P := P) (.exact d f) = sendX d f := by
@@ -205,8 +210,7 @@ structure XPlug (h : ℝ) (x : XCfg S K Ω) (p : Ω → α) : Prop where
   port : x.Holds (S.core h) p
 
 /-- Installing the exact part. -/
-def stageX (x : XCfg S K Ω) (p : Ω → α) (t : Test P α) :=
-  x + pull p (manifestX S K t)
+def stageX (x : XCfg S K Ω) (p : Ω → α) (t : Test P α) := x + pull p (manifestX S K t)
 
 omit [NumberField K]
 
@@ -419,8 +423,7 @@ variable {P : Ports} {v : Flavor K}
 namespace XReel
 
 /-- We can establish an anchor at h redundantly. -/
-def Anchor (x : XReel C Ω α) (h : ℝ) : Prop :=
-  ∀ᶠ s in horizon, XRD (x.shot s).cfg (S.core h) x.port
+def Anchor (x : XReel C Ω α) (h : ℝ) : Prop := ∀ᶠ s in horizon, XRD (x.shot s).cfg (S.core h) x.port
 
 end XReel
 
@@ -429,8 +432,10 @@ namespace XLab
 variable [Finite Ω] [Nonempty Ω]
 variable (L : XLab C v P)
 
-/-- Meter the reel using a particular anchor. May include additional
-cost for establishing the anchor if it's not already recoverable. -/
+/--
+Meter the reel using a particular anchor. May include additional
+cost for establishing the anchor if it's not already recoverable.
+-/
 def raw (x : XReel C Ω α) (h : ℝ) (t : Test P α) (s : Clock) :=
   L.meter h ((x.shot s).cfg + sendX h x.port) x.port t - (x.shot s).q
 

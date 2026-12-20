@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
@@ -20,11 +21,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.C08
 open Sheet Ob Arr OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
 section
-variable [AlgebraTheory] [CoreTheory] [SectionTheory] [StarTheory.{0}]
-  {W : Coh} [W.Core] [W.Scaled] {G : QGroup}
-  {T S : Kernel W G} {R : Rotor W G} [R.Law] [R.HasTapes]
+variable
+  [AlgebraTheory] [CoreTheory] [SectionTheory] [StarTheory.{0}]
+  {W : Coh} [W.Core] [W.Scaled]
+  {G : QGroup} {T S : Kernel W G} {R : Rotor W G} [R.Law] [R.HasTapes]
   {P Q : Profile G}
-
 
 set_option linter.unusedSectionVars false
 
@@ -177,13 +178,12 @@ private lemma cost_lower (hp : P.Lsc) (w : ℝ) :
   · exact le_top
 
 private structure DeficitLaw : Prop where
-  tendsto {P : Profile G} {T : Kernel W G} (hT : T.Input R) (hp : P.Lsc)
-      {w : ℝ} (hw : T.width = max w 0) :
-    Tendsto (fun v => (deficit R w P v : EReal)) atTop (𝓝 (T.cost P))
-  nonneg (w : ℝ) (P : Profile G) {v : ℝ} (hv : 0 ≤ v) :
-    0 ≤ deficit R w P v
-  concave {P : Profile G} (hp : P.Lsc) {v : ℝ} (hv : 0 ≤ v) :
-    ConcaveOn ℝ (Set.Ici P.mass) (fun w => deficit R w P v)
+  tendsto
+    {P : Profile G} {T : Kernel W G} (hT : T.Input R) (hp : P.Lsc) {w : ℝ} (hw : T.width = max w 0)
+    : Tendsto (fun v => (deficit R w P v : EReal)) atTop (𝓝 (T.cost P))
+  nonneg (w : ℝ) (P : Profile G) {v : ℝ} (hv : 0 ≤ v) : 0 ≤ deficit R w P v
+  concave {P : Profile G} (hp : P.Lsc) {v : ℝ} (hv : 0 ≤ v)
+    : ConcaveOn ℝ (Set.Ici P.mass) (fun w => deficit R w P v)
 
 namespace DeficitLaw
 variable {R} (h : DeficitLaw R)
@@ -299,8 +299,8 @@ private lemma deficitLaw : DeficitLaw R where
 
 end
 
-public theorem priceTheory
-    [AlgebraTheory] [CoreTheory] [SectionTheory] [StarTheory.{0}] : PriceTheory where
+public theorem priceTheory [AlgebraTheory] [CoreTheory] [SectionTheory] [StarTheory.{0}]
+    : PriceTheory where
   spec R := (deficitLaw R).priceSpec
 
 end OAI.NumberTheory.BSD.RADCOM.C08

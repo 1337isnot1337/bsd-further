@@ -216,8 +216,7 @@ lemma dist_sup_right_le : dist (P ⊔ T) (Q ⊔ T) ≤ dist P Q :=
 lemma dist_sup_left_le : dist (T ⊔ P) (T ⊔ Q) ≤ dist P Q := by
   rw [sup_comm T P, sup_comm T Q]; exact dist_sup_right_le ..
 
-instance : ContinuousSup (Profile G) :=
-  ⟨continuous_bin _ dist_sup_right_le dist_sup_left_le⟩
+instance : ContinuousSup (Profile G) := ⟨continuous_bin _ dist_sup_right_le dist_sup_left_le⟩
 
 lemma dist_inf_right_le : dist (P ⊓ T) (Q ⊓ T) ≤ dist P Q :=
   dist_mono fun _ => abs_inf_sub_inf_le_abs ..
@@ -225,8 +224,7 @@ lemma dist_inf_right_le : dist (P ⊓ T) (Q ⊓ T) ≤ dist P Q :=
 lemma dist_inf_left_le : dist (T ⊓ P) (T ⊓ Q) ≤ dist P Q := by
   rw [inf_comm T P, inf_comm T Q]; exact dist_inf_right_le ..
 
-instance : ContinuousInf (Profile G) :=
-  ⟨continuous_bin _ dist_inf_right_le dist_inf_left_le⟩
+instance : ContinuousInf (Profile G) := ⟨continuous_bin _ dist_inf_right_le dist_inf_left_le⟩
 
 lemma dist_sub_right_le : dist (P - T) (Q - T) ≤ dist P Q := by
   refine dist_mono fun z => ?_
@@ -238,8 +236,7 @@ lemma dist_sub_left_le : dist (T - P) (T - Q) ≤ dist P Q := by
   rw [sub_apply, sub_apply, abs_sub_comm (P z)]
   simpa using abs_max_sub_max_le_abs (T z - P z) (T z - Q z) 0
 
-instance : ContinuousSub (Profile G) :=
-  ⟨continuous_bin _ dist_sub_right_le dist_sub_left_le⟩
+instance : ContinuousSub (Profile G) := ⟨continuous_bin _ dist_sub_right_le dist_sub_left_le⟩
 
 lemma tendsto_of_dominated {s : ℕ → Profile G} (B : Profile G)
     (h : ∀ n, s n ≤ B) (ht : ∀ z, Tendsto (fun n => s n z) atTop (𝓝 (P z))) :

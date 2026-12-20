@@ -14,8 +14,10 @@ namespace OAI.NumberTheory.BSD.RADCOM
 
 variable {G : QGroup}
 
-/-- Joint intensity of log-frequency, phase, and age.
-Marginal on log-frequency and age is Lebesgue for nonnegative age. -/
+/--
+Joint intensity of log-frequency, phase, and age.
+Marginal on log-frequency and age is Lebesgue for nonnegative age.
+-/
 @[ext]
 structure Intensity (G : QGroup) where
   μ : Measure (Z G × ℝ)

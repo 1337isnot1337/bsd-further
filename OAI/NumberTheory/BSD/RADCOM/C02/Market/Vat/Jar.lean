@@ -39,8 +39,7 @@ variable {P : Market D.S.Site L} (j : Jar K D P)
 
 def menu : XCfg D.S K α →+ Set (Ledger P (Fin j.n → α)) where
   toFun x :=
-    boxes P j.σ j.M j.n j.t x.base +
-    (x.tokens.map fun z =>
+    boxes P j.σ j.M j.n j.t x.base + (x.tokens.map fun z =>
       {0, repeatBy (Fin j.n) (j.cast.token z.script z.read z.center z.size)}).sum
   map_zero' := by simp
   map_add' := by intros; simp; exact add_add_add_comm ..
@@ -61,8 +60,7 @@ structure Good : Prop where
 
 variable [Finite α]
 
-def peak (x : XCfg D.S K α) : ℝ :=
-  (⨆ u ∈ j.menu x, cost u).toReal / j.n
+def peak (x : XCfg D.S K α) : ℝ := (⨆ u ∈ j.menu x, cost u).toReal / j.n
 
 variable [Nonempty α] {x : XCfg D.S K α}
 

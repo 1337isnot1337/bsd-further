@@ -66,9 +66,8 @@ lemma sourceShape_valid (n) : (s.sourceShape n).Valid where
   tendsto _ := tendsto_const_nhds.congr fun i => by
     simp [sourceShape, mul_div_cancel_left₀, (n_pos_real i).ne']
 
-def source : s.Pages :=
-  fun n => ⟨s.sourceShape n,
-    s.toBd n (s.sourceShape_valid n) (b := 1) (fun _ => (one_mul _).symm)⟩
+def source : s.Pages := fun n =>
+  ⟨s.sourceShape n, s.toBd n (s.sourceShape_valid n) (b := 1) (fun _ => (one_mul _).symm)⟩
 
 lemma source_valid (n) : (s.source n).Valid := ⟨s.sourceShape_valid n⟩
 
@@ -133,8 +132,8 @@ lemma targetShape_valid (hr : r.Valid) (m n) : (s.targetShape r m n).Valid where
     dsimp [targetShape]
     rw [hi.2, sub_div, mul_div_cancel_left₀ _ (n_pos_real i).ne']
 
-def target (hr : r.Valid) (m : ℕ) : s.Pages :=
-  fun n => ⟨s.targetShape r m n, s.toBd n (s.targetShape_valid hr m n) (fun _ => rfl)⟩
+def target (hr : r.Valid) (m : ℕ) : s.Pages := fun n =>
+  ⟨s.targetShape r m n, s.toBd n (s.targetShape_valid hr m n) (fun _ => rfl)⟩
 
 lemma target_valid (hr : r.Valid) (m n) : (s.target hr m n).Valid :=
   ⟨s.targetShape_valid hr m n⟩

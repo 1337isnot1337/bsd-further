@@ -27,10 +27,11 @@ namespace Model
 variable {B : EvalBase} {G : QGroup} (m : Model B G)
 variable {w r : ℝ} {P Q : Profile G} (T : Finset B.good)
 
-/-- Offsetting the comass term and self savings reduces increments
-of h to a purely local price. -/
-def offset (T : Finset B.good) (w : ℝ) (P : Profile G) : ℝ :=
-  w * P.comass - saved m.R T P P
+/--
+Offsetting the comass term and self savings reduces increments
+of h to a purely local price.
+-/
+def offset (T : Finset B.good) (w : ℝ) (P : Profile G) : ℝ := w * P.comass - saved m.R T P P
 
 lemma cell_increment {I : Band} {b : ℝ} (hi : I.ell ≤ step)
     (hp : P.Lsc) (hp' : ∀ z ∈ P.support, z.t ≤ I.lo)
@@ -114,8 +115,7 @@ public lemma saved_bound {I J : Band} {c d : ℝ} (hi : I.ell ≤ step) (hj : J.
     Profile.comass_add] at h
   linarith only [h]
 
-def Sep (P Q : Profile G) : Prop :=
-  ∃ d : ℝ, (∀ z ∈ P.support, z.t ≤ d) ∧ ∀ z ∈ Q.support, d < z.t
+def Sep (P Q : Profile G) : Prop := ∃ d : ℝ, (∀ z ∈ P.support, z.t ≤ d) ∧ ∀ z ∈ Q.support, d < z.t
 
 open Mesh in
 lemma mesh_increment :
@@ -167,8 +167,7 @@ lemma mesh_increment :
   simp only [b, ← Finset.sum_mul]
   exact (mul_le_mul_of_nonneg_right (sum_load_sq ..) hc).trans_eq (by ring)
 
-def mainTerm (a : ℕ) (w : ℝ) (p : Packet) : ℝ :=
-  (w-p.mass) * p.comass + a * ‖p.q‖^2
+def mainTerm (a : ℕ) (w : ℝ) (p : Packet) : ℝ := (w - p.mass) * p.comass + a * ‖p.q‖ ^ 2
 
 lemma offset_add (hG : G.Full) (a : ℕ) (p q : Packet) (w : ℝ) :
     m.offset T w (p.profile G + q.profile G) =
@@ -255,6 +254,6 @@ end Model
 
 public theorem numeric : Statement := by
   intro tr a G B R h c hramp hG hR hC hS
-  exact Model.packetBound ⟨R,h,c,hC,hS⟩ hramp hG hR
+  exact Model.packetBound ⟨R, h, c, hC, hS⟩ hramp hG hR
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Energy

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Grading
@@ -22,8 +23,10 @@ open Spectrum
 variable {v : FinPlace K}
 
 /-- World seen at an anchor by the run of sessions. -/
-structure XSees [Finite Ω] [Nonempty Ω] (R : XArena C v.2)
-    (x : Clock → XSession S v Ω) (h : ℝ) (a : Ω → α) (w : World S v.1 α) : Prop where
+structure XSees
+    [Finite Ω] [Nonempty Ω]
+    (R : XArena C v.2) (x : Clock → XSession S v Ω) (h : ℝ) (a : Ω → α) (w : World S v.1 α)
+    : Prop where
   exposed : ∀ᶠ s in horizon, (x s).Open h a
   lim : Tendsto (fun s => (x s).signal R h a) horizon (𝓝 w.N)
 
@@ -131,8 +134,9 @@ open scoped RealInnerProductSpace Pointwise
 
 /-- A wall held at arbitrarily far depth (uniform in a cell). -/
 def XFar (x : Clock → XSession S v Ω) (h : ℝ) (f : Ω → α) (F : Frame S) (U : Set F.M) :=
-  ∀ B : ℝ, ∀ᶠ s in horizon, ∃ z : F.M,
-    (x s).c.Holds (Scene.shift h (F.site z)) f ∧ ∀ q ∈ U, B ≤ ⟪z,q⟫
+  ∀ B : ℝ,
+    ∀ᶠ s in horizon, ∃ z : F.M,
+      (x s).c.Holds (Scene.shift h (F.site z)) f ∧ ∀ q ∈ U, B ≤ ⟪z,q⟫
 
 variable [Finite Ω] [Nonempty Ω]
 variable {x : Clock → XSession S v Ω} {R : XArena C v.2}
@@ -247,14 +251,13 @@ variable {v : FinPlace K}
 
 namespace XReel
 
-def bare (x : XReel C Ω α) (s : Clock) : XSession S v Ω := ⟨(x.shot s).cfg,0⟩
+def bare (x : XReel C Ω α) (s : Clock) : XSession S v Ω := ⟨(x.shot s).cfg, 0⟩
 
 variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 variable {R : XArena C v.2}
 variable {x : XReel C Ω α} {y : XReel C Ω' β}
 
-abbrev Watches (x : XReel C Ω α) (R : XArena C v.2) (w : World S v.1 α) :=
-  XSees R x.bare 0 x.port w
+abbrev Watches (x : XReel C Ω α) (R : XArena C v.2) (w : World S v.1 α) := XSees R x.bare 0 x.port w
 
 lemma Pulse.bare_light (hx : x.Pulse) : Light (x.bare (v := v)) :=
   hx.light.map (fun r => (⟨r.cfg,0⟩ : XSession S v Ω))
@@ -268,8 +271,7 @@ lemma Stock.exists_watch (hx : x.Stock) (R : XArena C v.2) :
   filter_upwards [eventually_ge 0] with s hs
   exact ⟨⟨hx.valid hs, by simp [bare]⟩,hx.ported hs⟩
 
-def Stock.world (hx : x.Stock) (R : XArena C v.2) : World S v.1 α :=
-  (hx.exists_watch R).choose
+def Stock.world (hx : x.Stock) (R : XArena C v.2) : World S v.1 α := (hx.exists_watch R).choose
 
 lemma Stock.watches (hx : x.Stock) (R : XArena C v.2) :
     x.Watches R (hx.world R) :=
@@ -365,17 +367,17 @@ variable [WAPI] {k : XKit C}
 structure XEstate (k : XKit C) where
   arena (v : FinPlace K) : XArena C v.2
   lab (v : FinPlace K) : k.lab (some v) = hotLabX (arena v)
-  see {α : Type} (d : Desk k.setup α) (v : FinPlace K) :
-    (st d).reel.Watches (arena v) (d.world v)
+  see {α : Type} (d : Desk k.setup α) (v : FinPlace K) : (st d).reel.Watches (arena v) (d.world v)
 
-theorem exists_estateX (A : XArenas C) :
-    ∃ (k : XKit C) (E : XEstate k), ∀ v, E.arena v = A v.1 v.2 := by
+theorem exists_estateX (A : XArenas C)
+    : ∃ (k : XKit C) (E : XEstate k), ∀ v, E.arena v = A v.1 v.2 := by
   let arena (v : FinPlace K) : XArena C v.2 := A v.1 v.2
-  let k : XKit C :=
-    { lab := fun
-        | none => simpleLabX C .cold
-        | some v => hotLabX (arena v)
-      world := fun d v => d.ready.world (arena v) }
+  let k : XKit C := {
+    lab := fun
+      | none => simpleLabX C .cold
+      | some v => hotLabX (arena v)
+    world := fun d v => d.ready.world (arena v)
+  }
   exact ⟨k, ⟨arena, fun _ => rfl, fun d v => (st d).ready.watches (arena v)⟩, fun _ => rfl⟩
 
 namespace XEstate

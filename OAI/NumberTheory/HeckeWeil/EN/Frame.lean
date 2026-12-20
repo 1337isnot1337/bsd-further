@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Registers
 public import OAI.NumberTheory.HeckeWeil.G.Frame
@@ -41,7 +42,9 @@ abbrev frame (s : Scale) : Frame where
     have : g.down = h.down := by
       funext i
       exact Equiv.ext fun x => congrArg ULift.down (e ⟨i⟩ ⟨x⟩)
-    cases g; cases h; congr
+    cases g
+    cases h
+    congr
   id A := ⟨Gate.refl A⟩
   inv g := ⟨g.down.symm⟩
   seq g h := ⟨g.down.trans h.down⟩

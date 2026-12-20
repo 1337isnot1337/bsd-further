@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Composite
 
@@ -14,13 +15,12 @@ open Witt Fan Filter Topology MeasureTheory Set Dusk CT
 namespace Strip
 
 /-- Negligible strip width in each mesh interval. -/
-def step (n : ℕ) : ℝ := ((Tape.n n : ℝ)^2)⁻¹
+def step (n : ℕ) : ℝ := ((Tape.n n : ℝ) ^ 2)⁻¹
 
 def rim {p : Nat.Primes} {n : ℕ} (m : Mesh p n) : Set ℝ :=
   Icc m.r (m.r + step n) ∪ Icc (m.nextR - step n) m.nextR
 
-def bad (p : Nat.Primes) (n : ℕ) : Set ℝ :=
-  dial p ∩ ⋃ m : Mesh p n, rim m
+def bad (p : Nat.Primes) (n : ℕ) : Set ℝ := dial p ∩ ⋃ m : Mesh p n, rim m
 
 /-- Error budget. -/
 def bill (p : Nat.Primes) (C : ℝ) (n : ℕ) (r : ℝ) : ℝ :=

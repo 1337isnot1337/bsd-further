@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Transmit
@@ -8,14 +9,12 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Spectrum Filter
 open scoped Topology NumberField
 open Flow (Test Read Ctx)
 
 variable {K : Type} [Field K] [NumberField K] {S : Scene}
 variable {P : Setup K S} {v : FinPlace K} {α β : Type}
-
 
 namespace SpreadCap
 
@@ -67,7 +66,7 @@ lemma shrink (b : Band) (r : ℝ) (h : r < b.ell) :
   exact ⟨⟨_,_, add_pos b.pos pos, tlt⟩, ⟨lt_add_of_pos_right _ pos, sub_lt_self _ pos⟩, h⟩
 
 def Saving (x : Desk P α) (v : FinPlace K) (f : α → 𝓞 K) (r : ℝ) :=
-  r ≤ 0 ∨ ∃ b : Band, b.b ≤ b.a * (v.1.val:ℝ) ∧ x.Tag b f ∧ r ≤ b.ell
+  r ≤ 0 ∨ ∃ b : Band, b.b ≤ b.a * (v.1.val : ℝ) ∧ x.Tag b f ∧ r ≤ b.ell
 
 lemma economize [Probing P] [Flow.Laws P.flow] {x : Desk P α}
     (hz : ∀ i, ‖v.2 (f i) - (z i).val‖ < 1)

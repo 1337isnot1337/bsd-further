@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Rent
@@ -9,13 +10,13 @@ public import OAI.NumberTheory.RankCircuits.Aero.Spool
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 namespace Inner
 open Chip Spectrum Set Filter Topology
-variable {S : Scene} {K L : Type} [Field K] [Field L]
-  (d : Inner K L) (i : d.State S)
+variable {S : Scene} {K L : Type} [Field K] [Field L] (d : Inner K L) (i : d.State S)
 open Spool
 variable {R α β : Type} (n : ℕ)
 
@@ -25,12 +26,12 @@ def prong (p : Pair S.Site) (z : Signal R L α) : Rack (d.market i) R α :=
 
 /-- Split segment. -/
 def fork (r : R) (s : Split S.Site) (z : Signal R L α) : Rack (d.market i) R α :=
-  packet (d.price i) (d.heat i s.B.row) (d.web i s.B) {d.heat i s.lo} r (route z) +
-    coin (-d.rentUp i s.B s.lo)
+  packet (d.price i) (d.heat i s.B.row) (d.web i s.B) {d.heat i s.lo} r (route z)
+    + coin (- d.rentUp i s.B s.lo)
 
 def solder : Extra S R L α → Rack (d.market i) R α
-| .tap z p => d.prong i (p n) z
-| .split r z s => d.fork i r (s n) z
+  | .tap z p => d.prong i (p n) z
+  | .split r z s => d.fork i r (s n) z
 
 def solders : Extras S R L α →+ Rack (d.market i) R α where
   toFun t := (t.map (d.solder i n)).sum
@@ -38,8 +39,7 @@ def solders : Extras S R L α →+ Rack (d.market i) R α where
   map_add' := by simp
 
 /-- Configuration board with extras. -/
-def board (c : Config S K α) (t : Extras S R L α) :=
-  plant (d.raw i c) + d.solders i n t
+def board (c : Config S K α) (t : Extras S R L α) := plant (d.raw i c) + d.solders i n t
 
 variable (c : Config S K α) (t : Extras S R L α)
 

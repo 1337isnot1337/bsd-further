@@ -119,9 +119,10 @@ lemma run {i : Fin a} (hk : PostsOK k i) (noon : Noon T.E p L)
 
 end
 
-public theorem assembly [Duo.API] [Duo.Advance] [BackAPI] [PacketAPI]
-    [Shale] [Climb] [Shelf] [Book.EncAPI] [Affordable.API] [Beacon.JetBeacon]
-    [Beacon.Lit] [Beacon.Flame] : StageExit := by
+public theorem assembly
+    [Duo.API] [Duo.Advance] [BackAPI] [PacketAPI] [Shale] [Climb] [Shelf] [Book.EncAPI]
+    [Affordable.API] [Beacon.JetBeacon] [Beacon.Lit] [Beacon.Flame]
+    : StageExit := by
   constructor
   intro T _ _ _ W _ a M _ _ _ Ps _ sat book good pr mem
   obtain ⟨B, f, h, hB, hf, hh, flash⟩ := torch T.E book

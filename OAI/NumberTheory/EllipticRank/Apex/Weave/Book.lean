@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Chord
 public import OAI.NumberTheory.RankCircuits.Config.Basic
@@ -26,8 +27,8 @@ section
 variable {B : Type} (w : B → Word S P α)
 
 def series : List B → Word S P α
-| [] => .leaf 0
-| i::l => .add (w i) (series l)
+  | [] => .leaf 0
+  | i :: l => .add (w i) (series l)
 
 def total (s : Finset B) := series w s.toList
 
@@ -59,14 +60,11 @@ def old (i : I) : Word S P α := .cut C (L.U i) (L.win i).cell (.leaf (f i))
 
 /-- Quadratic readout (before output projection) on old inputs. -/
 def song (j : F.Entry) : Word S P α :=
-  total (fun p : I × I => .mul (old L f p.1) (old L f p.2))
-    (pairs (edges J L j))
+  total (fun p : I × I => .mul (old L f p.1) (old L f p.2)) (pairs (edges J L j))
 
-def full (i : I) : ATest S P α :=
-  ⟨C,L.U i,L.win i,0,.leaf (f i),L.d,0⟩
+def full (i : I) : ATest S P α := ⟨C, L.U i, L.win i, 0, .leaf (f i), L.d, 0⟩
 
-def ask (j : F.Entry) : ATest S P α :=
-  ⟨C,J.Z j,J.out j,0,song J L f j,J.h j.1,0⟩
+def ask (j : F.Entry) : ATest S P α := ⟨C, J.Z j, J.out j, 0, song J L f j, J.h j.1, 0⟩
 
 /-- Test the old inputs to threshold d. -/
 def Full := Finset.univ.val.map (full L f)

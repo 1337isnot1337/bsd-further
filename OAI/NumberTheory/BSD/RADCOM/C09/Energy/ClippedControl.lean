@@ -43,13 +43,15 @@ namespace Panel
 
 open Deconvolve
 
-private def axis (u : ℍ) : Tiny :=
-  ⟨(32 * ‖u‖)⁻¹ • u, by
+private def axis (u : ℍ) : Tiny := ⟨
+  (32 * ‖u‖)⁻¹ • u,
+  by
     by_cases hu : u = 0
     · simp [hu]
     have h := norm_pos_iff.mpr hu
     rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_le_iff₀ (by positivity)]
-    linarith⟩
+    linarith
+⟩
 
 private lemma axis_eq (u : ℍ) : (4 * (8 * ‖u‖)) • (axis u : ℍ) = u := by
   by_cases hu : u = 0
@@ -58,8 +60,7 @@ private lemma axis_eq (u : ℍ) : (4 * (8 * ‖u‖)) • (axis u : ℍ) = u := 
   rw [show 4 * (8 * ‖u‖) = 32 * ‖u‖ by ring]
   exact smul_inv_smul₀ (by positivity) _
 
-private def tile (G : QGroup) (I : Band) (b : ℝ) (q : Tiny) :=
-  (panel I q q (G := G)).scale (b^2)
+private def tile (G : QGroup) (I : Band) (b : ℝ) (q : Tiny) := (panel I q q (G := G)).scale (b ^ 2)
 
 private lemma root_tile {I : Band} {b : ℝ} (hb : 0 ≤ b) (q : Tiny)
     {z : Z G} (hz : z ∈ I.strip) :
@@ -99,8 +100,9 @@ private lemma orient_clip (a : ℝ) (u : ℍ) (g : G) :
 /-- A clipped quaternion coordinate on an open strip. -/
 def clipped (G : QGroup) (I : Band) (a : ℝ) (u : ℍ) : Profile G :=
   let d := min |a| ‖u‖
-  root (tile G I (8 * ‖u‖ + d) pole ⊓
-    (tile G I (8 * ‖u‖ - d) pole ⊔ tile G I (8 * ‖u‖) (axis (orient a u))))
+  root
+    (tile G I (8 * ‖u‖ + d) pole
+      ⊓ (tile G I (8 * ‖u‖ - d) pole ⊔ tile G I (8 * ‖u‖) (axis (orient a u))))
 
 variable (I : Band) (a : ℝ) (u : ℍ)
 
@@ -122,24 +124,25 @@ lemma local_clipped : Local I (clipped G I a u) :=
 lemma clipped_out {z : Z G} (hz : z ∉ I.strip) : clipped G I a u z = 0 :=
   by_contra fun hn => hz ((local_clipped I a u).supp hn)
 
-theorem can_clipped (m : Model B G) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ I : Band, I.ell ≤ step → ∀ (a : ℝ) (u : ℍ),
-      m.Can I (square (clipped G I a u)) (C * ‖u‖^2) := by
-  obtain ⟨c,hc,h⟩ := can m
-  refine ⟨243*c,by positivity,fun I hi a u => ?_⟩
+theorem can_clipped (m : Model B G)
+    : ∃ C : ℝ,
+      0 ≤ C
+        ∧ ∀ I : Band,
+          I.ell ≤ step → ∀ (a : ℝ) (u : ℍ), m.Can I (square (clipped G I a u)) (C * ‖u‖ ^ 2) := by
+  obtain ⟨c, hc, h⟩ := can m
+  refine ⟨243 * c, by positivity, fun I hi a u => ?_⟩
   have d : 0 ≤ min |a| ‖u‖ := by positivity
   have e := min_le_right |a| ‖u‖
   have n := norm_nonneg u
-  have piece (q : Tiny) {b : ℝ} (hb : 0 ≤ b) (hl : b ≤ 9 * ‖u‖) :
-      m.Can I (tile G I b q) ((9*‖u‖)^2 * c) := by
+  have piece (q : Tiny) {b : ℝ} (hb : 0 ≤ b) (hl : b ≤ 9 * ‖u‖)
+      : m.Can I (tile G I b q) ((9 * ‖u‖) ^ 2 * c) := by
     apply ((h I hi q q).scale (sq_nonneg b)).mono
     gcongr
   have sq (P : Profile G) : square (root P) = P := by
     ext z; rw [square_apply, root_apply, Real.sq_sqrt (P.nonneg z)]
-  rw [clipped,sq]
+  rw [clipped, sq]
   refine ((piece _ (by linarith) (by linarith)).inf
-    ((piece _ (by linarith) (by linarith)).sup
-      (piece _ (by linarith) (by linarith)))).mono ?_
+    ((piece _ (by linarith) (by linarith)).sup (piece _ (by linarith) (by linarith)))).mono ?_
   exact le_of_eq (by ring)
 
 end Panel
@@ -152,10 +155,12 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open MeasureTheory ProbabilityTheory Real
 open scoped Quaternion RealInnerProductSpace
 
-theorem gaussian_projection :
-    ∃ μ : Measure ℍ, IsProbabilityMeasure μ ∧ Integrable (fun u => ‖u‖ ^ 2) μ ∧
-      ∀ (g h : ℍ) (θ a b : ℝ), ‖g‖ = 1 → ‖h‖ = 1 → ⟪g,h⟫ = cos θ →
-        (∫ u, clip a ⟪g,u⟫ * clip b ⟪h,u⟫ ∂μ) = clipCov θ a b := by
+theorem gaussian_projection
+    : ∃ μ : Measure ℍ,
+      IsProbabilityMeasure μ ∧ Integrable (fun u => ‖u‖ ^ 2) μ
+        ∧ ∀ (g h : ℍ) (θ a b : ℝ),
+          ‖g‖ = 1 → ‖h‖ = 1 → ⟪g,h⟫ = cos θ
+            → (∫ u, clip a ⟪g,u⟫ * clip b ⟪h,u⟫ ∂μ) = clipCov θ a b := by
   let D : ℍ → ℍ := fun u => √2 • u
   have mD : Measurable D := by unfold D; fun_prop
   let μ := (stdGaussian ℍ).map D
@@ -172,8 +177,7 @@ theorem gaussian_projection :
     apply char₂_ext
     intro s t
     unfold μ
-    rw [pair_char,
-      Measure.map_map mP mD, char₂_map (mP.comp mD)]
+    rw [pair_char, Measure.map_map mP mD, char₂_map (mP.comp mD)]
     calc
       _ = charFun (stdGaussian ℍ) (√2 • (s • g + t • h)) := by
         rw [charFun_apply]
@@ -183,16 +187,17 @@ theorem gaussian_projection :
           real_inner_comm u g, real_inner_comm u h]
         ring_nf
       _ = _ := by
-        have n : ‖√2 • (s • g + t • h)‖ ^ 2 = 2 * (s^2 + t^2 + 2 * cos θ * s * t) := by
+        have n : ‖√2 • (s • g + t • h)‖ ^ 2 = 2 * (s ^ 2 + t ^ 2 + 2 * cos θ * s * t) := by
           rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, Real.sq_sqrt (by norm_num),
-            norm_add_sq_real, real_inner_smul_left, real_inner_smul_right, gh, norm_smul,
-            norm_smul, hg, hh, Real.norm_eq_abs, Real.norm_eq_abs, mul_one, mul_one, sq_abs, sq_abs]
+            norm_add_sq_real, real_inner_smul_left, real_inner_smul_right, gh, norm_smul, norm_smul,
+            hg, hh, Real.norm_eq_abs, Real.norm_eq_abs, mul_one, mul_one, sq_abs, sq_abs]
           ring
         rw [charFun_stdGaussian, ← Complex.ofReal_pow, n, Complex.ofReal_exp]
         push_cast
         ring_nf
-  exact int_map (show MeasurePreserving P μ (pair θ) from ⟨mP,law⟩)
-    (fun z => clip a z.1 * clip b z.2) (by fun_prop)
+  exact int_map (show MeasurePreserving P μ (pair θ) from ⟨mP, law⟩)
+    (fun z => clip a z.1 * clip b z.2)
+    (by fun_prop)
 
 end OAI.NumberTheory.RankCircuits.Window
 
@@ -206,8 +211,11 @@ variable {G : QGroup} {B : EvalBase} {x a b : ℝ} {u : ℍ} {P Q : Profile G}
 def cellBand (x : ℝ) := Band.ofEll x step step_pos step_small
 
 def IsClip {G : QGroup} (P : Profile G) (x a : ℝ) (u : ℍ) : Prop :=
-  ∀ z : Z G, P z = (Set.Ioo x (x+step)).indicator
-    (fun t => Real.exp (-t/2) * (8 * ‖u‖ + Window.clip a ⟪(z.g : ℍ),u⟫)) z.t
+  ∀ z : Z G,
+    P z
+      = (Set.Ioo x (x + step)).indicator
+        (fun t => Real.exp (-t / 2) * (8 * ‖u‖ + Window.clip a ⟪(z.g : ℍ),u⟫))
+        z.t
 
 namespace Angular
 
@@ -216,8 +224,7 @@ def cutAt (a : ℝ) (u : ℍ) (g : G) := Window.clip a ⟪(g : ℍ),u⟫
 @[fun_prop] lemma continuous_cutAt (a : ℝ) (u : ℍ) :
     Continuous (cutAt (G := G) a u) := by unfold cutAt; fun_prop
 
-def corr (a b : ℝ) (u : ℍ) (g : G) :=
-  ∫ y : G, cutAt a u y * cutAt b u (y*g) ∂G.haar
+def corr (a b : ℝ) (u : ℍ) (g : G) := ∫ y : G, cutAt a u y * cutAt b u (y*g) ∂G.haar
 
 lemma zero_mean (hG : (-1 : ℍ) ∈ G) (a : ℝ) (u : ℍ) :
     ∫ g : G, cutAt a u g ∂G.haar = 0 := by
@@ -240,7 +247,7 @@ lemma haar_product (hG : (-1 : ℍ) ∈ G) (a b : ℝ) (u : ℍ) (g : G) :
     zero_mean hG, sq]
   simp [corr]
 
-def both (x y : ℝ) := Ioo (0:ℝ) step ∩ Ioo (x-y) (x+step-y)
+def both (x y : ℝ) := Ioo (0 : ℝ) step ∩ Ioo (x - y) (x + step - y)
 
 lemma both_length (x y : ℝ) :
     volume.real (both x y) = max (step - |x-y|) 0 := by
@@ -252,7 +259,7 @@ lemma both_length (x y : ℝ) :
   rw [abs_of_nonneg (by linarith : 0 ≤ x-y), max_eq_right (by linarith : 0 ≤ x-y),
     min_eq_left (by linarith : step ≤ x+step-y)]
 
-def factor (x y : ℝ) := max (step - |x-y|) 0 * Real.exp (-y/2)
+def factor (x y : ℝ) := max (step - |x-y|) 0 * Real.exp (-y / 2)
 
 lemma clip_overlap (hG : (-1 : ℍ) ∈ G) (hp : IsClip P 0 a u) (hq : IsClip Q x b u) (s : Z G) :
     overlap P Q s = factor x s.t * ((8*‖u‖)^2 + corr a b u s.g) := by
@@ -288,8 +295,9 @@ open OAI.NumberTheory.RankCircuits
 variable {G : QGroup} {B : EvalBase} {x a b : ℝ} {u : ℍ} {P Q : Profile G}
 
 def Projects (μ : Measure ℍ) : Prop :=
-  ∀ (g h : ℍ) (θ a b : ℝ), ‖g‖ = 1 → ‖h‖ = 1 → ⟪g,h⟫ = Real.cos θ →
-    (∫ u, Window.clip a ⟪g,u⟫ * Window.clip b ⟪h,u⟫ ∂μ) = Window.clipCov θ a b
+  ∀ (g h : ℍ) (θ a b : ℝ),
+    ‖g‖ = 1 → ‖h‖ = 1 → ⟪g,h⟫ = Real.cos θ
+      → (∫ u, Window.clip a ⟪g,u⟫ * Window.clip b ⟪h,u⟫ ∂μ) = Window.clipCov θ a b
 
 variable {μ : Measure ℍ} [IsProbabilityMeasure μ]
 
@@ -321,8 +329,7 @@ lemma corr_meas (a b : ℝ) :
   exact (StronglyMeasurable.integral_prod_right (ν := G.haar) hm).measurable
 
 section
-variable {X : Type*} [MeasurableSpace X] {ν : Measure X} [IsProbabilityMeasure ν]
-  {f : X → G}
+variable {X : Type*} [MeasurableSpace X] {ν : Measure X} [IsProbabilityMeasure ν] {f : X → G}
 
 lemma corr_pair_int (hf : Measurable f) (a b : ℝ) :
     Integrable (fun w : ℍ × X => corr a b w.1 (f w.2)) (μ.prod ν) := by
@@ -340,8 +347,7 @@ lemma corr_average (hμ : Projects μ) (hf : Measurable f) {θ : ℝ}
 
 end
 
-def turn (R : Rotation B G) (p : B.good) (j : ℕ) (z : G × B.Ω p) :=
-  z.1 * (R.h p z.2)^j * z.1⁻¹
+def turn (R : Rotation B G) (p : B.good) (j : ℕ) (z : G × B.Ω p) := z.1 * (R.h p z.2) ^ j * z.1⁻¹
 
 lemma turn_meas (R : Rotation B G) (p : B.good) (j : ℕ) : Measurable (turn R p j) :=
   (measurable_fst.mul (((R.measurable p).comp measurable_snd).pow_const j)).mul
@@ -476,8 +482,8 @@ lemma score_int (x a b : ℝ) : Integrable (score R T x a b) μ :=
 variable {θ : Nat.Primes → ℝ}
 
 def Match (R : Rotation B G) (θ : Nat.Primes → ℝ) : Prop :=
-  ∀ (p : B.good) (j : ℕ), j ∈ Finset.Icc (1 : ℕ) 2 →
-    ∀ ω, ((R.h p ω ^ j : G) : ℍ).re = Real.cos (j * θ p)
+  ∀ (p : B.good) (j : ℕ),
+    j ∈ Finset.Icc (1 : ℕ) 2 → ∀ ω, ((R.h p ω ^ j : G) : ℍ).re = Real.cos (j * θ p)
 
 lemma score_eq (hμ : Projects μ) (ht : Match R θ) (x a b : ℝ) :
     ∀ᶠ U : Finset B.good in atTop,
@@ -644,49 +650,55 @@ lemma dead_window (S : Set Nat.Primes) (x : ℝ) (hx : x < 1/2 - Window.width)
   rw [Window.tent_eq_zero (show Window.width ≤ |x - Window.shift i| by
     linarith [neg_le_abs (x-Window.shift i)]),mul_zero,zero_mul]
 
-public theorem Model.clipped_control (m : Model B G) (hG : (-1 : ℍ) ∈ G) (rh : Zeta.RH ℚ)
-    {θ : Nat.Primes → ℝ} (ht : ∀ (p : B.good) (j : ℕ), j ∈ Finset.Icc (1 : ℕ) 2 →
-      ∀ ω, ((m.R.h p ω ^ j : G) : ℍ).re = Real.cos (j * θ p)) :
-    (∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → Window.MixedBound B.good θ d C) ∧
-      ∀ ε : ℝ, 0 < ε → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c,
-        |Window.mixed B.good θ x a b - Window.K B.good θ x| ≤ ε := by
-  obtain ⟨μ,hμ,hi,hproj⟩ := Window.gaussian_projection
-  obtain ⟨D,hD,hbound⟩ := m.score_bound hG rh
+public theorem Model.clipped_control
+    (m : Model B G)
+    (hG : (-1 : ℍ) ∈ G) (rh : Zeta.RH ℚ)
+    {θ : Nat.Primes → ℝ}
+    (ht : ∀ (p : B.good) (j : ℕ),
+      j ∈ Finset.Icc (1 : ℕ) 2 → ∀ ω, ((m.R.h p ω ^ j : G) : ℍ).re = Real.cos (j * θ p))
+    : (∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → Window.MixedBound B.good θ d C)
+      ∧ ∀ ε : ℝ,
+        0 < ε
+          → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c,
+            |Window.mixed B.good θ x a b - Window.K B.good θ x| ≤ ε := by
+  obtain ⟨μ, hμ, hi, hproj⟩ := Window.gaussian_projection
+  obtain ⟨D, hD, hbound⟩ := m.score_bound hG rh
   let L := ∫ u, D*‖u‖^2 ∂μ
-  have hl : ∀ (x a b : ℝ), 1/2 - Window.width ≤ x →
-      |Window.mixed B.good θ x a b| ≤ L := by
+  have hl : ∀ (x a b : ℝ), 1 / 2 - Window.width ≤ x → |Window.mixed B.good θ x a b| ≤ L := by
     intro x a b hx
-    obtain ⟨T,hT,he⟩ := ((hbound x hx).and (score_eq m.R (θ := θ) hproj ht x a b)).exists
+    obtain ⟨T, hT, he⟩ := ((hbound x hx).and (score_eq m.R (θ := θ) hproj ht x a b)).exists
     rw [← he]
     exact Window.abs_int_bound _ (hi.const_mul D) (hT a b) le_rfl
   constructor
-  · refine ⟨|L|+1,by positivity,fun x hx => ?_⟩
-    rcases lt_or_ge x (1/2 - Window.width) with h|h
-    · simp only [Window.MixedBound,Window.K,Window.mixed,dead_window B.good x h,abs_zero]
-      exact ⟨by positivity,fun _ _ => by positivity⟩
-    obtain ⟨t,_,he⟩ := approx B.good θ x 0 zero_lt_one
-    have hk : |Window.K B.good θ x| ≤ |Window.mixed B.good θ x t t| +
-        |Window.mixed B.good θ x t t - Window.K B.good θ x| := by
-      simpa using abs_sub (Window.mixed B.good θ x t t)
-        (Window.mixed B.good θ x t t - Window.K B.good θ x)
+  · refine ⟨|L| + 1, by positivity, fun x hx => ?_⟩
+    rcases lt_or_ge x (1 / 2 - Window.width) with h | h
+    · simp only [Window.MixedBound, Window.K, Window.mixed, dead_window B.good x h, abs_zero]
+      exact ⟨by positivity, fun _ _ => by positivity⟩
+    obtain ⟨t, _, he⟩ := approx B.good θ x 0 zero_lt_one
+    have hk
+        : |Window.K B.good θ x|
+          ≤ |Window.mixed B.good θ x t t|
+            + |Window.mixed B.good θ x t t - Window.K B.good θ x| := by
+      simpa using
+        abs_sub (Window.mixed B.good θ x t t) (Window.mixed B.good θ x t t - Window.K B.good θ x)
     constructor
     · linarith only [hk,he,hl x t t h,le_abs_self L]
     · intro a b
       linarith only [hl x a b h,le_abs_self L]
   intro ε hε
-  obtain ⟨c,hc⟩ := trim hD.le hi (half_pos hε)
-  refine ⟨c,fun x _ a ha b hb => ?_⟩
-  rcases lt_or_ge x (1/2 - Window.width) with h|h
-  · simpa only [Window.mixed,Window.K,dead_window B.good x h,sub_zero,abs_zero] using hε.le
-  obtain ⟨t,htc,he⟩ := approx B.good θ x c (half_pos hε)
-  obtain ⟨T,hT,e₁,e₂⟩ := ((hbound x h).and
-    ((score_eq m.R (θ := θ) hproj ht x a b).and (score_eq m.R (θ := θ) hproj ht x t t))).exists
-  have hh := hc _ _ (score_int m.R T x a b) (score_int m.R T x t t)
-    (hT a b) (hT t t) (fun u hu =>
-      score_stable m.R T (hu.trans ha) (hu.trans hb) (hu.trans htc) (hu.trans htc))
-  rw [e₁,e₂] at hh
-  exact (abs_sub_le _ (Window.mixed B.good θ x t t) _).trans
-    (by linarith only [he,hh])
+  obtain ⟨c, hc⟩ := trim hD.le hi (half_pos hε)
+  refine ⟨c, fun x _ a ha b hb => ?_⟩
+  rcases lt_or_ge x (1 / 2 - Window.width) with h | h
+  · simpa only [Window.mixed, Window.K, dead_window B.good x h, sub_zero, abs_zero] using hε.le
+  obtain ⟨t, htc, he⟩ := approx B.good θ x c (half_pos hε)
+  obtain ⟨T, hT, e₁, e₂⟩ :=
+    ((hbound x h).and
+      ((score_eq m.R (θ := θ) hproj ht x a b).and (score_eq m.R (θ := θ) hproj ht x t t))).exists
+  have hh :=
+    hc _ _ (score_int m.R T x a b) (score_int m.R T x t t) (hT a b) (hT t t)
+      (fun u hu => score_stable m.R T (hu.trans ha) (hu.trans hb) (hu.trans htc) (hu.trans htc))
+  rw [e₁, e₂] at hh
+  exact (abs_sub_le _ (Window.mixed B.good θ x t t) _).trans (by linarith only [he,hh])
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Energy
 

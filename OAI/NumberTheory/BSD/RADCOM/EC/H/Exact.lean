@@ -30,10 +30,9 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 lemma exact_transfer {M N P M' N' P' : Type*} [Zero P] [Zero P']
     {f : M → N} {g : N → P} {f' : M' → N'} {g' : N' → P'} (h : Exact f' g')

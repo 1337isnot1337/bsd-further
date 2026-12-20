@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Launch
@@ -72,7 +73,7 @@ lemma zone [Inertia] : Zone b.anchor v.S v.R where
   fixed q hs hr qp hi := hr (v.mem_R.mpr ⟨hs,qp, (laws qp).scalar (v.mild q qp) hi⟩)
 
 open scoped Classical in
-def sites (W : b.packets) := v.R.filter (fun q => ¬W.Ur q)
+def sites (W : b.packets) := v.R.filter (fun q => ¬ W.Ur q)
 
 abbrev sourceU := v.sites v.Z
 abbrev targetU := v.sites v.Y
@@ -122,8 +123,8 @@ lemma mem_slots : q ∈ v.slots ↔ q ∈ v.locked ∧ p.val = 3 ∧ b.anchor.ba
   Finset.mem_filter
 
 /-- Away level, before choosing Iwahoris. -/
-def L : Level :=
-  fun q => if q ∈ v.locked then pool q (if q ∈ v.slots then 1 else N.factorization q.val) else ⊤
+def L : Level := fun q =>
+  if q ∈ v.locked then pool q (if q ∈ v.slots then 1 else N.factorization q.val) else ⊤
 
 lemma slot_pool (hq : q ∈ v.slots) : v.L q = pool q 1 := by
   simp [L,hq,(v.mem_slots.mp hq).1]

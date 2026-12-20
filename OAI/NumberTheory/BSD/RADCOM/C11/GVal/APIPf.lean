@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.API
@@ -162,18 +163,25 @@ public theorem api : API where
   sel_split _ _ := Label.wordSel_wordSplit_inv _ _
   letter_integral := integral_letter
   letter_shifted := shifted_letter
-  letter_columnShift h hc hu p :=
-    ⟨hc.law_letter p, hu.law_letter p, hc.columns_letter p, hu.columns_letter p,
-      integral_letter h p, shifted_letter h p⟩
+  letter_columnShift h hc hu p := ⟨
+    hc.law_letter p,
+    hu.law_letter p,
+    hc.columns_letter p,
+    hu.columns_letter p,
+    integral_letter h p,
+    shifted_letter h p
+  ⟩
   degree_shift := by
     intro C _ _ _ _ _ _ W S L β cen unc h _ I _ _ _ w d q x A X hx hr
-    refine (Label.shifted_rank (h.shifted q x A) (GVal.bins_measurable S)
-      hx (fun t => d + quadM (wordBin t) w) hr).trans ?_
+    refine (Label.shifted_rank (h.shifted q x A) (GVal.bins_measurable S) hx
+      (fun t => d + quadM (wordBin t) w)
+      hr).trans ?_
     rw [L.law_power, h.grade.mean_wordBin_mixed]
   letter_degree_shift := by
     intro C _ _ _ _ _ _ W S L β cen unc h _ w d p A X hx hr
-    refine (Label.shifted_rank (shifted_letter h p A) (GVal.bin_measurable S)
-      hx (fun t => d + quadM t.val w) hr).trans ?_
+    refine (Label.shifted_rank (shifted_letter h p A) (GVal.bin_measurable S) hx
+      (fun t => d + quadM t.val w)
+      hr).trans ?_
     rw [h.grade.mean_bin_mixed]
 
 end C11.CoupledPlane

@@ -21,9 +21,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Grid
 
 open Sheet Energy
 
-variable {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
-  {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] {V : C.Ob}
-  {g : Grid V I Λ} {A : Atlas I Λ}
+variable
+  {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+  {C : Sheet} [C.Linear KB] [C.Length] [C.Complete]
+  {V : C.Ob} {g : Grid V I Λ} {A : Atlas I Λ}
 
 open scoped ENNReal
 
@@ -193,12 +194,11 @@ lemma adm_of_delta (P : F V.Lat) (hp : ∀ z, (g.deltaLat A z).Adm P) :
   refine Eventually.of_forall fun t ↦ ?_
   simp only [Deg.slab_test, ← trace, map_sum, LinearMap.sum_apply]
 
-theorem d_lift (P : F V.Lat) (b : (I → ℤ) → ℝ)
-    (hb : ∀ z n, b z ≤ (h.U z n).fd P) :
-    (g.dLat A).Adm P ∧ ∀ z, b z ≤ (zSq z).dot ((g.dLat A).fd P) := by
+theorem d_lift (P : F V.Lat) (b : (I → ℤ) → ℝ) (hb : ∀ z n, b z ≤ (h.U z n).fd P)
+    : (g.dLat A).Adm P ∧ ∀ z, b z ≤ (zSq z).dot ((g.dLat A).fd P) := by
   have hd (z) := h.delta_lift z P _ (hb z)
   have hp := h.adm_of_delta P (fun z ↦ (hd z).1)
-  exact ⟨hp,fun z ↦ (hd z).2.trans_eq (h.delta_fd z hp).symm⟩
+  exact ⟨hp, fun z ↦ (hd z).2.trans_eq (h.delta_fd z hp).symm⟩
 
 end SurfaceData
 
@@ -207,46 +207,48 @@ public theorem provide_sectionEval [SurfaceTheorem] [DeltaQuad] [SectionBasic] :
   intro C _ _ _ _ V I Λ _ _ _ g A P b test
   obtain ⟨h⟩ := (SurfaceTheorem.surface g A).data
   refine h.d_lift P b (fun z n ↦ ?_)
-  obtain ⟨s,c,hc,X,hX,hU⟩ := h.U_presentation z n
+  obtain ⟨s, c, hc, X, hX, hU⟩ := h.U_presentation z n
   rw [(hU _).2]
   exact test z s c X hX (fun Q hQ ↦ (h.U_upper z hQ n).trans_eq (hU Q).2)
 
 namespace SurfaceData
 
-variable (h : g.SurfaceData A)
-  [C.Ab] [DeltaQuad] [SectionBasic]
+variable (h : g.SurfaceData A) [C.Ab] [DeltaQuad] [SectionBasic]
 
 include h
 
-/-- The surface inequality lifts to d, certifies scalar optimum as chart
-optimum, and thus calls agree. -/
-theorem payoff (x) {J : Type} [Fintype J] {Y : J → V.Lat}
-    (hY : ∀ j, (g.dLat A).Reg (Y j)) {a : J → ℝ} (ha : ∀ j, 0 ≤ a j) :
-    let D := ((g.dLat A).test (zSq x)).charges (fun j ↦ indic (Y j)) a
-    let S := g.charLat A x Y a
-    let P := S.opt
-    (g.dLat A).Adm P ∧ D.IsOpt P ∧ D.H = S.H ∧
-    ∀ y r, g.payment A x y (fun j ↦ (Y j).val) a r ≤
-      (zSq y).dot ((g.dLat A).fd P) + ∑ j, a j * (r j : ℝ)^2 * pair (indic (Y j)) P := by
+/--
+The surface inequality lifts to d, certifies scalar optimum as chart
+optimum, and thus calls agree.
+-/
+theorem payoff
+    (x)
+    {J : Type} [Fintype J]
+    {Y : J → V.Lat} (hY : ∀ j, (g.dLat A).Reg (Y j))
+    {a : J → ℝ} (ha : ∀ j, 0 ≤ a j)
+    : let D := ((g.dLat A).test (zSq x)).charges (fun j ↦ indic (Y j)) a
+      let S := g.charLat A x Y a
+      let P := S.opt
+      (g.dLat A).Adm P ∧ D.IsOpt P ∧ D.H = S.H
+        ∧ ∀ y r,
+          g.payment A x y (fun j ↦ (Y j).val) a r
+            ≤ (zSq y).dot ((g.dLat A).fd P) + ∑ j, a j * (r j : ℝ)^2 * pair (indic (Y j)) P := by
   intro D S P
-  have pay (r) := h.d_lift P _ (fun y n ↦
-    sub_le_iff_le_add.mpr (h.payment_le x y hY ha r n))
+  have pay (r) := h.d_lift P _ (fun y n ↦ sub_le_iff_le_add.mpr (h.payment_le x y hY ha r n))
   have hs : D.Subdegree S := (test_subdegree x).charges _ _
   have hS : S.EGood := h.char_good x Y ha
-  have hD : D.EBase :=
-    (h.d_system.toEBase.test (Beta.sq_nonneg _ _)).charges _ ha
+  have hD : D.EBase := (h.d_system.toEBase.test (Beta.sq_nonneg _ _)).charges _ ha
   have haD : D.Adm P := ((pay 0).1.test _).charges _ _
-  refine ⟨(pay 0).1,hs.isOpt hD haD hS.isOpt,?_,fun y r ↦
-    sub_le_iff_le_add.mp ((pay r).2 y)⟩
+  refine ⟨(pay 0).1, hs.isOpt hD haD hS.isOpt, ?_, fun y r ↦ sub_le_iff_le_add.mp ((pay r).2 y)⟩
   have ho := hs.opt hD hS.toEFin (hs.energy_eq_of_opt hD haD hS.isOpt)
-  have hf : D.EFin := ⟨hD,hs.small hS.small⟩
+  have hf : D.EFin := ⟨hD, hs.small hS.small⟩
   funext t
   rw [← hf.flag_call, ho, hS.flag_call]
 
 theorem integralBound : (g.dLat A).IntegralBound (g.euler A) () := by
   intro x J _ Y hY a ha
-  obtain ⟨hp,ho,_,hpay⟩ := h.payoff x hY ha
-  refine ⟨_,hp,ho, fun y r ↦ ?_⟩
+  obtain ⟨hp, ho, _, hpay⟩ := h.payoff x hY ha
+  refine ⟨_, hp, ho, fun y r ↦ ?_⟩
   refine le_trans (le_of_eq ?_) (hpay y r)
   unfold payment
   refine congrArg₂ (· + ·) (congrArg₂ (· + ·) rfl (Finset.sum_congr rfl ?_)) rfl
@@ -262,14 +264,14 @@ public theorem provide_sectionEI [SurfaceTheorem] [DeltaQuad] [SectionBasic] : S
   constructor
   intro C _ _ _ _ V I Λ _ _ _ g A
   obtain ⟨h⟩ := (SurfaceTheorem.surface g A).data
-  refine ⟨h.integralBound.ei h.d_system.toEGrowth ?_ rfl,h.d_system.closed⟩
+  refine ⟨h.integralBound.ei h.d_system.toEGrowth ?_ rfl, h.d_system.closed⟩
   exact Euler.IsSymm.sum fun _ _ ↦ (Form.Q_symm _ _).smul _
 
 public theorem provide_deltaCalls [SurfaceTheorem] [DeltaQuad] [SectionBasic] : DeltaCalls := by
   constructor
   intro C _ _ _ _ V I Λ _ _ _ g A x J _ Z a hZ ha
   obtain ⟨h⟩ := (SurfaceTheorem.surface g A).data
-  let Y (j) : V.Lat := ⟨Z j,d_le (hZ j)⟩
+  let Y (j) : V.Lat := ⟨Z j, d_le (hZ j)⟩
   have hY (j) : (g.dLat A).Reg (Y j) := hZ j
   have ht := addCuts_H ((g.d A).test (zSq x)) Y a (fun _ hy ↦ d_le hy)
   have hs := addCuts_H (g.delta A x) Y a (fun _ hy ↦ hy.1)

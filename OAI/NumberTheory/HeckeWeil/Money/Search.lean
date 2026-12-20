@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Money.Lin
 
@@ -34,29 +35,30 @@ theorem protectCut (p : Prop) (h : p) : p := h
 meta section
 open Lean
 
-/-- Rule for forward propagation. If used as splitter (violated at the LP model),
-all hypotheses must be inequalities (strict or non-strict). -/
+/--
+Rule for forward propagation. If used as splitter (violated at the LP model),
+all hypotheses must be inequalities (strict or non-strict).
+-/
 structure Rule where
   out : Fact
   deps : Array Fact
   /-- Receives proof terms, which may involve loose bound vars! -/
   pf : Array Expr → Expr
-  /-- Don't add as LP row: should be linearly redundant (at least in homogeneous
-  semantics, i.e. for the strict relation `> 0`, not necessarily `≥ 1`). -/
+  /--
+  Don't add as LP row: should be linearly redundant (at least in homogeneous
+  semantics, i.e. for the strict relation `> 0`, not necessarily `≥ 1`).
+  -/
   skipLP : Bool := false
   /-- For learned clauses only, corresponding proof lambda. -/
   lemma? : Option (Thunk Expr) := none
-  deriving Inhabited
+deriving Inhabited
 
-def Rule.violated (v : Nat → Rat) (r : Rule) : Bool :=
-  r.deps.all (Fact.eval v) && !r.out.eval v
+def Rule.violated (v : Nat → Rat) (r : Rule) : Bool := r.deps.all (Fact.eval v) && ! r.out.eval v
 
-def Rule.unit (out : Fact) (pf : Expr) : Rule :=
-  { out, deps := #[], pf := fun _ => pf }
+def Rule.unit (out : Fact) (pf : Expr) : Rule := { out, deps := #[], pf := fun _ => pf }
 
 /-- Negate an inequality. -/
-def Fact.opposite (f : Fact) : Fact :=
-  if f.rel == .le then .lt f.r f.l else .le f.r f.l
+def Fact.opposite (f : Fact) : Fact := if f.rel == .le then .lt f.r f.l else .le f.r f.l
 
 namespace Search
 
@@ -69,7 +71,7 @@ structure Node where
   dec : Bool
   /-- For propagations, rule producing this fact. -/
   reason : Rule
-  deriving Inhabited
+deriving Inhabited
 
 /-- Partial model. -/
 structure Model where
@@ -83,14 +85,14 @@ structure Model where
   synced : Nat := 0
   /-- Syntactic conflict (give strict inequality). -/
   bad? : Option Fact := none
-  deriving Inhabited
+deriving Inhabited
 
 inductive Event where
-| conflict (cs : Array Fact)
-| learn (toLevel : Nat) (out : Fact) (from_ : Array Fact)
-| split (r : Rule)
-| decide (f : Fact)
-  deriving Inhabited
+  | conflict (cs : Array Fact)
+  | learn (toLevel : Nat) (out : Fact) (from_ : Array Fact)
+  | split (r : Rule)
+  | decide (f : Fact)
+deriving Inhabited
 
 structure Session where
   v : Env
@@ -102,19 +104,21 @@ structure Session where
   /-- Number of successful oracle calls (splitters returned). -/
   steps : Nat := 0
   events : Option (Array Event) := none
-  deriving Inhabited
+deriving Inhabited
 
-@[inline] def Session.record (s : Session) (e : Unit → Event) : Session :=
+@[inline]
+def Session.record (s : Session) (e : Unit → Event) : Session :=
   match s.events with
   | none => s
   | some es => { s with events := some (es.push (e ())) }
 
 def Model.get (m : Model) (f : Fact) := m.trail[m.lookup[f]!]!
 
-def Model.push (m : Model) (node : Node) : Model :=
-  { m with
-    lookup := m.lookup.insert node.f m.trail.size
-    trail := m.trail.push node }
+def Model.push (m : Model) (node : Node) : Model := {
+  m with
+  lookup := m.lookup.insert node.f m.trail.size
+  trail := m.trail.push node
+}
 
 def Model.sync (m : Model) : Model := Id.run do
   let ⟨trail, lookup, queue, lp, lpTo, i, bad⟩ := m
@@ -133,7 +137,8 @@ def Model.fire (m : Model) (r : Rule) : Model := Id.run do
   if m.lookup.contains r.out then return m
   let mut level := 0
   for f in r.deps do
-    let some i := m.lookup[f]? | return m
+    let some i := m.lookup[f]?
+      | return m
     level := max level m.trail[i]!.level
   return m.push ⟨r.out, level, false, r⟩
 
@@ -147,8 +152,7 @@ def Model.weaken (m : Model) (v : Env) (f : Fact) : Model :=
     let m := m.fire (mk (.le f.l f.r) ``weakenEq)
     m.fire (mk (.le f.r f.l) ``flipEq)
 
-def Session.setLP (s : Session) (lp : Simplex) : Session :=
-  { s with m := { s.m with lp } }
+def Session.setLP (s : Session) (lp : Simplex) : Session := { s with m := { s.m with lp } }
 
 def Session.work (s : Session) := s.m.lp.work
 
@@ -160,20 +164,23 @@ def Session.propagate (s : Session) : Session := Id.run do
   let mut m := m
   while m.queue < m.trail.size && m.bad?.isNone do
     let f := m.trail[m.queue]!.f
-    if (f.rel == .lt && f.l == f.r) ||
-        (f.rel != .eq && m.lookup.contains f.opposite) then
+    if (f.rel == .lt && f.l == f.r) || (f.rel != .eq && m.lookup.contains f.opposite) then
       m := { m with bad? := some (if f.rel == .lt then f else f.opposite) }
       break
     m := { m with queue := m.queue + 1 }
     m := m.weaken v f
-    for r in props.getD f [] do m := m.fire r
+    for r in props.getD f [] do
+      m := m.fire r
   return ⟨v, m, stack, props, steps, events⟩
 
 def index (props : Std.HashMap Fact (List Rule)) (r : Rule) :=
   r.deps.foldl (fun p f => p.insert f (r :: p.getD f [])) props
 
-def start (v : Env) (n : Nat) (trace : Bool := false) : Session :=
-  { v, m := { lp := Simplex.init n }, events := if trace then some #[] else none }
+def start (v : Env) (n : Nat) (trace : Bool := false) : Session := {
+  v
+  m := { lp := Simplex.init n }
+  events := if trace then some #[] else none
+}
 
 /-- Initially add rules. Propagation (re)starts from the beginning. -/
 def add (s : Session) (rules : Array Rule) : Session :=
@@ -195,38 +202,45 @@ def Session.back (s : Session) (level : Nat) : Session := Id.run do
 structure Conflict where
   facts : Array Fact
   pf : Array Expr → Expr
-  deriving Inhabited
+deriving Inhabited
 
 def Conflict.farkas (v : Env) (map : Array Fact) (cert : Vec) : Conflict :=
   let facts := cert.toArray.map fun (i, _) => map[i]!
-  ⟨facts, fun hs =>
-    let coeffs := cert.toArray
-    Farkas.prove v (facts.mapIdx fun i f => (f, coeffs[i]!.2, hs[i]!))⟩
+  ⟨
+    facts,
+    fun hs =>
+      let coeffs := cert.toArray
+      Farkas.prove v (facts.mapIdx fun i f => (f, coeffs[i]!.2, hs[i]!))
+  ⟩
 
 def Conflict.bad (v : Env) (f : Fact) : Conflict :=
   if f.l == f.r then
     ⟨#[f], fun hs => mkApp2 (mkConst ``crash) (f.l.expr v) hs[0]!⟩
   else
-    ⟨#[f, f.opposite], fun hs =>
-      mkApp4 (mkConst ``badPair) (f.l.expr v) (f.r.expr v) hs[0]! hs[1]!⟩
+    ⟨#[f, f.opposite], fun hs => mkApp4 (mkConst ``badPair) (f.l.expr v) (f.r.expr v) hs[0]! hs[1]!⟩
 
-def Conflict.prove (c : Conflict) (steps : List Rule)
-    (ins : Std.HashMap Fact Expr) : Expr := Id.run do
+def Conflict.prove (c : Conflict) (steps : List Rule) (ins : Std.HashMap Fact Expr)
+    : Expr := Id.run do
   let mut ctx := ins
   for r in steps do
     let h := r.pf (r.deps.map (ctx[·]!))
     ctx := ctx.insert r.out h
   return c.pf (c.facts.map (ctx[·]!))
 
-/-- Given a cut of the implication graph, produce a proof for the learned rule.
+/--
+Given a cut of the implication graph, produce a proof for the learned rule.
 `steps` describes how to derive the conflict from `deps` and `uip`; derive the
-negation of `uip` by abstraction and contradiction. -/
-def Conflict.learnProof (c : Conflict) (v : Env) (steps : List Rule)
-    (uip : Fact) (deps : Array Fact) : Expr := Id.run do
+negation of `uip` by abstraction and contradiction.
+-/
+def Conflict.learnProof
+    (c : Conflict) (v : Env) (steps : List Rule) (uip : Fact) (deps : Array Fact)
+    : Expr := Id.run do
   let inputs := deps.push uip
   let tys := deps.map (Fact.expr v)
-  let ins := (inputs.zipIdx).foldl (fun m (f, i) =>
-    m.insert f (Expr.bvar (inputs.size - i - 1))) ({} : Std.HashMap Fact Expr)
+  let ins :=
+    (inputs.zipIdx).foldl
+      (fun m (f, i) => m.insert f (Expr.bvar (inputs.size - i - 1)))
+      ({} : Std.HashMap Fact Expr)
   -- Hoist any previously learned lemmas used among the steps, so shared
   -- proofs in the DAG don't lie under (many) lambdas.
   let mut vals := #[]
@@ -238,22 +252,25 @@ def Conflict.learnProof (c : Conflict) (v : Env) (steps : List Rule)
       steps' := { r with pf := mkAppN f } :: steps'
       extra := extra.push ((r.deps.map (Fact.expr v)).foldr (mkForall `p .default) (r.out.expr v))
       vals := vals.push p.get
-    else steps' := r :: steps'
+    else
+      steps' := r :: steps'
   let contra := c.prove steps' ins
   let tys := extra.reverse ++ tys
   let e := mkLambda `p .default (uip.expr v) contra
-  let e := mkApp3 (mkConst (if uip.rel == .le then ``refuteLe else ``refuteLt))
-    (uip.l.expr v) (uip.r.expr v) e
+  let e :=
+    mkApp3 (mkConst (if uip.rel == .le then ``refuteLe else ``refuteLt)) (uip.l.expr v)
+      (uip.r.expr v) e
   if tys.isEmpty then return e
   let ty := tys.foldr (mkForall `p .default) (uip.opposite.expr v)
   return mkAppN (mkApp2 (mkConst ``protectCut) ty (tys.foldr (mkLambda `p .default) e)) vals.reverse
 
-def Conflict.learn (c : Conflict) (v : Env) (steps : List Rule)
-    (uip : Fact) (deps : Array Fact) : Rule :=
+def Conflict.learn (c : Conflict) (v : Env) (steps : List Rule) (uip : Fact) (deps : Array Fact)
+    : Rule :=
   let proof : Thunk Expr := Thunk.mk fun _ => c.learnProof v steps uip deps
   { out := uip.opposite, deps, lemma? := some proof, pf := fun hs => mkAppN proof.get hs }
 
-/-- Resolve by walking the implication graph backward from a conflict.
+/--
+Resolve by walking the implication graph backward from a conflict.
 The frontier starts at the conflicting facts; we always expand the last fact
 of maximum level into its dependencies (so steps above this fact are recoverable).
 
@@ -264,13 +281,19 @@ of maximum level into its dependencies (so steps above this fact are recoverable
   will stop no later than the actual decision (always an inequality).
 
 The learned rule deduces this negation from all remaining frontier facts,
-which are earlier-level (though not necessarily earlier in time). -/
+which are earlier-level (though not necessarily earlier in time).
+-/
 def Session.resolve (s : Session) (c : Conflict) : (Thunk Expr) ⊕ Session := Id.run do
   let top := c.facts.foldl (fun l f => max l (s.m.get f).level) 0
-  let (initH, initL) := c.facts.foldl (fun (h, l) f =>
-    let i := s.m.lookup[f]!
-    if s.m.trail[i]!.level == top then (h ||| (1 <<< i), l)
-    else (h, l ||| (1 <<< i))) ((0, 0) : Nat × Nat)
+  let (initH, initL) :=
+    c.facts.foldl
+      (fun (h, l) f =>
+        let i := s.m.lookup[f]!
+        if s.m.trail[i]!.level == top then
+          (h ||| (1 <<< i), l)
+        else
+          (h, l ||| (1 <<< i)))
+      ((0, 0) : Nat × Nat)
   let mut high := initH
   let mut low := initL
   let mut steps := []
@@ -279,9 +302,10 @@ def Session.resolve (s : Session) (c : Conflict) : (Thunk Expr) ⊕ Session := I
     let n := s.m.trail[i]!
     high := high ^^^ (1 <<< i)
     if top != 0 && high == 0 && n.f.rel != .eq then
-      let canStop := n.dec || (match s.m.lookup[n.f.opposite]? with
-        | none => true
-        | some j => decide (s.m.trail[j]!.level ≥ top))
+      let canStop :=
+        n.dec || (match s.m.lookup[n.f.opposite]? with
+          | none => true
+          | some j => decide (s.m.trail[j]!.level ≥ top))
       if canStop then
         let mut deps := #[]
         let mut lev := 0
@@ -299,16 +323,16 @@ def Session.resolve (s : Session) (c : Conflict) : (Thunk Expr) ⊕ Session := I
     steps := n.reason :: steps
     for f in n.reason.deps do
       let j := s.m.lookup[f]!
-      if s.m.trail[j]!.level == top then high := high ||| (1 <<< j)
-      else low := low ||| (1 <<< j)
+      if s.m.trail[j]!.level == top then
+        high := high ||| (1 <<< j)
+      else
+        low := low ||| (1 <<< j)
   let all := steps
   return .inl (Thunk.mk fun _ => c.prove all {})
 
 def Session.decide (s : Session) (f : Fact) : Session :=
   let s := s.record (fun _ => .decide f)
-  { s with
-    stack := s.stack.push s.m
-    m := s.m.push ⟨f, s.stack.size + 1, true, default⟩ }
+  { s with stack := s.stack.push s.m, m := s.m.push ⟨f, s.stack.size + 1, true, default⟩ }
 
 /-- Try to show a premise fixed at a feasible state. -/
 def Session.probeOrDecide (s : Session) (f : Fact) : Session :=
@@ -322,12 +346,14 @@ def Session.probeOrDecide (s : Session) (f : Fact) : Session :=
     { s with m := s.m.fire { r with skipLP := true } }
   | .sat lp | .pause lp => (s.setLP { s.m.lp with work := lp.work }).decide f
 
-/-- Given a violated rule, assume all its premises (first try failed-literal
-probes). Then propagate. -/
+/--
+Given a violated rule, assume all its premises (first try failed-literal
+probes). Then propagate.
+-/
 def Session.split (s : Session) (r : Rule) : Session := Id.run do
   let mut st := s.record (fun _ => .split r)
   for f in r.deps do
-    if !st.m.lookup.contains f then
+    if ! st.m.lookup.contains f then
       st := st.probeOrDecide f
   return { st with m := st.m.fire r }
 
@@ -335,7 +361,7 @@ structure Splitter where
   rule : Rule
   /-- Dynamic family; index the rule and also add these associated rules. -/
   dynamic : Option (List Rule) := none
-  deriving Inhabited
+deriving Inhabited
 
 def Splitter.apply (sp : Splitter) (s : Session) : Session :=
   let s := s.split sp.rule
@@ -343,22 +369,24 @@ def Splitter.apply (sp : Splitter) (s : Session) : Session :=
     let props := rs.foldl index (index s.props sp.rule)
     let m := rs.foldl Model.fire s.m
     { s with props, m }
-  else s
+  else
+    s
 
 inductive Stop where
-| proof (e : Thunk Expr)
-| limit
-| stuck
-  deriving Inhabited
+  | proof (e : Thunk Expr)
+  | limit
+  | stuck
+deriving Inhabited
 
 inductive Status where
-| pause
-| feasible
-| conflict (c : Conflict)
+  | pause
+  | feasible
+  | conflict (c : Conflict)
 
 def Session.status (s : Session) (budget : Nat) : Status × Session :=
   let s := s.propagate
-  if let some f := s.m.bad? then (.conflict (.bad s.v f), s)
+  if let some f := s.m.bad? then
+    (.conflict (.bad s.v f), s)
   else
     let s := { s with m := s.m.sync }
     match s.m.lp.check budget with
@@ -367,17 +395,20 @@ def Session.status (s : Session) (budget : Nat) : Status × Session :=
     | .unsat lp cert => (.conflict (.farkas s.v s.m.lpTo cert), s.setLP lp)
 
 /-- Run through budget. The oracle also returns a work estimate. -/
-partial def run (oracle : Session → Option Splitter × Nat)
-    (s : Session) (budget : Nat) : Stop × Session :=
+partial def run (oracle : Session → Option Splitter × Nat) (s : Session) (budget : Nat)
+    : Stop × Session :=
   match s.status budget with
   | (.pause, s) => (.limit, s)
   | (.feasible, s) =>
-    if s.work >= budget then (.limit, s)
+    if s.work >= budget then
+      (.limit, s)
     else
       let (ans, cost) := oracle s
       let s := s.charge (40 + cost)
-      if let some r := ans then run oracle (r.apply { s with steps := s.steps + 1 }) budget
-      else (.stuck, s)
+      if let some r := ans then
+        run oracle (r.apply { s with steps := s.steps + 1 }) budget
+      else
+        (.stuck, s)
   | (.conflict c, s) =>
     let s := s.record (fun _ => .conflict c.facts)
     match s.resolve c with

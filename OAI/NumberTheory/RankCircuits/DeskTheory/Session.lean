@@ -10,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Config Clock Filter
 open scoped Topology NumberField
 
@@ -21,11 +20,11 @@ open Spectrum
 
 variable {v : FinPlace K}
 
-abbrev Exams (S : Scene) (v : FinPlace K) (Ω : Type) :=
-  Multiset (ATest S (Cp v.1) Ω)
+abbrev Exams (S : Scene) (v : FinPlace K) (Ω : Type) := Multiset (ATest S (Cp v.1) Ω)
 
 /-- Spectral session consisting of a configuration with installed probe tests. -/
-@[ext] structure Session (S : Scene) (v : FinPlace K) (Ω : Type) where
+@[ext]
+structure Session (S : Scene) (v : FinPlace K) (Ω : Type) where
   c : Config S K Ω
   ts : Exams S v Ω
 
@@ -39,8 +38,7 @@ structure Open (x : Session S v Ω) (h : ℝ) (a : Ω → α) : Prop where
   valid : Spectrum.Valid x.c x.ts
   held : x.c.Holds (S.core h) a
 
-def Sub (x y : Session S v Ω) : Prop :=
-  (∃ d, y.c = x.c + d) ∧ (∃ us, y.ts = x.ts + us)
+def Sub (x y : Session S v Ω) : Prop := (∃ d, y.c = x.c + d) ∧ (∃ us, y.ts = x.ts + us)
 
 /-- Shift-pullback extension. -/
 structure Grows (x : Session S v Ω) (f : Ω' → Ω) (m : ℝ) (y : Session S v Ω') : Prop where
@@ -48,9 +46,9 @@ structure Grows (x : Session S v Ω) (f : Ω' → Ω) (m : ℝ) (y : Session S v
   cfg : ∃ d, y.c = Config.pull f (Config.shift m x.c) + d
   exams : ∃ us, y.ts = (x.ts.map (ATest.shift m)).map (ATest.pull f) + us
 
-def ask (x : Session S v Ω) (us : Exams S v Ω) : Session S v Ω := ⟨x.c,x.ts + us⟩
+def ask (x : Session S v Ω) (us : Exams S v Ω) : Session S v Ω := ⟨x.c, x.ts + us⟩
 
-def put (x : Session S v Ω) (c : Config S K Ω) : Session S v Ω := ⟨x.c + c,x.ts⟩
+def put (x : Session S v Ω) (c : Config S K Ω) : Session S v Ω := ⟨x.c + c, x.ts⟩
 
 abbrev valid (x : Session S v Ω) := Spectrum.Valid x.c x.ts
 
@@ -147,7 +145,6 @@ lemma Open.transport (hx : x.Open h a) {k} (hy : x.Open k a)
     (hd : ∀ q ∈ U, (k-h)*q.fst ≤ d) (u) :
     x.signal R k a (Word.cut F U hu u) ≤ Real.exp d * x.signal R h a (Word.cut F U hu u) :=
   R.transport hx.valid (hx.word u) (hy.word u) F hu d hd
-
 
 end Session
 

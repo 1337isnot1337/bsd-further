@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogDensity
 import OAI.NumberTheory.BSD.RADCOM.ST.Vague
@@ -36,11 +37,10 @@ lemma raw_real {w : Nat.Primes → ℝ} (hw : ∀ p, 0 ≤ w p) (n : ℝ) {s : S
   rw [Measure.real, raw_apply _ _ hb, ENNReal.toReal_sum (fun _ _ ↦ ENNReal.ofReal_ne_top)]
   exact Finset.sum_congr rfl fun p _ ↦ ENNReal.toReal_ofReal (hw p)
 
-def tilt (μ : Measure ℝ) : Measure ℝ :=
-  μ.withDensity (fun x ↦ ENNReal.ofReal (exp x))
+def tilt (μ : Measure ℝ) : Measure ℝ := μ.withDensity (fun x ↦ ENNReal.ofReal (exp x))
 
-private instance (μ : Measure ℝ) [IsFiniteMeasureOnCompacts μ] :
-    IsFiniteMeasureOnCompacts (tilt μ) :=
+private instance (μ : Measure ℝ) [IsFiniteMeasureOnCompacts μ]
+    : IsFiniteMeasureOnCompacts (tilt μ) :=
   VagueTendsto.finite_withDensity continuous_exp (fun _ ↦ (exp_pos _).le)
 
 lemma tilt_raw (w : Nat.Primes → ℝ) (n : ℝ) :

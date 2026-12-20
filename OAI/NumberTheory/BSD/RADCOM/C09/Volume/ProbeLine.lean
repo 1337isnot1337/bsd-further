@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Recover
@@ -11,13 +12,11 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Recover
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 open Filter
 open scoped Topology Quaternion
 
 /-- A converging edge for a recovery probe. -/
-structure ProbeLine {α : Type} (l : Filter α) (u v : ℕ) (p : α → Packet)
-    (x : ℍ) : Prop where
+structure ProbeLine {α : Type} (l : Filter α) (u v : ℕ) (p : α → Packet) (x : ℍ) : Prop where
   entry : Tendsto (fun n => star (p n).q) l (𝓝 x)
   error : Tendsto (fun n => (p n).δ) l (𝓝 0)
   comass (h : u ≤ v) : Tendsto (fun n => (p n).comass) l (𝓝 0)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
@@ -51,16 +52,15 @@ end Row
 section Amplify
 
 /-- A shifted stable cut containing the two images. -/
-private structure Wide (F : Pen T C) (d : HMat ℕ) (s t : T.A)
-    (X : HMat ℕ → C.Cut) : Prop where
+private structure Wide (F : Pen T C) (d : HMat ℕ) (s t : T.A) (X : HMat ℕ → C.Cut) : Prop where
   on_ : d.On F.supp
   step : d.Step
   pen : T.Pencil d s t
-  le {u : HMat ℕ} : u ∈ F.dom → X u ≤ (F.obj (u+d)).full
-  left {u : HMat ℕ} : u ∈ F.dom → (F.map u (u+d) s).im ≤ X u
-  right {u : HMat ℕ} : u ∈ F.dom → (F.map u (u+d) t).im ≤ X u
-  action {u v : HMat ℕ} {w} : u ∈ F.dom → v ∈ F.dom → w ∈ T.H (v-u) →
-    (F.map (u+d) (v+d) w).map (X u) ≤ X v
+  le {u : HMat ℕ} : u ∈ F.dom → X u ≤ (F.obj (u + d)).full
+  left {u : HMat ℕ} : u ∈ F.dom → (F.map u (u + d) s).im ≤ X u
+  right {u : HMat ℕ} : u ∈ F.dom → (F.map u (u + d) t).im ≤ X u
+  action {u v : HMat ℕ} {w}
+    : u ∈ F.dom → v ∈ F.dom → w ∈ T.H (v - u) → (F.map (u + d) (v + d) w).map (X u) ≤ X v
 
 variable {X : HMat ℕ → C.Cut}
 
@@ -187,13 +187,12 @@ lemma Stable.twice_le [T.Laws] {X : HMat ℕ → C.Cut}
 
 namespace HomOn
 
-variable [T.Laws] {G : Pen T C} {a : HMat ℕ → C.Arr}
-  (ha : F.HomOn G a F.dom)
-  (hD : F.dom = G.dom) (hs : F.supp = G.supp)
-  (hf : F.Ex) (hg : G.Lex)
-  (hl : F.IsLocal ℓ) (hm : G.IsLocal ℓ)
+variable
+  [T.Laws]
+  {G : Pen T C} {a : HMat ℕ → C.Arr}
+  (ha : F.HomOn G a F.dom) (hD : F.dom = G.dom) (hs : F.supp = G.supp)
+  (hf : F.Ex) (hg : G.Lex) (hl : F.IsLocal ℓ) (hm : G.IsLocal ℓ)
 include ha hD hs hf hg hl hm
-
 
 variable [Steps] [C.Reg] {v : HMat ℕ}
 

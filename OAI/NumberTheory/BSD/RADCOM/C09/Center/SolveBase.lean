@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.BaseLaw
@@ -50,8 +51,8 @@ variable [Fintype ι]
 
 omit [S.Laws] in
 def pen (k : ι → ℝ) (D : HMat ι) (A : Edges ι Packet) : ℝ :=
-  (∑ i, ∑ j, (Real.sqrt a * ‖(A i j).q - off D i j‖ + Real.sqrt S.C * (A i j).δ)) *
-    budget k * Real.exp 1
+  (∑ i, ∑ j, (Real.sqrt a * ‖(A i j).q - off D i j‖ + Real.sqrt S.C * (A i j).δ)) * budget k
+    * Real.exp 1
 
 omit [S.Laws] in
 lemma pen_nonneg (k : ι → ℝ) (D : HMat ι) (A : Edges ι Packet) :
@@ -261,26 +262,25 @@ public theorem base : S.BaseLaw where
   isCenter := S.isC
   continuous_center := S.cont
   center_nonneg B D := by
-    obtain ⟨_,_,h⟩ := S.recoverD D
+    obtain ⟨_, _, h⟩ := S.recoverD D
     exact ge_of_tendsto' (S.isC B _ h) fun _ => S.v_nonneg ..
   center_bound B D := by
-    obtain ⟨_,_,h⟩ := S.recoverD D
+    obtain ⟨_, _, h⟩ := S.recoverD D
     exact le_of_tendsto' (S.isC B _ h) fun _ => S.v_bound ..
   center_le_budget B D := by
-    obtain ⟨_,_,h⟩ := S.recoverD D
+    obtain ⟨_, _, h⟩ := S.recoverD D
     exact le_of_tendsto' (S.isC B _ h) fun _ => S.v_budget ..
   center_eq_zero := S.vanish
   center_wdiag := S.diagonalCase
   center_wdiag_zero _ := by rw [S.diagonalCase, S.v_zero]
   center_reindex B D f := by
-    obtain ⟨_,_,h⟩ := S.recoverD D
+    obtain ⟨_, _, h⟩ := S.recoverD D
     symm
     apply tendsto_nhds_unique (S.isC B _ h)
-    exact (S.isC _ _ (h.submatrix f f.injective)).congr'
-      (.of_forall fun _ => S.v_reindex _ f _)
+    exact (S.isC _ _ (h.submatrix f f.injective)).congr' (.of_forall fun _ => S.v_reindex _ f _)
   center_block B B' D D' := by
-    obtain ⟨_,_,h⟩ := S.recoverD D
-    obtain ⟨_,_,h'⟩ := S.recoverD D'
+    obtain ⟨_, _, h⟩ := S.recoverD D
+    obtain ⟨_, _, h'⟩ := S.recoverD D'
     apply tendsto_nhds_unique (S.isC _ _ (h.block_zero h'))
     refine ((S.isC B _ h).mul (S.isC B' _ h')).congr' (.of_forall fun _ => ?_)
     dsimp only

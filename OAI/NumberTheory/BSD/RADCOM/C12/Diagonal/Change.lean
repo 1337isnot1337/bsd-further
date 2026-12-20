@@ -16,9 +16,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.Desk.Travel
 open Eul
 open scoped Quaternion RealInnerProductSpace
 
-variable {T : Tower} {W : Coh} [T.Laws]
-  [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [GramTheory]
+variable
+  {T : Tower} {W : Coh}
+  [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [GramTheory]
 
 variable {y : Desk T W} (l : y.Travel)
 variable {u : HMat ℕ} {f g : T.A}

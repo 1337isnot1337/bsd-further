@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Theory
@@ -11,10 +12,10 @@ import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
 
 namespace OAI.NumberTheory.BSD.RADCOM.C06
 
-public theorem stage [Sheet.UPTheory] [Coh.NSatTheory]
-    [C05.CouplingInputTheory] [Transfer.Service] [PacketRF.VMarkSeed]
-    [Paired.Theory] [SplittingTheory] [Ori.Orientation] :
-    Stage where
+public theorem stage
+    [Sheet.UPTheory] [Coh.NSatTheory] [C05.CouplingInputTheory] [Transfer.Service]
+    [PacketRF.VMarkSeed] [Paired.Theory] [SplittingTheory] [Ori.Orientation]
+    : Stage where
   build T _ _ _ W P _ _ _ _ _ _ _ sep input := by
     obtain ⟨_, sep⟩ := sep
     have := C05.CouplingInputTheory.input T
@@ -25,9 +26,9 @@ public theorem stage [Sheet.UPTheory] [Coh.NSatTheory]
       refine Paired.Theory.seed T W P (fun h => (input h).1) ?_
       intro h y _ hy
       obtain ⟨good, K, q, hK, hq⟩ := input h
-      obtain ⟨a,m,f,mk⟩ := Transfer.Service.lift T good sep hq .M y hy
-      exact ⟨K,a.vmark y m,hK, f.vmark_strong mk⟩
+      obtain ⟨a, m, f, mk⟩ := Transfer.Service.lift T good sep hq .M y hy
+      exact ⟨K, a.vmark y m, hK, f.vmark_strong mk⟩
     · obtain ⟨good, K, q, hK, hq⟩ := input .E
-      exact ⟨K,hK,fun s _ => Transfer.Service.lift T good sep hq .E s⟩
+      exact ⟨K, hK, fun s _ => Transfer.Service.lift T good sep hq .E s⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C06

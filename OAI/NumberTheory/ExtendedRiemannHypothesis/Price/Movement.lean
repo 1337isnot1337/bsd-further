@@ -11,7 +11,8 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits
 open Layout (atom)
 
-variable {S I K X Y : Type} [Field K] [Finite X] [Finite Y]
+variable
+  {S I K X Y : Type} [Field K] [Finite X] [Finite Y]
   {W : Finset S → ℝ} {v : AbsoluteValue K ℝ} (p : Price W v)
 
 variable [DecidableEq S]

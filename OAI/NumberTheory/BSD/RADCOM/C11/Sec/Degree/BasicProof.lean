@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
@@ -12,9 +13,9 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open C11EC Sheet Energy OAI.NumberTheory.HeckeWeil.AR
 
-variable {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
-  {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
-  [CodeFacts] [DeltaQuad]
+variable
+  {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
+  {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ] [CodeFacts] [DeltaQuad]
 
 namespace Grid
 
@@ -168,8 +169,9 @@ end Grid
 
 public theorem sectionBasic : SectionBasic where
   main := Grid.basic
-  zero g _ hy hs := Grid.cert g 0 fun x ↦ by
-    rw [map_zero]
-    exact g.delta_zero x hy hs
+  zero g _ hy hs :=
+    Grid.cert g 0 fun x ↦ by
+      rw [map_zero]
+      exact g.delta_zero x hy hs
 
 end OAI.NumberTheory.BSD.RADCOM.C11

@@ -22,10 +22,9 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 variable {L : Line X} {s : X.Fn}
 
@@ -34,11 +33,13 @@ lemma Line.pair_reg {t : X.Fn} (hs : s ∈ L.sects) (ht : t ∈ (-L).sects) : s*
 
 /-- The ideal defining the zero locus `V(s)`, for affine spaces. -/
 def Line.zeroIdeal (L : Line X) (hs : s ∈ L.sects) : Ideal X.Reg :=
-  LinearMap.range ({
-    toFun t := ⟨s*t.val,pair_reg hs t.property⟩
-    map_add' _ _ := Subtype.ext (mul_add ..)
-    map_smul' _ _ := Subtype.ext (mul_left_comm ..)
-  } : (-L).sects →ₗ[X.Reg] X.Reg)
+  LinearMap.range
+    ({
+       toFun t := ⟨s * t.val, pair_reg hs t.property⟩
+       map_add' _ _ := Subtype.ext (mul_add ..)
+       map_smul' _ _ := Subtype.ext (mul_left_comm ..)
+     }
+      : (-L).sects →ₗ[X.Reg] X.Reg)
 
 lemma Line.mem_zeroIdeal (hs : s ∈ L.sects) (f : X.Reg) :
     f ∈ L.zeroIdeal hs ↔ ∃ t ∈ (-L).sects, s * t = f.val :=

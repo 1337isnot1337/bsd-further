@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Chamber.Algebra
@@ -11,8 +12,9 @@ open scoped Matrix.Norms.Frobenius Topology ENNReal
 
 attribute [local instance] binENorm
 
-variable {α : Type} [MeasurableSpace α] {μ : Measure α} {g : α → GVal} {v : α → ℝ}
-    {u : ℝ} {c : Chamber} {β : Beta}
+variable
+  {α : Type} [MeasurableSpace α]
+  {μ : Measure α} {g : α → GVal} {v : α → ℝ} {u : ℝ} {c : Chamber} {β : Beta}
 
 local notation "T" => trial c β μ g v
 
@@ -161,8 +163,8 @@ lemma int_w (hv : MemLp v 2 μ) : Integrable (fun x ↦ c.w β (g x) (v x)) μ :
     ((h 0 0).integrable_mul (h 1 1)).sub
       (((h 0 1).integrable_mul (h 0 1)).const_mul _)
 
-variable {n : ℕ}
-  (hgood : ∀ pos, ∀ᵐ x ∂μ, (mk pos n).Good β (g x).t)
+variable
+  {n : ℕ} (hgood : ∀ pos, ∀ᵐ x ∂μ, (mk pos n).Good β (g x).t)
   (ho : ∀ pos, ((mk pos n).trial β μ g v).Outcome E)
 
 include hgood ho
@@ -216,19 +218,24 @@ omit hg hgood ho
 public theorem chamber_service : ChamberTheorem where
   claim {α} _ {μ g v β u e} hg hv hnn hs he ht := by
     have hgood (pos) := uniformly hg (eventually_good β pos)
-    have pair (ε : ℝ) (hε : 0 < ε) :
-        MemLp v 2 μ ∧ (∫ x, v x ∂μ = u) ∧
-          ∫ x, (g x).penalty β (v x) ∂μ ≤ ε * ∫ x, v x ^ 2 ∂μ := by
+    have pair (ε : ℝ) (hε : 0 < ε)
+        : MemLp v 2 μ ∧ (∫ x, v x ∂μ = u)
+          ∧ ∫ x, (g x).penalty β (v x) ∂μ ≤ ε * ∫ x, v x ^ 2 ∂μ := by
       have herr (pos) : ∀ᶠ n in atTop, ∀ᵐ x ∂μ, (mk pos n).err β (g x).t ≤ ε :=
         uniformly hg fun t ↦ (err_tendsto β pos t).eventually (ge_mem_nhds hε)
-      obtain ⟨n, hn, hg', he', ht'⟩ := ((eventually_gt_atTop 0).and ((eventually_all.mpr hgood).and
-        ((eventually_all.mpr herr).and (eventually_all.mpr ht)))).exists
-      have ho (pos) : ((mk pos n).trial β μ g v).Outcome ((n:ℝ)^2 • e) := by
+      obtain ⟨n, hn, hg', he', ht'⟩ :=
+        ((eventually_gt_atTop 0).and
+          ((eventually_all.mpr hgood).and
+            ((eventually_all.mpr herr).and (eventually_all.mpr ht)))).exists
+      have ho (pos) : ((mk pos n).trial β μ g v).Outcome ((n : ℝ) ^ 2 • e) := by
         have hr := rank (v := v) hg (hg' pos)
         rw [← hr]
         exact ht' pos (valid hg (hg' pos) hv hnn) hr
-      refine ⟨v_L2 hg (hg' true) (ho true), expectation hg hg' ho hn,
-        penalty_bound hg hg' ho (hs.smul _) ?_ he'⟩
+      refine ⟨
+        v_L2 hg (hg' true) (ho true),
+        expectation hg hg' ho hn,
+        penalty_bound hg hg' ho (hs.smul _) ?_ he'
+      ⟩
       simp [he]
     refine ⟨(pair 1 one_pos).1, (pair 1 one_pos).2.1, ?_⟩
     rw [← zero_mul (∫ x, v x ^ 2 ∂μ)]

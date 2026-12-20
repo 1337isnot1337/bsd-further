@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.ColorGuard
@@ -18,13 +19,11 @@ variable [PrismAPI]
 namespace Run
 variable (z : Run) [z.toPlayhouse.OffBook]
 
-abbrev boat (p : Printing z.sheets) (k : Buoyant z.base) : Boat :=
-  ⟨z.plates p,k⟩
+abbrev boat (p : Printing z.sheets) (k : Buoyant z.base) : Boat := ⟨z.plates p, k⟩
 
 /-- Target of hot semantic bridge. -/
 def Launch [Spectrum.WAPI] :=
-  Provisions z.p → z.Starry →
-    ∀ p : Printing z.sheets, z.Colored p → ∃ k, Fair (z.boat p k)
+  Provisions z.p → z.Starry → ∀ p : Printing z.sheets, z.Colored p → ∃ k, Fair (z.boat p k)
 
 end Run
 

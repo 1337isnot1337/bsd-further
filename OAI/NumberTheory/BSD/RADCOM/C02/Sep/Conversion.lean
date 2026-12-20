@@ -29,9 +29,11 @@ variable {A E F : Type}
 namespace QBox
 
 /-- Linear operation on transverse letters. -/
-@[instance_reducible] def pass (x : QBox A E) (p : (E → ℚ) →ₗ[ℚ] (F → ℚ)) :
-    QBox A F :=
-  { x with col := fun c a => p (x.col c a) }
+@[instance_reducible]
+def pass (x : QBox A E) (p : (E → ℚ) →ₗ[ℚ] (F → ℚ)) : QBox A F := {
+  x with
+  col := fun c a => p (x.col c a)
+}
 
 lemma Has.pass {x : QBox A E} {v r} (h : x.Has v r) (p : (E → ℚ) →ₗ[ℚ] (F → ℚ)) :
     (x.pass p).Has (fun a => p (v a)) r := by

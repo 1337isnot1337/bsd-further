@@ -20,8 +20,7 @@ lemma UnitSeg.compl {t} (h : UnitSeg t) : UnitSeg (1-t) :=
 lemma half : UnitSeg (1/2) := by constructor <;> norm_num
 
 /-- Fold along the equator: sup at positive parameter, inf at negative. -/
-def fold {P} [Lattice P] (s : ℝ) (x y : P) : P :=
-  if s < 0 then x ⊓ y else x ⊔ y
+def fold {P} [Lattice P] (s : ℝ) (x y : P) : P := if s < 0 then x ⊓ y else x ⊔ y
 @[simp] lemma fold_self {P} [Lattice P] (s : ℝ) (x : P) :
     fold s x x = x := by simp [fold]
 
@@ -38,31 +37,28 @@ class Kit (P : Type*) [Lattice P] [Zero P] where
   D_nn (x y : P) : 0 ≤ D x y
   D_zero {x y : P} : D x y = 0 ↔ x = y
   D_sym (x y : P) : D x y = D y x
-  cat (x y z : P) {t} : UnitSeg t →
-    D (seg x y t) z ≤ (1-t) * D x z + t * D y z - t*(1-t) * D x y
-  D_seg (x y : P) {s t} : UnitSeg s → UnitSeg t →
-    D (seg x y s) (seg x y t) = (s-t)^2 * D x y
+  cat (x y z : P) {t}
+    : UnitSeg t → D (seg x y t) z ≤ (1 - t) * D x z + t * D y z - t * (1 - t) * D x y
+  D_seg (x y : P) {s t} : UnitSeg s → UnitSeg t → D (seg x y s) (seg x y t) = (s - t) ^ 2 * D x y
   seg_mono {x y u v : P} {t} : UnitSeg t → x ≤ u → y ≤ v → seg x y t ≤ seg u v t
   sorting (x y u v : P) : D (x ⊓ y) (u ⊓ v) + D (x ⊔ y) (u ⊔ v) ≤ D x u + D y v
   D_top (x y : P) : D x (x ⊔ y) + D (x ⊔ y) y = D x y
   D_bot (x y : P) : D x (x ⊓ y) + D (x ⊓ y) y = D x y
   D_sort (x y : P) : D (x ⊓ y) (x ⊔ y) = D x y
-  fold_seg (x y : P) {t} : UnitSeg t →
-    fold (t-1/2) (seg x y t) (seg x y (1-t)) = seg (x ⊓ y) (x ⊔ y) t
-  D_shift (x y : P) (c : ℝ) :
-    D (shift x c) y = D x y + 2*c*(tr x - tr y) + c^2
+  fold_seg (x y : P) {t}
+    : UnitSeg t → fold (t - 1 / 2) (seg x y t) (seg x y (1 - t)) = seg (x ⊓ y) (x ⊔ y) t
+  D_shift (x y : P) (c : ℝ) : D (shift x c) y = D x y + 2 * c * (tr x - tr y) + c ^ 2
   tr_shift (x : P) (c : ℝ) : tr (shift x c) = tr x + c
-  tr_zero : tr (0:P) = 0
+  tr_zero : tr (0 : P) = 0
   tr_strict {x y : P} : x < y → tr x < tr y
   /-- Quadratic remainder for positive-part square. -/
-  D_taylor (x y : P) (c : ℝ) :
-    |D (shift x c ⊔ y) y - D (x ⊔ y) y - 2*c*(tr (x ⊔ y) - tr y)| ≤ c^2
+  D_taylor (x y : P) (c : ℝ) : |D (shift x c ⊔ y) y - D (x ⊔ y) y - 2*c*(tr (x ⊔ y) - tr y)| ≤ c ^ 2
   /-- No escape of second moment. -/
-  D_tail (x y : P) (ε : ℝ) (h : 0 < ε) :
-    ∃ T : ℝ, ∀ t ≥ T, D (shift x (-t) ⊔ y) y ≤ ε
+  D_tail (x y : P) (ε : ℝ) (h : 0 < ε) : ∃ T : ℝ, ∀ t ≥ T, D (shift x (-t) ⊔ y) y ≤ ε
 
-export Kit (D seg shift tr D_nn D_zero D_sym cat D_seg seg_mono sorting D_top D_bot
-  D_sort fold_seg D_shift tr_shift tr_zero tr_strict D_taylor D_tail)
+export Kit
+  (D seg shift tr D_nn D_zero D_sym cat D_seg seg_mono sorting D_top D_bot D_sort fold_seg D_shift
+    tr_shift tr_zero tr_strict D_taylor D_tail)
 attribute [simp] Kit.tr_zero
 
 variable {P : Type*} [Lattice P] [Zero P] [Kit P]
@@ -168,8 +164,7 @@ lemma pair_orth_sup (x y : P) :
   linear_combination (D_top x y)/2
 
 /-- Entire geodesic with speed squared k (no strict positivity required). -/
-def Runs (f : ℝ → P) (k : ℝ) : Prop :=
-  ∀ s t, D (f s) (f t) = (s-t)^2 * k
+def Runs (f : ℝ → P) (k : ℝ) : Prop := ∀ s t, D (f s) (f t) = (s - t) ^ 2 * k
 
 theorem runs_shift (x : P) : Runs (shift x) 1 := fun s t => by
   rw [D_shift₂, D_self]

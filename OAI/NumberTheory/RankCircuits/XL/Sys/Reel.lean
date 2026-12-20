@@ -14,12 +14,12 @@ open Auto Filter
 open scoped Topology
 open Iw Module
 
-variable (p : Primes) (H : Type) [AddCommGroup H]
-  [Module ℤ_[p] H] [DistribMulAction GA H] [SMulCommClass GA ℤ_[p] H]
+variable
+  (p : Primes) (H : Type)
+  [AddCommGroup H] [Module ℤ_[p] H] [DistribMulAction GA H] [SMulCommClass GA ℤ_[p] H]
   (Q : Finset Primes)
 
-def roll : GA →* End ℤ_[p] H :=
-  DistribMulAction.toModuleEnd ℤ_[p] H
+def roll : GA →* End ℤ_[p] H := DistribMulAction.toModuleEnd ℤ_[p] H
 
 def reel : Kq p →* End ℤ_[p] H := (roll p H).comp (hereK p)
 

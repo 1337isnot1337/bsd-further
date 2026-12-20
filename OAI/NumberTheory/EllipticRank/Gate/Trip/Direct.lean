@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Trip.Lineup
 public import OAI.NumberTheory.EllipticRank.Gate.Cash.Direct
@@ -65,8 +66,7 @@ lemma rv_match (P : Flow.Ports) (s) :
 
 variable (v : Option t.clock.V) (s : c.I → ℝ) (T : Test (t.clock.ports v) c.Ω)
 
-abbrev played :=
-  ((q.trip m).test v ((renamed c).reveals s + T)).pull ((q.trip m).label c z)
+abbrev played := ((q.trip m).test v ((renamed c).reveals s + T)).pull ((q.trip m).label c z)
 
 lemma start_price (h : ∀ i, t.plain r (c.slot i)) :
     let τ := start z.roots

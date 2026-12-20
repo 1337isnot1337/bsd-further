@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.ST.QField
@@ -9,17 +10,15 @@ public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open scoped Quaternion
 
-instance : Countable qRat :=
-  (Set.countable_range (fun q : ℚ => (q : ℍ))).to_subtype
+instance : Countable qRat := (Set.countable_range (fun q : ℚ => (q : ℍ))).to_subtype
 
 variable {ι κ : Type} [Countable ι] [Countable κ] {S : Type} [SetLike S ℍ]
 
-theorem QMat.countable_entriesIn (s : S) [Countable s] :
-    {A : QMat ι κ | A.EntriesIn s}.Countable := by
+theorem QMat.countable_entriesIn (s : S) [Countable s]
+    : {A : QMat ι κ | A.EntriesIn s}.Countable := by
   let X (t : Finset ι) (u : Finset κ) := {A : QMat ι κ | A.EntriesIn s ∧ A.Rows t ∧ A.Cols u}
   have h (t u) : (X t u).Countable := by
-    let f : X t u → (t → u → s) :=
-      fun A i j => ⟨A.1 i j, A.2.1 i j⟩
+    let f : X t u → (t → u → s) := fun A i j => ⟨A.1 i j, A.2.1 i j⟩
     apply Set.countable_coe_iff.mp
     apply Function.Injective.countable (f := f)
     intro A B e
@@ -38,8 +37,7 @@ theorem QMat.countable_entriesIn (s : S) [Countable s] :
   obtain ⟨u, hu⟩ := A.exists_cols
   exact Set.mem_iUnion₂.mpr ⟨t, u, hA, ht, hu⟩
 
-theorem HMat.countable_entriesIn (s : S) [Countable s] :
-    {A : HMat ι | A.EntriesIn s}.Countable :=
+theorem HMat.countable_entriesIn (s : S) [Countable s] : {A : HMat ι | A.EntriesIn s}.Countable :=
   (QMat.countable_entriesIn s).preimage mat_injective
 
 end OAI.NumberTheory.BSD.RADCOM

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Push
@@ -7,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Config
 
 variable {S : Scene} {K Ω Ω' α β : Type} [Field K]
@@ -15,10 +15,10 @@ variable {x y z : Config S K Ω} {p : S.Site} {f : Ω → α}
 
 /-- Appending records by chords. -/
 inductive Amend : Config S K Ω → Config S K Ω → Prop where
-  | chord {x : Config S K Ω} {p q m : S.Site} {A : Type} {g : Ω → A} {t : ℝ}
-      (ht : t ∈ Set.Icc 0 1) (hm : Scene.Mix t p q m)
-      (hp : x.Holds p g) (hq : x.Holds q g) :
-      Amend x (x + record m g)
+  | chord
+    {x : Config S K Ω} {p q m : S.Site} {A : Type} {g : Ω → A} {t : ℝ}
+    (ht : t ∈ Set.Icc 0 1) (hm : Scene.Mix t p q m) (hp : x.Holds p g) (hq : x.Holds q g)
+    : Amend x (x + record m g)
   | refl (x : Config S K Ω) : Amend x x
   | trans {x y z : Config S K Ω} : Amend x y → Amend y z → Amend x z
 
@@ -66,12 +66,12 @@ end Amend
 
 /-- Conditions sufficient to show free recovery. -/
 structure ChordCompatible (P : Config S K Ω → Prop) (c : Config S K Ω → ℝ) : Prop where
-  valid {x y : Config S K Ω} : P x → y.Good → P (x+y)
-  mono {x y : Config S K Ω} : P x → y.Good → c x ≤ c (x+y)
-  free {x : Config S K Ω} {p : S.Site} {A : Type} {g : Ω → A} :
-    P x → x.Holds p g → c (x + record p g) = c x
-  convex {x y z : Config S K Ω} {t : ℝ} :
-    P x → P y → P z → t ∈ Set.Icc 0 1 → Mix t x y z → c z ≤ (1-t)*c x + t*c y
+  valid {x y : Config S K Ω} : P x → y.Good → P (x + y)
+  mono {x y : Config S K Ω} : P x → y.Good → c x ≤ c (x + y)
+  free {x : Config S K Ω} {p : S.Site} {A : Type} {g : Ω → A}
+    : P x → x.Holds p g → c (x + record p g) = c x
+  convex {x y z : Config S K Ω} {t : ℝ}
+    : P x → P y → P z → t ∈ Set.Icc 0 1 → Mix t x y z → c z ≤ (1 - t) * c x + t * c y
 
 namespace ChordCompatible
 
@@ -148,8 +148,7 @@ lemma cost [NumberField K] [Finite Ω] [Nonempty Ω] (h : Match x y)
 end Match
 
 /-- Recoverable reading. -/
-def RD (x : Config S K Ω) (p : S.Site) (f : Ω → α) : Prop :=
-  Match x (x + record p f)
+def RD (x : Config S K Ω) (p : S.Site) (f : Ω → α) : Prop := Match x (x + record p f)
 
 namespace RD
 

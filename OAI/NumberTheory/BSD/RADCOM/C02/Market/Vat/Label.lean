@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Drip
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Local
@@ -133,7 +134,8 @@ lemma pair {p q : D.S.Site} {d} (h : Scene.Step p q d) :
     cold T (valid_id.add good_record) (baseSample T)]
   exact Frost.pair _ h
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 variable {s g : Finset (FloorSpace E)}
 

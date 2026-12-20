@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Grid
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.SelDefs
@@ -16,21 +17,19 @@ variable (J : ι → Type*) [∀ i, Finite (J i)]
 def groupCols : C.Stack ι :=
   (W.colsStack (Sigma J)).groupSigma (fun i => W.colsStack (J i)) (fun _ _ => rfl)
 
-@[simp, wt] theorem groupCols_part (i) : (W.groupCols J).part i = W.cols (J i) := rfl
+@[simp, wt]
+theorem groupCols_part (i) : (W.groupCols J).part i = W.cols (J i) := rfl
 
-@[simp, wt] theorem groupCols_total : (W.groupCols J).total = W.cols (Sigma J) := rfl
+@[simp, wt]
+theorem groupCols_total : (W.groupCols J).total = W.cols (Sigma J) := rfl
 
-theorem sigma_groupCols :
-    (W.groupCols J).sigma (fun i => W.colsStack (J i)) (fun _ => rfl) =
-      W.colsStack (Sigma J) :=
+theorem sigma_groupCols
+    : (W.groupCols J).sigma (fun i => W.colsStack (J i)) (fun _ => rfl) = W.colsStack (Sigma J) :=
   Stack.sigma_groupSigma ..
 
-theorem groupCols_inc (i) :
-    (W.groupCols J).inc i = W.scatter (@Sigma.mk _ J i) :=
+theorem groupCols_inc (i) : (W.groupCols J).inc i = W.scatter (@Sigma.mk _ J i) :=
   Stack.groupSigma_inc ..
 
-theorem groupCols_pr (i) :
-    (W.groupCols J).pr i = W.sel (@Sigma.mk _ J i) :=
-  Stack.groupSigma_pr ..
+theorem groupCols_pr (i) : (W.groupCols J).pr i = W.sel (@Sigma.mk _ J i) := Stack.groupSigma_pr ..
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Ob

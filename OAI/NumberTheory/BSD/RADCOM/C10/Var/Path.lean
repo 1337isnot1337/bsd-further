@@ -22,8 +22,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Walk
 open Filter Topology DualVar Drift
 open scoped RealInnerProductSpace
 
-variable {s : Kit} {Ω : Samples} {D C N I : Type} {a : D → C}
-  [Finite D] {S : Stage s Ω a} {g : HMat D}
+variable
+  {s : Kit} {Ω : Samples} {D C N I : Type} {a : D → C} [Finite D] {S : Stage s Ω a} {g : HMat D}
 
 structure Frame (S : Stage s Ω a) (g : HMat D) where
   K : S.Tpl
@@ -51,13 +51,11 @@ def jump (p : Pens N S.Tpl) (l : ℝ) (A U : S.Tpl) (q : Space D) : ℝ :=
 def diffAt (m : Move N) (B : N → S.Tpl) (U : S.Tpl) (q : Space D) : ℝ :=
   F.pressure (m.pen B U) q - F.pressure (m.pen B (B m.lo)) q
 
-def diff (m : Move N) (B : N → S.Tpl) : Space D → ℝ :=
-  F.diffAt m B (B m.hi)
+def diff (m : Move N) (B : N → S.Tpl) : Space D → ℝ := F.diffAt m B (B m.hi)
 
 lemma jump_eq (m : Move N) (B : N → S.Tpl) (U : S.Tpl) (q : Space D) :
     F.jump ⟨m.rest, B⟩ m.mass (B m.lo) U q =
     F.diffAt m B U q + m.mass * S.ρ q.1 (B m.lo) := rfl
-
 
 lemma jump_centered (p : Pens N S.Tpl) (l : ℝ) (A U : S.Tpl) (q : Space D) :
     F.jump p l A U (centered g q) =
@@ -66,13 +64,11 @@ lemma jump_centered (p : Pens N S.Tpl) (l : ℝ) (A U : S.Tpl) (q : Space D) :
 
 end Frame
 
-
-structure Nodes [LinearOrder N] [OrderBot N] [OrderTop N]
-    (F : Frame S g) (B : N → S.Tpl) : Prop where
+structure Nodes [LinearOrder N] [OrderBot N] [OrderTop N] (F : Frame S g) (B : N → S.Tpl)
+    : Prop where
   mono : Monotone B
   bot : B ⊥ = F.K
   top : B ⊤ = F.T
-
 
 lemma pen_nonneg {L : Type*} [LE N] {m : Move N} (hm : m.Ok) (B : N → L) (U) :
     (m.pen B U).Nonneg :=
@@ -86,7 +82,6 @@ lemma lipAt_rank [s.Law] {Z} (h : Z ∈ S.dom) (A : S.Tpl) :
 omit [Finite D] in
 lemma dom_nhds (S : Stage s Ω a) : ∀ᶠ Z in 𝓝 0, Z ∈ S.dom :=
   S.isOpen_dom.mem_nhds S.zero_mem_dom
-
 
 namespace Frame
 
@@ -132,11 +127,9 @@ lemma pressure_single [DecidableEq N] {t : ℝ} (ht : 0 ≤ t) (B : N → S.Tpl)
 
 end Frame
 
-
 /-- Antitone along rays in raw coordinates. -/
 def Falls (S : Stage s Ω a) (g : HMat D) (f : Space D → ℝ) : Prop :=
-  ∀ y : Space D, y.1 ∈ S.dom → ∀ z, z - y ∈ rays s.a →
-    f (centered g z) ≤ f (centered g y)
+  ∀ y : Space D, y.1 ∈ S.dom → ∀ z, z - y ∈ rays s.a → f (centered g z) ≤ f (centered g y)
 
 variable {F : Frame S g}
 
@@ -185,9 +178,9 @@ omit [Finite D] in
 lemma open_region (c t : ℝ) : IsOpen (region (D := D) c t) :=
   (isOpen_lt (by fun_prop) continuous_snd).inter (isOpen_lt continuous_snd (by fun_prop))
 
-
-variable [s.Law] [s.CostLimit] [Finite C] [s.EndpointLaw]
-  [Fintype N] [Fintype I] [LinearOrder N] [OrderBot N] [OrderTop N]
+variable
+  [s.Law] [s.CostLimit] [Finite C] [s.EndpointLaw] [Fintype N] [Fintype I] [LinearOrder N]
+  [OrderBot N] [OrderTop N]
   {m : I → Move N} {B : N → S.Tpl} {t : ℝ}
 
 namespace Nodes

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.TicketBid
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.DigitMove
@@ -17,8 +18,9 @@ open scoped Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 omit [CharZero K] in
 lemma tiny_push {R : Type} [Finite R] (C : Tariff K) {c : ℝ} (hc : 0 ≤ c) :
@@ -87,8 +89,7 @@ structure Cut (S : Setup K I) (D : Decor τ) where
 def cutBid (E : Hand s D) (a : ℝ) (t : Layout τ → ℝ) (q : Cut S D) : Bid s D :=
   q.t.bid s (q.t.adjusted E + t q.t.L + cutLoss q.t.L q.c a)
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI] {E F : Hand s D}
-  {t : Layout τ → ℝ} {A a : ℝ}
+variable [ScoreAPI] [WidthAPI] [GetsAPI] {E F : Hand s D} {t : Layout τ → ℝ} {A a : ℝ}
 
 lemma Sealed.price_ticket (e : E.Sealed A t) {q : Ticket D K I} {b : ℝ}
     (valid : q.Valid S b) :
@@ -136,8 +137,7 @@ lemma Below.tax (h : Below E F) (L : Layout τ) : E.tax L ≤ F.tax L := by
   exact h _
 
 def CutUpper (E F : Hand s D) (a : ℝ) : Prop :=
-  ∀ {q : Ticket D K I} {b}, 0 ≤ b → q.Valid S b →
-    q.adjusted F ≤ q.adjusted E + cutLoss q.L b a
+  ∀ {q : Ticket D K I} {b}, 0 ≤ b → q.Valid S b → q.adjusted F ≤ q.adjusted E + cutLoss q.L b a
 
 lemma Sealed.shorten [DigitMove] [FanBound] (e : E.Sealed A t) (ha : 0 < a) (h : a ≤ A) :
     ∃ F, Sealed F a t ∧ Below E F ∧ CutUpper E F a := by
@@ -191,19 +191,16 @@ end Hand
 structure Wrap (E : Hand s D) where
   hand : ℝ → Hand s D
   direct {J : ℝ} : 0 < J → (hand J).Direct J
-  anti {J H : ℝ} : 0 < J → J ≤ H →
-    ∀ {L : Layout τ} {g : I → Card K D L}, Caged S.u g →
-      (hand H).val g ≤ (hand J).val g
+  anti {J H : ℝ}
+    : 0 < J → J ≤ H
+      → ∀ {L : Layout τ} {g : I → Card K D L}, Caged S.u g → (hand H).val g ≤ (hand J).val g
   tax (J : ℝ) (L : Layout τ) : (hand J).tax L = E.tax L
-  adj {J : ℝ} (hJ : 0 < J) {q : Ticket D K I} {b : ℝ}
-    (hb : 0 ≤ b) (p : q.Valid S b) :
-    q.adjusted E ≤ q.adjusted (hand J) ∧
-    q.adjusted (hand J) ≤ q.adjusted E + 4 * cutLoss q.L b J
+  adj {J : ℝ} (hJ : 0 < J) {q : Ticket D K I} {b : ℝ} (hb : 0 ≤ b) (p : q.Valid S b)
+    : q.adjusted E ≤ q.adjusted (hand J) ∧ q.adjusted (hand J) ≤ q.adjusted E + 4 * cutLoss q.L b J
 
 namespace Wrap
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI] [Shear.Estimate] {E : Hand s D}
-  {J H : ℝ}
+variable [ScoreAPI] [WidthAPI] [GetsAPI] [Shear.Estimate] {E : Hand s D} {J H : ℝ}
 
 lemma center (w : Wrap E) (hJ : 0 < J) (h : J ≤ H) (g : Reed S D) :
     g.adj (w.hand J) J ≤ g.adj (w.hand H) H + speed g.lay g.b / J := by
@@ -229,10 +226,9 @@ def ribbon (w : Wrap E) : Ribbon s D where
   center := by
     intro J H L R _ _ y b hJ h hb p
     let g : Reed S D := ⟨L, ⟨R⟩, y, b, hb, p⟩
-    change (w.hand J).q J (origin K g.rows) g.y ≤
-      (w.hand H).q H (origin K g.rows) g.y + _
-    rw [g.q _ hJ, g.q _ (hJ.trans_le h), ← WithBot.coe_add, WithBot.coe_le_coe,
-      ← map_add, Money.cast_le]
+    change (w.hand J).q J (origin K g.rows) g.y ≤ (w.hand H).q H (origin K g.rows) g.y + _
+    rw [g.q _ hJ, g.q _ (hJ.trans_le h), ← WithBot.coe_add, WithBot.coe_le_coe, ← map_add,
+      Money.cast_le]
     exact w.center hJ h g
 
 end Wrap
@@ -241,7 +237,7 @@ namespace Hand
 
 variable {E : Hand s D} {A : ℝ} {t : Layout τ → ℝ}
 
-def half (A : ℝ) (n : ℕ) := A / 2^n
+def half (A : ℝ) (n : ℕ) := A / 2 ^ n
 
 lemma half_pos (h : 0 < A) (n : ℕ) : 0 < half A n := by unfold half; positivity
 

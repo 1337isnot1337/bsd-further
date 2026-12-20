@@ -14,9 +14,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Compare
 open Sheet Coh Mix LitMult Filter
 
 section
-variable {T : Tower} {W : Coh} [W.Zonal] {a : ℕ}
-  {M : Mix T W a} [M.Action] [M.Alignment]
-  [BackAPI] [Arithmetic]
+variable
+  {T : Tower} {W : Coh} [W.Zonal]
+  {a : ℕ} {M : Mix T W a} [M.Action] [M.Alignment] [BackAPI] [Arithmetic]
   (s : Session M) (c : ℚ) (d : Coord)
   {x y z : Post a} {n : ℚ}
 
@@ -128,8 +128,7 @@ private lemma horizontal : Horizontal M := by
 
 end
 
-public theorem provideHorizontal [BackAPI] [BackLocal] [AlignAPI] [Arithmetic] :
-    HorizontalThm where
+public theorem provideHorizontal [BackAPI] [BackLocal] [AlignAPI] [Arithmetic] : HorizontalThm where
   horizontal := by
     intro _ _ _ _ _ _ _ _ _ _ _ M _ _ _ _ _
     exact horizontal

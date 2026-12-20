@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Radar.Surface
 public import OAI.NumberTheory.RankCircuits.Spectrum.Arena
@@ -28,15 +29,19 @@ variable [Fintype A.Wire]
 
 def toll (B : Beacon A a) := ∑ i, B.depth i * (Real.log 2 * (A.color i).mass)
 
-/-- Comparison: reading `air` bits (`Out`) gives credit relative to a
+/--
+Comparison: reading `air` bits (`Out`) gives credit relative to a
 baseline (cost to read `In`, i.e. further read inputs, minus toll).
-For base configurations including suitable taps; with arbitrary positive error. -/
+For base configurations including suitable taps; with arbitrary positive error.
+-/
 def Radar (H : Config.Costs S K) (v : FinEmb K two) (C : B.Coast) :=
-  ∀ p, B.J.credit - B.toll > p →
-  ∃ (d : ℝ) (t : A.Wire → ℝ), 0 < d ∧ (∀ i, 0 ≤ t i) ∧
-  ∀ {α : Type} [Finite α] [Nonempty α] (P : Cabin C α) (c : Config S K α), c.Valid →
-    P.Shield d c → P.Back t c →
-    H.cost (.fin ⟨two,v⟩) (c + P.In K) + p ≤ H.cost (.fin ⟨two,v⟩) (c + P.Out K)
+  ∀ p,
+    B.J.credit - B.toll > p
+      → ∃ (d : ℝ) (t : A.Wire → ℝ),
+        0 < d ∧ (∀ i, 0 ≤ t i)
+          ∧ ∀ {α : Type} [Finite α] [Nonempty α] (P : Cabin C α) (c : Config S K α),
+            c.Valid → P.Shield d c → P.Back t c
+              → H.cost (.fin ⟨two, v⟩) (c + P.In K) + p ≤ H.cost (.fin ⟨two, v⟩) (c + P.Out K)
 
 end Beacon
 end OAI.NumberTheory.EllipticRank.Apex

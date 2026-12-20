@@ -11,12 +11,16 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C12.Axes
 open scoped Quaternion RealInnerProductSpace
-variable {T : Tower} {W : Coh} [W.Linear KB]
-  {a : ℕ} {Y : Tests T W.N} (H : Oven T W PUnit)
+variable
+  {T : Tower} {W : Coh} [W.Linear KB]
+  {a : ℕ} {Y : Tests T W.N}
+  (H : Oven T W PUnit)
   (D : Diary T W Y) (o : Fin a → D.L)
 
-/-- Horizontal realization using the fixed diary and frame, including
-oven evidence (kept baked horizontal diagrams). -/
+/--
+Horizontal realization using the fixed diary and frame, including
+oven evidence (kept baked horizontal diagrams).
+-/
 structure Exhibits (F : Pen T W.C) (v : ℕ → Fin a → ℍ) : Prop where
   diag : D.Diagonal F
   axis : ∀ i ∈ F.supp, color i = .E
@@ -173,12 +177,10 @@ lemma hot {V : Oven T W Z} (hy : Y.Good) (h : V.Heat (Y.push W.NIncl)) : Hot Y V
   sound hb := (hy.valid_c.fine hb).sound (fun _ _ => (Y.neutral ..).bundle)
   emp := hy.valid_c.emp
 
-public theorem synthesis [DiagonalTheory] [Pen.Laws] :
-    Synthesis where
+public theorem synthesis [DiagonalTheory] [Pen.Laws] : Synthesis where
   build _ _ _ _ hs _ hy _ _ _ _ hh hv st _ _ _ hc := by
-    obtain ⟨d,hD⟩ := DiagonalTheory.diary hy
-    obtain ⟨o,ho,hor,vert⟩ := realized_frame d (hot hy hh) (hot hy hv) st hs hc
-    exact ⟨_, laws _ d o (hot hy hh) ho hor,
-      calibrated _ d o ho, ground _ d o hs ho vert⟩
+    obtain ⟨d, hD⟩ := DiagonalTheory.diary hy
+    obtain ⟨o, ho, hor, vert⟩ := realized_frame d (hot hy hh) (hot hy hv) st hs hc
+    exact ⟨_, laws _ d o (hot hy hh) ho hor, calibrated _ d o ho, ground _ d o hs ho vert⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C12.Axes

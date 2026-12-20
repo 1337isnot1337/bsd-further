@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Ord.Solo
 
@@ -14,10 +15,10 @@ variable {k : Kit C}
 variable {D A B : Type}
 
 /-- Comparison of angular prices, used to transport tone. -/
-def Stain {D A : Type} (x : Packet k.flow D) (f : D → A)
-    {D' : Type} (y : Packet k.flow D') (g : D' → A) : Prop :=
-  ∀ {ι : Type} [Fintype ι] (a : Chart S ι)
-    {B : Type} (h : A → B) p,
+def Stain
+    {D A : Type} (x : Packet k.flow D) (f : D → A) {D' : Type} (y : Packet k.flow D') (g : D' → A)
+    : Prop :=
+  ∀ {ι : Type} [Fintype ι] (a : Chart S ι) {B : Type} (h : A → B) p,
     solo (st y.desk.2) a (h ∘ g ∘ y.signal) p ≤ solo (st x.desk.2) a (h ∘ f ∘ x.signal) p
 
 variable [AddCommGroup D] [AddCommGroup A] [AddCommGroup B]
@@ -96,8 +97,10 @@ lemma imprint (f : D →+ A) (ε : ℝ) (pos : 0 < ε) :
     rw [k.desk_ht,Fintype.card_fin,← d.rate_range]
     exact h
 
-/-- Packet grade at left projection: left from image, right from
-kernel. Left on repeated alphabet. -/
+/--
+Packet grade at left projection: left from image, right from
+kernel. Left on repeated alphabet.
+-/
 structure Cut (f : D →+ A) (g : D →+ B) (ε : ℝ) where
   b : Shard
   left : Packet k.flow (b.label → A)

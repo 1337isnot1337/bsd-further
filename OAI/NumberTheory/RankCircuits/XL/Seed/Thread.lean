@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Parcel
@@ -28,9 +29,8 @@ def Law (p : Nat.Primes) : Prop :=
   ∀ γ ∈ Gamma0 w.lvl, γ 1 1 = p → w.E.spray ∣[(1:ℤ)] γ = ω p • w.E.spray
 
 def Common (p : Nat.Primes) : Prop :=
-  ∀ γ ∈ Gamma0 w.lvl, γ 1 1 = p → ∀ δ ∈ Gamma0 w.lvl, δ 1 1 = p →
-    w.E.spray ∣[(1:ℤ)] γ = w.E.spray ∣[(1:ℤ)] δ
-
+  ∀ γ ∈ Gamma0 w.lvl,
+    γ 1 1 = p → ∀ δ ∈ Gamma0 w.lvl, δ 1 1 = p → w.E.spray ∣[(1:ℤ)] γ = w.E.spray ∣[(1:ℤ)] δ
 
 private lemma residue_of {c : ℤ} [NeZero c.natAbs] (g : GQ) (d : ℤ)
     (h : ∀ p : Nat.Primes, (c : ℤ_[p]) ∣ d - cycl p g) :

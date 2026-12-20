@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Engine
 public import OAI.NumberTheory.RankCircuits.LT.Match.Listen
@@ -13,7 +14,8 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
+variable
+  {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
   {S : Set Nat.Primes} {m : Score E S}
 
 structure Recorder (P : Side m K) (A : Parcel K) (r : ℂ) (N : ℕ)
@@ -75,9 +77,9 @@ def feed : Tape (Chan E S) w.Live where
   summable := w.toTape.summable.comp_injective Subtype.val_injective
   read i := P.read (w.line i)
   bdd c := by
-    obtain ⟨C,b⟩ := Kernel.response_bound (P.raw c)
-    exact ⟨C,fun i => b _ (w.cont i) (w.bounded i) (w.nonzero i) _
-      (P.raw_note (w.performs i) c).eqn⟩
+    obtain ⟨C, b⟩ := Kernel.response_bound (P.raw c)
+    exact
+      ⟨C, fun i => b _ (w.cont i) (w.bounded i) (w.nonzero i) _ (P.raw_note (w.performs i) c).eqn⟩
   real i c := (w.tun i).real P (w.performs i) (w.root i) c
 
 abbrev Hit := {i : w.Live // w.feed.read i = m.target}

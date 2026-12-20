@@ -31,12 +31,10 @@ structure IsPrice (R : A → A → Prop) (v : A → ℝ) : Prop where
   mul (x y) : v (x * y) = v x + v y
   sup (x y) : v (x ⊔ y) = max (v x) (v y)
 
-def IsPowerUnit (R : A → A → Prop) (u : A) : Prop :=
-  ∀ x, ∃ n : ℕ, R x (u ^ n)
+def IsPowerUnit (R : A → A → Prop) (u : A) : Prop := ∀ x, ∃ n : ℕ, R x (u ^ n)
 
 /-- Catalytic preorder. -/
-private def catalytic (R : A → A → Prop) (x y : A) : Prop :=
-  ∃ c, R (x * c) (y * c)
+private def catalytic (R : A → A → Prop) (x y : A) : Prop := ∃ c, R (x * c) (y * c)
 
 variable {R : A → A → Prop} {u x y z a b : A}
 
@@ -310,24 +308,29 @@ end TotalOrder
 /-! ### Comparison -/
 
 /-- Tropical comparison principle. -/
-theorem Compatible.iterates [SupDistrib A] (hR : Compatible R) (hu : IsPowerUnit R u)
-    (h : ∀ v, IsPrice R v → v x ≤ v y) (m : ℕ) :
-    ∃ j : ℕ, 0 < j ∧ R (x ^ (m * j)) (y ^ (m * j) * u ^ j) := by
+theorem Compatible.iterates
+    [SupDistrib A]
+    (hR : Compatible R) (hu : IsPowerUnit R u) (h : ∀ v, IsPrice R v → v x ≤ v y) (m : ℕ)
+    : ∃ j : ℕ, 0 < j ∧ R (x ^ (m * j)) (y ^ (m * j) * u ^ j) := by
   have hcat : catalytic R (x ^ (m * 2)) (y ^ (m * 2) * u) := by
     by_contra hn
-    obtain ⟨S, hs, hRS, hbad⟩ := hR.exists_total
-      (bad := fun a b => a = x ^ (m * 2) ∧ b = y ^ (m * 2) * u)
-      (by rintro _ _ _ _ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩; exact ⟨_, _, ⟨rfl, rfl⟩, fun _ _ => or_self_iff.mp⟩)
-      (by rintro _ _ ⟨rfl, rfl⟩; exact hn)
+    obtain ⟨S, hs, hRS, hbad⟩ :=
+      hR.exists_total
+        (bad := fun a b => a = x ^ (m * 2) ∧ b = y ^ (m * 2) * u)
+        (by
+          rintro _ _ _ _ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩; exact ⟨_, _, ⟨rfl, rfl⟩, fun _ _ => or_self_iff.mp⟩)
+        (by rintro _ _ ⟨rfl, rfl⟩; exact hn)
     have hns : ¬ S u 1 := fun he => by
       obtain ⟨k, hk⟩ := hu (x ^ (m * 2))
-      have g := hs.pow k he; rw [one_pow] at g
+      have g := hs.pow k he
+      rw [one_pow] at g
       exact hbad _ _ ⟨rfl, rfl⟩ (hs.trans (hRS _ _ hk) (hs.trans g (hs.one_le _)))
     obtain ⟨v, hv, hvu⟩ := hs.normalize (fun w => (hu w).imp fun _ => hRS _ _) hns
     have hle := hv.mono ((hs.total _ _).resolve_left (hbad _ _ ⟨rfl, rfl⟩))
     rw [hv.mul, hvu, hv.pow, hv.pow] at hle
-    exact not_lt_of_ge hle (lt_add_of_le_of_pos
-      (mul_le_mul_of_nonneg_left (h v (hv.weaken hRS)) (Nat.cast_nonneg _)) zero_lt_one)
+    exact not_lt_of_ge hle
+      (lt_add_of_le_of_pos (mul_le_mul_of_nonneg_left (h v (hv.weaken hRS)) (Nat.cast_nonneg _))
+        zero_lt_one)
   obtain ⟨k, hk⟩ := hR.powers_of_catalytic hu hcat
   have hi := hk (k + 1)
   rw [mul_pow, ← pow_mul, ← pow_mul, mul_assoc m, mul_assoc, ← pow_add] at hi
@@ -360,37 +363,56 @@ private lemma Constraints.pow_upper (hC : Constraints L U) (h : U x p) (n : ℕ)
   | succ n ih => rw [pow_succ]; push_cast; rw [add_mul, one_mul]; exact hC.mul_upper ih h
 
 /-- Tropical price extension principle. -/
-theorem Compatible.extend [SupDistrib A] (hR : Compatible R)
-    (hu : IsPowerUnit R u) (hc : U u c) (hC : Constraints L U) (h : Consistent R L U) :
-    ∃ v, IsPrice R v ∧ (∀ x p, L x p → v x = p) ∧ (∀ x p, U x p → v x ≤ p) := by
+theorem Compatible.extend
+    [SupDistrib A]
+    (hR : Compatible R) (hu : IsPowerUnit R u) (hc : U u c) (hC : Constraints L U)
+    (h : Consistent R L U)
+    : ∃ v, IsPrice R v ∧ (∀ x p, L x p → v x = p) ∧ (∀ x p, U x p → v x ≤ p) := by
   by_cases hex : ∃ w d, L w d ∧ 0 < d
   swap
   · have hn {x p} (hx : U x p) : 0 ≤ p := h hC.one hx (hR.one_le _)
-    exact ⟨fun _ => 0, ⟨fun _ => le_rfl, fun _ _ => (add_zero _).symm, fun _ _ => (max_self _).symm⟩,
+    exact ⟨
+      fun _ => 0,
+      ⟨fun _ => le_rfl, fun _ _ => (add_zero _).symm, fun _ _ => (max_self _).symm⟩,
       fun _ _ hx => le_antisymm (hn (hC.upper hx)) (le_of_not_gt fun hp => hex ⟨_, _, hx, hp⟩),
-      fun _ _ => hn⟩
+      fun _ _ => hn
+    ⟩
   obtain ⟨w, d, hw, hd⟩ := hex
-  obtain ⟨S, hs, hRS, hall⟩ := hR.exists_total
-    (bad := fun x y => ∃ p q, L x p ∧ U y q ∧ q < p)
-    (by
-      rintro x y a b ⟨p, q, hx, hy, hqp⟩ ⟨r, s, ha, hb, hsr⟩
-      refine ⟨x * a, y * a ⊔ x * b, ⟨_, _, hC.mul hx ha,
-        hC.sup (hC.mul_upper hy (hC.upper ha)) (hC.mul_upper (hC.upper hx) hb),
-        max_lt (by gcongr) (by gcongr)⟩, fun S hS g => g.elim
-          (fun g => hS.trans (hS.mul_right _ g) (hS.of_le le_sup_left))
-          (fun g => hS.trans (hS.mul_left _ g) (hS.of_le le_sup_right))⟩)
-    (by
-      rintro x y ⟨p, q, hx, hy, hqp⟩ hxy
-      obtain ⟨k, hk⟩ := hR.powers_of_catalytic hu hxy
-      exact not_le_of_gt hqp (le_of_amortized (k * c) fun n _ =>
-        h (hC.pow hx n) (hC.mul_upper (hC.pow_upper hy n) (hC.pow_upper hc k)) (hk n)))
+  obtain ⟨S, hs, hRS, hall⟩ :=
+    hR.exists_total
+      (bad := fun x y => ∃ p q, L x p ∧ U y q ∧ q < p)
+      (by
+        rintro x y a b ⟨p, q, hx, hy, hqp⟩ ⟨r, s, ha, hb, hsr⟩
+        refine ⟨
+          x * a,
+          y * a ⊔ x * b,
+          ⟨
+            _,
+            _,
+            hC.mul hx ha,
+            hC.sup (hC.mul_upper hy (hC.upper ha)) (hC.mul_upper (hC.upper hx) hb),
+            max_lt (by gcongr) (by gcongr)
+          ⟩,
+          fun S hS g =>
+            g.elim
+              (fun g => hS.trans (hS.mul_right _ g) (hS.of_le le_sup_left))
+              (fun g => hS.trans (hS.mul_left _ g) (hS.of_le le_sup_right))
+        ⟩)
+      (by
+        rintro x y ⟨p, q, hx, hy, hqp⟩ hxy
+        obtain ⟨k, hk⟩ := hR.powers_of_catalytic hu hxy
+        exact not_le_of_gt hqp
+          (le_of_amortized (k * c) fun n _ =>
+            h (hC.pow hx n) (hC.mul_upper (hC.pow_upper hy n) (hC.pow_upper hc k)) (hk n)))
   have g : Consistent S L U := fun _ _ _ _ hx hy hxy =>
     le_of_not_gt fun hlt => hall _ _ ⟨_, _, hx, hy, hlt⟩ hxy
   have hwu : IsPowerUnit S w := by
     obtain ⟨k, hk⟩ := exists_nat_gt (c / d)
-    have huv := (hs.total u (w ^ k)).resolve_right fun huv =>
-      not_lt_of_ge (g (hC.pow hw k) hc huv) ((div_lt_iff₀ hd).mp hk)
-    exact fun x => let ⟨n, hn⟩ := hu x
+    have huv :=
+      (hs.total u (w ^ k)).resolve_right fun huv =>
+        not_lt_of_ge (g (hC.pow hw k) hc huv) ((div_lt_iff₀ hd).mp hk)
+    exact fun x =>
+      let ⟨n, hn⟩ := hu x
       ⟨k * n, by rw [pow_mul]; exact hs.trans (hRS _ _ hn) (hs.pow n huv)⟩
   have hpos : ¬ S w 1 := fun hw1 => not_lt_of_ge (g hw (hC.upper hC.one) hw1) hd
   obtain ⟨v, hv, hvw⟩ : ∃ v, IsPrice S v ∧ v w = d :=
@@ -403,30 +425,45 @@ theorem Compatible.extend [SupDistrib A] (hR : Compatible R)
       refine (hv.mono hr).trans ?_
       rw [hv.pow, hvw, Nat.cast_succ, add_mul, one_mul]
       exact add_le_add_left (g (hC.pow hw m) (hC.pow_upper hx n) hl) _
-  refine ⟨v, hv.weaken hRS, fun x p hx => le_antisymm (upper _ _ (hC.upper hx))
-    (le_of_amortized d fun n _ => by
-      obtain ⟨m, hl, hr⟩ := hs.bracket hwu (x ^ n)
-      refine (g (hC.pow hx n) (hC.upper (hC.pow hw _)) hr).trans ?_
-      rw [Nat.cast_succ, add_mul, one_mul, ← hvw, ← hv.pow, ← hv.pow]
-      exact add_le_add_left (hv.mono hl) _), upper⟩
+  refine ⟨
+    v,
+    hv.weaken hRS,
+    fun x p hx =>
+      le_antisymm (upper _ _ (hC.upper hx))
+        (le_of_amortized d fun n _ => by
+          obtain ⟨m, hl, hr⟩ := hs.bracket hwu (x ^ n)
+          refine (g (hC.pow hx n) (hC.upper (hC.pow hw _)) hr).trans ?_
+          rw [Nat.cast_succ, add_mul, one_mul, ← hvw, ← hv.pow, ← hv.pow]
+          exact add_le_add_left (hv.mono hl) _),
+    upper
+  ⟩
 
 /-! ### Special cases of extension -/
 
-/-- If `f` preserves product, 1 and join, and reflects preorder, prices extend along `f`,
-provided the image contains an order unit. -/
-theorem Compatible.extend_image {B : Type*} [CommMonoid B] [SemilatticeSup B]
-    {S : B → B → Prop} {v : B → ℝ} [SupDistrib A] (hR : Compatible R)
-    (hv : IsPrice S v) (f : B →* A) (hf : ∀ x y, f (x ⊔ y) = f x ⊔ f y)
-    (href : ∀ x y, R (f x) (f y) → S x y) {u : B} (hu : IsPowerUnit R (f u)) :
-    ∃ w, IsPrice R w ∧ ∀ x, w (f x) = v x := by
+/--
+If `f` preserves product, 1 and join, and reflects preorder, prices extend along `f`,
+provided the image contains an order unit.
+-/
+theorem Compatible.extend_image
+    {B : Type*} [CommMonoid B] [SemilatticeSup B]
+    {S : B → B → Prop} {v : B → ℝ} [SupDistrib A]
+    (hR : Compatible R) (hv : IsPrice S v)
+    (f : B →* A) (hf : ∀ x y, f (x ⊔ y) = f x ⊔ f y) (href : ∀ x y, R (f x) (f y) → S x y)
+    {u : B} (hu : IsPowerUnit R (f u))
+    : ∃ w, IsPrice R w ∧ ∀ x, w (f x) = v x := by
   let L x p := ∃ b, f b = x ∧ v b = p
-  have hm {x y p q} : L x p → L y q → L (x * y) (p + q) :=
-    fun ⟨b, hb, hvb⟩ ⟨c, hc, hvc⟩ => ⟨b * c, by rw [map_mul, hb, hc], by rw [hv.mul, hvb, hvc]⟩
-  have hc : Constraints L L :=
-    ⟨⟨1, map_one _, hv.one⟩, id, hm, hm,
-      by rintro _ _ _ _ ⟨b, rfl, rfl⟩ ⟨c, rfl, rfl⟩; exact ⟨b ⊔ c, hf .., hv.sup ..⟩⟩
-  obtain ⟨w, hw, he, _⟩ := hR.extend hu ⟨u, rfl, rfl⟩ hc
-    (by rintro _ _ _ _ ⟨b, rfl, rfl⟩ ⟨c, rfl, rfl⟩ g; exact hv.mono (href b c g))
+  have hm {x y p q} : L x p → L y q → L (x * y) (p + q) := fun ⟨b, hb, hvb⟩ ⟨c, hc, hvc⟩ =>
+    ⟨b * c, by rw [map_mul, hb, hc], by rw [hv.mul, hvb, hvc]⟩
+  have hc : Constraints L L := ⟨
+    ⟨1, map_one _, hv.one⟩,
+    id,
+    hm,
+    hm,
+    by rintro _ _ _ _ ⟨b, rfl, rfl⟩ ⟨c, rfl, rfl⟩; exact ⟨b ⊔ c, hf .., hv.sup ..⟩
+  ⟩
+  obtain ⟨w, hw, he, _⟩ :=
+    hR.extend hu ⟨u, rfl, rfl⟩ hc
+      (by rintro _ _ _ _ ⟨b, rfl, rfl⟩ ⟨c, rfl, rfl⟩ g; exact hv.mono (href b c g))
   exact ⟨w, hw, fun x => he _ _ ⟨x, rfl, rfl⟩⟩
 
 end OAI.NumberTheory.Transcendence.Tensor.Tropical

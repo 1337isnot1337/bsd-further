@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Path
 
@@ -7,30 +8,35 @@ namespace OAI.NumberTheory.BSD.RADCOM.Orchard
 
 open Energy Filter
 
-/-- Schedule and meet a countable family of demands for each state reached.
-Assume each can be met in some extension from any state. -/
-theorem schedule {Q : Type*} [Preorder Q] (D : Q → Type*)
-    (hc : ∀ q, Countable (D q)) (done : ∀ {q}, D q → Q → Prop)
-    (step : ∀ {q} (d : D q) (r : Q), ∃ r', r ≤ r' ∧ done d r') (q₀ : Q) :
-    ∃ s : ℕ → Q, s 0 = q₀ ∧ Monotone s ∧
-      ∀ a (d : D (s a)), ∃ b, a ≤ b ∧ done d (s b) := by
+/--
+Schedule and meet a countable family of demands for each state reached.
+Assume each can be met in some extension from any state.
+-/
+theorem schedule
+    {Q : Type*} [Preorder Q]
+    (D : Q → Type*) (hc : ∀ q, Countable (D q)) (done : ∀ {q}, D q → Q → Prop)
+    (step : ∀ {q} (d : D q) (r : Q), ∃ r', r ≤ r' ∧ done d r')
+    (q₀ : Q)
+    : ∃ s : ℕ → Q, s 0 = q₀ ∧ Monotone s ∧ ∀ a (d : D (s a)), ∃ b, a ≤ b ∧ done d (s b) := by
   classical
   choose g hg using (fun q => exists_surjective_nat (Option (D q)))
   have hdense (q : Q) (n : ℕ) (r : Q) : ∃ r', r ≤ r' ∧ ∀ d, g q n = some d → done d r' := by
     cases g q n
     · exact ⟨r, le_rfl, fun _ h => by cases h⟩
     · next d =>
-      obtain ⟨r', hl, hd⟩ := step d r
-      exact ⟨r', hl, fun _ h => by cases h; exact hd⟩
+        obtain ⟨r', hl, hd⟩ := step d r
+        exact ⟨r', hl, fun _ h => by cases h; exact hd⟩
   choose f hf hd using hdense
 
-  let s : ℕ → Q := Nat.strongRec (motive := fun _ => Q) fun
-    | 0, _ => q₀
-    | n + 1, h =>
-      f (h n.unpair.1 (Nat.lt_succ_of_le (Nat.unpair_left_le n)))
-        n.unpair.2 (h n (Nat.lt_succ_self _))
-  have seq (n) : s (n+1) = f (s n.unpair.1) n.unpair.2 (s n) :=
-    Nat.strongRec_eq _ _
+  let s : ℕ → Q :=
+    Nat.strongRec
+      (motive := fun _ => Q)
+      fun
+        | 0, _ => q₀
+        | n + 1, h =>
+          f (h n.unpair.1 (Nat.lt_succ_of_le (Nat.unpair_left_le n))) n.unpair.2
+            (h n (Nat.lt_succ_self _))
+  have seq (n) : s (n + 1) = f (s n.unpair.1) n.unpair.2 (s n) := Nat.strongRec_eq _ _
   refine ⟨s, Nat.strongRec_eq _ _, monotone_nat_of_le_succ ?_, ?_⟩
   · intro n; rw [seq]; exact hf ..
   · intro a d
@@ -45,20 +51,18 @@ namespace Builder
 variable {B : Blocks} {v : Dims B} (O : Orchard v)
 
 /-- Finite statistics to reflect. -/
-abbrev Stats (v : Dims B) (k l : ℕ) :=
-  Fin l → ℝ × Form v × (Fin l → ℝ) × (Fin k → ℝ)
+abbrev Stats (v : Dims B) (k l : ℕ) := Fin l → ℝ × Form v × (Fin l → ℝ) × (Fin k → ℝ)
 
-def stats {k l} (r : O.Term → ℝ) (d : O.Term → Form v)
-    (F : Fin k → O.Term) (V : Fin l → O.Term) : Stats v k l :=
-  fun j => (r (V j), d (V j), fun b => r (V j ⊓ V b), fun a => r (V j ⊓ F a))
+def stats {k l} (r : O.Term → ℝ) (d : O.Term → Form v) (F : Fin k → O.Term) (V : Fin l → O.Term)
+    : Stats v k l := fun j =>
+  (r (V j), d (V j), fun b => r (V j ⊓ V b), fun a => r (V j ⊓ F a))
 
 structure Test where
   k : ℕ
   l : ℕ
   test : (Fin k → O.Term) → (Fin l → O.Term) → Stats v k l → Prop
 
-def closureTest : Test O :=
-  ⟨2, 2, fun F V _ => V 0 = F 0 ⊓ F 1 ∧ V 1 = F 0 ⊔ F 1⟩
+def closureTest : Test O := ⟨2, 2, fun F V _ => V 0 = F 0 ⊓ F 1 ∧ V 1 = F 0 ⊔ F 1⟩
 
 structure State where
   i : O.Stage
@@ -68,15 +72,14 @@ structure State where
 
 variable {O}
 
-instance : Preorder (State O) :=
-  Preorder.lift (fun q => (q.i, q.s))
+instance : Preorder (State O) := Preorder.lift (fun q => (q.i, q.s))
 
 def Checks (p : Test O) (F : Fin p.k → O.Term) (i : O.Stage) (V : Fin p.l → O.Term) : Prop :=
   p.test F V (stats O (O.r i) (O.d i) F V)
 
 def Done (p : Test O) (F : Fin p.k → O.Term) (q : State O) : Prop :=
-  (∃ i, q.i ≤ i ∧ ∃ V, (∀ j, O.Fresh i (V j)) ∧ Checks p F i V) →
-  ∃ V, (∀ j, V j ∈ q.s) ∧ Checks p F q.i V
+  (∃ i, q.i ≤ i ∧ ∃ V, (∀ j, O.Fresh i (V j)) ∧ Checks p F i V)
+    → ∃ V, (∀ j, V j ∈ q.s) ∧ Checks p F q.i V
 
 lemma done_dense (h : O.Basic) (p : Test O) (F : Fin p.k → O.Term) (q : State O) :
     ∃ q', q ≤ q' ∧ Done p F q' := by
@@ -121,10 +124,11 @@ lemma chain (h : O.Basic) (t : Set (Test O)) (ht : t.Countable) (q₀ : State O)
   exact ⟨b, fun a => (hm hb).2 (hf a), hd⟩
 
 def Captures (P : O.Path) (p : Test O) : Prop :=
-  ∀ F, (∀ a, P.Named (F a)) →
-  ∀ᶠ n in atTop, ∀ i, P.stage n ≤ i →
-    ∀ V, (∀ j, O.Fresh i (V j)) → Checks p F i V →
-      ∃ W, (∀ j, P.Named (W j)) ∧ p.test F W (stats O P.r P.d F W)
+  ∀ F,
+    (∀ a, P.Named (F a))
+      → ∀ᶠ n in atTop, ∀ i, P.stage n ≤ i →
+          ∀ V, (∀ j, O.Fresh i (V j)) → Checks p F i V →
+            ∃ W, (∀ j, P.Named (W j)) ∧ p.test F W (stats O P.r P.d F W)
 
 lemma closures (h : O.Basic) (q : ℕ → State O)
     (hd : ∀ F : Fin 2 → O.Term, (∀ a, Named q (F a)) →
@@ -160,10 +164,11 @@ lemma stats_congr (h : O.Basic) (i : O.Stage) (P : O.Path)
       (funext fun b => (e _ (h.fresh_inf (hV j) (hV b))).1)
       (funext fun a => (e _ (h.fresh_inf (hV j) (hF a))).1)))
 
-theorem path (h : O.Basic) (t : Set (Test O)) (ht : t.Countable) (i : O.Stage)
-    (s : Set O.Term) (hs : s.Countable) (hf : ∀ x ∈ s, O.Fresh i x) :
-    ∃ P : O.Path, P.stage 0 = i ∧ (∀ x ∈ s, P.Named x) ∧
-      ∀ p ∈ t, Captures P p := by
+theorem path
+    (h : O.Basic)
+    (t : Set (Test O)) (ht : t.Countable)
+    (i : O.Stage) (s : Set O.Term) (hs : s.Countable) (hf : ∀ x ∈ s, O.Fresh i x)
+    : ∃ P : O.Path, P.stage 0 = i ∧ (∀ x ∈ s, P.Named x) ∧ ∀ p ∈ t, Captures P p := by
   classical
   let q₀ : State O := {
     i
@@ -175,20 +180,15 @@ theorem path (h : O.Basic) (t : Set (Test O)) (ht : t.Countable) (i : O.Stage)
       · exact h.fresh_piece ..
   }
   obtain ⟨q, h0, hm, hd⟩ := chain h _ (ht.insert (closureTest O)) q₀
-  let m (x : O.Term) : ℕ :=
-    if e : ∃ n, O.Fresh (q n).i x then Nat.find e else 0
+  let m (x : O.Term) : ℕ := if e : ∃ n, O.Fresh (q n).i x then Nat.find e else 0
   let r (x : O.Term) := O.r (q (m x)).i x
   let d (x : O.Term) := O.d (q (m x)).i x
-  have e (n x) (hx : O.Fresh (q n).i x) :
-      O.r (q n).i x = r x ∧ O.d (q n).i x = d x := by
+  have e (n x) (hx : O.Fresh (q n).i x) : O.r (q n).i x = r x ∧ O.d (q n).i x = d x := by
     have he : ∃ b, O.Fresh (q b).i x := ⟨n, hx⟩
-    have hle : m x ≤ n := by
-      unfold m; rw [dite_eq_left he]; exact Nat.find_min' he hx
-    have hf' : O.Fresh (q (m x)).i x := by
-      unfold m; rw [dite_eq_left he]; exact Nat.find_spec he
+    have hle : m x ≤ n := by unfold m; rw [dite_eq_left he]; exact Nat.find_min' he hx
+    have hf' : O.Fresh (q (m x)).i x := by unfold m; rw [dite_eq_left he]; exact Nat.find_spec he
     exact ⟨h.r_stable (hm hle).1 hf', h.d_stable (hm hle).1 hf'⟩
-  have np (S) : Named q (O.piece S) :=
-    ⟨0, by rw [h0]; exact Or.inr ⟨_, rfl⟩⟩
+  have np (S) : Named q (O.piece S) := ⟨0, by rw [h0]; exact Or.inr ⟨_, rfl⟩⟩
   let P : O.Path := {
     stage n := (q n).i
     mono _ _ hle := (hm hle).1
@@ -206,15 +206,13 @@ theorem path (h : O.Basic) (t : Set (Test O)) (ht : t.Countable) (i : O.Stage)
       have hxn := (q n).fresh ((hm hn).2 hx)
       exact ⟨hxn, e n x hxn⟩
   }
-  refine ⟨P, congrArg State.i h0,
-    fun x hx => ⟨0, by rw [h0]; exact Or.inl hx⟩, ?_⟩
+  refine ⟨P, congrArg State.i h0, fun x hx => ⟨0, by rw [h0]; exact Or.inl hx⟩, ?_⟩
   intro p hp F hF
   obtain ⟨b, hF', hd⟩ := hd p (Or.inr hp) F hF
   filter_upwards [eventually_ge_atTop b] with n hn i' hi V hf' hc
   obtain ⟨W, hw, hwc⟩ := hd ⟨i', (P.mono hn).trans hi, V, hf', hc⟩
   refine ⟨W, fun j => ⟨b, hw j⟩, ?_⟩
-  rw [← stats_congr h (q b).i P (e b)
-    (fun a => (q b).fresh (hF' a)) (fun j => (q b).fresh (hw j))]
+  rw [← stats_congr h (q b).i P (e b) (fun a => (q b).fresh (hF' a)) (fun j => (q b).fresh (hw j))]
   exact hwc
 
 lemma mass_nonneg (h : O.Basic) (i x) : 0 ≤ O.r i x :=
@@ -267,8 +265,7 @@ lemma reflects (h : O.Basic) (P : O.Path)
   exact (he j).2.1
 
 def scoreTest (O : Orchard v) (X : Form v) (q a : ℚ) : Test O :=
-  ⟨2, 1, fun F W m => F 0 ≤ W 0 ∧ W 0 ≤ F 1 ∧
-    a < X.dot (m 0).2.1 - q * (m 0).1⟩
+  ⟨2, 1, fun F W m => F 0 ≤ W 0 ∧ W 0 ≤ F 1 ∧ a < X.dot (m 0).2.1 - q * (m 0).1⟩
 
 lemma sees (h : O.Basic) (P : O.Path) (X : Form v)
     (hc : ∀ q a, Captures P (scoreTest O X q a)) : P.Sees X := by
@@ -302,18 +299,24 @@ end Builder
 
 open Builder
 
-/-- Generic paths through any given stage, with named terms and probes
-specified from countable sets. -/
-public theorem Basic.hasPaths {B : Blocks} {v : Dims B} {O : Orchard v}
-    (h : O.Basic) : O.HasPaths := by
+/--
+Generic paths through any given stage, with named terms and probes
+specified from countable sets.
+-/
+public theorem Basic.hasPaths {B : Blocks} {v : Dims B} {O : Orchard v} (h : O.Basic)
+    : O.HasPaths := by
   intro i s hs hf Z hZ
   let ball (x : ℕ × ℕ × ℚ × ℕ) := ballTest O x.1 x.2.1 x.2.2.1 x.2.2.2
   let score (x : Z × ℚ × ℚ) := scoreTest O x.1 x.2.1 x.2.2
   have := hZ.to_subtype
   obtain ⟨P, h0, hn, hc⟩ :=
     path h _ ((Set.countable_range ball).union (Set.countable_range score)) i s hs hf
-  exact ⟨P, h0, hn,
-    reflects h P (fun k l δ z => hc _ (Or.inl ⟨(k,l,δ,z), rfl⟩)),
-    fun X hX => sees h P X (fun q a => hc _ (Or.inr ⟨(⟨X,hX⟩,q,a), rfl⟩))⟩
+  exact ⟨
+    P,
+    h0,
+    hn,
+    reflects h P (fun k l δ z => hc _ (Or.inl ⟨(k, l, δ, z), rfl⟩)),
+    fun X hX => sees h P X (fun q a => hc _ (Or.inr ⟨(⟨X, hX⟩, q, a), rfl⟩))
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Orchard

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.CutAdd
@@ -17,8 +18,7 @@ open OAI.NumberTheory.HeckeWeil.AR
 variable {X : Type*} [Flags X]
 
 /-- All upper cuts of the flag are in the sublattice. -/
-def Lives (D : CompleteSublattice (Obj X)) (x : X) : Prop :=
-  ∀ t, cut x t ∈ D
+def Lives (D : CompleteSublattice (Obj X)) (x : X) : Prop := ∀ t, cut x t ∈ D
 
 variable {D E : CompleteSublattice (Obj X)} {x y : X}
 

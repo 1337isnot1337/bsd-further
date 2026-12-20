@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Mirror
@@ -70,13 +71,13 @@ def back (τ : E.Trace) (s) := -(E.D * τ.origin s)
 lemma back_lin (τ : E.Trace) : Linear τ.n τ.back :=
   (τ.origin_lin.mul_left E.D).neg
 
-/-- Script of a final cashout. The cue is in physical coordinates,
-already aligned to the raw chart centered at zero. -/
-def block (τ : E.Trace) (c : E.Chart) (X : Exact E.Ω) (f : E.Ω → α) :
-    Reel.Multi E.C c.ctx.Ω α where
+/--
+Script of a final cashout. The cue is in physical coordinates,
+already aligned to the raw chart centered at zero.
+-/
+def block (τ : E.Trace) (c : E.Chart) (X : Exact E.Ω) (f : E.Ω → α) : Reel.Multi E.C c.ctx.Ω α where
   n := τ.n
-  cue s := ⟨c.manifestAt (τ.origin s) (τ.prolog c s + ((X + tap f).stamp 0)),
-    τ.offset c s * E.Z⟩
+  cue s := ⟨c.manifestAt (τ.origin s) (τ.prolog c s + ((X + tap f).stamp 0)), τ.offset c s * E.Z⟩
   depth := τ.back
   out := f ∘ c.emb
 

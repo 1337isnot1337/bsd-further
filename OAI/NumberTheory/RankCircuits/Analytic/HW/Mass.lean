@@ -11,8 +11,8 @@ namespace OAI.NumberTheory.RankCircuits.HW
 
 open Window Real Set
 open OAI.NumberTheory.BSD.RADCOM (logPrime)
-open OAI.NumberTheory.BSD.RADCOM.C09.Energy (Coarse ramps polar pairTrace
-  cut transform transform_cut transform_summable)
+open OAI.NumberTheory.BSD.RADCOM.C09.Energy
+  (Coarse ramps polar pairTrace cut transform transform_cut transform_summable)
 
 variable (S : Set Nat.Primes)
 
@@ -28,7 +28,7 @@ public lemma match_powers {a : Nat.Primes → ℤ} {θ : Nat.Primes → ℝ} (i 
   by_cases hi : i.2 <;> simp [ppow,hi,Real.cos_two_mul]
   ring
 
-private def gain (h : ℝ) := 4 * (exp (h/2) + exp (-h/2) - 2)
+private def gain (h : ℝ) := 4 * (exp (h / 2) + exp (-h / 2) - 2)
 
 private def err (x : ℝ) := ramps S (fun _ _ => 1) x - polar x
 
@@ -130,25 +130,24 @@ private lemma lap_step {g : ℝ → ℝ} {B : ℝ} (mg : Measurable g)
       Real.volume_real_Ioc_of_le (by linarith [width_pos])]
     exact le_of_eq (by ring)
 
-public theorem kernelFacts (rh : Zeta.RH ℚ) {S : Set Nat.Primes} (hS : Sᶜ.Finite) :
-    KernelFacts S := by
-  obtain ⟨C,hC,h⟩ : Coarse (err S) :=
-    OAI.NumberTheory.BSD.RADCOM.C09.Energy.Scalar.bound rh S hS
+public theorem kernelFacts (rh : Zeta.RH ℚ) {S : Set Nat.Primes} (hS : Sᶜ.Finite)
+    : KernelFacts S := by
+  obtain ⟨C, hC, h⟩ : Coarse (err S) := OAI.NumberTheory.BSD.RADCOM.C09.Energy.Scalar.bound rh S hS
   have w := width_pos
-  let g (x : ℝ) := err S (x+width) - err S x
-  have bg (x) : ‖g x‖ ≤ C*(1+width) := by
-    simpa only [g,Real.norm_eq_abs,add_sub_cancel_left,abs_of_pos w] using h (x+width) x
-  have hz (x : ℝ) (hx : 0 ≤ x) : Z S x = g x - g (x-width) := by
+  let g (x : ℝ) := err S (x + width) - err S x
+  have bg (x) : ‖g x‖ ≤ C * (1 + width) := by
+    simpa only [g, Real.norm_eq_abs, add_sub_cancel_left, abs_of_pos w] using h (x + width) x
+  have hz (x : ℝ) (hx : 0 ≤ x) : Z S x = g x - g (x - width) := by
     simpa only [g, sub_add_cancel] using second S x hx
-  refine ⟨⟨2*C*(1+width)+1,by positivity,fun d hd => ?_⟩, ?_⟩
+  refine ⟨⟨2 * C * (1 + width) + 1, by positivity, fun d hd => ?_⟩, ?_⟩
   · rw [hz d hd, ← Real.norm_eq_abs]
     exact (norm_sub_le ..).trans (by linarith [bg d, bg (d-width)])
   · have mg : Measurable g := by
       have m : Measurable (err S) := by
         unfold err ramps
         exact (Measurable.tsum fun _ => by fun_prop).sub (by unfold polar; fun_prop)
-      exact (m.comp (by fun_prop : Measurable (fun x : ℝ => x+width))).sub m
-    refine ⟨2*width*(C*(1+width))+1,by positivity,?_⟩
+      exact (m.comp (by fun_prop : Measurable (fun x : ℝ => x + width))).sub m
+    refine ⟨2 * width * (C * (1 + width)) + 1, by positivity, ?_⟩
     filter_upwards [self_mem_nhdsWithin] with s hs
     exact (lap_step S mg bg (fun x hx => hz x hx.le) hs).trans (by linarith)
 

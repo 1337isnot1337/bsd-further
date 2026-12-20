@@ -16,14 +16,12 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 open OAI.NumberTheory.Transcendence.Tensor (Plane)
 open scoped Topology Classical
 
-variable {K : Type} [Field K] {I : Type 1}
-  {τ : Type} {D : Decor τ} {L : Layout τ}
+variable {K : Type} [Field K] {I : Type 1} {τ : Type} {D : Decor τ} {L : Layout τ}
 
 variable {R : Type}
 
 def Same (g h : Gen K R) [Finite R] : Prop :=
-  ∀ {C : Tariff K}, ¬ C.arch → ∀ P : Price Site C, ∀ z : Gen K R,
-    Gen.pin P z g = Gen.pin P z h
+  ∀ {C : Tariff K}, ¬C.arch → ∀ P : Price Site C, ∀ z : Gen K R, Gen.pin P z g = Gen.pin P z h
 
 section Recode
 
@@ -100,11 +98,13 @@ private lemma free {C : Tariff K} (P : Price Site C)
   · have le : V ≤ V ⊔ View.copy m f := le_sup_left
     simpa using (P.flux_ultra na le).score (hs.mono le) T
 
-@[instance_reducible] def copy (p : Plane) (g : Gen K R) (f : g.X → A) : Gen K R :=
-  { g with
-    view := g.view ⊔ View.copy p f
-    sep := g.sep.mono le_sup_left
-    hs := g.hs.mono le_sup_left }
+@[instance_reducible]
+def copy (p : Plane) (g : Gen K R) (f : g.X → A) : Gen K R := {
+  g with
+  view := g.view ⊔ View.copy p f
+  sep := g.sep.mono le_sup_left
+  hs := g.hs.mono le_sup_left
+}
 
 private lemma copy_spot [Finite R] (g : Gen K R) (f : g.X → A)
     {a J : ℝ} (ha : 0 < a) (h : a ≤ J)

@@ -15,9 +15,7 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
-def clipCov (θ a b : ℝ) : ℝ :=
-  ∫ z, clip a z.1 * clip b z.2 ∂pair θ
+def clipCov (θ a b : ℝ) : ℝ := ∫ z, clip a z.1 * clip b z.2 ∂pair θ
 
 lemma clip_prod_le (a b x y : ℝ) :
     |clip a x * clip b y| ≤ |a| * |b| := by

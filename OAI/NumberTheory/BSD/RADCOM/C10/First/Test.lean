@@ -21,7 +21,8 @@ open Filter Topology Set
 
 variable {s : Kit} {D : Type}
 
-@[expose] public def Frame.stay (f : Frame D) : Ext f f 0 where
+@[expose]
+public def Frame.stay (f : Frame D) : Ext f f 0 where
   pe := .refl _
   free := PinEmb.free_refl _
   X_eq := by change f.X.select id = _; simp [HMat.select, QMat.select_id]
@@ -114,8 +115,8 @@ namespace Frame
 variable [Fintype D] [s.Law] (f : Frame D) (U : Term s f.P Y)
 
 /-- Total cost for all the frame probes. -/
-@[expose] public def total : ℝ :=
-  -∑ i : D, U.h f.X (f.B * QMat.unitCol i)
+@[expose]
+public def total : ℝ := - ∑ i : D, U.h f.X (f.B * QMat.unitCol i)
 
 public lemma cost_limit : Tendsto (fun t => f.cost f.X t U) atTop (𝓝 (f.total U)) := by
   rw [total, ← Finset.sum_neg_distrib]
@@ -126,8 +127,8 @@ public lemma cost_le {t : ℝ} (ht : 0 ≤ t) : f.cost f.X t U ≤ f.total U := 
   filter_upwards [eventually_ge_atTop t] with r hr
   exact Finset.sum_le_sum fun i _ => U.F_mono f.legal _ ht ht hr hr
 
-@[expose] public def drop (δ : ℝ) : ℝ :=
-  (U.rk f.X - U.rk (f.X + δ • f.B.cov)) / δ
+@[expose]
+public def drop (δ : ℝ) : ℝ := (U.rk f.X - U.rk (f.X + δ • f.B.cov)) / δ
 
 /-- Slope upper bound (lower bound on rank drop). -/
 public lemma le_drop {b : ℝ} (hb : b < f.total U) :

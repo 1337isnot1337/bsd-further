@@ -80,8 +80,8 @@ variable (h : Sharp gr ops sel T)
 variable {b : ℕ} (hb : Long T b)
 
 def Predicts (b : ℕ) (P : GaugeOp W (Fin 2)) : Prop :=
-  ∀ (i : Fin 2) (c : Γ) (n : ℕ), b ≤ n → ∀ j,
-    (fun x => P.secMat (anchor i c) (dir i) (n • theta) n x j) ∈ h.U i c n
+  ∀ (i : Fin 2) (c : Γ) (n : ℕ),
+    b ≤ n → ∀ j, (fun x => P.secMat (anchor i c) (dir i) (n • theta) n x j) ∈ h.U i c n
 
 variable {P : GaugeOp W (Fin 2)} (pred : h.Predicts b P)
 include pred

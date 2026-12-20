@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.BTCost
@@ -48,10 +49,11 @@ lemma OrderedSolar.charge_mono_diff [BTCone X] [WBT Y] {R : X → Y} (hR : Order
 end
 
 section
-variable {ι : Type*} (ν : ι → ℝ)
-    {X : Type*} [WBTCone X] {Y : ι → Type*} [∀ i, Cat (Y i)]
-    (R : ∀ i, X → Y i) (h : X → WithTop ℝ)
-    (s : Finset ι) (z : ∀ i, Y i)
+variable
+  {ι : Type*} (ν : ι → ℝ)
+  {X : Type*} [WBTCone X]
+  {Y : ι → Type*} [∀ i, Cat (Y i)]
+  (R : ∀ i, X → Y i) (h : X → WithTop ℝ) (s : Finset ι) (z : ∀ i, Y i)
 
 /-- Sort-loss budget. -/
 lemma aug_submod_iff :
@@ -75,11 +77,11 @@ end
 
 namespace Arithmetic
 
-variable {ι : Type*} {ν : ι → ℝ}
-    {X : Type*} [BTCone X] {Y : ι → Type*} [∀ i, WBT (Y i)]
-    {R : ∀ i, X → Y i} {h : X → WithTop ℝ}
-    (H : Arithmetic ν R h)
-    (s : Finset ι) (z w : ∀ i, Y i) (f g x y : X)
+variable
+  {ι : Type*} {ν : ι → ℝ} {X : Type*} [BTCone X]
+  {Y : ι → Type*} [∀ i, WBT (Y i)]
+  {R : ∀ i, X → Y i} {h : X → WithTop ℝ} (H : Arithmetic ν R h)
+  (s : Finset ι) (z w : ∀ i, Y i) (f g x y : X)
 include H
 
 lemma ordered (i) : OrderedSolar (R i) := ⟨H.solar i, H.mono i⟩

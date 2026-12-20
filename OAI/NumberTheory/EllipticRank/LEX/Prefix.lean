@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Fast
@@ -136,7 +137,7 @@ abbrev n := τ.rows.length + 2
 lemma w_lin : Linear τ.n τ.w := .coord (by unfold n; omega)
 lemma z_lin : Linear τ.n τ.z := .coord (by unfold n; omega)
 
-def origin (κ : Clock) := -(2*τ.w κ)
+def origin (κ : Clock) := -(2 * τ.w κ)
 def prolog (κ : Clock) := c.lead (τ.w κ) (τ.z κ) + τ.frozen κ
 def offset (κ : Clock) := c.tax (τ.w κ) (τ.z κ) + τ.fee κ
 

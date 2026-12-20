@@ -162,7 +162,7 @@ lemma deviation (hd : 1 ≤ d) :
 
 def radial (d : ℝ) := ∫ p in event d, rayleigh p.2 ∂joint
 
-def tiltError := 32 * exp (1/8)
+def tiltError := 32 * exp (1 / 8)
 
 lemma estimate (hd : 1 ≤ d) :
     |radial d - √d * (1/2 * exp (-d))| ≤ tiltError * (1/2 * exp (-d)) := by

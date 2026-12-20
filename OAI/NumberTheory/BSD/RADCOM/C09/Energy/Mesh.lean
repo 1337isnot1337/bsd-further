@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Panel
@@ -22,12 +23,14 @@ variable {G : QGroup} {B : EvalBase}
 
 namespace Mesh
 
-def tiny (w : Wave) : Tiny :=
-  ⟨w.b⁻¹ • w.q, by
-    rcases w.b_nonneg.eq_or_lt with hb|hb
+def tiny (w : Wave) : Tiny := ⟨
+  w.b⁻¹ • w.q,
+  by
+    rcases w.b_nonneg.eq_or_lt with hb | hb
     · simp [← hb]
     · rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_le_iff₀ hb]
-      linarith [w.amp]⟩
+      linarith [w.amp]
+⟩
 
 lemma harmonic_eq (w : Wave) (g : G) :
     w.harmonic g = w.b * Deconvolve.lin (tiny w) (Deconvolve.point g) := by
@@ -41,7 +44,8 @@ lemma harmonic_eq (w : Wave) (g : G) :
   ring
 
 def coeff (I : Band) (w : Wave) : ℝ :=
-  open scoped Classical in if (w.I ∩ I.carrier).Nonempty then w.b / w.L else 0
+  open scoped Classical in
+  if (w.I ∩ I.carrier).Nonempty then w.b / w.L else 0
 
 lemma coeff_nonneg (I : Band) (w : Wave) : 0 ≤ coeff I w := by
   rw [coeff]
@@ -50,8 +54,7 @@ lemma coeff_nonneg (I : Band) (w : Wave) : 0 ≤ coeff I w := by
   · exact le_rfl
 
 /-- Cell load of a packet. -/
-def load (I : Band) (p : Packet) : ℝ :=
-  p.fold (coeff I)
+def load (I : Band) (p : Packet) : ℝ := p.fold (coeff I)
 
 @[simp] lemma load_zero (I : Band) : load I 0 = 0 := Packet.fold_zero _
 
@@ -74,8 +77,9 @@ lemma common_band {w v : Wave} {I : Band} (h : (I.carrier ∩ w.I ∩ v.I).Nonem
   exact ⟨⟨l, r, nonempty_Ioo.mp h, hd.trans I.ell_le⟩, ⟨hl,hr⟩, hd, he.symm⟩
 
 section
-variable {m : Model B G} {I : Band} {c : ℝ} (hc : 0 ≤ c)
-    (h : ∀ J : Band, J.ell ≤ I.ell → ∀ q r, m.Can J (Panel.panel J q r) c)
+variable
+  {m : Model B G} {I : Band} {c : ℝ}
+  (hc : 0 ≤ c) (h : ∀ J : Band, J.ell ≤ I.ell → ∀ q r, m.Can J (Panel.panel J q r) c)
 include hc h
 
 lemma wave_pair (w v : Wave) :
@@ -238,8 +242,7 @@ lemma sum_load_sq (p : Packet) (s : Finset ℕ) :
     simp only [load_add, add_sq, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum, Packet.δ_add]
     linarith
 
-def partialSum (Q : Profile G) (n : ℕ) : Profile G :=
-  ∑ i ∈ Finset.range n, Q.piece (cell a i).strip
+def partialSum (Q : Profile G) (n : ℕ) : Profile G := ∑ i ∈ Finset.range n, Q.piece (cell a i).strip
 
 lemma partial_succ (Q : Profile G) (n : ℕ) :
     partialSum a Q (n+1) = partialSum a Q n + Q.piece (cell a n).strip :=

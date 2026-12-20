@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Mist.Routing
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Chord
@@ -34,8 +35,7 @@ namespace Cabin
 variable (P : Cabin C α)
 
 /-- Literal raw-minus-exterior. -/
-def air [Fintype A.Wire] (j : B.F.Entry) :=
-  chord (B.joins j) P.wire - ∑ k, P.echo j k
+def air [Fintype A.Wire] (j : B.F.Entry) := chord (B.joins j) P.wire - ∑ k, P.echo j k
 
 variable {β : Type}
 
@@ -88,12 +88,10 @@ lemma send_comp {β : Type} (f : β → α) (q) : (P.comp f).send q = P.send q �
 /-- Taps at zero and along faces to ensure halo confinement. -/
 structure Shield (d : ℝ) (c : Config S K α) : Prop where
   held q : c.Holds (S.core 0) (P.send q)
-  dry (q) : ∀ f ∈ (C.color q).faces,
-    c.Holds (here a (dab (C.color q) d f)) (P.send q)
+  dry (q) : ∀ f ∈ (C.color q).faces, c.Holds (here a (dab (C.color q) d f)) (P.send q)
 
 /-- Extra taps to get approximate propagation via Hoist. -/
-def Back (t : A.Wire → ℝ) (c : Config S K α) :=
-  ∀ i, c.Holds (S.core (-(t i))) (P.wire i)
+def Back (t : A.Wire → ℝ) (c : Config S K α) := ∀ i, c.Holds (S.core (-(t i))) (P.wire i)
 
 variable {P} {d : ℝ} {t : A.Wire → ℝ} {c x : Config S K α}
 

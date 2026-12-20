@@ -20,7 +20,9 @@ variable {P : Type} {ν : P → ℝ}
 
 section
 
-variable {X : Type*} [AxialCone X] {Y : P → Type*} [∀ i, Axial (Y i)]
+variable
+  {X : Type*} [AxialCone X]
+  {Y : P → Type*} [∀ i, Axial (Y i)]
   {R : ∀ i, X → Y i} {h : X → WithTop ℝ} {v : P} {x y : X}
 
 private lemma two_dist (x y z : X) :

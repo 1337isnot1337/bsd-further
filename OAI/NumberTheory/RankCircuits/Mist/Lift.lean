@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Mist.Rule
 
@@ -12,8 +13,8 @@ structure DiscreteLift (α : Type) [LinearOrder α] where
   f : α → ℝ
   mono : StrictMono f
 
-def liftN : DiscreteLift ℕ := ⟨fun x => (x:ℝ), fun _ _ => Nat.cast_lt.mpr⟩
-def liftZ : DiscreteLift ℤ := ⟨fun x => (x:ℝ), fun _ _ => Int.cast_lt.mpr⟩
+def liftN : DiscreteLift ℕ := ⟨fun x => (x : ℝ), fun _ _ => Nat.cast_lt.mpr⟩
+def liftZ : DiscreteLift ℤ := ⟨fun x => (x : ℝ), fun _ _ => Int.cast_lt.mpr⟩
 
 namespace DiscreteLift
 

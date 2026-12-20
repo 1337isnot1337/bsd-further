@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Costs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
@@ -25,8 +26,7 @@ variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
 def vlabel (c : C04.FA.Color E k) (P : Label E k) : Label E k :=
   ⟨E.gal (NF.liftGal c)⁻¹ P, E.gal_rational_normal _ P.2⟩
 
-def tag (c : C04.FA.Color E k) (P : grid E k) :=
-  vlabel c ⟨P, E.grid_le_packetField k P.2⟩
+def tag (c : C04.FA.Color E k) (P : grid E k) := vlabel c ⟨P, E.grid_le_packetField k P.2⟩
 
 lemma height_vlabel (P : Label E k) : E.height (vlabel c P) = E.height P :=
   E.height_gal _ _
@@ -41,19 +41,15 @@ def menu (E : Curve) (C D : ℝ) : Tariff E where
   C := D
   cap k B a P _ w := B.mass * (boxRate D k B w + B.avgNu * Jet.rate E a P a)
   Unary k B a P d β w :=
-    ∀ c (G : Stage C D a (c : C04.FA.Color E k) w) (t : Tariff E), t.C = D →
-      0 < B.h → P ∈ fieldLabels E k → 0 < d → d < a → 0 < β →
-      (roof B β d).mass ≤ w →
-      UnaryCharge t G.arena a k B P
-        ((root G.p G.X).bareC k c B)
-        ((shoot G.p G.X G.i).coneC k c P β (roof B β d))
+    ∀ c (G : Stage C D a (c : C04.FA.Color E k) w) (t : Tariff E),
+      t.C = D → 0 < B.h → P ∈ fieldLabels E k → 0 < d → d < a → 0 < β → (roof B β d).mass ≤ w
+        → UnaryCharge t G.arena a k B P ((root G.p G.X).bareC k c B)
+          ((shoot G.p G.X G.i).coneC k c P β (roof B β d))
   Grid k B a β w :=
-    ∀ c (G : Stage C D a (c : C04.FA.Color E k) w) (t : Tariff E), t.C = D →
-      0 < k → 0 < B.h → 0 < β → (roof B β (pitch k a)).mass ≤ w →
-      GridCharge t G.arena a k B
-        ((root G.p G.X).bareC k c B)
-        (fun P => (shoot G.p G.X G.i).coneC k c P β (roof B β (pitch k a)))
-
+    ∀ c (G : Stage C D a (c : C04.FA.Color E k) w) (t : Tariff E),
+      t.C = D → 0 < k → 0 < B.h → 0 < β → (roof B β (pitch k a)).mass ≤ w
+        → GridCharge t G.arena a k B ((root G.p G.X).bareC k c B)
+          (fun P => (shoot G.p G.X G.i).coneC k c P β (roof B β (pitch k a)))
 
 namespace Stage
 
@@ -105,7 +101,6 @@ lemma box_cap [JetRowThm] (hw : B.mass ≤ w) :
   rw [G.rank]
   exact G.atMost _ hw (G.bare_bound B hw)
 
-
 lemma cone_cap [GeometryAPI] [JetRowThm] (hw : B.mass ≤ w) (P : Label E k)
     {β} (hb : 0 < β) :
     G.arena.AtMost ((shoot G.p G.X G.i).coneC k c P β B)
@@ -134,7 +129,6 @@ lemma dyad_rate (ha : 0 < a) (hk : 0 < k) :
   apply mul_le_mul_of_nonneg_left _ (pitch_pos k ha).le
   push_cast; nlinarith
 
-
 variable [GeometryAPI] [JetRowThm] [RowSplitThm] [Curve.PacketFields] [Koszul]
 
 lemma menu_unary (B : Box) (P : E.Point KB) (d : ℝ) :
@@ -155,8 +149,7 @@ lemma menu_unary (B : Box) (P : E.Point KB) (d : ℝ) :
   rw [G.rank, inf_comm, G.run_piece R _ hw', hD, ← height_vlabel P' (c := c)]
   exact hw G
 
-
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 lemma menu_grid (ceil : Ceiling E C D) (k : ℕ) (B : Box) (a : ℝ) :
     ∀ᶠ β in atTop, ∀ᶠ w in atTop, (menu E C D).Grid k B a β w := by
@@ -232,10 +225,12 @@ lemma covers (ceil : Ceiling E C D) : Covers C (menu E C D) where
 
 end Bargain
 
-public theorem costsAPI [GeometryAPI] [JetRowThm] [RowSplitThm] [Curve.PacketFields]
-    [Koszul] [AngleAPI.{1,0}] [OAI.NumberTheory.RankCircuits.PlaceAPI] : CostsAPI where
+public theorem costsAPI
+    [GeometryAPI] [JetRowThm] [RowSplitThm] [Curve.PacketFields] [Koszul] [AngleAPI.{1, 0}]
+    [OAI.NumberTheory.RankCircuits.PlaceAPI]
+    : CostsAPI where
   tariff E {C} _ := by
-    obtain ⟨D,h⟩ := exists_ceiling E C
+    obtain ⟨D, h⟩ := exists_ceiling E C
     exact ⟨_, Bargain.covers h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Jet

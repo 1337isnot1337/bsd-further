@@ -17,8 +17,7 @@ open scoped Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp.Shear
 
-variable {K : Type} [Field K] {C : Tariff K}
-  {R A : Type} [Fintype R] [Fintype A] {b : ℝ}
+variable {K : Type} [Field K] {C : Tariff K} {R A : Type} [Fintype R] [Fintype A] {b : ℝ}
 
 def columns (z : Gen K A) (g : Gen K (R × A)) (p : R × z.X × g.X) : K :=
   ∑ a, z.T a p.2.1 * g.T (p.1,a) p.2.2
@@ -123,8 +122,9 @@ end OAI.NumberTheory.BSD.RADCOM.Stamp.Shear
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 /-- Right input convertible at the center to the right origin. -/
 structure Reed (S : Setup K I) (D : Decor τ) where
@@ -139,8 +139,8 @@ namespace Reed
 
 variable (g : Reed S D) (F : Hand s D) {J H : ℝ}
 
-@[instance_reducible] def ticket (J : ℝ) : Ticket D K I :=
-  ⟨g.lay, g.rows, J, origin K _, g.y⟩
+@[instance_reducible]
+def ticket (J : ℝ) : Ticket D K I := ⟨g.lay, g.rows, J, origin K _, g.y⟩
 
 def adj (J : ℝ) : ℝ := (g.ticket J).adjusted F
 

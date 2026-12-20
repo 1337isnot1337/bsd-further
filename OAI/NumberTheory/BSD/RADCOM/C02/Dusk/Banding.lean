@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Eval
 public import OAI.NumberTheory.RankCircuits.Virtual.Project
@@ -8,16 +9,16 @@ public import OAI.NumberTheory.RankCircuits.Virtual.Project
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 
-/- Following RankCircuits.Virtual.Band, Multiply. Since the free split
-is always exact here, no pre-warming/substitution step is needed. -/
+/-
+Following RankCircuits.Virtual.Band, Multiply. Since the free split
+is always exact here, no pre-warming/substitution step is needed.
+-/
 
 open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momentum
 open scoped Classical RealInnerProductSpace
 
-variable {S : Scene} {p : Nat.Primes} {A : Type}
-  [CommRing A] [Algebra (Cp p) A]
+variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
 
 open Spectrum Virtual
 open scoped Pointwise
@@ -31,7 +32,7 @@ structure Window (r : S.Site) (E : Type) [NormedAddCommGroup E] where
   chart : IsChart c
   eq : c o = r
 
-def Fence.change (f : Fence E) (b : ℝ) : Fence E := ⟨f.u,b,f.ne⟩
+def Fence.change (f : Fence E) (b : ℝ) : Fence E := ⟨f.u, b, f.ne⟩
 
 namespace Sat
 
@@ -74,8 +75,6 @@ lemma steep_mul {a b} (hx : s.Steep c o (f.change a) x)
   change h+k - n*f.b ≤ (_ - _) + (_ - _)
   rw [← e]; exact le_of_eq (by ring)
 
-
-
 lemma steep_scalar (r : Cp p) (hf : 0 ≤ f.b) :
     s.Steep c o f (algebraMap _ _ r) := by
   obtain ⟨h,g⟩ := exp_bound ‖r‖
@@ -95,22 +94,25 @@ end
 variable {r : S.Site} (W : Window r E) {U : Set E}
 
 variable (s) in
-/-- Dense-algebra support in U. The definition asks for a
+/--
+Dense-algebra support in U. The definition asks for a
 representative with steep taps for any finite set of halfspaces
-containing U. It will suffice to have just one plan. -/
+containing U. It will suffice to have just one plan.
+-/
 def band (W : Window r E) (U : Set E) : Submodule (Cp p) (s.D r) where
-  carrier := {a | ∀ t : Gates E, (∀ f ∈ t, U ⊆ f.side) →
-    ∃ x, s.Eval r x ∧ s.den r x = a ∧ s.Keeps W.c W.o t x}
-  zero_mem' := fun _ _ => ⟨0,s.eval_zero _,s.den_zero _,fun _ _ => ⟨0,s.tapped_zero _⟩⟩
+  carrier :=
+    {a | ∀ t : Gates E, (∀ f ∈ t, U ⊆ f.side) →
+      ∃ x, s.Eval r x ∧ s.den r x = a ∧ s.Keeps W.c W.o t x}
+  zero_mem' := fun _ _ => ⟨0, s.eval_zero _, s.den_zero _, fun _ _ => ⟨0, s.tapped_zero _⟩⟩
   add_mem' := by
     intro a b ha hb t ht
-    obtain ⟨x,hx,rfl,gx⟩ := ha t ht
-    obtain ⟨y,hy,rfl,gy⟩ := hb t ht
-    exact ⟨_,hx.add hy,hx.den_add hy,fun f hf => (gx f hf).add (gy f hf)⟩
+    obtain ⟨x, hx, rfl, gx⟩ := ha t ht
+    obtain ⟨y, hy, rfl, gy⟩ := hb t ht
+    exact ⟨_, hx.add hy, hx.den_add hy, fun f hf => (gx f hf).add (gy f hf)⟩
   smul_mem' := by
     intro z a ha t ht
-    obtain ⟨x,hx,rfl,gx⟩ := ha t ht
-    exact ⟨_,hx.smul z,hx.den_smul z,fun f hf => (gx f hf).smul z⟩
+    obtain ⟨x, hx, rfl, gx⟩ := ha t ht
+    exact ⟨_, hx.smul z, hx.den_smul z, fun f hf => (gx f hf).smul z⟩
 
 variable {a : s.D r}
 
@@ -152,7 +154,6 @@ lemma wrong_zero (plan : Plan U t) (hx : s.Eval r x) (h : s.Guards W.c t x)
   rw [(f.disjoint.mono_left sub).inter_eq] at p
   exact Guards.zero_here W (guards_insert.mpr ⟨⟨_,k⟩,h⟩) p hx
 
-
 lemma Guards.band_mem (h : s.Guards W.c t x) (plan : Plan U t) (hx : s.Eval r x) :
     s.den r x ∈ s.band W U := by
   intro t' ht'
@@ -175,8 +176,6 @@ lemma Keeps.band_mem (h : s.Keeps W.c W.o t x) (plan : Plan U t) (hx : s.Eval r 
 lemma band_all (a : s.D r) : a ∈ s.band W Set.univ :=
   let ⟨_,e,h⟩ := s.exists_eval _ a
   h ▸ keeps_empty.band_mem W .start e
-
-
 
 variable [Nontrivial E] {W}
 
@@ -219,7 +218,6 @@ lemma grains (s : Sat u) (W : Window r E) : Grains (s.band W) where
   mono _ _ sub _ ha := fun t ht => ha t fun f hf => sub.trans (ht f hf)
   split {_ x b} cut _ := band_split (f:=⟨x,b,cut.dir⟩) cut
   disj {_ x b} cut _ := band_disj (f:=⟨x,b,cut.dir⟩) cut
-
 
 section
 open Set
@@ -272,8 +270,7 @@ lemma band_mul {V D : Set E} (hU : IsCell U) (hV : IsCell V) (h : U + V ⊆ D)
     steep_mul (kx _ (Finset.mem_image_of_mem _ hf))
       (ky _ (Finset.mem_image_of_mem _ hf)) (by ring)⟩
 
-abbrev proj (s : Sat u) (W : Window r E) (U) :=
-  (s.grains W).e U
+abbrev proj (s : Sat u) (W : Window r E) (U) := (s.grains W).e U
 
 variable (W)
 
@@ -295,7 +292,6 @@ private lemma execute (hx : s.Eval r x) {P : s.R → Prop} (hp : P x)
       (sides_disjoint ..).symm, keeps_insert.mpr ⟨sw,kw⟩⟩, fun i hi => ?_⟩
     obtain ⟨e,p,_,_,h,d,k⟩ := j i hi
     exact ⟨e,p,_,_,h,d.mono_right Set.inter_subset_left,k⟩
-
 
 omit [Nontrivial E] in
 /-- Split to target cell and complementary cells, preserving taps. -/
@@ -345,7 +341,6 @@ lemma norm_proj (h : IsCell U) (a : s.D r) : ‖s.proj W U a‖ ≤ ‖a‖ := b
   refine exp_test (norm_nonneg _) fun b hb => ?_
   obtain ⟨y,_,ty,_,e⟩ := ((hx.tap hb).capture_here W).projection W hx plan
   rw [e]; exact ty.norm_le
-
 
 lemma joint {r' : S.Site} (W' : Window r' E) (eq : W'.c = W.c)
     (plan : Plan U t) (hx : s.Eval r x) (hx' : s.Eval r' x) :

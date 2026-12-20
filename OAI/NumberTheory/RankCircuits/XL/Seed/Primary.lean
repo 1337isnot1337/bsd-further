@@ -20,8 +20,9 @@ variable {q : D K →+ A} {F G : D K} {x y : Kˣ}
 structure Primary (F : D K) (q : D K →+ A) : Prop where
   nn : 0 ≤ F
   respects : Respects F q
-  witness : ∀ v ∈ F.bad, ∃ x : Kˣ,
-    Near (F-v.atom) x ∧ Away F.bad (divisor (x : K)) ∧ q (divisor (x : K)) ≠ 0
+  witness
+    : ∀ v ∈ F.bad, ∃ x : Kˣ,
+      Near (F - v.atom) x ∧ Away F.bad (divisor (x : K)) ∧ q (divisor (x : K)) ≠ 0
 
 lemma Respects.units (h : Respects F q)
     (hx : Away F.bad (divisor (x : K)))

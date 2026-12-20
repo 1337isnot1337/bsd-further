@@ -12,7 +12,6 @@ open Square Igneous NSA Growth HX Arena Harp Dynamo
 set_option synthInstance.maxSize 4096
 variable (z : Archive)
 
-
 section
 
 /-- Listening in main cold. -/

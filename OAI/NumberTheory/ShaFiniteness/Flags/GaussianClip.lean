@@ -108,5 +108,4 @@ lemma gaussian_clip {x : X} {a : ℝ} {v : ℝ≥0}
   rw [dist_sq_clip, h]
   exact clip_bound _ ha
 
-
 end OAI.NumberTheory.ShaFiniteness

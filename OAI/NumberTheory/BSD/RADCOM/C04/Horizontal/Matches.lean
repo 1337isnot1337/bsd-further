@@ -26,12 +26,17 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve
 
 open CategoryTheory AG.Space
 
-/-- Fill a tuple in the world, at finitely many axes all of the same color.
-Values on other axes are zero. -/
-def atAxes (E : Curve) (a : Color) (t : Finset ℕ) (g : ℕ → (a.curve E).Point KB) :
-    pt KB ⟶ E.world :=
-  Hom.pi fun i => if i ∈ t then
-    (a.curve E).points KB (g i) ≫ E.colorId KB (color i) a else 0
+/--
+Fill a tuple in the world, at finitely many axes all of the same color.
+Values on other axes are zero.
+-/
+def atAxes (E : Curve) (a : Color) (t : Finset ℕ) (g : ℕ → (a.curve E).Point KB)
+    : pt KB ⟶ E.world :=
+  Hom.pi fun i =>
+    if i ∈ t then
+      (a.curve E).points KB (g i) ≫ E.colorId KB (color i) a
+    else
+      0
 
 variable (E : Curve) {a : Color} {t : Finset ℕ} {i : ℕ}
 
@@ -95,13 +100,15 @@ lemma matches_origin (a : Color) (t : Finset ℕ) (v : QRow ℕ) :
 variable {E} {v w : QRow ℕ} {P Q : (a.curve E).Point KB} {g : ℕ → (a.curve E).Point KB}
 
 /-- A calculation on rows. -/
-structure RowHit (E : Curve) (a : Color) (t : Finset ℕ)
-    (g : ℕ → (a.curve E).Point KB) (v : QRow ℕ) (P : (a.curve E).Point KB) : Prop where
+structure RowHit
+    (E : Curve) (a : Color)
+    (t : Finset ℕ) (g : ℕ → (a.curve E).Point KB) (v : QRow ℕ) (P : (a.curve E).Point KB)
+    : Prop where
   integral : v.Integral True (fun _ => a) color
   cols : v.Cols t
-  value {x : pt KB ⟶ E.world} :
-    (∀ i ∈ t, x ≫ E.row kbI a color (QMat.unitRow i) = (a.curve E).points KB (g i)) →
-      x ≫ E.row kbI a color v = (a.curve E).points KB P
+  value {x : pt KB ⟶ E.world}
+    : (∀ i ∈ t, x ≫ E.row kbI a color (QMat.unitRow i) = (a.curve E).points KB (g i))
+      → x ≫ E.row kbI a color v = (a.curve E).points KB P
 
 lemma RowHit.matches (h : E.RowHit a t g v P) (hc : ∀ i ∈ t, color i = a) :
     E.Matches a t v P g :=

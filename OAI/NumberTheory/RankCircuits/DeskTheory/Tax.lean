@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Config Clock Filter
 open scoped Topology NumberField
 
@@ -24,8 +23,7 @@ open Flow (Test Read Ctx Request)
 
 variable [Finite Ω] [Nonempty Ω] {x : Reel C Ω α}
 
-def span (b : Band) (t : ℝ) :=
-  max 0 (Real.log ((b.b / (1-t)) / (b.a / (1+t))))
+def span (b : Band) (t : ℝ) := max 0 (Real.log ((b.b / (1 - t)) / (b.a / (1 + t))))
 
 lemma span_zero (b : Band) : span b 0 = b.ell := by
   simpa [span,Band.ell] using max_eq_right b.ell_pos.le

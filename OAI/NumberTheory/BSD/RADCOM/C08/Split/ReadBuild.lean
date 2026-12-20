@@ -20,34 +20,35 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Split
 open Sheet OAI.NumberTheory.HeckeWeil.AR C08.Approx
 
-private theorem len_chunks {C : Sheet} [C.Length] [C.Ranked] {X : C.Ob}
-    {J : Type} [MeasurableSpace J] [MeasurableSingletonClass J]
-    (Q : Label X.End J) (V : J → C.Cut) (h : ∀ j, V j ≤ Q.cut {j}) (s : Finset J) :
-    len (s.sup V) = ∑ j ∈ s, len (V j) := by
+private theorem len_chunks
+    {C : Sheet} [C.Length] [C.Ranked]
+    {X : C.Ob} {J : Type} [MeasurableSpace J] [MeasurableSingletonClass J]
+    (Q : Label X.End J) (V : J → C.Cut) (h : ∀ j, V j ≤ Q.cut {j})
+    (s : Finset J)
+    : len (s.sup V) = ∑ j ∈ s, len (V j) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert i s hi ih =>
-    have le : s.sup V ≤ Q.cut s := Finset.sup_le fun j hj =>
-      (h j).trans (Q.cut_mono s.measurableSet (Set.singleton_subset_iff.mpr hj))
-    have disj : Disjoint (V i) (s.sup V) :=
-      Disjoint.mono (h i) le (Q.cut_disjoint (by simpa))
-    rw [Finset.sum_insert hi, Finset.sup_insert, ← ih, ← len_val,
-      disj.eq_bot, Cut.len_bot, zero_add]
+    have le : s.sup V ≤ Q.cut s :=
+      Finset.sup_le fun j hj =>
+        (h j).trans (Q.cut_mono s.measurableSet (Set.singleton_subset_iff.mpr hj))
+    have disj : Disjoint (V i) (s.sup V) := Disjoint.mono (h i) le (Q.cut_disjoint (by simpa))
+    rw [Finset.sum_insert hi, Finset.sup_insert, ← ih, ← len_val, disj.eq_bot, Cut.len_bot,
+      zero_add]
 
-
-private theorem chunks {C : Sheet} [C.Length] [C.Ranked] {X : C.Ob}
-    {J : Type} [Fintype J] [MeasurableSpace J] [MeasurableSingletonClass J]
+private theorem chunks
+    {C : Sheet} [C.Length] [C.Ranked]
+    {X : C.Ob} {J : Type} [Fintype J] [MeasurableSpace J] [MeasurableSingletonClass J]
     (Q : Label X.End J) (V : J → C.Cut) (h : ∀ j, V j ≤ Q.cut {j})
     {ε : ℝ} (mass : (1 - ε) * X.rk ≤ ∑ j, len (V j))
-    {O : Set J} {W : C.Cut} (good : ∀ j ∈ O, V j ≤ W) :
-    gap (Q.cut O) W ≤ ε * X.rk := by
+    {O : Set J} {W : C.Cut} (good : ∀ j ∈ O, V j ≤ W)
+    : gap (Q.cut O) W ≤ ε * X.rk := by
   have m : MeasurableSet O := .of_discrete
   have le : Finset.univ.sup V ≤ (Q.cut O ⊓ W) ⊔ Q.cut Oᶜ := by
     refine Finset.sup_le fun j _ => ?_
     by_cases hj : j ∈ O
-    · exact le_sup_of_le_left (le_inf
-        ((h j).trans (Q.cut_mono m (by simpa))) (good j hj))
+    · exact le_sup_of_le_left (le_inf ((h j).trans (Q.cut_mono m (by simpa))) (good j hj))
     · exact le_sup_of_le_right ((h j).trans (Q.cut_mono m.compl (by simpa)))
   rw [← len_chunks Q V h] at mass
   have e := len_val (Q.cut O) (Q.cut Oᶜ)
@@ -57,40 +58,39 @@ private theorem chunks {C : Sheet} [C.Length] [C.Ranked] {X : C.Ob}
   linarith [len_val (Q.cut O ⊓ W) (Q.cut Oᶜ),
     Cut.len_nonneg (Q.cut O ⊓ W ⊓ Q.cut Oᶜ)]
 
-
 public theorem read
-    (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
-    [C.Ab] [C.Complete] (char : ℚ →+* (1 : C.Ob).End)
-    (exactComm : ExactComm C)
-    (K : Type) [MetricSpace K] [CompactSpace K] [Group K]
-    [MeasurableSpace K] [BorelSpace K] (bi : Bi K)
-    (ε : ℝ) (hε : 0 < ε) (hε' : ε < 1) :
-    ∃ δ : ℝ, 0 < δ ∧
-    ∀ (I : Type) [Fintype I] [Nonempty I] [MeasurableSpace I] [MeasurableSingletonClass I],
-    ∃ α : ℝ, 0 < α ∧
-    ∀ (X : C.Ob) (P : Label (X * X).End I) (k : I → K),
-    0 < X.rk → Flat δ α X (fun i => P.event {i}) k →
-    ∃ (S H : C.Ob) (T : Label (X * S * (X * S) * H).End K),
-      S.rk = 1 ∧ H.rk = 1 ∧ Test T ∧
-      ∀ O, MeasurableSet O →
-        gap (T.cut O)
-          ((Slot.ampTest X S H).cut (P.cut {i | ∃ y ∈ O, dist (k i) y ≤ ε})) ≤
-            ε * (X * S * (X * S) * H).rk := by
+    (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
+    (char : ℚ →+* (1 : C.Ob).End) (exactComm : ExactComm C)
+    (K : Type) [MetricSpace K] [CompactSpace K] [Group K] [MeasurableSpace K] [BorelSpace K]
+    (bi : Bi K)
+    (ε : ℝ) (hε : 0 < ε) (hε' : ε < 1)
+    : ∃ δ : ℝ,
+      0 < δ
+        ∧ ∀ (I : Type) [Fintype I] [Nonempty I] [MeasurableSpace I] [MeasurableSingletonClass I],
+          ∃ α : ℝ,
+            0 < α
+              ∧ ∀ (X : C.Ob) (P : Label (X * X).End I) (k : I → K),
+                0 < X.rk → Flat δ α X (fun i => P.event {i}) k
+                  → ∃ (S H : C.Ob) (T : Label (X * S * (X * S) * H).End K),
+                    S.rk = 1 ∧ H.rk = 1 ∧ Test T
+                      ∧ ∀ O,
+                        MeasurableSet O
+                          → gap (T.cut O)
+                              ((Slot.ampTest X S H).cut (P.cut {i | ∃ y ∈ O, dist (k i) y ≤ ε}))
+                            ≤ ε * (X * S * (X * S) * H).rk := by
   obtain ⟨δ, hδ, f⟩ := exactComm K bi ε hε hε'
   refine ⟨δ, hδ, ?_⟩
   intro I _ _ _ _
   obtain ⟨α, hα, g⟩ := f I
   refine ⟨α, hα, ?_⟩
   intro X P k hx hp
-  obtain ⟨J, _, _, n, v, S, H, d, hs, hh, mass, comm, comm'⟩ :=
-    g X _ k hx P.completeOrthogonal hp
+  obtain ⟨J, _, _, n, v, S, H, d, hs, hh, mass, comm, comm'⟩ := g X _ k hx P.completeOrthogonal hp
   let : MeasurableSpace J := ⊤
   let : MeasurableSingletonClass J := ⟨fun _ => trivial⟩
   obtain ⟨Q, cover, cent⟩ := Fitting.decode char d n
   refine ⟨S, H, Q.map v, hs, hh, ?_, ?_⟩
-  · have c {Y : C.Ob} (s t : Slot (X * S * (X * S) * H) Y)
-        (h : Commute (s.op d) (t.op d)) :
-        (s.lab (Q.map v)).Commutes (t.lab (Q.map v)) := by
+  · have c {Y : C.Ob} (s t : Slot (X * S * (X * S) * H) Y) (h : Commute (s.op d) (t.op d))
+        : (s.lab (Q.map v)).Commutes (t.lab (Q.map v)) := by
       intro A B
       obtain ⟨A', hA⟩ := Q.event_map_mem v A
       obtain ⟨B', hB⟩ := Q.event_map_mem v B

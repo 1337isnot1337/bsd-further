@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Pipeline
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Variance
@@ -16,11 +17,9 @@ variable {C : Sheet} [C.Tensor] [C.Length] [C.Complete] {W : C.Ob}
 variable {β : Beta} {P : PairData β.val}
 variable {I : Type} [Fintype I] [Nonempty I]
 
-
 abbrev σ := Unit × Bool
 
-def expand (x : QCol (I × Bool)) : QCol (I × σ) :=
-  QMat.select (fun p : I × σ => (p.1,p.2.2)) * x
+def expand (x : QCol (I × Bool)) : QCol (I × σ) := QMat.select (fun p : I × σ => (p.1, p.2.2)) * x
 
 omit [Nonempty I] in
 lemma expand_norm (x : QCol (I × Bool)) :
@@ -115,20 +114,18 @@ lemma stable (var : Variational.{1}) (hp : P.Laws) (hm : M.Valid) (hd : d.Good �
 
 public theorem auditBound (var : Variational.{1}) : AuditBound := by
   intro C _ _ _ β P hp aud
-  obtain ⟨M,W,w,d,hm,hd,ha⟩ := aud
+  obtain ⟨M, W, w, d, hm, hd, ha⟩ := aud
   constructor
   · intro I _ _ x y
     classical
     cases nonempty_fintype I
-    have hu (z) : (d.letterLaw z).ms ≤ P.err * ‖z‖^4 := by
+    have hu (z) : (d.letterLaw z).ms ≤ P.err * ‖z‖ ^ 4 := by
       rw [show 4 = 2 * 2 by rfl, pow_mul, ← letter_norm_sq, ← pow_mul]
       exact ha _
-    have hb (z : QCol (I × Bool)) :
-        ((d.one I).h (expand z)).sigma ≤ √P.err * ‖z‖^2 := by
+    have hb (z : QCol (I × Bool)) : ((d.one I).h (expand z)).sigma ≤ √P.err * ‖z‖ ^ 2 := by
       have g := (hd.base _).good_h (hd.fit (W.word I).oneCol) (expand z)
       refine le_of_sq_le_sq ?_ (by positivity)
-      rw [mul_pow, Real.sq_sqrt hp.err_nonneg, g.sigma_sq, ← g.slope_ms,
-        ← expand_norm, ← pow_mul]
+      rw [mul_pow, Real.sq_sqrt hp.err_nonneg, g.sigma_sq, ← g.slope_ms, ← expand_norm, ← pow_mul]
       exact hd.toBase.ms_bound hd.toFit hp.err_nonneg hu (expand z)
     rw [raw_audit hp hm]
     have h := strong var hp hd I

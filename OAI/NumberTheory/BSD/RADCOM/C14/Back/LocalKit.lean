@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Rules
@@ -79,8 +80,7 @@ variable (W) in
 theorem prefixRules : PrefixRules W where
   prefix_bound v hs le _ hu := v.prefix_le hs le hu
   map_im_paste_le {s _ _ _ f} v _ _ rf := by
-    rw [paste, ← im_comp, ← f.back_front, ← back_comp, v.down_nat s rf.front_eq,
-      back_comp, paste]
+    rw [paste, ← im_comp, ← f.back_front, ← back_comp, v.down_nat s rf.front_eq, back_comp, paste]
     exact im_comp_le_im ..
 
 end Place

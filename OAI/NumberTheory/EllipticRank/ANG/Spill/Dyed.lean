@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Spill.Peel
@@ -19,9 +20,10 @@ variable {k : Sector ι} {f : Face ι} {m : ℕ} [NeZero m]
 
 variable [Spectrum.WAPI] {τ : E.lex.Trace} {X : Exact E.Ω}
 
-variable [Finite A] {n : ℕ} {z : Sector ι} {T : SKU E.K A}
-    {ideal : E.Ω → A → ZMod m} {x fog : E.Ω → A → ℤ}
-    {H L r w fee : ℝ}
+variable
+  [Finite A]
+  {n : ℕ} {z : Sector ι} {T : SKU E.K A} {ideal : E.Ω → A → ZMod m} {x fog : E.Ω → A → ℤ}
+  {H L r w fee : ℝ}
 
 private abbrev readMod (m : ℕ) (i : A) (x : E.Ω → A → ℤ) := fun u => (x u i : ZMod m)
 
@@ -78,29 +80,32 @@ private lemma to_shade
       simpa only [sub_zero] using (Agree.refl (proj z (readMod m i (x+fog)))).sub
         (agree_zero.mpr (proj_orthogonal ta (s.ortho p.le)))
 
-variable [PrismAPI] [IsGalois ℚ E.K] [Nonempty ι]
-  {l : Sector ι} {δ : ℝ} {y : E.Ω → ℤ}
+variable [PrismAPI] [IsGalois ℚ E.K] [Nonempty ι] {l : Sector ι} {δ : ℝ} {y : E.Ω → ℤ}
 
 /-- Dial-independent single product. -/
-theorem dyed (est : Estate E.kit) (g : τ.Good X)
-    (hl : 0 ≤ L) (hh : 2 ≤ H) (hw : 0 ≤ w)
-    (max : ∀ i, w * (H^3)^(2 * Fintype.card ι) * Real.exp (T.width i) ≤ Real.exp L)
+theorem dyed
+    (est : Estate E.kit) (g : τ.Good X) (hl : 0 ≤ L) (hh : 2 ≤ H) (hw : 0 ≤ w)
+    (max : ∀ i, w * (H ^ 3) ^ (2 * Fintype.card ι) * Real.exp (T.width i) ≤ Real.exp L)
     (live : τ.Live X x) (live' : τ.Live X y)
-    (c : Clear k T r w x) (a : Flake l y)
-    (box : ∃ c w, z.carrier = rect c w) (h : Grazes k l z δ)
-    (hn : 0 ≤ δ) (hs : δ ≤ 1/2) :
-    Shaded τ X z T (r + 2*δ) (w * (H^3)^(2 * Fintype.card ι))
+    (c : Clear k T r w x)
+    (a : Flake l y) (box : ∃ c w, z.carrier = rect c w) (h : Grazes k l z δ) (hn : 0 ≤ δ)
+    (hs : δ ≤ 1 / 2)
+    : Shaded τ X z T (r + 2 * δ) (w * (H ^ 3) ^ (2 * Fintype.card ι))
       ((2 * Fintype.card ι : ℝ) * (Nat.card A * (spillage L H * (E.D / E.Z))))
       (stroke z m x y) := by
-  obtain ⟨K,n,b,d,p,s,e⟩ := peel_path k l box
-  have u : w * (H^3)^n ≤ w * (H^3)^(2 * Fintype.card ι) := by
+  obtain ⟨K, n, b, d, p, s, e⟩ := peel_path k l box
+  have u : w * (H ^ 3) ^ n ≤ w * (H ^ 3) ^ (2 * Fintype.card ι) := by
     gcongr; exact one_le_pow₀ (by linarith)
-  refine Shaded.mono (to_shade (x := mix x y) est g hl hh p hw
-    (fun i => (mul_le_mul_of_nonneg_right u (Real.exp_pos _).le).trans (max i))
-    ?_ ?_ .zero (live.map₂ live' (fun x y i => x i * y)) (live_const fun _ _ => rfl)
-    (g.H_zero fun _ _ => rfl).le ?_ (fun e => (s.ne' e).elim) ?_) le_rfl u ?_
+  refine Shaded.mono
+    (to_shade (x := mix x y) est g hl hh p hw
+      (fun i => (mul_le_mul_of_nonneg_right u (Real.exp_pos _).le).trans (max i))
+      ?_ ?_ .zero (live.map₂ live' (fun x y i => x i * y)) (live_const fun _ _ => rfl)
+      (g.H_zero fun _ _ => rfl).le ?_
+      (fun e => (s.ne' e).elim)
+      ?_)
+    le_rfl u ?_
   · intro v i
-    rw [mix, Int.cast_mul,abs_mul]
+    rw [mix, Int.cast_mul, abs_mul]
     exact (mul_le_of_le_one_right (abs_nonneg _) (a.fits v)).trans (c.fits v i)
   · exact ((c.typed.mono b).pair (a.typed.mono d)).map (fun v i => v.1 i * v.2)
   · rw [add_zero]

@@ -44,8 +44,8 @@ end Existence
 /-- The environment existence theorem. -/
 theorem existence : Existence := by
   intro W hw
-  obtain ⟨a,b,rfl⟩ : ∃ a b, W = shortCurve a b :=
-    ⟨W.a₄,W.a₆, by ext <;> simp [shortCurve,hw.1,hw.2.1,hw.2.2.1]⟩
+  obtain ⟨a, b, rfl⟩ : ∃ a b, W = shortCurve a b :=
+    ⟨W.a₄, W.a₆, by ext <;> simp [shortCurve, hw.1, hw.2.1, hw.2.2.1]⟩
   have hd := hw.2.2.2
   rw [shortCurve_delta] at hd
   have nd := right_ne_zero_of_mul hd

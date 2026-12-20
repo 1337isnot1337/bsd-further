@@ -19,8 +19,7 @@ instance [F.Linear K] [P.Linear K] : (F.comp P).Linear K := by
   rw [comp_toMap]
   infer_instance
 
-theorem linear_comp_iff_left [P.Linear K] :
-    (F.comp P).Linear K ↔ F.Linear K :=
+theorem linear_comp_iff_left [P.Linear K] : (F.comp P).Linear K ↔ F.Linear K :=
   F.toMap.linear_comp_iff_left P.toMap
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Strong

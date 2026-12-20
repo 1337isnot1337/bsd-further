@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Current
@@ -9,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Config Clock Filter
 open scoped Topology NumberField
 
@@ -18,11 +18,9 @@ variable {Ω Ω' α β : Type}
 
 open Flow (Test Read Ctx Request)
 
-
 namespace Kit
 
 variable {k : Kit C} (c d : Ctx k.flow)
-
 
 variable [Finite Ω] [Nonempty Ω] {x : Reel C Ω α}
 
@@ -177,7 +175,9 @@ lemma copies_joint (hx : x.Ready) (z : Ctx k.flow) (g : (Fin n → α) × z.Ω �
   exact ((k.copies_iso hx n).prod (.refl _)).H ((hx.copies n).roll.prod (rig_ready z).roll) g
 
 variable {A : Type} [Finite Ω'] [Nonempty Ω'] {y : Reel C Ω' β}
-variable (hx : x.Ready) {f : α → A} (hf : Function.Surjective f)
+variable
+  (hx : x.Ready)
+  {f : α → A} (hf : Function.Surjective f)
   (hy : y.Ready)
   {T : Config S K ((Fin n → α) × β)} (hT : T.Good)
 
@@ -222,7 +222,7 @@ theorem Traffic.grading (tr : k.Traffic) : Grading k.setup where
   liquid a := ticket_mono a
   merge c := ⟨jointDesk c, tr.merge c⟩
   image d f := tr.image (st d).ready f
-  reveal d f := ⟨_,_,tr.kernel (st d).ready f,tr.block (st d).ready f⟩
+  reveal d f := ⟨_, _, tr.kernel (st d).ready f, tr.block (st d).ready f⟩
 
 end Kit
 

@@ -12,13 +12,12 @@ open Sheet Eul
 
 variable {T : Tower} {C : Sheet} [C.Tensor] [C.Tag]
 
-def Tagged (Y : Tests T C) : Prop :=
-  ∀ ⦃S⦄, Batch S → (Y S).Colors (⋃ e ∈ S, {(e.a : ℝ)})
+def Tagged (Y : Tests T C) : Prop := ∀ ⦃S⦄, Batch S → (Y S).Colors (⋃ e ∈ S, {(e.a : ℝ)})
 
 variable {Y : Tests T C}
 
-theorem Tagged.footprint (h : Y.Tagged) {S} (hs : Batch S) :
-    (Y S).Colors ((fun n : ℕ => (n : ℝ)) '' (footprint S : Set ℕ)) := by
+theorem Tagged.footprint (h : Y.Tagged) {S} (hs : Batch S)
+    : (Y S).Colors ((fun n : ℕ => (n : ℝ)) '' (footprint S : Set ℕ)) := by
   intro u hu
   refine (h hs hu).mono (Set.iUnion_subset fun e => Set.iUnion_subset fun he => ?_)
   exact Set.singleton_subset_iff.mpr ⟨e.a, supp_subset he e.a_mem, rfl⟩

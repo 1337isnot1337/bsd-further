@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Chorus.Build
 
@@ -24,8 +25,7 @@ variable (T : Theater S v α) (base : Log S L α)
 variable {ts : Multiset (Test S L α)} {p : Tape S L α}
 
 /-- Semantic test target. -/
-def Passes (ts : Multiset (Test S L α)) (u : Log S L α) :=
-  ∀ t ∈ ts, Pass (T.showAt u).profile t
+def Passes (ts : Multiset (Test S L α)) (u : Log S L α) := ∀ t ∈ ts, Pass (T.showAt u).profile t
 
 /-- Can buy tests by paying for a fresh implementation. -/
 lemma enter (held : ∀ t ∈ ts, (t : Test S L α).Held T.c)

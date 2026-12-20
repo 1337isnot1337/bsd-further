@@ -228,8 +228,7 @@ variable {d e : Deg L ℝ}
 section Usc
 variable [TopologicalSpace L]
 
-def Usc (d : Deg L ℝ) : Prop :=
-  IsClosed {p : L × ℝ | d.Reg p.1 ∧ p.2 ≤ d.deg p.1}
+def Usc (d : Deg L ℝ) : Prop := IsClosed {p : L × ℝ | d.Reg p.1 ∧ p.2 ≤ d.deg p.1}
 
 lemma Good.usc [Lattice L] [OrderBot L] (h : d.Good) : d.Usc := h.closed
 

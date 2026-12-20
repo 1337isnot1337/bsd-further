@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.WAPI
 public import OAI.NumberTheory.RankCircuits.Config.Basic
@@ -17,9 +18,9 @@ namespace Hoist
 
 /-- Long uniform walls. -/
 def Long (N : Word S (Cp p) α → ℝ) (t : ℝ) :=
-  ∀ (F : Frame S) (U) (u : IsCell U), ∀ a : ℝ, a < 0 → (∀ q ∈ U, q.fst ≤ a) →
-  ∀ f, (∀ i, ‖f i‖ ≤ 1) →
-    N ((Word.leaf f).cut F U u) ≤ Real.exp (t*a)
+  ∀ (F : Frame S) (U) (u : IsCell U), ∀ a : ℝ,
+    a < 0 → (∀ q ∈ U, q.fst ≤ a)
+      → ∀ f, (∀ i, ‖f i‖ ≤ 1) → N ((Word.leaf f).cut F U u) ≤ Real.exp (t * a)
 
 /-- Limiting forwardness: ghost evaluation has to vanish after
 projection strictly negative. -/

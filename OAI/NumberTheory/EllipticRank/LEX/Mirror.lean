@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Blank
@@ -30,8 +31,10 @@ lemma join_iso :
   ⟨_, (Kit.prod_zero_iso c.ctx d.ctx).symm.trans ((join g).iso 0)⟩
 end
 
-/-- Keeping the c-port on d. Useful when wanting total height
-to count only c. -/
+/--
+Keeping the c-port on d. Useful when wanting total height
+to count only c.
+-/
 def mirror (c d : E.Chart) := d.reel.screen (c.read ∘ d.emb)
 
 lemma echo (l : c ⊆ d) : (mirror c d).Echo c.reel := by

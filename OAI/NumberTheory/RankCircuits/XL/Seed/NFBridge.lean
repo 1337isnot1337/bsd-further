@@ -84,11 +84,10 @@ lemma eventually_smul (a : Emb K) (g : GQ) : ∀ᶠ h in 𝓝 g, h • a = g •
 
 end Emb
 
-structure IsPlaceMap {K : Type} [Field K] [NumberField K] (p : Nat.Primes)
-    (v : Emb K → V K) : Prop where
+structure IsPlaceMap {K : Type} [Field K] [NumberField K] (p : Nat.Primes) (v : Emb K → V K)
+    : Prop where
   prime : ∀ a, (v a).p = p
-  norm_pow : ∀ a : Emb K, ∀ x : K, x ≠ 0 →
-    ‖via p (a x)‖ ^ (v a).e = (p.val : ℝ) ^ (-(v a).ord x)
+  norm_pow : ∀ a : Emb K, ∀ x : K, x ≠ 0 → ‖via p (a x)‖ ^ (v a).e = (p.val : ℝ) ^ (- (v a).ord x)
   fiber : ∀ a b, v a = v b ↔ ∃ g : GLoc p, loc p g • a = b
   count : ∀ w : V K, w.p = p → Set.ncard {a | v a = w} = w.e * w.f
   inertia_count : ∀ a, Set.ncard {b | ∃ g ∈ inertia p, loc p g • a = b} = (v a).e

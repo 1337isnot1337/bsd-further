@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Reading
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Cone
@@ -42,16 +43,11 @@ namespace Study
 variable (s : Study)
 
 /-- First diagram. -/
-@[expose] def D : Diagram s.E s.L where
+@[expose]
+def D : Diagram s.E s.L where
   stem := s.stem
-  root x := {
-    bare := s.swatch x (.axis .empty) 1
-    bareC _ c := s.swatchC x c (.axis .empty) 1
-  }
-  shoot x v := {
-    cone P := s.swatch x (.column v P)
-    coneC _ c P := s.swatchC x c (.column v P)
-  }
+  root x := { bare := s.swatch x (.axis .empty) 1, bareC _ c := s.swatchC x c (.axis .empty) 1 }
+  shoot x v := { cone P := s.swatch x (.column v P), coneC _ c P := s.swatchC x c (.column v P) }
 
 abbrev arena := s.D.arena s.p s.X.cost s.X.delta
 
@@ -72,12 +68,11 @@ structure Focus (j : s.Ax) (v : QRow ℕ) : Prop where
   row : h.r.row j = v
 
 /-- Residual packets. -/
-abbrev packet (B : Box) : h.Batch :=
-  fun i => (h.page i).packet (s.p.w x) B Set.univ
+abbrev packet (B : Box) : h.Batch := fun i => (h.page i).packet (s.p.w x) B Set.univ
 
 /-- Residual cones. -/
-abbrev cone (j : s.Ax) (P : s.Pt) (β : ℝ) (B : Box) : h.Batch :=
-  fun i => (h.page i).cone (s.p.w x) j Set.univ P β B
+abbrev cone (j : s.Ax) (P : s.Pt) (β : ℝ) (B : Box) : h.Batch := fun i =>
+  (h.page i).cone (s.p.w x) j Set.univ P β B
 
 section
 variable [GeometryAPI]

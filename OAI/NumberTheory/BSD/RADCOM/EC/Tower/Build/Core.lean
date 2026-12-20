@@ -15,8 +15,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tower.Construction.Raw
 
 open CategoryTheory AG AG.Space Filter
 
-variable {T : Tower} (R : Raw T) {D D' n : ℕ} {W : HMat ℕ} {L M : Line T.X}
-  {s t : T.X.Fn}
+variable {T : Tower} (R : Raw T) {D D' n : ℕ} {W : HMat ℕ} {L M : Line T.X} {s t : T.X.Fn}
 
 private lemma one (hD : 0 < D) : R.send D 0 1 = 1 := by
   apply R.inj
@@ -140,8 +139,8 @@ private abbrev core : T.CoreBridge where
   levelLine_add _ h := by unfold Tower.levelLine; rw [smul_add, T.E.width_add kbI h]
   levelSection := R.inverse
   levelSection_mem := R.inverse_mem
-  ofSection_level_mem hD h s := by rw [R.level_eq ⟨hD,h⟩]; exact ⟨s,rfl⟩
-  levelSection_ofSection hD h := R.inverse_send ⟨hD,h⟩
+  ofSection_level_mem hD h s := by rw [R.level_eq ⟨hD, h⟩]; exact ⟨s, rfl⟩
+  levelSection_ofSection hD h := R.inverse_send ⟨hD, h⟩
   ofSection_levelSection := R.send_inverse
 
 private lemma seeds : @Seeds T R.core :=

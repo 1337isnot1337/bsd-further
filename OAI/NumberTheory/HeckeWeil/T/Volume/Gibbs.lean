@@ -21,8 +21,7 @@ variable {I : Type} [Fintype I] {w : ℝ}
 
 variable [Nonempty I]
 
-def mix (w : ℝ) (x : I → ℝ) :=
-  w * (Real.log (∑ i, Real.exp (x i / w)) - Real.log (Nat.card I))
+def mix (w : ℝ) (x : I → ℝ) := w * (Real.log (∑ i, Real.exp (x i / w)) - Real.log (Nat.card I))
 
 /-- The continuous divided difference handles terms equal to their limit. -/
 private lemma scaled {f w x : ℝ → ℝ} {a b d : ℝ} (hf : HasDerivAt f d a)

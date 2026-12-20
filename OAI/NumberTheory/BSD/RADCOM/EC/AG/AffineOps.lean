@@ -75,8 +75,8 @@ lemma IsAffine.prod (hX : X.IsAffine) (hY : Y.IsAffine) : (X.prod Y).IsAffine :=
 
 section
 
-def baseReg (X : Space A) (B : Type) [CommRing B] [Algebra A B] :
-    B ⊗[A] X.Reg →ₐ[B] (X.base (algebraMap A B)).Reg :=
+def baseReg (X : Space A) (B : Type) [CommRing B] [Algebra A B]
+    : B ⊗[A] X.Reg →ₐ[B] (X.base (algebraMap A B)).Reg :=
   let φ := algebraMap A B
   let : Algebra A (X.base φ).Reg := ((algebraMap B _).comp φ).toAlgebra
   have : IsScalarTower A B (X.base φ).Reg := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
@@ -130,16 +130,14 @@ section pi
 variable {I J : Type}
 
 def piEmptyIso (F : I → Space A) [IsEmpty I] : pi F ≅ pt A :=
-  (toPt _).isoOfBijective (fun _ =>
-    ⟨fun _ _ _ => funext isEmptyElim, fun _ => ⟨fun i => isEmptyElim i, rfl⟩⟩)
+  (toPt _).isoOfBijective
+    (fun _ => ⟨fun _ _ _ => funext isEmptyElim, fun _ => ⟨fun i => isEmptyElim i, rfl⟩⟩)
 
-def piOptionIso (F : Option I → Space A) :
-    pi F ≅ (F none).prod (pi fun i => F (some i)) :=
+def piOptionIso (F : Option I → Space A) : pi F ≅ (F none).prod (pi fun i => F (some i)) :=
   ((proj F none).pair (Hom.pi (fun i => proj F (some i)))).isoOfBijective
     (fun S => (Equiv.piOptionEquivProd (β := fun i => F i S)).bijective)
 
-def piIndexIso (e : I ≃ J) (F : J → Space A) :
-    pi F ≅ pi (fun i => F (e i)) :=
+def piIndexIso (e : I ≃ J) (F : J → Space A) : pi F ≅ pi (fun i => F (e i)) :=
   (Hom.pi (fun i => proj F (e i))).isoOfBijective
     (fun S => (Equiv.piCongrLeft (fun j => F j S) e).symm.bijective)
 
@@ -161,8 +159,9 @@ section closed
 def closed (s : Set X.Reg) : X.Sub where
   mem x := ∀ f ∈ s, evalReg x f = 0
   map_mem g x h f hf := by
-    exact (f.property ⟨g,x⟩).trans (show g (fun i => evalReg (x i) f) = 0 by
-      rw [show (fun i => evalReg (x i) f) = 0 from funext fun i => h i f hf, map_zero])
+    exact (f.property ⟨g, x⟩).trans
+      (show g (fun i => evalReg (x i) f) = 0 by
+        rw [show (fun i => evalReg (x i) f) = 0 from funext fun i => h i f hf, map_zero])
 
 lemma closed_span_le (s : Set X.Reg) :
     Ideal.span s ≤ RingHom.ker (closed s).ι.reg :=
@@ -216,8 +215,7 @@ section invert
 def invert (M : Submonoid X.Reg) : X.Sub where
   mem x := ∀ f ∈ M, IsUnit (evalReg x f)
   map_mem g x h f hf := by
-    have e : evalReg (X.map g x) f = g (fun i => evalReg (x i) f) :=
-      f.property ⟨g,x⟩
+    have e : evalReg (X.map g x) f = g (fun i => evalReg (x i) f) := f.property ⟨g, x⟩
     rw [e]
     exact (Pi.isUnit_iff.mpr fun i => h i f hf).map g
 

@@ -69,8 +69,7 @@ def Zoned (Y : Lat V) : Prop := ∀ f, Stable (g.zone f) Y
 variable [C.Length] [Fintype I] [DecidableEq I] (A : Atlas I Λ)
 
 /-- Scalar degree for a test of the section block. -/
-abbrev price (X : (1 : Beta).Form I) : Deg (Lat V) ℝ :=
-  (g.dLat A).test X
+abbrev price (X : (1 : Beta).Form I) : Deg (Lat V) ℝ := (g.dLat A).test X
 
 lemma price_deg (X Y) : (g.price A X).deg Y = X.dot ((g.d A).deg Y) := rfl
 
@@ -115,13 +114,16 @@ lemma positive_tint (hX : 0 ≤ X) (s) :
   exact congrArg X.dot (Fintype.sum_subtype_add_sum_subtype (· ∈ s)
     (fun l => len (g.lane.cut {l}) • A.cost l))
 
-/-- The line and cost difference depends only on the mask values,
-and the scalar cost difference is the constant `c`. -/
-structure UniformTwist (A A' : Atlas I Λ) (X : (1 : Beta).Form I) (c : ℝ)
-    {J : Type*} (r : J → Set Λ) : Prop where
-  depends (l l') : (∀ j, l ∈ r j ↔ l' ∈ r j) →
-    A'.L l - A.L l = A'.L l' - A.L l' ∧
-    A'.cost l - A.cost l = A'.cost l' - A.cost l'
+/--
+The line and cost difference depends only on the mask values,
+and the scalar cost difference is the constant `c`.
+-/
+structure UniformTwist
+    (A A' : Atlas I Λ) (X : (1 : Beta).Form I) (c : ℝ) {J : Type*} (r : J → Set Λ)
+    : Prop where
+  depends (l l')
+    : (∀ j, l ∈ r j ↔ l' ∈ r j)
+      → A'.L l - A.L l = A'.L l' - A.L l' ∧ A'.cost l - A.cost l = A'.cost l' - A.cost l'
   scalar (l) : X.dot (A'.cost l - A.cost l) = c
 
 variable {A} {A' : Atlas I Λ} {J : Type*} {r : J → Set Λ} {c : ℝ}

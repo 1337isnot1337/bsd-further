@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Virtual.Dominated
@@ -19,31 +20,29 @@ variable {S : Scene} {L : Type} [NormedField L]
 
 open Chip
 
-variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : World S v α}
-  {z w : Sig S L α}
+variable
+  {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : World S v α} {z w : Sig S L α}
 
 namespace World
 
-variable {F : Frame S} {U V : Set F.M} {s : Gates F} {f : Fence F}
-  {x y : ℝ}
+variable {F : Frame S} {U V : Set F.M} {s : Gates F} {f : Fence F} {x y : ℝ}
 
 /-- Support in U. Demand simultaneous steep taps for any fences covering U. -/
 def BandAt (W : World S v α) (x : ℝ) (F : Frame S) (U : Set F.M) (a : W.A x) :=
-  ∀ s : Gates F, U ⊆ region s →
-    ∃ z, W.Eval x z ∧ W.val x z = a ∧ W.Keeps z x s
+  ∀ s : Gates F, U ⊆ region s → ∃ z, W.Eval x z ∧ W.val x z = a ∧ W.Keeps z x s
 
 def band (W : World S v α) (x : ℝ) (F : Frame S) (U : Set F.M) : Submodule L (W.A x) where
   carrier := {a | W.BandAt x F U a}
-  zero_mem' := fun _ _ => ⟨0,W.eval_zero x,W.val_zero x,W.keeps_zero _ _⟩
+  zero_mem' := fun _ _ => ⟨0, W.eval_zero x, W.val_zero x, W.keeps_zero _ _⟩
   add_mem' := by
     intro a b ha hb s h
-    obtain ⟨z,hz,rfl,gz⟩ := ha s h
-    obtain ⟨w,hw,rfl,gw⟩ := hb s h
-    exact ⟨z+w,hz.add hw,hz.val_add hw,gz.add gw⟩
+    obtain ⟨z, hz, rfl, gz⟩ := ha s h
+    obtain ⟨w, hw, rfl, gw⟩ := hb s h
+    exact ⟨z + w, hz.add hw, hz.val_add hw, gz.add gw⟩
   smul_mem' := by
     intro r a ha s h
-    obtain ⟨z,hz,rfl,g⟩ := ha s h
-    exact ⟨_,hz.smul r,hz.val_smul r,g.smul r⟩
+    obtain ⟨z, hz, rfl, g⟩ := ha s h
+    exact ⟨_, hz.smul r, hz.val_smul r, g.smul r⟩
 
 lemma wrong_zero (p : Path U s) (sub : U ⊆ f.side) (hz : W.Eval x z)
     (h : W.Guard z (insert f.flip s)) : W.val x z = 0 := by

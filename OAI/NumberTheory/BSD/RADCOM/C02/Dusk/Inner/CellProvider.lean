@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Cell
@@ -14,7 +15,6 @@ open scoped RealInnerProductSpace Pointwise
 
 variable {S : Scene} {F : Frame S} {p : Nat.Primes}
 variable {α : Type} [Finite α] [Nonempty α]
-
 
 open Witt
 
@@ -42,7 +42,6 @@ private lemma deep_force [TransferAPI.{1}] {T : Scene} {M : Model.{1} T (Cp p)}
 
 private def Bill (x : F.M) (f : α → D) (U : Set F.M) (l k : Rows p D) :=
   cellRows F x f U k ≤ cellRows F x f U l + cash ((k.len - l.len) * (Λ _).real U)
-
 
 variable {x : F.M} {f : α → D} {l k j : Rows p D}
 omit [Finite α] [Nonempty α] in

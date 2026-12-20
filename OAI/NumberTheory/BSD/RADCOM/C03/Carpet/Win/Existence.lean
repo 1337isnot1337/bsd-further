@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Trial
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Milestones
@@ -21,15 +22,14 @@ namespace Lex
 variable (σ : Setup P)
 
 def Feasible (i : Ticket P) (prev : ∀ j, j < i → ℝ) (v : ℝ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ s : Finset (Ticket P),
-    ∃ B : Ballot σ, B.tol ≤ ε ∧
-      (∀ j ∈ s, ∀ h : j < i, prev j h ≤ B.score j + ε) ∧ v ≤ B.score i + ε
+  ∀ ε : ℝ,
+    0 < ε
+      → ∀ s : Finset (Ticket P), ∃ B : Ballot σ,
+        B.tol ≤ ε ∧ (∀ j ∈ s, ∀ h : j < i, prev j h ≤ B.score j + ε) ∧ v ≤ B.score i + ε
 
-def options (i : Ticket P) (prev : ∀ j, j < i → ℝ) :=
-  {v | Feasible σ i prev v}
+def options (i : Ticket P) (prev : ∀ j, j < i → ℝ) := {v | Feasible σ i prev v}
 
-def target : Ticket P → ℝ :=
-  wellFounded_lt.fix fun i prev => sSup (options σ i prev)
+def target : Ticket P → ℝ := wellFounded_lt.fix fun i prev => sSup (options σ i prev)
 
 def opts (i : Ticket P) := options σ i (fun j _ => target σ j)
 
@@ -96,8 +96,7 @@ namespace Restrict
 section
 variable {L : Type*} [RankLat L] (u v x : L)
 
-def bonus (s : ℝ) (u v x : L) :=
-  2 * (len (x ⊓ u) + len (x ⊓ v)) - s * len x
+def bonus (s : ℝ) (u v x : L) := 2 * (len (x ⊓ u) + len (x ⊓ v)) - s * len x
 
 lemma sort : len (x ⊓ u) + len (x ⊓ v) ≤ len (x ⊓ (u ⊓ v)) + len (x ⊓ (u ⊔ v)) := by
   have h := gap_sort x x u v
@@ -211,16 +210,18 @@ def dat : CarpetData S where
   Cut A := ↥(locus W A)
   rankLat A := by
     let L := ↥(locus W A)
-    let : ValLat L :=
-      { Subtype.lattice (sup_mem h) (inf_mem h) with
-        len := fun x => len x.val
-        len_mono := fun _ _ e => len_mono e
-        len_val := fun x y => len_val x.val y.val }
-    let : BoundedOrder L :=
-      { bot := ⟨_, bot_mem h⟩
-        bot_le := fun x => show ⊥ ≤ x.val from bot_le
-        top := ⟨_, top_mem h⟩
-        le_top := fun x => show x.val ≤ ⊤ from le_top }
+    let : ValLat L := {
+      Subtype.lattice (sup_mem h) (inf_mem h) with
+      len := fun x => len x.val
+      len_mono := fun _ _ e => len_mono e
+      len_val := fun x y => len_val x.val y.val
+    }
+    let : BoundedOrder L := {
+      bot := ⟨_, bot_mem h⟩
+      bot_le := fun x => show ⊥ ≤ x.val from bot_le
+      top := ⟨_, top_mem h⟩
+      le_top := fun x => show x.val ≤ ⊤ from le_top
+    }
     let : CompleteSpace L := isClosed_closure.isComplete.completeSpace_coe
     exact RankLat.of L (show len (⊥ : W.Q.Cut A) = 0 from len_bot_eq)
       (fun x y => dist_eq_d1 x.val y.val)
@@ -298,8 +299,7 @@ def ballot : Ballot σ where
   tol := W.tol
   tol_nonneg := W.tol_nonneg
   tol_le := W.tol_le
-  sym := ⟨fun _ _ _ => split h (W.sym.split_ctx ..),
-    fun _ _ _ => move h (W.sym.braid_ctx ..)⟩
+  sym := ⟨fun _ _ _ => split h (W.sym.split_ctx ..), fun _ _ _ => move h (W.sym.braid_ctx ..)⟩
   total A := W.total A
   glide g := ⟨g.iso, g.nonneg, fun H => move h ((W.glide g).move_whisker H)⟩
   band hn := band h hn

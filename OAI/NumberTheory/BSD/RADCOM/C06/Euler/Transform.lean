@@ -21,8 +21,9 @@ variable {T : Tower} {C D : Sheet}
 
 namespace Pen
 namespace Sound
-variable [C.Linear KB] [T.Laws] {F : Pen T C} {P : C.Ob → Prop} {ν : C.Ob → ℝ}
-  (h : F.Sound P) (hν : AdditiveOn P ν)
+variable
+  [C.Linear KB] [T.Laws]
+  {F : Pen T C} {P : C.Ob → Prop} {ν : C.Ob → ℝ} (h : F.Sound P) (hν : AdditiveOn P ν)
 variable {S : Finset ℕ} {Q : QMat ℕ ℕ} {u b : HMat ℕ}
 include h hν
 

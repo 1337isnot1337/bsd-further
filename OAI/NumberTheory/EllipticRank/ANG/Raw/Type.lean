@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Offer
@@ -27,8 +28,7 @@ variable {k l : Sector ι}
 def Hue (a : Chart S ι) (x : Station C α) (k : Sector ι) (f : α → A) : Prop :=
   ∀ p : Face ι, (∀ s ∈ k, p (dir s) ≤ 0) → solo x a f p = 0
 
-def cold (x : Station C α) : Booth C α :=
-  ⟨x,none,simpleLab C _,0⟩
+def cold (x : Station C α) : Booth C α := ⟨x, none, simpleLab C _, 0⟩
 
 lemma cold_q (x : Station C α) (h : u.Good) :
     (cold x).q u = x.reel.price .cold u := by

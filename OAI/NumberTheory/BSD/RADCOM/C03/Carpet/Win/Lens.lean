@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Tint
 
@@ -66,7 +67,7 @@ lemma bounds (A) : T.Q.right L.a A ≤ T.Q.right L.b A :=
   T.Q.monotone_right _ _ L.le
 
 structure Cut (A : S.Obj) where
-  val : T.Q.Cut (H*A)
+  val : T.Q.Cut (H * A)
   lower : T.Q.right L.a A ≤ val
   upper : val ≤ T.Q.right L.b A
 
@@ -103,8 +104,8 @@ instance : BoundedOrder (L.Cut A) where
 
 instance : ValLat (L.Cut A) where
   len x := (len x.val - len (T.Q.right L.a A)) / L.width
-  len_mono _ _ h := div_le_div_of_nonneg_right
-    (sub_le_sub (len_mono (val_le.mpr h)) le_rfl) L.pos.le
+  len_mono _ _ h :=
+    div_le_div_of_nonneg_right (sub_le_sub (len_mono (val_le.mpr h)) le_rfl) L.pos.le
   len_val x y := by
     rw [← add_div, ← add_div, val_inf, val_sup, OAI.NumberTheory.ShaFiniteness.interval_len_val]
 
@@ -116,8 +117,9 @@ lemma length_mul (x : L.Cut A) :
   div_mul_cancel₀ _ L.pos.ne'
 
 instance : Strict (L.Cut A) where
-  strictMono_len := fun x y h => (div_lt_div_iff_of_pos_right L.pos).mpr
-    (sub_lt_sub_right (strictMono_len (show x.val < y.val from h)) _)
+  strictMono_len := fun x y h =>
+    (div_lt_div_iff_of_pos_right L.pos).mpr
+      (sub_lt_sub_right (strictMono_len (show x.val < y.val from h)) _)
 
 instance : MetricSpace (L.Cut A) := rankMetric _
 
@@ -214,9 +216,8 @@ lemma total (A) : (L.D A).deg ⊤ = T.Q.total A := by
 
 /-! ## Local grading -/
 
-def grade (z : T.Q.Cut (H*A)) : L.Cut A :=
-  ⟨T.Q.right L.a A ⊔ T.Q.right L.b A ⊓ z, le_sup_left,
-    sup_le (L.bounds A) inf_le_left⟩
+def grade (z : T.Q.Cut (H * A)) : L.Cut A :=
+  ⟨T.Q.right L.a A ⊔ T.Q.right L.b A ⊓ z, le_sup_left, sup_le (L.bounds A) inf_le_left⟩
 
 def dot (x : T.Q.Cut A) := L.grade (T.Q.left H x)
 

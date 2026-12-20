@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.QGroup
 
@@ -53,10 +54,8 @@ def ofClosed {G : QGroup} (K : Subgroup G) (h : IsClosed (K : Set G)) : QGroup w
   norm_eq_one' := by rintro _ ⟨q, -, rfl⟩; simp
   isClosed' := (h.isCompact.image continuous_subtype_val).isClosed
   one_mem' := ⟨1, K.one_mem, rfl⟩
-  mul_mem' := by
-    rintro _ _ ⟨p, hp, rfl⟩ ⟨q, hq, rfl⟩; exact ⟨p * q, K.mul_mem hp hq, rfl⟩
-  inv_mem' := by
-    rintro _ ⟨p, hp, rfl⟩; exact ⟨p⁻¹, K.inv_mem hp, rfl⟩
+  mul_mem' := by rintro _ _ ⟨p, hp, rfl⟩ ⟨q, hq, rfl⟩; exact ⟨p * q, K.mul_mem hp hq, rfl⟩
+  inv_mem' := by rintro _ ⟨p, hp, rfl⟩; exact ⟨p⁻¹, K.inv_mem hp, rfl⟩
 
 @[simp] lemma coe_mem_ofClosed {G : QGroup} (K : Subgroup G) (h : IsClosed (K : Set G)) (q : G) :
     (q : ℍ) ∈ ofClosed K h ↔ q ∈ K :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.LP.Seed
@@ -115,7 +116,7 @@ lemma hardFactor (h : Large C y) :
     have pow : y^5 ≤ (y+1)^5 := by gcongr; linarith
     linear_combination (2*(y+1))^4*cy' + 16*y*pow
 
-def upCost (M X y : ℝ) := X - 2*exp (-y) + 16*y^6*M⁻¹
+def upCost (M X y : ℝ) := X - 2 * exp (-y) + 16 * y ^ 6 * M⁻¹
 
 lemma upStep (h : Large C y) (hm : 1 ≤ M) (law : Hard R M C (fun _ => 0))
     (r : Reach R (upCost M X y) (exp (-2*y))) :

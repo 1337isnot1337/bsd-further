@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Session
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.W.Slope
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -66,8 +66,8 @@ namespace Session
 variable [Finite Ω] [Nonempty Ω] {x y : Session S v Ω} {R : Arena C v.2}
 variable {l : WLabel S} {c c' h d : ℝ} {f g : Ω → Ainf v.1} {j : ℤ}
 
-def Has (x : Session S v Ω) (R : Arena C v.2) (c : ℝ) (l : WLabel S)
-    (h d : ℝ) (f : Ω → Ainf v.1) : Prop :=
+def Has (x : Session S v Ω) (R : Arena C v.2) (c : ℝ) (l : WLabel S) (h d : ℝ) (f : Ω → Ainf v.1)
+    : Prop :=
   Pass (R.N x.c x.ts c) l h d f
 
 lemma has_comp {a : Ω → α} {b : α → Ainf v.1} :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Radar.Mixer
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Local
@@ -36,7 +37,7 @@ local notation "L" => Real.log 2
 
 variable [Fintype A.Wire]
 
-variable (r : g.Ready C d) (small : d ≤ 1/4)
+variable (r : g.Ready C d) (small : d ≤ 1 / 4)
 variable (h : P.Shield d c) (acc : Accepts R c ts x) (ok : Valid c ts)
 variable (j : B.F.Entry)
 variable (tap : c.Holds (S.core beat) (P.air j))

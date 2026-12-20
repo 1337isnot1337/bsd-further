@@ -23,7 +23,8 @@ variable {E F : Type*}
 variable [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-@[expose] def tangent (p : Poly E) (x : E) : E →L[ℝ] ℝ where
+@[expose]
+def tangent (p : Poly E) (x : E) : E →L[ℝ] ℝ where
   toFun v := (d v • p) x
   map_add' v w := by rw [map_add, add_smul, add_apply]
   map_smul' r v := by rw [map_smul, smul_assoc, smul_apply]; rfl
@@ -32,8 +33,8 @@ variable [NormedAddCommGroup F] [NormedSpace ℝ F]
 @[simp] lemma tangent_apply (p : Poly E) (x v : E) :
     p.tangent x v = (d v • p) x := rfl
 
-@[expose] def Homog (p : Poly E) (k : ℕ) : Prop :=
-  ∀ (r : ℝ) (x : E), p (r • x) = r^k * p x
+@[expose]
+def Homog (p : Poly E) (k : ℕ) : Prop := ∀ (r : ℝ) (x : E), p (r • x) = r ^ k * p x
 
 variable {p q : Poly E} {k l : ℕ}
 

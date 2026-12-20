@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Voyage
@@ -40,8 +41,7 @@ namespace Voyage
 
 variable {b : Bay p} {goal N} (v : Voyage b goal N) {q : Primes}
 
-def Tracks (W V : b.packets) : Prop :=
-  ∀ q ∈ v.locked, W.profile q = V.profile q
+def Tracks (W V : b.packets) : Prop := ∀ q ∈ v.locked, W.profile q = V.profile q
 
 variable [Inertia]
 

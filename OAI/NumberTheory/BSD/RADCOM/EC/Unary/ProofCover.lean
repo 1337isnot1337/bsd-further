@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Factor
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Sections
@@ -14,16 +15,16 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open AG CategoryTheory Function
 
 public class UnaryDivide : Prop where
-  divide {E : Curve} {F : Type} [Field F] [E.Smooth F]
+  divide
+    {E : Curve} {F : Type} [Field F] [E.Smooth F]
     {L : Line (E.X F)} {s : (E.X F).Fn} (hs : s ∈ L.sects)
-    {ι : Type} [Fintype ι] (x : ι → E.Point F) (hi : Injective x)
-    (hx : ∀ i, s (R := .self F) (x i).toProj = 0) :
-    ∃ u ∈ (L - ∑ i, E.thetaAt (x i).toProj).sects, s = (∏ i, E.zAt (x i).toProj) * u
+    {ι : Type} [Fintype ι]
+    (x : ι → E.Point F) (hi : Injective x) (hx : ∀ i, s (R := .self F) (x i).toProj = 0)
+    : ∃ u ∈ (L - ∑ i, E.thetaAt (x i).toProj).sects, s = (∏ i, E.zAt (x i).toProj) * u
 
 variable {E : Curve} {F : Type} [Field F] [E.Smooth F] {n : ℤ}
 
-private def pullZ (n : ℤ) (a : E.Point F) : (E.X F).Fn :=
-  (n • 𝟙 (E.X F)).comap (E.zAt a.toProj)
+private def pullZ (n : ℤ) (a : E.Point F) : (E.X F).Fn := (n • 𝟙 (E.X F)).comap (E.zAt a.toProj)
 
 private lemma pullZ_mem (a : E.Point F) :
     pullZ n a ∈ ((E.thetaAt a.toProj).pull (n • 𝟙 _)).sects :=
@@ -130,8 +131,7 @@ namespace OAI.NumberTheory.BSD.RADCOM
 public theorem unaryFactor [UnaryDivide] : UnaryFactor where
   factor := pullZ_factor
 
-public theorem unaryCover [UnaryDivide] [CubeLaw] [Unary] [UnaryFactor] :
-    UnaryCover where
+public theorem unaryCover [UnaryDivide] [CubeLaw] [Unary] [UnaryFactor] : UnaryCover where
   surjective _ _ _ _ _ := point_surj
   finite _ _ _ _ _ := point_finite
   card _ _ _ _ _ := point_card

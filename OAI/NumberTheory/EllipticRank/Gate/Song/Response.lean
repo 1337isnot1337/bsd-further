@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Song.Echo
 public import OAI.NumberTheory.EllipticRank.Gate.Wave.Actions
@@ -24,8 +25,7 @@ namespace Band
 variable (o : F.Band) {a b c d : t.stock.Table}
 
 /-- Response entropy small. -/
-def Quiet (L : Lyric (t.S r)) (a b c d) :=
-  ∀ x, (o.response L a b c d x).H ≤ t.s^2
+def Quiet (L : Lyric (t.S r)) (a b c d) := ∀ x, (o.response L a b c d x).H ≤ t.s ^ 2
 
 lemma quiet_square (ha : Gate t.stock a) (hb : Gate t.stock b)
     (hc : Gate t.stock c) (hd : Gate t.stock d)

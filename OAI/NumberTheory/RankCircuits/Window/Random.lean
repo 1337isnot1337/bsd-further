@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Integral
@@ -12,8 +13,8 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
-variable {ι : Type*} [Fintype ι]
+variable
+  {ι : Type*} [Fintype ι]
   {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)]
   (μ : ∀ i, Measure (Ω i)) [∀ i, IsProbabilityMeasure (μ i)]
 

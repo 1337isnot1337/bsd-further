@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Entropy
@@ -21,7 +22,7 @@ namespace Trace
 
 def pre : ℕ → Clock → Clock
   | 0, κ => κ
-  | n+1, κ => Clock.cons 0 (pre n κ)
+  | n + 1, κ => Clock.cons 0 (pre n κ)
 
 private lemma pre_now (n κ) : pre n κ n = κ 0 := by
   induction n with

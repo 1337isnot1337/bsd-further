@@ -95,8 +95,7 @@ open OAI.NumberTheory.Transcendence (tatePeriod tatePeriod_ne_zero)
 structure WeightField (ι : Xcyc →+* ℂ) (τ : ℍ) (a : ℂ) : Prop where
   transcendental : Transcendental ℚ (j τ)
   ne : a ≠ 0
-  sweep {N : ℕ} [NeZero N] (k : ℕ) {f} (hf : Wired N cycConst k f) :
-    f τ / a ^ k ∈ ι.fieldRange
+  sweep {N : ℕ} [NeZero N] (k : ℕ) {f} (hf : Wired N cycConst k f) : f τ / a ^ k ∈ ι.fieldRange
 
 lemma weight_field : ∃ ι τ a, WeightField ι τ a := by
   obtain ⟨τ,ht,ι,hι⟩ := sight
@@ -113,8 +112,8 @@ structure Fleet (ι : Xcyc →+* ℂ) (T : EC.Theta) : Prop where
   transcendental : Transcendental ℚ (pairJ T.pair)
   a : T.A ∈ ι.fieldRange
   b : T.B ∈ ι.fieldRange
-  coords {N : ℕ} [NeZero N] (P : Col N) :
-    T.x (EC.Grid.pair P) ∈ ι.fieldRange ∧ T.y (EC.Grid.pair P) ∈ ι.fieldRange
+  coords {N : ℕ} [NeZero N] (P : Col N)
+    : T.x (EC.Grid.pair P) ∈ ι.fieldRange ∧ T.y (EC.Grid.pair P) ∈ ι.fieldRange
 
 open PeriodPair
 

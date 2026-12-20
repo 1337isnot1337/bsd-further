@@ -137,8 +137,7 @@ lemma factor (s : Finset (Root f)) : ∃ g, Entire g ∧
       split <;> omega
 
 /-- All roots in a closed disk. -/
-def disk (a : ℂ) (r : ℝ) : Finset (Root f) :=
-  (hf.finite (isCompact_closedBall a r)).toFinset
+def disk (a : ℂ) (r : ℝ) : Finset (Root f) := (hf.finite (isCompact_closedBall a r)).toFinset
 
 lemma mem_disk {a R r} : r ∈ hf.disk a R ↔ dist r.val a ≤ R := by
   simp [disk, mem_closedBall]

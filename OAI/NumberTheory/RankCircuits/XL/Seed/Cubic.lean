@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Facet
@@ -16,8 +17,8 @@ variable {M : Type} [Monoid M]
 structure Law (U J : M) : Prop where
   cube : U ^ 3 = 1
   sq : J ^ 2 = 1
-  eight : (U * J)^8 = 1
-  braid : let T := U * J; let S := U * T * U; S * T = T^3 * S
+  eight : (U * J) ^ 8 = 1
+  braid : let T := U * J; let S := U * T * U; S * T = T ^ 3 * S
 
 lemma law : Law u j := ⟨u_cube, j_sq, by decide, by decide⟩
 
@@ -125,7 +126,8 @@ open PadicInt
 private lemma r_ex : ∃ y : ℤ_[trio], toZMod y = 1 ∧ y^2 = -2 :=
   trio_sqrt (by rw [map_neg,map_ofNat]; decide)
 
-@[no_expose] def jaw := r_ex.choose
+@[no_expose]
+def jaw := r_ex.choose
 lemma jaw_sq : jaw^2 = -2 := r_ex.choose_spec.2
 
 private def vu : Mat ℤ_[trio] := !![0,-1; 1,-1]
@@ -156,7 +158,8 @@ private lemma law_lift : Law vu vj where
     rw [vt3,vt,vu]
     simp only [Matrix.mul_fin_two]; ring_nf; rw [jaw_sq]; ring_nf
 
-@[no_expose] def satin : G →* Mat ℤ_[trio] := law_lift.produce.choose
+@[no_expose]
+def satin : G →* Mat ℤ_[trio] := law_lift.produce.choose
 
 lemma satin_u : satin u = !![0,-1; 1,-1] := law_lift.produce.choose_spec.1
 lemma satin_j : satin j = !![-1,1-jaw; 0,1] := law_lift.produce.choose_spec.2

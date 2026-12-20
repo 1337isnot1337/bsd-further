@@ -50,14 +50,14 @@ lemma extendEval {O K α A : Type*} [CommRing O] [Field K] [Finite α]
     change f _ = _
     simp only [f, Function.comp_apply,Algebra.smul_def, ← hs, ← map_mul, ← map_sum,z]⟩
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
   {S : Scene} {p : Nat.Primes} {α : Type} [Finite α]
   (u : Radio K S p α)
 
 def R : Stage K := Microscope.lens u.spectrum u.T
 
-def embed : u.B →+* u.R.A :=
-  (Microscope.embed u.spectrum u.T).toRingHom.comp u.inc
+def embed : u.B →+* u.R.A := (Microscope.embed u.spectrum u.T).toRingHom.comp u.inc
 
 lemma embed_inj : Function.Injective u.embed :=
   (Microscope.embed_inj _ _).comp u.inc_inj
@@ -81,8 +81,7 @@ def tune := u.has_tuner.choose
 
 /-- Hear integral signals. Definitionally tune precomposed with 𝓞 K ⟶ K. -/
 def hear : (α → 𝓞 K) →+* u.R.A :=
-  u.tune.toRingHom.comp
-    (RingHom.pi fun a => (algebraMap (𝓞 K) K).comp (Pi.evalRingHom _ a))
+  u.tune.toRingHom.comp (RingHom.pi fun a => (algebraMap (𝓞 K) K).comp (Pi.evalRingHom _ a))
 
 lemma hear_eq (x : α → 𝓞 K) : u.hear x = u.embed (u.w.signal x) :=
   u.has_tuner.choose_spec x
@@ -109,8 +108,7 @@ lemma tune_rec {β : Type} [Finite β] (f : α → β) (P : u.R.A → Prop)
 
 /-! ## Comparison with integer spectral tests -/
 
-abbrev Coord (K : Type) [Field K] [NumberField K] :=
-  Module.Free.ChooseBasisIndex ℤ (𝓞 K)
+abbrev Coord (K : Type) [Field K] [NumberField K] := Module.Free.ChooseBasisIndex ℤ (𝓞 K)
 
 section
 omit [IsGalois ℚ K]
@@ -124,8 +122,7 @@ end
 
 variable (F : Frame S) (U : Set F.M)
 
-def recd (x : α → 𝓞 K) : u.B :=
-  u.w.M.oe F U (u.w.signal x)
+def recd (x : α → 𝓞 K) : u.B := u.w.M.oe F U (u.w.signal x)
 
 def coord (i : Coord K) : u.B →ₗ[u.A] u.A := Over.coord (RingOfIntegers.basis K) i
 

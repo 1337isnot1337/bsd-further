@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Tide.Cleat
@@ -16,8 +17,7 @@ variable (P : Production) {p : Nat.Primes}
 abbrev laneFactor (I : Type) : ℝ := Nat.card I / (Nat.card P.L : ℝ)
 
 /-- Charge at engine normalization. -/
-def tonnage (A : P.Port p) {I} (X Y : A.Land I) : ℝ :=
-  (∑ v, wt P.K * A.fee X Y v) / P.rent
+def tonnage (A : P.Port p) {I} (X Y : A.Land I) : ℝ := (∑ v, wt P.K * A.fee X Y v) / P.rent
 
 lemma dial_add (a b : FinEmb P.K p → ℝ) :
     P.dialFee p (fun v => a v + b v) = P.dialFee p a + P.dialFee p b := by

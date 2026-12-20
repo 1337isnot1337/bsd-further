@@ -16,9 +16,9 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.C12
 open Sheet Coh Pen Filter
 
-variable {T : Tower} {κ : Type*} {W D : Coh} {H : Ultrafilter κ} {S : Finset ℕ}
-  [Small.{1} κ] [UPTheory] [T.Laws] [Pen.Laws]
-  [W.Core] [D.Core] [D.Linear KB]
+variable
+  {T : Tower} {κ : Type*} {W D : Coh} {H : Ultrafilter κ} {S : Finset ℕ}
+  [Small.{1} κ] [UPTheory] [T.Laws] [Pen.Laws] [W.Core] [D.Core] [D.Linear KB]
   (M : Limit H (fun _ => W) D)
 
 lemma Sandwich.family [W.Linear KB] [M.Linear KB] {F : κ → Pen T W.C}

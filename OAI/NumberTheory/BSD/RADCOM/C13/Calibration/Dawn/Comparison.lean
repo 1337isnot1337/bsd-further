@@ -13,7 +13,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.B.LegalAPI
 # Unary-to-many comparison
 -/
 
-
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn
@@ -75,9 +74,7 @@ lemma slot_mem {w : HMat ℕ} (h : w.DP x.axes) : w ∈ x.slot.dom :=
   let k := (b.valid.toActions.jointLaw x.room.disjoint).slot_pd b.B b.w
   show w ∈ (b.v.slot x.z b.B b.w).dom from k.dom.symm ▸ h.toPD
 
-
-variable [Coh.MarkerAPI] [Coh.HJetAPI] [Pen.Laws]
-    [FormTheory] [PhaseV.ProfileTheory]
+variable [Coh.MarkerAPI] [Coh.HJetAPI] [Pen.Laws] [FormTheory] [PhaseV.ProfileTheory]
 
 lemma compares {a} (ha : x.Spot a)
     (off : ∃ Δ, ∀ g, x.p.tag i g = g + Δ) :
@@ -135,8 +132,9 @@ lemma compares {a} (ha : x.Spot a)
 
 end Target
 
-public theorem comparisonTheory [VMark.JointTheory] [Coh.MarkerAPI] [Coh.HJetAPI]
-    [Pen.Laws] [FormTheory] [PhaseV.ProfileTheory] : ComparisonTheory where
-  compares _ _ _ _ p s off := ⟨p.unary,rfl,rfl,Target.compares p s off⟩
+public theorem comparisonTheory
+    [VMark.JointTheory] [Coh.MarkerAPI] [Coh.HJetAPI] [Pen.Laws] [FormTheory] [PhaseV.ProfileTheory]
+    : ComparisonTheory where
+  compares _ _ _ _ p s off := ⟨p.unary, rfl, rfl, Target.compares p s off⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn

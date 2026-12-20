@@ -27,17 +27,13 @@ namespace Mat
 
 variable {R S : Type*}
 
-def srow (f : Matrix (Σ i, m i) n R) (i) : Matrix (m i) n R :=
-  Matrix.of fun a b => f ⟨i,a⟩ b
+def srow (f : Matrix (Σ i, m i) n R) (i) : Matrix (m i) n R := Matrix.of fun a b => f ⟨i, a⟩ b
 
-def scol (f : Matrix n (Σ i, m i) R) (i) : Matrix n (m i) R :=
-  Matrix.of fun a b => f a ⟨i,b⟩
+def scol (f : Matrix n (Σ i, m i) R) (i) : Matrix n (m i) R := Matrix.of fun a b => f a ⟨i, b⟩
 
-def srows (f : ∀ i, Matrix (m i) n R) : Matrix (Σ i, m i) n R :=
-  Matrix.of fun a => f a.1 a.2
+def srows (f : ∀ i, Matrix (m i) n R) : Matrix (Σ i, m i) n R := Matrix.of fun a => f a.1 a.2
 
-def scols (f : ∀ i, Matrix n (m i) R) : Matrix n (Σ i, m i) R :=
-  Matrix.of fun a b => f b.1 a b.2
+def scols (f : ∀ i, Matrix n (m i) R) : Matrix n (Σ i, m i) R := Matrix.of fun a b => f b.1 a b.2
 
 section
 variable (f : Matrix (Σ i, m i) n R) (g : Matrix n (Σ i, m i) R)
@@ -122,7 +118,8 @@ section
 variable [∀ i, Fintype (m i)] [∀ i, DecidableEq (m i)] (V : ∀ i, Bundle X (m i))
 
 def sigma : Bundle X (Σ i, m i) :=
-  mkFast (fun t => blockDiagonal' (fun i => (V i).act t))
+  mkFast
+    (fun t => blockDiagonal' (fun i => (V i).act t))
     (fun t => Mat.blockDiagonal_unit _ (fun i => (V i).unit t))
     (fun _ _ _ => by simp only [Bundle.proj]; exact Matrix.blockDiagonal'_one)
     (fun _ _ _ => by simp only [Bundle.comp, Grid.mat_blockDiagonal, Matrix.blockDiagonal'_mul])
@@ -214,8 +211,7 @@ end
 
 variable (L : ι → Line X)
 
-def lines : Bundle X ι :=
-  (sigma (fun i => (L i).bundle)).reindex (Equiv.sigmaPUnit ι)
+def lines : Bundle X ι := (sigma (fun i => (L i).bundle)).reindex (Equiv.sigmaPUnit ι)
 
 lemma lines_act {S} (t : X.Test S) :
     (lines L).act t = Matrix.diagonal (fun i => ((L i).act t).val) := by
@@ -267,7 +263,7 @@ lemma mem_sects_lines {f : Matrix ι Unit X.Fn} :
 variable (L)
 
 def sectsLinesEquiv : (lines L).sects ≃ₗ[X.Reg] (∀ i, (L i).sects) where
-  toFun s i := ⟨_,mem_sects_lines.mp s.property i⟩
+  toFun s i := ⟨_, mem_sects_lines.mp s.property i⟩
   invFun s := ⟨Matrix.of (fun i _ => (s i).val), mem_sects_lines.mpr fun i => (s i).property⟩
   left_inv _ := rfl
   right_inv _ := rfl

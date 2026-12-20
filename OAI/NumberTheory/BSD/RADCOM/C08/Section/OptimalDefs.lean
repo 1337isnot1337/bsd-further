@@ -12,10 +12,11 @@ variable {W : Coh} {G : QGroup} (Φ : CoreAction W G)
 
 /-- Greatest optimizer closure of codes on code intervals. -/
 class Optimal : Prop extends Φ.Basic, Φ.Scaling where
-  upper {A : W.C.Ob} {a b : W.G.Cut} (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b)
+  upper
+    {A : W.C.Ob} {a b : W.G.Cut} (ha : Φ.Code A a) (hb : Φ.Code A b) (hab : a ≤ b)
     {n : ℕ} {p : Pens (Fin n) W.G.Cut} (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
-    (t : ℝ) :
-    Φ.Code A (((W.D A).restrict (· ∈ Icc a b)).PHi p t)
+    (t : ℝ)
+    : Φ.Code A (((W.D A).restrict (· ∈ Icc a b)).PHi p t)
 
 /-- Translate penalties (targets and weights). -/
 def trPens {ι : Type*} (A : W.C.Ob) (p : Pens ι W.G.Cut) (z : Z G) : Pens ι W.G.Cut :=

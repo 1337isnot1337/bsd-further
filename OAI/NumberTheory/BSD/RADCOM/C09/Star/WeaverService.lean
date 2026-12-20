@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.MaskService
@@ -7,8 +8,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Star.BaseService
 
 namespace OAI.NumberTheory.BSD.RADCOM.C09.Weaver
 
-theorem copy_masked {W : Coh} [W.Strict] {G : QGroup}
-    (L : Weaver W G) [L.Masked] (z) : Masked {L with second := z} where
+theorem copy_masked {W : Coh} [W.Strict] {G : QGroup} (L : Weaver W G) [L.Masked] (z)
+    : Masked { L with second := z } where
   clear_mask := L.clear_mask
   mask_anti := L.mask_anti
   len_mask := L.len_mask

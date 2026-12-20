@@ -71,12 +71,14 @@ lemma mix_scaleX (x : XCfg S K α) (ht : t ∈ Set.Icc 0 1) {a b : ℝ}
     simp only [scale_play]
     convert Mix.play using 2 <;> ring
 
-/-- Compatibility of `x` with a recession direction `y` and endpoint `z`.
+/--
+Compatibility of `x` with a recession direction `y` and endpoint `z`.
 Typically these are matching lists of records and sensors, with sites of
 corresponding records in `x` and `y` adding in some apartment to give
-the site in `z`. -/
+the site in `z`.
+-/
 def XPush (x y z : XCfg S K α) : Prop :=
-  ∀ t ∈ Set.Ioo (0:ℝ) 1, Mix t (scale (1-t)⁻¹ x) (scale t⁻¹ y) z
+  ∀ t ∈ Set.Ioo (0 : ℝ) 1, Mix t (scale (1 - t)⁻¹ x) (scale t⁻¹ y) z
 
 namespace XPush
 
@@ -269,8 +271,8 @@ namespace XShot
 
 variable {x y z : XShot C Ω} {s t : ℝ}
 
-instance : Zero (XShot C Ω) := ⟨⟨0,0⟩⟩
-instance : Add (XShot C Ω) := ⟨fun x y => ⟨x.cfg+y.cfg,x.q+y.q⟩⟩
+instance : Zero (XShot C Ω) := ⟨⟨0, 0⟩⟩
+instance : Add (XShot C Ω) := ⟨fun x y => ⟨x.cfg + y.cfg, x.q + y.q⟩⟩
 
 @[simp] lemma cfg_zero : (0 : XShot C Ω).cfg = 0 := rfl
 @[simp] lemma q_zero : (0 : XShot C Ω).q = 0 := rfl
@@ -285,20 +287,19 @@ instance : AddCommMonoid (XShot C Ω) where
   nsmul := nsmulRec
 
 def pull (f : Ω' → Ω) : XShot C Ω →+ XShot C Ω' where
-  toFun x := ⟨XCfg.pull f x.cfg,x.q⟩
+  toFun x := ⟨XCfg.pull f x.cfg, x.q⟩
   map_zero' := rfl
   map_add' _ _ := by ext1 <;> simp
 
-def prod (x : XShot C Ω) (y : XShot C Ω') : XShot C (Ω × Ω') :=
-  pull Prod.fst x + pull Prod.snd y
+def prod (x : XShot C Ω) (y : XShot C Ω') : XShot C (Ω × Ω') := pull Prod.fst x + pull Prod.snd y
 
 def shift (s : ℝ) : XShot C Ω →+ XShot C Ω where
-  toFun x := ⟨XCfg.shift s x.cfg,x.q⟩
+  toFun x := ⟨XCfg.shift s x.cfg, x.q⟩
   map_zero' := rfl
   map_add' _ _ := by ext1 <;> simp
 
 def scale (s : ℝ) : XShot C Ω →+ XShot C Ω where
-  toFun x := ⟨XCfg.scale s x.cfg,s*x.q⟩
+  toFun x := ⟨XCfg.scale s x.cfg, s * x.q⟩
   map_zero' := by ext1 <;> simp
   map_add' _ _ := by ext1 <;> simp [mul_add]
 
@@ -375,8 +376,7 @@ end Adv
 
 variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 
-def bill (x : XShot C Ω) (v : Flavor K) : ℝ :=
-  C.cost v x.cfg - x.q
+def bill (x : XShot C Ω) (v : Flavor K) : ℝ := C.cost v x.cfg - x.q
 
 variable (v : Flavor K)
 

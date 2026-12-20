@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Panel
@@ -16,7 +17,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sep
 open Real Filter
 
-def panelMesh (p : ℕ) : ℝ := (eps p / 100000)^2
+def panelMesh (p : ℕ) : ℝ := (eps p / 100000) ^ 2
 
 lemma panelMesh_pos (p : ℕ) : 0 < panelMesh p := by unfold panelMesh eps; positivity
 
@@ -56,7 +57,7 @@ def count (p : ℕ) : ℝ := Fintype.card (Menu p)
 structure Plan extends Request where
   L : ℕ
   [ne : NeZero L]
-  huge : (2 + depth D)^4 * (100 * count p + 1) ≤ L * (1e-9 : ℝ)
+  huge : (2 + depth D) ^ 4 * (100 * count p + 1) ≤ L * (1e-9 : ℝ)
   tiny : height D ≤ panelMesh p
   fine : height D / 2 * count p * (1 + log (L + count p)) ≤ panelMesh p
 

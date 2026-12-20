@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Blend
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Liquidity
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -86,8 +86,7 @@ namespace Lab
 variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 variable (L : Lab C v P) {x : Reel C Ω α} {y : Reel C Ω' β}
 
-def pay (x : Reel C Ω α) (t : Test P α) :=
-  limUnder atBot (fun h => L.mount x h t) - x.price v 0
+def pay (x : Reel C Ω α) (t : Test P α) := limUnder atBot (fun h => L.mount x h t) - x.price v 0
 
 lemma pay_eq (hx : x.Run) {h} (a : x.Anchor h) (t : Test P α) :
     L.pay x t = L.mount x h t - x.price v 0 := by

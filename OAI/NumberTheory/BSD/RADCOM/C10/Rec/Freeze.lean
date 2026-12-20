@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Service
@@ -90,7 +91,6 @@ private lemma Frost.freeze [s.FirstVar] {S : Stage s Ω a} (f : S.Frost) (U : S.
       (smul_le_smul_of_nonneg_right hz.2 HMat.posDef_one.nonneg)
   linarith
 
-
 end Stage
 open Filter Topology
 
@@ -100,14 +100,14 @@ public theorem freezeService : FreezeService := by
   constructor
   intro Ω D C _ _ _ a S U t L δ ht _ h hδ
   let := Fintype.ofFinite D
-  have w : t * L < t * (L+δ) :=
-    mul_lt_mul_of_pos_left (lt_add_of_pos_right _ hδ) ht
+  have w : t * L < t * (L + δ) := mul_lt_mul_of_pos_left (lt_add_of_pos_right _ hδ) ht
   have he : ∀ᶠ τ in 𝓝[<] t, t * L < τ * (L+δ) :=
-    ((continuous_id.mul continuous_const).tendsto t).mono_left
-      nhdsWithin_le_nhds |>.eventually (lt_mem_nhds w)
-  obtain ⟨τ,h1,h2,h3⟩ := (he.and (eventually_mem_nhdsWithin.and
-    ((lt_mem_nhds ht).filter_mono nhdsWithin_le_nhds))).exists
-  obtain ⟨f,rfl,rfl⟩ := Stage.Frost.exists_data S h3 h2
+    ((continuous_id.mul continuous_const).tendsto t).mono_left nhdsWithin_le_nhds
+      |>.eventually (lt_mem_nhds w)
+  obtain ⟨τ, h1, h2, h3⟩ :=
+    (he.and (eventually_mem_nhdsWithin.and ((lt_mem_nhds ht).filter_mono
+      nhdsWithin_le_nhds))).exists
+  obtain ⟨f, rfl, rfl⟩ := Stage.Frost.exists_data S h3 h2
   exact f.freeze U h1 h
 
 end OAI.NumberTheory.BSD.RADCOM.C10

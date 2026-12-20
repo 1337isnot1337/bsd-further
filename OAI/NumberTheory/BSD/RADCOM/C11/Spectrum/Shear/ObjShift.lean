@@ -20,10 +20,11 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Op
 open AG
 
-variable {k : Type} [Field k] {X : Space k} {C : Sheet} [C.Ab] [C.Linear k]
-  {W : C.Ob} {P : Op W X}
-  {κ : Type} [Fintype κ] [DecidableEq κ] {U : Bundle X κ} {e : Matrix κ κ P.aff.Fn}
-  {c d : Chart W.columnShell ℝ}
+variable
+  {k : Type} [Field k]
+  {X : Space k} {C : Sheet} [C.Ab] [C.Linear k]
+  {W : C.Ob} {P : Op W X} {κ : Type} [Fintype κ] [DecidableEq κ]
+  {U : Bundle X κ} {e : Matrix κ κ P.aff.Fn} {c d : Chart W.columnShell ℝ}
 
 variable [Chart.FreeTheory]
 

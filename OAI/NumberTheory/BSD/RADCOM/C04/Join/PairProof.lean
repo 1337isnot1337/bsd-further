@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.PairSupply
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Signature
@@ -14,7 +15,7 @@ open scoped Topology
 /-! ## Indexing -/
 
 abbrev Ω (g : ℕ) := ℕ × SeekIdx g
-abbrev inner (g : ℕ) := findUF (g+1)
+abbrev inner (g : ℕ) := findUF (g + 1)
 abbrev outer := hyperfilter ℕ
 abbrev both (g : ℕ) : Ultrafilter (Ω g) := fubiniUl outer (fun _ => inner g)
 
@@ -25,7 +26,7 @@ abbrev n (i : Ω g) := i.2.2
 abbrev dataIdx (i : Ω g) := (k i, n i)
 abbrev Λ (i : Ω g) := lam (n i) i.2.1
 
-def ε (i : SeekIdx g) : ℝ := 1 / (i.2+1 : ℝ)
+def ε (i : SeekIdx g) : ℝ := 1 / (i.2 + 1 : ℝ)
 
 lemma tendsto_k : Tendsto k (both g).toFilter atTop :=
   fubiniUl.tendsto_fst.mono_right Nat.hyperfilter_le_atTop
@@ -50,8 +51,7 @@ local instance free_both : FreeUl (both g) := ⟨_, tendsto_k⟩
 section Listed
 variable {E : Curve} (p : ℕ → Input E g) {W : ℝ} {C : ∀ i : SeekIdx g, (p i.2).B.L}
 
-abbrev bothTrial (C : ∀ i : SeekIdx g, (p i.2).B.L) :
-    Trial (both g).toFilter dataIdx :=
+abbrev bothTrial (C : ∀ i : SeekIdx g, (p i.2).B.L) : Trial (both g).toFilter dataIdx :=
   (seekTrial p C).iterate outer.toFilter
 
 variable [StrikeAPI]
@@ -101,9 +101,9 @@ structure Signal (s : Engine) (E : Curve) (g : ℕ) where
   G : A.X → (s.stage.arch r).X
 
 abbrev Signal.input {s : Engine} (f : Signal s E g) : Input E g :=
-  ⟨s.field,f.A,s.stage.arch f.r,f.S,f.G⟩
+  ⟨s.field, f.A, s.stage.arch f.r, f.S, f.G⟩
 
-variable [StrikeAPI] [AngleAPI.{1,0}] [FoundAPI] [Transfer]
+variable [StrikeAPI] [AngleAPI.{1, 0}] [FoundAPI] [Transfer]
 
 lemma source_signal (t : Tariff E) (s : ℕ → Engine) (hs : Tendsto (fun j => (s j).field) atTop atTop)
     (f : ∀ j, Signal (s j) E m.g) (C : ℝ)
@@ -174,18 +174,27 @@ lemma source (C : ℝ) (t : ∀ E, Tariff E)
 
 public theorem pairSupply [Company] [FirstDiagramThm] : PairSupply where
   supply := by
-    obtain ⟨C,D₀,hC,engines⟩ := Company.group
-    obtain ⟨t,valid,first⟩ := FirstDiagramThm.success hC
-    refine ⟨D₀,t,valid,?_⟩
+    obtain ⟨C, D₀, hC, engines⟩ := Company.group
+    obtain ⟨t, valid, first⟩ := FirstDiagramThm.success hC
+    refine ⟨D₀, t, valid, ?_⟩
     intro s hs m
-    obtain ⟨e,ok,big,cart⟩ := engines s hs m.g m.R m.W m.Rpos m.Wpos
-    have each (E) (hE : E ∈ s) :
-        (∀ᶠ i in (both m.g).toFilter, 1 ≤ Λ i) ∧
-        Sourced m E (t E) (both m.g) (fun i => e (n i)) Λ := by
-      obtain ⟨c,rfl,hc⟩ := cart E hE
+    obtain ⟨e, ok, big, cart⟩ := engines s hs m.g m.R m.W m.Rpos m.Wpos
+    have each (E) (hE : E ∈ s)
+        : (∀ᶠ i in (both m.g).toFilter, 1 ≤ Λ i)
+          ∧ Sourced m E (t E) (both m.g) (fun i => e (n i)) Λ := by
+      obtain ⟨c, rfl, hc⟩ := cart E hE
       exact source m C t first c hc big
-    obtain ⟨E,hE⟩ := hs
-    exact ⟨_,both m.g,free_both,fun i => e (n i),Λ,fun i => ok _,big.comp tendsto_n,
-      (each E hE).1, fun E hE => (each E hE).2⟩
+    obtain ⟨E, hE⟩ := hs
+    exact ⟨
+      _,
+      both m.g,
+      free_both,
+      fun i => e (n i),
+      Λ,
+      fun i => ok _,
+      big.comp tendsto_n,
+      (each E hE).1,
+      fun E hE => (each E hE).2
+    ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Join

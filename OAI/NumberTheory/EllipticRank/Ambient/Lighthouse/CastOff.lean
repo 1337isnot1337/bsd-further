@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.TicketHall
@@ -64,8 +65,7 @@ lemma fair [z.Starry] (g : Provisions z.p)
   monochrome hp hs hx := z.monochrome col hp g hs hx
   duplex hp hs hx hy ha m _ _ n pay := z.duplex col hp hs hx hy ha m n pay
 
-theorem launch : z.Launch :=
-  fun g _ _ col => ⟨_,z.fair g col⟩
+theorem launch : z.Launch := fun g _ _ col => ⟨_, z.fair g col⟩
 
 end Run
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
@@ -16,8 +17,10 @@ open scoped Topology
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {α A B D : Type}
 
-/-- Aligned station, ambient mode and fixed vertical reads. The ordinary
-deliberation takes place here; auxiliary taps are Configs. -/
+/--
+Aligned station, ambient mode and fixed vertical reads. The ordinary
+deliberation takes place here; auxiliary taps are Configs.
+-/
 structure Booth (C : Costs S K) (α : Type) where
   x : Station C α
   v : Option (FinPlace K)

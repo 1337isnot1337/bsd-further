@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Price
@@ -22,8 +23,7 @@ variable {ι : Type} [Fintype ι]
 
 variable (a : Chart S ι) (f : α → A)
 
-abbrev tap (a : Chart S ι) (f : α → A) (p : Face ι) : Config S K α :=
-  record (here a p) f
+abbrev tap (a : Chart S ι) (f : α → A) (p : Face ι) : Config S K α := record (here a p) f
 
 section
 omit [NumberField K]

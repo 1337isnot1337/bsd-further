@@ -20,42 +20,47 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Walk
 open Filter Topology DualVar Drift OAI.NumberTheory.HeckeWeil.AR
 open scoped RealInnerProductSpace
 
-variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
-  [Finite D] {G : Sheet} [G.Length]
+variable
+  {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} [Finite D]
+  {G : Sheet} [G.Length]
   {N I J : Type} [Fintype N] [Fintype I] [Fintype J]
 
-/-- The final divergence bound for a path, with specified costs
-and correction. -/
-def Bound {L : Type*} [Lattice L] [Len L] (a t : ℝ) (Y : HMat D)
-    (H : QCol D → Deg L ℝ)
-    (m : I → Move N) (B : N → L) (o : I → Offer D L J)
-    (fees : I → ℝ) (e : QCol D → ℝ) : Prop :=
+/--
+The final divergence bound for a path, with specified costs
+and correction.
+-/
+def Bound
+    {L : Type*} [Lattice L] [Len L]
+    (a t : ℝ) (Y : HMat D) (H : QCol D → Deg L ℝ) (m : I → Move N) (B : N → L) (o : I → Offer D L J)
+    (fees : I → ℝ) (e : QCol D → ℝ)
+    : Prop :=
   DivBound (region a t)
     (fun p => ∑ i, delta H B (m i) p • dir a Y (o i).twist)
     (fun p => (∑ i, (fees i - gain H B (m i) (o i) p)) - e p.1)
 
-
 namespace World
 
-variable (w : World s Ω a G)
-  {k : w.r.Idx} {U : Ultrafilter (HMat D)}
+variable (w : World s Ω a G) {k : w.r.Idx} {U : Ultrafilter (HMat D)}
 
 local notation "𝕌" => (U : Filter (HMat D))
 
 def fee (m : Move N) (B : N → G.Cut) (o : Offer D G.Cut J) (slope : ℝ) : ℝ :=
   m.mass * (w.pay (B m.lo) o - (o.rate - w.c) * len (B m.lo) - slope)
 
-def earnings (F : w.frame k) (m : Move N) (B : N → (w.r.stage k).Tpl)
-    (o : Offer D (w.r.stage k).Tpl J) (q : Space D) : ℝ :=
-  o.rate * F.diff m B q -
-    ∑ j, o.pen.w j * (F.diff m B q - F.diffAt m B (m.clamp B (o.pen.tgt j)) q)
+def earnings
+    (F : w.frame k) (m : Move N) (B : N → (w.r.stage k).Tpl) (o : Offer D (w.r.stage k).Tpl J)
+    (q : Space D)
+    : ℝ :=
+  o.rate * F.diff m B q - ∑ j, o.pen.w j * (F.diff m B q - F.diffAt m B (m.clamp B (o.pen.tgt j)) q)
 
-def charge (F : w.frame k) (m : Move N) (B : N → (w.r.stage k).Tpl)
-    (o : Offer D (w.r.stage k).Tpl J) (q : Space D) : ℝ :=
-  m.mass * (w.pay (w.r.eval k (B m.lo)) (w.submit o) -
-    (o.rate - w.c) * (w.r.stage k).ρ q.1 (B m.lo) - w.slopeAt (B m.lo) q.1) -
-  w.earnings F m B o q
-
+def charge
+    (F : w.frame k) (m : Move N) (B : N → (w.r.stage k).Tpl) (o : Offer D (w.r.stage k).Tpl J)
+    (q : Space D)
+    : ℝ :=
+  m.mass
+      * (w.pay (w.r.eval k (B m.lo)) (w.submit o) - (o.rate - w.c) * (w.r.stage k).ρ q.1 (B m.lo)
+        - w.slopeAt (B m.lo) q.1)
+    - w.earnings F m B o q
 
 variable [s.Law] [s.FirstVar]
 variable {F : w.frame k} {B : N → (w.r.stage k).Tpl}
@@ -101,10 +106,10 @@ lemma inequality (hle : B m.lo ≤ B m.hi) (ho : o.pen.Nonneg)
 
 end
 
-
-variable [Finite C] [Nonempty D] [s.EndpointLaw]
-  [LinearOrder N] [OrderBot N] [OrderTop N]
-  {m : I → Move N} {t : ℝ} (hm : DualVar.Path m t) (hB : Nodes F B)
+variable
+  [Finite C] [Nonempty D] [s.EndpointLaw] [LinearOrder N] [OrderBot N] [OrderTop N]
+  {m : I → Move N} {t : ℝ} (hm : DualVar.Path m t)
+  (hB : Nodes F B)
 include hm hB
 
 lemma continuousAt_earnings (i : I) (o : Offer D (w.r.stage k).Tpl J) :
@@ -139,7 +144,6 @@ lemma tendsto_charge (i : I) (o : Offer D (w.r.stage k).Tpl J)
   exact (tendsto_const_nhds.mul ((tendsto_const_nhds.sub
     (tendsto_const_nhds.mul ((hρ.mono_left hU.near).comp tendsto_fst))).sub
     ((w.tendsto_sigma hU _).comp tendsto_fst))).sub (h.tendsto.mono_left hn)
-
 
 /-- Template-path dual inequality. -/
 lemma template [s.PosReturn] {o : I → Offer D (w.r.stage k).Tpl J}

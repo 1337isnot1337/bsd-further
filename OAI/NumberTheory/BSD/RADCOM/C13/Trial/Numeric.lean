@@ -21,8 +21,7 @@ open Translation Mix Cones Cube
 `s/6` (vertical), `A/2` (horizontal).
 -/
 
-variable {d n : ℕ} {p : Fin d → Post n}
-    {B : Box} {w A s a c : ℚ} {L r : ℝ} {N : ℕ}
+variable {d n : ℕ} {p : Fin d → Post n} {B : Box} {w A s a c : ℚ} {L r : ℝ} {N : ℕ}
 
 structure Plan (d : ℕ) (B : Box) (w A s a c : ℚ) (L r : ℝ) (N : ℕ) : Prop where
   dp : 0 < d
@@ -34,8 +33,8 @@ structure Plan (d : ℕ) (B : Box) (w A s a c : ℚ) (L r : ℝ) (N : ℕ) : Pro
   horiz : c ∈ Set.Icc A (2 * A)
   slope : B.nuHi ≤ L
   rp : 0 < r
-  small : r ≤ (A : ℝ)/100
-  depth : 8 * B.nuLo * d * a ≤ 2^N * r
+  small : r ≤ (A : ℝ) / 100
+  depth : 8 * B.nuLo * d * a ≤ 2 ^ N * r
 
 namespace Plan
 
@@ -140,8 +139,7 @@ def factor (K : ℝ) := 10000 * (K + 1) * Real.exp 3
 
 lemma factor_nn {K : ℝ} (k : 0 ≤ K) : 0 ≤ factor K := by unfold factor; positivity
 
-abbrev need (B : Box) (r : ℝ) (N : ℕ) (F : ℝ) :=
-  F + (B.nuLo * B.h / B.ell + r) * ((N : ℝ) + 1)^2
+abbrev need (B : Box) (r : ℝ) (N : ℕ) (F : ℝ) := F + (B.nuLo * B.h / B.ell + r) * ((N : ℝ) + 1) ^ 2
 
 lemma need_nn {F} (nn : 0 ≤ F) (hr : 0 < r) : 0 ≤ need B r N F := by
   have := B.h_nonneg
@@ -202,8 +200,7 @@ lemma amplify_plan (dp : 0 < d) (ht : 0 < B.h) (hp : 0 < A)
 
 /-! ### Scalar bounds -/
 
-def unaryK (E : Curve) (K : ℝ) :=
-  10^7 * factor K * (E.jetRate 0 + 200)
+def unaryK (E : Curve) (K : ℝ) := 10 ^ 7 * factor K * (E.jetRate 0 + 200)
 
 lemma unary_flux (E : Curve) {K C : ℝ} (k : 0 ≤ K) (hu : unaryK E K ≤ C)
     {p : Fin 1 → Post n} (hp : Spread p) (thin : B.h ≤ B.ell) (low : B.nuLo = A)
@@ -300,28 +297,30 @@ public theorem numeric [CostTheory] [Amp.Service] [MarkerAPI] : Numeric := by
   intro good d p q R l w A dp hp full retro _ Ap law freight
   refine ⟨law, ?_, ?_⟩
   · rintro rfl rfl B ht thin low
-    obtain ⟨s,h⟩ := unary_plan Ap ht low
+    obtain ⟨s, h⟩ := unary_plan Ap ht low
     have est := CostTheory.cone good full retro (h.params hp) 0
-    obtain ⟨e,he,he₀,her,-,cheap⟩ := pick est (Eventually.of_forall (fun _ => True.intro))
-      (unary_flux T.E k unaryC hp thin low h) (by positivity)
-      (by linarith only [h.pos]) (by linarith only [h.pos])
-    refine ⟨e,he,?_⟩
+    obtain ⟨e, he, he₀, her, -, cheap⟩ :=
+      pick est (Eventually.of_forall (fun _ => True.intro)) (unary_flux T.E k unaryC hp thin low h)
+        (by positivity) (by linarith only [h.pos]) (by linarith only [h.pos])
+    refine ⟨e, he, ?_⟩
     rw [← Pairing.offset_zero]
     exact freight.single ht (h.safe he₀ her) h.tw h.tA cheap
   · intro B S ι u τ U r F L N ht slope spectator rank cuts rp small nn bud depth large
-    obtain ⟨a,c,ch⟩ := Amp.Service.exists_choice dp B.nuLo_pos Ap large
-    obtain ⟨s,h⟩ := amplify_plan dp ht Ap slope rp small depth large ch
+    obtain ⟨a, c, ch⟩ := Amp.Service.exists_choice dp B.nuLo_pos Ap large
+    obtain ⟨s, h⟩ := amplify_plan dp ht Ap slope rp small depth large ch
     have prm := h.params hp
-    have est := CostTheory.paired good full retro prm spectator cuts nn
-      (τ := τ) (fun _ he => fee_literal q h hp bud he)
-    have ae : ∀ᵐ e ∂(volume.restrict (Set.Ioc 0 r)), ∀ j ∈ u,
-        D.Reg (basis p R T.E B a c) (cone p (raw p q a c) B e L (τ j)) :=
-      (eventually_all_finset u).mpr fun j _ =>
-        (CostTheory.cone good full retro prm (τ j)).ae_reg
-    obtain ⟨e,he,he₀,her,reg,cheap⟩ := pick est ae (amplify_flux k ampC h nn)
-      (by positivity) le_rfl (half_lt_self rp)
-    have result := freight.amplify ht (h.safe he₀ her) h.tw h.tA h.tail_max ch
-      h.ta h.tc spectator rank cuts reg cheap
+    have est :=
+      CostTheory.paired good full retro prm spectator cuts nn (τ := τ)
+        (fun _ he => fee_literal q h hp bud he)
+    have ae
+        : ∀ᵐ e ∂(volume.restrict (Set.Ioc 0 r)), ∀ j ∈ u,
+          D.Reg (basis p R T.E B a c) (cone p (raw p q a c) B e L (τ j)) :=
+      (eventually_all_finset u).mpr fun j _ => (CostTheory.cone good full retro prm (τ j)).ae_reg
+    obtain ⟨e, he, he₀, her, reg, cheap⟩ :=
+      pick est ae (amplify_flux k ampC h nn) (by positivity) le_rfl (half_lt_self rp)
+    have result :=
+      freight.amplify ht (h.safe he₀ her) h.tw h.tA h.tail_max ch h.ta h.tc spectator rank cuts reg
+        cheap
     rw [mul_div_cancel₀ _ (by norm_num)] at result
     exact ⟨e, he, result⟩
 

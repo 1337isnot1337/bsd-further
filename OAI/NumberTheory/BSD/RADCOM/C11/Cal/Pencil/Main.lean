@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Select
@@ -17,7 +18,8 @@ The trace is a positive test of the realified primary degree.
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.CAL.Pencil
 
-variable {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle]
+variable
+  {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle]
   {A : StageA C} {β : Beta} {K γ ε : ℝ}
 
 private lemma reels (h : A.Valid β K γ ε) :

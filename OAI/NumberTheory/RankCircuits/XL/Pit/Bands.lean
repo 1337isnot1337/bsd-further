@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Tip
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Slim
@@ -13,12 +14,10 @@ open North Gal Function
 
 variable {p : Nat.Primes}
 
-def Still (C : G p → F p) : Prop :=
-  (∀ g ∈ inertia p, C g = 0) ∧ C (frob p) = 1
+def Still (C : G p → F p) : Prop := (∀ g ∈ inertia p, C g = 0) ∧ C (frob p) = 1
 
 /-- Normalized onto on inertia. -/
-def Wave (A : G p → F p) : Prop :=
-  Tip 1 A ∧ ∃ g ∈ inertia p, A g = 1
+def Wave (A : G p → F p) : Prop := Tip 1 A ∧ ∃ g ∈ inertia p, A g = 1
 
 lemma Wave.withStill {A C : G p → F p} (hA : Wave A) (hC : Tip 1 C) (h : Still C) :
     Wave (A+C) := by
@@ -60,8 +59,7 @@ lemma Rough.ne {x : QL p} (h : Rough x) : x ≠ 0 := fun e => h 0 (by rw [e,norm
 namespace Wave
 variable {A : G p → F p}
 
-def Calm (A : G p → F p) (x : QL p) : Prop :=
-  ∀ g h, A g = A h → g x = h x
+def Calm (A : G p → F p) (x : QL p) : Prop := ∀ g h, A g = A h → g x = h x
 
 lemma shift (h : Wave A) (t : F p) : ∃ g ∈ inertia p, A g = t := by
   obtain ⟨j,hj,ej⟩ := h.2

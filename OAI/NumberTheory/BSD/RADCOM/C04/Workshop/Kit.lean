@@ -15,7 +15,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.First.Workshop
 
-open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent OAI.NumberTheory.RankCircuits NumberField Filter
+open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent
+  OAI.NumberTheory.RankCircuits NumberField Filter
 open scoped Classical
 
 variable [RecognitionAPI.{1}] [Enhanced]
@@ -44,8 +45,8 @@ private lemma ws_diff (w : ℝ) {u} (hu : 0 ≤ u) :
 end
 
 /-- Digit action at the same width. -/
-def swing (K : NF) (A : Op K e K d) (w : ℝ) (v : FinPlace F) (t : ℝ) :
-    Pull (Win ((obj S K d w).Y v) t) (Win ((obj S K e w).Y v) t) :=
+def swing (K : NF) (A : Op K e K d) (w : ℝ) (v : FinPlace F) (t : ℝ)
+    : Pull (Win ((obj S K d w).Y v) t) (Win ((obj S K e w).Y v) t) :=
   let N := standard w
   let R := radix v.1 w
   (hop S K e R N v t).comp (((arr S A R R).loc v t).comp (hop S K d N R v t))
@@ -118,8 +119,7 @@ abbrev req (d : Dim M) (B : Box) (g : Gal(K/ℚ)) : Request F M :=
 
 def place (v : FinPlace F) : FinEmb K v.1 := v.2.comp (NF.incl E.le).toRingHom
 
-def color (v : FinPlace F) (g : Gal(K/ℚ)) : FinEmb K v.1 :=
-  (E.place v).comp g.toAlgHom.toRingHom
+def color (v : FinPlace F) (g : Gal(K/ℚ)) : FinEmb K v.1 := (E.place v).comp g.toAlgHom.toRingHom
 
 abbrev kit : Kit S K where
   le := E.le
@@ -127,11 +127,13 @@ abbrev kit : Kit S K where
   mat A w u := arr S (op K A) (standard w) (standard u)
   radial := Workshop.radial S K
   slot d w B g := E.t.cut (E.req d B g) (standard w)
-  beta d w B g v t :=
-    ⟨(E.t.model v).beta (E.color v g) d (standard w) B (max t 0), by
+  beta d w B g v t := ⟨
+    (E.t.model v).beta (E.color v g) d (standard w) B (max t 0),
+    by
       let := E.ok.gal
-      exact ⟨by rw [anchor_zero]; exact Model.beta_nonneg ..,
-        Model.beta_le _ _ _ _ _ (le_max_right ..)⟩⟩
+      exact
+        ⟨by rw [anchor_zero]; exact Model.beta_nonneg .., Model.beta_le _ _ _ _ _ (le_max_right ..)⟩
+  ⟩
 
 abbrev T : First := E.kit.born
 
@@ -178,8 +180,8 @@ lemma act [CutAPI.{1}] : E.T.Act where
 open OAI.NumberTheory.BSD.RADCOM.Witt hiding len
 
 /-- Pull a model lattice to a tape. -/
-def project (v : FinPlace F) (K' : NF) (d : Dim M) (w b : ℝ)
-    (z : (tapeDigit v.1 K' d b).Pos) : (obj S K' d w).Y v :=
+def project (v : FinPlace F) (K' : NF) (d : Dim M) (w b : ℝ) (z : (tapeDigit v.1 K' d b).Pos)
+    : (obj S K' d w).Y v :=
   Ent.pull 0 (Tape.digit K' d (standard w) v.1 b) ((E.t.model v).send z)
 
 omit [Enhanced] [BoxAPI] in

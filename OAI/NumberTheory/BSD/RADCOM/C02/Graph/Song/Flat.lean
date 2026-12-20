@@ -72,8 +72,7 @@ lemma pay_prod {I : Type*} {x : I → K} {a : I → ℝ} (s : Finset I)
 variable (C)
 
 /-- Weighted integral coefficients (a target, b source). -/
-def Bound (a b : R → ℝ) (M : Matrix R R K) : Prop :=
-  ∀ i j, C.Pay (M i j) (a i - b j)
+def Bound (a b : R → ℝ) (M : Matrix R R K) : Prop := ∀ i j, C.Pay (M i j) (a i - b j)
 
 omit [Fintype R] in
 lemma bound_one {a b : R → ℝ} : C.Bound a b 1 ↔ ∀ i, b i ≤ a i := by
@@ -124,7 +123,7 @@ def trans := x.inv * y.mat
 @[simp] lemma trans_mul : x.trans y * y.trans z = x.trans z := by
   rw [trans, mul_assoc, mul_trans, trans]
 
-abbrev set (b : R → ℝ) : Flat K R := {x with wt := b}
+abbrev set (b : R → ℝ) : Flat K R := { x with wt := b }
 abbrev shift (r : ℝ) : Flat K R := x.set (fun i => x.wt i + r)
 
 abbrev std (K R : Type) [Field K] [Fintype R] [DecidableEq R] (r : ℝ) : Flat K R where
@@ -202,12 +201,11 @@ variable (x y : Flat K R)
 def mat (f : R → Bool × R) : Matrix R R K :=
   Matrix.of fun i j => (if (f j).1 then y else x).mat i (f j).2
 
-def wt (f : R → Bool × R) (j : R) : ℝ :=
-  (if (f j).1 then y else x).wt (f j).2
+def wt (f : R → Bool × R) (j : R) : ℝ := (if (f j).1 then y else x).wt (f j).2
 
 abbrev Good (f : R → Bool × R) := (mat x y f).det ≠ 0
 
-abbrev left (R : Type) : R → Bool × R := fun i => (false,i)
+abbrev left (R : Type) : R → Bool × R := fun i => (false, i)
 
 lemma good_left : Good x y (left R) := x.det
 

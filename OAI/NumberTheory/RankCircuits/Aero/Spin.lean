@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Flex
@@ -8,20 +9,18 @@ public import OAI.NumberTheory.RankCircuits.Aero.Flex
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 namespace Inner
 open Chip Spectrum Set Filter Topology
-variable {S : Scene} {K L : Type} [Field K] [Field L]
-  (d : Inner K L) (i : d.State S)
+variable {S : Scene} {K L : Type} [Field K] [Field L] (d : Inner K L) (i : d.State S)
 open Spool
 variable {R α β : Type} (n : ℕ)
-variable (r : d.Rep S) [Finite α] [Finite β]
-  {a b c : Config S K α} {t w j : Extras S R L α}
+variable (r : d.Rep S) [Finite α] [Finite β] {a b c : Config S K α} {t w j : Extras S R L α}
 
-def spin : Ultrafilter (ℕ × d.State S) :=
-  (Ultrafilter.of atTop).bind fun n => r.u.map (Prod.mk n)
+def spin : Ultrafilter (ℕ × d.State S) := (Ultrafilter.of atTop).bind fun n => r.u.map (Prod.mk n)
 
 lemma eventually_spin {P : ℕ × d.State S → Prop}
     (h : ∀ᶠ n in atTop, ∀ᶠ i in r.f, P (n,i)) :

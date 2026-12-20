@@ -28,7 +28,8 @@ instance : VolAPI where
     vol_gets L _ _ _ _ _ p := L.v_get p
     vol_transl L h r := L.v_transl r h
     vol_convex L r := L.v_convex r
-    vol_joint L h r _ _ _ _ hv := L.v_joint r h hv }
+    vol_joint L h r _ _ _ _ hv := L.v_joint r h hv
+  }
   total_sum L r _ _ _ _ _ hg _ hh _ he := L.price.t_sum r hg hh he
 
 end OAI.NumberTheory.HeckeWeil.T

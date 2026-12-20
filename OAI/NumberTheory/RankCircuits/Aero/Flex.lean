@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Board
@@ -9,18 +10,17 @@ public import OAI.NumberTheory.RankCircuits.Aero.Moving
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 namespace Inner
 open Chip Spectrum Set Filter Topology
-variable {S : Scene} {K L : Type} [Field K] [Field L]
-  (d : Inner K L) (i : d.State S)
+variable {S : Scene} {K L : Type} [Field K] [Field L] (d : Inner K L) (i : d.State S)
 open Spool
 variable {R α β : Type} (n : ℕ)
 
-variable {u : ℝ} (hu : u ∈ Icc 0 1)
-  {t w j : Extras S R L α}
+variable {u : ℝ} (hu : u ∈ Icc 0 1) {t w j : Extras S R L α}
 
 lemma solder_stasis (e : Extra S R L α) :
     Convoy (d.window hu i) (d.solder i n e) (d.solder i n e) (d.solder i n e) 0 := by

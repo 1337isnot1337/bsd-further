@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Roll
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Roll
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -78,8 +78,7 @@ lemma Roll.install_pulse (hx : x.Roll)
       rw [← trial_zero (x := x.install D), install_bill, add_zero,
         now_sub,rest_sub,now_cons,rest_cons])
 
-def tariff (x : Reel C Ω α) (T : Config S K α) : Shot C α :=
-  ⟨T,x.price .cold T⟩
+def tariff (x : Reel C Ω α) (T : Config S K α) : Shot C α := ⟨T, x.price .cold T⟩
 
 /-- Attach a test and pay its asymptotic cold price. -/
 def attach (x : Reel C Ω α) (T : Config S K α) : Reel C Ω α :=

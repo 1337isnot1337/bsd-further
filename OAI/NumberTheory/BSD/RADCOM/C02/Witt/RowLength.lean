@@ -16,8 +16,8 @@ open OAI.NumberTheory.RankCircuits
 open Length
 open scoped TensorProduct
 
-variable {p : Nat.Primes} {D E F : Type} [AddCommGroup D] [AddCommGroup E] [AddCommGroup F]
-  {a b : ℝ}
+variable
+  {p : Nat.Primes} {D E F : Type} [AddCommGroup D] [AddCommGroup E] [AddCommGroup F] {a b : ℝ}
 
 namespace Row
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Mix
@@ -24,8 +25,7 @@ lemma Spot.rate_eq (p : E.Spot) : E.flow.e p.bundle * (E.D / E.Z) = p.e :=
   congrArg (· * _) (Kit.e_eq (E.kit.box p.st))
 
 namespace Chart
-variable (c : E.Chart) (v : E.Mode) (u : ℝ)
-  {T X : Test (E.port v) E.Ω} {A : Type}
+variable (c : E.Chart) (v : E.Mode) (u : ℝ) {T X : Test (E.port v) E.Ω} {A : Type}
 
 @[simp] lemma q_zero : c.q v u 0 = 0 := by
   simp [q]

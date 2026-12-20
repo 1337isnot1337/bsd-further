@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Launch
@@ -22,17 +23,16 @@ variable [z.Weld] [z.RichHarp]
 variable [SQ.Passage]
 
 /-- Delivery on an archive with a suitable bay; see Voyage. -/
-theorem deliver [Producer] {a : Bay}
-    (ld : z.Pursuit)
-    (anchor : z.harp.Anchor z.seed a)
-    (energy : Chart z a)
-    (geometry : ∀ {R : Cruise z}, R.Valid a → R.Geometry)
-    (wheel : Turntable z)
-    (screen : z.Gobo (Archive.actorTag z.E) z.seed) :
-    Nonempty (Flare z) := by
-  obtain ⟨R,_,valid,prize⟩ := jackpot anchor ld low0_low
-  have p : R.Presto := ⟨⟨_,valid,energy⟩,geometry valid⟩
-  obtain ⟨Y,h⟩ := (p.manifest wheel (R.supply screen)).arrives p (prize.placid anchor valid p.geo)
+theorem deliver
+    [Producer]
+    {a : Bay}
+    (ld : z.Pursuit) (anchor : z.harp.Anchor z.seed a) (energy : Chart z a)
+    (geometry : ∀ {R : Cruise z}, R.Valid a → R.Geometry) (wheel : Turntable z)
+    (screen : z.Gobo (Archive.actorTag z.E) z.seed)
+    : Nonempty (Flare z) := by
+  obtain ⟨R, _, valid, prize⟩ := jackpot anchor ld low0_low
+  have p : R.Presto := ⟨⟨_, valid, energy⟩, geometry valid⟩
+  obtain ⟨Y, h⟩ := (p.manifest wheel (R.supply screen)).arrives p (prize.placid anchor valid p.geo)
   exact ⟨h.ignite⟩
 
 end OAI.NumberTheory.RankCircuits.Igneous.Freeze

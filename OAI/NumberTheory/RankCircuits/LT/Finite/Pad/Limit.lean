@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Pin
@@ -14,8 +15,7 @@ open Filter Topology
 
 namespace Pad
 
-variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    {s : Finset Nat.Primes}
+variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {s : Finset Nat.Primes}
 
 namespace Surface
 open GL2 Amp
@@ -56,8 +56,7 @@ lemma eval_whit (hf : Continuous f)
     rw [aim, χ_chart, head, chart_curl, Bin.postG_upper, he, upper_b, Bin.ψ_def]
   rw [e, ← mul_assoc, mul_comm (star _), χ_unit, one_mul]
 
-variable (seq : ℕ → Surface C)
-    (ht : Tendsto (fun n => (seq n).u.val) atTop (𝓝 0))
+variable (seq : ℕ → Surface C) (ht : Tendsto (fun n => (seq n).u.val) atTop (𝓝 0))
 
 include ht
 

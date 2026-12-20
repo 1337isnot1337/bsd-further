@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration
@@ -34,7 +35,6 @@ variable [UPTheory] {V D : Coh} [V.Here] [D.Here]
 variable {N : Joint U V D} {Ψ : CoreAction V G}
 variable {T : Tower} {a : ℕ}
 
-
 /-- Ground to alignment: keep same spectrum, supply renewal. -/
 private lemma aligned [D.Linear KB] {S : Spectrum T D a} [S.Laws]
     {R : Rig (Strong.id V) N Ψ}
@@ -62,7 +62,6 @@ private lemma aligned [D.Linear KB] {S : Spectrum T D a} [S.Laws]
       cont := (Z.continuous_s.add continuous_const).norm.pow _
       mixed := k.mixed hv hy ne eq
       bake := h.hor hv }
-
 
 /-- Alignment given witnessed basis stage. -/
 private lemma apply_synthesis [Pack.Theory.{1}] [BakeTheory] [Synthesis]
@@ -95,13 +94,13 @@ private lemma apply_synthesis [Pack.Theory.{1}] [BakeTheory] [Synthesis]
 
 end
 
-public theorem stage [Calibration] [Pack.Theory.{1}] [BakeTheory]
-    [Synthesis] [ExtensionTheory.{1}] : Stage := by
+public theorem stage [Calibration] [Pack.Theory.{1}] [BakeTheory] [Synthesis] [ExtensionTheory.{1}]
+    : Stage := by
   constructor
-  intro _ _ T _ _ _ a ha G hG W V D₀ D _ _ _ _ _ _ _ _ _ _ _ _ _
-    F _ _ Φ _ P R _ pad pres ι U _ _ L _ _ r I _ c hc H _ M _ _ N _ _ ν i _ _ Y hY
+  intro _ _ T _ _ _ a ha G hG W V D₀ D _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ Φ _ P R _ pad pres ι U _ _ L
+    _ _ r I _ c hc H _ M _ _ N _ _ ν i _ _ Y hY
   have : Shifted N := ⟨(N.place none).toLines⟩
-  obtain ⟨_,_,hb⟩ := Calibration.run T ν hc
+  obtain ⟨_, _, hb⟩ := Calibration.run T ν hc
   have : FreeUl (fubiniOn H (fun _ => U) Prod.mk) := fubiniOn.free fubiniOn.inj_prod
   exact apply_synthesis ha hG pres hb i hY (ExtensionTheory.extension N i R pad T)
 

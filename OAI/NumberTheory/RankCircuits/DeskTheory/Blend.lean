@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Mount
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Family
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -23,10 +23,8 @@ namespace Reel
 structure Blend (s : ℝ) (x y z : Reel C Ω α) : Prop where
   left : x.port = z.port
   right : y.port = z.port
-  mix {t : Clock} (ht : 0 ≤ t) :
-    Mix s (x.shot t).cfg (y.shot t).cfg (z.shot t).cfg
-  q {t : Clock} (ht : 0 ≤ t) :
-    (z.shot t).q = (1-s)*(x.shot t).q + s*(y.shot t).q
+  mix {t : Clock} (ht : 0 ≤ t) : Mix s (x.shot t).cfg (y.shot t).cfg (z.shot t).cfg
+  q {t : Clock} (ht : 0 ≤ t) : (z.shot t).q = (1 - s) * (x.shot t).q + s * (y.shot t).q
 
 variable {s : ℝ}
 

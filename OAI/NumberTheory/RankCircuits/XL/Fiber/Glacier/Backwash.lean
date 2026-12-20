@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Falls
 public import OAI.NumberTheory.RankCircuits.XL.North.Eddy
@@ -18,8 +19,7 @@ lemma wild_mirror {q : Primes} {t} (ht : t ∈ wild q) :
 
 namespace Model
 
-variable {q : Primes} {M : Type} [AddCommGroup M] [DistribMulAction GA M]
-  [DistribMulAction GQ M]
+variable {q : Primes} {M : Type} [AddCommGroup M] [DistribMulAction GA M] [DistribMulAction GQ M]
 variable (a : Model q M)
 variable {x : M}
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Score.Direct
 public import OAI.NumberTheory.HeckeWeil.T.Norm.Toll
@@ -57,15 +58,15 @@ lemma Tariff.fee_mask (C : Tariff K) {s : X → ℝ} {t : Y → ℝ} {B D} {a b 
 
 namespace Price
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] {C : Tariff K}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {C : Tariff K}
 variable (P : Price E C)
 
 /-- Every box-to-box action charged at a fixed amount plus operator cost. -/
 def pass (V : View E X) (W : View E Y) (A : Matrix Y X K) (j : WithBot ℝ) : Prop :=
-  ∀ {B D}, Box V B → Box W D → ∀ T,
-    P.book.vval W (mv (maskMat B D A) T) ≤
-      P.book.vval V T + j + C.feeOp (maskMat B D A)
+  ∀ {B D},
+    Box V B → Box W D
+      → ∀ T, P.book.vval W (mv (maskMat B D A) T) ≤ P.book.vval V T + j + C.feeOp (maskMat B D A)
 
 lemma pass_local {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (h : IsLocal L M A) :
     P.pass L.view M.view A 0 := by

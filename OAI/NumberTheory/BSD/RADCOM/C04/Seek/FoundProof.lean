@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Evaluate
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Launch
@@ -20,7 +21,7 @@ variable {E : Curve} {g : ℕ} {e : Expedition E g}
 
 /-- Actual call in clipped lift, in trial units. -/
 private def tender (e : Expedition E g) (z : ℝ) (f : Target E g) (u : ℝ) (i : SeekIdx g) : ℝ :=
-  gap ((e.trial z).roll (e.test z f) 0 (u+1) i) (anchor u) / len ((e.trial z).C i)
+  gap ((e.trial z).roll (e.test z f) 0 (u + 1) i) (anchor u) / len ((e.trial z).C i)
 
 private lemma watch_eq (z : ℝ) (f : Target E g) {u : ℝ} (hu : 0 ≤ u) (i : SeekIdx g)
     (hp : 0 < len ((e.trial z).C i)) :
@@ -164,9 +165,8 @@ private lemma found : Found e.p e.W e.ε (e.U 0) := by
 end Ok
 end Expedition
 
-public theorem foundAPI [Navigate] [Advance] [Bins] [Search.Required]
-    [Orders] [Catalog] [Launch] : FoundAPI where
-  find p R W C hR hW hp ε hε :=
-    Expedition.reduce p R W C hR hW hp ε hε fun _ he => he.found
+public theorem foundAPI [Navigate] [Advance] [Bins] [Search.Required] [Orders] [Catalog] [Launch]
+    : FoundAPI where
+  find p R W C hR hW hp ε hε := Expedition.reduce p R W C hR hW hp ε hε fun _ he => he.found
 
 end OAI.NumberTheory.BSD.RADCOM.Find

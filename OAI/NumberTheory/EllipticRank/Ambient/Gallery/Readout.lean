@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Cue
@@ -47,8 +48,7 @@ lemma cold {x : P.Ore R} (h : P.Plain x) {w} (hw : P.frame.Good w)
       field_simp [P.stage.n_pos.ne']
 
 /-- Audience-normalized entropy of an output read. -/
-def heardEnt (x : P.Ore R) (f : R.Hom T) :=
-  (P.floor x).ent (P.hear x f) / P.entryUnit
+def heardEnt (x : P.Ore R) (f : R.Hom T) := (P.floor x).ent (P.hear x f) / P.entryUnit
 
 lemma cold_heard {x : P.Ore R} (h : P.Plain x) {w} (hw : P.frame.Good w)
     (f : R.Hom T) : P.frame.feeMap x f w = P.heardEnt x f :=

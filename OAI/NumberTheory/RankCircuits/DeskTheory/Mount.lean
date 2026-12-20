@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Meter
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Meter
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -20,8 +20,7 @@ variable {P : Ports} {v : Flavor K}
 namespace Reel
 
 /-- We can establish an anchor at h redundantly. -/
-def Anchor (x : Reel C Ω α) (h : ℝ) : Prop :=
-  ∀ᶠ s in horizon, RD (x.shot s).cfg (S.core h) x.port
+def Anchor (x : Reel C Ω α) (h : ℝ) : Prop := ∀ᶠ s in horizon, RD (x.shot s).cfg (S.core h) x.port
 
 end Reel
 
@@ -30,8 +29,10 @@ namespace Lab
 variable [Finite Ω] [Nonempty Ω]
 variable (L : Lab C v P)
 
-/-- Meter the reel using a particular anchor. May include additional
-cost for establishing the anchor if it's not already recoverable. -/
+/--
+Meter the reel using a particular anchor. May include additional
+cost for establishing the anchor if it's not already recoverable.
+-/
 def raw (x : Reel C Ω α) (h : ℝ) (t : Test P α) (s : Clock) :=
   L.meter h ((x.shot s).cfg + send h x.port) x.port t - (x.shot s).q
 

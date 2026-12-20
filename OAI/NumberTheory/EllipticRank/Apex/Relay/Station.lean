@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Relay.Guard
 
@@ -27,7 +28,7 @@ variable [NumberField K] {H : Config.Costs S K} {v : FinEmb K two}
 
 variable [Fintype A.Wire]
 
-abbrev fl (v : FinEmb K two) : Flavor K := .fin ⟨two,v⟩
+abbrev fl (v : FinEmb K two) : Flavor K := .fin ⟨two, v⟩
 
 /-- Pass the comparison from configurations to stations.
 Include guard on both sides to apply radar in the trials; then remove since free. -/

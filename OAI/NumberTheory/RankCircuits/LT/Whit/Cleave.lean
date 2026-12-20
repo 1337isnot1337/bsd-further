@@ -22,11 +22,10 @@ variable {t : Primes → ℂ} {f : GL2 (Ade ℚ) → ℂ}
 
 abbrev hue (g : GL2 ℝ) : ℍ := toGL g • UpperHalfPlane.I
 
-def shade (g : GL2 ℝ) :=
-  (Real.sqrt (det g:ℝ) : ℂ) / denom (toGL g) UpperHalfPlane.I
+def shade (g : GL2 ℝ) := (Real.sqrt (det g : ℝ) : ℂ) / denom (toGL g) UpperHalfPlane.I
 
 def Shine (f : GL2 (Ade ℚ) → ℂ) (F : ℍ → ℂ) : Prop :=
-  ∀ g : GL2 ℝ, 0 < (det g:ℝ) → f (crown g) = shade g * F (hue g)
+  ∀ g : GL2 ℝ, 0 < (det g : ℝ) → f (crown g) = shade g * F (hue g)
 
 private abbrev pane (z : ℍ) : GL2 ℝ := upper z.re * diagA (Units.mk0 _ z.im_pos.ne')
 
@@ -59,8 +58,7 @@ private lemma Shine.framed {F} (h : Shine f F) (γ : Matrix.SpecialLinearGroup (
   rw [this, zpow_neg, zpow_one, div_eq_mul_inv, mul_assoc, mul_comm _ (F _)]
   rfl
 
-def Gleam (M : ℕ) (F : ℍ → ℂ) : Prop :=
-  ∀ γ ∈ Gamma0 M, F ∣[(1:ℤ)] γ = tri (γ 1 1) • F
+def Gleam (M : ℕ) (F : ℍ → ℂ) : Prop := ∀ γ ∈ Gamma0 M, F ∣[(1:ℤ)] γ = tri (γ 1 1) • F
 
 lemma Gleam.fixed {M F} (h : Gleam M F) (hd : 3 ∣ M) :
     ∀ γ ∈ (Gamma1 M : Subgroup (GL (Fin 2) ℝ)), F ∣[(1:ℤ)] γ = F := by

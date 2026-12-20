@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Velocity.Law
@@ -9,7 +10,7 @@ namespace OAI.NumberTheory.RankCircuits.Velo
 
 open MeasureTheory Filter Topology
 
-def hinge (x : ℝ) : ℝ := (max x 0)^2
+def hinge (x : ℝ) : ℝ := (max x 0) ^ 2
 lemma hinge_mono : Monotone hinge :=
   fun _ _ h => pow_le_pow_left₀ (le_max_right ..) (max_le_max_right 0 h) 2
 lemma hinge_split (x y : ℝ) : hinge (x-y) + hinge (y-x) = (x-y)^2 := by
@@ -127,11 +128,11 @@ lemma mean_hinge (h : PL f) (k : PL g) :
   · have L := (tail_limit (A.render f) (A.render g)).const_sub (Q 0)
     rwa [sub_zero] at L
 
-theorem distance (h : PL f) (k : PL g) :
-    HasMean A.law (fun z => (f z - g z)^2) (D (A.render f) (A.render g)) := by
+theorem distance (h : PL f) (k : PL g)
+    : HasMean A.law (fun z => (f z - g z) ^ 2) (D (A.render f) (A.render g)) := by
   have p := (A.mean_hinge h k).add (A.mean_hinge k h)
   simp only [hinge_split] at p
-  rw [sup_comm (A.render g),D_sym _ (A.render f),add_comm,D_top] at p
+  rw [sup_comm (A.render g), D_sym _ (A.render f), add_comm, D_top] at p
   exact p
 
 lemma square (h : PL f) :

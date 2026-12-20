@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Burn.Board
 public import OAI.NumberTheory.EllipticRank.Apex.Gas.Element
@@ -22,12 +23,10 @@ variable (c : Cage D)
 variable (d : Aero.Inner K L) (r : d.Rep S) (n : ℕ) (i : d.State S)
 
 /-- Total rent increment from slot taps (not quadratics). -/
-def vent (b : F.Slot → ℝ) :=
-  ∑ s, d.rise i (c.logbook n s) ((center C (b s)).map C.site)
+def vent (b : F.Slot → ℝ) := ∑ s, d.rise i (c.logbook n s) ((center C (b s)).map C.site)
 
 /-- Desired limit. -/
-def target (D : F.Slot → Set C.M) (b : F.Slot → ℝ) :=
-  ∑ s, b s * C.mass (D s)
+def target (D : F.Slot → Set C.M) (b : F.Slot → ℝ) := ∑ s, b s * C.mass (D s)
 
 /-- Baseline gas price. -/
 def base (b : F.Slot → ℝ) := (c.gas d n i).baseline (d.price i) (fun s => b s / i.t)

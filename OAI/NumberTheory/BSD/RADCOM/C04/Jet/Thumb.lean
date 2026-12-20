@@ -15,11 +15,9 @@ open First Set Tape
 
 namespace Page
 
-variable {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
-    (p : Page T E ι) (i : ι)
+variable {T : First} {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι] (p : Page T E ι) (i : ι)
 
-def finger (P : E.Point KB) (d : ℝ) : Row p.dim :=
-  p.rows (fun _ => P) (axisTest i d) 0
+def finger (P : E.Point KB) (d : ℝ) : Row p.dim := p.rows (fun _ => P) (axisTest i d) 0
 
 lemma rows_axisTest (P : E.Point KB) (d) :
     p.rows (fun _ => P) (axisTest i d) = fun _ => p.finger i P d := rfl
@@ -38,16 +36,13 @@ variable (P : κ → E.Point KB) (d : κ → ℝ)
 
 def sizes (k : ℕ) (j : κ) : ℕ := (p.slot k).count i (d j)
 
-def pile (k : ℕ) :=
-  stackRows (p.sizes i d k) fun j => jets T.K (P j) (p.deg k i) q
+def pile (k : ℕ) := stackRows (p.sizes i d k) fun j => jets T.K (P j) (p.deg k i) q
 
-abbrev RackBack (k : ℕ) :=
-  Matrix (Fin (p.deg k i)) ((j : κ) × Fin (p.sizes i d k j)) KB
+abbrev RackBack (k : ℕ) := Matrix (Fin (p.deg k i)) ((j : κ) × Fin (p.sizes i d k j)) KB
 
 /-- Unary projection matrix on the full frame. -/
 def sticker {k : ℕ} (B : p.RackBack i d k) (j : κ) :=
-  (p.slot k).blade i (stackProj (p.sizes i d k)
-    (fun j => jets T.K (P j) (p.deg k i) q) B j)
+  (p.slot k).blade i (stackProj (p.sizes i d k) (fun j => jets T.K (P j) (p.deg k i) q) B j)
 
 variable {p}
 

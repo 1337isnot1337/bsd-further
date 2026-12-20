@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Decoder
@@ -33,7 +34,8 @@ variable {W : Coh} [W.Here] {P : GoodSet} {G : QGroup} {F : PhaseRF W P G}
 
 namespace Cell
 
-@[expose] public def rate (c : Cell W.G) (F : PhaseRF W P G) (B : Box) (A : Set Ω) : ℝ≥0∞ :=
+@[expose]
+public def rate (c : Cell W.G) (F : PhaseRF W P G) (B : Box) (A : Set Ω) : ℝ≥0∞ :=
   (F.cutCost (F.fam.S B B.mass) (c.cut A)).toENNReal
 
 variable {c : Cell W.G} {B : Box} {label : Zraw → Z G} {turn : Zraw → ℍ}
@@ -101,7 +103,8 @@ public lemma cost [SlotTheory] [KernelTheory] (v : F.Valid) :
 
 end Realizes
 
-@[expose] public def raw (c : Cell W.G) (ω : Ω) : Zraw := (c.model.label ω).1
+@[expose]
+public def raw (c : Cell W.G) (ω : Ω) : Zraw := (c.model.label ω).1
 
 namespace Realizes
 variable (h : c.Realizes F B label turn)
@@ -195,8 +198,9 @@ public lemma charge_bound (Q : Profile G) {X} (hx : c.Access X)
 end Realizes
 end Cell
 
-@[expose] public def score (w : Width) (e l t a p : ℝ) : ℝ :=
-  max (w.A e l (t,a) + w.b * d e l (t,a) / 2 * p) 0
+@[expose]
+public def score (w : Width) (e l t a p : ℝ) : ℝ :=
+  max (w.A e l (t, a) + w.b * d e l (t, a) / 2 * p) 0
 
 private def weight (q : ℍ) (i : Fin 4) (s : Bool) (R : ℍ) : ℝ :=
   max 0 (min ((1 + ⟪star R * q,ray i s⟫) / 8) 1)
@@ -222,14 +226,15 @@ private lemma weighted_prediction {q R : ℍ} (hq : ‖q‖ = 1) (hr : ‖R‖ =
 
 namespace Cell
 
-@[expose] public def signalY (c : Cell W.G) (label : Zraw → Z G)
-    (w : Width) (e l : ℝ) (q : ℍ) (ω : Ω) : ℝ :=
+@[expose]
+public def signalY (c : Cell W.G) (label : Zraw → Z G) (w : Width) (e l : ℝ) (q : ℍ) (ω : Ω) : ℝ :=
   score w e l (label (c.raw ω)).t (c.model.coord ω).2 ⟪q,((label (c.raw ω)).g : ℍ)⟫
 
 namespace Realizes
 
-variable {c : Cell W.G} {B : Box} {label : Zraw → Z G} {turn : Zraw → ℍ}
-  (h : c.Realizes F B label turn) (v : F.Valid)
+variable
+  {c : Cell W.G} {B : Box} {label : Zraw → Z G} {turn : Zraw → ℍ} (h : c.Realizes F B label turn)
+  (v : F.Valid)
 
 omit [W.Here] in
 include h in

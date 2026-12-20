@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Sees
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.ScanFee
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -75,8 +75,7 @@ end
 
 variable {y : Clock → Session S v Ω}
 
-def Spectator (x y : Clock → Session S v Ω) :=
-  ∀ᶠ s in horizon, (x s).Sub (y s) ∧ (y s).valid
+def Spectator (x y : Clock → Session S v Ω) := ∀ᶠ s in horizon, (x s).Sub (y s) ∧ (y s).valid
 
 lemma scan_le [World.Rules S v.1] (hx : Sees R x h a w) (hy : Spectator x y)
     (r : l.Ready v.1 j 0 d) {b c : ℝ} (sl : Slack l b c) {m : ℕ} (hm : m ≤ l.k)

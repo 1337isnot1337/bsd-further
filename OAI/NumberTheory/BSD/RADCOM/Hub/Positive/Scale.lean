@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Positive.Step
 
@@ -13,8 +14,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Positive
 open Set Cardinal
 universe u
 
-/-- Stages growing at least like beths, with room for μ before any
-expansion, and no cofinality problem with sets of μ names. -/
+/--
+Stages growing at least like beths, with room for μ before any
+expansion, and no cofinality problem with sets of μ names.
+-/
 structure Scale (μ : Cardinal.{u}) (X : Type u) where
   I : Type u
   [order : LinearOrder I]
@@ -39,8 +42,7 @@ lemma mono : Monotone S.s := monotone_iff_forall_lt.mpr fun i _ h =>
   (S.forward i).trans (S.later h)
 
 instance : Nonempty S.I := by
-  obtain ⟨i,_⟩ := S.bound (PEmpty.elim : PEmpty → X)
-    (mk_le_aleph0.trans S.infinite)
+  obtain ⟨i, _⟩ := S.bound (PEmpty.elim : PEmpty → X) (mk_le_aleph0.trans S.infinite)
   exact ⟨i⟩
 
 lemma cover (x : X) : ∃ i, x ∈ S.s i := by

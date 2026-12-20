@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Radio
@@ -14,7 +15,6 @@ open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
 
-
 namespace Stage
 
 variable [NumberField K] (s : Stage K)
@@ -22,7 +22,7 @@ variable [NumberField K] (s : Stage K)
 /-- A sufficiently large bound parameter. -/
 structure Enough (U : ℝ) : Prop where
   count : (Fintype.card s.Sensor : ℝ) ≤ U
-  gap : 1/U ≤ s.dust * s.floor
+  gap : 1 / U ≤ s.dust * s.floor
   hi (i σ) : s.precision i σ ≤ U
 
 lemma enough : ∀ᶠ U in atTop, s.Enough U := by

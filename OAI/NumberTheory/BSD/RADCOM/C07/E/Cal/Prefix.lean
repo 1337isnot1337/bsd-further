@@ -36,8 +36,11 @@ lemma flat_limit [C.Length] [C.Ranked] {P : Pen T C} {x : ℕ → HMat ℕ → C
   exact Pen.FlatCut.of_tendsto (.of_forall hx) hl
 end
 
-variable {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords] {P : GoodSet}
-  [W.RRegular P] {G : QGroup} {v : PhaseV T W P G} {z : Finset ℕ} {c : ℝ}
+variable
+  {T : Tower} [T.CoreBridge]
+  {W : Coh} [W.Coords]
+  {P : GoodSet} [W.RRegular P]
+  {G : QGroup} {v : PhaseV T W P G} {z : Finset ℕ} {c : ℝ}
 
 variable (v z c) in
 /-- Input laws for the profile calibration proof. -/

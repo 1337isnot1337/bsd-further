@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -21,12 +22,10 @@ open scoped symmDiff
 
 namespace Tiles
 
-variable {X : Type*} [Flags X] {D : Set (Obj X)}
-    {μ : Measure (X → ℝ)} {c : ℝ} (h : Tiles D μ c)
+variable {X : Type*} [Flags X] {D : Set (Obj X)} {μ : Measure (X → ℝ)} {c : ℝ} (h : Tiles D μ c)
 
 /-- Event is represented by a patch object, mod null. -/
-def Represents (_ : Tiles D μ c) (A : Set (X → ℝ)) : Prop :=
-  ∃ U ∈ D, seen U =ᵐ[μ] A
+def Represents (_ : Tiles D μ c) (A : Set (X → ℝ)) : Prop := ∃ U ∈ D, seen U =ᵐ[μ] A
 
 include h
 
@@ -95,7 +94,8 @@ lemma limit {A : Set (X → ℝ)} (ma : MeasurableSet A)
 
 omit h in
 /-- Events for which both the event itself and its complement are representable. -/
-@[implicit_reducible] def σ (h : Tiles D μ c) : MeasurableSpace (X → ℝ) where
+@[implicit_reducible]
+def σ (h : Tiles D μ c) : MeasurableSpace (X → ℝ) where
   MeasurableSet' A := MeasurableSet A ∧ h.Represents A ∧ h.Represents Aᶜ
   measurableSet_empty := ⟨.empty, h.empty, by rw [compl_empty]; exact h.whole⟩
   measurableSet_compl A ha := ⟨ha.1.compl, ha.2.2, by rw [compl_compl]; exact ha.2.1⟩
@@ -118,9 +118,11 @@ omit h in
         exact iff_of_true ⟨i, hn, hi⟩ ⟨i, hi⟩
       · push Not at p
         simp [p]
-    exact ⟨ma, h.limit ma B (fun n => (r n).1) l,
-      h.limit ma.compl _ (fun n => (r n).2)
-        (l.mono fun _ he => he.mono fun _ hn => hn.not)⟩
+    exact ⟨
+      ma,
+      h.limit ma B (fun n => (r n).1) l,
+      h.limit ma.compl _ (fun n => (r n).2) (l.mono fun _ he => he.mono fun _ hn => hn.not)
+    ⟩
 
 variable [LawTheory X] [StrikeAPI] [CutTheory X]
 

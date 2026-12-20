@@ -80,8 +80,7 @@ lemma exists_sized (hM : 0 < M) (hb : 0 < B.h) :
   exact ⟨⟨r, s, hr, hs⟩, by simpa [a], by simpa [c]⟩
 
 /-- Equal-width. -/
-def diag (n : ℕ) : Width :=
-  ⟨n+1, n+1, by positivity, by positivity⟩
+def diag (n : ℕ) : Width := ⟨n + 1, n + 1, by positivity, by positivity⟩
 
 lemma diag_y (n) : ((diag n).y : ℝ) = (n : ℝ) + 1 := by simp [diag]
 lemma diag_z (n) : ((diag n).z : ℝ) = (n : ℝ) + 1 := by simp [diag]

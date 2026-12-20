@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Sections
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Defs
@@ -21,9 +22,9 @@ end AG.Line.HasDiv
 open Line.HasDiv
 
 class UnaryRR : Prop where
-  table : ∀ {E : Curve} {F : Type} [Field F] [E.Smooth F]
-    {L : Line (E.X F)} {d : ℤ} {a : E.Point F}, L.HasDiv d a →
-    ∀ q, Module.Finite F (L.H q) ∧ finrank F (L.H q) = hq d a q
+  table
+    : ∀ {E : Curve} {F : Type} [Field F] [E.Smooth F] {L : Line (E.X F)} {d : ℤ} {a : E.Point F},
+      L.HasDiv d a → ∀ q, Module.Finite F (L.H q) ∧ finrank F (L.H q) = hq d a q
 
 namespace AG.Line.HasDiv
 

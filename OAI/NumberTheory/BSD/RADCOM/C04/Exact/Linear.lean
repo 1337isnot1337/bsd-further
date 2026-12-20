@@ -19,11 +19,11 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
 
-variable (W : Coh) [W.Here] [Wide W.Neutral] [WideTensor W.Neutral]
-    (P : GoodSet) [W.RRegular P]
-    {K : Type*} [Field K] [W.C.Linear K]
+variable
+  (W : Coh) [W.Here] [Wide W.Neutral] [WideTensor W.Neutral]
+  (P : GoodSet) [W.RRegular P]
+  {K : Type*} [Field K] [W.C.Linear K]
 
-instance : (W.ract P).forget.Linear K :=
-  inferInstanceAs ((W.neutralV P 1).Linear K)
+instance : (W.ract P).forget.Linear K := inferInstanceAs ((W.neutralV P 1).Linear K)
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

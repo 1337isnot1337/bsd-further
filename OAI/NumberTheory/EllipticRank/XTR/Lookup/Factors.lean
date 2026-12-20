@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.Data.ZMod.Basic
@@ -27,9 +28,8 @@ def word (f : Fin n → G) := (List.ofFn f).prod
 /-- Factors through additive layers of allowed elements. -/
 def Factors (n : ℕ) (p : A → G) (ok : G → Prop := fun _ => True) :=
   ∃ f : Fin n → (A → B) → G,
-    (∀ i v, ok (f i v)) ∧
-    (∀ i v w, f i (v + w) = f i v * f i w) ∧
-    ∀ a, word (fun i => f i (single a)) = p a
+    (∀ i v, ok (f i v)) ∧ (∀ i v w, f i (v + w) = f i v * f i w)
+      ∧ ∀ a, word (fun i => f i (single a)) = p a
 
 @[simp] lemma word_zero (f : Fin 0 → G) : word f = 1 := by simp [word]
 @[simp] lemma word_one (f : Fin 1 → G) : word f = f 0 := by simp [word]
@@ -116,7 +116,7 @@ lemma Keeps.respects {p : Perm X} (h : Keeps k p) : Respects k p :=
 abbrev Bucket (y : Y) := {x // k x = y}
 abbrev Grouped := ∀ y, Perm (Bucket k y)
 
-def joinFun (p : Grouped k) (x : X) := (p (k x) ⟨x,rfl⟩).val
+def joinFun (p : Grouped k) (x : X) := (p (k x) ⟨x, rfl⟩).val
 
 lemma joinFun_eq (p : Grouped k) {x y} (e : k x = y) :
     joinFun k p x = (p y ⟨x,e⟩).val := by subst y; rfl
@@ -127,11 +127,12 @@ lemma joinFun_mul (p q : Grouped k) (x) :
 
 /-- Combine within-bucket permutations. -/
 def join : Grouped k →* Perm X where
-  toFun p :=
-    { toFun := joinFun k p
-      invFun := joinFun k p⁻¹
-      left_inv := fun x => by rw [← joinFun_mul, inv_mul_cancel]; rfl
-      right_inv := fun x => by rw [← joinFun_mul, mul_inv_cancel]; rfl }
+  toFun p := {
+    toFun := joinFun k p
+    invFun := joinFun k p⁻¹
+    left_inv := fun x => by rw [← joinFun_mul, inv_mul_cancel]; rfl
+    right_inv := fun x => by rw [← joinFun_mul, mul_inv_cancel]; rfl
+  }
   map_one' := Equiv.ext fun _ => rfl
   map_mul' p q := Equiv.ext (joinFun_mul k p q)
 

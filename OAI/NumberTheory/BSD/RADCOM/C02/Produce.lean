@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.ProductiveService
 public import OAI.NumberTheory.BSD.RADCOM.C02.LiftAPI
@@ -26,9 +27,11 @@ theorem Productive.stable : Stable (ν := ν) (Productive K v active D₀) :=
     trim h := ⟨w.trim h.windows, s.trim h.sep, g.trim h.graph⟩
     focus h t := ⟨w.focus h.windows t, s.focus h.sep t, g.focus h.graph t⟩
     scaled h c p := ⟨w.scaled h.windows c p, s.scaled h.sep c p, g.scaled h.graph c p⟩
-    ultra u _ T h :=
-      ⟨w.ultra u T (fun i => (h i).windows),
-        s.ultra u T (fun i => (h i).sep), g.ultra u T (fun i => (h i).graph)⟩
+    ultra u _ T h := ⟨
+      w.ultra u T (fun i => (h i).windows),
+      s.ultra u T (fun i => (h i).sep),
+      g.ultra u T (fun i => (h i).graph)
+    ⟩
     dup h _ := ⟨w.dup h.windows, s.dup h.sep, g.dup h.graph⟩
     reset h := ⟨w.reset h.windows, s.reset h.sep, g.reset h.graph⟩
   }
@@ -42,8 +45,10 @@ theorem produce [LiftAPI] : ProductiveService where
   cycle s K _ v active D₀ all := by
     apply LiftAPI.cycle
     intro ι u _ n hn T h
-    exact ⟨WindowsService.stable.ultra u T (fun i => (h i).windows),
+    exact ⟨
+      WindowsService.stable.ultra u T (fun i => (h i).windows),
       Sep.stable.ultra u T (fun i => (h i).sep),
-      Graph.Service.ultra u (fun i => (h i).graph) (fun p _ => hn.eventually (all p))⟩
+      Graph.Service.ultra u (fun i => (h i).graph) (fun p _ => hn.eventually (all p))
+    ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C02

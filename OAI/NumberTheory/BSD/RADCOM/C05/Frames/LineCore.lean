@@ -53,12 +53,13 @@ attribute [instance] Package.field Package.order Package.strict
 /-- Opaque for kernel performance. -/
 opaque pkg : Package u := {
   K := Germ (u.ul : Filter ℕ) ℝ
-  g :=
-    { toFun := fun f => (f : Germ (u.ul : Filter ℕ) ℝ)
-      map_zero' := rfl
-      map_one' := rfl
-      map_add' := fun _ _ => rfl
-      map_mul' := fun _ _ => rfl }
+  g := {
+    toFun := fun f => (f : Germ (u.ul : Filter ℕ) ℝ)
+    map_zero' := rfl
+    map_one' := rfl
+    map_add' := fun _ _ => rfl
+    map_mul' := fun _ _ => rfl
+  }
   inv _ := rfl
   abs _ := rfl
   surj x := Germ.inductionOn x fun f => ⟨f, rfl⟩
@@ -86,20 +87,16 @@ theorem lt_iff : u.g f < u.g h ↔ ∀ᶠ n in u.l, f n < h n := by
 theorem eq_iff : u.g f = u.g h ↔ ∀ᶠ n in u.l, f n = h n := by
   simp only [le_antisymm_iff, eventually_and, u.le_iff]
 
-theorem le (p : ∀ n, f n ≤ h n) : u.g f ≤ u.g h :=
-  u.le_iff.mpr (Eventually.of_forall p)
+theorem le (p : ∀ n, f n ≤ h n) : u.g f ≤ u.g h := u.le_iff.mpr (Eventually.of_forall p)
 
-theorem lt (p : ∀ n, f n < h n) : u.g f < u.g h :=
-  u.lt_iff.mpr (Eventually.of_forall p)
+theorem lt (p : ∀ n, f n < h n) : u.g f < u.g h := u.lt_iff.mpr (Eventually.of_forall p)
 
 /-- Standard value. -/
 def c (x : ℝ) : u.K := u.g (fun _ => x)
 
-theorem c_le_iff {x y} : u.c x ≤ u.c y ↔ x ≤ y :=
-  u.le_iff.trans eventually_const
+theorem c_le_iff {x y} : u.c x ≤ u.c y ↔ x ≤ y := u.le_iff.trans eventually_const
 
-theorem c_lt_iff {x y} : u.c x < u.c y ↔ x < y :=
-  u.lt_iff.trans eventually_const
+theorem c_lt_iff {x y} : u.c x < u.c y ↔ x < y := u.lt_iff.trans eventually_const
 
 end Line
 

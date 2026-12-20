@@ -78,11 +78,9 @@ lemma Fits.pi [DecidableEq Y] {v : Y → X → K} {a : Y → ℝ}
 end
 
 /-- Price bound, required only on nonzero tensors. -/
-def AtMost (p : Price K S) (x : Obj K S) (b : ℝ) : Prop :=
-  x ≠ 0 → p x ≤ b
+def AtMost (p : Price K S) (x : Obj K S) (b : ℝ) : Prop := x ≠ 0 → p x ≤ b
 
-variable {p : Price K S} {x : Obj K S} {b b' : ℝ}
-  {I : Type} [Finite I] {L : Layout S X} {g : I → S}
+variable {p : Price K S} {x : Obj K S} {b b' : ℝ} {I : Type} [Finite I] {L : Layout S X} {g : I → S}
 
 lemma AtMost.zero : AtMost p 0 b := fun h => (h rfl).elim
 
@@ -137,28 +135,46 @@ private lemma fiber_le {n : ℕ} (a : Bool → Fin (n + 1)) :
   · simpa using bits_wordType_fiber f (fun _ => 1)
       (by rw [Fintype.sum_bool, Real.rpow_neg_one]; norm_num)
 
-/-- Criterion for getting a bond from binary splittings. The hypothesis
+/--
+Criterion for getting a bond from binary splittings. The hypothesis
 budgets for one bit of summation (width on the pricing side, one on the
-size side) per copy. -/
-theorem Bond.binary [NumberField K] [Ports K]
-    {D : Type*} {P : Policy K S D} {v : X → K} {u : Till K → ℝ}
-    {a : ℝ} {b : D → ℝ}
-    (hv : IntegralEntries v) (hg : L.supp ⊆ Set.range g) (hu : tax u ≤ a)
+size side) per copy.
+-/
+theorem Bond.binary
+    [NumberField K] [Ports K]
+    {D : Type*} {P : Policy K S D} {v : X → K} {u : Till K → ℝ} {a : ℝ} {b : D → ℝ}
+    (hv : IntegralEntries v)
+    (hg : L.supp ⊆ Set.range g) (hu : tax u ≤ a)
     (split : ∀ t, ∃ (w : Bool → X → K) (j : Bool → ℤ),
-      v = ∑ i, w i ∧
-      ∀ i, Fits t (w i) (u t - 1 + j i) ∧
-        ∀ k, AtMost (P.price k) (Raw.of L (w i)).obj
-          (b k - (P.price k).width g - P.slope k * j i)) :
-    Bond P (Raw.of L v).obj a b := by
+      v = ∑ i, w i
+        ∧ ∀ i,
+          Fits t (w i) (u t - 1 + j i)
+            ∧ ∀ k,
+              AtMost (P.price k) (Raw.of L (w i)).obj (b k - (P.price k).width g - P.slope k * j i))
+    : Bond P (Raw.of L v).obj a b := by
   intro _
-  refine ⟨X, inferInstance, L, v, .refl _, Fintype.card Bool, fun n =>
-    ⟨hv.pow n, (fun t => n * u t), by rw [tax_scale]; gcongr, fun t => ?_⟩⟩
+  refine ⟨
+    X,
+    inferInstance,
+    L,
+    v,
+    .refl _,
+    Fintype.card Bool,
+    fun n => ⟨hv.pow n, (fun t => n * u t), by rw [tax_scale]; gcongr, fun t => ?_⟩
+  ⟩
   obtain ⟨w, j, eq, e⟩ := split t
   let T := Bool → Fin (n + 1)
   let wt (r : T) : ℤ := ∑ i, ((r i).val : ℤ) * j i
   let word (f : Fin n → Bool) := tpi (fun i => w (f i))
-  refine ⟨T, inferInstance, by rw [two_charge]; simp [T],
-    (fun r => ∑ f : {f // wordType f = r}, word f.val), wt, fun x => ?_, fun r => ?_⟩
+  refine ⟨
+    T,
+    inferInstance,
+    by rw [two_charge]; simp [T],
+    (fun r => ∑ f : {f // wordType f = r}, word f.val),
+    wt,
+    fun x => ?_,
+    fun r => ?_
+  ⟩
   · simp only [tpow_apply, eq, Finset.sum_apply]
     exact (Fintype.prod_sum (fun i k => w k (x i))).trans
       (Fintype.sum_fiberwise wordType (fun f => word f x)).symm
@@ -168,16 +184,16 @@ theorem Bond.binary [NumberField K] [Ports K]
   have low : bits F ≤ _ := fiber_le r
   constructor
   · have each (f : F) : Fits t (word f.val) (n * (u t - 1) + wt r) := by
-      simpa only [Finset.sum_add_distrib, wt_eq f,
-        Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      simpa only [Finset.sum_add_distrib, wt_eq f, Finset.sum_const, Finset.card_univ,
+          Fintype.card_fin, nsmul_eq_mul]
         using Fits.pi (fun i => (e (f.val i)).1)
     exact (Fits.sum each).mono (by linarith only [low])
   · intro hn k
     have each (f : F) : AtMost (P.price k) (Raw.of (L.pow n) (word f.val)).obj
         (n * (b k - (P.price k).width g) - P.slope k * wt r) := by
-      simpa only [Finset.sum_sub_distrib, ← Finset.mul_sum, wt_eq f,
-        Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-        mul_sub] using AtMost.pi (fun i => (e (f.val i)).2 k)
+      simpa only [Finset.sum_sub_distrib, ← Finset.mul_sum, wt_eq f, Finset.sum_const,
+          Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_sub]
+        using AtMost.pi (fun i => (e (f.val i)).2 k)
     have est := AtMost.sum ((L.supp_pow n).trans hg) each hn
     linarith only [est, mul_le_mul_of_nonneg_left low ((P.price k).width_nonneg g)]
 

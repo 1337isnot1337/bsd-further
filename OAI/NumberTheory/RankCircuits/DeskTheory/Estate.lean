@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Translator
@@ -8,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Grading
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -28,16 +28,16 @@ variable [WAPI] {k : Kit C}
 structure Estate (k : Kit C) where
   arena (v : FinPlace K) : Arena C v.2
   lab (v : FinPlace K) : k.lab (some v) = hotLab (arena v)
-  see {α : Type} (d : Desk k.setup α) (v : FinPlace K) :
-    (st d).reel.Watches (arena v) (d.world v)
+  see {α : Type} (d : Desk k.setup α) (v : FinPlace K) : (st d).reel.Watches (arena v) (d.world v)
 
 theorem exists_estate (A : Arenas C) : ∃ k : Kit C, Nonempty (Estate k) := by
   let arena (v : FinPlace K) : Arena C v.2 := A v.1 v.2
-  let k : Kit C :=
-    { lab := fun
-        | none => simpleLab C .cold
-        | some v => hotLab (arena v)
-      world := fun d v => d.ready.world (arena v) }
+  let k : Kit C := {
+    lab := fun
+      | none => simpleLab C .cold
+      | some v => hotLab (arena v)
+    world := fun d v => d.ready.world (arena v)
+  }
   exact ⟨k, ⟨⟨arena, fun _ => rfl, fun d v => (st d).ready.watches (arena v)⟩⟩⟩
 
 namespace Estate

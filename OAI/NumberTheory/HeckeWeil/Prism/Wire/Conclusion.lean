@@ -13,7 +13,7 @@ variable {R : Type} [Fintype R] [Nonempty R]
 variable (v : Studio R)
 
 /-- Universal comparison constant. -/
-def universal := 42 + 2 * (10+3*tiltError) * moment
+def universal := 42 + 2 * (10 + 3 * tiltError) * moment
 
 lemma universal_nonneg : 0 ≤ universal := by
   unfold universal

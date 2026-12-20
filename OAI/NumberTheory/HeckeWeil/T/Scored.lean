@@ -45,6 +45,7 @@ instance : ScoreAPI where
     score_joint := fun P => fun hc => fun hv => fun hs => fun ht => P.real_joint hc hv hs ht
     score_transl := fun P => fun hc => fun hv => fun hs => P.sc_transl hc hv hs
     score_mv := fun P => fun hs => fun ht => P.sc_mv hs ht
-    score_expand := fun P => fun _ => fun hs => P.sc_expand hs }
+    score_expand := fun P => fun _ => fun hs => P.sc_expand hs
+  }
 
 end OAI.NumberTheory.HeckeWeil.T

@@ -10,7 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
 open North
 
-
 open scoped Matrix
 
 section mat
@@ -20,8 +19,7 @@ variable {A B : Type*} [CommRing A] [CommRing B]
 def turn (u : (Mat A)ˣ) : Mat A ≃ₐ[A] Mat A :=
   MulSemiringAction.toAlgEquiv A _ (ConjAct.toConjAct u)
 
-def turnMap (f : A →+* B) : (Mat A)ˣ →* (Mat B)ˣ :=
-  Units.map f.mapMatrix.toMonoidHom
+def turnMap (f : A →+* B) : (Mat A)ˣ →* (Mat B)ˣ := Units.map f.mapMatrix.toMonoidHom
 
 lemma turnMap_val (f : A →+* B) (u : (Mat A)ˣ) :
     (turnMap f u).val = f.mapMatrix u.val := rfl
@@ -132,16 +130,14 @@ lemma tilt_mild : Mild (r.tilt u) ↔ r.Mild := by
 end GRes
 
 /-- Reduction on bases. -/
-def baseRed (p : Nat.Primes) : (Mat ℤ_[p])ˣ →* (Mat (ZMod p))ˣ :=
-  turnMap PadicInt.toZMod
+def baseRed (p : Nat.Primes) : (Mat ℤ_[p])ˣ →* (Mat (ZMod p))ˣ := turnMap PadicInt.toZMod
 
 lemma mat_unit (m : Mat ℤ_[p]) :
     IsUnit m ↔ IsUnit (PadicInt.toZMod.mapMatrix m) := by
   rw [Matrix.isUnit_iff_isUnit_det, Matrix.isUnit_iff_isUnit_det,
     padic_unit_iff, RingHom.map_det, isUnit_iff_ne_zero]
 
-def matLift (m : Mat (ZMod p)) : Mat ℤ_[p] :=
-  m.map fun a => (a.val : ℤ_[p])
+def matLift (m : Mat (ZMod p)) : Mat ℤ_[p] := m.map fun a => (a.val : ℤ_[p])
 
 lemma matLift_red (m : Mat (ZMod p)) :
     PadicInt.toZMod.mapMatrix (matLift m) = m := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Active
@@ -26,15 +27,19 @@ def target : Set ℝ := Ico I.nuHi⁻¹ I.nuLo⁻¹
 lemma target_order : I.nuHi⁻¹ ≤ I.nuLo⁻¹ :=
   (inv_strictAnti₀ I.nuLo_pos I.nuLo_lt_nuHi).le
 
-/-- Transfer a function on target to shell using the active shift,
-with scaling appropriate to dx/x². -/
+/--
+Transfer a function on target to shell using the active shift,
+with scaling appropriate to dx/x².
+-/
 def density (f : ℝ → ℝ) (x : ℝ) : ℝ :=
-  if h : ∃ j, Active p I x j then Q^(-h.choose) * f (Q^h.choose * x)
-  else 0
+  if h : ∃ j, Active p I x j then
+    Q ^ (-h.choose) * f (Q ^ h.choose * x)
+  else
+    0
 
 def source (j : ℤ) : Set ℝ := shell p ∩ {x | Active p I x j}
 
-def dest (j : ℤ) : Set ℝ := target I ∩ Ico (Q^j) (Q^(j+1))
+def dest (j : ℤ) : Set ℝ := target I ∩ Ico (Q ^ j) (Q ^ (j + 1))
 
 variable {p I} {x : ℝ} {j : ℤ}
 

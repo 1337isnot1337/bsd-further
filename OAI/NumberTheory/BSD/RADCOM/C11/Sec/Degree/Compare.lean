@@ -15,8 +15,9 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Grid
 open Sheet C11EC Energy OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab] {V : C.Ob}
-  {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+variable
+  {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
+  {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
   (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
 
 local notation "D" => Deg.test (g.d A) (Beta.sq 1 (fun i ↦ x i))

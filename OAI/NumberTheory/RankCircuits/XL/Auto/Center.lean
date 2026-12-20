@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Compact
@@ -10,7 +11,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Auto.Compact
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
-
 
 open Nat (Primes)
 open Filter
@@ -46,7 +46,6 @@ lemma map_mem_center {S : Type*} [CommRing S] (f : R →+* S) {x : GL2 R}
   exact scalar_mem_center _
 
 end GL2
-
 
 lemma KA.mem_center (k : KA) :
     k ∈ Subgroup.center KA ↔ ∀ q, k q ∈ Subgroup.center (Kq q) := by

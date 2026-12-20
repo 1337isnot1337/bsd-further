@@ -11,8 +11,10 @@ namespace OAI.NumberTheory.HeckeWeil.Ent
 
 open Filter Topology
 
-/-- Normalization regime. Label log size is multiplied by `weight`, then passed
-to ultralimit. Only labels of bounded normalized log size are used. -/
+/--
+Normalization regime. Label log size is multiplied by `weight`, then passed
+to ultralimit. Only labels of bounded normalized log size are used.
+-/
 structure Scale where
   /-- Index type for the ultralimit. -/
   idx : Type
@@ -30,8 +32,7 @@ variable (s : Scale)
 abbrev l : Filter s.idx := s.ul
 
 /-- Normalized log size. -/
-def cost (x : s.idx → Type) (i : s.idx) : ℝ :=
-  s.weight i * Real.log (Nat.card (x i))
+def cost (x : s.idx → Type) (i : s.idx) : ℝ := s.weight i * Real.log (Nat.card (x i))
 
 lemma cost_nonneg (x : s.idx → Type) (i : s.idx) : 0 ≤ s.cost x i :=
   mul_nonneg (s.nonneg i) (Real.log_natCast_nonneg _)
@@ -89,14 +90,14 @@ lemma rate_single (A : Reg Scale.single) :
 /-- Register constructor for a single given finite abelian group. -/
 abbrev of (α : Type) [AddCommGroup α] [Finite α] : Reg Scale.single where
   carrier _ := α
-  bd := by
-    exact ⟨Real.log (Nat.card α), by simp [Scale.cost, Scale.single]⟩
+  bd := by exact ⟨Real.log (Nat.card α), by simp [Scale.cost, Scale.single]⟩
 
 /-- Forget growth, taking a single component of the family. -/
 abbrev comp (i : s.idx) : Reg Scale.single := of (A i)
 
 /-- Ad hoc group structure for nongroup labels; useful in `letI`. -/
-@[implicit_reducible] def anyGroup (α : Type) [Nonempty α] [Finite α] : AddCommGroup α := by
+@[implicit_reducible]
+def anyGroup (α : Type) [Nonempty α] [Finite α] : AddCommGroup α := by
   haveI : NeZero (Nat.card α) := ⟨Nat.card_pos.ne'⟩
   exact (Finite.equivFin α).addCommGroup
 
@@ -166,51 +167,42 @@ def refl (A : Reg s) : Gate A A := fun _ => Equiv.refl _
 def symm (g : Gate A B) : Gate B A := fun i => (g i).symm
 
 /-- Sequential composition. -/
-def trans (g : Gate A B) (h : Gate B C) : Gate A C :=
-  fun i => (g i).trans (h i)
+def trans (g : Gate A B) (h : Gate B C) : Gate A C := fun i => (g i).trans (h i)
 
 /-- Parallel wiring. -/
-def prod (g : Gate A B) (h : Gate C D) : Gate (A ×ₑ C) (B ×ₑ D) :=
-  fun i => Equiv.prodCongr (g i) (h i)
+def prod (g : Gate A B) (h : Gate C D) : Gate (A ×ₑ C) (B ×ₑ D) := fun i =>
+  Equiv.prodCongr (g i) (h i)
 
 /-- Swap the two registers. -/
-def swap (A B : Reg s) : Gate (A ×ₑ B) (B ×ₑ A) :=
-  fun _ => Equiv.prodComm _ _
+def swap (A B : Reg s) : Gate (A ×ₑ B) (B ×ₑ A) := fun _ => Equiv.prodComm _ _
 
 /-- Reassociate from left to right. -/
-def assoc (A B C : Reg s) : Gate ((A ×ₑ B) ×ₑ C) (A ×ₑ B ×ₑ C) :=
-  fun _ => Equiv.prodAssoc _ _ _
+def assoc (A B C : Reg s) : Gate ((A ×ₑ B) ×ₑ C) (A ×ₑ B ×ₑ C) := fun _ => Equiv.prodAssoc _ _ _
 
 /-- Drop a trivial second register. -/
-def runit (A : Reg s) : Gate (A ×ₑ Reg.unit s) A :=
-  fun _ => Equiv.prodPUnit _
+def runit (A : Reg s) : Gate (A ×ₑ Reg.unit s) A := fun _ => Equiv.prodPUnit _
 
 /-- Swap the middle two of four factors (on individual types). -/
-@[simps] def shuffle {a b c d : Type} :
-    ((a × b) × c × d) ≃ ((a × c) × b × d) where
+@[simps]
+def shuffle {a b c d : Type} : ((a × b) × c × d) ≃ ((a × c) × b × d) where
   toFun x := ((x.1.1, x.2.1), x.1.2, x.2.2)
   invFun x := ((x.1.1, x.2.1), x.1.2, x.2.2)
 
 /-- Controlled gate on individual types, preserving its control input. -/
-@[simps] def ctrlProd {a b c : Type} (f : a → (b ≃ c)) :
-    a × b ≃ a × c where
+@[simps]
+def ctrlProd {a b c : Type} (f : a → (b ≃ c)) : a × b ≃ a × c where
   toFun x := (x.1, f x.1 x.2)
   invFun x := (x.1, (f x.1).symm x.2)
   left_inv := by intro; simp
   right_inv := by intro; simp
 
 /-- Middle-four interchange of registers. -/
-def inter (A B C D : Reg s) :
-    Gate ((A ×ₑ B) ×ₑ C ×ₑ D) ((A ×ₑ C) ×ₑ B ×ₑ D) :=
-  fun _ => shuffle
+def inter (A B C D : Reg s) : Gate ((A ×ₑ B) ×ₑ C ×ₑ D) ((A ×ₑ C) ×ₑ B ×ₑ D) := fun _ => shuffle
 
 /-- General controlled gate: label of `A` controls bijection on the second register. -/
-def ctrl (f : ∀ i, A i → (B i ≃ C i)) :
-    Gate (A ×ₑ B) (A ×ₑ C) :=
-  fun i => ctrlProd (f i)
+def ctrl (f : ∀ i, A i → (B i ≃ C i)) : Gate (A ×ₑ B) (A ×ₑ C) := fun i => ctrlProd (f i)
 
-def shear (f : Value A B) : Gate (A ×ₑ B) (A ×ₑ B) :=
-  ctrl fun i a => Equiv.addRight (f i a)
+def shear (f : Value A B) : Gate (A ×ₑ B) (A ×ₑ B) := ctrl fun i a => Equiv.addRight (f i a)
 
 /-- Read the output (forget invertibility). -/
 def val (g : Gate A B) : Value A B := fun i => g i

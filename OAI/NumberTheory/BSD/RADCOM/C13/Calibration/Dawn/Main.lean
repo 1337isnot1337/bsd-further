@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 # Calibration by pair density and unary comparison
 -/
 
-
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn
@@ -89,7 +88,6 @@ lemma moments (p : x.Pair i j) :
 
 end Spot
 
-
 variable [FormTheory] [PixelService]
 
 omit [PhaseV.ProfileTheory] in
@@ -117,7 +115,6 @@ lemma right (p : x.Pair i j) :
   rw [ha.diag p.j_mem, ha.moments p, (ha.step p.j_mem).moments p,
     p.dens_step (Or.inr rfl)]
   simp [HMat.diagonal_diagId,p.ne,add_mul]
-
 
 lemma gram_eq :
     x.H a = (x.Q b.g).gram b.Y.g Ob.rk a - (x.Q b.f).gram b.Y.g Ob.rk a := by
@@ -160,7 +157,6 @@ lemma cross :
   rw [ha.gram_eq, HMat.mat_sub,QMat.sub_apply, eq b.le_top, eq b.below]
   exact b.diff ((ha.continuous_dens i j).smul (by fun_prop))
 
-
 lemma unary {q ε} (h : b.Close q ε) :
     Conservation.deficit (x.H a) i j q ≤ ε ^ 2 * (x.H a).diagonal j := by
   unfold Conservation.deficit
@@ -183,7 +179,6 @@ lemma unary {q ε} (h : b.Close q ε) :
 
 end Spot
 
-
 lemma law [ComparisonTheory] : x.Law where
   fine := (FormTheory.form x).fine
   supp := (FormTheory.form x).supp
@@ -200,8 +195,8 @@ lemma law [ComparisonTheory] : x.Law where
 
 end Target
 
-public theorem dawnTheory [PhaseV.ProfileTheory] [FormTheory]
-    [ComparisonTheory] [PixelService] : DawnTheory where
+public theorem dawnTheory [PhaseV.ProfileTheory] [FormTheory] [ComparisonTheory] [PixelService]
+    : DawnTheory where
   law x := Target.law x
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn

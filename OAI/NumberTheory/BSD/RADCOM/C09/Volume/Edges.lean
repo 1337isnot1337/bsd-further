@@ -143,8 +143,8 @@ def erase (E : Edges ι M) (i : ι) : Edges {j // j ≠ i} M := E.submatrix Subt
     (E + F).erase i = E.erase i + F.erase i := rfl
 
 /-- Change coefficients. -/
-def map (E : Edges ι M) (f : M → N) (h0 : f 0 = 0)
-    (hs : ∀ x, f (star x) = star (f x)) : Edges ι N where
+def map (E : Edges ι M) (f : M → N) (h0 : f 0 = 0) (hs : ∀ x, f (star x) = star (f x))
+    : Edges ι N where
   toFun i j := f (E i j)
   diag i := by rw [diag, h0]
   flip i j := by rw [← hs, flip]
@@ -157,11 +157,10 @@ def map (E : Edges ι M) (f : M → N) (h0 : f 0 = 0)
 
 /-- Concatenate, specifying forward edges between old and new. -/
 def block (E : Edges ι M) (F : Edges κ M) (g : ι → κ → M) : Edges (ι ⊕ κ) M where
-  toFun := Sum.elim
-    (fun i => Sum.elim (E i) (g i))
-    (fun j => Sum.elim (fun i => star (g i j)) (F j))
-  diag := by rintro (_|_) <;> simp
-  flip := by rintro (_|_) (_|_) <;> simp [flip]
+  toFun :=
+    Sum.elim (fun i => Sum.elim (E i) (g i)) (fun j => Sum.elim (fun i => star (g i j)) (F j))
+  diag := by rintro (_ | _) <;> simp
+  flip := by rintro (_ | _) (_ | _) <;> simp [flip]
 
 @[simp] lemma block_zero :
     block 0 0 0 = (0 : Edges (ι ⊕ κ) M) := by
@@ -193,8 +192,7 @@ lemma block_add : block (E + E') (F + F') (g + g') = E.block F g + E'.block F' g
 end
 
 /-- Append probe, specifying edges to it. -/
-def aug (E : Edges ι M) (p : ι → M) : Edges (ι ⊕ Unit) M :=
-  E.block 0 (fun i _ => p i)
+def aug (E : Edges ι M) (p : ι → M) : Edges (ι ⊕ Unit) M := E.block 0 (fun i _ => p i)
 
 @[simp] lemma aug_zero : aug (0 : Edges ι M) 0 = 0 := block_zero
 
@@ -223,8 +221,15 @@ end
 
 /-- Pair of oriented edges; zero on repeated vertex. -/
 def single (i j : ι) (x : M) : Edges ι M where
-  toFun a b := if i = j then 0 else if a = i ∧ b = j then x
-    else if a = j ∧ b = i then star x else 0
+  toFun a b :=
+    if i = j then
+      0
+    else if a = i ∧ b = j then
+      x
+    else if a = j ∧ b = i then
+      star x
+    else
+      0
   diag a := by split_ifs <;> grind
   flip a b := by split_ifs <;> grind [star_zero, star_star]
 

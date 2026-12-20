@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Edge
@@ -69,8 +70,7 @@ lemma Ready.ht_void [Unique α] (hx : x.Ready) : hx.ht = 0 := by
   exact hx.roll.budget_void b.st.ready.roll
 
 /-- Replacing port without changing base shots. -/
-def screen (x : Reel C Ω α) (f : α → β) : Reel C Ω β :=
-  ⟨x.shot, f ∘ x.port⟩
+def screen (x : Reel C Ω α) (f : α → β) : Reel C Ω β := ⟨x.shot, f ∘ x.port⟩
 
 def blank (x : Reel C Ω α) := x.screen (fun _ => ())
 
@@ -99,11 +99,12 @@ structure Echo (x : Reel C Ω α) (y : Reel C Ω' α) : Prop where
   left : x.Ready
   right : y.Ready
   height : left.ht ≤ right.ht
-  up (v : Flavor K) {T : Config S K α} (g : T.Good) :
-    x.up v T = y.up v T
-  joint {Ω'' γ : Type} [Finite Ω''] [Nonempty Ω''] {z : Reel C Ω'' γ}
-    (hz : z.Roll) {T : Config S K (α × γ)} (g : T.Good) :
-    (x.prod z).price .cold T = (y.prod z).price .cold T
+  up (v : Flavor K) {T : Config S K α} (g : T.Good) : x.up v T = y.up v T
+  joint
+    {Ω'' γ : Type} [Finite Ω''] [Nonempty Ω'']
+    {z : Reel C Ω'' γ} (hz : z.Roll)
+    {T : Config S K (α × γ)} (g : T.Good)
+    : (x.prod z).price .cold T = (y.prod z).price .cold T
 
 lemma Iso.echo {Γ δ : Type} [Finite Γ] [Nonempty Γ]
     {z : Reel C Γ δ} {e E}

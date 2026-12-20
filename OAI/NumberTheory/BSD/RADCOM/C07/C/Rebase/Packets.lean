@@ -93,10 +93,10 @@ lemma mem_tail {i a} (hd : d.DP {p.x}) (hb : b.DP p.passive)
   ⟨hd,hd.width,(dp_add p.hx hd hb).width,d+b,⟨dp_add p.hx hd hb,ha⟩,le_rfl⟩
 
 def Tails : Prop :=
-  ∀ b i B w g a, HMat.DP b p.passive → i ∈ p.y → (p.tail b i a).Nonempty →
-    Grid {p.x} (p.tail b i a) ∧
-    ((p.leftG R b B w).over (p.tail b i a)).FlatCut
-      (fun d => (p.after R).yKer B w i g a (d+b))
+  ∀ b i B w g a,
+    HMat.DP b p.passive → i ∈ p.y → (p.tail b i a).Nonempty
+      → Grid {p.x} (p.tail b i a) ∧ ((p.leftG R b B w).over (p.tail b i a)).FlatCut
+        (fun d => (p.after R).yKer B w i g a (d + b))
 
 lemma tails (h : Series Y p.r U l) (hc : p.v.toVMark.PacketCuts p.y) :
     ∀ᶠ R in l, p.Tails R := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Stamp
@@ -78,59 +79,67 @@ partial def tap? (e : Expr) : MetaM (Option (Expr × Expr)) := do
     return some (x.appFn!.appArg!, x.appArg!)
   if let some y ← unfoldDefinition? x then tap? y else return none
 
-/-- Find an additive component `p` of `t` matching predicate and
-prove `p ≤ t`. Rightmost match first. -/
-partial def find? (t : Expr) (pred : Expr → MetaM Bool) :
-    MetaM (Option (Expr × Expr)) := do
+/--
+Find an additive component `p` of `t` matching predicate and
+prove `p ≤ t`. Rightmost match first.
+-/
+partial def find? (t : Expr) (pred : Expr → MetaM Bool) : MetaM (Option (Expr × Expr)) := do
   if ← pred t then return some (t, ← mkAppM ``le_refl #[t])
-  if let some (l,r) ← kids t then
-    if let some (p,e) ← find? r pred then return some (p, ← mkAppM ``subright #[l,e])
-    if let some (p,e) ← find? l pred then return some (p, ← mkAppM ``subleft #[r,e])
+  if let some (l, r) ← kids t then
+    if let some (p, e) ← find? r pred then return some (p, ← mkAppM ``subright #[l, e])
+    if let some (p, e) ← find? l pred then return some (p, ← mkAppM ``subleft #[r, e])
   return none
 
 def findTap? (t f : Expr) : MetaM (Option (Expr × Expr)) := do
-  let some (p,e) ← find? t (fun u => do
-    let some (_,g) ← tap? u | return false
-    isDefEq f g) | return none
-  let some (d,_) ← tap? p | return none
-  return some (d,e)
+  let some (p, e) ←
+      find? t (fun u => do
+        let some (_, g) ← tap? u
+          | return false
+        isDefEq f g)
+    | return none
+  let some (d, _) ← tap? p
+    | return none
+  return some (d, e)
 
 /-- Prove mere containment up to tapping deeper; return side goals. -/
 partial def prove (l t : Expr) : MetaM (Expr × List MVarId) := do
-  if let some (_,e) ← find? t (isDefEq l) then return (e,[])
+  if let some (_, e) ← find? t (isDefEq l) then return (e, [])
 
-  if let some (a,b) ← kids l then
-    let (e,r) ← prove a t
-    let (f,s) ← prove b t
-    return (← mkAppM ``both #[e,f], r ++ s)
-  if let some (d,f) ← tap? l then
-    if let some (u,e) ← findTap? t f then
-      let g ← mkFreshExprSyntheticOpaqueMVar (← mkAppM ``LE.le #[d,u])
-      return (← mkAppM ``subtap #[e,g], [g.mvarId!])
+  if let some (a, b) ← kids l then
+    let (e, r) ← prove a t
+    let (f, s) ← prove b t
+    return (← mkAppM ``both #[e, f], r ++ s)
+  if let some (d, f) ← tap? l then
+    if let some (u, e) ← findTap? t f then
+      let g ← mkFreshExprSyntheticOpaqueMVar (← mkAppM ``LE.le #[d, u])
+      return (← mkAppM ``subtap #[e, g], [g.mvarId!])
   let z ← mkNumeral (← inferType l) 0
   if ← isDefEq z l then
-    return (← mkAppM ``Test.on_floor #[t],[])
+    return (← mkAppM ``Test.on_floor #[t], [])
   throwError "skim did not find {l} in {t}"
 
 /-- Build a stitch by accumulating exact tap depths. -/
 partial def sew (x y t : Expr) : MetaM (Expr × List MVarId) := do
-  if let some (a,b) ← kids t then
-    let (e,r) ← sew x y a
-    let (f,s) ← sew x y b
-    return (← mkAppM ``Stitch.add #[e,f], r ++ s)
-  if let some (d,f) ← tap? t then
-    let some (u,l) ← findTap? x f | throwError "skim did not find {f} in {x}"
-    let some (v,r) ← findTap? y f | throwError "skim did not find {f} in {y}"
-    let g ← mkFreshExprSyntheticOpaqueMVar (← mkAppM ``LE.le #[d,← mkAdd u v])
-    return (← mkAppM ``Stitch.tap #[u,v,l,r,g], [g.mvarId!])
+  if let some (a, b) ← kids t then
+    let (e, r) ← sew x y a
+    let (f, s) ← sew x y b
+    return (← mkAppM ``Stitch.add #[e, f], r ++ s)
+  if let some (d, f) ← tap? t then
+    let some (u, l) ← findTap? x f
+      | throwError "skim did not find {f} in {x}"
+    let some (v, r) ← findTap? y f
+      | throwError "skim did not find {f} in {y}"
+    let g ← mkFreshExprSyntheticOpaqueMVar (← mkAppM ``LE.le #[d, ← mkAdd u v])
+    return (← mkAppM ``Stitch.tap #[u, v, l, r, g], [g.mvarId!])
   -- opaque exact test: retain if possible.
 
-  let (l,ls) ← prove t x
+  let (l, ls) ← prove t x
   let zero ← mkNumeral (mkConst ``Real) 0
-  let (r,rs) ← prove (← mkAppM ``stamp #[t,zero]) y
-  return (← mkAppM ``Stitch.retain_plain #[l,r], ls ++ rs)
+  let (r, rs) ← prove (← mkAppM ``stamp #[t, zero]) y
+  return (← mkAppM ``Stitch.retain_plain #[l, r], ls ++ rs)
 
-/-- `skim`: solve an explicit test containment or stitch
+/--
+`skim`: solve an explicit test containment or stitch
 using summands up to association and order. When stitching,
 for each tap finds (rightmost) matching taps and sums depths;
 for an opaque summand in a purely exact stitch looks for the
@@ -140,16 +149,19 @@ prefers exact matches, else seeks a matching tap.
 Leaves depth inequalities to be checked.
 -/
 elab (name := skimTac) &"skim" : tactic =>
-  liftMetaTactic fun goal => goal.withContext <| withReducibleAndInstances do
-    let t ← instantiateMVars (← goal.getType)
-    let (e,gs) ←
-      if t.isAppOfArity ``LE.le 4 then
-        prove t.appFn!.appArg! t.appArg!
-      else if t.isAppOfArity ``Stitch 6 then
-        sew t.appFn!.appFn!.appArg! t.appFn!.appArg! t.appArg!
-      else throwError "expected test inequality or stitch"
-    unless ← isDefEq (← inferType e) t do throwError "skim type mismatch"
-    goal.assign e
-    return gs
+  liftMetaTactic fun goal =>
+    goal.withContext <| withReducibleAndInstances do
+      let t ← instantiateMVars (← goal.getType)
+      let (e, gs) ←
+        if t.isAppOfArity ``LE.le 4 then
+          prove t.appFn!.appArg! t.appArg!
+        else if t.isAppOfArity ``Stitch 6 then
+          sew t.appFn!.appFn!.appArg! t.appFn!.appArg! t.appArg!
+        else
+          throwError "expected test inequality or stitch"
+      unless ← isDefEq (← inferType e) t do
+        throwError "skim type mismatch"
+      goal.assign e
+      return gs
 
 end OAI.NumberTheory.RankCircuits.Flow.Test.Skim

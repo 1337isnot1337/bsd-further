@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public meta import OAI.NumberTheory.BSD.RADCOM.Chase.Facts
 public meta import Std.Data.HashMap.Basic
@@ -26,8 +27,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.Chase
 open Lean
 
 inductive Kind where
-  | ob | cut | arr | el
-  deriving DecidableEq, Hashable, Repr, Inhabited
+  | ob
+  | cut
+  | arr
+  | el
+deriving DecidableEq, Hashable, Repr, Inhabited
 
 def Kind.name : Kind → Name
   | .ob => `OAI.NumberTheory.BSD.RADCOM.Sheet.Ob
@@ -43,15 +47,13 @@ def Ctx.fn (c : Ctx) (name : Name) : Expr :=
 def Ctx.src (c : Ctx) (f : Expr) := mkApp (c.fn `Arr.src) f
 def Ctx.tgt (c : Ctx) (f : Expr) := mkApp (c.fn `Arr.tgt) f
 
-def certConst (name : Name) : Expr :=
-  mkConst (`OAI.NumberTheory.BSD.RADCOM.Chase.Cert ++ name)
+def certConst (name : Name) : Expr := mkConst (`OAI.NumberTheory.BSD.RADCOM.Chase.Cert ++ name)
 
 def eqConst (name : Name) : Expr := mkConst name [Level.one.succ]
 
 def eqRefl (α x : Expr) : Expr := mkApp2 (eqConst ``Eq.refl) α x
 
-def castEqProof (α x y proof : Expr) : Expr :=
-  mkApp4 (certConst `asEq) α x y proof
+def castEqProof (α x y proof : Expr) : Expr := mkApp4 (certConst `asEq) α x y proof
 
 /-- Equality in a type in `Type 1`. Omit proof *only* for syntactic equality. -/
 structure Path where
@@ -61,15 +63,17 @@ structure Path where
   proof? : Option Expr
   /-- Proof (if any) is oriented rhs-to-lhs. -/
   rev : Bool
-  deriving Inhabited
+deriving Inhabited
 
 namespace Path
 
 def proof (p : Path) : Expr :=
   match p.proof? with
   | some h =>
-    if p.rev then mkApp4 (eqConst ``Eq.symm) p.ty p.rhs p.lhs h
-    else h
+    if p.rev then
+      mkApp4 (eqConst ``Eq.symm) p.ty p.rhs p.lhs h
+    else
+      h
   | none => eqRefl p.ty p.lhs
 
 def refl (ty x : Expr) : Path := ⟨ty, x, x, none, false⟩
@@ -77,8 +81,10 @@ def refl (ty x : Expr) : Path := ⟨ty, x, x, none, false⟩
 def ofProof (ty x y h : Expr) : Path := ⟨ty, x, y, some h, false⟩
 
 def conv (ty x y : Expr) : Path :=
-  if x == y then refl ty x
-  else ofProof ty x y (castEqProof ty x y (eqRefl ty x))
+  if x == y then
+    refl ty x
+  else
+    ofProof ty x y (castEqProof ty x y (eqRefl ty x))
 
 def symm (p : Path) : Path := ⟨p.ty, p.rhs, p.lhs, p.proof?, !p.rev⟩
 
@@ -87,32 +93,39 @@ def trans (p q : Path) : Path :=
   | none, _ => q
   | _, none => p
   | some h, some k =>
-    if p.lhs == q.rhs then refl p.ty p.lhs
+    if p.lhs == q.rhs then
+      refl p.ty p.lhs
     else
       let t := eqConst ``Eq.trans
       if p.rev && q.rev then
         (ofProof p.ty q.rhs p.lhs (mkApp6 t p.ty q.rhs p.rhs p.lhs k h)).symm
       else
-        let f := if p.rev then certConst `trans_l else if q.rev then certConst `trans_r else t
+        let f :=
+          if p.rev then
+            certConst `trans_l
+          else if q.rev then
+            certConst `trans_r
+          else
+            t
         ofProof p.ty p.lhs q.rhs (mkApp6 f p.ty p.lhs p.rhs q.rhs h k)
 
 def cong (out : Expr) (f x : Path) : Path :=
   let proof? :=
     if f.proof?.isNone then
-      if x.proof?.isNone then none
-      else some (mkApp6 (certConst `arg) x.ty out f.lhs x.lhs x.rhs x.proof)
-    else some (mkAppN (certConst `cong)
-      #[x.ty, out, f.lhs, f.rhs, f.proof, x.lhs, x.rhs, x.proof])
+      if x.proof?.isNone then
+        none
+      else
+        some (mkApp6 (certConst `arg) x.ty out f.lhs x.lhs x.rhs x.proof)
+    else
+      some (mkAppN (certConst `cong) #[x.ty, out, f.lhs, f.rhs, f.proof, x.lhs, x.rhs, x.proof])
   ⟨out, mkApp f.lhs x.lhs, mkApp f.rhs x.rhs, proof?, false⟩
 
-def congList (out : Expr) (f : Path) (args : List Path) : Path :=
-  go f args
+def congList (out : Expr) (f : Path) (args : List Path) : Path := go f args
 where
   go (f : Path) (args : List Path) : Path :=
     match args with
     | [] => { f with ty := out }
-    | a :: args =>
-      go (cong f.ty.bindingBody! f a) args
+    | a :: args => go (cong f.ty.bindingBody! f a) args
 
 end Path
 
@@ -123,37 +136,56 @@ abbrev Idx := Nat
 structure Node where
   kind : Kind
   e : Expr
-  deriving BEq, Hashable, Inhabited
+deriving BEq, Hashable, Inhabited
 
-/-- Operations with special chase rules. Composite operations like pairing
-are handled during parsing (before input to the chase). -/
+/--
+Operations with special chase rules. Composite operations like pairing
+are handled during parsing (before input to the chase).
+-/
 inductive Op where
   | other
-  | full | bot | inf | sup | map | comap
-  | plus | fst | snd | inl | inr
-  | id | zero | comp | neg | add
-  | eZero | eNeg | eAdd | eSub | apply
-  deriving DecidableEq, Hashable, Repr, Inhabited
+  | full
+  | bot
+  | inf
+  | sup
+  | map
+  | comap
+  | plus
+  | fst
+  | snd
+  | inl
+  | inr
+  | id
+  | zero
+  | comp
+  | neg
+  | add
+  | eZero
+  | eNeg
+  | eAdd
+  | eSub
+  | apply
+deriving DecidableEq, Hashable, Repr, Inhabited
 
 structure SigKey where
   op : Op
   kind : Kind
   fn : Expr
   args : List Idx
-  deriving BEq, Hashable, Inhabited
+deriving BEq, Hashable, Inhabited
 
 structure Signature where
   i : Idx
   key : SigKey
   /-- Equality of `i` to `fn args`. -/
   path : Path
-  deriving Inhabited
+deriving Inhabited
 
 inductive Hyp where
   | le (u v : Idx) (proof : Expr)
   | ne (x y : Idx) (proof : Expr)
   | mem (x u : Idx) (proof : Expr)
-  deriving Inhabited
+deriving Inhabited
 
 inductive Goal where
   | eq (i j : Idx)
@@ -162,7 +194,7 @@ inductive Goal where
   | mk1 (g : Goal) (f : Expr → Expr)
   | mk2 (g h : Goal) (f : Expr → Expr → Expr)
   | done (proof : Expr)
-  deriving Inhabited
+deriving Inhabited
 
 structure Diagram where
   c : Ctx
@@ -171,7 +203,7 @@ structure Diagram where
   signatures : Array Signature := #[]
   eqs : Array (Idx × Idx × Path) := #[]
   hyps : Array Hyp := #[]
-  deriving Inhabited
+deriving Inhabited
 
 namespace Diagram
 def kind (d : Diagram) (i : Idx) : Kind := d.nodes[i]!.kind
@@ -188,10 +220,9 @@ end Diagram
 structure ToRep where
   rep : Idx
   path : Path
-  deriving Inhabited
+deriving Inhabited
 
-def ToRep.self (d : Diagram) (i : Idx) : ToRep :=
-  ⟨i, .refl (d.ty i) (d.e i)⟩
+def ToRep.self (d : Diagram) (i : Idx) : ToRep := ⟨i, .refl (d.ty i) (d.e i)⟩
 
 structure CC where
   d : Diagram
@@ -199,7 +230,7 @@ structure CC where
   /-- Deduplicated signatures on representatives. -/
   signatures : Array Signature
   reps : Array Idx
-  deriving Inhabited
+deriving Inhabited
 
 namespace CC
 def rep (cc : CC) (i : Idx) := cc.links[i]!.rep
@@ -207,14 +238,16 @@ def path (cc : CC) (i : Idx) := cc.links[i]!.path
 
 /-- Equality of nodes via their common representative. -/
 def between (cc : CC) (i j : Idx) : Path :=
-  if i == j then .refl (cc.d.ty i) (cc.d.e i)
-  else (cc.path i).trans (cc.path j).symm
+  if i == j then
+    .refl (cc.d.ty i) (cc.d.e i)
+  else
+    (cc.path i).trans (cc.path j).symm
 
 /-- Simple union-find. -/
 private inductive Cell where
   | root (size : Nat)
   | child (parent : Idx) (path : Path)
-  deriving Inhabited
+deriving Inhabited
 
 private abbrev UF := Array Cell
 
@@ -238,18 +271,21 @@ private def mass (u : UF) (i : Idx) : Nat :=
 private def merge (d : Diagram) (u : UF) (i j : Idx) (h : Path) : UF :=
   let a := find d u i
   let b := find d u j
-  if a.rep == b.rep then u
+  if a.rep == b.rep then
+    u
   else
     let m := mass u a.rep
     let n := mass u b.rep
     let p := (a.path.symm.trans h).trans b.path
     if m < n || (m == n && (d.e b.rep).approxDepth < (d.e a.rep).approxDepth) then
-      (u.set! b.rep (.root (m+n))).set! a.rep (.child b.rep p)
+      (u.set! b.rep (.root (m + n))).set! a.rep (.child b.rep p)
     else
-      (u.set! a.rep (.root (m+n))).set! b.rep (.child a.rep p.symm)
+      (u.set! a.rep (.root (m + n))).set! b.rep (.child a.rep p.symm)
 
-private def key (u : UF) (s : Signature) : SigKey :=
-  { s.key with args := s.key.args.map (rootIdx u) }
+private def key (u : UF) (s : Signature) : SigKey := {
+  s.key with
+  args := s.key.args.map (rootIdx u)
+}
 
 /-- Equality from node `s.i` to application with arguments replaced by their reps. -/
 private def toCanonical (get : Idx → Path) (s : Signature) : Path :=
@@ -257,8 +293,10 @@ private def toCanonical (get : Idx → Path) (s : Signature) : Path :=
   let ty := args.foldr (fun p t => mkForall `x .default p.ty t) s.path.ty
   s.path.trans (.congList s.path.ty (.refl ty s.key.fn) args)
 
-/-- One pass of congruence closure. Retain old keys; collisions on them are
-still valid equalities. -/
+/--
+One pass of congruence closure. Retain old keys; collisions on them are
+still valid equalities.
+-/
 private def pass (d : Diagram) (u : UF) : Bool × UF := Id.run do
   let mut seen : Std.HashMap SigKey Signature := {}
   let mut changed := false

@@ -76,8 +76,7 @@ lemma name_mul (n k a) : (π * ρ).name n k a = π.name n k (ρ.name n k a) := b
     simp only [fun (i : Fin n) j b => ih i i.isLt j b]
     rfl
 
-abbrev key (a : E.Key) : E.Key :=
-  ⟨a.n, a.kind, π.name _ _ a.name⟩
+abbrev key (a : E.Key) : E.Key := ⟨a.n, a.kind, π.name _ _ a.name⟩
 
 def mapSpot : E.Spot → E.Spot
   | .root r => .root (π.root r)
@@ -201,8 +200,7 @@ lemma act_congr {c : E.Chart} (hc : c.Sound)
 
 end Perm
 
-variable {A : Type} {f : E.Ω → A} {s : Set E.Root} {π ρ : E.Perm}
-  {P : Flow.Ports} {T : Test P E.Ω}
+variable {A : Type} {f : E.Ω → A} {s : Set E.Root} {π ρ : E.Perm} {P : Flow.Ports} {T : Test P E.Ω}
 
 lemma On.congr (h : On s f) (agree : Set.EqOn π.root ρ.root s) :
     f ∘ π.act = f ∘ ρ.act := by

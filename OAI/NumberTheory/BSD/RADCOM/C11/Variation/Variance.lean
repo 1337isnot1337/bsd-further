@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Display
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Moment2
@@ -15,9 +16,8 @@ open scoped RealInnerProductSpace
 variable {C : Sheet} [C.Tensor] [C.Length] [C.Complete]
 variable {σ : Type} [Finite σ]
 variable {W : C.Ob} {w : Quat W σ} {d : w.Display} {β : Beta}
-variable {I J K : Type}
-  [Fintype I] [DecidableEq I] [Nonempty I]
-  [Fintype J] [DecidableEq J] [Nonempty J]
+variable
+  {I J K : Type} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype J] [DecidableEq J] [Nonempty J]
   [Fintype K] [DecidableEq K] [Nonempty K]
 
 abbrev law (d : w.Display) (x : QCol (I × σ)) := ((d.one I).h x).slope

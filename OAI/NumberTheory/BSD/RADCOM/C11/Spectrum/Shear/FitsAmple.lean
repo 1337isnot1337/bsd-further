@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Fits
@@ -16,8 +17,9 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM
 namespace AG.Bundle.Fits
 
-variable {R : Type} [CommRing R] {X : Space R}
-  {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+variable
+  {R : Type} [CommRing R]
+  {X : Space R} {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
   {U : Bundle X ι} {V : Bundle X κ} {lo hi lo' hi' : Line X}
 
 lemma reindex (h : U.Fits lo hi) (e : ι ≃ κ) :
@@ -50,9 +52,7 @@ end AG.Bundle.Fits
 namespace C11EC
 open AG Filter
 
-variable [AmpleFacts]
-  {I ι : Type} [Fintype I] [Fintype ι] [DecidableEq ι]
-  (U : Bundle (mp I) ι)
+variable [AmpleFacts] {I ι : Type} [Fintype I] [Fintype ι] [DecidableEq ι] (U : Bundle (mp I) ι)
 
 lemma fits_box :
     ∀ᶠ a : ℕ in atTop, U.Fits (-(a • boxL axis)) (a • boxL axis) := by

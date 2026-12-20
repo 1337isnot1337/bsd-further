@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Kit
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -18,11 +18,14 @@ open Flow (Test Read Ctx Request)
 
 namespace Reel
 
-/-- Port occurrence in another reel: on the same clock, configuration
-extended along a label surjection. -/
+/--
+Port occurrence in another reel: on the same clock, configuration
+extended along a label surjection.
+-/
 def Inlet (x : Reel C Ω α) (y : Reel C Ω' β) (f : β → α) : Prop :=
-  ∃ g : Ω' → Ω, Function.Surjective g ∧ f ∘ y.port = x.port ∘ g ∧
-    ∀ s, ∃ T, (y.shot s).cfg = pull g (x.shot s).cfg + T
+  ∃ g : Ω' → Ω,
+    Function.Surjective g ∧ f ∘ y.port = x.port ∘ g
+      ∧ ∀ s, ∃ T, (y.shot s).cfg = pull g (x.shot s).cfg + T
 
 variable {x : Reel C Ω α} {y : Reel C Ω' β} {f : β → α}
 
@@ -72,23 +75,23 @@ variable [Finite Ω] [Nonempty Ω]
 variable {x : Reel C Ω α}
 
 /-- Promote a ready reel to a desk. -/
-abbrev desk (k : Kit C) (hx : x.Ready) : Desk k.setup α :=
-  k.box hx.box
+abbrev desk (k : Kit C) (hx : x.Ready) : Desk k.setup α := k.box hx.box
 
 /-- Carry and wall conditions used in grading. -/
 structure Traffic (k : Kit C) : Prop where
-  inlet {Ω Ω' α β : Type} [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
-    {x : Reel C Ω α} {y : Reel C Ω' β}
-    (hx : x.Ready) (hy : y.Ready) {f : β → α} (h : x.Inlet y f) :
-    (k.desk hx).Carries id (k.desk hy) f
-  residual {Ω α β : Type} [Finite Ω] [Nonempty Ω] {x : Reel C Ω α}
-    (hx : x.Ready) (f : α → β) :
-    (k.desk hx).Carries id (k.desk (hx.residual f)) id ∧
-      (k.desk (hx.residual f)).Vanish f
-  flight {Ω α β : Type} [Finite Ω] [Nonempty Ω] {x : Reel C Ω α}
-    (hx : x.Ready) {f : α → β} (hf : Function.Surjective f)
-    {T : Config S K α} (hT : T.Good) :
-    (k.desk hx).Carries f (k.desk (hx.flight hf hT)) id
+  inlet
+    {Ω Ω' α β : Type} [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
+    {x : Reel C Ω α} {y : Reel C Ω' β} (hx : x.Ready) (hy : y.Ready)
+    {f : β → α} (h : x.Inlet y f)
+    : (k.desk hx).Carries id (k.desk hy) f
+  residual {Ω α β : Type} [Finite Ω] [Nonempty Ω] {x : Reel C Ω α} (hx : x.Ready) (f : α → β)
+    : (k.desk hx).Carries id (k.desk (hx.residual f)) id ∧ (k.desk (hx.residual f)).Vanish f
+  flight
+    {Ω α β : Type} [Finite Ω] [Nonempty Ω]
+    {x : Reel C Ω α} (hx : x.Ready)
+    {f : α → β} (hf : Function.Surjective f)
+    {T : Config S K α} (hT : T.Good)
+    : (k.desk hx).Carries f (k.desk (hx.flight hf hT)) id
 
 end Kit
 

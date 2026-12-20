@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Traffic
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.DeskTheory.Far
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
-
 
 open Config Clock Filter
 open scoped Topology NumberField
@@ -19,20 +19,18 @@ open Spectrum
 
 variable {v : FinPlace K}
 
-
 lemma Clock.eventually_now (t : ℝ) : ∀ᶠ s in horizon, t ≤ s.now :=
   (eventually_ge (cons t 0)).mono fun _ h => h 0
 
 namespace Reel
 
-def bare (x : Reel C Ω α) (s : Clock) : Session S v Ω := ⟨(x.shot s).cfg,0⟩
+def bare (x : Reel C Ω α) (s : Clock) : Session S v Ω := ⟨(x.shot s).cfg, 0⟩
 
 variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
 variable {R : Arena C v.2}
 variable {x : Reel C Ω α} {y : Reel C Ω' β}
 
-abbrev Watches (x : Reel C Ω α) (R : Arena C v.2) (w : World S v.1 α) :=
-  Sees R x.bare 0 x.port w
+abbrev Watches (x : Reel C Ω α) (R : Arena C v.2) (w : World S v.1 α) := Sees R x.bare 0 x.port w
 
 lemma Pulse.bare_light (hx : x.Pulse) : Light (x.bare (v := v)) :=
   hx.light.map (fun r => (⟨r.cfg,0⟩ : Session S v Ω))
@@ -46,8 +44,7 @@ lemma Stock.exists_watch (hx : x.Stock) (R : Arena C v.2) :
   filter_upwards [eventually_ge 0] with s hs
   exact ⟨⟨hx.valid hs, by simp [bare]⟩,hx.ported hs⟩
 
-def Stock.world (hx : x.Stock) (R : Arena C v.2) : World S v.1 α :=
-  (hx.exists_watch R).choose
+def Stock.world (hx : x.Stock) (R : Arena C v.2) : World S v.1 α := (hx.exists_watch R).choose
 
 lemma Stock.watches (hx : x.Stock) (R : Arena C v.2) :
     x.Watches R (hx.world R) :=

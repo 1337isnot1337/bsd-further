@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Money.Bridge
 
@@ -30,13 +31,16 @@ def flat (w : World) : Array Vec := Id.run do
   for i in [:w.arena.terms.size] do
     let v := [(i, 1)]
     let v :=
-      if !(w.seen.testBit i) || w.links.contains i then v
+      if !(w.seen.testBit i) || w.links.contains i then
+        v
       else
         match w.arena.op i with
         | .neg x => negate out[x]!
         | .add x y =>
-          if out[x]!.length + out[y]!.length ≤ 256 then Simplex.axpy out[x]! 1 out[y]!
-          else v
+          if out[x]!.length + out[y]!.length ≤ 256 then
+            Simplex.axpy out[x]! 1 out[y]!
+          else
+            v
         | _ => v
     out := out.push v
   return out
@@ -45,11 +49,17 @@ def flat (w : World) : Array Vec := Id.run do
 structure Bucket where
   pos : Array (Rat × Vec) := #[]
   neg : Array (Rat × Vec) := #[]
-  deriving Inhabited
+deriving Inhabited
 
 def Bucket.add (b : Bucket) (q : Rat) (v : Vec) : Bucket :=
-  if q < 0 then { b with neg := b.neg.push (q, v) }
-  else { b with pos := b.pos.push (q, v) }
+  if q < 0 then {
+    b with
+    neg := b.neg.push (q, v)
+  }
+  else {
+    b with
+    pos := b.pos.push (q, v)
+  }
 
 structure FM where
   seen : Std.HashSet Vec := {}
@@ -60,16 +70,18 @@ structure FM where
 def small (q : Rat) : Bool := q.num.natAbs.log2 ≤ 2048 && q.den.log2 ≤ 2048
 
 def add (w : World) (f : FM) (v : Vec) : FM := Id.run do
-  let (_, p) :: _ := v | return f
+  let (_, p) :: _ := v
+    | return f
   if v.length > 300 || !(v.all (small ·.2)) then return f
   let v := if p == 1 || p == -1 then v else Simplex.axpy [] (if p > 0 then p⁻¹ else -p⁻¹) v
   if f.seen.contains v then return f
   let f := { f with seen := f.seen.insert v }
-  if let some (i, q) := v.find? (fun (i, _) => !w.links.contains i) then
+  if let some (i, q) := v.find? (fun (i, _) => ! w.links.contains i) then
     return { f with queue := f.queue.modify i (·.add q v) }
   else if v.length >= 2 then
     return { f with out := f.out.push v }
-  else return f
+  else
+    return f
 
 def process (w : World) (f : FM) (b : Bucket) (cap : Nat := 40) : FM := Id.run do
   let mut n := min cap f.fuel
@@ -86,8 +98,7 @@ def project (w : World) (rows : Array Fact) : FM := Id.run do
   let flat := flat w
   let mut f := { queue := Array.replicate w.arena.terms.size {} : FM }
   for row in rows do
-    let v := row.vec.foldl (fun v (i, p) =>
-      if p == 0 then v else Simplex.axpy v p flat[i]!) []
+    let v := row.vec.foldl (fun v (i, p) => if p == 0 then v else Simplex.axpy v p flat[i]!) []
     f := add w f v
     if row.rel == .eq then f := add w f (negate v)
   for j in [:w.arena.terms.size] do
@@ -116,7 +127,7 @@ structure Entry where
   k : Int
   /-- Absolute coefficient is a power of 2. -/
   dyadic : Bool
-  deriving Inhabited
+deriving Inhabited
 
 abbrev Bag := Array Entry
 
@@ -133,14 +144,16 @@ structure Side where
   top : Entry
   score : Rat
   rest : List Entry := []
-  deriving Inhabited
+deriving Inhabited
 
 def side (old : Option Side) (e : Entry) (q : Rat) : Option Side :=
   match old with
   | none => some ⟨e, q, []⟩
   | some s =>
-    if q > s.score then some ⟨e, q, s.top :: s.rest⟩
-    else some { s with rest := e :: s.rest }
+    if q > s.score then
+      some ⟨e, q, s.top :: s.rest⟩
+    else
+      some { s with rest := e :: s.rest }
 
 /-- Nonzero entries partitioned into debts and credits, if both nonempty. -/
 def sides (s : Sample) (b : Bag) : Option (Side × Side) := do
@@ -150,12 +163,16 @@ def sides (s : Sample) (b : Bag) : Option (Side × Side) := do
     let p := s.pts[e.id]!
     if p.a == 0 then continue
     let q := if e.k == 0 then p.b else p.b + e.k
-    if e.neg != p.neg then d := side d e q
-    else c := side c e q
+    if e.neg != p.neg then
+      d := side d e q
+    else
+      c := side c e q
   return (← d, ← c)
 
-/-- Look for a violation: could `c` pay `d`, possibly after
-a slack factor `2 ^ slack`? Try to account for the coefficients. -/
+/--
+Look for a violation: could `c` pay `d`, possibly after
+a slack factor `2 ^ slack`? Try to account for the coefficients.
+-/
 def charge (s : Sample) (d c : Entry) (slack : Int) : Option Violation :=
   let k := c.k - d.k
   let x := s.pts[d.id]!
@@ -164,9 +181,12 @@ def charge (s : Sample) (d c : Entry) (slack : Int) : Option Violation :=
   let lo := min cap (max (-cap) k)
   let hi := min cap (lo + slack)
   if d.dyadic && c.dyadic then
-    if slack == 0 then check x y lo
-    else around x y hi lo hi
-  else around x y (hi + 1) (lo - 1) (hi + 2)
+    if slack == 0 then
+      check x y lo
+    else
+      around x y hi lo hi
+  else
+    around x y (hi + 1) (lo - 1) (hi + 2)
 
 /-- Target a debt at least as large in approximate log price as every credit. -/
 def tropical (s : Sample) (b : Bag) : Option Violation := do
@@ -182,11 +202,11 @@ def nearby (s : Sample) (b : Bag) : Option Violation := do
   let (d, c) ← sides s b
   let attempt := fun (x y : Entry) =>
     let k := y.k - x.k
-    if k.natAbs > 512 then none
-    else around s.pts[x.id]! s.pts[y.id]! k (k - 3) (k + 4)
+    if k.natAbs > 512 then
+      none
+    else
+      around s.pts[x.id]! s.pts[y.id]! k (k - 3) (k + 4)
   if b.size <= 2 then return ← none
-  attempt d.top c.top <|>
-    c.rest.findSome? (attempt d.top) <|>
-    d.rest.findSome? (attempt · c.top)
+  attempt d.top c.top <|> c.rest.findSome? (attempt d.top) <|> d.rest.findSome? (attempt · c.top)
 
 end OAI.NumberTheory.HeckeWeil.Money.Bags

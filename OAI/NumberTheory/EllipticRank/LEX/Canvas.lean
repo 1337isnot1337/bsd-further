@@ -21,8 +21,9 @@ variable {E : Env}
 open Classical
 
 variable {A B C : Type} {f : E.Ω → A} {g : E.Ω → B}
-variable {c d : E.Chart} {p : E.Spot} {a : E.Key} {r : E.Root}
-  {s t : Set E.Root} {u v : Set E.Spot} {ι : Type*}
+variable
+  {c d : E.Chart} {p : E.Spot} {a : E.Key} {r : E.Root} {s t : Set E.Root} {u v : Set E.Spot}
+  {ι : Type*}
 
 namespace Uses
 
@@ -139,8 +140,7 @@ lemma Within.insert_key (h : c.Within s) : Within (insert (.key a) c) s := by
   exact h r (by simpa using m)
 
 /-- Roots-only chart. -/
-def roots (s : Finset E.Root) : E.Chart :=
-  s.map ⟨Spot.root, fun _ _ e => Spot.root.inj e⟩
+def roots (s : Finset E.Root) : E.Chart := s.map ⟨Spot.root, fun _ _ e => Spot.root.inj e⟩
 
 @[simp] lemma mem_roots {s : Finset E.Root} : Spot.root r ∈ roots s ↔ r ∈ s := by
   refine ⟨?_, fun h => Finset.mem_map.mpr ⟨r, h, rfl⟩⟩
@@ -177,10 +177,13 @@ lemma Chart.Sound.canvas (h : c.Sound) (w : c.Within s) :
 
 instance : (canvas s).NeBot := by
   let C := {c : E.Chart // c.Sound ∧ c.Within s}
-  have : Nonempty C := ⟨⟨∅,Chart.sound_empty,Chart.within_empty⟩⟩
+  have : Nonempty C := ⟨⟨∅, Chart.sound_empty, Chart.within_empty⟩⟩
   have : IsDirectedOrder C :=
-    ⟨fun a b => ⟨⟨a.1 ∪ b.1, a.2.1.union b.2.1, a.2.2.union b.2.2⟩,
-      Finset.subset_union_left, Finset.subset_union_right⟩⟩
+    ⟨fun a b => ⟨
+      ⟨a.1 ∪ b.1, a.2.1.union b.2.1, a.2.2.union b.2.2⟩,
+      Finset.subset_union_left,
+      Finset.subset_union_right
+    ⟩⟩
   change (Filter.map _ (atTop (α := C))).NeBot
   infer_instance
 

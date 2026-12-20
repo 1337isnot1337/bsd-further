@@ -48,7 +48,6 @@ lemma base_ten (s : Finset I) (P : I → Pack F L) :
     (s.ten P).base = s.ten (fun i => (P i).base) :=
   base_list_ten s.toList P
 
-
 variable {P Q : I → Pack F L}
 variable {f : I → D.G.Arr} {a : I → D.C.Arr}
 variable {x : I → D.G.Cut} {c : I → D.G.Slice}
@@ -101,7 +100,6 @@ lemma Graph.ten_univ [Fintype I] (h : ∀ i, (P i).Graph (Q i) (f i)) :
     (univ.ten P).Graph (univ.ten Q) (univ.ten f) :=
   Graph.ten fun i _ => h i
 
-
 variable (P)
 
 section
@@ -120,7 +118,6 @@ lemma Isom.route {l k : List I} {g} (h : Route (fun i => (P i).base) l k g) :
     exact ih.mul jh
   | comp _ _ ih jh =>
     exact ih.comp jh
-
 
 variable {P} {X : I → D.G.Ob} (hx : ∀ i, (P i).base = X i)
 include hx

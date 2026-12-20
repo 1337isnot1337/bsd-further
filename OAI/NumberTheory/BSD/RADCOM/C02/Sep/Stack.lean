@@ -25,18 +25,22 @@ variable {I : Type} [Fintype I] {A : I → Type} {E : Type} {F : I → Type}
 namespace QBox
 
 /-- Stack with varying rows. -/
-@[instance_reducible] def pile (x : ∀ i, QBox (A i) E) : QBox (Σ i, A i) E where
+@[instance_reducible]
+def pile (x : ∀ i, QBox (A i) E) : QBox (Σ i, A i) E where
   C := Σ i, (x i).C
   s c := (x c.1).s c.2
   col c a j := if h : a.1 = c.1 then (x c.1).col c.2 (h ▸ a.2) j else 0
 
 /-- Tagged stack (direct sum). -/
-@[instance_reducible] def blocks (x : ∀ i, QBox (A i) (F i)) :
-    QBox (Σ i, A i) (Σ i, F i) where
+@[instance_reducible]
+def blocks (x : ∀ i, QBox (A i) (F i)) : QBox (Σ i, A i) (Σ i, F i) where
   C := Σ i, (x i).C
   s c := (x c.1).s c.2
-  col c a j := if h : a.1 = c.1 then
-    (if e : j.1 = c.1 then (x c.1).col c.2 (h ▸ a.2) (e ▸ j.2) else 0) else 0
+  col c a j :=
+    if h : a.1 = c.1 then
+      (if e : j.1 = c.1 then (x c.1).col c.2 (h ▸ a.2) (e ▸ j.2) else 0)
+    else
+      0
 
 lemma full_pile [∀ i, Finite (A i)] {x : ∀ i, QBox (A i) E} (hx : ∀ i, (x i).Full) :
     (pile x).Full := by
@@ -62,8 +66,7 @@ end QBox
 namespace Sep.Fare
 open QBox
 open OAI.NumberTheory.ExtendedRiemannHypothesis (soft)
-variable (f : Fare) [Price.ScoreRules]
-  [∀ i, Finite (A i)] [∀ i, Finite (F i)]
+variable (f : Fare) [Price.ScoreRules] [∀ i, Finite (A i)] [∀ i, Finite (F i)]
 
 omit [Price.ScoreRules] [∀ i, Finite (F i)] in
 private lemma full_blocks {x : ∀ i, QBox (A i) (F i)} (hx : ∀ i, (x i).Full) :
@@ -179,13 +182,14 @@ namespace QBox
 variable {B D G : Type}
 
 /-- Tagged binary stack. -/
-@[instance_reducible] def plus (x : QBox B E) (y : QBox D G) :
-    QBox (B ⊕ D) (E ⊕ G) where
+@[instance_reducible]
+def plus (x : QBox B E) (y : QBox D G) : QBox (B ⊕ D) (E ⊕ G) where
   C := x.C ⊕ y.C
   s := Sum.elim x.s y.s
-  col := Sum.elim
-    (fun c => Sum.elim (fun b => Sum.elim (x.col c b) 0) 0)
-    (fun d => Sum.elim 0 (fun a => Sum.elim 0 (y.col d a)))
+  col :=
+    Sum.elim
+      (fun c => Sum.elim (fun b => Sum.elim (x.col c b) 0) 0)
+      (fun d => Sum.elim 0 (fun a => Sum.elim 0 (y.col d a)))
 
 lemma Full.plus [Finite B] [Finite D]
     {x : QBox B E} {y : QBox D G} (hx : x.Full) (hy : y.Full) :
@@ -199,18 +203,18 @@ lemma Full.plus [Finite B] [Finite D]
   · refine full_iff.mp hy (b ∘ Sum.inr) (fun c i => ?_) a
     simpa [QBox.plus] using hb (.inr c) (.inr i)
 
-private def pair (x : QBox B E) (y : QBox D G) :
-    ∀ i : Bool, QBox (bif i then D else B) (bif i then G else E)
+private def pair (x : QBox B E) (y : QBox D G)
+    : ∀ i : Bool, QBox (bif i then D else B) (bif i then G else E)
   | false => x
   | true => y
 
 private def split (C : Bool → Type) : (C false ⊕ C true) ≃ Σ i, C i where
   toFun := Sum.elim (Sigma.mk false) (Sigma.mk true)
   invFun
-    | ⟨false,c⟩ => .inl c
-    | ⟨true,c⟩ => .inr c
+    | ⟨false, c⟩ => .inl c
+    | ⟨true, c⟩ => .inr c
   left_inv _ := by cases ‹_ ⊕ _› <;> rfl
-  right_inv := by rintro ⟨(_|_),_⟩ <;> rfl
+  right_inv := by rintro ⟨(_ | _), _⟩ <;> rfl
 
 private lemma iso_plus (x : QBox B E) (y : QBox D G) :
     (x.plus y).Iso (blocks (pair x y))
