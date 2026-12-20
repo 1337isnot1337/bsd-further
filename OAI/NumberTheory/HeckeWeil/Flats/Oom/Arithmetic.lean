@@ -186,11 +186,8 @@ theorem V_div_lo (x y z : ℕ) (h : z = x / y) (n : ℕ) (e : y = n) (p : decide
   have hp := of_decide_eq_true p
   have r : (x : ℝ) < (z : ℝ) * n + n := by
     rw [h, e]
-    exact_mod_cast (show x < x / n * n + n by
-      have := Nat.div_add_mod x n
-      rw [Nat.mul_comm n] at this
-      have := Nat.mod_lt x hp
-      omega)
+    have bound := (Nat.div_lt_iff_lt_mul hp).mp (Nat.lt_succ_self (x / n))
+    exact_mod_cast (show x < x / n * n + n by simpa [Nat.succ_mul] using bound)
   rows; linarith
 
 theorem L_base (x : ℕ) :
