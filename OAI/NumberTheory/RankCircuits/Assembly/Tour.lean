@@ -62,8 +62,8 @@ theorem Clutch.tour [Soundness] [Engine] [Tight] [Setup.Resonance]
     (leg : L.Legal (airspace z)) (c : F.Clutch G ε K) (d : TourStop L M j) :
     ∃ R, Tour L M j G K R := by
   obtain ⟨D,r,route,get⟩ := d
-  let q : Strip := ⟨0,1/10,1,1,2000,1, by norm_num,le_rfl,zero_lt_one,zero_lt_one,
-    by norm_num, Or.inl rfl⟩
+  let q : Strip := ⟨0,1/10,1,1,2000, by norm_num,le_rfl,zero_lt_one,zero_lt_one,
+    by norm_num⟩
   let m := F.seal L.d q j c.pace.eps
   obtain ⟨ideal,echo⟩ := D.resonance leg (F.dawn_ret (ns_std (G.east 0)))
     ((std_strictMono (zero_lt_one.trans_le G.hm)).le) (by trop only) c.hoard.sectionFloor
