@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Propagation.Spread
 
@@ -59,7 +60,7 @@ variable [W.Zonal]
 
 private def Best (p : Post a) (N : ℕ) (z : ℕ × ℝ) : Prop :=
   M.Cheap S.R S.c p N z.1 (S.H p z.1 z.2) ∧
-  ∀ {e : ℚ} {d : ℕ}, 1 ≤ e → d < z.1 → d ≤ 4*e →
+  ∀ {e : ℚ} {d : ℕ}, 1 ≤ e → 0 < d → d < z.1 → d ≤ 4*e →
     S.H p (↑z.1 - d) (z.2 - e/10) = ⊥
 
 private def pick (p : Post a) (N) :=
@@ -74,47 +75,33 @@ variable [AlignAPI] [M.Restores] [Arithmetic] [WallGeometry]
 
 private lemma best (tw : p.Twin S.r) (h : S.base ≤ N) : S.Best p N (S.pick p N) := by
   apply Classical.epsilon_spec
-  let L := 2*N
-  have large : S.base ≤ L := h.trans (by dsimp [L]; omega)
-  let prices : Set ℝ := {y | ∃ (m : ℕ) (s : ℝ), 0 < m ∧ m ≤ L ∧
-    S.H p m s ≠ ⊥ ∧ y = s - m/100}
-  have start : β*L - L/100 ∈ prices := by
-    have l := S.pos_width large
-    refine ⟨L,β*L,by exact_mod_cast l,le_rfl,?_,rfl⟩
-    simpa only [offer, Rat.cast_natCast] using S.offer_ne_bot tw l (S.far large)
-  have pos {m : ℕ} {s : ℝ} (l : 0 < m) (ne : S.H p m s ≠ ⊥) : 0 < s :=
-    lt_of_not_ge (fun h => ne (S.dead p (by positivity) h))
-  have bdd : BddBelow prices := by
-    refine ⟨-L/100, ?_⟩
-    rintro _ ⟨m,s,l,u,ne,rfl⟩
-    have : (m:ℝ) ≤ L := by exact_mod_cast u
-    linarith [pos l ne]
-  obtain ⟨_,⟨m,s,l,u,ne,rfl⟩,low⟩ := exists_lt_of_csInf_lt
-    (show prices.Nonempty from ⟨_,start⟩)
-    (lt_add_of_pos_right _ (show (0:ℝ) < 1/100 by norm_num))
-  have bound : s - m/100 ≤ -(N:ℝ)/100 := by
-    have big : (100000:ℝ) ≤ N := by exact_mod_cast S.large h
-    refine low.le.trans ((add_le_add_left (csInf_le bdd start) _).trans ?_)
-    dsimp [L, β]
-    push_cast
-    linarith
+  classical
+  -- Pick the first positive width with a nonzero prefix under the linear budget.
+  let good (m : ℕ) := 0 < m ∧ ∃ s : ℝ, 40*s ≤ m - (N : ℝ) ∧ S.H p m s ≠ ⊥
+  have start : good (2*N) := by
+    have u : S.base ≤ 2*N := h.trans (by omega)
+    have w := S.pos_width u
+    refine ⟨by exact_mod_cast w, β*(↑(2*N : ℕ)), ?_, ?_⟩
+    · unfold β; push_cast; linarith [Nat.cast_nonneg (α := ℝ) N]
+    · simpa only [offer, Rat.cast_natCast] using S.offer_ne_bot tw w (S.far u)
+  have ex : ∃ m, good m := ⟨_,start⟩
+  let m := Nat.find ex
+  obtain ⟨l,s,cost,ne⟩ : good m := Nat.find_spec ex
   have pm : 0 < (m:ℚ) := by positivity
-  have nm : (N:ℝ) ≤ m := by linarith [pos l ne]
-  refine ⟨(m,s), ⟨S.regular p pm s, l, by exact_mod_cast nm, u, ne, ?_⟩, ?_⟩
+  have pos : 0 < s := lt_of_not_ge fun t => ne (S.dead p pm t)
+  have nm : (N:ℝ) ≤ m := by linarith
+  refine ⟨(m,s), ⟨S.regular p pm s, l, by exact_mod_cast nm, Nat.find_min' ex start, ne, ?_⟩, ?_⟩
   · exact (S.cost_le p pm s).trans (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left (show s ≤ m by linarith) S.pos.le) (Cut.len_nonneg _))
-  · intro e d he lt dep
+  · intro e d _ hd lt dep
     change d < m at lt
     by_contra bad
-    have new : (s - e/10) - (m-d:ℕ)/100 ∈ prices := by
-      refine ⟨m-d, _, by omega, by omega, ?_, rfl⟩
-      rw [Nat.cast_sub lt.le]
+    apply Nat.find_min ex (show m-d < m by omega)
+    refine ⟨by omega, s-e/10, ?_, ?_⟩
+    · rw [Nat.cast_sub lt.le]
+      linarith only [cost, show (d:ℝ) ≤ 4*e by exact_mod_cast dep]
+    · rw [Nat.cast_sub lt.le]
       exact bad
-    have up := csInf_le bdd new
-    rw [Nat.cast_sub lt.le] at up
-    have a : (1:ℝ) ≤ e := by exact_mod_cast he
-    have b : (d:ℝ) ≤ 4*e := by exact_mod_cast dep
-    linarith
 
 private lemma pair (tp : p.Twin S.r) (tq : q.Twin S.r) (tw : p.Twin q)
     {N N' : ℕ} (h : S.base ≤ N) (h' : S.base ≤ N') :
@@ -126,7 +113,7 @@ private lemma pair (tp : p.Twin S.r) (tq : q.Twin S.r) (tw : p.Twin q)
   let m := S.budgetMove tw (e := 1) (d := ↑(3:ℕ))
     (w := (S.pick p N).1) (z := (S.pick q N').1)
     zero_lt_one (by norm_num) (by exact_mod_cast l) (by exact_mod_cast l')
-  refine m.align ?_ (a.2 le_rfl l (by norm_num)) (b.2 le_rfl l' (by norm_num))
+  refine m.align ?_ (a.2 le_rfl (by decide) l (by norm_num)) (b.2 le_rfl (by decide) l' (by norm_num))
   unfold Move.Pays
   rw [show m.e = 1 from rfl]
   linarith [S.gain le_rfl]
@@ -148,7 +135,7 @@ private lemma compare (tp : p.Twin S.r) (tw : p.Twin q) {n N : ℕ}
     (show d < n by exact_mod_cast lt).trans_le (le.trans a.1.lower)
   let m := S.budgetMove tw (show 0 < e by linarith) hd
     (w := (S.pick p N).1) (by exact_mod_cast l) lt
-  refine m.align ?_ (a.2 he l dep) (S.dead q m.posZ' le_rfl)
+  refine m.align ?_ (a.2 he (by exact_mod_cast (show (0:ℚ) < d by linarith)) l dep) (S.dead q m.posZ' le_rfl)
   unfold Move.Pays
   rw [show m.e = e from rfl]
   have g := S.gain he
