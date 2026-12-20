@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.BasicMoment
@@ -23,31 +24,26 @@ def arch_series (k : ℕ) (x : ℝ) := ∑' n, arch_piece k n x
 def arch (k : ℕ) (x : ℝ) :=
   k * (1-x+x*log x) - arch_series k x
 
-private def H (m : ℕ) := ∑ n ∈ Finset.range m, (n+1 : ℝ)⁻¹
-
-private lemma H_succ (m) : H (m+1) = H m + (m+1 : ℝ)⁻¹ := Finset.sum_range_succ _ _
-
-private lemma telescope (f : ℕ → ℝ) (h : ∀ n, f (n+1) ≤ f n)
-    (ht : Tendsto f atTop (nhds 0)) :
-    HasSum (fun n ↦ f n - f (n+1)) (f 0) := by
-  rw [hasSum_iff_tendsto_nat_of_nonneg (fun n ↦ sub_nonneg.mpr (h n))]
-  simp_rw [Finset.sum_range_sub']
-  simpa using ht.const_sub (f 0)
-
 private lemma diffs (m : ℕ) :
-    HasSum (fun n : ℕ ↦ (n+1 : ℝ)⁻¹ - (n+m+1 : ℝ)⁻¹) (H m) := by
-  induction m with
-  | zero => simp [H]
-  | succ m ih =>
-    have ht : Tendsto (fun n : ℕ ↦ (n+m+1 : ℝ)⁻¹) atTop (nhds 0) := by
-      simpa [Function.comp_def] using
-        tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ) |>.comp (tendsto_add_atTop_nat m)
-    have h := telescope _ (fun n ↦ by gcongr; omega) ht
-    simp only [Nat.cast_zero, zero_add] at h
-    rw [H_succ]
-    refine (ih.add h).congr_fun (fun n ↦ ?_)
-    push_cast
-    ring_nf
+    HasSum (fun n : ℕ ↦ (n+1 : ℝ)⁻¹ - (n+m+1 : ℝ)⁻¹) (harmonic m : ℝ) := by
+  rw [hasSum_iff_tendsto_nat_of_nonneg (fun n ↦ sub_nonneg.mpr (by gcongr; linarith))]
+  have hpart (N : ℕ) :
+      ∑ n ∈ Finset.range N, ((n+1 : ℝ)⁻¹ - (n+m+1 : ℝ)⁻¹) =
+        (harmonic m : ℝ) - ∑ j ∈ Finset.range m, (N+j+1 : ℝ)⁻¹ := by
+    have h1 := Finset.sum_range_add (fun i : ℕ ↦ (i+1 : ℝ)⁻¹) N m
+    have h2 := Finset.sum_range_add (fun i : ℕ ↦ (i+1 : ℝ)⁻¹) m N
+    rw [add_comm m N] at h2
+    simp only [Finset.sum_sub_distrib, harmonic, Rat.cast_sum, Rat.cast_inv, Rat.cast_add,
+      Rat.cast_natCast, Rat.cast_one, Nat.cast_add, Nat.cast_one] at h1 h2 ⊢
+    have h3 : ∑ n ∈ Finset.range N, (n+m+1 : ℝ)⁻¹ = ∑ n ∈ Finset.range N, (m+n+1 : ℝ)⁻¹ :=
+      Finset.sum_congr rfl fun n _ ↦ by ring
+    linarith
+  simp_rw [hpart]
+  have ht : Tendsto (fun N : ℕ ↦ ∑ j ∈ Finset.range m, (N+j+1 : ℝ)⁻¹) atTop (nhds 0) := by
+    have hsum := tendsto_finsetSum (Finset.range m) fun j _ ↦
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat j)
+    simpa [Function.comp_def, add_assoc] using hsum
+  simpa using ht.const_sub (harmonic m : ℝ)
 
 open Moments
 
@@ -67,7 +63,7 @@ lemma arch_hasSum {k : ℕ} (hk : 0 < k) {x : ℝ} (hx : x ∈ I) :
   (sqsum.of_norm_bounded (fun n ↦ arch_piece_bound hk n hx)).hasSum
 
 private lemma series_moment (k n m : ℕ) (hk : 0 < k) (hs : n+2 = k*m) :
-    Moment n (arch_series k) (H m) := by
+    Moment n (arch_series k) (harmonic m : ℝ) := by
   rw [← (diffs m).tsum_eq]
   refine (Moment.tsum_both (F := arch_piece k) (fun i ↦ ?_) sqsum ?_).1
   · refine (((unit n).sub (pow n _)).div _).reval ?_
@@ -80,32 +76,23 @@ private lemma series_moment (k n m : ℕ) (hk : 0 < k) (hs : n+2 = k*m) :
     exact (mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ hx.1 hx.2)).trans
       (arch_piece_bound hk i hx)
 
-private lemma digamma_H (m : ℕ) :
-    Complex.digamma (m+1) + (eulerMascheroniConstant : ℂ) = H m := by
-  induction m with
-  | zero => simp [H, Complex.digamma_one]
-  | succ m ih =>
-    have hn (l : ℕ) : (m+1 : ℂ) ≠ -l := by
-      intro e; apply_fun Complex.re at e; simp at e; cash
-    rw [H_succ]
-    push_cast
-    rw [Complex.digamma_apply_add_one _ hn, ← ih]; ring
-
 lemma arch_moment (k n m : ℕ) (hk : 0 < k) (hs : n+2 = k*m) :
     Moment n (fun x ↦ (arch k x : ℂ))
       (-(Complex.digamma ((n+2)/(k:ℂ)) + (eulerMascheroniConstant : ℂ))) := by
   cases m with
   | zero => cash
   | succ m =>
-    have hm : Moment n (arch k) (-H m) := by
+    have hm : Moment n (arch k) (-(harmonic m : ℝ)) := by
       refine ((((line n).add (entropy n)).smul (k:ℝ)).sub (series_moment k n _ hk hs)).reval ?_
-      rw [H_succ]
+      rw [harmonic_succ]
+      push_cast
       field_simp
       cash
     refine hm.cast.reval ?_
-    rw [Complex.ofReal_neg, ← digamma_H]
     have he : (n+2 : ℂ) = k*((m:ℂ)+1) := by exact_mod_cast hs
-    rw [he, mul_div_cancel_left₀ _ (by exact_mod_cast hk.ne')]
+    rw [he, mul_div_cancel_left₀ _ (by exact_mod_cast hk.ne'), Complex.digamma_nat_add_one]
+    push_cast
+    ring
 
 lemma arch_one {x : ℝ} (hx : x ∈ Set.Ico 0 1) :
     arch 1 x = x*log x + (1-x)*log (1-x) := by
