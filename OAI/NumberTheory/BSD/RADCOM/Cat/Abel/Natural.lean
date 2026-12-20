@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Fork
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
@@ -36,25 +37,31 @@ lemma trans_ext (j : C.Map D) [j.Spans] {η θ : H.Trans K}
   cases e
   rfl
 
-variable {a : C.Ob → E.Arr} (h : j.GeneratorIso H K a)
-include h
+section
+variable {a : C.Ob → E.Arr}
+variable (on : ∀ X, j.Dom X → (a X :ₒ H.ob (j.ob X) ⟶ K.ob (j.ob X)))
+variable (nat : ∀ f : C.Arr, j.Dom f.src → j.Dom f.tgt →
+    K.arr (j.arr f) ⊚ a f.src = a f.tgt ⊚ H.arr (j.arr f))
+variable (cuts : ∀ X, j.Dom X → ∀ U, U ≤ (j.ob X).full →
+    (a X).map (H.cut U) ≤ K.cut U)
+include on nat cuts
 
-private lemma local_iso (P : Presentation j) :
-    ∃ g, Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) g ∧ g.Iso := by
-  apply over_iso (P.valid.map H) (P.valid.map K) _ (h.iso _ P.dom)
-  · rw [P.valid.lo_map H, P.valid.lo_map K]
-    exact h.cuts _ P.dom _ (P.host_eq ▸ P.valid.lo_le)
-  · rw [P.valid.hi_map H, P.valid.hi_map K]
-    exact h.cuts _ P.dom _ (P.host_eq ▸ P.valid.hi_le)
+private lemma atPresentation (P : Presentation j) :
+    ∃ g, Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) g := by
+  refine Span.exists_over ⟨P.valid.map H, P.valid.map K, ?_, ?_, ?_⟩
   · rw [H.host_slice, K.host_slice, P.host_eq]
-    exact h.on _ P.dom
+    exact on _ P.dom
+  · rw [P.valid.lo_map H, P.valid.lo_map K]
+    exact cuts _ P.dom _ (P.host_eq ▸ P.valid.lo_le)
+  · rw [P.valid.hi_map H, P.valid.hi_map K]
+    exact cuts _ P.dom _ (P.host_eq ▸ P.valid.hi_le)
 
 private lemma natural_induced {P Q : Presentation j} {f} (hf : P.Induced Q f) {b c}
     (hb : Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) b)
     (hc : Over (H.slice Q.toSlice) (K.slice Q.toSlice) (a Q.X) c) :
     K.arr f ⊚ b = c ⊚ H.arr f := by
   obtain ⟨u,hu,o⟩ := hf
-  have e := h.natural u (hu.src ▸ P.dom) (hu.tgt ▸ Q.dom)
+  have e := nat u (hu.src ▸ P.dom) (hu.tgt ▸ Q.dom)
   rw [hu.src, hu.tgt] at e
   have lhs := (o.map K).comp hb
   rw [e] at lhs
@@ -65,35 +72,50 @@ private lemma natural_local [D.Reg] {P Q : Presentation j} {f} (hf : f :ₒ P.ob
     (hc : Over (H.slice Q.toSlice) (K.slice Q.toSlice) (a Q.X) c) :
     K.arr f ⊚ b = c ⊚ H.arr f := by
   obtain ⟨R,e,l,r⟩ := Presentation.fork hf
-  obtain ⟨g,hg,_⟩ := local_iso h R
+  obtain ⟨g,hg⟩ := atPresentation on nat cuts R
   have t : g.tgt = K.ob P.obj := hg.obj.tgt.trans (congrArg K.ob e)
-  have eq := natural_induced h l hg hb
+  have eq := natural_induced on nat cuts l hg hb
   rw [H.arr_idT, K.arr_idT, id_comp t, comp_id (show b.src = H.ob P.obj from hb.obj.src)] at eq
-  exact eq ▸ natural_induced h r hg hc
+  exact eq ▸ natural_induced on nat cuts r hg hc
 
-lemma extend_iso [D.Reg] [j.Spans] :
-    ∃ η : H.Trans K, η.IsIso ∧ ∀ X, j.Dom X → η.app (j.ob X) = a X := by
+lemma extend_of [D.Reg] [j.Spans] :
+    ∃ η : H.Trans K, (∀ X, j.Dom X → η.app (j.ob X) = a X) ∧
+      ∀ Y, ∃ P : Presentation j, P.obj = Y ∧
+        Over (H.slice P.toSlice) (K.slice P.toSlice) (a P.X) (η.app Y) := by
   choose P ep using Presentation.exists_obj j
-  choose b hb ib using fun Y => local_iso h (P Y)
-  have on (Y) : b Y :ₒ H.ob Y ⟶ K.ob Y := by
+  choose b hb using fun Y => atPresentation on nat cuts (P Y)
+  have on' (Y) : b Y :ₒ H.ob Y ⟶ K.ob Y := by
     have e := (hb Y).obj
     rw [H.obj_slice, K.obj_slice, ep] at e
     exact e
   let η : H.Trans K := {
     dom := fun _ => K.dom_all _
     app := b
-    on := on
+    on := on'
     natural' := fun f _ _ =>
-      natural_local h ⟨(ep _).symm,(ep _).symm⟩ (hb f.src) (hb f.tgt) }
-  refine ⟨η, fun Y _ => ib Y, ?_⟩
-  intro X d
+      natural_local on nat cuts ⟨(ep _).symm,(ep _).symm⟩ (hb f.src) (hb f.tgt) }
+  refine ⟨η, fun X d => ?_, fun Y => ⟨P Y, ep Y, hb Y⟩⟩
   have ax : Over (H.slice (Presentation.gen d).toSlice) (K.slice (Presentation.gen d).toSlice)
       (a (Presentation.gen d).X) (a X) := by
     change Over (H.slice (j.ob X).whole) (K.slice (j.ob X).whole) (a X) (a X)
     rw [H.slice_whole (H.dom_all _), K.slice_whole (K.dom_all _)]
-    exact over_whole (h.on _ d)
-  have eq := natural_local h (f := (j.ob X).id) ⟨(ep _).symm,rfl⟩ (hb (j.ob X)) ax
-  rw [K.arr_idT, H.arr_idT, id_comp (on _).tgt, comp_id (h.on _ d).src] at eq
+    exact over_whole (on _ d)
+  have eq := natural_local on nat cuts (f := (j.ob X).id) ⟨(ep _).symm,rfl⟩ (hb (j.ob X)) ax
+  rw [K.arr_idT, H.arr_idT, id_comp (on' _).tgt, comp_id (on _ d).src] at eq
   exact eq
+
+end
+
+variable {a : C.Ob → E.Arr} (h : j.GeneratorIso H K a)
+include h
+
+lemma extend_iso [D.Reg] [j.Spans] :
+    ∃ η : H.Trans K, η.IsIso ∧ ∀ X, j.Dom X → η.app (j.ob X) = a X := by
+  obtain ⟨η, eq, ov⟩ := extend_of h.on h.natural fun X d U hu => (h.cuts X d U hu).le
+  refine ⟨η, fun Y _ => ?_, eq⟩
+  obtain ⟨P, -, o⟩ := ov Y
+  exact o.iso (h.iso _ P.dom).mono
+    (by rw [P.valid.lo_map H, P.valid.lo_map K]; exact h.cuts _ P.dom _ (P.host_eq ▸ P.valid.lo_le))
+    (by rw [P.valid.hi_map H, P.valid.hi_map K]; exact h.cuts _ P.dom _ (P.host_eq ▸ P.valid.hi_le))
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Abel
