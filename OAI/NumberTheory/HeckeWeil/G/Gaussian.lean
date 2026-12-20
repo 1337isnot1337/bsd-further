@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Reset
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -102,8 +103,5 @@ structure Upgrade (S : Stage ν) where
   refine_all (A : S.F) (n : ℕ) (hn : 0 < n) :
     ∃ (B : T.F) (g : powReg B n ⟶ᵍ step.r A),
       ∀ x ∈ X.set A, ∃ y, Center y ∧ Normal y ∧ g ▷ᵍ powPt y n = x
-
-class GaussianAPI : Prop where
-  upgrade {P : Type} {ν : P → ℝ} (S : Stage ν) : Nonempty (Upgrade S)
 
 end OAI.NumberTheory.HeckeWeil.G
