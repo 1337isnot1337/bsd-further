@@ -89,11 +89,6 @@ lemma Agree.price (e : q.Agree s q') (h : q.Basic s c) {r : PRTest E} (hr : r.Va
     q'.price s r = q.price s r :=
   h.price_iso (e.typed h.typed) (e.iso h.typed) hr
 
-lemma Agree.markedOn [T.BasicLaws] (e : q.Agree s q') (a : m.Agree (.rat s) G m')
-    (p : (WallDom.rat s).MarkClosed G) (t : q.Typed s) (h : q.MarkedOn s G D m) :
-    q'.MarkedOn s G D m' :=
-  h.iso p t (e.typed t) (e.iso t) (a.typed p e.wall h.laws.typed) (a.intertwine h.laws.typed)
-
 lemma Full.plus (h : q.Full s c K) (h' : q'.Full s c' K) :
     (q.plus q').Full s (c + c') K where
   toBasic := h.toBasic.plus h'.toBasic

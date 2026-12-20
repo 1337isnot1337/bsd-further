@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Full
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.TestFacts
@@ -178,10 +179,6 @@ def rename (b : Set.BijOn f s t) : Extension s t where
     rw [QMat.renR_add, QMat.renR_unitRow, ← Int.cast_smul_eq_zsmul ℝ, QMat.renR_smul,
       QMat.renR_unitRow, Int.cast_smul_eq_zsmul]
 
-public lemma basic_preRen (h : q.Basic t c) (b : Set.BijOn f s t) :
-    (q.preRen f).Basic s c :=
-  (rename b).basic h (h.wall.preRen b)
-
 public lemma full_preRen (h : q.Full t c K) (b : Set.BijOn f s t) :
     (q.preRen f).Full s c K :=
   (rename b).full h (h.wall.preRen b)
@@ -224,11 +221,6 @@ lemma pad_wall (h : q.Basic t c) (sub : s ⊆ t) (b : (rat (t \ s)).Valid B) :
     have eq := b.1.detP_restr_add_union a.1 Finset.disjoint_sdiff.symm
     rw [Finset.union_comm, Finset.union_sdiff_of_subset sub] at eq
     rw [WallRep.shift_X, h.wall.rk ((pad_shift sub b).valid a), eq, mul_assoc]
-
-public lemma basic_pad (h : q.Basic t c) (sub : s ⊆ t) (b : (rat (t \ s)).Valid B)
-    (p : B.PosDefOn (t \ s)) (d : B.Diagonal) :
-    (q.shift B).Basic s (c * (B.restr (t \ s)).detP) :=
-  (pad sub b p d).basic h (pad_wall h sub b)
 
 public lemma full_pad (h : q.Full t c K) (sub : s ⊆ t) (b : (rat (t \ s)).Valid B)
     (p : B.PosDefOn (t \ s)) (d : B.Diagonal) :
