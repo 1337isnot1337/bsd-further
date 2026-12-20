@@ -99,66 +99,44 @@ lemma kernel [Module.Flat R M] (hv : Paired R v) (hw : Paired R w)
     (inj : Injective i) (inj' : Injective i') (ex : Exact i f) (ex' : Exact i' f')
     (ci : ∀ x y, i' (u x y) = v x (i y)) (cf : ∀ x y, f' (v x y) = w x (f y)) :
     Paired R u := by
-  have it := Module.Flat.lTensor_preserves_injective_linearMap (M := M) i inj
-  have et := Module.Flat.lTensor_exact (M := M) ex
-  have h (z : M ⊗[R] U) : ∃ a, i' a = hv.equiv (i.lTensor M z) :=
-    (ex' _).mp (by rw [hv.natural hw _ _ cf, (et _).mpr ⟨z,rfl⟩, map_zero])
-  choose a ha using h
-  let g : M ⊗[R] U →+ U' :=
-    { toFun := a
-      map_zero' := inj' (by rw [ha,map_zero,map_zero,map_zero])
-      map_add' := fun _ _ => inj' (by simp only [ha,map_add]) }
-  apply (iff_bijective g (fun x y => inj' (by
-    change i' (a _) = _; rw [ha, ci, LinearMap.lTensor_tmul, equiv_tmul]))).mpr
-  constructor
-  · intro x y e
-    exact it (hv.equiv.injective ((ha x).symm.trans ((congrArg i' e).trans (ha y))))
-  · intro y
-    obtain ⟨z,hz⟩ := hv.equiv.surjective (i' y)
-    obtain ⟨x,rfl⟩ := (et z).mp (hw.equiv.injective (by
-      rw [map_zero, ← hv.natural hw _ _ cf, hz, (ex' _).mpr ⟨y,rfl⟩]))
-    exact ⟨x, inj' ((ha x).trans hz)⟩
+  let a := hv.equiv.toAddMonoidHom.comp (i.lTensor M).toAddMonoidHom
+  have ha : Exact a.toIntLinearMap f'.toIntLinearMap :=
+    Exact.of_ladder_addEquiv_of_exact (AddEquiv.refl _) hv.equiv hw.equiv
+      (f₁₂ := (i.lTensor M).toAddMonoidHom) (f₂₃ := (f.lTensor M).toAddMonoidHom)
+      (g₁₂ := a) (g₂₃ := f') rfl (AddMonoidHom.ext (hv.natural hw _ _ cf))
+      (Module.Flat.lTensor_exact (M := M) ex)
+  have hb : Exact i'.toIntLinearMap f'.toIntLinearMap := ex'
+  let e := LinearEquiv.ofInjective a.toIntLinearMap (hv.equiv.injective.comp
+    (Module.Flat.lTensor_preserves_injective_linearMap (M := M) i inj))
+  let d := LinearEquiv.ofInjective i'.toIntLinearMap inj'
+  let r := LinearEquiv.ofEq _ _ (ha.linearMap_ker_eq.symm.trans hb.linearMap_ker_eq)
+  refine ⟨((e.trans r).trans d.symm).toAddEquiv, ?_⟩
+  intro x y
+  change d.symm (r (e (x ⊗ₜ y))) = _
+  apply d.symm_apply_eq.mpr
+  exact Subtype.ext ((hv.equiv_tmul x (i y)).trans (ci x y).symm)
 
 lemma cokernel (hu : Paired R u) (hv : Paired R v)
     (f : U →ₗ[R] V) (p : V →ₗ[R] W) (f' : U' →+ V') (p' : V' →+ W')
     (surj : Surjective p) (surj' : Surjective p') (ex : Exact f p) (ex' : Exact f' p')
     (cf : ∀ x y, f' (u x y) = v x (f y)) (cp : ∀ x y, p' (v x y) = w x (p y)) :
     Paired R w := by
-  have st := LinearMap.lTensor_surjective M surj
-  have et := lTensor_exact M ex surj
-  have zero (z) : p.lTensor M z = 0 ↔ p' (hv.equiv z) = 0 := by
-    rw [et,ex']
-    constructor
-    · rintro ⟨x,rfl⟩
-      exact ⟨_,hu.natural hv _ _ cf x⟩
-    · rintro ⟨y,hy⟩
-      obtain ⟨x,rfl⟩ := hu.equiv.surjective y
-      rw [hu.natural hv _ _ cf] at hy
-      exact ⟨x,hv.equiv.injective hy⟩
-  have eq (z z') : p.lTensor M z = p.lTensor M z' ↔ p' (hv.equiv z) = p' (hv.equiv z') := by
-    simpa only [map_sub, sub_eq_zero] using zero (z-z')
-  have st' := st
-  choose k hk using st'
-  let a x := p' (hv.equiv (k x))
-  have ha (z) : a (p.lTensor M z) = p' (hv.equiv z) := (eq _ _).mp (hk _)
-  let g : M ⊗[R] W →+ W' :=
-    { toFun := a
-      map_zero' := (zero _).mp (hk 0)
-      map_add' := by
-        intro x y
-        obtain ⟨z,rfl⟩ := st x
-        obtain ⟨z',rfl⟩ := st y
-        rw [← map_add,ha,ha,ha,map_add,map_add] }
-  refine (iff_bijective g ?_).mpr ⟨?_,?_⟩
-  · intro x y
-    obtain ⟨z,rfl⟩ := surj y
-    change a (x ⊗ₜ p z) = _
-    rw [← cp, ← LinearMap.lTensor_tmul, ha, equiv_tmul]
-  · intro x y e
-    exact (hk x).symm.trans (((eq _ _).mpr e).trans (hk y))
-  · intro y
-    obtain ⟨z,rfl⟩ := (surj'.comp hv.equiv.surjective) y
-    exact ⟨_,ha z⟩
+  let ft := (f.lTensor M).toAddMonoidHom
+  let pt := (p.lTensor M).toAddMonoidHom
+  let q := p'.comp hv.equiv.toAddMonoidHom
+  have et : Exact ft.toIntLinearMap pt.toIntLinearMap := lTensor_exact M ex surj
+  have eq : Exact ft.toIntLinearMap q.toIntLinearMap :=
+    Exact.of_ladder_addEquiv_of_exact' hu.equiv hv.equiv (AddEquiv.refl W')
+      (f₁₂ := ft) (f₂₃ := q) (AddMonoidHom.ext (hu.natural hv _ _ cf)) rfl ex'
+  let e := et.linearEquivOfSurjective (LinearMap.lTensor_surjective M surj)
+  let d := eq.linearEquivOfSurjective (surj'.comp hv.equiv.surjective)
+  refine ⟨(e.symm.trans d).toAddEquiv, ?_⟩
+  intro x y
+  obtain ⟨z,rfl⟩ := surj y
+  rw [← cp, ← LinearMap.lTensor_tmul]
+  change d (e.symm (e (Submodule.Quotient.mk (x ⊗ₜ z)))) = _
+  rw [LinearEquiv.symm_apply_apply]
+  exact congrArg p' (hv.equiv_tmul _ _)
 
 lemma retract (hu : Paired R u)
     (i : V →ₗ[R] U) (i' : V' →+ U') (r : U →ₗ[R] V) (r' : U' →+ V')
