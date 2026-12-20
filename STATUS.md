@@ -88,6 +88,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Price increments and quarter bound, bdc77f2f | 13,961 | 1,909,341 | 73,021,371 | 179,627 (8.60%) |
 | Shared thermal formula, 855345a3 | 13,946 | 1,906,410 | 72,901,957 | 182,558 (8.74%) |
 | Forecast and cyclotomic lift, b2d11e1b | 13,945 | 1,906,349 | 72,899,773 | 182,619 (8.74%) |
+| Direct sector bounds and PRs #52–53 | 13,937 | 1,904,326 | 72,811,358 | 184,642 (8.84%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -201,6 +202,8 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * [The focused rebuild](https://github.com/1337isnot1337/bsd-further/actions/runs/50597651900) passed for Parallel, Beacon, Orientation and Flats.Proof with the affine import on top of 3968add4. The edited file matches de761c67.
 * The Prism proof now compares the price of a finite box with its sector price in both directions. The two Bose measures agree on single hinges, so the rank proof’s thermal formula applies to each wire. This removes 15 modules and 2,931 lines. Lean checked the price conversion, the shared formula and the eight wire modules through `Wire.Conclusion` with the removed files absent. The import check passed on the merged sources.
 * The forecast now supplies just the box and optimality estimate used by its callers. The inertia argument reuses the one-step cyclotomic lift from the prime-density proof. The contributor reported focused Lean checks through `Fired` and `Backpost.Fulfill`, builds of `Scouts`, `Swoop` and `ChebotProof`, and two axiom checks. The merged import graph contains one fewer module and 61 fewer lines.
+* [The build at fd534782](https://github.com/1337isnot1337/bsd-further/actions/runs/50598656643) compiled the proof. A local check matched the source and object hashes for all 13,980 reachable modules and ran `checks/Proof.lean` against those objects. The theorem gave the stated equality with only `propext`, `Classical.choice` and `Quot.sound`. This check covers fd534782. Later revisions still need a joint build and the independent comparator check.
+* Using the sector price bounds directly removed five modules and 937 lines. The focused Lean build covered 19 modules through Wire.Conclusion and PanelProof. TeranUpchurch removed unused slope lemmas in [PR #52](https://github.com/1337isnot1337/bsd-further/pull/52) and used GradeAPI directly in [PR #53](https://github.com/1337isnot1337/bsd-further/pull/53). The contributor reported focused Lean builds. The combined import check counted 2,023 fewer lines across the three changes.
 
 ## Reproduction
 
