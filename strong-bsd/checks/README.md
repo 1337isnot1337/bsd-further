@@ -45,6 +45,31 @@ python3 -B selmer-recovery-check.py
 
 [The calculation](descent-radii.cc) prints enclosures for the periods, regulators, leading coefficients and both ratios. For 389 and 5077 it reports `both absolute errors below 10^-90`. The interpretation requires the point bases and bounds discussed in [the descent note](../notes/descent-radii.md).
 
+## Incidence weights
+
+Use Python 3 with assertions enabled. The four-coordinate and spectral mean tests also need NumPy. The table distinguishes exact checks from numerical diagnostics. The [complex boundary argument](../notes/incidence-boundary.md) uses the local diagonal formula as a hypothesis. Its finite certificate checks a zero of the limiting series.
+
+| Calculation | Program | Test |
+| --- | --- | --- |
+| [Four](../notes/incidence-four.md) | [`incidence-four-check.py`](incidence-four-check.py) | The braid identity and both ramified examples modulo 3 |
+| [Zero](../notes/incidence-zero.md) | [`incidence-zero-check.py`](incidence-zero-check.py) | The Taylor logarithm through degree 70, with integer arithmetic |
+| [Diagonal](../notes/incidence-diagonal.md) | [`incidence-diagonal-check.py`](incidence-diagonal-check.py) | Two rational coefficient recurrences through degree eight |
+| [Boundary](../notes/incidence-boundary.md) | [`incidence-boundary-check.py`](incidence-boundary-check.py) | The simple zero test with rational Taylor bounds |
+| [Lifted form](../notes/incidence-lifted-form.md) | [`incidence-lifted-check.py`](incidence-lifted-check.py) | Laurent coefficients of the positive form |
+| [Spectral mean](../notes/incidence-spectral-mean.md) | [`incidence-mean-check.py`](incidence-mean-check.py) | Floating point diagnostics at two cutoffs |
+| [Rational mean](../notes/incidence-rational-mean.md) | [`incidence-rational-check.py`](incidence-rational-check.py) | The two split fibers and their divisor weights |
+| [Mean poles](../notes/incidence-mean-poles.md) | [`incidence-mean-poles-check.py`](incidence-mean-poles-check.py) | Separation of the four local zeros by rational inequalities |
+
+```sh
+(
+  set -eu
+  for test in four zero diagonal boundary lifted mean rational mean-poles
+  do
+    python3 -B "incidence-$test-check.py"
+  done
+)
+```
+
 ## Other programs
 
 | Argument | Programs and inputs |
