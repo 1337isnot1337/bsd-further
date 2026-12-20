@@ -74,7 +74,9 @@ public lemma tri (p : LabelPrice K S) (a : Fin 3 → S) :
   suffices 2*w - D ≤ 0 by exact sub_nonpos.mp this
   have hL : Tendsto (fun n : ℕ => log n) atTop atTop :=
     tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  have hg : Tendsto (fun n : ℕ => (D * log 3) / log n + 4*w / √(log n)) atTop (𝓝 0) := by
+  -- The Behrend loss 4√(log n) vanishes after normalization by log n.
+  have hg : Tendsto (fun n : ℕ => (D * log 3 + 4*w * √(log n)) / log n) atTop (𝓝 0) := by
+    simp only [add_div, mul_div_assoc (4*w), sqrt_div_self', mul_one_div]
     simpa using ((tendsto_const_nhds (x := D * log 3)).div_atTop hL).add
       ((tendsto_const_nhds (x := 4*w)).div_atTop (tendsto_sqrt_atTop.comp hL))
   refine ge_of_tendsto hg ?_
@@ -96,10 +98,7 @@ public lemma tri (p : LabelPrice K S) (a : Fin 3 → S) :
   rw [div_le_div_iff_of_pos_right (log_pos (by norm_num)),
     log_mul (by positivity) spos.ne', log_mul (by norm_num) (by positivity)] at h
   rw [log_mul (by positivity) (by positivity), log_exp] at logS
-  have t : 0 < log n := log_pos (by exact_mod_cast hn)
-  rw [show 4*w/√(log n) = (4*w*√(log n))/log n by
-    rw [div_eq_div_iff (by positivity) t.ne', mul_assoc (4*w), ← sq, sq_sqrt t.le],
-    ← add_div, le_div_iff₀ t]
+  rw [le_div_iff₀ (log_pos (by exact_mod_cast hn))]
   linarith only [h, mul_le_mul_of_nonneg_left logS (show 0 ≤ w from p.width_nonneg _)]
 
 end Triple
