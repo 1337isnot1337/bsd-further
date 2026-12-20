@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
 
@@ -74,13 +75,6 @@ lemma RelativeLaw.H_tail_atBot (h : D.RelativeLaw) (hx : D.Reg x)
   rw [d1_of_le (hi hy)] at hK
   linear_combination hK + mul_nonneg (sub_nonneg.mpr ht) (sub_nonneg.mpr (len_mono (hi hy)))
 
-lemma Good.H_tail (h : D.Good) : Tendsto D.H atTop (𝓝 0) := by
-  simpa [score, h.deg_bot, LenZero.len_bot] using h.relativeLaw.H_tail_atTop h.bot (fun _ _ ↦ bot_le)
-
-lemma FullOn.H_tail' (h : D.FullOn x) :
-    Tendsto (fun t ↦ D.H t - D.score t x) atBot (𝓝 0) :=
-  h.relativeLaw.H_tail_atBot h.top (fun _ ↦ h.le)
-
 variable {ι : Type*} {l : Filter ι} {z : ι → ℝ} {p : ι → L}
 
 lemma RelativeLaw.opt_atTop (h : D.RelativeLaw) (hx : D.Reg x)
@@ -119,14 +113,8 @@ variable [MetricSpace L] [DistRank L] [IicComplete L]
 lemma Good.tendsto_hi (h : D.Good) : Tendsto D.hi atTop (𝓝 ⊥) :=
   h.relativeLaw.opt_atTop h.bot (fun _ _ ↦ bot_le) tendsto_id (Eventually.of_forall h.hi_opt)
 
-lemma Good.tendsto_lo (h : D.Good) : Tendsto D.lo atTop (𝓝 ⊥) :=
-  h.relativeLaw.opt_atTop h.bot (fun _ _ ↦ bot_le) tendsto_id (Eventually.of_forall h.lo_opt)
-
 lemma FullOn.tendsto_hi' (h : D.FullOn x) : Tendsto D.hi atBot (𝓝 x) :=
   h.relativeLaw.opt_atBot h.top (fun _ ↦ h.le) tendsto_id (Eventually.of_forall h.hi_opt)
-
-lemma FullOn.tendsto_lo' (h : D.FullOn x) : Tendsto D.lo atBot (𝓝 x) :=
-  h.relativeLaw.opt_atBot h.top (fun _ ↦ h.le) tendsto_id (Eventually.of_forall h.lo_opt)
 
 end
 
@@ -198,13 +186,6 @@ lemma sort (hx : D.Reg x) (hy : E.Reg y) (s t : ℝ) :
   linear_combination h.le hx hy + s * hg
     - t * gap_eq_sup x y
 
-lemma sort_strikes (hx : D.Reg x) (hy : E.Reg y) (hst : s ≤ t) :
-    D.score s x + E.score (t+b) y ≤ D.score t (x ⊓ y) + E.score (s+b) (x ⊔ y) := by
-  have hh := mul_nonneg (sub_nonneg.mpr hst)
-    (sub_nonneg.mpr (len_mono (show x ⊓ y ≤ y from inf_le_right)))
-  unfold score
-  linear_combination h.le hx hy + hh + s * len_val x y - b * gap_eq_sup x y
-
 end
 
 section
@@ -228,21 +209,6 @@ lemma opt (hx : D.Opt s x) (hy : E.Opt t y) (le : t ≤ s+b) :
   refine ⟨⟨hi, si.antisymm ?_⟩, ⟨hs, ss.antisymm ?_⟩⟩
   · linear_combination k + ss
   · linear_combination k + si
-
-lemma opt_le [Strict L] (hx : D.Opt s x) (hy : E.Opt t y) (lt : t < s+b) : x ≤ y := by
-  have k := h.gap_le hd he hx.1 hy.1 s t
-  rw [hx.2, hy.2, sub_self, sub_self, zero_add] at k
-  exact gap_eq_zero.mp ((nonpos_of_mul_nonpos_right k (sub_pos.mpr lt)).antisymm (gap_nonneg ..))
-
-lemma antitone_sub_H : Antitone (fun t ↦ E.H (t+b) - D.H t) := by
-  intro s t hst
-  change _ - _ ≤ _ - _
-  rw [sub_le_iff_le_add, sub_add_eq_add_sub, he.H_le_iff]
-  intro y hy
-  rw [le_sub_comm, hd.H_le_iff]
-  intro x hx
-  linear_combination h.sort_strikes hx hy hst + hd.score_le_H t (h.inf hx hy)
-    + he.score_le_H (s+b) (h.sup hx hy)
 
 end
 
