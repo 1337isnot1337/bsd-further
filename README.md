@@ -12,7 +12,7 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 
 ## Measuring progress
 
-We hope simpler arguments will eventually reduce the size of the proof by 90%. That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
+We hope simpler arguments will eventually reduce the size of the proof by 90% (stretch goal). That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
 
 The current proof uses **941 fewer project modules (6.40%)** and 243,639 fewer lines (11.66%) than the original.
 

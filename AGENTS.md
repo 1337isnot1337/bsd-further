@@ -3,8 +3,8 @@
 ## Simplify the mathematics
 
 Make the argument easier to understand and check. A longer proof can be better.
-The [90% goal](README.md#measuring-progress) applies to the whole project. Individual
-changes have no line or module quota.
+Our [project-wide aim](README.md#measuring-progress) is to reduce the size of the proof
+by 90% (stretch goal). Individual changes have no line or module quota.
 
 - Identify the mathematical step you can remove, weaken or explain more clearly.
   For example, [starting induction in dimension one](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean)
