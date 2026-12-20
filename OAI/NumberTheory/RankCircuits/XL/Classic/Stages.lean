@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Atlas
-public import OAI.NumberTheory.Transcendence.MixedTate.Modular.Newform
+public import OAI.NumberTheory.Transcendence.MixedTate.Modular.Fricke
 
 /-! Weak and strong modularity specifications for Euler data. -/
 
