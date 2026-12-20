@@ -44,16 +44,6 @@ section compare
 namespace Subdegree
 variable {s t : Deg M ℝ}
 
-lemma weak (h : s.Subdegree t) (hs : s.Law) (ht : t.Weak) : s.Weak where
-  toLaw := hs
-  usc := by
-    intro x hx c hc
-    have hu := ht.usc.mono (show {x | s.Reg x} ⊆ _ from fun _ => h.reg)
-    filter_upwards [self_mem_nhdsWithin, hu x hx c ((h.eq hx).symm.trans_lt hc)] with y hy hlt
-    exact (h.eq hy).trans_lt hlt
-  bdd := ht.bdd.imp fun _ hc _ hx => (h.eq hx).trans_le (hc (h.reg hx))
-  host := ⟨⊤, fun _ _ => le_top⟩
-
 /-- Equal clamp-penalty calls imply equal interval calls. -/
 lemma H_restrict_eq (h : s.Subdegree t)
     (hs : s.EBase) (ht : t.Weak)

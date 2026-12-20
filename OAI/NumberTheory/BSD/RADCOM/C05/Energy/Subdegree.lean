@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Grade
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Bundles
+public import OAI.NumberTheory.BSD.RADCOM.Pressure.Defs
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Shadow
 
 /-!
@@ -45,6 +46,17 @@ lemma map (h : d.Subdegree e) (f : V → W) :
 lemma plus [Add V] (h : d.Subdegree e) (f : L → V) :
     (d.plus f).Subdegree (e.plus f) :=
   ⟨h.reg, fun {_} hx => congrArg (· + _) (h.eq hx)⟩
+
+lemma weak [Lattice L] [OrderBot L] [TopologicalSpace L] {s t : Deg L ℝ}
+    (h : s.Subdegree t) (hs : s.Law) (ht : t.Weak) : s.Weak where
+  toLaw := hs
+  usc := by
+    intro x hx c hc
+    have hu := ht.usc.mono (show {x | s.Reg x} ⊆ _ from fun _ => h.reg)
+    filter_upwards [self_mem_nhdsWithin, hu x hx c ((h.eq hx).symm.trans_lt hc)] with y hy hlt
+    exact (h.eq hy).trans_lt hlt
+  bdd := ht.bdd.imp fun _ hc _ hx => (h.eq hx).trans_le (hc (h.reg hx))
+  host := ht.host.imp fun _ hu _ hx => hu (h.reg hx)
 
 variable [RankLat L]
 

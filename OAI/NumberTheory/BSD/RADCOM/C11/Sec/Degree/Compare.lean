@@ -1,8 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Compare
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.BasicProof
+import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
+import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
 
 /-! Interval calls agree between integral d test and delta, by clamping. -/
 
@@ -24,23 +28,17 @@ lemma deg_eq_delta {Z} (hz : (g.d A).Reg Z) :
     (D).deg Z = (δ).deg Z :=
   (Beta.sq_dot ..).trans (DeltaQuad.quad hz x)
 
+lemma test_law [CodeFacts] : (D).Law := by
+  let p := (1 : Beta).sq (fun i ↦ (x i : ℝ))
+  exact (sectionBasic.main g A).law.map p.dot (map_zero _) (map_add _)
+    (Form.monotone_dot (Beta.sq_nonneg _ _))
+
 lemma interval_eq_delta [Clamp] [DeltaCalls] [CodeFacts]
     {X Y} (le : X ≤ Y) (hx : (D).Reg X) (hy : (D).Reg Y) :
     ((D).interval X Y).H = ((δ).interval X Y).H := by
   funext t
   have full := g.delta_fullOn A x
-  have bs z := g.delta_fullOn A z
-  have bot : (D).Reg ⊥ := fun z ↦ (bs z).bot
-  have law : (D).Law :=
-    { bot := bot
-      deg_bot := (deg_eq_delta g A x bot).trans full.deg_bot
-      sup := fun ha hb z ↦ (bs z).sup (ha z) (hb z)
-      inf := fun ha hb z ↦ (bs z).inf (ha z) (hb z)
-      supermod := fun ha hb ↦ by
-        rw [deg_eq_delta g A x ha, deg_eq_delta g A x hb,
-          deg_eq_delta g A x (fun z ↦ (bs z).inf (ha z) (hb z)),
-          deg_eq_delta g A x (fun z ↦ (bs z).sup (ha z) (hb z))]
-        exact full.supermod (ha x) (hb x) }
+  have law := g.test_law A x
   have h := Clamp.limit law full (fun _ hz ↦ ⟨hz x,(deg_eq_delta g A x hz).symm⟩) le hx hy t
   have k := Clamp.limit_full full le (hx x) (hy x) t
   rw [Deg.score, deg_eq_delta g A x hx] at h
