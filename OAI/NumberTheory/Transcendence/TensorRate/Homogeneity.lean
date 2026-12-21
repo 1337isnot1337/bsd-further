@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.Transcendence.TensorRate.DiagonalLaw
 import OAI.NumberTheory.Transcendence.TensorRate.Pullback
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import Mathlib.Analysis.Normed.Affine.Convex
@@ -26,9 +27,9 @@ namespace OAI.NumberTheory.Transcendence.TensorRate
 
 /-! # Adding a segment to a polytope
 
-The homogeneous-flat part of the flat diagonal law glues together translated
-vertex lists along the direction of a segment. Intersecting submodularity
-controls the price of every successive translate.
+Take a copy of the vertex set and its translate. Gluing two such pairs
+along their common translate doubles the displacement. Any shortfall in
+the price increase would double too, but the two endpoints bound it.
 -/
 
 namespace DiagonalPrice
@@ -51,8 +52,8 @@ theorem price_add_segment
     (hsubadd : ∀ (S T : Finset E), S.Nonempty → T.Nonempty → δ (S + T) ≤ δ S + δ T)
     (hpair : ∀ x y : E, δ {x, y} = dist x y)
     (S : Finset E) (hS : S.Nonempty)
-    (v : E)
-    : δ (S + {0, v}) = δ S + ‖v‖ := by
+    (v : E) :
+    δ (S + {0, v}) = δ S + ‖v‖ := by
   have hseg : S + {0, v} = S ∪ (S + {v}) := by
     rw [show ({0, v} : Finset E) = {0} ∪ {v} by simp, Finset.add_union]
     change S + 0 ∪ (S + {v}) = _
@@ -60,48 +61,42 @@ theorem price_add_segment
   apply le_antisymm
   · simpa [hpair] using hsubadd S {0, v} hS (Finset.insert_nonempty _ _)
   rw [hseg]
-  obtain ⟨x, hx⟩ := show ∃ x, x ∈ S from hS
-  by_contra! hlt
-  have hgap : 0 < ‖v‖ - (δ (S ∪ (S + {v})) - δ S) := by linarith
-  obtain ⟨n, hn⟩ := exists_nat_gt (δ S / (‖v‖ - (δ (S ∪ (S + {v})) - δ S)))
-  have hlarge := (div_lt_iff₀ hgap).mp hn
-  -- Retain just the two endpoint copies after each step.
-  have hupper (m : ℕ) : δ (S ∪ (S + {m • v})) ≤ δ S + m * (δ (S ∪ (S + {v})) - δ S) := by
-    induction m with
-    | zero => simp [show ({0} : Finset E) = 0 from rfl]
-    | succ m ih =>
-      let T := S ∪ (S + {m • v})
-      let B := S ∪ (S + {v})
-      have ht : S ⊆ T := Finset.subset_union_left
-      have hi : S + {v} ⊆ B ∩ (T + {v}) :=
-        Finset.subset_inter Finset.subset_union_right (Finset.add_subset_add_right ht)
-      have hne := hS.add (Finset.singleton_nonempty v)
-      have hstep := hsubmod (hne.mono hi)
-      have hinter := hmono hne hi
-      rw [htrans T (hS.mono ht)] at hstep
-      rw [htrans S hS] at hinter
-      have hu : S ∪ (S + {(m + 1) • v}) ⊆ B ∪ (T + {v}) := by
-        rw [succ_nsmul, ← Finset.singleton_add_singleton, ← add_assoc]
-        exact Finset.union_subset_union Finset.subset_union_left
-          (Finset.add_subset_add_right Finset.subset_union_right)
-      have he := hmono (hS.mono Finset.subset_union_left) hu
-      change δ T ≤ _ at ih
-      push_cast
-      dsimp only [B, T] at *
-      linarith only [ih,he,hstep,hinter]
-  have hmem : ({x, x + n • v} : Finset E) ⊆ S ∪ (S + {n • v}) :=
-    Finset.insert_subset_iff.mpr ⟨
-      Finset.mem_union_left _ hx,
-      Finset.singleton_subset_iff.mpr (Finset.mem_union_right _
-        (Finset.add_mem_add hx (Finset.mem_singleton_self _)))
-    ⟩
-  have hlower := hmono (Finset.insert_nonempty _ _) hmem
-  rw [hpair, dist_eq_norm', add_sub_cancel_left, ← Nat.cast_smul_eq_nsmul ℝ, norm_smul,
-      Real.norm_natCast]
-    at hlower
-  specialize hupper n
-  rw [← Nat.cast_smul_eq_nsmul ℝ] at hupper
-  linarith only [hupper,hlower,hlarge]
+  let A (w : E) := S ∪ (S + {w})
+  let gap (w : E) := δ S + ‖w‖ - δ (A w)
+  refine sub_nonpos.mp (BSD.RADCOM.le_of_double (P := fun _ : E => True)
+    (f := gap) (B := δ S) (x := v) ?_ ?_ trivial)
+  · intro w _
+    -- The two endpoints alone cost ‖w‖.
+    obtain ⟨x, hx⟩ := hS
+    have pair : ({x, x + w} : Finset E) ⊆ A w :=
+      Finset.insert_subset_iff.mpr ⟨Finset.mem_union_left _ hx,
+        Finset.singleton_subset_iff.mpr (Finset.mem_union_right _
+          (Finset.add_mem_add hx (Finset.mem_singleton_self _)))⟩
+    have lower := hmono (Finset.insert_nonempty _ _) pair
+    rw [hpair, dist_eq_norm', add_sub_cancel_left] at lower
+    unfold gap
+    linarith only [lower]
+  · intro w _
+    refine ⟨w + w, trivial, ?_⟩
+    -- The middle translate is counted twice. Keep only the two outer copies.
+    have mid : S + {w} ⊆ A w ∩ (A w + {w}) :=
+      Finset.subset_inter Finset.subset_union_right
+        (Finset.add_subset_add_right Finset.subset_union_left)
+    have outer : A (w + w) ⊆ A w ∪ (A w + {w}) := by
+      unfold A
+      rw [← Finset.singleton_add_singleton, ← add_assoc]
+      exact Finset.union_subset_union Finset.subset_union_left
+        (Finset.add_subset_add_right Finset.subset_union_right)
+    have ne := hS.add (Finset.singleton_nonempty w)
+    have glue := hsubmod (ne.mono mid)
+    have middle := hmono ne mid
+    have ends := hmono (hS.mono Finset.subset_union_left) outer
+    rw [htrans (A w) (hS.mono Finset.subset_union_left)] at glue
+    rw [htrans S hS] at middle
+    have twice : ‖w + w‖ = 2 * ‖w‖ := by
+      rw [← two_smul ℝ w, norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    unfold gap
+    linarith only [glue, middle, ends, twice]
 
 end DiagonalPrice
 
