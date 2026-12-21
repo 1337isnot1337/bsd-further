@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
+public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.Order.UpperLower.Basic
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Order.PiLex
 
@@ -8,7 +10,7 @@ import Mathlib.Order.PiLex
 # Positive orthant optimization
 
 A lower-extreme point principle for our optimization on states.
-Only require compactness when a countable sequence of control prices
+Only require compactness when a countable family of control prices
 stays bounded; may have uncountably many other prices.
 -/
 
@@ -17,7 +19,7 @@ open scoped Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Optimization
 
-variable {I : Type}
+variable {I K : Type}
 
 @[expose] public section
 
@@ -32,14 +34,14 @@ structure Extreme (S : Set (I → ℝ)) (x : I → ℝ) : Prop where
     : y ∈ S → z ∈ S → 0 < a → 0 < b → a + b = 1 → a • y + b • z ≤ x → y = x
 
 /-- If controls bounded, ultralimit yields point with prices at most limit prices. -/
-def Compact (c : ℕ → I) (S : Set (I → ℝ)) : Prop :=
+def Compact (c : K → I) (S : Set (I → ℝ)) : Prop :=
   ∀ ⦃J : Type⦄ (U : Ultrafilter J) [FreeUl U] (x : J → I → ℝ),
     (∀ j, x j ∈ S) → (∀ n, ∃ r, ∀ᶠ j in (U : Filter J), x j (c n) ≤ r)
       → ∃ y ∈ S, ∀ i r, (∀ᶠ j in (U : Filter J), x j i ≤ r) → y i ≤ r
 
 end
 
-variable {c : ℕ → I} {S : Set (I → ℝ)}
+variable {c : K → I} {S : Set (I → ℝ)}
 
 /-- Work with arbitrary filters on small types and all monotone continuous tests. -/
 private theorem cluster
@@ -129,10 +131,12 @@ linear costs. Obtain also extremality for all prices.
 -/
 private theorem extreme_of_coercive
     (hc : Compact c S)
-    (p : ℕ → (I → ℝ) →L[ℝ] ℝ) (mp : ∀ n, Monotone (p n)) (inc : ∀ x ∈ S, Monotone (fun n => p n x))
+    (p : Finset K → (I → ℝ) →L[ℝ] ℝ) (mp : ∀ n, Monotone (p n))
+    (inc : ∀ x ∈ S, Monotone (fun n => p n x))
     {s : ℝ}
     (hne : ∃ x ∈ S, ∀ n, p n x ≤ s) (coer : ∀ k, ∃ r, ∀ x ∈ S, (∀ n, p n x ≤ s) → x (c k) ≤ r)
     : ∃ x, Extreme S x ∧ ∀ n, p n x ≤ s := by
+  classical
   let R := {t | ∃ x ∈ S, ∀ n, p n x ≤ t}
   have hs : s ∈ R := hne
   have : Nonempty R := ⟨⟨s, hs⟩⟩
@@ -148,10 +152,10 @@ private theorem extreme_of_coercive
         (eventually_le_atBot (⟨s, hs⟩ : R)).mono fun t ht =>
           rp _ (ym t) (fun n => (yp t n).trans ht)
       ⟩
-  have xl (n : ℕ) : p n x ∈ lowerBounds R := fun t ht =>
+  have xl (n : Finset K) : p n x ∈ lowerBounds R := fun t ht =>
     hx _ (mp n) (p n).continuous t
       ((eventually_le_atBot (⟨t, ht⟩ : R)).mono fun u hu => (yp u n).trans hu)
-  have ha : ∀ t ∈ R, a ≤ t := fun _ => csInf_le ⟨_, xl 0⟩
+  have ha : ∀ t ∈ R, a ≤ t := fun _ => csInf_le ⟨_, xl ∅⟩
   have fne : F.Nonempty := ⟨x, xm, fun n => le_csInf ⟨s, hs⟩ (@xl n)⟩
   suffices h : ∃ z ∈ F, Extreme S z by
     obtain ⟨z, ⟨-, hz⟩, hex⟩ := h
@@ -174,10 +178,10 @@ private theorem extreme_of_coercive
     have memR : (a - b * p n y') / d ∈ R := by
       refine ⟨z', hn, fun m => (le_div_iff₀' hd).mpr (le_sub_iff_add_le'.mpr ?_)⟩
       calc
-        _ ≤ b * p (max n m) y' + d * p (max n m) z' :=
-          add_le_add (mul_le_mul_of_nonneg_left (inc y' hm (le_max_left ..)) hb.le)
-            (mul_le_mul_of_nonneg_left (inc z' hn (le_max_right ..)) hd.le)
-        _ = p (max n m) (b • y' + d • z') := by rw [map_add, map_smul, map_smul]; rfl
+        _ ≤ b * p (n ⊔ m) y' + d * p (n ⊔ m) z' :=
+          add_le_add (mul_le_mul_of_nonneg_left (inc y' hm le_sup_left) hb.le)
+            (mul_le_mul_of_nonneg_left (inc z' hn le_sup_right) hd.le)
+        _ = p (n ⊔ m) (b • y' + d • z') := by rw [map_add, map_smul, map_smul]; rfl
         _ ≤ _ := (mp _ h).trans (hx' _)
     refine le_of_mul_le_mul_left ?_ hb
     calc
@@ -190,28 +194,28 @@ private theorem extreme_of_coercive
 For a monotone continuous linear cost, almost as good performance
 can always be had on an extreme point. Add small coercive regularization.
 -/
-private theorem extreme_near
+private theorem extreme_near [Countable K]
     (hc : Compact c S) (nn : ∀ x ∈ S, 0 ≤ x)
     (φ : (I → ℝ) →L[ℝ] ℝ) (mono : Monotone φ)
     {x : I → ℝ} (hx : x ∈ S)
     {s : ℝ} (hs : φ x < s)
     : ∃ y, Extreme S y ∧ φ y ≤ s := by
-  obtain ⟨ε, hε, hε'⟩ := (Set.countable_univ (α := ℕ)).exists_pos_forall_sum_le (sub_pos.mpr hs)
-  let w (k : ℕ) := ε k / (1 + x (c k))
+  obtain ⟨ε, hε, hε'⟩ := (Set.countable_univ (α := K)).exists_pos_forall_sum_le (sub_pos.mpr hs)
+  let w (k : K) := ε k / (1 + x (c k))
   have xp (k) : 0 < 1 + x (c k) := add_pos_of_pos_of_nonneg zero_lt_one (nn _ hx _)
   have wp (k) : 0 < w k := div_pos (hε k) (xp k)
-  let p (n : ℕ) : (I → ℝ) →L[ℝ] ℝ := φ + ∑ k ∈ Finset.range n, w k • ContinuousLinearMap.proj (c k)
-  have pe (n y) : p n y = φ y + ∑ k ∈ Finset.range n, w k * y (c k) := by simp [p]
+  let p (n : Finset K) : (I → ℝ) →L[ℝ] ℝ := φ + ∑ k ∈ n, w k • ContinuousLinearMap.proj (c k)
+  have pe (n y) : p n y = φ y + ∑ k ∈ n, w k * y (c k) := by simp [p]
   have mp (n) : Monotone (p n) := by
     intro y z le
     rw [pe, pe]
     exact add_le_add (mono le)
       (Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (le _) (wp k).le)
   have inc : ∀ y ∈ S, Monotone (fun n => p n y) := by
-    intro y hy
-    refine monotone_nat_of_le_succ fun n => ?_
-    rw [pe, pe, Finset.sum_range_succ, ← add_assoc]
-    exact le_add_of_nonneg_right (mul_nonneg (wp n).le (nn y hy _))
+    intro y hy m n h
+    simp only [pe]
+    exact add_le_add le_rfl (Finset.sum_le_sum_of_subset_of_nonneg h
+      fun k _ _ => mul_nonneg (wp k).le (nn y hy _))
   have bound (n) : p n x ≤ s := by
     rw [pe, ← le_sub_iff_add_le']
     refine le_trans (Finset.sum_le_sum ?_) (hε' _ (Set.subset_univ _))
@@ -223,70 +227,35 @@ private theorem extreme_near
     refine ⟨s / w k, ?_⟩
     intro y hy h
     rw [le_div_iff₀' (wp k)]
-    apply le_trans _ (h (k + 1))
-    rw [pe, Finset.sum_range_succ, ← add_assoc, ← pe]
-    exact le_add_of_nonneg_left ((map_zero (p k)).symm.le.trans (mp k (nn y hy)))
+    apply le_trans _ (h {k})
+    rw [pe, Finset.sum_singleton]
+    exact le_add_of_nonneg_left ((map_zero φ).symm.le.trans (mono (nn y hy)))
   obtain ⟨y, ye, yb⟩ := extreme_of_coercive hc p mp inc ⟨x, hx, bound⟩ coer
-  exact ⟨y, ye, by simpa [pe] using yb 0⟩
+  exact ⟨y, ye, by simpa [pe] using yb ∅⟩
 
 /--
-Extreme-point generation, lower version. An attainable set `S` of
-nonnegative price vectors, and a convex competitor `G`, both compact for
-limits with control prices bounded. If `G` dominates (i.e., achieves at
-least as low prices as) every extreme point of `S`, then it dominates `S`.
+A closed convex upper set containing the lower extreme points of a nonnegative
+price set also contains the whole set if its control prices give compactness.
 -/
-public theorem dominates
+public theorem dominates [Countable K]
     (hc : Compact c S) (nn : ∀ x ∈ S, 0 ≤ x)
-    {G : Set (I → ℝ)} (hg : Compact c G)
-    (conv
-      : ∀ ⦃y z : I → ℝ⦄ ⦃a b : ℝ⦄, y ∈ G → z ∈ G → 0 ≤ a → 0 ≤ b → a + b = 1 → a • y + b • z ∈ G)
-    (dom : ∀ x, Extreme S x → ∃ y ∈ G, y ≤ x)
-    : ∀ x ∈ S, ∃ y ∈ G, y ≤ x := by
-  let t := {x | ∃ y ∈ G, y ≤ x}
-  have cv : Convex ℝ t := by
-    rintro x ⟨x', hx, le⟩ y ⟨y', hy, le'⟩ a b ha hb hab
-    exact ⟨
-      _,
-      conv hx hy ha hb hab,
-      fun i =>
-        add_le_add (mul_le_mul_of_nonneg_left (le i) ha) (mul_le_mul_of_nonneg_left (le' i) hb)
-    ⟩
-  have cl : IsClosed t := by
-    apply isClosed_of_closure_subset
-    intro x hx
-    choose y ym yle using fun z : t => z.property
-    let l := comap (Subtype.val : t → _) (𝓝 x)
-    have : l.NeBot := mem_closure_iff_comap_neBot.mp hx
-    have bd (i : I) (r) (hr : x i < r) : ∀ᶠ z in l, y z i ≤ r :=
-      have tend : Tendsto (fun z : t => z.val i) l (𝓝 (x i)) := tendsto_pi_nhds.mp tendsto_comap i
-      (tend.eventually (ge_mem_nhds hr)).mono fun z h => (yle z i).trans h
-    obtain ⟨w, wm, hw⟩ := cluster hg l y ym fun n => ⟨_, bd (c n) _ (lt_add_one _)⟩
-    exact ⟨
-      w,
-      wm,
-      fun i =>
-        le_of_forall_gt_imp_ge_of_dense fun r hr =>
-          hw (· i) (fun _ _ h => h i) (continuous_apply i) r (bd i r hr)
-    ⟩
+    {G : Set (I → ℝ)} (cl : IsClosed G) (cv : Convex ℝ G) (up : IsUpperSet G)
+    (dom : ∀ x, Extreme S x → x ∈ G) :
+    S ⊆ G := by
   intro x hx
   by_contra h
   obtain ⟨φ, s, hs, lb⟩ := geometric_hahn_banach_point_closed cv cl h
   have mono : Monotone φ := by
     obtain ⟨z, hz, -⟩ := extreme_near hc nn 0 (fun _ _ _ => le_rfl) hx (lt_add_one _)
-    obtain ⟨w, wm, wle⟩ := dom z hz
+    have wz := dom z hz
     intro y y' hy
     by_contra! hy'
-    have less := lb z ⟨w, wm, wle⟩
+    have less := lb z wz
     let a := (φ z - s) / (φ y - φ y')
     have pos : 0 < a := div_pos (sub_pos.mpr less) (sub_pos.mpr hy')
     have hloc : s < φ (z - a • (y - y')) :=
-      lb _ ⟨
-        w,
-        wm,
-        wle.trans (fun i =>
-          le_sub_iff_add_le.mpr <|
-            add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos pos.le (sub_nonpos.mpr (hy i))))
-      ⟩
+      lb _ (up (le_sub_iff_add_le.mpr (add_le_of_nonpos_right
+        (smul_nonpos_of_nonneg_of_nonpos pos.le (sub_nonpos.mpr hy)))) wz)
     rw [map_sub, map_smul, map_sub, smul_eq_mul, show a = _ from rfl,
         div_mul_cancel₀ _ (sub_pos.mpr hy').ne', sub_sub_cancel]
       at hloc

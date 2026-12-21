@@ -1,6 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Cast
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.CastingProof
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Generate
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.FoundationProof
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.PropagationProof
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.SightProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.PadSteps
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Realize
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateBasic
@@ -30,11 +38,11 @@ theorem Pads.ranks {k : Deck C W P} (hk : Pads d r k) : k.Ranks := by
 
 include hd free
 
-theorem deck_exists [W.Scaled] [W.TorComplete] [W.Dense] [W.Trimmed] [Casting]
+theorem deck_exists [WallDetTheory]
     : ∃ k, Pads d r k := by
   have one A : ∃ (F : C.Map (W.R P)) (_ : F.Total) (_ : F.PP), Width A → IsPad d r A F := by
     by_cases h : Width A
-    · obtain ⟨F, t, p, rep, rk⟩ := free.extend (hd.atWidth M h) _ (Casting.cost M hd h)
+    · obtain ⟨F, t, p, rep, rk⟩ := free.extend (hd.atWidth M h) _ (atWidth_cost M hd h)
       exact ⟨F, t, p, fun _ => ⟨rep, fun S => (rk S).trans (mul_comm ..)⟩⟩
     · obtain ⟨F, t, p, -⟩ := free.extend (hd.play M) 1 (fun _ => (one_mul _).symm)
       exact ⟨F, t, p, fun v => (h v).elim⟩
@@ -67,19 +75,18 @@ theorem records {k : Deck C W P} (hk : Pads d r k) {π : Projections W E} (spot 
     fun hA hv _ _ _ _ => (hp _ _ _ _ _ _ hA hv).2
   ⟩
 
-end
+public theorem studio [JetLaw] [PacketRF.Pricing] [WallTheory]
+    [W.Scaled] [C.Ab] [C.Ranked]
+    (ext : Optimization.Extreme (attainable W P E M) (d.cash M)) (ids : IdEdges M.coeff) :
+    HasStudio d r := by
+  refine ⟨deck_exists hd free, fun k hk => ?_⟩
+  obtain ⟨π, sharp, spot⟩ := sight M hd
+  obtain ⟨x, hx⟩ := records hd free hk spot
+  have base := foundation hd sharp hx
+  have gen : Generates (x.Star M (d.cash M)) :=
+    fun p init => generates_base hd ids free p (fun S h => init S (base S h))
+  exact ⟨π, x, hx, Movie.Origin.all ⟨ext, hk.ranks hd, gen⟩⟩
 
-public theorem studio [Sight] [Casting] [Foundation] [Propagation] : Studio where
-  make good hd ext ids free := by
-    refine ⟨deck_exists hd free, fun k hk => ?_⟩
-    obtain ⟨π, sharp, spot⟩ := Sight.see _ good hd
-    obtain ⟨x, hx⟩ := records hd free hk spot
-    exact ⟨
-      π,
-      x,
-      hx,
-      Propagation.all good ext (hk.ranks hd) (Casting.generate hd ids free)
-        (Foundation.star hd free sharp hx)
-    ⟩
+end
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

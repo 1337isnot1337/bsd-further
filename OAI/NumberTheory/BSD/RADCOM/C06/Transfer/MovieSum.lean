@@ -82,7 +82,6 @@ theorem sum [JetLaw] (h : x.Origin M cash) (s₁ : x.Star M cash S) (s₂ : x.St
     cases j with
     | price s r v => exact ((plus s).price_iso (i s) v).trans ((b₁ s).price_plus (b₂ s) v)
     | pp t => exact x.cost_plus M S T t
-    | dummy => exact (zero_add _).symm
 
 end Origin
 end Movie

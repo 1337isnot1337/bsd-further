@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.MachineMarker
-public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Rounds
+public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Blocks
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Thin
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
@@ -137,30 +137,32 @@ theorem detects_rat
     : SeesMarks q s (fun b => RatReal b ∧ 0 ≤ b) := fun _ _ _ hA hA' hv _ _ _ _ _ e =>
   h.map_cut_le hA hv h.toCore hA' hv fun d hr hd => e d ⟨hr, hd⟩
 
-theorem exit [UPTheory] [MachineTheory] [Second] [JetLaw] [PacketRF.Shortening]
-    : Exit where
-  exit := by
-    intro T _ W _ _ _ _ _ _ P _ E K b s q₀ m₀ good hf₀ hh₀ sub
-    obtain ⟨C, H⟩ := MachineTheory.facility W P E good
-    let U := hyperfilter ℕ
-    obtain ⟨M, hM⟩ := H.simple U
-    choose q m hf hh using Exit.inflate hf₀ hh₀
-    have acts (i) : Acts b.s b.l (q i).toWallRep (m i) := ⟨(hh i).laws, (hh i).linear, (hh i).cover⟩
-    obtain ⟨n, tr⟩ := Second.transfer U b.pairable (fun i => (hf i).wall) acts
-    have hn : UltraMarkedOn U b.r (Exit.frozen b q) (WallDom.rat b.r).Valid
-        (fun _ _ => True)
-        (fun d => RatReal d ∧ 0 ≤ d)
-        n := {
-      laws := tr.acts.laws
-      linear := tr.acts.linear
-      cover := tr.acts.cover
-      map_cut ha hk hu hv _ :=
-        Exit.preserves (fun i => (hf i).toBasic) hh tr ha hk hu hv (hv.mono b.right) hv.ray
-    }
-    have hq : ∀ᶠ i in U, (Exit.frozen b q i).Full b.r 1 K :=
-      .of_forall fun i => Exit.frozen_full b (hf i)
-    have h := hM.full hq
-    exact Exit.remove sub h
-      (hM.send_marker (full_controlled C hq) (rat_mark_closed b.r) (detects_rat h.toBasic) hn)
+/-- Apply the second diagonal transfer using the same facility as the optimizer. -/
+theorem exit [UPTheory] [Second] [JetLaw] [PacketRF.Shortening]
+    {T : Tower} [T.Laws] {W : Coh} [W.Coords] [W.Scaled]
+    {P : GoodSet} [W.RRegular P] {E : Curve} {C : Controls E}
+    {K : ℝ} {b : Blocks} {s : Finset ℕ} {q₀ : PacketRF W P E} {m₀ : MarkMap T (W.R P)}
+    (H : Facility W P C) (hf₀ : q₀.Full b.s 1 K) (hh₀ : b.Hybrid q₀ m₀) (sub : s ⊆ b.r) :
+    ∃ (q' : PacketRF W P E) (m : MarkMap T (W.R P)), q'.Full s 1 K ∧ q'.Marked s m := by
+  let U := hyperfilter ℕ
+  obtain ⟨M, hM⟩ := H.simple U
+  choose q m hf hh using Exit.inflate hf₀ hh₀
+  have acts (i) : Acts b.s b.l (q i).toWallRep (m i) := ⟨(hh i).laws, (hh i).linear, (hh i).cover⟩
+  obtain ⟨n, tr⟩ := Second.transfer U b.pairable (fun i => (hf i).wall) acts
+  have hn : UltraMarkedOn U b.r (Exit.frozen b q) (WallDom.rat b.r).Valid
+      (fun _ _ => True)
+      (fun d => RatReal d ∧ 0 ≤ d)
+      n := {
+    laws := tr.acts.laws
+    linear := tr.acts.linear
+    cover := tr.acts.cover
+    map_cut ha hk hu hv _ :=
+      Exit.preserves (fun i => (hf i).toBasic) hh tr ha hk hu hv (hv.mono b.right) hv.ray
+  }
+  have hq : ∀ᶠ i in U, (Exit.frozen b q i).Full b.r 1 K :=
+    .of_forall fun i => Exit.frozen_full b (hf i)
+  have h := hM.full hq
+  exact Exit.remove sub h
+    (hM.send_marker (full_controlled C hq) (rat_mark_closed b.r) (detects_rat h.toBasic) hn)
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

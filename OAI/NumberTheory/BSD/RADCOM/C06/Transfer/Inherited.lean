@@ -170,7 +170,6 @@ theorem star [C.Length] [JetLaw] {M : Meter W} {cash : Cash E M.Q}
   rw [← money]
   funext j
   cases j with
-  | dummy => rfl
   | price s r v => exact (h.valid.basic s).price_iso (i s) v
   | pp t =>
     obtain ⟨_,m,u⟩ := h.valid.dia.rename_iso (g := M.g) e
