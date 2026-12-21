@@ -47,7 +47,7 @@ theorem StableGrid.after (u : W.StableGrid (L + R).shape false n U) (i : (L + R)
   have z := u.freeze i.apart i.left.point L.valid_width
   rwa [i.left.cap, mul_one] at z
 
-variable [T.Laws] [SectionsTheory]
+variable [T.Laws]
 
 theorem IsGrid.dens_vol (g : W.IsGrid L.shape false m) (i : L.Independent)
     : m * W.dens L = W.vol L.shape ∅ L.width := by
@@ -129,8 +129,6 @@ end StableGrid
 
 /-! ## Tensoring the marked cut -/
 
-variable [VolumeTheory]
-
 theorem Iso.map_markedCut
     {X : C.Ob} {f} (i : (W.tensorRight X).Iso (L.shape.dom false) V f)
     (g : W.Sound L) (h : V.Sound L) (d : D.Fits L)
@@ -167,14 +165,14 @@ variable
   {W Y : PadGrid T C} {p a b : Finset ℕ} {U : Finset ℕ → Face → HMat ℕ → C.Cut} {P Q : Face}
   {A B : HMat ℕ}
 
-variable [Ambient C] [T.Laws] [SectionsTheory] [VolumeTheory]
+variable [Ambient C] [T.Laws]
 
 namespace Sound
 
 variable (g : W.Sound p Y (L + R)) (d : D.Fits L)
 include g
 
-omit [T.Laws] [SectionsTheory] [VolumeTheory] in
+omit [T.Laws] in
 theorem with_level (ha : a ⊆ p)
     : ∃ S : Slot k, R.shape + k.coord a = S.shape ∧ (W.grid a).Sound (S + L) := by
   have z := g.level ha
@@ -235,7 +233,7 @@ namespace Couple
 open Grid
 
 /-- Take the mixture of a conditioned subgrid and its quotient. -/
-public theorem condition [SectionsTheory] [VolumeTheory] [T.Laws] [Ambient C]
+public theorem condition [T.Laws] [Ambient C]
     {W Y : PadGrid T C} {k : Kinds} {L R Z : Slot k} {p} (g : W.Runs p Y ((L + R) + Z))
     {D} (d : Duo.Fits (T := T) D L)
     : ∃ (W₁ W₂ : PadGrid T C) (a b : ℝ),

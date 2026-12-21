@@ -79,7 +79,7 @@ private theorem two_le [C.Length] {X : C.Ob} {f g : C.Arr} {P U Z : C.Cut}
   exact t.trans (add_le_add (gap_mono_left (le_sup_left.trans ranges) _)
     (gap_mono_left (le_sup_right.trans ranges) _))
 
-variable [Ambient C] [T.Laws] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 namespace IsGrid
 
@@ -132,7 +132,6 @@ theorem marked_high (d : D.Sharp s) {Z : Duo T} (z : Z.Valid s)
 
 end IsGrid
 
-omit [SectionsTheory] in
 private theorem IsGrid.joint_test (g : W.IsGrid s false m)
     {n U} (u : W.StableGrid s false n U)
     (p : s.Node Q) (a : s.Valid false A) (d : D.Sharp s)

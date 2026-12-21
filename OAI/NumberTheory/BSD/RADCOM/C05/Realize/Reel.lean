@@ -69,9 +69,10 @@ structure Film
   lane {a} : a ⊆ pad → ∀ i, Still k (s ∪ a) (P.lift (p.color i)) ((R i).grid a)
   step {a} : a ⊆ pad → ∀ e, Motion k (s ∪ a) P p e ((S e).grid a)
   split (e) : (S e).Split (k.coord s) true pad Y
-  compare {a L}
-    : a ⊆ pad → Grid.KernelLaw ((k.coord (s ∪ a)).dom true) L
-      → p.lane.avg (fun i => L ((R i).grid a)) ≤ p.step.avg (fun e => L ((S e).grid a))
+  compare {a} : a ⊆ pad → ∀ ⦃τ : ResTest⦄ ⦃A : HMat ℕ⦄,
+    τ.Valid (k.coord (s ∪ a)).Node → (k.coord (s ∪ a)).Valid true A →
+      p.lane.avg (fun i => τ.len ((R i).grid a) A) ≤
+        p.step.avg (fun e => τ.len ((S e).grid a) A)
 
 end Film
 

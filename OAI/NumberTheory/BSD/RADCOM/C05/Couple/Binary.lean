@@ -29,7 +29,7 @@ variable {k : Kinds} {L R : Slot k} {s t : Shape k}
 
 namespace Grid
 
-variable [Ambient C] [T.Laws] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 namespace Runs
 
@@ -67,7 +67,7 @@ include g
 
 /-! Restriction to a moving left point. -/
 
-theorem anchor_mul [VolumeTheory] :
+theorem anchor_mul :
     ∃ f, (f :ₒ (U).X ∅ L.width * Y.X ∅ R.width ⟶ (V).X ∅ (L+R).width) ∧ f.Iso ∧
       ∀ ⦃P⦄, L.shape.Point P →
         (V).res ∅ (P ∪ R.anchor) (L+R).width ⊚ f =
@@ -113,8 +113,6 @@ theorem eval_right (p : L.shape.Point P) :
   rw [← Arr.comp_assoc, ← h.res R.shape.face_empty q.face (Face.refines_empty _) R.valid_width,
     liftSections_node _ _ _ q.node, tensorLeft_res, Arr.comp_assoc,
     ← Arr.comp_mul_comp x.tgt y.src.symm, Arr.id_comp x.tgt, Arr.comp_id y.src]
-
-variable [VolumeTheory]
 
 theorem ref_acts :
     ∃ f, W.Acts X Y L.shape R.shape μ L.width R.width f := by
@@ -172,7 +170,7 @@ namespace PadGrid
 open Grid
 variable {M N : PadGrid T C} {a b p : Finset ℕ}
 
-variable [Ambient C] [T.Laws] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 theorem Sound.after (g : M.Sound p N (L+R)) : (M.after L).Sound p N R where
   trail := g.trail
@@ -189,7 +187,7 @@ theorem Sound.after (g : M.Sound p N (L+R)) : (M.after L).Sound p N R where
 
 /-! Density agreement under padding. -/
 
-theorem Sound.padding [VolumeTheory] (g : M.Sound p N L) (ha : a ⊆ p) :
+theorem Sound.padding (g : M.Sound p N L) (ha : a ⊆ p) :
     (M.grid a).response L (Slot.bare (k.coord a)) = M.ground.dens L := by
   let R := Slot.bare (k.coord a)
   have z : (M.grid a).Sound (L+R) := g.level ha
@@ -206,7 +204,7 @@ theorem Sound.padding [VolumeTheory] (g : M.Sound p N L) (ha : a ⊆ p) :
 
 /-! Split one padding level. -/
 
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem Runs.joined (g : M.Runs p N L)
     (ha : a ⊆ p) (hb : b ⊆ p) (d : Disjoint a b) :
     (M.grid (a ∪ b)).Runs (L + Slot.bare (k.coord a) + Slot.bare (k.coord b)) := by
@@ -216,7 +214,7 @@ theorem Runs.joined (g : M.Runs p N L)
     (by simpa using ap)) g.pos
   simpa [k.coord_union d, ← add_assoc] using g.good (Finset.union_subset ha hb)
 
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem Runs.factors (g : M.Runs p N L)
     (ha : a ⊆ p) (hb : b ⊆ p) (d : Disjoint a b)
     (y : (N.grid b).IsAllGrid (k.coord b) false 1) :

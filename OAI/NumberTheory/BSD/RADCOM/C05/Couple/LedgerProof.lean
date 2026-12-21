@@ -18,7 +18,7 @@ namespace Grid.Runs
 
 variable {T : Tower} {C : Sheet} {k : Kinds} {W : Grid T C} {L R R' : Slot k} {S : ScoreTest}
 
-variable [Ambient C] [T.Laws] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 variable (g : W.Runs (L + R))
 include g
@@ -36,7 +36,7 @@ public theorem score_spectator (hs : S.Balanced L.shape) (h : R.Same R')
     : W.scoreAt S L R = W.scoreAt S L R' :=
   g.score_freeze hs (h.shape.point.mpr (g.ind.right.congr h).point) h.valid_width
 
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem mass_std : (W.freeze R.shape.std 0).massAt L = W.massAt (L + R) := by
   rw [g.flip.bar.mass_freeze R.shape.point_std .zero, R.shape.cap_std, mul_one, add_comm]
 

@@ -18,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 
 open Grid Sheet Filter Topology
 
-variable [UPTheory] [SectionsTheory] [VolumeTheory]
+variable [UPTheory]
 
 namespace ScoreTest.Balanced
 
@@ -60,18 +60,25 @@ private theorem gap_one (v : S.Balanced s) {ε : ℝ} (he : 0 < ε)
 
 end ScoreTest.Balanced
 
-theorem scoreDetection : ScoreDetection where
-  detect {k} {s} {S} v T _ {C} _ _ _ _ _ _ _ _ _ _ scales {ε} he := by
-    obtain ⟨δ, pos, gap⟩ := v.gap_one (T := T) (C := C) he
-    refine ⟨δ, pos, ?_⟩
-    intro W m w hm high
-    obtain ⟨X, rk⟩ := scales m⁻¹ (by positivity)
-    have e : X.rk * m = 1 := by rw [rk, inv_mul_cancel₀ hm.ne']
-    have wx := w.tensorLeft X
-    have val := v.tensorLeft w (X := X) (by rw [rk]; positivity)
-    rw [e] at wx val
-    have h := gap _ wx (by rwa [val])
-    rw [w.vol_tensorLeft X s.face_empty (s.valid_self false), rk] at h
-    rwa [Grid.ratio, s.cap_empty_self, mul_one, div_eq_inv_mul]
+theorem ScoreTest.Balanced.detect
+    {k : Kinds} {s : Shape k} {C : Sheet}
+    {S : ScoreTest} (v : S.Balanced s)
+    (T : Tower) [T.Laws] [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB] [C.Tensor]
+    [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
+    (scales : Scales C)
+    {ε : ℝ} (he : 0 < ε)
+    : ∃ δ > (0 : ℝ), ∀ ⦃W : Grid T C⦄ ⦃m⦄,
+      W.IsGrid s false m → 0 < m → ε ≤ S.eval W m → W.ratio s m ∅ s.I ≤ 1 - δ := by
+  obtain ⟨δ, pos, gap⟩ := v.gap_one (T := T) (C := C) he
+  refine ⟨δ, pos, ?_⟩
+  intro W m w hm high
+  obtain ⟨X, rk⟩ := scales m⁻¹ (by positivity)
+  have e : X.rk * m = 1 := by rw [rk, inv_mul_cancel₀ hm.ne']
+  have wx := w.tensorLeft X
+  have val := v.tensorLeft w (X := X) (by rw [rk]; positivity)
+  rw [e] at wx val
+  have h := gap _ wx (by rwa [val])
+  rw [w.vol_tensorLeft X s.face_empty (s.valid_self false), rk] at h
+  rwa [Grid.ratio, s.cap_empty_self, mul_one, div_eq_inv_mul]
 
 end OAI.NumberTheory.BSD.RADCOM.C05

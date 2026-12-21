@@ -181,7 +181,7 @@ variable {W L Q c}
 
 local notation "t" => W.column L Q c
 
-variable [Ambient C] [T.Laws] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 variable {p : Wall ℤ}
 
@@ -208,7 +208,7 @@ theorem d_trip (r : L.Ride F P Q A) (s : L.Ride F P Q (A+p.wt)) (hs : L.shape.St
 variable (q : (L.shape.part (!c)).Point Q)
 include q
 
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem bar_ride (ha : (D).Valid false A) (hf : (D).Point F) :
     L.Ride F (F ∪ Y₀) (F ∪ Q) (A+I₁) :=
   ⟨g.ind.bar_port hf ha, hf.parts q, .of_subset Finset.subset_union_left⟩

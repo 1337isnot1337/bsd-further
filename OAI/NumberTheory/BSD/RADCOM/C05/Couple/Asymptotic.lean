@@ -45,7 +45,6 @@ private theorem coupled_zero
     at both
   exact (ha.cap_empty_pos.mpr ⟨ε, he, both⟩).ne' hz
 
-variable [Grid.SectionsTheory]
 variable {T : Tower} [T.Laws] {C : Sheet} [Ambient C] {l : Ultrafilter ℕ}
 
 /-- Convert slot density limit to volume limit, including at non-positive widths. -/
@@ -79,8 +78,7 @@ private theorem vol_limit
 
 end
 
-public theorem coupledLimit [ScoreDetection]
-    [Grid.SectionsTheory] [Grid.VolumeTheory]
+public theorem coupledLimit [Sheet.UPTheory]
     {T : Tower} [T.Laws] {C : Sheet} [Ambient C] {Y : World T C} [Y.Good]
     {p : Pairs} (hp : p.Valid Y.k Y.pool)
     {col : Color} (hc : ∀ i ∈ Y.pool, Y.k i = true → color i = col)

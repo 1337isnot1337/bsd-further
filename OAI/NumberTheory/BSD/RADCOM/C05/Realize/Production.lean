@@ -184,7 +184,7 @@ private lemma runs [C.Tensor] (hp : p.Valid k pool) (hl : (l : Filter ℕ) ≤ a
       cuts i x := ((h i).step ha x).cuts
       tendsto := err hp s (fun i => (h i).step ha) }
     split i x := (h i).split x
-    compare ha i _ := (h i).compare ha
+    compare ha i := (h i).compare ha
     moment := focus_input hp hM s.moments
   }⟩
 

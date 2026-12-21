@@ -150,7 +150,7 @@ theorem Sound.bar [C.Length] [C.Linear KB] (g : W.Sound L) : W.Barred L :=
 
 local notation "V" => W.sections L.shape
 
-variable [Ambient C] [T.Laws] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 /-! ## Evaluation -/
 
@@ -169,6 +169,7 @@ theorem eval_on :
     W.evalAt L :ₒ (V).X ∅ L.width ⟶ W.anchorOb L :=
   g.res_node L.shape.face_empty i.node (Face.refines_empty _) (L.valid_width.ofRat rw)
 
+omit [T.Laws] in
 theorem eval_mono : (W.evalAt L).Mono :=
   g.res_mono i.critical.large (L.valid_width.ofRat rw)
 

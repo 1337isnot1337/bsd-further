@@ -78,7 +78,7 @@ theorem Reads.freeze {s' : Shape k} (h : W.Reads L (s+s') D U)
     rw [freeze_freeze]
     exact h.point (ha.point hp q) (hv.add_add b)
 
-variable [Ambient C] [T.Laws] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 namespace IsGrid
 
@@ -148,6 +148,7 @@ section
 variable (q : R.shape.Point Q) (b : R.shape.Valid false B)
 include q b
 
+omit [T.Laws] in
 theorem atNode_left (hp : L.shape.Point P) (a : L.shape.Valid false A) :
     W.atNode (L+R).shape (P ∪ Q) (A+B) ≤ (W.freeze Q B).atNode L.shape P A := by
   obtain ⟨f, -, e⟩ := g.flip.bar.to_freeze q b (R+L).shape.face_empty L.shape.face_empty

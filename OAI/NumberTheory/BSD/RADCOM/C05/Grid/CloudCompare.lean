@@ -29,19 +29,6 @@ variable {k : Kinds} {s : Shape k} {A : HMat ℕ}
 
 variable {F : Face} {τ : ResTest}
 
-theorem ResTest.Valid.kernelLaw
-    [C.Length] [C.Tensor] [C.Rectangle] [C.ProductLength]
-    {D : GridDom} (v : τ.Valid D.Node) (a : D.Valid A)
-    : Grid.KernelLaw D (fun W : Grid T C => τ.len W A) where
-  nonneg _ := τ.len_nonneg ..
-  iso _ _ i := v.len_iso i a
-  sum z w h iso := by
-    have s := Grid.stack_stacked StackShape.canon z
-    exact (v.len_iso ⟨s.desc w h, fun h => iso h⟩ a).symm.trans (v.len_stacked a s)
-  lex _ _ _ f g h :=
-    v.len_le_add (f.resHom a) (g.resHom a) (fun _ hf => (h hf a).1) (fun _ hf => (h hf a).2)
-  tensorLeft w := v.len_tensorLeft w a
-
 theorem Shape.IsFace.pleasant_cap (hf : s.IsFace F) : Pleasant (s.cap F) := by
   obtain ⟨K, pos, le⟩ := hf.cap_growth
   apply Pleasant.of_continuous hf.continuous_cap K (s.dim - F.card) pos.le
@@ -183,7 +170,7 @@ theorem passes_right (ha : a ⊆ p.pad) (x)
       (k.coord (p.axes n ∪ a)) true (cl.h x) :=
   (runs.step ha).passes cl.lift_right x (cl.valid_right x)
 
-variable [T.Laws] [C.Ab] [C.Rectangle] [C.ProductLength] [UPTheory] [FreeUl l]
+variable [T.Laws] [C.Ab] [UPTheory] [FreeUl l]
 
 abbrev left (a : Finset ℕ) := R.sample cl.K cl.g a
 abbrev right (a : Finset ℕ) := S.sample cl.J cl.h a
@@ -198,7 +185,7 @@ theorem compare (ha : a ⊆ p.pad)
     le_of_tendsto_of_tendsto'
       ((runs.lane ha).step l |>.transfer_len cl.lift_left cl.valid_left v b).2
       ((runs.step ha).transfer_len cl.lift_right cl.valid_right v b).2
-      (fun i => runs.compare ha i _ (v.kernelLaw b))
+      (fun i => runs.compare ha i v b)
 
 theorem base
     : GridCompare (k.coord (p.axes n)) cl.K.μ cl.J.μ cl.g cl.h (cl.left ∅) (cl.right ∅) := by
@@ -226,8 +213,9 @@ private theorem dct
   simp only [avg_eq (hu _), avg_eq hv]
   exact tendsto_integral_of_dominated_convergence _ m hb bound lim
 
+omit [T.Laws] in
 theorem dct_vol
-    (q : Grid.VolumeTests s F) (mom : HasMom ν h) (v : ∀ y, s.Valid true (A + h y))
+    (q : Grid.Exhaust.Sequence s F) (mom : HasMom ν h) (v : ∀ y, s.Valid true (A + h y))
     (w : ∀ y, (R y).grid.IsGrid s true 1)
     (i : ∀ {τ : ResTest}, τ.Valid s.Node → Integrable (fun y => τ.len (R y).grid (A + h y)) ν)
     : Integrable (fun y => (R y).grid.vol s F (A + h y)) ν ∧ Tendsto
@@ -240,18 +228,16 @@ theorem dct_vol
   intro n
   exact .of_forall fun y => by
     rw [Real.norm_of_nonneg (ResTest.len_nonneg ..)]
-    exact q.bound (w y) (v y) n
+    exact q.len_bound (w y) (v y) n
 
-variable [Grid.VolumeTheory]
-
-theorem deficit_bound [Grid.SectionsTheory]
+theorem deficit_bound
     (z : GridCompare s μ ν g h L R) (mg : HasMom μ g) (mh : HasMom ν h)
     (vg : ∀ x, s.Valid true (g x)) (vh : ∀ y, s.Valid true (h y)) (hf : s.IsFace F)
     (ha : s.Valid true A)
     : Integrable (fun y => (R y).grid.deficit s 1 F (A + h y)) ν
       ∧ avg ν (fun y => (R y).grid.deficit s 1 F (A + h y))
         ≤ avg ν (fun y => s.cap F (A + h y)) - avg μ (fun x => s.cap F (A + g x)) := by
-  obtain ⟨q⟩ := Grid.VolumeTheory.exists_tests hf
+  obtain ⟨q⟩ := Grid.Exhaust.sequence hf
   have l := dct_vol q mg (fun x => ha.add (vg x)) (fun x => (z.lane x).isGrid)
     (fun v => z.int_left v ha)
   have r := dct_vol q mh (fun y => ha.add (vh y)) z.right (fun v => z.int_right v ha)
@@ -263,7 +249,6 @@ theorem deficit_bound [Grid.SectionsTheory]
     le_of_tendsto_of_tendsto' l.2 r.2 (fun n => z.le (q.valid n) ha)
 
 variable
-  [Grid.SectionsTheory]
   {p : Pairs} {pool : Set ℕ} {n : ℕ} {β : ℝ} {M : ℕ → ℝ} {e : Finset ℕ}
   (z : GridCompare (k.coord e) μ ν g h L R) (hp : p.Valid k pool)
   (law : GridLaw.Law k p n β M μ ν g h) (he : p.axes n ⊆ e)
