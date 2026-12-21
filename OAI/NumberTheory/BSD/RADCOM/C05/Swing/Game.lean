@@ -4,6 +4,7 @@ module
 import OAI.NumberTheory.BSD.RADCOM.Subdivision
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Orchard
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import OAI.NumberTheory.BSD.RADCOM.Darboux
 
 /-!
 # Threshold optimization game with irreversible extensions
@@ -148,44 +149,6 @@ lemma chain {δ : ℝ} (hd : 0 < δ) : ∃ i p, G.Chain i p δ := by
 
 end Rules
 
-private lemma quadrature {a b δ : ℝ} {f g F : ℝ → ℝ}
-    (hf : AntitoneOn f (Icc a b)) (hg : AntitoneOn g (Icc a b))
-    (h : ∀ {t u}, a ≤ t → t ≤ u → u ≤ b →
-      F t - F u ≤ (u-t)*(f t - g u) + δ)
-    (n : ℕ) {r t u} (ht : a ≤ t) (le : t ≤ u) (hu : u ≤ b)
-    (step : u-t ≤ 2^n*r) :
-    F t - F u ≤ (∫ v in t..u, f v - g v) +
-      r * ((f t - f u) + (g t - g u)) + 2^n*δ := by
-  have hi {t u} (ht : a ≤ t) (le : t ≤ u) (hu : u ≤ b) :
-      IntervalIntegrable (fun v => f v - g v) volume t u := by
-    have sub : uIcc t u ⊆ Icc a b := by
-      rw [uIcc_of_le le]
-      exact Icc_subset_Icc ht hu
-    exact (hf.mono sub).intervalIntegrable.sub (hg.mono sub).intervalIntegrable
-  induction n generalizing t u with
-  | zero =>
-    have tm : t ∈ Icc a b := ⟨ht, le.trans hu⟩
-    have um : u ∈ Icc a b := ⟨ht.trans le, hu⟩
-    have bnd := intervalIntegral.integral_mono_on le
-      (intervalIntegrable_const (c := f u - g t)) (hi ht le hu) (by
-        intro v hv
-        have vm := Icc_subset_Icc ht hu hv
-        exact sub_le_sub (hf vm um hv.2) (hg tm vm hv.1))
-    rw [intervalIntegral.integral_const, smul_eq_mul] at bnd
-    rw [pow_zero, one_mul] at step ⊢
-    linarith only [h ht le hu, bnd,
-      mul_le_mul_of_nonneg_right step (add_nonneg
-        (sub_nonneg.mpr (hf tm um le)) (sub_nonneg.mpr (hg tm um le)))]
-  | succ n ih =>
-    rw [pow_succ] at step ⊢
-    let m := (t+u)/2
-    have l : t ≤ m := by dsimp [m]; linarith only [le]
-    have r' : m ≤ u := by dsimp [m]; linarith only [le]
-    rw [← intervalIntegral.integral_add_adjacent_intervals
-      (hi ht l (r'.trans hu)) (hi (ht.trans l) r' hu)]
-    linarith only [ih ht l (r'.trans hu) (by dsimp [m]; linarith only [step]),
-      ih (ht.trans l) r' hu (by dsimp [m]; linarith only [step])]
-
 def ob (j : O.Stage) (p : ℝ → O.Term) (V : O.Term) (L t : ℝ) : ℝ :=
   G.f j t (V ⊓ p t) - L * G.f j t (p t)
 
@@ -225,9 +188,14 @@ lemma one_step {δ i p} (hd : 0 ≤ δ) (hp : G.Chain i p δ)
     mul_le_mul_of_nonneg_right hL.2 hd]
 
 theorem releasing {ε : ℝ} (he : 0 < ε) : ∃ i p, G.Releasing i p ε := by
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((G.high - G.low) / (ε / 8)) one_lt_two
-  let δ := min ε ((ε / 4) / 2 ^ n)
-  have hd : 0 < δ := by unfold δ; positivity
+  let r := ε / 8
+  let steps := 1 + (G.high - G.low) / r
+  have hr : 0 < r := by dsimp [r]; positivity
+  have hs : 0 < steps := by
+    dsimp [steps]
+    linarith only [div_nonneg (sub_nonneg.mpr h.lt.le) hr.le]
+  let δ := min ε ((ε / 4) / steps)
+  have hd : 0 < δ := lt_min he (div_pos (by positivity) hs)
   have de : δ ≤ ε := min_le_left ..
   obtain ⟨i, p, hp⟩ := h.chain hd
   have am (j) : AntitoneOn (fun t => G.m j (p t)) (Icc G.low G.high) := fun _ hs _ ht le =>
@@ -251,13 +219,11 @@ theorem releasing {ε : ℝ} (he : 0 < ε) : ∃ i p, G.Releasing i p ε := by
     rw [← uIcc_of_le h.lt.le] at am av
     exact (av j V).intervalIntegrable.sub ((am j).intervalIntegrable.const_mul L)
   · intro j V L t u hj hv hL ht le hu
-    have size : u - t ≤ 2 ^ n * (ε / 8) :=
-      (sub_le_sub hu ht).trans ((div_le_iff₀ (by positivity)).mp hn.le)
-    apply (quadrature (av j V)
+    apply (Darboux.quadrature (av j V)
       (g := fun t => L * G.m j (p t))
       (fun _ hs _ ht le => mul_le_mul_of_nonneg_left (am j hs ht le) hL.1)
       (fun ht => h.one_step hd.le hp hj hv hL ht)
-      n ht le hu size).trans
+      (by positivity) hr ht le hu).trans
     rw [add_assoc]
     apply add_le_add le_rfl
     have osc (U W) : G.m j U - G.m j W ≤ 2 := (sub_le_self _ (h.range j W).1).trans (h.range j U).2
@@ -266,8 +232,18 @@ theorem releasing {ε : ℝ} (he : 0 < ε) : ∃ i p, G.Releasing i p ε := by
       (mul_le_mul_of_nonneg_left (add_le_add (osc _ _) (mul_le_mul_of_nonneg_left (osc _ _) hL.1))
         (by positivity))
       le_rfl).trans
-    linarith only [(le_div_iff₀ (by positivity)).mp
-      (show δ ≤ (ε/4)/2^n by exact min_le_right ..), mul_le_mul_of_nonneg_right hL.2 he.le]
+    have step_le : 1 + (u - t) / r ≤ steps := by
+      exact add_le_add (show (1 : ℝ) ≤ 1 from le_rfl)
+        (div_le_div_of_nonneg_right (sub_le_sub hu ht) hr.le)
+    have err_bound := mul_le_mul_of_nonneg_right step_le (show 0 ≤ 2 * δ by positivity)
+    have hδ : δ * steps ≤ ε / 4 :=
+      (le_div_iff₀ hs).mp (min_le_right ε ((ε / 4) / steps))
+    have osc_cost : r * (2 + L * 2) ≤ ε / 2 := by
+      dsimp [r]
+      linarith only [mul_le_mul_of_nonneg_right hL.2 he.le]
+    have err_cost : (1 + (u - t) / r) * (2 * δ) ≤ ε / 2 := by
+      linarith only [err_bound, hδ]
+    linarith only [osc_cost, err_cost]
 
 end Rules
 end Game

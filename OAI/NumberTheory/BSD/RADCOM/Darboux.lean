@@ -116,4 +116,50 @@ theorem tendsto_integral {ι : Type*} {f : ι → ℝ → ℝ} {g : ℝ → ℝ}
   rw [Real.dist_eq, abs_lt]
   exact ⟨by linarith only [lo], up⟩
 
+theorem quadrature {a b δ r : ℝ} {f g F : ℝ → ℝ}
+    (hf : AntitoneOn f (Icc a b)) (hg : AntitoneOn g (Icc a b))
+    (h : ∀ {t u}, a ≤ t → t ≤ u → u ≤ b →
+      F t - F u ≤ (u - t) * (f t - g u) + δ)
+    (hd : 0 ≤ δ) (hr : 0 < r) {t u : ℝ} (ht : a ≤ t) (le : t ≤ u) (hu : u ≤ b) :
+    F t - F u ≤ (∫ v in t..u, f v - g v) +
+      r * ((f t - f u) + (g t - g u)) + (1 + (u - t) / r) * δ := by
+  have hi {x y} (hx : a ≤ x) (hxy : x ≤ y) (hy : y ≤ b) :
+      IntervalIntegrable (fun v => f v - g v) volume x y := by
+    have sub : uIcc x y ⊆ Icc a b := by
+      rw [uIcc_of_le hxy]
+      exact Icc_subset_Icc hx hy
+    exact (hf.mono sub).intervalIntegrable.sub (hg.mono sub).intervalIntegrable
+  have short {x y} (hx : a ≤ x) (hxy : x ≤ y) (hy : y ≤ b) (hs : y - x ≤ r) :
+      F x - F y ≤ (∫ v in x..y, f v - g v) +
+        r * ((f x - f y) + (g x - g y)) + δ := by
+    have xm : x ∈ Icc a b := ⟨hx, hxy.trans hy⟩
+    have ym : y ∈ Icc a b := ⟨hx.trans hxy, hy⟩
+    have bnd := intervalIntegral.integral_mono_on hxy
+      (intervalIntegrable_const (c := f y - g x)) (hi hx hxy hy) (by
+        intro v hv
+        have vm := Icc_subset_Icc hx hy hv
+        exact sub_le_sub (hf vm ym hv.2) (hg xm vm hv.1))
+    rw [intervalIntegral.integral_const, smul_eq_mul] at bnd
+    linarith only [h hx hxy hy, bnd,
+      mul_le_mul_of_nonneg_right hs (add_nonneg
+        (sub_nonneg.mpr (hf xm ym hxy)) (sub_nonneg.mpr (hg xm ym hxy)))]
+  let P (x : ℝ) : Prop := x ≤ u →
+    F t - F x ≤ (∫ v in t..x, f v - g v) +
+      r * ((f t - f x) + (g t - g x)) + (1 + (x - t) / r) * δ
+  refine (march hr (P := P) le ?_ ?_) le_rfl
+  · intro x hx hx' hxu
+    have hδ := mul_nonneg (div_nonneg (sub_nonneg.mpr hx) hr.le) hd
+    linarith only [short ht hx (hxu.trans hu) (by linarith), hδ]
+  · intro x hx ih hxu
+    have hxy : x ≤ x + r := le_add_of_nonneg_right hr.le
+    have hxb : x ≤ b := hxy.trans (hxu.trans hu)
+    have hstep := short (ht.trans hx) hxy (hxu.trans hu) (by linarith)
+    have h₀ := ih (hxy.trans hxu)
+    have he : (x + r - t) / r = (x - t) / r + 1 := by
+      rw [show x + r - t = x - t + r by ring, add_div, div_self hr.ne']
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (hi ht hx hxb) (hi (ht.trans hx) hxy (hxu.trans hu)), he]
+    linarith only [h₀, hstep]
+
+
 end OAI.NumberTheory.BSD.RADCOM.Darboux
