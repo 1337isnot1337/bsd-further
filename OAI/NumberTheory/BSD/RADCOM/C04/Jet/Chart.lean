@@ -115,13 +115,9 @@ lemma len_sup_disjoint {a b : L} (d : Disjoint a b) : len (a ⊔ b) = len a + le
 
 lemma split_of_len {a b x : L} (d : Disjoint a b)
     (h : len x ≤ len (x ⊓ a) + len (x ⊓ b)) : Split a b x := by
-  rcases (sup_le (inf_le_left (b := a)) (inf_le_left (b := b)) :
-      (x ⊓ a) ⊔ (x ⊓ b) ≤ x).eq_or_lt with e|lt
-  · exact e.ge
-  have := strictMono_len lt
-
-  rw [len_sup_disjoint (d.mono inf_le_right inf_le_right)] at this
-  exact (this.not_ge h).elim
+  have le : (x ⊓ a) ⊔ (x ⊓ b) ≤ x := sup_le inf_le_left inf_le_left
+  refine (eq_of_len le ?_).ge
+  rwa [len_sup_disjoint (d.mono inf_le_right inf_le_right)]
 
 /--
 Family to adjoin. Require exact set disjointness for complementary events;
@@ -181,18 +177,14 @@ local instance prodMod
   exact Prod.ext IsModularLattice.inf_sup_inf_assoc IsModularLattice.inf_sup_inf_assoc
 
 private lemma balance [IsFiniteMeasure μ] (i : ι) {x : Set Ω × L}
-    (hx : NullMeasurableSet x.1 μ) (hs : Split (R.P i) (R.Q i) x) :
+    (hs : Split (R.P i) (R.Q i) x) :
     R.error x = R.error (x ⊓ R.P i) + R.error (x ⊓ R.Q i) := by
-  conv_lhs => rw [hs.eq]
+  have split : Split (R.left i) (R.right i) x.2 := hs.2
   unfold error
-  change len ((x.2 ⊓ R.left i) ⊔ (x.2 ⊓ R.right i)) -
-    C.scale * μ.real ((x.1 ∩ R.e i) ∪ (x.1 ∩ (R.e i)ᶜ)) =
-    (len (x.2 ⊓ R.left i) - C.scale * μ.real (x.1 ∩ R.e i)) +
-    (len (x.2 ⊓ R.right i) - C.scale * μ.real (x.1 ∩ (R.e i)ᶜ))
-  rw [len_sup_disjoint ((R.disjoint i).mono inf_le_right inf_le_right),
-    measureReal_union₀ (hx.inter (R.measurable i).compl)
-      ((disjoint_compl_right.mono inter_subset_right inter_subset_right).aedisjoint)]
-  ring
+  rw [split.eq, len_sup_disjoint ((R.disjoint i).mono inf_le_right inf_le_right),
+    ← measureReal_inter_add_sdiff₀ (R.measurable i) (measure_ne_top μ x.1),
+    mul_add, add_sub_add_comm]
+  rfl
 
 private structure Fine (x : Set Ω × L) : Prop where
   meas : NullMeasurableSet x.1 μ
@@ -237,6 +229,20 @@ private lemma Good.double (h : R.Good S) {x} (hx : x ∈ S) (i j : ι) :
   · rw [inf_assoc, inf_of_le_left (show R.P j ≤ R.P i from hle)]
     exact (h.fine hx).localized j
 
+private lemma Good.mem_paste (hg : R.Good S) (lo : C.lo = ⊥) (i : ι) :
+    R.P i ∈ R.paste i S ∧ R.Q i ∈ R.paste i S := by
+  have top : R.P i ⊔ R.Q i ∈ S := by rw [R.pq_cover]; exact hg.root C.univ
+  have bot : ⊥ ∈ S := hg.root (show C.Has ∅ ⊥ by rw [← lo]; exact C.empty)
+  constructor
+  · refine ⟨fun j => R.splits_P j i, R.measurable i,
+      ⟨_, top, ?_⟩, ⟨_, bot, ?_⟩⟩
+    · rw [inf_idem, inf_eq_right.mpr le_sup_left]
+    · rw [(R.pq_disjoint i).eq_bot, bot_inf_eq]
+  · refine ⟨fun j => R.splits_Q j i, (R.measurable i).compl,
+      ⟨_, bot, ?_⟩, ⟨_, top, ?_⟩⟩
+    · rw [(R.pq_disjoint i).symm.eq_bot, bot_inf_eq]
+    · rw [inf_idem, inf_eq_right.mpr le_sup_right]
+
 variable [IsFiniteMeasure μ]
 
 private lemma Good.fine_paste (h : R.Good S) (i : ι) {x} (hx : x ∈ R.paste i S) :
@@ -245,16 +251,16 @@ private lemma Good.fine_paste (h : R.Good S) (i : ι) {x} (hx : x ∈ R.paste i 
   have fy := h.fine hy
   have fz := h.fine hz
   refine ⟨hm, hs, ?_, fun j => ?_⟩
-  · have k := R.balance i fz.meas (fz.splits i)
+  · have k := R.balance i (fz.splits i)
     rw [fz.localized, fz.zero, zero_add] at k
-    rw [R.balance i hm (hs i), ey, ez, fy.localized, ← k, zero_add]
-  · have k (t) (mt : NullMeasurableSet t.1 μ) (st : Split (R.P i) (R.Q i) t) :
+    rw [R.balance i (hs i), ey, ez, fy.localized, ← k, zero_add]
+  · have k (t) (st : Split (R.P i) (R.Q i) t) :
         R.error (t ⊓ R.P j) =
         R.error (t ⊓ R.P j ⊓ R.P i) + R.error (t ⊓ R.P j ⊓ R.Q i) :=
-      R.balance i (mt.inter (R.measurable j)) (st.inf (R.splits_P i j) (R.pq_disjoint i))
-    have kz := k z fz.meas (fz.splits i)
+      R.balance i (st.inf (R.splits_P i j) (R.pq_disjoint i))
+    have kz := k z (fz.splits i)
     rw [fz.localized, h.double hz, zero_add] at kz
-    rw [k x hm (hs i), inf_right_comm x _ (R.P i), inf_right_comm x _ (R.Q i),
+    rw [k x (hs i), inf_right_comm x _ (R.P i), inf_right_comm x _ (R.Q i),
       ey, ez, h.double hy, zero_add, inf_right_comm, ← kz]
 
 private lemma Good.paste (h : R.Good S) (i : ι) : R.Good (R.paste i S) := by
@@ -277,32 +283,24 @@ variable (R)
 
 private lemma exists_good (lo : C.lo = ⊥) :
     ∃ S, R.Good S ∧ ∀ i, R.P i ∈ S ∧ R.Q i ∈ S := by
-  obtain ⟨S, _, hg, hm⟩ := zorn_subset_nonempty {S | R.Good S} (by
-    rintro c hc ch ⟨a, ha⟩
-    change ∀ ⦃b⦄, b ∈ c → R.Good b at hc
-    refine ⟨⋃₀ c, ⟨fun hx => ⟨a, ha, (hc ha).root hx⟩, ?_, ?_, ?_⟩, fun _ => subset_sUnion_of_mem⟩
-    · rintro x y ⟨b, hb, hx⟩ ⟨d, hd, hy⟩
-      obtain ⟨e, he, h₁, h₂⟩ := ch.directedOn b hb d hd
-      exact ⟨e, he, (hc he).sup (h₁ hx) (h₂ hy)⟩
-    · rintro x y ⟨b, hb, hx⟩ ⟨d, hd, hy⟩
-      obtain ⟨e, he, h₁, h₂⟩ := ch.directedOn b hb d hd
-      exact ⟨e, he, (hc he).inf (h₁ hx) (h₂ hy)⟩
-    · rintro x ⟨b, hb, hx⟩
-      exact (hc hb).fine hx) _ (R.good_root lo)
-  change R.Good S at hg
-  refine ⟨S, hg, fun i => ?_⟩
-  have sub : R.paste i S ⊆ S := hm (hg.paste i) (hg.subset_paste i)
-  have top : R.P i ⊔ R.Q i ∈ S := by rw [R.pq_cover]; exact hg.root C.univ
-  have bot : ⊥ ∈ S := hg.root (show C.Has ∅ ⊥ by rw [← lo]; exact C.empty)
-  constructor
-  · refine sub ⟨fun j => R.splits_P j i, R.measurable i,
-      ⟨_, top, ?_⟩, ⟨_, bot, ?_⟩⟩
-    · rw [inf_idem, inf_eq_right.mpr le_sup_left]
-    · rw [(R.pq_disjoint i).eq_bot, bot_inf_eq]
-  · refine sub ⟨fun j => R.splits_Q j i, (R.measurable i).compl,
-      ⟨_, bot, ?_⟩, ⟨_, top, ?_⟩⟩
-    · rw [(R.pq_disjoint i).symm.eq_bot, bot_inf_eq]
-    · rw [inf_idem, inf_eq_right.mpr le_sup_right]
+  -- Take all pairs that can be adjoined to any good family.
+  let S : Set (Set Ω × L) := {x | ∀ T, R.Good T → ∃ U, R.Good U ∧ T ⊆ U ∧ x ∈ U}
+  -- Adjoin two pairs in succession to obtain a common family for either lattice operation.
+  have closed {x y z : Set Ω × L} (hx : x ∈ S) (hy : y ∈ S)
+      (op : ∀ {T}, R.Good T → x ∈ T → y ∈ T → z ∈ T) : z ∈ S := by
+    intro T ht
+    obtain ⟨U, hu, htu, hxu⟩ := hx T ht
+    obtain ⟨V, hv, huv, hyv⟩ := hy U hu
+    exact ⟨V, hv, htu.trans huv, op hv (huv hxu) hyv⟩
+  refine ⟨S, ?_, fun i => ?_⟩
+  · refine ⟨fun hx T ht => ⟨T, ht, Subset.rfl, ht.root hx⟩,
+      fun hx hy => closed hx hy (fun ht => ht.sup),
+      fun hx hy => closed hx hy (fun ht => ht.inf), ?_⟩
+    intro x hx
+    obtain ⟨_, hu, _, hxu⟩ := hx _ (R.good_root lo)
+    exact hu.fine hxu
+  · exact ⟨fun T ht => ⟨_, ht.paste i, ht.subset_paste i, (ht.mem_paste lo i).1⟩,
+      fun T ht => ⟨_, ht.paste i, ht.subset_paste i, (ht.mem_paste lo i).2⟩⟩
 
 theorem adjoin (lo : C.lo = ⊥)
     : ∃ D : Prechart L μ,
