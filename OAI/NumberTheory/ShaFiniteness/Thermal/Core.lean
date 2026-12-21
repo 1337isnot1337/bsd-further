@@ -151,7 +151,10 @@ lemma ρ_add_θ : ρ p + θ p = 1 := sub_add_cancel _ _
 lemma θ_pos : 0 < θ p := one_div_pos.mpr (pow_pos p.P_pos _)
 
 @[money_add ρ] lemma ρ_half : 1/2 < ρ p := by
-  unfold ρ; rw [lt_sub_comm]; money
+  -- `θ = 1 / P ^ 80 ≤ 1 / 4`, since `4 / P ^ 80 ≤ 1`.
+  have h := p.div_P_pow_le (c := 4) (a := 0) (b := 80) (by norm_num) (by norm_num)
+  have : θ p ≤ 1 / 4 := by unfold θ; linear_combination (1 / 4 : ℝ) * h
+  unfold ρ; linarith
 
 @[money_add ρ] lemma ρ_lt_one : ρ p < 1 := sub_lt_self _ (θ_pos p)
 
@@ -175,6 +178,11 @@ lemma K_θ : K p * θ p = 1 / ρ p := by
 
 lemma M_pos : 0 < M p := pow_pos p.P_pos _
 lemma δ_pos : 0 < δ p := one_div_pos.mpr (pow_pos p.P_pos _)
+
+lemma δ_le_quarter : δ p ≤ 1 / 4 := by
+  -- `4 / P ^ 1000 ≤ 1`.
+  have h := p.div_P_pow_le (c := 4) (a := 0) (b := 1000) (by norm_num) (by norm_num)
+  unfold δ; linear_combination (1 / 4 : ℝ) * h
 
 end
 

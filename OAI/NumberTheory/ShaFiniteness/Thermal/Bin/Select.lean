@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Bin.Budget
@@ -41,7 +42,16 @@ private lemma high_bound (h : B ∈ high D) : B ≤ p.P ^ 2000 - 1 := by
   obtain ⟨Y,hy,hb⟩ := cover D ha
   have e := exp_le_exp.mp ((hv.trans (hy.value ⊤)).trans hb)
   have : δ p * B ≤ p.P ^ 2 := by linear_combination e
-  money only [this]
+  -- `B = P ^ 1000 * (δ * B) ≤ P ^ 1002`, and `P ^ 1002 + 1 ≤ 2 * P ^ 1002 ≤ P ^ 2000`.
+  have hP := p.P_pos
+  have hB : B ≤ p.P ^ 1002 := by
+    have e : B = p.P ^ 1000 * (δ p * B) := by
+      unfold δ; rw [← mul_assoc, mul_one_div_cancel (pow_pos hP _).ne', one_mul]
+    rw [e, show p.P ^ 1002 = p.P ^ 1000 * p.P ^ 2 by ring]
+    exact mul_le_mul_of_nonneg_left this (by positivity)
+  have h1 : 1 ≤ p.P ^ 1002 := one_le_pow₀ p.one_lt_P.le
+  have h2 := p.mul_P_pow_le (c := 2) (by norm_num) (a := 1002) (b := 2000) (by norm_num)
+  linarith
 
 lemma select (hN : p.P^95 ≤ log (N ι)) (t : ℝ) (ht : 0 < t) (ht' : t ≤ min D.eta (δ p)) :
     ∃ k, ∃ X Y : Lab p ι L, X.Supported (D.box k) ∧ Y.Covers X ∧
@@ -54,7 +64,23 @@ lemma select (hN : p.P^95 ≤ log (N ι)) (t : ℝ) (ht : 0 < t) (ht' : t ≤ mi
   obtain ⟨Y,hy,hb⟩ := cover D ha
   refine ⟨k,X,Y,(D.data ha).2.1,hy, fun j hj => ?_⟩
   have pw : Y.game.value ⊤ / N ι ^ θ p < δ p * X.game.value ⊤ := by
-    have hm : exp (p.P^2) < δ p * N ι ^ θ p := by money only [hN, N_pos ι]
+    have hm : exp (p.P^2) < δ p * N ι ^ θ p := by
+      -- `δ = 1 / P ^ 1000 ≥ exp (-P)` and `N ^ θ = exp (log N / P ^ 80) ≥ exp (P ^ 15)`.
+      have hP := p.P_pos
+      have hδ : exp (-p.P) ≤ δ p := by
+        rw [exp_neg]; unfold δ; rw [one_div]
+        exact inv_anti₀ (pow_pos hP _) (p.P_pow_le_exp (by norm_num))
+      have hθ : exp (p.P ^ 15) ≤ N ι ^ θ p := by
+        rw [rpow_def_of_pos (N_pos ι), exp_le_exp]
+        unfold θ
+        calc p.P ^ 15 = p.P ^ 95 * (1 / p.P ^ 80) := by
+              rw [mul_one_div, eq_div_iff (pow_pos hP 80).ne']; ring
+          _ ≤ _ := mul_le_mul_of_nonneg_right hN (by positivity)
+      have h2 := p.mul_P_pow_le (c := 2) (by norm_num) (a := 2) (b := 15) (by norm_num)
+      have h3 : p.P < p.P ^ 2 := by nlinarith [p.one_lt_P]
+      calc exp (p.P^2) < exp (-p.P) * exp (p.P ^ 15) := by
+            rw [← exp_add, exp_lt_exp]; linarith
+        _ ≤ δ p * N ι ^ θ p := mul_le_mul hδ hθ (exp_pos _).le (δ_pos p).le
     have gx : exp (B/2) ≤ X.game.value ⊤ := by
       refine (exp_le_exp.mpr ?_).trans hv
       linear_combination mul_nonneg (δ_pos p).le (D.data ha).1
@@ -71,7 +97,7 @@ lemma select (hN : p.P^95 ≤ log (N ι)) (t : ℝ) (ht : 0 < t) (ht' : t ≤ mi
   have hsd := hs'.trans (le_min_iff.mp ht').2
   have hw : D.adm (B + s^2) (j+1) (X.kick s (D.reg j)).x := by
     refine D.extend ha hj hs (hs'.trans (le_min_iff.mp ht').1) ?_
-    have : s^2 ≤ 1 := by money only [hsd, hs]
+    have : s^2 ≤ 1 := by nlinarith [δ_le_quarter p]
     exact (add_le_add_right this B).trans (le_sub_iff_add_le.mp bound)
   have low : (X.kick s (D.reg j)).game.value ⊤ < exp ((1/2 + δ p) * (B + s^2)) := by
     by_contra! hh
