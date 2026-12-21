@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Law
 import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Construct
 import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.API
+import OAI.NumberTheory.BSD.RADCOM.C05.Law.AvgLimits
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
 
 /-!
@@ -18,47 +19,22 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.GridLaw
 
 variable {l : Ultrafilter ℕ} {D : ℕ → Deck}
 
-def FinMom (l : Ultrafilter ℕ) (f : View D) :=
-  ∀ j : ℕ, ∃ B, ∀ᶠ i in (l : Filter ℕ), (D i).avg (fun a ↦ |f i a| ^ j) ≤ B
-
-namespace FinMom
-
-variable {f g : View D}
-
-theorem add (hf : FinMom l f) (hg : FinMom l g) : FinMom l (fun i a ↦ f i a + g i a) := by
-  intro j
-  obtain ⟨B, h⟩ := hf j
-  obtain ⟨C, h'⟩ := hg j
-  use 2 ^ j * (B + C)
-  filter_upwards [h,h'] with i h h'
-  exact ((D i).avg_add_pow_le _ _ j).trans
-    (mul_le_mul_of_nonneg_left (add_le_add h h') (by positivity))
-
-theorem mono (hg : FinMom l g) (h : ∀ i a, |f i a| ≤ |g i a|) : FinMom l f := fun j ↦
-  (hg j).imp fun _ hj ↦
-    hj.mono fun i hi ↦ le_trans ((D i).avg_le fun a ↦ pow_le_pow_left₀ (abs_nonneg _) (h i a) j) hi
-
-theorem const (c : ℝ) : FinMom l (D := D) (fun _ _ ↦ c) := fun _ ↦
-  ⟨_, Eventually.of_forall fun i ↦ ((D i).avg_const _).le⟩
-
-theorem sum (s : Finset ℕ) {f : ℕ → View D} (h : ∀ k, FinMom l (f k))
-    : FinMom l (fun i a ↦ ∑ k ∈ s, f k i a) := by
-  induction s using Finset.induction with
-  | empty => simpa using const 0
-  | @insert k s hk ih => simpa [hk] using (h k).add ih
-
-end FinMom
-
 variable {k : Kinds} {p : Pairs} {n : ℕ} {M : ℕ → ℝ} {g : (i : ℕ) → (D i).α → HMat ℕ}
 
-theorem Bounds.norm (h : Bounds k p n M l D g) : FinMom l (fun i a ↦ 1 + ‖g i a‖) := by
-  have ent r s : FinMom l (fun i a ↦ ‖g i a r s‖ ^ 2) := by
+theorem Bounds.norm (h : Bounds k p n M l D g) :
+    Deck.Moments l D (fun i a ↦ 1 + ‖g i a‖) := by
+  have ent r s : Deck.Moments l D (fun i a ↦ ‖g i a r s‖ ^ 2) := by
     intro j
-    use M (2*j)
+    use M (2 * j)
     simpa [pow_mul] using h.moment (2 * j) r s
   let s := p.axes n
-  apply ((FinMom.const 2).add (FinMom.sum s fun r ↦ FinMom.sum s (ent r))).mono
-  intro i a
+  have sq : Deck.Moments l D (fun i a ↦ ∑ r ∈ s, ∑ t ∈ s, ‖g i a r t‖ ^ 2) :=
+    Deck.moments_sum fun r _ ↦ Deck.moments_sum fun t _ ↦ ent r t
+  intro j
+  obtain ⟨B, bound⟩ := ((Deck.moments_const l D 2).add sq) j
+  refine ⟨B, bound.mono fun i hi ↦ le_trans ((D i).avg_le fun a ↦ ?_) hi⟩
+  apply pow_le_pow_left₀ (abs_nonneg _)
+  dsimp only [s]
   have hon := (h.valid i a).on
   rw [← QMat.norm_sq_eq_sum hon.1 hon.2, HMat.norm_mat, abs_of_nonneg (by positivity)]
   exact le_trans (by nlinarith) (le_abs_self _)
