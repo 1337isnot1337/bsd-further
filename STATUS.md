@@ -149,11 +149,13 @@ These are cumulative physical source counts, including blank lines and comments.
 
 ## Verification boundary
 
+At [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707), after [PR #224](https://github.com/1337isnot1337/bsd-further/pull/224), the [Lean build](https://github.com/1337isnot1337/bsd-further/actions/runs/50699502548/job/156474635267) covered all 13,665 project modules. It compiled 12,115 and reused 1,550 matching results. Lean checked the statement of `WeierstrassCurve.Affine.Rat.weakBSD` and reported only `propext`, `Classical.choice` and `Quot.sound`. The later source counts include proof changes outside this build.
+
 At [98fdc3b8](https://github.com/1337isnot1337/bsd-further/commit/98fdc3b8f17e96510082eceb8211b566833289e7), the [Lean check](https://github.com/1337isnot1337/bsd-further/actions/runs/50693558103/job/156430143303) verified all 13,678 modules, including the shared cost argument from [PR #4](https://github.com/1337isnot1337/bsd-further/pull/4). The theorem `WeierstrassCurve.Affine.Rat.weakBSD` used only `propext`, `Classical.choice` and `Quot.sound`.
 
 At [d28fc4c4](https://github.com/1337isnot1337/bsd-further/commit/d28fc4c4eb7122bf98d0dabb381e32166e69471c), the [Lean build](https://github.com/1337isnot1337/bsd-further/actions/runs/50665788213/job/156367568744) produced valid objects for all 13,753 modules. The final job reused those objects to check `WeierstrassCurve.Affine.Rat.weakBSD`. Lean reported only `propext`, `Classical.choice` and `Quot.sound`. Two optional analysis steps lacked the scripts for the reference graph and duplicate theorem search.
 
-The latest independent comparison covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). Comparator matched the exported proof to the challenge and Lean’s default kernel accepted it. The newer build did not repeat that comparison. The unproved declaration in the separate comparator challenge is the original specification. It is never imported by the solution.
+The latest independent comparison covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). Comparator matched the exported proof to the challenge and Lean’s default kernel accepted it. The later Lean builds did not repeat that comparison. The unproved declaration in the separate comparator challenge is the original specification. It is never imported by the solution.
 
 The local checks used the pinned Lean compiler directly with cached Mathlib artifacts. Lake resolved the target and sample imports with local package overrides. The clean Lake build commands below describe reproduction, and were not run end to end.
 
