@@ -46,11 +46,15 @@ theorem belts (tag : A → T)
 
 variable {m : ℕ}
 
-private theorem sub (p : ℕ) : ∃ σ : Perm (Fin m), ∀ i, p ≤ i.val → (σ i).val = i.val - p :=
-  if h : p < m then
-    ⟨(finCycle ⟨p, h⟩).symm, fun i hi => Fin.sub_val_of_le (a := i) (b := ⟨p, h⟩) hi⟩
-  else
-    ⟨1, fun i hi => (h (hi.trans_lt i.isLt)).elim⟩
+/-- Rotating back by at most the scratch value avoids wraparound. -/
+private theorem sub (p : ℕ) (i : Fin m) (hi : p ≤ i.val)
+    : ((finRotate m ^ p).symm i).val = i.val - p := by
+  let k : Fin m := ⟨p, hi.trans_lt i.isLt⟩
+  have shift : finRotate m ^ p = finCycle k := by
+    apply Equiv.coe_fn_injective
+    exact (Perm.coe_pow (finRotate m) p).trans (finCycle_eq_finRotate_iterate (k := k)).symm
+  rw [shift]
+  exact Fin.sub_val_of_le (a := i) (b := k) hi
 
 /-- Sort together at each sufficiently high scratch value. -/
 theorem path (e : X ≃ A × Fin m × R) (tag : A → T) (d : ℕ) (h : m ≤ 2 ^ d)
@@ -65,7 +69,7 @@ theorem path (e : X ≃ A × Fin m × R) (tag : A → T) (d : ℕ) (h : m ≤ 2 
           Nat.card A ≤ (e x).2.1.val → tag (e x).1 = tag (e y).1 → (e x).2.1 = (e y).2.1
             → (e (q d (π x))).1 = (e (q d (π y))).1 := by
   obtain ⟨σ, p, b, t, w⟩ := belts tag
-  choose u drop using fun a => sub (m:=m) (p a)
+  let u a := (finRotate m ^ p a).symm
   let π := e.symm.permCongr (prodCongrRight fun a => (u a).prodCongr (Equiv.refl R))
   let q (k : ℕ) := e.symm.permCongr (prodCongrLeft fun x => σ ^ (x.1.val % 2 ^ k))
   have P x : e (π x) = ((e x).1, u (e x).1 (e x).2.1, (e x).2.2) := e.apply_symm_apply _
@@ -95,7 +99,8 @@ theorem path (e : X ≃ A × Fin m × R) (tag : A → T) (d : ℕ) (h : m ≤ 2 
   · have endpt x (g : Nat.card A ≤ (e x).2.1.val)
         : (e (q d (π x))).1 = (σ ^ ((e x).2.1.val - p (e x).1)) (e x).1 := by
       rw [Q, Nat.mod_eq_of_lt ((e (π x)).2.1.isLt.trans_le h), P]
-      simpa using congrArg (fun k => (σ ^ k) (e x).1) (drop _ _ ((b (e x).1).trans g))
+      dsimp only [u]
+      rw [sub _ _ ((b (e x).1).trans g)]
     intro x y g a z
     rw [endpt x g, endpt y (by rwa [← z]), ← z]
     exact w _ g _ _ a

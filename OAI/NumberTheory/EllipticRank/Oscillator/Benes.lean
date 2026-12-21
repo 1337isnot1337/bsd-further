@@ -19,15 +19,13 @@ def Layer (p : Perm (Box n)) : Prop := ∃ z : Box n, ∀ x, p x = x ∨ p x = f
 
 theorem of_agree (p : Perm (Box n)) (i : Fin n) (e : ∀ x j, j ≠ i → p x j = x j) : Layer p := by
   refine ⟨fun j => decide (j = i), fun x => ?_⟩
-  by_cases h : p x i = x i
+  rcases Bool.eq_or_eq_not (p x i) (x i) with h | h
   · exact .inl (funext (fun j => if a : j = i then by rw [a, h] else e _ _ a))
   · right
     funext j
     by_cases g : j = i
     · subst j
-      simp
-      revert h
-      cases p x i <;> cases x i <;> simp
+      simp [h]
     · simp [g, e x j g]
 
 def Tail (k : ℕ) (p : Perm (Box n)) : Prop := ∀ x i, k ≤ i.val → p x i = x i
