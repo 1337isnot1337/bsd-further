@@ -72,18 +72,6 @@ lemma Hue.image (f : α → β) {g : Set.range f → A} (h : Hue a x k (g ∘ Se
     Hue a (imageSt x f) k g :=
   h.flight Set.rangeFactorization_surjective good_zero
 
-lemma imageSt_spec {kit : XKit C} (tr : kit.Traffic) (x : XStation C α) (f : α → β) :
-    Image (kit.box x) f (kit.box (imageSt x f)) := by
-  -- construction from RC Grading
-  have s : Function.Surjective (Set.rangeFactorization f) := Set.rangeFactorization_surjective
-  let r := x.ready.flight s good_zero
-  refine ⟨(tr.flight x.ready s good_zero).comp Subtype.val,
-    (kit.dom_of_extension x.ready r (x.ready.flight_ext s good_zero)).comp Subtype.val,
-    ?_,?_⟩
-  · exact (kit.desk_e r).trans (((x.ready.flight_result s good_zero).2.trans
-      (XReel.H_range f)).trans (kit.desk_H x.ready f).symm)
-  · exact (kit.desk_ht r).le.trans ((x.ready.short_ht s).trans (kit.desk_ht x.ready).ge)
-
 lemma Hue.output {A B} {n : ℕ} {f : α → A} (y : XStation C β)
     (hf : Function.Surjective f)
     {T : XCfg S K ((Fin n → α) × β)} (hT : T.Good)
