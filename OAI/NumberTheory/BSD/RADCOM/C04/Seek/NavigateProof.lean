@@ -76,7 +76,7 @@ private lemma aux_zero {c} (hc : s.Legal c) (far : (aux s).box.hi ≤ c.x) :
   · rw [(h.shape ..).lo,mem.1]
     exact far.trans (le_add_of_nonneg_right (mul_nonneg hr.1 h.radp.le))
   · rw [h.aux_prob, h.shape_prob, sub_add, sub_le_self_iff]
-    lcash only [h.huge, h.g_le, h.v_lo 0, h.v_hi 0, h.N_lo]
+    lcash only [h.v_hi 0, h.N_huge] unfold [slack]
 
 variable [LogChebot]
 
@@ -93,8 +93,9 @@ private lemma aux_send :
       change _ ≤ (aux s).box.h
       rw [h.aux_dims.height]; lcash only [h.huge, h.g_le, h.Wbox.1, h.Wbox.2, h.N_lo] unfold [slack]
     exact ⟨h.prices.sim_cap _ v,
-      h.road_high hc _ v ⟨band, le_trans (by rw [(h.span _).height]; lcash only [h.huge,
-          h.g_le, h.rad.1, h.rad.2, h.N_lo] unfold [slack]) thick⟩
+      h.road_high hc _ v ⟨band, le_trans (by
+        rw [(h.span _).height]
+        lcash only [h.rad.2, h.N_huge]) thick⟩
         thick (Set.subset_univ _) (fun _ hp => (hp.false).elim)
         (fun _ => show 0 ≤ _ from by positivity)⟩
   · rw [h.aux_dims.ell,h.aux_prob]
