@@ -27,7 +27,6 @@ theorem pages [Pages z] (crew : Crew o.out) : Pages o.out where
   toFlightPage := F.getFlightPage
   toHotPage := F.getHotPage crew
   toTrayPage := F.getTrayPage
-  toEdgePage := F.getEdgePage
   toMaskPage := F.getMaskPage
   toDigitPage := F.getDigitPage
   toLensPage := F.getLensPage

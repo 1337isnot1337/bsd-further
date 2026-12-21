@@ -14,11 +14,6 @@ open OAI.NumberTheory.RankCircuits.Square
 namespace Ask
 variable {z : Plates false} {r : Scope z.toParams} (a : Ask z r)
 
-theorem maps_strut (x y M) (k : Descends (z.V x) (z.V y) (a.grid.strut M)) :
-    ∃ k' : Descends (a.sheets.V x) (a.sheets.V y) (a.lineup.strut M),
-      (a.gate x).Maps (a.gate y) k.hom k'.hom :=
-  ⟨_,(a.pale x).maps (a.pale y) (a.lineup.strut M) k⟩
-
 theorem crew : Crew a.kit.out := by
   let := a.pages
   exact {

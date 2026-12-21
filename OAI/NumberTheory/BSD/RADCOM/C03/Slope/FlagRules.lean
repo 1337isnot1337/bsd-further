@@ -159,7 +159,6 @@ lemma Place.flagMod_indic (v : W.Place) (U : Set.Iic X.full) (h : W.Reg A U.val)
 theorem prove_flagLattice : FlagLattice where
   api W := {
     bound := fun h v _ _ le lo hi => h.bound v le ⟨lo, hi⟩
-    lattice := RFlag.lattice
     d := RFlag.d
     integral := fun h k => RFlag.integral h k
     mono := fun h k v le => h.below k v h.bundle.below (le_iff_atCut.mp le)

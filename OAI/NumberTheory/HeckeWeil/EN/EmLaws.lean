@@ -15,10 +15,6 @@ variable {s : Scale} {G : Geo s} {A B : Reg s}
 
 variable [ProjLaw G]
 
-lemma val_act (g : RIso A B) (x : Em G A) :
-    (g.act x).val = g.gate.act x.val :=
-  Em.val_ofState (member_iso x.mem _)
-
 lemma val_box (x : Em G A) (y : Em G B) :
     (x ⊞ₑ y).val = x.val ⊗ₑ y.val :=
   Em.val_ofState (member_tensor x.mem y.mem)
@@ -77,12 +73,6 @@ lemma inf_emit_iff (x y : Em G A) {f : Value A B} (hf : Linear f) (z : G B) :
     Emit (x ⊓ y).val f z ↔ Emit x.val f z ∧ Emit y.val f z := by
   rw [val_inf]
   exact meet_out x.mem y.mem hf z
-
-lemma act_inf (g : RIso A B) (x y : Em G A) :
-    g.act (x ⊓ y) = g.act x ⊓ g.act y := by
-  refine eq_of_forall_le_iff (fun z => ?_)
-  simp only [le_inf_iff, ← Em.emit_iff, val_act, emit_act_iff, Value.id_comp]
-  exact inf_emit_iff x y (fun _ _ _ => map_add (g _) _ _) _
 
 lemma port_emit (x : Em G (A ×ₑ B)) : Emit x.val (Value.fst _ _) x.port.val := by
   rw [val_port]; exact emit_quotient x.mem

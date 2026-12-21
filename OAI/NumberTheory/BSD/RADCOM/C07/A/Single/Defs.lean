@@ -111,10 +111,6 @@ structure Law (B : Box) (r : L → ℝ) (m a c : ℝ) : Prop where
   rank ⦃D : Cell⦄
     : D.box ≤ B
       → ∀ ⦃P : Price⦄, P.Valid D.band → F.amount r (F.cone P) D = m * D.integral (P.frac a c)
-  generation ⦃A : Box⦄
-    : A ≤ B
-      → ∀ ⦃P : Price⦄,
-        P.Valid A.band → ∀ ⦃U : Set Λ⦄, U.Infinite → F.span P (fun g _ _ => g ∈ U) A = F.cone P A
   tangent ⦃D : Cell⦄
     : D.box ≤ B
       → ∀ ⦃P : Price⦄,
