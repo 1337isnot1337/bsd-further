@@ -96,24 +96,6 @@ lemma run_act (g : A ⟶ᵍ B) (x : W A) :
 lemma run_ten (x : W A) (y : W B) :
     j.run (x ⊗ᵍ y) = r.zip A B ▷ᵍ (j.run x ⊗ᵍ j.run y) := j.ten ..
 
-/-- Composition through a pullback. -/
-abbrev through {H : Frame} {s : Recode G H} {Z : Web H}
-    (k : Emb Y (Z.pull s)) : Emb W (Z.pull (r.trans s)) where
-  map x := k.run (j.run x)
-  zero _ := by
-    change k.run (j.run 0) = (0 : Z _)
-    simp
-  dist _ _ := (k.dist ..).trans (j.dist ..)
-  ten := by
-    intro A B x y
-    change k.run (j.run (x ⊗ᵍ y)) =
-      (s.zip _ _ ≫ᵍ s.map (r.zip A B)) ▷ᵍ (k.run (j.run x) ⊗ᵍ k.run (j.run y))
-    rw [j.run_ten, k.run_act, k.run_ten, act_seq]
-  act := by
-    intro A B g x
-    change k.run (j.run (g ▷ᵍ x)) = s.map (r.map g) ▷ᵍ k.run (j.run x)
-    rw [j.run_act, k.run_act]
-
 end
 
 /-- Canonical embedding of a subweb. -/
