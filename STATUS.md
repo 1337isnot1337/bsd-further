@@ -124,6 +124,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, e27e5966 | 13,655 | 1,840,633 | 70,437,356 | 248,335 (11.89%) |
 | Main, c909b5ac | 13,655 | 1,840,253 | 70,423,457 | 248,715 (11.91%) |
 | Main, 07a25252 | 13,637 | 1,838,874 | 70,372,978 | 250,094 (11.97%) |
+| Main, 13f62c1d | 13,624 | 1,835,198 | 70,247,534 | 253,770 (12.15%) |
 
 Between [814c1991](https://github.com/1337isnot1337/bsd-further/commit/814c1991eb3c98cd75f0dce2cfbd8e0ee84b62e4) and [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707), [Jack McCarthy (Deicyde)](https://github.com/1337isnot1337/bsd-further/pull/224) reformatted 6,376 files. Of the 8,377 extra lines, 3,933 carry source notices and 4,444 come from layout changes.
 
@@ -144,6 +145,10 @@ OpenAI Codex and Cinna Davis [passed clipped kernel estimates to the limit](http
 OpenAI Codex and Cinna Davis also [paired opposite signs for both moment estimates](https://github.com/1337isnot1337/bsd-further/pull/281), [derived idempotence from the orthogonal resolution of the identity](https://github.com/1337isnot1337/bsd-further/pull/282) and [used one perturbation witness for the frame estimates](https://github.com/1337isnot1337/bsd-further/pull/283).
 
 In C10, OpenAI Codex and Cinna Davis [used the room’s limiting law directly and closed the finite batches over a single joint system](https://github.com/1337isnot1337/bsd-further/pull/285).
+
+OpenAI Codex and Cinna Davis [used the endpoint strike and shared a lifting lemma](https://github.com/1337isnot1337/bsd-further/pull/287), [built an antitone chain one step at a time](https://github.com/1337isnot1337/bsd-further/pull/289) and [bounded both grid errors by their sum](https://github.com/1337isnot1337/bsd-further/pull/292). They also [shared the integral comparison for decreasing functions](https://github.com/1337isnot1337/bsd-further/pull/288), [used the whole width allowance at the right endpoint](https://github.com/1337isnot1337/bsd-further/pull/290) and [proved the price approximation by a finite Fourier sum](https://github.com/1337isnot1337/bsd-further/pull/294). In the lower rank proof they [kept only forward compatibility for screens](https://github.com/1337isnot1337/bsd-further/pull/295). In C11 they [kept the intermediate grid estimates inside the proof and simplified the ribbon evaluator](https://github.com/1337isnot1337/bsd-further/pull/297).
+
+[aggie7375](https://github.com/aggie7375) [proved the diagram identities directly](https://github.com/1337isnot1337/bsd-further/pull/291), removing 13 modules and 2,936 lines. Mack Ianni (mack-dot) [extended event charts without Zorn’s lemma](https://github.com/1337isnot1337/bsd-further/pull/293).
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 

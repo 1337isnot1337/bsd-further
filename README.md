@@ -14,12 +14,12 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 
 We hope simpler arguments will eventually reduce the size of the proof by 90% (stretch goal). That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
 
-At [07a25252](https://github.com/1337isnot1337/bsd-further/commit/07a25252a80c12526e51fa3f41efd7e2643076ae), the proof uses **1,057 fewer project modules (7.19%)** and 250,094 fewer lines (11.97%) than the original.
+At [13f62c1d](https://github.com/1337isnot1337/bsd-further/commit/13f62c1d425f0c4152c36b827c900bbabd28982c), the proof uses **1,070 fewer project modules (7.28%)** and 253,770 fewer lines (12.15%) than the original.
 
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,637 | 1,838,874 |
+| bsd-further | 13,624 | 1,835,198 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
 
@@ -53,6 +53,8 @@ OpenAI Codex and Cinna Davis contributed the examples from volumes through prime
 * [Weighted costs](OAI/NumberTheory/RankCircuits/Mac/Takeoff.lean). In [PR #251](https://github.com/1337isnot1337/bsd-further/pull/251), OpenAI Codex and Cinna Davis replaced a minimax argument with a separate estimate for each quantity of interest. For example, adding a multiple of the squared distance to the cost gives a bound on how far the two minimizing points can move apart.
 * [Shear elimination](OAI/NumberTheory/HeckeWeil/G/Copies.lean). In [PR #262](https://github.com/1337isnot1337/bsd-further/pull/262), Mack Ianni (mack-dot) used an order isomorphism that fixes one pair and swaps the entries of a sheared pair. This reduces the key intersection to a meet of ordered pairs.
 * [Secant bounds](OAI/NumberTheory/BSD/RADCOM/Midpoint.lean). In [PR #263](https://github.com/1337isnot1337/bsd-further/pull/263), OpenAI Codex and Cinna Davis applied one supremum argument to four doubling estimates. Subtracting the chord from a bounded midpoint-convex function gives another use of the same argument, with no continuity assumption.
+* [Commuting projections](OAI/NumberTheory/BSD/RADCOM/C03/Lit/Comp.lean). In [PR #291](https://github.com/1337isnot1337/bsd-further/pull/291), [aggie7375](https://github.com/aggie7375) replaced 63 uses of a diagram tactic with direct proofs. For example, two commuting projections with the same image agree because each fixes the image of the other. Removing the tactic and its supporting lemmas saved 2,936 lines.
+* [Event charts](OAI/NumberTheory/BSD/RADCOM/C04/Jet/Chart.lean). In [PR #293](https://github.com/1337isnot1337/bsd-further/pull/293), Mack Ianni (mack-dot) replaced an appeal to Zorn’s lemma with a direct construction. Keep a pair if every good family has a good extension containing it. Extending twice puts two such pairs in a common family, which also contains their join and meet.
 
 ## Contributors
 
