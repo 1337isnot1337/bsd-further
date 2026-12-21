@@ -39,6 +39,7 @@ def source(text):
 
 
 SETTING = re.compile(r"\bset_option\s+([\w.]+)\s+(true|false|[0-9_]+)\b")
+LOCAL_IN = re.compile(r"\s+in(?![\w'])")
 LAKE_SETTING = re.compile(r"⟨\s*`([\w.]+)\s*,\s*(true|false|[0-9_]+)\s*⟩")
 LIMITS = {"maxHeartbeats", "synthInstance.maxHeartbeats", "synthInstance.maxSize",
           "maxRecDepth", "exponentiation.threshold"}
@@ -65,11 +66,15 @@ def markers(path, text):
         return
     code = " ".join(source(text))
     lake = path == LAKEFILE
-    for option, value in (LAKE_SETTING if lake else SETTING).findall(code):
+    for setting in (LAKE_SETTING if lake else SETTING).finditer(code):
+        option, value = setting.groups()
         option = option.removeprefix("weak.")
         if (option.startswith("backward.") or option in LIMITS or SWITCHES.get(option) == value
                 or (option.startswith("linter.") and value == "false")):
-            yield ("Lake " if lake else "") + option, value.replace("_", "")
+            # Removing "in" can extend a setting beyond the next command.
+            local = not lake and LOCAL_IN.match(code, setting.end())
+            detail = value.replace("_", "") + (" in" if local else "")
+            yield ("Lake " if lake else "") + option, detail
     if not lake:
         for label, pattern in PATTERNS.items():
             for _ in re.finditer(pattern, code):
