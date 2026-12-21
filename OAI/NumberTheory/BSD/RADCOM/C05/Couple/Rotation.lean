@@ -150,7 +150,7 @@ theorem vol {u} (hu : 0 < u) (ht : 0 < t) (s)
   rw [e, Grid.massAt_after, add_comm (b.slot t), f.massAt hu ht, height]
   ring
 
-variable [T.Laws] [Grid.SectionsTheory]
+variable [T.Laws]
 
 theorem piece_len (c : Chooses a s d D) (ht : t ∈ r.tests)
     : |len (B W a b s t D) - m * combo h s d * height h t| ≤ m * ((s : ℝ) * t) * r.err := by
@@ -174,7 +174,7 @@ theorem marked_len (c : Chooses a s d D) (t : ℚ)
   rw [((a.same s (s - 2 * d)).add_right _).shape.vol]
   rfl
 
-omit [T.Laws] [Grid.SectionsTheory] in
+omit [T.Laws] in
 theorem error_mono {u} (hs : 0 < s) (ht : t ∈ r.tests) (hsu : s ≤ u) (htu : t ≤ u)
     : m * ((s : ℝ) * t) * r.err ≤ m * (u : ℝ) ^ 2 * r.err := by
   have ht' := r.pos ht
@@ -247,7 +247,7 @@ end Turn
 
 open Turn
 
-public theorem flatness [Grid.SectionsTheory] [T.Laws] [Ambient C]
+public theorem flatness [T.Laws] [Ambient C]
     (healthy : Healthy P r h) (a b : AtomPair k)
     (hw : P W (a.slot 1 + b.slot 1))
     {p} (hp : (a.slot 1 + b.slot 1).shape.Fits (k.coord p))

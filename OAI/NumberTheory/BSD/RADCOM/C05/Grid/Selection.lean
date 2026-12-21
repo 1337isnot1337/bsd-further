@@ -63,7 +63,7 @@ variable
 variable [UPTheory] [T.Laws] [C.Length] [C.Ab] [C.Linear KB]
 
 theorem good_pre
-    [VolumeTheory] [FreeUl U]
+    [FreeUl U]
     (p : Passes U W s true g)
     {t : ℕ → ℕ} (h : Tendsto t V U)
     {P : HMat ℕ} (good : (passed U W g).Good s P 1)
@@ -103,7 +103,7 @@ theorem ground : Grid.Passes U (fun i => (W i).grid ∅) (k.coord (p.axes n)) tr
   simpa only [Finset.union_empty] using a.passes (Finset.empty_subset _)
 
 theorem pre
-    [T.Laws] [Grid.VolumeTheory]
+    [T.Laws]
     (hn : 2 ≤ n) (v : S.Balanced (k.coord (p.axes 2)))
     {t : ℕ → ℕ} (h : Tendsto t V U)
     : Success k p Y n S ε B V (W ∘ t) g where
@@ -156,7 +156,7 @@ theorem padded (hp : p.Valid k pool) (y : Y.Tail k true p.pad)
 
 end Success
 
-variable [T.Laws] [Grid.VolumeTheory] [C.Rectangle] [C.ProductLength]
+variable [T.Laws] [C.Rectangle] [C.ProductLength]
 
 /-- Countwise successful trials yield grid output on a single extension. -/
 theorem extract

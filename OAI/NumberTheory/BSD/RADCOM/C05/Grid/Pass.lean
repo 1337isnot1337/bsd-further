@@ -124,12 +124,12 @@ theorem len_pre (h : Tendsto t V U) (v : τ.Valid s.Node) (ha : s.Valid rw A)
     : τ.len (passed V (W ∘ t) g) A = τ.len (passed U W g) A :=
   tendsto_nhds_unique ((p.pre h).len v ha) ((p.len v ha).comp h)
 
-variable [VolumeTheory] [FreeUl U] [T.Laws] [C.Ab]
+variable [FreeUl U] [T.Laws] [C.Ab]
 
 theorem vol_pre (h : Tendsto t V U) (hf : s.IsFace F) (ha : s.Valid rw A)
     : (passed V (W ∘ t) g).vol s F A = (passed U W g).vol s F A := by
   let : FreeUl V := FreeUl.of_tendsto h
-  obtain ⟨q⟩ := VolumeTheory.exists_tests hf
+  obtain ⟨q⟩ := Exhaust.sequence hf
   exact tendsto_nhds_unique
     ((q.tendsto (p.pre h).isGrid ha).congr (fun n => p.len_pre h (q.valid n) ha))
     (q.tendsto p.isGrid ha)
@@ -147,14 +147,14 @@ theorem passes_of_isGrid (w : ∀ i, (W i).IsGrid s rw 1) : Passes U W s rw 0 wh
   cuts i := (w i).cuts
   rk hf ha := tendsto_const_nhds.congr (fun i => by rw [(w i).rk hf ha, add_zero, one_mul])
 
-variable [VolumeTheory] [FreeUl U] [T.Laws] [C.Ab] [C.Complete] [C.HonestMeets]
+variable [FreeUl U] [T.Laws] [C.Ab] [C.Complete] [C.HonestMeets]
 
 theorem vol_passed_ge
     (w : ∀ i, (W i).IsGrid s rw 1) (hf : s.IsFace F) (ha : s.Valid rw A)
     {b : ℕ → ℝ} {l : ℝ} (hb : Tendsto b U (𝓝 l)) (hle : ∀ i, b i ≤ (W i).vol s F A)
     : l ≤ (passed U W 0).vol s F A := by
   have p := passes_of_isGrid U w
-  obtain ⟨q⟩ := VolumeTheory.exists_tests hf
+  obtain ⟨q⟩ := Exhaust.sequence hf
   apply ge_of_tendsto (q.tendsto p.isGrid ha)
   filter_upwards [eventually_ge_atTop (q.threshold A)] with n hn
   have h := p.len_shift (q.valid n) ha

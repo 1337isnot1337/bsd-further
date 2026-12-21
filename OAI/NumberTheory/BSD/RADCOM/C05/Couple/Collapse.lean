@@ -122,7 +122,7 @@ theorem factors :
   ⟨_,_,by simp [r.shape ha], (Slot.shape_bare _).symm,
     r.runs.factors ha hb d (allGrid (r.has.subset hb))⟩
 
-variable [T.Laws] [SectionsTheory] [VolumeTheory]
+variable [T.Laws]
 
 theorem acts : ∀ {A B}, (r.s a).Valid false A → (t b).Valid false B →
     (r.W.grid (a∪b)).Acts (r.W.grid a) (Y.grid b) (r.s a) (t b) (r.W.mul a b) A B
@@ -185,13 +185,11 @@ theorem mark_left (w : (r.s a).Allows H) {z} (hz : z ∈ T.H H) :
 
 end binary
 
-variable [T.Laws] [SectionsTheory]
+variable [T.Laws]
 
 omit [Y.Good] in
 theorem laws (ha : a ⊆ r.p) : (r.V a).Regular ((r.s a).all false) :=
   (r.grid ha).sections_regular
-
-variable [VolumeTheory]
 
 /-- Associativity on collapsed systems, detected at large points. -/
 theorem assoc (ha : a ⊆ r.p) (hb : b ⊆ r.p) (hc : c ⊆ r.p)
@@ -269,7 +267,7 @@ theorem lex :
 
 end Roof
 
-public theorem collapse [T.Laws] [SectionsTheory] [VolumeTheory]
+public theorem collapse [T.Laws]
     {p : Pairs} (hp : p.Valid Y.k Y.pool) {n : ℕ} {W : PadGrid T C}
     (runs : W.Runs p.pad Y.toPadGrid (p.run Y.k 0 n))
     : ∃ V : Padded T C,

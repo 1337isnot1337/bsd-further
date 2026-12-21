@@ -79,7 +79,6 @@ private theorem factor
 end ResTest
 
 variable [T.Laws] [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB]
-variable [Grid.SectionsTheory]
 
 theorem ScoreTest.Balanced.spectator
     {S : ScoreTest} (v : S.Balanced s)
@@ -173,28 +172,5 @@ theorem tensorLeft (v : S.Balanced s) (g : W.IsGrid s false m) (hx : X.rk ≠ 0)
 
 end Balanced
 end ScoreTest
-
-/-- Quantitative detection. To be supplied via ultraproducts. -/
-class ScoreDetection : Prop where
-  detect
-    {k : Kinds} {s : Shape k} {S : ScoreTest} (balanced : S.Balanced s)
-    (T : Tower) [T.Laws]
-    {C : Sheet} [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB] [C.Tensor]
-    [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
-    (scales : Scales C)
-    {ε : ℝ} (pos : 0 < ε)
-    : ∃ δ > (0 : ℝ), ∀ ⦃W : Grid T C⦄ ⦃m⦄,
-      W.IsGrid s false m → 0 < m → ε ≤ S.eval W m → W.ratio s m ∅ s.I ≤ 1 - δ
-
-theorem ScoreTest.Balanced.detect
-    [ScoreDetection]
-    {S : ScoreTest} (v : S.Balanced s)
-    (T : Tower) [T.Laws] [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB] [C.Tensor]
-    [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
-    (scales : Scales C)
-    {ε : ℝ} (pos : 0 < ε)
-    : ∃ δ > (0 : ℝ), ∀ ⦃W : Grid T C⦄ ⦃m⦄,
-      W.IsGrid s false m → 0 < m → ε ≤ S.eval W m → W.ratio s m ∅ s.I ≤ 1 - δ :=
-  ScoreDetection.detect v T scales pos
 
 end OAI.NumberTheory.BSD.RADCOM.C05

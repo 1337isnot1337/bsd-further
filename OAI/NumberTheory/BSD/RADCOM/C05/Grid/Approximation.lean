@@ -7,8 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Operations
 /-!
 # Approximating volume
 
-The slow exhaustion consequence needed to extract good grids is formulated
-as the `VolumeTheory` task. Also deduce tensor compatibility.
+The tests from a slow exhaustion yield tensor compatibility.
 -/
 
 @[expose] public noncomputable section
@@ -18,29 +17,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.Grid
 open Sheet Filter Topology
 
 variable {k : Kinds}
-
-/--
-A sequence of tests always valid on `s`, such that for each width,
-after some threshold (independent of grid) the test lengths bound volume above.
-Lengths converge to volume and have a uniform polynomial bound in width.
--/
-structure VolumeTests (s : Shape k) (F : Face) where
-  test : ℕ → ResTest
-  threshold : HMat ℕ → ℕ
-  M : ℝ
-  d : ℕ
-  valid (n : ℕ) : (test n).Valid s.Node
-  estimate
-    {T : Tower} [T.Laws]
-    {C : Sheet} [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB]
-    {W : Grid T C} {rw m A}
-    : W.IsGrid s rw m → s.Valid rw A
-      → Tendsto (fun n => (test n).len W A) atTop (𝓝 (W.vol s F A))
-        ∧ (∀ n ≥ threshold A, W.vol s F A ≤ (test n).len W A)
-        ∧ ∀ n, (test n).len W A ≤ m * (M * (1 + ‖A‖) ^ d)
-
-class VolumeTheory : Prop where
-  exists_tests {k : Kinds} {s : Shape k} {F : Face} : s.IsFace F → Nonempty (VolumeTests s F)
 
 variable
   {s : Shape k} {F G : Face} {A : HMat ℕ} {rw : Bool} {m : ℝ} {T : Tower} {C : Sheet}
@@ -65,29 +41,11 @@ end
 
 variable [T.Laws] [C.Length] [C.Complete] [C.HonestMeets] [C.Ab] [C.Linear KB]
 
-namespace VolumeTests
-
-variable (q : VolumeTests s F)
-
-theorem tendsto (w : W.IsGrid s rw m) (ha : s.Valid rw A)
-    : Tendsto (fun n => (q.test n).len W A) atTop (𝓝 (W.vol s F A)) :=
-  (q.estimate w ha).1
-
-theorem lower (w : W.IsGrid s rw m) (ha : s.Valid rw A) {n} (hn : q.threshold A ≤ n)
-    : W.vol s F A ≤ (q.test n).len W A :=
-  (q.estimate w ha).2.1 _ hn
-
-theorem bound (w : W.IsGrid s rw m) (ha : s.Valid rw A) (n)
-    : (q.test n).len W A ≤ m * (q.M * (1 + ‖A‖) ^ q.d) :=
-  (q.estimate w ha).2.2 _
-
-end VolumeTests
-
-variable [VolumeTheory] [C.Tensor] [C.Rectangle] [C.Biexact] [C.ProductLength] [C.Compatible KB]
+variable [C.Tensor] [C.Rectangle] [C.Biexact] [C.ProductLength] [C.Compatible KB]
 
 theorem IsGrid.vol_tensorLeft (w : W.IsGrid s rw m) (X : C.Ob) (hf : s.IsFace F) (ha : s.Valid rw A)
     : (W.tensorLeft X).vol s F A = X.rk * W.vol s F A := by
-  obtain ⟨q⟩ := VolumeTheory.exists_tests hf
+  obtain ⟨q⟩ := Exhaust.sequence hf
   refine tendsto_nhds_unique (q.tendsto (w.tensorLeft X) ha)
     (((q.tendsto w ha).const_mul _).congr fun n => ?_)
   exact ((q.valid n).len_tensorLeft w.typed ha X).symm
@@ -95,7 +53,7 @@ theorem IsGrid.vol_tensorLeft (w : W.IsGrid s rw m) (X : C.Ob) (hf : s.IsFace F)
 theorem IsGrid.vol_tensorRight
     (w : W.IsGrid s rw m) (X : C.Ob) (hf : s.IsFace F) (ha : s.Valid rw A)
     : (W.tensorRight X).vol s F A = W.vol s F A * X.rk := by
-  obtain ⟨q⟩ := VolumeTheory.exists_tests hf
+  obtain ⟨q⟩ := Exhaust.sequence hf
   refine tendsto_nhds_unique (q.tendsto (w.tensorRight X) ha)
     (((q.tendsto w ha).mul_const _).congr fun n => ?_)
   exact ((q.valid n).len_tensorRight w.typed ha X).symm
@@ -103,7 +61,6 @@ theorem IsGrid.vol_tensorRight
 namespace Iso
 
 variable
-  [SectionsTheory]
   {n : ℝ} {X : C.Ob} {f : Face → HMat ℕ → C.Arr} (i : (W.tensorRight X).Iso (s.dom rw) Z f)
   (w : W.IsGrid s rw m) (z : Z.IsGrid s rw n)
 include i w z

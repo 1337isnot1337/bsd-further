@@ -25,7 +25,7 @@ theorem X_after (W : Grid T C) (L : Slot k) (Q B)
     : (W.after L).X Q B = (W.freeze Q B).anchorOb L := by
   rw [after, freeze_X, anchorOb, freeze_X, Finset.union_comm, add_comm]
 
-variable [Ambient C] [T.Laws] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 namespace Barred
 
@@ -127,7 +127,7 @@ end Couple.Slot
 
 namespace Grid
 
-variable [Ambient C] [T.Laws] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 namespace Runs
 

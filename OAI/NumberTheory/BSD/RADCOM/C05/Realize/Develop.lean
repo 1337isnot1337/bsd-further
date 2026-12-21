@@ -1,12 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Raw
+import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.TestOps
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Join
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldTail
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Basic
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.MapTotal
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Rectangle
 
 noncomputable section
@@ -47,28 +45,18 @@ private theorem telescope
 
 variable {T : Tower} {C : Sheet}
 
-/-- L of mapped stack = sum of L of mapped lanes. -/
+/-- On a mapped stack, the tested kernel length adds over its lanes. -/
 private theorem mapped_stack
-    {E : Sheet} [E.Length] [E.Tensor]
+    {E : Sheet} [E.Length]
     (φ : C.Map E) [φ.Total]
     {D : GridDom} (d : D.Closed)
-    {L : Grid T E → ℝ} (law : Grid.KernelLaw D L)
-    {ι : Type} [Fintype ι]
-    {Z : ι → Grid T C}
+    {τ : ResTest} {A} (v : τ.Valid D.Node) (a : D.Valid A)
+    {ι : Type} [Fintype ι] {Z : ι → Grid T C}
     (sh : C.StackShape ι) (typed : ∀ i, (Z i).Typed D)
-    : L ((Grid.stack sh Z).map φ) = ∑ i, L ((Z i).map φ) := by
-  have all : (Grid.stack sh Z).Typed D := .stack _ typed
-  refine law.sum
-    (fun i => (typed i).map φ)
-    (all.map φ)
-    (fun i => ((Grid.stack_stacked sh typed).inc i).functor φ d (typed i) all)
-    ?_
-  intro F A _ _
-  let s := stack fun i => ((Z i).map φ).X F A
-  let t := (Grid.stackAt sh Z F A).map φ
-  change (s.desc t.total t.inc).Iso
-  rw [← Stack.compare_eq_desc]
-  exact s.iso_compare t (funext fun i => congrArg φ.ob (Grid.stackAt_part sh Z F A i).symm)
+    : τ.len ((Grid.stack sh Z).map φ) A = ∑ i, τ.len ((Z i).map φ) A :=
+  v.len_sum (fun F => (Grid.stackAt sh Z F A).map φ)
+    (fun _ _ _ => rfl) (fun _ _ => rfl) fun i =>
+      (((Grid.stack_stacked sh typed).inc i).functor φ d (typed i) (.stack _ typed)).resHom a
 
 variable [C.Length]
 
@@ -84,14 +72,14 @@ private theorem factors
     mul_div_cancel₀ _ (pos i).ne']
 
 private theorem avg_scale
-    [C.Tensor]
-    {D : GridDom} {L : Grid T C → ℝ} (law : Grid.KernelLaw D L)
+    [C.Tensor] [C.Rectangle] [C.ProductLength]
+    {D : GridDom} {τ : ResTest} {A} (v : τ.Valid D.Node) (a : D.Valid A)
     (e : Deck)
     {F : e.α → C.Ob} {μ : ℝ} (f : ∀ i, e.w i * (F i).rk = μ)
     (Z : e.α → Grid T C) (typed : ∀ i, (Z i).Typed D)
-    : e.avg (fun i => L ((Z i).tensorLeft (F i))) = μ * ∑ i, L (Z i) := by
+    : e.avg (fun i => τ.len ((Z i).tensorLeft (F i)) A) = μ * ∑ i, τ.len (Z i) A := by
   rw [Deck.avg, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by rw [law.tensorLeft (typed i), ← mul_assoc, f]
+  exact Finset.sum_congr rfl fun i _ => by rw [v.len_tensorLeft (typed i) a, ← mul_assoc, f]
 
 variable
   [C.Linear KB] {k : Kinds} {d : Dial k} {r : Finset ℕ} {μ : ℝ} {P : ProbeCoords (jointDims n)}
@@ -106,12 +94,13 @@ private theorem Raw.nodes (i) : (R i).Regular ((k.coord r).dom true) :=
 variable
   [UPTheory] [T.BasicLaws] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
   {U : Ultrafilter ℕ}
-  {M : Finset ℕ → Grid T C → Grid T (UP U (fun _ => C))} {L : Grid T (UP U (fun _ => C)) → ℝ}
+  {M : Finset ℕ → Grid T C → Grid T (UP U (fun _ => C))}
 
 /-- Comparison before scaling. -/
-private theorem Raw.compare (sat : Contract U d M) (law : Grid.KernelLaw ((k.coord r).dom true) L)
-    : (∑ i, L ((R i).map (UP.diag U C)))
-      ≤ ∑ e : p.step.α, L (M r (S (p.chain.lo e) (p.chain.hi e))) := by
+private theorem Raw.compare (sat : Contract U d M)
+    {τ : ResTest} {A} (v : τ.Valid (k.coord r).Node) (a : (k.coord r).Valid true A)
+    : (∑ i, τ.len ((R i).map (UP.diag U C)) A)
+      ≤ ∑ e : p.step.α, τ.len (M r (S (p.chain.lo e) (p.chain.hi e))) A := by
   have cl := (k.coord r).dom_closed true
   have all {a} (ha : O.Fresh p.stage a) : Ready d r (S ⊥ a) :=
     raw.ready ⟨bot_le, p.basic.fresh_bot _, ha⟩
@@ -120,17 +109,16 @@ private theorem Raw.compare (sat : Contract U d M) (law : Grid.KernelLaw ((k.coo
   have rd := all (p.basic.fresh_top _)
   obtain ⟨_, fixed⟩ :=
     (sat.result rd).fixed ((iso.symm cl rd.typed reg.typed).regular cl reg rd.typed)
-  rw [← mapped_stack (UP.diag U C) cl law sh (fun i => (raw.nodes i).typed),
-    ← law.iso (rd.typed.map _) (reg.typed.map _) (iso.functor _ cl rd.typed reg.typed),
-    law.iso (rd.typed.map _) (sat.result rd).regular.typed fixed]
-  refine telescope p (fun a b => L (M r (S a b))) ?_
-  intro a b hab
+  rw [← mapped_stack (UP.diag U C) cl v a sh (fun i => (raw.nodes i).typed),
+    ← v.len_iso (iso.functor _ cl rd.typed reg.typed) a, v.len_iso fixed a]
+  refine telescope p (fun b c => τ.len (M r (S b c)) A) ?_
+  intro b c hab
   have l := all hab.lower
   have m := all hab.upper
   have u := raw.ready hab
   obtain ⟨_, _, f, g, lex⟩ := sat.left l m u (raw.left hab)
-  exact law.lex (sat.result l).regular.typed (sat.result m).regular.typed
-    (sat.result u).regular.typed f g lex
+  exact v.len_le_add (f.resHom a) (g.resHom a) (fun _ hf => (lex hf a).1)
+    (fun _ hf => (lex hf a).2)
 
 variable [C.Compatible KB] {X : (UP U (fun _ => C)).Ob}
 
@@ -198,11 +186,11 @@ public theorem Negative.film
     intro a ha
     rw [level e a ha, ← k.coord_union (hd.mono_right ha)]
     exact (sat.result ((neg.raw ha).ready (p.ok e))).regular.typed
-  · intro a L ha law
+  · intro a ha τ A v b
     have raw := neg.raw ha
     simp only [PadGrid.tensorLeft_grid, PadGrid.map_grid, fun e => level e a ha]
-    rw [avg_scale law p.lane f _ (fun i => (raw.nodes i).typed.map (UP.diag U C)),
-      avg_scale law p.step g _ (fun e => (sat.result (raw.ready (p.ok e))).regular.typed)]
-    exact mul_le_mul_of_nonneg_left (raw.compare sat law) neg.pos.le
+    rw [avg_scale v b p.lane f _ (fun i => (raw.nodes i).typed.map (UP.diag U C)),
+      avg_scale v b p.step g _ (fun e => (sat.result (raw.ready (p.ok e))).regular.typed)]
+    exact mul_le_mul_of_nonneg_left (raw.compare sat v b) neg.pos.le
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Realize

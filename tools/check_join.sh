@@ -43,18 +43,17 @@ awk '
       "Couple.FiniteWitness GridExtraction PositiveScore GridLaw.CloudService " \
       "GridLaw.DeficitService GridProduction InitialSeed WorldGeneration " \
       "Post.Cultivation Post.Appending Post.Variation " \
-      "Realize.Reel Realize.Exposure Realize.FocusSpec", steps, " ")
+      "Realize.Reel Realize.Exposure Realize.FocusSpec " \
+      "Grid.SectionsTheory Grid.VolumeTheory ScoreDetection", steps, " ")
     for (i in steps) couplingInternal[c05 steps[i] ")"]=1
     arg="      (@_root_." j
     couplingInternal[arg "MRP.Initial.Plotting)"]=1
     couplingInternal[arg "MRP.Initial.TapeTerms)"]=1
-    split("C05.Grid.SectionsTheory C05.Grid.VolumeTheory C05.ScoreDetection Clearance " \
-      "FrameBridge.Extraction " \
+    split("Clearance FrameBridge.Extraction " \
       "C05.Sat.Saturation MRP.RecordLaws MRP.RecordEstimate MRP.RecordSelection WallFreezeTheory",
       inputs, " ")
-    inputs[5]=inputs[5] ".{(0 + 1)}"
+    inputs[2]=inputs[2] ".{(0 + 1)}"
     for (i in inputs) couplingInput[i]=arg inputs[i] ")"
-    split("7 4 1 1 1 1 1 1 1 1", multiplicity, " ")
   }
   # The nine intermediate Split tasks are ordinary theorems now. Retain
   # their external dependencies in first-use order, including VenueTask.
@@ -125,8 +124,8 @@ awk '
   # The two laws are used at one concrete universe pair in grid production.
   twoLaws {
     if ($0==arg "C05.Law.Tools.{jv1})") toolargs++
-    if ($0==arg "Orchard.Swing.{jv0, jv1})") { swingargs++; couplingUse[couplingInput[4]]++ }
-    if ($0==arg "FrameBridge.Extraction.{jv1})") couplingUse[couplingInput[5]]++
+    if ($0==arg "Orchard.Swing.{jv0, jv1})") { swingargs++; couplingUse[couplingInput[1]]++ }
+    if ($0==arg "FrameBridge.Extraction.{jv1})") couplingUse[couplingInput[2]]++
     next
   }
   # Coupling applies the estimates and the initial construction directly.
@@ -141,13 +140,13 @@ awk '
     next
   }
   $0 in couplingInternal {
-    if (!couplingArgs++) for (i=1; i<=10; i++) print couplingInput[i]
+    if (!couplingArgs++) for (i=1; i<=7; i++) print couplingInput[i]
     next
   }
   END {
-    if (couplingSteps!=30 || couplingLinks!=35 || couplingSheet!=6 || couplingArgs!=9) exit 1
-    if (lawSteps!=1 || lawUses!=1 || length(couplingUse)!=10) exit 1
-    for (i=1; i<=10; i++) if (couplingUse[couplingInput[i]]!=multiplicity[i]) exit 1
+    if (couplingSteps!=33 || couplingLinks!=49 || couplingSheet!=7 || couplingArgs!=9) exit 1
+    if (lawSteps!=1 || lawUses!=1 || length(couplingUse)!=7) exit 1
+    for (i=1; i<=7; i++) if (couplingUse[couplingInput[i]]!=1) exit 1
   }
   # Pair supply uses the angle bound only through Find.navigate and Find.advance.
   pairSupply && /[.]Join[.]HW[.]AR[.]AngleAPI[.]/ { pairAngles++; next }

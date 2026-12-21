@@ -182,8 +182,6 @@ import OAI.NumberTheory.BSD.RADCOM.C05.EI.GradedProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimitProvider
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Extraction
 import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Theorem
-import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Construction
-import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Detection
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.ClearanceProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Complete
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Send
@@ -789,7 +787,6 @@ theorem Join.PacketRF.Pricing : PacketRF.Pricing :=
 
 theorem Join.C05.Coupling : @C05.Coupling Sheet.upTheory :=
   from_providers C05.coupling Sheet.upTheory
-    C05.Grid.sectionsTheory C05.Grid.volumeTheory C05.scoreDetection
     clearanceProof FrameBridge.extraction Energy.gradedEI Frames.frames C05.Sat.saturation
     MRP.recordLaws MRP.recordEstimate MRP.projection MRP.recordSelection
     wall_freeze_theory wall_ray_theory Permutations.permService

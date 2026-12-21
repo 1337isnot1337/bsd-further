@@ -64,8 +64,6 @@ variable
   [C.Compatible KB]
 variable {W : World T C} [W.Good]
 
-variable [Grid.SectionsTheory] [Grid.VolumeTheory] [ScoreDetection]
-
 variable [Clearance] [FrameBridge.Extraction.{1}]
 variable [Sat.Saturation]
 variable [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]

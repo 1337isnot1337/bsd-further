@@ -149,7 +149,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.Grid
 open Sheet
 
 variable {T : Tower} {C : Sheet} {k : Kinds}
-variable [T.Laws] [C.Length] [C.Ab] [C.Linear KB] [C.Complete] [C.HonestMeets] [SectionsTheory]
+variable [T.Laws] [C.Length] [C.Ab] [C.Linear KB] [C.Complete] [C.HonestMeets]
 variable {s : Shape k} {W V Z : Grid T C} {m n l : ℝ} {P : HMat ℕ}
 
 namespace Good
@@ -215,7 +215,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.PadGrid
 open Grid
 
 variable {T : Tower} {C : Sheet} {k : Kinds}
-variable [T.Laws] [C.Length] [C.Ab] [C.Linear KB] [C.Complete] [C.HonestMeets] [SectionsTheory]
+variable [T.Laws] [C.Length] [C.Ab] [C.Linear KB] [C.Complete] [C.HonestMeets]
 variable [C.Tensor] [C.Rectangle] [C.Biexact]
 variable
   {s : Shape k} {p : Finset ℕ} {W Y : PadGrid T C} {m n : ℝ} {P : HMat ℕ}

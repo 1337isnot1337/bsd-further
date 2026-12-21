@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
+import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Detection
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Binary
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Condition
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Shear
@@ -47,7 +48,7 @@ variable {p : Finset ℕ} {Y : PadGrid T C}
 
 namespace PadGrid.Runs
 
-variable [SectionsTheory] {W : PadGrid T C}
+variable {W : PadGrid T C}
 
 theorem after (g : W.Runs p Y (L + R)) : (W.after L).Runs p Y R :=
   ⟨g.toSound.after, g.pos⟩
@@ -92,11 +93,11 @@ theorem report_after (W : Grid T C) (L R : Slot k)
   · simp only [report, Grid.scoreAt, Grid.after_after]
     rw [add_comm R]
 
-variable [SectionsTheory] {W : Grid T C} (gw : W.Runs (H.slot + R))
+variable {W : Grid T C} (gw : W.Runs (H.slot + R))
 
 include gw
 
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem atom_run (t) : W.Runs (H.a.slot t + (H.b.slot 1 + R)) := by
   rw [← add_assoc]
   exact gw.change (((H.a.same 1 t).add_right _).add_right _)
@@ -170,7 +171,6 @@ def Family (W : Grid T C) (L : Slot k) : Prop :=
     V.Runs p Y (H.slot + (A + L)) ∧ H.report V.ground (A + L) = x ∧ V.ground.after (H.slot + A) = W
 
 variable {p Y H A x} {W : Grid T C} {r : Round} {S : ℝ}
-variable [SectionsTheory]
 
 theorem Family.runs (hf : Family p Y H A x W L) : W.Runs L := by
   obtain ⟨V, hv, _, rfl⟩ := hf
@@ -205,8 +205,6 @@ theorem Reliable.concentrate
     rw [← add_assoc (H.a.slot q)]
     exact ((H.a.same 1 q).add_right _).add_right _
   · exact mix.score (U := H.slot) (V := A + L) (.refl _) H.good
-
-variable [VolumeTheory]
 
 theorem Reliable.piece
     (h : Reliable p Y H A x r S)
@@ -286,7 +284,6 @@ theorem prod_est
     exact (mul_le_of_le_one_right (abs_nonneg _) (hp.le_one pos)).trans prev
 
 theorem transfer
-    [SectionsTheory]
     {b : ℕ} {E : Slot k} {W : Grid T C} (gw : W.Runs (L + R + E)) (g : P (W.after (L + E)) R)
     (z : Fin b → AtomPair k) (hz : R = ∑ i, (z i).slot 1) (a : Fin b → AtomPair k)
     (ha : L.Same (∑ i, (a i).slot 1)) (t : Fin b → ℚ) (ht : ∀ i, t i ∈ r.tests)
@@ -331,7 +328,7 @@ theorem suffix_shape (hp : q.Valid k pool) (i n)
   rw [Shape.I_add, Shape.I_add] at e'
   exact Shape.I_injective (add_left_cancel e')
 
-theorem Head.gap_le [SectionsTheory]
+theorem Head.gap_le
     (H : Head k)
     {W : Grid T C} (gw : W.Runs (H.a.slot 1 + (H.b.slot 1 + R)))
     {B : ℝ}
@@ -346,7 +343,7 @@ theorem Head.gap_le [SectionsTheory]
   have h := H.a.same 1 t
   exact (gw.deficit_std h).trans (hB _ (h.valid_width.mono (Shape.fits_add_left ..)))
 
-theorem initial [SectionsTheory]
+theorem initial
     (hp : q.Valid k pool) (hy : Y.Trailing k q.pad) (hz : GridOutput k q Y)
     : ∃ H : Head k,
       H.slot = q.run k 0 2
@@ -389,7 +386,6 @@ theorem initial [SectionsTheory]
 /-! ## Reliable tail and conclusion -/
 
 theorem flat_tail
-    [SectionsTheory]
     {P : Grid T C → Slot k → Prop} {r h} (hf : Healthy P r h)
     (hp : q.Valid k pool)
     {col : Color} (hc : ∀ i ∈ pool, k i = true → color i = col)
@@ -413,7 +409,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.Couple
 open Optimize Grid
 
 /-- Extract bounded witnesses for every round with a uniform gap from one. -/
-public theorem finiteWitness [SectionsTheory] [VolumeTheory] [ScoreDetection]
+public theorem finiteWitness [Sheet.UPTheory]
     {T : Tower} [T.Laws]
     {C : Sheet} [Ambient C]
     {k pool} {q : Pairs} (hp : q.Valid k pool)

@@ -108,7 +108,7 @@ private theorem Laws.sq_d (g : W.Laws (s.all false)) (p : s.IsFace P)
     ((g.wall s.face_empty).on a h) ((g.wall p).on a h)
     (g.res_d s.face_empty p (Face.refines_empty _) a h)
 
-variable [T.Laws] [SectionsTheory]
+variable [T.Laws]
 
 namespace IsGrid
 
@@ -140,7 +140,7 @@ variable (g : W.Factors X Y L R μ) (a : L.shape.Valid false A)
   (b : R.shape.Valid false B) {f f' : C.Arr}
 include g
 
-omit [T.Laws] [SectionsTheory] in
+omit [T.Laws] in
 theorem laws : Y.Laws (R.shape.all false) :=
   g.second.choose_spec.toRegular.toLaws
 
@@ -153,6 +153,7 @@ theorem sq (act : W.Acts X Y L.shape R.shape μ A B f)
     (g.total.point_on (g.total.ind.apart.point p q) (a.add_add b))
     act.on ((g.left p a).on q.node b) (act.comm p q)
 
+omit [T.Laws] in
 theorem detect :
     ∃ P Q, L.shape.Point P ∧ R.shape.Point Q ∧ ((V).res ∅ (P ∪ Q) (A+B)).Mono := by
   obtain ⟨P,p⟩ := L.shape.face_empty.exists_large a
@@ -264,7 +265,7 @@ private theorem eq_zero {I J : C.Ob} (i : I.rk = 0) (h : f :ₒ I ⟶ J) (h' : f
   apply (iso_zero i i).epi.cancel h.src.symm h'.src.symm
   simp [h.tgt, h'.tgt]
 
-variable [T.Laws] [SectionsTheory]
+variable [T.Laws]
 
 local notation "U" => X.sections L.shape
 local notation "V" => W.sections (Slot.shape (L+R))

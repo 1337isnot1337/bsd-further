@@ -136,7 +136,7 @@ local notation "I₀" => Shape.I (L.shape.part c)
 local notation "I₁" => Shape.I (L.shape.part (!c))
 local notation "Y₀" => L.axis (!c)
 
-variable [T.Laws] [SectionsTheory]
+variable [T.Laws]
 
 namespace Sound
 
@@ -250,7 +250,7 @@ end Shape
 
 namespace Grid
 
-variable [Ambient C] [T.Laws] [SectionsTheory]
+variable [Ambient C] [T.Laws]
 
 /-- Full section cut is intersection of left and right section cuts. -/
 public theorem Sound.cut_rectangle (g : W.Sound (L + R))

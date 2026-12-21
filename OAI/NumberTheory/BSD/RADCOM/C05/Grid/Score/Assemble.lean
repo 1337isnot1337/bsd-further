@@ -88,8 +88,6 @@ theorem klaw (h : W.IsGrid s true 1) : KLaw (c.K W) where
     exact Config.vals_mid_k (D := s.dom true) c.low c.pos.le (s.dom_closed true) h.toRegular
       (c.all_valid u) hp
 
-variable [Grid.SectionsTheory]
-
 section
 
 variable [T.Laws] [C.Complete] [C.HonestMeets] [C.Ab]
