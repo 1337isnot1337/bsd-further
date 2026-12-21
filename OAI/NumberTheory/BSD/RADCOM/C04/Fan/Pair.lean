@@ -95,13 +95,6 @@ theorem mk
     : FanPair hi a P (packetMeet hi P s d) (packetMeet hi P t e) :=
   ⟨s, t, d, e, hdj, hd, he, htot, rfl, rfl⟩
 
-theorem sdiff [DecidableEq Λ] (h : s ⊆ t) (hd : ∀ i ∈ t, 0 ≤ d i) (htot : t.sum d = a)
-    : FanPair hi a P (packetMeet hi P s d) (packetMeet hi P (t \ s) d) :=
-  mk Finset.disjoint_sdiff
-    (fun i hi => hd i (h hi))
-    (fun i hi => hd i (Finset.mem_sdiff.mp hi).1)
-    ((add_comm ..).trans ((Finset.sum_sdiff h).trans htot))
-
 /-- Reindex a system of packets by a function injective on the labels used. -/
 theorem comp_mk
     [DecidableEq Λ']
