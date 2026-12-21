@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.VariationProof
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Grove
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Support
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
@@ -9,16 +10,33 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Post.Elimination
 /-!
 # Degree, asymptote and appending formulas
 
-Discharges `Appending`. For degree, linearity on PSD inputs is
-from `Variation`. Asymptote follows using that same one-sided
-variation. Appending formulas then use `Variation.schur`.
+Linearity of first variation on positive semidefinite inputs gives the degree.
+The same one-sided derivative gives the asymptote. The appending formulas
+follow from `Term.schur`.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Post
 
 open OAI.NumberTheory.HeckeWeil.AR Energy HMat Filter Topology
 
-namespace AppendingProof
+@[expose] public noncomputable section
+namespace Border
+
+variable {𝒞 : Sheet} [𝒞.Length]
+
+/--
+Term length on a curve in unit tangent coordinates, normalized
+by the face factor. Like a call, but for an actual term.
+See `Term.append_curve`. Not scaled by the multiplier.
+-/
+def ratio (B : Border) (s : Finset ℕ) (u : Ev 𝒞.Cut) (q : QCol ℕ) (t : ℝ) : ℝ :=
+  max (t + B.D.quad q) 0 * len (u s ∅ (B.A - (t + B.D.quad q)⁻¹ • (B.C * q).cov))
+
+end Border
+
+end
+
+namespace Appending
 
 private theorem functional
     {v : Dims kindBlocks} (f : Form v → ℝ) (add : ∀ X Y, 0 ≤ X → 0 ≤ Y → f (X + Y) = f X + f Y)
@@ -60,7 +78,7 @@ private theorem functional
 
 variable
   {T : Tower} [T.Laws]
-  {C : Sheet} [C.Length] [C.Ranked] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]
+  {C : Sheet} [C.Length] [C.Ranked] [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]
   [C.Linear KB] [C.Compatible KB]
   {W : World T C} [hW : W.Good]
   {s r p : Finset ℕ} {c : Carrier C} {u : Ev C.Cut} {B : Border}
@@ -68,9 +86,8 @@ variable
 include hW
 
 section degree
-variable [Variation]
 
-theorem dot_deg
+public theorem dot_deg
     (hu : Term W s c u)
     {v} {P : ProbeCoords v} (hp : P.Fits W.k) (hB : B.Valid W.k s P.axes)
     {X : Form v} (hx : 0 ≤ X)
@@ -90,7 +107,7 @@ theorem dot_deg
       LinearMap.smul_apply, smul_eq_mul]
     ring
 
-theorem tendsto_ratio (hu : Term W s c u) (hB : B.Valid W.k s p) {b q} (hq : W.k.Pin p b q)
+public theorem tendsto_ratio (hu : Term W s c u) (hB : B.Valid W.k s p) {b q} (hq : W.k.Pin p b q)
     : Tendsto (fun t => B.μ * B.ratio s u q t - t * B.mass s u) atTop (𝓝 (B.degree s u q.cov)) := by
   rw [Border.degree, ← inner_eq_tr, real_inner_comm, inner_cov, ← QMat.cov_mul]
   have h : Tendsto (fun t => t + B.D.quad q) atTop atTop :=
@@ -113,34 +130,26 @@ variable
 
 include hB hd hz hf
 
-omit [T.Laws] [C.Ranked] [C.Ab] [C.Biexact] [C.Compatible KB] in
-theorem lane {l : Lane C} (hl : l.Valid W s)
+omit [T.Laws] [C.Ranked] [C.Biexact] [C.Compatible KB] in
+public theorem append_lane {l : Lane C} (hl : l.Valid W s)
     : (l.X W (s ∪ r) F (B.appendWidth Z w)).rk
       = (l.X W s ∅ B.A).rk * (diagId r).capacity F.cost (w + (B.slope s l).pull Z) := by
   rw [Border.slope, sub_pull, ← add_sub_assoc, ← pull_mul]
   exact Elimination.lane_left ⟨_, _, _, _, _, hd, hl.has, hf.add (hz.pull hB.D), hB.A, hB.C.mul hz⟩
     hl
 
-variable [Variation] (hu : Term W s c u)
+variable (hu : Term W s c u)
 include hu
 
-theorem schur
-    : len (u (s ∪ r) F (B.appendWidth Z w))
-      = (diagId r).capacity F.cost (w + B.D.pull Z)
-        * len (u s ∅ (B.A - ((diagId r).tinv F.cost (w + B.D.pull Z)).push (B.C * Z))) :=
-  hu.schur hd (hf.add (hz.pull hB.D)) hB.A (hB.C.mul hz)
-
-theorem point (card : F.card = r.card)
+public theorem append_point (card : F.card = r.card)
     : len (u (s ∪ r) F (B.appendWidth Z w))
       = (diagId r).capacity F.cost (diagId r) * len (u s ∅ B.A) := by
   have hc := hf.face.kcost
   have hr := hf.face.rank.trans (card.trans (QMat.rank_diagId _).symm)
-  rw [schur hB hd hz hf hu, hc.tinv_point hr, zero_push, sub_zero, hc.capacity_point hr,
-    hc.capacity_point hr]
+  rw [Border.appendWidth, hu.schur hd (hf.add (hz.pull hB.D)) hB.A (hB.C.mul hz),
+    hc.tinv_point hr, zero_push, sub_zero, hc.capacity_point hr, hc.capacity_point hr]
 
 end append
-
-variable [Variation]
 
 theorem curve_schur
     (hu : Term W s c u) (hd : Disjoint s r)
@@ -163,7 +172,7 @@ theorem curve_schur
   · rw [← pull_adj, hc.pull_tinv_curve hr hw h hx hp (QMat.colLE_diagId.mpr hm.cols.adj),
       ← QMat.adj_mul, QMat.sq_adj]
 
-theorem curve
+public theorem append_curve
     (hu : Term W s c u) (hB : B.Valid W.k s p) (hd : Disjoint s r)
     {Z} (hz : W.k.Cross p r Z)
     {F w} (hf : W.At r F w) (card : F.card + 1 = r.card)
@@ -174,7 +183,7 @@ theorem curve
     add_quad, pull_quad, QMat.mul_assoc, mul_assoc]
   rfl
 
-omit hW [Variation] in
+omit hW in
 private theorem spectator_algebra (x v : QCol ℕ) (A : HMat ℕ) (t a : ℝ)
     : a • v.cov + (A + t • (x + v).cov)
       = (A + t • x.cov) + (t + a) • v.cov + (2 : ℝ) • (t • (x * v.adj)).herm := by
@@ -184,7 +193,7 @@ private theorem spectator_algebra (x v : QCol ℕ) (A : HMat ℕ) (t a : ℝ)
     smul_add]
   abel
 
-theorem spectator
+public theorem spectator
     (hu : Term W s c u)
     {e} (he : e ∈ W.pool) (hne : e ∉ s)
     {A x} (ha : W.Valid s A) (hx : W.k.Pin s (W.k e) x)
@@ -217,7 +226,7 @@ theorem stabilize
   simp only [zero_smul, zero_add, add_zero, zero_mul, zero_div] at e
   rw [e, ← mul_assoc, div_mul_cancel₀ μ ht.ne']
 
-theorem appended
+public theorem appended_stable
     {I J : Stage} {work} (sub : work ⊆ W.pool) (hi : I.Valid W.k work p) (h : I.To W.k work p J)
     {Z w}
     (hd : Disjoint J.axes r) (hz : W.k.Cross p r Z) (hw : W.Valid r w)
@@ -240,27 +249,26 @@ theorem appended
         ((hz.adj.mul_pin step.right).mono Finset.subset_union_right))
       step.pos _
 
-theorem stable
+public theorem mass_stable
     {I J : Stage} {work}
     (sub : work ⊆ W.pool) (hi : I.Valid W.k work p) (h : I.To W.k work p J) (hu : Term W I.axes c u)
     : J.border.mass J.axes u = I.border.mass I.axes u := by
   have v : Term W (I.axes ∪ ∅) c u := by simpa
   have zero : QMat.herm (0 : QMat ℕ ℕ) = 0 := by apply HMat.ext; simp [mat_herm]
   simpa [Border.appendWidth, Border.mass, zero] using
-    appended sub hi h (by simp) Kinds.Cross.zero Kinds.Valid.zero v
+    appended_stable sub hi h (by simp) Kinds.Cross.zero Kinds.Valid.zero v
 
-end AppendingProof
+end Appending
 
-open AppendingProof
+public section
+namespace Term
+export Appending
+  (dot_deg tendsto_ratio append_point append_curve spectator mass_stable appended_stable)
+end Term
 
-public theorem appending [Variation] : Appending where
-  dot_deg hu _ _ hp _ hB := dot_deg hu hp hB
-  tendsto_ratio hu := tendsto_ratio hu
-  append_lane hl _ _ hB _ hd _ hz _ _ hf := lane hB hd hz hf hl
-  append_point hu _ _ hB _ hd _ hz _ _ hf := point hB hd hz hf hu
-  append_curve hu _ _ hB _ hd _ hz := curve hu hB hd hz
-  spectator hu := spectator hu
-  mass_stable sub hi h _ _ hu := stable sub hi h hu
-  appended_stable sub hi h _ _ _ hd hz hw _ _ hu := appended sub hi h hd hz hw hu
+namespace Lane.Valid
+export Appending (append_lane)
+end Lane.Valid
+end
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Post

@@ -40,9 +40,8 @@ lemma mirror_spin [T.BasicLaws] [C.Ab] [C.Linear KB] [C.Compatible KB] [C.Biexac
 
 variable
   [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [C.Compatible KB] [hW : W.Good]
 include hW
-variable [Variation]
 
 lemma kernel_limit {z : Probe v} (hz : G.coords.col z.idx z.vec = E.q)
     (p : (G.orchard W).Interval i a b) (w : E.D.Valid A) :
@@ -97,9 +96,8 @@ end
 
 variable
   [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [C.Compatible KB] [hW : W.Good]
 include hW
-variable [Variation]
 
 lemma ready (h : Transverse d) (p : (G.orchard W).Interval i a b) :
     Sat.Ready d L.r (L.canvas i (frame a b)) where

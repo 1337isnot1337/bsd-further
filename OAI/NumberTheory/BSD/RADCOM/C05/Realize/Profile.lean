@@ -64,8 +64,8 @@ end
 
 variable {P s M} {r : Finset ℕ} {b} {q : QCol ℕ}
 variable
-  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma Valid.profile_inf (h : P.Valid s) (m : M.Valid W.k s r)
@@ -94,7 +94,7 @@ lemma Valid.asym_clear (h : P.Valid s) (m : M.Valid W.k s r)
   rw [profile_clear _ _ _ e, max_eq_left (by linarith)]
   ring
 
-lemma asym_bound_term [Variation] {c u} (h : Term W s c u)
+lemma asym_bound_term {c u} (h : Term W s c u)
     (m : M.Valid W.k s r) (pos : 0 < M.μ)
     (x : W.k.Pin r b q) (a) :
     (term W c u).asym s M q a ≤ (a + M.D.quad q) * (term W c u).slope s M := by
@@ -109,8 +109,7 @@ lemma asym_bound_term [Variation] {c u} (h : Term W s c u)
         (sub_le_self _ (smul_nonneg (inv_nonneg.mpr ok) (QMat.cov_nonneg _)))) pos.le)
     ok
 
-omit [Appending] in
-lemma Valid.continuous_survey [Variation] (p : P.Valid s) :
+lemma Valid.continuous_survey (p : P.Valid s) :
     ContinuousOn (P.survey s) {A | W.Valid s A} :=
   p.upper.continuous_len.sub p.lower.continuous_len
 
@@ -144,8 +143,8 @@ lemma intercept (p : P.Valid i.axes) (a : W.Valid E.r A) {r t : ℝ}
   ring
 
 variable
-  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 /-- Profile from appending to an arbitrary border on stage axes. -/

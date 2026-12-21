@@ -2,13 +2,17 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Theorem
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Iteration
-public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Service
-public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Service
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
+public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Selection
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Service
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepCatService
-public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Service
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
+public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
+public import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Service
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
+import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Assembly
+import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Production
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Extraction
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Asymptotic
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Axes
@@ -62,7 +66,9 @@ variable {W : World T C} [W.Good]
 
 variable [Grid.SectionsTheory] [Grid.VolumeTheory] [ScoreDetection]
 
-variable [GridProduction] [InitialSeed]
+variable [Clearance] [FrameBridge.Extraction.{1}]
+variable [Sat.Saturation]
+variable [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
 
 private theorem of_world
     [C.Complete] [C.Catalytic]
@@ -70,9 +76,8 @@ private theorem of_world
     (ha : ∀ i ∈ p.axes b, color i = c) (hb : 2 ≤ b) (hbase : W.base.IsTwo W.k W.pool true)
     (htri : TensorTriangles W.empty W.k W.pool) (hperm : HasPerm C)
     : CanExtend T W.empty (p.axisSet false b) p.pad := by
-  have warm := InitialSeed.warm (W := W) hperm hbase htri (p.work_subset _) hp.infinite
   obtain ⟨U, _⟩ := exists_ul
-  have hin := GridProduction.produce scales hp warm U
+  have hin := Realize.production (W := W) scales hp hperm htri U
   have hstd : W.empty.IsStd p.pad true := (hbase.isStd false).mono hp.pad_subset
   let d := UP.diag U C
   let W' := W.transport d
@@ -90,7 +95,7 @@ private theorem of_world
   apply CanExtend.of_up (V := V)
   exact PairData.collapse ⟨_, _, _, _, hp, _, ha⟩ hs ht h
 
-variable [WorldGeneration] [PermService]
+variable [WallFreezeTheory] [PermService]
 variable {pool : Set ℕ} {k : Kinds} {D₀ : ℕ → ℕ}
 
 private theorem of_two
@@ -99,7 +104,7 @@ private theorem of_two
     (hc : ∀ i ∈ pool, k i = true → color i = c) (ha : ∀ i ∈ p.axes b, color i = c) (hb : 2 ≤ b)
     {P : Padded T C} (hbase : P.IsTwo k pool true) (htri : TensorTriangles P.toTensorWalls k pool)
     : CanExtend T P.toTensorWalls (p.axisSet false b) p.pad := by
-  obtain ⟨Y, rfl, _⟩ := WorldGeneration.generate hbase hp.pool_infinite
+  obtain ⟨Y, rfl, _⟩ := Generation.worldGeneration hbase hp.pool_infinite
   let := C.restrictLinear ℚ KB
   have hperm := PermService.hasPerm hsep
   exact of_world (W := ⟨Y, k, pool⟩) scales hp hc ha hb hbase htri hperm

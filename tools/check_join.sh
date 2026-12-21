@@ -41,10 +41,20 @@ awk '
       "Couple.Asymptote Couple.SplitTheory Couple.AtomAPI Couple.VolumeDensity " \
       "Couple.LedgerTheory Couple.Shear Couple.Conditioning Couple.Flatness " \
       "Couple.FiniteWitness GridExtraction PositiveScore GridLaw.CloudService " \
-      "GridLaw.DeficitService", steps, " ")
+      "GridLaw.DeficitService GridProduction InitialSeed WorldGeneration " \
+      "Post.Cultivation Post.Appending Post.Variation " \
+      "Realize.Reel Realize.Exposure Realize.FocusSpec", steps, " ")
     for (i in steps) couplingInternal[c05 steps[i] ")"]=1
-    split("Grid.SectionsTheory Grid.VolumeTheory ScoreDetection", inputs, " ")
-    for (i in inputs) couplingInput[i]=c05 inputs[i] ")"
+    arg="      (@_root_." j
+    couplingInternal[arg "MRP.Initial.Plotting)"]=1
+    couplingInternal[arg "MRP.Initial.TapeTerms)"]=1
+    split("C05.Grid.SectionsTheory C05.Grid.VolumeTheory C05.ScoreDetection Clearance " \
+      "FrameBridge.Extraction " \
+      "C05.Sat.Saturation MRP.RecordLaws MRP.RecordEstimate MRP.RecordSelection WallFreezeTheory",
+      inputs, " ")
+    inputs[5]=inputs[5] ".{(0 + 1)}"
+    for (i in inputs) couplingInput[i]=arg inputs[i] ")"
+    split("7 4 1 1 1 1 1 1 1 1", multiplicity, " ")
   }
   # The nine intermediate Split tasks are ordinary theorems now. Retain
   # their external dependencies in first-use order, including VenueTask.
@@ -59,13 +69,13 @@ awk '
     highers+=higher
     couplingStep=("      (@_root_." $3 ")" in couplingInternal)
     couplingSteps+=couplingStep
+    twoLaws=($0=="public theorem " j "C05.Law.TwoLaws.{jv0, jv1} :")
+    lawSteps+=twoLaws
     pairSupply=($3==j "C04.PairSupply")
     padded=($3 ~ /[.]Join[.]Realize[.]PadLimitService[.]/)
     pads+=padded
     calbase=(index($3,j "C12.CalBase.")==1)
     calsteps+=calbase
-    film=($3 ~ /[.]Join[.]C05[.]Realize[.](Reel|FocusSpec|Exposure)$/)
-    films+=film
     diagonal=($3==j "C12.DiagonalTheory")
     diagonals+=diagonal
     axes=($3==j "C12.Synthesis")
@@ -109,25 +119,32 @@ awk '
     if (mixed) { sub(/Pen[.]FamilyService/, "Pen.Laws"); print; mixedlaws++ }
     familyargs++; next
   }
-  # The volume and witness proofs now use the grid estimates directly.
-  # Keep one copy of each shared input and check how often it occurred upstream.
+  # The two laws are used at one concrete universe pair in grid production.
+  twoLaws {
+    if ($0==arg "C05.Law.Tools.{jv1})") toolargs++
+    if ($0==arg "Orchard.Swing.{jv0, jv1})") { swingargs++; couplingUse[couplingInput[4]]++ }
+    if ($0==arg "FrameBridge.Extraction.{jv1})") couplingUse[couplingInput[5]]++
+    next
+  }
+  # Coupling applies the estimates and the initial construction directly.
   /[.]Join[.]HMat[.]RegionTheory[)]$/ && couplingStep { capargs++; next }
   couplingStep {
     if (/^      [(]@.*[)]$/) {
       if ($0 in couplingInternal) couplingLinks++
-      else if ($0=="      (@_root_." j "Sheet.UPTheory)") couplingSheet++
+      else if ($0==arg "Sheet.UPTheory)") couplingSheet++
+      else if ($0==c05 "Law.TwoLaws.{0, (0 + 1)})") lawUses++
       else couplingUse[$0]++
     }
     next
   }
   $0 in couplingInternal {
-    if (!couplingArgs++) for (i=1; i<=3; i++) print couplingInput[i]
+    if (!couplingArgs++) for (i=1; i<=10; i++) print couplingInput[i]
     next
   }
   END {
-    if (couplingSteps!=19 || couplingLinks!=21 || couplingSheet!=4 || couplingArgs!=6) exit 1
-    if (length(couplingUse)!=3 || couplingUse[couplingInput[1]]!=7 ||
-        couplingUse[couplingInput[2]]!=4 || couplingUse[couplingInput[3]]!=1) exit 1
+    if (couplingSteps!=30 || couplingLinks!=35 || couplingSheet!=6 || couplingArgs!=9) exit 1
+    if (lawSteps!=1 || lawUses!=1 || length(couplingUse)!=10) exit 1
+    for (i=1; i<=10; i++) if (couplingUse[couplingInput[i]]!=multiplicity[i]) exit 1
   }
   # Pair supply uses the angle bound only through Find.navigate and Find.advance.
   pairSupply && /[.]Join[.]HW[.]AR[.]AngleAPI[.]/ { pairAngles++; next }
@@ -148,19 +165,6 @@ awk '
     if (!calargs++) for (i=1; i<=calcount; i++) print calarg[i]
     next
   }
-  # The production proof uses variation, appending and saturation directly.
-  film {
-    if ($0=="      (@_root_." j "HMat.RegionTheory)") capargs++
-    if (/[.]Join[.]C05[.](Post[.](Variation|Appending)|Sat[.]Saturation)[)]$/) {
-      filmarg[++filmargs]=$0
-    }
-    next
-  }
-  $0=="      (@_root_." j "C05.Realize.Reel)" {
-    for (k=1; k<=filmargs; k++) print filmarg[k]
-    reels++; next
-  }
-  $0=="      (@_root_." j "C05.Realize.FocusSpec)" { focuses++; next }
   # C12.stage takes the Gram and pencil laws directly. C13.stage builds its seed directly.
   diagonal {
     if ($0=="      (@_root_." j "Eul.GramTheory)") grams++
@@ -182,11 +186,6 @@ awk '
   # Law.assemble now takes Clearance directly. Extraction uses the frame lemmas.
   orchard || law || frame { next }
   /[.]Join[.]FrameBridge[.](Transport|Attainment|Gap|Zoom|Sharp)[.]/ { frameargs++; next }
-  /[.]Join[.]C05[.]Law[.]Tools[.]/ { toolargs++; next }
-  /[.]Join[.]Orchard[.]Swing[.][{]jv0, jv1[}][)]$/ {
-    print "      (@_root_." j "Clearance)"
-    swingargs++; next
-  }
   threshold { next }
   /[.]Join[.]Energy[.]AdvancedEI[.][{]jv[01][}][)]$/ { thresholdargs++; next }
   higher { next }
@@ -224,7 +223,7 @@ awk '
   { print }
   END { if (pads!=1 || padargs!=1) exit 1 }
   END { if (calsteps!=9 || calinputs!=10 || calcount!=8 || calargs!=7) exit 1 }
-  END { if (films!=3 || filmargs!=3 || reels!=1 || focuses!=1) exit 1 }
+
   END { if (diagonals!=1 || grams!=1 || diagonalsUsed!=1 || syntheses!=1 || pens!=1 || synthargs!=1 || seeds!=1 || seedargs!=1) exit 1 }
   END { if (thresholds!=1 || thresholdargs!=1 || orchards!=3 || laws!=2 || frames!=5 || frameargs!=5 || toolargs!=1 || swingargs!=1) exit 1 }
   END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }

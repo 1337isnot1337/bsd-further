@@ -56,8 +56,8 @@ private lemma tilt_scalar (sq : A.quad E.x + i.border.D.quad E.q = b^2)
   ring
 
 variable
-  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 private lemma half_price (pin : b • u = i.border.C * E.q)
@@ -79,8 +79,6 @@ private lemma half_slope (nonzero : b ≠ 0) (pin : b • u = i.border.C * E.q)
     Patch.slope_eq, S.tilt_A, show half / (1+half) = -1 by norm_num [half],
     neg_one_smul, ← sub_eq_add_neg]
   rfl
-
-variable [Variation]
 
 private lemma price_bound {c z} (t : Term W i.axes c z)
     (w : W.Valid E.r A)
@@ -120,7 +118,6 @@ private lemma obtain_bound {c z} (hz : Kernel W i.axes c z)
   rw [← mul_assoc, mul_left_comm (n:ℝ), m, mul_neg_one, neg_mul] at hp
   exact (neg_neg _).symm.trans_le (neg_le_neg hp)
 
-omit [Appending] in
 private lemma slope_limit (p : P.Valid i.axes) :
     Tendsto (fun n => P.slope i.axes (S.tilt (half - mesh n))) atTop
       (𝓝 (P.slope i.axes (S.tilt half))) := by
@@ -153,10 +150,9 @@ end Spectator
 
 namespace Experiment
 variable
-  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
-variable [Variation]
 
 /-- All patches are sharp. -/
 theorem sharp (E : Experiment W G) (w : W.Valid E.r A) (p : P.Valid i.axes) : E.Sharp A i P := by

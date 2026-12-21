@@ -106,8 +106,8 @@ lemma pin_ext : W.k.Pin (E.axes i) (W.k S.key) (u + E.Z.adj * S.y) :=
     ((E.cross.adj.mul_pin S.step.right).mono Finset.subset_union_right)
 
 variable
-  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma eliminate {c z} (h : Term W i.axes c z) (w : W.Valid E.r A) {a : ℝ} (pos : 0 < 1+a) :
@@ -154,8 +154,8 @@ lemma profile_flat (a t : ℝ) :
   simp [tilt]
 
 variable
-  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma asym_flat (h : P.Valid i.axes) (a t : ℝ) :

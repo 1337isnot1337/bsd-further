@@ -82,8 +82,8 @@ namespace Experiment
 
 variable {E : Experiment W G}
 variable
-  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma chi_zero (hz : E.q = 0) (w : W.Valid E.r A) (nn : 0 ≤ A.quad E.x)
@@ -169,8 +169,8 @@ lemma sharp_bottom (p : P.Valid i.axes) (z : ∀ᶠ n in atTop, E.h i P A n = 0)
   rwa [miss_lo, hn]
 
 variable
-  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma sharp_zero (hz : E.q = 0) (p : P.Valid i.axes) (w : W.Valid E.r A) :

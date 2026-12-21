@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Shear
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.AppendingProof
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Good
 import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Support
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.PP
@@ -56,8 +56,7 @@ theorem weatherValid (h : G.OK W) (i : G.Tree W) (hx : 0 ≤ X)
   (stageValid h i).flow (lifted h hx)
 
 variable [C.Linear KB] [W.Good]
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
-variable [Variation]
+variable [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
 
 theorem weatherMassCont (h : G.OK W) (i : G.Tree W) {c : Carrier C} {u} (hu : Term W i.axes c u)
     : ContinuousOn (fun X => (weather i X).border.mass i.axes u) (Set.Ici 0) := by
@@ -149,8 +148,7 @@ theorem g_zero : F.shift.g 0 = (G.orchard W).g := by
   rfl
 
 variable [C.Linear KB] [W.Good]
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
-variable [Appending]
+variable [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
 
 theorem mass_stable
     (hx : 0 ≤ X) {i j : G.Tree W} (le : i ≤ j) {c : Carrier C} {u} (hu : Term W i.axes c u)

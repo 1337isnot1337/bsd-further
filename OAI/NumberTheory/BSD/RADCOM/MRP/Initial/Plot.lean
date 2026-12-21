@@ -1,6 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Service
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Grove
+public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Seed
+public import OAI.NumberTheory.BSD.RADCOM.MRP.Catalytic
+public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Empty
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldGood
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Backdrop
 
 @[expose] public section
@@ -147,34 +152,5 @@ structure Plot.Valid [C.Tensor] [C.Rectangle] [C.Length] (M : Plot C R) (W : Wor
     extends M.Space W, M.Testing W, M.Design W where
   taped {Λ : Type} [Fintype Λ] (X : C.Stack Λ) (π : Λ → Equiv.Perm (Fin R))
     : ∃ a : Tape M W X π, a.Valid
-
-/--
-Construction of the plot. Site count (thus permutation size) is allowed to be
-specified only after choosing a uniform rectangle count.
--/
-class Plotting : Prop where
-  create
-    {T : Tower} [T.Laws]
-    {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Tensor] [C.Rectangle] [C.Biexact]
-    [C.ProductLength] [C.Linear KB] [C.Compatible KB]
-    {W : World T C} [W.Good]
-    (hbase : W.base.IsTwo W.k W.pool true) (htri : TensorTriangles W.empty W.k W.pool)
-    {work : Set ℕ} (hwork : work ⊆ W.pool) (hinf : ∀ b : Bool, {i ∈ work | W.k i = b}.Infinite)
-    {η : ℝ} (hη : 0 < η)
-    : ∃ m : ℕ, ∀ R ≥ 2, ∃ M : Plot C R, M.work = work ∧ M.Valid W ∧ (M.test 4).Approx m η
-
-/-- The lift formula gives PP terms. -/
-class TapeTerms : Prop where
-  fresh
-    {T : Tower} [T.Laws]
-    {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Tensor] [C.Rectangle] [C.Biexact]
-    [C.ProductLength] [C.Linear KB] [C.Compatible KB]
-    {W : World T C} [W.Good]
-    {Λ : Type} [Fintype Λ]
-    {R : ℕ} {M : Plot C R} {X : C.Stack Λ} {π : Λ → Equiv.Perm (Fin R)} {a : Tape M W X π}
-    (h : a.Valid)
-    (r)
-    {U} (hu : U ≤ X.total.full)
-    : Term W M.axes (M.carrier X π r) (a.lift r U)
 
 end OAI.NumberTheory.BSD.RADCOM.MRP.Initial
