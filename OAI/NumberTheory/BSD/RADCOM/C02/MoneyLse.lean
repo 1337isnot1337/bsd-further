@@ -4,14 +4,15 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Money
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Defs
 
-import OAI.NumberTheory.HeckeWeil.T.Norm.Mixed
+import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 
 /-!
 # Soft maxima (log-sum-exp) of money
 
-`lse s p`: soft maximum at width `s` (nonnegative).
-`bill_soft` commutes this with billing. Uses the width Lipschitz
-constant log(arity), adequate since the arity is fixed.
+For a fixed nonnegative width, `lse_bill` shows that taking a soft maximum
+commutes with billing. For any positive tolerance, the finitely many input
+bounds hold simultaneously. Monotonicity and translation by a constant
+then give the same tolerance for the soft maximum.
 -/
 
 noncomputable section
