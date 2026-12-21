@@ -55,6 +55,7 @@ awk '
     highers+=higher
     couplingStep=("      (@_root_." $3 ")" in couplingInternal)
     couplingSteps+=couplingStep
+    pairSupply=($3==j "C04.PairSupply")
     threshold=($3 ~ /[.]Join[.]Energy[.]AdvancedEI[.][{]jv0[}]$/)
     thresholds+=threshold
     orchard=($3 ~ /[.]Join[.]Orchard[.](Dynamics|Retention|EnergyInput)[.]/)
@@ -112,6 +113,9 @@ awk '
     if (length(couplingUse)!=6) exit 1
     for (i=1; i<=6; i++) if (couplingUse[couplingInput[i]]!=(i==4 ? 2 : 1)) exit 1
   }
+  # Pair supply uses the angle bound only through Find.navigate and Find.advance.
+  pairSupply && /[.]Join[.]HW[.]AR[.]AngleAPI[.]/ { pairAngles++; next }
+  END { if (pairAngles!=1) exit 1 }
   # The swing and variation proofs apply the exact threshold bound directly.
   # Law.assemble now takes Clearance directly. Extraction uses the frame lemmas.
   orchard || law || frame { next }

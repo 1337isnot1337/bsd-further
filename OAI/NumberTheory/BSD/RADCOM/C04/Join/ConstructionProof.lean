@@ -18,17 +18,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Scaled
 namespace OAI.NumberTheory.BSD.RADCOM.C04
 open Join FA Lift OAI.NumberTheory.HeckeWeil AR Coh Filter
 
-private lemma readyBay [RecognitionAPI.{1}] {p : Triple} {E : Curve} {t : Tariff E}
-    {ι : Type} {U : Ultrafilter ι} {e : ι → Engine} {Λ : ι → ℝ} {W : Coh} [W.Coords]
-    (h : Sourced p E t U e Λ)
-    (r : ∀ A : ∀ i, (e i).stage.F,
-      Receives W U (fun i => (e i).stage.arch (A i)) Λ) :
-    ∃ B : Bay, B.Incoming p t ∧ B.Receives W := by
-  obtain ⟨A, C,ε, hC, hε, height, L, R, _, _, a,δ, D, Z, d, pair, _, valid, got, hd, tr⟩ := h
-  exact ⟨{ L := R, cost := _, good := tr.good, δ := _ },
-    ⟨L, _, a, δ, pair, tr.cost, tr.sectors, D, Z, valid, got⟩,
-    (r A).receiver C hC ε hε height d hd⟩
-
 public theorem construction
     [Curve.PacketFields] [RecognitionAPI.{1}] [PairSupply] [Receive] [Assembly] [Recovery.Theorem]
     [SatTheory] [ReturnTheory.{0}] [CoordTheory] [RestrictionTheory] [PacketRF.Transport]
@@ -48,15 +37,8 @@ public theorem construction
         D₀
         (by
           intro p
-          obtain ⟨ι, U, _, e, Λ, ok, hK, hΛ, all⟩ := supply s ne p
-          obtain ⟨X, x, hx, rec⟩ :=
-            Receive.receive U D₀ _ hK
-              (fun i => (e i).stage)
-              (fun i => (ok i).refined)
-              (fun i => (ok i).productive)
-              (fun i => (ok i).book)
-              Λ (hΛ.mono fun i hi => zero_lt_one.trans_le hi)
-          exact ⟨X, x, hx, fun i => readyBay (all i i.property) rec⟩)
+          obtain ⟨X, x, hx, all⟩ := supply s ne p
+          exact ⟨X, x, hx, fun i => all i i.property⟩)
     have := ready.dense
     have := ready.trimmed
     have := ready.scaled
