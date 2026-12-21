@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Zoom
-public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Outer
+public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Scales
+public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Iteration
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Whisker
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Shear
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Ultra

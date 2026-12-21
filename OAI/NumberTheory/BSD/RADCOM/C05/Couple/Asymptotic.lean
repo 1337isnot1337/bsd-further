@@ -1,8 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Final
+public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Padded
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldGood
+public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Tests
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
+import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Collapse
+import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldTail
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.RunsBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
 
@@ -118,32 +122,46 @@ private theorem padded_limit
 
 end
 
-public theorem asymptote [SplitTheory] [AtomAPI] [VolumeDensity] [FiniteWitness] : Asymptote where
-  extract {T} _ {C} _ {k _ p} hp _ hc {Y} hy hz {b} hb {U} hu := by
-    obtain ⟨r, hr⟩ := exists_refine hu
-    obtain ⟨M, η, hη, get⟩ := FiniteWitness.get hp hc hy hz hb
-    choose W h hw prof flat bound away diag using fun n => get (r n)
-    obtain ⟨κ, hκ, lim⟩ := tendsto_hinge hr prof flat M bound
-    have κpos : 0 < κ := by
-      by_contra! he
-      obtain rfl : κ = 0 := he.antisymm hκ
-      have := le_of_tendsto (lim 1 one_pos) (.of_forall away)
-      norm_num at this
-      linarith only [this, hη]
-    refine ⟨W, hw, Real.sqrt κ, Real.sqrt_pos.mpr κpos, padded_limit hp hb hw hκ ?_⟩
-    intro a ha t ht
-    have prod := tendsto_finsetProd Finset.univ (fun i _ => lim (t i) (ht i))
-    have eps := hr.err.const_mul (b : ℝ)
-    rw [mul_zero] at eps
-    have tests : ∀ᶠ n in (U : Filter ℕ), ∀ i, t i ∈ (r n).tests :=
-      eventually_all.mpr (fun i => hr.tests (ht i))
-    have sandwich := tests.mono (fun n hnt => abs_sub_le_iff.mp (diag n a ha t hnt))
-    have lo := prod.sub eps
-    have hi := prod.add eps
-    rw [sub_zero] at lo
-    rw [add_zero] at hi
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' lo hi
-      (sandwich.mono fun _ h => sub_le_comm.mp h.2)
-      (sandwich.mono fun _ h => sub_le_iff_le_add'.mp h.1)
+public theorem coupledLimit [SplitTheory] [AtomAPI] [VolumeDensity] [FiniteWitness]
+    [Grid.SectionsTheory] [Grid.VolumeTheory]
+    {T : Tower} [T.Laws] {C : Sheet} [Ambient C] {Y : World T C} [Y.Good]
+    {p : Pairs} (hp : p.Valid Y.k Y.pool)
+    {col : Color} (hc : ∀ i ∈ Y.pool, Y.k i = true → color i = col)
+    (hz : GridOutput Y.k p Y.toPadGrid) {b : ℕ} (hb : 2 ≤ b)
+    {U : Ultrafilter ℕ} (hu : (U : Filter ℕ) ≤ atTop)
+    : ∃ V r c,
+      Padded.CoupledLimit (T := T) V Y.k p b ⟨fun s => (Y.grid s).wall ∅, fun s t => Y.mul s t ∅ ∅⟩
+        U r c := by
+  have hy : Y.toPadGrid.Trailing Y.k p.pad := ⟨World.tail _ _ hp.pad_sub, hp.pad_kind⟩
+  obtain ⟨r, hr⟩ := exists_refine hu
+  obtain ⟨M, η, hη, get⟩ := FiniteWitness.get hp hc hy hz hb
+  choose W h hw prof flat bound away diag using fun n => get (r n)
+  obtain ⟨κ, hκ, lim⟩ := tendsto_hinge hr prof flat M bound
+  have κpos : 0 < κ := by
+    by_contra! he
+    obtain rfl : κ = 0 := he.antisymm hκ
+    have := le_of_tendsto (lim 1 one_pos) (.of_forall away)
+    norm_num at this
+    linarith only [this, hη]
+  choose V laws rk using fun n => collapse hp (hw n)
+  refine ⟨V, fun n => ((W n).ground.massAt (p.run Y.k 0 b))⁻¹, Real.sqrt κ, laws,
+    Real.sqrt_pos.mpr κpos, fun n => inv_pos.mpr (hw n).pos, ?_⟩
+  intro s A hs hA
+  simp only [rk, ← div_eq_inv_mul]
+  refine padded_limit hp hb hw hκ ?_ s hs A hA
+  intro a ha t ht
+  have prod := tendsto_finsetProd Finset.univ (fun i _ => lim (t i) (ht i))
+  have eps := hr.err.const_mul (b : ℝ)
+  rw [mul_zero] at eps
+  have tests : ∀ᶠ n in (U : Filter ℕ), ∀ i, t i ∈ (r n).tests :=
+    eventually_all.mpr (fun i => hr.tests (ht i))
+  have sandwich := tests.mono (fun n hnt => abs_sub_le_iff.mp (diag n a ha t hnt))
+  have lo := prod.sub eps
+  have hi := prod.add eps
+  rw [sub_zero] at lo
+  rw [add_zero] at hi
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' lo hi
+    (sandwich.mono fun _ h => sub_le_comm.mp h.2)
+    (sandwich.mono fun _ h => sub_le_iff_le_add'.mp h.1)
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Couple
