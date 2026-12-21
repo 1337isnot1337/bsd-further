@@ -33,9 +33,9 @@ def Dall := n.D.extend n.L.U
 /-- Active box. -/
 def box := active n.p n.c
 
-def e := 2*n.c*n.p.T
+def e := 2 * n.c * n.p.T
 
-def error := 6*n.A * (1/n.p.L^5) + n.e*n.ρ
+def error := 6 * n.A * (1 / n.p.L ^ 5) + n.e * n.ρ
 
 namespace Good
 variable {n} (h : n.Good)
@@ -48,15 +48,15 @@ theorem e_pos : 0 < n.e :=
   mul_pos (mul_pos (by norm_num) h.c) n.p.T_pos
 
 theorem budget_pos : 0 < n.budget := by
-  linarith only [h.budget,h.A_pos,h.ridge.nonneg]
+  linarith only [h.budget, h.A_pos, h.ridge.nonneg]
 
 theorem error_nonneg : 0 ≤ n.error :=
   add_nonneg (mul_nonneg (mul_nonneg (by norm_num) h.A_pos.le)
     (one_div_nonneg.mpr (pow_nonneg n.p.L_pos.le _))) (mul_nonneg h.e_pos.le h.ρ)
 
-theorem deep : 4*n.A ≤ n.c*n.p.T*n.p.L^5 := by
-  rw [mul_comm 4,pow_add n.p.L 3 2, ← mul_assoc]
-  exact mul_le_mul_of_nonneg_left (by show 4 ≤ n.p.L^2; money) h.A_pos.le
+theorem deep : 4 * n.A ≤ n.c * n.p.T * n.p.L ^ 5 := by
+  rw [mul_comm 4, pow_add n.p.L 3 2, ← mul_assoc]
+  exact mul_le_mul_of_nonneg_left (by show 4 ≤ n.p.L ^ 2; money) h.A_pos.le
 
 theorem reg : W.Register n.L.U := h.lodge.register_U
 
@@ -323,7 +323,7 @@ private theorem age_rect (B) (i : Fin n.P.n) (r s u) :
     (age_le B h.placement.pos i.isLt) r s) le_rfl).trans (h.rectangle ..)
 
 private theorem basic (B) (i : Fin n.P.n) (r s) {t}
-    (ht : t ≤ s+n.budget - 2*n.A) :
+    (ht : t ≤ s + n.budget - 2 * n.A) :
     n.Z.inAge n.D B n.P.n (i.val + 1) r s * (W.H n.L.U).full ≤ n.posting t B 0 := by
   rw [← h.horizon_floor r]
   exact (h.age_rect ..).trans (h.lowerChord.anti ht B 0)
@@ -339,21 +339,21 @@ include test
 private theorem good_cell (i : Fin n.P.n) (r : R)
     {s} (hs : s ∈ jumps n.Z.crown) {C}
     (cx : C ≤ n.D.full B 0)
-    (above : ∀ t > s, n.Z.inAge n.D B n.P.n (i.val+1) r t ≤ C) :
+    (above : ∀ t > s, n.Z.inAge n.D B n.P.n (i.val + 1) r t ≤ C) :
     CellMatch (W.H (n.D.S B 0)) (W.H n.L.U)
       (atZero n.Λ B) (atZero (cyl n.omission n.L.U) B) (atZero n.posting B) (n.horizon r)
       (n.P.V B 0) (n.L.I r) (n.P.B r i)
-      (n.Z.inAge n.D B n.P.n (i.val+1) r s) C
-      (s+n.budget) (2*n.A) n.L.theta (n.P.k i) (n.e*n.ρ) where
+      (n.Z.inAge n.D B n.P.n (i.val + 1) r s) C
+      (s + n.budget) (2 * n.A) n.L.theta (n.P.k i) (n.e * n.ρ) where
   upper := n.dall_full B 0 ▸ h.upperChord.at_zero B
   omitted := n.dall_full B 0 ▸ (h.omittedChord.cylinder h.drum h.reg).at_zero B
   interlace := by
-    rw [omission,← h.plain_bright.prism_cyl h.drum h.reg]
+    rw [omission, ← h.plain_bright.prism_cyl h.drum h.reg]
     exact fun t => h.full_input.prism_le h.dall h.d (b := 2 * n.A)
       (h.plain_bright.cylinder h.drum h.reg)
       h.A_pos.le h.highAll (by linarith only [h.d_le]) n.box.mass t B 0
   interlace' := by
-    rw [omission,← h.plain_bright.prism_cyl h.drum h.reg]
+    rw [omission, ← h.plain_bright.prism_cyl h.drum h.reg]
     exact fun t => (h.plain_bright.cylinder h.drum h.reg).prism_le h.dall h.d (b := 2 * n.A)
       h.full_input h.A_pos.le h.lowAll (by linarith only [h.d_le]) n.box.mass t B 0
   lower := n.dall_full B 0 ▸ h.lowerChord.at_zero B
@@ -368,8 +368,8 @@ private theorem good_cell (i : Fin n.P.n) (r : R)
     linarith only [h.scores.crown.jump_lower (h.ridge.crown_floor) hs, h.budget, h.A_pos]
   nested := h.placement.contains ..
   bind := h.placement.le ..
-  len_i := by rw [W.rk_H,h.lodge.len_I]
-  len_b := by rw [W.rk_H,h.placement.len]
+  len_i := by rw [W.rk_H, h.lodge.len_I]
+  len_b := by rw [W.rk_H, h.placement.len]
   le := h.k _
   fi := UniformMask.of_blind (h.lodge.regular_I r).le
     (n.L.Blind (n.D.S B 0))
@@ -381,24 +381,24 @@ private theorem good_cell (i : Fin n.P.n) (r : R)
   gb := h.omitted_mask (h.placement.le ..) (h.placement.len ..)
   rectangle := fun _ => h.age_rect ..
   shallow := by
-    obtain ⟨t,st,l⟩ := test.shallow r i s
+    obtain ⟨t, st, l⟩ := test.shallow r i s
     exact ⟨_, mul_le_mul' (above t st) le_rfl, l, h.basic _ _ _ _ (by linarith only [st])⟩
   deep := by
-    exact ⟨_,mul_le_mul' (above _ (by linarith only [h.A_pos,h.deep])) le_rfl,
+    exact ⟨_, mul_le_mul' (above _ (by linarith only [h.A_pos, h.deep])) le_rfl,
       test.deep .., h.basic _ _ _ _ (by linarith only [h.deep])⟩
 
-variable {M : ℝ} (high : 2*n.budget ≤ M)
+variable {M : ℝ} (high : 2 * n.budget ≤ M)
 include high
 
 private theorem step (i : Fin n.P.n) (r : R) {s}
     (hs : s ∈ jumps n.Z.crown) {C}
     (cx : C ≤ n.D.full B 0)
-    (above : ∀ t > s, n.Z.inAge n.D B n.P.n (i.val+1) r t ≤ C) :
-    let C' := C ⊔ n.Z.inAge n.D B n.P.n (i.val+1) r s
+    (above : ∀ t > s, n.Z.inAge n.D B n.P.n (i.val + 1) r t ≤ C) :
+    let C' := C ⊔ n.Z.inAge n.D B n.P.n (i.val + 1) r s
     let k := n.P.k i
     let p := fun X => capital (atZero n.Λ B) (atZero n.posting B) (n.P.V B 0) M k
       (X * (W.H n.L.U).full)
-    p C' - p C ≤ (W.r n.L.U * (n.error - k*(M + n.budget)) - W.r n.L.U * k * s) *
+    p C' - p C ≤ (W.r n.L.U * (n.error - k * (M + n.budget)) - W.r n.L.U * k * s) *
       (len C' - len C) := by
   refine ((h.good_cell test i r hs cx above).bound
     (Chord.zero_ceil ((h.full_input.prism_ceil h.dall h.d (by linarith only [h.budget_pos])
@@ -413,8 +413,8 @@ private theorem bin (i : Fin n.P.n) :
     let p := fun X => margin (atZero n.Λ B) (atZero n.posting B) M
       ((X * (W.H n.L.U).full) ⊓ n.P.V B 0)
     let g := n.D.page B n.P.n
-    p (g (i.val+1)) - p (g i.val) ≤
-      W.r n.L.U * (n.error - n.P.k i * M) * (len (g (i.val+1)) - len (g i.val)) := by
+    p (g (i.val + 1)) - p (g i.val) ≤
+      W.r n.L.U * (n.error - n.P.k i * M) * (len (g (i.val + 1)) - len (g i.val)) := by
   have avg (j) (hj : j ≤ n.P.n) :
       reward (atZero n.Λ B) (n.D.page B n.P.n j * (W.H n.L.U).full) =
         len (n.D.page B n.P.n j) * W.r n.L.U * n.Dall.mean n.Λ := by
@@ -427,7 +427,7 @@ private theorem bin (i : Fin n.P.n) :
       (X * (W.H n.L.U).full)) _ _ (fun r s hs C cx above => h.step test high i r hs cx above)
   unfold capital at tel
   rw [avg _ i.isLt, avg _ i.isLt.le] at tel
-  have w : 0 ≤ len (n.D.page B n.P.n (i.val+1)) - len (n.D.page B n.P.n i.val) := by
+  have w : 0 ≤ len (n.D.page B n.P.n (i.val + 1)) - len (n.D.page B n.P.n i.val) := by
     rw [h.drum.page_width h.placement.pos]
     exact div_nonneg (W.r_nonneg _) (Nat.cast_nonneg _)
   dsimp only
@@ -439,12 +439,12 @@ private theorem bin (i : Fin n.P.n) :
 private theorem total_reward (v : n.Dall.Stable B (n.P.V B)) :
     reward (atZero n.Λ B) (n.P.V B 0) - reward (atZero n.posting B) (n.P.V B 0) ≤
       n.error * W.r (n.Dall.S B 0) +
-      M * (len (n.P.V B 0) - W.r (n.Dall.S B 0)*(𝔼 i, n.P.k i)) := by
+      M * (len (n.P.V B 0) - W.r (n.Dall.S B 0) * (𝔼 i, n.P.k i)) := by
   have t := h.drum.telescope_pages h.placement.pos
     (fun X => margin (atZero n.Λ B) (atZero n.posting B) M
       ((X * (W.H n.L.U).full) ⊓ n.P.V B 0))
     (fun i => W.r n.L.U * (n.error - n.P.k i * M)) (h.bin test high)
-  let : Nonempty (Fin n.P.n) := ⟨⟨0,h.placement.pos⟩⟩
+  let : Nonempty (Fin n.P.n) := ⟨⟨0, h.placement.pos⟩⟩
   rw [← n.dall_full, inf_eq_right.mpr (v.le_full _), Cut.bot_mul_cut, bot_inf_eq,
     ← Finset.mul_expect, Finset.expect_sub_distrib, ← Finset.expect_mul,
     Finset.expect_const Finset.univ_nonempty] at t
@@ -456,25 +456,25 @@ omit high
 
 private theorem local_rank (v : n.Dall.Stable B (n.P.V B)) :
     W.r (n.Dall.S B 0) * n.L.theta ≤ len (n.P.V B 0) := by
-  have : Nonempty (Fin n.P.n) := ⟨⟨0,h.placement.pos⟩⟩
+  have : Nonempty (Fin n.P.n) := ⟨⟨0, h.placement.pos⟩⟩
   have low : n.L.theta ≤ 𝔼 i, n.P.k i :=
     (Finset.expect_const Finset.univ_nonempty _).symm.trans_le
       (Finset.expect_le_expect fun i _ => h.k i)
   refine (mul_le_mul_of_nonneg_left low (W.r_nonneg _)).trans ?_
   by_contra! bad
-  let k := W.r (n.Dall.S B 0)*(𝔼 i, n.P.k i) - len (n.P.V B 0)
+  let k := W.r (n.Dall.S B 0) * (𝔼 i, n.P.k i) - len (n.P.V B 0)
   let q := n.error * W.r (n.Dall.S B 0) -
     (reward (atZero n.Λ B) (n.P.V B 0) - reward (atZero n.posting B) (n.P.V B 0))
-  obtain ⟨M,lt⟩ := exists_gt (max (2*n.budget) (q/k))
-  obtain ⟨lo,hi⟩ := max_lt_iff.mp lt
+  obtain ⟨M, lt⟩ := exists_gt (max (2 * n.budget) (q / k))
+  obtain ⟨lo, hi⟩ := max_lt_iff.mp lt
   have e := (div_lt_iff₀ (show 0 < k from sub_pos.mpr bad)).mp hi
   unfold q k at e
   linarith only [e, h.total_reward test lo.le v]
 
 theorem ordinary (v : n.Dall.Stable B (n.P.V B)) :
     reward (atZero n.Λ B) (n.P.V B 0) - reward (atZero n.posting B) (n.P.V B 0) ≤
-      (n.error + 2*n.c) * W.r (n.Dall.S B 0) := by
-  have rank : len (n.P.V B 0) - W.r (n.Dall.S B 0)*(𝔼 i, n.P.k i) ≤
+      (n.error + 2 * n.c) * W.r (n.Dall.S B 0) := by
+  have rank : len (n.P.V B 0) - W.r (n.Dall.S B 0) * (𝔼 i, n.P.k i) ≤
       W.r (n.Dall.S B 0) * (n.c / n.budget) := by
     rw [sub_le_iff_le_add', ← mul_add]; exact test.rank
   refine (h.total_reward test le_rfl v).trans ?_
@@ -492,7 +492,7 @@ theorem rank :
 theorem bill_le :
     n.Dall.bill n.box (atBox n.Λ n.box) (n.P.V n.box) -
       n.Dall.bill n.box (atBox n.posting n.box) (n.P.V n.box) ≤
-      n.box.nuHi * (n.error + 2*n.c) * W.r (n.Dall.S n.box 0) :=
+      n.box.nuHi * (n.error + 2 * n.c) * W.r (n.Dall.S n.box 0) :=
   h.upperChord.bill_compare h.dall h.lowerChord (h.full_input.prism_nn h.dall h.d h.fullLow _)
     (h.pitched.posted_nn (h.floor h.e_le)) h.placement.splits
     (add_nonneg h.error_nonneg (by linarith only [h.c]))
