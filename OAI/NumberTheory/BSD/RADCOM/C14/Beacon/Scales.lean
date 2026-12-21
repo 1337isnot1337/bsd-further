@@ -57,15 +57,79 @@ lemma B_dvd_N (j) : B q ∣ N q j := dvd_mul_right ..
 
 lemma h₀_real : (h₀ q : ℝ) = 1 / f q := by unfold h₀; push_cast; rfl
 
-lemma h₀_bounds : 0 < (h₀ q : ℝ) ∧ (h₀ q : ℝ) < 0.01 := by rw [h₀_real]; money
+/-! ### Sizes of the grid parameters
 
-lemma β_lower : 1e40 ≤ β q := by money
+Since `q.t ≥ 10 ^ 100`, `X = 2 ^ t` exceeds both `t` and `10 ^ 120`.
+Then `H = X ^ t`, `B = X ^ (t + 1)` and `f = B ^ 16`. -/
+
+lemma H_real : (H q : ℝ) = q.X ^ q.t := by simp [H, Param.X]
+
+lemma B_real : (B q : ℝ) = q.X ^ (q.t + 1) := by simp [B, H, Param.X, pow_succ]
+
+lemma f_real : (f q : ℝ) = (B q : ℝ) ^ 16 := by simp [f]
+
+/-- `t < 2 ^ t = X`. -/
+lemma t_lt_X : (q.t : ℝ) < q.X := by
+  rw [Param.X_eq]; exact_mod_cast Nat.lt_two_pow_self
+
+/-- `X = 2 ^ t ≥ 2 ^ 400 ≥ 10 ^ 120`. -/
+lemma X_ge : (10 : ℝ) ^ 120 ≤ q.X := by
+  rw [Param.X_eq]
+  calc (10 : ℝ) ^ 120 = ((10 : ℝ) ^ 60) ^ 2 := by ring
+    _ ≤ ((2 : ℝ) ^ 200) ^ 2 := by
+      gcongr; exact_mod_cast (by norm_num : (10 : ℕ) ^ 60 ≤ 2 ^ 200)
+    _ = 2 ^ (200 * 2) := (pow_mul _ _ _).symm
+    _ ≤ 2 ^ q.t := pow_le_pow_right₀ (by norm_num) ((by norm_num : 200 * 2 ≤ 10 ^ 100).trans q.t_ge)
+
+/-- `B = X ^ (t + 1) ≥ X ^ 20` because `t ≥ 19`. -/
+lemma X_pow_le_B : q.X ^ 20 ≤ B q := by
+  have ht : 19 ≤ q.t := (by norm_num : 19 ≤ 10 ^ 100).trans q.t_ge
+  rw [B_real]; exact pow_le_pow_right₀ q.one_lt_X.le (by omega)
+
+/-- `log X ≥ log 2 ≥ 1 - 1 / 2` because `X ≥ 2`. -/
+lemma half_le_log_X : 1 / 2 ≤ log q.X := by
+  have h2 := Real.one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 2)
+  have hX := X_ge q
+  have := Real.log_le_log (by norm_num : (0 : ℝ) < 2) (by linarith)
+  norm_num at h2
+  linarith
+
+lemma log_B_sq : log ((B q : ℝ) ^ 2) = 2 * (q.t + 1) * log q.X := by
+  rw [B_real, ← pow_mul, Real.log_pow]; push_cast; ring
+
+lemma log_B_sq_pos : 0 < log ((B q : ℝ) ^ 2) := by
+  rw [log_B_sq]; exact mul_pos (by positivity) (by linarith [half_le_log_X q])
+
+/-- `√√u ≤ v` as soon as `u ≤ v ^ 4`. -/
+lemma sqrt_sqrt_le {u v : ℝ} (hv : 0 ≤ v) (h : u ≤ v ^ 4) : √√u ≤ v := by
+  rw [Real.sqrt_le_left hv, Real.sqrt_le_left (by positivity), ← pow_mul]
+  exact h
+
+/-- `f = B ^ 16 ≥ B ≥ X ≥ 10 ^ 120`, so `h₀ = 1 / f ≤ 10 ^ -120`. -/
+lemma h₀_bounds : 0 < (h₀ q : ℝ) ∧ (h₀ q : ℝ) < 0.01 := by
+  have hB : q.X ≤ B q :=
+    (le_self_pow₀ q.one_lt_X.le (by norm_num)).trans (X_pow_le_B q)
+  have hf : (B q : ℝ) ≤ f q := by
+    rw [f_real]; exact le_self_pow₀ (q.one_lt_X.le.trans hB) (by norm_num)
+  have hX := X_ge q
+  rw [h₀_real]
+  exact ⟨div_pos one_pos (by linarith), by rw [div_lt_iff₀ (by linarith)]; linarith⟩
+
+/-- `log (B ^ 2) = 2 * (t + 1) * log X ≥ t ≥ 10 ^ 100` since `log X ≥ 1 / 2`,
+so `β ≥ 10 ^ 8 * 10 ^ 50`. -/
+lemma β_lower : 1e40 ≤ β q := by
+  have ht : (10 : ℝ) ^ 100 ≤ q.t := by exact_mod_cast q.t_ge
+  have hL := half_le_log_X q
+  have h : (1e32 : ℝ) ≤ √(log ((B q : ℝ) ^ 2)) := by
+    rw [Real.le_sqrt' (by norm_num), log_B_sq]
+    nlinarith
+  rw [β]; linarith
 
 lemma β_one : 1 ≤ β q := le_trans (by norm_num) (β_lower q)
 lemma β_pos : 0 < β q := lt_of_lt_of_le zero_lt_one (β_one q)
 
 lemma base_var : (β q)⁻¹ ^ 2 * log ((B q : ℝ)^2) = 1e-16 := by
-  have hl : 0 < log ((B q : ℝ)^2) := by money
+  have hl : 0 < log ((B q : ℝ)^2) := log_B_sq_pos q
   rw [β, inv_pow, mul_pow, sq_sqrt hl.le]
   field_simp
   norm_num
@@ -83,8 +147,13 @@ lemma refine_error :
     have h₂ := q.r_pos
     rw [B, Nat.cast_mul, mul_pow, log_mul (by positivity) (by positivity)]
     ring
-  rw [this]
-  money
+  -- `log (r ^ 2) / (10 ^ 16 * log (B ^ 2)) = 1 / (10 ^ 16 * (t + 1))` and `t ≥ 10 ^ 100`.
+  have ht : (10 : ℝ) ^ 100 ≤ q.t := by exact_mod_cast q.t_ge
+  have hL := half_le_log_X q
+  rw [this, β, inv_pow, mul_pow, sq_sqrt (log_B_sq_pos q).le, log_B_sq,
+    show log ((q.r : ℝ) ^ 2) = 2 * log q.X by rw [Real.log_pow]; rfl,
+    inv_mul_le_iff₀ (mul_pos (by norm_num) (mul_pos (by positivity) (by linarith)))]
+  nlinarith [mul_le_mul_of_nonneg_right ht (by linarith : (0 : ℝ) ≤ log q.X)]
 
 /-- Gaussian tail scale coefficient, before multiplying by fourth root
 of torus distance (and extra factor 16 for calls at that strike). -/
@@ -107,14 +176,35 @@ J dominates packet cost constant as well. -/
 @[money_unfold] def fee (q : Param) (J d b w n : ℝ) : ℝ :=
   eta q J d b w + 2 * loss J d w (depth d w n)
 
-lemma scale_one {d b : ℝ} (hd : 1 ≤ d) (hb : 1 ≤ b) : 1 ≤ scale q d b := by money
+lemma one_le_H : (1 : ℝ) ≤ H q := by exact_mod_cast NeZero.pos (H q)
+
+/-- `H = X ^ t ≥ X ≥ 2`. -/
+lemma two_le_H : (2 : ℝ) ≤ H q := by
+  have ht : 1 ≤ q.t := (by norm_num : 1 ≤ 10 ^ 100).trans q.t_ge
+  rw [H_real]
+  exact le_trans (by linarith [X_ge q]) (le_self_pow₀ q.one_lt_X.le (by omega))
+
+/-- `log (H ^ 2) ≥ 0` and `4 * H * d * b ≥ 1`, so `scale ≥ 1000 * 1 * 1`. -/
+lemma scale_one {d b : ℝ} (hd : 1 ≤ d) (hb : 1 ≤ b) : 1 ≤ scale q d b := by
+  have hH := one_le_H q
+  have hl : 0 ≤ log ((H q : ℝ) ^ 2) := Real.log_nonneg (one_le_pow₀ hH)
+  have h4 : 1 ≤ 4 * (H q : ℝ) * d * b :=
+    one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by linarith) hd) hb
+  have hs : 1 ≤ √√(4 * (H q : ℝ) * d * b) :=
+    Real.one_le_sqrt.mpr (Real.one_le_sqrt.mpr h4)
+  unfold scale
+  nlinarith
 
 lemma eta_nonneg {J d b w : ℝ} (hd : 1 ≤ d) (hb : 1 ≤ b) : 0 ≤ eta q J d b w := by
   have : 0 ≤ scale q d b := zero_le_one.trans (scale_one _ hd hb)
   unfold eta; positivity
 
 lemma log_nonneg₂ {d w a : ℝ} (hd : 1 ≤ d) (hw : 1 ≤ w) (ha : a ∈ Set.Ioc 0 1) :
-    0 ≤ log (2*d*w/a) := by money
+    0 ≤ log (2*d*w/a) := by
+  -- `a ≤ 1 ≤ d * w ≤ 2 * d * w`
+  apply Real.log_nonneg
+  rw [le_div_iff₀ ha.1, one_mul]
+  nlinarith [one_le_mul_of_one_le_of_one_le hd hw, ha.2]
 
 lemma loss_nonneg {J d w a : ℝ} (hJ : 0 ≤ J) (hd : 1 ≤ d) (hw : 1 ≤ w)
     (ha : a ∈ Set.Ioc 0 1) : 0 ≤ loss J d w a := by
@@ -147,9 +237,29 @@ lemma sum_loss {J w a : ℝ} (hJ : 0 ≤ J) {d : ℕ} (hd : 1 ≤ (d:ℝ)) (hw :
 /-- Width used in passing from N to 2N. -/
 @[money_unfold] def width (q : Param) (j : ℕ) : ℝ := (N q j : ℝ)^2 / (q.X * 2^j)
 
-lemma width_one (j : ℕ) : 1 ≤ width q j := by money
+lemma N_real (j : ℕ) : (N q j : ℝ) = H q * (q.X * 2 ^ j) := by
+  unfold N B Param.X; push_cast; ring
+
+lemma one_le_X_mul (j : ℕ) : 1 ≤ q.X * 2 ^ j :=
+  one_le_mul_of_one_le_of_one_le q.one_lt_X.le (one_le_pow₀ (by norm_num))
+
+/-- `width = H ^ 2 * (X * 2 ^ j) ≥ X * 2 ^ j ≥ 1`. -/
+lemma width_one (j : ℕ) : 1 ≤ width q j := by
+  have hs := one_le_X_mul q j
+  have hH := one_le_H q
+  have hHs : q.X * 2 ^ j ≤ H q * (q.X * 2 ^ j) := le_mul_of_one_le_left (by linarith) hH
+  rw [width, N_real, one_le_div (by linarith)]
+  exact hHs.trans (le_self_pow₀ (hs.trans hHs) two_ne_zero)
+
+/-- `depth 4 (width q j) (N q j) = 4 / (X * 2 ^ j)` and `X * 2 ^ j ≥ X ≥ 10 ^ 120`. -/
 lemma depth_step (j : ℕ) : depth 4 (width q j) (N q j) ∈ Set.Ioc 0 0.1 := by
-  constructor <;> money
+  have hs : (10 : ℝ) ^ 120 ≤ q.X * 2 ^ j :=
+    (X_ge q).trans (le_mul_of_one_le_right q.X_pos.le (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)))
+  have hH : (0 : ℝ) < H q := by linarith [one_le_H q]
+  have : depth 4 (width q j) (N q j) = 4 / (q.X * 2 ^ j) := by
+    rw [depth, width, N_real]; field_simp
+  rw [this]
+  exact ⟨div_pos (by norm_num) (by linarith), by rw [div_le_iff₀ (by linarith)]; linarith⟩
 
 lemma fee_step (j : ℕ) {J : ℝ} (hJ : J ∈ Set.Icc 1 (q.t : ℝ)) :
     4 * fee q J 4 1 (width q j) (N q j) ≤ 1e-23 / ((j+1)*(j+2)) := by
@@ -162,7 +272,7 @@ lemma fee_step (j : ℕ) {J : ℝ} (hJ : J ∈ Set.Icc 1 (q.t : ℝ)) :
   rw [hN]
   have hS : exp 1e100 ≤ S := by money only []
   have hJ' : J ≤ S^(0.001:ℝ) := by money only [hJ]
-  have hH : 2 ≤ (H q : ℝ) := by money only []
+  have hH : 2 ≤ (H q : ℝ) := two_le_H q
   have hl : log (H q) ≤ S^(0.001:ℝ) := by money only []
   dsimp only [S] at *
   generalize q.X * 2^j = s at *
@@ -179,15 +289,132 @@ structure Fits (q : Param) (J d b w n a err : ℝ) : Prop where
     (1e-21:ℝ)⁻¹ * (loss J d w a + r) + fee q J d b w n / r ≤ err
 
 lemma eta_detect {J : ℝ} (hJ : J ∈ Set.Icc 1 (q.t : ℝ)) :
-    eta q J 1 (B q) (f q) ≤ 1e-100 := by money
+    eta q J 1 (B q) (f q) ≤ 1e-100 := by
+  -- With `J ≤ t < X`, `H ≤ B`, `B ≥ X ^ 20` and `√f = B ^ 8`:
+  -- `log (H ^ 2) ≤ 2 * X ^ 2`, `√√(4 * H * B) ≤ B` and `√√(4 * J / B ^ 8) ≤ 1 / (X ^ 4 * B)`,
+  -- so `eta ≤ 576000 * (2 * X ^ 2 + 1) / X ^ 4 ≤ 1728000 / X ^ 2` with `X ≥ 10 ^ 120`.
+  have hX := X_ge q
+  have hX0 : 0 < q.X := q.X_pos
+  have hX1 : 1 ≤ q.X := q.one_lt_X.le
+  have hBX := X_pow_le_B q
+  have hB0 : 0 < (B q : ℝ) := lt_of_lt_of_le (by positivity) hBX
+  have hHB : (H q : ℝ) ≤ B q := by exact_mod_cast Nat.le_of_dvd (NeZero.pos _) (H_dvd_B q)
+  have hH0 : 0 ≤ (H q : ℝ) := by positivity
+  have hJ : J ≤ q.X := hJ.2.trans (t_lt_X q).le
+  have hl : log ((H q : ℝ) ^ 2) ≤ 2 * q.X ^ 2 := by
+    rw [H_real, ← pow_mul, Real.log_pow]
+    push_cast
+    nlinarith [t_lt_X q, Real.log_le_self hX0.le, half_le_log_X q,
+      mul_le_mul (t_lt_X q).le (Real.log_le_self hX0.le) (by linarith [half_le_log_X q]) hX0.le]
+  have hl0 : 0 ≤ log ((H q : ℝ) ^ 2) := Real.log_nonneg (one_le_pow₀ (one_le_H q))
+  have hs1 : √√(4 * (H q : ℝ) * 1 * B q) ≤ B q := by
+    apply sqrt_sqrt_le hB0.le
+    have hB : 2 ≤ (B q : ℝ) :=
+      le_trans (by linarith) ((le_self_pow₀ hX1 (by norm_num)).trans hBX)
+    have hB2 : 4 ≤ (B q : ℝ) ^ 2 := by nlinarith
+    calc 4 * (H q : ℝ) * 1 * B q ≤ 4 * B q * 1 * B q := by gcongr
+      _ ≤ (B q : ℝ) ^ 4 := by nlinarith
+  have hf : √(f q : ℝ) = (B q : ℝ) ^ 8 := by
+    rw [f_real, show (B q : ℝ) ^ 16 = ((B q : ℝ) ^ 8) ^ 2 by ring, Real.sqrt_sq (by positivity)]
+  have hs2 : √√(4 * J / √(f q : ℝ)) ≤ 1 / (q.X ^ 4 * B q) := by
+    apply sqrt_sqrt_le (by positivity)
+    have h1 : 4 * J * q.X ^ 16 ≤ (B q : ℝ) ^ 4 :=
+      calc 4 * J * q.X ^ 16 ≤ q.X ^ 2 * q.X ^ 16 := by gcongr; nlinarith
+        _ = q.X ^ 18 := by ring
+        _ ≤ q.X ^ 80 := pow_le_pow_right₀ hX1 (by norm_num)
+        _ = (q.X ^ 20) ^ 4 := by ring
+        _ ≤ (B q : ℝ) ^ 4 := by gcongr
+    rw [hf, div_pow, one_pow, mul_pow, div_le_div_iff₀ (by positivity) (by positivity)]
+    linear_combination mul_le_mul_of_nonneg_right h1 (by positivity : (0 : ℝ) ≤ (B q : ℝ) ^ 4)
+  have hs1' : 0 ≤ √√(4 * (H q : ℝ) * 1 * B q) := Real.sqrt_nonneg _
+  have hs2' : 0 ≤ √√(4 * J / √(f q : ℝ)) := Real.sqrt_nonneg _
+  have hX2 : (10 : ℝ) ^ 240 ≤ q.X ^ 2 := by nlinarith
+  calc eta q J 1 (B q) (f q)
+        = 576000 * (log ((H q : ℝ) ^ 2) + 1) * √√(4 * (H q : ℝ) * 1 * B q)
+          * √√(4 * J / √(f q : ℝ)) := by unfold eta scale; ring
+    _ ≤ 576000 * (2 * q.X ^ 2 + 1) * B q * (1 / (q.X ^ 4 * B q)) := by
+        gcongr
+    _ = 576000 * (2 * q.X ^ 2 + 1) / q.X ^ 4 := by field_simp
+    _ ≤ 1e-100 := by
+        rw [div_le_iff₀ (by positivity)]
+        nlinarith [mul_le_mul_of_nonneg_right hX2 (sq_nonneg q.X)]
 
 lemma loss_detect {J : ℝ} (hJ : J ∈ Set.Icc 1 (q.t : ℝ)) :
-    loss J 1 (f q) (2 * (h₀ q : ℝ)) ≤ 1e-100 := by rw [h₀_real]; money
+    loss J 1 (f q) (2 * (h₀ q : ℝ)) ≤ 1e-100 := by
+  -- `loss = J * (2 / f) * (1 + log (f ^ 2))` with `J ≤ t < X`,
+  -- `log (f ^ 2) = 32 * (t + 1) * log X ≤ 64 * X ^ 2` and `f = B ^ 16 ≥ X ^ 5`,
+  -- so `loss ≤ 130 * X ^ 3 / X ^ 5` with `X ≥ 10 ^ 120`.
+  have hX := X_ge q
+  have hX0 : 0 < q.X := q.X_pos
+  have hX1 : 1 ≤ q.X := q.one_lt_X.le
+  have hJ' : J ≤ q.X := hJ.2.trans (t_lt_X q).le
+  have hF : q.X ^ 5 ≤ (f q : ℝ) := by
+    have h20 : q.X ^ 5 ≤ q.X ^ 20 := pow_le_pow_right₀ hX1 (by norm_num)
+    have hB1 : 1 ≤ (B q : ℝ) := (one_le_pow₀ hX1).trans (X_pow_le_B q)
+    rw [f_real]; exact (h20.trans (X_pow_le_B q)).trans (le_self_pow₀ hB1 (by norm_num))
+  have hF0 : 0 < (f q : ℝ) := lt_of_lt_of_le (by positivity) hF
+  have hl : log ((f q : ℝ) ^ 2) ≤ 64 * q.X ^ 2 := by
+    have hL := half_le_log_X q
+    rw [f_real, B_real, ← pow_mul, ← pow_mul, Real.log_pow]
+    push_cast
+    nlinarith [mul_le_mul (by linarith [t_lt_X q] : (q.t : ℝ) + 1 ≤ 2 * q.X)
+      (Real.log_le_self hX0.le) (by linarith) (by linarith)]
+  have hl0 : 0 ≤ log ((f q : ℝ) ^ 2) :=
+    Real.log_nonneg (one_le_pow₀ (le_trans (one_le_pow₀ hX1) hF))
+  have hX2 : (10 : ℝ) ^ 240 ≤ q.X ^ 2 := by nlinarith
+  rw [h₀_real]
+  calc loss J 1 (f q) (2 * (1 / f q))
+        = J * (2 / f q) * (1 + log ((f q : ℝ) ^ 2)) := by
+          unfold loss; congr 2
+          · ring
+          · congr 1; field_simp
+    _ ≤ q.X * (2 / f q) * (1 + 64 * q.X ^ 2) := by gcongr
+    _ = (2 * q.X + 128 * q.X ^ 3) / f q := by ring
+    _ ≤ 1e-100 := by
+        rw [div_le_iff₀ hF0]
+        nlinarith [mul_le_mul_of_nonneg_right hX2 (pow_nonneg hX0.le 3),
+          le_self_pow₀ hX1 (by norm_num : 3 ≠ 0)]
 
 lemma loss_detect_grid (p : Param) {w J : ℝ}
     (hw : w ∈ Set.Icc 1 (p.t : ℝ)) (hJ : J ∈ Set.Icc 1 (p.t : ℝ)) :
     depth 1 w p.D ∈ Set.Ioc 0 0.1 ∧ loss J 1 w (depth 1 w p.D) ≤ 1e-100 := by
-  exact ⟨⟨by money, by money⟩, by money⟩
+  -- `depth 1 w D = w / D ^ 2` with `w, J ≤ t < X`, `D = X ^ (100 * B) ≥ X ^ 3` and
+  -- `log (2 * D ^ 2) = log 2 + 2 * 100 * B * log X ≤ X ^ 2`, so
+  -- `loss ≤ (X ^ 2 + X ^ 4) / X ^ 6` with `X ≥ 10 ^ 120`.
+  have hX := X_ge p
+  have hX0 : 0 < p.X := p.X_pos
+  have hX1 : 1 ≤ p.X := p.one_lt_X.le
+  have hw0 : 0 < w := by linarith [hw.1]
+  have hw' : w ≤ p.X := hw.2.trans (t_lt_X p).le
+  have hJ' : J ≤ p.X := hJ.2.trans (t_lt_X p).le
+  have hD : p.X ^ 3 ≤ (p.D : ℝ) := by
+    rw [Param.D_real]; exact pow_le_pow_right₀ hX1 (by norm_num [Param.B])
+  have hD0 : 0 < (p.D : ℝ) := lt_of_lt_of_le (by positivity) hD
+  have hD2 : p.X ^ 6 ≤ (p.D : ℝ) ^ 2 := by
+    calc p.X ^ 6 = (p.X ^ 3) ^ 2 := by ring
+      _ ≤ (p.D : ℝ) ^ 2 := by gcongr
+  have hX2 : (10 : ℝ) ^ 240 ≤ p.X ^ 2 := by nlinarith
+  have hdepth : depth 1 w p.D = w / (p.D : ℝ) ^ 2 := by rw [depth, one_mul]
+  have hl : log (2 * (p.D : ℝ) ^ 2) ≤ p.X ^ 2 := by
+    have h2 : log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+    rw [Real.log_mul two_ne_zero (by positivity), Real.log_pow, Param.D_real, Real.log_pow]
+    simp only [Param.B]
+    push_cast
+    nlinarith [Real.log_le_self hX0.le, mul_le_mul_of_nonneg_right hX hX0.le]
+  have hl0 : 0 ≤ log (2 * (p.D : ℝ) ^ 2) :=
+    Real.log_nonneg (by nlinarith [one_le_pow₀ (n := 3) hX1])
+  refine ⟨⟨by rw [hdepth]; positivity, ?_⟩, ?_⟩
+  · rw [hdepth, div_le_iff₀ (by positivity)]
+    nlinarith [pow_le_pow_right₀ hX1 (by norm_num : 2 ≤ 6), mul_le_mul_of_nonneg_right hX hX0.le]
+  calc loss J 1 w (depth 1 w p.D)
+        = J * (w / (p.D : ℝ) ^ 2) * (1 + log (2 * (p.D : ℝ) ^ 2)) := by
+          rw [loss, hdepth]; congr 3; field_simp
+    _ ≤ p.X * (p.X / (p.D : ℝ) ^ 2) * (1 + p.X ^ 2) := by gcongr
+    _ = (p.X ^ 2 + p.X ^ 4) / (p.D : ℝ) ^ 2 := by ring
+    _ ≤ 1e-100 := by
+        rw [div_le_iff₀ (by positivity)]
+        nlinarith [mul_le_mul_of_nonneg_right hX2 (pow_nonneg hX0.le 4),
+          pow_le_pow_right₀ hX1 (by norm_num : 2 ≤ 4)]
 
 lemma detect (p : Param) {J : ℝ} (hJ : J ∈ Set.Icc 1 (q.t : ℝ))
     (hp : (f q : ℝ) ≤ p.t) (hp' : J ≤ p.t) :
@@ -212,7 +439,7 @@ lemma high (p : Param) {J : ℝ} (hJ : J ∈ Set.Icc 1 (p.t : ℝ))
     ⟨by money only [], by money only []⟩, by money only [hw, hJ],
     p.P^(-0.2:ℝ), by money only [], ?_⟩
   unfold fee eta scale
-  have h : 2 ≤ (H q : ℝ) := by money only []
+  have h : 2 ≤ (H q : ℝ) := two_le_H q
   generalize (H q : ℝ) = z at *
   money (budget := 500000)
 
