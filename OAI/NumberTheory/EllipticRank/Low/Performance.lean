@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Print
 public import OAI.NumberTheory.EllipticRank.Low.Transfer
@@ -22,7 +23,7 @@ theorem zone_double_pair {plain} (z : Plates plain) {x y} (p) (U : (z.V x ×ₕ 
     sup_eq_left.mpr (z.Q.red_mono p U.lo)]
 
 theorem Booth.Facet.gentle {b : Booth} {p w} {X : b.Q.H.Obj} (h : b.Facet p w X) :
-    h.gate.Gentle := ⟨fun e k => h.roll e k,fun e k => h.back e k⟩
+    h.gate.Gentle := ⟨fun e k => h.roll e k⟩
 
 namespace Ask
 variable {z : Plates false} {r : Scope z.toParams} (a : Ask z r)

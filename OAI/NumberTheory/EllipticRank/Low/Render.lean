@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Frames
 public import OAI.NumberTheory.EllipticRank.Rebase.Raw
@@ -47,7 +48,6 @@ variable [C.Rolls] [D.Rolls]
 
 structure Portal.Gentle (a : Portal t X x) : Prop where
   roll {U u T l} : a.Matches U u → t.Fix T l → a.Matches (U.roll T) (u.roll l)
-  back {U u T l} : a.Matches U u → t.Fix T l → a.Matches (U.back T) (u.back l)
 
 end
 
