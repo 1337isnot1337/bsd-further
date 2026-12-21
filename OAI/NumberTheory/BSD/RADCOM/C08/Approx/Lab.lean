@@ -32,7 +32,7 @@ variable [C.Ab] [C.ProductLength] [Ready C]
 private lemma cyl_regular [C.Ranked] {s : Set ℕ} {x : Cyl C} (h : Cyl.Local s x) (hs : s.Nonempty) :
     ∃ y, Cyl.Local s y ∧ x*y*x = x := by
   obtain ⟨v,l,f,rfl⟩ := h
-  obtain ⟨S,g,hS,hg,e⟩ := Lift.regular Ready.split f.arr
+  obtain ⟨S, g, hS, hg, e⟩ := Lift.regular Ready.split f.arr
   have p : 0 < S.rk := hS.symm ▸ one_pos
   let a := (Slot.right v.ob S).op f
   let b : (v.ob * S).End := ⟨g, by wt⟩

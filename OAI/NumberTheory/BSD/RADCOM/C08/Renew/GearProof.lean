@@ -165,7 +165,7 @@ private theorem Protect.isHom {i : W.Map D} {J : D.C.Ob} {F F₂ : PhaseRF W S G
     F'.IsHom F₂' g where
   fam := hg
   proj B v m hm := by
-    obtain ⟨w,rfl⟩ := unshift t v
+    obtain ⟨w, rfl⟩ := unshift t v
     have hm₁ := F.proj_on B w m
     have hm₂ := F₂.proj_on B w m
     have hon := hf.fam.on (.slot B w)
@@ -230,7 +230,7 @@ private theorem Line.renew (l : Line C) (F : PhaseRF W S G) :
       F'.Ready (C.R.push C.i.toStrong) ∧ Protect C.i.toMap l.j.tgt l.t F F' ∧
       ∃ a : L.Cover (l.raw F) F'.fam, Line.Build a := by
   by_cases h : F.Ready C.R
-  · obtain ⟨Y,a,b⟩ := l.build h
+  · obtain ⟨Y, a, b⟩ := l.build h
     let i := C.i.toStrong
     let J := l.j.tgt
     let t := l.t
@@ -256,8 +256,8 @@ private theorem Line.renew (l : Line C) (F : PhaseRF W S G) :
         intro B P ht hl
         obtain ⟨w,hw⟩ := unshift t 0
         rw [← hw, ker]
-        have up := b.recover ⟨ht,hl⟩ w
-        exact ⟨up.1,up.2.1⟩
+        have up := b.recover ⟨ht, hl⟩ w
+        exact ⟨up.1, up.2.1⟩
     }
     have h' : F'.Ready (C.R.push i) := ⟨ST.UpgradeService.prefull hs hp.rotation_haar, b.rf⟩
     have rho' : F'.fam.ρ = F.fam.ρ := b.rho
@@ -272,7 +272,7 @@ private theorem Line.renew (l : Line C) (F : PhaseRF W S G) :
       test := test
       d_PS := ?_
       transfer := fun ht {_ _} hx => b.transfer ht hx
-    }, a,b⟩⟩
+    }, a, b⟩⟩
     · intro B w
       apply (m.obj B w).trans
       change D.η.ob (i.c.ob (F.fam.S B w) * J) = _
@@ -282,7 +282,7 @@ private theorem Line.renew (l : Line C) (F : PhaseRF W S G) :
       rw [push.charge, h'.ps.charge ((test P).mpr ht).regular, h.ps.charge ht.regular,
         EReal.coe_eq_coe_iff, rho', div_left_inj' h.ρ_pos.ne'] at e
       exact e
-  · exact ⟨⟨0,fun _ _ _ => Ob.id _,F.intensity,fun _ _ _ => ⟨rfl,rfl⟩⟩,
+  · exact ⟨⟨0, fun _ _ _ => Ob.id _, F.intensity, fun _ _ _ => ⟨rfl, rfl⟩⟩,
       fun hh => False.elim (h hh)⟩
 
 private theorem Line.result (l : Line C) :
@@ -295,13 +295,13 @@ private theorem Line.result (l : Line C) :
   refine ⟨renew, ⟨l.input.neutral, l.input.rank,
     fun h => (r _ h).1, fun h => (r _ h).2.1, ?_⟩, ?_⟩
   · intro F₁ F₂ h₁ h₂ f hf
-    obtain ⟨_,p₁,_,b₁⟩ := r F₁ h₁
-    obtain ⟨_,p₂,_,b₂⟩ := r F₂ h₂
-    obtain ⟨g,hg,e⟩ := b₁.hom b₂ hf
-    exact ⟨g,p₁.isHom p₂ hf hg e,e⟩
+    obtain ⟨_, p₁, _, b₁⟩ := r F₁ h₁
+    obtain ⟨_, p₂, _, b₂⟩ := r F₂ h₂
+    obtain ⟨g, hg, e⟩ := b₁.hom b₂ hf
+    exact ⟨g, p₁.isHom p₂ hf hg e, e⟩
   · intro F B P w h le test
-    obtain ⟨_,p,_,b⟩ := r F h
-    exact b.layer p ⟨test,le⟩ w
+    obtain ⟨_, p, _, b⟩ := r F h
+    exact b.layer p ⟨test, le⟩ w
 
 end
 
@@ -309,19 +309,19 @@ public theorem abilityTheory [EvalTheory] [C08.PhasePriceTheory] [PushThm] [ST.U
     [HatTheory] [C08.CoreTheory] [RawTheory.{u}] [RFUITheory.{u}] : AbilityTheory.{u} where
   ability := by
     intro up ev ι _ U _ W D _ _ _ _ _ _ L _ i _ S G R c hc
-    obtain ⟨n,hn⟩ := FreeUl.exists_tendsto (U := U)
+    obtain ⟨n, hn⟩ := FreeUl.exists_tendsto (U := U)
     let f := Infinite.natEmbedding S
     have ht : Tendsto (fun k => (f (n k)).val) U cofinite :=
       (Subtype.val_injective.comp f.injective).tendsto_cofinite.comp
         (Nat.cofinite_eq_atTop.symm ▸ hn)
     let C : Clock L S G :=
-      ⟨i,R,c,hc,_,fun k => (f (n k)).property,
+      ⟨i, R, c, hc, _, fun k => (f (n k)).property,
        fun q => (ht.eventually (eventually_cofinite_ne q)).mono fun _ => Ne.symm⟩
     have : C.i.Here := inferInstanceAs i.Here
     refine ⟨fun F B P => C.spool (F.prRack R B P), ?_, ?_⟩
     · intro F B P w h le test
-      exact (PhaseRF.Ready.valid_spool C h ⟨test,le⟩ w : _)
+      exact (PhaseRF.Ready.valid_spool C h ⟨test, le⟩ w : _)
     · intro s m j t h
-      exact (Line.result (C := C) ⟨s,m,j,t,h⟩ : _)
+      exact (Line.result (C := C) ⟨s, m, j, t, h⟩ : _)
 
 end OAI.NumberTheory.BSD.RADCOM.Renew

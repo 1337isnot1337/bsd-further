@@ -181,7 +181,7 @@ variable (U)
 include U in
 public theorem exactComm (ac : ApproxComm C) : ExactComm C := by
   intro G _ _ _ bi ε e₀ e₁
-  obtain ⟨δ,d,c⟩ := ac G bi.left bi.right ε e₀ e₁
+  obtain ⟨δ, d, c⟩ := ac G bi.left bi.right ε e₀ e₁
   refine ⟨δ,d,?_⟩
   intro I _ _
   obtain ⟨α,a,c⟩ := c I

@@ -51,24 +51,24 @@ private theorem ampMono (h : EpiLift C) (f : C.Arr) (m : f.Mono) :
       g ⊚ (f * S.id) = (f.src * S).id := by
   have : C.Biexact := ProductLength.biexact
   let p := f.tgt.proj f.im
-  have hp : Exact f p := ⟨by wt,(Ob.ker_proj (by wt)).symm⟩
-  obtain ⟨S,s,hS,t,e⟩ := h p (by wt)
-  obtain ⟨g,on,c⟩ := retract (s := s) (hp.mul_id S) (by wt) (by simpa using t)
+  have hp : Exact f p := ⟨by wt, (Ob.ker_proj (by wt)).symm⟩
+  obtain ⟨S, s, hS, t, e⟩ := h p (by wt)
+  obtain ⟨g, on, c⟩ := retract (s := s) (hp.mul_id S) (by wt) (by simpa using t)
     (by simpa using e)
-  exact ⟨S,g,hS,by simpa using on,by simpa using c⟩
+  exact ⟨S, g, hS, by simpa using on, by simpa using c⟩
 
 public theorem regular (h : EpiLift C) (f : C.Arr) :
     ∃ (S : C.Ob) (g : C.Arr), S.rk = 1 ∧ (g :ₒ f.tgt * S ⟶ f.src * S) ∧
       (f * S.id) ⊚ g ⊚ (f * S.id) = f * S.id := by
   have : C.Biexact := ProductLength.biexact
-  obtain ⟨p,i,mid,e,m,rfl⟩ := f.exists_epi_mono_fact
-  obtain ⟨S,s,hS,t,a⟩ := h p e
-  obtain ⟨T,u,hT,o,b⟩ := ampMono h (i * S.id) (by wt)
+  obtain ⟨p, i, mid, e, m, rfl⟩ := f.exists_epi_mono_fact
+  obtain ⟨S, s, hS, t, a⟩ := h p e
+  obtain ⟨T, u, hT, o, b⟩ := ampMono h (i * S.id) (by wt)
   have a' : (p * S.id * T.id) ⊚ (s * T.id) = (p.tgt * S * T).id := by
     rwₒ [← comp_mul_id, a, ← Ob.id_mul]
-  have c : (i ⊚ p) * (S*T).id = (i * S.id * T.id) ⊚ (p * S.id * T.id) := by
+  have c : (i ⊚ p) * (S * T).id = (i * S.id * T.id) ⊚ (p * S.id * T.id) := by
     rwₒ [← comp_mul_id, ← comp_mul_id, mul_assoc, ← Ob.id_mul]
-  refine ⟨S*T, (s * T.id) ⊚ u, by rw [Ob.rk_mul, hS,hT,one_mul], by wt, ?_⟩
+  refine ⟨S * T, (s * T.id) ⊚ u, by rw [Ob.rk_mul, hS, hT, one_mul], by wt, ?_⟩
   rwₒ [c, comp_assoc, comp_assoc, ← comp_assoc (g := s * T.id), a', id_comp,
     ← comp_assoc (g := i * S.id * T.id), b, id_comp]
 

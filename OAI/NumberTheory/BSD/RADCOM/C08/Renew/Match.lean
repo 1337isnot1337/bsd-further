@@ -146,7 +146,7 @@ public theorem matching [RFUITheory.{u}] [FreeUl U] [L.Here] :
   intro B w
   refine ⟨h.refValid.bundle_S .., h.rf.bundle_S .., ?_, Ob.iso_id _, ?_, ?_⟩
   · rw [h.obj']
-    exact ⟨rfl,rfl⟩
+    exact ⟨rfl, rfl⟩
   · intro p d hd
     exact ((h.localMatch p.property hd B w).spec (L.place _) hd).1
   · intro p d hd
