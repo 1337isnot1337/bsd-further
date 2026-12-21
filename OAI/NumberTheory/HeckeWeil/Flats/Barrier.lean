@@ -36,11 +36,11 @@ private lemma acc {k n E z : ℕ} (pos : 0 < E)
 /-- In a dimension with flatness, no cheap trip (already at each scale). -/
 theorem no_trip (c : Scale) (flat : Euc.Flat c.k) : ¬c.Trip := by
   have : NeZero c.k := ⟨(Nat.zero_lt_of_lt c.k_lower).ne'⟩
-  obtain ⟨H, h⟩ := anchor_exists (E := Point c.k) (K := ℚ) flat
+  obtain ⟨p, hd, hp, h⟩ := anchor_exists (E := Point c.k) (K := ℚ) flat
   have pos : 0 < c.E := by oom
   have ht : 0 < (c.E : ℝ)⁻¹ := by positivity
   rintro ⟨n, le, hE, A, _, hn, f, hnear, hf, ha⟩
-  apply obstruction hn h T.Coeff.completed ht f hnear hf ha
+  apply obstruction hn h ht f hnear hf ha
   · exact inv_le_one_of_one_le₀ (by exact_mod_cast pos)
   · rw [inv_mul_eq_div, div_le_one (by positivity)]
     exact_mod_cast le

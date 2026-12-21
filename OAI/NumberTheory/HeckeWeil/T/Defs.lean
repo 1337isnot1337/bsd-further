@@ -146,31 +146,12 @@ end Price
 
 variable [NumberField K]
 
-/-- Coefficient field at a place. -/
-structure Coeff (v : Place K) where
-  F : Type
-  [field : NontriviallyNormedField F]
-  emb : K →+* F
-  isom (x : K) : ‖emb x‖ = v.abv x
-  ultra : ¬v.IsInf → IsUltrametricDist F
-
-attribute [instance] Coeff.field
-
-/-- Tariff induced by thermal coefficients and temperature. -/
-def Coeff.tariff {v : Place K} (k : Coeff v) {t : ℝ} (ht : 0 < t) : Tariff k.F where
-  abv := NormedField.toAbsoluteValue _
+/-- Thermal tariff at a place, using its normalized absolute value. -/
+def placeTariff (v : Place K) {t : ℝ} (ht : 0 < t) : Tariff K where
+  abv := v.abv
   arch := v.IsInf
-  ultra hv := by
-    let := k.ultra hv
-    exact IsUltrametricDist.isNonarchimedean_norm
+  ultra := v.isNonarchimedean
   lam := t
   pos := ht
-
-/-- Coefficients in the completion of each place. -/
-def Coeff.completed (v : Place K) : Coeff v where
-  F := v.Completion
-  emb := algebraMap K _
-  isom := v.norm_algebraMap
-  ultra := v.isUltrametricDist
 
 end OAI.NumberTheory.HeckeWeil.T

@@ -28,9 +28,6 @@ lemma of_int (h : IsIntegral ℤ x) : Small t 0 x := by
   rw [Small, Real.rpow_zero]
   exact t.val.abv_le_one ⟨x, h⟩
 
-lemma neg (hx : Small t a x) : Small t a (-x) := by
-  simpa [Small] using hx
-
 lemma mul (hx : Small t a x) (hy : Small t b y) : Small t (a + b) (x * y) := by
   rw [Small, map_mul, two_add]
   exact mul_le_mul hx hy (t.val.abv.nonneg _) (by positivity)
@@ -59,17 +56,12 @@ def Fits (t : Till K) (v : X → K) (a : ℝ) : Prop :=
 
 namespace Fits
 
-variable {t : Till K} {σ : NumberField.InfinitePlace K} {a b : ℝ} {v w : X → K}
+variable {t : Till K} {σ : NumberField.InfinitePlace K} {a b : ℝ} {v : X → K}
 
 theorem zero : Fits t (0 : X → K) a := by
   cases t with
   | inl => exact fun x => Small.zero
   | inr => simp [Fits, sq_nonneg]
-
-theorem neg (h : Fits t v a) : Fits t (-v) a := by
-  cases t with
-  | inl => exact fun x => (h x).neg
-  | inr => simpa [Fits] using h
 
 theorem mono (h : Fits t v a) (e : a ≤ b) : Fits t v b := by
   cases t with
@@ -102,18 +94,6 @@ theorem prod {u : Y → K} (h : Fits t v a) (k : Fits t u b) : Fits t (tmul v u)
       ← Finset.mul_sum, ← Finset.sum_mul]
     rw [two_add, mul_pow]
     exact mul_le_mul h k (Finset.sum_nonneg fun _ _ => sq_nonneg _) (sq_nonneg _)
-
-theorem add (h : Fits t v a) (k : Fits t w a) : Fits t (v + w) (a + 1) := by
-  cases t with
-  | inl => exact fun x => ((h x).add (k x)).mono (by linarith)
-  | inr σ =>
-    simp only [Fits, Pi.add_apply, map_add] at h k ⊢
-    have p (z u : ℂ) : ‖z + u‖ ^ 2 ≤ 2 * (‖z‖ ^ 2 + ‖u‖ ^ 2) :=
-      (pow_le_pow_left₀ (norm_nonneg _) (norm_add_le ..) _).trans
-        (by nlinarith only [sq_nonneg (‖z‖ - ‖u‖)])
-    refine (Finset.sum_le_sum fun _ _ => p ..).trans ?_
-    rw [← Finset.mul_sum, Finset.sum_add_distrib, two_add, Real.rpow_one]
-    linarith only [h, k]
 
 end Fits
 
