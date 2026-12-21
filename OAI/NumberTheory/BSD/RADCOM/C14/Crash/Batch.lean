@@ -37,7 +37,7 @@ lemma temp_le (p : Param) : temp p ≤ 1 := by
 
 lemma temp_pos (p : Param) : 0 < temp p := lt_of_lt_of_le (by norm_num) (temp_half p)
 
-/-- `dust p = exp (-P^5000)` is below every fixed negative power of `P`:
+/-- For `k ≤ 10 ^ 40`, `dust p = exp (-P^5000)` is at most `1 / P^k` because
 `exp (-P^5000) ≤ exp (-P) = 1 / exp P ≤ 1 / P^k`. -/
 lemma dust_le (p : Param) {k : ℕ} (hk : k ≤ 10 ^ 40) : dust p ≤ 1 / p.P ^ k := by
   have hP : p.P ≤ p.P ^ 5000 := le_self_pow₀ p.one_lt_P.le (by norm_num)
