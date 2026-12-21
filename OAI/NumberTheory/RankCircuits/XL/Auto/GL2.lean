@@ -66,7 +66,7 @@ instance : Monoid (GL2 R) where
 /-- Determinant valued in units. -/
 def det : GL2 R →* Rˣ where
   toFun X := X.unit.unit
-  map_one' := Units.ext (by change 1 * 1 - 0 * 0 = (1 : R); simp)
+  map_one' := Units.ext (by simp)
   map_mul' X Y := Units.ext (by simp; ring)
 
 lemma val_det : (det X : R) = X.a * X.d - X.b * X.c := rfl
@@ -242,12 +242,9 @@ open scoped Matrix
 
 def mat : GL2 R →* Matrix (Fin 2) (Fin 2) R where
   toFun X := !![X.a, X.b; X.c, X.d]
-  map_one' := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
+  map_one' := Matrix.one_fin_two.symm
   map_mul' X Y := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+    simp only [mul_eq, product, Matrix.mul_fin_two]
 
 @[simp] lemma mat_00 : mat X 0 0 = X.a := rfl
 @[simp] lemma mat_01 : mat X 0 1 = X.b := rfl
@@ -259,8 +256,8 @@ lemma mat_eq : mat X = !![X.a, X.b; X.c, X.d] := rfl
 
 /-- From mathlib GL. -/
 def ofGL : Matrix.GeneralLinearGroup (Fin 2) R →* GL2 R where
-  toFun M := ⟨M 0 0, M 0 1, M 1 0, M 1 1, by simpa [Matrix.det_fin_two] using M.det.isUnit⟩
-  map_one' := by ext <;> simp
+  toFun M := ⟨M 0 0, M 0 1, M 1 0, M 1 1, by simp [← Matrix.det_fin_two]⟩
+  map_one' := rfl
   map_mul' _ _ := by ext <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 variable (M : Matrix.GeneralLinearGroup (Fin 2) R)
