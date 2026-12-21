@@ -3,9 +3,10 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.PairSupply
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Signature
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Found
+public import OAI.NumberTheory.BSD.RADCOM.C04.Join.Company
+public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Transfer
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.Recognition
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.Iterate
-import OAI.NumberTheory.BSD.RADCOM.C04.Lift.GoodCost
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Join
@@ -93,6 +94,13 @@ end Listed
 
 variable [RecognitionAPI.{1}] {E : Curve} (m : Triple)
 
+/-- A diagram can be used in any system receiving the engine registers. -/
+def Sourced (E : Curve) (t : Tariff E) {ι : Type} (U : Ultrafilter ι) (e : ι → Engine)
+    (Λ : ι → ℝ) : Prop :=
+  ∀ (W : Coh) [W.Coords],
+    (∀ A : ∀ i, (e i).stage.F, Receives W U (fun i => (e i).stage.arch (A i)) Λ) →
+      ∃ B : Bay, B.Incoming m t ∧ B.Receives W
+
 /-- Find input where second system is an engine register. -/
 structure Signal (s : Engine) (E : Curve) (g : ℕ) where
   A : Arith.{1} (Tape.weight s.field)
@@ -103,7 +111,7 @@ structure Signal (s : Engine) (E : Curve) (g : ℕ) where
 abbrev Signal.input {s : Engine} (f : Signal s E g) : Input E g :=
   ⟨s.field, f.A, s.stage.arch f.r, f.S, f.G⟩
 
-variable [StrikeAPI] [AngleAPI.{1, 0}] [FoundAPI] [Transfer]
+variable [StrikeAPI] [FoundAPI] [Transfer]
 
 lemma source_signal (t : Tariff E) (s : ℕ → Engine) (hs : Tendsto (fun j => (s j).field) atTop atTop)
     (f : ∀ j, Signal (s j) E m.g) (C : ℝ)
@@ -124,19 +132,20 @@ lemma source_signal (t : Tariff E) (s : ℕ → Engine) (hs : Tendsto (fun j => 
   have sound : (bothTrial p a).Sound := ha.sound.iterate _
   have height := (tendsto_inner (g := m.g)).eventually ha.height
   refine ⟨tendsto_inner.eventually ha.scale, ?_⟩
-  refine ⟨fun i => (f (n i)).r, fun i => a i.2, fun i => ε i.2,
-    sound.rank, tendsto_eps, height, ?_⟩
+  intro W _ rec
   obtain ⟨L,inst,c,hc⟩ := sound.exists_left
   obtain ⟨R,inst',d,hd⟩ := sound.exists_right
   obtain ⟨pair,hp⟩ := sound.exists_pairing c d
   obtain ⟨D,hD⟩ := diag L inst c hc
-  refine ⟨L,R,inst,inst',_,_,D,_,d,pair,?_,hD,listed_paired p ha hp,hd,?_⟩
-  · exact RankCone.goodCost_arith (A := fun i => (f (n i)).A) c hc
-  exact Transfer.transfer (both m.g) dataIdx (fun j => (s j.2).field)
+  have tr := Transfer.transfer (both m.g) dataIdx (fun j => (s j.2).field)
     (hs.comp tendsto_n)
     (fun j => (p j.2).A) (fun j => (p j.2).B) (fun j => (p j.2).G)
     (.of_forall fun _ => hn _) Λ (fun i => a i.2) sound _ tendsto_eps height
     c hc d hd pair hp
+  refine ⟨{ L := R, cost := _, good := tr.good, δ := _ },
+    ⟨L, inst, _, _, pair, tr.cost, tr.sectors, D, _, hD, listed_paired p ha hp⟩, ?_⟩
+  exact (rec fun i => (f (n i)).r).receiver (fun i => a i.2) sound.rank
+    (fun i => ε i.2) tendsto_eps height d hd
 
 /-! ## Applying first diagram theorem -/
 
@@ -185,16 +194,13 @@ public theorem pairSupply [Company] [FirstDiagramThm] : PairSupply where
       obtain ⟨c, rfl, hc⟩ := cart E hE
       exact source m C t first c hc big
     obtain ⟨E, hE⟩ := hs
-    exact ⟨
-      _,
-      both m.g,
-      free_both,
-      fun i => e (n i),
-      Λ,
-      fun i => ok _,
-      big.comp tendsto_n,
-      (each E hE).1,
-      fun E hE => (each E hE).2
-    ⟩
+    obtain ⟨W, w, hw, rec⟩ :=
+      Receive.receive (both m.g) D₀ _ (big.comp tendsto_n)
+        (fun i => (e (n i)).stage)
+        (fun i => (ok (n i)).refined)
+        (fun i => (ok (n i)).productive)
+        (fun i => (ok (n i)).book)
+        Λ ((each E hE).1.mono fun _ h => zero_lt_one.trans_le h)
+    exact ⟨W, w, hw, fun F hF => (each F hF).2 W rec⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Join
