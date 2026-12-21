@@ -187,6 +187,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Rotation
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.InputProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Service
+import OAI.NumberTheory.BSD.RADCOM.C05.EI.GradedProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimitProvider
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Extraction
 import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Theorem
