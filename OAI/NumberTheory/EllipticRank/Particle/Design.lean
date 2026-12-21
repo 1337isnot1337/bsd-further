@@ -7,8 +7,6 @@ public import Mathlib.Data.ZMod.Basic
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Particle
 
-open OAI.NumberTheory.RankCircuits.NSA
-open Finset
 open scoped Classical
 
 namespace Game

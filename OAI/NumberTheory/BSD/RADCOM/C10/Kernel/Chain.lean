@@ -4,7 +4,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Sheet OAI.NumberTheory.HeckeWeil.AR Function
@@ -76,8 +75,6 @@ lemma loss_sum [DecidableEq J] (v : J → ℕ) (F : Finset J → ℝ)
     specialize ih (fun i hi k hk => (ha k hk).trans (hmin i hi))
     rw [Finset.sum_insert hj]
     linarith [hstep S j ⟨hj, hmin, ha⟩]
-
-open scoped Classical
 
 variable [DecidableEq J]
 

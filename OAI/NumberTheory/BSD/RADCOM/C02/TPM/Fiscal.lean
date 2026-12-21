@@ -198,8 +198,6 @@ lemma balance (l : t.D → ℕ) {s} (hs : (0,0) ∈ s)
 
 end Bench
 
-open Filter Topology
-
 lemma Balance.closed {Z : Type} {T : Z → K} {price : (Z → K) → ℝ} {p stamp}
     (bal : Balance T (fun y => price y - p) stamp)
     (hτ : 0 ≤ τ) (σ : Arch K) {s} (hs : Team s) (b : Flavor K → ℝ)

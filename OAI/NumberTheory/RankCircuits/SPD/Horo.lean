@@ -71,8 +71,6 @@ theorem exists_expand {p q : SPD n} {x : n → ℝ} (hx : x ≠ 0) (h : q.eval x
     rw [mul_comm, Real.exp_add]
     exact mul_le_mul_of_nonneg_left (by linarith [Real.add_one_le_exp a⁻¹]) (Real.exp_pos _).le
 
-open Filter Topology
-
 /-- Comparison on horoballs, in particular equality on horospheres. -/
 theorem horo_le
     {f : SPD n → ℝ} {x : n → ℝ}

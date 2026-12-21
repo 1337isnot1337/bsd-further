@@ -5,8 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.ArchMotion.Defs
 import OAI.NumberTheory.BSD.RADCOM.C02.ArchMotion.Grid
 import OAI.NumberTheory.BSD.RADCOM.C02.ArchMotion.Sparse
 
-set_option autoImplicit false
-
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.TPM.Motion

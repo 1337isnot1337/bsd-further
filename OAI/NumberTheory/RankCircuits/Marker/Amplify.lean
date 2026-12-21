@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality / station / port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Marker.Score
@@ -91,7 +92,6 @@ private theorem castTree (z : ScoreVec) (hk : RetireOK k) (cap : a ≤ outer) :
   standardize with h p
   exact tree _ _ _ _ (by exact_mod_cast p) h
 
-set_option maxHeartbeats 800000 in
 /-- Spend a sparsity margin to drive upper error down to tiny. -/
 theorem amplify (hk : RetireOK k) (reg : Regular k f)
     (ha : 0 ≤ a) (cap : a ≤ outer) (h : Push k a f)

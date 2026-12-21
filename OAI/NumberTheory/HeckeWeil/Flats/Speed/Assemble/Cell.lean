@@ -12,8 +12,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble
 
-open scoped Classical
-
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 
 namespace Stage

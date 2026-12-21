@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Music.Audition
 public import OAI.NumberTheory.RankCircuits.Flags.Hinge
@@ -7,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Desk.Music
 open OAI.NumberTheory.RankCircuits XTR HX HX.Obj
 open NSA Growth ScaleSeq
-set_option synthInstance.maxSize 4096
 
 open Arena Tally
 section

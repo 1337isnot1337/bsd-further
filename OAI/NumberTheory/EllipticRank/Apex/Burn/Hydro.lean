@@ -4,9 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
 public import OAI.NumberTheory.EllipticRank.Apex.Burn.Cage
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 

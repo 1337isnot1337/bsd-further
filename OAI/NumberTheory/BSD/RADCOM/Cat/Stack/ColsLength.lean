@@ -6,12 +6,10 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 /-! Lengths for columns. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 variable {C : Sheet}
-open scoped Classical
 
 open OAI.NumberTheory.HeckeWeil.AR
 

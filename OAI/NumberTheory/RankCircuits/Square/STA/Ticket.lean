@@ -15,8 +15,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX HX.Obj Yard Curve Curve.Bundle
 
-set_option synthInstance.maxSize 4096
-
 namespace CastFees
 attribute [scoped trop_trigger hintCast] hintCast_hnatCast hintCast_neg hintCast_sub
   hintCast_add hintCast_zero

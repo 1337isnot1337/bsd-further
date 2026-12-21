@@ -6,8 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Gate.Trip.Lineup
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
-open Gems Apex
-
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
 open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
@@ -19,7 +17,6 @@ open Theater Frame
 
 open OAI.NumberTheory.RankCircuits.Spectrum
 
-open IPC
 namespace Script.Play
 variable {t : Script} {r : Shard} (q : Play t r)
 

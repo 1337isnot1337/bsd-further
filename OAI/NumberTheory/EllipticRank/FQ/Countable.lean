@@ -5,8 +5,6 @@ public import OAI.NumberTheory.EllipticRank.Gems.Token
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gems
-open Catalog
-set_option synthInstance.maxSize 4096
 variable {g : Grid} {C : Catalog.{0, 0} g}
 
 theorem Shape.finite_iso (α β : Shape g) : Finite (α.Iso β) :=

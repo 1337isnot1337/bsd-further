@@ -11,8 +11,6 @@ namespace OAI.NumberTheory.EllipticRank.ANG
 open OAI.NumberTheory.RankCircuits
 open XCfg DeskTheory DeskTheory.Proof
 open Flow (Test)
-open Filter
-open scoped Topology
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {α A B D : Type}

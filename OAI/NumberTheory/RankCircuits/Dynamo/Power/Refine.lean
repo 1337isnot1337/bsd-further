@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Arrive
 public import OAI.NumberTheory.RankCircuits.Rich.Path
@@ -9,9 +10,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Arena
 open NSA Growth
-set_option synthInstance.maxSize 4096
 namespace Power
-set_option autoImplicit false
 variable {g : Scale} {A : Arena g}
 variable {V : A.Obj}
 

@@ -8,8 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber
 open Auto North
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 variable {p q : Primes}
 variable {M : Type} [AddCommGroup M] [DistribMulAction GA M] [DistribMulAction GQ M]

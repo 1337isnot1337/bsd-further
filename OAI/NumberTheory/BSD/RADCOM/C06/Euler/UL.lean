@@ -20,8 +20,6 @@ public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Pen
 open Sheet Filter Topology Eul
 
-set_option maxHeartbeats 60000
-
 variable {ι : Type*} {U : Ultrafilter ι} {T : Tower}
 variable {C : ι → Sheet} [∀ i, (C i).Length]
 variable {F G H : ∀ i, Pen T (C i)} {D E : Set (HMat ℕ)} {S R : Finset ℕ}

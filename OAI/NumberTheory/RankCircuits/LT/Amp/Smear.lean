@@ -8,8 +8,6 @@ public import Mathlib.MeasureTheory.Group.Integral
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Amp
 
-open Filter Topology
-
 open MeasureTheory
 
 section

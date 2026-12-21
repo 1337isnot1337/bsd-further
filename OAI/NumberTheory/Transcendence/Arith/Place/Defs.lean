@@ -31,7 +31,6 @@ noncomputable section
 -- APIs intended for uniform use over number fields
 
 open NumberField IsDedekindDomain
-open scoped Classical
 
 namespace OAI.NumberTheory.Transcendence.Arith
 

@@ -18,8 +18,6 @@ mass is below the base.
 
 namespace OAI.NumberTheory.RankCircuits.Tropic
 
-open OAI.NumberTheory.RankCircuits.Growth
-
 structure Pack where
   mass : Nat
   pos : Nat

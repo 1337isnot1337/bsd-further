@@ -8,8 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
-open Sheet
-
 variable {T : Tower} {W : Coh} (F : Pen T W.C)
 
 /-- Bundle-valued on the domain. -/

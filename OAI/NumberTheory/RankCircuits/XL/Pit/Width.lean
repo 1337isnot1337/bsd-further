@@ -13,8 +13,6 @@ variable {p : Nat.Primes}
 
 variable {σ : G p →* F p}
 
-open Filter Topology
-
 lemma char_wild (hc : Continuous σ) {g} (hg : g ∈ wild p) : σ g = 1 := by
   obtain ⟨k,hk⟩ := (wild_tendsto hg).eventually
     (hc.continuousAt (isOpen_discrete {1} |>.mem_nhds (map_one σ))) |>.exists

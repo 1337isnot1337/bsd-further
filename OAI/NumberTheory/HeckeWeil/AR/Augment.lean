@@ -16,9 +16,6 @@ including reducing weights via bounds over all places subsets.
 noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
-open Filter
-open scoped Topology unitInterval
-
 section
 variable
   {ι : Type*} (ν : ι → ℝ)

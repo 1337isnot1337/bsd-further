@@ -17,8 +17,6 @@ open scoped Topology BigOperators
 
 namespace Ultra
 
-open Aux
-
 variable {ι : Type 1} {U : Ultrafilter ι} {F : ι → Frame}
 variable [∀ i, Copies (F i)] {W : ∀ i, Web (F i)}
 variable [∀ i, Lat (W i)] [∀ i, Blocks (W i)]

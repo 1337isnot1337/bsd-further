@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Sections.VerticalStitch
 
@@ -6,11 +7,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
-set_option synthInstance.maxSize 4096
 
 open HX NSA Growth
-open Square.Params
-open scoped Classical
 
 namespace Hem
 variable (z : Sheets true)

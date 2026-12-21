@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Exact
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
@@ -119,8 +120,6 @@ end OAI.NumberTheory.BSD.RADCOM.Renew
 
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF.HatBase
 open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
-
-set_option linter.unusedSectionVars false
 
 variable [EvalTheory] [ST.UpgradeService]
   [KernelTheory] [PrSlotTheory] [InputThm] [C08.CoreTheory] [C08.SectionTheory]

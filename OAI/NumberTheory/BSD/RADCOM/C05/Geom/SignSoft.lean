@@ -13,8 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Stack
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
-open scoped Classical
-
 variable {C : Sheet} {ι : Type*} [Finite ι] (s : C.Stack ι)
 
 variable [C.Length] [C.Complete]

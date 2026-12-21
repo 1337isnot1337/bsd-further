@@ -10,8 +10,6 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
 
 open NSA Growth ScaleSeq
-open scoped Performance
-set_option synthInstance.maxSize 4096
 
 namespace Advert
 variable {z : Playhouse} (f : Advert z)

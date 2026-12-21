@@ -12,8 +12,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseV
 
-open Sheet
-
 variable
   {T : Tower} [T.CoreBridge]
   {W : Coh} [W.Coords]

@@ -13,8 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.SQ.Setup
 open Growth NSA Square
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 variable {z : Station} (k : Setup z)
 
 def m : ℕˢ := ★[x := k.T.v / k.W.v](⌈x⌉₊)

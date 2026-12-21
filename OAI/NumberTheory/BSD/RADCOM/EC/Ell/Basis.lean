@@ -23,8 +23,6 @@ variable {E : Curve} {A : Type} [CommRing A] {n : ℕ}
 
 namespace Coord
 
-open scoped Polynomial
-
 /-- Coefficient at pole index p ≠ 1. -/
 def coeff (p : ℕ) : E.Coord A →ₗ[A] A :=
   (Polynomial.lcoeff A (xp p)).comp

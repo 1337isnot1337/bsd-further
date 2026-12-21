@@ -10,8 +10,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Rotation
 noncomputable section
 open MeasureTheory Filter
 open scoped BigOperators ENNReal NNReal RealInnerProductSpace
-open Topology
-open OAI.NumberTheory.BSD.RADCOM OAI.NumberTheory.BSD.RADCOM.Gauss
 
 namespace OAI.NumberTheory.BSD.RADCOM.Gauss
 public section

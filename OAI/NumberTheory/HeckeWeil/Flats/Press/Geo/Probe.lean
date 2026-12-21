@@ -5,8 +5,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Bill
 
 /-! # Refresh local windows and rates -/
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 

@@ -4,9 +4,7 @@ public import OAI.NumberTheory.EllipticRank.Apex.Huge.Jump
 public import OAI.NumberTheory.EllipticRank.Housing.Cell
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 

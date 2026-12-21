@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Flow
@@ -75,7 +76,6 @@ theorem loss_eq (u v : ℝ) : W.loss (m u) = W.loss (m v) := by
 end IsHom
 
 namespace IsFlow
-open Filter
 variable (h : X.IsFlow Q)
 include h
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Step
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.Step
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.NSA
-open Growth
 
 variable {G : Scale}
 

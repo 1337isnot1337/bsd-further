@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank: chill parameters, remove old application section.
 
@@ -14,13 +15,11 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Leaf
 open NSA Growth ScaleSeq Igneous
-open scoped Rack
 
 variable {E : EC.Env} {B C : Obj.{0}}
 
 namespace Chill
 open Ramp
-set_option synthInstance.maxSize 4096
 
 open Radio
 @[trop_unfold] def radius := Q 950

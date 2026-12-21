@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.M.Gauss.Process
 
 /-! Translation of Gaussian space via tilting and large-deviation inequalities. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

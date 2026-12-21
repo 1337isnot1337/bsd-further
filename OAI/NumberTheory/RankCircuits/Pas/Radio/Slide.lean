@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Block.Interpolate
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX Pas
-set_option synthInstance.maxSize 4096
 
 lemma Square.Station.MatchDepth.ok {z : Station} {p} {A B : z.localMat p} {e}
     (h : z.MatchDepth e A B) (k : z.OkLocal B) : z.OkLocal A := by
@@ -90,7 +89,6 @@ end Pas
 
 
 namespace Assembly.Cab.Boiler
-open scoped Radio
 variable [PlaceAPI] {z : Archive} {p : HPrime}
 variable {X : z.main.H.Obj} {F : Cab z} {K : Deck z p X} (B : Boiler F K)
 local notation "T" => F.torch

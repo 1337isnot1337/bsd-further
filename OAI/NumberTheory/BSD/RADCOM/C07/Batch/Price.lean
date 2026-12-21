@@ -22,7 +22,6 @@ Select on the upper half. Price transfer through the row kernels.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Sheet Cones

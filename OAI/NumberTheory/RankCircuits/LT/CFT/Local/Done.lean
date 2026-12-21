@@ -8,8 +8,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Base.Good
 public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.CFT
-open XL Seed North Filter Topology
-open scoped Classical
 
 theorem donePost : Post where
   index := Local.index

@@ -15,8 +15,6 @@ labels.
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Diagonal
 
-open Sheet
-
 variable {W : Coh} [W.Coords] {E : Curve}
 
 /-- Packet data on boxes and slots. -/

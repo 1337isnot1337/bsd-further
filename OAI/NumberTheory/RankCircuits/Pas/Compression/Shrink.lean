@@ -8,12 +8,9 @@ public import OAI.NumberTheory.RankCircuits.Torque.Probe.Denominator
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth Square Compression HX
 open Igneous Igneous.Freeze
-set_option synthInstance.maxSize 4096
 
 variable {z : Archive} (T : Torch z)
 

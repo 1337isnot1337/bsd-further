@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Harp.Register
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Archive
 open NSA Igneous Growth ScaleSeq Square

@@ -15,8 +15,6 @@ if known on split widths.
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.LinkRay
 
-open Sheet Filter Topology Pen
-
 variable {T : Tower} {C : Sheet} {ℓ : C.LocLen} {L : LinkRay} {F G F' G' : Pen T C} {u : HMat ℕ}
 
 /-- Modules old and new with a product rule on split widths. -/

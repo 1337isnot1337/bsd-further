@@ -5,8 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.ST.Full
 
 @[expose] public noncomputable section
 
-set_option autoImplicit false
-
 open Filter Set Topology MeasureTheory
 open scoped Quaternion
 

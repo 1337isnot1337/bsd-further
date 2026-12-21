@@ -18,8 +18,6 @@ We'll supply via those imports separately.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Alias
 
-open Sheet
-
 class Reflection : Prop where
   reg {W V : Coh} [W.Core] [V.Core] (F : Strong W V) {A U}
     : W.Host A U → V.Reg (F.c.ob A) (F.g.cut U) → W.Reg A U

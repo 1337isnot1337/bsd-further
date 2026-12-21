@@ -14,8 +14,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag OAI.NumberTheory.HeckeWeil.AR
 open scoped Quaternion
 
-set_option linter.unusedSectionVars false
-
 variable [UPTheory]
 
 structure Engine where

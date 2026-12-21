@@ -4,9 +4,7 @@ public import OAI.NumberTheory.EllipticRank.Apex.Burke.Strip
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Paint
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 

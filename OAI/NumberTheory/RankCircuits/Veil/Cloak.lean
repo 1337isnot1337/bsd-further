@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Veil.Layer
 public import OAI.NumberTheory.RankCircuits.Crystal.Enamel
@@ -7,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Harp.Sound
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Harp
 open NSA Igneous Growth ScaleSeq Square

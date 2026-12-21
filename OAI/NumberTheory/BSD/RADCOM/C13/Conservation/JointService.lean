@@ -17,8 +17,6 @@ involving quaternionic tests, is separate.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Conservation
 
-open Sheet
-
 variable {T : Tower} {W : Coh} {d : ℕ}
 
 structure Strong [W.Linear KB] (M : Marks d) (B : Pen T W.C) (ta tw : ℚ) (ν : ℝ) : Prop

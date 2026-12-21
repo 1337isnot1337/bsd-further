@@ -5,9 +5,7 @@ public import OAI.NumberTheory.EllipticRank.Apex.Leak.Cross
 public import OAI.NumberTheory.EllipticRank.Apex.ACT.Cloning
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 

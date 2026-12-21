@@ -10,8 +10,6 @@ open North Gal Function
 
 variable {p : Nat.Primes}
 
-open Module
-
 /--
 A tame module, presented with a tame level through which inertia acts.
 Continuity on the rest not needed here.

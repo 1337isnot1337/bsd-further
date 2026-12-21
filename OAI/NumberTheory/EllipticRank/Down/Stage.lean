@@ -8,8 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Filing
 open Igneous OAI.NumberTheory.EllipticRank.Casting
 
-set_option synthInstance.maxSize 4096
-
 /-- Stage with final parameters `z.params`. -/
 abbrev stage (z : Filing) (h : 10 ^ 12 ≤ z.K0) : Soundstage where
   k := z.k

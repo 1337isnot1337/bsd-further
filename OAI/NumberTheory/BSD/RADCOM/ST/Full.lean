@@ -9,8 +9,6 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 @[expose] public noncomputable section
 
-set_option autoImplicit false
-
 open scoped Quaternion
 open MeasureTheory
 

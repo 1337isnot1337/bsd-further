@@ -6,12 +6,8 @@ public import OAI.NumberTheory.RankCircuits.Lens.SlotReading
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 
 namespace HitSide
@@ -91,8 +87,6 @@ theorem depth_eq {p : HPrime} (hp : p ∈ S) :
   exact Scale.res_mul (lc.reads.depthFactor_mod.mono dG) ((lc.dim_mod hp).1.mono dG)
 
 variable [z.G.Light S]
-
-open Tally
 
 end Station.LensCross
 end OAI.NumberTheory.RankCircuits.Square

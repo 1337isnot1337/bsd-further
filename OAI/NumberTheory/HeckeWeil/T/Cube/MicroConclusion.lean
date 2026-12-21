@@ -9,7 +9,6 @@ namespace OAI.NumberTheory.Transcendence.Schanuel.Cube.FlatGrid
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 open Finset CAT
-open scoped Classical BigOperators RealInnerProductSpace unitInterval
 
 variable {ι : Type} [Fintype ι]
 

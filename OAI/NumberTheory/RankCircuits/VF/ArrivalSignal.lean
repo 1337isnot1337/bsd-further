@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.ArrivalMass
@@ -9,8 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
-
-set_option synthInstance.maxSize 4096
 
 lemma wick_decay : 0 < wickRatio ∧ gS.Tiny wickRatio ∧ pin.Mod wickRatio⁻¹ := by trop
 
@@ -58,8 +57,6 @@ theorem block (j : Junction o b) {H : Slot} (h : H.Good gS) :
   have f := (Scale.res_le_iff (a.mul m) (r.mono (gS_G z))).mp (e.trans (j.sum hs))
   trop -triggers only [r,f,wick_decay,pin_G z,gS_G z]
 end Junction
-
-open Tally
 
 variable {z : Archive} {L T H : Slot} {p : HPrime} {k : ℕˢ}
 

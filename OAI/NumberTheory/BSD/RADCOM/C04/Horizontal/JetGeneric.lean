@@ -12,8 +12,6 @@ Epimorphic jet matrix realizations. Kernel independence, naturality,
 single-packet ranks, negative-degree bound by matrix-level fee.
 -/
 
-set_option maxHeartbeats 80000
-
 public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.JetProof

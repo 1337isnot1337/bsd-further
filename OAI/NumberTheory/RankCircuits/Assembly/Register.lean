@@ -9,9 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Assembly
 
-open Filter Real
-open scoped Topology
-
 namespace Recipe
 
 abbrev Run (d : Recipe) := Fin d.N

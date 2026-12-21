@@ -5,8 +5,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Bill
 
 /-! # Allocate motion classes in shrinking, then prove savings -/
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 

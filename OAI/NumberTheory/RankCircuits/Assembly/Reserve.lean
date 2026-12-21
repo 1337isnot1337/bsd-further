@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Mixed
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open Filter Real
 open NSA Growth
-open scoped Topology
 
 open St Arena
 

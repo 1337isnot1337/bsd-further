@@ -168,8 +168,6 @@ variable
   [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
   {μ : Measure Ω'} [IsFiniteMeasure μ]
 
-open scoped ENNReal
-
 omit [InnerProductSpace ℝ E] in
 private lemma ae_sum {f : ℕ → Ω' → E} (hf : ∀ n, RV (f n)) {C : ℝ}
     (h : ∀ n, ∫ ω, ‖f n ω‖ ^2 ∂μ ≤ C * ((4 : ℝ)^n)⁻¹) :

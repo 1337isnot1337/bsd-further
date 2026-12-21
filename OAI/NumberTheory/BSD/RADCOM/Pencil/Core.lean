@@ -7,8 +7,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
-open Sheet
-
 /--
 A covering column of sections in the sense used for lex
 modules. Universally on such modules, the column is jointly

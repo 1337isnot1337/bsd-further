@@ -15,8 +15,6 @@ Structural matches from degree inequalities; see `Integral.move`.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Carpet.Render
 
-open Sheet OAI.NumberTheory.HeckeWeil.AR
-
 variable {S : Studio} {P : Carpet S} {G : Sheet} [G.Tensor] [G.Rectangle] [G.Length]
 variable (R : P.Render G) {A B C : S.Obj}
 

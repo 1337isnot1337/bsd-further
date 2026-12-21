@@ -16,8 +16,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Conservation
 
-open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Function
-open scoped RealInnerProductSpace Topology
 open QMat (unitRow)
 
 variable

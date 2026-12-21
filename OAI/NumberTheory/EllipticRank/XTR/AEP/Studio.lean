@@ -5,10 +5,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.AEP.Bundle
 @[expose] public section
 noncomputable section
 
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
-
-set_option backward.isDefEq.respectTransparency false
-
 namespace OAI.NumberTheory.RankCircuits.XTR.AEP
 open Equiv Leaf Finset
 open scoped Classical

@@ -7,11 +7,8 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Bpf
 /-! Disjoint unions in `DivisorFamily`. -/
 
 @[expose] public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG.Space
-
-open CategoryTheory
 
 variable {A : Type} [CommRing A] {X : Space A} {ι : Type} {Y : ι → Space A}
 

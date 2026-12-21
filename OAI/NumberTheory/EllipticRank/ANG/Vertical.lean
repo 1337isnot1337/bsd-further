@@ -12,8 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 
 open OAI.NumberTheory.RankCircuits XCfg DeskTheory DeskTheory.Proof Wind
-open Filter MeasureTheory
-open scoped Topology Classical
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {α A B : Type} {ι : Type} [Fintype ι]
@@ -39,7 +37,6 @@ lemma Offer.down {e d : ℝ} (h : Knows b u a f (e • coord none)) (le : d ≤ 
     rw [← sub_smul d e (coord (ι := ι) none), solo_down _ _ _ (sub_nonpos.mpr le), add_zero])
 
 open Flow (Test Read Ctx)
-open scoped NumberField
 
 /-- Passage from the raw angular calculus to pressure test prices. -/
 lemma vertical {k : XKit C} (c : Ctx k.flow) (a : Chart S ι) (s : ℝ)

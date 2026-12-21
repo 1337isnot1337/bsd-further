@@ -11,8 +11,6 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 noncomputable section
 
-set_option autoImplicit false
-
 open Filter Set Topology MeasureTheory
 open scoped Quaternion
 

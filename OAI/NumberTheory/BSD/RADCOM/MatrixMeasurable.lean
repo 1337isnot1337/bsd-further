@@ -14,8 +14,6 @@ whenever the entry space is Polish.
 
 @[expose] public section
 
-open TopologicalSpace
-
 instance Matrix.instPolishSpace
     {ι κ α : Type*} [Countable ι] [Countable κ] [TopologicalSpace α] [PolishSpace α]
     : PolishSpace (Matrix ι κ α) :=

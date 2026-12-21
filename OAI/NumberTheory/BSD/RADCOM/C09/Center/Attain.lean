@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Existence
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09.Sky
 open Filter Real
-open scoped Topology
 
 lemma pigeon (f : ℕ → ℝ) {N : ℕ} (hN : 0 < N) {b : ℝ} (hb : f N - f 0 ≤ b) :
     ∃ i < N, f (i+1) - f i ≤ b / N := by

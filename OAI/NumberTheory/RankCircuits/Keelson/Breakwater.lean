@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XTrop.Residue
 public import OAI.NumberTheory.RankCircuits.Keelson.Helm
@@ -6,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Keelson.Helm
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Igneous.HighSeas
 open NSA Growth ScaleSeq Crystal.Deck Arena.Pt

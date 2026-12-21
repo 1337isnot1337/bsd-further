@@ -9,7 +9,6 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
 
 open NSA HX Growth ScaleSeq
-set_option synthInstance.maxSize 4096
 
 theorem Playhouse.mesh (z : Playhouse) (v : View) : MeshParameters (z.raw v) :=
   ⟨le_trans (by norm_num) z.size.bound_K0.1, by trop [z.sound.facts]⟩

@@ -11,9 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Window
 
-open Filter MeasureTheory Real
-open scoped Topology
-
 /-- Saturation to `[-a,a]` for nonnegative `a`, extended oddly. -/
 def clip (a x : ℝ) : ℝ := (|a+x| - |a-x|) / 2
 

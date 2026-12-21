@@ -19,7 +19,6 @@ theorem ones_apply (i : I) (k : Unit) : ones i k = 1 := rfl
 
 namespace SVal
 -- To find Borel instances on SVal through the nested products.
-set_option synthInstance.maxSize 1024
 
 def total (x : SVal I) : GVal := ∑ i, x.2 i
 

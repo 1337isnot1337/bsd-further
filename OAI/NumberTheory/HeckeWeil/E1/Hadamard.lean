@@ -12,7 +12,6 @@ public import Mathlib.Analysis.Complex.AbsMax
 noncomputable section
 
 open Set Filter Topology
-open scoped Classical
 namespace OAI.NumberTheory.HeckeWeil.E1
 
 open Complex Metric
@@ -106,7 +105,6 @@ def reflect (s : ℂ) := 1 - conj s
 def splitKernel (s ρ : ℂ) : ℂ := (s - ρ)⁻¹ - (reflect s - ρ)⁻¹
 
 namespace splitKernel
-variable {s ρ : ℂ}
 
 end splitKernel
 

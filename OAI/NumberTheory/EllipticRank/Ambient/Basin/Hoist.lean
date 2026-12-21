@@ -7,10 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Rebase.Raw
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
-open NSA Growth
-
-set_option synthInstance.maxSize 4096
-
 namespace Plates
 variable (z : Plates true) (h : Printing z.toSheets)
 

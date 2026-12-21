@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Hot
 public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Depth
@@ -113,8 +114,6 @@ private lemma finite_compress (p : Nat.Primes) (ht : J.Test p)
 end
 
 private abbrev recall {α : Sort*} {x : α} (_ : x=x) := x
-
-set_option synthInstance.maxSize 4096
 
 lemma flaw_compress (ht : TestPrime z.E p)
     (x : HP z.Spect (HFin (2*m))) (t : ℤˢ) (e : ℕˢ) (h : p.nat * e ≤ m+1) :

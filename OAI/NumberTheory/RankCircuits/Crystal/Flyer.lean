@@ -8,9 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Crystal.Deck
 open NSA Igneous ScaleSeq Growth Ramp
-open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 @[internal] def CoupleEnd (E : EC.Env) : Obj := ★[u := job E](Wire.Duo u →+ Wire.Duo u)
 

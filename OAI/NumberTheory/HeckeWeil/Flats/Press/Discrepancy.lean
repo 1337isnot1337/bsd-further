@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Deck
 
 /-! Variance score via Walsh expansion. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

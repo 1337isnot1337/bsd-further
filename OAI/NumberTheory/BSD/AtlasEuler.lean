@@ -9,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Classic.Atlas
 
 open Filter PowerSeries ArithmeticFunction
-open scoped Classical
 
 variable (A : Atlas)
 

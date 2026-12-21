@@ -14,8 +14,6 @@ The rank formulas for generic packets and their local specializations
 yield directness of the *dual* sectors, both generic and local.
 -/
 
-set_option maxHeartbeats 80000
-
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14
 

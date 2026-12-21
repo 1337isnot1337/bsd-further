@@ -14,7 +14,6 @@ public import Mathlib.FieldTheory.AlgebraicClosure
 noncomputable section
 
 open CongruenceSubgroup ModularForm UpperHalfPlane
-open scoped MatrixGroups
 
 namespace OAI.NumberTheory.Transcendence.MixedTate.Modular
 

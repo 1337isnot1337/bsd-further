@@ -6,11 +6,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Unary
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
 open Matrix MeasureTheory Filter
-open scoped Matrix.Norms.Frobenius
 
 structure Chamber where
   pos : Bool

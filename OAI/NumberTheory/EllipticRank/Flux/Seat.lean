@@ -7,14 +7,12 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Flux
 
 open Gems FQ OAI.NumberTheory.RankCircuits NSA HX Growth
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 variable {z : FQ.Input}
 
 abbrev lawTarget (α : Sort*) {S : Space} [Law α S] := S
 
-open ScaleSeq
 variable [Regime z] {m : Mill z}
 
 /-- A valid request, its pool, and injectivity of doubling. -/

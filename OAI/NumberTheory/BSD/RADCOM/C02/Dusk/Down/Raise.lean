@@ -13,12 +13,10 @@ estimate retains a spillover error; later this will be removed by
 subdividing the path.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 
 open Filter MeasureTheory OAI.NumberTheory.RankCircuits Spectrum Momentum Topology
-open scoped RealInnerProductSpace
 
 open NumberField OAI.NumberTheory.HeckeWeil Height
 

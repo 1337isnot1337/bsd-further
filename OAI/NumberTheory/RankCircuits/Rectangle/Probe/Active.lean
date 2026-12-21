@@ -6,10 +6,8 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Mesh
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
-open NumberField DeskTheory Spectrum
 open Flow (Ctx Ports Read Test)
 
-open Real
 variable {p : Nat.Primes}
 
 namespace Mesh

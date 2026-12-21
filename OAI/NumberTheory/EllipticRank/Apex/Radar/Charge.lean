@@ -5,14 +5,12 @@ public import OAI.NumberTheory.EllipticRank.Apex.Radar.Spray
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Book
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
 open OAI.NumberTheory.RankCircuits Spectrum Wind Set Filter
-open scoped RealInnerProductSpace
 
 variable {ι : Type} [Fintype ι] {A : Problem ι}
 variable {S : Scene} {a : Chart S ι} {B : Beacon A a} {g : B.Good} {C : B.Coast}

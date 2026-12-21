@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Wind.Reel
 
@@ -7,8 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
-
-set_option synthInstance.maxSize 4096
 
 def tickDepth : ℕˢ := ★[q := schedule,k := bits](q.depth + k)
 

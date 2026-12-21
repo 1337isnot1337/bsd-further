@@ -10,10 +10,8 @@ Degree function and slope under shift at a place.
 -/
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM
 
-open OAI.NumberTheory.HeckeWeil.AR
 namespace Coh.Place
 
 variable {W : Coh} [W.Strict] (v : W.Place) {A : W.C.Ob}

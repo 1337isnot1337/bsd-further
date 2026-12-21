@@ -22,8 +22,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C15
 open Filter Topology MulAction
 open OAI.NumberTheory.RankCircuits.XL.North
 
-set_option autoImplicit false
-
 private lemma jordan_finite (G X : Type) [Group G] [MulAction G X] [IsPretransitive G X]
     [Nontrivial X] [Finite X] [Finite G] :
     ∃ g : G, ∀ x : X, g • x ≠ x := by

@@ -12,12 +12,10 @@ aggregate, determine the tuple. Therefore we need only one gross
 k-digit upgrade in addition to N discounted q-digit upgrades.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 
 open Filter MeasureTheory OAI.NumberTheory.RankCircuits Spectrum Momentum Topology
-open scoped RealInnerProductSpace
 
 open OAI.NumberTheory.HeckeWeil NumberField Height
 

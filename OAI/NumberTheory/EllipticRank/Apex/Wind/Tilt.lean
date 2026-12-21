@@ -5,9 +5,7 @@ public import OAI.NumberTheory.RankCircuits.Momentum.Tails
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Wind
 

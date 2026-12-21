@@ -7,9 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Particle.Picks
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Particle
 
-open Finset
-open scoped Classical
-
 structure Clock where
   e : ℝ
   M : ℝ

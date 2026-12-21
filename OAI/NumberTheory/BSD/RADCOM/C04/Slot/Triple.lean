@@ -118,8 +118,6 @@ end Scene
 
 /-! ## In a weak RF -/
 
-open Coh Sheet Table
-
 variable
   {W : Coh} [W.Here] [W.TorComplete]
   {P : GoodSet} {F : W.C.RF} (h : F.WeakRF P)

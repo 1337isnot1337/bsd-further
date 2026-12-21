@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.Modular
@@ -12,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.GK
 open Nat (Primes)
 
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve
-open scoped Manifold
 open UpperHalfPlane
 open Real (pi)
 open Metric

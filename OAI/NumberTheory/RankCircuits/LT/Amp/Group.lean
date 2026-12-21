@@ -8,9 +8,6 @@ public import Mathlib.MeasureTheory.Group.Measure
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT
 
-open Filter Topology
-
-open MeasureTheory
 open XL.Auto
 
 scoped instance unitsSecond (M : Type*) [Monoid M] [TopologicalSpace M] [SecondCountableTopology M]

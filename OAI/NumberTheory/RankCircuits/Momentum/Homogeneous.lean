@@ -11,8 +11,6 @@ public import Mathlib.Probability.Distributions.Gaussian.Fernique
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-
 namespace OAI.NumberTheory.RankCircuits.Momentum
 open MeasureTheory ProbabilityTheory Set Real Filter
 open scoped ENNReal RealInnerProductSpace Topology

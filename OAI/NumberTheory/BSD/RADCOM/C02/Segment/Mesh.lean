@@ -15,9 +15,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sep.Hall
 
 open OAI.NumberTheory.HeckeWeil AR G
 
-open OAI.NumberTheory.BSD.RADCOM.C02
-
-open OAI.NumberTheory.Transcendence.Schanuel.CAT
 open scoped unitInterval
 
 namespace Mesh

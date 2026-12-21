@@ -7,9 +7,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Particle
 
-open Finset
-open scoped Classical
-
 open Real
 
 def schedule (p : ℝ) (n : ℕ) : Clock where

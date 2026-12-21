@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Input
@@ -9,7 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.C14.Atlas.FlipExist
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Board
 open Sheet Atlas Crash OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
-open Addr
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R]
   [Fintype ι] [Fintype κ]

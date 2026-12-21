@@ -11,7 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT
 open XL Auto
-open Filter Topology
 
 namespace Threader
 
@@ -40,7 +39,6 @@ private theorem sample
   · intro i hi; fun_prop
 
 section
-open GL2
 variable {R S : Type*} [CommRing R] [CommRing S] (s : R →+* R) (t : S →+* S) (q : R →+* S)
 
 -- Lift each matrix, fixed if it was fixed.

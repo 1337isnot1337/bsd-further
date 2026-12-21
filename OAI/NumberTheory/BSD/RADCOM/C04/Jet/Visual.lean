@@ -150,8 +150,6 @@ lemma level_sweep (hw : B.mass ≤ w) (C) (hP : Named T P) (hb : 0 ≤ b) (t : �
 
 end Valid
 
-open Filter Topology
-
 private lemma score {X : Type*} [Flags X] [CutTheory X]
     (g : ℝ → Obj X) (hg : Antitone g)
     (hc : Continuous fun t => len (g t))

@@ -7,10 +7,7 @@ public import OAI.NumberTheory.RankCircuits.Collision.Levy
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Assembly.Chart
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
-
-open Collision
 
 variable {D : Dial} (C : Chart D)
 
@@ -41,8 +38,6 @@ lemma sum_posts [G.Small D.Arc] {f : D.Arc → G.R} (hf : Legal f)
   · intro i _; exact HFinset.mem_univ i
   intro i _ hi; apply z; rw [HFinset.mem_ofPred,mem_ppred C.hit_legal] at hi; exact hi
 
-
-open Window
 
 lemma harvest_posts [G.Small D.Arc] (d : Recipe)
     {S θ} (F : Fleet D S θ) (hp : C.p.1 ∈ S)

@@ -104,8 +104,6 @@ theorem mass_int (h : IsMass v) (t : I → ℤ)
     Int.cast_smul_eq_zsmul, Int.cast_smul_eq_zsmul, zsmul_eq_mul, zsmul_eq_mul,
     Int.cast_commute (t j) _, _root_.mul_assoc]
 
-open Energy
-
 theorem mass_int_quad (h : IsMass v) (t : I → ℤ) (x : QCol I)
     : (v (Channel.ofInt t)).quad x
       = (HMat.real ((v 1).pull (diag (fun i => x i ())))).ev (fun i => t i) (fun i => t i) := by

@@ -51,7 +51,6 @@ public lemma regular_clip (hP : F.Regular P) (B : Box) :
 end KernelLaw
 
 namespace Coarse
-open Sheet
 variable {F} (h : F.Coarse) {P Q : Profile G} {A B : Box}
 
 private lemma eq_of_affine_le {a b c d : ℝ} (hle : ∀ w : ℝ, a + w*b ≤ c + w*d) :

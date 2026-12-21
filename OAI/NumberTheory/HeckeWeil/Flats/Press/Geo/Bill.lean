@@ -4,8 +4,6 @@ module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Technique
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Facts
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 

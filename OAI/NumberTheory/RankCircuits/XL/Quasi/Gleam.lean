@@ -20,7 +20,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 open OAI.NumberTheory.Transcendence OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 open UpperHalfPlane Filter Topology
 local notation "ω" => tatePeriod
-open scoped MatrixGroups
 
 open Poch
 

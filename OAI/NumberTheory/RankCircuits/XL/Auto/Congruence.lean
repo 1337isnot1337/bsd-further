@@ -13,7 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
 open Nat (Primes)
-open Filter
 open scoped Topology
 
 private lemma exists_res_mem_aux {X : Type*} [TopologicalSpace X] [CompactSpace X]

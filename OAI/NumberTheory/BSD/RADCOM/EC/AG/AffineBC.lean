@@ -10,7 +10,6 @@ import Mathlib.LinearAlgebra.TensorProduct.Pi
 /-! # Base change of sections on affines -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 
@@ -217,8 +216,6 @@ lemma projective_pt (V : Bundle (pt A) m) : Module.Projective A V.sects :=
 end Bundle
 
 namespace Line
-
-variable (L : Line X)
 
 end Line
 

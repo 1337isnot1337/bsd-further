@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: station/grid.
 public import OAI.NumberTheory.RankCircuits.Glaze.Action
@@ -9,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square.Station
 open Params Classical NSA Growth HX Glaze
-set_option synthInstance.maxSize 4096
 variable (z : Station)
 
 @[internal] def sunset : z.realGrid := ★[k := z.kit](forth k)

@@ -8,8 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.D.Film
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
-open Sheet
-
 /-- Width to add when unfreezing this trial. -/
 def Draw.vertical (t : Draw) : HMat ℕ := t.w.a • HMat.diagId {t.y}
 

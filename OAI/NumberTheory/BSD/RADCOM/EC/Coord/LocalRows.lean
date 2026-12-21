@@ -10,7 +10,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve.RowAux
 
 open Real AG
 open OAI.NumberTheory.RankCircuits.EC (Pt)
-set_option autoImplicit false
 
 variable {E : Curve} {n : ℕ}
 

@@ -17,8 +17,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 /-- The profinite integers as a product. -/
 abbrev ZHat := ∀ p : Primes, ℤ_[p]

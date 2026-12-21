@@ -76,7 +76,6 @@ end
 local notation "O" => ℤ_[p]
 local notation "q" => ((p.val : O) ^ 2)
 
-set_option maxHeartbeats 400000 in
 lemma entries_prism (v) :
     entries (prism p v) = entries 1 + q • tint O q v := by
   funext i; fin_cases i <;>

@@ -12,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Harp Arena
-set_option synthInstance.maxSize 4096
 
 namespace Harp
 
@@ -29,8 +28,6 @@ theorem dyed_probe_zero (T : Pick E) {I : NSA.Obj.{0}} (c : ToneSpace E ⟶ᵢ I
 end Harp
 
 namespace Archive
-
-open ScaleSeq
 
 variable (z : Archive) [z.Ukulele]
 

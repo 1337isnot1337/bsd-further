@@ -9,8 +9,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Basic
 
 noncomputable section
 open MeasureTheory Filter
-open scoped ENNReal NNReal RealInnerProductSpace
-open Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Gauss
 public section

@@ -7,8 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Jet
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.API
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
 
-set_option maxHeartbeats 80000
-
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.JetProof
 

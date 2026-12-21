@@ -21,8 +21,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 
-open OAI.NumberTheory.HeckeWeil.AR
-
 variable {C : Sheet} {ι : Type*}
 
 /-- Commuting sections with jointly zero kernel, moving objects according

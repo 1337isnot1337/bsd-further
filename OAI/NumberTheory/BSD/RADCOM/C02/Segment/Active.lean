@@ -238,8 +238,6 @@ lemma dist_act_le (D : ℕ) [NeZero D] (g : (fins D).GLQ)
   exact le_of_eq (((congrArg (fun u => dist u _) ((H.passive_rep _ x).act g)).symm.trans
     ((H.actRow _ g).dist_eq _ _)))
 
-open OAI.NumberTheory.Transcendence.Schanuel.CAT
-
 variable {H} in
 lemma Passive.dp_chord {x : H.Pt (d.prod i)} (hx : H.Passive x)
     (k : Slots) (g : (k.prod d).GLQ) (y) (t) :

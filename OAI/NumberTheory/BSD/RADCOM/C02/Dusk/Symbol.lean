@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk
 section
 open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momentum Spectrum Virtual
 open Real (exp)
-open scoped Classical RealInnerProductSpace
 
 variable {S : Scene} {p : Nat.Primes} {A : Type} [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -108,7 +107,6 @@ end
 
 open OAI.NumberTheory.RankCircuits Chip Bose Filter Topology MeasureTheory Momentum Spectrum Virtual
 open Real (exp)
-open scoped Classical RealInnerProductSpace
 
 variable {S : Scene} {p : Nat.Primes} {α X Y : Type}
 variable [Finite α] [Nonempty α]

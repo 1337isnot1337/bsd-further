@@ -14,8 +14,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth HX HX.Obj Square
 
-set_option synthInstance.maxSize 4096
-
 namespace HX
 
 theorem Obj.Flag.unitPt_onto {G : Scale} {κC : HX.Sig G} {C : HX G κC} (V : C.Obj)

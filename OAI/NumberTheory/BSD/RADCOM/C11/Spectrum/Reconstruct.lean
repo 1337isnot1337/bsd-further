@@ -21,8 +21,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Spectrum
 
-open Energy Sheet OAI.NumberTheory.HeckeWeil.AR C11EC
-
 variable {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Linear KB]
 variable {S : Shell C} {β : Beta} {I : Type} [Fintype I] [DecidableEq I]
 variable {D : Scene S β I}

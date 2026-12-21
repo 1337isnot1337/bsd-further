@@ -7,8 +7,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Amp.Function
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Amp
 
-open Filter Topology
-
 open MeasureTheory
 
 variable

@@ -13,7 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Jet
 
 open First OAI.NumberTheory.HeckeWeil.AR C04.FA Tape Set Filter Topology
-open scoped ENNReal
 
 namespace Bargain
 

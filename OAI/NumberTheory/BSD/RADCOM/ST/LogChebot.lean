@@ -4,9 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.ST.LogDensity
 public import OAI.NumberTheory.RankCircuits.Place.Frobenius
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
-open MeasureTheory Function Filter Topology Set
-open scoped ENNReal
 
 namespace OAI.NumberTheory.BSD.RADCOM
 

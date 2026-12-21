@@ -15,8 +15,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 /-- Componentwise normalization. -/
 def Level.Normalizes (U V : Level) : Prop := ∀ q, U q ≤ Subgroup.normalizer (V q : Set _)

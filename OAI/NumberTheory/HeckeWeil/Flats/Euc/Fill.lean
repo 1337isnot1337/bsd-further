@@ -9,7 +9,6 @@ vectors spanning exact directions form a subspace. One way to force exact direct
 increasingly distant anchors in a limit.
 -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

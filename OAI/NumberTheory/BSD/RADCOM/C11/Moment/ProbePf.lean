@@ -24,10 +24,8 @@ regular intervals are unaffected (Echo). Proof below via EI limit theory.
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
 open OAI.NumberTheory.HeckeWeil.AR Energy Sheet Filter
-open scoped Topology
 
 section EI
 variable {B : Blocks} {v : Dims B}

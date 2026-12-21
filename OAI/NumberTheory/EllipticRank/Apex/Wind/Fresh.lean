@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Wind.Width
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Crown
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
@@ -12,7 +11,6 @@ namespace OAI.NumberTheory.EllipticRank.Wind
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.DeskTheory OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 open XCfg Spectrum Aperture XAperture Filter MeasureTheory
-open scoped RealInnerProductSpace NumberField
 
 variable {S : Scene} {ι : Type} [Fintype ι]
   {F : Type} [Field F] [NumberField F]

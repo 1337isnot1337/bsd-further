@@ -11,9 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square.Station
 
-open NSA Growth HX HX.Obj
-set_option synthInstance.maxSize 4096
-
 variable (z : Station)
 
 abbrev prismY (s : Slot) (p : HPrime) := (z.changeY s p .canon .sep).range

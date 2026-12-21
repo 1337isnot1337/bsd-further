@@ -9,8 +9,6 @@ namespace OAI.NumberTheory.RankCircuits.VF.Forge
 
 open Square Module Real NumberField Classical
 
-set_option synthInstance.maxSize 4096
-
 namespace Lump
 variable {K S : Type} [Field K] [NumberField K] [Fintype S]
 

@@ -123,8 +123,6 @@ theorem isClosed_along (p : Poly E) : IsClosed {v | p.Along v} := by
   rw [Set.ofPred_forall]
   exact isClosed_iInter fun x => isClosed_eq (by fun_prop) (by fun_prop)
 
-open Filter Topology
-
 theorem Along.d_nonneg (h : p.Along v) {x : E} (hh : ∀ t : ℝ, 0 ≤ t → 0 ≤ p (x + t • v))
     : 0 ≤ (d v • p) x := by
   by_contra! hd
@@ -145,7 +143,5 @@ theorem Along.d_zero_of_nonneg (h : p.Along v) {x : E} (hh : ∀ t : ℝ, 0 ≤ 
   intro t _
   rw [← mul_smul]
   exact hh _
-
-variable {ι : Type*} {s : Finset ι} {v : ι → E}
 
 end OAI.NumberTheory.BSD.RADCOM.Eul.Poly

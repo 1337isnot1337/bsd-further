@@ -24,7 +24,6 @@ def wordBin {S : Finset TBin} {I : Type} [DecidableEq I] (x : I → S)
 
 variable (S : Finset TBin) [Nonempty S]
 
-open Classical in
 def TBin.clamp (t : TBin) : S := if h : t ∈ S then ⟨t, h⟩ else Classical.ofNonempty
 
 theorem TBin.clamp_val {t : TBin} (h : t ∈ S) : (TBin.clamp S t).val = t := by simp [TBin.clamp, h]

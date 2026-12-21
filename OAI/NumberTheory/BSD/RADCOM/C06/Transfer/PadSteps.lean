@@ -13,8 +13,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 
-open Sheet PP
-
 variable {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
 
 namespace State.Valid

@@ -13,8 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rostrum.Bureau
 
 open OAI.NumberTheory.RankCircuits DeskTheory Spectrum Sharp Real NumberField Fan
-open Filter Topology
-open scoped RealInnerProductSpace
 
 variable {K F : Type} [Field K] [NumberField K] [Field F] [NumberField F]
 variable {D : Deck} {A : Setup K D.S} {μ : Means D.S K} {P : Prizes D K μ}
