@@ -91,12 +91,12 @@ lemma small_exp {p : Param} {s : ℝ} (hs : 0 < s) (hs' : s ≤ δ p) :
   have := δ_pos p
   -- `s ≤ δ ≤ 1 / 4`, so `s ^ 2 ≤ δ / 4`.
   have hδ := δ_le_quarter p
-  have s2 : s^2 ≤ δ p / 4 := by nlinarith
-  have h : (1/2 + δ p) * s^2 < 1 := by nlinarith
+  have s2 : s ^ 2 ≤ δ p / 4 := by nlinarith
+  have h : (1 / 2 + δ p) * s ^ 2 < 1 := by nlinarith
   refine (exp_bound_div_one_sub_of_interval (by positivity) h).trans ?_
   rw [div_le_iff₀ (sub_pos.mpr h)]
-  have b : (1/2 + 2*δ p) * (1/2 + δ p) * s^2 ≤ δ p := by
-    have c : (1/2 + 2*δ p) * (1/2 + δ p) ≤ 1 := by nlinarith
+  have b : (1 / 2 + 2 * δ p) * (1 / 2 + δ p) * s ^ 2 ≤ δ p := by
+    have c : (1 / 2 + 2 * δ p) * (1 / 2 + δ p) ≤ 1 := by nlinarith
     calc _ ≤ 1 * (δ p / 4) := mul_le_mul c s2 (sq_nonneg _) zero_le_one
       _ ≤ δ p := by linarith
   linear_combination s ^ 2 * b

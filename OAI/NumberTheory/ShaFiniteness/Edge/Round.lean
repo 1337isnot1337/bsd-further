@@ -57,7 +57,7 @@ lemma mesh_cap (hn : rate X = 1) (x : X) : InCap (-(p.P^2)) (p.P^2) (mesh p x) :
   have l := len_mono h.1
   have r := len_mono h.2
   rw [len_anchor, hn] at l r
-  have : 4*p.P ≤ p.P^2 := by
+  have : 4 * p.P ≤ p.P ^ 2 := by
     have := p.two_pow_le_P (k := 2) (by norm_num)
     nlinarith
   refine (h.shift _).mono ?_ ?_ <;> linarith
