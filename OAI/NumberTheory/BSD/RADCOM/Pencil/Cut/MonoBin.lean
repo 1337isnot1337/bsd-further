@@ -97,11 +97,11 @@ private theorem preserves {i n} (U : C.Cut) (hl : ℓ.Local U) (hU : U ≤ (X i)
 /-- Modulo successive power kernels, the length drops by at least the
 deficit of the image sum. -/
 private theorem step (n : ℕ) (i : ι) (U : C.Cut) (hl : ℓ.Local U) (hU : U ≤ (X i).full) :
-    ℓ.gap U (K σ s (n+1) i) + (ℓ U - ℓ ((s i).map U ⊔ (t i).map U)) ≤
+    ℓ.gap U (K σ s (n + 1) i) + (ℓ U - ℓ ((s i).map U ⊔ (t i).map U)) ≤
       ℓ.gap U (K σ s n i) := by
   have ht : (t i).map (U ⊓ K σ s n i) ≤ K σ s n (σ i) :=
     Arr.map_le_iff.mpr fun x hx => p.action n i x hx.2
-  have hgap : ℓ.gap U (K σ s (n+1) i) ≤
+  have hgap : ℓ.gap U (K σ s (n + 1) i) ≤
       ℓ ((s i).map U ⊔ (t i).map U) - ℓ (U ⊓ K σ s n i) := by
     rw [K, ← ℓ.gap_map (s i) hl (by rwa [(p.left i).src])]
     refine (ℓ.gap_anti_right (hl.map _) ht).trans ?_
@@ -121,7 +121,7 @@ public theorem expands (i : ι) : Expands (X i) (s i) (t i) := by
   · rintro _ ⟨n, rfl⟩
     exact ℓ.gap_nonneg hl _
   · rintro _ ⟨n, rfl⟩
-    exact ⟨_, ⟨n+1, rfl⟩, p.step n i U hl hU⟩
+    exact ⟨_, ⟨n + 1, rfl⟩, p.step n i U hl hU⟩
 
 end MonoBin
 

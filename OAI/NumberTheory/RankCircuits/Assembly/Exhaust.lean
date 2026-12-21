@@ -70,11 +70,11 @@ private theorem finish
   apply le_of_forall_pos_le_add
   intro e he
   -- Choose the squared shear directly from the quadratic distance bound.
-  obtain ⟨t,ht,hsmall⟩ := exists_pos_mul_lt (sq_pos_of_pos he) (2 * exp (q.v-q.h))
+  obtain ⟨t, ht, hsmall⟩ := exists_pos_mul_lt (sq_pos_of_pos he) (2 * exp (q.v - q.h))
   let k := √t
   have hk : k ≠ 0 := (sqrt_pos.mpr ht).ne'
-  have hke : 2 * exp (q.v-q.h) * k^2 < e^2 := by
-    rwa [show k^2 = t from sq_sqrt ht.le]
+  have hke : 2 * exp (q.v - q.h) * k ^ 2 < e ^ 2 := by
+    rwa [show k ^ 2 = t from sq_sqrt ht.le]
   have hl : (ρ r p q)^2 ≤ D p (q.shear k)^2 := by
     rw [h _ _ (by simpa [shear,hp] using hk), sq_ρ s.hr, dsq_theta _ _ _ hp, dsq]
     exact add_le_add_left (SPD.coord_le_dsq_hv ..) _

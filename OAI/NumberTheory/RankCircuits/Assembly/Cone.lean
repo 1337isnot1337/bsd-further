@@ -74,7 +74,7 @@ private theorem exists_align (q : Param) {H w : ℝ} (hh : H < J r q * w) :
   have hs' : H < r * exp q.c * coeff q s * w := by
     rw [hs]
     exact hh
-  obtain ⟨t,ht,hb⟩ := (dense_compl_singleton (0 : ℝ)).exists_mem_open
+  obtain ⟨t, ht, hb⟩ := (dense_compl_singleton (0 : ℝ)).exists_mem_open
     (isOpen_lt continuous_const hf) ⟨s, hs'⟩
   have hz : t ≠ 0 := ht
   refine ⟨t⁻¹, inv_ne_zero hz, ?_⟩
@@ -116,7 +116,7 @@ theorem shoot (hr : 0 < r) (q : Param) {H D : ℝ} (hD : 0 ≤ D)
   obtain ⟨C,hC⟩ := dsq_align hr q a
   -- After squaring, the linear term in u only needs to exceed C.
   have hlin : 0 < 2 * √(b r) * (√(b r) * s - D) := by cash
-  obtain ⟨u,hu,hlarge⟩ := exists_pos_lt_mul hlin C
+  obtain ⟨u, hu, hlarge⟩ := exists_pos_lt_mul hlin C
   refine ⟨s+u,by cash,?_⟩
   rw [step_add,show -s + (s+u) = u by cash]
   suffices ρ r q (step r (align q a) u) < √(b r)*u + (√(b r)*s-D) by cash
