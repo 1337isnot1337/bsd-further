@@ -123,6 +123,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, a36f996f | 13,665 | 1,841,595 | 70,476,514 | 247,373 (11.84%) |
 | Main, e27e5966 | 13,655 | 1,840,633 | 70,437,356 | 248,335 (11.89%) |
 | Main, c909b5ac | 13,655 | 1,840,253 | 70,423,457 | 248,715 (11.91%) |
+| Main, 07a25252 | 13,637 | 1,838,874 | 70,372,978 | 250,094 (11.97%) |
 
 Between [814c1991](https://github.com/1337isnot1337/bsd-further/commit/814c1991eb3c98cd75f0dce2cfbd8e0ee84b62e4) and [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707), [Jack McCarthy (Deicyde)](https://github.com/1337isnot1337/bsd-further/pull/224) reformatted 6,376 files. Of the 8,377 extra lines, 3,933 carry source notices and 4,444 come from layout changes.
 
@@ -135,6 +136,14 @@ trentmeta removed [an unused image lemma](https://github.com/1337isnot1337/bsd-f
 Mack Ianni (mack-dot) [used order and positivity directly in the proof about flats](https://github.com/1337isnot1337/bsd-further/pull/259) and [reduced shear elimination to a lattice calculation](https://github.com/1337isnot1337/bsd-further/pull/262). trentmeta [removed two unused lemmas](https://github.com/1337isnot1337/bsd-further/pull/260).
 
 OpenAI Codex and Cinna Davis [continued the logarithmic derivative using the full prime-power ramp](https://github.com/1337isnot1337/bsd-further/pull/258), [simplified the width and variation bounds](https://github.com/1337isnot1337/bsd-further/pull/261), [used one supremum argument for doubling and secant estimates](https://github.com/1337isnot1337/bsd-further/pull/263) and [put the two distinguished indices first in the matrix completion proof](https://github.com/1337isnot1337/bsd-further/pull/266).
+
+Mack Ianni (mack-dot) [simplified the maximum principle and residue averages](https://github.com/1337isnot1337/bsd-further/pull/265), [used one infimum argument for pencil expansion and joint injectivity](https://github.com/1337isnot1337/bsd-further/pull/267) and [derived the left strike slope from secant bounds](https://github.com/1337isnot1337/bsd-further/pull/268). He also [applied the seminorm triangle inequality directly](https://github.com/1337isnot1337/bsd-further/pull/270), [used one error bound for all chips](https://github.com/1337isnot1337/bsd-further/pull/271), [located slice rates from strict halfspace cuts](https://github.com/1337isnot1337/bsd-further/pull/273) and [simplified the choice of shears and steps](https://github.com/1337isnot1337/bsd-further/pull/275).
+
+OpenAI Codex and Cinna Davis [passed clipped kernel estimates to the limit](https://github.com/1337isnot1337/bsd-further/pull/269), [bounded logarithms by natural numbers](https://github.com/1337isnot1337/bsd-further/pull/272) and [used the slot bounds directly](https://github.com/1337isnot1337/bsd-further/pull/276). They [removed unused consequences of the slope, packet and pencil laws](https://github.com/1337isnot1337/bsd-further/pull/277), [bounded the kernel defect by doubling common lower bounds](https://github.com/1337isnot1337/bsd-further/pull/278) and [eliminated the modularity assumption in the shear argument](https://github.com/1337isnot1337/bsd-further/pull/279).
+
+OpenAI Codex and Cinna Davis also [paired opposite signs for both moment estimates](https://github.com/1337isnot1337/bsd-further/pull/281), [derived idempotence from the orthogonal resolution of the identity](https://github.com/1337isnot1337/bsd-further/pull/282) and [used one perturbation witness for the frame estimates](https://github.com/1337isnot1337/bsd-further/pull/283).
+
+In C10, OpenAI Codex and Cinna Davis [used the room’s limiting law directly and closed the finite batches over a single joint system](https://github.com/1337isnot1337/bsd-further/pull/285).
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
