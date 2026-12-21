@@ -138,33 +138,23 @@ open Set Filter
 open scoped Topology
 
 /--
-A secant from zero lies between the initial tangent and the next secant.
-The small-step bound therefore determines the whole dilation profile.
+For a convex price the tangent at zero bounds every secant from below.
+If it also bounds them from above in the interior, continuity gives the endpoint.
 -/
-theorem convexPatch_price_eq_of_eventually_increment_le
+private theorem price_eq_of_secant_le
     {f : ℝ → ℝ} {W : ℝ} (hconv : ConvexOn ℝ (Icc 0 1) f) (hcont : ContinuousOn f (Icc 0 1))
     (hzero : f 0 = 0) (htangent : Tendsto (fun h ↦ f h / h) (𝓝[>] 0) (𝓝 W))
-    (hinc : ∀ t ∈ Ioo 0 1, ∀ ε > 0, ∀ᶠ h in 𝓝[>] (0 : ℝ), (f (t + h) - f t) / h ≤ W + ε)
-    : f 1 = W := by
+    (hupper : ∀ t ∈ Ioo 0 1, f t / t ≤ W) :
+    f 1 = W := by
   have h₀ : (0 : ℝ) ∈ Icc 0 1 := left_mem_Icc.mpr zero_le_one
   have hline : EqOn f (fun t ↦ W * t) (Ioo 0 1) := by
     intro t ht
     suffices f t / t = W from (div_eq_iff ht.1.ne').mp this
-    apply le_antisymm
-    · refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-      have hsml : ∀ᶠ h in 𝓝[>] (0 : ℝ), h < 1 - t :=
-        (eventually_lt_nhds (sub_pos.mpr ht.2)).filter_mono nhdsWithin_le_nhds
-      obtain ⟨h, hh, hsmall, hbound⟩ :=
-        (Eventually.and (show ∀ᶠ h in 𝓝[>] (0 : ℝ), 0 < h from self_mem_nhdsWithin)
-          (hsml.and (hinc t ht ε hε))).exists
-      have hend : t + h ∈ Icc (0 : ℝ) 1 := ⟨by linarith [ht.1], by linarith⟩
-      have hs := hconv.slope_mono_adjacent h₀ hend ht.1 (lt_add_of_pos_right t hh)
-      rw [hzero, sub_zero, sub_zero, add_sub_cancel_left] at hs
-      exact hs.trans hbound
-    · apply le_of_tendsto htangent
-      filter_upwards [self_mem_nhdsWithin, (eventually_lt_nhds ht.1).filter_mono
-        nhdsWithin_le_nhds] with h (hh : 0 < h) hlt
-      simpa [hzero] using hconv.secant_mono_aux2 h₀ (Ioo_subset_Icc_self ht) hh hlt
+    refine le_antisymm (hupper t ht) ?_
+    apply le_of_tendsto htangent
+    filter_upwards [self_mem_nhdsWithin, (eventually_lt_nhds ht.1).filter_mono
+      nhdsWithin_le_nhds] with h (hh : 0 < h) hlt
+    simpa [hzero] using hconv.secant_mono_aux2 h₀ (Ioo_subset_Icc_self ht) hh hlt
   have hclosed :=
     hline.of_subset_closure hcont (continuous_const.mul continuous_id).continuousOn
       Ioo_subset_Icc_self (by rw [closure_Ioo (zero_ne_one : (0 : ℝ) ≠ 1)])
@@ -210,25 +200,16 @@ variable
 
 include hmono hsub hhull
 
-omit [BorelSpace E] in
-/--
-At a fixed dilation `M`, the price increment at a site is bounded to
-first order by the width increment of the centered dilate.
--/
-theorem eventually_price_increment_div_le_dilated
-    {y : E} (hy : y ∈ S)
-    (v : E) (htangent : HasTangentMeanWidth δ y)
-    {M : ℝ} (hM : 0 < M)
-    {ε : ℝ} (hε : 0 < ε)
-    : let U := (centeredSites S y).image (M • ·)
-      ∀ᶠ h in 𝓝[>] (0 : ℝ), (δ (insert (y + h • v) S) - δ S) / h ≤
-        meanWidth (insert v U) (Finset.insert_nonempty _ _) -
-        meanWidth U ((Finset.Nonempty.image (⟨y, hy⟩ : S.Nonempty) _).image _) + ε := by
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The patch centered at y is inside the hull when h M ≤ 1.
+Submodularity then bounds the insertion price by the price at this smaller patch. -/
+private theorem price_increment_le_dilated
+    {y : E} (hy : y ∈ S) (v : E) {M h : ℝ} (hM : 0 < M) (hh : 0 < h) (hsmall : h * M ≤ 1) :
+    let U := (centeredSites S y).image (M • ·)
+    let P := U.image (fun w ↦ y + h • w)
+    δ (insert (y + h • v) S) - δ S ≤ δ (insert (y + h • v) P) - δ P := by
   let U := (centeredSites S y).image (M • ·)
   have hU : U.Nonempty := (Finset.Nonempty.image (⟨y, hy⟩ : S.Nonempty) _).image _
-  have hlim := (htangent (insert v U) (Finset.insert_nonempty _ _)).sub (htangent U hU)
-  have happ := hlim.eventually_lt_const (lt_add_of_pos_right _ hε)
-  filter_upwards [Ioo_mem_nhdsGT (one_div_pos.mpr hM), happ] with h hh hbound
   let P := U.image (fun w ↦ y + h • w)
   have hPS : (P : Set E) ⊆ convexHull ℝ (S : Set E) := by
     intro p hp
@@ -238,27 +219,8 @@ theorem eventually_price_increment_div_le_dilated
     rw [smul_smul]
     apply segment_subset_convexHull (s := (S : Set E)) hy ha
     rw [segment_eq_image']
-    exact Set.mem_image_of_mem _ ⟨mul_nonneg hh.1.le hM.le, ((lt_div_iff₀ hM).mp hh.2).le⟩
-  have hinc := price_increment_le_of_hull_patch δ hmono hsub hhull (hU.image _) hPS (y + h • v)
-  simp only [Finset.image_insert, ← sub_div] at hbound
-  exact (div_le_div_of_nonneg_right hinc hh.1.le).trans hbound.le
-
-/--
-Upper right marginal price at a site in terms of the positive part of the
-motion projected onto directions supporting that site.
--/
-theorem eventually_price_increment_div_le_normalCone
-    {y : E} (hy : y ∈ S) (v : E) (htangent : HasTangentMeanWidth δ y) {ε : ℝ} (hε : 0 < ε)
-    : ∀ᶠ h in 𝓝[>] (0 : ℝ), (δ (insert (y + h • v) S) - δ S) / h ≤
-        Real.sqrt (2 * Real.pi) *
-          (∫ u in normalConeAtZero (centeredSites S y), max ⟪u, v⟫ 0 ∂stdGaussian E) + ε := by
-  have h0 : 0 ∈ centeredSites S y := Finset.mem_image.mpr ⟨y, hy, sub_self y⟩
-  have hlim := tendsto_meanWidth_insert_smul_sub h0 v
-  have happ := hlim.eventually_lt_const (lt_add_of_pos_right _ (half_pos hε))
-  obtain ⟨M, hM, hnear⟩ := ((eventually_gt_atTop (0 : ℝ)).and happ).exists
-  filter_upwards [eventually_price_increment_div_le_dilated δ hmono hsub hhull hy v htangent
-    hM (half_pos hε)] with h hbound
-  linarith
+    exact Set.mem_image_of_mem _ ⟨mul_nonneg hh.le hM.le, hsmall⟩
+  exact price_increment_le_of_hull_patch δ hmono hsub hhull (hU.image _) hPS (y + h • v)
 
 end
 
@@ -292,46 +254,6 @@ theorem normalConeAtZero_centeredSites_smul (S : Finset E) (v : E) {t : ℝ} (ht
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-private def marginal (S : Finset E) (v : E) : ℝ :=
-  Real.sqrt (2 * Real.pi)
-    * ∫ u in normalConeAtZero (centeredSites S v),
-      max ⟪u, v⟫ 0 ∂stdGaussian E
-
-/--
-The collective dilation increment is at most the sum of the individual
-normal-cone marginals, even when several of the new sites coincide.
--/
-private theorem eventually_dilation_increment_div_le
-    (δ : Finset E → ℝ) (hmono : Monotone δ) (hsub : IntersectingSubmodular δ)
-    {S : Finset E} (h0 : 0 ∈ S)
-    (t : ℝ)
-    (hlocal : ∀ v ∈ S, ∀ ε > (0 : ℝ),
-      ∀ᶠ h in 𝓝[>] (0 : ℝ),
-        (δ (insert (t • v + h • v) (S.image (t • ·))) - δ (S.image (t • ·))) / h ≤
-          marginal S v + ε)
-    : ∀ ε > (0 : ℝ),
-      ∀ᶠ h in 𝓝[>] (0 : ℝ),
-        (δ (S.image ((t + h) • ·)) - δ (S.image (t • ·))) / h ≤ meanWidth S ⟨0, h0⟩ + ε := by
-  intro ε hε
-  have hS : S.Nonempty := ⟨0, h0⟩
-  have hcard : (0 : ℝ) < S.card := by exact_mod_cast hS.card_pos
-  filter_upwards [self_mem_nhdsWithin, (eventually_all_finset S).mpr
-    (fun v hv ↦ hlocal v hv (ε / S.card) (div_pos hε hcard))]
-    with h (hh : 0 < h) hbound
-  have hc := conditioning_image_le hmono hsub (hS.image (t • ·)) S ((t + h) • ·)
-  calc
-    _ ≤ (∑ v ∈ S, (δ (insert ((t + h) • v) (S.image (t • ·))) - δ (S.image (t • ·)))) / h :=
-      div_le_div_of_nonneg_right (by linarith only [hc]) hh.le
-    _ = ∑ v ∈ S, (δ (insert (t • v + h • v) (S.image (t • ·))) -
-        δ (S.image (t • ·))) / h := by
-      rw [Finset.sum_div]; simp_rw [add_smul]
-    _ ≤ ∑ v ∈ S, (marginal S v + ε / S.card) := Finset.sum_le_sum hbound
-    _ = meanWidth S ⟨0, h0⟩ + ε := by
-      rw [Finset.sum_add_distrib,
-        show ∑ v ∈ S, marginal S v = meanWidth S ⟨0, h0⟩ from sum_normalCone_marginals h0,
-        Finset.sum_const, nsmul_eq_mul]
-      field_simp
-
 /--
 The patch reduction of the flat diagonal law. Translate a relative interior
 site to the origin and include it in `S`. The tangent hypothesis is used only at
@@ -351,19 +273,56 @@ theorem flatDiagonalLaw_of_tangentMeanWidth
     : δ S = meanWidth S ⟨0, h0⟩ := by
   have hS : S.Nonempty := ⟨0, h0⟩
   have htan₀ : HasTangentMeanWidth δ 0 := by simpa using htan 0 ⟨le_rfl, zero_lt_one⟩ 0 h0
-  have h :=
-    convexPatch_price_eq_of_eventually_increment_le hconv hcont
-      (by simpa [Finset.image_const hS] using hzero) (by simpa using htan₀ S hS) ?_
-  · simpa using h
-  · intro t ht
-    apply eventually_dilation_increment_div_le δ hmono hsub h0 t
-    intro v hv ε hε
-    have hy := Finset.mem_image_of_mem (t • ·) hv
-    have hlocal :=
-      eventually_price_increment_div_le_normalCone δ
-        (fun _ _ _ h ↦ hmono h)
-        hsub (hhull t ht) hy v (htan t ⟨ht.1.le, ht.2⟩ v hv) hε
-    simpa only [marginal, normalConeAtZero_centeredSites_smul S v ht.1] using hlocal
+  have hstart : δ (S.image ((0 : ℝ) • ·)) = 0 := by simpa [Finset.image_const hS] using hzero
+  suffices δ (S.image ((1 : ℝ) • ·)) = meanWidth S hS by simpa using this
+  refine price_eq_of_secant_le hconv hcont hstart (by simpa using htan₀ S hS) ?_
+  intro t ht
+  let K := S.image (t • ·)
+  have hK : K.Nonempty := hS.image _
+  let patch (M : ℝ) (v : E) := (centeredSites K (t • v)).image (M • ·)
+  have hpatch (M : ℝ) (v : E) : (patch M v).Nonempty := (hK.image _).image _
+  -- As M grows, only directions normal to each site contribute.
+  -- Summing these contributions recovers the width.
+  have widths : Tendsto (fun M ↦ ∑ v ∈ S,
+      (meanWidth (insert v (patch M v)) (Finset.insert_nonempty _ _) -
+        meanWidth (patch M v) (hpatch M v))) atTop (𝓝 (meanWidth S hS)) := by
+    rw [← sum_normalCone_marginals h0]
+    apply tendsto_finsetSum
+    intro v hv
+    have hz : 0 ∈ centeredSites K (t • v) :=
+      Finset.mem_image.mpr ⟨t • v, Finset.mem_image_of_mem _ hv, sub_self _⟩
+    simpa only [patch, K, normalConeAtZero_centeredSites_smul S v ht.1] using
+      tendsto_meanWidth_insert_smul_sub hz v
+  refine ge_of_tendsto widths ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with M hM
+  -- At fixed M shrink all patches together and take their tangent prices.
+  let price (h : ℝ) (v : E) (T : Finset E) := δ (T.image (fun w ↦ t • v + h • w)) / h
+  have prices : Tendsto (fun h ↦ ∑ v ∈ S,
+      (price h v (insert v (patch M v)) - price h v (patch M v))) (𝓝[>] (0 : ℝ))
+      (𝓝 (∑ v ∈ S, (meanWidth (insert v (patch M v)) (Finset.insert_nonempty _ _) -
+        meanWidth (patch M v) (hpatch M v)))) := by
+    apply tendsto_finsetSum
+    intro v hv
+    have tan := htan t ⟨ht.1.le, ht.2⟩ v hv
+    exact (tan _ (Finset.insert_nonempty _ _)).sub (tan _ (hpatch M v))
+  refine ge_of_tendsto prices ?_
+  filter_upwards [Ioo_mem_nhdsGT (sub_pos.mpr ht.2), Ioo_mem_nhdsGT (one_div_pos.mpr hM)]
+    with h hh hsize
+  -- A secant from zero is no steeper than the next secant. Compare
+  -- the latter to the sum of insertion prices before taking either limit.
+  have hend : t + h ∈ Icc (0 : ℝ) 1 := ⟨by linarith [ht.1, hh.1], by linarith [hh.2]⟩
+  have slope := hconv.slope_mono_adjacent (left_mem_Icc.mpr zero_le_one)
+    hend ht.1 (lt_add_of_pos_right _ hh.1)
+  rw [hstart, sub_zero, sub_zero, add_sub_cancel_left] at slope
+  refine slope.trans ?_
+  have tips := conditioning_image_le hmono hsub hK S ((t + h) • ·)
+  refine (div_le_div_of_nonneg_right (sub_le_iff_le_add'.mpr tips) hh.1.le).trans ?_
+  rw [Finset.sum_div]
+  refine Finset.sum_le_sum fun v hv ↦ ?_
+  simp only [price, Finset.image_insert, ← sub_div, add_smul]
+  exact div_le_div_of_nonneg_right
+    (price_increment_le_dilated δ (fun _ _ _ h ↦ hmono h) hsub (hhull t ht)
+      (Finset.mem_image_of_mem (t • ·) hv) v hM hh.1 ((lt_div_iff₀ hM).mp hsize.2).le) hh.1.le
 
 end
 
