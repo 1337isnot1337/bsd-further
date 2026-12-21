@@ -18,7 +18,7 @@ antitone profiles, allowing one net over Finset of tests on a
 fixed tape and then another net over tape lengths.
 -/
 
-export Darboux (march march_trans)
+export Darboux (march march_trans upper lower telescope)
 
 variable {a b : ℝ}
 
@@ -28,20 +28,6 @@ lemma remove_error {x y : ℝ} (C : ℝ) (h : ∀ d : ℝ, 0 < d → x ≤ y+d*C
   simpa using ge_of_tendsto t (eventually_mem_nhdsWithin.mono h)
 
 variable {f : ℝ → ℝ}
-
-lemma upper (hf : Antitone f) (hab : a ≤ b) :
-    (∫ u in a..b, f u) ≤ (b-a)*f a := by
-  simpa using intervalIntegral.integral_mono_on (μ := volume)
-    hab hf.intervalIntegrable intervalIntegrable_const fun u hu => hf hu.1
-
-lemma lower (hf : Antitone f) (hab : a ≤ b) :
-    (b-a)*f b ≤ ∫ u in a..b, f u := by
-  simpa using intervalIntegral.integral_mono_on (μ := volume)
-    hab intervalIntegrable_const hf.intervalIntegrable fun u hu => hf hu.2
-
-lemma telescope (hf : Antitone f) (a b c : ℝ) :
-    (∫ u in a..b, f u) + (∫ u in b..c, f u) = ∫ u in a..c, f u :=
-  intervalIntegral.integral_add_adjacent_intervals hf.intervalIntegrable hf.intervalIntegrable
 
 /-- A lower integral bound passes to net limits of antitone profiles,
 or even upper envelopes (using only eventual upper comparisons). -/
@@ -61,18 +47,10 @@ lemma pass_integral {ι : Type*} {L : Filter ι} [L.NeBot] (fᵢ : ι → ℝ �
   exact (sub_lt_sub_iff_right _ |>.mp hi).not_ge hv
 
 lemma integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ)
-    (h : ∀ x y, 0 ≤ x → x ≤ y → (y-x)*f y ≤ ℓ y - ℓ x)
+    (h : ∀ x y, 0 ≤ x → x ≤ y → (y - x) * f y ≤ ℓ y - ℓ x)
     (ha : 0 ≤ a) (hab : a ≤ b) :
-    (∫ u in a..b, f u) ≤ ℓ b - ℓ a := by
-  apply remove_error (f a-f b)
-  intro d hd
-  refine march_trans (P := fun x y => (∫ u in x..y, f u) ≤ ℓ y - ℓ x + d*(f x-f y))
-    hd hab ?_ ?_
-  · intro x y hx hxy hy
-    linarith only [upper hf hxy, h x y (ha.trans hx) hxy,
-      mul_le_mul_of_nonneg_right hy (sub_nonneg.mpr (hf hxy))]
-  · intro x y _ _ h₁ h₂
-    linarith only [h₁, h₂, telescope hf a x y]
+    (∫ u in a..b, f u) ≤ ℓ b - ℓ a :=
+  Darboux.integral_le_increment hf ℓ hab fun x y hx hxy _ => h x y (ha.trans hx) hxy
 
 end Real
 

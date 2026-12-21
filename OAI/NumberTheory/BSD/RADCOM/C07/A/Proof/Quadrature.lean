@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.Darboux
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Stage
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Basic
@@ -12,8 +13,8 @@ chosen pair. A containment criterion with test rectangles guarantees
 a lower bound on the weight of X, even relative to a slab.
 
 Proof on a small band: use directness to reduce to estimates per label.
-There, by telescoping along horizontal depth with a little slack, the
-weight is bounded below by an integral.
+At the right endpoint the entire increment is affordable. Summing the
+resulting lower estimates gives the integral bound.
 -/
 
 noncomputable section
@@ -24,35 +25,12 @@ public theorem advance
     {P : ℝ → Prop} {a b δ : ℝ} (hab : a ≤ b) (hδ : 0 < δ) (start : P a)
     (step : ∀ ⦃l r⦄, a ≤ l → l ≤ r → r ≤ b → r - l ≤ δ → P l → P r)
     : P b := by
-  obtain ⟨n, hn⟩ := exists_nat_gt ((b - a) / δ)
-  have aux (m : ℕ) : P (min b (a + m * δ)) := by
-    induction m with
-    | zero => simpa [hab] using start
-    | succ m ih =>
-      refine step (le_min hab (le_add_of_nonneg_right (by positivity))) ?_ (min_le_left ..) ?_ ih
-      · gcongr; exact Nat.le_succ _
-      · rw [sub_le_iff_le_add', ← min_add_add_right]
-        push_cast
-        exact min_le_min (by linarith) (by linarith)
-  simpa [min_eq_left (by linarith [(div_lt_iff₀ hδ).mp hn] : b ≤ a + n * δ)] using aux n
-
-theorem integral_le
-    {f w : ℝ → ℝ} (hf : Antitone f)
-    {a b k δ : ℝ} (hab : a ≤ b) (hk : 0 ≤ k) (hδ : 0 < δ) (start : 0 ≤ w a)
-    (step : ∀ ⦃l r⦄, a ≤ l → l ≤ r → r ≤ b → r - l ≤ δ → k * ((r - l) * f l) ≤ w r - w l)
-    : k * (∫ t in a..b, f t) ≤ w b := by
-  apply advance (P := fun x => k * (∫ t in a..x, f t) ≤ w x) hab hδ
-  · simpa using start
-  · intro l r hal hlr hrb gap h
-    have hi : (∫ t in l..r, f t) ≤ (r - l) * f l := by
-      rw [← smul_eq_mul, ← intervalIntegral.integral_const]
-      exact intervalIntegral.integral_mono_on hlr hf.intervalIntegrable intervalIntegrable_const
-        (fun _ ht => hf ht.1)
-    rw [← intervalIntegral.integral_add_adjacent_intervals (b := l) hf.intervalIntegrable
-        hf.intervalIntegrable,
-      mul_add]
-    exact (add_le_add h ((mul_le_mul_of_nonneg_left hi hk).trans (step hal hlr hrb gap))).trans
-      (by rw [add_sub_cancel])
+  refine Darboux.march (P := fun x => x ≤ b → P x) hδ hab ?_ ?_ le_rfl
+  · intro x hx near hxb
+    exact step le_rfl hx hxb (by linarith) start
+  · intro x hx ih hy
+    have hxy : x ≤ x + δ := le_add_of_nonneg_right hδ.le
+    exact step hx hxy hy (by linarith) (ih (hxy.trans hy))
 
 variable {L : Type*} [RankLat L]
 
@@ -254,7 +232,7 @@ variable {ε y Z : ℝ}
 
 theorem per_label
     (he : ε ∈ Ioo 0 1) (hy : y ∈ Icc 0 q.a) (hz : Z ∈ Icc 0 q.c) (hI : I ≤ S.B.band)
-    (low : ∀ v ∈ I.cc, Z ≤ q.K v) (tiny : ∀ v ∈ I.cc, Real.exp v * y ≤ ε / 2 * Z)
+    (low : ∀ v ∈ I.cc, Z ≤ q.K v) (tiny : ∀ v ∈ I.cc, Real.exp v * y ≤ ε * Z)
     {g : Λ} (hg : g ∈ q.U)
     : (y / q.a * (Z / q.c)) * (∫ t in ε..1, wt (F t ⊔ S.band I))
       ≤ wt (x ⊔ q.R I g y ((1 - ε) * Z)) := by
@@ -262,19 +240,21 @@ theorem per_label
     mul_nonneg (sub_nonneg.mpr ht) hz.1,
     (mul_le_of_le_one_left hz.1 (by linarith [he.1])).trans hz.2
   ⟩
-  refine integral_le
-    (w := fun t => wt (x ⊔ q.R I g y ((t - ε) * Z)))
-    (fun _ _ le => wt_anti (sup_le_sup (h.mono le) le_rfl))
-    he.2.le (mul_nonneg (div_nonneg hy.1 q.ap.le) (div_nonneg hz.1 q.cp.le)) (half_pos he.1)
-    (wt_nonneg _) ?_
-  intro l r hl lr hr gap
+  -- The right endpoint pays for the new depth, with ε * Z left for the width.
+  have hk := mul_nonneg (div_nonneg hy.1 q.ap.le) (div_nonneg hz.1 q.cp.le)
+  rw [← intervalIntegral.integral_const_mul]
+  refine le_trans (Darboux.integral_le_increment ?_
+    (fun t => wt (x ⊔ q.R I g y ((t - ε) * Z))) he.2.le ?_) (sub_le_self _ (wt_nonneg _))
+  · intro l r lr
+    exact mul_le_mul_of_nonneg_left (wt_anti (sup_le_sup (h.mono lr) le_rfl)) hk
+  intro l r hl lr hr
   refine le_trans ?_
     (h.increment hI hg hy (z_mem hl (lr.trans hr)) (z_mem (hl.trans lr) hr)
-      (mul_le_mul_of_nonneg_right (sub_le_sub lr le_rfl) hz.1) (t := l) ?_)
+      (mul_le_mul_of_nonneg_right (sub_le_sub lr le_rfl) hz.1) (t := r) ?_)
   · exact le_of_eq (by ring)
   · intro v hv
-    apply le_trans _ (mul_le_mul_of_nonneg_left (low v hv) (he.1.le.trans hl))
-    linarith only [tiny v hv, mul_le_mul_of_nonneg_right gap hz.1]
+    apply le_trans _ (mul_le_mul_of_nonneg_left (low v hv) (he.1.le.trans (hl.trans lr)))
+    linarith only [tiny v hv]
 
 theorem per_band
     (he : ε ∈ Ioo 0 1)
@@ -282,9 +262,9 @@ theorem per_band
     (hz : Z ∈ Ioc 0 q.c) (hI : I ≤ S.B.band) (low : ∀ v ∈ I.cc, Z ≤ q.K v)
     (total : ∀ v ∈ I.cc, Real.exp v * A ≤ Real.exp v * q.short + q.c)
     : (A / q.a * (Z / q.c)) * (∫ t in ε..1, wt (F t ⊔ S.band I)) ≤ q.bandValue x I := by
-  let δ := min (q.a / 2) (ε / 2 * Z / Real.exp I.hi)
+  let δ := min (q.a / 2) (ε * Z / Real.exp I.hi)
   have pos : 0 < δ :=
-    lt_min (half_pos q.ap) (div_pos (mul_pos (half_pos he.1) hz.1) (Real.exp_pos I.hi))
+    lt_min (half_pos q.ap) (div_pos (mul_pos he.1 hz.1) (Real.exp_pos I.hi))
   obtain ⟨n, hn⟩ := exists_nat_gt (A / δ)
   have hn0 := lt_trans (div_pos hA pos) hn
   obtain ⟨s, hs, card⟩ := (q.infinite.sdiff (finite_singleton q.g)).exists_subset_card_eq n
@@ -292,7 +272,7 @@ theorem per_band
   have hy := div_pos hA hn0
   obtain ⟨ys, yt⟩ := lt_min_iff.mp ((div_lt_comm₀ pos hn0).mp hn)
   have mem : y ∈ Icc 0 q.a := ⟨hy.le, ys.le.trans (half_le_self q.ap.le)⟩
-  have tiny (v) (hv : v ∈ I.cc) : Real.exp v * y ≤ ε / 2 * Z :=
+  have tiny (v) (hv : v ∈ I.cc) : Real.exp v * y ≤ ε * Z :=
     (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hv.2) hy.le).trans
       ((le_div_iff₀' (Real.exp_pos I.hi)).mp yt.le)
   have eq : (s.card : ℝ) * y = A := card ▸ mul_div_cancel₀ _ hn0.ne'
@@ -316,7 +296,7 @@ theorem per_band
     exact le_of_eq (by ring)
   · intro v hv _ _
     apply le_trans _ (low v hv)
-    linarith only [tiny v hv, mul_pos he.1 hz.1]
+    linarith only [tiny v hv]
   · intro v hv
     rw [Finset.sum_const, nsmul_eq_mul, eq]
     exact total v hv
