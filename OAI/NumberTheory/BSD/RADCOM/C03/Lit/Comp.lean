@@ -7,7 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Global
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Linear
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.FormsOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Places
-import OAI.NumberTheory.BSD.RADCOM.Tactic.Chase
+import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
 
 /-!
 # Composition instances for Zonal and Coords; criteria for preservation
@@ -55,8 +55,11 @@ lemma zonal_of_tape [F.Here] (H : ∀ {r : RP} (S : Zone r) {h : ℝ}, 0 ≤ h �
       unfold f
       rwₒ [← F.c.arr_compT, W.project_idem wa S]
     have eq : f = q := by
-      chase only [on', V.project_on S ((V.place r).tape h), im,
-        V.project_natural S va va on', idem, V.project_idem va S]
+      -- The two commuting projections fix their common image pointwise.
+      have pf : f.Proj ((V.place r).tape h) := ⟨on', idem⟩
+      have pq : q.Proj ((V.place r).tape h) := ⟨V.project_on S _, V.project_idem va S⟩
+      exact ((pq.comp_eq_iff pf.tgt).mpr im.le).symm.trans
+        ((V.project_natural S va va on').trans ((pf.comp_eq_iff pq.tgt).mpr im.ge))
     unfold f q at eq
     rwₒ [W.project_via_tape S k, V.project_via_tape S ((F.place r).killed_iff.mpr k),
       F.c.arr_mul, F.c.arr_idT, eq]
