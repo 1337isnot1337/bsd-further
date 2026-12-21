@@ -76,8 +76,8 @@ lemma further (p : (G.orchard W).Interval i a b) (hop : i ≤ j) :
   ⟨p.le, (frame_valid p).lower.mono (E.above hop), (frame_valid p).upper.mono (E.above hop)⟩
 
 variable
-  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma price_frame {z : Probe v} (hz : G.coords.col z.idx z.vec = E.q)
@@ -89,8 +89,6 @@ lemma price_frame {z : Probe v} (hz : G.coords.col z.idx z.vec = E.q)
       E.ok.coords (E.stage i).border z.sq_nonneg, Probe.sq, G.coords.lift_sq, hz]
   rw [Orchard.pay, map_sub, dot p.lower, dot p.upper, add_comm]
   rfl
-
-variable [Variation]
 
 /-- Calls computed by spinning kernels. -/
 theorem hit_call
@@ -152,10 +150,9 @@ private lemma lone (ok : G.OK W)
     rw [HMat.smul_quad, unit, mul_one]
 
 variable
-  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
-variable [Variation]
 
 lemma calls (ok : G.OK W)
     (room : ∀ c, ∃ i ∈ W.pool \ G.work, W.k i = c) :

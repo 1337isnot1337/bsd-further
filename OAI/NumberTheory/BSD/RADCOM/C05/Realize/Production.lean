@@ -1,10 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Service
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
+public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Reel
+public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Empty
+public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Selection
 public import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Service
-public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Service
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Cultivation
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
+public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
+import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Service
+import OAI.NumberTheory.BSD.RADCOM.C05.Law.Assemble
+import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Project
 import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Develop
 import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Reserve
@@ -59,8 +63,8 @@ private lemma plane_wt (l : Lane C) :
   rfl
 
 variable
-  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 private lemma lane_stage {l : Lane C} (h : l.Valid W i.axes) (hop : i ≤ j)
@@ -78,13 +82,13 @@ private lemma lane_rank (hz : L.Z = G.coords.frame R p.Z.mat)
   have h := L.ok.carrier.lane x
   rw [L.lift_color p hz, L.lane_stage (i := G.first W) h (G.first_le W i) f w,
     lane,Grid.shift_X,L.center_add,Lane.grid_X]
-  have eq := Appending.append_lane h L.ok.root.border (L.disj (G.first W)) L.cross
-    (L.at_face f w.coord)
+  have eq := Appending.append_lane L.ok.root.border (L.disj (G.first W)) L.cross
+    (L.at_face f w.coord) h
   refine (congrArg (_ * ·) eq).trans ?_
   rw [← mul_assoc]
   rfl
 
-variable [Variation] {d : Sat.Dial W.k}
+variable [C.Ab] {d : Sat.Dial W.k}
 
 private lemma raw (hz : L.Z = G.coords.frame R p.Z.mat) (fit : R.Fits W.k)
     (hd : Transverse d) :
@@ -186,12 +190,22 @@ private lemma runs [C.Tensor] (hp : p.Valid k pool) (hl : (l : Filter ℕ) ≤ a
 
 end Album
 
-public theorem production [UPTheory] [TwoLaws.{0, 1}] [Cultivation]
-    [Variation] [Appending] [Sat.Saturation] : GridProduction := by
-  constructor
-  intro T _ C _ _ _ _ _ _ _ _ _ scales W _ p hp warm U _
-  obtain ⟨K, hK, γ, hg, h⟩ := warm
-  choose n hn R hr G ok hw _ seed using h
+/-- Realize both laws for the sequence of seeded groves along one free ultrafilter. -/
+public theorem production [UPTheory] [Clearance] [FrameBridge.Extraction.{1}]
+    [Sat.Saturation]
+    [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
+    {T : Tower} [T.Laws]
+    {C : Sheet} [C.Length] [C.Complete] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
+    [C.Biexact] [C.Linear KB] [C.Compatible KB] [C.Catalytic]
+    (scales : Scales C)
+    {W : World T C} [W.Good]
+    {p : Pairs} (hp : p.Valid W.k W.pool)
+    (hperm : HasPerm C) (htri : TensorTriangles W.empty W.k W.pool)
+    (U : Ultrafilter ℕ) [FreeUl U]
+    : GridInput W.k p (W.toPadGrid.map (UP.diag U C)) := by
+  obtain ⟨K, hK, γ, hg, h⟩ := MRP.Initial.initialSeed (W := W) hperm htri
+    (p.work_subset _) hp.infinite
+  choose n hn R hr G ok hw seed using h
   have axis (i c j) : p.axis c j ∈ W.pool \ (G i).work := by
     rw [hw i]
     exact ⟨hp.axis_mem c j, fun hi => hi.2.2 c j rfl⟩
@@ -201,7 +215,7 @@ public theorem production [UPTheory] [TwoLaws.{0, 1}] [Cultivation]
     simp_rw [← one_div]
     exact tendsto_one_div_add_atTop_nhds_zero_nat.mono_left hl
   obtain ⟨β, M, hb, hM, get⟩ :=
-    TwoLaws.get U hl hr
+    Law.assemble U hl hr
       (fun i => (G i).orchard W)
       (fun i => (ok i).good)
       (fun i => calls (ok i) (fun c => ⟨_, axis i c 0, hp.kind_axis ..⟩))

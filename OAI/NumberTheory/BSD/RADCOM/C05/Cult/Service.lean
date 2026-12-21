@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Cultivation
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Good
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.AppendingProof
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Dispatch
 import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Rig
@@ -53,7 +53,7 @@ private theorem erase
     pg _ (ha.add ((w.axis_valid he).real_smul (-b))) rfl]
   exact erase_step hb w.H_pos (hp i) h
 
-variable [T.Laws] [C.Ab] [C.Biexact] [C.Compatible KB] [Appending]
+variable [T.Laws] [C.Biexact] [C.Compatible KB]
 
 section
 variable (w : Wheel) (he : w.e ∈ W.pool) (hne : w.e ∉ s) (ha : W.Valid s A)
@@ -138,7 +138,7 @@ theorem fresh_read {j : G.Tree W} (ej : j.axes = g.s) (hu : (G.orchard W).Fresh 
   rw [G.fresh_iff, ej]
   exact g.w.term_read g.mem_s k (g.lift hu)
 
-variable [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [Appending]
+variable [C.Ranked] [C.Rectangle] [C.ProductLength]
 
 theorem Reached.w {X B} (h : g.Reached X B) (hx : 0 ≤ X) (a)
     : F.shift.w X a = B.mass g.s ((G.carrier.lane a).full W) :=
@@ -239,12 +239,23 @@ theorem transport (F : Farm W G)
 
 end Rig
 
-public theorem cultivation [Appending] [Variation] : Cultivation where
-  good h := by
-    obtain ⟨F⟩ := Farm.nonempty h
-    refine ⟨F.shift, F.setup, F.terms, F.lanes, Rig.transport F, ?_⟩
-    intro R i b
-    obtain ⟨g⟩ := Rig.nonempty F i b R
-    exact ⟨g.stat, g.sync⟩
-
 end OAI.NumberTheory.BSD.RADCOM.C05.Post.Cult
+
+namespace OAI.NumberTheory.BSD.RADCOM.C05.Post
+open Cult
+
+/-- Construction of the shift and its comparison inequalities. -/
+public theorem Grove.OK.good
+    {T : Tower} [T.Laws]
+    {C : Sheet} [C.Length] [C.Ranked] [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]
+    [C.Linear KB] [C.Compatible KB]
+    {W : World T C} [W.Good]
+    {v} {G : Grove C v} (h : G.OK W)
+    : (G.orchard W).Good := by
+  obtain ⟨F⟩ := Farm.nonempty h
+  refine ⟨F.shift, F.setup, F.terms, F.lanes, Rig.transport F, ?_⟩
+  intro R i b
+  obtain ⟨g⟩ := Rig.nonempty F i b R
+  exact ⟨g.stat, g.sync⟩
+
+end OAI.NumberTheory.BSD.RADCOM.C05.Post

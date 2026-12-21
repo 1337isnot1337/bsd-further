@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Plot
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Cultivation
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
+import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Service
+import OAI.NumberTheory.BSD.RADCOM.C05.Post.PP
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Static
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
@@ -273,20 +273,31 @@ end Records
 
 variable [T.Laws] [C.Linear KB] [C.Compatible KB] [W.Good]
 
-theorem top_trace [RecordLaws] [Cultivation] {r} (hr : 0 < a.weight r)
+theorem top_trace [RecordLaws] {r} (hr : 0 < a.weight r)
     : Form.dot 1 (((a.grove r).orchard W).d ((a.grove r).first W) ⊤) = 0 :=
   trace_top (h.slope r) (h.ok hr).good.basic _
 
-variable [TapeTerms]
+section
+omit [C.Biexact] [C.Complete] [C.ProductLength] [T.Laws] [C.Compatible KB]
 
-theorem pp (r) {U} (hu : U ≤ X.total.full) : Term W M.axes (M.carrier X π r) (a.lift r U) :=
-  TapeTerms.fresh h.tape r hu
+theorem pp (r) {U} (hu : U ≤ X.total.full) : Term W M.axes (M.carrier X π r) (a.lift r U) := by
+  have base := (h.tape.u r).tgt
+  have prev :=
+    Term.sup_finset (a := Finset.univ.filter fun q => q < r) base (fun q _ => (h.tape.u q).im)
+  have coeff : Term W M.axes (plain X.total).single (fun t F A => U * (W.X t F A).full) := by
+    have pt : W.At M.axes ∅ 0 := (Carrier.valid_single.mp base).point
+    refine (Mat.coeff pt (X.total.incl_on U)).im.congr ?_
+    intro t F A _
+    rw [Arr.im_mul, Ob.im_incl hu, Ob.im_id, Finset.empty_union, zero_add]
+  exact (((prev.sup coeff).comap (h.tape.u r)).map (h.tape.v r)).clamp
 
 theorem fresh (r) {U} (hu : U ≤ X.total.full)
     : ((a.grove r).orchard W).Fresh ((a.grove r).first W) (a.term r U) :=
   h.pp r hu
 
-theorem degree [Appending] (r) {U} (hu : U ≤ X.total.full)
+end
+
+theorem degree (r) {U} (hu : U ≤ X.total.full)
     : Form.dot 1 (((a.grove r).orchard W).d ((a.grove r).first W) (a.term r U))
       = (a.weight r)⁻¹ * a.trace r U := by
   refine ((h.pp r hu).dot_deg h.plot.fits (h.plot.valid r (a.weight r)⁻¹)
@@ -295,7 +306,6 @@ theorem degree [Appending] (r) {U} (hu : U ≤ X.total.full)
     Plot.sample, changeRate]
   ring
 
-variable [Variation]
 open Filter Topology
 
 theorem tendsto_rate (r) {U} (hu : U ≤ X.total.full)
@@ -306,7 +316,7 @@ theorem tendsto_rate (r) {U} (hu : U ≤ X.total.full)
   exact (h.pp r hu).tendsto_dec (M.valid_center W 4) (M.valid_center W _)
     (M.center_nonneg (mul_nonneg (by norm_num) (scale_nonneg _)))
 
-theorem trace_nonpos [RecordLaws] [Appending] [Cultivation] (r) {U} (hu : U ≤ X.total.full)
+theorem trace_nonpos [RecordLaws] (r) {U} (hu : U ≤ X.total.full)
     : a.trace r U ≤ 0 := by
   by_cases hp : 0 < a.weight r
   · have hn := trace_le (h.slope r) (h.ok hp).good.basic (h.fresh r hu)
@@ -325,7 +335,7 @@ theorem trace_nonpos [RecordLaws] [Appending] [Cultivation] (r) {U} (hu : U ≤ 
   exact sub_le_self _
     (smul_nonneg (le_of_lt ht) (M.center_nonneg (mul_nonneg (by norm_num) (scale_nonneg _))))
 
-omit h [TapeTerms] [Variation] in
+omit h in
 private theorem scalar_deriv (d : ℕ) (c b : ℝ)
     : HasDerivAt (fun t : ℝ => (4 - t * (4 * c)) ^ d * b) (-(c * d) * (4 ^ d * b)) 0 := by
   have g := ((((hasDerivAt_id' (0 : ℝ)).mul_const (4 * c)).const_sub 4).pow d).mul_const b

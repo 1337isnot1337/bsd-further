@@ -54,9 +54,8 @@ public theorem setup : (G.orchard W).Setup where
   weight_sum := F.sumWeight
   kappa _ := rfl
 
-variable [T.Laws] [C.Ranked] [C.Ab]
+variable [T.Laws] [C.Ranked]
   [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
-variable [Appending]
 
 theorem ranks (hx : X ∈ F.shift.dom) :
     (G.orchard W).Ranks (F.shift.r X) (F.shift.w X) where
@@ -93,9 +92,8 @@ theorem sum_grade [LinearOrder G.carrier.idx] (X : Form v) (i : G.Tree W) (U : G
   rw [← Finset.mul_sum, Carrier.sum_len_grade _ _ (U.property ..)]
 
 variable [C.Linear KB] [W.Good]
-variable [T.Laws] [C.Ranked] [C.Ab]
+variable [T.Laws] [C.Ranked]
   [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
-variable [Variation]
 
 theorem fraction_aux {l : Lane C} {s u} (hu : Term W s l.single u)
     {b c : Border} (hb : W.Valid s b.A) (hc : W.Valid s c.A)
@@ -104,8 +102,6 @@ theorem fraction_aux {l : Lane C} {s u} (hu : Term W s l.single u)
   simp only [Border.mass, Lane.full_apply, Sheet.Ob.len_full]
   rw [mul_mul_mul_comm, mul_mul_mul_comm b.μ, mul_comm b.μ c.μ]
   exact mul_le_mul_of_nonneg_left (hu.fraction hc hb le) (mul_pos hc' hb').le
-
-variable [Appending]
 
 theorem fraction [LinearOrder G.carrier.idx] {X Y} (hx : X ∈ F.shift.dom)
     (hy : Y ∈ F.shift.dom) (le : X ≤ Y)
@@ -129,9 +125,8 @@ open Filter Topology
 
 section
 variable [C.Linear KB] [W.Good]
-variable [T.Laws] [C.Ranked] [C.Ab]
+variable [T.Laws] [C.Ranked]
   [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Compatible KB]
-variable [Variation]
 
 theorem expansion_aux {c : Carrier C} {s u} (hu : Term W s c u)
     {p} {B : Border} (hb : B.Valid W.k s p) (hf : B.Flowable p)
@@ -170,8 +165,6 @@ theorem expansion_aux {c : Carrier C} {s u} (hu : Term W s c u)
   rw [ea, Border.mass]
   dsimp only [b]
   ring
-
-variable [Appending]
 
 public theorem Farm.terms (F : Farm W G) : F.shift.Terms where
   radius_pos := F.radius_pos

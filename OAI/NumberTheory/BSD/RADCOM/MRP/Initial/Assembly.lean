@@ -2,8 +2,11 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Plot
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Selection
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Cultivation
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
+import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Service
+import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Approx
+import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Border
+import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Tape
+import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Trace
 import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Widen
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tower
@@ -62,8 +65,8 @@ theorem terms_finite {F : X.total.Flag} (hf : OAI.NumberTheory.ShaFiniteness.Sim
 namespace Ready
 
 variable
-  [T.Laws] [C.Ab] [C.Biexact] [C.ProductLength] [C.Linear KB] [C.Compatible KB] [W.Good] [TapeTerms]
-  [Variation] [RecordLaws]
+  [T.Laws] [C.Ab] [C.Biexact] [C.ProductLength] [C.Linear KB] [C.Compatible KB] [W.Good]
+  [RecordLaws]
   {a} (h : a.Ready)
 
 include h
@@ -79,8 +82,6 @@ theorem sum_lossFn (F : X.total.Flag) (t)
   split_ifs
   · simp_rw [mul_sub, Finset.sum_sub_distrib, h.correction_weight, sub_zero]
   · simp
-
-variable [Appending] [Cultivation]
 
 theorem lossFn_nonneg (F : X.total.Flag) (r t) : 0 ≤ a.lossFn F r t :=
   neg_nonneg.mpr (h.trace_nonpos r (F.atCut_le t))
@@ -120,7 +121,6 @@ theorem budget
     rw [show stretch Bool π s = matchOf (π s) from rfl, h.plot.second]
     exact mul_le_mul_of_nonneg_right (by norm_num) h.plot.size_pos.le
 
-omit [Variation] in
 theorem slab {r} (hr : 0 < a.weight r) (F : X.total.Flag)
     : ((a.grove r).orchard W).slabTrace ((a.grove r).first W) (a.terms F r)
       = fun t => -(a.weight r)⁻¹ * a.lossFn F r t := by
@@ -176,7 +176,7 @@ end Tape
 
 /-- At fixed parameters: use width accuracy to pay the integrated losses. -/
 theorem produce
-    [RecordLaws] [TapeTerms] [Variation] [Appending] [Cultivation]
+    [RecordLaws]
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Tensor] [C.Rectangle] [C.Biexact]
     [C.ProductLength] [C.Linear KB] [C.Compatible KB]
@@ -187,7 +187,7 @@ theorem produce
     {R : ℕ} {M : Plot C R} (hm : M.Valid W) (ha : (M.test 4).Approx m η)
     {P : PermObj C Λ (Fin R)} (hp : P.GoodSep K γ n) (hpos : ∀ s, 0 < (P.X.part s).rk)
     : ∃ G : Grove C (launchDims R),
-      G.OK W ∧ G.work = M.work ∧ ↑G.coords.axes ⊆ M.work ∧ (G.orchard W).Seeded C K' γ' n τ := by
+      G.OK W ∧ G.work = M.work ∧ (G.orchard W).Seeded C K' γ' n τ := by
   let : Nonempty (Fin R) := Fin.pos_iff_nonempty.mp ((by decide : 0 < 2).trans_le hm.lower)
   let := C.restrictLinear ℚ KB
   obtain ⟨a, hv⟩ := hm.taped P.X P.π
@@ -206,29 +206,32 @@ theorem produce
     linear_combination (2 * mass * Real.sqrt n) * he'
   obtain ⟨r, hg, hr⟩ := hs hn hp.toGoodWidth hm.size_pos (h.display atFour) acc he hc hs'
   have hl : a.loss P.F r ≤ (τ * Real.sqrt n) * a.weight r := (div_le_iff₀' hden).mp hr
-  exact ⟨a.grove r, h.ok hg.pos, rfl, hm.within, h.seed hp.simple hg hl⟩
+  exact ⟨a.grove r, h.ok hg.pos, rfl, h.seed hp.simple hg hl⟩
 
 public theorem initialSeed
-    [Plotting] [TapeTerms] [Variation] [Appending] [Cultivation] [RecordLaws] [RecordEstimate]
+    [RecordLaws] [RecordEstimate]
     [RecordSelection]
-    : InitialSeed where
-  warm hperm hbase htri _ hwork hinf := by
-    obtain ⟨K, hK, γ, hγ, halways⟩ := hperm
-    obtain ⟨K', hK', γ', hγ', κ, hκ, hs⟩ := RecordSelection.selects hK hγ
-    refine ⟨K', hK.trans hK', γ', hγ', fun N => ?_⟩
-    let τ := (N + 1 : ℝ)⁻¹
-    have hτ : 0 < τ := by unfold τ; positivity
-    obtain ⟨η, hη, he⟩ := RecordEstimate.estimate Bool hK (show 0 < min κ (κ * τ / 2) by positivity)
-    obtain ⟨m, hc⟩ := Plotting.create hbase htri hwork hinf hη
-    obtain ⟨n, hn, hw, R, hR, Λ, inst, P, hp, hpos⟩ :=
-      ((eventually_gt_atTop N).and ((he m).and halways)).exists
-    obtain ⟨M, rfl, hm, ha⟩ := hc R hR
-    exact ⟨
-      n,
-      hn.le,
-      R,
-      hR,
-      produce (Nat.zero_lt_of_lt hn) hs hw hτ (min_le_left ..) (min_le_right ..) hm ha hp hpos
-    ⟩
+    {T : Tower} [T.Laws]
+    {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Tensor] [C.Rectangle] [C.Biexact]
+    [C.ProductLength] [C.Catalytic] [C.Linear KB] [C.Compatible KB]
+    {W : World T C} [W.Good]
+    (hperm : HasPerm C)
+    (htri : TensorTriangles W.empty W.k W.pool)
+    {work : Set ℕ} (hwork : work ⊆ W.pool) (hinf : ∀ b : Bool, {i ∈ work | W.k i = b}.Infinite)
+    : ∃ K ≥ (1 : ℝ), ∃ γ > (0 : ℝ), ∀ N : ℕ, ∃ n ≥ N, ∃ R ≥ 2, ∃ G : Grove C (launchDims R),
+      G.OK W ∧ G.work = work ∧ (G.orchard W).Seeded C K γ n (N + 1 : ℝ)⁻¹ := by
+  obtain ⟨K, hK, γ, hγ, halways⟩ := hperm
+  obtain ⟨K', hK', γ', hγ', κ, hκ, hs⟩ := RecordSelection.selects hK hγ
+  refine ⟨K', hK.trans hK', γ', hγ', fun N => ?_⟩
+  let τ := (N + 1 : ℝ)⁻¹
+  have hτ : 0 < τ := by unfold τ; positivity
+  obtain ⟨η, hη, he⟩ := RecordEstimate.estimate Bool hK (show 0 < min κ (κ * τ / 2) by positivity)
+  obtain ⟨t, ht, hle, m, hm, heq⟩ := thin_exists hη
+  obtain ⟨n, hn, hw, R, hR, Λ, inst, P, hp, hpos⟩ :=
+    ((eventually_gt_atTop N).and ((he (2 * m)).and halways)).exists
+  obtain ⟨L, rfl, h⟩ := Layout.exists_ready W hR hwork hinf
+  have hv : (L.plot W).Valid W := ⟨h.space, h.testing, h.design, h.taped⟩
+  exact ⟨n, hn.le, R, hR, produce (Nat.zero_lt_of_lt hn) hs hw hτ (min_le_left ..)
+    (min_le_right ..) hv (h.approx htri ht hle hm heq) hp hpos⟩
 
 end OAI.NumberTheory.BSD.RADCOM.MRP.Initial

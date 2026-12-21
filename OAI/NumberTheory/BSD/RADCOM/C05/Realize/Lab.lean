@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Pencil
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Appending
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.AppendingProof
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.BorderBasic
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldTail
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeCap
@@ -104,8 +104,8 @@ lemma pos (i : G.Tree W) (f : L.shape.IsFace F) :
     0 < L.scale i F := div_pos (L.positive i) (L.fac_pos f)
 
 variable
-  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
-  [C.Compatible KB] [hW : W.Good] [Appending]
+  [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good]
 include hW
 
 lemma point (f : L.shape.Point F) (a : W.Valid L.r A) (p : P.Valid i.axes) :
@@ -277,7 +277,7 @@ lemma miss_nonneg (p : P.Valid i.axes) (a : W.Valid E.r A)
 
 end
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [Appending]
+variable [T.Laws] [C.Ranked] [C.Rectangle] [C.ProductLength]
 
 lemma stable_raw (hop : i ≤ j) (p : P.Valid i.axes) (a : W.Valid E.r A) :
     E.raw j P A = E.raw i P A :=

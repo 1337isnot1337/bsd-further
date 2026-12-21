@@ -1,6 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Variation
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldGood
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Term
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Border
+public import OAI.NumberTheory.BSD.RADCOM.HMat.Analysis
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.Avoid
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.Control
@@ -115,18 +119,54 @@ theorem formula (hu : Term W s c u)
   rw [h e.test, h e.test_base, mul_sub, e.kernel a, e.kernel b]
 
 end Elimination
+
+public theorem Term.continuous_len (hu : Term W s c u)
+    : ContinuousOn (fun A => len (u s ∅ A)) {A | W.Valid s A} :=
+  ((control hu.valid.has).jet hu).lip.continuousOn
+
+public theorem Term.len_mono (hu : Term W s c u)
+    {A B} (ha : W.Valid s A) (hb : W.Valid s B) (le : A ≤ B)
+    : len (u s ∅ A) ≤ len (u s ∅ B) :=
+  (control hu.valid.has).mono hu ha hb le
+
+public theorem Term.fraction (hu : Term W s l.single u)
+    {A B} (ha : W.Valid s A) (hb : W.Valid s B) (le : A ≤ B)
+    : len (u s ∅ A) * (l.X W s ∅ B).rk ≤ len (u s ∅ B) * (l.X W s ∅ A).rk :=
+  (control hu.valid.has).fraction hu ha hb le
+
+public theorem Term.dec_add (hu : Term W s c u)
+    {A P Q} (ha : W.Valid s A) (hp : W.Valid s P) (hq : W.Valid s Q) (nn : 0 ≤ P) (nn' : 0 ≤ Q)
+    : dec u s A (P + Q) = dec u s A P + dec u s A Q :=
+  ((control hu.valid.has).jet hu).add ha hp hq nn nn'
+
+public theorem Term.dec_smul (hu : Term W s c u)
+    {A P} (ha : W.Valid s A) (hp : W.Valid s P) (nn : 0 ≤ P)
+    {a : ℝ} (h : 0 ≤ a)
+    : dec u s A (a • P) = a * dec u s A P :=
+  ((control hu.valid.has).jet hu).smul ha hp nn h
+
+public theorem Term.schur (hu : Term W s c u)
+    {t F A B M} (hd : Disjoint s t) (hf : W.At t F B) (ha : W.Valid s A) (hm : W.k.Cross s t M)
+    : len (u (s ∪ t) F (A + B + (2 : ℝ) • M.herm))
+      = (diagId t).capacity F.cost B * len (u s ∅ (A - ((diagId t).tinv F.cost B).push M)) :=
+  Elimination.formula ⟨_, _, _, _, _, hd, hu.valid.has, hf, ha, hm⟩ hu
+
+public theorem Term.tendsto_dec_of_tendsto
+    (hu : Term W s c u)
+    {A P} (ha : W.Valid s A) (hp : W.Valid s P) (nn : 0 ≤ P)
+    {α : Type*} {l : Filter α} {h : α → ℝ} {m : α → HMat ℕ}
+    (hh : Tendsto h l (𝓝[>] 0)) (hm : Tendsto m l (𝓝 P)) (he : ∀ᶠ a in l, W.Valid s (m a))
+    : Tendsto
+      (fun a => (len (u s ∅ (A - h a • m a)) - len (u s ∅ A)) / h a)
+      l (𝓝 (dec u s A P)) :=
+  ((control hu.valid.has).jet hu).joint ha hp nn hh hm he
+
+public theorem Term.tendsto_dec (hu : Term W s c u)
+    {A P} (ha : W.Valid s A) (hp : W.Valid s P) (nn : 0 ≤ P)
+    : Tendsto
+      (fun h : ℝ => (len (u s ∅ (A - h • P)) - len (u s ∅ A)) / h)
+      (𝓝[>] 0) (𝓝 (dec u s A P)) :=
+  ((control hu.valid.has).jet hu).limit ha hp nn
+
 end
-
-public theorem variation : Variation where
-  continuous_len hu := ((control hu.valid.has).jet hu).lip.continuousOn
-  len_mono hu _ _ ha hb := (control hu.valid.has).mono hu ha hb
-  fraction hu _ _ ha hb := (control hu.valid.has).fraction hu ha hb
-  tendsto_dec_joint hu _ _ ha hp nn :=
-    ((control hu.valid.has).jet hu).joint ha hp nn tendsto_fst
-      (tendsto_snd.mono_right nhdsWithin_le_nhds) (tendsto_snd self_mem_nhdsWithin)
-  dec_add hu := ((control hu.valid.has).jet hu).add
-  dec_smul hu := ((control hu.valid.has).jet hu).smul
-  schur hu _ _ _ _ _ hd hf ha hm :=
-    Elimination.formula ⟨_, _, _, _, _, hd, hu.valid.has, hf, ha, hm⟩ hu
-
 end OAI.NumberTheory.BSD.RADCOM.C05.Post

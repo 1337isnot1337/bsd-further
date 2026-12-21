@@ -178,21 +178,15 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Wall.TheoryProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Workshop
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.InputProof
-import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Service
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.GradedProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimitProvider
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Extraction
 import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Theorem
-import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Construction
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Detection
-import OAI.NumberTheory.BSD.RADCOM.C05.Law.Assemble
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.ClearanceProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Complete
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Send
-import OAI.NumberTheory.BSD.RADCOM.C05.Post.AppendingProof
-import OAI.NumberTheory.BSD.RADCOM.C05.Post.VariationProof
-import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Production
 import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.First
 import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Second
@@ -519,9 +513,6 @@ import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NProof
 import OAI.NumberTheory.BSD.RADCOM.Hub.Spine
 import OAI.NumberTheory.BSD.RADCOM.IsoSat.Conclusion
 import OAI.NumberTheory.BSD.RADCOM.LitMult.Proof
-import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Assembly
-import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Plotting
-import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Terms
 import OAI.NumberTheory.BSD.RADCOM.MRP.Projection
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Estimate
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Laws
@@ -799,12 +790,9 @@ theorem Join.PacketRF.Pricing : PacketRF.Pricing :=
 theorem Join.C05.Coupling : @C05.Coupling Sheet.upTheory :=
   from_providers C05.coupling Sheet.upTheory
     C05.Grid.sectionsTheory C05.Grid.volumeTheory C05.scoreDetection
-    C05.Realize.production C05.Law.assemble clearanceProof
-    FrameBridge.extraction Energy.gradedEI Frames.frames C05.Post.Cult.cultivation
-    C05.Post.appending C05.Post.variation C05.Sat.saturation
-    MRP.Initial.initialSeed MRP.Initial.plotting
-    MRP.Initial.tapeTerms MRP.recordLaws MRP.recordEstimate MRP.projection MRP.recordSelection
-    C05.Generation.worldGeneration wall_freeze_theory wall_ray_theory Permutations.permService
+    clearanceProof FrameBridge.extraction Energy.gradedEI Frames.frames C05.Sat.saturation
+    MRP.recordLaws MRP.recordEstimate MRP.projection MRP.recordSelection
+    wall_freeze_theory wall_ray_theory Permutations.permService
     Sep.transfer_proof
 
 theorem Join.C06.Transfer.MachineTheory : @C06.Transfer.MachineTheory Sheet.upTheory :=
