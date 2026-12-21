@@ -416,7 +416,7 @@ theorem diag_cheap [SlotTheory] [RFTransport] [PacketRF.Pricing]
   exact pr
 
 
-theorem anchor_packets [PacketRF.Transport] {w : ℚ} (hw : 0 < w) :
+theorem anchor_packets [JetLaw] {w : ℚ} (hw : 0 < w) :
     ((model h).rf (anchor d w)).IsRFPacketFam P (Y d) (fun _ => (w : ℝ))
       ((model h).axes (anchor d w)) := by
   have p := ancDP (d := d) hw
@@ -476,7 +476,7 @@ end
 
 
 theorem opens [SlotAffine] [Center.Service] [Match.Service] [T.Laws]
-    [SlotTheory] [RFTransport] [PacketRF.Pricing] [PacketRF.Transport]
+    [SlotTheory] [RFTransport] [PacketRF.Pricing] [JetLaw]
     (ext : Through h) {w : ℚ} (hw : 0 < w) (t : Fin d → ℚ) :
     ∃ b, Opened (model h) b w t V := by
   classical
@@ -629,7 +629,7 @@ end
 
 public theorem openBank
     [SlotAffine] [SlotTheory] [Pen.Laws] [RFTransport]
-    [PacketRF.Transport] [PacketRF.Pricing] [PacketRF.RetrofitTheory]
+    [JetLaw] [PacketRF.Pricing] [PacketRF.RetrofitTheory]
     [VMark.VerticalTheory] [Center.Service] [Match.Service] :
     OpenBank where
   exists_opened := by

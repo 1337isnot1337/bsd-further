@@ -20,7 +20,7 @@ open Join FA Lift OAI.NumberTheory.HeckeWeil AR Coh Filter
 
 public theorem construction
     [Curve.PacketFields] [RecognitionAPI.{1}] [PairSupply] [Receive] [Assembly] [Recovery.Theorem]
-    [SatTheory] [ReturnTheory.{0}] [CoordTheory] [RestrictionTheory] [PacketRF.Transport]
+    [SatTheory] [ReturnTheory.{0}] [CoordTheory] [RestrictionTheory] [JetLaw]
     [BookData.Keep] [Sep.Keep]
     : Construction where
   simultaneous s ne := by

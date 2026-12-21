@@ -338,7 +338,7 @@ private lemma via_raw (hd : Detects C) (h : Controlled C U axes q a c) :
   · exact funext fun _ => funext fun _ => k.via_arr _
   · rfl
 
-variable [PacketRF.Transport] [JetLaw]
+variable [JetLaw]
 
 lemma result (hd : Detects C) (h : Controlled C U axes q a c) : k.machine.Result q axes c := by
   have ht : (k.raw q).Typed axes := {
@@ -346,10 +346,10 @@ lemma result (hd : Detects C) (h : Controlled C U axes q a c) : k.machine.Result
     le := fun hA hv B w g b => (k.sent (h.canSend hd D hA hv B w g b)).1
   }
   obtain ⟨p,he⟩ := k.via_raw hd h
-  have hb := (PacketRF.Transport.basic_map_iff r.via ht).mp (he.symm ▸ p.basic D hd)
+  have hb := (PacketRF.basic_map_iff r.via ht).mp (he.symm ▸ p.basic D hd)
   refine ⟨fun _ _ hA hv B w g b => h.canSend hd D hA hv B w g b, ?_, ?_, ?_⟩
   · rw [k.run]
-    exact (PacketRF.Transport.basic_map_iff r.back ht).mpr hb
+    exact (PacketRF.basic_map_iff r.back ht).mpr hb
   · intro htri
     have t : (WallRep.ultra U (fun i => (q i).toWallRep)).Triangle axes := by
       intro i j hi hj hij
@@ -359,8 +359,8 @@ lemma result (hd : Detects C) (h : Controlled C U axes q a c) : k.machine.Result
         (htri.mono fun _ ht => ht hi hj hij n hu hu₀ hu₁)
     exact t.map k.machine.F
   · intro b _ hvalid hle
-    rw [k.run, PacketRF.Transport.price_map r.back hb hvalid,
-      ← PacketRF.Transport.price_map r.via hb hvalid, he]
+    rw [k.run, PacketRF.price_map r.back hb hvalid,
+      ← PacketRF.price_map r.via hb hvalid, he]
     exact p.price D hvalid hle
 
 lemma laws (hd : Detects C) (pins : Set W.N.Arr)
@@ -380,7 +380,7 @@ open Sheet Coh Filter
 
 public theorem machineTheory
     [UPTheory] [Limit.Theory.{0}] [Limit.DiagTheory.{0}] [ReturnTheory.{0}] [CoordTheory]
-    [RLimitTheory.{0}] [JetLaw] [PacketRF.Transport] [PacketRF.Pricing] :
+    [RLimitTheory.{0}] [JetLaw] [PacketRF.Pricing] :
     MachineTheory where
   facility W _ _ _ _ _ _ P _ E _ := by
     obtain ⟨C,hd⟩ := exists_detects E

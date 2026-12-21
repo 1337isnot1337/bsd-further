@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Cast
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
@@ -17,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 open Sheet
 
 
-public theorem foundation [PacketRF.Transport] : Foundation where
+public theorem foundation [JetLaw] : Foundation where
   star := by
     intro W _ _ _ _ _ P _ E M d C _ _ _ r π k x hd _ sharp hx
     rintro _ ⟨l,eq,rfl⟩

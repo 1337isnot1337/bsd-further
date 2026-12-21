@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Kernels
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalPair
@@ -137,7 +138,7 @@ private lemma gram_relation [L.Linear KB]
   exact (hy.good_g.valid.iso_gram_rank ((p.fine hv hm good hs w).pushT L)
     (p.fine hu hm' good hs w) (h.supp.trans h'.supp.symm) r _).symm
 
-variable [PacketRF.Transport] [PhaseRF.MoveTheory] {Y : Tests T W.N}
+variable [JetLaw] [PhaseRF.MoveTheory] {Y : Tests T W.N}
 
 private lemma calibration_right (hc : v.Calibration Y y c)
     (hv : v.Valid y c K) (hm : v.Masks y)
@@ -172,7 +173,7 @@ private lemma calibration_push [Coh.MarkerAPI] [RFTransport] (hc : v.Calibration
 
 end
 
-lemma operation [Pen.Laws] [PacketRF.Transport] [PhaseRF.MoveTheory]
+lemma operation [Pen.Laws] [JetLaw] [PhaseRF.MoveTheory]
     [VMark.JointTheory] [VMark.PECTheory] [MaskTheory] [Coh.HJetAPI] [Coh.MarkerAPI] :
     OperationTheory where
   valid_right hv N := valid_right hv N

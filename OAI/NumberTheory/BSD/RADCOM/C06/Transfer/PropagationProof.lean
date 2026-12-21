@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Movie
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
@@ -29,7 +30,7 @@ variable [C.Length] {M : Meter W} {cash : Cash E M.Q}
 namespace Origin
 
 variable [W.Scaled] [W.TorComplete] [W.Dense] [W.Trimmed]
-  [PacketRF.Transport] [PacketRF.Pricing] [Grading]
+  [JetLaw] [PacketRF.Pricing] [Grading]
   {x : Movie d E} (h : x.Origin M cash)
 
 include h
@@ -81,7 +82,7 @@ end Movie
 end
 
 public theorem propagation
-    [PacketRF.Transport] [PacketRF.Pricing] [Grading] : Propagation where
+    [JetLaw] [PacketRF.Pricing] [Grading] : Propagation where
   all := fun good ext ranks gen base =>
     Movie.Origin.all ⟨good,ext,ranks,
       fun p init => gen p (fun S x => init S (base S x))⟩

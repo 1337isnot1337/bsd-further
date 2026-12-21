@@ -44,7 +44,7 @@ namespace Valid
 variable {d : State W P E} {c : ℝ} (h : d.Valid c)
 include h
 
-theorem std [PacketRF.Transport] (M : Meter W) (s : Finset ℕ) (l : M.Q.Lane)
+theorem std (M : Meter W) (s : Finset ℕ) (l : M.Q.Lane)
     : ∃ k, (d.padWall M s l).IsStd s false k := by
   let x := l.1
   let f := x.arity.up

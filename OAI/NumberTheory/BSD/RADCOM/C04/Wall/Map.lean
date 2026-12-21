@@ -76,12 +76,6 @@ theorem Hom.map (h : W.Hom D W' f) (dc : D.Closed)
   comm ha hp := square F (hw.on ha hp) (h.on (dc.step ha hp))
     (h.on ha) (hw'.on ha hp) (h.comm ha hp)
 
-theorem Iso.map (h : W.Iso D W' f) (dc : D.Closed)
-    (hw : W.Typed D) (hw' : W'.Typed D) :
-    (W.map F).Iso D (W'.map F) (fun A => F.arr (f A)) where
-  toHom := h.toHom.map F dc hw hw'
-  iso ha := F.iso_arrT (h.iso ha)
-
 theorem MarkLaws.map (h : W.MarkLaws D P m) (dc : D.Closed)
     (pc : D.MarkClosed P) (hw : W.Typed D) :
     (W.map F).MarkLaws D P (m.map F) where
