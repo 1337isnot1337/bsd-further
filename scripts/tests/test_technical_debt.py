@@ -70,6 +70,34 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(list(debt.markers(debt.LAKEFILE, text)),
                          [("Lake linter.style.header", "false")])
 
+    def test_tactic_declarations(self):
+        actual = lean('''
+            elab (name := skimTac) &"skim" : tactic => pure ()
+            elab "using_sample" : tactic <= run => pure ()
+            scoped macro &"misty" cfg:Lean.Parser.Tactic.optConfig
+                "[" xs:term,* "]" : tactic => `(tactic| trivial)
+            local macro "local_close" : tactic => `(tactic| trivial)
+            macro_rules (kind := Demo.close)
+              | `(tactic| close) => `(tactic| trivial)
+              | `(tactic| close $x) => `(tactic| exact $x)
+            elab_rules
+              | `(tactic| next_step) => pure ()
+        ''')
+        self.assertCountEqual([key for key, _ in actual],
+                              ["tactic elaborator"] * 3 + ["tactic macro"] * 3)
+
+    def test_tactic_arguments_and_quotations(self):
+        self.assertEqual(lean('''
+            -- macro "hidden" : tactic => sorry
+            /- elab (name := hidden) "hidden" : tactic => pure () -/
+            def text := "macro foo : tactic => bar"
+            macro "wrap " t:tactic : term => `(by $t)
+            elab "quote " t:tactic : term => pure t
+            macro_rules
+              | `(term| sample) => `(by trivial)
+            syntax "next_step" : tactic
+        '''), [])
+
     def test_exception_location(self):
         def exception(line):
             return list(debt.markers(debt.EXCEPTIONS, f"-- note\n\nA : line {line} : ERR_UNICODE : ◉"))

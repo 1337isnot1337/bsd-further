@@ -45,11 +45,20 @@ LIMITS = {"maxHeartbeats", "synthInstance.maxHeartbeats", "synthInstance.maxSize
           "maxRecDepth", "exponentiation.threshold"}
 SWITCHES = {"autoImplicit": "true", "allowUnsafeReducibility": "true", "quotPrecheck": "false",
             "synthInstance.checkSynthOrder": "false"}
+# A named declaration contains ":=". Stop at the first body arrow so that
+# a tactic argument or a quotation in a term macro is not counted as a tactic.
+TACTIC_HEADER = r"\b(?:[^=\n]|=(?!>)|\n[ \t])*:\s*tactic\b"
+RULE_KIND = r"(?:\s*\(kind\s*:=\s*[\w.]+\))?"
+# Count a rules block once, using its first pattern.
+TACTIC_RULE = RULE_KIND + r"\s*\|\s*`\(\s*tactic\s*\|"
 PATTERNS = {
     "erw": r"\berw\s*\[",
     "nolint": r"\bnolint\b",
     "attribute [-instance]": r"\battribute\s*\[\s*-\s*instance\b",
-    "tactic elaborator": r"\belab(?:_rules)?\b[^=\n]*:\s*tactic\b",
+    "tactic elaborator": (r"\belab" + TACTIC_HEADER + r"(?:\s*<=\s*[\w.]+)?\s*=>"
+                          + r"|\belab_rules" + RULE_KIND + r"\s*:\s*tactic\b"
+                          + r"|\belab_rules" + TACTIC_RULE),
+    "tactic macro": r"\bmacro" + TACTIC_HEADER + r"\s*=>|\bmacro_rules" + TACTIC_RULE,
     "run_tac": r"\brun_tac\b",
     "dsimp +instances": r"\bdsimp\s+(?:[+-]\w+\s+)*\+instances\b",
     "open Fin.CommRing": r"\bopen\b[^\n]*\bFin\.CommRing\b(?!\.)",
