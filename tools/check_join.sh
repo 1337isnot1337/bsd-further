@@ -13,41 +13,154 @@ trap 'rm -rf -- "$work"' EXIT
 export LEAN_PATH="$(realpath "$work"):${LEAN_PATH:-}"
 args=(-j1 -DautoImplicit=false -Dbackward.isDefEq.respectTransparency=false
       -Dbackward.inferInstanceAs.wrap.reuseSubInstances=false)
-# The new endpoint consumes LowerShort. Omit the wrappers for the previous endpoint.
-awk '/^public theorem/ {skip=($3 ~ /[.]Join[.](EllipticRank[.]Upper|Lower|MainStatement)$/)}
+# The endpoint now supplies both prime estimates from its own modular atlas.
+awk '/^public theorem/ {skip=($3 ~ /[.]Join[.](EllipticRank[.]Upper|RankCircuits[.]PNT[.]Effective|Lower|MainStatement|RankCircuits[.]XL[.]Modularity|ST[.]RankinService|C09[.]Energy[.]AnalyticInput)$/)}
   !skip && !/^((public )?import|module)/' "$src"/"$join"/Part*.lean > "$work/upstream"
 # The scalar estimate now receives the rational zero bound directly.
-echo "Comparing expanded wiring through LowerShort, excluding the old Upper, Lower and MainStatement."
-echo "The scalar input changes from PNT.Effective to Zeta.RH ℚ. Arithmetic now receives HaarTraces from C07."
-echo "Arithmetic gives rank and nonvanishing on Re s > 1 for the supplied L. C09 uses the Mellin completion directly."
-echo "The new Haar proof has no upstream counterpart. Its five arguments are compared."
+echo "Comparing expanded wiring through ShortRank, excluding the old Upper, Lower and MainStatement."
+echo "Arithmetic supplies the rational zero bound and the upper bound from a given ramp law."
+echo "The C07 rotation and the C09 ramp law serve both rank bounds on one short model."
+echo "The old modularity, Rankin, PNT and analytic providers are excluded."
+echo "Split.theory now takes the four original external inputs to the splitting construction."
+echo "Capacity lemmas are applied directly. The old RegionTheory argument is omitted."
+echo "Binary matching now uses CodeFacts directly in C11.opStepTheorem and C11.XY.unaryService."
+echo "Abelization and extension up to isomorphism use the concrete theorems."
+echo "Cone estimates use the stair and fee comparison lemmas directly."
+echo "The C10 platen and C11 grid proofs now apply spectator stability and installation directly."
+echo "Pencil families use rank and degree lemmas directly. The mixed extension uses Pen.Laws."
+echo "Cohomology uses base change and product theorems directly."
+echo "Chart transport, scores and energy use their concrete proofs."
+echo "Emitter lemmas are applied directly. The comparison omits the IntegralAPI provider."
 echo "Aliases and TPM.supply are expanded. The comparison excludes provider internals."
-sed 's/RADCOM[.]pnt_effective$/RADCOM.rational_line/;
-     s/@_root_[.]OAI[.]NumberTheory[.]RankCircuits[.]PNT[.]Effective :=$/@_root_.OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=/' \
-  "$work/upstream" |
-# Keep the original provider order and make the new argument to arithmetic explicit.
+# Route the arithmetic estimates to C09 and compare the combined rank provider.
 awk '
   BEGIN { r="OAI.NumberTheory.BSD.RADCOM."; j=r "Join." }
-  /^public theorem .*Join[.]RankCircuits[.]Arithmetic :$/ {
-    print "public theorem " j "HaarInput :"
-    print "    @_root_.OAI.NumberTheory.RankCircuits.Window.Echo.HaarTraces :="
-    print "  @_root_." r "haarTraces"
-    split("EvalTheory Tower.Existence C04.Construction C06.Stage C07.Stage", inputs, " ")
-    for (i=1; i<=5; ++i) print "      (@_root_." j inputs[i] ")"
-    print ""
-    n++
+  # The nine intermediate Split tasks are ordinary theorems now. Retain
+  # their external dependencies in first-use order, including VenueTask.
+  /^public theorem / {
+    capacity=($3 ~ /[.]Join[.]HMat[.]RegionTheory$/)
+    regions+=capacity
+    emission=($3 ~ /[.]Join[.]HW[.]Ent[.]IntegralAPI$/)
+    emitters+=emission
+    scores=($3 ~ /[.]Join[.]Label[.]Scored[.](Chart|Energy)?API$/)
+    scored+=scores
+    higher=($3 ~ /[.]Join[.]AG[.]Cohigher$/)
+    highers+=higher
+    mixed=($3 ~ /[.]Join[.]Renew[.]MixedTheory[.]/)
+    family=($3 ~ /[.]Join[.]Pen[.]FamilyService$/)
+    families+=family
+    install=($3 ~ /[.]Join[.](C10[.]SpectatorService|C11[.]WordGrid[.]InstallService)$/)
+    installs+=install
+    fee=($3 ~ /[.]Join[.]Coh[.]FeeTheory$/)
+    fees+=fee
+    abel=($3 ~ /[.]Join[.]Sheet[.]Abel(UpTo)?Theory$/)
+    categories+=abel
+    binary=($3 ~ /[.]Join[.]C11[.]GrAssign[.]BinaryService$/)
+    binaries+=binary
+    opstep=($3 ~ /[.]Join[.]C11[.]OpStepTheorem$/)
+    task=($3 ~ /[.]Join[.]Split[.](Upgrade|Fitting|Lift|Read|Install|Correct|Execute|Amplify|Reduce)Task[. ]?/)
+    if (task) { internal[$3]=1; tasks++ }
+    combine=($3 ~ /[.]Join[.]Split[.]Theory[.]/)
   }
-  { sub(/Join[.]RankCircuits[.]Arithmetic/, "Join.arithmetic"); print }
-  /^  @_root_[.]OAI[.]NumberTheory[.]EllipticRank[.]arithmetic$/ {
-    print "      (@_root_." j "HaarInput)"
-    m++
+  abel { next }
+  /[.]Join[.]Sheet[.]AbelTheory[)]$/ { abelargs++; next }
+  /[.]Join[.]Sheet[.]AbelUpToTheory[)]$/ { isoargs++; next }
+  fee { next }
+  /[.]Join[.]Coh[.]FeeTheory[)]$/ { feeargs++; next }
+  install { next }
+  /[.]Join[.]C10[.]SpectatorService[)]$/ { specargs++; next }
+  /[.]Join[.]C11[.]WordGrid[.]InstallService[)]$/ { gridargs++; next }
+  family { next }
+  /[.]Join[.]Pen[.]FamilyService[)]$/ {
+    if (mixed) { sub(/Pen[.]FamilyService/, "Pen.Laws"); print; mixedlaws++ }
+    familyargs++; next
   }
-  END { if (n!=1 || m!=1) exit 1 }
-' > "$work/original"
+  higher { next }
+  /[.]Join[.]AG[.]Cohigher[)]$/ { higherargs++; next }
+  scores { next }
+  /[.]Join[.]Label[.]Scored[.]API[)]$/ { scoreargs++; next }
+  /[.]Join[.]Label[.]Scored[.]ChartAPI[)]$/ { chartargs++; next }
+  /[.]Join[.]Label[.]Scored[.]EnergyAPI[)]$/ { energyargs++; next }
+  emission { next }
+  /[.]Join[.]HW[.]Ent[.]IntegralAPI[)]$/ { emargs++; next }
+  binary { next }
+  /[.]Join[.]C11[.]GrAssign[.]BinaryService[)]$/ { bsargs++; next }
+  opstep && /[.]Join[.]C11EC[.]PathFacts[)]$/ {
+    print "      (@_root_." j "C11EC.CodeFacts)"
+    codes++
+  }
+  capacity { next }
+  /[.]Join[.]HMat[.]RegionTheory[)]$/ { capargs++; next }
+  task && /^      [(]@.*[)]$/ {
+    dep=$1; sub(/^[(]@_root_[.]/,"",dep); sub(/[)]$/,"",dep)
+    if (!(dep in internal) && !seenArg[dep]++) args[++argc]=$0
+  }
+  task { next }
+  combine && /^      [(]@.*[)]$/ {
+    if (!narg++) for (i=1; i<=argc; ++i) print args[i]
+    next
+  }
+  /[.]Join[.]ST[.]RankinService[)]$/ { seen++; next }
+  /[.]Join[.]C09[.]Energy[.]AnalyticInput[)]$/ {
+    sub(/Join[.]C09[.]Energy[.]AnalyticInput/, "Join.RankCircuits.Arithmetic"); moved++
+  }
+  /^public theorem .*Join[.]LowerShort :$/ { sub(/Join[.]LowerShort/, "Join.ShortRank"); n++ }
+  /[.]RADCOM[.]LowerShort :=$/ { sub(/RADCOM[.]LowerShort/, "RADCOM.ShortRank"); kind++ }
+  /[.]Spine[.]lowerShort$/ { sub(/Spine[.]lowerShort/, "Spine.shortRank"); m++ }
+  { print }
+  END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
+' "$work/upstream" > "$work/providers"
+echo "Expanding the 29 local C10 providers in the room and spine arguments."
+awk '
+# Expand the intermediate C10 providers in their original order. A shared input
+# appears just once, at its first use. Keep distinct universe instantiations.
+BEGIN {
+  RS=""; FS="\n"; ORS="\n\n"
+  prefix="OAI.NumberTheory.BSD.RADCOM.Join.C10."
+  n=split("Room.LeafService Sweep.Service Calib.Service KernelService Room.SignalStep " \
+    "Room.RecoveryStep QueryService RotorService FirstVarService ReturnService " \
+    "WingLiftService FreezeService RecoveryService EndpointService VarService SitesService " \
+    "MakeLens MakeBatch CloseBatches SlotTheory GatewayService Assembly " \
+    "PPTheory Inking HasCollages Geo.HasTowers HasPortfolios Harness.Theory Platen", removed, " ")
+  for (i=1; i<=n; i++) internal["      (@_root_." prefix removed[i] ")"]=1
+}
+function expand(arg,    i) {
+  if (arg in internal) {
+    if (!(arg in arity)) exit 1
+    for (i=1; i<=arity[arg]; i++) expand(dep[arg,i])
+  } else if (!seen[arg]++) {
+    block=block "\n" arg
+    count++
+  }
+}
+index($1, "public theorem " prefix)==1 {
+  name=$1; sub(/^public theorem /,"",name); sub(/ :$/,"",name)
+  key="      (@_root_." name ")"
+  if (key in internal) {
+    arity[key]=NF-3
+    for (i=4; i<=NF; i++) dep[key,i-3]=$i
+    dropped++
+    next
+  }
+  if (name==prefix "Room.Service" || name==prefix "Spine") {
+    delete seen
+    count=0
+    block=$1 "\n" $2 "\n" $3
+    start=4
+    if (name==prefix "Spine") { block=block "\n" $4; start=5 }
+    for (i=start; i<=NF; i++) expand($i)
+    if (name==prefix "Room.Service") room=count
+    else spine=count
+    print block
+    next
+  }
+}
+{ print }
+END { if (dropped!=29 || room!=2 || spine!=18) exit 1 }
+' "$work/providers" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. No upstream mathematical proofs checked."
-    sed -i 's/RankCircuits[.]Zeta[.]RH ℚ/RankCircuits.RationalLine/g' "$work/original"
     awk -f tools/join_signatures.awk "$work/original" > "$work/Signatures.lean"
     lean "${args[@]}" -R "$work" -o "$work/Signatures.olean" "$work/Signatures.lean"
     printf 'module\npublic import Signatures\nimport Mathlib\n' > "$work/Compare.lean"
@@ -60,29 +173,23 @@ case "${2:-}" in
 esac
 {
   echo 'import Lean'
-  if [[ -z ${2:-} ]]; then
-    echo 'namespace OAI.NumberTheory.BSD.RADCOM'
-    # The full check elaborates the actual new proof once, under a shared name.
-    awk '/^private theorem Join[.]haarTraces / {take=1; n++; sub(/Join[.]/,"")}
-         /^public theorem Join[.]arithmetic / {take=0}
-         take
-         END { if (n!=1 || take) exit 1 }' "$new"
-    echo 'end OAI.NumberTheory.BSD.RADCOM'
-  fi
   sed 's/^public theorem/theorem/;s/OAI.NumberTheory.BSD.RADCOM.Join\./OAI.NumberTheory.BSD.RADCOM.OldJoin./g' "$work/original"
   awk '
     NR==FNR {
-      if (/^public theorem TPM.supply /) take=1
+      if (/^public theorem TPM[.]supply /) take=1
       else if (take && !NF) take=0
       else if (take) body=body "    " $0 "\n"
       next
     }
     /^\/-!/ { emit=1 }
-    emit && /^ +TPM[.]supply$/ { printf "    (\n%s    )\n", body; n++; next }
-    /^private theorem Join[.]haarTraces / { helper=1; next }
-    /^public theorem Join[.]arithmetic / { helper=0 }
-    emit && !helper { uses+=sub(/@Join[.]haarTraces /,"@haarTraces "); print }
-    END { if (n!=1 || !body || uses!=1) exit 1 }
+    # The caller and the following arguments can share this line.
+    emit && /(^|[ (])TPM[.]supply([ )]|$)/ {
+      if (split($0, parts, /TPM[.]supply/) != 2) exit 1
+      $0 = parts[1] "(\n" body "    )" parts[2]
+      n++
+    }
+    emit { print }
+    END { if (n!=1 || !body) exit 1 }
   ' "$service" "$new"
   n=$(grep -Ec '^(public )?theorem ' "$new")
   sed "s/NUMBER_REDUCED/$n/" tools/join_compare.lean.in
