@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Region.Tangent
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Positive
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 public noncomputable section
 
@@ -247,12 +247,16 @@ theorem getFS (hi : 0 ≤ I) (hj : 0 ≤ J) (d : Disjoint I.mat.rowSpace J.mat.r
 
 theorem pull_hcat (W : HMat ι) (X : QMat ι κ) (Y : QMat ι η) :
     W.pull (X.hcat Y) = (W.pull X).block (X.adj * W.mat * Y) (W.pull Y) := by
-  hmat
+  hblock; simp only [qmat_simp, QMat.mul_assoc]
 
 theorem pull_split {X : QMat ι κ} {Y : QMat ι η}
     (hx : Z.mat * X = 0) (hy : W.mat * Y = 0) :
     (W + Z).pull (X.hcat Y) = (W.pull X).block 0 (Z.pull Y) := by
-  hmat [hx, hy]
+  have hx' : X.adj * Z.mat = 0 := by simpa [qmat_simp] using congrArg QMat.adj hx
+  have hy' : Y.adj * W.mat = 0 := by simpa [qmat_simp] using congrArg QMat.adj hy
+  hblock
+  simp only [qmat_simp, QMat.mul_assoc, hx, hy,
+    QMat.mul_assoc_of_eq hx', QMat.mul_assoc_of_eq hy']
 
 theorem disjoint_mono (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
     (h : C.mat.RowLE I.mat) (k : D.mat.RowLE J.mat) :
@@ -261,7 +265,7 @@ theorem disjoint_mono (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
 
 theorem mul_hcat_zero {ν : Type} {A : QMat ν ι} {X : QMat ι κ} {Y : QMat ι η}
     (hx : A * X = 0) (hy : A * Y = 0) : A * X.hcat Y = 0 := by
-  hmat [hx, hy]
+  hblock; exact ⟨hx, hy⟩
 
 theorem sum_tframe {ι : Type} {I J C D : HMat ι} (h : I.IsCost C)
     (k : J.IsCost D) (d : Disjoint I.mat.rowSpace J.mat.rowSpace)

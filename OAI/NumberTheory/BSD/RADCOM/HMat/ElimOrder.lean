@@ -1,8 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Elim
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
-import OAI.NumberTheory.BSD.RADCOM.QMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Eliminating variables
@@ -56,7 +57,7 @@ theorem pick_mul_elimOn (ha : A.PosDefOn s) :
   rw [elimOn_eq_schur, mat_schur]
   have h := ha.restr.mul_inv
   rw [mat_restr] at h
-  qmat [h]
+  simp only [qmat_simp, ← QMat.mul_assoc, h]
 
 theorem elimOn_on [DecidableEq ι] (ha : A.PosDefOn s)
     (hs : A.On (s ∪ t)) : (A.elimOn s).On t := by
@@ -84,9 +85,16 @@ theorem elimOn_attains (ha : A.PosDefOn s) (Y : QMat ι κ) :
     rw [QMat.add_apply, ((QMat.cols_pick s).adj.mul _).eq_zero hi, add_zero]
   apply ext
   rw [mat_pull, mat_pull, elimOn_eq_schur, mat_schur_eq_add]
-  have h := mul_correction ha.restr.isUnit (QMat.pick s * A.mat)
-  rw [mat_restr] at h
-  qmat [h]
+  set M := (A.restr s).correction (QMat.pick s * A.mat)
+  have h : QMat.pick s * (A.mat * ((QMat.pick s).adj * M)) = -(QMat.pick s * A.mat) := by
+    simpa [M, mat_restr, QMat.mul_assoc] using mul_correction ha.restr.isUnit (QMat.pick s * A.mat)
+  have hr : ∀ {ν} (Z : QMat ι ν),
+      QMat.pick s * (A.mat * ((QMat.pick s).adj * (M * Z))) = -(QMat.pick s * (A.mat * Z)) := fun Z => by
+    have h' : QMat.pick s * A.mat * (QMat.pick s).adj * M = -(QMat.pick s * A.mat) := by
+      simpa [QMat.mul_assoc] using h
+    simp only [← QMat.mul_assoc, h', QMat.neg_mul]
+  simp only [qmat_simp, QMat.mul_assoc, hr]
+  abel
 
 /-- `A.elimOn s` is the greatest form away from `s` dominated by `A`. -/
 theorem le_elimOn (ha : A.PosDefOn s) (hb : B.On t)

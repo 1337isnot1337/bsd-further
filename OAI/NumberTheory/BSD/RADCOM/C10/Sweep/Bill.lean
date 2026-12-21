@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Law
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.MatrixLaw
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -81,11 +81,41 @@ private lemma test_pivot {C : HMat K} {b : QCol K} {p : ℝ} (s : Interval)
   rw [h] at h₀
   have hz := path_pos hc s.2
   have hw := path_pos hp s.2
+  have h₀' : b.adj * C.correction b = (p - c) • (1 : QMat Unit Unit) := by
+    rw [HMat.scalar_eq_smul, HMat.scalar_eq_smul] at h₀
+    simp only [qmat_simp] at h₀
+    rw [sub_smul, eq_sub_iff_add_eq', ← h₀]
+  have hmc := HMat.mul_correction hC.isUnit b
+  have hcz : 1 + (s : ℝ) * (c - 1) ≠ 0 := hz.ne'
+  have hpw : 1 + (s : ℝ) * (p - 1) ≠ 0 := hw.ne'
   dsimp only [rate, path] at *
   rw [HMat.eq_iff_mat, HMat.schur_eq_of_correction hU.isUnit
     ((1 + s.val * (p-1))⁻¹ • C.correction b)]
-  · hmat [h₀, hz, hw]
-  · hmat [h₀, hz, hw, HMat.mul_correction hC.isUnit b]
+  · simp only [qmat_simp, h₀', HMat.scalar_eq_smul]
+    trans (((c - 1) / (1 + (s : ℝ) * (c - 1)) - (r - 1) / (1 + (s : ℝ) * (r - 1)) +
+        (1 + (s : ℝ) * (c - 1))⁻¹ * ((1 + (s : ℝ) * (p - 1))⁻¹ * (p - c))) • (1 : QMat Unit Unit))
+    · module
+    · rw [← sub_smul]
+      congr 1
+      have hcp : (c - 1) / (1 + (s : ℝ) * (c - 1)) +
+          (1 + (s : ℝ) * (c - 1))⁻¹ * ((1 + (s : ℝ) * (p - 1))⁻¹ * (p - c)) =
+          (p - 1) / (1 + (s : ℝ) * (p - 1)) := by
+        apply mul_right_cancel₀ (mul_ne_zero hcz hpw)
+        have h1 : (1 + (s : ℝ) * (c - 1))⁻¹ * (1 + (s : ℝ) * (c - 1)) = 1 := inv_mul_cancel₀ hcz
+        have h2 : (1 + (s : ℝ) * (p - 1))⁻¹ * (1 + (s : ℝ) * (p - 1)) = 1 := inv_mul_cancel₀ hpw
+        rw [div_eq_mul_inv, div_eq_mul_inv]
+        linear_combination (c - 1) * (1 + (s : ℝ) * (p - 1)) * h1 +
+          (p - c) * ((1 + (s : ℝ) * (p - 1))⁻¹ * (1 + (s : ℝ) * (p - 1)) * h1 + h2) -
+          (p - 1) * (1 + (s : ℝ) * (c - 1)) * h2
+      rw [sub_add_eq_add_sub, hcp]
+  · simp only [qmat_simp, QMat.mul_assoc, hmc, h₀']
+    trans ((-((1 + (s : ℝ) * (p - 1))⁻¹) -
+        (s : ℝ) / (1 + (s : ℝ) * (c - 1)) * ((1 + (s : ℝ) * (p - 1))⁻¹ * (p - c)) +
+        (1 + (s : ℝ) * (c - 1))⁻¹) • b)
+    · module
+    · rw [show -((1 + (s : ℝ) * (p - 1))⁻¹) -
+        (s : ℝ) / (1 + (s : ℝ) * (c - 1)) * ((1 + (s : ℝ) * (p - 1))⁻¹ * (p - c)) +
+        (1 + (s : ℝ) * (c - 1))⁻¹ = 0 by field_simp [hcz, hpw]; ring, zero_smul]
 
 private lemma spreadVol_test_zero {C : HMat K} {b : QCol K} {p : ℝ} (s : Interval)
     (hc : 0 < c) (hp : 0 < p) (hC : C.PosDef)
@@ -112,7 +142,7 @@ private lemma test_rep (n : ℕ) (b : QCol K) (C : HMat K) (s : ℝ) :
     test r c (repMat K n * b) (repDiag a n C) s = expand a n (test r c b C s) := by
   simp only [expand, expandMat, sprBlock, sprMap_eq, test, HMat.aug,
     HMat.ul_block, HMat.ur_block, HMat.lr_block, repDiag]
-  hmat
+  hblock; simp only [qmat_simp, QMat.mul_assoc]; repeat (first | apply And.intro | trivial | abel)
 
 /-- Convergence after uniform expansion (zero background). -/
 lemma tendsto_center_expand {J α : Type} [Finite J]
@@ -151,7 +181,7 @@ lemma bill_rep {J : Type} [Fintype J]
       (repMat K n * X.adj * QMat.unitCol q)
       (repDiag a n C)) atTop (𝓝 0) := by
   have h' : (C.block X.adj A).PosDef := by
-    rw [show C.block X.adj A = (A.block X C).select (Equiv.sumComm K J) by hmat]
+    rw [show C.block X.adj A = (A.block X C).select (Equiv.sumComm K J) by hblock]
     exact h.select (Equiv.sumComm K J).injective
   have ⟨hC, hS⟩ := HMat.posDef_block_iff.mp h'
   have ⟨hA, _⟩ := HMat.posDef_block_iff.mp h

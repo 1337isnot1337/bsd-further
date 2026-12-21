@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Saturation
 import OAI.NumberTheory.BSD.RADCOM.HMat.Reduce
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 @[expose] public noncomputable section
 
@@ -45,7 +45,7 @@ theorem sat_smul_one {d : ℝ} (hd : 0 ≤ d) (i : I) :
     apply HMat.ext
     rw [HMat.mat_smul, HMat.mat_cov, QMat.select_mul_adj (eraseEquiv i).injective,
       HMat.aug, HMat.scalar_eq_smul]
-    hmat
+    hblock
   rw [e]
   exact S.sat_zero_aug _ hd
 
@@ -94,7 +94,9 @@ private theorem good_add {p x : QCol I} {i : I} (hp : S.Good p) (hx : Single x i
       (D - (t • x).cov).aug p d + y.cov := by
     unfold HMat.aug y
     simp only [HMat.scalar_eq_smul]
-    hmat [ht.ne']
+    hblock
+    simp only [qmat_simp, mul_inv_cancel₀ ht.ne', inv_mul_cancel₀ ht.ne', sq]
+    abel
   rw [e]
   refine ⟨hpd.of_le (le_add_of_nonneg_right y.cov_nonneg), step _ _ hpd hs _ ?_⟩
   intro k hk

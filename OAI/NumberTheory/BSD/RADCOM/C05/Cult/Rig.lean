@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Wheel
 import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Support
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.BorderBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.CarrierBasic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Post.Cult
@@ -40,12 +40,23 @@ private theorem width_aux (x y z : QCol ℕ) (n h r s : ℝ)
     (pn : 0 < n) (ph : 0 < h) (pr : 0 < r) (ps : 0 < s)
     (er : r = n - h) (es : h * s = n * r) (ey : h • y = n • x) :
     h⁻¹ • x.cov + r⁻¹ • (x + z).cov = s⁻¹ • (y + z).cov + n⁻¹ • z.cov := by
-  have iy : y = (n * h⁻¹) • x := by qmat [ey, ph]
-  have ixy : s⁻¹ * (n * h⁻¹) = r⁻¹ := by qmat [es, ph, ps, pr]
-  have ix : h⁻¹ + r⁻¹ = r⁻¹ * n * h⁻¹ := by qmat [er, ph, pr]
-  have iz : r⁻¹ = s⁻¹ + n⁻¹ := by qmat [er, es, pn, pr, ps]
+  have iy : y = (n * h⁻¹) • x := by
+    rw [mul_comm, mul_smul, ← ey, inv_smul_smul₀ ph.ne']
+  have ixy : s⁻¹ * (n * h⁻¹) = r⁻¹ := by
+    field_simp [ph.ne', ps.ne', pr.ne']; linarith
+  have ix : h⁻¹ + r⁻¹ = r⁻¹ * n * h⁻¹ := by
+    field_simp [ph.ne', pr.ne']; linarith
+  have iz : r⁻¹ = s⁻¹ + n⁻¹ := by
+    field_simp [pn.ne', pr.ne', ps.ne']; nlinarith
   rw [iy]
-  hmat [ixy, ix, iz]
+  apply HMat.ext
+  simp only [qmat_simp]
+  have ixy' : s⁻¹ * (n * h⁻¹ * (n * h⁻¹)) = h⁻¹ + r⁻¹ := by
+    have : s⁻¹ * (n * h⁻¹) * (n * h⁻¹) = r⁻¹ * (n * h⁻¹) := congrArg (· * (n * h⁻¹)) ixy
+    linarith [ix, show r⁻¹ * (n * h⁻¹) = r⁻¹ * n * h⁻¹ by ring,
+      show s⁻¹ * (n * h⁻¹ * (n * h⁻¹)) = s⁻¹ * (n * h⁻¹) * (n * h⁻¹) by ring]
+  rw [ixy', ixy, iz]
+  module
 
 theorem compare {i j : Stage} {q : QCol ℕ} (pos : 0 < L)
     (e : i.border.Update j.border q L⁻¹)
@@ -59,10 +70,18 @@ theorem compare {i j : Stage} {q : QCol ℕ} (pos : 0 < L)
   have pt : 0 < t := e.pos
   have ek : (w.td q L).K i.border = w.N - L * t := by
     simp only [td, Dial.K, t]
-    qmat [pos]
+    field_simp [pos.ne']; ring
   have sk : (L * t) * (w.sd q L).K j.border = w.N * (w.td q L).K i.border := by
     simp only [td, sd, Dial.K, t]
-    hmat [e.Dq, pos]
+    have hDq : (1 + L⁻¹ * i.border.D.quad q) * j.border.D.quad q = i.border.D.quad q := e.Dq
+    rw [HMat.quad_smul, HMat.quad_smul]
+    have hq : L * (1 + L⁻¹ * i.border.D.quad q) * ((w.N : ℝ) ^ 2 * ((L⁻¹) ^ 2 * j.border.D.quad q)) =
+        (w.N : ℝ) ^ 2 * L⁻¹ * i.border.D.quad q := by
+      have : L * ((w.N : ℝ) ^ 2 * (L⁻¹) ^ 2) * ((1 + L⁻¹ * i.border.D.quad q) * j.border.D.quad q) =
+          L * (1 + L⁻¹ * i.border.D.quad q) * ((w.N : ℝ) ^ 2 * ((L⁻¹) ^ 2 * j.border.D.quad q)) := by ring
+      rw [← this, hDq]; field_simp [pos.ne']
+    rw [mul_sub, mul_sub, hq]
+    field_simp [pos.ne']; ring
   have ks : 0 < (w.sd q L).K j.border :=
     (mul_pos_iff_of_pos_left (mul_pos pos pt)).mp (sk.symm ▸ mul_pos w.pos kt)
   refine ⟨ks, ?_, ?_⟩
@@ -71,11 +90,13 @@ theorem compare {i j : Stage} {q : QCol ℕ} (pos : 0 < L)
       show L⁻¹ / (1 + L⁻¹ * i.border.D.quad q) = (L * t)⁻¹ by rw [mul_inv, div_eq_mul_inv]]
     refine width_aux _ (-(j.border.C * (w.sd q L).z)) _ _ _ _ _
       w.pos (mul_pos pos pt) kt ks ek sk ?_
-    simp only [sd, t]
-    qmat [pos, e.Cq]
+    simp only [sd, t, QMat.mul_smul, smul_neg, smul_smul]
+    rw [show L * (1 + L⁻¹ * i.border.D.quad q) * ((w.N : ℝ) * L⁻¹) =
+      (w.N : ℝ) * (1 + L⁻¹ * i.border.D.quad q) by field_simp [pos.ne'],
+      mul_smul, e.Cq]
   · rw [Dial.stage_μ, Dial.stage_μ, e.μ]
     dsimp only [t] at sk
-    qmat [sk]
+    linear_combination i.border.μ * sk.symm
 
 end Wheel
 
@@ -232,7 +253,7 @@ theorem source (hx : 0 ≤ c.src)
     · rw [Dial.move_z, ez, zero_add, QMat.mul_smul, G.coords.lift_mul_col, ← eu, map_smul]
       rfl
     · simp only [Dial.move_k, Wheel.sd]
-      hmat [eL, G.coords.lift_quad_col c.src b a]
+      rw [HMat.quad_smul, G.coords.lift_quad_col c.src b a, ← eL]; ring
   rw [hm _ hx, ed, src]
 
 end Rig

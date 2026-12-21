@@ -6,7 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Basic
 
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Stage
@@ -43,7 +43,7 @@ theorem exists_data (S : Stage s Ω a) {t τ} (hτ : 0 < τ) (ht : τ < t) :
   rw [S.legal_enlarge, HMat.posDef_block_iff, and_iff_right S.margin_pos]
   convert h using 1
   dsimp only [HMat.schur, k]
-  hmat
+  apply HMat.ext; simp only [qmat_simp, QMat.mul_assoc]; module
 
 variable {S : Stage s Ω a} (f : S.Frost)
 
@@ -98,20 +98,20 @@ theorem base_before (Z) :
   change S.X.block ((-2*f.c*f.t) • S.B) ((4*(1-f.c^2*f.t)) • 1) +
     Z.push (S.B.vcat ((2*f.c) • 1)) = _
   dsimp only [before, Geo.base, res, H]
-  hmat
+  hblock; simp only [qmat_simp, QMat.mul_assoc]; repeat (first | apply And.intro | trivial | module)
 
 theorem cov_before (Z ω) :
     f.pre.geo.cov Z ω = f.before Z (S.cov (f.t • 1) ω) := by
   unfold Geo.cov
   rw [f.base_before, f.pre.geo_noise]
   dsimp only [before]
-  hmat
+  hblock; abel
 
 theorem res_before (Z M) : (R).res (f.before Z M) = f.res Z := by
   rw [Pins.res, Pins.half_inr_mat]
   change 1 - (f.before Z M).pull (QMat.vcat 0 ((1/2:ℝ) • (1 : QMat D D))) = _
   dsimp only [before]
-  hmat
+  hblock; simp only [qmat_simp]; module
 
 
 theorem inv_res {Z} (h : Z ∈ f.arc) :
@@ -119,7 +119,8 @@ theorem inv_res {Z} (h : Z ∈ f.arc) :
   apply HMat.ext
   apply QMat.inv_eq_of_mul_eq_one
   dsimp only [res]
-  hmat [f.c_pos, (f.H_pos h).mul_inv]
+  simp only [qmat_simp, (f.H_pos h).mul_inv]
+  rw [inv_mul_cancel₀ (pow_ne_zero 2 f.c_pos.ne'), one_smul]
 
 def after (Z : HMat D) (M : HMat S.I) : HMat (S.I ⊕ D) :=
   M.block ((-2/f.c) • S.B) ((4:ℝ) • ((f.res Z)⁻¹ - 1))
@@ -133,7 +134,46 @@ theorem after_before {Z} (h : Z ∈ f.arc) {M} (hp : (f.before Z M).PosDef) :
   unfold after
   rw [f.inv_res h]
   dsimp only [before, res]
-  hmat [f.c_pos, (f.H_pos h).mul_inv]
+  have hc : f.c ≠ 0 := f.c_pos.ne'
+  have h2 := (f.H_pos h).mul_inv
+  have h3 := (f.H_pos h).inv_mul
+  hblock
+  simp only [qmat_simp, QMat.mul_assoc, h2, h3, QMat.mul_assoc_of_eq h3]
+  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
+  · have : (1 / 2 : ℝ) * (-2 * f.c) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c))) = 1 := by
+      field_simp [hc]
+    trans (M.mat + (-1 + (1 / 2 : ℝ) * (-2 * f.c) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c)))) •
+        (S.B * ((f.H Z).mat * S.B.adj)))
+    · module
+    · rw [this, neg_add_cancel, zero_smul, add_zero]
+  · have hs1 : -2 * f.c + -((1 / 2 : ℝ) * (4 * f.c ^ 2) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c)))) = 0 := by
+      field_simp [hc]; ring
+    have hs2 : (1 / 2 : ℝ) * 4 * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c))) = -2 / f.c := by
+      field_simp [hc]; ring
+    trans ((-2 * f.c + -((1 / 2 : ℝ) * (4 * f.c ^ 2) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c))))) •
+        ((f.H Z).mat * S.B.adj) +
+        ((1 / 2 : ℝ) * 4 * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c)))) • S.B.adj)
+    · module
+    · rw [hs1, hs2, zero_smul, zero_add]
+  · have hs1 : -2 * f.c + -((1 / 2 : ℝ) * (-2 * f.c) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2)))) = 0 := by
+      field_simp [hc]; ring
+    have hs2 : (1 / 2 : ℝ) * (-2 * f.c) * ((f.c ^ 2)⁻¹ * ((1 / 2) * 4)) = -2 / f.c := by
+      field_simp [hc]; ring
+    trans ((-2 * f.c + -((1 / 2 : ℝ) * (-2 * f.c) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2))))) •
+        (S.B * (f.H Z).mat) +
+        ((1 / 2 : ℝ) * (-2 * f.c) * ((f.c ^ 2)⁻¹ * ((1 / 2) * 4))) • S.B)
+    · module
+    · rw [hs1, hs2, zero_smul, zero_add]
+  · have ha : (1 / 2 : ℝ) * 4 * ((f.c ^ 2)⁻¹ * ((1 / 2) * 4)) = 4 * (f.c ^ 2)⁻¹ := by ring
+    have hb : (4 : ℝ) - 2 * ((1 / 2) * 4 * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2)))) = -4 := by
+      field_simp [hc]; ring
+    have hc0 : -(4 * f.c ^ 2) + (1 / 2 : ℝ) * (4 * f.c ^ 2) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2))) = 0 := by
+      field_simp [hc]; ring
+    trans (((1 / 2 : ℝ) * 4 * ((f.c ^ 2)⁻¹ * ((1 / 2) * 4))) • (f.H Z)⁻¹.mat +
+        ((4 : ℝ) - 2 * ((1 / 2) * 4 * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2))))) • (1 : QMat D D) +
+        (-(4 * f.c ^ 2) + (1 / 2 : ℝ) * (4 * f.c ^ 2) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2)))) • (f.H Z).mat)
+    · module
+    · rw [ha, hb, hc0, zero_smul, add_zero]; module
 
 
 theorem res_le {Z} (h : Z ∈ f.arc) : f.res Z ≤ 1 := by
@@ -184,7 +224,7 @@ theorem base_after {Z} (h : Z ∈ f.arc) :
   change _ = f.after 0 (S.base (f.t • 1)) + (f.ψ Z).push (QMat.vcat 0 ((2/f.c) • 1))
   unfold after ψ
   rw [f.inv_res h, f.inv_res f.zero_mem]
-  hmat
+  hblock; simp only [qmat_simp]; module
 
 theorem ψ_dom {Z} (h : Z ∈ f.arc) : f.ψ Z ∈ f.J.dom := by
   change f.d.Q.Legal (f.J.base _)
@@ -205,19 +245,19 @@ theorem cov_after {Z} (h : Z ∈ f.arc) (ω) :
   change f.after Z (S.base (f.t • 1) + S.noise ω) =
     f.after Z (S.base (f.t • 1)) + (S.noise ω).block 0 0
   unfold after
-  hmat
+  hblock
 
 theorem select_cov (V ω) :
     (f.J.cov V ω).select f.d.e.pe.anc = S.cov (f.t • 1) ω := by
   change (f.after 0 (S.base (f.t • 1)) + V.push (QMat.vcat 0 ((2/f.c) • 1)) +
     (S.noise ω).block 0 0).select Sum.inl = S.base (f.t • 1) + S.noise ω
   unfold after
-  hmat
+  hblock
 
 theorem select_B (x : QCol D) : QMat.select f.d.e.pe.anc * (f.J.B * x) = (0 : QCol S.I) := by
   change QMat.select Sum.inl *
     ((QMat.vcat 0 ((2/f.c) • 1) : QMat (S.I ⊕ D) D) * (x : QCol D)) = 0
-  hmat
+  hblock
 
 
 theorem R_link (x : QCol D) : f.d.R.mat.adj * (f.d.G.B * x) = f.c • x := by
@@ -225,7 +265,7 @@ theorem R_link (x : QCol D) : f.d.R.mat.adj * (f.d.G.B * x) = f.c • x := by
   rw [Pins.half_inr_mat]
   change (QMat.vcat 0 ((1/2:ℝ) • (1 : QMat D D))).adj *
     ((S.B.vcat ((2*f.c) • 1)) * x) = _
-  hmat
+  hblock; simp only [qmat_simp]; module
 
 theorem after_link {Z} (h : Z ∈ f.arc) (ω) (x : QCol D) :
     f.d.R.afterLink (f.d.G.cov Z ω) (f.d.G.B * x) =
@@ -242,7 +282,22 @@ theorem after_link {Z} (h : Z ∈ f.arc) (ω) (x : QCol D) :
       (QMat.vcat 0 ((2/f.c) • 1) : QMat (S.I ⊕ D) D) * ((f.H Z)⁻¹.mat * x) := by
     rw [f.cov_before, Pins.half_inr_mat]
     dsimp only [before, res]
-    hmat [f.c_pos, (f.H_pos h).mul_inv]
+    have hc : f.c ≠ 0 := f.c_pos.ne'
+    have hhi : (f.H Z).mat * (f.H Z)⁻¹.mat = 1 := (f.H_pos h).mul_inv
+    hblock
+    simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hhi]
+    constructor
+    · trans ((1 + f.c * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c)))) • (S.B * x))
+      · module
+      · rw [show (1 : ℝ) + f.c * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c))) = 0 by
+          field_simp [hc]; ring, zero_smul]
+    · trans ((2 * f.c - f.c * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2)))) • x +
+          (f.c * ((f.c ^ 2)⁻¹ * ((1 / 2) * 4))) • ((f.H Z)⁻¹.mat * x))
+      · module
+      · rw [show 2 * f.c - f.c * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2))) = 0 by
+            field_simp [hc]; ring,
+          show f.c * ((f.c ^ 2)⁻¹ * ((1 / 2) * 4)) = 2 / f.c by field_simp [hc]; ring,
+          zero_smul, zero_add]
   dsimp only [d]
   exact aux
 

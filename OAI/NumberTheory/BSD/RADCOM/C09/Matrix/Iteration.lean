@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Repeat
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Leaves
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Simultaneous spread limit
@@ -37,7 +38,7 @@ def transfer (K : Type) [Finite K] (f : L → J) :
 theorem expand_sub (f : L → J) (D D' : HMat (J ⊕ K)) :
     expandMat a f D - expandMat a f D' = (D - D').push (transfer K f) := by
   unfold expandMat sprBlock transfer
-  hmat
+  hblock; simp only [qmat_simp, QMat.mul_assoc]; abel
 
 theorem expand_mono (f : L → J) :
     Monotone (expandMat (K := K) a f) := by
@@ -103,7 +104,7 @@ theorem cap_expand (ha : a ≠ 0) (f : L → J) (D : HMat (J ⊕ K)) :
     cap a (expandMat a f D) ≤ allowance a D := by
   have h : cap a (expandMat a f (1 : HMat (J ⊕ K))) = cap a (1 : HMat K) := by
     rw [expandMat, cap_block,
-      show (1 : HMat (J ⊕ K)) = (1 : HMat J).block 0 1 by hmat]
+      show (1 : HMat (J ⊕ K)) = (1 : HMat J).block 0 1 by hblock]
     simp [sprBlock, cap, mul_inv_cancel_left₀ (show (a:ℝ) ≠ 0 by exact_mod_cast ha)]
   rw [allowance, ← h, cap, cap]
   have ht := tr_expand_diff (a := a) f D 1
@@ -163,7 +164,7 @@ theorem rest_idle (D : HMat (J ⊕ K)) (j : J) (i : {i // i ≠ j})
 
 theorem transfer_mul (f : L → J) (x : QCol (J ⊕ K)) :
     transfer K f * x = (sprMap f * x.top).vcat x.bot := by
-  unfold transfer; hmat
+  unfold transfer; hblock
 
 omit [Finite J] [Finite L] in
 theorem amp_cut (f : L → J) (j : J) (i) :

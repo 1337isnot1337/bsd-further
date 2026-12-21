@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 public import OAI.NumberTheory.BSD.RADCOM.Region.InverseProof
 
 public noncomputable section
@@ -62,7 +62,8 @@ theorem row_cross (hi : 0 ≤ I) (hj : 0 ≤ J)
     (hw : W.mat.RowLE I.mat) (hz : Z.mat.RowLE J.mat)
     {B : QMat ι ι} (hc : B.ColLE I.mat) (hr : B.RowLE J.mat) :
     (W + Z + (2 : ℝ) • B.herm).mat.RowLE (I + J).mat := by
-  have he : ((2 : ℝ) • B.herm).mat = B.adj + B := by hmat
+  have he : ((2 : ℝ) • B.herm).mat = B.adj + B := by
+    simp only [qmat_simp, smul_smul]; norm_num; abel
   rw [mat_add, he]
   exact (row_sum hi hj hw hz).add (row_sum hi hj (adj_row hc) hr)
 
@@ -72,7 +73,13 @@ theorem pull_cross (hw : W.mat.RowLE I.mat) (hz : Z.mat.RowLE J.mat)
     (W + Z + (2 : ℝ) • B.herm).pull (X.hcat Y) =
       (W.pull X).block (X.adj * B * Y) (Z.pull Y) := by
   rw [add_pull, pull_split (hz.mul_eq_zero hx) (hw.mul_eq_zero hy)]
-  hmat [hr.mul_eq_zero hx, (adj_row hc).mul_eq_zero hy]
+  have h1 := hr.mul_eq_zero hx
+  have h2 := (adj_row hc).mul_eq_zero hy
+  have h1' : X.adj * B.adj = 0 := by simpa [qmat_simp] using congrArg QMat.adj h1
+  have h2' : Y.adj * B = 0 := by simpa [qmat_simp] using congrArg QMat.adj h2
+  hblock
+  simp only [qmat_simp, QMat.mul_assoc, h1, QMat.mul_assoc_of_eq h1', h2,
+    QMat.mul_assoc_of_eq h2', mul_inv_cancel₀ (two_ne_zero : (2 : ℝ) ≠ 0)]
 
 theorem row_sub_corr (hz : Z.mat.RowLE J.mat) {B : QMat ι ι} (hr : B.RowLE J.mat)
     (V : HMat ι) : (Z - V.pull B).mat.RowLE J.mat :=
@@ -108,13 +115,15 @@ theorem pull_inv_block [Finite ι] [Finite κ] {A : HMat ι} {B : QMat ι κ} {G
     (A.block B G)⁻¹.pull (X.vcat Y) =
       A⁻¹.pull X + (A.schur B G)⁻¹.pull (Y - B.adj * A⁻¹.mat * X) := by
   rw [inv_block ha.isUnit hs.isUnit, correction]
-  hmat
+  hblock; simp only [qmat_simp, QMat.mul_assoc]; abel
 
 theorem frame_rhs {ν : Type} {R : QMat ι κ} {S : QMat ι η}
     (hr : J.mat * R = 0) (hs : I.mat * S = 0)
     {X Y : QMat ι ν} (hx : X.ColLE I.mat) (hy : Y.ColLE J.mat) :
     (R.hcat S).adj * (X + Y) = (R.adj * X).vcat (S.adj * Y) := by
-  hmat [(adj_row hx).mul_eq_zero hs, (adj_row hy).mul_eq_zero hr]
+  have h1 : S.adj * X = 0 := by simpa [qmat_simp] using congrArg QMat.adj ((adj_row hx).mul_eq_zero hs)
+  have h2 : R.adj * Y = 0 := by simpa [qmat_simp] using congrArg QMat.adj ((adj_row hy).mul_eq_zero hr)
+  hblock; simp only [qmat_simp, h1, h2]
 
 theorem corr_frame (h : I.IsCost C) (hw : W.mat.RowLE I.mat)
     (hp : 0 < I.capacity C W)
@@ -164,7 +173,7 @@ theorem pull_tinv_sum {ι : Type} {I J C D W Z : HMat ι} (h : I.IsCost C)
   have ht : 0 < (I + J).capacity (C + D) (W + Z) := by
     rw [capacity_sum h k d hw hz]
     exact mul_pos hp hq
-  have he : (0 : QMat ι ι).herm = 0 := by hmat
+  have he : (0 : QMat ι ι).herm = 0 := by hblock
   simpa [he] using pull_tinv_schur h k d hw hz (B := 0) (QMat.zero_colLE _) (QMat.zero_rowLE _)
     (by simpa [he]) hx hy
 

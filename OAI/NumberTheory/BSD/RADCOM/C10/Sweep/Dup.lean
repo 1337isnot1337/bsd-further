@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Bill
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 
@@ -41,19 +41,61 @@ omit [Fintype K] in
 lemma schur_dup (s : Interval) (A : HMat I) (B : QMat I (K ⊕ Unit)) (C : HMat (K ⊕ Unit)) :
     A.schur (dupEdge s B) (dup r s C) = dup r s (A.schur B C) := by
   simp only [dupEdge, dup, HMat.schur]
-  hmat [Real.sq_sqrt s.prop.1]
+  hblock
+  simp only [qmat_simp, QMat.mul_assoc, Real.mul_self_sqrt s.prop.1]
+  repeat (first | apply And.intro | trivial | module)
 
 omit [S.MatrixLaw] in
 lemma spreadVol_dup (s : Interval) {c : ℝ} (hc : 0 < c) (b : QCol K) (C : HMat K) :
     S.spreadVol 0 (dup r s (C.aug b c)) = path c s ^ a * S.center 0 (test r c b C s) := by
   have hg := path_pos hc s.prop
   simp only [dup, HMat.aug, HMat.lr_block, HMat.ur_block, HMat.ul_block, S.spreadVol_block]
-  rw [show 1 + s.val • (HMat.scalar c - 1) = .scalar (path c s) by unfold path; hmat,
+  rw [show 1 + s.val • (HMat.scalar c - 1) = .scalar (path c s) by
+      unfold path; apply HMat.ext; simp only [qmat_simp, HMat.scalar_eq_smul]; module,
     HMat.detP_scalar, max_eq_left hg.le]
   congr 2
   rw [HMat.schur, HMat.inv_scalar_of_ne_zero hg.ne', test]
   simp only [rate, path] at *
-  hmat [hg, Real.sq_sqrt s.prop.1]
+  have hsq : Real.sqrt (s : ℝ) * Real.sqrt (s : ℝ) = (s : ℝ) := Real.mul_self_sqrt s.prop.1
+  have h1 : Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)) =
+      (s : ℝ) / (1 + (s : ℝ) * (c - 1)) := by
+    calc Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ))
+        = (Real.sqrt (s : ℝ) * Real.sqrt (s : ℝ)) * (1 + (s : ℝ) * (c - 1))⁻¹ := by ring
+      _ = (s : ℝ) / (1 + (s : ℝ) * (c - 1)) := by rw [hsq, div_eq_mul_inv]
+  have h2 : Real.sqrt (s : ℝ) * c * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)) -
+      Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)) =
+      (s : ℝ) * (c - 1) / (1 + (s : ℝ) * (c - 1)) := by
+    calc _ = (c - 1) * (Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ))) := by ring
+      _ = _ := by rw [h1]; ring
+  have hne : 1 + (s : ℝ) * (c - 1) ≠ 0 := hg.ne'
+  have h3 : 1 - (s : ℝ) * (c - 1) / (1 + (s : ℝ) * (c - 1)) = (1 + (s : ℝ) * (c - 1))⁻¹ := by
+    apply mul_right_cancel₀ hne
+    rw [sub_mul, one_mul, div_mul_cancel₀ _ hne, inv_mul_cancel₀ hne]; ring
+  have h4 : (c - 1) - (r - 1) / (1 + (s : ℝ) * (r - 1)) -
+      (c - 1) * ((s : ℝ) * (c - 1) / (1 + (s : ℝ) * (c - 1))) =
+      (c - 1) / (1 + (s : ℝ) * (c - 1)) - (r - 1) / (1 + (s : ℝ) * (r - 1)) := by
+    have hcp : (c - 1) - (c - 1) * ((s : ℝ) * (c - 1) / (1 + (s : ℝ) * (c - 1))) =
+        (c - 1) / (1 + (s : ℝ) * (c - 1)) := by
+      apply mul_right_cancel₀ hne
+      rw [sub_mul, mul_assoc, div_mul_cancel₀ _ hne, div_mul_cancel₀ _ hne]; ring
+    linarith
+  hblock
+  simp only [qmat_simp]
+  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
+  · rw [h1]
+  · trans ((1 - (Real.sqrt (s : ℝ) * c * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)) -
+        Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)))) • b.adj)
+    · module
+    · rw [h2, h3]
+  · trans ((1 - (Real.sqrt (s : ℝ) * c * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)) -
+        Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)))) • b)
+    · module
+    · rw [h2, h3]
+  · trans ((c - 1 - (r - 1) / (1 + (s : ℝ) * (r - 1)) -
+        (c - 1) * (Real.sqrt (s : ℝ) * c * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)) -
+          Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)))) • (1 : QMat Unit Unit))
+    · module
+    · rw [h2, h4]; module
 
 lemma doubled_zero (D : HMat (I ⊕ (K ⊕ Unit))) (i : (I ⊕ Unit) ⊕ (K ⊕ Unit)) :
     (doubled r 0 D - 1) (.inl (.inr ())) i = 0 := by
