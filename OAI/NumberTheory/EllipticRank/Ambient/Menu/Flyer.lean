@@ -66,10 +66,6 @@ def sku (d : 𝓞 z.K) : z.SKU where
   width := f.widths
   stripes := {c | ∃ σ i, z.stripe f.A d f.s.toBand (f.s.m z.n) σ i = c}
 
-theorem sku_band (d : 𝓞 z.K) : ∀ c ∈ (f.sku d).stripes, c.band.b ≤ 2 * c.band.a := by
-  rintro _ ⟨σ, i, rfl⟩
-  exact f.s.b_le
-
 /-- Letter guarantees at the indicated tolerance. -/
 structure Print (sku : z.SKU) (ε : ℝ) : Prop where
   width (a) : sku.width a ≤ f.widths a + ε

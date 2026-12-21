@@ -39,7 +39,7 @@ private def run (g : MVarId) (aliases : Array (Name × Expr)) (hyps : Array FVar
         g := g'
         hs := hs.push h
         names := names.push (name, tmp)
-    g ← TransferMeta.runStandardize g (hs ++ hyps) false
+    g ← TransferMeta.runStandardize g (hs ++ hyps)
     for (name, tmp) in names do
       g ← bindShadow g name tmp
     return g

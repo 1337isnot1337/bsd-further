@@ -112,12 +112,10 @@ def InterSplit (x : G (A ×ₑ B)) (y : G (C ×ₑ D)) : Prop :=
   split ((Gate.inter _ _ _ _).act (x ⊗ₑ y)) =
     ((split x).1 ⊗ₑ (split y).1, (split x).2 ⊗ₑ (split y).2)
 
-export GroupLaw (split_prod)
 export ProjLaw (spectator)
 
 lemma GroupLaw.mk' (h : ∀ {A B C D} (x : G (A ×ₑ B)) (y : G (C ×ₑ D)), InterSplit x y) :
     GroupLaw G where
-  split_prod := h
   spectator {A B C} x z := by
     let t := Reg.unit s
     have h0 := h x ((0 : G t) ⊗ₑ z)

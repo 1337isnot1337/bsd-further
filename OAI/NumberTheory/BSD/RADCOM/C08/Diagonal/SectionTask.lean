@@ -13,14 +13,6 @@ open OAI.NumberTheory.HeckeWeil.AR Filter
 variable {W : Coh} {G : QGroup}
 
 structure Rotor.SectionDiag (R : Rotor W G) : Prop where
-  Γ_ker {T S : Kernel W G} (hT : T.Input R) (hS : S.Input R) {P : Profile G} (hP : P.Lsc)
-    : T.Γ R S.obj (S.ker P) = T.diag S P
-  cap_masked
-    {T S : Kernel W G} (hT : T.Input R) (hS : S.Input R)
-    {A X} (hX : R.action.Core A X)
-    {P : Profile G} (hP : P.Lsc)
-    : S.ρ * W.cap (T.obj * A) (T.masked R A X P) S.width
-      = T.ρ * W.cap (S.obj * A) (S.ker P.rev * X) T.width
   lower
     {A X} (hX : R.action.Code A X)
     {P : Profile G} (hP : R.price.Regular P)

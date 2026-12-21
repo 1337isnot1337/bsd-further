@@ -45,11 +45,6 @@ theorem pave_flat (U) (h : p.Tight U) :
 section
 variable [Nonempty A] [Testable A]
 
-theorem pave_dim (F : Inkpot p A) : (r.pave P F).dim = F.val.vol := by
-  rw [pave,Rig.Impression.dim (P.win _)]
-  simp only [vol,castOff]
-  exact ravg_sample r.send r.send_inj r.dense (f:=fun x => (F.val.val x).dim) (by legal)
-
 theorem pave_leak (F H : Inkpot p A) :
     (r.pave P F).leak (r.pave P H) = F.val.loss H.val := by
   unfold pave

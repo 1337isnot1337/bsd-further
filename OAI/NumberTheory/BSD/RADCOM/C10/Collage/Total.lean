@@ -280,7 +280,6 @@ theorem eval_rename (a : C ≃ E) (T : g.Tpl C Y) :
 theorem canvas_natural : A.canvas.Natural where
   built := A.built_canvas
   weighs := h.weighs_canvas
-  table := h.table_canvas
   eval_bot _ _ _ _ := by
     rw [Collage.eval_unzip, h.total_bot, comap_bot]
     exact (iso_unzipLetter ..).mono

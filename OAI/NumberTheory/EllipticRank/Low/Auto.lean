@@ -14,7 +14,7 @@ set_option synthInstance.maxSize 4096
 open OAI.NumberTheory.RankCircuits.Square
 
 namespace Tune
-attribute [aesop unsafe 80% apply (rule_sets := [relay])] fix0 fix1 fix2 fix3 zero
+attribute [aesop unsafe 80% apply (rule_sets := [relay])] fix0 fix1 fix2 zero
 attribute [aesop unsafe 50% apply (rule_sets := [relay])]
     Fix.add Fix.sub Fix.mul Fix.max Fix.min Fix.half Span.add Span.sub
 attribute [aesop unsafe 30% apply (rule_sets := [relay])] Fix.times
@@ -116,4 +116,4 @@ theorem fix_B : f.tune.Fix z.B b.out.B := by
 end Render
 
 attribute [aesop norm unfold (rule_sets := [relay])]
-  Plates.edge Plates.emit Plates.MM HX.Hom.rank RadialView.slice
+  Plates.emit Plates.MM HX.Hom.rank RadialView.slice

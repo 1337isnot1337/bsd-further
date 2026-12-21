@@ -123,7 +123,6 @@ structure Coeff (R : Type) [CommRing R] (ι : Type) where
   [add : ∀ {n} (w : Word ι n), AddCommGroup (val w)]
   [mod : ∀ {n} (w : Word ι n), Module R (val w)]
   res : ∀ {m n} {v : Word ι m} {w : Word ι n}, range v ⊆ range w → val v →ₗ[R] val w
-  res_self : ∀ {n} {w : Word ι n} (x : val w), res Subset.rfl x = x
   res_res
     : ∀ {l m n} {u : Word ι l} {v : Word ι m} {w : Word ι n} (h : range v ⊆ range w)
         (k : range u ⊆ range v) (x : val u),

@@ -130,10 +130,6 @@ private lemma wall_id (hs : 0 < s) :
   · exact sub_eq_zero.mp (hc _ (by simp))
   · exact sub_eq_zero.mp (hd _ (by simp))
 
-lemma wall_injective (hs : 0 < s) : Function.Injective (wall K s) := by
-  intro γ δ h
-  exact div_eq_one.mp ((wall_id K hs).self_of_nhds _ (by rw [map_div, h, div_self']))
-
 variable {K}
 
 lemma wall_discrete (hs : 0 < s) {C : Set G} (hC : IsCompact C) :

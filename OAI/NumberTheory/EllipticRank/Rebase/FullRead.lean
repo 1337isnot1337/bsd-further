@@ -48,14 +48,6 @@ theorem down_read (s : Slot) (d) :
 variable {s h} (hs : b.paper.Live s) (hh : b.paper.G.Mod h)
 include hs hh
 
-theorem suffix_rolls (g : s.t * p.log + h * s.b ≤ₐ[b.paper.sharp.v] a) :
-    ((b.paper.arc p a s.a s.b).comp (b.paper.cut p x a)).preimage
-        ((b.paper.Vy a p).rollIm (b.paper.G.res h)) ≤
-      (b.paper.ey s p x).preimage ((b.paper.Y s p .canon).rollIm (b.paper.G.res h)) := by
-  rw [b.down_read hp hx ha ax, ← b.rollY hs hp b.paper.valid_canon]
-  exact (down_mono _ (z.prefix_le_ey hs hp (b.width hx) (b.width ha) (b.near_le ax) hh
-    (b.near_le g))).trans ((b.sends_ey hs hp hx).down_pre _)
-
 /-- Prefix comparison after rebasing. -/
 theorem full_read {e : ℕˢ} (he : a =ₐ[b.paper.sharp.v] b.paper.fare p e)
     (g : a + h * s.b ≤ₐ[b.paper.sharp.v] s.t * p.log) :

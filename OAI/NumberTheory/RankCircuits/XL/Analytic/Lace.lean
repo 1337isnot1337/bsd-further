@@ -159,7 +159,7 @@ lemma Lace.anchor_value (hN : 3 ≤ N) (hn : n ≠ 0) (h : Lace N F)
         nsmul_eq_mul,zpow_neg,mul_comm (n : ℤ),zpow_mul,zpow_natCast,inv_zpow,inv_pow]
   | some c =>
       rw [anchor]
-      generalize (j_surj c).choose = τ
+      generalize (surj_j c).choose = τ
       obtain ⟨a,ha⟩ := (spot_place τ).nontriv
       obtain ⟨t,mt,ht⟩ := spot_uniformizer hN (HasRoots.top N) (by rw [based_top]; trivial) ha
       have m : ord τ F ≠ ⊤ := by

@@ -110,10 +110,6 @@ theorem getDigitPage : DigitPage o.out where
     intro p x y a h1 h2 h3 h4 h5 b
     refine Sends.atHigh F.tune (@DigitPage.cut_arc false z _ p x y a h1 h2 h3 h4 h5 b) ?_
     aesop (rule_sets := [relay]) (config := { enableSimp := false })
-  arc_vy := by
-    intro p x A a h1 h2 h3 b
-    refine Sends.atHigh F.tune (@DigitPage.arc_vy false z _ p x A a h1 (F.pass h2) h3 b) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
   arc_shift_vy := by
     intro p x y e a h1 h2 h3 h4 h5 b
     refine Sends.atHigh F.tune (@DigitPage.arc_shift_vy false z _ p x y e a h1 h2 h3 h4 h5 b) ?_
@@ -134,10 +130,3 @@ theorem getDigitPage : DigitPage o.out where
       (((F.arc p b s.a s.b).comp (F.cut p x b)).preimage
         ((F.gentle_Vy b p).roll (F.Vy b p).top (F.tune.fix_res h7))))
       (@DigitPage.ey_prefix_eq false z _ s p x b e h h1 h2 h3 h4 h5 h6 (F.mod h7) h8)
-  prefix_le_ey := by
-    intro s p x b h h1 h2 h3 h4 h5 h6 h7
-    exact ((((F.arc p b s.a s.b).comp (F.cut p x b)).preimage
-      ((F.gentle_Vy b p).roll (F.Vy b p).top (F.tune.fix_res h6))).le
-      ((F.ey s p x).preimage
-        ((F.gentle_Y s p .canon).roll (F.Y s p .canon).top (F.tune.fix_res h6))))
-      (@DigitPage.prefix_le_ey false z _ s p x b h h1 h2 h3 h4 h5 (F.mod h6) h7)

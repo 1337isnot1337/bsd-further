@@ -18,8 +18,4 @@ class IsoFib (F : C.Map D) : Prop where
   lift {X : C.Ob} {f : D.Arr}
     : f.src = F.ob X → f.Iso → ∃ g : C.Arr, g.src = X ∧ g.Iso ∧ F.arr g = f
 
-theorem lift_iso (F : C.Map D) [F.IsoFib] {X : C.Ob} {f : D.Arr} (s : f.src = F.ob X) (i : f.Iso)
-    : ∃ g : C.Arr, g.src = X ∧ g.Iso ∧ F.arr g = f :=
-  IsoFib.lift s i
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map
