@@ -229,12 +229,7 @@ private theorem expect_le_sqrt
     : 𝔼 z, f z ≤ √M := by
   apply Real.le_sqrt_of_sq_le
   apply le_trans _ h
-  have ha : (Fintype.card α : ℝ) ≠ 0 := by positivity
-  simp only [Finset.expect_eq_sum_div_card, div_eq_inv_mul, Finset.card_univ, Finset.mul_sum]
-  exact even_two.convexOn_pow.map_sum_le (p := f)
-    (w := fun _ ↦ (Fintype.card α : ℝ)⁻¹)
-    (by intros; positivity) (by simp [ha])
-    (fun _ _ ↦ Set.mem_univ _)
+  simpa using Finset.expect_mul_sq_le_sq_mul_sq Finset.univ f (fun _ => 1)
 
 theorem expect_sign : 𝔼 z, ‖d.sign z‖ ≤ 1 :=
   (expect_le_sqrt hd.expect_sign_sq).trans_eq Real.sqrt_one

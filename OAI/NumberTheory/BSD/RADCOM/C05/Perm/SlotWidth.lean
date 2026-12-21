@@ -35,11 +35,6 @@ def slot (p : P) (i : Fin D) : ℝ := rawSlot L x y p i / (√F * √n)
 
 def diffCount (p q : P) := (univ.filter fun t => y (p, t) ≠ y (q, t)).card
 
-theorem expect_pair {J : Type} [Fintype J] (e : J ≃ J) (f : J → ℝ)
-    : (𝔼 z, f z) = 𝔼 z, (f z + f (e z))/2 := by
-  rw [← expect_div, expect_add_distrib, Fintype.expect_equiv e (fun z => f (e z)) f (fun _ => rfl)]
-  ring
-
 theorem expect_power_diff {p q : P} (ne : p ≠ q)
     : (𝔼 y : Board n g h, (1/2 : ℝ) ^ diffCount y p q) = (3 / 4) ^ n := by
   let d (z : Board n g h) (t) := z (p,t) - z (q,t)
