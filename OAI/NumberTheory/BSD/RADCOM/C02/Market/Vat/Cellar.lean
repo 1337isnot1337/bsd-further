@@ -28,20 +28,16 @@ variable (T : TPM.Table B u) [TPM.Buckets]
 
 def system : Costs D.S K where
   cost := retail T
-  nonneg := Retail.nonneg T
   prod v _ _ hx hy := Retail.prod T v hx hy
   pull v _ hx e := Retail.pull T v hx e
   mono := Retail.mono T
   free v _ hx _ _ _ h := Retail.free T v hx h
   shift := Retail.shift T
   convex v _ _ _ hx hy _ ht hz := Retail.convex T v hx hy ht hz
-  move v _ _ _ _ h _ _ hx := Retail.move T v h hx
   diag v _ _ _ a := Retail.diag T v a
-  pair v _ _ _ := Retail.pair T v
   copy hv _ hx a _ _ hs hr _ _ h := Retail.copy T hv hx a hs hr h
   held_sensor hv _ hx _ hz h := Retail.held_sensor T hv hx hz h
   play_zero hv _ hx q := Retail.play_zero T hv hx q
-  mask_zero hv _ hx := Retail.mask_zero T hv hx
   scale := Retail.scale T
   arch_held hx _ hz h _ _ hb := Retail.arch_held T hx hz h hb
   fees := fees standard
@@ -52,7 +48,7 @@ def system : Costs D.S K where
 
 def complete (l : Lift B u) (hl : l.Good) : Brew T l where
   C := system T
-  engine v := EngineCell.agree _ v (T.mean (.fin v)) (fun _ _ => rfl)
+  engine p v := EngineCell.pool _ ⟨p,v⟩ (T.mean (.fin ⟨p,v⟩)) (fun _ _ => rfl)
   charge σ q := ⟨Allowance.cap σ q, fun hx _ h _ hr => Retail.charge T σ q hx h hr⟩
   render v := emit v
   pull v _ _ _ _ _ _ f := emit_pull v f

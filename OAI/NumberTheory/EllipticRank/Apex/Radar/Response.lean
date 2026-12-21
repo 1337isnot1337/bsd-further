@@ -23,7 +23,7 @@ open scoped Pointwise
 namespace Cabin
 open Sheet
 
-variable [NumberField K] [Finite α] [Nonempty α] {P : Cabin C α} {d : ℝ}
+variable [NumberField K] [Finite α] {P : Cabin C α} {d : ℝ}
 variable {H : XCfg.Costs S K} {v : FinEmb K two} {R : XArena H v}
 variable {M : Model.{1} S (Cp two)} {x : M.Symbol α}
 variable {c : XCfg S K α} {ts : Multiset (ATest S (Cp two) α)}
@@ -99,11 +99,12 @@ lemma receive : High b (e Z (x.eval songJ)) := by
 omit acc
 
 /-- Add spectral test for this probe. -/
-lemma free : R.cost c (ts + {ask B.J (g.desk r.pos) P.pin j}) ≤ R.cost c ts := by
+lemma free [Nonempty α] : R.cost c (ts + {ask B.J (g.desk r.pos) P.pin j}) ≤ R.cost c ts := by
   have held := ask_held B.J (g.desk r.pos) h.pin j
-  refine (R.add_test ok held 0 0 (by simp) ?_).trans (by simp)
+  refine (R.add_test ok held 0 0 (by intro _ _; simp) ?_).trans (by simp [Virtual.fee])
   obtain ⟨M,x,acc⟩ := receiver R ok
-  simp only [ask,sub_zero,zero_mul,add_zero]
+  change Meets (R.N c ts 0) songJ F Z (fun t => (b-0)+(0-0)*t)
+  simp only [sub_zero,zero_mul,add_zero]
   intro U sub u y ry
   refine (acc.cut (w := songJ) held («F» := F) u).mpr ?_
   rcases U.eq_empty_or_nonempty with rfl|⟨q,hq⟩

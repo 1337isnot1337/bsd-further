@@ -86,7 +86,7 @@ lemma baseline (x : XCfg D.S K α) :
 
 variable {j}
 
-variable {B : Type} {f : α → B} {p q : D.S.Site}
+variable {B : Type} {f : α → B} {p : D.S.Site}
 
 lemma box_hand {u} (hu : u ∈ j.menu x) (h : x.Holds p f) :
     Hand u (repeatBy (Fin j.n) (stamp P p f)) := by
@@ -179,18 +179,6 @@ lemma peak_free (hn : j.Good) (hx : x.Sep) (h : x.Holds p f) :
   dsimp only
   rw [Set.mem_singleton_iff.mp he,(box_hand hu h).eq]
   exact le_peak hn hx hu
-
-lemma peak_move (hn : j.Good) (hx : (x + record p f).Sep) :
-    j.peak (x + record q f) ≤ j.peak (x + record p f) +
-      P.q.dist p q * Config.rangeLog f := by
-  apply peak_le hn (by simpa [sep_iff] using hx)
-  rw [map_add,menu_record,mul_add,EReal.coe_add]
-
-  rintro _ ⟨_,hu,_,he,rfl⟩
-  rw [Set.mem_singleton_iff.mp he]
-  refine (cost_mono (add_le_add le_rfl (repeatBy_le (stamp_move p q f)))).trans ?_
-  rw [map_add (repeatBy _),repeatBy_coin,Fintype.card_fin,← add_assoc,cost_coin]
-  exact add_le_add (le_peak hn hx (by rw [map_add,menu_record]; exact Set.add_mem_add hu rfl)) le_rfl
 
 variable [Finite β] [Nonempty β]
 

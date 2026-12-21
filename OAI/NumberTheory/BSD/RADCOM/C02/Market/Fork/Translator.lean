@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Mount
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arena
 public import OAI.NumberTheory.RankCircuits.WAPI
 public import OAI.NumberTheory.RankCircuits.W.Slope
 public import OAI.NumberTheory.RankCircuits.Momentum.Homogeneous
@@ -120,10 +121,10 @@ lemma valid_ask (hx : x.valid) {us : Exams S v Ω} (hu : ∀ t ∈ us, t.XHeld x
 
 end
 
-variable [Finite Ω] [Nonempty Ω] [Finite Ω'] [Nonempty Ω']
+variable [Finite Ω] [Finite Ω']
 variable (R : XArena C v.2)
 
-abbrev cost (x : XSession S v Ω) := R.cost x.c x.ts
+abbrev cost [Nonempty Ω] (x : XSession S v Ω) := R.cost x.c x.ts
 
 def signal (x : XSession S v Ω) (h : ℝ) (a : Ω → α) : Word S (Cp v.1) α → ℝ :=
   R.N x.c x.ts h ∘ Word.map a
@@ -132,7 +133,7 @@ lemma signal_comp (x : XSession S v Ω) (h) (a : Ω → α) (f : α → β) (u) 
     x.signal R h a (u.map f) = x.signal R h (f ∘ a) u := by
   rw [signal,signal,Function.comp_apply,Word.map_map]; rfl
 
-lemma Sub.cost (q : x.Sub y) (vx : x.valid) (vy : y.valid) : x.cost R ≤ y.cost R := by
+lemma Sub.cost [Nonempty Ω] (q : x.Sub y) (vx : x.valid) (vy : y.valid) : x.cost R ≤ y.cost R := by
   obtain ⟨⟨d,hc⟩,u,ht⟩ := q
   change Spectrum.XValid .. at vy
   unfold XSession.cost
@@ -140,13 +141,13 @@ lemma Sub.cost (q : x.Sub y) (vx : x.valid) (vy : y.valid) : x.cost R ≤ y.cost
   exact R.mono vx vy
 
 lemma Open.realizable (hx : x.Open h a) : Realizable.{1} (x.signal R h a) :=
-  R.model hx.valid hx.held
+  ((R.theory hx.valid).model h).map a
 
 lemma Open.world (hx : x.Open h a) : ∃ w : World S v.1 α, w.N = x.signal R h a := by
   obtain ⟨M,z,g⟩ := hx.realizable R
   exact ⟨⟨M,z⟩, funext g⟩
 
-lemma Open.grows_signal (hx : x.Open h a) {f m} (g : x.Grows f m y') (vy : y'.valid) (u) :
+lemma Open.grows_signal (_hx : x.Open h a) {f m} (g : x.Grows f m y') (vy : y'.valid) (u) :
     y'.signal R (h+m) (a ∘ f) u ≤ x.signal R h a u := by
   obtain ⟨d,hc⟩ := g.cfg
   obtain ⟨us,ht⟩ := g.exams
@@ -154,7 +155,7 @@ lemma Open.grows_signal (hx : x.Open h a) {f m} (g : x.Grows f m y') (vy : y'.va
   simp only [Function.comp_apply, ← Word.map_map]
   change Spectrum.XValid .. at vy
   rw [hc,ht] at vy ⊢
-  exact R.extend hx.valid m g.surj (hx.word u) vy
+  exact ((R.theory vy).restrict (c := x.c.base) (ts := x.ts) (d := d.base) (us := us) m f).le h (u.map a)
 
 lemma Open.sub_signal (hx : x.Open h a) (q : x.Sub y) (vy : y.valid) (u) :
     y.signal R h a u ≤ x.signal R h a u := by
@@ -164,7 +165,7 @@ lemma Open.transport (hx : x.Open h a) {k} (hy : x.Open k a)
     (F : Frame S) (U : Set F.M) (hu : IsCell U) (d : ℝ)
     (hd : ∀ q ∈ U, (k-h)*q.fst ≤ d) (u) :
     x.signal R k a (Word.cut F U hu u) ≤ Real.exp d * x.signal R h a (Word.cut F U hu u) :=
-  R.transport hx.valid (hx.word u) (hy.word u) F hu d hd
+  (R.theory hx.valid).transport (hx.word u) (hy.word u) F hu d hd
 
 end XSession
 
@@ -227,7 +228,7 @@ end
 
 namespace XSession
 
-variable [Finite Ω] [Nonempty Ω] {x y : XSession S v Ω} {R : XArena C v.2}
+variable [Finite Ω] {x y : XSession S v Ω} {R : XArena C v.2}
 variable {l : WLabel S} {c c' h d : ℝ} {f g : Ω → Ainf v.1} {j : ℤ}
 
 def Has (x : XSession S v Ω) (R : XArena C v.2) (c : ℝ) (l : WLabel S)
@@ -269,7 +270,7 @@ lemma Open.installed (hx : x.Open c f) (r : l.Ready v.1 j h d)
   intro n hn
   have ht : l.test f j c h d n ∈ x.ts :=
     inst ((l.mem_compile ..).mpr ⟨n,hn,rfl⟩)
-  exact R.test hx.valid ht
+  exact (R.theory hx.valid).test ht
 
 lemma Has.shift (u : x.Has R c l h d f) (hx : x.Open c f) (hy : x.Open c' f) :
     x.Has R c' l h (d-(c'-c)) f := by
@@ -402,6 +403,7 @@ lemma Open.one_test (hx : x.Open c f) (r : l.Ready v.1 j h d)
     change 0 ≤ z*a+b*(z*q.fst)
     linarith only [mul_nonneg hz.le (s q hq)]
   · have e : t.h - z*a = z*(h-a) := (mul_sub ..).symm
+    change Meets (R.N x.c x.ts t.center) t.word t.F t.U (fun r => (t.h-z*a)+(t.d-b)*r)
     rw [e]
     exact p j (s.ready r) n hn
 
@@ -574,6 +576,7 @@ lemma free_tape {y : XSession S v Ω} (r : T.Ready w)
 
 variable (R) [World.Rules S v.1]
 
+omit [Nonempty Ω] in
 lemma installed (r : T.Ready w) (h : XLegit T.c x w) {q} (hq : q ∈ w) :
     (T.run x w).Has R T.c q.l 0 (q.d-T.c) q.f :=
   (T.exposed h hq).installed (r q hq) (fun _ i => (T.mem _).mpr ⟨q,hq,i⟩)

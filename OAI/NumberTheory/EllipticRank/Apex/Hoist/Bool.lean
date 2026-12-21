@@ -95,9 +95,9 @@ lemma copy [WAPI] (R : XArena H v) (he : 0 < ε) :
       Meets (R.N c ts 0) (.leaf (fun i => if z i then 1 else 0)) F (F.slab b) (d * ·) →
       R.cost (c + XCfg.record (S.core d) z) ts ≤ R.cost c ts + ε := by
   obtain ⟨bs,q⟩ := R.copy_bit F d ε pos he
-  obtain ⟨t,ht,h⟩ := lamp F b ratio pos room R.compact bs he
-  refine ⟨t,ht,fun ok _ held wall meet => ?_⟩
-  have s := h _ (R.model ok held) (long_wall R ok held ht wall)
+  obtain ⟨t,ht,h⟩ := lamp F b ratio pos room (Virtual.compact S (Cp p)) bs he
+  refine ⟨t,ht,fun ok z held wall meet => ?_⟩
+  have s := h _ (((R.theory ok).model 0).map z) (long_wall R ok held ht wall)
     (fun _ sub u _ low => meet _ sub u _ low)
   simpa only [zero_add] using q ok held s
 

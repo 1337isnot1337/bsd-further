@@ -136,7 +136,7 @@ lemma Quote.eventually_lt (h : x.Quote u) (hT : T.Good) {v : Flavor K} {b : ℝ}
     (h.valid.add ((good_pull _).mpr hT))
     (hd.add ((good_pull _).mpr (good_collapseX T)))).trans_lt ?_
   rw [show (x.test (scale 0 T) (d t)).bill .cold = (d t).bill .cold by
-    exact congrArg (· - (d t).q) (cost_collapseX C hd hh T)]
+    exact congrArg (· - (d t).q) (cost_collapseX C .cold hd hh T)]
   exact lt_sub_iff_add_lt'.mp ht
 
 lemma Quote.nonneg (h : x.Quote u) (hx : x.Pulse) : 0 ≤ u.bill .cold := by
@@ -272,7 +272,7 @@ lemma collapse (hp : x.Ported) (hT : T.Good) (U : XCfg S K α) :
   apply hx.eq_raw _ (hT.add (good_collapseX U)) hT
   filter_upwards [eventually_ge 0] with s hs
   rw [trial_cfg,map_add,← add_assoc]
-  exact cost_collapseX C (hx.trial_valid hT hs) (hp hs).add U
+  exact cost_collapseX C .cold (hx.trial_valid hT hs) (hp hs).add U
 
 end Roll
 

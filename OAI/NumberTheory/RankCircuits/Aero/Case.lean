@@ -126,6 +126,9 @@ variable {P : Market S.Site L} {σ : K →+* L} {M : Mesh} {t : ℝ}
 @[simp] lemma boxes_sensor (z : Sensor K α) :
     boxes P σ M n t (sensor z) = Set.range (packet P σ M t z) := by simp [boxes]
 
+@[simp] lemma boxes_play (q : XCfg.Script K) (f : α → q.A) (c s : ℝ) :
+    boxes P σ M n t (XCfg.play q f c s) = 0 := by simp [boxes]
+
 variable [Finite α] [Nonempty α]
 
 @[simp] lemma boxes_record {B : Type} (p : S.Site) (f : α → B) :

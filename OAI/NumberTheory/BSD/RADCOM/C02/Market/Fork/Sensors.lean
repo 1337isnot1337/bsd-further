@@ -43,7 +43,7 @@ lemma mask_tax_cost {y : XCfg S K Ω} (hy : y.Valid) (b : Band) (f : Ω → 𝓞
   have g (u : ℝ) : (mask (S := S) b f u r).Good := good_mask.mpr hr.le
   have h := A.add_shift_sensor (ts := 0) (z := z)
     ⟨hy.add (g 0),by simp⟩ (by simp [mask,z]) old (by simpa using hf.add) ht1.le
-  dsimp only at h
+  dsimp only [Virtual.slide] at h
   rw [show { z with center := z.center + r*t } = z' from by simp [z,z']] at h
   have hi : z'.hi 0 = b.b / (1-t) := by
     simp [z',z,Sensor.hi,Sensor.minus, show r - r*t = (1-t)*r by ring]
@@ -157,9 +157,9 @@ lemma plantedX {A : XArena C v.2} {w : World S v.1 α} (h : (x.attach T).Watches
   let z : Sensor K Ω := ⟨b,f ∘ x.port,s.now*t,s.now⟩
   dsimp [XSession.signal, word]
   rw [Word.map,Word.map]
-  refine A.sensor hs.valid (z := z) ?_ ?_ (hs.held.comp f) F j (s.now * δ) ?_
+  refine (A.theory hs.valid).sensor (z := z) ?_ ?_ (hs.held.comp f) F j (s.now * δ) ?_
   · dsimp only [XReel.bare]
-    rw [XReel.attach_cfg,sensors_add]
+    rw [base_sensors,XReel.attach_cfg,sensors_add]
     apply Multiset.mem_add.mpr
     right
     rw [pull,sensors_map,scale,sensors_map]

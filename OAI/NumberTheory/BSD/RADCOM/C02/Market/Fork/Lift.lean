@@ -42,7 +42,7 @@ lemma atWord (hx : XSees R x h a w) (z) :
 lemma exists_world [Finite α] (R : XArena C v.2) (light : Light x)
     (exp : ∀ᶠ s in horizon, (x s).Open h a) :
     ∃ w : World S v.1 α, XSees R x h a w := by
-  obtain ⟨N,r,g⟩ := (light.map (fun z => z.signal R h a)).compact (R.compact α)
+  obtain ⟨N,r,g⟩ := (light.map (fun z => z.signal R h a)).compact (Virtual.compact S (Cp v.1) α)
     (exp.mono fun _ t => t.realizable R)
   obtain ⟨M,z,e⟩ := r
   let w : World S v.1 α := ⟨M,z⟩
@@ -149,7 +149,7 @@ lemma XSees.wall (hx : XSees R x h a w) (i : IsCell U) (d : XFar x h (f ∘ a) F
   apply le_of_tendsto (hx.atWord _)
   filter_upwards [hx.exposed,d B] with s o t
   obtain ⟨z,hz,e⟩ := t
-  exact R.wall o.valid h F z _ (o.held.comp (g ∘ f)) (hz.comp g) (fun _ => hg _) i B e
+  exact (R.theory o.valid).wall h F z _ (o.held.comp (g ∘ f)) (hz.comp g) (fun _ => hg _) i B e
 
 lemma XSees.proj_zero (hx : XSees R x h a w) (i : IsCell U) (d : XFar x h (f ∘ a) F U)
     (g : β → Ainf v.1) :

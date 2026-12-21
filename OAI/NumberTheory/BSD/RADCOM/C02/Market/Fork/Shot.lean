@@ -247,9 +247,9 @@ omit [Finite α] [Nonempty α] [NumberField K] in
 lemma good_collapseX (T : XCfg S K α) : (scale 0 T).Good := by
   induction T using XCfg.induction_on <;> simp [*]
 
-lemma cost_collapseX (hx : x.Valid) {f : α → β} (hh : x.Holds 0 f)
+lemma cost_collapseX {v : Flavor K} (hv : v.NA) (hx : x.Valid) {f : α → β} (hh : x.Holds 0 f)
     (T : XCfg S K β) :
-    C.cost .cold (x + pull f (scale 0 T)) = C.cost .cold x := by
+    C.cost v (x + pull f (scale 0 T)) = C.cost v x := by
   induction T using XCfg.induction_on generalizing x with
   | zero => simp
   | add u g ih ik =>
@@ -259,11 +259,11 @@ lemma cost_collapseX (hx : x.Valid) {f : α → β} (hh : x.Holds 0 f)
     rw [scale_record, Scene.zero_smul_site, pull_record]
     exact C.free _ hx (hh.comp g)
   | mask b g =>
-    rw [scale_mask, zero_mul, zero_mul, pull_mask, C.mask_zero .cold hx]
-    exact C.free _ hx (hh.comp g)
+    rw [scale_mask, zero_mul, zero_mul, pull_mask]
+    exact C.held_sensor hv hx (z := ⟨b,g ∘ f,0,0⟩) le_rfl (by simpa [Sensor.plus] using hh.comp g)
   | play b g =>
     rw [scale_play, zero_mul, zero_mul, pull_play]
-    exact C.play_zero .cold hx b (hh.comp g)
+    exact C.play_zero hv hx b (hh.comp g)
 
 end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 

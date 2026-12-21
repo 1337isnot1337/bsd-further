@@ -67,8 +67,11 @@ lemma cost_tilt (ok : XValid c ts) (h : P.Shield d c)
   · intro t ht
     rw [add_comm, ← sub_eq_add_neg, sub_nonneg, ← g.depth_start i]
     exact mul_le_mul_of_nonneg_left ht.1.1.le (g.depth_pos i).le
-  · simpa [tilt,full,Good.desk] using R.test ok mem
+  · change Meets (R.N c ts 0) (.leaf (P.pin i)) F (g.area d i)
+      (fun t => (0 - -(2*beat)) + (B.depth i - B.depth i)*t)
+    simpa [full,Good.desk] using (R.theory ok).test mem
 
+omit [Nonempty α] in
 /-- Gives valuation target on whole band by halo confinement. -/
 lemma invoiced (ok : XValid c ts) (h : P.Shield d c) (mem : P.tilt g hd i ∈ ts) :
     Meets (R.N c ts 0) (.leaf (P.pin i)) F ((F).slab (g.band i)) (B.depth i * ·) := by
@@ -84,7 +87,7 @@ lemma invoiced (ok : XValid c ts) (h : P.Shield d c) (mem : P.tilt g hd i ∈ ts
   have k := ((h.focal hd acc ok i).weaken mono).project u
   rw [map_sub,M.act.inter F u (halo_cell _ hd)] at k
   exact k.redo ((acc.cut (w := .leaf (P.pin i)) (h.pin i)
-    (u.inter (halo_cell _ hd))).mp (R.test ok mem _ (fun _ h => ⟨sub h.1,h.2⟩)
+    (u.inter (halo_cell _ hd))).mp ((R.theory ok).test mem _ (fun _ h => ⟨sub h.1,h.2⟩)
     _ b (fun t ht => (low t ht.1).trans (le_of_eq (zero_add _).symm))))
 
 def bool (z : ZMod 2) := decide (z.val = 1)

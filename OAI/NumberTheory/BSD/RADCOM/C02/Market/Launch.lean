@@ -27,8 +27,7 @@ public theorem backend
     : Backend := by
   intro K _ _ _ D B u T l hl
   obtain ⟨b⟩ := h T l hl
-  let A : XArenas b.C := fun p v => (Virtual.poolX (b.engine ⟨p, v⟩)).some.arenaX
-  obtain ⟨k, E, hE⟩ := exists_estateX A
+  obtain ⟨k, E, hE⟩ := exists_estateX b.engine
   refine ⟨
     b.prizes,
     k.setup,

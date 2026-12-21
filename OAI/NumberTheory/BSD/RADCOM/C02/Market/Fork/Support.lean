@@ -411,27 +411,6 @@ open scoped Topology NumberField
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
 
-/-- Collapsed test is free at non-archimedean and cold prices. -/
-lemma cost_collapse_naX (C : Costs S K) [Finite α] [Nonempty α]
-    {x : XCfg S K α} {v : Flavor K} (hv : v.NA)
-    (hx : x.Valid) {f : α → β} (hh : x.Holds 0 f)
-    (T : XCfg S K β) :
-    C.cost v (x + pull f (scale 0 T)) = C.cost v x := by
-  induction T using XCfg.induction_on generalizing x with
-  | zero => simp
-  | add u g ih ik =>
-    rw [map_add, map_add, ← add_assoc]
-    exact (ik (hx.add ((good_pull _).mpr (good_collapseX u))) hh.add).trans (ih hx hh)
-  | record p g =>
-    rw [scale_record, Scene.zero_smul_site, pull_record]
-    exact C.free _ hx (hh.comp g)
-  | mask b g =>
-    rw [scale_mask, zero_mul, zero_mul, pull_mask, C.mask_zero hv hx]
-    exact C.free _ hx (hh.comp g)
-  | play q g =>
-    rw [scale_play, zero_mul, zero_mul, pull_play]
-    exact C.play_zero hv hx q (hh.comp g)
-
 namespace XReel
 
 variable [Finite Ω] [Nonempty Ω] {x : XReel C Ω α} {T U : XCfg S K α}
@@ -442,7 +421,7 @@ lemma Stock.collapse_na (hx : x.Stock) {v : Flavor K} (hv : v.NA)
   apply hx.roll.eq_raw v ((good_collapseX T).add hU) hU
   filter_upwards [Clock.eventually_ge 0] with s hs
   rw [trial_cfg, map_add, add_comm (pull _ (XCfg.scale 0 T)), ← add_assoc]
-  exact cost_collapse_naX C hv (hx.trial_valid hU hs) (hx.ported hs).add T
+  exact cost_collapseX C hv (hx.trial_valid hU hs) (hx.ported hs).add T
 
 lemma Stock.inc_push (hx : x.Stock) (v : Flavor K)
     {V W : XCfg S K α} (p : XPush T V W) (hT : T.Good) (hV : V.Good) (hU : U.Good) :

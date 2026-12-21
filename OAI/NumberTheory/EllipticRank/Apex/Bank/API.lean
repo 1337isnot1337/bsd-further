@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Book
-public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arena
 
 @[expose] public section
 noncomputable section

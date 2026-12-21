@@ -42,7 +42,7 @@ private lemma lens_free (hz : 0 < z.size) (mem : z ∈ c.sensors) :
     Free (mask p (lens S hz).tool (fun i => v (z.read i))) (raw v c) := by
   classical
   -- Isolate the sensor (as in RankCircuits.Virtual.Sensor).
-  let d : Config S K α := ⟨c.records,c.sensors.erase z⟩
+  let d : Config S K α := {c with sensors := c.sensors.erase z}
   have e : c = Config.sensor z + d := by
     ext1 <;> simp [d]
     rw [Multiset.cons_erase mem]

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.WAPI
-public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arena
 
 @[expose] public section
 noncomputable section
@@ -38,7 +38,7 @@ lemma easy {ι : Type} {l : Filter ι} [l.NeBot] {t : ι → ℝ}
   rintro _ ⟨q,hq,rfl⟩
   exact mul_le_mul_of_nonneg_left (low q hq).le pos.le
 
-variable {K β : Type} [Field K] [NumberField K] [Finite β] [Nonempty β]
+variable {K β : Type} [Field K] [NumberField K] [Finite β]
 variable {H : XCfg.Costs S K} {v : FinEmb K p}
 
 lemma long_wall (R : XArena H v)
@@ -48,7 +48,7 @@ lemma long_wall (R : XArena H v)
     Long (R.N c ts 0 ∘ Word.map z) t := by
   intro F U u a _ low f unit
   rw [← neg_neg (t*a)]
-  refine R.wall ok 0 F (-t • F.H) _ (held.comp f) ?_ (fun _ => unit _) u _ ?_
+  refine (R.theory ok).wall 0 F (-t • F.H) _ (held.comp f) ?_ (fun _ => unit _) u _ ?_
   · simp [Frame.site,Frame.H,-neg_smul]
     exact wall.comp f
   · intro q hq
