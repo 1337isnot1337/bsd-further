@@ -1,6 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.EllipticRank.Down.Activate
+public import OAI.NumberTheory.EllipticRank.Desk.Album
+public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Archive
+public import OAI.NumberTheory.RankCircuits.Freeze.Flare
+public import OAI.NumberTheory.EllipticRank.Bisq.Ticket
 public import OAI.NumberTheory.EllipticRank.Desk.Result
 public import OAI.NumberTheory.RankCircuits.Assembly.Coupon
 public import OAI.NumberTheory.RankCircuits.Arithmetic
@@ -26,19 +29,19 @@ set_option synthInstance.maxSize 4096
 
 public theorem arithmetic
     [PlaceAPI] [SQ.Soundness] [SQ.Tight] [SQ.PassagePlus] [SQ.Eng.Engine]
-    (haar : HW.HaarTraces) (rh : Zeta.RH ℚ) (setup : Desk.Arranges) (activate : Activate)
+    (haar : HW.HaarTraces) (rh : Zeta.RH ℚ) (setup : Desk.Arranges)
+    (flare : ∀ {z : Archive}, Album z.main (Ramp.ticket z.E) → Nonempty (Igneous.Freeze.Flare z))
     (coupons : ∀ {z : Archive} (F : Cab z), F.Coupons) :
     Arithmetic := by
   apply OAI.NumberTheory.RankCircuits.HW.arithmetic_of_window haar rh EC.existence
 
   intro E
   obtain ⟨k,k1,start⟩ := setup
-  obtain ⟨p,flare⟩ := activate
   have kl : 1 ≤ std k := by standardize; linarith only [k1]
   obtain ⟨a,rfl,ak,⟨air⟩⟩ := Filing.exists_air E AdFrame.calibrates (Zeta.effective rh) (std k) ⟨kl,by trop⟩
-  obtain ⟨d,⟨album⟩,hist⟩ := start a ak (p a)
+  obtain ⟨d,⟨album⟩,hist⟩ := start a ak (Ramp.ticket a.E)
   let z : Archive := ⟨a,d⟩
-  obtain ⟨t⟩ := flare z album air
+  obtain ⟨t⟩ := flare (z := z) album
   have : Keeps z := ⟨Shield.wear hist⟩
 
   let F : Cab z := ⟨t,air⟩
