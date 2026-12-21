@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Wind
-public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Gear
+public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Event
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Cover
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 
@@ -16,6 +16,8 @@ generic objects on slots via pins. Compare arrows and morphisms.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Renew.Line
 open Sheet Coh Filter
+theorem unshift (t v : ℝ) : ∃ w, w+t = v := ⟨_, sub_add_cancel ..⟩
+
 universe u
 variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [UPTheory] [EvalTheory]
   {W D : Coh} [W.Here] [D.Here] {L : Limit U (fun _ => W) D}

@@ -147,8 +147,5 @@ public theorem Slide.Shows.right {s : Slide F L G} {c P B} {Q : Pack F L}
 
 end
 
-public theorem provideRight [Pack.Theory.{u}] : RightTheory.{u} where
-  shows h k := Slide.Shows.right h k
-
 end Diag
 end OAI.NumberTheory.BSD.RADCOM

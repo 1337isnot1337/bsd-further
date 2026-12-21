@@ -276,17 +276,8 @@ import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 import OAI.NumberTheory.BSD.RADCOM.C07.E.PushProof
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Separation
 import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
-import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Comm
-import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Polarize
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionRules
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.Atlas
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.Audit
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.Fuse
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.Gain
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernels
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.PadsProof
-import OAI.NumberTheory.BSD.RADCOM.C08.Core.Passage
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Algebra
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Phase
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
@@ -294,17 +285,11 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Section
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Assembly
-import OAI.NumberTheory.BSD.RADCOM.C08.Extension.LiftProof
-import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Mixed
-import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Seat
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Padding
-import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Prepare
-import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.RightProof
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Service
 import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.GearProof
-import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Match
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawProof
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableProof
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
@@ -707,9 +692,7 @@ theorem Join.ST.UpgradeService : @ST.UpgradeService Coh.Place.Evaluation.eval :=
     Join.PhaseRF.PrSlotTheory ST.cheapProof Join.SlotTheory
 
 theorem Join.C08.CoreTheory : C08.CoreTheory :=
-  from_providers C08.CoreTasks.coreTheory Rotor.atlas_task Rotor.passage_provider
-    Rotor.audit_task actionTask Rotor.FusionProof.provide Rotor.KernelProof.provide
-    Rotor.GainProof.provide C08.CoreTasks.focus
+  from_providers C08.coreTheory
 
 theorem Join.C08.StarTheory.{u} : C08.StarTheory.{u} :=
   from_providers C08.starTheory tensorPressureTheory algebraTheory Join.C08.CoreTheory
@@ -964,14 +947,13 @@ theorem Join.C12.Stage : C12.Stage :=
   from_providers C12.stage C12.calibration Join.Diag.Pack.Theory
     tensorPressureTheory Diag.outerTheorem cubeLaw Join.Diag.BareTheory Coh.chartTheory
     Join.Pen.Laws Diag.flatTheory Diag.bakeTheory
-    Eul.gramTheory Renew.extensionTheory Renew.seatTheory
-    Renew.mixedTheory Renew.liftTheory Diag.provideRight Renew.providePrep
+    Eul.gramTheory Renew.extensionTheory
     Diag.Padding.padTheory Renew.abilityTheory Renew.hatTheory Coh.Place.Evaluation.eval
     Join.ST.UpgradeService Join.PhaseRF.KernelTheory Join.PhaseRF.PrSlotTheory PhaseRF.inputThm
     PhaseRF.localTheory Join.SlotTheory Join.C08.CoreTheory C08.sectionTheory
     Join.C08.PhasePriceTheory C08.sectionDiagTheory Join.C08.PriceTheory algebraTheory
     Renew.StableProof.stableRankTheory Renew.rawTheory rfUITheory slotCompletion Coh.kdTheory
-    Renew.buildMatchTheory Renew.gearTheory Join.PhaseRF.PushThm
+    Join.PhaseRF.PushThm
 
 theorem Join.Sheet.BackAPI : Sheet.BackAPI :=
   from_providers Sheet.BackAPI.proved Builder.mirrorExists
@@ -1062,7 +1044,7 @@ public theorem Join.ShortRank : ShortRank :=
     C12.installer Coh.Limit.FlattenProof.flattenTheory Coh.coordTheory Join.C12.Stage
     Join.C13.Stage Join.C15.Stage Permutations.permService Join.RestrictionTheory
     Join.PhaseRF.PushThm BookData.keep Coh.IsoSatProof.serviceProof Split.spine Split.theory
-    C08.Approx.Polarize.split C08.Approx.comm Split.venue_provider Join.SplittingTheory
+    Split.venue_provider Join.SplittingTheory
     C08.optimizerTheory padTheory C08.persistence
 
 end OAI.NumberTheory.BSD.RADCOM

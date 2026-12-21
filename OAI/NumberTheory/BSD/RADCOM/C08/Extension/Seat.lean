@@ -19,7 +19,7 @@ variable {L : Joint U W D} {p : Loom L G}
 variable {x : ℕ} {K : ZSeq G ι → Pen T D.C} {A : HMat ℕ → Part L}
 
 /-- Recovering exactness from lifting of sections. -/
-theorem seat
+public theorem seat
     (h : Anchor x K A) (hp : p.Sound)
     (X : HMat ℕ → D.C.Ob)
     (lift : ∀ {u : HMat ℕ}, u.Width {x} → p.lifts (A u) (fun z => (K z).obj u) (X u))
@@ -80,7 +80,7 @@ theorem seat
     exact hp.epi (lift (width hv)) (lift (width hw)) (wire hv hw ht') (wire hv hw hs) e (arr ht')
       (arr hs)
 
-theorem seatNeutral [D.Here] [FreeUl U] [Pack.Theory.{u}] (h : Anchor x K A)
+public theorem seatNeutral [D.Here] [FreeUl U] [Pack.Theory.{u}] (h : Anchor x K A)
     : ∃ J : Pen T D.C,
       Unary x J ∧ J.obj = (fun u => (A u).tgt)
         ∧ ∀ {u v : HMat ℕ},
@@ -106,9 +106,5 @@ theorem seatNeutral [D.Here] [FreeUl U] [Pack.Theory.{u}] (h : Anchor x K A)
   ⟩
 
 end
-
-public theorem seatTheory [Pack.Theory.{u}] : SeatTheory.{u} where
-  seat h _ hp X lift := seat h hp X lift
-  neutral := seatNeutral
 
 end OAI.NumberTheory.BSD.RADCOM.Renew

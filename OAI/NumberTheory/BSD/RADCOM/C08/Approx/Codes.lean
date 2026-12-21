@@ -154,7 +154,7 @@ private def stackRing (X : C.Ob) (I : Type) [Fintype I] [DecidableEq I]
   map_zero' := Hom.ext (Stack.opMat_zero ..)
   map_add' _ _ := Hom.ext (Stack.opMat_add ..)
 
-variable [C.Ab] [C.FlatRects] [C.ProductLength] [C.Ranked] [Ready C]
+variable [C.Ab] [C.ProductLength] [C.Ranked] [Ready C]
 
 private lemma matrix (I : Type) [Fintype I] [Nonempty I] [DecidableEq I] (i : ℕ) :
     ∃ p : Matrix I I ℚ →+* Cyl C, ∀ m, Lab.On {i} (p m) := by

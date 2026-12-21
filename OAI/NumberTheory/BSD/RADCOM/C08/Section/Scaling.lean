@@ -58,19 +58,7 @@ lemma trPens_one (hc : ∀ i, Φ.Core A (p.tgt i)) : Φ.trPens A p 1 = p :=
   Pens.ext (funext fun _ => by rw [w_trPens,Z.R_one,one_mul])
     (funext fun i => (hc i).tr_one)
 
-variable [Φ.Basic]
-
-lemma trPens_trPens (hc : ∀ i, Φ.Core A (p.tgt i)) (z y : Z G) :
-    Φ.trPens A (Φ.trPens A p z) y = Φ.trPens A p (z * y) :=
-  Pens.ext
-    (funext fun _ => by rw [w_trPens,w_trPens,w_trPens,Z.R_mul]; ring)
-    (funext fun i => (hc i).tr_tr z y)
-
-lemma trPens_trPens_inv (hc : ∀ i, Φ.Core A (p.tgt i)) (z : Z G) :
-    Φ.trPens A (Φ.trPens A p z) z⁻¹ = p := by
-  rw [Φ.trPens_trPens hc, mul_inv_cancel, Φ.trPens_one hc]
-
-variable {Φ} [Fintype ι]
+variable {Φ} [Φ.Basic] [Fintype ι]
 
 lemma Core.loss_tr (hx : Φ.Core A x) (hc : ∀ i, Φ.Core A (p.tgt i)) (z : Z G) :
     (Φ.trPens A p z).loss (Φ.tr A x z) = z.R * p.loss x := by

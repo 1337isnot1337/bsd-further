@@ -207,11 +207,10 @@ lemma disc_cheap_zero [R.Atlas] [W.Metric] (g : R.rotation.Germ) (a : W.Neutral 
 
 end Rotor
 
-public theorem Rotor.audit_task : C08.CoreTasks.Audit :=
-  fun _ _ _ R _ _ => {
-    disc_const := fun g {_ _ _ _} hb => R.disc_fixed hb g
-    disc_cheap := fun g {_ _ _ _} hb a => R.disc_cheap_zero hb g a
-    lower := fun {_ _} N {_} x y hb hu => R.surplus_lower hb hu N x y
-  }
+public theorem Rotor.audit {W : Coh} [W.Core] {G : QGroup} (R : Rotor W G)
+    [R.Law] [R.Atlas] : R.Audit where
+  disc_const g {_ _ _ _} hb := R.disc_fixed hb g
+  disc_cheap g {_ _ _ _} hb a := R.disc_cheap_zero hb g a
+  lower {_ _} N {_} x y hb hu := R.surplus_lower hb hu N x y
 
 end OAI.NumberTheory.BSD.RADCOM

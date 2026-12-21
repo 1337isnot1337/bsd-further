@@ -302,7 +302,8 @@ public theorem optimizerTheory
     : OptimizerTheory where
   optimal R := by
     intro _ _
-    let := CoreAction.mesh_scaling R
-    exact { upper := fun ha hb l _ _ hp hc t => ha.interval_upper hb l hp hc t }
+    let scaling := CoreAction.mesh_scaling R
+    exact { toPScaling := scaling
+            upper := fun ha hb l _ _ hp hc t => ha.interval_upper hb l hp hc t }
 
 end OAI.NumberTheory.BSD.RADCOM.C08

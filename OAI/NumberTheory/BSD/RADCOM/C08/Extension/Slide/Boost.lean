@@ -20,7 +20,7 @@ So when the inclusion tends to the identity (on the new
 generic link), the new slice aligns.
 
 This also handles the "boosted" condition in preparation for
-vertical extension (see PrepTheory): there the choice of
+vertical extension. The choice of
 padding compensates for put-prices at those lower endpoints.
 -/
 

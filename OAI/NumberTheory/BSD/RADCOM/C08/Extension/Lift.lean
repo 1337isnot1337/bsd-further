@@ -53,15 +53,4 @@ def loom (Φ : CoreAction W G) (c : ι → ℝ) (S : D.C.Ob) (ρ : ℝ) (P : Pro
 end Spool
 end
 
-class LiftTheory : Prop where
-  sound
-    [UPTheory]
-    {ι : Type u} [Small.{1} ι]
-    {U : Ultrafilter ι} [FreeUl U]
-    {W D : Coh} [W.Here] [D.Here]
-    {G : QGroup} {L : Joint U W D} [Shifted L]
-    {Φ : CoreAction W G} [Φ.Optimal]
-    {p : Spool L.toUltra} {c S ρ P}
-    : p.Valid Φ c S ρ P → (p.loom Φ c S ρ P).Sound
-
 end OAI.NumberTheory.BSD.RADCOM.Renew

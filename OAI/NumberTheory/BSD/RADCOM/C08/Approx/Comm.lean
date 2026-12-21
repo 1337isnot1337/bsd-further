@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Spec
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Regular
 import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Achieve
 import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Codes
 
@@ -11,9 +12,11 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Codes
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C08.Approx
 
-public theorem comm : CommTask := by
-  constructor
-  intro C _ _ _ _ _ _ _ _ scale rat split K _ _ _ left right ε he _
+public theorem comm
+    {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Ranked]
+    [C.ProductLength] (scale : ∀ r : ℝ, 0 < r → ∃ S : C.Ob, S.rk = r)
+    (rat : ℚ →+* (1 : C.Ob).End) (split : Split.EpiLift C) : ApproxComm C := by
+  intro K _ _ _ left right ε he _
   let : Ready C := ⟨split, scale, ⟨rat⟩⟩
   let : Bi K := ⟨left, right⟩
   obtain ⟨g, rfl⟩ := Grid.exists_grid (K := K) he

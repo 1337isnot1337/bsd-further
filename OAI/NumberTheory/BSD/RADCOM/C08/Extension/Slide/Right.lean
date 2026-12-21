@@ -32,18 +32,6 @@ def Slide.right (s : Slide F L G) (Q : Pack F L) : Slide F L G where
 
 end
 
-class RightTheory : Prop where
-  shows
-    [UPTheory]
-    {ι : Type u} [Small.{1} ι]
-    {U : Ultrafilter ι} [FreeUl U]
-    {W V D : Coh} [W.Here] [V.Here] [D.Here]
-    {G : QGroup} {F : W.Strong V} [F.Here]
-    {L : Joint U V D} [Shifted L]
-    {Φ : CoreAction W G} [Φ.Optimal]
-    {s : Slide F L G} {c A B} {Q : Pack F L}
-    : s.Shows Φ c A B → Q.NL → (s.right Q).Shows Φ c (A * Q) (fun z => B z * Q.tgt)
-
 end Diag
 
 end OAI.NumberTheory.BSD.RADCOM
