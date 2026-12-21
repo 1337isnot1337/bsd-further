@@ -1,7 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Service
-public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
+public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Rotor
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.WingReturn
 import OAI.NumberTheory.BSD.RADCOM.C10.First.Turn
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
@@ -63,7 +66,7 @@ lemma dist_small (U : S.Tpl) (R c : ℝ) {ε : ℝ} (hε : 0 < ε) :
     (S.ρ 0 U)).const_mul 2 |>.add ((hid.mul_const c).mul_const S.total)
   exact h.eventually (ge_mem_nhds (by simpa))
 
-lemma wingLift [s.RotorLaw] [s.WingReturn] : s.WingLift := by
+public theorem wingLift [s.RotorLaw] [s.WingReturn] : s.WingLift := by
   constructor
   intro Ω D C inst a S U j k _ _ ready ε hε
   let K := ∑ i, k i
@@ -95,10 +98,5 @@ lemma wingLift [s.RotorLaw] [s.WingReturn] : s.WingLift := by
     unfold K at bound
     have hmul := mul_le_mul_of_nonneg_left bound hd.1.le
     linear_combination hmul
-
-public theorem wingLiftService [h : RotorService] : WingLiftService where
-  out s _ _ := by
-    let := h.out s
-    exact wingLift
 
 end OAI.NumberTheory.BSD.RADCOM.C10

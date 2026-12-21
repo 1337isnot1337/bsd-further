@@ -148,10 +148,7 @@ theorem presses : R.recd.Presses R.slots where
   len a i y T := (hr.len i y T).trans (Prog.ρ_allStage _ a _ T)
   full y x := hr.full (allH x) y
   deg_nonpos h := (hr.neutral_letter _ _).le h
-  deg_host y x := by
-    rw [← (hr.form (allH x) y).eta]
-    exact (D.deg_full _).trans (hr.neutral_letter (allH x) y).eq
-  exact_P a i y _ _ x _ hb t := (hr.pressureH i y _ hb t).trans (Prog.W_allStage ..)
+  exact_P _ i y _ _ _ _ hb t := (hr.pressureH i y _ hb t).trans (Prog.W_allStage ..)
 
 end
 
@@ -262,23 +259,11 @@ theorem wit
     (ht.prodMk_nhds ((HMat.continuous_quad.tendsto _).comp (hq.prodMk_nhds tendsto_const_nhds)))
     (Eventually.of_forall hp)
 
-theorem blank {y u} (hu : R.slots.Vis C y u) : (R.pack (C := C) 0 y).Wit u := by
-  have hc := (nl_blank (C := C) hr.valid (hr.extLaw.nl y)).closed
-  refine closure_minimal ?_ hc hu
-  rintro _ ⟨i, T, rfl⟩
-  have h := hr.wit hs ((Kit.Recovery.out (hs.law (.refl C) y)).ok i T) 0
-  rw [QMat.mul_zero] at h
-  have same : (R.pack (allH (0 : QCol C)) y).Same (R.pack (C := C) 0 y) :=
-    (Pack.Same.ten_univ (fun _ => hr.H_zero)).mul (.refl _)
-  exact same.wit h
-
 theorem seated [s.Law] : R.slots.Seated ext R.r where
   valid := hr.valid
   H_zero := hr.H_zero
-  V_zero := hr.V_zero
   degree _ _ := rfl
   pressure := fun c => fun hb => hr.pressure_vis hs c hb
-  out := hr.blank hs
   wit := hr.wit hs
   replay := hr.replay hs
 

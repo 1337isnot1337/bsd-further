@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Rotor
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Forecast
 import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Bound
 import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Hits
@@ -212,17 +214,17 @@ theorem prepare (f : Frame D) (a : Tune s p) :
 
 end Rig
 
-public theorem rotorService : RotorService where
-  out s _ := ⟨by
-    intro D _ f p
-    obtain ⟨a⟩ := exists_tune s p
-    obtain ⟨l,hl,n,hn,hd⟩ := Rig.prepare f a
-    obtain ⟨T,hT⟩ := a.exists_high hn
-    refine ⟨T,hT.gt,?_⟩
-    intro g e
-    obtain ⟨d,h,hf,hg⟩ := (hd.and
-      ((Tune.eventually_sky (a := a) (n := n) (B := f.B) f.legal).and
-       (Tune.eventually_sky (a := a) (n := n) (B := g.B) g.legal))).exists
-    exact ⟨Rig.rotor _ h, fun {_} hp {_} => (Rig.hits _ h hp).good hn h.tall hT e hf hg hp⟩⟩
+public theorem rotorLaw (s : Kit) [s.Law] : s.RotorLaw := by
+  constructor
+  intro D _ f p
+  obtain ⟨a⟩ := exists_tune s p
+  obtain ⟨l, hl, n, hn, hd⟩ := Rig.prepare f a
+  obtain ⟨T, hT⟩ := a.exists_high hn
+  refine ⟨T, hT.gt, ?_⟩
+  intro g e
+  obtain ⟨d, h, hf, hg⟩ := (hd.and
+    ((Tune.eventually_sky (a := a) (n := n) (B := f.B) f.legal).and
+     (Tune.eventually_sky (a := a) (n := n) (B := g.B) g.legal))).exists
+  exact ⟨Rig.rotor _ h, fun {_} hp {_} => (Rig.hits _ h hp).good hn h.tall hT e hf hg hp⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Wing

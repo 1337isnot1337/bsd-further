@@ -58,10 +58,11 @@ theorem live [s.RankLaw] [s.AtomLaw] [s.PPRank] (g : Prog s Ω) (t : Telescope g
   specialize hq' (fun ω => mul_pos (hd ω) g.pos)
   choose d wd len_d using fun i => hd' (q.pt i) (q.wt i / g.Cf.rk)
     (div_pos (q.pos i) g.pos) ((div_lt_iff₀ g.pos).mpr (hq' i))
-  choose e f r hb hH hV hready hs using fun i =>
+  choose e f r hb hH hready hs using fun i =>
     lens.unary (d i).toDesk (wd i).pos ((d i).incl.anc t.v) ((d i).incl.anc t.h)
   refine ⟨⟨q, d, e, f, r⟩, ⟨?_, wd, hs⟩, hq⟩
-  refine ⟨?_, fun i c => lens.form (hs i c), fun i c => lens.neutral (hs i c), hb, hH, hV, ?_⟩
+  refine ⟨?_, fun i c => lens.form (hs i c), fun i c => lens.neutral (hs i c),
+    hb, hH, ?_⟩
   · intro i
     change (e i).src.rk * g.Cf.rk = _
     rw [← (lens.table (hs i 0)).len_core, len_d, div_mul_cancel₀ _ g.pos.ne']

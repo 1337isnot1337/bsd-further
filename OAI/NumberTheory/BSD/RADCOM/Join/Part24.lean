@@ -361,37 +361,15 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Star.SHService
 import OAI.NumberTheory.BSD.RADCOM.C09.Star.WeaverService
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LawProof
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.MiddleProof
-import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomService
-import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Proof
 import OAI.NumberTheory.BSD.RADCOM.C10.Bank.Portfolio
-import OAI.NumberTheory.BSD.RADCOM.C10.Calib.Proof
-import OAI.NumberTheory.BSD.RADCOM.C10.Close.Proof
 import OAI.NumberTheory.BSD.RADCOM.C10.Collage.Total
-import OAI.NumberTheory.BSD.RADCOM.C10.First.Lift
-import OAI.NumberTheory.BSD.RADCOM.C10.First.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Tower
 import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Harness
 import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Limit
 import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Platen
-import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Proof
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Diamond
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.IntervalTheorems
-import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Provider
-import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Assemble
-import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Moment
-import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Recovery
-import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Freeze
-import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Recovery
-import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Return
-import OAI.NumberTheory.BSD.RADCOM.C10.Site.Proof
-import OAI.NumberTheory.BSD.RADCOM.C10.Slots.FinalLens
-import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Finish
-import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Projection
-import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Proof
-import OAI.NumberTheory.BSD.RADCOM.C10.Var.Endpoint
-import OAI.NumberTheory.BSD.RADCOM.C10.Var.Proof
-import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Decouple
 import OAI.NumberTheory.BSD.RADCOM.C10.Wiring
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Horizontal
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Root
@@ -1033,15 +1011,13 @@ theorem Join.Diag.BareTheory.{u} : Diag.BareTheory.{u} :=
     Diag.provideSlide
 
 theorem Join.C10.Spine : @C10.Spine Sheet.upTheory :=
-  from_providers C10.spine Sheet.upTheory C10.queryService C10.Kernel.service C10.Sweep.service
-    C10.PP.theory C10.Room.signalStep tensorPressureTheory C10.Room.recoveryStep
-    C10.firstVarService C10.Wing.rotorService C10.returnService C10.wingLiftService
-    C10.recoveryService C10.freezeService C10.endpointService C10.varService
-    C10.Isle.provideSites C10.slotTheory Join.Coh.Limit.Theory Diag.outerTheorem
-    Join.Diag.Pack.Theory C10.makeLens Coh.Limit.FlattenProof.flattenTheory Join.Diag.BareTheory
-    C10.makeBatch C10.inking C10.hasCollages Coh.chartTheory C10.Close.closeBatches
+  from_providers C10.spine Sheet.upTheory
+    C10.PP.theory tensorPressureTheory
+    Join.Coh.Limit.Theory Diag.outerTheorem
+    Join.Diag.Pack.Theory Coh.Limit.FlattenProof.flattenTheory Join.Diag.BareTheory
+    C10.inking C10.hasCollages Coh.chartTheory
     C10.hasPortfolios C10.Geo.Seed.hasTowers Diag.flatTheory C10.harnessTheory C10.platen
-    C10.gatewayService C10.Transfer.intervalTheorems C10.assembly
+    C10.Transfer.intervalTheorems
     Variation.matcher Variation.auditBound Variation.variational Variation.knotTheorem
     Variation.finiteBalance Energy.advancedEI Variation.calc_service Variation.amplification
     C11.StageA.goodStep C11.Choose.selection MRP.recordLaws
@@ -1192,7 +1168,7 @@ public theorem Join.ShortRank : ShortRank :=
     C08.sectionTheory tensorPressureTheory algebraTheory C08.rectangleTheory Join.C08.StarTheory
     C09.SoftHard.service C09.Weaver.Formula.baseService C09.lawServiceProof
     C09.Sky.matrixServiceProof C09.Sky.finish C09.Sky.middleServiceProof C10.Room.service
-    C10.Room.leafService C10.Calib.provide C10.Sweep.service Join.C10.Spine Join.C11.Stage
+    Join.C10.Spine Join.C11.Stage
     C12.installer Coh.Limit.FlattenProof.flattenTheory Coh.coordTheory Join.C12.Stage
     Join.C13.Stage Join.C15.Stage Permutations.permService Join.RestrictionTheory
     Join.PhaseRF.PushThm BookData.keep Coh.IsoSatProof.serviceProof Split.spine Split.theory

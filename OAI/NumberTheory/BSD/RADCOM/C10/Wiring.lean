@@ -1,15 +1,30 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Spine
-public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Service
-public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Service
-public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Service
-public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Service
-public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Service
-public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Service
-public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Assemble
+public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.FinalLens
+public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Projection
+public import OAI.NumberTheory.BSD.RADCOM.C10.Close.Proof
+public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Provider
+public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Response
+public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Beta
+public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Request
+public import OAI.NumberTheory.BSD.RADCOM.Cat.FullScale
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Image
 public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Rich
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Joint
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.OuterLinear
+import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
+import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
+import OAI.NumberTheory.BSD.RADCOM.C10.Slots.RoomLinear
+import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Decouple
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Service
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Lift
+import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Return
+import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Recovery
+import OAI.NumberTheory.BSD.RADCOM.C10.Var.Proof
+import OAI.NumberTheory.BSD.RADCOM.C10.Site.Proof
+import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reset
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
 import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Room
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
@@ -17,7 +32,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Diag
 import OAI.NumberTheory.BSD.RADCOM.C11.Assembly.Catalyst
 
 namespace OAI.NumberTheory.BSD.RADCOM.C10
-open Sheet Diag Filter C11
+open Sheet Diag Filter C11 Variation
 
 private theorem record
     [StageA.GoodStep]
@@ -37,32 +52,74 @@ private theorem record
   ⟩
 
 public theorem spine
-    [UPTheory] [QueryService] [FirstVarService] [ReturnService] [WingLiftService] [RecoveryService]
-    [EndpointService] [VarService] [SitesService] [SlotTheory] [GatewayService] [Assembly]
+    [UPTheory] [PPTheory] [TensorPressureTheory]
+    [Coh.Limit.Theory.{0}] [OuterTheorem.{0}]
+    [Coh.Limit.FlattenTheory.{0, 0, 0}] [BareTheory.{0}]
+    [Inking] [HasCollages] [Coh.ChartTheory]
+    [HasPortfolios] [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
+    [Pack.Theory.{0}] [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}] [Harness.Theory] [Platen]
+    [Transfer.IntervalTheorems] [BareTheory.{1}] (matcher : Matcher)
     [StageA.GoodStep] [HasPerm.MapService] [GridRich.Service.{0}]
     : Spine := by
   constructor
-  intro W V _ _ _ _ _ hp Uj _ J _ δ _ _ G hG a r _ _
+  intro W V _ _ _ _ _ hp Uj _ J _ δ _ _ G _ a r _ _
 
-  have := QueryService.law hG r
+  have := Room.limitLaw r
   have := r.limit.fullScale
-  have := FirstVarService.out r.limit
-  have := ReturnService.wing r.limit
-  have := WingLiftService.out r.limit
-  have := RecoveryService.out r.limit
-  have := EndpointService.out r.limit
-  have := VarService.out r.limit
-  have sites := SitesService.sites r.limit
+  have := Wing.rotorLaw r.limit
+  have := firstVar r.limit
+  have := Stage.wingReturn r.limit
+  have := wingLift (s := r.limit)
+  have := recoveryLaw r.limit
+  have := endpointLaw r.limit
+  have := Stage.posReturn r.limit
+  have := var_law r.limit
+  have sites := Isle.provideSites r.limit
 
+  -- Choose one joint system for the lens and all finite programs, then close the batches.
   obtain ⟨ι, U, _, D, _, _, L, _, _, M, Φ, _, _, _, _, _, ext, hext, hall⟩ :=
-    SlotTheory.provides δ hG r
+    show r.limit.ProvidesSlots δ.toStrong r.Φ from by
+      obtain ⟨D, hd, ld, L, sL, lL⟩ := exists_joint_exp NW.ul V KB
+      obtain ⟨o⟩ := OuterTheorem.exists_outer δ.toStrong L
+      obtain ⟨N⟩ := (inferInstance : Nonempty (Rig δ.toStrong L r.Φ))
+      have := r.moments
+      have := r.rawPress
+      obtain ⟨K, ⟨ν⟩⟩ := Coh.Limit.FlattenTheory.exists_flatten fubiniOn.inj_prod
+        (fun _ => W) (fun _ => J) L
+      obtain ⟨lens⟩ := Exposure.lens (r := r) (o := o) N ν
+      refine Close.closeBatches (N := N) (s := r.limit) lens.exterior ?_
+      intro Ω g
+      obtain ⟨cam⟩ := lens.camera g
+      exact cam.batch
   let gd := M.worldGuard r.limit.beta
 
   have hreq : ∀ ε > 0, StageA.Request D.G r.limit.N r.limit.beta ε gd := by
     intro ε hε
-    refine Assembly.request _ sites Φ gd (fun g => ?_) hε
-    obtain ⟨S, E, _, law, nat, run, seat, ready⟩ := hall g
-    exact ⟨S, E, law, nat, run, GatewayService.gateway hG _ hext law seat ready⟩
+    let b := (r.limit.a : ℝ) / 55
+    have hb : 0 < b := div_pos (by exact_mod_cast r.limit.pos) (by norm_num)
+    obtain ⟨d, hd, err⟩ := sites (min (ε * b ^ 2 / 2 ^ 18) ((ε * b) ^ 2)) (by positivity)
+    obtain ⟨S, E, u, slots, nat, run, seat, ready⟩ := hall d.r
+    let eng : Engine := {
+      ι, U, W, V, D, F := δ.toStrong, L, G, N := r.limit.N,
+      Φ, ext, S, r := u, external := hext, law := slots, seated := seat }
+    have gate : S.Gateway r.limit.beta gd :=
+      @Engine.gateway _ _ _ _ eng (inferInstanceAs δ.toMap.Here) (inferInstanceAs (D.Linear KB))
+        (inferInstanceAs (r.limit.N.Linear KB)) (inferInstanceAs (Φ.Linear KB)) r.Φ
+        (inferInstanceAs r.Φ.Optimal) M ready _
+    let g : Gallery Φ := ⟨d, S, E, hd, slots, nat, run, gate.split⟩
+    have low : b ≤ d.P.off := hd.off
+    have off := hb.trans_le low
+    refine ⟨Φ, inferInstance, inferInstance, inferInstance, inferInstance,
+      inferInstance, inferInstance, g.backdrop, d.P, Real.sqrt (2 * d.budget), d.P.err,
+      g.good, off, ?_, Real.sqrt_nonneg _, hd.laws.err_nonneg, ?_, ?_⟩
+    · rw [div_le_iff₀ (by positivity), mul_comm _ d.P.err, ← le_div_iff₀ (by positivity)]
+      rw [err]
+      exact min_le_of_left_le (by gcongr)
+    · rw [div_le_iff₀ off, Real.sqrt_le_iff]
+      rw [err]
+      exact ⟨by positivity, min_le_of_right_le (by gcongr)⟩
+    · intro J Λ _ _ _ _ _ _ r _ A hA
+      exact hA.response gate matcher off
 
   have := L.catalytic δ.toMap
   have hp' : HasPerm r.limit.N := HasPerm.MapService.transfer (UP.diag NW.ul W.N) hp

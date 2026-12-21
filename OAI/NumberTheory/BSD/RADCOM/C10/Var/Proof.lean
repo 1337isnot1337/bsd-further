@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Endpoint
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.FreezeLaw
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Ambient
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.DivBasic
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.HessAPI
@@ -156,8 +157,8 @@ end Walk
 
 open Walk
 
-theorem var_law (s : Kit) [s.Law] [s.FirstVar] [s.Recovery] [s.PosReturn] [s.EndpointLaw]
-    : s.Var := by
+public theorem var_law (s : Kit) [s.Law] [s.FirstVar] [s.Recovery]
+    [s.PosReturn] [s.EndpointLaw] : s.Var := by
   constructor
   intro Ω D C _ _ _ a G _ _ r R host S K T M f g hr hf h hm h0 hb
   obtain ⟨k, e, he⟩ := hf
@@ -167,11 +168,5 @@ theorem var_law (s : Kit) [s.Law] [s.FirstVar] [s.Recovery] [s.PosReturn] [s.End
   intro Y hy N I J _ _ _ _ _ _ _ t m B o hp hB ho
   let w : World s Ω a G := ⟨r, R, host, hr, Kit.Recovery.out hr, g, Y, hy⟩
   exact w.final_bound (k := k) (F.lift e) (he K).symm (he T).symm hp hB ho
-
-public theorem varService [ReturnService] [EndpointService] : VarService where
-  out s _ _ _ := by
-    let := ReturnService.pos s
-    let := EndpointService.out s
-    exact var_law s
 
 end OAI.NumberTheory.BSD.RADCOM.C10

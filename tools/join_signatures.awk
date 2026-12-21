@@ -30,8 +30,8 @@ $1 ~ /^public theorem / {
     else if (p=="") {
       inputs=inputs " [" instantiate(r) "]"
       type[name]=type[name] " @" provider[base(r)] substr(r,length(base(r))+1)
-    } else if (r ~ /[.]Join[.]RankCircuits[.]Arithmetic$/) {
-      # C09 takes the arithmetic estimates as an explicit argument.
+    } else if (r ~ /[.]Join[.](RankCircuits[.]Arithmetic|Variation[.]Matcher)$/) {
+      # C09 takes the arithmetic estimates explicitly, and C10 takes the matcher.
       binders=binders " (_ : " instantiate(r) ")"
     } else binders=binders " [" instantiate(r) "]"
   }
@@ -47,5 +47,5 @@ $1 ~ /^public theorem / {
   print "theorem " p binders " : " type[name] " := ⟨" rhs "True.intro⟩"
   count++
 }
-# 725 retained upstream interfaces. Arithmetic also supplies the rational zero bound.
-END { if (count != 725) exit 1 }
+# 703 retained upstream interfaces. Arithmetic also supplies the rational zero bound.
+END { if (count != 703) exit 1 }

@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
+public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
+public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Jump
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Rays
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
@@ -102,12 +104,7 @@ lemma endpoint (h : EndpointIn S K T M) : EndpointOut S K T M := by
     grad := hd.mono fun _ hz Y => by rw [hz.fderiv]; rfl
   }
 
--- Service proof is independent of any other service.
-end OAI.NumberTheory.BSD.RADCOM.C10
-
-namespace OAI.NumberTheory.BSD.RADCOM.C10
-
-public theorem endpointService : EndpointService where
-  out _ := ⟨endpoint⟩
+public theorem endpointLaw (s : Kit) [s.Law] [s.CostLimit] : s.EndpointLaw :=
+  ⟨endpoint⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10

@@ -169,13 +169,3 @@ public theorem moments : r.Moments where
     rfl
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Room
-
-namespace OAI.NumberTheory.BSD.RADCOM.C10.Room
-
-public theorem signalStep [TensorPressureTheory] : SignalStep where
-  signal := by
-    intro _ W _ _ G _ a r _ _ _ _ _ _
-    have hm := r.moments
-    exact ⟨hm, r.rawPress⟩
-
-end OAI.NumberTheory.BSD.RADCOM.C10.Room

@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
+public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.FreezeLaw
 import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Cold
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reset
@@ -94,9 +96,7 @@ private lemma Frost.freeze [s.FirstVar] {S : Stage s Ω a} (f : S.Frost) (U : S.
 end Stage
 open Filter Topology
 
-public theorem freezeService : FreezeService := by
-  constructor
-  intro s _ _
+public theorem freezeLaw (s : Kit) [s.Law] [s.FirstVar] : s.Freeze := by
   constructor
   intro Ω D C _ _ _ a S U t L δ ht _ h hδ
   let := Fintype.ofFinite D

@@ -1,11 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.MakeBatch
+public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Batch
+public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Lens
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.CollageTask
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Inking
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
-import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Camera
+public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Camera
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Film
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Chart
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
@@ -173,13 +176,14 @@ end Panel
 variable [TensorPressureTheory] [s.PPRank] [Φ.Total] [Φ.LengthPreserving]
     {lens : Lens ext N}
 
-theorem Camera.batch (cam : Camera lens g) : Nonempty (Batch ext N g) := by
+/-- Build cursor quadratures from the lens by cells and stacks. -/
+public theorem Camera.batch (cam : Camera lens g) : Nonempty (Batch ext N g) := by
   have films (C : Type) [Fintype C] (y : Φ.Link) :=
     lens.films (fun l => (lens.exterior.nl l).neutral) cam.scope C y (g.wt C) (g.wt_pos C)
   refine ⟨⟨cam.row, cam.mesh, ?_, ?_⟩⟩
   · intro k
     have l := cam.law k
-    refine ⟨l.valid,l.rk,l.H_zero,l.V_zero,l.ready,l.neutral,l.natural,?_,?_,?_⟩
+    refine ⟨l.valid, l.rk, l.H_zero, l.ready, l.neutral, l.natural, ?_, ?_, ?_⟩
     · intro C _ _ y
       obtain ⟨z,hz⟩ := cam.panel C y
       obtain ⟨pnl⟩ := hz k
@@ -204,16 +208,5 @@ theorem Camera.batch (cam : Camera lens g) : Nonempty (Batch ext N g) := by
     exact (StackPay.due (pnl.stable (allH x)) (pnl.stable (allV x))
       (hp.map _) hq hx he w hm.le).trans
       (Finset.sum_le_sum fun i _ => hT (pnl.lit i) _ (hu i))
-
-end OAI.NumberTheory.BSD.RADCOM.C10
-namespace OAI.NumberTheory.BSD.RADCOM.C10
-open Diag
-
-public theorem makeBatch
-    [BareTheory.{0}] [Inking] [HasCollages]
-    [Coh.ChartTheory] [TensorPressureTheory] : MakeBatch where
-  make lens _ g := by
-    obtain ⟨cam⟩ := lens.camera g
-    exact cam.batch
 
 end OAI.NumberTheory.BSD.RADCOM.C10

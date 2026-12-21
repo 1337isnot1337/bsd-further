@@ -284,7 +284,7 @@ public theorem Cover.good
     [s.Law]
     (a : Cursor A) (hp : p.Law) (he : ExtLaw ext')
     (R : Cover G p ext') (hr : R.recd.Coherent R.M) (hv : R.r.Valid R.M) (hm : R.M.rk = 1)
-    (hh : (R.r.H 0).Same R.r.blank) (hz : ∀ z, R.r.V 0 z = R.r.blank.tgt)
+    (hh : (R.r.H 0).Same R.r.blank)
     (hn : ∀ c, E.Neutral (R.r.obj c))
     {B : Schedule ext N p}
     (hl : ∀ (J : Type) [Fintype J] [Nonempty J] (y : Ψ.Link),
@@ -297,7 +297,6 @@ public theorem Cover.good
   valid := hv
   rk := hm
   H_zero := hh
-  V_zero := hz
   neutral := hn
   len {J} _ _ i y := by obtain ⟨_, _, h⟩ := hl J y; exact h.rank a i
   pressure {J} _ _ i y := by obtain ⟨_, _, h⟩ := hl J y; exact fun c => h.pressure a i c

@@ -42,15 +42,6 @@ theorem input (a : D ↪ C) (y) : (S.read a y).Input (S.host C y).full where
   visible_closed := h.vis_closed C y
   full _ := h.full _ _
   deg_nonpos hU := h.deg_nonpos hU
-  deg_host _ := h.deg_host _ _
-  reg_smul hU hc x := by
-    dsimp only [Slots.read]
-    rw [QMat.mul_smul]
-    exact h.smul_reg hU hc
-  deg_smul hU hx hc := by
-    dsimp only [Slots.read]
-    rw [QMat.mul_smul]
-    exact (h.smul_deg hU hx hc).2
 
 theorem run_le (a : D ↪ C) (y) {i j : I} (hij : i ≤ j) : (r.run a y).Le i j :=
   ⟨(p.step hij).ext a y.src, h.lift hij y⟩

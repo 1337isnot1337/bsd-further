@@ -1,7 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Calib
+public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
+public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.OfSky
+public import OAI.NumberTheory.BSD.RADCOM.Cat.FullScale
 import OAI.NumberTheory.BSD.RADCOM.C10.Site.Pane
 import OAI.NumberTheory.BSD.RADCOM.C10.Site.Fleet
 
@@ -90,27 +95,28 @@ private theorem panes [s.Law] [s.N.FullScale] (n : Noise)
     exact Finset.prod_pos (fun _ _ => d.width_pos s _)
 end Dial
 
-public theorem provideSites : SitesService where
-  sites s _ _ _ _ _ _ := by
-    intro δ hd
-    have ha : (0 : ℝ) < s.a := by exact_mod_cast s.pos
-    obtain ⟨n, d, h⟩ := hit_pair s (ε := δ / (4 * s.a)) (by positivity)
-    obtain ⟨Z, e, f, hf, g⟩ := d.panes s n
-    obtain ⟨q, hit⟩ := h f hf
-    let fleet : Fleet s := {
-      p := ⟨n, Z, e⟩
-      T := (d.raw s).fat f
-      η := d.η
-      δ := δ
-      q := q
-      stead := Term.steady.fatten (d.raw_steady s) f
-      pos := d.pos
-      le := d.le_one
-      accuracy := hd
-      hit := hit
-      rect := g
-      rectK := (Port.mk n Z e).r.rect_erode g d.η
-    }
-    exact fleet.sites
+/-- Find intervals of positive length and extend them to arbitrarily many pairs
+with the same numerical data, to any prescribed precision. -/
+public theorem provideSites (s : Kit) [s.N.FullScale] [s.OfSky] [s.Calib]
+    [s.Law] [s.FirstVar] [s.EndpointLaw] : s.HasSites := by
+  intro δ hd
+  have ha : (0 : ℝ) < s.a := by exact_mod_cast s.pos
+  obtain ⟨n, d, h⟩ := hit_pair s (ε := δ / (4 * s.a)) (by positivity)
+  obtain ⟨Z, e, f, hf, g⟩ := d.panes s n
+  obtain ⟨q, hit⟩ := h f hf
+  let fleet : Fleet s := {
+    p := ⟨n, Z, e⟩
+    T := (d.raw s).fat f
+    η := d.η
+    δ := δ
+    q := q
+    stead := Term.steady.fatten (d.raw_steady s) f
+    pos := d.pos
+    le := d.le_one
+    accuracy := hd
+    hit := hit
+    rect := g
+    rectK := (Port.mk n Z e).r.rect_erode g d.η }
+  exact fleet.sites
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Isle

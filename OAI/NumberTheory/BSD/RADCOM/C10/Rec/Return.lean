@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.WingReturn
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reset
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Append
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
@@ -98,7 +100,7 @@ private lemma resetWing {S H : Stage s Ω a} {z : ℝ} (hz : 0 < z)
     abel
 
 
-theorem wingReturn (s : Kit) [s.Law] : s.WingReturn where
+public theorem wingReturn (s : Kit) [s.Law] : s.WingReturn where
   reset S z hz H e U := by
     obtain ⟨T,f,r,hr,le,w⟩ := resetWing hz e
     refine ⟨T, f, r U, fun _ hZ => w _ hZ U, fun V => ?_⟩
@@ -115,9 +117,5 @@ theorem wingReturn (s : Kit) [s.Law] : s.WingReturn where
       (T.ρ_mono h (le_inf (hr inf_le_left) (hr inf_le_right)))
 
 end Stage
-
-public theorem returnService : ReturnService where
-  pos := Stage.posReturn
-  wing := Stage.wingReturn
 
 end OAI.NumberTheory.BSD.RADCOM.C10
