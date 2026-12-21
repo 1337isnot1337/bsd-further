@@ -132,6 +132,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 836adda1 | 13,601 | 1,828,568 | 70,102,113 | 260,400 (12.47%) |
 | Main, a0f09a75 | 13,588 | 1,826,317 | 70,016,641 | 262,651 (12.57%) |
 | Main, 16cb8d0d | 13,576 | 1,825,358 | 69,981,003 | 263,610 (12.62%) |
+| Main, 41e2ab6e | 13,561 | 1,822,726 | 69,881,866 | 266,242 (12.75%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -192,6 +193,10 @@ OpenAI Codex and Cinna Davis derived the kernel partition by pairing each packet
 Teran Upchurch proved the Radix counting estimates directly in [PR #349](https://github.com/1337isnot1337/bsd-further/pull/349). The mask estimate now shows how $e < 3$ gives the bound $e^k \le 4^k$.
 
 OpenAI Codex and Cinna Davis deduced the sector condition from the price bound of a chart in [PR #351](https://github.com/1337isnot1337/bsd-further/pull/351). They applied first variation directly in the coupling proof in [PR #352](https://github.com/1337isnot1337/bsd-further/pull/352) and reused the same price witness for the product of local observations in [PR #353](https://github.com/1337isnot1337/bsd-further/pull/353). In [PR #354](https://github.com/1337isnot1337/bsd-further/pull/354) they used the same exhaustion to estimate volumes and detect scores on the grid.
+
+OpenAI Codex and Cinna Davis restored the argument order of `Typed.tint` in [PR #356](https://github.com/1337isnot1337/bsd-further/pull/356) and used the price and separation estimates directly in [PR #357](https://github.com/1337isnot1337/bsd-further/pull/357). In [PR #359](https://github.com/1337isnot1337/bsd-further/pull/359) they adapted Claude’s suggestion for simplifying independent families. Taking the empty stack in the meet identity shows that each member contains the base.
+
+OpenAI Codex and Cinna Davis built four laws for the same rotor together and used the existing lifts in the renewal proof in [PR #360](https://github.com/1337isnot1337/bsd-further/pull/360). In [PR #361](https://github.com/1337isnot1337/bsd-further/pull/361) they optimized directly over the admissible packet prices. In [PR #362](https://github.com/1337isnot1337/bsd-further/pull/362) they used the convexity of a price sublevel set to extend the Gaussian estimate to the convex hull.
 
 ## Where the savings came from
 

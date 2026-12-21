@@ -14,12 +14,12 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 
 We hope simpler arguments will eventually reduce the size of the proof by 90% (stretch goal). That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
 
-At [16cb8d0d](https://github.com/1337isnot1337/bsd-further/commit/16cb8d0da09b845e32d65c881cb8100161936b80), the proof uses **1,118 fewer project modules (7.61%)** and 263,610 fewer lines (12.62%) than the original.
+At [41e2ab6e](https://github.com/1337isnot1337/bsd-further/commit/41e2ab6e3898a770e769c37857da1cdfa9d62902), the proof uses **1,133 fewer project modules (7.71%)** and 266,242 fewer lines (12.75%) than the original.
 
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,576 | 1,825,358 |
+| bsd-further | 13,561 | 1,822,726 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
 
