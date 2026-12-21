@@ -131,7 +131,7 @@ lemma quote_dist : (quote p).dist = p.d := by
 
 variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NumberField K] [Laws]
 
-lemma flat (hd : p.d = dist) {s : Finset E} (hs : s.Nonempty) :
+lemma flat (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) {s : Finset E} (hs : s.Nonempty) :
     p.width (Subtype.val : s → E) = width s := by
   let := borel E
   let : BorelSpace E := ⟨rfl⟩
@@ -141,10 +141,14 @@ lemma flat (hd : p.d = dist) {s : Finset E} (hs : s.Nonempty) :
     have j := Cube.Geodesic.joint p f g h ht he (Raw.label K id (Fin 2)).obj
     simpa only [Price.pull_apply, ← Raw.map_obj, Raw.map_label, Function.comp_id] using! j
   rw [width_W]
-  exact WidthConvex.flat (LabelPrice.ofPrice p) jc convex_univ id (fun x _ y _ => congrFun (congrFun hd x) y) hs (Set.subset_univ _)
+  refine WidthConvex.flat (LabelPrice.ofPrice p) jc (fun x y => congrFun (congrFun hd x) y) ?_ hs
+  intro u _ t ht
+  have h := hp t ht.le (Raw.label K (Subtype.val : u → E) (Fin 2)).obj
+  rw [Price.pull_apply, ← Raw.map_obj, Raw.map_label] at h
+  exact h
 
 /-- Convert a flat price to `Price`. -/
-def price (hd : p.d = dist) : Price E (Tariff.cold K) where
+def price (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : Price E (Tariff.cold K) where
   val := v p
   val_eq_bot := bot p
   val_tmul := prod p
@@ -159,7 +163,7 @@ def price (hd : p.d = dist) : Price E (Tariff.cold K) where
       rwa [(quote p).val_wire, quote_dist, hd] at h
   direct := by
     intro X I _ _ s L T hs hL hT
-    rw [show (Tariff.cold K).c = 0 by simp, add_zero, ← flat p hd hs, ← quote_width p hs]
+    rw [show (Tariff.cold K).c = 0 by simp, add_zero, ← flat p hd hp hs, ← quote_width p hs]
     exact (quote p).direct hs hL hT
 
 omit [FiniteDimensional ℝ E] in
@@ -185,7 +189,7 @@ lemma subadd (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p)
 
 /-- Convert a homogeneous flat price to `ExactPrice`. -/
 def exactPrice (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : ExactPrice E K where
-  toPrice := price p hd
+  toPrice := price p hd hp
   hom L T r hr := by
     change v p _ _ = scaleBot r (v p L T)
     by_cases h : T = 0

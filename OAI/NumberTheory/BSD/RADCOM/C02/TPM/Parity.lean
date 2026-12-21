@@ -50,7 +50,7 @@ def dawn := A.frost.pull Grove.base Grove.base_map
 
 lemma morning_eq {s : Finset E} (hs : s.Nonempty) : A.morning s = width s := by
   have : CharZero K := σ₀.charZero
-  exact A.dawn.ice.gaussian_full A.dawn.exact_dist hs
+  exact Ice.gaussian_full A.dawn hs
 
 def base (v : Flavor K) (t : ℕ+) (ω : (A.law v t).Ω) :=
   ((A.law v t).q ω).pull Grove.base Grove.base_map.isom
