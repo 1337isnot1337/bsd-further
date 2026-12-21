@@ -113,18 +113,6 @@ private theorem fracs : L.FractionLaws where
       (x.frac.epi.ker_mul_id_rect _).symm
   }
   sub := Ultra.sub
-  quot {x F G} h := {
-    host := x.frac.host.mono fun _ ⟨a, h, e⟩ =>
-      ⟨a.quot _, Arr.On.comp (by wt) h, (Ob.epi_proj ..).comp e (by wt)⟩
-    tor := x.tor_tgt.quot _
-    on := Arr.On.comp (by wt) x.frac.on
-    epi := (Ob.epi_proj ..).comp x.frac.epi (by rw [x.frac.on.tgt]; wt)
-    ker := by
-      refine h.lift.congr₂ ?_ ?_
-      · filter_upwards [x.frac.host, h.host] with i hi l
-        rw [Arr.ker_comp (by rw [hi.2.1.tgt]; wt), Ob.ker_proj l]
-      · rw [Arr.ker_comp (by rw [x.frac.on.tgt]; wt), Ob.ker_proj h.le]
-  }
   red := Ultra.red
 
 end

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Tasks
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.FullOps
@@ -167,13 +168,6 @@ private theorem cuts : L.CutLaws where
   }
   box := cutBox
   mul := cutMul
-  mul_left a {x _ _} h := {
-    host := h.host.mono fun _ p => Cut.mul_le_full le_rfl p
-    le := Cut.mul_le_full le_rfl h.le
-    lift := ((full a).mul h.lift).congr₂
-      ((x.frac.host.and (bound h)).mono fun _ p => (p.1.2.2.comap_id_mul _ p.2).symm)
-      (x.frac.epi.comap_id_mul _ (le_q h)).symm
-  }
   mul_right a {x _ _} h := {
     host := h.host.mono fun _ p => Cut.mul_le_full p le_rfl
     le := Cut.mul_le_full h.le le_rfl

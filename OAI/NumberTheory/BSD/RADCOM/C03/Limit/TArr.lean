@@ -119,22 +119,6 @@ theorem swap (x y : L.TLink) :
     exact ⟨Ob.swap_on .., Ob.swap_nat_on hx hy⟩
   · exact Ob.swap_nat_on x.q_on y.q_on
 
-theorem swapLeft (a : L.BLink) (x : L.TLink) :
-    (x.mulLeft a).Arr (x.mulRight a)
-      (fun i => (a.src i).swap (x.src i)) (a.tgt.swap x.tgt) := by
-  refine square (BLink.Arr.swap a x.num) ?_ (Ob.swap_on ..) ?_
-  · filter_upwards [x.p_on] with i hx
-    exact ⟨Ob.swap_on .., Ob.swap_nat_on ⟨rfl,rfl⟩ hx⟩
-  · exact Ob.swap_nat_on ⟨rfl,rfl⟩ x.q_on
-
-theorem swapRight (x : L.TLink) (a : L.BLink) :
-    (x.mulRight a).Arr (x.mulLeft a)
-      (fun i => (x.src i).swap (a.src i)) (x.tgt.swap a.tgt) := by
-  refine square (BLink.Arr.swap x.num a) ?_ (Ob.swap_on ..) ?_
-  · filter_upwards [x.p_on] with i hx
-    exact ⟨Ob.swap_on .., Ob.swap_nat_on hx ⟨rfl,rfl⟩⟩
-  · exact Ob.swap_nat_on x.q_on ⟨rfl,rfl⟩
-
 end
 
 variable [L.ArrowLaws]
