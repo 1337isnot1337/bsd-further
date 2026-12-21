@@ -97,12 +97,6 @@ private theorem marking (sv : Stable (W.quot U) D r V x)
   obtain ⟨n, l, c, i⟩ := k.mark sv pc ml mc st
   exact ⟨_, l, (regular_stab b h d sv).markLex d.toClosed (k.lv sv) (k.cvV sv) pc ps l c, i⟩
 
-theorem markCover [C.Reg] : (W.sub U).MarkCover D P (m.sub U) := by
-  obtain ⟨_, _, sv⟩ := (cost b h d).exists_stable
-  obtain ⟨_, l, lx, i⟩ := marking b h d pc ps ml mc st sv
-  exact (kernel b h d sv).markCover d.toClosed pc ps (ml.subsys d.toClosed pc h.typed b.toSubsys st)
-    ml l (ml.typed.incl st) i (regular_sub b h d) (h.markLex d pc ps ml mc) lx
-
 theorem detection {u v : T.A} (hA : D.Valid A) (hH : P H) (hS : H.Step) (pen : T.Pencil H u v)
     : (m H A u).comap (U (A + H)) ⊓ (m H A v).comap (U (A + H)) = U A := by
   have k := cost b h d
@@ -152,21 +146,6 @@ theorem std
 
 variable (hv : V.IsStd s rw a)
 include hv
-
-theorem markCover
-    [T.BasicLaws]
-    (pc : (axes s rw).MarkClosed P) (ps : (axes s rw).MarkSteps P) (ml : W.MarkLaws (axes s rw) P m)
-    (mc : W.MarkCover (axes s rw) P m) (t : V.MarkTyped (axes s rw) P n)
-    (i : n.Intertwine (axes s rw) P m f)
-    : V.MarkCover (axes s rw) P n := by
-  have d := axes_closed s rw
-  have z := quotient_std j mono h (fun _ => hv.rk)
-  have l := j.markLaws_mono mono i d pc hv.laws.typed t ml
-  have st := intertwine_im i
-  have ql := ml.quot d pc h.laws.typed j.im_subsys st
-  have qc := mc.quot pc h.laws.typed ml.typed j.im_subsys st
-  exact (kernel j mono h).markCover d pc ps l ml ql i (ml.typed.proj st) hv.regular
-    (h.markLex pc ps ml mc) (z.markLex pc ps ql qc)
 
 omit j mono hv in
 private theorem join_len
@@ -236,10 +215,8 @@ open WallRep.Inheritance HMat
 public theorem wall_theory [WallDetTheory] : WallTheory where
   toWallDetTheory := inferInstance
   strip_cover b h d := StripCase.cover b h d
-  strip_markCover b h d pc ps ml mc st := StripCase.markCover b h d pc ps ml mc st
   detect b h d pc ps ml mc st hA hH hS hp := StripCase.detection b h d pc ps ml mc st hA hH hS hp
   of_mono j mono h t rk := MonoCase.std j mono h t rk
-  markCover_of_mono j mono h g pc ps ml mc t i := MonoCase.markCover j mono h g pc ps ml mc t i
   triangle_of_mono j mono h g tr := triangle j mono h g tr
 
 end OAI.NumberTheory.BSD.RADCOM

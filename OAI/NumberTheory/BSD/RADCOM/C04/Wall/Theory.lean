@@ -33,13 +33,6 @@ class WallTheory : Prop extends WallDetTheory where
     {U : HMat ℕ → C.Cut} {r : Wall J} {t : ℝ} [ℓ.Strict] [Nontrivial J] [C.Reg] [C.Coker]
     (b : W.Strip D ℓ s c U r t) (h : W.IsDet D ℓ s c) (d : D.On s)
     : (W.sub U).Cover D
-  strip_markCover
-    {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {s : Finset ℕ} {c : ℝ}
-    {U : HMat ℕ → C.Cut} {r : Wall J} {t : ℝ} [ℓ.Strict] [Nontrivial J] [C.Reg] [C.Coker]
-    {T : Tower} {P : HMat ℕ → Prop} {m : MarkMap T C} [T.BasicLaws]
-    (b : W.Strip D ℓ s c U r t) (h : W.IsDet D ℓ s c) (d : D.On s) (pc : D.MarkClosed P)
-    (ps : D.MarkSteps P) (ml : W.MarkLaws D P m) (mc : W.MarkCover D P m) (st : m.Stable D P U)
-    : (W.sub U).MarkCover D P (m.sub U)
   detect
     {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {s : Finset ℕ} {c : ℝ}
     {U : HMat ℕ → C.Cut} {r : Wall J} {t : ℝ} [ℓ.Strict] [Nontrivial J] [C.Reg] [C.Coker]
@@ -57,17 +50,6 @@ class WallTheory : Prop extends WallDetTheory where
     (h : W.IsStd s rw c) (t : V.Typed (axes s rw))
     (rk : ∀ ⦃A⦄, (axes s rw).Valid A → (V.X A).rk = a * (A.restr s).detP)
     : V.IsStd s rw a
-  markCover_of_mono
-    {J : Type} [Nontrivial J]
-    {C : Sheet} [C.Length] [C.Ranked] [C.Coker]
-    {s : Finset ℕ} {rw : Bool} {W V : WallRep C J} {c a : ℝ} {f : HMat ℕ → C.Arr} {T : Tower}
-    {P : HMat ℕ → Prop} {m n : MarkMap T C} [T.BasicLaws]
-    (j : V.Hom (axes s rw) W f) (mono : ∀ ⦃A⦄, (axes s rw).Valid A → (f A).Mono)
-    (h : W.IsStd s rw c) (g : V.IsStd s rw a) (pc : (axes s rw).MarkClosed P)
-    (ps : (axes s rw).MarkSteps P) (ml : W.MarkLaws (axes s rw) P m)
-    (mc : W.MarkCover (axes s rw) P m) (t : V.MarkTyped (axes s rw) P n)
-    (i : n.Intertwine (axes s rw) P m f)
-    : V.MarkCover (axes s rw) P n
   triangle_of_mono
     {C : Sheet} [C.Length] [C.Ranked] [C.Coker]
     {s : Finset ℕ} {rw : Bool} {W V : WallRep C ℤ} {c a : ℝ} {f : HMat ℕ → C.Arr}
@@ -78,11 +60,9 @@ class WallTheory : Prop extends WallDetTheory where
 namespace WallRep
 
 alias Strip.cover := WallTheory.strip_cover
-alias Strip.markCover := WallTheory.strip_markCover
 alias Strip.detect := WallTheory.detect
 
 alias Hom.isStd_of_mono := WallTheory.of_mono
-alias Hom.markCover_of_mono := WallTheory.markCover_of_mono
 alias Hom.triangle_of_mono := WallTheory.triangle_of_mono
 
 end WallRep

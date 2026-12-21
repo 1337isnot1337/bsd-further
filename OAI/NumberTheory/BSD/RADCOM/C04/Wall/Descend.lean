@@ -174,17 +174,6 @@ theorem laws_mono (h : W.Hom D W' f) (e : ∀ ⦃A⦄, D.Valid A → (f A).Mono)
   have := h.on hB
   exact (e hB).cancel (by wt) (by wt) (mo l h)
 
-theorem markLaws_mono [T.BasicLaws]
-    (h : W.Hom D W' f) (e : ∀ ⦃A⦄, D.Valid A → (f A).Mono)
-    (i : m.Intertwine D P m' f)
-    (dc : D.Closed) (pc : D.MarkClosed P)
-    (t : W.Typed D) (u : W.MarkTyped D P m) (l : W'.MarkLaws D P m') :
-    W.MarkLaws D P m := by
-  apply markLaws_test dc pc t u
-  intro A B a b hA hB ta tb ep mo
-  have := h.on hB
-  exact (e hB).cancel (by wt) (by wt) (mo l h i)
-
 private theorem nz_of_epi (h : W.Hom D W' f) (hA : D.Valid A)
     (e : (f A).Epi) (nz : (W'.X A).full ≠ ⊥) : (W.X A).full ≠ ⊥ := by
   intro eq

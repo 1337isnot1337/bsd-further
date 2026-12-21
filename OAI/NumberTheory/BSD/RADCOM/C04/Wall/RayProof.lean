@@ -76,8 +76,6 @@ public theorem wall_ray_theory : WallRayTheory where
   pullback := WallRep.OneRay.pullback
   split := WallRep.OneRay.split
   cover := WallRep.OneRay.wallCover
-  mark_mono := WallRep.OneRay.markMono
   markLex := WallRep.OneRay.markLex
-  markCover := WallRep.OneRay.markCover
 
 end OAI.NumberTheory.BSD.RADCOM

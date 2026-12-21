@@ -21,11 +21,6 @@ theorem Hom.im_subsys (h : W.Hom D W' f) : W'.Subsys D (fun A => (f A).im) where
   le hA := (h.on hA).tgt ▸ im_le_full _
   stable hA hp := by rw [← im_comp, ← h.comm hA hp]; exact im_comp_le_im ..
 
-theorem intertwine_im (h : m.Intertwine D P m' f) : m'.Stable D P (fun A => (f A).im) := by
-  intro A H x hA hH hx
-  rw [← im_comp, ← h hA hH hx]
-  exact im_comp_le_im ..
-
 theorem Laws.im_subsys (h : W.Laws D) (dc : D.Closed) (hp : D.Step p) : W.Subsys D (W.im p) :=
   ⟨fun hA => h.im_le dc hA hp, fun hA hq => h.map_im_le dc hA hp hq⟩
 
@@ -51,30 +46,12 @@ end
 theorem Typed.sub (t : W.Typed D) (U : HMat ℕ → C.Cut) : (W.sub U).Typed D where
   on hA hp := (t.on hA hp).subMap _ _
 
-theorem MarkTyped.sub (t : W.MarkTyped D P m) (U : HMat ℕ → C.Cut)
-    : (W.sub U).MarkTyped D P (m.sub U) where
-  on hA hH hx := (t.on hA hH hx).subMap _ _
-
 theorem Subsys.incl (h : W.Subsys D U) (t : W.Typed D) : (W.sub U).Hom D W (W.incl U) where
   on _ := by simp [WallRep.incl]
   comm hA hp := (t.on hA hp).incl_subMap (h.stable hA hp)
 
-theorem MarkTyped.incl (t : W.MarkTyped D P m) (h : m.Stable D P U)
-    : (m.sub U).Intertwine D P m (W.incl U) := by
-  intro A H x hA hH hx
-  exact (t.on hA hH hx).incl_subMap (h hA hH hx)
-
 theorem Laws.sub (l : W.Laws D) (dc : D.Closed) (h : W.Subsys D U) : (W.sub U).Laws D :=
   (h.incl l.typed).laws_mono (fun _ _ => Ob.mono_incl ..) dc (l.typed.sub _) l
-
-theorem MarkLaws.subsys
-    [T.BasicLaws]
-    (l : W.MarkLaws D P m) (dc : D.Closed) (pc : D.MarkClosed P) (t : W.Typed D) (h : W.Subsys D U)
-    (hm : m.Stable D P U)
-    : (W.sub U).MarkLaws D P (m.sub U) :=
-  (h.incl t).markLaws_mono
-    (fun _ _ => Ob.mono_incl ..)
-    (l.typed.incl hm) dc pc (t.sub _) (l.typed.sub _) l
 
 end
 
