@@ -219,6 +219,16 @@ theorem OnGrid.of_separates (h : ∀ ⦃x y⦄, x ≤ y → f x ≠ f y → ∃ 
   · obtain ⟨t, ht, hy, hx⟩ := h hyx (Ne.symm hne)
     exact hx.not_ge ((h' t ht).mpr hy)
 
+/-- If a function is locally constant on the left and equals `a` on `s`,
+it also equals `a` at the supremum of `s`. -/
+private theorem eq_at_csSup {s : Set ℝ} {a : α}
+    (hl : ∀ x, ∀ᶠ y in 𝓝[≤] x, f y = f x) (hs : s.Nonempty) (hb : BddAbove s)
+    (h : ∀ z ∈ s, f z = a)
+    : f (sSup s) = a := by
+  have hfreq := (isLUB_csSup hs hb).frequently_mem hs
+  obtain ⟨z, hz, he⟩ := (hfreq.and_eventually (hl _)).exists
+  exact he.symm.trans (h z hz)
+
 theorem Stepped.of_anti
     [PartialOrder α]
     (ha : Antitone f) (hfin : (range f).Finite) (hl : ∀ x, ∀ᶠ y in 𝓝[≤] x, f y = f x)
@@ -227,18 +237,11 @@ theorem Stepped.of_anti
   refine ⟨(hfin.image bound).toFinset, OnGrid.of_separates ?_⟩
   intro x y hxy hne
   refine ⟨bound (f x), Finite.mem_toFinset _ |>.mpr (mem_image_of_mem _ (mem_range_self _)), ?_⟩
-  obtain ⟨l, hl', hl⟩ := mem_nhdsLE_iff_exists_Ioc_subset.mp (hl y)
-  have hu : ∀ z ∈ {z | f z = f x}, z ≤ l := by
-    intro z (hz : f z = f x)
-    by_contra! hlz
-    have e : f (min z y) = f y := hl ⟨lt_min hlz hl', min_le_right _ _⟩
-    have h := ha (min_le_left z y)
-    rw [hz, e] at h
-    exact hne (h.antisymm (ha hxy))
-  exact ⟨
-    le_csSup ⟨l, fun _ h => hu _ h⟩ rfl,
-    (csSup_le (s := {z | f z = f x}) ⟨x, rfl⟩ hu).trans_lt hl'
-  ⟩
+  have hlt : f y < f x := (ha hxy).lt_of_ne hne.symm
+  have lt_y (z) (hz : f z = f x) : z < y := ha.reflect_lt (hlt.trans_eq hz.symm)
+  have hb : BddAbove {z | f z = f x} := ⟨y, fun z hz => (lt_y z hz).le⟩
+  have he : f (bound (f x)) = f x := eq_at_csSup hl ⟨x, rfl⟩ hb fun _ hz => hz
+  exact ⟨le_csSup hb rfl, lt_y _ he⟩
 
 namespace OnGrid
 variable [AddCommGroup β] {a b : α}
@@ -303,19 +306,20 @@ theorem Stepped.mem_jumps (hf : Stepped f) : x ∈ jumps f ↔ f x ≠ after f x
   exact Finite.mem_toFinset _
 
 theorem Stepped.grid (hf : Stepped f) : OnGrid (jumps f) f := by
-  classical
-  obtain ⟨b, hb⟩ := hf.has_atTop
-  obtain ⟨s, h⟩ := hf
-  intro x y hxy
-  by_contra hne
-  let k z : ℝ := if f x = z then 1 else 0
-  have e : k (f x) = k (f y) := by
-    rw [h.expand hb k x, h.expand hb k y]
-    refine congrArg (_ + ·) (Finset.sum_congr rfl fun t _ => ?_)
-    by_cases ht : f t = after f t
-    · simp only [ht, sub_self, ite_self]
-    · simp only [hxy t (h.stepped.mem_jumps.mpr ht)]
-  simp [k, hne] at e
+  apply OnGrid.of_separates
+  intro x y hxy hne
+  -- The last occurrence of f x before y must be a jump.
+  let s := {z | z ≤ y ∧ f z = f x}
+  have hx : x ∈ s := ⟨hxy, rfl⟩
+  have hy : ∀ z ∈ s, z ≤ y := fun _ hz => hz.1
+  have he : f (sSup s) = f x := eq_at_csSup hf.left ⟨x, hx⟩ ⟨y, hy⟩ fun _ hz => hz.2
+  have hlt : sSup s < y := (csSup_le ⟨x, hx⟩ hy).lt_of_ne fun h =>
+    hne (he.symm.trans (congrArg f h))
+  refine ⟨sSup s, hf.mem_jumps.mpr ?_, le_csSup ⟨y, hy⟩ hx, hlt⟩
+  obtain ⟨z, hz, hzy, hafter⟩ := hf.after_exists_le hlt
+  intro h
+  have hz' : z ∈ s := ⟨hzy, by rw [hafter, ← h, he]⟩
+  exact hz.not_ge (le_csSup ⟨y, hy⟩ hz')
 
 theorem Stepped.pick (hf : Stepped f) {b : α} (hb : ∀ᶠ x in atTop, f x = b) (hne : f x ≠ b)
     : ∃ t ∈ jumps f, x ≤ t ∧ f x = f t :=
