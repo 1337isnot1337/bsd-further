@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.RankCircuits.Virtual.Dominated
 public import OAI.NumberTheory.RankCircuits.Virtual.Multiply
 public import OAI.NumberTheory.RankCircuits.Virtual.Mesh
 
