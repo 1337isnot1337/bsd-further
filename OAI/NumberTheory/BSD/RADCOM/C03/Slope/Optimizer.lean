@@ -140,27 +140,6 @@ lemma mono {a : ℝ} (hab : a ≤ b) : D.SortLe E a where
   sup := h.sup
   le hx hy := (add_le_add le_rfl (mul_le_mul_of_nonneg_right hab (gap_nonneg ..))).trans (h.le hx hy)
 
-lemma restrict {p q : L → Prop}
-    (inf : ∀ x y, p x → q y → p (x ⊓ y))
-    (sup : ∀ x y, p x → q y → q (x ⊔ y)) :
-    (D.restrict p).SortLe (E.restrict q) b where
-  inf hx hy := ⟨h.inf hx.1 hy.1, inf _ _ hx.2 hy.2⟩
-  sup hx hy := ⟨h.sup hx.1 hy.1, sup _ _ hx.2 hy.2⟩
-  le hx hy := h.le hx.1 hy.1
-
-lemma restrict_le {a c : L} (le : a ≤ c) :
-    (D.restrict (· ≤ a)).SortLe (E.restrict (· ≤ c)) b :=
-  h.restrict (fun _ _ hx _ ↦ inf_le_left.trans hx) (fun _ _ hx hy ↦ sup_le (hx.trans le) hy)
-
-lemma restrict_ge {a c : L} (le : a ≤ c) :
-    (D.restrict (a ≤ ·)).SortLe (E.restrict (c ≤ ·)) b :=
-  h.restrict (fun _ _ hx hy ↦ le_inf hx (le.trans hy)) (fun _ _ _ hy ↦ hy.trans le_sup_right)
-
-lemma restrict_Icc {a c a' c' : L} (ha : a ≤ a') (hc : c ≤ c') :
-    (D.restrict (· ∈ Icc a c)).SortLe (E.restrict (· ∈ Icc a' c')) b :=
-  h.restrict (fun _ _ hx hy ↦ ⟨le_inf hx.1 (ha.trans hy.1), inf_le_left.trans hx.2⟩)
-    (fun _ _ hx hy ↦ ⟨hy.1.trans le_sup_right, sup_le (hx.2.trans hc) hy.2⟩)
-
 lemma sort (hx : D.Reg x) (hy : E.Reg y) (s t : ℝ) :
     D.score s x + E.score t y + (s+b-t) * gap x y ≤
       D.score s (x ⊓ y) + E.score t (x ⊔ y) := by
@@ -219,32 +198,12 @@ end SortLe
 
 namespace Increment
 
-lemma symm {M : Type*} [LE M] [Len M] {D E : Deg M ℝ} (h : D.Increment E l u) :
-    E.Increment D (-u) (-l) where
-  iff x := (h.iff x).symm
-  lower hx hy le := by
-    linear_combination h.upper ((h.iff _).mpr hx) ((h.iff _).mpr hy) le
-  upper hx hy le := by
-    linear_combination h.lower ((h.iff _).mpr hx) ((h.iff _).mpr hy) le
-
 variable (h : D.Increment E l u)
 include h
 
 omit [OrderBot L] [LenZero L] in
 lemma sortLe (hd : D.Sortable) : D.SortLe E l :=
   SortLe.of_increment hd h.iff fun _ _ ↦ h.lower
-
-variable [MetricSpace L] [DistRank L] [IicComplete L]
-
-lemma hi (hd : D.Good) (he : E.Good) (t : ℝ) :
-    D.hi t ≤ E.hi (t+l) ∧ E.hi (t+u) ≤ D.hi t :=
-  ⟨(h.sortLe hd.sortable).hi hd.closedLaw he.closedLaw le_rfl,
-   (h.symm.sortLe he.sortable).hi he.closedLaw hd.closedLaw (by simp)⟩
-
-lemma lo (hd : D.Good) (he : E.Good) (t : ℝ) :
-    D.lo t ≤ E.lo (t+l) ∧ E.lo (t+u) ≤ D.lo t :=
-  ⟨(h.sortLe hd.sortable).lo hd.closedLaw he.closedLaw le_rfl,
-   (h.symm.sortLe he.sortable).lo he.closedLaw hd.closedLaw (by simp)⟩
 
 end Increment
 

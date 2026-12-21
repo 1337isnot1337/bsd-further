@@ -269,20 +269,15 @@ theorem Ready.all_mul (h : F.Ready G) (hp : KClosed P) (hf : F.All Q) (hg : G.Al
 
 end
 
-/-! ## Reading exactness off a joint -/
+/-! ## The left slice of a joint -/
 
 namespace Joint
 
 theorem supp_left (h : H.Joint F G) : F.supp ⊆ H.supp := by rw [h.supp]; exact Finset.subset_union_left
-theorem supp_right (h : H.Joint F G) : G.supp ⊆ H.supp := by rw [h.supp]; exact Finset.subset_union_right
 
 theorem subset_slice_left (h : H.Joint F G) (hf : Widths F.supp F.dom)
     (hv : v ∈ G.dom) : F.dom ⊆ (H.slice F.supp v).dom :=
   fun _ hu => ⟨hf.width hu, h.mem hu hv⟩
-
-theorem subset_slice_right (h : H.Joint F G) (hg : Widths G.supp G.dom)
-    (hu : u ∈ F.dom) : G.dom ⊆ (H.slice G.supp u).dom :=
-  fun _ hv => ⟨hg.width hv, by rw [add_comm]; exact h.mem hu hv⟩
 
 variable [T.BasicLaws]
 
@@ -290,52 +285,6 @@ theorem slice_left (h : H.Joint F G) (hg : G.Act) (hv : v ∈ G.dom) :
     (H.slice F.supp v).EqOn (F.tensR (G.obj v)) F.dom :=
   ⟨fun hu => h.obj hu hv, fun hu hu' hs => h.map_left hg hu hu' hv hs⟩
 
-theorem slice_right (h : H.Joint F G) (hf : F.Act) (hu : u ∈ F.dom) :
-    (H.slice G.supp u).EqOn (G.tensL (F.obj u)) G.dom where
-  obj hv := by rw [slice_obj, add_comm]; exact h.obj hu hv
-  map {v v' _} hv hv' ht := by
-    rw [slice_map, add_comm v, add_comm v']; exact h.map_right hf hu hv hv' ht
-
-theorem left_lex (h : H.Joint F G) (hh : H.Lex)
-    (hf : Domain F.supp F.dom) (hg : G.Act) (hv : v ∈ G.dom) :
-    (F.tensR (G.obj v)).Lex :=
-  (h.slice_left hg hv).symm.lex (hh.slice h.supp_left _) Finset.Subset.rfl
-    (h.subset_slice_left hf.toWidths hv) hf
-
-theorem right_lex (h : H.Joint F G) (hh : H.Lex)
-    (hf : F.Act) (hg : Domain G.supp G.dom) (hu : u ∈ F.dom) :
-    (G.tensL (F.obj u)).Lex :=
-  (h.slice_right hf hu).symm.lex (hh.slice h.supp_right _) Finset.Subset.rfl
-    (h.subset_slice_right hg.toWidths hu) hg
-
 end Joint
-
-section RightExact
-variable [C.RightExact]
-
-theorem Ex.tensR_of_lex (hf : F.Ex) {X : C.Ob} (hx : (F.tensR X).Lex) :
-    (F.tensR X).Ex where
-  toLex := hx
-  epi hu hd hs hp :=
-    (push_row_epi_iff X.tensorRight trivial trivial).mpr ((hf.epi hu hd hs hp).mul_id X)
-
-theorem Fits.of_lex (hh : G.All fun X => (F.tensR X).Lex) : F.Fits G :=
-  fun _ hv => ⟨hh hv, fun hf => hf.tensR_of_lex (hh hv)⟩
-
-theorem Joint.ready [C.Linear KB] [T.BasicLaws] (h : H.Joint F G) (hh : H.Lex)
-    (hf : F.Lex) (hg : G.Lex) (lf : F.Linear) (lg : G.Linear) :
-    F.Ready G :=
-  ⟨h.disjoint, hf, hg, lf, lg,
-    .of_lex (fun _ hv => h.left_lex hh hf.toDomain hg.toAct hv),
-    .of_lex (fun _ hu => tens_lex.mp (h.right_lex hh hf.toAct hg.toDomain hu))⟩
-
-variable [T.Laws] [Laws] [C.Reg]
-
-end RightExact
-
-section
-variable [T.Laws] [Steps] [C.Linear KB] [C.Compatible KB]
-
-end
 
 end OAI.NumberTheory.BSD.RADCOM.Pen

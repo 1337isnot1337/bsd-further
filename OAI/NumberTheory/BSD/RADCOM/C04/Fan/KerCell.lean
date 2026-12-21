@@ -86,20 +86,6 @@ theorem fjoin
     : FamKerStable lo hi s x (fjoin u S f) :=
   fjoin_mem (fun _ _ => sup) hu hf
 
-theorem lower_iff (hu : FamKerStable lo hi s x u)
-    : FamKerStable lo u s (fun i g => u ⊓ x i g) v ↔ FamKerStable lo hi s x v ∧ v ≤ u := by
-  constructor
-  · intro hv
-    exact ⟨
-      ⟨
-        ⟨hv.mem.1, hv.mem.2.trans hu.mem.2⟩,
-        fun hi => ((hu.stable hi).lower_iff.mp (hv.stable hi)).1
-      ⟩,
-      hv.mem.2
-    ⟩
-  · rintro ⟨hv, hle⟩
-    exact ⟨⟨hv.mem.1, hle⟩, fun hi => (hu.stable hi).lower_iff.mpr ⟨hv.stable hi, hle⟩⟩
-
 variable [IsModularLattice L]
 
 theorem inf (hu : FamKerStable lo hi s x u) (hv : FamKerStable lo hi s x v)
@@ -145,12 +131,6 @@ theorem famStable (hj : j ∈ s) (g) : FamKerStable lo hi s x (x j g) := by
 omit [IsModularLattice L] in
 theorem subset (ht : t ⊆ s) : KernelPartFam lo hi t x :=
   ⟨h.le, fun hi => h.part (ht hi), fun hi hj => h.stable (ht hi) (ht hj)⟩
-
-theorem lower (hu : FamKerStable lo hi s x u) : KernelPartFam lo u s (fun i g => u ⊓ x i g) := ⟨
-  hu.mem.1,
-  fun hi => (h.part hi).lower (hu.stable hi),
-  fun hi hj _ g => (hu.lower_iff.mpr ⟨hu.inf (h.famStable hj g), inf_le_left⟩).stable hi
-⟩
 
 theorem stable_kerSet (hi' : i ∈ s) (t) : FamKerStable lo hi s x (kerSet hi (x i) t) :=
   h.stable_hi.kerSet fun g _ => h.famStable hi' g

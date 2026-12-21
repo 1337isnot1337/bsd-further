@@ -26,16 +26,6 @@ structure Shift (D D' : WallDom) (B : HMat ℕ) : Prop where
 theorem Shift.step (s : D.Shift D' B) (hp : D.Step p) : D'.Step p :=
   ⟨s.ray hp.ray, s.scalar hp.scalar, hp.nonneg⟩
 
-theorem Subdom.shift (s : D.Subdom D') : D.Shift D' 0 :=
-  ⟨fun h => by rw [zero_add]; exact s.valid h, s.ray, s.scalar⟩
-
-theorem Shift.trans {D'' : WallDom} (s : D.Shift D' A) (t : D'.Shift D'' B)
-    : D.Shift D'' (B + A) := ⟨
-  fun h => by rw [add_assoc]; exact t.valid (s.valid h),
-  fun h => t.ray (s.ray h),
-  fun h => t.scalar (s.scalar h)
-⟩
-
 theorem Closed.shift (dc : D.Closed) (hp : D.Step p) : D.Shift D p.wt :=
   ⟨fun h => by rw [add_comm]; exact dc.step h hp, id, id⟩
 
@@ -59,15 +49,6 @@ theorem shift_apply (m : MarkMap T C) (B H A : HMat ℕ) : m.shift B H A = m H (
 
 @[simp]
 theorem shift_zero (m : MarkMap T C) : m.shift 0 = m := by funext; simp
-
-theorem Lex.shift (h : m.Lex D' P) (s : D.Shift D' B) : (m.shift B).Lex D P := by
-  intro A H x y hA hH hS hp
-  simpa only [shift_apply, ← add_assoc] using h (s.valid hA) hH hS hp
-
-theorem Intertwine.shift (h : m.Intertwine D' P m' f) (s : D.Shift D' B)
-    : (m.shift B).Intertwine D P (m'.shift B) (fun A => f (B + A)) := by
-  intro A H x hA hH hx
-  simpa only [shift_apply, ← add_assoc] using h (s.valid hA) hH hx
 
 end MarkMap
 
@@ -112,22 +93,9 @@ theorem Hom.shift (h : W.Hom D' W' f) (s : D.Shift D' B)
   on hA := h.on (s.valid hA)
   comm hA hp := by simpa only [shift_d, ← add_assoc] using h.comm (s.valid hA) (s.step hp)
 
-theorem Iso.shift (h : W.Iso D' W' f) (s : D.Shift D' B)
-    : (W.shift B).Iso D (W'.shift B) (fun A => f (B + A)) where
-  toHom := h.toHom.shift s
-  iso hA := h.iso (s.valid hA)
-
-theorem Agree.shift (h : W.Agree D' W') (s : D.Shift D' B) : (W.shift B).Agree D (W'.shift B) where
-  X hA := h.X (s.valid hA)
-  d hA hp := h.d (s.valid hA) (s.step hp)
-
 theorem Cover.shift (h : W.Cover D') (s : D.Shift D' B) : (W.shift B).Cover D := by
   intro A p q hA hp hq ha nz
   simpa only [shift_d, shift_X, ← add_assoc] using h (s.valid hA) (s.step hp) (s.step hq) ha nz
-
-theorem Lex.shift (h : W.Lex D') (s : D.Shift D' B) : (W.shift B).Lex D := by
-  intro A p q hA hp hq ha
-  simpa only [shift_d, ← add_assoc] using h (s.valid hA) (s.step hp) (s.step hq) ha
 
 theorem MarkTyped.shift (h : W.MarkTyped D' P m) (s : D.Shift D' B)
     : (W.shift B).MarkTyped D P (m.shift B) where
@@ -167,20 +135,6 @@ theorem Freeze.shift (h : W.Freeze D' p W' f) (s : D.Shift D' B)
   kills := h.kills.shift s
   ker hA := by rw [shift_im]; exact h.ker (s.valid hA)
   epi hA := by simpa only [← add_assoc] using h.epi (s.valid hA)
-
-theorem Stabilize.shift (h : W.Stabilize D' p W' f) (s : D.Shift D' B)
-    : (W.shift B).Stabilize D p (W'.shift B) (fun A => f (B + A)) where
-  toHom := h.toHom.shift s
-  inverts := h.inverts.shift s
-  iso hA := by simpa only [← add_assoc] using h.iso (s.valid hA)
-
-theorem Regular.shift {ℓ : C.LocLen} (h : W.Regular D' ℓ) (s : D.Shift D' B)
-    : (W.shift B).Regular D ℓ where
-  isLocal := fun _ hA => h.isLocal (s.valid hA)
-  shape hA hv := by
-    rcases h.shape (s.valid hA) (s.ray hv) with ⟨a, c, hc, g⟩ | g
-    · exact Or.inl ⟨a, c, hc, fun t ht => by rw [shift_X, ← add_assoc]; exact g t (s.scalar ht)⟩
-    · exact Or.inr fun t ht => by rw [shift_X, shift_X, ← add_assoc]; exact g t (s.scalar ht)
 
 theorem Laws.dHom (h : W.Laws D) (hp : D.Step p) : W.Hom D (W.shift p.wt) (W.d p) where
   on {A} hA := by rw [shift_X, add_comm]; exact h.on hA hp

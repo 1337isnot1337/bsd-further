@@ -13,7 +13,7 @@ or ex pencil modules.
 `F.slice S b` evaluates at `u+b`, with `S` usually smaller than
 the original support. `F.shift b` keeps the full support.
 
-Lemmas on preservation of actions and transformations.
+The slice preserves the action and restricts a morphism to the translated domain.
 -/
 
 @[expose] public section
@@ -93,53 +93,6 @@ theorem Ex.pull (h : F.Ex) (hp : FitsPull S F.supp P) (b) : (F.pull S P b).Ex :=
     exact h.epi hu.2 (hp.width (hs.width hd)).on (hs.pull hp.allowed) (hj.pull hp.allowed)
 }
 
-theorem HomOn.pull
-    {a D} (h : F.HomOn G a D)
-    (S) (hp : P.Allowed)
-    (b)
-    {E : Set (HMat ℕ)} (hE : ∀ u ∈ E, u.pull P + b ∈ D)
-    : (F.pull S P b).HomOn (G.pull S P b) (fun u => a (u.pull P + b)) E where
-  on hu := h.on (hE _ hu)
-  natural hu hv hs := h.natural (hE _ hu) (hE _ hv) (T.pull_mem_at hp hs b)
-
-theorem Hom.pull {a} (h : F.Hom G a) (S) (hp : P.Allowed) (b)
-    : (F.pull S P b).Hom (G.pull S P b) (fun u => a (u.pull P + b)) :=
-  HomOn.pull h S hp b (fun _ hu => ⟨hu.1.2, hu.2.2⟩)
-
-theorem Iso.pull {a} (h : F.Iso G a) (S) (hp : P.Allowed) (b)
-    : (F.pull S P b).Iso (G.pull S P b) (fun u => a (u.pull P + b)) := {
-  Hom.pull h.toHomOn S hp b with
-  isIso hu := h.isIso ⟨hu.1.2, hu.2.2⟩
-}
-
-theorem EqOn.pull
-    {D} (h : F.EqOn G D)
-    (S) (hp : P.Allowed)
-    (b)
-    {E : Set (HMat ℕ)} (hE : ∀ u ∈ E, u.pull P + b ∈ D)
-    : (F.pull S P b).EqOn (G.pull S P b) E where
-  obj hu := h.obj (hE _ hu)
-  map hu hv hs := h.map (hE _ hu) (hE _ hv) (T.pull_mem_at hp hs b)
-
-end
-
-section
-variable [Laws] [T.Laws] [C.Reg]
-
-theorem RawLex.pull (h : F.RawLex) (hp : FitsPull S F.supp P) (hg : Grid S (F.pull S P b).dom)
-    : (F.pull S P b).RawLex :=
-  (h.up_eqOn.symm.pull S hp.allowed b (fun _ hu => hu.2)).rawLex (h.up_lex.pull hp b).rawLex
-    (Finset.Subset.refl _)
-    (fun _ hu => ⟨hu.1, h.subset_up hu.2⟩)
-    hg
-
-theorem RawEx.pull (h : F.RawEx) (hp : FitsPull S F.supp P) (hg : Grid S (F.pull S P b).dom)
-    : (F.pull S P b).RawEx :=
-  (h.rawLex.up_eqOn.symm.pull S hp.allowed b (fun _ hu => hu.2)).rawEx (h.up_ex.pull hp b).rawEx
-    (Finset.Subset.refl _)
-    (fun _ hu => ⟨hu.1, h.subset_up hu.2⟩)
-    hg
-
 end
 
 /-! ## Slice -/
@@ -216,41 +169,11 @@ theorem Grid.slice {U : Finset ℕ} {D} (h : Grid U D) (hs : S ⊆ U) (b : HMat 
     rw [add_right_comm]
     exact h.step hu.2 (hs hi) hq
 
-theorem RawLex.slice (h : F.RawLex) (hs : S ⊆ F.supp) (b) : (F.slice S b).RawLex := {
-  h.toGrid.slice hs b, h.toAct.slice S b with
-  exists_lex hi := by
-    obtain ⟨q, s, t, hq, hp, hj⟩ := h.exists_lex (hs hi)
-    exact ⟨q, s, t, hq, hp, fun _ hu => (slice_lexAt ..).mpr (hj _ hu.2)⟩
-}
-
-theorem RawEx.slice (h : F.RawEx) (hs : S ⊆ F.supp) (b) : (F.slice S b).RawEx := {
-  h.toGrid.slice hs b, h.toAct.slice S b with
-  exists_ex hi := by
-    obtain ⟨q, s, t, hq, hp, hj⟩ := h.exists_ex (hs hi)
-    exact ⟨q, s, t, hq, hp, fun _ hu => (slice_exAt ..).mpr (hj _ hu.2)⟩
-}
-
 theorem HomOn.slice
     {a D} (h : F.HomOn G a D) (S) (b : HMat ℕ) {E : Set (HMat ℕ)} (hE : ∀ u ∈ E, u + b ∈ D)
     : (F.slice S b).HomOn (G.slice S b) (fun u => a (u + b)) E where
   on hu := h.on (hE _ hu)
   natural hu hv hs := h.natural (hE _ hu) (hE _ hv) (T.mem_shift hs b)
-
-theorem Hom.slice {a} (h : F.Hom G a) (S b)
-    : (F.slice S b).Hom (G.slice S b) (fun u => a (u + b)) :=
-  HomOn.slice h S b (fun _ hu => ⟨hu.1.2, hu.2.2⟩)
-
-theorem Iso.slice {a} (h : F.Iso G a) (S b)
-    : (F.slice S b).Iso (G.slice S b) (fun u => a (u + b)) := {
-  Hom.slice h.toHomOn S b with
-  isIso hu := h.isIso ⟨hu.1.2, hu.2.2⟩
-}
-
-theorem EqOn.slice
-    {D} (h : F.EqOn G D) (S) (b : HMat ℕ) {E : Set (HMat ℕ)} (hE : ∀ u ∈ E, u + b ∈ D)
-    : (F.slice S b).EqOn (G.slice S b) E where
-  obj hu := h.obj (hE _ hu)
-  map hu hv hs := h.map (hE _ hu) (hE _ hv) (T.mem_shift hs b)
 
 /-! ## Compositions -/
 
