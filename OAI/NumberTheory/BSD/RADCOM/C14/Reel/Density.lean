@@ -13,9 +13,8 @@ open scoped Topology
 section Real
 /-! Real estimates.
 
-For integral comparisons we use a Darboux argument on nets of
-antitone profiles, allowing one net over Finset of tests on a
-fixed tape and then another net over tape lengths.
+Both steps in the survival estimate use the same convergence theorem.
+First increase the set of tests at fixed width. Then let the width grow.
 -/
 
 export Darboux (march march_trans upper lower telescope)
@@ -28,23 +27,6 @@ lemma remove_error {x y : ℝ} (C : ℝ) (h : ∀ d : ℝ, 0 < d → x ≤ y+d*C
   simpa using ge_of_tendsto t (eventually_mem_nhdsWithin.mono h)
 
 variable {f : ℝ → ℝ}
-
-/-- A lower integral bound passes to net limits of antitone profiles,
-or even upper envelopes (using only eventual upper comparisons). -/
-lemma pass_integral {ι : Type*} {L : Filter ι} [L.NeBot] (fᵢ : ι → ℝ → ℝ)
-    (hfᵢ : ∀ᶠ i in L, Antitone (fᵢ i))
-    (hf : Antitone f)
-    (point : ∀ x z, f x < z → ∀ᶠ i in L, fᵢ i x ≤ z)
-    (hab : a ≤ b) {v : ℝ}
-    (bound : ∀ᶠ i in L, v ≤ ∫ u in a..b, fᵢ i u) :
-    v ≤ ∫ u in a..b, f u := by
-  by_contra! h
-  have cmp := Darboux.integral_sub_lt (u := fᵢ) (v := fun _ => f) hab (hf.antitoneOn _)
-    (hfᵢ.mono fun _ hi => hi.antitoneOn _) (Eventually.of_forall fun _ => hf.antitoneOn _)
-    (fun x y _ _ z hz => (point x (z + f y) (sub_lt_iff_lt_add.mp hz)).mono
-      fun _ hi => sub_le_iff_le_add.mpr hi) (sub_pos.mpr h)
-  obtain ⟨i, hi, hv⟩ := (cmp.and bound).exists
-  exact (sub_lt_sub_iff_right _ |>.mp hi).not_ge hv
 
 lemma integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ)
     (h : ∀ x y, 0 ≤ x → x ≤ y → (y - x) * f y ≤ ℓ y - ℓ x)
@@ -121,12 +103,17 @@ lemma freedom (hc : R.Calibrated) (h : R.Book X)
   obtain ⟨v, h₁, h₂⟩ := ((eventually_last hc h hd hdw hz).and (eventually_gt_atTop 0)).exists
   exact h₁.not_ge (density_le _ h₂)
 
-lemma eventually_density (hc : R.Calibrated) (h : R.Book X)
-    {z : ℝ} (hz : density X < z) :
-    ∀ᶠ v in atTop, len (X v) / v < z := by
-  obtain ⟨w, hw, hz'⟩ := density_witness hz
-  refine eventually_last hc h hw le_rfl ?_
-  rwa [hc.last_self hw.le (h.bound hw.le)]
+/-- The infimum of the densities at positive widths is also their limit.
+A single width near the infimum bounds all sufficiently long tapes. -/
+lemma tendsto_density (hc : R.Calibrated) (h : R.Book X) :
+    Tendsto (fun v => len (X v) / v) atTop (𝓝 (density X)) := by
+  refine tendsto_order.mpr ⟨?_, ?_⟩
+  · intro z hz
+    exact (eventually_gt_atTop 0).mono fun _ hv => hz.trans_le (density_le X hv)
+  · intro z hz
+    obtain ⟨w, hw, hz'⟩ := density_witness hz
+    refine eventually_last hc h hw le_rfl ?_
+    rwa [hc.last_self hw.le (h.bound hw.le)]
 
 end Density
 
@@ -240,10 +227,7 @@ lemma η_left {t z : ℝ} (hz : A.η t < z) : ∃ s, s < t ∧ A.η s < z := by
   obtain ⟨s, hs⟩ := (lim.eventually (gt_mem_nhds hwz)).exists
   exact ⟨s, s.property, (density_le (A.K s) hw).trans_lt hs⟩
 
-/-! Survival integral. Finite test sets first tend to the cut for
-all tests (passing the integral by 'pass_integral'); then pass again
-with w → ∞ by the asymptotic density bound. -/
-
+/-- At fixed width the surviving cut decreases to the intersection over all tests. -/
 lemma survival_K (hw : A.c ≤ w) :
     A.R.ρ * w * A.mean ≤ ∫ t in (0:ℝ)..A.c, len (A.K t w) := by
   classical
@@ -259,22 +243,20 @@ lemma survival_K (hw : A.c ≤ w) :
     have h (s) := le_alive_iff.mp (hu (Set.mem_range_self s))
     refine le_alive_iff.mpr ⟨(h ∅).1, fun τ hτ => (h {τ}).2 τ ?_⟩
     exact Finset.mem_filter.mpr ⟨by simp, hτ⟩
-  refine pass_integral (L := atTop) (fun s t => len (F s t))
-    (.of_forall fun _ => A.R.len_alive_anti ..)
-    (fun _ _ h => len_mono (A.K_anti h w)) ?_ A.hc.le ?_
-  · intro t z hz
-    exact ((continuous_len.tendsto _).comp (lim t)).eventually (ge_mem_nhds hz)
+  refine ge_of_tendsto (Darboux.tendsto_integral (f := fun s t => len (F s t))
+    (g := fun t => len (A.K t w)) (l := atTop) A.hc.le ?_ ?_) ?_
+  · exact .of_forall fun _ => (A.R.len_alive_anti ..).antitoneOn _
+  · exact fun t _ => (continuous_len.tendsto _).comp (lim t)
   · exact .of_forall fun s =>
       A.survives w hw (s.filter valid) fun _ h => (Finset.mem_filter.mp h).2
 
+/-- Divide the survival inequality by the width and let the width tend to infinity. -/
 lemma survival_η :
     A.R.ρ * A.mean ≤ ∫ t in (0:ℝ)..A.c, A.η t := by
-  refine pass_integral (L := atTop) (fun w t => len (A.K t w) / w)
-    ?_ A.η_anti ?_ A.hc.le ?_
+  refine ge_of_tendsto (Darboux.tendsto_integral (f := fun w t => len (A.K t w) / w)
+    (g := A.η) (l := atTop) A.hc.le ?_ (fun t _ => tendsto_density A.hR (A.K_book t))) ?_
   · filter_upwards [eventually_ge_atTop 0] with w hw
-    exact fun _ _ h => div_le_div_of_nonneg_right (len_mono (A.K_anti h w)) hw
-  · intro t z hz
-    exact (eventually_density A.hR (A.K_book t) hz).mono fun _ h => h.le
+    exact fun _ _ _ _ h => div_le_div_of_nonneg_right (len_mono (A.K_anti h w)) hw
   · filter_upwards [eventually_ge_atTop A.c] with w hw
     rw [intervalIntegral.integral_div, le_div_iff₀ (A.hc.trans_le hw), mul_right_comm]
     exact A.survival_K hw

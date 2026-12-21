@@ -15,7 +15,7 @@ the two endpoints of each subinterval needs to hold eventually.
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Darboux
-open Filter MeasureTheory Set
+open Filter MeasureTheory Set Topology
 
 variable {a b d : ℝ}
 
@@ -93,5 +93,27 @@ theorem integral_sub_lt {ι : Type*} {L : Filter ι} {u v : ι → ℝ → ℝ} 
     rw [← intervalIntegral.integral_add_adjacent_intervals (int h le_rfl hx) (int h hx hxy),
       ← intervalIntegral.integral_add_adjacent_intervals (int k le_rfl hx) (int k hx hxy)]
     linarith only [l, r]
+
+/-- Pointwise limits commute with integration on a finite interval for eventually
+antitone profiles. A single finite subdivision works for the whole filter. -/
+theorem tendsto_integral {ι : Type*} {f : ι → ℝ → ℝ} {g : ℝ → ℝ} {l : Filter ι} [l.NeBot]
+    (hab : a ≤ b) (hm : ∀ᶠ i in l, AntitoneOn (f i) (Ici a))
+    (ht : ∀ x, a ≤ x → Tendsto (fun i => f i x) l (𝓝 (g x))) :
+    Tendsto (fun i => ∫ x in a..b, f i x) l (𝓝 (∫ x in a..b, g x)) := by
+  have gm : AntitoneOn g (Ici a) :=
+    fun _ hx _ hy h => le_of_tendsto_of_tendsto (ht _ hy) (ht _ hx)
+      (hm.mono (fun _ hm => hm hx hy h))
+  refine Metric.tendsto_nhds.mpr fun ε hp => ?_
+  -- Apply the same endpoint comparison in both directions.
+  have fixed : ∀ᶠ _ in l, AntitoneOn g (Ici a) := Eventually.of_forall fun _ => gm
+  have upper := integral_sub_lt (u := f) (v := fun _ => g) hab gm hm fixed
+    (fun x y hx _ z hz => (((ht x hx).sub_const (g y)).eventually_lt_const hz).mono
+      fun _ hi => hi.le) hp
+  have lower := integral_sub_lt (u := fun _ => g) (v := f) hab gm fixed hm
+    (fun x y hx hxy z hz => (((ht y (hx.trans hxy)).const_sub (g x)).eventually_lt_const hz).mono
+      fun _ hi => hi.le) hp
+  filter_upwards [upper, lower] with i up lo
+  rw [Real.dist_eq, abs_lt]
+  exact ⟨by linarith only [lo], up⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Darboux

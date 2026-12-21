@@ -26,9 +26,6 @@ lemma tendsto_integral_anti {ι : Type*} {f : ι → ℝ → ℝ} {g : ℝ → �
     (hm : ∀ᶠ i in l, AntitoneOn (f i) (Ici 0) ∧ ∀ x, C ≤ x → f i x = 0)
     (ht : ∀ x, 0 ≤ x → Tendsto (fun i => f i x) l (𝓝 (g x))) :
     Tendsto (fun i => ∫ x in Ioi (0:ℝ), f i x) l (𝓝 (∫ x in Ioi (0:ℝ), g x)) := by
-  have gm : AntitoneOn g (Ici 0) :=
-    fun _ hx _ hy h => le_of_tendsto_of_tendsto (ht _ hy) (ht _ hx)
-      (hm.mono (fun _ hm => hm.1 hx hy h))
   have gz (x) (hx : C ≤ x) : g x = 0 :=
     tendsto_nhds_unique (ht x (hc.trans hx)) (tendsto_const_nhds.congr'
       (hm.mono (fun _ hm => (hm.2 x hx).symm)))
@@ -37,19 +34,9 @@ lemma tendsto_integral_anti {ι : Type*} {f : ι → ℝ → ℝ} {g : ℝ → �
     rw [intervalIntegral.integral_of_le hc]
     exact setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi Ioc_subset_Ioi_self
       (fun x hx => h _ (le_of_not_ge (fun e => hx.2 ⟨hx.1,e⟩)))
-  refine Metric.tendsto_nhds.mpr fun ε hp => ?_
-  -- Apply the same endpoint comparison in both directions.
-  have anti := hm.mono fun _ h => h.1
-  have fixed : ∀ᶠ _ in l, AntitoneOn g (Ici 0) := Eventually.of_forall fun _ => gm
-  have upper := Darboux.integral_sub_lt (u := f) (v := fun _ => g) hc gm anti fixed
-    (fun x y hx _ z hz => (((ht x hx).sub_const (g y)).eventually_lt_const hz).mono
-      fun _ hi => hi.le) hp
-  have lower := Darboux.integral_sub_lt (u := fun _ => g) (v := f) hc gm fixed anti
-    (fun x y hx hxy z hz => (((ht y (hx.trans hxy)).const_sub (g x)).eventually_lt_const hz).mono
-      fun _ hi => hi.le) hp
-  filter_upwards [hm, upper, lower] with i h up lo
-  rw [Real.dist_eq, eq h.2, eq gz, abs_lt]
-  exact ⟨by linarith only [lo], up⟩
+  rw [eq gz]
+  refine (Darboux.tendsto_integral hc (hm.mono fun _ h => h.1) ht).congr' ?_
+  exact hm.mono fun _ h => (eq h.2).symm
 
 /-! ## Scaling a kernel -/
 
