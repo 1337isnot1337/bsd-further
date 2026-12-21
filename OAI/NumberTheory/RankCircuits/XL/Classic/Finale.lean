@@ -50,7 +50,8 @@ theorem first : note 1 f ≠ 0 := by
   apply ne
   exact unique hf.level.sheet Fixed.zero fun n _ => by rw [hf.melody ne hA n, h, mul_zero, map_zero]
 
-private theorem finale (e : irat (mirror N) • f = f ∨ irat (mirror N) • f = -f) : A.StrongAt N := by
+private theorem finale {w : ℂ} (hw : w ^ 2 = 1) (e : irat (mirror N) • f = -w • f)
+    : A.StrongAt N := by
   have h₁ := hf.first ne hA
   let t := (note 1 f)⁻¹ • f
   have ht : Lead A N t := hf.smul _
@@ -60,25 +61,26 @@ private theorem finale (e : irat (mirror N) • f = f ∨ irat (mirror N) • f 
     fun q ng => (hf.ram ne hA (mt (hf.good ne hA q).mpr ng)).2.1,
     (t 1).cuspForm ht.level.tone (ht.cusp 1),
     ?_,
-    ?_
-  ⟩
+    w,
+    hw,
+    ?_⟩
   · rw [← show notes t = fun n => (A.coeff n : ℂ) by
       funext n
       rw [← note_eq, map_smul, hf.melody ne hA n, smul_eq_mul, mul_left_comm, inv_mul_cancel₀ h₁,
         mul_one]]
     exact ht.level.sheet.score
-  · rw [Tone.coe_cuspForm, ← mirror_eval]
-    unfold t
-    rw [smul_comm (irat _)]
-    rcases e with e | e
-    · left; rw [e]
-    · right; rw [e, smul_neg, Sect.neg_apply, map_neg]
+  · have eigen : irat (mirror N) • t = -w • t := by
+      unfold t
+      rw [smul_comm (irat _), e, smul_comm _ (-w)]
+    rw [Tone.coe_cuspForm, ← mirror_eval, eigen, Sect.smul_apply, map_smul]
 
 theorem strong : A.StrongAt N := by
   by_cases e : irat (mirror N) • f = f
-  · exact hf.finale ne hA (.inl e)
+  · exact hf.finale ne hA (w := -1) (by norm_num) (by simpa using e)
+  -- Otherwise the difference is a nonzero vector with Fricke eigenvalue −1.
   have ht := (hf.move _ hf.level.mirror).sub hf
-  exact ht.finale (sub_ne_zero.mpr e) hA (.inr (by rw [smul_sub, mirror_twice, neg_sub]))
+  refine ht.finale (sub_ne_zero.mpr e) hA (w := 1) (one_pow _) ?_
+  rw [smul_sub, mirror_twice, neg_smul, one_smul, neg_sub]
 
 end Lead
 
