@@ -203,9 +203,30 @@ lemma finite_map [IsFiniteMeasureOnCompacts ν] (hf : IsProperMap f) :
     rw [Measure.map_apply hf.continuous.measurable hK.measurableSet]
     exact (hf.isCompact_preimage hK).measure_lt_top
 
+/--
+To compare two measures on a closed interval it suffices to compare
+the open and closed intervals with the same endpoints. Enlarge the
+interval a little at both ends inside an open neighborhood.
+-/
+private lemma closed_interval_le {ρ σ : Measure ℝ} [IsFiniteMeasureOnCompacts σ]
+    (h : ∀ ⦃x y⦄, x < y → ρ (Ioo x y) ≤ σ (Icc x y))
+    {a b : ℝ} (hab : a ≤ b) : ρ (Icc a b) ≤ σ (Icc a b) := by
+  by_contra! lt
+  obtain ⟨O, hO, ho, hlt⟩ := (Icc a b).exists_isOpen_lt_of_lt (μ := σ) _ lt
+  obtain ⟨x, hx, left⟩ := mem_nhdsLE_iff_exists_Icc_subset.mp
+    (nhdsWithin_le_nhds (ho.mem_nhds (hO (left_mem_Icc.mpr hab))))
+  obtain ⟨y, hy, right⟩ := mem_nhdsGE_iff_exists_Icc_subset.mp
+    (nhdsWithin_le_nhds (ho.mem_nhds (hO (right_mem_Icc.mpr hab))))
+  have sub : Icc x y ⊆ O := by
+    rw [← Icc_union_Icc_eq_Icc (hx.le.trans hab) hy.le, ← Icc_union_Icc_eq_Icc hx.le hab]
+    exact union_subset (union_subset left hO) right
+  exact hlt.not_ge ((measure_mono (Icc_subset_Ioo hx hy)).trans
+    ((h ((hx.trans_le hab).trans hy)).trans (measure_mono sub)))
+
+/-- Convergence on every half-open interval implies vague convergence,
+even when the limiting measure has atoms. -/
 lemma of_Ioc {μ : ι → Measure ℝ} {ν : Measure ℝ}
     [∀ i, IsFiniteMeasureOnCompacts (μ i)] [IsFiniteMeasureOnCompacts ν]
-    [NullSingletonClass ν]
     (h : ∀ ⦃a b : ℝ⦄, a < b →
       Tendsto (fun i ↦ (μ i).real (Ioc a b)) l (𝓝 (ν.real (Ioc a b)))) :
     VagueTendsto μ l ν := by
@@ -227,26 +248,24 @@ lemma of_Ioc {μ : ι → Measure ℝ} {ν : Measure ℝ}
       Tendsto (fun i ↦ μ i (Ioc a b)) U.toFilter (𝓝 (ν (Ioc a b))) := by
     simpa only [Function.comp_def, Measure.real, ENNReal.ofReal_toReal measure_Ioc_lt_top.ne]
       using (ENNReal.continuous_ofReal.tendsto _).comp ((h hab).mono_left hU)
-  have : NullSingletonClass m := by
-    constructor
-    intro x
-    by_contra hx
-    obtain ⟨c,hc,hcm⟩ := exists_between (pos_iff_ne_zero.mpr hx)
-    obtain ⟨s,hxs,ho,hs⟩ := ({x} : Set ℝ).exists_isOpen_lt_of_lt (μ := ν) c (by simpa)
-    obtain ⟨a,b,hx',hab⟩ := mem_nhds_iff_exists_Ioo_subset.mp
-      (ho.mem_nhds (singleton_subset_iff.mp hxs))
-    obtain ⟨y,hxy,hyb⟩ := exists_between hx'.2
-    have hm' : c < m (Ioo a y) :=
-      hcm.trans_le (measure_mono (singleton_subset_iff.mpr ⟨hx'.1,hxy⟩))
-    have hn : ν (Ioc a y) < c :=
-      lt_of_le_of_lt (measure_mono (fun _ hz ↦ hab ⟨hz.1,lt_of_le_of_lt hz.2 hyb⟩)) hs
-    obtain ⟨i, hi, hi'⟩ := ((hm.open_lower isOpen_Ioo hm').and
-      ((ht (hx'.1.trans hxy)).eventually (gt_mem_nhds hn))).exists
-    exact hi.not_ge ((measure_mono Ioo_subset_Ioc_self).trans hi'.le)
-  have heq := m.ext_of_Ioc ν fun a b hab ↦ tendsto_nhds_unique
-    (hm.measure (Metric.isBounded_Ioc _ _)
-      (by rw [frontier_Ioc hab]; exact ((finite_singleton b).insert a).measure_zero _))
-    (ht hab)
+  -- The half-open interval lies between its interior and its closure.
+  -- Portmanteau gives one comparison in each direction.
+  have heq := m.ext_of_Icc ν fun a b hab ↦ by
+    apply le_antisymm
+    · refine closed_interval_le (fun x y hxy ↦ ?_) hab
+      apply le_trans _ (measure_mono Ioc_subset_Icc_self)
+      apply le_of_forall_lt_imp_le_of_dense
+      intro c hc
+      apply ge_of_tendsto (ht hxy)
+      exact (hm.open_lower isOpen_Ioo hc).mono fun i hi ↦
+        hi.le.trans (measure_mono Ioo_subset_Ioc_self)
+    · refine closed_interval_le (fun x y hxy ↦ ?_) hab
+      apply le_trans (measure_mono Ioo_subset_Ioc_self)
+      apply le_of_forall_gt_imp_ge_of_dense
+      intro c hc
+      apply le_of_tendsto (ht hxy)
+      exact (hm.compact_upper isCompact_Icc hc).mono fun i hi ↦
+        (measure_mono Ioc_subset_Icc_self).trans hi.le
   exact heq ▸ hm
 
 end VagueTendsto

@@ -53,9 +53,6 @@ lemma tilt_volume {a b : ℝ} (hab : a < b) :
   exact (integral_eq_lintegral_of_nonneg_ae
     (Eventually.of_forall fun x ↦ (exp_pos x).le) continuous_exp.aestronglyMeasurable).symm
 
-private instance : NullSingletonClass (tilt volume) where
-  measure_singleton _ := withDensity_absolutelyContinuous _ _ (measure_singleton _)
-
 lemma integral_tilt (μ : Measure ℝ) (f : ℝ → ℝ) :
     ∫ x, (exp x)⁻¹ * f x ∂tilt μ = ∫ x, f x ∂μ := by
   rw [tilt, integral_withDensity_eq_integral_toReal_smul
