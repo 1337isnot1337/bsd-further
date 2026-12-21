@@ -227,7 +227,7 @@ theorem exchange (h : RowSES c A B D i p) (g : FrameBasis c)
     (((lift.neg hc).comp hc k.first.toIntegral)) (by
       rw [h.exact.eq]
       intro x hx
-      obtain ⟨z,_,rfl⟩ := mem_im.mp hx
+      obtain ⟨z, _, rfl⟩ := mem_im.mp hx
       refine mem_ker.mpr ⟨?_, ?_⟩
       · rw [h.last.on.src, comp_apply, Arr.neg_apply]
         apply Cut.neg_mem
@@ -254,15 +254,15 @@ theorem exchange (h : RowSES c A B D i p) (g : FrameBasis c)
     · intro z hz hz'
       -- The second coordinate lies in ker r. Injectivity of i fixes the first.
       rw [src_copair] at hz
-      obtain ⟨x,hx,y,hy,rfl⟩ := Ob.exists_zip hz
+      obtain ⟨x, hx, y, hy, rfl⟩ := Ob.exists_zip hz
       rw [copair_zip rfl rfl t] at hz'
       have e : i x = -u y := eq_neg_of_add_eq_zero_left hz'
       have zero : r y = 0 := by
         rw [← sq, comp_apply, ← neg_eq_iff_eq_neg.mpr e, map_neg,
           h.exact.toExact.apply_apply, neg_zero]
-      obtain ⟨w,hw,rfl⟩ := k.exact.toExact.lift (by rwa [k.last.on.src, ← a₂.src]) zero
+      obtain ⟨w, hw, rfl⟩ := k.exact.toExact.lift (by rwa [k.last.on.src, ← a₂.src]) zero
       have vx := h.exact.mono.inj (x := v w) (by wt) hx ((rel w).trans e.symm)
-      exact ⟨w, by rwa [src_pair,s], by rw [pair_apply s,vx,a₄.tgt,a₃.tgt,a₁.src,a₂.src]⟩
+      exact ⟨w, by rwa [src_pair, s], by rw [pair_apply s, vx, a₄.tgt, a₃.tgt, a₁.src, a₂.src]⟩
     · have e : ((S.η A).snd (S.η Y) ⊚ v.pair j).Mono := by
         rw [snd_comp_pair a₄.tgt a₃.tgt s]
         exact k.exact.mono
@@ -271,11 +271,11 @@ theorem exchange (h : RowSES c A B D i p) (g : FrameBasis c)
       intro z hz
       rw [tgt_copair] at hz
       -- Lift p z through r first. The difference then lies in the image of i.
-      obtain ⟨y,_,ey⟩ := k.exact.epi.surj (y := p z) (by
+      obtain ⟨y, _, ey⟩ := k.exact.epi.surj (y := p z) (by
         rw [k.last.on.tgt, ← h.last.on.tgt]
         exact p.apply_mem _)
       have diff : p (z - u y) = 0 := by rw [map_sub, ← comp_apply, sq, ey, sub_self]
-      obtain ⟨x,hx,ex⟩ := h.exact.toExact.lift
+      obtain ⟨x, hx, ex⟩ := h.exact.toExact.lift
         (by rw [← h.exact.mid]; exact Cut.sub_mem _ hz (by wt)) diff
       refine ⟨i.src.zip u.src x y, by rw [src_copair]; exact Ob.zip_mem .., ?_⟩
       rw [copair_zip rfl rfl t, ex, sub_add_cancel]
@@ -286,8 +286,8 @@ theorem exchange (h : RowSES c A B D i p) (g : FrameBasis c)
 
 private lemma extend [C.Ab] (hc : c.Law) {q} (full : c.Full q)
     (hp : c.Tight B D p) (m : p.Epi) : ∃ A i, RowSES c A B D i p := by
-  exact ⟨_,_, full.incl (hp.ker hc), hp, by
-    refine ⟨⟨by rw [Ob.tgt_incl,hp.on.src], ?_⟩, Ob.mono_incl .., m⟩
+  exact ⟨_, _, full.incl (hp.ker hc), hp, by
+    refine ⟨⟨by rw [Ob.tgt_incl, hp.on.src], ?_⟩, Ob.mono_incl .., m⟩
     exact Ob.im_incl (by rw [← hp.on.src]; exact p.ker_le_full)⟩
 
 private lemma ker_row (hc : c.Law)
@@ -298,7 +298,7 @@ private lemma ker_row (hc : c.Law)
   have je := k.exact
   have ue := l.exact
   have pm := h.last.on.tgt.trans k.last.on.src.symm
-  obtain ⟨v,hv,ev⟩ := factor hc l.first ue.mono h.first.toIntegral (by
+  obtain ⟨v, hv, ev⟩ := factor hc l.first ue.mono h.first.toIntegral (by
     rw [ie.eq, ue.eq]
     exact ker_le_ker_comp ..)
   obtain ⟨w,hw,ew⟩ := factor hc k.first je.mono
@@ -312,7 +312,7 @@ private lemma ker_row (hc : c.Law)
     have vu := hv.on.tgt.trans l.first.on.src.symm
     refine ⟨⟨mid, ?_⟩, ?_, ?_⟩
     · apply (ue.mono.map_inj (by rw [← vu]; exact v.im_le_full)
-        (by rw [← vu,mid]; exact w.ker_le_full)).mp
+        (by rw [← vu, mid]; exact w.ker_le_full)).mp
       rw [← im_comp, ev, ie.eq, ← je.mono.ker_comp wj, ew, ker_comp up,
         map_comap, ue.eq, inf_eq_right.mpr (ker_le_ker_comp ..)]
     · exact Mono.of_comp (g := u) (by rw [ev]; exact ie.mono)

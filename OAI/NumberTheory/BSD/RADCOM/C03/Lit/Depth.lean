@@ -63,11 +63,11 @@ lemma ker_patch_le_ker_down (p : 0 ≤ t) (le : t ≤ h)
     Place.step_eq_outgoing, sub_zero, Place.shift_zero] at k
   rw [← (W.place r).ker_outgoing_red p le (W.lit.bundle ha.src)]
   intro x hx
-  obtain ⟨y,_,hy⟩ := Arr.mem_im.mp hx.2
+  obtain ⟨y, _, hy⟩ := Arr.mem_im.mp hx.2
   have eq := Arr.congr_apply k x
   have z := (Arr.mem_ker.mp hx.1).2
-  simp only [Arr.comp_apply,z,map_zero] at eq
-  refine Arr.mem_ker.mpr ⟨?_,?_⟩
+  simp only [Arr.comp_apply, z, map_zero] at eq
+  refine Arr.mem_ker.mpr ⟨?_, ?_⟩
   · simpa using (Arr.mem_ker.mp hx.1).1
   · rw [← hy] at eq ⊢
     have idem := Arr.congr_apply (W.project_idem l S) y

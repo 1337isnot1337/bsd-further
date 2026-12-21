@@ -136,7 +136,7 @@ private lemma exists_correct : ∃ v, Correct ω v := by
     rw [← e, Arr.comp_id (by wt)]
     apply Arr.ext (by wt) (by wt)
     intro x
-    obtain ⟨y,_,hy⟩ := Arr.mem_im.mp (A.incl_apply_mem U x)
+    obtain ⟨y, _, hy⟩ := Arr.mem_im.mp (A.incl_apply_mem U x)
     rw [Arr.comp_apply, ← hy]
     exact Arr.congr_apply (W.project_idem a S) y
 

@@ -25,7 +25,7 @@ private def send (M : X.Mat Y) : a.H.Mat b.H := b.i ⊚ₘ M ⊚ₘ a.p
 private def rep (M : X.Mat Y) : W.G.Arr := b.dn ⊚ L.map (send a b M) ⊚ a.up
 
 private lemma rep_on (M : X.Mat Y) : rep a b M :ₒ W.η.ob a.obj ⟶ W.η.ob b.obj := by
-  exact ⟨a.up_on.src,b.dn_on.tgt⟩
+  exact ⟨a.up_on.src, b.dn_on.tgt⟩
 
 namespace Valid
 
@@ -35,9 +35,9 @@ private lemma raw (ha : a.Valid) (hb : b.Valid) (m : M.Global g) : (send a b M).
   ⟨ha.basic,hb.basic,hb.i.comp (m.comp ha.p)⟩
 
 private lemma mono (ha : a.Valid) : a.up.Mono :=
-  mono_of_left_inv (g := a.dn) (by rw [ha.du,a.up_on.src])
+  mono_of_left_inv (g := a.dn) (by rw [ha.du, a.up_on.src])
 private lemma epi (ha : a.Valid) : a.dn.Epi :=
-  epi_of_right_inv (g := a.up) (by rw [ha.du,a.dn_on.tgt])
+  epi_of_right_inv (g := a.up) (by rw [ha.du, a.dn_on.tgt])
 
 private lemma sent_id (ha : a.Valid) :
     L.map (send a a X.id) = a.up ⊚ a.dn := by

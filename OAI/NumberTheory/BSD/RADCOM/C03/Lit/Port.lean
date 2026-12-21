@@ -18,8 +18,8 @@ public lemma Integral.split_idem {A f} (h : W.Integral A A f) (e : f ⊚ f = f) 
   rw [e] at k
   obtain ⟨u,v,uv,ep,m,fact⟩ := exists_epi_mono_fact (W.lift A A f)
   have l := W.lift_on A A f
-  have i : v :ₒ v.src ⟶ A := ⟨rfl,(congrArg Arr.tgt fact).trans l.tgt⟩
-  have p : u :ₒ A ⟶ v.src := ⟨(congrArg Arr.src fact).trans l.src,uv⟩
+  have i : v :ₒ v.src ⟶ A := ⟨rfl, (congrArg Arr.tgt fact).trans l.tgt⟩
+  have p : u :ₒ A ⟶ v.src := ⟨(congrArg Arr.src fact).trans l.src, uv⟩
   have split : u ⊚ v = v.src.id := by
     refine m.cancel uv rfl ?_
     refine ep.cancel uv uv ?_
@@ -34,8 +34,8 @@ public lemma Neutral.of_split {A B i p} (n : W.Neutral A)
   have t : i ⊚ p :ₒ A ⟶ A := by wt
   have u := (Cut.narrow_im (P := W.Neutral) (i ⊚ p)
     (by rwa [t.src]) (by rwa [t.tgt])).sub n
-  have ep : p.Epi := epi_of_right_inv (g := i) (by rw [e,hp.tgt])
-  have m : i.Mono := mono_of_left_inv (g := p) (by rw [e,hi.src])
+  have ep : p.Epi := epi_of_right_inv (g := i) (by rw [e, hp.tgt])
+  have m : i.Mono := mono_of_left_inv (g := p) (by rw [e, hi.src])
   have sub : (i ⊚ p).im ≤ A.full := by wt
   have iso := iso_into m (A.mono_incl (i ⊚ p).im) (by wt)
     (by rw [Ob.im_incl sub, ep.im_comp (by wt)])
