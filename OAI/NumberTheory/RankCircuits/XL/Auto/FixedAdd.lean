@@ -81,12 +81,6 @@ lemma Centered.sub (hx : Centered x) (hy : Centered y) : Centered (x - y) := by
   rw [sub_eq_add_neg]
   exact hx.add hy.neg
 
-def centeredGroup (X : Type*) [AddCommGroup X] [DistribMulAction GA X] : AddSubgroup X where
-  carrier := {x | Centered x}
-  zero_mem' := Centered.zero
-  add_mem' := Centered.add
-  neg_mem' := Centered.neg
-
 lemma Centered.smul {R : Type*} [SMul R X] [SMulCommClass GA R X]
     (h : Centered x) (r : R) : Centered (r • x) :=
   fun _ hg => by rw [smul_comm _ r, h _ hg]
