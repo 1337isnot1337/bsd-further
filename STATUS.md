@@ -126,6 +126,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 07a25252 | 13,637 | 1,838,874 | 70,372,978 | 250,094 (11.97%) |
 | Main, 13f62c1d | 13,624 | 1,835,198 | 70,247,534 | 253,770 (12.15%) |
 | Main, d95e2251 | 13,622 | 1,834,848 | 70,235,927 | 254,120 (12.16%) |
+| Main, c8416ebc | 13,622 | 1,830,036 | 70,157,896 | 258,932 (12.40%) |
 
 Between [814c1991](https://github.com/1337isnot1337/bsd-further/commit/814c1991eb3c98cd75f0dce2cfbd8e0ee84b62e4) and [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707), [Jack McCarthy (Deicyde)](https://github.com/1337isnot1337/bsd-further/pull/224) reformatted 6,376 files. Of the 8,377 extra lines, 3,933 carry source notices and 4,444 come from layout changes.
 
@@ -157,6 +158,8 @@ In the rank arguments, Mack Ianni [simplified descent for ring maps](https://git
 
 OpenAI Codex and Cinna Davis [applied the cover estimates directly in C10](https://github.com/1337isnot1337/bsd-further/pull/304) and [proved carry and borrow bounds together](https://github.com/1337isnot1337/bsd-further/pull/311). They also [reflected the interval to bound both endpoint errors](https://github.com/1337isnot1337/bsd-further/pull/310) and [compared adjacent secants before passing to the limit](https://github.com/1337isnot1337/bsd-further/pull/312).
 
+In [PR #315](https://github.com/1337isnot1337/bsd-further/pull/315), Claude removed unused options, namespace openings and proof steps from 2,978 files. The two commits also credit Claude Fable 5.2. The change removed 5,663 lines and added 851 source notices, saving 4,812 lines overall.
+
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
 ## Where the savings came from
@@ -175,7 +178,9 @@ These are cumulative physical source counts, including blank lines and comments.
 
 ## Verification boundary
 
-At [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707), after [PR #224](https://github.com/1337isnot1337/bsd-further/pull/224), the [Lean build](https://github.com/1337isnot1337/bsd-further/actions/runs/50699502548/job/156474635267) covered all 13,665 project modules. It compiled 12,115 and reused 1,550 matching results. Lean checked the statement of `WeierstrassCurve.Affine.Rat.weakBSD` and reported only `propext`, `Classical.choice` and `Quot.sound`. The later source counts include proof changes outside this build.
+The [Lean check](https://github.com/1337isnot1337/bsd-further/actions/runs/50731854306/job/156554667894) for [PR #315](https://github.com/1337isnot1337/bsd-further/pull/315) covered all 13,622 modules at [c8416ebc](https://github.com/1337isnot1337/bsd-further/commit/c8416ebcdb62d6f7e8574ac95ab25c368a651442). It compiled 842 modules and reused 12,780 matching results. The build kept all 2,978 edited files. Lean checked the conclusion of `WeierstrassCurve.Affine.Rat.weakBSD` and found no axioms outside `propext`, `Classical.choice` and `Quot.sound`.
+
+At [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707), after [PR #224](https://github.com/1337isnot1337/bsd-further/pull/224), the [Lean build](https://github.com/1337isnot1337/bsd-further/actions/runs/50699502548/job/156474635267) covered all 13,665 project modules. It compiled 12,115 and reused 1,550 matching results. Lean checked the statement of `WeierstrassCurve.Affine.Rat.weakBSD` and reported only `propext`, `Classical.choice` and `Quot.sound`.
 
 At [98fdc3b8](https://github.com/1337isnot1337/bsd-further/commit/98fdc3b8f17e96510082eceb8211b566833289e7), the [Lean check](https://github.com/1337isnot1337/bsd-further/actions/runs/50693558103/job/156430143303) verified all 13,678 modules, including the shared cost argument from [PR #4](https://github.com/1337isnot1337/bsd-further/pull/4). The theorem `WeierstrassCurve.Affine.Rat.weakBSD` used only `propext`, `Classical.choice` and `Quot.sound`.
 
