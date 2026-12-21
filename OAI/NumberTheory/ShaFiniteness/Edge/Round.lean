@@ -20,7 +20,7 @@ open OAI.NumberTheory.HeckeWeil.AR MeasureTheory Real Filter Topology
 universe u
 variable (p : Param)
 
-@[money_unfold] def δ : ℝ := 1 / p.P ^ 3000
+def δ : ℝ := 1 / p.P ^ 3000
 
 lemma δ_pos : 0 < δ p := one_div_pos.mpr (pow_pos p.P_pos _)
 

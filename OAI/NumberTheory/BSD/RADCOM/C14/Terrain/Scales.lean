@@ -13,28 +13,28 @@ open OAI.NumberTheory.ShaFiniteness Real Set Filter
 variable (p : Param)
 
 /-- Horizontal marker width. -/
-@[money_unfold] def A : ℝ := p.A0
+def A : ℝ := p.A0
 
 /-- Upper cone-test threshold. -/
-@[money_unfold] def gate : ℝ := p.P ^ (-0.2 : ℝ)
+def gate : ℝ := p.P ^ (-0.2 : ℝ)
 
 /-- Grid sector depth at marker width w. -/
-@[money_unfold] def grain (w : ℝ) : ℝ := w / (p.D : ℝ)^2
+def grain (w : ℝ) : ℝ := w / (p.D : ℝ)^2
 
 /-- Total grid sector depth on the horizontal side. -/
-@[money_unfold] def baseD : ℝ := p.d * grain p (A p)
+def baseD : ℝ := p.d * grain p (A p)
 
 /-- Score range height. -/
-@[money_unfold] def height (w : ℝ) : ℝ := p.P * p.d * grain p w
+def height (w : ℝ) : ℝ := p.P * p.d * grain p w
 
 /-- Relative width loss. -/
-@[money_unfold] def loss (w c : ℝ) : ℝ := p.d * A p * c / w
+def loss (w c : ℝ) : ℝ := p.d * A p * c / w
 
 /-- Cone-test increment corresponding to one age step. -/
-@[money_unfold] def tick (n : ℕ) : ℝ := 2 / p.P / n
+def tick (n : ℕ) : ℝ := 2 / p.P / n
 
 /-- Total vertical mesh rounding allowance. -/
-@[money_unfold] def bump (w : ℝ) (m : ℕ) : ℝ := p.d * (grain p w / m)
+def bump (w : ℝ) (m : ℕ) : ℝ := p.d * (grain p w / m)
 
 /-- Vertical width works for weight c. -/
 structure Wide (w c H : ℝ) : Prop where

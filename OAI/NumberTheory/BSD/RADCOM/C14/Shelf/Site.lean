@@ -72,9 +72,9 @@ theorem site_coh (j) {r i k} (h : t.code r i = t.code r k) :
   exact (mul_le_of_le_one_left (NFlag.d₂_nonneg ..)
     (inv_le_one_of_one_le₀ b.size_lb)).trans (b.torch.coh r i k h)
 
-@[money_unfold] def dropTemp (p : Param) := 1 / p.P^3000
-@[money_unfold] def bodyTemp (p : Param) := temp p - dropTemp p
-@[money_unfold] def bodyRate (p : Param) := 1/2 + 4 * dropTemp p
+def dropTemp (p : Param) := 1 / p.P^3000
+def bodyTemp (p : Param) := temp p - dropTemp p
+def bodyRate (p : Param) := 1/2 + 4 * dropTemp p
 
 omit [BackAPI] in
 theorem dropTemp_pos (p : Param) : 0 < dropTemp p := one_div_pos.mpr (pow_pos p.P_pos _)

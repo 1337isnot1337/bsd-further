@@ -134,7 +134,7 @@ section
 variable (p : Param)
 
 /-- Thermal exponents `ρ`, `θ` sum to one. -/
-@[money_unfold] def θ : ℝ := 1 / p.P^80
+def θ : ℝ := 1 / p.P^80
 
 def ρ : ℝ := 1 - θ p
 
@@ -142,25 +142,25 @@ def ρ : ℝ := 1 - θ p
 def K : ℝ := 1 / ρ p + 1 / θ p
 
 /-- Probe cap. -/
-@[money_unfold] def M : ℝ := p.P^2
+def M : ℝ := p.P^2
 
 /-- Slack parameter for near-extremality. -/
-@[money_unfold] def δ : ℝ := 1 / p.P^1000
+def δ : ℝ := 1 / p.P^1000
 
 lemma ρ_add_θ : ρ p + θ p = 1 := sub_add_cancel _ _
 lemma θ_pos : 0 < θ p := one_div_pos.mpr (pow_pos p.P_pos _)
 
-@[money_add ρ] lemma ρ_half : 1/2 < ρ p := by
+lemma ρ_half : 1/2 < ρ p := by
   -- `θ = 1 / P ^ 80 ≤ 1 / 4`, since `4 / P ^ 80 ≤ 1`.
   have h := p.div_P_pow_le (c := 4) (a := 0) (b := 80) (by norm_num) (by norm_num)
   have : θ p ≤ 1 / 4 := by unfold θ; linear_combination (1 / 4 : ℝ) * h
   unfold ρ; linarith
 
-@[money_add ρ] lemma ρ_lt_one : ρ p < 1 := sub_lt_self _ (θ_pos p)
+lemma ρ_lt_one : ρ p < 1 := sub_lt_self _ (θ_pos p)
 
 lemma ρ_pos : 0 < ρ p := lt_trans (by norm_num) (ρ_half p)
 
-@[money_add K] lemma K_eq : K p = 1 / (ρ p * θ p) := by
+lemma K_eq : K p = 1 / (ρ p * θ p) := by
   unfold K
   have := θ_pos p
   have := ρ_pos p

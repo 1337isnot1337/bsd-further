@@ -3,7 +3,6 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import OAI.NumberTheory.HeckeWeil.Money
 
 @[expose] public section
 
@@ -19,31 +18,30 @@ structure Param where
   t : ℕ
   t_big : Real.exp 1e100 ≤ t
 
-attribute [money_add Param.t] Param.t_big
 
 def large : Filter Param := comap Param.t atTop
 
 namespace Param
 
-@[money_unfold] def a : ℕ := 200
-@[money_unfold] def A : ℕ := 2000
-@[money_unfold] def C : ℕ := 20000000
-@[money_unfold] def B : ℕ := 200000000
+def a : ℕ := 200
+def A : ℕ := 2000
+def C : ℕ := 20000000
+def B : ℕ := 200000000
 
 /-- To keep huge natural number powers opaque. -/
 opaque pow2Aux (n : ℕ) : { x : ℕ // x = 2 ^ n } := ⟨_, rfl⟩
 
 def r (u : Param) : ℕ := pow2Aux u.t
 
-@[money_add r] theorem r_eq (u : Param) : u.r = 2 ^ u.t := (pow2Aux _).2
+theorem r_eq (u : Param) : u.r = 2 ^ u.t := (pow2Aux _).2
 
-@[money_unfold] def X (u : Param) : ℝ := u.r
+def X (u : Param) : ℝ := u.r
 
-@[money_unfold] def P (u : Param) : ℝ := u.X ^ 100
+def P (u : Param) : ℝ := u.X ^ 100
 
-@[money_unfold] def h (u : Param) : ℝ := Real.log u.X
+def h (u : Param) : ℝ := Real.log u.X
 
-@[money_unfold] def L (u : Param) : ℝ := u.h * 100
+def L (u : Param) : ℝ := u.h * 100
 
 variable (u : Param)
 
@@ -61,7 +59,7 @@ theorem D_eq : u.D = u.r ^ (100 * B) := by
   rw [r_eq, ← pow_mul, D_dyadic]
   exact congrArg _ (Nat.mul_comm ..)
 
-@[money_add D] theorem D_real : (u.D : ℝ) = u.X ^ ((100 * B) : ℕ) := by
+theorem D_real : (u.D : ℝ) = u.X ^ ((100 * B) : ℕ) := by
   rw [D_eq, Nat.cast_pow]
   rfl
 
@@ -79,7 +77,7 @@ theorem d_eq : u.d = u.r ^ 10000 := by
   rw [r_eq, ← pow_mul, d_dyadic]
   exact congrArg _ (Nat.mul_comm ..)
 
-@[money_add d] theorem d_real : (u.d : ℝ) = u.X ^ (10000 : ℕ) := by
+theorem d_real : (u.d : ℝ) = u.X ^ (10000 : ℕ) := by
   rw [d_eq, Nat.cast_pow]
   rfl
 
@@ -97,7 +95,7 @@ theorem W_eq : u.W = u.r ^ 6000100 := by
   rw [r_eq, ← pow_mul, W_dyadic]
   exact congrArg _ (Nat.mul_comm ..)
 
-@[money_add W] theorem W_real : (u.W : ℝ) = u.X ^ (6000100 : ℕ) := by
+theorem W_real : (u.W : ℝ) = u.X ^ (6000100 : ℕ) := by
   rw [W_eq, Nat.cast_pow]
   rfl
 
@@ -114,7 +112,7 @@ theorem card_Γ : Nat.card u.Γ = u.D ^ 2 := by
 
 def g (u : Param) : ℝ := Real.log (Nat.card u.Γ)
 
-@[money_add g] theorem g_eq : u.g = (200 * (B : ℝ)) * u.h := by
+theorem g_eq : u.g = (200 * (B : ℝ)) * u.h := by
   rw [g, card_Γ, Nat.cast_pow, D_real, Real.log_pow, Real.log_pow, h]
   push_cast
   ring
