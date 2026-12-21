@@ -97,8 +97,7 @@ theorem paidFlag_of_on {s : Slot} (hs : s.Good k.f) {T : Grain z.G}
   refine ⟨h.within.fits lo hi, fun t => ?_⟩
   have tx : k.f.Mod (k.tax s) := k.mod_tax (by trop only [hs])
   have upper (V) : (k.body s 0).d V ≤ z.G.res (k.tax s+1) := by
-    open scoped Foam in foam only [tx]
-    trop only [k.body_upper hs k.f.mod_zero V]
+    rtrop only [tx, k.body_upper hs k.f.mod_zero V]
   exact h.mod_cut_of_upper lo hi width (fun V => (k.body s 0).d V)
     (k.paid_bot s) (k.paid_top hs) upper (by rtrop only [tx]) m t
 
