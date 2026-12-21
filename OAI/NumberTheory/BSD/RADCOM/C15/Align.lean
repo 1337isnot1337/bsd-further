@@ -8,7 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.LitMult.Wall
 
 `M.Align p q A B U V e` is difference alignment at thickness e.
 `M.Supported` is support on a family of rational labels at
-thickness 2 and low cost on arbitrarily distant simultaneous centers.
+thickness 2, with a common positive cost bound for every axis.
 -/
 
 @[expose] public section
@@ -55,7 +55,7 @@ Simultaneous endpoint support, with cost parameter R
 small relative to the squared centers.
 -/
 def Supported : Prop :=
-  ∀ R₀ : ℝ, ∃ R ≥ R₀, ∀ i : Fin a, ∃ c : ℚ,
+  ∃ R > (0 : ℝ), ∀ i : Fin a, ∃ c : ℚ,
     200 * (a : ℝ) * R ≤ (c : ℝ) ^ 2 ∧ M.SupportedAt (startPost i) R c
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

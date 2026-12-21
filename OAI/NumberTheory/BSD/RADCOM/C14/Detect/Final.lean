@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.SimultaneousReturns
 public import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Exit
@@ -245,7 +246,7 @@ public theorem conclusion
     [BackAPI] [Coh.Book.EncAPI] [StageExit] [Simultaneous] [Collision]
     [Readout] [Interference] [Resonance] : Mix.ReturnsThm := by
   constructor
-  intro T _ _ _ W _ _ _ Ps _ a M _ _ _ _ _ cfg pr hp C post dir
+  intro T _ _ _ W _ _ _ Ps _ a M _ _ _ _ _ cfg pr hp C post
   -- Fix optics, then error budget ε.
   have norm : (W.place pr).Normal := ⟨W.extended _, W.place_weight _⟩
   obtain ⟨B,f,h₀,Bpos,fpos,range,supply⟩ :=
@@ -264,16 +265,14 @@ public theorem conclusion
   have rate : Tendsto o.rate large atTop :=
     Param.tendsto_T.atTop_div_const (by exact_mod_cast ok.ω_pos)
 
-  -- One stage parameter and rate, all directions.
-  suffices h : ∀ᶠ p : Param in large, C < o.rate p ∧ ∀ i, ∃ c : ℤ,
-      C * o.rate p < (c : ℝ)^2 ∧ M.Returns (W.place pr) (o.rate p) c (post i) by
-    obtain ⟨p,largeR,per⟩ := h.exists
-    exact ⟨_,largeR,fun i => (per i).choose,fun i => (per i).choose_spec⟩
+  -- The rates tend to infinity on the same filter used for the estimates.
+  apply rate.frequently
+  apply Eventually.frequently
   filter_upwards [supply, eventually_large o, eventually_digit o B,
     err_vanish.eventually (ge_mem_nhds hε), eventual_jet_fee ready hε,
-    pay.eventually (ge_mem_nhds hε), dummy, rate.eventually (eventually_gt_atTop C)]
-    with p stage size digit err_ok jet_fee pay_ok dummy_ok high
-  refine ⟨high, fun i => ?_⟩
+    pay.eventually (ge_mem_nhds hε), dummy]
+    with p stage size digit err_ok jet_fee pay_ok dummy_ok
+  intro i
   obtain ⟨g,b,spark,rays,ranges⟩ := stage
   obtain ⟨t,far⟩ := far o p (C * o.rate p)
   obtain ⟨k,posts,apart⟩ := crews (post i) p.d
