@@ -114,22 +114,28 @@ omit h in
 private lemma deg_sq (hθ : sin θ = 0) : cos θ ^ 2 = 1 := by
   simpa [hθ] using sin_sq_add_cos_sq θ
 
+omit h in
+private lemma deg_periodic (hθ : sin θ = 0) : Function.Periodic cos (2 * θ) := by
+  intro t
+  simp [cos_add, cos_two_mul_eq_one_sub, sin_two_mul, hθ]
+
 private lemma solve_deg (hθ : sin θ = 0)
     (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
     (hM : ∀ j ∈ s, ∀ x, M j x o = M (j+1) (2 * cos θ * x) (M (j+2) (-x) o))
     {j : ℤ} (hj : j ∈ s) (x : ℝ) :
     M j x o = beam o M ((1-(j:ℝ)) * cos (j*θ) * x) (j * cos θ * cos (j*θ) * x) := by
+  have step (t : ℝ) : cos θ * cos (t + θ) = cos t := by
+    simpa [hθ, mul_comm] using (cos_sub (t + θ) θ).symm
   refine h.solve s hs hM (fun j => (1-(j:ℝ)) * cos (j*θ)) (fun j => j * cos θ * cos (j*θ))
     (by simp) ?_ ?_ ?_ j hj x
   · simpa [← sq] using deg_sq hθ
   all_goals
     intro k
     push_cast
-    rw [show (↑k + 2) * θ = (k*θ + θ) + θ by ring, show (↑k + 1) * θ = k*θ + θ by ring]
-    simp only [cos_add, hθ]
-    first
-    | linear_combination ((k:ℝ)-1) * cos (k*θ) * deg_sq hθ
-    | linear_combination -(k:ℝ) * cos θ * cos (k*θ) * deg_sq hθ
+    -- The cosine factors agree, leaving the midpoint identity for the affine coefficients.
+    rw [add_mul _ 2 θ, deg_periodic hθ _, add_mul _ 1 θ, one_mul,
+      mul_assoc 2, mul_left_comm (cos θ) _ (cos _), step]
+    ring
 
 private lemma beam_skew (hθ : sin θ = 0) (t : ℝ) : beam o M (-t) (t*cos θ) = o := by
   by_contra hne
@@ -141,16 +147,7 @@ private lemma beam_skew (hθ : sin θ = 0) (t : ℝ) : beam o M (-t) (t*cos θ) 
   let k : ℤ := 2 * n
   let x := t / (2*n)
   have ck : cos (k*θ) = 1 := by
-    clear hn hn0 x
-    induction n with
-    | zero => simp [k]
-    | succ n ih =>
-      dsimp [k]
-      push_cast
-      rw [show 2 * (↑n + 1) * θ = (2*n*θ + θ) + θ by ring]
-      simp only [cos_add, hθ, mul_zero, sub_zero]
-      rw [mul_assoc, ← sq, deg_sq hθ, mul_one]
-      simpa [k] using ih
+    simpa [k, mul_assoc, mul_left_comm] using (deg_periodic hθ).nat_mul_eq n
   have hx : (k:ℝ) * x = t := by
     dsimp [x, k]
     push_cast
@@ -181,11 +178,16 @@ private lemma formula (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
     M j x o = beam o M (va θ (j*θ)*x) (vb θ (j*θ)*x) := by
   by_cases hθ : sin θ = 0
   · rw [h.solve_deg hθ s hs hM hj]
-    apply dist_eq_zero.mp
-    rw [h.beam_dist]
-    apply dist_eq_zero.mpr
-    simp only [va, vb, hθ, div_zero]
-    convert h.beam_skew hθ (j * cos (j*θ) * x) using 2 <;> ring
+    simp only [va, vb, hθ, div_zero, mul_zero, sub_zero, zero_mul]
+    let u := cos (j*θ) * x
+    let t := j * u
+    calc
+      _ = beam o M (u + -t) (0 + t*cos θ) := by
+        dsimp [t, u]
+        ring_nf
+      _ = beam o M u 0 := by
+        rw [← h.beam_add, h.beam_skew hθ]
+        rfl
   have add {f : ℝ → ℝ} (h : ∀ t, f (t-θ) + f (t+θ) = 2 * cos θ * f t) (j : ℤ) :
       f (j*θ) + f (↑(j+2) * θ) = 2 * cos θ * f (↑(j+1)*θ) := by
     rw [← h]
