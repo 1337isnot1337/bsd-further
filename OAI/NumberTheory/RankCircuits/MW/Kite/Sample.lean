@@ -274,7 +274,8 @@ theorem roll_sum (f : k.I → V.Sub → G.R) (lf : Legal f := by legal) :
 theorem count : G.res (hcard p.roll.I) / r.T = G.res (hcard k.I) * -G.res p.s.lo := by
   have s := p.s.sum_mass
   simp only [funext p.mass,p.hi,Scale.res_zero] at s
-  tally_cash only [p.roll_sum (fun _ _ => r.T⁻¹),s]
+  atom_sum
+  cash only [atomized% (p.roll_sum (fun _ _ => r.T⁻¹)), atomized% s] unfold [moderateRes]
 
 theorem sound : p.roll.Sound r.b r.T r.p r.F r.g r.H r.L where
   count := by trop only [p.count,p.low,r.good.count]
@@ -290,7 +291,8 @@ theorem sound : p.roll.Sound r.b r.T r.p r.F r.g r.H r.L where
     have := r.good.count
     focus_sum
     intro i
-    tally_trop +ring only [(p.cell_waste i U).mul_left (mq i)]
+    atom_sum
+    trop +ring only [atomized% ((p.cell_waste i U).mul_left (mq i))]
 
 end Pan
 

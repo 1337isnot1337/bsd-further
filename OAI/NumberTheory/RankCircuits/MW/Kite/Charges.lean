@@ -2,7 +2,8 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Kite.Basic
-public import OAI.NumberTheory.RankCircuits.Tally.Arithmetic
+public import OAI.NumberTheory.RankCircuits.Tally.NSA
+public import OAI.NumberTheory.RankCircuits.Cash.NSA
 public import OAI.NumberTheory.RankCircuits.MW.Average
 
 @[expose] public section

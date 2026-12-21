@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Tally.Arithmetic
+public import OAI.NumberTheory.RankCircuits.Tally.NSA
+public import OAI.NumberTheory.RankCircuits.Cash.NSA
 
 @[expose] public section
 noncomputable section

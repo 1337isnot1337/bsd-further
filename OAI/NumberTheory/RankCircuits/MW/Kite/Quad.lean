@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
-public import OAI.NumberTheory.RankCircuits.Tally.Arithmetic
+public import OAI.NumberTheory.RankCircuits.Tally.NSA
+public import OAI.NumberTheory.RankCircuits.Cash.NSA
 public import OAI.NumberTheory.RankCircuits.MW.Kite.Basic
 
 @[expose] public section
@@ -82,8 +84,9 @@ theorem norm {X : V.Flag} (hx : X.Within a 0) (p : a ≤ 0) :
   simp only [tail a ma hx p,weight,lineInt]
   have swap := reval_comm (G.line a 0 ma G.mod_zero) (G.line a 0 ma G.mod_zero)
     (f := fun s t => tri G s t * defect (X.cut s)) (by legal)
-  tally_cash only [swap, summed[reval (G.line a 0 ma G.mod_zero)] (fun s =>
-    summed[reval (G.line a 0 ma G.mod_zero)] (fun t => split X s t))]
+  atom_sum
+  cash only [atomized% swap, atomized% (summed[reval (G.line a 0 ma G.mod_zero)] (fun s =>
+    summed[reval (G.line a 0 ma G.mod_zero)] (fun t => split X s t)))]
 
 end Quad
 end OAI.NumberTheory.RankCircuits.MW
