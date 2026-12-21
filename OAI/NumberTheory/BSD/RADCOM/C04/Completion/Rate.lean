@@ -3,6 +3,8 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Completion.Split
 public import OAI.NumberTheory.BSD.RADCOM.C04.Completion.Defect
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Degree-rate lower bound
@@ -53,29 +55,28 @@ theorem cost_floor (hx : 0 ≤ x)
   change _ = max (x - B.h * logPrime s.a) 0 * (Y i).nuLo * (s.T.mult * (B.h * (Y i).ell))
   ring
 
-theorem cost_pow (hx : 0 ≤ x) (n : ℕ)
-    : s.cost B u (u + (n + 1) * x) ≤ (n + 1 : ℝ) * s.cost B u (u + x) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h₁ : u ≤ u + (n + 1) * x := le_add_of_nonneg_right (by positivity)
-    have h₂ : u + (n + 1) * x ≤ u + (n + 1) * x + x := le_add_of_nonneg_right hx
-    rw [Nat.cast_succ, add_one_mul, ← add_assoc, add_one_mul _ (s.cost ..)]
+/-- The floor estimate bounds the deficit by a constant. Subadditivity
+and translation invariance at least double it on a doubled interval. -/
+theorem cost_rate (hx : 0 ≤ x) : s.slope B * x ≤ s.cost B u (u + x) := by
+  let deficit (t : ℝ) := s.slope B * t - s.cost B u (u + t)
+  refine sub_nonpos.mp (le_of_double (P := fun t : ℝ => 0 ≤ t) (f := deficit)
+    (B := s.slope B * (B.h * logPrime s.a)) ?_ ?_ hx)
+  · intro t ht
+    have nn : 0 ≤ s.slope B := mul_nonneg (show 0 ≤ s.T.mult from W.r_nonneg _) B.vol_nonneg
+    have floor := (mul_le_mul_of_nonneg_left (le_max_left ..) nn).trans (l.cost_floor ht)
+    unfold deficit
+    linear_combination floor
+  · intro t ht
+    have h₁ : u ≤ u + t := le_add_of_nonneg_right ht
+    have h₂ : u + t ≤ u + t + t := le_add_of_nonneg_right ht
     have e := (l.isog s.ha h₁).total_comp_le ((l.mono h₁).isog s.ha h₂) (W.place s.a)
     rw [rad_comp l.toGood _ h₁ h₂] at e
-    rw [add_comm (_ * s.cost ..)]
-    exact e.trans (add_le_add (l.cost_shift h₁ hx).ge ih)
-
-theorem cost_rate (hx : 0 ≤ x) : s.slope B * x ≤ s.cost B u (u + x) := by
-  have nn : 0 ≤ s.slope B := mul_nonneg (show 0 ≤ s.T.mult from W.r_nonneg _) B.vol_nonneg
-  by_contra! lt
-  obtain ⟨n, hn⟩ :=
-    exists_nat_gt (s.slope B * (B.h * logPrime s.a) / (s.slope B * x - s.cost B u (u + x)))
-  rw [div_lt_iff₀ (sub_pos.mpr lt)] at hn
-  have :=
-    le_trans (mul_le_mul_of_nonneg_left (le_max_left ..) nn)
-      ((l.cost_floor (by positivity)).trans (l.cost_pow hx n))
-  linarith
+    change s.cost B u (u + t + t) ≤ s.cost B (u + t) (u + t + t) + s.cost B u (u + t) at e
+    rw [← l.cost_shift h₁ ht] at e
+    refine ⟨t + t, add_nonneg ht ht, ?_⟩
+    unfold deficit
+    rw [← add_assoc u t t]
+    linear_combination e
 
 end Late
 
