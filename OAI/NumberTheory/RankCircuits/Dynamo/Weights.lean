@@ -151,22 +151,19 @@ instance (k : ℝˢ) : Ascend w.avg (AlmostEq k) where
     .add (.add ((h .a).mul_left (by trop)) ((h .b).mul_left (by trop)))
       ((h .c).mul_left (by trop))
 
-theorem E_approx (f : Pin → g.R) :
-    (w.E f).val =ₐ[g.v] w.avg (fun p => (f p).val) := by
-  unfold E avg avg3
-  push_cast
-  apply AlmostEq.add
-  · apply AlmostEq.add
-    · exact AlmostEq.mul_right (by rtrop) (by rtrop)
-    · exact AlmostEq.mul_right (by rtrop) (by rtrop)
-  · exact AlmostEq.mul_right (by rtrop) (by rtrop)
-
 theorem res_avg {f : Pin → ℝˢ} (m : ∀ p, g.Mod (f p)) :
     g.res (w.avg f) = w.E (fun p => g.res (f p)) := by
-  apply Scale.res_eq
-  apply AlmostEq.trans _ (E_approx w _).symm
-  focus_sum
-  exact fun p => Scale.res_approx (m p)
+  unfold avg avg3 E
+  simp (disch := trop [m .a, m .b, m .c]) only [Scale.res_add, Scale.res_mul]
+
+theorem E_approx (f : Pin → g.R) :
+    (w.E f).val =ₐ[g.v] w.avg (fun p => (f p).val) := by
+  have moderate : g.Mod (w.avg (fun p => (f p).val)) := by
+    unfold avg avg3
+    trop
+  have approx := Scale.res_approx moderate
+  rw [w.res_avg (fun p => (f p).mod)] at approx
+  simpa only [Scale.res_val] using approx.symm
 
 /-- Two-point distribution (zero on c); weight t on b. -/
 @[internal] def two (t : ℝˢ) (ht : 0 ≤ t ∧ t ≤ 1) : Weights :=
