@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C13.RatConvex
 public import Mathlib.Algebra.Module.Submodule.Basic
 
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Abel
 
 @[expose] public noncomputable section
@@ -56,18 +55,26 @@ theorem d2_neg (f : V → ℝ) (b x : V) : d2 f b (-x) (-x) = d2 f (b + (-x) + (
   simp only [d2, diff, neg_add_cancel_right]
   abel
 
-/-- If an affine progression is bounded above, it cannot increase. -/
+/-- A uniform lower bound on the increments of a sequence bounded above is nonpositive. -/
+private theorem nonpos_of_le_increments
+    (F : ℕ → ℝ) (hub : ∃ C, ∀ n, F n ≤ C)
+    {c : ℝ} (h : ∀ n, c ≤ F (n + 1) - F n)
+    : c ≤ 0 := by
+  obtain ⟨C, hC⟩ := hub
+  have bounded : BddAbove (Set.range F) := ⟨C, Set.forall_mem_range.mpr hC⟩
+  -- Subtracting c from the supremum still gives an upper bound.
+  have bound : iSup F ≤ iSup F - c := by
+    refine ciSup_le fun n => ?_
+    linear_combination h n + le_ciSup bounded (n + 1)
+  linear_combination bound
+
+/-- If a convex sequence is bounded above, it cannot increase. -/
 theorem nat_slope_nonpos
     (F : ℕ → ℝ) (hed : ∀ n, F (n + 1) + F (n + 1) ≤ F n + F (n + 2)) (hub : ∃ C, ∀ n, F n ≤ C)
     : F 1 ≤ F 0 := by
-  by_contra! hp
-  obtain ⟨C, hC⟩ := hub
-  obtain ⟨n, hn⟩ := Archimedean.arch (C - F 0) (sub_pos.mpr hp)
-  have nm := nat_secant_le F hed (Nat.succ_pos n)
-  rw [nsmul_eq_mul] at hn
-  rw [Nat.cast_succ, Nat.cast_one] at nm
-  apply lt_irrefl (0 : ℝ)
-  linear_combination hn + hp + nm + hC (n+1)
+  have mono : Monotone fun n => F (n + 1) - F n := monotone_nat_of_le_succ fun n => by
+    linear_combination hed n
+  exact sub_nonpos.mp (nonpos_of_le_increments F hub fun n => mono (Nat.zero_le n))
 
 variable [Module ℚ V]
 
@@ -242,30 +249,24 @@ theorem nat_curvature_nonpos
     (F : ℕ → ℝ) (c : ℝ) (hc : ∀ n, c + F (n + 1) + F (n + 1) ≤ F n + F (n + 2))
     (hub : ∃ C, ∀ n, F n ≤ C)
     : c ≤ 0 := by
-  by_contra! hp
-  obtain ⟨C, hC⟩ := hub
-  have low (n : ℕ) : n * c + (F 1 - F 0) ≤ F (n + 1) - F n := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [Nat.cast_succ]
-      linear_combination ih + hc n
-  obtain ⟨k, hk⟩ := Archimedean.arch (F 0 - F 1 + 1) hp
-  rw [nsmul_eq_mul] at hk
-  have lo := low k
-  have hi : F (k + 1) ≤ F k := by
-    have he (n) : F (k + (n + 1)) + F (k + (n + 1)) ≤ F (k + n) + F (k + (n + 2)) := by
-      linear_combination hc (k+n) + hp.le
-    simpa using nat_slope_nonpos (fun n => F (k + n)) he ⟨C, fun n => hC _⟩
-  linarith only [hk, lo, hi]
+  obtain h | hp := le_or_gt c 0
+  · exact h
+  -- Each tail is convex and bounded above, so all first differences are nonpositive.
+  have slopes (k : ℕ) : F (k + 1) - F k ≤ 0 := by
+    obtain ⟨C, hC⟩ := hub
+    apply sub_nonpos.mpr
+    refine nat_slope_nonpos (fun n => F (k + n)) ?_ ⟨C, fun n => hC _⟩
+    intro n
+    linear_combination hc (k + n) + hp.le
+  apply nonpos_of_le_increments (fun n => F (n + 1) - F n) ⟨0, slopes⟩
+  intro n
+  linear_combination hc n
 
+open Filter Topology in
 theorem nonpos_of_small_rat (x y : ℝ) (h : ∀ r : ℚ, 0 < r → x ≤ r * y) : x ≤ 0 := by
-  rcases le_or_gt y 0 with hy | hy
-  · simpa using (h 1 (by simp)).trans (mul_nonpos_of_nonneg_of_nonpos (by norm_num) hy)
-  · by_contra! hx
-    obtain ⟨r, hr, hrs⟩ := exists_rat_btwn (div_pos hx hy)
-    have he := (lt_div_iff₀ hy).mp hrs
-    exact he.not_ge (h r (by exact_mod_cast hr))
+  have lim : Tendsto (fun r : ℚ => (r : ℝ) * y) (𝓝[>] 0) (𝓝 0) := by
+    simpa using ((Rat.continuous_coe_real.tendsto 0).mul_const y).mono_left nhdsWithin_le_nhds
+  exact ge_of_tendsto lim (eventually_mem_nhdsWithin.mono h)
 
 theorem concaveTest_of_growth
     (hD : Stable D L)
