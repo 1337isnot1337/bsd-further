@@ -21,8 +21,8 @@ section
 include hW
 
 theorem control (hs : W.Has s) : Control W s s := by
-  obtain ⟨_, hr, hd, spare⟩ := exists_spare W (s := s) le_rfl
-  exact (Control.of_fills (hs.refl.union hr) spare.fills).restrict hs.refl hd
+  obtain ⟨_, hr, hd, f⟩ := exists_fills W s
+  exact (Control.of_fills (hs.refl.union hr) f).restrict hs.refl hd
 
 theorem Term.fraction_face
     (hu : Term W s l.single u) {F A B} (ha : W.Test s t F A) (hb : W.Valid t B) (le : A ≤ B)

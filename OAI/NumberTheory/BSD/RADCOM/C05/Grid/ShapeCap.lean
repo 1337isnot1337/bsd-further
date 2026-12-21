@@ -481,28 +481,34 @@ private theorem interior_closure_subset
   exact affineSpan_le.mpr <|
     closure_minimal (subset_affineSpan _ _) (affineSpan ℝ U).closed_of_finiteDimensional
 
-private theorem steps_of_strict_real (ha : s.Valid true A) (h : s.I.Strict A) : s.Steps true A := by
-  let U := {x : s.space | s.Steps true x}
-  have hc : Convex ℝ U := fun _ hx _ hy _ _ h1 h2 _ => (Steps.smul hx h1).add (Steps.smul hy h2)
+/-- A convex family of widths whose closure contains all rational steps
+contains every strictly positive real width. -/
+theorem Valid.strict_mem {U : HMat ℕ → Prop} (ha : s.Valid true A) (h : s.I.Strict A)
+    (hc : Convex ℝ {x : s.space | U x})
+    (valid : ∀ ⦃B⦄, U B → s.Valid true B)
+    (dense : ∀ ⦃B⦄, s.Steps false B → B ∈ closure {C | U C}) : U A := by
   let P := {x : s.space | 0 < s.cap ∅ x}
   have hct := (s.face_empty).continuous_cap
   have ho : IsOpen P := isOpen_lt continuous_const (hct.comp continuous_subtype_val)
   have hA : (⟨A, ha⟩ : s.space) ∈ P := ha.cap_empty_pos.mpr h
   refine interior_closure_subset hc (interior_maximal ?_ ho hA)
   intro x hx
-  rw [closure_subtype, mem_closure_iff_frequently]
+  rw [closure_subtype, ← closure_closure, mem_closure_iff_frequently]
   have hr := mem_closure_iff_frequently.mp (mem_space.mp x.prop).mem_closure
   have hp : ∀ᶠ B in 𝓝 (x : HMat ℕ), 0 < s.cap ∅ B := hct.continuousAt.eventually (lt_mem_nhds hx)
   refine (hr.and_eventually hp).mono ?_
   rintro B ⟨hb, bp⟩
   have hs := hb.steps ((hb.cap_empty_pos.mp bp).nonneg s.nonneg)
-  exact ⟨⟨B, hb.real⟩, hs.ofRat true, rfl⟩
+  refine closure_mono ?_ (dense hs)
+  exact fun _ hu => ⟨⟨_, valid hu⟩, hu, rfl⟩
 
 theorem Valid.steps_of_strict {rw : Bool} (ha : s.Valid rw A) (h : s.I.Strict A)
     : s.Steps rw A := by
   cases rw
   · exact ha.steps (h.nonneg s.nonneg)
-  · exact steps_of_strict_real ha h
+  · exact ha.strict_mem (U := s.Steps true) h
+      (fun _ hx _ hy _ _ h1 h2 _ => (Steps.smul hx h1).add (Steps.smul hy h2))
+      (fun _ h => h.valid) (fun _ h => subset_closure (h.ofRat true))
 
 theorem Valid.frequently_above (ha : s.Valid true A)
     : ∃ᶠ B in 𝓝 A, s.Valid false B ∧ s.I.Strict (B - A) := by
