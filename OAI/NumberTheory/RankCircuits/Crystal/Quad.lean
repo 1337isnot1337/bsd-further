@@ -176,12 +176,11 @@ theorem Tile.combine
 
 omit [Finite s.G] [Full s] in
 theorem Mild.tile {A : s.Basket} (ht : Mild A t) : s.Tile (Multiset.card A) t := by
-  have tight (B : s.Basket) (y) (hy : pr y ∈ grid s.M) : s.p.Tight 0 (den B y) := by
-    induction B using Multiset.induction_on with
-    | empty => rw [den_zero]; exact s.p.t1
-    | @cons a B ih => rw [den_cons]; exact (psi_clean a hy).mul₀ ih
   obtain ⟨F, h⟩ := ht.mer
-  refine ⟨ht.bd, _, _, _, sec_den A, h.sec, fun x y hy => ⟨tight A y (hy ▸ x.property), ?_⟩⟩
+  refine ⟨
+    ht.bd, _, _, _, sec_den A, h.sec,
+    fun x y hy => ⟨den_tight fun a _ => psi_clean a (hy ▸ x.property), ?_⟩
+  ⟩
   have z := hy.trans (pr_up x.val).symm
   rw [h.sec.per.congr z, h.eq, (sec_den A).per.congr z]
   ac_rfl

@@ -77,11 +77,14 @@ theorem Pole.avoids (a : s.Pole) (t : s.G) : t.val + a.val ≠ 0 := by
   intro h; apply a.outer; rw [eq_neg_of_add_eq_zero_right h]; exact neg_mem t.property
 
 theorem den_ne (A : s.Basket) (t : s.G) : den A t.val.up ≠ 0 := by
-  induction A using Multiset.induction_on with
-  | empty => simp
-  | @cons a A ih => exact den_cons a A _ ▸ mul_ne_zero (by simp [a.avoids]) ih
+  apply Multiset.prod_ne_zero
+  simp [Pole.avoids]
 
 variable {A B : s.Basket} {a b : s.Pole} {f g : s.G → ℂ} {F H : Z → ℂ}
+
+theorem den_tight {x : Z} (h : ∀ a ∈ A, s.p.Tight 0 (s.T.psi a.u x)) : s.p.Tight 0 (den A x) := by
+  apply Multiset.prod_induction (s.p.Tight 0) _ (fun _ _ => Fog.Tight.mul₀) s.p.t1
+  exact forall_mem_map_iff.mpr h
 
 structure Covers (A : s.Basket) (f : s.G → ℂ) (F : Z → ℂ) : Prop where
   sec : s.T.Sec (card A) (label A) F
@@ -250,21 +253,15 @@ class Clean (s : Sheet) : Prop where
 variable [Clean s]
 
 theorem den_grid (A : s.Basket) (t : s.G) : s.p.Tight 0 (den A t.val.up) := by
-  induction A using Multiset.induction_on with
-  | empty => rw [den_zero]; exact s.p.t1
-  | @cons a A ih =>
-    rw [den_cons]
-    exact (Clean.psi _ _ (by simpa using s.inc t.property) (by simpa using a.mem)
-      (by simpa using a.avoids t)).mul₀ ih
+  refine den_tight fun a _ => ?_
+  exact Clean.psi _ _ (by simpa using s.inc t.property) (by simpa using a.mem)
+    (by simpa using a.avoids t)
 
 theorem den_at (ha : a ∉ A) : s.p.Tight 0 (den A (-a.u)) := by
-  induction A using Multiset.induction_on with
-  | empty => rw [den_zero]; exact s.p.t1
-  | @cons b A ih =>
-    simp only [mem_cons, not_or] at ha
-    rw [den_cons]
-    refine (Clean.psi _ _ (by simpa using a.mem) (by simpa using b.mem) ?_).mul₀ (ih ha.2)
-    simpa [neg_add_eq_zero] using (fun h => ha.1 (Pole.ext h) : a.val ≠ b.val)
+  refine den_tight fun b hb => ?_
+  refine Clean.psi _ _ (by simpa using a.mem) (by simpa using b.mem) ?_
+  have ne : a.val ≠ b.val := fun h => ha ((Pole.ext h).symm ▸ hb)
+  simpa [neg_add_eq_zero] using ne
 
 theorem Covers.bound
     (hf : Covers A f F) (d : card A < s.M ^ 2) {i} (bd : ∀ t, s.p.B i (f t)) (x) (hx : pr x ∈ s.L)
