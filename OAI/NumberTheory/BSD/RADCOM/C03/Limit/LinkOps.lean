@@ -82,16 +82,6 @@ variable {x} {A : ∀ i, (W i).C.Cut} {B : V.C.Cut} (h : x.Cut A B)
 
 @[simp] theorem q_sub : h.sub.q = x.q.subMap (x.q.comap B) B := rfl
 
-@[simp] theorem src_quot : h.quot.src = fun i => (x.src i).quot (A i) := rfl
-
-@[simp] theorem tgt_quot : h.quot.tgt = x.tgt.quot B := rfl
-
-@[simp] theorem num_quot : h.quot.num = x.num := rfl
-
-@[simp] theorem p_quot : h.quot.p = fun i => (x.src i).proj (A i) ⊚ x.p i := rfl
-
-@[simp] theorem q_quot : h.quot.q = x.tgt.proj B ⊚ x.q := rfl
-
 omit [L.FractionLaws]
 
 @[simp] theorem src_numerator :

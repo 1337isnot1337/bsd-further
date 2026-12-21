@@ -114,10 +114,6 @@ class FractionLaws : Prop where
       (fun i => (x.src i).sub (F i)) (x.tgt.sub G)
       (fun i => (x.p i).subMap ((x.p i).comap (F i)) (F i))
       (x.q.subMap (x.q.comap G) G)
-  quot {x : L.TLink} {F G} (h : x.Cut F G) :
-    L.Fraction x.num
-      (fun i => (x.src i).quot (F i)) (x.tgt.quot G)
-      (fun i => (x.src i).proj (F i) ⊚ x.p i) (x.tgt.proj G ⊚ x.q)
   red {v w} (p : L.Lines v w) {h : ℝ} (hh : 0 ≤ h) (a : L.BLink) :
     L.Fraction a
       (fun i => (v i).red h (a.src i)) (w.red h a.tgt)
@@ -145,9 +141,6 @@ def mulRight (x : L.TLink) (a : L.BLink) : L.TLink :=
 
 def Cut.sub {x : L.TLink} {F G} (h : x.Cut F G) : L.TLink :=
   ⟨_, _, _, _, _, FractionLaws.sub h⟩
-
-def Cut.quot {x : L.TLink} {F G} (h : x.Cut F G) : L.TLink :=
-  ⟨_, _, _, _, _, FractionLaws.quot h⟩
 
 /-- Arrow limit via graph. -/
 structure Arr (x y : L.TLink) (f : ∀ i, (W i).C.Arr) (g : V.C.Arr) : Prop where
