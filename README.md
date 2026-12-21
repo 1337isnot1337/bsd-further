@@ -6,7 +6,7 @@ Please avoid code golf. Keep helpful intermediate lemmas and explanations, even 
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
-Lean [checked the full theorem](https://github.com/1337isnot1337/bsd-further/actions/runs/50693558103/job/156430143303) at [98fdc3b8](https://github.com/1337isnot1337/bsd-further/commit/98fdc3b8f17e96510082eceb8211b566833289e7) with the three permitted axioms. The latest [independent comparison](STATUS.md#verification-boundary) covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). The changes since those checks still need verification.
+Lean [checked the full theorem](https://github.com/1337isnot1337/bsd-further/actions/runs/50699502548/job/156474635267) at [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707) with the three permitted axioms. The latest [independent comparison](STATUS.md#verification-boundary) covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). The changes since those checks still need verification.
 
 For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
 
