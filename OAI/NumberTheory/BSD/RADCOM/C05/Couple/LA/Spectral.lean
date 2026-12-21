@@ -1,10 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
+public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Atom
+public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Density
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
-import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
-import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Density
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.SlotBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
 import OAI.NumberTheory.BSD.RADCOM.QMat.Cast
@@ -17,8 +16,7 @@ Finite real linear algebra and approximation. If A,B are positive definite
 real symmetric widths, write A=XX*, B=(X⁻¹)*diag(t)X⁻¹. Then approximate X
 and t by rationals.
 
-Also the atomic determinant computation. Together with `Density` this proves
-the volume extension task.
+The determinant prediction on each atom gives the diagonal product formula.
 -/
 
 noncomputable section
@@ -134,7 +132,7 @@ namespace Density
 variable {k : Kinds} {p : Pairs} {pool : Set ℕ}
 
 /-- Atom diagonal test. -/
-def Test (b : ℕ) (L : Slot k) : Prop :=
+@[expose] public def Test (b : ℕ) (L : Slot k) : Prop :=
   ∃ (a : Fin b → AtomPair k) (t : Fin b → ℚ), (∀ i, 0 < t i) ∧ L = ∑ i, (a i).slot (t i)
 
 theorem exists_leg
@@ -162,26 +160,10 @@ theorem exists_leg
 
 variable {ι : Type} [Fintype ι]
 
-theorem diag_unit (d : ι → ℝ) : HMat.diag d = ∑ i, d i • (QMat.unitRow i).sq := by
-  rw [HMat.diag_eq_sum]
-  simp_rw [← QMat.adj_unitCol, QMat.sq_adj]
-
 theorem diag_pull (d : ι → ℝ) (M : QMat ι ℕ)
     : (HMat.diag d).pull M = ∑ i, d i • (QMat.unitRow i * M).sq := by
   rw [diag_unit, HMat.sum_pull]
   simp_rw [HMat.smul_pull, QMat.sq_mul]
-
-public theorem cross (M N : QMat ι ℕ)
-    : ∑ i : ι, (QMat.unitRow i * M).adj * (QMat.unitRow i * N) = M.adj * N := by
-  have h := diag_unit (1 : ι → ℝ)
-  simp only [HMat.diag_one, Pi.one_apply, one_smul] at h
-  calc
-    _ = M.adj * ((∑ i : ι, (QMat.unitRow i).sq).mat * N) := by
-      rw [HMat.mat_sum, QMat.sum_mul, QMat.mul_sum]
-      simp only [QMat.adj_mul, HMat.mat_sq, QMat.mul_assoc]
-    _ = _ := by rw [← h, HMat.mat_one, QMat.one_mul]
-
-variable [AtomAPI]
 
 theorem diagonal
     (hp : p.Valid k pool)
@@ -229,7 +211,7 @@ theorem diagonal
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [AtomPair.slot_width _ (ht i), AtomPair.width, Rat.cast_smul_eq_qsmul]
 
-theorem thick (hp : p.Valid k pool) (b : ℕ) : Thick (p.run k 0 b) (Test b) := by
+public theorem thick (hp : p.Valid k pool) (b : ℕ) : Thick (p.run k 0 b) (Test b) := by
   intro L hL
   have hs := hL.shape
   rw [hp.run_shape] at hs
@@ -252,34 +234,7 @@ namespace Density
 
 variable {k : Kinds}
 
-/-- Atomic determinant calculation, also used for `AtomAPI.area` at c=0. -/
-public theorem atom_delta (a : AtomPair k) (ha : (a.width 1).mat.rank = 2) (t : ℚ) (c : ℝ)
-    : (a.width 1).relDelta (a.width t + c • a.pair) = max ((t : ℝ) - c ^ 2) 0 := by
-  let X := QMat.vcat a.x a.y
-  let I : HMat (Unit ⊕ Unit) := 1
-  have he : I.pull X = a.width 1 := by
-    apply HMat.ext
-    simp [I, X, QMat.hcat_mul_vcat, AtomPair.width]
-  let B : HMat Unit := 1
-  let W := B.aug (c • 1) t
-  have hw : W.pull X = a.width t + c • a.pair := by
-    apply HMat.ext
-    rw [AtomPair.width, ← Rat.cast_smul_eq_qsmul ℝ, HMat.mat_pull, QMat.mul_assoc]
-    simp [W, X, B, HMat.aug, HMat.scalar_eq_smul, QMat.hcat_mul_vcat, QMat.block, QMat.vcat_mul,
-      AtomPair.mat_pair, QMat.mul_add, QMat.smul_mul, QMat.mul_smul]
-    abel
-  have hi : I.IsCost 0 := HMat.isCost_zero zero_le_one
-  have hi' : (I.pull X).mat.rank = I.mat.rank := by rw [he, ha]; simp [I]
-  have eq := hi.capacity_pull (W := W) (QMat.rowLE_one _) hi'
-  rw [HMat.zero_pull, HMat.capacity_zero_cost, HMat.capacity_zero_cost, he, hw] at eq
-  rw [eq, HMat.relDelta_one, HMat.detP_aug]
-  have hb : B⁻¹ = 1 := HMat.ext QMat.inv_one
-  rw [hb]
-  simp [B, HMat.one_quad, QMat.norm_one]
-
-variable [AtomAPI]
-
-theorem atom_pred (a : AtomPair k) (t : ℚ) (ht : 0 < t) (hi : (a.slot t).Independent) (c : ℝ)
+public theorem atom_pred (a : AtomPair k) (t : ℚ) (ht : 0 < t) (hi : (a.slot t).Independent) (c : ℝ)
     : pred c (a.slot t) = max ((t : ℝ) - c ^ 2) 0 / t := by
   have hi1 := hi.congr (a.same t 1)
   have hr : (a.width 1).mat.rank = 2 := by
@@ -293,21 +248,5 @@ theorem atom_pred (a : AtomPair k) (t : ℚ) (ht : 0 < t) (hi : (a.slot t).Indep
   rw [he, mul_div_cancel_left₀ _ (by positivity)]
 
 end Density
-
-open Density
-
-public theorem volumeDensity [AtomAPI] : VolumeDensity := by
-  constructor
-  intro k p pool hp b _ u _ R hR T hT l ad v resp h κ hκ diag S hS
-  subst T
-  change Tendsto _ _ (𝓝 (pred (Real.sqrt κ) S))
-  apply extend (thick hp b) (by rw [hR, Slot.pair_bare]) hS resp h
-  rintro _ hm ⟨a, t, ht, rfl⟩
-  have hi := (hp.run_independent b).congr hm
-  specialize diag a (hm.trans (.sum fun i _ => (a i).same _ _)) t ht
-  rwa [pred_sum _ _ _ hi,
-    Finset.prod_congr rfl
-      (g := fun i => max ((t i : ℝ) - κ) 0 / t i)
-      (fun i hi' => by rw [atom_pred _ _ (ht i) (hi.of_mem hi'), Real.sq_sqrt hκ])]
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Couple

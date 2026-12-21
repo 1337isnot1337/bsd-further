@@ -1,10 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Deficit
+public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Poly
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
-import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Orthogonal
-import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Pair
 import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Monotone
 import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Tame
 import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.API
@@ -42,7 +40,18 @@ theorem eventually_le {A E : HMat ℕ} (ha : k.Valid s true A) (he : k.Valid s t
   rw [← sub_le_iff_le_add]
   exact (ha.sub he).on.le_norm_smul_diagId.trans (monoId ht)
 
-theorem Comparison.majorant
+/-- A nonnegative monotone deficit whose shifted mean is bounded by a capacity difference. -/
+public structure Comparison
+    (k : Kinds) (s : Finset ℕ) (C : HMat ℕ) (μ : Measure X) (ν : Measure Y) (g : X → HMat ℕ)
+    (h : Y → HMat ℕ) (δ : Y → HMat ℕ → ℝ)
+    : Prop where
+  nonneg (y) {A} : k.Valid s true A → 0 ≤ δ y A
+  mono (y) {A B} : k.Valid s true A → k.Valid s true B → A ≤ B → δ y A ≤ δ y B
+  bound {A} : k.Valid s true A →
+    Integrable (fun y ↦ δ y (A + h y)) ν ∧
+      avg ν (fun y ↦ δ y (A + h y)) ≤ delta μ ν g h (diagId s) C A
+
+public theorem Comparison.majorant
     (D : Comparison k s C μ ν g h δ) (L : Law k p n β M μ ν g h) (hs : p.axes n ⊆ s)
     {b : ℝ} (hd : Tendsto (fun t : ℝ ↦ delta μ ν g h I C (t • I)) atTop (𝓝 b))
     : ∃ H : Y → ℝ, Integrable H ν ∧ avg ν H ≤ b ∧ ∀ᵐ y ∂ν, ∀ A, k.Valid s true A → δ y A ≤ H y := by
@@ -51,13 +60,13 @@ theorem Comparison.majorant
   have hvy t y := (hv t).add (hy y)
   let f (t : ℝ) y := δ y (t • I + h y)
   have hm : Monotone f := fun a b h y ↦ D.mono y (hvy ..) (hvy ..) (add_le_add (monoId h) le_rfl)
-  have hi t : Integrable (f t) ν := D.integrable (hv _)
+  have hi t : Integrable (f t) ν := (D.bound (hv _)).1
   have hb t : ∫ y, f t y ∂ν ≤ b := by
     apply ge_of_tendsto hd
     filter_upwards [eventually_ge_atTop t] with t' h
     refine (integral_mono (hi t) (hi t') (hm h)).trans ?_
     rw [← avg_eq (hi t')]
-    exact D.bound (hv t')
+    exact (D.bound (hv t')).2
   obtain ⟨H, hI, hB, hH⟩ :=
     integrable_majorant
       (fun n ↦ f n)
@@ -70,7 +79,7 @@ theorem Comparison.majorant
   obtain ⟨n, hn⟩ := (tendsto_natCast_atTop_atTop.eventually (eventually_le hA (hy y))).exists
   exact (D.mono y hA (hvy _ _) hn).trans (hH n)
 
-theorem part_orth (hp : p.Valid k pool) (hs : p.axes n ⊆ s) (c : Bool)
+public theorem part_orth (hp : p.Valid k pool) (hs : p.axes n ⊆ s) (c : Bool)
     : (diagId (k.part c s)).TEq (p.form n) 0 := by
   have sub : p.axisSet c n ⊆ k.part c s := by
     rw [← hp.part_axes]
@@ -146,7 +155,7 @@ theorem subseq
     sub_zero, eLpNorm_one_eq_lintegral_enorm (hi i).aestronglyMeasurable]
   simp only [← ofReal_norm, Real.norm_of_nonneg (hn i _)]
 
-theorem Comparison.cofinal
+public theorem Comparison.cofinal
     (D : Comparison k s 0 μ ν g h δ) (L : Law k p n β M μ ν g h) (hs : p.axes n ⊆ s)
     (hc : (I).IsCost C) (hv : k.Valid s true C)
     (hd : Tendsto (fun r : ℝ ↦ delta μ ν g h I C (r • I)) atTop (𝓝 0))
@@ -171,7 +180,7 @@ theorem Comparison.cofinal
   have vs i : k.Valid s true (S i) := (vr i).add (hv.real_smul _)
   have vy y := (L.step.valid y).mono hs
   let f i y := δ y (S i + h y) / w (t i)
-  have hi i : Integrable (f i) ν := (D.integrable (vs i)).div_const _
+  have hi i : Integrable (f i) ν := (D.bound (vs i)).1.div_const _
   have hn i y : 0 ≤ f i y := div_nonneg (D.nonneg y ((vs i).add (vy y))) (wp i).le
   have lim : Tendsto (fun i ↦ avg ν (f i)) atTop (𝓝 0) := by
     have hiD := (hd.comp tendsto_natCast_atTop_atTop).add tendsto_one_div_add_atTop_nhds_zero_nat
@@ -181,7 +190,7 @@ theorem Comparison.cofinal
       (fun i ↦ ?_)
     unfold f
     rw [avg_div]
-    exact le_trans (div_le_div_of_nonneg_right (D.bound (vs i)) (wp i).le) (hb i)
+    exact le_trans (div_le_div_of_nonneg_right (D.bound (vs i)).2 (wp i).le) (hb i)
   obtain ⟨u, hu, hf⟩ := subseq hi hn lim
   filter_upwards [hf] with y hf A ha hp ε he
   have ht : Tendsto (fun i ↦ (t (u i) : ℝ)) atTop atTop :=
@@ -198,27 +207,5 @@ theorem Comparison.cofinal
     exact add_le_add hle le_rfl
   · rw [Function.comp_apply, ← mul_div_assoc] at lt
     exact (div_le_div_iff_of_pos_right (wp _)).mp lt.le
-
-public theorem deficit_service : DeficitService where
-  result := by
-    intro k p n β M s pool X Y _ _ μ _ ν _ g h C δ L hp hs D
-    constructor
-    · intro ho
-      obtain ⟨H, hi, hb, h⟩ := D.majorant L hs (L.delta_limit_orth hp hs D.cost D.psd ho)
-      have hn : 0 ≤ᵐ[ν] H := by
-        filter_upwards [h] with y hy using (D.nonneg y D.cost).trans (hy _ D.cost)
-      rw [avg_eq hi] at hb
-      have he :=
-        (integral_eq_zero_iff_of_nonneg_ae hn hi).mp (hb.antisymm (integral_nonneg_of_ae hn))
-      filter_upwards [h,he] with y hy e A ha
-      exact ((hy A ha).trans_eq e).antisymm (D.nonneg y ha)
-    · rintro rfl
-      rw [ae_all_iff]
-      intro c
-      have hv : k.Valid s true (diagId (k.part c s)) := Kinds.Valid.diagId.mono (k.part_subset c s)
-      have hc := valid_cost hv (diagId_nonneg _)
-      exact D.cofinal L hs hc hv (L.delta_limit_orth hp hs hv hc.nonneg (part_orth hp hs c))
-    · intro hn he
-      exact D.majorant L hs (L.delta_limit_pair hp hs (valid_cost D.cost D.psd) hn he)
 
 end OAI.NumberTheory.BSD.RADCOM.C05.GridLaw

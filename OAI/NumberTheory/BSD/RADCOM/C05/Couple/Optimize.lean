@@ -1,7 +1,16 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Ledger
+public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
+public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score
+public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
+import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Binary
+import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Condition
+import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Shear
+import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LedgerProof
+import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Mark
+import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Rotation
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Objective
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.RunsBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
@@ -31,17 +40,17 @@ Then apply flatness. Use shear symmetry throughout.
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05
-open Couple
+open Couple Grid
 
 variable {k : Kinds} {L R : Slot k} {T : Tower} [T.Laws] {C : Sheet} [Ambient C]
 variable {p : Finset ℕ} {Y : PadGrid T C}
 
 namespace PadGrid.Runs
 
-variable [SplitTheory] {W : PadGrid T C}
+variable [SectionsTheory] {W : PadGrid T C}
 
 theorem after (g : W.Runs p Y (L + R)) : (W.after L).Runs p Y R :=
-  ⟨SplitTheory.pad_after g.toSound, g.pos⟩
+  ⟨g.toSound.after, g.pos⟩
 
 theorem after_right (g : W.Runs p Y (L + R)) : (W.after R).Runs p Y L := after (add_comm L R ▸ g)
 
@@ -83,19 +92,19 @@ theorem report_after (W : Grid T C) (L R : Slot k)
   · simp only [report, Grid.scoreAt, Grid.after_after]
     rw [add_comm R]
 
-variable [SplitTheory] [AtomAPI] {W : Grid T C} (gw : W.Runs (H.slot + R))
+variable [SectionsTheory] {W : Grid T C} (gw : W.Runs (H.slot + R))
 
 include gw
 
-omit [T.Laws] [SplitTheory] in
+omit [T.Laws] [SectionsTheory] in
 theorem atom_run (t) : W.Runs (H.a.slot t + (H.b.slot 1 + R)) := by
   rw [← add_assoc]
   exact gw.change (((H.a.same 1 t).add_right _).add_right _)
 
-theorem report_change [LedgerTheory] (he : R.Same L) : H.report W R = H.report W L :=
+theorem report_change (he : R.Same L) : H.report W R = H.report W L :=
   Report.ext
-    (funext fun t => (SplitTheory.response W k).spectator (H.atom_run gw t) (he.add_left _))
-    (LedgerTheory.spectator gw H.good he)
+    (funext fun t => (Grid.responses W k).spectator (H.atom_run gw t) (he.add_left _))
+    (gw.score_spectator H.good he)
 
 theorem profile : Profile (H.report W R).profile := by
   have ind := (H.atom_run gw 1).ind.left
@@ -104,7 +113,7 @@ theorem profile : Profile (H.report W R).profile := by
     rw [← show s + (t - s) = t by abel]
     rw [H.a.width_add]
     exact le_add_of_nonneg_right (H.a.grade_nonneg (sub_nonneg.mpr hle))
-  have rsp := SplitTheory.response W k
+  have rsp := Grid.responses W k
   refine ⟨
     fun _ => (rsp.bounds (H.atom_run gw _)).1,
     fun _ => (rsp.bounds (H.atom_run gw _)).2,
@@ -118,28 +127,26 @@ theorem profile : Profile (H.report W R).profile := by
   rw [← mul_assoc, ← H.a.area ind hs, ← H.a.area ind (hs.trans_le hle)]
   exact congrArg (fun z => z * _) ((H.a.same 1 s).shape.relDelta _).symm
 
-omit [AtomAPI] in
 /-- Detection combines with this to bound the profile away from 1. -/
-theorem lower [Shear] : 2 * (H.report W R).profile 1 - 1 ≤ W.response H.slot R := by
-  have eq :=
-    Shear.swap (SplitTheory.response W k) H.a H.b one_pos 0 R (by simpa only [zero_add] using! gw)
+theorem lower : 2 * (H.report W R).profile 1 - 1 ≤ W.response H.slot R := by
+  have eq := ShearProof.swap H.a H.b (Z := 0) (R := R) (Grid.responses W k) one_pos
+    (by simpa only [zero_add] using! gw)
   simp only [zero_add] at eq
-  have h := (SplitTheory.response W k).split_lower (L := H.a.slot 1) (M := H.b.slot 1) gw
+  have h := (Grid.responses W k).split_lower (L := H.a.slot 1) (M := H.b.slot 1) gw
   rw [← eq, ← two_mul] at h
   exact h
 
 omit gw in
 /-- Observe profile at a further atom. Here A may be all further spectators. -/
 theorem via
-    [Shear]
     (A : Slot k) (z : AtomPair k)
     {t : ℚ} (ht : 0 < t) (g : W.Runs (H.slot + (A + z.slot t)))
     : W.response (z.slot t) (H.slot + A) = (H.report W (A + z.slot t)).profile t := by
-  have g₁ : W.Runs (0 + H.a.slot 1 + z.slot 1 + (H.b.slot 1 + A)) := by
+  have g₁ : W.Runs (0 + H.a.slot t + z.slot 1 + (H.b.slot 1 + A)) := by
     rw [zero_add, add_right_comm, ← add_assoc _ _ A, add_assoc _ A]
-    exact g.change (((z.same t 1).add_left _).add_left _)
-  have resp := SplitTheory.response W k
-  have e := Shear.swap resp _ _ ht _ _ g₁
+    exact g.change (((H.a.same 1 t).add_right _).add ((z.same t 1).add_left _))
+  have resp := Grid.responses W k
+  have e := ShearProof.swap H.a z resp ht g₁
   simp only [zero_add] at e
   rw [slot, add_assoc, ← e, add_comm (z.slot 1), add_assoc]
   exact (resp.spectator (H.atom_run g t) (((z.same t 1).add_left _).add_left _)).symm
@@ -163,7 +170,7 @@ def Family (W : Grid T C) (L : Slot k) : Prop :=
     V.Runs p Y (H.slot + (A + L)) ∧ H.report V.ground (A + L) = x ∧ V.ground.after (H.slot + A) = W
 
 variable {p Y H A x} {W : Grid T C} {r : Round} {S : ℝ}
-variable [SplitTheory]
+variable [SectionsTheory]
 
 theorem Family.runs (hf : Family p Y H A x W L) : W.Runs L := by
   obtain ⟨V, hv, _, rfl⟩ := hf
@@ -176,8 +183,6 @@ theorem Reliable.opt_more
   rw [← add_assoc] at hv
   rw [← H.report_after, ← PadGrid.ground_after]
   exact h.opt (V.after L) hv.after_right
-
-variable [AtomAPI]
 
 /-- Concentrate the profile on the first factor of a mixture. -/
 theorem Reliable.concentrate
@@ -201,7 +206,7 @@ theorem Reliable.concentrate
     exact ((H.a.same 1 q).add_right _).add_right _
   · exact mix.score (U := H.slot) (V := A + L) (.refl _) H.good
 
-variable [Shear] [Conditioning]
+variable [VolumeTheory]
 
 theorem Reliable.piece
     (h : Reliable p Y H A x r S)
@@ -211,7 +216,7 @@ theorem Reliable.piece
     : |W.portion L (z.slot t) D - (W.after (z.slot t)).fraction L D * x.profile t| ≤ r.err := by
   obtain ⟨V, hv, eq, rfl⟩ := hf
   rw [← add_assoc, add_comm] at hv
-  obtain ⟨W₁, W₂, a, b, mix, h₁, h₂, hfrac, hpiece⟩ := Conditioning.condition hv hd
+  obtain ⟨W₁, W₂, a, b, mix, h₁, h₂, hfrac, hpiece⟩ := condition hv hd
   have reshape : z.slot t + (H.slot + A) = H.slot + (A + z.slot t) := by rw [add_comm, add_assoc]
   rw [reshape] at mix h₁ h₂
   have he : H.report (V.ground.after L) (A + z.slot t) = x := by
@@ -221,8 +226,6 @@ theorem Reliable.piece
   · simpa [← ha] using r.err_pos.le
   rw [H.via A z (r.pos ht) (h₁ ha).ground]
   exact h.concentrate he mix h₁ h₂ ht
-
-variable [LedgerTheory]
 
 theorem Reliable.healthy (h : Reliable p Y H A x r S) : Healthy (Family p Y H A x) r x.profile where
   runs hf := hf.runs
@@ -245,7 +248,7 @@ theorem Reliable.healthy (h : Reliable p Y H A x r S) : Healthy (Family p Y H A 
     exact (H.via A z ht hv.ground).trans (by rw [eq])
   piece z _ ht hf _ hd := h.piece z ht hf hd
   prod z _ ht hf := by
-    obtain ⟨D, hd, hp, hf'⟩ := Conditioning.unit hf.runs
+    obtain ⟨D, hd, hp, hf'⟩ := hf.runs.unit
     rw [← hp, ← hf']
     exact h.piece z ht hf hd
 
@@ -283,7 +286,7 @@ theorem prod_est
     exact (mul_le_of_le_one_right (abs_nonneg _) (hp.le_one pos)).trans prev
 
 theorem transfer
-    [SplitTheory] [AtomAPI] [Shear]
+    [SectionsTheory]
     {b : ℕ} {E : Slot k} {W : Grid T C} (gw : W.Runs (L + R + E)) (g : P (W.after (L + E)) R)
     (z : Fin b → AtomPair k) (hz : R = ∑ i, (z i).slot 1) (a : Fin b → AtomPair k)
     (ha : L.Same (∑ i, (a i).slot 1)) (t : Fin b → ℚ) (ht : ∀ i, t i ∈ r.tests)
@@ -291,9 +294,12 @@ theorem transfer
   subst R
   have hz' : (∑ i, (z i).slot 1).Same (∑ i, (z i).slot (t i)) :=
     Slot.Same.sum fun i _ => (z i).same _ _
-  have resp := SplitTheory.response W k
-  rw [← Grid.response,
-    Shear.block resp a z t (fun i => r.pos (ht i)) E (gw.change ((ha.add_right _).add_right _))]
+  have resp := Grid.responses W k
+  have ha' := ha.trans (Slot.Same.sum fun i _ => (a i).same 1 (t i))
+  have eq := ShearProof.block (Z := 0) (R := E) resp a z t (fun i => r.pos (ht i)) Finset.univ
+    (by rw [zero_add]; exact gw.change ((ha'.add_right _).add_right _))
+  simp only [zero_add] at eq
+  rw [← Grid.response, eq]
   have gz : W.Runs ((∑ i, (z i).slot (t i)) + (L + E)) := by
     rw [← add_assoc, add_comm _ L]
     exact gw.change ((hz'.add_left _).add_right _)
@@ -314,7 +320,7 @@ theorem run_split (q : Pairs) (k : Kinds) (i n)
     : q.run k 0 (i + n) = q.run k 0 i + q.run k i n := by
   rw [q.run_add, zero_add]
 
-theorem suffix_shape [AtomAPI] (hp : q.Valid k pool) (i n)
+theorem suffix_shape (hp : q.Valid k pool) (i n)
     : (q.run k i n).shape = k.coord (q.axes (i + n) \ q.axes i) := by
   have e := hp.run_shape (i + n)
   rw [run_split, Slot.shape_add, hp.run_shape] at e
@@ -325,8 +331,7 @@ theorem suffix_shape [AtomAPI] (hp : q.Valid k pool) (i n)
   rw [Shape.I_add, Shape.I_add] at e'
   exact Shape.I_injective (add_left_cancel e')
 
-theorem Head.gap_le
-    [AtomAPI] [LedgerTheory]
+theorem Head.gap_le [SectionsTheory]
     (H : Head k)
     {W : Grid T C} (gw : W.Runs (H.a.slot 1 + (H.b.slot 1 + R)))
     {B : ℝ}
@@ -338,10 +343,11 @@ theorem Head.gap_le
     {t : ℚ} (ht : 0 < t)
     : gap (H.report W R).profile t ≤ B := by
   rw [gap, height, ← mul_one_sub, ← H.a.area gw.ind.left ht]
-  exact LedgerTheory.deficit gw hB (H.a.same 1 t)
+  have h := H.a.same 1 t
+  exact (gw.deficit_std h).trans (hB _ (h.valid_width.mono (Shape.fits_add_left ..)))
 
-theorem initial
-    [AtomAPI] [LedgerTheory] (hp : q.Valid k pool) (hy : Y.Trailing k q.pad) (hz : GridOutput k q Y)
+theorem initial [SectionsTheory]
+    (hp : q.Valid k pool) (hy : Y.Trailing k q.pad) (hz : GridOutput k q Y)
     : ∃ H : Head k,
       H.slot = q.run k 0 2
         ∧ ∃ S > (0 : ℝ), ∀ r : Round, ∀ m, ∃ n ≥ m, ∃ V : PadGrid T C,
@@ -368,7 +374,7 @@ theorem initial
   refine ⟨n, by omega, V, runs, r.obj_nonneg ?_⟩
   have score : ε ≤ (H.report V.ground R).score := by
     change ε ≤ V.ground.scoreAt H.test H.slot R
-    rw [LedgerTheory.std runs.ground H.good, mass, show R.shape = _ from suffix_shape hp 2 n]
+    rw [runs.ground.score_std H.good, mass, show R.shape = _ from suffix_shape hp 2 n]
     exact hscore
   apply le_trans _ (mul_le_mul_of_nonneg_left score hS.le)
   rw [show S * ε = |B| + 2 from div_mul_cancel₀ _ he.ne']
@@ -383,8 +389,8 @@ theorem initial
 /-! ## Reliable tail and conclusion -/
 
 theorem flat_tail
-    [Flatness] [AtomAPI]
-    {P : Grid T C → Slot k → Prop} {r h} (hh : Profile h) (hf : Healthy P r h)
+    [SectionsTheory]
+    {P : Grid T C → Slot k → Prop} {r h} (hf : Healthy P r h)
     (hp : q.Valid k pool)
     {col : Color} (hc : ∀ i ∈ pool, k i = true → color i = col)
     {i b} (hb : 2 ≤ b)
@@ -394,7 +400,7 @@ theorem flat_tail
   rw [q.run_add, add_comm] at hw
   have g := hf.after hw
   rw [run_two] at g
-  refine Flatness.flat hh hf _ _ g (col := col) (p := q.axes (i + 2)) ?_ ?_
+  refine flatness hf _ _ g (col := col) (p := q.axes (i + 2)) ?_ ?_
   · rw [← run_two, ← hp.run_shape, run_split, Slot.shape_add]
     exact Shape.fits_add_right ..
   · exact fun _ hj => hc _ (hp.axes_sub _ hj)
@@ -404,58 +410,75 @@ end Couple
 end OAI.NumberTheory.BSD.RADCOM.C05
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Couple
-open Optimize
+open Optimize Grid
 
-public theorem finiteWitness
-    [SplitTheory] [AtomAPI] [LedgerTheory] [Shear] [Conditioning] [Flatness]
-    : FiniteWitness where
-  get {T} _ {C} _ {k pool q} hp _ hc {Y} hy hz {b} hb := by
-    obtain ⟨H, head, S, hS, start⟩ := initial hp hy hz
-    have good : H.test.Balanced H.slot.shape := H.good
-    obtain ⟨M, bound⟩ := LedgerTheory.bounded (T := T) (C := C) good
-    obtain ⟨δ, hδ, detect⟩ := LedgerTheory.detect (T := T) (C := C) good (one_div_pos.mpr hS)
-    refine ⟨S * M, δ / 2, by positivity, ?_⟩
-    intro r
-    -- Optimize. Core extras A, tail R of b atoms.
-    obtain ⟨n, hn, V, hv, hnn, opt⟩ :=
-      r.exists_reliable (α := PadGrid T C)
-        (fun n W => W.Runs q.pad Y (H.slot + q.run k 2 n))
-        (fun n W => (H.report W.ground (q.run k 2 n)).obj r S)
-        (start r) (r.weight * (S * M))
-        (fun n W gw =>
-          r.obj_bdd (J := (H.report W.ground (q.run k 2 n)).score) (H.profile gw.ground) hS.le
-            (bound W.ground _ gw.ground))
-        b b
-    let A := q.run k 2 n
-    let R := q.run k (2 + n) b
-    have add : q.run k 2 (n + b) = A + R := q.run_add ..
-    rw [add] at hv hnn opt
-    let x := H.report V.ground (A + R)
-    have rel : Reliable q.pad Y H A x r S := ⟨hS.le, H.profile hv.ground, opt⟩
-    -- Nonnegative objective gives gap and nondegeneracy.
-    have bd := bound _ _ hv.ground
-    have obj : gap x.profile r.stress ≤ S * M ∧ 1 / S ≤ x.score :=
-      r.of_obj_nonneg rel.profile hS bd hnn
-    have away : x.profile 1 ≤ 1 - δ / 2 := by
-      have g : 2 * x.profile 1 - 1 ≤ 1 - δ := (H.lower hv.ground).trans (detect _ _ hv.ground obj.2)
-      linarith only [g]
-    -- Core contains desired first b pairs as prefix.
-    obtain ⟨d, hd⟩ : ∃ d, 2 + n = b + d := Nat.exists_eq_add_of_le (by omega)
-    let L := q.run k 0 b
-    let E := q.run k b d
-    have core : H.slot + A = L + E := by
-      change H.slot + q.run k 2 n = _
-      rw [head, ← run_split, hd, run_split]
-    have member : Family q.pad Y H A x (V.ground.after (L + E)) R := ⟨V, hv, rfl, by rw [core]⟩
-    have healthy := rel.healthy
-    have flat := flat_tail rel.profile healthy hp hc hb member
-    -- Return padded system after freezing E and R.
-    rw [← add_assoc, core, add_right_comm] at hv
-    have hv' := hv
-    rw [add_assoc] at hv'
-    refine ⟨V.after (R + E), x.profile, hv'.after_right, rel.profile, flat, obj.1, away, ?_⟩
-    intro a ha t ht
-    rw [PadGrid.ground_after]
-    exact transfer rel.profile healthy hv.ground member _ (q.run_fin ..) a ha t ht
+/-- Extract bounded witnesses for every round with a uniform gap from one. -/
+public theorem finiteWitness [SectionsTheory] [VolumeTheory] [ScoreDetection]
+    {T : Tower} [T.Laws]
+    {C : Sheet} [Ambient C]
+    {k pool} {q : Pairs} (hp : q.Valid k pool)
+    {col : Color} (hc : ∀ i ∈ pool, k i = true → color i = col)
+    {Y : PadGrid T C} (hy : Y.Trailing k q.pad) (hz : GridOutput k q Y)
+    {b : ℕ} (hb : 2 ≤ b)
+    : ∃ (M : ℝ), ∃ η > (0 : ℝ), ∀ r : Round, ∃ (W : PadGrid T C) (h : ℚ → ℝ),
+      W.Runs q.pad Y (q.run k 0 b) ∧ Profile h ∧ r.Flat h ∧ gap h r.stress ≤ M ∧ h 1 ≤ 1 - η
+        ∧ ∀ a : Fin b → AtomPair k,
+          (q.run k 0 b).Same (∑ i, (a i).slot 1)
+            → ∀ t : Fin b → ℚ,
+              (∀ i, t i ∈ r.tests)
+                → |W.ground.dens (∑ i, (a i).slot (t i)) - ∏ i, h (t i)| ≤ b * r.err := by
+  obtain ⟨H, head, S, hS, start⟩ := initial hp hy hz
+  have good : H.test.Balanced H.slot.shape := H.good
+  let M := H.test.bound H.slot.shape
+  have bound {W : Grid T C} {R : Slot k} (g : W.Runs (H.slot + R))
+      : W.scoreAt H.test H.slot R ≤ M :=
+    (le_abs_self _).trans (good.abs_eval_le g.flip.after.toIsGrid)
+  obtain ⟨δ, hδ, detect⟩ := good.detect T (Ambient.scales (C := C)) (one_div_pos.mpr hS)
+  refine ⟨S * M, δ / 2, by positivity, ?_⟩
+  intro r
+  -- Optimize. Core extras A, tail R of b atoms.
+  obtain ⟨n, hn, V, hv, hnn, opt⟩ :=
+    r.exists_reliable (α := PadGrid T C)
+      (fun n W => W.Runs q.pad Y (H.slot + q.run k 2 n))
+      (fun n W => (H.report W.ground (q.run k 2 n)).obj r S)
+      (start r) (r.weight * (S * M))
+      (fun n W gw =>
+        r.obj_bdd (J := (H.report W.ground (q.run k 2 n)).score) (H.profile gw.ground) hS.le
+          (bound gw.ground))
+      b b
+  let A := q.run k 2 n
+  let R := q.run k (2 + n) b
+  have add : q.run k 2 (n + b) = A + R := q.run_add ..
+  rw [add] at hv hnn opt
+  let x := H.report V.ground (A + R)
+  have rel : Reliable q.pad Y H A x r S := ⟨hS.le, H.profile hv.ground, opt⟩
+  -- The objective bounds the gap and keeps the profile away from one.
+  have bd := bound hv.ground
+  have obj : gap x.profile r.stress ≤ S * M ∧ 1 / S ≤ x.score :=
+    r.of_obj_nonneg rel.profile hS bd hnn
+  have away : x.profile 1 ≤ 1 - δ / 2 := by
+    have g : 2 * x.profile 1 - 1 ≤ 1 - δ := by
+      apply (H.lower hv.ground).trans
+      rw [response, dens_ratio]
+      exact detect hv.ground.flip.after.toIsGrid hv.ground.flip.after.pos obj.2
+    linarith only [g]
+  -- Core contains desired first b pairs as prefix.
+  obtain ⟨d, hd⟩ : ∃ d, 2 + n = b + d := Nat.exists_eq_add_of_le (by omega)
+  let L := q.run k 0 b
+  let E := q.run k b d
+  have core : H.slot + A = L + E := by
+    change H.slot + q.run k 2 n = _
+    rw [head, ← run_split, hd, run_split]
+  have member : Family q.pad Y H A x (V.ground.after (L + E)) R := ⟨V, hv, rfl, by rw [core]⟩
+  have healthy := rel.healthy
+  have flat := flat_tail healthy hp hc hb member
+  -- Return padded system after freezing E and R.
+  rw [← add_assoc, core, add_right_comm] at hv
+  have hv' := hv
+  rw [add_assoc] at hv'
+  refine ⟨V.after (R + E), x.profile, hv'.after_right, rel.profile, flat, obj.1, away, ?_⟩
+  intro a ha t ht
+  rw [PadGrid.ground_after]
+  exact transfer rel.profile healthy hv.ground member _ (q.run_fin ..) a ha t ht
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Couple

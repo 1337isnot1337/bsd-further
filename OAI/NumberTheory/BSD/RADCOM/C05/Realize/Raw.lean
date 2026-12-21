@@ -71,20 +71,4 @@ structure Negative
 
 end
 
-/-- Calls and diagram realization at raw levels on a grove. -/
-class Exposure : Prop where
-  get
-    {T : Tower} [T.Laws]
-    {C : Sheet} [C.Length] [C.Complete] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
-    [C.Biexact] [C.Linear KB] [C.Compatible KB]
-    {W : World T C} [W.Good]
-    {v} {G : Post.Grove C v} (ok : G.OK W) (room : ∀ c, ∃ i ∈ W.pool \ G.work, W.k i = c)
-    : (G.orchard W).Calls
-      ∧ ∀ ⦃s pad : Finset ℕ⦄,
-        Disjoint s pad → (s : Set ℕ) ⊆ W.pool \ G.work → (pad : Set ℕ) ⊆ W.pool \ G.work
-          → ∀ ⦃n⦄ ⦃P : ProbeCoords (jointDims n)⦄,
-            P.Fits W.k → P.axes ⊆ s
-              → ∀ p : Photo (G.orchard W) n, ∃ μ, ∃ d : Dial W.k, ∃ R S,
-                Negative W.toPadGrid p μ P d s pad R S
-
 end OAI.NumberTheory.BSD.RADCOM.C05.Realize

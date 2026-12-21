@@ -7,9 +7,9 @@ public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Service
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Service
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepCatService
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Service
-public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Extract
-public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Tests
+public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
+import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Extraction
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Asymptotic
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Axes
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Agree
@@ -60,10 +60,9 @@ variable
   [C.Compatible KB]
 variable {W : World T C} [W.Good]
 
-variable [Couple.SplitTheory] [Grid.SectionsTheory] [Grid.VolumeTheory]
-  [Couple.AtomAPI] [Couple.VolumeDensity] [Couple.FiniteWitness]
+variable [Grid.SectionsTheory] [Grid.VolumeTheory] [ScoreDetection]
 
-variable [GridExtraction] [GridProduction] [InitialSeed]
+variable [GridProduction] [InitialSeed]
 
 private theorem of_world
     [C.Complete] [C.Catalytic]
@@ -78,7 +77,7 @@ private theorem of_world
   let d := UP.diag U C
   let W' := W.transport d
   have : W'.Good := World.good_transport d W (UP.injective_diag_ob U)
-  obtain ⟨V, _, hout⟩ := GridExtraction.extract hp (W'.tail _ hp.pad_sub) hin
+  obtain ⟨V, _, hout⟩ := gridExtraction hp (W'.tail _ hp.pad_sub) hin
   let e := UP.diag V (UPow U C)
   let W'' := W'.transport e
   have : W''.Good := World.good_transport e W' (UP.injective_diag_ob V)

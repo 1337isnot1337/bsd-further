@@ -131,7 +131,7 @@ theorem invariant
     (comparison r (r.change h (hs.add_right R)) hs.symm c h2
       (ht.symm.mono (M.shape.part_fits c)).tle)
 
-variable [AtomAPI] (a b : AtomPair k)
+variable (a b : AtomPair k)
 
 def z : AtomPair k := ⟨a.x, a.y + b.y, a.x_graded, a.y_graded.add b.y_graded⟩
 
@@ -185,7 +185,7 @@ theorem first (r : Response ad v) (ht : 0 < t) (h : ad (Z + a.slot t + b.slot 1 
     change b.y * x = 0 at hx
     simp [z, QMat.add_mul, hx]
 
-theorem swap (r : Response ad v) (ht : 0 < t) (h : ad (Z + a.slot t + b.slot 1 + R))
+public theorem swap (r : Response ad v) (ht : 0 < t) (h : ad (Z + a.slot t + b.slot 1 + R))
     : v (Z + a.slot t) (b.slot 1 + R) = v (Z + b.slot t) (a.slot 1 + R) := by
   have hs : (Z + a.slot t + b.slot 1).Same (Z + b.slot t + a.slot 1) := by
     rw [add_right_comm Z (a.slot t)]
@@ -205,7 +205,7 @@ theorem swap (r : Response ad v) (ht : 0 < t) (h : ad (Z + a.slot t + b.slot 1 +
     rw [QMat.sub_mul, sub_eq_zero] at hx
     exact ⟨hx.symm, congrArg (· * x) (add_comm a.y b.y)⟩
 
-theorem block
+public theorem block
     (r : Response ad v)
     {ι : Type} (a b : ι → AtomPair k) (t : ι → ℚ) (ht : ∀ i, 0 < t i) (s : Finset ι)
     (h : ad (Z + (∑ i ∈ s, (a i).slot (t i)) + (∑ i ∈ s, (b i).slot 1) + R))
@@ -229,14 +229,5 @@ theorem block
       add_assoc ((a i).slot 1), add_left_comm ((a i).slot 1)]
 
 end ShearProof
-
-public theorem shear [AtomAPI] : Shear where
-  swap r a b _ ht Z R h :=
-    ShearProof.swap a b r ht (r.change h ((((a.same _ _).add_left Z).add_right _).add_right R))
-  block {k} _ _ r {ι} _ a b t ht R h := by
-    have g : (∑ i, (a i).slot 1).Same (∑ i, (a i).slot (t i)) := .sum fun i _ => (a i).same _ _
-    have h' := r.change h ((g.add_right _).add_right R)
-    simpa only [zero_add] using
-      ShearProof.block (Z := 0) (R := R) r a b t ht Finset.univ (by rwa [zero_add])
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Couple

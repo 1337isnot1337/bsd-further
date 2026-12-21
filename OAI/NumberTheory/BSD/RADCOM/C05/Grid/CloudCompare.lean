@@ -1,11 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Deficit
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Std
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Pass
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Input
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.PositiveScore
 public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.API
+import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Conclusion
+import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Orthogonal
+import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Pair
+import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Limit
 
 /-!
 # Comparison on the cloud
@@ -90,22 +93,20 @@ theorem passes (x : K.Ω) (v : s.Valid true (g x))
   regular _ := h.regular ..
   cuts _ := h.cuts ..
   rk {F A} hf ha := by
-    obtain ⟨ge, zero⟩ := K.infinitesimal _ (h.tendsto hf ha)
-    have e := ge.tends x
-    rw [zero] at e
+    have e := (K.infinitesimal _ (h.tendsto hf ha)).2 x
     simpa only [draw, zero_add, sub_add_cancel, Function.comp_def] using
       e.add ((hf.face.continuous_cap.tendsto _).comp
         ((tendsto_const_nhds (x := A)).add (lift.tendsto x)))
 
 theorem good_rk (hf : s.Node F) (ha : s.Valid true A)
-    : K.Good (fun i x => (((R.W i x).grid a).X F A).rk) := by
+    : TailBound l (fun i x => (((R.W i x).grid a).X F A).rk) := by
   simpa only [sub_add_cancel] using
     (K.infinitesimal _ (h.tendsto hf ha)).1.add (lift.good_comp (hf.face.pleasant_shift A))
 
 theorem good_len (v : τ.Valid s.Node) (ha : s.Valid true A)
-    : K.Good (fun i x => τ.len ((R.W i x).grid a) A) := by
+    : TailBound l (fun i x => τ.len ((R.W i x).grid a) A) := by
   let := Fintype.ofFinite τ.α
-  apply (Cloud.Good.sum Finset.univ (fun j _ => h.good_rk lift (v.src j) ha)).mono
+  apply (TailBound.sum Finset.univ (fun j _ => h.good_rk lift (v.src j) ha)).mono
   exact .of_forall fun _ _ => by rw [abs_of_nonneg (τ.len_nonneg ..)]; exact τ.len_bound ..
 
 end Step
@@ -123,18 +124,9 @@ theorem Step.transfer_len
     : Integrable (fun x => τ.len (R.sample K g a x).grid (A + g x)) K.μ ∧ Tendsto
       (fun i => (R.D i).avg fun x => τ.len ((R.W i x).grid a) A)
       l (𝓝 (avg K.μ fun x => τ.len (R.sample K g a x).grid (A + g x))) :=
-  ((h.good_len lift v ha).transfer (fun x => (h.passes lift x (vg x)).len_shift v ha)).2
+  (K.transfer (h.good_len lift v ha) (fun x => (h.passes lift x (vg x)).len_shift v ha)).2
 
 end GridRun
-
-/-- Comparison with a lane of all-face grids. -/
-structure AllCompare
-    {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
-    (s : Shape k) (μ : Measure X) (ν : Measure Y) (g : X → HMat ℕ) (h : Y → HMat ℕ)
-    (L : X → GridSample T) (R : Y → GridSample T)
-    : Prop
-    extends GridCompare s μ ν g h L R where
-  lane (x) : (L x).grid.IsAllGrid s true 1
 
 /-- A pair of clouds for given diagram runs. -/
 structure GridClouds
@@ -155,10 +147,19 @@ variable
   {p : Pairs} {n : ℕ} {β : ℝ} {M : ℕ → ℝ} {R S : GridRun T C} {Y : PadGrid T C}
   (cl : GridClouds k p n β M l R S) (runs : GridRuns k p Y n β M l R S)
 
-theorem nonempty [GridLaw.CloudService] (runs : GridRuns k p Y n β M l R S)
-    : Nonempty (GridClouds k p n β M l R S) :=
-  let ⟨_, _, _, _, l, r, z⟩ := GridLaw.CloudService.exists_cloud runs.moment
-  ⟨⟨_, _, _, _, l, r, z⟩⟩
+theorem nonempty (runs : GridRuns k p Y n β M l R S)
+    : Nonempty (GridClouds k p n β M l R S) := by
+  have inp := runs.moment
+  obtain ⟨K, g, hg, hL⟩ := inp.lane.limit
+  obtain ⟨J, h, hh, hS⟩ := inp.step.limit
+  refine ⟨K, J, g, h, hg, hh, hL, hS, fun {m} c x ho => ?_, fun x y hx hy => ?_⟩
+  · have hf : Pleasant (fun A : HMat ℕ => ∏ j, A.quad (x j)) := by fun_prop
+    rw [← sub_eq_zero]
+    exact tendsto_nhds_unique
+      ((hh.tends_avg hf (by fun_prop)).sub (hg.tends_avg hf (by fun_prop))) (inp.orth c x ho)
+  · have hf : Pleasant (fun A : HMat ℕ => A.quad x * A.quad y) := by fun_prop
+    exact tendsto_nhds_unique
+      ((hh.tends_avg hf (by fun_prop)).sub (hg.tends_avg hf (by fun_prop))) (inp.mixed x y hx hy)
 
 omit [C.Length] [C.Tensor] [C.Linear KB] in
 theorem valid_left (x) : (k.coord (p.axes n ∪ a)).Valid true (cl.g x) :=
@@ -182,17 +183,15 @@ theorem passes_right (ha : a ⊆ p.pad) (x)
       (k.coord (p.axes n ∪ a)) true (cl.h x) :=
   (runs.step ha).passes cl.lift_right x (cl.valid_right x)
 
-variable [Grid.SectionsTheory] [T.Laws] [C.Ab] [C.Rectangle] [C.ProductLength] [UPTheory] [FreeUl l]
+variable [T.Laws] [C.Ab] [C.Rectangle] [C.ProductLength] [UPTheory] [FreeUl l]
 
 abbrev left (a : Finset ℕ) := R.sample cl.K cl.g a
 abbrev right (a : Finset ℕ) := S.sample cl.J cl.h a
 
 theorem compare (ha : a ⊆ p.pad)
-    : AllCompare (k.coord (p.axes n ∪ a)) cl.K.μ cl.J.μ cl.g cl.h (cl.left a) (cl.right a) where
+    : GridCompare (k.coord (p.axes n ∪ a)) cl.K.μ cl.J.μ cl.g cl.h (cl.left a) (cl.right a) where
   lane x := (cl.passes_left runs ha x).isAllGrid
-  left x := (cl.passes_left runs ha x).passes.isGrid
   right x := (cl.passes_right runs ha x).isGrid
-  full x _ hf := (cl.passes_left runs ha x).isAllGrid.full hf
   int_left v b := ((runs.lane ha).step l |>.transfer_len cl.lift_left cl.valid_left v b).1
   int_right v b := ((runs.step ha).transfer_len cl.lift_right cl.valid_right v b).1
   le v b :=
@@ -202,7 +201,7 @@ theorem compare (ha : a ⊆ p.pad)
       (fun i => runs.compare ha i _ (v.kernelLaw b))
 
 theorem base
-    : AllCompare (k.coord (p.axes n)) cl.K.μ cl.J.μ cl.g cl.h (cl.left ∅) (cl.right ∅) := by
+    : GridCompare (k.coord (p.axes n)) cl.K.μ cl.J.μ cl.g cl.h (cl.left ∅) (cl.right ∅) := by
   simpa only [Finset.union_empty] using cl.compare runs (Finset.empty_subset _)
 
 end GridClouds
@@ -245,7 +244,7 @@ theorem dct_vol
 
 variable [Grid.VolumeTheory]
 
-theorem deficit_bound
+theorem deficit_bound [Grid.SectionsTheory]
     (z : GridCompare s μ ν g h L R) (mg : HasMom μ g) (mh : HasMom ν h)
     (vg : ∀ x, s.Valid true (g x)) (vh : ∀ y, s.Valid true (h y)) (hf : s.IsFace F)
     (ha : s.Valid true A)
@@ -253,36 +252,33 @@ theorem deficit_bound
       ∧ avg ν (fun y => (R y).grid.deficit s 1 F (A + h y))
         ≤ avg ν (fun y => s.cap F (A + h y)) - avg μ (fun x => s.cap F (A + g x)) := by
   obtain ⟨q⟩ := Grid.VolumeTheory.exists_tests hf
-  have l := dct_vol q mg (fun x => ha.add (vg x)) z.left (fun v => z.int_left v ha)
+  have l := dct_vol q mg (fun x => ha.add (vg x)) (fun x => (z.lane x).isGrid)
+    (fun v => z.int_left v ha)
   have r := dct_vol q mh (fun y => ha.add (vh y)) z.right (fun v => z.int_right v ha)
   simp only [Grid.deficit, div_one]
   refine ⟨(mh.integrable_comp (hf.pleasant_shift A)).sub r.1, ?_⟩
   rw [avg_sub]
   apply sub_le_sub_left
-  simpa only [z.full _ hf (ha.add (vg _)), one_mul] using
+  simpa only [(z.lane _).full hf (ha.add (vg _)), one_mul] using
     le_of_tendsto_of_tendsto' l.2 r.2 (fun n => z.le (q.valid n) ha)
 
 variable
-  [Grid.SectionsTheory] [GridLaw.DeficitService] [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+  [Grid.SectionsTheory]
   {p : Pairs} {pool : Set ℕ} {n : ℕ} {β : ℝ} {M : ℕ → ℝ} {e : Finset ℕ}
   (z : GridCompare (k.coord e) μ ν g h L R) (hp : p.Valid k pool)
   (law : GridLaw.Law k p n β M μ ν g h) (he : p.axes n ⊆ e)
-include z hp law he
+include z law he
 
-theorem consequences (hf : (k.coord e).IsFace F)
-    : GridLaw.Consequences k p n e F.cost β ν (fun y => (R y).grid.deficit (k.coord e) 1 F) := by
-  have bound {A} :=
-    z.deficit_bound (F := F) (A := A) law.lane.hasMom law.step.hasMom
+private theorem comparison (hf : (k.coord e).IsFace F)
+    : GridLaw.Comparison k e F.cost μ ν g h (fun y => (R y).grid.deficit (k.coord e) 1 F) where
+  nonneg y _ a := (z.right y).deficit_nonneg hf a.coord
+  mono y _ _ a b le := (z.right y).deficit_mono hf a.coord b.coord (.of_le le)
+  bound a :=
+    z.deficit_bound law.lane.hasMom law.step.hasMom
       (fun x => (law.lane.valid x).coord.mono (k.fits_coord he))
-      (fun y => (law.step.valid y).coord.mono (k.fits_coord he))
-  exact GridLaw.DeficitService.result law hp he {
-    cost := hf.valid_cost.real.coord
-    psd := hf.cost_nonneg
-    nonneg := fun y _ a => (z.right y).deficit_nonneg hf a.coord
-    mono := fun y _ _ a b le => (z.right y).deficit_mono hf a.coord b.coord (.of_le le)
-    integrable := fun a => (bound hf a.coord).1
-    bound := fun a => (bound hf a.coord).2
-  }
+      (fun y => (law.step.valid y).coord.mono (k.fits_coord he)) hf a.coord
+
+include hp
 
 theorem full_ae
     : ∀ᵐ y ∂ν, ∀ F, (k.coord e).IsFace F → F.Ortho (p.form n) →
@@ -291,13 +287,28 @@ theorem full_ae
   intro F hf
   rw [ae_all_iff]
   intro orth
-  filter_upwards [(z.consequences hp law he hf).orth orth] with y hy A a
+  have D := z.comparison law he hf
+  obtain ⟨H, hi, hb, h⟩ := D.majorant law he
+    (law.delta_limit_orth hp he hf.valid_cost.real.coord hf.cost_nonneg orth)
+  have hn : 0 ≤ᵐ[ν] H := by
+    filter_upwards [h] with y hy using
+      (D.nonneg y hf.valid_cost.real.coord).trans (hy _ hf.valid_cost.real.coord)
+  rw [avg_eq hi] at hb
+  have zero := (integral_eq_zero_iff_of_nonneg_ae hn hi).mp (hb.antisymm (integral_nonneg_of_ae hn))
+  filter_upwards [h, zero] with y hy eq A a
+  have no := ((hy A a.real.coord).trans_eq eq).antisymm (D.nonneg y a.real.coord)
   symm
-  simpa [Grid.deficit, sub_eq_zero] using hy A a.real.coord
+  simpa [Grid.deficit, sub_eq_zero] using no
 
 theorem good_ae : ∀ᵐ y ∂ν, (R y).grid.Good (k.coord e) (p.form n) 1 := by
-  have high := (z.consequences hp law he (k.coord e).face_empty).cofinal Face.cost_empty
-  filter_upwards [z.full_ae hp law he, high] with y full high
+  have D := z.comparison law he (k.coord e).face_empty
+  rw [Face.cost_empty] at D
+  have high (c : Bool) :=
+    let hv : k.Valid e true (HMat.diagId (k.part c e)) :=
+      Kinds.Valid.diagId.mono (k.part_subset c e)
+    let hc := GridLaw.valid_cost hv (HMat.diagId_nonneg _)
+    D.cofinal law he hc hv (law.delta_limit_orth hp he hv hc.nonneg (GridLaw.part_orth hp he c))
+  filter_upwards [z.full_ae hp law he, ae_all_iff.mpr high] with y full high
   refine ⟨(z.right y).rat, fun f => full _ f, fun _ c A ha hpos ε hε => ?_⟩
   obtain ⟨t, _, h⟩ := high c A ha.real.coord (ha.cap_empty_pos.mp hpos) ε hε
   simp only [Grid.deficit, div_one, Nat.cast_smul_eq_nsmul] at h
@@ -321,7 +332,7 @@ theorem good_ae : ∀ᵐ y ∂ν, (R y).grid.Good (k.coord e) (p.form n) 1 := by
     rw [Grid.ratio, one_mul, le_div_iff₀ hc, sub_mul, one_mul]
     exact sub_le_comm.mp h
 
-theorem pair_cost (hn : 0 < n)
+theorem pair_cost [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hn : 0 < n)
     : ∃ cost : Y → ℝ,
       Integrable cost ν ∧ avg ν cost ≤ β
         ∧ ∀ᵐ y ∂ν, 0 ≤ cost y ∧ ∀ A, (k.coord e).Valid false A →
@@ -330,7 +341,9 @@ theorem pair_cost (hn : 0 < n)
   have hf := u.point_std.face.mono_fits (k.fits_coord Finset.sdiff_subset)
   have axes : p.axes 1 = {p.axis false 0, p.axis true 0} := by simp [Pairs.axes, Pairs.axisSet]
   obtain ⟨cost, i, b, ae⟩ :=
-    (z.consequences hp law he hf).pair hn (by rw [← axes]; exact u.cost_std)
+    (z.comparison law he hf).majorant law he
+      (law.delta_limit_pair hp he (GridLaw.valid_cost hf.valid_cost.real.coord hf.cost_nonneg)
+        hn (by rw [← axes]; exact u.cost_std))
   refine ⟨cost, i, b, ?_⟩
   filter_upwards [ae] with y hy
   exact ⟨

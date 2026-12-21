@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Ledger
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Sections
+import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Atom
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Pencil
 
 noncomputable section
@@ -18,12 +19,10 @@ namespace Turn
 
 def Bright (a : AtomPair k) : Prop := ∀ {d : ℚ}, 0 < d → (a.grade d).Step
 
-variable [AtomAPI]
-
 theorem bright
     {p} (hp : (a.slot 1).shape.Fits (k.coord p)) {col} (hc : ∀ i ∈ p, k i = true → color i = col)
     : Bright a := by
-  have on : a.y.Cols p := QMat.rowLE_diagId.mp (a.y_rowLE.trans hp)
+  have on : a.y.Cols p := QMat.rowLE_diagId.mp ((a.le_row 1 true).trans hp)
   have ray : a.y.Ray col := by
     refine ⟨fun i j nz => (hc j (on nz) (a.y_graded.color nz).symm).symm, fun i j => ?_⟩
     exact qRat_le _ (a.y_graded.mem ..)
@@ -50,11 +49,8 @@ namespace Chooses
 variable (c : Chooses a s d D)
 include c
 
-omit [AtomAPI] in
 theorem pos : 0 < s := by linarith only [c.step_pos, c.room]
-omit [AtomAPI] in
 theorem pos_one : 0 < s - d := by linarith only [c.step_pos, c.room]
-omit [AtomAPI] in
 theorem pos_two : 0 < s - 2 * d := sub_pos.mpr c.room
 
 theorem one : (a.slot s).width - D.grade = (a.slot (s - d)).width := by
@@ -110,7 +106,6 @@ namespace Frame
 variable (f : Frame P r h m W a b)
 include f
 
-omit [AtomAPI] in
 theorem pos : 0 < m := f.mass ▸ (f.healthy.runs f.start).pos
 
 theorem test (s t) : P W (total a b s t) := f.healthy.change f.start ((a.same ..).add (b.same ..))
@@ -130,7 +125,7 @@ theorem rotate (rot : Rotation a b z w) : Frame P r h m W z w := by
 theorem frozen (s t) : P (W.after (b.slot t)) (a.slot s) :=
   f.healthy.after (by rw [add_comm]; exact f.test s t)
 
-omit f [AtomAPI] in
+omit f in
 private theorem scale {x y M e : ℝ} (pos : 0 < M) (ineq : |x/M - y| ≤ e) : |x-M*y| ≤ M * e := by
   rw [show x - M * y = M * (x / M - y) by rw [mul_sub, mul_div_cancel₀ _ pos.ne'], abs_mul,
     abs_of_pos pos]
@@ -179,7 +174,7 @@ theorem marked_len (c : Chooses a s d D) (t : ℚ)
   rw [((a.same s (s - 2 * d)).add_right _).shape.vol]
   rfl
 
-omit [T.Laws] [Grid.SectionsTheory] [AtomAPI] in
+omit [T.Laws] [Grid.SectionsTheory] in
 theorem error_mono {u} (hs : 0 < s) (ht : t ∈ r.tests) (hsu : s ≤ u) (htu : t ≤ u)
     : m * ((s : ℝ) * t) * r.err ≤ m * (u : ℝ) ^ 2 * r.err := by
   have ht' := r.pos ht
@@ -252,13 +247,17 @@ end Turn
 
 open Turn
 
-public theorem flatness [AtomAPI] [Grid.SectionsTheory] : Flatness where
-  flat _ healthy a b _ hw _ hp _ hc := by
-    obtain ⟨z, w, rot⟩ := a.rotation b (healthy.runs hw).ind
-    have pz := rot.same.shape.2.trans hp
-    exact Frame.flat ⟨healthy, hw, rfl⟩ rot (bright ((Shape.fits_add_left ..).trans hp) hc)
-      (bright ((Shape.fits_add_right ..).trans hp) hc)
-      (bright ((Shape.fits_add_left ..).trans pz) hc)
-      (bright ((Shape.fits_add_right ..).trans pz) hc)
+public theorem flatness [Grid.SectionsTheory] [T.Laws] [Ambient C]
+    (healthy : Healthy P r h) (a b : AtomPair k)
+    (hw : P W (a.slot 1 + b.slot 1))
+    {p} (hp : (a.slot 1 + b.slot 1).shape.Fits (k.coord p))
+    {col} (hc : ∀ i ∈ p, k i = true → color i = col)
+    : r.Flat h := by
+  obtain ⟨z, w, rot⟩ := a.rotation b
+  have pz := rot.same.shape.2.trans hp
+  exact Frame.flat ⟨healthy, hw, rfl⟩ rot (bright ((Shape.fits_add_left ..).trans hp) hc)
+    (bright ((Shape.fits_add_right ..).trans hp) hc)
+    (bright ((Shape.fits_add_left ..).trans pz) hc)
+    (bright ((Shape.fits_add_right ..).trans pz) hc)
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Couple

@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Padded
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldGood
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
+import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Atom
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Binary
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldTail
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
@@ -268,7 +269,7 @@ theorem lex :
 
 end Roof
 
-public theorem collapse [T.Laws] [AtomAPI] [SectionsTheory] [VolumeTheory]
+public theorem collapse [T.Laws] [SectionsTheory] [VolumeTheory]
     {p : Pairs} (hp : p.Valid Y.k Y.pool) {n : ℕ} {W : PadGrid T C}
     (runs : W.Runs p.pad Y.toPadGrid (p.run Y.k 0 n))
     : ∃ V : Padded T C,
