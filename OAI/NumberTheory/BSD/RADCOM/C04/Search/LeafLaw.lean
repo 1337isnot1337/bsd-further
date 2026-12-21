@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Leaf
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Stage
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-! Realizing the transcript as a winning scene with packet weight. -/
 
@@ -94,7 +93,7 @@ lemma beacon : (r.packet S D).toBeacon.Law W.toModel k S.price where
     rw [Model.c_smul_right]
     have c := (h.markers b).solid W hw (h.target m) (h.lit b yes m)
     rw [Fintype.card_fin] at c
-    money only [c, (h.marker b).1, S.env.sd_hi, sd_pos S.pos j, S.env.rich]
+    lcash only [c, (h.marker b).1, S.env.sd_hi, sd_pos S.pos j, S.env.rich] unfold [η, δ]
   low b no m := by
     simp only [packet]
     rw [Model.c_smul_right, (h.markers b).dark W hw (h.target m) (h.dim b no m), mul_zero]

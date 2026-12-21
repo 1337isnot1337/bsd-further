@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.LeafLaw
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-! The search budget inequality for deterministic transcripts. -/
 
@@ -131,7 +131,7 @@ lemma Tree.sep (h : Tree r) (ready : ∀ u, (r u).Ready j S.f (D u)) :
 omit [FlagTheory] in
 lemma Fine.fee_nonneg (h : Fine g k) {price} (nn : 0 ≤ price) : 0 ≤ fee g k price := by
   unfold fee
-  have : 0 ≤ pay k := by money only [h.big]
+  have : 0 ≤ pay k := by lcash only [h.big] unfold [η, δ, pay]
   exact mul_nonneg (pow_nonneg this _) (mul_nonneg (sub_nonneg.mpr h.ηlt.le) nn)
 
 variable (S)

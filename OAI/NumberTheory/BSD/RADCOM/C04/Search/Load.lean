@@ -1,6 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Path
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-! Null duration accounting.
 
@@ -43,7 +43,11 @@ lemma pass_le :
     (nullModel g n I).P.real ((nullRoute g n I).pass k) ≤ T g n ^ (-20 : ℝ) := by
   apply (Walk.pass_upper (η k) (t.coins.brownian t)).trans
   change exp (η k / 2 - horizon g n * dt g n I / 8) ≤ _
-  money only [t, h.rich]
+  have a : 2 * T g n ^ (0.01:ℝ) ≤ horizon g n * dt g n I / 8 := by
+    lcash only [t.1, h.T_huge] unfold [dt]
+  have b : η k / 2 ≤ T g n ^ (0.01:ℝ) := by lcash only [h.big, h.T_huge] unfold [η]
+  apply (exp_le_exp.mpr (show _ ≤ -(T g n ^ (0.01:ℝ)) by linarith only [a,b])).trans
+  exact (exp_decay h.T_huge le_rfl).trans (by lcash only [h.T_huge])
 
 lemma ticket_lo : 1 - T g n ^ (-20 : ℝ) ≤ ∑ a, ticket g n k I a := by
   rw [t.ticket_sum]
@@ -66,20 +70,38 @@ lemma ticket_mean :
       change a.val * dt g n I * ticket g n k I a = _
       unfold dt; ring
   rw [e] at c
-  have fac : 0 < α * (1 - α) / 2 := by money only [h.big]
+  have fac : 0 < α * (1 - α) / 2 := by lcash only [h.big] unfold [η, δ, dt, Trial]
   apply le_of_mul_le_mul_left _ (by norm_num : (0 : ℝ) < 2)
   apply le_of_mul_le_mul_left _ fac
   apply c.trans
   change α * (η k + α + dt g n I / 2) + (nullModel g n I).P.real ((nullRoute g n I).pass k) +
       horizon g n * ((1 + horizon g n * dt g n I) * exp (-α ^ 2 / (2 * dt g n I))) ≤ _
-  have a : α + dt g n I / 2 ≤ η k ^ 4 := by money only [t, h.rich]
+  have a : α + dt g n I / 2 ≤ η k ^ 4 := by
+    apply add_le_halves
+    · lcash only [h.big] unfold [η]
+    · lcash only [t.2, h.big, h.reserve] unfold [η, dt]
   have b : horizon g n * ((1 + horizon g n * dt g n I) * exp (-α ^ 2 / (2 * dt g n I))) ≤
-      T g n ^ (-20 : ℝ) := by money only [t, h.rich]
+      T g n ^ (-20 : ℝ) := by
+    have r : T g n ^ (0.01:ℝ) ≤ α ^ 2 / (2 * dt g n I) := by
+      lcash only [t.pos, t.2, h.big, h.reserve] unfold [η, dt]
+    have e := exp_decay h.T_huge r
+    rw [← neg_div] at e
+    have d : 1 + horizon g n * dt g n I ≤ T g n ^ 3 := by
+      apply add_le_halves <;> lcash only [t.2, h.T_huge] unfold [dt]
+    lcash only [d, e, t.dt_pos, h.T_huge]
   rw [add_assoc (η k) α]
   apply (add_le_add (add_le_add (mul_le_mul_of_nonneg_left (add_le_add le_rfl a) ap.le)
     (t.pass_le h)) b).trans
   have e' : α * η k ^ 4 + T g n ^ (-20 : ℝ) + T g n ^ (-20 : ℝ) +
-      α * α * (η k + η k ^ 3) ≤ α * η k ^ 3 := by money only [h.rich]
+      α * α * (η k + η k ^ 3) ≤ α * η k ^ 3 := by
+    apply add_le_halves
+    · apply add_le_halves
+      · apply add_le_halves
+        · lcash only [h.big] unfold [η]
+        · lcash only [h.big, h.reserve] unfold [η]
+      · lcash only [h.big, h.reserve] unfold [η]
+    · rw [mul_add]
+      apply add_le_halves <;> lcash only [h.big] unfold [η]
   linear_combination e'
 
 lemma ticket_exp :
@@ -95,7 +117,7 @@ lemma ticket_exp :
   have bound (a : Duration g n) : exp (b * a.val) ≤ c * a.val + 1 := by
     rw [cv, mul_assoc]
     have x : 0 ≤ b * a.val := by unfold b; positivity
-    have y : b * a.val ≤ η k ^ 2 := by money only [h.rich, tick_le a.prop]
+    have y : b * a.val ≤ η k ^ 2 := by lcash only [h.big, h.reserve, tick_le a.prop] unfold [η, δ, dt, Trial]
     have z : |b * a.val| ≤ 1 := by
       rw [abs_of_nonneg x]
       exact y.trans (pow_le_one₀ h.ηpos.le h.ηlt.le)
@@ -107,11 +129,15 @@ lemma ticket_exp :
   refine le_trans (add_le_add ?_ (t.ticket_hi k)) (Real.add_one_le_exp _)
   unfold c
   rw [mul_assoc]
-  apply (mul_le_mul_of_nonneg_left (t.ticket_mean h) (by money only [t.pos])).trans
+  apply (mul_le_mul_of_nonneg_left (t.ticket_mean h) (by lcash only [t.pos] unfold [η, δ, dt, Trial])).trans
   unfold v
   rw [mul_comm _ (√(T g n) / I), mul_assoc]
-  apply mul_le_mul_of_nonneg_left _ (by money only [t.pos])
-  have : η k ^ 3 + η k ^ 2 * (η k + η k ^ 3) ≤ η k ^ 2 := by money only [h.big]
+  apply mul_le_mul_of_nonneg_left _ (by lcash only [t.pos] unfold [η, δ, dt, Trial])
+  have : η k ^ 3 + η k ^ 2 * (η k + η k ^ 3) ≤ η k ^ 2 := by
+    rw [mul_add]
+    apply add_le_halves
+    · lcash only [h.big] unfold [η]
+    · apply add_le_halves <;> lcash only [h.big] unfold [η]
   linear_combination this
 
 end Trial
@@ -152,11 +178,11 @@ lemma sum_lo (bound : (Fintype.card C : ℝ) ≤ T g n ^ 6) :
     1 - T g n ^ (-10 : ℝ) ≤ ∑ a : C → Duration g n, mass k info a := by
   unfold mass
   rw [← Fintype.prod_sum (fun c => ticket g n k (info c))]
-  refine le_trans ?_ (Finset.prod_le_prod₀ (fun _ _ => by money only [h.rich])
+  refine le_trans ?_ (Finset.prod_le_prod₀ (fun _ _ => by lcash only [h.rich] unfold [η, δ, dt, Trial])
     (fun c _ => (t c).ticket_lo h))
   rw [Finset.prod_const, Finset.card_univ, sub_eq_add_neg 1 (_ ^ (-20 : ℝ))]
-  refine le_trans ?_ (one_add_mul_le_pow (by money only [h.rich]) _)
-  money only [h.rich, bound]
+  refine le_trans ?_ (one_add_mul_le_pow (by lcash only [h.rich] unfold [η, δ, dt, Trial]) _)
+  lcash only [h.rich, bound] unfold [η, δ, dt, Trial]
 
 lemma tilt_sum (s : Finset C) (e : ∀ c ∈ s, info c = I) :
     ∑ a : C → Duration g n,
@@ -187,7 +213,7 @@ lemma overload (s : Finset C) (e : ∀ c ∈ s, info c = I) (bound : s.card ≤ 
       (if horizon g n + ∑ c ∈ s, (a c).val ≤ sizeN g n then 0 else mass k info a) ≤
         T g n ^ (-20 : ℝ) := by
   rcases s.eq_empty_or_nonempty with rfl | ⟨c, hc⟩
-  · have : horizon g n ≤ sizeN g n := by money only [h.rich]
+  · have : horizon g n ≤ sizeN g n := by lcash only [h.big, h.reserve] unfold [η, δ, dt, Trial]
     simp [this]
     positivity
   have tI : Trial g n I := (e c hc) ▸ (t c)
@@ -213,20 +239,23 @@ lemma overload (s : Finset C) (e : ∀ c ∈ s, info c = I) (bound : s.card ≤ 
   · have rate : (s.card : ℝ) * (√(T g n) / I * (η k + η k ^ 2)) ≤
         √(T g n) * ((1 - δ k 0.9) * (1 + η k)) := by
       refine (mul_le_mul_of_nonneg_right ((Nat.cast_le.mpr bound).trans (tI.count h))
-        (by money only [tI.pos,h.big])).trans_eq ?_
+        (by lcash only [tI.pos, h.big] unfold [η, δ, dt, Trial])).trans_eq ?_
       have := tI.pos
       have := h.kpos
       unfold η
       field_simp
     apply (exp_le_exp.mpr rate).trans
     have e' : (1 - δ k 0.9) * (1 + η k) ≤ (1 - 1 / T g n) - η k := by
-      have : 1 / T g n + 2 * η k ≤ δ k 0.9 := by money only [h.rich]
-      have nn : 0 ≤ δ k 0.9 * η k := by money only [h.big]
+      have : 1 / T g n + 2 * η k ≤ δ k 0.9 := by
+        apply add_le_halves <;> lcash only [h.big, h.reserve] unfold [δ, η]
+      have nn : 0 ≤ δ k 0.9 * η k := by lcash only [h.big] unfold [η, δ, dt, Trial]
       linear_combination this + nn
     apply (exp_le_exp.mpr (mul_le_mul_of_nonneg_left e' (sqrt_nonneg _))).trans
     rw [mul_sub, sub_eq_add_neg, exp_add]
     refine mul_le_mul_of_nonneg_left ?_ (exp_pos _).le
-    money only [h.rich]
+    apply le_trans _ (show T g n ^ (-100:ℝ) ≤ T g n ^ (-20:ℝ) by lcash only [h.T_huge])
+    apply exp_decay h.T_huge
+    lcash only [h.big, h.reserve] unfold [η]
 
 end
 
@@ -261,7 +290,7 @@ lemma fit {P : Type*} [Fintype P]
     (overload t h (s i) (e i) (bound i) : ∑ a, bad i a ≤ _))
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at u
   have slack : T g n ^ (-10 : ℝ) + Fintype.card P * T g n ^ (-20 : ℝ) ≤ η k := by
-    money only [h.rich,pb]
+    apply add_le_halves <;> lcash only [h.big, h.reserve, pb] unfold [η]
   linarith only [l,u,slack]
 
 end Load
