@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Bell
 public import OAI.NumberTheory.HeckeWeil.G.WebConvolution
 import Mathlib.Probability.Moments.ComplexMGF
@@ -112,21 +113,15 @@ lemma exact_of_halving (P : Measure ℝ → ℝ → Prop)
     (p : P μ v) : Sharp μ v where
   toSoft := h p
   eqn s := by
-    have hb (n : ℕ) : ∀ ⦃μ v⦄, P μ v → gap μ v s ≤ 2 * (s^2*v/2)^2 / 2^n := by
-      induction n with
-      | zero =>
-        intro μ v p
-        rw [pow_zero, div_one]
-        exact (h p).gap_bound s
-      | succ n ih =>
-        intro μ v p
-        obtain ⟨a,b,ha,hb,rfl⟩ := split p
-        refine ((h ha).gap_conv (h hb) (h p) s).trans
-          ((add_le_add (ih ha) (ih hb)).trans ?_)
-        rw [pow_succ]; exact le_of_eq (by field_simp; ring)
-    have : gap μ v s ≤ 0 :=
-      ge_of_tendsto' (tendsto_const_nhds.div_atTop
-        (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)) (fun n => hb n p)
+    let bound (c : ℝ) := ∀ ⦃μ v⦄, P μ v → gap μ v s ≤ c * (s ^ 2 * v / 2) ^ 2
+    have base : bound 2 := fun _ _ hp => (h hp).gap_bound s
+    have half (c) (hc : bound c) : bound (c / 2) := by
+      intro μ v hp
+      obtain ⟨a, b, ha, hb, rfl⟩ := split hp
+      refine ((h ha).gap_conv (h hb) (h hp) s).trans
+        ((add_le_add (hc ha) (hc hb)).trans_eq ?_)
+      ring
+    have : gap μ v s ≤ 0 := nonpos_of_halving base half fun _ hc => hc p
     exact le_antisymm ((h p).mgf s).2 ((one_le_div (Real.exp_pos _)).mp (sub_nonpos.mp this))
 
 end Soft

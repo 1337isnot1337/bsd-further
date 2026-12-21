@@ -22,6 +22,44 @@ theorem le_of_double {X : Type*} {P : X → Prop} {f : X → ℝ} {B k : ℝ}
     linarith only [h, ub hv]
   linarith only [ub hx, h]
 
+/-- A bound of the form x ≤ c * b forces x ≤ 0 when every admissible
+coefficient c can be halved. The sign of b does not matter. -/
+theorem nonpos_of_halving {P : ℝ → Prop} {c x b : ℝ} (initial : P c)
+    (half : ∀ r, P r → P (r / 2)) (bound : ∀ r, P r → x ≤ r * b) : x ≤ 0 := by
+  -- Every common lower bound doubles, and c * b bounds them all above.
+  let lower (z : ℝ) := ∀ r, P r → z ≤ r * b
+  refine le_of_double (P := lower) (f := id) (B := c * b)
+    (fun z hz => hz c initial) ?_ bound
+  intro z hz
+  refine ⟨2 * z, ?_, (add_zero _).ge⟩
+  intro r hr
+  linarith only [hz _ (half r hr)]
+
+/-- A nonempty family of errors closed under halving admits an arbitrarily small error. -/
+theorem exists_lt_of_halving {P : ℝ → Prop} {c ε : ℝ} (initial : P c)
+    (half : ∀ r, P r → P (r / 2)) (hε : 0 < ε) : ∃ r < ε, P r := by
+  by_contra! h
+  apply hε.not_ge
+  exact nonpos_of_halving (b := 1) initial half fun r hr => by
+    rw [mul_one]
+    exact le_of_not_gt fun lt => h r lt hr
+
+/-- A bound by the interval length times the drop of f forces g to be nondecreasing.
+Bisect the interval. The two drops of f add to the original drop, while both
+lengths halve. No monotonicity or continuity assumption on f is needed. -/
+theorem le_of_drop_bound (g f : ℝ → ℝ) {a b : ℝ} (hab : a ≤ b)
+    (inc : ∀ s t, a ≤ s → s ≤ t → t ≤ b → g s - g t ≤ (t - s) * (f s - f t)) :
+    g a ≤ g b := by
+  let bound (r : ℝ) := ∀ s t, a ≤ s → s ≤ t → t ≤ b →
+    g s - g t ≤ r * ((t - s) * (f s - f t))
+  have base : bound 1 := by simpa only [bound, one_mul] using inc
+  have half (r) (h : bound r) : bound (r / 2) := by
+    intro s t hs hst ht
+    have hx : s ≤ (s + t) / 2 := by linarith
+    have hy : (s + t) / 2 ≤ t := by linarith
+    linear_combination h s _ hs hx (hy.trans ht) + h _ t (hs.trans hx) hy ht
+  exact sub_nonpos.mp (nonpos_of_halving base half fun _ h => h a b le_rfl hab le_rfl)
+
 /-- Bounded midpoint convexity implies the secant inequality, including coincident endpoints. -/
 theorem secant_of_midpoint {f : ℝ → ℝ} {x y z B : ℝ} (hxy : x ≤ y) (hyz : y ≤ z)
     (bd : ∀ u, x ≤ u → u ≤ z → f u ≤ B)

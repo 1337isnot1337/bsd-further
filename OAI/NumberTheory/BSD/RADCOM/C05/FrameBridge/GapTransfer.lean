@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Grade
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneMoment
 import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Signs
@@ -144,29 +144,23 @@ theorem step {a b k δ} (ha : 0 ≤ a) (hk : 0 ≤ k) (hδ : 0 < δ) (h : Claim.
   rw [avg_const_mul, avg_add, avg_const_mul, wv, avg_const_mul, haa] at hc
   linear_combination ih + hc + (mul_le_mul_of_nonneg_left vz (add_nonneg ha hδ.le)) / 2
 
-theorem iterative (n : ℕ) {a : ℝ} (ha : 0 < a) : ∃ k, 0 < k ∧ Claim.{u} a (8 / 2 ^ n) k := by
-  induction n generalizing a with
-  | zero =>
-    rw [pow_zero, div_one]
-    exact ⟨2, by norm_num, @base.{u} _ ha.le⟩
-  | succ n ih =>
-    obtain ⟨k, hk, h⟩ := ih (half_pos ha)
-    have hs := @step _ _ _ _ (half_pos ha).le hk.le (half_pos ha) h
-    rw [add_halves, show (8 : ℝ) / 2 ^ n / 2 = 8 / 2 ^ (n + 1) by rw [pow_succ]; field_simp] at hs
-    exact ⟨_, by positivity, @hs⟩
-
 theorem jensen {ε : ℝ} (hε : 0 < ε) : ∃ k, 0 < k ∧ Claim.{u} ε 0 k := by
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (8 / (ε / 2)) (by norm_num : (1 : ℝ) < 2)
-  have hn' : 8 / 2 ^ n ≤ ε / 2 :=
-    (div_le_iff₀ (by positivity)).mpr ((div_lt_iff₀' (half_pos hε)).mp hn).le
-  obtain ⟨k, hk, h⟩ := iterative.{u} n (half_pos hε)
+  let good (b : ℝ) := 0 < b ∧ ∀ a : ℝ, 0 < a → ∃ k, 0 < k ∧ Claim.{u} a b k
+  have start : good 8 := ⟨by norm_num, fun a ha => ⟨2, by norm_num, @base.{u} _ ha.le⟩⟩
+  have half (b) (hb : good b) : good (b / 2) := by
+    refine ⟨half_pos hb.1, fun a ha => ?_⟩
+    obtain ⟨k, hk, h⟩ := hb.2 _ (half_pos ha)
+    have hs := @step _ _ _ _ (half_pos ha).le hk.le (half_pos ha) h
+    rw [add_halves] at hs
+    exact ⟨_, by positivity, @hs⟩
+  obtain ⟨b, small, hb, good_b⟩ := exists_lt_of_halving start half (half_pos hε)
+  obtain ⟨k, hk, h⟩ := good_b _ (half_pos hε)
   refine ⟨k, hk, ?_⟩
   intro A G E _ _ _ _ _ _ _ f hf μ z v
   have hv : 0 ≤ v := avg_nonneg (by fun_prop) (fun _ ↦ sq_nonneg _)
   have ih := h G hf
   dsimp only at ih
-  linear_combination ih + mul_le_mul_of_nonneg_right hn' hv +
-    (8 / 2 ^ n) * (sq_nonneg ‖z‖)
+  linear_combination ih + mul_le_mul_of_nonneg_right small.le hv + b * (sq_nonneg ‖z‖)
 
 /-! Sign coupling -/
 
