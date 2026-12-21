@@ -41,10 +41,6 @@ private def radcomOptions : Array LeanOption := #[
 lean_lib OAI.NumberTheory.BSD.RADCOM where
   leanOptions := radcomOptions
 
-lean_lib OAI.NumberTheory.BSD.RADCOM.Chase where
-  leanOptions := radcomOptions
-  precompileModules := true
-
 lean_lib ComparatorChallenges where globs := #[`ComparatorChallenges.+]
 
 @[default_target]
