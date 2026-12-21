@@ -63,7 +63,7 @@ theorem ray_invert {w : ℂ} (he : fricke N f = -w • (f : ℍ → ℂ)) (x : �
 
 def completed (f : CuspForm (Gamma0 N) 2) : ℂ → ℂ := mellin (fun x => f (ray (√N) x))
 
-theorem fe {w : ℂ} (_hw : w ≠ 0) (he : fricke N f = -w • (f : ℍ → ℂ))
+theorem fe {w : ℂ} (he : fricke N f = -w • (f : ℍ → ℂ))
     : Differentiable ℂ (completed f) ∧ ∀ s, completed f (2 - s) = w * completed f s := by
   constructor
   · have ha : 0 < (√N : ℝ)⁻¹ := by have := NeZero.pos N; positivity

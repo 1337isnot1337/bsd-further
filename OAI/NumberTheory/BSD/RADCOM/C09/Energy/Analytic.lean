@@ -137,7 +137,7 @@ lemma factor_jet (c : ℂ) {z : ℂ} (hz : 0 < z.re) :
 /-- Reflection and nonvanishing on the right locate every zero of this Mellin
 transform. Its gamma factor preserves the central order. -/
 lemma complete {N : ℕ} [NeZero N] {f : CuspForm (CongruenceSubgroup.Gamma0 N) 2}
-    (hd : Differentiable ℂ (completed f)) {w : ℂ} (hw : w = 1 ∨ w = -1)
+    (hd : Differentiable ℂ (completed f)) {w : ℂ} (hw : ‖w‖ = 1)
     (hf : ∀ s, completed f (2 - s) = w * completed f s)
     (hn : ∀ s : ℂ, 1 < s.re → plain f s ≠ 0)
     {a : ℕ} (ho : analyticOrderAt (plain f) 1 = (a : ℕ∞)) {T : Table}
@@ -158,14 +158,13 @@ lemma complete {N : ℕ} [NeZero N] {f : CuspForm (CongruenceSubgroup.Gamma0 N) 
     · exact he
     · exact (right hr h).elim
   refine ⟨fun s => completed f (s+1), c.re, 1, 1, ⟨hd.comp (differentiable_id.add_const _),
-    ⟨w, by rcases hw with rfl|rfl <;> simp, ?_⟩, ?_, ?_, ?_⟩,
+    ⟨w, norm_ne_zero_iff.mp (by simp [hw]), ?_⟩, ?_, ?_, ?_⟩,
     zero_lt_one, Or.inl rfl, fun s hs => ?_⟩
   · intro s
     rw [show -s+1 = 2-(s+1) by ring, hf]
   · exact fun s hs => by simpa using zeros (s+1) hs
   · refine growth f (fun h => by simpa using zeros 0 h) (fun s => ?_)
-    rw [hf]
-    rcases hw with rfl|rfl <;> simp
+    rw [hf, norm_mul, hw, one_mul]
   · have hs : 0 < (1:ℂ).re := by simp
     have ha : AnalyticAt ℂ (factor c) 1 :=
       DifferentiableOn.analyticOnNhd (fun _ h => (factor_jet c h).hd.differentiableAt.differentiableWithinAt)
@@ -183,7 +182,6 @@ lemma complete {N : ℕ} [NeZero N] {f : CuspForm (CongruenceSubgroup.Gamma0 N) 
   rw [hdx, arch]
   simp
 
-open OAI.NumberTheory.Transcendence.MixedTate.Modular UpperHalfPlane in
 /-- One Mellin continuation identifies the Euler series and supplies the elliptic ramp bound. -/
 public theorem continuation {A : Atlas} (ha : A.Strong) :
     ∃ L : ℂ → ℂ, Differentiable ℂ L ∧ (∀ s : ℂ, 3 / 2 < s.re → L s = LSeries A.tune s) ∧
@@ -191,13 +189,10 @@ public theorem continuation {A : Atlas} (ha : A.Strong) :
       ∀ tr, tr =ᶠ[cofinite] A.trace → PrimeEstimates tr a := by
   obtain ⟨N, hn⟩ := ha
   let : NeZero N := ⟨hn.pos.ne'⟩
-  obtain ⟨f, hs, hfr⟩ := hn.cusp
+  obtain ⟨f, hs, w, hsign, hfr⟩ := hn.cusp
   change Score f A.tune at hs
-  obtain ⟨w, hw, hw'⟩ : ∃ w : ℂ, (w = 1 ∨ w = -1) ∧ fricke N f = -w • (f : ℍ → ℂ) := by
-    rcases hfr with hf | hf
-    · exact ⟨-1, Or.inr rfl, by simpa using hf⟩
-    · exact ⟨1, Or.inl rfl, by simpa using hf⟩
-  obtain ⟨hd, hf⟩ := fe (by rcases hw with rfl | rfl <;> simp) hw'
+  have hw := Complex.norm_eq_one_of_pow_eq_one hsign two_ne_zero
+  obtain ⟨hd, hf⟩ := fe hfr
   have hL := plain_diff hd
   have series : ∀ s : ℂ, 3/2 < s.re → plain f s = LSeries A.tune s := fun _ h => plain_eq hs h
   obtain ⟨T,hb,ht⟩ := logarithm (A := A) series

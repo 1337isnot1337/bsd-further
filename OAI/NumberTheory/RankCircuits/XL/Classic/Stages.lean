@@ -30,9 +30,10 @@ structure StrongAt (A : Atlas) (N : ℕ) : Prop where
   pos : 0 < N
   good (q) : A.good q ↔ N.factorization q.val = 0
   bad (q) : ¬ A.good q → (A.trace q ≠ 0 ↔ N.factorization q.val = 1)
+  /-- The root number `w` is the negative of the Fricke eigenvalue in weight two. -/
   cusp
     : ∃ f : CuspForm (Gamma0 N) 2,
-      Score f (fun n => A.coeff n) ∧ (fricke N f = f ∨ fricke N f = -(f : ℍ → ℂ))
+      Score f (fun n => A.coeff n) ∧ ∃ w : ℂ, w ^ 2 = 1 ∧ fricke N f = -w • (f : ℍ → ℂ)
 
 def Strong (A : Atlas) : Prop := ∃ N, A.StrongAt N
 
