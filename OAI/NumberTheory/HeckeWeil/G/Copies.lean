@@ -153,9 +153,8 @@ private theorem shearLattice {A B : Type*} [Lattice A] [Lattice B]
       rw [hj, sup_eq_right.mpr h₁, sup_eq_left.mpr h₂]
     rw [split, map_sup, fixed h₂, sup_assoc, join, hj, sup_eq_right.mpr huv, sup_comm y x]
 
-/-- The shear elimination law follows from the stack and mixing laws.
-The modularity instance is retained for callers that supply it explicitly. -/
-theorem deriveShear {X Y : Type*} [Lattice X] [Lattice Y] [IsModularLattice Y]
+/-- The shear elimination law follows from the stack and mixing laws on arbitrary lattices. -/
+theorem deriveShear {X Y : Type*} [Lattice X] [Lattice Y]
     (stk : (Slots.two → X) → Y) (M : Slots.two.GLQ → Y → Y)
     (stackInf : ∀ (f g : Slots.two → X), stk (fun i => f i ⊓ g i) = stk f ⊓ stk g)
     (stackSup : ∀ (f g : Slots.two → X), stk (fun i => f i ⊔ g i) = stk f ⊔ stk g)
@@ -219,9 +218,6 @@ theorem deriveShear {X Y : Type*} [Lattice X] [Lattice Y] [IsModularLattice Y]
   exact shearLattice p (ord Slots.boolShear) (ord Slots.boolUnmix) hi hj
     hfix hunL hunS h₁ h₂ h₃ h₄
 
-theorem Web.copyLatticeModular {F : Frame} {W : Web F} [Lat W] (A : F) :
-    IsModularLattice (W A) := inferInstance
-
 /-- Array operations on equal blocks. -/
 class Blocks (W : Web F) [Lat W] extends BlockData W where
   stack_inf (I : Slots) {A : F} (x y : I → W A) :
@@ -276,8 +272,7 @@ class Blocks (W : Web F) [Lat W] extends BlockData W where
       (h₃ : x ≤ v) (h₄ : y ≤ v) :
     shear x y ⊓ (v ⊕ᵍ u) = ((x ⊓ y) ⊕ᵍ u) ∧
     shear x y ⊔ (v ⊕ᵍ u) = (v ⊕ᵍ (x ⊔ y)) :=
-    @deriveShear (W A) (W (F.copy .two ▣ A)) _ _ (Web.copyLatticeModular _)
-      (stack .two) (mix .two) (stack_inf .two) (stack_sup .two) (mix_id .two)
+    deriveShear (stack .two) (mix .two) (stack_inf .two) (stack_sup .two) (mix_id .two)
       (mix_trans .two) (mix_inf .two) (mix_only .two) x y u v h₁ h₂ h₃ h₄
 
 end OAI.NumberTheory.HeckeWeil.G
