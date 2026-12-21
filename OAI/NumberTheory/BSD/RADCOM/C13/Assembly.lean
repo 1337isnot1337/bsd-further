@@ -2,17 +2,18 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C13.Translate
-public import OAI.NumberTheory.BSD.RADCOM.C13.BuildMix.Seed
-import OAI.NumberTheory.BSD.RADCOM.C13.BuildMix.Reference
 
 namespace OAI.NumberTheory.BSD.RADCOM.C13
 open Mix
 
 public theorem stage
-    [SeedService] [Construction] [Coh.HorizontalAPI] [EnergyService] [TransferAPI] [Translate]
+    [Construction] [Coh.HorizontalAPI] [EnergyService] [TransferAPI] [Translate]
     : Stage where
-  exists_mix i _ Q R K _ S _ h p cal al := by
-    obtain ⟨M, hc, he, ht, hq, ha⟩ := exists_from_spectrum h.sat S cal al
-    exact ⟨M, hc, he, ht, Translate.translates i Q R K M h p hq ha⟩
+  exists_mix i _ Q R K _ A h p a := by
+    obtain ⟨M, hc, lanes⟩ := Construction.extend A a.1
+    obtain ⟨aux, cal, aligned⟩ := a.2 M lanes
+    have he := M.energy_of_aux aux
+    have ht := TransferAPI.transfer M h.sat
+    exact ⟨M, hc, he, ht, Translate.translates i Q R K M h p cal aligned⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C13

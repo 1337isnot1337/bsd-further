@@ -179,24 +179,19 @@ lemma unary {q ε} (h : b.Close q ε) :
 
 end Spot
 
-lemma law [ComparisonTheory] : x.Law where
-  fine := (FormTheory.form x).fine
-  supp := (FormTheory.form x).supp
-  dom := x.dom
-  pixel := (FormTheory.form x).pixel
-  homogeneous p ha := by rw [ha.left p, ha.right p]; exact ha.moments p
-  bound {a i j _ _} p ha hm off close := by
-    obtain ⟨u,hz,hp,S,c,D,e,w,comp,hw,rfl,hs⟩ := ComparisonTheory.compares x p ha off
-    have pu : u.Pair i j := ⟨by simp [hp], by simp [hp]⟩
-    have hsupp := (FormTheory.form u).supp
-    exact u.rule.compare comp (FormTheory.form x).fine (FormTheory.form x).pixel hw
-      (hsupp.symm ▸ pu.i_mem) (hsupp.symm ▸ pu.j_mem)
-      (hs.unary pu hz hp hm close)
+public theorem cell [ComparisonTheory] {r s : ℚ} {q ε}
+    (ha : x.Spot a) (p : x.Pair i j) (hr : a.diagonal i = r) (hs : a.diagonal j = s)
+    (hm : j % 8 = 0) (off : ∃ t, ∀ g, x.p.tag i g = g + t) (close : b.Close q ε) :
+    Conservation.CellCal i j ε q r s (x.rank a) (x.H a) (x.layer a) := by
+  constructor
+  · rw [← hr, ← hs, ha.left p, ha.right p]
+    exact ha.moments p
+  obtain ⟨u, hz, hp, S, c, D, e, w, comp, hw, rfl, hw'⟩ := ComparisonTheory.compares x p ha off
+  have pu : u.Pair i j := ⟨by simp [hp], by simp [hp]⟩
+  have hsupp := (FormTheory.form u).supp
+  exact u.rule.compare comp (FormTheory.form x).fine (FormTheory.form x).pixel hw
+    (hsupp.symm ▸ pu.i_mem) (hsupp.symm ▸ pu.j_mem) (hw'.unary pu hz hp hm close)
 
 end Target
-
-public theorem dawnTheory [PhaseV.ProfileTheory] [FormTheory] [ComparisonTheory] [PixelService]
-    : DawnTheory where
-  law x := Target.law x
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn

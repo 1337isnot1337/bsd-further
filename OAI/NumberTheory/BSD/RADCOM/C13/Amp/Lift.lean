@@ -49,8 +49,6 @@ lemma nextY (hu : u ∈ B.dom) : u+r.y ∈ B.dom := h.add_step hu r.on_ r.step
 
 lemma of_mid (hv : v-r.y ∈ B.dom) : v ∈ B.dom := by simpa using h.nextY r hv
 
-variable [W.Metric]
-
 lemma span_reg (hv : v-r.y ∈ B.dom) : W.Reg (B.obj v) (r.span N v) := by
   have b := h.bun (h.of_mid r hv)
   rw [Row.span, gen_map, gen_map]

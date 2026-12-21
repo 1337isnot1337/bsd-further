@@ -14,7 +14,7 @@ public theorem displaceAPI [Match.Service] [PacketAPI] [BackAPI] : DisplaceAPI w
   displace {T W a} M _ _ _ _ _ _ sat {b Q R} hq hr hn he := by
     let pack (s : HMat ℕ × QRow ℕ × T.E.dyadic × ℝ) := M.packet b s.1 s.2.1 s.2.2.1 s.2.2.2
     obtain ⟨f, hf⟩ :=
-      M.matchesExists sat hq hr he (fun k => (hn.ne_empty k).elim) { gc := Set.range pack }
+      M.matchesExists sat hq hr he hn { gc := Set.range pack }
     have iso := hf.specIso () (hq.mem M)
     rw [add_sub_cancel] at iso
     have eqn {v} (hv : b.Row v) (P r) : (f () Q).map (M.packet b Q v P r) = M.packet b R v P r := by

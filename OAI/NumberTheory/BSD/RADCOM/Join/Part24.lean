@@ -402,45 +402,29 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Knot
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Variational
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.RichProof
 import OAI.NumberTheory.BSD.RADCOM.C11.XY.ReadProof
-import OAI.NumberTheory.BSD.RADCOM.C12.Axes.Synthesis
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Run
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BakeProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.FlatProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.OuterProof
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
-import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Proof
 import OAI.NumberTheory.BSD.RADCOM.C12.Install
 import OAI.NumberTheory.BSD.RADCOM.C12.StageProof
 import OAI.NumberTheory.BSD.RADCOM.C13.Amp.Service
 import OAI.NumberTheory.BSD.RADCOM.C13.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C13.AxisSetup
 import OAI.NumberTheory.BSD.RADCOM.C13.Bank.Proof
-import OAI.NumberTheory.BSD.RADCOM.C13.BuildMix.SeedProof
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Comparison
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Form
-import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Main
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.PixelValues
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Transfer
-import OAI.NumberTheory.BSD.RADCOM.C13.Center.Service
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Energy
-import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Joint
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Pairing.Main
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Quadratic
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Rule
-import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Single
-import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Tensor
-import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Deck.Relay
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Main
-import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Sow
-import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Sprout
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Tiles
 import OAI.NumberTheory.BSD.RADCOM.C13.Match.Comparison
-import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Boxing
-import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Geometry
-import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Numeric
-import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Receiving
-import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Shipping
 import OAI.NumberTheory.BSD.RADCOM.C13.Vertical.Conclusion
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.LocalKit
 import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Output
@@ -1006,8 +990,8 @@ theorem Join.C11.Stage : C11.Stage :=
 theorem Join.C12.Stage : C12.Stage :=
   from_providers C12.stage C12.calibration Join.Diag.Pack.Theory
     tensorPressureTheory Diag.outerTheorem cubeLaw Join.Diag.BareTheory Coh.chartTheory
-    Join.Pen.Laws Diag.flatTheory Diag.bakeTheory C12.Axes.synthesis
-    C12.Desk.theorem_diagonal Eul.gramTheory Renew.extensionTheory Renew.seatTheory
+    Join.Pen.Laws Diag.flatTheory Diag.bakeTheory
+    Eul.gramTheory Renew.extensionTheory Renew.seatTheory
     Renew.mixedTheory Renew.liftTheory Diag.provideRight Renew.providePrep
     Diag.Padding.padTheory Renew.abilityTheory Renew.hatTheory Coh.Place.Evaluation.eval
     Join.ST.UpgradeService Join.PhaseRF.KernelTheory Join.PhaseRF.PrSlotTheory PhaseRF.inputThm
@@ -1031,26 +1015,26 @@ theorem Join.PhaseV.ProfileTheory : PhaseV.ProfileTheory :=
     Join.VMark.PECTheory Join.PhaseV.MaskTheory Join.PhaseRF.KernelTheory
 
 theorem Join.C13.Stage : C13.Stage :=
-  from_providers C13.stage Mix.seedService Mix.construction Join.Coh.MarkerAPI
+  from_providers C13.stage Mix.construction Join.Coh.MarkerAPI
     Join.Tower.BaseMultAPI Join.Pen.Laws Pen.wordService Join.Coh.HorizontalAPI
     Mix.EnergySlope.energyService Pen.steps Mix.transferAPI C13.Match.comparison
-    Join.LitMult.Arithmetic Join.Coh.HWallsAPI C13.translate C13.Trial.finish
+    Join.LitMult.Arithmetic Join.Coh.HWallsAPI C13.translate
     C13.Opening.openBank provideSlotAffine Join.SlotTheory rfTransport
     Join.JetLaw Join.PacketRF.Pricing PacketRF.RetrofitProof.provide PacketRF.shortening
     wall_theory Join.WallDetTheory VMark.verticalTheory Join.VMark.JointTheory
-    Join.VMark.PECTheory C13.Center.provide C13.Trial.geometry Join.Cones.LoomTheory
-    Join.Mix.MarkerAPI Join.Mix.PacketAPI Mix.displaceAPI Join.Sheet.BackAPI C13.Trial.shipping
-    C13.Cube.DeckBuild.deal C13.Cube.Grading.grade Coh.Place.Evaluation.eval
+    Join.VMark.PECTheory Join.Cones.LoomTheory
+    Join.Mix.MarkerAPI Join.Mix.PacketAPI Mix.displaceAPI Join.Sheet.BackAPI
+    C13.Cube.Grading.grade Coh.Place.Evaluation.eval
     C13.Calibration.transferService Eul.gramTheory C13.Cube.Grading.tilingTheory
     Join.C08.PriceTheory Join.C08.PhasePriceTheory Join.PhaseRF.KernelTheory
-    Join.PhaseRF.PushThm C13.Cube.Grading.seedTheory Join.PhaseV.ProfileTheory
-    C13.Calibration.Dawn.dawnTheory C13.Calibration.Dawn.formTheory
+    Join.PhaseRF.PushThm Join.PhaseV.ProfileTheory
+    C13.Calibration.Dawn.formTheory
     C13.Calibration.Dawn.comparisonTheory Join.Coh.HJetAPI C13.Calibration.pixelService
-    C13.Cube.Grading.sproutTheory Join.PhaseRF.PrSlotTheory
-    C13.Conservation.singleService C13.Conservation.ruleService
+    Join.PhaseRF.PrSlotTheory
+    C13.Conservation.ruleService
     C13.Conservation.expansionService C13.Conservation.energyService
-    C13.Conservation.tensorService C13.Conservation.pairingService C13.Conservation.jointService
-    C13.Trial.boxing C13.Trial.receiving C13.Trial.numeric Cones.CostProof.provide
+    C13.Conservation.pairingService
+    Cones.CostProof.provide
     Switch.service Cones.pairedThm C13.Amp.provide C13.Vertical.serviceProof
     PhaseV.Move.operation PhaseRF.moveTheory Join.PhaseV.MaskTheory
 

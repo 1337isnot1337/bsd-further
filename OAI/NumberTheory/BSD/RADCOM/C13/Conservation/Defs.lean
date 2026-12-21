@@ -104,9 +104,6 @@ structure Good (ν ε : ℝ) (P : Partition W) : Prop where
                   - cellDeg B P.p' k (M.diag a w + x)
                 ≤ (t : ℝ) * ε ^ 2 * cellLen P.p' k (M.diag a w)
 
-/-- Arbitrarily fine partitions. -/
-def Phase (ν : ℝ) : Prop := ∀ ε : ℝ, 0 < ε → ∃ P, Good M A H B ta tw ν ε P
-
 /-- Defect testing a marker pair: desired relation is y − s z null. -/
 def deficit (h : HMat ℕ) (y z : ℕ) (s : ℍ) : ℝ :=
   h.diagonal y + ‖s‖ ^ 2 * h.diagonal z - 2 * ⟪s, h y z⟫
@@ -145,10 +142,5 @@ structure Cal (X : HMat ℕ → W.G.Cut) (ε : ℝ) (P : Partition W) : Prop whe
         CellCal (M.Y i) (M.Z i) ε (quat (P.q k)) (a i) (w i)
           (cellLen P.p k x - cellLen (cap P.p X) k x)
           (cellGram Gm P.p k x - cellGram Gm (cap P.p X) k x) (cellGram Gm P.p k x)
-
-/-- Calibrated constraint. -/
-structure Calibrated (ν : ℝ) (X X' : HMat ℕ → W.G.Cut) : Prop where
-  lift : Lift A H B X X'
-  calibrated : ∀ ε : ℝ, 0 < ε → ∃ P, Good M A H B ta tw ν ε P ∧ Cal M A ta tw Gm X ε P
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

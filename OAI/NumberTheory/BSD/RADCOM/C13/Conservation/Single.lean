@@ -85,23 +85,16 @@ theorem nonneg (l : Lift A H B X Y) (c : ∀ n, Cal M A ta tw G X (rate n) (P n)
 
 end Scene
 
-theorem primary
-    [RuleService] [ExpansionService] [EnergyService] [TensorService] [T.Laws] [W.Strict] [W.Metric]
-    [W.TensorCompat]
-    (h : Base M A H B ta tw Q) (p : Pairing M A H B ta tw G) (k : Calibrated M A H B ta tw G ν X Y)
-    : Amp.Primary M B ta tw Y := by
-  choose P g c using (fun n => k.calibrated (rate n) (rate_pos n))
-  have t := TensorService.tensor h
-  have raw : RawSeq M B ta tw Q ν P := ⟨h.toAmbient, h.entry, fun n => t.raw (g n)⟩
-  have out := EnergyService.of_seq raw
+public theorem RawSeq.primary
+    [RuleService] [ExpansionService] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
+    (raw : RawSeq M B ta tw Q ν P) (out : EnergyOutput M B ν P)
+    (h : Base M A H B ta tw Q) (t : TensorFacts M A H B ta tw Q) (p : Pairing M A H B ta tw G)
+    (g : ∀ n, Good M A H B ta tw ν (rate n) (P n)) (lift : Lift A H B X Y)
+    (c : ∀ n, Cal M A ta tw G X (rate n) (P n)) : Amp.Primary M B ta tw Y := by
   have run := out.run h.toAmbient
-  refine run.primary k.lift.both ?_
+  refine run.primary lift.both ?_
   intro a w ha hw
   have s : Scene M A H B ta tw Q ν G P a w := ⟨run, h, t, p, raw, out, ha, hw⟩
-  exact s.nonneg g k.lift c
-
-public theorem singleService [RuleService] [ExpansionService] [EnergyService] [TensorService]
-    : SingleService where
-  primary := primary
+  exact s.nonneg g lift c
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

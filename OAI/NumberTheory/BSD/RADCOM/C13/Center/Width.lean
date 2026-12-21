@@ -48,33 +48,15 @@ lemma Neighbor.symm (h : Neighbor t u i) : Neighbor u t i :=
 
 /-- Change centers one coordinate at a time. -/
 lemma along {P : (Fin d → ℚ) → Prop} (t : Fin d → ℚ) (base : P t)
-    (step : ∀ s u i, Neighbor s u i → s i = t i → P s → P u)
+    (step : ∀ s u i, Neighbor s u i → P s → P u)
     (u : Fin d → ℚ) : P u := by
   let f (S : Finset (Fin d)) := fun i => if i ∈ S then u i else t i
   have h (S : Finset (Fin d)) : P (f S) := by
     induction S using Finset.induction_on with
     | empty => simpa [f]
-    | @insert i S hi ih =>
-      exact step (f S) _ i (fun j hj => by simp [f, hj]) (by simp [f, hi]) ih
+    | @insert i S _ ih =>
+      exact step (f S) _ i (fun j hj => by simp [f, hj]) ih
   simpa [f] using h univ
-
-/-! ## Squared displacement -/
-
-def sqd (a t u : Fin d → ℚ) : ℚ := ∑ i, a i * (u i - t i)^2
-
-@[simp] lemma sqd_self (a t : Fin d → ℚ) : sqd a t t = 0 := by simp [sqd]
-
-lemma sqd_next (a : Fin d → ℚ) {s : Fin d → ℚ} (h : Neighbor s u i) (he : s i = t i) :
-    sqd a t u = sqd a t s + a i * (u i - s i)^2 := by
-  rw [← sub_eq_iff_eq_add', sqd, sqd, ← sum_sub_distrib, sum_eq_single_of_mem i (mem_univ _)]
-  · rw [he]; ring
-  · intro j _ hj
-    rw [h j hj, sub_self]
-
-lemma sqd_mid (a t u : Fin d → ℚ) :
-    ∃ m, sqd a t m = sqd a t u / 4 ∧ sqd a m u = sqd a t u / 4 := by
-  refine ⟨fun i => (t i + u i)/2, ?_, ?_⟩ <;>
-    rw [sqd, sqd, sum_div] <;> exact sum_congr rfl (fun i _ => by ring)
 
 /-! ## Frames -/
 

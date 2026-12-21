@@ -89,17 +89,5 @@ structure Spot (a : HMat ℕ) : Prop where
   dp : a.DP x.axes
   legal : x.ev.Legal b.B x.p a
 
-structure Law : Prop where
-  fine : x.F.Fine
-  supp : x.F.supp = x.axes
-  dom : x.F.dom = x.tail
-  pixel : Pixel x.F x.X x.l x.r
-  homogeneous {a i j}
-    : x.Pair i j → x.Spot a
-      → x.rank a = a.diagonal i * (x.H a).diagonal i + a.diagonal j * (x.H a).diagonal j
-  bound {a i j q ε}
-    : x.Pair i j → x.Spot a → j % 8 = 0 → (∃ t, ∀ g, x.p.tag i g = g + t) → b.Close q ε
-      → Conservation.deficit (x.H a) i j q ≤ ε ^ 2 * (x.layer a).diagonal j
-
 end Target
 end OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn

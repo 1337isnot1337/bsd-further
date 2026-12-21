@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C13.MixedDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.CostDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohDefs
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Mask
 
 @[expose] public section
@@ -52,10 +51,10 @@ structure Primary (ta tw : ℚ) (X : HMat ℕ → W.G.Cut) : Prop where
   conserved : Conserved M ta tw (B.cutDeg X)
   second : Second M B X
 
-/-- Intersection of finitely many primary cuts. -/
-def Joint (ta tw : ℚ) (N : HMat ℕ → W.G.Cut) : Prop :=
-  ∃ (ι : Type) (_ : Finite ι) (X : ι → HMat ℕ → W.G.Cut),
-    (∀ i, Primary M B ta tw (X i)) ∧ ∀ u ∈ B.dom, N u = meets (B.gen.full u) fun i => X i u
+/-- Form a finite intersection by successively restricting the full cut. -/
+inductive Joint (M : Marks d) (B : Pen T W.C) (ta tw : ℚ) : (HMat ℕ → W.G.Cut) → Prop where
+  | full : Joint M B ta tw B.gen.full
+  | step {X Y} : Joint M B ta tw X → Primary M B ta tw Y → Joint M B ta tw (X ⊓ Y)
 
 /-- Module-level hypotheses. -/
 structure Background (ta tw : ℚ) (ν ρ : ℝ) : Prop extends B.Ex where
