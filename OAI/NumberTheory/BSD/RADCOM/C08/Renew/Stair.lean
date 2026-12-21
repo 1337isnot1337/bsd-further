@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Tactic.LinearCombination
 
@@ -11,20 +12,6 @@ The real-variable argument entering the balanced-cut degree inequality.
 
 namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Filter Topology
-
-private theorem monotone_bisect
-    (g m : ℝ → ℝ) (inc : ∀ s t, s ≤ t → g s - g t ≤ (t - s) * (m s - m t))
-    : Monotone g := by
-  have all (n : ℕ) (s t : ℝ) (h : s ≤ t) : 2 ^ n * (g s - g t) ≤ (t - s) * (m s - m t) := by
-    induction n generalizing s t with
-    | zero => rw [pow_zero, one_mul]; exact inc s t h
-    | succ n ih =>
-      linear_combination 2 * ih s ((s+t)/2) (by linarith) + 2 * ih ((s+t)/2) t (by linarith)
-  intro s t h
-  by_contra! hlt
-  obtain ⟨n, hn⟩ :=
-    pow_unbounded_of_one_lt ((t - s) * (m s - m t) / (g s - g t)) (show (1 : ℝ) < 2 from one_lt_two)
-  exact ((div_lt_iff₀ (sub_pos.mpr hlt)).mp hn).not_ge (all n s t h)
 
 /--
 Let `P` be a feasible interval/domain, and consider two scores d and e on it.
@@ -55,10 +42,12 @@ public theorem stair
     linear_combination he + K * bound s hz - K * slope s s
   let g (s) := e s (hi s) - e s a - h * H s
   have mono : Monotone g := by
-    refine monotone_bisect g (fun s => h * m s) fun s u hu => ?_
+    intro s u hsu
+    refine le_of_drop_bound g (fun s => h * m s) hsu ?_
+    intro x y _ hxy _
     unfold g
-    linear_combination drop (ok s) u (anti s u hu) + balance s u hu +
-      h * (bound s (ok u) - slope s u)
+    linear_combination drop (ok x) y (anti x y hxy) + balance x y hxy +
+      h * (bound x (ok y) - slope x y)
   have gt : g t ≤ 0 := by
     rw [← mul_zero (K - h)]
     apply ge_of_tendsto (tail.const_mul _)

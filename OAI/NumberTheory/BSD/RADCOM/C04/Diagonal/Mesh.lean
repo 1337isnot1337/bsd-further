@@ -4,6 +4,7 @@ module
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 /-!
 # Mesh induction and triangle areas
@@ -46,28 +47,15 @@ theorem le_of_mult_eps {x y : ℝ} (C : ℝ) (h : ∀ ε : ℝ, 0 < ε → x ≤
   obtain ⟨d, hd, small⟩ := exists_pos_mul_lt hε C
   exact (h d hd).trans (add_le_add le_rfl small.le)
 
-/-- An upper bound quadratic in the step size allows no net increase. -/
-theorem end_le_start {g : ℝ → ℝ} (hab : a ≤ b) (R : ℝ)
-    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → g y - g x ≤ R * (y - x) ^ 2) :
-    g b ≤ g a := by
-  rcases le_total R 0 with hR | hR
-  · exact sub_nonpos.mp ((h a b le_rfl hab le_rfl).trans
-      (mul_nonpos_of_nonpos_of_nonneg hR (sq_nonneg _)))
-  apply le_of_mult_eps (R * (b - a))
-  intro ε he
-  apply march he hab (fun x => g x ≤ g a + R * (x - a) * ε) (by simp)
-  intro x y hax hxy hyb hstep hx
-  have h' := mul_le_mul_of_nonneg_left hstep (mul_nonneg hR (sub_nonneg.mpr hxy))
-  linear_combination hx + h x y hax hxy hyb + h'
-
-/-- Subtract the area under the affine profile. The right endpoint rule
-leaves a quadratic error on each subinterval. -/
+/-- Subtract the triangle area from g. The error in the right endpoint rule
+is the interval length times half the change in the affine profile. -/
 theorem triangle_lower (g : ℝ → ℝ) (hab : a ≤ b) (R t : ℝ)
     (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → R * ((y - x) * (t - y)) ≤ g y - g x) :
     R * (((t - a) ^ 2 - (t - b) ^ 2) / 2) ≤ g b - g a := by
-  have he := end_le_start (g := fun x => -(R * (t - x) ^ 2 / 2) - g x) hab (R / 2) (by
-    intro x y hax hxy hyb
-    linear_combination h x y hax hxy hyb)
+  have he := le_of_drop_bound (fun x => g x + R * (t - x) ^ 2 / 2)
+      (fun x => R * (t - x) / 2) hab (by
+    intro x y hx hxy hy
+    linear_combination h x y hx hxy hy)
   linear_combination he
 
 /-- Reverse the interval to convert a left endpoint upper bound into

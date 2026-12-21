@@ -3,6 +3,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.Linarith
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 /-!
 # Comparing integrals of antitone profiles
@@ -59,22 +60,17 @@ lemma telescope (hf : Antitone f) (a b c : ℝ) :
     (∫ u in a..b, f u) + (∫ u in b..c, f u) = ∫ u in a..c, f u :=
   intervalIntegral.integral_add_adjacent_intervals hf.intervalIntegrable hf.intervalIntegrable
 
-/-- A right endpoint bound on each increment pays for the entire integral.
-On a mesh of width d, the difference between the upper and lower sums is at
-most d times the total drop of f. No continuity of f or ℓ is needed. -/
+/-- A right endpoint lower bound on each increment pays for the entire integral.
+The left endpoint bounds the integral from above. The gap between the two
+estimates is the length times the drop of f, so it disappears by bisection. -/
 theorem integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ) (hab : a ≤ b)
     (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → (y - x) * f y ≤ ℓ y - ℓ x) :
     (∫ u in a..b, f u) ≤ ℓ b - ℓ a := by
-  refine le_of_forall_pos_le_add fun ε hε => ?_
-  obtain ⟨d, hd, small⟩ := exists_pos_mul_lt hε (f a - f b)
-  let P (x y : ℝ) := y ≤ b → (∫ u in x..y, f u) ≤ ℓ y - ℓ x + (f x - f y) * d
-  suffices P a b from (this le_rfl).trans (add_le_add le_rfl small.le)
-  refine march_trans hd hab ?_ ?_
-  · intro x y hx hxy hy hyb
-    linarith only [upper hf hxy, h x y hx hxy hyb,
-      mul_le_mul_of_nonneg_right hy (sub_nonneg.mpr (hf hxy))]
-  · intro x y _ hxy left right hyb
-    linarith only [left (hxy.trans hyb), right hyb, telescope hf a x y]
+  have e := le_of_drop_bound (fun x => ℓ x - ∫ u in a..x, f u) f hab (by
+    intro x y hx hxy hy
+    linarith only [upper hf hxy, h x y hx hxy hy, telescope hf a x y])
+  rw [intervalIntegral.integral_same, sub_zero] at e
+  linarith only [e]
 
 /-- Compare two antitone families against the drop of a fixed antitone profile.
 On each short interval the error is bounded by the mesh times the drop,
