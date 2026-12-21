@@ -81,21 +81,6 @@ private lemma cyl_call (a : W.Bundle A) (b : W.Register B) (t : ℝ) :
   rw [b.neutral.slope_eq, SLaw.scale, smul_mul_assoc, one_mul, ← SLaw.scale,
       SLaw.call_scale _ b.pos.le, a.slope_call]
 
-theorem liftPrice_rr (u : U ≤ (v.bred T A).full) (b : W.Register B)
-    : v.liftPrice T (A * B) (U ⊛ (v.bred T B).full) = v.liftPrice T A U := by
-  have d := v.bundle_toward r.tnonneg r.bundle u
-  have h : U ⊛ (v.bred T B).full ≤ (v.bred T (A * B)).full := by
-    rw [v.bred_mul r.tnonneg]
-    exact Cut.rmul_le_full u le_rfl
-  rw [(r.rr b).liftPrice_formula h, r.liftPrice_formula u,
-    v.toward_mul_right r.tnonneg r.bundle u b.bundle, r_mul, ← v.bar_full r.tnonneg b.bundle,
-    r.normal.bmass_rmul_bar r.tnonneg r.bundle u ⟨b.bundle, le_rfl⟩, Ob.len_full, rk_H,
-    ← (d.mul b.bundle).slope_call, W.slope_mul d b.bundle, mul_comm (W.slope _), cyl_call d b]
-  have ha := r.register.pos
-  have hb := b.pos
-  have ht := r.tpos
-  field_simp
-
 theorem liftPrice_ll (u : U ≤ (v.bred T A).full) (b : W.Register B)
     : v.liftPrice T (B * A) ((v.bred T B).full ⊛ U) = v.liftPrice T A U := by
   have d := v.bundle_toward r.tnonneg r.bundle u
