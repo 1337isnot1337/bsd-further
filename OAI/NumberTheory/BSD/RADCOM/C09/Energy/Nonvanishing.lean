@@ -55,17 +55,12 @@ public theorem price_nonvanishing (hG : (-1 : ℍ) ∈ G) (hR : m.R.Trace tr)
     (hlog : ∀ s : ℂ, 1 / 2 < s.re → L (s + 1) ≠ 0 ∧ logDeriv L (s + 1) = - T.tone s)
     : ∀ z : ℂ, 1 < z.re → L z ≠ 0 := by
   let θ (p : Nat.Primes) := Real.arccos ((tr p : ℝ) / (2 * Real.sqrt p.val))
-  obtain ⟨⟨C, hC, h⟩, approx⟩ := m.trace_control hG hR hz B.cofinite
-  -- A single uniform approximation within one suffices for boundedness.
-  obtain ⟨t,ht⟩ := approx 1 zero_lt_one
+  obtain ⟨⟨C, hC, h⟩, _⟩ := m.trace_control hG hR hz B.cofinite
+  -- Passing to the limit at each distance keeps the same bound.
   have hk : boundedKernel (K B.good θ) := by
-    refine ⟨C + 1, by positivity, fun d hd => ?_⟩
-    have e := ht d hd t le_rfl t le_rfl
-    rw [abs_sub_comm] at e
-    have b := abs_sub_le (K B.good θ d) (mixed B.good θ d t t) 0
-    simp only [sub_zero] at b
-    exact b.trans
-      ((add_le_add e (h d hd t t)).trans_eq (add_comm ..))
+    refine ⟨C, hC, fun d hd => ?_⟩
+    exact le_of_tendsto (mixed_tendsto B.good θ d).abs
+      (.of_forall fun t => h d hd t.1 t.2)
   -- Apply the finite correction once, on the original set of good primes.
   have full := bounded_second B.good B.cofinite (T := T) (b := pairTrace tr) hag
     (f := fun i => 2 * Real.cos (ppAngle θ i)) (by

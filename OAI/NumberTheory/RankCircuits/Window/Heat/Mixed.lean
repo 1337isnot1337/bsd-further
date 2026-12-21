@@ -44,6 +44,12 @@ variable (θ : Nat.Primes → ℝ)
 
 def mixed (d a b : ℝ) : ℝ := kernel S (fun q => clipCov (ppAngle θ q) a b) d
 
+/-- At a fixed distance only finitely many prime powers contribute. -/
+lemma mixed_tendsto (d : ℝ) :
+    Tendsto (fun t : ℝ × ℝ => mixed S θ d t.1 t.2) atTop (𝓝 (K S θ d)) := by
+  unfold mixed K kernel
+  exact tendsto_finsetSum _ fun q _ => (clipCov_tendsto _).const_mul _
+
 lemma mixed_bound (d a b : ℝ) : |mixed S θ d a b| ≤ mass S d * 2 :=
   kernel_bound S (fun _ _ => clipCov_le ..)
 

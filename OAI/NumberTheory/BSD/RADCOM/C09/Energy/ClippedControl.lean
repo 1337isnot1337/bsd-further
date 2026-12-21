@@ -540,12 +540,6 @@ lemma trim {D : ℝ} (hi : Integrable (fun u : ℍ => ‖u‖^2) μ)
     linarith only [abs_sub (f u) (g u),bf u,bg u]
   · rw [indicator_of_notMem hu, e u (not_lt.mp hu), sub_self, abs_zero]
 
-lemma approx (S : Set Nat.Primes) (θ : Nat.Primes → ℝ) (x c : ℝ)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∃ t ≥ c, |Window.mixed S θ x t t - Window.K S θ x| ≤ ε := by
-  obtain ⟨r,h⟩ := (Window.mixed_local S θ x).2 ε hε
-  exact ⟨max c r, le_max_left .., h x le_rfl _ (le_max_right ..) _ (le_max_right ..)⟩
-
 end OAI.NumberTheory.BSD.RADCOM.C09.Energy.Angular
 
 open OAI.NumberTheory.RankCircuits
@@ -685,20 +679,21 @@ public theorem Model.clipped_control (m : Model B G) (hG : (-1 : ℍ) ∈ G)
     · exact (localBound x h a b).trans (le_max_right ..)
     exact (hl x a b h).trans (le_max_of_le_left (by linarith [le_abs_self L]))
   intro ε hε
-  obtain ⟨c,hc⟩ := trim (D := D) hi (half_pos hε)
+  obtain ⟨c, hc⟩ := trim (D := D) hi hε
   obtain ⟨r,hr⟩ := localApprox ε hε
   refine ⟨max r c, fun x _ a ha b hb' => ?_⟩
   rcases le_or_gt x d with h|h
   · exact hr x h a (max_le_iff.mp ha).1 b (max_le_iff.mp hb').1
-  obtain ⟨t,htc,he⟩ := approx V θ x c (half_pos hε)
-  obtain ⟨T,hT,e₁,e₂⟩ := ((hb x h).and
-    ((score_eq m.R (θ := θ) hproj ht x a b).and (score_eq m.R (θ := θ) hproj ht x t t))).exists
-  have hh := hc _ _ (score_int m.R T x a b) (score_int m.R T x t t)
-    (hT a b) (hT t t) (fun u hu =>
+  -- Compare with all larger clipping levels, then take their pointwise limit.
+  apply le_of_tendsto ((tendsto_const_nhds.sub (Window.mixed_tendsto V θ x)).abs)
+  filter_upwards [eventually_ge_atTop (c, c)] with t ht'
+  obtain ⟨T, hT, e₁, e₂⟩ := ((hb x h).and
+    ((score_eq m.R (θ := θ) hproj ht x a b).and
+      (score_eq m.R (θ := θ) hproj ht x t.1 t.2))).exists
+  rw [heq x h, heq x h, ← e₁, ← e₂]
+  exact hc _ _ (score_int m.R T x a b) (score_int m.R T x t.1 t.2)
+    (hT a b) (hT t.1 t.2) (fun u hu =>
       score_stable m.R T (hu.trans (max_le_iff.mp ha).2) (hu.trans (max_le_iff.mp hb').2)
-        (hu.trans htc) (hu.trans htc))
-  rw [e₁,e₂, ← heq x h, ← heq x h] at hh
-  exact (abs_sub_le _ (Window.mixed V θ x t t) _).trans
-    (by linarith only [he,hh])
+        (hu.trans ht'.1) (hu.trans ht'.2))
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Energy
