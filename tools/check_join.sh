@@ -82,6 +82,9 @@ awk '
     syntheses+=axes
     seed=($3==j "Mix.SeedService")
     seeds+=seed
+    target=($3 == j "HW.T.TargetAPI")
+    tpmSeed=($3 == j "TPM.Seed")
+    targets+=target
     threshold=($3 ~ /[.]Join[.]Energy[.]AdvancedEI[.][{]jv0[}]$/)
     thresholds+=threshold
     orchard=($3 ~ /[.]Join[.]Orchard[.](Dynamics|Retention|EnergyInput)[.]/)
@@ -182,6 +185,13 @@ awk '
     print "      (@_root_." j "Pen.Laws)"
     synthargs++; next
   }
+  # Seed.done uses the flat price directly, so the target projection disappears.
+  target {
+    if ($0=="  @_root_.OAI.NumberTheory.HeckeWeil.T.API.toTargetAPI") projections++
+    if ($0=="      (@_root_." j "HW.T.API)") sources++
+    next
+  }
+  tpmSeed && $0=="      (@_root_." j "HW.T.TargetAPI)" { tpmSeedArgs++; next }
   # The swing and variation proofs apply the exact threshold bound directly.
   # Law.assemble now takes Clearance directly. Extraction uses the frame lemmas.
   orchard || law || frame { next }
@@ -225,6 +235,7 @@ awk '
   END { if (calsteps!=9 || calinputs!=10 || calcount!=8 || calargs!=7) exit 1 }
 
   END { if (diagonals!=1 || grams!=1 || diagonalsUsed!=1 || syntheses!=1 || pens!=1 || synthargs!=1 || seeds!=1 || seedargs!=1) exit 1 }
+  END { if (targets!=1 || projections!=1 || sources!=1 || tpmSeedArgs!=1) exit 1 }
   END { if (thresholds!=1 || thresholdargs!=1 || orchards!=3 || laws!=2 || frames!=5 || frameargs!=5 || toolargs!=1 || swingargs!=1) exit 1 }
   END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
 ' "$work/upstream" > "$work/providers"

@@ -220,13 +220,10 @@ private lemma grid_finance (sale : Discount (H.pull s))
     exact lower h sale.live (q'.pull F) (off _)
 
 /-- The fence on all finite arrangements from a square price. -/
-theorem fence_square
-    [Laws]
-    (H : Price K Flat) (metric : H.d = dist) (sq : Square H)
-    [Finite S] [Nonempty S]
-    (s : S → Flat)
-    : Fence K S (H.pull s) := by
-  apply fence_of_no_discount
+theorem fence_square [Laws] (H : Price K Flat) (metric : H.d = dist)
+    (sq : Square H) [Finite S] [Nonempty S] (s : S → Flat) :
+    IsEmpty (Discount (H.pull s)) := by
+  constructor
   intro sale
   obtain ⟨w, supply⟩ := sq s sale.tile sale.tests
   obtain ⟨a, b, unit⟩ := w.unit

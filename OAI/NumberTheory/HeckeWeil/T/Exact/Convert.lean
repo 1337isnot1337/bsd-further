@@ -5,6 +5,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Norm.Op
 public import OAI.NumberTheory.HeckeWeil.T.Width.Basic
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 public import OAI.NumberTheory.RankCircuits.QPrice.Direct
+import OAI.NumberTheory.RankCircuits.QPrice.Movement
 import OAI.NumberTheory.Transcendence.TensorRate.FlatLaw
 import OAI.NumberTheory.Transcendence.Schanuel.Cube.Geodesic
 
@@ -75,31 +76,6 @@ lemma linear {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (h : IsLocal L
 
 variable [NormedAddCommGroup E]
 
--- Via wire, as in OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Movement.
-lemma move (hd : p.d = dist) (L : Layout E Y) (a b : E) (T) :
-    v p ((Layout.atom b X).prod L) T ≤
-      v p ((Layout.atom a X).prod L) T + ↑(dist a b * Real.log (Nat.card X)) := by
-  by_cases hX : Nonempty X
-  swap
-  · have := not_nonempty_iff.mp hX
-    rw [(bot p).mpr (Subsingleton.elim T _)]
-    exact bot_le
-  have nz : wire X K ≠ 0 := by
-    let x := Classical.choice hX
-    exact fun h => by simpa [wire] using congrFun h (x, x)
-  have w : v p (Layout.wire a b X) (wire X K) = ↑(dist a b * Real.log (Nat.card X)) := by
-    rw [v_eq p nz]
-    change (↑(p (Raw.edge K a b X).obj * Real.log 2) : WithBot ℝ) = _
-    rw [p.edge, hd, mul_assoc, bits, Real.logb, div_mul_cancel₀ _ (Real.log_pos (by norm_num)).ne']
-  rw [← w, ← prod]
-  apply res
-  let := Fintype.ofFinite X
-  let M := ((Layout.atom b X).prod L).prod (Layout.atom a X)
-  have hf : M.Local (((Layout.atom a X).prod L).prod (Layout.wire a b X))
-      (fun q => ((q.2, q.1.2), (q.2, q.1.1))) :=
-    fun _ _ _ h => ⟨⟨h.2, h.1.2⟩, h.2, h.1.1⟩
-  simpa [wire] using Layout.res_pull_contract (tmul T (wire X K)) hf (M.pure_const (1 : K))
-
 open OAI.NumberTheory.RankCircuits in
 def quote : QPrice E (Tariff.cold K).abv true 1 where
   val := v p
@@ -142,6 +118,17 @@ lemma quote_width {s : Finset E} (hs : s.Nonempty) :
   change p (Raw.label K g Bool).obj = _
   rw [p.label, bits_bool, mul_one]
 
+omit [NormedAddCommGroup E] in
+lemma quote_dist : (quote p).dist = p.d := by
+  funext a b
+  rw [OAI.NumberTheory.RankCircuits.QPrice.dist_eq, quote_width _ (by simp), Price.d,
+    Raw.edge_label]
+  have h : Set.range (Subtype.val : ({a,b} : Finset E) → E) =
+      Set.range (fun i : Bool => if i then b else a) := by
+    ext x
+    simp [eq_comm]
+  exact le_antisymm (p.width_mono h.le) (p.width_mono h.ge)
+
 variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NumberField K] [Laws]
 
 lemma flat (hd : p.d = dist) {s : Finset E} (hs : s.Nonempty) :
@@ -163,7 +150,13 @@ def price (hd : p.d = dist) : Price E (Tariff.cold K) where
   val_tmul := prod p
   val_smul := smul p
   val_mv := linear p
-  move := move p hd
+  move := by
+    intro X Y _ _ L a b T
+    cases isEmpty_or_nonempty X with
+    | inl => exact ((bot p).mpr (Subsingleton.elim T _)).le.trans bot_le
+    | inr =>
+      have h := (quote p).via_wire L T a b
+      rwa [(quote p).val_wire, quote_dist, hd] at h
   direct := by
     intro X I _ _ s L T hs hL hT
     rw [show (Tariff.cold K).c = 0 by simp, add_zero, ← flat p hd hs, ← quote_width p hs]
