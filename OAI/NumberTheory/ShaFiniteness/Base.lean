@@ -125,8 +125,9 @@ theorem P_pos : 0 < u.P := pow_pos u.X_pos _
 
 /-! ### Size of the parameters
 
-`t ≥ exp 1e100`, so `P = 2 ^ (100 * t)` dominates every constant and every
-fixed power of itself that appears in the estimates. -/
+Since `t ≥ exp 1e100`, we have `P = 2 ^ (100 * t) ≥ 2 ^ 20`. One extra
+factor of `P` absorbs the coefficients below. The exponential `exp P`
+dominates `P ^ k` for `k ≤ 10 ^ 40`. -/
 
 theorem t_ge : 10 ^ 100 ≤ u.t := by
   have h : (10 : ℝ) ^ 100 ≤ u.t :=
@@ -164,8 +165,8 @@ theorem div_P_pow_le {c : ℝ} (hc : c ≤ 1000000) {a b : ℕ} (hab : a < b) :
   rw [div_le_div_iff₀ (pow_pos u.P_pos _) (pow_pos u.P_pos _), one_mul]
   exact u.mul_P_pow_le hc hab
 
-/-- `exp P` dominates the powers `P ^ k`, `k ≤ 10 ^ 40`: `P ^ (k+1) / (k+1)! ≤ exp P`
-and `(k+1)! ≤ 2 ^ ((k+1)^2) ≤ P`. -/
+/-- The term `P ^ (k + 1) / (k + 1)!` in the exponential series bounds `P ^ k`
+from above since `(k + 1)! ≤ 2 ^ ((k + 1) ^ 2) ≤ P` for `k ≤ 10 ^ 40`. -/
 theorem P_pow_le_exp {k : ℕ} (hk : k ≤ 10 ^ 40) : u.P ^ k ≤ Real.exp u.P := by
   have hf : ((k + 1).factorial : ℝ) ≤ u.P := by
     have h1 : (k + 1).factorial ≤ 2 ^ ((k + 1) * (k + 1)) :=

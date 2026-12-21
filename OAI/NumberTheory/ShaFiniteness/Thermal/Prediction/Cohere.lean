@@ -71,7 +71,7 @@ def sheared (k) := r.shear n (r.model n k)
 
 lemma link {k} (hk : k+1 ≤ steps p) :
     error (r.ν none) (r.sheared n k) (r.sheared n (k+1)) ≤ 1/p.P^390 := by
-  have ht : 0 < 1/p.P^400 := one_div_pos.mpr (pow_pos p.P_pos _)
+  have ht : 0 < 1 / p.P ^ 400 := one_div_pos.mpr (pow_pos p.P_pos _)
   refine (r.adjacent n _ _ (scale_pos (k+1)) ht).trans ?_
   rw [scale_succ]
   apply (add_le_add_right (mul_le_mul_of_nonneg_left (add_le_add

@@ -64,7 +64,7 @@ lemma select (hN : p.P^95 ≤ log (N ι)) (t : ℝ) (ht : 0 < t) (ht' : t ≤ mi
   obtain ⟨Y,hy,hb⟩ := cover D ha
   refine ⟨k,X,Y,(D.data ha).2.1,hy, fun j hj => ?_⟩
   have pw : Y.game.value ⊤ / N ι ^ θ p < δ p * X.game.value ⊤ := by
-    have hm : exp (p.P^2) < δ p * N ι ^ θ p := by
+    have hm : exp (p.P ^ 2) < δ p * N ι ^ θ p := by
       -- `δ = 1 / P ^ 1000 ≥ exp (-P)` and `N ^ θ = exp (log N / P ^ 80) ≥ exp (P ^ 15)`.
       have hP := p.P_pos
       have hδ : exp (-p.P) ≤ δ p := by
@@ -78,7 +78,7 @@ lemma select (hN : p.P^95 ≤ log (N ι)) (t : ℝ) (ht : 0 < t) (ht' : t ≤ mi
           _ ≤ _ := mul_le_mul_of_nonneg_right hN (by positivity)
       have h2 := p.mul_P_pow_le (c := 2) (by norm_num) (a := 2) (b := 15) (by norm_num)
       have h3 : p.P < p.P ^ 2 := by nlinarith [p.one_lt_P]
-      calc exp (p.P^2) < exp (-p.P) * exp (p.P ^ 15) := by
+      calc exp (p.P ^ 2) < exp (-p.P) * exp (p.P ^ 15) := by
             rw [← exp_add, exp_lt_exp]; linarith
         _ ≤ δ p * N ι ^ θ p := mul_le_mul hδ hθ (exp_pos _).le (δ_pos p).le
     have gx : exp (B/2) ≤ X.game.value ⊤ := by
@@ -97,7 +97,7 @@ lemma select (hN : p.P^95 ≤ log (N ι)) (t : ℝ) (ht : 0 < t) (ht' : t ≤ mi
   have hsd := hs'.trans (le_min_iff.mp ht').2
   have hw : D.adm (B + s^2) (j+1) (X.kick s (D.reg j)).x := by
     refine D.extend ha hj hs (hs'.trans (le_min_iff.mp ht').1) ?_
-    have : s^2 ≤ 1 := by nlinarith [δ_le_quarter p]
+    have : s ^ 2 ≤ 1 := by nlinarith [δ_le_quarter p]
     exact (add_le_add_right this B).trans (le_sub_iff_add_le.mp bound)
   have low : (X.kick s (D.reg j)).game.value ⊤ < exp ((1/2 + δ p) * (B + s^2)) := by
     by_contra! hh

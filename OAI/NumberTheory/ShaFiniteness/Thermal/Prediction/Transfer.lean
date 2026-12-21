@@ -182,7 +182,7 @@ lemma penalty_small :
 /-- Prediction from a common track, measured in endpoint valuations. -/
 theorem prediction :
     (𝔼 i, error (r.ν (some i)) (r.predictor n) (r.signal n i)) ≤ 1/p.P^30 := by
-  have ht : 0 < 1/p.P^34 := one_div_pos.mpr (pow_pos p.P_pos _)
+  have ht : 0 < 1 / p.P ^ 34 := one_div_pos.mpr (pow_pos p.P_pos _)
   refine (r.error_mean n _ ht).trans
     ((add_le_add_right (mul_le_mul_of_nonneg_left (r.penalty_small n) (by positivity)) _).trans ?_)
   -- The second term is `2 / P ^ 36`; then `4 / P ^ 34, 4 / P ^ 36 ≤ 1 / P ^ 30`.
