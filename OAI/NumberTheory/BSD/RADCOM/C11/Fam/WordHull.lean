@@ -143,7 +143,6 @@ theorem exists_smallest (p : P.Minimal) : ∃ r : WordActor P, r.Smallest := by
   exact ⟨
     {
       rows := R
-      rename e := ((h _).exists_map (h _) _ _ (renameAlg_slot KB e)).some
       left e := ((h _).exists_map (h _) _ _ (leftAlg_slot KB e)).some
       right e := ((h _).exists_map (h _) _ _ (rightAlg_slot KB e)).some
     },
