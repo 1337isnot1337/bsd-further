@@ -9,9 +9,8 @@ import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
 # Recovery error bounds
 
 At a stage on a reflecting path, take finitely many intervals.
-A bound on the sum of payoffs (one competitor per interval)
-which depends continuously on the probe, and is known for named
-competitors, bounds the sum of true calls as well.
+At the strike determined by the two endpoints, a continuous bound on
+the total payoff for named competitors also bounds the sum of the spreads.
 -/
 
 @[expose] public section
@@ -30,28 +29,8 @@ theorem tests_countable (v : Dims B) : (tests v).Countable :=
 
 variable {v : Dims B} {O : Orchard v} {P : O.Path}
 
-def namedPay (P : O.Path) (A U : O.Term) (z : Probe v) (t : ℝ) : ℝ :=
-  z.sq.dot (P.d U - P.d A) + t * (P.r U - P.r A)
-
-private theorem exists_named
-    (b : O.Basic) (c : O.Calls)
-    {z : Probe v} {t : ℝ} (see : P.Sees z.sq)
-    {n : ℕ} {A C : O.Term} (h : O.Interval (P.stage n) A C) (hA : P.Named A) (hC : P.Named C)
-    {a : ℝ} (ha : a < O.call (P.stage n) A C z t)
-    : ∃ U, P.Named U ∧ A ≤ U ∧ U ≤ C ∧ a < namedPay P A U z t := by
-  obtain ⟨d, had, hd⟩ := exists_between ha
-  obtain ⟨k, hk, ra, hk'⟩ :=
-    ((eventually_ge_atTop n).and
-      ((P.realize hA).and
-        (see hA hC (-t) (d + (z.sq.dot (P.d A) + t * P.r A)) (sub_pos.mpr had)))).exists
-  rw [← c.stable (P.mono hk) h] at hd
-  obtain ⟨_, ⟨i, hi, W, fw, wa, wc, rfl⟩, win, _⟩ :=
-    (c.lub (h.further b.toSetup (P.mono hk)) z t).exists_between hd
-  rw [Orchard.pay, b.r_stable hi ra.1, b.d_stable hi ra.1, ra.2.1, ra.2.2, map_sub] at win
-  obtain ⟨U, hU, ua, uc, uwin⟩ := hk' i hi W fw wa wc (by linarith only [win])
-  refine ⟨U, hU, ua, uc, ?_⟩
-  rw [namedPay, map_sub]
-  linarith only [uwin]
+def namedPay (P : O.Path) (A C U : O.Term) (z : Probe v) : ℝ :=
+  Orchard.Path.score z.sq (P.r A, P.d A) (P.r C, P.d C) (P.r U, P.d U)
 
 private theorem sum_approx
     {ι : Type*} [Fintype ι]
@@ -71,29 +50,37 @@ private theorem sum_approx
         _ ≤ (Fintype.card ι + 1 : ℝ) * d := by linarith only [hd]
         _ = ε := mul_div_cancel₀ _ (by positivity)
 
-/--
-Simultaneous true-call bound from a continuous named-payoff bound on
-the path. The strike can vary continuously with the probe.
--/
-theorem sum_call_le
+/-- Transfer the named bound to all spreads by density. -/
+theorem sum_spread_le
     {ι : Type*} [Fintype ι]
     (b : O.Basic) (c : O.Calls) (see : ∀ X ∈ tests v, P.Sees X)
     {n : ℕ} {A C : ι → O.Term} (h : ∀ i, O.Interval (P.stage n) (A i) (C i))
     (hA : ∀ i, P.Named (A i)) (hC : ∀ i, P.Named (C i))
-    {t : ι → Probe v → ℝ} {r : Probe v → ℝ}
-    (ct : ∀ i k, Continuous fun x => t i ⟨k, x⟩) (cr : ∀ k, Continuous fun x => r ⟨k, x⟩)
+    {r : Probe v → ℝ} (cr : ∀ k, Continuous fun x => r ⟨k, x⟩)
     (bound : ∀ z (U : ι → O.Term),
-      (∀ i, P.Named (U i) ∧ A i ≤ U i ∧ U i ≤ C i) → ∑ i, namedPay P (A i) (U i) z (t i z) ≤ r z)
+      (∀ i, P.Named (U i) ∧ A i ≤ U i ∧ U i ≤ C i) →
+      ∑ i, namedPay P (A i) (C i) (U i) z ≤ r z)
     (z : Probe v)
-    : ∑ i, O.call (P.stage n) (A i) (C i) z (t i z) ≤ r z := by
+    : ∑ i, O.spread (P.stage n) (A i) (C i) z ≤ r z := by
+  let t (i) (q : Probe v) := -(q.sq.dot (O.slope (P.stage n) (A i) (C i)))
   have dense (q : Probe v) (hq : q.sq ∈ tests v)
-      : ∑ i, O.call (P.stage n) (A i) (C i) q (t i q) ≤ r q := by
+      : ∑ i, O.spread (P.stage n) (A i) (C i) q ≤ r q := by
     refine sum_approx
-      (S := fun i => (fun U => namedPay P (A i) U q (t i q)) '' {U | P.Named U ∧ A i ≤ U ∧ U ≤ C i})
-      ?_ ?_
+      (S := fun i => (fun U => namedPay P (A i) (C i) U q) ''
+        {U | P.Named U ∧ A i ≤ U ∧ U ≤ C i}) ?_ ?_
     · intro i x hx
-      obtain ⟨U, un, ua, uc, uw⟩ := exists_named b c (see q.sq hq) (h i) (hA i) (hC i) hx
-      exact ⟨_, ⟨U, ⟨un, ua, uc⟩, rfl⟩, uw⟩
+      obtain ⟨a, hxa, ha⟩ := exists_rat_btwn hx
+      obtain ⟨k, hk, hit⟩ :=
+        ((eventually_ge_atTop n).and (see q.sq hq (hA i) (hC i) a)).exists
+      rw [Orchard.spread, ← c.stable (P.mono hk) (h i)] at ha
+      obtain ⟨_, ⟨j, hj, U, fu, lu, hu, rfl⟩, win, _⟩ :=
+        (c.lub ((h i).further b.toSetup (P.mono hk)) q (t i q)).exists_between ha
+      have he := (P.mono hk).trans hj
+      unfold t at win
+      rw [Orchard.slope, ← b.r_stable he (h i).lower, ← b.r_stable he (h i).upper,
+        ← b.d_stable he (h i).lower, ← b.d_stable he (h i).upper] at win
+      obtain ⟨W, hw, lw, uw, better⟩ := hit j hj U fu lu hu win
+      exact ⟨_, ⟨W, ⟨hw, lw, uw⟩, rfl⟩, hxa.trans better⟩
     intro y hy
     choose U good eq using hy
     exact (Finset.sum_congr rfl (fun i _ => eq i)).ge.trans (bound q U good)
@@ -109,7 +96,8 @@ theorem sum_call_le
     isClosed_le
       (continuous_finsetSum _ fun i _ =>
         (Form.continuous_dot (Form.continuous_sq v l) continuous_const).add
-          ((ct i l).mul continuous_const))
+          ((Form.continuous_dot (Form.continuous_sq v l) continuous_const).neg.mul
+            continuous_const))
       (cr l)
   refine closure_minimal ?_ cl (TopologicalSpace.denseRange_denseSeq _ x)
   intro y hy
@@ -177,12 +165,8 @@ theorem value_cont (D : Snap v ι) (i : ι) : Continuous (D.value i) :=
   Form.continuous_dot continuous_id continuous_const
 
 theorem err_cont (D D' : Snap v ι) (ε : ℝ) (i : ι) : Continuous (D.err D' ε i) := by
-  unfold err
-  exact (((continuous_const.mul (Form.continuous_dot continuous_id continuous_const)).add
-        ((Form.continuous_dot continuous_id continuous_const).sub
-          (Form.continuous_dot continuous_id continuous_const))).add
-      ((D'.value_cont i).abs.mul continuous_const)).add
-    (((D.value_cont i).sub (D'.value_cont i)).abs.mul continuous_const)
+  unfold err value
+  fun_prop
 
 def cov [Fintype ι] (D : Snap v ι) (X Y : Form v) : ℝ := ∑ i, D.mass i * (D.value i X * D.value i Y)
 
@@ -198,9 +182,7 @@ private theorem mass_at (h : ContinuousAt D s) (i : ι) : ContinuousAt (fun t =>
 
 private theorem dot_at (hx : ContinuousAt X s) (hy : ContinuousAt Y s)
     : ContinuousAt (fun t => (X t).dot (Y t)) s :=
-  have h : Continuous (fun p : Form v × Form v => p.1.dot p.2) :=
-    Form.continuous_dot continuous_fst continuous_snd
-  (h.continuousAt.comp (hx.prodMk hy) : _)
+  Form.tendsto_dot hx hy
 
 private theorem value_at (h : ContinuousAt D s) (pos : (D s).Pos) (hx : ContinuousAt X s) (i : ι)
     : ContinuousAt (fun t => (D t).value i (X t)) s :=

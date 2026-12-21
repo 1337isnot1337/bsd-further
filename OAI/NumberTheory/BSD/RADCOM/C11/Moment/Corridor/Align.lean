@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Strike
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
+import OAI.NumberTheory.BSD.RADCOM.C05.Geom.MonotoneLift
 
 /-!
 # Aligned optimizers at a generic strike
@@ -70,21 +71,10 @@ theorem Strike.align
   have hfreq : ∃ᵐ t, t ∈ Ioo a b :=
     frequently_ae_iff.mpr (isOpen_Ioo.measure_pos _ (nonempty_Ioo.mpr hab)).ne'
   obtain ⟨t, ht, ht'⟩ := (hfreq.and_eventually hae).exists
-  choose y hy using ht'
-  let := Fintype.ofFinite γ
-  let s (i : γ) := Finset.univ.filter (· ≤ i)
-  refine ⟨t, ht, fun i => (s i).sup y, ?_, fun i => ?_⟩
-  · intro i j hij
-    exact Finset.sup_mono fun _ hx =>
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hx).2.trans hij⟩
-  · have aux (r : Finset γ) (hr : ∀ j ∈ r, j ≤ i) : Pinned d c t (A i) (r.sup y ⊔ y i) := by
-      induction r using Finset.induction with
-      | empty => simpa using hy i
-      | @insert j r _ ih =>
-        rw [Finset.sup_insert, sup_assoc]
-        exact (hy j).sup hd hc (ih fun k hk => hr k (Finset.mem_insert_of_mem hk))
-          (hm (hr j (Finset.mem_insert_self ..)))
-    have hle : y i ≤ (s i).sup y := Finset.le_sup (by simp [s])
-    simpa only [sup_eq_left.mpr hle] using aux (s i) fun j hj => (Finset.mem_filter.mp hj).2
+  obtain ⟨f, mono, pinned⟩ :=
+    exists_monotone_lift (fun U X => Pinned d c t X U) (Set.finite_range A)
+      (by rintro _ ⟨i, rfl⟩; exact ht' i)
+      (fun {_ _ _ _} hu hv hxy => hu.sup hd hc hv hxy)
+  exact ⟨t, ht, f ∘ A, mono.comp hm, fun i => pinned _ ⟨i, rfl⟩⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment
