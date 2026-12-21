@@ -41,6 +41,8 @@ structure AV (K : Type*) [Field K] (r : RP) where
 abbrev Abs := AV KB
 abbrev Sector (F : NF) (r : RP) := AV F r
 
+abbrev C04.Lift.SectorData (L : Type*) := (p : Nat.Primes) → (F : NF) → Sector F (some p) → ℝ → L → L → ℝ
+
 variable {r : RP} {F G : NF} {K L : Type*} [Field K] [Field L]
 
 def Emb.av (σ : Emb K r) : AV K r where
