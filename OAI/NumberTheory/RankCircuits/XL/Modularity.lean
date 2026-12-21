@@ -2,7 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Stages
-public import OAI.NumberTheory.RankCircuits.Arithmetic
+public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
+public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import OAI.NumberTheory.RankCircuits.XL.North.Prime
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Song
 

@@ -26,15 +26,14 @@ private lemma phase (hR : m.R.Trace tr) (p : B.good) (ω : B.Ω p) :
   rw [← hR p ω, mul_div_cancel_left₀ _ (by positivity),
     Real.cos_arccos (abs_le.mp hn).1 (abs_le.mp hn).2]
 
-public theorem trace_control
-    (hG : (-1 : ℍ) ∈ G) (hR : m.R.Trace tr) (rh : Zeta.RH ℚ)
+public theorem trace_control (hG : (-1 : ℍ) ∈ G) (hR : m.R.Trace tr)
+    (hz : boundedKernel (Window.Z B.good))
     {V : Set Nat.Primes} (hv : V ⊆ B.good) (hV : Vᶜ.Finite)
     : let θ (p : Nat.Primes) := Real.arccos ((tr p : ℝ) / (2 * Real.sqrt p.val))
       (∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → MixedBound V θ d C)
         ∧ ∀ ε : ℝ, 0 < ε → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c, |mixed V θ x a b - K V θ x| ≤ ε := by
   intro θ
-  have hc :=
-    m.clipped_control hG rh (θ := θ) (by
+  have hc := m.clipped_control hG hz (θ := θ) (by
       intro p j hj ω
       let g := m.R.h p ω
       have he : (g : ℍ).re = Real.cos (θ p) := m.phase hR p ω
@@ -50,16 +49,15 @@ public theorem trace_control
   exact mixed_shrink hv hV (fun _ _ => rfl) hc.1 hc.2
 
 /-- Polynomial control of the trace kernel continues the elliptic logarithm. -/
-public theorem price_nonvanishing
-    (hG : G.Full) (hR : m.R.Trace tr) (rh : Zeta.RH ℚ)
-    {L : ℂ → ℂ} (hL : Differentiable ℂ L)
+public theorem price_nonvanishing (hG : (-1 : ℍ) ∈ G) (hR : m.R.Trace tr)
+    (hz : boundedKernel (Window.Z B.good)) {L : ℂ → ℂ} (hL : Differentiable ℂ L)
     {T : Table} (hag : ∀ᶠ p in cofinite, ∀ j : ℕ+, j.val ≤ 2 → T.a (p,j) = pairTrace tr p j.val)
     (hlog : ∀ s : ℂ, 1 / 2 < s.re → L (s + 1) ≠ 0 ∧ logDeriv L (s + 1) = - T.tone s)
     : ∀ z : ℂ, 1 < z.re → L z ≠ 0 := by
   let V := B.good ∩ {p | ∀ j : ℕ+, j.val ≤ 2 → T.a (p,j) = pairTrace tr p j.val}
   have hV : Vᶜ.Finite := Filter.mem_cofinite.mp (inter_mem (Filter.mem_cofinite.mpr B.cofinite) hag)
   let θ (p : Nat.Primes) := Real.arccos ((tr p : ℝ) / (2 * Real.sqrt p.val))
-  obtain ⟨C, hC, h⟩ := (m.trace_control hG.neg_one_mem hR rh inter_subset_left hV).1
+  obtain ⟨C,hC,h⟩ := (m.trace_control hG hR hz inter_subset_left hV).1
   have hk : boundedKernel (K V θ) := ⟨C, hC, fun d hd => (h d hd).1⟩
   have he :=
     continue_kernel hL hlog hV hk (by

@@ -10,7 +10,8 @@ public import OAI.NumberTheory.RankCircuits.XL.Gal.Twist
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Concert
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Reverie
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Stages
-public import OAI.NumberTheory.RankCircuits.Arithmetic
+public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
+public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import OAI.NumberTheory.RankCircuits.XL.North.Prime
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Song
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Flower

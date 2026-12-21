@@ -2,8 +2,7 @@
 module
 
 import Lean
-public import OAI.NumberTheory.BSD.RADCOM.LowerShort
-public import OAI.NumberTheory.RankCircuits.Arithmetic
+public import OAI.NumberTheory.BSD.RADCOM.ShortRank
 import OAI.NumberTheory.BSD.RADCOM.C02.ApproximationProof
 import OAI.NumberTheory.BSD.RADCOM.C02.ArchMotion.Proof
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Casting
@@ -601,7 +600,7 @@ import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.Conclusion
 import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.Inputs
 import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Generic
 import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Lift
-import OAI.NumberTheory.BSD.RADCOM.Hub.Heavy
+import OAI.NumberTheory.EllipticRank.Main
 import OAI.NumberTheory.BSD.RADCOM.Hub.Hull.Realize
 import OAI.NumberTheory.BSD.RADCOM.Hub.Hull.Trim
 import OAI.NumberTheory.BSD.RADCOM.Hub.Ink.Compact
@@ -1026,48 +1025,6 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
     ST.Coset.provide ST.cheapProof Join.ST.UpgradeService ST.finish Join.PhaseRF.PushThm
     rfTransport
 
-private theorem haarTraces
-    [EvalTheory] [Tower.Existence] [C04.Construction] [C06.Stage] [C07.Stage] [C08.PhasePriceTheory]
-    [C08.PriceTheory] [PhaseRF.CollisionThm]
-    : RankCircuits.HW.HaarTraces := by
-  classical
-  intro E
-  obtain ⟨T, rfl, _, _, ⟨_⟩⟩ := Tower.exists_tower E
-
-  -- One system for both colors.
-  let s : Finset Curve := {T.E, Curve.aux}
-  have mem (h : Color) : h.curve T.E ∈ s := by cases h <;> simp [s]
-  obtain ⟨P, W, _, _, _, _, _, _, _, _, sep, packet⟩ := C04.Construction.simultaneous s ⟨_, mem .E⟩
-  obtain ⟨⟨Y, hY, tag⟩, K, hK, supply⟩ := C06.Stage.build T W P sep (fun h => packet _ (mem h))
-
-  -- Phases with common rotation.
-  have primes := fun h => (packet _ (mem h)).1
-  have input : C07.Input P Y K := ⟨primes, hY, tag, hK, supply⟩
-  obtain ⟨G, R, _, haar, trc, ready, _⟩ := C07.Stage.build input
-  have := ready.toPrefull.hasTapes
-  have := Rotation.rotor_law haar
-  exact ⟨
-    _,
-    G,
-    ⟨
-      R,
-      _,
-      _,
-      PhaseRF.CollisionThm.collision ready,
-      C09.scaling R.rotor.price ready.toPrefull.h_eq_price
-    ⟩,
-    haar,
-    trc
-  ⟩
-
-public theorem Join.arithmetic : RankCircuits.Arithmetic :=
-  EllipticRank.arithmetic (@haarTraces Coh.Place.Evaluation.eval
-    (@Tower.Construction.existence cubeLaw Join.UnaryCover Join.Curve.WidthRank)
-    Join.C04.Construction Join.C06.Stage Join.C07.Stage Join.C08.PhasePriceTheory
-    Join.C08.PriceTheory
-    (@PhaseRF.collisionThm Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory
-      Join.PhaseRF.PrSlotTheory PhaseRF.localTheory Join.SlotTheory))
-
 theorem Join.Diag.Pack.Theory.{u} : Diag.Pack.Theory.{u} :=
   from_providers Diag.Pack.theory Coh.chartTheory
 
@@ -1224,12 +1181,12 @@ theorem Join.C15.Stage : C15.Stage :=
     C15.Endpoint.splitting C15.Endpoint.Axis.axisPatch Join.Tower.BaseMultAPI
     LitKernel.Endpoint.rectangle Join.Unary jetDivision C15.Endpoint.descent
 
-public theorem Join.LowerShort : LowerShort :=
-  from_providers Spine.lowerShort Sheet.upTheory Coh.Place.Evaluation.eval
+public theorem Join.ShortRank : ShortRank :=
+  from_providers Spine.shortRank Sheet.upTheory Coh.Place.Evaluation.eval
     Tower.Construction.existence cubeLaw Join.UnaryCover Join.Curve.WidthRank
     Join.C04.Construction Join.C06.Stage Join.C07.Stage C09.stage Join.C08.PhasePriceTheory
     Join.C08.PriceTheory PhaseRF.collisionThm Join.PhaseRF.KernelTheory
-    Join.PhaseRF.PrSlotTheory PhaseRF.localTheory Join.SlotTheory rational_line
+    Join.PhaseRF.PrSlotTheory PhaseRF.localTheory Join.SlotTheory EllipticRank.arithmetic
     C09.Energy.numeric C09.Weaver.service C09.Masks.service Coh.Pan.theory Join.Coh.Limit.Theory
     Join.Coh.Limit.DiagTheory Join.Coh.ReturnTheory Coh.nSatTheory Join.C08.CoreTheory
     C08.sectionTheory tensorPressureTheory algebraTheory C08.rectangleTheory Join.C08.StarTheory

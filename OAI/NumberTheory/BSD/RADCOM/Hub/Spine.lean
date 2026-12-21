@@ -102,7 +102,7 @@ theorem calibrate
 /-! ### Spine -/
 
 set_option maxHeartbeats 1000000 in
-public theorem lowerShort
+public theorem shortRank
     [UPTheory] [EvalTheory]
     -- stages
     [Tower.Existence] [C04.Construction] [C06.Stage] [C07.Stage] [C09.Spine] [C10.Spine] [C11.Stage]
@@ -110,10 +110,11 @@ public theorem lowerShort
     -- additional inputs
     [PermService] [RestrictionTheory] [Coh.CoordTheory] [Coh.Limit.Theory.{0}]
     [Coh.Limit.DiagTheory.{0}] [PhaseRF.PushThm] [BookData.Keep] [Coh.IsoSatService.{1}]
-    [Split.Spine.{1}] [C08.OptimizerTheory] [C08.PadTheory] [C08.Persistence] [C08.PhasePriceTheory]
-    : LowerShort := by
+    [Split.Spine.{1}] [C08.OptimizerTheory] [C08.PadTheory]
+    [C08.Persistence] [C08.PhasePriceTheory] :
+    ShortRank := by
   classical
-  intro E a ha hord
+  intro E a hord
   obtain ⟨T, rfl, _, _, ⟨_⟩⟩ := Tower.exists_tower E
 
   -- One system for both colors.
@@ -129,8 +130,13 @@ public theorem lowerShort
   obtain ⟨G, R, _, haar, trc, ready, primed⟩ := C07.Stage.build input
   have hG := ST.shape R _ haar trc hord.rankin
 
-  -- Energy, volume; action in W (optimal since law + tapes).
-  obtain ⟨tapes, room⟩ := C09.Spine.room ha hord hG trc ⟨_, ready⟩
+  obtain ⟨upper, build⟩ := C09.Spine.bounds hord hG trc ⟨_, ready⟩
+  refine le_antisymm upper ?_
+  rcases Nat.eq_zero_or_pos a with rfl | ha
+  · simp
+
+  -- Only the lower bound at positive order needs a family of points.
+  obtain ⟨tapes, room⟩ := build ha
   have law := Rotation.rotor_law haar
 
   -- Inner limit W→V; variation and Gram families in D₀ over V.
@@ -168,6 +174,10 @@ public theorem lowerShort
   -- Translations → points.
   have setup : C13.Setup T D R' := ⟨primes .E _, primes .M _, hG, haar', trc', sat⟩
   obtain ⟨mix, _, _, _, _⟩ := C13.Stage.exists_mix i.toStrong Y' R' K S setup primed' calib aligned
-  exact C15.Stage.points P mix ⟨ha, sat, book'', scalars N good.free, setup.good, setup.aux⟩
+  obtain ⟨pts, hpts⟩ := C15.Stage.points P mix
+    ⟨ha, sat, book'', scalars N good.free, setup.good, setup.aux⟩
+  rw [← (T.E.pointEquiv ℚ).toIntLinearEquiv.rank_eq]
+  exact Module.le_rank_iff.mpr
+    ⟨pts, Fintype.linearIndependent_iff.mpr fun v hv => congrFun (hpts v hv)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Spine

@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Arithmetic
-public import OAI.NumberTheory.RankCircuits.Analytic.HW
 
 import OAI.NumberTheory.EllipticRank.Production
 import OAI.NumberTheory.EllipticRank.Desk.Premium
@@ -21,7 +20,7 @@ import OAI.NumberTheory.RankCircuits.Place.Complete
 namespace OAI.NumberTheory.EllipticRank
 open OAI.NumberTheory.RankCircuits
 
-public theorem arithmetic (haar : HW.HaarTraces) : Arithmetic := by
+public theorem arithmetic : Arithmetic := by
   have := placeAPI
   obtain ⟨rh, setup⟩ := production Desk.luxury
   have := SQ.soundness
@@ -31,6 +30,6 @@ public theorem arithmetic (haar : HW.HaarTraces) : Arithmetic := by
   have := SQ.vfSweep
   have := VF.Forge.solver
   have := Tunnel.stood
-  exact Down.arithmetic haar rh setup (fun h => Down.activate h) MW.Breeze.coupons
+  exact Down.arithmetic rh setup (fun h => Down.activate h) MW.Breeze.coupons
 
 end OAI.NumberTheory.EllipticRank

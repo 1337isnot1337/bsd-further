@@ -149,16 +149,11 @@ open WeierstrassCurve in
 /-- Tate representation with cyclotomic determinant. -/
 theorem tate [Geometry] (E : WeierstrassCurve ℚ) [E.IsElliptic] (p : Nat.Primes)
     : ∃ V : GRep p, Realizes E V := by
-  obtain ⟨W, ⟨h1, h2, h3, hd⟩, c, hc⟩ := HW.exists_short E
-  have hdisc : 4 * W.a₄ ^ 3 + 27 * W.a₆ ^ 2 ≠ 0 := by
-    intro h
-    apply hd
-    rw [Δ, b₂, b₄, b₆, h1, h2, h3]
-    linear_combination -16*h
-  obtain ⟨T, hT⟩ := EC.exists_fits hdisc
+  obtain ⟨W, c, hc⟩ := HW.exists_short E
+  obtain ⟨T, hT⟩ := EC.exists_fits W.disc
   have b : Berth T (spread (c • E) ℂ) := by
     rw [hc]
-    constructor <;> simp [spread, hT.A, hT.B, h1, h2, h3]
+    constructor <;> simp [spread, BSD.RADCOM.Curve.weier, BSD.RADCOM.Curve.integral, hT.A, hT.B]
   obtain ⟨V, hV⟩ := LoomWork.tate_berth p hT.model b
   exact ⟨V, hV.change c⁻¹ (inv_smul_smul ..)⟩
 

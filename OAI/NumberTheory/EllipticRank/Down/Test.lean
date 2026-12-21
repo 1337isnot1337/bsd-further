@@ -16,7 +16,6 @@ public import OAI.NumberTheory.RankCircuits.WFlags.PassagePlus
 
 import OAI.NumberTheory.RankCircuits.Analytic.Zeta.PNT
 import OAI.NumberTheory.RankCircuits.Assembly.Sink
-import OAI.NumberTheory.RankCircuits.EC.Existence
 import OAI.NumberTheory.RankCircuits.Place.Calibrate
 import OAI.NumberTheory.RankCircuits.Torque.Ballet.Finale
 import OAI.NumberTheory.RankCircuits.Torque.Keel.Gauges
@@ -29,11 +28,11 @@ set_option synthInstance.maxSize 4096
 
 public theorem arithmetic
     [PlaceAPI] [SQ.Soundness] [SQ.Tight] [SQ.PassagePlus] [SQ.Eng.Engine]
-    (haar : HW.HaarTraces) (rh : Zeta.RH ℚ) (setup : Desk.Arranges)
+    (rh : Zeta.RH ℚ) (setup : Desk.Arranges)
     (flare : ∀ {z : Archive}, Album z.main (Ramp.ticket z.E) → Nonempty (Igneous.Freeze.Flare z))
     (coupons : ∀ {z : Archive} (F : Cab z), F.Coupons) :
     Arithmetic := by
-  apply OAI.NumberTheory.RankCircuits.HW.arithmetic_of_window haar rh EC.existence
+  apply OAI.NumberTheory.RankCircuits.HW.arithmetic_of_window rh
 
   intro E
   obtain ⟨k,k1,start⟩ := setup

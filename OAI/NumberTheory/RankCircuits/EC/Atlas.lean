@@ -187,29 +187,4 @@ end Job
 /-- Frobenius angle for calibration (meaningful at good primes). -/
 def Model.θ (E : Model) (p : Nat.Primes) : ℝ := Real.arccos (E.tr p / (2 * Real.sqrt p.val))
 
-namespace Base
-
-variable (E : Base)
-
-/--
-Match a short integral curve with r independent points; match
-only at a cofinite set of primes.
--/
-structure Matches (W : WeierstrassCurve ℤ) (r : ℕ) : Prop where
-  rank : r = E.r
-  cos : ∀ p, p ∉ E.bad → 2 * Real.sqrt p.val * Real.cos (E.θ p) = (curveTrace W p : ℝ)
-
-end Base
-
-def Admissible (W : WeierstrassCurve ℤ) : Prop := W.a₁ = 0 ∧ W.a₂ = 0 ∧ W.a₃ = 0 ∧ W.Δ ≠ 0
-
-/-- Existence theorem (statement). -/
-def Existence : Prop :=
-  ∀ W : WeierstrassCurve ℤ,
-    Admissible W
-      → ∀ r : ℕ,
-        0 < r
-          → ∀ P : Fin r → (W.map (Int.castRingHom ℚ)).toAffine.Point,
-            LinearIndependent ℤ P → ∃ E : Env, E.Matches W r
-
 end OAI.NumberTheory.RankCircuits.EC

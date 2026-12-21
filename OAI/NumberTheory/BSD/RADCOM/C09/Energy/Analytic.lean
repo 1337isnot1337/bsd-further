@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.LowerShort
+public import OAI.NumberTheory.BSD.RADCOM.ShortRank
 public import OAI.NumberTheory.RankCircuits.XL.Modularity
 public import OAI.NumberTheory.HeckeWeil.E1.Hadamard
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
@@ -185,16 +185,10 @@ lemma complete {N : ℕ} [NeZero N] {f : CuspForm (CongruenceSubgroup.Gamma0 N) 
 
 open OAI.NumberTheory.Transcendence.MixedTate.Modular UpperHalfPlane in
 /-- One Mellin continuation identifies the Euler series and supplies the elliptic ramp bound. -/
-public theorem continuation
-    {A : Atlas} (ha : A.Strong)
-    {E : WeierstrassCurve ℚ}
-    (he
-      : ∀ p : Nat.Primes, (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val) = A.poly p)
-    : ∃ L,
-      IsLFunction E L ∧ (∀ s : ℂ, 3 / 2 < s.re → L s = LSeries A.tune s)
-        ∧ (∀ a : ℕ,
-          analyticOrderAt L 1 = (a : ℕ∞)
-            → ∀ tr, tr =ᶠ[cofinite] A.trace → PrimeEstimates tr a) := by
+public theorem continuation {A : Atlas} (ha : A.Strong) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧ (∀ s : ℂ, 3 / 2 < s.re → L s = LSeries A.tune s) ∧
+    ∃ a : ℕ, analyticOrderAt L 1 = (a : ℕ∞) ∧
+      ∀ tr, tr =ᶠ[cofinite] A.trace → PrimeEstimates tr a := by
   obtain ⟨N, hn⟩ := ha
   let : NeZero N := ⟨hn.pos.ne'⟩
   obtain ⟨f, hs, hfr⟩ := hn.cusp
@@ -204,23 +198,21 @@ public theorem continuation
     · exact ⟨-1, Or.inr rfl, by simpa using hf⟩
     · exact ⟨1, Or.inl rfl, by simpa using hf⟩
   obtain ⟨hd, hf⟩ := fe (by rcases hw with rfl | rfl <;> simp) hw'
-  have hQ : IsLFunction E (plain f) := by
-    refine ⟨plain_diff hd, fun s hσ => ?_⟩
-    rw [plain_eq hs hσ]
-    unfold OAI.NumberTheory.RankCircuits.HW.localFactor
-    simp_rw [he]
-    exact A.euler hσ
-  refine ⟨
-    _,
-    hQ,
-    fun _ hσ => plain_eq hs hσ,
-    fun a ho tr heq => ⟨ST.Rankin.rankinBound_of_atlas A ⟨N, hn⟩ tr heq, ?_⟩
-  ⟩
+  have hL := plain_diff hd
+  have series : ∀ s : ℂ, 3/2 < s.re → plain f s = LSeries A.tune s := fun _ h => plain_eq hs h
+  obtain ⟨T,hb,ht⟩ := logarithm (A := A) series
+  have finite : analyticOrderAt (plain f) 1 ≠ ⊤ := by
+    rw [ne_eq, AnalyticOnNhd.analyticOrderAt_eq_top_iff_eq_zero _ hL.analyticAt]
+    exact fun e => (ht 1 (by norm_num)).1 (congrFun e _)
+  obtain ⟨a,ho⟩ := ENat.ne_top_iff_exists.mp finite
+  refine ⟨_, hL, series, a, ho.symm, fun tr heq =>
+    ⟨ST.Rankin.rankinBound_of_atlas A ⟨N, hn⟩ tr heq, ?_⟩⟩
   intro B G m hG hR rh
-  obtain ⟨T, hb, ht⟩ := logarithm he hQ.2 heq
-  have hr := m.price_nonvanishing hG hR rh hQ.1 hb ht
-  refine ⟨Scalar.bound rh, fun S hS => ?_⟩
-  simpa only [zero_mul, sub_zero] using coarse_ramps (complete hd hw hf hr ho ht) hb hS
+  have scalar := Scalar.bound rh
+  have hz := (kernelFacts (scalar B.good B.cofinite)).bound_Z
+  have hr := m.price_nonvanishing hG hR hz hL (hb tr heq) ht
+  refine ⟨scalar, fun S hS => ?_⟩
+  simpa only [zero_mul, sub_zero] using coarse_ramps (complete hd hw hf hr ho.symm ht) (hb tr heq) hS
 
 end Elliptic
 
