@@ -334,10 +334,6 @@ lemma tensor_sup :
 lemma act_sup (g : A.Gate B) (r : L.Hom M) (x y : Space E A L) :
     act g r (x ⊔ y) = act g r x ⊔ act g r y := motion_sup ..
 
-lemma sup_tensor (x x' : Space E A L) (y : Space E B M) :
-    tensor (x ⊔ x') y = tensor x y ⊔ tensor x' y := by
-  rw [← tensor_swap y, tensor_sup, act_sup, tensor_swap, tensor_swap]
-
 /-! ## Plus -/
 
 lemma plus_zero (b : Bal A B) : plus b (0 : Space E A L) 0 = 0 := by

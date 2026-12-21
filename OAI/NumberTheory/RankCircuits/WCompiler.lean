@@ -105,12 +105,6 @@ lemma compile_pull (x : β → α) :
   ext n
   simp [ATest.pull,test,Word.map_map]
 
-lemma compile_shift (a : ℝ) :
-    (l.compile f j c h d).map (ATest.shift a) = l.compile f j (c+a) h d := by
-  unfold compile
-  rw [Multiset.map_map]
-  rfl
-
 lemma compile_mix (t h₀ h₁ d₀ d₁ : ℝ) :
     ATest.Mix t (l.compile f j c h₀ d₀) (l.compile f j c h₁ d₁)
       (l.compile f j c ((1-t)*h₀+t*h₁) ((1-t)*d₀+t*d₁)) := by
