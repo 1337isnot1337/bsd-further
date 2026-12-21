@@ -25,7 +25,10 @@ The [endpoint check](checks/Proof.lean) permits only `propext`, `Classical.choic
 
 Build the affected Lean modules. When you change an interface or import, check callers too.
 Run `scripts/check-imports.sh` on the committed changes to verify reachability.
-The import check does not check proof terms.
+The import check does not check proof terms. An import change can hide a theorem
+even if its file stays reachable. When a change affects a proof used in `Join.Part24`
+or its visibility, [check the caller and endpoint](CONTRIBUTING.md#check-what-a-caller-can-see).
+Report any gap in coverage. The `--wiring` check uses abstract inputs.
 
 In the PR, explain the old argument and the new idea in ordinary mathematical language.
 Say what the new proof still needs, including any work transferred to another module.
