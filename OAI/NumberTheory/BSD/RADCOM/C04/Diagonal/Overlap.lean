@@ -41,17 +41,17 @@ variable [IsModularLattice L]
 variable {v : L → ℝ} {f p q : ℝ → L} {B D W : L} {R η : ℝ}
 
 section
-variable (l : Line v f B 1) (hR : 0 ≤ R)
-include l hR
+variable (l : Line v f B 1)
+include l
 
-private theorem upper_area
+private theorem upper_area (hR : 0 ≤ R)
     (hp : LocalLaw v f p B R) (hη : 0 ≤ η) (hW : W ≤ B) (hw : Barrier f p 1 (1 + η) W)
     : growth v f B W 1 ≤ R * (1 / 2 + η) := by
   have step y a b (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 1)
       : growth v f B (p y) b - growth v f B (p y) a ≤ R * ((b - a) * max y 0) := by
     rw [hp.rate _ ⟨ha.trans hab, hb⟩, hp.rate _ ⟨ha, hab.trans hb⟩, ← mul_sub, ← sub_mul]
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (min_le_right _ _) (by linarith)) hR
-  have h := l.upper hw hR step (show (0 : ℝ) ∈ Icc _ _ from ⟨le_rfl, zero_le_one⟩)
+  have h := l.upper hw step (show (0 : ℝ) ∈ Icc _ _ from ⟨le_rfl, zero_le_one⟩)
   rw [l.zero (hW.trans l.base_le), max_eq_left (by linarith), max_eq_left (by linarith)] at h
   linear_combination h
 
@@ -78,7 +78,7 @@ private theorem staircase_lower
   have hzs : z + s ≤ 1 := by linarith
   have h1 := step z (z + s) hz (by linarith) hzs (Y - s) (by linarith) le_rfl (by linarith)
   have h2 :=
-    triangle_lower (growth v f B (W ⊔ D)) hzs R 1 hR (fun a b ha hab hb =>
+    triangle_lower (growth v f B (W ⊔ D)) hzs R 1 (fun a b ha hab hb =>
       step _ _ ((add_nonneg hz hs).trans ha) hab hb _ (by linarith) (by linarith) le_rfl)
   rw [show 1 - (z + s) = Y - s by linarith] at h2
   rw [h0] at h1
@@ -133,7 +133,7 @@ public theorem contact_overlap
       (ht.absorbs l.anti hp.anti (fun y => (hp.le y).trans l.base_le) (by simp [hf]) hX)
   have h0 := upper_area l hR hp (add_nonneg hη he.le) hWB hw
   have h1 :=
-    staircase_lower l hR hp
+    staircase_lower l hp
       (fun a ha => hab (Barrier.rect l.anti hp.anti ha (by linarith)))
       hz hs hsY hY hbig hsmall hx
   have hY0 := hs.trans hsY
@@ -141,7 +141,7 @@ public theorem contact_overlap
   have hx2 : growth v f B (q z) Y = Y * (R * z) := by
     rw [hq.rate _ ⟨hY0, by linarith⟩, unitCut_of_mem ⟨hz, hz1⟩, mul_left_comm]
   have h2 :=
-    staircase_lower l hR hq
+    staircase_lower l hq
       (fun a ha => hab (hc a ha))
       hY0 (le_refl 0) hz (by linarith) (by simp) le_rfl hx2
   have h3 := combine l hWB (hbig.trans (hp.le _)) (hq.le z)

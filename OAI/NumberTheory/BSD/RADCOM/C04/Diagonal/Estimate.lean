@@ -83,7 +83,7 @@ private theorem triangle_area
   have l : Line v f (f 0) B.h := ⟨g.val, fun h _ => g.mono h, g.anti, le_rfl⟩
   have hf {x} (h : x ∈ Icc 0 B.h) : f x ≤ f 0 := g.anti ⟨le_rfl, B.h_nonneg⟩ h h.1
   have h :=
-    l.upper hb (mul_nonneg g.D_nonneg hz)
+    l.upper hb
       (by
         intro y a b ha hab hb
         rw [growth, growth, sup_of_le_right (hf ⟨ha.trans hab, hb⟩),
