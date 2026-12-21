@@ -54,28 +54,28 @@ public theorem price_nonvanishing (hG : (-1 : ℍ) ∈ G) (hR : m.R.Trace tr)
     {T : Table} (hag : ∀ᶠ p in cofinite, ∀ j : ℕ+, j.val ≤ 2 → T.a (p,j) = pairTrace tr p j.val)
     (hlog : ∀ s : ℂ, 1 / 2 < s.re → L (s + 1) ≠ 0 ∧ logDeriv L (s + 1) = - T.tone s)
     : ∀ z : ℂ, 1 < z.re → L z ≠ 0 := by
-  let V := B.good ∩ {p | ∀ j : ℕ+, j.val ≤ 2 → T.a (p,j) = pairTrace tr p j.val}
-  have hV : Vᶜ.Finite := Filter.mem_cofinite.mp (inter_mem (Filter.mem_cofinite.mpr B.cofinite) hag)
   let θ (p : Nat.Primes) := Real.arccos ((tr p : ℝ) / (2 * Real.sqrt p.val))
-  obtain ⟨⟨C,hC,h⟩,approx⟩ := m.trace_control hG hR hz hV
+  obtain ⟨⟨C, hC, h⟩, approx⟩ := m.trace_control hG hR hz B.cofinite
   -- A single uniform approximation within one suffices for boundedness.
   obtain ⟨t,ht⟩ := approx 1 zero_lt_one
-  have hk : boundedKernel (K V θ) := by
+  have hk : boundedKernel (K B.good θ) := by
     refine ⟨C + 1, by positivity, fun d hd => ?_⟩
     have e := ht d hd t le_rfl t le_rfl
     rw [abs_sub_comm] at e
-    have b := abs_sub_le (K V θ d) (mixed V θ d t t) 0
+    have b := abs_sub_le (K B.good θ d) (mixed B.good θ d t t) 0
     simp only [sub_zero] at b
     exact b.trans
       ((add_le_add e (h d hd t t)).trans_eq (add_comm ..))
-  have he :=
-    continue_kernel hL hlog hV hk (by
+  -- Apply the finite correction once, on the original set of good primes.
+  have full := bounded_second B.good B.cofinite (T := T) (b := pairTrace tr) hag
+    (f := fun i => 2 * Real.cos (ppAngle θ i)) (by
       intro i hi
-      refine (hi.2 (inc i).2 (inc_small i)).trans (match_powers i ?_)
-      let p : B.good := ⟨i.1, hi.1⟩
+      apply match_powers
+      let p : B.good := ⟨i.1, hi⟩
       obtain ⟨ω⟩ : Nonempty (B.Ω p) := (B.μ p).nonempty_of_neZero
-      exact (congrArg (2 * Real.sqrt i.1.val * ·) (m.phase hR p ω).symm).trans (hR p ω))
-  exact fun z hz => by simpa only [sub_add_cancel] using (he (z - 1) (by simpa)).1
+      exact (congrArg (2 * Real.sqrt i.1.val * ·) (m.phase hR p ω).symm).trans (hR p ω)) hk
+  intro z hz
+  simpa only [sub_add_cancel] using continue_ramps hL hlog full (z - 1) (by simpa)
 
 end Model
 end OAI.NumberTheory.BSD.RADCOM.C09.Energy
