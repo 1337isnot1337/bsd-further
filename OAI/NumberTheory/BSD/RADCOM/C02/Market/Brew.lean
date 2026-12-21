@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Pan
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Legacy
-public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arsenal
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arena
 
 @[expose] public section
 noncomputable section
@@ -30,7 +30,7 @@ and sharp archimedean envelope on submissions.
 -/
 structure Brew (T : TPM.Table B u) (l : Lift B u) where
   C : Costs D.S K
-  engine (v : FinPlace K) : Chip.XAgree C v.2
+  engine : Spectrum.XArenas C
   charge : ArchCharge (D := D) C
   render (v : FinPlace K) {α : Type} : XCfg D.S K α →+ Ledger D.S v.1 α
   pull (v) {α β : Type} [Finite α] [Nonempty α] [Finite β] [Nonempty β] (f : β → α) (x)

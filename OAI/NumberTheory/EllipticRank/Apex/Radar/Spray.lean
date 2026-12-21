@@ -41,7 +41,7 @@ lemma Shield.pin {P : Cabin C α} {d : ℝ} {c : XCfg S K α}
     (h : P.Shield d c) (i) : c.Holds (S.core 0) (P.pin i) :=
   (h.held (.inl i)).comp val
 
-variable [NumberField K] [Finite α] [Nonempty α] {P : Cabin C α} {d : ℝ}
+variable [NumberField K] [Finite α] {P : Cabin C α} {d : ℝ}
 variable {H : XCfg.Costs S K} {v : FinEmb K two} {R : XArena H v}
 variable {M : Model.{1} S (Cp two)} {x : M.Symbol α}
 variable {c : XCfg S K α} {ts : Multiset (ATest S (Cp two) α)}

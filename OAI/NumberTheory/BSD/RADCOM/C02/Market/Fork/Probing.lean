@@ -31,7 +31,7 @@ lemma stable (hx : XSees R x h a w) {z : Word S (Cp v.1) α} {F : Frame S} {U g}
     (window : F.Window U) (cont : Continuous g)
     (m : Meets w.N z F U g) {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ s in horizon, Meets ((x s).signal R h a) z F U (fun r => g r - ε) := by
-  filter_upwards [hx.exposed, hx.lim.eventually (R.stable window cont m ε he)] with s o t
+  filter_upwards [hx.exposed, hx.lim.eventually (Virtual.stable S (Cp v.1) window cont m ε he)] with s o t
   exact t (o.realizable R)
 
 variable {l : WLabel S} {f : α → Ainf v.1} {j : ℤ} {e d ε : ℝ}

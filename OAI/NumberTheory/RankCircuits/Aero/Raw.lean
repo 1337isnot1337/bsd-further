@@ -46,6 +46,9 @@ def raw : Config S K α →+ Ledger (d.market i) α where
   map_zero' := by simp
   map_add' := by intros; simp; abel
 
+@[simp] lemma raw_play (q : XCfg.Script K) (f : α → q.A) (c s : ℝ) :
+    d.raw i (XCfg.play q f c s) = 0 := by simp [raw]
+
 lemma tpos : (0:ℝ) < i.t := by exact_mod_cast i.pos
 
 @[simp] lemma raw_sensor (z : Sensor K α) :

@@ -59,6 +59,7 @@ lemma stasis (i : d.State S) (x : Config S K α) :
     Convoy (d.window ht i) (d.raw i x) (d.raw i x) (d.raw i x) 0 := by
   induction x using Config.induction_on with
   | zero => rw [map_zero]; exact convoy_zero
+  | play => rw [raw_play]; exact convoy_zero
   | add _ _ a b => rw [map_add]; exact a.plus b
   | record => rw [raw_record]; exact convoy_stamp_refl ..
   | mask =>
@@ -81,6 +82,10 @@ lemma couple (hx : x.Good) (hy : y.Good) (h : Mix t x y z) :
     refine ⟨fun i => f i + g i, fun p => ⟨by simpa using (hf p).1.add (hg p).1,?_⟩⟩
     filter_upwards [(hf p).2,(hg p).2] with i u v
     simpa only [map_add] using u.add v
+  | play =>
+    exact ⟨0, fun _ => ⟨tendsto_const_nhds, .of_forall fun _ => by
+      simp only [raw_play, Pi.zero_apply]
+      exact convoy_zero⟩⟩
   | @mask b f c s c' s' =>
     simp only [raw_sensor,Config.mask]
     exact d.lens_couple ht rfl rfl (good_mask.mp hx) (good_mask.mp hy)

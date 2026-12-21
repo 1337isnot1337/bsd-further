@@ -49,11 +49,10 @@ lemma earn_literal (good : J.Good) (fit : J.Fits L) (e : Hydro T.E)
 /-- Average over engines. -/
 theorem pool_bank [NumberField K] {B : XCfg.Costs S K}
     {p : Nat.Primes} {w : FinEmb K p} (O : XPool B w)
-    (h : ∀ i, Hydro (O.eng i)) : Bank O.arenaX := by
+    (h : ∀ i, Hydro (O.eng i)) : Bank O := by
   refine ⟨?_⟩
   intro C F I G _ J L good fit α _ _ c ts g f held unit
-  change O.price c _ + _ ≤ O.price c _ + _
-  unfold XPool.price
+  unfold XPool.cost
   rw [←O.E.const J.credit,←O.E.const L.cap,←O.E.add,←O.E.add]
   have a := O.info (ask_valid J L held g)
   have b := O.info (full_valid L held g)
