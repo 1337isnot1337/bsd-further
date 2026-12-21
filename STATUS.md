@@ -121,10 +121,15 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 4c809987 | 13,749 | 1,844,771 | 70,537,197 | 244,197 (11.69%) |
 | Main, 814c1991 | 13,665 | 1,833,218 | 70,090,514 | 255,750 (12.24%) |
 | Main, a36f996f | 13,665 | 1,841,595 | 70,476,514 | 247,373 (11.84%) |
+| Main, e27e5966 | 13,655 | 1,840,633 | 70,437,356 | 248,335 (11.89%) |
 
 Between [814c1991](https://github.com/1337isnot1337/bsd-further/commit/814c1991eb3c98cd75f0dce2cfbd8e0ee84b62e4) and [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707), [Jack McCarthy (Deicyde)](https://github.com/1337isnot1337/bsd-further/pull/224) reformatted 6,376 files. Of the 8,377 extra lines, 3,933 carry source notices and 4,444 come from layout changes.
 
 trentmeta removed the unused [quotient gap lemma](https://github.com/1337isnot1337/bsd-further/pull/237) and the private [upper bound in MoneyLse](https://github.com/1337isnot1337/bsd-further/pull/240). These two changes account for 23 fewer lines.
+
+After the formatting change, OpenAI Codex and Cinna Davis [counted mesh cells by their endpoints](https://github.com/1337isnot1337/bsd-further/pull/243), [used the ticket determined by the curve](https://github.com/1337isnot1337/bsd-further/pull/244) and [shared one short model between the rank bounds](https://github.com/1337isnot1337/bsd-further/pull/245). For the upper bound they used [a finite average](https://github.com/1337isnot1337/bsd-further/pull/254). They also [counted sparse matrices by their nonzero entries](https://github.com/1337isnot1337/bsd-further/pull/248), [treated both projections of a disjoint union together](https://github.com/1337isnot1337/bsd-further/pull/250) and [replaced minimax with a weighted cost](https://github.com/1337isnot1337/bsd-further/pull/251). The local polynomial comparison now excludes just the [prime divisors of the discriminant](https://github.com/1337isnot1337/bsd-further/pull/253).
+
+trentmeta removed [an unused image lemma](https://github.com/1337isnot1337/bsd-further/pull/246) and [two unused group definitions](https://github.com/1337isnot1337/bsd-further/pull/247). The [direct import and formatting change in MoneyLse](https://github.com/1337isnot1337/bsd-further/pull/252) added three lines. The [line and flat checks](https://github.com/1337isnot1337/bsd-further/pull/249) use the current proof and remain outside the source count.
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 

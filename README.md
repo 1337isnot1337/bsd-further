@@ -14,12 +14,12 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 
 We hope simpler arguments will eventually reduce the size of the proof by 90% (stretch goal). That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
 
-At [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707), the proof uses **1,029 fewer project modules (7.00%)** and 247,373 fewer lines (11.84%) than the original.
+At [e27e5966](https://github.com/1337isnot1337/bsd-further/commit/e27e5966b973c3fff3b4142af244025939a78f4d), the proof uses **1,039 fewer project modules (7.07%)** and 248,335 fewer lines (11.89%) than the original.
 
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,665 | 1,841,595 |
+| bsd-further | 13,655 | 1,840,633 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
 
@@ -45,6 +45,9 @@ Before [Jack McCarthy’s formatting change](https://github.com/1337isnot1337/bs
 * [Rectangle](OAI/NumberTheory/RankCircuits/Rectangle/Install/Bind.lean). Teran Upchurch [brought each construction together with the lemmas it uses](https://github.com/1337isnot1337/bsd-further/pull/234) after [removing 33 unused lemmas](https://github.com/1337isnot1337/bsd-further/pull/233). In the [follow-up](https://github.com/1337isnot1337/bsd-further/pull/241), OpenAI Codex and Cinna Davis proved the count on a finite stamp before passing to the nonstandard model. For the map from a hull to itself, a right inverse alone gives bijectivity.
 * [Reading an encoded label](OAI/NumberTheory/BSD/RADCOM/C02/Book/Reading.lean). In [PR #235](https://github.com/1337isnot1337/bsd-further/pull/235), aggie7375 used the opposite label on the same page to prove the reading estimate. The proof no longer needs seven laws about the encoding.
 * [Bounded scores](OAI/NumberTheory/BSD/RADCOM/C05/Frames/Score.lean). In [PR #236](https://github.com/1337isnot1337/bsd-further/pull/236), aggie7375 also obtained approximate centrality directly. If the gap stayed positive, repeated gains of a fixed size would exceed the score bound.
+* [One model for both bounds](OAI/NumberTheory/BSD/WeakBSD.lean). In [PR #245](https://github.com/1337isnot1337/bsd-further/pull/245), OpenAI Codex and Cinna Davis chose a single short Weierstrass equation. Both inequalities now use the same estimates on its prime traces, so the proof transports the rank just once.
+* [A finite grid](OAI/NumberTheory/RankCircuits/Window/End/Large.lean). In [PR #254](https://github.com/1337isnot1337/bsd-further/pull/254), OpenAI Codex and Cinna Davis replaced random sampling from an exponential distribution with a finite average. As the right point moves through a block, each intermediate value appears once with each sign. Only the two boundary values remain.
+* [Weighted costs](OAI/NumberTheory/RankCircuits/Mac/Takeoff.lean). In [PR #251](https://github.com/1337isnot1337/bsd-further/pull/251), OpenAI Codex and Cinna Davis replaced a minimax argument with a separate estimate for each quantity of interest. For example, adding a multiple of the squared distance to the cost gives a bound on how far the two minimizing points can move apart.
 
 ## Contributors
 
