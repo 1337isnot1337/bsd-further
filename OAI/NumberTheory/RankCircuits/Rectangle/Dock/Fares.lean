@@ -93,8 +93,6 @@ lemma debt_eq (h : K ≤ L) : z.debt K L = z.vol K L := by rw [debt,z.vol_zero h
 
 lemma debt_nonneg (h : K ≤ L) : 0 ≤ z.debt K L := by rw [z.debt_eq h]; exact z.vol_nonneg ..
 
-lemma debt_neg (K L : z.soil p) : -z.debt K L = z.debt L K := neg_sub ..
-
 lemma debt_self (K : z.soil p) : z.debt K K = 0 := sub_self _
 
 lemma delta_eq (h : K ≤ L) (c) : z.delta K L c = z.density K L c := by
@@ -149,11 +147,6 @@ lemma link_room (s a) : z.Link (z.plain (p := p) s) (z.berth s a) := by
 
 lemma link_berth (s a b) : z.Link (z.berth (p := p) s a) (z.berth s b) :=
   (z.link_room s a).symm.trans (z.link_room s b)
-
-lemma link_gust (s a) (d : z.Pulse p) :
-    z.Link (z.gust d ◃ z.berth s a) (z.berth s a) := by
-  astd; intro c; simp only [lane_reduce]
-  exact (((c.room s).fee_U.of_link ((c.room s).link a)).pow _).1.lanes _
 
 lemma delta_gust (s a) (d : z.Pulse p) (c) :
     z.delta (z.gust d ◃ z.berth s a) (z.berth s a) c =

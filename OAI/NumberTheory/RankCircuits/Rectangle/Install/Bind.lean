@@ -65,11 +65,6 @@ lemma trays : TrayPage z.press where
   pour_surj s p q := z.drain_surj p s q
   pour_ker s p q := z.drain_ker p s q
   tray_unwind s p q := z.basket_unwind p s q
-  tray_dim_mass {i v k m} s p q a := by
-    apply ((div_eq_iff z.unit_pos.ne').mp (z.basket_dim p s q a)).trans
-    change _ = 3*z.B/2*(z.unit*z.G.res i.mu) + z.unit*z.wharf i v m -
-      if v = z.q then z.unit*z.G.res (z.fare z.q k * i.nu) else 0
-    split <;> ring
   pour_sub s p q a b h := z.drain_change p s q a b (flies_iff.mp h)
   ey₂_vy₂ s p := z.launch_iy₂ p s
   res₂_ey₂ s l p x := z.clip_launch₂ p s x.strip l
@@ -112,22 +107,10 @@ lemma wind : AirPage z.air where
   fly₂_one s p := z.carry₂_one p s
   fly₂_add s p h k := z.carry₂_add p s (flies_iff.mp h) (flies_iff.mp k)
   fly₂_mul s p h k := z.carry₂_mul p s (flies_iff.mp h) (flies_iff.mp k)
-  fly₂_res s p l h := z.clipHull_carry₂ p s l (flies_iff.mp h)
   fly₂_mask s p := z.carry₂_mask p s
   pour_fly s p q a b h k := z.carry_drain p s q a b (flies_iff.mp h) (flies_iff.mp k)
   fly₂_ver s p := z.carry₂_ver p s
   emit₂_MM s p x y c h := z.spill_graph₂ p s x.width y.width c (flies_iff.mp h)
-
-lemma edges : EdgePage z.press where
-  fly_edge_cleared s l p a b h k := by
-    have q : z.Seat 0 := by
-      rw [Params.Seat, show ((0:ℕˢ):ℤˢ) = 0 by standardize; rfl, Params.load_zero]
-      trop
-    apply (z.wind.pour_fly s p q a b k h).drip_le
-    rw [Hom.image_le]
-    intro _ x u
-    rw [Hom.mem_preimage,Hom.mem_ker,← Hom.comp_apply,z.wind.fly₂_res s p l k,
-      Hom.comp_apply,Hom.mem_ker.mp u, Hom.apply_zero]
 
 end Boat
 end OAI.NumberTheory.RankCircuits.Square
@@ -224,14 +207,11 @@ lemma digits : DigitPage z.press where
   arc_shift {p x a} _ _ _ := z.lunar_shift p x a
   arc_free_mass p x := z.lunar_free p x.strip
   cut_arc {_ _ _ a} p x y l _ := z.snip_lunar p x.strip y.strip (z.mild l) a
-  arc_vy {_ _ _ a} p g _ := z.lunar_iy p g a
   arc_shift_vy {_ _ _ _ a} p x y g _ := z.lunar_shift_iy p x y (z.mildEq g) a
   cut_shift_zero p x y g b l := z.snip_shift_zero p x y (z.mild g) b (z.mild l)
   ey_arc_surj s p x l := z.launch_arc p s x (.of_le l.le)
   ey_prefix_eq s p x b _ g h l :=
     z.level_eq s x.strip ⟨p,b.strip,z.mildEq g.symm⟩ h (z.mild l)
-  prefix_le_ey s p x b _ h l :=
-    z.level_slot s x.strip p b.strip h (z.mild l)
 
 end Boat
 end OAI.NumberTheory.RankCircuits.Square
@@ -510,7 +490,6 @@ theorem fitted : Pages z.press where
   toFlightPage := z.flights
   toHotPage := z.heat
   toTrayPage := z.trays
-  toEdgePage := z.edges
   toMaskPage := z.masks
   toDigitPage := z.digits
   toLensPage := z.lenses

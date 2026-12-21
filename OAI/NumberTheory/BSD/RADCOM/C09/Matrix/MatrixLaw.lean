@@ -41,10 +41,6 @@ class MatrixLaw (S : Sky G a) : Prop extends CenterLaw S where
         {L : Type} [Finite L] (f : L → J)
         (_ : ∀ j, (∀ i, (D-1) (.inl j) i = 0) ∨ m ≤ fiberSize f j),
         dist (S.center (Edges.block 0 B 0) (expandMat a f D')) (S.spreadVol B D) < ε
-  continuous_spreadVol {J K : Type} [Finite J] [Finite K] (B : Edges K Packet)
-    : Continuous (S.spreadVol (J := J) B)
-  spreadVol_mono {J K : Type} [Finite J] [Finite K] (B : Edges K Packet)
-    : Monotone (S.spreadVol (J := J) B)
   spreadVol_reindex
     {J K J' K' : Type} [Finite J] [Finite K] [Finite J'] [Finite K']
     (B : Edges K Packet) (D : HMat (J ⊕ K)) (f : J' ≃ J) (g : K' ≃ K)
@@ -60,7 +56,7 @@ class MatrixLaw (S : Sky G a) : Prop extends CenterLaw S where
     : S.spreadVol B D = D.ul.detP ^ a
 
 export MatrixLaw
-  (center_repeat center_expand continuous_spreadVol spreadVol_mono spreadVol_reindex spreadVol_elim
+  (center_repeat center_expand spreadVol_reindex spreadVol_elim
     spreadVol_no_spread spreadVol_all_spread)
 
 variable (S : Sky G a) [S.MatrixLaw] {J K : Type} [Finite J] [Finite K]

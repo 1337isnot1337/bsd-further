@@ -54,7 +54,6 @@ def sun (c : Block E) := note h (ifst c) (red (isnd c))
 def moon (c : Block E) := note h (ifst c) (shade (isnd c))
 
 @[legal] lemma legal_sun : Legal (sun h) := by unfold sun; legal
-@[legal] lemma legal_moon : Legal (moon h) := by unfold moon; legal
 
 @[simp] lemma sun_ipair (g : Recoder E) (s : MaskBits E) :
     sun h (ipair g s) = note h g (red s) := by simp [sun]

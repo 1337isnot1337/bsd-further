@@ -18,8 +18,6 @@ in product `B` with spectator `S`.
 structure PFormula
     (W : Coh) (S A B : W.C.Ob) (f : W.G.Cut → W.G.Cut) {ι : Type*} [Fintype ι] (p : Pens ι W.G.Cut)
     : Prop where
-  slope : ((W.D B).penalize (p.map f)).slope = W.slope S * ((W.D A).penalize p).slope
-  whole (t : ℝ) : (W.D B).P (p.map f) t = ∫ z, (W.D A).P p (t + z) ∂(W.slope S).μ
   neutral (h : W.Neutral S) (t : ℝ) : (W.D B).P (p.map f) t = W.r S * (W.D A).P p t
   le (t u : ℝ) : (W.D B).P (p.map f) (t + u) ≤ W.r S * (W.D A).P p u + W.r A * (W.D S).H (-t)
   dev (t x : ℝ) : |(W.D B).P (p.map f) t - W.r S * (W.D A).P p (t + x)| ≤ W.r A * (W.slope S).dev x
@@ -65,9 +63,9 @@ theorem PCylinder.formula
     {f} (c : W.PCylinder S A B f) (hp : p.Nonneg) (hle : ∀ i, p.tgt i ≤ (W.η.ob A).full)
     : W.PFormula S A B f p := by
   have := c.formula_fin (hp.reindex (Fintype.equivFin ι).symm) (fun _ => hle _)
-  rcases this with ⟨s, w, n, l, d, h, hn⟩
-  simp only [Pens.map_reindex, Deg.penalize_reindex_equiv, Deg.P_reindex_equiv] at s w n l d h hn
-  exact ⟨s, w, n, l, d, h, hn⟩
+  rcases this with ⟨n, l, d, h, hn⟩
+  simp only [Pens.map_reindex, Deg.penalize_reindex_equiv, Deg.P_reindex_equiv] at n l d h hn
+  exact ⟨n, l, d, h, hn⟩
 
 namespace Bundle
 variable [TensorPressureTheory] [W.Strict] [W.Metric] [W.TiltCompat] {X : W.G.Cut}

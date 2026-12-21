@@ -38,11 +38,6 @@ class Global : Prop where
     : ∃ χ : (Ade K)ˣ →* ℂ,
       Continuous χ ∧ (∀ a, χ (Ade.diagU a) = 1) ∧ (∀ y, χ (t.NAU y) = 1) ∧ (∀ x, χ x ^ t.d = 1)
         ∧ ∃ x, χ x ≠ 1
-  hasseIdele
-    {K : Type} [Field K] [NumberField K]
-    {L : Type} [Field L] [NumberField L]
-    (t : Flight K L) (x : Kˣ) (h : ∃ y, t.NAU y = Ade.diagU x)
-    : ∃ y, t.NU y = x
   trivial
     {K : Type} [Field K] [NumberField K]
     (χ : (Ade K)ˣ →* ℂ) (cont : Continuous χ) (fin : (Set.range χ).Finite)

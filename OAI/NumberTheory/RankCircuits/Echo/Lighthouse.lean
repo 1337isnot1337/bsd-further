@@ -37,7 +37,6 @@ theorem aperture_match (i : Inspection z r.p r.h)
 theorem backdrop [SQ.Soundness] (post : Post z k)
     (cap : amplitude ≤ m.v) (mg : m ≤ gS) :
     k.Backdrop m (o.K k.len) o.Y where
-  box := (d.boxK _).mono cap
   boxes _ := (d.boxY _).mono cap
   portrait hs := d.post_portrait post hs
   restriction hs hu le := by

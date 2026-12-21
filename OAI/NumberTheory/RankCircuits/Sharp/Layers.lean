@@ -41,9 +41,6 @@ structure Layers (ϖ : 𝓞 K) (r : ℕ) (w : World S two α) where
     (v : FinEmb K two)
     (b : Band) (hb : 2 * b.a < b.b)
     : (∀ (F : Frame S), w.Tag F (F.slab b) v 1 (f + bit)) → w.Quiet bit
-  quiet_const (σ : Type) (x : σ) : w.Quiet (fun _ ↦ x)
-  quiet_pi {I : Type} {σ : I → Type} (f : α → ∀ i, σ i) : (∀ i, w.Quiet (fun a ↦ f a i)) → w.Quiet f
-
 /-- Target local supply. -/
 def Local : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K], ∃ (ϖ : 𝓞 K) (r : ℕ),

@@ -25,7 +25,6 @@ variable {t : Tableau k I} {R : t.Flags}
 theorem award (h : t.References R) :
     t.Award k t.m t.ε t.lam t.b t.τ t.X t.Y t.x t.y R where
   box i := (h i).box
-  cost i := (h i).cost
   near i := h.near i
   single i := (h i).single
   pay routes δ L ideal echo F test close := by

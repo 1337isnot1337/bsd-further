@@ -58,8 +58,6 @@ namespace Spool
 variable (p : Spool L)
 
 structure Valid (Φ : CoreAction W G) (c : ι → ℝ) (S : D.C.Ob) (ρ : ℝ) (P : Profile G) : Prop where
-  bundle : D.Bundle S
-  rank : D.r S = ρ * P.mass
   eta_src : ∀ᶠ i in U, W.η.ob (p.src i) = p.g.src i
   eta_tgt : D.η.ob S = p.g.tgt
   d (i) : W.d (p.src i) = D.d S + c i * (ρ * P.comass)
