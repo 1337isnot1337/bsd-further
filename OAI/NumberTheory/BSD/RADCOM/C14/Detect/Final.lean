@@ -28,21 +28,39 @@ private theorem err_vanish : Tendsto err large (nhds 0) := by
   unfold err
   simpa only [mul_zero, add_zero] using (i.add (h.const_mul 130)).add j
 
+/-- `d = X ^ 10000`, `A0 = P ^ C = X ^ (100 C)` and `D = X ^ (100 B)` as reals. -/
+private theorem sizes (p : Param) :
+    (p.d : ℝ) = p.X ^ 10000 ∧ (p.A0 : ℝ) = p.X ^ (100 * Param.C) ∧
+      (p.D : ℝ) = p.X ^ (100 * Param.B) :=
+  ⟨by rw [Param.X, p.d_eq, Nat.cast_pow], by rw [p.A0_real, Param.P, ← pow_mul],
+    by rw [Param.X, p.D_eq, Nat.cast_pow]⟩
+
 private theorem eventually_large (o : Optics) : ∀ᶠ p in large, o.Large p := by
   filter_upwards [Param.tendsto_X.eventually
     (eventually_ge_atTop (8 * (o.ω : ℝ) * (o.m : ℝ)^2))] with p hp
+  obtain ⟨hd, hA, hD⟩ := sizes p
+  have h1X := p.one_lt_X
   constructor
-  · have d : p.X * p.d ≤ (p.A0 : ℝ) := by money
+  · -- `X * d = X ^ 10001 ≤ X ^ (100 C) = A0`
+    have d : p.X * p.d ≤ (p.A0 : ℝ) := by
+      rw [hd, hA, ← pow_succ']
+      exact pow_le_pow_right₀ h1X.le (by norm_num [Param.C])
     have h := (mul_le_mul_of_nonneg_right hp (Nat.cast_nonneg p.d)).trans d
     exact_mod_cast h
   · unfold thin
     apply (Rat.cast_lt (K := ℝ)).mp
     push_cast
-    money
+    -- `A0 / D ^ 2 < A0` since `D = X ^ (100 B) > 1`
+    rw [hA, hD]
+    exact div_lt_self (pow_pos p.X_pos _)
+      (one_lt_pow₀ (one_lt_pow₀ h1X (by norm_num [Param.B])) two_ne_zero)
   · unfold thin
     apply (Rat.cast_le (K := ℝ)).mp
     push_cast
-    money
+    -- `d * A0 = X ^ (10000 + 100 C) ≤ X ^ (200 B) = D ^ 2`
+    rw [hd, hA, hD, mul_div_assoc', div_le_one (pow_pos (pow_pos p.X_pos _) _), ← pow_mul,
+      ← pow_add]
+    exact pow_le_pow_right₀ h1X.le (by norm_num [Param.B, Param.C])
 
 private theorem eventually_digit (o : Optics) (B : ℕ) [NeZero B] :
     ∀ᶠ p : Param in large, ∀ i : o.Arm, ∀ a : ZMod B,
