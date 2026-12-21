@@ -6,9 +6,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Photo
 /-!
 # Realization on a fixed instance
 
-Calls in the orchard, and a "film": two diagram families at any photo,
-lane-indexed and step-indexed, with lengths and comparison. Normalized
-diagrams. Service `Reel` internal to `Realize` (#77).
+A film consists of lane and step diagrams at a photo,
+with normalized lengths and a comparison of their averages.
 -/
 
 @[expose] public noncomputable section
@@ -69,23 +68,5 @@ structure Film
       → p.lane.avg (fun i => L ((R i).grid a)) ≤ p.step.avg (fun e => L ((S e).grid a))
 
 end Film
-
-/-- Calls and diagram realization on a grove. -/
-class Reel [UPTheory] : Prop where
-  get
-    {T : Tower} [T.Laws]
-    {C : Sheet} [C.Length] [C.Complete] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
-    [C.Biexact] [C.Linear KB] [C.Compatible KB]
-    (scales : Scales C)
-    (U : Ultrafilter ℕ) [FreeUl U]
-    {W : World T C} [W.Good]
-    {v} {G : Grove C v} (ok : G.OK W) (room : ∀ c, ∃ i ∈ W.pool \ G.work, W.k i = c)
-    : (G.orchard W).Calls
-      ∧ ∀ ⦃s pad : Finset ℕ⦄,
-        Disjoint s pad → (s : Set ℕ) ⊆ W.pool \ G.work → (pad : Set ℕ) ⊆ W.pool \ G.work
-          → ∀ ⦃n⦄ ⦃P : ProbeCoords (jointDims n)⦄,
-            P.Fits W.k → P.axes ⊆ s
-              → ∀ p : Photo (G.orchard W) n, ∃ R S,
-                Film (W.toPadGrid.map (UP.diag U C)) W.k s pad P p R S
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Realize

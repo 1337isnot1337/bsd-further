@@ -14,7 +14,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score
   and balanced scores.
 * Conditioning subgrid: compute marker fraction and portion in
   terms of the subgrid.
-* Conditioning preserves padding; conclude service.
+* Conditioning preserves padding.
 -/
 
 noncomputable section
@@ -234,30 +234,35 @@ end PadGrid
 namespace Couple
 open Grid
 
-public theorem condition [SectionsTheory] [VolumeTheory] : Conditioning where
-  unit g := g.unit
-  condition {_} _ {_} _ {W Y} _ {L R Z} {p} g _ d := by
-    rw [add_assoc] at g
-    obtain ⟨n, U, u, h⟩ := g.condition d
-    have v := u.level (Finset.empty_subset p)
-    rw [Kinds.coord_empty, add_zero] at v
-    change (W.ground.after L).StableGrid _ _ _ _ at v
-    have t := g.toSound.after
-    refine ⟨
-      (W.after L).sub Y U,
-      (W.after L).quot Y U,
-      _,
-      _,
-      v.mix g.ground.after,
-      ?_,
-      ?_,
-      v.frozen_portion g.ground h
-    ⟩
-    · rw [div_pos_iff_of_pos_right g.ground.after.pos]
-      exact (t.sub t.apart t.trail.toTail u).runs t.ind t.apart t.trail
-    · rw [sub_pos, div_lt_one g.ground.after.pos]
-      intro hn
-      exact (t.quot t.apart t.trail.toTail u).runs t.ind t.apart t.trail (sub_pos.mpr hn)
+/-- Take the mixture of a conditioned subgrid and its quotient. -/
+public theorem condition [SectionsTheory] [VolumeTheory] [T.Laws] [Ambient C]
+    {W Y : PadGrid T C} {k : Kinds} {L R Z : Slot k} {p} (g : W.Runs p Y ((L + R) + Z))
+    {D} (d : Duo.Fits (T := T) D L)
+    : ∃ (W₁ W₂ : PadGrid T C) (a b : ℝ),
+      Mix (W.ground.after L) W₁.ground W₂.ground (R + Z) a b ∧ (0 < a → W₁.Runs p Y (R + Z))
+        ∧ (0 < b → W₂.Runs p Y (R + Z)) ∧ ((W.ground.after Z).after R).fraction L D = a
+        ∧ (W.ground.after Z).portion L R D = a * W₁.ground.response R Z := by
+  rw [add_assoc] at g
+  obtain ⟨n, U, u, h⟩ := g.condition d
+  have v := u.level (Finset.empty_subset p)
+  rw [Kinds.coord_empty, add_zero] at v
+  change (W.ground.after L).StableGrid _ _ _ _ at v
+  have t := g.toSound.after
+  refine ⟨
+    (W.after L).sub Y U,
+    (W.after L).quot Y U,
+    _,
+    _,
+    v.mix g.ground.after,
+    ?_,
+    ?_,
+    v.frozen_portion g.ground h
+  ⟩
+  · rw [div_pos_iff_of_pos_right g.ground.after.pos]
+    exact (t.sub t.apart t.trail.toTail u).runs t.ind t.apart t.trail
+  · rw [sub_pos, div_lt_one g.ground.after.pos]
+    intro hn
+    exact (t.quot t.apart t.trail.toTail u).runs t.ind t.apart t.trail (sub_pos.mpr hn)
 
 end Couple
 end OAI.NumberTheory.BSD.RADCOM.C05

@@ -37,9 +37,13 @@ awk '
   BEGIN { r="OAI.NumberTheory.BSD.RADCOM."; j=r "Join." }
   BEGIN {
     c05="      (@_root_." j "C05."
-    split("PairCollapse Iteration VolumeCoupling WorldTransport Preparation Couple.Collapse Couple.Asymptote", steps, " ")
+    split("PairCollapse Iteration VolumeCoupling WorldTransport Preparation Couple.Collapse " \
+      "Couple.Asymptote Couple.SplitTheory Couple.AtomAPI Couple.VolumeDensity " \
+      "Couple.LedgerTheory Couple.Shear Couple.Conditioning Couple.Flatness " \
+      "Couple.FiniteWitness GridExtraction PositiveScore GridLaw.CloudService " \
+      "GridLaw.DeficitService", steps, " ")
     for (i in steps) couplingInternal[c05 steps[i] ")"]=1
-    split("Couple.SplitTheory Grid.SectionsTheory Grid.VolumeTheory Couple.AtomAPI Couple.VolumeDensity Couple.FiniteWitness", inputs, " ")
+    split("Grid.SectionsTheory Grid.VolumeTheory ScoreDetection", inputs, " ")
     for (i in inputs) couplingInput[i]=c05 inputs[i] ")"
   }
   # The nine intermediate Split tasks are ordinary theorems now. Retain
@@ -60,6 +64,8 @@ awk '
     pads+=padded
     calbase=(index($3,j "C12.CalBase.")==1)
     calsteps+=calbase
+    film=($3 ~ /[.]Join[.]C05[.]Realize[.](Reel|FocusSpec|Exposure)$/)
+    films+=film
     threshold=($3 ~ /[.]Join[.]Energy[.]AdvancedEI[.][{]jv0[}]$/)
     thresholds+=threshold
     orchard=($3 ~ /[.]Join[.]Orchard[.](Dynamics|Retention|EnergyInput)[.]/)
@@ -97,8 +103,8 @@ awk '
     if (mixed) { sub(/Pen[.]FamilyService/, "Pen.Laws"); print; mixedlaws++ }
     familyargs++; next
   }
-  # Coupling now takes the six outside inputs of asymptote and collapse directly.
-  # Keep the shared sheet instance once and check the inputs against both proofs.
+  # The volume and witness proofs now use the grid estimates directly.
+  # Keep one copy of each shared input and check how often it occurred upstream.
   /[.]Join[.]HMat[.]RegionTheory[)]$/ && couplingStep { capargs++; next }
   couplingStep {
     if (/^      [(]@.*[)]$/) {
@@ -109,13 +115,13 @@ awk '
     next
   }
   $0 in couplingInternal {
-    if (!couplingArgs++) for (i=1; i<=6; i++) print couplingInput[i]
+    if (!couplingArgs++) for (i=1; i<=3; i++) print couplingInput[i]
     next
   }
   END {
-    if (couplingSteps!=7 || couplingLinks!=4 || couplingSheet!=3 || couplingArgs!=5) exit 1
-    if (length(couplingUse)!=6) exit 1
-    for (i=1; i<=6; i++) if (couplingUse[couplingInput[i]]!=(i==4 ? 2 : 1)) exit 1
+    if (couplingSteps!=19 || couplingLinks!=21 || couplingSheet!=4 || couplingArgs!=6) exit 1
+    if (length(couplingUse)!=3 || couplingUse[couplingInput[1]]!=7 ||
+        couplingUse[couplingInput[2]]!=4 || couplingUse[couplingInput[3]]!=1) exit 1
   }
   # Pair supply uses the angle bound only through Find.navigate and Find.advance.
   pairSupply && /[.]Join[.]HW[.]AR[.]AngleAPI[.]/ { pairAngles++; next }
@@ -136,6 +142,19 @@ awk '
     if (!calargs++) for (i=1; i<=calcount; i++) print calarg[i]
     next
   }
+  # The production proof uses variation, appending and saturation directly.
+  film {
+    if ($0=="      (@_root_." j "HMat.RegionTheory)") capargs++
+    if (/[.]Join[.]C05[.](Post[.](Variation|Appending)|Sat[.]Saturation)[)]$/) {
+      filmarg[++filmargs]=$0
+    }
+    next
+  }
+  $0=="      (@_root_." j "C05.Realize.Reel)" {
+    for (k=1; k<=filmargs; k++) print filmarg[k]
+    reels++; next
+  }
+  $0=="      (@_root_." j "C05.Realize.FocusSpec)" { focuses++; next }
   # The swing and variation proofs apply the exact threshold bound directly.
   # Law.assemble now takes Clearance directly. Extraction uses the frame lemmas.
   orchard || law || frame { next }
@@ -182,6 +201,7 @@ awk '
   { print }
   END { if (pads!=1 || padargs!=1) exit 1 }
   END { if (calsteps!=9 || calinputs!=10 || calcount!=8 || calargs!=7) exit 1 }
+  END { if (films!=3 || filmargs!=3 || reels!=1 || focuses!=1) exit 1 }
   END { if (thresholds!=1 || thresholdargs!=1 || orchards!=3 || laws!=2 || frames!=5 || frameargs!=5 || toolargs!=1 || swingargs!=1) exit 1 }
   END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
 ' "$work/upstream" > "$work/providers"

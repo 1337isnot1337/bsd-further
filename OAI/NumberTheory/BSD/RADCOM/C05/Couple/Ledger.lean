@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Tests
+public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Runs
+public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Profile
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05
@@ -15,42 +16,6 @@ def Grid.scoreAt [C.Length] (W : Grid T C) (S : ScoreTest) (L R : Slot k) : ℝ 
   S.eval (W.after R) ((W.after R).massAt L)
 
 namespace Couple
-
-class LedgerTheory : Prop where
-  bounded
-    {T : Tower} [T.Laws]
-    {C : Sheet} [Ambient C]
-    {k : Kinds} {L : Slot k} {S : ScoreTest} (hs : S.Balanced L.shape)
-    : ∃ M : ℝ, ∀ (W : Grid T C) (R : Slot k), W.Runs (L + R) → W.scoreAt S L R ≤ M
-  detect
-    {T : Tower} [T.Laws]
-    {C : Sheet} [Ambient C]
-    {k : Kinds} {L : Slot k} {S : ScoreTest} (hs : S.Balanced L.shape)
-    {ε : ℝ} (he : 0 < ε)
-    : ∃ δ > (0 : ℝ), ∀ (W : Grid T C) (R : Slot k),
-      W.Runs (L + R) → ε ≤ W.scoreAt S L R → W.response L R ≤ 1 - δ
-  spectator
-    {T : Tower} [T.Laws]
-    {C : Sheet} [Ambient C]
-    {W : Grid T C} {k : Kinds} {L R R' : Slot k} (hw : W.Runs (L + R))
-    {S : ScoreTest} (hs : S.Balanced L.shape)
-    (h : R.Same R')
-    : W.scoreAt S L R = W.scoreAt S L R'
-  std
-    {T : Tower} [T.Laws]
-    {C : Sheet} [Ambient C]
-    {W : Grid T C} {k : Kinds} {L R : Slot k} (hw : W.Runs (L + R))
-    {S : ScoreTest} (hs : S.Balanced L.shape)
-    : W.scoreAt S L R = S.eval (W.freeze R.shape.std 0) (W.massAt (L + R))
-  deficit
-    {T : Tower} [T.Laws]
-    {C : Sheet} [Ambient C]
-    {W : Grid T C} {k : Kinds} {L R : Slot k} (hw : W.Runs (L + R))
-    {B : ℝ}
-    (hB : ∀ A,
-      (L + R).shape.Valid false A → W.deficit (L + R).shape (W.massAt (L + R)) R.shape.std A ≤ B)
-    {L'} (h : L.Same L')
-    : L.width.relDelta L'.width * (1 - W.response L' R) ≤ B
 
 /-- Two markers of same grade. -/
 structure Duo (T : Tower) where
@@ -114,28 +79,6 @@ structure Mix [C.Length] (W W₁ W₂ : Grid T C) (L : Slot k) (a b : ℝ) : Pro
       → ∀ {S : ScoreTest},
         S.Balanced U.shape → W.scoreAt S U V ≤ a * W₁.scoreAt S U V + b * W₂.scoreAt S U V
 
-/-- Condition in one slot. Obtain a mixture (by taking subgrid and quotient). -/
-class Conditioning : Prop where
-  condition
-    {T : Tower} [T.Laws]
-    {C : Sheet} [Ambient C]
-    {W Y : PadGrid T C} {k : Kinds} {L R Z : Slot k} {p} (hw : W.Runs p Y ((L + R) + Z))
-    {D} (hd : Duo.Fits (T := T) D L)
-    : ∃ (W₁ W₂ : PadGrid T C) (a b : ℝ),
-      Mix (W.ground.after L) W₁.ground W₂.ground (R + Z) a b ∧ (0 < a → W₁.Runs p Y (R + Z))
-        ∧ (0 < b → W₂.Runs p Y (R + Z)) ∧ ((W.ground.after Z).after R).fraction L D = a
-        ∧ (W.ground.after Z).portion L R D = a * W₁.ground.response R Z
-  /--
-  Unit markers at zero grade give the full piece and fraction given by
-  the first-slot density.
-  -/
-  unit
-    {T : Tower} [T.Laws]
-    {C : Sheet} [Ambient C]
-    {W : Grid T C} {k : Kinds} {L R : Slot k} (hw : W.Runs (L + R))
-    : ∃ D : Duo T,
-      D.Fits L ∧ W.portion L R D = W.dens (L + R) ∧ (W.after R).fraction L D = W.response L R
-
 /-- Healthy family of pairs (grid, slot). -/
 structure Healthy [C.Length] [C.Linear KB] (P : Grid T C → Slot k → Prop) (r : Round) (h : ℚ → ℝ)
     : Prop where
@@ -150,17 +93,6 @@ structure Healthy [C.Length] [C.Linear KB] (P : Grid T C → Slot k → Prop) (r
   prod {W L} (a : AtomPair k) {t : ℚ}
     : t ∈ r.tests → P W (L + a.slot t)
       → |W.dens (L + a.slot t) - W.response L (a.slot t) * h t| ≤ r.err
-
-class Flatness : Prop where
-  flat
-    {T : Tower} [T.Laws]
-    {C : Sheet} [Ambient C]
-    {k : Kinds} {P : Grid T C → Slot k → Prop} {r h}
-    (hh : Profile h) (healthy : Healthy P r h) (a b : AtomPair k)
-    {W} (hw : P W (a.slot 1 + b.slot 1))
-    {p} (hp : (a.slot 1 + b.slot 1).shape.Fits (k.coord p))
-    {col} (hc : ∀ i ∈ p, k i = true → color i = col)
-    : r.Flat h
 
 end Couple
 end OAI.NumberTheory.BSD.RADCOM.C05

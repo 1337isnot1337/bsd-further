@@ -32,7 +32,7 @@ theorem score_freeze
     (fun _ h => g.bar.bi_grid h.face (h.ortho L.pairing) hs.width)
     g.ind.right.point R.valid_width hp ha
 
-theorem score_spectator (hs : S.Balanced L.shape) (h : R.Same R')
+public theorem score_spectator (hs : S.Balanced L.shape) (h : R.Same R')
     : W.scoreAt S L R = W.scoreAt S L R' :=
   g.score_freeze hs (h.shape.point.mpr (g.ind.right.congr h).point) h.valid_width
 
@@ -40,11 +40,11 @@ omit [T.Laws] [SectionsTheory] in
 theorem mass_std : (W.freeze R.shape.std 0).massAt L = W.massAt (L + R) := by
   rw [g.flip.bar.mass_freeze R.shape.point_std .zero, R.shape.cap_std, mul_one, add_comm]
 
-theorem score_std (hs : S.Balanced L.shape)
+public theorem score_std (hs : S.Balanced L.shape)
     : W.scoreAt S L R = S.eval (W.freeze R.shape.std 0) (W.massAt (L + R)) := by
   rw [g.score_freeze hs R.shape.point_std .zero, g.mass_std]
 
-theorem deficit_std {L'} (h : L.Same L')
+public theorem deficit_std {L'} (h : L.Same L')
     : L.width.relDelta L'.width * (1 - W.response L' R)
       ≤ W.deficit (L + R).shape (W.massAt (L + R)) R.shape.std L'.width := by
   have hp := R.shape.point_std
@@ -60,20 +60,4 @@ theorem deficit_std {L'} (h : L.Same L')
 
 end Grid.Runs
 
-namespace Couple
-
-open Grid
-
-public theorem ledger [SectionsTheory] [ScoreDetection] : LedgerTheory where
-  bounded hs := ⟨_, fun _ _ g => (le_abs_self _).trans (hs.abs_eval_le g.flip.after.toIsGrid)⟩
-  detect {T} _ {C} _ _ _ _ hs _ he := by
-    obtain ⟨δ, p, d⟩ := hs.detect T (Ambient.scales (C := C)) he
-    refine ⟨δ, p, fun W R g h => ?_⟩
-    rw [response, dens_ratio]
-    exact d g.flip.after.toIsGrid g.flip.after.pos h
-  spectator g _ hs h := g.score_spectator hs h
-  std g _ hs := g.score_std hs
-  deficit g _ hb _ h := (g.deficit_std h).trans (hb _ (h.valid_width.mono (Shape.fits_add_left ..)))
-
-end Couple
 end OAI.NumberTheory.BSD.RADCOM.C05

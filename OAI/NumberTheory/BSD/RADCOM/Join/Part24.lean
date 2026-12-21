@@ -176,13 +176,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Wall.FreezeProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.RayProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.TheoryProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Workshop
-import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Binary
-import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Condition
-import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Shear
-import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Spectral
-import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LedgerProof
-import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Optimize
-import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Rotation
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.InputProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Service
@@ -193,19 +186,12 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Theorem
 import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Construction
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Detection
-import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Extraction
-import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score.Proof
-import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Conclusion
-import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Limit
 import OAI.NumberTheory.BSD.RADCOM.C05.Law.Assemble
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.ClearanceProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Complete
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Send
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.AppendingProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.VariationProof
-import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Develop
-import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Dial
-import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Exposure
 import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Production
 import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.First
@@ -828,15 +814,11 @@ theorem Join.PacketRF.Pricing : PacketRF.Pricing :=
 
 theorem Join.C05.Coupling : @C05.Coupling Sheet.upTheory :=
   from_providers C05.coupling Sheet.upTheory
-    C05.Couple.split_service C05.Grid.sectionsTheory
-    C05.Grid.volumeTheory C05.Couple.atomAPI C05.Couple.volumeDensity C05.Couple.finiteWitness
-    C05.Couple.ledger C05.scoreDetection C05.Couple.shear C05.Couple.condition
-    C05.Couple.flatness C05.gridExtraction
-    C05.Four.positiveScore C05.GridLaw.cloud_service C05.GridLaw.deficit_service
+    C05.Grid.sectionsTheory C05.Grid.volumeTheory C05.scoreDetection
     C05.Realize.production C05.Law.assemble clearanceProof
     FrameBridge.extraction Energy.gradedEI Frames.frames C05.Post.Cult.cultivation
-    C05.Post.appending C05.Post.variation C05.Realize.develop C05.Realize.exposure
-    C05.Sat.saturation C05.Realize.focusSpec MRP.Initial.initialSeed MRP.Initial.plotting
+    C05.Post.appending C05.Post.variation C05.Sat.saturation
+    MRP.Initial.initialSeed MRP.Initial.plotting
     MRP.Initial.tapeTerms MRP.recordLaws MRP.recordEstimate MRP.projection MRP.recordSelection
     C05.Generation.worldGeneration wall_freeze_theory wall_ray_theory Permutations.permService
     Sep.transfer_proof

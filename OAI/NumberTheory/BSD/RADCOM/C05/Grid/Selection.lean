@@ -1,7 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Pass
-public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Extract
+public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Output
+public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Tail
+public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Diag
+public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Std
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
 public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Joint
@@ -158,24 +161,24 @@ variable [T.Laws] [Grid.VolumeTheory] [C.Rectangle] [C.ProductLength]
 /-- Countwise successful trials yield grid output on a single extension. -/
 theorem extract
     (hp : p.Valid k pool) (y : Y.Tail k true p.pad)
-    {tests : Finset ScoreTest} (v : ∀ S ∈ tests, S.Balanced (k.coord (p.axes 2)))
+    {ι : Type} [Finite ι] {test : ι → ScoreTest}
+    (v : ∀ i, (test i).Balanced (k.coord (p.axes 2)))
     (pos : 0 < ε)
     (bound : ScoreTest → ℝ)
-    (trials : ∀ n, 2 ≤ n → ∃ S ∈ tests, ∃ U W g, Success k p Y n S ε (bound S) U W g)
+    (trials : ∀ n, 2 ≤ n → ∃ i U W g, Success k p Y n (test i) ε (bound (test i)) U W g)
     : ∃ V : Ultrafilter ℕ, FreeUl V ∧ GridOutput k p (Y.map (UP.diag V C)) := by
-  have often
-      : ∃ᶠ n in atTop, ∃ S ∈ tests,
-        2 ≤ n ∧ ∃ U W g, Success k p Y n S ε (bound S) U W g := by
+  have often : ∃ᶠ n in atTop, ∃ i, 2 ≤ n ∧
+      ∃ U W g, Success k p Y n (test i) ε (bound (test i)) U W g := by
     apply Eventually.frequently
     filter_upwards [eventually_ge_atTop 2] with n hn
-    obtain ⟨S, vS, h⟩ := trials n hn
-    exact ⟨S, vS, hn, h⟩
-  obtain ⟨S, vS, freq⟩ := (frequently_exists_finite tests.finite_toSet).mp often
+    obtain ⟨i, h⟩ := trials n hn
+    exact ⟨i, hn, h⟩
+  obtain ⟨i, freq⟩ := frequently_exists.mp often
   choose n ge hn U W g ok using frequently_atTop.mp freq
   obtain ⟨V, free, lift⟩ := exists_joint_ultrafilter U
-  refine ⟨V, FreeUl.of_nat free, S, v S vS, ε, pos, bound S, fun N => ?_⟩
+  refine ⟨V, FreeUl.of_nat free, test i, v i, ε, pos, bound (test i), fun N => ?_⟩
   obtain ⟨t, ht⟩ := lift N
-  have a := (ok N).pre (hn N) (v S vS) (t := t) (V := V) (by rw [← ht]; exact le_rfl)
+  have a := (ok N).pre (hn N) (v i) (t := t) (V := V) (by rw [← ht]; exact le_rfl)
   exact ⟨n N, ge N, _, a.padded hp y, a.score, a.deficit⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C05.GridSelection

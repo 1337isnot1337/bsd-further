@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.FocusSpec
+public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Reel
 public import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Service
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeCap
@@ -75,11 +75,6 @@ lemma Tangent.cap (h : Tangent k r F c x) (A) :
   have z := h.curve.face.isCost.capacity_curve_supported h.curve.rank A h.ker h.pos h.support
   rw [h.unit, div_one] at z
   exact z
-
-theorem focusSpec : FocusSpec where
-  node hf := hf.cases.imp_right tangent_exists
-  point hf _ := hf.cap_const ..
-  cap hx _ _ := hx.cap _
 
 lemma Tangent.of_refines (h : Tangent k r G c x) (hf : (k.coord r).Curve F)
     (le : G.Refines F) : Tangent k r F c x :=

@@ -181,11 +181,18 @@ theorem ext_mat
   exact ne (eq _ i j (P.mem_color (d.on.1 dn))
     (by rw [d.width.color dn]; exact P.mem_color (d.on.2 dn)))
 
-theorem roundtrip {A} (h : k.Valid P.axes true A) : P.enc e (fun c => (P c).dec e A) = A := by
-  refine P.ext_mat ?_ h ?_
+theorem roundtrip {s A} (h : k.Valid s true A)
+    : P.enc e (fun c => (P c).dec e A) = A.pull (.diagId P.axes) := by
+  refine P.ext_mat ?_ ⟨HMat.on_pull_diagId .., HMat.Graded.pull h.width (.diagId _)⟩ ?_
   · rw [← Kinds.valid_coord, P.coord]
     exact P.valid e (fun _ _ => trivial)
-  rintro (_ | _) i j hi hj <;> simp only [enc, HMat.mat_add, QMat.add_apply]
+  intro c i j hi hj
+  have sub : (P c).axes ⊆ P.axes := by
+    cases c
+    · exact Finset.subset_union_left
+    · exact Finset.subset_union_right
+  rw [HMat.pull_diagId_apply, ite_eq_left ⟨sub hi, sub hj⟩]
+  cases c <;> simp only [enc, HMat.mat_add, QMat.add_apply]
   · rw [(P false).roundtrip e h.real_entries hi hj, add_eq_left]
     by_contra n
     exact Finset.disjoint_left.mp P.dis hi (((P true).enc_real e _).coord.on.1 n)
@@ -224,10 +231,10 @@ def chart : Chart P.s where
       Plane.cap_right, mul_one, one_mul, le_refl]
 
 public theorem exists_chart
-    : ∃ c : Chart (k.coord P.axes), ∀ ⦃A⦄,
-      k.Valid P.axes true A → c.enc (fun b => (P b).dec e A) = A := by
+    : ∃ c : Chart (k.coord P.axes), ∀ ⦃s A⦄,
+      k.Valid s true A → c.enc (fun b => (P b).dec e A) = A.pull (.diagId P.axes) := by
   rw [P.coord]
-  exact ⟨P.chart e, fun _ h => P.roundtrip e h⟩
+  exact ⟨P.chart e, fun _ _ h => P.roundtrip e h⟩
 
 end Layout
 

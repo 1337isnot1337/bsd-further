@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
-import OAI.NumberTheory.BSD.RADCOM.C05.Couple.LA.Spectral
+import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.SlotBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
 
@@ -16,6 +16,53 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Couple
 
 open scoped Classical
+
+namespace Density
+
+variable {ι : Type} [Fintype ι]
+
+public theorem diag_unit (d : ι → ℝ) : HMat.diag d = ∑ i, d i • (QMat.unitRow i).sq := by
+  rw [HMat.diag_eq_sum]
+  simp_rw [← QMat.adj_unitCol, QMat.sq_adj]
+
+public theorem cross (M N : QMat ι ℕ)
+    : ∑ i : ι, (QMat.unitRow i * M).adj * (QMat.unitRow i * N) = M.adj * N := by
+  have h := diag_unit (1 : ι → ℝ)
+  simp only [HMat.diag_one, Pi.one_apply, one_smul] at h
+  calc
+    _ = M.adj * ((∑ i : ι, (QMat.unitRow i).sq).mat * N) := by
+      rw [HMat.mat_sum, QMat.sum_mul, QMat.mul_sum]
+      simp only [QMat.adj_mul, HMat.mat_sq, QMat.mul_assoc]
+    _ = _ := by rw [← h, HMat.mat_one, QMat.one_mul]
+
+variable {k : Kinds}
+
+/-- Atomic determinant calculation, also used for the area at c = 0. -/
+public theorem atom_delta (a : AtomPair k) (ha : (a.width 1).mat.rank = 2) (t : ℚ) (c : ℝ)
+    : (a.width 1).relDelta (a.width t + c • a.pair) = max ((t : ℝ) - c ^ 2) 0 := by
+  let X := QMat.vcat a.x a.y
+  let I : HMat (Unit ⊕ Unit) := 1
+  have he : I.pull X = a.width 1 := by
+    apply HMat.ext
+    simp [I, X, QMat.hcat_mul_vcat, AtomPair.width]
+  let B : HMat Unit := 1
+  let W := B.aug (c • 1) t
+  have hw : W.pull X = a.width t + c • a.pair := by
+    apply HMat.ext
+    rw [AtomPair.width, ← Rat.cast_smul_eq_qsmul ℝ, HMat.mat_pull, QMat.mul_assoc]
+    simp [W, X, B, HMat.aug, HMat.scalar_eq_smul, QMat.hcat_mul_vcat, QMat.block, QMat.vcat_mul,
+      AtomPair.mat_pair, QMat.mul_add, QMat.smul_mul, QMat.mul_smul]
+    abel
+  have hi : I.IsCost 0 := HMat.isCost_zero zero_le_one
+  have hi' : (I.pull X).mat.rank = I.mat.rank := by rw [he, ha]; simp [I]
+  have eq := hi.capacity_pull (W := W) (QMat.rowLE_one _) hi'
+  rw [HMat.zero_pull, HMat.capacity_zero_cost, HMat.capacity_zero_cost, he, hw] at eq
+  rw [eq, HMat.relDelta_one, HMat.detP_aug]
+  have hb : B⁻¹ = 1 := HMat.ext QMat.inv_one
+  rw [hb]
+  simp [B, HMat.one_quad, QMat.norm_one]
+
+end Density
 
 namespace AtomPair
 
@@ -67,7 +114,7 @@ theorem cut_pair (d : Bool) : HMat.onSet (k ⁻¹' {d}) a.pair = 0 := by
       rfl
   · rfl
 
-theorem grade_nn {d : ℚ} (hd : 0 ≤ d) : 0 ≤ a.grade d := by
+public theorem grade_nonneg {d : ℚ} (hd : 0 ≤ d) : 0 ≤ a.grade d := by
   rw [grade, ← Rat.cast_smul_eq_qsmul ℝ]
   exact smul_nonneg (by positivity) a.y.sq_nonneg
 
@@ -77,7 +124,7 @@ theorem good (t : ℚ)
   let u := if 0 < t then t else 1
   have hu : 0 < u := by unfold u; split <;> positivity
   have hx := a.x.sq_nonneg
-  have hy := a.grade_nn hu.le
+  have hy := a.grade_nonneg hu.le
   let s : Shape k :=
     ⟨a.width u, add_nonneg hx hy, HMat.Graded.add a.x_graded.sq (a.y_graded.sq.rat_smul u)⟩
   have hyle : a.y.sq.mat.RowLE (a.grade u).mat := by
@@ -100,7 +147,11 @@ theorem good (t : ℚ)
   · exact hx'
   · exact hy'
 
-theorem width_eq {t : ℚ} (ht : 0 < t) : (a.slot t).width = a.width t := by
+public theorem slot_pair (t : ℚ) : (a.slot t).pair = a.pair := (a.good t).2.1
+
+public theorem slot_size (t : ℚ) : (a.slot t).size = 2 := (a.good t).2.2.1
+
+public theorem slot_width {t : ℚ} (ht : 0 < t) : (a.slot t).width = a.width t := by
   rw [(good a t).1, ite_eq_left ht]
 
 public theorem le_row (t : ℚ) (c : Bool) : (a.row c).RowLE (a.slot t).width.mat :=
@@ -112,24 +163,30 @@ public theorem fits (t : ℚ) {s : Shape k} (h : ∀ c, (a.row c).RowLE s.I.mat)
   rw [(a.good t).1, width, ← Rat.cast_smul_eq_qsmul ℝ]
   exact ((h false).mul_left a.x.adj).add (((h true).mul_left a.y.adj).smul _)
 
+public theorem same (s t : ℚ) : (a.slot s).Same (a.slot t) := ⟨
+  ⟨a.fits _ (a.le_row _), a.fits _ (a.le_row _)⟩,
+  (a.slot_pair s).trans (a.slot_pair t).symm,
+  (a.slot_size s).trans (a.slot_size t).symm
+⟩
+
 public theorem part_width (c : Bool) : ((a.slot 1).shape.part c).I = (a.row c).sq := by
   rw [Shape.I_part]
   change HMat.onSet _ (a.slot 1).width = _
-  rw [a.width_eq one_pos, width, one_smul, HMat.onSet_add, cut a.x_graded, cut a.y_graded]
+  rw [a.slot_width one_pos, width, one_smul, HMat.onSet_add, cut a.x_graded, cut a.y_graded]
   cases c <;> simp [row]
 
-theorem allows (t d : ℚ) : (a.slot t).shape.Allows (a.grade d) := by
+public theorem grade_allows (t d : ℚ) : (a.slot t).shape.Allows (a.grade d) := by
   have hy : k.Width false a.y.sq := a.y_graded.sq
   have hm : k.Mark a.y.sq := ⟨hy.entries, fun _ _ h => (support a.y_graded a.y_graded h).2⟩
   refine ⟨?_, hm.rat_smul d⟩
   rw [grade, ← Rat.cast_smul_eq_qsmul ℝ]
   exact ((a.le_row t true).mul_left a.y.adj).smul _
 
-theorem area_one (ha : (a.slot 1).Independent) {t : ℚ} (ht : 0 < t)
+public theorem area (ha : (a.slot 1).Independent) {t : ℚ} (ht : 0 < t)
     : (a.slot 1).width.relDelta (a.slot t).width = t := by
-  rw [a.width_eq one_pos, a.width_eq ht]
+  rw [a.slot_width one_pos, a.slot_width ht]
   have hr : (a.width 1).mat.rank = 2 := by
-    rw [← a.width_eq one_pos]
+    rw [← a.slot_width one_pos]
     exact ha.dim.trans (a.good 1).2.2.1
   simpa [max_eq_left (show 0 ≤ (t : ℝ) by positivity)] using Density.atom_delta a hr t 0
 
@@ -147,18 +204,16 @@ theorem run {p : Pairs} {pool} (hp : p.Valid k pool) (n : ℕ)
     apply Shape.ext
     change (p.run k 0 n).width = HMat.diagId (p.axes n)
     apply HMat.ext
-    simp only [Pairs.run_fin, Slot.width_sum, zero_add, width_eq _ one_pos, width, one_smul,
+    simp only [Pairs.run_fin, Slot.width_sum, zero_add, slot_width _ one_pos, width, one_smul,
       HMat.mat_sum, HMat.mat_add, HMat.mat_sq, hx, hy, Finset.sum_add_distrib, Density.cross,
       hp.adj_mul_proj, HMat.mat_diagId, hp.diagId_axes]
   refine ⟨hs, ?_, ?_⟩
-  · have he (a : AtomPair k) := (a.good 1).2.1
-    apply HMat.ext
-    simp only [Pairs.run_fin, Slot.pair_sum, zero_add, he, HMat.mat_sum, mat_pair, hx, hy,
+  · apply HMat.ext
+    simp only [Pairs.run_fin, Slot.pair_sum, zero_add, slot_pair, HMat.mat_sum, mat_pair, hx, hy,
       Finset.sum_add_distrib, Density.cross, Pairs.mat_form]
     simp [Pairs.pairing]
-  · have he (a : AtomPair k) := (a.good 1).2.2.1
-    rw [Slot.Independent, hs, Kinds.dim_coord, hp.card_axes, Pairs.run_fin]
-    simp [he, Nat.mul_comm]
+  · rw [Slot.Independent, hs, Kinds.dim_coord, hp.card_axes, Pairs.run_fin]
+    simp [slot_size, Nat.mul_comm]
 
 /-! Rotation with coefficients 4/5 and 3/5. -/
 
@@ -221,12 +276,10 @@ theorem high_y (d : ℚ)
 
 theorem rot : Rotation a b (z a b) (w a b) where
   same := by
-    have hp (a : AtomPair k) := (a.good 1).2.1
-    have hs (a : AtomPair k) := (a.good 1).2.2.1
     refine ⟨.of_eq (Slot.width_eq_iff.mp ?_), ?_, ?_⟩
-    · simpa only [Slot.width_add, width_eq _ one_pos] using rot_width a b 1
-    · simpa only [Slot.pair_add, hp] using rot_pair a b
-    · simp only [Slot.size_add, hs]
+    · simpa only [Slot.width_add, slot_width _ one_pos] using rot_width a b 1
+    · simpa only [Slot.pair_add, slot_pair] using rot_pair a b
+    · simp only [Slot.size_add, slot_size]
   width := rot_width a b
   high_z {d} hd := by
     refine ⟨27 / 5 * d, by positivity, 12 / 5, by norm_num, ?_⟩
@@ -237,24 +290,26 @@ theorem rot : Rotation a b (z a b) (w a b) where
     rw [← sub_nonneg, high_y]
     exact smul_nonneg (by positivity) (QMat.sq_nonneg _)
 
+public theorem rotation : ∃ z w, Rotation a b z w := ⟨_, _, a.rot b⟩
+
 end AtomPair
-
-public theorem atomAPI : AtomAPI where
-  slot_pair a t := (a.good t).2.1
-  slot_size a t := (a.good t).2.2.1
-  same a s t := ⟨
-    ⟨a.fits _ (a.le_row _), a.fits _ (a.le_row _)⟩,
-    (a.good s).2.1.trans (a.good t).2.1.symm,
-    (a.good s).2.2.1.trans (a.good t).2.2.1.symm
-  ⟩
-  slot_width a := a.width_eq
-  y_rowLE a := a.le_row 1 true
-  grade_allows := AtomPair.allows
-  grade_nonneg := AtomPair.grade_nn
-  area a := a.area_one
-  rotation a b _ := ⟨_, _, AtomPair.rot a b⟩
-  run_shape hp n := (AtomPair.run hp n).1
-  run_pair hp n := (AtomPair.run hp n).2.1
-  run_independent hp n := (AtomPair.run hp n).2.2
-
 end OAI.NumberTheory.BSD.RADCOM.C05.Couple
+
+namespace OAI.NumberTheory.BSD.RADCOM.C05.Pairs.Valid
+
+open Couple
+
+variable {p : Pairs} {k pool} (hp : p.Valid k pool)
+
+include hp
+
+public theorem run_shape (n : ℕ) : (p.run k 0 n).shape = k.coord (p.axes n) :=
+  (AtomPair.run hp n).1
+
+public theorem run_pair (n : ℕ) : (p.run k 0 n).pair = p.form n :=
+  (AtomPair.run hp n).2.1
+
+public theorem run_independent (n : ℕ) : (p.run k 0 n).Independent :=
+  (AtomPair.run hp n).2.2
+
+end OAI.NumberTheory.BSD.RADCOM.C05.Pairs.Valid

@@ -84,7 +84,7 @@ theorem Lift.measurable
     · simp
     have hf := Metric.lipschitz_infDist_pt S
     have m :=
-      ((h.good_comp (Pleasant.of_lipschitz hf)).transfer
+      (C.transfer (h.good_comp (Pleasant.of_lipschitz hf))
         (fun x ↦ (hf.continuous.tendsto _).comp (h.tendsto x))).1
     simp only [preimage, hs.mem_iff_infDist_zero hne]
     exact measurableSet_eq_fun m measurable_const
@@ -93,42 +93,27 @@ theorem Lift.measurable
     rintro _ ⟨x, rfl⟩
     exact ⟨g' x, rfl⟩
 
-theorem Bounds.limit (h : Bounds k p n M l D g)
+public theorem Bounds.limit (h : Bounds k p n M l D g)
     : ∃ (C : Cloud l D) (g' : C.Ω → HMat ℕ), Lift C g g' ∧ IsShift k p n M C.μ g' := by
-  obtain ⟨C, hC⟩ := exists_cloud _ h.norm
+  obtain ⟨C, fin, hC⟩ := exists_cloud _ h.norm
   let E := space k (p.axes n)
   let : ProperSpace E := FiniteDimensional.proper ℝ _
   let f i : E := ⟨g (C.index i) (C.draw i), h.valid ..⟩
   have hx x : ∃ y, Tendsto f (C.u x) (𝓝 y) := by
-    obtain ⟨B, hB⟩ := ((hC 1).tends x).isBoundedUnder_le
+    obtain ⟨B, hB⟩ := fin x
     obtain ⟨y, _, hy⟩ :=
       (isCompact_closedBall (0 : E) B).ultrafilter_le_nhds' ((C.u x).map f) (by
         rw [Ultrafilter.mem_map]
-        rw [eventually_map] at hB
         filter_upwards [hB] with i hi
         rw [mem_preimage, Metric.mem_closedBall, dist_zero_right]
-        rw [pow_one] at hi
         exact le_trans (le_add_of_nonneg_left zero_le_one) hi)
     exact ⟨y, hy⟩
   choose y hy using hx
   have hl : Lift C g (fun x ↦ y x) := ⟨hC, fun x ↦ (continuous_subtype_val.tendsto _).comp (hy x)⟩
   refine ⟨C, _, hl, fun x ↦ (y x).2, ⟨Lift.measurable _ y hl, fun j ↦ ?_⟩, fun j r s ↦ ?_⟩
   · simp only [dist_zero_right]
-    exact ((hl.good j).transfer (fun x ↦ (tendsto_const_nhds.add (hl.tendsto x).norm).pow j)).2.1
+    exact (C.transfer (hl.good j) (fun x ↦ (tendsto_const_nhds.add (hl.tendsto x).norm).pow j)).2.1
   · exact le_of_tendsto (hl.tends_avg (f := fun A ↦ ‖A r s‖ ^ j) (by fun_prop) (by fun_prop))
       (h.moment j r s)
-
-public theorem cloud_service : CloudService where
-  exists_cloud {k p n β M l D E g h} inp := by
-    obtain ⟨C, g', hg, hL⟩ := inp.lane.limit
-    obtain ⟨J, h', hh, hS⟩ := inp.step.limit
-    refine ⟨C, J, g', h', hg, hh, hL, hS, fun {m} c x ho ↦ ?_, fun x y hx hy ↦ ?_⟩
-    · have hf : Pleasant (fun A : HMat ℕ ↦ ∏ j, A.quad (x j)) := by fun_prop
-      rw [← sub_eq_zero]
-      exact tendsto_nhds_unique
-        ((hh.tends_avg hf (by fun_prop)).sub (hg.tends_avg hf (by fun_prop))) (inp.orth c x ho)
-    · have hf : Pleasant (fun A : HMat ℕ ↦ A.quad x * A.quad y) := by fun_prop
-      exact tendsto_nhds_unique
-        ((hh.tends_avg hf (by fun_prop)).sub (hg.tends_avg hf (by fun_prop))) (inp.mixed x y hx hy)
 
 end OAI.NumberTheory.BSD.RADCOM.C05.GridLaw

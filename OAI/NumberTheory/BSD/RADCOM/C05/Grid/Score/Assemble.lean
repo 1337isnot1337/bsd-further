@@ -140,20 +140,18 @@ open TestBox
 /-! ## Observed scores -/
 
 public theorem Chart.sample
-    {p : Pairs} (c : Chart (k.coord (p.axes 2))) (dec : HMat ℕ → Duo)
-    (rt : ∀ ⦃A⦄, k.Valid (p.axes 2) true A → c.enc (dec A) = A)
-    {X : Type} [MeasurableSpace X] {μ : Measure X} {M : ℕ → ℝ} {g : X → HMat ℕ}
-    {T : Tower} (W : X → GridSample T) (h : GridLaw.IsShift k p 2 M μ g)
-    {m} (hb : Bounded μ (fun x => dec (g x)) m)
+    {p : Pairs} (c : Chart (k.coord (p.axes 2)))
+    {X : Type} [MeasurableSpace X] {μ : Measure X} {g : X → HMat ℕ} {f : X → Duo}
+    {T : Tower} (W : X → GridSample T) {m} (hb : Bounded μ f m)
+    (rt : ∀ x, c.enc (f x) = g x)
     (grid : ∀ x, (W x).grid.IsGrid (k.coord (p.axes 2)) true 1)
     (integ : Integrable (fun x => c.τ.len (W x).grid (c.enc base + g x)) μ)
-    : let f := fun x => dec (g x)
-      let K := fun x => c.K (W x).grid
+    : let K := fun x => c.K (W x).grid
       Sample μ f m K ∧ observed f K = fun x => c.scale * c.τ.len (W x).grid (c.enc base + g x) := by
-  have obs : observed (fun x => dec (g x)) (fun x => c.K (W x).grid)
+  have obs : observed f (fun x => c.K (W x).grid)
       = fun x => c.scale * c.τ.len (W x).grid (c.enc base + g x) := by
     funext x
-    simp only [observed, Chart.K, c.add, rt (h.valid x)]
+    simp only [observed, Chart.K, c.add, rt x]
   exact ⟨⟨hb, fun x => c.klaw (grid x), by rw [obs]; exact integ.const_mul _⟩, obs⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Four

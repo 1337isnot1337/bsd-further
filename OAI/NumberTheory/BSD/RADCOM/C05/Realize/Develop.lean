@@ -161,7 +161,7 @@ private theorem Raw.motion
 
 end Levels
 
-private theorem Negative.film
+public theorem Negative.film
     [UPTheory] [Saturation] [T.Laws] [C.Ranked] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
     [C.Biexact] [C.Compatible KB]
     {s pad : Finset ℕ} {Y : PadGrid T C} {R S} (neg : Negative Y p μ P d s pad R S)
@@ -204,14 +204,5 @@ private theorem Negative.film
     rw [avg_scale law p.lane f _ (fun i => (raw.nodes i).typed.map (UP.diag U C)),
       avg_scale law p.step g _ (fun e => (sat.result (raw.ready (p.ok e))).regular.typed)]
     exact mul_le_mul_of_nonneg_left (raw.compare sat law) neg.pos.le
-
-public theorem develop [UPTheory] [Exposure] [Saturation] : Reel where
-  get scales U := by
-    intro _ W _ v G ok room
-    obtain ⟨calls, raw⟩ := Exposure.get ok room
-    refine ⟨calls, ?_⟩
-    intro s pad hd hs hp n P hP haxes p
-    obtain ⟨_, _, _, _, neg⟩ := raw hd hs hp hP haxes p
-    exact neg.film scales U hd (World.tail _ _ (fun _ hi => (hp hi).1))
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Realize

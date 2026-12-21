@@ -43,14 +43,7 @@ structure Lift
     {l : Ultrafilter ℕ} {D : ℕ → Deck}
     (C : Cloud l D) (g : (i : ℕ) → (D i).α → HMat ℕ) (g' : C.Ω → HMat ℕ)
     : Prop where
-  good (j : ℕ) : C.Good (fun i a ↦ (1 + ‖g i a‖) ^ j)
+  good (j : ℕ) : TailBound l (fun i a ↦ (1 + ‖g i a‖) ^ j)
   tendsto (x) : Tendsto (fun z ↦ g (C.index z) (C.draw z)) (C.u x) (𝓝 (g' x))
-
-/-- Passage to the limiting laws on probabilities of ultrafilters. -/
-class CloudService : Prop where
-  exists_cloud {k : Kinds} {p : Pairs} {n} {β} {M} {l : Ultrafilter ℕ} {D E} {g h}
-    : Input k p n β M l D E g h
-      → ∃ (C : Cloud l D) (J : Cloud l E) (g' : C.Ω → HMat ℕ) (h' : J.Ω → HMat ℕ),
-        Lift C g g' ∧ Lift J h h' ∧ Law k p n β M C.μ J.μ g' h'
 
 end OAI.NumberTheory.BSD.RADCOM.C05.GridLaw

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Deficit
+public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Law
 import Mathlib.Analysis.Matrix.PosDef
 import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Space
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory

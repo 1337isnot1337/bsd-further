@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Factors
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
-public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Tests
+public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Freeze
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Rich
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Join
@@ -11,7 +11,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Join
 # Binary splitting
 
 Two consequences of rectangle splitting with padding:
-* the `SplitTheory` service;
+* bounds on responses after splitting a slot,
 * the binary multiplication needed to collapse empty sections.
 -/
 
@@ -144,7 +144,7 @@ end Factors
 
 /-! ## The response properties -/
 
-private theorem responses (W : Grid T C) (k : Kinds) :
+theorem responses (W : Grid T C) (k : Kinds) :
     Response (fun L : Slot k => W.Runs L) (fun L R => W.response L R) where
   independent g := g.ind
   change g := g.change
@@ -189,7 +189,7 @@ theorem Sound.after (g : M.Sound p N (L+R)) : (M.after L).Sound p N R where
 
 /-! Density agreement under padding. -/
 
-private theorem Sound.padding [VolumeTheory] (g : M.Sound p N L) (ha : a ⊆ p) :
+theorem Sound.padding [VolumeTheory] (g : M.Sound p N L) (ha : a ⊆ p) :
     (M.grid a).response L (Slot.bare (k.coord a)) = M.ground.dens L := by
   let R := Slot.bare (k.coord a)
   have z : (M.grid a).Sound (L+R) := g.level ha
@@ -231,15 +231,4 @@ theorem Runs.factors (g : M.Runs p N L)
 
 end PadGrid
 
-namespace Couple
-open Grid
-
-theorem split_service [SectionsTheory] [VolumeTheory] : SplitTheory where
-  response := responses
-  grid_after := Sound.after
-  pad_after := PadGrid.Sound.after
-  padding g _ := g.padding
-  vol_zero g _ a z := g.vol_eq_zero (Shape.face_empty _) a z
-
-end Couple
 end OAI.NumberTheory.BSD.RADCOM.C05

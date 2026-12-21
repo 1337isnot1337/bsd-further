@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Slot
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05
 
-open Couple Filter Topology
+open Couple
 
 namespace Pairs
 
@@ -53,27 +53,6 @@ structure Rotation {k} (a b z w : AtomPair k) : Prop where
   high_y {d : ℚ} (hd : 0 < d)
     : ∃ e : ℚ, 0 < e ∧ ∃ r : ℝ, 2 < r ∧ r • z.grade (5 * d) ≤ b.grade (40 * d) + w.grade e
 
-class AtomAPI : Prop where
-  slot_pair {k} (a : AtomPair k) (t : ℚ) : (a.slot t).pair = a.pair
-  slot_size {k} (a : AtomPair k) (t : ℚ) : (a.slot t).size = 2
-  same {k} (a : AtomPair k) (s t : ℚ) : (a.slot s).Same (a.slot t)
-  slot_width {k} (a : AtomPair k) {t : ℚ} (ht : 0 < t) : (a.slot t).width = a.width t
-  y_rowLE {k} (a : AtomPair k) : a.y.RowLE (a.slot 1).width.mat
-  grade_allows {k} (a : AtomPair k) (t d : ℚ) : (a.slot t).shape.Allows (a.grade d)
-  grade_nonneg {k} (a : AtomPair k) {d : ℚ} (hd : 0 ≤ d) : 0 ≤ a.grade d
-  area {k} (a : AtomPair k) (ha : (a.slot 1).Independent) {t : ℚ} (ht : 0 < t)
-    : (a.slot 1).width.relDelta (a.slot t).width = t
-  rotation {k} (a b : AtomPair k) (h : (a.slot 1 + b.slot 1).Independent) : ∃ z w, Rotation a b z w
-  run_shape {p : Pairs} {k pool} (hp : p.Valid k pool) (n : ℕ)
-    : (p.run k 0 n).shape = k.coord (p.axes n)
-  run_pair {p : Pairs} {k pool} (hp : p.Valid k pool) (n : ℕ) : (p.run k 0 n).pair = p.form n
-  run_independent {p : Pairs} {k pool} (hp : p.Valid k pool) (n : ℕ) : (p.run k 0 n).Independent
-
-namespace AtomPair
-export OAI.NumberTheory.BSD.RADCOM.C05.Couple.AtomAPI
-  (slot_pair slot_size same slot_width y_rowLE grade_allows grade_nonneg area rotation)
-end AtomPair
-
 /-! ## Numerical response -/
 
 /--
@@ -104,57 +83,6 @@ structure Response {k} (Admits : Slot k → Prop) (v : Slot k → Slot k → ℝ
   split_upper {L M R} : Admits (L + M + R) → v (L + M) R ≤ v L (M + R)
   split_lower {L M R} : Admits (L + M + R) → v L (M + R) + v M (L + R) - 1 ≤ v (L + M) R
 
-/--
-Replace any number of active atoms with spectators (keeping widths in their own
-frames).
--/
-class Shear : Prop where
-  swap
-    {k} {Admits : Slot k → Prop} {v} (resp : Response Admits v) (a b : AtomPair k)
-    {t : ℚ} (ht : 0 < t)
-    (Z R : Slot k) (h : Admits (Z + a.slot 1 + b.slot 1 + R))
-    : v (Z + a.slot t) (b.slot 1 + R) = v (Z + b.slot t) (a.slot 1 + R)
-  block
-    {k} {Admits : Slot k → Prop} {v} (resp : Response Admits v)
-    {ι : Type} [Fintype ι]
-    (a b : ι → AtomPair k)
-    (t : ι → ℚ) (ht : ∀ i, 0 < t i)
-    (R : Slot k) (h : Admits ((∑ i, (a i).slot 1) + (∑ i, (b i).slot 1) + R))
-    : v (∑ i, (a i).slot (t i)) ((∑ i, (b i).slot 1) + R)
-      = v (∑ i, (b i).slot (t i)) ((∑ i, (a i).slot 1) + R)
-
-/--
-Density argument to go from paired diagonal tests to all positive definite widths.
-`v N S 0` is normalized at `S.width`, with no spectators.
--/
-class VolumeDensity : Prop where
-  tendsto_det
-    {k} {p : Pairs} {pool} (hp : p.Valid k pool)
-    (b : ℕ) (hb : 2 ≤ b)
-    (u : Finset ℕ) (hu : u ⊆ p.pad)
-    (R : Slot k) (hR : R = Slot.bare (k.coord u))
-    (T : Slot k) (hT : T = p.run k 0 b + R)
-    (l : Ultrafilter ℕ)
-    (Admits : ℕ → Slot k → Prop) (v : ℕ → Slot k → Slot k → ℝ)
-    (resp : ∀ N, Response (Admits N) (v N))
-    (h : ∀ N, Admits N T)
-    (κ : ℝ) (hκ : 0 ≤ κ)
-    (diag : ∀ a : Fin b → AtomPair k,
-      (p.run k 0 b).Same (∑ i, (a i).slot 1)
-        → ∀ t : Fin b → ℚ,
-          (∀ i, 0 < t i)
-            → Tendsto
-              (fun N => v N (∑ i, (a i).slot (t i)) R)
-              (l : Filter ℕ) (𝓝 (∏ i, max ((t i : ℝ) - κ) 0 / (t i : ℝ))))
-    (S : Slot k) (hS : T.Same S)
-    : Tendsto
-      (fun N => v N S 0)
-      (l : Filter ℕ) (𝓝 (S.width.relDelta (S.width + Real.sqrt κ • S.pair)))
-
 end Couple
-
-namespace Pairs.Valid
-export Couple.AtomAPI (run_shape run_pair run_independent)
-end Pairs.Valid
 
 end OAI.NumberTheory.BSD.RADCOM.C05

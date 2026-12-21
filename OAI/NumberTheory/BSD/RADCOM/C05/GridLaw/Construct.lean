@@ -75,18 +75,6 @@ theorem regular_limit
   have e : μ.real univ = 1 := tendsto_nhds_unique h1 tendsto_const_nhds
   rw [← ofReal_measureReal (μ := μ), e, ENNReal.ofReal_one]
 
-theorem support_ae (μ : Measure X) [μ.Regular] : μ.support ∈ ae μ := by
-  rw [mem_ae_iff]
-  by_contra h
-  obtain ⟨K, hK, hc, hpos⟩ :=
-    Measure.isOpen_compl_support.exists_lt_isCompact (pos_iff_ne_zero.mpr h)
-  apply hpos.ne'
-  rw [← compl_mem_ae_iff]
-  apply hc.isLindelof.compl_mem_sets_of_nhdsWithin
-  intro x hx
-  obtain ⟨U, hU, e⟩ := Measure.notMem_support_iff_exists.mp (hK hx)
-  exact ⟨U, mem_nhdsWithin_of_mem_nhds hU, compl_mem_ae_iff.mpr e⟩
-
 end
 
 abbrev Draw (D : ℕ → Deck) := (i : ℕ) × (D i).α
@@ -215,45 +203,7 @@ structure Points (M : Model l D) where
 
 namespace Points
 
-variable {M : Model l D} {P : Points M} {g : View D}
-
-structure Good (P : Points M) (f : View D) : Prop where
-  finite x : ∃ B : ℝ, ∀ᶠ d in (P.u x : Filter (Draw D)), |evalDraw f d| ≤ B
-  tail ε
-    : 0 < ε
-      → ∃ R : ℝ,
-        ∀ᶠ i in (l : Filter ℕ),
-          (D i).avg (fun a ↦ max (|f i a| - R) 0) ≤ ε
-
-theorem Good.tendsto (h : P.Good f) (x) : Tendsto (evalDraw f) (P.u x) (𝓝 (obs f (P.u x))) :=
-  tendsto_obs _ (h.finite x)
-
-theorem Good.add (h : P.Good f) (h' : P.Good g) : P.Good (fun i a ↦ f i a + g i a) where
-  finite x := by
-    obtain ⟨B, h⟩ := h.finite x
-    obtain ⟨C, h'⟩ := h'.finite x
-    use B + C
-    filter_upwards [h,h'] with d h h' using (abs_add_le ..).trans (add_le_add h h')
-  tail ε he := by
-    obtain ⟨R, h⟩ := h.tail _ (half_pos he)
-    obtain ⟨S, h'⟩ := h'.tail _ (half_pos he)
-    use R + S
-    filter_upwards [h,h'] with i h h'
-    refine le_trans ?_ ((add_le_add h h').trans_eq (add_halves ε))
-    rw [← Deck.avg_add]
-    exact (D i).avg_le fun a ↦ by grind [abs_add_le (f i a) (g i a)]
-
-theorem Good.mono (h : P.Good g) (h' : ∀ᶠ i in (l : Filter ℕ), ∀ a, |f i a| ≤ |g i a|)
-    : P.Good f where
-  finite x := by
-    obtain ⟨B, h⟩ := h.finite x
-    use B
-    filter_upwards [h,(M.index (P.support x)).eventually h'] with d h h' using (h' d.2).trans h
-  tail ε he := by
-    obtain ⟨R, h⟩ := h.tail ε he
-    use R
-    filter_upwards [h,h'] with i h h'
-    exact le_trans ((D i).avg_le fun a ↦ max_le_max (sub_le_sub (h' a) le_rfl) le_rfl) h
+variable {M : Model l D} {P : Points M}
 
 def clip (n : ℕ) (t : ℝ) := max (-(n : ℝ)) (min n t)
 
@@ -263,11 +213,11 @@ theorem clip_lim (t : ℝ) : Tendsto (fun n ↦ clip n t) atTop (𝓝 t) := by
   obtain ⟨h, h'⟩ := abs_le.mp hn
   rw [clip, min_eq_right h', max_eq_right h]
 
-theorem Good.properties (h : P.Good f)
-    : Measurable (obs f ∘ P.u) ∧ Integrable (obs f ∘ P.u) M.μ
-      ∧ Tendsto (fun i ↦ (D i).avg (f i)) l (𝓝 (avg M.μ (obs f ∘ P.u))) := by
+theorem properties (P : Points M) (h : TailBound l f) {F : Stone D → ℝ}
+    (hf : ∀ x, Tendsto (evalDraw f) (P.u x) (𝓝 (F x)))
+    : Measurable F ∧ Integrable F M.μ
+      ∧ Tendsto (fun i ↦ (D i).avg (f i)) l (𝓝 (avg M.μ F)) := by
   let g (n : ℕ) i a := clip n (f i a)
-  let F := obs f ∘ P.u
   let G n := clip n ∘ F
   have b n : bounded (g n) := by
     use n
@@ -277,12 +227,12 @@ theorem Good.properties (h : P.Good f)
   have eq n : obs (g n) ∘ P.u = G n := by
     funext x
     exact tendsto_nhds_unique ((b n).tendsto _) <|
-      tendsto_const_nhds.max (tendsto_const_nhds.min (h.tendsto x))
+      tendsto_const_nhds.max (tendsto_const_nhds.min (hf x))
   have mg n : Measurable (G n) := eq n ▸ (b n).continuous.measurable.comp P.meas
   have lim x : Tendsto (fun n ↦ G n x) atTop (𝓝 (F x)) := clip_lim _
   have mf := measurable_of_tendsto_metrizable mg (tendsto_pi_nhds.mpr lim)
   have hi : Integrable F M.μ := by
-    obtain ⟨R, hR⟩ := h.tail 1 one_pos
+    obtain ⟨R, hR⟩ := h 1 one_pos
     obtain ⟨B, hi, hb⟩ :=
       M.finite_ae (f := f) (B := 1 + R)
         (hR.mono fun i h ↦ by
@@ -290,7 +240,7 @@ theorem Good.properties (h : P.Good f)
           exact le_trans ((D i).avg_le fun _ ↦ le_max_left ..) h)
     apply hi.mono' mf.aestronglyMeasurable
     filter_upwards [P.ae,hb] with x hx hb
-    exact le_of_tendsto (h.tendsto x).abs (by rw [hx]; exact hb)
+    exact le_of_tendsto (hf x).abs (by rw [hx]; exact hb)
   refine ⟨mf, hi, ?_⟩
   rw [avg_eq hi]
   have dc :=
@@ -307,7 +257,7 @@ theorem Good.properties (h : P.Good f)
   apply Metric.tendsto_nhds.mpr
   intro ε he
   have he' : 0 < ε / 3 := by positivity
-  obtain ⟨R, hR⟩ := h.tail _ he'
+  obtain ⟨R, hR⟩ := h _ he'
   obtain ⟨n, hn, dc⟩ :=
     ((tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop R)).and
       (Metric.tendsto_nhds.mp dc _ he')).exists
@@ -334,36 +284,25 @@ noncomputable def cloud (P : Points M) (e : Draw D ≃ ℕ) : Cloud l D where
   index_tendsto x := by
     simpa only [Ultrafilter.coe_map, tendsto_map'_iff, Function.comp_def, Equiv.symm_apply_apply]
       using M.index (P.support x)
-  Good := P.Good
-  lim f := obs f ∘ P.u
-  good_const c := ⟨
-    fun _ ↦ ⟨|c|, Eventually.of_forall (fun _ ↦ le_rfl)⟩,
-    fun ε he ↦ by
-      use |c|
-      filter_upwards with i
-      simpa using he.le
-  ⟩
-  good_add := Good.add
-  good_mono := Good.mono
-  tends {f} h x := by
-    change Tendsto (fun k => evalDraw f (e.symm k)) _ _
+  transfer {f} h {F} hf := by
+    apply P.properties h
+    intro x
+    have hx : Tendsto (fun k => evalDraw f (e.symm k)) ((P.u x).map e) (𝓝 (F x)) := hf x
     simpa only [Ultrafilter.coe_map, tendsto_map'_iff, Function.comp_def, Equiv.symm_apply_apply]
-      using h.tendsto x
-  measurable h := h.properties.1
-  integrable h := h.properties.2.1
-  tends_avg h := h.properties.2.2
+      using hx
   infinitesimal f h := by
-    have hx x := M.infinitesimal (P.support x) h
-    refine ⟨⟨fun x ↦ ⟨1, ?_⟩, fun ε he ↦ ⟨0, ?_⟩⟩, fun x ↦ (hx x).limUnder_eq⟩
-    · exact (hx x).abs.eventually (ge_mem_nhds (by simp))
+    refine ⟨fun ε he ↦ ⟨0, ?_⟩, fun x ↦ ?_⟩
     · simpa using h.eventually (ge_mem_nhds he)
+    · change Tendsto (fun k => evalDraw f (e.symm k)) _ _
+      simpa only [Ultrafilter.coe_map, tendsto_map'_iff, Function.comp_def, Equiv.symm_apply_apply]
+        using M.infinitesimal (P.support x) h
 
 theorem exists_points (M : Model l D) (Q : Stone D → Prop) (h : ∀ᵐ x ∂M.μ, Q x)
     : ∃ P : Points M, ∀ x, Q (P.u x) := by
   classical
   obtain ⟨s, hs, ms, h0⟩ :=
     exists_measurable_superset_of_null (mem_ae_iff.mp (h.and (show ∀ᵐ x ∂M.μ, x ∈ M.μ.support from
-      support_ae M.μ)))
+      Measure.support_mem_ae_of_regular)))
   have hae : ∀ᵐ x ∂M.μ, x ∉ s := compl_mem_ae_iff.mpr h0
   obtain ⟨x₀, hx₀⟩ := hae.exists
   let u x := if x ∈ s then x₀ else x
@@ -395,18 +334,21 @@ theorem draw_equiv (D : ℕ → Deck) : Nonempty (Draw D ≃ ℕ) := by
 
 public theorem exists_cloud
     (z : View D) (h : ∀ j : ℕ, ∃ B, ∀ᶠ i in (l : Filter ℕ), (D i).avg (fun a ↦ |z i a| ^ j) ≤ B)
-    : ∃ C : Cloud l D, ∀ j : ℕ, C.Good (fun i a ↦ z i a ^ j) := by
+    : ∃ C : Cloud l D,
+      (∀ x, ∃ B : ℝ, ∀ᶠ i in (C.u x : Filter ℕ), z (C.index i) (C.draw i) ≤ B) ∧
+      ∀ j : ℕ, TailBound l (fun i a ↦ z i a ^ j) := by
   obtain ⟨M⟩ := Model.exists_model l D
   obtain ⟨B, hB⟩ := h 1
   simp only [pow_one] at hB
   obtain ⟨F, _, hF⟩ := M.finite_ae hB
   obtain ⟨P, hP⟩ := Points.exists_points M _ hF
   obtain ⟨e⟩ := draw_equiv D
-  refine ⟨P.cloud e, fun j ↦ ⟨fun x ↦ ⟨F (P.u x) ^ j, ?_⟩, fun ε he ↦ ?_⟩⟩
-  · filter_upwards [hP x] with d hd
-    unfold evalDraw
-    rw [abs_pow]
-    exact pow_le_pow_left₀ (abs_nonneg _) hd _
+  refine ⟨P.cloud e, fun x ↦ ⟨F (P.u x), ?_⟩, fun j ε he ↦ ?_⟩
+  · change ∀ᶠ i in ((P.u x).map e : Filter ℕ), evalDraw z (e.symm i) ≤ _
+    rw [Ultrafilter.coe_map, eventually_map]
+    filter_upwards [hP x] with d hd
+    rw [Equiv.symm_apply_apply]
+    exact (le_abs_self _).trans hd
   · obtain ⟨B, hB⟩ := h (j * 2)
     obtain ⟨R, hR, hR'⟩ : ∃ R : ℝ, 0 < R ∧ B ≤ R * ε :=
       ⟨max 1 (B / ε), by positivity, (div_le_iff₀ he).mp (le_max_right ..)⟩
