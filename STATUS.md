@@ -130,6 +130,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, e1bf8726 | 13,612 | 1,829,504 | 70,139,305 | 259,464 (12.42%) |
 | Main, 4822fda0 | 13,607 | 1,829,118 | 70,125,281 | 259,850 (12.44%) |
 | Main, 836adda1 | 13,601 | 1,828,568 | 70,102,113 | 260,400 (12.47%) |
+| Main, a0f09a75 | 13,588 | 1,826,317 | 70,016,641 | 262,651 (12.57%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -182,6 +183,10 @@ OpenAI Codex and Cinna Davis put the incoming diagrams in a common receiving sys
 Claude restored the import that supplies `Energy.gradedEI` to the rank proof in [PR #335](https://github.com/1337isnot1337/bsd-further/pull/335). The commit also credits Claude Fable 5.2. OpenAI Codex and Cinna Davis explained how to check that a caller can see a theorem in [PR #338](https://github.com/1337isnot1337/bsd-further/pull/338).
 
 OpenAI Codex and Cinna Davis used one energy argument for both modes and states in the Pascal determinant in [PR #337](https://github.com/1337isnot1337/bsd-further/pull/337). They applied the packet transport lemmas directly in [PR #339](https://github.com/1337isnot1337/bsd-further/pull/339), keeping the jet law only where prices require it. In [PR #341](https://github.com/1337isnot1337/bsd-further/pull/341), they constructed both plane limits on the same graded objects and recovered the calibration from a fine label.
+
+OpenAI Codex and Cinna Davis proved the coupling estimates on the chosen grid in [PR #343](https://github.com/1337isnot1337/bsd-further/pull/343). They showed that convergence on half-open intervals implies vague convergence even when the limiting measure has atoms in [PR #344](https://github.com/1337isnot1337/bsd-further/pull/344). They combined the interpolation arguments for records, sensors and tokens in [PR #345](https://github.com/1337isnot1337/bsd-further/pull/345).
+
+OpenAI Codex and Cinna Davis derived the kernel partition by pairing each packet with the meet of the others in [PR #346](https://github.com/1337isnot1337/bsd-further/pull/346). They used adjoints to deduce the horizontal block rank bounds from the vertical ones in [PR #347](https://github.com/1337isnot1337/bsd-further/pull/347). They constructed the diagonal system and the lane witnesses directly in [PR #348](https://github.com/1337isnot1337/bsd-further/pull/348).
 
 ## Where the savings came from
 
