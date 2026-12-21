@@ -1,6 +1,8 @@
 module
 public import OAI.NumberTheory.EllipticRank.LEX.Entropy
-public import OAI.NumberTheory.EllipticRank.ANG.Core
+public import OAI.NumberTheory.EllipticRank.ANG.Crossing
+public import OAI.NumberTheory.EllipticRank.ANG.May
+public import OAI.NumberTheory.EllipticRank.ANG.Perm
 
 @[expose] public section
 noncomputable section
