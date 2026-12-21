@@ -214,13 +214,6 @@ lemma New.sub (hx : New q n x) (hy : New q n y) : New q n (x - y) := by
   rw [sub_eq_add_neg]
   exact hx.add hy.neg
 
-def newGroup (X : Type*) [AddCommGroup X] [DistribMulAction GA X] (q : Primes) (n : ℕ)
-    : AddSubgroup X where
-  carrier := {x | New q n x}
-  zero_mem' := New.zero
-  add_mem' := New.add
-  neg_mem' := New.neg
-
 lemma New.smul {R : Type*} [DistribSMul R X] [SMulCommClass GA R X]
     (h : New q n x) (r : R) : New q n (r • x) :=
   ⟨h.stable.smul _, by simp [h.left], by rw [smul_comm _ r, Lower_smul,h.right,smul_zero]⟩
