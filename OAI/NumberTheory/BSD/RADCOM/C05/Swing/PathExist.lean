@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Path
+import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Basic
 
 noncomputable section
 
@@ -60,9 +61,9 @@ def stats {k l} (r : O.Term → ℝ) (d : O.Term → Form v) (F : Fin k → O.Te
 structure Test where
   k : ℕ
   l : ℕ
-  test : (Fin k → O.Term) → (Fin l → O.Term) → Stats v k l → Prop
+  test : (Fin k → O.Term) → (Fin l → O.Term) → (Fin k → ℝ × Form v) → Stats v k l → Prop
 
-def closureTest : Test O := ⟨2, 2, fun F V _ => V 0 = F 0 ⊓ F 1 ∧ V 1 = F 0 ⊔ F 1⟩
+def closureTest : Test O := ⟨2, 2, fun F V _ _ => V 0 = F 0 ⊓ F 1 ∧ V 1 = F 0 ⊔ F 1⟩
 
 structure State where
   i : O.Stage
@@ -75,7 +76,7 @@ variable {O}
 instance : Preorder (State O) := Preorder.lift (fun q => (q.i, q.s))
 
 def Checks (p : Test O) (F : Fin p.k → O.Term) (i : O.Stage) (V : Fin p.l → O.Term) : Prop :=
-  p.test F V (stats O (O.r i) (O.d i) F V)
+  p.test F V (fun a => (O.r i (F a), O.d i (F a))) (stats O (O.r i) (O.d i) F V)
 
 def Done (p : Test O) (F : Fin p.k → O.Term) (q : State O) : Prop :=
   (∃ i, q.i ≤ i ∧ ∃ V, (∀ j, O.Fresh i (V j)) ∧ Checks p F i V)
@@ -128,7 +129,8 @@ def Captures (P : O.Path) (p : Test O) : Prop :=
     (∀ a, P.Named (F a))
       → ∀ᶠ n in atTop, ∀ i, P.stage n ≤ i →
           ∀ V, (∀ j, O.Fresh i (V j)) → Checks p F i V →
-            ∃ W, (∀ j, P.Named (W j)) ∧ p.test F W (stats O P.r P.d F W)
+            ∃ W, (∀ j, P.Named (W j)) ∧
+              p.test F W (fun a => (P.r (F a), P.d (F a))) (stats O P.r P.d F W)
 
 lemma closures (h : O.Basic) (q : ℕ → State O)
     (hd : ∀ F : Fin 2 → O.Term, (∀ a, Named q (F a)) →
@@ -212,28 +214,23 @@ theorem path
   filter_upwards [eventually_ge_atTop b] with n hn i' hi V hf' hc
   obtain ⟨W, hw, hwc⟩ := hd ⟨i', (P.mono hn).trans hi, V, hf', hc⟩
   refine ⟨W, fun j => ⟨b, hw j⟩, ?_⟩
+  have ef (a) := e b _ ((q b).fresh (hF' a))
+  rw [← show (fun a => (O.r (q b).i (F a), O.d (q b).i (F a)))
+        = (fun a => (P.r (F a), P.d (F a))) from funext fun a => Prod.ext (ef a).1 (ef a).2]
   rw [← stats_congr h (q b).i P (e b) (fun a => (q b).fresh (hF' a)) (fun j => (q b).fresh (hw j))]
   exact hwc
-
-lemma mass_nonneg (h : O.Basic) (i x) : 0 ≤ O.r i x :=
-  (h.r_bot i).symm.trans_le (h.r_mono i bot_le)
-
-lemma mass_le (h : O.Basic) (P : O.Path) {n i} (hi : P.stage n ≤ i) (x) :
-    O.r i x ≤ O.r (P.stage 0) ⊤ :=
-  (h.r_mono i le_top).trans_eq
-    (h.r_stable ((P.mono (Nat.zero_le n)).trans hi) (h.fresh_top _))
 
 open TopologicalSpace
 
 def ballTest (O : Orchard v) (k l : ℕ) (δ : ℚ) (z : ℕ) : Test O :=
-  ⟨k, l, fun _ _ m => dist m (denseSeq (Stats v k l) z) < δ⟩
+  ⟨k, l, fun _ _ _ m => dist m (denseSeq (Stats v k l) z) < δ⟩
 
 lemma reflects (h : O.Basic) (P : O.Path)
     (hc : ∀ k l δ z, Captures P (ballTest O k l δ z)) : P.Reflects := by
   intro l k F hF C ε hε
   obtain ⟨δ, hδ, hδε⟩ := exists_rat_btwn (half_pos hε)
-  let R := max C (O.r (P.stage 0) ⊤)
-  have hR : 0 ≤ R := (mass_nonneg h _ _).trans (le_max_right _ _)
+  let R := max C 1
+  have hR : 0 ≤ R := zero_le_one.trans (le_max_right _ _)
   let c := denseSeq (Stats v k l)
   obtain ⟨s, hs⟩ : ∃ s : Finset ℕ,
       Metric.closedBall 0 R ⊆ ⋃ z ∈ s, Metric.ball (c z) δ :=
@@ -248,8 +245,8 @@ lemma reflects (h : O.Basic) (P : O.Path)
     exact fun z _ => hc k l δ z F hF
   filter_upwards [hev] with n hn i hi V hf hd
   have hor (x) : ‖O.r i x‖ ≤ R := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (mass_nonneg h i x)]
-    exact (mass_le h P hi x).trans (le_max_right _ _)
+    rw [Real.norm_eq_abs, abs_of_nonneg (h.r_nonneg i x)]
+    exact (h.r_le i x).trans (le_max_right _ _)
   have hmem : stats O (O.r i) (O.d i) F V ∈ Metric.closedBall 0 R := by
     simp only [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg hR,
       Prod.norm_def, max_le_iff, stats]
@@ -264,36 +261,17 @@ lemma reflects (h : O.Basic) (P : O.Path)
   rw [← dist_eq_norm]
   exact (he j).2.1
 
-def scoreTest (O : Orchard v) (X : Form v) (q a : ℚ) : Test O :=
-  ⟨2, 1, fun F W m => F 0 ≤ W 0 ∧ W 0 ≤ F 1 ∧ a < X.dot (m 0).2.1 - q * (m 0).1⟩
+def scoreTest (O : Orchard v) (X : Form v) (a : ℚ) : Test O :=
+  ⟨2, 1, fun F W u m => F 0 ≤ W 0 ∧ W 0 ≤ F 1 ∧
+    a < Path.score X (u 0) (u 1) ((m 0).1, (m 0).2.1)⟩
 
-lemma sees (h : O.Basic) (P : O.Path) (X : Form v)
-    (hc : ∀ q a, Captures P (scoreTest O X q a)) : P.Sees X := by
-  intro U V hU hV t a ε hε
-  obtain ⟨b, hbl, hb⟩ := exists_rat_btwn (show a - ε < a from sub_lt_self _ hε)
-  let R := O.r (P.stage 0) ⊤ + 1
-  have hR : 0 < R := add_pos_of_nonneg_of_pos (mass_nonneg h _ _) zero_lt_one
-  obtain ⟨q, hq, hqu⟩ :=
-    exists_rat_btwn (lt_add_of_pos_right t (div_pos (sub_pos.mpr hb) hR))
+lemma sees (P : O.Path) (X : Form v)
+    (hc : ∀ a, Captures P (scoreTest O X a)) : P.Sees X := by
+  intro U V hU hV a
   have hF : ∀ j, P.Named (![U, V] j) := by intro j; fin_cases j; exact hU; exact hV
-  filter_upwards [hc q b _ hF] with n hn i hi Y hf hl hr hY
-  have hsmall : (q - t : ℝ) * O.r i Y < a - b := by
-    apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left
-      (show O.r i Y ≤ R from (mass_le h P hi _).trans (le_add_of_nonneg_right zero_le_one))
-      (sub_pos.mpr hq).le)
-    exact (lt_div_iff₀ hR).mp (by linarith only [hqu])
-  have better : b < X.dot (O.d i Y) - q * O.r i Y := by
-    linarith only [hsmall, hY]
-  obtain ⟨W, hw, hwl, hwr, hw'⟩ :=
-    hn i hi (fun _ => Y) (fun _ => hf) ⟨hl, hr, better⟩
-  let Y' := W (0 : Fin 1)
-  refine ⟨Y', hw (0 : Fin 1), hwl, hwr, ?_⟩
-  have hw'' : b < X.dot (P.d Y') - q * P.r Y' := hw'
-  have hy' : 0 ≤ P.r Y' := by
-    obtain ⟨_, _, e, _⟩ := (P.realize (show P.Named Y' from hw (0 : Fin 1))).exists
-    exact (mass_nonneg h _ _).trans_eq e
-  exact ((hbl.trans hw'').trans_le
-    (sub_le_sub_left (mul_le_mul_of_nonneg_right hq.le hy') _))
+  filter_upwards [hc a _ hF] with n hn i hi Y hf hl hr hY
+  obtain ⟨W, hw, hwl, hwr, hw'⟩ := hn i hi (fun _ => Y) (fun _ => hf) ⟨hl, hr, hY⟩
+  exact ⟨W (0 : Fin 1), hw (0 : Fin 1), hwl, hwr, hw'⟩
 
 end Builder
 
@@ -307,7 +285,7 @@ public theorem Basic.hasPaths {B : Blocks} {v : Dims B} {O : Orchard v} (h : O.B
     : O.HasPaths := by
   intro i s hs hf Z hZ
   let ball (x : ℕ × ℕ × ℚ × ℕ) := ballTest O x.1 x.2.1 x.2.2.1 x.2.2.2
-  let score (x : Z × ℚ × ℚ) := scoreTest O x.1 x.2.1 x.2.2
+  let score (x : Z × ℚ) := scoreTest O x.1 x.2
   have := hZ.to_subtype
   obtain ⟨P, h0, hn, hc⟩ :=
     path h _ ((Set.countable_range ball).union (Set.countable_range score)) i s hs hf
@@ -316,7 +294,7 @@ public theorem Basic.hasPaths {B : Blocks} {v : Dims B} {O : Orchard v} (h : O.B
     h0,
     hn,
     reflects h P (fun k l δ z => hc _ (Or.inl ⟨(k, l, δ, z), rfl⟩)),
-    fun X hX => sees h P X (fun q a => hc _ (Or.inr ⟨(⟨X, hX⟩, q, a), rfl⟩))
+    fun X hX => sees P X (fun a => hc _ (Or.inr ⟨(⟨X, hX⟩, a), rfl⟩))
   ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Orchard

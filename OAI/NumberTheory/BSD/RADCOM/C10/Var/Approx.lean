@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Sigma
+import OAI.NumberTheory.BSD.RADCOM.C05.Geom.MonotoneLift
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Base
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Sorted
 
@@ -100,19 +101,6 @@ lemma Approx.clean {X Y p q} (hx : w.Approx U i X p) (hy : w.Approx U i Y q)
     (w.approx_upper hU hx.reg hi) (w.approx_upper hU hy.reg hs)
   exact ⟨⟨hx.reg, hi, hi'⟩, ⟨hy.reg, hs, hs'⟩⟩
 
-variable {w} in
-lemma Approx.join {X p} (hp : w.Approx U i X p) {ι : Type*}
-    (t : Finset ι) (q : ι → ∀ n, (w.r.stage (i n)).Tpl)
-    (h : ∀ k ∈ t, ∃ Y ≤ X, w.Approx U i Y (q k)) :
-    w.Approx U i X (fun n => (t.sup fun k => q k n) ⊔ p n) := by
-  classical
-  induction t using Finset.induction with
-  | empty => simpa
-  | @insert k t _ ih =>
-    simp_rw [Finset.sup_insert, sup_assoc]
-    obtain ⟨Y, hle, hy⟩ := h k (by simp)
-    exact (hy.clean hU (ih fun a ha => h a (by simp [ha])) hle).2
-
 variable
   {N : Type} [Fintype N] [LinearOrder N] [OrderBot N] [OrderTop N] [Nontrivial N] {B : N → G.Cut}
 
@@ -121,42 +109,23 @@ lemma nodes_of_approx (F : ∀ n, w.frame (i n)) (hK : w.Approx U i (B ⊥) (fun
     (h : ∀ k, ∃ p, w.Approx U i (B k) p) :
     ∃ b : ∀ n, N → (w.r.stage (i n)).Tpl,
       (∀ n, Nodes (F n) (b n)) ∧ (∀ k, w.Approx U i (B k) (fun n => b n k)) := by
-  have hne : (⊤ : N) ≠ ⊥ := by
-    let : BoundedOrder N := {}
-    exact top_ne_bot
-  choose p hp using h
-  let q (k : N) (n : ℕ) :=
-    if k = ⊥ then (F n).K
-    else if k = ⊤ then (F n).T else p k n ⊓ (F n).T
-  have hq (k) : w.Approx U i (B k) (q k) := by
-    by_cases hb : k = ⊥
-    · subst k
-      simpa [q] using hK
-    by_cases ht : k = ⊤
-    · subst k
-      simpa [q, hne] using hT
-    simpa [q, hb, ht] using ((hp k).clean hU hT (hm le_top)).1
-  have hle (k) (n) : q k n ≤ (F n).T := by
-    unfold q
-    split
-    · exact (F n).input.le
-    · split <;> [exact le_rfl; exact inf_le_right]
-  let t (k : N) := Finset.univ.filter (· ≤ k)
-  let b (n) (k) := (t k).sup (fun l => q l n)
-  have hkb (n) (k) : q k n ≤ b n k :=
-    Finset.le_sup (f := fun l => q l n) (show k ∈ t k by simp [t])
-  refine ⟨b, fun n => ⟨?_, ?_, ?_⟩, fun k => ?_⟩
-  · intro x y hxy
-    refine Finset.sup_mono ?_
-    simp only [t, Finset.subset_iff, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact fun z hz => hz.trans hxy
-  · have he : t ⊥ = {⊥} := by ext; simp [t]
-    simp [b, he, q]
-  · exact le_antisymm (Finset.sup_le fun k _ => hle k n) (by simpa [q, hne] using hkb n ⊤)
-  · have he (n) : b n k = (t k).sup (fun l => q l n) ⊔ q k n :=
-      (sup_eq_left.mpr (hkb n k)).symm
-    simp_rw [he]
-    exact (hq k).join hU (t k) q (fun l hl => ⟨B l, hm (Finset.mem_filter.mp hl).2, hq l⟩)
+  let : BoundedOrder N := {}
+  have (n : ℕ) : Fact ((F n).K ≤ (F n).T) := ⟨(F n).input.le⟩
+  let Y := ∀ n : ℕ, Set.Icc (F n).K (F n).T
+  let R (p : Y) (k : N) := w.Approx U i (B k) (fun n => (p n).1)
+  have lift (k : N) : ∃ p, R p k := by
+    obtain ⟨p, hp⟩ := h k
+    have low := (hp.clean hU hT (hm le_top)).1
+    exact ⟨fun n => ⟨(F n).K ⊔ p n ⊓ (F n).T, le_sup_left,
+      sup_le (F n).input.le inf_le_right⟩, (hK.clean hU low (hm bot_le)).2⟩
+  have join : ∀ ⦃p q x z⦄, R p x → R q z → x ≤ z → R (p ⊔ q) z := by
+    intro p q x z hp hq hxz
+    exact (Approx.clean hU hp hq (hm hxz)).2
+  obtain ⟨f, mono, bot, top, ok⟩ :=
+    exists_monotone_lift_bounded R Set.finite_univ (fun k _ => lift k) join hK hT
+  exact ⟨fun n k => (f k n).1,
+    fun n => ⟨fun _ _ hxy => mono hxy n, congrArg (fun y : Y => (y n).1) bot,
+      congrArg (fun y : Y => (y n).1) top⟩, fun k => ok k (Set.mem_univ _)⟩
 
 variable [s.EndpointLaw]
 

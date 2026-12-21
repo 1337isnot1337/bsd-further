@@ -18,7 +18,7 @@ structure Recovers (P : O.Path) (s : Set S.L) (ε : ℝ) (f : S.L → O.Term) : 
   mono : Monotone f
   bot : f ⊥ = ⊥
   top : f ⊤ = ⊤
-  named (x) : P.Named (f x)
+  named {x} : x ∈ s → P.Named (f x)
   rank {x} : x ∈ s → |P.r (f x) - len x| < ε
   degree {x} : x ∈ s → ‖P.d (f x) - S.h.deg x‖ < ε
   intermediate {x y}

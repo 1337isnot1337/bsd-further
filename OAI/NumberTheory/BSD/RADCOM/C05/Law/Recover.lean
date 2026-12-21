@@ -63,7 +63,7 @@ private theorem named_bound
     (g : F.Good) (recov : S.Recovers P F.ends ε f) (z : Probe v)
     (U : F.chain.ι → O.Term)
     (h : ∀ i, P.Named (U i) ∧ f (F.chain.lo i) ≤ U i ∧ U i ≤ f (F.chain.hi i))
-    : ∑ i, namedPay P (f (F.chain.lo i)) (U i) z (-((F.named P f).value i z.sq))
+    : ∑ i, namedPay P (f (F.chain.lo i)) (f (F.chain.hi i)) (U i) z
       ≤ F.residual z + ∑ i, F.ideal.err (F.named P f) ε i z.sq := by
   choose V lo hi reg rank degree using fun i =>
     recov.intermediate (F.mem i false) (F.mem i true) (F.chain.le i)
@@ -73,7 +73,7 @@ private theorem named_bound
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_le_sum
   intro i _
-  rw [namedPay, neg_mul, ← sub_eq_add_neg]
+  rw [namedPay, Orchard.Path.score, neg_mul, ← sub_eq_add_neg]
   change (F.named P f).pay i z.sq (P.r (U i)) (P.d (U i)) ≤ _
   exact Snap.pay_compare z.sq_nonneg (len_mono (lo i)) (len_mono (hi i)) (rank i).le (degree i)
 
@@ -103,8 +103,8 @@ theorem recover
     telesc := fun a => by simpa only [h.bot, h.top] using F.chain.telesc (fun x => a (f x))
   }
   obtain ⟨k, rl, rh⟩ :=
-    ((eventually_all.mpr fun i => P.realize (h.named (F.chain.lo i))).and
-      (eventually_all.mpr fun i => P.realize (h.named (F.chain.hi i)))).exists
+    ((eventually_all.mpr fun i => P.realize (h.named (F.mem i false))).and
+      (eventually_all.mpr fun i => P.realize (h.named (F.mem i true)))).exists
   have mass (i : chain.ι)
       : O.r (P.stage k) (chain.hi i) - O.r (P.stage k) (chain.lo i) = D.mass i :=
     congrArg₂ _ (rh i).2.1 (rl i).2.1
@@ -120,15 +120,13 @@ theorem recover
     pos := fun i => (near.pos i).trans_eq (mass i).symm
   }
   have spread (z)
-      : ∑ i : chain.ι, O.call (P.stage k) (chain.lo i) (chain.hi i) z (-D.value i z.sq)
+      : ∑ i : chain.ι, O.spread (P.stage k) (chain.lo i) (chain.hi i) z
         ≤ F.residual z + ∑ i, F.ideal.err D ε i z.sq :=
-    sum_call_le (A := chain.lo) (C := chain.hi)
-      (t := fun i q => - D.value i q.sq)
+    sum_spread_le (A := chain.lo) (C := chain.hi)
       (r := fun q => F.residual q + ∑ i, F.ideal.err D ε i q.sq)
       b c see p.ok
-      (fun i => h.named _)
-      (fun i => h.named _)
-      (fun i l => ((D.value_cont i).comp (Form.continuous_sq v l)).neg)
+      (fun i => h.named (F.mem i false))
+      (fun i => h.named (F.mem i true))
       (fun l =>
         (g.continuous l).add
           (continuous_finsetSum _ fun i _ =>
@@ -136,11 +134,7 @@ theorem recover
       (F.named_bound g h) z
   refine ⟨p, fun _ => rfl, ?_, ?_⟩
   · intro x hx
-    apply le_trans _ ((spread (F.Z.probe x)).trans (add_le_add le_rfl (near.err hx)))
-    apply le_of_eq
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Snap.value, ← slope]
-    rfl
+    exact (spread (F.Z.probe x)).trans (add_le_add le_rfl (near.err hx))
   intro x y hx hy
   have gray (i) (t) : eval (p.gray i) t = D.value i (F.Z.probe t).sq := by
     rw [Photo.gray, eval_pull, Snap.value, ← slope]
