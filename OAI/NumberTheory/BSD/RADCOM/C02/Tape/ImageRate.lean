@@ -25,10 +25,12 @@ lemma rate_le_of_card (h : ∀ᶠ i in s.l, Nat.card (P i) ≤ Nat.card (Q i)) :
 abbrev imageReg (f : RHom P Q) : Reg s where
   carrier i := (f i).range
   bd := by
-    obtain ⟨C,h⟩ := Q.bd
-    exact ⟨C,h.mono fun _ hi => (Scale.cost_mono
-      (Nat.card_le_card_of_injective _ Subtype.val_injective)).trans hi⟩
-
+    obtain ⟨C, h⟩ := Q.bd
+    exact ⟨
+      C,
+      h.mono fun _ hi =>
+        (Scale.cost_mono (Nat.card_le_card_of_injective _ Subtype.val_injective)).trans hi
+    ⟩
 
 variable {G : Geo s} [GroupLaw G] [EA G]
 
@@ -46,7 +48,6 @@ lemma len_pull_anchor (f : RHom P Q) {t : ℝ} (ht : 0 ≤ t) :
     simpa using (anchor_mono (X := Em G (imageReg f)) ht)
   rw [show f.val = j.val ∘ₑ g.val from rfl, hj.quasi.pull_comp hg.quasi,
     pull_anchor_monoMap hj ht, hg.len_inflate_zero hn, len_anchor, Em.rate_eq]
-
 
 lemma loss_pull (f : RHom P Q) {t : ℝ} (ht : 0 ≤ t) {y : Em G Q} (hy : y ≤ anchor t) :
     len y - len (pull 0 f.val y) ≤ (Q.rate - (imageReg f).rate) * t := by

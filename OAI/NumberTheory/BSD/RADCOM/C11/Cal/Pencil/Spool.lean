@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Atlas
@@ -101,8 +102,7 @@ lemma seed {x} (hz : s.grid.ZonedF x) (hs : ∀ a, StableF (s.grid.σ a) x) :
     rw [s.grid.dummy_e]
     exact Stable.mul (hs _ t) (hz t _)
 
-private def sectionK (o i) (a : Fin 2) (l : Λ) :=
-  (row 0 (root s.π o i l)).comap (kum a)
+private def sectionK (o i) (a : Fin 2) (l : Λ) := (row 0 (root s.π o i l)).comap (kum a)
 
 omit [C.Length] [C.Complete] in
 private lemma evalK (o i a l x) :
@@ -192,9 +192,10 @@ def game : Game s.P s.π where
   score o u t x := s.h.single.fd x + (s.d o u t).fd x
 
 def Charges : Prop :=
-  ∀ o i x, StableF ((s.beam o).mask i).p x →
-    let f := (s.beam o).fork i
-    W (f.outF false x) + W (f.outF true x) = 2 * W x
+  ∀ o i x,
+    StableF ((s.beam o).mask i).p x
+      → let f := (s.beam o).fork i
+        W (f.outF false x) + W (f.outF true x) = 2 * W x
 
 lemma law (hs : s.Sound) (hw : s.Charges W) : (s.game W L).Law where
   opposite := s.P.theta_opposite s.π
@@ -228,32 +229,31 @@ lemma law (hs : s.Sound) (hw : s.Charges W) : (s.game W L).Law where
 
 def dispersion := s.P.disp s.π
 
-theorem play (hs : s.Sound) (hw : s.Charges W) (hmass : V.rk = 1)
-    {x : V.Flag} (hcap : InCap (-L) L x) (hz : s.grid.ZonedF x)
-    (hσ : ∀ a, StableF (s.grid.σ a) x) (hx : s.h.single.FinReg x)
-    {b c : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c) (hc' : c ≤ b)
-    (lip : ∀ y z, W z ≤ W y + b * dist y z) :
-    ∃ (p : Scheme I Λ) (y : V.Flag),
-      p.Hits s.π ∧ InCap (-L) L y ∧ s.h.single.FinReg y ∧ (s.g.dLat p.atlas).FinReg y ∧
-      W x + c * s.h.single.fd x -
-        b * ((2 * (thetaCost : ℝ)^2 + 1) * s.dispersion x + 2) ≤
-      W y - b * s.dispersion y + c * (s.h.single.fd y + (s.g.price p.atlas p.tr).fd y) := by
-  have start (o t) :
-      (s.game W L).legal o Finset.univ t x ∧
-      s.h.single.fd x ≤ (s.game W L).score o Finset.univ t x := by
-    obtain ⟨hd,he⟩ := s.g.zero_flag (audit I) hx.simple (fun a => hσ _)
+theorem play
+    (hs : s.Sound) (hw : s.Charges W) (hmass : V.rk = 1)
+    {x : V.Flag} (hcap : InCap (-L) L x) (hz : s.grid.ZonedF x) (hσ : ∀ a, StableF (s.grid.σ a) x)
+    (hx : s.h.single.FinReg x)
+    {b c : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c) (hc' : c ≤ b) (lip : ∀ y z, W z ≤ W y + b * dist y z)
+    : ∃ (p : Scheme I Λ) (y : V.Flag),
+      p.Hits s.π ∧ InCap (-L) L y ∧ s.h.single.FinReg y ∧ (s.g.dLat p.atlas).FinReg y
+        ∧ W x + c * s.h.single.fd x - b * ((2 * (thetaCost : ℝ) ^ 2 + 1) * s.dispersion x + 2)
+          ≤ W y - b * s.dispersion y + c * (s.h.single.fd y + (s.g.price p.atlas p.tr).fd y) := by
+  have start (o t)
+      : (s.game W L).legal o Finset.univ t x
+        ∧ s.h.single.fd x ≤ (s.game W L).score o Finset.univ t x := by
+    obtain ⟨hd, he⟩ := s.g.zero_flag (audit I) hx.simple (fun a => hσ _)
     have hu : s.d o Finset.univ t = s.g.price 0 (audit I) := by rw [d, path_univ]
     refine ⟨⟨hcap, fun u f => hz u (fun w => f (w ∘ Sum.inl)), hx, hu.symm ▸ hd⟩, ?_⟩
     simp only [game, hu, he, add_zero, le_refl]
-  obtain ⟨o,t,y,hy,hmark,h⟩ :=
-    Game.play (sigma I) (s.law W L hs hw) hb hc hc' hmass sigma_le lip
-      (s.P.theta_lowCost s.π) (s.seed hz hσ) start
+  obtain ⟨o, t, y, hy, hmark, h⟩ :=
+    Game.play (sigma I) (s.law W L hs hw) hb hc hc' hmass sigma_le lip (s.P.theta_lowCost s.π)
+      (s.seed hz hσ) start
   change s.Legal _ _ _ _ _ at hy
   simp only [s.mark] at hmark
-  obtain ⟨hr,he⟩ := s.g.twist_flag audit_nonneg (twist s.π o t) hy.reg hy.zone hmark
+  obtain ⟨hr, he⟩ := s.g.twist_flag audit_nonneg (twist s.π o t) hy.reg hy.zone hmark
   refine ⟨create s.π o t, y, create_hits .., hy.cap, hy.h, hr, ?_⟩
-  rw [create_tr, show (create s.π o t).atlas = paint s.π o t from rfl,
-    he, ← add_assoc (s.h.single.fd _), neg_mul, ← sub_eq_add_neg]
+  rw [create_tr, show (create s.π o t).atlas = paint s.π o t from rfl, he,
+    ← add_assoc (s.h.single.fd _), neg_mul, ← sub_eq_add_neg]
   exact h
 
 end Spool

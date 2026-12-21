@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Sound
@@ -24,10 +25,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Stamp.Book
 open OAI.NumberTheory.HeckeWeil G T Filter MeasureTheory
 open scoped Classical
 
-variable {τ : Type} {D : Decor τ}
-  {b : Book D} {d : Distances D} (sound : b.Sound d)
-  {L : Layout τ} {i : Slots}
-  {x y : QBox i (D.Let L)}
+variable
+  {τ : Type} {D : Decor τ} {b : Book D} {d : Distances D} (sound : b.Sound d)
+  {L : Layout τ} {i : Slots} {x y : QBox i (D.Let L)}
 
 include sound
 
@@ -58,7 +58,6 @@ private lemma tail (hx : x.Good) (y : QBox i (D.Let L))
   rw [QBox.shift_shift]
   exact (QBox.shift_mono le_rfl (by linarith : x.radius + y.radius + -s ≤ 0)).trans
     x.shift_zero.le
-
 
 private lemma integrable (hx : x.Good) (y : QBox i (D.Let L)) :
     IntegrableOn (b.strike L i x y) (Set.Ioi 0) volume := by

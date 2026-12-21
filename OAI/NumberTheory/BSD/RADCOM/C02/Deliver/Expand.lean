@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Asset
 
@@ -13,8 +14,8 @@ variable {α β γ P Q : Type}
 
 /-- Exposing a fresh finite alphabet P. -/
 structure Expands [Finite P] (x : Ledger S p α) (X : Ledger S p (α × P)) : Prop where
-  eq (d : Day S p) {γ : Type} [Finite γ] (f : γ → α) (z : Ledger S p γ) :
-    cost d (pre f x + z) = cost d (pre (Prod.map f id) X + pre Prod.fst z)
+  eq (d : Day S p) {γ : Type} [Finite γ] (f : γ → α) (z : Ledger S p γ)
+    : cost d (pre f x + z) = cost d (pre (Prod.map f id) X + pre Prod.fst z)
 
 lemma expands_zero : Expands (0 : Ledger S p α) (0 : Ledger S p (α × Unit)) := by
   refine ⟨fun d γ _ _ z => ?_⟩
@@ -78,7 +79,7 @@ lemma Expands.plus [Finite P] {x : Ledger S p α} {X : Ledger S p (α × P)}
 
 /-- Raw device rendering, temperature-indexed. -/
 def mint (S : Scene) (x : ℕ+ → Device S.Site (α → Cp p)) : Ledger S p α :=
-  pack fun i => Aero.mint _ (x ⟨i.t,i.pos⟩)
+  pack fun i => Aero.mint _ (x ⟨i.t, i.pos⟩)
 
 variable (S) (x : ℕ+ → Device S.Site (α → Cp p))
 

@@ -25,8 +25,7 @@ instance : IsAddTorsionFree Z := inferInstanceAs (IsAddTorsionFree (ℝ × ℝ))
 instance : Infinite Z := inferInstanceAs (Infinite (ℝ × ℝ))
 instance : ProperSpace Z := inferInstanceAs (ProperSpace (ℝ × ℝ))
 
-def coord : Z ≃ₗᵢ[ℝ] ℝ × ℝ :=
-  LinearIsometryEquiv.refl _ _
+def coord : Z ≃ₗᵢ[ℝ] ℝ × ℝ := LinearIsometryEquiv.refl _ _
 
 def mk (u v : ℝ) : Z := (u, v)
 
@@ -73,8 +72,7 @@ instance : NormedAddCommGroup Pt :=
 
 namespace Pt
 
-def coord : Pt ≃+ UnitAddCircle × UnitAddCircle :=
-  AddEquiv.refl _
+def coord : Pt ≃+ UnitAddCircle × UnitAddCircle := AddEquiv.refl _
 
 instance : CompactSpace Pt := inferInstanceAs (CompactSpace (UnitAddCircle × UnitAddCircle))
 instance : ConnectedSpace Pt := inferInstanceAs (ConnectedSpace (UnitAddCircle × UnitAddCircle))
@@ -123,7 +121,7 @@ lemma pr_eq_zero_iff (z : Z) :
 
 /-- Lifting to a shortest vector. -/
 def Pt.up (x : Pt) : Z :=
-  let f := AddCircle.equivIco (1 : ℝ) (- (1 / 2))
+  let f := AddCircle.equivIco (1 : ℝ) (-(1 / 2))
   Z.mk (f (Pt.coord x).1) (f (Pt.coord x).2)
 
 @[simp]

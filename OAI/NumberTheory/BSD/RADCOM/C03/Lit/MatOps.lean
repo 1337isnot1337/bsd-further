@@ -112,8 +112,8 @@ lemma copair_comp_pair (A : X.Mat Z) (B : Y.Mat Z) (C : T.Mat X) (D : T.Mat Y) :
   ext D i (j|j) <;> rfl
 
 /-- Block diagonal. -/
-def both (A : X.Mat Y) (B : Z.Mat T) : (X+Z).Mat (Y+T) :=
-  fun D => Matrix.fromBlocks (A D) 0 0 (B D)
+def both (A : X.Mat Y) (B : Z.Mat T) : (X + Z).Mat (Y + T) := fun D =>
+  Matrix.fromBlocks (A D) 0 0 (B D)
 
 lemma both_pair (A : X.Mat Y) (B : Z.Mat T) :
     A.both B = (A.copair 0).pair (copair 0 B) := by

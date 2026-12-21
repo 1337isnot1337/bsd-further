@@ -21,12 +21,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 open Eul
 
 /-- Degree increment (unnormalized). Use for families. -/
-@[expose] public noncomputable def delta {T : Tower} {W : Coh} (F : Pen T W.C) : HMat ℕ →L[ℝ] ℝ :=
+@[expose]
+public noncomputable def delta {T : Tower} {W : Coh} (F : Pen T W.C) : HMat ℕ →L[ℝ] ℝ :=
   Classical.epsilon fun d => ∀ u, F.ep W.d u = W.d (F.obj 0) + d u
 
 namespace Family
-variable {T : Tower} {W : Coh} [W.Linear KB] [T.Laws]
-  {F G : Pen T W.C} (h : F.Family) {u v : HMat ℕ}
+variable
+  {T : Tower} {W : Coh} [W.Linear KB] [T.Laws] {F G : Pen T W.C} (h : F.Family) {u v : HMat ℕ}
 include h
 
 lemma ep_r (u) : F.ep W.r u = F.rk :=
@@ -141,8 +142,7 @@ end
 variable {S : Finset ℕ} {b : HMat ℕ}
 
 section
-variable {Q : QMat ℕ ℕ} (p : FitsPull S F.supp Q)
-  (hb : b.Width F.supp)
+variable {Q : QMat ℕ ℕ} (p : FitsPull S F.supp Q) (hb : b.Width F.supp)
 include p hb
 
 public lemma pull : (F.pull S Q b).Family := by
@@ -159,8 +159,7 @@ public lemma rk_pull : (F.pull S Q b).rk = F.rk := by
 end
 
 section
-variable (p : S ⊆ F.supp)
-  (hb : b.Width F.supp)
+variable (p : S ⊆ F.supp) (hb : b.Width F.supp)
 include p hb
 
 public lemma slice : (F.slice S b).Family := by
@@ -174,9 +173,8 @@ public lemma slice : (F.slice S b).Family := by
 end
 
 section
-variable {f : ℕ → ℕ} (p : ∀ i ∈ S, color (f i) = color i)
-  (m : ∀ i ∈ S, f i ∈ F.supp)
-  (hb : b.Width F.supp)
+variable
+  {f : ℕ → ℕ} (p : ∀ i ∈ S, color (f i) = color i) (m : ∀ i ∈ S, f i ∈ F.supp) (hb : b.Width F.supp)
 include p m hb
 
 public lemma renAdd : (F.renAdd S f b).Family := by

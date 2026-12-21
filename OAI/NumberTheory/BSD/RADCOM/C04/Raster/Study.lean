@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Pages
@@ -22,7 +23,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.Raster
 open Jet FA First Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
 attribute [scoped instance] Scene.valid
-
 
 /-- Outer limit of first tapes at a given triple. -/
 structure Study extends Scene where
@@ -100,8 +100,7 @@ lemma total_one : OAI.NumberTheory.HeckeWeil.AR.total s.L = 1 := by
 end Study
 
 /-- Density dictated by the frame. -/
-def density (p : Triple) (r : Frame p.g) : ℝ :=
-  p.scale * r.b * ∏ j, r.a j
+def density (p : Triple) (r : Frame p.g) : ℝ := p.scale * r.b * ∏ j, r.a j
 
 /-- A projection through a chosen frame. -/
 structure Hatch (s : Study) (x : TI) where
@@ -117,9 +116,10 @@ structure Hatch (s : Study) (x : TI) where
   ε : s.Ω → ℝ
   nonneg (i) : 0 ≤ ε i
   tendsto : Tendsto ε s.U (𝓝 0)
-  stable (i) : ∀ᶠ k in Tape.limFilter,
-    (s.spray (s.k i)).Stable s.E.adapt ((s.sourceAt i).slot k) ((page i).slot k)
-      (spread (s.k i)) (badge s.E (s.k i)) x.1 r (Tape.n k * ε i) (M i k)
+  stable (i)
+    : ∀ᶠ k in Tape.limFilter,
+      (s.spray (s.k i)).Stable s.E.adapt ((s.sourceAt i).slot k) ((page i).slot k)
+        (spread (s.k i)) (badge s.E (s.k i)) x.1 r (Tape.n k * ε i) (M i k)
 
 namespace Hatch
 
@@ -164,11 +164,9 @@ def wide (i : s.Ω) : ℝ := s.p.W + h.ε i
 lemma le_wide (i : s.Ω) : s.p.W ≤ h.wide i :=
   le_add_of_nonneg_right (h.nonneg i)
 
-abbrev drop (i) :=
-  (s.tape i).drop (s.sourceAt i).dim (h.wide i) s.p.W
+abbrev drop (i) := (s.tape i).drop (s.sourceAt i).dim (h.wide i) s.p.W
 
-abbrev down (i) :=
-  (s.tape i).mat ((h.M i).thenDig x.2) (h.wide i) (s.p.w x)
+abbrev down (i) := (s.tape i).mat ((h.M i).thenDig x.2) (h.wide i) (s.p.w x)
 
 variable [ProjectionAPI]
 

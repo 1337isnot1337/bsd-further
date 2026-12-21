@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Coord
 
@@ -20,7 +21,7 @@ variable (T : Theta)
 def tail : ℂ →+ ℂ where
   toFun t := 2 * Real.pi * Complex.I * Z.v (T.chart.symm t) / T.s
   map_zero' := by simp
-  map_add' := by intros; simp [mul_add,add_div]
+  map_add' := by intros; simp [mul_add, add_div]
 
 lemma zeta_near (P) :
     ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧ ∀ᶠ t in 𝓝 (0:ℂ),
@@ -161,8 +162,7 @@ lemma Sec.withZeta (hf : T.Sec d z f) (n : ℤ) (P : Pt)
       rw [T.withZeta_of_ne _ _ _ h,show n • pr x + P = Q from rfl,e,zero_mul,add_zero]
 
 /-- Translation case. -/
-noncomputable def residue (T : Theta) (d : ℤ) (z : Z) (f : Z → ℂ) (P : Pt) :=
-  T.withZeta d z f 1 P
+noncomputable def residue (T : Theta) (d : ℤ) (z : Z) (f : Z → ℂ) (P : Pt) := T.withZeta d z f 1 P
 
 lemma residue_eq (T : Theta) (d z f P x) :
     T.residue d z f P x =

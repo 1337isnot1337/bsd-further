@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: flash shift depends only on registry within each tile.
 public import OAI.NumberTheory.RankCircuits.Glaze.Subgrid
@@ -45,8 +46,7 @@ variable {E : Env} {r : Rack} {J : Job E}
 /-- Axis stroke. -/
 def tap (i : r.Axis) (z : Grid J.d) : r.Registry J := fun j => if j = i then z else 0
 
-def nudge (i : r.Axis) (z : Grid J.d) : Equiv.Perm (r.Actor J) :=
-  Rack.actorShift (fun _ => tap i z)
+def nudge (i : r.Axis) (z : Grid J.d) : Equiv.Perm (r.Actor J) := Rack.actorShift (fun _ => tap i z)
 
 private lemma pitch_one (p : r.Registry J) (i : r.Axis) (z : Grid J.d) :
     r.pitch J p (tap i z) = J.bow (p i) z := by
@@ -58,8 +58,7 @@ private lemma pitch_one (p : r.Registry J) (i : r.Axis) (z : Grid J.d) :
 variable {m c : ℕ} [NeZero m]
 
 /-- Spectral action of one test at scale c (before powering). -/
-def reed (c : ℕ) (i : r.Axis) (f : Grid J.d → J.K) : r.Stage J :=
-  Rack.play (fun p => f (c • p.2 i))
+def reed (c : ℕ) (i : r.Axis) (f : Grid J.d → J.K) : r.Stage J := Rack.play (fun p => f (c • p.2 i))
 
 private lemma reed_row [DecidableEq (r.Actor J)] (e : J.d = m*c) (h : m ∣ J.d)
     (i : r.Axis) (f : Grid J.d → J.K) (a b : r.Actor J) :
@@ -128,43 +127,50 @@ private lemma representative {I B : Type} (f : I → B) :
     (Function.invFun_eq (show ∃ j, f j = f i from ⟨_,rfl⟩)).symm,
     fun i j h => congrArg _ h⟩
 
-theorem freeze_reed (e : J.d = m*c) (h : m ∣ J.d)
-    (i : r.Axis) (f : Grid J.d → J.K) (g : Arch J.K)
-    {N d : ℕ} (np : 100 ≤ N) (gap : 2*(E.Cgeo:ℝ)^3 < N)
+theorem freeze_reed
+    (e : J.d = m * c)
+    (h : m ∣ J.d)
+    (i : r.Axis)
+    (f : Grid J.d → J.K)
+    (g : Arch J.K)
+    {N d : ℕ} (np : 100 ≤ N) (gap : 2 * (E.Cgeo : ℝ) ^ 3 < N)
     (loc : E.T.Localizes d (fun p => J.incl (f (Grid.inc h p)))) (dlo : d ≤ 4)
-    {u : ℝ} (up : 1 ≤ u) (size : (m:ℝ)^2 ≤ exp u)
-    (bd : ∀ p, ‖g (f p)‖ ≤ exp u)
-    (k : ℕ) (klo : k ≤ N) (tiny : 4*(k+1)*(u+u) ≤ (N:ℝ)^2) :
-    ∃ F : r.Actor J → r.Actor J,
-      (∀ ρ, ∃ z : Grid J.d, (∀ a, a.2.1 = ρ → nudge i z a = F a) ∧
-          J.d * ‖E.auto (J.arch g) z‖ ≤ c * (N:ℝ)^8) ∧
-      Lantern (20*(k+1)*(u+u)) (1/(N:ℝ)) (-((N:ℝ)^2)/4)
-        (fun a b => F a = F b)
-        ((reed c i (fun p => f p ^ k)).map g) := by
-  obtain ⟨C,hC,s,hs,ht⟩ := nudge_rail i h
-  obtain ⟨P,p1,p2⟩ := representative (square (m := m) N (E.auto (J.arch g)))
-  let F := fun a => s ((s.symm a).1,P (s.symm a).2)
-  have fs j x : F (s (j,x)) = s (j,P x) := by simp [F]
+    {u : ℝ} (up : 1 ≤ u) (size : (m : ℝ) ^ 2 ≤ exp u) (bd : ∀ p, ‖g (f p)‖ ≤ exp u)
+    (k : ℕ) (klo : k ≤ N) (tiny : 4 * (k + 1) * (u + u) ≤ (N : ℝ) ^ 2)
+    : ∃ F : r.Actor J → r.Actor J,
+      (∀ ρ, ∃ z : Grid J.d,
+          (∀ a, a.2.1 = ρ → nudge i z a = F a) ∧ J.d * ‖E.auto (J.arch g) z‖ ≤ c * (N : ℝ) ^ 8)
+        ∧ Lantern (20 * (k + 1) * (u + u)) (1 / (N : ℝ)) (-((N : ℝ) ^ 2) / 4)
+          (fun a b => F a = F b)
+          ((reed c i (fun p => f p ^ k)).map g) := by
+  obtain ⟨C, hC, s, hs, ht⟩ := nudge_rail i h
+  obtain ⟨P, p1, p2⟩ := representative (square (m := m) N (E.auto (J.arch g)))
+  let F := fun a => s ((s.symm a).1, P (s.symm a).2)
+  have fs j x : F (s (j, x)) = s (j, P x) := by simp [F]
   refine ⟨F, ?_, ?_⟩
   · intro ρ
-    obtain ⟨x,ha⟩ := ht ρ
-    refine ⟨Grid.inc h (x - P x),?_,?_⟩
+    obtain ⟨x, ha⟩ := ht ρ
+    refine ⟨Grid.inc h (x - P x), ?_, ?_⟩
     · intro a e
-      obtain ⟨⟨j,y⟩,rfl⟩ := s.surjective a
+      obtain ⟨⟨j, y⟩, rfl⟩ := s.surjective a
       have hy : y = x := by simpa using ha _ e
-      rw [hy,fs]; exact hs ..
-    rw [Grid.coe_inc, AddSubgroup.coe_sub, map_sub, ← dist_eq_norm,
-      congrArg (Nat.cast (R := ℝ)) e, Nat.cast_mul, mul_comm (m:ℝ),mul_assoc]
+      rw [hy, fs]
+      exact hs ..
+    rw [Grid.coe_inc, AddSubgroup.coe_sub, map_sub, ← dist_eq_norm, congrArg (Nat.cast (R := ℝ)) e,
+      Nat.cast_mul, mul_comm (m : ℝ), mul_assoc]
     exact mul_le_mul_of_nonneg_left (square_span (by omega) (p1 x).symm) (by positivity)
   let := Fintype.ofFinite (r.Actor J)
   have pk : reed c i (fun p => f p ^ k) = reed c i f ^ k := by
     rw [reed, reed]
-    rw [show (fun p : r.ToneSpace J => f (c • p.2 i) ^ k) =
-      (fun p : r.ToneSpace J => f (c • p.2 i)) ^ k by funext; rw [Pi.pow_apply]]
+    rw [show (fun p : r.ToneSpace J => f (c • p.2 i) ^ k)
+        = (fun p : r.ToneSpace J => f (c • p.2 i)) ^ k by
+      funext; rw [Pi.pow_apply]]
     rw [← Rack.soundboard_mat, map_pow, Rack.soundboard_mat]
   rw [pk, Matrix.map_pow, reed_tile s e h i f g hs, tile_pow]
-  apply lantern_tile; intro j
+  apply lantern_tile
+  intro j
   refine (beam_lantern h g _ np gap loc dlo up size (fun p => bd _) k klo tiny).widen ?_
-  intro x y same; rw [fs,fs,p2 _ _ same]
+  intro x y same
+  rw [fs, fs, p2 _ _ same]
 
 end OAI.NumberTheory.RankCircuits.Glaze

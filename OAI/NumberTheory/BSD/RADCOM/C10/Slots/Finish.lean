@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Service
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.MakeLens
@@ -13,9 +14,8 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag
 
-theorem slotTheory
-    [Coh.Limit.Theory.{0}] [OuterTheorem.{0}]
-    [MakeLens] [MakeBatch] [CloseBatches] : SlotTheory where
+theorem slotTheory [Coh.Limit.Theory.{0}] [OuterTheorem.{0}] [MakeLens] [MakeBatch] [CloseBatches]
+    : SlotTheory where
   provides := by
     intro _ W V _ _ _ _ _ Uj _ J _ δ _ _ G hG a r _ _ _ _ _
     obtain ⟨D, hd, ld, L, sL, lL⟩ := exists_joint_exp NW.ul V KB

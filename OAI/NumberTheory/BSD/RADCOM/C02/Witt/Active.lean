@@ -65,8 +65,7 @@ lemma active_period (hr : 0 < r) {a : ℝ} {ι : Type*} {f : ι → Band}
   exact ⟨i,j,(active_iff_log hr).mpr hi⟩
 
 /-- Finite set of shifts covering one shell. -/
-def shifts (p : Nat.Primes) (I : Band) : Finset ℤ :=
-  Finset.Icc ⌊(-I.hi-lg p) / lg p⌋ ⌈-I.lo / lg p⌉
+def shifts (p : Nat.Primes) (I : Band) : Finset ℤ := Finset.Icc ⌊(-I.hi-lg p) / lg p⌋ ⌈-I.lo / lg p⌉
 
 lemma Active.mem_shifts (h : Active p I r j) (hr : r ∈ Icc 1 (p.val : ℝ)) :
     j ∈ shifts p I := by

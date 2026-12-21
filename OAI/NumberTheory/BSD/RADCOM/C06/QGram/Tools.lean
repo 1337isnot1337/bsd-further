@@ -145,14 +145,16 @@ end
 
 end Tensorial
 
-/-- Splitting identity between two blocks of a polynomial system,
-with independent test extensions. -/
+/--
+Splitting identity between two blocks of a polynomial system,
+with independent test extensions.
+-/
 @[expose]
 def Blocks (s t : Finset ℕ) (P L R : PSys) : Prop :=
-  ∀ ⦃S T⦄, Fresh (s ∪ t) S → Fresh (s ∪ t) T →
-    Disjoint (footprint S) (footprint T) →
-    ∀ ⦃W U : HMat ℕ⦄, W.On (s ∪ footprint S) → U.On (t ∪ footprint T) →
-      P (S ∪ T) (W+U) = L S W * R T U
+  ∀ ⦃S T⦄,
+    Fresh (s ∪ t) S → Fresh (s ∪ t) T → Disjoint (footprint S) (footprint T)
+      → ∀ ⦃W U : HMat ℕ⦄,
+        W.On (s ∪ footprint S) → U.On (t ∪ footprint T) → P (S ∪ T) (W + U) = L S W * R T U
 
 private lemma parseval (X Y : ℍ) :
     ∑ k, (-2 * (qb k * X).re) * (-2 * (qb k * Y).re) = 4 * ⟪X,Y⟫ := by
@@ -166,9 +168,10 @@ private lemma parseval (X Y : ℍ) :
 
 namespace Tensorial
 variable [GramTheory] {s t : Finset ℕ} {P J L R : PSys}
-variable (h : Tensorial J (s ∪ t) P) (hj : Test J)
-    (hl : Tensorial J s L) (hr : Tensorial J t R)
-    (hb : Blocks s t P L R) {W U : HMat ℕ} (hw : W.On s) (hu : U.On t)
+variable
+  (h : Tensorial J (s ∪ t) P) (hj : Test J) (hl : Tensorial J s L) (hr : Tensorial J t R)
+  (hb : Blocks s t P L R)
+  {W U : HMat ℕ} (hw : W.On s) (hu : U.On t)
 
 include h hj hl hr hb hw hu
 

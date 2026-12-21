@@ -11,9 +11,9 @@ open Filter Topology
 
 open MeasureTheory
 
-variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [T2Space G] [LocallyCompactSpace G] [SecondCountableTopology G]
-  [MeasurableSpace G] [BorelSpace G]
+variable
+  {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [T2Space G]
+  [LocallyCompactSpace G] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
 
 open scoped ENNReal NNReal
 
@@ -44,8 +44,8 @@ lemma haar_map_involutive (μ : Measure G) [μ.IsHaarMeasure] {p : G → G}
   rw [Measure.map_apply c.measurable hs.measurableSet,ps]
 
 /-- Inversion preserves a bi-invariant Haar measure. -/
-scoped instance (priority := 50) invHaar (μ : Measure G) [μ.IsHaarMeasure]
-    [μ.IsMulRightInvariant] : μ.IsInvInvariant := by
+scoped instance (priority := 50) invHaar (μ : Measure G) [μ.IsHaarMeasure] [μ.IsMulRightInvariant]
+    : μ.IsInvInvariant := by
   have : IsFiniteMeasureOnCompacts (μ.map (·⁻¹)) :=
     inferInstanceAs (IsFiniteMeasureOnCompacts μ.inv)
   have : (μ.map (·⁻¹)).IsMulLeftInvariant := inferInstanceAs μ.inv.IsMulLeftInvariant

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Mosaic
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.GrSecBasic
@@ -45,20 +46,23 @@ lemma C11.GrAssign.Valid.groupCols {Ω : Type*} {C : Ω → Sheet} {D : Sheet}
 
 namespace C11.Moment
 
-variable [UPTheory] {u : Ultrafilter ℕ} {C D : Sheet}
-  [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
-  [D.Ab] [D.Tensor] [D.Rectangle] [D.Length] [D.Complete]
-  [C.Linear KB] [D.Linear KB]
+variable
+  [UPTheory]
+  {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
+  [D.Ab] [D.Tensor] [D.Rectangle] [D.Length] [D.Complete] [C.Linear KB] [D.Linear KB]
   {F : (UP u (fun _ => C)).Map D} [F.PP] [F.Sym]
   {β : Beta} {S : Finset TBin} [Nonempty S]
   {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
-  {s : ℕ → Sample C β} {w : Step F β} {L : Label w.l.tgt.End GVal}
-  {A : Assign s w} {P : ∀ n, WordOps (s n).W} {Q : WordOps w.l.tgt}
+  {s : ℕ → Sample C β} {w : Step F β}
+  {L : Label w.l.tgt.End GVal} {A : Assign s w} {P : ∀ n, WordOps (s n).W} {Q : WordOps w.l.tgt}
 
 variable {v : I × Fin 2 → ℤ}
 
-def woven (S : Finset TBin) [Nonempty S] {W : D.Ob} (L : Label W.End GVal)
-    (Q : WordOps W) (z : C11EC.Stack v) : D.Cut :=
+def woven
+    (S : Finset TBin) [Nonempty S]
+    {W : D.Ob} (L : Label W.End GVal) (Q : WordOps W)
+    (z : C11EC.Stack v)
+    : D.Cut :=
   ((L.wordSel S I).cols z.ambient).glue (fun t => z.sec (Q.point I) (wordBin t))
 
 lemma woven_spec [Chart.FreeTheory] (h : OpStep S s w L A P Q)

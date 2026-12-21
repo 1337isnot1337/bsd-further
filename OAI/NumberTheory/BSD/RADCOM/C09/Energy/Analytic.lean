@@ -27,7 +27,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09.Energy
 
 namespace Elliptic
 
-open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.HW OAI.NumberTheory.RankCircuits.XL.Classic
+open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.HW
+  OAI.NumberTheory.RankCircuits.XL.Classic
 open Cadence
 
 section Growth
@@ -123,7 +124,7 @@ end Growth
 
 open Complex
 
-def factor (c z : ℂ) : ℂ := exp (c*z) * Gamma z
+def factor (c z : ℂ) : ℂ := exp (c * z) * Gamma z
 
 lemma factor_jet (c : ℂ) {z : ℂ} (hz : 0 < z.re) :
     Zeta.Jet (factor c) (c + digamma z) z := by
@@ -184,31 +185,39 @@ lemma complete {N : ℕ} [NeZero N] {f : CuspForm (CongruenceSubgroup.Gamma0 N) 
 
 open OAI.NumberTheory.Transcendence.MixedTate.Modular UpperHalfPlane in
 /-- One Mellin continuation identifies the Euler series and supplies the elliptic ramp bound. -/
-public theorem continuation {A : Atlas} (ha : A.Strong) {E : WeierstrassCurve ℚ}
-    (he : ∀ p : Nat.Primes,
-      (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val) = A.poly p) :
-    ∃ L, IsLFunction E L ∧ (∀ s : ℂ, 3 / 2 < s.re → L s = LSeries A.tune s) ∧
-    (∀ a : ℕ, analyticOrderAt L 1 = (a : ℕ∞) →
-      ∀ tr, tr =ᶠ[cofinite] A.trace → PrimeEstimates tr a) := by
+public theorem continuation
+    {A : Atlas} (ha : A.Strong)
+    {E : WeierstrassCurve ℚ}
+    (he
+      : ∀ p : Nat.Primes, (E.baseChange (Padic p.val)).localPolynomial (PadicInt p.val) = A.poly p)
+    : ∃ L,
+      IsLFunction E L ∧ (∀ s : ℂ, 3 / 2 < s.re → L s = LSeries A.tune s)
+        ∧ (∀ a : ℕ,
+          analyticOrderAt L 1 = (a : ℕ∞)
+            → ∀ tr, tr =ᶠ[cofinite] A.trace → PrimeEstimates tr a) := by
   obtain ⟨N, hn⟩ := ha
   let : NeZero N := ⟨hn.pos.ne'⟩
   obtain ⟨f, hs, hfr⟩ := hn.cusp
   change Score f A.tune at hs
   obtain ⟨w, hw, hw'⟩ : ∃ w : ℂ, (w = 1 ∨ w = -1) ∧ fricke N f = -w • (f : ℍ → ℂ) := by
-    rcases hfr with hf|hf
+    rcases hfr with hf | hf
     · exact ⟨-1, Or.inr rfl, by simpa using hf⟩
     · exact ⟨1, Or.inl rfl, by simpa using hf⟩
-  obtain ⟨hd, hf⟩ := fe (by rcases hw with rfl|rfl <;> simp) hw'
+  obtain ⟨hd, hf⟩ := fe (by rcases hw with rfl | rfl <;> simp) hw'
   have hQ : IsLFunction E (plain f) := by
     refine ⟨plain_diff hd, fun s hσ => ?_⟩
     rw [plain_eq hs hσ]
     unfold OAI.NumberTheory.RankCircuits.HW.localFactor
     simp_rw [he]
     exact A.euler hσ
-  refine ⟨_, hQ, fun _ hσ => plain_eq hs hσ, fun a ho tr heq =>
-    ⟨ST.Rankin.rankinBound_of_atlas A ⟨N, hn⟩ tr heq, ?_⟩⟩
+  refine ⟨
+    _,
+    hQ,
+    fun _ hσ => plain_eq hs hσ,
+    fun a ho tr heq => ⟨ST.Rankin.rankinBound_of_atlas A ⟨N, hn⟩ tr heq, ?_⟩
+  ⟩
   intro B G m hG hR rh
-  obtain ⟨T,hb,ht⟩ := logarithm he hQ.2 heq
+  obtain ⟨T, hb, ht⟩ := logarithm he hQ.2 heq
   have hr := m.price_nonvanishing hG hR rh hQ.1 hb ht
   refine ⟨Scalar.bound rh, fun S hS => ?_⟩
   simpa only [zero_mul, sub_zero] using coarse_ramps (complete hd hw hf hr ho ht) hb hS

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
 public import OAI.NumberTheory.BSD.RADCOM.EC.RR.WidthInput
@@ -93,8 +94,8 @@ private lemma concentration (h : E.HasWidth I c L W) (hu : IsUnit W.mat) :
 
 variable [CubeLaw]
 
-omit [EllInput] [Coh] [WidthInput] [DiagInput] [UnaryRR] [Finite ι]
-  [E.Smooth F] [IsAlgClosed F] [CubeLaw] in
+omit [EllInput] [Coh] [WidthInput] [DiagInput] [UnaryRR] [Finite ι] [E.Smooth F] [IsAlgClosed F]
+  [CubeLaw] in
 private lemma surface_eq_one (q : ℕ) (hle : q ≤ 2) (hc : L.Concentrated q)
     (he : L.euler < 0) : q = 1 := by
   rw [Line.euler, euler_concentrated _ _ q hc] at he
@@ -105,12 +106,12 @@ private lemma surface_eq_one (q : ℕ) (hle : q ≤ 2) (hc : L.Concentrated q)
   · rfl
   · norm_num at this
 
-public theorem geometric (h : E.HasWidth I c L W) {q : ℕ} (hc : Curve.RRCase W q) :
-    L.Concentrated q ∧ (Module.finrank F (L.H q) : ℝ) = W.det := by
+public theorem geometric (h : E.HasWidth I c L W) {q : ℕ} (hc : Curve.RRCase W q)
+    : L.Concentrated q ∧ (Module.finrank F (L.H q) : ℝ) = W.det := by
   let := Fintype.ofFinite ι
   have hw := (WidthInput.get E I c).integral h
-  have ha := HMat.det_eq_abs_complexDet
-    (W := W) (hw.mat.coeff.tint.entriesIn Color.tintCoeff_le_qComplex)
+  have ha :=
+    HMat.det_eq_abs_complexDet (W := W) (hw.mat.coeff.tint.entriesIn Color.tintCoeff_le_qComplex)
   have he := euler_eq h
   have hu : IsUnit W.mat := by
     cases hc with
@@ -118,15 +119,16 @@ public theorem geometric (h : E.HasWidth I c L W) {q : ℕ} (hc : Curve.RRCase W
     | neg hn => simpa using hn.isUnit
     | surface _ hn =>
       apply HMat.det_pos.mp
-      rw [ha]; exact abs_pos.mpr hn.ne
-  obtain ⟨j,hj,hL,hp,hn⟩ := concentration h hu
+      rw [ha]
+      exact abs_pos.mpr hn.ne
+  obtain ⟨j, hj, hL, hp, hn⟩ := concentration h hu
   have hq : j = q := by
     cases hc with
     | pos hz => exact hp hz
     | neg hz => exact hn hz
     | surface h2 hz => exact surface_eq_one j (h2 ▸ hj) hL (he.trans_lt hz)
   subst q
-  refine ⟨hL,?_⟩
+  refine ⟨hL, ?_⟩
   rw [ha, ← he]
   exact (abs_euler_concentrated _ _ j hL).symm
 

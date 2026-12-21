@@ -131,7 +131,7 @@ lemma glows (df : Differentiable ℂ f) (dg : Differentiable ℂ g)
 /-! Sliding across a strip with integrable boundaries. -/
 open MeasureTheory
 
-def rail (x y : ℝ) := (x:ℂ) + y * I
+def rail (x y : ℝ) := (x : ℂ) + y * I
 @[simp] lemma rail_re (x y) : (rail x y).re = x := by simp [rail]
 @[simp] lemma rail_im (x y) : (rail x y).im = y := by simp [rail]
 @[fun_prop] lemma rail_cont (x) : Continuous (rail x) := by unfold rail; fun_prop

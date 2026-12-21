@@ -30,21 +30,21 @@ variable {l m n p : F.UPLink}
 theorem Compat.whole (l : F.UPLink) : Compat l (fun i => (l.src i).whole) :=
   ⟨.of_forall fun _ => Ob.valid_whole _, .of_forall fun _ => rfl⟩
 
-theorem Under.of_over_hi [F.PP] [D.Length] [F.LengthPreserving]
+theorem Under.of_over_hi
+    [F.PP] [D.Length] [F.LengthPreserving]
     (q : ∀ᶠ i in (U : Filter ι), (s i).Over (t i) (s i).host.id (f i))
-    (hi : Close U (fun i => (s i).hi) (fun i => (t i).hi))
-    (a : l.Arr m f l.tgt.id) :
-    Under l s m t :=
+    (hi : Close U (fun i => (s i).hi) (fun i => (t i).hi)) (a : l.Arr m f l.tgt.id)
+    : Under l s m t :=
   .of_over_of_close q (.inr hi) a
 
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
 variable {X Y : ∀ i, (C i).Ob} {W : ∀ i, (C i).Cut}
 
-theorem Close.mul_right (h : Close U A B)
-    (ha : ∀ᶠ i in (U : Filter ι), A i ≤ (X i).full)
-    (hb : ∀ᶠ i in (U : Filter ι), B i ≤ (X i).full)
-    (hw : ∀ᶠ i in (U : Filter ι), W i ≤ (Y i).full) (hy : UP.Fits U Y) :
-    Close U (fun i => A i * W i) (fun i => B i * W i) := by
+theorem Close.mul_right
+    (h : Close U A B) (ha : ∀ᶠ i in (U : Filter ι), A i ≤ (X i).full)
+    (hb : ∀ᶠ i in (U : Filter ι), B i ≤ (X i).full) (hw : ∀ᶠ i in (U : Filter ι), W i ≤ (Y i).full)
+    (hy : UP.Fits U Y)
+    : Close U (fun i => A i * W i) (fun i => B i * W i) := by
   have g := h.tendsto.mul (UP.cut_len (hy.cut hw))
   rw [zero_mul] at g
   apply g.congr'
@@ -55,9 +55,10 @@ variable [∀ i, (C i).Ab] [∀ i, (C i).Biexact] [D.Tensor] [F.Sym]
 
 variable [F.PP] [D.Length] [F.LengthPreserving]
 
-theorem Under.mul_of_hi (h : Under l s m t) (k : Under n u p v)
-    (hi : Close U (fun i => (s i).hi * (u i).hi) (fun i => (t i).hi * (v i).hi)) :
-    Under (l*n) (fun i => s i * u i) (m*p) (fun i => t i * v i) := by
+theorem Under.mul_of_hi
+    (h : Under l s m t) (k : Under n u p v)
+    (hi : Close U (fun i => (s i).hi * (u i).hi) (fun i => (t i).hi * (v i).hi))
+    : Under (l * n) (fun i => s i * u i) (m * p) (fun i => t i * v i) := by
   have arr := h.arr.mul k.arr
   rw [← Ob.id_mul] at arr
   refine .of_over_hi ?_ ?_ arr
@@ -67,33 +68,32 @@ theorem Under.mul_of_hi (h : Under l s m t) (k : Under n u p v)
 
 namespace Align
 
-theorem mul_of_hi (h : Align l s m t) (k : Align n u p v)
-    (hi : Close U (fun i => (s i).hi * (u i).hi) (fun i => (t i).hi * (v i).hi)) :
-    Align (l*n) (fun i => s i * u i) (m*p) (fun i => t i * v i) := by
+theorem mul_of_hi
+    (h : Align l s m t) (k : Align n u p v)
+    (hi : Close U (fun i => (s i).hi * (u i).hi) (fun i => (t i).hi * (v i).hi))
+    : Align (l * n) (fun i => s i * u i) (m * p) (fun i => t i * v i) := by
   obtain ⟨q, _, a, b⟩ := h.lower h.near.meet_left h.near.meet_right
   obtain ⟨r, _, c, d⟩ := k.lower k.near.meet_left k.near.meet_right
-  have hi' : Close U (fun i => (meet s t i).hi * (meet u v i).hi)
-      (fun i => (s i).hi * (u i).hi) := by
+  have hi'
+      : Close U (fun i => (meet s t i).hi * (meet u v i).hi) (fun i => (s i).hi * (u i).hi) := by
     refine ((Close.refl U (fun i => (s i).hi * (u i).hi)).inf hi.symm).cong ?_
       (.of_forall fun _ => inf_idem _)
     filter_upwards [h.near.meet_hi, k.near.meet_hi, h.near.src, h.near.tgt, h.near.host,
         k.near.src, k.near.tgt, k.near.host] with i x y vs vt e vu vv e'
     rw [x, y]
     exact Cut.mul_inf_mul_cut vs.hi_le (e.symm ▸ vt.hi_le) vu.hi_le (e'.symm ▸ vv.hi_le)
-  exact ⟨q*r, _, a.mul_of_hi c hi', b.mul_of_hi d (hi'.trans hi)⟩
+  exact ⟨q * r, _, a.mul_of_hi c hi', b.mul_of_hi d (hi'.trans hi)⟩
 
-theorem mul_right (h : Align l s m t) (k : Compat n u)
-    (hu : UP.Fits U (fun i => (u i).host)) :
-    Align (l * n) (fun i => s i * u i)
-      (m * n) (fun i => t i * u i) := by
-  refine mul_of_hi h (refl k) (h.near.hi_close.mul_right
-    (h.near.src.mono fun _ vi => vi.hi_le) ?_ (k.valid.mono fun _ vi => vi.hi_le) hu)
+theorem mul_right (h : Align l s m t) (k : Compat n u) (hu : UP.Fits U (fun i => (u i).host))
+    : Align (l * n) (fun i => s i * u i) (m * n) (fun i => t i * u i) := by
+  refine mul_of_hi h (refl k)
+    (h.near.hi_close.mul_right (h.near.src.mono fun _ vi => vi.hi_le) ?_
+      (k.valid.mono fun _ vi => vi.hi_le) hu)
   filter_upwards [h.near.host, h.near.tgt] with i e vi
   exact e.symm ▸ vi.hi_le
 
-theorem mul_whole (h : Align l s m t) (n : F.UPLink) :
-    Align (l * n) (fun i => s i * (n.src i).whole)
-      (m * n) (fun i => t i * (n.src i).whole) :=
+theorem mul_whole (h : Align l s m t) (n : F.UPLink)
+    : Align (l * n) (fun i => s i * (n.src i).whole) (m * n) (fun i => t i * (n.src i).whole) :=
   h.mul_right (.whole n) n.fits
 
 end Align

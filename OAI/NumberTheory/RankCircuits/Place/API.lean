@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Frobenius
@@ -13,39 +14,44 @@ namespace OAI.NumberTheory.RankCircuits
 open NumberField Module Filter Real
 
 def adelicCost (K : Type*) [Field K] [NumberField K] : ℝ :=
-  100 * (1 + log (finrank ℚ K))^2 + rdLog K
+  100 * (1 + log (finrank ℚ K)) ^ 2 + rdLog K
 
 class PlaceAPI : Prop where
   /-- Nonzero simultaneous approximation at arbitrary targets. -/
-  approx {K : Type} [Field K] [NumberField K] (a : Divisor K) (ha : adelicCost K ≤ a.deg)
-    (b : Place K → K) (hb : ∀ᶠ v in cofinite, b v = 0)
-    (hb' : ∀ {v w : Place K}, v.abs = w.abs → b v = b w) :
-    ∃ x ≠ 0, ∀ v : Place K, v.abs (x - b v) ≤ exp (a v)
-  unram_iff {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-    {p : Nat.Primes} (v : FinEmb K p) :
-    Unram K p ↔ ∀ σ, IsInertia v σ → σ = 1
-  unram_norm {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-    {p : Nat.Primes} (h : Unram K p) (v : FinEmb K p) {x : K} (hx : ‖v x‖ < 1) :
-    ‖v x‖ ≤ (p.val : ℝ)⁻¹
-
-  frobeniusAt_spec {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-    {p : Nat.Primes} (v : FinEmb K p) :
-    IsFrobenius v (frobeniusAt v)
-  eq_frobeniusAt {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-    {p : Nat.Primes} (h : Unram K p) {v : FinEmb K p} {σ} (hσ : IsFrobenius v σ) :
-    σ = frobeniusAt v
-  frobeniusAt_norm {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-    {p : Nat.Primes} (v : FinEmb K p) (x : K) :
-    ‖v (frobeniusAt v x)‖ = ‖v x‖
-  diffLog_le (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] (p : Nat.Primes) :
-    diffLog K p ≤ log p.val - log ‖(finrank ℚ K : Cp p)‖
-  rdLog_le (K : Type) [Field K] [NumberField K] [IsGalois ℚ K]
-    (s : Finset Nat.Primes) (hs : ∀ p, p ∉ s → Unram K p) :
-    rdLog K ≤ log (finrank ℚ K) + ∑ p ∈ s, log p.val
+  approx
+    {K : Type} [Field K] [NumberField K]
+    (a : Divisor K) (ha : adelicCost K ≤ a.deg)
+    (b : Place K → K)
+    (hb : ∀ᶠ v in cofinite, b v = 0) (hb' : ∀ {v w : Place K}, v.abs = w.abs → b v = b w)
+    : ∃ x ≠ 0, ∀ v : Place K, v.abs (x - b v) ≤ exp (a v)
+  unram_iff {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {p : Nat.Primes} (v : FinEmb K p)
+    : Unram K p ↔ ∀ σ, IsInertia v σ → σ = 1
+  unram_norm
+    {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+    {p : Nat.Primes} (h : Unram K p) (v : FinEmb K p)
+    {x : K} (hx : ‖v x‖ < 1)
+    : ‖v x‖ ≤ (p.val : ℝ)⁻¹
+  frobeniusAt_spec
+    {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {p : Nat.Primes} (v : FinEmb K p)
+    : IsFrobenius v (frobeniusAt v)
+  eq_frobeniusAt
+    {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+    {p : Nat.Primes} (h : Unram K p)
+    {v : FinEmb K p} {σ} (hσ : IsFrobenius v σ)
+    : σ = frobeniusAt v
+  frobeniusAt_norm
+    {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {p : Nat.Primes} (v : FinEmb K p) (x : K)
+    : ‖v (frobeniusAt v x)‖ = ‖v x‖
+  diffLog_le (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] (p : Nat.Primes)
+    : diffLog K p ≤ log p.val - log ‖(finrank ℚ K : Cp p)‖
+  rdLog_le
+    (K : Type) [Field K] [NumberField K] [IsGalois ℚ K]
+    (s : Finset Nat.Primes) (hs : ∀ p, p ∉ s → Unram K p)
+    : rdLog K ≤ log (finrank ℚ K) + ∑ p ∈ s, log p.val
   /-- Unboundedly many primes with a residue-degree-one prime. -/
-  exists_split (K : Type) [Field K] [NumberField K] (n : ℕ) :
-    ∃ p : Nat.Primes, n < p.val ∧ ∃ (v : FinEmb K p) (ρ : 𝓞 K →+* ZMod p.val),
-      ∀ x : 𝓞 K, ‖v x - (ρ x).val‖ < 1
+  exists_split (K : Type) [Field K] [NumberField K] (n : ℕ)
+    : ∃ p : Nat.Primes,
+      n < p.val ∧ ∃ (v : FinEmb K p) (ρ : 𝓞 K →+* ZMod p.val), ∀ x : 𝓞 K, ‖v x - (ρ x).val‖ < 1
 
 variable {K : Type*} [Field K] [NumberField K] {p : Nat.Primes}
 
@@ -74,7 +80,6 @@ lemma rdLog_sum (s : Finset Nat.Primes) (hs : ∀ p, p ∉ s → Unram K p) :
   · intro p hp
     by_contra hn
     exact hp (by beta_reduce; rw [cp_norm_int_unit.mpr (hs p hn), log_one])
-
 
 section
 variable {F : Type} [Field F] [NumberField F] [PlaceAPI]

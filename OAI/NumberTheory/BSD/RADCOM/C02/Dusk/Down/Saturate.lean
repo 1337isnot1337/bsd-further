@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Shell
 
@@ -16,9 +17,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 open Filter MeasureTheory OAI.NumberTheory.RankCircuits Spectrum Momentum Topology
 open scoped RealInnerProductSpace
 
-variable {S : Scene} (F : Frame S) {p : Nat.Primes} (d : Day S p)
+variable
+  {S : Scene} (F : Frame S)
+  {p : Nat.Primes} (d : Day S p)
   {α : Type} [Finite α] [Nonempty α]
-  {Ω : Set F.M} (sh : Shell p Ω) (x : F.M)
+  {Ω : Set F.M} (sh : Shell p Ω)
+  (x : F.M)
 
 include sh
 

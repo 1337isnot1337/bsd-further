@@ -10,12 +10,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 open OAI.NumberTheory.HeckeWeil.AR Set Filter
 
 /-- Real-valued charge on all cuts of a sheet. -/
-@[ext] structure Charge (C : Sheet) where
+@[ext]
+structure Charge (C : Sheet) where
   eval : C.Cut → ℝ
   zero : eval ⊥ = 0
   val (U V) : eval (U ⊓ V) + eval (U ⊔ V) = eval U + eval V
-  map (f : C.Arr) {U} (h : U ≤ f.src.full) :
-    eval (f.map U) + eval (U ⊓ f.ker) = eval U
+  map (f : C.Arr) {U} (h : U ≤ f.src.full) : eval (f.map U) + eval (U ⊓ f.ker) = eval U
 
 variable {C : Sheet}
 
@@ -42,7 +42,8 @@ class Length (C : Sheet) extends Charge C where
 
 -- Shortcut to ensure synthesizing the order does not accidentally use
 -- conditional completeness (and hence acquire length dependencies).
-@[reducible, instance] def Cut.partialOrder : PartialOrder C.Cut := inferInstance
+@[reducible, instance]
+def Cut.partialOrder : PartialOrder C.Cut := inferInstance
 
 variable [C.Length]
 
@@ -60,10 +61,9 @@ class Ranked (C : Sheet) [C.Length] : Prop where
 
 instance [C.Ranked] : Strict C.Cut := ⟨Ranked.strict⟩
 
-@[simp] theorem Cut.len_bot : len (⊥ : C.Cut) = 0 :=
-  (Length.charge C).zero
-theorem Cut.len_nonneg (U : C.Cut) : 0 ≤ len U :=
-  len_bot (C := C) ▸ len_mono (bot_le (a := U))
+@[simp]
+theorem Cut.len_bot : len (⊥ : C.Cut) = 0 := (Length.charge C).zero
+theorem Cut.len_nonneg (U : C.Cut) : 0 ≤ len U := len_bot (C := C) ▸ len_mono (bot_le (a := U))
 
 instance : PseudoMetricSpace C.Cut where
   dist := d1
@@ -90,18 +90,14 @@ instance : TopologicalLattice C.Cut where
     change Continuous (Function.uncurry (fun x y : C.Cut => x ⊓ y))
     apply LipschitzWith.continuous (K := 1 + 1)
     apply LipschitzWith.uncurry
-    · exact fun z => .of_dist_le_mul fun x y => by
-        simpa [Cut.dist_eq] using d1_inf_right_le x y z
-    · exact fun z => .of_dist_le_mul fun x y => by
-        simpa [Cut.dist_eq] using d1_inf_left_le z x y
+    · exact fun z => .of_dist_le_mul fun x y => by simpa [Cut.dist_eq] using d1_inf_right_le x y z
+    · exact fun z => .of_dist_le_mul fun x y => by simpa [Cut.dist_eq] using d1_inf_left_le z x y
   continuous_sup := by
     change Continuous (Function.uncurry (fun x y : C.Cut => x ⊔ y))
     apply LipschitzWith.continuous (K := 1 + 1)
     apply LipschitzWith.uncurry
-    · exact fun z => .of_dist_le_mul fun x y => by
-        simpa [Cut.dist_eq] using d1_sup_right_le x y z
-    · exact fun z => .of_dist_le_mul fun x y => by
-        simpa [Cut.dist_eq] using d1_sup_left_le z x y
+    · exact fun z => .of_dist_le_mul fun x y => by simpa [Cut.dist_eq] using d1_sup_right_le x y z
+    · exact fun z => .of_dist_le_mul fun x y => by simpa [Cut.dist_eq] using d1_sup_left_le z x y
 
 /-- Strict length and metric completeness on every lower interval. -/
 class Complete (C : Sheet) [C.Length] : Prop extends Ranked C where
@@ -123,11 +119,15 @@ instance (U V : C.Cut) : ValLat (Icc U V) where
     rw [sub_add_sub_comm, sub_add_sub_comm (len (x : C.Cut))]
     exact congrArg (· - _) (len_val (x : C.Cut) y)
 
-/-- Suprema data chosen independently of length. Only use when bounded above
-and `[C.Complete]`. -/
+/--
+Suprema data chosen independently of length. Only use when bounded above
+and `[C.Complete]`.
+-/
 instance : SupSet C.Cut := ⟨fun s => Classical.epsilon (IsLUB s)⟩
-/-- Infima data chosen independently of length. Only use for nonempty families
-with `[C.Complete]`. -/
+/--
+Infima data chosen independently of length. Only use for nonempty families
+with `[C.Complete]`.
+-/
 instance : InfSet C.Cut := ⟨fun s => Classical.epsilon (IsGLB s)⟩
 
 namespace Cut
@@ -136,17 +136,14 @@ variable [C.Complete]
 theorem isComplete_Iic (U : C.Cut) : IsComplete (Iic U) :=
   completeSpace_coe_iff_isComplete.mp (Complete.complete U)
 
-theorem isComplete {s : Set C.Cut} (hb : BddAbove s) (hc : IsClosed s) :
-    IsComplete s := by
+theorem isComplete {s : Set C.Cut} (hb : BddAbove s) (hc : IsClosed s) : IsComplete s := by
   obtain ⟨U, hU⟩ := hb
   intro f hf hf'
-  obtain ⟨x, -, hx⟩ := isComplete_Iic U f hf
-    (hf'.trans (principal_mono.mpr (fun _ h => hU h)))
+  obtain ⟨x, -, hx⟩ := isComplete_Iic U f hf (hf'.trans (principal_mono.mpr (fun _ h => hU h)))
   have := hf.1
   exact ⟨x, hc.mem_of_tendsto (tendsto_id'.mpr hx) (le_principal_iff.mp hf'), hx⟩
 
-theorem isComplete_Icc (U V : C.Cut) : IsComplete (Icc U V) :=
-  isComplete bddAbove_Icc isClosed_Icc
+theorem isComplete_Icc (U V : C.Cut) : IsComplete (Icc U V) := isComplete bddAbove_Icc isClosed_Icc
 
 instance : SupConvergenceClass C.Cut := SortMetric.supConvergence_of_isComplete_Icc isComplete_Icc
 
@@ -181,14 +178,16 @@ def Ob.rk (X : C.Ob) : ℝ := len X.full
 /-- Arrow length: rank of the image. -/
 instance : Len C.Arr := ⟨fun f => len f.im⟩
 
-@[simp] theorem Ob.len_full (X : C.Ob) : len X.full = X.rk := rfl
-@[simp] theorem Arr.len_im (f : C.Arr) : len f.im = len f := rfl
+@[simp]
+theorem Ob.len_full (X : C.Ob) : len X.full = X.rk := rfl
+@[simp]
+theorem Arr.len_im (f : C.Arr) : len f.im = len f := rfl
 
 theorem Ob.rk_nonneg (X : C.Ob) : 0 ≤ X.rk := X.full.len_nonneg
 theorem Arr.len_nonneg (f : C.Arr) : 0 ≤ len f := f.im.len_nonneg
 
-theorem Arr.len_map_add (f : C.Arr) {U} (h : U ≤ f.src.full) :
-    len (f.map U) + len (U ⊓ f.ker) = len U :=
+theorem Arr.len_map_add (f : C.Arr) {U} (h : U ≤ f.src.full)
+    : len (f.map U) + len (U ⊓ f.ker) = len U :=
   (Length.charge C).map f h
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

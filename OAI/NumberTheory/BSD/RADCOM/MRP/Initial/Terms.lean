@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Plot
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.PP
@@ -13,10 +14,9 @@ open scoped Classical
 public theorem tapeTerms : TapeTerms where
   fresh {T} _ {C} _ _ _ _ _ _ _ _ _ {W} _ {Λ} _ {R M X π a} h r {U} hu := by
     have base := (h.u r).tgt
-    have prev := Term.sup_finset (a := Finset.univ.filter fun q => q < r)
-      base (fun q _ => (h.u q).im)
-    have coeff : Term W M.axes (plain X.total).single
-        (fun t F A => U * (W.X t F A).full) := by
+    have prev :=
+      Term.sup_finset (a := Finset.univ.filter fun q => q < r) base (fun q _ => (h.u q).im)
+    have coeff : Term W M.axes (plain X.total).single (fun t F A => U * (W.X t F A).full) := by
       have pt : W.At M.axes ∅ 0 := (Carrier.valid_single.mp base).point
       refine (Mat.coeff pt (X.total.incl_on U)).im.congr ?_
       intro t F A _

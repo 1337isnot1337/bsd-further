@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Stages
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Bracket
@@ -20,15 +21,13 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.First
 open Tape OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-
 section Closure
 
 variable {L : Type*} [RankLat L]
 
 private structure ExtProp (P : L → Prop) : Prop where
   bot : P ⊥
-  join : ∀ {x y a b}, x ≤ a → y ≤ b → Disjoint a b → IsComplemented (a ⊔ b) →
-    P x → P y → P (x ⊔ y)
+  join : ∀ {x y a b}, x ≤ a → y ≤ b → Disjoint a b → IsComplemented (a ⊔ b) → P x → P y → P (x ⊔ y)
   limit : ∀ {f : ℕ → L}, Monotone f → (∀ n, P (f n)) → P (⨆ n, f n)
 
 private lemma pass {P : L → Prop} (hP : ExtProp P)
@@ -72,7 +71,7 @@ private lemma compExt : ExtProp (L := L) IsComplemented where
 
 end Closure
 
-variable (T : First) [T.Seed] [T.Slots] [AngleAPI.{1,0}]
+variable (T : First) [T.Seed] [T.Slots] [AngleAPI.{1, 0}]
 variable {d : Dim T.M} {B : Box} {w : ℝ}
 
 private def joint (G : Set T.Color) (w : ℝ) (B : Box) (S : Row d) : T.L d w :=
@@ -101,7 +100,7 @@ private lemma joint_mono {B' : Box} (hb : B' ≤ B) (hw : B.mass ≤ w) (hS : S.
     T.joint G w B' S ≤ T.joint G w B S :=
   iSup_mono fun _ => T.raw_mono hb hw _ hS hS (.of_forall fun _ => le_rfl)
 
-omit [T.Seed] [T.Slots] [AngleAPI.{1,0}] in
+omit [T.Seed] [T.Slots] [AngleAPI.{1, 0}] in
 private lemma joint_congr (w B) (h : ∀ᶠ i in limFilter, S i = S' i) :
     T.joint G w B S = T.joint G w B S' :=
   iSup_congr fun _ => T.cyl_congr w B _ h
@@ -288,7 +287,8 @@ private lemma priced [LowerStage] {C : ℝ} (hc : 0 < C) (hf : T.FiberPrice C) :
 public theorem canvasStage [LowerStage] : CanvasStage where
   canvas T _ _ _ := {
     toDrawing := inferInstance
-    complemented_paint := fun hw g _ h => T.complemented hw g h }
+    complemented_paint := fun hw g _ h => T.complemented hw g h
+  }
   price T _ _ _ := T.priced
 
 end OAI.NumberTheory.BSD.RADCOM.First

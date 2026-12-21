@@ -30,11 +30,10 @@ variable {d e : Line X → ℝ} {D B : Line X}
 
 structure LinePencilDegree (d : Line X → ℝ) : Prop where
   iso {L M} : L.pic = M.pic → d L = d M
-  affine (L D) : D.HasPencil → d L + d (L+D+D) = 2 * d (L+D)
-  backward (L) : ∃ C, ∀ D : Line X, D.HasPencil → d (L-D) ≤ C
+  affine (L D) : D.HasPencil → d L + d (L + D + D) = 2 * d (L + D)
+  backward (L) : ∃ C, ∀ D : Line X, D.HasPencil → d (L - D) ≤ C
 
-def pencilSpan (X : Space A) : AddSubgroup (Line X) :=
-  AddSubgroup.closure {D | D.HasPencil}
+def pencilSpan (X : Space A) : AddSubgroup (Line X) := AddSubgroup.closure {D | D.HasPencil}
 
 lemma Line.HasPencil.mem (h : D.HasPencil) : D ∈ pencilSpan X :=
   AddSubgroup.subset_closure h
@@ -46,7 +45,7 @@ lemma theta_mem_pencilSpan {E : Curve} (f : X ⟶ E.X A) :
   rw [succ_nsmul] at three
   exact ((pencilSpan X).add_mem_cancel_left two).mp three
 
-def gain (d : Line X → ℝ) (L D : Line X) : ℝ := d (L+D) - d L
+def gain (d : Line X → ℝ) (L D : Line X) : ℝ := d (L + D) - d L
 
 namespace LinePencilDegree
 

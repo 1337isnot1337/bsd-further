@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
@@ -227,27 +228,32 @@ private lemma cut_surj (hk : k ≤ n) (P : E.Point KB) :
     one_mulVec]
   exact dite_eq_left i.isLt
 
-public theorem rowSplit_service [JetRowThm] [BandBasis] [BandAPI] [Unary] [CubeLaw] [JetDivision] :
-    RowSplitThm := by
+public theorem rowSplit_service [JetRowThm] [BandBasis] [BandAPI] [Unary] [CubeLaw] [JetDivision]
+    : RowSplitThm := by
   constructor
   intro E F P hp t ht
-  obtain ⟨B,hB,cols⟩ := tiny_cols hp ht
-  obtain ⟨C,hC,rows⟩ := tiny_rows hp
+  obtain ⟨B, hB, cols⟩ := tiny_cols hp ht
+  obtain ⟨C, hC, rows⟩ := tiny_rows hp
   have hfee := fee_nonneg F ∅
   refine ⟨1 + ((1 + (fee F ∅ + B)) + C), by positivity, ?_⟩
   intro n k hk z hz iz
-  rcases Nat.eq_zero_or_pos n with rfl|hn
-  · exact ⟨0, ⟨fun _ => Subsingleton.elim .., Subsingleton.elim ..⟩,
-      fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun _ i => Fin.elim0 i⟩
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact ⟨
+      0,
+      ⟨fun _ => Subsingleton.elim .., Subsingleton.elim ..⟩,
+      fun i => Fin.elim0 i,
+      fun i => Fin.elim0 i,
+      fun _ i => Fin.elim0 i
+    ⟩
   have h := slope_lt ht hn hk
   let A := cutRows k (E.adapt n P)
-  have ha (i j) : Tiny F (exp (C*n)) (A i j) := by
+  have ha (i j) : Tiny F (exp (C * n)) (A i j) := by
     unfold A
     rw [cutRows_apply_le _ h.le]
     exact rows ..
-  obtain ⟨Y,e,o,int,b⟩ := repair_pivot (cut_surj h.le P) (exp_nonneg _) (exp_nonneg _)
-    (cols n hn k hk) ha hz iz
-  refine ⟨Y * A, ⟨?_,?_⟩,o,int,fun v i j => (b v i j).trans (add_le_add le_rfl ?_)⟩
+  obtain ⟨Y, e, o, int, b⟩ :=
+    repair_pivot (cut_surj h.le P) (exp_nonneg _) (exp_nonneg _) (cols n hn k hk) ha hz iz
+  refine ⟨Y * A, ⟨?_, ?_⟩, o, int, fun v i j => (b v i j).trans (add_le_add le_rfl ?_)⟩
   · intro x hx
     rw [← mulVec_mulVec, show A *ᵥ x = 0 from hx, mulVec_zero]
   · rw [← Matrix.mul_assoc, e, Matrix.smul_mul, Matrix.one_mul]

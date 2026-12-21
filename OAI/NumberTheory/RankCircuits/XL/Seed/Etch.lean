@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Stamp
@@ -12,8 +13,7 @@ open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K]
 
-def enter : Blank K →+ Scroll K :=
-  (stamps K).subtype.prodMap (AddMonoidHom.id _)
+def enter : Blank K →+ Scroll K := (stamps K).subtype.prodMap (AddMonoidHom.id _)
 
 lemma enter_sync : clean.Sync scrolls (enter (K := K)) := fun _ _ ↦ rfl
 
@@ -43,8 +43,9 @@ lemma enter_split :
 
 namespace Dance
 
-variable {G A B : Type*} [Group G] [Fintype G] [AddCommGroup A] [AddCommGroup B]
-    (r : Dance G A) (s : Dance G B)
+variable
+  {G A B : Type*} [Group G] [Fintype G] [AddCommGroup A] [AddCommGroup B]
+  (r : Dance G A) (s : Dance G B)
 
 def average (f : A →+ B) : A →+ B where
   toFun x := ∑ g : G, s g (f (r g⁻¹ x))

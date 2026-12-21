@@ -19,15 +19,16 @@ private def shift (G : QGroup) (n : ℕ) : Z G := Z.tau (-n)
 
 /-- Ordinary constants and shifted representatives. -/
 private structure Rich (L : Weaver W G) (p : Pan W U) : Prop where
-  kernel (c w P) :
-    p.Rep (W.η.ob (L.tape c w).obj)
-      (fun _ => (L.tape c w).ker P) ((L.tape c w).ker P)
-  diagonal (c w d v P) :
-    p.Rep (W.η.ob ((L.tape c w).obj * (L.tape d v).obj))
-      (fun _ => (L.tape c w).diag (L.tape d v) P) ((L.tape c w).diag (L.tape d v) P)
-  shade (c w) (P : Profile G) :
-    p.Rep (W.η.ob (L.tape c w).obj)
-      (fun n => (L.tape c w).ker (P.rt (shift G n))) ((L.shade c w).ker P)
+  kernel (c w P)
+    : p.Rep (W.η.ob (L.tape c w).obj) (fun _ => (L.tape c w).ker P) ((L.tape c w).ker P)
+  diagonal (c w d v P)
+    : p.Rep (W.η.ob ((L.tape c w).obj * (L.tape d v).obj))
+      (fun _ => (L.tape c w).diag (L.tape d v) P)
+      ((L.tape c w).diag (L.tape d v) P)
+  shade (c w) (P : Profile G)
+    : p.Rep (W.η.ob (L.tape c w).obj)
+      (fun n => (L.tape c w).ker (P.rt (shift G n)))
+      ((L.shade c w).ker P)
   clear (c w P) : W.Clear (L.tape c w).obj ((L.shade c w).ker P)
 
 private lemma early [FreeUl U] : Tendsto (shift G) U Z.early :=
@@ -200,14 +201,14 @@ private lemma Rich.mixed (r : Rich L p) [FreeUl U]
 
 end Mixed
 
-public theorem baseService [C08.StarTheory.{0}] [C08.PriceTheory]
-    [C08.CoreTheory] [Pan.Theory] : BaseService := by
+public theorem baseService [C08.StarTheory.{0}] [C08.PriceTheory] [C08.CoreTheory] [Pan.Theory]
+    : BaseService := by
   constructor
   intro W _ _ _ _ _ G hG R _ _ a ha hb L hbase hn hr
   let U := Ultrafilter.of (atTop : Filter ℕ)
   have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
   obtain ⟨z, p, r⟩ := obtain_rich U hn hbase
-  let L' := {L with second := z}
+  let L' := { L with second := z }
   have : L'.Ready := ⟨L.basic, L.algebra, L.clear_diag⟩
   have h : L'.Normal R := ⟨hn.normal⟩
   exact ⟨z, exists_sky hG ha hb h (r.shaded h) (r.mixed h)⟩

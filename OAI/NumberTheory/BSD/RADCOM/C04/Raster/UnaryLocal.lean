@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Sector
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
@@ -78,7 +79,7 @@ lemma indep_packet {t} {f : ι → Box}
   simp_rw [packet_slots]
   exact ((s.tape i).indep_slot_period (h.page i).dim hf hw).prod_left
 
-variable [AngleAPI.{1,0}] (hp : s.E.PGood p)
+variable [AngleAPI.{1, 0}] (hp : s.E.PGood p)
 include hp
 
 lemma indep_packet_red {t} {f : ι → Box}

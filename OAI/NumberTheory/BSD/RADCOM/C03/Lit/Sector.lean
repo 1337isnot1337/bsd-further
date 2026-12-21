@@ -61,7 +61,7 @@ lemma abs_injective : Function.Injective (abs (K := K) (r := r)) := by
 
 def comp (v : AV L r) (i : K →+* L) : AV K r where
   abs := v.abs.comp i.injective
-  isEmb := by obtain ⟨σ,h⟩ := v.isEmb; exact ⟨σ.comp i, fun _ => h _⟩
+  isEmb := by obtain ⟨σ, h⟩ := v.isEmb; exact ⟨σ.comp i, fun _ => h _⟩
 
 @[simp] lemma abs_comp (v : AV L r) (i : K →+* L) (x : K) : (v.comp i).abs x = v.abs (i x) := rfl
 
@@ -73,10 +73,10 @@ lemma Emb.av_surjective : Function.Surjective (av (K := K) (r := r)) := by
   exact ⟨σ, AV.ext fun x => (h x).symm⟩
 
 instance [NumberField K] : Fintype (AV K r) := by
-  classical exact Fintype.ofSurjective _ Emb.av_surjective
+  classical
+  exact Fintype.ofSurjective _ Emb.av_surjective
 
-instance [NumberField K] : Nonempty (AV K r) :=
-  (inferInstance : Nonempty (Emb K r)).map Emb.av
+instance [NumberField K] : Nonempty (AV K r) := (inferInstance : Nonempty (Emb K r)).map Emb.av
 
 def Emb.restr (σ : Emb KB r) (F : NF) : Emb F r := σ.comp (algebraMap _ _)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.CommonBids
 
@@ -26,12 +27,14 @@ open OAI.NumberTheory.BSD.RADCOM.C02 OAI.NumberTheory.RankCircuits
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
-variable {P : Type} [Fintype P] [Nonempty P] {ν : P → ℝ} {R : Rhythm ν}
-  {V : Venue R I D} {k : Contact D} {z : Session V.cold k}
-  {A E : Type 1} {T : Tour V A E} {i : ℕ}
+variable
+  {P : Type} [Fintype P] [Nonempty P]
+  {ν : P → ℝ} {R : Rhythm ν} {V : Venue R I D} {k : Contact D} {z : Session V.cold k} {A E : Type 1}
+  {T : Tour V A E} {i : ℕ}
 
 /-- Expectation at one scale. -/
 def avg (R : Rhythm ν) (i : ℕ) (f : ∀ v, R.Sample i v → ℝ) : ℝ :=
@@ -215,7 +218,7 @@ end Band
 structure Sweep (T : Tour V A E) (k : Contact D) where
   z : Session V.cold k
   band (i : ℕ) : Band V z i
-  step (i v j x) : (band (i+1)).price T true v j x ≤ (band i).nextPrice T x
+  step (i v j x) : (band (i + 1)).price T true v j x ≤ (band i).nextPrice T x
 
 lemma Sweep.make [SliceAPI] [FanBound] (hc : V.Common) (h : T.Ready)
     (k : Contact D) {a : ℝ} (ha : 0 < a) :

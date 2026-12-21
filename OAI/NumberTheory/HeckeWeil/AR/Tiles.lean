@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Panel
@@ -34,8 +35,7 @@ structure Tiles (D : Set (Obj X)) (μ : Measure (X → ℝ)) (c : ℝ) : Prop ex
 
 namespace Stone
 
-def high (w : World (Obj X)) (x : X) : EReal :=
-  ⨆ t : ℝ, ⨆ (_ : w ∈ holds (cut x t)), (t : EReal)
+def high (w : World (Obj X)) (x : X) : EReal := ⨆ t : ℝ, ⨆ (_ : w ∈ holds (cut x t)), (t : EReal)
 
 def score (w : World (Obj X)) (x : X) : ℝ := (high w x).toReal
 

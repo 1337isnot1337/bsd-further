@@ -10,8 +10,9 @@ namespace OAI.NumberTheory.RankCircuits.LT.Kernel
 
 open scoped InnerProductSpace
 
-variable {E H J : Type} [AddCommGroup E] [Module ℂ E]
-  [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable
+  {E H J : Type}
+  [AddCommGroup E] [Module ℂ E] [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 open Module Module.End
 

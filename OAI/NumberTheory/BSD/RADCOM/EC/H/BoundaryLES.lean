@@ -18,22 +18,22 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 namespace Cech
 
 variable (V : Bundle X m) (T : κ → X.Sub)
 
-/-- Comparison from cohomology of a Čech complex (avoiding the
-`HC` wrapper). -/
+/--
+Comparison from cohomology of a Čech complex (avoiding the
+`HC` wrapper).
+-/
 def compare (n : ℕ) : (complex V T).H n →ₗ[A] V.H n :=
   (toH V T n).comp (equiv V T n).symm.toLinearMap
 
-def cls (n : ℕ) : (complex V T).Z n →ₗ[A] V.H n :=
-  (toH V T n).comp (cl V T n)
+def cls (n : ℕ) : (complex V T).Z n →ₗ[A] V.H n := (toH V T n).comp (cl V T n)
 
 variable {T}
 
@@ -72,8 +72,7 @@ namespace Bundle
 open Cech
 variable {V : Bundle X m} {P : Bundle X p} {a : Matrix p m X.Fn}
 variable {W : ι → Space A} {Q : ∀ i, Bundle (W i) q} {b : ∀ i, Matrix q p (W i).Fn}
-variable {ha : a ∈ V.hom P} {u : ∀ i, W i ⟶ X}
-  {hb : ∀ i, b i ∈ (P.pull (u i)).hom (Q i)}
+variable {ha : a ∈ V.hom P} {u : ∀ i, W i ⟶ X} {hb : ∀ i, b i ∈ (P.pull (u i)).hom (Q i)}
 variable {T : κ → X.Sub} {n : ℕ}
 
 namespace ChartSESFamily
@@ -140,7 +139,7 @@ lemma read_pre {Y : Space A} {D : Bundle Y q} {b : Matrix q p Y.Fn}
       b.map (Fn.eval x) * read d w (u x) hx :=
   read_map ((cxPull P T u).f n d) w x hx hb
 
-variable {x : ∀ i, (Q i).H n} {y : V.H (n+1)}
+variable {x : ∀ i, (Q i).H n} {y : V.H (n + 1)}
 variable [X.Admissible]
 
 lemma BoundaryOn.ref [∀ i, (W i).Admissible]

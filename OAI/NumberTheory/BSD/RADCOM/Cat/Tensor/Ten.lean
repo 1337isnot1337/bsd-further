@@ -20,8 +20,7 @@ variable {ι κ A B : Type*} [Monoid A] [Monoid B]
 variable {s t : Finset ι} {f g : ι → A}
 
 /-- Product, ordered via `s.toList`. -/
-def ten (s : Finset ι) (f : ι → A) : A :=
-  (s.toList.map f).prod
+def ten (s : Finset ι) (f : ι → A) : A := (s.toList.map f).prod
 
 lemma ten_congr (hst : s = t) (h : ∀ i ∈ t, f i = g i) :
     s.ten f = t.ten g := by
@@ -42,7 +41,6 @@ lemma ten_const (s : Finset ι) (a : A) : s.ten (fun _ => a) = a ^ s.card := by
 
 @[simp] lemma ten_one (s : Finset ι) : s.ten (fun _ => (1 : A)) = 1 := by
   rw [ten_const, one_pow]
-
 
 /-- Induct on `s.toList` using nodup and membership.
 

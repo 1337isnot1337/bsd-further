@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Kernel
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Exact
@@ -72,22 +73,22 @@ private lemma lift_pair
 
 public theorem divLES : DivLES where
   div {A} _ {X} _ {L M} {u x} hu h hx hz := by
-    have hm : u ∈ (M-(M-L)).sects := by rwa [sub_sub_cancel]
-    obtain ⟨z,e⟩ := (Line.exact_divisor hm (h.divisor hu) ⟨x,hx⟩).mp (Subtype.ext hz)
-    exact ⟨z.val,z.property,congrArg Subtype.val e.symm⟩
+    have hm : u ∈ (M - (M - L)).sects := by rwa [sub_sub_cancel]
+    obtain ⟨z, e⟩ := (Line.exact_divisor hm (h.divisor hu) ⟨x, hx⟩).mp (Subtype.ext hz)
+    exact ⟨z.val, z.property, congrArg Subtype.val e.symm⟩
   cut {A} _ {X} _ {L M} {u} hu h hac hac' := by
-    have hm : u ∈ (M-(M-L)).sects := by rwa [sub_sub_cancel]
+    have hm : u ∈ (M - (M - L)).sects := by rwa [sub_sub_cancel]
     have hd := h.divisor hu
     refine ⟨(hd.chartAffine hu).admissible, ?_, ?_⟩
     · have hles := Line.les hm hd
       intro n hn
-      have hsurj : Function.Surjective (M.Hpull (L.V hu).ι n) :=
-        fun y => (hles.exact_c n y).mp ((hac' _ n.succ_ne_zero).elim _ _)
+      have hsurj : Function.Surjective (M.Hpull (L.V hu).ι n) := fun y =>
+        (hles.exact_c n y).mp ((hac' _ n.succ_ne_zero).elim _ _)
       have := hac n hn
       exact hsurj.subsingleton
     · intro y hy
-      obtain ⟨z,hz⟩ := Line.Γpull_surjective_of_divisor hm hd (hac' _ (by decide)) ⟨y,hy⟩
-      exact ⟨z.val,z.property,congrArg Subtype.val hz⟩
+      obtain ⟨z, hz⟩ := Line.Γpull_surjective_of_divisor hm hd (hac' _ (by decide)) ⟨y, hy⟩
+      exact ⟨z.val, z.property, congrArg Subtype.val hz⟩
   bpf := lift_pair
 
 end OAI.NumberTheory.BSD.RADCOM.AG.Kernel

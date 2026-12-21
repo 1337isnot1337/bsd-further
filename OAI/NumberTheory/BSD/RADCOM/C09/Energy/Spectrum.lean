@@ -26,7 +26,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09.Energy
 open OAI.NumberTheory.HeckeWeil.E1
 
 /-- Laplace interpolation points. -/
-def Grid (s : ℝ) : Prop := ∃ n : ℕ, s = 2 * (n+1)
+def Grid (s : ℝ) : Prop := ∃ n : ℕ, s = 2 * (n + 1)
 
 lemma Grid.gt_one {s : ℝ} (h : Grid s) : 1 < s := by
   obtain ⟨n,rfl⟩ := h
@@ -54,8 +54,7 @@ lemma Remainder.of_series {ι : Type*} [Countable ι]
 /-! ## Gamma -/
 
 /-- Log derivative of gamma factor. Parameters c=d=1 (complex), c=1/2 d=2 (real). -/
-def arch (c d s : ℝ) : ℝ :=
-  (Complex.digamma (((s:ℂ) + c) / d)).re / d
+def arch (c d s : ℝ) : ℝ := (Complex.digamma (((s : ℂ) + c) / d)).re / d
 
 lemma kernel_telescope {c d : ℝ} (hc : 0 < c) (hd : 0 < d) :
     HasSum (fun m : ℕ => 1/(c+m*d) - 1/(c+m*d+d)) (1/c) := by
@@ -197,7 +196,6 @@ lemma center_sum (s : ℝ) :
     ring
   rw [he]
   exact hasSum_sum_of_ne_finset_zero (fun r hr => ite_eq_right (Root.mem_atVal.not.mp hr))
-
 
 lemma zeros_remainder :
     Remainder (fun s => (logDeriv X s).re - m/s) := by

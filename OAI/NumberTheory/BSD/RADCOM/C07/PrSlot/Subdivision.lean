@@ -14,15 +14,14 @@ variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} (F : PhaseRF W S G)
 /-- Coarse formula. -/
 public structure Coarse : Prop extends F.KernelLaw where
   pos : 0 < F.fam.ρ
-  charge {P} (h : F.Regular P) (B w) :
-    F.charge B w P = ↑(W.d (F.PS B P w) / F.fam.ρ : ℝ)
-  affine {P} (h : F.Regular P) (B w t) :
-    W.d (F.PS B P (w+t)) = W.d (F.PS B P w) + t * (F.prSlot B P).speed
-  bounds {P} (h : F.Regular P) {B : Box} (hp : P ≤ B.profile) :
-    B.nuLo * (F.fam.ρ * F.intensity.m P) ≤ (F.prSlot B P).speed ∧
-    (F.prSlot B P).speed ≤ B.nuHi * (F.fam.ρ * F.intensity.m P)
-  le {A B : Box} (a : A ≤ B) {P} (hp : P ≤ A.profile) (h : F.Regular P) (w : ℝ) :
-    W.d (F.PS B P w) ≤ W.d (F.PS A P w)
+  charge {P} (h : F.Regular P) (B w) : F.charge B w P = ↑(W.d (F.PS B P w) / F.fam.ρ : ℝ)
+  affine {P} (h : F.Regular P) (B w t)
+    : W.d (F.PS B P (w + t)) = W.d (F.PS B P w) + t * (F.prSlot B P).speed
+  bounds {P} (h : F.Regular P) {B : Box} (hp : P ≤ B.profile)
+    : B.nuLo * (F.fam.ρ * F.intensity.m P) ≤ (F.prSlot B P).speed
+      ∧ (F.prSlot B P).speed ≤ B.nuHi * (F.fam.ρ * F.intensity.m P)
+  le {A B : Box} (a : A ≤ B) {P} (hp : P ≤ A.profile) (h : F.Regular P) (w : ℝ)
+    : W.d (F.PS B P w) ≤ W.d (F.PS A P w)
 
 namespace KernelLaw
 variable {F} (h : F.KernelLaw) {P Q : Profile G}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Zones
 
@@ -11,7 +12,8 @@ namespace OAI.NumberTheory.RankCircuits.LT.Match
 open XL.Auto Amp Filter Topology
 open scoped Classical
 
-variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
+variable
+  {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
   {S : Set Nat.Primes} {t : Flight F E}
 
 namespace Setup

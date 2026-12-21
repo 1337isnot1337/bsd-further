@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Thumb
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Visual
@@ -80,8 +81,8 @@ lemma independent_cyl {d : Dim T.M} (hw : B.mass ≤ w) (g) (x : κ → Row d)
 namespace Page.Valid
 
 open MeasureTheory
-variable [JetRowThm] {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
-    {p : Page T E ι} (hp : p.Valid)
+variable
+  [JetRowThm] {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι} (hp : p.Valid)
 
 include hp
 

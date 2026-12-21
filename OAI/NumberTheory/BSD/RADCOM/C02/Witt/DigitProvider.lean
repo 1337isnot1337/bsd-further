@@ -98,8 +98,7 @@ lemma denom_pos (M : WeightPlan) (i : ℕ) :
 
 /-- Normalized cost of depth on the whole register at this sample. -/
 def charge (D : Digit p M) (s : ℝ) (i : ℕ) : ℝ :=
-  Mesh.avg (fun m : Mesh p i => weight p (D.reg i) * m.depth s) /
-    ((n i : ℝ)^2 * M.val i)
+  Mesh.avg (fun m : Mesh p i => weight p (D.reg i) * m.depth s) / ((n i : ℝ) ^ 2 * M.val i)
 
 lemma charge_eq (D : Digit p M) (s : ℝ) (i : ℕ) :
     charge D s i = Mesh.avg (fun m : Mesh p i => m.r) *
@@ -265,12 +264,14 @@ public theorem digitAPI : DigitAPI where
   val_inf := val_inf
   val_shift x _ hs := val_shift x hs
   val_pull D _ f y := val_pull D f y
-  pull_shear h g hg := same (by
-    filter_upwards [(Digit.Pos.le_iff ..).mp h] with i hi m
-    rw [val_pull, val_prod]
-    exact shear (hi m) (g i) (hg i))
-  twist_sup x y f g hg := same (Eventually.of_forall (fun i m => by
-    rw [val_sup, val_pull, val_prod, val_prod, val_prod, val_sup, val_pull]
-    exact twist _ _ (f i) (g i) (hg i)))
+  pull_shear h g hg :=
+    same (by
+      filter_upwards [(Digit.Pos.le_iff ..).mp h] with i hi m
+      rw [val_pull, val_prod]
+      exact shear (hi m) (g i) (hg i))
+  twist_sup x y f g hg :=
+    same (Eventually.of_forall (fun i m => by
+      rw [val_sup, val_pull, val_prod, val_prod, val_prod, val_sup, val_pull]
+      exact twist _ _ (f i) (g i) (hg i)))
 
 end OAI.NumberTheory.BSD.RADCOM.Witt

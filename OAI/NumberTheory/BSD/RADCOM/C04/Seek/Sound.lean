@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Rank
 
@@ -7,7 +8,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Rank
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Find
 
-open Filter Topology Real OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness C04.Join MeasureTheory
+open Filter Topology Real OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness C04.Join
+  MeasureTheory
 
 lemma gap_clip_restr {L : Type*} [RankLat L] (U : L) (f : F L) {a b : ℝ} (h : a ≤ b) :
     (∫ t in a..b, gap U (cut f t)) = len U * b - len (clip (restr U f) a b) := by

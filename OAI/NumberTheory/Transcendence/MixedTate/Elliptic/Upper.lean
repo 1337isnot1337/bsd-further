@@ -284,7 +284,7 @@ lemma surj_j : Function.Surjective j := by
 
 /-! ### Exponential notation -/
 
-def ex (z : ℂ) : ℂ := Complex.exp (ω*z)
+def ex (z : ℂ) : ℂ := Complex.exp (ω * z)
 
 lemma ex_add (z t : ℂ) : ex (z+t) = ex z * ex t := by
   rw [ex, mul_add, Complex.exp_add]; rfl

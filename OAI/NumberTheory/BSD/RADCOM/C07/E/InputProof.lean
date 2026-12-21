@@ -23,7 +23,6 @@ namespace Rotation
 
 variable {B : EvalBase} {G : QGroup} {R : Rotation B G}
 
-
 lemma Haar.mass_band (h : R.Haar) (a b : ℝ) :
     ∃ C, ∀ᶠ n in atTop,
       ∑ p ∈ B.bandPrimes n a b, pWeight p ≤ C := by
@@ -36,7 +35,6 @@ lemma Haar.mass_band (h : R.Haar) (a b : ℝ) :
   change B.β (B.band n a b) < c at hn
   rw [B.β_band, ← ENNReal.ofReal_sum_of_nonneg (fun _ _ => (pWeight_pos _).le)] at hn
   exact (ENNReal.ofReal_le_iff_le_toReal hfin.ne).mp hn.le
-
 
 lemma Germ.tendsto_zero_of_log_bound (g : R.Germ) (h : R.Haar)
     {obs : B.Site → ℝ} (hn : ∀ x, 0 ≤ obs x)
@@ -71,8 +69,7 @@ end Rotation
 
 namespace PhaseRF
 
-variable [EvalTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
-  {F : PhaseRF W S G}
+variable [EvalTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
 
 lemma integrable_len (p : S) (X : W.C.Cut) :
     Integrable (fun ω => ω.len X) (W.place p.val).law :=
@@ -87,7 +84,6 @@ namespace Valid
 
 variable [SlotTheory] (h : F.Valid)
 include h
-
 
 lemma integral_shortfall (p : S) {w : ℝ} {B : Box} (hw : B.mass ≤ w)
     {d} (hd : 0 ≤ d) :
@@ -106,7 +102,6 @@ lemma integral_shortfall (p : S) {w : ℝ} {B : Box} (hw : B.mass ≤ w)
   rw [integral_sub (integrable_const _) (integrable_len p _), integral_const,
     probReal_univ, one_smul, v.integral_len hl hi, Coh.Place.defect, he,
     show v.weight = _ from W.place_weight _, div_one, one_mul]
-
 
 variable {R : Rotation (W.evalBase S) G}
 
@@ -164,7 +159,6 @@ lemma tendsto_shortfall_low (g : R.Germ) (hR : R.Haar)
 
 end Valid
 
-
 /-! ## Fusion -/
 
 namespace Prefull
@@ -193,7 +187,6 @@ lemma tendsto_shift_dist (g : R.Germ) (Q : Profile G) :
     ring
   rw [e, ← Profile.rt_rt, ← Profile.rt_rt, Profile.dist_rt]
   rfl
-
 
 variable [KernelTheory] (h : F.Prefull R)
 include h
@@ -234,7 +227,6 @@ lemma fusion (g : R.Germ) (w : ℝ) (I : Band) {U : Set (Z G)} (hU : MeasurableS
       (mul_nonneg hb hp.le) _ _ _ _ _ _).trans (add_le_add le_rfl (add_le_add
         (h.toSeeded.hermite ω w I hU ha ht hr hb hB hD hd hw) le_rfl))
 
-
 lemma interpolation (w : ℝ) : (F.kernel w).Interpolation R.rotor := by
   intro g M hM
   rcases le_or_gt w 0 with hw | hw
@@ -250,7 +242,6 @@ lemma interpolation (w : ℝ) : (F.kernel w).Interpolation R.rotor := by
   rw [Box.mass, I.h_box_of_nonneg hr.1]
   exact (mul_le_mul_of_nonneg_right hr.2 I.ell_pos.le).trans
     ((le_div_iff₀' hM).mp (hlen.le.trans (min_le_right ..)))
-
 
 lemma supply [ST.UpgradeService] (w : ℝ) : (F.kernel w).Input R.rotor where
   neutral := h.rf.neutral_T w
@@ -278,9 +269,8 @@ lemma supply [ST.UpgradeService] (w : ℝ) : (F.kernel w).Input R.rotor where
 
 end Prefull
 
-
-public theorem inputThm [KernelTheory] [LocalTheory] [SlotTheory] [ST.UpgradeService] :
-    InputThm where
+public theorem inputThm [KernelTheory] [LocalTheory] [SlotTheory] [ST.UpgradeService]
+    : InputThm where
   input h := h.supply
 
 end PhaseRF

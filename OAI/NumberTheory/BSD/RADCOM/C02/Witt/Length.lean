@@ -13,10 +13,10 @@ open OAI.NumberTheory.RankCircuits
 
 open Length
 
-variable {p : Nat.Primes} {M : Type*} [AddCommGroup M] [Module (Ainf p) M]
+variable
+  {p : Nat.Primes} {M : Type*} [AddCommGroup M] [Module (Ainf p) M]
   {t : Prop} {L U V : Submodule (Ainf p) M} {a b c : ℝ}
-variable {N : Type*} [AddCommGroup N] [Module (Ainf p) N]
-  {L' U' : Submodule (Ainf p) N}
+variable {N : Type*} [AddCommGroup N] [Module (Ainf p) N] {L' U' : Submodule (Ainf p) N}
 
 lemma Length.Chain.sized (h : Chain t L U a) : Sized L U :=
   ⟨_,h.loose⟩
@@ -47,39 +47,41 @@ lemma len_eq_of_right (l : Link L U L' U') (h : Sized L' U') : len L U = len L' 
   (l.symm.len_eq h).symm
 
 /-- If f maps U onto the target interval modulo L'. -/
-@[no_expose] def onto (f : M →ₗ[Ainf p] N)
-    (ho : ∀ y : N, ∃ x ∈ U, y - f x ∈ L') :
-    Link (U ⊓ L'.comap f) U L' ⊤ :=
-  linear f inf_le_left le_top (fun _ _ => trivial)
+@[no_expose]
+def onto (f : M →ₗ[Ainf p] N) (ho : ∀ y : N, ∃ x ∈ U, y - f x ∈ L')
+    : Link (U ⊓ L'.comap f) U L' ⊤ :=
+  linear f inf_le_left le_top
+    (fun _ _ => trivial)
     (fun x hx => by rw [Submodule.mem_inf, Submodule.mem_comap, and_iff_right hx])
     (fun y _ => ho y)
 
 /-- Comap under surjection. -/
-@[no_expose] def comap (f : M →ₗ[Ainf p] N) (hf : Function.Surjective f)
-    (L' : Submodule (Ainf p) N) :
-    Link (L'.comap f) ⊤ L' ⊤ := by
+@[no_expose]
+def comap (f : M →ₗ[Ainf p] N) (hf : Function.Surjective f) (L' : Submodule (Ainf p) N)
+    : Link (L'.comap f) ⊤ L' ⊤ := by
   rw [← top_inf_eq (L'.comap f)]
   apply onto f
   intro y
-  obtain ⟨x,rfl⟩ := hf y
-  exact ⟨x,trivial, by simp⟩
+  obtain ⟨x, rfl⟩ := hf y
+  exact ⟨x, trivial, by simp⟩
 
-@[no_expose] def ker (f : M →ₗ[Ainf p] N) (hf : Function.Surjective f) :
-    Link (LinearMap.ker f) ⊤ (⊥ : Submodule (Ainf p) N) ⊤ :=
+@[no_expose]
+def ker (f : M →ₗ[Ainf p] N) (hf : Function.Surjective f)
+    : Link (LinearMap.ker f) ⊤ (⊥ : Submodule (Ainf p) N) ⊤ :=
   comap f hf ⊥
 
 /-- Injective map. -/
-@[no_expose] def map (f : M →ₗ[Ainf p] N) (hf : Function.Injective f)
-    (hle : L ≤ U) :
-    Link L U (L.map f) (U.map f) := by
-  refine linear f hle (Submodule.map_mono hle)
-    (fun x hx => Submodule.mem_map.mpr ⟨x,hx,rfl⟩) ?_ ?_
+@[no_expose]
+def map (f : M →ₗ[Ainf p] N) (hf : Function.Injective f) (hle : L ≤ U)
+    : Link L U (L.map f) (U.map f) := by
+  refine
+    linear f hle (Submodule.map_mono hle) (fun x hx => Submodule.mem_map.mpr ⟨x, hx, rfl⟩) ?_ ?_
   · intro x _
     rw [Submodule.mem_map]
     simp [hf.eq_iff]
   · intro y hy
-    obtain ⟨x,hx,rfl⟩ := Submodule.mem_map.mp hy
-    exact ⟨x,hx, by simp⟩
+    obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.mp hy
+    exact ⟨x, hx, by simp⟩
 
 end Length.Link
 

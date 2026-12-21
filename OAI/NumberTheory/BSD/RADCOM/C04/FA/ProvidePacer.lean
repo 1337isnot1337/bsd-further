@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Pace
 import OAI.NumberTheory.BSD.RADCOM.C04.IndexExists
@@ -38,7 +39,7 @@ variable {ι : Type} [Fintype ι]
 
 /-- Box sums in directions δ. -/
 def cube (δ : ι → TI) (n : ℕ) : Finset TI :=
-  univ.image fun k : ι → Fin (n+1) => ∑ i, (k i).val • δ i
+  univ.image fun k : ι → Fin (n + 1) => ∑ i, (k i).val • δ i
 
 lemma cube_nonempty (δ : ι → TI) (n) : (cube δ n).Nonempty :=
   univ_nonempty.image _
@@ -91,7 +92,7 @@ variable {P : GoodSet} {g : ℕ}
 abbrev Leg (P : GoodSet) (g : ℕ) := TI.Legal (· ∈ P) (range g)
 
 /-- Maximum padded width (for a triple with R=M+1, W=M). -/
-def cap (g M : ℕ) : Width := ((M:ℝ) • HMat.diagId (range g), M)
+def cap (g M : ℕ) : Width := ((M : ℝ) • HMat.diagId (range g), M)
 
 /-- Width lives on g axes. -/
 def Here (g : ℕ) (X : Width) := Allowed X ∧ X.1.On (range g)
@@ -134,11 +135,9 @@ structure Arrow (P : GoodSet) where
   e : TI
   edge : Edge P X Y e
 
-def unit (P) {X} (h : Allowed X) : Arrow P :=
-  ⟨X, X, 0, h, h, ⟨∅, TI.Legal.zero⟩, by simp⟩
+def unit (P) {X} (h : Allowed X) : Arrow P := ⟨X, X, 0, h, h, ⟨∅, TI.Legal.zero⟩, by simp⟩
 
-def states (S : Finset (Arrow P)) : Finset Width :=
-  S.image Arrow.X ∪ S.image Arrow.Y
+def states (S : Finset (Arrow P)) : Finset Width := S.image Arrow.X ∪ S.image Arrow.Y
 
 lemma state_allowed {S : Finset (Arrow P)} {X} (h : X ∈ states S) : Allowed X := by
   rw [states, mem_union, mem_image, mem_image] at h
@@ -153,8 +152,7 @@ lemma state_tgt {S : Finset (Arrow P)} {i} (h : i ∈ S) : i.Y ∈ states S :=
   mem_union_right _ (mem_image_of_mem _ h)
 
 /-- An integer grade strictly increasing across each nonidentity arrow. -/
-def grade (S : Finset (Arrow P)) (X : Width) : ℕ :=
-  #((states S).filter (· ≤ X))
+def grade (S : Finset (Arrow P)) (X : Width) : ℕ := #((states S).filter (· ≤ X))
 
 lemma grade_le (S : Finset (Arrow P)) (X) : grade S X ≤ #(states S) :=
   card_filter_le ..
@@ -233,8 +231,7 @@ lemma batches (S : Finset (Arrow P)) {r : ℝ} (hr : 1 < r) :
     abel
 
 /-- Final triple for a given cap. -/
-def triple (g M : ℕ) (hg : 0 < g) (hM : 0 < M) : Triple :=
-  ⟨g, M+1, M, hg, Nat.succ_pos _, hM⟩
+def triple (g M : ℕ) (hg : 0 < g) (hM : 0 < M) : Triple := ⟨g, M + 1, M, hg, Nat.succ_pos _, hM⟩
 
 lemma cap_fit {g M} (hg hM) {X x} (hx : TI.wt x = cap g M - X) :
     let t := triple g M hg hM

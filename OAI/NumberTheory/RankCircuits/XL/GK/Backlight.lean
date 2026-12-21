@@ -87,7 +87,7 @@ lemma uniform_tint {L : Subfield ℂ} [NumberField L] {g : ℂ⟦X⟧}
 variable {N : ℕ} [NeZero N]
 
 def Dimmer (N : ℕ) (u : ℂ) : Prop :=
-  u ≠ 0 ∧ ∀ σ : Gal(ℂ/ℚ), ‖σ u‖ ≤ Real.exp (1/(2*(N:ℝ)^4))
+  u ≠ 0 ∧ ∀ σ : Gal(ℂ/ℚ), ‖σ u‖ ≤ Real.exp (1 / (2 * (N : ℝ) ^ 4))
 
 lemma dimmer_of (hn : (10:ℝ) ≤ N) {p : Primes} (hp : p.val ≤ N)
     {u : ℂ} (hu : u ^ (N^10) = p.val ^ 2) : Dimmer N u := by
@@ -156,7 +156,6 @@ lemma same_black (hn : (10:ℝ) ≤ N)
     _ < _ := by
       rw [← mul_one (A:ℝ),Real.exp_nat_mul]
       exact pow_lt_pow_left₀ (by linarith [Real.exp_one_lt_three]) (Real.exp_pos _).le ha.ne'
-
 
 /-- If differences are low-cost, distinct rows are distinguishable. -/
 lemma bright_rows (hn : (10:ℝ) ≤ N)

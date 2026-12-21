@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Inoculate
@@ -94,7 +95,7 @@ lemma clear_float : E.Clear (4 + (J.k : ℝ)^64) (J.incl J.float) := by
     rw [inoculant_unit]
     exact E.one_le_allow _ (by positivity)
 
-variable (x : Grid J.d) (hz : E.Clear ((J.k : ℝ)^64) (E.T.zeta (x + J.b)))
+variable (x : Grid J.d) (hz : E.Clear ((J.k : ℝ) ^ 64) (E.T.zeta (x + J.b)))
 include hz
 
 lemma clear_drop : E.Clear ((J.k : ℝ)^100) (J.incl (J.drop x)) := by

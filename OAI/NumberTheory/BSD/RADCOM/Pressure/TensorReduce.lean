@@ -28,14 +28,15 @@ structure PSlopeAction (W : Coh) (S A B : W.C.Ob) (f : W.G.Cut → W.G.Cut) : Pr
   source : W.Bundle A
   target : W.Bundle B
   len_apply {X} (hx : X ≤ (W.η.ob A).full) : len (f X) = W.r S * len X
-  slope_fin {n : ℕ} {p : Pens (Fin n) W.G.Cut} (hp : p.Nonneg)
-    (hle : ∀ i, p.tgt i ≤ (W.η.ob A).full) :
-    ((W.D B).penalize (p.map f)).slope = W.slope S * ((W.D A).penalize p).slope
+  slope_fin
+    {n : ℕ} {p : Pens (Fin n) W.G.Cut} (hp : p.Nonneg) (hle : ∀ i, p.tgt i ≤ (W.η.ob A).full)
+    : ((W.D B).penalize (p.map f)).slope = W.slope S * ((W.D A).penalize p).slope
 end
 
-variable {W : Coh} [W.Metric] {S A B : W.C.Ob} {f : W.G.Cut → W.G.Cut}
-  {ι : Type*} [Fintype ι] {p : Pens ι W.G.Cut}
-
+variable
+  {W : Coh} [W.Metric]
+  {S A B : W.C.Ob} {f : W.G.Cut → W.G.Cut} {ι : Type*} [Fintype ι]
+  {p : Pens ι W.G.Cut}
 
 private lemma integralNeutral (h : W.Neutral S) (F : ℝ → ℝ) :
     ∫ z, F z ∂(W.slope S).μ = W.r S * F 0 := by

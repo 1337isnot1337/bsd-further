@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.LP.Exchange
@@ -11,21 +12,23 @@ namespace OAI.NumberTheory.RankCircuits.Sharp.LP
 open Real Finset
 namespace Integral
 
-/-- Partitions. Gaps `z*s` occurring in exchange will move by a natural
-number of cells. Two ranges: the low range includes extra end cells. -/
+/--
+Partitions. Gaps `z*s` occurring in exchange will move by a natural
+number of cells. Two ranges: the low range includes extra end cells.
+-/
 structure Grid (z : ℝ) where
   hz : 0 < z
-  small : z ≤ 1/2
+  small : z ≤ 1 / 2
   N : ℕ
   q : ℕ
   qpos : 0 < q
-  ratio : z*q = 2^N
+  ratio : z * q = 2 ^ N
 
 variable {z : ℝ}
 namespace Grid
-def scale (g : Grid z) (i : ℕ) := z^2 / 2^g.N * 2^i
+def scale (g : Grid z) (i : ℕ) := z ^ 2 / 2 ^ g.N * 2 ^ i
 def point (g : Grid z) (j : ℕ) := z * g.scale 0 * j
-def total (g : Grid z) : ℕ := g.q + 2^g.N
+def total (g : Grid z) : ℕ := g.q + 2 ^ g.N
 
 lemma total_eq (g : Grid z) : (g.total : ℝ) = (1+z)*g.q := by
   unfold total
@@ -79,8 +82,8 @@ lemma sum_shift {m q r : ℕ} (hr : q + r ≤ m) {f t : ℕ → ℝ}
       rw [mem_range] at hi ⊢; omega) (fun j hj _ => ht j (mem_range.mp hj))
 
 def gap (g : Grid z) (K : ℝ) (H L : ℝ → Set Pair) (s : ℝ) :=
-  (∑ j ∈ range g.q, margin K z (H (g.point j)) s) -
-  (∑ j ∈ range g.total, B (L (g.point j)) ((1-z)*s))
+  (∑ j ∈ range g.q, margin K z (H (g.point j)) s)
+    - (∑ j ∈ range g.total, B (L (g.point j)) ((1-z)*s))
 
 variable {K X : ℝ} {H L : ℝ → Set Pair}
 

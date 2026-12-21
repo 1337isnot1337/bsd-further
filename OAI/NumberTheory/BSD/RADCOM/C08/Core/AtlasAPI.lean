@@ -35,8 +35,8 @@ variable {C : Sheet} [C.Length]
   congrArg₂ (· - ·) (ulen_const u X) (ulen_const u (X ⊓ Y))
 
 /-- Ultralimit of distances. -/
-@[expose] def udist (u : Ultrafilter ℝ) (x y : ℝ → C.Cut) : ℝ :=
-  ugap u x y + ugap u y x
+@[expose]
+def udist (u : Ultrafilter ℝ) (x y : ℝ → C.Cut) : ℝ := ugap u x y + ugap u y x
 
 @[simp] lemma udist_const (u : Ultrafilter ℝ) (X Y : C.Cut) :
     udist u (fun _ => X) (fun _ => Y) = dist X Y := by

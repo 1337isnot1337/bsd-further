@@ -36,7 +36,6 @@ lemma mark.sum {p : Prop} {s : Finset I} {q : I → Prop}
   rw [mark.zero hp]
   exact sum_nonneg fun _ _ ↦ mark.nn
 
-
 lemma sum_mark (s : Finset I) (p : I → Prop) [DecidablePred p] :
     ∑ i ∈ s, mark (p i) = #({i ∈ s | p i}) := by
   rw [← sum_boole]
@@ -60,8 +59,7 @@ variable {d : ℕ} {τ : ℝ} [Fintype I]
 
 /-- Weak expansion: no large rectangle avoiding edges. -/
 def Web.Hits (G : Web I d) (τ : ℝ) : Prop :=
-  ∀ (A B : I → Prop), (∀ i j, j ∈ G.nb i → ¬(A i ∧ B j)) →
-    𝔼 i, 𝔼 j, mark (A i ∧ B j) ≤ τ
+  ∀ (A B : I → Prop), (∀ i j, j ∈ G.nb i → ¬(A i ∧ B j)) → 𝔼 i, 𝔼 j, mark (A i ∧ B j) ≤ τ
 
 variable [Nonempty I]
 
@@ -77,7 +75,6 @@ lemma Web.Hits.bound {G : Web I d} (g : G.Hits τ) (A B : I → Prop) :
   rw [← Fintype.expect_const (ι := I) (mark (bad i)), ← expect_add_distrib]
   refine expect_le_expect fun j _ ↦ mark.or fun ⟨hi, hj⟩ ↦ ?_
   exact or_iff_not_imp_right.mpr fun h ↦ ⟨⟨hi, h⟩, hj⟩
-
 
 /-- Hitting set for events of density ≥ τ, by counting length-`k` tuples. -/
 private lemma greedy (ok : I → J → Prop)
@@ -195,18 +192,18 @@ private lemma web_aux (hτ : τ ≤ 1) (hb : (1-τ)^b < (1/4 : ℝ))
   linarith only [T,hb]
 
 /-- Arbitrarily large weak expanders of uniformly bounded degree. -/
-theorem Web.exists_hits (hτ : 0 < τ) :
-    ∃ d, ∀ (I : Type*) [Fintype I] [Nonempty I], ∃ G : Web I d, G.Hits τ := by
-  let x := min (τ/3) 1
+theorem Web.exists_hits (hτ : 0 < τ)
+    : ∃ d, ∀ (I : Type*) [Fintype I] [Nonempty I], ∃ G : Web I d, G.Hits τ := by
+  let x := min (τ / 3) 1
   have hx : 0 < x := by unfold x; positivity
-  obtain ⟨b,hb⟩ := exists_pow_lt_of_lt_one (show (0:ℝ) < 1/4 by norm_num)
-    (show 1 - x < 1 by linarith)
-  obtain ⟨d,hd⟩ := exists_nat_gt (2 * b / x)
-  have hd' : (0:ℝ) < d := lt_of_le_of_lt (by positivity) hd
-  refine ⟨d+1, fun I _ _ ↦ ?_⟩
-  obtain ⟨G,h⟩ := web_aux (I := I) (show x ≤ 1 from min_le_right ..) hb
-    (Nat.cast_pos.mp hd') ((div_lt_iff₀ hx).mp hd).le
-  exact ⟨G, fun A B he ↦ (h A B he).trans
-    (by linarith only [show x ≤ τ/3 from min_le_left ..])⟩
+  obtain ⟨b, hb⟩ :=
+    exists_pow_lt_of_lt_one (show (0 : ℝ) < 1 / 4 by norm_num) (show 1 - x < 1 by linarith)
+  obtain ⟨d, hd⟩ := exists_nat_gt (2 * b / x)
+  have hd' : (0 : ℝ) < d := lt_of_le_of_lt (by positivity) hd
+  refine ⟨d + 1, fun I _ _ ↦ ?_⟩
+  obtain ⟨G, h⟩ :=
+    web_aux (I := I) (show x ≤ 1 from min_le_right ..) hb (Nat.cast_pos.mp hd')
+      ((div_lt_iff₀ hx).mp hd).le
+  exact ⟨G, fun A B he ↦ (h A B he).trans (by linarith only [show x ≤ τ/3 from min_le_left ..])⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C08.Approx

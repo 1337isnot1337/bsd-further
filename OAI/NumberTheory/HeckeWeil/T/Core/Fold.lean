@@ -37,22 +37,26 @@ def DisjointFamily (s : Finset E) (V : View E X) (T : I → X → K) : Prop :=
 /-- Soft sum upper bound at width w. -/
 structure Fold (p : Book E K) (s : Finset E) (w : ℝ) : Prop where
   nonneg : 0 ≤ w
-  bound {X I : Type} [Finite X] [Fintype I] {L : Layout E X}
-      (hL : L.supp ⊆ s) (T : I → X → K) :
-    p.val L (∑ i, T i) ≤ soft w (fun i => p.val L (T i))
+  bound {X I : Type} [Finite X] [Fintype I] {L : Layout E X} (hL : L.supp ⊆ s) (T : I → X → K)
+    : p.val L (∑ i, T i) ≤ soft w (fun i => p.val L (T i))
 
 /-- Cheaper-to-check version with a maximum and log-cardinality penalty. -/
 structure Crude (p : Book E K) (s : Finset E) (w : ℝ) : Prop where
   nonneg : 0 ≤ w
-  bound {X I : Type} [Finite X] [Fintype I] {L : Layout E X}
-      (hL : L.supp ⊆ s) (T : I → X → K) {c} (hb : ∀ i, p.val L (T i) ≤ c) :
-    p.val L (∑ i, T i) ≤ c + ↑(w * Real.log (Nat.card I))
+  bound
+    {X I : Type} [Finite X] [Fintype I]
+    {L : Layout E X} (hL : L.supp ⊆ s)
+    (T : I → X → K)
+    {c} (hb : ∀ i, p.val L (T i) ≤ c)
+    : p.val L (∑ i, T i) ≤ c + ↑(w * Real.log (Nat.card I))
 
 /-- Equality for disjoint sums. -/
 structure Split (p : Book E K) (s : Finset E) (w : ℝ) : Prop where
-  direct {X I : Type} [Finite X] [Fintype I] {L : Layout E X}
-      (hL : L.supp ⊆ s) {T : I → X → K} (hd : IsBlock s L T) :
-    p.val L (∑ i, T i) = soft w (fun i => p.val L (T i))
+  direct
+    {X I : Type} [Finite X] [Fintype I]
+    {L : Layout E X} (hL : L.supp ⊆ s)
+    {T : I → X → K} (hd : IsBlock s L T)
+    : p.val L (∑ i, T i) = soft w (fun i => p.val L (T i))
 
 variable {s : Finset E} {w : ℝ} {V : View E X}
 

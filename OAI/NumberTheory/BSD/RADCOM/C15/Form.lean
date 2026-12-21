@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.BinaryForm
 public import OAI.NumberTheory.BSD.RADCOM.C15.ChargeBlocks
@@ -34,16 +35,13 @@ def cost (E : Curve) := 9 + |pencilCost E|
 
 def tick : ℚ := 1 / (d.deg * F.h)
 
-def raw : E.world.Fn :=
-  binary F.f F.h (d.pencil E i false) (d.pencil E i true)
+def raw : E.world.Fn := binary F.f F.h (d.pencil E i false) (d.pencil E i true)
 
 def tickMult : LitMult E := bake (F.raw d E i) (F.tick d)
 
-def word (l : List (Option KB)) : LitMult E :=
-  (l.map fun α => d.ell E i α (F.tick d)).prod
+def word (l : List (Option KB)) : LitMult E := (l.map fun α => d.ell E i α (F.tick d)).prod
 
-abbrev tickKey : Key E :=
-  ⟨(QMat.unitRow i).sq, F.tickMult d E i⟩
+abbrev tickKey : Key E := ⟨(QMat.unitRow i).sq, F.tickMult d E i⟩
 
 lemma cost_pos : 0 < cost E := by unfold cost; positivity
 

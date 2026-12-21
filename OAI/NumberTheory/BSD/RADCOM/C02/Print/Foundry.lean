@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Factory
@@ -18,9 +19,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.Print.Table
 open Stamp Filter OAI.NumberTheory.HeckeWeil.T PP Moment Layout
 open scoped Classical Topology ENNReal
 
-variable {I : Type 1} {K τ : Type} [Field K] [CharZero K] {A B : Rows I} {L M : Layout τ}
-    {S : Setup K I} {s : Spec S} {D : Decor τ}
-    (T : Table S) (r : Ribbon s D) (J : ℝ)
+variable
+  {I : Type 1} {K τ : Type} [Field K] [CharZero K]
+  {A B : Rows I} {L M : Layout τ} {S : Setup K I} {s : Spec S} {D : Decor τ}
+  (T : Table S) (r : Ribbon s D)
+  (J : ℝ)
 
 lemma ruler_double {U : Ultrafilter I} (x : WithBot (Money U)) (hJ : 0 < J) :
     Money.ruler J (x+x) = Money.ruler (J/2) x := by
@@ -43,11 +46,9 @@ lemma ruler_half {U : Ultrafilter I} (x y : WithBot (Money U)) (hJ : 0 < J) :
 
 variable [Nonempty I]
 
-def bond : T.Bond D :=
-  ⟨fun _ _ => ⟨fun x y J => Money.ruler J (T.bill r J x y)⟩⟩
+def bond : T.Bond D := ⟨fun _ _ => ⟨fun x y J => Money.ruler J (T.bill r J x y)⟩⟩
 
-def weight (s : Spec S) (J : ℝ) (A : Rows I) : Money s.u :=
-  Money.cast s.u (J * Real.log (mass A))
+def weight (s : Spec S) (J : ℝ) (A : Rows I) : Money s.u := Money.cast s.u (J * Real.log (mass A))
 
 lemma weight_prod :
     weight s J (A.prod B) = weight s J A + weight s J B := by
@@ -72,8 +73,7 @@ variable (g : Money s.u)
 def rate (x : T.X A) (y : T.Y D A L) :=
   Money.ruler (U := s.u) J (T.bill r J x y + ↑(weight s J A + g))
 
-def gauge : Scale (T.left τ) (T.right D) :=
-  fun _ _ x y => T.rate r J g x y
+def gauge : Scale (T.left τ) (T.right D) := fun _ _ x y => T.rate r J g x y
 
 lemma rate_zero (hJ : 0 < J) (x : T.X A) (y : T.Y D A L) :
     T.rate r J 0 x y = ENNReal.ofReal (mass A) * Money.ruler J (T.bill r J x y) := by

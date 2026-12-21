@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.North.Pole
@@ -15,13 +16,13 @@ open scoped Classical
 open North Topology Filter
 
 @[no_expose]
-def salute (n : ℕ) [NeZero n] : GQ →* (ZMod n)ˣ :=
-  (Auto.UnitHat.res n).comp cyclHat
+def salute (n : ℕ) [NeZero n] : GQ →* (ZMod n)ˣ := (Auto.UnitHat.res n).comp cyclHat
 
 variable (n : ℕ) [NeZero n]
 
-def locked : Finset Nat.Primes := (Nat.primeFactors n).attach.image
-  (fun p ↦ (⟨p.val,Nat.prime_of_mem_primeFactors p.prop⟩ : Nat.Primes))
+def locked : Finset Nat.Primes :=
+  (Nat.primeFactors n).attach.image
+    (fun p ↦ (⟨p.val, Nat.prime_of_mem_primeFactors p.prop⟩ : Nat.Primes))
 
 lemma mem_locked {p : Nat.Primes} : p ∈ locked n ↔ p.val ∣ n := by
   rw [locked, Finset.mem_image]

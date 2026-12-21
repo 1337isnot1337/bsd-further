@@ -72,8 +72,10 @@ lemma GeoConvex.mul (hf : GeoConvex f) {c : ℝ} (hc : 0 ≤ c) :
 
 /-- 1-strong convexity. -/
 def StrongCost (f : X → WithTop ℝ) : Prop :=
-  ∀ ⦃x y : X⦄ ⦃a b : ℝ⦄, f x ≤ a → f y ≤ b → ∀ t : I,
-    f (chord x y t) ≤ ↑((1 - (t : ℝ)) * a + t * b - (1 - (t : ℝ)) * t * dist x y ^ 2 / 2 : ℝ)
+  ∀ ⦃x y : X⦄ ⦃a b : ℝ⦄,
+    f x ≤ a → f y ≤ b
+      → ∀ t : I,
+        f (chord x y t) ≤ ↑((1 - (t : ℝ)) * a + t * b - (1 - (t : ℝ)) * t * dist x y ^ 2 / 2 : ℝ)
 
 lemma GeoConvex.strong_add_dist (hf : GeoConvex f) (z : X) :
     StrongCost (fun x => f x + ↑(dist x z ^ 2 / 2 : ℝ)) := by

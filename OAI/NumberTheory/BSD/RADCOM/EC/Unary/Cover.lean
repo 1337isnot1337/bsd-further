@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Defs
@@ -10,15 +11,19 @@ open AG AG.Space Function
 
 /-- Multiplication on points. -/
 class UnaryCover : Prop where
-  surjective (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F]
-      {n : ℤ} (hn : n ≠ 0) : Surjective ((n • ·) : E.Point F → E.Point F)
-  card (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F]
-      {n : ℤ} (hn : (n:F) ≠ 0) (a : E.Point F) :
-      (Nat.card {x : E.Point F // n • x = a} : ℤ) = n^2
-  finite (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F]
-      {n : ℤ} (hn : n ≠ 0) (a : E.Point F) : Finite {x : E.Point F // n • x = a}
-  infinite (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F] :
-      Infinite (E.Point F)
+  surjective (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F] {n : ℤ} (hn : n ≠ 0)
+    : Surjective ((n • ·) : E.Point F → E.Point F)
+  card
+    (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F]
+    {n : ℤ} (hn : (n : F) ≠ 0)
+    (a : E.Point F)
+    : (Nat.card {x : E.Point F // n • x = a} : ℤ) = n ^ 2
+  finite
+    (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F]
+    {n : ℤ} (hn : n ≠ 0)
+    (a : E.Point F)
+    : Finite {x : E.Point F // n • x = a}
+  infinite (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F] : Infinite (E.Point F)
 
 variable {E : Curve} {F : Type} [Field F] [IsAlgClosed F] [E.Smooth F]
 
@@ -43,13 +48,12 @@ end Curve
 
 /-- Stable evaluating sets. -/
 class UnaryStable : Prop where
-  stable {E : Curve} {F : Type} [Field F] [IsAlgClosed F] [E.Smooth F]
-    {L : Line (E.X F)} {d : ℤ} {a : E.Point F} (h : L.HasDiv d a)
-    (hd : 0 < d) (K : AddSubgroup (E.Point F)) (ι : Type)
-    (hι : (Nat.card ι : ℤ) * Nat.card K = d) :
-    ∃ x : ι → E.Point F,
-      Injective (fun i : ι × K => x i.1 + i.2.val) ∧
-      Bijective (fun s : L.sects => fun i : ι × K =>
+  stable
+    {E : Curve} {F : Type} [Field F] [IsAlgClosed F] [E.Smooth F]
+    {L : Line (E.X F)} {d : ℤ} {a : E.Point F} (h : L.HasDiv d a) (hd : 0 < d)
+    (K : AddSubgroup (E.Point F)) (ι : Type) (hι : (Nat.card ι : ℤ) * Nat.card K = d)
+    : ∃ x : ι → E.Point F,
+      Injective (fun i : ι × K => x i.1 + i.2.val) ∧ Bijective (fun s : L.sects => fun i : ι × K =>
         s.val (R := .of F F) (x i.1 + i.2.val).toProj)
 
 lemma AG.Line.HasDiv.stable_eval [UnaryStable] {L : Line (E.X F)} {d : ℤ} {a : E.Point F}

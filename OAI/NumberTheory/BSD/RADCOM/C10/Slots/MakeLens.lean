@@ -14,15 +14,16 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag
 
 class MakeLens : Prop where
-  make [UPTheory]
+  make
+    [UPTheory]
     {W V D : Coh} [W.Here] [W.Scaled] [V.Here] [D.Here]
     {Uj : Ultrafilter ℕ} [FreeUl Uj]
     {J : Joint Uj W V} [Shifted J]
     (δ : J.Const) [δ.toStrong.Here]
-    {G : QGroup} (hG : G.Full) {a : ℕ} (r : Room W G a)
-    [r.Good] [r.Φ.Optimal] [r.limit.Law]
+    {G : QGroup} (hG : G.Full)
+    {a : ℕ} (r : Room W G a) [r.Good] [r.Φ.Optimal] [r.limit.Law]
     {L : Joint NW.ul V D} [Shifted L]
-    (o : Outer δ.toStrong L) (N : Rig δ.toStrong L r.Φ) :
-    Nonempty (Lens (s := r.limit) (Φ := o.g) o.realize N)
+    (o : Outer δ.toStrong L) (N : Rig δ.toStrong L r.Φ)
+    : Nonempty (Lens (s := r.limit) (Φ := o.g) o.realize N)
 
 end OAI.NumberTheory.BSD.RADCOM.C10

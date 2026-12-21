@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Trial
 public import OAI.NumberTheory.BSD.RADCOM.C13.BankTask
@@ -62,8 +63,9 @@ structure Route where
   balance (B) : Balance d B (V.pen B B.mass)
   opened : Opened q b w t V
 
-attribute [scoped instance] Route.laws Route.levels Route.bridge Route.cw Route.cd Route.tw'
-  Route.td Route.sw Route.sd Route.rw' Route.rd Route.ci Route.core Route.energy Route.transfer
+attribute [scoped instance]
+  Route.laws Route.levels Route.bridge Route.cw Route.cd Route.tw' Route.td Route.sw Route.sd
+  Route.rw' Route.rd Route.ci Route.core Route.energy Route.transfer
 
 namespace Route
 
@@ -86,14 +88,15 @@ theorem finish [OpenBank] [Geometry] [Shipping] [Numeric] : AxisFinish := by
   obtain ⟨C, hp, hC⟩ := Numeric.conclude (Ps := Ps) M k
   refine ⟨C, hp, ?_⟩
   intro j o d v V Q' s stock w wp t
-  obtain ⟨balance, q, model, hq⟩ :=
-    OpenBank.exists_opened i Q R K M j o v V Q' s stock
+  obtain ⟨balance, q, model, hq⟩ := OpenBank.exists_opened i Q R K M j o v V Q' s stock
   obtain ⟨b, opened⟩ := hq wp t
   refine ⟨b, opened.vertical, ?_⟩
   intro p posts A Ap
-  let r := Route.mk T W D Ps G i Q R K n M j o d v V Q' s p q w A t b
-    wp Ap stock posts model balance opened
-  exact hC (fun _ hp => stock.good hp) stock.pos posts.spread model.full model.retro
-    wp Ap (Geometry.law r) (Shipping.freight r)
+  let r :=
+    Route.mk T W D Ps G i Q R K n M j o d v V Q' s p q w A t b wp Ap stock posts model balance
+      opened
+  exact hC
+    (fun _ hp => stock.good hp)
+    stock.pos posts.spread model.full model.retro wp Ap (Geometry.law r) (Shipping.freight r)
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Trial

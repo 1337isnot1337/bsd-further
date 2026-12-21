@@ -12,13 +12,11 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
 
 variable {X : Type*} [AddCommGroup X] [DistribMulAction GA X]
-
 
 section
 
@@ -37,9 +35,9 @@ lemma Stable.sub (hx : Stable q U x) (hy : Stable q U y) : Stable q U (x - y) :=
   rw [sub_eq_add_neg]
   exact hx.add hy.neg
 
-def stableGroup (X : Type*) [AddCommGroup X] [DistribMulAction GA X]
-    (q : Primes) (U : Subgroup (Kq q)) :
-    AddSubgroup X where
+def stableGroup
+    (X : Type*) [AddCommGroup X] [DistribMulAction GA X] (q : Primes) (U : Subgroup (Kq q))
+    : AddSubgroup X where
   carrier := {x | Stable q U x}
   zero_mem' := Stable.zero
   add_mem' := Stable.add
@@ -54,11 +52,11 @@ lemma Stable.smul {R : Type*} [SMul R X] [SMulCommClass GA R X]
     (h : Stable q U x) (r : R) : Stable q U (r • x) :=
   fun _ hg => by rw [smul_comm _ r, h _ hg]
 
-def stableSpace (R : Type*) [Semiring R]
-    (X : Type*) [AddCommGroup X] [DistribMulAction GA X]
-    [Module R X] [SMulCommClass GA R X]
-    (q : Primes) (U : Subgroup (Kq q)) :
-    Submodule R X where
+def stableSpace
+    (R : Type*) [Semiring R]
+    (X : Type*) [AddCommGroup X] [DistribMulAction GA X] [Module R X] [SMulCommClass GA R X]
+    (q : Primes) (U : Subgroup (Kq q))
+    : Submodule R X where
   carrier := {x | Stable q U x}
   zero_mem' := Stable.zero
   add_mem' := Stable.add
@@ -83,8 +81,7 @@ lemma Centered.sub (hx : Centered x) (hy : Centered y) : Centered (x - y) := by
   rw [sub_eq_add_neg]
   exact hx.add hy.neg
 
-def centeredGroup (X : Type*) [AddCommGroup X] [DistribMulAction GA X] :
-    AddSubgroup X where
+def centeredGroup (X : Type*) [AddCommGroup X] [DistribMulAction GA X] : AddSubgroup X where
   carrier := {x | Centered x}
   zero_mem' := Centered.zero
   add_mem' := Centered.add
@@ -94,10 +91,10 @@ lemma Centered.smul {R : Type*} [SMul R X] [SMulCommClass GA R X]
     (h : Centered x) (r : R) : Centered (r • x) :=
   fun _ hg => by rw [smul_comm _ r, h _ hg]
 
-def centeredSpace (R : Type*) [Semiring R]
-    (X : Type*) [AddCommGroup X] [DistribMulAction GA X]
-    [Module R X] [SMulCommClass GA R X] :
-    Submodule R X where
+def centeredSpace
+    (R : Type*) [Semiring R]
+    (X : Type*) [AddCommGroup X] [DistribMulAction GA X] [Module R X] [SMulCommClass GA R X]
+    : Submodule R X where
   carrier := {x | Centered x}
   zero_mem' := Centered.zero
   add_mem' := Centered.add
@@ -122,9 +119,8 @@ lemma Fixed.sub (hx : Fixed L x) (hy : Fixed L y) : Fixed L (x - y) := by
   rw [sub_eq_add_neg]
   exact hx.add hy.neg
 
-def fixedGroup (X : Type*) [AddCommGroup X] [DistribMulAction GA X]
-    (L : Level) :
-    AddSubgroup X where
+def fixedGroup (X : Type*) [AddCommGroup X] [DistribMulAction GA X] (L : Level)
+    : AddSubgroup X where
   carrier := {x | Fixed L x}
   zero_mem' := Fixed.zero
   add_mem' := Fixed.add
@@ -144,11 +140,11 @@ lemma Fixed.smul {R : Type*} [SMul R X] [SMulCommClass GA R X]
     (h : Fixed L x) (r : R) : Fixed L (r • x) :=
   fun q => (h q).smul r
 
-def fixedSpace (R : Type*) [Semiring R]
-    (X : Type*) [AddCommGroup X] [DistribMulAction GA X]
-    [Module R X] [SMulCommClass GA R X]
-    (L : Level) :
-    Submodule R X where
+def fixedSpace
+    (R : Type*) [Semiring R]
+    (X : Type*) [AddCommGroup X] [DistribMulAction GA X] [Module R X] [SMulCommClass GA R X]
+    (L : Level)
+    : Submodule R X where
   carrier := {x | Fixed L x}
   zero_mem' := Fixed.zero
   add_mem' := Fixed.add

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Velocity.Tilt
@@ -69,11 +70,10 @@ end Shrinks
 /-- Pushes tangent points with fixed displacement governed by a tilt. -/
 structure Push (b : P → ℝ) (T : P → P) (K : ℝ) : Prop extends Shrinks T where
   fixed (x : P) : D (T x) x = K
-  upper (x y : P) : D (T x) y ≤ D x y + K + 2*(b x - b y)
+  upper (x y : P) : D (T x) y ≤ D x y + K + 2 * (b x - b y)
 
 namespace Push
-variable {A : Plane P} {b : P → ℝ} {T : P → P} {K : ℝ}
-  (h : Push b T K) (k : A.Active b)
+variable {A : Plane P} {b : P → ℝ} {T : P → P} {K : ℝ} (h : Push b T K) (k : A.Active b)
 include h k
 
 omit k in

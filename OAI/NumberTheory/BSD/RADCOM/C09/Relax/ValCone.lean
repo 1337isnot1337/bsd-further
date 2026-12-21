@@ -18,8 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open Filter Set Topology OAI.NumberTheory.HeckeWeil.AR
 
 variable {ι : Type*} {L : ι → Type*} {X : Type*}
-variable {rep : (∀ i, L i) → X → Prop}
-  {d : ∀ i, Deg (L i) ℝ} {D : Deg X ℝ}
+variable {rep : (∀ i, L i) → X → Prop} {d : ∀ i, Deg (L i) ℝ} {D : Deg X ℝ}
 
 section
 variable {l : Filter ι}
@@ -63,8 +62,7 @@ end
 variable {u : Ultrafilter ι}
 
 section
-variable [∀ i, Lattice (L i)] [Lattice X] [∀ i, Bot (L i)]
-  {as' bs : ∀ i, L i} {a b : X}
+variable [∀ i, Lattice (L i)] [Lattice X] [∀ i, Bot (L i)] {as' bs : ∀ i, L i} {a b : X}
 
 lemma Relax.restrict_Icc
     (h : Relax u rep d D) (hl : RepLat rep)
@@ -107,7 +105,8 @@ lemma Relax.closed_of_graph [PseudoMetricSpace X] {l : Filter ι} [l.NeBot]
       (.of_forall fun n => (h.greatest (hx (φ n)).1).1)
   exact ⟨(h.lower' hm).1, hpt.trans (h.lower' hm).2⟩
 
-variable [∀ i, ValLat (L i)] [∀ i, OrderBot (L i)] [ValLat X] [OrderBot X]
+variable
+  [∀ i, ValLat (L i)] [∀ i, OrderBot (L i)] [ValLat X] [OrderBot X]
   {s : ∀ i, L i} {t : X} {r : ι → ℝ}
 
 lemma _root_.OAI.NumberTheory.BSD.RADCOM.ValCone.repLat {l : Filter ι} (hc : ValCone l s t rep r) :

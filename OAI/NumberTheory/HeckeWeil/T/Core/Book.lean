@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Local
 
@@ -31,8 +32,7 @@ lemma Book.ext {p q : Book E K}
 def Book.real (p : Book E K) [Finite X] (L : Layout E X) (T) := (p.val L T).unbotD 0
 
 /-- Quote for sparse tensor. -/
-def Book.vval [Field K] (p : Book E K) [Finite X] (V : View E X) (T) :=
-  p.val V.layout (V.expand T)
+def Book.vval [Field K] (p : Book E K) [Finite X] (V : View E X) (T) := p.val V.layout (V.expand T)
 
 /-- Pull back by site map. -/
 def Book.map {E' : Type} (p : Book E K) (f : E' → E) : Book E' K where
@@ -43,16 +43,18 @@ variable [Field K] [NormedAddCommGroup E]
 /-- All rules except direct sum. -/
 structure Rules (C : Tariff K) (p : Book E K) : Prop where
   val_eq_bot {X : Type} [Finite X] {L : Layout E X} {T : X → K} : p.val L T = ⊥ ↔ T = 0
-  val_tmul {X Y : Type} [Finite X] [Finite Y] (L : Layout E X) (M : Layout E Y) (T U) :
-    p.val (L.prod M) (tmul T U) = p.val L T + p.val M U
-  val_smul {X : Type} [Finite X] (L : Layout E X) (a : K) (T) :
-    p.val L (a • T) = C.scalar a + p.val L T
-  val_mv {X Y : Type} [Finite X] [Finite Y] {L : Layout E X} {M : Layout E Y}
-      {A : Matrix Y X K} (h : IsLocal L M A) (T) :
-    p.val M (mv A T) ≤ p.val L T + C.feeOp A
-  move {X Y : Type} [Finite X] [Finite Y] (L : Layout E Y) (a b : E) (T) :
-    p.val ((Layout.atom b X).prod L) T ≤
-      p.val ((Layout.atom a X).prod L) T + ↑(dist a b * Real.log (Nat.card X))
+  val_tmul {X Y : Type} [Finite X] [Finite Y] (L : Layout E X) (M : Layout E Y) (T U)
+    : p.val (L.prod M) (tmul T U) = p.val L T + p.val M U
+  val_smul {X : Type} [Finite X] (L : Layout E X) (a : K) (T)
+    : p.val L (a • T) = C.scalar a + p.val L T
+  val_mv
+    {X Y : Type} [Finite X] [Finite Y]
+    {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (h : IsLocal L M A)
+    (T)
+    : p.val M (mv A T) ≤ p.val L T + C.feeOp A
+  move {X Y : Type} [Finite X] [Finite Y] (L : Layout E Y) (a b : E) (T)
+    : p.val ((Layout.atom b X).prod L) T
+      ≤ p.val ((Layout.atom a X).prod L) T + ↑(dist a b * Real.log (Nat.card X))
 
 variable {C : Tariff K}
 
@@ -61,9 +63,11 @@ variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 /-- Direct sum rule. -/
 structure Direct (C : Tariff K) (p : Book E K) : Prop where
-  rule {X I : Type} [Finite X] [Fintype I] {s : Finset E} {L : Layout E X}
-      {T : I → X → K} (hs : s.Nonempty) (hL : L.supp ⊆ s) (hT : IsBlock s L T) :
-    p.val L (∑ i, T i) = soft (width s + C.c) (fun i => p.val L (T i))
+  rule
+    {X I : Type} [Finite X] [Fintype I]
+    {s : Finset E} {L : Layout E X} {T : I → X → K}
+    (hs : s.Nonempty) (hL : L.supp ⊆ s) (hT : IsBlock s L T)
+    : p.val L (∑ i, T i) = soft (width s + C.c) (fun i => p.val L (T i))
 
 /-- Bundle back up. -/
 def Rules.price {p : Book E K} (h : Rules C p) (d : Direct C p) : Price E C where

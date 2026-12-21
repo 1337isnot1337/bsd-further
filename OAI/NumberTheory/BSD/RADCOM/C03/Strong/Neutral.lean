@@ -21,7 +21,6 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR
 
 variable {W V : Coh} [W.Strict] [V.Strict] {A : W.C.Ob} {s : ℝ}
 
-
 namespace Map
 
 variable (F : W.Map V)

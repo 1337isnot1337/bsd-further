@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Color
 public import OAI.NumberTheory.BSD.RADCOM.EC.Defs
@@ -23,8 +24,8 @@ lemma Curve.smooth_aux (E : Curve) {R : Type*} [CommRing R] [h : E.Smooth R] :
     rw [Int.cast_neg, Int.cast_pow, Int.cast_ofNat]
     exact (h.two.pow _).neg
 
-instance Color.smooth_curve (c : Color) (E : Curve) {R : Type*} [CommRing R] [h : E.Smooth R] :
-    (c.curve E).Smooth R := by
+instance Color.smooth_curve (c : Color) (E : Curve) {R : Type*} [CommRing R] [h : E.Smooth R]
+    : (c.curve E).Smooth R := by
   cases c
   · exact h
   · exact E.smooth_aux

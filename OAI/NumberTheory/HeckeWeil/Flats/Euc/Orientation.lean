@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Beacon
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Cycle
@@ -72,22 +73,26 @@ instance [Laws] : FrameAPI where
       cap_pos := cp
       cap_mark := cap_lo
       cap_cost := fun i =>
-        (round ⟨_, c.plus i⟩ ⟨_, c.minus i⟩ (2 * c.M) (by positivity)
-          (axisDist i c.M)).trans (by simp)
+        (round ⟨_, c.plus i⟩ ⟨_, c.minus i⟩ (2 * c.M) (by positivity) (axisDist i c.M)).trans
+          (by simp)
       splice := 1 / m
-      splice_pos := by positivity }
+      splice_pos := by positivity
+    }
     have cost : f.Costs η := by
       constructor
       · intro a
-        have e := round f.center (f.diode a) L lp (by
-          change dist 0 (lamp (L : ℝ) a) = _
-          unfold lamp; split <;> simp [norm_smul])
+        have e :=
+          round f.center (f.diode a) L lp (by
+            change dist 0 (lamp (L : ℝ) a) = _
+            unfold lamp
+            split <;> simp [norm_smul])
         change (cap f.center (f.diode a) : ℝ) ≤ (L : ℝ)
         rw [e]
         simp
       · change (m : ℝ) * ((1 / m : ℚ) : ℝ) ≤ _
         push_cast
-        field_simp; exact le_rfl
+        field_simp
+        exact le_rfl
       · simp [f, L]
       · exact ((div_lt_iff₀' pos).mp pay).le
     refine ⟨f, cost.valid ?_⟩
@@ -99,8 +104,7 @@ instance [Laws] : FrameAPI where
     · let a : Axis k := (false, ⟨0, k0⟩)
       use a
       have nn : 0 ≤ (k : ℝ) * f.probe p r s a := mul_nonneg (by positivity) (d_nn ..)
-      have b := ((div_lt_iff₀ c.pos).mp hh).trans
-        (mul_lt_mul_of_pos_left (not_le.mp good) hp)
+      have b := ((div_lt_iff₀ c.pos).mp hh).trans (mul_lt_mul_of_pos_left (not_le.mp good) hp)
       linarith [pair.link f.center]
     -- Small deficit: apply `Beacon`.
     let row : Bool → f.Row S := fun b => if b then s else r
@@ -113,8 +117,8 @@ instance [Laws] : FrameAPI where
       split <;> linarith only [good, pair.source.credit, pair.target.credit]
     let base (x : Space k) : c.t := if h : x ∈ c.t then ⟨x, h⟩ else f.center
     let q := p.pull (fun a : Bool × Space k => row a.1 (base a.2))
-    have pull (a b) {x y} (hx : x ∈ c.t) (hy : y ∈ c.t) :
-        q.d (a, x) (b, y) = p.d (row a ⟨x, hx⟩) (row b ⟨y, hy⟩) := by
+    have pull (a b) {x y} (hx : x ∈ c.t) (hy : y ∈ c.t)
+        : q.d (a, x) (b, y) = p.d (row a ⟨x, hx⟩) (row b ⟨y, hy⟩) := by
       simp [q, base, hx, hy]
     have holds : c.Holds q := by
       constructor

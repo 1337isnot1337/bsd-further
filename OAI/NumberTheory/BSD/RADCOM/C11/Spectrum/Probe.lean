@@ -18,8 +18,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 
-def polarQ (x : ℍ) : UQuat :=
-  if h : x = 0 then 1 else ⟨‖x‖⁻¹ • x, by simp [norm_smul, h]⟩
+def polarQ (x : ℍ) : UQuat := if h : x = 0 then 1 else ⟨‖x‖⁻¹ • x, by simp [norm_smul, h]⟩
 
 @[simp] lemma polarQ_zero : polarQ 0 = 1 := by simp [polarQ]
 @[simp] lemma polarQ_one : polarQ 1 = 1 := by simp [polarQ]; rfl
@@ -46,11 +45,9 @@ variable {I : Type}
 
 def probePhase (x : QCol I) (i : I) : UQuat := polarQ (x i ())
 
-def probeVec (x : QCol I) (z : Fin 2 → ℤ) (ij : I × Fin 2) : ℝ :=
-  z ij.2 * ‖x ij.1 ()‖
+def probeVec (x : QCol I) (z : Fin 2 → ℤ) (ij : I × Fin 2) : ℝ := z ij.2 * ‖x ij.1 ()‖
 
-def colProbe (x : QCol I) (z : Fin 2 → ℤ) : I → PProbe :=
-  PProbe.arr (probePhase x) (probeVec x z)
+def colProbe (x : QCol I) (z : Fin 2 → ℤ) : I → PProbe := PProbe.arr (probePhase x) (probeVec x z)
 
 @[simp]
 lemma colProbe_qs (x : QCol I) (z) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Mono
@@ -38,11 +39,9 @@ section general
 variable {X Y : Space KB} (p z : X ⟶ E.X KB)
 
 private def src : Line X :=
-  (n • θ).pull (z + p) +
-    ((2 • θ).pull (z + n • p) + (3 • θ).pull (z + -(n • p)))
+  (n • θ).pull (z + p) + ((2 • θ).pull (z + n • p) + (3 • θ).pull (z + -(n • p)))
 
-private def tgt : Line X :=
-  ((n+5) • θ).pull z + src n p 0
+private def tgt : Line X := ((n + 5) • θ).pull z + src n p 0
 
 private lemma pull_src (f : Y ⟶ X) :
     (src n p z).pull f = src n (f ≫ p) (f ≫ z) := by
@@ -64,8 +63,7 @@ private lemma iso_ready [CubeLaw] (o : pt KB ⟶ X) :
 variable {r : RP} (v : Abs r)
 
 private def mass (P Q : C R) : ℝ :=
-  (n • θ).gauge v (Q + P) *
-    ((2 • θ).gauge v (Q + n • P) * (3 • θ).gauge v (Q + -(n • P)))
+  (n • θ).gauge v (Q + P) * ((2 • θ).gauge v (Q + n • P) * (3 • θ).gauge v (Q + -(n • P)))
 
 variable [X.Group] [X.ProperConnected] [X.ValProper]
 
@@ -105,8 +103,7 @@ one at T,-T to preserve leading coefficient. -/
 
 variable (P : E.Point KB)
 
-private def constP : C ⟶ C :=
-  (C).toPt ≫ E.points KB P
+private def constP : C ⟶ C := (C).toPt ≫ E.points KB P
 
 private lemma constP_apply (x : C R) : constP P x = P.toProj :=
   value_points P
@@ -118,10 +115,9 @@ private lemma tr_apply (Q : E.Point KB) : tr P («R» := R) Q.toProj = (Q+P).toP
   rfl
 
 private def unarySrc : Line C :=
-  (n • θ).pull (tr P) +
-    ((2 • θ).pull (tr (n • P)) + (3 • θ).pull (tr (-(n • P))))
+  (n • θ).pull (tr P) + ((2 • θ).pull (tr (n • P)) + (3 • θ).pull (tr (-(n • P))))
 
-private def isoLine : Line C := (n+5) • θ - unarySrc n P
+private def isoLine : Line C := (n + 5) • θ - unarySrc n P
 
 private lemma isoLine_eq :
     isoLine n P = tgt n (constP P) (𝟙 C) - src n (constP P) (𝟙 C) := by
@@ -148,8 +144,8 @@ private lemma iso_gauge [CubeLaw] {r : RP} (v : Abs r) (x : C R) :
   exact gauge_iso n _ _ v .fst .snd o rfl (f x)
 
 private def carry (f g : (C).Fn) : (C).Fn →ₗ[KB] (C).Fn where
-  toFun s := (isoLine n P).canon 0 *
-    ((tr P).comap s * ((tr (n • P)).comap f * (tr (-(n • P))).comap g))
+  toFun s :=
+    (isoLine n P).canon 0 * ((tr P).comap s * ((tr (n • P)).comap f * (tr (-(n • P))).comap g))
   map_add' _ _ := by rw [map_add, add_mul, mul_add]
   map_smul' _ _ := by rw [map_smul, smul_mul_assoc, mul_smul_comm]; rfl
 
@@ -238,10 +234,12 @@ private lemma carry_size [CubeLaw] {r : RP} (v : Abs r) (Q : E.Point KB) :
 variable {n P f g s} {r : RP}
 
 private def Aux (P : E.Point KB) (F : NF) (v : Abs r) (n : ℕ) (K : ℝ) : Prop :=
-  (K = 1 → ∃ x ∈ F, v.abs x = E.greenV v P ^ n) ∧
-  ∃ s ∈ (n • θ).sects, s.Over F ∧ @s R P.toProj = 1 ∧
-    ∀ w : Abs r, w.restr F = v.restr F → ∀ Q : E.Point KB,
-      (n • θ).size w s Q.toProj ≤ K^2 * E.greenV w P ^ n
+  (K = 1 → ∃ x ∈ F, v.abs x = E.greenV v P ^ n)
+    ∧ ∃ s ∈ (n • θ).sects,
+      s.Over F ∧ @s R P.toProj = 1
+        ∧ ∀ w : Abs r,
+          w.restr F = v.restr F
+            → ∀ Q : E.Point KB, (n • θ).size w s Q.toProj ≤ K ^ 2 * E.greenV w P ^ n
 
 private lemma aux_pair (hp : P ∈ E.rational F) (v : Abs r) {K : ℝ} (hK : 0 < K)
     (hf : f ∈ (n • θ).sects) (hg : g ∈ (n • θ).sects)
@@ -310,28 +308,30 @@ public lemma value_greenV (hp : P ∈ E.rational F)
   rw [map_div₀, ex, ey, div_eq_iff (pow_pos (E.greenV_pos ..) _).ne', ← pow_succ']
 
 /-- Linear operator for transporting sections via cube correction. -/
-public structure Transport (n : ℕ) (P : E.Point KB) (F : NF)
-    {r : RP} (v : Abs r) (K : ℝ) (L : (C).Fn →ₗ[KB] (C).Fn) : Prop where
-  mem {s : _} (hs : s ∈ (n • θ).sects) : L s ∈ ((n+5) • θ).sects
+public structure Transport
+    (n : ℕ) (P : E.Point KB) (F : NF) {r : RP} (v : Abs r) (K : ℝ) (L : (C).Fn →ₗ[KB] (C).Fn)
+    : Prop where
+  mem {s : _} (hs : s ∈ (n • θ).sects) : L s ∈ ((n + 5) • θ).sects
   field {s : (C).Fn} (hs : s.Over F) : (L s).Over F
   van {s : _} {i} (hs : E.Van P.toProj i s) : E.Van 0 i (L s)
   jet {s : _} {i} (hs : E.Van P.toProj i s) : E.jet 0 i (L s) = E.jet P.toProj i s
-  bound {w : Abs r} (hw : w.restr F = v.restr F) (s : _) (Q : E.Point KB) :
-    ((n+5) • θ).size w (L s) Q.toProj ≤
-      (E.clip r (Real.exp K) / E.greenV w P ^ n) *
-        (n • θ).size w s (Q + P).toProj
+  bound {w : Abs r} (hw : w.restr F = v.restr F) (s : _) (Q : E.Point KB)
+    : ((n + 5) • θ).size w (L s) Q.toProj
+      ≤ (E.clip r (Real.exp K) / E.greenV w P ^ n) * (n • θ).size w s (Q + P).toProj
 
-public theorem transport [CubeLaw] (E : Curve) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ {F : NF} {P : E.Point KB}, P ∈ E.rational F →
-      ∀ (n : ℕ) {r : RP} (v : Abs r), ∃ L, Transport n P F v K L := by
+public theorem transport [CubeLaw] (E : Curve)
+    : ∃ K : ℝ,
+      0 ≤ K
+        ∧ ∀ {F : NF} {P : E.Point KB},
+          P ∈ E.rational F → ∀ (n : ℕ) {r : RP} (v : Abs r), ∃ L, Transport n P F v K L := by
   let B := E.geoSlack none ^ 12
   have hB : 1 ≤ B := one_le_pow₀ (E.one_le_geoSlack _)
   refine ⟨Real.log B, Real.log_nonneg hB, ?_⟩
   intro F P hp n r v
-  obtain ⟨f,hf,of_,ef,bf⟩ := (aux_two (nsmul_mem hp n) v).2
-  obtain ⟨g,hg,og,eg,bg⟩ := (aux_three (neg_mem (nsmul_mem hp n)) v).2
-  refine ⟨carry n P f g, carry_mem hf hg, carry_over hp of_ og, carry_van,
-    carry_jet hf hg ef eg, ?_⟩
+  obtain ⟨f, hf, of_, ef, bf⟩ := (aux_two (nsmul_mem hp n) v).2
+  obtain ⟨g, hg, og, eg, bg⟩ := (aux_three (neg_mem (nsmul_mem hp n)) v).2
+  refine
+    ⟨carry n P f g, carry_mem hf hg, carry_over hp of_ og, carry_van, carry_jet hf hg ef eg, ?_⟩
   intro w hw s Q
   have eq (r : RP) : E.clip r (Real.exp (Real.log B)) = E.geoSlack r ^ 12 := by
     rw [Real.exp_log (one_pos.trans_le hB)]
@@ -344,12 +344,14 @@ public theorem transport [CubeLaw] (E : Curve) :
         simp [B, geoSlack, h]
   rw [eq, div_mul_eq_mul_div, le_div_iff₀ (pow_pos (E.greenV_pos ..) _)]
   have e := carry_size n P f g s w Q
-  apply le_of_mul_le_mul_right _ (mul_pos (pow_pos (E.greenV_pos w (n • P)) 2)
-    (pow_pos (E.greenV_pos w (-(n • P))) 3))
+  apply le_of_mul_le_mul_right _
+    (mul_pos (pow_pos (E.greenV_pos w (n • P)) 2) (pow_pos (E.greenV_pos w (-(n • P))) 3))
   rw [mul_assoc, e, mul_comm (E.geoSlack r ^ 12), mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ (Line.size_nonneg ..)
-  refine le_trans (mul_le_mul (bf w hw _) (bg w hw _) (Line.size_nonneg ..)
-    (mul_nonneg (sq_nonneg _) (sq_nonneg _))) (le_of_eq ?_)
+  refine le_trans
+    (mul_le_mul (bf w hw _) (bg w hw _) (Line.size_nonneg ..)
+      (mul_nonneg (sq_nonneg _) (sq_nonneg _)))
+    (le_of_eq ?_)
   rw [mul_mul_mul_comm, ← pow_mul, ← pow_add]
 
 end OAI.NumberTheory.BSD.RADCOM.Curve.RowAux

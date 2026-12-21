@@ -75,7 +75,6 @@ lemma proof_red_pair [M.Laws] {l t} (hp : T.E.Good l) (ht : 0 ≤ t)
 
 end
 
-
 section
 variable [W.Here] [M.Action] [BackAPI]
 

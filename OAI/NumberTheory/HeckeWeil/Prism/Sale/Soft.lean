@@ -50,8 +50,7 @@ lemma mass_soft [Fintype I] (h : 0 < w) (x : I → WithBot ℝ) :
   rw [OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_soft h.ne', ENNReal.ofReal_sum_of_nonneg (fun _ _ => OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_nonneg _)]
 
 /-- Supported on given sites. -/
-def Feature.Local {A S : Type} (F : Feature S A) (u : Finset S) :=
-  F.v.supp ⊆ (u : Set S)
+def Feature.Local {A S : Type} (F : Feature S A) (u : Finset S) := F.v.supp ⊆ (u : Set S)
 
 lemma Feature.local_iff {A S : Type} (F : Feature S A) (u : Finset S) :
     F.Local u ↔ ∀ a ∉ u, ∀ x y, F.v.rel a x y :=

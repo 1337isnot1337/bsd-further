@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Response.Limit
@@ -38,8 +39,7 @@ lemma ultra_uniform {B X : Type*} [TopologicalSpace X] {u : Ultrafilter B}
     (le_principal_iff.mpr (show ∀ᶠ b in (u : Filter B), f b ∈ s from .of_forall hf))
   exact (h x hx f hf ht).mono e
 
-private def Mid (a s ε x : ℝ) :=
-  1 + exp (a * ((s*2)*x)) ≤ 2 * exp (a * (s*x + s*ε))
+private def Mid (a s ε x : ℝ) := 1 + exp (a * ((s * 2) * x)) ≤ 2 * exp (a * (s * x + s * ε))
 
 private lemma mid_event {B : Type*} {u : Ultrafilter B} {s : B → ℝ}
     (hs : Tendsto s u (𝓝 0)) (hp : ∀ b, 0 < s b)
@@ -55,8 +55,8 @@ private lemma mid_event {B : Type*} {u : Ultrafilter B} {s : B → ℝ}
   linarith
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  {D : Input p ι L}
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] {D : Input p ι L}
 
 omit [Fintype ι] in
 private lemma mid_pair {x y z : F L} {S} (hs : MaxFlat S) (hx : x ∈ S) (hy : y ∈ S)

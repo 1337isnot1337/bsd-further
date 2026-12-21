@@ -17,13 +17,14 @@ open Sheet HMat
 
 variable {T : Tower} {C : Sheet} {F : Pen T C} {X : HMat ℕ → C.Cut}
 
-/-- Separate midpoint concavity along the diagonal entries:
-a scalar test for exactness of Lex modules, even on grids. -/
+/--
+Separate midpoint concavity along the diagonal entries:
+a scalar test for exactness of Lex modules, even on grids.
+-/
 @[expose]
 def DiagConcave (S : Finset ℕ) (D : Set (HMat ℕ)) (f : HMat ℕ → ℝ) : Prop :=
-  ∀ i ∈ S, ∀ u ∈ D, ∀ q : ℚ, 0 < q →
-    f u + f (u + q • diagId {i} + q • diagId {i}) ≤
-    2 * f (u + q • diagId {i})
+  ∀ i ∈ S, ∀ u ∈ D, ∀ q : ℚ,
+    0 < q → f u + f (u + q • diagId {i} + q • diagId {i}) ≤ 2 * f (u + q • diagId {i})
 
 section grid
 

@@ -18,8 +18,11 @@ import OAI.NumberTheory.RankCircuits.MW.Breeze.Coupons
 namespace OAI.NumberTheory.EllipticRank.Down
 open OAI.NumberTheory.RankCircuits
 
-public theorem finish [PlaceAPI] (haar : HW.HaarTraces) (rh : Zeta.RH ℚ) (setup : Desk.Arranges)
-    (activate : [SQ.Passage] → [VF.Producer] → Activate) : Arithmetic := by
+public theorem finish
+    [PlaceAPI]
+    (haar : HW.HaarTraces) (rh : Zeta.RH ℚ) (setup : Desk.Arranges)
+    (activate : [SQ.Passage] → [VF.Producer] → Activate)
+    : Arithmetic := by
   have := SQ.soundness
   have := SQ.tight
   have := SQ.passagePlus

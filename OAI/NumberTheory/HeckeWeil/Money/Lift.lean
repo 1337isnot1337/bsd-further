@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Money.Products
 
@@ -16,8 +17,7 @@ theorem plus (m a b x y : ℝ) (p : m * a = x) (q : m * b = y) : m * (a + b) = x
 
 theorem neg (m a x : ℝ) (p : m * a = x) : m * (-a) = -x := by rw [mul_neg, p]
 
-theorem times (m : ℝ) (k : ℕ) (a x : ℝ) (p : m * a = x) :
-    m * (scale k a) = scale k x := by
+theorem times (m : ℝ) (k : ℕ) (a x : ℝ) (p : m * a = x) : m * (scale k a) = scale k x := by
   unfold scale
   rw [mul_left_comm, p]
 
@@ -69,16 +69,23 @@ def transport (m : Term) (l : Lin) : Build (Lin × Expr) := do
     let v := (← get).v
     return (.mul k x, mkApp5 (mkConst ``times) m.e (mkRawNatLit k) (a.expr v) (x.expr v) p)
 
-/-- Add a rule to Closure. Mentioned terms in conclusion and premises get
-activated (which may include implicit log terms from a prior world). -/
+/--
+Add a rule to Closure. Mentioned terms in conclusion and premises get
+activated (which may include implicit log terms from a prior world).
+-/
 def add (r : Rule) : M Unit := do
-  for (x, _) in r.out.vec do need x
-  for f in r.deps do for (x, _) in f.vec do need x
+  for (x, _) in r.out.vec do
+    need x
+  for f in r.deps do
+    for (x, _) in f.vec do
+      need x
   modify fun s => { s with extra := s.extra.push r }
 
-/-- Lift a rule, multiplying both sides of the conclusion (for inequalities,
+/--
+Lift a rule, multiplying both sides of the conclusion (for inequalities,
 producing forward and reverse directions under sign hypotheses on `m`).
-Source rule premises must be inequalities, for use as splitters. -/
+Source rule premises must be inequalities, for use as splitters.
+-/
 def rule (m : Term) (r : Rule) : M Unit := do
   let ⟨rel, a, b⟩ := r.out
   let (x, p) ← build (transport m a)
@@ -86,13 +93,11 @@ def rule (m : Term) (r : Rule) : M Unit := do
   let args := let v := (← get).arena.v; #[m.e, a.expr v, b.expr v, x.expr v, y.expr v, p, q]
   let e := (DB.head · args)
   if rel == .eq then
-    add { out := .eq x y, deps := r.deps
-          pf := fun hs => mkApp (e ``equal) (r.pf hs) }
+    add { out := .eq x y, deps := r.deps, pf := fun hs => mkApp (e ``equal) (r.pf hs) }
   else
     let pos := if rel == .le then ``le else ``lt
     let neg := if rel == .le then ``le' else ``lt'
-    let pf := fun name (hs : Array Expr) =>
-      mkApp2 (e name) (r.pf hs.pop) hs.back!
+    let pf := fun name (hs : Array Expr) => mkApp2 (e name) (r.pf hs.pop) hs.back!
     add { out := ⟨rel, x, y⟩, deps := r.deps.push ⟨rel, 0, .ofId m.id⟩, pf := pf pos }
     add { out := ⟨rel, y, x⟩, deps := r.deps.push ⟨rel, .ofId m.id, 0⟩, pf := pf neg }
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Drum.Path
 public import OAI.NumberTheory.EllipticRank.Apex.Relay.Crowd
@@ -41,8 +42,7 @@ lemma Typed.live (hf : Typed f) (live : τ.Live G (wire f)) :
 lemma Typed.sub (hf : Typed f) (hg : Typed g) :
     Typed (f-g) := fun i => (hf i).sub (hg i)
 
-def fee (E : Studio ι) (i : A.Wire) :=
-  (A.color i).mass * Real.log 2 * (E.D / E.Z)
+def fee (E : Studio ι) (i : A.Wire) := (A.color i).mass * Real.log 2 * (E.D / E.Z)
 
 lemma Typed.cheap (hf : Typed f) (i) : Cheap (f i) (fee E i) := by
   simpa [fee,Nat.card_eq_fintype_card, Dig,ZMod.card] using Cheap.typed (hf i)

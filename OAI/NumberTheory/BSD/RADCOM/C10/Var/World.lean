@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Path
@@ -24,12 +25,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Walk
 open Filter Topology DualVar Drift OAI.NumberTheory.HeckeWeil.AR
 open scoped RealInnerProductSpace
 
-variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
-  [Finite D] {G : Sheet} [G.Length]
+variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} [Finite D] {G : Sheet} [G.Length]
 
 /-- Data fixed throughout most of the variation argument. -/
-structure World (s : Kit) (Ω : Samples) {D C : Type} (a : D → C)
-    (G : Sheet) [G.Length] where
+structure World (s : Kit) (Ω : Samples) {D C : Type} (a : D → C) (G : Sheet) [G.Length] where
   r : Run s Ω a G.Cut
   R : Reading D G.Cut
   host : G.Cut
@@ -38,7 +37,6 @@ structure World (s : Kit) (Ω : Samples) {D C : Type} (a : D → C)
   g : HMat D
   Y : HMat D
   hy : 0 ≤ Y
-
 
 namespace World
 variable (w : World s Ω a G)
@@ -51,13 +49,11 @@ def c : ℝ := ⟪w.g, w.Y⟫
 /-- Centered vertical degree. -/
 def vertical : Deg G.Cut ℝ := w.v.shift (-w.c)
 
-def horiz (K T : G.Cut) : QCol D → Deg G.Cut ℝ :=
-  w.R.hCentered K T w.g
+def horiz (K T : G.Cut) : QCol D → Deg G.Cut ℝ := w.R.hCentered K T w.g
 
 abbrev frame (i : w.r.Idx) := Frame (w.r.stage i) w.g
 
 def H {i} (F : w.frame i) := w.horiz (w.r.eval i F.K) (w.r.eval i F.T)
-
 
 lemma weak : w.v.Weak := by
   let := Fintype.ofFinite D
@@ -77,7 +73,6 @@ lemma order (F : w.frame i) : w.r.eval i F.K ≤ w.r.eval i F.T :=
 lemma H_feasible (F : w.frame i) (x : QCol D) : (w.H F x).Feasible :=
   (((w.law.full x).weak.feasible).shift _).restrict
     ⟨_, (w.recover.ok i F.K).reg x, le_rfl, w.order F⟩
-
 
 variable [s.Law]
 
@@ -111,7 +106,6 @@ lemma return_at [Finite C] [s.FirstVar] [s.PosReturn]
   · intro A
     refine (w.upper hh (r A)).shift fun t ht => ?_
     rw [zero_add, he _ (smul_nonneg ht w.hy)]
-
 
 variable [s.CostLimit] {N : Type} [Fintype N]
 

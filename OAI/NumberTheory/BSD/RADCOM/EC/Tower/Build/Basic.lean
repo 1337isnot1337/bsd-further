@@ -14,11 +14,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tower.Construction
 open AG Filter
 open scoped TensorProduct
 
-variable {T : Tower} [T.CoreBridge] [T.Levels]
-  {W V : HMat ℕ} {D : ℕ} {I J : Finset ℕ}
+variable {T : Tower} [T.CoreBridge] [T.Levels] {W V : HMat ℕ} {D : ℕ} {I J : Finset ℕ}
 
-private def incl (T : Tower) [T.CoreBridge] [T.Levels] (h : Valid D W) :
-    (T.levelLine D W).sects →ₗ[KB] T.H W :=
+private def incl (T : Tower) [T.CoreBridge] [T.Levels] (h : Valid D W)
+    : (T.levelLine D W).sects →ₗ[KB] T.H W :=
   ((T.ofLevel D W).comp ((T.levelLine D W).sects.restrictScalars KB).subtype).codRestrict _
     (fun _ => T.level_le D W (T.ofLevel_mem h.1 h.2 _))
 

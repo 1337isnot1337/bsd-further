@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Program
@@ -96,14 +97,13 @@ private lemma synthesize
     intro s _ hs
     exact mul_eq_zero_of_right _ (noMix (h.input.valid n) hs x y)
 
-public theorem calibrated
-    [Planes] [Products] [Market.Closing] [Launch] [SectionBasic] : AtoB where
+public theorem calibrated [Planes] [Products] [Market.Closing] [Launch] [SectionBasic] : AtoB where
   produce {C} _ _ _ _ _ _ _ _ _ _ {β u G A} hu hG ha hold := by
     obtain ⟨α, P, hp⟩ := Planes.prepare hu ha hold
     choose R hR claim using fun n => Products.run hG (hp.valid n)
-    obtain ⟨K, l, t, hr, sale⟩ := Market.Closing.sell hu hp.input hR
-      (div_pos (inv_pos.mpr β.pos) hp.pos)
-    obtain ⟨D,p,h⟩ := synthesize hp sale (fun n => claim n _ _ (hr n))
+    obtain ⟨K, l, t, hr, sale⟩ :=
+      Market.Closing.sell hu hp.input hR (div_pos (inv_pos.mpr β.pos) hp.pos)
+    obtain ⟨D, p, h⟩ := synthesize hp sale (fun n => claim n _ _ (hr n))
     exact Launch.produce hu h
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

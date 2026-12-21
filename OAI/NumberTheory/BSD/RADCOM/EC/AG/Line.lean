@@ -29,12 +29,11 @@ open Space
 
 structure Line (X : Space A) where
   act : ∀ {S} (_ : X.Test S), Sˣ
-  proj {ι : Type} (R : ι → LR A) (i : ι) (x) :
-    (act ⟨.proj R i,x⟩ : R i) = 1
-  comp {ι κ : Type} {R : ι → LR A} {S : κ → LR A} {T : LR A}
-    (f : ∀ j, Grid R (S j)) (g : Grid S T) (x) :
-    (act ⟨.thenMap f g,x⟩ : T) =
-      (act ⟨g,fun j => X.map (f j) x⟩ : T) * g (fun j => act ⟨f j,x⟩)
+  proj {ι : Type} (R : ι → LR A) (i : ι) (x) : (act ⟨.proj R i, x⟩ : R i) = 1
+  comp
+    {ι κ : Type} {R : ι → LR A} {S : κ → LR A} {T : LR A} (f : ∀ j, Grid R (S j)) (g : Grid S T) (x)
+    : (act ⟨.thenMap f g, x⟩ : T)
+      = (act ⟨g, fun j => X.map (f j) x⟩ : T) * g (fun j => act ⟨f j, x⟩)
 
 namespace Line
 
@@ -43,11 +42,8 @@ namespace Line
 
 variable (L M : Line X)
 
-instance : Zero (Line X) := ⟨{
-  act _ := 1
-  proj _ _ _ := rfl
-  comp _ g _ := by simp; exact (map_one g).symm
-}⟩
+instance : Zero (Line X) :=
+  ⟨{ act _ := 1, proj _ _ _ := rfl, comp _ g _ := by simp; exact (map_one g).symm }⟩
 
 instance : Add (Line X) where
   add P Q := {
@@ -61,9 +57,9 @@ instance : Add (Line X) where
 instance : Neg (Line X) where
   neg P := {
     act t := (P.act t)⁻¹
-    proj R i x := by rw [show P.act ⟨.proj R i,x⟩ = 1 from Units.ext (P.proj ..)]; simp
+    proj R i x := by rw [show P.act ⟨.proj R i, x⟩ = 1 from Units.ext (P.proj ..)]; simp
     comp f g x := by
-      apply (P.act ⟨.thenMap f g,x⟩).isUnit.mul_left_cancel
+      apply (P.act ⟨.thenMap f g, x⟩).isUnit.mul_left_cancel
       rw [Units.mul_inv, P.comp, mul_mul_mul_comm, ← map_mul]
       rw [Units.mul_inv, one_mul]
       rw [← map_one g]
@@ -158,10 +154,10 @@ def pull (f : Y ⟶ X) : Line Y where
   act t := L.act (t.post f)
   proj _ _ _ := L.proj ..
   comp {ι κ R S T} g h x := by
-    change (L.act ⟨.thenMap g h, fun i => f (x i)⟩).val =
-      (L.act ⟨h,fun j => f (Y.map (g j) x)⟩).val * _
-    have e := congrArg (fun z : ∀ j, X (S j) => (L.act ⟨h,z⟩ : T))
-      (funext fun j => f.natural (g j) x)
+    change (L.act ⟨.thenMap g h, fun i => f (x i)⟩).val
+      = (L.act ⟨h, fun j => f (Y.map (g j) x)⟩).val * _
+    have e :=
+      congrArg (fun z : ∀ j, X (S j) => (L.act ⟨h, z⟩ : T)) (funext fun j => f.natural (g j) x)
     exact (L.comp g h _).trans (congrArg (· * _) e.symm)
 
 def pullAdd (f : Y ⟶ X) : Line X →+ Line Y where
@@ -195,13 +191,12 @@ section
 
 variable (act : ∀ {S} (_ : X.Test S), Sˣ)
 
-def ProjLaw : Prop := ∀ {ι : Type} (R : ι → LR A) (i : ι) (x),
-    (act ⟨.proj R i,x⟩ : R i) = 1
+def ProjLaw : Prop := ∀ {ι : Type} (R : ι → LR A) (i : ι) (x), (act ⟨.proj R i, x⟩ : R i) = 1
 
-def CompLaw : Prop := ∀ {ι κ : Type} {R : ι → LR A} {S : κ → LR A} {T : LR A}
-    (f : ∀ j, Grid R (S j)) (g : Grid S T) (x),
-    (act ⟨.thenMap f g,x⟩ : T) =
-      (act ⟨g,fun j => X.map (f j) x⟩ : T) * g (fun j => act ⟨f j,x⟩)
+def CompLaw : Prop :=
+  ∀ {ι κ : Type} {R : ι → LR A} {S : κ → LR A} {T : LR A} (f : ∀ j, Grid R (S j)) (g : Grid S T)
+      (x),
+    (act ⟨.thenMap f g, x⟩ : T) = (act ⟨g, fun j => X.map (f j) x⟩ : T) * g (fun j => act ⟨f j, x⟩)
 
 /-- Constructor with proof fields factored as in `Space.mkFast`. -/
 abbrev mkFast (h : ProjLaw act) (k : CompLaw act) : Line X :=
@@ -210,7 +205,8 @@ abbrev mkFast (h : ProjLaw act) (k : CompLaw act) : Line X :=
 end
 
 def base (φ : A →+* B) : Line (X.base φ) :=
-  mkFast (fun t => L.act t.restrict)
+  mkFast
+    (fun t => L.act t.restrict)
     (fun {_} _ _ _ => L.proj ..)
     (fun {_ _ _ _ _} f g x => L.comp (fun j => (f j).restrict φ) (g.restrict φ) x)
 

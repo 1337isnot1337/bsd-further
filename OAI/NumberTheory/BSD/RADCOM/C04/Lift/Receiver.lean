@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Defs
@@ -11,8 +12,10 @@ open scoped ENNReal
 
 variable {L : Type*} [RankLat L]
 
-/-- Rank-reversing realization of finite-cost cuts in a neutral bundle,
-taking cuts to *kernels* in the primal convention. Use for good costs. -/
+/--
+Rank-reversing realization of finite-cost cuts in a neutral bundle,
+taking cuts to *kernels* in the primal convention. Use for good costs.
+-/
 structure Receiver (W : Coh) (h : L → ℝ≥0∞) where
   obj : W.C.Ob
   neutral : W.Neutral obj
@@ -28,11 +31,14 @@ structure Receiver (W : Coh) (h : L → ℝ≥0∞) where
 
 variable {W : Coh} {h : L → ℝ≥0∞}
 
-/-- The pair intersection data at a given place are computed by
-co-intersections of specialized cuts, using local length. -/
+/--
+The pair intersection data at a given place are computed by
+co-intersections of specialized cuts, using local length.
+-/
 def Receiver.Matches (R : Receiver W h) (v : W.Place) (δ : ℝ → L → L → ℝ) : Prop :=
-  ∀ ⦃t : ℝ⦄ ⦃x y⦄, 0 < t → h x ≠ ⊤ → h y ≠ ⊤ →
-  δ t x y = t * total L -
-    W.charge (v.spec t R.obj (R.cut x) ⊔ v.spec t R.obj (R.cut y)) / v.weight
+  ∀ ⦃t : ℝ⦄ ⦃x y⦄,
+    0 < t → h x ≠ ⊤ → h y ≠ ⊤
+      → δ t x y
+        = t * total L - W.charge (v.spec t R.obj (R.cut x) ⊔ v.spec t R.obj (R.cut y)) / v.weight
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Lift

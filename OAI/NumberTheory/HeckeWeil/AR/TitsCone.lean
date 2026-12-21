@@ -67,16 +67,15 @@ end Tits
 namespace Tits
 
 instance : Dil (Tits X) where
-  dil r a :=
-    { path := fun t => a (max r 0 * t)
-      nonpos := fun _ ht => a.nonpos
-        (mul_nonpos_of_nonneg_of_nonpos (le_max_right ..) ht)
-      isRay := by
-        have hr := le_max_right r 0
-        refine isRay_of_dist (v := max r 0 * size (a 1)) fun s t hs ht => ?_
-        rw [a.dist_apply (mul_nonneg hr hs) (mul_nonneg hr ht),
-          ← mul_sub, abs_mul, abs_of_nonneg hr]
-        ring }
+  dil r a := {
+    path := fun t => a (max r 0 * t)
+    nonpos := fun _ ht => a.nonpos (mul_nonpos_of_nonneg_of_nonpos (le_max_right ..) ht)
+    isRay := by
+      have hr := le_max_right r 0
+      refine isRay_of_dist (v := max r 0 * size (a 1)) fun s t hs ht => ?_
+      rw [a.dist_apply (mul_nonneg hr hs) (mul_nonneg hr ht), ← mul_sub, abs_mul, abs_of_nonneg hr]
+      ring
+  }
 
 lemma dil_apply {r : ℝ} (hr : 0 ≤ r) (a : Tits X) (t : ℝ) :
     (dil r a) t = a (r * t) :=
@@ -92,8 +91,10 @@ instance : Cone (Tits X) where
   dil_nonpos := dil_nonpos'
   dil_one a := by ext t; rw [dil_apply zero_le_one, one_mul]
   dil_mul hr hs a := by
-    ext t; rw [dil_apply (mul_nonneg hr hs), dil_apply hr, dil_apply hs]
-    congr 1; ring
+    ext t
+    rw [dil_apply (mul_nonneg hr hs), dil_apply hr, dil_apply hs]
+    congr 1
+    ring
   dist_dil {r} hr a b := by
     rcases hr.eq_or_lt with rfl | hr
     · rw [dil_nonpos' le_rfl, dil_nonpos' le_rfl, dist_self, zero_mul]
@@ -106,8 +107,8 @@ instance : Cone (Tits X) where
   dist_dil_self hr hs a := by
     apply tendsto_nhds_unique_of_eventuallyEq (tends ..) tendsto_const_nhds
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-    rw [dil_apply hr, dil_apply hs, a.dist_apply (mul_nonneg hr ht.le)
-      (mul_nonneg hs ht.le), ← sub_mul, abs_mul, abs_of_pos ht, a.size_eq]
+    rw [dil_apply hr, dil_apply hs, a.dist_apply (mul_nonneg hr ht.le) (mul_nonneg hs ht.le),
+      ← sub_mul, abs_mul, abs_of_pos ht, a.size_eq]
     field_simp
 
 /-- Canonical solar map to the original space. -/

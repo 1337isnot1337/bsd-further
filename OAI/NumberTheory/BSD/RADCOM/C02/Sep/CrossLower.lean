@@ -33,7 +33,8 @@ noncomputable section
 variable (f : Fare)
 
 /-- First route transverse, second center. -/
-@[expose] public def dest (i : Bool) : Plane := if i then 0 else f.z
+@[expose]
+public def dest (i : Bool) : Plane := if i then 0 else f.z
 
 private def single (A : Type) [Finite A] : Gen ℚ A :=
   Gen.concat ∅ (fun i => Gen.wire ℚ A (f.dest i))
@@ -74,9 +75,9 @@ private lemma wire [WireAPI] :
 variable (A : Type) [Finite A]
 
 private def one : Routes (f.single A) where
-  x i a := ⟨i,a⟩
+  x i a := ⟨i, a⟩
   col _ a b := by change (1 : Matrix A A ℚ) a b = _; exact Matrix.one_apply
-  cover := by rintro _ ⟨i,a⟩ _; exact ⟨_,_,rfl⟩
+  cover := by rintro _ ⟨i, a⟩ _; exact ⟨_, _, rfl⟩
   tag := ⟨0, fun _ _ _ _ h => (h (.inl rfl)).choose.symm⟩
 
 private lemma oneView (i : Bool) :
@@ -85,7 +86,7 @@ private lemma oneView (i : Bool) :
 
 private lemma oneFlat : (f.one A).Flat := fun _ _ => rfl
 
-private def half : Plane := (2:ℝ)⁻¹ • f.z
+private def half : Plane := (2 : ℝ)⁻¹ • f.z
 
 private def cloudSet : Finset Plane := {f.z, f.half}
 
@@ -96,8 +97,7 @@ private lemma oneIn : (f.single A).In f.cloudSet :=
   Gen.in_concat (fun i => Gen.in_wire (f.mem_dest i)) (Finset.empty_subset _)
 
 /-- Straight, crossed and midway routing as placements on one diagram. -/
-private def path (b : Bool → Plane) : (Bool ⊕ Bool) → Plane :=
-  Sum.elim f.dest b
+private def path (b : Bool → Plane) : (Bool ⊕ Bool) → Plane := Sum.elim f.dest b
 
 private def mapView (A : Type) (i : Bool) : View (Bool ⊕ Bool) (A × A) :=
   (View.atom (.inl i) A).prod (View.atom (.inr i) A)

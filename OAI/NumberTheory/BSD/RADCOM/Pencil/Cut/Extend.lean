@@ -21,8 +21,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
 open Sheet
 
-variable {T : Tower} {C : Sheet} {F G : Pen T C} {X Y : HMat ℕ → C.Cut}
-  {u v : HMat ℕ} {D : Set (HMat ℕ)}
+variable
+  {T : Tower} {C : Sheet} {F G : Pen T C} {X Y : HMat ℕ → C.Cut} {u v : HMat ℕ} {D : Set (HMat ℕ)}
 
 /-! ## Propagation -/
 

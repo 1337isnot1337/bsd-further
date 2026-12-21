@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.ProbeLine
@@ -19,7 +20,6 @@ bonus exactly.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 open Filter
 open scoped Topology Classical
 
@@ -32,16 +32,14 @@ section
 variable {ι κ α : Type} [Fintype ι] [Fintype κ]
 
 /-- Residue term of internal projection, at width b. -/
-def residue (B : Edges (ι ⊕ κ) Packet) (k : ι ⊕ κ → ℝ)
-    (p : ι ⊕ κ → Packet) (b : ℝ) : ℝ :=
+def residue (B : Edges (ι ⊕ κ) Packet) (k : ι ⊕ κ → ℝ) (p : ι ⊕ κ → Packet) (b : ℝ) : ℝ :=
   let w := fun i : ι => k (.inl i) + B.fee (.inl i) + (p (.inl i)).comass
   let E := (B.aug p).submatrix (Sum.map (Sum.inr (α := ι)) id)
   let l := fun j : κ => k (.inr j) + ∑ i : ι, (B (.inl i) (.inr j)).mass
   budget w * S.v E (vaug l b)
 
 /-- Effective widths compensated for bonus. -/
-def compensated (g : ι → κ → Packet) (l : κ → ℝ) : κ → ℝ :=
-  l - fun j => ∑ i, (g i j).mass
+def compensated (g : ι → κ → Packet) (l : κ → ℝ) : κ → ℝ := l - fun j => ∑ i, (g i j).mass
 
 omit [S.BaseLaw] in
 lemma residue_block (B : Edges ι Packet) (C : Edges κ Packet)

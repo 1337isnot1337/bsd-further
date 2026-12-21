@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Bias
@@ -56,21 +57,17 @@ abbrev rows (A : Slots) := A.prod (r.E.prod r.E)
 
 def bare (A : Slots) : QBox (r.rows A) r.E := (band r.E r.E).repeatOn A
 
-def turn (A : Slots) : r.rows A ≃ r.rows A :=
-  (Equiv.refl _).prodCongr (.prodComm ..)
+def turn (A : Slots) : r.rows A ≃ r.rows A := (Equiv.refl _).prodCongr (.prodComm ..)
 
 abbrev std := r.rows r.pad
 
 def mapping (i : r.Label) : (r.extra i × (r.test i).row) ≃ r.std :=
-  (Equiv.prodAssoc ..).symm.trans
-    (((r.fit i).equiv.prodCongr (.refl _)).trans (.prodAssoc ..))
+  (Equiv.prodAssoc ..).symm.trans (((r.fit i).equiv.prodCongr (.refl _)).trans (.prodAssoc ..))
 
-def bits (i : r.Label) : QBox r.std r.E :=
-  ((r.test i).tail.repeatOn (r.extra i)).perm (r.mapping i)
+def bits (i : r.Label) : QBox r.std r.E := ((r.test i).tail.repeatOn (r.extra i)).perm (r.mapping i)
 
 /-- Individual slab, on its trajectory. -/
-def slab (i : r.Label) (q : ℝ) : QBox r.std r.E :=
-  trail (r.bare r.pad) (r.bits i) q
+def slab (i : r.Label) (q : ℝ) : QBox r.std r.E := trail (r.bare r.pad) (r.bits i) q
 
 lemma bits_dull (i : r.Label) : (r.bits i).Dull :=
   (r.test i).dull.repeatOn (r.extra i)
@@ -98,8 +95,7 @@ abbrev front := r.rows r.padding
 
 def gather : (r.sheets × r.std) ≃ r.front := (Equiv.prodAssoc ..).symm
 
-def bitsAll : QBox r.front r.E :=
-  (QBox.stack r.sheets (fun p => r.bits p.1)).perm r.gather
+def bitsAll : QBox r.front r.E := (QBox.stack r.sheets (fun p => r.bits p.1)).perm r.gather
 
 def pack (q : ℝ) : QBox r.front r.E := trail (r.bare r.padding) r.bitsAll q
 

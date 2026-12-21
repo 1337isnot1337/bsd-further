@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Seed
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
@@ -21,15 +22,19 @@ public theorem seed [UPTheory] [PacketRF.Transport] : Seed where
     have h : Admissible C U d (fun n => G n) := by
       refine ⟨hd, ?_, ?_⟩
       · intro σ
-        obtain ⟨s,hs⟩ := σ.exists_on
+        obtain ⟨s, hs⟩ := σ.exists_on
         refine ((eventually_gt_atTop (s.sup id)).filter_mono (FreeUl.le_atTop U)).mono ?_
-        exact fun n hn => hs.mono fun i hi =>
-          Finset.mem_range.mpr (lt_of_le_of_lt (Finset.le_sup (f := id) hi) hn)
+        exact fun n hn =>
+          hs.mono fun i hi => Finset.mem_range.mpr (lt_of_le_of_lt (Finset.le_sup (f := id) hi) hn)
       · intro s r hr
         exact ⟨_, .of_forall fun n => (hf n s).priceBound (C.valid hr)⟩
-    obtain ⟨M,l⟩ := H.simple U
-    exact ⟨_, l.state_valid h, fun s => by
-      rw [Machine.window_state]
-      exact l.full (.of_forall fun n => hf n s)⟩
+    obtain ⟨M, l⟩ := H.simple U
+    exact ⟨
+      _,
+      l.state_valid h,
+      fun s => by
+        rw [Machine.window_state]
+        exact l.full (.of_forall fun n => hf n s)
+    ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

@@ -111,14 +111,11 @@ structure Test (X : Space A) (S : LR A) where
 namespace Test
 variable {S : LR A}
 
-def src (t : Test X S) : X.Fn →ₐ[A] S :=
-  t.grid.comp (AlgHom.pi fun i => Fn.eval (t.x i))
+def src (t : Test X S) : X.Fn →ₐ[A] S := t.grid.comp (AlgHom.pi fun i => Fn.eval (t.x i))
 
-def tgt (t : Test X S) : X.Fn →ₐ[A] S :=
-  Fn.eval (X.map t.grid t.x)
+def tgt (t : Test X S) : X.Fn →ₐ[A] S := Fn.eval (X.map t.grid t.x)
 
-abbrev post (t : Test X S) (f : X ⟶ Y) : Test Y S :=
-  ⟨t.grid, fun i => f (t.x i)⟩
+abbrev post (t : Test X S) (f : X ⟶ Y) : Test Y S := ⟨t.grid, fun i => f (t.x i)⟩
 
 lemma src_post (t : Test X S) (f : X ⟶ Y) (s : Y.Fn) :
     (t.post f).src s = t.src (f.comap s) := rfl

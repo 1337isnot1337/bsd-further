@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Root
@@ -23,8 +24,8 @@ variable {d : ℕ}
 
 /-- Generators over A. -/
 def Generated (L : Line X) (d : ℕ) : Prop :=
-  ∃ g : Fin d → (X).Fn, (∀ i, g i ∈ L.sects) ∧
-    ∀ f ∈ L.sects, ∃ a : Fin d → A, f = ∑ i, g i * scalar (a i)
+  ∃ g : Fin d → (X).Fn,
+    (∀ i, g i ∈ L.sects) ∧ ∀ f ∈ L.sects, ∃ a : Fin d → A, f = ∑ i, g i * scalar (a i)
 
 lemma Generated.twist {L N : Line X} (h : Generated L d)
     {s} (hs : (L - N).Frame s) : Generated N d := by
@@ -42,8 +43,7 @@ lemma Generated.twist {L N : Line X} (h : Generated L d)
 def canonCode (z : Y ⟶ M) (d : ℕ) : Set (Γ → A) :=
   {u | ∃ f ∈ (canon z d).sects, ∀ r, (atPoint (tor r)).comap f = c (u r)}
 
-def readAt (x : Y ⟶ M) (f : (X).Fn) : A :=
-  Spec.coeff ((atPoint x).comap f)
+def readAt (x : Y ⟶ M) (f : (X).Fn) : A := Spec.coeff ((atPoint x).comap f)
 
 lemma readAt_spec {L : Line X} {x : Y ⟶ M}
     (hx : L.pull (atPoint x) = 0) {f} (hf : f ∈ L.sects) :
@@ -140,8 +140,7 @@ lemma canon_normal [CodeFacts] (hz : Avoids z)
 /-- Code augmented by reading at the moving point. -/
 def Tracks (z : Y ⟶ M) (d : ℕ) (u : Γ → A) (a : A) : Prop :=
   ∃ f ∈ (canon z d).sects,
-    (∀ r, r ≠ 0 → (atPoint (tor r)).comap f = c (u r)) ∧
-    (atPoint (-z)).comap f = c a
+    (∀ r, r ≠ 0 → (atPoint (tor r)).comap f = c (u r)) ∧ (atPoint (-z)).comap f = c a
 
 namespace Tracks
 

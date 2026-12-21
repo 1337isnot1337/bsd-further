@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Boundary
@@ -16,8 +17,7 @@ variable {A : Type} [CommRing A] {X : Space A} {ι : Type} {Y : ι → Space A}
 
 /-- A divisor family universally, i.e. after any base change. -/
 def UniversalDiv (s : X.Fn) (u : ∀ i, Y i ⟶ X) : Prop :=
-  ∀ {R} [CommRing R] (φ : A →+* R),
-    DivisorFamily (X.extend φ s) (fun i => (u i).base φ)
+  ∀ {R} [CommRing R] (φ : A →+* R), DivisorFamily (X.extend φ s) (fun i => (u i).base φ)
 
 namespace DivisorFamily
 

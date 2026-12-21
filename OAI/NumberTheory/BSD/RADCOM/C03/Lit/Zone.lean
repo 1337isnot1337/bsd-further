@@ -21,8 +21,7 @@ variable {r : RP} {F : NF} {g h : Ground}
 
 namespace Zone
 
-instance : SetLike (Zone r) (Abs r) :=
-  ⟨carrier, by rintro ⟨⟩ ⟨⟩ e; cases e; rfl⟩
+instance : SetLike (Zone r) (Abs r) := ⟨carrier, by rintro ⟨⟩ ⟨⟩ e; cases e; rfl⟩
 
 instance : PartialOrder (Zone r) := .lift _ SetLike.coe_injective
 
@@ -32,8 +31,7 @@ variable {S T : Zone r}
 
 @[ext] lemma ext (h : ∀ v : Abs r, v ∈ S ↔ v ∈ T) : S = T := SetLike.ext h
 
-def Over (S : Zone r) (g : Ground) : Prop :=
-  ∀ ⦃v w : Abs r⦄, g.Same v w → (v ∈ S ↔ w ∈ S)
+def Over (S : Zone r) (g : Ground) : Prop := ∀ ⦃v w : Abs r⦄, g.Same v w → (v ∈ S ↔ w ∈ S)
 
 lemma exists_over (S : Zone r) : ∃ F : NF, S.Over F := S.field
 
@@ -58,7 +56,7 @@ lemma Over.restr (hS : S.Over F) {v w : Abs r} (e : v.restr F = w.restr F) :
 def zip (f : Prop → Prop → Prop) (S T : Zone r) : Zone r where
   carrier := {v | f (v ∈ S) (v ∈ T)}
   field := by
-    obtain ⟨F,h,k⟩ := (S.eventually_over.and T.eventually_over).exists
+    obtain ⟨F, h, k⟩ := (S.eventually_over.and T.eventually_over).exists
     exact ⟨F, fun _ _ e => iff_of_eq (congrArg₂ f (propext (h e)) (propext (k e)))⟩
 
 instance : Top (Zone r) := ⟨⟨Set.univ, ⊥, fun _ _ _ => Iff.rfl⟩⟩
@@ -72,8 +70,12 @@ instance : HImp (Zone r) := ⟨zip (fun a b => a → b)⟩
 
 instance : BooleanAlgebra (Zone r) :=
   SetLike.coe_injective.booleanAlgebra _ Iff.rfl Iff.rfl
-    (fun _ _ => rfl) (fun _ _ => rfl) rfl rfl (fun _ => rfl)
-    (fun _ _ => rfl) (fun _ _ => rfl)
+    (fun _ _ => rfl)
+    (fun _ _ => rfl)
+    rfl rfl
+    (fun _ => rfl)
+    (fun _ _ => rfl)
+    (fun _ _ => rfl)
 
 variable {v : Abs r}
 
@@ -102,8 +104,7 @@ lemma disjoint_iff : Disjoint S T ↔ ∀ ⦃v : Abs r⦄, v ∈ S → v ∉ T :
   | @insert i s h ih => simp [ih]
 
 /-- Global predicate on all abs values. -/
-def Has (S : Zone r) {q : RP} (v : Abs q) : Prop :=
-  ∃ e : q = r, (e ▸ v : Abs r) ∈ S
+def Has (S : Zone r) {q : RP} (v : Abs q) : Prop := ∃ e : q = r, (e ▸ v : Abs r) ∈ S
 
 @[simp] lemma has_iff : S.Has v ↔ v ∈ S := by simp [Has]
 
@@ -125,7 +126,7 @@ def bill (S : Zone r) : Bill where
     filter_upwards [eventually_cofinite_ne r] with q h u
     exact ite_eq_right (fun p => h p.eq)
   field := by
-    obtain ⟨F,hF⟩ := S.exists_over
+    obtain ⟨F, hF⟩ := S.exists_over
     exact ⟨F, fun _ _ _ e => if_congr (hF.has_iff e) rfl rfl⟩
 
 open Classical in

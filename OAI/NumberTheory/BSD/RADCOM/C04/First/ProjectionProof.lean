@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Weak
 import OAI.NumberTheory.BSD.RADCOM.C04.First.WorldProjection
@@ -12,7 +13,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.First
 open Filter Tape OAI.NumberTheory.HeckeWeil.AR C04
 
-variable [AngleAPI.{1,0}] {F : NF} {p : Nat.Primes} (v : Sector F (some p)) {t : ℝ}
+variable [AngleAPI.{1, 0}] {F : NF} {p : Nat.Primes} (v : Sector F (some p)) {t : ℝ}
 
 private lemma delta_comap_unit {K : NF} {A B : Arith.{1} (tapeWeight K)}
     (hF : F ≤ K) (ht : 0 ≤ t) (r : Arrow A B) (y z : B.L) :
@@ -31,8 +32,8 @@ public theorem projectionAPI : ProjectionAPI where
     exact World.projection X Y hT hu hx hw hs hn hA hf
   delta_comap := by
     intro _ _ T d e w u X Y A he F hF p v t ht y z
-    obtain ⟨y,rfl⟩ := Y.surj y
-    obtain ⟨z,rfl⟩ := Y.surj z
+    obtain ⟨y, rfl⟩ := Y.surj y
+    obtain ⟨z, rfl⟩ := Y.surj z
     let r := fun i => (T i).mat (A i) w u
     have hker : (X.mat Y A).ker = X.cone.lim (fun i => (r i).ker) := by
       rw [Pull.ker, ← Y.cone.lim_bot, X.comap_lim]; rfl

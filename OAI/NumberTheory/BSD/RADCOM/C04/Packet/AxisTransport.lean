@@ -24,8 +24,7 @@ open WallDom Sheet
 
 noncomputable section
 
-def wall (ray : QRow ℕ → QRow ℕ) (p : Wall ℤ) : Wall ℤ :=
-  {p with v := ray p.v}
+def wall (ray : QRow ℕ → QRow ℕ) (p : Wall ℤ) : Wall ℤ := { p with v := ray p.v }
 
 structure Extension (s t : Finset ℕ) where
   width : HMat ℕ → HMat ℕ
@@ -37,16 +36,18 @@ structure Extension (s t : Finset ℕ) where
   row {v} : PacketRow s v → PacketRow t (ray v)
   step {p : Wall ℤ} : (rat s).Step p → (rat t).Step (wall ray p)
   add (A) (p : Wall ℤ) : width (A + p.wt) = width A + (wall ray p).wt
-  span {A v} : (rat s).Valid A → A.PosDefOn s → PacketRow s v →
-    (width A).span t (ray v) = A.span s v
+  span {A v}
+    : (rat s).Valid A → A.PosDefOn s → PacketRow s v → (width A).span t (ray v) = A.span s v
   maps : Set.MapsTo axis s t
   inj : Set.InjOn axis s
   unit (i) : ray (QMat.unitRow i) = QMat.unitRow (axis i)
-  pair (i j) (z : ℤ) : ray (QMat.unitRow i + z • QMat.unitRow j) =
-    QMat.unitRow (axis i) + z • QMat.unitRow (axis j)
+  pair (i j) (z : ℤ)
+    : ray (QMat.unitRow i + z • QMat.unitRow j) = QMat.unitRow (axis i) + z • QMat.unitRow (axis j)
 
-variable {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
-  {s t : Finset ℕ} {c c' K : ℝ} {q : PacketRF W P E}
+variable
+  {W : Coh} [W.Coords]
+  {P : GoodSet} [W.RRegular P]
+  {E : Curve} {s t : Finset ℕ} {c c' K : ℝ} {q : PacketRF W P E}
 
 namespace Extension
 variable (e : Extension s t)
@@ -105,8 +106,7 @@ lemma basic (h : q.Basic t c) (hw : (e.pre q).toWallRep.IsRat s c') :
       (n ∘ e.inj hi hj) hz B w g g' nb nb'
   reg a v := h.reg (e.valid a) (e.row v)
 
-def grid (r : GridTest E) : GridTest E :=
-  {r with A := e.width r.A, v := e.ray ∘ r.v}
+def grid (r : GridTest E) : GridTest E := { r with A := e.width r.A, v := e.ray ∘ r.v }
 
 lemma grid_valid {r : GridTest E} (hr : r.Valid s) : (e.grid r).Valid t where
   valid := e.valid hr.valid
@@ -192,8 +192,8 @@ lemma pad_shift (sub : s ⊆ t) (b : (rat (t \ s)).Valid B) :
     (rat s).Shift (rat t) B :=
   axes_shift (axes_mono false sub) (b.mono Finset.sdiff_subset)
 
-def pad (sub : s ⊆ t) (b : (rat (t \ s)).Valid B)
-    (p : B.PosDefOn (t \ s)) (d : B.Diagonal) : Extension s t where
+def pad (sub : s ⊆ t) (b : (rat (t \ s)).Valid B) (p : B.PosDefOn (t \ s)) (d : B.Diagonal)
+    : Extension s t where
   width A := B + A
   ray v := v
   axis := id

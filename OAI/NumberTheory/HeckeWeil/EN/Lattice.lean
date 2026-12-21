@@ -29,10 +29,12 @@ lemma val_range :
 /-- Transfer axial geometry to the closed convex subset. -/
 local instance : Axial (Em G A) where
   zero := ⟨0, member_zero⟩
-  comparison := OAI.NumberTheory.Transcendence.Schanuel.CAT.Geoconvex.of_range
-    (by rw [val_range]; exact fun _ hx _ hy => member_chord hx hy) val_isometry
-  complete := val_isometry.isUniformInducing.completeSpace
-    (by rw [val_range]; exact isClosed_closure.isComplete)
+  comparison :=
+    OAI.NumberTheory.Transcendence.Schanuel.CAT.Geoconvex.of_range
+      (by rw [val_range]; exact fun _ hx _ hy => member_chord hx hy) val_isometry
+  complete :=
+    val_isometry.isUniformInducing.completeSpace (by
+      rw [val_range]; exact isClosed_closure.isComplete)
   len x := len x.val
   shift x t := ⟨_, member_shift x.mem t⟩
   rate := rate (G A)
@@ -53,12 +55,10 @@ local instance : PartialOrder (Em G A) where
 variable [ProjLaw G]
 
 /-- Take meet from the ambient sorter. -/
-local instance : Min (Em G A) :=
-  ⟨fun x y => ⟨_, member_meet x.mem y.mem⟩⟩
+local instance : Min (Em G A) := ⟨fun x y => ⟨_, member_meet x.mem y.mem⟩⟩
 
 /-- Take join from the ambient sorter. -/
-local instance : Max (Em G A) :=
-  ⟨fun x y => ⟨_, member_join x.mem y.mem⟩⟩
+local instance : Max (Em G A) := ⟨fun x y => ⟨_, member_join x.mem y.mem⟩⟩
 
 lemma meet_spec (x y z : Em G A) :
     z ≤ min x y ↔ z ≤ x ∧ z ≤ y :=
@@ -150,8 +150,7 @@ lemma isometry_val : Isometry (val : Em G A → G A) :=
 variable [Conical G]
 
 /-- Dilation on the emitter completion. -/
-def emDil (t : ℝ) (x : Em G A) : Em G A :=
-  ⟨dil t x.val, ENProof.member_dil x.mem t⟩
+def emDil (t : ℝ) (x : Em G A) : Em G A := ⟨dil t x.val, ENProof.member_dil x.mem t⟩
 
 omit [ProjLaw G] in
 private lemma dv (t : ℝ) (x : Em G A) :

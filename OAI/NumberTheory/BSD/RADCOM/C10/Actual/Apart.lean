@@ -8,25 +8,26 @@ public meta section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Kit
 open Sheet Sheet.Ob
 
-macro "kit_apart" : tactic => `(tactic|
-  focus
-    try dsimp only [board, panel, boardRest, panelRest, restInd, restSpr,
-      anc, plate, tray, trayWindows, pinWindows, ancOn, plateOn, trayOn, plateErase, trayErase,
-      passiveWindow, window, full]
-    with_reducible
-      repeat'
-        first
-        | apply Apart.mul_left
-        | apply Apart.mul_right
-        | apply ten_apart; intro _ _
-        | apply apart_ten; intro _ _
-        | apply one_apart
-        | apply apart_one
-        | apply plug_apart
-        | apply plug_apart_extra
-        | apply Apart.symm; apply plug_apart_extra
-    all_goals try simp only [ne_eq, Hue.anc.injEq, Hue.spr.injEq, Hue.ind.injEq,
-      Hue.extra.injEq, reduceCtorEq, not_false_eq_true])
+macro "kit_apart" : tactic =>
+  `(tactic|
+    focus
+      try dsimp only [board, panel, boardRest, panelRest, restInd, restSpr,
+        anc, plate, tray, trayWindows, pinWindows, ancOn, plateOn, trayOn, plateErase, trayErase,
+        passiveWindow, window, full]
+      with_reducible
+        repeat'
+          first
+          | apply Apart.mul_left
+          | apply Apart.mul_right
+          | apply ten_apart; intro _ _
+          | apply apart_ten; intro _ _
+          | apply one_apart
+          | apply apart_one
+          | apply plug_apart
+          | apply plug_apart_extra
+          | apply Apart.symm; apply plug_apart_extra
+      all_goals try simp only [ne_eq, Hue.anc.injEq, Hue.spr.injEq, Hue.ind.injEq,
+        Hue.extra.injEq, reduceCtorEq, not_false_eq_true])
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Kit
 end

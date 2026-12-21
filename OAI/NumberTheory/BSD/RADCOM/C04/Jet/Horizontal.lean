@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Local
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Propagation
@@ -17,7 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 open Set OAI.NumberTheory.RankCircuits OAI.NumberTheory.HeckeWeil.AR
 
 variable {T : First} {E : Curve} {ι : Type} {v : T.Place}
-
 
 lemma absOf_restr (T : First) (v : T.Place) :
     (absOf v).restr T.K = Emb.av (T.emb v) := by
@@ -75,9 +75,10 @@ lemma horiz_shift {P Q : ι → E.Point KB} (hP : ∀ j, P j ∈ E.rational T.K)
 
 namespace Page.Germ
 
-variable [T.Valid] [Fintype ι] [DecidableEq ι] [AngleAPI.{1,0}] [JetRowThm]
-    {p : Page T E ι} (h : p.Germ v)
-    {A B : Box} {w s t z : ℝ} {C D : Set T.Color} {P Q : ι → E.Point KB} {c : ι → ℝ}
+variable
+  [T.Valid] [Fintype ι] [DecidableEq ι] [AngleAPI.{1, 0}] [JetRowThm]
+  {p : Page T E ι} (h : p.Germ v)
+  {A B : Box} {w s t z : ℝ} {C D : Set T.Color} {P Q : ι → E.Point KB} {c : ι → ℝ}
 include h
 
 lemma cross_horiz (hwA : A.h * logPrime v.1 ≤ w) (hwB : B.h * logPrime v.1 ≤ w)
@@ -112,7 +113,6 @@ lemma contact_horiz [RowContact]
     rw [← ct]
     exact contact_lower h.unram _ hPQ (ct.symm ▸ hl)
 
-
 open C04.FA
 
 omit h [T.Valid] [AngleAPI] [JetRowThm] in
@@ -146,7 +146,6 @@ lemma cone_cross (i) {I : Band} {n : ℤ} {P Q β}
     split
     · exact move
     · exact map_zero _
-
 
 lemma cone_contact [RowContact] (i) {P Q l}
     (hw : B.h * logPrime v.1 ≤ w)

@@ -10,7 +10,8 @@ namespace OAI.NumberTheory.RankCircuits.LT
 open Filter Topology
 
 /-- Data presenting G as a restricted product of the X i. -/
-structure Bank (G : Type) [Group G] [TopologicalSpace G]
+structure Bank
+    (G : Type) [Group G] [TopologicalSpace G]
     {ι : Type} (X : ι → Type) [∀ i, Group (X i)] [∀ i, TopologicalSpace (X i)] where
   get (i : ι) : G →* X i
   std (i : ι) : Subgroup (X i)
@@ -21,9 +22,10 @@ structure Bank (G : Type) [Group G] [TopologicalSpace G]
   get_send_of_ne {i j} (h : i ≠ j) (x) : get i (send j x) = 1
   ext {g h} : (∀ i, get i g = get i h) → g = h
   fill (x : ∀ i, X i) : (∀ᶠ i in cofinite, x i ∈ std i) → ∃ g, ∀ i, get i g = x i
-  tendsto' {α : Type} {l : Filter α} {f : α → G} {g : G} : Tendsto f l (𝓝 g) ↔
-    (∀ i, Tendsto (fun a => get i (f a)) l (𝓝 (get i g))) ∧
-    ∀ᶠ p in l ×ˢ cofinite, get p.2 (f p.1) ∈ std p.2
+  tendsto' {α : Type} {l : Filter α} {f : α → G} {g : G}
+    : Tendsto f l (𝓝 g)
+      ↔ (∀ i, Tendsto (fun a => get i (f a)) l (𝓝 (get i g)))
+        ∧ ∀ᶠ p in l ×ˢ cofinite, get p.2 (f p.1) ∈ std p.2
 
 namespace Bank
 variable {G : Type} [Group G] [TopologicalSpace G]

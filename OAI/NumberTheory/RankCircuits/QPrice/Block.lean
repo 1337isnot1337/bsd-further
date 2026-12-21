@@ -17,13 +17,11 @@ namespace OAI.NumberTheory.RankCircuits.QPrice
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
-  (p : QPrice S v na k)
+variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis.View (push)
 
-variable {X I : Type} [Finite X] [Fintype I] {L : Layout S X} {s : Finset S}
-  {T : I → X → K}
+variable {X I : Type} [Finite X] [Fintype I] {L : Layout S X} {s : Finset S} {T : I → X → K}
 
 lemma val_copies (hs : s.Nonempty) (hL : L.supp ⊆ s) [Nonempty I] (R : X → K)
     (copies : ∀ i, ∃ e : X ≃ X, L.Local L e ∧ ∀ x, T i (e x) = R x) :

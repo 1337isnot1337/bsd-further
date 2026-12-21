@@ -14,8 +14,7 @@ structure Wheel where
 variable {T : Tower} {C : Sheet}
 
 /-- Lattice for terms on a carrier. -/
-abbrev Slots [C.Tensor] (W : World T C) (c : Carrier C) :=
-  Set.Iic (c.full W)
+abbrev Slots [C.Tensor] (W : World T C) (c : Carrier C) := Set.Iic (c.full W)
 
 namespace Wheel
 
@@ -37,8 +36,7 @@ theorem H_pos : 0 < w.H := inv_pos_of_pos w.pos
 
 theorem d_pos : 0 < w.d := div_pos w.H_pos (sub_pos.mpr w.one_lt)
 
-theorem d_mul : w.d * ((w.N : ℝ) - 1) = w.H :=
-  div_mul_cancel₀ _ (sub_pos.mpr w.one_lt).ne'
+theorem d_mul : w.d * ((w.N : ℝ) - 1) = w.H := div_mul_cancel₀ _ (sub_pos.mpr w.one_lt).ne'
 
 open OAI.NumberTheory.HeckeWeil.AR
 
@@ -58,20 +56,23 @@ structure Kit (W : World T C) (c : Carrier C) where
   read : Fin w.N → Slots W c → Slots W c
   mono : Monotone send
   term_send {s} : w.e ∈ s → ∀ {U : Slots W c}, Term W s c U.val → Term W s c (send U).val
-  term_read {s} (k) : w.e ∈ s → ∀ {U : Slots W c}, Term W s c U.val →
-    Term W s c (read k U).val
-
-  send_len {s A B} : w.Active W s c A B → ∀ U,
-    len ((send U).val s ∅ B) = w.N * len (U.val s ∅ A)
-  send_le {s A B} : w.Active W s c A B → ∀ {U : Slots W c}, Term W s c U.val →
-    (send U).val s ∅ B ≤ U.val s ∅ B
-  read_len {s A B} : w.Active W s c A B → ∀ U, ∃ k,
-    len ((send ⊤ ⊓ U).val s ∅ B) ≤ w.N * len ((read k U).val s ∅ A)
-  split {s} : w.e ∈ W.pool → w.e ∉ s →
-    ∀ {A₀}, W.Valid s A₀ → (∀ a, 0 < ((c.lane a).X W s ∅ A₀).rk) →
-    ∀ {b}, 0 < b → b ≤ w.d → ∀ {A}, A = A₀ + b • w.axis →
-    ∀ {U : Slots W c}, Term W s c U.val → ∀ k,
-    (read k U).val (insert w.e s) ∅ A = U.val (insert w.e s) ∅ A
+  term_read {s} (k) : w.e ∈ s → ∀ {U : Slots W c}, Term W s c U.val → Term W s c (read k U).val
+  send_len {s A B} : w.Active W s c A B → ∀ U, len ((send U).val s ∅ B) = w.N * len (U.val s ∅ A)
+  send_le {s A B}
+    : w.Active W s c A B → ∀ {U : Slots W c}, Term W s c U.val → (send U).val s ∅ B ≤ U.val s ∅ B
+  read_len {s A B}
+    : w.Active W s c A B → ∀ U, ∃ k, len ((send ⊤ ⊓ U).val s ∅ B) ≤ w.N * len ((read k U).val s ∅ A)
+  split {s}
+    : w.e ∈ W.pool → w.e ∉ s
+      → ∀ {A₀},
+        W.Valid s A₀ → (∀ a, 0 < ((c.lane a).X W s ∅ A₀).rk)
+          → ∀ {b},
+            0 < b → b ≤ w.d
+              → ∀ {A},
+                A = A₀ + b • w.axis
+                  → ∀ {U : Slots W c},
+                    Term W s c U.val
+                      → ∀ k, (read k U).val (insert w.e s) ∅ A = U.val (insert w.e s) ∅ A
 
 end Wheel
 end OAI.NumberTheory.BSD.RADCOM.C05.Post.Cult

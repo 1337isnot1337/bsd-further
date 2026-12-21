@@ -29,8 +29,7 @@ variable (p : TensorPrice.Price K E)
 variable {X Y : Type} [Finite X] [Finite Y]
 
 /-- Log quote in nats. -/
-def v (L : Layout E X) (T : X → K) : WithBot ℝ :=
-  logBot (p.ρ (Raw.of L T).obj)
+def v (L : Layout E X) (T : X → K) : WithBot ℝ := logBot (p.ρ (Raw.of L T).obj)
 
 lemma bot {L : Layout E X} {T : X → K} : v p L T = ⊥ ↔ T = 0 := by
   rw [v, OAI.NumberTheory.ExtendedRiemannHypothesis.logBot_eq_bot]
@@ -121,9 +120,9 @@ def quote : QPrice E (Tariff.cold K).abv true 1 where
       exact bot_le
     let x : Fin 2 → X → K := ![t,u]
     have e : ∑ i, x i = t + u := Fin.sum_univ_two x
-    obtain ⟨i,hi,b⟩ := p.sum_hit L x g (fun a ha => ⟨⟨a,hL ha⟩,rfl⟩)
-      (Raw.obj_ne.mpr (by rwa [e]))
-    rw [e,bits_two,mul_one] at b
+    obtain ⟨i, hi, b⟩ :=
+      p.sum_hit L x g (fun a ha => ⟨⟨a, hL ha⟩, rfl⟩) (Raw.obj_ne.mpr (by rwa [e]))
+    rw [e, bits_two, mul_one] at b
     have m : v p L (x i) ≤ max (v p L t) (v p L u) := by
       fin_cases i
       · exact le_max_left ..
@@ -192,16 +191,16 @@ lemma subadd (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p)
   linarith only [j]
 
 /-- Convert a homogeneous flat price to `ExactPrice`. -/
-def exactPrice (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) :
-    ExactPrice E K where
+def exactPrice (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : ExactPrice E K where
   toPrice := price p hd
   hom L T r hr := by
     change v p _ _ = scaleBot r (v p L T)
     by_cases h : T = 0
     · simp [h, (bot p).mpr rfl]
     rw [v_eq _ h, v_eq _ h, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe,
-      show p (Raw.of (L.map (r • ·)) T).obj = r * p (Raw.of L T).obj
-        from hp r hr.le (Raw.of L T).obj, mul_assoc]
+      show p (Raw.of (L.map (r • ·)) T).obj = r * p (Raw.of L T).obj from
+        hp r hr.le (Raw.of L T).obj,
+      mul_assoc]
   transl L T e := by
     change v p _ _ = v p L T
     by_cases h : T = 0

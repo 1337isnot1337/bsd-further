@@ -23,7 +23,7 @@ private structure Step (u v : ℕ → ℕ) (r : ℕ) : Prop where
   bound : r ≤ 1
   more : v 0 = u 0 + r
   less : u 1 + r = v 1 + 1
-  high (n) : u (n+2) = v (n+2)
+  high (n) : u (n + 2) = v (n + 2)
 
 private lemma exact_rank {A B C : Type*}
     [AddCommGroup A] [AddCommGroup B] [AddCommGroup C] [Module F A] [Module F B] [Module F C]
@@ -53,8 +53,8 @@ private lemma stepLES {A B C : ℕ → Type*}
       zero_add, add_zero]
 
 private def pointH (L : Line (pt F)) : L.H 0 ≃ₗ[F] F :=
-  let f : L.sects →ₗ[F] F := (Fn.eval (X := pt F) (R := .self F) ()).toLinearMap.comp
-    (L.sects.restrictScalars F).subtype
+  let f : L.sects →ₗ[F] F :=
+    (Fn.eval (X := pt F) (R := .self F) ()).toLinearMap.comp (L.sects.restrictScalars F).subtype
   L.equivH0.symm.trans (.ofBijective f (L.eval_bijective (.pt _)))
 
 private lemma point_finite (L : Line (pt F)) : ∀ q, Module.Finite F (L.H q)
@@ -66,11 +66,9 @@ variable {E : Curve} [E.Smooth F]
 private def RRline (a : E.Point F) (d : ℤ) : Line (E.X F) :=
   (d - 1) • E.theta F + E.thetaAt a.toProj
 
-private def β (a : E.Point F) (d : ℤ) (q : ℕ) : ℕ :=
-  finrank F ((RRline a d).H q)
+private def β (a : E.Point F) (d : ℤ) (q : ℕ) : ℕ := finrank F ((RRline a d).H q)
 
-private def rank (L : Line (E.X F)) : ℕ :=
-  finrank F (L.Hpull (E.origin F) 0).range
+private def rank (L : Line (E.X F)) : ℕ := finrank F (L.Hpull (E.origin F) 0).range
 
 omit [E.Smooth F] in
 private lemma rank_pos [Curve.ThetaPositive] (L : Line (E.X F)) {s : (E.X F).Fn} (hs : s ∈ L.sects)
@@ -235,7 +233,7 @@ public theorem unary [Curve.ThetaPositive] [CubeLaw] [UnaryRR] : Unary where
   unique h h' := by
     have hh := h.sub h'
     rw [sub_self] at hh
-    obtain ⟨i,j⟩ := unique_zero hh
-    exact ⟨sub_eq_zero.mp i,sub_eq_zero.mp j⟩
+    obtain ⟨i, j⟩ := unique_zero hh
+    exact ⟨sub_eq_zero.mp i, sub_eq_zero.mp j⟩
 
 end OAI.NumberTheory.BSD.RADCOM

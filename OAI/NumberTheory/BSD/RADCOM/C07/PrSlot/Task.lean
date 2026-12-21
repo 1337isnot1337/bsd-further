@@ -24,34 +24,27 @@ open Sheet Filter Topology
 variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} (F : PhaseRF W S G)
 
 structure PrSlotLaw : Prop where
-  charge {P} (hP : F.Regular P) (B w) :
-    F.charge B w P = ↑(W.d (F.PS B P w) / F.fam.ρ : ℝ)
-  charge_add (B : Box) (P : Profile G) (w t : ℝ) :
-    F.charge B (w+t) P = F.charge B w P + ↑(t * F.intensity.M (P ⊓ B.profile) : ℝ)
-  recover (full : F.fam.IsRF S) {B : Box} {P} (hb : P ≤ B.profile) (w) :
-    Tendsto (fun v => F.h v P - ↑((v-w) * F.intensity.M P : ℝ)) atTop (𝓝 (F.charge B w P))
-  rank {P} (hP : F.Regular P) (B w) :
-    W.r (F.PS B P w) = F.fam.ρ * F.intensity.m (P ⊓ B.profile)
-  d {P} (hP : F.Regular P) (B w t) :
-    W.d (F.PS B P (w+t)) = W.d (F.PS B P w) + t * (F.fam.ρ * F.intensity.M (P ⊓ B.profile))
+  charge {P} (hP : F.Regular P) (B w) : F.charge B w P = ↑(W.d (F.PS B P w) / F.fam.ρ : ℝ)
+  charge_add (B : Box) (P : Profile G) (w t : ℝ)
+    : F.charge B (w + t) P = F.charge B w P + ↑(t * F.intensity.M (P ⊓ B.profile) : ℝ)
+  recover (full : F.fam.IsRF S) {B : Box} {P} (hb : P ≤ B.profile) (w)
+    : Tendsto (fun v => F.h v P - ↑((v - w) * F.intensity.M P : ℝ)) atTop (𝓝 (F.charge B w P))
+  rank {P} (hP : F.Regular P) (B w) : W.r (F.PS B P w) = F.fam.ρ * F.intensity.m (P ⊓ B.profile)
+  d {P} (hP : F.Regular P) (B w t)
+    : W.d (F.PS B P (w + t)) = W.d (F.PS B P w) + t * (F.fam.ρ * F.intensity.M (P ⊓ B.profile))
   bundle {P} (hP : F.Regular P) (B w) : W.Bundle (F.PS B P w)
   slot_box (B : Box) : F.prSlot B B.profile = F.fam.slot B
   PS_box (B : Box) (w : ℝ) : F.PS B B.profile w = F.fam.S B w
   exit_box (B : Box) (w : ℝ) : F.prExit B B.profile w = (F.fam.S B w).id
   eval_box (B : Box) (w : ℝ) : F.prEval B B.profile w = F.fam.eval B w
-  eta_exit_ker {P} (hP : F.Regular P) (B w) :
-    (W.η.arr (F.prExit B P w)).ker = F.slotKer B w P
-  eval_ker {P} (hP : F.Regular P) (B w) :
-    (W.η.arr (F.prEval B P w)).ker = F.ker w (P ⊓ B.profile)
+  eta_exit_ker {P} (hP : F.Regular P) (B w) : (W.η.arr (F.prExit B P w)).ker = F.slotKer B w P
+  eval_ker {P} (hP : F.Regular P) (B w) : (W.η.arr (F.prEval B P w)).ker = F.ker w (P ⊓ B.profile)
   flow {P} (hP : F.Regular P) (B) : (F.prSlot B P).FlowsIn S B
-  exit {P} (hP : F.Regular P) (B) :
-    (F.fam.slot B).IsHom (F.prSlot B P) (F.prExit B P)
-  eval {P} (hP : F.Regular P) (B) :
-    F.fam.tape.IsHom (F.prSlot B P) (F.prEval B P)
+  exit {P} (hP : F.Regular P) (B) : (F.fam.slot B).IsHom (F.prSlot B P) (F.prExit B P)
+  eval {P} (hP : F.Regular P) (B) : F.fam.tape.IsHom (F.prSlot B P) (F.prEval B P)
 
 class PrSlotTheory : Prop where
-  law {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} :
-    F.Valid → F.PrSlotLaw
+  law {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} : F.Valid → F.PrSlotLaw
 
 theorem Valid.ps [PrSlotTheory] {F : PhaseRF W S G} (h : F.Valid) : F.PrSlotLaw :=
   PrSlotTheory.law h

@@ -17,10 +17,10 @@ namespace OAI.NumberTheory.HeckeWeil.AR
 open Filter OAI.NumberTheory.Transcendence.Schanuel.CAT
 open scoped unitInterval Topology
 
-export OAI.NumberTheory.Transcendence.Schanuel.CAT (cn eq_chord chord_zero chord_one chord_same
-  chord_symm dist_chord_left dist_chord_right dist_chord_time dist_chord_tip
-  dist_chord_le chord_convexComb chord_chord_tip continuous_chord
-  halfTime coe_halfTime symm_halfTime Geoconvex Projects cross cross_le abs_cross_le)
+export OAI.NumberTheory.Transcendence.Schanuel.CAT
+  (cn eq_chord chord_zero chord_one chord_same chord_symm dist_chord_left dist_chord_right
+    dist_chord_time dist_chord_tip dist_chord_le chord_convexComb chord_chord_tip continuous_chord
+    halfTime coe_halfTime symm_halfTime Geoconvex Projects cross cross_le abs_cross_le)
 
 lemma tendsto_op {A B C : Type*} [TopologicalSpace A] [TopologicalSpace B]
     [TopologicalSpace C] (op : A → B → C) (h : Continuous (fun p : A × B => op p.1 p.2))

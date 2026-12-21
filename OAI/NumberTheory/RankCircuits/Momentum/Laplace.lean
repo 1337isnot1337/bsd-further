@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Momentum.Defect
@@ -14,15 +15,13 @@ namespace OAI.NumberTheory.RankCircuits.Momentum
 open MeasureTheory ProbabilityTheory Set Real Filter
 open scoped ENNReal RealInnerProductSpace Topology
 
-def logLaw (b : ℝ) : Measure ℝ :=
-  intervalLaw.map (fun u => b * log u)
+def logLaw (b : ℝ) : Measure ℝ := intervalLaw.map (fun u => b * log u)
 
 instance (b) : IsProbabilityMeasure (logLaw b) :=
   (Measure.isProbabilityMeasure_map_iff (by fun_prop)).2 inferInstance
 
 /-- Symmetric exponential distribution with scale parameter |b|. -/
-def laplace (b : ℝ) : Measure ℝ :=
-  ENNReal.ofReal (1/2) • (logLaw b + logLaw (-b))
+def laplace (b : ℝ) : Measure ℝ := ENNReal.ofReal (1 / 2) • (logLaw b + logLaw (-b))
 
 instance (b) : IsFiniteMeasure (laplace b) := by
   constructor
@@ -94,8 +93,9 @@ lemma laplace_tail {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   rw [laplace, Measure.smul_apply, Measure.add_apply, tail, tail, p, n, measure_empty,
     zero_add, volume_Ioo, sub_zero, smul_eq_mul, ENNReal.ofReal_mul (by norm_num)]
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable
+  {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
 
 lemma rayleigh_laplace (x : E) (c : ℝ) :
     ((stdGaussian E).prod intervalLaw).map

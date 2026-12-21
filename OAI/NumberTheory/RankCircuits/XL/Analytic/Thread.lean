@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Near
@@ -51,7 +52,7 @@ lemma root_scale (hn : n ≠ 0) (hs : IsOpen s) (hc : IsPreconnected s)
     hf.eqOn_of_preconnected_of_frequently_eq (analyticOnNhd_const.mul hg) hc ha hi⟩
 
 def Rootable (n : ℕ) (f : ℂ → ℂ) (s : Set ℂ) : Prop :=
-  ∃ g, AnalyticOnNhd ℂ g s ∧ Set.EqOn (g^n) f s
+  ∃ g, AnalyticOnNhd ℂ g s ∧ Set.EqOn (g ^ n) f s
 
 lemma Rootable.mono (h : Rootable n f s) {t} (e : t ⊆ s) : Rootable n f t := by
   obtain ⟨g,hg,he⟩ := h

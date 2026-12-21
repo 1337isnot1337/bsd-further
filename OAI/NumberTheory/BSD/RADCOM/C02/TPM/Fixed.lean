@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Cloud
@@ -41,8 +42,8 @@ omit [Finite X] in
 lemma lift_smul {F : Type} [Field F] (e : K →+* F) (a : K) (T : X → K) :
     e ∘ (a • T) = e a • (e ∘ T) := by ext; simp
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] {D : Deck E}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {D : Deck E}
 
 lemma Primer.cost_smul (P : Primer D K) (L : Layout D.S.Site X)
     {a : K} (ha : a ≠ 0) {T} (hT : T ≠ 0) :

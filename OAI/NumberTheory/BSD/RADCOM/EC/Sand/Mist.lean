@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Request
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Frame
@@ -26,13 +27,15 @@ def Dark (s : (Box E (Fin g)).Fn) (q : Query g (Site E)) (r : ℝ) : Prop :=
   ∀ x, Reaches x q → High (rd x s) r
 
 /-- Property of emitted masks at query q. -/
-structure Samples (R : ℕ) (δ : ℝ) (q : Query g (Site E))
-    (m : Finset (Mask g (Site E))) : Prop where
-  closed (H : AddSubgroup (Site E)) (hd : E.dyadic ≤ H) (hq : q.All (· ∈ H)) :
-    ∀ a ∈ m, a.All (· ∈ H)
+structure Samples (R : ℕ) (δ : ℝ) (q : Query g (Site E)) (m : Finset (Mask g (Site E))) : Prop where
+  closed (H : AddSubgroup (Site E)) (hd : E.dyadic ≤ H) (hq : q.All (· ∈ H))
+    : ∀ a ∈ m, a.All (· ∈ H)
   reaches (a) (ha : a ∈ m) (x) : Visits x a.active a.label → Reaches x q
-  clears {N : ℕ} (hN : 0 < N) (he : Even N) {s} (hs : s ∈ (sheet E (fun _ => N * R)).sects)
-    {r} (h : ∀ a ∈ m, Clears s a.active a.label r) : Dark s q (r - (N*δ + g))
+  clears
+    {N : ℕ} (hN : 0 < N) (he : Even N)
+    {s} (hs : s ∈ (sheet E (fun _ => N * R)).sects)
+    {r} (h : ∀ a ∈ m, Clears s a.active a.label r)
+    : Dark s q (r - (N * δ + g))
 
 private lemma axis (a : Mask g (Site E)) (hδ : 0 ≤ δ) :
     Samples R δ (.axis a) {a} where
@@ -48,8 +51,9 @@ variable {ι : Type} [Fintype ι]
 private def param (v : QRow ι) (w : QCol ι) : QMat ι (Option ι) :=
   select (@some ι) + w * (unitRow none - v * select (@some ι))
 
-variable {G : Type} [AddCommGroup G] {v : QRow ι} {w : QCol ι}
-  (hv : v.EntriesIn qInt) (hw : w.EntriesIn qInt)
+variable
+  {G : Type} [AddCommGroup G]
+  {v : QRow ι} {w : QCol ι} (hv : v.EntriesIn qInt) (hw : w.EntriesIn qInt)
 
 include hv hw in
 private lemma whole_param : (param v w).EntriesIn qInt :=
@@ -210,7 +214,6 @@ lemma mist_exists (E : Curve) (g : ℕ) (hR : 0 < R) (hδ : 0 < δ) :
     dsimp [m]
     rw [dite_eq_left h]
     exact (ray hR hδ v h p).choose_spec
-
 
 namespace Mist
 

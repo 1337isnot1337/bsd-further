@@ -24,8 +24,7 @@ variable (u : P.Mask) (c : Ctx P.C.tokens.Sym)
 abbrev Play (D : Expedition E P) (u : P.Mask) (c : Ctx P.C.tokens.Sym) :=
   D.Draw (u.play.ctx c).toSlotList
 
-def Acts (x : D.Play u c) (f : E.Ω → c.Ω) :=
-  x.read (u.play.ctx c) = f
+def Acts (x : D.Play u c) (f : E.Ω → c.Ω) := x.read (u.play.ctx c) = f
 
 variable {u c}
 

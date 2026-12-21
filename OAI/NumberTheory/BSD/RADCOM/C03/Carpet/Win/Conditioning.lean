@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Purity
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Segment
@@ -83,6 +84,6 @@ lemma call (s : Tint (W.Q.Cut A)) (t : Tint (W.Q.Cut B)) :
 end Ballot.Winner
 
 theorem conditioning : Win.Conditioning where
-  product _ hw := ⟨hw.cylinders,hw.pure,hw.call⟩
+  product _ hw := ⟨hw.cylinders, hw.pure, hw.call⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Carpet

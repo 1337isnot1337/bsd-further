@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Dial
@@ -14,7 +15,6 @@ An arithmetic lemma for invariance of loops in the Ihara proof.
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
-
 
 open Nat (Primes)
 open Filter

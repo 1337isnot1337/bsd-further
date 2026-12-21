@@ -14,14 +14,13 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 open Finset (univ)
 
 /-- Pair sum bound on separated layouts. -/
 def SepBound (U D : ℝ) (F : ℝ → ℝ) : Prop :=
-  ∀ (n : ℕ) (x : Fin (n+1) → ℝ),
-    (∀ i, x i ∈ Set.Icc 0 U) → Separated x →
-    (∑ p ∈ (univ : Finset (Fin (n+1))).offDiag, F |x p.1 - x p.2|) ≤ D * (n+1)
+  ∀ (n : ℕ) (x : Fin (n + 1) → ℝ),
+    (∀ i, x i ∈ Set.Icc 0 U) → Separated x
+      → (∑ p ∈ (univ : Finset (Fin (n+1))).offDiag, F |x p.1 - x p.2|) ≤ D * (n + 1)
 
 namespace Thin
 
@@ -108,8 +107,8 @@ private lemma near_small (ht : 0 < t) (i j k : Fin n) (a b : Fin 9) :
     exact short_interval ht _
 
 private def bad (n : ℕ) (U : ℝ) : Set (Fin n → ℝ) :=
-  (⋃ i, {x | U < x i}) ∪
-  ⋃ p : Fin n × Fin n × Fin n × Fin 9 × Fin 9, near p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2
+  (⋃ i, {x | U < x i})
+    ∪ ⋃ p : Fin n × Fin n × Fin n × Fin 9 × Fin 9, near p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2
 
 private lemma meas_bad : MeasurableSet (bad n U) :=
   (MeasurableSet.iUnion fun _ => measurableSet_lt measurable_const (by fun_prop)).union
@@ -162,60 +161,67 @@ private lemma good {x : Fin n → ℝ} (h : x ∉ bad n U) (hp : ∀ i, 0 < x i)
   exact (by norm_num : (10:ℝ) < 100).trans
     (f.trans_le (div_le_self (abs_nonneg _) (by linarith)))
 
-theorem sample (ht : 0 < t) (hu : 0 ≤ U) {D M : ℝ} (hd : 0 ≤ D) (hm : 0 ≤ M)
-    {f : ℝ → ℝ} (hf : Continuous f) (hb : ∀ x, 0 ≤ x → |f x| ≤ M)
-    (h : SepBound U D f) (n : ℕ) (hn : 0 < n) :
-    ∫ x, f x ∂expo t ≤ D / n +
-      M * ((n+1:ℝ) * exp (-t⁻¹*U) + (n+1:ℝ)^3 * 81 * (200/t)) := by
+theorem sample
+    (ht : 0 < t) (hu : 0 ≤ U)
+    {D M : ℝ} (hd : 0 ≤ D) (hm : 0 ≤ M)
+    {f : ℝ → ℝ} (hf : Continuous f) (hb : ∀ x, 0 ≤ x → |f x| ≤ M) (h : SepBound U D f)
+    (n : ℕ) (hn : 0 < n)
+    : ∫ x, f x ∂expo t
+      ≤ D / n + M * ((n + 1 : ℝ) * exp (-t⁻¹ * U) + (n + 1 : ℝ) ^ 3 * 81 * (200 / t)) := by
   have := prob ht
-  let μ := law (n+1) t
-  let s : Finset (Fin (n+1) × Fin (n+1)) := univ.offDiag
-  let F (p : Fin (n+1) × Fin (n+1)) (x : Fin (n+1) → ℝ) := f |x p.1 - x p.2|
-  have hc : (s.card : ℝ) = (n+1:ℝ)*n := by
+  let μ := law (n + 1) t
+  let s : Finset (Fin (n + 1) × Fin (n + 1)) := univ.offDiag
+  let F (p : Fin (n + 1) × Fin (n + 1)) (x : Fin (n + 1) → ℝ) := f |x p.1 - x p.2|
+  have hc : (s.card : ℝ) = (n + 1 : ℝ) * n := by
     rw [show s = Finset.univ.offDiag from rfl, Finset.offDiag_card, Finset.card_univ,
       Fintype.card_fin, Nat.cast_sub (by nlinarith)]
     push_cast
     ring
   have hi : Integrable (fun z => f |z.1-z.2|) ((expo t).prod (expo t)) :=
     intable_c (by fun_prop) M (fun z => hb _ (abs_nonneg _))
-  have mp (p) (hp : p ∈ s) := mp_eval_pair (fun _ : Fin (n+1) => expo t)
-    (Finset.mem_offDiag.mp hp).2.2
-  have hp (p) (hs : p ∈ s) : Integrable (F p) μ :=
-    (mp p hs).integrable_comp_of_integrable hi
-  have eq : ∫ x, ∑ p ∈ s, F p x ∂μ = ((n+1:ℝ)*n) * ∫ x, f x ∂expo t := by
+  have mp (p) (hp : p ∈ s) :=
+    mp_eval_pair (fun _ : Fin (n + 1) => expo t) (Finset.mem_offDiag.mp hp).2.2
+  have hp (p) (hs : p ∈ s) : Integrable (F p) μ := (mp p hs).integrable_comp_of_integrable hi
+  have eq : ∫ x, ∑ p ∈ s, F p x ∂μ = ((n + 1 : ℝ) * n) * ∫ x, f x ∂expo t := by
     rw [integral_finsetSum s hp, ← hc, ← nsmul_eq_mul, ← Finset.sum_const]
     refine Finset.sum_congr rfl fun p hs => ?_
     have he := int_distance ht ht f hi
-    rw [show t/(t+t) = 1/2 by field_simp; ring] at he
+    rw [show t / (t + t) = 1 / 2 by field_simp; ring] at he
     exact (int_map (mp p hs) (fun z => f |z.1-z.2|) hi.aestronglyMeasurable).trans
       (he.trans (by ring))
-  let B := bad (n+1) U
-  have ib : Integrable (B.indicator (1 : (Fin (n+1) → ℝ) → ℝ)) μ :=
+  let B := bad (n + 1) U
+  have ib : Integrable (B.indicator (1 : (Fin (n + 1) → ℝ) → ℝ)) μ :=
     (integrable_const _).indicator meas_bad
-  have major (x : Fin (n+1) → ℝ) (hx : ∀ i, 0 < x i) :
-      ∑ p ∈ s, F p x ≤ D * (n+1) + ((n+1:ℝ)*n*M) * B.indicator 1 x := by
+  have major (x : Fin (n + 1) → ℝ) (hx : ∀ i, 0 < x i)
+      : ∑ p ∈ s, F p x ≤ D * (n + 1) + ((n + 1 : ℝ) * n * M) * B.indicator 1 x := by
     by_cases hbad : x ∈ B
-    · rw [indicator_of_mem hbad,Pi.one_apply,mul_one]
+    · rw [indicator_of_mem hbad, Pi.one_apply, mul_one]
       refine le_add_of_nonneg_of_le (by positivity)
-        ((Finset.sum_le_sum (g := fun _ => M) fun p _ =>
-          (le_abs_self (F p x)).trans (hb _ (abs_nonneg _))).trans ?_)
-      rw [Finset.sum_const,nsmul_eq_mul,hc]
-    rw [indicator_of_notMem hbad,mul_zero,add_zero]
-    obtain ⟨hx',hsep⟩ := good hbad hx
+        ((Finset.sum_le_sum
+          (g := fun _ => M)
+          fun p _ => (le_abs_self (F p x)).trans (hb _ (abs_nonneg _))).trans ?_)
+      rw [Finset.sum_const, nsmul_eq_mul, hc]
+    rw [indicator_of_notMem hbad, mul_zero, add_zero]
+    obtain ⟨hx', hsep⟩ := good hbad hx
     exact h n x hx' hsep
   have hpos : ∀ᵐ x ∂μ, ∀ i, 0 < x i :=
     ae_all_iff.mpr fun i =>
-      (measurePreserving_eval (fun _ : Fin (n+1) => expo t) i).quasiMeasurePreserving.tendsto_ae.eventually (ae_expo t)
-  have h' := integral_mono_ae (integrable_finsetSum s hp)
-    ((integrable_const _).add (ib.const_mul _)) (hpos.mono major)
+      (measurePreserving_eval
+        (fun _ : Fin (n + 1) => expo t)
+        i).quasiMeasurePreserving.tendsto_ae.eventually (ae_expo t)
+  have h' :=
+    integral_mono_ae (integrable_finsetSum s hp) ((integrable_const _).add (ib.const_mul _))
+      (hpos.mono major)
   simp only [Pi.add_apply] at h'
-  rw [eq, integral_add (integrable_const _) (ib.const_mul _), integral_const,
-    probReal_univ, one_smul, integral_const_mul,integral_indicator_one meas_bad] at h'
-  apply le_of_mul_le_mul_left _ (show 0 < (n+1:ℝ)*n by positivity)
+  rw [eq, integral_add (integrable_const _) (ib.const_mul _), integral_const, probReal_univ,
+      one_smul, integral_const_mul, integral_indicator_one meas_bad]
+    at h'
+  apply le_of_mul_le_mul_left _ (show 0 < (n + 1 : ℝ) * n by positivity)
   refine h'.trans ?_
-  rw [mul_add ((n+1:ℝ)*n),show (n+1:ℝ)*n*(D/n) = D*(n+1) by field_simp, ← mul_assoc]
+  rw [mul_add ((n + 1 : ℝ) * n), show (n + 1 : ℝ) * n * (D / n) = D * (n + 1) by field_simp,
+    ← mul_assoc]
   gcongr
-  simpa using rare (n := n+1) ht hu
+  simpa using rare (n := n + 1) ht hu
 
 end Thin
 end OAI.NumberTheory.RankCircuits.Window

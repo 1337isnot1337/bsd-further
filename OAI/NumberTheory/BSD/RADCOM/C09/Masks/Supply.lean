@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.MaskService
@@ -66,11 +67,9 @@ private lemma absorber [UPTheory] [W.Monster] [Coh.NSatTheory]
       (widen_on.mpr hf) (widen_iso.mpr hi)
   exact ⟨_, (tag.comp e).comp ((W.isom_id (hne n).bundle).mul tag.inv)⟩
 
-private def auxTape {n} (i : Spot n) : Kernel W G :=
-  (R.tape 1).tag (Real.exp i.val)
+private def auxTape {n} (i : Spot n) : Kernel W G := (R.tape 1).tag (Real.exp i.val)
 
-private def product (n : ℕ) : W.C.Ob :=
-  Finset.univ.ten fun i : Spot n => (auxTape R i).obj
+private def product (n : ℕ) : W.C.Ob := Finset.univ.ten fun i : Spot n => (auxTape R i).obj
 
 variable [W.Scaled] [R.Law] [W.Monster]
 variable [UPTheory] [Coh.NSatTheory] [C08.CoreTheory] [C08.SectionTheory]
@@ -143,11 +142,9 @@ private lemma ready
   clear_diag d w c u := (h.normal d w).clear_diag (h.normal c u).toInput
 
 public theorem service
-    [Sheet.UPTheory] [Coh.Pan.Theory] [Coh.NSatTheory]
-    [C08.CoreTheory] [C08.SectionTheory] [C08.AlgebraTheory]
-    [C08.RectangleTheory] [C08.StarTheory.{0}]
-    [SoftHard.Service.{0}] :
-    Weaver.MaskService where
+    [Sheet.UPTheory] [Coh.Pan.Theory] [Coh.NSatTheory] [C08.CoreTheory] [C08.SectionTheory]
+    [C08.AlgebraTheory] [C08.RectangleTheory] [C08.StarTheory.{0}] [SoftHard.Service.{0}]
+    : Weaver.MaskService where
   masks _ R _ _ _ _ _ := by
     obtain ⟨L, b, reels⟩ := supply R
     have h : L.Normal R := ⟨fun d w => ⟨(b w).tag d, rfl⟩⟩

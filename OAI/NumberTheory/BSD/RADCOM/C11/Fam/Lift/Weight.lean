@@ -16,35 +16,41 @@ open AG CategoryTheory C11EC Energy Filter
 
 variable {I : Type} [Fintype I] {ι : Type} [Fintype ι] [DecidableEq ι]
 
-@[expose] def sq (v : I → ℤ) := SymMat.sq (fun i => (v i : ℝ))
+@[expose]
+def sq (v : I → ℤ) := SymMat.sq (fun i => (v i : ℝ))
 
-abbrev L (n : ℕ) (v : I → ℤ) : Line (mp I) :=
-  (curveL n).pull (row 0 v)
+abbrev L (n : ℕ) (v : I → ℤ) : Line (mp I) := (curveL n).pull (row 0 v)
 
 variable [DecidableEq I]
 
 abbrev e (i : I) : I → ℤ := Pi.single i 1
 
 structure Weight (I : Type) [Fintype I] [DecidableEq I] where
-  D {ι : Type} [Fintype ι] [DecidableEq ι] {U : Bundle (mp I) ι} :
-    Embed U → SymMat I
+  D {ι : Type} [Fintype ι] [DecidableEq ι] {U : Bundle (mp I) ι} : Embed U → SymMat I
   dir : (I → ℤ) → Prop
   basis (i) : dir (e i)
   shear (i) : ∃ j, i ≠ j ∧ dir (e i + e j) ∧ dir (e i + Pi.single j 2)
-  compare {ι : Type} [Fintype ι] [DecidableEq ι] {U V : Bundle (mp I) ι}
-    (A : Embed U) (B : Embed V) {f : Matrix ι ι (mp I).Fn} :
-    f ∈ U.hom V → IsUnit f →
-    (∃ C : Matrix B.α A.α KB, B.j * f = scalar (mp I) C * A.j) → D A ≤ D B
-  change {ι : Type} [Fintype ι] [DecidableEq ι] {U : Bundle (mp I) ι}
-    (A : Embed U) {n : ℕ} (r : Powers n) {v : I → ℤ} :
-    dir v → D A - D (r.twist (row 0 v) A) ∈ ℝ ∙ sq v
+  compare
+    {ι : Type} [Fintype ι] [DecidableEq ι]
+    {U V : Bundle (mp I) ι} (A : Embed U) (B : Embed V)
+    {f : Matrix ι ι (mp I).Fn}
+    : f ∈ U.hom V → IsUnit f → (∃ C : Matrix B.α A.α KB, B.j * f = scalar (mp I) C * A.j)
+      → D A ≤ D B
+  change
+    {ι : Type} [Fintype ι] [DecidableEq ι]
+    {U : Bundle (mp I) ι} (A : Embed U)
+    {n : ℕ} (r : Powers n)
+    {v : I → ℤ}
+    : dir v → D A - D (r.twist (row 0 v) A) ∈ ℝ ∙ sq v
 
 namespace Weight
 
 variable (w : Weight I) {U V : Bundle (mp I) ι}
 
 section Iter
-variable {n : ℕ} (r : Powers n) (d : I → I → ℤ) (hd : ∀ i, w.dir (d i))
+variable
+  {n : ℕ} (r : Powers n)
+  (d : I → I → ℤ) (hd : ∀ i, w.dir (d i))
   (m : SymMat I →ₗ[ℝ] ℝ) (hm : ∀ i, m (sq (d i)) = 0)
 
 include r hd hm
@@ -157,7 +163,7 @@ theorem unique (A B : Embed U) : w.D A = w.D B := by
   by_cases h : i = j
   · subst j
     change entry i i (w.D A) = entry i i (w.D B)
-    obtain ⟨j,hij,hd,_⟩ := w.shear i
+    obtain ⟨j, hij, hd, _⟩ := w.shear i
     have := axes_shear hij
     have h : (entry i i - entry i j) (w.D A) = (entry i i - entry i j) (w.D B) := by
       refine w.read_eq (fun k => if k = i then e i + e j else e k) ?_ _ ?_ A B
@@ -198,8 +204,7 @@ lemma val_iso {f : Matrix ι ι (mp I).Fn} (hf : f ∈ U.hom V) (hu : IsUnit f) 
       hv ⟨h.some.pre hi (.of_unit iu)⟩
     rw [val, val, dite_eq_right hv, dite_eq_right hn]
 
-def diff (U : Bundle (mp I) ι) (n : ℕ) (v : I → ℤ) :=
-  w.val U - w.val (U.twist (-L n v))
+def diff (U : Bundle (mp I) ι) (n : ℕ) (v : I → ℤ) := w.val U - w.val (U.twist (- L n v))
 
 lemma diff_iso {f : Matrix ι ι (mp I).Fn} (hf : f ∈ U.hom V) (hu : IsUnit f)
     (n : ℕ) (v : I → ℤ) :
@@ -299,10 +304,9 @@ lemma second (A : Embed U) (n : ℕ) (i : I) :
     (w.mixed B n i hu hij h₁).trans <|
     w.mixed A n i hu hij h₁
 
-theorem pencil (A : Embed U) (n : ℕ) (i : I) :
-    let H := -L n (e i)
-    w.val (U.twist H) + w.val (U.twist H) =
-      w.val ((U.twist H).twist H) + w.val U := by
+theorem pencil (A : Embed U) (n : ℕ) (i : I)
+    : let H := - L n (e i)
+      w.val (U.twist H) + w.val (U.twist H) = w.val ((U.twist H).twist H) + w.val U := by
   have h := w.second A n i
   unfold diff at h
   rw [sub_eq_sub_iff_add_eq_add] at h

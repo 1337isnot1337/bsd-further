@@ -35,12 +35,17 @@ open Money
 variable {I : Type*} {A : Type*} {u : Ultrafilter A} {v : A → Ultrafilter I}
 
 /-- Prices converge to a price on the combined sample. -/
-def Flows (u : Ultrafilter A) (v : A → Ultrafilter I)
-    (x : ∀ a, WithBot (Money (v a))) (X : WithBot (Money (u.bind v))) : Prop :=
-  ∃ p : I → WithBot ℝ, bill (u.bind v) p = X ∧
-    ∀ ε : ℝ, 0 < ε → ∀ᶠ a in u,
-      x a ≤ bill (v a) p + ↑(Money.cast (v a) ε) ∧
-      bill (v a) p ≤ x a + ↑(Money.cast (v a) ε)
+def Flows
+    (u : Ultrafilter A) (v : A → Ultrafilter I)
+    (x : ∀ a, WithBot (Money (v a))) (X : WithBot (Money (u.bind v)))
+    : Prop :=
+  ∃ p : I → WithBot ℝ,
+    bill (u.bind v) p = X
+      ∧ ∀ ε : ℝ,
+        0 < ε
+          → ∀ᶠ a in u,
+            x a ≤ bill (v a) p + ↑(Money.cast (v a) ε) ∧
+            bill (v a) p ≤ x a + ↑(Money.cast (v a) ε)
 
 lemma flow_bill (p : I → WithBot ℝ) : Flows u v (fun a => bill (v a) p) (bill (u.bind v) p) :=
   ⟨p,rfl,fun ε hε => Eventually.of_forall fun _ => by
@@ -143,8 +148,9 @@ lemma Flows.excess {x y : ∀ a, WithBot (Money (v a))} {X}
 
 end Flow
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 variable {A : Type*} {u : Ultrafilter A} {s' : A → Spec S}
 
@@ -155,8 +161,8 @@ lemma flow_ordinary (g : I → Card K D L) :
 namespace Hand
 
 def Mixes (e : ∀ a, Hand (s' a) D) (E : Hand (Spec.mix u s') D) : Prop :=
-  ∀ {L : Layout τ} {g : I → Card K D L}, Caged S.u g →
-    Flows u (fun a => (s' a).u) (fun a => (e a).val g) (E.val g)
+  ∀ {L : Layout τ} {g : I → Card K D L},
+    Caged S.u g → Flows u (fun a => (s' a).u) (fun a => (e a).val g) (E.val g)
 
 def TaxBounded (e : ∀ a, Hand (s' a) D) : Prop :=
   ∀ L, ∃ c : ℝ, ∀ a, (e a).tax L ≤ Money.cast (s' a).u c

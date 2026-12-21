@@ -12,10 +12,12 @@ set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
-/-- First part of XTR: from bridge and failed expansion, get three
+/--
+First part of XTR: from bridge and failed expansion, get three
 ingredients for the second part: located cubes, iteration, and a channel
-back across the bridge. -/
-theorem Equipped.fields {H : Scale} {κ₂ : HX.Sig H} {E : HX H κ₂}
-    {P : Recipient E} (h : Equipped V P) (n : NoPort V) :
-    Fields V P :=
-  ⟨h.coarse,h.fine.le,Reef.produces h.coarse (h.gossip (Stack.refl V)) n,h.writes,h.carries⟩
+back across the bridge.
+-/
+theorem Equipped.fields
+    {H : Scale} {κ₂ : HX.Sig H} {E : HX H κ₂} {P : Recipient E} (h : Equipped V P) (n : NoPort V)
+    : Fields V P :=
+  ⟨h.coarse, h.fine.le, Reef.produces h.coarse (h.gossip (Stack.refl V)) n, h.writes, h.carries⟩

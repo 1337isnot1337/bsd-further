@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Join
@@ -130,8 +131,7 @@ variable [C.Linear KB] [C.Tensor] [C.Length]
 
 /-- Gap for a channel's two standard edges. -/
 def score (A : Pen T C) (r : Channel) :=
-  Ori.gap (edge r.src 0) (edge r.src 1)
-    (A.prod (place A (edge r.src 0) (edge r.src 1))) r.phase
+  Ori.gap (edge r.src 0) (edge r.src 1) (A.prod (place A (edge r.src 0) (edge r.src 1))) r.phase
 
 lemma score_frame [T.Laws] [Pen.Laws] [C.Ab] [C.Compatible KB] [C.Biexact]
     (sq : Frame.Square F P) (r : Channel) :
@@ -158,8 +158,9 @@ lemma anchors_of_lit {A : Color → Pen T C} (h : ∀ c, Single (edge c 0) (A c)
   · rintro rfl
     simpa only [score,src,phase] using lit.pos
 
-variable [T.Laws] [C.Ab] [C.Rectangle] [C.Compatible KB] [C.Biexact]
-  [C.ProductLength] [UPTheory] [C.Sat] [SingleClosure]
+variable
+  [T.Laws] [C.Ab] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.ProductLength] [UPTheory] [C.Sat]
+  [SingleClosure]
 
 /-- If a lit target is a limit of single-pen gap scores, then aligned anchors exist. -/
 lemma anchors_limit {A : Color → ℕ → Pen T C} (h : ∀ c i, Single (edge c 0) (A c i))
@@ -197,8 +198,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Ori
 
 open SF
 
-public theorem alignTheory [Frame.Theory] [Frame.JoinTheory] [JointTheory]
-    [SingleClosure] [Pen.Laws] : AlignTheory where
+public theorem alignTheory
+    [Frame.Theory] [Frame.JoinTheory] [JointTheory] [SingleClosure] [Pen.Laws]
+    : AlignTheory where
   anchors := fun T => fun C => fun seed => by
     have := Frame.Theory.build T C
     have := Frame.JoinTheory.build T C

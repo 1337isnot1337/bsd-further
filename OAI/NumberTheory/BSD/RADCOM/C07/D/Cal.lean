@@ -26,9 +26,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Trials.Rig
 open Sheet OAI.NumberTheory.HeckeWeil.AR HMat MeasureTheory PhaseV
 open scoped Quaternion RealInnerProductSpace
 
-variable {T : Tower} [T.Bridge]
-    {W : Coh} [W.Coords]
-    {P : GoodSet} [W.RRegular P] (r : Rig T W P)
+variable {T : Tower} [T.Bridge] {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] (r : Rig T W P)
 
 private structure Setup where
   B : Box
@@ -42,7 +40,6 @@ private structure Setup where
   extra : r.Extra S t
   width : S + t.w.c • diagId {t.z} = A
   legal : t.w.Legal B e l
-
 
 namespace Setup
 
@@ -96,7 +93,7 @@ private lemma exists_large (B : Box) :
 variable {r} (u : Setup r)
 
 private abbrev cell := r.extra u.S u.B u.w u.t
-private abbrev trial : Trial := ⟨0,u.e,u.l⟩
+private abbrev trial : Trial := ⟨0, u.e, u.l⟩
 
 private lemma rho :
     1 * ∏ k ∈ (r.y 0).erase u.t.y, u.A.diagonal k = u.cell.ρ := by
@@ -107,7 +104,6 @@ private lemma rho :
   refine Finset.prod_congr rfl fun k hk => ?_
   have ne : k ≠ u.t.z := fun he => u.pair.fresh (he ▸ (Finset.mem_erase.mp hk).2)
   simp [← u.width, diagonal_rat_smul, diagonal_diagId, ne]
-
 
 private abbrev gram (f : ℕ → Film) (j : Ink) (m : Set (Z ⊤)) :=
   (r.phase 0 (f 0) j).calGram r.Y u.B u.w u.t.y u.t.z u.e u.l m u.A

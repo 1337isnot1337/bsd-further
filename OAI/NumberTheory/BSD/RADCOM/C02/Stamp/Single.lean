@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Ticket
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Raw
@@ -21,8 +22,7 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.HeckeWeil.T.Gen
 
-variable {K : Type} [Field K] {C : Tariff K}
-  {R A : Type}
+variable {K : Type} [Field K] {C : Tariff K} {R A : Type}
 
 lemma Pushes.cheaper [ScoreAPI] [GetsAPI] [WidthAPI]
     [Finite R] {g h : Gen K R} {c : ℝ} (p : Pushes C h g c) (na : ¬ C.arch) :
@@ -38,7 +38,8 @@ lemma Pushes.contract_cheaper [ScoreAPI] [GetsAPI] [WidthAPI]
   simpa using (Cheaper.refl x).contract (p.cheaper na) na dir J
 
 /-- Expose row at zero. -/
-@[instance_reducible] def peel [Finite R] (dir : Plane) (J : ℝ) (x : Gen K R) : Gen K Unit :=
+@[instance_reducible]
+def peel [Finite R] (dir : Plane) (J : ℝ) (x : Gen K R) : Gen K Unit :=
   socket (View.separates_atom 0 _) (x.move (· - J • dir))
 
 lemma peel_ne_iff [Finite R] (dir : Plane) (J : ℝ) (x : Gen K R) :
@@ -84,8 +85,9 @@ end OAI.NumberTheory.HeckeWeil.T.Gen
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 lemma Ride.Valid.ticket {r : Ride D K I} {b J t : ℝ}
     (p : r.Valid S b) (hJ : 0 < J) (ht : 0 < t) :
@@ -131,8 +133,7 @@ lemma Valid.card_live (p : t.Valid S b) : Live S.u t.card := by
   obtain ⟨c,hc⟩ := exists_gt b
   exact ((p.close c hc).and p.live).mono fun _ hi => hi.1.fwd.contract_ne _ _ hi.2
 
-def peel (t : Ticket D K I) : I → Gen K Unit :=
-  fun i => Gen.peel D.dir t.H (t.x i)
+def peel (t : Ticket D K I) : I → Gen K Unit := fun i => Gen.peel D.dir t.H (t.x i)
 
 lemma Valid.peel_caged (p : t.Valid S b) : Caged S.u t.peel := p.caged.peel ..
 

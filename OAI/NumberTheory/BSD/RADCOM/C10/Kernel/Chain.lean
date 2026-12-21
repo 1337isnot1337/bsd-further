@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
@@ -80,8 +81,7 @@ open scoped Classical
 
 variable [DecidableEq J]
 
-def stage (r₀ r : J → ℝ) (S : Finset J) : J → ℝ :=
-  fun j => if j ∈ S then r j else r₀ j
+def stage (r₀ r : J → ℝ) (S : Finset J) : J → ℝ := fun j => if j ∈ S then r j else r₀ j
 
 lemma ker_sum (v : J → ℕ) (r₀ r : J → ℝ) (g : (J → ℝ) → s.N.Arr)
     (U : s.N.Cut) (cost : J → ℝ)

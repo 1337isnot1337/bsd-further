@@ -94,7 +94,8 @@ lemma red_isLocal (F : Pen T W.C) {t} (p : 0 ≤ t) :
 
 variable {X : HMat ℕ → W.G.Cut}
 
-@[expose] def DomCut (F : Pen T W.C) (v : W.Place) (X : HMat ℕ → W.G.Cut) : Prop :=
+@[expose]
+def DomCut (F : Pen T W.C) (v : W.Place) (X : HMat ℕ → W.G.Cut) : Prop :=
   ∀ ⦃u⦄, u ∈ F.dom → v.Dom (F.obj u) (X u)
 
 omit [W.Strict] in

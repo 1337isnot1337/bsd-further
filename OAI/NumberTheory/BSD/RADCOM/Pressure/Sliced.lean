@@ -203,7 +203,6 @@ lemma cover_le (b : C.Cut) (t : ℝ) :
       (E.restrict (· ≤ b)) s.push t t 1 (-D.score t s.lo) := by
   simpa using h.cover_Icc bot_le b t
 
-
 section
 variable (hd : D.Feasible)
 include hd

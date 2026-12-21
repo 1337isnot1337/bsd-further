@@ -20,8 +20,7 @@ open Classical in
 def val : (M →₀ ℤ) →ₗ[ℤ] Additive Mˣ :=
   Finsupp.lift _ _ _ fun x ↦ if h : x ≠ 0 then Additive.ofMul (Units.mk0 x h) else 0
 
-def Good (x : M) (c : M → ℤ) : Prop :=
-  ∃ f : M →₀ ℤ, ↑f = c ∧ (x ≠ 0 → (val f).toMul.val = x)
+def Good (x : M) (c : M → ℤ) : Prop := ∃ f : M →₀ ℤ, ↑f = c ∧ (x ≠ 0 → (val f).toMul.val = x)
 
 lemma atom (x : M) : Good x (fun i ↦ Finsupp.single x 1 i) :=
   ⟨_, rfl, by intro h; simp [val, h]⟩
@@ -82,11 +81,13 @@ meta partial def parse (x : Expr) : MetaM Expr := do
       mkAppM ``nat_pow #[← parse a, n]
     else if ← isDefEq ty (mkConst ``Int) then
       mkAppM ``int_pow #[← parse a, n]
-    else mkAppM ``atom #[x]
+    else
+      mkAppM ``atom #[x]
   | _ =>
     if x.nat? == some 1 then
       mkAppM ``one #[x]
-    else mkAppM ``atom #[x]
+    else
+      mkAppM ``atom #[x]
 
 end OAI.NumberTheory.RankCircuits.EC.Monomial
 
@@ -94,9 +95,12 @@ namespace OAI.NumberTheory.RankCircuits.EC
 
 open Lean Meta Elab Tactic in
 scoped elab "monomial_match" : tactic =>
-  liftMetaTactic fun g ↦ g.withContext do
-    let some (_,x,y) := (← instantiateMVars (← g.getType)).consumeMData.headBeta.consumeMData.eq? | throwError "expected equality"
-    g.apply (← mkAppM ``Monomial.prove #[← Monomial.parse x, ← Monomial.parse y])
+  liftMetaTactic fun g ↦
+    g.withContext do
+      let some (_, x, y) :=
+          (← instantiateMVars (← g.getType)).consumeMData.headBeta.consumeMData.eq?
+        | throwError "expected equality"
+      g.apply (← mkAppM ``Monomial.prove #[← Monomial.parse x, ← Monomial.parse y])
 
 open Lean.Parser.Tactic
 
@@ -109,12 +113,12 @@ can remain as a goal).
 scoped syntax "mon_eq" (" [" (simpStar <|> simpErase <|> simpLemma),* "]")? : tactic
 
 macro_rules
-| `(tactic| mon_eq $[[$args,*]]?) =>
-  let arr := args.getD {}
-  `(tactic|
-    (monomial_match
-     · intro; ring1
-     simp [div_eq_zero_iff, pow_eq_zero_iff', Monomial.int_pow_eq_zero,
-       or_and_right, or_assoc, or_left_comm, or_comm, $arr,*]))
+  | `(tactic| mon_eq $[[$args,*]]?) =>
+    let arr := args.getD {}
+    `(tactic|
+      (monomial_match
+       · intro; ring1
+       simp [div_eq_zero_iff, pow_eq_zero_iff', Monomial.int_pow_eq_zero,
+         or_and_right, or_assoc, or_left_comm, or_comm, $arr,*]))
 
 end OAI.NumberTheory.RankCircuits.EC

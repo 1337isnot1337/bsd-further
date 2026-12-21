@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Theorem
@@ -24,7 +25,6 @@ open FA OAI.NumberTheory.BSD.RADCOM.C04.Budget
 variable {W : Coh} [W.Coords] {Ps : GoodSet} [W.RRegular Ps] {E : Curve} {s : Finset ℕ} {C : ℝ}
 
 namespace Hamper.Valid
-
 
 lemma number (hC : 0 ≤ C) (B : Box) {n : ℕ} (hn : 0 < n)
     (I : Finset ℕ) (a : ℕ → ℝ) (pos : ∀ i ∈ I, 0 < a i) :
@@ -112,6 +112,6 @@ end Hamper.Valid
 
 public theorem provide [SlotTheory] [Diagonal.Criterion] : Theorem where
   recover {_} _ {_} _ {_ H C} h :=
-    ⟨H.recover, rfl, 2 + 4*C, (h ∅).full.K_nonneg, fun s => (h s).full⟩
+    ⟨H.recover, rfl, 2 + 4 * C, (h ∅).full.K_nonneg, fun s => (h s).full⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Recovery

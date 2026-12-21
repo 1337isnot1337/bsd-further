@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Process
 
@@ -16,8 +17,7 @@ namespace Model
 variable {ι : Type*} (S : Model ι) (X : RV ι)
 
 /-- Translation by covariance with `X`. -/
-def shift (ω : Sample ι) (i : ι) : ℝ :=
-  ω i + S.c (coord i) X
+def shift (ω : Sample ι) (i : ι) : ℝ := ω i + S.c (coord i) X
 
 @[fun_prop]
 lemma shift_meas : Measurable (S.shift X) := by

@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Filter
 open scoped Topology
 
@@ -19,11 +18,11 @@ namespace Clock
 /-- Latest, slowest scale. -/
 def now (x : Clock) := x 0
 
-def rest (x : Clock) : Clock := fun n => x (n+1)
+def rest (x : Clock) : Clock := fun n => x (n + 1)
 
 def cons (t : ℝ) (x : Clock) : Clock
   | 0 => t
-  | n+1 => x n
+  | n + 1 => x n
 
 variable (x y : Clock) (s t : ℝ)
 
@@ -55,8 +54,7 @@ def slow : Ultrafilter ℝ := Ultrafilter.of atTop
 
 lemma slow_le : (slow : Filter ℝ) ≤ atTop := Ultrafilter.of_le _
 
-def tick (f : Filter Clock) : Filter Clock :=
-  (slow : Filter ℝ).bind fun t => f.map (cons t)
+def tick (f : Filter Clock) : Filter Clock := (slow : Filter ℝ).bind fun t => f.map (cons t)
 
 instance tick_neBot (f : Filter Clock) [NeBot f] : NeBot (tick f) := by
   refine ⟨fun h => ?_⟩
@@ -88,8 +86,10 @@ lemma exists_fixed : ∃ f : Filter Clock, f ≤ atTop ∧ NeBot f ∧ f = tick 
   have nt : NeBot (tick f) := @tick_neBot f n
   exact ⟨f,le,n,(show tick f = f from le_antisymm t (mx ⟨nt,tick_mono t⟩ t)).symm⟩
 
-/-- Invariant under prepending a new slowest scale. This positive-orthant
-filter is also an ultrafilter on cylinder events. -/
+/--
+Invariant under prepending a new slowest scale. This positive-orthant
+filter is also an ultrafilter on cylinder events.
+-/
 def horizon : Filter Clock := exists_fixed.choose
 
 instance : NeBot horizon := exists_fixed.choose_spec.2.1

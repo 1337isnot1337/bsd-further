@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Panorama.Cone
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxCopy
@@ -60,8 +61,7 @@ private lemma cap_of_gets [Finite α] [Nonempty α] {t : Package D K α} (ht : P
 private lemma core_ne : core ≠ 0 :=
   norm_ne_zero_iff.mp (by rw [norm_core]; norm_num)
 
-private def part (N : Finset Base) : Base → ℝ :=
-  (Fan.chamber N).indicator (fun q => ⟪core,q⟫)
+private def part (N : Finset Base) : Base → ℝ := (Fan.chamber N).indicator (fun q => ⟪core,q⟫)
 
 private lemma part_integral (N : Finset Base) {a c : ℝ} (ha : 0 < a) (hc : a ≤ c)
     {U} (hU : U = {q | |⟪core,q⟫| ∈ Set.Ioo a c}) :
@@ -80,8 +80,10 @@ private lemma part_integral (N : Finset Base) {a c : ℝ} (ha : 0 < a) (hc : a �
       Set.indicator_of_notMem h, mul_zero]
 
 /-- Entropy cap per lane. -/
-def cap (F : Type) [Field F] [NumberField F] (m M : ℕ)
-    (b : OAI.NumberTheory.RankCircuits.Band) (N : Finset Base) : ℝ :=
+def cap
+    (F : Type) [Field F] [NumberField F]
+    (m M : ℕ) (b : OAI.NumberTheory.RankCircuits.Band) (N : Finset Base)
+    : ℝ :=
   Fan.weight N * (OAI.NumberTheory.HeckeWeil.absDeg F * log M - m * b.ell)
 
 private lemma bill_exact (p : Nat.Primes) (F : Type) [Field F] [NumberField F]

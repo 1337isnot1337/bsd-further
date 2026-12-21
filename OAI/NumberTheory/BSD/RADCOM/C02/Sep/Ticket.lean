@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Arrange
@@ -23,8 +24,7 @@ abbrev E : Slots := Hall.fins r.D
 lemma card_E : Fintype.card r.E = r.D := Fintype.card_fin _
 
 /-- Originating box on D rows. -/
-def base : QBox r.E r.E :=
-  (outer r.E).concat ((units _ _).shift (-r.M))
+def base : QBox r.E r.E := (outer r.E).concat ((units _ _).shift (-r.M))
 
 lemma base_range : r.base.Range (-r.M) := by
   refine ⟨Dull.concat (fun _ => le_rfl) ?_,
@@ -39,18 +39,14 @@ structure Ticket extends Test r.D where
   s : ℝ
   nn : 0 ≤ s
 
-def star : Ticket r :=
-  { k := r.D
-    le := le_rfl
-    g := transpose r.D
-    s := 10
-    nn := by norm_num }
+def star : Ticket r := { k := r.D, le := le_rfl, g := transpose r.D, s := 10, nn := by norm_num }
 
-def ask (j : Menu r.p) : Ticket r :=
-  { (r.tests j.1) with
-    g := if j.2.1 then (r.tests j.1).g.symm else (r.tests j.1).g
-    s := strike j.2.2
-    nn := strike_nn _ }
+def ask (j : Menu r.p) : Ticket r := {
+  (r.tests j.1) with
+  g := if j.2.1 then (r.tests j.1).g.symm else (r.tests j.1).g
+  s := strike j.2.2
+  nn := strike_nn _
+}
 
 namespace Ticket
 variable {r} (t : Ticket r)

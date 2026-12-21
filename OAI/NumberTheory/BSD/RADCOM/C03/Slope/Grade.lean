@@ -16,8 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open Set OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
 section Product
-variable {ι : Type*} [Fintype ι] {L : ι → Type*} {V : Type*}
-    (w : ι → {r : ℝ // 0 < r})
+variable {ι : Type*} [Fintype ι] {L : ι → Type*} {V : Type*} (w : ι → {r : ℝ // 0 < r})
 
 section
 variable [AddCommMonoid V] [SMul ℝ V]
@@ -79,8 +78,7 @@ structure ChainReg (d : Deg L V) (c : FChain L) : Prop where
 section
 variable [AddCommGroup V] [Module ℝ V] (d : Deg L V) (c : FChain L)
 
-def grade : Deg c.Gr V :=
-  wprod _ (fun i => d.interval (c.lo i) (c.hi i))
+def grade : Deg c.Gr V := wprod _ (fun i => d.interval (c.lo i) (c.hi i))
 
 @[simp] lemma reg_grade (x : c.Gr) :
     (d.grade c).Reg x ↔ ∀ i, d.Reg (x i) := Iff.rfl
@@ -185,11 +183,9 @@ variable (d : Deg L V)
 
 def avg [SMul ℝ V] : V := (total L)⁻¹ • d.deg ⊤
 
-abbrev layerD [Sub V] (c : FChain L) (i : c.ι) : Deg (c.Layer i) V :=
-  d.interval (c.lo i) (c.hi i)
+abbrev layerD [Sub V] (c : FChain L) (i : c.ι) : Deg (c.Layer i) V := d.interval (c.lo i) (c.hi i)
 
-def means [Sub V] [SMul ℝ V] (c : FChain L) (i : c.ι) : V :=
-  (d.layerD c i).avg
+def means [Sub V] [SMul ℝ V] (c : FChain L) (i : c.ι) : V := (d.layerD c i).avg
 
 lemma means_def [Sub V] [SMul ℝ V] (c : FChain L) (i : c.ι) :
     d.means c i = (c.mass i)⁻¹ • (d.deg (c.hi i) - d.deg (c.lo i)) :=

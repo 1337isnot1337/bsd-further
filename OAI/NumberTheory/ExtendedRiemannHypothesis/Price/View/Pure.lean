@@ -26,9 +26,9 @@ variable {S S' X Y K : Type} {V : View S X} {W : View S Y}
 /-! ## Extending a local function -/
 
 /-- If a signal is held in a comap, extend it to a signal on the original view. -/
-theorem Has.exists_extend {A : Type*} [Nonempty A] {s : S}
-    {f : X → Y} {g : X → A} (h : (W.comap f).Has s g) :
-    ∃ g' : Y → A, W.Has s g' ∧ ∀ x, g' (f x) = g x := by
+theorem Has.exists_extend
+    {A : Type*} [Nonempty A] {s : S} {f : X → Y} {g : X → A} (h : (W.comap f).Has s g)
+    : ∃ g' : Y → A, W.Has s g' ∧ ∀ x, g' (f x) = g x := by
   classical
   let e (y : Y) : Quotient (W.setoid s) := W.encode y s
   have he (y z : Y) : e y = e z ↔ W.rel s y z := W.rel_layout_encode ..
@@ -56,24 +56,23 @@ theorem Has.pure {s : S} (h : V.Has s T) : V.Pure T := by
   · subst i; exact h e
   · rfl
 
-theorem Pure.mul (h : V.Pure T) (k : V.Pure U) :
-    V.Pure (fun x => T x * U x) := by
+theorem Pure.mul (h : V.Pure T) (k : V.Pure U) : V.Pure (fun x => T x * U x) := by
   classical
   obtain ⟨s, c, f, hf, he⟩ := h
   obtain ⟨t, d, g, hg, he'⟩ := k
-  refine ⟨s ∪ t, c * d, fun i x =>
-    (if i ∈ s then f i x else 1) * (if i ∈ t then g i x else 1), ?_, ?_⟩
+  refine
+    ⟨s ∪ t, c * d, fun i x => (if i ∈ s then f i x else 1) * (if i ∈ t then g i x else 1), ?_, ?_⟩
   · intro i x y e
     dsimp only
     rw [hf i e, hg i e]
   · intro x
     dsimp only
-    rw [he, he', mul_mul_mul_comm, Finset.prod_mul_distrib,
-      Finset.prod_ite_mem, Finset.prod_ite_mem]
+    rw [he, he', mul_mul_mul_comm, Finset.prod_mul_distrib, Finset.prod_ite_mem,
+      Finset.prod_ite_mem]
     simp
 
-theorem pure_prod {I : Type*} {s : Finset I} {T : I → X → K}
-    (h : ∀ i ∈ s, V.Pure (T i)) : V.Pure (fun x => ∏ i ∈ s, T i x) := by
+theorem pure_prod {I : Type*} {s : Finset I} {T : I → X → K} (h : ∀ i ∈ s, V.Pure (T i))
+    : V.Pure (fun x => ∏ i ∈ s, T i x) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using V.pure_const (1 : K)
@@ -85,17 +84,15 @@ theorem Pure.mono (h : V.Pure T) {V' : View S X} (he : V ≤ V') : V'.Pure T := 
   obtain ⟨s, c, f, hf, e⟩ := h
   exact ⟨s, c, f, fun i => (hf i).mono he, e⟩
 
-theorem Pure.comap (h : V.Pure T) (f : Y → X) :
-    (V.comap f).Pure (fun y => T (f y)) := by
+theorem Pure.comap (h : V.Pure T) (f : Y → X) : (V.comap f).Pure (fun y => T (f y)) := by
   obtain ⟨s, c, g, hg, e⟩ := h
   exact ⟨s, c, fun i y => g i (f y), fun i => (hg i).comap f, fun y => e (f y)⟩
 
-theorem Pure.pull (h : V.Pure T) {f : Y → X} (hf : V.comap f ≤ W) :
-    W.Pure (fun y => T (f y)) :=
+theorem Pure.pull (h : V.Pure T) {f : Y → X} (hf : V.comap f ≤ W) : W.Pure (fun y => T (f y)) :=
   (h.comap f).mono hf
 
-theorem Pure.exists_extend {f : X → Y} (h : (W.comap f).Pure T) :
-    ∃ T', W.Pure T' ∧ ∀ x, T' (f x) = T x := by
+theorem Pure.exists_extend {f : X → Y} (h : (W.comap f).Pure T)
+    : ∃ T', W.Pure T' ∧ ∀ x, T' (f x) = T x := by
   obtain ⟨s, c, g, hg, e⟩ := h
   obtain ⟨g', hg'⟩ := Classical.axiomOfChoice fun i => (hg i).exists_extend
   refine ⟨fun y => c * ∏ i ∈ s, g' i y, ⟨s, c, g', fun i => (hg' i).1, fun _ => rfl⟩, ?_⟩
@@ -107,23 +104,25 @@ theorem Pure.map (h : V.Pure T) (p : S → S') : (V.map p).Pure T := by
   rw [funext e]
   exact (pure_const _ c).mul (pure_prod fun i _ => ((hg i).map p).pure)
 
-theorem Pure.tmul (h : V.Pure T) {U : Y → K} (k : W.Pure U) :
-    (V.prod W).Pure (tmul T U) :=
+theorem Pure.tmul (h : V.Pure T) {U : Y → K} (k : W.Pure U) : (V.prod W).Pure (tmul T U) :=
   ((h.comap Prod.fst).mono le_sup_left).mul ((k.comap Prod.snd).mono le_sup_right)
 
 end Monoid
 
 /-- Equality between quantities computable locally in each component. -/
-theorem pure_eq [CommMonoidWithZero K] [DecidableEq Y] (hs : W.Separates)
-    {f g : X → Y} (hf : W.comap f ≤ V) (hg : W.comap g ≤ V) :
-    V.Pure (fun x => if f x = g x then (1 : K) else 0) := by
+theorem pure_eq
+    [CommMonoidWithZero K] [DecidableEq Y]
+    (hs : W.Separates)
+    {f g : X → Y} (hf : W.comap f ≤ V) (hg : W.comap g ≤ V)
+    : V.Pure (fun x => if f x = g x then (1 : K) else 0) := by
   classical
   let s := W.finite_supp.toFinset
   refine ⟨s, 1, fun i x => if W.rel i (f x) (g x) then 1 else 0, ?_, ?_⟩
   · intro i x y e
-    have he : W.rel i (f x) (g x) ↔ W.rel i (f y) (g y) :=
-      ⟨fun h => W.trans (W.symm (hf e)) (W.trans h (hg e)),
-       fun h => W.trans (hf e) (W.trans h (W.symm (hg e)))⟩
+    have he : W.rel i (f x) (g x) ↔ W.rel i (f y) (g y) := ⟨
+      fun h => W.trans (W.symm (hf e)) (W.trans h (hg e)),
+      fun h => W.trans (hf e) (W.trans h (W.symm (hg e)))
+    ⟩
     simp only [he]
   · intro x
     have he : (∀ i ∈ s, W.rel i (f x) (g x)) ↔ f x = g x := by

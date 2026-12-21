@@ -17,7 +17,7 @@ open scoped Classical RealInnerProductSpace
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Homogenized term and profile gain over row, at score weight a. -/
-def linear (p : Pair E) (k : E) (a : ℝ) := ⟪p.site,k⟫ + p.score*a
+def linear (p : Pair E) (k : E) (a : ℝ) := ⟪p.site,k⟫ + p.score * a
 
 def excess (r : Pair E) (F : Finset (Pair E)) (k : E) (a : ℝ) :=
   (insert r F).sup' (by simp) fun p => linear p k a - linear r k a
@@ -89,8 +89,7 @@ namespace Heat
 variable {ι : Type*} {K S : Type} [Field K] (L : Heat ι E K S)
 
 private def free (r : Pair E) (F : Finset (Pair E)) (p : Pair E) : Prop :=
-  (p.score < r.score ∨ p = r) ∧
-  ∀ G, Good r G → F ⊆ G → L.U r (insert p G) ≤ L.U r G
+  (p.score < r.score ∨ p = r) ∧ ∀ G, Good r G → F ⊆ G → L.U r (insert p G) ≤ L.U r G
 
 omit [InnerProductSpace ℝ E] in
 private lemma free_mem (hf : Good r F) (hp : p ∈ insert r F) : L.free r F p := by

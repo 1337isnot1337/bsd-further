@@ -37,16 +37,17 @@ private lemma gain {e : ℚ} (he : 1 ≤ e) :
 
 variable {p q : Post a}
 
-private def budgetMove (tw : p.Twin q) {e d w z : ℚ}
-    (he : 0 < e) (hd : 2*e < d) (hw : d < w) (hz : d < z) : S.Move where
+private def budgetMove
+    (tw : p.Twin q) {e d w z : ℚ} (he : 0 < e) (hd : 2 * e < d) (hw : d < w) (hz : d < z)
+    : S.Move where
   p := p
   q := q
   twins := tw
   e := e
   w := w
   z := z
-  w' := w-d
-  z' := z-d
+  w' := w - d
+  z' := z - d
   pos := he
   posW' := sub_pos.mpr hw
   posZ' := sub_pos.mpr hz
@@ -59,15 +60,12 @@ private def budgetMove (tw : p.Twin q) {e d w z : ℚ}
 variable [W.Zonal]
 
 private def Best (p : Post a) (N : ℕ) (z : ℕ × ℝ) : Prop :=
-  M.Cheap S.R S.c p N z.1 (S.H p z.1 z.2) ∧
-  ∀ {e : ℚ} {d : ℕ}, 1 ≤ e → 0 < d → d < z.1 → d ≤ 4*e →
-    S.H p (↑z.1 - d) (z.2 - e/10) = ⊥
+  M.Cheap S.R S.c p N z.1 (S.H p z.1 z.2)
+    ∧ ∀ {e : ℚ} {d : ℕ}, 1 ≤ e → 0 < d → d < z.1 → d ≤ 4 * e → S.H p (↑z.1 - d) (z.2 - e / 10) = ⊥
 
-private def pick (p : Post a) (N) :=
-  Classical.epsilon (S.Best p N)
+private def pick (p : Post a) (N) := Classical.epsilon (S.Best p N)
 
-private def cut (p : Post a) (N) :=
-  S.H p (S.pick p N).1 (S.pick p N).2
+private def cut (p : Post a) (N) := S.H p (S.pick p N).1 (S.pick p N).2
 
 variable [BackAPI] [Coh.FlagLattice] [PacketAPI]
 variable [T.Laws] [M.Laws] [M.Action] [M.Energy] [M.Transfer]
@@ -171,14 +169,14 @@ private lemma found {f k l h} (t : List.Pairwise Post.Twin [S.r,f,k,l,h]) :
 end Market
 
 public theorem propagationThm
-    [BackAPI] [Coh.FlagLattice] [PacketAPI] [AlignAPI] [Arithmetic] [WallGeometry] :
-    PropagationThm := by
+    [BackAPI] [Coh.FlagLattice] [PacketAPI] [AlignAPI] [Arithmetic] [WallGeometry]
+    : PropagationThm := by
   constructor
   intro T _ _ _ _ M _ _ _ _ _
   refine ⟨max 1 (wallCost T.E / Market.δ), ?_⟩
-  rintro R hR v weight ext c r f k l h t ⟨b,X,entry⟩
-  obtain ⟨rp,cost⟩ := max_le_iff.mp hR
+  rintro R hR v weight ext c r f k l h t ⟨b, X, entry⟩
+  obtain ⟨rp, cost⟩ := max_le_iff.mp hR
   have bound := (div_le_iff₀ (by exact_mod_cast Market.δ_pos)).mp cost
-  exact Market.found ⟨v,weight,ext,R,zero_lt_one.trans_le rp,bound,c,r,b,X,entry⟩ t
+  exact Market.found ⟨v, weight, ext, R, zero_lt_one.trans_le rp, bound, c, r, b, X, entry⟩ t
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

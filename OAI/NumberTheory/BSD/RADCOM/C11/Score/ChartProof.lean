@@ -15,7 +15,8 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.PressureStack
 -/
 
 noncomputable section
-open MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.BSD.RADCOM.Sheet Set Filter Topology
+open MeasureTheory OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.BSD.RADCOM.Sheet Set Filter
+  Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Label.Scored
 

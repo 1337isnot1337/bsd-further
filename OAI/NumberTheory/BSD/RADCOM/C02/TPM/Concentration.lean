@@ -24,15 +24,16 @@ section Net
 
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- A finite set of rotations (orthogonal transformations). Invariant
-under right multiplication up to small operator norm error. -/
+/--
+A finite set of rotations (orthogonal transformations). Invariant
+under right multiplication up to small operator norm error.
+-/
 structure Mesh (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] (ε : ℝ) where
   I : Type
   [fin : Fintype I]
   [ne : Nonempty I]
   r : I → E →ₗᵢ[ℝ] E
-  close (f : E →ₗᵢ[ℝ] E) :
-    ∃ e : Equiv.Perm I, ∀ i x, dist (r i (f x)) (r (e i) x) ≤ ε * ‖x‖
+  close (f : E →ₗᵢ[ℝ] E) : ∃ e : Equiv.Perm I, ∀ i x, dist (r i (f x)) (r (e i) x) ≤ ε * ‖x‖
 
 def Packed (ε : ℝ) (r : I → E →ₗᵢ[ℝ] E) : Prop :=
   ∀ i j, (∀ x, dist (r i x) (r j x) ≤ ε * ‖x‖) → i = j
@@ -108,8 +109,7 @@ open scoped Classical
 
 variable {m : ℕ}
 
-def mismatch (x y : Fin m → I) : ℝ :=
-  ∑ i, if x i = y i then 0 else 1
+def mismatch (x y : Fin m → I) : ℝ := ∑ i, if x i = y i then 0 else 1
 
 lemma mismatch_nonneg (x y : Fin m → I) : 0 ≤ mismatch x y :=
   sum_nonneg (fun i _ => by split <;> norm_num)
@@ -123,7 +123,7 @@ lemma mismatch_tri (x y z : Fin m → I) :
   split_ifs with a b c <;> first | contradiction | norm_num
   grind
 
-abbrev cons (a : I) (x : Fin m → I) : Fin (m+1) → I := Fin.cons a x
+abbrev cons (a : I) (x : Fin m → I) : Fin (m + 1) → I := Fin.cons a x
 
 lemma mismatch_cons (a b : I) (x y : Fin m → I) :
     mismatch (cons a x) (cons b y) = (if a = b then 0 else 1) + mismatch x y := by
@@ -230,8 +230,10 @@ lemma center_power {n C : ℝ} (hn : 0 < n) (hm : (m:ℝ) = n^4)
 
 public section
 
-/-- Finite distribution on isometric frames in a high dimensional space.
-Rotating a random frame makes little difference to any fixed test. -/
+/--
+Finite distribution on isometric frames in a high dimensional space.
+Rotating a random frame makes little difference to any fixed test.
+-/
 structure FrameLot (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] (ε : ℝ) where
   F : Type
   [group : NormedAddCommGroup F]
@@ -241,9 +243,12 @@ structure FrameLot (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] (
   [fintype : Fintype J]
   [ne : Nonempty J]
   frame : J → E →ₗᵢ[ℝ] F
-  estimate (f : E →ₗᵢ[ℝ] E) (g : (E →ₗᵢ[ℝ] F) → ℝ) {C : ℝ} (hC : 0 ≤ C)
-    (hg : ∀ r s δ, 0 ≤ δ → (∀ x, dist (r x) (s x) ≤ δ * ‖x‖) → |g r - g s| ≤ δ * C) :
-    (𝔼 j, |g ((frame j).comp f) - g (frame j)|) ≤ ε * C
+  estimate
+    (f : E →ₗᵢ[ℝ] E)
+    (g : (E →ₗᵢ[ℝ] F) → ℝ)
+    {C : ℝ}
+    (hC : 0 ≤ C) (hg : ∀ r s δ, 0 ≤ δ → (∀ x, dist (r x) (s x) ≤ δ * ‖x‖) → |g r - g s| ≤ δ * C)
+    : (𝔼 j, |g ((frame j).comp f) - g (frame j)|) ≤ ε * C
 
 attribute [instance] FrameLot.group FrameLot.inner FrameLot.fin FrameLot.fintype FrameLot.ne
 
@@ -253,11 +258,10 @@ variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 namespace Mesh
 
-variable {n : ℝ} (M : Mesh E (1/n)) (hn : 0 < n) (hm : (m:ℝ) = n^4)
+variable {n : ℝ} (M : Mesh E (1 / n)) (hn : 0 < n) (hm : (m : ℝ) = n ^ 4)
 
-def frame (a : Fin m → M.I) :
-    E →ₗᵢ[ℝ] PiLp 2 (fun _ : Fin m => E) where
-  toFun x := WithLp.toLp 2 (fun i => (n^2)⁻¹ • M.r (a i) x)
+def frame (a : Fin m → M.I) : E →ₗᵢ[ℝ] PiLp 2 (fun _ : Fin m => E) where
+  toFun x := WithLp.toLp 2 (fun i => (n ^ 2)⁻¹ • M.r (a i) x)
   map_add' x y := PiLp.ext fun i => by simp [smul_add]
   map_smul' r x := PiLp.ext fun i => by simp; exact smul_comm ..
   norm_map' x := by

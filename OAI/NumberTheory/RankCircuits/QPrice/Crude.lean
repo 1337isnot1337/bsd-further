@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.QPrice.Basic
@@ -14,12 +15,11 @@ namespace OAI.NumberTheory.RankCircuits.QPrice
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
 
-variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
-  (p : QPrice S v na k)
+variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
 
 private def Binary (s : Finset S) (c : ℝ) : Prop :=
-  ∀ {X : Type} [Finite X] (L : Layout S X), L.supp ⊆ s →
-    ∀ t u, p.val L (t+u) ≤ max (p.val L t) (p.val L u) + ↑c
+  ∀ {X : Type} [Finite X] (L : Layout S X),
+    L.supp ⊆ s → ∀ t u, p.val L (t + u) ≤ max (p.val L t) (p.val L u) + ↑c
 
 variable {I : Type} {p} {s : Finset S} {c : ℝ}
 

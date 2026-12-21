@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Grid
@@ -12,10 +13,8 @@ open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
 
-
 /-- Field-dependent overhead constant (choose H field-dependent as in Stage). -/
-def overhead (A H : ℝ) :=
-  1 + H * (1000 * H * (A * H)) * (3000*A) + H
+def overhead (A H : ℝ) := 1 + H * (1000 * H * (A * H)) * (3000 * A) + H
 
 namespace Stage
 
@@ -77,19 +76,18 @@ lemma bare_cost (b : Band) :
     nsmul_eq_mul, s.central.width]
   rfl
 
-def far (j : s.Call) := 2*s.t j + dim K
+def far (j : s.Call) := 2 * s.t j + dim K
 
 open scoped Classical in
-def sensitivity (j : s.Call) (σ : Arch K) :=
-  if row σ = j.1 then 2*s.t j else s.far j
+def sensitivity (j : s.Call) (σ : Arch K) := if row σ = j.1 then 2 * s.t j else s.far j
 
 lemma at_focus (j : s.Call) : s.sensitivity j (s.focus j) = 2*s.t j := by
   rw [sensitivity]
   exact ite_eq_left (InfinitePlace.mk_embedding j.1)
 
 def precision : s.Sensor → Arch K → ℝ
-  | .inl _ => fun _ => 2*s.g
-  | .inr (j,_) => s.sensitivity j
+  | .inl _ => fun _ => 2 * s.g
+  | .inr (j, _) => s.sensitivity j
 
 lemma sensitivity_ge (j σ) : 10 ≤ s.sensitivity j σ := by
   unfold sensitivity far

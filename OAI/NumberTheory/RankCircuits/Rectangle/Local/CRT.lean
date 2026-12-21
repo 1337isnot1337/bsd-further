@@ -7,8 +7,8 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.WPrism
 
 open NumberField
-variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
-  {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
+variable
+  {K : Type} [Field K] [NumberField K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ} (P : WPrism v J)
 
 structure Fork (x y : P.T) : Prop where
   left : P.Clean x
@@ -42,8 +42,7 @@ end Fork
 
 variable (P) in
 /-- A projector for the first side -/
-def focusOn (x y : P.T) : P.F :=
-  Classical.epsilon fun a => P.atX x a = 1 ∧ P.atX y a = 0
+def focusOn (x y : P.T) : P.F := Classical.epsilon fun a => P.atX x a = 1 ∧ P.atX y a = 0
 
 lemma Fork.focus (h : P.Fork x y) :
     P.atX x (P.focusOn x y) = 1 ∧ P.atX y (P.focusOn x y) = 0 := by
@@ -56,7 +55,6 @@ lemma Fork.focus (h : P.Fork x y) :
 lemma Fork.glue (h : P.Fork x y) (a b : P.F) :
     ∃ c, P.atX x c = P.atX x a ∧ P.atX y c = P.atX y b :=
   ⟨P.focusOn x y*(a-b)+b, by simp [h.focus], by simp [h.focus]⟩
-
 
 lemma fork_prod {I : Type} {s : Finset I} {f : I → P.T} (hx : P.Clean x)
     (h : ∀ i ∈ s, P.Fork x (f i)) : P.Fork x (∏ i ∈ s, f i) :=

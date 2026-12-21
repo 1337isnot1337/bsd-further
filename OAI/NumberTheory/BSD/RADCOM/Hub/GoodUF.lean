@@ -29,17 +29,18 @@ namespace OAI.NumberTheory.BSD.RADCOM
 
 variable {ι K J α : Type*}
 
-@[expose] public def GoodUF (U : Ultrafilter ι) (K : Type*) : Prop :=
-  ∀ P : Finset K → Set ι, Antitone P → (∀ s, P s ∈ U) →
-    ∃ r : ι → Finset K,
-      (∀ k, ∀ᶠ i in U, k ∈ r i) ∧ (∀ᶠ i in U, i ∈ P (r i))
+@[expose]
+public def GoodUF (U : Ultrafilter ι) (K : Type*) : Prop :=
+  ∀ P : Finset K → Set ι,
+    Antitone P → (∀ s, P s ∈ U)
+      → ∃ r : ι → Finset K, (∀ k, ∀ᶠ i in U, k ∈ r i) ∧ (∀ᶠ i in U, i ∈ P (r i))
 
 namespace GoodUF
 variable {U : Ultrafilter ι}
 
-public theorem solve (hU : GoodUF U K) (R : K → ι → α → Prop)
-    (h : ∀ s : Finset K, ∀ᶠ i in U, ∃ a, ∀ k ∈ s, R k i a) :
-    ∃ x : ι → α, ∀ k, ∀ᶠ i in U, R k i (x i) := by
+public theorem solve
+    (hU : GoodUF U K) (R : K → ι → α → Prop) (h : ∀ s : Finset K, ∀ᶠ i in U, ∃ a, ∀ k ∈ s, R k i a)
+    : ∃ x : ι → α, ∀ k, ∀ᶠ i in U, R k i (x i) := by
   classical
   obtain ⟨_, a, _⟩ := (h ∅).exists
   let P (s : Finset K) := {i | ∃ a, ∀ k ∈ s, R k i a}
@@ -51,16 +52,16 @@ public theorem solve (hU : GoodUF U K) (R : K → ι → α → Prop)
   simp only [x, dite_eq_left hi]
   exact hi.choose_spec k hk
 
-public theorem diag (hU : GoodUF U K) (V : Ultrafilter J) (R : K → J → ι → Prop)
-    (h : ∀ k, ∀ᶠ j in V, ∀ᶠ i in U, R k j i) :
-    ∃ f : ι → J, ∀ k, ∀ᶠ i in U, R k (f i) i := by
+public theorem diag
+    (hU : GoodUF U K)
+    (V : Ultrafilter J) (R : K → J → ι → Prop) (h : ∀ k, ∀ᶠ j in V, ∀ᶠ i in U, R k j i)
+    : ∃ f : ι → J, ∀ k, ∀ᶠ i in U, R k (f i) i := by
   apply hU.solve (fun k i j => R k j i)
   intro s
   obtain ⟨j, hj⟩ := (s.finite_toSet.eventually_all.2 (fun k _ => h k)).exists
   exact (s.finite_toSet.eventually_all.2 hj).mono fun _ hi => ⟨j, hi⟩
 
-public theorem mono (hU : GoodUF U K) (f : α → K) (hf : Function.Injective f) :
-    GoodUF U α := by
+public theorem mono (hU : GoodUF U K) (f : α → K) (hf : Function.Injective f) : GoodUF U α := by
   intro P hP h
   let q := fun t : Finset K => t.preimage f hf.injOn
   have hm : Monotone q := fun s _ h a => by simpa [q] using fun ha : f a ∈ s => h ha
@@ -68,13 +69,15 @@ public theorem mono (hU : GoodUF U K) (f : α → K) (hf : Function.Injective f)
   refine ⟨q ∘ r, fun a => ?_, hr⟩
   simpa [q] using hall (f a)
 
-public theorem incomplete (hU : GoodUF U K) [Infinite K] :
-    ∃ f : ι → ℕ, Tendsto f (U : Filter ι) atTop := by
+public theorem incomplete (hU : GoodUF U K) [Infinite K]
+    : ∃ f : ι → ℕ, Tendsto f (U : Filter ι) atTop := by
   let e := Infinite.natEmbedding K
-  obtain ⟨r, hall, _⟩ := hU.mono e e.injective (fun _ => Set.univ)
-    antitone_const (fun _ => univ_mem)
-  exact ⟨fun i => (r i).sup id, tendsto_atTop.2 fun n =>
-    (hall n).mono fun _ hn => Finset.le_sup (f := id) hn⟩
+  obtain ⟨r, hall, _⟩ :=
+    hU.mono e e.injective (fun _ => Set.univ) antitone_const (fun _ => univ_mem)
+  exact ⟨
+    fun i => (r i).sup id,
+    tendsto_atTop.2 fun n => (hall n).mono fun _ hn => Finset.le_sup (f := id) hn
+  ⟩
 
 end GoodUF
 
@@ -126,8 +129,8 @@ lemma partitions [Infinite I] :
 variable (z : Set I → I → Finset I)
 
 def Independent (F : Filter I) (spent : Set (Set I)) : Prop :=
-  ∀ (d : Finset (Set I)), (∀ p ∈ d, p ∉ spent) →
-  ∀ a : Set I → Finset I, ∃ᶠ i in F, ∀ p ∈ d, z p i = a p
+  ∀ (d : Finset (Set I)),
+    (∀ p ∈ d, p ∉ spent) → ∀ a : Set I → Finset I, ∃ᶠ i in F, ∀ p ∈ d, z p i = a p
 
 lemma Independent.mono {z : Set I → I → Finset I} {F : Filter I} {s t : Set (Set I)}
     (h : Independent z F s) (hst : s ⊆ t) : Independent z F t :=
@@ -145,8 +148,7 @@ lemma independent_iInf {J : Type*} [Nonempty J] {F : J → Filter I}
   exact h j d hs a hj
 
 def Solved (F : Filter I) (P : Finset I → Set I) : Prop :=
-    (∃ s, (P s)ᶜ ∈ F) ∨
-      ∃ r : I → Finset I, (∀ k, ∀ᶠ i in F, k ∈ r i) ∧ (∀ᶠ i in F, i ∈ P (r i))
+  (∃ s, (P s)ᶜ ∈ F) ∨ ∃ r : I → Finset I, (∀ k, ∀ᶠ i in F, k ∈ r i) ∧ (∀ᶠ i in F, i ∈ P (r i))
 
 lemma step (F : Filter I) (s : Set (Set I)) (hs : ∃ p, p ∉ s)
     (h : Independent z F s) (P : Finset I → Set I) :
@@ -259,9 +261,8 @@ lemma chain {J : Type u} [LinearOrder J] [WellFoundedLT J] [Infinite I]
 end GoodConstruct
 
 open GoodConstruct in
-public theorem exists_goodUF (I : Type*) [Infinite I] :
-    ∃ U : Ultrafilter I, GoodUF U I := by
-  obtain ⟨z,hz⟩ := partitions (I := I)
+public theorem exists_goodUF (I : Type*) [Infinite I] : ∃ U : Ultrafilter I, GoodUF U I := by
+  obtain ⟨z, hz⟩ := partitions (I := I)
   have hi : Independent z ⊤ ∅ := by
     intro d _ a
     obtain ⟨i, h⟩ := hz d a
@@ -275,15 +276,15 @@ public theorem exists_goodUF (I : Type*) [Infinite I] :
   obtain ⟨P⟩ : Nonempty (O.ToType ≃ (Finset I → Set I)) := by
     apply Cardinal.eq.mp
     dsimp [O]
-    rw [mk_toType, card_ord, mk_arrow, lift_id, lift_id,
-      mk_finset_of_infinite, mk_set, ← power_mul, mul_eq_self (aleph0_le_mk I)]
+    rw [mk_toType, card_ord, mk_arrow, lift_id, lift_id, mk_finset_of_infinite, mk_set, ← power_mul,
+      mul_eq_self (aleph0_le_mk I)]
   obtain ⟨H, hH, hs⟩ := chain z hO hi P
   let U := Ultrafilter.of H
   have hu : (U : Filter I) ≤ H := Ultrafilter.of_le _
   refine ⟨U, ?_⟩
   intro Q _ hQ
-  obtain ⟨j,rfl⟩ := P.surjective Q
-  rcases hs j with ⟨s,h⟩|⟨r,hr,h⟩
+  obtain ⟨j, rfl⟩ := P.surjective Q
+  rcases hs j with ⟨s, h⟩ | ⟨r, hr, h⟩
   · exact (Filter.compl_notMem (f := (U : Filter I)) (hQ s) (hu h)).elim
   · exact ⟨r, fun i => (hr i).filter_mono hu, h.filter_mono hu⟩
 

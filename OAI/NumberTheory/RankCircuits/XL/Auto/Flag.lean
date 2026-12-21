@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Topology.Algebra.OpenSubgroup
@@ -11,7 +12,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Auto.Local
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
-
 
 open Nat (Primes)
 open Filter
@@ -28,26 +28,27 @@ def borel : Subgroup (GL2 R) where
   mul_mem' := by
     simp only [Set.mem_ofPred_eq]
     intro x y hx hy
-    simp [hx,hy]
+    simp [hx, hy]
   inv_mem' := by
     simp only [Set.mem_ofPred_eq]
     intro x hx
-    simp [inv_c,hx]
+    simp [inv_c, hx]
 
 /-- Mirabolic subgroup. -/
 def mira : Subgroup (GL2 R) where
   carrier := {x | x.c = 0 ∧ x.d = 1}
-  one_mem' := ⟨rfl,rfl⟩
+  one_mem' := ⟨rfl, rfl⟩
   mul_mem' := by
     simp only [Set.mem_ofPred_eq]
-    rintro x y ⟨a,b⟩ ⟨c,d⟩
-    simp [a,b,c,d]
+    rintro x y ⟨a, b⟩ ⟨c, d⟩
+    simp [a, b, c, d]
   inv_mem' := by
     simp only [Set.mem_ofPred_eq]
-    rintro x ⟨a,b⟩
+    rintro x ⟨a, b⟩
     constructor
-    · simp [inv_c,a]
-    · simpa only [mul_d, a,b, zero_mul, one_mul, zero_add, one_d] using congrArg d (mul_inv_cancel x)
+    · simp [inv_c, a]
+    · simpa only [mul_d, a, b, zero_mul, one_mul, zero_add, one_d] using
+        congrArg d (mul_inv_cancel x)
 
 end GL2
 
@@ -61,7 +62,6 @@ def flag : Subgroup (Kq q) := (GL2.borel _).comap (Kq.res q n)
 
 /-- Bottom row (0,1) mod q^n. -/
 def flagOne : Subgroup (Kq q) := (GL2.mira _).comap (Kq.res q n)
-
 
 instance : (ball q n).Normal := MonoidHom.normal_ker _
 

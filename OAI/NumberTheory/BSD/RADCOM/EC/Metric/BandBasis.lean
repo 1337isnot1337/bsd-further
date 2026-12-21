@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandAPI
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.ModelWidth
@@ -148,8 +149,7 @@ lemma smooth_unit [BandAPI] [E.Smooth A] : IsUnit (changeMatrix E A e) := by
   rw [← v.V_int_unit, det_unit_iff]
   exact v_unit E e hp v
 
-def reindex (hn : 0 < n) : Fin n ≃ Pole n :=
-  (Fintype.equivFinOfCardEq (Pole.card_of_pos hn)).symm
+def reindex (hn : 0 < n) : Fin n ≃ Pole n := (Fintype.equivFinOfCardEq (Pole.card_of_pos hn)).symm
 
 public theorem basis [BandAPI] : BandBasis where
   injective E A _ _ n := by
@@ -161,8 +161,8 @@ public theorem basis [BandAPI] : BandBasis where
     · exact funext fun i => (hn i.pos).elim
   surj E A _ _ n hn s hs := by
     let e := reindex hn
-    obtain ⟨y,rfl⟩ := exists_monoSum E A e hs
-    obtain ⟨x,rfl⟩ := mulVec_surjective_iff_isUnit.mpr (smooth_unit E A e) y
+    obtain ⟨y, rfl⟩ := exists_monoSum E A e hs
+    obtain ⟨x, rfl⟩ := mulVec_surjective_iff_isUnit.mpr (smooth_unit E A e) y
     exact ⟨x, bandSec_eq E A e x⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Curve.BandChange

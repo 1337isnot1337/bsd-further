@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Sandwich
@@ -12,17 +13,14 @@ open C04.Raster Jet
 
 section
 open Matrix
-variable {ι κ : Type*} [Fintype ι] [Fintype κ]
-  {w : ι → KB} {U V : Submodule KB (ι → KB)}
+variable {ι κ : Type*} [Fintype ι] [Fintype κ] {w : ι → KB} {U V : Submodule KB (ι → KB)}
 
 /-- Annihilation of row space. -/
-def Killed (w : ι → KB) (U : Submodule KB (ι → KB)) : Prop :=
-  ∀ y ∈ U, y ⬝ᵥ w = 0
+def Killed (w : ι → KB) (U : Submodule KB (ι → KB)) : Prop := ∀ y ∈ U, y ⬝ᵥ w = 0
 
 lemma killed_map {v : κ → KB} (M : Matrix ι κ KB) :
     Killed v (U.map M.vecMulLinear) ↔ Killed (M *ᵥ v) U := by
   simp [Killed, Submodule.mem_map, dotProduct_mulVec]
-
 
 lemma killed_dual [DecidableEq ι] :
     Killed w U ↔ dotProductEquiv KB ι w ∈ U.dualAnnihilator := by
@@ -53,8 +51,7 @@ end
 variable {E : Curve} {g : ℕ}
 
 /-- Slice at a copy. Slot explicit to avoid inference issues. -/
-def slice (s : Slot (Fin g)) (v : s.idx → KB) (b : Fin s.aux) : Ix s.deg → KB :=
-  fun j => v (b,j)
+def slice (s : Slot (Fin g)) (v : s.idx → KB) (b : Fin s.aux) : Ix s.deg → KB := fun j => v (b, j)
 
 def part (E : Curve) (s : Slot (Fin g)) (v : s.idx → KB) (b : Fin s.aux) :=
   make E s.deg (slice s v b)
@@ -70,10 +67,9 @@ structure TracksAge (N M : ℕ) (s : Slot (Fin g)) : Prop where
   pos : 0 < N
   degree (i) : N * s.span i = s.deg i + (M : ℝ)
 
-variable {N M : ℕ} {s : Slot (Fin g)} {v : s.idx → KB}
-  {a : Mask g (Site E)} {t : ℝ}
+variable {N M : ℕ} {s : Slot (Fin g)} {v : s.idx → KB} {a : Mask g (Site E)} {t : ℝ}
 
-def drag (g M : ℕ) : ℝ := g * ((M : ℝ)+1)
+def drag (g M : ℕ) : ℝ := g * ((M : ℝ) + 1)
 
 namespace TracksAge
 

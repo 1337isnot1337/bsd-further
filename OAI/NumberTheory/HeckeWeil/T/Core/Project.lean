@@ -23,8 +23,7 @@ section Box
 variable {S X Y : Type} {V : View S X} {W : View S Y} {A B : Set X}
 
 /-- Box hull. -/
-def hull (V : View S X) (A : Set X) : Set X :=
-  {x | ∀ a, ∃ y ∈ A, V.rel a x y}
+def hull (V : View S X) (A : Set X) : Set X := {x | ∀ a, ∃ y ∈ A, V.rel a x y}
 
 lemma subset_hull (V : View S X) (A : Set X) : A ⊆ hull V A :=
   fun x hx _ => ⟨x, hx, V.refl ..⟩

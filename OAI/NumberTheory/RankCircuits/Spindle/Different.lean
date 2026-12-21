@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Spindle.Nodes
@@ -10,8 +11,8 @@ namespace OAI.NumberTheory.RankCircuits.Spindle
 
 open Surface NumberField WPrism Real
 
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-  {p : Nat.Primes} {v : FinEmb K p} {J : ℤ}
+variable
+  {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {p : Nat.Primes} {v : FinEmb K p} {J : ℤ}
 
 local notation "R" => Surface p (period K p)
 local notation "T" => Over K R
@@ -26,11 +27,10 @@ open Module
 
 variable (j : Shift J)
 
-private def frame (x : G → T) := Matrix.of fun σ τ : G => P.eval (j,σ) (x τ)
+private def frame (x : G → T) := Matrix.of fun σ τ : G => P.eval (j, σ) (x τ)
 
 private def spans (x : G → T) : Prop :=
-  ∀ y : T, ∃ a : G → R, ∀ σ, P.eval (j,σ) y =
-    ∑ τ, P.eval (j,σ) (x τ) * P.ζ j (a τ)
+  ∀ y : T, ∃ a : G → R, ∀ σ, P.eval (j, σ) y = ∑ τ, P.eval (j,σ) (x τ) * P.ζ j (a τ)
 
 private lemma compare [DecidableEq G] {x : G → T} (hx : P.spans j x) (y : G → T) :
     ‖(P.frame j y).det‖ ≤ ‖(P.frame j x).det‖ := by
@@ -40,7 +40,6 @@ private lemma compare [DecidableEq G] {x : G → T} (hx : P.spans j x) (y : G �
     ext σ τ; rw [Matrix.mul_apply]; exact ha τ σ
   rw [e,Matrix.det_mul,norm_mul, ← RingHom.map_det]
   exact mul_le_of_le_one_right (norm_nonneg _) ((P.strand j).bound _)
-
 
 private lemma volume_sq [DecidableEq G] {x : G → T} (hx : P.spans j x) :
     ‖(P.frame j x).det‖ ^ 2 = ‖(discr K : Cp p)‖ := by
@@ -68,12 +67,10 @@ private lemma volume_sq [DecidableEq G] {x : G → T} (hx : P.spans j x) :
   rw [← Matrix.det_mul, gram, ← RingHom.map_det, ← Algebra.discr_def,
     Algebra.discr_reindex, ← coe_discr,map_intCast]
 
-
 section
 variable [LinearOrder Gal(K/ℚ)]
 
-private def flag (s : Finset G) (σ : G) :=
-  ∏ τ ∈ s with τ < σ, P.β (j,τ)
+private def flag (s : Finset G) (σ : G) := ∏ τ ∈ s with τ < σ, P.β (j,τ)
 
 private lemma flag_expansion (s : Finset G) (y : T) :
     ∃ a : G → R, ∀ σ ∈ s, P.eval (j,σ) y =
@@ -144,7 +141,6 @@ lemma full_discr :
   · rw [ite_eq_left h, ite_eq_right h.not_gt,add_zero]
   · simp [P.overlap_self]
   · rw [ite_eq_left h, ite_eq_right h.not_gt,zero_add,P.overlap_symm]
-
 
 lemma overlap_translate (σ τ ω : G) :
     P.overlap (j,σ) (j,τ) = P.overlap (j,σ * ω) (j,τ * ω) := by

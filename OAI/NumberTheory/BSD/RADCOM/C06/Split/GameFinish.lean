@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Game
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.CellGame
@@ -14,8 +15,9 @@ under rectangular refinement.
 namespace OAI.NumberTheory.BSD.RADCOM.Split
 open Sheet Ob Cut Coh Label MeasureTheory TopologicalSpace OAI.NumberTheory.HeckeWeil.AR Set
 
-variable {W : Coh} {G : Type} [MeasurableSpace G] [Group G] {o : Root W G}
-  {d : Duel o} {E : Set G} {s : Shore o} {x x' y y' : W.G.Cut}
+variable
+  {W : Coh} {G : Type} [MeasurableSpace G] [Group G]
+  {o : Root W G} {d : Duel o} {E : Set G} {s : Shore o} {x x' y y' : W.G.Cut}
 
 local notation:max "F(" t ")" => Ob.full (gen (Shore.B t))
 
@@ -90,16 +92,17 @@ lemma region_full (d : Duel o) (E) :
 
 variable [W.Strict] [MeasurableMul₂ G] [MeasurableInv G]
 
-noncomputable def rep (h : d.Valid) (i : d.l.Window x x') (j : d.r.Window y y') :
-    Rep d x x' y y' := Classical.choice (by
-  obtain ⟨e, he, l, r, v⟩ := h.slice i j
-  refine ⟨e, he, (congrArg W.slope l).trans i.box.slope, (congrArg W.slope r).trans j.box.slope, ?_⟩
-  intro E hE
-  have a := cellLaw_slice (i.sat.mul j.sat) h.integral v hE
-  rw [windows_low i j, windows_high i j] at a
-  change cellLaw (e.l.B * e.r.B) _ _ = _
-  rw [congrArg₂ (· * ·) l r]
-  exact a)
+noncomputable def rep (h : d.Valid) (i : d.l.Window x x') (j : d.r.Window y y') : Rep d x x' y y' :=
+  Classical.choice (by
+    obtain ⟨e, he, l, r, v⟩ := h.slice i j
+    refine
+      ⟨e, he, (congrArg W.slope l).trans i.box.slope, (congrArg W.slope r).trans j.box.slope, ?_⟩
+    intro E hE
+    have a := cellLaw_slice (i.sat.mul j.sat) h.integral v hE
+    rw [windows_low i j, windows_high i j] at a
+    change cellLaw (e.l.B * e.r.B) _ _ = _
+    rw [congrArg₂ (· * ·) l r]
+    exact a)
 
 section Regular
 variable [W.TensorCompat]
@@ -203,7 +206,8 @@ lemma law_rep_full (h : d.Valid) :
   refine FiniteMeasure.eq_of_forall_apply_eq _ _ fun E hE => NNReal.eq ?_
   rw [← (h.rep _ _).valid.part_mass hE, (h.rep _ _).part hE, region_full, h.part_mass hE]
 
-variable [TopologicalSpace G] [CompactSpace G] [MetrizableSpace G] [BorelSpace G]
+variable
+  [TopologicalSpace G] [CompactSpace G] [MetrizableSpace G] [BorelSpace G]
   {p : ProbabilityMeasure G}
 
 omit [W.Metric] [W.Strict] [MeasurableMul₂ G] [MeasurableInv G] in

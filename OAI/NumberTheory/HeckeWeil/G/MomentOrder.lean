@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.GaussLaw
 
@@ -46,8 +47,7 @@ private lemma ker_point (x : ℝ) :
   · rw [indicator_of_notMem k]
 
 /-- Combined strikes for law and reflected law. -/
-def both (μ : Measure ℝ) (t : ℝ) : ℝ :=
-  strike μ t + strike (μ.map (-·)) t
+def both (μ : Measure ℝ) (t : ℝ) : ℝ := strike μ t + strike (μ.map (-·)) t
 
 private lemma formula {μ : Measure ℝ} [IsFiniteMeasure μ]
     (hμ : Integrable (fun x => x) μ) :

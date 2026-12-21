@@ -657,16 +657,20 @@ intermediate results have names so later stages can share their proofs.
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Lean Meta Elab Term in
-/-- Match each requested proposition to the theorem providing it. Every argument is
-another proposition in the same finite list. The kernel checks the resulting application. -/
+/--
+Match each requested proposition to the theorem providing it. Every argument is
+another proposition in the same finite list. The kernel checks the resulting application.
+-/
 private meta partial def provide (ps : NameMap Name) (goal : Expr) : MetaM Expr := do
   let goal ← instantiateMVars goal
-  let some key := goal.getAppFn.constName? | throwError "Expected a named goal, got {goal}"
+  let some key := goal.getAppFn.constName?
+    | throwError "Expected a named goal, got {goal}"
   let some name := ps.find? key
     | throwError "Missing provider for {goal}"
   let f ← mkConstWithFreshMVarLevels name
   let (args, _, result) ← forallMetaTelescope (← inferType f)
-  unless ← isDefEq result goal do throwError "{name} cannot provide {goal}"
+  unless ← isDefEq result goal do
+    throwError "{name} cannot provide {goal}"
   for a in args do
     unless ← a.mvarId!.isAssigned do
       a.mvarId!.assign (← provide (ps.erase key) (← inferType a))
@@ -675,21 +679,24 @@ private meta partial def provide (ps : NameMap Name) (goal : Expr) : MetaM Expr 
 local syntax (name := fromProviders) "from_providers " ident+ : term
 
 open Lean Meta Elab Term in
-@[local term_elab fromProviders] private meta def assemble : TermElab := fun stx goal? => do
-  let some goal := goal? | throwPostpone
+@[local term_elab fromProviders]
+private meta def assemble : TermElab := fun stx goal? => do
+  let some goal := goal?
+    | throwPostpone
   let ids := stx[1].getArgs
   let mut ps : NameMap Name := {}
   for id in ids do
     let n ← realizeGlobalConstNoOverloadWithInfo id
-    let key ← forallTelescope (← getConstInfo n).type fun _ t => do
-      let some k := t.getAppFn.constName? | throwErrorAt id "Expected a named proposition"
-      pure k
+    let key ←
+      forallTelescope (← getConstInfo n).type fun _ t => do
+        let some k := t.getAppFn.constName?
+          | throwErrorAt id "Expected a named proposition"
+        pure k
     if ps.contains key then throwErrorAt id "Two providers for {key}"
     ps := ps.insert key n
   provide ps goal
 
-theorem Join.Unary : Unary :=
-  from_providers unary Curve.thetaPositive cubeLaw unaryRR
+theorem Join.Unary : Unary := from_providers unary Curve.thetaPositive cubeLaw unaryRR
 
 theorem Join.UnaryCover : UnaryCover :=
   from_providers unaryCover unaryDivide jetDivision cubeLaw Join.Unary unaryFactor
@@ -745,11 +752,10 @@ theorem Join.CT.TradeAPI : CT.TradeAPI :=
     CT.produce Join.Dusk.BranchAPI Dusk.digit_api Join.Dusk.CellAPI Join.CT.SlideAPI
 
 theorem Join.CT.ArithmeticAPI : CT.ArithmeticAPI :=
-  @CT.arithmeticAPI
-    TPM.supply
-    (@TPM.LandingProof.provide Join.HW.T.ScoreAPI) Stamp.coldTransfer Join.Rostrum.MarketTheorem
+  @CT.arithmeticAPI TPM.supply (@TPM.LandingProof.provide Join.HW.T.ScoreAPI) Stamp.coldTransfer
+    Join.Rostrum.MarketTheorem
     (@CT.Deliver.delivery Join.HW.T.ScoreAPI Join.CT.TradeAPI Charge.charge
-       (@Stamp.ticketRegularity Join.HW.T.ScoreAPI Join.HW.T.WidthAPI Join.HW.T.GetsAPI))
+      (@Stamp.ticketRegularity Join.HW.T.ScoreAPI Join.HW.T.WidthAPI Join.HW.T.GetsAPI))
     Join.CT.TradeAPI Join.Dusk.BranchAPI Join.CT.SlideAPI
 
 theorem Join.Rays.Material : Rays.Material :=
@@ -804,8 +810,7 @@ theorem Join.Coh.Limit.Theory.{u} : Coh.Limit.Theory.{u} :=
     Envelope.available Coh.SF.strictifier Chart.freeTheory
     Sheet.freeReplacement Coh.chartTheory
 
-theorem Join.SlotTheory : SlotTheory :=
-  from_providers provideSlotTheory C04.Engine.engineThm
+theorem Join.SlotTheory : SlotTheory := from_providers provideSlotTheory C04.Engine.engineThm
 
 theorem Join.PhaseRF.KernelTheory : PhaseRF.KernelTheory :=
   from_providers PhaseRF.kernelTheory Join.SlotTheory PhaseRF.localTheory
@@ -908,8 +913,7 @@ theorem Join.C06.Transfer.MachineTheory : @C06.Transfer.MachineTheory Sheet.upTh
     Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory Join.ST.UpgradeService
     Join.C08.PhasePriceTheory Join.JetLaw PacketRF.transport Join.PacketRF.Pricing
 
-theorem Join.Pen.Laws : Pen.Laws :=
-  from_providers Pen.laws Pen.steps
+theorem Join.Pen.Laws : Pen.Laws := from_providers Pen.laws Pen.steps
 
 theorem Join.UnaryDeck : UnaryDeck :=
   from_providers unaryDeck unaryShifts Curve.thetaPositive cubeLaw Join.UnaryCover
@@ -1022,10 +1026,10 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
     ST.Coset.provide ST.cheapProof Join.ST.UpgradeService ST.finish Join.PhaseRF.PushThm
     rfTransport
 
-private theorem haarTraces [EvalTheory] [Tower.Existence] [C04.Construction]
-    [C06.Stage] [C07.Stage]
-    [C08.PhasePriceTheory] [C08.PriceTheory] [PhaseRF.CollisionThm] :
-    RankCircuits.HW.HaarTraces := by
+private theorem haarTraces
+    [EvalTheory] [Tower.Existence] [C04.Construction] [C06.Stage] [C07.Stage] [C08.PhasePriceTheory]
+    [C08.PriceTheory] [PhaseRF.CollisionThm]
+    : RankCircuits.HW.HaarTraces := by
   classical
   intro E
   obtain ⟨T, rfl, _, _, ⟨_⟩⟩ := Tower.exists_tower E
@@ -1033,10 +1037,8 @@ private theorem haarTraces [EvalTheory] [Tower.Existence] [C04.Construction]
   -- One system for both colors.
   let s : Finset Curve := {T.E, Curve.aux}
   have mem (h : Color) : h.curve T.E ∈ s := by cases h <;> simp [s]
-  obtain ⟨P, W, _, _, _, _, _, _, _, _, sep, packet⟩ :=
-    C04.Construction.simultaneous s ⟨_, mem .E⟩
-  obtain ⟨⟨Y, hY, tag⟩, K, hK, supply⟩ :=
-    C06.Stage.build T W P sep (fun h => packet _ (mem h))
+  obtain ⟨P, W, _, _, _, _, _, _, _, _, sep, packet⟩ := C04.Construction.simultaneous s ⟨_, mem .E⟩
+  obtain ⟨⟨Y, hY, tag⟩, K, hK, supply⟩ := C06.Stage.build T W P sep (fun h => packet _ (mem h))
 
   -- Phases with common rotation.
   have primes := fun h => (packet _ (mem h)).1
@@ -1044,16 +1046,27 @@ private theorem haarTraces [EvalTheory] [Tower.Existence] [C04.Construction]
   obtain ⟨G, R, _, haar, trc, ready, _⟩ := C07.Stage.build input
   have := ready.toPrefull.hasTapes
   have := Rotation.rotor_law haar
-  exact ⟨_, G, ⟨R, _, _, PhaseRF.CollisionThm.collision ready,
-    C09.scaling R.rotor.price ready.toPrefull.h_eq_price⟩, haar, trc⟩
+  exact ⟨
+    _,
+    G,
+    ⟨
+      R,
+      _,
+      _,
+      PhaseRF.CollisionThm.collision ready,
+      C09.scaling R.rotor.price ready.toPrefull.h_eq_price
+    ⟩,
+    haar,
+    trc
+  ⟩
 
 public theorem Join.arithmetic : RankCircuits.Arithmetic :=
   EllipticRank.arithmetic (@haarTraces Coh.Place.Evaluation.eval
     (@Tower.Construction.existence cubeLaw Join.UnaryCover Join.Curve.WidthRank)
-    Join.C04.Construction Join.C06.Stage Join.C07.Stage
-    Join.C08.PhasePriceTheory Join.C08.PriceTheory
+    Join.C04.Construction Join.C06.Stage Join.C07.Stage Join.C08.PhasePriceTheory
+    Join.C08.PriceTheory
     (@PhaseRF.collisionThm Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory
-       Join.PhaseRF.PrSlotTheory PhaseRF.localTheory Join.SlotTheory))
+      Join.PhaseRF.PrSlotTheory PhaseRF.localTheory Join.SlotTheory))
 
 theorem Join.Diag.Pack.Theory.{u} : Diag.Pack.Theory.{u} :=
   from_providers Diag.Pack.theory Coh.chartTheory
@@ -1175,8 +1188,7 @@ theorem Join.C13.Stage : C13.Stage :=
     Switch.service Cones.pairedThm C13.Amp.provide C13.Vertical.serviceProof
     PhaseV.Move.operation PhaseRF.moveTheory Join.PhaseV.MaskTheory
 
-theorem Join.Coh.BackLocal : Coh.BackLocal :=
-  from_providers Coh.BackLocal.proved Join.Sheet.BackAPI
+theorem Join.Coh.BackLocal : Coh.BackLocal := from_providers Coh.BackLocal.proved Join.Sheet.BackAPI
 
 theorem Join.C14.DrumAPI : C14.DrumAPI :=
   from_providers C14.drumAPI Join.Sheet.BackAPI Join.Coh.BackLocal Join.SlotTheory

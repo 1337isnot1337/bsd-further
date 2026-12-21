@@ -30,8 +30,9 @@ open scoped RealInnerProductSpace
 
 section
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable
+  {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
 
 private theorem regular {x : E} (hx : x ≠ 0) : ∀ᵐ g ∂stdGaussian E, ⟪x, g⟫ ≠ 0 := by
   let L : StrongDual ℝ E := innerSL ℝ x
@@ -46,8 +47,8 @@ private theorem regular {x : E} (hx : x ≠ 0) : ∀ᵐ g ∂stdGaussian E, ⟪x
   exact hzero
 
 /-- Almost every Gaussian direction separates every pair in a finite point set. -/
-theorem ae_no_ties (S : Finset E) :
-    ∀ᵐ u ∂stdGaussian E, ∀ x ∈ S, ∀ y ∈ S, ⟪u, x⟫ = ⟪u, y⟫ → x = y := by
+theorem ae_no_ties (S : Finset E)
+    : ∀ᵐ u ∂stdGaussian E, ∀ x ∈ S, ∀ y ∈ S, ⟪u, x⟫ = ⟪u, y⟫ → x = y := by
   apply (ae_ball_iff S.countable_toSet).2
   intro x _
   apply (ae_ball_iff S.countable_toSet).2
@@ -55,8 +56,8 @@ theorem ae_no_ties (S : Finset E) :
   by_cases hxy : x = y
   · exact Filter.Eventually.of_forall fun _ _ ↦ hxy
   have h : ∀ᵐ u ∂stdGaussian E, ⟪u, x⟫ ≠ ⟪u, y⟫ := by
-    simpa only [← real_inner_comm (x - y), inner_sub_right, Ne, sub_eq_zero]
-      using regular (sub_ne_zero.mpr hxy)
+    simpa only [← real_inner_comm (x - y), inner_sub_right, Ne, sub_eq_zero] using
+      regular (sub_ne_zero.mpr hxy)
   filter_upwards [h] with u hu heq using False.elim (hu heq)
 
 end
@@ -83,18 +84,17 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Translate the sites so that the specified vertex is the origin. -/
 def centeredSites (S : Finset E) (v : E) : Finset E := S.image (· - v)
 
-theorem mem_normalConeAtZero_centeredSites (S : Finset E) (v u : E) :
-    u ∈ normalConeAtZero (centeredSites S v) ↔ ∀ w ∈ S, ⟪u, w⟫ ≤ ⟪u, v⟫ := by
+theorem mem_normalConeAtZero_centeredSites (S : Finset E) (v u : E)
+    : u ∈ normalConeAtZero (centeredSites S v) ↔ ∀ w ∈ S, ⟪u, w⟫ ≤ ⟪u, v⟫ := by
   simp [normalConeAtZero, centeredSites, inner_sub_right]
 
-theorem sum_normalCone_indicators {S : Finset E} (h0 : 0 ∈ S) (u : E)
-    (htie : ∀ x ∈ S, ∀ y ∈ S, ⟪u, x⟫ = ⟪u, y⟫ → x = y) :
-    ∑ v ∈ S, (normalConeAtZero (centeredSites S v)).indicator (fun g ↦ max ⟪g, v⟫ 0) u =
-      support S ⟨0, h0⟩ u := by
+theorem sum_normalCone_indicators
+    {S : Finset E} (h0 : 0 ∈ S) (u : E) (htie : ∀ x ∈ S, ∀ y ∈ S, ⟪u, x⟫ = ⟪u, y⟫ → x = y)
+    : ∑ v ∈ S, (normalConeAtZero (centeredSites S v)).indicator (fun g ↦ max ⟪g, v⟫ 0) u
+      = support S ⟨0, h0⟩ u := by
   obtain ⟨v, hv, hmax⟩ := Finset.exists_mem_eq_sup' (s := S) ⟨0, h0⟩ (fun x ↦ ⟪u, x⟫)
   change support S ⟨0, h0⟩ u = ⟪u, v⟫ at hmax
-  have hu : ∀ w ∈ S, ⟪u, w⟫ ≤ ⟪u, v⟫ := fun w hw ↦
-    (S.le_sup' (fun x ↦ ⟪u, x⟫) hw).trans_eq hmax
+  have hu : ∀ w ∈ S, ⟪u, w⟫ ≤ ⟪u, v⟫ := fun w hw ↦ (S.le_sup' (fun x ↦ ⟪u, x⟫) hw).trans_eq hmax
   rw [Finset.sum_eq_single_of_mem v hv]
   · rw [Set.indicator_of_mem ((mem_normalConeAtZero_centeredSites S v u).mpr hu)]
     exact (max_eq_left ((support_nonneg_of_zero_mem h0 u).trans_eq hmax)).trans hmax.symm
@@ -106,12 +106,14 @@ theorem sum_normalCone_indicators {S : Finset E} (h0 : 0 ∈ S) (u : E)
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- Summing over all original sites gives the width exactly when the origin is
-among the sites. The Gaussian hyperplanes on which the maximizer ties are null. -/
-theorem sum_normalCone_marginals {S : Finset E} (h0 : 0 ∈ S) :
-    ∑ v ∈ S, Real.sqrt (2 * Real.pi) *
-      ∫ u in normalConeAtZero (centeredSites S v), max ⟪u, v⟫ 0 ∂stdGaussian E =
-      meanWidth S ⟨0, h0⟩ := by
+/--
+Summing over all original sites gives the width exactly when the origin is
+among the sites. The Gaussian hyperplanes on which the maximizer ties are null.
+-/
+theorem sum_normalCone_marginals {S : Finset E} (h0 : 0 ∈ S)
+    : ∑ v ∈ S, Real.sqrt (2 * Real.pi) *
+        ∫ u in normalConeAtZero (centeredSites S v), max ⟪u, v⟫ 0 ∂stdGaussian E
+      = meanWidth S ⟨0, h0⟩ := by
   rw [← Finset.mul_sum]
   unfold meanWidth
   congr 1
@@ -119,8 +121,8 @@ theorem sum_normalCone_marginals {S : Finset E} (h0 : 0 ∈ S) :
   rw [← integral_finsetSum]
   · exact integral_congr_ae ((ae_no_ties S).mono fun u hu ↦ sum_normalCone_indicators h0 u hu)
   · intro v _
-    exact ((IsGaussian.integrable_fun_id (μ := stdGaussian E)).inner_const (𝕜 := ℝ) v |>.sup
-      (integrable_const 0)).indicator (measurableSet_normalConeAtZero _)
+    exact ((IsGaussian.integrable_fun_id (μ := stdGaussian E)).inner_const (𝕜 := ℝ) v
+      |>.sup (integrable_const 0)).indicator (measurableSet_normalConeAtZero _)
 
 end
 
@@ -135,14 +137,15 @@ namespace DiagonalPrice
 open Set Filter
 open scoped Topology
 
-/-- A secant from zero lies between the initial tangent and the next secant.
-The small-step bound therefore determines the whole dilation profile. -/
-theorem convexPatch_price_eq_of_eventually_increment_le {f : ℝ → ℝ} {W : ℝ}
-    (hconv : ConvexOn ℝ (Icc 0 1) f) (hcont : ContinuousOn f (Icc 0 1)) (hzero : f 0 = 0)
-    (htangent : Tendsto (fun h ↦ f h / h) (𝓝[>] 0) (𝓝 W))
-    (hinc : ∀ t ∈ Ioo 0 1, ∀ ε > 0,
-      ∀ᶠ h in 𝓝[>] (0 : ℝ), (f (t + h) - f t) / h ≤ W + ε) :
-    f 1 = W := by
+/--
+A secant from zero lies between the initial tangent and the next secant.
+The small-step bound therefore determines the whole dilation profile.
+-/
+theorem convexPatch_price_eq_of_eventually_increment_le
+    {f : ℝ → ℝ} {W : ℝ} (hconv : ConvexOn ℝ (Icc 0 1) f) (hcont : ContinuousOn f (Icc 0 1))
+    (hzero : f 0 = 0) (htangent : Tendsto (fun h ↦ f h / h) (𝓝[>] 0) (𝓝 W))
+    (hinc : ∀ t ∈ Ioo 0 1, ∀ ε > 0, ∀ᶠ h in 𝓝[>] (0 : ℝ), (f (t + h) - f t) / h ≤ W + ε)
+    : f 1 = W := by
   have h₀ : (0 : ℝ) ∈ Icc 0 1 := left_mem_Icc.mpr zero_le_one
   have hline : EqOn f (fun t ↦ W * t) (Ioo 0 1) := by
     intro t ht
@@ -162,8 +165,9 @@ theorem convexPatch_price_eq_of_eventually_increment_le {f : ℝ → ℝ} {W : �
       filter_upwards [self_mem_nhdsWithin, (eventually_lt_nhds ht.1).filter_mono
         nhdsWithin_le_nhds] with h (hh : 0 < h) hlt
       simpa [hzero] using hconv.secant_mono_aux2 h₀ (Ioo_subset_Icc_self ht) hh hlt
-  have hclosed := hline.of_subset_closure hcont (continuous_const.mul continuous_id).continuousOn
-    Ioo_subset_Icc_self (by rw [closure_Ioo (zero_ne_one : (0 : ℝ) ≠ 1)])
+  have hclosed :=
+    hline.of_subset_closure hcont (continuous_const.mul continuous_id).continuousOn
+      Ioo_subset_Icc_self (by rw [closure_Ioo (zero_ne_one : (0 : ℝ) ≠ 1)])
   simpa using hclosed (right_mem_Icc.mpr zero_le_one)
 
 end DiagonalPrice
@@ -187,34 +191,39 @@ open scoped Topology RealInnerProductSpace Classical
 
 section
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable
+  {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
 
-/-- Normalized prices of translated and contracted finite configurations have
-the specified Gaussian mean width as their tangent price at `y`. -/
+/--
+Normalized prices of translated and contracted finite configurations have
+the specified Gaussian mean width as their tangent price at `y`.
+-/
 def HasTangentMeanWidth (δ : Finset E → ℝ) (y : E) : Prop :=
   ∀ (U : Finset E) (hU : U.Nonempty),
-    Tendsto (fun h : ℝ ↦ δ (U.image (fun w ↦ y + h • w)) / h)
-      (𝓝[>] 0) (𝓝 (meanWidth U hU))
+    Tendsto (fun h : ℝ ↦ δ (U.image (fun w ↦ y + h • w)) / h) (𝓝[>] 0) (𝓝 (meanWidth U hU))
 
-variable (δ : Finset E → ℝ)
-  (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
-  (hsub : IntersectingSubmodular δ)
-  {S : Finset E}
-  (hhull : ∀ T : Finset E, (T : Set E) ⊆ convexHull ℝ (S : Set E) →
-    δ (S ∪ T) = δ S)
+variable
+  (δ : Finset E → ℝ)
+  (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T) (hsub : IntersectingSubmodular δ)
+  {S : Finset E} (hhull : ∀ T : Finset E, (T : Set E) ⊆ convexHull ℝ (S : Set E) → δ (S ∪ T) = δ S)
 
 include hmono hsub hhull
 
 omit [BorelSpace E] in
-/-- At a fixed dilation `M`, the price increment at a site is bounded to
-first order by the width increment of the centered dilate. -/
-theorem eventually_price_increment_div_le_dilated {y : E} (hy : y ∈ S) (v : E)
-    (htangent : HasTangentMeanWidth δ y) {M : ℝ} (hM : 0 < M) {ε : ℝ} (hε : 0 < ε) :
-    let U := (centeredSites S y).image (M • ·)
-    ∀ᶠ h in 𝓝[>] (0 : ℝ), (δ (insert (y + h • v) S) - δ S) / h ≤
-      meanWidth (insert v U) (Finset.insert_nonempty _ _) -
-      meanWidth U ((Finset.Nonempty.image (⟨y, hy⟩ : S.Nonempty) _).image _) + ε := by
+/--
+At a fixed dilation `M`, the price increment at a site is bounded to
+first order by the width increment of the centered dilate.
+-/
+theorem eventually_price_increment_div_le_dilated
+    {y : E} (hy : y ∈ S)
+    (v : E) (htangent : HasTangentMeanWidth δ y)
+    {M : ℝ} (hM : 0 < M)
+    {ε : ℝ} (hε : 0 < ε)
+    : let U := (centeredSites S y).image (M • ·)
+      ∀ᶠ h in 𝓝[>] (0 : ℝ), (δ (insert (y + h • v) S) - δ S) / h ≤
+        meanWidth (insert v U) (Finset.insert_nonempty _ _) -
+        meanWidth U ((Finset.Nonempty.image (⟨y, hy⟩ : S.Nonempty) _).image _) + ε := by
   let U := (centeredSites S y).image (M • ·)
   have hU : U.Nonempty := (Finset.Nonempty.image (⟨y, hy⟩ : S.Nonempty) _).image _
   have hlim := (htangent (insert v U) (Finset.insert_nonempty _ _)).sub (htangent U hU)
@@ -230,18 +239,19 @@ theorem eventually_price_increment_div_le_dilated {y : E} (hy : y ∈ S) (v : E)
     apply segment_subset_convexHull (s := (S : Set E)) hy ha
     rw [segment_eq_image']
     exact Set.mem_image_of_mem _ ⟨mul_nonneg hh.1.le hM.le, ((lt_div_iff₀ hM).mp hh.2).le⟩
-  have hinc := price_increment_le_of_hull_patch δ hmono hsub hhull (hU.image _) hPS
-    (y + h • v)
+  have hinc := price_increment_le_of_hull_patch δ hmono hsub hhull (hU.image _) hPS (y + h • v)
   simp only [Finset.image_insert, ← sub_div] at hbound
   exact (div_le_div_of_nonneg_right hinc hh.1.le).trans hbound.le
 
-/-- Upper right marginal price at a site in terms of the positive part of the
-motion projected onto directions supporting that site. -/
-theorem eventually_price_increment_div_le_normalCone {y : E} (hy : y ∈ S)
-    (v : E) (htangent : HasTangentMeanWidth δ y) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ h in 𝓝[>] (0 : ℝ), (δ (insert (y + h • v) S) - δ S) / h ≤
-      Real.sqrt (2 * Real.pi) *
-        (∫ u in normalConeAtZero (centeredSites S y), max ⟪u, v⟫ 0 ∂stdGaussian E) + ε := by
+/--
+Upper right marginal price at a site in terms of the positive part of the
+motion projected onto directions supporting that site.
+-/
+theorem eventually_price_increment_div_le_normalCone
+    {y : E} (hy : y ∈ S) (v : E) (htangent : HasTangentMeanWidth δ y) {ε : ℝ} (hε : 0 < ε)
+    : ∀ᶠ h in 𝓝[>] (0 : ℝ), (δ (insert (y + h • v) S) - δ S) / h ≤
+        Real.sqrt (2 * Real.pi) *
+          (∫ u in normalConeAtZero (centeredSites S y), max ⟪u, v⟫ 0 ∂stdGaussian E) + ε := by
   have h0 : 0 ∈ centeredSites S y := Finset.mem_image.mpr ⟨y, hy, sub_self y⟩
   have hlim := tendsto_meanWidth_insert_smul_sub h0 v
   have happ := hlim.eventually_lt_const (lt_add_of_pos_right _ (half_pos hε))
@@ -274,28 +284,34 @@ section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Dilation about the origin preserves the normal cone at the corresponding site. -/
-theorem normalConeAtZero_centeredSites_smul (S : Finset E) (v : E) {t : ℝ} (ht : 0 < t) :
-    normalConeAtZero (centeredSites (S.image (t • ·)) (t • v)) =
-      normalConeAtZero (centeredSites S v) := by
+theorem normalConeAtZero_centeredSites_smul (S : Finset E) (v : E) {t : ℝ} (ht : 0 < t)
+    : normalConeAtZero (centeredSites (S.image (t • ·)) (t • v))
+      = normalConeAtZero (centeredSites S v) := by
   ext u
   simp [mem_normalConeAtZero_centeredSites, real_inner_smul_right, ht]
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 private def marginal (S : Finset E) (v : E) : ℝ :=
-  Real.sqrt (2 * Real.pi) * ∫ u in normalConeAtZero (centeredSites S v),
-    max ⟪u, v⟫ 0 ∂stdGaussian E
+  Real.sqrt (2 * Real.pi)
+    * ∫ u in normalConeAtZero (centeredSites S v),
+      max ⟪u, v⟫ 0 ∂stdGaussian E
 
-/-- The collective dilation increment is at most the sum of the individual
-normal-cone marginals, even when several of the new sites coincide. -/
+/--
+The collective dilation increment is at most the sum of the individual
+normal-cone marginals, even when several of the new sites coincide.
+-/
 private theorem eventually_dilation_increment_div_le
     (δ : Finset E → ℝ) (hmono : Monotone δ) (hsub : IntersectingSubmodular δ)
-    {S : Finset E} (h0 : 0 ∈ S) (t : ℝ)
-    (hlocal : ∀ v ∈ S, ∀ ε > (0 : ℝ), ∀ᶠ h in 𝓝[>] (0 : ℝ),
-      (δ (insert (t • v + h • v) (S.image (t • ·))) - δ (S.image (t • ·))) / h ≤
-        marginal S v + ε) :
-    ∀ ε > (0 : ℝ), ∀ᶠ h in 𝓝[>] (0 : ℝ),
-      (δ (S.image ((t + h) • ·)) - δ (S.image (t • ·))) / h ≤ meanWidth S ⟨0, h0⟩ + ε := by
+    {S : Finset E} (h0 : 0 ∈ S)
+    (t : ℝ)
+    (hlocal : ∀ v ∈ S, ∀ ε > (0 : ℝ),
+      ∀ᶠ h in 𝓝[>] (0 : ℝ),
+        (δ (insert (t • v + h • v) (S.image (t • ·))) - δ (S.image (t • ·))) / h ≤
+          marginal S v + ε)
+    : ∀ ε > (0 : ℝ),
+      ∀ᶠ h in 𝓝[>] (0 : ℝ),
+        (δ (S.image ((t + h) • ·)) - δ (S.image (t • ·))) / h ≤ meanWidth S ⟨0, h0⟩ + ε := by
   intro ε hε
   have hS : S.Nonempty := ⟨0, h0⟩
   have hcard : (0 : ℝ) < S.card := by exact_mod_cast hS.card_pos
@@ -307,39 +323,46 @@ private theorem eventually_dilation_increment_div_le
     _ ≤ (∑ v ∈ S, (δ (insert ((t + h) • v) (S.image (t • ·))) - δ (S.image (t • ·)))) / h :=
       div_le_div_of_nonneg_right (by linarith only [hc]) hh.le
     _ = ∑ v ∈ S, (δ (insert (t • v + h • v) (S.image (t • ·))) -
-        δ (S.image (t • ·))) / h := by rw [Finset.sum_div]; simp_rw [add_smul]
+        δ (S.image (t • ·))) / h := by
+      rw [Finset.sum_div]; simp_rw [add_smul]
     _ ≤ ∑ v ∈ S, (marginal S v + ε / S.card) := Finset.sum_le_sum hbound
     _ = meanWidth S ⟨0, h0⟩ + ε := by
-      rw [Finset.sum_add_distrib, show ∑ v ∈ S, marginal S v = meanWidth S ⟨0, h0⟩ from
-        sum_normalCone_marginals h0, Finset.sum_const, nsmul_eq_mul]
+      rw [Finset.sum_add_distrib,
+        show ∑ v ∈ S, marginal S v = meanWidth S ⟨0, h0⟩ from sum_normalCone_marginals h0,
+        Finset.sum_const, nsmul_eq_mul]
       field_simp
 
-/-- The patch reduction of the flat diagonal law. Translate a relative interior
+/--
+The patch reduction of the flat diagonal law. Translate a relative interior
 site to the origin and include it in `S`. The tangent hypothesis is used only at
 strictly interior dilations of its vertices. The hull condition concerns the
-dilated configurations inside the given patch. -/
+dilated configurations inside the given patch.
+-/
 theorem flatDiagonalLaw_of_tangentMeanWidth
     (δ : Finset E → ℝ) (hmono : Monotone δ) (hsub : IntersectingSubmodular δ)
-    {S : Finset E} (h0 : 0 ∈ S) (hzero : δ {0} = 0)
+    {S : Finset E} (h0 : 0 ∈ S)
+    (hzero : δ {0} = 0)
     (hhull : ∀ t ∈ Ioo (0 : ℝ) 1, ∀ T : Finset E,
-      (T : Set E) ⊆ convexHull ℝ (S.image (t • ·) : Set E) →
-      δ (S.image (t • ·) ∪ T) = δ (S.image (t • ·)))
+      (T : Set E) ⊆ convexHull ℝ (S.image (t • ·) : Set E)
+        → δ (S.image (t • ·) ∪ T) = δ (S.image (t • ·)))
     (hconv : ConvexOn ℝ (Icc (0 : ℝ) 1) (fun t ↦ δ (S.image (t • ·))))
     (hcont : ContinuousOn (fun t : ℝ ↦ δ (S.image (t • ·))) (Icc 0 1))
-    (htan : ∀ t ∈ Ico (0 : ℝ) 1, ∀ v ∈ S, HasTangentMeanWidth δ (t • v)) :
-    δ S = meanWidth S ⟨0, h0⟩ := by
+    (htan : ∀ t ∈ Ico (0 : ℝ) 1, ∀ v ∈ S, HasTangentMeanWidth δ (t • v))
+    : δ S = meanWidth S ⟨0, h0⟩ := by
   have hS : S.Nonempty := ⟨0, h0⟩
   have htan₀ : HasTangentMeanWidth δ 0 := by simpa using htan 0 ⟨le_rfl, zero_lt_one⟩ 0 h0
-  have h := convexPatch_price_eq_of_eventually_increment_le hconv hcont
-    (by simpa [Finset.image_const hS] using hzero) (by simpa using htan₀ S hS) ?_
+  have h :=
+    convexPatch_price_eq_of_eventually_increment_le hconv hcont
+      (by simpa [Finset.image_const hS] using hzero) (by simpa using htan₀ S hS) ?_
   · simpa using h
   · intro t ht
     apply eventually_dilation_increment_div_le δ hmono hsub h0 t
     intro v hv ε hε
     have hy := Finset.mem_image_of_mem (t • ·) hv
-    have hlocal := eventually_price_increment_div_le_normalCone δ
-      (fun _ _ _ h ↦ hmono h) hsub (hhull t ht) hy v
-      (htan t ⟨ht.1.le, ht.2⟩ v hv) hε
+    have hlocal :=
+      eventually_price_increment_div_le_normalCone δ
+        (fun _ _ _ h ↦ hmono h)
+        hsub (hhull t ht) hy v (htan t ⟨ht.1.le, ht.2⟩ v hv) hε
     simpa only [marginal, normalConeAtZero_centeredSites_smul S v ht.1] using hlocal
 
 end

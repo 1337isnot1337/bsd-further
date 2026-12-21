@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Rows
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.BandJets
@@ -28,8 +29,8 @@ section
 
 variable (E : Curve) (F : NF) (P : E.Point KB) (S : Finset Nat.Primes) (n : ℕ)
 
-def mat : Matrix (Fin n) (Fin n) v.V := of fun i j =>
-  ⟨_, v.mem_V.mpr (v.integral_le_one (E.jetRows_integral F P S n i j))⟩
+def mat : Matrix (Fin n) (Fin n) v.V :=
+  of fun i j => ⟨_, v.mem_V.mpr (v.integral_le_one (E.jetRows_integral F P S n i j))⟩
 
 lemma map_mat :
     (mat v E F P S n).map v.V.subtype = E.jetRows F P S n := by ext; rfl
@@ -101,8 +102,7 @@ end
 
 section
 
-variable (F : NF)
-  {ι r s c : Type*} [Fintype r] [Fintype s]
+variable (F : NF) {ι r s c : Type*} [Fintype r] [Fintype s]
 
 lemma descendRight [DecidableEq r]
     (T : Matrix r s v.V) (T' : Matrix r s KB)
@@ -152,8 +152,7 @@ end RowProof
 
 open RowProof
 
-public theorem rowContact [BandStack] [JetDivision] [JetRowThm] :
-    RowContact where
+public theorem rowContact [BandStack] [JetDivision] [JetRowThm] : RowContact where
   entry := by
     intro E F G S T P Q hP hQ p hp hT v n i j
     have := hp.smooth_V v
@@ -163,49 +162,56 @@ public theorem rowContact [BandStack] [JetDivision] [JetRowThm] :
       rw [← map_mat v, ← Matrix.map_mul, mul_nonsing_inv _ hu,
         Matrix.map_one _ (_root_.map_zero _) (_root_.map_one _)]
     rw [hi, ← map_mat v, ← Matrix.map_mul]
-    exact estimate v (z_le v E hp P Q)
-      ((flag v E S n hP).entry (flag v E T n hQ) hu i j)
-
+    exact estimate v (z_le v E hp P Q) ((flag v E S n hP).entry (flag v E T n hQ) hu i j)
   prefix_approx := by
     intro E F S P Q hP hQ p hp hS v n k l hk hl
     have := hp.smooth_V v
-    obtain ⟨M,hM⟩ := (flag v E S n hP).prefix_approx (flag v E S n hQ)
-      (mat_unit v E F Q n hp hS) hk hl
-    obtain ⟨B,hF,hv,h⟩ := descendSpan v F _ _ (fun _ : Unit => M)
-      (map_cut v E F P S n k) (fun _ => map_cut v E F Q S n l)
-      (cut_field E F P S n k) (fun _ => cut_field E F Q S n l)
-      (fun i j => by rw [Fintype.sum_unique]; exact estimate v (z_le v E hp P Q) (hM i j))
+    obtain ⟨M, hM⟩ :=
+      (flag v E S n hP).prefix_approx (flag v E S n hQ) (mat_unit v E F Q n hp hS) hk hl
+    obtain ⟨B, hF, hv, h⟩ :=
+      descendSpan v F _ _
+        (fun _ : Unit => M)
+        (map_cut v E F P S n k)
+        (fun _ => map_cut v E F Q S n l)
+        (cut_field E F P S n k)
+        (fun _ => cut_field E F Q S n l)
+        (fun i j => by rw [Fintype.sum_unique]; exact estimate v (z_le v E hp P Q) (hM i j))
     exact ⟨B (), hF (), hv (), fun i j => by simpa using h i j⟩
 
-public theorem rowLocal [BandStack] [JetDivision] [JetRowThm] :
-    RowLocal.{u} where
+public theorem rowLocal [BandStack] [JetDivision] [JetRowThm] : RowLocal.{u} where
   stack := by
     intro ι _ _ E F S P hP p hp hS v hi hc n k hk
     have := hp.smooth_V v
-    have hinj : Function.Injective
-        (fun i => (E.liftV v (P i)).map (IsLocalRing.residue v.V)) := by
+    have hinj : Function.Injective (fun i => (E.liftV v (P i)).map (IsLocalRing.residue v.V)) := by
       intro i j e
       by_contra h
       exact ((E.reduce_liftV_eq v hp (hi.ne h)).mp e).ne' (hc i j h)
-    obtain ⟨B,hB⟩ := Curve.LocalFlag.stack (fun i => flag v E S n (hP i))
-      (fun i => mat_unit v E F (P i) n hp hS) hinj hk
+    obtain ⟨B, hB⟩ :=
+      Curve.LocalFlag.stack
+        (fun i => flag v E S n (hP i))
+        (fun i => mat_unit v E F (P i) n hp hS)
+        hinj hk
     refine descendRight v F _ _ ?_ (fun i j => cut_field E F _ S n _ i.2 j) B hB
     ext i j
     exact congrFun (congrFun (map_cut v E F (P i.1) S n (k i.1)) i.2) j
-
   interpolation := by
     intro ι _ E F S P hP Q hQ p hp hS v L hL hc hc' a ha hv n k e t hk he ht
     have := hp.smooth_V v
     have ha1 : v.abs a < 1 := by rw [hv, Real.exp_lt_one_iff]; exact neg_lt_zero.mpr hL
     let b : v.V := ⟨a, v.mem_V.mpr ha1.le⟩
-    obtain ⟨M,hM⟩ := (flag v E S n hQ).interpolate
-      (fun i => flag v E S n (hP i)) (fun i => mat_unit v E F (P i) n hp hS)
-      ((v.V_nonunit b).mpr ha1)
-      (fun i j h => z_assoc v E hp hL (hc i j h) hv)
-      (fun i => z_assoc v E hp hL (hc' i) hv) hk he ht
-    refine descendSpan v F ((b^t) • cutRows k (mat v E F Q S n)) _ M ?_
-      (fun z => map_cut v E F (P z) S n e) ?_
-      (fun z => cut_field E F (P z) S n e) ?_
+    obtain ⟨M, hM⟩ :=
+      (flag v E S n hQ).interpolate
+        (fun i => flag v E S n (hP i))
+        (fun i => mat_unit v E F (P i) n hp hS)
+        ((v.V_nonunit b).mpr ha1)
+        (fun i j h => z_assoc v E hp hL (hc i j h) hv)
+        (fun i => z_assoc v E hp hL (hc' i) hv)
+        hk he ht
+    refine descendSpan v F ((b ^ t) • cutRows k (mat v E F Q S n)) _ M ?_
+      (fun z => map_cut v E F (P z) S n e)
+      ?_
+      (fun z => cut_field E F (P z) S n e)
+      ?_
     · ext i j
       rw [map_apply, Matrix.smul_apply, smul_eq_mul, _root_.map_mul, _root_.map_pow,
         Matrix.smul_apply, ← map_cut v]
@@ -214,7 +220,7 @@ public theorem rowLocal [BandStack] [JetDivision] [JetRowThm] :
       rw [Matrix.smul_apply]
       exact F.field.mul_mem (pow_mem ha t) (cut_field E F Q S n k i j)
     · intro i j
-      rw [mul_assoc, ←Nat.cast_mul]
+      rw [mul_assoc, ← Nat.cast_mul]
       exact estimate v (a := b) hv.le (hM i j)
 
 end OAI.NumberTheory.BSD.RADCOM

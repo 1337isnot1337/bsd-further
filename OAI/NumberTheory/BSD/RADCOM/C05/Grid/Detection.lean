@@ -22,16 +22,17 @@ variable [UPTheory] [SectionsTheory] [VolumeTheory]
 
 namespace ScoreTest.Balanced
 
-variable {T : Tower} [T.Laws] {C : Sheet}
-  [C.Length] [C.Ab] [C.Linear KB] [C.Complete] [C.HonestMeets]
+variable
+  {T : Tower} [T.Laws]
+  {C : Sheet} [C.Length] [C.Ab] [C.Linear KB] [C.Complete] [C.HonestMeets]
   {k : Kinds} {s : Shape k} {S : ScoreTest}
 
-private theorem limit_score (v : S.Balanced s)
+private theorem limit_score
+    (v : S.Balanced s)
     (U : Ultrafilter ℕ) [FreeUl U]
     {W : ℕ → Grid T C} (w : ∀ i, (W i).IsGrid s false 1)
-    {b : ℕ → ℝ} (hb : Tendsto b U (𝓝 1))
-    (hle : ∀ i, b i ≤ (W i).vol s ∅ s.I) :
-    Tendsto (fun i => S.eval (W i) 1) U (𝓝 0) := by
+    {b : ℕ → ℝ} (hb : Tendsto b U (𝓝 1)) (hle : ∀ i, b i ≤ (W i).vol s ∅ s.I)
+    : Tendsto (fun i => S.eval (W i) 1) U (𝓝 0) := by
   have p := passes_of_isGrid U w
   have g := p.isGrid
   have he := s.face_empty
@@ -44,8 +45,8 @@ private theorem limit_score (v : S.Balanced s)
   rw [add_zero] at h
   exact (((h.div_const 1).const_mul S.scale).add_const S.offset)
 
-private theorem gap_one (v : S.Balanced s) {ε : ℝ} (he : 0 < ε) :
-    ∃ δ > (0 : ℝ), ∀ W : Grid T C,
+private theorem gap_one (v : S.Balanced s) {ε : ℝ} (he : 0 < ε)
+    : ∃ δ > (0 : ℝ), ∀ W : Grid T C,
       W.IsGrid s false 1 → ε ≤ S.eval W 1 → W.vol s ∅ s.I ≤ 1 - δ := by
   by_contra! h
   obtain ⟨u, -, pos, lim⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)

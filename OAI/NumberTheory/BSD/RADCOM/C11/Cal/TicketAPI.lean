@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Ticket
@@ -19,8 +20,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.CAL
 open Energy OAI.NumberTheory.HeckeWeil.AR
 
-variable {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete]
-  {D : Desk C} (p : Ticket D)
+variable {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] {D : Desk C} (p : Ticket D)
 
 private lemma beta_smul {I : Type} [Fintype I] [DecidableEq I]
     (β : Beta) (q : ℝ) (x : I → ℝ) : β.sq (q • x) = q^2 • β.sq x :=

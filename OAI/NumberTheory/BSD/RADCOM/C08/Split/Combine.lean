@@ -29,17 +29,18 @@ variable [UPTheory] [SplitTask] [CommTask] [VenueTask]
 
 private theorem split_equiv
     (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
-    {ι : Type u} [Small.{1} ι] (U : Ultrafilter ι) [FreeUl U]
+    {ι : Type u} [Small.{1} ι]
+    (U : Ultrafilter ι) [FreeUl U]
     (D : Sheet) [D.Tensor] [D.Rectangle] [D.Length] [D.ProductLength] [D.Ab] [D.Complete]
-    (F : (UP U (fun _ => C)).Map D) [F.Total] [F.PP] [F.LengthPreserving] [F.Sym] [F.IsEquiv]
-    [C.FullScale] [C.Sat] [Splitting C] (char : ℚ →+* (1 : C.Ob).End) :
-    RepSplitting D := by
+    (F : (UP U (fun _ => C)).Map D)
+    [F.Total] [F.PP] [F.LengthPreserving] [F.Sym] [F.IsEquiv] [C.FullScale] [C.Sat] [Splitting C]
+    (char : ℚ →+* (1 : C.Ob).End)
+    : RepSplitting D := by
   obtain ⟨tail, epiLift, exactComm⟩ := upgrade C char
   apply reduce
   intro K _ _ _ _ _ _ bi align X₀ hX L hL
   obtain ⟨X, rfl⟩ := Map.UPLink.tgt_surjective (F := F) X₀
-  obtain ⟨S, A, H, hS, hA, hH, T, hT, lim⟩ :=
-    install C U D F char epiLift exactComm K bi X hX L hL
+  obtain ⟨S, A, H, hS, hA, hH, T, hT, lim⟩ := install C U D F char epiLift exactComm K bi X hX L hL
   have hLS := amp_cocycle hX hS hL
   have hXS : 0 < (X.tgt * S.tgt).rk := by rw [Ob.rk_mul]; exact mul_pos hX hS
   have hLB := amp_cocycle hXS hA hLS

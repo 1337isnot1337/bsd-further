@@ -79,7 +79,8 @@ lemma ledger_wire [Finite α] [Nonempty α] (a : S.Site) :
 
 end ledger
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   (D : TPM.Deck E) (d : ℝ) (ι : Plane →ₗᵢ[ℝ] FloorSpace E) (a : FloorSpace E)
 
 /-- Scale to physical units, place at the given anchor, then take the ledger. -/

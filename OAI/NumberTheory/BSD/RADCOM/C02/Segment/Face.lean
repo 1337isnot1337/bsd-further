@@ -56,11 +56,12 @@ structure Pane (n : ℕ) where
   V : Type 1
   [grp : AddCommGroup V]
   [vec : Module ℚ V]
-  cv : H.rows.Cover (fun _ => anchor (-side n)) (fun _ => anchor (side n)) V
+  cv : H.rows.Cover (fun _ => anchor (- side n)) (fun _ => anchor (side n)) V
 
 attribute [instance] Pane.grp Pane.vec
 
-@[no_expose] def pane (n : ℕ) : H.Pane n :=
+@[no_expose]
+def pane (n : ℕ) : H.Pane n :=
   Classical.choice (by
     obtain ⟨V, g, m, ⟨d⟩⟩ := H.win (side_ok n)
     exact ⟨⟨V, d⟩⟩)
@@ -71,8 +72,7 @@ abbrev Shapes (i : Slots) := (n : ℕ) → Submodule ℚ (i → H.V n)
 
 /-- Representation by subspaces. -/
 def Face (x : H.Pt i) (B : H.Shapes i) : Prop :=
-  ∃ y : ℕ → H.Pt i, Tendsto y atTop (𝓝 x) ∧
-    ∀ n, (H.pane n).cv.rel (y n) (B n)
+  ∃ y : ℕ → H.Pt i, Tendsto y atTop (𝓝 x) ∧ ∀ n, (H.pane n).cv.rel (y n) (B n)
 
 lemma exists_face (x : H.Pt i) : ∃ B, H.Face x B := by
   have h (n) := inCap_clip x (side_ok n).le
@@ -80,7 +80,8 @@ lemma exists_face (x : H.Pt i) : ∃ B, H.Face x B := by
   exact ⟨B, _, (bt_tight x).tendsto_clip.comp (tendsto_atTop_add_const_right _ _
     tendsto_natCast_atTop_atTop), hB⟩
 
-@[no_expose] def shape (x : H.Pt i) := (H.exists_face x).choose
+@[no_expose]
+def shape (x : H.Pt i) := (H.exists_face x).choose
 
 lemma faces (x : H.Pt i) : H.Face x (H.shape x) :=
   (H.exists_face x).choose_spec

@@ -34,8 +34,9 @@ section
 omit [UPTheory] [Small.{1} ι]
 
 /-- A choice of termwise code cut and all its translates. -/
-structure Dancing (Φ : CoreAction W G) (U : Ultrafilter ι) (A : ι → W.C.Ob)
-    (x : ZSeq G ι → ι → W.G.Cut) : Prop where
+structure Dancing
+    (Φ : CoreAction W G) (U : Ultrafilter ι) (A : ι → W.C.Ob) (x : ZSeq G ι → ι → W.G.Cut)
+    : Prop where
   code (z) : ∀ᶠ i in U, Φ.Code (A i) (x z i)
   tr (z : ZSeq G ι) : ∀ᶠ i in U, Φ.tr (A i) (x 1 i) (z i) = x z i
 
@@ -53,11 +54,10 @@ abbrev pale (i : ι) : W.G.Slice := W.η.slice (s.clear i)
 abbrev interval (z : ZSeq G ι) (i : ι) : W.G.Slice := W.η.slice (s.slice z i)
 abbrev lo (z : ZSeq G ι) (i : ι) : W.G.Cut := (s.interval z i).lo
 abbrev hi (z : ZSeq G ι) (i : ι) : W.G.Cut := (s.interval z i).hi
-def terms (c : ι → ℝ) (z : ZSeq G ι) : ι → W.C.Ob :=
-  rotated c z (fun i => (s.slice z i).obj)
+def terms (c : ι → ℝ) (z : ZSeq G ι) : ι → W.C.Ob := rotated c z (fun i => (s.slice z i).obj)
 
-structure Shows (Φ : CoreAction W G) (c : ι → ℝ) (P : Pack F L)
-    (B : ZSeq G ι → D.C.Ob) : Prop extends Placed P B where
+structure Shows (Φ : CoreAction W G) (c : ι → ℝ) (P : Pack F L) (B : ZSeq G ι → D.C.Ob) : Prop
+    extends Placed P B where
   shadow_nl : s.shadow.NL
   shadow_same : s.shadow.Same P
   clear_host : ∀ᶠ i in U, (s.clear i).host = s.host i
@@ -71,21 +71,26 @@ structure Shows (Φ : CoreAction W G) (c : ι → ℝ) (P : Pack F L)
   hi : Dancing Φ U s.host s.hi
   src (z) : ∀ᶠ i in U, (s.link z).src i = F.c.ob (s.terms c z i)
   tgt (z) : (s.link z).tgt = B z
-  align (z) : Endpt.Align (s.link z).g (fun i => F.g.slice (s.interval z i))
-    s.shadow.g (fun i => F.g.slice (s.pale i))
+  align (z)
+    : Endpt.Align (s.link z).g
+      (fun i => F.g.slice (s.interval z i))
+      s.shadow.g
+      (fun i => F.g.slice (s.pale i))
 
-/-- Simultaneous witness representatives of a cut in this presentation.
-Specifies the translated slices and relation to clear reps. -/
-structure Witness (Φ : CoreAction W G) (c : ι → ℝ) (x : D.G.Cut)
-    (u : ι → W.G.Cut) (v : ZSeq G ι → ι → W.G.Cut) : Prop where
+/--
+Simultaneous witness representatives of a cut in this presentation.
+Specifies the translated slices and relation to clear reps.
+-/
+structure Witness
+    (Φ : CoreAction W G) (c : ι → ℝ) (x : D.G.Cut) (u : ι → W.G.Cut) (v : ZSeq G ι → ι → W.G.Cut)
+    : Prop where
   clear : ∀ᶠ i in U, W.Clear (s.clear i).obj (u i)
   clear_cut : s.shadow.g.Cut (fun i => F.g.cut (u i)) x
   dancing : Dancing Φ U s.host (fun z i => (s.interval z i).pull (v z i))
   reg (z) : ∀ᶠ i in U, W.Reg (s.slice z i).obj (v z i)
   shifted (z) : ∀ᶠ i in U, W.Reg (s.terms c z i) (v z i)
   recover (z) : (s.link z).Recover (fun i => F.g.cut (v z i)) x
-  dist (z) : Tendsto (fun i => dist ((s.interval z i).pull (v z i))
-    ((s.pale i).pull (u i))) U (𝓝 0)
+  dist (z) : Tendsto (fun i => dist ((s.interval z i).pull (v z i)) ((s.pale i).pull (u i))) U (𝓝 0)
 
 instance : Add (Slide F L G) where
   add s t := {
@@ -93,13 +98,14 @@ instance : Add (Slide F L G) where
     clear i := s.clear i ⊞ t.clear i
     slice z i := s.slice z i ⊞ t.slice z i
     shadow := s.shadow + t.shadow
-    link z := (s.link z).plus (t.link z) }
+    link z := (s.link z).plus (t.link z)
+  }
 
 end Slide
 
 /-- Vertically witnessed with shifts c. -/
-structure Bare (Φ : CoreAction W G) (c : ι → ℝ) (P : Pack F L)
-    (B : ZSeq G ι → D.C.Ob) : Prop extends Placed P B where
+structure Bare (Φ : CoreAction W G) (c : ι → ℝ) (P : Pack F L) (B : ZSeq G ι → D.C.Ob) : Prop
+    extends Placed P B where
   exists_slide : ∃ s, Slide.Shows s Φ c P B
 
 abbrev System (F : W.Strong V) (L : Joint U V D) (G : QGroup) :=
@@ -107,7 +113,7 @@ abbrev System (F : W.Strong V) (L : Joint U V D) (G : QGroup) :=
 
 structure Admissible (Φ : CoreAction W G) (S : System F L G) : Prop where
   bare {c P B} : S c P B → Bare Φ c P B
-  mul {c d P Q B C} : S c P B → S d Q C → S (c+d) (P*Q) (B*C)
+  mul {c d P Q B C} : S c P B → S d Q C → S (c + d) (P * Q) (B * C)
 
 /-- A multiplicative system for vertical witnesses. -/
 structure Rig (F : W.Strong V) (L : Joint U V D) (Φ : CoreAction W G) where
@@ -123,14 +129,14 @@ lemma Slide.Shows.bare (h : s.Shows Φ c P B) : Bare Φ c P B :=
 namespace Rig
 
 /-- A test remains bare after any prescribed factor on the right. -/
-structure Test (M : Rig F L Φ) (c : ι → ℝ) (P : Pack F L)
-    (B : ZSeq G ι → D.C.Ob) : Prop extends Bare Φ c P B where
-  pair : ∀ ⦃d Q C⦄, M.system d Q C → Bare Φ (c+d) (P*Q) (B*C)
+structure Test (M : Rig F L Φ) (c : ι → ℝ) (P : Pack F L) (B : ZSeq G ι → D.C.Ob) : Prop
+    extends Bare Φ c P B where
+  pair : ∀ ⦃d Q C⦄, M.system d Q C → Bare Φ (c + d) (P * Q) (B * C)
 
 /-- Ready factors are tests whose right multiplication preserves tests. -/
-structure Ready (M : Rig F L Φ) (c : ι → ℝ) (P : Pack F L)
-    (B : ZSeq G ι → D.C.Ob) : Prop extends M.Test c P B where
-  keep : ∀ ⦃d Q C⦄, M.Test d Q C → M.Test (d+c) (Q*P) (C*B)
+structure Ready (M : Rig F L Φ) (c : ι → ℝ) (P : Pack F L) (B : ZSeq G ι → D.C.Ob) : Prop
+    extends M.Test c P B where
+  keep : ∀ ⦃d Q C⦄, M.Test d Q C → M.Test (d + c) (Q * P) (C * B)
 
 variable {M : Rig F L Φ}
 
@@ -155,30 +161,26 @@ lemma Admissible.exists_rig {S : System F L G} (h : Admissible Φ S) :
   ⟨⟨S,h⟩, fun ⦃_ _ _⦄ u => ⟨⟨h.bare u, fun ⦃_ _ _⦄ v => h.bare (h.mul u v)⟩,
     fun ⦃_ _ _⦄ r => r.right u⟩⟩
 
-instance : Nonempty (Rig F L Φ) :=
-  ⟨⟨fun _ _ _ => False, ⟨fun h => h.elim, fun h => h.elim⟩⟩⟩
+instance : Nonempty (Rig F L Φ) := ⟨⟨fun _ _ _ => False, ⟨fun h => h.elim, fun h => h.elim⟩⟩⟩
 
 /-- Primitive presentation data for an asymptotically full subcode. -/
 structure Seed (F : W.Strong V) (L : Joint U V D) (G : QGroup) where
   cut : ZSeq G ι → ι → W.G.Cut
   link : ZSeq G ι → L.BLink
-  -- F a phantom parameter
+-- F a phantom parameter
 
 namespace Seed
 
 variable (p : Seed F L G)
 
-abbrev sub (P : Pack F L) (z : ZSeq G ι) (i : ι) : W.C.Ob :=
-  W.pre (P.n i) (p.cut z i)
+abbrev sub (P : Pack F L) (z : ZSeq G ι) (i : ι) : W.C.Ob := W.pre (P.n i) (p.cut z i)
 
-abbrev incl (P : Pack F L) (z : ZSeq G ι) (i : ι) : W.G.Arr :=
-  (W.η.ob (P.n i)).incl (p.cut z i)
+abbrev incl (P : Pack F L) (z : ZSeq G ι) (i : ι) : W.G.Arr := (W.η.ob (P.n i)).incl (p.cut z i)
 
-def terms (c : ι → ℝ) (P : Pack F L) (z : ZSeq G ι) : ι → W.C.Ob :=
-  rotated c z (p.sub P z)
+def terms (c : ι → ℝ) (P : Pack F L) (z : ZSeq G ι) : ι → W.C.Ob := rotated c z (p.sub P z)
 
-structure Shows (Φ : CoreAction W G) (c : ι → ℝ) (P : Pack F L)
-    (B : ZSeq G ι → D.C.Ob) : Prop extends Placed P B where
+structure Shows (Φ : CoreAction W G) (c : ι → ℝ) (P : Pack F L) (B : ZSeq G ι → D.C.Ob) : Prop
+    extends Placed P B where
   dancing : Dancing Φ U P.n p.cut
   src (z) : ∀ᶠ i in U, (p.link z).src i = F.c.ob (p.terms c P z i)
   tgt (z) : (p.link z).tgt = B z

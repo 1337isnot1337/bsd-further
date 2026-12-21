@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Task
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Bound
@@ -13,11 +14,14 @@ open Sheet MeasureTheory Filter
 
 namespace Bench.Valid
 
-variable [EvalTheory] {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB] {J : Type}
-    {v : W.Place} {ω : v.Ev} {d : ℝ} {Y : Tests T W.C} {c : Widths}
-variable {F : Bench T W.C J} (h : F.Valid d ω)
-    {k N : ℕ} (hc : Above 1 c)
-    (hy : c F.x.y = N) (hw : c F.x.w = k) (u : Fin N ↪ J)
+variable
+  [EvalTheory]
+  {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB]
+  {J : Type} {v : W.Place} {ω : v.Ev} {d : ℝ} {Y : Tests T W.C} {c : Widths}
+variable
+  {F : Bench T W.C J} (h : F.Valid d ω)
+  {k N : ℕ}
+  (hc : Above 1 c) (hy : c F.x.y = N) (hw : c F.x.w = k) (u : Fin N ↪ J)
 include h
 
 section
@@ -62,8 +66,10 @@ lemma rank [T.Laws] [Pen.Laws] [W.C.Compatible KB]
 
 end
 
-variable [EvalFlatTheory] [Infinite J] [T.Laws] [Pen.Laws] [W.C.Compatible KB]
-    (e : Engine d ω Y) {s : Fin 4 → ℍ} {a p : ℤ}
+variable
+  [EvalFlatTheory] [Infinite J] [T.Laws] [Pen.Laws] [W.C.Compatible KB]
+  (e : Engine d ω Y)
+  {s : Fin 4 → ℍ} {a p : ℤ}
 include e
 
 open Topology
@@ -100,21 +106,19 @@ private lemma large (k : ℕ) (hk : 0 < (k : ℝ)) {g : ℝ} (hg : 0 < g) (z : �
     (lt_div_iff₀ hk).mpr ((div_lt_iff₀ hg).mp ((lt_div_iff₀ hk).mpr hN.2))⟩
 
 theorem test
-    (links : F.Links d ω Y a p)
-    (left : F.L.Visible ω F.x.y (s 0) (s 1))
-    (right : F.R.Visible ω F.x.w (s 2) (s 3))
-    (hs : s 0 ≠ 0) (hT : s 3 ≠ 0) :
-    gap a p s = 0 := by
+    (links : F.Links d ω Y a p) (left : F.L.Visible ω F.x.y (s 0) (s 1))
+    (right : F.R.Visible ω F.x.w (s 2) (s 3)) (hs : s 0 ≠ 0) (hT : s 3 ≠ 0)
+    : gap a p s = 0 := by
   by_contra hg
-  obtain ⟨r,hr,R,hR,fits⟩ := neighborhood_fits hs hT hg
-  obtain ⟨b,quotes,hb⟩ := ((h.quotes e links).and (eventually_ge_atTop 1)).exists
-  obtain ⟨k,hk⟩ := exists_nat_gt b
+  obtain ⟨r, hr, R, hR, fits⟩ := neighborhood_fits hs hT hg
+  obtain ⟨b, quotes, hb⟩ := ((h.quotes e links).and (eventually_ge_atTop 1)).exists
+  obtain ⟨k, hk⟩ := exists_nat_gt b
   let c : Widths := fun _ => k
   have base : Above b c := fun _ => hk
   have hc := base.mono (zero_le_one.trans hb)
   have pk : (0 : ℚ) < k := hc F.x.y
   have pos := h.glow_pos e left right hr hc
-  obtain ⟨N,hn,big⟩ := large k (by exact_mod_cast pk) pos (ω.len.obj (h.wire.src.obj c))
+  obtain ⟨N, hn, big⟩ := large k (by exact_mod_cast pk) pos (ω.len.obj (h.wire.src.obj c))
   let t : ℚ := N - c F.x.y
   have ht : 0 < t := sub_pos.mpr hn
   have yn : step c F.x.y t F.x.y = N := by simp [t]
@@ -126,8 +130,7 @@ theorem test
 
 end Bench.Valid
 
-public theorem benchTheory [EvalTheory] [EvalFlatTheory] [Pen.Laws] :
-    BenchTheory where
+public theorem benchTheory [EvalTheory] [EvalFlatTheory] [Pen.Laws] : BenchTheory where
   test := by
     intro T₀ _ W _ _ _ v ω d Y J _ F e h a p links s S t T left right hs hT
     exact h.test (s := ![s,S,t,T]) e links left right hs hT

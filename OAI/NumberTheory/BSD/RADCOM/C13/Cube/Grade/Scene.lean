@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade
 
@@ -62,8 +63,9 @@ structure Scene where
   panel : Panel M (V.pen B B.mass) p ta tw A F
   relay : Relay s M o.J p B ta tw A g
 
-attribute [scoped instance] Scene.laws Scene.levels Scene.bridge Scene.cw Scene.cd Scene.tw'
-    Scene.td Scene.sw Scene.sd Scene.rw' Scene.rd Scene.ci Scene.core Scene.energy
+attribute [scoped instance]
+  Scene.laws Scene.levels Scene.bridge Scene.cw Scene.cd Scene.tw' Scene.td Scene.sw Scene.sd
+  Scene.rw' Scene.rd Scene.ci Scene.core Scene.energy
 
 namespace Scene
 
@@ -100,7 +102,7 @@ structure Tiling (s : Scene) (ε : ℝ) where
   initial : f 0 = 0
   final : f n = s.B.profile
   lower : ∀ k < n, s.B.nuLo ≤ ‖quat (q k)‖ ^ 2
-  close (k) : Close (f k) (f (k+1)) ε (quat (q k))
+  close (k) : Close (f k) (f (k + 1)) ε (quat (q k))
 
 class TilingTheory : Prop where
   tiles (s : Scene) {ε : ℝ} : 0 < ε → Nonempty (Tiling s ε)

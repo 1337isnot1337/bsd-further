@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Payload.Parameters
@@ -11,13 +12,12 @@ open Real Module NumberField Filter Function
 
 variable {K : Type} [Field K]
 
-
 namespace Stage
 
 variable [NumberField K] (s : Stage K)
 
 /-- Fine mesh (prefix always uses this). -/
-def dust := exp (-2*s.g)
+def dust := exp (-2 * s.g)
 
 lemma dust_pos : 0 < s.dust := exp_pos _
 lemma dust_small : s.dust ≤ 1/1000 := by
@@ -25,7 +25,7 @@ lemma dust_small : s.dust ≤ 1/1000 := by
   unfold dust; linarith
 
 /-- Token mesh. -/
-def mesh := if s.soft then s.dust else 1/1000
+def mesh := if s.soft then s.dust else 1 / 1000
 
 lemma mesh_ge : s.dust ≤ s.mesh := by
   unfold mesh
@@ -44,7 +44,7 @@ lemma mesh_pos : 0 < s.mesh := s.dust_pos.trans_le s.mesh_ge
 /-- A grid spot and its staffing radius (in log mass). -/
 structure Spot where
   x : ℝ
-  lo : -log s.A ≤ x
+  lo : - log s.A ≤ x
   hi : x ≤ log s.A
   r : ℝ
   ge : s.dust ≤ r
@@ -59,10 +59,10 @@ lemma sample_bound : (⌊2*log s.A / s.mesh⌋₊ : ℝ) ≤ 2*log s.A / s.mesh 
   Nat.floor_le (div_nonneg (by linarith [log_nonneg s.hA]) s.mesh_pos.le)
 
 def sample (i : Fin s.samples) : s.Spot where
-  x := -log s.A + i.val * s.mesh
+  x := - log s.A + i.val * s.mesh
   lo := le_add_of_nonneg_right (mul_nonneg (by positivity) s.mesh_pos.le)
   hi := by
-    have h : (i.val : ℝ) ≤ 2*log s.A / s.mesh := by
+    have h : (i.val : ℝ) ≤ 2 * log s.A / s.mesh := by
       apply le_trans _ s.sample_bound
       exact_mod_cast Nat.le_of_lt_succ i.isLt
     rw [le_div_iff₀ s.mesh_pos] at h
@@ -109,7 +109,7 @@ lemma samples_hard (h : s.soft = false) : (s.samples : ℝ) ≤ 3000*s.A := by
   linarith
 
 /-- Uniform frequency floor. -/
-def floor := s.a / (4*s.A)
+def floor := s.a / (4 * s.A)
 
 lemma floor_pos : 0 < s.floor := div_pos s.a0 (by linarith [s.A0])
 
@@ -124,8 +124,8 @@ lemma pos : 0 < p.r := s.dust_pos.trans_le p.ge
 lemma tiny : p.r ≤ 1/1000 := p.le.trans s.mesh_le
 
 def band : Band where
-  a := exp (p.x - 2*p.r) * b.a
-  b := exp (p.x + 2*p.r) * b.b
+  a := exp (p.x - 2 * p.r) * b.a
+  b := exp (p.x + 2 * p.r) * b.b
   pos := mul_pos (exp_pos _) b.pos
   lt := mul_lt_mul'' (exp_lt_exp.mpr (by linarith [p.pos])) b.lt (exp_pos _).le b.pos.le
 

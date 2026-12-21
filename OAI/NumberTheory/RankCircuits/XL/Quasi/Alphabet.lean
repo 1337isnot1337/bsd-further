@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Trace
@@ -10,26 +11,25 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 # Root-of-unity relations with finite alphabets
 -/
 
-
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Quasi
-
 
 namespace Alphabet
 
 private abbrev A := ↥(algebraicClosure ℚ ℂ)
 
-private def zeta (n : ℕ) (hn : n ≠ 0) : A :=
-  ⟨root n, IsIntegral.of_pow (Nat.pos_of_ne_zero hn)
-    (by rw [(primitive_root hn).pow_eq_one]; exact isIntegral_one)⟩
+private def zeta (n : ℕ) (hn : n ≠ 0) : A := ⟨
+  root n,
+  IsIntegral.of_pow (Nat.pos_of_ne_zero hn)
+    (by rw [(primitive_root hn).pow_eq_one]; exact isIntegral_one)
+⟩
 
 private lemma primitive (n : ℕ) (hn : n ≠ 0) : IsPrimitiveRoot (zeta n hn) n :=
   IsPrimitiveRoot.of_map_of_injective (f := (algebraicClosure ℚ ℂ).val)
     (primitive_root hn) Subtype.val_injective
 
-private def Fix (N : ℕ) (σ : A ≃ₐ[ℚ] A) : Prop :=
-  ∀ z, z^N = 1 → σ z = z
+private def Fix (N : ℕ) (σ : A ≃ₐ[ℚ] A) : Prop := ∀ z, z ^ N = 1 → σ z = z
 
 private lemma action (N l j : ℕ) (hn : N ≠ 0) (hl : l ≠ 0)
     (hc : N.Coprime l) (hj : j.Coprime l) :
@@ -150,16 +150,18 @@ private lemma recover (a : ℕ → ℂ) {l : ℕ} (hl : l.Prime) {z : ℂ} (hz :
         · simp
         · exact fun e => ne (hz.pow_inj (Finset.mem_range.mp hi) hk ((div_eq_one_iff_eq nz).mp e))
 
-public theorem rigid (c : α → ℂ) :
-    ∃ N, ∀ l, l.Prime → N < l →
-      ∀ z : ℂ, IsPrimitiveRoot z l →
-      ∀ v : ℕ → α, (∑ i ∈ Finset.range l, z^i * c (v i)) = 0 →
-      ∀ i < l, c (v i) = c (v 0) := by
-  obtain ⟨N,p⟩ := rotate c
-  refine ⟨N,fun l hl b z hz v h i hi => ?_⟩
-  let r : A := ⟨z,IsIntegral.of_pow hl.pos (by rw [hz.pow_eq_one]; exact isIntegral_one)⟩
+public theorem rigid (c : α → ℂ)
+    : ∃ N, ∀ l,
+      l.Prime → N < l
+        → ∀ z : ℂ,
+          IsPrimitiveRoot z l
+            → ∀ v : ℕ → α,
+              (∑ i ∈ Finset.range l, z^i * c (v i)) = 0 → ∀ i < l, c (v i) = c (v 0) := by
+  obtain ⟨N, p⟩ := rotate c
+  refine ⟨N, fun l hl b z hz v h i hi => ?_⟩
+  let r : A := ⟨z, IsIntegral.of_pow hl.pos (by rw [hz.pow_eq_one]; exact isIntegral_one)⟩
   have eq := recover (fun j => c (v j)) hl hz (p l hl b v r (Subtype.ext hz.pow_eq_one) h)
-  exact mul_left_cancel₀ (show (l:ℂ) ≠ 0 by exact_mod_cast hl.ne_zero)
+  exact mul_left_cancel₀ (show (l : ℂ) ≠ 0 by exact_mod_cast hl.ne_zero)
     ((eq i hi).symm.trans (eq 0 hl.pos))
 
 end Alphabet

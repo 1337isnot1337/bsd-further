@@ -30,7 +30,6 @@ noncomputable section
 
 -- APIs intended for uniform use over number fields
 
-
 open NumberField IsDedekindDomain
 open scoped Classical
 
@@ -38,14 +37,16 @@ namespace OAI.NumberTheory.Transcendence.Arith
 
 variable (K : Type*) [Field K] [NumberField K]
 
-/-- Finite places, represented as prime ideals. Use the abbrev to
-enable dot notation. -/
+/--
+Finite places, represented as prime ideals. Use the abbrev to
+enable dot notation.
+-/
 abbrev FinPlace := HeightOneSpectrum (𝓞 K)
 
 /-- A place of a number field. -/
 inductive Place where
-| inf (v : InfinitePlace K)
-| fin (v : FinPlace K)
+  | inf (v : InfinitePlace K)
+  | fin (v : FinPlace K)
 
 variable {K}
 
@@ -54,8 +55,7 @@ namespace FinPlace
 variable (v : FinPlace K)
 
 /-- The rational prime below a prime. -/
-def resPrime : Nat.Primes :=
-  ⟨Ideal.absNorm (v.asIdeal.under ℤ), Nat.absNorm_under_prime _⟩
+def resPrime : Nat.Primes := ⟨Ideal.absNorm (v.asIdeal.under ℤ), Nat.absNorm_under_prime _⟩
 
 lemma resPrime_mem : (v.resPrime.val : 𝓞 K) ∈ v.asIdeal := Int.absNorm_under_mem _
 
@@ -105,8 +105,10 @@ lemma isNonarchimedean' :
   · exact le_max_of_le_left (Real.rpow_le_rpow (v.mathlib.val.nonneg _) h (by positivity))
   · exact le_max_of_le_right (Real.rpow_le_rpow (v.mathlib.val.nonneg _) h (by positivity))
 
-/-- The absolute value extending the usual p-adic one. For Mathlib's
-normalization `v.mathlib`, take this to the power `v.deg`. -/
+/--
+The absolute value extending the usual p-adic one. For Mathlib's
+normalization `v.mathlib`, take this to the power `v.deg`.
+-/
 def abv : AbsoluteValue K ℝ where
   toFun x := v.mathlib.val x ^ (v.deg : ℝ)⁻¹
   map_mul' x y :=
@@ -114,11 +116,11 @@ def abv : AbsoluteValue K ℝ where
       (Real.mul_rpow (v.mathlib.val.nonneg x) (v.mathlib.val.nonneg y))
   nonneg' x := Real.rpow_nonneg (v.mathlib.val.nonneg x) _
   eq_zero' x :=
-    (Real.rpow_eq_zero_iff_of_nonneg (v.mathlib.val.nonneg x)).trans
-      ⟨fun h => v.mathlib.val.eq_zero.mp h.1,
-        fun h => ⟨v.mathlib.val.eq_zero.mpr h, inv_ne_zero (Nat.cast_ne_zero.mpr v.deg_pos.ne')⟩⟩
-  add_le' _ _ := v.isNonarchimedean'.add_le
-    (fun x => Real.rpow_nonneg (v.mathlib.val.nonneg x) _)
+    (Real.rpow_eq_zero_iff_of_nonneg (v.mathlib.val.nonneg x)).trans ⟨
+      fun h => v.mathlib.val.eq_zero.mp h.1,
+      fun h => ⟨v.mathlib.val.eq_zero.mpr h, inv_ne_zero (Nat.cast_ne_zero.mpr v.deg_pos.ne')⟩
+    ⟩
+  add_le' _ _ := v.isNonarchimedean'.add_le (fun x => Real.rpow_nonneg (v.mathlib.val.nonneg x) _)
 
 lemma isNonarchimedean : IsNonarchimedean v.abv := v.isNonarchimedean'
 
@@ -144,16 +146,19 @@ namespace Place
 variable (v : Place K)
 
 /-- Normalized to extend the usual absolute values on ℚ. -/
-def abv : AbsoluteValue K ℝ := match v with
+def abv : AbsoluteValue K ℝ :=
+  match v with
   | .inf w => w.val
   | .fin w => w.abv
 
-def deg : ℕ := match v with
+def deg : ℕ :=
+  match v with
   | .inf w => w.mult
   | .fin w => w.deg
 
 /-- The place of ℚ below this place (`none` denotes infinity). -/
-def base : Option Nat.Primes := match v with
+def base : Option Nat.Primes :=
+  match v with
   | .inf _ => none
   | .fin w => some w.resPrime
 

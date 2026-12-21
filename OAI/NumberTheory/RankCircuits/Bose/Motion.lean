@@ -14,9 +14,9 @@ noncomputable section
 open OAI.NumberTheory.Transcendence.Tensor WireGeometry OAI.NumberTheory.ExtendedRiemannHypothesis
 open scoped Classical
 
-variable {S K : Type} {W : Finset S → ℝ}
-  [Field K] {v : AbsoluteValue K ℝ} {P : Price W v}
-  {S' : Type} {W' : Finset S' → ℝ} {Q : Price W' v}
+variable
+  {S K : Type} {W : Finset S → ℝ} [Field K]
+  {v : AbsoluteValue K ℝ} {P : Price W v} {S' : Type} {W' : Finset S' → ℝ} {Q : Price W' v}
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
@@ -69,8 +69,7 @@ lemma modelLayout_map {I : Type} (r : S) (p : I → S) (f : S → S') :
     (modelLayout r p).map f = modelLayout (f r) (fun i => f (p i)) := by
   simp [modelLayout,Layout.map_prod,Layout.map_pi,Layout.map_atom]
 
-def modelScore {I : Type} [Fintype I] (b : ℝ) (a : I → ℝ)
-    (x : (I → ℕ) × ℕ) :=
+def modelScore {I : Type} [Fintype I] (b : ℝ) (a : I → ℝ) (x : (I → ℕ) × ℕ) :=
   ∑ i, a i * x.1 i - b * x.2
 
 lemma model_isScore {I : Type} [Fintype I] (r : S) (p : I → S)

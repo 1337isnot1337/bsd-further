@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Stock
@@ -65,8 +66,7 @@ structure Fit (Q : H.Prize) (D : Form v) (u : F H.L) : Prop where
   best : H.Best
   pd : D.PD
   adm : H.data.Adm u
-  max (t) {x d} : H.Limits x d →
-    Q.score D t (x,d) ≤ Q.score D t (cut u t, H.degree (cut u t))
+  max (t) {x d} : H.Limits x d → Q.score D t (x, d) ≤ Q.score D t (cut u t, H.degree (cut u t))
   reg (t) : H.Regular (cut u t)
   stable : ∀ᵐ t ∂volume, Stable Q D t (cut u t)
 
@@ -187,8 +187,7 @@ lemma integral (h : Fit Q D u) (l r : ℝ) (hl : l < 0) (hr : 0 < r)
   change d.fd u + (0 - l) * b = d.fd u - l * b
   ring
 
-def strikes (Q : H.Prize) (D : Form v) (u : F H.L) : Set ℝ :=
-  {t | Stable Q D t (cut u t)}
+def strikes (Q : H.Prize) (D : Form v) (u : F H.L) : Set ℝ := {t | Stable Q D t (cut u t)}
 
 lemma grid (h : Fit Q D u) (c : FChain H.L) {l r : ℝ} (hl : l < 0) (hr : 0 < r)
     (hlo : cut u l = ⊤) (hhi : cut u r = ⊥)
@@ -314,8 +313,8 @@ lemma boost_probe (p q : Probe v) (m : Form v) {r ε : ℝ} (hr : 0 ≤ r) (he :
   · refine ⟨0, ?_⟩
     simp [Probe.k, hn, bonus]
 
-public theorem bound (g : H.Best) (pulse : Pulsates H) (ho : Optimizes H.data) :
-    H.data.ThresholdBound O.euler := by
+public theorem bound (g : H.Best) (pulse : Pulsates H) (ho : Optimizes H.data)
+    : H.data.ThresholdBound O.euler := by
   intro p ε he D f hf δ hd
   obtain ⟨Q, hq, eq⟩ := flag_prize g hf
   refine ⟨f, Q.degree, by simpa, by simpa [eq], ?_⟩
@@ -327,8 +326,7 @@ public theorem bound (g : H.Best) (pulse : Pulsates H) (ho : Optimizes H.data) :
   have hn (i) : 0 ≤ c.mass i := sub_nonneg.mpr (len_mono (c.le i))
   choose w hw using fun i => boost_probe p q (H.data.means c i) (hn i) he g.kappa
   rw [Finset.mul_sum]
-  exact (add_le_add le_rfl (Finset.sum_le_sum (fun i _ => hw i))).trans
-    (chain pulse h c hc w q.vec)
+  exact (add_le_add le_rfl (Finset.sum_le_sum (fun i _ => hw i))).trans (chain pulse h c hc w q.vec)
 
 end Threshold
 end OAI.NumberTheory.BSD.RADCOM.Orchard

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Provides
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Batch
@@ -20,15 +21,17 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag
 
 class CloseBatches : Prop where
-  close [UPTheory]
+  close
+    [UPTheory]
     {W V D : Coh} [W.Here] [V.Here] [D.Here] [V.Linear KB] [D.Linear KB]
     {κ : Type} {U : Ultrafilter κ} [FreeUl U]
-    {F : W.Strong V} [F.Here] {L : Joint U V D} [Shifted L] [L.Linear KB]
-    {G : QGroup} {ρ : CoreAction W G} [ρ.Optimal] {N : Rig F L ρ}
-    {s : Kit} [s.N.Linear KB] [s.Law] [s.CostLimit] [s.Recovery]
+    {F : W.Strong V} [F.Here]
+    {L : Joint U V D} [Shifted L] [L.Linear KB]
+    {G : QGroup} {ρ : CoreAction W G} [ρ.Optimal]
+    {N : Rig F L ρ} {s : Kit} [s.N.Linear KB] [s.Law] [s.CostLimit] [s.Recovery]
     {Φ : s.N.Map D.G} [Φ.Total] [Φ.PP] [Φ.Sym] [Φ.LengthPreserving] [Φ.Linear KB]
-    {ext : Φ.Link → Pack F L} (he : ExtLaw ext)
-    (h : ∀ (Ω : Samples) (g : Prog s Ω), Nonempty (Batch ext N g)) :
-    s.ProvidesSlots F ρ
+    {ext : Φ.Link → Pack F L}
+    (he : ExtLaw ext) (h : ∀ (Ω : Samples) (g : Prog s Ω), Nonempty (Batch ext N g))
+    : s.ProvidesSlots F ρ
 
 end OAI.NumberTheory.BSD.RADCOM.C10

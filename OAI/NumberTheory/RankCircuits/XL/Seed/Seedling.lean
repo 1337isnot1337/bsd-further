@@ -29,14 +29,15 @@ private def shoot : GRep trio where
   rho := {
     toFun g := uh (cycl trio g) • w.S g
     map_one' := by simp
-    map_mul' x y := by rw [map_mul,map_mul,Units.val_mul,map_mul,mul_smul,
-      smul_mul_assoc,mul_smul_comm] }
-  continuous := (continuous_uh.comp (Units.continuous_val.comp (continuous_cycl trio))).smul
-    w.sprop.1
+    map_mul' x y := by
+      rw [map_mul, map_mul, Units.val_mul, map_mul, mul_smul, smul_mul_assoc, mul_smul_comm]
+  }
+  continuous :=
+    (continuous_uh.comp (Units.continuous_val.comp (continuous_cycl trio))).smul w.sprop.1
   det g := by
     change (uh _ • w.S g).det = _
-    rw [Matrix.det_smul,Fintype.card_fin,uh_sq,w.det,← cycl₁_val,mul_right_comm,
-      ← sq,← Int.cast_pow,tee_sq (Units.ne_zero _),Int.cast_one,one_mul]
+    rw [Matrix.det_smul, Fintype.card_fin, uh_sq, w.det, ← cycl₁_val, mul_right_comm, ← sq,
+      ← Int.cast_pow, tee_sq (Units.ne_zero _), Int.cast_one, one_mul]
 
 private lemma bars : w.shoot.bar = r := by
   refine Resid.ext fun g ↦ ?_
@@ -77,15 +78,19 @@ private lemma buds [Analytic.Lantern] (h : w.Realized) :
   change (uh (cycl trio _) • w.S _).trace = _
   rw [cycl_frob ne.symm,Matrix.trace_smul,smul_eq_mul]
 
-theorem octagon_of [Analytic.Lantern]
-    (h : ∀ r : GRes trio, r.Adequate → ∃ w : Frond r, w.Realized) :
-    Octagon where
+theorem octagon_of [Analytic.Lantern] (h : ∀ r : GRes trio, r.Adequate → ∃ w : Frond r, w.Realized)
+    : Octagon where
   bloom p hp r adeq := by
     obtain rfl : p = trio := Subtype.ext hp
-    obtain ⟨w,hw⟩ := h r adeq
-    refine ⟨_,_,w.bars,w.lvl_pos,w.buds hw,fun q ne ↦
-      ⟨?_,?_,fun t ↦ w.expo ne ((w.cost q ne).2 t)⟩⟩
-    · exact w.sprop.2.subset (Set.range_subset_iff.mpr fun g ↦
-        ⟨_,(w.wet ne g.prop).symm⟩)
+    obtain ⟨w, hw⟩ := h r adeq
+    refine ⟨
+      _,
+      _,
+      w.bars,
+      w.lvl_pos,
+      w.buds hw,
+      fun q ne ↦ ⟨?_, ?_, fun t ↦ w.expo ne ((w.cost q ne).2 t)⟩
+    ⟩
+    · exact w.sprop.2.subset (Set.range_subset_iff.mpr fun g ↦ ⟨_, (w.wet ne g.prop).symm⟩)
     · intro u
       exact Nat.eq_zero_of_le_zero (w.expo ne ((w.cost q ne).1 u))

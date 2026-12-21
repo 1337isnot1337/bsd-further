@@ -94,10 +94,10 @@ variable [W.RRegular P]
 section
 variable [T.CoreBridge]
 
-def tagged (P : GoodSet) [W.RRegular P] (Y : Tests T W.N) (K : ℝ)
-    (i : ℕ) (F : PhaseRF W P ⊤) : Prop :=
-  ∃ (S : Finset ℕ) (v : PhaseV T W P ⊤), PhaseV.Axes S ∧ v.Prepared S K Y ∧
-    i ∈ S ∧ ∃ A : HMat ℕ, A.DP S ∧ F = v.phase A
+def tagged (P : GoodSet) [W.RRegular P] (Y : Tests T W.N) (K : ℝ) (i : ℕ) (F : PhaseRF W P ⊤)
+    : Prop :=
+  ∃ (S : Finset ℕ) (v : PhaseV T W P ⊤),
+    PhaseV.Axes S ∧ v.Prepared S K Y ∧ i ∈ S ∧ ∃ A : HMat ℕ, A.DP S ∧ F = v.phase A
 
 lemma to_pin {Γ : Setup T W P} (h : Γ.Run)
     {i F} (hF : tagged P Γ.Y Γ.K i F)
@@ -141,13 +141,13 @@ end
 
 public theorem crossingTheory
     [HorizontalTheory] [BenchTheory] [PriceTheory] [VerticalTheory] [MotorTheory]
-    [PhaseRF.SupportTheory] :
-    PhaseV.CrossingTheory where
+    [PhaseRF.SupportTheory]
+    : PhaseV.CrossingTheory where
   rotation {T} _ _ _ {W} _ _ _ {P} _ {Y K} h hs := by
-    obtain ⟨R,trace,t⟩ := PhaseRF.SupportTheory.rotations (tested h hs)
-    refine ⟨R,trace,?_⟩
+    obtain ⟨R, trace, t⟩ := PhaseRF.SupportTheory.rotations (tested h hs)
+    refine ⟨R, trace, ?_⟩
     intro y hy v hv A ha
-    obtain ⟨i,hi⟩ := hy.nonempty
-    exact t ⟨y,v,hy,hv,hi,A,ha,rfl⟩
+    obtain ⟨i, hi⟩ := hy.nonempty
+    exact t ⟨y, v, hy, hv, hi, A, ha, rfl⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Braid

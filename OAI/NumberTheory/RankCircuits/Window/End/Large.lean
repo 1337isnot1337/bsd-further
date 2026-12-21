@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ}
 
 private lemma tiny_jitter {C : ℝ}
@@ -102,23 +101,26 @@ private lemma Palette.angular_close (X : ℝ) {ε M d : ℝ}
   simp only [Palette.angular, Palette.mixedAvg_int, div_one]
   exact h
 
-theorem CellTests.radial {r} (h : CellTests S θ r)
+theorem CellTests.radial
+    {r} (h : CellTests S θ r)
     (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p)) (hf : KernelFacts S)
-    (hp : ∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → MixedBound S θ d C) (hu : ∀ ε : ℝ, 0 < ε → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c,
-      |mixed S θ x a b - K S θ x| ≤ ε) : RadialScores S θ r := by
-  obtain ⟨C,hC,hp⟩ := hp
-  apply radial_of_large S hf ⟨C,hC,fun d hd => (hp d hd).1⟩
+    (hp : ∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → MixedBound S θ d C)
+    (hu : ∀ ε : ℝ, 0 < ε → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c, |mixed S θ x a b - K S θ x| ≤ ε)
+    : RadialScores S θ r := by
+  obtain ⟨C, hC, hp⟩ := hp
+  apply radial_of_large S hf ⟨C, hC, fun d hd => (hp d hd).1⟩
   intro c hc
-  obtain ⟨c₁,hc₁,h₁⟩ := exists_between hc
-  obtain ⟨c',hc',hl⟩ := h c₁ h₁
-  obtain ⟨M,hu⟩ := hu _ (mul_pos (pow_pos width_pos 2) (sub_pos.mpr hc₁))
+  obtain ⟨c₁, hc₁, h₁⟩ := exists_between hc
+  obtain ⟨c', hc', hl⟩ := h c₁ h₁
+  obtain ⟨M, hu⟩ := hu _ (mul_pos (pow_pos width_pos 2) (sub_pos.mpr hc₁))
   filter_upwards [hl, eventually_ge_atTop 1, eventually_ge_atTop M, z_size, tiny_jitter hp]
     with X hl hx hm hz hj
   have hx₀ := zero_lt_one.trans_le hx
   refine ⟨Palette.zCoeff X, hz, (hl.wide hS ht hf hp hx₀ hj).weaken ?_⟩
   intro d hd
-  have hM : M ≤ 2 * X^4 := hm.trans ((le_self_pow₀ hx (by decide : 4 ≠ 0)).trans
-    (le_mul_of_one_le_left (by positivity) (by norm_num : (1:ℝ) ≤ 2)))
+  have hM : M ≤ 2 * X ^ 4 :=
+    hm.trans ((le_self_pow₀ hx (by decide : 4 ≠ 0)).trans
+      (le_mul_of_one_le_left (by positivity) (by norm_num : (1 : ℝ) ≤ 2)))
   have hK := (abs_le.mp (Palette.angular_close X hM (hu d hd.1))).1
   unfold Lap.profile
   linarith only [hK, mul_le_mul_of_nonneg_left hc' (sq_nonneg width)]

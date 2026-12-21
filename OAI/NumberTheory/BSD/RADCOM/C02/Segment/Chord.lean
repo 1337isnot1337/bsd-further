@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Passive
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Clipper
@@ -75,11 +76,10 @@ structure Segment (H : Hall) (q : Request) where
   capB : Capped b
   close : a ≤ shift b 20 ∧ shift b (-20) ≤ a
   passive : H.Passive a
-  upper (t) (j) :
-    H.dp (fins (q.tests j).k) (fins q.D) i (q.tests j).g (chord a b t) ≤
-      t * (eps q.p / 2 + fee q.D (q.tests j).k)
-  lower (t) :
-    0.045 * t ≤ H.dp (fins q.D) (fins q.D) i (transpose q.D) (chord a b t)
+  upper (t) (j)
+    : H.dp (fins (q.tests j).k) (fins q.D) i (q.tests j).g (chord a b t)
+      ≤ t * (eps q.p / 2 + fee q.D (q.tests j).k)
+  lower (t) : 0.045 * t ≤ H.dp (fins q.D) (fins q.D) i (transpose q.D) (chord a b t)
 
 lemma Clipper.segment {B : H.Pt dQ} (hB : H.Clipper q B) :
     Nonempty (Segment H q) := by

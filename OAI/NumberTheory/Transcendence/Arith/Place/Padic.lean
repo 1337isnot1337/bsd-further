@@ -15,7 +15,6 @@ The proof applies the norm to a generator of a principal power of the prime idea
 @[expose] public section
 noncomputable section
 
-
 open NumberField
 open scoped Classical
 
@@ -39,8 +38,7 @@ lemma exists_place (σ : K →+* F) :
     rw [map_natCast, ← map_natCast (algebraMap ℚ_[p] F), norm_algebraMap', Padic.norm_p]
 
 /-- Place induced by an embedding to an ultrametric field over ℚ_p. -/
-def ofHom (σ : K →+* F) : PPlace K p :=
-  (exists_place p σ).choose
+def ofHom (σ : K →+* F) : PPlace K p := (exists_place p σ).choose
 
 @[simp] lemma abv_ofHom (σ : K →+* F) (x) :
     (ofHom p σ).val.abv x = ‖σ x‖ := by
@@ -65,8 +63,8 @@ namespace FinPlace
 
 open scoped nonZeroDivisors
 
-theorem exists_common_principal_pow (K : Type*) [Field K] [NumberField K] :
-    ∃ n : ℕ, 0 < n ∧ ∀ w : FinPlace K, ∃ x : 𝓞 K, Ideal.span {x} = w.asIdeal ^ n := by
+theorem exists_common_principal_pow (K : Type*) [Field K] [NumberField K]
+    : ∃ n : ℕ, 0 < n ∧ ∀ w : FinPlace K, ∃ x : 𝓞 K, Ideal.span {x} = w.asIdeal ^ n := by
   let : Fintype (ClassGroup (𝓞 K)) :=
     ClassGroup.fintypeOfAdmissibleOfFinite ℚ K AbsoluteValue.absIsAdmissible
   let n := Fintype.card (ClassGroup (𝓞 K))
@@ -77,8 +75,8 @@ theorem exists_common_principal_pow (K : Type*) [Field K] [NumberField K] :
     change ClassGroup.mk0 (I ^ n) = 1
     rw [map_pow]
     exact pow_card_eq_one
-  obtain ⟨x,h⟩ := Submodule.IsPrincipal.principal (w.asIdeal ^ n)
-  exact ⟨x,h.symm⟩
+  obtain ⟨x, h⟩ := Submodule.IsPrincipal.principal (w.asIdeal ^ n)
+  exact ⟨x, h.symm⟩
 
 open IsDedekindDomain
 

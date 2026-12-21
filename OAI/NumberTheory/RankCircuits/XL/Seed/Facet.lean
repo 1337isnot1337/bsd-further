@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Trio
@@ -32,17 +33,17 @@ lemma bu : b * u * b⁻¹ = u ^ 2 := by decide
 lemma bt : b * t * b⁻¹ = t ^ 3 := by decide
 
 private def combine (a b : List G) := a.flatMap (fun x ↦ b.map (x * ·))
-private def A := [1,u,u^2]
-private def B := [1,t,t^2,t^3]
-private def H := [1,b]
+private def A := [1, u, u ^ 2]
+private def B := [1, t, t ^ 2, t ^ 3]
+private def H := [1, b]
 private def U := combine B H
 private def T := combine A H
-private def J := combine (combine A B) [u^2]
+private def J := combine (combine A B) [u ^ 2]
 
 private def row (x : G) (l : List G) := l.map (fun h ↦ h * x * h⁻¹)
 
-private def table := 1 :: z :: (row u U ++ row (z*u) U ++
-    row t T ++ row (z*t) T ++ row (t^2) T ++ row j J)
+private def table :=
+  1 :: z :: (row u U ++ row (z * u) U ++ row t T ++ row (z * t) T ++ row (t ^ 2) T ++ row j J)
 
 private def tag (g : G) : ℕ :=
   let M := g.val
@@ -108,10 +109,9 @@ lemma generated (D : Subgroup G) (hu : u ∈ D) (hj : j ∈ D) (g : G) : g ∈ D
   · exact row' (D.pow_mem ht 2) (com ha hh) g e
   · exact row' hj (com (com ha hc) (show Good D [u^2] by simp [Good,D.pow_mem hu])) g e
 
-def Frost (a : G) : Prop := ∀ i : ℕ, i < orderOf a →
-  (a^i)^2 = 1 → (a^i).val.det = 1
+def Frost (a : G) : Prop := ∀ i : ℕ, i < orderOf a → (a ^ i) ^ 2 = 1 → (a ^ i).val.det = 1
 
-def v := z*u
+def v := z * u
 
 lemma order_z : orderOf z = 2 := (orderOf_eq_iff (by decide : 0 < 2)).mpr (by decide)
 lemma frost_z : Frost z := by

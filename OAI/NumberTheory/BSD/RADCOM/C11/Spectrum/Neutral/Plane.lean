@@ -24,8 +24,8 @@ open Energy Sheet Chart
 
 variable {C : Sheet} [C.Ab] [C.Length] [C.Complete]
 
-private structure Column {b : Blocks} {v : Dims b} {W : C.Ob}
-    (c : Chart W.columnShell (Form v)) : Prop where
+private structure Column {b : Blocks} {v : Dims b} {W : C.Ob} (c : Chart W.columnShell (Form v))
+    : Prop where
   law : c.MatrixLaw
   columns : (c.test 1).Columns
   neutral (A) : Neutral c A
@@ -45,7 +45,6 @@ private theorem closed {X : Form v} (hX : X.PD) : (c.test X).Closed := by
   intro A _
   refine (Deg.good_comap_Iic_iff isClosed_Iic (fun _ => (h.law.test hX.nonneg).le)).mp ?_
   exact ((h.neutral A).ei.testPD hX).full.toGood
-
 
 variable [FreeTheory]
 
@@ -73,7 +72,6 @@ private theorem lat (A) : c.free.lat (W.columnShell.embed A) = c.lat A := by
   · change c.deg A (A.total.whole.pull x) - c.deg A A.total.whole.lo = c.deg A x
     rw [Ob.pull_whole, Ob.lo_whole, inf_eq_left.mpr x.2, h.law.deg_bot A.ok, sub_zero]
 
-
 private theorem embed (A) : Neutral c.free (W.columnShell.embed A) where
   ok := (FreeTheory.embed_ok h.law.test_zero).mp A.ok
   total := by
@@ -94,7 +92,8 @@ private theorem strong [HiddenEI] : Strong c.free (W.columnShell.embed W.oneCol)
   amp := by
     intro ι _ s B hs
     let A : W.Col := { I := ι, stack := s, part := hs.part }
-    have ht : (c.free.test 1).Stable s (fun _ => W.columnShell.embed W.oneCol)
+    have ht : (c.free.test 1).Stable s
+        (fun _ => W.columnShell.embed W.oneCol)
         (W.columnShell.embed A) := by
       rw [test_free]
       exact (h.law.test Form.pd_one.nonneg).embed_stable.mpr (h.columns.stable A)
@@ -104,10 +103,12 @@ private theorem strong [HiddenEI] : Strong c.free (W.columnShell.embed W.oneCol)
 end Column
 
 omit [C.Ab] in
-private theorem column [C.Tensor] [C.Rectangle] [C.Linear KB]
+private theorem column
+    [C.Tensor] [C.Rectangle] [C.Linear KB]
     {W : C.Ob} {β : Beta} {w : Plane β W} (hw : w.Valid)
-    {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (q : I → UQuat) :
-    Column (w.phase q) where
+    {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
+    (q : I → UQuat)
+    : Column (w.phase q) where
   law := hw.matrixLaw q
   columns := hw.test_columns q Form.pd_one.nonneg
   neutral A := {

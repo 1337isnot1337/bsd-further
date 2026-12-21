@@ -21,8 +21,7 @@ def ticket (g : Gen K R) : Feature Plane (R → K) :=
 
 /-- As packet at physical coordinates. -/
 @[reducible]
-def seat (r : ℝ) (g : Gen K R) : Feat (R → K) :=
-  (ticket g).move (cloud r)
+def seat (r : ℝ) (g : Gen K R) : Feat (R → K) := (ticket g).move (cloud r)
 
 /-- Include row query. -/
 @[reducible]

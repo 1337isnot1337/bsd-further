@@ -28,8 +28,8 @@ variable {X Y Z : Space A}
 
 open Space
 
-variable {m n p : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
-  [Fintype p] [DecidableEq p]
+variable
+  {m n p : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
 
 namespace Bundle
 

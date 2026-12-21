@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Frame
 import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Tools
@@ -12,15 +13,15 @@ open QMat (unitRow)
 local notation "Op" => DiffOp (HMat ℕ)
 
 /-- Path through tests: can close into a cycle with expected trace. -/
-private structure Path (J : PSys) (s : Finset ℕ) (T : Finset Edge) (a b : ℕ)
-    (A : Op) (q : ℍ) : Prop where
+private structure Path (J : PSys) (s : Finset ℕ) (T : Finset Edge) (a b : ℕ) (A : Op) (q : ℍ)
+    : Prop where
   fresh : Fresh s T
   tail : a ∈ footprint T
   head : b ∈ footprint T
   op : A.On (footprint T)
-  cycle (g : Edge) : Disjoint (footprint T) g.supp →
-    color a = color g.a → color b = color g.b →
-    ((arc (unitRow a) (unitRow b) g * A) • J (T ∪ {g})) 0 = -2 * ⟪g.q, q⟫
+  cycle (g : Edge)
+    : Disjoint (footprint T) g.supp → color a = color g.a → color b = color g.b
+      → ((arc (unitRow a) (unitRow b) g * A) • J (T ∪ {g})) 0 = -2 * ⟪g.q, q⟫
 
 variable {J P : PSys} {s : Finset ℕ} {W : HMat ℕ} {T : Finset Edge}
 variable {a b : ℕ} {A : Op} {q : ℍ} {x y : QRow ℕ} {e f : Edge}

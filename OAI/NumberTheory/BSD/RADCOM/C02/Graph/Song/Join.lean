@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Song.Pivot
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Has
@@ -18,8 +19,7 @@ variable {K R : Type} [Field K] [Fintype R] [DecidableEq R]
 structure Pair (t : ℝ) (x y : Flat K R) (W : Submodule K (R → K)) : Prop where
   pos : 0 < t
   shape (z : Flat K R) : z = x ∨ z = y → ∀ j, z.wt j = 0 ∨ z.wt j = -t
-  mem (u) : u ∈ W ↔ ∀ (z : Flat K R), z = x ∨ z = y →
-    ∀ j, z.wt j = 0 → (u ᵥ* z.mat) j = 0
+  mem (u) : u ∈ W ↔ ∀ (z : Flat K R), z = x ∨ z = y → ∀ j, z.wt j = 0 → (u ᵥ* z.mat) j = 0
 
 namespace Pair
 
@@ -226,7 +226,7 @@ def sheet : Flat K (Ix I n D) where
   mat := right c D
   det := by
     have h := congrArg Matrix.det (dual c D)
-    rw [Matrix.det_mul,Matrix.det_one] at h
+    rw [Matrix.det_mul, Matrix.det_one] at h
     exact left_ne_zero_of_mul_eq_one h
   wt i := if c.src i.1 then -t else 0
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Net
 
@@ -56,8 +57,7 @@ lemma fee_bound {C f} {A : Tape K α W}
   rw [tensorSum, map_sum]
   exact growth_sum _ fun _ => h.growth trivial σ ..
 
-def quote (A : Tape K α W) (p : B.Panel v t) :=
-  p.net (A.N.map (W.place lo)) (A.w lo) A.tensorSum
+def quote (A : Tape K α W) (p : B.Panel v t) := p.net (A.N.map (W.place lo)) (A.w lo) A.tensorSum
 
 lemma cost_here (A : Tape K α W) (p : B.Panel v t) :
     cost (A.render (burner p) (hereAt lo)) =

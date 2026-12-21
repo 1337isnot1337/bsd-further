@@ -28,8 +28,8 @@ variable {good : ∀ i, L i → Prop}
 variable (hsrc : ∀ ⦃xs x⦄, R xs x → ∀ᶠ i in U, good i (xs i))
 variable (hex : ∀ ⦃xs⦄, (∀ᶠ i in U, good i (xs i)) → ∃ x, R xs x)
 variable {d : ∀ i, L i → L i → ℝ}
-variable (hdist : ∀ ⦃xs x ys y⦄, R xs x → R ys y →
-    Tendsto (fun i => d i (xs i) (ys i)) U (𝓝 (dist x y)))
+variable
+  (hdist : ∀ ⦃xs x ys y⦄, R xs x → R ys y → Tendsto (fun i => d i (xs i) (ys i)) U (𝓝 (dist x y)))
 include hsrc hex hdist
 
 /-- Diagonal representatives of a Cauchy sequence, retaining an eventual property per row. -/
@@ -87,29 +87,27 @@ variable {l : Filter ι}
 variable (h : ValCone l s t R r) {xs ys : ∀ i, L i} {x y : M}
 include h
 
-theorem tendsto_gap (hx : R xs x) (hy : R ys y) :
-    Tendsto (fun i => r i * gap (xs i) (ys i)) l (𝓝 (gap x y)) := by
+theorem tendsto_gap (hx : R xs x) (hy : R ys y)
+    : Tendsto (fun i => r i * gap (xs i) (ys i)) l (𝓝 (gap x y)) := by
   simp_rw [gap, mul_sub]
   exact (h.tendsto_len hx).sub (h.tendsto_len (h.inf hx hy))
 
-theorem tendsto_d1 (hx : R xs x) (hy : R ys y) :
-    Tendsto (fun i => r i * d1 (xs i) (ys i)) l (𝓝 (d1 x y)) := by
+theorem tendsto_d1 (hx : R xs x) (hy : R ys y)
+    : Tendsto (fun i => r i * d1 (xs i) (ys i)) l (𝓝 (d1 x y)) := by
   simp_rw [d1, mul_add]
   exact (h.tendsto_gap hx hy).add (h.tendsto_gap hy hx)
 
 variable [l.NeBot] [Strict M]
 
-theorem le_iff (hx : R xs x) (hy : R ys y) :
-    x ≤ y ↔ Tendsto (fun i => r i * gap (xs i) (ys i)) l (𝓝 0) := by
+theorem le_iff (hx : R xs x) (hy : R ys y)
+    : x ≤ y ↔ Tendsto (fun i => r i * gap (xs i) (ys i)) l (𝓝 0) := by
   rw [← gap_eq_zero]
-  exact ⟨fun he => he ▸ h.tendsto_gap hx hy,
-    tendsto_nhds_unique (h.tendsto_gap hx hy)⟩
+  exact ⟨fun he => he ▸ h.tendsto_gap hx hy, tendsto_nhds_unique (h.tendsto_gap hx hy)⟩
 
-theorem eq_iff (hx : R xs x) (hy : R ys y) :
-    x = y ↔ Tendsto (fun i => r i * d1 (xs i) (ys i)) l (𝓝 0) := by
+theorem eq_iff (hx : R xs x) (hy : R ys y)
+    : x = y ↔ Tendsto (fun i => r i * d1 (xs i) (ys i)) l (𝓝 0) := by
   rw [← d1_eq_zero]
-  exact ⟨fun he => he ▸ h.tendsto_d1 hx hy,
-    tendsto_nhds_unique (h.tendsto_d1 hx hy)⟩
+  exact ⟨fun he => he ▸ h.tendsto_d1 hx hy, tendsto_nhds_unique (h.tendsto_d1 hx hy)⟩
 
 theorem le (hx : R xs x) (hy : R ys y) (hle : ∀ᶠ i in l, xs i ≤ ys i) : x ≤ y := by
   refine (h.le_iff hx hy).mpr (tendsto_const_nhds.congr' ?_)
@@ -120,8 +118,7 @@ theorem eq (hx : R xs x) (hy : R ys y) (he : ∀ᶠ i in l, xs i = ys i) : x = y
   le_antisymm (h.le hx hy (he.mono fun _ hi => hi.le)) (h.le hy hx (he.mono fun _ hi => hi.ge))
 
 theorem congr (hx : R xs x) (he : ∀ᶠ i in l, xs i = ys i) : R ys x := by
-  obtain ⟨y, hy⟩ := h.exists_rep (xs := ys)
-    ((he.and (h.src hx)).mono fun _ hi => hi.1 ▸ hi.2)
+  obtain ⟨y, hy⟩ := h.exists_rep (xs := ys) ((he.and (h.src hx)).mono fun _ hi => hi.1 ▸ hi.2)
   rwa [h.eq hx hy he]
 end
 
@@ -130,19 +127,24 @@ variable (h : ValCone U s t R r) (hd : ∀ x y : M, dist x y = d1 x y)
 include h hd
 
 theorem isComplete : IsComplete {x | ∃ xs, R xs x} :=
-  isComplete_represented (good := fun i x => x ≤ s i)
-    (fun {_ _} => h.src) (fun {_} => h.exists_rep)
+  isComplete_represented
+    (good := fun i x => x ≤ s i)
+    (fun {_ _} => h.src)
+    (fun {_} => h.exists_rep)
     (d := fun i x y => r i * d1 x y)
     (fun {_ x _ y} hx hy => (hd x y) ▸ h.tendsto_d1 hx hy)
 
-theorem isClosed_graph {T : Type*} [PseudoMetricSpace T]
-    (ok : ∀ i, L i → Prop) (obs : ∀ i, L i → T) :
-    IsClosed {p : M × T | ∃ xs, R xs p.1 ∧ (∀ᶠ i in U, ok i (xs i)) ∧
-      Tendsto (fun i => obs i (xs i)) U (𝓝 p.2)} :=
-  isClosed_graph_represented (good := fun i x => x ≤ s i)
-    (fun {_ _} => h.src) (fun {_} => h.exists_rep)
+theorem isClosed_graph {T : Type*} [PseudoMetricSpace T] (ok : ∀ i, L i → Prop) (obs : ∀ i, L i → T)
+    : IsClosed
+      {p : M × T | ∃ xs, R xs p.1 ∧ (∀ᶠ i in U, ok i (xs i)) ∧
+        Tendsto (fun i => obs i (xs i)) U (𝓝 p.2)} :=
+  isClosed_graph_represented
+    (good := fun i x => x ≤ s i)
+    (fun {_ _} => h.src)
+    (fun {_} => h.exists_rep)
     (d := fun i x y => r i * d1 x y)
-    (fun {_ x _ y} hx hy => (hd x y) ▸ h.tendsto_d1 hx hy) ok obs
+    (fun {_ x _ y} hx hy => (hd x y) ▸ h.tendsto_d1 hx hy)
+    ok obs
 
 end ValCone
 end OAI.NumberTheory.BSD.RADCOM

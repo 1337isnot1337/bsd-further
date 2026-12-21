@@ -40,10 +40,10 @@ lemma jet (g : ℚ[X][X]) (f : R →+* S) (t y : R) :
 
 structure Forecast (g : ℚ[X][X]) : Prop where
   monic : g.Monic
-  simple : ∀ {k : Type} [Field k] [Algebra ℚ k] (z : k),
-    (sail g 0).eval z = 0 → (derivative (sail g 0)).eval z ≠ 0
-  obstruct : ∀ {K : Type} [Field K] [CharZero K] [IsAlgClosed K] (p : K[X]),
-    (sail g X).eval p ≠ 0
+  simple
+    : ∀ {k : Type} [Field k] [Algebra ℚ k] (z : k),
+      (sail g 0).eval z = 0 → (derivative (sail g 0)).eval z ≠ 0
+  obstruct : ∀ {K : Type} [Field K] [CharZero K] [IsAlgClosed K] (p : K[X]), (sail g X).eval p ≠ 0
 
 lemma splice (n : ℕ) {t y : R}
     (root : (sail g t).eval y = 0)

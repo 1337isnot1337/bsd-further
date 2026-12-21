@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Good
 
@@ -22,17 +23,14 @@ structure Edge (Q : Spot Y) (π : Y ⟶ X) where
 
 variable {P : Spot X} {Q : Spot Y} {R : Spot Z}
 
-def Map.comp {ρ : Z ⟶ Y} (f : P.Map Q π) (g : Q.Map R ρ) :
-    P.Map R (ρ ≫ π) where
+def Map.comp {ρ : Z ⟶ Y} (f : P.Map Q π) (g : Q.Map R ρ) : P.Map R (ρ ≫ π) where
   φ := g.φ.comp f.φ
   compat := by
     change (Spec.map g.φ ≫ Spec.map f.φ) ≫ P.y = _
     rw [Category.assoc, f.compat, ← Category.assoc, g.compat, Category.assoc]
 
 /-- Transport edge along another map of operator points. -/
-def Edge.comp {ρ : Z ⟶ Y} (e : Q.Edge π) (g : Q.Map R ρ) :
-    R.Edge (ρ ≫ π) :=
-  ⟨e.spot, e.map.comp g⟩
+def Edge.comp {ρ : Z ⟶ Y} (e : Q.Edge π) (g : Q.Map R ρ) : R.Edge (ρ ≫ π) := ⟨e.spot, e.map.comp g⟩
 
 /-- Congruence. -/
 def Edge.congr {π' : Y ⟶ X} (e : Q.Edge π) (h : π = π') : Q.Edge π' :=
@@ -44,8 +42,7 @@ def restrict (Q : Spot Y) (π : Y ⟶ X) : Spot X where
   y := Q.y ≫ π
   ff := Q.ff
 
-def selfEdge (Q : Spot Y) (π : Y ⟶ X) : Q.Edge π :=
-  ⟨Q.restrict π, AlgHom.id k Q.A, rfl⟩
+def selfEdge (Q : Spot Y) (π : Y ⟶ X) : Q.Edge π := ⟨Q.restrict π, AlgHom.id k Q.A, rfl⟩
 
 end Spot
 

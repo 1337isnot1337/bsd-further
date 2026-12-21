@@ -79,8 +79,8 @@ lemma code_div (h : IsTwist L d) {D : Finset Γ} (hD : (D.card : ℤ) = d)
 end
 
 public theorem provide_codeFacts
-    [Curve.ThetaPositive] [Curve.RR]
-    [CubeLaw] [UnaryRR] [Unary] [JetDivision] [UnaryDeck] : CodeFacts where
+    [Curve.ThetaPositive] [Curve.RR] [CubeLaw] [UnaryRR] [Unary] [JetDivision] [UnaryDeck]
+    : CodeFacts where
   evalT_injective L := (evalTLin_bijective L).1
   evalTs_injective L := (evalTsLin_bijective L).1
   code_detect := code_detect

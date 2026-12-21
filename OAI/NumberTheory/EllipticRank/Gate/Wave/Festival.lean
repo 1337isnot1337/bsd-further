@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Wave.Basic
 public import OAI.NumberTheory.EllipticRank.Gate.Lesson.Wings
@@ -21,15 +22,14 @@ open Wind hiding Chart
 open scoped Classical
 open Housing
 
-variable {t : Theater} {r : Shard} (w : t.Mic r)
-  {a : t.stock.Table} {f g : t.Note r}
+variable {t : Theater} {r : Shard} (w : t.Mic r) {a : t.stock.Table} {f g : t.Note r}
 open Apex.Drum
 
-def fan (t : Theater) (r : Shard) (a : t.stock.Table) :
-    (t.Bis → (t.S r).Label) ≃ X (t.fire a) r.label t.Bis t.k where
-  toFun f l h x := t.see _ (f h) (t.activeWires r a (l,x))
-  invFun g h := (t.see _).symm (fun z =>
-    g ((t.activeWires r a).symm z).1 h ((t.activeWires r a).symm z).2)
+def fan (t : Theater) (r : Shard) (a : t.stock.Table)
+    : (t.Bis → (t.S r).Label) ≃ X (t.fire a) r.label t.Bis t.k where
+  toFun f l h x := t.see _ (f h) (t.activeWires r a (l, x))
+  invFun g h :=
+    (t.see _).symm (fun z => g ((t.activeWires r a).symm z).1 h ((t.activeWires r a).symm z).2)
   left_inv _ := by
     funext
     simp

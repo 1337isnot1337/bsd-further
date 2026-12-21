@@ -33,8 +33,10 @@ def ren : Pen T C where
 @[simp] lemma ren_map (u v s) :
     (F.ren S f).map u v s = F.map (u.ren f) (v.ren f) (T.ren f s) := rfl
 
-/-- Rename the axes of the input along `f` and add a constant perturbation
-before applying `F`. -/
+/--
+Rename the axes of the input along `f` and add a constant perturbation
+before applying `F`.
+-/
 def renAdd : Pen T C where
   supp := S
   dom := {u | u.Width S ∧ u.ren f + b ∈ F.dom}

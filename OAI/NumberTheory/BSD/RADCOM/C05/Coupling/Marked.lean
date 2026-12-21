@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Padded
 
@@ -12,7 +13,8 @@ variable {T : Tower} {C : Sheet} [C.Length] [C.Tensor] [C.Linear KB]
 
 /-- Rational tensor walls with marker (grades on all axes). -/
 structure Padded.IsMarked (W : Padded T C) (pool : Set ℕ) : Prop
-    extends W.CoverLaws pool WallDom.rat WallDom.rat (fun s ↦ (WallDom.rat s).Valid)
+    extends W.CoverLaws pool WallDom.rat WallDom.rat
+      (fun s ↦ (WallDom.rat s).Valid)
       W.toTensorWalls where
   std : W.toTensorWalls.IsStd pool false
 

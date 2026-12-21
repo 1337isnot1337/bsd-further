@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Action
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Sect
@@ -23,8 +24,8 @@ def Cusp (f : Music) : Prop := ∀ k : GA, (f k).Cusp
 namespace Cusp
 
 theorem zero : Cusp 0 := fun _ => Tone.Cusp.zero
-theorem add (hf : Cusp f) (ht : Cusp t) : Cusp (f+t) := fun k => (hf k).add (ht k)
-theorem sub (hf : Cusp f) (ht : Cusp t) : Cusp (f-t) := fun k => (hf k).sub (ht k)
+theorem add (hf : Cusp f) (ht : Cusp t) : Cusp (f + t) := fun k => (hf k).add (ht k)
+theorem sub (hf : Cusp f) (ht : Cusp t) : Cusp (f - t) := fun k => (hf k).sub (ht k)
 theorem smul (hf : Cusp f) (c : ℂ) : Cusp (c • f) := fun k => (hf k).smul c
 theorem move (hf : Cusp f) (g : GA) : Cusp (g • f) := fun _ => hf _
 
@@ -36,8 +37,8 @@ def cuspSpace : Submodule ℂ Music where
   add_mem' := Cusp.add
   smul_mem' c _ h := Cusp.smul h c
 
-theorem Cusp.sum {ι : Type*} (s : Finset ι) {f : ι → Music} (hf : ∀ i ∈ s, Cusp (f i)) :
-    Cusp (∑ i ∈ s, f i) :=
+theorem Cusp.sum {ι : Type*} (s : Finset ι) {f : ι → Music} (hf : ∀ i ∈ s, Cusp (f i))
+    : Cusp (∑ i ∈ s, f i) :=
   cuspSpace.sum_mem hf
 
 theorem cusp_iff_lim : Cusp f ↔ ∀ k, Tone.lim (f k) = 0 := by

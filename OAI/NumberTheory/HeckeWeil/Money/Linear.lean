@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Money.Saturation
 
@@ -16,8 +17,7 @@ namespace OAI.NumberTheory.HeckeWeil.Money.DB
 
 open NormLemma
 
-theorem qVal (a b : ℕ) :
-    scale b.succ (qp a b) = scale a.succ 1 := by
+theorem qVal (a b : ℕ) : scale b.succ (qp a b) = scale a.succ 1 := by
   unfold scale
   rw [qp_def, mul_one, mul_div_cancel₀ _ (by positivity)]
 
@@ -46,8 +46,7 @@ theorem maxR (x y : ℝ) : x ≤ y → max x y = y := max_eq_right
 
 theorem floorA (x : ℝ) : (⌊x⌋ : ℝ) ≤ x := Int.floor_le x
 theorem floorB (x : ℝ) : x < (⌊x⌋ : ℝ) + 1 := Int.lt_floor_add_one x
-theorem floorNN (x : ℝ) : 0 ≤ x → 0 ≤ (⌊x⌋ : ℝ) := by
-  intro h; exact_mod_cast Int.floor_nonneg.mpr h
+theorem floorNN (x : ℝ) : 0 ≤ x → 0 ≤ (⌊x⌋ : ℝ) := by intro h; exact_mod_cast Int.floor_nonneg.mpr h
 
 theorem logPosLe (x y : ℝ) : 0 < x → x ≤ y → Real.log x ≤ Real.log y := Real.log_le_log
 theorem logPosLt (x y : ℝ) : 0 < x → x < y → Real.log x < Real.log y := Real.log_lt_log
@@ -125,8 +124,10 @@ def floorRules (z : Lin) (i : Nat) : M Unit := do
   base (h ``floorB) (.lt x (z + one))
   imp (h ``floorNN) #[.le 0 x] (.le 0 z) true
 
-/-- Local integrality. `Whole` tags from parsing (unless disabled) give us
-unit gaps near zero. -/
+/--
+Local integrality. `Whole` tags from parsing (unless disabled) give us
+unit gaps near zero.
+-/
 def units : M Unit := do
   let w ← read
   if w.whole.isEmpty then return
@@ -155,10 +156,12 @@ def compareRules (i j : Nat) (lt : Bool) : M Unit := do
     else
       imp (head ``logPosLe e) #[.lt 0 x, .le x y] (.le (ofId a) (ofId b)) true
 
-/-- Process one comparison input. Equations/inequalities directly give
+/--
+Process one comparison input. Equations/inequalities directly give
 an unconditional rule; for a disequality, split on the direction.
 If a unit gap is provided, use it to strengthen strict inequalities.
-For speed, also add some propagation and log monotonicity rules if applicable. -/
+For speed, also add some propagation and log monotonicity rules if applicable.
+-/
 def inputRules (f : Input) : M Unit := do
   let x := ofId f.x
   let y := ofId f.y

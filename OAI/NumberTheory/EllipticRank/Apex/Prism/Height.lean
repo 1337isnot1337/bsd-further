@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Stencil
 
@@ -13,8 +14,7 @@ abbrev Tone := ℝ × ℝ × ℝ
 namespace Tone
 
 /-- Lex positive. -/
-def Up (x : Tone) :=
-  x.1 ≤ 0 → x.1 = 0 ∧ (x.2.1 ≤ 0 → x.2.1 = 0 ∧ 0 < x.2.2)
+def Up (x : Tone) := x.1 ≤ 0 → x.1 = 0 ∧ (x.2.1 ≤ 0 → x.2.1 = 0 ∧ 0 < x.2.2)
 
 lemma boost {K : Set Tone} (cp : IsCompact K) (f g : Tone → ℝ)
     (cf : Continuous f) (cg : Continuous g)

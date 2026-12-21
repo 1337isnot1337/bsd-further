@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
@@ -11,8 +12,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet OAI.NumberTheory.HeckeWeil.AR Set
 
-variable {W : Coh} [W.Core]
-  {A B : W.C.Ob} {X Y H K M : W.G.Cut}
+variable {W : Coh} [W.Core] {A B : W.C.Ob} {X Y H K M : W.G.Cut}
 
 local notation "e[" A "]" => Ob.full (W.η.ob A)
 
@@ -93,8 +93,7 @@ end Coh
 
 namespace Kernel.GoodFocus
 
-variable {G : QGroup} {R : Rotor W G} {T : Kernel W G}
-  {F : Profile G} {z : Z G} {ε : ℝ}
+variable {G : QGroup} {R : Rotor W G} {T : Kernel W G} {F : Profile G} {z : Z G} {ε : ℝ}
 
 local notation "L" => W.D (T.obj * A)
 local notation "Kf" => T.ker F

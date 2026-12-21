@@ -27,8 +27,7 @@ instance : UL.Free sky := ⟨_, tendsto_nat_floor_atTop.mono_left sky_le⟩
 
 abbrev Ambient (D : Tits X) := UL sky D.path
 
-def carrier (D : Tits X) : Set (Ambient D) :=
-  {x | ∃ p, Good D p ∧ UL.Lim p x}
+def carrier (D : Tits X) : Set (Ambient D) := {x | ∃ p, Good D p ∧ UL.Lim p x}
 
 lemma good_ray (D : Tits X) : Good D D := fun ε hε =>
   (eventually_ge_atTop 0).mono fun s hs t ht => by
@@ -113,8 +112,7 @@ open scoped unitInterval
 variable {X : Type*} [Cat X] {D : Tits X} {p q : ℝ → X}
 
 /-- Tail pairs s ≤ t, s large. -/
-private def tail : Filter (ℝ × ℝ) :=
-  (atTop.comap Prod.fst) ⊓ 𝓟 {r | r.1 ≤ r.2}
+private def tail : Filter (ℝ × ℝ) := (atTop.comap Prod.fst) ⊓ 𝓟 {r | r.1 ≤ r.2}
 
 private lemma event_tail {P : ℝ × ℝ → Prop} :
     (∀ᶠ r in tail, P r) ↔ (∀ᶠ s in atTop, ∀ t ≥ s, P (s, t)) := by
@@ -199,8 +197,7 @@ instance : Region.Geo (carrier D) where
 end Tra
 
 /-- Transverse CAT space in direction D. -/
-def Tra {X : Type*} [Cat X] (D : Tits X) :=
-  Region (Tra.carrier D)
+def Tra {X : Type*} [Cat X] (D : Tits X) := Region (Tra.carrier D)
 
 namespace Tra
 
@@ -208,8 +205,7 @@ open scoped unitInterval
 
 variable {X : Type*} [Cat X] {D : Tits X} {a b : Tra D} {p q : ℝ → X}
 
-instance : Cat (Tra D) :=
-  inferInstanceAs (Cat (Region (carrier D)))
+instance : Cat (Tra D) := inferInstanceAs (Cat (Region (carrier D)))
 
 def ambient (a : Tra D) : Ambient D := Region.val a
 

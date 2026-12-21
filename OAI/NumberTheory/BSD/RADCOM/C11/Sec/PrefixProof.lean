@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Prefix
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.PrefixGlobal
@@ -15,8 +16,7 @@ variable {V₁ V₂ V : C.Ob} {d₁ d₂ d : Deg C.Cut ℝ} {f : C.Arr}
 variable (h : PrefixCompat V₁ V₂ V f d₁ d₂ d)
 variable {a b x y : C.Cut} (l : d₁.Segment a b)
 
-noncomputable def edge (h : PrefixCompat V₁ V₂ V f d₁ d₂ d)
-    (a b x : C.Cut) :=
+noncomputable def edge (h : PrefixCompat V₁ V₂ V f d₁ d₂ d) (a b x : C.Cut) :=
   h.cyl₁ a ⊔ (h.cyl₁ b ⊓ h.cyl₂ x)
 
 include h l

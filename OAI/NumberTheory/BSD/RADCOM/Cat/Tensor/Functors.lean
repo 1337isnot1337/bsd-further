@@ -21,7 +21,7 @@ variable {C : Sheet} [C.Tensor]
 
 def tensorLeft (X : C.Ob) : C.Map C :=
   Sheet.Map.ofTotal
-    (fun Y => X*Y)
+    (fun Y => X * Y)
     (fun f => X.id * f)
     (fun _ => src_mul ..)
     (fun _ => tgt_mul ..)
@@ -31,7 +31,7 @@ def tensorLeft (X : C.Ob) : C.Map C :=
 
 def tensorRight (X : C.Ob) : C.Map C :=
   Sheet.Map.ofTotal
-    (fun Y => Y*X)
+    (fun Y => Y * X)
     (fun f => f * X.id)
     (fun _ => src_mul ..)
     (fun _ => tgt_mul ..)
@@ -42,12 +42,14 @@ def tensorRight (X : C.Ob) : C.Map C :=
 instance (X : C.Ob) : X.tensorLeft.Total := ⟨fun _ => trivial⟩
 instance (X : C.Ob) : X.tensorRight.Total := ⟨fun _ => trivial⟩
 
-@[simp, wt] theorem tensorLeft_ob (X Y : C.Ob) : X.tensorLeft.ob Y = X*Y := rfl
-@[simp, wt] theorem tensorRight_ob (X Y : C.Ob) : X.tensorRight.ob Y = Y*X := rfl
-@[simp, wt] theorem tensorLeft_arr (X : C.Ob) (f : C.Arr) :
-    X.tensorLeft.arr f = X.id * f := rfl
-@[simp, wt] theorem tensorRight_arr (X : C.Ob) (f : C.Arr) :
-    X.tensorRight.arr f = f * X.id := rfl
+@[simp, wt]
+theorem tensorLeft_ob (X Y : C.Ob) : X.tensorLeft.ob Y = X * Y := rfl
+@[simp, wt]
+theorem tensorRight_ob (X Y : C.Ob) : X.tensorRight.ob Y = Y * X := rfl
+@[simp, wt]
+theorem tensorLeft_arr (X : C.Ob) (f : C.Arr) : X.tensorLeft.arr f = X.id * f := rfl
+@[simp, wt]
+theorem tensorRight_arr (X : C.Ob) (f : C.Arr) : X.tensorRight.arr f = f * X.id := rfl
 
 instance [C.Biexact] (X : C.Ob) : Fact X.Flat := ⟨X.flat⟩
 
@@ -61,14 +63,14 @@ variable [C.Rectangle]
 
 /-- Cylinder preserves intersections and preimages (both ways round). -/
 class FlatCylinder (X : C.Ob) : Prop where
-  inf_mul {Y : C.Ob} {U V : C.Cut} :
-    U ≤ Y.full → V ≤ Y.full → (U ⊓ V)*X.full = U*X.full ⊓ V*X.full
-  mul_inf {Y : C.Ob} {U V : C.Cut} :
-    U ≤ Y.full → V ≤ Y.full → X.full*(U ⊓ V) = X.full*U ⊓ X.full*V
-  comap_mul_id {f : C.Arr} {U : C.Cut} :
-    U ≤ f.tgt.full → (f * X.id).comap (U*X.full) = f.comap U * X.full
-  comap_id_mul {f : C.Arr} {U : C.Cut} :
-    U ≤ f.tgt.full → (X.id * f).comap (X.full*U) = X.full * f.comap U
+  inf_mul {Y : C.Ob} {U V : C.Cut}
+    : U ≤ Y.full → V ≤ Y.full → (U ⊓ V) * X.full = U * X.full ⊓ V * X.full
+  mul_inf {Y : C.Ob} {U V : C.Cut}
+    : U ≤ Y.full → V ≤ Y.full → X.full * (U ⊓ V) = X.full * U ⊓ X.full * V
+  comap_mul_id {f : C.Arr} {U : C.Cut}
+    : U ≤ f.tgt.full → (f * X.id).comap (U * X.full) = f.comap U * X.full
+  comap_id_mul {f : C.Arr} {U : C.Cut}
+    : U ≤ f.tgt.full → (X.id * f).comap (X.full * U) = X.full * f.comap U
 
 instance [C.FlatRects] (X : C.Ob) : X.FlatCylinder where
   inf_mul hu hv := inf_mul_cut hu hv le_rfl
@@ -82,8 +84,7 @@ theorem Flat.flatCylinder [C.Reg] {X : C.Ob} (h : X.Flat) : X.FlatCylinder where
   comap_mul_id hu := h.comap_mul_id hu
   comap_id_mul hu := h.comap_id_mul hu
 
-instance [C.Reg] (X : C.Ob) [h : Fact X.Flat] : X.FlatCylinder :=
-  h.out.flatCylinder
+instance [C.Reg] (X : C.Ob) [h : Fact X.Flat] : X.FlatCylinder := h.out.flatCylinder
 
 instance (X : C.Ob) [X.FlatCylinder] : X.tensorLeft.PP where
   cut U := X.full * U
@@ -103,10 +104,13 @@ instance (X : C.Ob) [X.FlatCylinder] : X.tensorRight.PP where
   map _ _ _ _ hu := (map_mul_id hu le_rfl).symm
   comap _ _ _ _ hu := (FlatCylinder.comap_mul_id hu).symm
 
-@[simp, wt] theorem tensorLeft_cut (X : C.Ob) [X.FlatCylinder] (U : C.Cut) :
-    X.tensorLeft.cut U = X.full * U := rfl
+@[simp, wt]
+theorem tensorLeft_cut (X : C.Ob) [X.FlatCylinder] (U : C.Cut) : X.tensorLeft.cut U = X.full * U :=
+  rfl
 
-@[simp, wt] theorem tensorRight_cut (X : C.Ob) [X.FlatCylinder] (U : C.Cut) :
-    X.tensorRight.cut U = U * X.full := rfl
+@[simp, wt]
+theorem tensorRight_cut (X : C.Ob) [X.FlatCylinder] (U : C.Cut)
+    : X.tensorRight.cut U = U * X.full :=
+  rfl
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Ob

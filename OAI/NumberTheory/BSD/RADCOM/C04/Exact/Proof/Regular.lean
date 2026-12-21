@@ -39,9 +39,10 @@ local instance ranked : r.cat.Ranked :=
   Ranked.ofPos fun X h => by
     rw [← rho]
     refine lt_of_le_of_ne (ρ_nonneg _) (Ne.symm fun e => ?_)
-    have : X = 0 := r.table_injective (by
-      rw [r.table_zero]
-      exact (r.property X).ρ_eq_zero_iff.mp e)
+    have : X = 0 :=
+      r.table_injective (by
+        rw [r.table_zero]
+        exact (r.property X).ρ_eq_zero_iff.mp e)
     exact h (by simp [this])
 
 def pack : W.RPack P where
@@ -50,9 +51,7 @@ def pack : W.RPack P where
 
 end RRack
 
-variable [W.KD P]
-  [SlotTheory] [SlotAffine]
-  {F G : W.C.RF} {m : SlotV → W.C.Arr}
+variable [W.KD P] [SlotTheory] [SlotAffine] {F G : W.C.RF} {m : SlotV → W.C.Arr}
 
 lemma image_balanced (f : F.IsRF P) (g : G.IsRF P) (h : F.IsHom G m) :
     W.Balanced G (fun i => (m i).im) := by

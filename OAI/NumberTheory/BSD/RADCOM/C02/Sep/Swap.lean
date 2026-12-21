@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Leads
@@ -59,14 +60,13 @@ omit [Fintype J] in
 private abbrev shuffleFun (b : J → Bool) {X : Type} (v : (J → X) × (J → X)) :=
   ((fun j => if b j then v.2 j else v.1 j), (fun j => if b j then v.1 j else v.2 j))
 
-private def shuffle (b : J → Bool) (X : Type) :
-    Equiv.Perm ((J → X) × (J → X)) :=
-  Function.Involutive.toPerm (shuffleFun b) (by intro v; ext <;> dsimp [shuffleFun] <;> split <;> rfl)
+private def shuffle (b : J → Bool) (X : Type) : Equiv.Perm ((J → X) × (J → X)) :=
+  Function.Involutive.toPerm (shuffleFun b)
+    (by intro v; ext <;> dsimp [shuffleFun] <;> split <;> rfl)
 
 /-! ## Averaging the lesser of two score sums -/
 
-private def paired {X : Type} (s : ℝ → X → ℝ)
-    (v : (J → X) × (J → X)) (q t : ℝ) : ℝ :=
+private def paired {X : Type} (s : ℝ → X → ℝ) (v : (J → X) × (J → X)) (q t : ℝ) : ℝ :=
   (∑ j, s q (v.1 j)) + ∑ j, s t (v.2 j)
 
 private lemma avg {X : Type} (s : ℝ → X → ℝ) (bit : X → ℝ)
@@ -115,8 +115,8 @@ private lemma avg {X : Type} (s : ℝ → X → ℝ) (bit : X → ℝ)
 variable {A E : Type}
 
 /-- Bare u; tail v. -/
-@[instance_reducible] def trail (u v : QBox A E) (t : ℝ) : QBox A E :=
-  u.concat (v.shift (-t))
+@[instance_reducible]
+def trail (u v : QBox A E) (t : ℝ) : QBox A E := u.concat (v.shift (-t))
 
 variable (u v : QBox A E)
 
@@ -180,8 +180,7 @@ private lemma gain_swap (p : A ≃ A) {x y : QBox A E} (hx : x.Full) (hy : y.Ful
   rw [gain_prod _ hx _ hy, hg] at h
   linarith
 
-def costAt (f : Fare) (u v : QBox A E) (J : Type) [Fintype J] (p : A ≃ A)
-    (t : ℝ) : ℝ :=
+def costAt (f : Fare) (u v : QBox A E) (J : Type) [Fintype J] (p : A ≃ A) (t : ℝ) : ℝ :=
   let z := trail u v t
   f.gain (z.power J) ((z.perm p).power J)
 

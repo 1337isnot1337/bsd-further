@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Service
@@ -24,14 +25,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Filter Topology QMat
 
-variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
-  {G : Sheet} [G.Length] {A : G.Cut}
+variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} {G : Sheet} [G.Length] {A : G.Cut}
 
 namespace Run
 
 def Limit (r : Run s Ω a G.Cut) (A : G.Cut) (Q : HMat D) : Prop :=
-  ∃ (q : ℕ → HMat D) (ε : ℕ → ℝ), (∀ n, r.Witness A (q n) (ε n)) ∧
-    Tendsto q atTop (𝓝 Q) ∧ Tendsto ε atTop (𝓝 0)
+  ∃ (q : ℕ → HMat D) (ε : ℕ → ℝ),
+    (∀ n, r.Witness A (q n) (ε n)) ∧ Tendsto q atTop (𝓝 Q) ∧ Tendsto ε atTop (𝓝 0)
 
 variable {r : Run s Ω a G.Cut} {Q : HMat D} {h : QCol D → Deg G.Cut ℝ}
 

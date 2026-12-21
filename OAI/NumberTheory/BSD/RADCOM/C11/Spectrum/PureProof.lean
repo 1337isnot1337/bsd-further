@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.PureTheorem
@@ -31,13 +32,13 @@ variable (hc : cen.Valid) (hp : P.Rich cen.words)
 variable (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
 
 omit [C.Ab] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB] [StrongTheory] in
-private theorem probe (cen : Plane β W) (q : I → UQuat) (x) :
-    (cen.probe q x).free = ((cen.chart I).free.phase q).test (β.sq x) :=
+private theorem probe (cen : Plane β W) (q : I → UQuat) (x)
+    : (cen.probe q x).free = ((cen.chart I).free.phase q).test (β.sq x) :=
   (cen.free_probe q x).trans ((cen.phase q).free.test_sq (β.probe x)).symm
 
-private def scene (hc : cen.Valid) (hp : P.Rich cen.words) (I : Type) [Fintype I]
-    [DecidableEq I] [Nonempty I] :
-    Scene ((W.word I).columnShell.free (cen.chart I).Reg) β I where
+private def scene
+    (hc : cen.Valid) (hp : P.Rich cen.words) (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
+    : Scene ((W.word I).columnShell.free (cen.chart I).Reg) β I where
   c := (cen.chart I).free
   sh := (cen.chart I).famShapes
   setup q := (StrongTheory.plane hc q).1
@@ -58,17 +59,15 @@ private def scene (hc : cen.Valid) (hp : P.Rich cen.words) (I : Type) [Fintype I
     rw [← probe]
     exact (hp.splits I).choose_spec (PProbe.arr q y) u p ortho
 
-private theorem centered : (scene hc hp I).Centered :=
-  fun q => (StrongTheory.plane hc q).2
+private theorem centered : (scene hc hp I).Centered := fun q => (StrongTheory.plane hc q).2
 
-private theorem probe_scene (q) (x) :
-    (cen.probe q x).free = (scene hc hp I).test q (β.sq x) :=
+private theorem probe_scene (q) (x) : (cen.probe q x).free = (scene hc hp I).test q (β.sq x) :=
   probe I cen q x
 
 variable [Label.ColumnShift.API]
 
-private theorem grade (hu : unc.Law) (g : CoupledPlane S cen unc L) :
-    (scene hc hp I).Aligned (L.power I) := by
+private theorem grade (hu : unc.Law) (g : CoupledPlane S cen unc L)
+    : (scene hc hp I).Aligned (L.power I) := by
   let D := scene hc hp I
   have cenD := centered hc hp I
   have sh (q : I → UQuat) x := g.columnShift hc.law hu.law q x
@@ -84,7 +83,7 @@ private theorem grade (hu : unc.Law) (g : CoupledPlane S cen unc L) :
   constructor
   · intro E
     have r := (int 1 0 E).im (D.law 1 (β.sq_nonneg _))
-    refine ⟨⟨r,fun k => (inter k).map_cut_le E⟩, le_antisymm (cenD.nonpos r) ?_⟩
+    refine ⟨⟨r, fun k => (inter k).map_cut_le E⟩, le_antisymm (cenD.nonpos r) ?_⟩
     intro q
     apply Form.nonneg_iff_quad.mpr
     intro x
@@ -95,13 +94,13 @@ private theorem grade (hu : unc.Law) (g : CoupledPlane S cen unc L) :
     rw [grade_eq] at t
     exact t.stable hx.reg
 
-public theorem pureTheorem [MassTheorem] [SingleTheorem] [HiddenEI] [Split.Theorem] :
-    PureTheorem where
+public theorem pureTheorem [MassTheorem] [SingleTheorem] [HiddenEI] [Split.Theorem]
+    : PureTheorem where
   exists_label := by
     intro C _ _ _ _ _ _ _ _ _ _ W P β cen unc S L hc hu g hp I _ _ _
     have h := centered hc hp I
-    obtain ⟨J,t,s⟩ := h.spectral (grade hc hp I hu g)
-    refine ⟨J,t,⟨?_,s.centralizes⟩,s.isMass, ?_⟩
+    obtain ⟨J, t, s⟩ := h.spectral (grade hc hp I hu g)
+    refine ⟨J, t, ⟨?_, s.centralizes⟩, s.isMass, ?_⟩
     · intro p E
       change (cen.probe (PProbe.qs p) (PProbe.xs p)).free.Integral _ _ _
       rw [probe_scene hc hp I]

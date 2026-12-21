@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Slide.Setup
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxPrice
@@ -21,19 +22,15 @@ open Fan Dusk Rostrum
 variable (a : Slide)
 
 /-- Middle holder. Branch profile restricted to window only. -/
-def middle (s : ℝ) : Span Base :=
-  ⟨s • a.site 1, s • a.site a.κ, arrow a.window (s • a.f), 0⟩
+def middle (s : ℝ) : Span Base := ⟨s • a.site 1, s • a.site a.κ, arrow a.window (s • a.f), 0⟩
 
 /-- Endpoint without bias. -/
-def endpoint (s t : ℝ) : Span Base :=
-  ⟨s • a.site t, s • a.site t, a.depth s t, a.depth s t⟩
+def endpoint (s t : ℝ) : Span Base := ⟨s • a.site t, s • a.site t, a.depth s t, a.depth s t⟩
 
 /-- Endpoint with added stamp at center for calibration. -/
-def calibrate (s t : ℝ) : Span Base :=
-  ⟨s • a.site t, s • harbor a.u, a.depth s t, 0⟩
+def calibrate (s t : ℝ) : Span Base := ⟨s • a.site t, s • harbor a.u, a.depth s t, 0⟩
 
-def charge : ℝ :=
-  a.m * ∫ q, (a.J q - a.J₂ q)⁺ ∂Λ Base
+def charge : ℝ := a.m * ∫ q, (a.J q - a.J₂ q)⁺ ∂Λ Base
 
 variable (p : Nat.Primes)
 
@@ -142,8 +139,7 @@ private lemma due_int (c : ℝ) {x y : Span Base} (hx : x.OK (a.shell p)) (hy : 
     (((hy.integrable_j sh).sub (hx.integrable_j sh)).pos_part.const_mul _)
 
 private def anchor (c s : ℝ) (q : Base) : ℝ :=
-  (c * (a.calibrate s 1).h q + a.m * (a.calibrate s 1).j q) -
-    (c + a.m) * ⟪s • harbor a.u,q⟫
+  (c * (a.calibrate s 1).h q + a.m * (a.calibrate s 1).j q) - (c + a.m) * ⟪s • harbor a.u,q⟫
 
 private lemma split_int (c s : ℝ) :
     IntegrableOn (a.anchor c s) (a.shell p) (Λ Base) ∧
@@ -234,8 +230,7 @@ end Valid
 variable {p} {K : Type} [Field K] (D : Deck) {α : Type}
 
 /-- Middle ledger N (no bias). -/
-abbrev holder (σ : K →+* Cp p) (s : ℝ) (x : α → 𝓞 K) :=
-  (a.middle s).tag D.frm σ a.m x
+abbrev holder (σ : K →+* Cp p) (s : ℝ) (x : α → 𝓞 K) := (a.middle s).tag D.frm σ a.m x
 
 variable [NumberField K]
 

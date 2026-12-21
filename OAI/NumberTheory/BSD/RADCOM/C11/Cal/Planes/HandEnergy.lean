@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Hand
@@ -17,8 +18,7 @@ variable {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] {β : Beta
 
 def grades (H : Hand C β) (k : Bool) : FChain H.F.L := H.c k
 
-def price (H : Hand C β) (k i x) :=
-  (H.F.gradedTest (H.grades k) i (H.z i x)).energy
+def price (H : Hand C β) (k i x) := (H.F.gradedTest (H.grades k) i (H.z i x)).energy
 
 namespace Valid
 

@@ -62,8 +62,7 @@ lemma row_path [CubeLaw] [UnaryRR] (hp : BinPos B)
 
 end IsMat
 
-public theorem provide_pathFacts
-    [CubeLaw] [UnaryRR] [Unary] [JetDivision] : PathFacts where
+public theorem provide_pathFacts [CubeLaw] [UnaryRR] [Unary] [JetDivision] : PathFacts where
   hasRel_path h hd a w := h.hasRel a w hd
   hasRel_surf h := h.hasRel
   pathRows_left h hd a w := h.rows_left hd a w

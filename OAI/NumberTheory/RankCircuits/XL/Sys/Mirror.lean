@@ -21,10 +21,10 @@ open scoped Matrix
 variable {G L : Type} [Group G] [Field L]
 variable (c h : G) (t : G → L)
 
-def a (g : G) : L := (t g + t (c*g))/2
-def d (g : G) : L := (t g - t (c*g))/2
-def hi (g : G) : L := a c t (g*h) - a c t g * a c t h
-def lo (g : G) : L := d c t (g*h) - d c t g * d c t h
+def a (g : G) : L := (t g + t (c * g)) / 2
+def d (g : G) : L := (t g - t (c * g)) / 2
+def hi (g : G) : L := a c t (g * h) - a c t g * a c t h
+def lo (g : G) : L := d c t (g * h) - d c t g * d c t h
 def test : Prop := hi c h t h ≠ 0 ∧ lo c h t h ≠ 0
 
 def frame (g : G) : Matrix (Fin 2) (Fin 2) L :=
@@ -71,7 +71,7 @@ variable (U : G →* End L M) (S : Submodule L M)
 structure Glass (χ : G → L) : Prop where
   two : (2 : L) ≠ 0
   bar : c * c = 1
-  flip : ∀ g, χ (c*g) = -χ g
+  flip : ∀ g, χ (c * g) = - χ g
   peg : test c h t
   move : ∀ g, ∀ x ∈ S, U g x ∈ S
   rule : ∀ g, ∀ x ∈ S, U g x + χ g • U g⁻¹ x = t g • x

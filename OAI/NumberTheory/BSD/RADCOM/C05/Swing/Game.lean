@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Orchard
@@ -215,12 +216,11 @@ def rate (j : O.Stage) (p : ℝ → O.Term) (V : O.Term) (L t : ℝ) : ℝ :=
   G.m j (V ⊓ p t) - L * G.m j (p t)
 
 /-- An ε-maximizing chain, with release accuracy also ε. -/
-structure Releasing (i : O.Stage) (p : ℝ → O.Term) (ε : ℝ) : Prop
-    extends G.Chain i p ε where
+structure Releasing (i : O.Stage) (p : ℝ → O.Term) (ε : ℝ) : Prop extends G.Chain i p ε where
   integrable (j V L) : IntervalIntegrable (G.rate j p V L) volume G.low G.high
-  release {j V L t u} : i ≤ j → O.Fresh j V → L ∈ Icc 0 1 →
-    G.low ≤ t → t ≤ u → u ≤ G.high →
-      G.ob j p V L t - G.ob j p V L u ≤ (∫ v in t..u, G.rate j p V L v) + ε
+  release {j V L t u}
+    : i ≤ j → O.Fresh j V → L ∈ Icc 0 1 → G.low ≤ t → t ≤ u → u ≤ G.high
+      → G.ob j p V L t - G.ob j p V L u ≤ (∫ v in t..u, G.rate j p V L v) + ε
 
 namespace Rules
 
@@ -248,33 +248,47 @@ lemma one_step {δ i p} (hd : 0 ≤ δ) (hp : G.Chain i p δ)
     mul_le_mul_of_nonneg_right hL.2 hd]
 
 theorem releasing {ε : ℝ} (he : 0 < ε) : ∃ i p, G.Releasing i p ε := by
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((G.high-G.low)/(ε/8)) one_lt_two
-  let δ := min ε ((ε/4)/2^n)
+  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((G.high - G.low) / (ε / 8)) one_lt_two
+  let δ := min ε ((ε / 4) / 2 ^ n)
   have hd : 0 < δ := by unfold δ; positivity
   have de : δ ≤ ε := min_le_left ..
   obtain ⟨i, p, hp⟩ := h.chain hd
-  have am (j) : AntitoneOn (fun t => G.m j (p t)) (Icc G.low G.high) :=
-    fun _ hs _ ht le => h.mono j (hp.anti hs ht le)
-  have av (j V) : AntitoneOn (fun t => G.m j (V ⊓ p t)) (Icc G.low G.high) :=
-    fun _ hs _ ht le => h.mono j (inf_le_inf le_rfl (hp.anti hs ht le))
-  refine ⟨i, p, ⟨hp.above, hp.anti, hp.low, hp.high,
-    fun t ht => h.move (hp.near t ht) le_rfl (by linarith only [de])⟩, ?_, ?_⟩
+  have am (j) : AntitoneOn (fun t => G.m j (p t)) (Icc G.low G.high) := fun _ hs _ ht le =>
+    h.mono j (hp.anti hs ht le)
+  have av (j V) : AntitoneOn (fun t => G.m j (V ⊓ p t)) (Icc G.low G.high) := fun _ hs _ ht le =>
+    h.mono j (inf_le_inf le_rfl (hp.anti hs ht le))
+  refine ⟨
+    i,
+    p,
+    ⟨
+      hp.above,
+      hp.anti,
+      hp.low,
+      hp.high,
+      fun t ht => h.move (hp.near t ht) le_rfl (by linarith only [de])
+    ⟩,
+    ?_,
+    ?_
+  ⟩
   · intro j V L
     rw [← uIcc_of_le h.lt.le] at am av
     exact (av j V).intervalIntegrable.sub ((am j).intervalIntegrable.const_mul L)
   · intro j V L t u hj hv hL ht le hu
-    have size : u-t ≤ 2^n*(ε/8) :=
+    have size : u - t ≤ 2 ^ n * (ε / 8) :=
       (sub_le_sub hu ht).trans ((div_le_iff₀ (by positivity)).mp hn.le)
-    apply (quadrature (av j V) (g := fun t => L * G.m j (p t))
+    apply (quadrature (av j V)
+      (g := fun t => L * G.m j (p t))
       (fun _ hs _ ht le => mul_le_mul_of_nonneg_left (am j hs ht le) hL.1)
-      (fun ht => h.one_step hd.le hp hj hv hL ht) n ht le hu size).trans
+      (fun ht => h.one_step hd.le hp hj hv hL ht)
+      n ht le hu size).trans
     rw [add_assoc]
     apply add_le_add le_rfl
-    have osc (U W) : G.m j U - G.m j W ≤ 2 :=
-      (sub_le_self _ (h.range j W).1).trans (h.range j U).2
+    have osc (U W) : G.m j U - G.m j W ≤ 2 := (sub_le_self _ (h.range j W).1).trans (h.range j U).2
     rw [← mul_sub]
-    apply (add_le_add (mul_le_mul_of_nonneg_left (add_le_add (osc _ _)
-      (mul_le_mul_of_nonneg_left (osc _ _) hL.1)) (by positivity)) le_rfl).trans
+    apply (add_le_add
+      (mul_le_mul_of_nonneg_left (add_le_add (osc _ _) (mul_le_mul_of_nonneg_left (osc _ _) hL.1))
+        (by positivity))
+      le_rfl).trans
     linarith only [(le_div_iff₀ (by positivity)).mp
       (show δ ≤ (ε/4)/2^n by exact min_le_right ..), mul_le_mul_of_nonneg_right hL.2 he.le]
 

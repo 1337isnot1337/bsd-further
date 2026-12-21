@@ -117,7 +117,14 @@ end Rotor
 public theorem actionTask : C08.CoreTasks.Action := by
   intro W _ G R _ _ _ _
   have h : R.action.Basic := Rotor.familyBasic
-  exact ⟨h, Rotor.cancellation, Rotor.collapse_tr, Rotor.collapse_cyl,
-    Rotor.collapse_gap_le, Rotor.agree_len, Rotor.agree_thin⟩
+  exact ⟨
+    h,
+    Rotor.cancellation,
+    Rotor.collapse_tr,
+    Rotor.collapse_cyl,
+    Rotor.collapse_gap_le,
+    Rotor.agree_len,
+    Rotor.agree_thin
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Iterate
 
@@ -41,9 +42,10 @@ abbrev Wheel (n b : ℕ) := EuclideanSpace ℝ (Pins n b)
 
 /-- Placement by concatenated one-hot symbols plus orthogonal spike per word. -/
 def loc (c t : ℝ) (x : Word n b) : Wheel n b :=
-  WithLp.toLp 2 (Sum.elim
-    (fun ij => if ij.2 = x ij.1 then Real.sqrt (c / 2) else 0)
-    (fun i => if i = x then t else 0))
+  WithLp.toLp 2
+    (Sum.elim
+      (fun ij => if ij.2 = x ij.1 then Real.sqrt (c / 2) else 0)
+      (fun i => if i = x then t else 0))
 
 lemma loc_sq {c : ℝ} (c0 : 0 ≤ c) (t : ℝ) (x y : Word n b) :
     dist (loc c t x) (loc c t y) ^ 2 = c * H x y + if x ≠ y then 2 * t ^ 2 else 0 := by

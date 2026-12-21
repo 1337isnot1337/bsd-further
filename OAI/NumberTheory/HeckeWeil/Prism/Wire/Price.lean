@@ -20,13 +20,13 @@ open scoped Classical RealInnerProductSpace
 
 variable {R : Type} [Fintype R] (P : Price Site (Tariff.cold ℚ))
 
-private def coldPrice := P.toERH (by simp [Tariff.cold]) (trivAV_ultra ℚ)
-  (fun _ => by simp [Tariff.scalar, Tariff.charge, Tariff.cold])
+private def coldPrice :=
+  P.toERH (by simp [Tariff.cold]) (trivAV_ultra ℚ)
+    (fun _ => by simp [Tariff.scalar, Tariff.charge, Tariff.cold])
 
 section Layout
 
-variable (F : Feat ℚ) (L : Layout Site F.X)
-  (hl : ∀ a x y, F.v.rel a x y ↔ L.rel a x y)
+variable (F : Feat ℚ) (L : Layout Site F.X) (hl : ∀ a x y, F.v.rel a x y ↔ L.rel a x y)
 
 private def restricted (B : Set F.X) (hB : Box F.v B) : Layout Site B where
   rel := (F.cut B).v.rel

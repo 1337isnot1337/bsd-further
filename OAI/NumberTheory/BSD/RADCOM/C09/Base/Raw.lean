@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Cloth.Clear
@@ -17,16 +18,13 @@ section Definitions
 variable [Finite ι]
 
 /-- One choice of tagged product. -/
-def fabric (w : ι → ℝ) : L.Cloth ι :=
-  ⟨palette ι, w⟩
+def fabric (w : ι → ℝ) : L.Cloth ι := ⟨palette ι, w⟩
 
 /-- Volume in actual widths. -/
-def raw (E : Edges ι (Profile G)) (w : ι → ℝ) : ℝ :=
-  len ((fabric L w).sec E)
+def raw (E : Edges ι (Profile G)) (w : ι → ℝ) : ℝ := len ((fabric L w).sec E)
 
 /-- Volume in effective widths. -/
-def vol (E : Edges ι (Profile G)) (k : ι → ℝ) : ℝ :=
-  raw L E (k + E.cost)
+def vol (E : Edges ι (Profile G)) (k : ι → ℝ) : ℝ := raw L E (k + E.cost)
 
 lemma raw_nonneg (E : Edges ι (Profile G)) (w) : 0 ≤ raw L E w :=
   Cut.len_nonneg _

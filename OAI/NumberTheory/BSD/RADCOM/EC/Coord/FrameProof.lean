@@ -28,7 +28,6 @@ open CategoryTheory AG AG.Space Filter
 
 variable (E : Curve)
 
-
 lemma good_color (a : Color) {p} (hp : E.Good p) : (a.curve E).Good p := by
   cases a
   · exact hp
@@ -70,7 +69,6 @@ lemma nat_diag (hi : A.Integral True c) (hp : A.PosDef) (i) :
   obtain ⟨n,rfl⟩ := Int.eq_ofNat_of_zero_le hb'.le
   exact ⟨n, by exact_mod_cast hb', by exact_mod_cast hb⟩
 
-
 lemma dim_diagonal [WidthRank] (hi : A.Standard True c) (hp : A.PosDef)
     (hd : A.Diagonal) (n : ι → ℕ) (hn : ∀ i, (n i : ℝ) = A.diagonal i) :
     Module.finrank KB (E.width kbI c A).sects = ∏ i, n i := by
@@ -87,7 +85,6 @@ lemma width_diagonal (hd : A.Diagonal) (n : ι → ℕ) (hn : ∀ i, (n i : ℝ)
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [← hn, Int.floor_natCast, natCast_zsmul, Line.pull_nsmul]
   rfl
-
 
 variable [BandBasis] [BandAPI] [WidthRank]
 
@@ -285,16 +282,14 @@ lemma ok (ha : A.Width s) (hp : A.PosDefOn s) :
 public theorem proveFrameAPI : FrameAPI where
   ok E _ _ := E.ok
   rank E A s ha hp := by
-    obtain ⟨C,_,hC⟩ := E.ok ha hp
+    obtain ⟨C, _, hC⟩ := E.ok ha hp
     filter_upwards [hC, divFilter.eventually_pos, ha.allowed.eventually_doubled_sq]
       with D hf hD wi
-    have on : (D^2 • A).On s := by
-      rw [← Nat.cast_smul_eq_nsmul ℝ]; exact ha.on.smul _
-    have pos : (D^2 • A).PosDefOn s := by
+    have on : (D ^ 2 • A).On s := by rw [← Nat.cast_smul_eq_nsmul ℝ]; exact ha.on.smul _
+    have pos : (D ^ 2 • A).PosDefOn s := by
       rw [← Nat.cast_smul_eq_nsmul ℝ]; exact hp.smul (by positivity)
     rw [hf.toFor.rank_proj, dLine, wLine, WidthRank.finrank E kbI wi.standard on pos,
-      ← Nat.cast_smul_eq_nsmul ℝ, HMat.smul_restr, HMat.det_smul,
-      Nat.card_eq_fintype_card, Fintype.card_coe, abs_of_nonneg (by positivity),
-      Nat.cast_pow, ← pow_mul, mul_comm]
+      ← Nat.cast_smul_eq_nsmul ℝ, HMat.smul_restr, HMat.det_smul, Nat.card_eq_fintype_card,
+      Fintype.card_coe, abs_of_nonneg (by positivity), Nat.cast_pow, ← pow_mul, mul_comm]
 
 end OAI.NumberTheory.BSD.RADCOM.Curve

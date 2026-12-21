@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Add
@@ -17,17 +18,17 @@ namespace Diag
 universe u
 
 section
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
-  {W V D : Coh} [W.Here] [V.Here] [D.Here]
-  {G : QGroup} {F : W.Strong V} {L : Joint U V D}
-  {Φ : CoreAction W G} [Φ.Optimal]
+variable
+  [UPTheory]
+  {ι : Type u} [Small.{1} ι]
+  {U : Ultrafilter ι} {W V D : Coh} [W.Here] [V.Here] [D.Here]
+  {G : QGroup} {F : W.Strong V} {L : Joint U V D} {Φ : CoreAction W G} [Φ.Optimal]
 
 variable [FreeUl U] [Pack.Theory.{u}]
 
-
-theorem mul_seed {P Q : Pack F L} {t : Seed F L G} {c d B C}
-    (h : Bare Φ c P B) (k : t.Shows Φ d Q C) :
-    Bare Φ (c+d) (P*Q) (B*C) := by
+theorem mul_seed
+    {P Q : Pack F L} {t : Seed F L G} {c d B C} (h : Bare Φ c P B) (k : t.Shows Φ d Q C)
+    : Bare Φ (c + d) (P * Q) (B * C) := by
   obtain ⟨s, hs⟩ := h.exists_slide
   exact (hs.boost k).bare
 

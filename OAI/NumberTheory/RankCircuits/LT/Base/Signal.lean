@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Dispatch
 
@@ -15,8 +16,7 @@ structure Good (K : Type) [Field K] [NumberField K] (p : Nat.Primes) : Prop wher
   fixed : ∀ g ∈ inertia p, ∀ a : Emb K, loc p g • a = a
 
 abbrev B.diagU (r : Row) : Kˣ →* (B K r)ˣ := Units.map (B.diag r).toMonoidHom
-abbrev B.mapU (r : Row) (f : K →+* L) : (B K r)ˣ →* (B L r)ˣ :=
-  Units.map (B.map r f).toMonoidHom
+abbrev B.mapU (r : Row) (f : K →+* L) : (B K r)ˣ →* (B L r)ˣ := Units.map (B.map r f).toMonoidHom
 
 abbrev Ade.diagU : Kˣ →* (Ade K)ˣ := Units.map Ade.diag.toMonoidHom
 abbrev Ade.getU (r : Row) : (Ade K)ˣ →* (B K r)ˣ := Units.map (Ade.get r).toMonoidHom
@@ -34,29 +34,33 @@ abbrev postU (v : Spot K r) := Units.map v.post
 abbrev mapU {v : Spot K r} {w : Spot L r} (f : K →+* L) (h : w.under f = v) :=
   Units.map (map f h).toMonoidHom
 
-@[expose] def mass (v : Spot K r) (x : v.F) : ℝ := ‖x‖ ^ v.deg
+@[expose]
+def mass (v : Spot K r) (x : v.F) : ℝ := ‖x‖ ^ v.deg
 
 variable (v : Spot K (some p))
 
-@[expose] def size : ℕ := p.val ^ v.deg
+@[expose]
+def size : ℕ := p.val ^ v.deg
 
 def pi : v.Fˣ := Units.mk0 p.val (Nat.cast_ne_zero.mpr p.prop.ne_zero)
 
 @[simp] lemma coe_pi : (v.pi : v.F) = p.val := by rfl
 
-@[expose] def P : (Ade K)ˣ := v.place.postU v.pi
+@[expose]
+def P : (Ade K)ˣ := v.place.postU v.pi
 
 end Spot
 
-@[expose] def B.mass (x : B K r) : ℝ :=
-  ∏ a : Emb K, ‖x a‖
+@[expose]
+def B.mass (x : B K r) : ℝ := ∏ a : Emb K, ‖x a‖
 
-@[expose] def Ade.mass (x : (Ade K)ˣ) : ℝ :=
-  ∏ᶠ r : Row, (x.val r).mass
+@[expose]
+def Ade.mass (x : (Ade K)ˣ) : ℝ := ∏ᶠ r : Row, (x.val r).mass
 
-@[expose] def Ade.dial (K : Type) [Field K] [NumberField K] (t : ℝ) : (Ade K)ˣ :=
-  Ade.postU none (Units.map (algebraMap ℝ (B K none)).toMonoidHom
-    (Units.mk0 (Real.exp t) (Real.exp_ne_zero _)))
+@[expose]
+def Ade.dial (K : Type) [Field K] [NumberField K] (t : ℝ) : (Ade K)ˣ :=
+  Ade.postU none
+    (Units.map (algebraMap ℝ (B K none)).toMonoidHom (Units.mk0 (Real.exp t) (Real.exp_ne_zero _)))
 
 /-- Flight is always cyclic of prime degree. -/
 structure Flight (F E : Type) [Field F] [NumberField F] [Field E] [NumberField E] where
@@ -73,9 +77,10 @@ variable (t : Flight K L)
 abbrev job : L →+* L := t.σ.toRingHom
 
 /-- There is a moved spot above. In this case they will be permuted freely. -/
-@[expose] def Split (v : Spot K r) : Prop :=
-  ∃ w : Spot L r, w.under t.i = v ∧ w.under t.job ≠ w
+@[expose]
+def Split (v : Spot K r) : Prop := ∃ w : Spot L r, w.under t.i = v ∧ w.under t.job ≠ w
 
-@[expose] def stretch (v : Spot K r) : ℕ := if t.Split v then 1 else t.d
+@[expose]
+def stretch (v : Spot K r) : ℕ := if t.Split v then 1 else t.d
 
 end Flight

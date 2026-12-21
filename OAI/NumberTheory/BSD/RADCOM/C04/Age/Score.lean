@@ -80,7 +80,6 @@ lemma zero (hlo : C.lo = ⊥) : C.Score (fun _ => 0) 0 where
     simp only [not_le.mpr ht, ofPred_false, cut_zero, ↓reduceIte, ← hlo]
     exact C.empty
 
-
 lemma dil (h : C.Score z f) (ha : 0 ≤ a) : C.Score (fun r => a * z r) (dil a f) := by
   rcases ha.eq_or_lt with he | ha'
   · simpa only [← he, zero_mul, dil_zero_left] using zero h.lo_bot
@@ -98,7 +97,6 @@ variable [CutTheory X]
 end Score
 
 variable [IsFiniteMeasure μ]
-
 
 lemma exists_score [CutTheory X] (hlo : C.lo = ⊥)
     (h0 : ∀ᵐ r ∂μ, 0 ≤ z r)
@@ -203,7 +201,6 @@ lemma exists_score_strict [CutTheory X] (hlo : C.lo = ⊥)
     ∃ f, C.Score z f :=
   exists_score hlo h0 hz (Prechart.HasEvent.le_of_lt he)
 
-
 namespace Score
 
 /-- Integrate a weighted layer formula. -/
@@ -284,7 +281,6 @@ lemma pair_eq (h : C.Score z f) (i : C.Score w g) :
   · rw [layer, h.cut_nonpos ht, ite_eq_left ht, sub_self]
   · simp only [layer, ite_eq_right (not_le.mpr ht), sub_zero]
     rw [OAI.NumberTheory.HeckeWeil.AR.pair_comm, i.pair_ind_eq (h.has_cut ht)]
-
 
 lemma size_sq (h : C.Score z f) : size f ^ 2 = C.scale * ∫ r, (z r)^2 ∂μ := by
   simpa only [sq, pair_self] using h.pair_eq h

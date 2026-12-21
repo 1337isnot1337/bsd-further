@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Slide
@@ -17,8 +18,8 @@ open CategoryTheory AG C11EC
 
 variable {I : Type}
 
-@[expose] def zipWord (z : BVec) : ThetaWord I →+ MonoWord I :=
-  FreeAbelianGroup.map (zipChannel z)
+@[expose]
+def zipWord (z : BVec) : ThetaWord I →+ MonoWord I := FreeAbelianGroup.map (zipChannel z)
 
 lemma zipWord_of (z : BVec) (c : PairChannel I) :
     zipWord z (FreeAbelianGroup.of c) = FreeAbelianGroup.of (zipChannel z c) := by
@@ -77,9 +78,9 @@ private lemma line_iso {X : Space KB} {L M : Line X} (e : L.pic = M.pic) :
     simpa [Algebra.algebraMap_eq_smul_one] using hs,
     es.map _⟩
 
-theorem slides_word [CubeLaw] (T : ThetaWord I) :
-    Slides (wordLine T).bundle B 1 (zipWord B.w T) := by
-  obtain ⟨F,hF⟩ := slide_word_pic B T
+theorem slides_word [CubeLaw] (T : ThetaWord I)
+    : Slides (wordLine T).bundle B 1 (zipWord B.w T) := by
+  obtain ⟨F, hF⟩ := slide_word_pic B T
   refine ⟨F, fun n => ?_⟩
   rw [mul_one, Line.pull_bundle, Line.pull_bundle, Line.twist_bundle]
   apply line_iso

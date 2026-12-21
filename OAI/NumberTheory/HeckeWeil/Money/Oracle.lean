@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Money.Bags
 
@@ -14,19 +15,22 @@ public meta section
 namespace OAI.NumberTheory.HeckeWeil.Money
 open Bridge Search
 
-/-- Cross points, through which the additive and logarithmic layers directly
-interact. Particularly important for growth bounds. -/
+/--
+Cross points, through which the additive and logarithmic layers directly
+interact. Particularly important for growth bounds.
+-/
 def World.cross (w : World) : Array Nat := Id.run do
   let mut xs := #[]
   for i in w.live do
-    let x : Nat := match w.arena.op i with
+    let x : Nat :=
+      match w.arena.op i with
       | .log _ => i
       | .exp x => x
       | .rpow _ _ => (w.powers[i]?.map (·.id)).getD 0
       | _ => 0
     if x <= 1 then continue
     let x := if let .neg j := w.arena.op x then j else x
-    if w.links.contains x && !xs.contains x then xs := xs.push x
+    if w.links.contains x && ! xs.contains x then xs := xs.push x
   return xs
 
 structure Oracle where
@@ -38,8 +42,13 @@ structure Oracle where
 
 def Oracle.mkFor (w : World) (db : DB) : Oracle :=
   let fm := Thunk.mk fun _ => Bags.project w db.rows
-  ⟨w, db, w.cross, Thunk.mk (fun _ => Bags.bank fm.get.out),
-    Thunk.mk (fun _ => Bags.bank (Bags.extra w fm.get))⟩
+  ⟨
+    w,
+    db,
+    w.cross,
+    Thunk.mk (fun _ => Bags.bank fm.get.out),
+    Thunk.mk (fun _ => Bags.bank (Bags.extra w fm.get))
+  ⟩
 
 namespace Oracle
 
@@ -88,9 +97,20 @@ def wide (s : Sample) (xs : Array Nat) : Option Violation := do
       let stop := (p.b - q.b).floor
       if stop < -128 then continue
       let shift :=
-        if stop ≥ 128 then 128 else if stop ≥ 32 then 32
-        else if stop ≥ 8 then 8 else if stop ≥ -4 then 0
-        else if stop ≥ -8 then -8 else if stop ≥ -32 then -32 else -128
+        if stop ≥ 128 then
+          128
+        else if stop ≥ 32 then
+          32
+        else if stop ≥ 8 then
+          8
+        else if stop ≥ -4 then
+          0
+        else if stop ≥ -8 then
+          -8
+        else if stop ≥ -32 then
+          -32
+        else
+          -128
       if let some v := check p q shift then return v
   none
 
@@ -100,7 +120,8 @@ def pickM (o : Oracle) (strength : Nat) (sess : Session) : StateM Nat (Option Sp
   let val := sess.m.lp.val
   if let some r := o.db.urgent.find? (Rule.violated val) then return some { rule := r }
   if let some r := o.db.picker.find? (Rule.violated val) then return some { rule := r }
-  unless o.w.logs && strength > 0 do return none
+  unless o.w.logs && strength > 0 do
+    return none
   modify (· + 2 * o.w.ports.size + o.bank.get.size)
   let s := sample o.w val
   if let some v := o.bank.get.findSome? (Bags.tropical s) then return some (o.bridge v)

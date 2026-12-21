@@ -29,32 +29,35 @@ variable [DecidableEq I] [DecidableEq J] [DecidableEq K]
 variable [Transfer.IntervalTheorems]
 variable (e : J ⊕ K ≃ I) (A : (L.W J).Col) (B : (L.W K).Col)
 
-private theorem horizontal_freeze {n : Type} [Fintype n] {p : Pens n E.D.G.Cut}
-    (hp : p.Nonneg) (le : ∀ i, p.tgt i ≤ A.total.full) (x) :
-    ((L.hor (L.joint e A B) x).penalize (p.map (· * B.total.full))).slope =
-      ((L.hor A (L.left e * x)).penalize p).slope * ((L.display.cell B).h (L.right e * x)).slope := by
+private theorem horizontal_freeze
+    {n : Type} [Fintype n]
+    {p : Pens n E.D.G.Cut} (hp : p.Nonneg) (le : ∀ i, p.tgt i ≤ A.total.full)
+    (x)
+    : ((L.hor (L.joint e A B) x).penalize (p.map (· * B.total.full))).slope
+      = ((L.hor A (L.left e * x)).penalize p).slope
+        * ((L.display.cell B).h (L.right e * x)).slope := by
   have l := L.valid.form_amp (L.hm (L.left e * x)) A
   have r := L.valid.form_amp (L.hm (L.right e * x)) B
-  have h := Coh.TiltCompat.penalize_left l.bundle r.bundle hp
-    (fun i => by rw [l.eta]; exact le i)
+  have h := Coh.TiltCompat.penalize_left l.bundle r.bundle hp (fun i => by rw [l.eta]; exact le i)
   rw [r.eta] at h
   have s : ((L.display.cell B).h (L.right e * x)).slope = _ := L.slope_display ..
-  rw [hor, Realize.horizontal, joint, L.valid.ampObj_split, ← L.hm_left,
-      ← L.hm_right, s]
+  rw [hor, Realize.horizontal, joint, L.valid.ampObj_split, ← L.hm_left, ← L.hm_right, s]
   exact h
 
-private theorem cylinder (C : (L.W I).Col) (idx : (L.joint e A B).I ≃ C.I)
-    (rk : B.total.rk = 1) (z : (L.vd B).deg B.total.full = 0) :
-    ∃ m, (L.display.cell A).Cylinder (L.display.cell B) (L.display.cell C)
-      (L.left e) (L.right e) m := by
-  obtain ⟨f,h⟩ := L.twin _ C idx
+private theorem cylinder
+    (C : (L.W I).Col) (idx : (L.joint e A B).I ≃ C.I)
+    (rk : B.total.rk = 1) (z : (L.vd B).deg B.total.full = 0)
+    : ∃ m,
+      (L.display.cell A).Cylinder (L.display.cell B) (L.display.cell C) (L.left e) (L.right e)
+        m := by
+  obtain ⟨f, h⟩ := L.twin _ C idx
   have src : f.src = A.total * B.total := h.on.src
   have lenB : len B.total.full = 1 := rk
   let m (u : A.total.Lat) : C.total.Lat :=
     ⟨f.map (u.val * B.total.full), by rw [← h.on.tgt]; exact f.map_le_full _⟩
-  have mp {n : Type} (p : Pens n A.total.Lat) :
-      (p.map m).map Subtype.val =
-        ((p.map Subtype.val).map (· * B.total.full)).map f.map := rfl
+  have mp {n : Type} (p : Pens n A.total.Lat)
+      : (p.map m).map Subtype.val = ((p.map Subtype.val).map (· * B.total.full)).map f.map :=
+    rfl
   refine ⟨m, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · apply Subtype.ext
     change f.map (⊥ * _) = ⊥
@@ -76,7 +79,7 @@ private theorem cylinder (C : (L.W I).Col) (idx : (L.joint e A B).I ≃ C.I)
     change len (f.map (u.val * B.total.full)) = len u.val
     have le : u.val * B.total.full ≤ f.src.full := by
       rw [src, Ob.full_mul]; exact mul_le_mul_left u.property _
-    rw [h.iso.mono.len_map le,Cut.len_mul u.property le_rfl,lenB,mul_one]
+    rw [h.iso.mono.len_map le, Cut.len_mul u.property le_rfl, lenB, mul_one]
   · intro u hu
     exact (h.vertical 0).map ((L.boxed_quad e 0).reg_mul hu (L.full B))
   · intro u hu x
@@ -85,14 +88,14 @@ private theorem cylinder (C : (L.W I).Col) (idx : (L.joint e A B).I ≃ C.I)
       ((box.deg_mul hu (L.full B)).trans ?_)
     have g : (L.quat.probe (L.right e * x)).deg B B.total.full = 0 := by
       change ((L.vd B).deg _).quad _ = _
-      rw [z,HMat.zero_quad]
-    rw [g,lenB,mul_one,mul_zero,add_zero]
+      rw [z, HMat.zero_quad]
+    rw [g, lenB, mul_one, mul_zero, add_zero]
     rfl
   · intro n _ p Y hp reg hY t
-    rw [L.cell_P_test,L.cell_P_test,mp,(h.test _).P,
-      L.test_freeze e A B hY (v := p.map Subtype.val) hp reg,rk,mul_one]
+    rw [L.cell_P_test, L.cell_P_test, mp, (h.test _).P,
+      L.test_freeze e A B hY (v := p.map Subtype.val) hp reg, rk, mul_one]
   · intro n _ p hp _ x
-    rw [L.cell_slope_penalize,L.cell_slope_penalize,mp,(h.horizontal x).slope]
+    rw [L.cell_slope_penalize, L.cell_slope_penalize, mp, (h.horizontal x).slope]
     exact L.horizontal_freeze e A B (p := p.map Subtype.val) hp (fun i => (p.tgt i).property) x
 
 theorem display_base : L.display.Base where

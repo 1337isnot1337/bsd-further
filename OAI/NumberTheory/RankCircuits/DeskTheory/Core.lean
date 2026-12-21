@@ -9,11 +9,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
 
-
 namespace Flow.Ctx.Dom
 
-variable {F : Flow} {A B : Type} {c d e : Ctx F}
-  {f : c.Ω → A} {g : d.Ω → A} {h : e.Ω → A}
+variable {F : Flow} {A B : Type} {c d e : Ctx F} {f : c.Ω → A} {g : d.Ω → A} {h : e.Ω → A}
 
 lemma refl (c : Ctx F) (f : c.Ω → A) : c.Dom f c f :=
   ⟨subset_rfl, fun _ _ _ => le_rfl⟩
@@ -76,8 +74,9 @@ lemma ht_le (t : Ticket K α) : x.ht ≤ x.liquid t :=
 
 end
 
-variable {x : Desk P α} {y : Desk P β} {z : Desk P γ}
-         {f : α → A} {g : β → A} {h : γ → A} {F : Frame S} {n : F.M}
+variable
+  {x : Desk P α} {y : Desk P β} {z : Desk P γ} {f : α → A} {g : β → A} {h : γ → A} {F : Frame S}
+  {n : F.M}
 
 lemma Carries.refl (x : Desk P α) (f : α → A) : x.Carries f x f :=
   fun _ => .refl _ _

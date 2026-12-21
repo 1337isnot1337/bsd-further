@@ -9,8 +9,10 @@ public import Mathlib.NumberTheory.NumberField.Basic
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
-/-- Bundled number field inside our algebraic closure. `F : NF` coerces to type
-via `F.field : IntermediateField ℚ KB`, as well as set. -/
+/--
+Bundled number field inside our algebraic closure. `F : NF` coerces to type
+via `F.field : IntermediateField ℚ KB`, as well as set.
+-/
 structure NF where
   field : IntermediateField ℚ KB
   fd : FiniteDimensional ℚ field
@@ -72,8 +74,10 @@ def incl (h : F ≤ G) : F →ₐ[ℚ] G := IntermediateField.inclusion h
 
 def adjoin {S : Set KB} (h : S.Finite) : NF :=
   let := h.fintype
-  ⟨IntermediateField.adjoin ℚ S,
-    IntermediateField.finiteDimensional_adjoin fun _ _ => Algebra.IsIntegral.isIntegral _⟩
+  ⟨
+    IntermediateField.adjoin ℚ S,
+    IntermediateField.finiteDimensional_adjoin fun _ _ => Algebra.IsIntegral.isIntegral _
+  ⟩
 
 lemma adjoin_le {S} (h : Set.Finite S) : adjoin h ≤ F ↔ S ⊆ F :=
   IntermediateField.adjoin_le_iff

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Orbit
@@ -56,11 +57,10 @@ def far : AbsoluteValue X ℝ where
   toFun x := mag (qxp x).orderTop
   map_mul' x y := by rw [map_mul, orderTop_mul, mag_add]
   nonneg' _ := mag_nonneg _
-  eq_zero' _ := by
-    rw [← mag_top, mag_strictAnti.injective.eq_iff]; simp
+  eq_zero' _ := by rw [← mag_top, mag_strictAnti.injective.eq_iff]; simp
   add_le' x y :=
-    (far_na x y).trans (max_le (le_add_of_nonneg_right (mag_nonneg _))
-      (le_add_of_nonneg_left (mag_nonneg _)))
+    (far_na x y).trans
+      (max_le (le_add_of_nonneg_right (mag_nonneg _)) (le_add_of_nonneg_left (mag_nonneg _)))
 
 lemma far_def (x) : far x = mag (qxp x).orderTop := rfl
 

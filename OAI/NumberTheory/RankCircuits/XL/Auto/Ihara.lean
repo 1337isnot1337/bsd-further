@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.PrimeCusp
@@ -18,11 +19,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
-
 
 open scoped OnePoint
 
@@ -103,9 +102,9 @@ theorem ihara : Ihara where
   inject := by
     intro p t d q s u l hs hu e
     have h : SLFixed q s :=
-      SLFixed.of_pair hs (hu.neg) (by rw [smul_neg,eq_neg_iff_add_eq_zero]; exact e)
+      SLFixed.of_pair hs (hu.neg) (by rw [smul_neg, eq_neg_iff_add_eq_zero]; exact e)
     obtain rfl := h.vanish d l
     rw [zero_add, smul_eq_iff_eq_inv_smul, smul_zero] at e
-    exact ⟨rfl,e⟩
+    exact ⟨rfl, e⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Auto

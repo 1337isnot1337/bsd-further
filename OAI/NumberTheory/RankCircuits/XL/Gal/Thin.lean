@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Adj
@@ -9,11 +10,10 @@ namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
 open North
 
-
 variable {p : Nat.Primes}
 
 /-- At most p^n elements. -/
-def Thin (p : Nat.Primes) (n : ℕ) (X : Type) : Prop := Finite X ∧ Nat.card X ≤ (p : ℕ)^n
+def Thin (p : Nat.Primes) (n : ℕ) (X : Type) : Prop := Finite X ∧ Nat.card X ≤ (p : ℕ) ^ n
 
 namespace Thin
 

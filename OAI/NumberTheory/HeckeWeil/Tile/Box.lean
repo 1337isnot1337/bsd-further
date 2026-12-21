@@ -30,8 +30,7 @@ namespace Tile
 variable {K : Type} [Field K] [NumberField K]
 
 /-- Integral basis indices. -/
-abbrev I (K : Type) [Field K] [NumberField K] :=
-  Module.Free.ChooseBasisIndex ℤ (𝓞 K)
+abbrev I (K : Type) [Field K] [NumberField K] := Module.Free.ChooseBasisIndex ℤ (𝓞 K)
 
 variable (K)
 
@@ -39,12 +38,10 @@ lemma card_I : Fintype.card (I K) = Module.finrank ℚ K :=
   (Module.finrank_eq_card_basis (integralBasis K)).symm
 
 /-- Integral basis coordinates. -/
-def coord : 𝓞 K ≃+ (I K → ℤ) :=
-  (RingOfIntegers.basis K).equivFun.toAddEquiv
+def coord : 𝓞 K ≃+ (I K → ℤ) := (RingOfIntegers.basis K).equivFun.toAddEquiv
 
 /-- Minkowski embedding. -/
-def arch : 𝓞 K →+* mixedEmbedding.mixedSpace K :=
-  (mixedEmbedding K).comp (algebraMap (𝓞 K) K)
+def arch : 𝓞 K →+* mixedEmbedding.mixedSpace K := (mixedEmbedding K).comp (algebraMap (𝓞 K) K)
 
 /-- Same basis over ℝ. -/
 def lin : mixedEmbedding.mixedSpace K ≃L[ℝ] (I K → ℝ) :=
@@ -72,8 +69,7 @@ lemma norm_arch_le (x : 𝓞 K) (r : ℝ) :
 variable (K)
 
 /-- Coordinate distortion. -/
-def cd : ℝ :=
-  max 1 (max ‖(lin K).toContinuousLinearMap‖ ‖(lin K).symm.toContinuousLinearMap‖)
+def cd : ℝ := max 1 (max ‖(lin K).toContinuousLinearMap‖ ‖(lin K).symm.toContinuousLinearMap‖)
 
 lemma one_le_cd : 1 ≤ cd K := le_max_left ..
 
@@ -110,8 +106,7 @@ variable {n m : ℕ}
 lemma code_apply (x : 𝓞 K) (i) : code K n x i = coord K x i := rfl
 
 /-- Centered representatives. -/
-def read (a : Box K n) : 𝓞 K :=
-  (coord K).symm fun i => (a i).valMinAbs
+def read (a : Box K n) : 𝓞 K := (coord K).symm fun i => (a i).valMinAbs
 
 @[simp] lemma coord_read (a : Box K n) (i) :
     coord K (read a) i = (a i).valMinAbs :=

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.OnRing
 public import Mathlib.RingTheory.Ideal.Quotient.Basic
@@ -7,7 +8,6 @@ public import Mathlib.RingTheory.Ideal.Quotient.Basic
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Silk
-
 
 universe u
 variable {F : Type u} [Field F]

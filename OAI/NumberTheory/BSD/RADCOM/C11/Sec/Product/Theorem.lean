@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Prefix
@@ -47,22 +48,37 @@ lemma cell_readout {I L₁ L₂ L : Type*} [RankLat L₁] [RankLat L₂] [RankLa
 
 open Sheet C11EC
 
-public theorem sectionProduct [CodeFacts] [DeltaQuad] [DeltaCalls] [Clamp] [PrefixCell] :
-    SectionProduct where
-  cell {C} _ _ _ _ _ _ _ _ _ {V₁ V₂ V I₁ I₂ I Λ₁ Λ₂ Λ} _ _ _ _ _ _ _ _ _
-      {g₁ g₂ g e l f} hg {A₁ A₂ A} hA {X₁ Y₁} le₁ hx₁ hy₁ {X₂ Y₂} le₂ hx₂ hy₂ {X Y} hx hy x := by
+public theorem sectionProduct [CodeFacts] [DeltaQuad] [DeltaCalls] [Clamp] [PrefixCell]
+    : SectionProduct where
+  cell
+      {C} _ _ _ _ _ _ _ _ _
+      {V₁ V₂ V I₁ I₂ I Λ₁ Λ₂ Λ} _ _ _ _ _ _ _ _ _
+      {g₁ g₂ g e l f}
+      hg
+      {A₁ A₂ A}
+      hA
+      {X₁ Y₁}
+      le₁ hx₁ hy₁
+      {X₂ Y₂}
+      le₂ hx₂ hy₂
+      {X Y}
+      hx hy x := by
     have le : X ≤ Y := by
       rw [Subtype.mk_le_mk, hx, hy]
       exact f.map_mono (sup_le_sup le_rfl (mul_le_mul' le_rfl le₂))
-    have prefix_data (z : I → ℤ) :
-        PrefixCompat V₁ V₂ V f
-          (g₁.delta A₁ (z ∘ e ∘ Sum.inl))
-          (g₂.delta A₂ (z ∘ e ∘ Sum.inr))
-          (g.delta A z) :=
-      ⟨hg.on, hg.iso, g₁.delta_fullOn .., g₂.delta_fullOn .., g.delta_fullOn .., hg.total hA z,
-        fun F G _ _ _ _ ↦ hg.inclusion hA z F G⟩
-    have data (z : I → ℤ) := PrefixCell.convolution (prefix_data z) (A := X₁.val)
-      (B := Y₁.val) (A' := X₂.val) (B' := Y₂.val) le₁ le₂ (hx₁ _) (hy₁ _) (hx₂ _) (hy₂ _)
+    have prefix_data (z : I → ℤ) : PrefixCompat V₁ V₂ V f (g₁.delta A₁ (z ∘ e ∘ Sum.inl))
+        (g₂.delta A₂ (z ∘ e ∘ Sum.inr)) (g.delta A z) := ⟨
+      hg.on,
+      hg.iso,
+      g₁.delta_fullOn ..,
+      g₂.delta_fullOn ..,
+      g.delta_fullOn ..,
+      hg.total hA z,
+      fun F G _ _ _ _ ↦ hg.inclusion hA z F G
+    ⟩
+    have data (z : I → ℤ) :=
+      PrefixCell.convolution (prefix_data z) (A := X₁.val) (B := Y₁.val) (A' := X₂.val)
+        (B' := Y₂.val) le₁ le₂ (hx₁ _) (hy₁ _) (hx₂ _) (hy₂ _)
     rw [← hx, ← hy] at data
     have rx : (g.dLat A).Reg X := fun z ↦ (data z).1
     have ry : (g.dLat A).Reg Y := fun z ↦ (data z).2.1
@@ -74,8 +90,13 @@ public theorem sectionProduct [CodeFacts] [DeltaQuad] [DeltaCalls] [Clamp] [Pref
       (fun W ↦ (g₂.continuous_test_deg A₂ W).comp (continuous_pi fun _ ↦ continuous_apply _))
       (g.continuous_test_deg A) ?_ x rx ry
     intro z c
-    refine ⟨_, _, g₁.readout A₁ le₁ hx₁ hy₁ (z ∘ e ∘ Sum.inl) c,
-      g₂.readout A₂ le₂ hx₂ hy₂ (z ∘ e ∘ Sum.inr) c, ?_⟩
+    refine ⟨
+      _,
+      _,
+      g₁.readout A₁ le₁ hx₁ hy₁ (z ∘ e ∘ Sum.inl) c,
+      g₂.readout A₂ le₂ hx₂ hy₂ (z ∘ e ∘ Sum.inr) c,
+      ?_
+    ⟩
     rw [← (data z).2.2]
     exact g.readout A le rx ry z c
 

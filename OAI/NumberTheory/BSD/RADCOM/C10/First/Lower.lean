@@ -36,8 +36,7 @@ end Params
 namespace Frame
 variable (f : Frame D) {Y : s.N.Ob}
 
-def site (t : ℝ) : HMat f.I :=
-  f.X + t • f.B.cov
+def site (t : ℝ) : HMat f.I := f.X + t • f.B.cov
 
 variable [s.Law]
 

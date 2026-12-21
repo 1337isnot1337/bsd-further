@@ -5,5 +5,6 @@ public import OAI.NumberTheory.EllipticRank.Main
 import OAI.NumberTheory.EllipticRank.Production
 import OAI.NumberTheory.EllipticRank.Desk.Premium
 
-public theorem OAI.NumberTheory.BSD.RADCOM.rational_line : OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=
+public theorem OAI.NumberTheory.BSD.RADCOM.rational_line
+    : OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=
   (OAI.NumberTheory.EllipticRank.production OAI.NumberTheory.EllipticRank.Desk.luxury).1

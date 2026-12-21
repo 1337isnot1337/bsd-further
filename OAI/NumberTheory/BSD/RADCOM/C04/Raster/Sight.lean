@@ -19,7 +19,6 @@ open OAI.NumberTheory.HeckeWeil.AR Filter Topology First OAI.NumberTheory.ShaFin
 
 variable {s : Study} {x : TI} {β : ℝ} {B : Box}
 
-
 private lemma divide_gate {t u β δ : ℝ} (h : δ ≤ (u - t) / β) (r v : ℝ) :
     (r - u - v) / β + δ ≤ (r - t - v) / β :=
   (add_le_add le_rfl h).trans_eq (by ring)
@@ -87,7 +86,8 @@ lemma scale_le (i) (C : Set (s.tape i).Color) :
     (h.page i).dim.ratio_nonneg
 
 /-- Levelwise mask readout in the residual. -/
-@[expose] def atLevel (B : Box) (c : Find.Color s.E) (a : s.Patch) (β t : ℝ) : h.Y.L :=
+@[expose]
+def atLevel (B : Box) (c : Find.Color s.E) (a : s.Patch) (β t : ℝ) : h.Y.L :=
   h.Y.cone.lim (fun i => a.level (h.page i) (s.p.w x) B (colorsOf _ c) β (B.h - t))
 
 variable [GeometryAPI] {a : s.Patch} {q : s.Addr}

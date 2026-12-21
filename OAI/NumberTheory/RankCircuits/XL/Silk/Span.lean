@@ -32,10 +32,10 @@ def latt : CompleteLattice (Span F) := inferInstanceAs (CompleteLattice (Submodu
 
 /-- Parameterize lattice by specified operations, using equalities. -/
 @[reducible, expose]
-def copyCL {α : Type*} (L : CompleteLattice α)
-    (le : α → α → Prop) (sup : α → α → α) (bot : α)
-    (eqs : le = L.le ∧ sup = L.sup ∧ bot = L.bot) :
-    CompleteLattice α :=
+def copyCL
+    {α : Type*} (L : CompleteLattice α) (le : α → α → Prop) (sup : α → α → α) (bot : α)
+    (eqs : le = L.le ∧ sup = L.sup ∧ bot = L.bot)
+    : CompleteLattice α :=
   L.copy le eqs.1 L.top rfl bot eqs.2.2 sup eqs.2.1 L.inf rfl L.sSup rfl L.sInf rfl
 
 lemma lattEqs :
@@ -43,11 +43,9 @@ lemma lattEqs :
     (fun A B : Span F => A + B) = latt.sup ∧
     (0 : Span F) = latt.bot := ⟨rfl, rfl, rfl⟩
 
-instance : CompleteLattice (Span F) :=
-  copyCL latt _ _ _ lattEqs
+instance : CompleteLattice (Span F) := copyCL latt _ _ _ lattEqs
 
-instance : AddSubgroupClass (Span F) F :=
-  inferInstanceAs (AddSubgroupClass (Submodule ℤ F) F)
+instance : AddSubgroupClass (Span F) F := inferInstanceAs (AddSubgroupClass (Submodule ℤ F) F)
 
 instance : IsConcreteLE (Span F) F := ⟨Iff.rfl⟩
 
@@ -57,7 +55,8 @@ instance : CanonicallyOrderedAdd (Span F) := inferInstanceAs (CanonicallyOrdered
 instance : IsOrderedRing (Span F) := inferInstanceAs (IsOrderedRing (Submodule ℤ F))
 instance : NoZeroDivisors (Span F) := inferInstanceAs (NoZeroDivisors (Submodule ℤ F))
 instance : Nontrivial (Span F) := inferInstanceAs (Nontrivial (Submodule ℤ F))
-@[no_expose] instance : Div (Span F) := inferInstanceAs (Div (Submodule ℤ F))
+@[no_expose]
+instance : Div (Span F) := inferInstanceAs (Div (Submodule ℤ F))
 
 variable {A B C : Span F} {x y : F} {ι : Sort*}
 
@@ -65,14 +64,14 @@ variable {A B C : Span F} {x y : F} {ι : Sort*}
 lemma ext (h : ∀ x, x ∈ A ↔ x ∈ B) : A = B := SetLike.ext h
 
 /-- Construct from a predicate. -/
-def ofPred (P : F → Prop) (zero : P 0) (sub : ∀ ⦃x y⦄, P x → P y → P (x - y)) :
-    Span F :=
+def ofPred (P : F → Prop) (zero : P 0) (sub : ∀ ⦃x y⦄, P x → P y → P (x - y)) : Span F :=
   let neg {x} (h : P x) : P (-x) := zero_sub x ▸ sub zero h
-  let G : AddSubgroup F :=
-    { carrier := {x | P x}
-      zero_mem' := zero
-      neg_mem' := neg
-      add_mem' := fun {x y} h g => sub_neg_eq_add x y ▸ sub h (neg g) }
+  let G : AddSubgroup F := {
+    carrier := {x | P x}
+    zero_mem' := zero
+    neg_mem' := neg
+    add_mem' := fun {x y} h g => sub_neg_eq_add x y ▸ sub h (neg g)
+  }
   G.toIntSubmodule
 
 lemma mem_ofPred {P : F → Prop} {zero sub} : x ∈ ofPred P zero sub ↔ P x := Iff.rfl

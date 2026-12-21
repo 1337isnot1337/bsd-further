@@ -55,10 +55,9 @@ variable (C : Prechart L μ)
 /-- Close a prechart under limits. -/
 inductive Ext : Set Ω → L → Prop
   | base {e x} : C.Has e x → Ext e x
-  | lim {e : ℕ → Set Ω} {x : ℕ → L} {f y} :
-      (∀ n, Ext (e n) (x n)) →
-      (∀ᵐ r ∂μ, ∀ᶠ n in atTop, r ∈ e n ↔ r ∈ f) →
-      Tendsto x atTop (𝓝 y) → Ext f y
+  | lim {e : ℕ → Set Ω} {x : ℕ → L} {f y}
+    : (∀ n, Ext (e n) (x n)) → (∀ᵐ r ∂μ, ∀ᶠ n in atTop, r ∈ e n ↔ r ∈ f) → Tendsto x atTop (𝓝 y)
+      → Ext f y
 
 namespace Ext
 
@@ -132,7 +131,6 @@ lemma Has.extend {C : Prechart L μ} {e x} (h : C.Has e x) : C.extend.Has e x :=
   Ext.base h
 
 end Prechart
-
 
 namespace Prechart
 

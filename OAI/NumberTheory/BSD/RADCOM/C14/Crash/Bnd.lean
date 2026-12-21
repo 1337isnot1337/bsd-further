@@ -14,7 +14,8 @@ We use the exponential moment bound from `OAI.NumberTheory.ShaFiniteness.Edge.Ti
 
 noncomputable section
 
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness MeasureTheory ProbabilityTheory Real Filter Topology
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness MeasureTheory ProbabilityTheory
+  Real Filter Topology
 open scoped unitInterval
 
 namespace OAI.NumberTheory.ShaFiniteness.Edge.Bnd

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Galois
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Hit
@@ -29,8 +30,7 @@ private lemma size_sz_le {r} (v : Abs r) (x) :
   rw [geoSlack_clip]
   exact E.clip_mono _ (Real.add_one_le_exp _ |>.trans' (le_add_of_nonneg_right zero_le_one))
 
-private def wallAt (P : Site E) (d : ℕ) :=
-  E.thetaDeck d (-(E.points KB P)) (E.sz KB ^ d)
+private def wallAt (P : Site E) (d : ℕ) := E.thetaDeck d (-(E.points KB P)) (E.sz KB ^ d)
 
 private lemma paid_wallAt [CubeLaw] {P : Site E} {d : ℕ}
     (hL : 0 < L) (hP : P ∈ E.grid L) (hd : L^2 ∣ d) :
@@ -66,14 +66,14 @@ structure Mortar (g L N : ℕ) (b : WallId → Site E) (w : WI) where
   line : Line (Box E (Fin g))
   sec : (Box E (Fin g)).Fn
   tracks : Tracks line (N • wallWidth g w)
-  paid : Paid E (ok b) line sec (N * ((total w * szRate E) / L^2))
-  high {q : Ask E g} {x} (hx : Reaches x q) :
-    High (rd x sec) (N * offset L b w q)
-  low {r : Chart g} (J : Twin r) {q : Ask E g} {a} {x}
-    (h : q.Attached r a) (hv : q.Valid) (hx : Reaches x q)
+  paid : Paid E (ok b) line sec (N * ((total w * szRate E) / L ^ 2))
+  high {q : Ask E g} {x} (hx : Reaches x q) : High (rd x sec) (N * offset L b w q)
+  low
+    {r : Chart g} (J : Twin r)
+    {q : Ask E g} {a} {x} (h : q.Attached r a) (hv : q.Valid) (hx : Reaches x q)
     {p D z} (hz : Spins z a.active p D)
-    (k : Fin g → Site E) (e : x = act J.mat z + fun i => rise (k i)) :
-    Low (rd x sec) (N * offset L b w q)
+    (k : Fin g → Site E) (e : x = act J.mat z + fun i => rise (k i))
+    : Low (rd x sec) (N * offset L b w q)
 
 variable {N : ℕ} {w : WI} {b : WallId → Site E}
 

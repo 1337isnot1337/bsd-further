@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Probe
@@ -41,11 +42,9 @@ end Transpose
 
 namespace IsMat
 
-def shiftCost (L : Line (mp I)) (y z : X ⟶ mp I) : Line X :=
-  -(L.pull z + Psum z y)
+def shiftCost (L : Line (mp I)) (y z : X ⟶ mp I) : Line X := -(L.pull z + Psum z y)
 
-def shiftVar (z : X ⟶ mp I) : (mp I).prod X ⟶ mp I :=
-  fst _ _ + (snd _ _ ≫ z)
+def shiftVar (z : X ⟶ mp I) : (mp I).prod X ⟶ mp I := fst _ _ + (snd _ _ ≫ z)
 
 omit [Fintype I] in
 lemma vary_shiftVar (z : X ⟶ mp I) {S : Type} [CommRing S] (q : FiberPt X S) :

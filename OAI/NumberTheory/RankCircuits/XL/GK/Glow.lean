@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Arc
@@ -19,9 +20,9 @@ open PowerSeries hiding X
 open LaurentSeries (HasSumAt Represents)
 
 def Glow (N : ℕ) (g : ℂ⟦X⟧) (A : ℝ) : Prop :=
-  ∃ f : ℍ → ℂ, (∀ τ, HasSumAt (g:ℂ⸨X⸩) (q N τ) (f τ)) ∧
-    (∀ τ, f (skew N • τ) = f τ) ∧
-    (∀ τ : ℍ, τ.im = 1/N^5 → ‖f τ‖ ≤ Real.exp A)
+  ∃ f : ℍ → ℂ,
+    (∀ τ, HasSumAt (g : ℂ⸨X⸩) (q N τ) (f τ)) ∧ (∀ τ, f (skew N • τ) = f τ)
+      ∧ (∀ τ : ℍ, τ.im = 1 / N ^ 5 → ‖f τ‖ ≤ Real.exp A)
 
 variable {N : ℕ} {g h : ℂ⟦X⟧} {A B : ℝ}
 

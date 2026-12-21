@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Pressure
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.ReplayInside
@@ -11,11 +12,10 @@ set_option linter.unusedSectionVars false
 open Sheet OAI.NumberTheory.HeckeWeil.AR Set
 noncomputable section
 
-variable {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length]
-  [C.Ab] [C.Biexact] [C.ProductLength] [C.Complete]
-  {X Y Z : C.Ob} {f : C.Arr} {D G : Deg C.Cut ℝ} {r : C.Cut → Prop}
-  (F : Freezes X Y Z f D r G) {a b u v x y : C.Cut}
-
+variable
+  {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.Ab] [C.Biexact] [C.ProductLength] [C.Complete]
+  {X Y Z : C.Ob} {f : C.Arr} {D G : Deg C.Cut ℝ} {r : C.Cut → Prop} (F : Freezes X Y Z f D r G)
+  {a b u v x y : C.Cut}
 
 namespace Freezes
 

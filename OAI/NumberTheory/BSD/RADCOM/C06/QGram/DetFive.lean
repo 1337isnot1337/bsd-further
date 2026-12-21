@@ -12,8 +12,8 @@ open Equiv
 variable {A B R : Type*} [CommRing R]
 
 /-- Pair symbol satisfying Plücker. -/
-@[expose] def Plucker (p : A → A → R) : Prop :=
-  ∀ x y z w, p x y * p z w + p x z * p y w + p x w * p y z = 0
+@[expose]
+def Plucker (p : A → A → R) : Prop := ∀ x y z w, p x y * p z w + p x z * p y w + p x w * p y z = 0
 
 namespace Plucker
 
@@ -32,8 +32,8 @@ private lemma six (h : Plucker p) (a b c x y z : A) :
 variable {ι : Type*} [DecidableEq ι]
 
 private def sext (i j k : ι) (f : Perm ι → R) : R :=
-  (f 1 + f (swap i j * swap j k) + f (swap j k * swap i j)) +
-  (f (swap i j) + f (swap i k) + f (swap j k))
+  (f 1 + f (swap i j * swap j k) + f (swap j k * swap i j))
+    + (f (swap i j) + f (swap i k) + f (swap j k))
 
 open Finset
 
@@ -70,8 +70,9 @@ private lemma sext_prod (h : Plucker p) (x y : ι → A)
     intro t hi hj hk
     simp [Perm.mul_apply, swap_apply_of_ne_of_ne, hi, hj, hk]
 
-private noncomputable def D (p : A → A → R) (q : B → B → R)
-    (x x' : ι → A) (y y' : ι → B) (σ : Perm ι) : R :=
+private noncomputable def D
+    (p : A → A → R) (q : B → B → R) (x x' : ι → A) (y y' : ι → B) (σ : Perm ι)
+    : R :=
   (Matrix.of (fun i j => p (x i) (x' (σ j)) * q (y i) (y' j))).det
 
 variable (x x' : ι → A) (y y' : ι → B)
@@ -115,17 +116,20 @@ private lemma edge_zero (f : Fin 5 → Fin 5 → R)
       h 0 3 4 (by decide) (by decide) + h 1 2 3 (by decide) (by decide) +
       h 1 2 4 (by decide) (by decide) + h 1 3 4 (by decide) (by decide))
 
-/-- Clearing the factors from the triangle and edge identities works over
-any commutative ring, including the quotient by a vector's annihilator. -/
-theorem twelve_det_five (hp : Plucker p) (hq : Plucker q)
-    (hι : 5 ≤ Fintype.card ι) :
-    12 * (Matrix.of (fun i j => p (x i) (x' j) * q (y i) (y' j))).det = 0 := by
+/--
+Clearing the factors from the triangle and edge identities works over
+any commutative ring, including the quotient by a vector's annihilator.
+-/
+theorem twelve_det_five (hp : Plucker p) (hq : Plucker q) (hι : 5 ≤ Fintype.card ι)
+    : 12 * (Matrix.of (fun i j => p (x i) (x' j) * q (y i) (y' j))).det = 0 := by
   obtain ⟨ι₀⟩ : Nonempty (Fin 5 ↪ ι) := Function.Embedding.nonempty_of_card_le (by simpa)
   let x'' := x' ∘ swap (ι₀ 0) (ι₀ 1)
-  have h := edge_zero (R := R)
-    (fun i j => 2 * D p q x x'' y y' (swap (ι₀ i) (ι₀ j)))
-    (fun i j k hij hjk => tri x x'' y y' hp hq
-      (ι₀.injective.ne hij.ne) (ι₀.injective.ne (hij.trans hjk).ne) (ι₀.injective.ne hjk.ne))
+  have h :=
+    edge_zero (R := R)
+      (fun i j => 2 * D p q x x'' y y' (swap (ι₀ i) (ι₀ j)))
+      (fun i j k hij hjk =>
+        tri x x'' y y' hp hq (ι₀.injective.ne hij.ne) (ι₀.injective.ne (hij.trans hjk).ne)
+          (ι₀.injective.ne hjk.ne))
   rw [← mul_assoc, show (6 : R) * 2 = 12 by ring] at h
   simpa [D, x''] using h
 
@@ -134,19 +138,19 @@ end Plucker
 variable {M : Type*} [AddCommGroup M] [Module R M]
 
 /-- Plücker relation as an operator identity on `m`. -/
-@[expose] def PluckerAt (m : M) (p : A → A → R) : Prop :=
+@[expose]
+def PluckerAt (m : M) (p : A → A → R) : Prop :=
   ∀ x y z w, (p x y * p z w + p x z * p y w + p x w * p y z) • m = 0
 
-theorem PluckerAt.det_five [IsAddTorsionFree M]
-    {m : M} {p : A → A → R} {q : B → B → R}
-    (hp : PluckerAt m p) (hq : PluckerAt m q)
+theorem PluckerAt.det_five
+    [IsAddTorsionFree M]
+    {m : M} {p : A → A → R} {q : B → B → R} (hp : PluckerAt m p) (hq : PluckerAt m q)
     {ι : Type*} [DecidableEq ι] [Fintype ι]
-    (x x' : ι → A) (y y' : ι → B) (hι : 5 ≤ Fintype.card ι) :
-    (Matrix.of (fun i j => p (x i) (x' j) * q (y i) (y' j))).det • m = 0 := by
+    (x x' : ι → A) (y y' : ι → B) (hι : 5 ≤ Fintype.card ι)
+    : (Matrix.of (fun i j => p (x i) (x' j) * q (y i) (y' j))).det • m = 0 := by
   let I : Ideal R := LinearMap.ker (LinearMap.toSpanSingleton R M m)
   let π := Ideal.Quotient.mk I
-  have h0 (r : R) : π r = 0 ↔ r • m = 0 :=
-    Ideal.Quotient.eq_zero_iff_mem.trans LinearMap.mem_ker
+  have h0 (r : R) : π r = 0 ↔ r • m = 0 := Ideal.Quotient.eq_zero_iff_mem.trans LinearMap.mem_ker
   have hp' : Plucker (fun i j => π (p i j)) := fun i j k l => by
     simpa only [map_add, map_mul] using (h0 _).mpr (hp i j k l)
   have hq' : Plucker (fun i j => π (q i j)) := fun i j k l => by
@@ -183,18 +187,17 @@ private lemma off_diag (σ : Perm (Option ι)) (hσ : σ ∉ Set.range (swap non
 
 open Finset
 
-/-- For the Casimir application: isolate surviving terms when the determinant is
-sparse under a functional. -/
+/--
+For the Casimir application: isolate surviving terms when the determinant is
+sparse under a functional.
+-/
 theorem diag_eq_sum_of_det
     {S : Type*} [AddCommGroup S] [Fintype ι]
-    (m : Matrix (Option ι) (Option ι) R)
-    (f : R →+ S)
-    (hd : f m.det = 0)
-    (hs : ∀ (σ : Perm (Option ι)) (i j : ι), i ≠ j → σ (some i) = some j →
-      f (∏ k, m (σ k) k) = 0) :
-    f (m none none * ∏ k : ι, m (some k) (some k)) =
-      ∑ i : ι, f ((m (some i) none * m none (some i)) *
-        ∏ k ∈ univ.erase i, m (some k) (some k)) := by
+    (m : Matrix (Option ι) (Option ι) R) (f : R →+ S) (hd : f m.det = 0)
+    (hs : ∀ (σ : Perm (Option ι)) (i j : ι), i ≠ j → σ (some i) = some j → f (∏ k, m (σ k) k) = 0)
+    : f (m none none * ∏ k : ι, m (some k) (some k))
+      = ∑ i : ι, f ((m (some i) none * m none (some i)) *
+          ∏ k ∈ univ.erase i, m (some k) (some k)) := by
   let g := fun σ : Perm (Option ι) => f ((Perm.sign σ) • ∏ k, m (σ k) k)
   have hz : ∑ i, g (swap none i) = 0 := by
     rw [← hd, Matrix.det_apply, map_sum]
@@ -206,14 +209,13 @@ theorem diag_eq_sum_of_det
       dsimp only [g]
       rw [Units.smul_def, map_zsmul, hs σ i j ne eq, smul_zero]
   rw [Fintype.sum_option] at hz
-  have hdiag : g (swap none none) =
-      f (m none none * ∏ k : ι, m (some k) (some k)) := by
+  have hdiag : g (swap none none) = f (m none none * ∏ k : ι, m (some k) (some k)) := by
     simp [g, Fintype.prod_option]
   rw [← hdiag, eq_neg_of_add_eq_zero_left hz, ← sum_neg_distrib]
   refine sum_congr rfl fun i _ => ?_
   dsimp only [g]
-  rw [Perm.sign_swap (by simp), Fintype.prod_option,
-    ← univ.mul_prod_erase _ (mem_univ i), swap_apply_left, swap_apply_right, ← mul_assoc]
+  rw [Perm.sign_swap (by simp), Fintype.prod_option, ← univ.mul_prod_erase _ (mem_univ i),
+    swap_apply_left, swap_apply_right, ← mul_assoc]
   rw [Units.smul_def, Units.val_neg, Units.val_one, neg_smul, one_smul, map_neg, neg_neg]
   congr 2
   refine prod_congr rfl fun k hk => ?_

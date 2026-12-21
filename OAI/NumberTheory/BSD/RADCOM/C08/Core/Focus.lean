@@ -25,8 +25,7 @@ variable {W : Coh} {G : QGroup} {R : Rotor W G}
 variable {T : Kernel W G} {F P Q : Profile G} {z : Z G}
 variable {M Y : W.G.Cut} {ε : ℝ}
 
-private def fee (F : Profile G) (z : Z G) (ε : ℝ) :=
-  ε / 8 * z.R * F.mass
+private def fee (F : Profile G) (z : Z G) (ε : ℝ) := ε / 8 * z.R * F.mass
 
 private structure Batch (T : Kernel W G) (F : Profile G) (z : Z G) (ε : ℝ) : Prop where
   lsc : F.Lsc
@@ -38,11 +37,10 @@ private structure Batch (T : Kernel W G) (F : Profile G) (z : Z G) (ε : ℝ) : 
   close : |F.comass - z.R * F.mass| ≤ ε * z.R * F.mass
   reg : W.Reg T.obj (T.ker F)
   rank : len (T.ker F) = T.width - F.mass
-  cost : -W.deg T.obj (T.ker F) ≤ z.R * T.width * F.mass + fee F z ε
-  cash (u : ℝ) : 0 ≤ u → u ≤ T.width →
-    z.R * u * F.mass ≤ F.comass * (u - F.mass) + fee F z ε
-  ceiling {Y : W.G.Cut} : W.Reg T.obj Y → T.ker F ≤ Y →
-    z.R * T.width * (T.width - len Y) + W.deg T.obj Y ≤ fee F z ε
+  cost : - W.deg T.obj (T.ker F) ≤ z.R * T.width * F.mass + fee F z ε
+  cash (u : ℝ) : 0 ≤ u → u ≤ T.width → z.R * u * F.mass ≤ F.comass * (u - F.mass) + fee F z ε
+  ceiling {Y : W.G.Cut}
+    : W.Reg T.obj Y → T.ker F ≤ Y → z.R * T.width * (T.width - len Y) + W.deg T.obj Y ≤ fee F z ε
 
 /-- Thinness controls mass (by a local step) and comass ratio. Arrange
 all these errors at once. -/

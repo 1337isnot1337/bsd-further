@@ -34,8 +34,8 @@ open OAI.NumberTheory.HeckeWeil.AR Energy
 /-- Read moment data on an interval by scaling. -/
 structure Readout {L : Type*} [RankLat L] (D : Deg L ℝ) (X Y : L) (c : ℝ) (a : SLaw) : Prop where
   mass : a.mass = len Y - len X
-  degree : D.deg Y - D.deg X = c^2 * a.moment
-  variance [Fact (X ≤ Y)] : (D.interval X Y).variance = (((c^2)^2 : ℝ) : EReal) * a.VarE
+  degree : D.deg Y - D.deg X = c ^ 2 * a.moment
+  variance [Fact (X ≤ Y)] : (D.interval X Y).variance = (((c ^ 2) ^ 2 : ℝ) : EReal) * a.VarE
 
 section
 
@@ -65,7 +65,8 @@ end
 namespace Grid
 open C11EC Sheet Set
 
-variable {C : Sheet} [C.Linear KB] [C.Length]
+variable
+  {C : Sheet} [C.Linear KB] [C.Length]
   {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I]
   (g : Grid V I Λ) (A : Atlas I Λ)
 

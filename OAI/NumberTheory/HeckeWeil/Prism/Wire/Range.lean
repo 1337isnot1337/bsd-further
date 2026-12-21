@@ -69,8 +69,7 @@ variable [Nonempty R]
 def fieldTest (x y) := signal x v.B - signal y (-v.B)
 
 /-- Comparison integral. -/
-def readout (x y) :=
-  rexp (v.Rlog + v.δ) * ∫ z in v.cut, v.fieldTest x y z ∂bose
+def readout (x y) := rexp (v.Rlog + v.δ) * ∫ z in v.cut, v.fieldTest x y z ∂bose
 
 lemma throw_limit [Finite R] (x y) :
     Tendsto (fun J =>

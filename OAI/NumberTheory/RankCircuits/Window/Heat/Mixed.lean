@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 variable (S : Set Nat.Primes)
 
 def mass (d : ℝ) : ℝ := ∑ q ∈ patch S d, weight q
@@ -88,8 +87,7 @@ lemma mixed_local (D : ℝ) {ε : ℝ} (he : 0 < ε) :
   nlinarith
 
 /-- Common bound for the ordinary and clipped kernels. -/
-def MixedBound (d B : ℝ) : Prop :=
-  |K S θ d| ≤ B ∧ ∀ a b, |mixed S θ d a b| ≤ B
+def MixedBound (d B : ℝ) : Prop := |K S θ d| ≤ B ∧ ∀ a b, |mixed S θ d a b| ≤ B
 
 lemma MixedBound.mono {S θ d B B'} (h : MixedBound S θ d B) (hh : B ≤ B') :
     MixedBound S θ d B' :=

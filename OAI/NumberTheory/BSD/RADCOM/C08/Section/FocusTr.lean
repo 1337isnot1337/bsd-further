@@ -21,7 +21,6 @@ variable {W : Coh} [W.Metric] {G : QGroup}
 namespace CoreAction.Code
 variable {Φ : CoreAction W G} [Φ.PScaling] {A : W.C.Ob} {a b : W.G.Cut}
 
-
 private lemma scale {S T : W.C.Ob} (hS : W.Bundle S) (hT : W.Bundle T)
     (z : Z G) (e : ∀ t, (W.D T).H (z.R * t) = z.R * (W.D S).H t) :
     W.slope T = (W.slope S).dilate z.R := by
@@ -43,12 +42,13 @@ lemma slope_tr_pre (ha : Φ.Code A a) (z : Z G) :
   refine scale ha.reg.bundle_pre (ha.tr z).reg.bundle_pre z fun t => ?_
   rw [(ha.tr z).reg.H_pre, ha.reg.H_pre, ha.H_tr_le]
 
-
 end CoreAction.Code
 
 namespace Kernel.GoodFocus
 
-variable [W.Strict] {R : Rotor W G} [R.KernelRules] [R.action.PScaling]
+variable
+  [W.Strict]
+  {R : Rotor W G} [R.KernelRules] [R.action.PScaling]
   {T : Kernel W G} {F : Profile G} {z : Z G} {M : W.G.Cut} {ε : ℝ}
 
 lemma tr (h : T.GoodFocus F z M ε) (hT : T.Input R)

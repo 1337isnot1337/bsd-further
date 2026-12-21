@@ -100,8 +100,8 @@ end Better
 
 end Emb
 
-theorem extend_ready [Theory] {N} (h : P.Input N) (hs : P.Standard) :
-    ∃ Q : Carpet S, Q.Input N ∧ Q.Ready ∧ Q.Upper ∧ ∃ e : P.Emb Q, e.Better := by
+theorem extend_ready [Theory] {N} (h : P.Input N) (hs : P.Standard)
+    : ∃ Q : Carpet S, Q.Input N ∧ Q.Ready ∧ Q.Upper ∧ ∃ e : P.Emb Q, e.Better := by
   obtain ⟨Q, hQ, hu, e, he⟩ := Theory.extend h
   exact ⟨Q, hQ, hQ.ready (he.standard hs), hu, e, he⟩
 

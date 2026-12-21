@@ -14,8 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Walk
 open Filter Set Topology
 
 /-- Upper right slope bound. -/
-def Upper (f : ℝ → ℝ) (t c : ℝ) : Prop :=
-  ∀ b > c, ∀ᶠ h in 𝓝[>] (0 : ℝ), f (t+h) - f t ≤ h*b
+def Upper (f : ℝ → ℝ) (t c : ℝ) : Prop := ∀ b > c, ∀ᶠ h in 𝓝[>] (0 : ℝ), f (t+h) - f t ≤ h*b
 
 namespace Upper
 variable {f g : ℝ → ℝ} {t c d a : ℝ}
@@ -61,11 +60,12 @@ lemma segment (ht : 0 ≤ t) (hf : ContinuousOn f (Icc 0 t))
 
 end Upper
 
-
 variable {J : Type*} [Fintype J]
 
-/-- On the ray, the distinguished function f (and auxiliary g's)
-decrease; f has an upper slope bound involving the tuple. -/
+/--
+On the ray, the distinguished function f (and auxiliary g's)
+decrease; f has an upper slope bound involving the tuple.
+-/
 structure Decay (b k : ℝ) (w : J → ℝ) (f : ℝ → ℝ) (g : J → ℝ → ℝ) : Prop where
   cont : ContinuousOn f (Ici 0)
   anti : AntitoneOn f (Ici 0)

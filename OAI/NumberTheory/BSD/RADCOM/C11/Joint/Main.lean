@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Service
@@ -17,7 +18,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Energy.Two
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
 universe u
-variable {β : Beta} {R S : Type} [Fintype R] [DecidableEq R] [Fintype S] [DecidableEq S]
+variable
+  {β : Beta} {R S : Type} [Fintype R] [DecidableEq R] [Fintype S] [DecidableEq S]
   {L : Type u} [RankLat L]
   {d : Deg L (β.Form R)} {g : Deg L ((1 : Beta).Form S)}
 
@@ -25,9 +27,11 @@ local notation "L₁" => β.Form R
 local notation "L₂" => Beta.Form 1 S
 
 open Deg
-variable [CompareGrade.{u}] {e : β.Euler R} {r : (1 : Beta).Euler S} {m : Mix β R S}
-    (h : Forward d g m) (hd : d.EIGood e) (hg : g.EIGood r)
-    {c : FChain L} (hc : (degree d g).ChainReg c)
+variable
+  [CompareGrade.{u}]
+  {e : β.Euler R} {r : (1 : Beta).Euler S} {m : Mix β R S}
+  (h : Forward d g m) (hd : d.EIGood e) (hg : g.EIGood r)
+  {c : FChain L} (hc : (degree d g).ChainReg c)
 include h hd hg hc
 
 lemma Forward.energy_left {X : L₁} (hx : 0 ≤ X) :
@@ -59,20 +63,20 @@ end OAI.NumberTheory.BSD.RADCOM.Energy.Two
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 
 open Sheet Energy OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
-variable {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Linear KB] {W : C.Ob}
-  {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
-  {g : Grid W I Λ} (A : Atlas I Λ)
-variable [C.Tensor] [C.Rectangle] {σ : Type} [Fintype σ] [DecidableEq σ]
-  {w : Raw W σ} {β : Beta}
+variable
+  {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Linear KB]
+  {W : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+  {g : Grid W I Λ}
+  (A : Atlas I Λ)
+variable [C.Tensor] [C.Rectangle] {σ : Type} [Fintype σ] [DecidableEq σ] {w : Raw W σ} {β : Beta}
 variable [Deg.CompareGrade.{1}] [SectionBasic] [SectionEI] [SectionEval]
 
-theorem Raw.Valid.joint (hw : w.Valid β) (hg : ∀ x, g.Integral (w.words.letter x)) :
-    w.JointGood β g A := by
+theorem Raw.Valid.joint (hw : w.Valid β) (hg : ∀ x, g.Integral (w.words.letter x))
+    : w.JointGood β g A := by
   have hd := hw.ei_letter_single
   have hc := g.centered_good A hw.rk
   have h : Two.Forward (w.primary β) (g.centered A) _ := hw.forward A hg
-  refine ⟨h.ei hd hc, fun hk _ => h.energy_left hd hc hk,
-    fun hk _ => h.energy_right hd hc hk, ?_⟩
+  refine ⟨h.ei hd hc, fun hk _ => h.energy_left hd hc hk, fun hk _ => h.energy_right hd hc hk, ?_⟩
   intro c hk Y hy h0
   refine (h.energy_right hd hc hk hy).trans ?_
   have e : (g.centered A).test Y = (g.dLat A).test Y := by

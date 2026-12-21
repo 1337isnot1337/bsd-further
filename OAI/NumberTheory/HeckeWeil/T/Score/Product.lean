@@ -29,8 +29,8 @@ lemma eq_of_band {x y : WithBot ℝ} (h : ∀ ε : ℝ, 0 < ε → ∀ᶠ n : �
   le_antisymm (le_of_thin fun ε he => (h ε he).mono fun _ ⟨_, p, q⟩ => p.le.trans q.ge)
     (le_of_thin fun ε he => (h ε he).mono fun _ ⟨_, p, q⟩ => q.le.trans p.ge)
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 variable {C : Tariff K}
 

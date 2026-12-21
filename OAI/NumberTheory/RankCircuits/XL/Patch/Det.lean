@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Wash
 import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
@@ -25,16 +26,16 @@ variable (ev : A →ₐ[ℤ_[p]] ℤ_[p]) (act : A →ₐ[ℤ_[p]] Module.End �
 
 namespace Dual
 
-theorem ann [Finite X] (S : AddSubgroup (AddChar X ℂ)) (χ : AddChar X ℂ)
-    (h : ∀ x, (∀ ψ ∈ S, ψ x = 1) → χ x = 1) : χ ∈ S := by
+theorem ann
+    [Finite X]
+    (S : AddSubgroup (AddChar X ℂ)) (χ : AddChar X ℂ) (h : ∀ x, (∀ ψ ∈ S, ψ x = 1) → χ x = 1)
+    : χ ∈ S := by
   rw [← QuotientAddGroup.eq_zero_iff]
   change (QuotientAddGroup.mk' S) χ = 0
   rw [← AddChar.forall_apply_eq_zero]
   intro τ
-  obtain ⟨x, hx⟩ := AddChar.doubleDualEmb_bijective.2
-    (τ.compAddMonoidHom (QuotientAddGroup.mk' S))
-  have hx' (ψ : AddChar X ℂ) : ψ x = τ (QuotientAddGroup.mk' S ψ) :=
-    DFunLike.congr_fun hx ψ
+  obtain ⟨x, hx⟩ := AddChar.doubleDualEmb_bijective.2 (τ.compAddMonoidHom (QuotientAddGroup.mk' S))
+  have hx' (ψ : AddChar X ℂ) : ψ x = τ (QuotientAddGroup.mk' S ψ) := DFunLike.congr_fun hx ψ
   rw [← hx']
   apply h
   intro ψ hψ
@@ -53,16 +54,14 @@ def combo : (ι → A) →+ AddChar X ℂ where
     ext x
     simp [AddChar.sum_apply, AddChar.map_add_eq_mul, Finset.prod_mul_distrib]
 
-theorem combo_apply (v : ι → A) (x) :
-    combo act τ v x = ∏ i, τ i (act (v i) x) := by
+theorem combo_apply (v : ι → A) (x) : combo act τ v x = ∏ i, τ i (act (v i) x) := by
   simp [combo, AddChar.sum_apply]
 
-theorem combo_smul (a : A) (v : ι → A) (x) :
-    combo act τ (a • v) x = combo act τ v (act a x) := by
+theorem combo_smul (a : A) (v : ι → A) (x) : combo act τ (a • v) x = combo act τ v (act a x) := by
   simp [combo_apply, mul_comm a]
 
-theorem combo_single [DecidableEq ι] (i : ι) (a : A) (x) :
-    combo act τ (Pi.single i a) x = τ i (act a x) := by
+theorem combo_single [DecidableEq ι] (i : ι) (a : A) (x)
+    : combo act τ (Pi.single i a) x = τ i (act a x) := by
   rw [combo_apply, Finset.prod_eq_single i]
   · rw [Pi.single_eq_same]
   · intro j _ hj
@@ -74,13 +73,14 @@ variable (sep : ∀ x : X, (∀ i a, τ i (act a x) = 1) → x = 0)
 variable (fail : ∀ x, (∀ a : A, ev a = 0 → act a x = 0) → act d x = 0)
 include sep fail
 
-theorem row [Finite X] [DecidableEq ι] (i : ι) :
-    ∃ r, combo act τ r = 0 ∧ (∀ j, ev (r j) = if i = j then ev d else 0) := by
-  let S : AddSubgroup (ι → A) :=
-    { carrier := {b | ∀ j, ev (b j) = 0}
-      zero_mem' := fun _ => map_zero _
-      add_mem' := fun hv hw j => by rw [Pi.add_apply, map_add, hv, hw, zero_add]
-      neg_mem' := fun hv j => by rw [Pi.neg_apply, map_neg, hv, neg_zero] }
+theorem row [Finite X] [DecidableEq ι] (i : ι)
+    : ∃ r, combo act τ r = 0 ∧ (∀ j, ev (r j) = if i = j then ev d else 0) := by
+  let S : AddSubgroup (ι → A) := {
+    carrier := {b | ∀ j, ev (b j) = 0}
+    zero_mem' := fun _ => map_zero _
+    add_mem' := fun hv hw j => by rw [Pi.add_apply, map_add, hv, hw, zero_add]
+    neg_mem' := fun hv j => by rw [Pi.neg_apply, map_neg, hv, neg_zero]
+  }
   have H : combo act τ (Pi.single i d) ∈ S.map (combo act τ) := by
     refine ann _ _ fun x hx => ?_
     rw [combo_single, fail]
@@ -102,8 +102,7 @@ theorem row [Finite X] [DecidableEq ι] (i : ι) :
   · rfl
   · exact map_zero _
 
-theorem det [Finite X] :
-    ∃ f, ev f = ev d ^ Fintype.card ι ∧ act f = 0 := by
+theorem det [Finite X] : ∃ f, ev f = ev d ^ Fintype.card ι ∧ act f = 0 := by
   classical
   choose r hr hr' using row ev act τ d sep fail
   let M := Matrix.of r
@@ -129,11 +128,12 @@ theorem det [Finite X] :
 
 end Dual
 
-public theorem det_trick [Finite X] (S : Set X) (B : ℕ) (hB : Nat.card S ≤ B)
+public theorem det_trick
+    [Finite X]
+    (S : Set X) (B : ℕ) (hB : Nat.card S ≤ B)
     (sep : ∀ x : X, x ≠ 0 → ∃ a, act a x ∈ S ∧ act a x ≠ 0)
-    (c : ℤ_[p])
-    (fail : ∀ x : X, (∀ a, act a x = ev a • x) → c • x = 0) :
-    ∃ f, ev f = c ^ B ∧ act f = 0 := by
+    (c : ℤ_[p]) (fail : ∀ x : X, (∀ a, act a x = ev a • x) → c • x = 0)
+    : ∃ f, ev f = c ^ B ∧ act f = 0 := by
   classical
   let := Fintype.ofFinite S
   have H (x : S) : ∃ χ : AddChar X ℂ, x.val ≠ 0 → χ x.val ≠ 1 := by
@@ -143,19 +143,24 @@ public theorem det_trick [Finite X] (S : Set X) (B : ℕ) (hB : Nat.card S ≤ B
     exact ⟨χ, fun _ => hχ⟩
   choose τ hτ using H
   let d := algebraMap ℤ_[p] A c
-  obtain ⟨f, he, hf⟩ := Dual.det ev act τ d (by
-    intro x hx
-    by_contra h
-    obtain ⟨a, ha, hne⟩ := sep x h
-    exact hτ ⟨_, ha⟩ hne (hx ..)) (by
-    intro x hx
-    rw [act.commutes, Module.algebraMap_end_apply]
-    refine fail x fun a => ?_
-    have k := hx (a - algebraMap ℤ_[p] A (ev a)) (by simp)
-    rwa [map_sub, LinearMap.sub_apply, act.commutes, Module.algebraMap_end_apply, sub_eq_zero] at k)
+  obtain ⟨f, he, hf⟩ :=
+    Dual.det ev act τ d
+      (by
+        intro x hx
+        by_contra h
+        obtain ⟨a, ha, hne⟩ := sep x h
+        exact hτ ⟨_, ha⟩ hne (hx ..))
+      (by
+        intro x hx
+        rw [act.commutes, Module.algebraMap_end_apply]
+        refine fail x fun a => ?_
+        have k := hx (a - algebraMap ℤ_[p] A (ev a)) (by simp)
+        rwa [map_sub, LinearMap.sub_apply, act.commutes, Module.algebraMap_end_apply, sub_eq_zero]
+          at k)
   rw [Nat.card_eq_fintype_card] at hB
   refine ⟨f * d ^ (B - Fintype.card S), ?_, by rw [map_mul, hf, zero_mul]⟩
-  rw [map_mul, map_pow, he, ← pow_add, Nat.add_sub_of_le hB, ev.commutes, Algebra.algebraMap_self_apply]
+  rw [map_mul, map_pow, he, ← pow_add, Nat.add_sub_of_le hB, ev.commutes,
+    Algebra.algebraMap_self_apply]
 
 end
 end OAI.NumberTheory.RankCircuits.XL.Wash

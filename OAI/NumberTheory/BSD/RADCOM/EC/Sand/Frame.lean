@@ -73,8 +73,7 @@ structure Equipped : Prop where
   basis : (boxFrame E d).Basis
   spans : (boxFrame E d).For (sheet E d)
   field {F} : (boxFrame E d).Over F
-  loss {r} (v : Abs r) :
-    (boxFrame E d).Loss v (sheet E d) (allowance E r (price E d))
+  loss {r} (v : Abs r) : (boxFrame E d).Loss v (sheet E d) (allowance E r (price E d))
 
 lemma equipped (hd : ∀ i, 0 < d i) : Equipped E d := by
   have := sheet_finite E d

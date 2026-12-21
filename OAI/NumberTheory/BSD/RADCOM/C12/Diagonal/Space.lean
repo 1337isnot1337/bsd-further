@@ -12,9 +12,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.Desk
 open Eul
 open scoped Quaternion RealInnerProductSpace
 
-variable {T : Tower} {W : Coh} [T.Laws]
-  [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
-  [Pen.Laws] [GramTheory]
+variable
+  {T : Tower} {W : Coh}
+  [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [GramTheory]
 
 variable {F G K : Pen T W.C} {u v : HMat ℕ} {s t : Finset ℕ} {P Q : QMat ℕ ℕ}
 open QMat
@@ -91,8 +91,8 @@ structure Realization where
   L : QSpace
   v : Pen T W.C → QRow ℕ → L
   bound : ∀ w : L, ∃ F x, y.Diagonal F ∧ w = v F x
-  pair {F G : Pen T W.C} (f : y.Diagonal F) (g : y.Diagonal G) (x z : QRow ℕ) :
-    L.H (v F x) (v G z) = (x * y.M F G * z.adj) () ()
+  pair {F G : Pen T W.C} (f : y.Diagonal F) (g : y.Diagonal G) (x z : QRow ℕ)
+    : L.H (v F x) (v G z) = (x * y.M F G * z.adj) () ()
 
 private lemma sum_closure (f : y.Diagonal F) (g : y.Diagonal G) (x z : QRow ℕ) :
     ∃ H, ∃ w : QRow ℕ, y.Diagonal H ∧

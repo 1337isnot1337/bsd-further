@@ -13,8 +13,7 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
 /-- Rectangles over mesh. -/
@@ -28,9 +27,9 @@ variable {g : Mesh p} (M : Scanner g P S)
 
 abbrev Panel (g : Mesh p) (P : WPrism ν J) (ι : Type) := g.Tile → Subspace P ι
 
-def pane (i : g.Tile) : P.Pane := ⟨M.k,M.d i⟩
+def pane (i : g.Tile) : P.Pane := ⟨M.k, M.d i⟩
 
-def ray (i : g.Tile) : Ray P S := ⟨M.pane i,M.E,g.cell i⟩
+def ray (i : g.Tile) : Ray P S := ⟨M.pane i, M.E, g.cell i⟩
 
 def Fits (h : ℝ) : Prop := ∀ i, (M.ray i).Fits h
 
@@ -40,13 +39,12 @@ def scan (h : ℝ) (x : α → ι → ℤ) (X : Panel g P ι) : Sheet S p α :=
   ∑ i, (M.ray i).radio h x ((M.pane i).dual (X i))
 
 /-- Semantic state of a world as seen by tone probes. -/
-def state (h : ℝ) (w : World S p α) (x : α → ι → ℤ) : Panel g P ι :=
-  fun i => (M.pane i).dual ((M.ray i).hears h w x)
+def state (h : ℝ) (w : World S p α) (x : α → ι → ℤ) : Panel g P ι := fun i =>
+  (M.pane i).dual ((M.ray i).hears h w x)
 
 /-- All probes annihilating X succeed; i.e. state contained in saturated X. -/
 def Reads (h : ℝ) (w : World S p α) (x : α → ι → ℤ) (X : Panel g P ι) :=
   ∀ i, (M.pane i).dual (X i) ≤ (M.ray i).hears h w x
-
 
 variable {h : ℝ} {X Y : Panel g P ι}
 
@@ -79,9 +77,7 @@ lemma scan_bounded (h : ℝ) (x : α → ι → ℤ) (X) :
     (M.scan h x X).Bounded h :=
   Test.bounded_sum.mpr (fun _ _ => Ray.radio_bounded _ _ _ _)
 
-
-variable {F : Type} [Field F] [NumberField F] {G : Setup F S}
-  {C : Ctx G.flow} {v : FinEmb F p}
+variable {F : Type} [Field F] [NumberField F] {G : Setup F S} {C : Ctx G.flow} {v : FinEmb F p}
 
 variable [Flow.Laws G.flow]
 

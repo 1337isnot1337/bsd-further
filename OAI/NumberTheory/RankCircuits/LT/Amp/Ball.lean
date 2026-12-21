@@ -14,8 +14,7 @@ variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : R
 variable {p : Nat.Primes}
 
 /-- Standard compact subgroup at finite spots; trivial at infinity. -/
-def Spot.ballG (v : Spot K r) : Subgroup (GL2 v.F) :=
-  if r.isNone then ⊥ else GL.integral v.int
+def Spot.ballG (v : Spot K r) : Subgroup (GL2 v.F) := if r.isNone then ⊥ else GL.integral v.int
 
 def B.ballG (K : Type) [Field K] [NumberField K] (r : Row) : Subgroup (GL2 (B K r)) :=
   if r.isNone then ⊥ else GL.integral (B.int K r)

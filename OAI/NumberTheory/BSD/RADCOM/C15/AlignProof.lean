@@ -55,7 +55,6 @@ lemma img_triangle {A : HMat ℕ} (hi : color i = .E) (hj : color j = .E)
 
 end LitMult.Coord
 
-
 private lemma mul_ker {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.Ranked]
     [C.ProductLength] {f g : C.Arr} {U V : C.Cut}
     (hu : U ≤ f.src.full) (hv : V ≤ g.src.full) :
@@ -90,7 +89,6 @@ lemma proof_bracket (ha : M.Align p q A B U V e)
     (ha.apart.fits_br h k hw hw')
     (d.adm_br_one T.E p.color_z q.color_z he)
     (d.kill_wall_bracket p.color_z q.color_z he))
-
 
 variable [M.Laws] [M.Action] [Pencil]
 
@@ -157,8 +155,7 @@ end Mix
 
 open Mix
 
-public theorem alignAPI [BackAPI] [Arithmetic] [SingleWall] [Pencil] :
-    AlignAPI where
+public theorem alignAPI [BackAPI] [Arithmetic] [SingleWall] [Pencil] : AlignAPI where
   alignment M := {
     test_inf_ker := M.proof_test_pair
     redTest_inf_ker := M.proof_red_pair

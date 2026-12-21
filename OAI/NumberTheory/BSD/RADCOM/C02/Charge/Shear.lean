@@ -12,11 +12,13 @@ open Matrix
 
 variable {I : Type} [Fintype I] [DecidableEq I]
 
-/-- Split the index set into high (`p i = true`) and low.
+/--
+Split the index set into high (`p i = true`) and low.
 Normalize a shear (with tails only on high columns, on low rows).
 `1 + C = U * diagonal r * R`, with `U` unitary and `R` well-conditioned
 block-upper-triangular (high block first). The lengths `r` are large on
-high columns and small on low columns, with product 1. -/
+high columns and small on low columns, with product 1.
+-/
 public structure ShearNF (p : I → Bool) (C : Matrix I I ℂ) (cap : ℝ) where
   U : Matrix I I ℂ
   R : Matrix I I ℂ
@@ -36,8 +38,7 @@ namespace ShearNF
 
 variable {A B : Matrix I I ℂ} {p : I → Bool}
 
-private def Blocked (p : I → Bool) (A : Matrix I I ℂ) : Prop :=
-  ∀ i j, p i ≠ p j → A i j = 0
+private def Blocked (p : I → Bool) (A : Matrix I I ℂ) : Prop := ∀ i j, p i ≠ p j → A i j = 0
 
 -- Assemble the two spectral decompositions by the direct sum over the fibers of p.
 private lemma block_diagonalize (a : A.IsHermitian) (bA : Blocked p A) :
@@ -260,8 +261,8 @@ private lemma cap (u : Uᴴ * U = 1) (v : Vᴴ * V = 1)
 
 public theorem exists_nf
     (mask : ∀ i j, C i j ≠ 0 → p i = false ∧ p j = true)
-    {M : ℝ} (hM : 1 ≤ M) (hc : ∀ i j, ‖C i j‖ ≤ M) :
-    Nonempty (ShearNF p C (3 * (Fintype.card I : ℝ)^2 * M)) := by
+    {M : ℝ} (hM : 1 ≤ M) (hc : ∀ i j, ‖C i j‖ ≤ M)
+    : Nonempty (ShearNF p C (3 * (Fintype.card I : ℝ) ^ 2 * M)) := by
   have m : Cut p C := mask
   have skew : (C - Cᴴ)ᴴ = -(C - Cᴴ) := by simp
   have off i j (e : p i = p j) : (C - Cᴴ) i j = 0 := by
@@ -281,15 +282,16 @@ public theorem exists_nf
   · intro i hi
     simpa only [r, ite_eq_left hi, Set.mem_Icc] using And.intro (hs i) (cs i)
   · intro i hi
-    simpa only [r, hi, Bool.false_eq_true, ↓reduceIte, inv_inv, Set.mem_Icc] using
+    simpa only [r, hi, Bool.false_eq_true, ↓ reduceIte, inv_inv, Set.mem_Icc] using
       And.intro (hs i) (cs i)
   · have h := congr(‖($(e)).det‖)
     rw [det_mul, det_conjTranspose, det_mul, m.facts.2, one_mul, norm_mul, norm_star,
-      norm_det_one u, norm_det_one v, one_mul,
-      det_mul, b.facts.2, mul_one, det_diagonal, norm_prod] at h
+        norm_det_one u, norm_det_one v, one_mul, det_mul, b.facts.2, mul_one, det_diagonal,
+        norm_prod]
+      at h
     simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (pos _)] using h.symm
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, v, one_mul, mul_sub, mul_one,
-      add_mul, b.facts.1, add_zero, one_mul, add_sub_cancel_right]
+  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, v, one_mul, mul_sub, mul_one, add_mul, b.facts.1,
+      add_zero, one_mul, add_sub_cancel_right]
   · intro i j hi hj
     rw [add_mul, one_mul, mul_sub, mul_one, Matrix.add_apply, Matrix.sub_apply]
     have ne : p i ≠ p j := by simp [hi, hj]
@@ -307,9 +309,8 @@ public theorem exists_nf
     · refine (mul_bound (b := 1 + 1) (entry_le_one v) (fun i j => ?_) i j).trans_eq (by ring)
       rw [Matrix.sub_apply]
       exact (norm_sub_le _ _).trans (add_le_add (entry_le_one (A := 1) (by simp) i j) (hb _ _))
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc (diagonal _), ← e,
-      Matrix.mul_assoc, Matrix.mul_assoc, mul_eq_one_comm.mp v, mul_one,
-      ← Matrix.mul_assoc, mul_eq_one_comm.mp u, one_mul]
+  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc (diagonal _), ← e, Matrix.mul_assoc, Matrix.mul_assoc,
+      mul_eq_one_comm.mp v, mul_one, ← Matrix.mul_assoc, mul_eq_one_comm.mp u, one_mul]
 
 end ShearNF
 end OAI.NumberTheory.BSD.RADCOM.Charge

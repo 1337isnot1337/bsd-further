@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.FlagMod
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.J
@@ -8,8 +9,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
-variable {W : Coh} [W.Strict] [W.Metric] {X Y : W.G.Ob}
-    {A B : W.C.Ob} {x : X.Flag} {y : Y.Flag}
+variable {W : Coh} [W.Strict] [W.Metric] {X Y : W.G.Ob} {A B : W.C.Ob} {x : X.Flag} {y : Y.Flag}
 
 namespace RFlag
 
@@ -158,7 +158,7 @@ lemma Place.flagMod_indic (v : W.Place) (U : Set.Iic X.full) (h : W.Reg A U.val)
 
 theorem prove_flagLattice : FlagLattice where
   api W := {
-    bound := fun h v _ _ le lo hi => h.bound v le ⟨lo,hi⟩
+    bound := fun h v _ _ le lo hi => h.bound v le ⟨lo, hi⟩
     lattice := RFlag.lattice
     d := RFlag.d
     integral := fun h k => RFlag.integral h k
@@ -172,8 +172,7 @@ theorem prove_flagLattice : FlagLattice where
     scoreShift := RFlag.score_shift
     rInd := rFlag_indic
     posInd U h e v t ht := by
-      rw [v.flagMod_indic U h e ht, ← v.panel_neg_zero, v.shift_panel,
-          neg_add_cancel, zero_add]
+      rw [v.flagMod_indic U h e ht, ← v.panel_neg_zero, v.shift_panel, neg_add_cancel, zero_add]
   }
 
 namespace Map

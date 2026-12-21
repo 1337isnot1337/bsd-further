@@ -10,7 +10,8 @@ public import OAI.NumberTheory.RankCircuits.Config.Basic
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 open Config
@@ -33,8 +34,7 @@ variable [Finite α] [Nonempty α] {x : Config S K α}
   exact stamp_congr _ (by simp [Quotient.eq])
 
 /-- Record data agreement at a site. -/
-def concurs (x : Config S K α) (p : S.Site) (a b : α) :=
-  ∀ r ∈ x.records, r.site = p → r.eqv.r a b
+def concurs (x : Config S K α) (p : S.Site) (a b : α) := ∀ r ∈ x.records, r.site = p → r.eqv.r a b
 
 lemma notes_labels (P : Market S.Site L) (x : Config S K α) :
     ∃ X : Type, Finite X ∧ ∃ (M : Layout S.Site X) (f : α → X),

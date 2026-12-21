@@ -125,8 +125,8 @@ lemma tendsto_add (hf : Tendsto f l (𝓝 x)) (hg : Tendsto g l (𝓝 y)) :
 end
 
 instance : ContinuousAdd (WithTop ℝ) where
-  continuous_add := continuous_iff_continuousAt.mpr fun _ =>
-    WT.tendsto_add continuousAt_fst continuousAt_snd
+  continuous_add :=
+    continuous_iff_continuousAt.mpr fun _ => WT.tendsto_add continuousAt_fst continuousAt_snd
 
 /-! ## Multiplication by scalars -/
 

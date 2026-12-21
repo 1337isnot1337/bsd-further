@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Twin
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Paid
@@ -15,7 +16,7 @@ open QMat (unitRow)
 variable {E : Curve} {g : ℕ} {r : Chart g}
 
 def header (E : Curve) (r : Chart g) (m : ℕ) : Line (Box E (Fin g)) :=
-  (sheet E (fun _ => 8*m)).pull (beam E r.φ)
+  (sheet E (fun _ => 8 * m)).pull (beam E r.φ)
 
 /-- Auxiliary family fixed independently of growth and spread. -/
 structure Header (E : Curve) (r : Chart g) where
@@ -108,7 +109,6 @@ lemma exists_header (E : Curve) (hr : r.Valid) : Nonempty (Header E r) := by
     exact mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => hspot i) hk
   simpa [M, mul_assoc] using ne
 
-
 end
 
 private lemma det_mem {X : Space KB} {L : Line X} {n : ℕ}
@@ -127,8 +127,7 @@ variable (H : Header E r) (J : Twin r)
 def degree : ℕ := r.b * (8 * H.m * r.b)
 
 /-- Fibre of paths above the scalar image. -/
-def move (z : Fin g → Path E) (i : Fin r.b) :=
-  act J.mat z + (fun j => rise (H.p i j))
+def move (z : Fin g → Path E) (i : Fin r.b) := act J.mat z + (fun j => rise (H.p i j))
 
 lemma move_act (z : Fin g → Path E) (i : Fin r.b) :
     act r.φ (H.move J z i) = J.d • z := by
@@ -136,8 +135,7 @@ lemma move_act (z : Fin g → Path E) (i : Fin r.b) :
     funext j; rw [←map_act, H.ker]; simp
   rw [move, map_add, hh, add_zero, J.act_scale]
 
-private def center (i : Fin r.b) : pt KB ⟶ Box E (Fin g) :=
-  ofValue (fun j => (H.p i j).toProj)
+private def center (i : Fin r.b) : pt KB ⟶ Box E (Fin g) := ofValue (fun j => (H.p i j).toProj)
 
 private lemma center_beam (i) : H.center i ≫ beam E r.φ = 0 := by
   apply value_injective
@@ -176,8 +174,7 @@ private lemma table_det (z : Fin g → Path E) :
   rw [AlgHom.map_det]
   rfl
 
-variable [BandBasis] [BandAPI] [WidthRank] [Unary] [JetDivision]
-  [CubeLaw] [JetRowThm]
+variable [BandBasis] [BandAPI] [WidthRank] [Unary] [JetDivision] [CubeLaw] [JetRowThm]
 
 lemma low_table {z : Fin g → Path E} {p : Fin g → Site E} {S} {D}
     (hz : Spins z S p D) (hd : H.degree ≤ D) :

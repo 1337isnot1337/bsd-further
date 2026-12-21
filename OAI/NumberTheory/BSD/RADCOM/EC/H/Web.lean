@@ -111,8 +111,8 @@ lemma Good.extend (h : U.Good) (f : U.root →ₗ[A] V.root) :
   have e : g (.id A) = f := LinearMap.ext fun x => by simpa only [send_id] using c (.id A) x
   exact ⟨⟨g, fun φ x => by rw [c, e]⟩,e⟩
 
-def Hom.inverse (f : Hom U V)
-    (hf : ∀ {B} [CommRing B] (φ : A →+* B), Bijective (f.app φ)) : Hom V U where
+def Hom.inverse (f : Hom U V) (hf : ∀ {B} [CommRing B] (φ : A →+* B), Bijective (f.app φ))
+    : Hom V U where
   app φ := (LinearEquiv.ofBijective _ (hf φ)).symm.toLinearMap
   comm φ x := by
     apply (hf φ).1
@@ -146,16 +146,17 @@ def toPi {F : ι → Web A} (f : ∀ i, Hom U (F i)) : Hom U (pi F) where
   comm φ x := funext fun i => (f i).comm φ x
 
 def fromPi [Fintype ι] {F : ι → Web A} (f : ∀ i, Hom (F i) U) : Hom (pi F) U where
-  app φ :=
-    { toFun := fun x => ∑ i, (f i).app φ (x i)
-      map_add' := by
-        intro x y
-        change (∑ i, (f i).app φ (x i + y i)) = _
-        simp only [map_add,Finset.sum_add_distrib]
-      map_smul' := by
-        intro r x
-        change (∑ i, (f i).app φ (r • x i)) = r • _
-        simp only [map_smul,Finset.smul_sum] }
+  app φ := {
+    toFun := fun x => ∑ i, (f i).app φ (x i)
+    map_add' := by
+      intro x y
+      change (∑ i, (f i).app φ (x i + y i)) = _
+      simp only [map_add, Finset.sum_add_distrib]
+    map_smul' := by
+      intro r x
+      change (∑ i, (f i).app φ (r • x i)) = r • _
+      simp only [map_smul, Finset.smul_sum]
+  }
   comm φ x := by
     change (∑ i, (f i).app φ ((F i).send φ (x i))) = U.send φ (∑ i, _)
     rw [map_sum]
@@ -167,8 +168,9 @@ open TensorProduct
 namespace IsBC
 
 variable {A B : Type*} [CommRing A] [CommRing B]
-variable {M N P Q : Type*} [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N]
-  [AddCommGroup P] [Module B P] [AddCommGroup Q] [Module B Q]
+variable
+  {M N P Q : Type*} [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N] [AddCommGroup P]
+  [Module B P] [AddCommGroup Q] [Module B Q]
 variable {φ : A →+* B}
 
 /-- Tensor two semilinear maps. -/
@@ -200,8 +202,8 @@ def tensor (U V : Web A) : Web A where
   send φ := IsBC.tensorSL (U.send φ) (V.send φ)
   send_id x := by
     induction x using TensorProduct.inductionOn with
-    | add _ _ h k => rw [map_add,h,k]
-    | tmul => rw [IsBC.tensorSL_tmul,U.send_id,V.send_id]
+    | add _ _ h k => rw [map_add, h, k]
+    | tmul => rw [IsBC.tensorSL_tmul, U.send_id, V.send_id]
 
 end Web
 end OAI.NumberTheory.BSD.RADCOM.AG

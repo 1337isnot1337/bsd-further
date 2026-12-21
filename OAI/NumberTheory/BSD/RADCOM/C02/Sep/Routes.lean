@@ -25,8 +25,10 @@ open scoped Classical
 
 variable {A B : Type}
 
-/-- Structure of routes. Each sends one column per row index.
-A tag is present at some site. -/
+/--
+Structure of routes. Each sends one column per row index.
+A tag is present at some site.
+-/
 structure Routes (g : Gen ℚ A) where
   x : Bool → A → g.X
   col : ∀ i a b, g.T a (x i b) = if a = b then 1 else 0
@@ -72,8 +74,7 @@ lemma slices (r : Routes g) (a : A) (k : g.X) : g.T a k = ∑ i, r.slice i a k :
   · rw [not_ne_iff.mp (mt (r.cover a k) he)]
     exact (Finset.sum_eq_zero fun i _ => ite_eq_right (fun e => he ⟨i,a,e.symm⟩)).symm
 
-def noise (s : Finset Plane) : ℝ :=
-  0 + 2 * (Tariff.cold ℚ).unit 1 s * Real.log (Nat.card Bool)
+def noise (s : Finset Plane) : ℝ := 0 + 2 * (Tariff.cold ℚ).unit 1 s * Real.log (Nat.card Bool)
 
 lemma compare (f : Fare) [Gen.GetsRules] [Law.VolRules] [Finite A] [Nonempty A]
     {s : Finset Plane} (hg : g.In s) (hh : h.In s)
@@ -104,7 +105,7 @@ def move (r : Routes g) (m : Plane → Plane) : Routes (g.move m) where
   col := r.col
   cover := r.cover
   tag := by
-    obtain ⟨p,hp⟩ := r.tag
+    obtain ⟨p, hp⟩ := r.tag
     exact ⟨m p, fun _ _ _ _ h => hp _ _ _ _ (h p rfl)⟩
 
 lemma view_move (r : Routes g) (m : Plane → Plane) (i : Bool) :
@@ -113,19 +114,19 @@ lemma view_move (r : Routes g) (m : Plane → Plane) (i : Bool) :
 lemma Flat.move {r : Routes g} (hr : r.Flat) (m : Plane → Plane) :
     (r.move m).Flat := hr
 
-def prodWire (r : Routes g) (B : Type) [Finite B] (p : Plane) :
-    Routes (g.prod (Gen.wire ℚ B p)) where
+def prodWire (r : Routes g) (B : Type) [Finite B] (p : Plane)
+    : Routes (g.prod (Gen.wire ℚ B p)) where
   x i ab := (r.x i ab.1, ab.2)
   col := by
-    rintro i ⟨a,b⟩ ⟨a',b'⟩
+    rintro i ⟨a, b⟩ ⟨a', b'⟩
     simp [Gen.prod, Gen.wire, r.col, Matrix.one_apply, ite_and]
     split_ifs <;> rfl
   cover := by
-    rintro ⟨a,b⟩ ⟨k,b'⟩ h
-    obtain ⟨i,a',rfl⟩ := r.cover a k (left_ne_zero_of_mul h)
-    exact ⟨i,(a',b'),rfl⟩
+    rintro ⟨a, b⟩ ⟨k, b'⟩ h
+    obtain ⟨i, a', rfl⟩ := r.cover a k (left_ne_zero_of_mul h)
+    exact ⟨i, (a', b'), rfl⟩
   tag := by
-    obtain ⟨v,hv⟩ := r.tag
+    obtain ⟨v, hv⟩ := r.tag
     exact ⟨v, fun _ _ _ _ h => hv _ _ _ _ h.1⟩
 
 lemma view_prodWire [Finite B] (r : Routes g) (p : Plane) (i : Bool) :
@@ -145,12 +146,15 @@ def stencil (v : Bool → View S A) : View S (Bool × A) where
   rel p a b := a.1 = b.1 ∧ (v a.1).rel p a.2 b.2
   equivalence p := by
     refine ⟨fun _ => ⟨rfl, View.refl ..⟩, ?_, ?_⟩
-    · rintro ⟨i,a⟩ ⟨j,b⟩ ⟨e,h⟩
-      change i = j at e; subst j
-      exact ⟨rfl,(v i).symm h⟩
-    · rintro ⟨i,a⟩ ⟨j,b⟩ ⟨k,c⟩ ⟨e,h⟩ ⟨e',h'⟩
-      change i = j at e; change j = k at e'; subst k j
-      exact ⟨rfl,(v i).trans h h'⟩
+    · rintro ⟨i, a⟩ ⟨j, b⟩ ⟨e, h⟩
+      change i = j at e
+      subst j
+      exact ⟨rfl, (v i).symm h⟩
+    · rintro ⟨i, a⟩ ⟨j, b⟩ ⟨k, c⟩ ⟨e, h⟩ ⟨e', h'⟩
+      change i = j at e
+      change j = k at e'
+      subst k j
+      exact ⟨rfl, (v i).trans h h'⟩
   fin := Set.toFinite _
 
 variable [Nonempty S] {v : Bool → View S A} (hv : ∀ i, (v i).Separates)
@@ -161,13 +165,14 @@ lemma stencil_sep (hv : ∀ i, (v i).Separates) : (stencil v).Separates :=
 variable [Finite A]
 
 def draw (m : S → Plane) : Gen ℚ A :=
-  Gen.placed (stencil_sep hv)
-    (Matrix.of fun a l => if a = l.2 then 1 else 0) m (fun _ => 0) (.const 0)
+  Gen.placed (stencil_sep hv) (Matrix.of fun a l => if a = l.2 then 1 else 0) m
+    (fun _ => 0)
+    (.const 0)
 
 def tracks (m : S → Plane) : Routes (draw hv m) where
-  x i a := (i,a)
+  x i a := (i, a)
   col _ _ _ := rfl
-  cover := fun _ k _ => ⟨k.1,k.2,rfl⟩
+  cover := fun _ k _ => ⟨k.1, k.2, rfl⟩
   tag := ⟨m Classical.ofNonempty, fun _ _ _ _ h => (h _ rfl).1⟩
 
 lemma view_tracks (m : S → Plane) (i : Bool) :

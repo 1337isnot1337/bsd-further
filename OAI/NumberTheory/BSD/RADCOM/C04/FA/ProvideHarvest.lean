@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Harvest
@@ -20,7 +21,7 @@ variable {V : Coh} [V.Zonal] {P : GoodSet} {E : Curve}
 variable {A : HMat ℕ} {s : Finset ℕ} {p q : Wall ℤ} {v : QRow ℕ}
 
 /-- Padded width corresponding to A on the given axes. -/
-def pad (s : Finset ℕ) (A : HMat ℕ) := -HMat.diagId s + A
+def pad (s : Finset ℕ) (A : HMat ℕ) := - HMat.diagId s + A
 
 lemma pad_valid (ha : (rat s).Valid A) : (rat s).Valid (pad s A) :=
   (valid_diagId _ _).neg.add ha
@@ -76,7 +77,7 @@ def hamper : Hamper V P E where
   d p A := S.arr A (A + p.wt) (move p)
   cone A := (S.deck A).cone
 
-def system (s : Finset ℕ) := S.hamper.shift (-HMat.diagId s)
+def system (s : Finset ℕ) := S.hamper.shift (- HMat.diagId s)
 
 lemma d (p) (A) :
     (S.system s).d p A = S.arr (pad s A) (pad s (A + p.wt)) (move p) := by
@@ -86,7 +87,6 @@ lemma d (p) (A) :
 lemma into (p) (A) :
     (S.system s).into p A = S.arr (pad s (A - p.wt)) (pad s A) (move p) := by
   rw [WallRep.into, S.d, sub_add_cancel]
-
 
 lemma laws : (S.system s).Laws (rat s) where
   on ha hp := by rw [S.d]; exact S.on (edge ha hp)
@@ -116,7 +116,6 @@ lemma wall : (S.system s).IsRat s 1 where
   laws := S.laws
   cover := S.cover
   rk ha := by rw [one_mul, ← pad_rate ha]; exact S.rank (pad_valid ha).entries
-
 
 lemma triangle : (S.system s).Triangle s := by
   intro i j hi hj hne k t hr ht hu

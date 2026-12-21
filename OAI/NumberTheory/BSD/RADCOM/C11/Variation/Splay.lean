@@ -31,7 +31,6 @@ open scoped RealInnerProductSpace Topology
 universe u
 variable {L : Type u} [RankLat L] {D : Type} [Fintype D]
 
-
 structure Deck (c : Cell L D) (β : Beta) where
   M : Type u
   W : Type u
@@ -63,8 +62,7 @@ structure Envelope (e : QEuler D) where
   ms : ℝ → QCol D → ℝ
   low : ℝ → QCol D → QCol D → QCol D → ℝ
   ct_ms : Continuous fun p : ℝ × QCol D => ms p.1 p.2
-  ct_low : Continuous fun p : ℝ × QCol D × QCol D × QCol D =>
-    low p.1 p.2.1 p.2.2.1 p.2.2.2
+  ct_low : Continuous fun p : ℝ × QCol D × QCol D × QCol D => low p.1 p.2.1 p.2.2.1 p.2.2.2
   ms_zero (z) : ms 0 z = 0
   low_zero (w y) : low 0 w (-w) y = e w.cov y.cov
 

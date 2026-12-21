@@ -28,8 +28,10 @@ local notation "Loc" => OAI.NumberTheory.Transcendence.Tensor.Layout
 
 section
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] {K : Type} [Field K] {C : Tariff K}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  {K : Type} [Field K]
+  {C : Tariff K}
 variable (P : Price E C) {d : ℝ} (hd : 0 < d)
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis (scaleBot)
@@ -45,23 +47,29 @@ lemma cc : (C.inUnits hd).c = d⁻¹ * C.c := by
 def units : Price E (C.inUnits hd) where
   val L T := scaleBot d⁻¹ (P.val (L.map (d • ·)) T)
   val_eq_bot := OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_eq_bot.trans P.val_eq_bot
-  val_tmul L M T U := by rw [L.map_prod, P.val_tmul, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_add]
+  val_tmul L M T U := by
+    rw [L.map_prod, P.val_tmul, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_add]
   val_smul L a T := by
-    rw [P.val_smul, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_add, Tariff.scalar, Tariff.scalar, charge]; rfl
+    rw [P.val_smul, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_add, Tariff.scalar,
+      Tariff.scalar, charge]
+    rfl
   val_mv h T := by
     rw [charge, ← OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_add]
-    exact OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_mono (by positivity) (P.val_mv (h.map _) T)
+    exact OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_mono (by positivity)
+      (P.val_mv (h.map _) T)
   direct hs hl h := by
-    rw [P.direct (hs.image _) (map_supp hl _) ?_, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_soft (by positivity),
-      width_smul, abs_of_pos hd, mul_add, inv_mul_cancel_left₀ hd.ne', cc]
+    rw [P.direct (hs.image _) (map_supp hl _) ?_,
+      OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_soft (by positivity), width_smul,
+      abs_of_pos hd, mul_add, inv_mul_cancel_left₀ hd.ne', cc]
     intro a ha i j x y r
-    obtain ⟨b,hb,rfl⟩ := Finset.mem_image.mp ha
+    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp ha
     exact h b hb i j x y (r b rfl)
   move L a b T := by
     simp only [Layout.map_prod, Layout.map_atom]
     convert OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_mono (by positivity : 0 ≤ d⁻¹) (P.move _ (d • a) _ T) using 1
-    rw [OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_add, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe, dist_smul₀, Real.norm_of_nonneg hd.le,
-      mul_assoc, inv_mul_cancel_left₀ hd.ne']
+    rw [OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_add,
+      OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe, dist_smul₀,
+      Real.norm_of_nonneg hd.le, mul_assoc, inv_mul_cancel_left₀ hd.ne']
 
 lemma units_real {X : Type} [Finite X] (L : Loc E X) (T : X → K) :
     (units P hd).real L T * d = P.real (L.map (d • ·)) T := by
@@ -73,16 +81,14 @@ lemma units_real {X : Type} [Finite X] (L : Loc E X) (T : X → K) :
 
 end
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] {D : Deck E}
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {D : Deck E}
 variable {K : Type} [Field K] {B : Primer D K}
 variable {v : FinPlace K} {t : ℕ+}
 variable (p : Panel B (.fin v) t) {d : ℝ} (hd : 0 < d)
 variable (j : Site →ₗᵢ[ℝ] FloorSpace E)
 
-def normalized : Price Site (ticketTariff v t hd) :=
-  units (p.base.pull j.isometry) hd
-
+def normalized : Price Site (ticketTariff v t hd) := units (p.base.pull j.isometry) hd
 
 variable {F : Type} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
@@ -99,9 +105,8 @@ lemma relay (ι : F →ₗᵢ[ℝ] E) {g : F → E} (hg : Isometry g) :
 
 open Module
 
-def inR (G : Type) [NormedAddCommGroup G] [InnerProductSpace ℝ G] :
-    F →ₗᵢ[ℝ] WithLp 2 (G × F) where
-  toFun x := WithLp.toLp 2 (0,x)
+def inR (G : Type) [NormedAddCommGroup G] [InnerProductSpace ℝ G] : F →ₗᵢ[ℝ] WithLp 2 (G × F) where
+  toFun x := WithLp.toLp 2 (0, x)
   map_add' x y := by apply WithLp.ofLp_injective; ext <;> simp
   map_smul' a x := by apply WithLp.ofLp_injective; ext <;> simp
   norm_map' x := by simp
@@ -117,12 +122,16 @@ lemma into [FiniteDimensional ℝ F] (h : finrank ℝ F ≤ finrank ℝ E) :
     (stdOrthonormalBasis ℝ E).repr.symm
   exact ⟨u.toLinearIsometry.comp (inR G)⟩
 
-/-- Retain the large apartment when viewing a board in a smaller dimension.
-The finite and infinite prices on the scene stay fixed. -/
-public theorem subdeck [NumberField K] (B : Board D K) (F : Type)
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    (h : finrank ℝ F ≤ finrank ℝ E) :
-    ∃ A : Deck F, Nonempty (Board A K) ∧ Nonempty (A.S.Apt E) := by
+/--
+Retain the large apartment when viewing a board in a smaller dimension.
+The finite and infinite prices on the scene stay fixed.
+-/
+public theorem subdeck
+    [NumberField K]
+    (B : Board D K)
+    (F : Type) [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    (h : finrank ℝ F ≤ finrank ℝ E)
+    : ∃ A : Deck F, Nonempty (Board A K) ∧ Nonempty (A.S.Apt E) := by
   obtain ⟨f⟩ := into h
   let i : FloorSpace F →ₗᵢ[ℝ] FloorSpace E := {
     toFun x := Scene.xy x.fst (f x.snd)
@@ -130,7 +139,8 @@ public theorem subdeck [NumberField K] (B : Board D K) (F : Type)
     map_smul' r x := by apply WithLp.ofLp_injective; ext <;> simp [Scene.xy]
     norm_map' x := by
       rw [← sq_eq_sq₀ (by positivity) (by positivity)]
-      simp [WithLp.prod_norm_sq_eq_of_L2, Scene.xy] }
+      simp [WithLp.prod_norm_sq_eq_of_L2, Scene.xy]
+  }
   let A : Deck F := ⟨D.S, D.a.sub f, D.tripods⟩
   let P : Primer A K := ⟨B.σ₀, B.cold, B.hom, B.step⟩
   let proj {v t} (p : B.Panel v t) : Panel P v t := {
@@ -149,7 +159,8 @@ public theorem subdeck [NumberField K] (B : Board D K) (F : Type)
     move := p.move
     dist x y := (p.dist (i x) (i y)).trans (by rw [i.isometry.dist_eq])
     dom := p.dom
-    cold := p.cold }
+    cold := p.cold
+  }
   refine ⟨A, ⟨⟨P, fun v t => (B.μ v t).map proj, fun _ _ => Panel.bounded, ?_⟩⟩, ⟨D.a⟩⟩
   intro t s X _ L T hT
   simp_rw [Mean.map_avg]

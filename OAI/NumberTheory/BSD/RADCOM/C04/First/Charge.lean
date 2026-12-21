@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Period
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
@@ -17,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.First
 
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.RankCircuits Tape
 
-variable [AngleAPI.{1,0}]
+variable [AngleAPI.{1, 0}]
 
 section
 
@@ -197,7 +198,7 @@ lemma ht_sup_slot_ne_top (hw : 0 ≤ w) {ι : Type*} (s : Finset ι) (B : ι →
     exact ne_top_of_le_ne_top
       (WithTop.add_ne_top.mpr ⟨Seed.ht_slot_ne_top d hw _ _, ih⟩) ((T.arith d w).ht_sup_le ..)
 
-omit [AngleAPI.{1,0}] in
+omit [AngleAPI.{1, 0}] in
 lemma eht_slot_ne_top (hw : 0 ≤ w) (B g) : (T.arith d w).eht (T.slot d w B g) ≠ ⊤ :=
   (Arith.eht_ne_top ..).mpr (Seed.ht_slot_ne_top d hw B g)
 

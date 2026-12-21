@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Center
 public import OAI.NumberTheory.RankCircuits.LT.Holo.Halo
@@ -23,8 +24,7 @@ structure Cap (s : ℝ) (S : Set (Ade K)ˣ) (C : Amp (Ade K)ˣ) : Prop where
   self : star C = C
   around : C.Within S
   mass : C.mass = 1
-  shift {f} : Continuous f → Pith s f →
-    ∀ z ∈ S, C (fun x => f (z*x)) = C f
+  shift {f} : Continuous f → Pith s f → ∀ z ∈ S, C (fun x => f (z * x)) = C f
 
 def Dome (K : Type) [Field K] [NumberField K] (s : ℝ) : Prop :=
   ∃ B : Set (Ade K)ˣ, IsCompact B ∧ ∀ x, ∃ a j, Ade.diagU a * Ade.dial K s ^ (j : ℤ) * x ∈ B
@@ -87,13 +87,11 @@ lemma bell_act {f : GL2 (Ade K) → ℂ} (C : Amp (Ade K)ˣ) (hf : Continuous f)
 
 end Cap
 
-def Core (S : Set (Ade K)ˣ) (f : GL2 (Ade K) → ℂ) : Prop :=
-  ∀ z ∈ S, ∀ g, f (GL2.scalar z * g) = f g
+def Core (S : Set (Ade K)ˣ) (f : GL2 (Ade K) → ℂ) : Prop := ∀ z ∈ S, ∀ g, f (GL2.scalar z * g) = f g
 
 namespace Cap
 
-variable {s : ℝ} {S : Set (Ade K)ˣ} {C : Amp (Ade K)ˣ}
-  {f : GL2 (Ade K) → ℂ}
+variable {s : ℝ} {S : Set (Ade K)ˣ} {C : Amp (Ade K)ˣ} {f : GL2 (Ade K) → ℂ}
 
 lemma preserve (c : Cap s S C) (hf : Continuous f) (h : Core S f) :
     (bell C).act f = f := by

@@ -30,8 +30,7 @@ namespace Line
 variable [T.Admissible] (L : Line (T.prod Y)) (i : ℕ)
 
 omit [T.Admissible] in
-def fiberBase (q : FiberPt Y R) (f : R →+* S) :
-    (q.fiber L).H i →ₛₗ[f] ((q.map f).fiber L).H i :=
+def fiberBase (q : FiberPt Y R) (f : R →+* S) : (q.fiber L).H i →ₛₗ[f] ((q.map f).fiber L).H i :=
   (q.fiber L).Hbase f i
 
 /-- Family of cohomology groups of a line on `T` with parameters `Y`. -/

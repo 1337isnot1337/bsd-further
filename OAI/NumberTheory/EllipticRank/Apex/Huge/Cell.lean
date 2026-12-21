@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Huge.Jump
 public import OAI.NumberTheory.EllipticRank.Housing.Cell
@@ -15,8 +16,7 @@ namespace Huge
 
 variable (e : Dial)
 
-def targetCell {x : Cell e.d} (hx : GoodCell e.toEnv x) :
-    Target e (cellSector e.toEnv x) where
+def targetCell {x : Cell e.d} (hx : GoodCell e.toEnv x) : Target e (cellSector e.toEnv x) where
   c := x.center
   w := x.width e.toEnv 0
   eq := hx.sector e.valid

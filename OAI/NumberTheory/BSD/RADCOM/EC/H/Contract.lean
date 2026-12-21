@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Web
 public import Mathlib.Algebra.Exact.Basic
@@ -64,8 +65,9 @@ lemma one_mem_of_fibers [Module.Finite A V]
 end Determinant
 
 section Field
-variable {F U V W : Type*} [Field F] [AddCommGroup U] [AddCommGroup V] [AddCommGroup W]
-  [Module F U] [Module F V] [Module F W]
+variable
+  {F U V W : Type*} [Field F] [AddCommGroup U] [AddCommGroup V] [AddCommGroup W] [Module F U]
+  [Module F V] [Module F W]
 
 private lemma quasiInv_field (f : U →ₗ[F] V) : ∃ a : V →ₗ[F] U, ∀ x, f (a (f x)) = f x := by
   obtain ⟨b,hb⟩ := Module.projective_lifting_property f.rangeRestrict LinearMap.id
@@ -145,8 +147,7 @@ private lemma split_root (hu : U.Good) (hv : V.Good) (hw : W.Good)
 
 /-- Admits a generalized inverse. -/
 def Regular (f : Hom U V) : Prop :=
-  ∃ a : Hom V U, ∀ {B} [CommRing B] (φ : A →+* B) (x),
-    f.app φ (a.app φ (f.app φ x)) = f.app φ x
+  ∃ a : Hom V U, ∀ {B} [CommRing B] (φ : A →+* B) (x), f.app φ (a.app φ (f.app φ x)) = f.app φ x
 
 def ExactAll (f : Hom U V) (g : Hom V W) : Prop :=
   ∀ {B} [CommRing B] (φ : A →+* B), Exact (f.app φ) (g.app φ)

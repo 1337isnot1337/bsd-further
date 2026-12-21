@@ -17,42 +17,41 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} [EvalTheory]
-  (F : PhaseRF W S G)
+variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} [EvalTheory] (F : PhaseRF W S G)
 
 structure PushLaw {V : Coh} [V.Here] (f : W.Strong V) [f.Here] : Prop where
-  slotKer (B w P) :
-    (F.push f).slotKer B w P = f.g.cut (F.slotKer B w P)
+  slotKer (B w P) : (F.push f).slotKer B w P = f.g.cut (F.slotKer B w P)
   charge (B w P) : (F.push f).charge B w P = F.charge B w P
   test (P) : (F.push f).Test P ↔ F.Test P
   ready {R} : F.Ready R → (F.push f).Ready (R.push f)
 
 structure RightLaw (A : W.C.Ob) : Prop where
-  slotKer (B w P) :
-    (F.right A).slotKer B w P = F.slotKer B w P * (W.η.ob A).full
+  slotKer (B w P) : (F.right A).slotKer B w P = F.slotKer B w P * (W.η.ob A).full
   ready {R} : F.Ready R → (F.right A).Ready R
 
 class PushThm : Prop where
-  push {W V : Coh} [W.Here] [V.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
-    (h : F.Valid) (f : W.Strong V) [f.Here] : F.PushLaw f
-  right {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
-    (h : F.Valid) {A} (ha : W.Neutral A) (hp : 0 < W.r A) : F.RightLaw A
+  push
+    {W V : Coh} [W.Here] [V.Here]
+    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} (h : F.Valid)
+    (f : W.Strong V) [f.Here]
+    : F.PushLaw f
+  right
+    {W : Coh} [W.Here]
+    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} (h : F.Valid)
+    {A} (ha : W.Neutral A) (hp : 0 < W.r A)
+    : F.RightLaw A
 
 variable [PushThm] {F} {R : Rotation (W.evalBase S) G} {V : Coh} [V.Here]
 
-theorem Valid.pushLaw (h : F.Valid) (f : W.Strong V) [f.Here] : F.PushLaw f :=
-  PushThm.push h f
+theorem Valid.pushLaw (h : F.Valid) (f : W.Strong V) [f.Here] : F.PushLaw f := PushThm.push h f
 
-theorem Valid.rightLaw (h : F.Valid) {A} (ha : W.Neutral A) (hp : 0 < W.r A) :
-    F.RightLaw A :=
+theorem Valid.rightLaw (h : F.Valid) {A} (ha : W.Neutral A) (hp : 0 < W.r A) : F.RightLaw A :=
   PushThm.right h ha hp
 
-theorem Ready.push (h : F.Ready R) (f : W.Strong V) [f.Here] :
-    (F.push f).Ready (R.push f) :=
+theorem Ready.push (h : F.Ready R) (f : W.Strong V) [f.Here] : (F.push f).Ready (R.push f) :=
   (h.pushLaw f).ready h
 
-theorem Ready.right (h : F.Ready R) {A} (ha : W.Neutral A) (hp : 0 < W.r A) :
-    (F.right A).Ready R :=
+theorem Ready.right (h : F.Ready R) {A} (ha : W.Neutral A) (hp : 0 < W.r A) : (F.right A).Ready R :=
   (h.rightLaw ha hp).ready h
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

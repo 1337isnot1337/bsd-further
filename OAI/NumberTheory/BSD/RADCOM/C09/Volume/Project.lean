@@ -13,7 +13,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.CapDrop
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 open Weaver Sheet Filter Topology OAI.NumberTheory.HeckeWeil.AR
 open scoped Classical
 
@@ -25,8 +24,7 @@ variable {f : J ↪ ι} {g : K ↪ ι} {E : Edges ι (Profile G)} {q : ι → Pr
 section
 namespace Weaver.Link
 
-variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [C08.StarTheory.{0}]
-  [TensorPressureTheory]
+variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [C08.StarTheory.{0}] [TensorPressureTheory]
 
 section
 
@@ -143,9 +141,7 @@ lemma field_shades_block_add [L.Shaded] (E : Edges (ι ⊕ J) (Profile G))
 
 end Weaver.Cloth
 
-
-variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [C08.StarTheory.{0}]
-  [TensorPressureTheory]
+variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [C08.StarTheory.{0}] [TensorPressureTheory]
 
 lemma Weaver.Link.internalRaw (h : L.Link R S) : S.InternalRaw := by
   have := h.ready

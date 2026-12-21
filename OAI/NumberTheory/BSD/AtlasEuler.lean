@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Notes
 public import Mathlib.NumberTheory.ArithmeticFunction.LFunction
@@ -75,13 +76,13 @@ private lemma euler_pp (p : Nat.Primes) (k : ℕ) :
     rw [Finset.prod_insert h, mul_assoc, peel (Ne.symm hne)]
     exact ih hpu
 
-public theorem coeff_euler {ι : Type*} (e : ι ≃ Nat.Primes) :
-    (⟨A.coeff, A.coeff_zero⟩ : ArithmeticFunction ℤ) =
-      eulerProduct fun i => ofPowerSeries (e i) ((A.poly (e i) : PowerSeries ℤ).invOfUnit 1) := by
+public theorem coeff_euler {ι : Type*} (e : ι ≃ Nat.Primes)
+    : (⟨A.coeff, A.coeff_zero⟩ : ArithmeticFunction ℤ)
+      = eulerProduct fun i => ofPowerSeries (e i) ((A.poly (e i) : PowerSeries ℤ).invOfUnit 1) := by
   let : UniformSpace (ArithmeticFunction ℤ) := ArithmeticFunction.uniformSpace
   simp_rw [← A.mk_pp]
-  refine Eq.trans ?_ (e.tprod_eq
-    (fun q : Nat.Primes => ofPowerSeries q (PowerSeries.mk (A.pp q)))).symm
+  refine Eq.trans ?_
+    (e.tprod_eq (fun q : Nat.Primes => ofPowerSeries q (PowerSeries.mk (A.pp q)))).symm
   apply (IsMultiplicative.eq_iff_eq_on_prime_powers _ ⟨A.coeff_one, fun h => A.coeff_mul h⟩ _
     (isMultiplicative_eulerProduct _ fun q =>
       isMultiplicative_ofPowerSeries_of_isPrimePow _ q.prop.isPrimePow _ (by simp))).mpr

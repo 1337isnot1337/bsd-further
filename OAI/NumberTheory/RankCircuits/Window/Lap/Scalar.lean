@@ -13,15 +13,15 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 namespace Lap
 
 variable (S : Set Nat.Primes)
 
-/-- Full score kernel. `z` is storage-squared, `c` rank correction,
-`J` prime kernel. -/
-def profile (X z c : ℝ) (J : ℝ → ℝ) (d : ℝ) : ℝ :=
-  (z * Z S d + (c-X⁻¹)) + J d
+/--
+Full score kernel. `z` is storage-squared, `c` rank correction,
+`J` prime kernel.
+-/
+def profile (X z c : ℝ) (J : ℝ → ℝ) (d : ℝ) : ℝ := (z * Z S d + (c - X⁻¹)) + J d
 
 lemma cont_profile {J : ℝ → ℝ} (h : Continuous J) (X z c : ℝ) :
     Continuous (profile S X z c J) :=

@@ -254,7 +254,6 @@ lemma exists_isCompact [T2Space α] {u : Ultrafilter ι} {c : ℝ≥0}
             by simpa using (show (m i : Measure α) Kᶜ = 0 from ae_iff.mp hs)⟩))
   exact ⟨_, (of_finiteMeasure (m := m) (n := n) hn).congr he.symm⟩
 
-
 omit [PseudoMetrizableSpace α] in
 lemma of_map [PseudoMetrizableSpace β] [BorelSpace β]
     {f : α → β} (hf : Topology.IsInducing f)

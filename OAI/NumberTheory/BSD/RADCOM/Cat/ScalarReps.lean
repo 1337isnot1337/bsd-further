@@ -24,10 +24,12 @@ namespace OAI.NumberTheory.BSD.RADCOM
 
 universe u
 
-/-- Representatives of a field extension in an ultrapower. These suffice
-to extend scalars by pointwise operations in suitable ultralimit systems. -/
-public structure ScalarReps {ι : Type*} (U : Ultrafilter ι)
-    (k K : Type*) [Field k] [Field K] [Algebra k K] where
+/--
+Representatives of a field extension in an ultrapower. These suffice
+to extend scalars by pointwise operations in suitable ultralimit systems.
+-/
+public structure ScalarReps
+    {ι : Type*} (U : Ultrafilter ι) (k K : Type*) [Field k] [Field K] [Algebra k K] where
   rep : K → ι → k
   base (a : k) : ∀ᶠ i in (U : Filter _), rep (algebraMap k K a) i = a
   add (a b : K) : ∀ᶠ i in (U : Filter _), rep (a + b) i = rep a i + rep b i
@@ -36,8 +38,8 @@ public structure ScalarReps {ι : Type*} (U : Ultrafilter ι)
 namespace ScalarReps
 
 public section
-variable {ι k K : Type*} {U : Ultrafilter ι} [Field k] [Field K]
-  [Algebra k K] (r : ScalarReps U k K)
+variable
+  {ι k K : Type*} {U : Ultrafilter ι} [Field k] [Field K] [Algebra k K] (r : ScalarReps U k K)
 
 lemma zero : ∀ᶠ i in (U : Filter _), r.rep 0 i = 0 := by simpa using r.base 0
 
@@ -56,7 +58,8 @@ section embedding
 /- General embedding of a continuum extension. -/
 open Cardinal
 
-variable {k K : Type} [Field k] [Field K] [Algebra k K]
+variable
+  {k K : Type} [Field k] [Field K] [Algebra k K]
   {F : Type u} [Field F] [Algebra k F] [IsAlgClosed F]
 
 private lemma embFromBasis {ι : Type} {x : ι → K} {y : ι → F}
@@ -131,9 +134,9 @@ private lemma closed [IsAlgClosed k] : IsAlgClosed (k*) := by
   rw [← hf, eval_map, eval₂_at_apply, root, map_zero]
 
 /-- Representatives for an algebraic action of the complex numbers. -/
-public theorem exists_complex [Countable k] [IsAlgClosed k] [Algebra k ℂ]
-    (h : ∃ n : ι → ℕ, Tendsto n U atTop) :
-    Nonempty (ScalarReps U k ℂ) := by
+public theorem exists_complex
+    [Countable k] [IsAlgClosed k] [Algebra k ℂ] (h : ∃ n : ι → ℕ, Tendsto n U atTop)
+    : Nonempty (ScalarReps U k ℂ) := by
   let : Algebra k (k*) := ((Germ.coeRingHom (U : Filter ι)).comp (Pi.constRingHom ι k)).toAlgebra
   have : IsAlgClosed (k*) := closed
   obtain ⟨e⟩ := embOfLarge (k := k) mk_complex.le (large (k := k) h)

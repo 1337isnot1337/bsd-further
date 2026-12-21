@@ -22,8 +22,7 @@ structure Shell (p : Poly (HMat ℕ)) (s : Finset ℕ) : Prop extends p.Pins s w
   along {x : QRow ℕ} {c} : x.TintRay c → p.Along x.sq
 
 /-- Nonnegative on the future PSD cone from W. -/
-def Sunny (p : Poly (HMat ℕ)) (W : HMat ℕ) : Prop :=
-  ∀ ⦃V⦄, W ≤ V → 0 ≤ p V
+def Sunny (p : Poly (HMat ℕ)) (W : HMat ℕ) : Prop := ∀ ⦃V⦄, W ≤ V → 0 ≤ p V
 
 variable {p q : Poly (HMat ℕ)} {s t : Finset ℕ}
 
@@ -158,7 +157,7 @@ end DiffOp
 def ux (x : QRow ℕ) : DiffOp (HMat ℕ) := d x.sq
 
 /-- Bracket on rows: negative mixed-cross derivative. -/
-def bra (x y : QRow ℕ) : DiffOp (HMat ℕ) := ux (x-y) - ux x - ux y
+def bra (x y : QRow ℕ) : DiffOp (HMat ℕ) := ux (x - y) - ux x - ux y
 
 /-- Bracket on coordinates. -/
 abbrev br (i j : ℕ) : DiffOp (HMat ℕ) := bra (.unitRow i) (.unitRow j)

@@ -18,9 +18,9 @@ uniqueness of supporting flag.
 namespace OAI.NumberTheory.BSD.RADCOM.Deg.Transfer
 
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Set
-variable {L M : Type*} [RankLat L] [RankLat M]
-  {d : Deg L ℝ} {e : Deg M ℝ} {c : ℝ} {f : L → M}
-  (h : d.Transfer e c f)
+variable
+  {L M : Type*} [RankLat L] [RankLat M]
+  {d : Deg L ℝ} {e : Deg M ℝ} {c : ℝ} {f : L → M} (h : d.Transfer e c f)
 include h
 
 lemma obj {x : F L} (hx : d.FinReg x) :

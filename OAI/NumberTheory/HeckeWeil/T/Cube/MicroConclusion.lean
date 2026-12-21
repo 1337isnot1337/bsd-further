@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Cube.Micro
 
@@ -19,11 +20,12 @@ section Setup
 variable {X : Type} [MetricSpace X] {r b : Batch} {v : ι → E}
 
 /-- Frame tolerance budget. -/
-def tol (v : ι → E) (C h : ℝ) : ℝ :=
-  h * (2 * C + 2 + 4 * extent v)
+def tol (v : ι → E) (C h : ℝ) : ℝ := h * (2 * C + 2 + 4 * extent v)
 
-/-- Anchor and reference sites almost have their intended distances.
-Ask for high precision to have plenty of control of the finest anchor increments. -/
+/--
+Anchor and reference sites almost have their intended distances.
+Ask for high precision to have plenty of control of the finest anchor increments.
+-/
 def Net (v : ι → E) (A : Boundary ι r → X) : Prop :=
   ∀ a b, |dist (A a) (A b) - dist (refPos r v a) (refPos r v b)| ≤ r.h ^ 3
 

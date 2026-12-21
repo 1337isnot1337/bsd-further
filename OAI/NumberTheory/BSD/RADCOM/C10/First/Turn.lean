@@ -21,22 +21,21 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Wing
 variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
 variable [Fintype D] (S : Stage s Ω a)
 
-@[expose] public def cost (U : S.Tpl) (t : ℝ) : ℝ :=
-  ∑ i : D, S.F 0 (QMat.unitCol i) U t t
+@[expose]
+public def cost (U : S.Tpl) (t : ℝ) : ℝ := ∑ i : D, S.F 0 (QMat.unitCol i) U t t
 
-@[instance_reducible] def frame : Frame D :=
-  ⟨S.I,S.P,S.B,S.X,S.legal⟩
+@[instance_reducible]
+def frame : Frame D := ⟨S.I, S.P, S.B, S.X, S.legal⟩
 
 lemma base (z : ℝ) : S.base (z • 1) = S.X + z • S.B.cov := by
   rw [Geo.base,HMat.smul_push,HMat.one_push]
 
-def split : (frame S).Split a :=
-  ⟨S.pos,S.c,S.pins,S.X_color,S.B_color⟩
+def split : (frame S).Split a := ⟨S.pos, S.c, S.pins, S.X_color, S.B_color⟩
 
 variable {S} {T : Stage s Ω a}
 
 def frameExt (e : S.Ext T) : Ext (frame S) (frame T) 0 :=
-  ⟨e.geo.pe,e.geo.free,by rw [zero_smul,add_zero]; exact e.geo.X_eq,e.geo.B_eq⟩
+  ⟨e.geo.pe, e.geo.free, by rw [zero_smul, add_zero]; exact e.geo.X_eq, e.geo.B_eq⟩
 
 omit [Fintype D] in
 lemma pad_cont {f g : Frame D} {z} (e : Ext f g z) (u : Ω → HMat f.I) (hu : Continuous u) :

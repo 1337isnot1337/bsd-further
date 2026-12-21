@@ -51,6 +51,6 @@ lemma result {T : Tower} {W : Coh} [T.Laws]
   }
 
 public theorem theorem_diagonal : DiagonalTheory where
-  diary h := result ⟨_,h⟩
+  diary h := result ⟨_, h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C12.Desk

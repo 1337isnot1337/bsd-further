@@ -19,8 +19,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map
 variable {C D : Sheet} [D.Tensor] (F : C.Map D)
 
 /-- Post-tensor a flat-valued map by A. -/
-def byLeft (A : D.Ob) (_ : ∀ X, (F.ob X).Flat) : C.Map D :=
-  A.tensorLeft.comp F
+def byLeft (A : D.Ob) (_ : ∀ X, (F.ob X).Flat) : C.Map D := A.tensorLeft.comp F
 
 variable (A : D.Ob) (h : ∀ X, (F.ob X).Flat)
 

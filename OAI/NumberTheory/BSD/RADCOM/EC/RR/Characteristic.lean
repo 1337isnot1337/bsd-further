@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.RR.WidthInput
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Complex
@@ -22,8 +23,9 @@ open CategoryTheory AG AG.Space QMat
 
 variable {E : Curve} {F : Type} [Field F] [E.Smooth F] {I : OptI F}
 
-private def Good (E : Curve) [E.Smooth F] (I : OptI F)
-    {ι : Type} [Finite ι] (c : ι → Color) (W : HMat ι) : Prop :=
+private def Good
+    (E : Curve) [E.Smooth F] (I : OptI F) {ι : Type} [Finite ι] (c : ι → Color) (W : HMat ι)
+    : Prop :=
   ∀ (L : Line (E.powX F c)), E.HasWidth I c L W → L.euler = W.complexDet
 
 section
@@ -128,9 +130,8 @@ private lemma good_all (n : ℕ) : ∀ {ι : Type} [Finite ι], Nat.card ι = n 
     rw [← hn, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
     exact Fintype.card_subtype_lt (x := j) (not_not.mpr rfl)
 
-public theorem euler_eq {ι : Type} [Finite ι] {c : ι → Color} {L W}
-    (h : E.HasWidth I c L W) :
-    L.euler = W.complexDet :=
+public theorem euler_eq {ι : Type} [Finite ι] {c : ι → Color} {L W} (h : E.HasWidth I c L W)
+    : L.euler = W.complexDet :=
   good_all _ rfl _ _ _ h
 
 end OAI.NumberTheory.BSD.RADCOM.RRAux

@@ -19,8 +19,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Split
 open OAI.NumberTheory.HeckeWeil.AR Set Filter MeasureTheory Energy OAI.NumberTheory.ShaFiniteness
 open scoped Topology
 
-variable {L : Type*} [RankLat L] {B : Blocks} {v : Dims B} {X Y : Form v}
-    {d : Deg L (Form v)} {K : L}
+variable
+  {L : Type*} [RankLat L] {B : Blocks} {v : Dims B} {X Y : Form v} {d : Deg L (Form v)} {K : L}
 
 def Winner (b : Deg L ℝ) (t : ℝ) (x : L) : Prop :=
   b.Reg x ∧ ∀ y, b.Reg y → b.score t y ≤ b.score t x
@@ -41,10 +41,11 @@ structure Opposes (d : Deg L (Form v)) (X Y : Form v) (K : L) : Prop where
   reg : d.Reg K
   top : (d.test Y).deg ⊤ = 0
   neg : (d.test X).deg K + (d.test Y).deg K = 0
-  winners {c : ℝ} : 0 ≤ c → ∀ t, ∃ x y,
-    Winner (d.test X) t x ∧
-    Winner ((d.test X).charge (indic K) c) t y ∧
-    (d.test X).deg y + (d.test Y).deg y = (d.test X).deg x
+  winners {c : ℝ}
+    : 0 ≤ c
+      → ∀ t, ∃ x y,
+        Winner (d.test X) t x ∧ Winner ((d.test X).charge (indic K) c) t y
+          ∧ (d.test X).deg y + (d.test Y).deg y = (d.test X).deg x
 
 namespace Opposes
 

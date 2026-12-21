@@ -21,8 +21,7 @@ open Filter Topology MeasureTheory Set Wing
 
 variable {Ω : Samples}
 
-def DropBound (x : ℝ) (F : ℝ → ℝ) : Prop :=
-  ∀ b < x, ∀ᶠ δ in 𝓝[>] 0, b < F δ
+def DropBound (x : ℝ) (F : ℝ → ℝ) : Prop := ∀ b < x, ∀ᶠ δ in 𝓝[>] 0, b < F δ
 
 lemma lower_spread {r x : ℝ} {F : ℝ → ℝ} {g : Ω → ℝ} {G : ℝ → Ω → ℝ}
     (hr : 0 < r)
@@ -99,8 +98,7 @@ public lemma costLimit : s.CostLimit where
 
 variable {ι : Type} [Fintype ι] [Fintype D] (x : ι → QCol D)
 
-def basisMap : QMat D ι :=
-  .ofMatrix (Matrix.of fun i j => x j i ())
+def basisMap : QMat D ι := .ofMatrix (Matrix.of fun i j => x j i ())
 
 lemma basis_entry (i) : basisMap x * QMat.unitCol i = x i :=
   QMat.ext fun _ _ => by rw [QMat.mul_unitCol_apply]; rfl
@@ -116,8 +114,7 @@ namespace Stage
 variable (S : Stage s Ω a) {Z : HMat D} (hZ : Z ∈ S.dom)
 include hZ
 
-def frame (ω : Ω) : Frame ι :=
-  ⟨S.I, S.P, S.B * basisMap x, S.cov Z ω, S.cov_legal hZ ω⟩
+def frame (ω : Ω) : Frame ι := ⟨S.I, S.P, S.B * basisMap x, S.cov Z ω, S.cov_legal hZ ω⟩
 
 omit [s.Law] [s.RotorLaw] in
 lemma step {δ : ℝ} (hd : 0 ≤ δ) : Z + δ • axis x ∈ S.dom :=
@@ -141,8 +138,7 @@ lemma frame_eq (ω : Ω) (δ : ℝ) :
   rw [HMat.add_push, HMat.smul_push, QMat.cov_mul, axis_eq]
   abel
 
-def rankDrop (Z : HMat D) (U : S.Tpl) (δ : ℝ) :=
-  (S.ρ Z U - S.ρ (Z + δ • axis x) U) / δ
+def rankDrop (Z : HMat D) (U : S.Tpl) (δ : ℝ) := (S.ρ Z U - S.ρ (Z + δ • axis x) U) / δ
 
 omit [s.RotorLaw] in
 lemma spread_drop (U : S.Tpl) {δ : ℝ} (hd : 0 ≤ δ) :

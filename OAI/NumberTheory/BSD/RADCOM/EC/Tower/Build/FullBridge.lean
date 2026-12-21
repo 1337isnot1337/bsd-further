@@ -13,8 +13,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tower.Construction
 
 open CategoryTheory AG AG.Space
 
-variable {T : Tower} {D : ℕ} {W : HMat ℕ} {I : Finset ℕ} {σ : ℕ → ℕ}
-  {Y : Space KB} {f g : Y ⟶ T.X}
+variable {T : Tower} {D : ℕ} {W : HMat ℕ} {I : Finset ℕ} {σ : ℕ → ℕ} {Y : Space KB} {f g : Y ⟶ T.X}
 
 private noncomputable def reindex (T : Tower) (I : Finset ℕ) (σ : ℕ → ℕ) : T.X ⟶ T.X :=
   T.E.lin kbI color color (.selectOn I σ)

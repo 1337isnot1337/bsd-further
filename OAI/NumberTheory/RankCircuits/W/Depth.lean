@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Adic
@@ -9,15 +10,15 @@ namespace OAI.NumberTheory.RankCircuits.W
 
 open Filter Topology Real
 
-variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A]
-  [NormedAlgebra (Cp p) A]
+variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A] [NormedAlgebra (Cp p) A]
 
 -- For scalar facts not involving A
 local notation "pW" => (p.val : W p A)
 local notation "q" => (p.val : ℝ)
 
 /-- Tilt valuation at least h in the first digit. -/
-@[expose] def High (h : ℝ) (x : W p A) : Prop := ‖ghost 0 (head x)‖ ≤ exp (-h)
+@[expose]
+def High (h : ℝ) (x : W p A) : Prop := ‖ghost 0 (head x)‖ ≤ exp (-h)
 
 lemma qpow_pos (p : Nat.Primes) (j : ℤ) : 0 < (p.val : ℝ)^j := zpow_pos (q_pos p) _
 
@@ -31,7 +32,6 @@ lemma exists_bound (p : Nat.Primes) (h : ℝ) :
   exact hn.le
 
 variable {x y : W p A} {k : ℕ} {h g : ℝ}
-
 
 private lemma slope_step (p : Nat.Primes) (h : ℝ) (j : ℤ) :
     exp (-((p.val : ℝ)^(j+1)*h)) = exp (-((p.val : ℝ)^j*h)) ^ p.val := by
@@ -61,7 +61,6 @@ lemma high_shift (j : ℤ) :
   | zero => simp [High]
   | succ i ih => rwa [step]
   | pred i ih => rwa [← step, sub_add_cancel]
-
 
 lemma high_ghost {j : ℤ} (hj : q^j*h ≤ log q) :
     High h x ↔ ‖ghost j x‖ ≤ exp (-(q^j*h)) := by
@@ -97,7 +96,6 @@ lemma deep_iff :
     exact (high_ghost hj).mpr (hx i hi j hj)
   · exact fun hx i hi _ hj => (high_ghost hj).mp (hx i hi)
 
-
 lemma deep_succ :
     Deep (k+1) h x ↔ High h x ∧ Deep k h (D x) := by
   simp only [deep_iff]
@@ -129,7 +127,6 @@ lemma deep_closed : IsClosed {g | Deep k g x} := by
   simp only [deep_iff, High, Set.ofPred_forall]
   exact isClosed_iInter fun _ => isClosed_iInter fun _ => isClosed_le (by fun_prop) (by fun_prop)
 
-
 lemma deep_of_lt (hx : ∀ g < h, Deep k g x) : Deep k h x :=
   deep_closed.mem_of_tendsto (f := id) (b := 𝓝[<] h) nhdsWithin_le_nhds
     (mem_of_superset self_mem_nhdsWithin fun _ => hx _)
@@ -153,9 +150,9 @@ lemma deep_phi (j : ℤ) :
 structure Filtered (F : ℝ → W p A → Prop) : Prop where
   zero (h : ℝ) : F h 0
   int (n : ℤ) : F 0 n
-  add {h : ℝ} {x y : W p A} : F h x → F h y → F h (x+y)
-  mul {h g : ℝ} {x y : W p A} : F h x → F g y → F (h+g) (x*y)
-  phi {h : ℝ} {x : W p A} (j : ℤ) : F h x → F (q^j*h) (phi j x)
+  add {h : ℝ} {x y : W p A} : F h x → F h y → F h (x + y)
+  mul {h g : ℝ} {x y : W p A} : F h x → F g y → F (h + g) (x * y)
+  phi {h : ℝ} {x : W p A} (j : ℤ) : F h x → F (q ^ j * h) (phi j x)
 
 namespace Filtered
 variable {F : ℝ → W p A → Prop} (f : Filtered F)
@@ -163,7 +160,6 @@ include f
 lemma neg (hx : F h x) : F h (-x) := by simpa using f.mul (f.int (-1)) hx
 lemma sub (hx : F h x) (hy : F h y) : F h (x-y) :=
   sub_eq_add_neg x y ▸ f.add hx (f.neg hy)
-
 
 lemma sum {ι : Type*} {s : Finset ι} {z : ι → W p A} (hz : ∀ i ∈ s, F h (z i)) :
     F h (∑ i ∈ s, z i) :=
@@ -190,7 +186,6 @@ lemma error_add (hx : F h x) (hy : F h y) :
 
 end Filtered
 
-
 lemma deep_filtered (k : ℕ) : Filtered (Deep k (p:=p) (A:=A)) := by
   induction k with
   | zero => constructor <;> intros <;> exact deep_empty
@@ -215,7 +210,6 @@ lemma Deep.sub (hx : Deep k h x) (hy : Deep k h y) : Deep k h (x-y) :=
   (deep_filtered k).sub hx hy
 lemma Deep.mul (hx : Deep k h x) (hy : Deep k g y) : Deep k (h+g) (x*y) :=
   (deep_filtered k).mul hx hy
-
 
 lemma Deep.mul_right (hx : Deep k h x) (y) : Deep k h (x*y) := by
   simpa using hx.mul (deep_nonpos (x:=y) le_rfl)
@@ -247,7 +241,6 @@ lemma deep_p_mul : Deep (k+1) h (pW*x) ↔ Deep k h x := by
       dvd_pow_self _ (by have := p.prop.two_le; omega)
     rw [hr, mul_assoc] at hy
     simpa using hy.add (aux ((step (ih hx.prev)).mul_left r))
-
 
 lemma deep_of_p_pow_dvd (hx : pW^k ∣ x) : Deep k h x := by
   refine Deep.of_dvd ?_ hx
@@ -302,7 +295,6 @@ lemma deep_ideal (ht : IsTeich t) (hh : ‖ghost 0 t‖ = exp (-h)) :
   · rintro ⟨z,w,rfl⟩
     exact ((deep_teich ht hh).mul_left z).add (deep_of_p_pow_dvd (by simp))
 
-
 lemma exists_teich_between (p : Nat.Primes) {a b : ℝ} (ha : 0 ≤ a) (hb : a < b) :
     ∃ c, a < c ∧ c < b ∧ ∃ t : Ainf p, IsTeich t ∧ ‖ghost 0 t‖ = exp (-c) := by
   let q' := (p.val : ℝ)
@@ -323,7 +315,6 @@ lemma exists_teich_between (p : Nat.Primes) {a b : ℝ} (ha : 0 ≤ a) (hb : a <
     show -(m*d) = (m:ℝ) * -d by ring, exp_nat_mul]
   exact congrArg (· ^ m) (ht.ghost_norm (h := log q') (by
     rw [h, cp_norm_p, exp_neg, exp_log (q_pos p)]) j)
-
 
 lemma Deep.apply {B : Type*} [NormedCommRing B] [WBase B] [NormedAlgebra (Cp p) B]
     (hx : Deep k h x) (f : W p A →+ W p B)

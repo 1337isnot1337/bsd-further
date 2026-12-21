@@ -45,8 +45,8 @@ section Kunneth
 
 variable [T.BasicLaws] {I J : Finset ℕ}
 
-def kunneth (hW : W.Width I) (hV : V.Width J) (h : Disjoint I J) :
-    ((T.H W) ⊗[KB] (T.H V)) ≃ₗ[KB] T.H (W+V) :=
+def kunneth (hW : W.Width I) (hV : V.Width J) (h : Disjoint I J)
+    : ((T.H W) ⊗[KB] (T.H V)) ≃ₗ[KB] T.H (W+V) :=
   (LinearEquiv.ofInjective (T.tensorMul W V) (T.tensorMul_injective hW hV h)).trans
     (LinearEquiv.ofEq _ _ (T.tensorMul_range hW hV h))
 

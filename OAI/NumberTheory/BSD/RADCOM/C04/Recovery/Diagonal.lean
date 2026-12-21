@@ -15,8 +15,7 @@ public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Deck
 open Diagonal FA Sheet
 
-variable {W : Coh} [W.Coords] {E : Curve} {D : Deck W E} {Ps : GoodSet}
-  {v : QRow ℕ} {C a : ℝ}
+variable {W : Coh} [W.Coords] {E : Curve} {D : Deck W E} {Ps : GoodSet} {v : QRow ℕ} {C a : ℝ}
 
 private abbrev broad (D : Deck W E) (Ps : GoodSet) (v : QRow ℕ) : ExtendedPacket W E :=
   fun B w P d => D.petal Ps v P d B w

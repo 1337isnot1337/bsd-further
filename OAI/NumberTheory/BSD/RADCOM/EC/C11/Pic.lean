@@ -42,8 +42,7 @@ lemma pic_P_add_left (x y z : X ⟶ M) :
 
 variable (z : X ⟶ M)
 
-private def pic_PHom_right : (X ⟶ M) →+ X.Pic :=
-  .mk' (fun x => (P z x).pic) (pic_P_add_right z)
+private def pic_PHom_right : (X ⟶ M) →+ X.Pic := .mk' (fun x => (P z x).pic) (pic_P_add_right z)
 
 private def pic_PHom_left : (X ⟶ M) →+ X.Pic :=
   .mk' (fun x => (P x z).pic) (fun _ _ => pic_P_add_left _ _ z)

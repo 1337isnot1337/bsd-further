@@ -13,7 +13,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Width
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 open Filter
 open scoped Topology Classical
 

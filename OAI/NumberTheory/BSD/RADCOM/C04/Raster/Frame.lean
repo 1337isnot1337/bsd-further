@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Index
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Det
@@ -135,14 +136,14 @@ lemma valid_diag {a : Fin g → ℝ} (ha : ∀ i, 0 < a i) (hr : ∀ i, RatReal 
 
 end Frame
 
-/-- Ready to project: residual frame at a wall-list, in the coordinates
-used by the elliptic geometry. -/
+/--
+Ready to project: residual frame at a wall-list, in the coordinates
+used by the elliptic geometry.
+-/
 structure Ready (R : ℕ) (w : WI) (r : Frame g) : Prop extends r.Valid where
   gpos : 0 < g
   Rpos : 0 < R
   legal : WI.Legal (Finset.range g) w
-  balance :
-    r.width + (∑ l ∈ w.support, w l • (prj g l.1).sq)
-      = (R : ℝ) • (1 : HMat (Fin g))
+  balance : r.width + (∑ l ∈ w.support, w l • (prj g l.1).sq) = (R : ℝ) • (1 : HMat (Fin g))
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Raster

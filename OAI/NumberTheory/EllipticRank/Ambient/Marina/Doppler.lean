@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Baffle
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Scan
@@ -19,8 +20,7 @@ variable {F : Type} [Field F] [NumberField F] {G : Setup F S} {C : Ctx G.flow} {
 
 -- Variants of Ray.pay_{row,step}, Ray.tune and Scanner.tune.
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {I : Type} [Fintype I]
 
 variable {a : Chart S ι} {k : Sector ι}

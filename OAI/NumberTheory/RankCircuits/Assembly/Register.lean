@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Price
@@ -10,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open Filter Real
 open scoped Topology
-
 
 namespace Recipe
 
@@ -48,9 +48,8 @@ lemma sum_tag : ∑ j : d.Run, d.tag j = d.N * ((d.N:ℝ)+1)/2 := by
     simp only [Fin.val_castSucc,Fin.val_last,ih,Nat.cast_succ]
     ring
 
-
 /-- Sum of post-weight loads squared. -/
-def wind : ℝ := (d.N+1)/(2*d.N)
+def wind : ℝ := (d.N + 1) / (2 * d.N)
 
 lemma wind_eq : ∑ j : d.Run, (d.load j)^2 / d.tag j = d.wind := by
   have := d.casts
@@ -76,7 +75,6 @@ lemma load_sum : ∑ j : d.Run, d.load j / d.tag j = 1 := by
   simp_rw [e]
   simp [Run,mul_inv_cancel₀ hn.ne']
 
-
 lemma peak_sum :
     ∑ j : d.Run, (d.peak j)^2 / d.tag j ≤ d.wind * (1 + 30 / d.N) := by
   have hn : (0:ℝ) < d.N := by linarith [d.casts]
@@ -93,7 +91,7 @@ lemma peak_sum :
 
 /-- ENG activation probability. -/
 def pulse : d.Reg → ℝ
-  | none => 1/4
+  | none => 1 / 4
   | some j => d.load j / 4
 
 /-- Radius / ε. -/
@@ -112,7 +110,6 @@ lemma radius_pos (q : Strip) (j : d.Reg) : 0 < d.radius q j := by
   cases j
   · exact q.store_pos
   · exact q.D_pos d
-
 
 lemma alpha_none (q : Strip) : d.alpha q none = q.α := q.α_eq.symm
 

@@ -11,7 +11,6 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.PP
 
-
 open OAI.NumberTheory.HeckeWeil.AR Obj Set MeasureTheory Filter
 open scoped Topology
 
@@ -159,9 +158,9 @@ lemma call_integrable (P Q : Obj E A L) :
 
 /-! ## Associated BT spaces -/
 
-def cloud (h : Reach v) (A : Rows ι) (L : Layout τ) :
-    letI := h.lat A L
-    Cloud (Obj E A L) :=
+def cloud (h : Reach v) (A : Rows ι) (L : Layout τ)
+    : letI := h.lat A L
+      Cloud (Obj E A L) :=
   let := h.lat A L
   (Cloud.exists_cloud h.call_integrable).some
 
@@ -318,8 +317,7 @@ end Reach
 
 namespace Target
 
-abbrev Space (E : Env X) [E.Laws] (A : Rows ι) (L : Layout τ) :=
-  (reach_final E).Space A L
+abbrev Space (E : Env X) [E.Laws] (A : Rows ι) (L : Layout τ) := (reach_final E).Space A L
 
 abbrev put (P : Obj E A L) : Space E A L := (reach_final E).map P
 

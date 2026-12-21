@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public meta import Lean.Meta.SynthInstance
 public meta import Lean.Util.FindLevelMVar
@@ -25,19 +26,21 @@ structure Entry where
   tail : Option Name
   name : Name
   rhs : Bool
-  deriving Inhabited
+deriving Inhabited
 
 initialize ext : SimpleScopedEnvExtension Entry (NameMap (Array Entry)) ←
   registerSimpleScopedEnvExtension {
     initial := {}
-    addEntry := fun s t => s.insert t.head (((s.find? t.head).getD #[]).push t) }
+    addEntry := fun s t => s.insert t.head (((s.find? t.head).getD #[]).push t)
+  }
 
-private partial def telescope (ty : Expr) (acc : Array (Expr × BinderInfo) := #[]) :
-    MetaM (Array (Expr × BinderInfo) × Expr) := do
-  let .forallE _ d b bi := ty.consumeMData | return (acc,ty)
-  if !bi.isInstImplicit && !b.hasLooseBVars && (← isProp d) then return (acc,ty)
+private partial def telescope (ty : Expr) (acc : Array (Expr × BinderInfo) := #[])
+    : MetaM (Array (Expr × BinderInfo) × Expr) := do
+  let .forallE _ d b bi := ty.consumeMData
+    | return (acc, ty)
+  if !bi.isInstImplicit && !b.hasLooseBVars && (← isProp d) then return (acc, ty)
   let u ← mkFreshExprMVar d
-  telescope (b.instantiate1 u) (acc.push (u,bi))
+  telescope (b.instantiate1 u) (acc.push (u, bi))
 
 private partial def pattern? (p : Expr) (rhs : Bool) : Option Expr :=
   let recu t := pattern? t rhs
@@ -51,25 +54,33 @@ private partial def pattern? (p : Expr) (rhs : Bool) : Option Expr :=
     | Not a => recu a
     | Iff a b => recu a <|> recu b
     | _ =>
-      if [``Eq,``Ne,``LE.le,``LT.lt,``GE.ge,``GT.gt].contains (p.getAppFn.constName?.getD default) then
+      if [``Eq, ``Ne, ``LE.le, ``LT.lt, ``GE.ge, ``GT.gt].contains
+          (p.getAppFn.constName?.getD default) then
         some (if rhs then p.appArg! else p.appFn!.appArg!)
-      else none
+      else
+        none
 
-initialize registerBuiltinAttribute {
-  name := `mist_rule
-  descr := "trigger lemma for mist"
-  add := fun n stx k => do
-    let rhs := (stx.find? (fun x => x.isAtom && x.getAtomVal == "rhs")).isSome
-    let e ← MetaM.run' do
-      let ty := (← getConstInfo n).type
-      unless ← isProp ty do throwError "mist_rule: expected a theorem"
-      let (_,p) ← telescope ty
-      let some pat := pattern? p rhs | throwError "mist_rule: no comparison"
-      let pat := pat.headBeta
-      let some head := pat.getAppFn.constName? | throwError "mist_rule: expected const head"
-      let tail := if pat.isApp then pat.appArg!.headBeta.getAppFn.constName? else none
-      return {head,arity := pat.getAppNumArgs,tail,name := n,rhs : Entry}
-    ext.add e k }
+initialize
+  registerBuiltinAttribute {
+    name := `mist_rule
+    descr := "trigger lemma for mist"
+    add := fun n stx k => do
+      let rhs := (stx.find? (fun x => x.isAtom && x.getAtomVal == "rhs")).isSome
+      let e ←
+        MetaM.run' do
+          let ty := (← getConstInfo n).type
+          unless ← isProp ty do
+            throwError "mist_rule: expected a theorem"
+          let (_, p) ← telescope ty
+          let some pat := pattern? p rhs
+            | throwError "mist_rule: no comparison"
+          let pat := pat.headBeta
+          let some head := pat.getAppFn.constName?
+            | throwError "mist_rule: expected const head"
+          let tail := if pat.isApp then pat.appArg!.headBeta.getAppFn.constName? else none
+          return { head, arity := pat.getAppNumArgs, tail, name := n, rhs : Entry }
+      ext.add e k
+  }
 
 def entries (x : Expr) (env : Environment) : Array Entry :=
   (x.getAppFn.constName?.bind fun n => (ext.getState env).find? n).getD #[]
@@ -82,15 +93,19 @@ def instantiate? (x : Expr) (e : Entry) : MetaM (Option (Expr × Expr)) := do
   trace[mist.rule] "try {e.name} on {x}"
   let mctx ← getMCtx
   withNewMCtxDepth <| withTransparency .instances do
-    unless (← getEnv).contains e.name do return none
+    unless (← getEnv).contains e.name do
+      return none
     let l ← mkConstWithFreshMVarLevels e.name
-    let (args,p) ← telescope (← inferType l)
-    let some pat := pattern? p e.rhs | return none
+    let (args, p) ← telescope (← inferType l)
+    let some pat := pattern? p e.rhs
+      | return none
     let pat := pat.headBeta
-    unless ← isDefEq pat.getAppFn x.getAppFn do return none
+    unless ← isDefEq pat.getAppFn x.getAppFn do
+      return none
     for a in pat.getAppArgs, b in x.getAppArgs do
-      unless ← isDefEq a b do return none
-    for (a,bi) in args do
+      unless ← isDefEq a b do
+        return none
+    for (a, bi) in args do
       if bi.isInstImplicit && !(← a.mvarId!.isAssigned) then
         let t ← instantiateMVars (← inferType a)
         if !t.hasExprMVar then
@@ -103,7 +118,7 @@ def instantiate? (x : Expr) (e : Entry) : MetaM (Option (Expr × Expr)) := do
     let p ← instantiateMVars p
     if p.hasExprMVar || (p.findLevelMVar? fun u => (mctx.findLevelDecl? u).isNone).isSome then
       return none
-    return some (p,h)
+    return some (p, h)
 
 end Trigger
 end OAI.NumberTheory.RankCircuits.Mist

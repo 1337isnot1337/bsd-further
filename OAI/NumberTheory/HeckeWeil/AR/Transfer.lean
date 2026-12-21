@@ -17,8 +17,7 @@ namespace Rescale
 def cost (c : ℝ) {X : Type*} (g : X → WithTop ℝ) (x : Rescale c X) : WithTop ℝ :=
   ↑(factor c ^ 2 : ℝ) * g x.val
 
-def map (c : ℝ) {X Y : Type*} (f : X → Y) (x : Rescale c X) : Rescale c Y :=
-  rescale c (f x.val)
+def map (c : ℝ) {X Y : Type*} (f : X → Y) (x : Rescale c X) : Rescale c Y := rescale c (f x.val)
 
 lemma isSolar_map (c : ℝ) {X Y : Type*} [Cone X] [Cat Y] {R : X → Y} (hR : IsSolar R) :
     IsSolar (map c R) where
@@ -33,10 +32,12 @@ end Rescale
 
 /-- Compatibility of height data with metric rescaling. Proved in `RescaleCost`. -/
 class RescaleAPI : Prop where
-  arithmetic (c : ℝ) {P : Type} {ν : P → ℝ} {X : Type u} [BTCone X]
-      {Y : P → Type u} [∀ v, WBT (Y v)] {R : ∀ v, X → Y v} {h : X → WithTop ℝ}
-      (H : Arithmetic ν R h) :
-    Arithmetic ν (fun v => Rescale.map c (R v)) (Rescale.cost c h)
+  arithmetic
+    (c : ℝ)
+    {P : Type} {ν : P → ℝ} {X : Type u} [BTCone X]
+    {Y : P → Type u} [∀ v, WBT (Y v)]
+    {R : ∀ v, X → Y v} {h : X → WithTop ℝ} (H : Arithmetic ν R h)
+    : Arithmetic ν (fun v => Rescale.map c (R v)) (Rescale.cost c h)
 
 namespace Rescale
 export RescaleAPI (arithmetic)

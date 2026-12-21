@@ -31,8 +31,7 @@ open scoped RealInnerProductSpace
 variable {ι : Type}
 
 def scaleL (u : Set ι) (r : ℚ) : HMat ι →L[ℝ] HMat ι :=
-  onSetL uᶜ + (r:ℝ) • (ContinuousLinearMap.id _ _ - onSetL uᶜ - onSetL u) +
-  (r:ℝ)^2 • onSetL u
+  onSetL uᶜ + (r : ℝ) • (ContinuousLinearMap.id _ _ - onSetL uᶜ - onSetL u) + (r : ℝ) ^ 2 • onSetL u
 
 @[simp] lemma scaleL_apply (u : Set ι) (r : ℚ) (W : HMat ι) :
     scaleL u r W = W.scale u r := by
@@ -104,7 +103,7 @@ lemma push_scaleL_bra (u : Set ℕ) (r : ℚ) (x y : QRow ℕ) :
 
 /-- Weight k under scaling rows/columns indexed by t. -/
 def Weight (A : DiffOp (HMat ℕ)) (t : Finset ℕ) (k : ℕ) : Prop :=
-  ∀ r : ℚ, push (HMat.scaleL t r) A = (r:ℝ)^k • A
+  ∀ r : ℚ, push (HMat.scaleL t r) A = (r : ℝ) ^ k • A
 
 variable {A B : DiffOp (HMat ℕ)}
 
@@ -147,8 +146,7 @@ namespace Poly
 variable {p q : Poly (HMat ℕ)} {W : HMat ℕ} {A : DiffOp (HMat ℕ)}
 
 /-- Polynomial substitution by block scaling. -/
-def scaleBlk (t : Finset ℕ) (r : ℚ) : Poly (HMat ℕ) →ₐ[ℝ] Poly (HMat ℕ) :=
-  comp (HMat.scaleL t r)
+def scaleBlk (t : Finset ℕ) (r : ℚ) : Poly (HMat ℕ) →ₐ[ℝ] Poly (HMat ℕ) := comp (HMat.scaleL t r)
 
 @[simp] lemma scaleBlk_apply (t : Finset ℕ) (r : ℚ) (p : Poly (HMat ℕ)) (W : HMat ℕ) :
     scaleBlk t r p W = p (W.scale t r) := by rw [scaleBlk, comp_apply, HMat.scaleL_apply]
@@ -164,7 +162,7 @@ lemma smul_scaleBlk (ha : A.Weight t k) (p : Poly (HMat ℕ)) (r : ℚ) :
 
 /-- Polynomial weight k under scaling rows/columns indexed by t. -/
 def Weight (p : Poly (HMat ℕ)) (t : Finset ℕ) (k : ℕ) : Prop :=
-  ∀ (r : ℚ) W, p (W.scale t r) = (r:ℝ)^k * p W
+  ∀ (r : ℚ) W, p (W.scale t r) = (r : ℝ) ^ k * p W
 
 lemma weight_iff : p.Weight t k ↔ ∀ r : ℚ, scaleBlk t r p = (r:ℝ)^k • p := by
   simp only [Weight, DFunLike.ext_iff, scaleBlk_apply, smul_apply]

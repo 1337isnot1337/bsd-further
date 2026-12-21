@@ -16,8 +16,7 @@ open scoped Classical
 
 variable {T : Tower} {C : Sheet} {W : World T C} {R : ℕ}
 
-theorem atom_valid {k : Kinds} {s : Finset ℕ} {e} (h : e ∈ s) :
-    k.Valid s true (atom e) :=
+theorem atom_valid {k : Kinds} {s : Finset ℕ} {e} (h : e ∈ s) : k.Valid s true (atom e) :=
   Kinds.Valid.diagId.mono (Finset.singleton_subset_iff.mpr h)
 
 namespace AxisPair
@@ -33,8 +32,7 @@ namespace Good
 variable {a : AxisPair} (h : a.Good W)
 include h
 
-theorem mono : W.k.Mono (W.k a.x) a.axes :=
-  (Kinds.mono_singleton.mpr h.kind.symm).insert rfl
+theorem mono : W.k.Mono (W.k a.x) a.axes := (Kinds.mono_singleton.mpr h.kind.symm).insert rfl
 
 theorem v_ne : a.wall.v ≠ 0 := by
   intro e
@@ -43,8 +41,11 @@ theorem v_ne : a.wall.v ≠ 0 := by
 
 theorem v_ray : W.k.RayOn a.axes a.wall.v := by
   apply h.mono.rayOn (rw := true)
-  exact ⟨(QMat.cols_unitRow a.x_mem).add (QMat.cols_unitRow a.y_mem),
-    (QMat.entriesIn_unitRow _ _).add (QMat.entriesIn_unitRow _ _), h.v_ne⟩
+  exact ⟨
+    (QMat.cols_unitRow a.x_mem).add (QMat.cols_unitRow a.y_mem),
+    (QMat.entriesIn_unitRow _ _).add (QMat.entriesIn_unitRow _ _),
+    h.v_ne
+  ⟩
 
 theorem step : W.Step a.axes a.wall := ⟨h.v_ray, trivial, zero_le_one⟩
 
@@ -66,8 +67,7 @@ theorem width (w m) : W.Valid a.axes (a.width w m) := by
   rw [width_eq]
   exact (h.offset m).add (Kinds.Valid.diagId.real_smul w)
 
-theorem cell (w m p) : Cell.OK W (a.cell w m p) :=
-  ⟨h.has, h.face p, h.width w m⟩
+theorem cell (w m p) : Cell.OK W (a.cell w m p) := ⟨h.has, h.face p, h.width w m⟩
 
 end Good
 end AxisPair

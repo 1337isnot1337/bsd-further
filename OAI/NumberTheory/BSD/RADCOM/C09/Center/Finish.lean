@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.CenterLaw
@@ -22,8 +23,7 @@ structure Series (r : ι → ℕ) (p : ℕ → ι → Packet) (x : QCol ι) : Pr
   q (n : ℕ) (i : ι) : star (p n i).q = x i ()
   error (i : ι) : Tendsto (fun n => (p n i).δ) atTop (𝓝 0)
   charge (i j : ι) : Tendsto (fun n => (p n i).b * (p n j).δ) atTop (𝓝 0)
-  cross (i j : ι) (h : r i < r j) :
-    Tendsto (fun n => (p n i).comass * (p n j).mass) atTop (𝓝 0)
+  cross (i j : ι) (h : r i < r j) : Tendsto (fun n => (p n i).comass * (p n j).mass) atTop (𝓝 0)
 
 lemma series_exists (G : QGroup) (r : ι → ℕ) (x : QCol ι) :
     ∃ p, Series r p x := by
@@ -114,8 +114,7 @@ lemma Series.tendsto_energyMat (hp : Series r p x) (S : Sky G a) [S.BaseLaw]
     Quaternion.normSq_eq_norm_mul_self, sq] using
     (Quaternion.continuous_coe.tendsto _).comp hd
 
-variable {S : Sky G a} {B : Edges ι Packet}
-    (T : Tangent S B r)
+variable {S : Sky G a} {B : Edges ι Packet} (T : Tangent S B r)
 
 lemma shrink_q (p : ι → Packet) (n : ℕ) (i : ι) :
     (T.shrinkProbe p n i).q = (p i).q := by simp [shrinkProbe]

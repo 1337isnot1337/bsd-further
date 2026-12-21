@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Grid
@@ -109,15 +110,17 @@ def breath (w : Weft K S c d) (h : Precise K S c) : Breath K S where
   stable := w.gust_stable
   calm _ hx := w.calm hx
   open_ball := by
-    obtain ⟨r,hr,a⟩ := Lining.floor K S d
-    exact ⟨r,hr,fun _ ↦ a _⟩
+    obtain ⟨r, hr, a⟩ := Lining.floor K S d
+    exact ⟨r, hr, fun _ ↦ a _⟩
   rises := w.lifted
   faithful x hx := h x (w.soft hx)
 
 end Weft
 
-/-- A single descent step in congruence groups with normal
-quotient at p. -/
+/--
+A single descent step in congruence groups with normal
+quotient at p.
+-/
 structure Puff (b b' : Breath K S) (p : Nat.Primes) where
   le : b'.U ≤ b.U
   π : b.U →+ (Arch K → ZMod p)
@@ -126,7 +129,7 @@ structure Puff (b b' : Breath K S) (p : Nat.Primes) where
   test (x : b.U) : π x = 0 ↔ x.val ∈ b'.U
 
 def pebble (p : Nat.Primes) (x : ℚ) : ZMod p :=
-  if h : ‖(x : ℚ_[p])‖ ≤ 1 then PadicInt.toZMod ⟨(x:ℚ_[p]),h⟩ else 0
+  if h : ‖(x : ℚ_[p])‖ ≤ 1 then PadicInt.toZMod ⟨(x : ℚ_[p]), h⟩ else 0
 
 lemma pebble_nat (p : Nat.Primes) (n : ℕ) : pebble p n = n := by
   rw [pebble,dite_eq_left (by simpa using IsUltrametricDist.norm_natCast_le_one ℚ_[p] n),

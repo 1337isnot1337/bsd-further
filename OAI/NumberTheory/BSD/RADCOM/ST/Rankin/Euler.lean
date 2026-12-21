@@ -15,10 +15,15 @@ namespace OAI.NumberTheory.BSD.RADCOM.ST.Rankin
 open Real Finset
 open Nat (Primes)
 
-@[expose] public def Band (v : Primes → ℝ) (S : Set Primes) : Prop :=
-  ∃ r : ℝ, 1 < r ∧ ∃ C : ℝ, ∀ x : ℝ, 0 < x → ∀ W : Finset (Finset Primes),
-    (∀ s ∈ W, (∀ p ∈ s, p ∈ S) ∧ ∏ p ∈ s, (p.val : ℝ) ∈ Set.Ico x (r * x)) →
-    ∑ s ∈ W, ∏ p ∈ s, v p ≤ C
+@[expose]
+public def Band (v : Primes → ℝ) (S : Set Primes) : Prop :=
+  ∃ r : ℝ,
+    1 < r
+      ∧ ∃ C : ℝ, ∀ x : ℝ,
+        0 < x
+          → ∀ W : Finset (Finset Primes),
+            (∀ s ∈ W, (∀ p ∈ s, p ∈ S) ∧ ∏ p ∈ s, (p.val : ℝ) ∈ Set.Ico x (r * x))
+              → ∑ s ∈ W, ∏ p ∈ s, v p ≤ C
 
 private lemma geo {α : Type} (f X : α → ℝ) (V : Finset α)
     (fp : ∀ a, 0 ≤ f a) (Xp : ∀ a, 0 < X a) {c C : ℝ} (hc : 1 < c)
@@ -56,11 +61,9 @@ private lemma geo {α : Type} (f X : α → ℝ) (V : Finset α)
     _ = C*X a^s := by rw [mul_rpow c'.le (Xp a).le]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_left (rpow_le_rpow_of_nonpos hx (lo a ha) hs.le) cp
 
-
 variable {v : Primes → ℝ} {S : Set Primes}
 
-private def factor (v : Primes → ℝ) (ε : ℝ) (p : Primes) :=
-  1 + v p * (p.val : ℝ)^(-ε)
+private def factor (v : Primes → ℝ) (ε : ℝ) (p : Primes) := 1 + v p * (p.val : ℝ) ^ (-ε)
 
 private lemma Q (p : Primes) : (0 : ℝ) < p.val := by exact_mod_cast p.property.pos
 
@@ -117,11 +120,9 @@ private lemma block (hv : 0 ≤ v) {ε δ c : ℝ} (hε : 0 < ε)
   · unfold logPrime at hlog
     nlinarith
 
-private def lower (b : ℝ) (N k : ℕ) :=
-  ∏ i ∈ range k, (1 + b / (i + (N : ℝ) + 1))
+private def lower (b : ℝ) (N k : ℕ) := ∏ i ∈ range k, (1 + b / (i + (N : ℝ) + 1))
 
-private def excess (b : ℝ) (N k : ℕ) :=
-  ∏ i ∈ range k, (1 + (b-1) / (i + (N : ℝ) + 2))
+private def excess (b : ℝ) (N k : ℕ) := ∏ i ∈ range k, (1 + (b-1) / (i + (N : ℝ) + 2))
 
 private lemma telescoping (b : ℝ) (N k : ℕ) :
     lower b N k = (k + (N : ℝ) + 1) / (N + 1) * excess b N k := by
@@ -191,13 +192,13 @@ private lemma exp_loss {ε δ : ℝ} (h : 0 < ε) (h' : ε ≤ δ) :
     _ = _ := by rw [sub_mul, ← exp_add]; simp
 
 /-- A geometric band bound precludes an eventual excess in every unit log window. -/
-public theorem no_excess (hv : 0 ≤ v) (hb : Band v S) (c : ℝ) (hc : 1 < c) :
-    ¬ ∀ᶠ n : ℕ in atTop, ∃ s : Finset Primes, (∀ p ∈ s, p ∈ S) ∧
-      (∀ p ∈ s, logPrime p ∈ Set.Ioo (n : ℝ) (n+1)) ∧
-      c ≤ ∑ p ∈ s, logPrime p * v p := by
+public theorem no_excess (hv : 0 ≤ v) (hb : Band v S) (c : ℝ) (hc : 1 < c)
+    : ¬ ∀ᶠ n : ℕ in atTop, ∃ s : Finset Primes, (∀ p ∈ s, p ∈ S) ∧
+        (∀ p ∈ s, logPrime p ∈ Set.Ioo (n : ℝ) (n+1)) ∧
+        c ≤ ∑ p ∈ s, logPrime p * v p := by
   intro h
-  obtain ⟨N,hN⟩ := eventually_atTop.mp h
-  obtain ⟨r,hr,C,upper⟩ := euler hv hb
+  obtain ⟨N, hN⟩ := eventually_atTop.mp h
+  obtain ⟨r, hr, C, upper⟩ := euler hv hb
   have hl := log_pos hr
   obtain ⟨δ, hδ, hd⟩ := exists_between (log_pos hc)
   have hc₀ : 0 < c := by linarith
@@ -210,7 +211,7 @@ public theorem no_excess (hv : 0 ≤ v) (hb : Band v S) (c : ℝ) (hc : 1 < c) :
   let ε := δ / (k + (N : ℝ) + 1)
   have hε : 0 < ε := by unfold ε; positivity
   have hεδ : ε ≤ δ := div_le_self hδ.le (le_add_of_nonneg_left (by positivity))
-  obtain ⟨V,hS,hV⟩ := product_lower hv hc₀ hN k hε (δ := δ) (by unfold ε; field_simp)
+  obtain ⟨V, hS, hV⟩ := product_lower hv hc₀ hN k hε (δ := δ) (by unfold ε; field_simp)
   apply (upper ε hε V hS).not_gt
   calc
     C < excess b N k * scale := (div_lt_iff₀ (by unfold scale; positivity)).mp hk
@@ -218,14 +219,16 @@ public theorem no_excess (hv : 0 ≤ v) (hb : Band v S) (c : ℝ) (hc : 1 < c) :
       rw [telescoping]
       unfold scale ε
       field_simp
-    _ ≤ _ := mul_le_mul hV (exp_loss (mul_pos hε hl) (mul_le_mul_of_nonneg_right hεδ hl.le)) (by positivity)
-      (prod_nonneg fun p _ => factor_nonneg hv ε p)
+    _ ≤ _ :=
+      mul_le_mul hV (exp_loss (mul_pos hε hl) (mul_le_mul_of_nonneg_right hεδ hl.le))
+        (by positivity) (prod_nonneg fun p _ => factor_nonneg hv ε p)
 
-public theorem rankinBound_of_band (a : Primes → ℤ)
-    (hb : Band (fun p => ((a p : ℝ) / p.val)^2) Set.univ) : RankinBound a := by
+public theorem rankinBound_of_band
+    (a : Primes → ℤ) (hb : Band (fun p => ((a p : ℝ) / p.val) ^ 2) Set.univ)
+    : RankinBound a := by
   intro c hc h
   apply no_excess (fun _ => sq_nonneg _) hb c hc
-  exact h.mono fun _ ⟨s,hs⟩ => ⟨s,fun _ _ => trivial,hs⟩
+  exact h.mono fun _ ⟨s, hs⟩ => ⟨s, fun _ _ => trivial, hs⟩
 
 public lemma rankinBound_congr {a b : Primes → ℤ} (h : RankinBound a)
     (he : ∀ᶠ p in cofinite, b p = a p) : RankinBound b := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Raw
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.RigTasks
@@ -18,12 +19,15 @@ namespace OAI.NumberTheory.BSD.RADCOM.Trials.Rig
 open MeasureTheory Set
 open scoped Quaternion
 
-variable {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords]
-    {P : GoodSet} [W.RRegular P] {r : Rig T W P}
+variable
+  {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {r : Rig T W P}
 
-private theorem raw [SeparatorThm] (hb : r.Built) {f} (hr : r.Reads f) (hc : r.Calibrated (f 0))
-    {A : HMat ℕ} (ha : A.DP (r.y 0)) :
-    ((r.phase 0 (f 0) .clamp).phase A).Raw := by
+private theorem raw
+    [SeparatorThm]
+    (hb : r.Built)
+    {f} (hr : r.Reads f) (hc : r.Calibrated (f 0))
+    {A : HMat ℕ} (ha : A.DP (r.y 0))
+    : ((r.phase 0 (f 0) .clamp).phase A).Raw := by
   let F := (r.phase 0 (f 0) .clamp).phase A
   let i := Ink.clamp
   have v : F.Valid := (hr.masks ..).phase ha
@@ -36,10 +40,23 @@ private theorem raw [SeparatorThm] (hb : r.Built) {f} (hr : r.Reads f) (hc : r.C
     obtain ⟨K, cheap⟩ := r.furnished.cheap M hM ℓ hℓ hℓ'
     refine ⟨K, fun B he hh => ?_⟩
     have b := hb.cell ha B B.mass
-    refine ⟨_, i.label, fun _ => 1,
-      ⟨r.furnished.good b, rfl, rfl, fun _ => rfl, i.measurable_label, measurable_const,
-        (unit B B.mass).mono ?_, fun _ => rfl, ?_⟩,
-      cheap he hh rfl rfl b⟩
+    refine ⟨
+      _,
+      i.label,
+      fun _ => 1,
+      ⟨
+        r.furnished.good b,
+        rfl,
+        rfl,
+        fun _ => rfl,
+        i.measurable_label,
+        measurable_const,
+        (unit B B.mass).mono ?_,
+        fun _ => rfl,
+        ?_
+      ⟩,
+      cheap he hh rfl rfl b
+    ⟩
     · intro x hx
       exact ⟨rfl, hx.trans (one_mul _).symm, norm_one⟩
     · intro E _
@@ -57,12 +74,23 @@ private theorem raw [SeparatorThm] (hb : r.Built) {f} (hr : r.Reads f) (hc : r.C
     obtain ⟨K, cheap⟩ := r.furnished.cheap M hM ℓ hℓ hℓ'
     refine ⟨K, fun B he hh => ?_⟩
     have b := hb.cell ha B B.mass
-    refine ⟨_, s.map ∘ i.label, fun z => s.r (i.g z),
-      ⟨r.furnished.good b, rfl, rfl, fun _ => rfl,
+    refine ⟨
+      _,
+      s.map ∘ i.label,
+      fun z => s.r (i.g z),
+      ⟨
+        r.furnished.good b,
+        rfl,
+        rfl,
+        fun _ => rfl,
         s.measurable_map.comp i.measurable_label,
         measurable_subtype_coe.comp (s.measurable.comp i.measurable_g),
-        (unit B B.mass).mono ?_, fun _ => rfl, ?_⟩,
-      cheap he hh rfl rfl b⟩
+        (unit B B.mass).mono ?_,
+        fun _ => rfl,
+        ?_
+      ⟩,
+      cheap he hh rfl rfl b
+    ⟩
     · intro x hx
       exact ⟨rfl, congrArg (fun q : ℍ => (s.r (i.g x.1) : ℍ) * q) hx, by simp⟩
     · intro E hE
@@ -70,15 +98,17 @@ private theorem raw [SeparatorThm] (hb : r.Built) {f} (hr : r.Reads f) (hc : r.C
       have h := v.rf.bundle_S B B.mass
       exact W.integral h h (hf.on _) (eq B B.mass)
 
-public theorem rawThm [SupplyThm] [BuiltThm] [ReadThm]
-    [CalibrationThm] [LoopThm] [SeparatorThm] : C07.RawThm where
+public theorem rawThm [SupplyThm] [BuiltThm] [ReadThm] [CalibrationThm] [LoopThm] [SeparatorThm]
+    : C07.RawThm where
   raw h _ hy := by
     obtain ⟨r, rfl, rfl, rfl⟩ := SupplyThm.supply h hy
     have hb := BuiltThm.built r
     obtain ⟨f, hr⟩ := ReadThm.read hb
     have hc := CalibrationThm.calibrated hb hr
-    exact ⟨r.phase 0 (f 0) .clamp,
-      ⟨(r.armed 0).toStrong, hr.masks .., hc.calibration,
-        fun _ ha => LoopThm.commutes hb hr ha _⟩, fun _ => raw hb hr hc⟩
+    exact ⟨
+      r.phase 0 (f 0) .clamp,
+      ⟨(r.armed 0).toStrong, hr.masks .., hc.calibration, fun _ ha => LoopThm.commutes hb hr ha _⟩,
+      fun _ => raw hb hr hc
+    ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Trials.Rig

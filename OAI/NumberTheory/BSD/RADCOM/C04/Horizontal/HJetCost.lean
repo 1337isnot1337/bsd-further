@@ -19,8 +19,7 @@ namespace Curve
 variable (E : Curve)
 
 /-- Site-dependent, width-independent coefficient. -/
-def jetRate (P : E.Point KB) : ℝ :=
-  max (E.height P) 0 + 2 * E.jetCostC
+def jetRate (P : E.Point KB) : ℝ := max (E.height P) 0 + 2 * E.jetCostC
 
 lemma jetRate_nonneg (P : E.Point KB) : 0 ≤ E.jetRate P := by
   unfold jetRate

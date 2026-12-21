@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Sigma
@@ -19,18 +20,20 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Walk.World
 open Filter Topology DualVar Drift OAI.NumberTheory.HeckeWeil.AR
 open scoped RealInnerProductSpace
 
-variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
-  [Finite D] {G : Sheet} [G.Length]
-  {U : Ultrafilter (HMat D)} (w : World s Ω a G)
+variable
+  {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} [Finite D]
+  {G : Sheet} [G.Length]
+  {U : Ultrafilter (HMat D)}
+  (w : World s Ω a G)
 
-structure Approx (U : Ultrafilter (HMat D)) (i : ℕ → w.r.Idx)
-    (X : G.Cut) (p : ∀ n, (w.r.stage (i n)).Tpl) : Prop where
+structure Approx
+    (U : Ultrafilter (HMat D)) (i : ℕ → w.r.Idx) (X : G.Cut) (p : ∀ n, (w.r.stage (i n)).Tpl)
+    : Prop where
   reg : w.v.Reg X
   cut : Tendsto (fun n => w.r.eval (i n) (p n)) atTop (𝓝 X)
   degree : Tendsto (fun n => w.sigma U (p n)) atTop (𝓝 (w.v.deg X))
 
-variable {i j : ℕ → w.r.Idx}
-  [s.Law] (hU : Hess.Generic U)
+variable {i j : ℕ → w.r.Idx} [s.Law] (hU : Hess.Generic U)
 include hU
 
 variable {w} in
@@ -63,7 +66,6 @@ lemma batch {ι : Type*} [Finite ι] {x : ι → G.Cut} (hx : ∀ k, w.v.Reg (x 
   refine ⟨j, fun n => hj n none, fun k => ?_⟩
   choose e he using fun n => show w.r.Le (i k n) (j n) from hj n (.some k)
   exact ⟨_, (hp k).lift hU he⟩
-
 
 lemma approx_upper {X} (hr : w.v.Reg X) {p : ∀ n, (w.r.stage (i n)).Tpl}
     (ht : Tendsto (fun n => w.r.eval (i n) (p n)) atTop (𝓝 X)) (b) (hb : w.v.deg X < b) :
@@ -111,9 +113,8 @@ lemma Approx.join {X p} (hp : w.Approx U i X p) {ι : Type*}
     obtain ⟨Y, hle, hy⟩ := h k (by simp)
     exact (hy.clean hU (ih fun a ha => h a (by simp [ha])) hle).2
 
-
-variable {N : Type} [Fintype N] [LinearOrder N] [OrderBot N] [OrderTop N] [Nontrivial N]
-    {B : N → G.Cut}
+variable
+  {N : Type} [Fintype N] [LinearOrder N] [OrderBot N] [OrderTop N] [Nontrivial N] {B : N → G.Cut}
 
 lemma nodes_of_approx (F : ∀ n, w.frame (i n)) (hK : w.Approx U i (B ⊥) (fun n => (F n).K))
     (hT : w.Approx U i (B ⊤) (fun n => (F n).T)) (hm : Monotone B)

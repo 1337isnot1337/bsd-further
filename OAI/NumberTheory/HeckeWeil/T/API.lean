@@ -12,9 +12,11 @@ namespace OAI.NumberTheory.HeckeWeil.T
 
 /-- Exact prices with the height obstruction. -/
 class TargetAPI : Prop where
-  anchors : ∀ (K : Type) [Field K] [NumberField K] (E : Type)
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E],
-    ∃ H : ExactPrice E K, Anchor H
+  anchors
+    : ∀ (K : Type) [Field K] [NumberField K] (E : Type) [NormedAddCommGroup E]
+        [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E],
+      ∃ H : ExactPrice E K,
+        Anchor H
 
 /-- Translation invariance follows pointwise from the nonarchimedean score rule. -/
 theorem StripAPI.of_scores [Price.ScoreRules] : StripAPI := by

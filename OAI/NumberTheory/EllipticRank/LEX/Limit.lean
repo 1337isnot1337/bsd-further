@@ -19,8 +19,7 @@ namespace Env
 variable {E : Env}
 
 namespace Trace
-variable {τ : E.Trace} {c d : E.Chart} {v : E.Mode} {T : Test (E.port v) E.Ω}
-  {a : ℝ}
+variable {τ : E.Trace} {c d : E.Chart} {v : E.Mode} {T : Test (E.port v) E.Ω} {a : ℝ}
 
 /-- A sound chart carrying the frozen rows. -/
 structure Holds (τ : E.Trace) (c : E.Chart) : Prop where

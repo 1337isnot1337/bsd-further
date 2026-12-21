@@ -208,31 +208,30 @@ def family : Family where
   good d := d ∈ closure (raw _)
   closed _ := isClosed_closure
   pull {I J} _ _ _ _ _ hd f := by
-    refine MapsTo.closure (s:=raw J) (t:=raw I) (f:=fun e => e.pull f) ?_ ?_ hd
-    · rintro _ ⟨K,_,v,W,p,rfl⟩
-      exact ⟨K,inferInstance,v,_,p.pull f,funext fun _ => funext fun _ => p.pull_d ..⟩
+    refine MapsTo.closure (s := raw J) (t := raw I) (f := fun e => e.pull f) ?_ ?_ hd
+    · rintro _ ⟨K, _, v, W, p, rfl⟩
+      exact ⟨K, inferInstance, v, _, p.pull f, funext fun _ => funext fun _ => p.pull_d ..⟩
     · unfold Distance.pull; fun_prop
   smul {I} _ _ _ hd s hs := by
-    refine MapsTo.closure (s:=raw I) (t:=raw I) (f:=(s • ·)) ?_ ?_ hd
-    · rintro _ ⟨K,_,v,W,p,rfl⟩
-      obtain ⟨v',h⟩ := p.exists_powAV hs
-      exact ⟨K,inferInstance,v',_,p.scalePow hs h,rfl⟩
+    refine MapsTo.closure (s := raw I) (t := raw I) (f := (s • ·)) ?_ ?_ hd
+    · rintro _ ⟨K, _, v, W, p, rfl⟩
+      obtain ⟨v', h⟩ := p.exists_powAV hs
+      exact ⟨K, inferInstance, v', _, p.scalePow hs h, rfl⟩
     · fun_prop
   insert hd := insert_cl hd
   laws hd := laws hd
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis
 
-public theorem price_laws (p : Price W v) : WireLaws p.d :=
-  laws (subset_closure (mem_raw p))
+public theorem price_laws (p : Price W v) : WireLaws p.d := laws (subset_closure (mem_raw p))
 
-public theorem price_cat (p : Price W v) {t : ℝ} (ht : t ∈ Set.Icc 0 1) {a b m : S}
-    (h : Between p.d a b m t) (z : S) :
-    p.d m z ^ 2 ≤ (1-t)*p.d a z^2 + t*p.d b z^2 - t*(1-t)*p.d a b^2 := by
+public theorem price_cat
+    (p : Price W v) {t : ℝ} (ht : t ∈ Set.Icc 0 1) {a b m : S} (h : Between p.d a b m t) (z : S)
+    : p.d m z ^ 2 ≤ (1 - t) * p.d a z ^ 2 + t * p.d b z ^ 2 - t * (1 - t) * p.d a b ^ 2 := by
   let f : Fin 4 → S := ![a,b,m,z]
   have hd : family.good ((p.pull f).d) := subset_closure (mem_raw (p.pull f))
   have he : Between ((p.pull f).d) 0 1 2 t := by
-    simp only [Between,p.pull_d]
+    simp only [Between, p.pull_d]
     exact h
   have := family.cat hd ht he 3
   simp only [p.pull_d] at this

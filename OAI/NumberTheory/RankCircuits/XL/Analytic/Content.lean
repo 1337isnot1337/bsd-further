@@ -95,8 +95,7 @@ theorem passive [Weighted] : Passive where
   gauss_nonarch := gauss_nonarch
   gauss_const := gauss_const
   gauss_value hv _ _ hf := gauss_value hv hf
-  haupt_mem hb _ hK := by
-    simpa only [inv_inv] using inv_mem (edge_mem hb Edge.inv_haupt hK)
+  haupt_mem hb _ hK := by simpa only [inv_inv] using inv_mem (edge_mem hb Edge.inv_haupt hK)
   tips_mem hb _ hK _ hc := tip_mem hb hK hc
   tips_zero := tip_zero
   cusp_iff hb _ hw := cusp_iff hb hw

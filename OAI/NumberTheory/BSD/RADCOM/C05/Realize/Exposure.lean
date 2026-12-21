@@ -22,10 +22,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Law
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
-  {A B : HMat ℕ} {i j : G.Tree W}
-  {F : Face} {n : ℕ}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
+  {A B : HMat ℕ} {i j : G.Tree W} {F : Face} {n : ℕ}
 
 namespace Lab
 variable (L : Lab W G)
@@ -57,16 +57,16 @@ private lemma lift_color (hz : L.Z = G.coords.frame R p.Z.mat) (x : p.lane.α) :
   rw [hz, Photo.color, G.g_eq, ← G.coords.pull_lift, Border.slopeForm,
     L.ok.coords.lift_drop (L.valid_slope x)]
 
-private def plane (W : World T C) (l : Lane C) : Patch W :=
-  Patch.term W l.single (l.full W)
+private def plane (W : World T C) (l : Lane C) : Patch W := Patch.term W l.single (l.full W)
 
 private lemma plane_wt (l : Lane C) :
     (plane W l).wt (.single (L.loc i F A)) = ((L.lane i l).X F A).rk := by
   rw [plane, Patch.wt_term]
   rfl
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
+variable
+  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 
 private lemma lane_stage {l : Lane C} (h : l.Valid W i.axes) (hop : i ≤ j)
@@ -128,13 +128,12 @@ private lemma expose (hz : L.Z = G.coords.frame R p.Z.mat) (fit : R.Fits W.k)
 
 end Lab
 
-public theorem exposure [Variation] [Appending] :
-    Exposure where
+public theorem exposure [Variation] [Appending] : Exposure where
   get {T} _ {C} _ _ _ _ _ _ _ _ _ {W} _ {v G} ok room := by
-    refine ⟨calls ok room,?_⟩
+    refine ⟨calls ok room, ?_⟩
     intro s pad disj f g n R fit axes p
-    let L : Lab W G := ⟨ok,s,G.coords.frame R p.Z.mat,f,
-      (ok.coords.cross fit _).mono le_rfl axes⟩
-    exact L.expose p rfl fit ⟨g,disj⟩
+    let L : Lab W G :=
+      ⟨ok, s, G.coords.frame R p.Z.mat, f, (ok.coords.cross fit _).mono le_rfl axes⟩
+    exact L.expose p rfl fit ⟨g, disj⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Realize

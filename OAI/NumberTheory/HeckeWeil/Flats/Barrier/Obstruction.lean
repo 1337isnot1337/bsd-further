@@ -57,16 +57,14 @@ lemma cold_upper (T : (X) → ℚ) : H.val L T ≤ bit (2 * k * n) := by
 A cheap trip, even modulo small and divisible errors, is impossible.
 Use the height obstruction first at infinity, then at infinity and at 2.
 -/
-theorem obstruction (D : Anchor H) (φ : ∀ v : Place ℚ, T.Coeff v) (ht : 0 < t)
+theorem obstruction
+    (D : Anchor H) (φ : ∀ v : Place ℚ, T.Coeff v) (ht : 0 < t)
     {z m : ℕ} {a : ℝ}
     (f : (X) → ℚ)
-    (hnear : ∀ x, Near z (W x) (f x))
-    (hf : ∀ x, |f x| ≤ 2 ^ m)
-    (ha : Paid (railView k A) f a)
-    (small : t ≤ 1) (nk : t * n ≤ 1)
-    (save : a + t * (m + k * n) ≤ 2 * k * n - 3 * (4 * k + 2))
-    (acc : 3 * (4 * k + 2) ≤ t * (z - k * n)) :
-    False := by
+    (hnear : ∀ x, Near z (W x) (f x)) (hf : ∀ x, |f x| ≤ 2 ^ m) (ha : Paid (railView k A) f a)
+    (small : t ≤ 1) (nk : t * n ≤ 1) (save : a + t * (m + k * n) ≤ 2 * k * n - 3 * (4 * k + 2))
+    (acc : 3 * (4 * k + 2) ≤ t * (z - k * n))
+    : False := by
   choose d h using hnear
   let g (x : X) := (2 : ℚ) ^ z * d x
   let u := W - g
@@ -91,7 +89,8 @@ theorem obstruction (D : Anchor H) (φ : ∀ v : Place ℚ, T.Coeff v) (ht : 0 <
     rw [show u = f + (u - f) by abel]
     apply join small
     · rw [← view] at ha
-      refine (add_le_add (bound ha) (mass_inf (Place.isInf_inf default) card (z := (m : ℤ)) (by simpa))).trans ?_
+      refine (add_le_add (bound ha)
+        (mass_inf (Place.isInf_inf default) card (z := (m : ℤ)) (by simpa))).trans ?_
       rw [← bit_add, bit_le_bit, Int.cast_natCast, Nat.cast_mul]
       exact save
     · refine (add_le_add (cold_upper hn _) (mass_inf (Place.isInf_inf default) card low)).trans ?_
@@ -103,11 +102,11 @@ theorem obstruction (D : Anchor H) (φ : ∀ v : Place ℚ, T.Coeff v) (ht : 0 <
   have hv : ¬v.IsInf := w.not_isInf
   have hv' : v.abv 2 = 2⁻¹ := by simpa [v] using w.abv_p
   have high (x) : v.abv (g x) ≤ 2 ^ (-(z : ℤ)) := by
-    rw [show g x = (2 : ℚ) ^ z * d x by rfl, map_mul, map_pow, hv', zpow_neg,
-      zpow_natCast, ← inv_pow]
+    rw [show g x = (2 : ℚ) ^ z * d x by rfl, map_mul, map_pow, hv', zpow_neg, zpow_natCast,
+      ← inv_pow]
     exact mul_le_of_le_one_right (by positivity)
-      (IsNonarchimedean.apply_intCast_le_one (by simp) (map_one v.abv)
-      (map_neg_eq_map v.abv) (v.isNonarchimedean hv))
+      (IsNonarchimedean.apply_intCast_le_one (by simp) (map_one v.abv) (map_neg_eq_map v.abv)
+        (v.isNonarchimedean hv))
   have cheap : H.val L W ≤ bit (((b + (4 * k + 2)) + (4 * k + 2)) + k) := by
     have hint (x : X) : IsIntegral ℤ (W x) := by
       unfold returnRail

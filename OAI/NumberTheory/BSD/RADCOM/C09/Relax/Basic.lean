@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.DegDefs
 
@@ -9,12 +10,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open Filter Set Topology
 
 variable {ι : Type*} {L : ι → Type*} {X : Type*}
-variable (l : Filter ι) (rep : (∀ i, L i) → X → Prop)
-  (d : ∀ i, Deg (L i) ℝ) (D : Deg X ℝ)
+variable (l : Filter ι) (rep : (∀ i, L i) → X → Prop) (d : ∀ i, Deg (L i) ℝ) (D : Deg X ℝ)
 
 /-- Uniform eventual upper bound on degrees. -/
-def RelaxBdd : Prop :=
-  ∃ C : ℝ, ∀ᶠ i in l, ∀ ⦃x⦄, (d i).Reg x → (d i).deg x ≤ C
+def RelaxBdd : Prop := ∃ C : ℝ, ∀ᶠ i in l, ∀ ⦃x⦄, (d i).Reg x → (d i).deg x ≤ C
 
 /-- Recovering representatives: regular and attaining relaxed degree. -/
 structure Recover (xs : ∀ i, L i) (x : X) : Prop where
@@ -25,9 +24,10 @@ structure Recover (xs : ∀ i, L i) (x : X) : Prop where
 
 structure Relax : Prop where
   bdd : RelaxBdd l d
-  lower {xs x s} (h : rep xs x) (ev : ∀ᶠ i in l, (d i).Reg (xs i))
-    (lim : Tendsto (fun i => (d i).deg (xs i)) l (𝓝 s)) :
-    D.Reg x ∧ s ≤ D.deg x
+  lower
+    {xs x s} (h : rep xs x) (ev : ∀ᶠ i in l, (d i).Reg (xs i))
+    (lim : Tendsto (fun i => (d i).deg (xs i)) l (𝓝 s))
+    : D.Reg x ∧ s ≤ D.deg x
   upper {x} (hx : D.Reg x) : ∃ xs, Recover l rep d D xs x
 
 /-- Values attainable at representatives of x. -/
@@ -170,10 +170,9 @@ lemma Relax.recover_of_ge (h : Relax u rep d D) (hrep : rep xs x)
   cases hx'.antisymm hst
   exact ⟨hrep, hx, ev, ht⟩
 
-variable {M : ι → Type*} {Y : Type*}
-  {rep' : (∀ i, M i) → Y → Prop}
-  {d' : ∀ i, Deg (M i) ℝ} {E : Deg Y ℝ}
-  {ys : ∀ i, M i} {y : Y}
+variable
+  {M : ι → Type*} {Y : Type*}
+  {rep' : (∀ i, M i) → Y → Prop} {d' : ∀ i, Deg (M i) ℝ} {E : Deg Y ℝ} {ys : ∀ i, M i} {y : Y}
 
 /-- The sum of two degree terms dominates any limit of lower bounds at
 representatives. In case of equality both representatives recover.
@@ -216,8 +215,7 @@ structure RepLat (rep : (∀ i, L i) → X → Prop) : Prop where
 
 variable [∀ i, Bot (L i)] {u : Ultrafilter ι}
 
-variable (h : Relax u rep d D) (hl : RepLat rep)
-  (hlaw : ∀ᶠ i in u, (d i).Law)
+variable (h : Relax u rep d D) (hl : RepLat rep) (hlaw : ∀ᶠ i in u, (d i).Law)
 include h hl hlaw
 
 lemma Relax.supermod {ys : ∀ i, L i} {y : X}

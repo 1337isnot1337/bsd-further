@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Foyer.Engagement
 public import OAI.NumberTheory.EllipticRank.Ambient.Foyer.Refreshment
@@ -33,8 +34,7 @@ theorem ready : d.piece.Ready where
   sale v r := (d.date v r).colored.sale
   watered := d.piece.watered_mid (d.date .mid .big).air (d.date .mid .big).colored.sale
 
-theorem gauges : Gauges (d.piece.plates .mid .big) :=
-  (d.date .mid .big).gauge
+theorem gauges : Gauges (d.piece.plates .mid .big) := (d.date .mid .big).gauge
 
 variable (v : View)
 

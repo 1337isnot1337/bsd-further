@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Tiles
@@ -23,8 +24,10 @@ open scoped ENNReal Topology
 
 namespace Tiles
 
-variable {X : Type*} [Flags X] [CutTheory X] {D : Set (Obj X)}
-    {μ : Measure (X → ℝ)} {c : ℝ} (h : Tiles D μ c) {x y : X}
+variable
+  {X : Type*} [Flags X] [CutTheory X]
+  {D : Set (Obj X)} {μ : Measure (X → ℝ)} {c : ℝ} (h : Tiles D μ c)
+  {x y : X}
 include h
 
 lemma total : μ.real univ = c * rate X := by

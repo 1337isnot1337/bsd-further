@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Weight
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Regular
@@ -10,7 +11,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.PP
 
 open Obj
 
-
 open Layout Filter
 open scoped Topology
 
@@ -18,12 +18,10 @@ variable {ι : Type 1} [Nonempty ι] {τ : Type} {X : Tile ι τ}
 variable {A B C D S T Z Z' : Rows ι} {L M N : Layout τ}
 variable {E : Env X} [E.Laws]
 
-
 variable {p : Mat S A} {i : Mat B S} {J : ℝ}
 
 /-- First-order weight excess, in absolute row units. -/
-def score (P : Obj E A L) (J : ℝ) :=
-  J * (w (E.rank J) P.val - mass A)
+def score (P : Obj E A L) (J : ℝ) := J * (w (E.rank J) P.val - mass A)
 
 lemma score_mono (hJ : 0 < J) {P Q : Obj E A L} (h : P ≤ Q) :
     score P J ≤ score Q J :=
@@ -120,8 +118,7 @@ lemma score_lim_exists (P : Obj E A L) : ∃ c : ℝ, Tendsto (score P) atTop (�
   rw [score_grade hJ (.std b) Y, add_sub_cancel_left]
 
 /-- First valuation (V₀). -/
-def firstVal (E : Env X) : Value E :=
-  fun A _ P => limUnder atTop (score P) / mass A
+def firstVal (E : Env X) : Value E := fun A _ P => limUnder atTop (score P) / mass A
 
 lemma score_lim (P : Obj E A L) :
     Tendsto (score P) atTop (𝓝 (mass A * firstVal E P)) := by

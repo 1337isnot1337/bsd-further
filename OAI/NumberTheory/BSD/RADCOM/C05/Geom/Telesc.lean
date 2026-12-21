@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Chain
 
@@ -11,8 +12,8 @@ variable {L V : Type*} [AddCommGroup V]
 theorem telesc_add_of_real
     {I : Type*} {s : Finset I} {lo hi : I → L} {a b : L}
     (h : ∀ f : L → ℝ, ∑ i ∈ s, (f (hi i) - f (lo i)) = f b - f a)
-    (g : L → V) :
-    ∑ i ∈ s, (g (hi i) - g (lo i)) = g b - g a := by
+    (g : L → V)
+    : ∑ i ∈ s, (g (hi i) - g (lo i)) = g b - g a := by
   classical
   have hm : a ::ₘ s.val.map hi = b ::ₘ s.val.map lo := by
     apply Multiset.ext.mpr
@@ -31,12 +32,11 @@ theorem telesc_add_of_real
 
 variable [PartialOrder L] [BoundedOrder L]
 
-theorem telesc_add (c : FChain L) (f : L → V) :
-    ∑ i, (f (c.hi i) - f (c.lo i)) = f ⊤ - f ⊥ :=
+theorem telesc_add (c : FChain L) (f : L → V) : ∑ i, (f (c.hi i) - f (c.lo i)) = f ⊤ - f ⊥ :=
   telesc_add_of_real c.telesc f
 
-theorem Refine.telesc_add {c d : FChain L} (r : Refine c d) (j : c.ι) (f : L → V) :
-    ∑ i with r.parent i = j, (f (d.hi i) - f (d.lo i)) = f (c.hi j) - f (c.lo j) :=
+theorem Refine.telesc_add {c d : FChain L} (r : Refine c d) (j : c.ι) (f : L → V)
+    : ∑ i with r.parent i = j, (f (d.hi i) - f (d.lo i)) = f (c.hi j) - f (c.lo j) :=
   telesc_add_of_real (r.telesc j) f
 
 end OAI.NumberTheory.BSD.RADCOM.FChain

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Mask
@@ -35,8 +36,7 @@ lemma ip (a) : d.i a * m.p = d.i a := by
   conv_rhs => rw [← one_mul (d.i a), ← d.total]
   cases a <;> simp [add_mul, mul_assoc, d.ri]
 
-def copy (X : Lat V) : Lat V :=
-  act (d.i false) X ⊔ act (d.i true) X
+def copy (X : Lat V) : Lat V := act (d.i false) X ⊔ act (d.i true) X
 
 lemma copy_mono : Monotone d.copy :=
   fun _ _ h => sup_le_sup (act_mono _ h) (act_mono _ h)

@@ -16,7 +16,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
@@ -57,7 +56,6 @@ instance : Module ℤ_[p] (Divs p) := (divsModel p).modl
 def reduce : ℚ_[p] →ₗ[ℤ_[p]] Divs p := (divsModel p).reduce
 
 lemma reduce_surjective : Function.Surjective (reduce p) := (divsModel p).surj
-
 
 lemma reduce_ker (x : ℚ_[p]) :
     reduce p x = 0 ↔ ∃ y : ℤ_[p], ↑y = x := (divsModel p).ker x

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Scalars
@@ -46,8 +47,7 @@ def atPoint (x : Y ⟶ M) : Y ⟶ X := x.pair (𝟙 _)
 @[simp] lemma scalar_at (a : A) (x : Y ⟶ M) :
     (atPoint x).comap (scalar a) = c a := rfl
 
-def shifted (z : Y ⟶ M) : X ⟶ M :=
-  fst _ _ + (snd _ _ ≫ z)
+def shifted (z : Y ⟶ M) : X ⟶ M := fst _ _ + (snd _ _ ≫ z)
 
 lemma at_shifted (x : Y ⟶ M) :
     atPoint x ≫ shifted z = x + z := by simp [shifted]

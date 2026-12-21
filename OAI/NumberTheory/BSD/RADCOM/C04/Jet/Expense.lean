@@ -22,8 +22,8 @@ open First Tape Filter Set C04.FA OAI.NumberTheory.HeckeWeil.AR
 /-- Clipping all field prices to a common rate. -/
 structure Ceiling (E : Curve) (C D : ℝ) : Prop where
   jet : 3 * E.jetC + 1 ≤ D
-  field (k : ℕ) (B : Box) : C * B.h * (fieldLog (E.packetField k) + Real.log (2/B.ell)) ≤
-    D * (k+1) * B.allowance
+  field (k : ℕ) (B : Box)
+    : C * B.h * (fieldLog (E.packetField k) + Real.log (2 / B.ell)) ≤ D * (k + 1) * B.allowance
 
 variable {E : Curve} {C D : ℝ}
 
@@ -116,7 +116,6 @@ lemma hom_desc (I) (hI : I ≤ B.band) :
     hp.len_desc hw S hP hU, hp.len_desc hw' S hP hU, Box.h_withBand, Box.band_withBand]
   apply le_of_eq
   field_simp
-
 
 lemma step_desc {s} (hs : 0 ≤ s) (q) :
     T.Step q s (p.event w B S (fun _ => P) U) (p.event (w+s) B S (fun _ => P) U) where

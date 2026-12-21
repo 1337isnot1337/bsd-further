@@ -19,14 +19,14 @@ namespace OAI.NumberTheory.RankCircuits.XL.Fiber
 
 variable {α β γ : Type*} {s : Set α} {f : α → β}
 
-/-- Choose finitely many representatives, one per image, allowing us
-to specify some preferred choices. -/
-theorem samples_extending (h : (f '' s).Finite)
-    {p : Set α} (hp : p ⊆ s) (hinj : p.InjOn f) :
-    ∃ t : Finset α, (∀ ⦃a⦄, a ∈ t → a ∈ s) ∧
-      (∀ ⦃a⦄, a ∈ s → ∃ b ∈ t, f a = f b) ∧
-      (∀ ⦃a⦄, a ∈ t → ∀ ⦃b⦄, b ∈ t → f a = f b → a = b) ∧
-      (∀ ⦃a⦄, a ∈ p → a ∈ t) := by
+/--
+Choose finitely many representatives, one per image, allowing us
+to specify some preferred choices.
+-/
+theorem samples_extending (h : (f '' s).Finite) {p : Set α} (hp : p ⊆ s) (hinj : p.InjOn f)
+    : ∃ t : Finset α,
+      (∀ ⦃a⦄, a ∈ t → a ∈ s) ∧ (∀ ⦃a⦄, a ∈ s → ∃ b ∈ t, f a = f b)
+        ∧ (∀ ⦃a⦄, a ∈ t → ∀ ⦃b⦄, b ∈ t → f a = f b → a = b) ∧ (∀ ⦃a⦄, a ∈ p → a ∈ t) := by
   have (y : β) (hy : y ∈ f '' s) : ∃ a ∈ s, f a = y ∧ (y ∈ f '' p → a ∈ p) := by
     by_cases hp' : y ∈ f '' p
     · obtain ⟨a, ha, rfl⟩ := hp'
@@ -46,17 +46,17 @@ theorem samples_extending (h : (f '' s).Finite)
     exact congrArg g (Subtype.ext he)
   · exact fun a ha => ⟨⟨f a, a, hp ha, rfl⟩, hinj (hp' _ ⟨a, ha, rfl⟩) ha (e _)⟩
 
-theorem samples (h : (f '' s).Finite) :
-    ∃ t : Finset α, (∀ ⦃a⦄, a ∈ t → a ∈ s) ∧
-      (∀ ⦃a⦄, a ∈ s → ∃ b ∈ t, f a = f b) ∧
-      (∀ ⦃a⦄, a ∈ t → ∀ ⦃b⦄, b ∈ t → f a = f b → a = b) := by
+theorem samples (h : (f '' s).Finite)
+    : ∃ t : Finset α,
+      (∀ ⦃a⦄, a ∈ t → a ∈ s) ∧ (∀ ⦃a⦄, a ∈ s → ∃ b ∈ t, f a = f b)
+        ∧ (∀ ⦃a⦄, a ∈ t → ∀ ⦃b⦄, b ∈ t → f a = f b → a = b) := by
   obtain ⟨t, mem, get, inj, _⟩ := samples_extending h (Set.empty_subset _) (by simp)
   exact ⟨t, mem, get, inj⟩
 
-theorem samples_with (h : (f '' s).Finite) {a : α} (ha : a ∈ s) :
-    ∃ t : Finset α, a ∈ t ∧ (∀ ⦃a⦄, a ∈ t → a ∈ s) ∧
-      (∀ ⦃a⦄, a ∈ s → ∃ b ∈ t, f a = f b) ∧
-      (∀ ⦃a⦄, a ∈ t → ∀ ⦃b⦄, b ∈ t → f a = f b → a = b) := by
+theorem samples_with (h : (f '' s).Finite) {a : α} (ha : a ∈ s)
+    : ∃ t : Finset α,
+      a ∈ t ∧ (∀ ⦃a⦄, a ∈ t → a ∈ s) ∧ (∀ ⦃a⦄, a ∈ s → ∃ b ∈ t, f a = f b)
+        ∧ (∀ ⦃a⦄, a ∈ t → ∀ ⦃b⦄, b ∈ t → f a = f b → a = b) := by
   obtain ⟨t, mem, get, inj, inc⟩ :=
     samples_extending h (Set.singleton_subset_iff.mpr ha) (Set.injOn_singleton _ _)
   exact ⟨t, inc rfl, mem, get, inj⟩

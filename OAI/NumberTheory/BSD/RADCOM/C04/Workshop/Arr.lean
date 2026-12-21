@@ -17,7 +17,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.First.Workshop
 
-open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent OAI.NumberTheory.RankCircuits NumberField Filter
+open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent
+  OAI.NumberTheory.RankCircuits NumberField Filter
 open scoped Classical
 
 variable [RecognitionAPI.{1}] [Enhanced]
@@ -29,8 +30,7 @@ abbrev ar (K : NF) (d : Dim M) (N : Modulus) := S.arith (label K d N)
 
 variable {J : NF}
 
-def arr (A : Op L e K d) (N N' : Modulus) :
-    Arrow (ar S K d N) (ar S L e N') :=
+def arr (A : Op L e K d) (N N' : Modulus) : Arrow (ar S K d N) (ar S L e N') :=
   S.quasiArrow (A.quasi _ _)
 
 lemma arr_map (A : Op L e K d) (N N' : Modulus) (x) :
@@ -118,8 +118,7 @@ lemma arr_reduce_loc (A : Op J f L e) (B : Op L e K d) (N N' : Modulus) (v t x) 
   rw [arr_loc, arr_loc, arr_loc, ← B.endHom_val]
   exact A.pull_reduce B (.of_forall fun _ => dvd_refl _) _ _ _
 
-abbrev hop (K : NF) (d : Dim M) (N N' : Modulus) (v t) :=
-  (arr S (Op.id K d) N N').loc v t
+abbrev hop (K : NF) (d : Dim M) (N N' : Modulus) (v t) := (arr S (Op.id K d) N N').loc v t
 
 lemma hop_hop (h : N.width = N'.width) (v t x) :
     (hop S K d N' N v t).map ((hop S K d N N' v t).map x) = x :=

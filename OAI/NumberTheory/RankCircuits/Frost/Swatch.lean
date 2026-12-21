@@ -27,15 +27,12 @@ open Sharp
 
 /-- Allowed pad charge per color per lane. Overhead etc. may be folded into w. -/
 def duty (s : Stamp) (n : ℕ) (c g w diff : ℝ) :=
-  s.m n * s.mu *
-    (w + s.m n * (diff + c * log (2 / s.ell)) + c * g^6 / s.ell)
+  s.m n * s.mu * (w + s.m n * (diff + c * log (2 / s.ell)) + c * g ^ 6 / s.ell)
 
 /-- Entropy loss allowance. -/
-def bill (s : Stamp) (n : ℕ) (g colors : ℝ) :=
-  s.m n * s.ell + colors * s.m n * exp (-g)
+def bill (s : Stamp) (n : ℕ) (g colors : ℝ) := s.m n * s.ell + colors * s.m n * exp (-g)
 
-structure Swatch (k : Kit K) (w : ℝ) (s : Stamp) (n : ℕ) (σ : ΣK)
-    (b : Batch P K) : Prop where
+structure Swatch (k : Kit K) (w : ℝ) (s : Stamp) (n : ℕ) (σ : ΣK) (b : Batch P K) : Prop where
   mem (a i j) : Tin.In w (k.b.repr (b.signal a i) j)
   tag (i) : b.desk.Tagged (entry n s σ) (fun a => b.signal a i)
 

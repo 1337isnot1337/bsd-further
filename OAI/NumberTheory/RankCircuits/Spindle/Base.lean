@@ -30,18 +30,22 @@ lemma residue_pow (t : Ainf p) (n : ℕ) :
   rw [this, ← head_phi]
   exact dvd_sub_comm.mpr (head_dvd _)
 
-@[no_expose] private def sub (p : Nat.Primes) (f : ℕ+) : Subring (Ainf p) :=
+@[no_expose]
+private def sub (p : Nat.Primes) (f : ℕ+) : Subring (Ainf p) :=
   (phi f.val).toRingHom.eqLocus (RingHom.id _)
 
-@[no_expose] def Base (p : Nat.Primes) (f : ℕ+) := ↥(sub p f)
+@[no_expose]
+def Base (p : Nat.Primes) (f : ℕ+) := ↥(sub p f)
 
 namespace Base
 
 variable {f : ℕ+}
 
-@[no_expose] instance : CommRing (Base p f) := inferInstanceAs (CommRing ↥(sub p f))
+@[no_expose]
+instance : CommRing (Base p f) := inferInstanceAs (CommRing ↥(sub p f))
 
-@[no_expose] def inc : Base p f →+* Ainf p := (sub p f).subtype
+@[no_expose]
+def inc : Base p f →+* Ainf p := (sub p f).subtype
 
 lemma inj : Function.Injective (inc (p := p) (f := f)) := Subtype.val_injective
 
@@ -54,7 +58,6 @@ lemma mem (t : Ainf p) (h : phi f.val t = t) : ∃ x : Base p f, inc x = t :=
 def age (i : ℤ) : Base p f →+* Cp p := (ghost i).comp inc
 
 instance : Nontrivial (Base p f) := (age 0).domain_nontrivial
-
 
 lemma dvd_of_inc {x y : Base p f} (hr : IsRegular (inc x)) (h : inc x ∣ inc y) : x ∣ y := by
   obtain ⟨t,e⟩ := h
@@ -119,7 +122,6 @@ lemma factor {S : Type*} [CommRing S] (u : S) (x : S) (hex : ¬ ∀ n : ℕ, u^n
     rw [pow_succ,e]
     exact mul_dvd_mul_left _ (hd a fun hu => h n a hu e)
 
-
 namespace Base
 
 variable {f : ℕ+}
@@ -138,8 +140,8 @@ instance : IsDomain (Base p f) := by
   apply (injective_iff_map_eq_zero _).mpr
   intro x hx
   by_contra hn
-  obtain ⟨n,a,u,rfl⟩ := form x hn
-  rw [map_mul,map_pow,map_natCast] at hx
+  obtain ⟨n, a, u, rfl⟩ := form x hn
+  rw [map_mul, map_pow, map_natCast] at hx
   exact mul_ne_zero (pow_ne_zero _ (by exact_mod_cast p.prop.ne_zero)) (u.map _).ne_zero hx
 
 instance : IsPrincipalIdealRing (Base p f) where
@@ -148,21 +150,21 @@ instance : IsPrincipalIdealRing (Base p f) where
     by_cases hz : I = ⊥
     · subst I; infer_instance
     let u := (p.val : Base p f)
-    have take {n : ℕ} {a : Base p f} (ha : IsUnit a) (h : u^n * a ∈ I) : u^n ∈ I := by
-      obtain ⟨b,e⟩ := ha.exists_right_inv
-      simpa [mul_assoc,e] using I.mul_mem_right b h
-    have ex : ∃ n : ℕ, u^n ∈ I := by
-      obtain ⟨x,hm,hx⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hz
-      obtain ⟨n,a,h,rfl⟩ := form x hx
-      exact ⟨n,take h hm⟩
+    have take {n : ℕ} {a : Base p f} (ha : IsUnit a) (h : u ^ n * a ∈ I) : u ^ n ∈ I := by
+      obtain ⟨b, e⟩ := ha.exists_right_inv
+      simpa [mul_assoc, e] using I.mul_mem_right b h
+    have ex : ∃ n : ℕ, u ^ n ∈ I := by
+      obtain ⟨x, hm, hx⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hz
+      obtain ⟨n, a, h, rfl⟩ := form x hx
+      exact ⟨n, take h hm⟩
 
-
-    refine ⟨u^Nat.find ex,le_antisymm ?_ ((Ideal.span_singleton_le_iff_mem _).mpr (Nat.find_spec ex))⟩
+    refine
+      ⟨u ^ Nat.find ex, le_antisymm ?_ ((Ideal.span_singleton_le_iff_mem _).mpr (Nat.find_spec ex))⟩
     intro x hm
     apply Ideal.mem_span_singleton.mpr
     by_cases h : x = 0
     · simp [h]
-    obtain ⟨n,a,hu,rfl⟩ := form x h
+    obtain ⟨n, a, hu, rfl⟩ := form x h
     exact dvd_mul_of_dvd_left (pow_dvd_pow _ (Nat.find_min' ex (take hu hm))) _
 
 lemma p_prime : Prime (p.val : Base p f) := by

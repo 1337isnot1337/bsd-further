@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Z
 public import OAI.NumberTheory.BSD.RADCOM.LogPrime
@@ -10,12 +11,17 @@ open scoped Quaternion
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
-/-- Vague convergence, via continuous compactly supported real test functions.
-Used for locally finite measures on locally compact spaces. -/
-def VagueTendsto {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
-    {ι : Type*} (μ : ι → Measure X) (l : Filter ι) (ν : Measure X) : Prop :=
-  ∀ f : X → ℝ, Continuous f → HasCompactSupport f →
-    Tendsto (fun i ↦ ∫ x, f x ∂(μ i)) l (𝓝 (∫ x, f x ∂ν))
+/--
+Vague convergence, via continuous compactly supported real test functions.
+Used for locally finite measures on locally compact spaces.
+-/
+def VagueTendsto
+    {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
+    {ι : Type*} (μ : ι → Measure X) (l : Filter ι)
+    (ν : Measure X)
+    : Prop :=
+  ∀ f : X → ℝ,
+    Continuous f → HasCompactSupport f → Tendsto (fun i ↦ ∫ x, f x ∂(μ i)) l (𝓝 (∫ x, f x ∂ν))
 
 /-- Evaluation spaces at a cofinite set of primes. -/
 structure EvalBase where
@@ -63,8 +69,8 @@ structure Germ where
   z : Z G
   time : Tendsto Prod.fst u.toFilter atTop
   tendsto : Tendsto (fun i ↦ R.θ i.1 i.2) u.toFilter (𝓝 z)
-  avoid (A : ℝ → Set B.Site) :
-    Tendsto (fun n ↦ B.β (A n)) (u.map Prod.fst) (𝓝 0) → ∀ᶠ i in u.toFilter, i.2 ∉ A i.1
+  avoid (A : ℝ → Set B.Site)
+    : Tendsto (fun n ↦ B.β (A n)) (u.map Prod.fst) (𝓝 0) → ∀ᶠ i in u.toFilter, i.2 ∉ A i.1
 
 end Rotation
 end OAI.NumberTheory.BSD.RADCOM

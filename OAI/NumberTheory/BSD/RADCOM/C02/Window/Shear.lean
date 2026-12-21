@@ -70,14 +70,15 @@ end SlotsLA
 
 namespace Cell
 
-variable {X : Type*} {Pt : Slots → Type*} [∀ I, Lattice (Pt I)]
+variable
+  {X : Type*} {Pt : Slots → Type*} [∀ I, Lattice (Pt I)]
   {c : Cell Pt} {pack : ∀ I : Slots, (I → X) → Pt I}
 
-theorem Win.mix_only {x u : X}
-    (w : c.Win (basedEnd pack u) (basedEnd pack x))
+theorem Win.mix_only
+    {x u : X} (w : c.Win (basedEnd pack u) (basedEnd pack x))
     (b : c.Based pack)
-    (I : Slots) (g : I.GLQ) (i j : I) (hg : I.Single g i j) :
-    c.mix I g (pack I (I.only i x u)) = pack I (I.only j x u) := by
+    (I : Slots) (g : I.GLQ) (i j : I) (hg : I.Single g i j)
+    : c.mix I g (pack I (I.only i x u)) = pack I (I.only j x u) := by
   obtain ⟨V, add, mod, ⟨d⟩⟩ := w
   have h (k) : d.rel (pack I (I.only k x u)) (rect I (I.only k ⊤ ⊥)) := by
     refine d.rel_pack b I fun l => ?_
@@ -98,10 +99,13 @@ open OAI.NumberTheory.BSD.RADCOM.C02
 
 variable {F : Frame} [Copies F] {W : Web F} [Lat W] [BlockData W]
 
-theorem Windows.mix_only (w : W.Windows) (b : W.BaseData)
-    (I : Slots) {A : F} (g : I.GLQ) (i j : I) (hg : I.Single g i j)
-    (x u : W A) (h : u ≤ x) :
-    mix I g (stack I (I.only i x u)) = stack I (I.only j x u) :=
+theorem Windows.mix_only
+    (w : W.Windows) (b : W.BaseData)
+    (I : Slots)
+    {A : F}
+    (g : I.GLQ) (i j : I) (hg : I.Single g i j)
+    (x u : W A) (h : u ≤ x)
+    : mix I g (stack I (I.only i x u)) = stack I (I.only j x u) :=
   Cell.Win.mix_only (pack := W.pack A) (w u x h) (b.based A) I g i j hg
 
 end OAI.NumberTheory.HeckeWeil.G.Web

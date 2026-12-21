@@ -13,11 +13,10 @@ open Finset
 open scoped Classical BigOperators
 
 /-- Half-open grid. -/
-def grid (ι : Type) [Fintype ι] (n : ℕ) : Finset (ι → ℕ) :=
-  Fintype.piFinset fun _ => range n
+def grid (ι : Type) [Fintype ι] (n : ℕ) : Finset (ι → ℕ) := Fintype.piFinset fun _ => range n
 
 /-- Closed grid. -/
-def box (ι : Type) [Fintype ι] (n : ℕ) : Finset (ι → ℕ) := grid ι (n+1)
+def box (ι : Type) [Fintype ι] (n : ℕ) : Finset (ι → ℕ) := grid ι (n + 1)
 
 /-- Unit direction, with arbitrary step length. -/
 def step {ι : Type} (i : ι) (k : ℕ) : ι → ℕ := fun j => if j = i then k else 0
@@ -139,16 +138,16 @@ end Cells
 /-- A dyadic length. -/
 structure Batch where
   n : ℕ
-  pow : ∃ k : ℕ, n = 2^k
+  pow : ∃ k : ℕ, n = 2 ^ k
   two_le : 2 ≤ n
 
 variable (r b : Batch)
 
 /-- Reciprocal length. -/
-def Batch.h : ℝ := (r.n:ℝ)⁻¹
+def Batch.h : ℝ := (r.n : ℝ)⁻¹
 
 /-- Side in cells for the anchor grid (we allow an extra cell). -/
-def Batch.side : ℕ := r.n*r.n
+def Batch.side : ℕ := r.n * r.n
 
 /-- Side in steps for the tile grid. A cell has `b.n` steps per side. -/
 def N : ℕ := r.side * b.n
@@ -217,8 +216,8 @@ lemma core_div_N : (core r b : ℝ)/(N r b) = 1-r.h := by
     div_self (by exact_mod_cast (N_pos r b).ne')]
 
 def Batch.of (k : ℕ) : Batch where
-  n := 2^(k+1)
-  pow := ⟨k+1, rfl⟩
+  n := 2 ^ (k + 1)
+  pow := ⟨k + 1, rfl⟩
   two_le := by rw [pow_succ]; exact Nat.le_mul_of_pos_left _ (by positivity)
 
 lemma Batch.exists_ge (k : ℕ) : ∃ b : Batch, k ≤ b.n :=
@@ -242,8 +241,7 @@ def boxZero : BP ι n := ⟨0, zero_box _⟩
 
 instance boxPointNonempty : Nonempty ↥(box ι n) := ⟨boxZero⟩
 
-def clip (n : ℕ) (x : ι → ℕ) : BP ι n :=
-  if h : x ∈ box ι n then ⟨x,h⟩ else boxZero
+def clip (n : ℕ) (x : ι → ℕ) : BP ι n := if h : x ∈ box ι n then ⟨x, h⟩ else boxZero
 
 lemma val_clip (hx : x ∈ box ι n) : (clip n x).val = x := by simp [clip, hx]
 
@@ -253,7 +251,7 @@ lemma val_clip (hx : x ∈ box ι n) : (clip n x).val = x := by simp [clip, hx]
 variable (ι)
 abbrev Cell (r : Batch) := BP ι r.side
 abbrev Corner := BP ι 1
-abbrev Boundary (r : Batch) := BP ι (r.side+1) ⊕ Option ι
+abbrev Boundary (r : Batch) := BP ι (r.side + 1) ⊕ Option ι
 abbrev Hidden (r b : Batch) := BP ι (N r b)
 abbrev Tile (r b : Batch) := ↥(grid ι (N r b))
 abbrev Sites (r b : Batch) := Boundary ι r ⊕ Hidden ι r b
@@ -266,8 +264,7 @@ def far (i : ι) : Boundary ι r := .inr (some i)
 variable {r b}
 
 /-- Legs of the corner label. -/
-def pins (c : Cell ι r) (z : Corner ι) : Boundary ι r :=
-  anchor r (c.val + z.val)
+def pins (c : Cell ι r) (z : Corner ι) : Boundary ι r := anchor r (c.val + z.val)
 
 lemma pins_zero (c : Cell ι r) : pins c boxZero = anchor r c.val := by
   simp [pins, boxZero]
@@ -278,8 +275,7 @@ lemma pins_mem (c : Cell ι r) (z : Corner ι) :
 lemma cell_plus (c : Cell ι r) : c.val ∈ box ι (r.side+1) :=
   mem_box.mpr fun i => Nat.le_succ_of_le (mem_box.mp c.property i)
 
-abbrev Posts (b : Batch) (c : Cell ι r) :=
-  Corner ι ⊕ {x : Hidden ι r b // cell b.n x.val = c.val}
+abbrev Posts (b : Batch) (c : Cell ι r) := Corner ι ⊕ {x : Hidden ι r b // cell b.n x.val = c.val}
 
 /-- Legs of a full scaffold label. -/
 def span (b) (c : Cell ι r) : Posts b c → Sites ι r b
@@ -287,7 +283,6 @@ def span (b) (c : Cell ι r) : Posts b c → Sites ι r b
   | .inr x => .inr x.val
 
 /-- The grid stencil. -/
-def place (x : Tile ι r b) (i : ι) : Hidden ι r b :=
-  ⟨x.val + step i 1, grid_unit_step x.property i⟩
+def place (x : Tile ι r b) (i : ι) : Hidden ι r b := ⟨x.val + step i 1, grid_unit_step x.property i⟩
 
 end OAI.NumberTheory.Transcendence.Schanuel.Cube

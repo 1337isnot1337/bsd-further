@@ -112,7 +112,8 @@ lemma snug (Y : S) (v : E) (r : ℝ)
 
 omit flat
 
-@[expose] public def low (x : E) : Duet E ℝ := .toLp _ (x,0)
+@[expose]
+public def low (x : E) : Duet E ℝ := .toLp _ (x, 0)
 
 omit [InnerProductSpace ℝ E] in
 public lemma low_dist_sq (x : E) (a : Duet E ℝ) :
@@ -120,7 +121,7 @@ public lemma low_dist_sq (x : E) (a : Duet E ℝ) :
   simp [Duet.dist_sq, low]
 
 def chord (f : E → S) (Y : S) (A a : Duet E ℝ) (y : S) : Prop :=
-  ∃ x, ∃ t ∈ Set.Icc (0:ℝ) 1, a = lineMap (low x) A t ∧ p.Between t (f x) Y y
+  ∃ x, ∃ t ∈ Set.Icc (0 : ℝ) 1, a = lineMap (low x) A t ∧ p.Between t (f x) Y y
 
 variable {p} {Y y z : S} {A a b : Duet E ℝ}
 variable (hi : ∀ x, p.dist (f x) Y ^ 2 = dist (low x) A ^ 2)

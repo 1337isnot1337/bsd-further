@@ -12,11 +12,11 @@ open Nat (Primes)
 open Module Filter Auto
 open scoped Topology
 
-variable {p : Primes} {M N : Type} [AddCommGroup M] [Module ℤ_[p] M]
-  [AddCommGroup N] [Module ℤ_[p] N]
+variable
+  {p : Primes} {M N : Type} [AddCommGroup M] [Module ℤ_[p] M] [AddCommGroup N] [Module ℤ_[p] N]
 
 def Floats (p : Primes) {X : Type} [AddCommGroup X] (x : X) : Prop :=
-  ∃ n : ℕ, (p.val^n : ℕ) • x = 0
+  ∃ n : ℕ, (p.val ^ n : ℕ) • x = 0
 
 lemma smul_of_residue {x : M} {n : ℕ} (hx : (p.val^n : ℕ) • x = 0)
     {a b : ℤ_[p]} (e : residue p n a = residue p n b) :

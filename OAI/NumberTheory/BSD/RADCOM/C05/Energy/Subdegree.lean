@@ -16,8 +16,10 @@ open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
 variable {L V W : Type*}
 
-/-- Restricting the regular-cut domain, with exact degree equality
-on the smaller domain. -/
+/--
+Restricting the regular-cut domain, with exact degree equality
+on the smaller domain.
+-/
 structure Subdegree (d e : Deg L V) : Prop where
   reg {x : L} : d.Reg x → e.Reg x
   eq {x : L} : d.Reg x → d.deg x = e.deg x

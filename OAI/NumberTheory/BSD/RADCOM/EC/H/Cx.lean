@@ -41,7 +41,7 @@ abbrev Z (n : ℕ) := (A.d n).ker
 def cob (n : ℕ) : Submodule R (A.Z n) :=
   match n with
   | 0 => ⊥
-  | m+1 => (LinearMap.range (A.d m)).comap (A.Z _).subtype
+  | m + 1 => (LinearMap.range (A.d m)).comap (A.Z _).subtype
 
 /-- Cohomology group. -/
 def H (n : ℕ) := A.Z n ⧸ A.cob n
@@ -49,8 +49,7 @@ def H (n : ℕ) := A.Z n ⧸ A.cob n
 instance (n : ℕ) : AddCommGroup (A.H n) := by unfold H; infer_instance
 instance (n : ℕ) : Module R (A.H n) := Submodule.Quotient.module _
 
-def cl (n : ℕ) : A.Z n →ₗ[R] A.H n :=
-  (A.cob n).mkQ
+def cl (n : ℕ) : A.Z n →ₗ[R] A.H n := (A.cob n).mkQ
 
 lemma cl_surj (n : ℕ) : Surjective (A.cl n) :=
   (A.cob n).mkQ_surjective
@@ -78,7 +77,8 @@ lemma vanish_iff_succ (n : ℕ) :
       exact (A.cl_succ_zero_iff y).mpr ((h y).mp y.2)
     exact ⟨fun x y ↦ (hz x).trans (hz y).symm⟩
 
-@[ext] structure Map (A : Cx.{u} R) (φ : R →+* S) (B : Cx.{u} S) where
+@[ext]
+structure Map (A : Cx.{u} R) (φ : R →+* S) (B : Cx.{u} S) where
   f : ∀ n, A.obj n →ₛₗ[φ] B.obj n
   commute : ∀ {n} (x : A.obj n), B.d n (f n x) = f _ (A.d n x)
 
@@ -94,10 +94,7 @@ def id (A : Cx.{u} R) : A.Hom A where
   commute _ := rfl
 
 def seq (a : A.Map φ B) (b : B.Map ψ C) : A.Map (ψ.comp φ) C where
-  f n :=
-    { toFun := fun x ↦ b.f n (a.f n x)
-      map_add' := by simp
-      map_smul' := by simp }
+  f n := { toFun := fun x ↦ b.f n (a.f n x), map_add' := by simp, map_smul' := by simp }
   commute x := by
     change C.d _ (b.f _ (a.f _ x)) = _
     rw [b.commute, a.commute]
@@ -124,8 +121,8 @@ def h (n : ℕ) : A.H n →ₛₗ[φ] B.H n :=
     | succ n =>
       intro x hx
       change ∃ y, A.d n y = x.1 at hx
-      obtain ⟨y,hy⟩ := hx
-      exact show ∃ y', B.d n y' = a.f _ x from ⟨_,(a.commute y).trans (by rw [hy])⟩)
+      obtain ⟨y, hy⟩ := hx
+      exact show ∃ y', B.d n y' = a.f _ x from ⟨_, (a.commute y).trans (by rw [hy])⟩)
 
 lemma h_cl {n} (x : A.Z n) :
     a.h n (A.cl n x) = B.cl n (a.z n x) := rfl
@@ -203,8 +200,8 @@ lemma liftZ (y : B.Z n) (h : p.f _ y.val = 0) : ∃ x : A.Z n, i.z _ x = y := by
   exact ⟨⟨x,this⟩,Subtype.ext hx⟩
 
 omit E in
-def Steps (i : A.Hom B) (p : B.Hom C) (z : C.H n) (x : A.H (n+1)) : Prop :=
-  ∃ c : C.Z n, ∃ b : B.obj n, ∃ a : A.Z (n+1),
+def Steps (i : A.Hom B) (p : B.Hom C) (z : C.H n) (x : A.H (n + 1)) : Prop :=
+  ∃ c : C.Z n, ∃ b : B.obj n, ∃ a : A.Z (n + 1),
     C.cl _ c = z ∧ p.f n b = c ∧ i.f _ a = B.d _ b ∧ A.cl _ a = x
 
 lemma exStepZ (c : C.Z n) :
@@ -249,7 +246,7 @@ lemma uniqueSteps {z : C.H n} {x x'}
   change i.f _ (A.d _ t) = i.f _ (a.val-a'.val)
   rw [map_sub,ha,ha',←map_sub,←ht,map_add,hs,add_zero,i.commute]
 
-def dd (z : C.H n) : A.H (n+1) := (E.exSteps z).choose
+def dd (z : C.H n) : A.H (n + 1) := (E.exSteps z).choose
 
 lemma step_dd (z : C.H n) : Steps i p z (E.dd z) := (E.exSteps z).choose_spec
 
@@ -258,15 +255,29 @@ def delta (n : ℕ) : C.H n →ₗ[R] A.H (n+1) where
   toFun := E.dd
   map_add' z z' := by
     apply E.uniqueSteps (E.step_dd _)
-    obtain ⟨c,b,a,hc,hb,ha,h⟩ := E.step_dd z
-    obtain ⟨c',b',a',hc',hb',ha',h'⟩ := E.step_dd z'
-    exact ⟨c+c',b+b',a+a',by rw [map_add,hc,hc'], by rw [map_add,hb,hb']; rfl,
-      by rw [Submodule.coe_add,map_add,map_add,ha,ha'],by rw [map_add,h,h']⟩
+    obtain ⟨c, b, a, hc, hb, ha, h⟩ := E.step_dd z
+    obtain ⟨c', b', a', hc', hb', ha', h'⟩ := E.step_dd z'
+    exact ⟨
+      c + c',
+      b + b',
+      a + a',
+      by rw [map_add, hc, hc'],
+      by rw [map_add, hb, hb']; rfl,
+      by rw [Submodule.coe_add, map_add, map_add, ha, ha'],
+      by rw [map_add, h, h']
+    ⟩
   map_smul' r z := by
     apply E.uniqueSteps (E.step_dd _)
-    obtain ⟨c,b,a,hc,hb,ha,h⟩ := E.step_dd z
-    exact ⟨r • c,r • b,r • a, by rw [map_smul,hc], by rw [map_smul,hb]; rfl,
-      by rw [Submodule.coe_smul_of_tower,map_smul,map_smul,ha], by rw [map_smul,h]; rfl⟩
+    obtain ⟨c, b, a, hc, hb, ha, h⟩ := E.step_dd z
+    exact ⟨
+      r • c,
+      r • b,
+      r • a,
+      by rw [map_smul, hc],
+      by rw [map_smul, hb]; rfl,
+      by rw [Submodule.coe_smul_of_tower, map_smul, map_smul, ha],
+      by rw [map_smul, h]; rfl
+    ⟩
 
 lemma delta_cl (c : C.Z n) (b : B.obj n) (a : A.Z (n+1))
     (hb : p.f _ b = c) (ha : i.f _ a = B.d _ b) :
@@ -347,7 +358,6 @@ lemma natural {A' B' C' : Cx.{u} S} {i' : A'.Hom B'} {p' : B'.Hom C'} (E' : SES 
 
 end SES
 
-
 /-! ## Mayer-Vietoris squares -/
 
 def prod (A B : Cx.{u} R) : Cx.{u} R where
@@ -404,7 +414,7 @@ def Map.diff (f : A.Hom C) (g : B.Hom C) : (A.prod B).Hom C where
   f n := (f.f n).comp (LinearMap.fst _ _ _) - (g.f n).comp (LinearMap.snd _ _ _)
   commute {n} x := by
     change C.d n (f.f n x.1 - g.f n x.2) = _
-    rw [map_sub,f.commute,g.commute]
+    rw [map_sub, f.commute, g.commute]
     rfl
 
 lemma Map.diff_h (f : A.Hom C) (g : B.Hom C) (n) (x : (A.prod B).H n) :
@@ -418,8 +428,7 @@ variable {D : Cx.{u} R}
 structure MV (f : A.Hom B) (g : A.Hom C) (h : B.Hom D) (k : C.Hom D) : Prop where
   comm : ∀ {n} (a : A.obj n), h.f n (f.f n a) = k.f n (g.f n a)
   uniq : ∀ {n} {a a' : A.obj n}, f.f n a = f.f n a' → g.f n a = g.f n a' → a = a'
-  glue : ∀ {n} (b : B.obj n) (c : C.obj n), h.f n b = k.f n c →
-    ∃ a, f.f n a = b ∧ g.f n a = c
+  glue : ∀ {n} (b : B.obj n) (c : C.obj n), h.f n b = k.f n c → ∃ a, f.f n a = b ∧ g.f n a = c
   surj : ∀ n, Surjective (k.f n)
 
 namespace MV
@@ -432,15 +441,15 @@ theorem ses : SES (f.pair g) (h.diff k) where
   inj _ _ _ e := m.uniq (congrArg Prod.fst e) (congrArg Prod.snd e)
   ex n x := by
     refine (show h.f n x.1 - k.f n x.2 = 0 ↔ _ from sub_eq_zero).trans ⟨fun e => ?_, ?_⟩
-    · obtain ⟨a,hf,hg⟩ := m.glue _ _ e
-      exact ⟨a,Prod.ext hf hg⟩
-    · rintro ⟨a,rfl⟩
+    · obtain ⟨a, hf, hg⟩ := m.glue _ _ e
+      exact ⟨a, Prod.ext hf hg⟩
+    · rintro ⟨a, rfl⟩
       exact m.comm _
   surj n y := by
-    obtain ⟨x,hx⟩ := m.surj n (-y)
-    refine ⟨(0,x),?_⟩
+    obtain ⟨x, hx⟩ := m.surj n (-y)
+    refine ⟨(0, x), ?_⟩
     change h.f _ 0 - k.f _ x = _
-    rw [map_zero,hx,zero_sub,neg_neg]
+    rw [map_zero, hx, zero_sub, neg_neg]
 
 lemma glue_h {n} (b : B.H n) (c : C.H n) (e : h.h n b = k.h n c) :
     ∃ a, f.h n a = b ∧ g.h n a = c := by
@@ -455,17 +464,16 @@ lemma comm_h {n} (a : A.H n) : h.h n (f.h n a) = k.h n (g.h n a) := by
   simp only [Map.h_cl]
   exact congrArg _ (Subtype.ext (m.comm a.val))
 
-theorem delta_eq_zero {n} (x : D.H n) :
-    m.ses.delta n x = 0 ↔ ∃ b c, h.h n b - k.h n c = x := by
+theorem delta_eq_zero {n} (x : D.H n) : m.ses.delta n x = 0 ↔ ∃ b c, h.h n b - k.h n c = x := by
   rw [m.ses.exact_c n x]
   constructor
-  · rintro ⟨y,rfl⟩
-    exact ⟨_,_,(Map.diff_h ..).symm⟩
-  · rintro ⟨b,c,rfl⟩
-    obtain ⟨y,hy⟩ := (prod_h_bijective B C n).2 (b,c)
-    rw [LinearMap.prod_apply,Function.prod, Prod.mk.injEq] at hy
-    obtain ⟨rfl,rfl⟩ := hy
-    exact ⟨y,Map.diff_h ..⟩
+  · rintro ⟨y, rfl⟩
+    exact ⟨_, _, (Map.diff_h ..).symm⟩
+  · rintro ⟨b, c, rfl⟩
+    obtain ⟨y, hy⟩ := (prod_h_bijective B C n).2 (b, c)
+    rw [LinearMap.prod_apply, Function.prod, Prod.mk.injEq] at hy
+    obtain ⟨rfl, rfl⟩ := hy
+    exact ⟨y, Map.diff_h ..⟩
 
 lemma of_zero {n} (x : A.H (n+1)) (hb : f.h _ x = 0) (hc : g.h _ x = 0) :
     ∃ y, m.ses.delta n y = x := by

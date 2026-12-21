@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Test
@@ -45,10 +46,9 @@ lemma lift_epi (h : RelRow L U e)
 section Multiply
 
 /-- Product of row matrices. -/
-def product {i j : Type} {B : Type*} [CommRing B]
-    (a : Matrix Unit i B) (b : Matrix Unit j B) :
-    Matrix Unit (i × j) B :=
-  (a ⊗ₖ b).submatrix (fun _ => ((),())) id
+def product {i j : Type} {B : Type*} [CommRing B] (a : Matrix Unit i B) (b : Matrix Unit j B)
+    : Matrix Unit (i × j) B :=
+  (a ⊗ₖ b).submatrix (fun _ => ((), ())) id
 
 lemma product_map {i j : Type} {B C : Type*} [CommRing B] [CommRing C]
     {H : Type*} [FunLike H B C] [RingHomClass H B C] (φ : H)

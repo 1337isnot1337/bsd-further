@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 namespace Palette
 
 variable (X : ℝ)
@@ -54,8 +53,7 @@ lemma int_bankProd :
     ∫ a, fb X a.1 * fb X a.2 ∂two = zCoeff X := by
   rw [integral_prod_mul, zCoeff, bankAvg, sq]
 
-def payMean (h : ℝ) (v : ℝ × ℝ) :=
-  ∫ a, payoff X h a v.1 v.2 ∂two
+def payMean (h : ℝ) (v : ℝ × ℝ) := ∫ a, payoff X h a v.1 v.2 ∂two
 
 lemma pay_quarter (h u v : ℝ) :
     payMean X h (u,v) + payMean X h (v,-u) = 2 * zCoeff X := by

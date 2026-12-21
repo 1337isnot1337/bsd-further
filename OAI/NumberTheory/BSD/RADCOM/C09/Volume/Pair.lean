@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.Pi
@@ -15,7 +16,6 @@ public import Mathlib.Tactic.LinearCombination
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
-
 
 namespace Coupling
 

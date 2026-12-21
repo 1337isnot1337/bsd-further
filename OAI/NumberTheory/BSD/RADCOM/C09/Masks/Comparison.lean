@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Masks.Fan
@@ -43,10 +44,11 @@ def select (d : ℝ → ℝ → W.G.Cut) (j : J) := d (p.l j) (p.r j)
 def trial (T : Kernel W G) (d : ℝ → ℝ → W.G.Cut) (M : W.G.Cut) (C : J → W.G.Cut) :=
   len (v.play T (p.select d) M C)
 
-/-- True pressure, using opposite domain with shift z and
-the corresponding scale. -/
-def target (M : W.G.Cut) (C : J → W.G.Cut) (t : ℝ) (z : Z G) :=
-  p.value z.R v.obj (v.domain M z) C t
+/--
+True pressure, using opposite domain with shift z and
+the corresponding scale.
+-/
+def target (M : W.G.Cut) (C : J → W.G.Cut) (t : ℝ) (z : Z G) := p.value z.R v.obj (v.domain M z) C t
 
 variable [L.Ready] (a : Reel R T n)
 

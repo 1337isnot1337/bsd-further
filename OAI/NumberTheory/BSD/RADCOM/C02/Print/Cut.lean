@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
@@ -22,8 +23,11 @@ namespace OAI.NumberTheory.HeckeWeil.T.Gen
 
 variable {K : Type} [Field K] {C : Tariff K} {R A : Type} [Fintype R] [Finite A]
 
-@[instance_reducible] def kronecker (K R : Type) [Field K] : Gen K (R × R) :=
-  { wire K Unit 0 with T := Matrix.of fun p _ => if p.1 = p.2 then 1 else 0 }
+@[instance_reducible]
+def kronecker (K R : Type) [Field K] : Gen K (R × R) := {
+  wire K Unit 0 with
+  T := Matrix.of fun p _ => if p.1 = p.2 then 1 else 0
+}
 
 lemma kronecker_push : Pushes C (wire K _ 0) (kronecker K R) 0 := by
   refine ⟨in_wire (Finset.mem_insert_self ..), ?_, Matrix.of (fun _ p => if p.1 = p.2 then 1 else 0),
@@ -77,9 +81,8 @@ lemma contract_attach (e : Plane) (b : ℝ) (z : Gen K Unit)
     change (∑ r, z.T () h * x.T r i * y.T (r,u) j) = z.T () h * ∑ r, x.T r i * y.T (r,u) j
     simp [Finset.mul_sum, mul_assoc]
 
-public theorem contract_cut (na : ¬ C.arch) (e : Plane) (a b : ℝ)
-    (x : Gen K R) (y : Gen K (R × A)) :
-    Cheaper C (contract e (a+b) x y)
+public theorem contract_cut (na : ¬C.arch) (e : Plane) (a b : ℝ) (x : Gen K R) (y : Gen K (R × A))
+    : Cheaper C (contract e (a + b) x y)
       (attach ((peel e a x).move (· - b • e)) (contract e b (wire K R 0) y)) 0 := by
   let : C.Full := ⟨fun h => (na h).elim⟩
   intro P z
@@ -191,22 +194,23 @@ lemma loc_aff (e : Plane) (a b x y : ℝ) (hab : a+b = 1) :
         rw [sub_add_sub_comm, ← add_smul, hab, one_smul]
   | inr p => rw [Sum.elim_inr, Sum.elim_inr, Sum.elim_inr, ← add_smul, hab, one_smul]
 
-public theorem separation_cheaper [Nonempty R] (na : ¬ C.arch) {e : Plane} (unit : ‖e‖ = 1)
+public theorem separation_cheaper
+    [Nonempty R]
+    (na : ¬C.arch)
+    {e : Plane} (unit : ‖e‖ = 1)
     {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
-    (x : Gen K R) (y : Gen K (R × A)) :
-    Cheaper C (contract e b x y) (contract e a x y)
-      ((b-a) * Real.log (Nat.card R)) := by
+    (x : Gen K R) (y : Gen K (R × A))
+    : Cheaper C (contract e b x y) (contract e a x y) ((b - a) * Real.log (Nat.card R)) := by
   intro P z
   let g := z.traceProd (contract e 0 x y)
   let v : View (Plane ⊕ Plane) (z.X × x.X × y.X) :=
     (z.view.map .inr).prod ((x.view.map .inl).prod (y.view.map .inr))
-  have eq (J) : pin P z (contract e J x y) =
-      P.score (v.map (locations e J)) g.s (g.T ()) := by
-    change P.score ((z.view.prod ((x.view.map (· - J • e)).prod y.view)).map (cloud 1))
-      g.s (g.T ()) = _
+  have eq (J) : pin P z (contract e J x y) = P.score (v.map (locations e J)) g.s (g.T ()) := by
+    change P.score ((z.view.prod ((x.view.map (· - J • e)).prod y.view)).map (cloud 1)) g.s (g.T ())
+      = _
     simp only [v, View.map_prod, View.map_map]
     rfl
-  obtain ⟨B,hB⟩ := pin_bound na P unit x y z
+  obtain ⟨B, hB⟩ := pin_bound na P unit x y z
   simp only [eq] at hB ⊢
   refine cheaper_score na P ?_ ?_ _ (locations e) (loc_aff e) _ _ hB ha hab
   · exact (z.sep.map _).prod ((x.sep.map _).prod (y.sep.map _))

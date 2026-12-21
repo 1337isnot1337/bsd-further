@@ -34,9 +34,9 @@ namespace Arch
 
 namespace Gram
 
-variable {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X]
-  [OpensMeasurableSpace X] [SecondCountableTopology X]
-  [TopologicalSpace Y]
+variable
+  {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
+  [SecondCountableTopology X] [TopologicalSpace Y]
 variable (μ : Measure X) [IsFiniteMeasure μ] [μ.IsOpenPosMeasure]
 
 lemma compact_closure [CompactSpace Y] (V : Submodule ℂ C(Y,ℂ)) {F : X → C(Y,ℂ)}

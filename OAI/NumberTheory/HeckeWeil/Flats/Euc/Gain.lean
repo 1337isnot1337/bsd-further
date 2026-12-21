@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Translation
 
@@ -41,8 +42,7 @@ lemma exclusion [Laws] (fail : ¬Flat k) :
 variable {G : Type} [AddCommGroup G] [Fintype G]
 
 /-- Small scatter in squared distance for each translation. -/
-def Concentrated (p : Price ℚ G) (e : ℝ) :=
-  ∀ a, scatter (fun x => hop p x (x + a)) ≤ e
+def Concentrated (p : Price ℚ G) (e : ℝ) := ∀ a, scatter (fun x => hop p x (x + a)) ≤ e
 
 /-- Sampling subset sums at a common translate, nearly realizing expected squared distances. -/
 lemma sample_cube (p : Price ℚ G) (bit : ∀ x : G, x + x = 0)
@@ -87,13 +87,17 @@ lemma near_max [Laws] (p : Price ℚ G) (bit : ∀ x : G, x + x = 0)
   have cw := congrArg (· * w) c
   exact abs_le.mpr ⟨by linarith [high sᶜ], by linarith [high s]⟩
 
-/-- Energy of any sum of `k` increments is bounded by `ρ * (k * w)` if increments have energy at
-most `w` and there's concentration on that scale (`τ * w`). -/
+/--
+Energy of any sum of `k` increments is bounded by `ρ * (k * w)` if increments have energy at
+most `w` and there's concentration on that scale (`τ * w`).
+-/
 def Gain (k : ℕ) (ρ τ : ℝ) : Prop :=
   ∀ {G : Type} [AddCommGroup G] [Fintype G] (p : Price ℚ G),
-    (∀ x : G, x + x = 0) → ∀ (w : ℝ), 0 < w → Concentrated p (τ * w) →
-      ∀ (a : Fin k → G), (∀ i, shift (hop p) (a i) ≤ w) →
-        shift (hop p) (∑ i, a i) ≤ ρ * (k * w)
+    (∀ x : G, x + x = 0)
+      → ∀ (w : ℝ),
+        0 < w → Concentrated p (τ * w)
+          → ∀ (a : Fin k → G),
+            (∀ i, shift (hop p) (a i) ≤ w) → shift (hop p) (∑ i, a i) ≤ ρ * (k * w)
 
 lemma gain [Laws] (fail : ¬Flat k) (k0 : 0 < k) :
     ∃ ρ τ : ℝ, ρ ∈ Set.Ioo (0 : ℝ) 1 ∧ 0 < τ ∧ Gain k ρ τ := by

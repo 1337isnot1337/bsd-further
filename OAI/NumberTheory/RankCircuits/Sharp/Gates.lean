@@ -12,11 +12,11 @@ namespace OAI.NumberTheory.RankCircuits.Sharp
 open DeskTheory Encoder
 
 /-- Gates from payload/layouts and local API. -/
-theorem gates [PrismAPI] (layers : Local) (digits : DigitSupply)
-    (layouts : Layouts) :
-    ∃ C : ℝ, 1 ≤ C ∧
-      ∀ (F : Type) [Field F] [NumberField F]
-        (S : Scene), Tripods S → ∀ P : Setup F S, Laws P → Engines P C := by
+theorem gates [PrismAPI] (layers : Local) (digits : DigitSupply) (layouts : Layouts)
+    : ∃ C : ℝ,
+      1 ≤ C
+        ∧ ∀ (F : Type) [Field F] [NumberField F] (S : Scene),
+          Tripods S → ∀ P : Setup F S, Laws P → Engines P C := by
   apply transmission layers digits layouts
   intro F _ _ S T P _ K _ _ _
   exact Console.supply K T P

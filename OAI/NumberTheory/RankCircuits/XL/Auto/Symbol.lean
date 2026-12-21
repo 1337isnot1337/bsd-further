@@ -13,7 +13,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
-
 open Nat (Primes)
 open Filter
 open scoped Topology
@@ -35,17 +34,17 @@ lemma eqv (s : Symb W) (γ : QG) (g : GA) (x y : P) :
   rw [Sect.equiv, Paths.shift_smul]
 
 /-- Symbol constructor. -/
-def of (f : GA → P → P → W)
-    (chain : ∀ g x y z, f g x y + f g y z = f g x z)
+def of
+    (f : GA → P → P → W) (chain : ∀ g x y z, f g x y + f g y z = f g x z)
     (eqv : ∀ γ g x y, f (irat γ * g) (γ • x) (γ • y) = f g x y)
-    (smooth : ∀ᶠ u in 𝓝 1, ∀ g x y, f (g * u) x y = f g x y) :
-    Symb W where
+    (smooth : ∀ᶠ u in 𝓝 1, ∀ g x y, f (g * u) x y = f g x y)
+    : Symb W where
   toFun g := ⟨_, chain g⟩
-  equivariance γ g := Paths.ext fun x y => by
-    rw [Paths.shift_apply]
-    simpa using eqv γ g (γ⁻¹ • x) (γ⁻¹ • y)
+  equivariance γ g :=
+    Paths.ext fun x y => by
+      rw [Paths.shift_apply]
+      simpa using eqv γ g (γ⁻¹ • x) (γ⁻¹ • y)
   smooth := smooth.mono fun _ h g => Paths.ext (h g)
-
 
 @[simp] lemma of_apply (f : GA → P → P → W) (c e h) (g x y) :
     of f c e h g x y = f g x y := rfl
@@ -63,8 +62,7 @@ lemma push_shift (u : W →+ V) (a : GA) (s : Symb W) :
 
 variable {R : Type*} [Semiring R] [Module R W] [Module R V]
 
-def pushL (u : W →ₗ[R] V) : Symb W →ₗ[R] Symb V :=
-  Sect.mapL (Paths.mapL u) (by intros; rfl)
+def pushL (u : W →ₗ[R] V) : Symb W →ₗ[R] Symb V := Sect.mapL (Paths.mapL u) (by intros; rfl)
 
 @[simp] lemma pushL_apply (u : W →ₗ[R] V) (s : Symb W) (g x y) :
     pushL u s g x y = u (s g x y) := rfl

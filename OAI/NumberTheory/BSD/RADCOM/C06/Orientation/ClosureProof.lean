@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.PDClosure
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.SingleClosure
@@ -18,8 +19,8 @@ open Sheet Pen Filter Topology
 
 namespace ClosureProof
 
-variable {T : Tower} {C : Sheet} {s t : Finset ℕ} {U : Ultrafilter ℕ}
-  {F G : ℕ → Pen T C} {e f : Face}
+variable
+  {T : Tower} {C : Sheet} {s t : Finset ℕ} {U : Ultrafilter ℕ} {F G : ℕ → Pen T C} {e f : Face}
 
 lemma pen_ext {X Y : Pen T C} (s : X.supp = Y.supp) (d : X.dom = Y.dom)
     (o : ∀ u, X.obj u = Y.obj u) (a : ∀ u v t, X.map u v t = Y.map u v t) : X = Y := by
@@ -68,8 +69,7 @@ end Good
 variable [UPTheory]
 
 omit [C.Linear KB] in
-def middle (U : Ultrafilter ℕ) (s : Finset ℕ) (F : ℕ → Pen T C) :=
-  ul U F s (pdDom s)
+def middle (U : Ultrafilter ℕ) (s : Finset ℕ) (F : ℕ → Pen T C) := ul U F s (pdDom s)
 
 lemma Good.conv (h : Good U s F) : Conv U F (middle U s F) where
   supp := .of_forall fun i => (h.pd i).supp
@@ -84,8 +84,7 @@ lemma Good.middlePD (h : Good U s F) : (middle U s F).PD s :=
 
 variable [C.Tensor] [C.Rectangle] [C.ProductLength]
 
-def here (r : C.Ret U) (s : Finset ℕ) (F : ℕ → Pen T C) :=
-  (middle U s F).push r.φ
+def here (r : C.Ret U) (s : Finset ℕ) (F : ℕ → Pen T C) := (middle U s F).push r.φ
 
 lemma pin (U : Ultrafilter ℕ) {X : Pen T C} (h : X.PD s) :
     ∀ᶠ r in C.returns U, here r s (fun _ => X) = X := by
@@ -146,8 +145,12 @@ public theorem pdClosure [Laws] : PDClosure where
     obtain ⟨r, lin, keep⟩ := ((eventually_returns_linear U C KB).and (pin U hg)).exists
     have u := FreeUl.le_atTop U
     have a := Good.of_limit hf fun W hw => ⟨_, (h W hw.on).mono_left u⟩
-    refine ⟨_, a.herePD r, fun W hw => tendsto_nhds_unique (a.ep r W)
-      ((h W hw).mono_left u), fun W hw => ?_⟩
+    refine ⟨
+      _,
+      a.herePD r,
+      fun W hw => tendsto_nhds_unique (a.ep r W) ((h W hw).mono_left u),
+      fun W hw => ?_
+    ⟩
     have b := a.ep_prod r (Good.const U hg) d W
     rw [keep] at b
     exact tendsto_nhds_unique b ((k W hw).mono_left u)
@@ -155,16 +158,16 @@ public theorem pdClosure [Laws] : PDClosure where
 public theorem singleClosure [Laws] : SingleClosure where
   realize := by
     intro _ T _ C _ _ _ _ _ _ _ _ _ U e f s d F h
-    rcases U.le_cofinite_or_eq_pure with u|⟨i,rfl⟩
+    rcases U.le_cofinite_or_eq_pure with u | ⟨i, rfl⟩
     · have : FreeUl U := FreeUl.of_nat (u.trans_eq Nat.cofinite_eq_atTop)
-      obtain ⟨r,lin⟩ := (eventually_returns_linear U C KB).exists
+      obtain ⟨r, lin⟩ := (eventually_returns_linear U C KB).exists
       have a := Good.of_single U h
       have A := a.herePD r
       refine ⟨_, ⟨A, ?_⟩, fun W hw => ?_⟩
       · intro x y hx hy
         rw [← A.ep (e.pd_diag hx hy)]
-        exact tendsto_nhds_unique (a.ep r _) (tendsto_const_nhds.congr
-          (fun i => ((h i).ep_diag _ _).symm))
+        exact tendsto_nhds_unique (a.ep r _)
+          (tendsto_const_nhds.congr (fun i => ((h i).ep_diag _ _).symm))
       · have b := Good.of_single U (fun i => (h i).placed s)
         rw [← a.place_eq r s, ← (A.prod (b.herePD r) d).ep hw]
         exact (a.ep_prod r b d W).congr (fun i => ((a.pd i).prod (b.pd i) d).ep hw)

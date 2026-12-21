@@ -73,8 +73,7 @@ lemma le_of_counts (I : Type) [Finite I] (c : ℝ) {x y : WithBot ℝ}
 variable [Fintype I] [DecidableEq I]
 
 /-- Part of soft sum expansion at one type. -/
-def bill (w : ℝ) (x : I → WithBot ℝ) (a : Counts I n) :=
-  soft w (fun f : Cell a => ∑ i, x (f.val i))
+def bill (w : ℝ) (x : I → WithBot ℝ) (a : Counts I n) := soft w (fun f : Cell a => ∑ i, x (f.val i))
 
 lemma bills (w : ℝ) (x : I → WithBot ℝ) (n : ℕ) :
     n • soft w x = soft w (bill (n := n) w x) := by
@@ -97,12 +96,10 @@ lemma bill_eq (w : ℝ) (x : I → WithBot ℝ) {a : Counts I n} (f : Cell a) :
 variable {K X : Type} [Field K]
 
 /-- Word tensor. -/
-abbrev word (T : I → X → K) (f : Fin n → I) :=
-  tpi (fun i => T (f i))
+abbrev word (T : I → X → K) (f : Fin n → I) := tpi (fun i => T (f i))
 
 /-- Sum of word tensors at one type. -/
-def groupWord (T : I → X → K) (a : Counts I n) :=
-  ∑ f : Cell a, word T f.val
+def groupWord (T : I → X → K) (a : Counts I n) := ∑ f : Cell a, word T f.val
 
 omit [DecidableEq I] in
 lemma sum_word (T : I → X → K) (n : ℕ) :

@@ -11,8 +11,8 @@ namespace OAI.NumberTheory.RankCircuits.EC
 structure Bichar (A M : Type*) [AddCommGroup A] [CommGroupWithZero M] where
   toFun : A → A → M
   nz : ∀ x y, toFun x y ≠ 0
-  left : ∀ x y z, toFun (x+y) z = toFun x z * toFun y z
-  right : ∀ x y z, toFun x (y+z) = toFun x y * toFun x z
+  left : ∀ x y z, toFun (x + y) z = toFun x z * toFun y z
+  right : ∀ x y z, toFun x (y + z) = toFun x y * toFun x z
 
 namespace Bichar
 

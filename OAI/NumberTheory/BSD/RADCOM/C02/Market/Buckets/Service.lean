@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets
@@ -14,7 +15,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.TPM.Bucketing
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits Config Filter
 
-variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {D : Deck E} {K : Type} [Field K] [NumberField K]
   {B : Board D K} {u : Ultrafilter ℕ+}
 
@@ -47,7 +49,7 @@ public theorem serviceBuckets [ArchMotion] : Buckets := by
   intro E _ _ _ D K _ _ B u hu σ s J _ τ hτ l r m hm C ε hC hε
   classical
   let A := insert 0 (Finset.univ.image m)
-  have hδ : 0 < ε/3 := by positivity
+  have hδ : 0 < ε / 3 := by positivity
   obtain ⟨I, _, hI⟩ := uniform J C hδ
   obtain ⟨n, hn, htoll⟩ := toll s A (Real.log (Nat.card (I × I))) hδ
   filter_upwards [htoll, ArchMotion.convex hu s hτ hm
@@ -57,7 +59,6 @@ public theorem serviceBuckets [ArchMotion] : Buckets := by
     rw [Layout.supp_map]
     rintro _ ⟨j, -, rfl⟩
     exact Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ _))
-  exact convex_panel i.2 hε hI n hn hτ (Finset.insert_nonempty ..) hA hi
-    motion mob hw hz hb hb' T
+  exact convex_panel i.2 hε hI n hn hτ (Finset.insert_nonempty ..) hA hi motion mob hw hz hb hb' T
 
 end OAI.NumberTheory.BSD.RADCOM.TPM.Bucketing

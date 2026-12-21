@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Net
 
@@ -23,8 +24,7 @@ open scoped Pointwise Classical
 variable {K α : Type} [Field K] [NumberField K] {D : Deck} {B : TPM.Board D K}
 variable {σ : Arch K} {t : ℕ+}
 
-abbrev glow (p : B.Panel (.arch σ) t) :=
-  Burner.arch p.price (.id ℂ)
+abbrev glow (p : B.Panel (.arch σ) t) := Burner.arch p.price (.id ℂ)
 
 variable {θ : ℝ} {W : Stage D θ}
 

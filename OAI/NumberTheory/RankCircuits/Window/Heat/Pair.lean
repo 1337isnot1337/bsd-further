@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Window
 open Filter MeasureTheory Real
 open scoped Topology
 
-
 def phase (x : ℝ) : ℂ := Complex.exp (x * Complex.I)
 
 @[fun_prop] lemma continuous_phase : Continuous phase := by unfold phase; fun_prop
@@ -28,8 +27,7 @@ lemma gauss_phase (t : ℝ) : ∫ x, phase (t*x) ∂gauss = exp (-t^2) := by
   push_cast
   ring_nf
 
-def char₂ (μ : Measure (ℝ × ℝ)) (s t : ℝ) : ℂ :=
-  ∫ z, phase (s * z.1 + t * z.2) ∂μ
+def char₂ (μ : Measure (ℝ × ℝ)) (s t : ℝ) : ℂ := ∫ z, phase (s * z.1 + t * z.2) ∂μ
 
 lemma char₂_ext {μ ν : Measure (ℝ × ℝ)} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (h : ∀ s t, char₂ μ s t = char₂ ν s t) : μ = ν := by
@@ -64,8 +62,7 @@ lemma gauss_prod_char (s t : ℝ) :
     gauss_phase, gauss_phase, ← Complex.ofReal_mul, ← exp_add]
   ring_nf
 
-def pairAt (θ : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
-  (z.1, cos θ * z.1 + sin θ * z.2)
+def pairAt (θ : ℝ) (z : ℝ × ℝ) : ℝ × ℝ := (z.1, cos θ * z.1 + sin θ * z.2)
 
 @[fun_prop] lemma measurable_pairAt (θ : ℝ) : Measurable (pairAt θ) := by
   unfold pairAt; fun_prop

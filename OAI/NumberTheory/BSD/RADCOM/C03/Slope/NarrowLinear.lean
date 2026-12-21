@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NarrowMap
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tower
@@ -12,9 +13,9 @@ variable {C : Sheet} [C.Ab]
 
 /-- Restriction to a wide subcategory. -/
 def Center.narrow (P : C.Ob → Prop) [Wide P] (s : C.Center) : (C.narrow P).Center where
-  app X := (s.app X.widen).narrow
-    (by rw [(s.on _).src]; exact X.widen_property)
-    (by rw [(s.on _).tgt]; exact X.widen_property)
+  app X :=
+    (s.app X.widen).narrow (by rw [(s.on _).src]; exact X.widen_property)
+      (by rw [(s.on _).tgt]; exact X.widen_property)
   on X := Arr.widen_on.mp (s.on X.widen)
   natural f := Arr.widen_injective (s.natural f.widen)
   stable X U h := s.stable X.widen U.widen h

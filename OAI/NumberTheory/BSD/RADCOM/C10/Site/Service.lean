@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
@@ -19,7 +20,7 @@ many pairs, with common numerical output data, attaining any precision.
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 public class SitesService : Prop where
-  sites (s : Kit) [s.N.FullScale] [s.OfSky] [s.Calib]
-    [s.Law] [s.FirstVar] [s.EndpointLaw] : s.HasSites
+  sites (s : Kit) [s.N.FullScale] [s.OfSky] [s.Calib] [s.Law] [s.FirstVar] [s.EndpointLaw]
+    : s.HasSites
 
 end OAI.NumberTheory.BSD.RADCOM.C10

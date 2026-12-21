@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Tally.Arithmetic
@@ -11,22 +12,33 @@ namespace OAI.NumberTheory.RankCircuits.Tally
 open Lean Meta Elab Tactic
 open Parser.Tactic (optConfig)
 
-/-- `lcash` with tally-preprocessing of inputs and target.
+/--
+`lcash` with tally-preprocessing of inputs and target.
 Options also `-products` (don't distribute summands), `-sort`, `-square`,
-`+side` (return side conditions), `+prob` (assume unit mass). -/
-scoped syntax (name := tallyLCash) &"tally_lcash" optConfig (ppSpace &"only")?
-  (" [" term,* "]")? (colGt " unfold" " [" ident,* "]")? (colGt &" over " term:max)? : tactic
+`+side` (return side conditions), `+prob` (assume unit mass).
+-/
+scoped syntax (name := tallyLCash)
+  &"tally_lcash" optConfig (ppSpace &"only")? (" [" term,* "]")? (colGt " unfold" " [" ident,* "]")?
+  (colGt &" over " term:max)?
+  : tactic
 
-/-- `xtrop` with tally-preprocessing of inputs and target.
-Additional options as in `tally_lcash`. -/
-scoped syntax (name := tallyXTrop) &"tally_xtrop" optConfig
-  (ppSpace &"over" ppSpace term:max)? (ppSpace &"only")? (" [" term,* "]")?
-  (colGt " unfold" " [" ident,* "]")? : tactic
+/--
+`xtrop` with tally-preprocessing of inputs and target.
+Additional options as in `tally_lcash`.
+-/
+scoped syntax (name := tallyXTrop)
+  &"tally_xtrop" optConfig (ppSpace &"over" ppSpace term:max)? (ppSpace &"only")? (" [" term,* "]")?
+  (colGt " unfold" " [" ident,* "]")?
+  : tactic
 
-/-- `xrtrop` with tally-preprocessing of inputs and target.
-Additional options as in `tally_lcash`. -/
-scoped syntax (name := tallyXRTrop) &"tally_xrtrop" optConfig
-  (ppSpace &"only")? (" [" term,* "]")? (colGt " unfold" " [" ident,* "]")? : tactic
+/--
+`xrtrop` with tally-preprocessing of inputs and target.
+Additional options as in `tally_lcash`.
+-/
+scoped syntax (name := tallyXRTrop)
+  &"tally_xrtrop" optConfig (ppSpace &"only")? (" [" term,* "]")?
+  (colGt " unfold" " [" ident,* "]")?
+  : tactic
 
 namespace Engine.Pre
 
@@ -52,8 +64,10 @@ def evalLCash : Tactic
         (args.map (·.getElems) |>.getD #[]) o.isNone
   | _ => throwUnsupportedSyntax
 
-def runXTrop (cfg : Syntax) (hook : Tropic.X.Hook) (k : Option Term) (auto : Bool)
-    (args : Array Term) (unfoldIds : Array Ident) : TacticM Unit :=
+def runXTrop
+    (cfg : Syntax) (hook : Tropic.X.Hook) (k : Option Term) (auto : Bool) (args : Array Term)
+    (unfoldIds : Array Ident)
+    : TacticM Unit :=
   withMainContext do
     let g ← getMainGoal
     let cfg ← elabXTrop cfg
@@ -66,8 +80,7 @@ def runXTrop (cfg : Syntax) (hook : Tropic.X.Hook) (k : Option Term) (auto : Boo
 @[tactic tallyXTrop]
 def evalXTrop : Tactic
   | `(tactic| tally_xtrop $cfg:optConfig $[over $k]? $[only%$o]? $[[$args,*]]? $[unfold [$us,*]]?) =>
-    runXTrop cfg {} k o.isNone
-      (args.map (·.getElems) |>.getD #[]) (us.map (·.getElems) |>.getD #[])
+    runXTrop cfg {} k o.isNone (args.map (·.getElems) |>.getD #[]) (us.map (·.getElems) |>.getD #[])
   | _ => throwUnsupportedSyntax
 
 @[tactic tallyXRTrop]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Stem
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Clouds
@@ -66,8 +67,7 @@ abbrev S : Wall := (c.v + c.w, 0)
 
 abbrev Nodes (k) := s.Drops c.L k × s.Drops c.R k
 
-abbrev mask (k) (n : c.Nodes k) : s.Patch :=
-  .pair c.i c.j n.1 n.2
+abbrev mask (k) (n : c.Nodes k) : s.Patch := .pair c.i c.j n.1 n.2
 
 abbrev q (k) (n : c.Nodes k) : s.Addr := .axis (c.mask k n)
 
@@ -140,8 +140,9 @@ end
 variable [GeometryAPI]
 
 def mass (h : Hatch s x) (B : Box) (t : ℝ) : h.Y.L :=
-  h.Y.cone.lim (fun u => ⨆ n, (c.mask (s.k u) n).pure (h.page u)
-    (s.p.w x) B Set.univ (s.layer u t))
+  h.Y.cone.lim (fun u =>
+    ⨆ n, (c.mask (s.k u) n).pure (h.page u)
+      (s.p.w x) B Set.univ (s.layer u t))
 
 lemma len_mass (h : Hatch s x) {B : Box} (hw : B.mass ≤ s.p.w x)
     {t} (ht : 0 ≤ t) (hi : t ≤ h.r.a c.i) (hj : t ≤ h.r.a c.j) :

@@ -54,9 +54,12 @@ private def classify (s : Cdcl.State) : MagRow → Mode
   | .eq m => if m.prem?.all s.holds then .eq else .off
   | .cost g _ => .cost g
   | .cmp g x y c =>
-    if s.holds c && s.holds x.nz then .weak g
-    else if s.holds c.flip && s.holds y.nz then .strict g
-    else .off
+    if s.holds c && s.holds x.nz then
+      .weak g
+    else if s.holds c.flip && s.holds y.nz then
+      .strict g
+    else
+      .off
 
 private def Mode.box (marked demand : Array Bool) : Mode → Box
   | .off => .free
@@ -78,80 +81,88 @@ private partial def closed? (s : Phase) (latest : Force) : Option Conflict :=
 where
   go (todo : List Nat) (seen : Std.HashSet Nat) (roots : Array Force) : Option Conflict :=
     match todo with
-    | [] => some ⟨s.markLog.filter (fun f => seen.contains f.g.idx),roots⟩
-    | i::todo =>
-      if i == 0 || seen.contains i then go todo seen roots
+    | [] => some ⟨s.markLog.filter (fun f => seen.contains f.g.idx), roots⟩
+    | i :: todo =>
+      if i == 0 || seen.contains i then
+        go todo seen roots
       else if let some f := s.cert[i]? then
         let roots := if s.defer[i]! then roots.push f else roots
         go (f.deps ++ todo) (seen.insert i) roots
-      else none
+      else
+        none
 
 private def forced (p : Problem) (box : Array Box) (r : Row) : Force := Id.run do
   let mut target : Option Piece := none
   let mut rest := #[]
-  for (i,c) in r do
+  for (i, c) in r do
     -- Only slacks: log variables entirely free.
-    let piece : Piece := ⟨p.mag[i-p.vars.size]!,c < 0⟩
+    let piece : Piece := ⟨p.mag[i - p.vars.size]!, c < 0⟩
     if target.isNone && box[i]!.tight then
       target := some piece
-      if c.natAbs > 1 then rest := rest.push (piece,c.natAbs-1)
-    else rest := rest.push (piece,c.natAbs)
+      if c.natAbs > 1 then rest := rest.push (piece, c.natAbs - 1)
+    else
+      rest := rest.push (piece, c.natAbs)
   let t := target.get!
   match t.row with
-  | .cost g .. | .cmp g .. => return ⟨g,t,rest⟩
+  | .cost g .. | .cmp g .. => return ⟨g, t, rest⟩
   | _ => return unreachable!
 
-private def start (demand : Array Bool) : Phase :=
-  { marked := demand.set! 0 true
-    demand
-    defer := Array.replicate demand.size false }
+private def start (demand : Array Bool) : Phase := {
+  marked := demand.set! 0 true
+  demand
+  defer := Array.replicate demand.size false
+}
 
-private def Phase.addMark (s : Phase) (f : Force) : Phase :=
-  { s with
-    marked := s.marked.set! f.g.idx true
-    cert := s.cert.insert f.g.idx f
-    markLog := s.markLog.push f }
+private def Phase.addMark (s : Phase) (f : Force) : Phase := {
+  s with
+  marked := s.marked.set! f.g.idx true
+  cert := s.cert.insert f.g.idx f
+  markLog := s.markLog.push f
+}
 
-private def Phase.addDefer (s : Phase) (f : Force) : Phase :=
-  { s with
-    demand := s.demand.set! f.g.idx false
-    defer := s.defer.set! f.g.idx true
-    cert := s.cert.insert f.g.idx f }
+private def Phase.addDefer (s : Phase) (f : Force) : Phase := {
+  s with
+  demand := s.demand.set! f.g.idx false
+  defer := s.defer.set! f.g.idx true
+  cert := s.cert.insert f.g.idx f
+}
 
-private partial def loop (p : Problem) (modes : Array Mode) (s : Phase)
-    (v : Valuation) (t : Table) : CoreM (Except Conflict Valuation × Table) := do
+private partial def loop (p : Problem) (modes : Array Mode) (s : Phase) (v : Valuation) (t : Table)
+    : CoreM (Except Conflict Valuation × Table) := do
   Lean.Core.checkSystem "trop"
-  if !s.demand.contains true then return (.ok v,t)
-  let box := modes.foldl (fun a m => a.push (m.box s.marked s.demand))
-    (Array.replicate p.vars.size Box.free)
-  let (clash,t) ← t.solve box
+  if ! s.demand.contains true then return (.ok v, t)
+  let box :=
+    modes.foldl (fun a m => a.push (m.box s.marked s.demand)) (Array.replicate p.vars.size Box.free)
+  let (clash, t) ← t.solve box
   if let some r := clash then
     let f := forced p box r
     if let .cost .. := f.target.row then
       loop p modes (s.addMark f) v t
     else
       let s := s.addDefer f
-      if let some c := closed? s f then return (.error c,t)
+      if let some c := closed? s f then return (.error c, t)
       loop p modes s v t
   else
     let level := Array.ofFn fun i : Fin p.vars.size => t.value box i
     loop p modes (start s.defer) ⟨v.levels.push level⟩ t
 
-/-- On entry `t` contains a (possibly empty) prefix of magnitude rows.
-Return a model or an already conflicting clause. -/
+/--
+On entry `t` contains a (possibly empty) prefix of magnitude rows.
+Return a model or an already conflicting clause.
+-/
 def solve (p : Problem) (t : Table) : CoreM (Except Cdcl.Clause Valuation × Table) := do
   let modes := p.mag.map (classify p.sat)
   let mut demand := Array.replicate p.numScales false
   for m in modes do
     if let .strict g := m then demand := demand.set! g.idx true
-  if !demand.contains true then return (.ok {},t)
+  if ! demand.contains true then return (.ok {}, t)
   let mut t := t
   for i in [t.rows.size - p.vars.size:p.mag.size] do
     t := t.push p.mag[i]!.vec.negate
-  let (r,tFinal) ← loop p modes (start demand) {} t
+  let (r, tFinal) ← loop p modes (start demand) {} t
   match r with
-  | .ok v => return (.ok v,tFinal)
-  | .error c => return (.error (makeClause p c),tFinal)
+  | .ok v => return (.ok v, tFinal)
+  | .error c => return (.error (makeClause p c), tFinal)
 
 end Magnitude
 end OAI.NumberTheory.RankCircuits.Tropic

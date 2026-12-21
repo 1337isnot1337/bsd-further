@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Bid
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Single
@@ -28,14 +29,14 @@ open scoped Topology
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 namespace Ticket
 
 /-- Unconditionally defined pile, with junk for the uncaged case. -/
-def pile (t : Ticket D K I) (S : Setup K I) : Pile S D :=
-  if h : Caged S.u t.card then h.pile else 1
+def pile (t : Ticket D K I) (S : Setup K I) : Pile S D := if h : Caged S.u t.card then h.pile else 1
 
 def bid (t : Ticket D K I) (s : Spec S) (r : ℝ) : Bid s D :=
   ⟨t.pile S, t.baseCash s + Money.cast s.u r⟩
@@ -89,14 +90,12 @@ lemma Valid.fund (h : t.Valid S b) {r : ℝ} (full : E.Full a m) (mem : t.bid s 
 
 end
 
-def piles (l : List (Ticket D K I)) (S : Setup K I) : Pile S D :=
-  (l.map (fun t => t.pile S)).prod
+def piles (l : List (Ticket D K I)) (S : Setup K I) : Pile S D := (l.map (fun t => t.pile S)).prod
 
-def bases (l : List (Ticket D K I)) (s : Spec S) : Money s.u :=
-  (l.map (fun t => t.baseCash s)).sum
+def bases (l : List (Ticket D K I)) (s : Spec S) : Money s.u := (l.map (fun t => t.baseCash s)).sum
 
-def product (l : List (Ticket D K I)) : I → Card K D (layout l) :=
-  fun i => D.prodList Ticket.L (fun t => t.card i) l
+def product (l : List (Ticket D K I)) : I → Card K D (layout l) := fun i =>
+  D.prodList Ticket.L (fun t => t.card i) l
 
 variable {l : List (Ticket D K I)}
 
@@ -319,9 +318,7 @@ lemma Ticket.GoodList.regular {l : List (Ticket D K I)} (h : GoodList S l) (a : 
     rw [phi,e.limUnder_eq]
     exact e
 
-theorem ticketRegularity :
-    TicketRegularity := by
-  intro _ _ _ _ _ _ _ a _ _ h; exact h.regular a
+theorem ticketRegularity : TicketRegularity := by intro _ _ _ _ _ _ _ a _ _ h; exact h.regular a
 
 lemma Ticket.admissible_iff {ι : Type*} (t : ι → Ticket D K I) (valid : ∀ i, ∃ b, (t i).Valid S b)
     (s : Spec S) (a : ℝ) (r : ι → ℝ) :

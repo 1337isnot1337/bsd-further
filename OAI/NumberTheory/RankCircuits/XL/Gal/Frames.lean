@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
 open North
 
-
 open scoped Matrix
 open Lode
 
@@ -204,8 +203,10 @@ structure Packet.Fits (z : Packet a) (V : GRep p) : Prop where
 
 lemma Packet.Fits.trFr (h : z.Fits V) (q) : z.trFr q = ink p (V.trFr q) := h.tr _
 
-/-- A normalized residual frame, matching trace and local properties, allowing
-normalization of any integral lift. -/
+/--
+A normalized residual frame, matching trace and local properties, allowing
+normalization of any integral lift.
+-/
 structure Anchor.Fits (a : Anchor p) (r : GRes p) : Prop where
   tr (g) : a.bar.tr g = r.tr g
   adequate : a.bar.Adequate ↔ r.Adequate
@@ -229,8 +230,7 @@ theorem Anchor.fits_of_tilt {u : (Mat (ZMod p))ˣ} (h : r.tilt u = a.bar) : a.Fi
     obtain ⟨v, hv, hs, hu⟩ := Frames.normalize_lift V h
     let W := V.tilt v
     have hb : W.bar = a.bar := (V.tilt_bar v).trans (by rw [hv, h])
-    have hs' : (W.dye hb).rho conjInf = Frames.sign (QL p) := by
-      rw [W.dye_rho, hs, Frames.map_sign]
+    have hs' : (W.dye hb).rho conjInf = Frames.sign (QL p) := by rw [W.dye_rho, hs, Frames.map_sign]
     have hu' : (W.dye hb).rho a.h 0 1 = 1 := by
       change ink p ((V.tilt v).rho a.h 0 1) = 1
       rw [hu, map_one]
@@ -241,10 +241,12 @@ theorem Anchor.fits_of_tilt {u : (Mat (ZMod p))ˣ} (h : r.tilt u = a.bar) : a.Fi
     · exact fun q => (W.dye_finiteAt hb q).trans (V.tilt_finiteAt v q)
     · exact fun q => (W.dye_hasInv hb q).trans (V.tilt_hasInv v q)
 
-/-- Normalize an irreducible residual representation, with simultaneous
-normalization of any integral lifts. -/
-theorem GRes.exists_anchor (r : GRes p) (hp : 3 ≤ (p : ℕ)) (hr : r.Irred) :
-    ∃ a : Anchor p, a.Fits r := by
+/--
+Normalize an irreducible residual representation, with simultaneous
+normalization of any integral lifts.
+-/
+theorem GRes.exists_anchor (r : GRes p) (hp : 3 ≤ (p : ℕ)) (hr : r.Irred)
+    : ∃ a : Anchor p, a.Fits r := by
   obtain ⟨a, u, h⟩ := Frames.normalize hp r hr
   exact ⟨a, Anchor.fits_of_tilt h⟩
 

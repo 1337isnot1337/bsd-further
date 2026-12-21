@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Code
@@ -51,8 +52,7 @@ lemma evalTsLin_bijective (L : Line (mp I)) : Function.Bijective (evalTsLin L) :
 variable {F : Type} [Field F] (φ : KB →+* F)
 
 /-- Test point after scalar extension. -/
-def basePoint (x : pt KB ⟶ X) : X.base φ (LR.self F) :=
-  value (x.base φ)
+def basePoint (x : pt KB ⟶ X) : X.base φ (LR.self F) := value (x.base φ)
 
 lemma dense_test {α : Type*} {t : α → (pt KB ⟶ X)} (hd : X.Dense (Set.range t))
     {L : Line (X.base φ)} {s : (X.base φ).Fn} (hs : s ∈ L.sects)

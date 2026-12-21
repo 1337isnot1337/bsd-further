@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Defs
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Expansion
@@ -65,8 +66,10 @@ def Fs (C : Tariff K) (s : X → ℝ) (T : X → K) : ℝ :=
 def toll {Y : Type} (C : Tariff K) (s : X → ℝ) (t : Y → ℝ) (A : Matrix Y X K) : WithBot ℝ :=
   C.charge (⨆ x, C.Fs t (mv A x) / C.Fs s x)
 
-/-- Tariff hypothesis for the generator/score API. In the ultra case no extra
-conditions; trivial valuation is allowed. -/
+/--
+Tariff hypothesis for the generator/score API. In the ultra case no extra
+conditions; trivial valuation is allowed.
+-/
 class Full (C : Tariff K) : Prop where
   full : C.arch → ∃ e : K ≃+* ℂ, ∀ a, ‖e a‖ = C.abv a
 
@@ -83,17 +86,17 @@ def vval [Finite X] (P : Price E C) (V : View E X) (T : X → K) : WithBot ℝ :
 end Price
 
 /-- Coordinate box: intersection of sitewise conditions. -/
-def Box {S : Type} (V : View S X) (B : Set X) : Prop :=
-  ∀ x, (∀ a, ∃ y ∈ B, V.rel a x y) → x ∈ B
+def Box {S : Type} (V : View S X) (B : Set X) : Prop := ∀ x, (∀ a, ∃ y ∈ B, V.rel a x y) → x ∈ B
 
 namespace Price
 variable {C : Tariff K}
 
 /-- Sector supremum, with boxes to allow extra sitewise projections. -/
 def score [Finite X] (P : Price E C) (V : View E X) (s : X → ℝ) (T : X → K) : WithBot ℝ :=
-  sSup {r | ∃ (n : ℕ) (_ : 0 < n) (B : Set (Fin n → X)) (_ : Box (V.pow n) B) (b : ℝ),
-    (∀ x ∈ B, tpow T n x ≠ 0 → ∑ i, s (x i) = b) ∧
-    r = scaleBot (n : ℝ)⁻¹ (P.vval (V.pow n) (B.indicator (tpow T n)) + ↑b)}
+  sSup
+    {r | ∃ (n : ℕ) (_ : 0 < n) (B : Set (Fin n → X)) (_ : Box (V.pow n) B) (b : ℝ),
+      (∀ x ∈ B, tpow T n x ≠ 0 → ∑ i, s (x i) = b) ∧
+      r = scaleBot (n : ℝ)⁻¹ (P.vval (V.pow n) (B.indicator (tpow T n)) + ↑b)}
 
 end Price
 
@@ -130,28 +133,28 @@ def supp (g : Gen K R) : Set Plane := g.view.supp
 def Full (g : Gen K R) : Prop := LinearIndependent K g.T
 
 /-- Map coefficients. -/
-def map {L : Type} (g : Gen K R) (f : K → L) : Gen L R :=
-  { g with T := g.T.map f }
+def map {L : Type} (g : Gen K R) (f : K → L) : Gen L R := { g with T := g.T.map f }
 
 /-- Shift scores uniformly. -/
-def shift (g : Gen K R) (c : ℝ) : Gen K R :=
-  { g with s := fun x => g.s x + c
-           hs := .add g.hs (.const _) }
+def shift (g : Gen K R) (c : ℝ) : Gen K R := {
+  g with
+  s := fun x => g.s x + c
+  hs := .add g.hs (.const _)
+}
 
 /-- Relocate temperatures (merging legs as needed). -/
-def move (g : Gen K R) (f : Plane → Plane) : Gen K R :=
-  { g with
-    view := g.view.map f
-    sep := fun _ _ h => g.sep (fun a => h (f a) _ rfl)
-    hs := g.hs.map f }
+def move (g : Gen K R) (f : Plane → Plane) : Gen K R := {
+  g with
+  view := g.view.map f
+  sep := fun _ _ h => g.sep (fun a => h (f a) _ rfl)
+  hs := g.hs.map f
+}
 
 /-- Left multiplication. -/
-def left [Fintype R] (A : Matrix D R K) (g : Gen K R) : Gen K D :=
-  { g with T := A * g.T }
+def left [Fintype R] (A : Matrix D R K) (g : Gen K R) : Gen K D := { g with T := A * g.T }
 
 /-- Extract rows. -/
-def rows (g : Gen K R) (f : D → R) : Gen K D :=
-  { g with T := g.T.submatrix f id }
+def rows (g : Gen K R) (f : D → R) : Gen K D := { g with T := g.T.submatrix f id }
 
 /-- Product, with row pairs and column pairs. -/
 def prod (g : Gen K R) (h : Gen K D) : Gen K (R × D) where
@@ -163,11 +166,12 @@ def prod (g : Gen K R) (h : Gen K D) : Gen K (R × D) where
   T := g.T.kronecker h.T
 
 /-- Append tag(s) already determined by the column. -/
-def append (g : Gen K R) (V : View Plane g.X) : Gen K R :=
-  { g with
-    view := g.view ⊔ V
-    sep := fun _ _ k => g.sep (fun a => (k a).1)
-    hs := g.hs.comap id fun _ _ _ e => e.1 }
+def append (g : Gen K R) (V : View Plane g.X) : Gen K R := {
+  g with
+  view := g.view ⊔ V
+  sep := fun _ _ k => g.sep (fun a => (k a).1)
+  hs := g.hs.comap id fun _ _ _ e => e.1
+}
 
 /-- Take a subset of columns (not necessarily via projection!). -/
 def restrict (g : Gen K R) [Finite X] (f : X ↪ g.X) : Gen K R where
@@ -195,8 +199,7 @@ def place (g : Gen K R) (r : ℝ) (a : Site) : View Site (R × g.X) :=
 def tensor (g : Gen K R) : R × g.X → K := fun i => g.T i.1 i.2
 
 /-- Expand columns into the free layout. -/
-def dense (g : Gen K R) : Matrix R g.view.Space K :=
-  Matrix.of (fun i => g.view.expand (g.T i))
+def dense (g : Gen K R) : Matrix R g.view.Space K := Matrix.of (fun i => g.view.expand (g.T i))
 
 /-- Extend score over free column layout. -/
 def Extends (g : Gen K R) (s : g.view.Space → ℝ) : Prop :=
@@ -216,11 +219,11 @@ def hubPrice [Finite R] (P : Price Site C) (r : ℝ) (g : Gen K R) (J : ℝ) : W
 def vol [Finite R] (P : Price Site C) (r : ℝ) (g : Gen K R) : ℝ :=
   if Nonempty R then
     limUnder atTop (fun J => (P.hubPrice r g J).unbotD 0 - (J + C.c) * Real.log (Nat.card R))
-  else 0
+  else
+    0
 
 /-- Hub total volume. -/
-def total [Finite R] (P : Price Site C) (r : ℝ) (g : Gen K R) : ℝ :=
-  Nat.card R * P.vol r g
+def total [Finite R] (P : Price Site C) (r : ℝ) (g : Gen K R) : ℝ := Nat.card R * P.vol r g
 
 end Price
 end OAI.NumberTheory.HeckeWeil.T

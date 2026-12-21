@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowAPI
 
@@ -19,8 +20,7 @@ open Witt
 variable {p : Nat.Primes} {G G' : Type} [AddCommGroup G] [AddCommGroup G']
 
 /-- One-way discrepancy bound by t. -/
-def Allow (l k : Witt.Rows p G) (t : ℝ) : Prop :=
-  ∀ r ∈ k, ∃ b : ℝ, (r.1,b) ∈ l ∧ r.2 ≤ b + t
+def Allow (l k : Witt.Rows p G) (t : ℝ) : Prop := ∀ r ∈ k, ∃ b : ℝ, (r.1, b) ∈ l ∧ r.2 ≤ b + t
 
 namespace Allow
 variable {l k : Witt.Rows p G} {t : ℝ}

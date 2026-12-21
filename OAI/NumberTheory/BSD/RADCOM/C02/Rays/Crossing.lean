@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Side
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Cross
@@ -86,8 +87,9 @@ namespace Side
 structure Runs (M : Tape.WeightPlan) (K : ℕ → Side) (g : ℝ → ℝ) : Prop where
   good : ∀ᶠ n in Tape.limFilter, (K n).Good
   cutoff : ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ n in Tape.limFilter, ∀ v, C ≤ v → (K n).total (Tape.n n * v) = 0
-  total (v : ℝ) (hv : 0 ≤ v) :
-    Tendsto (fun n => (K n).total (Tape.n n * v) / ((Tape.n n : ℝ)^2 * M.val n))
+  total (v : ℝ) (hv : 0 ≤ v)
+    : Tendsto
+      (fun n => (K n).total (Tape.n n * v) / ((Tape.n n : ℝ) ^ 2 * M.val n))
       Tape.limFilter (𝓝 (g v))
 
 lemma scale (K : Side) (M : Tape.WeightPlan) (n : ℕ) {J : ℝ} (hj : 0 < J) :

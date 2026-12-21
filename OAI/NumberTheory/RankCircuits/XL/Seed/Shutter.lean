@@ -104,8 +104,7 @@ lemma dusk_stable (r : Dance G A) : r.Stable (e.dusk r) :=
 def shadow (r : Dance G A) : Dance G (e.dusk r) := r.sub (e.dusk_stable r)
 
 def blot (r : Dance G A) : A →+ A :=
-  (r e.z).comp (r e.z) + AddMonoidHom.id _ -
-    (r e.z).comp ((r e.z).comp (r e.z) + AddMonoidHom.id _)
+  (r e.z).comp (r e.z) + AddMonoidHom.id _ - (r e.z).comp ((r e.z).comp (r e.z) + AddMonoidHom.id _)
 
 lemma blot_apply (x : A) :
     e.blot r x = (r e.z (r e.z x) + x) - r e.z (r e.z (r e.z x) + x) := rfl

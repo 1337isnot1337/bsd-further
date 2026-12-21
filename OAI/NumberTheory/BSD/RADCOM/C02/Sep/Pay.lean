@@ -18,8 +18,8 @@ open Real
 noncomputable section
 
 /-- Small tail bound on volume excess before taking powers. -/
-@[expose] public def Decay (v : ℝ → ℝ) : Prop :=
-  ∀ q : ℝ, -1 ≤ q → (2 + q)^4 * v q ≤ 10^(-8 : ℤ)
+@[expose]
+public def Decay (v : ℝ → ℝ) : Prop := ∀ q : ℝ, -1 ≤ q → (2 + q) ^ 4 * v q ≤ 10 ^ (-8 : ℤ)
 
 namespace Pay
 
@@ -30,8 +30,8 @@ private structure Law (m : ℝ) (v k : ℝ → ℝ) : Prop where
   decay : Decay v
   cv : ConvexOn ℝ Set.univ v
   anti : Antitone v
-  step (q d : ℝ) :
-    k (q+d) ≤ k q + 0.0002 + 2*m*(v q + v (q+d) - 2*v (q + d/2 + 1000*d^2))
+  step (q d : ℝ)
+    : k (q + d) ≤ k q + 0.0002 + 2 * m * (v q + v (q + d) - 2 * v (q + d / 2 + 1000 * d ^ 2))
 
 namespace Law
 
@@ -66,7 +66,7 @@ private lemma pay_step {q d y : ℝ} (hq : 0 ≤ q) (hd : 0 ≤ d)
   have h₂ := l.slide (show q ≤ q + 2*d by linarith) (by positivity : 0 ≤ 4*d^2)
   linear_combination l.step q d + 6*m*mid + 4*m*h₁ + 2*m*h₂ + 2*m*l.anti hy + 4008*err
 
-private def strike (b : ℝ) (n : ℕ) : ℝ := b / (n+1) - 1
+private def strike (b : ℝ) (n : ℕ) : ℝ := b / (n + 1) - 1
 
 private lemma ladder {b : ℝ} (hm : m ≤ b^2) (n : ℕ) (hn : n+2 ≤ b) :
     k (strike b 1) ≤ k (strike b (n+1)) +

@@ -14,8 +14,7 @@ open scoped Quaternion
 
 namespace OAI.NumberTheory.BSD.RADCOM.ST.Density
 
-local instance : LinearOrder Nat.Primes :=
-  inferInstanceAs (LinearOrder {n : ℕ // n.Prime})
+local instance : LinearOrder Nat.Primes := inferInstanceAs (LinearOrder {n : ℕ // n.Prime})
 
 private lemma center_grows : Tendsto (fun n : ℕ => 2 * log n) atTop atTop :=
   (tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop (by norm_num)

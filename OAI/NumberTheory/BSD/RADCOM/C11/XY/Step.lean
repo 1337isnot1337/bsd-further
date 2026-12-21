@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.PathRow
@@ -20,8 +21,7 @@ local notation "Y" => mp I
 local notation "X" => M.prod (mp I)
 
 def increment : Line X :=
-  family (path a w) theta - theta.pull (fst _ _ + (snd _ _ ≫ row 0 w)) -
-  (leg a w 0).pull (snd _ _)
+  family (path a w) theta - theta.pull (fst _ _ + (snd _ _ ≫ row 0 w)) - (leg a w 0).pull (snd _ _)
 
 lemma increment_pic [CubeLaw] : (increment a w).pic = 0 := by
   rw [increment, family, leg, Line.pull_sub, pull_torLine, ← Line.pull_comp]
@@ -59,8 +59,7 @@ abbrev walk := P.y ≫ row 0 w
 lemma walk_add (r : Γ) : tor r + walk P w = P.y ≫ row r w := by
   rw [row_eq r,Hom.comp_add,comp_tor]
 
-def liftLink (g : (X).Fn) (b : P.aff.Fn) :=
-  (param P).comap g * (snd M _).comap b
+def liftLink (g : (X).Fn) (b : P.aff.Fn) := (param P).comap g * (snd M _).comap b
 
 lemma liftLink_at (g : (X).Fn) (b : P.aff.Fn) (r : Γ) :
     (atPoint (tor r)).comap (liftLink P g b) =

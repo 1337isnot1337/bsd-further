@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Mesh
 
@@ -42,7 +43,6 @@ lemma At.unique (h : g.At I i j) (h' : g.At I i k) (s : Slim p I) : j = k := by
   have := h'.sep ((g.at_scale ..).mpr h) sep
   omega
 
-
 lemma At.mono (h : g.At I i j) (b : I ⊆ L) : g.At L i j :=
   Band.Inside.trans_superset h b
 
@@ -53,8 +53,7 @@ lemma At.bound (h : g.At I i j) (b : I.b ≤ rho p k) : j ≤ k :=
 variable (g)
 
 open Classical in
-def active (I : Band) : Finset g.Tile :=
-  Finset.univ.filter (fun i => ∃ j, g.At I i j)
+def active (I : Band) : Finset g.Tile := Finset.univ.filter (fun i => ∃ j, g.At I i j)
 
 lemma mem_active : i ∈ g.active I ↔ ∃ j, g.At I i j := by simp [active]
 

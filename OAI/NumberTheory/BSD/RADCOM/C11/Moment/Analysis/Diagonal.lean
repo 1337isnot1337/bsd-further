@@ -23,11 +23,12 @@ open scoped Topology
 variable {B : Blocks} {v : Dims B} {α : Type} [MeasurableSpace α] {T : Trial v α}
 
 namespace Assay
-variable (h : T.Valid) {u : Ultrafilter ℕ}
-    {L : ℕ → ℕ → Type 1} [∀ i k, RankLat (L i k)]
-    {d : ∀ i k, Deg (L i k) (Form v)} {e : ℕ → Euler v} {E : Euler v}
-    {M : ℕ → Type 1} [∀ i, RankLat (M i)]
-    {raw : ∀ i, Deg (M i) ℝ} (sys : T.Assay u d e E raw)
+variable
+  (h : T.Valid)
+  {u : Ultrafilter ℕ} {L : ℕ → ℕ → Type 1} [∀ i k, RankLat (L i k)]
+  {d : ∀ i k, Deg (L i k) (Form v)} {e : ℕ → Euler v} {E : Euler v} {M : ℕ → Type 1}
+  [∀ i, RankLat (M i)]
+  {raw : ∀ i, Deg (M i) ℝ} (sys : T.Assay u d e E raw)
 
 private lemma scale_pos (k : ℕ) : 0 < K k := by unfold K; positivity
 
@@ -119,20 +120,21 @@ private lemma stage_bound {rate base : ℝ} (cap : Cap T E rate base) (k : ℕ) 
   exact value.eventually (ge_mem_nhds ((cap site).trans_lt
     (lt_add_of_pos_right base (one_div_pos.mpr (scale_pos k)))))
 
-/-- Diagonal schedule. Its energy is asymptotically bounded above
-by the fixed point, with a vanishing correction absorbed into `z`. -/
-theorem schedule [FreeUl u] {rate base : ℝ}
-    (lt : rate < 1) (cap : Cap T E rate base) :
-    ∃ (k : ℕ → ℕ) (z : ℕ → ℝ), Tendsto k u atTop ∧ Tendsto z u (𝓝 (base / (1 - rate))) ∧
-      (∀ᶠ i in u, ((d i (k i)).test T.a).s ≤ z i) ∧
-      Deg.EINet u (fun i => d i (k i)) e E := by
-  obtain ⟨k,hk,hb⟩ := FreeUl.diagonal (sys.stage_bound h cap)
-  let z i := (base + 1 / K (k i) + ((d i (k i)).test T.a).slope.tailReal (K (k i))) / (1-rate)
-  have hz : Tendsto z u (𝓝 (base / (1-rate))) := by
+/--
+Diagonal schedule. Its energy is asymptotically bounded above
+by the fixed point, with a vanishing correction absorbed into `z`.
+-/
+theorem schedule [FreeUl u] {rate base : ℝ} (lt : rate < 1) (cap : Cap T E rate base)
+    : ∃ (k : ℕ → ℕ) (z : ℕ → ℝ),
+      Tendsto k u atTop ∧ Tendsto z u (𝓝 (base / (1 - rate)))
+        ∧ (∀ᶠ i in u, ((d i (k i)).test T.a).s ≤ z i) ∧ Deg.EINet u (fun i => d i (k i)) e E := by
+  obtain ⟨k, hk, hb⟩ := FreeUl.diagonal (sys.stage_bound h cap)
+  let z i := (base + 1 / K (k i) + ((d i (k i)).test T.a).slope.tailReal (K (k i))) / (1 - rate)
+  have hz : Tendsto z u (𝓝 (base / (1 - rate))) := by
     have slack : Tendsto (fun i => 1 / K (k i)) u (𝓝 0) :=
       tendsto_one_div_add_atTop_nhds_zero_nat.comp hk
     simpa only [add_zero] using
-      ((slack.const_add base).add (sys.vanishing h hk)).div_const (1-rate)
+      ((slack.const_add base).add (sys.vanishing h hk)).div_const (1 - rate)
   have bound : ∀ᶠ i in u, ((d i (k i)).test T.a).s ≤ z i := by
     filter_upwards [hb] with i hi
     refine (le_div_iff₀ (sub_pos.mpr lt)).mpr ?_
@@ -141,7 +143,7 @@ theorem schedule [FreeUl u] {rate base : ℝ}
     rw [f.slope_ms] at split
     linarith only [hi, split]
   have ub := hz.eventually (ge_mem_nhds (lt_add_one _))
-  exact ⟨k,z,hk,hz,bound,sys.makeNet h ((bound.and ub).mono fun _ hi => hi.1.trans hi.2)⟩
+  exact ⟨k, z, hk, hz, bound, sys.makeNet h ((bound.and ub).mono fun _ hi => hi.1.trans hi.2)⟩
 
 end Assay
 
@@ -191,27 +193,28 @@ private lemma cross {u : Ultrafilter ℕ}
   exact le_trans (le_add_of_nonneg_left left) ei
 
 namespace Assay
-variable (h : T.Valid) {u : Ultrafilter ℕ}
-    {L : ℕ → ℕ → Type 1} [∀ i k, RankLat (L i k)]
-    {d : ∀ i k, Deg (L i k) (Form v)} {e : ℕ → Euler v} {E : Euler v}
-    {M : ℕ → Type 1} [∀ i, RankLat (M i)]
-    {raw : ∀ i, Deg (M i) ℝ} (sys : T.Assay u d e E raw)
+variable
+  (h : T.Valid)
+  {u : Ultrafilter ℕ} {L : ℕ → ℕ → Type 1} [∀ i k, RankLat (L i k)]
+  {d : ∀ i k, Deg (L i k) (Form v)} {e : ℕ → Euler v} {E : Euler v} {M : ℕ → Type 1}
+  [∀ i, RankLat (M i)]
+  {raw : ∀ i, Deg (M i) ℝ} (sys : T.Assay u d e E raw)
 
 variable [FreeUl u] [CostBound]
 include sys h
 
-/-- Either budget yields a scoring identification and hence zero means and
+/--
+Either budget yields a scoring identification and hence zero means and
 the required second moment. When its fixed point does not exceed the half
-second moment at `a`, it also gives the cost conclusion. -/
-private theorem run {rate base : ℝ}
-    (lt : rate < 1) (cap : Cap T E rate base) :
-    T.μ T.a = 0 ∧ (h.law T.a).Square ∧
-      (base / (1-rate) ≤ (h.law T.a).ms / 2 → T.Outcome E) := by
-  obtain ⟨k,z,hk,hz,bound,net⟩ := sys.schedule h lt cap
-  obtain ⟨C, ab, len, complete, X, D, cone, host, _, lim, _, top, _, large⟩ :=
-    sys.lifts _ net
+second moment at `a`, it also gives the cost conclusion.
+-/
+private theorem run {rate base : ℝ} (lt : rate < 1) (cap : Cap T E rate base)
+    : T.μ T.a = 0 ∧ (h.law T.a).Square
+      ∧ (base / (1 - rate) ≤ (h.law T.a).ms / 2 → T.Outcome E) := by
+  obtain ⟨k, z, hk, hz, bound, net⟩ := sys.schedule h lt cap
+  obtain ⟨C, ab, len, complete, X, D, cone, host, _, lim, _, top, _, large⟩ := sys.lifts _ net
   let g := D.comap (Subtype.val : Iic X.full → _)
-  obtain ⟨J,law,score⟩ := large hk
+  obtain ⟨J, law, score⟩ := large hk
 
   -- Total degree and slope law.
   have μ0 (Y : Form v) : T.μ Y = 0 := by
@@ -219,7 +222,7 @@ private theorem run {rate base : ℝ}
       rw [Trial.μ, ← law, ← (score U hu).deg_full]
       change U.dot (g.deg ⊤) = 0
       rw [top, map_zero]
-    obtain ⟨U,V,u,v,rfl⟩ := Y.exists_sub
+    obtain ⟨U, V, u, v, rfl⟩ := Y.exists_sub
     simp only [Trial.μ, map_sub, LinearMap.sub_apply]
     rw [integral_sub (h.int U) (h.int V)]
     change T.μ U - T.μ V = 0
@@ -232,7 +235,7 @@ private theorem run {rate base : ℝ}
     rfl
   have fl := lim.test_flow tendsto_const_nhds (.of_forall fun _ => h.pd.nonneg)
   have square : (h.law T.a).Square := slope ▸ fl.fin.slope_square
-  refine ⟨μ0 _,square,fun upper => ⟨μ0,(h.law_square _).mp square,?_⟩⟩
+  refine ⟨μ0 _, square, fun upper => ⟨μ0, (h.law_square _).mp square, ?_⟩⟩
 
   -- Sharp regime: no escape of energy at this test.
   have tight : Deg.ETight u (fun i => (d i (k i)).test T.a) := by
@@ -248,10 +251,10 @@ private theorem run {rate base : ℝ}
 
 private theorem outcome [Nonempty α] : T.Outcome E := by
   -- First pass.
-  have lt : 2*T.η < 1 := by linarith only [h.small]
+  have lt : 2 * T.η < 1 := by linarith only [h.small]
   obtain ⟨zero, square, _⟩ := sys.run h lt (fun site => site.coarse h)
   -- Second pass.
-  have sharp : Cap T E 0 ((h.law T.a).ms/2) := by
+  have sharp : Cap T E 0 ((h.law T.a).ms / 2) := by
     intro _ _ _ _ site
     rw [zero_mul, sub_zero]
     exact site.sharp h zero square

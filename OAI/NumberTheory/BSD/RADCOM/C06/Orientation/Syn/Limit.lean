@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Syn.Table
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.PDClosure
@@ -29,7 +30,8 @@ local notation "K" => Kind T C
 local notation "TK" => Tile K
 
 section
-variable [T.Laws] [C.Tensor] [C.Compatible KB] [C.Rectangle] [C.Biexact] [C.ProductLength]
+variable
+  [T.Laws] [C.Tensor] [C.Compatible KB] [C.Rectangle] [C.Biexact] [C.ProductLength]
   {F G : Pen T C} {s u t : Finset ℕ}
 
 private lemma tens_ep (f : F.Fine) (X : C.Ob) (W : HMat ℕ) :
@@ -80,8 +82,9 @@ private lemma step [Pen.Laws] [C.Reg] [C.FullScale]
 end
 
 section
-variable [T.Laws] [Pen.Laws] [UPTheory] [PDClosure] [C.Ab] [C.Tensor]
-  [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.ProductLength] [C.FullScale] [C.Sat]
+variable
+  [T.Laws] [Pen.Laws] [UPTheory] [PDClosure] [C.Ab] [C.Tensor] [C.Rectangle] [C.Compatible KB]
+  [C.Biexact] [C.ProductLength] [C.FullScale] [C.Sat]
 
 /-- Make a new edge as limit of substituted, shifted and scaled pages. -/
 lemma realize (e : Face)
@@ -120,7 +123,7 @@ lemma realize (e : Face)
 
 end
 
-def eps (n : ℕ) : ℚ := 1/(n+1)
+def eps (n : ℕ) : ℚ := 1 / (n + 1)
 
 lemma eps_pos (n : ℕ) : 0 < eps n := by unfold eps; positivity
 

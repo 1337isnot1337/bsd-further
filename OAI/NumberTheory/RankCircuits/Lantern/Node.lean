@@ -28,11 +28,11 @@ abbrev Charged (p : Permit) := z.harp.Charged p z.seed
 
 abbrev spark := z.harp.spark
 
-theorem node_seed (p : Permit) : z.Node p z.seed :=
-  Harp.Instrument.Trail.self ..
+theorem node_seed (p : Permit) : z.Node p z.seed := Harp.Instrument.Trail.self ..
 
-theorem Node.visored {z : Archive} [z.Ukulele] [z.Printer] {p : Permit} {X : z.Z.Pt} (h : z.Node p X) :
-    X.box (visor + visor) :=
+theorem Node.visored
+    {z : Archive} [z.Ukulele] [z.Printer] {p : Permit} {X : z.Z.Pt} (h : z.Node p X)
+    : X.box (visor + visor) :=
   h.box z.box_seed
 
 end Archive

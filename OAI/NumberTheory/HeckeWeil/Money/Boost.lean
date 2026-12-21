@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Money.Expand
 
@@ -14,11 +15,11 @@ open Closure Expand
 
 /-- Expansion level, not cumulative. -/
 inductive Level where
-| off
-| expand  -- plain expansion
-| field   -- also expand fractions; attempt to clear denominators
-| overlap -- plain expansion with additional overlap lifting
-  deriving Inhabited, BEq, Repr
+  | off
+  | expand -- plain expansion
+  | field -- also expand fractions; attempt to clear denominators
+  | overlap -- plain expansion with additional overlap lifting
+deriving Inhabited, BEq, Repr
 
 /-- Multiset join. -/
 partial def join (a b : List Nat) : List Nat :=
@@ -31,7 +32,8 @@ def dens (s : State) : Array (List Nat) := Id.run do
   let mut out := Array.emptyWithCapacity s.arena.terms.size
   for i in [:s.arena.terms.size] do
     let l :=
-      if !(s.seen.testBit i) then []
+      if !(s.seen.testBit i) then
+        []
       else
         match s.arena.op i with
         | .add x y | .max x y => join out[x]! out[y]!
@@ -55,7 +57,8 @@ def fieldLift (budget : Nat) : M Unit := do
 def pieces (s : State) : Array (List Mono) := Id.run do
   let mut out := Array.emptyWithCapacity s.arena.terms.size
   for i in [:s.arena.terms.size] do
-    if !(s.seen.testBit i) then out := out.push []
+    if !(s.seen.testBit i) then
+      out := out.push []
     else
       let more :=
         match s.arena.op i with
@@ -68,12 +71,15 @@ def pieces (s : State) : Array (List Mono) := Id.run do
 
 /-- Multiplier index. For a short product, list some splits. -/
 def splits (v : Mono) : List (Mono × Mono) :=
-  if v.length < 2 then []
+  if v.length < 2 then
+    []
   else
     let one := v.eraseDups.map fun x => ([x], v.erase x)
     let parts :=
-      if v.length < 4 then []
-      else (List.range (v.length - 3)).map fun i => (v.take (i + 2), v.drop (i + 2))
+      if v.length < 4 then
+        []
+      else
+        (List.range (v.length - 3)).map fun i => (v.take (i + 2), v.drop (i + 2))
     let opts := one ++ parts
     opts ++ opts.map Prod.swap
 
@@ -86,11 +92,14 @@ def mapFor (s : State) : Map := Id.run do
     let v := mono s.arena i
     if v.length < 2 || seen.contains v then continue
     seen := seen.insert v
-    for (x, m) in splits v do map := map.insert x (m :: map.getD x [])
+    for (x, m) in splits v do
+      map := map.insert x (m :: map.getD x [])
   return map
 
-/-- Multiply an input comparison if that would extend one of the
-monomials in it to a monomial already present elsewhere. -/
+/--
+Multiply an input comparison if that would extend one of the
+monomials in it to a monomial already present elsewhere.
+-/
 def overlapLift (src : State) (budget : Nat) : M Unit := do
   let pcs := pieces src
   let map := mapFor src

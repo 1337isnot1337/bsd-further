@@ -90,8 +90,7 @@ lemma cofinite_place_iff [NumberField K] {P : Place K → Prop} :
   rw [← hv]
   exact h e
 
-def liftWorld [NumberField K] (v : Place K) : World :=
-  (place_surjective K v).choose
+def liftWorld [NumberField K] (v : Place K) : World := (place_surjective K v).choose
 
 @[simp] lemma place_liftWorld [NumberField K] (v : Place K) :
     place K (liftWorld v) = v := (place_surjective K v).choose_spec

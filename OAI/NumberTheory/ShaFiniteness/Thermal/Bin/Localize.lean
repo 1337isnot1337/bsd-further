@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Bin.Select
@@ -27,8 +28,8 @@ private lemma bisect {s : Set ℝ} (hs : s.Nonempty) (step : ∀ x ∈ s, x/2 �
   linarith [csInf_le (show BddBelow s from ⟨_,lb⟩) (step x hx)]
 
 universe u
-variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
-  (D : Input p ι L)
+variable
+  {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] (D : Input p ι L)
 
 /-- A normalized thermal bin with an infinite supply of probes. -/
 structure Bin where
@@ -43,7 +44,7 @@ structure Bin where
   supp (n) : X.Supported (D.box (j n))
   left (n) : I.fst ∈ D.box (j n)
   right (n) : I.snd ∈ D.box (j n)
-  band : X.game.Band I (-(t^4)) 0
+  band : X.game.Band I (-(t ^ 4)) 0
   norm : I.d X.game.a = 1
   pays (n) : X.Pays Y (D.reg (j n)) t I
 
@@ -91,7 +92,7 @@ open Topology
 
 /-- Ultrafiltered sequence of bins at the origin. -/
 structure Frame where
-  logN : log (N ι) ≤ p.P^105
+  logN : log (N ι) ≤ p.P ^ 105
   ultra : Ultrafilter (Bin D)
   lim : Tendsto Bin.t (ultra : Filter (Bin D)) (𝓝 0)
 

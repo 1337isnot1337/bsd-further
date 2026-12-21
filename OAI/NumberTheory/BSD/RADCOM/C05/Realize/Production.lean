@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.FocusSpec
 public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Service
@@ -20,10 +21,10 @@ variable {T : Tower} {C : Sheet} {k : Kinds} {p : Pairs} {pool : Set ℕ}
 
 section Album
 
-variable [FocusSpec] [C.Length] [C.Linear KB]
-    {r : Finset ℕ} {l : Ultrafilter ℕ}
-    {v : ℕ → Dims kindBlocks} {O : ∀ i, Orchard (v i)}
-    {n : ℕ} {P : Album O n} {β : ℝ} {M : ℕ → ℝ} {H : Labels n P.E}
+variable
+  [FocusSpec] [C.Length] [C.Linear KB]
+  {r : Finset ℕ} {l : Ultrafilter ℕ} {v : ℕ → Dims kindBlocks}
+  {O : ∀ i, Orchard (v i)} {n : ℕ} {P : Album O n} {β : ℝ} {M : ℕ → ℝ} {H : Labels n P.E}
 
 private lemma err (hp : p.Valid k pool) (hr : p.axes n ⊆ r)
     (s : P.Success l β M H)
@@ -76,8 +77,8 @@ private lemma runs [C.Tensor] (hp : p.Valid k pool) (hl : (l : Filter ℕ) ≤ a
 
 end Album
 
-public theorem production [UPTheory] [TwoLaws.{0,1}] [Cultivation]
-    [Reel] [FocusSpec] : GridProduction := by
+public theorem production [UPTheory] [TwoLaws.{0, 1}] [Cultivation] [Reel] [FocusSpec]
+    : GridProduction := by
   constructor
   intro T _ C _ _ _ _ _ _ _ _ _ scales W _ p hp warm U _
   obtain ⟨K, hK, γ, hg, h⟩ := warm
@@ -85,23 +86,25 @@ public theorem production [UPTheory] [TwoLaws.{0,1}] [Cultivation]
   have axis (i c j) : p.axis c j ∈ W.pool \ (G i).work := by
     rw [hw i]
     exact ⟨hp.axis_mem c j, fun hi => hi.2.2 c j rfl⟩
-  have reel := fun i => Reel.get scales U (ok i)
-    (fun c => ⟨_, axis i c 0, hp.kind_axis ..⟩)
+  have reel := fun i => Reel.get scales U (ok i) (fun c => ⟨_, axis i c 0, hp.kind_axis ..⟩)
   have hl := FreeUl.le_atTop U
-  have large : Tendsto n U atTop :=
-    (tendsto_atTop_mono hn tendsto_id).mono_left hl
+  have large : Tendsto n U atTop := (tendsto_atTop_mono hn tendsto_id).mono_left hl
   have small : Tendsto (fun i : ℕ => (i + 1 : ℝ)⁻¹) U (𝓝 0) := by
     simp_rw [← one_div]
     exact tendsto_one_div_add_atTop_nhds_zero_nat.mono_left hl
-  obtain ⟨β,M,hb,hM,get⟩ := TwoLaws.get U hl hr (fun i => (G i).orchard W)
-    (fun i => (ok i).good) (fun i => (reel i).1) hK hg large small seed
-  refine ⟨β,hb,M,?_⟩
+  obtain ⟨β, M, hb, hM, get⟩ :=
+    TwoLaws.get U hl hr
+      (fun i => (G i).orchard W)
+      (fun i => (ok i).good)
+      (fun i => (reel i).1)
+      hK hg large small seed
+  refine ⟨β, hb, M, ?_⟩
   intro d hd
-  obtain ⟨P,H,s⟩ := get d hd
+  obtain ⟨P, H, s⟩ := get d hd
   refine ⟨U, runs hp hl hM s (fun i => ?_)⟩
   refine (reel i).2 (hp.disjoint_axes_pad d) ?_ ?_ (focus_fits hp) (focus_axes hp) (P i)
   · intro j hj
-    obtain ⟨_,_,_,rfl⟩ := Pairs.mem_axes_iff.mp hj
+    obtain ⟨_, _, _, rfl⟩ := Pairs.mem_axes_iff.mp hj
     exact axis ..
   · rw [hw i]
     exact fun _ hj => ⟨hp.pad_sub hj, fun h => h.2.1 hj⟩

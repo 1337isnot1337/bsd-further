@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
@@ -12,7 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.ST.PNT
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
-public theorem provideSlotTheory [C04.Engine.EngineThm.{1,0}] : SlotTheory where
+public theorem provideSlotTheory [C04.Engine.EngineThm.{1, 0}] : SlotTheory where
   maxEval h := Sheet.Table.MaxRank.maxEval h logDensity_pWeight
   upgrade := C04.Overlap.upgrade
   pairOverlap := C04.Overlap.pairOverlap

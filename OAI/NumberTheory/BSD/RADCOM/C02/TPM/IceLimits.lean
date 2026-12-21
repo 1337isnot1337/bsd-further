@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Ice
@@ -115,8 +116,7 @@ end Ice
 
 variable [MetricSpace S]
 
-def Quote.ice {t : ℕ+} (q : Quote S (.cold : Flavor K) t) : Ice S ℂ :=
-  q.price.reset (zero_div _)
+def Quote.ice {t : ℕ+} (q : Quote S (.cold : Flavor K) t) : Ice S ℂ := q.price.reset (zero_div _)
 
 lemma Quote.ice_real {t : ℕ+} (q : Quote S (.cold : Flavor K) t) (L : Layout S X) (T) :
     q.ice.real L T = q.price.real L T := rfl
@@ -134,7 +134,7 @@ def Frost.quote [SMul ℝ S] (F : Frost S ℂ) (t : ℕ+) : Quote S (.cold : Fla
     change F.ice.real M U ≤ F.ice.real L T
     rw [← WithBot.coe_le_coe, ← F.ice.val_eq_real _ hU, ← eq i]
     exact (F.ice.val_pull_le T (hf i) (fun x y g =>
-      Prod.mk.inj (inj (a₁ := (i,x)) (a₂ := (i,y)) g) |>.2)).trans (F.ice.val_le_real ..)
+      Prod.mk.inj (inj (a₁ := (i, x)) (a₂ := (i, y)) g) |>.2)).trans (F.ice.val_le_real ..)
 
 lemma Frost.quote_real [SMul ℝ S] (F : Frost S ℂ) (t : ℕ+) (L : Layout S X) (T) :
     (F.quote (K := K) t).price.real L T = F.ice.real L T := rfl

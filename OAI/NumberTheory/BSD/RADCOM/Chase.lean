@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public meta import OAI.NumberTheory.BSD.RADCOM.Chase.Solver
 public meta import Lean.Elab.Tactic.ElabTerm
@@ -11,8 +12,8 @@ open Lean Meta Elab Tactic
 
 declare_config_elab elabConfig Config
 
-def proveGoal (norm : NormBatch) (p : Expr) (cfg : Config) (only : Bool)
-    (facts : Array Expr) : MetaM Expr := do
+def proveGoal (norm : NormBatch) (p : Expr) (cfg : Config) (only : Bool) (facts : Array Expr)
+    : MetaM Expr := do
   withNewMCtxDepth <| withConfig (fun _ => { transparency := .instances }) do
     let p ← instantiateMVars p
     let mut premises := #[]

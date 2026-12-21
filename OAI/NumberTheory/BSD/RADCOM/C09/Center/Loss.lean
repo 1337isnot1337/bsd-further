@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.ProbeLine
@@ -133,7 +134,8 @@ public section
 section
 variable [Fintype ι]
 
-@[expose] def charge (x : QCol ι) (p : ι → Packet) : ℝ :=
+@[expose]
+def charge (x : QCol ι) (p : ι → Packet) : ℝ :=
   ∑ i, (Real.sqrt a * ‖star (p i).q - x i ()‖ + Real.sqrt S.C * (p i).δ)
 
 @[simp] lemma charge_zero (p : ι → Packet) : S.charge 0 p = ∑ i, S.p (p i) := by

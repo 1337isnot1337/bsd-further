@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open Spectrum Set
 open scoped Pointwise
 
@@ -52,8 +51,7 @@ namespace DC
 
 variable {S : Scene}
 
-def Negative {E : Type} (U : Set (FloorSpace E)) : Prop :=
-  ∃ a, a < 0 ∧ ∀ q ∈ U, q.fst < a
+def Negative {E : Type} (U : Set (FloorSpace E)) : Prop := ∃ a, a < 0 ∧ ∀ q ∈ U, q.fst < a
 
 lemma negative_smul {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {U : Set (FloorSpace E)} (h : Negative U) {r : ℝ} (hr : 0 < r) : Negative (r • U) := by
@@ -113,17 +111,15 @@ def ups : Subalgebra K A where
   carrier := {x | Up F e x}
   add_mem' hx hy U c h := by rw [map_add, hx U c h, hy U c h, add_zero]
   mul_mem' hx hy U c := by
-    rintro ⟨d,hd,h⟩
-    have a := div_neg_of_neg_of_pos hd (show (0:ℝ) < 2 from zero_lt_two)
-    exact far_mul F e c a.ne a.ne hd.ne h (by rw [add_halves])
-      (stays F e hx a) (stays F e hy a)
+    rintro ⟨d, hd, h⟩
+    have a := div_neg_of_neg_of_pos hd (show (0 : ℝ) < 2 from zero_lt_two)
+    exact far_mul F e c a.ne a.ne hd.ne h (by rw [add_halves]) (stays F e hx a) (stays F e hy a)
   algebraMap_mem' k U c := by
-    rintro ⟨d,hd,h⟩
+    rintro ⟨d, hd, h⟩
     have h0 : 0 ∉ U := fun hg => hd.not_gt (h _ hg)
     rw [Algebra.algebraMap_eq_smul_one, map_smul, e.one_zero F c h0, smul_zero]
 
-def Static (x : A) : Prop :=
-  Up F e x ∧ ∀ U, IsCell U → PosBand U → e.e F U x = 0
+def Static (x : A) : Prop := Up F e x ∧ ∀ U, IsCell U → PosBand U → e.e F U x = 0
 
 lemma tail {x : A} (hx : Static F e x) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     e.e F (right F b) (e.e F (right F a) x) = e.e F (right F a) x := by
@@ -165,13 +161,16 @@ lemma static_mul {x y : A} (hx : Static F e x) (hy : Static F e y) :
 
 def statics : Subalgebra K A where
   carrier := {x | Static F e x}
-  add_mem' hx hy := ⟨(ups F e).add_mem hx.1 hy.1, fun U c h => by
-    rw [map_add, hx.2 U c h, hy.2 U c h, add_zero]⟩
+  add_mem' hx hy :=
+    ⟨(ups F e).add_mem hx.1 hy.1, fun U c h => by rw [map_add, hx.2 U c h, hy.2 U c h, add_zero]⟩
   mul_mem' := static_mul F e
-  algebraMap_mem' k := ⟨(ups F e).algebraMap_mem k, by
-    rintro U c ⟨a,b,ha,h⟩
-    have h0 : 0 ∉ U := fun hg => ha.not_gt (h hg).1
-    rw [Algebra.algebraMap_eq_smul_one, map_smul, e.one_zero F c h0, smul_zero]⟩
+  algebraMap_mem' k := ⟨
+    (ups F e).algebraMap_mem k,
+    by
+      rintro U c ⟨a, b, ha, h⟩
+      have h0 : 0 ∉ U := fun hg => ha.not_gt (h hg).1
+      rw [Algebra.algebraMap_eq_smul_one, map_smul, e.one_zero F c h0, smul_zero]
+  ⟩
 
 end DC
 
@@ -214,8 +213,7 @@ lemma forward_of_sep [Finite α]
 
 /-- Signal vanishes on positive bands for any payload. -/
 def Vanish (f : α → β) : Prop :=
-  ∀ (F : Frame S) (U : Set F.M), IsCell U → PosBand U →
-    ∀ g : β → Ainf p, w.proj F U (g ∘ f) = 0
+  ∀ (F : Frame S) (U : Set F.M), IsCell U → PosBand U → ∀ g : β → Ainf p, w.proj F U (g ∘ f) = 0
 
 /-- A separating family suffices, at A-level. -/
 lemma vanish_of_static_sep [Finite α] {f : α → β}

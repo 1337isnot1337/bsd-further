@@ -14,7 +14,6 @@ open Filter MeasureTheory Real
 open scoped Topology
 open ProbabilityTheory
 
-
 abbrev gauss : Measure ℝ := gaussianReal 0 2
 
 lemma gauss_neg : MeasurePreserving (fun x => -x) gauss gauss :=

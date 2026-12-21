@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Jet
@@ -21,7 +22,9 @@ open Single Sheet Coh
 namespace Assemble
 
 section Vertical
-variable {W : Coh} [W.Coords] {Ps : GoodSet} [W.RRegular Ps]
+variable
+  {W : Coh} [W.Coords]
+  {Ps : GoodSet} [W.RRegular Ps]
   {E : Curve} {q : PacketRF W Ps E} {Y : Finset ℕ} {A : HMat ℕ} {c K : ℝ}
   (full : q.Full Y c K) (ha : A.DP Y)
 
@@ -64,8 +67,7 @@ lemma diag [PacketRF.Pricing] {i} (hi : i ∈ Y)
 end Vertical
 
 section Horizontal
-variable {W : Coh} [W.Coords] {Ps : GoodSet}
-  (E : Curve) (h : Color) (good : ∀ p ∈ Ps, E.Good p)
+variable {W : Coh} [W.Coords] {Ps : GoodSet} (E : Curve) (h : Color) (good : ∀ p ∈ Ps, E.Good p)
 
 include good
 
@@ -88,8 +90,7 @@ lemma jet_shuttle [JetAxesThm] [W.TorComplete] (s : CombStage W Ps) :
   shorten _ _ := jetWeft_shorten E good s 0
   axes _ _ := JetAxesThm.axes s E good
 
-variable [W.RRegular Ps] (q : PacketRF W Ps (h.curve E)) (A : HMat ℕ) {C : HMat ℕ}
-  {Z : Finset ℕ}
+variable [W.RRegular Ps] (q : PacketRF W Ps (h.curve E)) (A : HMat ℕ) {C : HMat ℕ} {Z : Finset ℕ}
 
 lemma weft (hc : C.DP Z) (s : CombStage W Ps) {j} (hj : j ∈ Z) {tag} (ht : SignedTag tag) :
     (q.loom E h A C).weft s j tag =
@@ -113,16 +114,18 @@ end Assemble
 
 open Assemble
 
-public theorem loomTheory [PacketRF.Pricing] [HorizontalAPI] [HJetAPI] [JetShortenAPI]
-    [JetAxesThm] [ThreadTheory.{0}] : LoomTheory := by
+public theorem loomTheory
+    [PacketRF.Pricing] [HorizontalAPI] [HJetAPI] [JetShortenAPI] [JetAxesThm] [ThreadTheory.{0}]
+    : LoomTheory := by
   constructor
   intro W _ _ Ps _ E h q Y Z A C m c K full good axes ha hc vp signed
-  have st : (q.loom E h A C).Strung Ps (.diag Y Z A C) :=
-    { rf := (W.isRF (q.X A)).toPeriodRF
-      thread := fun _ hi => threaded full ha hi
-      vertical := full.fam (valid ha) ha.pd ha.diag
-      bundle := (W.neutral_horiz E hc.toPD).bundle
-      horizontal := fun s => stage_hdy s E good hc axes }
+  have st : (q.loom E h A C).Strung Ps (.diag Y Z A C) := {
+    rf := (W.isRF (q.X A)).toPeriodRF
+    thread := fun _ hi => threaded full ha hi
+    vertical := full.fam (valid ha) ha.pd ha.diag
+    bundle := (W.neutral_horiz E hc.toPD).bundle
+    horizontal := fun s => stage_hdy s E good hc axes
+  }
   apply st.law vp (fun i hi => (signed i hi).bijective)
   intro s B w i hi
   have gv := curve_good E h good
@@ -133,15 +136,15 @@ public theorem loomTheory [PacketRF.Pricing] [HorizontalAPI] [HJetAPI] [JetShort
   have weave : Weaves v (jetWeft s (h.curve E) 0) (A.diagonal i) := by
     refine ⟨hv, sh, ?_⟩
     intro t rt ht
-    exact thread.db s (jetWeft_zero_good (h.curve E) gv .gen rt ht) (sh.good rt ht)
-      B w (fun _ => diag full ha (vp.left hi) rt ht _ _)
+    exact thread.db s (jetWeft_zero_good (h.curve E) gv .gen rt ht) (sh.good rt ht) B w
+      (fun _ => diag full ha (vp.left hi) rt ht _ _)
   have hj := vp.right i hi
   have t := signed i hi
   have pos := hc.pos hj
   have rat := hc.rat (m.j i)
   have core := ThreadTheory.law weave rat pos
   have tagGood := taggedJet_good (h.curve E) gv s rat pos (m.j i) t
-  obtain ⟨_,iso⟩ := jetWeft_iso (h.curve E) gv s rat pos (m.j i) t
+  obtain ⟨_, iso⟩ := jetWeft_iso (h.curve E) gv s rat pos (m.j i) t
   have tagLaw := hv.law_iso (sh.good rat pos) iso tagGood.bundle core
   dsimp only
   rw [weft E h good q A hc s hj t]

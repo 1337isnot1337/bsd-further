@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Cx
 
@@ -24,15 +25,17 @@ variable [∀ n, AddCommGroup (A' n)] [∀ n, Module R (A' n)]
 variable [∀ n, AddCommGroup (B' n)] [∀ n, Module R (B' n)]
 variable [∀ n, AddCommGroup (C' n)] [∀ n, Module R (C' n)]
 
-/-- The long sequence
+/--
+The long sequence
 `0 → A 0 → B 0 → C 0 → A 1 → ⋯`
-is exact. -/
-structure LES (i : ∀ n, A n →ₗ[R] B n) (p : ∀ n, B n →ₗ[R] C n)
-    (δ : ∀ n, C n →ₗ[R] A (n+1)) : Prop where
+is exact.
+-/
+structure LES (i : ∀ n, A n →ₗ[R] B n) (p : ∀ n, B n →ₗ[R] C n) (δ : ∀ n, C n →ₗ[R] A (n+1))
+    : Prop where
   inj_zero : Injective (i 0)
   exact_b n : Exact (i n) (p n)
   exact_c n : Exact (p n) (δ n)
-  exact_a n : Exact (δ n) (i (n+1))
+  exact_a n : Exact (δ n) (i (n + 1))
 
 variable {i : ∀ n, A n →ₗ[R] B n} {p : ∀ n, B n →ₗ[R] C n} {δ : ∀ n, C n →ₗ[R] A (n+1)}
 variable {i' : ∀ n, A' n →ₗ[R] B' n} {p' : ∀ n, B' n →ₗ[R] C' n}
@@ -106,7 +109,7 @@ def piMap (g : ∀ i, B.Hom (C i)) : B.Hom (pi C) where
   commute x := funext fun i => (g i).commute x
 
 def piCycle (z : ∀ i, (C i).Z n) : (pi C).Z n :=
-  ⟨fun i => (z i).val,funext fun i => (z i).property⟩
+  ⟨fun i => (z i).val, funext fun i => (z i).property⟩
 
 variable (C)
 

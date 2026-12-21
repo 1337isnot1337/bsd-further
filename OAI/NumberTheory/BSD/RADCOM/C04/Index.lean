@@ -181,7 +181,7 @@ lemma legal_digit (hp : G p) {t} (ht : 0 ≤ t) : Legal G s (digit p t) :=
 
 /-- Single wall, automatically normalizing the row. Label unchanged. -/
 def wall' (v : QRow ℕ) (j : ℤ) : ℝ →+ TI where
-  toFun t := wall v.normRow j (t * (v.normScale : ℝ)^2)
+  toFun t := wall v.normRow j (t * (v.normScale : ℝ) ^ 2)
   map_zero' := by simp
   map_add' := by intros; rw [add_mul, map_add]
 

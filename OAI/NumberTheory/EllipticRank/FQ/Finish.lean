@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Delivery
 public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Plant
@@ -17,15 +18,19 @@ abbrev compiler (z : Input) : Low.Pairing (C z) (H z) (@red z) (@ht z) where
   cold := coldCompiler z
   hot := hotCompiler z
   reduce _ _ _ hg ha hl := by
-    rintro ⟨_,b,k⟩
+    rintro ⟨_, b, k⟩
     have a := (local_frame ha).pull hg
-    exact ⟨_, Batch.wide_pan a (Stamp.box_batch a b) (fun i => (k i).ready)
-      (hl.internal.comp hg), fun i => (Batch.red_eq ..).symm.trans (congrArg _ (k i).eq)⟩
+    exact ⟨
+      _,
+      Batch.wide_pan a (Stamp.box_batch a b) (fun i => (k i).ready) (hl.internal.comp hg),
+      fun i => (Batch.red_eq ..).symm.trans (congrArg _ (k i).eq)
+    ⟩
   price _ _ hg ha := by
-    rintro ⟨s,b,k⟩
+    rintro ⟨s, b, k⟩
     have a := (local_frame ha).pull hg
     simp_rw [← fun i => (k i).eq, Batch.ht_zone]
-    exact readout (q := fun t i => (s i).batch.amount t)
+    exact readout
+      (q := fun t i => (s i).batch.amount t)
       (Batch.box_wallet a (Stamp.box_batch a b))
       (fun _ i => Batch.wallet_reads _ (k i).ready)
       (Filter.Eventually.of_forall fun _ i => Batch.amount_nn _ (k i).ready)
@@ -34,8 +39,5 @@ end Forge
 
 /-- Production implementation of FQ delivery. -/
 def FQ.delivery : Delivery where
-  gives z := {
-    toPlant := Forge.plant z
-    compiler := Forge.compiler z
-    budget := rfl }
+  gives z := { toPlant := Forge.plant z, compiler := Forge.compiler z, budget := rfl }
   chute := Forge.chute

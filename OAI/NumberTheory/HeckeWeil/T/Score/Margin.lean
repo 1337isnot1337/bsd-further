@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Score.Power
 public import OAI.NumberTheory.HeckeWeil.T.Core.Marginal
@@ -16,8 +17,7 @@ open Filter
 open scoped Classical
 
 /-- Soft-max error budget. -/
-def Light (I : Type*) [Fintype I] (w : ℝ) (d : ℝ) : Prop :=
-  w * Real.log (Fintype.card I) ≤ d
+def Light (I : Type*) [Fintype I] (w : ℝ) (d : ℝ) : Prop := w * Real.log (Fintype.card I) ≤ d
 
 lemma Light.bound {I : Type*} [Fintype I] {w d : ℝ} (h : Light I w d) (hw : 0 ≤ w)
     {f : I → WithBot ℝ} {c} (hf : ∀ i, f i ≤ c) :
@@ -75,8 +75,8 @@ lemma finite_cover {S : Type} [Nonempty S] {u : Set S} (h : u.Finite) :
     ∃ r : Finset S, r.Nonempty ∧ u ⊆ r :=
   ⟨insert Classical.ofNonempty h.toFinset, Finset.insert_nonempty .., by simp⟩
 
-variable {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Field K]
+variable
+  {E K : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Field K]
 
 variable {C : Tariff K}
 

@@ -17,7 +17,8 @@ variable {u : Finset Site} {K I : Type} [Field K]
 variable {T : Tariff K} [Quiet T] [Price.ScoreRules]
 
 /-- Single index shared across sites. -/
-@[reducible] def ghz (K : Type) [One K] (hu : u.Nonempty) (s : I → ℝ) : Feat K where
+@[reducible]
+def ghz (K : Type) [One K] (hu : u.Nonempty) (s : I → ℝ) : Feat K where
   X := I
   v := View.copies u id
   sep := fun _ _ h => h _ hu.choose_spec

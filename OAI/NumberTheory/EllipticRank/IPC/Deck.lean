@@ -18,8 +18,7 @@ namespace Expedition
 variable {E : Env} {P : Palette} {D : Expedition E P}
 
 namespace Arm
-variable {K I : Shape P.g} {a : Bundle P.W (K.prod I)}
-  {A : D.Arm a} {T : D.Stage}
+variable {K I : Shape P.g} {a : Bundle P.W (K.prod I)} {A : D.Arm a} {T : D.Stage}
 
 namespace Loaded
 variable (h : A.Loaded T)

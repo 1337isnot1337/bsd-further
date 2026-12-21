@@ -6,8 +6,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Profile
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 open Post Energy Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {T : Tower} {C : Sheet} [C.Tensor] [C.Length] {W : World T C}
-  {v : Dims kindBlocks} {G : Grove C v}
+variable
+  {T : Tower} {C : Sheet} [C.Tensor] [C.Length]
+  {W : World T C} {v : Dims kindBlocks} {G : Grove C v}
   {P : Patch W} {A B : HMat ℕ} {i j : G.Tree W}
 
 /-- Unit-width spectator at stage i. -/
@@ -47,7 +48,7 @@ lemma norm : E.norm S.next = E.norm i := by simp [Experiment.norm, Lab.scale, bo
 
 def row : QRow ℕ := QMat.unitRow S.key
 
-def drum (a : ℝ) : Drum := ⟨S.row,a⟩
+def drum (a : ℝ) : Drum := ⟨S.row, a⟩
 
 def offset (a : ℝ) : HMat ℕ := (S.drum a).w
 
@@ -76,8 +77,7 @@ lemma slide_zero (P) : S.slide P 0 = P := by
 lemma valid (p : P.Valid i.axes) (a) : (S.slide P a).Valid S.next.axes :=
   (p.mono S.above).shift (S.valid_offset a)
 
-def tilt (a : ℝ) : Border :=
-  i.border.plusCov u S.y (a / (1 + a))
+def tilt (a : ℝ) : Border := i.border.plusCov u S.y (a / (1 + a))
 
 lemma tilt_valid (a) : (S.tilt a).Valid W.k i.axes G.coords.axes :=
   (E.stage i).border.plusCov S.step.left S.step.right _
@@ -105,8 +105,9 @@ lemma pin_ext : W.k.Pin (E.axes i) (W.k S.key) (u + E.Z.adj * S.y) :=
   (S.step.left.mono Finset.subset_union_left).add
     ((E.cross.adj.mul_pin S.step.right).mono Finset.subset_union_right)
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
+variable
+  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 
 lemma eliminate {c z} (h : Term W i.axes c z) (w : W.Valid E.r A) {a : ℝ} (pos : 0 < 1+a) :
@@ -152,8 +153,9 @@ lemma profile_flat (a t : ℝ) :
     add_comm (i.border.D.quad E.q), ← add_assoc t]
   simp [tilt]
 
-variable [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact]
-  [C.Linear KB] [C.Compatible KB] [hW : W.Good] [Appending]
+variable
+  [T.Laws] [C.Ranked] [C.Ab] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Linear KB]
+  [C.Compatible KB] [hW : W.Good] [Appending]
 include hW
 
 lemma asym_flat (h : P.Valid i.axes) (a t : ℝ) :

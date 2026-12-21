@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Catalog
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.SimLaw
@@ -53,8 +54,7 @@ private lemma target_gap (s : Stage E g) (h : s.Basic) (f : Target E g)
     · exact False.elim (Finset.ne_of_mem_erase hi rfl)
     · rfl
 
-private def trim (f : Sim E g) (I : Band) : Sim E g :=
-  { f with box := f.box.withBand I }
+private def trim (f : Sim E g) (I : Band) : Sim E g := { f with box := f.box.withBand I }
 
 private lemma halves (I : Band) :
     ∃ A B : Band, A ≤ I ∧ B ≤ I ∧ A.ell = I.ell / 2 ∧ B.ell = I.ell / 2 ∧
@@ -95,20 +95,20 @@ public theorem generatorCatalog : Catalog where
   call := target_gap
   halves {E g W} f good pos := by
     cases f with
-    | digit => exact False.elim (lt_irrefl (0:ℝ) pos)
+    | digit => exact False.elim (lt_irrefl (0 : ℝ) pos)
     | sim f =>
       change f.Fixed W at good
-      obtain ⟨A,B,hA,hB,wA,wB,lo,mid,hi⟩ := halves f.box.band
+      obtain ⟨A, B, hA, hB, wA, wB, lo, mid, hi⟩ := halves f.box.band
       have gA := trim_fixed good wA
       have gB := trim_fixed good wB
-      refine ⟨.sim (trim f A),.sim (trim f B),gA,gB,wA,wB,?_,?_⟩
+      refine ⟨.sim (trim f A), .sim (trim f B), gA, gB, wA, wB, ?_, ?_⟩
       · intro u
-        simp only [Target.call, Target.weight, Target.axisCoeff, trim, Box.mass,
-          Box.h_withBand, Box.band_withBand, wA, wB]
+        simp only [Target.call, Target.weight, Target.axisCoeff, trim, Box.mass, Box.h_withBand,
+          Box.band_withBand, wA, wB]
         ring
       · rintro s h rfl fits
         have depth := fits.1.trans h.depth_le
-        obtain ⟨U,D,hd,sc⟩ := h.own_box (good.valid.mono depth)
+        obtain ⟨U, D, hd, sc⟩ := h.own_box (good.valid.mono depth)
         have sa := hd.score _ (gA.valid.mono depth) rfl (f.box.withBand_le hA) (fun _ _ => rfl)
         have sb := hd.score _ (gB.valid.mono depth) rfl (f.box.withBand_le hB) (fun _ _ => rfl)
         refine sc.eq (sa.add sb) ?_

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Below
@@ -12,7 +13,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-
 open MeasureTheory Filter
 open scoped Topology Classical
 
@@ -22,8 +22,7 @@ namespace CellTools
 
 def early (G : QGroup) : Filter (Z G) := comap Z.t atBot
 
-instance : (early G).NeBot :=
-  NeBot.comap_of_surj inferInstance (fun t => ⟨⟨t,1⟩,rfl⟩)
+instance : (early G).NeBot := NeBot.comap_of_surj inferInstance (fun t => ⟨⟨t, 1⟩, rfl⟩)
 
 lemma tendsto_early_const_mul (x : Z G) :
     Tendsto (fun y => x*y) (early G) (early G) := by
@@ -103,8 +102,10 @@ private lemma stack (F : Profile G) (n : ℕ) :
 
 end CellTools
 
-/-- Finite scheme of slots with additive colength budget.
-Constructed below to satisfy specified rectangle tests. -/
+/--
+Finite scheme of slots with additive colength budget.
+Constructed below to satisfy specified rectangle tests.
+-/
 structure Cells (G : QGroup) where
   s : Finset ℕ
   nonempty : s.Nonempty

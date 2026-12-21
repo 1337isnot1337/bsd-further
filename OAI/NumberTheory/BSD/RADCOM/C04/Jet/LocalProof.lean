@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Local
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Rows
@@ -17,7 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 open Set Tape First OAI.NumberTheory.RankCircuits Filter OAI.NumberTheory.HeckeWeil.AR C04.FA
 
 variable {κ : Type}
-
 
 private lemma independent_of_proj {L : Type*} [RankLat L] [DecidableEq κ]
     (x : κ → L)
@@ -67,8 +67,7 @@ private lemma separate_swap {P Q} (h : Separate E q P Q) :
 
 namespace Page
 
-variable {T : First} {ι : Type} [Fintype ι] [DecidableEq ι]
-  {p : Page T E ι} {v : T.Place}
+variable {T : First} {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι} {v : T.Place}
 
 lemma sticker_semi [DecidableEq κ] {i d k}
     (P : κ → E.Point KB) {B : p.RackBack i d k} (h : ∀ x y, B x y ∈ semi T.K q) (j x y) :
@@ -88,8 +87,7 @@ lemma sticker_semi [DecidableEq κ] {i d k}
 
 namespace Germ
 
-variable [RowLocal.{0}] (h : p.Germ v)
-    {A B : Box} {w z : ℝ} (i : ι)
+variable [RowLocal.{0}] (h : p.Germ v) {A B : Box} {w z : ℝ} (i : ι)
 include h
 
 lemma thumb_sep [DecidableEq κ]
@@ -115,7 +113,7 @@ lemma thumb_sep [DecidableEq κ]
   filter_upwards [h.sum_sizes i d hd hs] with k hk
   exact (h.thumb_sticker i v.1 P d (e k hk) j l).trans (by split <;> rfl)
 
-variable [T.Valid] [AngleAPI.{1,0}] [JetRowThm]
+variable [T.Valid] [AngleAPI.{1, 0}] [JetRowThm]
 
 omit [RowLocal] in
 lemma finger_red (hw : Wide v.1 z w B) (g)
@@ -207,7 +205,7 @@ public lemma Valid.cone_le_front (h : p.Valid) (i : ι) (hw : B.mass ≤ w) (hab
 
 namespace Germ
 
-variable [AngleAPI.{1,0}] [RowLocal.{0}] (h : p.Germ v) (i : ι)
+variable [AngleAPI.{1, 0}] [RowLocal.{0}] (h : p.Germ v) (i : ι)
 include h
 
 lemma free {P : κ → E.Point KB} {B : κ → Box} {I : Band}
@@ -270,6 +268,6 @@ end Germ
 end Page
 
 public theorem localAPI [JetRowThm] [RowContact] [RowLocal.{0}] : LocalAPI where
-  laws hp _ _ hg hu i := Page.Germ.local_laws ⟨hp,hg.1,hu⟩ i
+  laws hp _ _ hg hu i := Page.Germ.local_laws ⟨hp, hg.1, hu⟩ i
 
 end OAI.NumberTheory.BSD.RADCOM.Jet

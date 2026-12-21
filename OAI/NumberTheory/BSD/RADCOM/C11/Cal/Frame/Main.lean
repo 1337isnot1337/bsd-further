@@ -23,7 +23,8 @@ variable [SectionBasic]
 
 section
 
-variable {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Ab] [C.Rectangle]
+variable
+  {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Ab] [C.Rectangle]
   {A : StageA C} {m : Mixed A} {K γ ε : ℝ} {β : Beta}
   (h : A.Valid β K γ ε) (hm : m.Valid) (good : m.JointGood β)
 
@@ -102,8 +103,15 @@ public theorem supply [Pencil.Selection] [Clearance] [JointEI] : Supply where
       JointEI.theorem_all (h n).2.raw ((h n).2.integral.select (A n).coords).letter _
     refine ⟨m, hm, good, fun n => valid (h n).2 (hm n) (good n), fun _ _ => rfl, hs.large, ?_⟩
     have hK'0 : 0 < K' := lt_of_lt_of_le zero_lt_one hK'
-    refine ⟨100 * K', γ/2, fun n => K' * (ε n + 1 / Real.sqrt (A n).n),
-      by positivity, by positivity, ?_, ?_⟩
+    refine ⟨
+      100 * K',
+      γ / 2,
+      fun n => K' * (ε n + 1 / Real.sqrt (A n).n),
+      by positivity,
+      by positivity,
+      ?_,
+      ?_
+    ⟩
     · have hl : Tendsto (fun n => Real.sqrt (A n).n) l atTop :=
         Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.comp hs.large)
       simpa only [add_zero, mul_zero] using

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Basic
@@ -28,8 +29,9 @@ private lemma Twist.Step.slide {H G : Twist} {D} (h : H.Step G D) :
 
 namespace Grid
 
-variable {C : Sheet} [C.Linear KB] [C.Reg] [C.Length] [C.Complete] {V : C.Ob}
-  {I Λ : Type} [Fintype I] [Fintype Λ] [CodeFacts]
+variable
+  {C : Sheet} [C.Linear KB] [C.Reg] [C.Length] [C.Complete]
+  {V : C.Ob} {I Λ : Type} [Fintype I] [Fintype Λ] [CodeFacts]
   (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
   {H G : Twist}
 

@@ -10,7 +10,6 @@ open Real Square Filter
 
 variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
 
-
 omit [NumberField K] in
 lemma fin_same_below {q : Nat.Primes} (v : FinEmb K p) (w : FinEmb K q)
     (h : ∀ a, ‖v a‖ = ‖w a‖) : p = q := by

@@ -196,9 +196,11 @@ lemma Whole.clean (h : Whole s) : Clean s := by
 
 /-- Tail bounds (no integrality necessary). -/
 def Tailed (s : ℕ → Set KB) : Prop :=
-  ∃ S : Finset RP, ∀ ε : ℝ, 0 < ε → ∀ᶠ D in divFilter,
-    ∃ e : Bill, 0 ≤ e ∧ e.deg ≤ ε ∧ ∀ r ∉ S, ∀ v : Abs r,
-      ∀ x ∈ s D, v.abs x ≤ exp (dsq D * e v)
+  ∃ S : Finset RP, ∀ ε : ℝ,
+    0 < ε
+      → ∀ᶠ D in divFilter,
+        ∃ e : Bill, 0 ≤ e ∧ e.deg ≤ ε ∧ ∀ r ∉ S, ∀ v : Abs r,
+          ∀ x ∈ s D, v.abs x ≤ exp (dsq D * e v)
 
 lemma Clean.tailed (h : Clean s) : Tailed s := by
   obtain ⟨S,h⟩ := h

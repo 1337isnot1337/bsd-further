@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import Mathlib.FieldTheory.Normal.Closure
@@ -97,7 +98,6 @@ lemma exists_frob_trivial (K : Type*) [Field K] [NumberField K] [IsGalois ℚ K]
   have em : frobeniusAt v • (m : 𝓞 K) = (m : 𝓞 K) := map_intCast (MulSemiringAction.toAlgHom ℤ _ (frobeniusAt v)) m
   simp only [x, smul_mul', em, map_mul, map_intCast] at he hm
   exact mul_left_cancel₀ (left_ne_zero_of_mul (hm ▸ one_ne_zero)) (he.trans hm.symm)
-
 
 lemma exists_split_galois (K : Type*) [Field K] [NumberField K] [IsGalois ℚ K] (n : ℕ) :
     ∃ p : Nat.Primes, n < p.val ∧ ∃ (v : FinEmb K p) (ρ : 𝓞 K →+* ZMod p.val),

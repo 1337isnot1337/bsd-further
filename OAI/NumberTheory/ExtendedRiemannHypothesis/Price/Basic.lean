@@ -209,7 +209,6 @@ lemma real_nonneg (P : FlexPrice S (trivAV K)) (L : Layout S X) (T) :
 
 end
 
-
 lemma val_tpi {I : Type} [Fintype I] {A : I → Type} [∀ i, Finite (A i)]
     (L : ∀ i, Layout S (A i)) (T) :
     P.val (Layout.pi L) (tpi T) = ∑ i, P.val (L i) (T i) := by

@@ -152,8 +152,7 @@ lemma displacement (short : ¬ Flat (k + 1)) :
 end Strip
 
 /-- Signed coordinate displacement by `l` (`true` for negative direction). -/
-def lamp (l : ℝ) (a : Axis k) : Space k :=
-  (if a.1 then -l else l) • unit a.2
+def lamp (l : ℝ) (a : Axis k) : Space k := (if a.1 then -l else l) • unit a.2
 
 /-- Picking probe according to a largest coordinate of the displacement. -/
 lemma Strip.lit [Laws] {p : Price ℚ S} {f g : Space k → S}

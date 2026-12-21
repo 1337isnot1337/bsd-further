@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Edge
@@ -98,7 +99,7 @@ structure Aligned (M : Mat (QL p)) (A : Mat (ZMod p)) : Prop where
   det : M.det = 1
   det₀ : A.det = 1
   red : MatRed M A
-  period (n : ℕ) : A^n = 1 → M^n = 1
+  period (n : ℕ) : A ^ n = 1 → M ^ n = 1
 
 include hp hq
 

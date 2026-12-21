@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Panorama.Bill
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Batches
@@ -26,8 +27,7 @@ variable {M : ℕ}
 def centered (F : Type) [Field F] [NumberField F] (M : ℕ) : Set (𝓞 F) :=
   Set.range (OAI.NumberTheory.HeckeWeil.Tile.read : OAI.NumberTheory.HeckeWeil.Tile.Box F M → _)
 
-def Centered (Y : Batch A F) (M : ℕ) : Prop :=
-  ∀ a i, Y.signal a i ∈ centered F M
+def Centered (Y : Batch A F) (M : ℕ) : Prop := ∀ a i, Y.signal a i ∈ centered F M
 
 lemma read_inj : Function.Injective (OAI.NumberTheory.HeckeWeil.Tile.read : OAI.NumberTheory.HeckeWeil.Tile.Box F M → _) :=
   Function.LeftInverse.injective code_read
@@ -81,8 +81,9 @@ private lemma range_le [NeZero M] [Finite α] [Nonempty α] {f : α → I → �
   rw [← log_box, ← Real.log_pow, ← Nat.cast_pow]
   exact Real.log_le_log (by exact_mod_cast Nat.card_pos) (by exact_mod_cast hc)
 
-structure Good (σ : F →+* K) (b : OAI.NumberTheory.RankCircuits.Band) (m M : ℕ)
-    (C : Set Base) (Y : Batch A F) : Prop where
+structure Good
+    (σ : F →+* K) (b : OAI.NumberTheory.RankCircuits.Band) (m M : ℕ) (C : Set Base) (Y : Batch A F)
+    : Prop where
   center : Centered Y M
   tag : Y.Tagged σ b m
   quiet (i) : Quiet Y.desk C (fun a => Y.signal a i)

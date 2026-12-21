@@ -74,8 +74,7 @@ lemma good_stationary (ha : A.Allowed) (hs : s ∈ T.H A) : Good A (T.baseMult A
 
 end Stationary
 
-public theorem baseMultAPI [CubeLaw] [Curve.WidthRank] :
-    Tower.BaseMultAPI where
+public theorem baseMultAPI [CubeLaw] [Curve.WidthRank] : Tower.BaseMultAPI where
   good_baseMult T := good_stationary T
 
 /-! ## Substitutions and high powers -/
@@ -428,8 +427,7 @@ public theorem arithmetic [CubeLaw] [Curve.WidthRank] : Arithmetic where
   good_deck := deck_ok
   deck_baseMult T := fun ha hs ht => deck_stationary T ha hs ht
   good_wall E := fun h => wall_ok E h
-  eventually_wall_small E := fun hv hp hr =>
-    (wall_nice E hv hp hr).mono fun _ h _ w => h.small w
+  eventually_wall_small E := fun hv hp hr => (wall_nice E hv hp hr).mono fun _ h _ w => h.small w
   wall_associated E := fun _ _ _ => .of_forall (wall_assoc E)
   wall_zero E := fun _ _ => EventuallyEq.of_eq (wall_zero' E)
   wall_add E := fun h => wall_add' E h

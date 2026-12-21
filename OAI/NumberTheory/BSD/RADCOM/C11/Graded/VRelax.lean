@@ -17,8 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Deg
 open Filter Set Topology
 
 variable {ι : Type*} {L : ι → Type*} {X V : Type*} [TopologicalSpace V]
-variable (l : Filter ι) (rep : (∀ i, L i) → X → Prop)
-  (d : ∀ i, Deg (L i) V) (D : Deg X V)
+variable (l : Filter ι) (rep : (∀ i, L i) → X → Prop) (d : ∀ i, Deg (L i) V) (D : Deg X V)
 
 structure VRecover (xs : ∀ i, L i) (x : X) : Prop where
   rep : rep xs x
@@ -34,9 +33,10 @@ def attainable (x : X) : Set V :=
 variable [PartialOrder V]
 
 structure VRelax : Prop where
-  lower {xs x s} (h : rep xs x) (ev : ∀ᶠ i in l, (d i).Reg (xs i))
-    (lim : Tendsto (fun i => (d i).deg (xs i)) l (𝓝 s)) :
-    D.Reg x ∧ s ≤ D.deg x
+  lower
+    {xs x s} (h : rep xs x) (ev : ∀ᶠ i in l, (d i).Reg (xs i))
+    (lim : Tendsto (fun i => (d i).deg (xs i)) l (𝓝 s))
+    : D.Reg x ∧ s ≤ D.deg x
   upper {x} (hx : D.Reg x) : ∃ xs, VRecover l rep d D xs x
 
 def vrelax [Nonempty V] : Deg X V where

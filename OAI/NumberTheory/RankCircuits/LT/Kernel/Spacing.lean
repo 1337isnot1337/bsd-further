@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.GroundFloor
@@ -147,6 +148,5 @@ lemma wall_discrete (hs : 0 < s) {C : Set G} (hC : IsCompact C) :
   let f := Set.Infinite.natEmbedding _ hi
   obtain ⟨i, j, ne, h⟩ := hN (fun i => wall K s (f i)) (fun i => (f i).property)
   exact ne (Fin.ext (f.injective (Subtype.ext (div_eq_one.mp (h _ (map_div ..))))))
-
 
 end OAI.NumberTheory.RankCircuits.LT.Kernel

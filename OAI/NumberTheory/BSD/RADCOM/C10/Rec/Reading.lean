@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Base
@@ -39,9 +40,9 @@ lemma Strong.le_h [s.CostLimit] {S : Stage s Ω a} {Z U Q}
 end Stage
 namespace Run
 
-variable {L : Type*} [ValLat L] [OrderBot L]
-  {r : Run s Ω a L} {R : Reading D L} {host : L}
-  {S : Stage s Ω a} {f : S.Tpl → L}
+variable
+  {L : Type*} [ValLat L] [OrderBot L]
+  {r : Run s Ω a L} {R : Reading D L} {host : L} {S : Stage s Ω a} {f : S.Tpl → L}
 
 section
 variable [TopologicalSpace L]

@@ -19,7 +19,6 @@ Also: comparison along relative isomorphisms (the same space viewed
 as a space over a different base).
 -/
 
-
 @[expose] public section
 noncomputable section
 set_option autoImplicit false
@@ -30,10 +29,9 @@ open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}
-variable {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p]
-  [Fintype q] [DecidableEq q]
+variable
+  {m p q : Type} [Fintype m] [DecidableEq m] [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
 variable {ι κ : Type}
-
 
 namespace Cech
 

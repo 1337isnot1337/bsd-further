@@ -29,8 +29,7 @@ abbrev Spot.mapG {v : Spot K r} {w : Spot L r} (f : K →+* L) (h : w.under f = 
 
 namespace Ade
 
-def postG (r : Row) : GL2 (B K r) →* GL2 (Ade K) :=
-  GL.slot (send r) (post r) post_eq
+def postG (r : Row) : GL2 (B K r) →* GL2 (Ade K) := GL.slot (send r) (post r) post_eq
 
 variable (f : K →+* L)
 
@@ -118,8 +117,7 @@ end
 
 variable (v : Spot K r)
 
-def postG : GL2 v.F →* GL2 (B K r) :=
-  GL.slot v.send v.post v.post_eq
+def postG : GL2 v.F →* GL2 (B K r) := GL.slot v.send v.post v.post_eq
 
 @[simp] lemma readG_diagG (x : GL2 K) : v.readG (B.diagG r x) = v.diagG x := by
   ext : 1 <;> simp
@@ -157,8 +155,7 @@ variable (v : Place K)
 lemma readG_def (x : GL2 (Ade K)) :
     v.readG x = v.spot.readG (Ade.getG v.row x) := rfl
 
-def postG : GL2 v.F →* GL2 (Ade K) :=
-  (Ade.postG v.row).comp v.spot.postG
+def postG : GL2 v.F →* GL2 (Ade K) := (Ade.postG v.row).comp v.spot.postG
 
 lemma postG_def (x : GL2 v.F) :
     v.postG x = Ade.postG v.row (v.spot.postG x) := rfl

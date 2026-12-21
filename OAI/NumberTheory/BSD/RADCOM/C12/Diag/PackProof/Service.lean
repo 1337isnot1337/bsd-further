@@ -23,7 +23,6 @@ public theorem theory [Coh.ChartTheory] : Theory where
     have : NL.Laws F L := lawsNL
     have : Sat.Laws F L := lawsSat
     have : Sliced.Laws F L := lawsSliced
-    exact ⟨‹_›, lawsWit, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›,
-      lawsSliceOK, lawsStable, lawsTotal⟩
+    exact ⟨‹_›, lawsWit, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, lawsSliceOK, lawsStable, lawsTotal⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack

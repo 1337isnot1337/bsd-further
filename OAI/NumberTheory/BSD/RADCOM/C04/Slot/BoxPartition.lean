@@ -16,8 +16,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Band
 
-variable {a b c : ℝ} {ι κ : Type*} {f : ι → Band} {g : κ → Band}
-  {I : Band}
+variable {a b c : ℝ} {ι κ : Type*} {f : ι → Band} {g : κ → Band} {I : Band}
 
 namespace Partition
 

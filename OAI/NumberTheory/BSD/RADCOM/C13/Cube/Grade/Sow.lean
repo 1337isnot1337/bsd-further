@@ -30,10 +30,12 @@ variable (s : Scene)
 
 private abbrev sow (f : Profile s.G) := s.s.preKer (zs s.p) s.B s.B.mass f
 
-private theorem seed [VMark.JointTheory] [PhaseV.ProfileTheory]
-    {f} (t : s.Test f) : s.Seed f (s.sow f) := by
-  have law := PhaseV.ProfileTheory.law (fun _ => s.axis.good) s.axis.finalStage.toValid
-    s.axis.finalStage.toMasks
+private theorem seed [VMark.JointTheory] [PhaseV.ProfileTheory] {f} (t : s.Test f)
+    : s.Seed f (s.sow f) := by
+  have law :=
+    PhaseV.ProfileTheory.law
+      (fun _ => s.axis.good)
+      s.axis.finalStage.toValid s.axis.finalStage.toMasks
   have room := room s.p
   have pre := law.prefixes room s.B s.B.mass t.le
   constructor
@@ -65,11 +67,10 @@ private abbrev bank (safe : Safe s.B s.ta s.tw e L) : Bank where
   masks := s.axis.finalStage.toMasks
   tests := s.axis.goodQ'
   cal := s.axis.finalStage.toCalibration
-
   B := s.B
   w := s.B.mass
   f := u.f k
-  g := u.f (k+1)
+  g := u.f (k + 1)
   le := u.mono k.le_succ
   le_top := (u.test _).le
   e := e
@@ -86,11 +87,10 @@ private abbrev tgt : Target (s.bank u k safe) where
   valid := offset_valid s.ok.spread _
   signed _ _ := SignedTag.plus _
 
-
 include safe in
-private theorem qualified [Pen.Laws] [DawnTheory] :
-    Calibration.Calibrated s.P s.Q'.g s.m s.ta s.tw
-      (s.cut τ e L) (s.sow (u.f k)) (s.sow (u.f (k+1))) ε (quat (u.q k)) := by
+private theorem qualified [Pen.Laws] [DawnTheory]
+    : Calibration.Calibrated s.P s.Q'.g s.m s.ta s.tw (s.cut τ e L) (s.sow (u.f k))
+      (s.sow (u.f (k + 1))) ε (quat (u.q k)) := by
   let x := s.tgt u k safe τ
   let D := tail s.p s.ta s.tw
   have law := DawnTheory.law x
@@ -101,8 +101,7 @@ private theorem qualified [Pen.Laws] [DawnTheory] :
   have spot : x.Spot b := by
     refine ⟨?_, safe.legal s.ok.spread τ (fun j => (ha j).le) (fun j => (hw j).le)⟩
     rw [show x.axes = s.m.markers from (marks_markers s.p).symm]
-    exact diag_dp s.ok.spread (fun j => s.ta_pos.trans (ha j))
-      (fun j => s.tw_pos.trans (hw j))
+    exact diag_dp s.ok.spread (fun j => s.ta_pos.trans (ha j)) (fun j => s.tw_pos.trans (hw j))
   have pair : x.Pair (s.m.Y i) (s.m.Z i) := ⟨y_mem i, mate_y s.p i⟩
   have fine : (x.F.over D).Fine :=
     ⟨s.relay.source_mixed.ex, s.relay.source_mixed.linear, mixedDom.nonempty ..⟩
@@ -123,9 +122,9 @@ private theorem qualified [Pen.Laws] [DawnTheory] :
 
 end Scene
 
-public theorem seedTheory [VMark.JointTheory] [PhaseV.ProfileTheory]
-    [Pen.Laws] [DawnTheory] : SeedTheory where
-  sow s _ u := ⟨fun k => s.sow (u.f k), fun k => s.seed (u.test k),
-    fun safe τ k => s.qualified u k safe τ⟩
+public theorem seedTheory [VMark.JointTheory] [PhaseV.ProfileTheory] [Pen.Laws] [DawnTheory]
+    : SeedTheory where
+  sow s _ u :=
+    ⟨fun k => s.sow (u.f k), fun k => s.seed (u.test k), fun safe τ k => s.qualified u k safe τ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grading

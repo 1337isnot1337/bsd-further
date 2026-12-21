@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Bits
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.BandFrame
@@ -21,7 +22,7 @@ abbrev Box (E : Curve) (ι : Type) : Space KB := pi fun _ : ι => E.X KB
 
 variable {ι : Type} [Fintype ι]
 
-def digit (D : ℕ) (i : ι) : ℕ := (D+2)^((Fintype.equivFin ι) i).val
+def digit (D : ℕ) (i : ι) : ℕ := (D + 2) ^ ((Fintype.equivFin ι) i).val
 
 lemma digit_inj (D : ℕ) : Function.Injective (digit (ι := ι) D) :=
   fun _ _ h => (Fintype.equivFin ι).injective (Fin.ext (pow_right_strictMono₀
@@ -50,8 +51,7 @@ abbrev coord (i : ι) := Space.proj (fun _ : ι => E.X KB) i
 
 def sheet : Line (Box E ι) := ∑ i, (n i • E.theta KB).pull (coord E i)
 
-def boxFrame : Frame (Box E ι) (Ix n) :=
-  Frame.external fun i => E.bandFrame (n i)
+def boxFrame : Frame (Box E ι) (Ix n) := Frame.external fun i => E.bandFrame (n i)
 
 lemma boxFrame_sec (j : Ix n) :
     (boxFrame E n).sec j = ∏ i, (coord E i).comap (E.band KB (n i) (j i)) := by
@@ -93,8 +93,7 @@ lemma stamp_exists {v : Ix n → KB} (h : make E n v ≠ 0) (p : ι → Site E) 
   by_contra! hh
   exact h (by rw [make_eq_sum v p]; simp [hh])
 
-def mass (S : Finset ι) (p : ι → Site E) (j : Ix n) : ℕ :=
-  ∑ i ∈ S, skip (p i) (j i)
+def mass (S : Finset ι) (p : ι → Site E) (j : Ix n) : ℕ := ∑ i ∈ S, skip (p i) (j i)
 
 /-- All primary contacts requested by this axis test. -/
 def Visits (x : ι → Path E) (S : Finset ι) (p : ι → Site E) : Prop :=

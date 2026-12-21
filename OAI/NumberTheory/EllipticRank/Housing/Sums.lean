@@ -16,18 +16,18 @@ variable {ι κ : Type*} [Finite ι] [Finite κ]
 
 theorem const (r : ℝ) : ∑ᶠ _ : ι, r = Nat.card ι * r := by
   cases nonempty_fintype ι
-  simp [finsum_eq_sum_of_fintype,Nat.card_eq_fintype_card]
+  simp [finsum_eq_sum_of_fintype, Nat.card_eq_fintype_card]
 
 theorem prod (f : ι × κ → ℝ) : ∑ᶠ i, f i = ∑ᶠ i, ∑ᶠ j, f (i,j) := by
   cases nonempty_fintype ι
   cases nonempty_fintype κ
-  simp [finsum_eq_sum_of_fintype,Fintype.sum_prod_type]
+  simp [finsum_eq_sum_of_fintype, Fintype.sum_prod_type]
 
-theorem sigma {J : ι → Type*} [∀ i, Finite (J i)]
-    (f : Sigma J → ℝ) : ∑ᶠ i, f i = ∑ᶠ i, ∑ᶠ j, f ⟨i,j⟩ := by
+theorem sigma {J : ι → Type*} [∀ i, Finite (J i)] (f : Sigma J → ℝ)
+    : ∑ᶠ i, f i = ∑ᶠ i, ∑ᶠ j, f ⟨i,j⟩ := by
   cases nonempty_fintype ι
   let (i : ι) := Fintype.ofFinite (J i)
-  simp [finsum_eq_sum_of_fintype,Fintype.sum_sigma]
+  simp [finsum_eq_sum_of_fintype, Fintype.sum_sigma]
 
 theorem comm (f : ι → κ → ℝ) : ∑ᶠ i, ∑ᶠ j, f i j = ∑ᶠ j, ∑ᶠ i, f i j := by
   cases nonempty_fintype ι
@@ -53,8 +53,7 @@ end FS
 
 variable {ι : Type*} [Finite ι] {f g : ι → ℝ} {a : ℝ}
 
-theorem Up.fsum (h : ∀ i, Up a (f i) (g i)) :
-    Up a (∑ᶠ i, f i) (∑ᶠ i, g i) := by
+theorem Up.fsum (h : ∀ i, Up a (f i) (g i)) : Up a (∑ᶠ i, f i) (∑ᶠ i, g i) := by
   cases nonempty_fintype ι
   simp only [finsum_eq_sum_of_fintype]
   exact Up.sum (fun i _ => h i)

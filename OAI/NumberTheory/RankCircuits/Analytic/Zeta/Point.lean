@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Lattice
@@ -23,8 +24,7 @@ variable {K}
 
 namespace Point
 
-instance : MeasurableSpace (Point K) :=
-  ⨅ J, MeasurableSpace.map (mk J) inferInstance
+instance : MeasurableSpace (Point K) := ⨅ J, MeasurableSpace.map (mk J) inferInstance
 
 omit [NumberField K] in
 lemma meas_mk (J : FI K) : Measurable (mk J) := by
@@ -39,8 +39,7 @@ lemma meas_of_mk {A : Type*} [MeasurableSpace A] {f : Point K → A}
   obtain ⟨t,ht,rfl⟩ := hs
   exact h J ht
 
-def vol : Measure (Point K) :=
-  Measure.sum fun J ↦ volume.map (mk J)
+def vol : Measure (Point K) := Measure.sum fun J ↦ volume.map (mk J)
 
 lemma integrate {f : Point K → ℝ≥0∞} (hf : Measurable f) :
     (∫⁻ x, f x ∂vol) = ∑' J, ∫⁻ y, f ⟨J,y⟩ := by
@@ -128,13 +127,11 @@ lemma b_move (x : Kˣ) (p : Point K) : b (move x p) = b p := by
   simp [b, deg, move, div_eq_mul_inv, mass_mul, mass_inv, h, sumArch_add]
   ring
 
-def weight (y : Y K) :=
-  exp (-π * sumArch (fun w ↦ (exp (y w))^2))
+def weight (y : Y K) := exp (-π * sumArch (fun w ↦ (exp (y w)) ^ 2))
 
 open Classical in
 /-- Single term x = 1 of theta, zero if not present. -/
-def W (p : Point K) : ℝ≥0∞ :=
-  if 1 ≤ p.J then ENNReal.ofReal (weight p.y) else 0
+def W (p : Point K) : ℝ≥0∞ := if 1 ≤ p.J then ENNReal.ofReal (weight p.y) else 0
 
 lemma meas_W : Measurable (@W K _ _) := by
   refine meas_of_mk fun J ↦ ?_
@@ -145,8 +142,7 @@ lemma meas_W : Measurable (@W K _ _) := by
   · simp [W, h]
 
 /-- Sum over orbits. -/
-def sweep (g : Point K → ℝ≥0∞) (p : Point K) :=
-  ∑' x : Kˣ, g (move x p)
+def sweep (g : Point K → ℝ≥0∞) (p : Point K) := ∑' x : Kˣ, g (move x p)
 
 lemma countable_units : Countable Kˣ := by
   have := countable_field K

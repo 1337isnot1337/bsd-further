@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.EndpointIn
@@ -21,21 +22,18 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Stage
 
 open Filter Topology
 
-variable {s : Kit} {Ω : Samples} {D C ι κ : Type} {a : D → C}
-  [Fintype ι] [Fintype κ]
-  (S : Stage s Ω a)
+variable
+  {s : Kit} {Ω : Samples} {D C ι κ : Type} {a : D → C} [Fintype ι] [Fintype κ] (S : Stage s Ω a)
 
-def clamped (K T : S.Tpl) (Z : HMat D) (x : QCol D)
-    (p : Pens ι S.Tpl) (t r : ℝ) : ℝ :=
+def clamped (K T : S.Tpl) (Z : HMat D) (x : QCol D) (p : Pens ι S.Tpl) (t r : ℝ) : ℝ :=
   S.W Z x ((p.push r K).push r T) (t + r) - r * S.ρ Z K
 
-def clamp (K T : S.Tpl) (Z : HMat D) (x : QCol D)
-    (p : Pens ι S.Tpl) (t : ℝ) : ℝ :=
+def clamp (K T : S.Tpl) (Z : HMat D) (x : QCol D) (p : Pens ι S.Tpl) (t : ℝ) : ℝ :=
   limUnder atTop (S.clamped K T Z x p t)
 
 /-- Limit jump for clamped pressures. -/
-def jumpLim (K T : S.Tpl) (p : Pens ι S.Tpl) (l : ℝ)
-    (A B : S.Tpl) (Z : HMat D) (x : QCol D) (t : ℝ) : ℝ :=
+def jumpLim (K T : S.Tpl) (p : Pens ι S.Tpl) (l : ℝ) (A B : S.Tpl) (Z : HMat D) (x : QCol D) (t : ℝ)
+    : ℝ :=
   S.clamp K T Z x (p.push l B) t - S.clamp K T Z x (p.push l A) t + l * S.ρ Z A
 
 def loss (Z : HMat D) (p : Pens ι S.Tpl) (U : S.Tpl) : ℝ :=
@@ -55,8 +53,12 @@ lemma payoff_push {L : Type*} [SemilatticeSup L] [OrderBot L] [OrderTop L] {r : 
     g.payoff (p.push w U) t = g.payoff p t - w * g.g U := by
   simp [GapProfile.payoff, Pens.push, Pens.append, Pens.single, Fintype.sum_sum_type, sub_add_eq_sub_sub]
 
-variable [s.Law] {K T : S.Tpl} {Z : HMat D} (hZ : Z ∈ S.dom)
-  (x : QCol D) {p : Pens ι S.Tpl} (hp : p.Nonneg) (t : ℝ)
+variable
+  [s.Law]
+  {K T : S.Tpl} {Z : HMat D} (hZ : Z ∈ S.dom)
+  (x : QCol D)
+  {p : Pens ι S.Tpl} (hp : p.Nonneg)
+  (t : ℝ)
 include hZ
 
 lemma profile_bot_le (g : GapProfile (S.ρ Z)) (U : S.Tpl) :

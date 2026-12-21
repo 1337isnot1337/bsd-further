@@ -10,7 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
-
 open NumberField Filter Spectrum
 open scoped Topology
 
@@ -21,10 +20,8 @@ variable {P : Setup K S} {I J : Type}
 
 namespace Fieldwork
 
-
 /-- All columns tagged subject to the entry list. -/
-def Vineyard (e : I → Entry K) (x : Desk P α) (f : J → α → 𝓞 K) :=
-  ∀ i j, x.Tagged (e i) (f j)
+def Vineyard (e : I → Entry K) (x : Desk P α) (f : J → α → 𝓞 K) := ∀ i j, x.Tagged (e i) (f j)
 
 def Separates (f : J → α → β) := Function.Injective (fun a j => f j a)
 
@@ -40,15 +37,17 @@ lemma width_hue {f : α → 𝓞 K} {B} (hf : Width f B) (σ : Gal(K/ℚ)) :
 /-- Everywhere payable in this color, at this band. -/
 def Offer (P : Setup K S) (e : I → Entry K) (b : Band) (σ : Gal(K/ℚ)) (r : ℝ) :=
   ∀ {α : Type} (x : Desk P α) (f : α → 𝓞 K),
-    (∀ i, x.Tagged (e i) f) →
-    ∃ (s : Finset (FinPlace K)) (m : FinPlace K → ℝ),
-      (∀ v ∈ s, Reward x b (hue σ ∘ f) v (m v)) ∧ r ≤ wt K * ∑ v ∈ s, m v
+    (∀ i, x.Tagged (e i) f)
+      → ∃ (s : Finset (FinPlace K)) (m : FinPlace K → ℝ),
+        (∀ v ∈ s, Reward x b (hue σ ∘ f) v (m v)) ∧ r ≤ wt K * ∑ v ∈ s, m v
 
 variable {x y z : Desk P α} {e : I → Entry K} {f : J → α → 𝓞 K}
 variable {b : Band} {σ : Gal(K/ℚ)} {B r d g g' h h' : ℝ}
 
-/-- Action between desks; at income rate d, height slippage ≤g
-and entropy loss ≤h. -/
+/--
+Action between desks; at income rate d, height slippage ≤g
+and entropy loss ≤h.
+-/
 structure Move (x y : Desk P α) (d g h : ℝ) : Prop where
   carry : x.Carries id y id
   nonneg : y.e ≤ x.e

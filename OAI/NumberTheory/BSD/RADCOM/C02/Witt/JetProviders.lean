@@ -276,8 +276,7 @@ lemma scalar (k : ℕ) (a : ℝ) :
   rw [W.scalar_self]
   exact map_mul (W.scalar B) r y
 
-def scalarMap (k : ℕ) (a : ℝ) :
-    (Ainf p ⧸ rect p k a) →+* (W p B ⧸ window p B k a) :=
+def scalarMap (k : ℕ) (a : ℝ) : (Ainf p ⧸ rect p k a) →+* (W p B ⧸ window p B k a) :=
   Ideal.quotientMap _ (W.scalar B) (scalar p B k a)
 
 variable {p} {F : Type} [Field F] (r : Row p (𝓞 F)) (a : ℝ)

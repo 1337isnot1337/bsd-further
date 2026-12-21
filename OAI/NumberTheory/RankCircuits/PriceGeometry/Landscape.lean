@@ -24,8 +24,10 @@ private lemma lift_vol {S X : Type} [Finite X] [Nonempty X] (N : Layout J X) (j 
   · simp [vol, Nat.card_fun, log_pow]
 
 section power
-variable {S K X : Type} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
-  (p : QPrice S v na k) (site : J → Knot → S)
+variable
+  {S K X : Type} [Field K]
+  {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
+  (site : J → Knot → S)
   [Finite X] [Nonempty X]
 
 lemma lift_amplify {n : ℕ} (hn : 0 < n) {cap : J → ℝ}

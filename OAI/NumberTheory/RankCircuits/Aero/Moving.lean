@@ -10,20 +10,20 @@ public import OAI.NumberTheory.RankCircuits.Aero.Lift
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Aero
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector Bose Device
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis ScoreSector
+  Bose Device
 open scoped Classical
 
 open Filter Topology Config NumberField
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L]
 
-
 namespace Inner
 
 variable (d : Inner K L) {t : ℝ} (ht : t ∈ Set.Icc 0 1)
 
 def tween (x y : Sensor K α) (t : ℝ) : Sensor K α :=
-  ⟨x.band, x.read, (1-t)*x.center+t*y.center, (1-t)*x.size+t*y.size⟩
+  ⟨x.band, x.read, (1 - t) * x.center + t * y.center, (1 - t) * x.size + t * y.size⟩
 
 private lemma lens_couple {x y : Sensor K α} (hb : x.band = y.band)
     (h : x.read = y.read) (hx : 0 ≤ x.size) (hy : 0 ≤ y.size) :
@@ -54,7 +54,6 @@ private lemma lens_couple {x y : Sensor K α} (hb : x.band = y.band)
     · simp [rear,z,tween,hb]; ring
   simpa only [zero_add] using! g.add (convoy_coin (-d.trim i x) (-d.trim i y) (-d.trim i z))
 
-
 variable [Finite α] [Nonempty α]
 
 lemma stasis (i : d.State S) (x : Config S K α) :
@@ -66,7 +65,6 @@ lemma stasis (i : d.State S) (x : Config S K α) :
   | mask =>
     rw [raw_sensor,lens]
     exact (convoy_scope_refl ..).plus (convoy_coin_refl _)
-
 
 variable {x y z : Config S K α}
 

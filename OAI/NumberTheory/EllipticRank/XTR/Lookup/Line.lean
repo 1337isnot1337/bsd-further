@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lookup.Sequence
 import Mathlib.LinearAlgebra.Lagrange
@@ -17,12 +18,10 @@ open Polynomial
 variable {A K : Type} [Field K] {m : ℕ}
 abbrev V (K : Type) (m : ℕ) := Fin m → K
 
-def bits (K : Type) [Field K] (a : Fin m → Bool) : V K m :=
-  fun i => if a i then 1 else 0
+def bits (K : Type) [Field K] (a : Fin m → Bool) : V K m := fun i => if a i then 1 else 0
 
 /-- Multilinear cardinal polynomial. -/
-def del (a : Fin m → Bool) (x : V K m) :=
-  ∏ i, if a i then x i else 1 - x i
+def del (a : Fin m → Bool) (x : V K m) := ∏ i, if a i then x i else 1 - x i
 
 lemma delta (a b : Fin m → Bool) :
     del a (bits K b) = if a = b then 1 else 0 := by
@@ -51,8 +50,7 @@ lemma poly (a : Fin m → Bool) (x y : V K m) :
     refine Finset.prod_congr rfl fun i _ => ?_
     cases e : a i <;> simp [v,u,e] <;> exact mul_comm ..
 
-def weight (t : Fin (m+1) → K) (i) :=
-  (Lagrange.basis Finset.univ t i).eval 0
+def weight (t : Fin (m + 1) → K) (i) := (Lagrange.basis Finset.univ t i).eval 0
 
 /-- Interpolate along line. -/
 lemma recover (t : Fin (m+1) → K) (inj : Function.Injective t)
@@ -67,8 +65,7 @@ lemma recover (t : Fin (m+1) → K) (inj : Function.Injective t)
 
 variable (T : Type)
 
-def shift (z : V K m) : Perm (V K m × T) :=
-  prodCongr (Equiv.addLeft z) (Equiv.refl _)
+def shift (z : V K m) : Perm (V K m × T) := prodCongr (Equiv.addLeft z) (Equiv.refl _)
 
 lemma shift_add (v w : V K m) : shift T (v+w) = shift T v * shift T w :=
   Equiv.ext fun _ => Prod.ext (add_assoc ..) rfl
@@ -125,25 +122,25 @@ lemma field_mask [Module B K] (c : A ↪ (Fin m → Bool))
 end Line
 
 open Fintype in
-public theorem mask {A S : Type} [Finite A] [Finite S] {m : ℕ}
-    (a : Nat.card A ≤ 2^m)
-    (s : 2^(m*(m+1)) ∣ Nat.card S) :
-    Mask A S m (m+1) := by
+public theorem mask
+    {A S : Type} [Finite A] [Finite S]
+    {m : ℕ} (a : Nat.card A ≤ 2 ^ m) (s : 2 ^ (m * (m + 1)) ∣ Nat.card S)
+    : Mask A S m (m + 1) := by
   let := ofFinite A
   let := ofFinite S
   rw [Nat.card_eq_fintype_card] at a s
-  obtain ⟨k,kS⟩ := s
+  obtain ⟨k, kS⟩ := s
   obtain ⟨c⟩ : Nonempty (A ↪ (Fin m → Bool)) :=
     Function.Embedding.nonempty_of_card_le (by simpa using a)
-  let K := GaloisField 2 (m+1)
+  let K := GaloisField 2 (m + 1)
   let := ofFinite K
-  have q : card K = 2^(m+1) := by
+  have q : card K = 2 ^ (m + 1) := by
     rw [← Nat.card_eq_fintype_card]
-    exact GaloisField.card 2 (m+1) (by omega)
-  obtain ⟨e⟩ : Nonempty (Fin (m+1) ↪ Kˣ) :=
+    exact GaloisField.card 2 (m + 1) (by omega)
+  obtain ⟨e⟩ : Nonempty (Fin (m + 1) ↪ Kˣ) :=
     Function.Embedding.nonempty_of_card_le (by
-      rw [card_fin,card_units,q]
-      have := Nat.lt_two_pow_self (n := m+1)
+      rw [card_fin, card_units, q]
+      have := Nat.lt_two_pow_self (n := m + 1)
       omega)
   apply (Line.field_mask (Fin k) c e).frame
-  exact equivOfCardEq (by simp [Line.V,q,kS,pow_mul'])
+  exact equivOfCardEq (by simp [Line.V, q, kS, pow_mul'])

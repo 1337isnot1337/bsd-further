@@ -24,8 +24,7 @@ include t i
 theorem seed_launch : z.harp.Launch z.seed :=
   launch_of_contracts t (z.liftOff i t) z.cooling z.mass_Z
 
-theorem seed_warm : z.harp.WarmLaunch z.seed :=
-  warmLaunch_of_contracts t (z.liftOff i t) z.cooling
+theorem seed_warm : z.harp.WarmLaunch z.seed := warmLaunch_of_contracts t (z.liftOff i t) z.cooling
 
 theorem seed_engine [z.Weld] [z.PitchEngine] : z.harp.Engine z.seed where
   toLaunch := z.seed_launch t i

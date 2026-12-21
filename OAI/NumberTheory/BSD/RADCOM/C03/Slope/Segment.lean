@@ -32,14 +32,12 @@ scoped instance (priority := low) : ValLat (Icc a b) where
 
 lemma len_icc (x : Icc a b) : len x = len x.val - len a := rfl
 
-scoped instance (priority := low) [Fact (a ≤ b)] : LenZero (Icc a b) :=
-  ⟨sub_self _⟩
+scoped instance (priority := low) [Fact (a ≤ b)] : LenZero (Icc a b) := ⟨sub_self _⟩
 
 lemma gap_icc (x y : Icc a b) : gap x y = gap x.val y.val :=
   sub_sub_sub_cancel_right ..
 
-scoped instance (priority := low) [PseudoMetricSpace L] [DistRank L] :
-    DistRank (Icc a b) where
+scoped instance (priority := low) [PseudoMetricSpace L] [DistRank L] : DistRank (Icc a b) where
   eq x y := by rw [Subtype.dist_eq, DistRank.eq, d1, d1, gap_icc, gap_icc]
 
 end Deg.Segment

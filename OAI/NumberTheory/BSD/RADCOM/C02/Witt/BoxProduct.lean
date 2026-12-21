@@ -265,8 +265,7 @@ open scoped TensorProduct
 
 variable {ι κ D E : Type} [AddCommGroup D] [AddCommGroup E]
 
-abbrev proj (i : ι) : Amb p (ι → D) →ₗ[Ainf p] Amb p D :=
-  ambMap p (Pi.evalAddMonoidHom _ i)
+abbrev proj (i : ι) : Amb p (ι → D) →ₗ[Ainf p] Amb p D := ambMap p (Pi.evalAddMonoidHom _ i)
 
 lemma proj_tmul (i : ι) (r : Ainf p) (x : ι → D) :
     proj i (r ⊗ₜ[ℤ] x) = r ⊗ₜ x i :=
@@ -380,8 +379,7 @@ variable {d e : Dim M} {N N' : Modulus} {i : ℕ}
 open scoped Classical
 
 /-- Product of the single-coordinate kernel reduced to a code. -/
-abbrev packed (d : Dim M) (N : Modulus) (i : ℕ) (L : Lat p (𝓞 F)) :
-    Lat p (Tape.Cell F d N i) :=
+abbrev packed (d : Dim M) (N : Modulus) (i : ℕ) (L : Lat p (𝓞 F)) : Lat p (Tape.Cell F d N i) :=
   product fun _ => L.map (codeMap p F (N.val i))
 
 lemma packed_mono {L K : Lat p (𝓞 F)} (h : L ≤ K) :
@@ -402,8 +400,8 @@ lemma packed_suffix {L K : Lat p (𝓞 F)} {a} (h : ∀ x, theta p a • x ∈ L
     packed d N i L ⊓ shift ⊤ a = shift (packed d N i K) a :=
   product_suffix fun _ => map_smul_iff _ code_surj h hk
 
-abbrev packMap (p : Nat.Primes) (F : Type) [Field F] [NumberField F]
-    (d : Dim M) (N : Modulus) (i : ℕ) :=
+abbrev packMap
+    (p : Nat.Primes) (F : Type) [Field F] [NumberField F] (d : Dim M) (N : Modulus) (i : ℕ) :=
   ambMap p (encode F d N i)
 
 lemma pack_surj : Function.Surjective (packMap p F d N i) :=

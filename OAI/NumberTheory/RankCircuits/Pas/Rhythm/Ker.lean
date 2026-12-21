@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Rhythm.Tag
 public import OAI.NumberTheory.RankCircuits.Freeze.Keys
@@ -15,11 +16,12 @@ variable {E : Env} (J : Job E) {p : Nat.Primes}
 structure Cycle (p : Nat.Primes) : Prop where
   test : J.Test p
   clean : Unram J.K p
-  small (w : FinEmb J.K p) {P : Pt} : P ∈ J.main →
-    let π := frobeniusAt w
-    E.rho (.fin (J.fin w))
-      ((p.val : ℤ) • P + (- E.tr p) • E.auto (J.act π) P + E.auto (J.act (π*π)) P)
-      ≤ (p.val : ℝ)⁻¹
+  small (w : FinEmb J.K p) {P : Pt}
+    : P ∈ J.main
+      → let π := frobeniusAt w
+        E.rho (.fin (J.fin w))
+            ((p.val : ℤ) • P + (- E.tr p) • E.auto (J.act π) P + E.auto (J.act (π * π)) P)
+          ≤ (p.val : ℝ)⁻¹
 
 abbrev Labels (E : Env) := Fin E.r → Z
 
@@ -29,11 +31,9 @@ def InKey (y : Labels E) : Prop := ∀ i, pr (y i) ∈ E.level J.d
 
 def lag (w : FinEmb J.K p) (P : Pt) : Grid J.d :=
   let π := frobeniusAt w
-  (-E.tr p) • J.drift π P + J.drift (π*π) P
+  (- E.tr p) • J.drift π P + J.drift (π * π) P
 
-
-def correction (y : Labels E) (w : FinEmb J.K p) : Pad J :=
-  fun i => lag J w (pr (y i))
+def correction (y : Labels E) (w : FinEmb J.K p) : Pad J := fun i => lag J w (pr (y i))
 
 namespace Cycle
 variable {J} (h : Cycle J p)
@@ -60,7 +60,6 @@ lemma lag_small (w : FinEmb J.K p) {P : Pt} (hP : P ∈ E.level J.d) :
     countD, add_smul, one_smul, sub_smul, smul_sub]
   convert h.small w (E.level_mono J.d_dvd hP) using 2
   rw [neg_smul, neg_smul]; abel
-
 
 lemma drift_relation (w : FinEmb J.K p) {P : Pt} (hP : P ∈ E.level J.d)
     (τ : J.Gal) :

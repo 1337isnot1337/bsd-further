@@ -15,19 +15,16 @@ open scoped Quaternion
 We have all labels from M to M, and the label 1 from E to M.
 Use reversal and composition. -/
 
-public theorem synthesisTheory [Pen.Laws] [PDClosure] [WordService] :
-    SynthesisTheory where
+public theorem synthesisTheory [Pen.Laws] [PDClosure] [WordService] : SynthesisTheory where
   tests := fun _ => fun _ => fun anchors => by
-    obtain ⟨a,h⟩ := live_page anchors
+    obtain ⟨a, h⟩ := live_page anchors
     refine Syn.tests h fun c d q hq => ?_
     have src (b : Color) : Has a b .M 1 := by
       cases b with
       | E => exact ⟨a.pick .E, by simp, h.val_x⟩
       | M => exact has_mm h norm_one
-    have tgt : Has a .M d 1 := by
-      simpa using has_rev h norm_one (src d)
-    have half : Has a c .M q := by
-      simpa using has_mul h hq norm_one (has_mm h hq) (src c)
+    have tgt : Has a .M d 1 := by simpa using has_rev h norm_one (src d)
+    have half : Has a c .M q := by simpa using has_mul h hq norm_one (has_mm h hq) (src c)
     simpa using has_mul h norm_one hq tgt half
 
 end OAI.NumberTheory.BSD.RADCOM.Ori

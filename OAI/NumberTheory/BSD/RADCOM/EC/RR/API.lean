@@ -18,21 +18,20 @@ inductive RRCase {ι : Type} [Finite ι] (W : HMat ι) : ℕ → Prop
 
 /-- Riemann–Roch for widths. -/
 class RR : Prop where
-  projective (E : Curve) (A : Type) [CommRing A] [E.Smooth A]
-    {ι : Type} [Finite ι] (c : ι → Color) :
-    (E.powX A c).Projective
-
-  rings {E : Curve} {A : Type} [CommRing A] [E.Smooth A]
-    {ι : Type} [Finite ι] {c : ι → Color} {I : OptI A}
-    {L : Line (E.powX A c)} {W : HMat ι} (h : E.HasWidth I c L W)
-    {q : ℕ} (hc : RRCase W q) :
-    L.Concentrated q ∧ L.GoodBaseChange
-
-  fields {E : Curve} {F : Type} [Field F] [E.Smooth F]
-    {ι : Type} [Finite ι] {c : ι → Color} {I : OptI F}
-    {L : Line (E.powX F c)} {W : HMat ι} (h : E.HasWidth I c L W)
-    {q : ℕ} (hc : RRCase W q) :
-    (finrank F (L.H q) : ℝ) = W.det ∧ finrank F L.sects = finrank F (L.H 0)
+  projective (E : Curve) (A : Type) [CommRing A] [E.Smooth A] {ι : Type} [Finite ι] (c : ι → Color)
+    : (E.powX A c).Projective
+  rings
+    {E : Curve} {A : Type} [CommRing A] [E.Smooth A]
+    {ι : Type} [Finite ι]
+    {c : ι → Color} {I : OptI A} {L : Line (E.powX A c)} {W : HMat ι} (h : E.HasWidth I c L W)
+    {q : ℕ} (hc : RRCase W q)
+    : L.Concentrated q ∧ L.GoodBaseChange
+  fields
+    {E : Curve} {F : Type} [Field F] [E.Smooth F]
+    {ι : Type} [Finite ι]
+    {c : ι → Color} {I : OptI F} {L : Line (E.powX F c)} {W : HMat ι} (h : E.HasWidth I c L W)
+    {q : ℕ} (hc : RRCase W q)
+    : (finrank F (L.H q) : ℝ) = W.det ∧ finrank F L.sects = finrank F (L.H 0)
 
 namespace HasWidth
 

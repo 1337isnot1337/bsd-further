@@ -14,8 +14,8 @@ open OAI.NumberTheory.RankCircuits
 open Length
 open scoped TensorProduct
 
-variable {p : Nat.Primes} {D E F : Type} [AddCommGroup D] [AddCommGroup E] [AddCommGroup F]
-  {a b : ℝ}
+variable
+  {p : Nat.Primes} {D E F : Type} [AddCommGroup D] [AddCommGroup E] [AddCommGroup F] {a b : ℝ}
 
 lemma amb_sum (z : Amb p D) :
     ∃ (ι : Type) (_ : Fintype ι) (r : ι → Ainf p) (x : ι → D),

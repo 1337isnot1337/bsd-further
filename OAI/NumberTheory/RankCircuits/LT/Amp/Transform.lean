@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Function
@@ -10,11 +11,9 @@ open Filter Topology
 
 open MeasureTheory
 
-variable {X Y : Type*}
-  [TopologicalSpace X] [MeasurableSpace X]
-  [TopologicalSpace Y] [MeasurableSpace Y]
-  {μ : Measure X} {ν : Measure Y}
-  {φ ψ f : X → ℂ} {A B : Amp X}
+variable
+  {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X] [TopologicalSpace Y] [MeasurableSpace Y]
+  {μ : Measure X} {ν : Measure Y} {φ ψ f : X → ℂ} {A B : Amp X}
 
 lemma Density.change_measure (h : A.Density μ φ) {ν : Measure X} {c : ENNReal}
     (e : μ = c • ν) : A.Density ν (fun x => (c.toReal : ℂ) * φ x) := by
@@ -49,8 +48,8 @@ lemma Density.push_homeo (h : A.Density μ φ) (e : X ≃ₜ Y) :
   h.push_map e.continuous (h.cont.comp e.symm.continuous)
     (h.compact.comp_homeomorph e.symm) (fun x => by rw [e.symm_apply_apply])
 
-variable [T2Space X] [T2Space Y]
-  [SecondCountableTopology X] [SecondCountableTopology Y]
+variable
+  [T2Space X] [T2Space Y] [SecondCountableTopology X] [SecondCountableTopology Y]
   [IsLocallyFiniteMeasure μ] [IsLocallyFiniteMeasure ν]
 
 lemma Density.prod {B : Amp Y} (h : A.Density μ φ) (h' : B.Density ν ψ) :

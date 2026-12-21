@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogDensity
@@ -33,12 +34,17 @@ lemma total (f : Nat.Primes → G) (p) :
 
 /-- Choose one representative per fiber. -/
 private def split (r : H →* G) (hr : Function.Surjective r) : H ≃ G × r.ker where
-  toFun h := (r h, ⟨h * (hr (r h)).choose⁻¹, by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, (hr _).choose_spec, mul_inv_cancel]⟩)
+  toFun h := (
+    r h,
+    ⟨
+      h * (hr (r h)).choose⁻¹,
+      by rw [MonoidHom.mem_ker, map_mul, map_inv, (hr _).choose_spec, mul_inv_cancel]
+    ⟩
+  )
   invFun y := y.2.val * (hr y.1).choose
   left_inv h := inv_mul_cancel_right _ _
   right_inv := by
-    rintro ⟨g,k⟩
+    rintro ⟨g, k⟩
     have e : r (k.val * (hr g).choose) = g := by
       rw [map_mul, MonoidHom.mem_ker.mp k.prop, one_mul, (hr g).choose_spec]
     exact Prod.ext e (Subtype.ext (by dsimp; rw [e, mul_inv_cancel_right]))

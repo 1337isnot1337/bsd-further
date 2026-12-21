@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Sight
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.SightAPI
@@ -10,9 +11,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Split.Sight.Coupled
 open Coh Sheet OAI.NumberTheory.HeckeWeil.AR Filter
 open scoped Topology
 
-variable {W : Coh} {p : Scale} {u : ℕ → W.G.Cut}
-  {B C D P Q : W.C.Ob} {L : Sight B} {R : Sight C} {x x' y y' : W.G.Cut}
-  (h : L.Coupled R D u p)
+variable
+  {W : Coh} {p : Scale} {u : ℕ → W.G.Cut} {B C D P Q : W.C.Ob} {L : Sight B} {R : Sight C}
+  {x x' y y' : W.G.Cut} (h : L.Coupled R D u p)
 include h
 
 lemma old (hx : W.Reg P x) :

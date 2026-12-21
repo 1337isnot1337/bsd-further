@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LawService
@@ -19,7 +20,6 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Low
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
-
 
 open OAI.NumberTheory.HeckeWeil.AR Sheet Filter MeasureTheory
 open scoped Topology
@@ -79,8 +79,9 @@ lemma focus [C08.CoreTheory] [C08.PriceTheory]
 end Weaver.Link
 
 public theorem lawServiceProof
-    [C08.CoreTheory] [C08.PriceTheory] [C08.RectangleTheory]
-    [C08.StarTheory.{0}] [TensorPressureTheory] : Sky.LawService where
+    [C08.CoreTheory] [C08.PriceTheory] [C08.RectangleTheory] [C08.StarTheory.{0}]
+    [TensorPressureTheory]
+    : Sky.LawService where
   proveLaws {W} _ _ _ _ _ _ _ _ {S} _ h := by
     have := h.shrinkLaw
     have := h.zip

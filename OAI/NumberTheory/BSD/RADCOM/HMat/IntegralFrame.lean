@@ -117,12 +117,13 @@ variable [Finite κ]
 
 -- The monoid of integral squares modulo subtracting scalars.
 private def stable : AddSubmonoid (HMat κ) where
-  carrier := {A | ∃ (c : ℕ) (T : Type), Finite T ∧ ∃ X : QMat T κ,
-    X.EntriesIn qInt ∧ A + c • (1 : HMat κ) = X.sq}
+  carrier :=
+    {A | ∃ (c : ℕ) (T : Type), Finite T ∧ ∃ X : QMat T κ,
+      X.EntriesIn qInt ∧ A + c • (1 : HMat κ) = X.sq}
   zero_mem' := ⟨0, Unit, inferInstance, 0, entriesIn_zero _, by simp⟩
   add_mem' := by
     rintro A B ⟨c, T, hT, X, hx, e⟩ ⟨d, S, hS, Y, hy, f⟩
-    refine ⟨c+d, T ⊕ S, inferInstance, X.vcat Y, entriesIn_vcat.mpr ⟨hx, hy⟩, ?_⟩
+    refine ⟨c + d, T ⊕ S, inferInstance, X.vcat Y, entriesIn_vcat.mpr ⟨hx, hy⟩, ?_⟩
     rw [add_smul, add_add_add_comm, e, f]
     exact HMat.ext (by rw [HMat.mat_sq, adj_vcat, hcat_mul_vcat]; rfl)
 
@@ -143,8 +144,8 @@ private def fits : AddSubgroup (QRow κ) where
     refine ⟨hu.add hv, ?_⟩
     have e : -(u + v).sq = (-u.sq + -u.sq) + (-v.sq + -v.sq) + (u - v).sq := by
       apply HMat.ext
-      simp only [HMat.mat_neg, HMat.mat_sq, HMat.mat_add, adj_add, adj_sub,
-        add_mul, sub_mul, mul_add, mul_sub]
+      simp only [HMat.mat_neg, HMat.mat_sq, HMat.mat_add, adj_add, adj_sub, add_mul, sub_mul,
+        mul_add, mul_sub]
       abel
     rw [e]
     exact add_mem (add_mem (add_mem hu' hu') (add_mem hv' hv')) (row_stable (hu.sub hv))

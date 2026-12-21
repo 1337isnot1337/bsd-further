@@ -13,7 +13,7 @@ variable {P : Type*} [Lattice P] [Zero P] [Kit P] {f g : Label}
 /-- Linearity on PL labels. -/
 structure LL (L : Label → ℝ) : Prop where
   add {f g : Label} : PL f → PL g → L (fun z => f z + g z) = L f + L g
-  scale {f : Label} : PL f → ∀ a : ℝ, L (fun z => a*f z) = a * L f
+  scale {f : Label} : PL f → ∀ a : ℝ, L (fun z => a * f z) = a * L f
 
 namespace LL
 
@@ -52,10 +52,8 @@ end LL
 /-- A support functional. -/
 structure Tilt (b : P → ℝ) : Prop where
   zero : b 0 = 0
-  conc (x y : P) {t} : UnitSeg t →
-    (1-t)*b x + t*b y ≤ b (seg x y t)
-  modular (x y : P) :
-    b x + b y ≤ b (x ⊓ y) + b (x ⊔ y)
+  conc (x y : P) {t} : UnitSeg t → (1 - t) * b x + t * b y ≤ b (seg x y t)
+  modular (x y : P) : b x + b y ≤ b (x ⊓ y) + b (x ⊔ y)
 
 /-- Linear response on a plane. -/
 abbrev Plane.Active (A : Plane P) (b : P → ℝ) : Prop := LL (fun f => b (A.render f))

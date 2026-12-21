@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Local
@@ -84,15 +85,15 @@ theorem comap (h : Fits t v a) (e : Y ≃ X) : Fits t (v ∘ e) a := by
     simp only [Fits, Function.comp_apply] at h ⊢
     simpa only [← e.sum_comp] using h
 
-theorem entry (h : Fits (.inr σ) v a) (x) :
-    ‖σ.embedding (v x)‖ ≤ (2 : ℝ) ^ a :=
-  le_of_sq_le_sq ((Finset.single_le_sum
-    (f := fun y => ‖σ.embedding (v y)‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ x)).trans
-      (show (∑ y, ‖σ.embedding (v y)‖ ^ 2) ≤ ((2 : ℝ) ^ a) ^ 2 from h))
+theorem entry (h : Fits (.inr σ) v a) (x) : ‖σ.embedding (v x)‖ ≤ (2 : ℝ) ^ a :=
+  le_of_sq_le_sq
+    ((Finset.single_le_sum
+      (f := fun y => ‖σ.embedding (v y)‖ ^ 2)
+      (fun _ _ => sq_nonneg _)
+      (Finset.mem_univ x)).trans (show (∑ y, ‖σ.embedding (v y)‖ ^ 2) ≤ ((2 : ℝ) ^ a) ^ 2 from h))
     (Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2) _)
 
-theorem prod {u : Y → K} (h : Fits t v a) (k : Fits t u b) :
-    Fits t (tmul v u) (a + b) := by
+theorem prod {u : Y → K} (h : Fits t v a) (k : Fits t u b) : Fits t (tmul v u) (a + b) := by
   cases t with
   | inl => exact fun _ => (h _).mul (k _)
   | inr =>
@@ -102,8 +103,7 @@ theorem prod {u : Y → K} (h : Fits t v a) (k : Fits t u b) :
     rw [two_add, mul_pow]
     exact mul_le_mul h k (Finset.sum_nonneg fun _ _ => sq_nonneg _) (sq_nonneg _)
 
-theorem add (h : Fits t v a) (k : Fits t w a) :
-    Fits t (v + w) (a + 1) := by
+theorem add (h : Fits t v a) (k : Fits t w a) : Fits t (v + w) (a + 1) := by
   cases t with
   | inl => exact fun x => ((h x).add (k x)).mono (by linarith)
   | inr σ =>
@@ -117,8 +117,7 @@ theorem add (h : Fits t v a) (k : Fits t w a) :
 
 end Fits
 
-theorem solid_fits {v : X → K} (h : IntegralEntries v) :
-    ∃ a : ℝ, ∀ t, Fits t v a := by
+theorem solid_fits {v : X → K} (h : IntegralEntries v) : ∃ a : ℝ, ∀ t, Fits t v a := by
   obtain ⟨c, hc⟩ :=
     (Set.finite_range (fun σ : NumberField.InfinitePlace K =>
       ∑ x, ‖σ.embedding (v x)‖ ^ 2)).bddAbove
@@ -136,9 +135,8 @@ theorem Fits.unit [Unique X] (t : Till K) : Fits t (fun _ : X => 1) 0 := by
   | inl => exact fun _ => Small.of_int isIntegral_one
   | inr => simp [Fits]
 
-theorem Fits.pow {t : Till K} {v : X → K} {a}
-    (h : Fits t v a) (n : ℕ) :
-    Fits t (tpow v n) (n * a) := by
+theorem Fits.pow {t : Till K} {v : X → K} {a} (h : Fits t v a) (n : ℕ)
+    : Fits t (tpow v n) (n * a) := by
   induction n with
   | zero =>
     rw [show tpow v 0 = (fun _ => 1) by funext; simp, Nat.cast_zero, zero_mul]

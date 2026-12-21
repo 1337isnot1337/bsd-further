@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Routes
@@ -19,10 +20,11 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis (soft View)
 open scoped Classical
 noncomputable section
 
-@[expose] public def breadth (h J : ℝ) : ℝ := (J + h + √(J^2 + h^2)) / 2
+@[expose]
+public def breadth (h J : ℝ) : ℝ := (J + h + √(J ^ 2 + h ^ 2)) / 2
 
-@[expose] public def burst (h L J t : ℝ) : ℝ :=
-  breadth h J * exp ((h^2 * L / (2 * J) - t) / breadth h J)
+@[expose]
+public def burst (h L J t : ℝ) : ℝ := breadth h J * exp ((h ^ 2 * L / (2 * J) - t) / breadth h J)
 
 public lemma breadth_bounds {h J : ℝ} (hh : 0 ≤ h) (hJ : 0 ≤ J) :
     J ≤ breadth h J ∧ breadth h J ≤ J + h := by
@@ -35,8 +37,7 @@ public lemma breadth_bounds {h J : ℝ} (hh : 0 ≤ h) (hJ : 0 ≤ J) :
 variable (f : Fare)
 variable {A : Type} [Finite A] [Nonempty A] {g : Gen ℚ A}
 
-private def branch (r : Routes g) (i : Bool) : A × g.X → ℚ :=
-  fun p => r.slice i p.1 p.2
+private def branch (r : Routes g) (i : Bool) : A × g.X → ℚ := fun p => r.slice i p.1 p.2
 
 variable [Price.ScoreRules] [WidthAPI]
 

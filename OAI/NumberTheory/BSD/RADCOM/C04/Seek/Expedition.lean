@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Target
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Evaluate
@@ -31,11 +32,9 @@ namespace Expedition
 
 variable (e : Expedition E g)
 
-abbrev stage (n : ℕ) : Stage E g :=
-  ⟨e.p n, n, e.R, e.W, e.C, e.depth n⟩
+abbrev stage (n : ℕ) : Stage E g := ⟨e.p n, n, e.R, e.W, e.C, e.depth n⟩
 
-abbrev play (i : SeekIdx g) : Play E g :=
-  (e.stage i.2).play i.1
+abbrev play (i : SeekIdx g) : Play E g := (e.stage i.2).play i.1
 
 abbrev deck (i : SeekIdx g) := (e.plan i.2).deck i.1
 
@@ -47,14 +46,12 @@ structure Ok : Prop where
   starts : ∀ᶠ i in seekFilter g, (e.play i).Starts (e.plan i.2) (e.ε i / 2)
 
 /-- Main cut in each component, at parameter z. -/
-def U (z : ℝ) (i : SeekIdx g) : (e.p i.2).B.L :=
-  (e.play i).peak (e.deck i) z
+def U (z : ℝ) (i : SeekIdx g) : (e.p i.2).B.L := (e.play i).peak (e.deck i) z
 
 def trial (z : ℝ) := seekTrial e.p (e.U z)
 
 /-- A generator as first tests on n. -/
-def gen (f : Target E g) (n : ℕ) : F (e.p n).A.L :=
-  canonical (f.val (e.p n).S)
+def gen (f : Target E g) (n : ℕ) : F (e.p n).A.L := canonical (f.val (e.p n).S)
 
 abbrev panel (f : Target E g) (i : SeekIdx g) : (e.play i).Panel :=
   ⟨Finset.univ, e.deck i, f.val (e.p i.2).S⟩
@@ -62,12 +59,10 @@ abbrev panel (f : Target E g) (i : SeekIdx g) : (e.play i).Panel :=
 abbrev weight (i : SeekIdx g) := (e.play i).weight Finset.univ
 
 /-- Normalized rank function. -/
-def rank (i : SeekIdx g) (z : ℝ) : ℝ :=
-  len (e.U z i) / e.weight i
+def rank (i : SeekIdx g) (z : ℝ) : ℝ := len (e.U z i) / e.weight i
 
 /-- Normalized gap function. -/
-def watch (f : Target E g) (u : ℝ) (i : SeekIdx g) (z : ℝ) : ℝ :=
-  (e.play i).watch (e.panel f i) z u
+def watch (f : Target E g) (u : ℝ) (i : SeekIdx g) (z : ℝ) : ℝ := (e.play i).watch (e.panel f i) z u
 
 private lemma exists_depth (E : Curve) (g : ℕ) :
     ∃ d : ℕ → ℕ, Tendsto d atTop atTop ∧

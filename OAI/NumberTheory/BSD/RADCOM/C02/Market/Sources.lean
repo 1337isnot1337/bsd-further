@@ -24,10 +24,11 @@ public theorem prism : PrismAPI := OAI.NumberTheory.RankCircuits.prismAPI
 public theorem wapi [PrismAPI] : Spectrum.WAPI := Spectrum.wapi_of_prism
 
 -- Harvest part of RC's Bloom, reorganized to lighten imports.
-private theorem harvest [PrismAPI] [Spectrum.WAPI]
+private theorem harvest
+    [PrismAPI] [Spectrum.WAPI]
     {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-    {S : Scene} (P : Setup K S) [Laws P] :
-    Harvest P := by
+    {S : Scene} (P : Setup K S) [Laws P]
+    : Harvest P := by
   exact {
     high := fun _ _ s _ t => Fieldwork.high Zeta.basic s t
     highSub := Fieldwork.highSub Zeta.basic

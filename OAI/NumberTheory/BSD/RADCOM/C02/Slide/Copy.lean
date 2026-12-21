@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Slide.Setup
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxCopy
@@ -19,8 +20,7 @@ open Fan Dusk Rostrum
 
 variable (a : Slide) (K : Type) [Field K] [NumberField K]
 
-def factor :=
-  OAI.NumberTheory.HeckeWeil.absDeg K * Real.log (2 * a.wide : ℕ) - a.m * a.band.ell
+def factor := OAI.NumberTheory.HeckeWeil.absDeg K * Real.log (2 * a.wide : ℕ) - a.m * a.band.ell
 
 /-- Tariff I(G). -/
 def tariff : Base →ₗ[ℝ] ℝ where
@@ -134,12 +134,12 @@ lemma right (h : Has V (t+u)) [Token t] : Has V u :=
 end Has
 
 /-- Stamp at base site w. -/
-abbrev post (D : Deck) (p : Nat.Primes) (w : Base) (x : α → 𝓞 K) :=
-  stamp D.S p (D.a.site w) x
+abbrev post (D : Deck) (p : Nat.Primes) (w : Base) (x : α → 𝓞 K) := stamp D.S p (D.a.site w) x
 
 /-- Ready for copy by v. -/
-structure Stock (a : Slide) (D : Deck) (σ : K →+* Cp p) (V : Haze D.S p α) (w : Base)
-    (x : α → 𝓞 K) (v : Base) : Prop where
+structure Stock
+    (a : Slide) (D : Deck) (σ : K →+* Cp p) (V : Haze D.S p α) (w : Base) (x : α → 𝓞 K) (v : Base)
+    : Prop where
   ax (k : ℕ) : Has V (axes D.frm p w x k (arrow (a.outskirts p) v))
   br : Has V (branch D.frm σ w x a.m (arrow a.window v))
 

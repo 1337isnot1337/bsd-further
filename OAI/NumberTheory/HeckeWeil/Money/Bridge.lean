@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Money.Logs
 
@@ -31,44 +32,44 @@ structure Rate (p : Prop) (x l : ℝ) : Prop where
   pos : p ↔ 0 < x
   price : 0 < x → Real.log x = l
 
-theorem right (x : ℝ) : Rate (0 < x) x (Real.log x) :=
-  ⟨.rfl, fun _ => rfl⟩
+theorem right (x : ℝ) : Rate (0 < x) x (Real.log x) := ⟨.rfl, fun _ => rfl⟩
 
 theorem left (x : ℝ) : Rate (x < 0) (-x) (Real.log x) :=
   ⟨neg_pos.symm, fun _ => Real.log_neg_eq_log _⟩
 
-theorem dyadic_log (k : ℕ) :
-    Real.log (2 ^ k) = scale k (Real.log (qp 1 0)) := by
+theorem dyadic_log (k : ℕ) : Real.log (2 ^ k) = scale k (Real.log (qp 1 0)) := by
   rw [two_eq]; exact Real.log_pow _ _
 
-theorem dyadic_scale (k : ℕ) (x : ℝ) : scale (cPow 2 k) x = 2 ^ k * x := by
-  simp [scale, cPow_eq]
+theorem dyadic_scale (k : ℕ) (x : ℝ) : scale (cPow 2 k) x = 2 ^ k * x := by simp [scale, cPow_eq]
 
-theorem dyadic (p : Prop) (x l : ℝ) (h : Rate p x l) (k : ℕ) :
-    Rate p (scale (cPow 2 k) x) (scale k (Real.log (qp 1 0)) + l) := by
+theorem dyadic (p : Prop) (x l : ℝ) (h : Rate p x l) (k : ℕ)
+    : Rate p (scale (cPow 2 k) x) (scale k (Real.log (qp 1 0)) + l) := by
   rw [dyadic_scale]
   have e := mul_pos_iff_of_pos_left (by positivity : (0 : ℝ) < 2 ^ k) (b := x)
   refine ⟨h.pos.trans e.symm, fun hx => ?_⟩
   rw [Real.log_mul (by positivity) (e.mp hx).ne', dyadic_log, h.price (e.mp hx)]
 
-theorem cmpLe (p : Prop) (x l : ℝ) (h : Rate p x l)
-    (q : Prop) (y m : ℝ) (g : Rate q y m) (hp : p) (e : x ≤ y) : l ≤ m := by
+theorem cmpLe
+    (p : Prop) (x l : ℝ) (h : Rate p x l) (q : Prop) (y m : ℝ) (g : Rate q y m) (hp : p) (e : x ≤ y)
+    : l ≤ m := by
   have hx := h.pos.mp hp
   rw [← h.price hx, ← g.price (hx.trans_le e)]
   exact Real.log_le_log hx e
 
-theorem cmpLt (p : Prop) (x l : ℝ) (h : Rate p x l)
-    (q : Prop) (y m : ℝ) (g : Rate q y m) (hp : p) (e : x < y) : l < m := by
+theorem cmpLt
+    (p : Prop) (x l : ℝ) (h : Rate p x l) (q : Prop) (y m : ℝ) (g : Rate q y m) (hp : p) (e : x < y)
+    : l < m := by
   have hx := h.pos.mp hp
   rw [← h.price hx, ← g.price (hx.trans e)]
   exact Real.log_lt_log hx e
 
-theorem pay (p : Prop) (x l : ℝ) (h : Rate p x l)
-    (q : Prop) (y m : ℝ) (g : Rate q y m) (hp : p) (e : x ≤ y) : q :=
+theorem pay
+    (p : Prop) (x l : ℝ) (h : Rate p x l) (q : Prop) (y m : ℝ) (g : Rate q y m) (hp : p) (e : x ≤ y)
+    : q :=
   g.pos.mpr ((h.pos.mp hp).trans_le e)
 
-theorem tangent (p : Prop) (x l : ℝ) (h : Rate p x l) (k : ℕ) (hp : p) :
-    scale (cPow 2 k) (l + 1 + -scale k (Real.log (qp 1 0))) ≤ x := by
+theorem tangent (p : Prop) (x l : ℝ) (h : Rate p x l) (k : ℕ) (hp : p)
+    : scale (cPow 2 k) (l + 1 + - scale k (Real.log (qp 1 0))) ≤ x := by
   have hx := h.pos.mp hp
   rw [dyadic_scale, ← dyadic_log, ← h.price hx]
   have hy : (0 : ℝ) < 2 ^ k := by positivity
@@ -83,7 +84,7 @@ structure Point extends Port where
   neg : Bool
   a : Rat -- |model value|
   b : Rat -- model log, relative to log2
-  deriving Inhabited
+deriving Inhabited
 
 /-- Port values extracted from a homogeneous simplex model. -/
 structure Sample where
@@ -91,16 +92,20 @@ structure Sample where
   one : Rat
   /-- point indexed by id (non-ports: default) -/
   pts : Array Point
-  deriving Inhabited
+deriving Inhabited
 
 def sample (w : World) (v : Nat → Rat) : Sample :=
   let l := v w.L
-  { L := l
+  {
+    L := l
     one := v 1
-    pts := w.ports.foldl (fun pts p =>
-      let a := v p.x
-      pts.set! p.x { toPort := p, neg := a < 0, a := if a < 0 then -a else a, b := v p.l / l })
-      (.replicate w.arena.terms.size default) }
+    pts :=
+      w.ports.foldl
+        (fun pts p =>
+          let a := v p.x
+          pts.set! p.x { toPort := p, neg := a < 0, a := if a < 0 then -a else a, b := v p.l / l })
+        (.replicate w.arena.terms.size default)
+  }
 
 /-- Certified `Rate` with amount and log represented as linear forms. -/
 structure Ticket where
@@ -123,7 +128,8 @@ def ticket (w : World) (p : Point) (k : Nat := 0) : Ticket := Id.run do
     pf
   }
   if k == 0 then return t
-  return { t with
+  return {
+    t with
     amt := .mul (2 ^ k) t.amt
     log := .add (.mul k (.var w.L)) t.log
     pf := mkApp (mkAppN (mkConst ``dyadic) (t.args w)) (mkRawNatLit k)
@@ -135,7 +141,7 @@ structure Violation where
   /-- Scale credit relative to debt by `2^shift`. -/
   shift : Int
   strict : Bool
-  deriving Inhabited
+deriving Inhabited
 
 def Violation.rules (w : World) (v : Violation) : Rule × Rule :=
   let d := ticket w v.debt (-v.shift).toNat
@@ -144,15 +150,19 @@ def Violation.rules (w : World) (v : Violation) : Rule × Rule :=
   let rel := if v.strict then Rel.lt else .le
   let f := mkAppN (mkConst (if v.strict then ``cmpLt else ``cmpLe)) args
   let g := mkAppN (mkConst ``pay) args
-  ({ out := ⟨rel, d.log, c.log⟩, deps := #[d.pos, ⟨rel, d.amt, c.amt⟩], pf := mkAppN f },
-   { out := c.pos, deps := #[d.pos, .le d.amt c.amt], pf := mkAppN g, skipLP := true })
+  (
+    { out := ⟨rel, d.log, c.log⟩, deps := #[d.pos, ⟨rel, d.amt, c.amt⟩], pf := mkAppN f },
+    { out := c.pos, deps := #[d.pos, .le d.amt c.amt], pf := mkAppN g, skipLP := true }
+  )
 
 def slope (w : World) (p : Point) (k : Nat) : Rule :=
   let t := ticket w p
   let f := mkApp (mkAppN (mkConst ``tangent) (t.args w)) (mkRawNatLit k)
-  { out := .le (.mul (2 ^ k) ((t.log + .var 1) + -(.mul k (.var w.L)))) t.amt
+  {
+    out := .le (.mul (2 ^ k) ((t.log + .var 1) + -(.mul k (.var w.L)))) t.amt
     deps := #[t.pos]
-    pf := mkAppN f }
+    pf := mkAppN f
+  }
 
 /-- Try comparison at fixed shift (expected small). -/
 def check (d c : Point) (k : Int) : Option Violation := Id.run do
@@ -164,11 +174,14 @@ def check (d c : Point) (k : Int) : Option Violation := Id.run do
   if v < u || (v == u && d.b == b) then return none
   return some ⟨d, c, k, d.b == b⟩
 
-/-- Look for a violated bridge in a range of dyadic shifts,
-favoring shifts near a target. -/
+/--
+Look for a violated bridge in a range of dyadic shifts,
+favoring shifts near a target.
+-/
 def around (d c : Point) (target lo hi : Int) : Option Violation := do
   let stop := min hi (d.b - c.b).floor
-  if stop < lo then none
+  if stop < lo then
+    none
   else
     let k := min (max lo target) stop
     if let some v := check d c k then return v

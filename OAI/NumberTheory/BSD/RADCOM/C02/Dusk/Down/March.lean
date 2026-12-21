@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxCopy
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Pay
@@ -23,8 +24,7 @@ open scoped RealInnerProductSpace
 
 open NumberField Height
 
-variable (p : Nat.Primes) (K : Type) [Field K] [NumberField K]
-  (q B : ℕ)
+variable (p : Nat.Primes) (K : Type) [Field K] [NumberField K] (q B : ℕ)
 
 def lanes (N : ℕ) := q + ⌈N * (Real.log B / Real.log p.val)⌉₊
 
@@ -91,10 +91,12 @@ lemma rate_limit (hb : 0 < B) {Ω : Set F.M} (sh : Shell p Ω) (v : F.M)
 variable [DigitAPI] [BranchAPI]
 
 section
-variable {p K q B} [IsGalois ℚ K] {α : Type} [Finite α] [Nonempty α]
+variable
+  {p K q B} [IsGalois ℚ K]
+  {α : Type} [Finite α] [Nonempty α]
   (σ : K →+* Cp p) (f : α → 𝓞 K)
-  {Ω : Set F.M} (sh : Shell p Ω) (x y : F.M)
-  (g b : Height F.M)
+  {Ω : Set F.M} (sh : Shell p Ω)
+  (x y : F.M) (g b : Height F.M)
 
 lemma transport (q k : ℕ) :
     axes F p y f k (g.remains sh (y-x)) + branch F σ y f q (b.remains sh (y-x)) ≤
@@ -129,20 +131,20 @@ lemma bisect (hb : 0 < B) {N : ℕ} (hn : 0 < N)
 
 end
 
-
-public theorem boxCopyService [ResidueAPI] [PayAPI] [Witt.RowAPI] [Witt.JetRowAPI] :
-    BoxCopyAPI where
+public theorem boxCopyService [ResidueAPI] [PayAPI] [Witt.RowAPI] [Witt.JetRowAPI]
+    : BoxCopyAPI where
   boxCopy F p K _ _ _ σ M q dvd Ω sh x y _ _ i j _ hε := by
-    rcases Nat.eq_zero_or_pos M with rfl|pos
-    · exact ⟨0,fun _ fit => False.elim (lt_irrefl 0 fit.pos)⟩
-    obtain ⟨B,rfl⟩ := dvd
+    rcases Nat.eq_zero_or_pos M with rfl | pos
+    · exact ⟨0, fun _ fit => False.elim (lt_irrefl 0 fit.pos)⟩
+    obtain ⟨B, rfl⟩ := dvd
     have hb : 0 < B := Nat.pos_of_mul_pos_left pos
-    obtain ⟨N,hn,s⟩ := ((eventually_gt_atTop 0).and
-      ((rate_limit p K q B F hb sh (y-x) i j).eventually
-        (ge_mem_nhds (lt_add_of_pos_right _ hε)))).exists
+    obtain ⟨N, hn, s⟩ :=
+      ((eventually_gt_atTop 0).and
+        ((rate_limit p K q B F hb sh (y - x) i j).eventually
+          (ge_mem_nhds (lt_add_of_pos_right _ hε)))).exists
     refine ⟨lanes p q B N, fun f fit => ?_⟩
-    exact ((bisect F σ f sh x y (ofPos i) (ofPos j) hb hn fit N).before (add_le_add
-      (axes_mono F p x f _ (ofPos i).lic i (.of_forall fun _ => le_rfl))
-      ((branchLaw F σ).mono x f q (ofPos j).lic j (.of_forall fun _ => le_rfl)))).more s
+    exact ((bisect F σ f sh x y (ofPos i) (ofPos j) hb hn fit N).before
+      (add_le_add (axes_mono F p x f _ (ofPos i).lic i (.of_forall fun _ => le_rfl))
+        ((branchLaw F σ).mono x f q (ofPos j).lic j (.of_forall fun _ => le_rfl)))).more s
 
 end OAI.NumberTheory.BSD.RADCOM.Dusk.Down

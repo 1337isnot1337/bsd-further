@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Stock
@@ -18,8 +19,7 @@ open scoped Topology
 variable {B : Blocks} {v : Dims B} {O : Orchard v} {P : O.Path} {H : P.Hull}
 variable (g : H.Best) {x y : H.L}
 
-abbrev Rec (x : H.L) (U : ℕ → O.Term) :=
-  H.Approaches U x (H.degree x)
+abbrev Rec (x : H.L) (U : ℕ → O.Term) := H.Approaches U x (H.degree x)
 
 include g
 
@@ -114,16 +114,18 @@ lemma simultaneous (s : Set H.L) (hs : s.Finite) (hr : ∀ x ∈ s, H.Regular x)
     exact g.cumulative U (below x) (by simp [below, t, hx]) (fun _ hy => hrec hy)
       (fun _ hy => (Finset.mem_filter.mp hy).2)
 
-/-- Single-cut certificate. In addition to rank and degree, gives the uniform
-upper-semicontinuity control at scale of the approximation. -/
+/--
+Single-cut certificate. In addition to rank and degree, gives the uniform
+upper-semicontinuity control at scale of the approximation.
+-/
 structure Cert (ε : ℝ) (x : H.L) (U : O.Term) : Prop where
   reg : H.Regular x
   named : P.Named U
   dist_lt : dist (H.cut U) x < ε
   rank : |P.r U - len x| < ε
   deg : ‖P.d U - H.degree x‖ < ε
-  close {z : H.L} : H.Regular z → dist z x ≤ dist (H.cut U) x →
-    H.degree z ≤ H.degree x + (ε/2) • (1 : Form v)
+  close {z : H.L}
+    : H.Regular z → dist z x ≤ dist (H.cut U) x → H.degree z ≤ H.degree x + (ε / 2) • (1 : Form v)
 
 variable {ε : ℝ}
 
@@ -191,7 +193,15 @@ public theorem recovery : (H.band g.toBasic).Recovery P := by
   have h : ∀ᶠ n in atTop, ∀ x ∈ s, Cert ε x (f n x) :=
     (eventually_all_finite hs).mpr fun x hx => g.cert (hr x hx) (fr x hx) he
   obtain ⟨n, hn⟩ := h.exists
-  exact ⟨f n, fm n, fb n, ft n, fn n, fun hx => (hn _ hx).rank, fun hx => (hn _ hx).deg,
-    fun hx hy hxy _ hv huv hvw => g.clip (hn _ hx) (hn _ hy) hxy hv huv hvw⟩
+  exact ⟨
+    f n,
+    fm n,
+    fb n,
+    ft n,
+    fn n,
+    fun hx => (hn _ hx).rank,
+    fun hx => (hn _ hx).deg,
+    fun hx hy hxy _ hv huv hvw => g.clip (hn _ hx) (hn _ hy) hxy hv huv hvw
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Orchard.Path.Hull.Best

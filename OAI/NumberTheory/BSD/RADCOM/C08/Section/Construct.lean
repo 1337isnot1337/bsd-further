@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
@@ -27,9 +28,10 @@ Finally, we prove the uniform leakage estimate even there.
 namespace OAI.NumberTheory.BSD.RADCOM.C08.Construct
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology Kernel
 
-variable [CoreTheory] [TensorPressureTheory]
-  {W : Coh} [W.Core] [W.Scaled] {G : QGroup}
-  {R : Rotor W G} [R.Law]
+variable
+  [CoreTheory] [TensorPressureTheory]
+  {W : Coh} [W.Core] [W.Scaled]
+  {G : QGroup} {R : Rotor W G} [R.Law]
   {T : Kernel W G} {A : W.C.Ob} {X : W.G.Cut}
 
 local notation "e[" A "]" => Ob.full (W.η.ob A)

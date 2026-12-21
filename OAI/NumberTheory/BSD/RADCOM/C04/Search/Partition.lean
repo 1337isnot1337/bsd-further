@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Step
 
@@ -92,13 +93,16 @@ end Parts
 
 variable [FlagTheory.{u}]
 
-/-- Requirements on grades for simultaneous recovery of one or more
+/--
+Requirements on grades for simultaneous recovery of one or more
 targets: true covariance will be seen, and grades on the step give a
-single chain. -/
+single chain.
+-/
 structure Step.Tracks (s : Step L) (T : Set (F L)) : Prop where
   clean : ∀ f ∈ T, ∀ g ∈ T, s.Exact f g
-  chain : ∀ f ∈ T, ∀ g ∈ T, ∀ x ∈ UnitBand, ∀ y ∈ UnitBand,
-    s.grade (cut f x) ≤ s.grade (cut g y) ∨ s.grade (cut g y) ≤ s.grade (cut f x)
+  chain
+    : ∀ f ∈ T, ∀ g ∈ T, ∀ x ∈ UnitBand, ∀ y ∈ UnitBand,
+      s.grade (cut f x) ≤ s.grade (cut g y) ∨ s.grade (cut g y) ≤ s.grade (cut f x)
 
 structure Tracks (p : Finset (Step L)) (T : Set (F L)) : Prop extends Parts Step.full p where
   cap : ∀ f ∈ T, B01 f
@@ -111,8 +115,7 @@ inductive Obs (p : Finset (Step L)) (T : Set (F L)) : F L → Prop
   | part {s f} (hs : s ∈ p) (hf : f ∈ T) : Obs p T (s.piece f)
 
 namespace Tracks
-variable {p : Finset (Step L)} {T : Set (F L)}
-  (h : Tracks p T) {s t : Step L} {f g : F L}
+variable {p : Finset (Step L)} {T : Set (F L)} (h : Tracks p T) {s t : Step L} {f g : F L}
 include h
 
 lemma obs_cap (hf : Obs p T f) : B01 f := by

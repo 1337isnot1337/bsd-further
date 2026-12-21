@@ -22,8 +22,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
 variable {k : Kinds} {r s : Finset ℕ} {F G : Face} {x : QCol ℕ} {c : Bool}
 
 /-- A dial suitable for saturation. -/
-def Transverse (d : Sat.Dial k) : Prop :=
-  ∀ ⦃r F c x⦄, Tangent k r F c x → 0 < (d.v r F).sq.quad x
+def Transverse (d : Sat.Dial k) : Prop := ∀ ⦃r F c x⦄, Tangent k r F c x → 0 < (d.v r F).sq.quad x
 
 open HMat
 open scoped Classical
@@ -131,14 +130,14 @@ theorem dial_exists (k : Kinds) : ∃ d : Sat.Dial k, Transverse d := by
   let v := fun r F => QMat.unitRow (Classical.epsilon (eligible k r F))
   refine ⟨⟨v, ?_, ?_, ?_⟩, ?_⟩
   · intro r F hf
-    obtain ⟨c,x,h⟩ := tangent_exists hf
+    obtain ⟨c, x, h⟩ := tangent_exists hf
     exact (Kinds.RayOn.unitRow (h.pin.rows ((criterion' h _).mp (pick h)))).coord
   · intro r F G hf hg le
-    obtain ⟨c,x,h⟩ := tangent_exists hg
+    obtain ⟨c, x, h⟩ := tangent_exists hg
     dsimp only [v]
     rw [criterion h, criterion (h.of_refines hf le)]
   · intro r s F G hd hf hg
-    obtain ⟨c,x,h⟩ := tangent_exists hf
+    obtain ⟨c, x, h⟩ := tangent_exists hf
     dsimp only [v]
     rw [criterion (h.union hg hd), criterion h]
   · intro r F c x h

@@ -15,7 +15,6 @@ import Mathlib.RingTheory.Valuation.Integral
 @[expose] public section
 noncomputable section
 
-
 open NumberField
 open scoped Classical
 
@@ -49,8 +48,7 @@ lemma step_pow_deg : v.step ^ v.deg = v.asIdeal.absNorm := by
 lemma one_lt_step_nn : (1 : ℝ≥0) < ⟨v.step, v.step_pos.le⟩ := v.one_lt_step
 
 /-- Translate a valuation into a normalized absolute value. -/
-def valToReal : ℤᵐ⁰ → ℝ :=
-  fun z => (WithZeroMulInt.toNNReal v.one_lt_step_nn.ne_zero z : ℝ≥0)
+def valToReal : ℤᵐ⁰ → ℝ := fun z => (WithZeroMulInt.toNNReal v.one_lt_step_nn.ne_zero z : ℝ≥0)
 
 lemma valToReal_nonneg (z) : 0 ≤ v.valToReal z := NNReal.coe_nonneg _
 
@@ -246,8 +244,8 @@ lemma FinPlace.rat_resPrime_injective : Function.Injective (resPrime (K := ℚ))
   rw [e, intCast_mem, intCast_mem, h]
 
 instance : Subsingleton (PPlace ℚ p) :=
-  ⟨fun v w => Subtype.ext (FinPlace.rat_resPrime_injective
-    (Subtype.ext (v.property.trans w.property.symm)))⟩
+  ⟨fun v w =>
+    Subtype.ext (FinPlace.rat_resPrime_injective (Subtype.ext (v.property.trans w.property.symm)))⟩
 
 namespace Place
 
@@ -299,8 +297,7 @@ lemma FinPlace.finite_resPrime (K : Type*) [Field K] [NumberField K] (p : ℕ) :
     rintro v rfl
     exact (h v.resPrime.property).elim
 
-instance : Fintype (PPlace K p) :=
-  (FinPlace.finite_resPrime K p).fintype
+instance : Fintype (PPlace K p) := (FinPlace.finite_resPrime K p).fintype
 
 lemma Place.finite_base (K : Type*) [Field K] [NumberField K] (b : Option Nat.Primes) :
     {v : Place K | v.base = b}.Finite := by
@@ -315,7 +312,6 @@ lemma Place.finite_base (K : Type*) [Field K] [NumberField K] (b : Option Nat.Pr
 instance (b : Option Nat.Primes) : Finite {v : Place K // v.base = b} :=
   (Place.finite_base K b).to_subtype
 
-instance : Countable (Place K) :=
-  Countable.of_equiv _ (Equiv.sigmaFiberEquiv Place.base)
+instance : Countable (Place K) := Countable.of_equiv _ (Equiv.sigmaFiberEquiv Place.base)
 
 end OAI.NumberTheory.Transcendence.Arith

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Basic
 
@@ -20,18 +21,17 @@ open OAI.NumberTheory.BSD.RADCOM.Layout
 
 namespace OAI.NumberTheory.HeckeWeil.T.Gen
 
-variable {K : Type} [Field K] {C : Tariff K}
-  {R A : Type}
+variable {K : Type} [Field K] {C : Tariff K} {R A : Type}
 
 /-- Attach spectator on the left. -/
-@[instance_reducible] def attach (z : Gen K Unit) (g : Gen K R) : Gen K R :=
-  (z.prod g).rows (fun r => ((),r))
+@[instance_reducible]
+def attach (z : Gen K Unit) (g : Gen K R) : Gen K R := (z.prod g).rows (fun r => ((), r))
 
 variable [Finite R]
 
 /-- Place row, without scores. -/
-@[instance_reducible] def socket {V : View Plane R} (hv : V.Separates) (g : Gen K R) :
-    Gen K Unit where
+@[instance_reducible]
+def socket {V : View Plane R} (hv : V.Separates) (g : Gen K R) : Gen K Unit where
   X := R × g.X
   view := V.prod g.view
   sep := hv.prod g.sep
@@ -75,11 +75,12 @@ lemma view_sep (L : Layout τ) : (D.view L).Separates :=
   fun _ _ h => funext fun i => h (D.site (L.tag i)) i rfl
 
 /-- As a Unit-row generator. -/
-@[instance_reducible] def asGen (g : Card K D L) := Gen.socket (D.view_sep L) g
+@[instance_reducible]
+def asGen (g : Card K D L) := Gen.socket (D.view_sep L) g
 
 /-- No extra legs. -/
-@[instance_reducible] def blank (z : Gen K Unit) : Card K D Layout.empty :=
-  z.rows (fun _ => ())
+@[instance_reducible]
+def blank (z : Gen K Unit) : Card K D Layout.empty := z.rows (fun _ => ())
 
 lemma view_pack (x y : D.Let L × D.Let M) (p : Plane) :
     (D.view (L ++ₗ M)).rel p (pack L M D.alpha x) (pack L M D.alpha y) ↔
@@ -150,8 +151,9 @@ end OAI.NumberTheory.BSD.RADCOM.Stamp.Decor
 
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
-variable {K : Type} [Field K] [CharZero K] {I : Type 1} {S : Setup K I}
-  {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
+variable
+  {K : Type} [Field K] [CharZero K]
+  {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
 variable [ScoreAPI]
 

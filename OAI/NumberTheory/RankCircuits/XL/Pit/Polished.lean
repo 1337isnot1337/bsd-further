@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Rough
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Count
@@ -58,18 +59,18 @@ private lemma eigen (T S X : Mat (F p)) (h : T*S = 1) (h' : S*T = 1)
     rw [Matrix.add_mulVec, Matrix.one_mulVec, ← eq_neg_iff_add_eq_zero] at e
     exact ⟨v,-1,hv,by rw [e,neg_one_smul]⟩
 
-theorem suffice_face (hp : 2 < (p : ℕ)) (goal : ∀ s : Face p, HasChart s.r)
-    (r : LRes p p) : HasChart r := by
+theorem suffice_face (hp : 2 < (p : ℕ)) (goal : ∀ s : Face p, HasChart s.r) (r : LRes p p)
+    : HasChart r := by
   by_cases ht : r.Tame
   swap
   · exact done_wild hp goal r ht
   have hw : ∀ g ∈ wild p, r.adj g = 1 := by
     intro g hg
     refine LinearMap.ext fun x => Subtype.ext ?_
-    rw [r.adj_val,ht g hg,ht _ (inv_mem hg),one_mul,mul_one]
+    rw [r.adj_val, ht g hg, ht _ (inv_mem hg), one_mul, mul_one]
     rfl
-  obtain ⟨D,hD⟩ := Dust.find r.adj
-    (fun v s => (isOpen_discrete s).preimage (r.adj_continuous v)) hw
+  obtain ⟨D, hD⟩ :=
+    Dust.find r.adj (fun v s => (isOpen_discrete s).preimage (r.adj_continuous v)) hw
   by_cases top : ∀ x, D.Top x → x = 0
   · apply HasChart.of_cocycles
     have count := D.count_no_top top
@@ -77,19 +78,20 @@ theorem suffice_face (hp : 2 < (p : ℕ)) (goal : ∀ s : Face p, HasChart s.r)
     have ok (x : r.cocycles) : D.Fleck x.val := by
       have hx := r.mem_cocycles.mp x.property
       exact ⟨fun s => (isOpen_discrete s).preimage hx.1, fun g h => by rw [hD]; exact hx.2 _ _⟩
-    exact count.inj (fun x => ⟨_,ok x⟩)
+    exact count.inj
+      (fun x => ⟨_, ok x⟩)
       (fun _ _ e => Subtype.ext (congrArg (fun v : Subtype D.Fleck => v.val) e))
 
   push Not at top
-  obtain ⟨X,hx,ne⟩ := top
+  obtain ⟨X, hx, ne⟩ := top
   let t := tau p
   have eq : r.rho t * X.val = ω p t • (X.val * r.rho t) := by
     rw [← r.adj_val_mul, ← hD, hx, Submodule.coe_smul_of_tower, smul_mul_assoc]
   have mul : r.rho t * r.rho t⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
   have mul' : r.rho t⁻¹ * r.rho t = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
-  obtain ⟨v,a,hv,he⟩ := eigen _ _ X.val mul mul' _ (det_eq r t) (ω_tau hp)
-    (fun e => ne (Subtype.ext e)) eq
-  obtain ⟨u,hu⟩ := align r hv
+  obtain ⟨v, a, hv, he⟩ :=
+    eigen _ _ X.val mul mul' _ (det_eq r t) (ω_tau hp) (fun e => ne (Subtype.ext e)) eq
+  obtain ⟨u, hu⟩ := align r hv
   apply HasChart.of_tilt r u
   exact done_upper hp goal (r.tilt u)
     (fun g hg => (hu g 1 (by rw [ht g hg, Matrix.one_mulVec, one_smul])).2)

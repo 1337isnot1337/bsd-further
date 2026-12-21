@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Chamber.Algebra
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Main
@@ -28,12 +29,10 @@ lemma coprime_neg (i) : IsCoprime (c.dneg i 0) (c.dneg i 1) := by
 
 def transverse (w : BVec) : Fin 2 → ℝ := fun j => perp w j
 
-def half (β : Beta) (w : BVec) : β.Form (Fin 2) :=
-  (1/2 : ℝ) • β.sq (transverse w)
+def half (β : Beta) (w : BVec) : β.Form (Fin 2) := (1 / 2 : ℝ) • β.sq (transverse w)
 
 lemma half_nonneg (β : Beta) (w : BVec) : 0 ≤ half β w :=
   smul_nonneg (by norm_num) (β.sq_nonneg _)
-
 
 lemma pos_sum (β : Beta) : ∑ i, half β (c.dpos i) = c.B β := by
   rw [Fintype.sum_bool]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Radio
 public import OAI.NumberTheory.RankCircuits.Momentum.Tails
@@ -12,8 +13,7 @@ open Flow (Ctx Ports Read Test)
 variable {p : Nat.Primes} {S : Scene} {α : Type}
 
 open Pane
-variable {K : Type} [Field K] [NumberField K]
-  {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
+variable {K : Type} [Field K] [NumberField K] {ν : FinEmb K p} {J : ℤ} {P : WPrism ν J}
 variable {ι : Type} [Fintype ι]
 
 namespace Ray
@@ -21,7 +21,6 @@ variable (R : Ray P S) {h : ℝ}
 
 open MeasureTheory Momentum
 open scoped RealInnerProductSpace
-
 
 lemma slab_est (E : Frame S) (c : Band) : E.mass (E.slab c) ≤ c.mu := by
   have one : ‖E.H‖ = 1 := by
@@ -43,9 +42,7 @@ lemma slab_est (E : Frame S) (c : Band) : E.mass (E.slab c) ≤ c.mu := by
     val (c.pos.trans c.lt)]
   exact le_rfl
 
-
-variable {F : Type} [Field F] [NumberField F] {G : Setup F S}
-  {C : Ctx G.flow} {v : FinEmb F p}
+variable {F : Type} [Field F] [NumberField F] {G : Setup F S} {C : Ctx G.flow} {v : FinEmb F p}
 
 lemma pay_row {t w} (att : Attest C v t w) (x : C.Ω → ι → ℤ) (r)
     (pHit : (p.val : P.R) • r ∈ R.hears h w x)
@@ -64,7 +61,6 @@ lemma pay_row {t w} (att : Attest C v t w) (x : C.Ω → ι → ℤ) (r)
         P.μ_pos.le) (by positivity)
     _ ≤ _ := mul_le_of_le_one_left (mul_nonneg R.c.mu_pos.le P.μ_pos.le)
       (by exact_mod_cast show R.label.k - (R.label.k - 1) ≤ 1 by omega)
-
 
 variable [Flow.Laws G.flow] [Probing G]
 

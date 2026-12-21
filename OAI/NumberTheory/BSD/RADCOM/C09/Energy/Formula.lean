@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Spectrum
@@ -23,8 +24,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09.Energy
 open OAI.NumberTheory.RankCircuits.HW OAI.NumberTheory.RankCircuits.DirSeries
 
 /-- Full prime power ramp transform. -/
-def transform (A : PP → ℝ) (x : ℝ) :=
-  ∑' q, A q * max (x-q.y) 0
+def transform (A : PP → ℝ) (x : ℝ) := ∑' q, A q * max (x-q.y) 0
 
 lemma transform_summable (A : PP → ℝ) (x : ℝ) :
     Summable (fun q => A q * max (x-q.y) 0) := by
@@ -50,9 +50,9 @@ lemma transform_lap (T : Table) {s : ℝ} (hs : 1 < s) :
   refine mul_le_mul_of_nonneg_left (max_le ?_ (exp_pos _).le) (abs_nonneg _)
   exact le_trans (by linarith [le_abs_self x]) (add_one_le_exp _)
 
-def polar (x : ℝ) := 4 * (exp (x/2) + exp (-x/2))
+def polar (x : ℝ) := 4 * (exp (x / 2) + exp (-x / 2))
 
-def poles (s : ℝ) := 1/(s-1/2) + 1/(s+1/2)
+def poles (s : ℝ) := 1 / (s - 1 / 2) + 1 / (s + 1 / 2)
 
 lemma polar_abs (x : ℝ) : polar |x| = polar x := by
   rcases abs_choice x with e|e
@@ -97,19 +97,17 @@ lemma coarse_linear_abs (b : ℝ) : Coarse (fun x => b * |x|) := by
 
 /-- Completed log-derivative input. At positive even integers only. -/
 def Completion (T : Table) (η : ℝ) (m : ℕ) : Prop :=
-  ∃ (X : ℂ → ℂ) (C c d : ℝ), Spectral X m ∧ 0 < c ∧ (d = 1 ∨ d = 2) ∧
-    ∀ s, Grid s →
-      (T.tone s).re = C + arch c d s + η * poles s - (logDeriv X s).re
+  ∃ (X : ℂ → ℂ) (C c d : ℝ),
+    Spectral X m ∧ 0 < c ∧ (d = 1 ∨ d = 2)
+      ∧ ∀ s, Grid s → (T.tone s).re = C + arch c d s + η * poles s - (logDeriv X s).re
 
-
-theorem coarse_full {T : Table} {η : ℝ} {m : ℕ} (h : Completion T η m) :
-    Coarse (fun x => transform T.ampl |x| - η * polar x + m*x^2/2) := by
-  obtain ⟨X,C,c,d,hX,hc,hd,hdx⟩ := h
-  obtain ⟨f,A,hf,hf'⟩ := arch_remainder hc hd
-  obtain ⟨g,B,hg,hg'⟩ := hX.zeros_remainder
+theorem coarse_full {T : Table} {η : ℝ} {m : ℕ} (h : Completion T η m)
+    : Coarse (fun x => transform T.ampl |x| - η * polar x + m * x ^ 2 / 2) := by
+  obtain ⟨X, C, c, d, hX, hc, hd, hdx⟩ := h
+  obtain ⟨f, A, hf, hf'⟩ := arch_remainder hc hd
+  obtain ⟨g, B, hg, hg'⟩ := hX.zeros_remainder
   let b := C + arch c d 0
-  let F (x : ℝ) :=
-    b*x + f x + η*(polar x - 8) - g x - m*(x^2/2)
+  let F (x : ℝ) := b * x + f x + η * (polar x - 8) - g x - m * (x ^ 2 / 2)
   have lap (s) (hs : Grid s) : Lap s F (T.tone s).re := by
     convert (((((Lap.linear hs.pos).const_mul b).add (hf' s hs)).add
       ((polar_lap hs.gt_one).const_mul η)).sub (hg' s hs)).sub
@@ -118,14 +116,14 @@ theorem coarse_full {T : Table} {η : ℝ} {m : ℕ} (h : Completion T η m) :
     unfold b
     ring
   have eq (x : ℝ) : transform T.ampl |x| = F |x| := by
-    refine sub_eq_zero.mp (Lap.zero_of_moments
-      (f := fun t => transform T.ampl t - F t) (fun n => ?_) (abs_nonneg x))
-    have hs : Grid (2*((n:ℝ)+1)) := ⟨n,rfl⟩
+    refine sub_eq_zero.mp
+      (Lap.zero_of_moments (f := fun t => transform T.ampl t - F t) (fun n => ?_) (abs_nonneg x))
+    have hs : Grid (2 * ((n : ℝ) + 1)) := ⟨n, rfl⟩
     simpa only [sub_self] using (transform_lap T hs.gt_one).sub (lap _ hs)
 
-  have cst : Coarse (fun _ => -(η*8)) := Coarse.of_bounded (fun _ => le_rfl)
+  have cst : Coarse (fun _ => -(η * 8)) := Coarse.of_bounded (fun _ => le_rfl)
   have cf : Coarse (fun x => f |x|) := Coarse.of_bounded (fun x => hf _)
-  have cg : Coarse (fun x => -g |x|) := Coarse.of_bounded (C := B) (by simpa using fun x => hg |x|)
+  have cg : Coarse (fun x => - g |x|) := Coarse.of_bounded (C := B) (by simpa using fun x => hg |x|)
   convert (((coarse_linear_abs b).add cst).add cf).add cg using 1
   ext x
   rw [eq]
@@ -154,9 +152,7 @@ lemma coarse_summable {A : PP → ℝ} (h : Summable A) :
 
 /-- Amplitude with power cutoff 2. -/
 def cut (S : Set Nat.Primes) (b : Nat.Primes → ℕ → ℝ) : PP → ℝ :=
-  {q : PP | q.p ∈ S ∧ q.k ≤ 2}.indicator
-    (fun q => logPrime q.p * exp (-q.y/2) * b q.p q.k)
-
+  {q : PP | q.p ∈ S ∧ q.k ≤ 2}.indicator (fun q => logPrime q.p * exp (-q.y / 2) * b q.p q.k)
 
 lemma transform_cut (S : Set Nat.Primes) (b : Nat.Primes → ℕ → ℝ) (x : ℝ) :
     transform (cut S b) |x| = ramps S b x := by
@@ -216,10 +212,11 @@ lemma summable_correction {T : Table} {b : Nat.Primes → ℕ → ℝ} (h : Agre
       indicator_of_mem (show q ∈ {q : PP | q.p ∈ S ∧ q.k ≤ 2}ᶜ from hs) T.a
     rw [Table.ampl, e, cut, indicator_of_notMem (by exact hs), Table.ampl, zero_sub]
 
-theorem coarse_ramps {T : Table} {η : ℝ} {m : ℕ} (h : Completion T η m)
+theorem coarse_ramps
+    {T : Table} {η : ℝ} {m : ℕ} (h : Completion T η m)
     {b : Nat.Primes → ℕ → ℝ} (hb : Agrees T b)
-    {S : Set Nat.Primes} (hS : Sᶜ.Finite) :
-    Coarse (fun x => ramps S b x - η * polar x + m*x^2/2) := by
+    {S : Set Nat.Primes} (hS : Sᶜ.Finite)
+    : Coarse (fun x => ramps S b x - η * polar x + m * x ^ 2 / 2) := by
   convert (coarse_full h).add (coarse_summable (summable_correction hb hS)) using 1
   ext x
   rw [transform_sub, transform_cut]

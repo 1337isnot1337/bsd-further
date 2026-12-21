@@ -21,4 +21,4 @@ theorem octagon [Might] [Analytic.Lantern] : Octagon := by
   apply Frond.octagon_of
   intro r ad
   obtain ⟨w⟩ := Facet.fern r ad
-  exact ⟨w,w.realizes⟩
+  exact ⟨w, w.realizes⟩

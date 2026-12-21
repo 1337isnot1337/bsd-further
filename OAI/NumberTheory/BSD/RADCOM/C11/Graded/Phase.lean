@@ -22,21 +22,20 @@ open scoped Topology
 variable {P ι : Type*} {L : ι → Type*} {M : Type*}
 
 @[expose]
-def phase {V : Type*} (d : Deg M (P → V)) (p : P) : Deg M V :=
-  d.map fun g => g p
+def phase {V : Type*} (d : Deg M (P → V)) (p : P) : Deg M V := d.map fun g => g p
 
 variable {u : Ultrafilter ι} {B : Blocks} {v : Dims B}
-variable {rep : (∀ i, L i) → M → Prop} {xs : ∀ i, L i} {x : M}
-  {d : ∀ i, Deg (L i) (P → Form v)} {D : Deg M (P → Form v)}
+variable
+  {rep : (∀ i, L i) → M → Prop} {xs : ∀ i, L i} {x : M} {d : ∀ i, Deg (L i) (P → Form v)}
+  {D : Deg M (P → Form v)}
 
 local notation "tr" => Form.dot 1
 
-structure PhaseBound (u : Ultrafilter ι)
-    (d : ∀ i, Deg (L i) (P → Form v)) : Prop where
+structure PhaseBound (u : Ultrafilter ι) (d : ∀ i, Deg (L i) (P → Form v)) : Prop where
   bdd (p : P) : VRelaxBdd u (fun i => (d i).phase p)
-  trace (p q : P) : ∀ᶠ i in u, ∀ ⦃x⦄, (d i).Reg x →
-    tr ((d i).deg x p) = tr ((d i).deg x q)
-
+  trace (p q : P)
+    : ∀ᶠ i in u, ∀ ⦃x⦄, (d i).Reg x →
+      tr ((d i).deg x p) = tr ((d i).deg x q)
 
 lemma PhaseBound.trace_ev (h : PhaseBound u d) (p q : P)
     (ev : ∀ᶠ i in u, (d i).Reg (xs i)) :
@@ -60,7 +59,6 @@ lemma PhaseBound.finite_limit (h : PhaseBound u d) (p : P)
   choose t ht using fun q => (h.bdd q).finite_limit ev tendsto_const_nhds Form.pd_one
     ⟨_,(hc.and (h.trace_ev p q ev)).mono fun _ hi => hi.1.trans_eq hi.2⟩
   exact ⟨_,tendsto_pi_nhds.mpr ht⟩
-
 
 lemma PhaseBound.finite_limit_of_phase (h : PhaseBound u d) (p : P)
     (ev : ∀ᶠ i in u, (d i).Reg (xs i))

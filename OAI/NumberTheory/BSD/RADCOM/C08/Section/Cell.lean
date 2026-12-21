@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
@@ -21,9 +22,10 @@ the price comparison across tapes.
 namespace OAI.NumberTheory.BSD.RADCOM.Kernel.Normal
 open Sheet OAI.NumberTheory.HeckeWeil.AR C09.SoftHard
 
-variable {W : Coh} [W.Core] {G : QGroup} {R : Rotor W G} {T : Kernel W G}
-  [R.KernelRules] [R.FocusRules] [R.GainRules]
-  [R.action.Basic] [R.action.Scaling]
+variable
+  {W : Coh} [W.Core]
+  {G : QGroup} {R : Rotor W G} {T : Kernel W G}
+  [R.KernelRules] [R.FocusRules] [R.GainRules] [R.action.Basic] [R.action.Scaling]
 
 omit [R.GainRules] in
 /-- A profile realizing a weight to a quadratic precision in rank and cost. -/

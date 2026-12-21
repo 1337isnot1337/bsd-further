@@ -24,13 +24,11 @@ variable {C : Tariff K} {r : ℝ} {s : Finset Plane} {g h : Gen K R} {c d : ℝ}
 namespace Ctx
 
 /-- Context matrix reducing test of product to test of right factor. -/
-def tensorIn (g : Gen K R) (A : Matrix X (R × D) K) :
-    Matrix (X × Option g.X) D K :=
+def tensorIn (g : Gen K R) (A : Matrix X (R × D) K) : Matrix (X × Option g.X) D K :=
   Matrix.of fun i j => i.2.elim 0 fun x => ∑ᶠ k, A i.1 (k, j) * g.T k x
 
 /-- Context bypass tensor. -/
-def tensorElse (g : Gen K R) (B : X → K) (i : X × Option g.X) :=
-  if i.2 = none then B i.1 else 0
+def tensorElse (g : Gen K R) (B : X → K) (i : X × Option g.X) := if i.2 = none then B i.1 else 0
 
 lemma test_prod (P : Price Site C) (r : ℝ) (s : Finset Plane)
     (V : View Site X) u A B (g : Gen K R) (j : Gen K D) c :

@@ -14,16 +14,18 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.ST.Coset
 open Set Function Filter Topology
 
-/-- Choose preimages measurably for a continuous map from a
-compact metric space. -/
-theorem compact_inverse {A B : Type*} [MetricSpace A] [CompactSpace A] [Nonempty A]
-    [MeasurableSpace A] [BorelSpace A] [TopologicalSpace B] [T2Space B]
-    [MeasurableSpace B] [BorelSpace B]
-    {f : A → B} (hf : Continuous f) :
-    ∃ g : B → A, Measurable g ∧ ∀ x, f (g (f x)) = f x := by
+/--
+Choose preimages measurably for a continuous map from a
+compact metric space.
+-/
+theorem compact_inverse
+    {A B : Type*} [MetricSpace A] [CompactSpace A] [Nonempty A] [MeasurableSpace A] [BorelSpace A]
+    [TopologicalSpace B] [T2Space B] [MeasurableSpace B] [BorelSpace B]
+    {f : A → B} (hf : Continuous f)
+    : ∃ g : B → A, Measurable g ∧ ∀ x, f (g (f x)) = f x := by
   classical
   have := isCompact_iff_compactSpace.mp isCompact_cantorSet
-  obtain ⟨u,hu,hu'⟩ := exists_nat_bool_continuous_surjective_of_compact A
+  obtain ⟨u, hu, hu'⟩ := exists_nat_bool_continuous_surjective_of_compact A
   let v := u ∘ cantorSetHomeomorphNatToBool
   have hv : Continuous v := hu.comp cantorSetHomeomorphNatToBool.continuous
   let p : cantorSet → Set.range f := Set.rangeFactorization f ∘ v
@@ -39,21 +41,26 @@ theorem compact_inverse {A B : Type*} [MetricSpace A] [CompactSpace A] [Nonempty
     have e : (fun y => (k y).val) ⁻¹' Set.Iic t = p '' (Subtype.val ⁻¹' Set.Iic t) := by
       ext y
       constructor
-      · exact fun h => ⟨k y,h,hk y⟩
-      · rintro ⟨x,hx,rfl⟩
+      · exact fun h => ⟨k y, h, hk y⟩
+      · rintro ⟨x, hx, rfl⟩
         show (k (p x)).val ≤ t
         exact le_trans (b := x.val) (hk' (p x) (show p x = p x from rfl)) hx
     rw [e]
     exact (hp.isClosedMap _ (isClosed_Iic.preimage continuous_subtype_val)).measurableSet
-  refine ⟨_, (hv.measurable.comp mk).dite (measurable_const (a := Classical.ofNonempty))
-    (isCompact_range hf).measurableSet, fun x => ?_⟩
+  refine ⟨
+    _,
+    (hv.measurable.comp mk).dite (measurable_const (a := Classical.ofNonempty))
+      (isCompact_range hf).measurableSet,
+    fun x => ?_
+  ⟩
   rw [dite_eq_left (Set.mem_range_self _)]
   exact congrArg Subtype.val (show p (k _) = Set.rangeFactorization f x from hk _)
 
 section Cosets
 
-variable {G : Type*} [MetricSpace G] [Group G] [IsTopologicalGroup G]
-  [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+variable
+  {G : Type*} [MetricSpace G] [Group G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+  [BorelSpace G]
 
 lemma inverse_representative (K : Subgroup G) (hK : IsClosed (K : Set G)) :
     ∃ f : G ⧸ K → G, Measurable f ∧ ∀ g : G, f (QuotientGroup.mk g) * g ∈ K := by

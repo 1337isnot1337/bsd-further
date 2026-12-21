@@ -13,7 +13,9 @@ open Ob Arr Cut
 variable {C : Sheet} [C.Ab]
 
 def narrowIncl (C : Sheet) [C.Ab] (P : C.Ob → Prop) [Wide P] : (C.narrow P).Map C :=
-  Sheet.Map.ofTotal Ob.widen Arr.widen (fun _ => rfl) (fun _ => rfl)
+  Sheet.Map.ofTotal Ob.widen Arr.widen
+    (fun _ => rfl)
+    (fun _ => rfl)
     (fun _ => rfl)
     (fun _ _ _ => rfl)
     (fun _ _ _ => rfl)
@@ -34,9 +36,12 @@ instance : (ι).PP where
   map f U _ _ _ := widen_map f U
   comap f U _ _ _ := widen_comap f U
 
-@[simp] theorem narrowIncl_ob (X : (D).Ob) : (ι).ob X = X.widen := rfl
-@[simp] theorem narrowIncl_arr (f : (D).Arr) : (ι).arr f = f.widen := rfl
-@[simp] theorem narrowIncl_cut (U : (D).Cut) : (ι).cut U = U.widen := rfl
+@[simp]
+theorem narrowIncl_ob (X : (D).Ob) : (ι).ob X = X.widen := rfl
+@[simp]
+theorem narrowIncl_arr (f : (D).Arr) : (ι).arr f = f.widen := rfl
+@[simp]
+theorem narrowIncl_cut (U : (D).Cut) : (ι).cut U = U.widen := rfl
 
 instance : (ι).StrictAdd where
   zero := rfl
@@ -49,14 +54,15 @@ instance : (ι).Faithful := ⟨fun _ _ _ h => Arr.widen_injective h⟩
 instance : (ι).Reflects := ⟨fun _ _ _ _ _ => id⟩
 
 instance : (ι).Full where
-  surj X Y _ _ g h :=
-    ⟨g.narrow (by rw [h.src]; exact X.widen_property) (by rw [h.tgt]; exact Y.widen_property),
-     widen_on.mp h, rfl⟩
+  surj X Y _ _ g h := ⟨
+    g.narrow (by rw [h.src]; exact X.widen_property) (by rw [h.tgt]; exact Y.widen_property),
+    widen_on.mp h,
+    rfl
+  ⟩
 
 variable [C.Tensor] [WideTensor P]
 
-theorem narrowIncl_strictData : (ι).StrictData :=
-  (ι).strictData rfl Arr.widen_mul widen_swap
+theorem narrowIncl_strictData : (ι).StrictData := (ι).strictData rfl Arr.widen_mul widen_swap
 
 instance : (ι).Sym := narrowIncl_strictData.sym
 instance : (ι).StrictMul := narrowIncl_strictData.strictMul

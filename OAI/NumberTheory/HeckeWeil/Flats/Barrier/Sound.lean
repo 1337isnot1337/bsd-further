@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Barrier.Bit
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Pure
@@ -23,8 +24,7 @@ variable {H : ExactPrice (Point k) ℚ}
 /-- Realization by a pure-operation kernel applied to a cheap input. -/
 def Trace (H : ExactPrice (Point k) ℚ) (V : View (Point k) X) (f : X → ℚ) (a : ℝ) : Prop :=
   ∃ (Z : Type) (_ : Fintype Z) (U : View (Point k) Z) (T : Z → ℚ) (F : X × Z → ℚ),
-    H.book.vval U T ≤ bit a ∧ (V.prod U).Pure F ∧
-    ∀ x, (∑ z, T z * F (x, z)) = f x
+    H.book.vval U T ≤ bit a ∧ (V.prod U).Pure F ∧ ∀ x, (∑ z, T z * F (x, z)) = f x
 
 namespace Trace
 variable {f g : X → ℚ} {a b : ℝ}

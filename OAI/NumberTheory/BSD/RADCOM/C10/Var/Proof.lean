@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Service
@@ -19,15 +20,14 @@ namespace Walk
 open Filter Topology DualVar Drift OAI.NumberTheory.HeckeWeil.AR
 open scoped RealInnerProductSpace
 
-variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
-  [Finite D] {G : Sheet} [G.Length]
+variable
+  {s : Kit} {Ω : Samples} {D C : Type} {a : D → C} [Finite D]
+  {G : Sheet} [G.Length]
   {N I J : Type} [Fintype N] [Fintype I] [Fintype J]
 
 /-- Clamp vertical pressure by penalties. -/
-def restrict (K T : G.Cut) (o : Offer D G.Cut J) (r : ℝ) :
-    Offer D G.Cut ((J ⊕ Unit) ⊕ Unit) :=
+def restrict (K T : G.Cut) (o : Offer D G.Cut J) (r : ℝ) : Offer D G.Cut ((J ⊕ Unit) ⊕ Unit) :=
   ⟨o.rate + r, (o.pen.push r K).push r T, o.twist⟩
-
 
 variable {K T : G.Cut} {B : N → G.Cut}
 
@@ -53,7 +53,6 @@ lemma restrict_gain (H : QCol D → Deg G.Cut ℝ) (m : Move N)
   simp [gain, restrict, Fintype.sum_sum_type, hK, hT, delta, deltaAt]
   ring
 
-
 namespace World
 variable (w : World s Ω a G)
 
@@ -76,10 +75,9 @@ lemma restrict_cost (hK : w.v.Reg K) (hT : w.v.Reg T) (hle : K ≤ T)
   simp only [Deg.clamped, Deg.clampedObj, restrict,
     sub_sub_sub_cancel_right, add_right_comm o.rate r (-w.c)]
 
-
-variable [s.Law] [s.FirstVar] [s.PosReturn] [s.EndpointLaw]
-  [Finite C] [Nonempty D] {U : Ultrafilter (HMat D)} {k : w.r.Idx}
-  [LinearOrder N] [OrderBot N] [OrderTop N] [Nontrivial N]
+variable
+  [s.Law] [s.FirstVar] [s.PosReturn] [s.EndpointLaw] [Finite C] [Nonempty D]
+  {U : Ultrafilter (HMat D)} {k : w.r.Idx} [LinearOrder N] [OrderBot N] [OrderTop N] [Nontrivial N]
 
 lemma generic (F : w.frame k) (hk : K = w.r.eval k F.K) (ht : T = w.r.eval k F.T)
     {m : I → Move N} {t} (hm : DualVar.Path m t)
@@ -111,7 +109,6 @@ lemma generic (F : w.frame k) (hk : K = w.r.eval k F.K) (ht : T = w.r.eval k F.T
 
 end World
 
-
 lemma average {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {O : Set E} {F : E → E} {c : E → ℝ}
     {α : Type*} [Fintype α] [Nonempty α] (d : E → ℝ) (e : α → E → ℝ)
@@ -126,13 +123,12 @@ lemma average {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
       Nat.card_eq_fintype_card]
     field_simp
 
-
 namespace World
 
-variable (w : World s Ω a G)
-  [s.Law] [s.FirstVar] [s.PosReturn] [s.EndpointLaw]
-  [Finite C] [Nonempty D] {k : w.r.Idx}
-  [LinearOrder N] [OrderBot N] [OrderTop N] [Nontrivial N]
+variable
+  (w : World s Ω a G)
+  [s.Law] [s.FirstVar] [s.PosReturn] [s.EndpointLaw] [Finite C] [Nonempty D]
+  {k : w.r.Idx} [LinearOrder N] [OrderBot N] [OrderTop N] [Nontrivial N]
 
 lemma final_bound (F : w.frame k) (hk : K = w.r.eval k F.K) (ht : T = w.r.eval k F.T)
     {m : I → Move N} {t} (hm : DualVar.Path m t)
@@ -158,11 +154,10 @@ lemma final_bound (F : w.frame k) (hk : K = w.r.eval k F.K) (ht : T = w.r.eval k
 end World
 end Walk
 
-
 open Walk
 
-theorem var_law (s : Kit) [s.Law] [s.FirstVar] [s.Recovery]
-    [s.PosReturn] [s.EndpointLaw] : s.Var := by
+theorem var_law (s : Kit) [s.Law] [s.FirstVar] [s.Recovery] [s.PosReturn] [s.EndpointLaw]
+    : s.Var := by
   constructor
   intro Ω D C _ _ _ a G _ _ r R host S K T M f g hr hf h hm h0 hb
   obtain ⟨k, e, he⟩ := hf
@@ -172,7 +167,6 @@ theorem var_law (s : Kit) [s.Law] [s.FirstVar] [s.Recovery]
   intro Y hy N I J _ _ _ _ _ _ _ t m B o hp hB ho
   let w : World s Ω a G := ⟨r, R, host, hr, Kit.Recovery.out hr, g, Y, hy⟩
   exact w.final_bound (k := k) (F.lift e) (he K).symm (he T).symm hp hB ho
-
 
 public theorem varService [ReturnService] [EndpointService] : VarService where
   out s _ _ _ := by

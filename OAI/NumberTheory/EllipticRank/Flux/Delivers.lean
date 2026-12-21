@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Flux.Action
 public import OAI.NumberTheory.EllipticRank.Flux.Mesh
@@ -24,8 +25,8 @@ namespace Menu
 variable (d : Menu p)
 
 /-- For each menu: band, compile, apply veto and XTR, get delivery. -/
-theorem delivers (pt : Plate.Theorem) (xt : Solver) (r : p.toRequest.Setup)
-    (t : Template m.C) : d.Delivery t := by
+theorem delivers (pt : Plate.Theorem) (xt : Solver) (r : p.toRequest.Setup) (t : Template m.C)
+    : d.Delivery t := by
   obtain ⟨b⟩ := d.band
   obtain ⟨k⟩ := pt b.plate
   let w : b.Port := ⟨k⟩

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Divisor
@@ -20,26 +21,21 @@ variable (K : Type*) [Field K] [NumberField K]
 variable (S : Finset Nat.Primes) (n : Nat.Primes → ℕ)
 
 /-- Log integral modulus as a divisor. -/
-def modulus : Divisor K :=
-  ∑ p ∈ S, n p • (arch (log p.val) - prin (p.val : K))
+def modulus : Divisor K := ∑ p ∈ S, n p • (arch (log p.val) - prin (p.val : K))
 
-theorem modulus_deg :
-    (modulus K S n).deg = ∑ p ∈ S, n p * log p.val := by
+theorem modulus_deg : (modulus K S n).deg = ∑ p ∈ S, n p * log p.val := by
   simp only [modulus, deg_sum]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [← degree_apply, map_nsmul, degree_apply, deg_sub, deg_arch, deg_prin, sub_zero, nsmul_eq_mul]
 
-theorem modulus_arch (σ : Arch K) :
-    modulus K S n (.arch σ) = 0 := by
-  simp [modulus, prin_apply]
+theorem modulus_arch (σ : Arch K) : modulus K S n (.arch σ) = 0 := by simp [modulus, prin_apply]
 
-theorem modulus_fin {p : Nat.Primes} (e : FinEmb K p) :
-    modulus K S n (.fin ⟨p,e⟩) = if p ∈ S then n p * log p.val else 0 := by
-  simp only [modulus, Divisor.sum_apply, nsmul_apply, Divisor.sub_apply, arch_fin,
-    prin_apply, Place.fin_abs,
-    map_natCast, zero_sub, nsmul_eq_mul]
-  have h (q : Nat.Primes) :
-      ↑(n q) * (-log ‖(q.val : Cp p)‖) = if q = p then n p * log p.val else 0 := by
+theorem modulus_fin {p : Nat.Primes} (e : FinEmb K p)
+    : modulus K S n (.fin ⟨p, e⟩) = if p ∈ S then n p * log p.val else 0 := by
+  simp only [modulus, Divisor.sum_apply, nsmul_apply, Divisor.sub_apply, arch_fin, prin_apply,
+    Place.fin_abs, map_natCast, zero_sub, nsmul_eq_mul]
+  have h (q : Nat.Primes)
+      : ↑(n q) * (- log ‖(q.val : Cp p)‖) = if q = p then n p * log p.val else 0 := by
     split
     · subst q
       rw [cp_norm_p, log_inv, neg_neg]

@@ -14,8 +14,8 @@ variable {I : Type}
 /-! ### Polarization of rank-one tests -/
 
 def polar : QCol I →ₗ[ℝ] QCol I →ₗ[ℝ] HMat I :=
-  (2⁻¹ : ℝ) • QMat.crossLinear.compl₁₂ QMat.adjLinearEquiv.toLinearMap
-    QMat.adjLinearEquiv.toLinearMap
+  (2⁻¹ : ℝ)
+    • QMat.crossLinear.compl₁₂ QMat.adjLinearEquiv.toLinearMap QMat.adjLinearEquiv.toLinearMap
 
 lemma polar_mat (x y : QCol I) :
     (polar x y).mat = (2⁻¹ : ℝ) • (x * y.adj + y * x.adj) := by
@@ -76,8 +76,7 @@ lemma polar_abs_aux {e : QEuler I} {X Y A B : HMat I} {ε : ℝ} (hε : 0 ≤ ε
 
 /-! ### Coordinate probes -/
 
-def z (i : I) (a : Side) : QCol (I × Bool) :=
-  QMat.single (i, a.1) () (qb a.2)
+def z (i : I) (a : Side) : QCol (I × Bool) := QMat.single (i, a.1) () (qb a.2)
 
 lemma norm_z (i : I) (a : Side) : ‖z i a‖ = 1 := by rw [z, QMat.norm_single, qb.norm_eq_one]
 
@@ -263,8 +262,8 @@ lemma coeff_reindex (a b c d : Side) (e : Equiv.Perm I) (i j k l : I) :
 include hc
 
 /-- Tensor estimate (A2). -/
-public theorem diff_bound (x y : QCol (I × Bool)) :
-    |P.diff I x.cov y.cov| ≤ 2^18 * P.err * (mass x y + charge x y) := by
+public theorem diff_bound (x y : QCol (I × Bool))
+    : |P.diff I x.cov y.cov| ≤ 2 ^ 18 * P.err * (mass x y + charge x y) := by
   rw [expansion]
   exact tensor_bound _ _ hp.err_nonneg _ (coeff_upper hp hc) (support hp hc) (coeff_reindex hp)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Clamp
@@ -52,9 +53,8 @@ private lemma hypocompact (d : ℕ → Deg C.Cut ℝ) {U} (hd : ∀ n, (d n).Ful
 
 namespace Trial
 
-variable [C.Linear KB] {V : C.Ob}
-  {I Λ : Type} [Fintype I] (g : Grid V I Λ)
-  {A : Atlas I Λ} {x : I → ℤ}
+variable
+  [C.Linear KB] {V : C.Ob} {I Λ : Type} [Fintype I] (g : Grid V I Λ) {A : Atlas I Λ} {x : I → ℤ}
 
 def degree (T : Trial A x) : Deg C.Cut ℝ where
   Reg Y := Y ≤ V.full

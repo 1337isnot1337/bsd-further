@@ -26,8 +26,7 @@ variable {S : Type} {p : Ice S ℚ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {f : E → S}
 
-def Plane (p : Ice S ℚ) (f : E → S) : Prop :=
-  ∀ x y, p.dist (f x) (f y) = dist x y
+def Plane (p : Ice S ℚ) (f : E → S) : Prop := ∀ x y, p.dist (f x) (f y) = dist x y
 
 def Tight (p : Ice S ℚ) (f : E → S) : Prop :=
   p.Plane f ∧ ∀ q : Ice S ℚ, q.Plane f → q.width ≤ p.width → q.width = p.width

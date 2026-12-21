@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.RealService
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
@@ -11,14 +12,16 @@ universe u
 
 section
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
-  {W T D : Coh} [W.Here] [T.Here] [D.Here]
+variable
+  [UPTheory]
+  {ι : Type u} [Small.{1} ι]
+  {U : Ultrafilter ι} {W T D : Coh} [W.Here] [T.Here] [D.Here]
   {F : W.Strong T} {L : Joint U T D} [Shifted L]
-  {G : QGroup} {P γ : Type} [Zero P] [Finite γ] {f : D.G.Fil γ}
-  {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P}
-  {w : Words f.base P} {w' : Words f.gr P}
-  [FreeUl U] [F.Here]
-  {Φ : CoreAction W G} [Φ.Optimal] {M : Rig F L Φ} [BareTheory.{u}]
+  {G : QGroup} {P γ : Type} [Zero P] [Finite γ]
+  {f : D.G.Fil γ} {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P} {w : Words f.base P}
+  {w' : Words f.gr P} [FreeUl U] [F.Here]
+  {Φ : CoreAction W G} [Φ.Optimal]
+  {M : Rig F L Φ} [BareTheory.{u}]
 
 private lemma RealStep.splitReady (h : RealStep f t σ w w' r r')
     (hs : ∀ p z, σ (t p z) = z.R • σ p) (hr : r.Ready M) :
@@ -42,19 +45,32 @@ private lemma RealStep.splitReady (h : RealStep f t σ w w' r r')
 
 end
 
-public theorem powerRealProvider [UPTheory] [BareTheory.{u}]
-    [Deg.CompareSheet] [Coh.ChartTheory] : PowerRealService.{u} where
-  grade {ι} _ {U} _ {W T D} _ _ _ {F} _ {L} _ {G Φ} _ {M P γ} _ _ _
-      {β t X f σ w w' c c' r v} hb ht hz hs law hf hg hc sim ready := by
+public theorem powerRealProvider [UPTheory] [BareTheory.{u}] [Deg.CompareSheet] [Coh.ChartTheory]
+    : PowerRealService.{u} where
+  grade
+      {ι} _
+      {U} _
+      {W T D} _ _ _
+      {F} _
+      {L} _
+      {G Φ} _
+      {M P γ} _ _ _
+      {β t X f σ w w' c c' r v}
+      hb ht hz hs law hf hg hc sim ready := by
     have e := hg.base
     subst X
     obtain ⟨r', h⟩ := RealStep.exists_step sim.valid sim.agrees law hg hz
-    exact ⟨r', v.grade f, {
+    exact ⟨
+      r',
+      v.grade f,
+      {
         valid := h.valid
         vis := sim.vis.grade hg
         agrees := h.agreement
         prefixes := h.prefixes ht sim.prefixes
         compared := h.compared hf.chainable hb sim.vis hc sim.compared
-      }, h.splitReady hs ready⟩
+      },
+      h.splitReady hs ready
+    ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11

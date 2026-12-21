@@ -18,8 +18,8 @@ lemma Quiet.full {K : Type} [Field K] (T : Tariff K) [Quiet T] : T.Full :=
 
 instance {S A : Type} [One A] : Finite (1 : Feature S A).X := inferInstanceAs (Finite Unit)
 
-instance {S A : Type} [Mul A] (F G : Feature S A) [Finite F.X] [Finite G.X] :
-    Finite (F * G).X := inferInstanceAs (Finite (F.X × G.X))
+instance {S A : Type} [Mul A] (F G : Feature S A) [Finite F.X] [Finite G.X] : Finite (F * G).X :=
+  inferInstanceAs (Finite (F.X × G.X))
 
 lemma iSup_add_ereal {ι : Sort*} (f : ι → EReal) (a : EReal) :
     (⨆ i, f i) + a = ⨆ i, (f i + a) := by

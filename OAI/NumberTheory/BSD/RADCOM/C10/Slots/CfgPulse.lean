@@ -16,25 +16,28 @@ def pulse (i : ι) (t : ℝ) : Cfg G ι → Pulse
   | .H q => .make q t
   | .V q z => .make (q * (z i).s) (z i).t
 
-@[simp] theorem pulse_blank (i : ι) (t : ℝ) : pulse (G := G) i t .blank = 0 := rfl
+@[simp]
+theorem pulse_blank (i : ι) (t : ℝ) : pulse (G := G) i t .blank = 0 := rfl
 
-@[simp] theorem pulse_H (i : ι) (t : ℝ) (q) :
-    pulse (G := G) i t (.H q) = .make q t := rfl
+@[simp]
+theorem pulse_H (i : ι) (t : ℝ) (q) : pulse (G := G) i t (.H q) = .make q t := rfl
 
-@[simp] theorem pulse_V (i : ι) (t : ℝ) (q) (z : ZSeq G ι) :
-    pulse i t (.V q z) = .make (q * (z i).s) (z i).t := rfl
+@[simp]
+theorem pulse_V (i : ι) (t : ℝ) (q) (z : ZSeq G ι)
+    : pulse i t (.V q z) = .make (q * (z i).s) (z i).t :=
+  rfl
 
 variable (x : Cfg G ι)
 
-@[simp] theorem q_pulse (i : ι) (t : ℝ) : (x.pulse i t).q = x.actual i := by
+@[simp]
+theorem q_pulse (i : ι) (t : ℝ) : (x.pulse i t).q = x.actual i := by cases x <;> rfl
+
+@[simp]
+theorem pulse_comp (f : κ → ι) (j : κ) (t : ℝ) : (x.comp f).pulse j t = x.pulse (f j) t := by
   cases x <;> rfl
 
-@[simp] theorem pulse_comp (f : κ → ι) (j : κ) (t : ℝ) :
-    (x.comp f).pulse j t = x.pulse (f j) t := by
-  cases x <;> rfl
-
-theorem pulse_eq_of_isH (U : Ultrafilter ι) (h : x.IsH) (i : ι) (t : ℝ) :
-    x.pulse i t = .make (x.value U) t := by
+theorem pulse_eq_of_isH (U : Ultrafilter ι) (h : x.IsH) (i : ι) (t : ℝ)
+    : x.pulse i t = .make (x.value U) t := by
   cases x with
   | blank => exact (Pulse.make_zero t).symm
   | H => rfl

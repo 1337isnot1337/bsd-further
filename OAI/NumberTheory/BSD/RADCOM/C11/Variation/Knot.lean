@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Plan
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Endgame
@@ -36,15 +37,13 @@ variable (s : Plan L D)
 abbrev Plane := ℝ × ℝ
 
 def line : Plane →L[ℝ] Position D :=
-  ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight s.x).prod
-    (ContinuousLinearMap.snd ℝ ℝ ℝ)
+  ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight s.x).prod (ContinuousLinearMap.snd ℝ ℝ ℝ)
 
 lemma line_eq (p) : s.line p = (p.1 • s.x, p.2) := rfl
 
-def arrow (i : s.Bin) (j : s.Edge) : Plane := ((2:ℝ)⁻¹, -s.z i j)
+def arrow (i : s.Bin) (j : s.Edge) : Plane := ((2 : ℝ)⁻¹, - s.z i j)
 
-def E (i : s.Bin) (j : s.Edge) (p : Position D) :=
-  s.k.jump j * s.hard p i j
+def E (i : s.Bin) (j : s.Edge) (p : Position D) := s.k.jump j * s.hard p i j
 
 lemma line_deriv {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {f : V → ℝ} {x} (h : DifferentiableAt ℝ f x) (v) :
@@ -61,8 +60,7 @@ lemma smooth_ct (i) : ContDiff ℝ 1 (fun p => s.smooth p i) := by
 def differential (p) (i) := fderiv ℝ (fun r => s.smooth r i) p (s.flow i 0)
 
 /-- Smooth part of (F4) after width limit. -/
-def bulk (p) :=
-  s.due p + ∑ i, (s.differential p i - s.smooth p i * s.rent i 0)
+def bulk (p) := s.due p + ∑ i, (s.differential p i - s.smooth p i * s.rent i 0)
 
 lemma differential_eq (p i) :
     s.differential p i =
@@ -232,7 +230,6 @@ lemma estimate (fin : FiniteBalance.{u}) : s.Estimate := by
 end Valid
 end Plan
 
-public theorem knotTheorem (fin : FiniteBalance.{u}) : KnotTheorem.{u} :=
-  fun _ h => h.estimate fin
+public theorem knotTheorem (fin : FiniteBalance.{u}) : KnotTheorem.{u} := fun _ h => h.estimate fin
 
 end OAI.NumberTheory.BSD.RADCOM.Variation

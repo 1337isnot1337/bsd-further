@@ -15,9 +15,11 @@ universe u
 variable [Coh.ChartTheory] [Deg.CompareSheet]
 
 section
-variable {D : Coh} [D.Here] {γ : Type} [Fintype γ] {f : D.G.Fil γ}
-  {s : γ → ℝ} {β : ℝ} {A B : D.C.Ob} {d d' : Deg D.G.Cut ℝ}
-  {v v' : Set D.G.Cut} {c c' : ℝ}
+variable
+  {D : Coh} [D.Here]
+  {γ : Type} [Fintype γ]
+  {f : D.G.Fil γ} {s : γ → ℝ} {β : ℝ} {A B : D.C.Ob} {d d' : Deg D.G.Cut ℝ} {v v' : Set D.G.Cut}
+  {c c' : ℝ}
 
 private lemma BundleGrade.compared (h : BundleGrade f s A B) (hc : f.Chainable)
     (hd : d.Law) (hf : d.Filters f) (hd' : d'.Same (d.gradeFil f s))
@@ -53,13 +55,14 @@ private lemma BundleGrade.compared (h : BundleGrade f s A B) (hc : f.Chainable)
 
 end
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
-  {W T D : Coh} [W.Here] [T.Here] [D.Here]
+variable
+  [UPTheory]
+  {ι : Type u} [Small.{1} ι]
+  {U : Ultrafilter ι} {W T D : Coh} [W.Here] [T.Here] [D.Here]
   {F : W.Strong T} {L : Joint U T D} [Shifted L]
-  {G : QGroup} {P γ : Type} [Zero P] [Fintype γ] {f : D.G.Fil γ}
-  {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P}
-  {w : Words f.base P} {w' : Words f.gr P}
-  [FreeUl U] [Pack.Theory.{u}]
+  {G : QGroup} {P γ : Type} [Zero P] [Fintype γ]
+  {f : D.G.Fil γ} {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P} {w : Words f.base P}
+  {w' : Words f.gr P} [FreeUl U] [Pack.Theory.{u}]
 
 lemma RealStep.compared {β : ℝ} {v : Vis f.base} {c c' : Corr P}
     (h : RealStep f t σ w w' r r') (hf : f.Chainable)

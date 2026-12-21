@@ -15,13 +15,11 @@ open scoped Topology
 
 open Sys Tympanum
 
-structure Monthly (p : Primes) (t : Primes → ℤ_[p]) (n : ℕ)
-    (d : GQ → Divs p) : Prop where
+structure Monthly (p : Primes) (t : Primes → ℤ_[p]) (n : ℕ) (d : GQ → Divs p) : Prop where
   smooth (g) : ∀ᶠ f in 𝓝 g, d f = d g
   agrees : ∀ᶠ q in cofinite, ∀ s, d (conjFr q s) = t q • Divs.coin p n
-  product (g h) (a b : ℤ_[p]) (da : d g = a • Divs.coin p n)
-      (db : d h = b • Divs.coin p n) :
-    (a*b) • Divs.coin p n = d (g*h) + chi p h • d (g*h⁻¹)
+  product (g h) (a b : ℤ_[p]) (da : d g = a • Divs.coin p n) (db : d h = b • Divs.coin p n)
+    : (a * b) • Divs.coin p n = d (g * h) + chi p h • d (g * h⁻¹)
 
 variable {p : Primes} {t : Primes → ℤ_[p]} {n : ℕ}
 

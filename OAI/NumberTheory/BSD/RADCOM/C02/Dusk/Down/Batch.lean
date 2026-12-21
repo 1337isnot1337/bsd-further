@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Raise
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Repeat
@@ -46,7 +47,6 @@ lemma radix_bound {B : ℤ} (pos : 0 < B) {N : ℕ} (u : Fin N → ℤ) (b : ∀
       rw [z,mul_zero,add_zero] at he
       exact he
 
-
 lemma radix_zero {B P Q : ℤ} (hp : 0 < P) (hb : 0 < B) {N : ℕ}
     (large : P * B^N ≤ Q)
     (z : Fin N → ℤ) (b : ∀ i, |z i| < P * B) (lo : ∀ i, P ∣ z i)
@@ -66,17 +66,16 @@ lemma radix_zero {B P Q : ℤ} (hp : 0 < P) (hb : 0 < B) {N : ℕ}
     exact (mul_lt_mul_of_pos_left bs hp).trans_le large)
   rw [hu, h ((mul_eq_zero.mp eq).resolve_left hp.ne'), mul_zero]
 
-variable {S : Scene} (F : Frame S) (p : Nat.Primes)
-  {K : Type} [Field K] [NumberField K] {α : Type}
-  (σ : K →+* Cp p)
-  (x y : F.M) (f : α → 𝓞 K)
-  (q k N B : ℕ)
-
+variable
+  {S : Scene} (F : Frame S)
+  (p : Nat.Primes)
+  {K : Type} [Field K] [NumberField K]
+  {α : Type}
+  (σ : K →+* Cp p) (x y : F.M) (f : α → 𝓞 K) (q k N B : ℕ)
 
 def res (q : ℕ) (a : α) (j : Tile.I K) : ZMod (p.val ^ q) := Tile.coord K (f a) j
 
-def agg : (Fin N → α) → 𝓞 K :=
-  ∑ i : Fin N, (B ^ i.val) • (f ∘ (· i))
+def agg : (Fin N → α) → 𝓞 K := ∑ i : Fin N, (B ^ i.val) • (f ∘ (· i))
 
 lemma agg_coord (a : Fin N → α) (j) :
     Tile.coord K (agg f N B a) j =
@@ -110,7 +109,6 @@ lemma determines (hb : 0 < B) (large : p.val^q * B^N ≤ p.val^k)
   · simp only [mul_sub,Finset.sum_sub_distrib]
     rw [← agg_coord, ← agg_coord]
     exact (ZMod.intCast_eq_intCast_iff_dvd_sub ..).mp (congrFun hi.symm j)
-
 
 variable [Finite α] [Nonempty α] [DigitAPI] {Ω : Set F.M} (sh : Shell p Ω)
 
@@ -158,7 +156,6 @@ lemma decode [ResidueAPI] (hb : 0 < B) (large : p.val^q * B^N ≤ p.val^k)
   rw [repeatBy_stamp,repeatBy_stamp]
   exact stamp_le_add _ _ _ (determines f hb large fit)
 
-
 omit [Finite α] [Nonempty α] [DigitAPI] in
 lemma Deal.repeatDeal {l m : Ledger S p α} {r : ℝ} (d : Deal l m r) (N : ℕ) :
     Deal (repeatBy (Fin N) l) (repeatBy (Fin N) m) (N * r) := by
@@ -174,7 +171,8 @@ lemma Deal.cancelDeal {l m : Ledger S p α} {r : ℝ} (hn : 0 < N)
   rw [Fintype.card_fin]
   exact d
 
-@[expose] public def blend (K : Type) [Field K] [NumberField K] (q k N : ℕ) : ℝ :=
+@[expose]
+public def blend (K : Type) [Field K] [NumberField K] (q k N : ℕ) : ℝ :=
   (Module.finrank ℚ K * q - q : ℝ) + Module.finrank ℚ K * (k / (N : ℝ))
 
 public lemma batch [ResidueAPI] [BranchAPI] [PayAPI] [Witt.RowAPI] [Witt.JetRowAPI]
