@@ -1,7 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Play
 public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Budget
-import OAI.NumberTheory.HeckeWeil.Money
 
 /-! Averaging transcript budget to derive finite search bound from a book. -/
 
@@ -103,8 +103,8 @@ lemma paid_nonneg : 0 ≤ S.paid :=
 
 lemma paid_le : S.paid ≤ S.W := by
   rw [paid_eq]
-  apply (mul_le_of_le_one_left _ (pow_le_one₀ (by money only [S.env.big])
-    (by money only [S.env.big]))).trans
+  apply (mul_le_of_le_one_left _ (pow_le_one₀ (by lcash only [S.env.big] unfold [η, δ])
+    (by lcash only [S.env.big] unfold [η, δ]))).trans
   · apply (mul_le_of_le_one_left _ (sub_le_self _ S.env.ηpos.le)).trans
     · exact mul_le_mul_of_nonneg_left
         (Finset.prod_le_prod₀ (fun _ _ => by positivity) (fun i _ => S.env.pop_hi i))
@@ -117,17 +117,20 @@ lemma paid_le : S.paid ≤ S.W := by
 lemma paid_ge : (1 - δ k 0.5) * S.W ≤ S.paid * (1 - η k) := by
   rw [paid_eq]
   let x := 1 - δ k 0.6
-  have nn : 0 ≤ x := by money only [S.env.big]
+  have nn : 0 ≤ x := by lcash only [S.env.big] unfold [η, δ]
   have np := mul_nonneg (show (0:ℝ) ≤ n by positivity) S.price_nonneg
-  have u : x ≤ 1 - δ k 0.9 := by money only [S.env.big]
-  have v : x ≤ 1 - η k := by money only [S.env.big]
+  have u : x ≤ 1 - δ k 0.9 := by lcash only [S.env.big] unfold [η, δ]
+  have v : x ≤ 1 - η k := by lcash only [S.env.big] unfold [η, δ]
   calc
     _ ≤ x ^ (g + 1 + (g + 1) + 2) * S.W := by
       apply mul_le_mul_of_nonneg_right _ S.W_nonneg
       unfold x
       rw [sub_eq_add_neg 1 (δ k 0.6)]
-      apply le_trans _ (one_add_mul_le_pow (by money only [S.env.big]) _)
-      money only [S.env.big, S.env.axes]
+      apply le_trans _ (one_add_mul_le_pow (by lcash only [S.env.big] unfold [η, δ]) _)
+      push_cast
+      have a : ((g:ℝ)+1+(g+1)+2) ≤ 8*(k:ℝ)^(0.001:ℝ) := by
+        linarith only [S.env.axis_bound, Nat.cast_nonneg (α := ℝ) g]
+      lcash only [a, S.env.big] unfold [δ]
     _ = x ^ (g + 1) * (x * (n * S.price * ∏ i, (x * K n j i))) * x := by
       rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ]
       unfold W weight OAI.NumberTheory.BSD.RADCOM.Find.Axis
@@ -147,8 +150,12 @@ lemma return_of_yield (ok : B.Ok j S.f)
     (high : S.root - δ k 0.1 ≤ B.yield j S.rent) :
     S.W * (S.root - δ k 0.05) ≤ S.value := by
   have slack : δ k 0.5 * S.root + δ k 0.1 + 2 * η k ≤ δ k 0.05 := by
-    money only [S.env.big, S.root_le.trans S.width]
-  have d : 0 ≤ δ k 0.1 := by money only [S.env.big]
+    apply add_le_halves
+    · apply add_le_halves
+      · lcash only [S.env.big, (growth S.env.big).2, S.root_le.trans S.width] unfold [δ]
+      · lcash only [S.env.big] unfold [δ]
+    · lcash only [S.env.big] unfold [η, δ]
+  have d : 0 ≤ δ k 0.1 := by lcash only [S.env.big] unfold [η, δ]
   have p : 0 ≤ S.paid * (1 - η k) :=
     mul_nonneg S.paid_nonneg (sub_nonneg.mpr S.env.ηlt.le)
   have le : S.paid * (1 - η k) ≤ S.W :=
