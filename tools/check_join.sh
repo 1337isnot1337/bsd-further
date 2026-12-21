@@ -35,6 +35,13 @@ echo "Aliases and TPM.supply are expanded. The comparison excludes provider inte
 # Route the arithmetic estimates to C09 and compare the combined rank provider.
 awk '
   BEGIN { r="OAI.NumberTheory.BSD.RADCOM."; j=r "Join." }
+  BEGIN {
+    c05="      (@_root_." j "C05."
+    split("PairCollapse Iteration VolumeCoupling WorldTransport Preparation Couple.Collapse Couple.Asymptote", steps, " ")
+    for (i in steps) couplingInternal[c05 steps[i] ")"]=1
+    split("Couple.SplitTheory Grid.SectionsTheory Grid.VolumeTheory Couple.AtomAPI Couple.VolumeDensity Couple.FiniteWitness", inputs, " ")
+    for (i in inputs) couplingInput[i]=c05 inputs[i] ")"
+  }
   # The nine intermediate Split tasks are ordinary theorems now. Retain
   # their external dependencies in first-use order, including VenueTask.
   /^public theorem / {
@@ -46,6 +53,8 @@ awk '
     scored+=scores
     higher=($3 ~ /[.]Join[.]AG[.]Cohigher$/)
     highers+=higher
+    couplingStep=("      (@_root_." $3 ")" in couplingInternal)
+    couplingSteps+=couplingStep
     threshold=($3 ~ /[.]Join[.]Energy[.]AdvancedEI[.][{]jv0[}]$/)
     thresholds+=threshold
     orchard=($3 ~ /[.]Join[.]Orchard[.](Dynamics|Retention|EnergyInput)[.]/)
@@ -82,6 +91,26 @@ awk '
   /[.]Join[.]Pen[.]FamilyService[)]$/ {
     if (mixed) { sub(/Pen[.]FamilyService/, "Pen.Laws"); print; mixedlaws++ }
     familyargs++; next
+  }
+  # Coupling now takes the six outside inputs of asymptote and collapse directly.
+  # Keep the shared sheet instance once and check the inputs against both proofs.
+  /[.]Join[.]HMat[.]RegionTheory[)]$/ && couplingStep { capargs++; next }
+  couplingStep {
+    if (/^      [(]@.*[)]$/) {
+      if ($0 in couplingInternal) couplingLinks++
+      else if ($0=="      (@_root_." j "Sheet.UPTheory)") couplingSheet++
+      else couplingUse[$0]++
+    }
+    next
+  }
+  $0 in couplingInternal {
+    if (!couplingArgs++) for (i=1; i<=6; i++) print couplingInput[i]
+    next
+  }
+  END {
+    if (couplingSteps!=7 || couplingLinks!=4 || couplingSheet!=3 || couplingArgs!=5) exit 1
+    if (length(couplingUse)!=6) exit 1
+    for (i=1; i<=6; i++) if (couplingUse[couplingInput[i]]!=(i==4 ? 2 : 1)) exit 1
   }
   # The swing and variation proofs apply the exact threshold bound directly.
   # Law.assemble now takes Clearance directly. Extraction uses the frame lemmas.

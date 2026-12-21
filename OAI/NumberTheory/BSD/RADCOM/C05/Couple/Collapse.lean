@@ -1,6 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Final
+public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Runs
+public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Response
+public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Padded
+public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldGood
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
 import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Binary
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldTail
@@ -265,23 +268,25 @@ theorem lex :
 
 end Roof
 
-public theorem collapse [AtomAPI]
-    [SectionsTheory] [VolumeTheory] : Collapse where
-  trail hp := ⟨World.tail _ _ hp.pad_sub,hp.pad_kind⟩
-  padded {_} _ {_} _ {Y} _ {p} hp {n} {W} runs := by
-    let r : Roof Y := {
-      W := W
-      p := p.pad
-      has := hp.pad_sub
-      L := p.run Y.k 0 n
-      runs := runs
-      s := fun a => Y.k.coord (p.axes n ∪ a)
-      shape := fun ha => by
-        rw [hp.run_shape, Y.k.coord_union ((hp.disjoint_axes_pad _).mono_right ha)]
-    }
-    have aeq (a) : (Y.k.coord a).Allows = Y.k.Allows a :=
-      funext fun _ => propext Kinds.allows_coord
-    refine ⟨r.padded, ?_, fun _ _ => rfl⟩
-    simpa only [r, Padded.CoupledLaws, Kinds.wall_coord, aeq] using r.lex
+public theorem collapse [T.Laws] [AtomAPI] [SectionsTheory] [VolumeTheory]
+    {p : Pairs} (hp : p.Valid Y.k Y.pool) {n : ℕ} {W : PadGrid T C}
+    (runs : W.Runs p.pad Y.toPadGrid (p.run Y.k 0 n))
+    : ∃ V : Padded T C,
+      V.CoupledLaws Y.k p n ⟨fun s => (Y.grid s).wall ∅, fun s t => Y.mul s t ∅ ∅⟩
+        ∧ ∀ s A, (V.X s A).rk = (W.grid s).vol (Y.k.coord (p.axes n ∪ s)) ∅ A := by
+  let r : Roof Y := {
+    W := W
+    p := p.pad
+    has := hp.pad_sub
+    L := p.run Y.k 0 n
+    runs := runs
+    s := fun a => Y.k.coord (p.axes n ∪ a)
+    shape := fun ha => by
+      rw [hp.run_shape, Y.k.coord_union ((hp.disjoint_axes_pad _).mono_right ha)]
+  }
+  have aeq (a) : (Y.k.coord a).Allows = Y.k.Allows a :=
+    funext fun _ => propext Kinds.allows_coord
+  refine ⟨r.padded, ?_, fun _ _ => rfl⟩
+  simpa only [r, Padded.CoupledLaws, Kinds.wall_coord, aeq] using r.lex
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Couple
