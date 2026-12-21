@@ -50,7 +50,7 @@ private theorem combine
       rw [← hc.over (.hor q) m, ← hp.tgt_hor]
       exact Pack.Graph.id _
 
-private theorem exists_fineLabel
+theorem exists_fineLabel
     [TensorPressureTheory] [OuterTheorem.{1}] [Split.RepSplitting (UP U (fun _ => W.N))]
     (hc : c.Good s) (hp : p.Valid R)
     : ∃ l, c.FineAction l ∧ FineWitness p l := by
@@ -58,9 +58,5 @@ private theorem exists_fineLabel
   obtain ⟨K, h, k⟩ := rot_split o hc hp
   obtain ⟨l, r, rfl⟩ := refines hc h
   exact ⟨l, combine hc hp r k⟩
-
-omit [UPTheory] in
-theorem refineThm [TensorPressureTheory] [OuterTheorem.{1}] : RefineThm where
-  refine_label hc hp := exists_fineLabel hc hp
 
 end OAI.NumberTheory.BSD.RADCOM.C12.CalBase

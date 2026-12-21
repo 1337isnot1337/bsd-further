@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Rigidity
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Accounts
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Rigid
+import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.AccountSound
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Score
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Propagate
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.ParaSym
@@ -144,17 +146,18 @@ private theorem thick_ball (ha : Accounts L d g) {p} (hp : p ∈ L.law.support) 
   apply ne_of_gt
   exact (Measure.mem_support_iff_forall _).mp hp _ (Metric.ball_mem_nhds p h)
 
-universe u
-
-public theorem calibrate [GaugesThm.{u}] [RigidityThm.{u}] : CalibrateThm.{u} where
-  calibrate hs hs' _ L _ _ hc hl hd pre out := by
-    obtain ⟨g, hg, ha⟩ := GaugesThm.exists_gauges hs hc hl hd
-    obtain ⟨R, hf⟩ := hg.exists_fineBound
-    obtain ⟨σ, hσ⟩ := hg.exists_score hf
-    have hr := RigidityThm.rigid hd hg ha hf hσ
-    obtain ⟨p, hp⟩ := Measure.nonempty_support (law_ne_zero hc L)
-    have e := score_norm hc hd hr hs' hl pre out hσ hp
-    subst σ
-    exact ⟨g, R, p, hg, ha, hf, hσ, hr, thick_ball ha hp⟩
+public theorem calibrate [CubeLaw] [One Z] {Out : D.G.Cut → Prop}
+    (hs : ∀ z, s z ≠ 0) (hs' : s 1 = 1) (hc : c.Good s) (hl : c.FineAction L)
+    (hd : d.Good L) (pre : c.Prefix Out) (out : ∀ J, Out (L.cut J)) :
+    ∃ g R l, Calibrated L d g s R l := by
+  obtain ⟨g, ha⟩ := exists_accounts hd
+  have hg := ha.sound hd hs hc hl
+  obtain ⟨R, hf⟩ := hg.exists_fineBound
+  obtain ⟨σ, hσ⟩ := hg.exists_score hf
+  have hr := rigid hd hg ha hf hσ
+  obtain ⟨p, hp⟩ := Measure.nonempty_support (law_ne_zero hc L)
+  have e := score_norm hc hd hr hs' hl pre out hσ hp
+  subst σ
+  exact ⟨g, R, p, hg, ha, hf, hσ, hr, thick_ball ha hp⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C12.CalBase

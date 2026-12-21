@@ -1,8 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.LimitService
+public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.ShadowLimit
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
-import OAI.NumberTheory.BSD.RADCOM.C11.Pad.ShadowLimit
 import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Link
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Lift
 import OAI.NumberTheory.BSD.RADCOM.C11.World.FlatAmp
@@ -112,35 +111,38 @@ theorem shadowFlat
     obtain ⟨x, hx, h⟩ := hr hk hy
     exact ⟨x, b.recover_iff.mpr hx, h⟩
 
+/-- The flattened realization inherits padding from the stage realizations. -/
+public theorem padded
+    [FreeUl U] [∀ i, FreeUl (S i)] [Pack.Theory.{v}] [FlatTheory.{u, v, v}]
+    {M' : Rig F N Φ} (hm : Rig.Flat ν M M')
+    (hv : ∀ i, (r i).Valid (l.src i)) (hv' : r'.Valid l.tgt) (hf : Flat ν r l r')
+    {R' : Distinguish l.tgt}
+    (hp : ∀ i, (r i).Padded (M i) (l.src i) (R i)) (hR : ∀ i, (R i).Meets)
+    (hr : ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] (m : I → WaveMode G Ω P) {k}
+        {a : ∀ i, ((l.src i).word I).Col} {A : (l.tgt.word I).Col} {y},
+      (Finset.univ.ten (fun _ : I => l)).Col k a A → R' I A y
+        → ∃ x,
+          Deg.Recover U k.Cut
+              (fun i => (X i).D ((X i).amp (a i) ((r i).wordObj (fun j => (m j).comp (z i)))))
+              (D.D (D.amp A (r'.wordObj m))) x y
+            ∧ (∀ᶠ i in U, R i I (a i) (x i)))
+    : r'.Padded M' l.tgt R' := by
+  have : FreeUl (fubiniOn U S z) := fubiniOn.free ν.inj
+  choose p hp using hp
+  obtain ⟨s, p', hs, hn, hq⟩ := existsPadFlat hv hf hp
+  refine ⟨p', hn, ?_, ?_, ?_, ?_⟩
+  · rw [← hs.tgt]
+    refine tendsto_nhds_unique_of_eventuallyEq s.rk tendsto_const_nhds ?_
+    filter_upwards [hs.src] with i hi
+    rw [hi]
+    exact (hp i).rank
+  · exact (hq.ready hm (hn.mul hv'.blank) (.of_forall fun i => ⟨(hp i).ready⟩)).ready
+  · intro m
+    let a : L.toUltra.BLink := ⟨_, _, _, hf.obj m⟩
+    let b : L.toUltra.BLink := ⟨_, _, _, hq.obj m⟩
+    exact tendsto_nhds_unique_of_eventuallyEq b.slope a.slope (.of_forall fun i => (hp i).slope _)
+  · intro I _ _ _ m A
+    exact shadowFlat hf hs hq hp hR m A _ (hr I m)
+
 end
-
-public theorem padLimitService [Pack.Theory.{v}] [FlatTheory.{u, v, v}]
-    : PadLimitService.{u, v} where
-  padded
-      _ {_ _ _} _ _ _
-      {U S} _ _
-      {z _ _} _ _ {_ _} _ _
-      {_ _ L _ _ ν _ _ _ _}
-      hm
-      {_ _ _}
-      hv hv' hf
-      {_ _}
-      hp hR hr := by
-    have : FreeUl (fubiniOn U S z) := fubiniOn.free ν.inj
-    choose p hp using hp
-    obtain ⟨s, p', hs, hn, hq⟩ := existsPadFlat hv hf hp
-    refine ⟨p', hn, ?_, ?_, ?_, ?_⟩
-    · rw [← hs.tgt]
-      refine tendsto_nhds_unique_of_eventuallyEq s.rk tendsto_const_nhds ?_
-      filter_upwards [hs.src] with i hi
-      rw [hi]
-      exact (hp i).rank
-    · exact (hq.ready hm (hn.mul hv'.blank) (.of_forall fun i => ⟨(hp i).ready⟩)).ready
-    · intro m
-      let a : L.toUltra.BLink := ⟨_, _, _, hf.obj m⟩
-      let b : L.toUltra.BLink := ⟨_, _, _, hq.obj m⟩
-      exact tendsto_nhds_unique_of_eventuallyEq b.slope a.slope (.of_forall fun i => (hp i).slope _)
-    · intro I _ _ _ m A
-      exact shadowFlat hf hs hq hp hR m A _ (hr I m)
-
 end OAI.NumberTheory.BSD.RADCOM.Realize.Pad

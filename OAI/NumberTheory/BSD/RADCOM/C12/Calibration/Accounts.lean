@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C12.Line.Height
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Marks
 import OAI.NumberTheory.BSD.RADCOM.C12.ParaSeminorm
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
-import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.AccountSound
 
 /-! # Gauges with degree accounting -/
 
@@ -59,10 +58,5 @@ public theorem exists_accounts (hd : d.Good L) : ∃ g : Gauges c.S Z, Accounts 
   choose p hp using unary
   choose q hq using pair
   exact ⟨⟨_, _, p, q⟩, (fun _ => rfl), (fun _ => rfl), hp, hq⟩
-
-public theorem gauges : GaugesThm where
-  exists_gauges hs _ _ _ hc hl hd := by
-    obtain ⟨g, ha⟩ := exists_accounts hd
-    exact ⟨g, ha.sound hd hs hc hl, ha⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C12.CalBase

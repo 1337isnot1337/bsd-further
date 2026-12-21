@@ -16,7 +16,7 @@ open Sheet Diag Filter
 class Stage : Prop where
   realize
     [UPTheory]
-    {G : QGroup} (hG : G.Full)
+    {G : QGroup}
     {W V D : Coh} [W.Here] [V.Here] [D.Here] [W.Linear KB] [V.Linear KB] [D.Linear KB]
     {Φ : CoreAction W G} [Φ.Optimal]
     (hs : Φ.PadSupply)

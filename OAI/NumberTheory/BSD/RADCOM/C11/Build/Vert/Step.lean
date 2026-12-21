@@ -197,18 +197,27 @@ end Candidate
 
 end
 
-public theorem verticalTask [Deg.MatrixLimitService.{0}] : VerticalTask where
-  exists_vertical := by
-    intro _ u hu C D _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ f _ _ _ _ _ _ reps hr β l X w e E
-      h hs
-    have : FreeUl u := FreeUl.of_nat hu
-    let v : Plane β l.tgt := { chart I _ _ _ := (h.ultraNet hs I).exists_ultraLink.choose }
-    have hc : Candidate l w v := ⟨
-      hs,
-      fun i => (h.stage i).toLaw,
-      h.ultraNet hs,
-      fun I _ _ _ => (h.ultraNet hs I).exists_ultraLink.choose_spec
-    ⟩
-    exact ⟨v, hc.vertical hr⟩
+public theorem exists_vertical [Deg.MatrixLimitService.{0}]
+    [UPTheory]
+    {u : Ultrafilter ℕ} (hu : (u : Filter ℕ) ≤ atTop)
+    {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects] [C.Length]
+    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB] [D.Ab] [D.Tensor] [D.Rectangle]
+    [D.Biexact] [D.PureRects] [D.Length] [D.ProductLength] [D.Complete] [D.Linear KB]
+    [D.Compatible KB] [D.Linear ℂ] [D.Compatible ℂ] [D.Tower KB ℂ]
+    {f : (UP u (fun _ => C)).Map D}
+    [f.Total] [f.PP] [f.Sym] [f.IsEquiv] [f.LengthPreserving] [f.Linear KB]
+    {reps : ScalarReps u KB ℂ} (hr : reps.Compatible f)
+    {β : Beta} {l : f.UPLink} {X : ℕ → C.Ob} {w : ∀ i, Plane β (X i)} {e E}
+    (h : Plane.Net u w e E) (hs : l.src = X)
+    : ∃ v, Plane.Vertical l w v := by
+  have : FreeUl u := FreeUl.of_nat hu
+  let v : Plane β l.tgt := { chart I _ _ _ := (h.ultraNet hs I).exists_ultraLink.choose }
+  have hc : Candidate l w v := ⟨
+    hs,
+    fun i => (h.stage i).toLaw,
+    h.ultraNet hs,
+    fun I _ _ _ => (h.ultraNet hs I).exists_ultraLink.choose_spec
+  ⟩
+  exact ⟨v, hc.vertical hr⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Plane

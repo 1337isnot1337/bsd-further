@@ -1,6 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Pad
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Specialize
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Refine
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Visible
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 import OAI.NumberTheory.BSD.RADCOM.C12.Retract.Pack
@@ -146,7 +150,7 @@ lemma padded_visible {Q : Pack F L} (hn : Q.NL) (ψ : ℍˣ → ℍˣ) :
     rw [amp_map, D.η.arr_mul, D.η.arr_idT, e z]
     all_goals exact D.η.dom_all _
 
-lemma pad [W.Scaled] (g : Gauges c.S (ZSeq G ι)) : CanPad d g (Visible R) := by
+public lemma pad [W.Scaled] (g : Gauges c.S (ZSeq G ι)) : CanPad d g (Visible R) := by
   intro J hJ
   have hr : 0 < D.r p.P.tgt := by
     change 0 < (D.η.ob p.P.tgt).rk
@@ -157,11 +161,5 @@ lemma pad [W.Scaled] (g : Gauges c.S (ZSeq G ι)) : CanPad d g (Visible R) := by
   rw [Pack.tgt_mul, D.r_mul, ← mul_assoc, e, mul_inv_cancel₀ (mul_pos hJ.pos hr).ne']
 
 end
-
-public theorem padding [BareTheory.{1}] [ChartTheory] : PadThm where
-  pad := by
-    intros
-    rename_i hc hp hl hw hd _
-    exact pad hc hp hl hw hd _
 
 end OAI.NumberTheory.BSD.RADCOM.C12.CalBase

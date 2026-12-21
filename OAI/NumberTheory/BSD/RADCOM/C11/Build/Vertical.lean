@@ -42,19 +42,4 @@ structure Plane.Vertical (l : f.UPLink) {X : ℕ → C.Ob} (w : ∀ i, Plane β 
     (e : J ≃ I) (p : I → PProbe) (A : (l.tgt.word J).Col) (hi)
     : ((v.words.chart p).D (A.repart (l.tgt.wordRename_on e) hi)).Same ((v.words.chart (p ∘ e)).D A)
 
-class VerticalTask : Prop where
-  exists_vertical
-    [UPTheory]
-    {u : Ultrafilter ℕ} (hu : (u : Filter ℕ) ≤ atTop)
-    {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects] [C.Length]
-    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB] [D.Ab] [D.Tensor] [D.Rectangle]
-    [D.Biexact] [D.PureRects] [D.Length] [D.ProductLength] [D.Complete] [D.Linear KB]
-    [D.Compatible KB] [D.Linear ℂ] [D.Compatible ℂ] [D.Tower KB ℂ]
-    {f : (UP u (fun _ => C)).Map D}
-    [f.Total] [f.PP] [f.Sym] [f.IsEquiv] [f.LengthPreserving] [f.Linear KB]
-    {reps : ScalarReps u KB ℂ} (hr : reps.Compatible f)
-    {β : Beta} {l : f.UPLink} {X : ℕ → C.Ob} {w : ∀ i, Plane β (X i)} {e E}
-    (h : Plane.Net u w e E) (hs : l.src = X)
-    : ∃ v, Plane.Vertical l w v
-
 end OAI.NumberTheory.BSD.RADCOM.C11

@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
-import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Filling
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Filling
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Product
 import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.API
 import OAI.NumberTheory.BSD.RADCOM.C12.Line.HN
@@ -54,7 +54,7 @@ variable
   [Pen.Laws] [UPTheory] [Small.{1} κ] [T.Laws] [T.Levels] [W.Core] [D.Core] [D.Linear KB]
   (M : Limit H (fun _ => W) D) [M.Linear KB]
 
-lemma stage : (p.stage r (p.unaryE T) M).Good s := by
+public lemma stage : (p.stage r (p.unaryE T) M).Good s := by
   have pass (i ρ) :=
     (h.sandwich T i ρ).admissible.bPass M.toUltra {1}
   have fam (i ρ) := (h.sandwich T i ρ).family M
@@ -87,11 +87,5 @@ lemma stage : (p.stage r (p.unaryE T) M).Good s := by
 
 end Good
 end Germ
-
-public theorem evaluation [CubeLaw] [Pen.Laws] : EvalThm where
-  eval := by
-    intros
-    rename_i h
-    exact ⟨_, h.usable _, h.stage _ _⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C12.CalBase

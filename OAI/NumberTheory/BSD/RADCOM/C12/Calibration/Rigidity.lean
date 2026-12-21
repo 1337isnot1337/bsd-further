@@ -28,14 +28,6 @@ structure Accounts (L : c.FineLabel) (d : c.Condition) (g : Gauges c.S Z) : Prop
   pair (ρ τ E x y)
     : D.d ((d.pair ρ τ E).obj (c.pairLine x y)) = g.deg ρ τ E (fun i => x i) (fun i => y i)
 
-class GaugesThm : Prop where
-  exists_gauges
-    {D : Coh} [D.Core] [D.C.Linear KB]
-    {a : ℕ} {I : Type} [Fintype I]
-    {Z : Type*} {s : Z → ℍ} (hs : ∀ z, s z ≠ 0)
-    {c : CalBase D a I Z} {L : c.FineLabel} {d : c.Condition}
-    : c.Good s → c.FineAction L → d.Good L → ∃ g : Gauges c.S Z, g.Sound s ∧ Accounts L d g
-
 def reading (c : CalBase D a I Z) (s : Z → ℍ) (ρ : Setting Z) (x : I → ℤ) (l : c.S.Fine)
     : QCol (Fin a) :=
   c.S.read (ρ.val s) l (fun i => x i)
@@ -55,14 +47,6 @@ structure Rigid (d : c.Condition) (s : Z → ℍ) (σ : QCol (Fin a) → ℝ) : 
     (t : ℝ) (h : ∀ l ∈ J, t ≤ k * σ (c.reading s ρ x l) ^ 2)
     : (D.slope ((d.unary ρ J).obj (k • c.unaryLine x))).put t = 0
 
-class RigidityThm : Prop where
-  rigid
-    {D : Coh} [D.Core] [D.C.Linear KB]
-    {a : ℕ} {I : Type} [Fintype I]
-    {Z : Type*} {s : Z → ℍ} {c : CalBase D a I Z}
-    {L : c.FineLabel} {d : c.Condition} {g : Gauges c.S Z} {R σ}
-    : d.Good L → g.Sound s → Accounts L d g → g.FineBound s R → g.Score s R σ → Rigid d s σ
-
 structure Calibrated
     (L : c.FineLabel) (d : c.Condition) (g : Gauges c.S Z) (s : Z → ℍ) (R : ℝ) (l : c.S.Fine)
     : Prop where
@@ -72,16 +56,6 @@ structure Calibrated
   score : g.Score s R (‖·‖)
   rigid : Rigid d s (‖·‖)
   ball {r : ℝ} : 0 < r → g.Thick (Metric.ball l r)
-
-class CalibrateThm : Prop where
-  calibrate
-    {D : Coh} [D.Core] [D.C.Linear KB]
-    {a : ℕ} {I : Type} [Fintype I]
-    {Z : Type*} [One Z]
-    {s : Z → ℍ} (hs : ∀ z, s z ≠ 0) (hs' : s 1 = 1)
-    {c : CalBase D a I Z} {L : c.FineLabel} {d : c.Condition} {Out : D.G.Cut → Prop}
-    : c.Good s → c.FineAction L → d.Good L → c.Prefix Out → (∀ J, Out (L.cut J))
-      → ∃ g R l, Calibrated L d g s R l
 
 namespace Accounts
 

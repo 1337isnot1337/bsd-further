@@ -349,11 +349,6 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Volume.MiddleProof
 import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.IntervalTheorems
 import OAI.NumberTheory.BSD.RADCOM.C10.Wiring
-import OAI.NumberTheory.BSD.RADCOM.C11.Build.Horizontal
-import OAI.NumberTheory.BSD.RADCOM.C11.Build.Root
-import OAI.NumberTheory.BSD.RADCOM.C11.Build.Sequence
-import OAI.NumberTheory.BSD.RADCOM.C11.Build.Vert.Seal
-import OAI.NumberTheory.BSD.RADCOM.C11.Build.Vert.Step
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Main
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Launch.Main
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Main
@@ -388,7 +383,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Evaluator.Provider
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.MomentPf
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.PassagePf
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.ProbePf
-import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Limit
 import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Split
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.GradeProvider
@@ -423,16 +417,7 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Variational
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.RichProof
 import OAI.NumberTheory.BSD.RADCOM.C11.XY.ReadProof
 import OAI.NumberTheory.BSD.RADCOM.C12.Axes.Synthesis
-import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Accounts
-import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.BakeProof
-import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.ConditionProof
-import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval.Complete
-import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.PadProof
-import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Recover
-import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.RefineProof
-import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Rigid
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Run
-import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Specialization
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BakeProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.FlatProof.Service
@@ -1017,12 +1002,12 @@ theorem Join.C11.AtoB : C11.AtoB :=
 theorem Join.C11.Stage : C11.Stage :=
   from_providers C11.stage C11.installer Join.Coh.Limit.Theory
     Coh.Limit.FlattenProof.flattenTheory Diag.flatTheory Join.Diag.Pack.Theory C11.guardService
-    Deg.compareGrade Join.C11.AtoB C11.Build.bToC C11.Build.sequence C11.powerService
+    Deg.compareGrade Join.C11.AtoB C11.powerService
     C11.powerGradeService Chart.freeTheory Energy.gradedEI Sheet.upTheory C11.powerRealProvider
     Join.Diag.BareTheory Deg.provideCompareSheet Coh.chartTheory Realize.splitService
-    Diag.Padding.padTheory C11.Plane.verticalTask Deg.matrixLimitService C11.Build.horizontal
-    Deg.compareLimit_service Deg.provideCompareCalls Realize.Pad.padLimitService
-    C11.Build.sealTask C11.gradeStep_service C11.opStepTheorem C11.assign_theorem
+    Diag.Padding.padTheory Deg.matrixLimitService
+    Deg.compareLimit_service Deg.provideCompareCalls
+    C11.gradeStep_service C11.opStepTheorem C11.assign_theorem
     C11.CoupledPlane.api Label.ColumnShift.proof C11.XY.unaryService C11.GaugeOp.secService
     Join.C11EC.PathFacts Join.C11EC.CodeFacts cubeLaw
     C11.Op.minimalService C11.Op.liftService C11EC.provide_ampleFacts
@@ -1037,11 +1022,9 @@ theorem Join.C11.Stage : C11.Stage :=
     C11.Album.cylinderTheorem C11.Gram.proveThin tensorPressureTheory
 
 theorem Join.C12.Stage : C12.Stage :=
-  from_providers C12.stage C12.calibration C12.CalBase.refineThm Join.Diag.Pack.Theory
-    tensorPressureTheory Diag.outerTheorem C12.CalBase.condition C12.CalBase.calibrate
-    C12.CalBase.gauges cubeLaw C12.CalBase.rigidity C12.CalBase.padding Join.Diag.BareTheory
-    Coh.chartTheory C12.CalBase.specialization C12.CalBase.evaluation Join.Pen.Laws
-    C12.CalBase.bake Diag.flatTheory Diag.bakeTheory C12.Axes.synthesis
+  from_providers C12.stage C12.calibration Join.Diag.Pack.Theory
+    tensorPressureTheory Diag.outerTheorem cubeLaw Join.Diag.BareTheory Coh.chartTheory
+    Join.Pen.Laws Diag.flatTheory Diag.bakeTheory C12.Axes.synthesis
     C12.Desk.theorem_diagonal Eul.gramTheory Renew.extensionTheory Renew.seatTheory
     Renew.mixedTheory Renew.liftTheory Diag.provideRight Renew.providePrep
     Diag.Padding.padTheory Renew.abilityTheory Renew.hatTheory Coh.Place.Evaluation.eval

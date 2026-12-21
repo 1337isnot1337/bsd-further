@@ -1,9 +1,25 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.LimitService
+public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Ultra
+public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.Flat
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
+
+namespace OAI.NumberTheory.BSD.RADCOM.Realize
+open Sheet
+
+/-- Bottom, top, meet. -/
+public structure MeetCuts {C : Sheet} (r : C.Cut → Prop) (x : C.Cut) : Prop where
+  bot : r ⊥
+  top : r x
+  inf {a b} : r a → r b → r (a ⊓ b)
+
+@[expose] public def Distinguish.Meets {C : Sheet} [C.Tensor] {X : C.Ob} (R : Distinguish X) : Prop :=
+  ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] A, MeetCuts (R I A) A.total.full
+
+end OAI.NumberTheory.BSD.RADCOM.Realize
 
 /-!
 # Passing shadowing through a limit
