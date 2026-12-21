@@ -98,7 +98,7 @@ theorem anchor_exists [Nontrivial E] (seed : ∃ p : TensorPrice.Price ℚ E, p.
     change (n : ℝ) * (H.real L T + b (listed w) - (width B + if (listed w).val.IsInf then t else 0) *
       Real.log (Nat.card I)) = _
     unfold q H
-    rw [Convert.real, Convert.flat p hd nonempty, block, p.pow, fee, bits_fun, Nat.card_fin]
+    rw [Convert.real, Convert.flat p hd hp nonempty, block, p.pow, fee, bits_fun, Nat.card_fin]
     unfold a bits
     simp only [Real.logb]
     field_simp

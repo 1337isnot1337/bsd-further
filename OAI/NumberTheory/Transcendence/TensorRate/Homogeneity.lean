@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.Transcendence.TensorRate.DiagonalLaw
-import OAI.NumberTheory.Transcendence.TensorRate.Pullback
 import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
@@ -16,7 +15,7 @@ Modified port from OpenAI's November release,
 openai/math 231fff3d84657fd4e36282e32c099d048bbe6b68,
 under the Apache License 2.0; see LICENSE.
 Sources in OAI/LinearAlgebra/SpectralBooks:
-SegmentAdditivity TriangleAdditivity PriceContinuity MinkowskiDensity
+PatchHull SegmentAdditivity TriangleAdditivity PriceContinuity MinkowskiDensity
 
 Citations in source comments (e.g. “manuscript”) as in those originals.
 -/
@@ -39,6 +38,34 @@ open scoped Pointwise
 variable {E : Type*} [NormedAddCommGroup E] [DecidableEq E]
 
 variable [NormedSpace ℝ E]
+
+/-- Moving one extra site gives a convex price sublevel set. -/
+private theorem price_union_of_subset_convexHull {δ : Finset E → ℝ}
+    (hj : JointlyConvexPrice δ)
+    (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
+    (S T : Finset E) (hS : S.Nonempty) (hT : (T : Set E) ⊆ convexHull ℝ (S : Set E)) :
+    δ (S ∪ T) = δ S := by
+  induction T using Finset.induction_on with
+  | empty => simp
+  | @insert z T hz ih =>
+    rw [Finset.union_insert, ← ih (fun _ hy ↦ hT (Finset.mem_insert_of_mem hy))]
+    let U := S ∪ T
+    let L := {w : E | δ (insert w U) ≤ δ U}
+    have hSL : (S : Set E) ⊆ L := fun x hx ↦ by
+      simp [L, Finset.insert_eq_of_mem (show x ∈ U from Finset.mem_union_left T hx)]
+    refine le_antisymm ?_ (hmono (hS.mono Finset.subset_union_left) (Finset.subset_insert ..))
+    suffices hCL : Convex ℝ L from convexHull_min hSL hCL (hT (Finset.mem_insert_self z T))
+    intro x hx y hy a b ha hb hab
+    let P := U.image (fun s ↦ (s, s))
+    have h := hj (insert (x, y) P) (Finset.insert_nonempty _ _) a b ha hb hab
+    have hid (s : E) : a • s + b • s = s := by rw [← add_smul, hab, one_smul]
+    simp [P, Finset.image_image, Function.comp_def, hid] at h
+    change δ (insert (a • x + b • y) U) ≤ δ U
+    calc
+      _ ≤ a * δ (insert x U) + b * δ (insert y U) := h
+      _ ≤ a * δ U + b * δ U :=
+        add_le_add (mul_le_mul_of_nonneg_left hx ha) (mul_le_mul_of_nonneg_left hy hb)
+      _ = _ := by rw [← add_mul, hab, one_mul]
 
 /--
 For a translation-invariant, monotone, intersecting-submodular price which is
@@ -250,11 +277,7 @@ theorem exists_price_lipschitz_of_jointConvex
     calc
       δ A
         ≤ δ (P ∪ A) := hmono hA Finset.subset_union_right
-      _ = δ P := by
-        have hj : JointlyConvexPriceOn Set.univ δ := fun s hs _ => hjoint s hs
-        exact hj.price_union_of_subset_convexHull convex_univ
-          (fun _ _ h g _ => hmono h g)
-          P A hP (Set.subset_univ _) hsub
+      _ = δ P := price_union_of_subset_convexHull hjoint hmono P A hP hsub
       _ ≤ δ B + δ (Q.image (ε • ·)) :=
         price_add_le_of_jointConvex δ hjoint hscale B _ hB (hQ.image _)
       _ = _ := by rw [hscale Q hQ ε he]
