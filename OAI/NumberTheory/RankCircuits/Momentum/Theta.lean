@@ -61,14 +61,13 @@ lemma D_cont (hx : 0 < x) : ContinuousAt D x :=
 private lemma sum_ℤ (hx : 0 < x) :
     ∑' n : ℤ, exp (-π * x^2 * (n:ℝ)^2) = 1 + 2 * T x := by
   rw [two_mul, ← add_assoc]
+  have h := sum_f hx
+  unfold f c at h
   refine (HasSum.of_nat_of_neg_add_one ?_ ?_).tsum_eq
   · apply (hasSum_nat_add_iff' 1).mp
-    simp
-    convert! sum_f hx using 1
-    ext n; unfold f c; ring_nf
+    simpa [mul_right_comm] using h
   · push_cast
-    convert! sum_f hx using 1
-    ext n; unfold f c; ring_nf
+    simpa only [neg_sq, neg_mul, mul_right_comm] using h
 
 lemma D_dual (hx : 0 < x) : D x = 1 - 2 * x⁻¹ * T x⁻¹ := by
   have h := tsum_exp_neg_mul_int_sq (show 0 < x^2 by positivity)
@@ -87,10 +86,11 @@ private lemma anti_dual (n) : AntitoneOn (fun x => x * f x n) (Ici (1/2)) := by
   intro x hx
   rw [((hasDerivAt_id' x).fun_mul (deriv_f x n)).deriv]
   have hx2 : 1/2 ≤ x := interior_subset hx
+  have hc := three_le_c n
   have h : 1 ≤ 2*c n*x^2 := by
     calc (1:ℝ) ≤ 2*3*(1/2)^2 := by norm_num
-      _ ≤ _ := by gcongr <;> linarith [three_le_c n]
-  nlinarith only [mul_nonneg (sub_nonneg.mpr h) (f_nonneg x n)]
+      _ ≤ _ := by gcongr
+  linarith only [le_mul_of_one_le_left (f_nonneg x n) h]
 
 private lemma D_small : AntitoneOn D (Ioc 0 2) := by
   intro x hx y hy h
@@ -130,9 +130,10 @@ private lemma f_large (hx : 2 ≤ x) (n) :
         · nlinarith
         · nlinarith
   have Ap : 0 ≤ A := by linarith [show (0:ℝ) ≤ n by positivity]
+  have h2 : 2 ≤ exp 1 := by simpa [one_add_one_eq_two] using add_one_le_exp 1
   have h4 : 4 * x ≤ exp (1+x) := by
     rw [exp_add]
-    nlinarith [exp_lower xp.le, exp_lower (by norm_num : (0:ℝ) ≤ 1)]
+    nlinarith [exp_lower xp.le, h2]
   calc 4 * x * A * exp (-A)
       ≤ exp (1+x) * exp (A/2) * exp (-A) := by
         gcongr
@@ -144,7 +145,7 @@ private lemma f_large (hx : 2 ≤ x) (n) :
         rw [exp_nat_mul, w]
         gcongr
         rw [exp_neg, one_div]
-        exact inv_anti₀ (by norm_num) (by linarith [add_one_le_exp 1])
+        exact inv_anti₀ (by norm_num) h2
 
 private lemma anti_w (n) : AntitoneOn (fun x => x⁻¹ * w n - 2 * f x n) (Ici 2) := by
   have d (x : ℝ) (hx : x ∈ Ici 2) :=
@@ -177,15 +178,15 @@ lemma D_anti : AntitoneOn D (Ioi 0) := by
     (D_small ⟨hx,hx2⟩ ⟨by norm_num,le_rfl⟩ hx2)
 
 lemma T_large (hx : 2 ≤ x) : 2 * x * T x ≤ exp (-x) := by
-  have xp : 0 < x := by linarith
-  conv => rhs; rw [← mul_one (exp (-x))]
+  have xp : 0 < x := zero_lt_two.trans_le hx
+  rw [← mul_one (exp (-x))]
   refine hasSum_le ?_ ((sum_f xp).mul_left _) (sum_w.mul_left _)
   intro n
   apply le_trans _ (f_large hx n)
   apply mul_le_mul_of_nonneg_right _ (f_nonneg ..)
-  have h : 1 ≤ c n * x^2 := one_le_mul_of_one_le_of_one_le
-    (by linarith [three_le_c n]) (by nlinarith)
-  nlinarith
+  have h : 1 ≤ c n * x^2 := by bound [three_le_c n]
+  apply le_trans _ (le_mul_of_one_le_right (by positivity) h)
+  bound
 
 lemma D_le_one (hx : 0 < x) : D x ≤ 1 := by
   rw [D_dual hx]
