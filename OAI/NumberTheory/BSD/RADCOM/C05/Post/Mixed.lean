@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Tactic.LinearCombination
 
@@ -8,40 +9,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.Post.Analysis
 
 open Set Filter
 open scoped Topology
-
-/-- Monotone midpoint-convex implies chord inequality. -/
-theorem chord_of_mid
-    {f : ℝ → ℝ} (hm : Monotone f) (mid : ∀ x t, 0 < t → f (x + t) + f (x + t) ≤ f x + f (x + t + t))
-    {x y z : ℝ} (hxy : x ≤ y) (hyz : y ≤ z)
-    : (z - x) * (f y - f x) ≤ (y - x) * (f z - f x) := by
-  let g r := (z - x) * (f r - f x) - (r - x) * (f z - f x)
-  have hxz : 0 ≤ z - x := sub_nonneg.mpr (hxy.trans hyz)
-  have gx : g x = 0 := by simp [g]
-  have gz : g z = 0 := by simp [g]
-  have gg (r t : ℝ) (ht : 0 ≤ t) : g (r + t) + g (r + t) ≤ g r + g (r + t + t) := by
-    rcases ht.eq_or_lt with rfl | ht
-    · simp
-    · dsimp only [g]
-      linear_combination (z-x) * mid r t ht
-  have bdd : BddAbove (g '' Icc x z) := by
-    refine ⟨(z - x) * (f z - f x), ?_⟩
-    rintro _ ⟨r, ⟨hxr, hrz⟩, rfl⟩
-    dsimp only [g]
-    linarith [mul_nonneg (sub_nonneg.mpr hxr) (sub_nonneg.mpr (hm (hxr.trans hrz))),
-      mul_le_mul_of_nonneg_left (hm hrz) hxz]
-  let M := sSup (g '' Icc x z)
-  have bd {r} (hxr : x ≤ r) (hrz : r ≤ z) : g r ≤ M := le_csSup bdd (mem_image_of_mem _ ⟨hxr, hrz⟩)
-  have hM : M ≤ M / 2 := by
-    refine csSup_le ((nonempty_Icc.mpr (hxy.trans hyz)).image g) ?_
-    rintro _ ⟨r, ⟨hxr, hrz⟩, rfl⟩
-    rcases le_total (r - x) (z - r) with h | h
-    · have e := gg x (r - x) (by linarith)
-      rw [add_sub_cancel] at e
-      linarith [bd (r := r+(r-x)) (by linarith) (by linarith)]
-    · have e := gg (r - (z - r)) (z - r) (by linarith)
-      rw [sub_add_cancel, add_sub_cancel] at e
-      linarith [bd (r := r-(z-r)) (by linarith) (by linarith)]
-  exact sub_nonpos.mp ((bd hxy hyz).trans (by linarith))
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -79,16 +46,20 @@ theorem chord
     {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c)
     : (c - a) * (f (x + b • p) - f (x + a • p)) ≤ (b - a) * (f (x + c • p) - f (x + a • p)) := by
   have mem (t : ℝ) := D.add_mem hx (D.smul_mem t hp)
-  refine chord_of_mid (f := fun t => f (x + t • p)) ?_ ?_ hab hbc
-  · intro a b hab
-    rcases hab.eq_or_lt with rfl | h
+  refine secant_of_midpoint (f := fun t => f (x + t • p)) (B := f (x + c • p))
+    hab hbc ?_ ?_
+  · intro i _ hi
+    rcases hi.eq_or_lt with rfl | h
     · exact le_rfl
-    apply s.mono' (mem a) (mem b)
+    apply s.mono' (mem i) (mem c)
     rw [add_sub_add_left_eq_sub, ← sub_smul]
     exact sc gp (sub_pos.mpr h)
-  · intro a t ht
+  · intro t i ht _ _
+    rcases ht.eq_or_lt with rfl | ht
+    · simp [two_mul]
+    rw [add_comm t i, add_comm t (i + t), two_mul]
     simp only [add_smul, ← add_assoc]
-    exact s.mixed (mem a) (D.smul_mem t hp) (D.smul_mem t hp) (sc gp ht) (sc gp ht)
+    exact s.mixed (mem i) (D.smul_mem t hp) (D.smul_mem t hp) (sc gp ht) (sc gp ht)
 
 theorem lip
     (s : Steps D P f) (sc : Scalable P)
