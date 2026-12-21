@@ -235,11 +235,6 @@ lemma TailLE.reflect (h : a.TailLE b) (hm : a.mass = b.mass) :
     b.reflect.TailLE a.reflect := by
   intro t; rw [Ici_reflect, Ici_reflect, hm]; exact sub_le_sub_left (h.Ioi _) _
 
-lemma TailLE.shift (h : a.TailLE b) (hst : s ≤ t) :
-    (a.shift s).TailLE (b.shift t) := by
-  intro x; rw [Ici_shift, Ici_shift]
-  exact (h _).trans (b.Ici_antitone (sub_le_sub_left hst _))
-
 lemma TailLE.integral_nonneg_test (h : a.TailLE b) {f : ℝ → ℝ} (hf : Monotone f)
     (hn : ∀ x, 0 ≤ f x) (ha : Integrable f a.μ) (hb : Integrable f b.μ) :
     ∫ x, f x ∂a.μ ≤ ∫ x, f x ∂b.μ := by
@@ -294,11 +289,6 @@ lemma TailLE.add {c d : SLaw} (h : a.TailLE b) (k : c.TailLE d) :
     (measure_ne_top _ _) (measure_ne_top _ _)]
   exact add_le_add (h t) (k t)
 
-lemma TailLE.smul (h : a.TailLE b) (c : ℝ≥0) : (c • a).TailLE (c • b) := by
-  intro t
-  simp only [μ_smul, measureReal_nnreal_smul_apply]
-  exact mul_le_mul_of_nonneg_left (h t) c.coe_nonneg
-
 lemma TailLE.mul_left (h : a.TailLE b) (c : SLaw) : (c * a).TailLE (c * b) := by
   rw [tailLE_iff_call_sub]
   intro s t hst
@@ -318,7 +308,5 @@ lemma TailLE.mul {c d : SLaw} (h : a.TailLE b) (k : c.TailLE d) :
 variable (a b)
 lemma restrict_add (S) : (a + b).restrict S = a.restrict S + b.restrict S :=
   ext (Measure.restrict_add ..)
-
-variable {a b}
 
 end OAI.NumberTheory.BSD.RADCOM.SLaw

@@ -16,7 +16,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Set
 
-variable {L G H ι : Type*} [Lattice L] [Finite G] [Finite H]
+variable {L G H : Type*} [Lattice L] [Finite G] [Finite H]
 variable {lo hi u v : L} {x : G → L} {i j : G} {s t : Set G}
 
 @[simp]
@@ -58,14 +58,6 @@ theorem kerSet_union (s t) : kerSet hi x (s ∪ t) = kerSet hi x s ⊓ kerSet hi
     simp only [le_kerSet_iff, mem_union, or_imp, forall_and, le_inf_iff]
     rw [and_and_and_comm, and_self]
 
-theorem kerSet_lower (u : L) (s) : kerSet (u ⊓ hi) (fun i => u ⊓ x i) s = u ⊓ kerSet hi x s :=
-  eq_of_forall_le_iff fun _ => by
-    rw [le_kerSet_iff, le_inf_iff, le_inf_iff, le_kerSet_iff]
-    exact ⟨
-      fun ⟨⟨a, b⟩, c⟩ => ⟨a, b, fun i h => (c i h).trans inf_le_right⟩,
-      fun ⟨a, b, c⟩ => ⟨⟨a, b⟩, fun i h => le_inf a (c i h)⟩
-    ⟩
-
 /-- Kernel for the complement of a singleton. -/
 abbrev kerAtom (i : G) := kerSet hi x {i}ᶜ
 
@@ -81,39 +73,12 @@ theorem sup (hu : KerStable lo hi x u) (hv : KerStable lo hi x v) : KerStable lo
   fun i => (hu.splits i).join (hv.splits i)
 ⟩
 
-theorem fjoin
-    (hu : KerStable lo hi x u) {s : Finset ι} {f : ι → L} (hs : ∀ i ∈ s, KerStable lo hi x (f i))
-    : KerStable lo hi x (fjoin u s f) :=
-  fjoin_mem (fun _ _ => sup) hu hs
-
-theorem lower_kerSet (hu : KerStable lo hi x u) (s)
-    : kerSet u (fun i => u ⊓ x i) s = u ⊓ kerSet hi x s := by
-  simpa only [inf_eq_left.mpr hu.mem.2] using kerSet_lower hi x u s
-
-theorem lower_iff (hu : KerStable lo hi x u)
-    : KerStable lo u (fun i => u ⊓ x i) v ↔ KerStable lo hi x v ∧ v ≤ u := by
-  constructor
-  · intro hv
-    refine ⟨⟨⟨hv.mem.1, hv.mem.2.trans hu.mem.2⟩, fun i => ?_⟩, hv.mem.2⟩
-    have hh := hv.splits i
-    rw [hu.lower_kerSet] at hh
-    exact ((hu.splits i).meet_iff.mp hh).1
-  · rintro ⟨hv, hle⟩
-    refine ⟨⟨hv.mem.1, hle⟩, fun i => ?_⟩
-    rw [hu.lower_kerSet]
-    exact (hu.splits i).meet_iff.mpr ⟨hv.splits i, hle⟩
-
 variable [IsModularLattice L]
 
 theorem inf (hu : KerStable lo hi x u) (hv : KerStable lo hi x v) : KerStable lo hi x (u ⊓ v) := ⟨
   ⟨le_inf hu.mem.1 hv.mem.1, inf_le_left.trans hu.mem.2⟩,
   fun i => (hu.splits i).meet (hv.splits i)
 ⟩
-
-theorem fmeet
-    (hu : KerStable lo hi x u) {s : Finset ι} {f : ι → L} (hs : ∀ i ∈ s, KerStable lo hi x (f i))
-    : KerStable lo hi x (fmeet u s f) :=
-  fmeet_mem (fun _ _ => inf) hu hs
 
 theorem kerSet
     (hu : KerStable lo hi x u) {s : Set H} {f : H → L} (hs : ∀ i ∈ s, KerStable lo hi x (f i))
@@ -146,12 +111,6 @@ theorem kerSet_inf_atom (hi' : i ∈ s) : kerSet hi x s ⊓ kerAtom hi x i = lo 
   classical
   rw [kerAtom, ← kerSet_union, show s ∪ {i}ᶜ = Set.univ from ?_, h.univ]
   exact eq_univ_of_forall fun j => if h : j = i then Or.inl (h ▸ hi') else Or.inr h
-
-theorem lower (hu : KerStable lo hi x u) : KernelPart lo u (fun i => u ⊓ x i) where
-  le := hu.mem.1
-  mem i := ⟨le_inf hu.mem.1 (h.mem i).1, inf_le_left⟩
-  univ := by rw [hu.lower_kerSet, h.univ, inf_eq_right.mpr hu.mem.1]
-  sup i := by rw [hu.lower_kerSet]; exact (hu.splits i).sup
 
 variable [IsModularLattice L]
 

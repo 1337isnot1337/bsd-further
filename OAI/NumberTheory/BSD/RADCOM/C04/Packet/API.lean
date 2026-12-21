@@ -18,40 +18,12 @@ lemma Core.typed [W.Zonal] [W.RRegular P] {q : PacketRF W P E} (h : q.Core s c) 
   ⟨h.wall.laws.typed, h.le⟩
 
 section Agreement
-variable [W.Here] [W.RRegular P] {q q' q'' : PacketRF W P E} {f k : HMat ℕ → (W.R P).Arr}
-
-lemma Agree.symm (h : q.Agree s q') : q'.Agree s q :=
-  ⟨h.wall.symm, fun a v _ _ _ _ => (h.cut a v ..).symm⟩
-
-lemma Agree.trans (h : q.Agree s q') (i : q'.Agree s q'') : q.Agree s q'' :=
-  ⟨h.wall.trans i.wall, fun a v _ _ _ _ => (h.cut a v ..).trans (i.cut a v ..)⟩
-
-lemma Agree.typed (h : q.Agree s q') (t : q.Typed s) : q'.Typed s where
-  wall := h.wall.typed (WallDom.axes_closed ..) t.wall
-  le a v B w g b := by
-    rw [← h.cut a v]
-    unfold gS S rf
-    rw [← h.wall.X a]
-    exact t.le a v ..
-
-lemma Agree.iso (h : q.Agree s q') (t : q.Typed s) :
-    q.Iso s q' (fun A => (q.X A).id) where
-  wall := h.wall.iso t.wall
-  cut_eq a v B w g b := by
-    rw [Map.arr_idT, Ob.map_id, ← h.cut a v]
-    exact inf_eq_left.mpr (t.le a v ..)
+variable [W.Here] [W.RRegular P] {q q' : PacketRF W P E} {f k : HMat ℕ → (W.R P).Arr}
 
 lemma Iso.congr (i : q.Iso s q' f)
     (e : ∀ ⦃A⦄, (WallDom.rat s).Valid A → f A = k A) : q.Iso s q' k where
   wall := i.wall.congr (WallDom.axes_closed ..) e
   cut_eq a v B w g b := by rw [← e a, i.cut_eq a v]
-
-lemma Iso.trans (i : q.Iso s q' f) (j : q'.Iso s q'' k) :
-    q.Iso s q'' (fun A => k A ⊚ f A) where
-  wall := i.wall.trans j.wall
-  cut_eq a v B w g b := by
-    rw [Map.arr_compT _ ((i.wall.on a).tgt.trans (j.wall.on a).src.symm),
-      map_comp, i.cut_eq a v, j.cut_eq a v]
 
 lemma Iso.symm (i : q.Iso s q' f) (t : q.Typed s) (t' : q'.Typed s) :
     q'.Iso s q (fun A => (f A).inv) where
@@ -66,16 +38,6 @@ end Agreement
 variable [Transport] [W.Coords] [W.RRegular P]
   {q q' : PacketRF W P E} {f : HMat ℕ → (W.R P).Arr}
   {G D} {m m' : MarkMap T (W.R P)}
-
-lemma Full.iso (h : q.Full s c K) (t : q'.Typed s) (i : q.Iso s q' f) :
-    q'.Full s c K where
-  toBasic := h.toBasic.iso t i
-  K_nonneg := h.K_nonneg
-  priceBound _ r := (h.price_iso t i r).le.trans (h.priceBound r)
-
-lemma Agree.price (e : q.Agree s q') (h : q.Basic s c) {r : PRTest E} (hr : r.Valid s) :
-    q'.price s r = q.price s r :=
-  h.price_iso (e.typed h.typed) (e.iso h.typed) hr
 
 lemma Full.plus (h : q.Full s c K) (h' : q'.Full s c' K) :
     (q.plus q').Full s (c + c') K where

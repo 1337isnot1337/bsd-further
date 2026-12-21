@@ -182,9 +182,6 @@ lemma dirac {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, |x i| ≤ C) :
   of_compact (isCompact_Icc.image continuous_dirac)
     (h.mono fun _ hi ↦ mem_image_of_mem _ (abs_le.mp hi))
 
-lemma shift (hf : UI f l) {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, |x i| ≤ C) :
-    UI (fun i ↦ (f i).shift (x i)) l := hf.mul (dirac h)
-
 lemma scale (hf : UI f l) {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, x i ≤ C) :
     UI (fun i ↦ (f i).scale (x i)) l := by
   have H : UI (fun i ↦ (1 : SLaw).scale (max (x i) 0)) l :=
@@ -196,25 +193,6 @@ lemma scale (hf : UI f l) {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, x i ≤
     · symm; simp [h]
     · simp [max_eq_left h]
   simpa [SLaw.scale, e, smul_mul_assoc] using H.mul hf
-
-lemma restrict (hf : UI f l) (s : ι → Set ℝ) : UI (fun i ↦ (f i).restrict (s i)) l := by
-  apply hf.of_dom
-  filter_upwards with i
-  constructor
-  · intro t
-    exact setIntegral_le_integral (call_int ..) (.of_forall fun _ ↦ le_max_right ..)
-  · intro t
-    exact setIntegral_le_integral (put_int ..) (.of_forall fun _ ↦ le_max_right ..)
-
-lemma sum {F : κ → ι → SLaw} {s : Finset κ} (h : ∀ j ∈ s, UI (F j) l) :
-    UI (fun i ↦ ∑ j ∈ s, F j i) l := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using const 0 l
-  | @insert j s hj ih =>
-    simp only [Finset.sum_insert hj]
-    exact (h _ (Finset.mem_insert_self ..)).add
-      (ih fun _ hi ↦ h _ (Finset.mem_insert_of_mem hi))
 
 end UI
 
@@ -238,40 +216,14 @@ lemma isCompact_supported (M l u : ℝ) :
     · exact fun _ he ↦ ⟨u, eventually_principal.mpr fun a ha ↦ ha.2.2.call.trans_le he.le⟩
     · exact fun _ he ↦ ⟨l, eventually_principal.mpr fun a ha ↦ ha.2.1.put.trans_le he.le⟩
 
-lemma UI.tendsto_of_unique (h : UI f l)
-    (hu : ∀ u : Ultrafilter ι, (u : Filter ι) ≤ l → ∀ b, Tendsto f u (𝓝 b) → b = a) :
-    Tendsto f l (𝓝 a) := by
-  rw [tendsto_iff_ultrafilter]
-  intro u hul
-  obtain ⟨b,hb⟩ := (h.mono hul).ultralimit
-  rwa [← hu u hul b hb]
-
-lemma UI.tendsto_of_call (h : UI f l)
-    (hc : ∀ t, Tendsto (fun i ↦ (f i).call t) l (𝓝 (a.call t))) :
-    Tendsto f l (𝓝 a) :=
-  h.tendsto_of_unique fun _ hu _ hb ↦ call_ext fun t ↦
-    tendsto_nhds_unique (hb.slCall t) ((hc t).mono_left hu)
-
 lemma UI.of_bounds {g₁ g₂ : ι → SLaw} (h₁ : UI g₁ l) (h₂ : UI g₂ l)
     (he : ∀ᶠ i in l, (f i).CallLE (g₁ i) ∧ (f i).PutLE (g₂ i)) : UI f l :=
   (h₁.add h₂).of_dom (he.mono fun i hi ↦
     ⟨hi.1.trans (by simp [CallLE, call_nonneg]),
      hi.2.trans (by simp [PutLE, put_nonneg])⟩)
 
-lemma UI.dilate (hf : UI f l) {x : ι → ℝ} {C : ℝ} (h : ∀ᶠ i in l, |x i| ≤ C) :
-    UI (fun i ↦ (f i).dilate (x i)) l := by
-  apply UI.of_ultra
-  intro u hu
-  obtain ⟨r,-,hr⟩ := (isCompact_Icc (a := -C) (b := C)).ultrafilter_le_nhds (u.map x)
-    (le_principal_iff.mpr (show ∀ᶠ i in (u : Filter ι), x i ∈ Icc (-C) C from
-      (h.filter_mono hu).mono (fun _ hi ↦ abs_le.mp hi)))
-  exact UI.of_tendsto ((hf.mono hu).tendsto.slDilate (show Tendsto x u (𝓝 r) from hr))
-
 lemma UI.normalize (hf : UI f l) {c : ℝ} (hc : 0 < c)
     (h : ∀ᶠ i in l, c ≤ (f i).mass) : UI (fun i ↦ (f i).normalize) l :=
   hf.scale (h.mono (fun _ hi ↦ inv_anti₀ hc hi))
-
-lemma UI.reflect (hf : UI f l) : UI (fun i ↦ (f i).reflect) l :=
-  hf.continuous continuous_reflect
 
 end OAI.NumberTheory.BSD.RADCOM.SLaw
