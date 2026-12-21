@@ -94,12 +94,11 @@ lemma toggle {Y : Type} [Finite A] (t : (Y → B) → G)
   refine ⟨fun _ v => t (c v), fun _ _ => trivial, ?_, ?_⟩ <;> simp [plus, base, add]
 
 lemma pad (f : Factors n p ok) (l : n ≤ m) (o : ok 1) : Factors m p ok := by
-  induction m, l using Nat.le_induction with
-  | base => exact f
-  | succ _ _ ih =>
-    have g : Factors 1 (fun _ : A => 1) ok :=
-      ⟨fun _ _ => 1, fun _ _ => o, fun _ _ _ => (one_mul _).symm, fun _ => word_one _⟩
-    simpa using ih.mul g
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le l
+  have padding : Factors k (fun _ : A => 1) ok := by
+    refine ⟨fun _ _ => 1, fun _ _ => o, fun _ _ _ => (one_mul _).symm, fun _ => ?_⟩
+    simp [word, List.ofFn_const, List.prod_replicate]
+  simpa using f.mul padding
 end Factors
 
 /-! Bucket-wise reduction. -/

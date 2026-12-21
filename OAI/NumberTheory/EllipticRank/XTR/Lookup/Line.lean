@@ -25,15 +25,12 @@ def del (a : Fin m → Bool) (x : V K m) := ∏ i, if a i then x i else 1 - x i
 
 lemma delta (a b : Fin m → Bool) :
     del a (bits K b) = if a = b then 1 else 0 := by
-  unfold del
-  split
-  next h =>
-    subst b
-    exact Finset.prod_eq_one fun i _ => by cases e : a i <;> simp [bits,e]
-  next h =>
-    obtain ⟨i,hi⟩ := not_forall.mp (mt funext h)
-    apply Finset.prod_eq_zero (Finset.mem_univ i)
-    cases x : a i <;> cases y : b i <;> simp_all [bits]
+  calc
+    del a (bits K b) = ∏ i, if a i = b i then (1 : K) else 0 := by
+      refine Finset.prod_congr rfl fun i _ => ?_
+      unfold bits
+      cases a i <;> cases b i <;> simp
+    _ = _ := by simp only [Fintype.prod_boole, ← funext_iff]
 
 lemma poly (a : Fin m → Bool) (x y : V K m) :
     ∃ p : K[X], p.natDegree ≤ m ∧ ∀ t, p.eval t = del a (x + t • y) := by
@@ -75,19 +72,11 @@ lemma shift_zero : shift T (0 : V K m) = 1 :=
 
 lemma shift_steps (c : A → Fin m → Bool) (s : K) :
     Steps Click m (fun a => shift T (s • bits K (c a))) := by
-  let u (j : Fin m) : V K m := Pi.single j s
-  let v j a := if c a j then u j else 0
-  refine ⟨fun j a => shift T (v j a),
-    fun j => ⟨shift T (u j), fun a => ?_⟩, fun a => ?_⟩
-  · cases h : c a j <;> simp [v,h,shift_zero]
-  · rw [word_of_add _ (shift_add T) (shift_zero T)]
-    apply congrArg
-    funext i
-    rw [Finset.sum_apply, Finset.sum_eq_single i]
-    · cases h : c a i <;> simp [v,h,u,bits]
-    · intro j _ ne
-      cases h : c a j <;> simp [v,h,u,Ne.symm ne]
-    · simp
+  let v (a : A) := s • bits K (c a)
+  refine ⟨fun j a => shift T (Pi.single j (v a j)),
+    fun j => ⟨shift T (Pi.single j s), fun a => ?_⟩, fun a => ?_⟩
+  · cases h : c a j <;> simp [v, bits, h, shift_zero]
+  · rw [word_of_add _ (shift_add T) (shift_zero T), Finset.univ_sum_single (v a)]
 
 lemma shift_back (c : A → Fin m → Bool) (s : K) :
     Steps Click m (fun a => (shift T (s • bits K (c a)))⁻¹) := by
