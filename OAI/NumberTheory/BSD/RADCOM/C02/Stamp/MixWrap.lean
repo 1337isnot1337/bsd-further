@@ -167,7 +167,7 @@ def Mixes (e : ∀ a, Hand (s' a) D) (E : Hand (Spec.mix u s') D) : Prop :=
 def TaxBounded (e : ∀ a, Hand (s' a) D) : Prop :=
   ∀ L, ∃ c : ℝ, ∀ a, (e a).tax L ≤ Money.cast (s' a).u c
 
-lemma mix_exists [ScoreAPI] (u : Ultrafilter A) (e : ∀ a, Hand (s' a) D)
+lemma mix_exists (u : Ultrafilter A) (e : ∀ a, Hand (s' a) D)
     (bounded : TaxBounded e) : ∃ E : Hand (Spec.mix u s') D, Mixes e E := by
   let s := Spec.mix u s'
   have p {L : Layout τ} (g : I → Card K D L) :
@@ -206,7 +206,7 @@ lemma mix_exists [ScoreAPI] (u : Ultrafilter A) (e : ∀ a, Hand (s' a) D)
 
 variable {e : ∀ a, Hand (s' a) D} {E : Hand (Spec.mix u s') D}
 
-lemma Mixes.direct [WidthAPI] (mix : Mixes e E) {J : ℝ}
+lemma Mixes.direct (mix : Mixes e E) {J : ℝ}
     (p : ∀ a, (e a).Direct J) : E.Direct J := by
   intro L g X Y sites w hg split t
   refine (mix hg).eq ?_ (Eventually.of_forall fun a => p a hg split t)
@@ -220,8 +220,6 @@ lemma Mixes.tax (mix : Mixes e E) (L) :
     Flows u (fun a => (s' a).u) (fun a => ↑((e a).tax L)) (↑(E.tax L) : WithBot (Money (Spec.mix u s').u)) := by
   simp only [← val_tax]
   exact mix (caged_idCard ..)
-
-variable [ScoreAPI] [WidthAPI] [GetsAPI]
 
 lemma Mixes.adjusted (mix : Mixes e E) {q : Ticket D K I} {b} (p : q.Valid S b) :
     Tendsto (fun a => q.adjusted (e a)) u (𝓝 (q.adjusted E)) := by

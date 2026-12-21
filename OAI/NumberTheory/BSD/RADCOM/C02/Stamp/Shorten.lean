@@ -63,7 +63,7 @@ lemma Bid.val_prod {ι : Type} (t : Finset ι) (b : ι → Bid s D) :
 
 namespace Hand
 
-lemma admissible_fin [ScoreAPI] {E : Hand s D} {a : ℝ}
+lemma admissible_fin {E : Hand s D} {a : ℝ}
     {α : Type*} (b : α → Bid s D)
     (h : ∀ {n} (x : Fin n → α), E.Safe a (∏ i, b (x i))) :
     E.Admissible a (Set.range b) := by
@@ -89,14 +89,13 @@ structure Cut (S : Setup K I) (D : Decor τ) where
 def cutBid (E : Hand s D) (a : ℝ) (t : Layout τ → ℝ) (q : Cut S D) : Bid s D :=
   q.t.bid s (q.t.adjusted E + t q.t.L + cutLoss q.t.L q.c a)
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI] {E F : Hand s D} {t : Layout τ → ℝ} {A a : ℝ}
+variable {E F : Hand s D} {t : Layout τ → ℝ} {A a : ℝ}
 
 lemma Sealed.price_ticket (e : E.Sealed A t) {q : Ticket D K I} {b : ℝ}
     (valid : q.Valid S b) :
     E.price (q.pile S) = ↑(q.baseCash s + Money.cast s.u (q.adjusted E + t q.L)) := by
   rw [valid.price, e.tax, map_add]
 
-omit [WidthAPI] [GetsAPI] in
 lemma floor_change (E : Hand s D) {g : I → Card K D L} (p : Caged S.u g)
     {c : ℝ} (h : ∀ᶠ i in S.u, Gen.Cheaper (S.C i) (D.mark a (g i)) (D.mark A (g i))
       (rent a L - rent A L + c)) :
@@ -131,7 +130,6 @@ lemma Sealed.cut_admissible [DigitMove] (e : E.Sealed A t) (ha : 0 < a) (h : a �
 
 def Below (E F : Hand s D) : Prop := ∀ x, E.price x ≤ F.price x
 
-omit [WidthAPI] [GetsAPI] in
 lemma Below.tax (h : Below E F) (L : Layout τ) : E.tax L ≤ F.tax L := by
   rw [← WithBot.coe_le_coe, ← price_wire, ← price_wire]
   exact h _
@@ -175,7 +173,6 @@ lemma Sealed.shorten [DigitMove] [FanBound] (e : E.Sealed A t) (ha : 0 < a) (h :
   rwa [tax, ← map_add, Money.cast_le, add_right_comm (q.adjusted E),
     add_le_add_iff_right] at c
 
-omit [WidthAPI] [GetsAPI] in
 lemma Below.card (h : Below E F) {g : I → Card K D L} (hg : Caged S.u g) : E.val g ≤ F.val g :=
   h hg.pile
 
@@ -200,7 +197,7 @@ structure Wrap (E : Hand s D) where
 
 namespace Wrap
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI] [Shear.Estimate] {E : Hand s D} {J H : ℝ}
+variable [Shear.Estimate] {E : Hand s D} {J H : ℝ}
 
 lemma center (w : Wrap E) (hJ : 0 < J) (h : J ≤ H) (g : Reed S D) :
     g.adj (w.hand J) J ≤ g.adj (w.hand H) H + speed g.lay g.b / J := by
@@ -266,7 +263,7 @@ lemma indices (A : ℝ) :
     · right; rw [half_succ, mul_div_cancel₀ _ (by norm_num)]
       exact (not_le.mp (Nat.find_min (p J hJ) (by omega))).le
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI] [DigitMove] [FanBound]
+variable [DigitMove] [FanBound]
 
 lemma Sealed.chain (e : E.Sealed A t) :
     ∃ F : ℕ → Hand s D, F 0 = E ∧ (∀ n, Sealed (F n) (half A n) t) ∧

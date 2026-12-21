@@ -259,7 +259,7 @@ lemma Cne : v.C.Nonempty := ⟨_, v.zero⟩
 @[reducible]
 def postage (B b) := ghz ℚ v.Cne (bill (R := R) B b)
 
-variable [Price.ScoreRules] (P : Price Site (Tariff.cold ℚ))
+variable (P : Price Site (Tariff.cold ℚ))
 
 lemma reels_sale : sale P (reels (R := R) x J t) = sale P (tape (R := R) x J t) :=
   sale_congr P play play_surj (fun _ _ _ => Iff.rfl) (fun _ => rfl) (fun _ => rfl)

@@ -49,7 +49,7 @@ lemma socket_ne_iff {V : View Plane R} (hv : V.Separates) (g : Gen K R) :
     obtain ⟨r,x,p⟩ := exists_ne_T h
     exact T_ne (r := ()) (x := (r,x)) p
 
-lemma Cheaper.socket_le [ScoreAPI] [C.Full] {g h : Gen K R} {c : ℝ}
+lemma Cheaper.socket_le {g h : Gen K R} {c : ℝ}
     (p : Cheaper C g h c) (P : Price Site C) {V : View Plane R} (hv : V.Separates) :
     ask P (socket hv g) ≤ ask P (socket hv h) + ↑c := by
   let := Fintype.ofFinite R
@@ -103,8 +103,6 @@ variable {C : Tariff K} (P : Price Site C)
 
 lemma quote_eq (g : Card K D L) : D.quote P g = Gen.ask P (D.asGen g) := rfl
 
-variable [ScoreAPI] [C.Full]
-
 lemma quote_ne_bot (g : Card K D L) : D.quote P g ≠ ⊥ ↔ g.T ≠ 0 := by
   rw [quote_eq, Ne, Gen.ask_eq_bot]
   exact Gen.socket_ne_iff ..
@@ -155,8 +153,6 @@ variable
   {K : Type} [Field K] [CharZero K]
   {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
-variable [ScoreAPI]
-
 def Spec.raw (s : Spec S) (D : Decor τ) : Hand s D where
   val := s.ordinary D
   ne_bot := by
@@ -186,7 +182,7 @@ lemma Spec.ask_ne_bot (s : Spec S) {z : I → Gen K Unit} :
   simp only [Ne, Gen.ask_eq_bot]
   exact s.eventually_fst (p := fun i => (z i).T ≠ 0)
 
-omit [ScoreAPI] [CharZero K] in
+omit [CharZero K] in
 lemma Decor.attach_eq (D : Decor τ) (z : Gen K Unit) (g : Card K D L) :
     Gen.attach z g = D.rename (Hom.left L) (D.prod (D.blank z) g) := by
   rfl

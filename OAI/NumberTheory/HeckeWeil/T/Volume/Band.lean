@@ -1,10 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.T.Comparison
+public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Score
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
-public import OAI.NumberTheory.HeckeWeil.T.VolAPI
 
 /-!
 # Hub band with row fees

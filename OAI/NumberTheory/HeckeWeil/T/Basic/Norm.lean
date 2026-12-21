@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 
 /-!
@@ -19,8 +19,6 @@ open scoped Classical
 namespace Tariff
 
 variable {K : Type} [Field K] (C : Tariff K)
-
-lemma full_of_nonarch (h : ¬ C.arch) : C.Full := ⟨fun hn => (h hn).elim⟩
 
 lemma c_nonneg : 0 ≤ C.c := by
   have := C.pos
@@ -171,7 +169,6 @@ lemma toll_le_of_nonarch [Finite X] (h : ¬ C.arch) (A : Matrix Y X K)
       exact mul_le_mul_of_nonneg_left (C.le_Fs s v x) (Real.exp_pos _).le
 
 section
-variable [WidthAPI]
 
 lemma _root_.OAI.NumberTheory.HeckeWeil.T.tariffUnit_nonneg (r : ℝ) {t : ℝ} (ht : 0 ≤ t) (s : Finset Plane) :
     0 ≤ tariffUnit r t s := by

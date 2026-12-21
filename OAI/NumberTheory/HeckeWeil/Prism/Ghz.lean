@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Sale.Laws
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 @[expose] public noncomputable section
@@ -14,7 +14,7 @@ open T Filter Topology
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View soft)
 
 variable {u : Finset Site} {K I : Type} [Field K]
-variable {T : Tariff K} [Quiet T] [Price.ScoreRules]
+variable {T : Tariff K} [Quiet T]
 
 /-- Single index shared across sites. -/
 @[reducible]
@@ -31,7 +31,6 @@ variable (P : Price Site T) (hu : u.Nonempty)
 lemma ghz_Fin [Fintype I] (s : I → ℝ) :
     sale P (ghz K hu s) = costEmb (soft (width u) (fun i => (s i : WithBot ℝ))) := by
   rw [sale_finite, Feature.score]
-  have := Quiet.full T
   have e := P.score_ghz hu s (fun _ => 1)
   rw [show Fintype.ofFinite I = (inferInstance : Fintype I) from Subsingleton.elim ..] at e
   apply congrArg costEmb

@@ -11,23 +11,32 @@ public import OAI.NumberTheory.HeckeWeil.T.Volume.Sum
 
 namespace OAI.NumberTheory.HeckeWeil.T
 
-instance : VolAPI where
-  rules := {
-    vol_limit L r _ hg := L.net_lim r hg
-    vol_le_hub L r _ hg := L.net_ge r hg
-    vol_subsingleton L r := L.v_one r
-    vol_wire L r := L.v_wire r
-    vol_iso L r := L.v_iso r
-    vol_rows L r _ _ g := L.v_rows r g
-    vol_left L r _ _ g _ h := L.v_left r g h
-    vol_shift L r := L.v_shift r
-    vol_prod L r _ _ _ _ _ hg hh := L.v_product r hg hh
-    vol_face L r := L.v_face r
-    vol_gets L _ _ _ _ _ p := L.v_get p
-    vol_transl L h r := L.v_transl r h
-    vol_convex L r := L.v_convex r
-    vol_joint L h r _ _ _ _ hv := L.v_joint r h hv
-  }
-  total_sum L r _ _ _ _ _ hg _ hh _ he := L.price.t_sum r hg hh he
+open scoped Classical
+
+open OAI.NumberTheory.Transcendence Tensor
+open Filter Topology
+
+namespace Law
+
+variable {K : Type} [Field K] {C : Tariff K} (L : Law Site C)
+
+/-- Invariance under translation at a nonarchimedean place. -/
+lemma good_of_nonarch (hc : ¬ C.arch) : L.Good := by
+  refine ⟨?_⟩
+  intro X _ V s hv hs T e
+  simp only [Law.score, Price.scoreReal, Price.score_transl _ hc hv hs]
+
+variable {R : Type} [Finite R] {g : Gen K R}
+
+lemma vol_limit (r : ℝ) (hg : g.Full) :
+    Tendsto (fun J => L.hubReal r g J - (J + C.c) * Real.log (Nat.card R))
+      atTop (𝓝 (L.vol r g)) :=
+  L.net_lim r hg
+
+lemma vol_le_hub (r : ℝ) (hg : g.Full) (J : ℝ) :
+    L.vol r g ≤ L.hubReal r g J - (J + C.c) * Real.log (Nat.card R) :=
+  L.net_ge r hg J
+
+end Law
 
 end OAI.NumberTheory.HeckeWeil.T

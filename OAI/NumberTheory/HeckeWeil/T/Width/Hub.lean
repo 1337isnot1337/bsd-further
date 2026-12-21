@@ -34,10 +34,15 @@ lemma cloud_rule (r : ℝ) (s : Finset Plane) : width (s.image (cloud r)) = |r| 
 
 end Width
 
-instance : WidthAPI where
-  widthRules := Width.rules
-  width_cloud := Width.cloud_rule
-  width_triangle := Width.triangle
-  width_ball := Width.ball_site
+alias width_nonneg := Width.nonneg
+alias width_mono := Width.mono
+alias width_singleton := Width.singleton
+alias width_pair := Width.pair
+alias width_smul := Width.smul
+alias width_isometry := Width.isometry
+alias width_le_sum := Width.le_sum
+alias width_triangle := Width.triangle
+alias width_cloud := Width.cloud_rule
+alias width_ball := Width.ball_site
 
 end OAI.NumberTheory.HeckeWeil.T

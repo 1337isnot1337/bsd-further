@@ -130,14 +130,14 @@ open QBox
 
 variable (f : Fare)
 
-lemma w_coreWire [Law.VolRules] (A : Type) [Fintype A] :
+lemma w_coreWire (A : Type) [Fintype A] :
     f.w (coreWire A) = 0 := by
   rw [w_def, ← Law.vol_wire (R := A) f.law 1 0]
   refine Law.vol_iso _ _ (e := Equiv.prodUnique A Unit) ⟨?_, fun _ => rfl, ?_⟩
   · exact fun _ _ _ => and_iff_left (fun _ => rfl)
   · simp [plant, coreWire, Gen.wire, Matrix.one_apply]
 
-lemma w_outer [Law.VolRules] (E : Type) [Finite E] :
+lemma w_outer (E : Type) [Finite E] :
     f.w (outer E) = 0 := by
   rw [w_def, ← Law.vol_wire (R := E) f.law 1 f.z]
   refine Law.vol_iso _ _ (e := Equiv.uniqueProd E Unit) ⟨?_, fun _ => rfl, ?_⟩
@@ -147,7 +147,7 @@ lemma w_outer [Law.VolRules] (E : Type) [Finite E] :
 variable {A E F : Type} {x : QBox A E}
 
 section
-variable [Law.VolRules] [Finite A] [Nonempty A] [Finite E]
+variable [Finite A] [Nonempty A] [Finite E]
 
 lemma w_repeat (hx : x.Full) (I : Type) [Fintype I] [Nonempty I] :
     f.w (x.repeatOn I) = f.w x := by
@@ -208,7 +208,6 @@ private abbrev farLead (A : Type) : Lead (outer A) where
 private abbrev shiftLead (l : Lead x) (s : ℝ) : Lead (x.shift s) := ⟨l.c, l.e, l.col, l.cover⟩
 
 section
-variable [Price.ScoreRules] [Law.VolRules] [WidthAPI] [StripAPI]
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 
@@ -256,7 +255,7 @@ private abbrev permLead (l : Lead x) (p : A ≃ A) : Lead (x.perm p) where
 
 open Filter Real
 
-lemma gain_band_swap [Prism.WireAPI] [Law.VolRules] [Gen.GetsRules] :
+lemma gain_band_swap :
     ∀ᶠ t : ℝ in atTop, ∀ (R : Type) [Fintype R] [Nonempty R], log (Nat.card R) = t →
       0.22 * f.h * √t ≤ f.gain (band R R) ((band R R).perm (.prodComm ..)) := by
   filter_upwards [f.cross_lower] with t ht R _ _ h
@@ -271,7 +270,7 @@ lemma gain_band_swap [Prism.WireAPI] [Law.VolRules] [Gen.GetsRules] :
   · exact fun _ => imp_congr_right fun _ =>
       ⟨fun e => congrArg Sigma.fst (Sum.inr.inj e), by intro e; rw [e]⟩
 
-lemma gain_big_swap [Prism.WireAPI] [Law.VolRules] [Gen.GetsRules]
+lemma gain_big_swap
     (E R : Type) [Fintype E] [Nonempty E] [Fintype R] [Nonempty R]
     (h : f.h * √(log (Fintype.card E)) = 0.5) :
     let u := (band E E).repeatOn R
@@ -329,9 +328,9 @@ end QBox
 namespace Sep.Fare
 open QBox Real
 
-variable (f : Fare) [Price.ScoreRules]
+variable (f : Fare)
 
-private lemma gain_outer_mix [Law.VolRules] {A E : Type} [Fintype A] [Nonempty A] [Finite E]
+private lemma gain_outer_mix {A E : Type} [Fintype A] [Nonempty A] [Finite E]
     (x : QBox A E) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
     f.gain (outer A) (x.mix g) ≤ f.gain (outer A) x := by
   rw [← gain_mix _ (full_outer _) _ g.symm, mix_cancel, gain, gain,
@@ -339,7 +338,7 @@ private lemma gain_outer_mix [Law.VolRules] {A E : Type} [Fintype A] [Nonempty A
   obtain ⟨p,hp⟩ := pass_outer g.symm
   exact sub_le_sub_right (f.w_tag_pass ((full_outer A).mix _) p .id hp le_rfl) _
 
-lemma gain_gate [WidthAPI] [VolAPI] [StripAPI]
+lemma gain_gate
     (I E : Type) [Fintype I] [Nonempty I] [Fintype E] [Nonempty E]
     (g : (I × E → ℚ) ≃ₗ[ℚ] (I × E → ℚ)) (t : ℝ) {J : ℝ} (hJ : 0 < J) :
     f.gain (band I E) (((band I E).mix g).shift (-t)) ≤

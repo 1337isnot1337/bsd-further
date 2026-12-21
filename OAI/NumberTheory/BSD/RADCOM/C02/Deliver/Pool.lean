@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Deliver.Mark
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Raw
 
 @[expose] public noncomputable section
@@ -80,11 +80,10 @@ lemma inner_bound (c : Camp F M A) (h : Regular M i a xs) :
   obtain ⟨b,hb⟩ := h.bounded
   exact ⟨b,(from_ui hb).mono fun n hn d => (hn d).mono fun _ hp => hp _⟩
 
-lemma inner_settles [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] (c : Camp F M A) (h : Regular M i a xs) :
+lemma inner_settles (c : Camp F M A) (h : Regular M i a xs) :
     ∀ᶠ n in Tape.limFilter, ∀ d : c.Sample v, Settles a xs i n d (settle a xs i n d) := by
   obtain ⟨b,hb⟩ := inner_bound c h
   filter_upwards [hb,from_ui (c := c) (v := v) h.live] with n hbound hlive
-  have : ∀ t, (tariff v.val.1 M i n t).Full := fun _ => ⟨fun h => False.elim h⟩
   exact fun d => ⟨(hlive d).mono (fun _ hp => (D.quote_ne_bot ..).mpr hp),
     TPM.lim_abs _ (hbound d)⟩
 
@@ -98,7 +97,7 @@ lemma spec_both (i : ℕ) (j : c.Watch v) :
       j.f.toFilter.bind (fun p => (both p.2).toFilter.map (pair · i p.1)) :=
   Filter.ext fun _ => Iff.rfl
 
-lemma outer_settles [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] (h : Regular M i a xs) (j : c.Watch v) :
+lemma outer_settles (h : Regular M i a xs) (j : c.Watch v) :
     Tendsto (fun p => settle a xs i p.1 p.2) j.f.toFilter
       (𝓝 (Ticket.phi a xs (c.spec i v j))) := by
   have hg := (controlled c h).tendsto j
@@ -108,7 +107,7 @@ lemma outer_settles [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] (h : Regular M i a x
   refine limit_two hg ((j.tendsto_u.eventually (inner_settles c h)).mono fun p hp => ?_)
   exact tendsto_map'_iff.mpr (hp p.2).tendsto
 
-lemma outer_mean [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] (c : Camp F M A) (h : Regular M i a xs) :
+lemma outer_mean (c : Camp F M A) (h : Regular M i a xs) :
     Tendsto (fun n => (c.table.mean (.fin v.val)).avg (settle a xs i n)) Tape.limFilter
       (𝓝 ((c.rhythm.mean i v).avg (fun j => Ticket.phi a xs (c.spec i v j)))) := by
   have hg := c.disintegration i v _ (controlled c h)
@@ -119,7 +118,7 @@ lemma outer_mean [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] (c : Camp F M A) (h : R
 end Inner
 
 variable
-  [Fintype (Tape.Local F A)] [OAI.NumberTheory.HeckeWeil.T.ScoreAPI]
+  [Fintype (Tape.Local F A)]
   {xs : Run F A D} {a : ℝ} {i : ℕ}
 
 /-- Short-side averaged comparison cost. -/

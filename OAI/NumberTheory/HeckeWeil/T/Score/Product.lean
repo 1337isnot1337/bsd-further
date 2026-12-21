@@ -130,15 +130,6 @@ lemma sc_pi {I : Type} [Fintype I] {A : I → Type} [∀ i, Finite (A i)]
 termination_by Fintype.card I
 decreasing_by exact Fintype.card_subtype_lt (x := i) (· rfl)
 
-lemma sc_smul (hs : V.Score s) (a : K) (T : X → K) :
-    P.score V s (a • T) = C.scalar a + P.score V s T := by
-  let W : View E Unit := ⊥
-  have p : P.score W 0 (fun _ => a) = C.scalar a := by
-    simpa [P.rules.vval_subsingleton] using! P.sc_const W 0 (fun _ => a)
-  rw [← p, ← P.sc_prod .zero hs]
-  symm
-  exact P.sc_iso (Equiv.uniqueProd _ _) (by simp [W]) (by simp) (fun _ => rfl)
-
 end Price
 
 end OAI.NumberTheory.HeckeWeil.T

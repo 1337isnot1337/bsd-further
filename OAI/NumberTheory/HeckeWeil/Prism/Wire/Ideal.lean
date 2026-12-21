@@ -36,11 +36,6 @@ lemma gain_eq (x : Plane) : gain x = ‖x‖ * moment := by
   rw [gain, moment, ← integral_const_mul]
   simpa [posPart_def, mul_max_of_nonneg _ _ (norm_nonneg x)] using h
 
-lemma quote_call (x : Plane) {s : ℝ} (hs : 0 ≤ s) :
-    quoteAt x s = ∫ z, (‖x‖ * s * z)⁺ ∂gaussianReal 0 1 := by
-  rw [quoteAt, gain_eq, ← mul_assoc, mul_comm s, moment, ← integral_const_mul]
-  simp [posPart_def, mul_max_of_nonneg _ _ (mul_nonneg (norm_nonneg x) hs)]
-
 lemma quote_home (s : ℝ) : quoteAt 0 s = 0 := by simp [quoteAt, gain_eq]
 
 variable [Finite R] [Nonempty R]
@@ -112,8 +107,6 @@ lemma normalized (x y : Plane) :
   simp only [smul_eq_mul]
   have he : rexp v.δ * rexp (-v.δ) = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
   linear_combination (2*v.B*rexp v.Rlog / (1-rexp (-v.δ))) * he
-
-variable [WidthRules]
 
 omit [Finite R] [Nonempty R] in
 lemma W_nonneg : 0 ≤ v.W := width_nonneg _

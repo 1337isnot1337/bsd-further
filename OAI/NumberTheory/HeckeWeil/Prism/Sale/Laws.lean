@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Sale.Mount
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 public section
@@ -11,9 +11,7 @@ namespace OAI.NumberTheory.HeckeWeil.Prism.SaleProof
 
 open T
 
-variable {K : Type} [Field K] {T : Tariff K} [Quiet T] [Price.ScoreRules] (P : Price Site T)
-
-attribute [local instance] Quiet.full
+variable {K : Type} [Field K] {T : Tariff K} (P : Price Site T)
 
 lemma score_mul (F G : Feat K) [Finite F.X] [Finite G.X] :
     (F * G).score P = F.score P + G.score P :=
@@ -42,8 +40,7 @@ lemma sale_mul (F G : Feat K) : sale P (F * G) = sale P F + sale P G := by
       ⟨y.2, t.2 _ fun a => let ⟨x, e⟩ := h a; ⟨_, x.2.2, e.2⟩⟩), rfl⟩,
       fun _ => rfl, fun _ _ => rfl⟩
 
--- Internal version; API version in Sale.Soft.
-private lemma sale_congr {F G : Feat K} (f : F.X → G.X) (surj : Function.Surjective f)
+lemma _root_.OAI.NumberTheory.HeckeWeil.Prism.sale_congr {F G : Feat K} (f : F.X → G.X) (surj : Function.Surjective f)
     (rel : ∀ a i j, F.v.rel a i j ↔ G.v.rel a (f i) (f j))
     (s : ∀ i, F.s i = G.s (f i)) (val : ∀ i, F.val i = G.val (f i)) :
     sale P F = sale P G :=

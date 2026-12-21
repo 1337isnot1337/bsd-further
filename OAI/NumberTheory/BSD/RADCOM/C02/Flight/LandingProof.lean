@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Service
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Quote
 import OAI.NumberTheory.HeckeWeil.T.Core.Shift
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
@@ -255,7 +255,7 @@ lemma inverse {S : Type} {L : Loc S X} {f : X → K} (h : L.Pure f) : L.Pure (fu
   · exact fun i _ _ hi => congrArg Inv.inv (h i _ _ hi)
   · intro x; dsimp; rw [e, mul_inv, Finset.prod_inv_distrib]
 
-lemma hw_le [ScoreAPI] [C.Full] (P : Price E C) (na : ¬ C.arch) {L : Loc E X}
+lemma hw_le (P : Price E C) (na : ¬ C.arch) {L : Loc E X}
     {s t : X → ℝ} (hs : L.view.Score s) (ht : L.view.Score t)
     {f : X → K} (hf : L.Pure f) (hf0 : ∀ x, f x ≠ 0)
     (h : ∀ x, t x + wage C (f x) ≤ s x)
@@ -283,7 +283,7 @@ lemma rc_le {S : Type} {v : AbsoluteValue K ℝ} {W : Finset S → ℝ} (Q : OAI
   Q.sector_le_of_pull_mul (f := id) hs (fun _ _ _ => id) hf e (fun x _ => h x)
 
 include hd in
-lemma bridge [ScoreAPI] [IsAlgClosed K] (P : Price E C) (na : ¬ C.arch)
+lemma bridge [IsAlgClosed K] (P : Price E C) (na : ¬ C.arch)
     (large : ∃ x, 1 < C.abv x)
     {R S : Type} {v : AbsoluteValue K ℝ} {W : Finset S → ℝ} (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.Price W v)
     (rel : ∀ x : K, Real.log (v x) = d * wage C x)
@@ -292,7 +292,6 @@ lemma bridge [ScoreAPI] [IsAlgClosed K] (P : Price E C) (na : ¬ C.arch)
     (s : X → ℝ) (hs : L.IsScore s) (T : X → K) :
     embedBot (P.score (L.map φ).view s T) * (d : EReal) =
       Q.sector (L.map ψ) (fun x => d * s x) T := by
-  let : C.Full := ⟨fun h => (na h).elim⟩
   let L₁ := L.map φ
   let L₂ := L.map ψ
   have sep : L₁.view.Separates := fun _ _ => L₁.separate
@@ -352,7 +351,7 @@ end Twist
 
 /-! ## Landing -/
 
-lemma landing [ScoreAPI] : p.Landing (normalized p hd j) where
+lemma landing : p.Landing (normalized p hd j) where
   rests g hg {_} _ L T := by
     have h := compat p hd j (LinearIsometry.id) hg L T
     rwa [show L.map (LinearIsometry.id) = L from L.map_id] at h
@@ -372,7 +371,7 @@ lemma landing [ScoreAPI] : p.Landing (normalized p hd j) where
       p.airPrice rel (U.locY k) (cloud 1) ψ (cloudCompat p hd j hg _) _ (U.isScore_Y k)
       (U.val ∘ U.inc k)).symm
 
-public theorem provide [ScoreAPI] : LandingTheorem := by
+public theorem provide : LandingTheorem := by
   intro E _ _ _ h D K _ B v t p d hd
   obtain ⟨j⟩ := deckEntry h
   exact ⟨_, landing p hd j⟩

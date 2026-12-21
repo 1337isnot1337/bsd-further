@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Relay
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Slice.Copy
 
 noncomputable section
@@ -84,7 +84,7 @@ def weight (x : Fin n → s.g.X) := ∑ j, s.wt (x j)
 
 abbrev layer (n k : ℕ) : Card K D (rep L n) := (s.many n).slice s.weight k
 
-lemma cut [ScoreAPI] {C : Tariff K} (na : ¬C.arch) (n k : ℕ) :
+lemma cut {C : Tariff K} (na : ¬C.arch) (n k : ℕ) :
     Gen.Cheaper C (s.layer n k) (s.many n) 0 := by
   apply cheaper_slice na
   intro x y h
@@ -167,7 +167,7 @@ lemma Good.rel (h : s.Good) (p : Plane) (i i' : s.Frame k) :
   · have triv := s.g.view.rel_of_notMem (fun he => hp (h.split.supp he))
     simp [hp, triv]
 
-lemma Good.same [ScoreAPI] (h : s.Good) (k : Fin (n+1)) :
+lemma Good.same (h : s.Good) (k : Fin (n+1)) :
     Same (s.layer n k) (s.back k) := by
   refine recode (fun i : s.Frame k => i.x) (fun i => (i.b,i.y))
     ?_ ?_ (fun p i i' => h.rel p i i') ?_ ?_
@@ -203,7 +203,6 @@ end Stage
 /-! ## Direct sum price -/
 
 variable [CharZero K] {S : Setup K I} {s : Spec S} {F : Hand s D} {J w : ℝ}
-variable [ScoreAPI] [WidthAPI]
 
 lemma direct_stage (relay : F.Relay J) (picker : F.Picker) (t : I → Stage K D L)
     (cg : Caged S.u (fun i => (t i).g))
@@ -280,7 +279,6 @@ end OAI.NumberTheory.BSD.RADCOM.Stamp.Slice
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
 public theorem sliceAPI
-    [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] [OAI.NumberTheory.HeckeWeil.T.WidthAPI]
     : SliceAPI where
   direct := fun ha h relay picker => Slice.direct ha h relay picker
   picker := fun raw => Slice.picker raw

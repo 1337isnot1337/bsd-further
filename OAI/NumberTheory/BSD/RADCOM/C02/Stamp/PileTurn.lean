@@ -84,10 +84,10 @@ lemma slice_mul_erase (x y : Pile S D) (k : ℕ) :
 
 end Pile
 
-lemma Hand.price_erase [ScoreAPI] (F : Hand s D) (x : Pile S D) :
+lemma Hand.price_erase (F : Hand s D) (x : Pile S D) :
     F.price (Pile.erase x) = F.price x := by cases x; rfl
 
-lemma Hand.picker_iff [ScoreAPI] (F : Hand s D) :
+lemma Hand.picker_iff (F : Hand s D) :
     F.Picker ↔
       ∀ x : Pile S D, x.Live → ∀ ε : ℝ, 0 < ε →
         ∃ n : ℕ, 0 < n ∧ ∃ k : ℕ,
@@ -188,7 +188,7 @@ lemma Turn.pow (h : Turn a x y) (n : ℕ) : Turn a (x ^ n) (y ^ n) := by
   | zero => rw [pow_zero, pow_zero]; exact .refl ..
   | succ n ih => rw [pow_succ, pow_succ]; exact ih.mul h
 
-lemma Turn.price [ScoreAPI] {F : Hand s D} (h : F.Relay a) :
+lemma Turn.price {F : Hand s D} (h : F.Relay a) :
     Turn a x y → F.price y = F.price x := by
   rintro ⟨g,σ,p,rfl,rfl⟩; exact h g.caged σ p
 
@@ -218,7 +218,7 @@ lemma banner_live [Nonempty B] : (banner S D a B).pile.Live := by
     Gen.T_ne (r := Classical.arbitrary _) (x := (Classical.arbitrary B)) ?_
   exact one_ne_zero
 
-lemma price_banner [ScoreAPI] [WidthAPI] (F : Hand s D) (ha : 0 < a) (B : Type)
+lemma price_banner (F : Hand s D) (ha : 0 < a) (B : Type)
     [Finite B] [Nonempty B] :
     F.price (banner S D a B).pile = ↑(Money.cast s.u (a * Real.log (Nat.card B))) := by
   change F.val (fun _ => D.blank (Gen.banner K B {D.spot a})) = _
@@ -260,7 +260,7 @@ lemma fan_turn (g : Scroll S D) (a : ℝ) (σ : B → Hom g.lay g.lay) :
     rw [banner_view]; rfl
   · exact (forall_pack _).mpr fun _ _ _ => mul_one _
 
-lemma price_fan [ScoreAPI] [WidthAPI] {F : Hand s D} (ha : 0 < a) (r : F.Relay a)
+lemma price_fan {F : Hand s D} (ha : 0 < a) (r : F.Relay a)
     (g : Scroll S D) [Nonempty B] (σ : B → Hom g.lay g.lay) :
     F.price (g.fan a σ).pile = F.price g.pile + ↑(Money.cast s.u (a * Real.log (Nat.card B))) := by
   rw [(g.fan_turn a σ).price r, F.price_mul, price_banner F ha]
@@ -362,7 +362,7 @@ end Pile
 
 namespace Hand
 
-variable [ScoreAPI] [WidthAPI] {E F : Hand s D}
+variable {E F : Hand s D}
 
 lemma price_slice_tag (ha : 0 < a) (r : F.Relay a) (x : Pile S D) (n k : ℕ) :
     F.price (((x.tag a) ^ n).slice k) =
@@ -392,7 +392,6 @@ def Tight (E F : Hand s D) (a : ℝ) : Prop :=
                     F.price z + ↑(Money.cast s.u (z.rent a))
                       ≤ E.price (z.tag a) + ↑(Money.cast s.u (n * ε))
 
-omit [WidthAPI] in
 lemma Tight.erase (tight : Tight E F a) (x : Pile S D) (hx : x.Live)
     (ε : ℝ) (hε : 0 < ε) :
     ∃ n : ℕ, 0 < n ∧ ∃ y : Pile S D, y.Live ∧
@@ -416,7 +415,7 @@ lemma Pile.Live.pow {x : Pile S D} (h : x.Live) (n : ℕ) : (x ^ n).Live := by
   | zero => rw [pow_zero]; exact live_one
   | succ n ih => rw [pow_succ, live_mul]; exact ⟨ih,h⟩
 
-lemma Hand.picker_step [ScoreAPI] [WidthAPI] {E F : Hand s D}
+lemma Hand.picker_step {E F : Hand s D}
     (ha : 0 < a) (r : F.Relay a)
     (dom : ∀ x, E.price x ≤ F.price x)
     (tight : Tight E F a) (p : E.Picker) : F.Picker := by

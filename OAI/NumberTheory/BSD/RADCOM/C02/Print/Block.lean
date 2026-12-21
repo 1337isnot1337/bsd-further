@@ -129,9 +129,9 @@ lemma diag_eq (h : (f.cell false true).T = 0) (h' : (f.cell true false).T = 0) :
   · exact (f.off_zero h i j a).symm
   · exact (f.off_zero h' i j a).symm
 
-variable [Finite A] [C.Full] [ScoreAPI]
+variable [Finite A]
 
-lemma cheaper [GetsAPI] (h : (f.cell false true).T = 0) : Gen.Cheaper C f.diag f.all 0 := by
+lemma cheaper (h : (f.cell false true).T = 0) : Gen.Cheaper C f.diag f.all 0 := by
   let v : Bool → ℝ := fun i => if i then 1 else 0
   have l : f.all.view.Score (fun t => v t.1.1) :=
     .site (f.move 0) (fun _ _ h => congrArg v (f.tag_l (Finset.mem_insert_self ..) h))
@@ -177,8 +177,6 @@ variable
   {A B : Rows I} {L M : Layout τ} {S : Setup K I} {s : Spec S} {D : Decor τ}
   (T : Table S) (r : Ribbon s D)
   (J : ℝ)
-
-variable [ScoreAPI] [GetsAPI]
 
 public theorem fee_block (hJ : 0 < J) (u u' : T.X A) (v v' : T.Y D A L) (h : T.fee r J u v' = ⊥)
     : let p := T.fee r J (u ⊔ u') (v ⊔ v')

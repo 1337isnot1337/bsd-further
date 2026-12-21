@@ -12,8 +12,6 @@ open T OAI.NumberTheory.Transcendence.Tensor Filter Topology Real MeasureTheory
 variable {R : Type}
 variable (v : Studio R)
 
-variable [WidthRules]
-
 lemma w_min (J) : J ≤ v.w J := by
   calc
     J ≤ |J| := le_abs_self J
@@ -38,7 +36,6 @@ lemma ratio : Tendsto (fun J => J / v.w J) atTop (𝓝 1) := by
   · filter_upwards [eventually_gt_atTop 0] with J hj
     exact (div_le_one (hj.trans_le (v.w_min J))).mpr (v.w_min J)
 
-omit [WidthRules] in
 private lemma slope {w : ℝ} (hw : 0 < w) (x y : ℝ) :
     rexp (y / w) * (x - y) ≤ w * (rexp (x / w) - rexp (y / w)) := by
   rw [← div_le_iff₀' hw, mul_div_assoc, sub_div]
@@ -90,7 +87,6 @@ lemma throw_limit [Finite R] (x y) :
   ring
 
 variable [Fintype R]
-variable [Law.VolRules]
 variable (P : Price Site (Tariff.cold ℚ))
 
 /-- Switch volume. -/
@@ -107,7 +103,7 @@ lemma catch_limit (x y : Plane) (k l : ℝ) :
     unfold t δ L d; ring
   exact v.slopes (h x k) (h y l)
 
-lemma range [Price.ScoreRules]
+lemma range
     (pos : 0 < v.W) {x y : Plane} (hx : v.Covers x) (hy : v.Covers y) :
     V (R := R) P x - V (R := R) P y + 2 * (v.B - v.b) ≤ v.readout x y + 12 * rexp v.Rlog * v.W := by
   have lim := le_of_tendsto_of_tendsto (v.catch_limit P x y (v.B - v.b) (-v.B - -v.b))

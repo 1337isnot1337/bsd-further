@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Raw
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 /-!
@@ -29,12 +29,11 @@ def banner (K : Type) [Field K] (R : Type) [Finite R] (s : Finset Plane) : Gen K
   hs := .zero
   T := Matrix.of fun _ _ => 1
 
-lemma ask_banner [ScoreAPI] [WidthAPI] (na : ¬ C.arch)
+lemma ask_banner (na : ¬ C.arch)
     (P : Price Site C) (R : Type) [Finite R] [Nonempty R] (s : Finset Plane) :
     ask P (banner K R s) =
       ↑(width (insert 0 s) * Real.log (Nat.card R) : ℝ) := by
   let := Fintype.ofFinite R
-  let := C.full_of_nonarch na
   change P.score ((View.copies (insert 0 s) (id : R → R)).map (cloud 1)) 0 (fun _ => 1) = _
   rw [View.map_copies, P.score_ghz ((Finset.insert_nonempty _ _).image _), width_cloud]
   simp [C.c_nonarch na, OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const, Nat.card_eq_fintype_card]
@@ -58,7 +57,7 @@ lemma caged_banner {u : Ultrafilter I} {t : I → Finset Plane} {b : ℝ}
   · simp
   · exact le_max_of_le_left (hi p h)
 
-lemma Spec.ask_banner [ScoreAPI] [WidthAPI] [∀ i, Nonempty (R i)]
+lemma Spec.ask_banner [∀ i, Nonempty (R i)]
     (s : Spec S) (t : I → Finset Plane) :
     s.ask (fun i => Gen.banner K (R i) (t i)) =
       ↑(s.mkMoney fun i => width (insert 0 (t i)) * Real.log (Nat.card (R i))) :=

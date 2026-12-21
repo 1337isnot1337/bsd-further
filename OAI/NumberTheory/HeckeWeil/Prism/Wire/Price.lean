@@ -73,7 +73,7 @@ private lemma sale_le {r : ℝ} (hw : L.IsScore F.s)
     exact nsmul_le_nsmul_right h n
 
 -- The words read by a flat trial form a finite box in the product layout.
-private lemma sector_le_sale [Price.ScoreRules] :
+private lemma sector_le_sale :
     (coldPrice P).sector L F.s F.val ≤ sale P F := by
   let Q := coldPrice P
   refine Q.sector_le fun t ht a ha => ?_
@@ -141,7 +141,7 @@ private def single (J t : ℝ) : Feat ℚ where
   val n := if ∑ i, n.1 i = n.2 then 1 else 0
 
 -- Separate the tape by wire coordinate, with the total degree visible at the hub.
-private lemma sale_tape [Price.ScoreRules] (J t : ℝ) :
+private lemma sale_tape (J t : ℝ) :
     sale P (tape (R := R) x J t) =
       ∑ _ : R, sale P (single x J t) := by
   rw [← sale_prod P (F := fun _ : R => single x J t)]
@@ -211,7 +211,7 @@ private lemma model_quote (J : ℝ) {t : ℝ} (ht : ready t) :
     simp [inner_sub_left, r, u, base, chart] at ha hc ⊢
     grind
 
-lemma tape_price [WidthRules] [Price.ScoreRules] (J : ℝ) {t : ℝ} (ht : ready t) :
+lemma tape_price (J : ℝ) {t : ℝ} (ht : ready t) :
     sale P (tape (R := R) x J t) = (amount (R := R) x J t : ℝ) := by
   let F := single x J t
   let L := Bose.modelLayout (hub J) (posn x)

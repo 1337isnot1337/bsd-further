@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.FareBasic
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
 import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
 import OAI.NumberTheory.HeckeWeil.T.Core.Local
 
@@ -80,7 +80,7 @@ namespace Sep.Fare
 variable (f : Fare)
 
 section
-variable [Law.VolRules] [Finite A] [Finite E] {x : QBox A E}
+variable [Finite A] [Finite E] {x : QBox A E}
 
 lemma w_mix (_hx : x.Full) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
     f.w (x.mix g) = f.w x := by
@@ -108,13 +108,12 @@ lemma score_place (g : Gen ℚ A) (J : ℝ) :
     (g.place 1 (hub J)).Score (g.s ∘ Prod.snd) :=
   (g.hs.map _).comap _ fun _ _ _ h => h.2
 
-variable [Price.ScoreRules] [Finite A]
+variable [Finite A]
 
 lemma price_real [Nonempty A] {g : Gen ℚ A} (hg : g.Full) (J : ℝ) :
     ↑(f.law.hubReal 1 g J) = f.price.hubPrice 1 g J :=
   Price.scoreReal_mk f.price (sep_place ..) _ hg.tensor_ne_zero
 
-omit [Price.ScoreRules] in
 private lemma as_layout [Finite E] (x : QBox A E) (J : ℝ) :
     (x.plant f.z).place 1 (hub J) =
       ((Layout.atom (hub J) A).prod
@@ -149,7 +148,7 @@ private lemma hub_pass (p : (F → ℚ) →ₗ[ℚ] (E → ℚ)) (h : x ≤ y.pa
   · rw [Tariff.cold_scalar hm, zero_add, zero_add, WithBot.coe_le_coe]
     exact hb _ _ (left_ne_zero_of_mul (right_ne_zero_of_mul hm))
 
-variable [Law.VolRules] [Nonempty A]
+variable [Nonempty A]
 
 lemma w_pass (hx : x.Full) (p : (F → ℚ) →ₗ[ℚ] (E → ℚ)) (h : x ≤ y.pass p) :
     f.w x ≤ f.w y := by

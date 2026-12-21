@@ -75,6 +75,8 @@ awk '
     pads+=padded
     calbase=(index($3,j "C12.CalBase.")==1)
     calsteps+=calbase
+    tariff=($3 ~ /[.]Join[.]HW[.]T[.](Gets|Width|Score|Strip|Vol)?API$/)
+    tariffs+=tariff
     diagonal=($3==j "C12.DiagonalTheory")
     diagonals+=diagonal
     axes=($3==j "C12.Synthesis")
@@ -167,6 +169,9 @@ awk '
     if (!calargs++) for (i=1; i<=calcount; i++) print calarg[i]
     next
   }
+  # The price and separation proofs use the concrete T lemmas.
+  tariff { next }
+  /[.]Join[.]HW[.]T[.](Gets|Width|Score|Strip|Vol)API[)]$/ { tariffargs++; next }
   # C12.stage takes the Gram and pencil laws directly. C13.stage builds its seed directly.
   diagonal {
     if ($0=="      (@_root_." j "Eul.GramTheory)") grams++
@@ -234,6 +239,7 @@ awk '
   END { if (calsteps!=9 || calinputs!=10 || calcount!=8 || calargs!=7) exit 1 }
 
   END { if (diagonals!=1 || grams!=1 || diagonalsUsed!=1 || syntheses!=1 || pens!=1 || synthargs!=1 || seeds!=1 || seedargs!=1) exit 1 }
+  END { if (tariffs!=6 || tariffargs!=31) exit 1 }
   END { if (targets!=1 || projections!=1 || sources!=1 || tpmSeedArgs!=1) exit 1 }
   END { if (thresholds!=1 || thresholdargs!=1 || orchards!=3 || laws!=2 || frames!=5 || frameargs!=5 || toolargs!=1 || swingargs!=1) exit 1 }
   END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }

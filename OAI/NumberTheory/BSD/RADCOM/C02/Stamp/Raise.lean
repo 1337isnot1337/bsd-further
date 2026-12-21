@@ -46,7 +46,6 @@ def Session.diary {c : Cold D} {k : Contact D} (z : Session c k) : Book D where
 def Session.cap (c : Cold D) (k : Contact D) (L : Layout τ) : ℝ :=
   ∑ i, (|rawTax c (.one (L.tag i))| + 2 * (k.box (L.tag i)).radius)
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI]
 variable {c : Cold D}
 
 lemma Spec.Common.raw (h : s.Common c) (r : QRC D) {J} (hJ : 0 < J) :
@@ -141,7 +140,6 @@ noncomputable def here (R : Rhythm ν) : R.Beat :=
   let v := Classical.arbitrary P
   ⟨0, v, (R.mean 0 v).nonempty.some⟩
 
-omit [WidthAPI] [GetsAPI] in
 lemma holds (n) :
     (g.sweep n).z.Holds (((g.sweep n).band (here R).i).hand (here R).v (here R).j) :=
   ((g.sweep n).band _).holds _ (here R).j
@@ -197,7 +195,7 @@ lemma post [DigitMove] [FanBound] [SliceAPI] (i v j) : Nonempty (g.Post i v j) :
 
 variable {g} {i : ℕ} {v : P} {j : R.outer.Sample i v}
 
-omit [ScoreAPI] [WidthAPI] [GetsAPI] [Fintype P] in
+omit [Fintype P] in
 lemma fst_tendsto (j : R.outer.Sample i v) : Tendsto (Prod.fst : ℕ × R.Sample i v → ℕ) j.1 far := by
   exact (congrArg (fun u : Ultrafilter ℕ => (u : Filter ℕ)) j.2).le
 
