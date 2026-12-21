@@ -21,17 +21,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Cones.Stage
 open OAI.NumberTheory.HeckeWeil.AR Set MeasureTheory
 
-public theorem advance
-    {P : ℝ → Prop} {a b δ : ℝ} (hab : a ≤ b) (hδ : 0 < δ) (start : P a)
-    (step : ∀ ⦃l r⦄, a ≤ l → l ≤ r → r ≤ b → r - l ≤ δ → P l → P r)
-    : P b := by
-  refine Darboux.march (P := fun x => x ≤ b → P x) hδ hab ?_ ?_ le_rfl
-  · intro x hx near hxb
-    exact step le_rfl hx hxb (by linarith) start
-  · intro x hx ih hy
-    have hxy : x ≤ x + δ := le_add_of_nonneg_right hδ.le
-    exact step hx hxy hy (by linarith) (ih (hxy.trans hy))
-
 variable {L : Type*} [RankLat L]
 
 /-- How much weight is lost on joining with x is subadditive on meets. -/

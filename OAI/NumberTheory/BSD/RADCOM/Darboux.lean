@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.BSD.RADCOM.Subdivision
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.Linarith
 import OAI.NumberTheory.BSD.RADCOM.Midpoint
@@ -18,22 +19,7 @@ open Filter MeasureTheory Set
 
 variable {a b d : ℝ}
 
-/-- Start somewhere in the first strip, then take steps of length `d`. -/
-lemma march (hd : 0 < d) {P : ℝ → Prop} (hab : a ≤ b)
-    (start : ∀ x, a ≤ x → x < a + d → P x)
-    (step : ∀ x, a ≤ x → P x → P (x + d)) :
-    P b := by
-  obtain ⟨n, hn⟩ := exists_nat_gt ((b - a) / d)
-  rw [div_lt_iff₀ hd] at hn
-  induction n generalizing b with
-  | zero =>
-    rw [Nat.cast_zero, zero_mul, sub_neg] at hn
-    exact (not_lt_of_ge hab hn).elim
-  | succ n ih =>
-    push_cast at hn
-    by_cases h : a ≤ b - d
-    · simpa using step (b - d) h (ih h (by linarith))
-    · exact start b hab (by linarith)
+export Subdivision (march)
 
 /-- Chain a comparison on short intervals by joining adjacent pieces. -/
 lemma march_trans (hd : 0 < d) {P : ℝ → ℝ → Prop} (hab : a ≤ b)
