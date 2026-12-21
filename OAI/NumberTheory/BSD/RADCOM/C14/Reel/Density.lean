@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.Darboux
 public import OAI.NumberTheory.BSD.RADCOM.C14.Reel.Entropy
 
 @[expose] public section
@@ -16,30 +18,9 @@ antitone profiles, allowing one net over Finset of tests on a
 fixed tape and then another net over tape lengths.
 -/
 
-variable {a b d : ℝ}
+export Darboux (march march_trans)
 
-/-- Induct by positive steps. -/
-lemma march (hd : 0 < d) {P : ℝ → Prop} (hab : a ≤ b)
-    (start : ∀ x, a ≤ x → x < a+d → P x)
-    (step : ∀ x, a ≤ x → P x → P (x+d)) :
-    P b := by
-  obtain ⟨n, hn⟩ := exists_nat_gt ((b-a)/d)
-  rw [div_lt_iff₀ hd] at hn
-  induction n generalizing b with
-  | zero => exfalso; simp at hn; linarith
-  | succ n ih =>
-    push_cast at hn
-    by_cases h : a ≤ b-d
-    · simpa using step (b-d) h (ih h (by linarith))
-    · exact start b hab (by linarith)
-
-lemma march_trans (hd : 0 < d) {P : ℝ → ℝ → Prop} (hab : a ≤ b)
-    (short : ∀ x y, a ≤ x → x ≤ y → y-x ≤ d → P x y)
-    (join : ∀ x y, a ≤ x → x ≤ y → P a x → P x y → P a y) :
-    P a b :=
-  march hd hab (fun x hx h => short a x le_rfl hx (by linarith)) fun x hx hp =>
-    have hxy : x ≤ x+d := le_add_of_nonneg_right hd.le
-    join x (x+d) hx hxy hp (short _ _ hx hxy (by linarith))
+variable {a b : ℝ}
 
 lemma remove_error {x y : ℝ} (C : ℝ) (h : ∀ d : ℝ, 0 < d → x ≤ y+d*C) : x ≤ y := by
   have t : Tendsto (fun d => y + d*C) (𝓝[>] 0) (𝓝 (y + 0*C)) :=
@@ -71,22 +52,13 @@ lemma pass_integral {ι : Type*} {L : Filter ι} [L.NeBot] (fᵢ : ι → ℝ �
     (hab : a ≤ b) {v : ℝ}
     (bound : ∀ᶠ i in L, v ≤ ∫ u in a..b, fᵢ i u) :
     v ≤ ∫ u in a..b, f u := by
-  apply remove_error (f a-f b + (b-a))
-  intro d hd
-  let P (x y : ℝ) := ∀ᶠ i in L, (∫ u in x..y, fᵢ i u) ≤
-    (∫ u in x..y, f u) + d*(f x-f y + (y-x))
-  suffices P a b by
-    obtain ⟨_, h₁, h₂⟩ := (bound.and this).exists
-    exact h₁.trans h₂
-  refine march_trans hd hab ?_ ?_
-  · intro x y _ hxy h
-    filter_upwards [hfᵢ, point x (f x + d) (by linarith)] with i hi hb
-    linarith [upper hi hxy, lower hf hxy,
-      mul_le_mul_of_nonneg_left hb (sub_nonneg.mpr hxy),
-      mul_le_mul_of_nonneg_right h (sub_nonneg.mpr (hf hxy))]
-  · intro x y _ _ h₁ h₂
-    filter_upwards [hfᵢ, h₁, h₂] with i hi hi₁ hi₂
-    linarith only [hi₁, hi₂, telescope hi a x y, telescope hf a x y]
+  by_contra! h
+  have cmp := Darboux.integral_sub_lt (u := fᵢ) (v := fun _ => f) hab (hf.antitoneOn _)
+    (hfᵢ.mono fun _ hi => hi.antitoneOn _) (Eventually.of_forall fun _ => hf.antitoneOn _)
+    (fun x y _ _ z hz => (point x (z + f y) (sub_lt_iff_lt_add.mp hz)).mono
+      fun _ hi => sub_le_iff_le_add.mpr hi) (sub_pos.mpr h)
+  obtain ⟨i, hi, hv⟩ := (cmp.and bound).exists
+  exact (sub_lt_sub_iff_right _ |>.mp hi).not_ge hv
 
 lemma integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ)
     (h : ∀ x y, 0 ≤ x → x ≤ y → (y-x)*f y ≤ ℓ y - ℓ x)
