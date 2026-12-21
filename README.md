@@ -6,7 +6,7 @@ Please avoid code golf. Keep helpful intermediate lemmas and explanations, even 
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
-Lean [checked the full theorem](https://github.com/1337isnot1337/bsd-further/actions/runs/50665788213/job/156367568744) at [d28fc4c4](https://github.com/1337isnot1337/bsd-further/commit/d28fc4c4eb7122bf98d0dabb381e32166e69471c) with the three permitted axioms. The latest [independent comparison](STATUS.md#verification-boundary) covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). The changes since those checks still need verification.
+Lean [checked the full theorem](https://github.com/1337isnot1337/bsd-further/actions/runs/50693558103/job/156430143303) at [98fdc3b8](https://github.com/1337isnot1337/bsd-further/commit/98fdc3b8f17e96510082eceb8211b566833289e7) with the three permitted axioms. The latest [independent comparison](STATUS.md#verification-boundary) covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). The changes since those checks still need verification.
 
 For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
 
@@ -14,14 +14,16 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 
 We hope simpler arguments will eventually reduce the size of the proof by 90% (stretch goal). That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
 
-At [4c809987](https://github.com/1337isnot1337/bsd-further/commit/4c809987d9efdb5619cff2668b85ddcb95fa7873), the proof uses **945 fewer project modules (6.43%)** and 244,197 fewer lines (11.69%) than the original.
+At [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707), the proof uses **1,029 fewer project modules (7.00%)** and 247,373 fewer lines (11.84%) than the original.
 
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,749 | 1,844,771 |
+| bsd-further | 13,665 | 1,841,595 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
+
+Before [Jack McCarthy’s formatting change](https://github.com/1337isnot1337/bsd-further/pull/224), the proof had [1,833,218 lines](https://github.com/1337isnot1337/bsd-further/commit/814c1991eb3c98cd75f0dce2cfbd8e0ee84b62e4), a 12.24% reduction. The change added 3,933 lines of source notices and 4,444 lines through layout changes across 6,376 files. The table includes both.
 
 ## Shorter arguments
 
@@ -38,6 +40,11 @@ We count every local module the theorem imports, directly or indirectly. The lin
 * [Quadratic functions](OAI/NumberTheory/RankCircuits/EC/Quadratic.lean). In [PR #215](https://github.com/1337isnot1337/bsd-further/pull/215), EpsilonPhoenix removed a second induction on multiples of a point. The [parallelogram law](OAI/NumberTheory/BSD/RADCOM/C11/Spectrum/Para.lean) already gives `f (n • x) = n² * f x`. Taking `n = 2` gives the doubling formula.
 * [Local models](OAI/NumberTheory/RankCircuits/XL/Fiber/Glacier/Basin.lean). [Teran Upchurch](https://github.com/1337isnot1337/bsd-further/pull/219) brought the local model lemmas together with the proof that uses them. [Cinna Davis](https://github.com/1337isnot1337/bsd-further/pull/222) then shortened the quadratic relation. The Frobenius difference already has zero residue, so taking `m = 1` leaves just the factor `q`.
 * [Power series](OAI/NumberTheory/RankCircuits/XL/GK/Ink.lean). In [PR #228](https://github.com/1337isnot1337/bsd-further/pull/228), Rudy Alvarez (rudygt) used one divisibility argument twice. For complex power series, if `X ≠ 0` and `X^p = Y^p * Z` for a positive integer `p`, then `Y` divides `X` and the quotient has `p`th power `Z`. [The commit](https://github.com/1337isnot1337/bsd-further/commit/40102b9d81280b657f5860820d1d268f666e7195) credits Claude Opus 5.5 as a coauthor.
+* [Quotients](OAI/NumberTheory/HeckeWeil/Flats/Oom/Arithmetic.lean). [Adrián Vázquez](https://github.com/1337isnot1337/bsd-further/pull/231) used the defining bound on integer division to show that `x < (x / n + 1) * n` when `n > 0`. In [a separate proof](https://github.com/1337isnot1337/bsd-further/pull/232), Rudy Alvarez and [Claude Opus 5.5](https://github.com/1337isnot1337/bsd-further/commit/60c4e4325559f5ea95dd496a3bc2ddcd02806697) showed that each of the three values `0`, `1` and `-1` lies on [the grid](OAI/NumberTheory/EllipticRank/XTR/Music/Grid.lean). They divided by the step size once after all three cases.
+* [Shared costs](OAI/NumberTheory/RankCircuits/Config/Cost.lean). In [PR #4](https://github.com/1337isnot1337/bsd-further/pull/4), OpenAI Codex and Cinna Davis showed that the upper rank bound can use the lower bound’s definitions of configurations and prices. Both arguments now use the same rules for combining configurations and computing their cost.
+* [Rectangle](OAI/NumberTheory/RankCircuits/Rectangle/Install/Bind.lean). Teran Upchurch [brought each construction together with the lemmas it uses](https://github.com/1337isnot1337/bsd-further/pull/234) after [removing 33 unused lemmas](https://github.com/1337isnot1337/bsd-further/pull/233). In the [follow-up](https://github.com/1337isnot1337/bsd-further/pull/241), OpenAI Codex and Cinna Davis proved the count on a finite stamp before passing to the nonstandard model. For the map from a hull to itself, a right inverse alone gives bijectivity.
+* [Reading an encoded label](OAI/NumberTheory/BSD/RADCOM/C02/Book/Reading.lean). In [PR #235](https://github.com/1337isnot1337/bsd-further/pull/235), aggie7375 used the opposite label on the same page to prove the reading estimate. The proof no longer needs seven laws about the encoding.
+* [Bounded scores](OAI/NumberTheory/BSD/RADCOM/C05/Frames/Score.lean). In [PR #236](https://github.com/1337isnot1337/bsd-further/pull/236), aggie7375 also obtained approximate centrality directly. If the gap stayed positive, repeated gains of a fixed size would exceed the score bound.
 
 ## Contributors
 
