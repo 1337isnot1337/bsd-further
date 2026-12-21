@@ -72,26 +72,36 @@ variable
   {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
   {μ : Measure X} {ν : Measure Y} {g : X → HMat ℕ} {h : Y → HMat ℕ} {β : ℝ} {M : ℕ → ℝ}
 
-theorem entry (s : IsShift k p 2 M μ g) (i j : ℕ)
-    : Moment3 μ (fun x => e.L⁻¹ * (g x i j).re) (e.L⁻¹ ^ 3 * M 3) where
-  mom := s.hasMom.comp (show Pleasant (fun A : HMat ℕ => e.L⁻¹ * (A i j).re) by fun_prop)
-  le := by
-    have nn := (inv_nonneg.mpr e.pos.le)
-    have eq (x) : |(g x i j).re| = ‖g x i j‖ := by
-      obtain ⟨_, e⟩ := mem_qReal.mp ((s.valid x).real_entries i j)
-      rw [← e, Quaternion.re_coe, Quaternion.norm_coe, Real.norm_eq_abs]
-    simp only [abs_mul, abs_of_nonneg nn, eq, mul_pow, avg_const_mul]
-    exact mul_le_mul_of_nonneg_left (s.moment ..) (pow_nonneg nn _)
+open TestBox
 
 theorem bounded (hp : p.Valid k pool) (s : IsShift k p 2 M μ g)
     : Bounded μ (fun x => decode hp e (g x)) (e.L⁻¹ ^ 3 * M 3) where
-  a c := by
-    simp only [decode, Plane.dec, Plane.read, Block.smul_a, Block.of_a]
-    exact entry e s _ _
-  b c := by
-    simp only [decode, Plane.dec, Plane.read, Block.smul_b, Block.of_b]
-    exact entry e s _ _
-  x c := entry e s _ _
+  fuel_int := by
+    refine (s.hasMom.comp (show Pleasant (fun A => fuel (decode hp e A)) from ?_)).integrable
+    simp only [fuel, cost3, decode, Plane.dec, Plane.read, Block.smul_a, Block.smul_b,
+      Block.smul_x, Block.of_a, Block.of_b, Block.of_x, HMat.diagonal]
+    fun_prop
+  quad_int := by
+    refine (s.hasMom.comp (show Pleasant (fun A => quad (decode hp e A)) from ?_)).integrable
+    simp only [quad, Pi.add_apply, Block.add_a, Block.add_b, lin, Block.det, decode, Plane.dec,
+      Plane.read, Block.smul_a, Block.smul_b, Block.smul_x, Block.of_a, Block.of_b, Block.of_x,
+      HMat.diagonal]
+    fun_prop
+  fuel_le := by
+    have entry (i j : ℕ) : avg μ (fun x => |e.L⁻¹ * (g x i j).re| ^ 3) ≤ e.L⁻¹ ^ 3 * M 3 := by
+      have nn := inv_nonneg.mpr e.pos.le
+      have eq (x) : |(g x i j).re| = ‖g x i j‖ := by
+        obtain ⟨_, e⟩ := mem_qReal.mp ((s.valid x).real_entries i j)
+        rw [← e, Quaternion.re_coe, Quaternion.norm_coe, Real.norm_eq_abs]
+      simp only [abs_mul, abs_of_nonneg nn, eq, mul_pow, avg_const_mul]
+      exact mul_le_mul_of_nonneg_left (s.moment ..) (pow_nonneg nn _)
+    have block (c) : avg μ (fun x => cost3 (decode hp e (g x) c)) ≤ 3 * (e.L⁻¹ ^ 3 * M 3) := by
+      simp only [cost3, decode, Plane.dec, Plane.read, Block.smul_a, Block.smul_b, Block.smul_x,
+        Block.of_a, Block.of_b, Block.of_x, avg_add]
+      exact (add_le_add (add_le_add (entry _ _) (entry _ _)) (entry _ _)).trans_eq (by ring)
+    rw [show (6 : ℝ) = 3 + 3 by norm_num, add_mul]
+    simp only [fuel, avg_add]
+    exact add_le_add (block _) (block _)
 
 theorem orth (hp : p.Valid k pool) (c) {n} (i : Fin n → Fin 3)
     : Orth k p 2 (fun _ => c) (fun a => (layout hp c).col (i a)) where
@@ -107,8 +117,8 @@ theorem prod_probe (hp : p.Valid k pool) (A : HMat ℕ) (b c) (i j)
 theorem moment
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hp : p.Valid k pool) (law : Law k p 2 β M μ ν g h)
-    : DeltaLaw (delta μ ν (fun x => decode hp e (g x)) (fun y => decode hp e (h y)))
-      (e.L⁻¹ ^ 2 * β) := by
+    : delta μ ν (fun x => decode hp e (g x)) (fun y => decode hp e (h y)) quad =
+      -(e.L⁻¹ ^ 2 * β / 4096) := by
   apply delta_law
   · intro b i
     have u := law.orth _ _ (orth hp b (fun _ : Fin 1 => i))
@@ -122,19 +132,34 @@ theorem moment
     simp only [delta, prod_probe, avg_const_mul]
     rw [← mul_sub, law.mixed _ _ (Plane.active ..) (Plane.active ..), layout_pair, mul_assoc]
 
-theorem decoder (hp : p.Valid k pool) : Nonempty (Decoder k p e.L) := by
-  have enc := (layout hp).exists_chart e
-  rw [layout_axes] at enc
-  obtain ⟨c, r⟩ := enc
-  exact ⟨{
-    chart := c
-    dec := decode hp e
-    roundtrip := fun h => r h
-    bounded := bounded e hp
-    moment := moment e hp
-  }⟩
-
-public theorem positiveScore [Grid.SectionsTheory] : PositiveScore :=
-  assemble fun hp n hn => decoder ⟨n, hn, fun S => natCast_mem S _⟩ hp
+public theorem positiveScore [Grid.SectionsTheory] : PositiveScore where
+  exists_tests {k} {p} {pool} hp {β} hβ M := by
+    classical
+    obtain ⟨n, hn, price, hprice, ε, he, margin⟩ := choose_scale hβ (M 3)
+    let scale : Scale := ⟨n, hn, fun S => natCast_mem S _⟩
+    have enc := (layout hp).exists_chart scale
+    rw [layout_axes] at enc
+    obtain ⟨c, r⟩ := enc
+    refine ⟨price, hprice, ε, he, Finset.univ.image c.score, ?_, ?_⟩
+    · intro S hS
+      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hS
+      exact c.balanced i
+    intro T _ X Y _ _ μ _ ν _ g h law L R cmp cost ic cheap nn P ae
+    have test := c.τ_valid
+    have val := c.all_valid base
+    obtain ⟨a, obsL⟩ := c.sample (decode hp scale) r L law.lane (bounded scale hp law.lane)
+      cmp.left (cmp.int_left test val)
+    obtain ⟨b, obsR⟩ := c.sample (decode hp scale) r R law.step (bounded scale hp law.step)
+      cmp.right (cmp.int_right test val)
+    obtain ⟨i, y, hy, le⟩ :=
+      positive he hprice margin (moment scale hp law) a b
+        (fun x _ hs => c.K_model (cmp.left x) (fun _ j => cmp.full x j) (fun _ _ => trivial) hs)
+        (by
+          rw [obsL, obsR, avg_const_mul, avg_const_mul]
+          exact mul_le_mul_of_nonneg_left (cmp.le test val) c.pos.le)
+        ic cheap nn ae
+    refine ⟨c.score i, Finset.mem_image_of_mem _ (Finset.mem_univ i), y, hy, ?_⟩
+    rw [c.eval]
+    exact le
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Four
