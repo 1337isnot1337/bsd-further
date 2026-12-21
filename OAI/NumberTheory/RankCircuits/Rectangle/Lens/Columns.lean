@@ -59,18 +59,18 @@ lemma slit_high :
       z.ballast g ◃ z.plain (p := p) t ≤ z.slit t s) ∧
     (∃ g : ℕˢ, (s.t - t.t / p.num^k) * p.log ≤ₐ[z.G.v] z.fare p g ∧
       z.slit t s ≤ z.ballast g ◃ z.plain (p := p) t) := by
-  obtain ⟨n,a,b⟩ := z.slab_count h.has k t
+  obtain ⟨n, a, b⟩ := z.slab_count h.has k t
   have f := h.fit
-  refine ⟨⟨s.m z.n + n,?_,?_⟩,⟨s.m z.n - n,?_,?_⟩⟩
-  · rw [add_mul,z.fare_add_nat]; exact (z.ask_approx h.has s).add b
+  refine ⟨⟨s.m z.n + n, ?_, ?_⟩, ⟨s.m z.n - n, ?_, ?_⟩⟩
+  · rw [add_mul, z.fare_add_nat]; exact (z.ask_approx h.has s).add b
   · refine z.through_lit (z.ghost_slit ..) (fun c y => ?_)
-    astd with f y a; simp only [lane_reduce,zpow_natCast,← (f.on y).2.1]
+    astd with f y a; simp only [lane_reduce, zpow_natCast, ← (f.on y).2.1]
     exact Cabin.slit_upper (f.lt y) (c.P.e_scale k (f.step y)).ge (by rwa [(f.on y).2.2])
   · have l : z.ask p s - z.fare p n ≤ z.fare p (s.m z.n - n : ℕˢ) :=
       z.sub_le_fare_nat ..
     rw [sub_mul]; trop [z.ask_approx h.has s]
   · refine z.through_lit (z.ghost_wind_berth ..) (fun c y => ?_)
-    astd with f y a; simp only [lane_reduce,zpow_natCast,← (f.on y).2.1]
+    astd with f y a; simp only [lane_reduce, zpow_natCast, ← (f.on y).2.1]
     exact Cabin.slit_lower (f.lt y) (c.P.e_scale k (f.step y)).ge (by rwa [(f.on y).2.2])
 end Pairing
 

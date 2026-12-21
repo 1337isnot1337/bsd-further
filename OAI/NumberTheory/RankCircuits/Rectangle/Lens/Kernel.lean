@@ -34,7 +34,7 @@ lemma fourth_slits :
 
 lemma ker_Hi_above {e : ℕˢ} (l : (s.t + t.t / p.num^k) * p.log ≤ₐ[z.G.v] z.fare p e) :
     (z.rowPower t p .canon e).range ≤ (z.sightHi s t p).ker := by
-  obtain ⟨g,c,a⟩ := h.slit_high.1
+  obtain ⟨g, c, a⟩ := h.slit_high.1
   exact (z.rowPower_anti h.has h.high z.valid_canon
     (e := g) (by trop)).trans
       ((z.marks_power h.has h.high z.valid_canon g).le h.marks_Hi
@@ -42,7 +42,7 @@ lemma ker_Hi_above {e : ℕˢ} (l : (s.t + t.t / p.num^k) * p.log ≤ₐ[z.G.v] 
 
 lemma ker_Hi_below {e : ℕˢ} (l : z.fare p e ≤ₐ[z.G.v] (s.t - t.t / p.num^k) * p.log) :
     (z.sightHi s t p).ker ≤ (z.rowPower t p .canon e).range := by
-  obtain ⟨g,c,a⟩ := h.slit_high.2
+  obtain ⟨g, c, a⟩ := h.slit_high.2
   exact (h.marks_Hi.le (z.marks_power h.has h.high z.valid_canon g)
     (Wind.mono _ (a.trans le_sup_right))).trans
       (z.rowPower_anti h.has h.high z.valid_canon (by trop))
