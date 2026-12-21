@@ -32,9 +32,4 @@ def project (p : Value A B) (x : Em G A) : Em G B :=
   letI : Nonempty (Em G B) := ⟨0⟩
   limUnder atTop fun b => push b p x
 
-/-- Restriction grade for inclusions. -/
-def restrict (i : Value A B) (y : Em G B) : Em G A :=
-  letI : Nonempty (Em G A) := ⟨0⟩
-  limUnder atBot fun a => pull a i y
-
 end OAI.NumberTheory.HeckeWeil.Ent

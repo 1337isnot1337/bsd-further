@@ -22,8 +22,6 @@ def mark (s : Slot) := F.torch.mast s (F.word d q j ε)
 
 lemma word_eq : F.word d q j ε = icomp (marker d q j ε) (hpGet F.air.mix) := rfl
 
-lemma mark_eq (s) : F.mark d q j ε s = F.torch.mast s (F.word d q j ε) := rfl
-
 lemma word_load (h : Eps ε) : LoadsRaw (F.word d q j ε) :=
   markMany_loads _ _ _ h.1.le h.2.1 _
 

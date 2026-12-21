@@ -331,16 +331,6 @@ theorem colSpace_eq_top : A.colSpace = ⊤ ↔ A.IsFullRow := by
   have hi : (unitCol i).ColLE A := by rw [colLE_iff_mem, h]; exact trivial
   rw [hi.mul_eq_zero hx, zero_mul]
 
-@[simp]
-theorem colProj_gram (A : QMat κ ι) : (A * A.adj).colProj = A.colProj := by
-  rw [colProj_eq_iff]
-  refine ⟨mul_colLE .., A.pinv.adj, ?_⟩
-  rw [mul_assoc, ← adj_mul, pinv_mul_self, adj_rowProj, mul_rowProj]
-
-@[simp]
-theorem colSpace_gram (A : QMat κ ι) : (A * A.adj).colSpace = A.colSpace :=
-  colSpace_eq_iff_proj.mpr (colProj_gram A)
-
 end
 
 section

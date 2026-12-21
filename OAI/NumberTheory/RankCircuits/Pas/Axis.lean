@@ -36,9 +36,6 @@ instance : CoeFun (HP S A) (fun _ => S → A) :=
 
 abbrev zMat (S : Obj.{0}) : Obj := HMatrix S S ℤ
 
-@[internal] def hpVary (x : HP S A) (M : S ⟶ᵢ zMat A) : zMat S :=
-  ★(x.vary M)
-
 @[internal] def hpInf (x : HP S A) (M : zMat A) : zMat S :=
   ★(x.infM M)
 

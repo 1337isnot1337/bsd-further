@@ -261,9 +261,6 @@ theorem colProj_mul : A.colProj * A = A := mul_pinv_mul A
 theorem rowProj_mul_pinv : A.rowProj * A.pinv = A.pinv := pinv_mul_pinv A
 
 @[simp]
-theorem pinv_mul_colProj : A.pinv * A.colProj = A.pinv := pinv_mul_pinv' A
-
-@[simp]
 theorem rowProj_zero : (0 : QMat ι κ).rowProj = 0 := by simp [rowProj]
 
 @[simp]

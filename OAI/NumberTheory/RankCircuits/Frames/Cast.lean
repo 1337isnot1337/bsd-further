@@ -27,10 +27,6 @@ theorem zv_zero : zv (0 : n → ℤ) = 0 := by ext; simp
 
 @[simp]
 theorem zv_add (x y : n → ℤ) : zv (x + y) = zv x + zv y := by ext; simp
-@[simp]
-theorem zv_sub (x y : n → ℤ) : zv (x - y) = zv x - zv y := by ext; simp
-@[simp]
-theorem zv_neg (x : n → ℤ) : zv (-x) = - zv x := by ext; simp
 
 @[simp]
 theorem zv_zsmul (a : ℤ) (x : n → ℤ) : zv (a • x) = (a : ℝ) • zv x := by ext; simp

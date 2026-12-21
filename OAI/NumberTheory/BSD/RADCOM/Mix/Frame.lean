@@ -207,9 +207,6 @@ lemma Apart.sup_right (h : b.Apart c) (k : b.Apart d) (l : c.Apart d) :
     b.Apart (c ⊔ d) :=
   (l.sup_left h.symm k.symm).symm
 
-@[simp] lemma apart_bot : b.Apart ⊥ ↔ b.Valid := by simp [apart_iff]
-@[simp] lemma bot_apart : Apart ⊥ b ↔ b.Valid := by simp [apart_iff]
-
 lemma split (b : Frame a) : mk b.mark ∅ ⊔ mk ∅ b.slots = b :=
   Frame.ext (by simp) (by simp)
 

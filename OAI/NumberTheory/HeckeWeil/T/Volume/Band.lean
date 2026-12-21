@@ -108,10 +108,6 @@ lemma band_shift (g : Gen K R) (a : Site) (w : R → ℝ) (c : ℝ) :
     P.band r (g.shift c) a w = P.band r g a w + ↑c :=
   P.sc_shift (sc_band r (g.shift c) a w) (sc_band r g a w) _ (fun _ _ => (add_assoc ..).symm)
 
-lemma band_add (g : Gen K R) (a : Site) (w : R → ℝ) (c : ℝ) :
-    P.band r g a (fun i => w i + c) = P.band r g a w + ↑c :=
-  P.sc_shift (sc_band ..) (sc_band ..) _ (fun _ _ => add_right_comm ..)
-
 lemma hub_shift (hg : g.tensor ≠ 0) (J c : ℝ) :
     P.hubReal r (g.shift c) J = P.hubReal r g J + c := by
   rw [hubReal, hub_band, band_shift, ← hub_band, ← P.hub_coe r hg, ← WithBot.coe_add]

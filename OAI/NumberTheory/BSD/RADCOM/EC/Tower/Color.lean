@@ -149,7 +149,6 @@ lemma intCoeff_of_not (hg : ¬g) (c) : intCoeff g c = qInt := by
   cases c <;> simp [intCoeff,hg]
 
 @[simp] lemma intCoeff_true_M : intCoeff True M = qIntI := intCoeff_M trivial
-@[simp] lemma intCoeff_false (c) : intCoeff False c = qInt := intCoeff_of_not not_false c
 
 @[simp] lemma coeff_E : coeff E = qRat := rfl
 @[simp] lemma coeff_M : coeff M = qRatI := rfl

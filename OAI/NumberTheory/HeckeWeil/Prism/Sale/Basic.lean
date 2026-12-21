@@ -70,8 +70,6 @@ instance {A : Type} (F : Feature S A) : IsDirectedOrder F.boxes := by
 
 lemma costEmb_mono : Monotone costEmb := fun _ _ => costEmb_le.mpr
 
-@[simp] lemma costEmb_eq {a b} : costEmb a = costEmb b ↔ a = b := by simp [le_antisymm_iff]
-
 variable {K : Type} [Field K] {T : Tariff K} (P : Price Site T)
 
 lemma sale_eq (F : Feat K) :

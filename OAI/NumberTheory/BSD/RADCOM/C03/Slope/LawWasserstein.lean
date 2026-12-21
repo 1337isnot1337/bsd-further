@@ -23,23 +23,8 @@ variable {ι : Type*} {l : Filter ι} {f : ι → SLaw}
 /-- L¹ distance of quantiles (extended by zero when unequal masses). -/
 @[expose] def qdist : ℝ := ∫ r, |a.quant r - b.quant r|
 
-lemma qdist_comm : a.qdist b = b.qdist a := by
-  unfold qdist; congr 1; funext; exact abs_sub_comm ..
-@[simp] lemma qdist_self : a.qdist a = 0 := by simp [qdist]
-
 lemma qdist_int : Integrable (fun r ↦ |a.quant r - b.quant r|) volume :=
   (a.quant_int.sub b.quant_int).abs
-
-lemma qdist_triangle (c : SLaw) : a.qdist c ≤ a.qdist b + b.qdist c := by
-  rw [qdist, qdist, qdist, ← integral_add (a.qdist_int b) (b.qdist_int c)]
-  exact integral_mono (a.qdist_int c) ((a.qdist_int b).add (b.qdist_int c))
-    (fun r ↦ abs_sub_le _ (b.quant r) _)
-
-lemma qdist_four (c d : SLaw) : |a.qdist b - c.qdist d| ≤ a.qdist c + b.qdist d := by
-  rw [abs_sub_le_iff]
-  constructor
-  · linarith [a.qdist_triangle c b, c.qdist_triangle d b, b.qdist_comm d]
-  · linarith [c.qdist_triangle a d, a.qdist_triangle b d, c.qdist_comm a]
 
 lemma TailLE.qdist {a b : SLaw} (h : a.TailLE b) (hm : a.mass = b.mass) :
     a.qdist b = b.moment - a.moment := by
@@ -162,15 +147,6 @@ lemma _root_.Filter.Tendsto.slQdist (h : Tendsto f l (𝓝 a)) :
     Tendsto (fun i ↦ (f i).qdist a) l (𝓝 0) :=
   (qdist_lim a).comp h
 
-@[fun_prop] lemma continuous_qdist {X : Type*} [TopologicalSpace X] {f g : X → SLaw}
-    (hf : Continuous f) (hg : Continuous g) : Continuous (fun x ↦ (f x).qdist (g x)) := by
-  apply continuous_iff_continuousAt.mpr
-  intro x
-  rw [ContinuousAt, tendsto_iff_dist_tendsto_zero]
-  simp only [Real.dist_eq]
-  refine squeeze_zero (fun _ ↦ abs_nonneg _) (fun _ ↦ qdist_four ..) ?_
-  simpa using (hf.tendsto x).slQdist.add (hg.tendsto x).slQdist
-
 lemma tendsto_mul (h : Tendsto f l (𝓝 a)) {g : ι → SLaw} (k : Tendsto g l (𝓝 b)) :
     Tendsto (fun i ↦ f i * g i) l (𝓝 (a * b)) := by
   apply tendsto_of_call
@@ -229,10 +205,5 @@ lemma _root_.Filter.Tendsto.slDilate (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
   · have hd := tendsto_dilate_pos h hg.neg (neg_pos.mpr hc)
     simpa only [Function.comp_def, dilate_neg, reflect_reflect]
       using (continuous_reflect.tendsto _).comp hd
-
-@[fun_prop] lemma continuous_dilate {X : Type*} [TopologicalSpace X]
-    {f : X → SLaw} {g : X → ℝ} (hf : Continuous f) (hg : Continuous g) :
-    Continuous (fun x ↦ (f x).dilate (g x)) :=
-  continuous_iff_continuousAt.mpr fun x ↦ (hf.tendsto x).slDilate (hg.tendsto x)
 
 end OAI.NumberTheory.BSD.RADCOM.SLaw

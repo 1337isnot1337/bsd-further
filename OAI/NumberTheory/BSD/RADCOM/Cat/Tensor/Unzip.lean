@@ -41,8 +41,6 @@ theorem unzipWord_cons : unzipWord (i :: l) X Y =
 
 @[simp] theorem unzipWord_toList : unzipWord s.toList X Y = unzipTen s X Y := rfl
 
-@[simp] theorem unzipTen_empty : unzipTen ∅ X Y = 1 := by simp [unzipTen]
-
 @[simp] theorem unzipTen_singleton : unzipTen {i} X Y = (X i * Y i).id := by simp [unzipTen]
 
 theorem unzipWord_on :

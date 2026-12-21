@@ -178,14 +178,4 @@ end Stacked
 
 variable [F.PP] {W : ∀ i, J → (C i).Cut} {V : J → D.Cut}
 
-omit [Finite J] in
-theorem Cut.finset_sup {z : Finset J} (h : ∀ j ∈ z, m.Cut (fun i => W i j) (V j))
-    : m.Cut (fun i => z.sup (W i)) (z.sup V) := by
-  classical
-  induction z using Finset.induction_on with
-  | empty => simpa only [Finset.sup_empty] using Cut.bot m
-  | @insert j z _ ih =>
-    simp only [Finset.sup_insert]
-    exact (h j (Finset.mem_insert_self ..)).sup (ih fun k hk => h k (Finset.mem_insert_of_mem hk))
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink

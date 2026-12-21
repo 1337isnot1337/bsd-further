@@ -99,13 +99,8 @@ open scoped ComplexConjugate
 
 /-- Reflection about Re = 1/2. -/
 def reflect (s : ℂ) := 1 - conj s
-@[simp] lemma reflect_re (s) : (reflect s).re = 1 - s.re := by simp [reflect]
 
 /-- Difference kernel for `s` and its reflection. -/
 def splitKernel (s ρ : ℂ) : ℂ := (s - ρ)⁻¹ - (reflect s - ρ)⁻¹
-
-namespace splitKernel
-
-end splitKernel
 
 end OAI.NumberTheory.HeckeWeil.E1

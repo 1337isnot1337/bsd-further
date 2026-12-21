@@ -27,9 +27,6 @@ theorem Widths.mono (h : Widths S D) (hs : S ⊆ U) : Widths U D := ⟨fun hu =>
 
 theorem mem_hull : v ∈ hull S D ↔ v.Width S ∧ ∃ u ∈ D, u ≤ v := Iff.rfl
 
-@[simp]
-theorem hull_empty (S : Finset ℕ) : hull S ∅ = ∅ := by ext; simp [mem_hull]
-
 theorem hull_mono (S : Finset ℕ) (h : D ⊆ E) : hull S D ⊆ hull S E := by
   rintro v ⟨hv, u, hu, h'⟩
   exact ⟨hv, u, h hu, h'⟩

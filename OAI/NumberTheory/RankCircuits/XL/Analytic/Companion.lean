@@ -44,8 +44,6 @@ lemma surjective_cxCV : Function.Surjective cxCV :=
   Duo.map_diag ..
 @[simp] lemma cxCV_rat (g) : cxCV (Duo.rat cyclC g) = Duo.rat cyclHat g :=
   Duo.map_rat ..
-@[simp] lemma cxCV_incl (g) : cxCV (Duo.incl cyclC g) = Duo.incl cyclHat g :=
-  Duo.map_incl ..
 
 lemma surjective_cyclC : Function.Surjective cyclC :=
   surjective_cyclHat.comp surjective_resC
