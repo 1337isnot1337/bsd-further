@@ -129,6 +129,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, c8416ebc | 13,622 | 1,830,036 | 70,157,896 | 258,932 (12.40%) |
 | Main, e1bf8726 | 13,612 | 1,829,504 | 70,139,305 | 259,464 (12.42%) |
 | Main, 4822fda0 | 13,607 | 1,829,118 | 70,125,281 | 259,850 (12.44%) |
+| Main, 836adda1 | 13,601 | 1,828,568 | 70,102,113 | 260,400 (12.47%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -175,6 +176,12 @@ OpenAI Codex and Cinna Davis shared several estimates across the proof. A single
 In [PR #324](https://github.com/1337isnot1337/bsd-further/pull/324), OpenAI Codex and Cinna Davis showed that doubling an interval at least doubles the cost deficit. They also avoided a mesh argument by shifting a rank cutoff. In [PR #325](https://github.com/1337isnot1337/bsd-further/pull/325), they compared two overlapping translates to price a segment. In [PR #327](https://github.com/1337isnot1337/bsd-further/pull/327), they used halving in four estimates, including the bound on a quadratic error.
 
 OpenAI Codex and Cinna Davis removed six modules in [PR #328](https://github.com/1337isnot1337/bsd-further/pull/328) by extending coupled pairs directly across two ultrapowers. In [PR #329](https://github.com/1337isnot1337/bsd-further/pull/329), they chose one return rate for all directions in the independence proof. The integer witnessing each return can still depend on the direction.
+
+OpenAI Codex and Cinna Davis put the incoming diagrams in a common receiving system in [PR #332](https://github.com/1337isnot1337/bsd-further/pull/332). They proved the integral bounds once on the support in [PR #333](https://github.com/1337isnot1337/bsd-further/pull/333) and derived both flow and strip rates from monotone additive maps in [PR #334](https://github.com/1337isnot1337/bsd-further/pull/334).
+
+Claude restored the import that supplies `Energy.gradedEI` to the rank proof in [PR #335](https://github.com/1337isnot1337/bsd-further/pull/335). The commit also credits Claude Fable 5.2. OpenAI Codex and Cinna Davis explained how to check that a caller can see a theorem in [PR #338](https://github.com/1337isnot1337/bsd-further/pull/338).
+
+OpenAI Codex and Cinna Davis used one energy argument for both modes and states in the Pascal determinant in [PR #337](https://github.com/1337isnot1337/bsd-further/pull/337). They applied the packet transport lemmas directly in [PR #339](https://github.com/1337isnot1337/bsd-further/pull/339), keeping the jet law only where prices require it. In [PR #341](https://github.com/1337isnot1337/bsd-further/pull/341), they constructed both plane limits on the same graded objects and recovered the calibration from a fine label.
 
 ## Where the savings came from
 
