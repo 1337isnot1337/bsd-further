@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Sweep
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 /-!
 # Tangency
@@ -28,25 +29,16 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Cones.Single
 open Set
 
-open Filter Topology
-
 variable {d : ℝ}
 
 private lemma descend (hd : 0 ≤ d) (f : ℝ → ℝ) (C : ℝ)
-    (step : ∀ u v, 0 ≤ u → u ≤ v → v ≤ d → f v - f u ≤ (v-u)^2 * C) :
+    (step : ∀ u v, 0 ≤ u → u ≤ v → v ≤ d → f v - f u ≤ (v - u) ^ 2 * C) :
     f d ≤ f 0 := by
-  have better (n : ℕ) (u v : ℝ) (hu : 0 ≤ u) (uv : u ≤ v) (vd : v ≤ d) :
-      f v - f u ≤ (v-u)^2 * C * (1/2)^n := by
-    induction n generalizing u v with
-    | zero => simpa using step u v hu uv vd
-    | succ n ih =>
-      have um : u ≤ (u+v)/2 := by linarith
-      have mv : (u+v)/2 ≤ v := by linarith
-      rw [pow_succ _ n]
-      linarith only [ih _ _ hu um (mv.trans vd), ih _ _ (hu.trans um) mv vd]
-  have t : Tendsto (fun n : ℕ => (1/2 : ℝ)^n) atTop (𝓝 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-  simpa using ge_of_tendsto' (t.const_mul ((d-0)^2*C)) (fun n => better n 0 d le_rfl hd le_rfl)
+  -- The quadratic error is the length times the drop of a linear profile.
+  have h := le_of_drop_bound (fun t => -f t) (fun t => -C * t) hd (by
+    intro u v hu uv vd
+    linear_combination step u v hu uv vd)
+  exact neg_le_neg_iff.mp h
 
 variable {P : Price} {D : Cell} {s : Side} {m a c : ℝ}
 
