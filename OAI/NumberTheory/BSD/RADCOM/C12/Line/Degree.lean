@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Line.Pencil
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Pic
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Para
 
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import OAI.NumberTheory.BSD.RADCOM.ConvexSequence
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 
@@ -65,24 +65,18 @@ lemma gain_iso (h : LinePencilDegree d) (L : Line X) (t : D.pic = B.pic) :
 private lemma step {G : Type*} [AddCommGroup G] (f : G → ℝ) (a : G)
     (h : ∀ x, f x + f (x+a+a) = 2 * f (x+a)) (x : G) (b : ℝ)
     (hb : ∀ n : ℕ, f (x - n • a) ≤ b) : f x ≤ f (x+a) := by
-  have it (n : ℕ) :
-      f (x - n • a) = f x + n * (f x - f (x+a)) ∧
-      f (x - n • a + a) - f (x - n • a) = f (x+a) - f x := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [succ_nsmul, ← sub_sub, sub_add_cancel, Nat.cast_succ]
-      have t := h (x - n • a - a)
-      rw [sub_add_cancel] at t
-      constructor
-      · linear_combination t + ih.1 - ih.2
-      · linear_combination -t + ih.2
-  by_contra! hlt
-  obtain ⟨n, hn⟩ := exists_nat_gt ((b - f x) / (f x - f (x+a)))
-  have t := (div_lt_iff₀ (sub_pos.mpr hlt)).mp hn
-  have k := hb n
-  rw [(it n).1] at k
-  exact (not_lt.mpr k) (by linarith only [t])
+  -- Look backwards along the pencil. Convexity and the upper bound give
+  -- the first step, which the affine relation transports across x.
+  have first := nat_slope_nonpos (fun n => f (x - n • a)) (by
+    intro n
+    have step := h (x - n • a - a - a)
+    rw [sub_add_cancel, sub_add_cancel] at step
+    simp only [show n + 2 = n + 1 + 1 by rfl, succ_nsmul, ← sub_sub]
+    linarith only [step]) ⟨b, hb⟩
+  simp only [zero_smul, sub_zero, one_smul] at first
+  have step := h (x - a)
+  rw [sub_add_cancel] at step
+  linarith only [first, step]
 
 lemma gain_nonneg (h : LinePencilDegree d) (L) (p : D.HasPencil) :
     0 ≤ gain d L D := by
