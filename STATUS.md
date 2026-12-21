@@ -119,6 +119,12 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 6268d0a2 | 13,753 | 1,845,034 | 70,546,247 | 243,934 (11.68%) |
 | Main, 86da715c | 13,753 | 1,844,910 | 70,541,925 | 244,058 (11.68%) |
 | Main, 4c809987 | 13,749 | 1,844,771 | 70,537,197 | 244,197 (11.69%) |
+| Main, 814c1991 | 13,665 | 1,833,218 | 70,090,514 | 255,750 (12.24%) |
+| Main, a36f996f | 13,665 | 1,841,595 | 70,476,514 | 247,373 (11.84%) |
+
+Between [814c1991](https://github.com/1337isnot1337/bsd-further/commit/814c1991eb3c98cd75f0dce2cfbd8e0ee84b62e4) and [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707), [Jack McCarthy (Deicyde)](https://github.com/1337isnot1337/bsd-further/pull/224) reformatted 6,376 files. Of the 8,377 extra lines, 3,933 carry source notices and 4,444 come from layout changes.
+
+trentmeta removed the unused [quotient gap lemma](https://github.com/1337isnot1337/bsd-further/pull/237) and the private [upper bound in MoneyLse](https://github.com/1337isnot1337/bsd-further/pull/240). These two changes account for 23 fewer lines.
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -137,6 +143,8 @@ These are cumulative physical source counts, including blank lines and comments.
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+At [98fdc3b8](https://github.com/1337isnot1337/bsd-further/commit/98fdc3b8f17e96510082eceb8211b566833289e7), the [Lean check](https://github.com/1337isnot1337/bsd-further/actions/runs/50693558103/job/156430143303) verified all 13,678 modules, including the shared cost argument from [PR #4](https://github.com/1337isnot1337/bsd-further/pull/4). The theorem `WeierstrassCurve.Affine.Rat.weakBSD` used only `propext`, `Classical.choice` and `Quot.sound`.
 
 At [d28fc4c4](https://github.com/1337isnot1337/bsd-further/commit/d28fc4c4eb7122bf98d0dabb381e32166e69471c), the [Lean build](https://github.com/1337isnot1337/bsd-further/actions/runs/50665788213/job/156367568744) produced valid objects for all 13,753 modules. The final job reused those objects to check `WeierstrassCurve.Affine.Rat.weakBSD`. Lean reported only `propext`, `Classical.choice` and `Quot.sound`. Two optional analysis steps lacked the scripts for the reference graph and duplicate theorem search.
 
