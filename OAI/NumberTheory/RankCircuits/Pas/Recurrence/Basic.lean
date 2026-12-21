@@ -179,10 +179,10 @@ private lemma formula (s : Set ℤ) (hs : s = Set.Ici 0 ∨ s = Set.univ)
   by_cases hθ : sin θ = 0
   · rw [h.solve_deg hθ s hs hM hj]
     simp only [va, vb, hθ, div_zero, mul_zero, sub_zero, zero_mul]
-    let u := cos (j*θ) * x
+    let u := cos (j * θ) * x
     let t := j * u
     calc
-      _ = beam o M (u + -t) (0 + t*cos θ) := by
+      _ = beam o M (u + -t) (0 + t * cos θ) := by
         dsimp [t, u]
         ring_nf
       _ = beam o M u 0 := by
