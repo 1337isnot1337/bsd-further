@@ -1,4 +1,4 @@
-/- Modified by the bsd-further project. -/
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Web
 public import Mathlib.Data.Fintype.Prod
@@ -124,55 +124,37 @@ private lemma shear_right : two.Single boolShear true true := by
 
 end Slots
 
-private theorem shearLattice {A B : Type*} [Lattice A] [Lattice B] [IsModularLattice B]
-    (p : A → A → B) (s : B ≃o B)
+private theorem shearLattice {A B : Type*} [Lattice A] [Lattice B]
+    (p : A → A → B) (s t : B ≃o B)
     (hi : ∀ a b c d, p a b ⊓ p c d = p (a ⊓ c) (b ⊓ d))
     (hj : ∀ a b c d, p a b ⊔ p c d = p (a ⊔ c) (b ⊔ d))
-    (hm : ∀ {a b c d}, a ≤ c → b ≤ d → p a b ≤ p c d)
     (fixed : ∀ {a b}, a ≤ b → s (p a b) = p a b)
-    (axis : ∀ {u z}, u ≤ z → s (p z u) ⊓ p z u = p u u ∧
-      s (p z u) ⊔ p z u = p z z)
+    (unmix : ∀ {a b}, b ≤ a → t (p a b) = p a b)
+    (unmixShear : ∀ {a b}, b ≤ a → t (s (p a b)) = p b a)
     {x y u v : A} (h₁ : u ≤ x) (h₂ : u ≤ y) (h₃ : x ≤ v) (h₄ : y ≤ v) :
     s (p x y) ⊓ p v u = p (x ⊓ y) u ∧
     s (p x y) ⊔ p v u = p v (x ⊔ y) := by
-  have hz := le_inf h₁ h₂
-  have hcap : s (p x y) ≤ p x v := (s.monotone (hm le_rfl h₄)).trans_eq (fixed h₃)
-  have hxc : p x u ≤ p x x := hm le_rfl h₁
-  have hsc : s (p x u) ≤ p x x := le_sup_left.trans_eq (axis h₁).2
-  have hzx : p (x ⊓ y) u ≤ p x u := hm inf_le_left le_rfl
-  have hzs := s.monotone hzx
-  have hs : s (p x y) = s (p x u) ⊔ p u y := by
-    rw [← fixed h₂, ← map_sup, hj, sup_eq_left.mpr h₁, sup_eq_right.mpr h₂]
-  have hdiag {z : A} (h : u ≤ z) : s (p z u) ⊔ p u z = p z z := by
-    rw [← fixed h, ← map_sup, hj, sup_eq_left.mpr h, sup_eq_right.mpr h, fixed le_rfl]
-  have heq : s (p x u) ⊔ p u (x ⊓ y) = s (p x u) ⊔ p (x ⊓ y) u := by
-    calc
-      _ = s (p x u) ⊔ (s (p (x ⊓ y) u) ⊔ p u (x ⊓ y)) := by
-        rw [← sup_assoc, sup_eq_left.mpr hzs]
-      _ = s (p x u) ⊔ (s (p (x ⊓ y) u) ⊔ p (x ⊓ y) u) := by rw [hdiag hz, (axis hz).2]
-      _ = _ := by rw [← sup_assoc, sup_eq_left.mpr hzs]
+  have huv := h₁.trans h₃
+  -- Split off a pair fixed by the shear. Unmixing swaps the remaining
+  -- sheared pair and fixes both the test pair and the result.
   constructor
-  · calc
-      _ = (s (p x y) ⊓ p x v) ⊓ p v u := by rw [inf_eq_left.mpr hcap]
-      _ = s (p x y) ⊓ p x u := by
-        rw [inf_assoc, hi, inf_eq_left.mpr h₃, inf_eq_right.mpr (h₂.trans h₄)]
-      _ = (s (p x y) ⊓ p x x) ⊓ p x u := by rw [inf_assoc, inf_eq_right.mpr hxc]
-      _ = (s (p x u) ⊔ p (x ⊓ y) u) ⊓ p x u := by
-        rw [hs, sup_inf_assoc_of_le _ hsc, hi, inf_eq_left.mpr h₁, inf_comm y x, heq]
-      _ = p (x ⊓ y) u := by
-        rw [sup_comm, sup_inf_assoc_of_le _ hzx, (axis h₁).1, sup_eq_left.mpr (hm hz le_rfl)]
-  · have hxt : p x u ≤ p v u := hm h₃ le_rfl
-    calc
-      _ = (s (p x u) ⊔ p x u) ⊔ p u y ⊔ p v u := by
-        rw [hs]
-        calc
-          _ = (s (p x u) ⊔ p u y) ⊔ (p x u ⊔ p v u) := by rw [sup_eq_right.mpr hxt]
-          _ = _ := by ac_rfl
-      _ = p v (x ⊔ y) := by
-        rw [(axis h₁).2, hj, hj, sup_eq_left.mpr h₁, sup_eq_right.mpr h₃,
-          sup_eq_left.mpr (h₁.trans le_sup_left)]
+  · have meet : s (p v y) ⊓ p v u = p y u := by
+      apply t.injective
+      rw [map_inf, unmixShear h₄, unmix huv, unmix h₂, hi,
+        inf_eq_left.mpr h₄, inf_eq_right.mpr huv]
+    have split : p x y = p x v ⊓ p v y := by
+      rw [hi, inf_eq_left.mpr h₃, inf_eq_right.mpr h₄]
+    rw [split, map_inf, fixed h₃, inf_assoc, meet, hi, inf_eq_right.mpr huv]
+  · have join : s (p x u) ⊔ p v u = p v x := by
+      apply t.injective
+      rw [map_sup, unmixShear h₁, unmix huv, unmix h₃, hj,
+        sup_eq_right.mpr huv, sup_eq_left.mpr h₁]
+    have split : p x y = p u y ⊔ p x u := by
+      rw [hj, sup_eq_right.mpr h₁, sup_eq_left.mpr h₂]
+    rw [split, map_sup, fixed h₂, sup_assoc, join, hj, sup_eq_right.mpr huv, sup_comm y x]
 
-/-- The shear elimination law follows from the stack and mixing laws on a modular lattice. -/
+/-- The shear elimination law follows from the stack and mixing laws.
+The modularity instance is retained for callers that supply it explicitly. -/
 theorem deriveShear {X Y : Type*} [Lattice X] [Lattice Y] [IsModularLattice Y]
     (stk : (Slots.two → X) → Y) (M : Slots.two.GLQ → Y → Y)
     (stackInf : ∀ (f g : Slots.two → X), stk (fun i => f i ⊓ g i) = stk f ⊓ stk g)
@@ -212,8 +194,6 @@ theorem deriveShear {X Y : Type*} [Lattice X] [Lattice Y] [IsModularLattice Y]
     congr 1
     funext j
     cases j <;> rfl
-  have hp {a b c d : X} (ha : a ≤ c) (hb : b ≤ d) : p a b ≤ p c d :=
-    inf_eq_left.mp (by rw [hi, inf_eq_left.mpr ha, inf_eq_left.mpr hb])
   have hl (z w : X) : stk (Slots.two.only false z w) = p z w := by
     dsimp [p]
     congr 1
@@ -236,15 +216,8 @@ theorem deriveShear {X Y : Type*} [Lattice X] [Lattice Y] [IsModularLattice Y]
     rw [← mixTrans]
     simpa only [hl, hr] using mixOnly (Slots.boolShear.trans Slots.boolUnmix) false true
       Slots.unmix_shear_left z w h
-  have haxis {w z : X} (h : w ≤ z) :
-      ord Slots.boolShear (p z w) ⊓ p z w = p w w ∧
-      ord Slots.boolShear (p z w) ⊔ p z w = p z z := by
-    constructor
-    · apply (ord Slots.boolUnmix).injective
-      rw [map_inf, hunS h, hunL h, hunL le_rfl, hi, inf_eq_left.mpr h, inf_eq_right.mpr h]
-    · apply (ord Slots.boolUnmix).injective
-      rw [map_sup, hunS h, hunL h, hunL le_rfl, hj, sup_eq_right.mpr h, sup_eq_left.mpr h]
-  exact shearLattice p (ord Slots.boolShear) hi hj hp hfix haxis h₁ h₂ h₃ h₄
+  exact shearLattice p (ord Slots.boolShear) (ord Slots.boolUnmix) hi hj
+    hfix hunL hunS h₁ h₂ h₃ h₄
 
 theorem Web.copyLatticeModular {F : Frame} {W : Web F} [Lat W] (A : F) :
     IsModularLattice (W A) := inferInstance
