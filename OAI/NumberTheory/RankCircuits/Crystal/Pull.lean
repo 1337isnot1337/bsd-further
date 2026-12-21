@@ -111,18 +111,17 @@ theorem Pull.tensor {x y i j} (h : S.Pull d x U i) (h' : T.Pull e y U j)
   exact (h f).mul (g t)
 
 /--
-If rows and columns of a finite matrix belong to given series,
-one saturated, it belongs to the tensor series.
+A matrix with finitely many rows belongs to the tensor series if its rows
+and columns belong to the respective series and the column series is saturated.
 -/
 theorem tensor_of_row_column
-    [Finite X] [Finite Y]
+    [Finite X]
     {m : X × Y → ℂ}
     (sat : ∀ {f} {a : ℂ}, S.At d f → (∀ x, p.B 0 (a * f x)) → S.At d (a • f))
     (row : ∀ x, T.At e (fun y => m (x, y))) (col : ∀ y, S.At d (fun x => m (x, y)))
     : (S.tensor T).At (d, e) m := by
   classical
   let := Fintype.ofFinite X
-  let := Fintype.ofFinite Y
   suffices ∀ z : Finset X, (∀ x ∉ z, ∀ y, m (x, y) = 0) → (S.tensor T).At (d, e) m from
     this Finset.univ (by simp)
   intro z
@@ -131,10 +130,11 @@ theorem tensor_of_row_column
     intro van
     by_cases h : m = 0
     · rw [h]; exact at_zero
-    obtain ⟨j, hj⟩ : ∃ t, m t ≠ 0 := by by_contra! k; exact h (funext k)
-    obtain ⟨⟨a, b⟩, _, mx⟩ :=
-      Finset.exists_max_image Finset.univ (fun i => p.v (m i)) ⟨j, Finset.mem_univ _⟩
-    have pos := lt_of_lt_of_le (p.v.pos hj) (mx _ (Finset.mem_univ _))
+    -- Only the chosen column needs to stay bounded after division by the pivot.
+    obtain ⟨⟨i, b⟩, hi⟩ : ∃ t, m t ≠ 0 := Function.ne_iff.mp h
+    obtain ⟨a, _, mx⟩ :=
+      Finset.exists_max_image Finset.univ (fun x => p.v (m (x, b))) ⟨i, Finset.mem_univ _⟩
+    have pos := (p.v.pos hi).trans_le (mx i (Finset.mem_univ _))
     have nz : m (a, b) ≠ 0 := fun e => pos.ne (by rw [e, map_zero])
     have az : a ∈ z := by by_contra h; exact nz (van a h _)
     let f : X → ℂ := (m (a, b))⁻¹ • fun x => m (x, b)
@@ -143,7 +143,7 @@ theorem tensor_of_row_column
     have hf : S.At d f :=
       sat (col b) fun x => by
         rw [p.ble, map_mul, map_inv₀]
-        exact (inv_mul_le_one₀ pos).mpr (mx _ (Finset.mem_univ _))
+        exact (inv_mul_le_one₀ pos).mpr (mx x (Finset.mem_univ _))
     let c := fun t : X × Y => f t.1 * g t.2
     rw [← sub_add_cancel m c]
     refine At.add (ih (z.erase a) (Finset.erase_ssubset az) ?_ ?_ ?_) (hf.tensor hg)
