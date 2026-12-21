@@ -40,30 +40,6 @@ lemma fit_nudge (h : Jog Y X r) {Z : V.Flag} {e : ℝˢ} (he : 0 ≤ e) (k : Z.N
     (fit X r Z).Nudged Y e :=
   (fit_self h) ▸ (k.sup ((Flag.Nudged.refl _).mono he)).inf ((Flag.Nudged.refl _).mono he)
 
-
-/-- Any countable list of test flags on one mesh has lower envelope attained or
-beaten, even for arbitrary legal price functions (not penalties). Indeed extend
-to a probe-sized menu by interpolating stocking tokens. -/
-lemma listed [C.Compact] (f : V.Flag → G.R) (l : Legal f)
-    (s : Grain G) (Y : ℕ → V.Flag) (y : ∀ n, (Y n).On s) :
-    ∃ Z, Z.On s ∧ ∀ n, f Z ≤ f (Y n) := by
-  obtain ⟨r⟩ := Flag.stocked_on (fun _ : fixed Unit => V) (fun _ => s)
-  choose t e using fun n => r.surj (std ()) ⟨Y n,y n⟩
-  obtain ⟨g,eg⟩ := extend_seq t
-  have lg : Legal r.get := by
-    legal_intro I a ha b hb
-    exact plot_iff_legal.mpr (r.rich _ _ ha.internal hb.internal).legal
-  have x : Legal (fun i : HFin horizonN => f (r.get (std ()) (g (hval i))).val) := by legal
-  obtain ⟨i,m⟩ := x.exists_min
-  refine ⟨_,(r.get (std ()) (g (hval i))).prop,fun n => ?_⟩
-  obtain ⟨j,h⟩ : ∃ j : HFin horizonN, hval j = std n := by
-    have p := horizonN_gt n
-    standardize with p
-    exact ⟨⟨n,p⟩,rfl⟩
-  specialize m j
-  rw [h,eg,e] at m
-  exact m
-
 /-- Approximate dominance over countably many candidates, up to literal wiggle d. -/
 lemma sturdy [C.Compact] (f : V.Flag → G.R) (X : V.Flag)
     (hr : 0 ≤ r) {d : ℝˢ} (hd : 0 < d) (md : G.Mod d) (nd : G.Mod d⁻¹)
@@ -72,9 +48,10 @@ lemma sturdy [C.Compact] (f : V.Flag → G.R) (X : V.Flag)
   obtain ⟨b,hb,mb,xb⟩ := X.fits_same.bound
   obtain ⟨s,hl,hu,h⟩ := Grain.exists_fine G (-(b+std r)) (b+std r) d
     (by xrtrop +cash) hd
-  obtain ⟨Z,-,min⟩ := listed (fun Y => f (fit X r Y)) (by unfold fit; legal)
-    s (fun n => (seq n).round s.ends) (fun _ => Flag.round_on ..)
-  refine ⟨_,fit_jog hr X Z,?_⟩
+  obtain ⟨Z,min⟩ := (Flag.stocked_on (fun _ : fixed Unit => V) (fun _ => s)).listed_min
+    (fun Y => f (fit X r Y.1)) (by unfold fit; legal)
+    (fun n => ⟨(seq n).round s.ends,Flag.round_on ..⟩)
+  refine ⟨_,fit_jog hr X Z.1,?_⟩
   intro n Y y
   have yb : Y.Within s.lo s.hi := by
     rw [hl,hu]

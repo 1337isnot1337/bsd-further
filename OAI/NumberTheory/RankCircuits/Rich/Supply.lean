@@ -90,4 +90,25 @@ def TokenRack.prod (a : TokenRack α) (b : TokenRack β) : TokenRack (fun i => �
 theorem Stocked.prod (a : Stocked α) (b : Stocked β) : Stocked (fun i => α i × β i) :=
   let ⟨a⟩ := a; let ⟨b⟩ := b; ⟨a.prod b⟩
 
+/-- A legal cost on a stocked set admits a point no more expensive than any
+member of a given sequence. Extend the sequence of tokens to a hyperfinite
+menu and minimize there. -/
+theorem Stocked.listed_min {γ : Type*} {S : Space} [Law γ S] {U : RSpace} [RLaw γ U]
+    {G : Scale} (a : Stocked (fun _ : fixed Unit => γ)) (f : γ → G.R) (l : Legal f)
+    (Y : ℕ → γ) : ∃ Z, ∀ n, f Z ≤ f (Y n) := by
+  obtain ⟨r⟩ := a
+  choose t e using fun n => r.surj (std ()) (Y n)
+  obtain ⟨g,eg⟩ := extend_seq t
+  have lg : Legal r.get := r.legal_get
+  have x : Legal (fun i : HFin horizonN => f (r.get (std ()) (g (hval i)))) := by legal
+  obtain ⟨i,m⟩ := x.exists_min
+  refine ⟨r.get (std ()) (g (hval i)),fun n => ?_⟩
+  obtain ⟨j,h⟩ : ∃ j : HFin horizonN, hval j = std n := by
+    have p := horizonN_gt n
+    standardize with p
+    exact ⟨⟨n,p⟩,rfl⟩
+  specialize m j
+  rw [h,eg,e] at m
+  exact m
+
 end OAI.NumberTheory.RankCircuits.NSA
