@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Torque.Velocity.Law
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 @[expose] public section
 noncomputable section
@@ -39,16 +40,16 @@ lemma hinge_taylor (x c : ℝ) :
   linear_combination lower (x + c) x + sq_nonneg (max (x + c) 0 - max x 0 - c)
 
 lemma quadratic_zero (d : ℝ → ℝ → ℝ) (add : ∀ s t u, d s u = d s t + d t u)
-    {C : ℝ} (bound : ∀ s t, |d s t| ≤ C*(t-s)^2) (s t : ℝ) : d s t = 0 := by
-  have g (n : ℕ) : |d s t| ≤ (1/2)^n*(C*(t-s)^2) := by
-    induction n generalizing s t with
-    | zero => simpa using bound s t
-    | succ n ih =>
-      rw [add s ((s+t)/2) t,pow_succ]
-      exact (abs_add_le ..).trans ((add_le_add (ih ..) (ih ..)).trans (le_of_eq (by ring)))
-  have h : Tendsto (fun n : ℕ => (1/2 : ℝ)^n) atTop (𝓝 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-  simpa using ge_of_tendsto' (h.mul_const _) g
+    {C : ℝ} (bound : ∀ s t, |d s t| ≤ C * (t - s) ^ 2) (s t : ℝ) : d s t = 0 := by
+  -- Two half-length increments cost half the original quadratic bound.
+  let good (r : ℝ) := ∀ u v, |d u v| ≤ r * (C * (v - u) ^ 2)
+  have start : good 1 := by simpa only [good, one_mul] using bound
+  have half (r) (h : good r) : good (r / 2) := by
+    intro u v
+    rw [add u ((u + v) / 2) v]
+    exact (abs_add_le ..).trans ((add_le_add (h ..) (h ..)).trans (le_of_eq (by ring)))
+  exact abs_nonpos_iff.mp
+    (OAI.NumberTheory.BSD.RADCOM.nonpos_of_halving start half fun _ h => h s t)
 
 section
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {f g : X → ℝ} {a : ℝ}
