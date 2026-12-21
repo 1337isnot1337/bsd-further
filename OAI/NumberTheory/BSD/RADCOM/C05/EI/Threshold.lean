@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.EI.GradedProof
 /-!
 # From threshold bounds to uncharged EI on chains
 
-* As the input approaches a simple flag scaled up, the optimizing calls
+* For a scaled simple flag, the optimizing calls
   at strikes inside scaled gaps recover the chain edges **with degrees**.
   Thus threshold bonuses recover the bonus term on the chain.
 * Comparing charged energies as prescribed by the optimizer hypothesis
@@ -75,9 +75,9 @@ section EdgeMap
 variable {D : Deg L ℝ}
 
 private theorem gap_call
-    (h : D.EGood) (x : F L) {A} (hA : D.Reg A) {z : F L} {w t : ℝ} (hg : IsGap z w A t)
+    (h : D.EGood) (x : F L) {A} (hA : D.Reg A) {w t : ℝ} (hg : IsGap x w A t)
     : let U := cut (D.charge x 1).opt t
-      D.Reg U ∧ D.deg A + w * dist A U ≤ D.deg U + 2 * dist x z * √(total L) := by
+      D.Reg U ∧ D.deg A + w * dist A U ≤ D.deg U := by
   intro U
   have good := h.charge x zero_le_one
   have opt := good.opt_cut t
@@ -85,11 +85,7 @@ private theorem gap_call
   have sc : (D.charge x 1).score t A ≤ (D.charge x 1).score t U :=
     (good.score_le_H t hA).trans_eq opt.2.symm
   simp only [score, deg_charge, smul_eq_mul, mul_one] at sc
-  have err (V : L) :=
-    (abs_pair_sub_left x z (indic V)).trans
-      (mul_le_mul_of_nonneg_left ((size_indic V).trans_le (Real.sqrt_le_sqrt (len_le_total V)))
-        dist_nonneg)
-  linarith only [sc, hg U, (abs_le.mp (err A)).1, (abs_le.mp (err U)).2]
+  linarith only [sc, hg U]
 
 private structure EdgeMap (c : FChain L) where
   f : L → L
@@ -103,18 +99,16 @@ private theorem gap_map
     (h : D.EGood) (hc : D.ChainReg c) (hst : c.Strict)
     {s : c.ι → ℝ} (hs : Antitone s)
     {w : ℝ} (hw : 0 < w) (hsep : ∀ ⦃i j⦄, i < j → s j + 2 * (2 * w) ≤ s i)
-    (x : F L)
     {T : Set ℝ} (hT : Dense T)
     : ∃ g : EdgeMap c,
-      AtThresholds (D.charge x 1).opt T g.chain
+      AtThresholds (D.charge (c.flag s) 1).opt T g.chain
         ∧ ∀ A,
           c.Edge A
             → D.Reg (g.f A)
-              ∧ D.deg A + w * dist A (g.f A)
-                ≤ D.deg (g.f A) + 2 * dist x (c.flag s) * √(total L) := by
+              ∧ D.deg A + w * dist A (g.f A) ≤ D.deg (g.f A) := by
   classical
   choose! t ht hg using fun (A : L) (hA : c.Edge A) => exists_gap hs hw hsep hT hA
-  let P := (D.charge x 1).opt
+  let P := (D.charge (c.flag s) 1).opt
   let f (A : L) := if A = ⊥ ∨ A = ⊤ then A else cut P (t A)
   have mono : MonotoneOn f {A | c.Edge A} := by
     intro A hA A' hA' hle
@@ -138,9 +132,9 @@ private theorem gap_map
   · have reg := hc.edge h.bot hA
     dsimp only [f]
     split
-    · rw [dist_self, mul_zero]
-      exact ⟨reg, add_le_add_right (by positivity) _⟩
-    · exact gap_call h x reg (hg A hA)
+    · rw [dist_self, mul_zero, add_zero]
+      exact ⟨reg, le_rfl⟩
+    · exact gap_call h _ reg (hg A hA)
 
 end EdgeMap
 
@@ -149,11 +143,11 @@ variable {J : Type*} {l : Ultrafilter J}
 /-- Penalties at increasing scale force joint convergence. -/
 theorem ESystem.tendsto_of_penalty
     (h : d.ESystem) (hX : X.PD)
-    {w r : J → ℝ} (hw : Tendsto w l atTop) (hr : Tendsto r l (𝓝 0))
+    {w : J → ℝ} (hw : Tendsto w l atTop)
     {A} {u : J → L}
     (he
       : ∀ᶠ j in (l : Filter J), d.Reg (u j) ∧
-        X.dot (d.deg A) + w j * dist A (u j) ≤ X.dot (d.deg (u j)) + r j)
+        X.dot (d.deg A) + w j * dist A (u j) ≤ X.dot (d.deg (u j)))
     : Tendsto u l (𝓝 A) ∧ Tendsto (fun j => d.deg (u j)) l (𝓝 (d.deg A)) := by
   obtain ⟨C, hC⟩ := (h.testPD hX).bdd
   obtain ⟨M, hM⟩ := h.upper
@@ -162,49 +156,40 @@ theorem ESystem.tendsto_of_penalty
   have hu : Tendsto u l (𝓝 A) := by
     rw [tendsto_iff_dist_tendsto_zero]
     refine squeeze_zero' (Eventually.of_forall fun _ => dist_nonneg) ?_
-      (((tendsto_const_nhds (x := C)).add hr).sub_const a |>.div_atTop hw)
+      ((tendsto_const_nhds (x := C - a)).div_atTop hw)
     filter_upwards [he,pos] with j hj hp
     have le : X.dot (d.deg (u j)) ≤ C := hC hj.1
     rw [dist_comm, le_div_iff₀' hp, le_sub_iff_add_le']
-    exact hj.2.trans (add_le_add_left le _)
-  have low : ∀ᶠ j in (l : Filter J), a - r j ≤ X.dot (d.deg (u j)) := by
-    filter_upwards [he,pos] with j hj hp
-    rw [sub_le_iff_le_add]
+    exact hj.2.trans le
+  have low : ∀ᶠ j in (l : Filter J), a ≤ X.dot (d.deg (u j)) := by
+    filter_upwards [he, pos] with j hj hp
     exact (le_add_of_nonneg_right (mul_nonneg hp.le dist_nonneg)).trans hj.2
-  have mem
-      : ∀ᶠ j in (l : Filter J),
-        d.deg (u j) ≤ M ∧ a-1 ≤ X.dot (d.deg (u j)) := by
-    filter_upwards [he,low,hr.eventually (ge_mem_nhds zero_lt_one)] with j hj hlo hr
-    exact ⟨hM hj.1, (sub_le_sub_left hr a).trans hlo⟩
+  have mem : ∀ᶠ j in (l : Filter J), d.deg (u j) ≤ M ∧ a ≤ X.dot (d.deg (u j)) :=
+    (he.and low).mono fun j hj => ⟨hM hj.1.1, hj.2⟩
   obtain ⟨N, -, hN⟩ :=
-    (hX.compact_cap M (a - 1)).ultrafilter_le_nhds (l.map (fun j => d.deg (u j)))
+    (hX.compact_cap M a).ultrafilter_le_nhds (l.map (fun j => d.deg (u j)))
       (le_principal_iff.mpr mem)
   change Tendsto (fun j => d.deg (u j)) l (𝓝 N) at hN
   have le := (h.closed.limit_pair hu hN (he.mono fun _ hj => ⟨hj.1, le_rfl⟩)).2
-  have lo : a - 0 ≤ X.dot N :=
-    le_of_tendsto_of_tendsto (tendsto_const_nhds.sub hr)
-      ((X.dot.continuous_of_finiteDimensional.tendsto _).comp hN) low
-  exact ⟨hu, hX.eq_of_le_of_dot le (by simpa only [sub_zero] using lo) ▸ hN⟩
+  have lo := ge_of_tendsto ((X.dot.continuous_of_finiteDimensional.tendsto _).comp hN) low
+  exact ⟨hu, hX.eq_of_le_of_dot le lo ▸ hN⟩
 
 theorem ESystem.recover_mixedSq
     (h : d.ESystem) (hX : X.PD) (hc : d.ChainReg c) (hst : c.Strict)
     {s : J → c.ι → ℝ} (hs : ∀ j, Antitone (s j))
     {w : J → ℝ} (hw : ∀ j, 0 < w j) (hw' : Tendsto w l atTop)
     (hsep : ∀ j, ∀ ⦃i k⦄, i < k → s j k + 2 * (2 * w j) ≤ s j i)
-    {x : J → F L} (hx : Tendsto (fun j => dist (x j) (c.flag (s j))) l (𝓝 0))
     {T : J → Set ℝ} (hT : ∀ j, Dense (T j))
     (Z : Form v)
     : ∃ b : J → FChain L,
-      (∀ j, AtThresholds ((d.test X).charge (x j) 1).opt (T j) (b j))
+      (∀ j, AtThresholds ((d.test X).charge (c.flag (s j)) 1).opt (T j) (b j))
         ∧ Tendsto (fun j => d.mixedSq Z (b j)) l (𝓝 (d.mixedSq Z c)) := by
   choose g ht hg using fun j =>
-    gap_map (h.testPD hX) (hc.test X) hst (hs j) (hw j) (hsep j) (x j) (hT j)
+    gap_map (h.testPD hX) (hc.test X) hst (hs j) (hw j) (hsep j) (hT j)
   let b j := (g j).chain
   refine ⟨b, ht, ?_⟩
-  have hr : Tendsto (fun j => 2 * dist (x j) (c.flag (s j)) * √(total L)) l (𝓝 0) := by
-    simpa only [mul_zero, zero_mul] using ((hx.const_mul 2).mul_const √(total L))
   have edge {A} (hA : c.Edge A) :=
-    h.tendsto_of_penalty hX hw' hr (A := A)
+    h.tendsto_of_penalty hX hw' (A := A)
       (u := fun j => (g j).f A)
       (.of_forall fun j => hg j A hA)
   change Tendsto
@@ -263,56 +248,6 @@ theorem ESystem.gain_test_charge (h : d.ESystem) (hX : X.PD) (hY : 0 ≤ Y) (x :
   rw [obj, obj, (adm.test X).fd_charge, (adm.test (X + Y)).fd_charge, adm.fd_test, adm.fd_test,
     map_add, LinearMap.add_apply]
   abel
-
-theorem EFin.continuous_s_charge {D : Deg L ℝ} (h : D.EFin) {r : ℝ} (hr : 0 ≤ r)
-    : Continuous fun x => (D.charge x r).s := by
-  simp_rw [charge_eq_charges]
-  refine continuous_iff_continuousAt.mpr fun x => ?_
-  exact h.tendsto_s_charges
-    (fun _ => hr)
-    (.of_forall fun _ _ => hr)
-    (fun _ => tendsto_id)
-    (fun _ => tendsto_const_nhds)
-
-theorem ThresholdBound.energy
-    (ht : d.ThresholdBound e) (h : d.ESystem)
-    (p q : Probe v)
-    {ε : ℝ} (hε : 0 < ε)
-    (hq : q.sq ≤ Y)
-    {z} (hz : d.FinReg z)
-    {δ : ℝ} (hδ : 0 < δ)
-    : let X := p.sq + ε • 1
-      ∃ x,
-        dist x z < δ
-          ∧ ∃ T,
-            Dense T
-              ∧ ∀ c,
-                AtThresholds ((d.test X).charge x 1).opt T c
-                  → ((d.test X).charge z 1).s + Y.dot (d.fd z)
-                      + (e X Y + p.k q * d.mixedSq (p.xy q) c - δ)
-                    ≤ ((d.test (X + Y)).charge z 1).s := by
-  intro X
-  have hY := q.sq_nonneg.trans hq
-  have hX : X.PD := (Form.pd_one.smul hε).add' p.sq_nonneg
-  let gap (u : F L × Form v) :=
-    ((d.test (X + Y)).charge u.1 1).s - (((d.test X).charge u.1 1).s + Y.dot u.2)
-  have cont : Continuous gap :=
-    (((h.testPD (hX.add hY)).continuous_s_charge zero_le_one).comp continuous_fst).sub
-      ((((h.testPD hX).continuous_s_charge zero_le_one).comp continuous_fst).add
-        (Y.dot.continuous_of_finiteDimensional.comp continuous_snd))
-  obtain ⟨r, hr, close⟩ := Metric.continuous_iff.mp cont (z, d.fd z) δ hδ
-  obtain ⟨x, M, hx, hM, g⟩ := ht p hε hz (min δ r) (lt_min hδ hr)
-  obtain ⟨T, hT, hw⟩ := widen_threshold hq g
-  refine ⟨x, (lt_min_iff.mp hx).1, T, hT, fun c hc => ?_⟩
-  have near : gap (x, M) - gap (z, d.fd z) < δ :=
-    lt_of_abs_lt (close (x, M) (by
-      rw [Prod.dist_eq]
-      exact max_lt (lt_min_iff.mp hx).2 (lt_min_iff.mp hM).2))
-  dsimp only [gap] at near
-  have cmp
-      : Y.dot M + e X Y + p.k q * d.mixedSq (p.xy q) c ≤ Y.dot (d.fd ((d.test X).charge x 1).opt) :=
-    hw c hc
-  linarith only [cmp, near, h.gain_test_charge hX hY x]
 
 def atCharge (D : Deg L ℝ) (z : F L) (p : ℝ) := (D.charge z 1).s - (D.fd z + p)
 
@@ -381,9 +316,7 @@ theorem ThresholdBound.strictBench (ht : d.ThresholdBound e) (h : d.ESystem) : d
   have anti j : Antitone (n j • s) := fun _ _ hij =>
     mul_le_mul_of_nonneg_left (hs.antitone hij) (pos j).le
   have fin j := hc.finReg_flag h.bot (anti j)
-  choose x hx ex using fun j =>
-    ht.energy h p q hε hq (fin j) (inv_pos.mpr (pos j))
-  choose T hT cmp using ex
+  choose T hT cmp using fun j => widen_threshold (p := p) (X := X) (d := d) hq (ht p hε (fin j))
   have hw j : 0 < n j / 4 := by have := pos j; positivity
   have hw' : Tendsto (fun j => n j / 4) l atTop := hn.atTop_div_const (by norm_num)
   have sep j : ∀ ⦃i k⦄, i < k → (n j • s) k + 2 * (2 * (n j / 4)) ≤ (n j • s) i := by
@@ -391,8 +324,7 @@ theorem ThresholdBound.strictBench (ht : d.ThresholdBound e) (h : d.ESystem) : d
     have := mul_le_mul_of_nonneg_left (hsep hik) (pos j).le
     simp only [Pi.smul_apply, smul_eq_mul]
     linarith only [this]
-  have near := squeeze_zero (fun _ => dist_nonneg) (fun j => (hx j).le) hn.inv_tendsto_atTop
-  obtain ⟨b, hb, lim⟩ := h.recover_mixedSq hX hc hst anti hw hw' sep near hT (p.xy q)
+  obtain ⟨b, hb, lim⟩ := h.recover_mixedSq hX hc hst anti hw hw' sep hT (p.xy q)
   let ν j := size (c.center (n j • s)) ^ 2 / 2
   let z j := c.flag (n j • s)
   have eLim {Z} (hZ : Form.PD Z) : Tendsto
@@ -400,14 +332,15 @@ theorem ThresholdBound.strictBench (ht : d.ThresholdBound e) (h : d.ESystem) : d
       l (𝓝 ((d.grade c).test Z).energy) := by
     rw [grade_test]
     exact ((h.testPD hZ).tendsto_atCharge (hc.test Z) hs).comp hn
-  have bonus := ((lim.const_mul (p.k q)).const_add (e X Y)).sub hn.inv_tendsto_atTop
-  rw [sub_zero] at bonus
+  have bonus := (lim.const_mul (p.k q)).const_add (e X Y)
   refine le_of_tendsto_of_tendsto (add_limit (eLim hX) bonus) (eLim hXY) (.of_forall fun j => ?_)
   have adm : d.Adm (z j) := h.adm (fin j)
-  dsimp only [Pi.inv_apply]
+  dsimp only
   rw [← EReal.coe_add, EReal.coe_le_coe_iff, atCharge, atCharge, adm.fd_test, adm.fd_test,
     map_add _ X Y, LinearMap.add_apply]
-  dsimp only [X, z]
-  linarith only [cmp j (b j) (hb j)]
+  have gain := h.gain_test_charge hX (q.sq_nonneg.trans hq) (z j)
+  have bound := cmp j (b j) (hb j)
+  dsimp only [X, z] at gain bound ⊢
+  linarith only [gain, bound]
 
 end OAI.NumberTheory.BSD.RADCOM.Deg

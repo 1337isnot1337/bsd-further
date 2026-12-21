@@ -2,9 +2,11 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
-public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Tools
 public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Service
-public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Service
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
+import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Assembly
+import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIContinuity
+import OAI.NumberTheory.BSD.RADCOM.C05.Geom.WidthBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Law.Launch
 import OAI.NumberTheory.BSD.RADCOM.C05.Law.Recover
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
@@ -41,7 +43,6 @@ private def readFrame (S : O.Band) (c : FChain S.L) (Z : Subst v (jointDims n)) 
   residual p := dist ((S.h.grade c).test p.sq).opt (c.center (fun i => p.sq.dot (S.h.means c i)))
 
 private theorem readGood
-    [Tools.{uL}]
     {S : O.Band} {c : FChain S.L} (unit : total S.L = 1) (strict : c.Strict) (reg : S.h.ChainReg c)
     (g : (S.h.grade c).EIGood O.euler)
     (Z : Subst v (jointDims n))
@@ -49,7 +50,7 @@ private theorem readGood
   pos := strict.mass_pos
   reg i b := by cases b; exact reg.lo i; exact reg.hi i
   continuous k :=
-    (Tools.opt g k).dist
+    (g.continuous_opt_sq k).dist
       (WProd.continuous_central.comp (continuous_pi fun i =>
         Form.continuous_dot (Form.continuous_sq ..) continuous_const))
   bound p U hu := by
@@ -102,7 +103,6 @@ open Launchpad
 variable {R : ℕ → ℕ} {O : ∀ i, Orchard.{uI, uL} (launchDims (R i))}
 
 private theorem promising
-    [Tools.{uL}]
     {l : Filter ℕ} {d : ℕ} {S : ∀ i, (O i).Band}
     {p : ∀ i, Launchpad (S i)} {α : ℝ} {M : ℕ → ℝ} {c : ∀ i, FChain (S i).L} {w : ∀ i, Col (R i) d}
     (b : ∀ i, (O i).Basic) (good : ∀ i, (S i).Good)
@@ -121,16 +121,16 @@ private theorem promising
     refine e.congr fun i => ?_
     rw [(p i).gram, (p i).cgram]
 
-public theorem assemble [Tools.{uL}] [Orchard.Swing.{uI, uL}] [Extraction.{uL}]
+public theorem assemble [Clearance] [Extraction.{uL}]
     : TwoLaws.{uI, uL} := by
   constructor
   intro l hl R hr O good calls C _ _ _ _ K γ n τ hK hg large small seed
   have b (i) := (good i).basic
   choose π slope launch using seed
   choose P S see band recov strong using fun i =>
-    Orchard.Swing.produce (good i) hK (launch i) _ (tests_countable _)
+    Orchard.swing (good i) hK (launch i) _ (tests_countable _)
   choose p num valid bounds using fun i =>
-    exists_good (hr i) (b i) (band i) (Tools.width_nonneg _) (slope i) hK (strong i)
+    exists_good (hr i) (b i) (band i) ((S i).blocks.width_nonneg) (slope i) hK (strong i)
   have input : Input l kindBlocks.κ (fun i => (p i).data) := {
     valid := valid
     kappa := fun _ _ => rfl

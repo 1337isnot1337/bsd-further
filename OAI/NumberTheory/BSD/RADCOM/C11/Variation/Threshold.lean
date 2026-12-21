@@ -55,14 +55,13 @@ lemma twist {Y : HMat D} {T : F L} (h : c.Problem β e Y T)
 public theorem threshold
     (kb : KnotTheorem.{w}) (hb : c.Base) (hf : c.Fit β) (he : e.IsSymm) (hd : c.Dual β e)
     : (c.realify β).ThresholdBound (β.qe e) := by
-  rintro ⟨⟨⟩, y⟩ ε hε X T hT δ hδ
+  rintro ⟨⟨⟩, y⟩ ε hε X T hT
   have hx : X.PD := (Form.pd_one.smul hε).add' (β.sq_nonneg y)
   let Y := β.ease X
   have hy : ((QMat.split D).vec y).cov ≤ Y := by
     rw [← β.ease_sq]
     exact β.ease_monotone (le_add_of_nonneg_right (Form.pd_one.smul hε).nonneg)
   have h := hb.problem hf hd hT hx
-  refine ⟨T, _, by simpa, (dist_self _).trans_lt hδ, ?_⟩
   rw [realify_test]
   rintro P ⟨⟨⟩, x⟩
   refine ⟨Set.univ, dense_univ, ?_⟩

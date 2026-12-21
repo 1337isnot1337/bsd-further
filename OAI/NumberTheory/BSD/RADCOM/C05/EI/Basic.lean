@@ -11,9 +11,6 @@ First suppose the pure inequality holds with *first* test a probe. We
 show this implies the reversed, hence all pure inequalities. We use a
 scalar optimizer argument (near optimizers so closedness not required).
 
-We then prove `ProbeOpt.ei`: EI follows from the optimizer bound for
-probe pairs.
-
 Lastly we record stability under substitutions.
 -/
 
@@ -205,46 +202,6 @@ theorem EGrowth.s_ge_of_opt
   apply le_trans _ ((hd.side f (add_nonneg ha hb)).obj_le (hx.side _ _))
   rw [← ho.obj_eq, obj, obj, hx.fd_side_add]
   exact le_of_eq (by ring)
-
-/-- Forward inequality from the optimizer bound on probes. -/
-theorem EGrowth.forward_of_opt
-    (hd : d.EGrowth)
-    (h : ∀ (p q : Probe v) {m n : ι → ℝ},
-      0 ≤ m → 0 ≤ n
-        → ∃ u : F L,
-          d.Adm u ∧ (d.side f (p.sq, m)).IsOpt u
-            ∧ d.cross e f (p.sq, m) (q.sq, n) ≤ (d.side f (q.sq, n)).fd u)
-    : d.Forward e f := by
-  intro p m hm b hb
-  let a : Side v ι := (p.sq, m)
-  have ha : 0 ≤ a := ⟨p.sq_nonneg, hm⟩
-  have ha' := hd.side f ha
-  obtain ⟨x, hx, ho, -⟩ := h p p hm hm
-  refine le_trans ?_ (hd.s_ge_of_opt hb ha hx ho)
-  refine add_le_add le_rfl ?_
-  change d.cross e f a b ≤ (d.side f b).fd x
-  induction b, hb using Side.psd_induction with
-  | probe q n hn =>
-    obtain ⟨u, -, ho', h'⟩ := h p q hm hn
-    rw [← ha'.opt_eq ho, ha'.opt_eq ho']
-    exact h'
-  | add b c _ _ ih ih' =>
-    rw [map_add, hx.fd_side_add]
-    exact add_le_add ih ih'
-
-theorem ProbeOpt.ei (h : d.ProbeOpt e) (hd : d.EGrowth) (he : e.IsSymm) : d.EI e := by
-  refine hd.ei_of_forward he fun {ι} _ {f} hf => ⟨hd.forward_of_opt ?_, ?_⟩
-  · intro p q m n hm hn
-    simpa only [adjust_test] using h hf p q (.pure hm hn)
-  · intro p q m n z hc
-    obtain ⟨x, hx, ho, hle⟩ := h hf p q hc
-    have hle' :=
-      hd.s_ge_of_opt (b := (q.sq, n)) (a := (p.sq, m)) ⟨q.sq_nonneg, hc.right⟩
-        ⟨p.sq_nonneg, hc.left⟩ hx ho
-    exact (add_le_add le_rfl hle).trans hle'
-
-theorem ESystem.of_probeOpt (hd : d.ESystem) (he : e.IsSymm) (h : d.ProbeOpt e) : d.EIGood e :=
-  ⟨ProbeOpt.ei h hd.toEGrowth he, hd.closed⟩
 
 end Deg
 

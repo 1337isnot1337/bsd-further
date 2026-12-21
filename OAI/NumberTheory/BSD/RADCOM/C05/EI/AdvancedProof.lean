@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Switch
-import OAI.NumberTheory.BSD.RADCOM.C05.EI.Integral
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.PDBound
 
 /-!
@@ -332,19 +331,10 @@ theorem StrictBench.wide
   rw [← l, ← r, ← m, ← k]
   exact P.comparison w h hg hf
 
-theorem StrictBench.eiGood (w : d.StrictBench e) (h : d.ESystem) (he : e.IsSymm) : d.EIGood e where
-  toEI := h.ei_of_forward he (fun hf => Wide.forward_mixed (w.wide h hf))
+theorem ThresholdBound.eiGood (ht : d.ThresholdBound e) (h : d.ESystem) (he : e.IsSymm)
+    : d.EIGood e where
+  toEI := h.ei_of_forward he fun hf =>
+    Wide.forward_mixed (StrictBench.wide (ht.strictBench h) h hf)
   closed := h.closed
 
 end OAI.NumberTheory.BSD.RADCOM.Deg
-
-namespace OAI.NumberTheory.BSD.RADCOM.Energy
-
-universe u
-
-theorem advancedEI : AdvancedEI.{u} where
-  threshold h he ht := Deg.StrictBench.eiGood (ht.strictBench h) h he
-  indicator h he hi := { toEI := hi.ei h.toEGrowth he, closed := h.closed }
-  integral h he hi ht := { toEI := ht.ei h.toEGrowth he hi, closed := h.closed }
-
-end OAI.NumberTheory.BSD.RADCOM.Energy

@@ -14,6 +14,8 @@ universe u
 variable {B : Blocks} {v : Dims B}
 
 namespace Deg
+
+section Single
 variable {L : Type*} [RankLat L] (d : Deg L (Form v)) (e : Euler v)
 
 /--
@@ -36,54 +38,20 @@ def IntegralBound (i : B) : Prop :=
                       + (∑ j, ∑ k, a j * a k * ((r j : ℝ) - r k)^2 * len (A j ⊓ A k)) / 2
                     ≤ Y.dot (d.fd P) + ∑ j, a j * (r j : ℝ)^2 * pair (indic (A j)) P
 
+/-- The threshold estimate at the given regular flag and its degree. -/
 def ThresholdBound : Prop :=
   ∀ (p : Probe v) {ε : ℝ},
     0 < ε
       → let X := p.sq + ε • 1
-        ∀ {x₀},
-          d.FinReg x₀
-            → ∀ δ : ℝ,
-              0 < δ
-                → ∃ x : F L, ∃ M : Form v,
-                  dist x x₀ < δ ∧ dist M (d.fd x₀) < δ
-                    ∧ let P := ((d.test X).charge x 1).opt
-                      ∀ q : Probe v, ∃ T : Set ℝ,
-                        Dense T
-                          ∧ ∀ c : FChain L,
-                            (∀ i, c.hi i = ⊤ ∨ ∃ t ∈ T, c.hi i = cut P t)
-                              → q.sq.dot M + e X q.sq
-                                  + p.k q * (∑ i, c.mass i * ((p.xy q).dot (d.means c i))^2)
-                                ≤ q.sq.dot (d.fd P)
-
-/-- Probe criterion restricted to indicator charges. -/
-def IndicatorBound : Prop :=
-  ∀ {ι : Type} [Fintype ι] {A : ι → L},
-    (∀ i, d.Reg (A i))
-      → let f := fun i => indic (A i)
-        ∀ (p q : Probe v) {a b z : ι → ℝ},
-          Coeff a b z
-            → ∃ u : F L,
-              d.Adm u ∧ (d.side f (p.sq, a)).IsOpt u
-                ∧ d.adjust e f (p.sq, a) (q.sq, b) (p.xy q, z) (p.k q) ≤ (d.side f (q.sq, b)).fd u
-
-end Deg
-
-/-- Sufficient criteria for EI. -/
-class Energy.AdvancedEI : Prop where
-  threshold {B : Blocks} {v : Dims B} {L : Type u} [RankLat L] {d : Deg L (Form v)} {e : Euler v}
-    : d.ESystem → e.IsSymm → d.ThresholdBound e → d.EIGood e
-  indicator {B : Blocks} {v : Dims B} {L : Type u} [RankLat L] {d : Deg L (Form v)} {e : Euler v}
-    : d.ESystem → e.IsSymm → d.IndicatorBound e → d.EIGood e
-  integral
-    {B : Blocks} [Subsingleton B]
-    {v : Dims B} {L : Type u} [RankLat L]
-    {d : Deg L (Form v)} {e : Euler v} {i : B}
-    : d.ESystem → e.IsSymm → B.κ i = 1 → d.IntegralBound e i → d.EIGood e
-
-namespace Deg
-
-section Single
-variable {L : Type*} [RankLat L] (d : Deg L (Form v))
+        ∀ {x}, d.FinReg x →
+          let P := ((d.test X).charge x 1).opt
+          ∀ q : Probe v, ∃ T : Set ℝ,
+            Dense T
+              ∧ ∀ c : FChain L,
+                (∀ i, c.hi i = ⊤ ∨ ∃ t ∈ T, c.hi i = cut P t)
+                  → q.sq.dot (d.fd x) + e X q.sq
+                      + p.k q * (∑ i, c.mass i * ((p.xy q).dot (d.means c i)) ^ 2)
+                    ≤ q.sq.dot (d.fd P)
 
 /--
 Euler increment for adding rank times h. In particular if

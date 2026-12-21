@@ -46,6 +46,14 @@ awk '
     scored+=scores
     higher=($3 ~ /[.]Join[.]AG[.]Cohigher$/)
     highers+=higher
+    threshold=($3 ~ /[.]Join[.]Energy[.]AdvancedEI[.][{]jv0[}]$/)
+    thresholds+=threshold
+    orchard=($3 ~ /[.]Join[.]Orchard[.](Dynamics|Retention|EnergyInput)[.]/)
+    orchards+=orchard
+    law=($3 ~ /[.]Join[.](C05[.]Law[.]Tools|Orchard[.]Swing)[.]/)
+    laws+=law
+    frame=($3 ~ /[.]Join[.]FrameBridge[.](Transport|Attainment|Gap|Zoom|Sharp)[.]/)
+    frames+=frame
     mixed=($3 ~ /[.]Join[.]Renew[.]MixedTheory[.]/)
     family=($3 ~ /[.]Join[.]Pen[.]FamilyService$/)
     families+=family
@@ -75,6 +83,17 @@ awk '
     if (mixed) { sub(/Pen[.]FamilyService/, "Pen.Laws"); print; mixedlaws++ }
     familyargs++; next
   }
+  # The swing and variation proofs apply the exact threshold bound directly.
+  # Law.assemble now takes Clearance directly. Extraction uses the frame lemmas.
+  orchard || law || frame { next }
+  /[.]Join[.]FrameBridge[.](Transport|Attainment|Gap|Zoom|Sharp)[.]/ { frameargs++; next }
+  /[.]Join[.]C05[.]Law[.]Tools[.]/ { toolargs++; next }
+  /[.]Join[.]Orchard[.]Swing[.][{]jv0, jv1[}][)]$/ {
+    print "      (@_root_." j "Clearance)"
+    swingargs++; next
+  }
+  threshold { next }
+  /[.]Join[.]Energy[.]AdvancedEI[.][{]jv[01][}][)]$/ { thresholdargs++; next }
   higher { next }
   /[.]Join[.]AG[.]Cohigher[)]$/ { higherargs++; next }
   scores { next }
@@ -108,6 +127,7 @@ awk '
   /[.]RADCOM[.]LowerShort :=$/ { sub(/RADCOM[.]LowerShort/, "RADCOM.ShortRank"); kind++ }
   /[.]Spine[.]lowerShort$/ { sub(/Spine[.]lowerShort/, "Spine.shortRank"); m++ }
   { print }
+  END { if (thresholds!=1 || thresholdargs!=1 || orchards!=3 || laws!=2 || frames!=5 || frameargs!=5 || toolargs!=1 || swingargs!=1) exit 1 }
   END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
 ' "$work/upstream" > "$work/providers"
 echo "Expanding local providers in the C10 room and spine and the C11 stage."

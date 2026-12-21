@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Ingredients
+public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.ChainAPI
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Refine
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIContinuity
@@ -22,15 +22,20 @@ variable
   {d : Deg L (Form v)} {e : Euler v} (hd : d.EIGood e)
 include hd
 
-theorem rules : TransportRules d e where
-  grade hc _ hx := hd.adm_grade hc.reg hc.good.fClosed hx
-  tr _ hc' r _ hx := hd.adm_tr hc'.reg r hc'.good.fClosed hx
-  translate hc s _ hx := by
-    have ht := hd.grade_translate hc.reg hc.good.toESystem hx s
-    simpa only [hd.fd_center_means hc.reg, mul_smul] using ht
-
-omit hd in
-public theorem transport : Transport.{u} := ⟨fun h ↦ rules h⟩
+/--
+Conclusions of a successful refinement: preserves optimizer and
+pairing, near-center.
+-/
+@[expose] public def Near
+    {ι : Type} [Fintype ι]
+    {M : Type u} [RankLat M]
+    {c : FChain M}
+    (d : Deg L (Form v)) (f : ι → F L) (a : Side v ι) (d' : Deg c.Gr (Form v)) (tr : F L → F c.Gr)
+    (ε : ℝ)
+    : Prop :=
+  let P := (d.side f a).opt
+  dist (d'.side (fun i ↦ tr (f i)) a).opt (tr P) ≤ ε ∧ (∃ s, dist (tr P) (c.center s) ≤ ε)
+    ∧ (∀ y, pair (tr P) (tr y) ≤ pair P y + ε * size y)
 
 variable {ι : Type} [Fintype ι] {a : Side v ι} {f : ι → F L}
 
@@ -141,8 +146,8 @@ theorem good
   apply hd.good_grade hc hX
   exact (((hd.eBase_grade hc).test hb.1).small_charges_iff f' hb.2).mp h
 
-theorem zoomGrade (ha : 0 ≤ a) (hf : ∀ i, d.Adm (f i)) {ε : ℝ} (hε : 0 < ε)
-    : ∃ c, Usable d e c ∧ Near d f a (d.grade c) c.gradeF ε := by
+public theorem zoomGrade (ha : 0 ≤ a) (hf : ∀ i, d.Adm (f i)) {ε : ℝ} (hε : 0 < ε)
+    : ∃ c, c.Strict ∧ d.ChainReg c ∧ (d.grade c).EIGood e ∧ Near d f a (d.grade c) c.gradeF ε := by
   obtain ⟨b, hX, hb, pert⟩ := choosePerturb hd ha hf hε
   have k := hd.sidePD f hX hb.2
   obtain ⟨c, hs, hc, hm, he, -, hx⟩ := k.window_dist (show 0 < ε / 4 by positivity)
@@ -152,34 +157,32 @@ theorem zoomGrade (ha : 0 ≤ a) (hf : ∀ i, d.Adm (f i)) {ε : ℝ} (hε : 0 <
     apply good hd hc hX hb (f' := fun i ↦ c.gradeF (f i))
     rw [Deg.Small, he]
     exact k.small
-  refine ⟨c, ⟨hs, hc, hg⟩, ?_⟩
+  refine ⟨c, hs, hc, hg, ?_⟩
   exact pert hg (hd.improve_grade hc) he hx (c.gradeF_flag hm) (c.pair_flag_gradeF hm)
 
-theorem zoomRefine
-    {c} (hc : Usable d e c) (ha : 0 ≤ a) {f} (hf : ∀ i, (d.grade c).Adm (f i)) {ε : ℝ} (hε : 0 < ε)
+public theorem zoomRefine
+    {c} (hc : d.ChainReg c) (hg : (d.grade c).EIGood e)
+    (ha : 0 ≤ a) {f} (hf : ∀ i, (d.grade c).Adm (f i)) {ε : ℝ} (hε : 0 < ε)
     : ∃ (c' : FChain L) (r : c.Refine c'),
-      Usable d e c' ∧ Near (d.grade c) f a (d.grade c') r.trF ε := by
-  obtain ⟨b, hX, hb, pert⟩ := choosePerturb hc.good ha hf hε
+      c'.Strict ∧ d.ChainReg c' ∧ (d.grade c').EIGood e
+        ∧ Near (d.grade c) f a (d.grade c') r.trF ε := by
+  obtain ⟨b, hX, hb, pert⟩ := choosePerturb hg ha hf hε
   have hk : ((d.test b.1).grade c).EGood := by
     rw [← Deg.grade_test]
-    exact hc.good.testPD hX
+    exact hg.testPD hX
   have ht := hd.toEBase.test hb.1
   obtain ⟨c', r, s, hs, hc', hm, he, -, hx⟩ :=
-    ht.window_refine_charges ((Deg.chainReg_test ..).mpr hc.reg) hk f hb.2
+    ht.window_refine_charges ((Deg.chainReg_test ..).mpr hc) hk f hb.2
       (show 0 < ε / 4 by positivity)
   rw [Deg.chainReg_test] at hc'
   rw [← Deg.grade_test] at hx
   rw [← Deg.grade_test, ← Deg.grade_test] at he
   change ((d.grade c').side (fun i ↦ r.trF (f i)) b).energy = ((d.grade c).side f b).energy at he
-  have hg : (d.grade c').EIGood e := by
+  have hg' : (d.grade c').EIGood e := by
     apply good hd hc' hX hb (f' := fun i ↦ r.trF (f i))
     rw [Deg.Small, he]
-    exact (hc.good.side f hb).small
-  refine ⟨c', r, ⟨hs, hc', hg⟩, ?_⟩
-  exact pert hg (hd.improve_tr hc' r) he hx hm.trF_scoreFlag hm.pair_scoreFlag
-
-omit hd in
-public theorem zoom : Zoom.{u} :=
-  ⟨fun h ↦ ⟨fun ha _ hf ↦ zoomGrade h ha hf, fun hc _ _ _ ha ↦ zoomRefine h hc ha⟩⟩
+    exact (hg.side f hb).small
+  refine ⟨c', r, hs, hc', hg', ?_⟩
+  exact pert hg' (hd.improve_tr hc' r) he hx hm.trF_scoreFlag hm.pair_scoreFlag
 
 end OAI.NumberTheory.BSD.RADCOM.FrameBridge

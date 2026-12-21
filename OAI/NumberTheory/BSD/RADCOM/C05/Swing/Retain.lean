@@ -1,7 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Retention
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Launched
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Strong
+public import OAI.NumberTheory.BSD.RADCOM.KB
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Stock
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Basic
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.WidthBasic
@@ -191,40 +194,47 @@ lemma match_lower {G} (e : (W.transfer g h0).Match F G) (h : H.data.FinReg G) :
 
 end Launch
 
-public theorem retention [Clearance] : Retention where
-  strong {B v O C} _ _ _ _ {I} _ _ {K γ n τ Z} hK hw W {P H} h0 hn g := by
-    obtain ⟨b, hb, width, clr⟩ := Clearance.gives (C.noTwo_of_linear KB) hK hw
-    let T := W.transfer g h0
-    have cut_mem t : cut Z.F t ∈ T.domain := ⟨_, W.transfer_cut g h0 hn t⟩
-    let c := H.blocks g.toBasic
-    have match_block (i) : T.rel (b.block i) (c.block i) :=
-      ⟨_, P.named_piece _, g.fresh_piece _ _, (W.piece i).trans (hb i).symm, rfl⟩
-    have scale : W.μ * Z.X.total.rk = 1 := (T.len_eq T.top).symm.trans (H.len_top g.toBasic)
-    have scale_sqrt (x) : Real.sqrt W.μ * (x * Real.sqrt Z.X.total.rk) = x := by
-      rw [mul_left_comm, ← Real.sqrt_mul W.pos.le, scale, Real.sqrt_one, mul_one]
-    obtain ⟨G, e⟩ := T.exists_match _ cut_mem
-    have reg := W.match_regular g h0 e hw.simple
-    refine ⟨G, reg, ?_, W.match_lower g h0 hn e reg, ?_, ?_⟩
-    · calc
-        _ = _ := e.size_eq
-        _ ≤ _ := mul_le_mul_of_nonneg_left hw.bound.size_le_sqrt (Real.sqrt_nonneg W.μ)
-        _ = _ := by rw [OAI.NumberTheory.ShaFiniteness.rate_F]; exact scale_sqrt _
-    · calc
-        _ = W.μ * (γ * n * Z.X.total.rk) := by rw [mul_left_comm, scale, mul_one]
-        _ ≤ W.μ * Z.pooledWidth n := mul_le_mul_of_nonneg_left hw.width_ge W.pos.le
-        _ = _ := by
-          rw [PermObj.pooledWidth, Finset.mul_expect]
-          apply Finset.expect_congr rfl
-          intro z _
-          rw [width]
-          exact (e.width match_block _).symm
-    · intro z
-      obtain ⟨A, simpA, mA, ds, ws⟩ := clr z T.domain (fun i => ⟨_, match_block i⟩) cut_mem
-      obtain ⟨Y, e'⟩ := T.exists_match A mA
-      refine ⟨Y, W.match_regular g h0 e' simpA, ?_, ?_⟩
-      · exact (e.dist_eq e').trans_le
-          ((mul_le_mul_of_nonneg_left ds (Real.sqrt_nonneg W.μ)).trans_eq (scale_sqrt _))
-      · rw [width] at ws
-        exact (e'.width match_block _).trans_le (mul_nonpos_of_nonneg_of_nonpos W.pos.le ws)
+public theorem retention [Clearance]
+    {B : Blocks} {v : Dims B} {O : Orchard v} {C : Sheet}
+    [C.Length] [C.Complete] [C.Ab] [C.Linear KB]
+    {I : Type} [Fintype I] [DecidableEq I]
+    {K γ : ℝ} {n : ℕ} {τ : ℝ} {Z : PermObj C O.Lane I}
+    (hK : 1 ≤ K) (hw : Z.GoodWidth K γ n) (W : O.Launch Z.X Z.F (-τ * Real.sqrt n))
+    {P : O.Path} {H : P.Hull}
+    (h0 : P.stage 0 = W.stage) (hn : ∀ t, P.Named (W.lifts t)) (g : H.Best)
+    : (H.band g.toBasic).Strong Z.π K γ n τ := by
+  obtain ⟨b, hb, width, clr⟩ := Clearance.gives (C.noTwo_of_linear KB) hK hw
+  let T := W.transfer g h0
+  have cut_mem t : cut Z.F t ∈ T.domain := ⟨_, W.transfer_cut g h0 hn t⟩
+  let c := H.blocks g.toBasic
+  have match_block (i) : T.rel (b.block i) (c.block i) :=
+    ⟨_, P.named_piece _, g.fresh_piece _ _, (W.piece i).trans (hb i).symm, rfl⟩
+  have scale : W.μ * Z.X.total.rk = 1 := (T.len_eq T.top).symm.trans (H.len_top g.toBasic)
+  have scale_sqrt (x) : Real.sqrt W.μ * (x * Real.sqrt Z.X.total.rk) = x := by
+    rw [mul_left_comm, ← Real.sqrt_mul W.pos.le, scale, Real.sqrt_one, mul_one]
+  obtain ⟨G, e⟩ := T.exists_match _ cut_mem
+  have reg := W.match_regular g h0 e hw.simple
+  refine ⟨G, reg, ?_, W.match_lower g h0 hn e reg, ?_, ?_⟩
+  · calc
+      _ = _ := e.size_eq
+      _ ≤ _ := mul_le_mul_of_nonneg_left hw.bound.size_le_sqrt (Real.sqrt_nonneg W.μ)
+      _ = _ := by rw [OAI.NumberTheory.ShaFiniteness.rate_F]; exact scale_sqrt _
+  · calc
+      _ = W.μ * (γ * n * Z.X.total.rk) := by rw [mul_left_comm, scale, mul_one]
+      _ ≤ W.μ * Z.pooledWidth n := mul_le_mul_of_nonneg_left hw.width_ge W.pos.le
+      _ = _ := by
+        rw [PermObj.pooledWidth, Finset.mul_expect]
+        apply Finset.expect_congr rfl
+        intro z _
+        rw [width]
+        exact (e.width match_block _).symm
+  · intro z
+    obtain ⟨A, simpA, mA, ds, ws⟩ := clr z T.domain (fun i => ⟨_, match_block i⟩) cut_mem
+    obtain ⟨Y, e'⟩ := T.exists_match A mA
+    refine ⟨Y, W.match_regular g h0 e' simpA, ?_, ?_⟩
+    · exact (e.dist_eq e').trans_le
+        ((mul_le_mul_of_nonneg_left ds (Real.sqrt_nonneg W.μ)).trans_eq (scale_sqrt _))
+    · rw [width] at ws
+      exact (e'.width match_block _).trans_le (mul_nonpos_of_nonneg_of_nonpos W.pos.le ws)
 
 end OAI.NumberTheory.BSD.RADCOM.Orchard

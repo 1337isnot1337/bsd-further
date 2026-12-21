@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Ingredients
-import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.TwoProbe
+public import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.TwoProbe
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIDegree
 import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Rotation
 
@@ -112,7 +112,7 @@ theorem pleasant_R (c h) : Pleasant (s.R c h) := by unfold R rot; fun_prop
 
 variable [MeasurableSpace E] [BorelSpace E] [Std E] [Centered (gauss E)]
 
-def T := avg (gauss E) s.X
+@[expose] public def T := avg (gauss E) s.X
 
 theorem T_nn : 0 ≤ s.T := by
   refine Form.nonneg_iff_dot.mpr fun Y hY ↦ ?_
@@ -177,7 +177,7 @@ theorem support_avg : avg ν s.dxy ≤ avg μ (fun x ↦ pair (s.d.test s.T).opt
     rw [← (s.adm_P x).fd_test]
     exact (s.hd.test s.T_nn).support ((s.adm_P x).test s.T)
 
-theorem sharp
+public theorem sharp
     : s.k / 2 * avg μ s.m + s.e s.T s.T
       ≤ (1 + s.k / 2) * avg μ (fun x ↦ pair (s.d.test s.T).opt (s.P x)) := by
   have h := s.fatou
@@ -187,11 +187,5 @@ theorem sharp
     (mul_le_mul_of_nonneg_left s.support_avg hk)
 
 end SharpCalc
-
-public theorem sharp : Sharp.{u} where
-  bound {_ _ L _ d e} hd i {_ _ _ _ _ _ _ _} g := SharpCalc.sharp (L := L) ⟨d, e, hd, i, g⟩
-
-public theorem attainment : Attainment.{u} where
-  side hd _ _ _ ha _ hf := ⟨hd.adm_opt hf ha, hd.isOpt hf ha⟩
 
 end OAI.NumberTheory.BSD.RADCOM.FrameBridge
