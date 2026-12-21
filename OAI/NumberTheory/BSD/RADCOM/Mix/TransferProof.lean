@@ -57,6 +57,9 @@ public theorem transferAPI [Match.Service] [Arithmetic] [Coh.HorizontalAPI] [Coh
     rw [M.transfer_iff]
     intro b R hr
     obtain ⟨Q, hq, hs, he, hm⟩ := hr.exists_split
-    exact (M.transferAt_split hs).transport (M.exists_comparison sat hq hr he hm)
+    rcases b.mark.eq_empty_or_nonempty with h | h
+    · rw [← hm h]
+      exact M.transferAt_split hs
+    exact (M.transferAt_split hs).transport (M.exists_comparison sat hq hr he h)
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

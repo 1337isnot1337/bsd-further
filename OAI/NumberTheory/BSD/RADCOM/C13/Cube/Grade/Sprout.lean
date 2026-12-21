@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Seeds
+public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Scene
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
@@ -81,12 +82,14 @@ private theorem bound
 
 end Scene
 
-public theorem sproutTheory [PhaseRF.KernelTheory] : SproutTheory where
-  sprout s ε u X h := by
-    choose p fromP shoots using fun j => (h j).shoot (u.test j)
-    choose p' lift using fun j => (shoots j).lift
-    refine ⟨p, p', fromP, Scene.shoot_chain u shoots, lift, u.lower, ?_⟩
-    intro a w ha hw i j _ x hx t ht
-    exact Scene.bound u ⟨a, w, ha, hw⟩ shoots lift i j hx t ht
+public theorem Scene.partition [PhaseRF.KernelTheory] [VMark.JointTheory] [PhaseV.ProfileTheory]
+    (s : Scene) {ε} (u : Tiling s ε) :
+    ∃ p p', (∀ k, s.fromP (p k) (s.profilePrefix (u.f k))) ∧
+      Good s.m s.A s.H s.F s.ta s.tw s.B.nuLo ε ⟨u.n, p, p', u.q⟩ := by
+  choose p fromP shoots using fun j => Scene.shoot (u.test j)
+  choose p' lift using fun j => (shoots j).lift
+  refine ⟨p, p', fromP, Scene.shoot_chain u shoots, lift, u.lower, ?_⟩
+  intro a w ha hw i j _ x hx t ht
+  exact Scene.bound u ⟨a, w, ha, hw⟩ shoots lift i j hx t ht
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grading

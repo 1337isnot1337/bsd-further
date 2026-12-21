@@ -66,6 +66,12 @@ awk '
     calsteps+=calbase
     film=($3 ~ /[.]Join[.]C05[.]Realize[.](Reel|FocusSpec|Exposure)$/)
     films+=film
+    diagonal=($3==j "C12.DiagonalTheory")
+    diagonals+=diagonal
+    axes=($3==j "C12.Synthesis")
+    syntheses+=axes
+    seed=($3==j "Mix.SeedService")
+    seeds+=seed
     threshold=($3 ~ /[.]Join[.]Energy[.]AdvancedEI[.][{]jv0[}]$/)
     thresholds+=threshold
     orchard=($3 ~ /[.]Join[.]Orchard[.](Dynamics|Retention|EnergyInput)[.]/)
@@ -155,6 +161,23 @@ awk '
     reels++; next
   }
   $0=="      (@_root_." j "C05.Realize.FocusSpec)" { focuses++; next }
+  # C12.stage takes the Gram and pencil laws directly. C13.stage builds its seed directly.
+  diagonal {
+    if ($0=="      (@_root_." j "Eul.GramTheory)") grams++
+    next
+  }
+  axes {
+    if ($0=="      (@_root_." j "Pen.Laws)") pens++
+    if ($0=="      (@_root_." j "C12.DiagonalTheory)") diagonalsUsed++
+    next
+  }
+  seed { next }
+  $0=="      (@_root_." j "Mix.SeedService)" { seedargs++; next }
+  $0=="      (@_root_." j "C12.Synthesis)" {
+    print "      (@_root_." j "Eul.GramTheory)"
+    print "      (@_root_." j "Pen.Laws)"
+    synthargs++; next
+  }
   # The swing and variation proofs apply the exact threshold bound directly.
   # Law.assemble now takes Clearance directly. Extraction uses the frame lemmas.
   orchard || law || frame { next }
@@ -202,6 +225,7 @@ awk '
   END { if (pads!=1 || padargs!=1) exit 1 }
   END { if (calsteps!=9 || calinputs!=10 || calcount!=8 || calargs!=7) exit 1 }
   END { if (films!=3 || filmargs!=3 || reels!=1 || focuses!=1) exit 1 }
+  END { if (diagonals!=1 || grams!=1 || diagonalsUsed!=1 || syntheses!=1 || pens!=1 || synthargs!=1 || seeds!=1 || seedargs!=1) exit 1 }
   END { if (thresholds!=1 || thresholdargs!=1 || orchards!=3 || laws!=2 || frames!=5 || frameargs!=5 || toolargs!=1 || swingargs!=1) exit 1 }
   END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
 ' "$work/upstream" > "$work/providers"
@@ -286,7 +310,71 @@ $0 == "      (@_root_." j "PacketRF.Transport)" {
 END {
   if (definitions != 1 || providers != 1 || proofs != 1 || uses != 11 || casting != 1 || duplicates != 1) exit 1
 }
-' "$work/packets" > "$work/original"
+' "$work/packets" > "$work/bank"
+# Expand the C13 proofs that used to supply local interfaces. Keep the input order
+# of openBank, grade and translate, checking each against the original dependencies.
+echo "Expanding the local C13 arguments in the bank, grade and translation."
+awk '
+BEGIN {
+  RS=""; FS="\n"; ORS="\n\n"
+  j = "OAI.NumberTheory.BSD.RADCOM.Join."
+  axis = "C13."
+  localNames = "Center.Service Trial.Geometry Cube.Deal Calibration.Dawn.DawnTheory " \
+    "Cube.Grading.SeedTheory Cube.Grading.SproutTheory Conservation.TensorService " \
+    "Conservation.SingleService Conservation.JointService Trial.Boxing Trial.Receiving " \
+    "Trial.Shipping Trial.Numeric AxisFinish"
+  n = split(localNames, names, " ")
+  for (i=1; i<=n; i++) expand[axis names[i]]=1
+  order["C13.OpenBank"] = "SlotAffine SlotTheory Pen.Laws RFTransport JetLaw " \
+    "PacketRF.Pricing PacketRF.RetrofitTheory VMark.VerticalTheory C13.Match.Service"
+  order["C13.Cube.Grade"] = "EvalTheory C13.Calibration.TransferService C13.Cube.Grading.TilingTheory " \
+    "PhaseRF.PushThm PhaseRF.KernelTheory Pen.Laws VMark.JointTheory PhaseV.ProfileTheory " \
+    "C13.Calibration.Dawn.FormTheory C13.Calibration.Dawn.ComparisonTheory C13.Calibration.PixelService " \
+    "PhaseRF.PrSlotTheory C13.Conservation.RuleService C13.Conservation.ExpansionService " \
+    "C13.Conservation.EnergyService C13.Conservation.PairingService"
+  order["C13.Translate"] = "C13.OpenBank Cones.LoomTheory Mix.MarkerAPI Mix.PacketAPI Mix.DisplaceAPI " \
+    "C13.Cube.Grade VMark.PECTheory Pen.Laws C13.Match.Service Cones.CostTheory C13.Amp.Service " \
+    "EvalTheory C13.Vertical.Service PhaseRF.PushThm RFTransport PhaseV.OperationTheory"
+}
+function collect(name,    i) {
+  # Grade now constructs the deck itself, so Translate no longer needs Deal.
+  if (key=="C13.Translate" && name=="C13.Cube.Deal") { decks++; return }
+  if (!(name in expand)) { args[name]=1; return }
+  if (!arity[name]) exit 1
+  for (i=1; i<=arity[name]; i++) collect(dep[name,i])
+}
+{
+  split($1, words, " ")
+  key=substr(words[3],length(j)+1)
+  if (!(key in expand) && !(key in order)) { print; next }
+  body=$1
+  for (i=2; i<=NF; i++) {
+    body=body "\n" $i
+    if ($i ~ /^  @_root_/) break
+  }
+  for (++i; i<=NF; i++) {
+    arg=$i
+    sub(/^      \(@_root_[.]OAI[.]NumberTheory[.]BSD[.]RADCOM[.]Join[.]/,"",arg)
+    sub(/\)$/,"",arg)
+    dep[key,++arity[key]]=arg
+  }
+  if (key in expand) { removed++; next }
+  if (key=="C13.Cube.Grade") collect("C13.Cube.Deal")
+  for (i=1; i<=arity[key]; i++) collect(dep[key,i])
+  # Pen.Laws extends Pen.Steps.
+  if ("Pen.Laws" in args) delete args["Pen.Steps"]
+  count=split(order[key], seq, " ")
+  for (i=1; i<=count; i++) {
+    if (!(seq[i] in args)) exit 1
+    body=body "\n      (@_root_." j seq[i] ")"
+    delete args[seq[i]]
+  }
+  for (arg in args) exit 1
+  print body
+  changed++
+}
+END { if (removed!=14 || decks!=1 || changed!=3) exit 1 }
+' "$work/bank" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. Imports, provider visibility, upstream proofs and the endpoint are unchecked."

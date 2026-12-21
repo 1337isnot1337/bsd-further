@@ -211,6 +211,16 @@ lemma clip (m : y.Transform F G (diagId s)) (f : y.Diagonal F)
     (hi : i ∈ s) : R.vec G i = R.vec F i :=
   R.row m f (cols_unitRow hi).mul_diagId
 
+lemma prod_left (f : y.Diagonal F) (g : y.Diagonal G)
+    (h : Disjoint F.supp G.supp) (hi : i ∈ F.supp) :
+    R.vec (F.prod G) i = R.vec F i :=
+  (R.clip (y.transform_left f.based g.based h) (f.prod g h) hi).symm
+
+lemma prod_right (f : y.Diagonal F) (g : y.Diagonal G)
+    (h : Disjoint F.supp G.supp) (hi : i ∈ G.supp) :
+    R.vec (F.prod G) i = R.vec G i :=
+  (R.clip (y.transform_right f.based g.based h) (f.prod g h) hi).symm
+
 lemma clip_all (m : y.Transform F G (diagId F.supp)) (f : y.Diagonal F)
     (e : G.supp = F.supp) : R.vec G = R.vec F := by
   funext i

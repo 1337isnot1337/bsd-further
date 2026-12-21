@@ -93,7 +93,7 @@ private theorem raw
     rw [e (base.ref.mem (mixedDom.mem_empty_left.mpr hwid)) s]
     simpa using (e hz (s + ⟪x, Q⟫)).symm
 
-private theorem tensor [Pen.Steps] : TensorFacts M A H B ta tw Q := by
+public theorem tensor [Pen.Steps] : TensorFacts M A H B ta tw Q := by
   obtain ⟨x, hx⟩ : A.dom.Nonempty := by rw [base.left.dom]; exact mixedDom.nonempty ..
   have hz := base.ref.mem (mixedDom.mem_empty_left.mpr HMat.Width.zero)
   have len_mul {p} (_hp : p ∈ A.dom) {U} (l : U ≤ A.gen.full p)
@@ -209,9 +209,18 @@ private theorem rawR {P : Partition W} {ε ν} (g : RawGood M B ta tw Q ν ε P)
     simp only [tensR]
     linear_combination W.r S * h
 
+omit b s in
+public theorem RawSeq.spectator {ν P} (r : RawSeq M B ta tw Q ν P) (hs : W.Neutral S) :
+    ∃ P', RawSeq M (B.tensR S) ta tw Q ν P' :=
+  ⟨_, {
+    toAmbient := ambientR r.toAmbient hs
+    entry := r.entry
+    good n := rawR r.toAmbient hs (r.good n)
+  }⟩
+
 end
 
-private theorem primaryR
+public theorem primaryR
     (b : Ambient M B ta tw)
     {S : W.C.Ob} {X K} (s : W.Neutral S) (k : W.Reg S K) (p : Amp.Primary M B ta tw X)
     : Amp.Primary M (B.tensR S) ta tw (fun x => X x * (W.η.ob S).full ⊔ B.gen.full x * K) := by
@@ -257,16 +266,5 @@ private theorem primaryR
     simp only [d2, diff] at hr₁ hr₂ hd
     rw [Amp.diff₂, e hz, e hz', e (b.both.step hz' st), Amp.diff₂]
     linear_combination len K * hd + W.deg S K * hr₂ - W.deg S K * hr₁
-
-end OAI.NumberTheory.BSD.RADCOM.C13.Conservation
-
-namespace OAI.NumberTheory.BSD.RADCOM.C13.Conservation
-
-public theorem tensorService [Pen.Steps] [RuleService] : TensorService where
-  tensor b := tensor b
-  spectator b := {
-    seq r s := ⟨_, { toAmbient := ambientR b s, entry := r.entry, good n := rawR b s (r.good n) }⟩
-    primary := primaryR b
-  }
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

@@ -168,12 +168,12 @@ public theorem shortRank
 
   -- Align using splitting over U.
   have _ := Split.Spine.splitting W U
-  obtain ⟨S, _, calib, aligned⟩ :=
-    C12.Stage.align T ha hG R' R'.rotor.padSupply pres valid flatten i hY'
+  obtain ⟨A, aligned⟩ :=
+    C12.Stage.align T (a := a) hG R' R'.rotor.padSupply pres valid flatten i hY'
 
   -- Translations → points.
   have setup : C13.Setup T D R' := ⟨primes .E _, primes .M _, hG, haar', trc', sat⟩
-  obtain ⟨mix, _, _, _, _⟩ := C13.Stage.exists_mix i.toStrong Y' R' K S setup primed' calib aligned
+  obtain ⟨mix, _, _, _, _⟩ := C13.Stage.exists_mix i.toStrong Y' R' K A setup primed' aligned
   obtain ⟨pts, hpts⟩ := C15.Stage.points P mix
     ⟨ha, sat, book'', scalars N good.free, setup.good, setup.aux⟩
   rw [← (T.E.pointEquiv ℚ).toIntLinearEquiv.rank_eq]

@@ -3,14 +3,10 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Defs
 
 /-!
-# Conservation service for joint constraints
+# Conservation for joint constraints
 
-From ambient and phase hypothesis: energy inequality, and conservation
-for any joint constraint made of primary constraints (flat and already
-conserved) as needed for amplification. Also with spectators.
-
-The service for single constraints (calibration implies primary),
-involving quaternionic tests, is separate.
+A joint constraint consists of flat cuts satisfying conservation.
+The same conclusion is needed after tensoring with a spectator.
 -/
 
 @[expose] public section
@@ -50,12 +46,5 @@ structure JointReady [W.Linear KB] (M : Marks d) (B : Pen T W.C) (ta tw : ℚ) (
   primary {S K X}
     : W.Neutral S → W.Reg S K → Amp.Primary M B ta tw X
       → Amp.Primary M (B.tensR S) ta tw (fun x => X x * (W.η.ob S).full ⊔ B.gen.full x * K)
-
-class JointService : Prop where
-  ready
-    {T : Tower} [T.Laws]
-    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
-    {d : ℕ} {M : Marks d} {A H B : Pen T W.C} {ta tw Q ν}
-    : Base M A H B ta tw Q → Phase M A H B ta tw ν → JointReady M B ta tw ν
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

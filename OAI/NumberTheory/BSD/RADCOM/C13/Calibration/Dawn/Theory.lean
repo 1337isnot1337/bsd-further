@@ -11,9 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn
 
-class DawnTheory : Prop where
-  law {b : Bank} (x : Target b) : x.Law
-
 namespace Target
 
 variable {b : Bank} (x : Target b)

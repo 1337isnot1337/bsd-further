@@ -23,23 +23,4 @@ structure TensorFacts (ta tw : ℚ) (Q : HMat ℕ) : Prop where
   meet {X X' Y Y'}
     : Lift A H B X X' → Lift A H B Y Y' → A.gen.FlatCut (X ⊓ Y) → Lift A H B (X ⊓ Y) (X' ⊓ Y')
 
-/-- Spectator action preserves the raw phase hypothesis and primariness. -/
-structure SpectatorFacts [W.Linear KB] (ta tw : ℚ) : Prop where
-  seq {Q ν P S} : RawSeq M B ta tw Q ν P → W.Neutral S → ∃ P', RawSeq M (B.tensR S) ta tw Q ν P'
-  primary {S K X}
-    : W.Neutral S → W.Reg S K → Amp.Primary M B ta tw X
-      → Amp.Primary M (B.tensR S) ta tw (fun x => X x * (W.η.ob S).full ⊔ B.gen.full x * K)
-
-class TensorService : Prop where
-  tensor
-    {T : Tower} [T.Laws]
-    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
-    {d : ℕ} {M : Marks d} {A H B : Pen T W.C} {ta tw Q}
-    : Base M A H B ta tw Q → TensorFacts M A H B ta tw Q
-  spectator
-    {T : Tower} [T.Laws]
-    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
-    {d : ℕ} {M : Marks d} {B : Pen T W.C} {ta tw}
-    : Ambient M B ta tw → SpectatorFacts M B ta tw
-
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

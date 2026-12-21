@@ -1,11 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.JointService
-public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.TensorDefs
+public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.EnergyDefs
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.RuleDefs
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.ExpansionDefs
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Center
-import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Energy
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 
 /-!
@@ -41,62 +40,20 @@ theorem inf_conserved
       (h.engine.interval.put ((hX.reg hb).sup (hY.reg hb)) (h.put ha hw t)
         |>.trans (h.conserved ha hw t).le))
 
-theorem joint [W.Metric] {N} (hn : Amp.Joint M B ta tw N) : Amp.Conserved M ta tw (B.cutDeg N) := by
-  suffices k
-      : ∀ (ι : Type) [Finite ι] (X : ι → HMat ℕ → W.G.Cut),
-        (∀ i, Amp.Primary M B ta tw (X i))
-          → ∀ Y,
-            Lex B Y → Amp.Conserved M ta tw (B.cutDeg Y)
-              → (∀ b ∈ B.dom, N b = meets (Y b) (fun i => X i b))
-              → Amp.Conserved M ta tw (B.cutDeg N) by
-    obtain ⟨ι, _, X, hX, hn⟩ := hn
-    exact fun {_ _} ha => k ι X hX _ h.engine.rule.full.lex h.full_conserved hn ha
-  intro ι hι
-  induction ι using Finite.induction_empty_option with
-  | of_equiv e ih =>
-    intro X hX Y hY cY he
-    exact ih (X ∘ e)
-      (fun i => hX _)
-      Y hY cY
-      (fun b hb => (he b hb).trans (meets_comp_surjective _ (fun i => X i b) e.surjective).symm)
-  | h_empty =>
-    intro _ _ Y _ cY he a w ha hw t
-    have d (b) (hb : b ∈ B.dom) : B.cutDeg N b = B.cutDeg Y b := by
-      rw [Pen.cutDeg, Pen.cutDeg, he b hb, meets_empty]
-    rw [d _ (h.center ha hw t), d _ (h.diag ha hw)]
-    exact cY ha hw t
-  | h_option ih =>
-    intro X hX Y hY cY he
-    have hn : Flat B (X none) := ⟨(hX none).reg, (hX none).flat⟩
-    exact fun {_ _} ha =>
-      ih (X ∘ some)
-        (fun i => hX _)
-        _ (hY.inf hn.lex) (h.inf_conserved hY hn.lex cY (hX none).conserved)
-        (fun b hb => (he b hb).trans (meets_option ..))
-        ha
+theorem joint {N} (hn : Amp.Joint M B ta tw N) : Amp.Conserved M ta tw (B.cutDeg N) := by
+  suffices Lex B N ∧ Amp.Conserved M ta tw (B.cutDeg N) from fun {_ _} ha => this.2 ha
+  induction hn with
+  | full => exact ⟨h.engine.rule.full.lex, h.full_conserved⟩
+  | step _ y ih =>
+    have hy : Flat B _ := ⟨y.reg, y.flat⟩
+    exact ⟨ih.1.inf hy.lex, h.inf_conserved ih.1 hy.lex ih.2 y.conserved⟩
 
 end Run
 
-theorem RawSeq.strong
-    [EnergyService] [ExpansionService] [RuleService] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
-    (h : RawSeq M B ta tw Q ν P)
-    : Strong M B ta tw ν :=
-  let k := EnergyService.of_seq h
+public theorem RawSeq.strong
+    [ExpansionService] [RuleService] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
+    (h : RawSeq M B ta tw Q ν P) (k : EnergyOutput M B ν P) :
+    Strong M B ta tw ν :=
   ⟨h.toAmbient, k.energy, (k.run h.toAmbient).joint⟩
-
-theorem Base.ready
-    [EnergyService] [ExpansionService] [RuleService] [TensorService] [T.Laws] [W.Strict] [W.Metric]
-    [W.TensorCompat]
-    (h : Base M A H B ta tw Q) (k : Phase M A H B ta tw ν)
-    : JointReady M B ta tw ν := by
-  choose P hp using (fun n => k (rate n) (rate_pos n))
-  have s : RawSeq M B ta tw Q ν P :=
-    ⟨h.toAmbient, h.entry, fun n => (TensorService.tensor h).raw (hp n)⟩
-  have t := TensorService.spectator h.toAmbient
-  exact ⟨s.strong, fun hx => (t.seq s hx).elim (fun _ hy => hy.strong), t.primary⟩
-
-public theorem jointService [EnergyService] [ExpansionService] [RuleService] [TensorService]
-    : JointService where
-  ready := Base.ready
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

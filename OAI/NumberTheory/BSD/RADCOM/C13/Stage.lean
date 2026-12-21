@@ -9,13 +9,13 @@ public import OAI.NumberTheory.BSD.RADCOM.Mix.TransferAPI
 /-!
 # Stage interface: translation
 
-From the PhaseV data and the aligned spectrum,
+From the PhaseV data and the aligned lane pencils,
 produce a mixed system with simultaneous matched translations.
 -/
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.C13
-open C12
+open Mix
 
 class Stage : Prop where
   exists_mix
@@ -25,9 +25,9 @@ class Stage : Prop where
     {G : QGroup}
     (i : W.Strong D) [i.Coords]
     (Q : Tests T W.N) (R : Rotation (W.evalBase Ps) G) (K : ℝ)
-    {n : ℕ} (S : Spectrum T D n) [S.Laws]
-    : Setup T D R → PhaseV.PrimedAll Q K R → S.Calibrated (Q.c.push i.c)
-      → S.Aligned i.toMap (·.Ready R) (·.Ready (R.push i))
+    {n : ℕ} (A : Lane n → Pen T D.C)
+    : Setup T D R → PhaseV.PrimedAll Q K R
+      → AlignedSeed A (Q.c.push i.c) i.toMap (·.Ready R) (·.Ready (R.push i))
       → ∃ M : Mix T D n, M.Core ∧ M.Energy ∧ M.Transfer ∧ M.Translates Ps
 
 end OAI.NumberTheory.BSD.RADCOM.C13

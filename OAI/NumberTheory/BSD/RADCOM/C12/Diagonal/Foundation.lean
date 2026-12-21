@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Diary
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.QSpace
+public import OAI.NumberTheory.BSD.RADCOM.C12.Coker
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Degree
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
@@ -23,8 +24,21 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open Eul
 open scoped Quaternion RealInnerProductSpace
 
+variable {T : Tower} {W : Coh}
+
+namespace Pen
+variable [W.C.Linear KB]
+
+/-- Elliptic family, rank one, neutral at zero. -/
+structure Based (F : Pen T W.C) : Prop extends F.Family where
+  rk : F.rk = 1
+  neutral : W.Neutral (F.obj 0)
+
+lemma Based.family {F : Pen T W.C} (h : F.Based) : F.Family := h.toFamily
+
+end Pen
+
 variable
-  {T : Tower} {W : Coh}
   [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [GramTheory]
 
 variable {F G K : Pen T W.C} {u v : HMat ℕ} {s t : Finset ℕ} {P Q : QMat ℕ ℕ}

@@ -47,7 +47,7 @@ class Stage : Prop where
   align
     [UPTheory] [EvalTheory]
     (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
-    {a : ℕ} (ha : 0 < a)
+    {a : ℕ}
     {G : QGroup} (hG : G.Full)
     {W V D₀ D : Coh} [W.Here] [V.Here] [D₀.Here] [D.Here] [W.Linear KB] [V.Linear KB] [D₀.Linear KB]
     [D.Linear KB] [W.Scaled] [V.Scaled] [D.Scaled] [V.TorComplete] [D.TorComplete]
@@ -65,8 +65,7 @@ class Stage : Prop where
     (ν : Limit.Flatten Prod.mk (fun _ => V) (fun _ => L) M N)
     (i : N.Const) [i.Here] [i.Linear KB]
     {Y : Tests T V.N} (hY : Y.Good)
-    : ∃ S : Spectrum T D a,
-      S.Laws ∧ S.Calibrated ((Y.push V.NIncl).push i.c)
-        ∧ S.Aligned i.toMap (·.Ready R) (·.Ready (R.push i.toStrong))
+    : ∃ A : Mix.Lane a → Pen T D.C, Mix.AlignedSeed A ((Y.push V.NIncl).push i.c)
+        i.toMap (·.Ready R) (·.Ready (R.push i.toStrong))
 
 end OAI.NumberTheory.BSD.RADCOM.C12

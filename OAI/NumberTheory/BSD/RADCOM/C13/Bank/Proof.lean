@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.BankTask
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Vertical
-public import OAI.NumberTheory.BSD.RADCOM.C13.CenterDefs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
@@ -15,6 +14,8 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 import OAI.NumberTheory.BSD.RADCOM.C13.Bank.Base
 import OAI.NumberTheory.BSD.RADCOM.C13.Bank.Retrofit
+import OAI.NumberTheory.BSD.RADCOM.C13.Center.Double
+import OAI.NumberTheory.BSD.RADCOM.C13.Center.Service
 import OAI.NumberTheory.BSD.RADCOM.C13.MarkerPD
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedProduct
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedRank
@@ -54,7 +55,7 @@ theorem off_mem (hw : 0 < w) (t : Fin d → ℚ) :
 
 theorem frame (hd : 0 < d) (hw : 0 < w) (t : Fin d → ℚ) :
     Match.Frame (Y d) {va} (off w t - anchor d w) where
-  disjoint := disj
+  nonempty := Finset.card_pos.mp (by rwa [card_Y])
   color := by
     simp only [Y,Finset.mem_union,Finset.mem_image,Finset.mem_singleton]
     rintro _ (⟨_,_,rfl⟩|rfl) <;> simp
@@ -65,11 +66,6 @@ theorem frame (hd : 0 < d) (hw : 0 < w) (t : Fin d → ℚ) :
       centerWidth_onSet _ _ _ _ _ y_mem (fun _ => va_notMem_Y _)
     have z : off w (0 : Fin d → ℚ) = anchor d w := centerWidth_zero ..
     rw [← z, HMat.onSet_sub,e,e,sub_self]
-  markerless := by
-    intro hempty
-    have := card_Y d
-    rw [hempty,Finset.card_empty] at this
-    omega
 
 private theorem volume (ha : ∀ i, 0 < a i) :
     ((yWidth a).restr (Y d)).detP = ∏ k, (a k : ℝ) := by
@@ -171,12 +167,12 @@ theorem vertical [SlotAffine] (B r) :
   deg ha := degree h ha B r
 
 
-variable [SlotAffine] [Center.Service] [T.Laws]
+variable [SlotAffine] [Pen.Steps] [T.Laws]
 
 theorem straight (p : D.IsoSatParams) (ha : ∀ i, 0 < a i) (t) :
     ∃ S, Center.Straight D.place p (fun j : Slot => V.pen j.1 j.2) (yWidth a) (yCenter a t) S :=
-  Center.Service.straight y va D.extended h.sat p (fun z : Slot => V.pen z.1 z.2)
-    (fun z => ⟨_,_,_,vertical h z.1 z.2⟩) ha t
+  Center.straight h.pos D.extended h.sat p (fun z : Slot => V.pen z.1 z.2)
+    (fun z => vertical h z.1 z.2) ha t
 
 theorem balance [SlotTheory] (B) : Balance d B (V.pen B B.mass) where
   rank ha := (rank h ha B B.mass).trans (mul_comm ..)
@@ -293,7 +289,7 @@ private theorem straight_path {A C} (ha : A ∈ dom d) (hc : C ∈ dom d)
     exact p.natural_red _ _ _ hs.hh (shifting h s hs) (ca ..) (ca ..)
 
 
-theorem back [SlotAffine] [Center.Service] [T.Laws] {w : ℚ} (hw : 0 < w)
+theorem back [SlotAffine] [Pen.Steps] [T.Laws] {w : ℚ} (hw : 0 < w)
     (t : Fin d → ℚ) :
     ∃ f : Slot → D.C.Arr,
       (∀ j, (f j :ₒ (pen V j).obj (off w t) ⟶
@@ -331,7 +327,7 @@ theorem forward [Match.Service] [T.Laws] {w : ℚ} (hw : 0 < w)
       Path P (slots ((model h).rf (anchor d w))) (nodes V (off w t)) f ∧
       ∀ j k, (pen V j).gen.LexCut (X j k) →
         (f j).map (X j k (anchor d w)) = X j k (off w t) := by
-  obtain ⟨F,m⟩ := Match.Service.compare (frame h.pos hw t) D.extended h.sat
+  obtain ⟨F,m⟩ := Match.Service.compare (frame h.pos hw t) h.sat
     (params V X) (pen V) (fun _ => input h ..)
   generalize hl : off w t - anchor d w = L at m
   have e : off w t = anchor d w + L := by rw [← hl,add_sub_cancel]
@@ -452,7 +448,7 @@ variable {w : ℚ} (hw : 0 < w) (t : Fin d → ℚ)
 
 include hw fi
 
-theorem cheap [SlotAffine] [Center.Service] [T.Laws] [SlotTheory] [RFTransport] [PacketRF.Pricing]
+theorem cheap [SlotAffine] [Pen.Steps] [T.Laws] [SlotTheory] [RFTransport] [PacketRF.Pricing]
     {k} (hk : k ∈ Y d) (g b)
     (cuts : ∀ B r, (V.pen B r).gen.LexCut (Z B r) ∧ (V.pen B r).RegCut (Z B r) ∧
       ∀ (A : HMat ℕ), A.DP (Y d) → Z B r A = (model h).axes A k B r g b) :
@@ -470,12 +466,12 @@ theorem cheap [SlotAffine] [Center.Service] [T.Laws] [SlotTheory] [RFTransport] 
   have m := baseRF h (ancDP hw)
   refine ⟨mass_nonneg m (r.map (m.bundle_S ..) fon), ?_⟩
   rw [(D.isom_eta r.bundle fon fiso).qdeg_map r, ← h.base_obj p, ← e _ p]
-  exact Center.Service.cost (vertical h B B.mass) rx lx a (put h bpos B) t
+  exact (vertical h B B.mass).cost rx lx a (put h bpos B) t
 
 end
 
 
-theorem opens [SlotAffine] [Center.Service] [Match.Service] [T.Laws]
+theorem opens [SlotAffine] [Pen.Steps] [Match.Service] [T.Laws]
     [SlotTheory] [RFTransport] [PacketRF.Pricing] [JetLaw]
     (ext : Through h) {w : ℚ} (hw : 0 < w) (t : Fin d → ℚ) :
     ∃ b, Opened (model h) b w t V := by
@@ -630,7 +626,7 @@ end
 public theorem openBank
     [SlotAffine] [SlotTheory] [Pen.Laws] [RFTransport]
     [JetLaw] [PacketRF.Pricing] [PacketRF.RetrofitTheory]
-    [VMark.VerticalTheory] [Center.Service] [Match.Service] :
+    [VMark.VerticalTheory] [Match.Service] :
     OpenBank where
   exists_opened := by
     intros

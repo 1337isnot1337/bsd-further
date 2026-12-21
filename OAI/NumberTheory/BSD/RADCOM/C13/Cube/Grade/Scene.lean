@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal
 
 /-!
 # Bundled assumptions of Grade
@@ -15,40 +16,7 @@ open Mix Translation Conservation
 
 variable [EvalTheory]
 
-structure Scene where
-  T : Tower
-  [laws : T.Laws]
-  [levels : T.Levels]
-  [bridge : T.Bridge]
-  W : Coh
-  D : Coh
-  [cw : W.Coords]
-  [cd : D.Coords]
-  [tw' : W.TorComplete]
-  [td : D.TorComplete]
-  [sw : W.Scaled]
-  [sd : D.Scaled]
-  Ps : GoodSet
-  [rw' : W.RRegular Ps]
-  [rd : D.RRegular Ps]
-  G : QGroup
-  i : W.Strong D
-  [ci : i.Coords]
-  Q : Tests T W.N
-  R : Rotation (W.evalBase Ps) G
-  K : ℝ
-  n : ℕ
-  M : Mix T D n
-  [core : M.Core]
-  [energy : M.Energy]
-  j : Fin n
-  o : Renew.Output W D Ps G T
-  d : ℕ
-  v : PhaseV T W Ps G
-  V : Vertical T D
-  Q' : Tests T D.N
-  s : PhaseV T D Ps G
-  p : Fin d → Post n
+structure Scene extends Inputs where
   B : Box
   ta : ℚ
   tw : ℚ
@@ -63,10 +31,6 @@ structure Scene where
   panel : Panel M (V.pen B B.mass) p ta tw A F
   relay : Relay s M o.J p B ta tw A g
 
-attribute [scoped instance]
-  Scene.laws Scene.levels Scene.bridge Scene.cw Scene.cd Scene.tw' Scene.td Scene.sw Scene.sd
-  Scene.rw' Scene.rd Scene.ci Scene.core Scene.energy
-
 namespace Scene
 
 variable (s : Scene)
@@ -75,6 +39,7 @@ abbrev m := marks s.p
 abbrev H := refs s.M s.p
 abbrev Cov := (refFrame s.p).qinc.cov
 abbrev P := source s.s s.p s.B s.ta s.tw
+abbrev profilePrefix := s.s.preKer (zs s.p) s.B s.B.mass
 abbrev cut := seedCut s.s s.p s.B
 abbrev lifts := Lift s.A s.H s.F
 abbrev fromP := From s.p s.o.J s.ta s.tw s.g

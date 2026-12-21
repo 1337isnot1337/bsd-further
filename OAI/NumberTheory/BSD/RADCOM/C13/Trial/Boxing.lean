@@ -53,7 +53,7 @@ lemma core_bid {X} (flat : x.P.gen.FlatCut X)
   · rw [← seed]
     exact lift
 
-lemma pack [Pen.Laws] {a c} (ha : ta < a) (hc : tw < c)
+public lemma pack [Pen.Laws] {a c} (ha : ta < a) (hc : tw < c)
     (reg : r.D.Reg (r.token B a c) (r.bid B e L a c τ)) :
     ∃ X, x.Cargo τ X := by
   obtain ⟨X,flat,via⟩ := x.relay.lift (x.seed_flat τ)
@@ -72,8 +72,5 @@ lemma pack [Pen.Laws] {a c} (ha : ta < a) (hc : tw < c)
   exact eq
 
 end Run
-
-public theorem boxing [VMark.PECTheory] [LoomTheory] [MarkerAPI] [Pen.Laws] : Boxing :=
-  ⟨fun _ {_ _ _ _ _ _} x {_ _ _} => x.pack⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Trial

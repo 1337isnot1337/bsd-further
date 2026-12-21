@@ -1,8 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Seeds
+public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Sow
+public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Sprout
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.TransferService
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.PairingService
+public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Single
+public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Joint
+import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Energy
+import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Tensor
+import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Deck.Relay
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Base
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
@@ -14,7 +20,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grading
 
-open Mix Translation Conservation
+open Mix Translation Conservation Calibration.Dawn
 
 variable [EvalTheory]
 
@@ -30,11 +36,12 @@ private theorem fromP_cal {X X₀} (h : s.A.gen.FlatCut X) (k : s.fromP X X₀)
     dsimp only at this
     rwa [zero_add] at this
 
-variable [Calibration.TransferService]
+variable [Calibration.TransferService] [PhaseV.ProfileTheory] [FormTheory] [ComparisonTheory]
+variable [Calibration.PixelService] [Pen.Laws]
 
 private theorem to_cal
-    {ε} {u : Tiling s ε} {X} (hs : s.Sown u X)
-    {p p'} (hp : ∀ k, s.fromP (p k) (X k))
+    {ε} (u : Tiling s ε)
+    {p p'} (hp : ∀ k, s.fromP (p k) (s.profilePrefix (u.f k)))
     (good : Good s.m s.A s.H s.F s.ta s.tw s.B.nuLo ε ⟨u.n, p, p', u.q⟩)
     {τ e L Y}
     (safe : Safe s.B s.ta s.tw e L) (hy : s.fromP Y (s.cut τ e L)) (hflat : s.A.gen.FlatCut Y)
@@ -45,68 +52,55 @@ private theorem to_cal
   have pk (k) := s.fromP_cal (good.lift k).left.flat (hp k)
   have cell (k) :=
     Calibration.TransferService.transfer s.marks s.axis.goodQ'.good_g hgen s.relay.source_mixed
-      s.relay.iso (s.fromP_cal hflat hy) (pk k) (pk (k + 1)) (hs.cal safe τ k)
+      s.relay.iso (s.fromP_cal hflat hy) (pk k) (pk (k + 1)) (s.qualified u k safe τ)
   exact ⟨fun k => (cell k).left_meet, fun ha hw i k _ => (cell k).cell ha hw i⟩
 
-variable [TilingTheory] [SeedTheory] [SproutTheory] [SingleService] [PairingService] [JointService]
+variable [TilingTheory] [VMark.JointTheory] [PhaseRF.PushThm] [PhaseRF.KernelTheory]
+variable [PhaseRF.PrSlotTheory] [PairingService]
+variable [RuleService] [ExpansionService] [Conservation.EnergyService]
 
-private theorem works : Stable s.s s.M s.o.J s.p s.B s.ta s.tw s.A s.F s.g where
-  ready := by
-    refine JointService.ready s.base ?_
-    intro ε hε
-    obtain ⟨u⟩ := TilingTheory.tiles s hε
-    obtain ⟨X, hs⟩ := SeedTheory.sow s u
-    obtain ⟨p, p', hp, good⟩ := SproutTheory.sprout s u hs.seed
-    exact ⟨_, good⟩
-  single safe hy lift := by
-    have pair := PairingService.pairing s.axis.goodQ' s.base (s.axis.cal.gram rfl)
-    refine SingleService.primary (ν := s.B.nuLo) s.base pair ⟨lift, ?_⟩
-    intro ε hε
-    obtain ⟨u⟩ := TilingTheory.tiles s hε
-    obtain ⟨X, hs⟩ := SeedTheory.sow s u
-    obtain ⟨p, p', hp, good⟩ := SproutTheory.sprout s u hs.seed
-    exact ⟨_, good, s.to_cal hs hp good safe hy lift.left.flat⟩
+private theorem works : Stable s.s s.M s.o.J s.p s.B s.ta s.tw s.A s.F s.g := by
+  -- At each scale the same partition calibrates every safe lifted cut.
+  have cells (n : ℕ) :
+      ∃ P, Good s.m s.A s.H s.F s.ta s.tw s.B.nuLo (rate n) P ∧
+        ∀ ⦃τ e L Y⦄, Safe s.B s.ta s.tw e L → s.fromP Y (s.cut τ e L) → s.A.gen.FlatCut Y →
+          Cal s.m s.A s.ta s.tw (cutGram s.A.gen s.Q'.g) Y (rate n) P := by
+    obtain ⟨u⟩ := TilingTheory.tiles s (rate_pos n)
+    obtain ⟨p, p', hp, good⟩ := s.partition u
+    exact ⟨_, good, fun _ _ _ _ safe hy hf => s.to_cal u hp good safe hy hf⟩
+  choose P good cal using cells
+  have t := Conservation.tensor s.base
+  have raw : RawSeq s.m s.F s.ta s.tw s.Cov s.B.nuLo P :=
+    ⟨s.base.toAmbient, s.base.entry, fun n => t.raw (good n)⟩
+  have out := Conservation.EnergyService.of_seq raw
+  refine ⟨⟨raw.strong out, ?_, primaryR s.base.toAmbient⟩, ?_⟩
+  · intro S hs
+    obtain ⟨_, r⟩ := raw.spectator hs
+    exact r.strong (Conservation.EnergyService.of_seq r)
+  intro τ e L X Y safe hy lift
+  have pair := PairingService.pairing s.axis.goodQ' s.base (s.axis.cal.gram rfl)
+  exact raw.primary out s.base t pair good lift fun n => cal n safe hy lift.left.flat
 
 end Scene
 
 public theorem grade
-    [Calibration.TransferService] [TilingTheory] [SeedTheory] [SproutTheory] [SingleService]
-    [PairingService] [JointService]
+    [Calibration.TransferService] [TilingTheory] [PhaseRF.PushThm] [PhaseRF.KernelTheory]
+    [Pen.Laws] [VMark.JointTheory] [PhaseV.ProfileTheory] [FormTheory] [ComparisonTheory]
+    [Calibration.PixelService] [PhaseRF.PrSlotTheory]
+    [RuleService] [ExpansionService] [Conservation.EnergyService] [PairingService]
     : Grade where
-  stable i _ Q R K _ M _ _ j o _ v V Q' s p B ta tw A F g axis ok ta_pos tw_pos bh panel relay :=
-    Scene.works {
-      i
-      Q
-      R
-      K
-      M
-      j
-      o
-      v
-      V
-      Q'
-      s
-      p
-      B
-      ta
-      tw
-      A
-      F
-      g
-      axis
-      ok
-      ta_pos
-      tw_pos
-      bh
-      panel
-      relay
-      T := _
-      W := _
-      D := _
-      Ps := _
-      G := _
-      n := _
-      d := _
-    }
+  prepare := by
+    intro _ x B ta tw axis gen ok bh bal ta_pos tw_pos
+    have vt := axis.vertical
+    obtain ⟨A, F, h⟩ :=
+      DeckBuild.full x.M ok.spread ⟨vt.mixed B B.mass, vt.bun ..⟩
+    have cmp : ((x.s.vertical B B.mass).gen.prod x.o.J.gen).Iso
+        (x.V.pen B B.mass).gen (x.V.cmp B B.mass) := by
+      rw [gen]; exact vt.cmp_iso ..
+    obtain ⟨g, relay⟩ := h.relay axis.finalStage.toActions axis.renewal.valid.neutral B cmp
+      (fun {_ _} => vt.cmp_id B B.mass) ta_pos tw_pos
+    have panel := h.panel bal axis.pos ta_pos tw_pos
+    refine ⟨_, F, g, h.deck bal, panel, relay, ?_⟩
+    exact Scene.works ⟨x, B, ta, tw, _, _, g, axis, ok, ta_pos, tw_pos, bh, panel, relay⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grading
