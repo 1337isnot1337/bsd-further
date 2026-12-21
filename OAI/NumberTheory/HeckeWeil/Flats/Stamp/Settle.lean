@@ -83,7 +83,8 @@ lemma Stencil.settle (pos : 0 < n) (hn : n ≤ r.mass) (hL : 0 < L)
   obtain ⟨lo, up, a, hl, hu', ha, total⟩ := Lattice.transfer r.card_le
     (hi.trans (by gcongr; omega)) rs_coeff
     (fun i x => ((T i).core_coeff x).mono (widths i).1) ht
-    (show _ ≤ d by omega)
+    (show H * r.mass ≤ 2 ^ (2 * r.mass) from le_trans (show H * r.mass ≤ 2 ^ n by omega)
+      (Nat.pow_le_pow_right (by decide) (by omega))) (show _ ≤ d by omega)
   let t := d + h + 2
   let e := -(d : ℤ)
   obtain ⟨l, s, p⟩ := fallback_series (M := M) (r := r) (m := t) r.mass 0 e
