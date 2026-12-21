@@ -110,19 +110,22 @@ awk '
   { print }
   END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
 ' "$work/upstream" > "$work/providers"
-echo "Expanding the 29 local C10 providers in the room and spine arguments."
+echo "Expanding local providers in the C10 room and spine and the C11 stage."
 awk '
-# Expand the intermediate C10 providers in their original order. A shared input
+# Expand the intermediate C10 and C11 providers in their original order. A shared input
 # appears just once, at its first use. Keep distinct universe instantiations.
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
-  prefix="OAI.NumberTheory.BSD.RADCOM.Join.C10."
+  join="OAI.NumberTheory.BSD.RADCOM.Join."
+  prefix=join "C10."
   n=split("Room.LeafService Sweep.Service Calib.Service KernelService Room.SignalStep " \
     "Room.RecoveryStep QueryService RotorService FirstVarService ReturnService " \
     "WingLiftService FreezeService RecoveryService EndpointService VarService SitesService " \
     "MakeLens MakeBatch CloseBatches SlotTheory GatewayService Assembly " \
     "PPTheory Inking HasCollages Geo.HasTowers HasPortfolios Harness.Theory Platen", removed, " ")
   for (i=1; i<=n; i++) internal["      (@_root_." prefix removed[i] ")"]=1
+  n=split("PaletteProvider Ferry.Unload Ferry.Bridge", ferry, " ")
+  for (i=1; i<=n; i++) internal["      (@_root_." join "C11." ferry[i] ")"]=1
 }
 function expand(arg,    i) {
   if (arg in internal) {
@@ -133,7 +136,7 @@ function expand(arg,    i) {
     count++
   }
 }
-index($1, "public theorem " prefix)==1 {
+index($1, "public theorem " join)==1 {
   name=$1; sub(/^public theorem /,"",name); sub(/ :$/,"",name)
   key="      (@_root_." name ")"
   if (key in internal) {
@@ -142,7 +145,7 @@ index($1, "public theorem " prefix)==1 {
     dropped++
     next
   }
-  if (name==prefix "Room.Service" || name==prefix "Spine") {
+  if (name==prefix "Room.Service" || name==prefix "Spine" || name==join "C11.Stage") {
     delete seen
     count=0
     block=$1 "\n" $2 "\n" $3
@@ -150,13 +153,14 @@ index($1, "public theorem " prefix)==1 {
     if (name==prefix "Spine") { block=block "\n" $4; start=5 }
     for (i=start; i<=NF; i++) expand($i)
     if (name==prefix "Room.Service") room=count
-    else spine=count
+    else if (name==prefix "Spine") spine=count
+    else stage=count
     print block
     next
   }
 }
 { print }
-END { if (dropped!=29 || room!=2 || spine!=18) exit 1 }
+END { if (dropped!=32 || room!=2 || spine!=18 || stage!=11) exit 1 }
 ' "$work/providers" > "$work/original"
 case "${2:-}" in
   --wiring)

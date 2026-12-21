@@ -1,11 +1,16 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Provider
+public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
+public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Dress
+public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Descent
+public import OAI.NumberTheory.BSD.RADCOM.C11.StageE
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Witness
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
-import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Descent
+import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Land
+import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Load
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Prefix
-import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Dress
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Build
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Amp
 import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Batched
@@ -229,19 +234,22 @@ lemma neutral (m : Dial G ι) :
 
 end
 
-lemma build [OutDescent F L] :
-    ∃ p' : Palette G F L (w.frameShell I) (w.frameShell (I ⊕ I)),
-      p'.Valid M (w.unaryChart I) (w.pairChart I) ((box).free (ok hw)) ∧
-      p'.Neutral (X.word I).familyBase := by
+/-- Construct the palette on the same free box used by the successful
+spectral summand. -/
+public theorem calibration [OutDescent F L] {P : WordOps X} (rich : P.Rich w.words)
+    {a : ℕ} {e : StageE X a I} (he : e.Valid w.words P) :
+    ∃ m : C12.CalBase D a I (ZSeq G ι), m.Valid M := by
+  obtain ⟨k, hk, hre⟩ := Load.loaded rich he (boxLaws hw)
   choose c hc using ready (I := I) hw hr hp
   have u := showU (I := I) hw hr hp
   have t := showP (I := I) hw hr hp
-  refine ⟨⟨Q,
+  let palette : Palette G F L (w.frameShell I) (w.frameShell (I ⊕ I)) :=
+    ⟨Q,
       fun m => extendObj US Q (uD m),
       fun m n => extendObj PS (Q * Q) (pD m n),
       fun m => extendPack US Q (uP m),
-      fun m n => extendPack PS (Q * Q) (pP m n), c⟩,
-    ?_, neutral hw hr hp⟩
+      fun m n => extendPack PS (Q * Q) (pP m n), c⟩
+  refine Land.realize (p := palette) ?_ hk hre (neutral hw hr hp)
   exact {
     unary m := (u m).1.extend (law hw _)
     pair m n := (t m n).1.extend (law2 hw _ _)
@@ -259,14 +267,5 @@ lemma build [OutDescent F L] :
   }
 
 end Build
-
-public theorem paletteProvider
-    [BareTheory.{1}] [ChartTheory] [Chart.FreeTheory] [TensorPressureTheory]
-    : PaletteProvider where
-  palette {_ _ _ _} _ _ _ _ {_} _ {_ δ} _ {_ _} _ {L} _ {_ _} _ {_ _ _ _} hw {_} hr hp I _ _ _ := by
-    obtain ⟨p, hp⟩ := hp
-    have := outDescent_const δ L
-    obtain ⟨a, ha⟩ := build (I := I) hw hr hp
-    exact ⟨_, a, boxLaws hw, ha⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Ferry
