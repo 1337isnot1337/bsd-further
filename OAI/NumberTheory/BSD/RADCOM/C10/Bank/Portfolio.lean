@@ -380,12 +380,12 @@ theorem divides (W : s.N.Ob) (C : Type) [Fintype C] [Nonempty C] :
   have a := Nonempty.intro w
   simpa using a
 
-structure Tag (s : Kit) where
+public structure Tag (s : Kit) where
   obj : s.N.Ob
   pos : 0 < obj.rk
   stamp : ℕ
 
-abbrev Idx (s : Kit) := Geo.Tower.Idx × Finset (Tag s)
+public abbrev Idx (s : Kit) := Geo.Tower.Idx × Finset (Tag s)
 abbrev bank (s : Kit) := Weave.of (@Tag.obj s)
 
 open scoped Classical
@@ -401,7 +401,7 @@ def bankStep {p q : Finset (Tag s)} (h : p ≤ q) :
     Fat ((bank s).obj p) ((bank s).obj q) :=
   grow (Weave.of_good _) h
 
-def portfolio (s : Kit) (t : Geo.Tower Ω) : Portfolio s Ω (Idx s) where
+public def portfolio (s : Kit) (t : Geo.Tower Ω) : Portfolio s Ω (Idx s) where
   prog := prog t
   step h := step (bankStep h.2) (t.ext h.1)
 
@@ -419,7 +419,7 @@ theorem fresh (p : Finset (Tag s)) (W : s.N.Ob) (pos : 0 < W.rk) :
   simp only [bankStep,grow,e,Weave.of_obj, Finset.ten_singleton]
   rfl
 
-theorem law (s : Kit) (t : Geo.Tower Ω) : (portfolio s t).Law where
+public theorem law (s : Kit) (t : Geo.Tower Ω) : (portfolio s t).Law where
   natural {i j} h := natural (g := prog t i) (g' := prog t j) (bankStep h.2) (t.ext h.1)
   trans {C _} _ _ a Y _ _ _ h k := by
     constructor
@@ -446,19 +446,13 @@ theorem prog_ext {g g' : Prog s Ω} (h : g.geo = g'.geo) (k : g.Cf = g'.Cf) : g 
     rw [g.wt_eq,g'.wt_eq,k]
   cases g; cases g'; cases h; cases k; cases w; rfl
 
+/-- The amplifier bank realizes the prescribed program at the root of its tower. -/
+public theorem atRoot (g : Prog s Ω) (t : Geo.Tower Ω) (h : t.site ⊥ = g.geo) :
+    ∃ i, (portfolio s t).prog i = g := by
+  let a : Tag s := ⟨g.Cf, g.pos, 0⟩
+  refine ⟨(⊥, {a}), prog_ext h ?_⟩
+  change (bank s).obj {a} = g.Cf
+  rw [bank, Weave.of_obj, Finset.ten_singleton]
+
 end Bank
-
-open Bank in
-/-- Geometry towers plus a universal amplifier bank. -/
-public theorem hasPortfolios [Geo.HasTowers] : HasPortfolios where
-  exists_portfolios s := by
-    classical
-    refine ⟨Idx s,inferInstance,inferInstance,inferInstance,?_⟩
-    intro Ω g
-    obtain ⟨t,h⟩ := Geo.HasTowers.exists_tower g.geo
-    let a : Tag s := ⟨g.Cf,g.pos,0⟩
-    refine ⟨portfolio s t,law s t,(⊥,{a}),prog_ext h ?_⟩
-    change (bank s).obj {a} = g.Cf
-    rw [bank,Weave.of_obj,Finset.ten_singleton]
-
 end OAI.NumberTheory.BSD.RADCOM.C10

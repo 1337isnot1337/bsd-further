@@ -69,33 +69,4 @@ structure Lit (lens : Lens ext N) : Prop where
 
 end Pixel
 
-namespace Lens
-
-/-- Pixel consequences and replay ticket with arbitrary exterior y. -/
-structure Films
-    (lens : Lens ext N) (t : Telescope g) (C : Type) [Fintype C] (y : Φ.Link) (r : ℝ) (hr : 0 < r)
-    : Prop where
-  host {b : Pixel G F L Φ t C} : b.Lit lens → ∀ T, b.yield y T ≤ (b.e.tgt * y.tgt).full
-  len {b : Pixel G F L Φ t C}
-    : b.Lit lens → ∀ T, len (b.yield y T) = b.mass r * (siteStage g C y.src r hr).runρ T b.sample
-  pressure {b : Pixel G F L Φ t C} {ι : Type} [Fintype ι] {p : Pens ι (Term s (g.P.repeat C) y.src)}
-    : b.Lit lens → p.Nonneg
-      → ∀ c w,
-        (b.δ ext y c).P (p.map (b.yield y)) w
-          = b.mass r * (siteStage g C y.src r hr).runW (probe U c) p w b.sample
-  price {b : Pixel G F L Φ t C} {x : QCol C} {T a}
-    : b.Lit lens → (siteStage g C y.src r hr).hit x T b.sample a
-      → (b.pack (allH x) * ext y).Price (b.yield y T) (b.mass r * a)
-  ticket (x : QCol C) {ι : Type} [Fintype ι] {p : Pens ι (Term s (g.P.repeat C) y.src)} {w m : ℝ}
-    : p.Nonneg → 0 < m → m < w
-      → ∃ R, ∃ e : (siteStage g C y.src r hr).Ext R, ∃ T : R.Tpl, ∀ {b : Pixel G F L Φ t C},
-        b.Lit lens
-          → ∀ q,
-            q ≤ (b.e.src * y.src).full
-              → dueReplay (b.δ ext y (allH x)) (b.δ ext y (allV x)) (p.map (b.yield y)) w m
-                  ((b.e * y).cut q)
-                ≤ b.mass r * R.runPay x (p.map e.lift) w m T b.sample
-
-end Lens
-
 end OAI.NumberTheory.BSD.RADCOM.C10

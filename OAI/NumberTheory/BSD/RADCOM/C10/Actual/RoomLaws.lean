@@ -62,15 +62,13 @@ export QueryLaw
 
 variable [UPTheory]
 
+open scoped Quaternion in
 class Secants (r : Room W G a) : Prop where
-  /--
-  At fixed finite system, bounded queries with sufficiently late offsets
-  lose arbitrarily little rank.
-  -/
-  query_loss {I : Type} [Fintype I] (x) (t : I ↪ ℕ) (A : Atom I) (C : ℝ) {ε : ℝ} (hε : 0 < ε)
-    : ∃ K : ℝ, ∀ p : I → Pulse,
-      (∀ i, ‖(p i).q‖ ≤ C) → (∀ i, p i ≠ 0 → K ≤ (p i).offset)
-        → len ((r.kit x).atom t A) - len (r.query x t A p) < ε
+  /-- At a fixed finite system, horizontal queries recover the atom rank as
+  their common offset tends to infinity. -/
+  query_late {I : Type} [Fintype I] (x) (t : I ↪ ℕ) (A : Atom I) (q : I → ℍ) :
+    Tendsto (fun z => len (r.query x t A (fun i => Pulse.make (q i) z))) atTop
+      (𝓝 (len ((r.kit x).atom t A)))
   /-- Queries by signals preserve rank in the limit. -/
   query_len {I : Type} [Fintype I] (t : I ↪ ℕ) (A : Atom I) (σ : I → Signal)
     : Tendsto (fun x => len (r.query x t A fun i => (σ i).val x)) NW.ul (𝓝 (len (r.limit.atom t A)))
@@ -93,6 +91,6 @@ class Secants (r : Room W G a) : Prop where
         let U := r.query x t A p
         c < W.deg ((r.kit x).board t A).widen U + r.due x p * len U
 
-export Secants (query_loss query_len query_secant)
+export Secants (query_late query_len query_secant)
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Room

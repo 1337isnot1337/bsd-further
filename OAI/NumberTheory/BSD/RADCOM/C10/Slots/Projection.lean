@@ -4,12 +4,12 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Batch
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Lens
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
-public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.CollageTask
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Inking
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Camera
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Film
+import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Shine
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Chart
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.PressureStack
@@ -122,7 +122,6 @@ theorem pieces (lens : Lens ext N)
 namespace Panel
 variable {lens : Lens ext N} {y : Φ.Link} {z : Magazine g C y} {b : Row G F L Φ g}
     (pnl : Panel lens t b z)
-    (film : lens.Films t C z.link (g.wt C) (g.wt_pos C))
 
 omit [Coh.ChartTheory] in
 theorem exterior :
@@ -145,31 +144,31 @@ theorem avg (f : (C → Ω) → ℝ) :
       ∑ i, (pnl.pix i).mass (g.wt C) * f (pnl.pix i).sample :=
   Finset.sum_congr rfl fun i _ => by rw [pnl.mass,pnl.sample]
 
-include pnl film
+include pnl
 
 omit [Coh.ChartTheory] in
-theorem length (T : g.Tpl C y.src) :
+theorem length [Φ.LengthPreserving] [s.PPRank] (T : g.Tpl C y.src) :
     len (b.eval.atWord C y T) = (b.quad.pi C).avg ((g.allStage C y.src).runρ T) := by
   have hh i : (pnl.pix i).yield z.link T ≤ (pnl.stack.part i).full := by
     have e : (ext ((pnl.pix i).e * z.link)).base = pnl.stack.part i := pnl.exterior.part i
     rw [← e, lens.exterior.base]
-    exact film.host (pnl.lit i) T
+    exact (pnl.pix i).yield_host z.link T
   rw [pnl.eval, pnl.stack.len_box hh, pnl.avg]
-  exact Finset.sum_congr rfl fun i _ => film.len (pnl.lit i) T
+  exact Finset.sum_congr rfl fun i _ => (pnl.lit i).yield_len z.link (g.wt_pos C) T
 
 omit [Coh.ChartTheory] in
 theorem price {x : QCol C} {T} {f : (C → Ω) → ℝ}
     (h : ∀ ω, (g.allStage C y.src).hit x T ω (f ω)) :
     (b.r.letterPack (allH x) (ext y)).Price (b.eval.atWord C y T) ((b.quad.pi C).avg f) := by
   rw [pnl.eval, pnl.avg]
-  exact (pnl.packed (allH x)).price_box fun i => film.price (pnl.lit i) (h _)
+  exact (pnl.packed (allH x)).price_box fun i => (pnl.lit i).yield_price z.link (g.wt_pos C) (h _)
 
 omit [FreeUl U] [Pack.Theory] in
 theorem pressure (c : C → Cfg G κ) {p : Pens ι (g.Tpl C y.src)} (hp : p.Nonneg) (w) :
     (b.δ ext c y).P (p.map (b.eval.atWord C y)) w =
       (b.quad.pi C).avg ((g.allStage C y.src).runW (probe U c) p w) := by
   rw [pnl.cut_eval, Row.δ, StackPay.pressure (pnl.stable c) (hp.map pnl.cuts), pnl.avg]
-  exact Finset.sum_congr rfl fun i _ => film.pressure (pnl.lit i) hp c w
+  exact Finset.sum_congr rfl fun i _ => (pnl.lit i).yield_P z.link (g.wt_pos C) hp c w
 
 end Panel
 
@@ -178,30 +177,25 @@ variable [TensorPressureTheory] [s.PPRank] [Φ.Total] [Φ.LengthPreserving]
 
 /-- Build cursor quadratures from the lens by cells and stacks. -/
 public theorem Camera.batch (cam : Camera lens g) : Nonempty (Batch ext N g) := by
-  have films (C : Type) [Fintype C] (y : Φ.Link) :=
-    lens.films (fun l => (lens.exterior.nl l).neutral) cam.scope C y (g.wt C) (g.wt_pos C)
+  choose z hpnl using cam.panel
+  let panel (C : Type) [Fintype C] [Nonempty C] (y : Φ.Link) (k : ℕ) := (hpnl C y k).some
   refine ⟨⟨cam.row, cam.mesh, ?_, ?_⟩⟩
   · intro k
     have l := cam.law k
     refine ⟨l.valid, l.rk, l.H_zero, l.ready, l.neutral, l.natural, ?_, ?_, ?_⟩
     · intro C _ _ y
-      obtain ⟨z,hz⟩ := cam.panel C y
-      obtain ⟨pnl⟩ := hz k
-      exact pnl.length (films _ _)
+      exact (panel C y k).length
     · intro C _ _ y c _ _ _ hp
-      obtain ⟨z,hz⟩ := cam.panel C y
-      obtain ⟨pnl⟩ := hz k
-      exact pnl.pressure (films _ _) c hp
+      exact (panel C y k).pressure c hp
     · intro C _ _ y x T f h
-      obtain ⟨z,hz⟩ := cam.panel C y
-      obtain ⟨pnl⟩ := hz k
-      exact pnl.price (films _ _) h
+      exact (panel C y k).price h
   · intro C _ _ y x _ _ p w m hp hm hmw
-    obtain ⟨z,hz⟩ := cam.panel C y
-    obtain ⟨R,e,T,hT⟩ := (films C z.link).ticket x hp hm hmw
-    refine ⟨R,e,T,?_⟩
+    obtain ⟨R, e, T, hT⟩ :=
+      lens.ticket (fun l => (lens.exterior.nl l).neutral) cam.scope (z C y).link
+        (g.wt_pos C) x hp hm hmw
+    refine ⟨R, e, T, ?_⟩
     intro k q b hw
-    obtain ⟨pnl⟩ := hz k
+    let pnl := panel C y k
     obtain ⟨hq,u,hu,hx,he⟩ := pieces lens pnl.exterior hw
     dsimp only [b]
     rw [pnl.cut_eval, pnl.avg]

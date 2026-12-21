@@ -59,24 +59,4 @@ structure Presses (S : Slots Φ) : Prop extends r.Coherent S.M where
 
 end Portfolio.Record
 
-class Platen : Prop where
-  close
-    {s : Kit} [s.Law] [s.CostLimit] [s.Recovery]
-    {Ω : Samples} {I : Type 1} [Preorder I] [Nonempty I] [IsDirectedOrder I]
-    {p : Portfolio s Ω I} (hp : p.Law)
-    {G : Sheet}
-    [G.Ab] [G.Tensor] [G.Rectangle] [G.Biexact] [G.Length] [G.Ranked] [G.ProductLength] [G.Complete]
-    {Φ : s.N.Map G} [Φ.Total] [Φ.PP] [Φ.Sym] [Φ.LengthPreserving]
-    {r : p.Record Φ} {S : Slots Φ} (hr : r.Presses S)
-    : r.StageLaw S ∧ S.Law
-  root
-    {s : Kit} (g : Root s)
-    {I : Type 1} [Preorder I]
-    {p : Portfolio s g.Ω I} {G : Sheet}
-    [G.Ab] [G.Tensor] [G.Rectangle] [G.Biexact] [G.Length] [G.Ranked] [G.ProductLength]
-    {Φ : s.N.Map G} [Φ.Total] [Φ.PP] [Φ.Sym] [Φ.LengthPreserving]
-    {r : p.Record Φ} {S : Slots Φ} (hr : r.StageLaw S)
-    {i : I} (he : p.prog i = g.prog)
-    : ∃ e : SlotEval g Φ, e.Natural S ∧ e.RunOK S
-
 end OAI.NumberTheory.BSD.RADCOM.C10

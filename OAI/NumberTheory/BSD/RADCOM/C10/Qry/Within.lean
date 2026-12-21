@@ -113,25 +113,9 @@ include hq
 lemma tendsto_query_H :
     Tendsto (fun j : ℕ => len (r.query i t A (fun k => (q k).pulse i j))) Uj
       (𝓝 (len ((r.kit i).atom t A))) := by
-  refine tendsto_order.2 ⟨?_, fun b hb => .of_forall fun j => ?_⟩
-  · intro b hb
-    obtain ⟨C,hC⟩ := (Set.finite_range (fun k => ‖(q k).actual i‖)).bddAbove
-    obtain ⟨K,h⟩ := r.query_loss i t A C (sub_pos.mpr hb)
-    have hst : ∀ᶠ j in (Uj : Filter ℕ), K ≤ ((j : ℕ) : ℝ) :=
-      FreeUl.le_atTop Uj (tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop K))
-    filter_upwards [hst] with j hj
-    apply (sub_lt_sub_iff_left (len ((r.kit i).atom t A))).mp
-    apply h
-    · intro k
-      rw [Cfg.q_pulse]
-      exact hC ⟨k,rfl⟩
-    · intro k
-      rw [Cfg.pulse_eq_of_isH _ NW.ul (hq k)]
-      intro hk
-      rw [Pulse.offset_make (fun h => hk (by rw [h, Pulse.make_zero]))]
-      exact hj
-  · have he := W.νη.len_cut (W.νη.dom_all _) ((r.kit i).atom_le t A)
-    exact lt_of_le_of_lt ((len_mono (r.query_le ..)).trans_eq he) hb
+  simp_rw [fun k => Cfg.pulse_eq_of_isH _ NW.ul (hq k)]
+  exact (r.query_late i t A fun k => (q k).value NW.ul).comp
+    (tendsto_natCast_atTop_atTop.mono_left (FreeUl.le_atTop Uj))
 
 end
 

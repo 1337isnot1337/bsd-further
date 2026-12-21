@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Observable
@@ -157,14 +158,8 @@ theorem grow {c : Ctx P} (w : c.Weighs X) (h : X ≤ Y)
     rw [t.floor_after w₁.pos]
     exact he
 
-theorem nested_of_weighs {c : Ctx P} (w : c.Weighs X) (h : X ≤ Y) :
-    ∃ c d : Ctx P, c.Weighs X ∧ d.Weighs Y ∧ Edge c d := by
-  let := Fintype.ofFinite I
-  obtain ⟨d,wd,e⟩ := grow w h (tintNat _) (Split.inl_inr _ _)
-  exact ⟨_, d, w.pad _ _, wd, e⟩
-
-public theorem nested (hx : P.Legal X) (h : X ≤ Y) :
-    ∃ c d : Ctx P, c.Weighs X ∧ d.Weighs Y ∧ Edge c d := by
+/-- Grow the context at the floor once to realize a legal covariance. -/
+public theorem weighs_legal (hx : P.Legal X) : ∃ c : Ctx P, c.Weighs X := by
   let := Fintype.ofFinite I
   let c : Ctx P := {
     I := I
@@ -175,7 +170,14 @@ public theorem nested (hx : P.Legal X) (h : X ≤ Y) :
   }
   have w : c.Weighs P.floor :=
     Ctx.weighs_iff.mpr ⟨hx.base_pos, PinEmb.free_refl P, HMat.select_id _⟩
-  obtain ⟨_,_,_,w',_⟩ := nested_of_weighs w hx.floor_le
-  exact nested_of_weighs w' h
+  obtain ⟨d, hd, _⟩ := grow w hx.floor_le (tintNat _) (Split.inl_inr _ _)
+  exact ⟨d, hd⟩
+
+public theorem nested (hx : P.Legal X) (h : X ≤ Y) :
+    ∃ c d : Ctx P, c.Weighs X ∧ d.Weighs Y ∧ Edge c d := by
+  let := Fintype.ofFinite I
+  obtain ⟨_, w⟩ := weighs_legal hx
+  obtain ⟨d, hd, e⟩ := grow w h (tintNat _) (Split.inl_inr _ _)
+  exact ⟨_, d, w.pad _ _, hd, e⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10.PP

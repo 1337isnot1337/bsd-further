@@ -367,34 +367,29 @@ theorem sweep_bound (law : Sweep.Law (bare S) a) (hbg : A.bg = 0) (hu : 0 < u)
   exact (tendsto_finsetSum _ (fun i _ => step_limit S A j u hbg n i)).eventually
     (ge_mem_nhds lt)
 
-/-- At a fixed wave index, late pulses incur arbitrarily little rank loss. -/
-theorem late_loss (x : NW) (C : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ K : ℝ, ∀ p : I → Pulse, (∀ i, ‖(p i).q‖ ≤ C) →
-      (∀ i, p i ≠ 0 → K ≤ (p i).offset) →
-      S.v (A.leafEdges x) (A.leafWidths x 0) -
-        S.v (A.leafEdges x) (A.leafWidths x p) < ε := by
-  by_contra! h
-  choose p hb ho hp using h
-  have ht : Tendsto (fun K => A.leafWidths x (p K)) atTop (𝓝 (A.leafWidths x 0)) := by
-    apply tendsto_pi_nhds.mpr
-    rintro (⟨(i|j),l⟩|k)
-    · simp only [Atom.leafWidths, Atom.probe, Packet.comass_star,
-        Pi.zero_apply, NW.indPacket_zero, Packet.mass_zero]
-      refine tendsto_const_nhds.sub (tendsto_of_tendsto_of_tendsto_of_le_of_le
-        tendsto_const_nhds (late_bound C (Real.sqrt x.n)⁻¹) (fun _ => Packet.mass_nonneg _) ?_)
-      intro K
-      exact late_mass C _ x _ (hb K i) (fun he => (ho K i he).trans
-        (le_add_of_nonneg_left (zero_lt_one.trans x.one_lt_w).le))
-    · exact tendsto_const_nhds
-    · exact tendsto_const_nhds
+/-- For a fixed wave index, each horizontal packet loses its mass as its
+offset increases. Continuity then gives convergence of the volume. -/
+theorem late_limit (x : NW) (q : I → ℍ) :
+    Tendsto (fun z => S.v (A.leafEdges x) (A.leafWidths x fun i => Pulse.make (q i) z))
+      atTop (𝓝 (S.v (A.leafEdges x) (A.leafWidths x 0))) := by
   have hv : Continuous (S.v (A.leafEdges x)) := by
     simp only [show S.v (A.leafEdges x) =
           S.center (A.leafEdges x) ∘ wdiag a from funext fun k => (S.center_wdiag _ k).symm]
     exact (S.continuous_center _).comp (continuous_wdiag _)
-  have := ge_of_tendsto (tendsto_const_nhds.sub ((hv.tendsto _).comp ht))
-    (.of_forall hp)
-  rw [sub_self] at this
-  exact hε.not_ge this
+  apply (hv.tendsto _).comp
+  apply tendsto_pi_nhds.mpr
+  rintro (⟨(i | j), l⟩ | k)
+  · simp only [Atom.leafWidths, Atom.probe, Packet.comass_star,
+      Pi.zero_apply, NW.indPacket_zero, Packet.mass_zero]
+    refine tendsto_const_nhds.sub (tendsto_of_tendsto_of_tendsto_of_le_of_le
+      tendsto_const_nhds (late_bound ‖q i‖ (Real.sqrt x.n)⁻¹) (fun _ => Packet.mass_nonneg _) ?_)
+    intro z
+    refine late_mass _ _ x (Pulse.make (q i) z) le_rfl ?_
+    intro hn
+    rw [Pulse.offset_make (fun h => hn (by rw [h, Pulse.make_zero]))]
+    exact le_add_of_nonneg_left (zero_lt_one.trans x.one_lt_w).le
+  · exact tendsto_const_nhds
+  · exact tendsto_const_nhds
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Calib
 end
@@ -419,11 +414,10 @@ private theorem atom_eq :
     ((query_limit r.sky A 0).congr' (.of_forall fun x => (atom_volume r t A x).symm))
 
 public theorem secants : r.Secants where
-  query_loss x t A C _ hε := by
-    obtain ⟨K, h⟩ := late_loss r.sky A x C hε
-    refine ⟨K, fun p hb ho => ?_⟩
-    rw [atom_volume, r.query_volume]
-    exact h p hb ho
+  query_late x t A q := by
+    rw [atom_volume]
+    exact (late_limit r.sky A x q).congr' (.of_forall fun z =>
+      (r.query_volume x t A (fun i => Pulse.make (q i) z)).symm)
   query_len t A σ := by
     rw [atom_eq]
     exact (query_limit r.sky A σ).congr' (.of_forall fun x =>
