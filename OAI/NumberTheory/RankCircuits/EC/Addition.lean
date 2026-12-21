@@ -25,7 +25,8 @@ lemma add_sigma' {u v} (hu : pr u ≠ 0) (hv : pr v ≠ 0) :
     show -T.coord u+T.coord v= -(T.coord u-T.coord v) by abel,
     theta_neg,theta_neg,neg_mul,neg_div_neg_eq]
   simp only [sigma,map_add,map_sub,expand_bichar]
-  mon_eq [theta_ne hx,theta_ne hy,T.sne]
+  have := theta_ne hx; have := theta_ne hy; have := T.sne
+  field_simp
 
 open Classical in
 /-- Numerator of x. -/
@@ -41,7 +42,7 @@ private lemma add_period_right {l} (hl : pr l = 0) (u) :
   rw [add_comm,sub_eq_add_neg,add_comm u,T.sigma_period hl,T.sigma_period (by simp [hl]),
     mult,mult,eps_neg,phase.neg_left]
   conv => rhs; rw [← one_mul (_^2),← eps_sq hl]
-  mon_eq
+  field_simp
 
 lemma add_sigma (u v) :
     T.sigma (u+v) * T.sigma (u-v) =
@@ -79,7 +80,7 @@ lemma add_local {u v} (t) (hu : pr (u+T.chart.symm t) ≠ 0) (hv : pr v ≠ 0) :
     div_mul_div_comm, T.add_sigma' hu hv]
   simp only [changeAt,expand_bichar]
   show _ = _
-  mon_eq
+  field_simp
 
 open Filter Topology
 
@@ -108,7 +109,7 @@ lemma S_double (u t) : T.S (u+u) (t+t) =
   rw [map_add,add_add_add_comm,sigma_double]
   simp only [changeAt,expand_bichar]
   show _ = _
-  mon_eq
+  field_simp
 
 lemma eps_double {u} (hu : pr u ≠ 0) (h : pr u + pr u = 0) :
     eps (u+u) = -(3*T.x (pr u)^2 + T.A) * T.sigma u ^ 4 := by

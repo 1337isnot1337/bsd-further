@@ -185,7 +185,8 @@ lemma exchange_two {x' y' z} (hx : pr x ∈ J.full) (hx' : pr x' ∈ J.full)
   · rw [map_mul,J.incl_candle hz hf]
     convert (ax u hf).mul (by' u hf) using 1
     · ring
-    mon_eq [J.psi_guard_zero (main_of_grid hu)]
+    have := J.psi_guard_zero (main_of_grid hu)
+    field_simp
   · rw [map_mul,c.psi f hf,c.psi g hf,map_neg,map_sub, pr_up, ←sub_eq_add_neg,
       show pr u + (pr (x'-x) - J.b) = (pr u - J.b) + pr (x'-x) by abel]
     mist only [small,sx,c.buoy hu]

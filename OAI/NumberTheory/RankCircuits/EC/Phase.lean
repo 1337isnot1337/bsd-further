@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Bichar
-public import OAI.NumberTheory.RankCircuits.EC.Monomial
 public import OAI.NumberTheory.RankCircuits.EC.Torus
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log

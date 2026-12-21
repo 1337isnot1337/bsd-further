@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.MetricAt
 public import OAI.NumberTheory.RankCircuits.EC.Ratio
@@ -27,7 +28,7 @@ lemma archQuad : Quadratic E.archQ := by
   simp only [exp_archQ, ← norm_mul, ← norm_pow]
   congr 1
   simp only [expand_bichar]
-  mon_eq
+  field_simp
 
 def archD (P : Pt) := ‖E.T.sigma P.up‖ / Real.exp (E.archQ P)
 
