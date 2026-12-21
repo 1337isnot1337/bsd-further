@@ -24,58 +24,46 @@ variable [DecidableEq E.Spot]
 variable {c d : E.Chart} (g : Disjoint c d)
 include g
 
-def sumUnion : c ⊕ d ≃ ↥(c ∪ d : E.Chart) :=
-  let f : c ⊕ d → ↥(c ∪ d : E.Chart) := Sum.elim
-    (fun p => ⟨p.val,Finset.mem_union_left _ p.2⟩)
-    (fun p => ⟨p.val,Finset.mem_union_right _ p.2⟩)
-  Equiv.ofBijective f (by
-    refine ⟨?_, ?_⟩
-    · rintro (⟨p,h⟩|⟨p,h⟩) (⟨q,k⟩|⟨q,k⟩) e
-      all_goals obtain rfl : p = q := congrArg Subtype.val e
-      · rfl
-      · exact (Finset.disjoint_left.mp g h k).elim
-      · exact (Finset.disjoint_left.mp g k h).elim
-      · rfl
-    · rintro ⟨p,h⟩
-      rcases Finset.mem_union.mp h with l|r
-      · exact ⟨.inl ⟨p,l⟩,rfl⟩
-      · exact ⟨.inr ⟨p,r⟩,rfl⟩)
+/-- Enumerate the disjoint union by enumerating its two charts separately. -/
+def joinKey : Fin c.card ⊕ Fin d.card ≃ Fin (c ∪ d : E.Chart).card :=
+  (Equiv.sumCongr c.enum d.enum).trans
+    ((Equiv.Finset.union c d g).trans (enum (c ∪ d)).symm)
+
+lemma join_spot (i : (c.ctx.prod d.ctx).I) :
+    ((c ∪ d : E.Chart).enum (joinKey g i)).val =
+      Sum.elim (fun j : c.ctx.I => (c.enum j).val) (fun j : d.ctx.I => (d.enum j).val) i := by
+  have he := congrArg Subtype.val ((c ∪ d : E.Chart).enum.apply_symm_apply
+    (Equiv.Finset.union c d g (Equiv.sumCongr c.enum d.enum i)))
+  cases i <;> exact he
 
 def join : (c.ctx.prod d.ctx).Rename (ctx (c ∪ d)) where
-  key := (Equiv.sumCongr c.enum d.enum).trans ((sumUnion g).trans (enum (c ∪ d)).symm)
+  key := joinKey g
   agrees := by
-    rintro (i|i) <;> change _ = ((c ∪ d : E.Chart).enum _).val.bundle <;>
-      erw [Equiv.trans_apply, Equiv.trans_apply, Equiv.apply_symm_apply] <;> rfl
+    intro i
+    change _ = ((c ∪ d : E.Chart).enum (joinKey g i)).val.bundle
+    rw [join_spot]
+    cases i <;> rfl
+
+/-- Reading a coordinate after joining retrieves the symbol at the same spot.
+The two descriptions of its type agree by the reindexing above. -/
+private lemma join_coord (x : (c.ctx.prod d.ctx).Ω) (i : (c.ctx.prod d.ctx).I) :
+    HEq ((Sum.elim (fun j : c.ctx.I => (c.enum j).val)
+      (fun j : d.ctx.I => (d.enum j).val) i).sym (emb (c ∪ d) ((join g).send x)))
+      ((c.ctx.prod d.ctx).sym i x) := by
+  rw [← join_spot g i, emb_enum]
+  exact (heq_of_eq ((join g).apply i x).symm).trans (cast_heq ..)
 
 lemma join_fst : c.read ∘ (emb (c ∪ d) ∘ (join g).send) = Prod.fst := by
-  funext x p
-  have he : ((c ∪ d : E.Chart).enum ((join g).key (.inl p))).val = (c.enum p).val := by
-    exact congrArg Subtype.val ((c ∪ d : E.Chart).enum.apply_symm_apply
-      (sumUnion g (.inl (c.enum p))))
-  change (c.enum p).val.sym (emb _ _) = _
-  apply eq_of_heq
-  refine HEq.trans (b := ((c ∪ d : E.Chart).enum ((join g).key (.inl p))).val.sym
-    (emb (c ∪ d) ((join g).send x))) ?_ ?_
-  · rw [he]
-  · erw [emb_enum]
-    exact (heq_of_eq ((join g).apply (Sum.inl p) x).symm).trans (cast_heq ..)
+  funext x i
+  exact eq_of_heq (join_coord g x (.inl i))
 
 lemma pull_join_fst {P} {T : Test P E.Ω} (h : Scoped c T) :
     (T.pull (emb (c ∪ d))).pull (join g).send = (T.pull c.emb).pull Prod.fst := by
   rw [← join_fst g, ← Test.pull_pull (T.pull c.emb), h.emb, Test.pull_pull]
 
 lemma join_snd : d.read ∘ (emb (c ∪ d) ∘ (join g).send) = Prod.snd := by
-  funext x p
-  have he : ((c ∪ d : E.Chart).enum ((join g).key (.inr p))).val = (d.enum p).val := by
-    exact congrArg Subtype.val ((c ∪ d : E.Chart).enum.apply_symm_apply
-      (sumUnion g (.inr (d.enum p))))
-  change (d.enum p).val.sym (emb _ _) = _
-  apply eq_of_heq
-  refine HEq.trans (b := ((c ∪ d : E.Chart).enum ((join g).key (.inr p))).val.sym
-    (emb (c ∪ d) ((join g).send x))) ?_ ?_
-  · rw [he]
-  · erw [emb_enum]
-    exact (heq_of_eq ((join g).apply (Sum.inr p) x).symm).trans (cast_heq ..)
+  funext x i
+  exact eq_of_heq (join_coord g x (.inr i))
 
 lemma pull_join_snd {P} {T : Test P E.Ω} (h : Scoped d T) :
     (T.pull (emb (c ∪ d))).pull (join g).send = (T.pull d.emb).pull Prod.snd := by
@@ -85,8 +73,7 @@ lemma starts_join (s : E.Spot → ℝ) :
     (fun i => s ((c ∪ d : E.Chart).enum i).val) ∘ (join g).key =
     Sum.elim (fun i : c.ctx.I => s (c.enum i).val) (fun j : d.ctx.I => s (d.enum j).val) := by
   funext i
-  have e := congrArg (fun p => s p.val) ((c ∪ d : E.Chart).enum.apply_symm_apply
-    (sumUnion g (Equiv.sumCongr c.enum d.enum i)))
+  have e := congrArg s (join_spot g i)
   cases i <;> exact e
 
 lemma union_atQ (v : E.Mode) (s)
