@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Lower
 
 /-!
@@ -91,23 +92,22 @@ private theorem earlier
 private theorem le_drop
     (ht : t ≤ H) (step : s.Step u w x) (pos : 0 < δ) (save : δ ≤ (s.ratio - 1) * max (x - b) 0)
     : s.wtL (X t w) ≤ s.drop u (U t w) := by
-  obtain ⟨n, hn⟩ := exists_nat_gt (t / δ)
-  replace hn := (div_lt_iff₀ pos).mp hn
-  induction n generalizing t with
-  | zero =>
-    have neg : t < 0 := by simpa using hn
-    simp [tri_bot neg, drop, move_bot]
-  | succ n ih =>
-    have le := sub_le_self t pos.le
-    rw [Nat.cast_succ] at hn
-    have prev := ih (le.trans ht) (by linarith only [hn])
-    have mono : U (t - δ) w ≤ U t w := (c.lo.earlier ht).mono le c.ah
-    have inter : U (t - δ) w ⊓ X t w = X (t - δ) w := by
+  -- Below zero the cap is empty. Each positive step of size at most δ suffices.
+  have neg : min t (-δ) < 0 := (min_le_right ..).trans_lt (neg_lt_zero.mpr pos)
+  refine Subdivision.advance (P := fun y => s.wtL (X y w) ≤ s.drop u (U y w))
+    pos (min_le_left t (-δ)) ?_ ?_
+  · simp [tri_bot neg, drop, move_bot]
+  · intro y z _ hyz hz gap prev
+    have high := hz.trans ht
+    have mono : U y w ≤ U z w := (c.lo.earlier high).mono hyz.le c.ah
+    have inter : U y w ⊓ X z w = X y w := by
       dsimp only
       rw [← inf_assoc, inf_of_le_left mono]
+    have moved := c.earlier high step (sub_pos.mpr hyz) (gap.trans save)
+    rw [sub_sub_cancel] at moved
     have bound := s.drop_mono (sup_le mono (inf_le_left (b := B w))) u
-    rw [move_sup, sup_of_le_left (c.earlier ht step pos save)] at bound
-    have val := s.wtL_val (U (t - δ) w) (X t w)
+    rw [move_sup, sup_of_le_left moved] at bound
+    have val := s.wtL_val (U y w) (X z w)
     rw [inter] at val
     unfold drop at prev ⊢
     linarith only [bound, val, prev]

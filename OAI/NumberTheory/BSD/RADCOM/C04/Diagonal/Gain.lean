@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Grade
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Move
 import Mathlib.Tactic.LinearCombination
@@ -102,8 +103,8 @@ theorem Laws.gain (h : K.Laws Ps B a) (hs : S ≤ Ps) (t : Step) (R : E.Point KB
             → award S B a t P Q R K.rank (K.cod D) ≤ K.cost D + K.cost (K.atDepth a Q t.z) + c := by
   have hp := mul_pos h.apos (pow_pos t.spos 2)
   obtain ⟨c, hc⟩ :=
-    march hp B.h_nonneg (Through K S B a t R) (through_zero h t R)
-      (fun x y hx hxy hy => through_step h hs t R ⟨x, y, hx, hxy, hy⟩)
+    Subdivision.advance (P := Through K S B a t R) hp B.h_nonneg (through_zero h t R)
+      (fun x y hx hxy hy => through_step h hs t R ⟨x, y, hx, hxy.le, hy⟩)
   simp only [h.age_end, K.cod_bot, bot_sup_eq] at hc
   exact ⟨c, hc⟩
 

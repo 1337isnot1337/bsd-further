@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Orchard
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -102,35 +103,26 @@ lemma trim {i t s U V δ ε} (hu : G.Near i t U δ) (hv : G.Near i s V ε) (ht :
     mul_le_mul_of_nonneg_left le (sub_nonneg.mpr ht)]
 
 /-- Extend the chain to the right, spending part of the remaining error at each step. -/
-private lemma build {ε : ℝ} (he : 0 < ε) (n : ℕ) {a : ℝ} (ha : a ≤ G.high)
-    (size : G.high - a ≤ n * (ε / 4)) {i} (hi : G.start ≤ i) {U δ} (hd : δ < ε / 2)
+private lemma build {ε : ℝ} (he : 0 < ε) {a : ℝ} (ha : a ≤ G.high)
+    {i} (hi : G.start ≤ i) {U δ} (hd : δ < ε / 2)
     (hu : G.Near i a U δ) (endpt : a = G.high → U = ⊥) :
     ∃ j, ∃ p : ℝ → O.Term, i ≤ j ∧ p a = U ∧ p G.high = ⊥ ∧ AntitoneOn p (Icc a G.high) ∧
       ∀ t ∈ Icc a G.high, G.Near j t (p t) ε := by
-  induction n generalizing a i U δ with
-  | zero =>
-    norm_num at size
-    refine ⟨i, fun _ => U, le_rfl, rfl, endpt (by linarith), fun _ _ _ _ _ => le_rfl, ?_⟩
+  -- At a step from a to b, the remaining chain is available for every admissible choice at b.
+  revert i hi U δ hd hu endpt
+  apply Subdivision.retreat (show 0 < ε / 4 by positivity) ha
+  · intro i hi U δ hd hu endpt
+    refine ⟨i, fun _ => U, le_rfl, rfl, endpt rfl, fun _ _ _ _ _ => le_rfl, ?_⟩
     exact fun _ ht => h.move hu ht.1 (by linarith [ht.2])
-  | succ n ih =>
-    let b := min (a + ε / 4) G.high
-    have hab : a ≤ b := le_min (by linarith) ha
-    have hb : b ≤ G.high := min_le_right ..
-    have size' : G.high - b ≤ n * (ε / 4) := by
-      rw [sub_le_comm]
-      push_cast at size
-      exact le_min (by linarith) (sub_le_self _ (by positivity))
+  · intro a b _ hab hb gap ih i hi U δ hd hu _
     obtain ⟨η, hη, lt⟩ := exists_between (sub_pos.mpr hd)
     obtain ⟨j, V, hj, hv, ep⟩ := h.greedy hi hb hη
-    have nb := h.trim (h.extend hj hu) hv hab
+    have nb := h.trim (h.extend hj hu) hv hab.le
     obtain ⟨k, q, hk, qb, qh, anti, near⟩ :=
-      ih hb size' (hi.trans hj) (show δ + η < ε / 2 by linarith) nb
+      ih (hi.trans hj) (show δ + η < ε / 2 by linarith) nb
         (fun e => by rw [ep e, inf_bot_eq])
-    refine ⟨k, fun t => if t < b then U else q t, hj.trans hk, ?_,
+    refine ⟨k, fun t => if t < b then U else q t, hj.trans hk, ite_eq_left hab,
       (ite_eq_right (not_lt.mpr hb)).trans qh, ?_, ?_⟩
-    · rcases ha.lt_or_eq with lt | rfl
-      · exact ite_eq_left (lt_min (by linarith) lt)
-      · exact (ite_eq_right (not_lt.mpr hb)).trans (qh.trans (endpt rfl).symm)
     · intro t ht u hu' le
       dsimp only
       split
@@ -145,13 +137,12 @@ private lemma build {ε : ℝ} (he : 0 < ε) (n : ℕ) {a : ℝ} (ha : a ≤ G.h
       split
       next lt =>
         exact h.move (h.extend (hj.trans hk) hu) ht.1
-          (by linarith [show b ≤ a + ε / 4 from min_le_left ..])
+          (by linarith)
       next ge => exact near _ ⟨not_lt.mp ge, ht.2⟩
 
 lemma chain {δ : ℝ} (hd : 0 < δ) : ∃ i p, G.Chain i p δ := by
-  obtain ⟨n, hn⟩ := exists_nat_gt ((G.high - G.low) / (δ / 4))
   obtain ⟨i, p, hi, lo, ep, anti, near⟩ :=
-    h.build hd n h.lt.le ((div_le_iff₀ (by positivity)).mp hn.le) le_rfl (half_pos hd)
+    h.build hd h.lt.le le_rfl (half_pos hd)
       ⟨h.fresh_top _, fun hj hv => by simpa using h.top hj hv⟩ (fun e => (h.lt.ne e).elim)
   exact ⟨i, p, hi, anti, lo, ep, near⟩
 

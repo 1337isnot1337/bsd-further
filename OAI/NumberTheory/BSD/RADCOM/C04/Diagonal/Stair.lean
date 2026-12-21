@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Mesh
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Order.ModularLattice
@@ -118,7 +119,8 @@ private theorem step
 theorem exists_rounded
     (hh : 0 ≤ h) (t : ℝ) (he : 0 < ε) (P : ℝ → Prop) (dense : ∀ x : ℝ, ∃ y ∈ Icc x (x + ε / 2), P y)
     : ∃ s : Stair, s.Good.{u} h t ε ∧ ∀ z ∈ s.steps, P z.2 := by
-  apply march (half_pos he) hh (fun b => ∃ s : Stair, s.Good.{u} b t ε ∧ ∀ z ∈ s.steps, P z.2)
+  refine Subdivision.advance (P := fun b => ∃ s : Stair, s.Good.{u} b t ε ∧
+    ∀ z ∈ s.steps, P z.2) (half_pos he) hh ?_ ?_
   · obtain ⟨y, ⟨_, hy⟩, hpy⟩ := dense t
     let s : Stair := ⟨{(0, y)}, Finset.singleton_nonempty _⟩
     refine ⟨s, ⟨by simp [s], ?_, ?_⟩, by simpa [s]⟩
@@ -126,7 +128,8 @@ theorem exists_rounded
       linarith
     intro L _ _ f p X _ _ hpf hfb _
     exact (cut_le (z := (0, y)) (by simp [s])).trans (sup_le hfb ((hpf _).trans hfb))
-  rintro a b ha hab _ hgap ⟨s, hs, hps⟩
+  rintro a b ha lt _ hgap ⟨s, hs, hps⟩
+  have hab := lt.le
   obtain ⟨y, ⟨hy, hy'⟩, hpy⟩ := dense (t - a)
   refine ⟨s.addStep b y, ⟨?_, ?_, step ha hab hs.absorbs hy⟩, ?_⟩
   · intro z hz

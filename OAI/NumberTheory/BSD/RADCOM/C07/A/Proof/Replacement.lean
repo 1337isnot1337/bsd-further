@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Stage
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Exact
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Basic
@@ -28,8 +29,9 @@ theorem staircase
     (adjacent : ∀ a b, 0 ≤ a → a ≤ b → b ≤ h → b - a ≤ ε → T ≤ A a ⊔ B b) (finish : T ≤ A h)
     : T ≤ X := by
   refine (le_inf finish le_sup_right).trans
-    (advance (P := fun t => A t ⊓ (B t ⊔ T) ≤ X) hh he (inf_le_left.trans start) ?_)
-  intro a b ha ab bh gap ih
+    (Subdivision.advance (P := fun t => A t ⊓ (B t ⊔ T) ≤ X) he hh (inf_le_left.trans start) ?_)
+  intro a b ha lt bh gap ih
+  have ab := lt.le
   have early : A a ⊓ (B b ⊔ T) ≤ X := (inf_le_inf le_rfl (sup_le_sup (mb ab) le_rfl)).trans ih
   have le : B b ⊔ T ≤ A a ⊔ B b := sup_le le_sup_right (adjacent a b ha ab bh gap)
   calc

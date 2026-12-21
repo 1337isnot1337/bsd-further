@@ -7,7 +7,7 @@ import Mathlib.Tactic.LinearCombination
 import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 /-!
-# Mesh induction and triangle areas
+# Triangle areas from endpoint estimates
 -/
 
 public section
@@ -16,31 +16,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.Diagonal
 open Set
 
 variable {a b : ℝ}
-
-/-- Induct through the interval `[a,b]`, using steps of size at most ε. -/
-theorem march
-    {ε : ℝ} (he : 0 < ε)
-    (hab : a ≤ b)
-    (P : ℝ → Prop) (ha : P a) (step : ∀ x y, a ≤ x → x ≤ y → y ≤ b → y - x ≤ ε → P x → P y)
-    : P b := by
-  obtain ⟨n, hn⟩ := exists_nat_gt ((b - a) / ε)
-  rw [div_lt_iff₀ he] at hn
-  suffices h : ∀ n : ℕ, ∀ y, a ≤ y → y ≤ b → y - a ≤ n * ε → P y from h n b hab le_rfl hn.le
-  intro n
-  induction n with
-  | zero =>
-    intro y hay _ h
-    rw [Nat.cast_zero, zero_mul, sub_nonpos] at h
-    exact (h.antisymm hay).symm ▸ ha
-  | succ n ih =>
-    intro y hay hyb h
-    rw [Nat.cast_succ, add_mul, one_mul] at h
-    by_cases h' : y - a ≤ ε
-    · exact step a y le_rfl hay hyb h' ha
-    push Not at h'
-    have hx : a ≤ y - ε := by linarith
-    have hxy := sub_le_self y he.le
-    exact step _ _ hx hxy hyb (by linarith) (ih _ hx (hxy.trans hyb) (by linarith))
 
 theorem le_of_mult_eps {x y : ℝ} (C : ℝ) (h : ∀ ε : ℝ, 0 < ε → x ≤ y + C * ε) : x ≤ y := by
   refine le_of_forall_pos_le_add fun ε hε => ?_
