@@ -42,8 +42,8 @@ abbrev count : ℝ := Nat.card F.T
 def stops : P.Stops F.Seats := fun i => P.aperture i.2
 
 lemma stopMass : P.stopMass F.stops = F.count * P.audience P.shard := by
-  rw [Scenery.stopMass,FSum.prod]
-  simp only [stops, FSum.const]
+  rw [Scenery.stopMass,Housing.FS.prod]
+  simp only [stops, Housing.FS.const]
   rfl
 
 lemma taper (I) :

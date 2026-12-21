@@ -73,8 +73,8 @@ variable [Laws z.theater.P]
 /-- Line entropy cap via individual timbre caps and subadditivity. -/
 lemma Blend.cap (h : p.Blend c w x) (pos : 0 ≤ w) :
     c.ent x / z.stage.E z.shard ≤ Nat.card p.T * ((w + 2) / z.n) := by
-  rw [div_le_iff₀ (z.stage.E_pos _),mul_assoc,← Gate.FSum.const]
-  exact (subadd c x).trans (Gate.FSum.le fun j =>
+  rw [div_le_iff₀ (z.stage.E_pos _),mul_assoc,← Housing.FS.const]
+  exact (subadd c x).trans (Housing.FS.le fun j =>
     (div_le_iff₀ (z.stage.E_pos _)).mp ((h.timbre j).cap pos (fun a => h.range a j)))
 
 lemma Blend.record_cap (h : p.Blend c w x) (pos : 0 ≤ w) :

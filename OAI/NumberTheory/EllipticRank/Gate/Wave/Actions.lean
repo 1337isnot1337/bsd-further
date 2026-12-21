@@ -51,9 +51,9 @@ lemma wave_lane (h : t.Tune _ f) (L) :
   rintro ⟨i,z,k⟩
   rw [ear_lane,wave_note]
   conv_rhs => enter [1,l]; rw [wave_note]; simp only [smul_fin]
-  conv_rhs => rw [FSum.comm]
+  conv_rhs => rw [Housing.FS.comm]
   refine agree_fin fun y => ?_
-  conv_rhs => rw [FSum.comm]
+  conv_rhs => rw [Housing.FS.comm]
   refine agree_fin fun x => ?_
   rw [ear_lane]
   have c := (t.mic_typed w i y).color
@@ -80,9 +80,9 @@ lemma wave_post (hs : Scalar t.stock s) :
   rw [ear_slot hs,wave_note]
   refine Agree.of_eq ?_
   conv_rhs => enter [1,u]; rw [wave_note]; simp only [smul_fin]
-  conv_rhs => rw [FSum.comm]
+  conv_rhs => rw [Housing.FS.comm]
   refine finsum_congr fun y => ?_
-  conv_rhs => rw [FSum.comm]
+  conv_rhs => rw [Housing.FS.comm]
   refine finsum_congr fun x => ?_
   rw [Stock.post,fin_smul]
   refine finsum_congr fun u => ?_
@@ -100,7 +100,7 @@ lemma wave_pre (hs : Scalar t.stock s) (h : t.Tune _ f) :
   rw [wave_note,wave_note]
   refine agree_fin fun y => ?_
   simp only [Stock.pre,fin_smul,mul_smul]
-  conv_rhs => rw [FSum.comm]
+  conv_rhs => rw [Housing.FS.comm]
   refine agree_fin fun u => ?_
   rw [ear_slot hs,← smul_fin]
   have c := (t.mic_typed w i y).color

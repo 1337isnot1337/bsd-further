@@ -44,7 +44,7 @@ lemma playBlock (b : F.Band) (a) (x : F.Duet) (i z) :
         Item.blot (t.area i z) (t.block i v.2 ∘ x.sig) (t.mic b.mic i v.1) := by
   let := Fintype.ofFinite t.stock.slot
   let := Fintype.ofFinite t.stock.Y
-  rw [FSum.prod]
+  rw [Housing.FS.prod]
   funext v j
   rcases j with k|k
   · change t.ear _ (i,z,k) (t.wave b.mic a x.fst.sig) v = _
