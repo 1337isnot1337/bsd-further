@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.AutoCore
 public import OAI.NumberTheory.EllipticRank.Low.Smooth
@@ -19,7 +20,7 @@ attribute [relay] fix0 fix1 fix2 fix3 Fix.add Fix.sub Fix.mul Fix.max Fix.min
 end Tune
 namespace Portal
 attribute [relay] prod top bot dim id zero fst snd
-attribute [relay] Gentle.roll Gentle.back Gentle.obj Gentle.quo
+attribute [relay] Gentle.roll Gentle.obj Gentle.quo
 namespace Matches
 attribute [relay] obj quo dim prod inf sup inc proj
 end Matches

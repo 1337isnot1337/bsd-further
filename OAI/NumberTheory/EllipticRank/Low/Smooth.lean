@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Render
 public import OAI.NumberTheory.EllipticRank.Low.Amounts
@@ -27,18 +28,12 @@ theorem Gentle.mono (h : b.Gentle) (m : a.Maps b F f) (e : F.Injective) :
   roll hU k := by
     simpa only [← Hom.image_roll,e.preimage_image,(m.mono e).preimage_image]
       using m.preimage (h.roll (m.image hU) k)
-  back hU k := by
-    simpa only [Hom.preimage_back,e.preimage_image,(m.mono e).preimage_image]
-      using m.preimage (h.back (m.image hU) k)
 
 theorem Gentle.epi (h : a.Gentle) (m : a.Maps b F f) (e : F.Surjective) :
     b.Gentle where
   roll hV k := by
     simpa only [Hom.image_roll,e.image_preimage,(m.epi e).image_preimage]
       using m.image (h.roll (m.preimage hV) k)
-  back hV k := by
-    simpa only [← Hom.preimage_back,e.image_preimage,(m.epi e).image_preimage]
-      using m.image (h.back (m.preimage hV) k)
 
 theorem Gentle.obj (h : a.Gentle) (k : a.Matches U u) : k.obj.Gentle :=
   h.mono k.inc U.inc_injective

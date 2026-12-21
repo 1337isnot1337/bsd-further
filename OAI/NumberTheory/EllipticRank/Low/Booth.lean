@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.Minted
-public import OAI.NumberTheory.EllipticRank.Low.Spins
+public import OAI.NumberTheory.EllipticRank.Low.Turn
 public import OAI.NumberTheory.EllipticRank.QBar.Flat
 public import OAI.NumberTheory.RankCircuits.HX.BarProduct
 public import OAI.NumberTheory.RankCircuits.HX.BarExact
