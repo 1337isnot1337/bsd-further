@@ -20,9 +20,6 @@ structure Grid.DFacts : Prop where
   deg_lane (s : Set Λ) [Fintype s]
     : (g.d A).deg (g.lane.cut s) = ∑ i : s, len (g.lane.cut {i.1}) • A.cost i.1
   deg_singleton (i) : (g.d A).deg (g.lane.cut {i}) = len (g.lane.cut {i}) • A.cost i
-  projector {p : V.End} (hc : g.Commutes p) (hp : p * p = p)
-    : (g.d A).Reg p.arr.im ∧ (g.d A).deg p.arr.im = ∑ i, len (p.arr.im ⊓ g.lane.cut {i}) • A.cost i
-  le_lane {Y} (hY : (g.d A).Reg Y) {i} (hi : Y ≤ g.lane.cut {i}) : (g.d A).deg Y ≤ len Y • A.cost i
   bound
     {Y} (hY : (g.d A).Reg Y)
     {X : (1 : Beta).Form I} (hX : 0 ≤ X)
@@ -33,8 +30,6 @@ structure Grid.DFacts : Prop where
     {X : (1 : Beta).Form I} (hX : 0 ≤ X)
     {r} (hr : ∀ i, r ≤ X.dot (A.cost i))
     : X.dot ((g.d A).deg Y) + (V.rk - len Y) * r ≤ X.dot ((g.d A).deg V.full)
-  invariant {p : V.End} (hc : g.Commutes p) (hp : IsUnit p) {Y} (hY : (g.d A).Reg Y)
-    : (g.d A).Reg (p.arr.map Y) ∧ (g.d A).deg (p.arr.map Y) = (g.d A).deg Y
   shift
     (A' : Atlas I Λ)
     {Y} (hY : (g.d A).Reg Y)
