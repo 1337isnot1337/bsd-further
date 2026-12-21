@@ -1,9 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score.Block
 import Mathlib.Data.Fintype.Prod
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FinCases
 
@@ -158,20 +158,11 @@ theorem maximum
     exact corners e
   | @insert p I _ ih =>
     intro h
-    by_contra! bad
-    -- A single violation yields arbitrarily large violations on this same face.
-    have grow (n : ℕ) : ∃ v, c.Has v ∧ c.Pins v (insert p I) ∧ f u + n * (f u - k) ≤ f v := by
-      induction n with
-      | zero => exact ⟨u, hu, h, by simp⟩
-      | succ n ih' =>
-        obtain ⟨v, hv, pv, le⟩ := ih'
-        obtain ⟨w, hw, pw, step⟩ := reflect mid ih hv pv
-        refine ⟨w, hw, pw, ?_⟩
-        rw [Nat.cast_succ]
-        linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) n) (sub_nonneg.mpr bad.le)]
-    obtain ⟨n, hn⟩ := exists_nat_gt ((M - f u) / (f u - k))
-    obtain ⟨v, hv, _, le⟩ := grow n
-    linarith [(div_lt_iff₀ (sub_pos.mpr bad)).mp hn, hM v hv]
+    refine le_of_double (P := fun v => c.Has v ∧ c.Pins v (insert p I))
+      (fun x hx => hM x hx.1) ?_ ⟨hu,h⟩
+    intro x hx
+    obtain ⟨v,hv,pv,l⟩ := reflect mid ih hx.1 hx.2
+    exact ⟨v,⟨hv,pv⟩,l⟩
 
 theorem Mid.sub
     (mid : c.Mid f) {g : Duo → ℝ} (aff : ∀ u d, Duo.Cost S d → g u + g (u + d + d) = 2 * g (u + d))

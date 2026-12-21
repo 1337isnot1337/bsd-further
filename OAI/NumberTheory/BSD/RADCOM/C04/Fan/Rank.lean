@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 import Mathlib.Algebra.BigOperators.Ring.Finset
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Family
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Basic
@@ -32,36 +33,22 @@ theorem linear_of_add_on
     (hn : ∀ x ∈ Icc 0 a, 0 ≤ f x) (h : ∀ ⦃x y⦄, 0 ≤ x → 0 ≤ y → x + y ≤ a → f (x + y) = f x + f y)
     {x} (hx : x ∈ Icc 0 a)
     : f x = f a * (x / a) := by
-  let g t := f t - f a * (t / a)
-  have ga : g a = 0 := by dsimp [g]; rw [div_self ha.ne', mul_one, sub_self]
-  have hadd {x y} (hx : 0 ≤ x) (hy : 0 ≤ y) (hle : x + y ≤ a) : g (x + y) = g x + g y := by
-    dsimp [g]; rw [h hx hy hle]; ring
-
-  have hc {x} (hx : x ∈ Icc 0 a) : a - x ∈ Icc 0 a := ⟨sub_nonneg.mpr hx.2, sub_le_self _ hx.1⟩
-  have hp {x} (hx : x ∈ Icc 0 a) : g (a - x) + g x = 0 := by
-    rw [← hadd (hc hx).1 hx.1 (sub_add_cancel ..).le, sub_add_cancel, ga]
-  have bd : BddBelow (g '' Icc 0 a) := by
-    use -f a
-    rintro _ ⟨t, ht, rfl⟩
-    exact (zero_sub _).ge.trans
-      (sub_le_sub (hn t ht)
-        (mul_le_of_le_one_right (hn a ⟨ha.le, le_rfl⟩) ((div_le_one ha).mpr ht.2)))
-  let b := sInf (g '' Icc 0 a)
-  have lb {t} (ht : t ∈ Icc 0 a) : b ≤ g t := csInf_le bd (mem_image_of_mem _ ht)
-  have half : b / 2 ≤ b := by
-    refine le_csInf ⟨_, mem_image_of_mem g hx⟩ ?_
-    rintro _ ⟨t, ht, rfl⟩
-    rcases le_total (t + t) a with hle | hle
-    · have ht' : t + t ∈ Icc 0 a := ⟨add_nonneg ht.1 ht.1, hle⟩
-      linarith only [lb ht', hadd ht.1 ht.1 hle]
-    · have ht' : t - (a - t) ∈ Icc 0 a :=
-        ⟨sub_nonneg.mpr (sub_le_iff_le_add.mpr hle), (sub_le_self _ (hc ht).1).trans ht.2⟩
-      have he := hadd ht'.1 (hc ht).1 ((sub_add_cancel ..).le.trans ht.2)
-      rw [sub_add_cancel] at he
-      linarith only [he, hp ht, lb ht']
-  apply sub_eq_zero.mp
-  change g x = 0
-  linarith only [half, lb hx, lb (hc hx), hp hx]
+  have bound {t} (ht : t ∈ Icc 0 a) : a * f t ≤ t * f a := by
+    have hh := secant_of_midpoint (f := f) (B := f a) ht.1 ht.2 (by
+      intro u hu hv
+      have g := h (sub_nonneg.mpr hv) hu (sub_add_cancel a u).le
+      rw [sub_add_cancel] at g
+      linarith only [g, hn _ ⟨sub_nonneg.mpr hv, sub_le_self a hu⟩]) (by
+      intro d u hd hu hd'
+      rw [h hd (add_nonneg hd hu) hd', h hd hu ((le_add_of_nonneg_left hd).trans hd')]
+      linarith)
+    have z : f 0 = 0 := by simpa using h le_rfl le_rfl (by simpa using ha.le)
+    simpa only [z, sub_zero] using hh
+  have hc : a - x ∈ Icc 0 a := ⟨sub_nonneg.mpr hx.2, sub_le_self _ hx.1⟩
+  have e := h hc.1 hx.1 (sub_add_cancel a x).le
+  rw [sub_add_cancel] at e
+  rw [← mul_div_assoc, eq_div_iff ha.ne']
+  linarith only [bound hx, bound hc, congrArg (a * ·) e]
 
 variable
   {L M : Type*} [Lattice L] [Lattice M]
