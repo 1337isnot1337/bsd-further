@@ -10,7 +10,7 @@ Diagonal actions in bundled form.
 
 * `s.diagHom t f`: bundled diagonal.
 * `s.diagEnd`, `s.diagAlg K`: ring and algebra homs from endomorphisms of parts to total.
-* `X.endCols ι`, `X.endColsAlg ι K`: diagonal action on columns.
+* `X.endCols ι`: diagonal action on columns.
 -/
 
 @[expose] public section
@@ -32,9 +32,6 @@ def diagHom : s.total.Hom t.total :=
 
 theorem diagHom_add : s.diagHom t (f + f') = s.diagHom t f + s.diagHom t f' :=
   Ob.Hom.ext (s.diag_add t (fun i => (f i).par (f' i)))
-
-@[simp] theorem diagHom_neg : s.diagHom t (-f) = -(s.diagHom t f) :=
-  Ob.Hom.ext (s.diag_neg t (fun i => (f i).arr))
 
 @[simp] theorem diagHom_one : s.diagHom s 1 = 1 := Ob.Hom.ext s.diag_id
 
@@ -103,10 +100,6 @@ theorem cols_mul (a b : X.End) : (a * b).cols ι = a.cols ι * b.cols ι :=
 
 variable {K : Type*} [Field K] [C.Linear K]
 
-theorem cols_algebraMap (c : K) :
-    (algebraMap K X.End c).cols ι = algebraMap K _ c :=
-  (X.colsStack ι).diagEnd_algebraMap c
-
 end Hom
 
 -- explicit order: X, ι
@@ -116,11 +109,6 @@ def endCols (X : C.Ob) (ι : Type*) [Finite ι] : X.End →+* (X.cols ι).End wh
   map_one' := Hom.cols_one ι
   map_add' := Hom.cols_add ι
   map_mul' := Hom.cols_mul ι
-
-def endColsAlg (X : C.Ob) (ι : Type*) [Finite ι] (K : Type*) [Field K] [C.Linear K] :
-    X.End →ₐ[K] (X.cols ι).End where
-  __ := X.endCols ι
-  commutes' := Hom.cols_algebraMap ι
 
 end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet

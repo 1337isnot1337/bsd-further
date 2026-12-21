@@ -92,15 +92,6 @@ theorem IsHom.cancel_mono (hg : Y.IsHom Z g) (hy : Y.Valid) (m : ∀ i, (g i).Mo
     refine (m (N.tgt e)).cancel (by wt) (by wt) ?_
     rw [← comp_assoc, h.comm, ← comp_assoc, ← hg.comm, comp_assoc]
 
-theorem IsHom.cancel_epi (hf : X.IsHom Y f) (hy : Y.Valid) (m : ∀ i, (f i).Epi)
-    (t : ∀ i, g i :ₒ Y.obj i ⟶ Z.obj i) (h : X.IsHom Z fun i => g i ⊚ f i) :
-    Y.IsHom Z g where
-  on := t
-  comm e := by
-    have := hf.on
-    refine (m (N.src e)).cancel (by wt) (by wt) ?_
-    rw [comp_assoc, ← hf.comm, ← comp_assoc, h.comm, comp_assoc]
-
 theorem IsHom.inv (hf : X.IsHom Y f) (hx : X.Valid) (hy : Y.Valid) (m : ∀ i, (f i).Iso) :
     Y.IsHom X fun i => (f i).inv := by
   have t := hf.on

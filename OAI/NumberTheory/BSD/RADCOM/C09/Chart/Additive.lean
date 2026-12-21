@@ -257,18 +257,6 @@ theorem Integral.sub (hf : c.Integral A B f) (hc : c.Law) (hg : c.Integral A B g
     c.Integral A B (f - g) :=
   hf.add hc (hg.neg hc)
 
-namespace Rational
-
-private theorem neg_aux (hf : c.Rational A B f) (hc : c.Law) :
-    c.Rational A B (-f) ∧ c.pole A B (-f) ≤ c.pole A B f := by
-  have i := (hc.integral_id hf.ok_tgt).neg hc
-  have e : (-(S.η B).id) ⊚ f = -f := by
-    rw [Arr.neg_comp, id_comp hf.on.tgt]
-  rw [← e]
-  exact ⟨i.toRational.comp hc hf, hf.pole_post hc i⟩
-
-end Rational
-
 theorem Tight.plus (hf : c.Tight A B f) (hc : c.Law) (hg : c.Tight C D g) :
     c.Tight (S.plus A C) (S.plus B D) (f ⊞ g) := by
   refine ⟨hf.toIntegral.plus hc hg.toIntegral, ?_⟩

@@ -202,7 +202,6 @@ theorem Local.proj (h : U.Local s) (hs : s.Nonempty) : ∃ p, On s p ∧ U.Proj 
   exact ⟨_, hf.mul hy, proj_of_pinv he⟩
 
 theorem local_top : (⊤ : Cut R).Local s := (Lab.on_one s).im
-theorem local_bot : (⊥ : Cut R).Local s := (Lab.on_zero s).im
 
 /-- Impose one equation. -/
 def impose (U : Cut R) (f : R) : Cut R where

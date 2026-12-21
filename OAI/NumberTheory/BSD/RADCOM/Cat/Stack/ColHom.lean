@@ -41,10 +41,6 @@ def opM (X : C.Ob) (M : Matrix ι κ X.End) : (X.cols κ).Hom (X.cols ι) :=
 @[simp] theorem arr_opM (X : C.Ob) (M : Matrix ι κ X.End) :
     (X.opM M).arr = X.opMat M := rfl
 
-@[simp] theorem cproj_cinc_same (X : C.Ob) (i : ι) :
-    X.cproj i ⊚ₜ X.cinc i = 1 :=
-  Hom.ext ((X.colsStack ι).pr_inc i)
-
 theorem cproj_ext {a b : X.Hom (Y.cols ι)}
     (h : ∀ i, Y.cproj i ⊚ₜ a = Y.cproj i ⊚ₜ b) : a = b :=
   Hom.ext ((Y.colsStack ι).pr_ext a.on b.on fun i ↦ congrArg arr (h i))

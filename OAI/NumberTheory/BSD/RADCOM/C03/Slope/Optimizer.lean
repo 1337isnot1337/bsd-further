@@ -219,23 +219,12 @@ lemma FullOn.H_eq_score_iff (h : D.FullOn x) :
   ⟨fun he ↦ (h.le (h.hi_reg _)).antisymm (h.le_hi ⟨h.top, he.symm⟩),
     fun he ↦ by rw [← (h.hi_opt t).2, he]⟩
 
-lemma ClosedLaw.le_hi_of_score (h : D.ClosedLaw) (hx : D.Reg x)
-    (hu : ∀ y, D.Reg y → y ≤ x → D.score t y ≤ D.score t x) : x ≤ D.hi t := by
-  have hy := h.hi_opt t
-  have s := h.sup hx hy.1
-  refine le_sup_left.trans (h.le_hi ⟨s, (h.score_le_H t s).antisymm ?_⟩)
-  linear_combination h.score_supermod hx hy.1 t + hu _ (h.inf hx hy.1) inf_le_left - hy.2
-
 lemma ClosedLaw.lo_le_of_score (h : D.ClosedLaw) (hx : D.Reg x)
     (hu : ∀ y, D.Reg y → x ≤ y → D.score t y ≤ D.score t x) : D.lo t ≤ x := by
   have hy := h.lo_opt t
   have i := h.inf hx hy.1
   refine (h.lo_le ⟨i, (h.score_le_H t i).antisymm ?_⟩).trans inf_le_left
   linear_combination h.score_supermod hx hy.1 t + hu _ (h.sup hx hy.1) le_sup_left - hy.2
-
-lemma Good.le_hi_of_score (h : D.Good) (hx : D.Reg x)
-    (hu : ∀ y, D.Reg y → y ≤ x → D.score t y ≤ D.score t x) : x ≤ D.hi t :=
-  h.closedLaw.le_hi_of_score hx hu
 
 lemma Good.lo_le_of_score (h : D.Good) (hx : D.Reg x)
     (hu : ∀ y, D.Reg y → x ≤ y → D.score t y ≤ D.score t x) : D.lo t ≤ x :=

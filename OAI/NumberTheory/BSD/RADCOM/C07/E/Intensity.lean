@@ -136,8 +136,6 @@ lemma δ_eq : i.δ P Q = i.m (P ⊔ Q) - i.m (P ⊓ Q) := by
 lemma δ_of_le {P Q : Profile G} (h : P ≤ Q) : i.δ P Q = i.m Q - i.m P := by
   rw [δ_eq, sup_eq_right.mpr h, inf_eq_left.mpr h]
 
-@[simp] lemma δ_self : i.δ P P = 0 := by simp [δ_eq]
-
 lemma integral_haar_hypo {f : Z G → ℝ} (hf : Continuous f) :
     ∫ x in P.hypo, f x.1 ∂(haar G).μ = ∫ z, f z * P z ∂kappa G := by
   classical

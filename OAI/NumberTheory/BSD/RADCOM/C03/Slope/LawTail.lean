@@ -306,7 +306,5 @@ lemma TailLE.mul {c d : SLaw} (h : a.TailLE b) (k : c.TailLE d) :
   (h.mul_right _).trans (k.mul_left _)
 
 variable (a b)
-lemma restrict_add (S) : (a + b).restrict S = a.restrict S + b.restrict S :=
-  ext (Measure.restrict_add ..)
 
 end OAI.NumberTheory.BSD.RADCOM.SLaw

@@ -89,9 +89,6 @@ lemma emb_at (m : p ∈ c) (x) : p.sym (c.emb x) = c.coord x ⟨p,m⟩ :=
   rw [emb_at (c.enum i).2]
   exact Equiv.piCongrLeft_apply_apply _ _ _ _
 
-@[simp] lemma read_emb (c : E.Chart) (x) : c.read (c.emb x) = x :=
-  funext (c.emb_enum x)
-
 lemma emb_read (m : p ∈ c) (x) : p.sym (c.emb (c.read x)) = p.sym x := by
   obtain ⟨i, hi⟩ := c.enum.surjective ⟨p,m⟩
   rw [← show (c.enum i).val = p from congrArg Subtype.val hi]

@@ -63,12 +63,6 @@ theorem shiftArr_add (f) :
     v.shiftArr t (v.shiftArr (-t) f) = f := by
   rw [← shiftArr_add, add_neg_cancel, shiftArr_zero]
 
-theorem shiftArr_injective : Function.Injective (v.shiftArr t) :=
-  Function.LeftInverse.injective (v.shiftArr_neg_shift t)
-
-@[simp] theorem shiftArr_inj : v.shiftArr t f = v.shiftArr t g ↔ f = g :=
-  (v.shiftArr_injective _).eq_iff
-
 theorem shiftArr_mul (f g : W.C.Arr) :
     v.shiftArr t (f * g) = v.shiftArr t f * g :=
   (mul_assoc ..).symm

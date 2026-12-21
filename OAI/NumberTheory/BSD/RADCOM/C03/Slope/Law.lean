@@ -109,12 +109,7 @@ lemma put_scale {r : ℝ} (hr : 0 ≤ r) (t) : (a.scale r).put t = r * a.put t :
   rw [scale, put_smul, Real.coe_toNNReal _ hr]
 
 @[simp] lemma dev_zero (t) : (0 : SLaw).dev t = 0 := by simp [dev]
-@[simp] lemma dev_dirac (x) (t) : (dirac x).dev t = |x - t| := by simp [dev]
 @[simp] lemma dev_one (t) : (1 : SLaw).dev t = |t| := by simp [dev]
-@[simp] lemma dev_add (t) : (a + b).dev t = a.dev t + b.dev t :=
-  integral_add_measure (a.dev_int t) (b.dev_int t)
-@[simp] lemma dev_smul (r : ℝ≥0) (t) : (r • a).dev t = r * a.dev t :=
-  integral_smul_nnreal_measure _ _
 
 lemma μ_scale (r) : (a.scale r).μ = r.toNNReal • a.μ := rfl
 
@@ -130,8 +125,6 @@ variable {ι : Type*} (s : Finset ι) (f : ι → SLaw)
   map_sum (⟨⟨fun u => u.call t, call_zero t⟩, fun _ _ ↦ call_add _ _ _⟩ : SLaw →+ _) _ _
 @[simp] lemma put_sum (t) : (∑ i ∈ s, f i).put t = ∑ i ∈ s, (f i).put t :=
   map_sum (⟨⟨fun u => u.put t, put_zero t⟩, fun _ _ ↦ put_add _ _ _⟩ : SLaw →+ _) _ _
-@[simp] lemma dev_sum (t) : (∑ i ∈ s, f i).dev t = ∑ i ∈ s, (f i).dev t :=
-  map_sum (⟨⟨fun u => u.dev t, dev_zero t⟩, fun _ _ ↦ dev_add _ _ _⟩ : SLaw →+ _) _ _
 end
 
 @[simp] lemma mass_eq_zero : a.mass = 0 ↔ a = 0 := by
@@ -153,12 +146,6 @@ instance : IsCancelAdd SLaw := by
     apply call_ext
     intro t
     simpa using congrArg (fun a => a.call t) h
-
-@[simp] lemma add_eq_zero : a + b = 0 ↔ a = 0 ∧ b = 0 := by
-  rw [← mass_eq_zero, mass_add, add_eq_zero_iff_of_nonneg a.mass_nonneg b.mass_nonneg]
-  simp
-
-@[simp] lemma normalize_zero : (0 : SLaw).normalize = 0 := by simp [normalize, scale]
 
 section
 variable (f : ℝ → ℝ) (hf : Integrable f a.μ)
@@ -185,8 +172,6 @@ end
   rw [reflect, call_map, put]; congr 1; funext; congr 1; ring
 @[simp] lemma put_reflect (t) : a.reflect.put t = a.call (-t) := by
   rw [reflect, put_map, call]; congr 1; funext; congr 1; ring
-@[simp] lemma dev_reflect (t) : a.reflect.dev t = a.dev (-t) := by
-  rw [← call_add_put, call_reflect, put_reflect, add_comm, call_add_put]
 
 lemma reflect_involutive : Function.Involutive reflect := by
   intro a; exact call_ext (by simp)

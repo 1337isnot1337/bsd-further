@@ -20,8 +20,6 @@ def outlook (s : Slot) (X : (z.main.X hiSlot).Flag) (T : (z.main.X s).Flag) :=
     lowCost z s T +
       ((z.main.poolLow s hiSlot).map T).nd ((z.main.poolHigh s hiSlot).map X) ^ 2 / 2
 
-@[legal] theorem legal_outlook (s : Slot) : Legal (outlook z s) := by unfold outlook; legal
-
 /-- Forecast approximation, for one low slot s.
 Close through mist to `Y s`, with outlook minimizing through mist. -/
 structure Forecast (X : (z.main.X hiSlot).Flag) (o : Output z)

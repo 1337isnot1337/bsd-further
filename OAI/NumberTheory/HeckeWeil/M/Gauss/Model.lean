@@ -170,9 +170,6 @@ lemma symm : S.c X Y = S.c Y X := covariance_comm X Y
   rw [c, show ⇑(∑ i ∈ A, f i) = fun ω => ∑ i ∈ A, f i ω from funext fun ω => by simp]
   exact covariance_fun_sum_left' (fun i _ => S.L2 (f i)) (S.L2 Z)
 
-@[simp] lemma c_zero_right : S.c Z 0 = 0 :=
-  covariance_zero_right
-
 @[simp] lemma c_neg_right : S.c Z (-X) = -S.c Z X :=
   covariance_neg_right
 
@@ -192,8 +189,6 @@ lemma symm : S.c X Y = S.c Y X := covariance_comm X Y
 
 lemma variance_eq : Var[X; S.P] = S.c X X :=
   (covariance_self X.measurable.aemeasurable).symm
-
-lemma psd : 0 ≤ S.c X X := by rw [← S.variance_eq]; exact variance_nonneg ..
 
 lemma mean : ∫ ω, X ω ∂S.P = 0 := (S.normal X).mean
 
