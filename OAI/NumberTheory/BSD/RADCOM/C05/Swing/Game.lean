@@ -101,73 +101,59 @@ lemma trim {i t s U V δ ε} (hu : G.Near i t U δ) (hv : G.Near i s V ε) (ht :
     h.affine j t s U, h.affine j t s (U ⊔ V), h.supnd j s U V,
     mul_le_mul_of_nonneg_left le (sub_nonneg.mpr ht)]
 
-lemma build (ε : ℝ) (n : ℕ) {a b : ℝ} (hab : a < b)
-    (hb : b ≤ G.high) (size : b-a ≤ 2^n*(ε/4))
-    {i} (hi : G.start ≤ i) {U δ} (hd : δ < ε/2) (hu : G.Near i a U δ) :
-    ∃ j, ∃ p : ℝ → O.Term, ∃ δ', i ≤ j ∧ p a = U ∧ AntitoneOn p (Icc a b) ∧
-      (∀ t ∈ Icc a b, G.Near j t (p t) ε) ∧
-      δ' < ε/2 ∧ G.Near j b (p b) δ' ∧ (b = G.high → p b = ⊥) := by
-  induction n generalizing a b i U δ with
+/-- Extend the chain to the right, spending part of the remaining error at each step. -/
+private lemma build {ε : ℝ} (he : 0 < ε) (n : ℕ) {a : ℝ} (ha : a ≤ G.high)
+    (size : G.high - a ≤ n * (ε / 4)) {i} (hi : G.start ≤ i) {U δ} (hd : δ < ε / 2)
+    (hu : G.Near i a U δ) (endpt : a = G.high → U = ⊥) :
+    ∃ j, ∃ p : ℝ → O.Term, i ≤ j ∧ p a = U ∧ p G.high = ⊥ ∧ AntitoneOn p (Icc a G.high) ∧
+      ∀ t ∈ Icc a G.high, G.Near j t (p t) ε := by
+  induction n generalizing a i U δ with
   | zero =>
-    rw [pow_zero] at size
-    obtain ⟨η, hη, lt⟩ := exists_between (sub_pos.mpr hd)
-    obtain ⟨j, V, hj, hv, endpt⟩ := h.greedy hi hb hη
-    let p := fun t => if t < b then U else U ⊓ V
-    have pb : p b = U ⊓ V := ite_eq_right (lt_irrefl b)
-    have nb : G.Near j b (p b) (δ + η) :=
-      pb.symm ▸ h.trim (h.extend hj hu) hv hab.le
-    refine ⟨j, p, δ+η, hj, ite_eq_left hab, ?_, ?_, by linarith, nb, ?_⟩
-    · intro t _ u _ le
-      dsimp only [p]
-      split
-      · rw [ite_eq_left (le.trans_lt ‹u < b›)]
-      · split
-        · exact inf_le_left
-        · exact le_rfl
-    · intro t ht
-      rcases ht.2.lt_or_eq with htb | rfl
-      · rw [show p t = U from ite_eq_left htb]
-        exact h.move (h.extend hj hu) ht.1 (by linarith)
-      · exact h.move nb le_rfl (by linarith)
-    · intro e
-      rw [pb, endpt e, inf_bot_eq]
+    norm_num at size
+    refine ⟨i, fun _ => U, le_rfl, rfl, endpt (by linarith), fun _ _ _ _ _ => le_rfl, ?_⟩
+    exact fun _ ht => h.move hu ht.1 (by linarith [ht.2])
   | succ n ih =>
-    rw [pow_succ] at size
-    let m := (a+b)/2
-    have hm : a < m := by dsimp [m]; linarith
-    have hmb : m < b := by dsimp [m]; linarith
-    obtain ⟨j, p, d, hj, pa, anti, near, dlt, pm, _⟩ :=
-      ih hm (hmb.le.trans hb) (by dsimp [m]; linarith) hi hd hu
-    obtain ⟨k, q, d', hk, qm, anti', near', dlt', qb, ep⟩ :=
-      ih hmb hb (by dsimp [m]; linarith) (hi.trans hj) dlt pm
-    refine ⟨k, fun t => if t < m then p t else q t, d', hj.trans hk,
-      by dsimp only; rw [ite_eq_left hm, pa], ?_, ?_, dlt', by dsimp only; rwa [ite_eq_right (not_lt.mpr hmb.le)],
-      by dsimp only; rwa [ite_eq_right (not_lt.mpr hmb.le)]⟩
+    let b := min (a + ε / 4) G.high
+    have hab : a ≤ b := le_min (by linarith) ha
+    have hb : b ≤ G.high := min_le_right ..
+    have size' : G.high - b ≤ n * (ε / 4) := by
+      rw [sub_le_comm]
+      push_cast at size
+      exact le_min (by linarith) (sub_le_self _ (by positivity))
+    obtain ⟨η, hη, lt⟩ := exists_between (sub_pos.mpr hd)
+    obtain ⟨j, V, hj, hv, ep⟩ := h.greedy hi hb hη
+    have nb := h.trim (h.extend hj hu) hv hab
+    obtain ⟨k, q, hk, qb, qh, anti, near⟩ :=
+      ih hb size' (hi.trans hj) (show δ + η < ε / 2 by linarith) nb
+        (fun e => by rw [ep e, inf_bot_eq])
+    refine ⟨k, fun t => if t < b then U else q t, hj.trans hk, ?_,
+      (ite_eq_right (not_lt.mpr hb)).trans qh, ?_, ?_⟩
+    · rcases ha.lt_or_eq with lt | rfl
+      · exact ite_eq_left (lt_min (by linarith) lt)
+      · exact (ite_eq_right (not_lt.mpr hb)).trans (qh.trans (endpt rfl).symm)
     · intro t ht u hu' le
       dsimp only
       split
-      next hu =>
-        rw [ite_eq_left (le.trans_lt hu)]
-        exact anti ⟨ht.1, (le.trans_lt hu).le⟩ ⟨hu'.1, hu.le⟩ le
-      next hu =>
-        have um : u ∈ Icc m b := ⟨not_lt.mp hu, hu'.2⟩
+      next lt => rw [ite_eq_left (le.trans_lt lt)]
+      next ge =>
+        have ub : u ∈ Icc b G.high := ⟨not_lt.mp ge, hu'.2⟩
         split
-        next lt =>
-          exact (anti' ⟨le_rfl, hmb.le⟩ um um.1).trans
-            (qm.trans_le (anti ⟨ht.1, lt.le⟩ ⟨hm.le, le_rfl⟩ lt.le))
-        next h => exact anti' ⟨not_lt.mp h, ht.2⟩ um le
+        · exact (anti ⟨le_rfl, hb⟩ ub ub.1).trans (qb.trans_le inf_le_left)
+        next ge' => exact anti ⟨not_lt.mp ge', ht.2⟩ ub le
     · intro t ht
       dsimp only
       split
-      next lt => exact h.extend hk (near _ ⟨ht.1, lt.le⟩)
-      next h => exact near' _ ⟨not_lt.mp h, ht.2⟩
+      next lt =>
+        exact h.move (h.extend (hj.trans hk) hu) ht.1
+          (by linarith [show b ≤ a + ε / 4 from min_le_left ..])
+      next ge => exact near _ ⟨not_lt.mp ge, ht.2⟩
 
 lemma chain {δ : ℝ} (hd : 0 < δ) : ∃ i p, G.Chain i p δ := by
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((G.high-G.low)/(δ/4)) one_lt_two
-  obtain ⟨i, p, _, hi, lo, anti, near, _, _, ep⟩ :=
-    h.build δ n h.lt le_rfl ((div_le_iff₀ (by positivity)).mp hn.le)
-      le_rfl (half_pos hd) ⟨h.fresh_top _, fun hj hv => by simpa using h.top hj hv⟩
-  exact ⟨i, p, hi, anti, lo, ep rfl, near⟩
+  obtain ⟨n, hn⟩ := exists_nat_gt ((G.high - G.low) / (δ / 4))
+  obtain ⟨i, p, hi, lo, ep, anti, near⟩ :=
+    h.build hd n h.lt.le ((div_le_iff₀ (by positivity)).mp hn.le) le_rfl (half_pos hd)
+      ⟨h.fresh_top _, fun hj hv => by simpa using h.top hj hv⟩ (fun e => (h.lt.ne e).elim)
+  exact ⟨i, p, hi, anti, lo, ep, near⟩
 
 end Rules
 
