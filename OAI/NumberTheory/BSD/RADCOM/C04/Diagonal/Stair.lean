@@ -193,14 +193,14 @@ theorem compare
 
 /-- Triangle area bound on a suffix of the flag. -/
 theorem upper
-    {p : ℝ → L} {X : L} {u t R : ℝ} (hb : Barrier f p h t X) (hR : 0 ≤ R)
+    {p : ℝ → L} {X : L} {u t R : ℝ} (hb : Barrier f p h t X)
     (hp : ∀ y a b,
       0 ≤ a → a ≤ b → b ≤ h
         → growth v f base (p y) b - growth v f base (p y) a ≤ R * ((b - a) * max y 0))
     (hu : u ∈ Icc 0 h)
     : growth v f base X h - growth v f base X u
       ≤ R * (((max (t - u) 0) ^ 2 - (max (t - h) 0) ^ 2) / 2) := by
-  apply triangle_upper _ hu.2 _ _ hR
+  apply triangle_upper _ hu.2
   intro a b hua hab hbh
   have ha := hu.1.trans hua
   exact (l.compare ha hab hbh ((hb a ⟨ha, hab.trans hbh⟩).trans le_sup_right)).trans

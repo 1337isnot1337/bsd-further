@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Mesh
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rect
 
 /-!
@@ -17,53 +18,31 @@ Shrinking width is the same as intersection with the relevant packet.
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Overlap
-open Filter
 
 /-- Triangle area polynomial, used for 0 ≤ a ≤ t. -/
 def area (t a : ℝ) : ℝ := t * a - a ^ 2 / 2
 
 theorem area_nonneg {t a} (ha : 0 ≤ a) (h : a ≤ t) : 0 ≤ area t a := by unfold area; nlinarith
 
-private theorem squeeze
-    {a K : ℝ} (ha : 0 ≤ a)
-    (g : ℝ → ℝ) (h : ∀ x y, 0 ≤ x → x ≤ y → y ≤ a → g y - g x ≤ K * (y - x) ^ 2)
-    : g a - g 0 ≤ 0 := by
-  have step (n : ℕ) (x y) (hx : 0 ≤ x) (xy : x ≤ y) (hy : y ≤ a)
-      : g y - g x ≤ K * (y - x) ^ 2 * (1 / 2) ^ n := by
-    induction n generalizing x y with
-    | zero => simpa using h x y hx xy hy
-    | succ n ih =>
-      have p := ih x ((x + y) / 2) hx (by linarith) (by linarith)
-      have q := ih ((x + y) / 2) y (by linarith) (by linarith) hy
-      rw [pow_succ _ n]
-      linarith only [p,q]
-  have lim :=
-    (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)).const_mul
-      (K * (a - 0) ^ 2)
-  rw [mul_zero] at lim
-  exact ge_of_tendsto' lim (fun n ↦ step n _ _ le_rfl ha le_rfl)
-
 theorem area_upper
     {a k t : ℝ} (ha : 0 ≤ a)
     (f : ℝ → ℝ) (h : ∀ x y, 0 ≤ x → x ≤ y → y ≤ a → f y - f x ≤ k * (t - x) * (y - x))
     : f a - f 0 ≤ k * area t a := by
-  have step :=
-    squeeze (K := k / 2) ha
-      (fun x ↦ f x - k * area t x)
-      (fun x y hx xy hy ↦ by unfold area; linarith only [h x y hx xy hy])
-  unfold area at *
-  linarith only [step]
+  have step := Diagonal.triangle_left f ha k t (by
+    intro x y hx hxy hy
+    linear_combination h x y hx hxy hy)
+  unfold area
+  linear_combination step
 
 theorem area_lower
     {a k t : ℝ} (ha : 0 ≤ a)
     (f : ℝ → ℝ) (h : ∀ x y, 0 ≤ x → x ≤ y → y ≤ a → k * (t - y) * (y - x) ≤ f y - f x)
     : k * area t a ≤ f a - f 0 := by
-  have step :=
-    squeeze (K := k / 2) ha
-      (fun x ↦ k * area t x - f x)
-      (fun x y hx xy hy ↦ by unfold area; linarith only [h x y hx xy hy])
-  unfold area at *
-  linarith only [step]
+  have step := Diagonal.triangle_lower f ha k t (by
+    intro x y hx hxy hy
+    linear_combination h x y hx hxy hy)
+  unfold area
+  linear_combination step
 
 structure Mask (α : Type*) [Lattice α] where
   low : α → ℝ
