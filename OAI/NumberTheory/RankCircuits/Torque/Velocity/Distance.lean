@@ -14,29 +14,29 @@ def hinge (x : ℝ) : ℝ := (max x 0) ^ 2
 lemma hinge_mono : Monotone hinge :=
   fun _ _ h => pow_le_pow_left₀ (le_max_right ..) (max_le_max_right 0 h) 2
 lemma hinge_split (x y : ℝ) : hinge (x-y) + hinge (y-x) = (x-y)^2 := by
+  have neg : max (y-x) 0 = -min (x-y) 0 := by
+    simpa using max_neg_neg (x-y) 0
   unfold hinge
-  rcases le_total x y with h|h
-  · rw [max_eq_right (sub_nonpos.mpr h),max_eq_left (sub_nonneg.mpr h)]
-    ring
-  · rw [max_eq_right (sub_nonpos.mpr h),max_eq_left (sub_nonneg.mpr h)]
-    ring
+  rw [neg, neg_sq]
+  calc
+    _ = (x-y)^2 + 0^2 := fn_max_add_fn_min (fun t : ℝ => t^2) (x-y) 0
+    _ = _ := by norm_num
+
 lemma hinge_taylor (x c : ℝ) :
     |hinge (x+c) - hinge x - 2*c*max x 0| ≤ c^2 := by
-  unfold hinge
-  rw [abs_le]
-  rcases le_total x 0 with h|h
-  · rw [max_eq_right h]
-    rcases le_total (x+c) 0 with k|k
-    · rw [max_eq_right k]
-      constructor <;> nlinarith
-    · rw [max_eq_left k]
-      constructor <;> nlinarith
-  · rw [max_eq_left h]
-    rcases le_total (x+c) 0 with k|k
-    · rw [max_eq_right k]
-      constructor <;> nlinarith [sq_nonneg (x+c)]
-    · rw [max_eq_left k]
-      constructor <;> nlinarith
+  -- The remainder dominates the squared change in the positive part.
+  have lower (u v : ℝ) :
+      (max v 0 - max u 0)^2 ≤ hinge v - hinge u - 2*(v-u)*max u 0 := by
+    unfold hinge
+    rcases le_total u 0 with hu | hu
+    · simp [max_eq_right hu]
+    · rw [max_eq_left hu]
+      linear_combination 2 * u * le_max_left v 0
+  have nonneg : 0 ≤ hinge (x+c) - hinge x - 2*c*max x 0 := by
+    simpa only [add_sub_cancel_left] using (sq_nonneg _).trans (lower x (x+c))
+  rw [abs_of_nonneg nonneg]
+  -- Reverse the endpoints and complete the square for the upper bound.
+  linear_combination lower (x+c) x + sq_nonneg (max (x+c) 0 - max x 0 - c)
 
 lemma quadratic_zero (d : ℝ → ℝ → ℝ) (add : ∀ s t u, d s u = d s t + d t u)
     {C : ℝ} (bound : ∀ s t, |d s t| ≤ C*(t-s)^2) (s t : ℝ) : d s t = 0 := by
