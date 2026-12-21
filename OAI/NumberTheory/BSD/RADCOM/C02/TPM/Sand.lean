@@ -252,7 +252,7 @@ lemma real (L : Layout (Pages S) X) (T) :
 lemma link (x y : Pages S) :
     w.p (line K x y) = w.ice.dist x y * Real.log 2 := by
   change w.p (entry (Layout.wire x y Bool) (wire Bool K)) = _
-  rw [← w.real, QPrice.real, QPrice.val_wire]
+  rw [← w.real, OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, QPrice.val_wire]
   simp
 
 end Window

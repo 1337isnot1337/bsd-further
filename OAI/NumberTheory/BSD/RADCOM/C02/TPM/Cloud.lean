@@ -93,7 +93,7 @@ lemma real_wire {L S : Type} [Field L] {av : AbsoluteValue L ℝ} {na : Bool} {k
   have hw : e ∘ wire Bool K = wire Bool L := by
     ext z
     simp [wire]
-  rw [hw, QPrice.real, QPrice.val_wire]
+  rw [hw, OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, QPrice.val_wire]
   simp
 
 lemma cofinal_nat (hu : u.toFilter ≤ atTop) :

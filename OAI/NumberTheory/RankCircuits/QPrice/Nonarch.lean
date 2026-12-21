@@ -30,14 +30,13 @@ def toPrice
   ultra := hw
   val_eq_bot := p.val_eq_bot
   val_tmul := p.val_tmul
-  val_smul L c T := by rw [p.val_smul, e]
+  val_smul L c T := by simpa using by rw [p.val_smul, e]
   mono_kernel := by
     intro X Y _ _ L M T U f hf hi h
-    let := Fintype.ofFinite Y
     refine (p.na_kernel (b := 0) hf ?_ h).trans (zero_add _).le
-    intro i
+    rintro ⟨x, y⟩
     rw [e, ← logBot_one]
-    exact logBot_mono (w.nonneg _) (hi i)
+    exact logBot_mono (w.nonneg _) (ColumnBound.true_iff.mp (hi x) y)
   width_nonneg s _ := p.width_nonneg s
   width_singleton := p.width_singleton_na
   direct := p.direct
@@ -48,10 +47,10 @@ def ofPrice (q : Price W w) (hk : 0 ≤ k) (e : ∀ c, scaleBot k (logBot (v c))
   val := q.val
   val_eq_bot := q.val_eq_bot
   val_tmul := q.val_tmul
-  val_smul L c T := by rw [q.val_smul, e]
+  val_smul L c T := by simpa [e] using q.val_smul L c T
   mono_kernel hf hi h := by
     refine q.mono_kernel hf ?_ h
-    rintro ⟨x, y⟩
+    intro x y
     rw [← logBot_le_logBot (w.nonneg _) zero_le_one, ← e]
     simpa using scaleBot_mono hk (logBot_mono (v.nonneg _) (ColumnBound.true_iff.mp (hi x) y))
   binary s hs := ⟨_, fun _ hL => q.val_add_le hs hL⟩

@@ -114,8 +114,6 @@ attribute [local simp] scaleBot_coe
 @[simp] lemma scaleBot_eq_bot : scaleBot a x = ⊥ ↔ x = ⊥ := by
   induction x <;> simp [-WithBot.coe_mul]
 
-@[simp] lemma scaleBot_one (x) : scaleBot 1 x = x := by induction x <;> simp
-
 @[simp] lemma scaleBot_zero (a) : scaleBot a 0 = 0 := by simpa using scaleBot_coe a 0
 
 lemma scaleBot_add (a x y) : scaleBot a (x + y) = scaleBot a x + scaleBot a y := by

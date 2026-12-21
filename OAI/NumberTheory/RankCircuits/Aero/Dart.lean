@@ -29,7 +29,8 @@ lemma cross {X Y : Type} [Finite X] [Finite Y]
     (hg : ∀ y x, glow (c * i.t) * g y x = u y * f (h y) x) :
     post (mk i) N g + coin c ≤ post (mk i) L f := by
   have e : (mk i).q.val (.subsingle S.Site Unit) (fun _ => glow (c*i.t)) = c := by
-    rw [QPrice.val_const,log_glow,mul_div_cancel_right₀ _ (pos i).ne']
+    rw [OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.val_const, log_glow,
+      mul_div_cancel_right₀ _ (pos i).ne']
   calc
     _ = post (mk i) N (fun y x => glow (c*i.t) * g y x) := by
       rw [add_comm, ← post_eq_coin _ e, post_add]

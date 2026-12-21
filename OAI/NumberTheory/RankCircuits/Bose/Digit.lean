@@ -113,7 +113,7 @@ private lemma bit_cost :
   unfold price
   rw [show (bit (K:=K) row site).w = fun _ => 0 from rfl, P.sector_zero_score _ hn]
 
-  unfold FlexPrice.real
+  unfold PriceCore.real
   dsimp only [bit]
   rw [P.val_label_soft (s:=insert row (Finset.univ.image site)) (by simp),soft_const]
   · simp

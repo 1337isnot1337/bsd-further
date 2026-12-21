@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.QPrice.Basic
+public import OAI.NumberTheory.RankCircuits.QPrice.Defs
 
 /-!
 # Binary sum inequality implies crude sum inequality
