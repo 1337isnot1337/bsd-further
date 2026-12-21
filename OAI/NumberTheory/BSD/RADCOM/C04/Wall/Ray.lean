@@ -99,26 +99,12 @@ class WallRayTheory : Prop where
     {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} [ℓ.Strict]
     (r : W.Regular D ℓ) (dc : D.Closed) (l : W.Laws D) (lx : W.Lex D)
     : W.Cover D
-  mark_mono
-    {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} [ℓ.Strict]
-    {T : Tower} {P : HMat ℕ → Prop} {m : MarkMap T C} [Nontrivial J] [T.BasicLaws]
-    {A H : HMat ℕ} {v : QRow ℕ} {t : ℝ} {x y : T.A} (g : W.GrowsAt D ℓ A v)
-    (dc : D.Closed) (loc : W.IsLocal D ℓ) (l : W.Laws D) (cv : W.Cover D) (pc : D.MarkClosed P)
-    (ml : W.MarkLaws D P m) (mc : W.MarkCover D P m) (hv : D.Ray v) (ht : D.Scalar t) (pos : 0 < t)
-    (he : H = t • v.sq) (hA : D.Valid A) (hH : P H) (hS : H.Step) (hp : T.Pencil H x y)
-    : (m H A x).Mono
   markLex
     {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} [ℓ.Strict]
     {T : Tower} {P : HMat ℕ → Prop} {m : MarkMap T C} [Nontrivial J] [T.BasicLaws]
     (r : W.Regular D ℓ) (dc : D.Closed) (l : W.Laws D) (cv : W.Cover D) (pc : D.MarkClosed P)
     (ps : D.MarkSteps P) (ml : W.MarkLaws D P m) (mc : W.MarkCover D P m)
     : m.Lex D P
-  markCover
-    {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} [ℓ.Strict]
-    {T : Tower} {P : HMat ℕ → Prop} {m : MarkMap T C}
-    (r : W.Regular D ℓ) (dc : D.Closed) (pc : D.MarkClosed P) (ps : D.MarkSteps P)
-    (ml : W.MarkLaws D P m) (lx : m.Lex D P)
-    : W.MarkCover D P m
 
 namespace WallRep
 
@@ -126,9 +112,7 @@ alias GrowsAt.mono := WallRayTheory.mono
 alias Cover.pullback := WallRayTheory.pullback
 alias Profile.split := WallRayTheory.split
 alias Regular.cover := WallRayTheory.cover
-alias GrowsAt.mark_mono := WallRayTheory.mark_mono
 alias Regular.markLex := WallRayTheory.markLex
-alias Regular.markCover := WallRayTheory.markCover
 
 variable
   {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {A : HMat ℕ} {p q : Wall J}
