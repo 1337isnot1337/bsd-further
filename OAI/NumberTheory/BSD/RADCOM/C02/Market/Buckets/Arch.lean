@@ -16,9 +16,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.TPM.Bucketing
 
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits ScoreSector Filter
-open scoped Classical
-
-open Config
 
 variable
   {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]

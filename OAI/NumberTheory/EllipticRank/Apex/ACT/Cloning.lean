@@ -3,13 +3,9 @@ module
 public import OAI.NumberTheory.EllipticRank.Apex.ACT.Hop
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
-
-open Wind Set
 
 variable {ι : Type} [Fintype ι] {A : Problem ι}
 

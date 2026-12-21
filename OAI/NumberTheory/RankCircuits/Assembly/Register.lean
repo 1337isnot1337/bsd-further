@@ -9,9 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Assembly
 
-open Filter Real
-open scoped Topology
-
 namespace Recipe
 
 abbrev Run (d : Recipe) := Fin d.N
@@ -53,7 +50,6 @@ def wind : ℝ := (d.N + 1) / (2 * d.N)
 
 lemma wind_eq : ∑ j : d.Run, (d.load j)^2 / d.tag j = d.wind := by
   have := d.casts
-  have hn : 0 < (d.N:ℝ) := by linarith
   have e (j : d.Run) : (d.load j)^2 / d.tag j = d.tag j / d.N^2 := by
     unfold load
     have ht : 0 < d.tag j := by linarith [(d.tag_range j).1]

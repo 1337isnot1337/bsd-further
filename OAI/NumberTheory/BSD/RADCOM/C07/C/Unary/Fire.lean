@@ -20,8 +20,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rot
 open Sheet Pen Filter Topology
 open scoped Quaternion
 
-set_option maxHeartbeats 60000
-
 namespace Gear
 variable
   {T : Tower} {C : Sheet} {r : Recipe} [UPTheory] [C.Ab] [C.Tensor] [C.Linear KB] [C.Length]

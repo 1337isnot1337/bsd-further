@@ -12,8 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Braid
 
-open Sheet
-
 /-- Multiply one coordinate. -/
 def stretch (c : Widths) (i : ℕ) (t : ℚ) : Widths := fun j => if j = i then t * c j else c j
 

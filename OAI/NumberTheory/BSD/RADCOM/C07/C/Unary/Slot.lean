@@ -21,8 +21,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rot
 
 open Sheet Pen Filter LinkRay
 
-set_option maxHeartbeats 60000
-
 structure Slot where
   g : Geo
   c : ℚ

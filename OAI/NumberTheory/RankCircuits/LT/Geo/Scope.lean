@@ -12,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Geo
 
 open XL.Auto Kernel GL2 MeasureTheory Filter Topology Set
-open scoped CompactlySupported
 
 variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
 variable {K : Type} [Field K] [NumberField K]

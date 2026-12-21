@@ -20,8 +20,6 @@ namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
 open TensorPrice
 open Filter Topology
 
-set_option maxHeartbeats 50000
-
 variable {K S : Type} [Field K]
 
 private lemma separate_of_lt {p q : Price K S} (base : Menu K S)

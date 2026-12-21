@@ -7,8 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Ample
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve
 
-open AG
-
 class ThetaPositive : Prop where
   positive (E : Curve) (A : Type) [CommRing A] (n : ℕ) (hn : 0 < n)
     : (n • E.theta A).Acyclic ∧ (n • E.theta A).GoodBaseChange

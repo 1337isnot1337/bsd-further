@@ -7,8 +7,6 @@ public import Mathlib.FieldTheory.IsAlgClosed.Basic
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Reef
 
-open WeierstrassCurve
-
 variable {G : Type} [AddCommGroup G]
 
 /-- Solutions of nP = Q. -/

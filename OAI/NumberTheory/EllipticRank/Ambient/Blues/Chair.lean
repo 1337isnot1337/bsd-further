@@ -6,10 +6,8 @@ public import OAI.NumberTheory.EllipticRank.Ambient.Blues.Backrow
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square Gate Gems FQ
-set_option synthInstance.maxSize 4096
 
 open NSA HX Growth ScaleSeq
-open scoped Performance
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 namespace Run
 variable (z : Run)

@@ -16,8 +16,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 /-- Unit equal to q away from q and 1 at q. -/
 def primeHat (q : Primes) : UnitHat := fun l => if h : l = q then 1 else (padic_isUnit_prime h).unit

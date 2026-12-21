@@ -10,8 +10,6 @@ Subpack defines a box. Each role subdivides it into bundles.
 Each bundle gets its own mesh port in the box.
 -/
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 

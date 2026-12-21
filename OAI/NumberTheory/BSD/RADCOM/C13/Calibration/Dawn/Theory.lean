@@ -16,8 +16,6 @@ class DawnTheory : Prop where
 
 namespace Target
 
-open Sheet Cones
-
 variable {b : Bank} (x : Target b)
 
 /-- Event tail and profile laws. -/

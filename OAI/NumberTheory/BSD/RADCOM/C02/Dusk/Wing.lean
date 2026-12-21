@@ -157,8 +157,6 @@ lemma index (k : ℕ) (C : ℝ) :
 
 end Wing
 
-open Spectrum Momentum
-
 theorem realize_provider [CellAPI] : RealizeAPI := by
   constructor
   intro p α _ _ f k a b s ha hb hs R

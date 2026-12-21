@@ -7,11 +7,8 @@ public import Mathlib.RingTheory.Ideal.Basic
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
-
-open CategoryTheory Space Function
 
 variable {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
 variable {X Y Z : Space A}

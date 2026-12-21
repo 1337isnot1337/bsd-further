@@ -4,13 +4,11 @@ public import OAI.NumberTheory.EllipticRank.Apex.Gas.Batch
 public import OAI.NumberTheory.EllipticRank.Apex.Rotate
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
-open MvPolynomial
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.ExtendedRiemannHypothesis
   OAI.NumberTheory.Transcendence.Tensor ScoreSector Chip Bose Bose.Device
 

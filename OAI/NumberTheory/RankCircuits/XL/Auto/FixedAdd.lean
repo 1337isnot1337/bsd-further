@@ -13,8 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 variable {X : Type*} [AddCommGroup X] [DistribMulAction GA X]
 

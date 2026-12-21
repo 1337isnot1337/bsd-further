@@ -9,8 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 /-- Input for final station compactness & optimizer arguments. -/
 structure Chassis.Solvent (z : Chassis) : Prop where

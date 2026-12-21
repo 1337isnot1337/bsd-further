@@ -8,8 +8,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Geo.Matches
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT
-open XL Auto
-open Filter Topology
 
 variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
 

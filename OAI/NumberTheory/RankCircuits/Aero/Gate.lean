@@ -13,7 +13,6 @@ open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypot
   Bose Device
 open scoped Classical
 
-open Filter Topology Config NumberField
 open scoped Pointwise
 
 variable {S : Scene} {K L α β : Type} [Field K] [Field L] {n : ℕ}
@@ -132,7 +131,6 @@ lemma drag_tail (hz : 0 ≤ z.size) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     drag (half z) x y + n * shadow M z ≤ drag z x y := by
   have g : M.step z * n ≤ x+y := by rcases h with h|h <;> linarith
   have ha := mul_nonneg z.band.pos.le hz
-  have hb := mul_nonneg hy hz
   dsimp [drag,half,shadow]
   linear_combination (z.band.a*z.size/2) * g + (y*z.size/2) * z.band.lt.le
 

@@ -12,8 +12,6 @@ Smoothing ensures comparable sizes at neighbors. Still a good bound
 on the number of subpacks over live bases.
 -/
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 

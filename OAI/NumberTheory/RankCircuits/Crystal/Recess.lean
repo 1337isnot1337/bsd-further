@@ -14,7 +14,6 @@ def fee (K : Type) [Field K] [NumberField K] (q : Nat.Primes) (N n : ℕ) :=
 
 lemma fee_nonneg (N n : ℕ) : 0 ≤ fee K q N n := by
   have := rdLog_nonneg K
-  have := log_nonneg (by exact_mod_cast q.prop.one_lt.le : (1:ℝ) ≤ q.val)
   unfold fee adelicCost
   positivity
 
@@ -31,7 +30,6 @@ lemma hit [PlaceAPI] (N n : ℕ) (x : FinEmb K q → K) (z : K)
     (hx : ∀ v w : FinEmb K q, (∀ a, ‖v a‖ = ‖w a‖) → x v = x w) :
     ∃ y, Hit q N n x z y := by
   let d := N.factorial * q.val^n
-  have Npos := N.factorial_pos
   have qpos := q.prop.pos
   have dne : d ≠ 0 := by unfold d; positivity
   obtain ⟨y,arch,aim,away⟩ := Pas.approx_prime d dne x z hx

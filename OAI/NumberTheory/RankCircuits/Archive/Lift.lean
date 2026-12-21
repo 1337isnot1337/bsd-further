@@ -23,7 +23,6 @@ theorem awaken_clone : NF.Clones (awaken E) := (field E).clones_strand ..
 
 end Igneous
 
-set_option synthInstance.maxSize 4096
 namespace Archive
 
 variable (z : Archive)

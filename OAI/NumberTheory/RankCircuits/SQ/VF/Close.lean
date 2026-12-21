@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -9,9 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Trio
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
@@ -76,9 +74,6 @@ end OAI.NumberTheory.RankCircuits.SQ.Setup.Trio
 namespace OAI.NumberTheory.RankCircuits.SQ
 
 open Square Setup Setup.Trio NSA
-open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 /-- Seam discharged. -/
 theorem vfSweep [Soundness] [Tight] : VFSweep where

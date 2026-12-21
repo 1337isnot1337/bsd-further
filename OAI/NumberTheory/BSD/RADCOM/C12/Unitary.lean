@@ -14,8 +14,6 @@ Compactness and the faithful isometric action on columns.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.QMat
 
-open scoped RealInnerProductSpace
-
 variable {ι κ : Type}
 
 lemma norm_mul_of_adj_mul [Finite ι] {U : QMat κ ι} (h : U.adj * U = 1)

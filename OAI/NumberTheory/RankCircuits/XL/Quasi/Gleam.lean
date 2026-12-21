@@ -20,7 +20,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 open OAI.NumberTheory.Transcendence OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 open UpperHalfPlane Filter Topology
 local notation "ω" => tatePeriod
-open scoped MatrixGroups
 
 open Poch
 
@@ -48,7 +47,6 @@ private lemma bead_le (hq : ‖q‖ < 1) {R : ℝ} (r : ‖u‖ ≤ R) (i : ℕ)
     ‖bead q u i p‖ ≤ cap q R i p := by
   rw [bead, cap, norm_mul, norm_pow, norm_pow, norm_mul, norm_pow, mul_pow,
     mul_comm (‖u‖^_), mul_left_comm]
-  have h := (norm_nonneg u).trans r
   gcongr
   · exact pow_le_of_le_one (by positivity) (pow_le_one₀ (norm_nonneg _) hq.le) (by omega)
   · exact (norm_add_le ..).trans (by simp)

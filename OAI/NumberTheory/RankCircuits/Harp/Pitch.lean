@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -11,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 
 open Square NSA Growth Igneous Tally Arena Dynamo Harp Harp.Pool
-set_option synthInstance.maxSize 4096
 variable (z : Archive) [z.Ukulele]
 
 variable {I A : NSA.Obj.{0}} {g : Scale}
@@ -48,8 +48,6 @@ theorem playing_pegs (s : z.Venue g Z)
     (e : Loss.Exposed g z.sounds (z.poolLoad P) L) (w) :
     z.Playing g P (L.prox w Z) P.pegs :=
   s.playing (z.mute_pegs P) e w
-
-open IPred
 
 private theorem uncover [HFinite A] [HFinite I]
     (s : z.Venue g Z) (r : P.ConcertPitch g)

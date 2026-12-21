@@ -11,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.Sliced
 public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
-open Sheet
 variable {C : Sheet} [C.Length] {d : Deg C.Cut ℝ} {X : C.Ob}
 
 theorem FullOn.full_lat (h : d.FullOn X.full) : (d.comap (Subtype.val : X.Lat → _)).Full :=
@@ -26,8 +25,6 @@ end OAI.NumberTheory.BSD.RADCOM.Deg
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Engine
 open Sheet Diag OAI.NumberTheory.HeckeWeil.AR C11 Word Cfg
 open scoped Quaternion
-
-set_option linter.unusedSectionVars false
 
 variable [UPTheory] [Pack.Theory.{1}] [Coh.ChartTheory]
 namespace Letter

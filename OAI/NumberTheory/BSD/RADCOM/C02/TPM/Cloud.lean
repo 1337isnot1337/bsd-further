@@ -169,7 +169,6 @@ theorem cloud_exists (B : Board D K) (hu : u.toFilter ≤ atTop) : Nonempty (Clo
   exact ⟨{ cofinal := hu, mean := fun v => (m v).map (fun s => s.sample hu), disintegrate := hm }⟩
 
 namespace Cloud
-variable (C : Cloud B u)
 
 end Cloud
 end OAI.NumberTheory.BSD.RADCOM.TPM

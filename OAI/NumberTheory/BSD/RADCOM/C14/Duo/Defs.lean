@@ -9,8 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C14
 
-open Sheet
-
 namespace Duo
 
 abbrev Depth (d : ℕ) := Fin d → ℝ

@@ -8,8 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Fiber
 open Auto North
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 /-!
 # Local testing vocabulary

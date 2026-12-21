@@ -173,8 +173,6 @@ private lemma fresh (ha : GoodDoff a t) (tw : ∀ᶠ q in cofinite, t' q = uh q 
 
 end Raise
 
-open scoped ModularForm
-
 /-- Weight raising only changes the power of three in the level. -/
 theorem raiseWeight
     [Analytic.Lantern]

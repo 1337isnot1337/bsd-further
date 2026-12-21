@@ -15,9 +15,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sep.Hall
 
 open OAI.NumberTheory.HeckeWeil AR G
 
-open OAI.NumberTheory.BSD.RADCOM.C02
-
-open OAI.NumberTheory.Transcendence.Schanuel.CAT
 open scoped unitInterval
 
 namespace Mesh
@@ -162,7 +159,6 @@ structure Gauge (p : ℕ) where
   full : Mesh.strike r n = 20
 
 lemma gauge_exists (p) : Nonempty (Gauge p) := by
-  have he : 0 < eps p := by unfold eps; positivity
   obtain ⟨n, h⟩ := exists_nat_gt (1600 / (eps p / 200)^2)
   have hn : 0 < (n : ℝ) := lt_trans (by positivity) h
   refine ⟨n, 40/n, by positivity, ?_, ?_⟩

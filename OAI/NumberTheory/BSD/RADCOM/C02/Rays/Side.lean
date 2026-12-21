@@ -12,8 +12,6 @@ This file integrates them against the momentum law. The kernels
 at this level are at one index, in physical units.
 -/
 
-set_option autoImplicit false
-
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Fan OAI.NumberTheory.RankCircuits.Momentum MeasureTheory Set Filter

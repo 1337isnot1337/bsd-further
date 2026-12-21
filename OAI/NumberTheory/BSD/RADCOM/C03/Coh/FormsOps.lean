@@ -8,8 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 # Forms: compatibility with sum, product, transport and intervals
 -/
 
-set_option maxHeartbeats 60000
-
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
@@ -136,7 +134,6 @@ end Comm
 end OAI.NumberTheory.BSD.RADCOM.Coh
 
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Map
-open Sheet
 
 variable {W V : Coh} [W.Strict] [V.Strict] (F : W.Map V)
   {A B C : W.C.Ob} {f : W.G.Arr} {U : W.C.Cut}

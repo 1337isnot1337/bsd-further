@@ -9,7 +9,6 @@ namespace OAI.NumberTheory.RankCircuits.LT
 namespace Theta
 
 open Filter Topology XL Seed North
-open scoped Classical
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {r : Row} {p : Nat.Primes}
 
@@ -17,7 +16,6 @@ namespace Duet
 variable (t : Duet K L)
 
 open Auto GL2 MeasureTheory
-open scoped ComplexOrder
 variable (v : Spot K (some p))
 
 variable {t v} {d : v.Fˣ} {F : GL2 v.F → t.J v → ℂ}

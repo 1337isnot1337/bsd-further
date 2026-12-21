@@ -149,8 +149,6 @@ end OAI.NumberTheory.RankCircuits.XCfg
 /-! ## Source: RC Spectrum.Test -/
 
 namespace OAI.NumberTheory.RankCircuits
-open NumberField Set
-open scoped RealInnerProductSpace
 
 variable {S : Scene} {K α : Type} [Field K]
 
@@ -177,7 +175,6 @@ end OAI.NumberTheory.RankCircuits
 namespace OAI.NumberTheory.RankCircuits.Spectrum
 
 open Set Filter Topology
-open NumberField
 open scoped RealInnerProductSpace
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {p : Nat.Primes}
@@ -327,7 +324,6 @@ end OAI.NumberTheory.RankCircuits.Spectrum
 namespace OAI.NumberTheory.RankCircuits.Chip
 
 open Set Filter Spectrum MeasureTheory Momentum
-open NumberField
 
 variable {S : Scene}
 

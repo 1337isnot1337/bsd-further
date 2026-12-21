@@ -15,8 +15,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 /-- Finite width at fixed level and denominator, and torsion property. -/
 class Width : Prop where

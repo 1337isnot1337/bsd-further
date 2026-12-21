@@ -11,8 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Classic
 open CongruenceSubgroup ModularForm UpperHalfPlane MatrixGroups
-open OAI.NumberTheory.Transcendence.MixedTate.Modular
-open OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve
 open Auto
 
 namespace Music

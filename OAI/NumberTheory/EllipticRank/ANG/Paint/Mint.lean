@@ -22,8 +22,6 @@ variable {k : Sector ι} {f : Face ι} {m : ℕ} [NeZero m]
 
 variable [Spectrum.WAPI] {τ : E.lex.Trace} {X : Exact E.Ω}
 
-open Spectrum
-
 variable [Finite A] [IsGalois ℚ E.K]
 variable {I : Type} [Finite I] {T : SKU E.K A} {r s fee : ℝ}
 

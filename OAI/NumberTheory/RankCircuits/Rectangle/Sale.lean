@@ -9,8 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square
 
-open NSA Growth
-
 open NumberField DeskTheory Sharp
 
 namespace Sale

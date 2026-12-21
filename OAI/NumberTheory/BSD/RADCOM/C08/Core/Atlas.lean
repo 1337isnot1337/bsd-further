@@ -14,8 +14,6 @@ using scaled length valuation at evaluations. Projection along shorter
 duration induces contraction of these lattices.
 -/
 
-set_option maxHeartbeats 60000
-
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rotor
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology

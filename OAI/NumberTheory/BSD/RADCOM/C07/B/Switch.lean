@@ -9,8 +9,6 @@ public section
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
-open Sheet
-
 universe u
 
 class SpectralSwitch : Prop where

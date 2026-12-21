@@ -7,8 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Jet
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.API
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
 
-set_option maxHeartbeats 80000
-
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.JetProof
 
@@ -254,8 +252,6 @@ private lemma prism : ∃ f, Prism E w R W σs x t f := by
     iu.mono.cancel (by wt) (by wt) he
   refine ⟨f, ⟨hf, ?_, ?_⟩, ?_, ?_⟩
   · intro j k hne
-    have hj := hf j
-    have hk := hf k
     apply ext (by wt) (by wt)
     have hn : (j.1,j.2) ≠ (k.1,k.2) := hne
     rwₒ [← comp_assoc, e, comp_assoc, e, ← comp_assoc,
@@ -281,7 +277,6 @@ private lemma prism : ∃ f, Prism E w R W σs x t f := by
     refine ⟨_, g ⊚ untag W t w, semi_shift W none _ (plane_neutral W b), by wt, ?_, ?_⟩
     · rwₒ [W.η.arr_compT, eg, ← sprout, ker_sprout W t ∅ hp hb']
     · intro j hd
-      have := hf j
       rwₒ [Place.redArr_comp, comp_assoc, e, ← comp_assoc, hk _ _ hd, zero_comp,
         hu.src]
 

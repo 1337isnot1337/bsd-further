@@ -4,8 +4,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Settle
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Legacy
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Inner

@@ -13,8 +13,6 @@ open scoped Classical
 
 variable {T : Tower} {C : Sheet} {k : Kinds}
 
-open Filter Topology
-
 variable {d : Dial k} {s : Finset ℕ} {W : Grid T C} {V : ℕ → Grid T C} [C.Length] [C.Linear KB]
 
 /-- A sequence of thin modifications of a ready grid. -/

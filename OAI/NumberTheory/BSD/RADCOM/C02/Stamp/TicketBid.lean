@@ -25,8 +25,6 @@ open OAI.NumberTheory.HeckeWeil.T
 open scoped Classical
 open OAI.NumberTheory.BSD.RADCOM.Layout
 
-open scoped Topology
-
 namespace OAI.NumberTheory.BSD.RADCOM.Stamp
 
 variable

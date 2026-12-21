@@ -12,7 +12,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Geo
 
 open MeasureTheory Filter Topology Set
-open scoped CompactlySupported
 
 variable {L H : Type} [CommGroup L] [TopologicalSpace L] [Group H] [TopologicalSpace H]
 

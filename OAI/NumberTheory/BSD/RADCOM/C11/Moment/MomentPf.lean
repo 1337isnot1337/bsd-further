@@ -9,8 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C05.EI.Cross
 # Assemble the moment comparison
 -/
 
-set_option autoImplicit false
-
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
 open Sheet Energy Filter MeasureTheory
 
@@ -33,7 +31,6 @@ private theorem Corridor.Valid.symm
     (Euler.tendsto_apply h.e_lim tendsto_const_nhds tendsto_const_nhds)
     (.of_forall fun i => (h.stage i).symm _ _)
 
-set_option synthInstance.maxSize 1024 in
 public theorem momentTheorem [ProbeTheorem] [ChamberTheorem] [PassageTheorem] [CorridorTheorem]
     : MomentTheorem where
   expected := by

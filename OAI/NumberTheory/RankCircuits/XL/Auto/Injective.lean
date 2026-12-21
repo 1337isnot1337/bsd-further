@@ -14,8 +14,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Auto
 
 open Nat (Primes)
-open Filter
-open scoped Topology
 
 lemma baer_of_divisible {R M : Type*} [Ring R] [IsPrincipalIdealRing R]
     [AddCommGroup M] [Module R M]

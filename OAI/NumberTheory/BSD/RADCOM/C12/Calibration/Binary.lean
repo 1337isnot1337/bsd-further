@@ -10,8 +10,6 @@ import Mathlib.Tactic.Module
 
 /-! # Binary domination for quaternion readings -/
 
-open CategoryTheory
-
 namespace OAI.NumberTheory.BSD.RADCOM.C12.CalBase
 open scoped Quaternion
 open Sheet Coh OAI.NumberTheory.HeckeWeil.AR

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Band
@@ -22,8 +23,6 @@ open Real (exp)
 variable {S : Scene} {L : Type} [NormedField L]
 
 open scoped Pointwise
-
-open Chip
 
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
   {z w : Sig S L α}
@@ -125,8 +124,6 @@ open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
-
-open Chip
 
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
   {z w : Sig S L α}
@@ -268,12 +265,9 @@ end OAI.NumberTheory.RankCircuits.Virtual.XWorld
 namespace OAI.NumberTheory.RankCircuits.Virtual
 
 open Spectrum Set Filter Topology
-open scoped Classical RealInnerProductSpace
 open Real (exp)
 
 variable {S : Scene} {L : Type} [NormedField L]
-
-open Chip
 
 variable {K α : Type} [Field K] [Finite α] [Nonempty α] {v : K →+* L} {W : XWorld S v α}
   {z w : Sig S L α}
@@ -291,7 +285,6 @@ lemma recover (hx : W.Eval x z) (hy : W.Eval y z)
   refine le_exp_slack fun ε he => ?_
   obtain ⟨i,hi⟩ := h.bounded
   obtain ⟨T,m⟩ := mesh F i (by cash : 0 < (ε/2)/(|y-x|+1))
-  let := W.ultra y
   refine m.use (glue (W.action y) F (W.val y z) _) h.cell hi ?_
   intro j hj V hV vu vj
   have osc (k) (hk : k ∈ V) : |(y-x)*(k.fst - j.a)| ≤ ε/2 := by

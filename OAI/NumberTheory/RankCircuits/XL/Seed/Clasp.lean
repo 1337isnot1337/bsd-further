@@ -7,8 +7,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Defect
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
 
-open scoped Classical
-
 namespace Dance
 
 /-! Two counting devices for finite-group defects. -/

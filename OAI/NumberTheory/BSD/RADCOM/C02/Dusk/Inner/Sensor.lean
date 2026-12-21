@@ -5,8 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Core
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Pair
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Piece
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Inner

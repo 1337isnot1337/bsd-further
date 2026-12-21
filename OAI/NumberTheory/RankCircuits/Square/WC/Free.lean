@@ -11,8 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX HX.Obj
 
-set_option synthInstance.maxSize 4096
-
 namespace Curve
 
 /-- Free rolling bars. -/

@@ -6,8 +6,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Lookup.Rep
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR.Player
 
-set_option synthInstance.maxSize 4096
-
 namespace Reel
 
 open Equiv

@@ -12,8 +12,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 
-open Sheet
-
 local notation "D" => WallDom.rat
 
 /-- Window width as deviation. -/

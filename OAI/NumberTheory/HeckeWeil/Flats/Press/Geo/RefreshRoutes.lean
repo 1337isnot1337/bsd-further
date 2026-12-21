@@ -5,8 +5,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Refresh
 
 /-! # Verify refresh routing -/
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 

@@ -7,8 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Defs
 
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Place
 
-open Sheet
-
 variable {W : Coh} (v : W.Place)
 
 def LocalIso (f : W.C.Arr) : Prop := ∀ d, 0 ≤ d → (v.redArr d f).Iso

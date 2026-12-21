@@ -10,9 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Signs
 -/
 
 noncomputable section
-open MeasureTheory Filter
-open scoped ENNReal NNReal RealInnerProductSpace
-open Topology
 open OAI.NumberTheory.BSD.RADCOM OAI.NumberTheory.BSD.RADCOM.Gauss
 open scoped Matrix Matrix.Norms.Frobenius
 

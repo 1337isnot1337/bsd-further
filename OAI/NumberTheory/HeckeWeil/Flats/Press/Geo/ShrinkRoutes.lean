@@ -5,8 +5,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Shrink
 
 /-! # Verify paths and routing for shrink -/
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 

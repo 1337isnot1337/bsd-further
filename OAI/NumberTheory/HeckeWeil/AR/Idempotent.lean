@@ -16,9 +16,6 @@ Their squared distances are `d1`.
 noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
-open Set Filter MeasureTheory
-open scoped ENNReal Topology
-
 variable {X : Type*} [BTCone X] {x y : X}
 
 lemma isInd_zero : IsInd (0 : X) := ⟨le_rfl, anchor_nonneg zero_le_one, by simp⟩

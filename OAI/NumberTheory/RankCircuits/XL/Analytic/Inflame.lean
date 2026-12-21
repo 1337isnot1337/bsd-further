@@ -15,9 +15,7 @@ namespace OAI.NumberTheory.RankCircuits.XL.Analytic
 
 open Auto FieldChart
 open Nat (Primes)
-open UpperHalfPlane Filter
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic MCurve
-open scoped Manifold
 
 variable [Weighted] [Germs]
 

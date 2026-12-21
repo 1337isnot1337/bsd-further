@@ -7,12 +7,10 @@ public import Mathlib.LinearAlgebra.Matrix.Defs
 /-! Finite column objects (powers). -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 variable {C : Sheet} {ι κ : Type*}
-open scoped Classical
 
 namespace Ob
 

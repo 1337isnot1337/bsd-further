@@ -8,8 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Gal
 
-open North
-
 variable {p : Nat.Primes}
 
 /-- At most p^n elements. -/

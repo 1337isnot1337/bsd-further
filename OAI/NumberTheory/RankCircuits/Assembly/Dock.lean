@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -15,10 +16,6 @@ open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
 variable [PlaceAPI] {z : Archive}
 
-set_option synthInstance.maxSize 4096
-
-
-open ScaleSeq
 
 omit [PlaceAPI] in
 private theorem trim {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} (gg : g < G)

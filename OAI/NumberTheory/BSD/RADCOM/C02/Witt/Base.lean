@@ -3,8 +3,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.WBase
 
-set_option autoImplicit false
-
 noncomputable section
 @[expose] public section
 

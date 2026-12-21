@@ -12,7 +12,6 @@ It specializes under grid maps as expected.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
@@ -60,7 +59,6 @@ theorem induction_ringHom
         : ∀ (g : (∀ i, R i) →+* S) (h : ∀ a, g (algebraMap A _ a) = φ a),
           motive _ (show Grid R ((LR.self S).restrict φ) from ⟨g, h⟩) from
       aux f.toRingHom f.commutes
-    clear f
     intro g h
     have e : φ = g.comp (algebraMap A _) := RingHom.ext fun a => (h a).symm
     subst φ

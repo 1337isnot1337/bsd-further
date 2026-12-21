@@ -10,7 +10,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Carpet
@@ -21,7 +20,6 @@ variable {A B Z : S.Obj}
 
 namespace Operations
 
-open OAI.NumberTheory.HeckeWeil.AR
 variable (h : F.Simulation)
 
 theorem realizes [C.Tensor] [C.Rectangle] (e : (ops h).Extended h.wires) : P.Realizes F where

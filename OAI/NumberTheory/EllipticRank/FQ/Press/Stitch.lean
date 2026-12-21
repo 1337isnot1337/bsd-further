@@ -4,11 +4,9 @@ public import OAI.NumberTheory.EllipticRank.FQ.Press.Slab
 
 @[expose] public section
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
 
 namespace OAI.NumberTheory.EllipticRank.Press.Slab
 open Gems OAI.NumberTheory.RankCircuits.Flow
-set_option synthInstance.maxSize 4096
 
 variable {W : Type} {α : W → Type} {P : Ports} {x y : Slab α}
 

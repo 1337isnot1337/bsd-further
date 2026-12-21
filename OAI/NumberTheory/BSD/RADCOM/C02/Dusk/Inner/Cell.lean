@@ -3,8 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Settle
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Inner

@@ -4,13 +4,8 @@ module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.ShrinkMove
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.RefreshMove
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Press.Geo
 

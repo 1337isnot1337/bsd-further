@@ -13,7 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.PF
 
 open Set Filter Topology
-open OAI.NumberTheory.Transcendence.Tensor
 
 /-- Single state with price, at inverse temperature `k/t`. -/
 structure State (S : Scene) {L : Type} [Field L] (v : AbsoluteValue L ℝ) (na : Bool) (k : ℝ) where

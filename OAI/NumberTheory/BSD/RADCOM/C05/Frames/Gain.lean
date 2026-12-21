@@ -7,9 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Score
 @[expose] public section
 noncomputable section
 
-open Filter
-open scoped RealInnerProductSpace Topology
-
 namespace OAI.NumberTheory.BSD.RADCOM.Frames
 
 open OAI.NumberTheory.BSD.RADCOM.Gauss OAI.NumberTheory.RankCircuits.Growth

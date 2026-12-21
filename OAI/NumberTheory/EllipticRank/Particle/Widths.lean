@@ -6,10 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Particle.Scatter
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Particle
 
-open OAI.NumberTheory.RankCircuits.NSA
-open Finset
-open scoped Classical
-
 namespace Game
 
 variable (g : Game)

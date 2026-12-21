@@ -4,9 +4,7 @@ public import OAI.NumberTheory.EllipticRank.Apex.Bank.API
 public import OAI.NumberTheory.EllipticRank.Apex.Bank.Ticket
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
-open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex
 
@@ -25,8 +23,6 @@ variable {K P α : Type} [Field K] [NormedField P] [Finite α] [Nonempty α] {v 
 variable {W : XWorld S v α} {T : Theater S v α}
 
 variable {N : Lens J}
-
-open Topology
 
 /-- Bank for one engine's endpoint prices: send tune error to zero. -/
 lemma earn_literal (good : J.Good) (fit : J.Fits L) (e : Hydro T.E)

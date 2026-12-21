@@ -11,11 +11,8 @@ Used for horizontal frames and literal multipliers etc.
 -/
 
 public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.Curve
-
-open AG
 
 /--
 Finiteness for width sections even on arbitrary axes.

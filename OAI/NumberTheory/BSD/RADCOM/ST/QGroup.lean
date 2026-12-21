@@ -12,8 +12,6 @@ Basic API for closed subgroups of the unit quaternions and their Haar probabilit
 
 @[expose] public noncomputable section
 
-set_option autoImplicit false
-
 open scoped Quaternion
 open MeasureTheory
 

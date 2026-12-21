@@ -3,12 +3,10 @@ module
 public import OAI.NumberTheory.RankCircuits.Square.RowHt
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 
 namespace OAI.NumberTheory.RankCircuits.Square.Uke
-set_option synthInstance.maxSize 4096
 
 open Matrix
 variable (K : Type) [Field K] (n : ℕ)

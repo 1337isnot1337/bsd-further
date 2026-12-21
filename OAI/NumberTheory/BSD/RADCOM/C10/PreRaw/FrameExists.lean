@@ -16,8 +16,6 @@ public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet C11 Word
 
-set_option linter.unusedSectionVars false
-
 namespace Pr
 variable {N G : Sheet} {Φ : N.Map G} {M : G.Ob} {C C' I : Type} [Fintype C] [Fintype C'] [Fintype I]
 

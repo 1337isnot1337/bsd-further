@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open Filter Real
 open NSA Growth
-open scoped Topology
 
 
 /-- Dividing [0,d] into n equal arcs. -/
@@ -32,7 +31,6 @@ abbrev I := HFin P.n
 @[internal] def ℓ : ℝˢ := std P.d / (P.n:ℝˢ)
 
 lemma npos : 0 < (P.n:ℝˢ) := by
-  have : 0 ≤ (P.n:ℝˢ) := by standardize; positivity
   trop [P.inf]
 
 lemma short : 0 < P.ℓ ∧ P.ℓ ≺ 1 := by

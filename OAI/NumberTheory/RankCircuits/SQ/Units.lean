@@ -14,8 +14,6 @@ namespace OAI.NumberTheory.RankCircuits.SQ
 open Square Module Real NumberField
 open scoped Classical
 
-set_option synthInstance.maxSize 4096
-
 theorem two_units {R : Type*} [CommRing R] [Finite R] (h : IsUnit (2 : R)) (a : R)
     : ∃ u v : Rˣ, (u : R) + (v : R) = a := by
   obtain ⟨n, m, lt, e⟩ : ∃ n m : ℕ, n < m ∧ (a - 1) ^ n = (a - 1) ^ m := by

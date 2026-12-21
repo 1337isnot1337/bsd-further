@@ -7,8 +7,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Discount
 
 /-! # Compose the shrink certificate -/
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 

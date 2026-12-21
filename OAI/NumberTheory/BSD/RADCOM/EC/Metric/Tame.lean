@@ -18,8 +18,6 @@ will also ask for a rigidified isometry along doubling.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 
-open CategoryTheory Space
-
 variable {X Y : Space KB}
 
 /-- Logarithmic weights for fiber frames. -/

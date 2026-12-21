@@ -10,9 +10,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Generation
 
-open Sheet
-open scoped Classical
-
 /-- Wall domain. -/
 abbrev wd (k : Kinds) (s : Finset ℕ) := k.dom s true
 

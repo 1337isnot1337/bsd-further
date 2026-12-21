@@ -15,8 +15,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 
-open Sheet OAI.NumberTheory.HeckeWeil.AR
-
 variable {W : Coh} {S : GoodSet} {G : QGroup} (F : PhaseRF W S G)
 
 /-- The kernel datum on a phase RF tape. -/

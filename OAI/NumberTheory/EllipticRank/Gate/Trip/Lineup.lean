@@ -9,8 +9,6 @@ public import OAI.NumberTheory.EllipticRank.IPC.Expedition
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gate
 
-open Gems Apex
-
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
 open Flow (Test)
 open LEX LEX.Env LEX.Env.Trace
@@ -19,8 +17,6 @@ open Wind hiding Chart
 open scoped Classical
 
 open Theater Frame
-
-open OAI.NumberTheory.RankCircuits.Spectrum
 
 open IPC
 namespace Script.Play

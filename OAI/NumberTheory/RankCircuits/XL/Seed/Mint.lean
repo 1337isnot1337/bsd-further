@@ -7,8 +7,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Clasp
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
-open NumberField
-open scoped Classical
 
 open Dance
 namespace Breath

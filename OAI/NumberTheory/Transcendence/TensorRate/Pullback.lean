@@ -173,7 +173,6 @@ when sites collide or approach the boundary of a convex patch.
 
 namespace DiagonalPrice
 
-open Filter Set
 open scoped Classical Topology
 section
 
@@ -245,7 +244,6 @@ noncomputable section
 
 section
 
-open Filter
 open scoped Topology Classical
 
 variable

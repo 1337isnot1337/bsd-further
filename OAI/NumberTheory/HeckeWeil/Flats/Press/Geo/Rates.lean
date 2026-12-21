@@ -5,8 +5,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Energy
 
 /-! # Convert price certificates to retention bounds -/
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 
@@ -108,7 +106,6 @@ lemma W' :
     sum_ow _ _ bill.valid, sum_const, card_univ, nsmul_eq_mul]
   rw [← N, mul_left_comm (N f p)]
   have := r0 bill
-  have := bill.g0
   gcongr 5
   -- Bound occupied drift sum and scale sum.
   · apply mul_le_mul_of_nonneg_left _ bill.g0

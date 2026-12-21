@@ -24,7 +24,6 @@ import OAI.NumberTheory.EllipticRank.Shield.Main
 
 namespace OAI.NumberTheory.EllipticRank.Down
 open OAI.NumberTheory.RankCircuits NSA Growth Square Assembly
-set_option synthInstance.maxSize 4096
 
 public theorem arithmetic
     [PlaceAPI] [SQ.Soundness] [SQ.Tight] [SQ.PassagePlus] [SQ.Eng.Engine]

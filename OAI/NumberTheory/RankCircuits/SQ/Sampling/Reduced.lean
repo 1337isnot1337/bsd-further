@@ -8,9 +8,6 @@ public import Mathlib.RingTheory.Artinian.Module
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Sampling
 
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
-
 section Pi
 
 variable {I : Type*} {F : I → Type*} [∀ i, Field (F i)]

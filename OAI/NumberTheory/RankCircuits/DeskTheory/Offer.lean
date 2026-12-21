@@ -11,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open NumberField Filter Spectrum
-open scoped Topology
 
 variable {K : Type} [Field K] [NumberField K] {S : Scene} {α β : Type}
 variable {p : Nat.Primes}

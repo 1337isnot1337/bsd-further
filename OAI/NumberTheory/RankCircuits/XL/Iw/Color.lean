@@ -76,7 +76,6 @@ end
 local notation "O" => ℤ_[p]
 local notation "q" => ((p.val : O) ^ 2)
 
-set_option maxHeartbeats 400000 in
 lemma entries_prism (v) :
     entries (prism p v) = entries 1 + q • tint O q v := by
   funext i; fin_cases i <;>
@@ -84,7 +83,6 @@ lemma entries_prism (v) :
 
 lemma half_exists (hp : 3 ≤ p.val) : ∃ h : O, 2 * h = 1 := by
   have u : IsUnit (2 : O) := by
-    norm_cast
     simpa using (padic_isUnit_natCast p 2).mpr (Nat.not_dvd_of_pos_of_lt (by decide) hp)
   exact u.exists_right_inv
 

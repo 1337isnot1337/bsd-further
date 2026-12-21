@@ -33,8 +33,6 @@ theorem finite_tests
   exact (mem _ v).mp (e.symm ▸ (mem s v).mpr hv) i (Finset.mem_insert_self ..)
 
 open CongruenceSubgroup ModularForm UpperHalfPlane MatrixGroups
-open OAI.NumberTheory.Transcendence.MixedTate.Modular
-open OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurve
 
 namespace Tone
 

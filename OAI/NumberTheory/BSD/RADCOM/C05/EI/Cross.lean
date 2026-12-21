@@ -298,7 +298,5 @@ theorem Ineq.test (h : d.Ineq e) {X Y : Form v} (hX : 0 ≤ X) (hY : 0 ≤ Y)
   simpa only [side_test, cross_test, Prod.mk_add_mk, add_zero] using
     h.pure (f := Empty.elim) (a := (X, 0)) (b := (Y, 0)) (fun i => i.elim) ⟨hX, le_rfl⟩ ⟨hY, le_rfl⟩
 
-variable {e' : Euler v}
-
 end Deg
 end OAI.NumberTheory.BSD.RADCOM

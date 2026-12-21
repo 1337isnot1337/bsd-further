@@ -12,8 +12,6 @@ open OAI.NumberTheory.HeckeWeil AR G
 
 open OAI.NumberTheory.BSD.RADCOM.C02
 
-open OAI.NumberTheory.Transcendence.Schanuel.CAT
-
 variable {H : Hall} {d i j : Slots}
 
 lemma RowMap.trim_eq {f : H.Pt i → H.Pt j} (hf : RowMap f) (z x) :

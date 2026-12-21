@@ -10,7 +10,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve.RowAux
 
 open Real AG
 open OAI.NumberTheory.RankCircuits.EC (Pt)
-set_option autoImplicit false
 
 variable {E : Curve} {n : ℕ}
 
@@ -45,7 +44,6 @@ private lemma scale (E : Curve) (F : NF) (S : Finset Nat.Primes)
   let c := fee F (S ∪ T)
   have hc : 0 ≤ c := fee_nonneg ..
   let D := log 2 + K + (K+B)*T.card + c
-  have hl : 0 ≤ log 2 := log_nonneg (by norm_num)
   refine ⟨D, by unfold D; positivity, ?_⟩
   intro P hp n hn
   let a := -((n : ℝ) • E.lheight P) - (K + B * √n) • penalty T
