@@ -539,7 +539,6 @@ import OAI.NumberTheory.HeckeWeil.AR.Revaluation
 import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 import OAI.NumberTheory.HeckeWeil.AR.Transverse
 import OAI.NumberTheory.HeckeWeil.G.ResetProof
-import OAI.NumberTheory.HeckeWeil.T.Proof
 import OAI.NumberTheory.RankCircuits.Place.Complete
 import OAI.NumberTheory.ShaFiniteness.Thermal.Packing
 
@@ -615,15 +614,6 @@ theorem Join.JetRowThm : JetRowThm :=
 theorem Join.HW.AR.TransverseAPI.{u} : HeckeWeil.AR.TransverseAPI.{u} :=
   from_providers HeckeWeil.AR.transverseAPI
 
-theorem Join.HW.T.GetsAPI : HeckeWeil.T.GetsAPI :=
-  from_providers HeckeWeil.T.API.toGetsAPI HeckeWeil.T.api
-
-theorem Join.HW.T.WidthAPI : HeckeWeil.T.WidthAPI :=
-  from_providers HeckeWeil.T.API.toWidthAPI HeckeWeil.T.api
-
-theorem Join.HW.T.ScoreAPI : HeckeWeil.T.ScoreAPI :=
-  from_providers HeckeWeil.T.API.toScoreAPI HeckeWeil.T.api
-
 theorem Join.Dusk.CellAPI : Dusk.CellAPI :=
   from_providers Dusk.Inner.cells Witt.rowAPI Witt.transferAPI
 
@@ -648,10 +638,9 @@ theorem Join.CT.TradeAPI : CT.TradeAPI :=
     CT.produce Join.Dusk.BranchAPI Dusk.digit_api Join.Dusk.CellAPI Join.CT.SlideAPI
 
 theorem Join.CT.ArithmeticAPI : CT.ArithmeticAPI :=
-  @CT.arithmeticAPI TPM.supply (@TPM.LandingProof.provide Join.HW.T.ScoreAPI) Stamp.coldTransfer
+  @CT.arithmeticAPI TPM.supply TPM.LandingProof.provide Stamp.coldTransfer
     Join.Rostrum.MarketTheorem
-    (@CT.Deliver.delivery Join.HW.T.ScoreAPI Join.CT.TradeAPI Charge.charge
-      (@Stamp.ticketRegularity Join.HW.T.ScoreAPI Join.HW.T.WidthAPI Join.HW.T.GetsAPI))
+    (@CT.Deliver.delivery Join.CT.TradeAPI Charge.charge Stamp.ticketRegularity)
     Join.CT.TradeAPI Join.Dusk.BranchAPI Join.CT.SlideAPI
 
 theorem Join.Rays.Material : Rays.Material :=
@@ -661,8 +650,7 @@ theorem Join.Rays.Material : Rays.Material :=
     Dusk.Inner.residues Dusk.pay_api Dusk.provideAskCopy Dusk.Down.askCostService
 
 theorem Join.C02.Opening : C02.Opening :=
-  from_providers CT.opening Sep.victoryAPI Sep.panelAPI Join.HW.T.GetsAPI Join.HW.T.WidthAPI
-    Join.HW.T.ScoreAPI HeckeWeil.T.API.toVolAPI HeckeWeil.T.api HeckeWeil.T.API.toStripAPI
+  from_providers CT.opening Sep.victoryAPI Sep.panelAPI
     Sep.Hall.segment_api Join.CT.ArithmeticAPI Print.printers Print.Table.factory
     Moment.Glue.api Moment.momentGoal HeckeWeil.AR.displAPI HeckeWeil.AR.revalAPI
     HeckeWeil.AR.productDisplAPI PP.Target.realizes Print.saneGoal Stamp.transfer

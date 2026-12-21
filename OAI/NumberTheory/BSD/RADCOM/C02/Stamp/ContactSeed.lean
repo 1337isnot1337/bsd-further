@@ -121,7 +121,7 @@ lemma tag (h : ∀ t, (g t).In {D.spot a}) :
     rw [mul_one, ← Hom.relabel_symm]
     exact (perm_T ..).symm
 
-variable {S} [ScoreAPI] [WidthAPI]
+variable {S}
 
 lemma floor (E : Hand s D) (ha : 0 < a) (h : ∀ t, (g t).In {D.spot a}) :
     E.floor a (scroll S L g).pile = E.price (scroll S L g).pile := by

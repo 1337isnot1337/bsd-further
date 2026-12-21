@@ -2,8 +2,8 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.LatticeGoal
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Bare
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Banner
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Center
@@ -86,12 +86,11 @@ open Real (exp)
 
 variable {K τ : Type} [Field K]
 
-lemma pin [ScoreAPI] [WidthAPI] {C : Tariff K} (na : ¬ C.arch) (P : Price Site C)
+lemma pin {C : Tariff K} (na : ¬ C.arch) (P : Price Site C)
     {v : Plane} {J : ℝ} (hv : ‖v‖ = 1) (hJ : 0 < J) (g : Rot K A)
     (i : I) (h : (g.left i).transpose * g.right i = 1) (b c : Levels A) :
     Gen.pin P ((array g.left (-b) i).move (· - J • v)) (array g.right c i) =
       soft J (fun j => ↑(c i j - b i j)) := by
-  let := C.full_of_nonarch na
   let z := Gen.traceProd ((array g.left (-b) i).move (· - J • v)) (array g.right c i)
   have hz (j k : A i) : z.T () (j,k) = if j = k then 1 else 0 := by
     change ∑ᶠ r, g.left i r j * g.right i r k = _
@@ -198,7 +197,7 @@ lemma fairL (hb : Bdd S b) : (F.bare A).Fair (g.l F b) := by
   obtain ⟨t,k⟩ := deck_le F g.left (h.mono fun _ p => p.2.2) hb'
   exact ((F.bare A).fair_o.lift t).down k
 
-variable [ScoreAPI] [WidthAPI] {ribbon : Ribbon s D} {F} (z : F.Tested ribbon)
+variable {ribbon : Ribbon s D} {F} (z : F.Tested ribbon)
 include z
 
 omit [F.Works] in
@@ -268,7 +267,7 @@ lemma mean (hb : Bdd S b) (hc : Bdd S c) {x : ℝ}
   exact mean_le v z hc hb (by simpa [← Finset.expect_neg_distrib] using h.neg)
 
 -- As in Rays.Peal.
-omit v z [ScoreAPI] [WidthAPI] in
+omit v z in
 open Real in
 lemma cosh_bound (x : ℝ) : 2 + x^2 ≤ exp x + exp (-x) := by
   have e : (|x|/2)^2 ≤ sinh (|x|/2) ^ 2 :=
@@ -357,7 +356,7 @@ end OAI.NumberTheory.BSD.RADCOM.Print.Rot
 
 namespace OAI.NumberTheory.BSD.RADCOM.Print
 open OAI.NumberTheory.HeckeWeil
-public theorem apartment [T.ScoreAPI] [T.WidthAPI] [AR.StrikeAPI] [AR.DisplAPI.{1}]
+public theorem apartment [AR.StrikeAPI] [AR.DisplAPI.{1}]
     : LatticeGoal where
   rot test _ v := Rot.laws v test
 

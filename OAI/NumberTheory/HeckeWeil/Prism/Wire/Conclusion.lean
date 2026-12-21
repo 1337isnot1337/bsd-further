@@ -15,13 +15,6 @@ variable (v : Studio R)
 /-- Universal comparison constant. -/
 def universal := 42 + 2 * (10 + 3 * tiltError) * moment
 
-lemma universal_nonneg : 0 ≤ universal := by
-  unfold universal
-  have := moment_nonneg
-  unfold tiltError
-  positivity
-
-variable [WidthRules] [Price.ScoreRules] [Law.VolRules]
 variable (P : Price Site (Tariff.cold ℚ))
 
 lemma wire_pair (pos : 0 < v.W) {x y : Plane} (hx : v.Covers x) (hy : v.Covers y) :
@@ -42,18 +35,5 @@ lemma wire :
     simp [b, ← e]
   · rw [abs_le]
     constructor <;> linarith [v.wire_pair P pos v.self v.home, v.wire_pair P pos v.home v.self]
-
-instance wireAPI : WireAPI where
-  vol_sub_call := by
-    refine ⟨2 * universal, mul_nonneg (by norm_num) universal_nonneg, ?_⟩
-    intro R fin ne P a
-    let := Fintype.ofFinite R
-    let v : Studio R := ⟨a⟩
-    have h := v.wire P
-    rw [V, quote_call _ (sqrt_nonneg _)] at h
-    refine h.trans_eq ?_
-    unfold b D L d
-    rw [v.W_eq]
-    ring
 
 end OAI.NumberTheory.HeckeWeil.Prism.Wire.Studio

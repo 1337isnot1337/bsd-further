@@ -66,7 +66,7 @@ private lemma integrable (hx : x.Good) (y : QBox i (D.Let L)) :
     integrableOn_zero.congr_fun (fun _ h => (tail sound hx _ (le_of_lt h)).symm)
       measurableSet_Ioi⟩
 
-public lemma Sound.leaf [Law.VolRules] {f : Sep.Fare}
+public lemma Sound.leaf {f : Sep.Fare}
     (dom : ∀ z : QBox i (D.Let L), z.Good → f.w z ≤ b.weigh L i z)
     (hx : x.Good) (hy : y.Good) {g : ℝ} (hg : 0 ≤ g)
     (gain : (b.weigh L i x + b.weigh L i y) / 2 + g ≤ f.w (x.concat y)) :

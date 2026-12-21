@@ -105,7 +105,7 @@ lemma Calibration.mono (m : Calibration) {J} (hJ : 0 < J) (h : 0 ≤ m.factor J)
 lemma Calibration.plus (m : Calibration) (J x y) :
     m.score J (x+y) = m.score J x + m.factor J * (J*y) := by unfold score; ring
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI] [Shear.Estimate]
+variable [Shear.Estimate]
 
 namespace Rise
 
@@ -116,7 +116,7 @@ def score
     : ℝ :=
   c.score (T.clock.J n) (((g.sweep m).band i).adj T long v l (.move e t n))
 
-omit [WidthAPI] [GetsAPI] [Shear.Estimate] in
+omit [Shear.Estimate] in
 lemma score_step (g : Rise T k) (h : T.Ready) (e : E) (c : Calibration)
     (t n m i v l) (hc : 0 ≤ c.factor (T.clock.J n)) :
     g.score e c true t n m (i+1) v l ≤ avg R i (g.score e c false t n m i)

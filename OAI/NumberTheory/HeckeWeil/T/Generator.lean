@@ -66,13 +66,6 @@ def Fs (C : Tariff K) (s : X → ℝ) (T : X → K) : ℝ :=
 def toll {Y : Type} (C : Tariff K) (s : X → ℝ) (t : Y → ℝ) (A : Matrix Y X K) : WithBot ℝ :=
   C.charge (⨆ x, C.Fs t (mv A x) / C.Fs s x)
 
-/--
-Tariff hypothesis for the generator/score API. In the ultra case no extra
-conditions; trivial valuation is allowed.
--/
-class Full (C : Tariff K) : Prop where
-  full : C.arch → ∃ e : K ≃+* ℂ, ∀ a, ‖e a‖ = C.abv a
-
 end Tariff
 
 namespace Price

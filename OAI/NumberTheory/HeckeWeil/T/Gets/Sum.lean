@@ -47,6 +47,24 @@ lemma k_sum (na : ¬ C.arch) (hg : g.In s) (hh : h.In s)
     Gets C r s (c + 2 * C.unit r s * Real.log (Nat.card I)) g h :=
   k_branches na hh p (k_merge na hg T he)
 
+alias refl := k_refl
+alias mono := k_mono
+alias weaken := k_weaken
+alias trans := k_trans
+alias shift := k_shift
+alias prod := k_prod
+alias rows := k_rows
+alias left := k_left
+alias piece := k_piece
+alias iso := k_iso
+alias scale := k_scale
+alias zero := k_zero
+alias face := k_face
+alias fork := k_fork
+alias of_branch := k_of_branch
+alias of_sum := k_sum
+alias hub := k_hub
+
 end Gets
 end Gen
 

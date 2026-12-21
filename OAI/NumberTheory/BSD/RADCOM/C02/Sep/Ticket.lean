@@ -31,7 +31,7 @@ lemma base_range : r.base.Range (-r.M) := by
     (spreads_shift_units _ _ _).mono (le_concat_right _ _)⟩
   intro c; change 0 + -r.M ≤ 0; linarith [r.M_pos]
 
-lemma base_w [Price.ScoreRules] [Law.VolRules] (f : Fare) : 0 ≤ f.w r.base := by
+lemma base_w (f : Fare) : 0 ≤ f.w r.base := by
   rw [← f.w_outer r.E]
   exact f.w_mono (full_outer _) (le_concat_left _ _)
 
@@ -110,8 +110,6 @@ lemma invol (h : t.g = t.g.symm) : ((t.T 0).mix t.g).shift (-t.s) ≤ t.T 0 := b
     exact (shift_mono le_rfl (show -t.s + -t.s ≤ 0 by linarith [t.nn])).trans
       (shift_zero _).le
   · intro c; change 0 + -r.M + -t.s ≤ -r.M; linarith [t.nn]
-
-variable [Price.ScoreRules] [WidthAPI] [VolAPI] [StripAPI]
 
 lemma bound {f : Fare} (hf : f.h = r.h) (q : ℝ) :
     r.Bound t.k t.s q (f.w (t.T q)) := by

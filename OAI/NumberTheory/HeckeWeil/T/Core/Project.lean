@@ -136,19 +136,6 @@ lemma pure_upper {L : Layout E X} {T : X → K} (hT : L.Pure T) :
 lemma atom_upper (a : E) (T : X → K) : p.val (Layout.atom a X) T ≤ C.mass T :=
   h.pure_upper (Layout.at_atom a T).pure
 
-lemma atom [C.Full] (a : E) (T : X → K) : p.val (Layout.atom a X) T = C.mass T := by
-  apply le_antisymm (h.atom_upper ..)
-  by_cases ht : T = 0
-  · simp [ht]
-  obtain ⟨U, hu, he⟩ := C.exists_norming ht
-  let A : Matrix Unit X K := Matrix.of fun _ x => U x
-  have hf : C.feeOp A ≤ C.mass U :=
-    C.feeOp_rows (fun _ _ _ _ _ => rfl) fun _ => le_rfl
-  apply (WithBot.add_le_add_iff_left (show C.mass U ≠ ⊥ by simpa)).mp
-  rw [he, add_comm]
-  exact (h.entry (Layout.atom a Unit) (mv A T) ()).trans
-    ((h.val_mv (.atom ..) T).trans (add_le_add le_rfl hf))
-
 end Rules
 
 end OAI.NumberTheory.HeckeWeil.T

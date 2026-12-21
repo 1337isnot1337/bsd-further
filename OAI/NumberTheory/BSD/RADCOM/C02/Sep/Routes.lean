@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Signal
-public import OAI.NumberTheory.HeckeWeil.T.GetsAPI
+public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
 
 /-!
@@ -76,7 +76,7 @@ lemma slices (r : Routes g) (a : A) (k : g.X) : g.T a k = ∑ i, r.slice i a k :
 
 def noise (s : Finset Plane) : ℝ := 0 + 2 * (Tariff.cold ℚ).unit 1 s * Real.log (Nat.card Bool)
 
-lemma compare (f : Fare) [Gen.GetsRules] [Law.VolRules] [Finite A] [Nonempty A]
+lemma compare (f : Fare) [Finite A] [Nonempty A]
     {s : Finset Plane} (hg : g.In s) (hh : h.In s)
     (r : Routes g) (t : Routes h) (hr : r.Flat) (ht : t.Flat)
     (he : ∀ i, r.view i = t.view i) :
@@ -185,13 +185,13 @@ lemma in_draw {m : S → Plane} {s : Finset Plane} (h : ∀ p, m p ∈ insert 0 
   by_contra he
   exact hq (by rintro p rfl; exact False.elim (he (by simpa using h p)))
 
-lemma midpoint [Law.VolRules] (f : Fare) (m n l : S → Plane)
+lemma midpoint (f : Fare) (m n l : S → Plane)
     (h : ∀ p, (2:ℝ)⁻¹ • m p + (2:ℝ)⁻¹ • n p = l p) :
     f.law.vol 1 (draw hv l) ≤ (2:ℝ)⁻¹ * f.law.vol 1 (draw hv m) +
       (2:ℝ)⁻¹ * f.law.vol 1 (draw hv n) := by
   replace h : (2:ℝ)⁻¹ • m + (2:ℝ)⁻¹ • n = l := funext h
   subst l
-  exact Law.vol_joint _ not_false _ (stencil_sep hv)
+  exact Law.v_joint _ _ not_false (stencil_sep hv)
     (.const 0) (.const 0) (.const 0) (tracks hv m).full m n (by norm_num)
     (by norm_num) (by norm_num) (by ext; simp)
 

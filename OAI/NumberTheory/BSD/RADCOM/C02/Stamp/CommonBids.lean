@@ -63,7 +63,7 @@ end baseChange
 
 variable {c : Cold D}
 
-lemma Spec.Common.ordinary [ScoreAPI] (h : s.Common c) (g : Card ℚ D L)
+lemma Spec.Common.ordinary (h : s.Common c) (g : Card ℚ D L)
     (p : Live S.u (fun _ => toField K g)) :
     s.ordinary D (fun _ => toField K g) = ↑(Money.cast s.u (c g)) := by
   rw [← Money.mk_cast.mpr (h g)]
@@ -93,7 +93,7 @@ lemma bid_mul (x y : Tile D) (s : Spec S) :
 
 def Safe (x : Tile D) (c : Cold D) (a : ℝ) : Prop := c (D.fan a id x.g) - rent a x.L ≤ x.v
 
-lemma safe_iff [ScoreAPI] (h : s.Common c) (x : Tile D) (a : ℝ) (p : (x.bid s).pile.Live) :
+lemma safe_iff (h : s.Common c) (x : Tile D) (a : ℝ) (p : (x.bid s).pile.Live) :
     (s.raw D).Safe a (x.bid s) ↔ x.Safe c a := by
   have q := h.ordinary (D.fan a id x.g) (show ((x.bid s).pile.tag a).Live from
     (Pile.live_tag ..).mpr p)
@@ -134,8 +134,6 @@ def raw (c : Cold D) : ℝ := q.r.raw c q.H
 
 def tile (v : ℝ) : Tile D := ⟨_, q.r.card ℚ q.H, q.base + v⟩
 
-variable [ScoreAPI] [WidthAPI]
-
 lemma base_eq (s : Spec S) :
     (q.ticket K I).baseCash s = Money.cast s.u q.base :=
   ((q.r.reed S).base q.pos).trans (s.mkMoney_const q.base)
@@ -159,13 +157,11 @@ end Quest
 def Ticket.total (t : Ticket D K I) (F : Hand s D) : Money s.u :=
   Money.cast s.u (t.adjusted F) + F.tax t.L
 
-def Bid.Accept (b : Bid s D) [ScoreAPI] (F : Hand s D) : Prop := F.price b.pile ≤ ↑b.val
+def Bid.Accept (b : Bid s D) (F : Hand s D) : Prop := F.price b.pile ≤ ↑b.val
 
 abbrev Quest.total (q : Quest D) (F : Hand s D) := (q.ticket K I).total F
 
 section
-
-variable [ScoreAPI] [WidthAPI] [GetsAPI]
 
 lemma Ticket.Valid.price_total {t : Ticket D K I} {b} (p : t.Valid S b) (F : Hand s D) :
     F.price (t.pile S) = ↑(t.baseCash s + t.total F) := p.price F
@@ -216,8 +212,6 @@ lemma Fair.maximize (h : Fair c a m) :
 
 def bid (s : Spec S) (o : Offer D) := (o.q.ticket K I).bid s o.v
 
-variable [ScoreAPI] [WidthAPI]
-
 lemma safe_iff (h : s.Common c) (l : List (Offer D)) (a : ℝ) :
     (s.raw D).Safe a (l.map (bid s)).prod ↔ (aggregate l).Safe c a := by
   have eq : (aggregate l).bid s = (l.map (bid s)).prod := by
@@ -264,7 +258,7 @@ structure Session (c : Cold D) (k : Contact D) where
 
 namespace Session
 
-lemma make [ScoreAPI] [WidthAPI] (h : s.Common c) (k : Contact D)
+lemma make (h : s.Common c) (k : Contact D)
     {a : ℝ} (ha : 0 < a) : ∃ z : Session c k, z.a = a := by
   have seed : Offer.Fair c a (Set.range (k.offer c ha)) := by
     rw [Offer.fair_iff h, ← Set.range_comp]
@@ -286,15 +280,11 @@ def quote (z : Session c k) (q : Quest D) : ℝ := sInf {v : ℝ | ⟨q,v⟩ ∈
 
 def tax (z : Session c k) (L : Layout τ) := z.quote (.ident D L)
 
-variable [ScoreAPI]
-
 /-- An acceptable marking step for this session. -/
 structure Holds (z : Session c k) (F : Hand s D) : Prop where
   common : s.Common c
   step : (s.raw D).Step z.a F
   upper (o) : o ∈ z.m → o.q.total F ≤ Money.cast s.u o.v
-
-variable [WidthAPI] [GetsAPI]
 
 lemma first [FanBound] [SliceAPI] (z : Session c k) (h : s.Common c) :
     ∃ F : Hand s D, z.Holds F := by

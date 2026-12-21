@@ -76,7 +76,7 @@ end Bid
 
 namespace Hand
 
-variable [ScoreAPI] {E : Hand s D} {a : ℝ} {m : Set (Bid s D)}
+variable {E : Hand s D} {a : ℝ} {m : Set (Bid s D)}
 
 def Safe (E : Hand s D) (a : ℝ) (b : Bid s D) : Prop := E.floor a b.pile ≤ ↑b.val
 
@@ -170,7 +170,6 @@ lemma Full.tight (h : Full E a m) (bad : b ∉ m) :
   · exact q _ (Nat.succ_pos n) _ hc
 
 section
-variable [WidthAPI]
 
 lemma Stage.unsafe_mul (stage : Stage E a)
     (hb : ¬ E.Safe a b) (hc : ¬ E.Safe a c) : ¬ E.Safe a (b * c) := by
@@ -214,7 +213,6 @@ lemma Full.up (h : Full E a m) (hx : (⟨x,u⟩ : Bid s D) ∈ m) (le : u ≤ v)
     (⟨x,v⟩ : Bid s D) ∈ m := by
   simpa using h.swap ((Swap.refl x).mono (sub_nonneg.mpr le)) hx
 
-omit [ScoreAPI] in
 lemma bot_le_of_eps {z : WithBot (Money s.u)} {v : Money s.u} (n : ℕ)
     (h : ∀ ε : ℝ, 0 < ε → z ≤ ↑(v + n • Money.cast s.u ε)) :
     z ≤ ↑v := by
@@ -343,8 +341,6 @@ lemma swap_zero (r : Read E a m f) (p : E.Swap a x y 0 ∧ E.Swap a y x 0) :
   · simpa using r.swap p.1
   · simpa using r.swap p.2
 
-variable [WidthAPI]
-
 lemma mul (r : Read E a m f) (x y : Pile S D) : f (x*y) = f x + f y := by
   by_cases h : (x*y).Live
   swap
@@ -373,7 +369,6 @@ lemma mul (r : Read E a m f) (x y : Pile S D) : f (x*y) = f x + f y := by
     sub_lt_iff_lt_add] at bad
   exact bad.le
 
-omit [WidthAPI] in
 lemma spectator (r : Read E a m f) (hx : x.Spectator) : f x = E.price x := by
   refine le_antisymm ?_ ((r.stage.le x).trans (r.lower x))
   rcases eq_or_ne (f x) ⊥ with h|h
@@ -415,7 +410,6 @@ lemma exists_hand (r : Read E a m f) : ∃ F : Hand s D, F.price = f := by
     exact (r.swap_zero (E.swap_erase a g.pile)).symm
 
 variable {F : Hand s D}
-omit [WidthAPI]
 
 lemma tight (r : Read E a m F.price) : Tight E F a := by
   intro x hx ε hε
@@ -454,7 +448,7 @@ structure Step (E : Hand s D) (a : ℝ) (F : Hand s D) : Prop where
   relay : F.Relay a
   picker : F.Picker
 
-lemma Admissible.extend [WidthAPI] (stage : Stage E a) (adm : Admissible E a m)
+lemma Admissible.extend (stage : Stage E a) (adm : Admissible E a m)
     (fund : ∀ n, m ⊆ n → Full E a n → Funded n) :
     ∃ F, Step E a F ∧ ∀ b ∈ m, F.price b.pile ≤ ↑b.val := by
   obtain ⟨n,sub,h⟩ := adm.maximize

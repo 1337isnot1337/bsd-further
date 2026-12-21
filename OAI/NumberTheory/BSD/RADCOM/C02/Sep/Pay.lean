@@ -133,7 +133,7 @@ end Pay
 
 open OAI.NumberTheory.HeckeWeil T QBox Filter
 
-variable (f : Fare) [Price.ScoreRules] [WidthAPI] [VolAPI]
+variable (f : Fare)
 
 private lemma replace_tail {A E : Type} [Finite A] [Finite E] [Nonempty A]
     {u : QBox A E} (hu : u.Full) (hw : f.w u = 0)
@@ -162,7 +162,7 @@ private lemma replace_tail {A E : Type} [Finite A] [Finite E] [Nonempty A]
   linarith [f.w_tag_le (hf.power J) ((x.perm p).power J)]
 
 /-- The crossed lower bound survives adding a tail of rapid cost decay. -/
-public lemma power_pay [Prism.WireAPI] [Gen.GetsRules]
+public lemma power_pay
     {E R : Type} [Fintype E] [Nonempty E] [Fintype R] [Nonempty R]
     (v : QBox (R × E × E) E)
     (he : f.h * √(log (Fintype.card E)) = 0.5)

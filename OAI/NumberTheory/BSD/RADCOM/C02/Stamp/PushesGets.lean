@@ -2,8 +2,8 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Card
-public import OAI.NumberTheory.HeckeWeil.T.GetsAPI
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 /-!
@@ -23,9 +23,8 @@ variable {K R : Type} [Field K] [Finite R] {C : Tariff K}
 variable {g h : Gen K R} {b r : ℝ}
 
 /-- A push implies contextualized comparison. -/
-public theorem Pushes.gets [GetsRules] [WidthRules] (p : Pushes C h g b) (hc : ¬C.arch)
+public theorem Pushes.gets (p : Pushes C h g b) (hc : ¬C.arch)
     : Gets C r ∅ b g h := by
-  have : C.Full := C.full_of_nonarch hc
   obtain ⟨hh, hg, M, cost, acts⟩ := p
   let := Fintype.ofFinite g.X
   let := Fintype.ofFinite h.X

@@ -64,8 +64,6 @@ lemma bounded_list {X Y : Type*} (f : Y → X → ℝ) (p : ∀ x, Mean.Bounded 
   | nil => exact Mean.Bounded.const 0
   | cons x l ih => exact (p x).add ih
 
-variable [ScoreAPI] [WidthAPI] [GetsAPI]
-
 lemma Quest.total_val (q : Quest D) (F : Hand s D) :
     F.val (q.ticket K I).card = ↑(Money.cast s.u q.base + q.total F) := by
   have h := (q.valid S).price_total F
@@ -94,7 +92,7 @@ lemma Ticket.GoodList.bounded {l : List (Ticket D K I)} (p : GoodList S l) (a : 
   exact ⟨B,fun s => le_of_tendsto ((p.regular a).tendsto s).abs
     ((s.eventually_fst.mpr h).mono fun t ht => ht _)⟩
 
-omit [ScoreAPI] [WidthAPI] [GetsAPI] [Nonempty P] in
+omit [Nonempty P] in
 lemma Tour.Ready.ticket (h : T.Ready) (long : Bool) (i v x) :
     ∃ b, (T.ticket long i v x).Valid (V.w i v).setup b := by
   cases x with
@@ -228,7 +226,6 @@ lemma Sweep.make [SliceAPI] [FanBound] (hc : V.Common) (h : T.Ready)
   let g : ∀ i, Band V z i := Nat.rec ⟨F,hF⟩ next
   exact ⟨⟨z,g,fun i => ok i (g i)⟩,e⟩
 
-omit [WidthAPI] [GetsAPI] in
 lemma Sweep.adj (h : T.Ready) (g : Sweep T k) (i v j x) :
     (g.band (i+1)).adj T true v j x ≤
       avg R i (fun w j' => (g.band i).adj T false w j' x) + T.toll i x := by

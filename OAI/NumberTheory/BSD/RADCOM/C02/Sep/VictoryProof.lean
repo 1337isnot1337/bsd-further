@@ -3,10 +3,10 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Victory
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Panel
-public import OAI.NumberTheory.HeckeWeil.T.GetsAPI
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
-public import OAI.NumberTheory.HeckeWeil.T.VolAPI
+public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
+public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Volume
 import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Turn
 import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Cube
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Basic
@@ -31,7 +31,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sep
 open OAI.NumberTheory.HeckeWeil G T Stamp Print
 open scoped Classical
 
-public theorem victoryAPI [PanelAPI] [SegmentAPI] [GetsAPI] [WidthAPI] [ScoreAPI] [VolAPI]
+public theorem victoryAPI [PanelAPI] [SegmentAPI]
     : VictoryAPI where
   victory := by
     obtain ⟨N, h⟩ := PanelAPI.panels

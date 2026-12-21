@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Sale.Basic
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 import OAI.NumberTheory.HeckeWeil.T.Score.Flux
 
@@ -11,10 +11,6 @@ public section
 namespace OAI.NumberTheory.HeckeWeil.Prism
 
 open T
-
-/-- Use PP API locally. -/
-lemma Quiet.full {K : Type} [Field K] (T : Tariff K) [Quiet T] : T.Full :=
-  T.full_of_nonarch Quiet.ultra
 
 instance {S A : Type} [One A] : Finite (1 : Feature S A).X := inferInstanceAs (Finite Unit)
 
@@ -35,9 +31,7 @@ namespace OAI.NumberTheory.HeckeWeil.Prism.SaleProof
 
 open T
 
-variable {K : Type} [Field K] {T : Tariff K} [Quiet T] [Price.ScoreRules] (P : Price Site T)
-
-attribute [local instance] Quiet.full
+variable {K : Type} [Field K] {T : Tariff K} (P : Price Site T)
 
 lemma score_match {F G : Feat K} [Finite F.X] [Finite G.X]
     {I : Type} (f : I → F.X) (g : I → G.X) (h : MatchFeatures F G f g) :
@@ -137,7 +131,7 @@ lemma sale_shift (F : Feat K) (c : ℝ) :
   exact congrArg _ (P.score_shift (F.fin t).sep (F.fin t).hs c (F.fin t).val)
 
 /-- Forget site information after restricting to a box of surviving inputs. -/
-lemma sale_select {F G : Feat K} (f : G.X → F.X)
+lemma sale_select [Quiet T] {F G : Feat K} (f : G.X → F.X)
     (send : ∀ ⦃a x y⦄, F.v.rel a (f x) (f y) → G.v.rel a x y)
     (box : ∀ x, F.val x ≠ 0 → (∀ a, ∃ y, F.v.rel a x (f y)) → x ∈ Set.range f)
     (val : ∀ x, F.val (f x) = G.val x)

@@ -127,16 +127,16 @@ lemma pack_iso_turn :
   rw [stack_perm_inside]
   exact (r.pack_iso 0).perm _ (r.turn _) (fun _ => rfl)
 
-lemma w_slab [Law.VolRules] (f : Fare) (i : r.Label) (q : ℝ) :
+lemma w_slab (f : Fare) (i : r.Label) (q : ℝ) :
     f.w (r.slab i q) = f.w ((r.test i).T q) := by
   rw [← f.w_iso (r.slab_iso i q), f.w_repeat ((r.test i).good q).full]
 
 lemma bare_lit (A : Slots) : (r.bare A).Lit := (lit_band _ _).repeatOn A
 
-lemma w_bare [Law.VolRules] (f : Fare) (A : Slots) : f.w (r.bare A) = 0 := by
+lemma w_bare (f : Fare) (A : Slots) : f.w (r.bare A) = 0 := by
   rw [bare, f.w_repeat (full_band _ _), w_band]
 
-variable [Price.ScoreRules] [WidthAPI] [VolAPI] {f : Fare}
+variable {f : Fare}
 
 lemma w_pack (hf : f.h = r.h) (q : ℝ) :
     (r.L + r.N) * f.w (r.pack q) ≤ r.tally (fun i => f.w ((r.test i).T q)) + r.ρ := by
@@ -153,8 +153,6 @@ private lemma w_late (hf : f.h = r.h) (q : ℝ) :
     exact (add_le_of_nonpos_left (r.bitsAll_dull c))
   · rw [r.w_bare, zero_add, charge, hf, card_E]
 
-variable [StripAPI]
-
 private lemma pack_decay (hf : f.h = r.h) : Decay (fun q => f.w (r.pack q)) := by
   intro q hq
   rw [show (10:ℝ)^(-8:ℤ) = 1e-8 by norm_num]
@@ -166,7 +164,7 @@ private lemma pack_decay (hf : f.h = r.h) : Decay (fun q => f.w (r.pack q)) := b
       exact (t.bound hf q).crude t.k_pos t.le t.nn hq
     · exact (r.star.bound hf q).swap hq
 
-lemma panel_gain [Prism.WireAPI] [Gen.GetsRules] (hf : f.h = r.h) : r.panel.Gain f := by
+lemma panel_gain (hf : f.h = r.h) : r.panel.Gain f := by
   have := r.padding.ne
   have he := f.power_pay (E := r.E) (R := r.padding) r.bitsAll
     (by rw [card_E, hf, h_sqrt])

@@ -4,8 +4,8 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Score
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Card
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
-public import OAI.NumberTheory.HeckeWeil.T.GetsAPI
+public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
 
 /-!
 # Cheaper in every context
@@ -31,7 +31,7 @@ def ask (P : Price Site C) (g : Gen K Unit) : WithBot ℝ :=
   P.score (g.view.map (cloud 1)) g.s (g.T ())
 
 section
-variable [ScoreAPI] [C.Full] (P : Price Site C)
+variable (P : Price Site C)
 
 lemma ask_eq_bot (g : Gen K Unit) :
     ask P g = ⊥ ↔ g.T = 0 := by
@@ -88,7 +88,7 @@ lemma ask_eq_hubPrice (g : Gen K Unit) (J : ℝ) :
   intro p i j
   exact ⟨fun h => ⟨fun _ => rfl, h⟩, fun h => h.2⟩
 
-lemma Gets.ask_le [GetsAPI] {g h : Gen K Unit} {s : Finset Plane} {c : ℝ}
+lemma Gets.ask_le {g h : Gen K Unit} {s : Finset Plane} {c : ℝ}
     (p : Gets C 1 s c g h) :
     ask P g ≤ ask P h + ↑c := by
   rw [ask_eq_hubPrice P _ 0, ask_eq_hubPrice P _ 0]
@@ -109,8 +109,6 @@ variable [Finite R] (P : Price Site C)
 
 lemma pin_eq (g h : Gen K R) :
     pin P g h = ask P (g.traceProd h) := rfl
-
-variable [ScoreAPI] [C.Full]
 
 lemma pin_iso {g h : Gen K R} {e} (he : g.Iso h e) (z : Gen K R) :
     pin P z g = pin P z h := by
@@ -175,7 +173,7 @@ def curryRight (z : Gen K (R × A)) (h : Gen K A) : Gen K R := {
   T := Matrix.of fun r p => ∑ᶠ a, z.T (r,a) p.1 * h.T a p.2
 }
 
-lemma pin_prod [Finite R] [Finite A] [ScoreAPI] [C.Full]
+lemma pin_prod [Finite R] [Finite A]
     (P : Price Site C) (z : Gen K (R × A)) (g : Gen K R) (h : Gen K A) :
     pin P z (g.prod h) = pin P (z.curryRight h) g := by
   rw [pin_eq, pin_eq]
@@ -198,7 +196,7 @@ lemma pin_prod [Finite R] [Finite A] [ScoreAPI] [C.Full]
 section
 variable [Finite R] {g h k : Gen K R} {b c : ℝ}
 
-lemma Gets.cheaper [ScoreAPI] [GetsAPI] [C.Full]
+lemma Gets.cheaper
     {s : Finset Plane} (p : Gets C 1 s c g h) : Cheaper C g h c := by
   intro P z
   let := Fintype.ofFinite R
@@ -250,8 +248,6 @@ lemma Cheaper.rows (p : Cheaper C g h c) (f : A → R) :
   rw [rows_eq_left, rows_eq_left]
   exact p.left _
 
-variable [ScoreAPI] [C.Full]
-
 lemma Iso.cheaper {e} (he : g.Iso h e) : Cheaper C g h 0 := by
   intro P z; simp [pin_iso P he]
 
@@ -289,7 +285,7 @@ lemma contract_eq_left [Fintype R] [Fintype A] (dir : Plane) (J : ℝ)
   rw [Fintype.sum_prod_type]
   simp
 
-lemma Cheaper.contract [ScoreAPI] [C.Full] [Fintype R] [Finite A]
+lemma Cheaper.contract [Fintype R] [Finite A]
     {x x' : Gen K R} {y y' : Gen K (R × A)} {b c : ℝ}
     (p : Cheaper C x x' b) (q : Cheaper C y y' c)
     (na : ¬ C.arch) (dir : Plane) (J : ℝ) :

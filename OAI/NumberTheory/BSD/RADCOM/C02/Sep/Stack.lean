@@ -66,9 +66,9 @@ end QBox
 namespace Sep.Fare
 open QBox
 open OAI.NumberTheory.ExtendedRiemannHypothesis (soft)
-variable (f : Fare) [Price.ScoreRules] [∀ i, Finite (A i)] [∀ i, Finite (F i)]
+variable (f : Fare) [∀ i, Finite (A i)] [∀ i, Finite (F i)]
 
-omit [Price.ScoreRules] [∀ i, Finite (F i)] in
+omit [∀ i, Finite (F i)] in
 private lemma full_blocks {x : ∀ i, QBox (A i) (F i)} (hx : ∀ i, (x i).Full) :
     (blocks x).Full := by
   let := fun i => Fintype.ofFinite (A i)
@@ -153,7 +153,7 @@ private lemma hub_blocks (x : ∀ i, QBox (A i) (F i)) (J : ℝ) :
 
 lemma w_pile_blocks [Finite E] [Nonempty (Σ i, A i)]
     {x : ∀ i, QBox (A i) E} (hx : ∀ i, (x i).Full)
-    [Law.VolRules] : f.w (pile x) ≤ f.w (blocks x) := by
+    : f.w (pile x) ≤ f.w (blocks x) := by
   let fold : ((Σ _ : I, E) → ℚ) →ₗ[ℚ] (E → ℚ) :=
     { toFun := fun v e => ∑ i, v ⟨i,e⟩
       map_add' := by intros; ext; simp [Finset.sum_add_distrib]
@@ -163,15 +163,13 @@ lemma w_pile_blocks [Finite E] [Nonempty (Σ i, A i)]
   funext a e
   by_cases h : a.1 = c.1 <;> simp [pass, pile, blocks, fold, h]
 
-variable [WidthRules] [VolAPI]
-
 def rcard (D : Type) : ℝ := Nat.card D
 
 open Real in
 lemma w_blocks {x : ∀ i, QBox (A i) (F i)} (hx : ∀ i, (x i).Full) :
     rcard (Σ i, A i) * f.w (blocks x) = (∑ i, rcard (A i) * f.w (x i)) +
       f.h / 2 * (rcard (Σ i, A i) * log (rcard (Σ i, A i)) - ∑ i, rcard (A i) * log (rcard (A i))) := by
-  have H := Law.total_sum f.law 1 (fun i => (hx i).plant f.z)
+  have H := f.price.t_sum 1 (fun i => (hx i).plant f.z)
     ((full_blocks hx).plant f.z) (f.hub_blocks x)
   rw [abs_one, one_mul, width_pair, dist_zero_left] at H
   exact H
@@ -232,7 +230,7 @@ open QBox Real
 lemma rcard_pos (B : Type) [Finite B] [Nonempty B] : 0 < rcard B :=
   Nat.cast_pos.mpr Nat.card_pos
 
-variable (f : Fare) [Price.ScoreRules] [WidthRules] [VolAPI]
+variable (f : Fare)
 
 lemma w_plus {B G : Type} [Finite B] [Nonempty B] [Finite E] [Finite G]
     {x : QBox B E} {y : QBox B G} (hx : x.Full) (hy : y.Full) :

@@ -20,11 +20,10 @@ namespace OAI.NumberTheory.HeckeWeil.T.Gen
 
 variable {K : Type} [Field K] {C : Tariff K} {R A : Type}
 
-lemma exposed_wire [ScoreAPI] [WidthAPI] (na : ¬ C.arch) (P : Price Site C)
+lemma exposed_wire (na : ¬ C.arch) (P : Price Site C)
     {dir : Plane} (unit : ‖dir‖ = 1) {J : ℝ} (hJ : 0 ≤ J)
     (R : Type) [Finite R] [Nonempty R] :
     exposed P dir J (wire K R 0) = ↑(J * Real.log (Nat.card R) : ℝ) := by
-  let : C.Full := ⟨fun h => (na h).elim⟩
   let p := -(J • dir)
   have w : width (insert 0 ({p} : Finset Plane)) = J := by
     rw [width_pair, dist_zero_left, norm_neg, norm_smul, unit, mul_one,
@@ -63,7 +62,7 @@ variable
   {K : Type} [Field K] [CharZero K]
   {I : Type 1} {S : Setup K I} {τ : Type} {D : Decor τ} {L : Layout τ} {s : Spec S}
 
-variable [ScoreAPI] [WidthAPI] {J : ℝ}
+variable {J : ℝ}
 
 lemma Spec.ask_peel_origin (s : Spec S) (D : Decor τ) (hJ : 0 ≤ J)
     (R : I → Type) [∀ i, Finite (R i)] [∀ i, Nonempty (R i)] :

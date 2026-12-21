@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Pin
 # Basic operations with cards and hands
 
 In particular:
-* `Setup.full` instance
 * `Caged`, `Live` API
 * `Hand`: respecting `Iso`, tax
 -/
@@ -184,8 +183,6 @@ lemma live_rename_iff (e : Hom L M) :
 
 variable [CharZero K] {S : Setup K I} {s : Spec S}
 
-instance Setup.full (S : Setup K I) (i : I) : (S.C i).Full := ⟨fun h => (S.na i h).elim⟩
-
 lemma Spec.eventually_fst (s : Spec S) {p : I → Prop} :
     (∀ᶠ x : S.Pair in s.u, p (Sigma.fst x)) ↔ ∀ᶠ i in S.u, p i := by rw [← s.map]; rfl
 
@@ -219,7 +216,7 @@ lemma val_congr (ha : Caged S.u a) (ha' : Caged S.u a')
     (F.cheaper_zero ha ha' (eq.mono fun _ h => by rw [h]; exact .refl _))
     (F.cheaper_zero ha' ha (eq.mono fun _ h => by rw [h]; exact .refl _))
 
-lemma val_iso [ScoreAPI] (ha : Caged S.u a) (ha' : Caged S.u a')
+lemma val_iso (ha : Caged S.u a) (ha' : Caged S.u a')
     (he : ∀ᶠ i in S.u, ∃ e, Gen.Iso (a i) (a' i) e) : F.val a = F.val a' :=
   le_antisymm
     (F.cheaper_zero ha ha' (he.mono fun _ e => e.choose_spec.cheaper))
@@ -237,7 +234,7 @@ lemma Decor.iso_idCard (D : Decor τ) (K : Type) [Field K] (L M) :
 
 namespace Hand
 
-variable [ScoreAPI] (F : Hand s D)
+variable (F : Hand s D)
 
 lemma tax_append (L M : Layout τ) :
     F.tax (L ++ₗ M) = F.tax L + F.tax M := by

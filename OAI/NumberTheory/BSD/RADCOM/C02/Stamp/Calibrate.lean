@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.T.GetsAPI
-public import OAI.NumberTheory.HeckeWeil.T.ScoreAPI
-public import OAI.NumberTheory.HeckeWeil.T.WidthAPI
+public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
+public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Readout
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Pulse
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Single
@@ -185,8 +185,6 @@ lemma theta_tends : Tendsto (theta p.μ) atTop (𝓝 1) := by
 
 def bias (μ : Measure ℝ) (b l m J : ℝ) := l + b - theta μ J * b - b * m / J
 
-variable [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] [WidthAPI] [GetsAPI]
-
 def adj (J t : ℝ) := (p.ride.ticket J t).adjusted (p.rb.hand (t * J))
 
 omit [DisplAPI] in
@@ -295,7 +293,7 @@ lemma len_expr {Z : Type 1} [WBT Z] [LawTheory Z] (x : Z) :
     AR.len x = -(∫ t, t ∂(displ x 0)) := by simp [displ_mean]
 
 public theorem readout
-    [StrikeAPI] [DisplAPI.{1}] [OAI.NumberTheory.HeckeWeil.T.ScoreAPI] [WidthAPI] [GetsAPI]
+    [StrikeAPI] [DisplAPI.{1}]
     : Readout := by
   intro P _ _ ν R I _ τ D V tower F _ _ _ tested A E T h e z along μ len
   obtain ⟨b, hb, v⟩ := h.valid e

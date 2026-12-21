@@ -47,8 +47,6 @@ private lemma norm_cloud (x : Plane) : ‖cloud 1 x‖ = ‖x‖ := by simp [clo
 
 section Raw
 
-variable [ScoreAPI] [WidthAPI]
-
 private lemma pick_one {C : Tariff K} (na : ¬ C.arch)
     (P : Price Site C) (g : Card K D L)
     {B : ℝ} (hB : 0 ≤ B) (lay : ∀ j, ‖D.site (L.tag j)‖ ≤ B)
@@ -56,7 +54,6 @@ private lemma pick_one {C : Tariff K} (na : ¬ C.arch)
     (w : g.X → ℕ) (N : ℕ) (hw : ∀ x, w x ≤ N) :
     ∃ k ≤ N, D.quote P g ≤ D.quote P (g.slice w k)
         + ↑(10*B * Real.log (N+1)) := by
-  have : C.Full := ⟨fun h => (na h).elim⟩
   let v := (D.view L).prod g.view
   let V := v.map (cloud 1)
   let u := insert 0 V.finite_supp.toFinset

@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Deal
-public import OAI.NumberTheory.HeckeWeil.Prism.Wire
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 @[expose] public noncomputable section
@@ -58,7 +57,7 @@ def W : ℝ := width v.C
 /-- Grid width. -/
 def w (J : ℝ) : ℝ := width (v.grid J)
 
-lemma W_eq [WidthRules] : v.W = ‖v.a‖ := by simp [W, C, width_pair, cloud]
+lemma W_eq : v.W = ‖v.a‖ := by simp [W, C, width_pair, cloud]
 
 variable [Fintype R]
 
@@ -132,7 +131,7 @@ lemma flash_home (J : ℝ) (a : Site) (i j : Bool) (z y : R) :
   · rw [flash_away ne (fun b => by rw [p]; exact ne)]; simp [ne]
 
 variable (P : Price Site (Tariff.cold ℚ))
-variable [Nonempty R] [Price.ScoreRules]
+variable [Nonempty R]
 
 lemma sale_flash (x : Plane) (J : ℝ) :
     sale P (flash (R := R) x J) = (P.hubReal 1 (dial (R := R) x) J : ℝ) := by
@@ -146,7 +145,7 @@ lemma sale_flash (x : Plane) (J : ℝ) :
     by_contra e; exact h (Matrix.one_apply_ne e)
   exact ⟨(i, z), rfl⟩
 
-lemma baseline [WidthRules] [Law.VolRules] : P.vol 1 (dial (R := R) 0) = 0 := by
+lemma baseline : P.vol 1 (dial (R := R) 0) = 0 := by
   let F := Feature.atom (0 : Site) (fun _ : Bool => (0 : ℝ)) (fun _ => (1 : ℚ))
   have f : sale P F = (0 : ℝ) := by
     have : Finite F.X := inferInstanceAs (Finite Bool)

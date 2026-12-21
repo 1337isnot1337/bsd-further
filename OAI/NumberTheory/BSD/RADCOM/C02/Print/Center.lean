@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Table
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.PushesGets
-import OAI.NumberTheory.HeckeWeil.T.Comparison
+import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
 
 /-!
 # Deck estimates
@@ -23,8 +23,6 @@ theorem _root_.OAI.NumberTheory.BSD.RADCOM.Stamp.SeqClose.near_left
     {R : I → Type} {x y : ∀ i, Gen K (R i)} (h : SeqClose S x y r)
     : Near S.u x :=
   .centered ((h _ (lt_add_one _)).mono fun _ hi => hi.fwd.left)
-
-attribute [local instance] na_full
 
 namespace Table
 variable (T : Table S) {A B : Rows I} {x y : Slip K A}

@@ -52,7 +52,7 @@ lemma mobile_columns (na : ¬ C.arch) {g : Gen K (R × A)}
     · simp [columns,mul_comm]
     · simp
 
-lemma q_pin [ScoreAPI] [C.Full] (P : Price Site C) (dir : Plane) (J : ℝ)
+lemma q_pin (P : Price Site C) (dir : Plane) (J : ℝ)
     (z : Gen K A) {g : Gen K (R × A)} (center : g.Centered) :
     q P (z.view.map (cloud 1)) z.s g.s (columns z g) (cloud 1 (-dir)) J =
       Gen.pin P z (Gen.contract dir J (Gen.wire K R 0) g) +
@@ -97,7 +97,7 @@ lemma fees {G : Type*} [AddCommGroup G] [PartialOrder G] [IsOrderedAddMonoid G]
     add_assoc, ← WithBot.coe_add, neg_add_cancel, WithBot.coe_zero, add_zero,
     add_assoc y, ← WithBot.coe_add, add_assoc y, ← WithBot.coe_add]
 
-lemma cheaper_pair [Estimate] [ScoreAPI] [CharZero K] [Nonempty R]
+lemma cheaper_pair [Estimate] [CharZero K] [Nonempty R]
     (na : ¬ C.arch) {g : Gen K (R × A)} (hb : 0 ≤ b)
     (close : Gen.Close C g (Gen.wire K _ 0) b)
     {dir : Plane} (unit : ‖dir‖ = 1) {J H : ℝ} (hJ : 0 < J) (h : J ≤ H) :
@@ -106,7 +106,6 @@ lemma cheaper_pair [Estimate] [ScoreAPI] [CharZero K] [Nonempty R]
     Gen.Cheaper C (x H) (x J) (-u J + 0 + u H) ∧
       Gen.Cheaper C (x J) (x H) (-u H + 8*b^2/J + u J) := by
   intro x u
-  let : C.Full := ⟨fun h => (na h).elim⟩
   have e : ‖cloud 1 (-dir)‖ = 1 := by simp [cloud, unit]
   constructor <;> intro P z
   all_goals
@@ -146,14 +145,10 @@ def adj (J : ℝ) : ℝ := (g.ticket J).adjusted F
 lemma valid (hJ : 0 < J) : (g.ticket J).Valid S g.b :=
   ⟨hJ,caged_origin,live_origin,g.close⟩
 
-variable [ScoreAPI] [WidthAPI]
-
 lemma base (hJ : 0 < J) : (g.ticket J).baseCash s = s.rowPrice J g.rows := by
   apply WithBot.coe_injective
   rw [← (g.valid hJ).ask_peel s]
   exact s.ask_peel_origin D hJ.le _
-
-variable [GetsAPI]
 
 lemma q (hJ : 0 < J) :
     F.q J (origin K g.rows) g.y = ↑(Money.cast s.u (g.adj F J)) := by
@@ -206,7 +201,7 @@ lemma shear (hJ : 0 < J) (h : J ≤ H) :
 
 def limit : ℝ := limUnder atTop (g.adj F)
 
-omit [ScoreAPI] [WidthAPI] [GetsAPI] [Shear.Estimate] in
+omit [Shear.Estimate] in
 lemma tendsto_helper {u : ℝ → ℝ} {b : ℝ} (anti' : ∀ x, 0 < x → ∀ y, x ≤ y → u y ≤ u x)
     (lower : ∀ x, 0 < x → b ≤ u x) :
     Tendsto u atTop (𝓝 (limUnder atTop u)) := by

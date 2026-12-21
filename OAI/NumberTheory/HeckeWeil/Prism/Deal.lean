@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.HeckeWeil.Prism.Mux
 public import OAI.NumberTheory.HeckeWeil.Prism.Sale.Soft
-public import OAI.NumberTheory.HeckeWeil.T.VolAPI
+public import OAI.NumberTheory.HeckeWeil.T.Volume
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
 
 @[expose] public noncomputable section
@@ -28,9 +28,7 @@ def seat (r : ℝ) (g : Gen K R) : Feat (R → K) := (ticket g).move (cloud r)
 def stub (r : ℝ) (g : Gen K R) (J : ℝ) (u : R → ℝ := 0) : Feat K :=
   (Feature.atom (hub J) u id).both (seat r g) fun i f => f i
 
-variable [Quiet T] [Price.ScoreRules] [Finite R] [Nonempty R]
-
-attribute [local instance] Quiet.full
+variable [Finite R] [Nonempty R]
 
 variable (P : Price Site T)
 
@@ -44,8 +42,8 @@ lemma sale_stub (r : ℝ) {g : Gen K R} (hg : g.Full) (J : ℝ) :
     funext fun _ => zero_add _]
   rfl
 
-omit [Price.ScoreRules] [Nonempty R] in
-lemma hub_limit [Law.VolRules] (r : ℝ) {g : Gen K R} (hg : g.Full) :
+omit [Nonempty R] in
+lemma hub_limit [Quiet T] (r : ℝ) {g : Gen K R} (hg : g.Full) :
     Tendsto (fun J => P.hubReal r g J - J * Real.log (Nat.card R))
       atTop (𝓝 (P.vol r g)) := by
   have h := (Law.dirac P).vol_limit r hg

@@ -70,7 +70,6 @@ private lemma Pair.prod (h : Pair b p f L i x y) (k : Pair b p f L i u v)
         ((y.prod v).iso_relabel (pack L L D.alpha))⟩
 
 variable
-  [Law.VolRules]
   (s : b.Sound d)
   (dom : ∀ (L : Layout τ),
     (∀ j, L.tag j = t) → ∀ (i : Slots) (x : QBox i (D.Let L)), x.Good → f.w x ≤ b.weigh L i x)

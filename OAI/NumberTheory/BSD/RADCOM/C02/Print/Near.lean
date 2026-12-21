@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Printer
-import OAI.NumberTheory.HeckeWeil.T.Comparison
+import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
 
 /-!
 # Near arrays, small-set filter, and 'before' calculus
@@ -166,10 +166,6 @@ end Near
 end
 
 variable [Field K] [CharZero K] {S : Setup K I}
-
-theorem na_full (S : Setup K I) (i) : (S.C i).Full := ⟨fun h => (S.na i h).elim⟩
-
-attribute [local instance] na_full
 
 theorem unit_pouch (S : Setup K I) : Tendsto (fun a => (S.C a.1).unit 1 a.2) (pouch S.u) (𝓝 0) := by
   rw [Metric.tendsto_nhds]
