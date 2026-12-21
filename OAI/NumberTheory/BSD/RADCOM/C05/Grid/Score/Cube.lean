@@ -159,10 +159,10 @@ theorem maximum
   | @insert p I _ ih =>
     intro h
     refine le_of_double (P := fun v => c.Has v ∧ c.Pins v (insert p I))
-      (fun x hx => hM x hx.1) ?_ ⟨hu,h⟩
+      (fun x hx => hM x hx.1) ?_ ⟨hu, h⟩
     intro x hx
-    obtain ⟨v,hv,pv,l⟩ := reflect mid ih hx.1 hx.2
-    exact ⟨v,⟨hv,pv⟩,l⟩
+    obtain ⟨v, hv, pv, l⟩ := reflect mid ih hx.1 hx.2
+    exact ⟨v, ⟨hv, pv⟩, l⟩
 
 theorem Mid.sub
     (mid : c.Mid f) {g : Duo → ℝ} (aff : ∀ u d, Duo.Cost S d → g u + g (u + d + d) = 2 * g (u + d))

@@ -131,12 +131,12 @@ private lemma Wide.diff_mono [T.Laws] [Steps]
   intro u hu v hv huv
   suffices ℓ (X u) - ℓ (X v) ≤ ℓ.obj (F.obj u) - ℓ.obj (F.obj v) by linarith only [this]
   refine le_of_double (P := fun Y => ∃ d s t, Wide F d s t Y)
-    (f := fun Y => ℓ (Y u) - ℓ (Y v)) (B := 0) ?_ ?_ ⟨d,s,t,h⟩
-  · rintro Y ⟨_,_,_,w⟩
+    (f := fun Y => ℓ (Y u) - ℓ (Y v)) (B := 0) ?_ ?_ ⟨d, s, t, h⟩
+  · rintro Y ⟨_, _, _, w⟩
     exact sub_nonpos.mpr (w.mono hf hl hu hv huv)
-  · rintro Y ⟨_,_,_,w⟩
-    obtain ⟨Z,hZ,e⟩ := w.double hf hl
-    exact ⟨Z,⟨_,_,_,hZ⟩,by linarith only [e u hu,e v hv]⟩
+  · rintro Y ⟨_, _, _, w⟩
+    obtain ⟨Z, hZ, e⟩ := w.double hf hl
+    exact ⟨Z, ⟨_, _, _, hZ⟩, by linarith only [e u hu, e v hv]⟩
 
 end Amplify
 
@@ -191,21 +191,21 @@ lemma image_diff_le
     (hon : d.On F.supp) (hd : d.Step) :
     ℓ.arr (a (u+d)) - ℓ.obj (G.obj u) ≤ ℓ.arr (a (v+d)) - ℓ.arr (a v) := by
   have ha' : F.HomOn G a G.dom := hD ▸ ha
-  suffices ℓ.arr (a (u+d)) - ℓ.arr (a (v+d)) ≤ ℓ.obj (G.obj u) - ℓ.arr (a v) by
+  suffices ℓ.arr (a (u + d)) - ℓ.arr (a (v + d)) ≤ ℓ.obj (G.obj u) - ℓ.arr (a v) by
     linarith only [this]
   refine le_of_double (P := fun d : HMat ℕ => d.On F.supp ∧ d.Step)
-    (f := fun d => ℓ.arr (a (u+d)) - ℓ.arr (a (v+d))) (B := 0) ?_ ?_ ⟨hon,hd⟩
-  · rintro d ⟨on_,step⟩
+    (f := fun d => ℓ.arr (a (u + d)) - ℓ.arr (a (v + d))) (B := 0) ?_ ?_ ⟨hon, hd⟩
+  · rintro d ⟨on_, step⟩
     exact sub_nonpos.mpr (ha'.stable_im.rank_mono hg.toSeparated hm
       (hD.subset (hf.add_step hu on_ step)) (hD.subset (hf.add_step hv on_ step))
       (add_le_add huv le_rfl))
-  · rintro d ⟨on_,step⟩
-    refine ⟨d+d,⟨on_.add on_,by simpa only [two_smul] using step.nsmul 2⟩,?_⟩
-    have h₁ : 2 * ℓ.arr (a (u+d)) ≤ ℓ.arr (a (u+d+d)) + ℓ.obj (G.obj u) :=
+  · rintro d ⟨on_, step⟩
+    refine ⟨d + d, ⟨on_.add on_, by simpa only [two_smul] using step.nsmul 2⟩, ?_⟩
+    have h₁ : 2 * ℓ.arr (a (u + d)) ≤ ℓ.arr (a (u + d + d)) + ℓ.obj (G.obj u) :=
       ha'.stable_im.twice_le hg hm (hD.subset hu) (hs ▸ on_) step
     have h₂ := ha.image_concave hf hg.toSeparated hD.subset hl hv on_ step
     rw [← add_assoc, ← add_assoc]
-    linarith only [h₁,h₂]
+    linarith only [h₁, h₂]
 
 /-- Defect estimate for kernels of natural transformations. We control the second
 difference in a step direction by the increase in the source's first difference

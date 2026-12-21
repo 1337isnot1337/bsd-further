@@ -55,9 +55,9 @@ theorem chord
     rw [add_sub_add_left_eq_sub, ← sub_smul]
     exact sc gp (sub_pos.mpr h)
   · intro t i ht _ _
-    rcases ht.eq_or_lt with rfl|ht
+    rcases ht.eq_or_lt with rfl | ht
     · simp [two_mul]
-    rw [add_comm t i, add_comm t (i+t), two_mul]
+    rw [add_comm t i, add_comm t (i + t), two_mul]
     simp only [add_smul, ← add_assoc]
     exact s.mixed (mem i) (D.smul_mem t hp) (D.smul_mem t hp) (sc gp ht) (sc gp ht)
 

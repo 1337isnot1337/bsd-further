@@ -26,11 +26,11 @@ private lemma width_estimate {v : ℝ} (f : ℝ → ℝ)
   have ha : v ≤ x := (le_add_of_nonneg_right (by positivity)).trans hx
   constructor
   · refine sub_nonneg.mpr (sub_nonpos.mp (le_of_double (P := fun u : ℝ => 0 ≤ u)
-      (f := fun u => f x - f (x+u)) (B := f x-L) ?_ ?_ hs))
+      (f := fun u => f x - f (x + u)) (B := f x - L) ?_ ?_ hs))
     · exact fun u hu => sub_le_sub_left (range _ (ha.trans (le_add_of_nonneg_right hu))).1 _
     · intro u hu
-      exact ⟨u+u,add_nonneg hu hu,by rw [← add_assoc]; linarith only [conc x ha u hu]⟩
-  · rcases hs.eq_or_lt with h|h
+      exact ⟨u + u, add_nonneg hu hu, by rw [← add_assoc]; linarith only [conc x ha u hu]⟩
+  · rcases hs.eq_or_lt with h | h
     · simpa [← h] using (sub_nonneg.mpr ((range _ ha).1.trans (range _ ha).2))
     have hl := le_sub_iff_add_le.mpr hx
     have m := secant_of_midpoint (f := fun x => -f x)
@@ -38,10 +38,10 @@ private lemma width_estimate {v : ℝ} (f : ℝ → ℝ)
       (fun _ ht _ => neg_le_neg (range _ (hl.trans ht)).1)
       (by
         intro t u ht hu _
-        rw [add_comm t u, add_comm t (u+t)]
+        rw [add_comm t u, add_comm t (u + t)]
         linarith only [conc u (hl.trans hu) t ht])
     apply le_of_mul_le_mul_left _ h
-    linarith only [m,mul_le_mul_of_nonneg_left (sub_le_sub (range _ ha).2 (range _ hl).1) hs]
+    linarith only [m, mul_le_mul_of_nonneg_left (sub_le_sub (range _ ha).2 (range _ hl).1) hs]
 
 variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
 
