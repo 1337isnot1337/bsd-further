@@ -108,28 +108,15 @@ theorem rank_hcat_eq_add :
 
 theorem rank_hcat_le (A : QMat κ ι) (B : QMat κ η) :
     (hcat A B).rank ≤ A.rank + B.rank := by
-  have h := Submodule.finrank_sup_add_finrank_inf_eq A.colSpace B.colSpace
-  rw [← colSpace_hcat, finrank_colSpace, finrank_colSpace, finrank_colSpace] at h
-  omega
+  simpa only [← adj_hcat, rank_adj] using rank_vcat_le A.adj B.adj
 
 @[simp] theorem isFullCol_hcat :
     (hcat A B).IsFullCol ↔ A.IsFullCol ∧ B.IsFullCol ∧ Disjoint A.colSpace B.colSpace := by
-  constructor
-  · intro h
-    have := h.finite
-    have : Finite ι := Finite.of_injective (Sum.inl : ι → ι ⊕ η) Sum.inl_injective
-    have : Finite η := Finite.of_injective (Sum.inr : η → ι ⊕ η) Sum.inr_injective
-    rw [← rank_eq_card_col_iff, ← rank_eq_card_col_iff, ← rank_hcat_eq_add]
-    have hr := h.rank_eq
-    rw [Nat.card_sum] at hr
-    have ha := A.rank_le_card_col
-    have hb := B.rank_le_card_col
-    have hv := rank_hcat_le A B
-    omega
-  · rintro ⟨ha,hb,hd⟩
-    have := ha.finite
-    have := hb.finite
-    rw [← rank_eq_card_col_iff, rank_hcat_eq_add.mpr hd, ha.rank_eq, hb.rank_eq, Nat.card_sum]
+  -- Taking adjoints turns horizontal concatenation into vertical concatenation.
+  have h := isFullRow_vcat (A := A.adj) (B := B.adj)
+  rw [← rank_vcat_eq_add, ← adj_hcat] at h
+  rw [← rank_hcat_eq_add]
+  simpa only [← isFullCol_adj, adj_adj, rank_adj] using h
 
 variable {M : QMat κ (ι ⊕ η)}
 
