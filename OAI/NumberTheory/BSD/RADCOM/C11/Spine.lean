@@ -6,7 +6,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.World.GuardService
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C11.BToC
 public import OAI.NumberTheory.BSD.RADCOM.C11.CToE
-public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Provider
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
+import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Provide
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
@@ -14,7 +16,7 @@ open Sheet Diag Filter
 
 theorem stage
     [Installer] [GuardService.{1}] [AtoB] [BToC] [GradeStepTheorem] [OpStepTheorem] [CToE]
-    [PaletteProvider] [Ferry.Bridge]
+    [BareTheory.{1}] [Coh.ChartTheory] [Chart.FreeTheory] [TensorPressureTheory]
     : Stage where
   realize
       _ {_}
@@ -38,7 +40,8 @@ theorem stage
     obtain ⟨A, p, Q, hq⟩ := OpStepTheorem.exists_op hu hv hw hp hl
     have : NeZero (4 * a) := ⟨by omega⟩
     obtain ⟨e, he⟩ := CToE.exists_frames hu hv hw hl hq ha hb (Fintype.card_fin (4 * a))
-    obtain ⟨b, t, hb, ht, hn⟩ := PaletteProvider.palette hw.cen hm hpad (Fin (4 * a))
-    exact Ferry.Bridge.realize hq.rich he hb ht hn
+    have := outDescent_const δ N
+    obtain ⟨p, hp⟩ := hpad
+    exact Ferry.calibration hw.cen hm hp hq.rich he
 
 end OAI.NumberTheory.BSD.RADCOM.C11

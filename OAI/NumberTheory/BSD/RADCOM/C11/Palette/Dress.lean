@@ -1,5 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Provider
+public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.Plane
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.Translate
 public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Lift
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Amp
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Build

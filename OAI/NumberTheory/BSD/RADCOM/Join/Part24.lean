@@ -385,8 +385,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Assign.Main
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Provider
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Hull
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift.Service
-import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Bridge
-import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Land
 import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Cyl
 import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Proof
 import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
@@ -407,7 +405,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Moment.PassagePf
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.ProbePf
 import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Limit
 import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Split
-import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Provide
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.GradeProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.RealProvider
@@ -1055,8 +1052,7 @@ theorem Join.C11.Stage : C11.Stage :=
     C11.Moment.Chamber.chamber_service C11.Moment.passageTheorem C11EC.provide_incidenceFacts
     Join.Curve.RR unaryRR C11.Moment.evaluator C11.Moment.corridorProvider
     C11.Moment.Trial.assayService C11.Cost.bound C11.Album.fromDToE
-    C11.Album.cylinderTheorem C11.Gram.proveThin C11.Ferry.paletteProvider tensorPressureTheory
-    C11.Ferry.bridge C11.Ferry.land
+    C11.Album.cylinderTheorem C11.Gram.proveThin tensorPressureTheory
 
 theorem Join.C12.Stage : C12.Stage :=
   from_providers C12.stage C12.calibration C12.CalBase.refineThm Join.Diag.Pack.Theory

@@ -1,10 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C11.StageE
-public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Witness
 
 @[expose] public section
 noncomputable section
@@ -43,23 +40,4 @@ structure BoxLaws (b : w.PairBox I) : Prop where
 
 end Plane
 
-namespace Ferry
-
-class Bridge : Prop where
-  realize
-    [UPTheory]
-    {W V D : Coh} [W.Here] [V.Here] [D.Here] [D.Linear KB]
-    {ι : Type 1} {U : Ultrafilter ι} [FreeUl U]
-    {F : W.Strong V} [F.Here]
-    {L : Joint U V D} [Shifted L]
-    {G : QGroup} {Φ : CoreAction W G} [Φ.Optimal]
-    {M : Rig F L Φ} {β : Beta} {X : D.G.Ob} {w : Plane β X} {P : WordOps X} (hP : P.Rich w.words)
-    {a : ℕ} {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
-    {e : StageE X a I} (he : e.Valid w.words P)
-    {b : w.PairBox I} (hb : w.BoxLaws b)
-    {p : Palette G F L (w.frameShell I) (w.frameShell (I ⊕ I))}
-    (hp : p.Valid M (w.unaryChart I) (w.pairChart I) b) (hn : p.Neutral (X.word I).familyBase)
-    : ∃ c : C12.CalBase D a I (ZSeq G ι), c.Valid M
-
-end Ferry
 end OAI.NumberTheory.BSD.RADCOM.C11

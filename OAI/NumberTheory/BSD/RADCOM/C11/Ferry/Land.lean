@@ -1,8 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Unload
+public import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Chest
+public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Witness
+public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
 import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Cal
+import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
+import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
 
 /-!
 # Calibrate after landing at a palette
@@ -15,6 +21,41 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR
 open C12 CategoryTheory
 open scoped Quaternion
 open Diag
+
+section
+open Arr
+variable [Coh.ChartTheory]
+variable {D : Coh} [D.Strict]
+
+theorem retract_neutral {A B : D.C.Ob} {i r : D.G.Arr}
+    (hi : D.Integral A B i) (hr : D.Integral B A r) (eq : r ⊚ i = (D.η.ob A).id)
+    (h : D.Neutral B) :
+    D.Neutral A := by
+  have m : i.Mono := mono_of_left_inv (g := r) (by rw [eq, hi.on.src])
+  have e : r.Epi := epi_of_right_inv (g := i) (by rw [eq, hr.on.tgt])
+  have I := (Coh.chart_integral _).2 hi
+  have R := (Coh.chart_integral _).2 hr
+  have l := Coh.chart_law D
+  have nonpos {x} (hx : D.Reg A x) : D.deg A x ≤ 0 :=
+    (I.deg_map_mono l m hx).trans (h.le (I.map l hx))
+  refine ⟨hi.left, ?_, fun hx => (nonpos hx).trans (zero_mul _).symm.le⟩
+  rw [zero_mul, ← Coh.deg_full]
+  refine (nonpos (l.full hi.left)).antisymm ?_
+  have k : 0 ≤ D.chart.deg B r.ker + D.chart.deg A r.im :=
+    (show D.chart.d B = 0 from (D.deg_full B).trans h.eq).symm.le.trans (R.deg_ker_im_ge l)
+  rw [e, hr.on.tgt] at k
+  exact k.trans (add_le_of_nonpos_left (h.le (R.ker l)))
+
+theorem Display.retract_neutral {S : Shell D.G} {c : Chart S ℝ} {Q} {d}
+    (hd : Display Q c d) {A B}
+    (h : Retracted c A B) (hb : D.Neutral (d B)) :
+    D.Neutral (d A) := by
+  obtain ⟨i, r, hi, hr, eq⟩ := h
+  refine Ferry.retract_neutral (hd.integral hi) (hd.integral hr) ?_ hb
+  rw [← id_mul_comp Q (hi.on.tgt.trans hr.on.src.symm), eq,
+    (hd.form hi.ok_src).eta, Tensor.id_mul]
+
+end
 
 namespace Land
 
@@ -143,9 +184,17 @@ theorem result
   witnesses := ⟨_, h.packs_valid, h.prefix_proof⟩
 
 end Valid
+
+/-- Restrict the neutral displayed object to the successful summand and use
+the induced calibration on that summand. -/
+public theorem realize [FreeUl U] [Shifted L] [F.Here] [Φ.Optimal]
+    [Coh.ChartTheory] [BareTheory.{1}]
+    {p : Palette G F L S T} {k : Chest S T a I}
+    {c : ℍ → Chart S ℝ} {d : ℍ → ℍ → Chart T ℝ} {b : S.Box S T}
+    (hp : p.Valid M c d b) (hk : k.Valid c d b)
+    {B : S.F} (hre : ∀ z, Retracted (c z) k.one.base B) (hn : p.Neutral B) :
+    ∃ m : CalBase D a I (ZSeq G ι), m.Valid M :=
+  ⟨_, (Valid.mk hp hk).result fun m => (hp.unary m).retract_neutral (hre _) (hn m)⟩
+
 end Land
-
-public theorem land [Coh.ChartTheory] [BareTheory.{1}] : Unload where
-  realize hp _ _ _ _ hk hn := ⟨_, (Land.Valid.mk hp hk).result hn⟩
-
 end OAI.NumberTheory.BSD.RADCOM.C11.Ferry
