@@ -25,7 +25,7 @@ lemma patch_sum_im_le {A : ι → X.Mat Y} {U : W.C.Cut}
     refine ⟨b.add d,?_⟩
     rw [W.patch_add p b d]
     intro x hx
-    obtain ⟨y,_,rfl⟩ := Arr.mem_im.mp hx
+    obtain ⟨y, _, rfl⟩ := Arr.mem_im.mp hx
     rw [Arr.add_apply ((W.patch_on S h c B).par (W.patch_on S h c D))]
     exact U.add_mem (u (Arr.apply_mem_im _ _)) (v (Arr.apply_mem_im _ _))
   · rw [W.patch_zero S p c hx hy e]

@@ -32,13 +32,13 @@ lemma ker_project (a : (W.place r).Local A) :
     (W.project S A).ker = (W.project Sᶜ A).im := by
   apply le_antisymm
   · intro x hx
-    obtain ⟨hx,hz⟩ := mem_ker.mp hx
+    obtain ⟨hx, hz⟩ := mem_ker.mp hx
     rw [project_src] at hx
     have e := congr_apply (W.project_add_compl S a) x
     rw [add_apply ((W.project_on S A).par (W.project_on Sᶜ A)), hz, zero_add, id_apply hx] at e
     exact e ▸ (W.project Sᶜ A).apply_mem_im x
   · intro x hx
-    obtain ⟨y,_,rfl⟩ := mem_im.mp hx
+    obtain ⟨y, _, rfl⟩ := mem_im.mp hx
     refine mem_ker.mpr ⟨by simpa using (W.project Sᶜ A).apply_mem y, ?_⟩
     exact congr_apply (W.project_annihilate a (disjoint_compl_right (a := S))) y
 
@@ -66,8 +66,8 @@ lemma part_eq_inf (a : (W.place r).Local A) (U) :
   unfold part at *
   refine le_antisymm (le_inf this (map_le_im ..)) ?_
   intro x hx
-  obtain ⟨y,_,rfl⟩ := mem_im.mp hx.2
-  exact mem_map.mpr ⟨_,hx.1,congr_apply (W.project_idem a S) y⟩
+  obtain ⟨y, _, rfl⟩ := mem_im.mp hx.2
+  exact mem_map.mpr ⟨_, hx.1, congr_apply (W.project_idem a S) y⟩
 
 lemma part_inf (a : (W.place r).Local A) (U V) :
     W.part S A (U ⊓ V) = W.part S A U ⊓ W.part S A V := by

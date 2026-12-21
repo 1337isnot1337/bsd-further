@@ -193,7 +193,7 @@ private lemma im_le_sup {b : Bill} (hd : d.Over F) (he : e.Over F) (h : d ⊔ e 
   change W.incl (K.line b) 1 = _ at E
   rw [E]
   intro x hx
-  obtain ⟨y,_,rfl⟩ := Arr.mem_im.mp hx
+  obtain ⟨y, _, rfl⟩ := Arr.mem_im.mp hx
   rw [Arr.add_apply (by wt)]
   exact Cut.add_mem_sup (Arr.im_comp_le_im _ _ (Arr.apply_mem_im _ _))
     (Arr.im_comp_le_im _ _ (Arr.apply_mem_im _ _))
