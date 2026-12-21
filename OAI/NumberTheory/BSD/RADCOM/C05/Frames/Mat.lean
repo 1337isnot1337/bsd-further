@@ -47,22 +47,24 @@ end MatMeasure
 open scoped MatMeasure
 
 /-- Perturbation law in dimension n^16. -/
-structure Noise (n : ℕ) (δ : ℝ) where
+structure Dial where
+  n : ℕ
+  pos : 0 < n
+  δ : ℝ
+  nn : 0 ≤ δ
   μ : Measure (Mat (n ^ 16))
   [prob : IsProbabilityMeasure μ]
   [nice : Nice μ]
-  support : ∀ᵐ A ∂μ, (A - 1).PosSemidef ∧ ‖A‖ ^ 2 ≤ 16 * ((n^16 : ℕ) : ℝ)
+  mean_le
+    {f : Mat (n ^ 16) → ℝ} {M : ℝ} (hf : Pleasant f)
+    (h : ∀ A, (A - 1).PosSemidef → ‖A‖ ^ 2 ≤ 16 * ((n ^ 16 : ℕ) : ℝ) → f A ≤ M)
+    : avg μ f ≤ M
   shift
     {H : Mat (n ^ 16)} (hs : H.IsSymm) (hH : ‖H‖ ≤ 1 / (n : ℝ) ^ 14)
-    {f : Mat (n ^ 16) → ℝ} {M : ℝ} (hf : Continuous f) (hb : ∀ A, |f A| ≤ M)
+    {f : Mat (n ^ 16) → ℝ} {M : ℝ} (hf : Pleasant f) (hb : ∀ A, |f A| ≤ M)
     : |avg μ (fun A ↦ f (A + H)) - avg μ f| ≤ δ * M
 
-attribute [instance] Noise.prob Noise.nice
-
-/-- Existence of perturbation laws. -/
-@[expose]
-def HasNoise : Prop :=
-  ∃ δ : ℕ → ℝ, Tendsto δ atTop (𝓝 0) ∧ ∀ n, 0 < n → 0 ≤ δ n ∧ Nonempty (Noise n (δ n))
+attribute [instance] Dial.prob Dial.nice
 
 end
 end OAI.NumberTheory.BSD.RADCOM.Frames
