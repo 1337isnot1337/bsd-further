@@ -133,6 +133,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, a0f09a75 | 13,588 | 1,826,317 | 70,016,641 | 262,651 (12.57%) |
 | Main, 16cb8d0d | 13,576 | 1,825,358 | 69,981,003 | 263,610 (12.62%) |
 | Main, 41e2ab6e | 13,561 | 1,822,726 | 69,881,866 | 266,242 (12.75%) |
+| Main, 263544bf | 13,562 | 1,822,791 | 69,888,128 | 266,177 (12.74%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -197,6 +198,14 @@ OpenAI Codex and Cinna Davis deduced the sector condition from the price bound o
 OpenAI Codex and Cinna Davis restored the argument order of `Typed.tint` in [PR #356](https://github.com/1337isnot1337/bsd-further/pull/356) and used the price and separation estimates directly in [PR #357](https://github.com/1337isnot1337/bsd-further/pull/357). In [PR #359](https://github.com/1337isnot1337/bsd-further/pull/359) they adapted Claude’s suggestion for simplifying independent families. Taking the empty stack in the meet identity shows that each member contains the base.
 
 OpenAI Codex and Cinna Davis built four laws for the same rotor together and used the existing lifts in the renewal proof in [PR #360](https://github.com/1337isnot1337/bsd-further/pull/360). In [PR #361](https://github.com/1337isnot1337/bsd-further/pull/361) they optimized directly over the admissible packet prices. In [PR #362](https://github.com/1337isnot1337/bsd-further/pull/362) they used the convexity of a price sublevel set to extend the Gaussian estimate to the convex hull.
+
+In [PR #364](https://github.com/1337isnot1337/bsd-further/pull/364), Adrián Vázquez reused Darboux subdivision in the swing game. On each subinterval, the error depends on how far two decreasing functions fall. The drops telescope, so the total variation is determined by the endpoints.
+
+Teran Upchurch replaced the automated size estimates in `ShaFiniteness` with explicit inequalities in [PR #358](https://github.com/1337isnot1337/bsd-further/pull/358). For example, bounding the factorial in one term of the exponential series gives the required bound on powers of $P$. OpenAI Codex and Cinna Davis clarified the exponent range in [PR #367](https://github.com/1337isnot1337/bsd-further/pull/367).
+
+OpenAI Codex and Cinna Davis used the same finite cubes for pacing and coupling in [PR #365](https://github.com/1337isnot1337/bsd-further/pull/365). When a generator moves a point out of the cube, its translate lies in the next larger cube. Translation is injective, so the increase in size bounds the number of points that leave.
+
+In [PR #368](https://github.com/1337isnot1337/bsd-further/pull/368), OpenAI Codex and Cinna Davis removed the argument that transfers a marked cover to a subsystem. The wall and ray proofs use detection and lexicographic order directly.
 
 ## Where the savings came from
 
