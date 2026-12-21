@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C15.Support
 public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Independence
 
 namespace OAI.NumberTheory.BSD.RADCOM.C15
-open Mix
+open Mix Filter
 
 variable {a : ℕ}
 
@@ -39,21 +39,16 @@ public theorem stage
   obtain ⟨p, hp⟩ := Ps.exists_mem
   obtain ⟨R₁, prop⟩ := PropagationThm.propagates M
   obtain ⟨R₂, comp⟩ := ComparisonThm.comparison Ps M h
-  intro R₀
-  let C := max (max R₀ (200 * a)) (max R₁ R₂)
-  obtain ⟨R, hR, c, hc⟩ := ReturnsThm.simultaneous M h hp C (post 1) (fun _ => rfl)
-  have ca : 200 * (a : ℝ) ≤ C := le_max_of_le_left (le_max_right ..)
-  have rpos : 0 < R := lt_of_le_of_lt ((by positivity : 0 ≤ 200 * (a : ℝ)).trans ca) hR
-  obtain ⟨⟨r0, _⟩, r1, r2⟩ :=
-    (by simpa [C] using hR.le : (R₀ ≤ R ∧ 200 * (a : ℝ) ≤ R) ∧ R₁ ≤ R ∧ R₂ ≤ R)
-  refine ⟨R, r0, ?_⟩
-  intro i
-  obtain ⟨large, ret⟩ := hc i
+  have returns := ReturnsThm.simultaneous M h hp (200 * a) (post 1)
+  have ready := (eventually_gt_atTop (0 : ℝ)).and
+    ((eventually_ge_atTop R₁).and (eventually_ge_atTop R₂))
+  obtain ⟨R, hc, rpos, r1, r2⟩ := (returns.and_eventually ready).exists
+  refine ⟨R, rpos, fun i => ?_⟩
+  obtain ⟨c, large, ret⟩ := hc i
   have found := prop R r1 (W.place_weight _) (W.extended _) (five i) ret
   have pair : (post 3 i).Twin (post 4 i) := twin (by decide) _
-  have cmp := comp R r2 p hp (c i) pair
-  refine ⟨c i, ?_, SupportThm.support Ps M h rpos pair.apart cmp found⟩
-  rw [Rat.cast_intCast]
-  exact (mul_le_mul_of_nonneg_right ca rpos.le).trans large.le
+  have cmp := comp R r2 p hp c pair
+  refine ⟨c, ?_, SupportThm.support Ps M h rpos pair.apart cmp found⟩
+  simpa only [Rat.cast_intCast] using large.le
 
 end OAI.NumberTheory.BSD.RADCOM.C15
