@@ -40,7 +40,6 @@ open Cfg
 structure Seated (S : Slots Φ) (ext : Φ.Link → Pack F L) (r : Realize G F L ℍ) : Prop where
   valid : r.Valid S.M
   H_zero : (r.H 0).Same r.blank
-  V_zero (z) : r.V 0 z = r.blank.tgt
   degree {C : Type} [Fintype C] [Nonempty C] (y) (x : QCol C)
     : D.D (r.letterObj (allH x) (ext y)) = S.h C y x
   pressure
@@ -50,8 +49,6 @@ structure Seated (S : Slots Φ) (ext : Φ.Link → Pack F L) (r : Realize G F L 
     {p : Pens I D.G.Cut}
     : p.Nonneg → (∀ i, S.Vis C y (p.tgt i))
       → ∀ t, (D.D (r.letterObj c (ext y))).P p t = (S.h C y (probe U c)).P p t
-  out {C : Type} [Fintype C] [Nonempty C] {y u}
-    : S.Vis C y u → (r.letterPack (C := C) 0 (ext y)).Wit u
   wit {C A : Type} [Fintype C] [Nonempty C] [Fintype A] [Nonempty A] {a : A ↪ C} {y u}
     : (S.read a y).OK u
       → ∀ x : QCol A, (r.letterPack (allH ((QMat.select a).adj * x)) (ext y)).Wit u

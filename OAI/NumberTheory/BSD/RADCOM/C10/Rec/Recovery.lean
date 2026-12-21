@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Freeze
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Witness
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reading
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
@@ -206,9 +206,8 @@ lemma recovery (hr : r.Law R host) : r.Recovery R host := by
 
 end Run
 
-public theorem recoveryService [FreezeService] : RecoveryService where
-  out s _ _ _ := by
-    have := FreezeService.out s
-    exact ⟨Run.recovery⟩
+public theorem recoveryLaw (s : Kit) [s.Law] [s.FirstVar] [s.WingLift] : s.Recovery := by
+  have := freezeLaw s
+  exact ⟨Run.recovery⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10

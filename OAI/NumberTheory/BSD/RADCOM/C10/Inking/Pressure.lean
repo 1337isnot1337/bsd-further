@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Platen
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Cost
-import OAI.NumberTheory.BSD.RADCOM.Pressure.PinLimit
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 
 /-!
 # Platen: horizontal pressure
@@ -11,9 +11,6 @@ Extend continuity and scaling to penalties with arbitrary visible
 targets by approximation: the whole finite list may simultaneously
 be approximated using one stage (lift along portfolio). Pressure
 converges uniformly as a function of width and probe.
-
-Recover scaling invariance of regularity, and scaling law of degree,
-via diagonal pin cost.
 -/
 
 noncomputable section
@@ -30,7 +27,7 @@ variable
   {Φ : s.N.Map G} [Φ.PP] [Φ.Sym]
   {r : p.Record Φ} {S : Slots Φ} (h : r.Presses S)
   {C C' J : Type} [Fintype C] [Fintype C'] [Fintype J] [Nonempty C] [Nonempty C'] [Nonempty J]
-  {y z : Φ.Link} {U V : G.Cut}
+  {y z : Φ.Link}
 include h
 
 open Topology OAI.NumberTheory.HeckeWeil.AR
@@ -129,28 +126,3 @@ public theorem scale_P
   symm
   let L := (p.prog i).stage (.refl C) y.src
   exact (h.exact_refl i _ hd' _).trans (L.W_scale L.zero_mem_dom x hd t hc)
-
-public theorem smul_deg
-    {x : QCol C} {c : ℝ} (hU : S.Vis C y U) (hx : (S.h C y x).Reg U) (hc : 0 < c)
-    : (S.h C y (c • x)).Reg U ∧ (S.h C y (c • x)).deg U = c ^ 2 * (S.h C y x).deg U := by
-  have hp : Tendsto (fun t : ℝ => c ^ 2 * t) atTop atTop :=
-    tendsto_id.const_mul_atTop (pow_pos hc _)
-  have ht := ((h.full y x).toGood.tendsto_pinCost_diag hx).const_mul (c ^ 2)
-  have ht' : Tendsto
-      (fun t => (S.h C y (c • x)).pinCost U (c ^ 2 * t) (c ^ 2 * t))
-      atTop (𝓝 (c ^ 2 * - (S.h C y x).deg U)) := by
-    refine ht.congr' ?_
-    filter_upwards [eventually_ge_atTop 0] with t h0
-    have hscale :=
-      h.scale_P ((Pens.single_nonneg _ U).mpr (add_nonneg h0 h0)) (fun _ => hU) x t c hc
-    rw [Pens.scale_single, mul_add] at hscale
-    simp only [Deg.pinCost, hscale, mul_sub, mul_assoc]
-  simpa using (((h.full y (c • x)).toGood.closedLaw.tendsto_pinCost_iff hp hp).mp ht')
-
-public theorem smul_reg {x : QCol C} {c : ℝ} (hU : S.Vis C y U) (hc : 0 < c)
-    : (S.h C y (c • x)).Reg U ↔ (S.h C y x).Reg U := by
-  constructor
-  · intro hx
-    have hi := (h.smul_deg hU hx (inv_pos.mpr hc)).1
-    rwa [inv_smul_smul₀ hc.ne'] at hi
-  · exact fun hx => (h.smul_deg hU hx hc).1

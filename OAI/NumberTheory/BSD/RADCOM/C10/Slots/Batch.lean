@@ -81,7 +81,6 @@ structure Law [Φ.PP] [Φ.Sym] (N : Rig F L ρ) : Prop where
   valid : b.r.Valid b.M
   rk : b.M.rk = 1
   H_zero : (b.r.H 0).Same b.r.blank
-  V_zero (z) : b.r.V 0 z = b.r.blank.tgt
   ready : b.r.Ready N
   neutral (c : Cfg G κ) : D.Neutral (b.r.obj c)
   natural : b.eval.Natural b.M

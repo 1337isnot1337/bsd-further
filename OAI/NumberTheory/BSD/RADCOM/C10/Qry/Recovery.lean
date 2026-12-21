@@ -13,7 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Qry.InstallLink
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.OfRaw
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Profile
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Transport
-import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Within
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Within
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
@@ -700,35 +700,40 @@ private lemma cost_reached (hx : P.Legal X) {U : Term r.limit P Y} {g}
   apply le_of_mul_le_mul_left _ (hc.weighs.pos_core r.limit)
   linarith only [lo.le hi]
 
-private lemma seq : r.Seq where
-  zLen μ _ := r.toLen μ
-  zDev μ _ := r.toDev μ
-  zLen_H μ _ := r.toLen_H μ
-  zPressure μ _ := r.toPressure μ
-  zStar := r.toStar
-  zWitness μ _ := by
-    intro I₀ I _ _ P₀ P c X hx hc q x hq e he hz Y y hy hY hh U g h
-    have hs := Ctx.shows_of hx hc he hz
-    rw [← hq] at hs
-    let p := (r.pool c.toDesk (Cfg.probe NW.ul q)).times y
-    have hd (i : Idx) : r.zDeg c.toDesk q i (y i.1) = p.D i := by
-      rw [zDeg, zCut, zShift, show (fun k => (q k).pulse i.1 i.2) = wave (Cfg.probe NW.ul q) i.2
-        from funext fun k => Cfg.pulse_eq_of_isH _ NW.ul (hh k) ..]
-      rfl
-    simp_rw [hd]
-    obtain ⟨v, ⟨⟨u,hu,hl,hvu⟩,hv⟩,lo⟩ := r.ach_reached μ h hs ⟨hy,hY⟩
-    refine ⟨u,v,⟨hl,hu.eq⟩,?_,hv,hvu.mono (fun _ hi => tendsto_iff_dist_tendsto_zero.mp hi),
-      low_iff.mp lo⟩
-    filter_upwards [hl,hvu,fubiniOn.eventually.mp hv] with i hi hj hk
-    exact reflect_cut hi (by simp only [Pool.times, Ob.full_mul]; exact mul_le_mul' (Desk.core_le ..) le_rfl)
-      (le_of_tendsto hj (hk.mono fun _ hk => hk.2.trans (r.domain_le ..)))
+/-- Lower bounds witnessed by regular cuts with convergent ranks. -/
+public lemma toWitness
+    {I₀ I : Type} [Fintype I₀] [Fintype I]
+    {P₀ : Pins I₀} {P : Pins I} {c : Ctx P} {X} (hx : P.Legal X) (hc : c.Weighs X)
+    {q : c.I → Cfg G NW} {x : QCol I}
+    (hq : Cfg.probe NW.ul q = (QMat.select c.incl.anc).adj * x)
+    {e : PinEmb P₀ P} (he : Function.Surjective e.pin) (hz : QMat.select e.anc * x = 0)
+    {Y : r.limit.N.Ob} {y : NW → W.N.Ob}
+    (hy : UP.Fits NW.ul y) (hY : UP.ob NW.ul y = Y)
+    (hh : ∀ k, (q k).IsH)
+    {U : Term r.limit P₀ Y} {g}
+    (h : U.BReached (X.select e.anc) (QMat.select e.anc * (X.mat * x)) g) :
+  ∃ (u : NW → W.N.Cut) (v : NW × ℕ → W.G.Cut),
+    r.RepCut c.toDesk y u (U.eval (c.restrict e)) ∧
+    (∀ᶠ ij in (NW.total μ : Filter _), (r.zDeg c.toDesk q ij (y ij.1)).Reg (v ij)) ∧
+    (∀ᶠ i in (NW.ul : Filter NW),
+      Tendsto (fun j => dist (v (i, j)) (W.νη.cut (u i))) μ (𝓝 0)) ∧
+    ∀ g' < len (c.core r.limit) * g,
+      ∀ᶠ ij in (NW.total μ : Filter _),
+        g' < (r.zDeg c.toDesk q ij (y ij.1)).deg (v ij) := by
+  have hs := Ctx.shows_of hx hc he hz
+  rw [← hq] at hs
+  let p := (r.pool c.toDesk (Cfg.probe NW.ul q)).times y
+  have hd (i : Idx) : r.zDeg c.toDesk q i (y i.1) = p.D i := by
+    rw [zDeg, zCut, zShift, show (fun k => (q k).pulse i.1 i.2) = wave (Cfg.probe NW.ul q) i.2
+      from funext fun k => Cfg.pulse_eq_of_isH _ NW.ul (hh k) ..]
+    rfl
+  simp_rw [hd]
+  obtain ⟨v, ⟨⟨u, hu, hl, hvu⟩, hv⟩, lo⟩ := r.ach_reached μ h hs ⟨hy, hY⟩
+  exact ⟨u, v, ⟨hl, hu.eq⟩, hv, hvu.mono (fun _ hi => tendsto_iff_dist_tendsto_zero.mp hi),
+    low_iff.mp lo⟩
 
-end OAI.NumberTheory.BSD.RADCOM.C10.Room
-
-namespace OAI.NumberTheory.BSD.RADCOM.C10.Room
-
-public theorem recoveryStep : RecoveryStep where
-  recovery _ _ r := ⟨r.seq, Kit.starLaw_of_raw (fun hx _ _ _ h => r.cost_reached hx h)⟩
+public theorem starLaw : r.limit.StarLaw :=
+  Kit.starLaw_of_raw (fun hx _ _ _ h => r.cost_reached hx h)
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Room
 

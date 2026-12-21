@@ -1,6 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.CloseBatch
+public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Provides
+public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Batch
+public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Close.Limit
 import OAI.NumberTheory.BSD.RADCOM.C10.Close.Seal
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Flat
@@ -56,11 +60,9 @@ theorem exists_cover
   obtain ⟨rec', hco, htr⟩ :=
     Inking.limit hp t m a.advance (fun q => (B.row q).eval) (fun q => (law q).natural)
   refine ⟨⟨m.tgt, r, rec'⟩, ?_, hr.ready hN hv.blank (.of_forall fun q => (law q).ready)⟩
-  refine Cover.good (ν := ν) a hp ht.law _ hco hv hm ?_ ?_ ?_ (B := B) ?_
+  refine Cover.good (ν := ν) a hp ht.law _ hco hv hm ?_ ?_ (B := B) ?_
   · -- H zero
     exact ((hr.H 0).congr (.of_forall fun q => (law q).H_zero) (.refl _)).unique hr.blank
-  · -- V zero
-    exact fun z => ((hr.V 0 z).congr (.of_forall fun q => (law q).V_zero _)).unique hr.blank.pass
   · intro c
     let l : K.BLink := ⟨_, _, _, hr.obj c⟩
     exact l.neutral (.of_forall fun q => (law q).neutral _)
@@ -79,12 +81,23 @@ theorem exists_cover
 
 end
 
-public theorem closeBatches
-    [HasPortfolios] [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}] [Pack.Theory.{0}]
-    [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}] [Harness.Theory] [Inking] [Platen]
-    : CloseBatches := by
-  constructor
-  intro _ W V D _ _ _ _ _ κ U _ F _ L _ _ G ρ _ N s _ _ _ _ Φ _ _ _ _ _ ext he h
+/-- Each finite program has a batch in the same joint system. Pass to a cofinal
+portfolio, take the arithmetic ultralimit and flatten it, then apply recovery
+and the spectator theorem. -/
+public theorem closeBatches [HasPortfolios]
+    [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
+    [Pack.Theory.{0}] [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
+    [Harness.Theory] [Inking] [Platen]
+    [UPTheory]
+    {W V D : Coh} [W.Here] [V.Here] [D.Here] [V.Linear KB] [D.Linear KB]
+    {κ : Type} {U : Ultrafilter κ} [FreeUl U]
+    {F : W.Strong V} [F.Here] {L : Joint U V D} [Shifted L] [L.Linear KB]
+    {G : QGroup} {ρ : CoreAction W G} [ρ.Optimal] {N : Rig F L ρ}
+    {s : Kit} [s.N.Linear KB] [s.Law] [s.CostLimit] [s.Recovery]
+    {Φ : s.N.Map D.G} [Φ.Total] [Φ.PP] [Φ.Sym] [Φ.LengthPreserving] [Φ.Linear KB]
+    {ext : Φ.Link → Pack F L} (he : ExtLaw ext)
+    (h : ∀ (Ω : Samples) (g : Prog s Ω), Nonempty (Batch ext N g)) :
+    s.ProvidesSlots F ρ := by
   -- Common choices
   obtain ⟨I, _, _, _, hp⟩ := HasPortfolios.exists_portfolios s
   obtain ⟨A, _, a⟩ := exists_cursor I

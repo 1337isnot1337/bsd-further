@@ -55,7 +55,6 @@ structure Good (ext : Φ.Link → Pack F L) (N : Rig F L ρ) : Prop where
   neutral (i c) : D.Neutral ((a.r i).obj c)
   blank (i) : (a.r i).blank.Same (ext (a.e i))
   H_zero (i) : ((a.r i).H 0).Same (a.r i).blank
-  V_zero (i z) : (a.r i).V 0 z = (a.r i).blank.tgt
   ready (x) : ∃ fee, ∀ i, N.Ready fee (a.r i).blank ((a.r i).V x)
 
 def pixel (col : Collage a.islands) [Nonempty C] (j : C → a.q.I) : Pixel G F L Φ t C where

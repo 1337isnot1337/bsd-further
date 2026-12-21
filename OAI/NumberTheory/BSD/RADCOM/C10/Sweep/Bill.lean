@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Law
+public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.MatrixLaw
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 

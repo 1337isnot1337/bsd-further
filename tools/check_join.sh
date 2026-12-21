@@ -109,7 +109,54 @@ awk '
   /[.]Spine[.]lowerShort$/ { sub(/Spine[.]lowerShort/, "Spine.shortRank"); m++ }
   { print }
   END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
-' "$work/upstream" > "$work/original"
+' "$work/upstream" > "$work/providers"
+echo "Expanding the 22 local C10 providers in the room and spine arguments."
+awk '
+# Expand the intermediate C10 providers in their original order. A shared input
+# appears just once, at its first use. Keep distinct universe instantiations.
+BEGIN {
+  RS=""; FS="\n"; ORS="\n\n"
+  prefix="OAI.NumberTheory.BSD.RADCOM.Join.C10."
+  n=split("Room.LeafService Sweep.Service Calib.Service KernelService Room.SignalStep " \
+    "Room.RecoveryStep QueryService RotorService FirstVarService ReturnService " \
+    "WingLiftService FreezeService RecoveryService EndpointService VarService SitesService " \
+    "MakeLens MakeBatch CloseBatches SlotTheory GatewayService Assembly", removed, " ")
+  for (i=1; i<=n; i++) internal["      (@_root_." prefix removed[i] ")"]=1
+}
+function expand(arg,    i) {
+  if (arg in internal) {
+    if (!(arg in arity)) exit 1
+    for (i=1; i<=arity[arg]; i++) expand(dep[arg,i])
+  } else if (!seen[arg]++) {
+    block=block "\n" arg
+    count++
+  }
+}
+index($1, "public theorem " prefix)==1 {
+  name=$1; sub(/^public theorem /,"",name); sub(/ :$/,"",name)
+  key="      (@_root_." name ")"
+  if (key in internal) {
+    arity[key]=NF-3
+    for (i=4; i<=NF; i++) dep[key,i-3]=$i
+    dropped++
+    next
+  }
+  if (name==prefix "Room.Service" || name==prefix "Spine") {
+    delete seen
+    count=0
+    block=$1 "\n" $2 "\n" $3
+    start=4
+    if (name==prefix "Spine") { block=block "\n" $4; start=5 }
+    for (i=start; i<=NF; i++) expand($i)
+    if (name==prefix "Room.Service") room=count
+    else spine=count
+    print block
+    next
+  }
+}
+{ print }
+END { if (dropped!=22 || room!=2 || spine!=24) exit 1 }
+' "$work/providers" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. No upstream mathematical proofs checked."

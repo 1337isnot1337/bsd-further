@@ -5,15 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Service
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.RawPress
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Joint
 
-/-!
-# QueryService steps
-
-1. `SignalStep`. Numerical estimates for actual realizations indexed by NW:
-   pressure limit calculation and raw-pressure rules.
-2. `RecoveryStep`. The Seq assertions and completion of StarLaw, using recovery.
-
-These reductions are internal to QueryService.
--/
+/-! # Numerical estimates for actual signals -/
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Room
@@ -57,23 +49,5 @@ class Moments : Prop where
         c < W.deg ((r.kit i).board d.shade A).widen U + r.shift d i (ask σ i) * len U
 
 end
-
-class SignalStep : Prop where
-  signal
-    [UPTheory]
-    {W : Coh} [W.Core] [W.Scaled]
-    {G : QGroup} (hG : G.Full)
-    {a : ℕ} (r : Room W G a)
-    [r.Good] [r.Φ.Optimal] [r.limit.RankLaw] [r.limit.PPLaw] [r.limit.PPRank] [r.limit.PPLL]
-    : r.Moments ∧ r.limit.RawPress
-
-class RecoveryStep : Prop where
-  recovery
-    [UPTheory]
-    {W : Coh} [W.Core] [W.Scaled]
-    {G : QGroup} (hG : G.Full)
-    {a : ℕ} (r : Room W G a) [r.Good] [r.Φ.Optimal] [r.limit.RankLaw] [r.limit.PPLaw]
-    [r.limit.PPRank] [r.limit.PPLL] [r.Moments] [r.limit.RawPress]
-    : r.Seq ∧ r.limit.StarLaw
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Room

@@ -36,9 +36,6 @@ def fee (r : Room W G a) (s x : ℍ) (i : NW) : ℝ :=
 
 variable [r.Good] [r.Φ.Optimal]
 
-omit [r.Φ.Optimal] in
-theorem fee_zero (s : ℍ) : fee r s 0 = 0 := by ext i; simp [fee, r.toll_zero]
-
 namespace Mount
 variable (m : Mount r d e.src f x j)
 include m
@@ -75,7 +72,7 @@ include h hn
 omit [r.Φ.Optimal] in
 private theorem blank (hq : ∀ k i t, (q k).pulse i t = 0) : Shot ν o r d q e f P.tgt P := by
   have b := h.dive ν hn
-  refine ⟨_, _, _, _, m, ?_, b.run, fun _ => ⟨rfl, b⟩⟩
+  refine ⟨_, _, _, _, m, ?_, b.run, fun _ => b⟩
   have z (i t) : (fun k => (q k).pulse i t) = 0 := funext fun k => hq ..
   constructor
   · intro ij; rw [Room.zShift, z, r.shift_zero]; exact .id _
@@ -83,15 +80,16 @@ private theorem blank (hq : ∀ k i t, (q k).pulse i t = 0) : Shot ν o r d q e 
     rw [Room.zCut, z, r.zone_zero, Arr.comp_id, m.im]
     rw [Map.src_arr, (m.table _).on.src]
 
-variable [FreeUl U] [r.Seq]
+variable [r.Moments]
 
-private theorem horizontal (hq : ∀ i, (q i).IsH) : ∃ Q, Shot ν o r d q e f Q.tgt Q := by
+private theorem horizontal [FreeUl U] (hq : ∀ i, (q i).IsH) :
+    ∃ Q, Shot ν o r d q e f Q.tgt Q := by
   have l := m.light (q := q) (fun _ => rfl) (fun _ => rfl)
   obtain ⟨Q, b⟩ :=
     h.horizontal ν hn (l.adm m U) (l.rk_H m U hq)
       (fun ij => (l.exposed ij).on)
       (fun ij => (l.exposed ij).mono)
-  exact ⟨_, _, _, _, _, m, l, b.run, fun _ => ⟨rfl, b⟩⟩
+  exact ⟨_, _, _, _, _, m, l, b.run, fun _ => b⟩
 
 private theorem vertical
     (lit : P.n = fun i => (x i).widen)
@@ -161,27 +159,20 @@ private theorem exists_mount (pos : d.P.base.PosDef)
   obtain ⟨P, H, n, literal, -⟩ := o.surj e fx rep
   exact ⟨e, _, x, j, P, ⟨pos, t, ⟨fx, rep⟩, fj.rep⟩, ⟨H, .of_forall (congrFun literal)⟩, n, literal⟩
 
-theorem unary
-    [BareTheory.{0}] [r.Seq] [δ.toStrong.Here] [Shifted L] [FreeUl U]
+theorem unary [BareTheory.{0}] [r.Moments] [δ.toStrong.Here] [Shifted L] [FreeUl U]
     (M : Rig δ.toStrong L r.Φ)
     (d : Desk) (hd : d.P.base.PosDef) (v h : d.I)
     : ∃ (e : o.g.Link) (f : r.limit.N.Arr) (R : Realize G δ.toStrong L ℍ),
-      R.blank.Same (o.realize e) ∧ (R.H 0).Same R.blank ∧ (∀ z, R.V 0 z = R.blank.tgt)
-        ∧ (∀ x, M.Ready (fee r (d.P.floor.mat v v) x) R.blank (R.V x))
-        ∧ (∀ c, Shot ν o r d (Cfg.flash v h c) e f (R.obj c) (R.pack c)) := by
+      R.blank.Same (o.realize e) ∧
+      (R.H 0).Same R.blank ∧
+      (∀ x, M.Ready (fee r (d.P.floor.mat v v) x) R.blank (R.V x)) ∧
+      (∀ c, Shot ν o r d (Cfg.flash v h c) e f (R.obj c) (R.pack c)) := by
   classical
   obtain ⟨e, f, x, j, P, m, n, hn, literal⟩ := exists_mount (r := r) o hd
   have vb (c : ℍ)
       : ∃ B,
-        M.Ready (fee r (d.P.floor.mat v v) c) P B
-          ∧ (∀ z, Shot ν o r d (Cfg.flash v h (.V c z)) e f (B z) P)
-          ∧ (c = 0 → ∀ z, B z = P.tgt) := by
-    by_cases hc : c = 0
-    · subst c
-      rw [fee_zero]
-      refine ⟨_, M.blank hn, fun z => m.blank ν n hn ?_, by intros; rfl⟩
-      intro k i t
-      by_cases hk : k = v <;> simp [Cfg.flash, hk]
+      M.Ready (fee r (d.P.floor.mat v v) c) P B ∧
+      ∀ z, Shot ν o r d (Cfg.flash v h (.V c z)) e f (B z) P := by
     let p (k : d.I) : Pulse := if k = v then .make c 0 else 0
     obtain ⟨B, S, s, b⟩ :=
       m.vertical ν n hn literal
@@ -192,7 +183,7 @@ theorem unary
           simp [fee, HMat.diagonal])
         (fun z k i t => by by_cases hk : k = v <;> simp [Cfg.flash, hk, p])
         (fun z hh => by simpa [Cfg.flash] using hh v)
-    exact ⟨B, M.ready s, b, fun hc' => (hc hc').elim⟩
+    exact ⟨B, M.ready s, b⟩
   have hb (c : ℍ) : ∃ Q, Shot ν o r d (Cfg.flash v h (.H c)) e f Q.tgt Q ∧ (c = 0 → Q.Same P) := by
     by_cases hc : c = 0
     · subst c
@@ -205,18 +196,14 @@ theorem unary
       m.horizontal ν n hn (q := Cfg.flash v h (.H c))
         (fun k => by by_cases hk : k = h <;> simp [Cfg.flash, hk])
     exact ⟨Q, b, fun hc' => (hc hc').elim⟩
-  choose B ready b z using vb
+  choose B ready b using vb
   choose Q q y using hb
   refine ⟨
     e,
     f,
     ⟨P, Q, B⟩,
     o.same hn (o.nl_realize _) (by rw [n.link, o.link_realize]),
-    y 0 rfl,
-    z 0 rfl,
-    ready,
-    ?_
-  ⟩
+    y 0 rfl, ready, ?_⟩
   intro c
   cases c with
   | V c v => exact b c v

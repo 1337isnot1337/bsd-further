@@ -55,7 +55,7 @@ private lemma peel_prefix {P : HMat J} (hp : P.PosDef) (q : J)
   rw [← HMat.select_inl, HMat.select_select]
   exact det_step hp q
 
-variable [Sweep.Service] (s : Kit) [s.OfSky] [s.AtomLaw] [s.Calib]
+variable (s : Kit) [s.OfSky] [s.AtomLaw] [s.Calib]
 variable {I : Type} [Fintype I] {d : Desk} (f : I ↪ d.I) (R : Pins I) (t : R.J ↪ Shade)
 
 private lemma critical_aux

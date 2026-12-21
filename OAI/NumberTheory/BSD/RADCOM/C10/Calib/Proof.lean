@@ -1,7 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Calib.Service
-public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Service
+public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Rounded
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Calib
+public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.MatrixLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Proof
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Centering
 import OAI.NumberTheory.BSD.RADCOM.HMat.BlockBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
@@ -415,7 +418,7 @@ private theorem atom_eq :
   tendsto_nhds_unique (r.rep_atom t A).len
     ((query_limit r.sky A 0).congr' (.of_forall fun x => (atom_volume r t A x).symm))
 
-private theorem secants : r.Secants where
+public theorem secants : r.Secants where
   query_loss x t A C _ hε := by
     obtain ⟨K, h⟩ := late_loss r.sky A x C hε
     refine ⟨K, fun p hb ho => ?_⟩
@@ -438,7 +441,7 @@ private theorem bare_eq : @bare _ _ r.sky = @Kit.bareVol r.limit := by
   rw [r.sky.spreadVol_no_spread]
   rfl
 
-private theorem calibration [Sweep.Service] : r.limit.Calib where
+public theorem calibration : r.limit.Calib where
   len_atom t A := atom_eq r t A
   len_ker_exitInd t A k l u hl hlu hu :=
     tendsto_nhds_unique ((r.rep_atom t A).inf (r.rep_exitInd t A k l u).ker).len
@@ -449,11 +452,7 @@ private theorem calibration [Sweep.Service] : r.limit.Calib where
     apply le_of_forall_pos_le_add
     intro ε hε
     apply le_of_tendsto ((r.rep_atom t A).inf (r.rep_exitSpr t A j u).ker).len
-    exact (sweep_bound r.sky A j u (Sweep.Service.of_sky r.sky) hbg hu.1 peel hε).mono
+    exact (sweep_bound r.sky A j u (Sweep.of_sky r.sky) hbg hu.1 peel hε).mono
       fun x hx => (r.ker_sweep x t A j hu).trans hx
-
-omit [UPTheory] in
-public theorem provide [Sweep.Service] : Service where
-  finish r := ⟨secants r, calibration r⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Calib
