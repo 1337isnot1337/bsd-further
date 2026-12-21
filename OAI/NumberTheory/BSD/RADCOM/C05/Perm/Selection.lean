@@ -25,47 +25,7 @@ local notation "I" => Positions g h
 
 variable (L : Layout n g h D)
 
-def individual (y : Board n g h) (p : P) (i : Fin D) (t : Fin n) (x : Board n g h) : ℝ :=
-  signVal (x (p, t)) * signVal (y (L.π i p, t))
-
 variable (y : Board n g h)
-
-theorem moments (p : P) (i : Fin D) (s : Finset (Fin n))
-    : let u := fun x => ∑ t ∈ s, individual L y p i t x
-      (𝔼 x, u x ^ 2) = s.card ∧ (𝔼 x, u x ^ 4) ≤ 3 * s.card ^ 2 := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert t s ht ih =>
-    let v := individual L y p i
-    let u x := ∑ a ∈ s, v a x
-    let w x := ∑ a ∈ insert t s, v a x
-    let e := Equiv.addRight (fun z : P × Fin n => if z.2 = t then (1 : ZMod 2) else 0)
-    have base (x) : w x = v t x + u x := sum_insert ht
-    have toggled (x) : w (e x) = - v t x + u x := by
-      rw [base]
-      have z : u (e x) = u x :=
-        sum_congr rfl fun a ha => by simp [v, individual, e, ne_of_mem_of_not_mem ha ht]
-      rw [z]
-      simp [v, individual, e, signVal_add]
-    have sqv (x) : v t x ^ 2 = 1 := by simp [v, individual, mul_pow]
-    have i2 : (𝔼 x, u x ^ 2) = s.card := ih.1
-    have i4 : (𝔼 x, u x ^ 4) ≤ 3 * s.card ^ 2 := ih.2
-    dsimp only
-    rw [card_insert_of_notMem ht, Nat.cast_add, Nat.cast_one]
-    constructor
-    · have k (x) : (w x ^ 2 + w (e x) ^ 2) / 2 = u x ^ 2 + 1 := by
-        rw [toggled, base]
-        linarith [sqv x]
-      change (𝔼 x, w x ^ 2) = _
-      rw [expect_pair e]
-      simp_rw [k, expect_add_distrib, i2, expect_const univ_nonempty]
-    · have k (x) : (w x ^ 4 + w (e x) ^ 4) / 2 = u x ^ 4 + 6 * u x ^ 2 + 1 := by
-        rw [toggled, base]
-        linear_combination (v t x ^ 2 + 1 + 6*u x^2) * sqv x
-      change (𝔼 x, w x ^ 4) ≤ _
-      rw [expect_pair e]
-      simp_rw [k, expect_add_distrib, ← mul_expect, i2, expect_const univ_nonempty]
-      linarith
 
 def trimmed (B : ℝ) (x y : Board n g h) (p : P) (i : Fin D) : ℝ :=
   if |slot L x y p i| ≤ B / √M₀ then slot L x y p i else 0
@@ -87,7 +47,14 @@ variable [NeZero n] [NeZero g] [NeZero h]
 
 theorem slot_fourth (p i) : (𝔼 x, slot L x y p i ^ 4) ≤ 3 / M₀ ^ 2 := by
   have k : (𝔼 x, rawSlot L x y p i ^ 4) ≤ 3 * n ^ 2 := by
-    simpa [rawSlot, individual] using (moments L y p i univ).2
+    let v (t) (x : Board n g h) := signVal (x (p, t)) * signVal (y (L.π i p, t))
+    have m := flip_moments v (by simp [v, mul_pow]) (by
+      intro t
+      let e : Board n g h := fun z => if z.2 = t then 1 else 0
+      refine ⟨Equiv.addRight e, ?_, ?_⟩
+      · simp [v, e, signVal_add]
+      · intro j ne; simp [v, e, ne]) univ
+    simpa [rawSlot, v] using m.2
   have np : 0 < n := NeZero.pos _
   have fp : 0 < count g h := NeZero.pos _
   simp_rw [slot, div_pow, ← expect_div]
