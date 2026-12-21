@@ -127,6 +127,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 13f62c1d | 13,624 | 1,835,198 | 70,247,534 | 253,770 (12.15%) |
 | Main, d95e2251 | 13,622 | 1,834,848 | 70,235,927 | 254,120 (12.16%) |
 | Main, c8416ebc | 13,622 | 1,830,036 | 70,157,896 | 258,932 (12.40%) |
+| Main, e1bf8726 | 13,612 | 1,829,504 | 70,139,305 | 259,464 (12.42%) |
 
 Between [814c1991](https://github.com/1337isnot1337/bsd-further/commit/814c1991eb3c98cd75f0dce2cfbd8e0ee84b62e4) and [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707), [Jack McCarthy (Deicyde)](https://github.com/1337isnot1337/bsd-further/pull/224) reformatted 6,376 files. Of the 8,377 extra lines, 3,933 carry source notices and 4,444 come from layout changes.
 
@@ -159,6 +160,10 @@ In the rank arguments, Mack Ianni [simplified descent for ring maps](https://git
 OpenAI Codex and Cinna Davis [applied the cover estimates directly in C10](https://github.com/1337isnot1337/bsd-further/pull/304) and [proved carry and borrow bounds together](https://github.com/1337isnot1337/bsd-further/pull/311). They also [reflected the interval to bound both endpoint errors](https://github.com/1337isnot1337/bsd-further/pull/310) and [compared adjacent secants before passing to the limit](https://github.com/1337isnot1337/bsd-further/pull/312).
 
 In [PR #315](https://github.com/1337isnot1337/bsd-further/pull/315), Claude removed unused options, namespace openings and proof steps from 2,978 files. The two commits also credit Claude Fable 5.2. The change removed 5,663 lines and added 851 source notices, saving 4,812 lines overall.
+
+OpenAI Codex and Cinna Davis simplified two constructions. In [PR #317](https://github.com/1337isnot1337/bsd-further/pull/317), the calibration uses the same free box for both charts. In [PR #319](https://github.com/1337isnot1337/bsd-further/pull/319), the orchard and variation proofs use the same threshold estimate. Together these changes removed 11 modules and 531 lines.
+
+OpenAI Codex and Cinna Davis also shared two interval arguments. In [PR #318](https://github.com/1337isnot1337/bsd-further/pull/318), bisecting an interval halves the error bound in six estimates. In [PR #320](https://github.com/1337isnot1337/bsd-further/pull/320), reversing an interval lets the same induction start at either endpoint. These two changes together added one module and removed one line.
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
