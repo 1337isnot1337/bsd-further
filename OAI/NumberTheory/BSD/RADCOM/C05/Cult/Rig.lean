@@ -87,7 +87,6 @@ variable [C.Tensor] [C.Length]
 /-- Wheel chosen per shot range. -/
 structure Rig (F : Farm W G) (i : G.Tree W) (b : kindBlocks) (R : ℝ) where
   w : Wheel
-  kit : w.Kit W G.carrier
   fresh : w.e ∉ i.axes
   mem : w.e ∈ G.work
   kind : W.k w.e = b
@@ -95,7 +94,7 @@ structure Rig (F : Farm W G) (i : G.Tree W) (b : kindBlocks) (R : ℝ) where
 
 namespace Rig
 
-theorem nonempty (F : Farm W G) (kits : ∀ w : Wheel, Nonempty (w.Kit W G.carrier))
+theorem nonempty (F : Farm W G)
     (i : G.Tree W) (b : kindBlocks) (R : ℝ) : Nonempty (Rig F i b R) := by
   obtain ⟨e, ⟨he, hb⟩, hn⟩ := (F.ok.infinite b).exists_notMem_finset i.axes
   have hc : Continuous (fun u => i.border.D.quad (G.coords.col b u)) := by fun_prop
@@ -103,7 +102,7 @@ theorem nonempty (F : Farm W G) (kits : ∀ w : Wheel, Nonempty (w.Kit W G.carri
   obtain ⟨N, hN⟩ := exists_nat_gt (max 1 (M + 1))
   rw [max_lt_iff] at hN
   let w : Wheel := ⟨e, N, by exact_mod_cast hN.1⟩
-  exact ⟨w, (kits w).some, hn, he, hb, fun u hu =>
+  exact ⟨w, hn, he, hb, fun u hu =>
     le_trans (hM ⟨u, by simpa [Metric.mem_closedBall] using hu, rfl⟩)
       (le_sub_iff_add_le.mpr hN.2.le)⟩
 

@@ -83,78 +83,56 @@ structure Regular (W : (S → ℝ) → ℝ) (U : Set (S → ℝ)) (G : (S → �
 open Filter Topology
 variable {U : Set (S → ℝ)} {G H : (S → ℝ) → ℝ}
 
-theorem Regular.affine (h : Regular W U G) (c : ℝ) : Regular W U (fun x => G x + c) := by
-  have e (x i j) : edge (fun x => G x + c) x i j = edge G x i j := by unfold edge; ring
-  exact {
-    lip := fun x y => by dsimp; linarith [h.lip x y]
-    nonneg := fun x i j ne => (e x i j).symm ▸ h.nonneg x ne
-    dbl := fun x i j ne u hu => by rw [e, e]; exact h.dbl x ne u hu
-  }
-
-private theorem edge_mid (G H : (S → ℝ) → ℝ) (v x i j)
-    : edge (fun x => (G x + H (x + v)) / 2) x i j = (edge G x i j + edge H (x + v) i j) / 2 := by
-  simp only [edge]
-  rw [add_right_comm (x + unit i) _ v, add_right_comm x (unit i) v, add_right_comm x (unit j) v]
-  ring
-
-theorem Regular.mid (g : Regular W U G) (h : Regular W U H) (v)
-    : Regular W U (fun x => (G x + H (x + v)) / 2) where
-  lip x y := by dsimp; rw [add_right_comm x y v]; linarith [g.lip x y, h.lip (x + v) y]
-  nonneg x _ _ ne := by rw [edge_mid]; linarith [g.nonneg x ne, h.nonneg (x + v) ne]
-  dbl x _ _ ne u hu := by
-    rw [edge_mid, edge_mid, add_right_comm x u v]
-    linarith [g.dbl x ne u hu, h.dbl (x + v) ne u hu]
-
-theorem regular_limit
-    (g : ℕ → (S → ℝ) → ℝ) (h : ∀ n, Regular W U (g n)) (t : ∀ x, Tendsto (g · x) atTop (𝓝 (G x)))
-    : Regular W U G := by
-  have e (x i j) : Tendsto (fun n => edge (g n) x i j) atTop (𝓝 (edge G x i j)) :=
-    (((t _).add (t _)).sub (t _)).sub (t _)
-  exact {
-    lip := fun x y => le_of_tendsto_of_tendsto' (t _) ((t _).add_const _) fun n => (h n).lip x y
-    nonneg := fun x i j ne => ge_of_tendsto' (e x i j) fun n => (h n).nonneg x ne
-    dbl := fun x i j ne u hu =>
-      le_of_tendsto_of_tendsto' (e _ i j) ((e x i j).const_mul _) fun n => (h n).dbl x ne u hu
-  }
-
 theorem Regular.step (h : Width W) (g : Regular W U G) (v)
-    : ∃ H, Regular W (insert v U) H ∧ ∀ x, |H x - G x| ≤ W v := by
-  let f : ℕ → (S → ℝ) → ℝ := Nat.rec (fun x => G x + - W v) (fun _ F x => (G x + F (x + v)) / 2)
-  have z (x) : f 0 x = G x + - W v := rfl
-  have s (n x) : f (n + 1) x = (G x + f n (x + v)) / 2 := rfl
+    : ∃ H, Regular W (insert v U) H ∧ ∀ x, |H x - G x| ≤ 2 * W v := by
+  let step (F : (S → ℝ) → ℝ) x := (G x + W v + F (x + v)) / 2
+  have mid (F x i j) : edge (step F) x i j =
+      (edge G x i j + edge F (x + v) i j) / 2 := by
+    simp only [edge, step]
+    rw [add_right_comm (x + unit i) _ v, add_right_comm x (unit i) v,
+      add_right_comm x (unit j) v]
+    ring
+  let f : ℕ → (S → ℝ) → ℝ := Nat.rec G (fun _ => step)
+  have s (n x) : f (n+1) x = (G x + W v + f n (x + v)) / 2 := rfl
   have hf (n) : Regular W U (f n) := by
     induction n with
-    | zero => exact g.affine _
-    | succ n ih => exact g.mid ih _
-
+    | zero => exact g
+    | succ n ih =>
+      change Regular W U (step (f n))
+      refine ⟨fun x y => ?_, fun x i j ne => ?_, fun x i j ne u hu => ?_⟩
+      · unfold step; rw [add_right_comm x y v]; linarith [g.lip x y, ih.lip (x + v) y]
+      · rw [mid]; linarith [g.nonneg x ne, ih.nonneg (x + v) ne]
+      · rw [mid, mid, add_right_comm x u v]
+        linarith [g.dbl x ne u hu, ih.dbl (x + v) ne u hu]
   have mo (x) : Monotone (f · x) := by
     apply monotone_nat_of_le_succ
     intro n
     induction n generalizing x with
-    | zero => rw [z, s, z]; linarith [g.lip.rev h x v]
-    | succ n ih => rw [s (n + 1) x, s n x]; gcongr; exact ih _
-  have bd (n x) : f n x ≤ G x + W v := by
+    | zero => rw [s]; change G x ≤ (G x + W v + G (x + v)) / 2; linarith [g.lip.rev h x v]
+    | succ n ih => rw [s (n+1) x, s n x]; gcongr; exact ih _
+  have bd (n x) : f n x ≤ G x + 2 * W v := by
     induction n generalizing x with
-    | zero => rw [z]; linarith [h.nonneg v]
+    | zero => exact le_add_of_nonneg_right (mul_nonneg (by norm_num) (h.nonneg v))
     | succ n ih => rw [s]; linarith [g.lip x v, ih (x + v)]
   let H x := ⨆ n, f n x
   have t (x) : Tendsto (f · x) atTop (𝓝 (H x)) :=
     tendsto_atTop_ciSup (mo x) ⟨_, Set.forall_mem_range.mpr (bd · x)⟩
-  have fp : (fun x => (G x + H (x + v)) / 2) = H :=
-    funext fun x =>
-      tendsto_nhds_unique (((t _).const_add _).div_const _) ((t x).comp (tendsto_add_atTop_nat 1))
-  have r := regular_limit f hf t
-  refine ⟨H, ⟨r.lip, r.nonneg, ?_⟩, ?_⟩
-  · rintro x i j ne u (rfl | hu)
-    · have := edge_mid G H u x i j
-      rw [fp] at this
+  have e (x i j) : Tendsto (fun n => edge (f n) x i j) atTop (𝓝 (edge H x i j)) :=
+    (((t _).add (t _)).sub (t _)).sub (t _)
+  refine ⟨H, ⟨fun x y => le_of_tendsto_of_tendsto' (t _) ((t _).add_const _) fun n =>
+    (hf n).lip x y, fun x i j ne => ge_of_tendsto' (e x i j) fun n =>
+    (hf n).nonneg x ne, ?_⟩, fun x => ?_⟩
+  · rintro x i j ne u (rfl|hu)
+    · have fp : step H = H := funext fun x =>
+        tendsto_nhds_unique (((t _).const_add _).div_const _) ((t x).comp (tendsto_add_atTop_nat 1))
+      have q := mid H x i j
+      rw [fp] at q
       linarith [g.nonneg x ne]
-    · exact r.dbl x ne u hu
-  · intro x
-    apply le_of_tendsto' (((t x).sub_const (G x)).abs)
-    intro n
-    rw [abs_le]
-    constructor <;> linarith [mo x (Nat.zero_le n), bd n x, z x]
+    · exact le_of_tendsto_of_tendsto' (e _ i j) ((e x i j).const_mul _)
+        fun n => (hf n).dbl x ne u hu
+  · have lo : G x ≤ H x := ge_of_tendsto' (t x) fun n => mo x (Nat.zero_le n)
+    rw [abs_of_nonneg (sub_nonneg.mpr lo)]
+    exact sub_le_iff_le_add'.mpr (le_of_tendsto' (t x) (bd · x))
 
 theorem Width.exists_regular (h : Width W) (hU : U.Finite)
     : ∃ G B, Regular W U G ∧ ∀ x, |G x - W x| ≤ B := by
@@ -163,7 +141,7 @@ theorem Width.exists_regular (h : Width W) (hU : U.Finite)
   | @insert v U _ _ ih =>
     obtain ⟨G, B, r, hg⟩ := ih
     obtain ⟨H, r', hh⟩ := r.step h v
-    exact ⟨H, W v + B, r', fun x => (abs_sub_le _ (G x) _).trans (add_le_add (hh x) (hg x))⟩
+    exact ⟨H, 2 * W v + B, r', fun x => (abs_sub_le _ (G x) _).trans (add_le_add (hh x) (hg x))⟩
 
 -- Telescope mixed differences using ordered prefixes
 

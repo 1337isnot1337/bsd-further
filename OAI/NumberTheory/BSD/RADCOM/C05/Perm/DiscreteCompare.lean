@@ -106,48 +106,41 @@ theorem cube
       (∀ i, |x i| ≤ M) → ss x ≤ R → Fintype.card I * (4 * c) ≤ ∑ i ∈ live M x, dd V x (delta i))
     : c * R ≤ B := by
   by_contra! lt
-  -- Improve V - c * ss by at least c each step.
-  suffices ∀ n : ℕ, ∃ x, (∀ i, |x i| ≤ M) ∧ V 0 + c * (ss x + n) ≤ V x by
-    obtain ⟨n, hn⟩ := exists_nat_gt R
-    obtain ⟨x, hx, k⟩ := this n
-    have hss : 0 ≤ ss x := sum_nonneg fun _ _ => sq_nonneg _
-    linarith [upper x hx, mul_nonneg hc.le hss, mul_lt_mul_of_pos_left hn hc]
-  intro n
-  induction n with
-  | zero => exact ⟨0, by simp [hM, ss]⟩
-  | succ n ih =>
-    obtain ⟨x, hx, k⟩ := ih
-    have hss : ss x ≤ R := by
-      apply le_of_mul_le_mul_left _ hc
-      linarith [upper x hx, show 0 ≤ c * n by positivity]
-    obtain ⟨i, hi, d⟩ : ∃ i ∈ live M x, 4 * c ≤ dd V x (delta i) := by
-      have t := tr x hx hss
-      suffices (live M x).Nonempty by
-        by_contra! h
-        apply not_lt_of_ge t
-        apply (sum_lt_sum_of_nonempty this h).trans_le
-        rw [sum_const, nsmul_eq_mul]
-        gcongr
-        apply card_le_univ
-      by_contra! h
-      rw [h, sum_empty] at t
-      have : 0 < Fintype.card I := Fintype.card_pos
-      exact not_lt_of_ge t (by positivity)
+  let f x := V x - c * ss x
+  let A := f '' {x | ∀ i, |x i| ≤ M}
+  have hz : V 0 ∈ A := ⟨0, by simpa using (fun (_ : I) => hM), by simp [f, ss]⟩
+  have bd : BddAbove A := by
+    refine ⟨V 0 + B, ?_⟩
+    rintro _ ⟨y, hy, rfl⟩
+    exact (sub_le_self _ <| mul_nonneg hc.le (sum_nonneg fun _ _ => sq_nonneg _)).trans (upper y hy)
+  obtain ⟨_, ⟨x,hx,rfl⟩, mx⟩ := exists_lt_of_lt_csSup (show A.Nonempty from ⟨_, hz⟩)
+    (show sSup A - min (c / 2) (c * R - B) < sSup A from
+      sub_lt_self _ (lt_min (by positivity) (sub_pos.mpr lt)))
+  have near (y : I → ℝ) (hy : ∀ i, |y i| ≤ M) : f y ≤ f x + c / 2 := by
+    linarith [show f y ≤ sSup A from le_csSup bd ⟨y,hy,rfl⟩, min_le_left (c/2) (c*R-B)]
+  have hr : ss x ≤ R := by
+    apply le_of_mul_le_mul_left _ hc
+    unfold f at mx
+    linarith [le_csSup bd hz, min_le_right (c/2) (c*R-B), upper x hx]
+  have h (i) (hi : i ∈ live M x) : dd V x (delta i) ≤ 3*c := by
     have m := abs_le.mp (mem_filter.mp hi).2
-    have mx₁ (j) : |(x + delta i) j| ≤ M := by
+    have p := near (x + delta i) (fun j => by
       by_cases e : i = j
       · subst j; simp [delta, abs_le]; constructor <;> linarith
-      · simpa [delta, e] using hx j
-    have mx₂ (j) : |(x - delta i) j| ≤ M := by
+      · simpa [delta,e] using hx j)
+    have q := near (x - delta i) (fun j => by
       by_cases e : i = j
       · subst j; simp [delta, abs_le]; constructor <;> linarith
-      · simpa [delta, e] using hx j
-    push_cast
-    by_contra! h
-    unfold dd at d
-    have s := dd_ss x i
-    unfold dd at s
-    linarith [h _ mx₁, h _ mx₂, congrArg (c * ·) s]
+      · simpa [delta,e] using hx j)
+    have t := dd_ss x i
+    unfold dd at t ⊢
+    unfold f at p q
+    linarith only [p,q, congrArg (c * ·) t]
+  have q := (tr x hx hr).trans (sum_le_sum h)
+  rw [sum_const, nsmul_eq_mul] at q
+  have z : 0 < (Fintype.card I : ℝ) := by exact_mod_cast Fintype.card_pos
+  linarith [mul_le_mul_of_nonneg_right (show ((live M x).card : ℝ) ≤ Fintype.card I by
+    exact_mod_cast card_le_univ _) hc.le, mul_pos z hc]
 
 variable {b : I → S → ZMod 2}
 
