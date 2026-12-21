@@ -47,8 +47,6 @@ lemma uncharge_add (x y) : C.uncharge (x + y) = C.uncharge x * C.uncharge y := b
 
 @[simp] lemma uncharge_bot : C.uncharge ⊥ = 0 := rfl
 
-@[simp] lemma uncharge_zero : C.uncharge 0 = 1 := by simp [uncharge]
-
 lemma uncharge_soft [Fintype X] (f : X → WithBot ℝ) :
     C.uncharge (soft C.lam f) = ∑ x, C.uncharge (f x) :=
   OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_soft C.pos.ne' _

@@ -28,10 +28,6 @@ theorem EntriesIn.adj [StarMemClass S ℍ] (hA : A.EntriesIn s) :
     A.adj.EntriesIn s :=
   fun i j => star_mem (hA j i)
 
-@[simp] theorem entriesIn_adj [StarMemClass S ℍ] :
-    A.adj.EntriesIn s ↔ A.EntriesIn s :=
-  ⟨fun h => by simpa only [adj_adj] using h.adj, EntriesIn.adj⟩
-
 section Subring
 
 variable [SubringClass S ℍ]
@@ -47,9 +43,6 @@ theorem EntriesIn.add (hA : A.EntriesIn s) (hB : B.EntriesIn s) :
 theorem EntriesIn.neg (hA : A.EntriesIn s) : (-A).EntriesIn s := by
   intro i j
   rw [neg_apply]; exact neg_mem (hA i j)
-
-@[simp] theorem entriesIn_neg : (-A).EntriesIn s ↔ A.EntriesIn s :=
-  ⟨fun h => by simpa only [neg_neg] using h.neg, EntriesIn.neg⟩
 
 theorem EntriesIn.sub (hA : A.EntriesIn s) (hB : B.EntriesIn s) :
     (A-B).EntriesIn s := by

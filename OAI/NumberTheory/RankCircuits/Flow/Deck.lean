@@ -175,31 +175,10 @@ theorem prod_point (b : B) : x.prod (point b) = x.push (fun a ↦ (a, b)) := by
   induction x using induction with
   | mk d s f => exact fst d (.nil F) s 0 (fun p ↦ (f p, b))
 
-@[simp]
-theorem push_fst : (x.prod y).push Prod.fst = x := by
-  induction x using induction
-  induction y using induction
-  exact fst ..
-
-@[simp]
-theorem push_snd : (x.prod y).push Prod.snd = y := by
-  induction x using induction
-  induction y using induction
-  exact snd ..
-
 theorem prod_comm : x.prod y = (y.prod x).push Prod.swap := by
   induction x using induction
   induction y using induction
   rw [prod_mk, swap]
-  rfl
-
-theorem prod_assoc
-    : (x.prod y).prod z = (x.prod (y.prod z)).push (fun p ↦ ((p.1, p.2.1), p.2.2)) := by
-  induction x using induction
-  induction y using induction
-  induction z using induction
-  rw [prod_mk, prod_mk, prod_mk, prod_mk, push_mk, ← assoc]
-
   rfl
 
 @[simp]
@@ -247,10 +226,6 @@ theorem support_finite : x.support.Finite := by
 theorem support_nonempty : x.support.Nonempty := by
   induction x using induction
   exact Set.range_nonempty _
-
-@[simp]
-theorem support_point (a : A) : (point a : Deck F A).support = {a} := by
-  rw [point, support_mk, Set.range_const]
 
 @[simp]
 theorem support_push (f : A → B) : (x.push f).support = f '' x.support := by
@@ -335,22 +310,12 @@ def mapHom (F : Flow) (f : A →+ B) : Deck F A →+ Deck F B where
   map_zero' := zero_map f
   map_add' x y := add_map x y f
 
-@[simp]
-theorem nsmul_map (n : ℕ) (f : A →+ B) : (n • x).map f = n • x.map f := map_nsmul (mapHom F f) n x
-
 variable {ι : Type*}
 
 @[simp]
 theorem sum_map (s : Finset ι) (x : ι → Deck F A) (f : A →+ B)
     : (∑ i ∈ s, x i).map f = ∑ i ∈ s, (x i).map f :=
   map_sum (mapHom F f) x s
-
-theorem map_congr {f g : A →+ B} (h : x.support.EqOn f g) : x.map f = x.map g := x.push_congr h
-
-@[simp]
-theorem map_fst : (x.prod y).map (.fst ..) = x := x.push_fst y
-@[simp]
-theorem map_snd : (x.prod y).map (.snd ..) = y := x.push_snd y
 
 @[simp]
 theorem map_prodMap [AddCommGroup D] (f : A →+ C) (g : B →+ D)
@@ -363,21 +328,6 @@ theorem prod_eq : x.prod y = x.map (.inl ..) + y.map (.inr ..) := by
   apply push_congr
   intro p _
   simp
-
-@[simp]
-theorem zero_prod : (0 : Deck F A).prod y = y.map (.inr ..) := by rw [prod_eq, zero_map, zero_add]
-
-@[simp]
-theorem prod_zero : x.prod (0 : Deck F B) = x.map (.inl ..) := by rw [prod_eq, zero_map, add_zero]
-
-theorem add_prod (x' : Deck F A) (y' : Deck F B)
-    : (x + x').prod (y + y') = x.prod y + x'.prod y' := by
-  simp only [prod_eq, add_map]
-  rw [add_add_add_comm]
-
-theorem sum_prod (s : Finset ι) (x : ι → Deck F A) (y : ι → Deck F B)
-    : (∑ i ∈ s, x i).prod (∑ i ∈ s, y i) = ∑ i ∈ s, (x i).prod (y i) := by
-  simp only [prod_eq, sum_map, Finset.sum_add_distrib]
 
 @[simp]
 theorem retime_zero (h) : (0 : Deck F A).retime h = 0 := retime_point ..
@@ -397,34 +347,9 @@ theorem retime_sum (s : Finset ι) (x : ι → Deck F A) (h)
 
 def flip : Deck F A := x.map (- AddMonoidHom.id _)
 
-@[simp]
-theorem flip_flip : x.flip.flip = x := by
-  rw [flip, flip, map_map]
-  exact (x.map_congr (g := .id A) (fun a _ ↦ neg_neg a)).trans x.map_id
-
-@[simp]
-theorem flip_zero : (0 : Deck F A).flip = 0 := zero_map _
-@[simp]
-theorem flip_add (x y : Deck F A) : (x + y).flip = x.flip + y.flip := add_map ..
-
 theorem map_opposite (f : A →+ B) : x.map (-f) = (x.map f).flip := by
   rw [flip, map_map]
   rfl
-
-@[simp]
-theorem map_flip (f : A →+ B) : x.flip.map f = (x.map f).flip := by
-  rw [← map_opposite, flip, map_map]
-  exact x.map_congr (fun a _ ↦ map_neg f a)
-
-@[simp]
-theorem flip_prod : (x.prod y).flip = x.flip.prod y.flip :=
-  x.map_prodMap y (- AddMonoidHom.id A) (- AddMonoidHom.id B)
-
-@[simp]
-theorem support_zero : (0 : Deck F A).support = {0} := support_point _
-
-@[simp]
-theorem support_map (f : A →+ B) : (x.map f).support = f '' x.support := x.support_push f
 
 open scoped Pointwise in
 @[simp]

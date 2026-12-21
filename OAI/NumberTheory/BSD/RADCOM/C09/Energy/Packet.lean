@@ -119,15 +119,8 @@ variable (c : ℝ)
 
 @[simp] lemma L_scale : (w.scale c).L = w.L := rfl
 
-@[simp] lemma δ_scale : (w.scale c).δ = (max 0 c) * w.δ := by simp [δ, mul_div_assoc]
-
 @[simp] lemma mass_scale : (w.scale c).mass = (max 0 c) * w.mass := by
   simp only [mass, left_scale, right_scale, b_scale, L_scale]; ring
-
-lemma star_scale : star (w.scale c) = (star w).scale c := by apply Wave.ext <;> simp
-
-@[simp] lemma comass_scale : (w.scale c).comass = max 0 c * w.comass := by
-  rw [comass, star_scale, mass_scale, mass_star]
 
 end
 
@@ -276,25 +269,13 @@ def comass : Packet → ℝ := fold (Wave.comass)
 @[simp] lemma comass_add (p t : Packet) : (p+t).comass = p.comass + t.comass :=
   fold_add _ _ _
 
-@[simp] lemma q_sum {ι : Type*} (s : Finset ι) (f : ι → Packet) :
-    (∑ i ∈ s, f i).q = ∑ i ∈ s, (f i).q :=
-  map_sum (show Packet →+ ℍ from ⟨⟨q, q_zero⟩, q_add⟩) f s
-
 @[simp] lemma q_star (p : Packet) : (star p).q = star p.q := by
   induction p <;> simp [*]
-
-@[simp] lemma b_sum {ι : Type*} (s : Finset ι) (f : ι → Packet) :
-    (∑ i ∈ s, f i).b = ∑ i ∈ s, (f i).b :=
-  map_sum (show Packet →+ ℝ from ⟨⟨b, b_zero⟩, b_add⟩) f s
 
 lemma b_nonneg (p : Packet) : 0 ≤ p.b := fold_nonneg Wave.b_nonneg p
 
 @[simp] lemma b_star (p : Packet) : (star p).b = p.b := by
   induction p <;> simp [*]
-
-@[simp] lemma δ_sum {ι : Type*} (s : Finset ι) (f : ι → Packet) :
-    (∑ i ∈ s, f i).δ = ∑ i ∈ s, (f i).δ :=
-  map_sum (show Packet →+ ℝ from ⟨⟨δ, δ_zero⟩, δ_add⟩) f s
 
 lemma δ_nonneg (p : Packet) : 0 ≤ p.δ := fold_nonneg Wave.δ_nonneg p
 
@@ -309,10 +290,6 @@ lemma mass_nonneg (p : Packet) : 0 ≤ p.mass := fold_nonneg Wave.mass_nonneg p
 
 @[simp] lemma mass_star (p : Packet) : (star p).mass = p.comass := by
   induction p <;> simp [*]
-
-@[simp] lemma comass_sum {ι : Type*} (s : Finset ι) (f : ι → Packet) :
-    (∑ i ∈ s, f i).comass = ∑ i ∈ s, (f i).comass :=
-  map_sum (show Packet →+ ℝ from ⟨⟨comass, comass_zero⟩, comass_add⟩) f s
 
 lemma comass_nonneg (p : Packet) : 0 ≤ p.comass := fold_nonneg Wave.comass_nonneg p
 
@@ -383,13 +360,7 @@ variable (p : Packet) (c : ℝ)
 @[simp] lemma b_scale : (p.scale c).b = (max 0 c) * p.b := by
   induction p <;> simp [*, mul_add]
 
-@[simp] lemma δ_scale : (p.scale c).δ = (max 0 c) * p.δ := by
-  induction p <;> simp [*, mul_add]
-
 @[simp] lemma mass_scale : (p.scale c).mass = (max 0 c) * p.mass := by
-  induction p <;> simp [*, mul_add]
-
-@[simp] lemma comass_scale : (p.scale c).comass = (max 0 c) * p.comass := by
   induction p <;> simp [*, mul_add]
 
 end
@@ -416,9 +387,6 @@ end
 
 lemma star_oppo (p : Packet) : star p.oppo = (star p).oppo := by
   induction p <;> simp [Wave.star_oppo, *]
-
-lemma star_scale (p : Packet) (c : ℝ) : star (p.scale c) = (star p).scale c := by
-  induction p <;> simp [Wave.star_scale, *]
 
 end Packet
 end OAI.NumberTheory.BSD.RADCOM.C09

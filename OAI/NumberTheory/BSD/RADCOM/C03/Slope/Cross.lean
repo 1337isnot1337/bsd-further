@@ -60,9 +60,6 @@ end TensorCompat
 namespace Semi
 
 omit [W.Strict] [W.TensorCompat] in
-lemma lo_eq (a : W.Semi A s) : W.lo A s = ⊥ := a.bundle.upper_iff_lo.mp a.upper
-
-omit [W.Strict] [W.TensorCompat] in
 lemma hi_eq (a : W.Semi A s) : W.hi A s = (W.η.ob A).full := a.bundle.lower_iff_hi.mp a.lower
 
 end Semi

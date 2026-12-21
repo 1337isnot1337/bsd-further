@@ -126,9 +126,3 @@ variable {P : ∀ i, HDist (D i)} {s : ∀ i, HFinset (D i)}
     Penalty (fun i => G.sum (f i)) :=
   have : ∀ i, HFinite (D i) := fun _ => G.small_hFinite _
   sumOn_penalty hD (univ_boxed hD) hf
-
-@[rich] theorem rexpect_twoway [∀ i, SlimSupport (HDist.measure (P i))]
-    (hD : IsInternal D) (hP : Boxed P)
-    (hf : UnderBox D f (fun _ => TwoWay)) :
-    TwoWay (fun i => rexpect (P i) (f i)) :=
-  reval_twoway hD (measure_boxed hD hP) hf

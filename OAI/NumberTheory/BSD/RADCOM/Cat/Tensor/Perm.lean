@@ -14,7 +14,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Defs
 * `weave X l l'`: canonical permutation from one list word to the other,
   when lists are permutations and have no duplicate labels.
 * `Weave.of X` is the canonical Weave with slots `X`, object `s.ten X`.
-* `reTen`, `splitTen`, `groupTen`, `groupTen'` express reindexing and
+* `reTen`, `splitTen`, `groupTen` express reindexing and
   grouping for tensor products over all labels in a `Fintype`.
 
 Each arrow is well typed even with hypotheses missing for its laws.
@@ -163,9 +163,6 @@ def groupTen [Fintype ν] (e : κ × ν ≃ ι) : C.Arr :=
 
 variable {τ : κ → Type*} [∀ i, Fintype (τ i)]
 
-def groupTen' (e : (Σ i : κ, τ i) ≃ ι) : C.Arr :=
-  weave X univ.toList (univ.toList.flatMap fun i => univ.toList.map fun j => e ⟨i,j⟩)
-
 variable [Fintype ν]
 
 @[simp, wt] theorem src_reTen (e : κ ≃ ι) :
@@ -203,14 +200,6 @@ theorem splitTen_on (e : κ ⊕ ν ≃ ι) :
 theorem groupTen_on (e : κ × ν ≃ ι) :
     groupTen X e :ₒ univ.ten X ⟶
       univ.ten (fun i => univ.ten (fun j => X (e (i,j)))) := by wt
-
-@[simp, wt] theorem src_groupTen' (e : (Σ i : κ, τ i) ≃ ι) :
-    (groupTen' X e).src = univ.ten X := by simp [groupTen']
-
-@[simp, wt] theorem tgt_groupTen' (e : (Σ i : κ, τ i) ≃ ι) :
-    (groupTen' X e).tgt =
-      univ.ten (fun i => univ.ten (fun j => X (e ⟨i,j⟩))) := by
-  simp [groupTen']
 
 end Ob
 end OAI.NumberTheory.BSD.RADCOM.Sheet

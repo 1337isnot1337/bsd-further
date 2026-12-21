@@ -28,9 +28,6 @@ inductive Colors : C.Ob → Set ℝ → Prop
   | mul {X Y s} : Colors X s → Colors Y s → Colors (X * Y) s
 
 @[simp]
-theorem colors_one (s : Set ℝ) : Colors (1 : C.Ob) s := .one s
-
-@[simp]
 theorem colors_zero [C.Ab] [C.StrictZero] (s : Set ℝ) : Colors (0 : C.Ob) s :=
   .of_zero central_zero s
 

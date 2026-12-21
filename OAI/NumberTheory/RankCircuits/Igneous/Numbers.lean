@@ -56,9 +56,6 @@ abbrev breadthN : ℕˢ := powerN 500 5
 /-- Signal buffer in ramp/MS marker shear. -/
 @[trop_unfold] abbrev noiseCut : ℝˢ := Q 0 ^ 10
 
-/-- Bound for scores of seeds/ignitions. -/
-@[trop_unfold] abbrev seedCap : ℝˢ := Q 1000
-
 /-- Carrier bit-length in main slots (n). -/
 @[trop_unfold] abbrev pencilWidth : ℝˢ := Q 1000000000
 abbrev pencilWidthN : ℕˢ := QN 1000000000

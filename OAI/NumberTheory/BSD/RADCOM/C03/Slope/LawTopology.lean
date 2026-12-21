@@ -56,8 +56,6 @@ lemma tendsto_of_call (hm : Tendsto (fun i ↦ (f i).mass) l (𝓝 a.mass))
 
 @[fun_prop] lemma continuous_mass : Continuous mass :=
   continuous_iff_continuousAt.mpr fun _ ↦ tendsto_id.slMass
-@[fun_prop] lemma continuous_moment : Continuous moment :=
-  continuous_iff_continuousAt.mpr fun _ ↦ tendsto_id.slMoment
 
 lemma _root_.Filter.Tendsto.slCall₂ (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
     (hg : Tendsto g l (𝓝 t)) :
@@ -90,22 +88,6 @@ lemma continuous_put (t) : Continuous (fun a : SLaw ↦ a.put t) :=
     {f : X → SLaw} {g : X → ℝ} (hf : Continuous f) (hg : Continuous g) :
     Continuous (fun x ↦ (f x).put (g x)) :=
   continuous_iff_continuousAt.mpr fun x ↦ (hf.tendsto x).slPut₂ (hg.tendsto x)
-
-lemma _root_.Filter.Tendsto.slDev₂ (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
-    (hg : Tendsto g l (𝓝 t)) :
-    Tendsto (fun i ↦ (f i).dev (g i)) l (𝓝 (a.dev t)) := by
-  apply (h.slDev t).congr_dist
-  simp only [Real.dist_eq]
-  refine squeeze_zero (fun _ ↦ abs_nonneg _) (fun i ↦ (f i).dev_lip t (g i)) ?_
-  simpa using h.slMass.mul ((tendsto_const_nhds (x := t)).sub hg).abs
-
-lemma continuous_dev (t) : Continuous (fun a : SLaw ↦ a.dev t) :=
-  continuous_iff_continuousAt.mpr fun _ ↦ tendsto_id.slDev t
-
-@[fun_prop] lemma continuous_dev₂ {X : Type*} [TopologicalSpace X]
-    {f : X → SLaw} {g : X → ℝ} (hf : Continuous f) (hg : Continuous g) :
-    Continuous (fun x ↦ (f x).dev (g x)) :=
-  continuous_iff_continuousAt.mpr fun x ↦ (hf.tendsto x).slDev₂ (hg.tendsto x)
 
 lemma tendsto_of_dense_antitone {g : ι → ℝ → ℝ} {G : ℝ → ℝ} {s : Set ℝ}
     (hg : ∀ i, Antitone (g i)) (hs : Dense s)

@@ -63,24 +63,7 @@ lemma P (u : ℝ) :
     ← eq, m.lo.P_tr_Icc m.hi (Slice.lo_le_hi _) (hp.map (W.η.slice s).pull) hc,
     ← mul_neg, m.lo.score_tr, mul_sub]
 
-lemma slope_penalize :
-    ((W.D t.obj).penalize q).slope =
-      ((W.D s.obj).penalize p).slope.dilate z.R := by
-  have hq : q.Nonneg := by
-    change (q.map (W.η.slice t).pull).Nonneg
-    rw [← eq]
-    exact (hp.map _).tr Φ A z
-  refine SLaw.call_ext fun u => ?_
-  rw [← mul_inv_cancel_left₀ z.R_pos.ne' u, SLaw.call_dilate _ z.R_pos.le,
-    (m.sat.obj.fullOn.penalize hp).call,
-    (m.sat'.obj.fullOn.penalize hq).call]
-  simpa only [Deg.P,mul_neg,neg_neg] using m.P hp hc eq (-(z.R⁻¹ * u))
-
 end
-
-lemma slope : W.slope t.obj = (W.slope s.obj).dilate z.R := by
-  simpa [Coh.slope] using m.slope_penalize (q := .empty)
-    Pens.empty_nonneg (by simp) (by simp [Φ.trPens_empty])
 
 end MoveSlice
 end CoreAction

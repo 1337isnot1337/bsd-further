@@ -24,10 +24,6 @@ private theorem matOn (i j) : (M i j).arr :ₒ s.part j ⟶ t.part i := by
   rw [hs, ht]; exact (M i j).on
 
 include hs in
-private theorem rowOn (i) : (r i).arr :ₒ s.part i ⟶ W := by
-  rw [hs]; exact (r i).on
-
-include hs in
 private theorem colOn (i) : (r i).arr :ₒ W ⟶ s.part i := by
   rw [hs]; exact (r i).on
 
@@ -78,24 +74,6 @@ theorem opMat_sub : s.opMat t (M - N) = s.opMat t M - s.opMat t N :=
     s.opMat t (0 : Matrix κ ι W.End) = s.total.zero t.total := by
   conv => lhs; arg -1; rw [← sub_self (0 : Matrix κ ι W.End)]
   rw [opMat_sub]
-  exact add_neg_arr _
-
-theorem opRow_sub : s.opRow (r - r') = s.opRow r - s.opRow r' :=
-  s.desc_sub W (fun i => (r i).par (r' i))
-
-@[simp] theorem opRow_zero :
-    s.opRow (0 : ι → W.End) = s.total.zero W := by
-  conv => lhs; arg -1; rw [← sub_self (0 : ι → W.End)]
-  rw [opRow_sub]
-  exact add_neg_arr _
-
-theorem opCol_sub : s.opCol (r - r') = s.opCol r - s.opCol r' :=
-  s.lift_sub W (fun i => (r i).par (r' i))
-
-@[simp] theorem opCol_zero :
-    s.opCol (0 : ι → W.End) = W.zero s.total := by
-  conv => lhs; arg -1; rw [← sub_self (0 : ι → W.End)]
-  rw [opCol_sub]
   exact add_neg_arr _
 
 variable [DecidableEq ι]
