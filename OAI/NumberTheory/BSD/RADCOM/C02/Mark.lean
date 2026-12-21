@@ -1,4 +1,4 @@
-/- Modified by the bsd-further project. -/
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Layout
@@ -177,8 +177,7 @@ class Loose (W : Web 𝓡) [Lat W] extends LooseData W where
       (h₃ : x ≤ v) (h₄ : y ≤ v) :
     lshear x y ⊓ (v ⊕ₘ u) = ((x ⊓ y) ⊕ₘ u) ∧
     lshear x y ⊔ (v ⊕ₘ u) = (v ⊕ₘ (x ⊔ y)) :=
-    @deriveShear (W A) (W (Slots.two ▤ A)) _ _ (Web.copyLatticeModular _)
-      (lstk .two) (lmix .two) (lstk_inf .two) (lstk_sup .two) (lmix_id .two)
+    deriveShear (lstk .two) (lmix .two) (lstk_inf .two) (lstk_sup .two) (lmix_id .two)
       (lmix_trans .two) (lmix_inf .two) (lmix_only .two) x y u v h₁ h₂ h₃ h₄
 
 
