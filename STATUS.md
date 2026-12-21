@@ -128,6 +128,11 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, d95e2251 | 13,622 | 1,834,848 | 70,235,927 | 254,120 (12.16%) |
 | Main, c8416ebc | 13,622 | 1,830,036 | 70,157,896 | 258,932 (12.40%) |
 | Main, e1bf8726 | 13,612 | 1,829,504 | 70,139,305 | 259,464 (12.42%) |
+| Main, 4822fda0 | 13,607 | 1,829,118 | 70,125,281 | 259,850 (12.44%) |
+
+These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
+
+## Credits for individual improvements
 
 Between [814c1991](https://github.com/1337isnot1337/bsd-further/commit/814c1991eb3c98cd75f0dce2cfbd8e0ee84b62e4) and [a36f996f](https://github.com/1337isnot1337/bsd-further/commit/a36f996fe25217134325c785534329869bf78707), [Jack McCarthy (Deicyde)](https://github.com/1337isnot1337/bsd-further/pull/224) reformatted 6,376 files. Of the 8,377 extra lines, 3,933 carry source notices and 4,444 come from layout changes.
 
@@ -165,7 +170,11 @@ OpenAI Codex and Cinna Davis simplified two constructions. In [PR #317](https://
 
 OpenAI Codex and Cinna Davis also shared two interval arguments. In [PR #318](https://github.com/1337isnot1337/bsd-further/pull/318), six estimates use a common halving argument. Three of them halve the error bound by bisecting an interval. In [PR #320](https://github.com/1337isnot1337/bsd-further/pull/320), reversing an interval lets the same induction start at either endpoint. These two changes together added one module and removed one line.
 
-These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
+OpenAI Codex and Cinna Davis shared several estimates across the proof. A single supremum argument bounds both band products in [PR #322](https://github.com/1337isnot1337/bsd-further/pull/322). In [PR #323](https://github.com/1337isnot1337/bsd-further/pull/323), they used the supremum of a sequence to show that a convex sequence bounded above is nonincreasing and its second differences have no strictly positive uniform lower bound. A common limit theorem for integrals of nonincreasing functions replaces five convergence arguments in [PR #326](https://github.com/1337isnot1337/bsd-further/pull/326).
+
+In [PR #324](https://github.com/1337isnot1337/bsd-further/pull/324), OpenAI Codex and Cinna Davis showed that doubling an interval at least doubles the cost deficit. They also avoided a mesh argument by shifting a rank cutoff. In [PR #325](https://github.com/1337isnot1337/bsd-further/pull/325), they compared two overlapping translates to price a segment. In [PR #327](https://github.com/1337isnot1337/bsd-further/pull/327), they used halving in four estimates, including the bound on a quadratic error.
+
+OpenAI Codex and Cinna Davis removed six modules in [PR #328](https://github.com/1337isnot1337/bsd-further/pull/328) by extending coupled pairs directly across two ultrapowers. In [PR #329](https://github.com/1337isnot1337/bsd-further/pull/329), they chose one return rate for all directions in the independence proof. The integer witnessing each return can still depend on the direction.
 
 ## Where the savings came from
 

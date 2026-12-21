@@ -14,12 +14,12 @@ For an elliptic curve over the rationals, the target is that the order of vanish
 
 We hope simpler arguments will eventually reduce the size of the proof by 90% (stretch goal). That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
 
-At [e1bf8726](https://github.com/1337isnot1337/bsd-further/commit/e1bf87260f8ba68b554337ee3fb90649a9f612ff), the proof uses **1,082 fewer project modules (7.36%)** and 259,464 fewer lines (12.42%) than the original.
+At [4822fda0](https://github.com/1337isnot1337/bsd-further/commit/4822fda014b91c65df0431617d1a54c0974809fc), the proof uses **1,087 fewer project modules (7.40%)** and 259,850 fewer lines (12.44%) than the original.
 
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,612 | 1,829,504 |
+| bsd-further | 13,607 | 1,829,118 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
 
@@ -81,7 +81,9 @@ Another goal is to prove the strong Birch and Swinnerton-Dyer conjecture over â„
 <details>
 <summary>Citation</summary>
 
-If you use a specific improvement, credit its author or coauthors by name and cite the pull request or commit that introduced it. For a research note or computation, credit its authors and cite the exact version you used.
+If you use a specific improvement, credit its author or coauthors by name and cite the pull request or commit that introduced it. See the [credits for individual improvements](STATUS.md#credits-for-individual-improvements) for names and pull requests.
+
+For a research note or computation, credit its authors and cite the exact version you used.
 
 For the project as a whole, please credit OpenAI Codex and Cinna Davis. Cite https://itsdavis.com/ and the revision you used from https://github.com/1337isnot1337/bsd-further.
 
