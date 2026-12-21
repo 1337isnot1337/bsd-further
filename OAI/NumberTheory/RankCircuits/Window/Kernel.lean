@@ -94,15 +94,16 @@ def boundedKernel (f : ℝ → ℝ) : Prop := ∃ C : ℝ, 0 < C ∧ ∀ x, 0 �
 
 def lap (f : ℝ → ℝ) (σ : ℝ) : ℝ := ∫ x in Set.Ioi (0:ℝ), exp (-σ*x) * f x
 
-/-- Input on scalar primes. -/
-structure KernelFacts : Prop where
-  bound_Z : boundedKernel (Z S)
-  lap_Z : ∃ C : ℝ, 0 < C ∧ ∀ᶠ σ in 𝓝[>] 0, |lap (Z S) σ| ≤ C
+/-- Removing the constant leaves the forward difference of a bounded function. -/
+def Difference (f : ℝ → ℝ) (c : ℝ) : Prop :=
+  ∃ (g : ℝ → ℝ) (B : ℝ), 0 ≤ B ∧ (∀ x, 0 ≤ x → |g x| ≤ B) ∧
+    ∀ x, 0 ≤ x → f x + c = g (x+width) - g x
 
-/-- Target scores for prime kernel. -/
-structure RadialScores (θ : Nat.Primes → ℝ) (r : ℕ) : Prop where
-  bound_K : boundedKernel (K S θ)
-  lap_K : ∀ c : ℝ, c < r → ∀ᶠ σ in 𝓝[>] 0, σ * lap (K S θ) σ ≤ -(width^2) * c
+theorem Difference.bounded {f : ℝ → ℝ} (h : Difference f 0) : boundedKernel f := by
+  obtain ⟨g,B,hB,b,d⟩ := h
+  refine ⟨2*B+1, by positivity, fun x hx => ?_⟩
+  rw [← add_zero (f x), d x hx]
+  exact (abs_sub _ _).trans (by linarith [b x hx, b _ (add_nonneg hx width_pos.le)])
 
 lemma tent_nonneg (x : ℝ) : 0 ≤ tent x := le_max_right _ _
 

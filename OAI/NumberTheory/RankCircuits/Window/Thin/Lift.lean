@@ -2,19 +2,25 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.Thin.Spacing
-public import OAI.NumberTheory.RankCircuits.Window.Lap.Exponential
-public import OAI.NumberTheory.RankCircuits.Window.Random
+public import Mathlib.Data.Finset.Prod
+import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Logic.Equiv.Prod
+import Mathlib.Tactic.FieldSimp
+
+/-!
+# Finite averages for a separated layout
+
+Vary the right endpoint of each pair through consecutive shifts of one
+window width. The change in a bounded function telescopes in each row.
+-/
 
 noncomputable section
-
 @[expose] public section
-
 namespace OAI.NumberTheory.RankCircuits.Window
 
-open Filter MeasureTheory Real
-open scoped Topology
-
-open Finset (univ)
+open Filter Finset
+open scoped BigOperators
 
 /-- Pair sum bound on separated layouts. -/
 def SepBound (U D : ℝ) (F : ℝ → ℝ) : Prop :=
@@ -24,204 +30,139 @@ def SepBound (U D : ℝ) (F : ℝ → ℝ) : Prop :=
 
 namespace Thin
 
-open Lap Set
-variable {t U : ℝ}
+variable {n M : ℕ} [NeZero M] {B c : ℝ} {f g : ℝ → ℝ}
 
-private lemma short_interval (ht : 0 < t) (c : ℝ) :
-    (expo t).real (Icc (c-100) (c+100)) ≤ 200 / t := by
-  let g := (Icc (c-100) (c+100)).indicator (1 : ℝ → ℝ)
-  have hg : Integrable g volume :=
-    (integrable_indicator_iff measurableSet_Icc).mpr (integrableOn_const measure_Icc_lt_top.ne)
-  have hp (x) : 0 ≤ g x := indicator_nonneg (fun _ _ => zero_le_one) _
-  rw [← integral_indicator_one measurableSet_Icc, int_expo ht, lap, div_eq_inv_mul]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  refine (integral_mono_of_nonneg (.of_forall fun x => mul_nonneg (exp_pos _).le (hp x))
-    hg.integrableOn ?_).trans ?_
-  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-    exact mul_le_of_le_one_left (hp _) (exp_le_one_iff.mpr
-      (mul_nonpos_of_nonpos_of_nonneg (by simp [ht.le]) (mem_Ioi.mp hx).le))
-  · refine (integral_mono_measure Measure.restrict_le_self (.of_forall hp) hg).trans ?_
-    unfold g
-    rw [integral_indicator_one measurableSet_Icc,
-      Real.volume_real_Icc_of_le (by linarith)]
-    linarith
+private lemma interval (bound : ∀ x, 0 ≤ x → |g x| ≤ B)
+    (step : ∀ x, 0 ≤ x → f x = c + (g (x+width) - g x)) (x : ℝ) (hx : 0 ≤ x) :
+    c - 2*B/M ≤ 𝔼 t : Fin M, f (x+t.val*width) := by
+  let h (k : ℕ) := g (x+k*width)
+  have diff (t : ℕ) : f (x+t*width) = c + (h (t+1) - h t) := by
+    rw [step _ (add_nonneg hx (mul_nonneg (Nat.cast_nonneg _) width_pos.le))]
+    simp only [h, Nat.cast_add, Nat.cast_one, add_mul, one_mul, add_assoc]
+  rw [Fintype.expect_eq_sum_div_card, Fintype.card_fin, Fin.sum_univ_eq_sum_range
+    (fun t => f (x+t*width))]
+  simp_rw [diff]
+  rw [sum_add_distrib, sum_range_sub, sum_const, card_range, nsmul_eq_mul]
+  have lo := (abs_le.mp (bound (x+M*width)
+    (add_nonneg hx (mul_nonneg (Nat.cast_nonneg _) width_pos.le)))).1
+  have hi : h 0 ≤ B := by simpa [h] using (abs_le.mp (bound x hx)).2
+  have pos : (0:ℝ) < M := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne M)
+  rw [le_div_iff₀ pos, sub_mul, div_mul_cancel₀ _ pos.ne']
+  linarith only [show -B ≤ h M from lo, hi]
 
-private lemma tail (ht : 0 < t) (hu : 0 ≤ U) :
-    (expo t).real (Ioi U) = exp (-t⁻¹*U) := by
-  have := prob ht
-  rw [← integral_indicator_one measurableSet_Ioi,
-    int_memory ht (fun _ => 1) ((Ioi U).indicator 1) hu (fun x hx => indicator_of_mem hx _)
-      (fun x hx => indicator_of_notMem (not_lt.mpr hx.le) _)]
-  simp
+/-- Average over one coordinate with all other coordinates fixed. -/
+private lemma one_coord {ι : Type*} [Fintype ι] [DecidableEq ι] (i : ι)
+    (F : (ι → Fin M) → ℝ) {b : ℝ}
+    (h : ∀ y : {j // j ≠ i} → Fin M,
+      b ≤ 𝔼 t : Fin M, F ((Equiv.funSplitAt i (Fin M)).symm (t,y))) :
+    b ≤ 𝔼 t, F t := by
+  let e := (Equiv.funSplitAt i (Fin M)).symm
+  rw [← Fintype.expect_equiv e (fun p => F (e p)) F (fun _ => rfl),
+    ← univ_product_univ, expect_product, expect_comm]
+  exact le_expect univ_nonempty fun y _ => h y
 
-variable {n : ℕ}
-private abbrev law (n : ℕ) (t : ℝ) := Measure.pi (fun _ : Fin n => expo t)
-
-private def near (i j k : Fin n) (a b : Fin 9) : Set (Fin n → ℝ) :=
-  {x | i ≠ j ∧ i ≠ k ∧
-    x i ∈ Icc ((a.val*x j+b.val*x k)/((a.val:ℝ)+b.val)-100)
-      ((a.val*x j+b.val*x k)/((a.val:ℝ)+b.val)+100)}
-
-private lemma meas_near (i j k : Fin n) (a b : Fin 9) :
-    MeasurableSet (near i j k a b) := by
-  unfold near
-  simp only [Set.ofPred_and,mem_Icc]
-  exact (MeasurableSet.const _).inter ((MeasurableSet.const _).inter
-    ((measurableSet_le (by fun_prop) (by fun_prop)).inter
-      (measurableSet_le (by fun_prop) (by fun_prop))))
-
-attribute [-instance] Fintype.subtypeEq' in
-private lemma near_small (ht : 0 < t) (i j k : Fin n) (a b : Fin 9) :
-    (law n t).real (near i j k a b) ≤ 200 / t := by
-  have := prob ht
-  by_cases h : i ≠ j ∧ i ≠ k
-  case neg =>
-    push Not at h
-    have he : near i j k a b = ∅ := eq_empty_of_forall_notMem fun _ hx => hx.2.1 (h hx.1)
-    rw [he,measureReal_empty]
-    positivity
-  let ν := Measure.pi (fun _ : {l : Fin n // ¬ i = l} => expo t)
-  let c (w : {l : Fin n // ¬ i = l} → ℝ) :=
-    (a.val*w ⟨j,h.1⟩+b.val*w ⟨k,h.2⟩)/((a.val:ℝ)+b.val)
-  let E := {z : ℝ × ({l : Fin n // ¬ i = l} → ℝ) | z.1 ∈ Icc (c z.2-100) (c z.2+100)}
-  have m : MeasurableSet E := by
-    unfold E c
-    simp only [mem_Icc, Set.ofPred_and]
-    exact (measurableSet_le (by fun_prop) (by fun_prop)).inter
-      (measurableSet_le (by fun_prop) (by fun_prop))
-  have mp := ((measurePreserving_eval (fun _ : {l : Fin n // i = l} => expo t) ⟨i,rfl⟩).prod
-    (MeasurePreserving.id ν)).comp (measurePreserving_piEquivPiSubtypeProd
-      (fun _ : Fin n => expo t) (i = ·))
-  have eq : (law n t).real (near i j k a b) = ((expo t).prod ν).real E := by
-    rw [measureReal_def, measureReal_def, ← mp.measure_preimage m.nullMeasurableSet]
-    congr 2
-    ext x
-    exact ⟨fun he => he.2.2, fun he => ⟨h.1,h.2,he⟩⟩
-  rw [eq, ← integral_indicator_one m, integral_prod_symm _ ((integrable_const 1).indicator m)]
-  refine (integral_mono_of_nonneg (.of_forall fun _ => integral_nonneg
-    (fun _ => indicator_nonneg (fun _ _ => zero_le_one) _)) (integrable_const (200 / t)) ?_).trans
-    (by simp)
-  exact .of_forall fun w => by
-    change ∫ x, (Icc (c w-100) (c w+100)).indicator (1 : ℝ → ℝ) x ∂expo t ≤ _
-    rw [integral_indicator_one measurableSet_Icc]
-    exact short_interval ht _
-
-private def bad (n : ℕ) (U : ℝ) : Set (Fin n → ℝ) :=
-  (⋃ i, {x | U < x i})
-    ∪ ⋃ p : Fin n × Fin n × Fin n × Fin 9 × Fin 9, near p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2
-
-private lemma meas_bad : MeasurableSet (bad n U) :=
-  (MeasurableSet.iUnion fun _ => measurableSet_lt measurable_const (by fun_prop)).union
-    (MeasurableSet.iUnion fun _ => meas_near ..)
-
-private lemma rare (ht : 0 < t) (hu : 0 ≤ U) :
-    (law n t).real (bad n U) ≤ n * exp (-t⁻¹*U) + n^3 * 81 * (200/t) := by
-  have := prob ht
-  refine (measureReal_union_le ..).trans (add_le_add
-    ((measureReal_iUnion_fintype_le _).trans ?_) ((measureReal_iUnion_fintype_le _).trans ?_))
-  · refine (Finset.sum_le_sum (g := fun _ => exp (-t⁻¹*U)) fun i _ => ?_).trans (by simp)
-    rw [← tail ht hu, measureReal_def, measureReal_def]
-    exact le_of_eq (congrArg ENNReal.toReal
-      ((measurePreserving_eval (fun _ : Fin n => expo t) i).measure_preimage
-        measurableSet_Ioi.nullMeasurableSet))
-  · refine (Finset.sum_le_sum (g := fun _ => 200/t) fun _ _ => near_small ht ..).trans ?_
-    simp only [Finset.sum_const, Finset.card_univ,Fintype.card_prod,Fintype.card_fin,nsmul_eq_mul]
-    push_cast
-    exact le_of_eq (by ring)
-
-private lemma good {x : Fin n → ℝ} (h : x ∉ bad n U) (hp : ∀ i, 0 < x i) :
-    (∀ i, x i ∈ Icc 0 U) ∧ Separated x := by
-  have far (i j k : Fin n) (hij : i ≠ j) (hik : i ≠ k) (a b : Fin 9) :
-      100 < |(a.val*x j+b.val*x k)/((a.val:ℝ)+b.val) - x i| := by
-    by_contra! hb
-    exact h (.inr (mem_iUnion.mpr ⟨(i,j,k,a,b),hij,hik,
-      by dsimp; constructor <;> linarith only [abs_le.mp hb]⟩))
-  have apart (i j) (hij : i ≠ j) : 100 < |x i - x j| := by
-    simpa using far j i i hij.symm hij.symm 1 0
-  refine ⟨fun i => ⟨(hp i).le,le_of_not_gt fun hi => h (.inl (mem_iUnion.mpr ⟨i,hi⟩))⟩,
-    apart, ?_⟩
-  intro i j k hij a b ha hb hab
-  have ha' : (1:ℝ) ≤ a := by exact_mod_cast ha
-  have hb' : (1:ℝ) ≤ b := by exact_mod_cast hb
-  by_cases hi : k = i
-  · subst k
-    rw [show (a:ℝ)*x i+b*x j-((a:ℝ)+b)*x i = b*(x j-x i) by ring, abs_mul, abs_of_nonneg
-      (Nat.cast_nonneg b)]
-    exact (by norm_num : (10:ℝ) < 100).trans_le
-      ((apart j i hij.symm).le.trans (le_mul_of_one_le_left (abs_nonneg _) hb'))
-  by_cases hj : k = j
-  · subst k
-    rw [show (a:ℝ)*x i+b*x j-((a:ℝ)+b)*x j = a*(x i-x j) by ring, abs_mul, abs_of_nonneg
-      (Nat.cast_nonneg a)]
-    exact (by norm_num : (10:ℝ) < 100).trans_le
-      ((apart i j hij).le.trans (le_mul_of_one_le_left (abs_nonneg _) ha'))
-  have f := far k i j hi hj ⟨a,by omega⟩ ⟨b,by omega⟩
-  dsimp only at f
-  rw [div_sub' (by positivity), abs_div, abs_of_pos (show 0 < (a:ℝ)+b by positivity)] at f
-  exact (by norm_num : (10:ℝ) < 100).trans
-    (f.trans_le (div_le_self (abs_nonneg _) (by linarith)))
-
-theorem sample
-    (ht : 0 < t) (hu : 0 ≤ U)
-    {D M : ℝ} (hd : 0 ≤ D) (hm : 0 ≤ M)
-    {f : ℝ → ℝ} (hf : Continuous f) (hb : ∀ x, 0 ≤ x → |f x| ≤ M) (h : SepBound U D f)
-    (n : ℕ) (hn : 0 < n)
-    : ∫ x, f x ∂expo t
-      ≤ D / n + M * ((n + 1 : ℝ) * exp (-t⁻¹ * U) + (n + 1 : ℝ) ^ 3 * 81 * (200 / t)) := by
-  have := prob ht
-  let μ := law (n + 1) t
-  let s : Finset (Fin (n + 1) × Fin (n + 1)) := univ.offDiag
-  let F (p : Fin (n + 1) × Fin (n + 1)) (x : Fin (n + 1) → ℝ) := f |x p.1 - x p.2|
-  have hc : (s.card : ℝ) = (n + 1 : ℝ) * n := by
-    rw [show s = Finset.univ.offDiag from rfl, Finset.offDiag_card, Finset.card_univ,
-      Fintype.card_fin, Nat.cast_sub (by nlinarith)]
+theorem sample_grid (x : Fin (n+1) → ℝ) (U D : ℝ)
+    (ok : ∀ t : Fin (n+1) → Fin M, (∀ i, x i + (t i).val * width ∈ Set.Icc 0 U) ∧
+      Separated (fun i => x i + (t i).val * width))
+    (gap : ∀ i j, i < j → ∀ s : Fin M, 0 ≤ x j - (x i + s.val*width))
+    (bound : ∀ y, 0 ≤ y → |g y| ≤ B)
+    (step : ∀ y, 0 ≤ y → f y = c + (g (y+width) - g y))
+    (h : SepBound U D f) : n * (c - 2*B/M) ≤ D := by
+  let p (t : Fin (n+1) → Fin M) (i) := x i + (t i).val * width
+  have row (i j) (hij : i < j) :
+      c - 2*B/M ≤ 𝔼 t, f |p t i - p t j| := by
+    apply one_coord j
+    intro y
+    let s := y ⟨i,hij.ne⟩
+    have lo := gap i j hij s
+    refine (interval (M := M) bound step _ lo).trans_eq ?_
+    refine expect_congr rfl fun t _ => ?_
+    have hn := add_nonneg lo (mul_nonneg (Nat.cast_nonneg (α := ℝ) t.val) width_pos.le)
+    simp only [p, Equiv.funSplitAt_symm_apply, hij.ne, ↓reduceDIte, s]
+    rw [abs_sub_comm, abs_of_nonneg (by dsimp [s] at hn; linarith)]
+    congr 1
+    ring
+  let pairs : Finset (Fin (n+1) × Fin (n+1)) := univ.offDiag
+  have hc : (pairs.card : ℝ) = (n+1:ℝ)*n := by
+    rw [show pairs = univ.offDiag from rfl, offDiag_card, card_univ, Fintype.card_fin,
+      Nat.cast_sub (by nlinarith)]
     push_cast
     ring
-  have hi : Integrable (fun z => f |z.1-z.2|) ((expo t).prod (expo t)) :=
-    intable_c (by fun_prop) M (fun z => hb _ (abs_nonneg _))
-  have mp (p) (hp : p ∈ s) :=
-    mp_eval_pair (fun _ : Fin (n + 1) => expo t) (Finset.mem_offDiag.mp hp).2.2
-  have hp (p) (hs : p ∈ s) : Integrable (F p) μ := (mp p hs).integrable_comp_of_integrable hi
-  have eq : ∫ x, ∑ p ∈ s, F p x ∂μ = ((n + 1 : ℝ) * n) * ∫ x, f x ∂expo t := by
-    rw [integral_finsetSum s hp, ← hc, ← nsmul_eq_mul, ← Finset.sum_const]
-    refine Finset.sum_congr rfl fun p hs => ?_
-    have he := int_distance ht ht f hi
-    rw [show t / (t + t) = 1 / 2 by field_simp; ring] at he
-    exact (int_map (mp p hs) (fun z => f |z.1-z.2|) hi.aestronglyMeasurable).trans
-      (he.trans (by ring))
-  let B := bad (n + 1) U
-  have ib : Integrable (B.indicator (1 : (Fin (n + 1) → ℝ) → ℝ)) μ :=
-    (integrable_const _).indicator meas_bad
-  have major (x : Fin (n + 1) → ℝ) (hx : ∀ i, 0 < x i)
-      : ∑ p ∈ s, F p x ≤ D * (n + 1) + ((n + 1 : ℝ) * n * M) * B.indicator 1 x := by
-    by_cases hbad : x ∈ B
-    · rw [indicator_of_mem hbad, Pi.one_apply, mul_one]
-      refine le_add_of_nonneg_of_le (by positivity)
-        ((Finset.sum_le_sum
-          (g := fun _ => M)
-          fun p _ => (le_abs_self (F p x)).trans (hb _ (abs_nonneg _))).trans ?_)
-      rw [Finset.sum_const, nsmul_eq_mul, hc]
-    rw [indicator_of_notMem hbad, mul_zero, add_zero]
-    obtain ⟨hx', hsep⟩ := good hbad hx
-    exact h n x hx' hsep
-  have hpos : ∀ᵐ x ∂μ, ∀ i, 0 < x i :=
-    ae_all_iff.mpr fun i =>
-      (measurePreserving_eval
-        (fun _ : Fin (n + 1) => expo t)
-        i).quasiMeasurePreserving.tendsto_ae.eventually (ae_expo t)
-  have h' :=
-    integral_mono_ae (integrable_finsetSum s hp) ((integrable_const _).add (ib.const_mul _))
-      (hpos.mono major)
-  simp only [Pi.add_apply] at h'
-  rw [eq, integral_add (integrable_const _) (ib.const_mul _), integral_const, probReal_univ,
-      one_smul, integral_const_mul, integral_indicator_one meas_bad]
-    at h'
-  apply le_of_mul_le_mul_left _ (show 0 < (n + 1 : ℝ) * n by positivity)
-  refine h'.trans ?_
-  rw [mul_add ((n + 1 : ℝ) * n), show (n + 1 : ℝ) * n * (D / n) = D * (n + 1) by field_simp,
-    ← mul_assoc]
-  gcongr
-  simpa using rare (n := n + 1) ht hu
+  have he : (𝔼 t, ∑ a ∈ pairs, f |p t a.1 - p t a.2|) ≤ D*(n+1) :=
+    expect_le univ_nonempty fun t _ => h n _ (ok t).1 (ok t).2
+  rw [expect_sum_comm] at he
+  apply le_of_mul_le_mul_left _ (by positivity : 0 < (n+1:ℝ))
+  rw [← mul_assoc, ← hc, ← nsmul_eq_mul, ← sum_const, mul_comm _ D]
+  refine le_trans (sum_le_sum fun a ha => ?_) he
+  rcases lt_or_gt_of_ne (mem_offDiag.mp ha).2.2 with lt|gt
+  · exact row _ _ lt
+  · simp_rw [abs_sub_comm (p _ a.1)]
+    exact row _ _ gt
 
 end Thin
+
+variable (S : Set Nat.Primes)
+
+/-- Full score kernel. `z` is storage-squared, `c` rank correction,
+`J` prime kernel. -/
+def Thin.profile (X z c : ℝ) (J : ℝ → ℝ) (d : ℝ) : ℝ :=
+  (z * Z S d + (c-X⁻¹)) + J d
+
+def LargeBounds (θ : Nat.Primes → ℝ) (r : ℕ) : Prop :=
+  ∀ c : ℝ, c < r → ∀ᶠ X in atTop, ∃ z, |z| ≤ X^11 ∧
+    SepBound (X^90) (X^24) (Thin.profile S X z (width^2*c) (K S θ))
+
+variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ} {r a : ℕ}
+
+/-- Use n+1 blocks and M offsets in each block. The layout cost per pair is
+D/n. Averaging a first difference costs at most its two boundary terms. -/
+theorem LargeBounds.rank_le (h : LargeBounds S θ r)
+    (hz : Difference (Z S) 0) (hk : Difference (K S θ) (a*width^2)) : r ≤ a := by
+  by_contra! lt
+  obtain ⟨c,hc,hr⟩ := exists_between (show (a:ℝ) < r by exact_mod_cast lt)
+  obtain ⟨u,A,hA,bu,du⟩ := hz
+  obtain ⟨v,B,hB,bv,dv⟩ := hk
+  let δ := width^2*(c-a)
+  have hp : 0 < δ := mul_pos (pow_pos width_pos _) (sub_pos.mpr hc)
+  obtain ⟨X,hx,hs,⟨z,hz,sep⟩⟩ := ((tendsto_natCast_atTop_atTop.eventually
+    ((eventually_ge_atTop (10001:ℝ)).and ((eventually_gt_atTop ((2*(A+B)+2)/δ)).and
+      (h c hr))))).exists
+  have hn : (1:ℝ) ≤ X := by linarith
+  have hX : 0 < X := by exact_mod_cast (zero_lt_one.trans_le hn)
+  let n := X^25
+  let M := X^12
+  have : NeZero M := ⟨(pow_pos hX _).ne'⟩
+  let w (i : Fin (n+1)) : ℝ := 1000 * M * (Thin.label i : ℝ)
+  have ok (t : Fin (n+1) → Fin M) :
+      (∀ i, w i + (t i).val * width ∈ Set.Icc 0 ((X:ℝ)^90)) ∧
+      Separated (fun i => w i + (t i).val * width) :=
+    ⟨fun i => Set.Icc_subset_Icc_right (Thin.range_fit hx)
+      (Thin.within (pow_pos hX _) i (t i)), Thin.separated t⟩
+  have gap (i j) (hij : i < j) (s : Fin M) : 0 ≤ w j - (w i + s.val*width) := by
+    have h' := Thin.gap hij s (0 : Fin M)
+    simpa [Thin.point,w] using (show (0:ℝ) ≤ 100 by norm_num).trans h'.le
+  let g (d : ℝ) := z * u d + v d
+  have bg (d : ℝ) (hd : 0 ≤ d) : |g d| ≤ (X:ℝ)^11 * (A+B) := by
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, mul_add]
+    exact add_le_add (mul_le_mul hz (bu d hd) (abs_nonneg _) (by positivity))
+      ((bv d hd).trans (le_mul_of_one_le_left hB (one_le_pow₀ hn)))
+  have step (d : ℝ) (hd : 0 ≤ d) :
+      Thin.profile S X z (width^2*c) (K S θ) d =
+        (δ - (X:ℝ)⁻¹) + (g (d+width) - g d) := by
+    unfold Thin.profile g δ
+    linear_combination z * du d hd + dv d hd
+  have score := Thin.sample_grid w _ _ ok gap bg step sep
+  dsimp only [n,M] at score
+  push_cast at score
+  have large := (div_lt_iff₀ hp).mp hs
+  have bound : (X:ℝ)^25 * (δ - (X:ℝ)⁻¹ - 2 * ((X:ℝ)^11 * (A+B)) / (X:ℝ)^12) =
+      (X:ℝ)^24 * (X * δ - 1 - 2*(A+B)) := by
+    field_simp
+  rw [bound] at score
+  exact (lt_of_le_of_lt score (by
+    simpa only [mul_one] using mul_lt_mul_of_pos_left
+      (show 1 < (X:ℝ)*δ - 1 - 2*(A+B) by linarith only [large])
+      (by positivity : 0 < (X:ℝ)^24))).false
+
 end OAI.NumberTheory.RankCircuits.Window
