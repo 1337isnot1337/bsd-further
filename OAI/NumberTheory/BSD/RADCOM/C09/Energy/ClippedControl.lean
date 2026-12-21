@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Numeric
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Twirl
 public import OAI.NumberTheory.RankCircuits.Window.Heat.Mixed
-public import OAI.NumberTheory.RankCircuits.Analytic.HW.Mass
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import Mathlib.Probability.Distributions.Gaussian.Fernique
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -392,7 +391,8 @@ end OAI.NumberTheory.BSD.RADCOM.C09.Energy
 
 namespace OAI.NumberTheory.BSD.RADCOM.C09.Energy
 
-lemma kernel_remainder {S : Set Nat.Primes} (rh : Zeta.RH ℚ) (hS : Sᶜ.Finite)
+/-- Only the bounded error in the scalar kernel enters the estimate for a panel. -/
+lemma kernel_remainder {S : Set Nat.Primes} (hz : Window.boundedKernel (Window.Z S))
     {C : ℝ} (hC : 0 ≤ C) :
     ∃ D : ℝ, 0 < D ∧ ∀ x : ℝ, 1/2 - Window.width ≤ x → ∀ u : ℍ, ∀ m : ℝ,
       (8 * ‖u‖)^2 * Window.kernel S (fun _ => 1) x + m ≤
@@ -402,7 +402,7 @@ lemma kernel_remainder {S : Set Nat.Primes} (rh : Zeta.RH ℚ) (hS : Sᶜ.Finite
         (C * ‖u‖^2 + C * ‖u‖^2) + (8 * ‖u‖)^2 * Window.tentMoment *
           (2 + Real.exp (x/2) + Real.exp (-x/2)) →
       |m| ≤ D * ‖u‖^2 := by
-  obtain ⟨K,hK,bound⟩ := (HW.kernelFacts rh hS).bound_Z
+  obtain ⟨K, hK, bound⟩ := hz
   refine ⟨2*C + 64*(K + 2*|Window.tentMoment|) + 1, by positivity, ?_⟩
   intro x hx u m hp hn
   have hz := (abs_le.mp (bound x (by linarith [Window.width_lt_half]))).1
@@ -620,11 +620,12 @@ lemma panel_is_clip (x a : ℝ) (u : ℍ) :
   · rw [indicator_of_notMem hz]
     exact Panel.clipped_out (cellBand x) a u hz
 
-lemma Model.score_bound (m : Model B G) (hG : (-1 : ℍ) ∈ G) (rh : Zeta.RH ℚ) :
+lemma Model.score_bound (m : Model B G) (hG : (-1 : ℍ) ∈ G)
+    (hz : Window.boundedKernel (Window.Z B.good)) :
     ∃ D : ℝ, 0 < D ∧ ∀ x : ℝ, 1/2 - Window.width ≤ x →
       ∀ᶠ T : Finset B.good in atTop, ∀ a b u, |score m.R T x a b u| ≤ D*‖u‖^2 := by
   obtain ⟨C,hC,h⟩ := Panel.can_clipped m
-  obtain ⟨D,hD,d⟩ := kernel_remainder rh B.cofinite hC
+  obtain ⟨D,hD,d⟩ := kernel_remainder hz hC
   refine ⟨D,hD,fun x hx => ?_⟩
   have hg : (cellBand 0).hi ≤ (cellBand x).lo := by
     simp only [cellBand,Band.hi_ofEll,Band.lo_ofEll]
@@ -650,9 +651,8 @@ lemma dead_window (S : Set Nat.Primes) (x : ℝ) (hx : x < 1/2 - Window.width)
   rw [Window.tent_eq_zero (show Window.width ≤ |x - Window.shift i| by
     linarith [neg_le_abs (x-Window.shift i)]),mul_zero,zero_mul]
 
-public theorem Model.clipped_control
-    (m : Model B G)
-    (hG : (-1 : ℍ) ∈ G) (rh : Zeta.RH ℚ)
+public theorem Model.clipped_control (m : Model B G) (hG : (-1 : ℍ) ∈ G)
+    (hz : Window.boundedKernel (Window.Z B.good))
     {θ : Nat.Primes → ℝ}
     (ht : ∀ (p : B.good) (j : ℕ),
       j ∈ Finset.Icc (1 : ℕ) 2 → ∀ ω, ((m.R.h p ω ^ j : G) : ℍ).re = Real.cos (j * θ p))
@@ -662,7 +662,7 @@ public theorem Model.clipped_control
           → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c,
             |Window.mixed B.good θ x a b - Window.K B.good θ x| ≤ ε := by
   obtain ⟨μ, hμ, hi, hproj⟩ := Window.gaussian_projection
-  obtain ⟨D, hD, hbound⟩ := m.score_bound hG rh
+  obtain ⟨D,hD,hbound⟩ := m.score_bound hG hz
   let L := ∫ u, D*‖u‖^2 ∂μ
   have hl : ∀ (x a b : ℝ), 1 / 2 - Window.width ≤ x → |Window.mixed B.good θ x a b| ≤ L := by
     intro x a b hx

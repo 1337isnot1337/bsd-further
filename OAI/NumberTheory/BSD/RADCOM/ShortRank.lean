@@ -11,6 +11,7 @@ public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open C09.Energy
+open scoped Quaternion
 
 /--
 The two estimates used for the short model. The ramp law only needs
@@ -18,12 +19,12 @@ to hold for the rotation carrying the actual price and collision laws.
 -/
 structure PrimeEstimates (tr : Nat.Primes → ℤ) (a : ℕ) : Prop where
   rankin : RankinBound tr
-  ramps {B : EvalBase.{1}} {G : QGroup} (m : Model B G)
-    : G.Full → m.R.Trace tr → OAI.NumberTheory.RankCircuits.Zeta.RH ℚ → RampLaw tr a
+  ramps {B : EvalBase.{1}} {G : QGroup} (m : Model B G) :
+    (-1 : ℍ) ∈ G → m.R.Trace tr → OAI.NumberTheory.RankCircuits.Zeta.RH ℚ → RampLaw tr a
 
-def LowerShort : Prop :=
-  ∀ (W : Curve) (a : ℕ),
-    0 < a → PrimeEstimates W.tr a
-      → ∃ P : Fin a → W.Point ℚ, ∀ v : Fin a → ℤ, (∑ i, v i • P i) = 0 → v = 0
+/-- Both inequalities for a short model, with the same trace and order. -/
+def ShortRank : Prop :=
+  ∀ (W : Curve) (a : ℕ), PrimeEstimates W.tr a →
+    Module.rank ℤ (W.weier ℚ).toAffine.Point = (a : Cardinal)
 
 end OAI.NumberTheory.BSD.RADCOM

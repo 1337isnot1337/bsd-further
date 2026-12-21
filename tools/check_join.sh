@@ -14,14 +14,13 @@ export LEAN_PATH="$(realpath "$work"):${LEAN_PATH:-}"
 args=(-j1 -DautoImplicit=false -Dbackward.isDefEq.respectTransparency=false
       -Dbackward.inferInstanceAs.wrap.reuseSubInstances=false)
 # The endpoint now supplies both prime estimates from its own modular atlas.
-awk '/^public theorem/ {skip=($3 ~ /[.]Join[.](EllipticRank[.]Upper|Lower|MainStatement|RankCircuits[.]XL[.]Modularity|ST[.]RankinService|C09[.]Energy[.]AnalyticInput)$/)}
+awk '/^public theorem/ {skip=($3 ~ /[.]Join[.](EllipticRank[.]Upper|RankCircuits[.]PNT[.]Effective|Lower|MainStatement|RankCircuits[.]XL[.]Modularity|ST[.]RankinService|C09[.]Energy[.]AnalyticInput)$/)}
   !skip && !/^((public )?import|module)/' "$src"/"$join"/Part*.lean > "$work/upstream"
 # The scalar estimate now receives the rational zero bound directly.
-echo "Comparing expanded wiring through LowerShort, excluding the old Upper, Lower and MainStatement."
-echo "The scalar input changes from PNT.Effective to Zeta.RH ℚ. Arithmetic now receives HaarTraces from C07."
-echo "The endpoint supplies the local polynomials to Arithmetic and both prime estimates to LowerShort."
-echo "The new Haar proof has no upstream counterpart. Its eight arguments are compared."
-echo "The old modularity, Rankin and analytic providers are excluded. C09 gets the rational zero bound directly."
+echo "Comparing expanded wiring through ShortRank, excluding the old Upper, Lower and MainStatement."
+echo "Arithmetic supplies the rational zero bound and the upper bound from a given ramp law."
+echo "The C07 rotation and the C09 ramp law serve both rank bounds on one short model."
+echo "The old modularity, Rankin, PNT and analytic providers are excluded."
 echo "Split.theory now takes the four original external inputs to the splitting construction."
 echo "Capacity lemmas are applied directly. The old RegionTheory argument is omitted."
 echo "Binary matching now uses CodeFacts directly in C11.opStepTheorem and C11.XY.unaryService."
@@ -33,10 +32,7 @@ echo "Cohomology uses base change and product theorems directly."
 echo "Chart transport, scores and energy use their concrete proofs."
 echo "Emitter lemmas are applied directly. The comparison omits the IntegralAPI provider."
 echo "Aliases and TPM.supply are expanded. The comparison excludes provider internals."
-sed 's/RADCOM[.]pnt_effective$/RADCOM.rational_line/;
-     s/@_root_[.]OAI[.]NumberTheory[.]RankCircuits[.]PNT[.]Effective :=$/@_root_.OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=/' \
-  "$work/upstream" |
-# Drop the old Rankin input, specialize the analytic input and make the Haar argument explicit.
+# Route the arithmetic estimates to C09 and compare the combined rank provider.
 awk '
   BEGIN { r="OAI.NumberTheory.BSD.RADCOM."; j=r "Join." }
   # The nine intermediate Split tasks are ordinary theorems now. Retain
@@ -106,35 +102,22 @@ awk '
   }
   /[.]Join[.]ST[.]RankinService[)]$/ { seen++; next }
   /[.]Join[.]C09[.]Energy[.]AnalyticInput[)]$/ {
-    sub(/Join[.]C09[.]Energy[.]AnalyticInput/, "Join.RankCircuits.PNT.Effective"); moved++
+    sub(/Join[.]C09[.]Energy[.]AnalyticInput/, "Join.RankCircuits.Arithmetic"); moved++
   }
-  /^public theorem .*Join[.]RankCircuits[.]Arithmetic :$/ {
-    print "public theorem " j "HaarInput :"
-    print "    @_root_.OAI.NumberTheory.RankCircuits.HW.HaarTraces :="
-    print "  @_root_." r "haarTraces"
-    split("EvalTheory Tower.Existence C04.Construction C06.Stage C07.Stage C08.PhasePriceTheory C08.PriceTheory PhaseRF.CollisionThm", inputs, " ")
-    for (i=1; i<=8; ++i) print "      (@_root_." j inputs[i] ")"
-    print ""
-    n++
-  }
-  { sub(/Join[.]RankCircuits[.]Arithmetic/, "Join.arithmetic"); print }
-  /^  @_root_[.]OAI[.]NumberTheory[.]EllipticRank[.]arithmetic$/ {
-    print "      (@_root_." j "HaarInput)"
-    m++
-  }
-  END { if (n!=1 || m!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
-' > "$work/original"
+  /^public theorem .*Join[.]LowerShort :$/ { sub(/Join[.]LowerShort/, "Join.ShortRank"); n++ }
+  /[.]RADCOM[.]LowerShort :=$/ { sub(/RADCOM[.]LowerShort/, "RADCOM.ShortRank"); kind++ }
+  /[.]Spine[.]lowerShort$/ { sub(/Spine[.]lowerShort/, "Spine.shortRank"); m++ }
+  { print }
+  END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
+' "$work/upstream" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. No upstream mathematical proofs checked."
-    sed -i 's/RankCircuits[.]Zeta[.]RH ℚ/RankCircuits.RationalLine/g' "$work/original"
     awk -f tools/join_signatures.awk "$work/original" > "$work/Signatures.lean"
     lean "${args[@]}" -R "$work" -o "$work/Signatures.olean" "$work/Signatures.lean"
     printf 'module\npublic import Signatures\nimport Mathlib\n' > "$work/Compare.lean"
     ;;
   '')
-    # Let Lean infer Field and NumberField on the rational scalar input.
-    sed -i 's/@_root_[.]OAI[.]NumberTheory[.]RankCircuits[.]Zeta[.]RH ℚ :=$/_root_.OAI.NumberTheory.RankCircuits.Zeta.RH ℚ :=/' "$work/original"
     sed '/^\/-!/,$d' "$new" > "$work/Compare.lean"
     grep '^import ' "$service" >> "$work/Compare.lean"
     ;;
@@ -142,15 +125,6 @@ case "${2:-}" in
 esac
 {
   echo 'import Lean'
-  if [[ -z ${2:-} ]]; then
-    echo 'namespace OAI.NumberTheory.BSD.RADCOM'
-    # The full check elaborates the actual new proof once, under a shared name.
-    awk '/^private theorem haarTraces([[:space:]]|$)/ {take=1; n++}
-         /^public theorem Join[.]arithmetic([[:space:]]|$)/ {take=0}
-         take
-         END { if (n!=1 || take) exit 1 }' "$new"
-    echo 'end OAI.NumberTheory.BSD.RADCOM'
-  fi
   sed 's/^public theorem/theorem/;s/OAI.NumberTheory.BSD.RADCOM.Join\./OAI.NumberTheory.BSD.RADCOM.OldJoin./g' "$work/original"
   awk '
     NR==FNR {
@@ -166,10 +140,8 @@ esac
       $0 = parts[1] "(\n" body "    )" parts[2]
       n++
     }
-    /^private theorem haarTraces([[:space:]]|$)/ { helper=1; next }
-    /^public theorem Join[.]arithmetic([[:space:]]|$)/ { helper=0 }
-    emit && !helper { if (/@haarTraces([[:space:]]|$)/) uses++; print }
-    END { if (n!=1 || !body || uses!=1) exit 1 }
+    emit { print }
+    END { if (n!=1 || !body) exit 1 }
   ' "$service" "$new"
   n=$(grep -Ec '^(public )?theorem ' "$new")
   sed "s/NUMBER_REDUCED/$n/" tools/join_compare.lean.in

@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Analytic.HW.Radial
+public import Mathlib.Analysis.Calculus.LogDeriv
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.CauchyIntegral
 public import OAI.NumberTheory.RankCircuits.Analytic.HW.Table
 
 @[expose] public section
@@ -42,7 +44,7 @@ private lemma continue_log {F G : ℂ → ℂ} (d : Differentiable ℂ F)
     exact (Nat.not_succ_le_self k) (by exact_mod_cast q)
   exact ⟨n, (div_eq_iff n).mpr (eq hs)⟩
 
-variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ} {r : ℕ} {E : WeierstrassCurve ℚ}
+variable {S : Set Nat.Primes} {θ : Nat.Primes → ℝ}
 
 theorem continue_kernel {T : Table} {L : ℂ → ℂ} (hL : Differentiable ℂ L)
     (hlog : ∀ s : ℂ, 1/2 < s.re → L (s+1) ≠ 0 ∧ logDeriv L (s+1) = -T.tone s)
@@ -67,38 +69,5 @@ theorem continue_kernel {T : Table} {L : ℂ → ℂ} (hL : Differentiable ℂ L
       mul_div_cancel_right₀ _ (moment_regular (by linarith)).1, ← T.tone_split S hz]
     ring
   exact he
-
-theorem continued_scores {T : Table} {L : ℂ → ℂ} (hL : IsLFunction E L)
-    (hlog : ∀ s : ℂ, 1/2 < s.re → L (s+1) ≠ 0 ∧ logDeriv L (s+1) = -T.tone s)
-    (hS : Sᶜ.Finite) (hky : RadialScores S θ r)
-    (hn : ∀ i : PPIdx, i.1 ∈ S → T.a (inc i) = 2 * Real.cos (ppAngle θ i)) :
-    Estimate L r := by
-  let Z (s : ℂ) := -(T.hi S).tone s
-  let G (s : ℂ) := Z s - xlap (K S θ) s / moment s
-  have he (s : ℂ) (hs : 0 < s.re) : L (s+1) ≠ 0 ∧ logDeriv L (s+1) = G s :=
-    continue_kernel hL.1 hlog hS hky.bound_K hn s hs
-  have hz : ContinuousAt Z 0 := (T.hi_tone_diff S hS (by simp)).neg.continuousAt
-  intro c hc
-  obtain ⟨d,hcd,hdr⟩ := exists_between hc
-  have hc' : ContinuousAt (fun x : ℝ => (c-x*(Z x).re)*momentR x) 0 := by
-    refine (continuousAt_const.sub (continuousAt_id.mul ?_)).mul momentR_cont.continuousAt
-    exact Complex.continuous_re.continuousAt.comp
-      ((show ContinuousAt Z ((0:ℝ):ℂ) by simpa).comp Complex.continuous_ofReal.continuousAt)
-
-  have hw : 0 < width^2 := pow_pos width_pos _
-  have hlim : ∀ᶠ x : ℝ in 𝓝[>] 0, (c-x*(Z x).re)*momentR x < d*width^2 :=
-    hc'.continuousWithinAt.tendsto.eventually (gt_mem_nhds (by
-      simpa [momentR_zero] using mul_lt_mul_of_pos_right hcd hw))
-  have hpos : ∀ᶠ x : ℝ in 𝓝[>] 0, 0 < momentR x :=
-    (momentR_cont.tendsto 0 |>.mono_left nhdsWithin_le_nhds).eventually
-      (lt_mem_nhds (momentR_zero.symm ▸ hw))
-  filter_upwards [hlim, hpos, hky.lap_K d hdr, self_mem_nhdsWithin] with x hx hp hk hx0
-  have e : logDeriv L (1+x) = Z x - ((lap (K S θ) x / momentR x : ℝ) : ℂ) := by
-    rw [add_comm (1:ℂ), (he x hx0).2]
-    unfold G
-    rw [xlap_real, moment_real, Complex.ofReal_div]
-  rw [e, Complex.sub_re, Complex.ofReal_re, mul_sub, ← mul_div_assoc,
-    lt_sub_comm, div_lt_iff₀ hp]
-  cash only [hk,hx]
 
 end OAI.NumberTheory.RankCircuits.HW

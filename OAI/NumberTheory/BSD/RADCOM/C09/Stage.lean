@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.RankCircuits.Arithmetic
+
 public import OAI.NumberTheory.BSD.RADCOM.C09.Spine
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Collision
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LawService
@@ -17,8 +19,7 @@ open Energy
 Equality of costs on lower-semicontinuous profiles suffices:
 scaling is only needed there, and packets are lsc.
 -/
-public theorem scaling
-    {G : QGroup} {h : Price G} (k : KernelPrice G) [k.Basic]
+private theorem scaling {G : QGroup} {h : Price G} (k : KernelPrice G) [k.Basic]
     (he : ∀ w, ∀ {P : Profile G}, P.Lsc → h w P = k.cost w P)
     : ScalingLaw h := by
   constructor
@@ -32,13 +33,10 @@ public theorem scaling
     rw [he _ (hP.scale r), he w hP]
     exact KernelPrice.Basic.scale hP w hr
 
-theorem transfer
-    {G : QGroup} {h : Price G} (k : KernelPrice G) [k.Basic]
-    {a : ℕ}
-    (he : ∀ w, ∀ {P : Profile G}, P.Lsc → h w P = k.cost w P) (pb : ScalingLaw h → PacketBound a h)
-    : PacketBound a k.cost := by
-  have hs := scaling k he
-  obtain ⟨C, hC, hb⟩ := pb hs
+private theorem transfer {G : QGroup} {h : Price G} (k : KernelPrice G) {a : ℕ}
+    (he : ∀ w, ∀ {P : Profile G}, P.Lsc → h w P = k.cost w P)
+    (pb : PacketBound a h) : PacketBound a k.cost := by
+  obtain ⟨C,hC,hb⟩ := pb
   refine ⟨C, hC, ?_⟩
   intro p t ht
   rw [← he _ (p.lsc_profile G)]
@@ -46,18 +44,23 @@ theorem transfer
 
 public theorem stage
     [EvalTheory] [Sheet.UPTheory] [C08.PhasePriceTheory] [C08.PriceTheory] [PhaseRF.CollisionThm]
-    (rh : OAI.NumberTheory.RankCircuits.Zeta.RH ℚ) (energy : Statement.{1})
+    (arithmetic : OAI.NumberTheory.RankCircuits.Arithmetic) (energy : Statement.{1})
     [Weaver.Service] [Sky.LawService] [Sky.MatrixService] [C10.Room.Service]
     : Spine := by
   constructor
-  intro E a ha hord W _ _ _ _ _ _ P G hG R htrace hready
+  intro E a hord W _ _ _ _ _ _ P G hG R htrace hready
   obtain ⟨F, h⟩ := hready
   have tapes := h.toPrefull.hasTapes
   have law := Rotation.rotor_law h.rotation_haar
-  have bound : PacketBound a R.rotor.price.cost :=
-    transfer R.rotor.price h.toPrefull.h_eq_price (fun hs =>
-      let hc := PhaseRF.CollisionThm.collision h
-      energy (hord.ramps ⟨R, _, _, hc, hs⟩ hG htrace rh) hG htrace hc hs)
+  -- Form the ramp law once for this rotation. It rules out excess rank
+  -- and controls the cost of constructing independent points.
+  have hc := PhaseRF.CollisionThm.collision h
+  have hs := scaling R.rotor.price h.toPrefull.h_eq_price
+  let m : Model (W.evalBase P) G := ⟨R, _, _, hc, hs⟩
+  have ramps := hord.ramps m hG.neg_one_mem htrace arithmetic.rh
+  refine ⟨arithmetic.upper E a m hG.neg_one_mem htrace ramps, ?_⟩
+  intro ha
+  have bound := transfer R.rotor.price h.toPrefull.h_eq_price (energy ramps hG htrace hc hs)
   obtain ⟨L, S, link, masked, basic⟩ := Weaver.Service.exists_link hG R.rotor ha bound
   have laws := Sky.LawService.proveLaws link
   have matrix := Sky.MatrixService.proveMatrix S

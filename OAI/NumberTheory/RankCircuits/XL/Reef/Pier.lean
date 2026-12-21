@@ -157,8 +157,8 @@ theorem exists_atlas (E : WeierstrassCurve ℚ) [E.IsElliptic]
         ∧ ∀ q : Nat.Primes, (E.baseChange ℚ_[q]).localPolynomial ℤ_[q] = A.poly q := by
   choose g a h e using shape_at E
   have ho : ∀ᶠ q in cofinite, g q := by
-    obtain ⟨W, hw, c, he⟩ := HW.exists_short E
-    filter_upwards [HW.eventually_lp hw.2.2.2 c he] with q hq
+    obtain ⟨W, c, he⟩ := HW.exists_short E
+    filter_upwards [HW.eventually_lp c he] with q hq
     have hc := congrArg (fun f : ℤ[X] => f.coeff 2) ((e q).symm.trans hq)
     rw [coeff_quad, coeff_quad] at hc
     by_contra hn
