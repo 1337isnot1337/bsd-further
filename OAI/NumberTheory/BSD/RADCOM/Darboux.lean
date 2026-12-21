@@ -43,6 +43,39 @@ lemma march_trans (hd : 0 < d) {P : ℝ → ℝ → Prop} (hab : a ≤ b)
     have hxy : x ≤ x + d := le_add_of_nonneg_right hd.le
     join x (x + d) hx hxy hp (short _ _ hx hxy (by linarith))
 
+variable {f : ℝ → ℝ}
+
+lemma upper (hf : Antitone f) (hab : a ≤ b) :
+    (∫ u in a..b, f u) ≤ (b - a) * f a := by
+  simpa using intervalIntegral.integral_mono_on (μ := volume)
+    hab hf.intervalIntegrable intervalIntegrable_const fun u hu => hf hu.1
+
+lemma lower (hf : Antitone f) (hab : a ≤ b) :
+    (b - a) * f b ≤ ∫ u in a..b, f u := by
+  simpa using intervalIntegral.integral_mono_on (μ := volume)
+    hab intervalIntegrable_const hf.intervalIntegrable fun u hu => hf hu.2
+
+lemma telescope (hf : Antitone f) (a b c : ℝ) :
+    (∫ u in a..b, f u) + (∫ u in b..c, f u) = ∫ u in a..c, f u :=
+  intervalIntegral.integral_add_adjacent_intervals hf.intervalIntegrable hf.intervalIntegrable
+
+/-- A right endpoint bound on each increment pays for the entire integral.
+On a mesh of width d, the difference between the upper and lower sums is at
+most d times the total drop of f. No continuity of f or ℓ is needed. -/
+theorem integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ) (hab : a ≤ b)
+    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → (y - x) * f y ≤ ℓ y - ℓ x) :
+    (∫ u in a..b, f u) ≤ ℓ b - ℓ a := by
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  obtain ⟨d, hd, small⟩ := exists_pos_mul_lt hε (f a - f b)
+  let P (x y : ℝ) := y ≤ b → (∫ u in x..y, f u) ≤ ℓ y - ℓ x + (f x - f y) * d
+  suffices P a b from (this le_rfl).trans (add_le_add le_rfl small.le)
+  refine march_trans hd hab ?_ ?_
+  · intro x y hx hxy hy hyb
+    linarith only [upper hf hxy, h x y hx hxy hyb,
+      mul_le_mul_of_nonneg_right hy (sub_nonneg.mpr (hf hxy))]
+  · intro x y _ hxy left right hyb
+    linarith only [left (hxy.trans hyb), right hyb, telescope hf a x y]
+
 /-- Compare two antitone families against the drop of a fixed antitone profile.
 On each short interval the error is bounded by the mesh times the drop,
 plus the endpoint tolerance times the length. Both quantities telescope. -/
