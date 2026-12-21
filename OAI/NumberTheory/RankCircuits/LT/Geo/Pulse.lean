@@ -51,34 +51,21 @@ theorem tide_image_measurable {s} (hs : MeasurableSet s) (hsub : s ⊆ e.source)
       inter_eq_self_of_subset_right hsub]
     at h
 
-private theorem Tide.map_symm (h : Tide μ ν e j) {s} (hs : MeasurableSet s) (hsub : s ⊆ e.source)
-    : Measure.map e.symm (ν.restrict (e '' s))
-      = (μ.restrict s).withDensity fun x => ENNReal.ofReal (j x) := by
-  have ms := tide_image_measurable hs hsub
-  ext t ht
-  rw [withDensity_apply _ ht, restrict_restrict ht,
-    ← h.image (ht.inter hs) (inter_subset_right.trans hsub), map_apply_of_aemeasurable _ ht,
-    restrict_apply' ms]
-  · congr 1
-    ext y
-    constructor
-    · rintro ⟨hy, x, hx, rfl⟩
-      exact ⟨x, ⟨by simpa [e.left_inv (hsub hx)] using hy, hx⟩, rfl⟩
-    · rintro ⟨x, ⟨ht', hx⟩, rfl⟩
-      simp [e.left_inv (hsub hx), ht', mem_image_of_mem _ hx]
-  · exact (e.continuousOn_symm.mono ((image_mono hsub).trans e.image_source_subset)).aemeasurable ms
-
 theorem Tide.map (h : Tide μ ν e j) {s} (hs : MeasurableSet s) (hsub : s ⊆ e.source)
     : Measure.map e ((μ.restrict s).withDensity fun x => ENNReal.ofReal (j x))
       = ν.restrict (e '' s) := by
-  rw [← h.map_symm hs hsub, AEMeasurable.map_map_of_aemeasurable]
-  · nth_rw 2 [← Measure.map_id (μ := ν.restrict (e '' s))]
-    exact map_congr <| (ae_restrict_mem (tide_image_measurable hs hsub)).mono fun y hy =>
-      e.right_inv ((image_mono hsub).trans e.image_source_subset hy)
-  · rw [h.map_symm hs hsub]
-    exact ((e.continuousOn.mono hsub).aemeasurable hs).mono_ac (withDensity_absolutelyContinuous ..)
-  · exact (e.continuousOn_symm.mono ((image_mono hsub).trans e.image_source_subset)).aemeasurable
-      (tide_image_measurable hs hsub)
+  have hc := e.continuousOn.mono hsub
+  ext t ht
+  have hpre : MeasurableSet (e ⁻¹' t ∩ s) := by
+    rw [inter_comm, ← Subtype.image_preimage_coe]
+    exact hs.subtype_image (hc.domRestrict.measurable ht)
+  calc
+    _ = ∫⁻ x in e ⁻¹' t ∩ s, ENNReal.ofReal (j x) ∂μ := by
+      rw [map_apply_of_aemeasurable _ ht, ← restrict_withDensity hs, restrict_apply' hs,
+        withDensity_apply _ hpre]
+      exact (hc.aemeasurable hs).mono_ac (withDensity_absolutelyContinuous ..)
+    _ = ν (e '' (e ⁻¹' t ∩ s)) := (h.image hpre (inter_subset_right.trans hsub)).symm
+    _ = _ := by rw [image_preimage_inter, restrict_apply ht]
 
 theorem Tide.lint
     (h : Tide μ ν e j)
@@ -125,10 +112,7 @@ theorem Tide.symm (h : Tide μ ν e j) : Tide ν μ e.symm (fun y => (j (e.symm 
   refine ⟨fun y hy => inv_pos.mpr (pj _ hy), cj, fun {t} ht hsub => ?_⟩
   have ms := tide_image_measurable ht hsub
   have ss : e.symm '' t ⊆ e.source := (image_mono hsub).trans e.symm.image_source_subset
-  have eq : e '' (e.symm '' t) = t := by
-    rw [← image_comp]
-    exact (EqOn.image_eq (show EqOn (e ∘ e.symm) id t from e.rightInvOn.mono hsub)).trans
-      (image_id _)
+  have eq : e '' (e.symm '' t) = t := e.image_symm_image_of_subset_target hsub
   conv_rhs => rw [← eq]
   rw [h.lint ms ss, ← setLIntegral_one]
   · refine setLIntegral_congr_fun ms (fun x hx => ?_)
