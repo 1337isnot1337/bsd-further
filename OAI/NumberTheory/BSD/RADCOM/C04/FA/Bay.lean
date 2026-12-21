@@ -1,7 +1,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Data
-public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.SectorData
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Sector
 
 /-!
 # The second-side ambient
