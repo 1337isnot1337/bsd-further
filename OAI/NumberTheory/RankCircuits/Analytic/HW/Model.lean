@@ -60,19 +60,16 @@ theorem exists_short (E : WeierstrassCurve ℚ) [E.IsElliptic] :
   rw [Δ_of_isShortNF] at hd
   exact ⟨⟨a, b, right_ne_zero_of_mul hd⟩, s * c, e⟩
 
-private lemma eventually_large (n : ℕ) : ∀ᶠ p : Nat.Primes in cofinite, n < p.val :=
-  (Set.finite_Iic n).preimage Subtype.val_injective.injOn |>.subset
-    (fun p hp => show p.val ≤ n from not_lt.mp hp)
-
+/-- A nonzero integer is a unit away from the prime factors of its absolute value. -/
 private lemma eventually_unit (n : ℤ) (hn : n ≠ 0) :
     ∀ᶠ p : Nat.Primes in cofinite, IsUnit (n : PadicInt p.val) := by
-  filter_upwards [eventually_large n.natAbs] with p hp
-  rw [← IsLocalRing.notMem_maximalIdeal, ← IsLocalRing.residue_eq_zero_iff]
-  intro he
-  have h := congrArg PadicInt.residueField he
-  rw [map_intCast, map_intCast, map_zero, ZMod.intCast_zmod_eq_zero_iff_dvd] at h
-  exact hp.not_ge (Nat.le_of_dvd (Int.natAbs_pos.mpr hn)
-    (by simpa using Int.natAbs_dvd_natAbs.mpr h))
+  refine (n.natAbs.primeFactors.finite_toSet.preimage Subtype.val_injective.injOn).subset ?_
+  intro (p : Nat.Primes) hp
+  let := pFact p
+  have hd : (p.val : ℤ) ∣ n :=
+    PadicInt.norm_intCast_lt_one_iff.mp (PadicInt.not_isUnit_iff.mp hp)
+  exact p.property.mem_primeFactors (by simpa using Int.natAbs_dvd_natAbs.mpr hd)
+    (Int.natAbs_ne_zero.mpr hn)
 
 open OAI.NumberTheory.Transcendence.Modularity.EC
   (IsModel economical_good localPolynomial_eq redPair) in
