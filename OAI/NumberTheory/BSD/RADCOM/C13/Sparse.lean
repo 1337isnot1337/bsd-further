@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.RatConvex
+public import OAI.NumberTheory.BSD.RADCOM.ConvexSequence
 public import Mathlib.Algebra.Module.Submodule.Basic
 
 import Mathlib.Tactic.LinearCombination
@@ -55,26 +56,7 @@ theorem d2_neg (f : V → ℝ) (b x : V) : d2 f b (-x) (-x) = d2 f (b + (-x) + (
   simp only [d2, diff, neg_add_cancel_right]
   abel
 
-/-- A uniform lower bound on the increments of a sequence bounded above is nonpositive. -/
-private theorem nonpos_of_le_increments
-    (F : ℕ → ℝ) (hub : ∃ C, ∀ n, F n ≤ C)
-    {c : ℝ} (h : ∀ n, c ≤ F (n + 1) - F n)
-    : c ≤ 0 := by
-  obtain ⟨C, hC⟩ := hub
-  have bounded : BddAbove (Set.range F) := ⟨C, Set.forall_mem_range.mpr hC⟩
-  -- Subtracting c from the supremum still gives an upper bound.
-  have bound : iSup F ≤ iSup F - c := by
-    refine ciSup_le fun n => ?_
-    linear_combination h n + le_ciSup bounded (n + 1)
-  linear_combination bound
-
-/-- If a convex sequence is bounded above, it cannot increase. -/
-theorem nat_slope_nonpos
-    (F : ℕ → ℝ) (hed : ∀ n, F (n + 1) + F (n + 1) ≤ F n + F (n + 2)) (hub : ∃ C, ∀ n, F n ≤ C)
-    : F 1 ≤ F 0 := by
-  have mono : Monotone fun n => F (n + 1) - F n := monotone_nat_of_le_succ fun n => by
-    linear_combination hed n
-  exact sub_nonpos.mp (nonpos_of_le_increments F hub fun n => mono (Nat.zero_le n))
+export OAI.NumberTheory.BSD.RADCOM (nat_slope_nonpos nat_curvature_nonpos)
 
 variable [Module ℚ V]
 
@@ -244,23 +226,6 @@ theorem on_line (hb : b ∈ D) (hx : x ∈ L) (r : ℚ)
   ring
 
 end Quadratic
-
-theorem nat_curvature_nonpos
-    (F : ℕ → ℝ) (c : ℝ) (hc : ∀ n, c + F (n + 1) + F (n + 1) ≤ F n + F (n + 2))
-    (hub : ∃ C, ∀ n, F n ≤ C)
-    : c ≤ 0 := by
-  obtain h | hp := le_or_gt c 0
-  · exact h
-  -- Each tail is convex and bounded above, so all first differences are nonpositive.
-  have slopes (k : ℕ) : F (k + 1) - F k ≤ 0 := by
-    obtain ⟨C, hC⟩ := hub
-    apply sub_nonpos.mpr
-    refine nat_slope_nonpos (fun n => F (k + n)) ?_ ⟨C, fun n => hC _⟩
-    intro n
-    linear_combination hc (k + n) + hp.le
-  apply nonpos_of_le_increments (fun n => F (n + 1) - F n) ⟨0, slopes⟩
-  intro n
-  linear_combination hc n
 
 open Filter Topology in
 theorem nonpos_of_small_rat (x y : ℝ) (h : ∀ r : ℚ, 0 < r → x ≤ r * y) : x ≤ 0 := by

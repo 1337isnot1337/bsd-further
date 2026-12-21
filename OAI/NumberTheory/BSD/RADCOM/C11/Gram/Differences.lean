@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Para
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.GroupTheory.FreeAbelianGroup
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import OAI.NumberTheory.BSD.RADCOM.ConvexSequence
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
 
@@ -44,38 +44,35 @@ theorem d2_comm (f : G → ℝ) (x y a : G) : d2 (d2 f x) y a = d2 (d2 f y) x a 
 
 variable {f : G → ℝ} {x y a : G}
 
-/-- Forward slope of a nonnegative concave sequence is nonnegative. -/
-private theorem le_add_of_concave (hf : ∀ a, 0 ≤ f a) (h : ∀ n : ℕ, d2 f x (a + n • x) ≤ 0)
-    : f a ≤ f (a + x) := by
-  let d := f a - f (a + x)
-  have hb (n : ℕ) : d ≤ f (a + n • x) - f (a + n • x + x) ∧ (n : ℝ) * d + f (a + n • x) ≤ f a := by
-    induction n with
-    | zero => simp [d]
-    | succ n ih =>
-      have hs := h (n + 1)
-      rw [succ_nsmul, ← add_assoc] at hs ⊢
-      rw [d2, add_sub_cancel_right] at hs
-      push_cast
-      constructor <;> linarith [ih.1, ih.2]
-  by_contra! hn
-  obtain ⟨n, hn'⟩ := exists_nat_gt (f a / d)
-  rw [div_lt_iff₀ (show 0 < d from sub_pos.mpr hn)] at hn'
-  linarith [(hb n).2, hf (a + n • x)]
+/-- The second difference along the orbit is the centered difference one step ahead. -/
+private theorem along_ray (f : G → ℝ) (a x : G) (n : ℕ) :
+    d2 f x (a + (n + 1) • x) =
+      f (a + n • x) + f (a + (n + 2) • x) - 2 * f (a + (n + 1) • x) := by
+  simp only [d2, show n + 2 = n + 1 + 1 by rfl, succ_nsmul, ← add_assoc, add_sub_cancel_right]
+  rw [add_comm (f _)]
 
 theorem periodic_of_concave (hf : ∀ a, 0 ≤ f a) (h : ∀ a, d2 f x a ≤ 0) : Periodic f x := by
+  -- Negating the values gives a convex sequence bounded above on each ray.
+  have forward (a y : G) (hy : ∀ b, d2 f y b ≤ 0) : f a ≤ f (a + y) := by
+    suffices -f (a + (1 : ℕ) • y) ≤ -f (a + (0 : ℕ) • y) by simpa using this
+    refine nat_slope_nonpos (fun n => -f (a + n • y)) ?_ ⟨0, fun _ => neg_nonpos.mpr (hf _)⟩
+    intro n
+    have step := hy (a + (n + 1) • y)
+    rw [along_ray] at step
+    linarith only [step]
   intro a
-  refine le_antisymm ?_ (le_add_of_concave hf (fun _ => h _))
-  simpa using le_add_of_concave (a := a + x) (x := -x) hf (fun _ => by rw [d2_neg]; apply h)
+  refine le_antisymm ?_ (forward a x h)
+  simpa using forward (a + x) (-x) (fun b => (d2_neg f x b).trans_le (h b))
 
 theorem d2_nonneg_of_periodic (hf : ∀ a, 0 ≤ f a) (h : Periodic (d2 f x) x) (a : G)
     : 0 ≤ d2 f x a := by
-  by_contra! hn
-  have hp : f a ≤ f (a + x) := le_add_of_concave hf (fun n => by rw [h.nsmul]; exact hn.le)
-  have hm : f a ≤ f (a - x) := by
-    rw [sub_eq_add_neg]
-    exact le_add_of_concave hf (fun n => by rw [d2_neg, h.neg.nsmul]; exact hn.le)
-  unfold d2 at hn
-  linarith
+  -- Periodicity makes the second difference constant on the ray.
+  apply neg_nonpos.mp
+  refine nat_curvature_nonpos (fun n => -f (a + n • x)) _ ?_ ⟨0, fun _ => neg_nonpos.mpr (hf _)⟩
+  intro n
+  have step := h.nsmul (n + 1) a
+  rw [along_ray] at step
+  linarith only [step]
 
 /--
 If x, y have constant second differences then along x, the

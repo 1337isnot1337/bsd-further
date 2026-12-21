@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.SpecificLimits.Basic
+import OAI.NumberTheory.BSD.RADCOM.ConvexSequence
 
 @[expose] public noncomputable section
 
@@ -54,26 +55,6 @@ theorem height_mono {s t} (hs : 0 < s) (hst : s ≤ t) : height h s ≤ height h
 
 end Profile
 
-private theorem convex_antitone
-    (f : ℕ → ℝ) (B : ℝ) (hf : ∀ n, f n ≤ B) (hc : ∀ n, f (n + 1) - f n ≤ f (n + 2) - f (n + 1))
-    : Antitone f := by
-  have h : Monotone (fun n => f (n + 1) - f n) := monotone_nat_of_le_succ hc
-  apply antitone_nat_of_succ_le
-  intro n
-  by_contra! hn
-  obtain ⟨k, hk⟩ := exists_nat_gt ((B - f n) / (f (n + 1) - f n))
-  rw [div_lt_iff₀ (sub_pos.mpr hn)] at hk
-  suffices ∀ i : ℕ, (i : ℝ) * (f (n + 1) - f n) ≤ f (n + i) - f n from
-    (this k).not_gt ((sub_le_sub_right (hf (n + k)) _).trans_lt hk)
-  intro i
-  induction i with
-  | zero => simp
-  | succ i ih =>
-    rw [← Nat.add_assoc, Nat.cast_succ, add_mul, one_mul]
-    have h' := h (Nat.le_add_right n i)
-    dsimp only at h'
-    linarith only [ih, h']
-
 private def FlatHeight (h : ℚ → ℝ) : Prop :=
   ∀ ⦃s t d : ℚ⦄,
     0 < d → t + 40 * d = s → 0 < t → 0 < height h t
@@ -100,7 +81,7 @@ private theorem max_gap
   let x (n : ℕ) := t + n * d
   have hx (n) : t ≤ x n := le_add_of_nonneg_right (by positivity)
   have ha : Antitone (fun n => gap h (x n)) := by
-    refine convex_antitone _ M (fun n => hM _ (ht.trans_le (hx n))) ?_
+    refine antitone_of_bounded_convex _ ?_ ⟨M, fun n => hM _ (ht.trans_le (hx n))⟩
     intro n
     have hx' := sub_le_sub_right (hx (n + 2)) (40 * d)
     have b := hf hd' (sub_add_cancel ..) (hu.trans_le hx') (hu'.trans_le (hh.height_mono hu hx'))
