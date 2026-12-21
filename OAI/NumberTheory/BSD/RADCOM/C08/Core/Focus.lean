@@ -2,6 +2,13 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionRules
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Atlas
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Audit
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Fuse
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Gain
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernels
+import OAI.NumberTheory.BSD.RADCOM.C08.Core.Passage
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Bill
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Early
@@ -230,10 +237,25 @@ private lemma focus_rules : R.FocusRules := by
 
 end OAI.NumberTheory.BSD.RADCOM.Kernel
 
-namespace OAI.NumberTheory.BSD.RADCOM.C08.CoreTasks
+namespace OAI.NumberTheory.BSD.RADCOM.C08
 
-public theorem focus : Focus := by
-  intro W _ G R _ _ _ _ _ _ _ _
-  exact Kernel.focus_rules
+/-- At each rotor the four sets of rules use a common atlas. -/
+public theorem coreTheory : CoreTheory := by
+  suffices ∀ {W : Coh} [W.Core] {G : QGroup} (R : Rotor W G) [R.Law],
+      R.ActionRules ∧ R.KernelRules ∧ R.GainRules ∧ R.FocusRules from ⟨
+    fun R _ => (this R).1,
+    fun R _ => (this R).2.1,
+    fun R _ => (this R).2.2.1,
+    fun R _ => (this R).2.2.2
+  ⟩
+  intro W _ G R _
+  obtain ⟨_⟩ := Rotor.atlas (R := R)
+  have := R.passage
+  have := R.audit
+  have a := R.actionRules
+  have := Rotor.FusionProof.provide (R := R)
+  have k := Rotor.KernelProof.provide (R := R)
+  have d := Rotor.GainProof.provide (R := R)
+  exact ⟨a, k, d, Kernel.focus_rules⟩
 
-end OAI.NumberTheory.BSD.RADCOM.C08.CoreTasks
+end OAI.NumberTheory.BSD.RADCOM.C08

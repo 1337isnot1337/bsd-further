@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Lift
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Right
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Vertical
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Invoice
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Arrow
@@ -29,7 +28,7 @@ variable {p : Spool L.toUltra} {Φ : CoreAction W G} {c : ι → ℝ}
 variable {S : D.C.Ob} {ρ : ℝ} {P : Profile G}
 local notation "ℓ" => p.loom Φ c S ρ P
 variable [D.Here] [FreeUl U] [Shifted L] [Φ.Optimal]
-variable [BareTheory.{u}] [RightTheory.{u}]
+variable [BareTheory.{u}]
 variable (hp : p.Valid Φ c S ρ P)
 include hp
 
@@ -46,7 +45,7 @@ theorem cap {A B X} (h : p.Lifts Φ c A B X) : (ℓ).Cap A B X := by
   have meet := vx.inf hp (pure.toValid.right _) vy f k
   exact meet.invoice hp pure hg price
 
-theorem sound : (ℓ).Sound where
+public theorem sound : (ℓ).Sound where
   slot := hp.bundle
   placed := Spool.Lifts.placed
   bundle := Spool.Lifts.bundle
@@ -57,8 +56,5 @@ theorem sound : (ℓ).Sound where
   cap := cap hp
 
 end
-
-public theorem liftTheory [BareTheory.{u}] [RightTheory.{u}] : LiftTheory.{u} where
-  sound := sound
 
 end OAI.NumberTheory.BSD.RADCOM.Renew

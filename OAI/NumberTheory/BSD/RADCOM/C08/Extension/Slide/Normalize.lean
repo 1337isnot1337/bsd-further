@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Prep
+public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Anchor
+public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Lift
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps

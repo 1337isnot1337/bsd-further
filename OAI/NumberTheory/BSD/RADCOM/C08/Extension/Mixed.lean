@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Anchor
+public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Probe.Plan
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Probe.Escape
@@ -73,7 +74,7 @@ theorem vStats (q : Plan T x y) {M : Pen T D.C} (h : Unary x M) :
   rw [← D.r_plus, ← D.d_plus, ← (q.f_on M).src, ← (q.f_on M).tgt]
   exact ⟨f.reg, f.length, f.deg⟩
 
-structure Meeting (x y : ℕ) (K : ZSeq G ι → Pen T D.C)
+public structure Meeting (x y : ℕ) (K : ZSeq G ι → Pen T D.C)
     (A : HMat ℕ → Part L) (p : Loom L G) (F H : Pen T D.C) (g : Z G → ℝ) : Prop where
   anchor : Anchor x K A
   sound : p.Sound
@@ -191,7 +192,7 @@ theorem both {M : Pen T D.C} (m : Unary x M)
 
 open MeasureTheory
 
-theorem eq [Pack.Theory.{w}] [FreeUl U] :
+public theorem eq [Pack.Theory.{w}] [FreeUl U] :
     D.d ((F.prod H).obj (test x y)) =
       D.d (F.obj 0) + p.ρ * ∫ z, g z * p.profile z ∂kappa G := by
   obtain ⟨⟨q,e⟩,⟨q',e'⟩⟩ := plans T h.pair.ne h.pair.color
@@ -209,9 +210,5 @@ theorem eq [Pack.Theory.{w}] [FreeUl U] :
 end Meeting
 
 end
-
-public theorem mixedTheory [Pen.Laws] [Pack.Theory.{w}] :
-    MixedTheory.{w} where
-  mixed h _ hp _ hf _ _ _ pair := Meeting.eq ⟨h,hp,hf,pair⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Renew

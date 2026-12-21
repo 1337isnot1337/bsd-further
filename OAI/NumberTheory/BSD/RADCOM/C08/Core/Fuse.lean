@@ -139,10 +139,7 @@ theorem fusion
   exact inf_le_inf (h.high_anti g (hb.trans_le hl) (P.step_le fun _ hv => hv.2.1))
     (h.low_anti g (hb.trans_le hl) (Q.step_le fun _ hv => hv.2.2.1))
 
-public theorem provide : C08.CoreTasks.Fuse := by
-  intro W _ G R _ _ _
-  constructor
-  intro g T P Q D L b h
-  exact fusion h g P Q D L b
+public theorem provide : R.Fuse where
+  fusion g {_} P Q D {L b} h := fusion h g P Q D L b
 
 end OAI.NumberTheory.BSD.RADCOM.Rotor.FusionProof

@@ -25,14 +25,6 @@ class CapScaling : Prop where
   cap_tr {A X} (h : Φ.Core A X) (z : Z G) (t : ℝ)
     : W.cap A (Φ.tr A X z) (z.R * t) = z.R * W.cap A X t
 
-/-- Scaling of pressure with finite code penalties. -/
-class PScaling : Prop extends Φ.Basic, Φ.Scaling where
-  P_tr
-    {A} (h : W.Neutral A)
-    {n : ℕ} {p : Pens (Fin n) W.G.Cut} (hp : p.Nonneg) (hc : ∀ i, Φ.Code A (p.tgt i))
-    (z : Z G) (t : ℝ)
-    : (W.D A).P (Φ.trPens A p z) (z.R * t) = z.R * (W.D A).P p t
-
 variable {Φ}
 
 theorem Core.cap_tr [Φ.CapScaling] {A X} (h : Φ.Core A X) (z : Z G) (t : ℝ)

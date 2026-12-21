@@ -41,7 +41,7 @@ local notation "ℓ" => p.loom Φ c S ρ P
 variable {A : Part L} {B : ZSeq G ι → D.C.Ob} {X : D.C.Ob}
 variable {s : Slide (Strong.id W) L G} {t : ι → W.C.Slice} {j : L.BLink}
 variable [FreeUl U] [D.Here] [Pack.Theory.{u}]
-variable [RightTheory.{u}] [Shifted L] [Φ.Optimal]
+variable [Φ.Optimal]
 variable {N : Part L} (hp : p.Valid Φ c S ρ P)
 include hp
 
@@ -52,7 +52,7 @@ theorem right (hr : p.Runs s Φ c A B t j X) (hn : N.NL)
       (fun z => B z * N.tgt)
       (fun i => t i * (N.src i).whole)
       (j * N.b) (X * N.tgt) where
-  toShows := RightTheory.shows hr.toShows hn
+  toShows := hr.toShows.right hn
   boosted :=
     hr.boosted.right (hr.sat 1) N.termNeutral (N.b.r.congr' (hn.eq.mono fun _ e => congrArg W.r e))
   target := congrArg (· * N.tgt) hr.target

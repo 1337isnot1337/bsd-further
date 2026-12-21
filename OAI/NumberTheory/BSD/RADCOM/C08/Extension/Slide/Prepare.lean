@@ -9,7 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Countable
 
 /-!
-Preparation service.
+A common shift for the vertical family.
 -/
 
 noncomputable section
@@ -72,7 +72,11 @@ variable
   {Φ : CoreAction W G} [Φ.Optimal]
   {x : ℕ} {K : ZSeq G ι → Pen T D.C} [BareTheory.{u}] [Pen.Laws]
 
-theorem prepare [PadTheory.{u}] (pad : Φ.PadSupply) (h : VerticalInput L Φ x K)
+/--
+Normalize the vertical pitch to literal generic compatibility
+and a common shift tending to infinity. Preserve all mixed degrees.
+-/
+public theorem prepare [PadTheory.{u}] (pad : Φ.PadSupply) (h : VerticalInput L Φ x K)
     : ∃ K' : ZSeq G ι → Pen T D.C, ∃ A : HMat ℕ → Part L,
       Anchor x K' A
         ∧ (∃ c : ι → ℝ,
@@ -101,9 +105,6 @@ theorem prepare [PadTheory.{u}] (pad : Φ.PadSupply) (h : VerticalInput L Φ x K
   rw [loBoost xi yi.reg, put_mul_full xi.reg_lo ni.1, ri, one_mul]
 
 end
-
-public theorem providePrep [BareTheory.{u}] [Pen.Laws] [PadTheory.{u}] : PrepTheory.{u} where
-  prepare pad _ _ h := prepare pad h
 
 end Renew
 

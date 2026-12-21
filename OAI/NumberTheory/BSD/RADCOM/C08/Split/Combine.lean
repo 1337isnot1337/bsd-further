@@ -6,6 +6,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Split.InstallBuild
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.ExecuteBuild
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.AmplifyBuild
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.ReduceBuild
+import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Comm
+import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Polarize
+import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
+import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Label
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Complete
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Rectangle
@@ -25,7 +29,7 @@ universe u
 
 open C08.Approx
 
-variable [UPTheory] [SplitTask] [CommTask] [VenueTask]
+variable [UPTheory] [VenueTask]
 
 private theorem split_equiv
     (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
@@ -36,7 +40,13 @@ private theorem split_equiv
     [F.Total] [F.PP] [F.LengthPreserving] [F.Sym] [F.IsEquiv] [C.FullScale] [C.Sat] [Splitting C]
     (char : ℚ →+* (1 : C.Ob).End)
     : RepSplitting D := by
-  obtain ⟨tail, epiLift, exactComm⟩ := upgrade C char
+  let V : Ultrafilter ℕ := Ultrafilter.of Filter.atTop
+  have : FreeUl V := FreeUl.of_nat (Ultrafilter.of_le _)
+  have : C.Biexact := ProductLength.biexact
+  have scale (r : ℝ) (h : 0 < r) := C.exists_rk_eq h.le
+  have tail := Upgrade.tail (C := C) V
+  have epiLift := Upgrade.epiLift V (Polarize.split scale)
+  have exactComm := Upgrade.exactComm V (C08.Approx.comm scale char epiLift)
   apply reduce
   intro K _ _ _ _ _ _ bi align X₀ hX L hL
   obtain ⟨X, rfl⟩ := Map.UPLink.tgt_surjective (F := F) X₀

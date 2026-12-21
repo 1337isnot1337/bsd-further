@@ -389,7 +389,63 @@ function collect(name,    i) {
   changed++
 }
 END { if (removed!=14 || decks!=1 || changed!=3) exit 1 }
-' "$work/bank" > "$work/original"
+' "$work/bank" > "$work/renew"
+
+# Core and splitting build their intermediate witnesses locally. In renewal,
+# expand Gear into its six inputs. BareTheory already provides Pack.Theory.
+awk '
+BEGIN {
+  r="OAI.NumberTheory.BSD.RADCOM."
+  j=r "Join."
+  ref="      (@_root_." j
+}
+/^public theorem / {
+  drop=($3 ~ /[.]Join[.]C08[.](CoreTasks[.]|Approx[.](Comm|Split)Task$)/)
+  drop=drop || ($3 ~ /[.]Join[.]Renew[.](Seat|Mixed|Lift|BuildMatch)Theory[.]/)
+  drop=drop || ($3==j "Diag.RightTheory.{jv0}")
+  gear=($3==j "Renew.GearTheory")
+  prep=($3==j "Renew.PrepTheory.{jv0}")
+  ability=($3==j "Renew.AbilityTheory.{jv0}")
+  extension=($3==j "Renew.ExtensionTheory.{jv0}")
+  if (drop || gear || prep) removed++
+}
+drop { next }
+gear {
+  if ($0=="  @_root_." r "Renew.gearTheory") args=1
+  else if (args && NF) input[++size]=$0
+  next
+}
+prep {
+  if (index($0,ref)==1) needed[++n]=$0
+  next
+}
+$0=="  @_root_." r "C08.CoreTasks.coreTheory" {
+  print "  @_root_." r "C08.coreTheory"
+  core++
+  next
+}
+/[.]Join[.]C08[.]CoreTasks[.]/ { tasks++; next }
+/[.]Join[.]C08[.]Approx[.](Comm|Split)Task[)]$/ { splitargs++; next }
+ability && index($0,ref)==1 {
+  if (++old==1) for (i=1; i<=size; i++) print input[i]
+  if ($0 ~ /[.]Join[.](Renew[.](Hat|Raw)Theory|C08[.]CoreTheory|Coh[.]RFUITheory)/) print
+  next
+}
+extension && index($0,ref)==1 {
+  if (++ext==1) {
+    print needed[2]
+    print needed[1]
+    print needed[3]
+  }
+  if ($0==ref "Renew.AbilityTheory.{jv0})") print
+  next
+}
+{ print }
+END {
+  if (removed!=17 || core!=1 || tasks!=8 || splitargs!=2) exit 1
+  if (size!=6 || old!=9 || n!=3 || ext!=5) exit 1
+}
+' "$work/renew" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. Imports, provider visibility, upstream proofs and the endpoint are unchecked."

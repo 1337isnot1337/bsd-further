@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Internal
@@ -146,8 +147,7 @@ lemma nonpos (hl : F.Lsc) (hy : W.Reg T.obj Y) (hle : Y ≤ T.ker F) :
 
 omit t
 
-public theorem provide : C08.CoreTasks.Gain := by
-  intro W _ G R _ _ _ _ _ _ _
+public theorem provide : R.GainRules := by
   exact {
     gain h t := gain t h
     gain_full t a _ _ := by

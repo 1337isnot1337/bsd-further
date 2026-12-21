@@ -113,8 +113,8 @@ lemma agree_thin (h : R.action.Core A Y) (ε : ℝ) (hε : 0 < ε) :
 
 end Rotor
 
-public theorem actionTask : C08.CoreTasks.Action := by
-  intro W _ G R _ _ _ _
+public theorem Rotor.actionRules {W : Coh} [W.Core] {G : QGroup} (R : Rotor W G)
+    [R.Law] [R.Atlas] [R.Passage] [R.Audit] : R.ActionRules := by
   have h : R.action.Basic := Rotor.familyBasic
   exact ⟨
     h,
