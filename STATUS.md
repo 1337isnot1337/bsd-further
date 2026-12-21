@@ -163,7 +163,7 @@ In [PR #315](https://github.com/1337isnot1337/bsd-further/pull/315), Claude remo
 
 OpenAI Codex and Cinna Davis simplified two constructions. In [PR #317](https://github.com/1337isnot1337/bsd-further/pull/317), the calibration uses the same free box for both charts. In [PR #319](https://github.com/1337isnot1337/bsd-further/pull/319), the orchard and variation proofs use the same threshold estimate. Together these changes removed 11 modules and 531 lines.
 
-OpenAI Codex and Cinna Davis also shared two interval arguments. In [PR #318](https://github.com/1337isnot1337/bsd-further/pull/318), bisecting an interval halves the error bound in six estimates. In [PR #320](https://github.com/1337isnot1337/bsd-further/pull/320), reversing an interval lets the same induction start at either endpoint. These two changes together added one module and removed one line.
+OpenAI Codex and Cinna Davis also shared two interval arguments. In [PR #318](https://github.com/1337isnot1337/bsd-further/pull/318), six estimates use a common halving argument. Three of them halve the error bound by bisecting an interval. In [PR #320](https://github.com/1337isnot1337/bsd-further/pull/320), reversing an interval lets the same induction start at either endpoint. These two changes together added one module and removed one line.
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
