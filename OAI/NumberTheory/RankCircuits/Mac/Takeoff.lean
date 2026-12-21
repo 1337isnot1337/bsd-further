@@ -58,7 +58,6 @@ private theorem root {s d : topS.R} (ps : 0 ≤ s) (pd : 0 ≤ d)
     s ≤ d + (s / topS.res (U^55) + topS.res (U^820)) := by
   xrtrop [s+d,s-d]
 
-
 private theorem eps_le {s : ℝˢ} (p : 0 ≤ s) (m : topS.Mod s) :
     topS.res s / topS.res (U^55) + 2 * topS.res (U^820) ≤
       topS.res (s/U^50 + U^840) := by xrtrop
@@ -108,7 +107,9 @@ private theorem transport (t : D.Trade S) (h : D.Trail p S X) (cool : D.Cooling)
   let c := topS.res (U^810)
   have cn : 0 < c := by unfold c; rtrop
   let k := c / (2 * (K Y Z + 1))
-  have den : 0 < 2 * (K Y Z + 1) := by have := nn Y Z; positivity
+  have den : 0 < 2 * (K Y Z + 1) := by
+    have hK : 0 ≤ K Y Z := nn Y Z
+    positivity
   have kp := (div_pos cn den).le
   obtain ⟨A,B,le⟩ := h.passengers (D.fire f) (D.fire g)
     (fun _ _ _ _ => ⟨cool ..,cool ..⟩) (fun a b => k * K a b ^ 2) (by legal)
