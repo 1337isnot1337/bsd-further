@@ -2,6 +2,11 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Grade
+public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
+public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Grade
+import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Zoom
+import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIOpt
+import OAI.NumberTheory.BSD.RADCOM.C05.Energy.ProductSystem
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Central
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
 
@@ -92,10 +97,8 @@ theorem center (i z) : G.embed (G.g (A.test i z)) = A.center G.c i z := by
 
 theorem adm_zero : G.d.Adm 0 := G.good.toEBase.adm_zero
 
-variable [Transport.{u}]
-
 theorem adm_translate {x} (hx : G.d.Adm x) (z) : G.d.Adm (WProd.translate (G.read z) x) :=
-  ((Transport.rules G.valid.good).translate G.usable _ hx).1
+  (G.valid.good.grade_translate G.usable.reg G.good.toESystem hx _).1
 
 theorem adm_embed (z) : G.d.Adm (G.embed z) := by
   have := G.adm_translate G.adm_zero z
@@ -105,8 +108,9 @@ theorem adm_embed (z) : G.d.Adm (G.embed z) := by
 theorem dot_translate {x} (hx : G.d.Adm x) (z) (X : Form A.v)
     : X.dot (G.d.fd (WProd.translate (G.read z) x)) = X.dot (G.d.fd x) + ⟪G.g X, z⟫ := by
   unfold d
-  rw [((Transport.rules G.valid.good).translate G.usable _ hx).2, map_add, map_sum, real_inner_comm,
-    G.g_apply, G.inner_read_pack]
+  rw [(G.valid.good.grade_translate G.usable.reg G.good.toESystem hx _).2,
+    G.valid.good.fd_center_means G.usable.reg, map_add, map_sum, real_inner_comm, G.g_apply,
+    G.inner_read_pack]
   simp only [map_smul, smul_eq_mul, mul_assoc]
 
 theorem dot_embed (z) (X : Form A.v) : X.dot (G.d.fd (G.embed z)) = ⟪G.g X, z⟫ := by
@@ -177,7 +181,7 @@ theorem degree_shift (z a X) : G.degree (G.room.shift z a) X = G.degree a X + �
 
 @[expose]
 def play (u : A.lane.U) : G.room.F :=
-  ⟨G.p u, ((Transport.rules G.valid.good).grade G.usable (G.valid.adm_p u)).1⟩
+  ⟨G.p u, (G.valid.good.adm_grade G.usable.reg G.good.fClosed (G.valid.adm_p u)).1⟩
 
 theorem norm_play (u) : ‖G.play u‖ = ‖u‖ := (G.c.size_gradeF _).trans (G.valid.size_p u)
 
@@ -186,13 +190,13 @@ theorem dist_play (u v) : dist (G.play u) (G.play v) ≤ dist u v :=
 
 theorem le_degree_play (u i z) : ⟪A.lane.slope z, u⟫ ≤ G.degree (G.play u) (A.test i z) :=
   (G.valid.le_fd_p i z u).trans <| Form.monotone_dot (A.test_nonneg i z)
-    ((Transport.rules G.valid.good).grade G.usable (G.valid.adm_p u)).2
+    (G.valid.good.adm_grade G.usable.reg G.good.fClosed (G.valid.adm_p u)).2
 
 variable (H : Grade A) (r : G.c.Refine H.c)
 
 @[expose]
 def tr (r : G.c.Refine H.c) (a : G.room.F) : H.room.F :=
-  ⟨r.trF a.1, ((Transport.rules G.valid.good).tr G.usable H.usable r a.2).1⟩
+  ⟨r.trF a.1, (G.valid.good.adm_tr H.usable.reg r H.good.fClosed a.2).1⟩
 
 def inc (r : G.c.Refine H.c) : G.Z →ₗ[ℝ] H.Z where
   toFun z := H.pack (G.read z ∘ r.parent)
@@ -213,7 +217,7 @@ theorem tr_embed (z) : G.tr H r (G.room.embed z) = H.room.embed (G.inc H r z) :=
 theorem tr_play (u) : G.tr H r (G.play u) = H.play u := Subtype.ext (r.trF_gradeF _)
 
 theorem degree_tr {X} (hX : 0 ≤ X) (a) : G.degree a X ≤ H.degree (G.tr H r a) X :=
-  Form.monotone_dot hX ((Transport.rules G.valid.good).tr G.usable H.usable r a.2).2
+  Form.monotone_dot hX (G.valid.good.adm_tr H.usable.reg r H.good.fClosed a.2).2
 
 theorem norm_tr (a) : ‖G.tr H r a‖ = ‖a‖ := by
   change size (r.trF a.1) = size a.1
@@ -248,24 +252,19 @@ private theorem fd_objective (X a b c y)
   simp only [Pi.one_apply, mul_one, add_assoc]
   rfl
 
-variable [Attainment.{u}]
-
-private theorem attainable {X} (hX : 0 ≤ X) (a b c)
-    : G.d.Adm (G.objective X a b c).opt ∧ (G.objective X a b c).IsOpt (G.objective X a b c).opt :=
-  Attainment.side G.good (a := (X, 1)) ⟨hX, zero_le_one⟩ (G.valid_triple a b c)
-
 private theorem best_val {X} (hX : 0 ≤ X) (a b c)
     : (G.best X a b c).1 = (G.objective X a b c).opt := by
-  rw [best, dite_eq_left (G.attainable hX a b c).1]
+  have adm : G.d.Adm (G.objective X a b c).opt :=
+    G.good.adm_opt (G.valid_triple a b c) (a := (X, 1)) ⟨hX, zero_le_one⟩
+  rw [best, dite_eq_left adm]
 
 theorem score_best {X} (hX : 0 ≤ X) (a b c)
     : let y := G.best X a b c
       G.degree y X + G.room.dot a y + G.room.dot b y + G.room.dot c y = ‖y‖ ^ 2 := by
   dsimp only
   rw [← G.fd_objective, G.norm_room, G.best_val hX]
-  have h := (G.attainable hX a b c).2.obj_eq
-  unfold Deg.obj at h
-  linarith only [h, (G.fin hX a b c).size_sq_opt]
+  exact (G.good.fd_opt (G.valid_triple a b c) (a := (X, 1)) ⟨hX, zero_le_one⟩).trans
+    (G.fin hX a b c).size_sq_opt.symm
 
 theorem support {X} (hX : 0 ≤ X) (a b c y)
     : G.degree y X + G.room.dot a y + G.room.dot b y + G.room.dot c y
@@ -288,7 +287,7 @@ private theorem best_tr {X} (hX : 0 ≤ X) (a b c)
     funext i; fin_cases i <;> rfl
   rw [H.best_val hX, objective, he]
 
-variable [Zoom.{u}]
+variable [GradedEI.{u}]
 
 theorem refine {X} (hX : 0 ≤ X) (a b c) {ε : ℝ} (hε : 0 < ε)
     : let y := G.best X a b c
@@ -296,10 +295,10 @@ theorem refine {X} (hX : 0 ≤ X) (a b c) {ε : ℝ} (hε : 0 < ε)
         let τ := G.tr H r
         dist (H.best X (τ a) (τ b) (τ c)) (τ y) ≤ ε ∧ dist (τ y) (H.room.embed z) ≤ ε
           ∧ ∀ x, H.room.dot (τ y) (τ x) ≤ G.room.dot y x + ε * ‖x‖ := by
-  obtain ⟨c', r, hu, hd, ⟨s, hs⟩, hp⟩ :=
-    (Zoom.zoom G.valid.good).refine G.usable (a := (X, 1)) ⟨hX, zero_le_one⟩ (G.valid_triple a b c)
-      hε
-  let H : Grade A := ⟨c', G.valid, hu⟩
+  obtain ⟨c', r, hst, hreg, hg, hd, ⟨s, hs⟩, hp⟩ :=
+    zoomRefine G.valid.good G.usable.reg G.good (a := (X, 1)) ⟨hX, zero_le_one⟩
+      (G.valid_triple a b c) hε
+  let H : Grade A := ⟨c', G.valid, ⟨hst, hreg, hg⟩⟩
   let r : G.c.Refine H.c := r
   refine ⟨H, r, H.pack s, ?_, ?_, fun x ↦ ?_⟩
   · change dist (H.best X _ _ _).1 (r.trF (G.best X _ _ _).1) ≤ ε

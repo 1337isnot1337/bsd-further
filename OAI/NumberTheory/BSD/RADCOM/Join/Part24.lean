@@ -193,12 +193,8 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Iterate
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PrepareProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.TransportProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Service
-import OAI.NumberTheory.BSD.RADCOM.C05.EI.AdvancedProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimitProvider
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Extraction
-import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Gap
-import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Sharp
-import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Zoom
 import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Theorem
 import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Construction
@@ -208,7 +204,6 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score.Proof
 import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Conclusion
 import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Limit
 import OAI.NumberTheory.BSD.RADCOM.C05.Law.Assemble
-import OAI.NumberTheory.BSD.RADCOM.C05.Law.ToolsProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.ClearanceProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Complete
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Send
@@ -219,10 +214,6 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Dial
 import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Exposure
 import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Production
 import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Proof
-import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Assembly
-import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Input
-import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Retain
-import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Trident
 import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.First
 import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Second
 import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Fresh
@@ -863,10 +854,8 @@ theorem Join.C05.Coupling : @C05.Coupling Sheet.upTheory :=
     C05.Couple.ledger C05.scoreDetection C05.Couple.shear C05.Couple.condition
     C05.Couple.flatness C05.Couple.collapse C05.worldTransport C05.gridExtraction
     C05.Four.positiveScore C05.GridLaw.cloud_service C05.GridLaw.deficit_service
-    C05.Realize.production C05.Law.assemble C05.Law.tools Orchard.swing Orchard.dynamics
-    Orchard.retention clearanceProof Orchard.energyInput Energy.advancedEI
-    FrameBridge.extraction FrameBridge.transport FrameBridge.attainment FrameBridge.gap
-    FrameBridge.zoom Energy.gradedEI FrameBridge.sharp Frames.frames C05.Post.Cult.cultivation
+    C05.Realize.production C05.Law.assemble clearanceProof
+    FrameBridge.extraction Energy.gradedEI Frames.frames C05.Post.Cult.cultivation
     C05.Post.appending C05.Post.variation C05.Realize.develop C05.Realize.exposure
     C05.Sat.saturation C05.Realize.focusSpec MRP.Initial.initialSeed MRP.Initial.plotting
     MRP.Initial.tapeTerms MRP.recordLaws MRP.recordEstimate MRP.projection MRP.recordSelection
@@ -1006,7 +995,7 @@ theorem Join.C10.Spine : @C10.Spine Sheet.upTheory :=
     Join.Diag.Pack.Theory Coh.Limit.FlattenProof.flattenTheory Join.Diag.BareTheory
     Coh.chartTheory Diag.flatTheory C10.Transfer.intervalTheorems
     Variation.matcher Variation.auditBound Variation.variational Variation.knotTheorem
-    Variation.finiteBalance Energy.advancedEI Variation.calc_service Variation.amplification
+    Variation.finiteBalance Variation.calc_service Variation.amplification
     C11.StageA.goodStep C11.Choose.selection MRP.recordLaws
     MRP.recordEstimate MRP.projection MRP.recordSelection HasPerm.mapService
     C11.GridRich.gridRich_service
@@ -1026,8 +1015,7 @@ theorem Join.C11.AtoB : C11.AtoB :=
   from_providers C11.CAL.calibrated C11.CAL.planes C11.sectionBasic Join.C11EC.CodeFacts
     Join.C11.DeltaQuad C11.CAL.supply C11.CAL.Pencil.select C11.sectionPencil clearanceProof
     C11.jointEI_proof Deg.compareGrade C11.Grid.provide_sectionEI C11.surfaceTheorem C11.clamp
-    C11.Grid.provide_sectionEval FrameBridge.extraction FrameBridge.transport
-    FrameBridge.attainment FrameBridge.gap FrameBridge.zoom Energy.gradedEI FrameBridge.sharp
+    C11.Grid.provide_sectionEval FrameBridge.extraction Energy.gradedEI
     Frames.frames C11.CAL.products C11.sectionProduct C11.Grid.provide_deltaCalls C11.prefixCell
     C11.CAL.Market.closing C11.CAL.launch C11.Projection.initialGauge Join.C11EC.PathFacts
     C11EC.coverFacts cubeLaw Join.Unary Join.UnaryDeck C11.sectionInterval

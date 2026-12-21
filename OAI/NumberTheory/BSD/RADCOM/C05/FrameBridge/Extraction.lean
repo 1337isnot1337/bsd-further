@@ -3,6 +3,8 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Grade
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
+import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Gap
+import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Sharp
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Room
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneMoment
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Graded
@@ -81,7 +83,6 @@ end Data
 
 namespace Data
 variable (A : Data.{u}) (κ : Bool → ℝ) (ε : ℝ)
-variable [Transport.{u}]
 
 private def bilin {B : Energy.Blocks} {v : Dims B} (e : Euler v) : Form v →ₗ[ℝ] Form v →ₗ[ℝ] ℝ where
   toFun X := (e X).toLinearMap
@@ -118,8 +119,6 @@ private def move (G H : Grade A) (r : G.c.Refine H.c) : (D).Move G H where
   d_tr := G.degree_tr H r
 
 section
-variable [Attainment.{u}]
-
 private theorem continuous_best (G : Grade A) (i)
     : Continuous (fun z ↦ G.best (A.test i z) 0 0 0) := by
   have h : Continuous (fun z ↦ (G.d.test (A.test i z)).opt) :=
@@ -127,7 +126,7 @@ private theorem continuous_best (G : Grade A) (i)
   change Continuous (fun z ↦ (G.best (A.test i z) 0 0 0 : G.Flags))
   exact continuous_induced_rng.2 (h.congr fun z ↦ (G.best_zero (A.test_nonneg _ _)).symm)
 
-private theorem sharp [Sharp.{u}] (G : Grade A) (i) {m} (L : Param m →ₗ[ℝ] Param A.r)
+private theorem sharp (G : Grade A) (i) {m} (L : Param m →ₗ[ℝ] Param A.r)
     : let μ := gauss (Param m)
       let X := fun z ↦ A.test i (L z)
       let T := avg μ X
@@ -138,7 +137,8 @@ private theorem sharp [Sharp.{u}] (G : Grade A) (i) {m} (L : Param m →ₗ[ℝ]
     ≤ _ * avg μ (fun z ↦ pair (G.best T 0 0 0).1 (G.best (X z) 0 0 0).1)
   simp_rw [G.best_zero (show 0 ≤ T from A.avg_test_nonneg i L), X,
     G.best_zero (A.test_nonneg _ _)]
-  exact Sharp.bound G.good (A.idx i) ((A.vec i).comp L)
+  exact SharpCalc.sharp (v := A.v) (L := G.L) (E := Param m)
+    ⟨G.d, A.e, G.good, A.idx i, (A.vec i).comp L⟩
 
 variable [GradedEI.{u}]
 
@@ -149,7 +149,7 @@ private theorem bonus (G : Grade A) {X Y} (hX : 0 ≤ X) (hY : 0 ≤ Y)
     G.valid.good.toEBase.grade_bonus G.usable.reg G.good
   exact hb.test hX hY
 
-private theorem arena_valid [Zoom.{u}] [Sharp.{u}] (h : A.Valid) : (A.arena A.κ ε).Valid where
+private theorem arena_valid (h : A.Valid) : (A.arena A.κ ε).Valid where
   k_pos i := A.B.pos _
   good_zero := le_rfl
   good_add := add_nonneg
@@ -214,8 +214,6 @@ private theorem arena_env_avg (h : A.Valid)
     mul_le_mul_of_nonneg_left h.lane.avg_fee (abs_nonneg _)
   ⟩
 
-variable [Attainment.{u}]
-
 private theorem arena_K_size (G : Grade A) : ‖(D).G G (D).K‖ = size (G.d.test A.K).opt := by
   rw [A.arena_K]
   change size (G.best A.K 0 0 0).1 = _
@@ -229,11 +227,11 @@ private theorem arena_residual (G : Grade A) (i z)
 
 end Data
 
-variable [Transport.{u}] [Attainment.{u}] {l : Ultrafilter ℕ} {κ : Bool → ℝ} {A : ℕ → Data.{u}}
+variable {l : Ultrafilter ℕ} {κ : Bool → ℝ} {A : ℕ → Data.{u}}
 
-private theorem to_arena [Gap.{u}] (h : Input l κ A)
+private theorem to_arena [GradedEI.{u}] (h : Input l κ A)
     : ∃ (ε : ℕ → ℝ) (G : ∀ n, Grade (A n)), Frames.Input l (fun n ↦ (A n).arena κ (ε n)) G := by
-  obtain ⟨G, δ, hδ, hgap, hslope⟩ := Gap.initial h
+  obtain ⟨G, δ, hδ, hgap, hslope⟩ := gap h
   obtain ⟨C, γ, ε, _, _, hε, hb⟩ := h.bounds
   refine ⟨ε, G, ⟨δ, hδ, hgap⟩, ?_, ?_, ?_, ?_, ?_⟩
   · simp_rw [Data.arena_K_size]
@@ -258,7 +256,7 @@ private theorem of_arena
     {α M} {ε : ℕ → ℝ} {m : ℕ} {G : ∀ n, Grade (A n)} {W : ∀ n, Col (A n).r m}
     (out : Frames.Output l (fun n ↦ (A n).arena κ (ε n)) α M G W)
     : Output l κ A α M (fun n ↦ (G n).c) W where
-  graded n := (G n).graded
+  graded n := (G n).usable
   c_bound s := by
     obtain ⟨C, hC⟩ := out.c_bound s
     refine ⟨C ^ 2, ?_⟩
@@ -290,7 +288,7 @@ private theorem of_arena
     simpa using! (out.residual i s).pow 2
 
 public theorem extraction
-    [Gap.{u}] [GradedEI.{u}] [Zoom.{u}] [Sharp.{u}] (claim : Frames.Claim.{u, max 1 u, 0})
+    [GradedEI.{u}] (claim : Frames.Claim.{u, max 1 u, 0})
     : Extraction.{u} where
   extract := by
     intro l κ A hl h

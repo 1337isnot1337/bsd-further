@@ -349,6 +349,12 @@ theorem ProbeAt.wide (hd : d.EGrowth) {p : Probe v} (h : ∀ q, d.ProbeAt e f p 
   rw [hu.fd_side_add, adjust, map_add, add_sub_assoc]
   exact add_le_add (hExtra b ⟨sub_nonneg.mpr hY, le_rfl⟩) hle
 
+/-- The optimizer bound on all probe pairs gives both comparisons. -/
+theorem ESystem.of_probeOpt (hd : d.ESystem) (he : e.IsSymm) (h : d.ProbeOpt e) : d.EIGood e where
+  toEI := hd.ei_of_forward he fun hf =>
+    Wide.forward_mixed fun p => ProbeAt.wide hd.toEGrowth (h hf p)
+  closed := hd.closed
+
 private theorem continuous_xy_left (i : B) (q : Probe v)
     : Continuous fun x => (Probe.mk i x).xy q := by
   obtain ⟨j, y⟩ := q

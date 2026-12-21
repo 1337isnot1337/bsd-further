@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Dynamics
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Good
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Pulse
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Control
 
 /-!
@@ -458,17 +459,16 @@ lemma Pulse.change_prize {Q Q' : H.Prize} {D} {b : B} {p : Pulse v b} {l h ε}
     linarith only [w.back hc, (abs_le.mp (sc D t c)).2,
       (abs_le.mp (sc (D - bend k) t w.u)).1]
 
-public theorem dynamics : Dynamics where
-  pulsates {B v O P} H good refl := by
-    obtain ⟨S, f⟩ := good
-    refine ⟨2 * S.pace, mul_pos (by norm_num) S.pace_pos, ?_⟩
-    intro Q D pd l h cover b ε he
-    have h3 : 0 < ε / 3 := by positivity
-    obtain ⟨C, hc, e, sc, ba⟩ := approximate Q D b l h3
-    have ready : ∀ᶠ n in atTop, C.Fresh (P.stage n) := eventually_all.mpr fun i => P.fresh (hc i)
-    obtain ⟨n, hn⟩ := ready.exists
-    let A : Trial H := ⟨S, f, refl, D, pd, C, hc, n, hn, b, l, h, by rwa [e]⟩
-    obtain ⟨p, hp⟩ := A.produces h3
-    exact ⟨p, Pulse.change_prize hp sc ba⟩
+public theorem dynamics (H : P.Hull) (good : O.Good) (refl : P.Reflects) : Pulsates H := by
+  obtain ⟨S, f⟩ := good
+  refine ⟨2 * S.pace, mul_pos (by norm_num) S.pace_pos, ?_⟩
+  intro Q D pd l h cover b ε he
+  have h3 : 0 < ε / 3 := by positivity
+  obtain ⟨C, hc, e, sc, ba⟩ := approximate Q D b l h3
+  have ready : ∀ᶠ n in atTop, C.Fresh (P.stage n) := eventually_all.mpr fun i => P.fresh (hc i)
+  obtain ⟨n, hn⟩ := ready.exists
+  let A : Trial H := ⟨S, f, refl, D, pd, C, hc, n, hn, b, l, h, by rwa [e]⟩
+  obtain ⟨p, hp⟩ := A.produces h3
+  exact ⟨p, Pulse.change_prize hp sc ba⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Orchard
