@@ -25,15 +25,6 @@ local instance {m : ℕ}
       (inferInstance : PseudoMetricSpace (Mat m)).toUniformSpace.toTopologicalSpace inferInstance :=
   ⟨rfl⟩
 
-private theorem supportMeas (m : ℕ) (K : ℝ)
-    : MeasurableSet {A : Mat m | (A-1).PosSemidef ∧ ‖A‖^2 ≤ K} := by
-  simp only [Matrix.posSemidef_iff_dotProduct_mulVec, Matrix.IsHermitian, Set.ofPred_and]
-  apply IsClosed.measurableSet
-  refine IsClosed.inter (IsClosed.inter (isClosed_eq (by fun_prop) (by fun_prop)) ?_)
-    (isClosed_le (by fun_prop) continuous_const)
-  rw [Set.ofPred_forall]
-  exact isClosed_iInter (fun _ ↦ isClosed_le continuous_const (by fun_prop))
-
 variable {n : ℕ}
 
 private def raw (n : ℕ) (x : Flat (n ^ 16)) : Mat (n ^ 16) := ((n : ℝ) ^ 13)⁻¹ • pack x
@@ -55,18 +46,7 @@ private def law (n : ℕ) : Measure (Mat (n ^ 16)) := (gauss (Flat (n ^ 16))).ma
 private theorem preserving_sample : MeasurePreserving (sample n) (gauss (Flat (n ^ 16))) (law n) :=
   ⟨pleasant_sample.measurable, rfl⟩
 
-private theorem support : ∀ᵐ A ∂(law n), (A-1).PosSemidef ∧ ‖A‖^2 ≤ 16 * ((n^16 : ℕ) : ℝ) := by
-  rw [law, ae_map_iff pleasant_sample.measurable.aemeasurable (supportMeas _ _)]
-  filter_upwards with x
-  apply support_affine
-  split
-  · assumption
-  · simp [cost]
-
-private instance : IsProbabilityMeasure (law n) := by
-  constructor
-  rw [law, Measure.map_apply pleasant_sample.measurable MeasurableSet.univ, Set.preimage_univ,
-    measure_univ]
+private instance : IsProbabilityMeasure (law n) := by unfold law; infer_instance
 
 private instance : Nice (law n) where
   finite := inferInstance
@@ -135,23 +115,42 @@ private theorem shift_raw
   exact avg_shift_pi (f := fun x ↦ f (affine (raw n x))) (by fun_prop) (fun _ ↦ hb _) hus (by
     rw [div_le_one hn']; exact_mod_cast hn)
 
-/-- Existence of perturbation laws (matrix size n^16). -/
-public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Frames.hasNoise : HasNoise := by
-  refine ⟨fun n ↦ 4 * (1 / (n : ℝ)) + 4 * (2 * fourth / (n : ℝ) ^ 4), ?_, ?_⟩
-  · convert (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul 4 |>.add
-      ((tendsto_const_nhds.div_atTop
-        ((tendsto_pow_atTop (α := ℝ) (n := 4) (by decide)).comp tendsto_natCast_atTop_atTop)
-        (a := 2 * fourth)).const_mul 4) using 1
-    all_goals norm_num
-  intro n hn
-  refine ⟨by have := fourth_nonneg; positivity, ⟨{ μ := law n, support := support, shift := ?_ }⟩⟩
-  intro H hs hH f M hf hb
-  have hp : Pleasant f :=
-    Pleasant.mono_continuous (Pleasant.const M) hf (fun A ↦ by simpa using hb A)
+private def dial (n : ℕ) (hn : 0 < n) : Dial := by
+  refine {
+    n := n
+    pos := hn
+    δ := 4 * (1 / (n : ℝ)) + 4 * (2 * fourth / (n : ℝ) ^ 4)
+    nn := by have := fourth_nonneg; positivity
+    μ := law n
+    mean_le := ?_
+    shift := ?_
+  }
+  · intro f M hf h
+    rw [← avg_comp preserving_sample f hf, ← avg_const (gauss (Flat (n ^ 16))) M]
+    refine avg_mono (by fun_prop) (by fun_prop) fun x => ?_
+    have b : cost (if cost (raw n x) ≤ 1 then raw n x else 0) ≤ 1 := by
+      split
+      · assumption
+      · simp [cost]
+    exact h _ (support_affine b).1 (support_affine b).2
+  intro H hs hH f M hp hb
   have h₁ := clip_error hn hp hb
   have h₂ := clip_error hn (f := fun A ↦ f (A + H)) (by fun_prop) (M := M) (fun A ↦ hb _)
   have h₃ := shift_raw hn hp hb hs hH
   rw [abs_le] at h₁ h₂ h₃ ⊢
   constructor <;> linarith
+
+/-- Perturbation laws with growing dimensions and vanishing shift error. -/
+public theorem dials : ∃ d : ℕ → Dial, Tendsto (fun n ↦ (d n).n) atTop atTop ∧
+    Tendsto (fun n ↦ (d n).δ) atTop (𝓝 0) := by
+  refine ⟨fun n ↦ dial (n + 1) (Nat.succ_pos n), tendsto_add_atTop_nat 1, ?_⟩
+  have h : Tendsto (fun n : ℕ ↦ 4 * (1 / (n : ℝ)) + 4 * (2 * fourth / (n : ℝ) ^ 4))
+      atTop (𝓝 0) := by
+    convert (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul 4 |>.add
+      ((tendsto_const_nhds.div_atTop
+        ((tendsto_pow_atTop (α := ℝ) (n := 4) (by decide)).comp tendsto_natCast_atTop_atTop)
+        (a := 2 * fourth)).const_mul 4) using 1
+    all_goals norm_num
+  exact h.comp (tendsto_add_atTop_nat 1)
 
 end OAI.NumberTheory.BSD.RADCOM.Frames.Perturb

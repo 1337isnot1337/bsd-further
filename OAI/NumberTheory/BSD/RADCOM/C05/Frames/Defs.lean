@@ -216,10 +216,6 @@ structure Output
       (fun n =>
         dist ((A n).G (h n) ((A n).test i (eval (W n) s))) ((A n).center (h n) i (eval (W n) s)))
       l (𝓝 0)
-  comparison (i : Bool) (s : Param m) (hs : J s s = 0)
-    : Tendsto
-      (fun n => dist ((A n).center (h n) i (eval (W n) s)) ((A n).p (h n) ((A n).c (eval (W n) s))))
-      l (𝓝 0)
 
 /-- Simultaneous Gaussian frames (form used in this proof). -/
 def Claim : Prop :=
