@@ -326,13 +326,27 @@ END {
   if (definitions != 1 || providers != 1 || proofs != 1 || uses != 11 || casting != 1 || duplicates != 1) exit 1
 }
 ' "$work/packets" > "$work/bank"
-# Expand the C13 proofs that used to supply local interfaces. Keep the input order
-# of openBank, grade and translate, checking each against the original dependencies.
-echo "Expanding the local C13 arguments in the bank, grade and translation."
+# Expand local C06 and C13 proofs and check the input order against the original dependencies.
+echo "Expanding the C06 optimizer and the C13 bank, grade and translation."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
   j = "OAI.NumberTheory.BSD.RADCOM.Join."
+  expand["C06.Transfer.Sight"] = 1
+  expand["C06.Transfer.Casting"] = 1
+  expand["C06.Transfer.Foundation"] = 1
+  expand["C06.Transfer.Propagation"] = 1
+  expand["C06.Transfer.Grading"] = 1
+  expand["C06.Transfer.Studio"] = 1
+  expand["C06.Transfer.UsePress"] = 1
+  order["C06.Transfer.Supplier"] = "C06.PP.TensorTheory JetLaw PacketRF.Pricing WallTheory"
+  expand["C06.Transfer.Seed"] = 1
+  expand["C06.Transfer.CashCompact"] = 1
+  expand["C06.Transfer.Promotion"] = 1
+  expand["C06.Transfer.Optimize"] = 1
+  expand["C06.Transfer.Exit"] = 1
+  order["C06.Transfer.Service"] = "C06.Transfer.Supplier Sheet.UPTheory C05.Coupling C06.Diagonal.First " \
+    "C06.Transfer.MachineTheory JetLaw PacketRF.Pricing C06.Diagonal.Second PacketRF.Shortening"
   axis = "C13."
   localNames = "Center.Service Trial.Geometry Cube.Deal Calibration.Dawn.DawnTheory " \
     "Cube.Grading.SeedTheory Cube.Grading.SproutTheory Conservation.TensorService " \
@@ -355,7 +369,7 @@ function collect(name,    i) {
   # Grade now constructs the deck itself, so Translate no longer needs Deal.
   if (key=="C13.Translate" && name=="C13.Cube.Deal") { decks++; return }
   if (!(name in expand)) { args[name]=1; return }
-  if (!arity[name]) exit 1
+  if (!(name in found)) exit 1
   for (i=1; i<=arity[name]; i++) collect(dep[name,i])
 }
 {
@@ -373,9 +387,15 @@ function collect(name,    i) {
     sub(/\)$/,"",arg)
     dep[key,++arity[key]]=arg
   }
-  if (key in expand) { removed++; next }
+  if (key in expand) {
+    if (!arity[key] && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress") exit 1
+    if (++found[key]!=1) exit 1
+    removed++
+    next
+  }
   if (key=="C13.Cube.Grade") collect("C13.Cube.Deal")
   for (i=1; i<=arity[key]; i++) collect(dep[key,i])
+  if (key=="C06.Transfer.Supplier" && "WallTheory" in args) delete args["WallDetTheory"]
   # Pen.Laws extends Pen.Steps.
   if ("Pen.Laws" in args) delete args["Pen.Steps"]
   count=split(order[key], seq, " ")
@@ -388,7 +408,7 @@ function collect(name,    i) {
   print body
   changed++
 }
-END { if (removed!=14 || decks!=1 || changed!=3) exit 1 }
+END { if (removed!=26 || decks!=1 || changed!=5) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,

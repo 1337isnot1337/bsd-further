@@ -1,6 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Press
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Director
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.UsePress
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.LiftScalars
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateBasic
 import OAI.NumberTheory.BSD.RADCOM.C06.PP.Palette
@@ -85,9 +90,10 @@ theorem edge_play (str : q.Strict M.coeff) (hd : d.Valid 1)
 
 end
 
-public theorem supplier [TensorTheory] [Studio] [UsePress] : Supplier where
+public theorem supplier [TensorTheory] [JetLaw] [PacketRF.Pricing] [WallTheory] :
+    Supplier where
   supply := by
-    intro W _ _ _ _ _ _ P _ E D₀ b good sep
+    intro W _ _ P _ E D₀ b sep
     obtain ⟨M,mon,q,base,str,ids,sc,protect⟩ := meter_choice b sep
     refine ⟨M, fun d hd ext => ?_⟩
     have coh : (M.braid q).Coherent (d.play M) :=
@@ -95,13 +101,13 @@ public theorem supplier [TensorTheory] [Studio] [UsePress] : Supplier where
         (coherent_of_strict M.valid str)
     obtain ⟨C,ab,len,ranked,ten,rec',bi,pl,r,free,strict⟩ :=
       TensorTheory.tensor (M.braid q) (hd.play M) hd.play_zero (hd.play_one str.one) coh
-        (fun fr => (Studio.make good hd ext ids fr).grid str)
+        (fun fr => (studio hd fr ext ids).grid str)
     obtain ⟨F,t,p,h,ev⟩ := realization free (hd.play M)
     have := F.reflects_of_length
     obtain ⟨l,c,fl⟩ := lift_scalars free strict (edge_play str hd sc) F ev
     have press : Press b d q r F :=
-      ⟨base,str,ids,hd,free,strict,Studio.make good hd ext ids free,ev⟩
-    obtain ⟨Y,z,s⟩ := UsePress.use press
+      ⟨base, str, ids, hd, free, strict, studio hd free ext ids, ev⟩
+    obtain ⟨Y, z, s⟩ := press.supplied
     exact ⟨C,ab,len,ranked,ten,rec',pl,bi,l,c,Y,F,t,p,h,fl,z,
       sep_play protect hd free.valid ev,s⟩
 

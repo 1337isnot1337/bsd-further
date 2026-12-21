@@ -210,21 +210,10 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Split.Return.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.SightFinish
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.ViewFinish
 import OAI.NumberTheory.BSD.RADCOM.C06.StageProof
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.CashCompact
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.CastingProof
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Director
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Exit
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.FoundationProof
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Grade.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Machine.Via
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Optimize
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.PromotionProof
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.PropagationProof
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.SeedProof
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.SightProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.SupplyProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.UnfreezeProof
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.UsePress
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Assemble
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Finish
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
@@ -830,14 +819,11 @@ theorem Join.C06.Stage : C06.Stage :=
   from_providers C06.stage Sheet.upTheory Coh.nSatTheory Join.Coh.Limit.Theory
     Join.Coh.Limit.DiagTheory Join.Coh.ReturnTheory C05.couplingInputTheory Join.UnaryCover
     Join.LitMult.Arithmetic Curve.Kernel.widthKernel Join.Curve.RR cubeLaw AG.Kernel.divLES
-    Join.Curve.WidthRank C06.Transfer.by_rounds C06.Transfer.promotion C06.Transfer.supplier
-    C06.PP.tensor_theory Builder.whiskering_available C06.Transfer.studio
-    C06.Transfer.sight C06.Transfer.casting Join.WallDetTheory
-    C06.Transfer.foundation Join.JetLaw C06.Transfer.propagation Join.PacketRF.Pricing
-    C06.Transfer.Grading.service wall_theory C06.Transfer.use_press
+    Join.Curve.WidthRank C06.Transfer.by_rounds C06.Transfer.supplier
+    C06.PP.tensor_theory Builder.whiskering_available Join.WallDetTheory
+    Join.JetLaw Join.PacketRF.Pricing wall_theory
     Join.C05.Coupling C06.Diagonal.first wall_freeze_theory wall_ray_theory
-    Join.C06.Transfer.MachineTheory C06.Transfer.optimize C06.Transfer.seed
-    C06.Transfer.cashCompact C06.Transfer.exit C06.Diagonal.second PacketRF.shortening
+    Join.C06.Transfer.MachineTheory C06.Diagonal.second PacketRF.shortening
     PacketRF.vMarkSeed Join.Pen.Laws Paired.proveTheory Paired.proveLast Pen.steps
     Paired.provePlay Paired.Stage.proveTheory Join.VMark.JointTheory Join.VMark.PECTheory
     SecondDiff.twoPair Join.Cones.LoomTheory Cones.pairedThm Join.Tower.BaseMultAPI

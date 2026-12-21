@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Rounds
+public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Blocks
+public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.State
+public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Service
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Padded
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Functors
 
@@ -58,11 +60,11 @@ def HasSupply (D₀ : ℕ → ℕ) (b : Blocks) (q : PacketRF W P E) : Prop :=
 
 class Supplier : Prop where
   supply
-    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete] [W.Dense] [W.Trimmed] [W.Monster]
+    {W : Coh} [W.Coords] [W.Scaled]
     {P : GoodSet} [W.RRegular P]
     {E : Curve} {D₀ : ℕ → ℕ}
     (b : Blocks)
-    : (∀ p : Nat.Primes, p ∈ P → E.Good p) → Sep.CatSep D₀ W.N
+    : Sep.CatSep D₀ W.N
       → ∃ M, ∀ (d : State W P E),
         d.Valid 1 → Optimization.Extreme (attainable W P E M) (d.cash M)
           → HasSupply D₀ b (d.window b.s)

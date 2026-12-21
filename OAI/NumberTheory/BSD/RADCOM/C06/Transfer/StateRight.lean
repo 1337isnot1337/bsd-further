@@ -111,7 +111,6 @@ theorem cash_right [JetLaw] (M : Meter W) :
   cases j with
   | price s r v => exact ((h.basic s).price_right Y v).trans (mul_comm ..)
   | pp t => exact h.play_right Y M t
-  | dummy => exact (mul_zero _).symm
 
 end Valid
 end State

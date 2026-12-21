@@ -43,7 +43,6 @@ variable [PacketRF.Pricing] {M : Meter W} {cash : Cash E M.Q} {d d' : State W P 
 theorem State.Valid.cash_zero (h : d.Valid 0) (M : Meter W) : d.cash M = 0 := by
   funext j
   cases j with
-  | dummy => rfl
   | price s r v => exact (h.basic s).price_zero v
   | pp t =>
     refine (d.play M).cost_zero (h.play M) ?_ t
