@@ -131,6 +131,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 4822fda0 | 13,607 | 1,829,118 | 70,125,281 | 259,850 (12.44%) |
 | Main, 836adda1 | 13,601 | 1,828,568 | 70,102,113 | 260,400 (12.47%) |
 | Main, a0f09a75 | 13,588 | 1,826,317 | 70,016,641 | 262,651 (12.57%) |
+| Main, 16cb8d0d | 13,576 | 1,825,358 | 69,981,003 | 263,610 (12.62%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -187,6 +188,10 @@ OpenAI Codex and Cinna Davis used one energy argument for both modes and states 
 OpenAI Codex and Cinna Davis proved the coupling estimates on the chosen grid in [PR #343](https://github.com/1337isnot1337/bsd-further/pull/343). They showed that convergence on half-open intervals implies vague convergence even when the limiting measure has atoms in [PR #344](https://github.com/1337isnot1337/bsd-further/pull/344). They combined the interpolation arguments for records, sensors and tokens in [PR #345](https://github.com/1337isnot1337/bsd-further/pull/345).
 
 OpenAI Codex and Cinna Davis derived the kernel partition by pairing each packet with the meet of the others in [PR #346](https://github.com/1337isnot1337/bsd-further/pull/346). They used adjoints to deduce the horizontal block rank bounds from the vertical ones in [PR #347](https://github.com/1337isnot1337/bsd-further/pull/347). They constructed the diagonal system and the lane witnesses directly in [PR #348](https://github.com/1337isnot1337/bsd-further/pull/348).
+
+Teran Upchurch proved the Radix counting estimates directly in [PR #349](https://github.com/1337isnot1337/bsd-further/pull/349). The mask estimate now shows how $e < 3$ gives the bound $e^k \le 4^k$.
+
+OpenAI Codex and Cinna Davis deduced the sector condition from the price bound of a chart in [PR #351](https://github.com/1337isnot1337/bsd-further/pull/351). They applied first variation directly in the coupling proof in [PR #352](https://github.com/1337isnot1337/bsd-further/pull/352) and reused the same price witness for the product of local observations in [PR #353](https://github.com/1337isnot1337/bsd-further/pull/353). In [PR #354](https://github.com/1337isnot1337/bsd-further/pull/354) they used the same exhaustion to estimate volumes and detect scores on the grid.
 
 ## Where the savings came from
 
