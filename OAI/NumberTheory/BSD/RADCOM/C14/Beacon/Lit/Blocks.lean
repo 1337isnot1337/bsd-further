@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Reduction
@@ -15,21 +16,10 @@ open Sheet Ob Arr Coh
 
 variable {ι κ : Type} [Fintype ι] [Fintype κ]
 
-private lemma sum_prod {C : Sheet} (A : C.Ob) (f : ι × κ → C.Arr) :
-    A.sumAll A f = A.sumAll A (fun i => A.sumAll A (fun j => f (i,j))) := by
-  refine Arr.ext rfl rfl fun x => ?_
-  rw [sumAll_apply', Fintype.sum_prod_type, sumAll_apply]
-  · simp_rw [sumAll_apply']
-  · exact fun _ => ⟨rfl,rfl⟩
-
 public lemma Resolves.mul {C : Sheet} [C.Tensor] {A A' : C.Ob}
     {f : ι → C.Arr} {g : κ → C.Arr} (hf : Resolves A f) (hg : Resolves A' g) :
     Resolves (A*A') (fun p : ι × κ => f p.1 * g p.2) where
   typed p := (hf.typed p.1).mul (hg.typed p.2)
-  idem p := by
-    have := hf.typed p.1
-    have := hg.typed p.2
-    rwₒ [← comp_mul_comp, hf.idem, hg.idem]
   orth {p q} h := by
     have := hf.typed p.1
     have := hf.typed q.1
@@ -42,7 +32,7 @@ public lemma Resolves.mul {C : Sheet} [C.Tensor] {A A' : C.Ob}
     · rwₒ [hf.orth e, zero_mul_arr]
       congr 1 <;> wt
   sum := by
-    rw [sum_prod,id_mul,← hf.sum, ← hg.sum, sumAll_mul hf.typed ⟨rfl,rfl⟩]
+    rw [Resolves.sum_prod, id_mul, ← hf.sum, ← hg.sum, sumAll_mul hf.typed ⟨rfl, rfl⟩]
     exact sumAll_congr _ _ fun i => (mul_sumAll (hf.typed i) hg.typed).symm
 
 variable [BackAPI] {W : Coh} [W.Zonal]

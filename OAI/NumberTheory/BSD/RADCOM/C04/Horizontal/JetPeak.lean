@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Jet
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLocal
@@ -21,7 +22,6 @@ private structure Frame (E : Curve) (R w : ℝ) (s : Sector F none)
     (σ : Emb KB none) [Fintype ι] (x : ι → Pt)
     (H : ι → (Mold.unary w).Mat (.unary w)) : Prop where
   loc (i) : (H i).Local s.zone 0
-  idem (i) : (H i).comp (H i) = H i
   orth {i j} : i ≠ j → (H i).comp (H j) = 0
   sum : ∑ i, H i = (Mold.unary w).id
   low {b : ℝ} {P : E.Point KB} (hp : P ∈ E.rational F)
@@ -45,12 +45,10 @@ private lemma mask_local (i : ι) :
   rw [mask, Matrix.diagonal_apply]
   split_ifs <;> simp
 
-private lemma mask_prod (i j : ι) (D : ℕ) :
-    mask f i D * mask f j D = if i = j then mask f i D else 0 := by
+private lemma mask_orth {i j : ι} (h : i ≠ j) (D : ℕ) :
+    mask f i D * mask f j D = 0 := by
   simp only [mask, Matrix.diagonal_mul_diagonal]
-  split
-  · next h => congr 1; ext; subst j; split <;> simp
-  · ext; simp only [Matrix.diagonal_apply, Matrix.zero_apply]; split_ifs <;> simp_all
+  ext; simp only [Matrix.diagonal_apply, Matrix.zero_apply]; split_ifs <;> simp_all
 
 private lemma mask_sum [Fintype ι] (D : ℕ) : ∑ i, mask f i D = 1 := by
   ext j k
@@ -141,17 +139,15 @@ private lemma frames [PeakAPI] [JetRowThm] (E : Curve) :
   choose f hf using fun D j => hx (a D j)
   change ∀ D, Y.ix D → ι at f
   let H i := (A.comp (mask f i)).comp B
-  have mul (i j) : (H i).comp (H j) = if i = j then H i else 0 := by
+  refine ⟨H, fun _ => (hA₁.comp0 (mask_local _ _).2).comp0 hB₁, ?_, ?_, ?_⟩
+  · intro i j hij
     funext D
     simp only [H, Mat.comp_apply]
     rw [Matrix.mul_assoc, Matrix.mul_assoc (A D) (mask f j D),
       ← Matrix.mul_assoc (B D), hba, Matrix.one_mul,
-      Matrix.mul_assoc, ← Matrix.mul_assoc (mask f i D), mask_prod]
-    split
-    · rw [Mat.comp_apply, Mat.comp_apply, Matrix.mul_assoc]
-    · rw [Matrix.zero_mul, Matrix.mul_zero]; rfl
-  refine ⟨H, ?_, fun i => by simpa using mul i i, fun hj => by rw [mul, ite_eq_right hj], ?_, ?_⟩
-  · exact fun _ => (hA₁.comp0 (mask_local _ _).2).comp0 hB₁
+      Matrix.mul_assoc, ← Matrix.mul_assoc (mask f i D), mask_orth f hij,
+      Matrix.zero_mul, Matrix.mul_zero]
+    rfl
   · funext D
     simp only [H, Finset.sum_apply, Mat.comp_apply]
     rw [← Matrix.sum_mul, ← Matrix.mul_sum, mask_sum, Matrix.mul_one, hab, id_unary]
@@ -182,15 +178,6 @@ private lemma project_sum (F : NF) {r : RP} {X : W.C.Ob} (h : (W.place r).Local 
   exact (Ob.sumAll_eq_single s (by wt) (fun u hu =>
     W.project_annihilate h (AV.zone_disjoint hu))).trans (W.project_idem h _)
 
-private lemma project_sum₂ {X : W.C.Ob} (h : (W.place none).Local X)
-    {f : Sector F none × ι → W.C.Arr} (hf : ∀ i, f i :ₒ X ⟶ X)
-    (he : ∀ s, X.sumAll X (fun i => f (s,i)) = W.project s.zone X) :
-    X.sumAll X f = X.id := by
-  rw [← project_sum W F h]
-  refine Arr.ext (by wt) (by wt) fun u => ?_
-  rw [Ob.sumAll_apply hf, Fintype.sum_prod_type, Ob.sumAll_apply (fun _ => W.project_on ..)]
-  exact Finset.sum_congr rfl fun s _ => by rw [← he s, Ob.sumAll_apply (fun _ => hf _)]
-
 variable {σs : Sector F none → Emb KB none} {x : ι → Pt}
   (t : ℝ) {b : ℝ} {P : E.Point KB}
 local notation "v" => W.place none
@@ -200,11 +187,8 @@ local notation "Y" => Place.red (W.place none) 2 (plane W w)
 local notation "u" => Place.redArr (W.place none) 2 (untag W t w)
 
 variable (E R w σs x) in
-private structure Prism (f : Sector F none × ι → W.C.Arr) : Prop where
-  on (j) : f j :ₒ X ⟶ X
-  idem (j) : f j ⊚ f j = f j
-  orth {j k} : j ≠ k → f j ⊚ f k = (X).zero X
-  sum : (X).sumAll X f = (X).id
+private structure Prism (f : Sector F none × ι → W.C.Arr) : Prop
+    extends C14.Beacon.Resolves X f where
   support (j) : f j ⊚ W.project j.1.zone X = f j
   evaluation {P : E.Point KB} (hp : P ∈ E.rational F)
     {b : ℝ} (hb : 0 < b) (hb' : b ≤ w) :
@@ -268,12 +252,7 @@ private lemma prism : ∃ f, Prism E w R W σs x t f := by
   have ext {a b : W.C.Arr} (ha : a :ₒ X ⟶ X) (hb : b :ₒ X ⟶ X)
       (he : u ⊚ a = u ⊚ b) : a = b :=
     iu.mono.cancel (by wt) (by wt) he
-  refine ⟨f, hf, ?_, ?_, ?_, ?_, ?_⟩
-  · intro j
-    have := hf j
-    apply ext (by wt) this
-    rwₒ [← comp_assoc, e, comp_assoc, e, ← comp_assoc,
-      ← W.patch_comp_zero zero_le_two ((h j.1).loc j.2) ((h j.1).loc j.2), (h j.1).idem]
+  refine ⟨f, ⟨hf, ?_, ?_⟩, ?_, ?_⟩
   · intro j k hne
     have hj := hf j
     have hk := hf k
@@ -281,8 +260,8 @@ private lemma prism : ∃ f, Prism E w R W σs x t f := by
     have hn : (j.1,j.2) ≠ (k.1,k.2) := hne
     rwₒ [← comp_assoc, e, comp_assoc, e, ← comp_assoc,
       orth W h hn, zero_comp, comp_zero, hu.src, hu.tgt]
-  · refine project_sum₂ W ((v).local_red zero_le_two _) hf ?_
-    intro s
+  · rw [C14.Beacon.Resolves.sum_prod, ← project_sum W F ((v).local_red zero_le_two _)]
+    refine Ob.sumAll_congr _ _ fun s => ?_
     apply ext (by wt) (by wt)
     rw [Ob.comp_sumAll _ hu, ← W.project_natural _ ((v).local_red zero_le_two _)
       ((v).local_red zero_le_two _) hu]
@@ -384,10 +363,9 @@ private def Prism.blocks (p : Prism E w R W σs x t f) :
   parent := Prod.fst
   op j := (f j).back
   resolves := {
-    typed j := (p.on j).back
-    idem j := by rw [← back_comp, p.idem]
+    typed j := (p.typed j).back
     orth h := by rw [← back_comp, p.orth (Ne.symm h), Ob.back_zero_arr]; rfl
-    sum := (sum_back p.on).trans (by rw [p.sum, Ob.back_id]; rfl) }
+    sum := (sum_back p.typed).trans (by rw [p.sum, Ob.back_id]; rfl) }
   sub j := by rw [← back_comp, red, Place.bred, Ob.front_back, p.support]
 
 variable [Affordable.API] [JetLaw]
