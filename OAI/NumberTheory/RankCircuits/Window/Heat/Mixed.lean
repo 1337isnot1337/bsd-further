@@ -47,22 +47,36 @@ def mixed (d a b : ℝ) : ℝ := kernel S (fun q => clipCov (ppAngle θ q) a b) 
 lemma mixed_bound (d a b : ℝ) : |mixed S θ d a b| ≤ mass S d * 2 :=
   kernel_bound S (fun _ _ => clipCov_le ..)
 
-lemma K_bound (d : ℝ) : |K S θ d| ≤ mass S d * 2 := by
-  apply kernel_bound
-  intro q _
-  rw [abs_mul, abs_of_pos (by norm_num)]
-  exact mul_le_of_le_one_right (by norm_num) (abs_cos_le_one _)
-
 @[fun_prop] lemma measurable_mixed (d : ℝ) :
     Measurable fun p : ℝ × ℝ => mixed S θ d p.1 p.2 := by
   unfold mixed kernel
   fun_prop
 
-lemma mixed_local (D : ℝ) {ε : ℝ} (he : 0 < ε) :
-    ∃ r : ℝ, ∀ d ≤ D, ∀ a ≥ r, ∀ b ≥ r, |mixed S θ d a b - K S θ d| ≤ ε := by
+/-- A bound uniform in the two clipping levels. -/
+def MixedBound (d B : ℝ) : Prop :=
+  ∀ a b, |mixed S θ d a b| ≤ B
+
+/-- On a bounded interval, the same finite set of prime powers bounds the
+mass of every patch and gives a single clipping threshold for all of them. -/
+lemma mixed_local (D : ℝ) :
+    (∃ C : ℝ, ∀ d ≤ D, MixedBound S θ d C) ∧
+    ∀ ε : ℝ, 0 < ε → ∃ r : ℝ, ∀ d ≤ D, ∀ a ≥ r, ∀ b ≥ r,
+      |mixed S θ d a b - K S θ d| ≤ ε := by
   let u := (finite_shift_le (D+1)).toFinset
   let C := ∑ q ∈ u, weight q
   have hC : 0 ≤ C := Finset.sum_nonneg fun _ _ => (weight_pos _).le
+  have hs (d : ℝ) (hd : d ≤ D) : patch S d ⊆ u := by
+    intro q hq
+    rw [Set.Finite.mem_toFinset]
+    change shift q ≤ D + 1
+    linarith [(abs_le.mp ((mem_patch S).mp hq).2).1]
+  have hm (d : ℝ) (hd : d ≤ D) : mass S d ≤ C :=
+    Finset.sum_le_sum_of_subset_of_nonneg (hs d hd) fun _ _ _ => (weight_pos _).le
+  constructor
+  · refine ⟨C * 2, fun d hd => ?_⟩
+    have h := mul_le_mul_of_nonneg_right (hm d hd) zero_le_two
+    exact fun a b => (mixed_bound ..).trans h
+  intro ε he
   have h : ∀ᶠ t : ℝ × ℝ in atTop, ∀ q ∈ u,
       |clipCov (ppAngle θ q) t.1 t.2 - 2 * cos (ppAngle θ q)| ≤ ε / (C+1) := by
     rw [eventually_all_finset]
@@ -72,25 +86,10 @@ lemma mixed_local (D : ℝ) {ε : ℝ} (he : 0 < ε) :
         positivity)).mono (fun _ h => h.le)
   obtain ⟨t,ht⟩ := eventually_atTop.mp h
   refine ⟨max t.1 t.2,fun d hd a ha b hb => ?_⟩
-  have hs : patch S d ⊆ u := by
-    intro q hq
-    unfold u
-    rw [Set.Finite.mem_toFinset]
-    change shift q ≤ D + 1
-    linarith [(abs_le.mp ((mem_patch S).mp hq).2).1]
   rw [mixed, K, kernel_sub]
   refine (kernel_bound S (B := ε / (C+1)) (fun q hq =>
-    ht (a,b) ⟨(max_le_iff.mp ha).1,(max_le_iff.mp hb).2⟩ q (hs hq))).trans ?_
-  have hm : mass S d ≤ C :=
-    Finset.sum_le_sum_of_subset_of_nonneg hs fun _ _ _ => (weight_pos _).le
+    ht (a,b) ⟨(max_le_iff.mp ha).1,(max_le_iff.mp hb).2⟩ q (hs d hd hq))).trans ?_
   rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
-  nlinarith
-
-/-- Common bound for the ordinary and clipped kernels. -/
-def MixedBound (d B : ℝ) : Prop := |K S θ d| ≤ B ∧ ∀ a b, |mixed S θ d a b| ≤ B
-
-lemma MixedBound.mono {S θ d B B'} (h : MixedBound S θ d B) (hh : B ≤ B') :
-    MixedBound S θ d B' :=
-  ⟨h.1.trans hh, fun a b => (h.2 a b).trans hh⟩
+  nlinarith [hm d hd]
 
 end OAI.NumberTheory.RankCircuits.Window

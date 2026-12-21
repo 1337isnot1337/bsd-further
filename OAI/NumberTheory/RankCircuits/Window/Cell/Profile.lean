@@ -106,7 +106,7 @@ lemma mixedAvg_int (t d : ℝ) :
 lemma mixedAvg_bound (t : ℝ) {d B : ℝ} (h : MixedBound S θ d B) :
     |mixedAvg X S θ t d| ≤ B := by
   rw [mixedAvg_int]
-  exact abs_weighted fun _ => h.2 ..
+  exact abs_weighted fun _ => h ..
 
 def scalar (d : ℝ) := zCoeff X * Z S d + jitWeight X * mixedAvg X S θ (jitter X) d
 

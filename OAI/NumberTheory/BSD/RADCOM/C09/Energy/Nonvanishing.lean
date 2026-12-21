@@ -28,25 +28,25 @@ private lemma phase (hR : m.R.Trace tr) (p : B.good) (ω : B.Ω p) :
 
 public theorem trace_control (hG : (-1 : ℍ) ∈ G) (hR : m.R.Trace tr)
     (hz : boundedKernel (Window.Z B.good))
-    {V : Set Nat.Primes} (hv : V ⊆ B.good) (hV : Vᶜ.Finite)
-    : let θ (p : Nat.Primes) := Real.arccos ((tr p : ℝ) / (2 * Real.sqrt p.val))
-      (∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → MixedBound V θ d C)
-        ∧ ∀ ε : ℝ, 0 < ε → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c, |mixed V θ x a b - K V θ x| ≤ ε := by
+    {V : Set Nat.Primes} (hV : Vᶜ.Finite) :
+    let θ (p : Nat.Primes) := Real.arccos ((tr p : ℝ) / (2 * Real.sqrt p.val))
+    (∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → MixedBound V θ d C) ∧
+    ∀ ε : ℝ, 0 < ε → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c,
+      |mixed V θ x a b - K V θ x| ≤ ε := by
   intro θ
-  have hc := m.clipped_control hG hz (θ := θ) (by
-      intro p j hj ω
-      let g := m.R.h p ω
-      have he : (g : ℍ).re = Real.cos (θ p) := m.phase hR p ω
-      rcases Finset.mem_Icc.mp hj with ⟨hl, hu⟩
-      rcases (show j = 1 ∨ j = 2 by omega) with rfl | rfl
-      · simpa using he
-      · change ((g ^ 2 : G) : ℍ).re = _
-        have e := QGroup.re_mul_pair (g : ℍ) g
-        rw [mul_inv_cancel₀ (QGroup.coe_ne_zero _), Quaternion.re_one] at e
-        rw [pow_two, Nat.cast_ofNat, Real.cos_two_mul, ← he]
-        change ((g : ℍ) * (g : ℍ)).re = _
-        linarith)
-  exact mixed_shrink hv hV (fun _ _ => rfl) hc.1 hc.2
+  apply m.clipped_control hG hz hV (θ := θ)
+  · intro p j hj ω
+    let g := m.R.h p ω
+    have he : (g : ℍ).re = Real.cos (θ p) := m.phase hR p ω
+    rcases Finset.mem_Icc.mp hj with ⟨hl,hu⟩
+    rcases (show j = 1 ∨ j = 2 by omega) with rfl|rfl
+    · simpa using he
+    · change ((g ^ 2 : G) : ℍ).re = _
+      have e := QGroup.re_mul_pair (g : ℍ) g
+      rw [mul_inv_cancel₀ (QGroup.coe_ne_zero _), Quaternion.re_one] at e
+      rw [pow_two, Nat.cast_ofNat, Real.cos_two_mul, ← he]
+      change ((g : ℍ) * (g : ℍ)).re = _
+      linarith
 
 /-- Polynomial control of the trace kernel continues the elliptic logarithm. -/
 public theorem price_nonvanishing (hG : (-1 : ℍ) ∈ G) (hR : m.R.Trace tr)
@@ -57,8 +57,17 @@ public theorem price_nonvanishing (hG : (-1 : ℍ) ∈ G) (hR : m.R.Trace tr)
   let V := B.good ∩ {p | ∀ j : ℕ+, j.val ≤ 2 → T.a (p,j) = pairTrace tr p j.val}
   have hV : Vᶜ.Finite := Filter.mem_cofinite.mp (inter_mem (Filter.mem_cofinite.mpr B.cofinite) hag)
   let θ (p : Nat.Primes) := Real.arccos ((tr p : ℝ) / (2 * Real.sqrt p.val))
-  obtain ⟨C,hC,h⟩ := (m.trace_control hG hR hz inter_subset_left hV).1
-  have hk : boundedKernel (K V θ) := ⟨C, hC, fun d hd => (h d hd).1⟩
+  obtain ⟨⟨C,hC,h⟩,approx⟩ := m.trace_control hG hR hz hV
+  -- A single uniform approximation within one suffices for boundedness.
+  obtain ⟨t,ht⟩ := approx 1 zero_lt_one
+  have hk : boundedKernel (K V θ) := by
+    refine ⟨C + 1, by positivity, fun d hd => ?_⟩
+    have e := ht d hd t le_rfl t le_rfl
+    rw [abs_sub_comm] at e
+    have b := abs_sub_le (K V θ d) (mixed V θ d t t) 0
+    simp only [sub_zero] at b
+    exact b.trans
+      ((add_le_add e (h d hd t t)).trans_eq (add_comm ..))
   have he :=
     continue_kernel hL hlog hV hk (by
       intro i hi

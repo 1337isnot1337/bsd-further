@@ -513,42 +513,37 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09.Energy.Angular
 open OAI.NumberTheory.RankCircuits
 variable {μ : Measure ℍ}
 
-lemma trim {D : ℝ} (hd : 0 ≤ D) (hi : Integrable (fun u : ℍ => ‖u‖^2) μ)
+lemma trim {D : ℝ} (hi : Integrable (fun u : ℍ => ‖u‖^2) μ)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ c : ℝ, ∀ (f g : ℍ → ℝ), Integrable f μ → Integrable g μ →
       (∀ u, |f u| ≤ D*‖u‖^2) → (∀ u, |g u| ≤ D*‖u‖^2) →
       (∀ u, ‖u‖ ≤ c → f u = g u) →
       |(∫ u, f u ∂μ) - ∫ u, g u ∂μ| ≤ ε := by
   let B (u : ℍ) := 2*D * ‖u‖^2
-  let h (c : ℝ) := {u : ℍ | c < ‖u‖}.indicator B
+  -- The tails shrink to the empty set, uniformly for every pair of scores.
+  let tail (c : ℝ) := {u : ℍ | c < ‖u‖}
   have hb : Integrable B μ := hi.const_mul _
-  have hp (u) : 0 ≤ B u := by unfold B; positivity
-  have hm (c : ℝ) : Integrable (h c) μ :=
-    hb.indicator (measurableSet_lt measurable_const measurable_norm)
-  have ht : Tendsto (fun c => ∫ u, h c u ∂μ) atTop (𝓝 (∫ _ : ℍ, (0 : ℝ) ∂μ)) := by
-    refine tendsto_integral_filter_of_dominated_convergence B
-      (.of_forall fun c => (hm c).aestronglyMeasurable) ?_ hb ?_
-    · exact .of_forall fun c => .of_forall fun u => by
-        by_cases hu : c < ‖u‖
-        · simp [h,hu,Real.norm_eq_abs,abs_of_nonneg (hp u)]
-        · simpa [h,hu] using hp u
-    · refine .of_forall fun u => tendsto_const_nhds.congr' ?_
-      filter_upwards [eventually_ge_atTop ‖u‖] with c hc
-      simp [h,not_lt.mpr hc]
-  rw [integral_zero] at ht
+  have hm (c : ℝ) : MeasurableSet (tail c) := measurableSet_lt measurable_const measurable_norm
+  have anti : Antitone tail := fun _ _ h _ hu => lt_of_le_of_lt h hu
+  have ht := tendsto_setIntegral_of_antitone hm anti ⟨0, hb.integrableOn⟩
+  have empty : (⋂ c, tail c) = ∅ := by
+    exact Set.eq_empty_of_forall_notMem fun u hu => lt_irrefl ‖u‖ (mem_iInter.mp hu ‖u‖)
+  rw [empty, setIntegral_empty] at ht
   obtain ⟨c,hc⟩ := (ht.eventually (gt_mem_nhds hε)).exists
   refine ⟨c,fun f g hf hg bf bg e => ?_⟩
   rw [← integral_sub hf hg]
-  refine Window.abs_int_bound (h c) (hm c) (fun u => ?_) hc.le
-  by_cases hu : c < ‖u‖
-  · rw [show h c u = 2*D*‖u‖^2 from indicator_of_mem (show u ∈ {z : ℍ | c < ‖z‖} from hu) B]
+  rw [← integral_indicator (hm c)] at hc
+  refine Window.abs_int_bound _ (hb.indicator (hm c)) (fun u => ?_) hc.le
+  by_cases hu : u ∈ tail c
+  · rw [indicator_of_mem hu]
+    unfold B
     linarith only [abs_sub (f u) (g u),bf u,bg u]
-  · simp [h,hu,e u (not_lt.mp hu)]
+  · rw [indicator_of_notMem hu, e u (not_lt.mp hu), sub_self, abs_zero]
 
 lemma approx (S : Set Nat.Primes) (θ : Nat.Primes → ℝ) (x c : ℝ)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ t ≥ c, |Window.mixed S θ x t t - Window.K S θ x| ≤ ε := by
-  obtain ⟨r,h⟩ := Window.mixed_local S θ x hε
+  obtain ⟨r,h⟩ := (Window.mixed_local S θ x).2 ε hε
   exact ⟨max c r, le_max_left .., h x le_rfl _ (le_max_right ..) _ (le_max_right ..)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Energy.Angular
@@ -644,124 +639,66 @@ lemma Model.score_bound (m : Model B G) (hG : (-1 : ℍ) ∈ G)
       clip_mass_comass hG rfl (panel_is_clip 0 s u) (panel_is_clip x b u)] at he
   exact d x hx u _ (both a) (by simpa only [score_neg,sub_eq_add_neg] using both (-a))
 
-lemma dead_window (S : Set Nat.Primes) (x : ℝ) (hx : x < 1/2 - Window.width)
-    (f : Window.PPIdx → ℝ) : Window.kernel S f x = 0 := by
-  refine Finset.sum_eq_zero fun i _ => ?_
-  have hv := (Window.half_le_logp i.1).trans (Window.logp_le_shift i)
-  rw [Window.tent_eq_zero (show Window.width ≤ |x - Window.shift i| by
-    linarith [neg_le_abs (x-Window.shift i)]),mul_zero,zero_mul]
+/-- Above the shifts of all exceptional primes, both sets select the same patch. -/
+private lemma common_patch {S V : Set Nat.Primes} (hS : Sᶜ.Finite) (hV : Vᶜ.Finite) :
+    ∃ d : ℝ, 1 ≤ d ∧ ∀ x > d, Window.patch V x = Window.patch S x := by
+  obtain ⟨d,hd⟩ := (((hS.union hV).prod
+    (finite_univ : (univ : Set Bool).Finite)).image Window.shift).bddAbove
+  refine ⟨max 1 (d + 1), le_max_left .., fun x hx => ?_⟩
+  ext q
+  rw [Window.mem_patch, Window.mem_patch]
+  by_cases hq : q.1 ∈ Sᶜ ∪ Vᶜ
+  · have hs : Window.shift q ≤ d := hd ⟨q, ⟨hq, mem_univ _⟩, rfl⟩
+    have h : 1 < |x - Window.shift q| :=
+      lt_of_lt_of_le (by linarith [(max_lt_iff.mp hx).2]) (le_abs_self _)
+    simp [not_le.mpr h]
+  · simp only [Set.mem_union, Set.mem_compl_iff, not_or, not_not] at hq
+    simp [hq.1, hq.2]
 
 public theorem Model.clipped_control (m : Model B G) (hG : (-1 : ℍ) ∈ G)
     (hz : Window.boundedKernel (Window.Z B.good))
-    {θ : Nat.Primes → ℝ}
-    (ht : ∀ (p : B.good) (j : ℕ),
-      j ∈ Finset.Icc (1 : ℕ) 2 → ∀ ω, ((m.R.h p ω ^ j : G) : ℍ).re = Real.cos (j * θ p))
-    : (∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → Window.MixedBound B.good θ d C)
-      ∧ ∀ ε : ℝ,
-        0 < ε
-          → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c,
-            |Window.mixed B.good θ x a b - Window.K B.good θ x| ≤ ε := by
-  obtain ⟨μ, hμ, hi, hproj⟩ := Window.gaussian_projection
+    {V : Set Nat.Primes} (hV : Vᶜ.Finite)
+    {θ : Nat.Primes → ℝ} (ht : ∀ (p : B.good) (j : ℕ), j ∈ Finset.Icc (1 : ℕ) 2 →
+      ∀ ω, ((m.R.h p ω ^ j : G) : ℍ).re = Real.cos (j * θ p)) :
+    (∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → Window.MixedBound V θ d C) ∧
+      ∀ ε : ℝ, 0 < ε → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c,
+        |Window.mixed V θ x a b - Window.K V θ x| ≤ ε := by
+  obtain ⟨μ,hμ,hi,hproj⟩ := Window.gaussian_projection
   obtain ⟨D,hD,hbound⟩ := m.score_bound hG hz
+  obtain ⟨d,hd,hpatch⟩ := common_patch B.cofinite hV
+  obtain ⟨⟨M,localBound⟩,localApprox⟩ := Window.mixed_local V θ d
+  have heq (x : ℝ) (hx : d < x) (a b : ℝ) :
+      Window.mixed V θ x a b = Window.mixed B.good θ x a b := by
+    rw [Window.mixed, Window.mixed, Window.kernel, Window.kernel, hpatch x hx]
+  have hb (x : ℝ) (hx : d < x) :=
+    hbound x (by linarith [Window.width_pos])
   let L := ∫ u, D*‖u‖^2 ∂μ
-  have hl : ∀ (x a b : ℝ), 1 / 2 - Window.width ≤ x → |Window.mixed B.good θ x a b| ≤ L := by
+  have hl : ∀ (x a b : ℝ), d < x →
+      |Window.mixed V θ x a b| ≤ L := by
     intro x a b hx
-    obtain ⟨T, hT, he⟩ := ((hbound x hx).and (score_eq m.R (θ := θ) hproj ht x a b)).exists
-    rw [← he]
+    obtain ⟨T,hT,he⟩ := ((hb x hx).and (score_eq m.R (θ := θ) hproj ht x a b)).exists
+    rw [heq x hx, ← he]
     exact Window.abs_int_bound _ (hi.const_mul D) (hT a b) le_rfl
   constructor
-  · refine ⟨|L| + 1, by positivity, fun x hx => ?_⟩
-    rcases lt_or_ge x (1 / 2 - Window.width) with h | h
-    · simp only [Window.MixedBound, Window.K, Window.mixed, dead_window B.good x h, abs_zero]
-      exact ⟨by positivity, fun _ _ => by positivity⟩
-    obtain ⟨t, _, he⟩ := approx B.good θ x 0 zero_lt_one
-    have hk
-        : |Window.K B.good θ x|
-          ≤ |Window.mixed B.good θ x t t|
-            + |Window.mixed B.good θ x t t - Window.K B.good θ x| := by
-      simpa using
-        abs_sub (Window.mixed B.good θ x t t) (Window.mixed B.good θ x t t - Window.K B.good θ x)
-    constructor
-    · linarith only [hk,he,hl x t t h,le_abs_self L]
-    · intro a b
-      linarith only [hl x a b h,le_abs_self L]
+  · refine ⟨max (|L|+1) M, lt_of_lt_of_le (by positivity) (le_max_left ..), fun x _ a b => ?_⟩
+    rcases le_or_gt x d with h|h
+    · exact (localBound x h a b).trans (le_max_right ..)
+    exact (hl x a b h).trans (le_max_of_le_left (by linarith [le_abs_self L]))
   intro ε hε
-  obtain ⟨c, hc⟩ := trim hD.le hi (half_pos hε)
-  refine ⟨c, fun x _ a ha b hb => ?_⟩
-  rcases lt_or_ge x (1 / 2 - Window.width) with h | h
-  · simpa only [Window.mixed, Window.K, dead_window B.good x h, sub_zero, abs_zero] using hε.le
-  obtain ⟨t, htc, he⟩ := approx B.good θ x c (half_pos hε)
-  obtain ⟨T, hT, e₁, e₂⟩ :=
-    ((hbound x h).and
-      ((score_eq m.R (θ := θ) hproj ht x a b).and (score_eq m.R (θ := θ) hproj ht x t t))).exists
-  have hh :=
-    hc _ _ (score_int m.R T x a b) (score_int m.R T x t t) (hT a b) (hT t t)
-      (fun u hu => score_stable m.R T (hu.trans ha) (hu.trans hb) (hu.trans htc) (hu.trans htc))
-  rw [e₁, e₂] at hh
-  exact (abs_sub_le _ (Window.mixed B.good θ x t t) _).trans (by linarith only [he,hh])
+  obtain ⟨c,hc⟩ := trim (D := D) hi (half_pos hε)
+  obtain ⟨r,hr⟩ := localApprox ε hε
+  refine ⟨max r c, fun x _ a ha b hb' => ?_⟩
+  rcases le_or_gt x d with h|h
+  · exact hr x h a (max_le_iff.mp ha).1 b (max_le_iff.mp hb').1
+  obtain ⟨t,htc,he⟩ := approx V θ x c (half_pos hε)
+  obtain ⟨T,hT,e₁,e₂⟩ := ((hb x h).and
+    ((score_eq m.R (θ := θ) hproj ht x a b).and (score_eq m.R (θ := θ) hproj ht x t t))).exists
+  have hh := hc _ _ (score_int m.R T x a b) (score_int m.R T x t t)
+    (hT a b) (hT t t) (fun u hu =>
+      score_stable m.R T (hu.trans (max_le_iff.mp ha).2) (hu.trans (max_le_iff.mp hb').2)
+        (hu.trans htc) (hu.trans htc))
+  rw [e₁,e₂, ← heq x h, ← heq x h] at hh
+  exact (abs_sub_le _ (Window.mixed V θ x t t) _).trans
+    (by linarith only [he,hh])
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Energy
-
-/-! ## Removing finitely many primes -/
-
-namespace OAI.NumberTheory.RankCircuits.Window
-
-open Filter Set Real
-open scoped Topology
-
-/-- Removing finitely many primes changes only a bounded range of shifts. -/
-public lemma mixed_shrink {S V : Set Nat.Primes} {θ φ : Nat.Primes → ℝ}
-    (hv : V ⊆ S) (hV : Vᶜ.Finite) (hθ : ∀ p ∈ V, φ p = θ p)
-    (hp : ∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → MixedBound S θ d C)
-    (ht : ∀ ε : ℝ, 0 < ε → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c,
-      |mixed S θ x a b - K S θ x| ≤ ε) :
-    (∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → MixedBound V φ d C) ∧ ∀ ε : ℝ, 0 < ε → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c,
-      |mixed V φ x a b - K V φ x| ≤ ε := by
-  obtain ⟨d,hd⟩ := ((hV.prod (finite_univ : (univ : Set Bool).Finite)).image shift).bddAbove
-  have same (x : ℝ) (hx : d + 1 < x) :
-      K V φ x = K S θ x ∧ ∀ a b, mixed V φ x a b = mixed S θ x a b := by
-    have he : patch V x = patch S x := by
-      ext q
-      rw [mem_patch,mem_patch]
-      refine ⟨fun h => ⟨hv h.1,h.2⟩, fun h => ⟨?_,h.2⟩⟩
-      by_contra hq
-      have : shift q ≤ d := hd ⟨q,⟨hq,mem_univ _⟩,rfl⟩
-      linarith [(abs_le.mp h.2).2]
-    have ha (q) (hq : q ∈ patch V x) : ppAngle φ q = ppAngle θ q := by
-      rw [ppAngle, ppAngle, hθ q.1 ((mem_patch V).mp hq).1]
-    constructor
-    · unfold K kernel
-      rw [← he]
-      exact Finset.sum_congr rfl fun q hq => by simp only [ha q hq]
-    · intro a b
-      unfold mixed kernel
-      rw [← he]
-      exact Finset.sum_congr rfl fun q hq => by simp only [ha q hq]
-  let M := ∑ q ∈ (finite_shift_le (d+2)).toFinset, weight q
-  have hM : 0 ≤ M := Finset.sum_nonneg fun _ _ => (weight_pos _).le
-  have hm (x : ℝ) (hx : x ≤ d+1) : mass V x ≤ M := by
-    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun _ _ _ => (weight_pos _).le)
-    intro q hq
-    rw [Set.Finite.mem_toFinset]
-    change shift q ≤ d + 2
-    linarith [(abs_le.mp ((mem_patch V).mp hq).2).1]
-  constructor
-  · obtain ⟨C,hC,h⟩ := hp
-    refine ⟨C + M*2, by positivity, fun x hx => ?_⟩
-    rcases le_or_gt x (d+1) with hx'|hx'
-    · apply MixedBound.mono ⟨K_bound .., mixed_bound V φ x⟩
-      exact (mul_le_mul_of_nonneg_right (hm x hx') zero_le_two).trans
-        (le_add_of_nonneg_left hC.le)
-    · obtain ⟨hk,ha⟩ := same x hx'
-      simp_rw [MixedBound, hk, ha]
-      exact (h x hx).mono (le_add_of_nonneg_right (by positivity))
-  intro ε hε
-  obtain ⟨c,hc⟩ := ht ε hε
-  obtain ⟨r,hr⟩ := mixed_local V φ (d+1) hε
-  refine ⟨max c r, fun x hx a ha b hb => ?_⟩
-  rcases le_or_gt x (d+1) with hx'|hx'
-  · exact hr x hx' a ((max_le_iff.mp ha).2) b ((max_le_iff.mp hb).2)
-  · rw [(same x hx').1, (same x hx').2]
-    exact hc x hx a ((max_le_iff.mp ha).1) b ((max_le_iff.mp hb).1)
-
-end OAI.NumberTheory.RankCircuits.Window

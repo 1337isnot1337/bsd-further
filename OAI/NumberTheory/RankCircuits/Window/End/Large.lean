@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Window.End.Gaps
-public import OAI.NumberTheory.RankCircuits.Window.Lap.End
+public import OAI.NumberTheory.RankCircuits.Window.Thin.Lift
 
 noncomputable section
 
@@ -43,11 +43,11 @@ lemma SepBound.weaken {U D : ℝ} {F G} (h : SepBound U D F)
   exact ⟨abs_nonneg _, abs_le.mpr ⟨by linarith,by linarith⟩⟩
 
 private lemma CellBound.wide (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p))
-    (hf : KernelFacts S) {C : ℝ} (hp : ∀ d, 0 ≤ d → MixedBound S θ d C)
+    (hf : Difference (Z S) 0) {C : ℝ} (hp : ∀ d, 0 ≤ d → MixedBound S θ d C)
     {X U D c} (h : CellBound S θ X U D c) (hx : 0 < X)
     (hj : ∀ d ≥ 0, |jitWeight X * Palette.mixedAvg X S θ (jitter X) d| ≤ X⁻¹ / 4) :
-    SepBound U D (Lap.profile S X (Palette.zCoeff X) (width^2*c) (Palette.angular X S θ)) := by
-  obtain ⟨B,_,hz⟩ := hf.bound_Z
+    SepBound U D (Thin.profile S X (Palette.zCoeff X) (width^2*c) (Palette.angular X S θ)) := by
+  obtain ⟨B,_,hz⟩ := hf.bounded
   let H := |Palette.zCoeff X| * B + jitWeight X * C + C
   have hg (d : ℝ) (hd : 0 ≤ d) : |Palette.cellAvg X S θ 1 d| ≤ H := by
     rw [Palette.cellAvg, one_mul, Palette.angular, Palette.scalar]
@@ -73,7 +73,7 @@ private lemma CellBound.wide (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p 
   obtain ⟨hd₀,hd₁⟩ := hd
   have hl := low (g+d) (by linarith)
   have hr := low (g-d) (by linarith)
-  rw [Lap.profile, Palette.echoAvg, one_mul, Palette.cellAvg, Palette.scalar, one_mul]
+  rw [Thin.profile, Palette.echoAvg, one_mul, Palette.cellAvg, Palette.scalar, one_mul]
   linarith only [hl,hr,(abs_le.mp (hj d hd₀)).1]
 
 lemma z_size : ∀ᶠ X in atTop, |Palette.zCoeff X| ≤ X^11 := by
@@ -101,14 +101,11 @@ private lemma Palette.angular_close (X : ℝ) {ε M d : ℝ}
   simp only [Palette.angular, Palette.mixedAvg_int, div_one]
   exact h
 
-theorem CellTests.radial
-    {r} (h : CellTests S θ r)
-    (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p)) (hf : KernelFacts S)
-    (hp : ∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → MixedBound S θ d C)
-    (hu : ∀ ε : ℝ, 0 < ε → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c, |mixed S θ x a b - K S θ x| ≤ ε)
-    : RadialScores S θ r := by
-  obtain ⟨C, hC, hp⟩ := hp
-  apply radial_of_large S hf ⟨C, hC, fun d hd => (hp d hd).1⟩
+theorem CellTests.largeBounds {r} (h : CellTests S θ r)
+    (hS : Sᶜ.Finite) (ht : ∀ p ∈ S, TraceAngle p (θ p)) (hf : Difference (Z S) 0)
+    (hp : ∃ C : ℝ, 0 < C ∧ ∀ d, 0 ≤ d → MixedBound S θ d C) (hu : ∀ ε : ℝ, 0 < ε → ∃ c, ∀ x ≥ 0, ∀ a ≥ c, ∀ b ≥ c,
+      |mixed S θ x a b - K S θ x| ≤ ε) : LargeBounds S θ r := by
+  obtain ⟨C,_,hp⟩ := hp
   intro c hc
   obtain ⟨c₁, hc₁, h₁⟩ := exists_between hc
   obtain ⟨c', hc', hl⟩ := h c₁ h₁
@@ -122,7 +119,7 @@ theorem CellTests.radial
     hm.trans ((le_self_pow₀ hx (by decide : 4 ≠ 0)).trans
       (le_mul_of_one_le_left (by positivity) (by norm_num : (1 : ℝ) ≤ 2)))
   have hK := (abs_le.mp (Palette.angular_close X hM (hu d hd.1))).1
-  unfold Lap.profile
+  unfold Thin.profile
   linarith only [hK, mul_le_mul_of_nonneg_left hc' (sq_nonneg width)]
 
 end OAI.NumberTheory.RankCircuits.Window

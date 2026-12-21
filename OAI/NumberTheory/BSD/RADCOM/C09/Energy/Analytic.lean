@@ -209,7 +209,7 @@ public theorem continuation {A : Atlas} (ha : A.Strong) :
     ⟨ST.Rankin.rankinBound_of_atlas A ⟨N, hn⟩ tr heq, ?_⟩⟩
   intro B G m hG hR rh
   have scalar := Scalar.bound rh
-  have hz := (kernelFacts (scalar B.good B.cofinite)).bound_Z
+  have hz := (kernelFacts (scalar B.good B.cofinite)).bounded
   have hr := m.price_nonvanishing hG hR hz hL (hb tr heq) ht
   refine ⟨scalar, fun S hS => ?_⟩
   simpa only [zero_mul, sub_zero] using coarse_ramps (complete hd hw hf hr ho.symm ht) (hb tr heq) hS

@@ -19,19 +19,13 @@ namespace OAI.NumberTheory.RankCircuits.HW
 
 open Window Filter
 
-/--
-Runs cell tests for each environment, on some cofinite set avoiding
-an arbitrary finite initial segment or exceptions.
--/
-def Tests : Prop :=
-  ∀ e : EC.Env, ∀ T : Set Nat.Primes, Tᶜ.Finite → ∃ S ⊆ T, Sᶜ.Finite ∧ CellTests S e.θ e.r
-
 open BSD.RADCOM
 
 /-- If the rank exceeded the analytic order, a family of `a + 1` independent
-points would give a radial score larger than the elliptic ramp allows. -/
+points would violate the cell bound on large separated grids. -/
 theorem arithmetic_of_window
-    (rh : Zeta.RH ℚ) (hw : Tests) : Arithmetic := by
+    (rh : Zeta.RH ℚ)
+    (hw : ∀ e : EC.Env, CellTests {p | p ∉ e.bad} e.θ e.r) : Arithmetic := by
   refine ⟨rh, ?_⟩
   intro W a B G m neg htr ramps
   by_contra! tooLarge
@@ -43,23 +37,23 @@ theorem arithmetic_of_window
     rw [EC.Model.tr, ha, hb]
     rfl
 
-  -- Compare the cell tests with the ramp on a common cofinite set of primes.
-  obtain ⟨S, hsub, hS, tests⟩ := hw e (B.good ∩ {p | p ∉ e.bad})
-    (inter_mem (Filter.mem_cofinite.mpr B.cofinite)
-      (Filter.mem_cofinite.mpr (e.bad.finite_toSet.subset fun _ h => not_not.mp h)))
+  -- Changing the finite exceptional set only affects bounded shifts.
+  let S : Set Nat.Primes := {p | p ∉ e.bad}
+  have hS : Sᶜ.Finite := e.bad.finite_toSet.subset fun _ h => not_not.mp h
   have angle (p) (hp : p ∈ S) :
       2 * Real.sqrt p.val * Real.cos (e.θ p) = (W.tr p : ℝ) := by
     rw [← trace_eq]
-    exact (e.clean_good p (hsub hp).2).hasse_cos
+    exact (e.clean_good p hp).hasse_cos
   have trace : m.R.Trace e.tr := trace_eq.symm ▸ htr
   -- The scalar estimate controls the window on all good primes and on S.
-  -- The elliptic estimate on S then identifies the leading term of the score.
-  have hz := (kernelFacts (ramps.scalar B.good B.cofinite)).bound_Z
-  obtain ⟨mixed, approx⟩ := m.trace_control neg trace hz (hsub.trans Set.inter_subset_left) hS
-  have radial := tests.radial hS (fun p hp => ⟨(e.clean_good p (hsub hp).2).1,
+  -- The elliptic estimate on S then identifies the constant term of the trace kernel.
+  have hz := (kernelFacts (ramps.scalar B.good B.cofinite)).bounded
+  obtain ⟨mixed, approx⟩ := m.trace_control neg trace hz hS
+  have scalar := kernelFacts (ramps.scalar S hS)
+  have large := (hw e).largeBounds hS (fun p hp => ⟨(e.clean_good p hp).1,
     ⟨Real.arccos_nonneg _, Real.arccos_le_pi _⟩, _, angle p hp⟩)
-    (kernelFacts (ramps.scalar S hS)) mixed approx
-  have bound := score_le_of_ramps S angle (ramps.elliptic S hS) radial
+    scalar mixed approx
+  have bound := large.rank_le scalar (elliptic_difference S angle (ramps.elliptic S hS))
   exact Nat.not_succ_le_self a (size.symm.trans_le bound)
 
 end OAI.NumberTheory.RankCircuits.HW
