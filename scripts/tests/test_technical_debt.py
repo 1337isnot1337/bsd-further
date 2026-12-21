@@ -27,7 +27,7 @@ class SourceTests(unittest.TestCase):
             set_option /- reason -/ linter.unusedSectionVars
               false in
             example : True := by trivial
-        '''), [("linter.unusedSectionVars", "false")])
+        '''), [("linter.unusedSectionVars", "false in")])
 
     def test_limits_and_switches(self):
         actual = lean("""
@@ -40,9 +40,17 @@ class SourceTests(unittest.TestCase):
             set_option weak.linter.deprecated false
         """)
         self.assertEqual(actual, [
-            ("maxHeartbeats", "1000000"), ("synthInstance.maxSize", "4096"),
+            ("maxHeartbeats", "1000000 in"), ("synthInstance.maxSize", "4096"),
             ("backward.isDefEq.respectTransparency", "false"),
             ("allowUnsafeReducibility", "true"), ("linter.deprecated", "false")])
+
+    def test_local_option_scope(self):
+        option = "set_option maxHeartbeats 42"
+        self.assertEqual(lean(option + " /- why -/\n  in\nexample : True := trivial"),
+                         [("maxHeartbeats", "42 in")])
+        for command in ("inductive X", "instance", "include h", "in'"):
+            with self.subTest(command=command):
+                self.assertEqual(lean(option + "\n" + command), [("maxHeartbeats", "42")])
 
     def test_tactics_and_rewrites(self):
         actual = lean('''
@@ -92,11 +100,14 @@ class GitTests(unittest.TestCase):
             x.write_text("set_option linter.all false\n")
             y = Path("OAI/B.lean")
             y.write_text("set_option maxHeartbeats 42\n")
+            z = Path("OAI/Scope.lean")
+            z.write_text("set_option linter.unusedVariables false in\nexample : True := trivial\n")
             Path("Outside.lean").write_text("run_tac\n")
             git("add", ".")
             git("commit", "-qm", "before")
             x.rename("OAI/C`|<.lean")
             y.write_text("set_option maxHeartbeats 0\n")
+            z.write_text(z.read_text().replace("false in", "false"))
             git("add", "-A")
             git("commit", "-qm", "after")
             y.write_text("run_tac\n")  # Only committed bytes count.
@@ -106,6 +117,9 @@ class GitTests(unittest.TestCase):
             diff = report("HEAD^1")
             self.assertIn("| `linter.all` | 1 | 1 |", diff)
             self.assertIn("| `maxHeartbeats` | 1 | 1 |", diff)
+            self.assertIn("| `linter.unusedVariables` | 1 | 1 |", diff)
+            self.assertIn("+1 `OAI/Scope.lean = false`", diff)
+            self.assertIn("-1 `OAI/Scope.lean = false in`", diff)
             self.assertIn("C%60%7C%3C.lean", diff)
             self.assertIn(" = 0", diff)
             self.assertIn(" = 42", diff)

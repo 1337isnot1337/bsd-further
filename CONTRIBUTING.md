@@ -95,5 +95,7 @@ Run `python3 scripts/technical_debt.py` for totals at `HEAD`. To compare commits
 run `python3 scripts/technical_debt.py "$(git merge-base main HEAD)"`. The script
 checks Lean sources under `OAI/`, the options in `lakefile.lean` and the style
 exception list. It counts additions and removals by file, so a move can appear
-on both sides. It can miss indirect settings and custom syntax. Read the diff
-before drawing conclusions. These counts have no pass threshold.
+on both sides. It also shows when a tracked `set_option` gains or loses `in`.
+For example, removing `in` can let a higher heartbeat limit affect later
+declarations. The scan can miss changes in surrounding sections, indirect
+settings and custom syntax. Review the diff. These counts have no pass threshold.
