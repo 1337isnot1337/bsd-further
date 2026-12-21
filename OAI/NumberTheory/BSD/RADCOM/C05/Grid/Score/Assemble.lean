@@ -9,7 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Shape
 import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Avg
 
 /-!
-# Assemble positive score, modulo coordinate linear algebra
+# Balanced scores and samples in a coordinate chart
 -/
 
 noncomputable section
@@ -37,39 +37,27 @@ public structure Chart (s : Shape k) where
         + scale * s.cap (config.face .C) (enc u) + scale * s.cap (config.face .H) (enc u)
       ≤ max (u false).a 0 + max (u false).b 0 + max (u true).a 0 + max (u true).b 0
 
-public structure Decoder (k : Kinds) (p : Pairs) (L : ℝ) where
-  chart : Chart (k.coord (p.axes 2))
-  dec : HMat ℕ → Duo
-  roundtrip {A} : k.Valid (p.axes 2) true A → chart.enc (dec A) = A
-  bounded {X : Type} [MeasurableSpace X] {M : ℕ → ℝ} {μ : Measure X} [IsProbabilityMeasure μ] {g}
-    : GridLaw.IsShift k p 2 M μ g → Bounded μ (fun x => dec (g x)) (L⁻¹ ^ 3 * M 3)
-  moment
-    {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
-    {β M} {μ : Measure X} {ν : Measure Y} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    {g h}
-    : GridLaw.Law k p 2 β M μ ν g h
-      → DeltaLaw (delta μ ν (fun x => dec (g x)) (fun y => dec (h y))) (L⁻¹ ^ 2 * β)
-
 /-! ## Balancedness -/
 
 namespace Chart
 
 variable (c : Chart s) {T : Tower} {C : Sheet} [C.Length]
 
-def τ : ResTest := c.config.d₁.test
+public def τ : ResTest := c.config.d₁.test
 
-def K (W : Grid T C) (u : Duo) : ℝ := c.scale * c.τ.len W (c.enc u)
+public def K (W : Grid T C) (u : Duo) : ℝ := c.scale * c.τ.len W (c.enc u)
 
 open TestBox
 
-def score (e : Cube.Ends) : ScoreTest := ⟨c.τ, c.enc (test e), c.scale, -(test e).model⟩
+public def score (e : Cube.Ends) : ScoreTest := ⟨c.τ, c.enc (test e), c.scale, -(test e).model⟩
 
-theorem eval (W : Grid T C) (e) : (c.score e).eval W 1 = c.K W (test e) - (test e).model := by
+public theorem eval (W : Grid T C) (e)
+    : (c.score e).eval W 1 = c.K W (test e) - (test e).model := by
   simp only [score, ScoreTest.eval, K, div_one, sub_eq_add_neg]
 
-theorem τ_valid : c.τ.Valid s.Node := c.low.one
+public theorem τ_valid : c.τ.Valid s.Node := c.low.one
 
-theorem all_valid (u) : s.Valid true (c.enc u) := c.valid (fun _ _ => trivial)
+public theorem all_valid (u) : s.Valid true (c.enc u) := c.valid (fun _ _ => trivial)
 
 variable {W : Grid T C} {rw : Bool}
 
@@ -128,7 +116,7 @@ theorem full (h : W.IsGrid s rw 1) (g : ∀ ⦃F⦄, s.IsFace F → W.Full s rw 
     obtain ⟨P⟩ := P
     exact (c.good h a).step (c.good h b) (c.good h e) P c.pos
 
-theorem K_model
+public theorem K_model
     (h : W.IsGrid s rw 1) (g : ∀ ⦃F⦄, s.IsFace F → W.Full s rw 1 F)
     {u : Duo} (mem : u.In (cond rw ⊤ ⊥)) (hs : u.Small 5)
     : c.K W u = u.model := by
@@ -137,7 +125,7 @@ theorem K_model
 
 end
 
-theorem balanced (e) : (c.score e).Balanced s where
+public theorem balanced (e) : (c.score e).Balanced s where
   valid := c.τ_valid
   width := c.valid (test_has ⊥ e).mem
   nonneg := c.pos.le
@@ -149,64 +137,23 @@ end Chart
 
 open TestBox
 
-/-! ## Comparison and assembly -/
+/-! ## Observed scores -/
 
-namespace Decoder
-
-variable {p : Pairs} {L : ℝ} (d : Decoder k p L) {X : Type} {T : Tower} (W : X → GridSample T)
-
-def lane (x : X) := d.chart.K (W x).grid
-
-variable [MeasurableSpace X] {μ : Measure X} {M : ℕ → ℝ} {g : X → HMat ℕ}
-
-theorem obs_eq (h : GridLaw.IsShift k p 2 M μ g)
-    : observed (fun x => d.dec (g x)) (d.lane W)
-      = fun x => d.chart.scale * d.chart.τ.len (W x).grid (d.chart.enc base + g x) := by
-  funext x
-  simp only [observed, lane, Chart.K, d.chart.add, d.roundtrip (h.valid x)]
-
-theorem sample
-    [IsProbabilityMeasure μ]
-    (h : GridLaw.IsShift k p 2 M μ g)
+public theorem Chart.sample
+    {p : Pairs} (c : Chart (k.coord (p.axes 2))) (dec : HMat ℕ → Duo)
+    (rt : ∀ ⦃A⦄, k.Valid (p.axes 2) true A → c.enc (dec A) = A)
+    {X : Type} [MeasurableSpace X] {μ : Measure X} {M : ℕ → ℝ} {g : X → HMat ℕ}
+    {T : Tower} (W : X → GridSample T) (h : GridLaw.IsShift k p 2 M μ g)
+    {m} (hb : Bounded μ (fun x => dec (g x)) m)
     (grid : ∀ x, (W x).grid.IsGrid (k.coord (p.axes 2)) true 1)
-    (integ : Integrable (fun x => d.chart.τ.len (W x).grid (d.chart.enc base + g x)) μ)
-    : Sample μ (fun x => d.dec (g x)) (L⁻¹ ^ 3 * M 3) (d.lane W) where
-  bounds := d.bounded h
-  law x := d.chart.klaw (grid x)
-  integrable := by
-    rw [d.obs_eq W h]
-    exact integ.const_mul _
-
-end Decoder
-
-public theorem assemble
-    [Grid.SectionsTheory]
-    (decoders : ∀ {k : Kinds} {p : Pairs} {pool},
-      p.Valid k pool → ∀ (n : ℕ), 0 < (n : ℝ) → Nonempty (Decoder k p n))
-    : PositiveScore where
-  exists_tests {k} {p} {pool} hp {β} hβ M := by
-    classical
-    obtain ⟨n, hn, price, hprice, ε, he, margin⟩ := choose_scale hβ (M 3)
-    obtain ⟨d⟩ := decoders hp n hn
-    refine ⟨price, hprice, ε, he, Finset.univ.image d.chart.score, ?_, ?_⟩
-    · intro S hS
-      obtain ⟨e, _, rfl⟩ := Finset.mem_image.mp hS
-      exact d.chart.balanced e
-    intro T _ X Y _ _ μ _ ν _ g h law L R cmp cost ic cheap nn P ae
-    have test := d.chart.τ_valid
-    have val := d.chart.all_valid base
-    have a := d.sample L law.lane cmp.left (cmp.int_left test val)
-    have b := d.sample R law.step cmp.right (cmp.int_right test val)
-    obtain ⟨e, y, hy, le⟩ :=
-      positive he hprice margin (d.moment law) a b
-        (fun x _ hs =>
-          d.chart.K_model (cmp.left x) (fun _ i => cmp.full x i) (fun _ _ => trivial) hs)
-        (by
-          rw [d.obs_eq L law.lane, d.obs_eq R law.step, avg_const_mul, avg_const_mul]
-          exact mul_le_mul_of_nonneg_left (cmp.le test val) d.chart.pos.le)
-        ic cheap nn ae
-    refine ⟨d.chart.score e, Finset.mem_image_of_mem _ (Finset.mem_univ e), y, hy, ?_⟩
-    rw [d.chart.eval]
-    exact le
+    (integ : Integrable (fun x => c.τ.len (W x).grid (c.enc base + g x)) μ)
+    : let f := fun x => dec (g x)
+      let K := fun x => c.K (W x).grid
+      Sample μ f m K ∧ observed f K = fun x => c.scale * c.τ.len (W x).grid (c.enc base + g x) := by
+  have obs : observed (fun x => dec (g x)) (fun x => c.K (W x).grid)
+      = fun x => c.scale * c.τ.len (W x).grid (c.enc base + g x) := by
+    funext x
+    simp only [observed, Chart.K, c.add, rt (h.valid x)]
+  exact ⟨⟨hb, fun x => c.klaw (grid x), by rw [obs]; exact integ.const_mul _⟩, obs⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Four

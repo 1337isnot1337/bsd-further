@@ -170,14 +170,6 @@ theorem Mid.sub
   intro u v cost a b e
   linarith only [aff u _ cost, mid u v cost a b e]
 
-theorem compare
-    (mid : c.Mid f)
-    {g : Duo → ℝ} (aff : ∀ u d, Duo.Cost S d → g u + g (u + d + d) = 2 * g (u + d))
-    (bounded : ∃ M, ∀ u, c.Has u → f u - g u ≤ M) (corners : ∀ e, f (c.corner e) ≤ g (c.corner e))
-    (hu : c.Has u)
-    : f u ≤ g u :=
-  sub_nonpos.mp (maximum (mid.sub aff) bounded (fun e => sub_nonpos.mpr (corners e)) hu)
-
 end Cube
 
 /-! ## Diagonal cube -/
@@ -238,24 +230,20 @@ theorem diag_box (hu : (diag S).Has u) : u.Box S := by
 
 private def bit (e : Bool) : ℝ := cond e 1 0
 
-private theorem bit_t (a b c d : Bool)
-    : min (min (bit b * bit d) (bit a * bit b * bit c)) (bit a * (bit c * bit d))
-      ≤ (bit a * bit b) * (bit c * bit d) := by
-  cases a <;> cases b <;> cases c <;> cases d <;> simp [bit]
-
-private theorem bit_k (a b c d : Bool)
-    : min (bit b + bit d)
-        (min (min (bit a + bit b) (bit a + bit d)) (min (bit c + bit b) (bit c + bit d)))
-      ≤ bit b * bit d + bit a * bit b * bit c + bit a * (bit c * bit d)
-        - (bit a * bit b) * (bit c * bit d) := by
-  cases a <;> cases b <;> cases c <;> cases d <;> simp [bit]
+private theorem bit_upper (a b c d : Bool)
+    : 2 * min (min (bit b * bit d) (bit a * bit b * bit c)) (bit a * (bit c * bit d)) +
+        min (bit b + bit d)
+          (min (min (bit a + bit b) (bit a + bit d)) (min (bit c + bit b) (bit c + bit d)))
+      ≤ (bit a * bit b) * (bit c * bit d) +
+        (bit b * bit d + bit a * bit b * bit c + bit a * (bit c * bit d)) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> norm_num [bit]
 
 variable {v : Duo → Values} (h : FullProfile S v)
 include h
 
 theorem corners (e : Cube.Ends)
     : let r := (diag S).corner e
-      (v r).t ≤ r.cap .D ∧ (v r).k ≤ r.model := by
+      2 * (v r).t + (v r).k ≤ r.cap .D + (r.cap .X + r.cap .Y + r.cap .Z) := by
   intro r
   have hr : (diag S).Has r := (diag S).has_corner e
   have x (b) := diag_flat hr b
@@ -264,52 +252,38 @@ theorem corners (e : Cube.Ends)
   have q (b) : (r b).b = bit (e b 1) := by
     rw [show bit (e b 1) = r b 1 from rfl, (r b).coord₁, x, sub_zero]
   have g := h.good (diag_box hr)
-  constructor
-  · apply g.upper_t.trans
-    simp only [h.cap (diag_box hr), Duo.cap_X, Duo.cap_Y, Duo.cap_Z, Duo.cap_D, Block.det, a, q, x,
-      zero_pow (by decide : 2 ≠ 0), sub_zero]
-    exact bit_t ..
-  · apply g.upper_k.trans
-    simp only [h.cap (diag_box hr), Duo.model, Duo.cap_X, Duo.cap_Y, Duo.cap_Z, Duo.cap_D,
-      Duo.cap_A, Duo.cap_B, Duo.cap_C, Duo.cap_H, Block.det, a, q, x, zero_pow (by decide : 2 ≠ 0),
-      sub_zero]
-    exact bit_k ..
+  refine (add_le_add (mul_le_mul_of_nonneg_left g.upper_t (by norm_num : (0 : ℝ) ≤ 2))
+    g.upper_k).trans ?_
+  simp only [h.cap (diag_box hr), Duo.cap_X, Duo.cap_Y, Duo.cap_Z, Duo.cap_D,
+    Duo.cap_A, Duo.cap_B, Duo.cap_C, Duo.cap_H, Block.det, a, q, x, zero_pow (by decide : 2 ≠ 0),
+    sub_zero]
+  exact bit_upper ..
 
-theorem diag_t (hu : (diag S).Has u) : (v u).ExactT := by
-  refine le_antisymm (h.good (diag_box hu)).lower_t ?_
-  rw [h.cap (diag_box hu)]
-  refine Cube.compare
-    (f := fun u => (v u).t)
-    (g := fun u => u.cap .D)
-    ?_
-    (fun u _ c => c.cap u .D)
-    ?_
-    (fun e => (h.corners e).1)
-    hu
-  · exact fun _ _ c x y z => (h.step c (diag_box x) (diag_box y) (diag_box z)).mid_t
-  · refine ⟨1, fun u a => ?_⟩
-    have b := diag_box a
-    have l := ((h.good b).upper_t.trans (min_le_right ..))
-    rw [h.cap b] at l
-    exact (sub_le_self _ (b.nonneg _)).trans (l.trans (b.cap_le _))
-
-theorem diag_k (hu : (diag S).Has u) : (v u).ExactK := by
-  refine le_antisymm (h.good (diag_box hu)).lower_k ?_
-  rw [← (show (v u).r .D = (v u).t from h.diag_t hu), h.cap (diag_box hu), add_comm (u.cap .D),
-    ← le_sub_iff_add_le]
-  refine Cube.compare
-    (f := fun u => (v u).k)
-    (g := Duo.model) ?_
-    (fun u _ c => c.model u)
-    ?_
-    (fun e => (h.corners e).2)
-    hu
-  · exact fun _ _ c x y z => (h.step c (diag_box x) (diag_box y) (diag_box z)).mid_k
-  · refine ⟨3, fun u a => ?_⟩
-    have b := diag_box a
-    have l := ((h.good b).upper_k.trans (min_le_left ..))
-    rw [h.cap b] at l
-    linarith only [l, b.cap_le .B, b.cap_le .H, b.model]
+/-- The two lower bounds have nonnegative errors, so it suffices to bound their sum. -/
+theorem diag_exact (hu : (diag S).Has u) : (v u).ExactT ∧ (v u).ExactK := by
+  let err (r : Duo) :=
+    2 * (v r).t + (v r).k - (r.cap .D + (r.cap .X + r.cap .Y + r.cap .Z))
+  have bound : err u ≤ 0 := by
+    refine Cube.maximum (f := err) ?_ ?_ (fun e => sub_nonpos.mpr (h.corners e)) hu
+    · intro r d c a b e
+      have step := h.step c (diag_box a) (diag_box b) (diag_box e)
+      dsimp only [err]
+      linarith only [step.mid_t, step.mid_k, c.cap r .D, c.cap r .X, c.cap r .Y, c.cap r .Z]
+    · refine ⟨4, fun r a => ?_⟩
+      have b := diag_box a
+      have t := (h.good b).upper_t.trans (min_le_right ..)
+      have k := (h.good b).upper_k.trans (min_le_left ..)
+      rw [h.cap b] at t k
+      dsimp only [err]
+      linarith only [t, k, b.cap_le .Z, b.cap_le .B, b.cap_le .H, b.nonneg .D,
+        b.nonneg .X, b.nonneg .Y, b.nonneg .Z]
+  have b := diag_box hu
+  have t := (h.good b).lower_t
+  have k := (h.good b).lower_k
+  rw [h.cap b] at t k
+  simp only [Values.ExactT, Values.ExactK, h.cap b]
+  unfold err at bound
+  constructor <;> linarith only [t, k, bound]
 
 /-! ## Propagation -/
 
@@ -320,7 +294,7 @@ theorem t_eq (hu : u.In S) (hs : u.Small 3) : (v u).t = u.cap .D := by
   rw [show (3 : ℝ) = 1 + 2 by norm_num] at hs
   refine Duo.propagate le_rfl
     (P := fun u => (v u).ExactT)
-    (fun _ b d => h.diag_t (diag_has b d))
+    (fun _ b d => (h.diag_exact (diag_has b d)).1)
     ?_ hu hs
   intro r d c a x y z
   have b := a.add c.mem
@@ -330,7 +304,8 @@ theorem exact_k (hu : u.In S) (hs : u.Small 5) : (v u).ExactK := by
   have le : (1 : ℝ) ≤ 3 := by norm_num
   rw [show (5 : ℝ) = 3 + 2 by norm_num] at hs
   refine
-    Duo.propagate le (P := fun u => (v u).ExactK) (fun _ b d => h.diag_k (diag_has b d)) ?_ hu hs
+    Duo.propagate le (P := fun u => (v u).ExactK)
+      (fun _ b d => (h.diag_exact (diag_has b d)).2) ?_ hu hs
   intro r d c a x y z mid
   have b := a.add c.mem
   have f := b.add c.mem
