@@ -106,7 +106,7 @@ def second (f : ℝ → ℝ) (x : ℝ) := f (x + width) + f (x - width) - 2 * f 
 def multiplier (s : ℂ) := Complex.exp (s * width) + Complex.exp (-(s * width)) - 2
 
 /-- Multiplying the symbol by the exponential gives the square of its
-difference from one. In the right half - plane the exponential has norm greater than one. -/
+difference from one. In the right half-plane the exponential has norm greater than one. -/
 lemma multiplier_ne (hs : 0 < s.re) : multiplier s ≠ 0 := by
   let z := Complex.exp (s * width)
   have hne : z ≠ 1 := by
