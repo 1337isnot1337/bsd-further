@@ -228,9 +228,12 @@ private theorem plan
   filter_upwards [t.eventually (eventually_ge_atTop n)] with k hk
   exact Nat.dvd_factorial npos hk
 
-public theorem specialization : SpecializeThm where
-  specialize hd hg hP _ H _ _ hr h' := by
-    obtain ⟨q, hq⟩ := plan (H := H) hP hg.ball
-    exact ⟨_, q.good hr h' hd hg, hq⟩
+public theorem specialize_at [D.Core] [D.C.Linear KB] [D.C.Compatible KB] [FreeUl H]
+    {R Vis} (hd : d.Good L) (hg : Calibrated L d g s R p) (hP : CanPad d g Vis)
+    {Z' : Type*} {s' : Z' → ℍ} {r : κ → Z' → Z}
+    (hr : ∀ z, Tendsto (fun k => s (r k z)) H (𝓝 (s' z))) (h' : ∀ z, s' z ≠ 0) :
+    ∃ q : c.Germ κ, q.Good r H s' ∧ ∀ k, Vis (q.unary k) := by
+  obtain ⟨q, hq⟩ := plan (H := H) hP hg.ball
+  exact ⟨_, q.good hr h' hd hg, hq⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C12.CalBase

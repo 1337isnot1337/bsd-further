@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Split
 public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.LimitSig
-public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.LimitService
+import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Limit
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.ZeroEnergy
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Prefix
@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Build.Prefix
 /-! # Horizontal limit: assembly -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Build
-open Sheet Diag
+open Sheet Diag Filter Topology
 
 namespace Route.Landing
 variable
@@ -38,11 +38,28 @@ private theorem final
 end Route.Landing
 
 public theorem horizontal
-    [Deg.CompareLimit] [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [Realize.PadLimitService.{0, 1}]
-    : HorizontalTask := by
-  constructor
-  intro _ G hG W T D D' _ _ _ _ _ _ _ _ _ _ _ Φ _ hpad F _ _ ι U _ L _ _ R u hu M _ _ reps hr N _ _
-    R' ν hf β l X w e E hn v hv central hrz hc
+    [Deg.CompareLimit] [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}]
+    [UPTheory]
+    {G : QGroup}
+    {W T D D' : Coh} [W.Here] [T.Here] [D.Here] [D'.Here] [W.Linear KB] [T.Linear KB] [D.Linear KB]
+    [D'.Linear KB] [D'.G.Linear ℂ] [D'.G.Compatible ℂ] [D'.G.Tower KB ℂ]
+    {Φ : CoreAction W G} [Φ.Optimal]
+    {F : W.Strong T} [F.Here] [F.Linear KB]
+    {ι : Type 1} {U : Ultrafilter ι} [FreeUl U]
+    {L : Joint U T D} [Shifted L] [L.Linear KB]
+    {R : Rig F L Φ} {u : Ultrafilter ℕ} (hu : (u : Filter ℕ) ≤ atTop)
+    {M : Joint u D D'} [Shifted M] [M.Linear KB]
+    {N : Joint (fubiniOn u (fun _ => U) Prod.mk) T D'} [Shifted N] [N.Linear KB]
+    {R' : Rig F N Φ} {ν : Coh.Limit.Flatten Prod.mk (fun _ => T) (fun _ => L) M N}
+    (hf : Rig.Flat ν (fun _ => R) R')
+    {β : Beta} {l : M.g.UPLink} {X : ℕ → D.G.Ob} {w : ∀ i, Plane β (X i)} {e E}
+    (hn : Plane.Net u w e E)
+    {v} (hv : Plane.Vertical l w v)
+    (central : Prop)
+    (hrz : ∀ i, (w i).Realizable (e i) R central) (hc : central → E = 0 ∧ Plane.Vanish u w)
+    : ∃ r : Realize G F N PProbe,
+      r.Valid l.tgt ∧ r.Agrees v.words PProbe.translate
+        ∧ (central → r.Final v.words PProbe.translate ∧ r.Padded R' l.tgt v.words.distinguish) := by
   obtain rfl := hv.src
   have : FreeUl u := FreeUl.of_nat hu
   have : FreeUl (jointU u U) := fubiniOn.free ν.inj
@@ -50,7 +67,7 @@ public theorem horizontal
   let b : Route β G F L M := ⟨hu, _, w, e, E, hn, l, v, hv, r, vis, hsim⟩
   obtain ⟨s⟩ := b.exists_landing ν
   refine ⟨s.r, s.valid, s.agrees, fun h => ⟨s.final (hc h).1 (hc h).2, ?_⟩⟩
-  refine Realize.PadLimitService.padded hf
+  refine Realize.Pad.padded hf
     (fun i => (hsim i).valid)
     s.valid s.flat
     (fun i => hp i h)

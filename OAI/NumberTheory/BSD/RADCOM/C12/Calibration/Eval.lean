@@ -68,16 +68,5 @@ def stage (M : Limit H (fun _ => W) D) : BasisStage T D a I Z' where
 
 end Germ
 
-class EvalThm : Prop where
-  eval
-    [Sheet.UPTheory]
-    (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
-    {W D : Coh} [W.Core] [D.Core] [W.Linear KB] [D.Linear KB]
-    {κ : Type 1} {H : Ultrafilter κ} [FreeUl H]
-    (M : Limit H (fun _ => W) D) [M.Linear KB]
-    {a : ℕ} {I : Type} [Fintype I]
-    {Z Z' : Type 1} {c : CalBase W a I Z} {p : c.Germ κ} {r : κ → Z' → Z} {s : Z' → ℍ}
-    : p.Good r H s → ∃ e : I → κ → Stencil T c.X, p.Usable r e H ∧ (p.stage r e M).Good s
-
 end CalBase
 end OAI.NumberTheory.BSD.RADCOM.C12

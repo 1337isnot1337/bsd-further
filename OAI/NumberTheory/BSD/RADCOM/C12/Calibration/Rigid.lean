@@ -46,10 +46,10 @@ private theorem profile
       (mul_le_mul_of_nonneg_left
         ((add_le_add hb (v J (sub.trans inter_subset_right) thick)).trans_eq (add_halves ε)) pos.le)
 
-public theorem rigidity : RigidityThm where
-  rigid hd hg ha hf hs := {
-    call := fun ρ x _ hk _ => (profile hd hg ha hf hs ρ x hk).call
-    put := fun ρ x _ hk _ => (profile hd hg ha hf hs ρ x hk).put
-  }
+public theorem rigid
+    (hd : d.Good L) (hg : g.Sound s) (ha : Accounts L d g)
+    {R σ} (hf : g.FineBound s R) (hs : g.Score s R σ) : Rigid d s σ where
+  call := fun ρ x _ hk _ => (profile hd hg ha hf hs ρ x hk).call
+  put := fun ρ x _ hk _ => (profile hd hg ha hf hs ρ x hk).put
 
 end OAI.NumberTheory.BSD.RADCOM.C12.CalBase

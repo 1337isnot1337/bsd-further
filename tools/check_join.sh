@@ -56,6 +56,10 @@ awk '
     couplingStep=("      (@_root_." $3 ")" in couplingInternal)
     couplingSteps+=couplingStep
     pairSupply=($3==j "C04.PairSupply")
+    padded=($3 ~ /[.]Join[.]Realize[.]PadLimitService[.]/)
+    pads+=padded
+    calbase=(index($3,j "C12.CalBase.")==1)
+    calsteps+=calbase
     threshold=($3 ~ /[.]Join[.]Energy[.]AdvancedEI[.][{]jv0[}]$/)
     thresholds+=threshold
     orchard=($3 ~ /[.]Join[.]Orchard[.](Dynamics|Retention|EnergyInput)[.]/)
@@ -116,6 +120,22 @@ awk '
   # Pair supply uses the angle bound only through Find.navigate and Find.advance.
   pairSupply && /[.]Join[.]HW[.]AR[.]AngleAPI[.]/ { pairAngles++; next }
   END { if (pairAngles!=1) exit 1 }
+  # The horizontal proof already takes the packing and flatness inputs to padded.
+  padded { next }
+  /[.]Join[.]Realize[.]PadLimitService[.]/ { padargs++; next }
+  # Retain the outside arguments to the nine calibration steps in first-use order.
+  # The gauge and rigidity arguments and evaluation share the cube law.
+  calbase {
+    if (/^      [(]@/ && !/[.]Join[.]C12[.]CalBase[.]/) {
+      calinputs++
+      if (!calused[$0]++) calarg[++calcount]=$0
+    }
+    next
+  }
+  /[.]Join[.]C12[.]CalBase[.]/ {
+    if (!calargs++) for (i=1; i<=calcount; i++) print calarg[i]
+    next
+  }
   # The swing and variation proofs apply the exact threshold bound directly.
   # Law.assemble now takes Clearance directly. Extraction uses the frame lemmas.
   orchard || law || frame { next }
@@ -160,6 +180,8 @@ awk '
   /[.]RADCOM[.]LowerShort :=$/ { sub(/RADCOM[.]LowerShort/, "RADCOM.ShortRank"); kind++ }
   /[.]Spine[.]lowerShort$/ { sub(/Spine[.]lowerShort/, "Spine.shortRank"); m++ }
   { print }
+  END { if (pads!=1 || padargs!=1) exit 1 }
+  END { if (calsteps!=9 || calinputs!=10 || calcount!=8 || calargs!=7) exit 1 }
   END { if (thresholds!=1 || thresholdargs!=1 || orchards!=3 || laws!=2 || frames!=5 || frameargs!=5 || toolargs!=1 || swingargs!=1) exit 1 }
   END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
 ' "$work/upstream" > "$work/providers"
@@ -177,8 +199,9 @@ BEGIN {
     "MakeLens MakeBatch CloseBatches SlotTheory GatewayService Assembly " \
     "PPTheory Inking HasCollages Geo.HasTowers HasPortfolios Harness.Theory Platen", removed, " ")
   for (i=1; i<=n; i++) internal["      (@_root_." prefix removed[i] ")"]=1
-  n=split("PaletteProvider Ferry.Unload Ferry.Bridge", ferry, " ")
-  for (i=1; i<=n; i++) internal["      (@_root_." join "C11." ferry[i] ")"]=1
+  n=split("PaletteProvider Ferry.Unload Ferry.Bridge Build.SequenceTask VerticalTask " \
+    "Build.HorizontalTask Build.SealTask BToC", c11, " ")
+  for (i=1; i<=n; i++) internal["      (@_root_." join "C11." c11[i] ")"]=1
 }
 function expand(arg,    i) {
   if (arg in internal) {
@@ -213,7 +236,7 @@ index($1, "public theorem " join)==1 {
   }
 }
 { print }
-END { if (dropped!=32 || room!=2 || spine!=18 || stage!=11) exit 1 }
+END { if (dropped!=37 || room!=2 || spine!=18 || stage!=20) exit 1 }
 ' "$work/providers" > "$work/packets"
 # Only prices need the jet law. Casting uses basic bounds, and machine theory already takes it.
 echo "Expanding the packet transport argument in eleven consumers."

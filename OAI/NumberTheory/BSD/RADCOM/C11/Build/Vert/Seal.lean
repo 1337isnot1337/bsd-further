@@ -21,7 +21,7 @@ variable
   {M : Joint u D D'} {F : W.Strong T} {ι : Type 1} {U : Ultrafilter ι}
   {N : Joint U T D'} {β : Beta} {l : M.g.UPLink} {X : ℕ → D.G.Ob}
 
-structure Seal
+public structure Seal
     (l : M.g.UPLink)
     (w : ∀ i, Plane β (X i)) (e : ℕ → β.Euler (Fin 2)) (E : β.Euler (Fin 2)) (v : Plane β l.tgt)
     (r : Realize G F N PProbe)
@@ -295,7 +295,7 @@ theorem cyl [FreeUl u] (p : I → PProbe) (hz : p ∘ s ∘ Sum.inr = 0)
 
 end Splits
 
-theorem finish [FreeUl u] : v.WithGood E where
+public theorem finish [FreeUl u] : v.WithGood E where
   law := {
     law := h.vertical.law
     columns := h.vertical.columns
@@ -319,14 +319,4 @@ theorem finish [FreeUl u] : v.WithGood E where
     exact (h.vertical.eiLimit h.net c tendsto_const_nhds).good (h.net.tight _ c.card)
 
 end Seal
-end OAI.NumberTheory.BSD.RADCOM.C11.Build
-
-namespace OAI.NumberTheory.BSD.RADCOM.C11.Build
-
-public theorem sealTask : SealTask where
-  finish := by
-    intro _ u hu G W T D D' _ _ _ _ _ _ _ M F ι U N β l X w e E hn v hv r hr ha
-    let := FreeUl.of_nat hu
-    exact (Seal.mk hn hv hr ha).finish
-
 end OAI.NumberTheory.BSD.RADCOM.C11.Build

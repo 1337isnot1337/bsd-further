@@ -85,7 +85,6 @@ public theorem launch [SectionBasic] [Projection.Service] : Launch where
       P,
       shades_nonempty K,
       h.sample,
-      fun n => (h.valid n).strict,
       fun n => (h.desk n).guard,
       h.loss (tendsto_natCast_atTop_atTop.comp inf) proj
     ⟩

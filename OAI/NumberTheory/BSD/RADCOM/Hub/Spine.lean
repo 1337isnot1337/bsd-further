@@ -97,7 +97,7 @@ theorem calibrate
               c.Valid R := by
   obtain ⟨r, rfl, _⟩ := room
   obtain ⟨_, _, _, _, _, _, _, _, _, rig, β, A, hb, hA, guard⟩ := C10.Spine.realize hp δ hG r
-  exact C11.Stage.realize hG pad δ rig ha hb hA guard
+  exact C11.Stage.realize pad δ rig ha hb hA guard
 
 /-! ### Spine -/
 
