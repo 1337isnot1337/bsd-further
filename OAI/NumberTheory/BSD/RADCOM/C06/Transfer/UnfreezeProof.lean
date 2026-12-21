@@ -51,7 +51,7 @@ private theorem back_sequences
 
 end
 
-public theorem unfreeze [UPTheory] [MachineTheory] [PacketRF.Transport] : Unfreeze where
+public theorem unfreeze [UPTheory] [MachineTheory] [JetLaw] : Unfreeze where
   tower := by
     intro T _ W _ _ _ _ _ _ P _ E K s B Y good step pad init
     let U := hyperfilter ℕ

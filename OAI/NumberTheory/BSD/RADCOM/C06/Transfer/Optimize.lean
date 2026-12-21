@@ -99,7 +99,7 @@ theorem compact
     exact hi
 
 theorem convex
-    [PacketRF.Transport] [T.Laws] [W.Scaled]
+    [JetLaw] [T.Laws] [W.Scaled]
     {x y : Cash E M.Q} {a d : ℝ}
     (hx : x ∈ pool P E T b M) (hy : y ∈ pool P E T b M) (ha : 0 ≤ a) (hd : 0 ≤ d) (he : a + d = 1)
     : a • x + d • y ∈ pool P E T b M := by
@@ -112,7 +112,8 @@ theorem convex
   have h := qa.plus rd
   rw [one_mul, one_mul, he] at h
   refine
-    ⟨_, _, h, (hm.right b.closed hq.typed A).plus (hn.right b.closed hr.typed D) b.closed qa rd, ?_⟩
+    ⟨_, _, h, (hm.right b.closed hq.typed A).plus
+      (hn.right b.closed hr.typed D) b.closed qa.toCore rd.toCore, ?_⟩
   funext j
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   rcases cases_ticket P b M j with ⟨p, hp, rfl⟩ | zero
@@ -121,7 +122,7 @@ theorem convex
   · simp [zero]
 
 theorem dominates
-    [UPTheory] [CashCompact] [PacketRF.Transport] [PacketRF.Pricing] [T.Laws] [W.Scaled]
+    [UPTheory] [CashCompact] [JetLaw] [PacketRF.Pricing] [T.Laws] [W.Scaled]
     {C : Controls E} (H : Facility W P C)
     (hp : PromoAt T W P E b M)
     : ∀ x ∈ attainable W P E M, ∃ y ∈ pool P E T b M, y ≤ x := by
@@ -144,7 +145,7 @@ theorem dominates
 end Optimize
 
 theorem optimize
-    [UPTheory] [MachineTheory] [Seed] [CashCompact] [PacketRF.Transport] [PacketRF.Pricing]
+    [UPTheory] [MachineTheory] [Seed] [CashCompact] [JetLaw] [PacketRF.Pricing]
     : Optimize where
   optimize := by
     intro T _ W _ _ _ _ _ _ P _ E K b M q good hp init

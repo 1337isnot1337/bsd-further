@@ -23,7 +23,7 @@ open Sheet PP Connectivity
 
 variable {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
 
-variable [PacketRF.Transport] [WallDetTheory] {d : State W P E}
+variable [WallDetTheory] {d : State W P E}
 
 private theorem cost (M : Meter W) (h : d.Valid 1) {D} (width : Width D) (t)
     : (d.atWidth M D).cost t = (d.ob D).rk * (d.play M).cost t := by

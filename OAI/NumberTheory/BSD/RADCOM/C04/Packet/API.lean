@@ -1,17 +1,17 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Ops
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.MarkBasic
 
 /-!
-# Derived API for transport
+# Typed packets and isomorphisms
 -/
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.PacketRF
 open Sheet Arr
 
-variable {W U : Coh} {P : GoodSet} {E : Curve} {s : Finset ℕ} {c c' K : ℝ} {T : Tower}
+variable {W : Coh} {P : GoodSet} {E : Curve} {s : Finset ℕ} {c : ℝ}
 
 lemma Core.typed [W.Zonal] [W.RRegular P] {q : PacketRF W P E} (h : q.Core s c) :
     q.Typed s :=
@@ -34,36 +34,5 @@ lemma Iso.symm (i : q.Iso s q' f) (t : q.Typed s) (t' : q'.Typed s) :
     exact inf_eq_left.mpr (t.le a v ..)
 
 end Agreement
-
-variable [Transport] [W.Coords] [W.RRegular P]
-  {q q' : PacketRF W P E} {f : HMat ℕ → (W.R P).Arr}
-  {G D} {m m' : MarkMap T (W.R P)}
-
-lemma Full.plus (h : q.Full s c K) (h' : q'.Full s c' K) :
-    (q.plus q').Full s (c + c') K where
-  toBasic := h.toBasic.plus h'.toBasic
-  K_nonneg := h.K_nonneg
-  priceBound _ r := by
-    rw [h.price_plus h'.toBasic r, add_mul]
-    exact add_le_add (h.priceBound r) (h'.priceBound r)
-
-lemma Full.right (h : q.Full s c K) (Y : W.N.Ob) :
-    (q.right Y).Full s (c * Y.rk) K where
-  toBasic := h.toBasic.right Y
-  K_nonneg := h.K_nonneg
-  priceBound _ r := by
-    rw [h.price_right Y r, mul_right_comm]
-    exact mul_le_mul_of_nonneg_right (h.priceBound r) Y.rk_nonneg
-
-variable [RFTransport] [U.Coords] [U.RRegular P]
-  (F : W.Strong U) [F.Coords]
-
-lemma Basic.map (h : q.Basic s c) : (q.map F).Basic s c :=
-  (Transport.basic_map_iff F h.typed).mpr h
-
-lemma Full.map (h : q.Full s c K) : (q.map F).Full s c K where
-  toBasic := h.toBasic.map F
-  K_nonneg := h.K_nonneg
-  priceBound _ r := (h.price_map F r).le.trans (h.priceBound r)
 
 end OAI.NumberTheory.BSD.RADCOM.PacketRF

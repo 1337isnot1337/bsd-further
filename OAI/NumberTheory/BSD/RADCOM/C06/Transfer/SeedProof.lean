@@ -12,7 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateLimit
 namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 open Sheet Filter
 
-public theorem seed [UPTheory] [PacketRF.Transport] : Seed where
+public theorem seed [UPTheory] [JetLaw] : Seed where
   start := by
     intro W _ _ P _ E C K q H init
     have hq : Seed.Chorus q 1 K := ⟨zero_le_one, fun s => (init s).1, fun s => (init s).2⟩

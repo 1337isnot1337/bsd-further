@@ -159,7 +159,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ReceiveProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.TransferProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.ShorteningProof
-import OAI.NumberTheory.BSD.RADCOM.C04.Packet.TransportProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Provider
 import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Provide
 import OAI.NumberTheory.BSD.RADCOM.C04.Search.Proof
@@ -830,7 +829,7 @@ theorem Join.C04.Construction : C04.Construction :=
     C04.Diagonal.Duo.Panel.providePanelTheory C04.Diagonal.provideThreePoint
     C04.Diagonal.Kite.provideThinGain C04.Diagonal.provideArcTheory Coh.provideSaturation
     Coh.Ink.provideCompactness Positive.Theory.positiveLemma Join.Coh.ReturnTheory
-    PacketRF.transport Sep.keep
+    Sep.keep
 
 theorem Join.LitMult.Arithmetic : LitMult.Arithmetic :=
   from_providers LitMult.arithmetic cubeLaw Join.Curve.WidthRank
@@ -862,7 +861,7 @@ theorem Join.C06.Transfer.MachineTheory : @C06.Transfer.MachineTheory Sheet.upTh
     Join.Coh.Limit.DiagTheory Join.Coh.ReturnTheory Coh.coordTheory rLimitTheory
     Join.RestrictionTheory rfUITheory slotCompletion Join.SlotTheory Coh.kdTheory
     Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory Join.ST.UpgradeService
-    Join.C08.PhasePriceTheory Join.JetLaw PacketRF.transport Join.PacketRF.Pricing
+    Join.C08.PhasePriceTheory Join.JetLaw Join.PacketRF.Pricing
 
 theorem Join.Pen.Laws : Pen.Laws := from_providers Pen.laws Pen.steps
 
@@ -926,8 +925,8 @@ theorem Join.C06.Stage : C06.Stage :=
     Join.LitMult.Arithmetic Curve.Kernel.widthKernel Join.Curve.RR cubeLaw AG.Kernel.divLES
     Join.Curve.WidthRank C06.Transfer.by_rounds C06.Transfer.promotion C06.Transfer.supplier
     C06.PP.tensor_theory Builder.whiskering_available C06.Transfer.studio
-    C06.Transfer.sight C06.Transfer.casting PacketRF.transport Join.JetLaw Join.WallDetTheory
-    C06.Transfer.foundation C06.Transfer.propagation Join.PacketRF.Pricing
+    C06.Transfer.sight C06.Transfer.casting Join.WallDetTheory
+    C06.Transfer.foundation Join.JetLaw C06.Transfer.propagation Join.PacketRF.Pricing
     C06.Transfer.Grading.service wall_theory C06.Transfer.use_press
     Join.C05.Coupling C06.Diagonal.first wall_freeze_theory wall_ray_theory
     Join.C06.Transfer.MachineTheory C06.Transfer.optimize C06.Transfer.seed
@@ -962,7 +961,7 @@ theorem Join.PhaseRF.PushThm : @PhaseRF.PushThm Coh.Place.Evaluation.eval :=
 theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
   from_providers C07.stage Coh.Place.Evaluation.eval Trials.Rig.rawThm Trials.Rig.supplyThm
     Join.Trials.BatchService C06.Transfer.unfreeze Sheet.upTheory
-    Join.C06.Transfer.MachineTheory PacketRF.transport Join.JetLaw PacketRF.vMarkSeed
+    Join.C06.Transfer.MachineTheory Join.JetLaw PacketRF.vMarkSeed
     Join.Pen.Laws Join.WallDetTheory PacketRF.shortening wall_theory
     Trials.Rig.builtThm Trials.Rig.readThm Trials.provideDecoder Trials.Rig.calibrationThm
     PhaseV.provideCalibrationTheory Join.PhaseV.MaskTheory Eul.gramTheory Trials.Rig.loopThm
@@ -1071,7 +1070,7 @@ theorem Join.C13.Stage : C13.Stage :=
     Join.Tower.BaseMultAPI Join.Pen.Laws Pen.wordService Join.Coh.HorizontalAPI
     Mix.EnergySlope.energyService Pen.steps Mix.transferAPI C13.Match.comparison
     Join.LitMult.Arithmetic Join.Coh.HWallsAPI C13.translate C13.Trial.finish
-    C13.Opening.openBank provideSlotAffine Join.SlotTheory rfTransport PacketRF.transport
+    C13.Opening.openBank provideSlotAffine Join.SlotTheory rfTransport
     Join.JetLaw Join.PacketRF.Pricing PacketRF.RetrofitProof.provide PacketRF.shortening
     wall_theory Join.WallDetTheory VMark.verticalTheory Join.VMark.JointTheory
     Join.VMark.PECTheory C13.Center.provide C13.Trial.geometry Join.Cones.LoomTheory

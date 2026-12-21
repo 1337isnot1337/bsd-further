@@ -65,7 +65,7 @@ variable [C.Length] {M : Meter W} {cash : Cash E M.Q}
 namespace Origin
 variable {x : Movie d E}
 
-theorem sum [PacketRF.Transport] (h : x.Origin M cash) (s₁ : x.Star M cash S) (s₂ : x.Star M cash T)
+theorem sum [JetLaw] (h : x.Origin M cash) (s₁ : x.Star M cash S) (s₂ : x.Star M cash T)
     : x.Star M cash (S ⊞ T) := by
   have b₁ (s) : (x.window S s).Basic s S.rk := s₁.valid.basic s
   have b₂ (s) : (x.window T s).Basic s T.rk := s₂.valid.basic s
@@ -80,7 +80,7 @@ theorem sum [PacketRF.Transport] (h : x.Origin M cash) (s₁ : x.Star M cash S) 
   · rw [Ob.rk_plus, add_smul, ← s₁.cost, ← s₂.cost]
     funext j
     cases j with
-    | price s r v => exact ((plus s).price_iso (t s) (i s) v).trans ((b₁ s).price_plus (b₂ s) v)
+    | price s r v => exact ((plus s).price_iso (i s) v).trans ((b₁ s).price_plus (b₂ s) v)
     | pp t => exact x.cost_plus M S T t
     | dummy => exact (zero_add _).symm
 

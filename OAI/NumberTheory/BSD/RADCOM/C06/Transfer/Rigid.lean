@@ -52,7 +52,7 @@ theorem State.Valid.cash_zero (h : d.Valid 0) (M : Meter W) : d.cash M = 0 := by
     obtain ⟨s, X, v, e⟩ := (Lane.valid l.1).occurs.exists
     rw [e, h.rk v, zero_mul, zero_mul]
 
-variable [PacketRF.Transport] [W.Scaled]
+variable [JetLaw] [W.Scaled]
 
 theorem State.Valid.normalized (h : d.Valid a) (hc : cash ∈ attainable W P E M)
     : ∃ x ∈ attainable W P E M, d.cash M = a • x := by

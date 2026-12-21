@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Valid
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Ops
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FunctorsLinear
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.StrongLinear
@@ -144,7 +144,7 @@ lemma across_push [RFTransport] (v : VMark T h W P) (f : W.Strong U) [f.Coords] 
   axes _ _ _ _ _ _ := rfl
 
 section
-variable [T.Laws] [PacketRF.Transport] {v : VMark T h W P}
+variable [T.Laws] [JetLaw] {v : VMark T h W P}
 
 lemma valid_right (hv : v.Valid y c K) (N : W.N.Ob) :
     (v.right N).Valid y (c * N.rk) K :=

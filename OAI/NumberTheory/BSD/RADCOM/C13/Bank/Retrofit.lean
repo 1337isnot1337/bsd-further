@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Map
 public import OAI.NumberTheory.BSD.RADCOM.C13.Bank.Base
@@ -189,7 +190,7 @@ theorem dyad {I} (hI : I ⊆ Y d) (n S) :
   exact packet h ha (hI k.2) _ _
 
 omit ha in
-public theorem ok_model [W.TorComplete] [PacketRF.RetrofitTheory] [PacketRF.Transport] :
+public theorem ok_model [W.TorComplete] [PacketRF.RetrofitTheory] [JetLaw] :
     Model (model h) s.q d K (Vertical.base v o) o.J where
   eq := ⟨spectator h, rfl, rfl⟩
   full := full h

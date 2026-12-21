@@ -214,10 +214,39 @@ index($1, "public theorem " join)==1 {
 }
 { print }
 END { if (dropped!=32 || room!=2 || spine!=18 || stage!=11) exit 1 }
-' "$work/providers" > "$work/original"
+' "$work/providers" > "$work/packets"
+# Only prices need the jet law. Casting uses basic bounds, and machine theory already takes it.
+echo "Expanding the packet transport argument in eleven consumers."
+awk '
+BEGIN {
+  r = "OAI.NumberTheory.BSD.RADCOM."
+  j = r "Join."
+  arg = "      (@_root_." j "JetLaw)"
+}
+$1 == "public" && $2 == "theorem" {
+  drop = ($3 == j "PacketRF.Transport")
+  if (drop) ++definitions
+}
+drop {
+  if ($0 == "  @_root_." r "PacketRF.transport") ++providers
+  if ($0 == arg) ++proofs
+  next
+}
+$0 == "      (@_root_." j "PacketRF.Transport)" {
+  ++uses
+  if (prev == "  @_root_." r "C06.Transfer.casting") ++casting
+  else if (prev == arg) ++duplicates
+  else print arg
+  next
+}
+{ prev = $0; print }
+END {
+  if (definitions != 1 || providers != 1 || proofs != 1 || uses != 11 || casting != 1 || duplicates != 1) exit 1
+}
+' "$work/packets" > "$work/original"
 case "${2:-}" in
   --wiring)
-    echo "Abstract wiring only. No upstream mathematical proofs checked."
+    echo "Abstract wiring only. Imports, provider visibility, upstream proofs and the endpoint are unchecked."
     awk -f tools/join_signatures.awk "$work/original" > "$work/Signatures.lean"
     lean "${args[@]}" -R "$work" -o "$work/Signatures.olean" "$work/Signatures.lean"
     printf 'module\npublic import Signatures\nimport Mathlib\n' > "$work/Compare.lean"
