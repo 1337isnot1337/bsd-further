@@ -405,6 +405,20 @@ private theorem weight_enumeration (S : Finset ℕ) {k : ℕ} (h : S.card = k)
       rfl
     _ = _ := sum_map _ _ _
 
+/-- At fixed total energy, a matching that can only lower energy
+and lowers it strictly at each changed entry must fix every entry.
+We use this first for individual modes and then for whole states. -/
+private theorem matching_rigid {ι α : Type*} [Fintype ι] (w : α → ℕ) {x y : ι → α}
+    (step : ∀ i, x i = y i ∨ w (y i) < w (x i))
+    (total : ∑ i, w (x i) ≤ ∑ i, w (y i)) : x = y := by
+  funext i
+  refine (step i).resolve_right fun h ↦ total.not_gt ?_
+  apply sum_lt_sum _ ⟨i, mem_univ i, h⟩
+  intro j _
+  rcases step j with e | lt
+  · exact (congrArg w e.symm).le
+  · exact lt.le
+
 /--
 In any nonzero Pascal minor, either the occupation sets coincide or the
 column occupation has strictly smaller energy than the row occupation.
@@ -415,30 +429,24 @@ theorem eq_or_weight_lt_of_pascalMinor_ne_zero {I J : Finset ℕ} (h : pascalMin
   by_cases hc : J.card = I.card
   · simp only [pascalMinor, stateMinor, dite_eq_left hc, Matrix.det_apply', Matrix.of_apply] at h
     obtain ⟨σ, _, hσ⟩ := exists_ne_zero_of_sum_ne_zero h
-    have hle (i : Fin I.card) : J.orderEmbOfFin hc i ≤ I.orderEmbOfFin rfl (σ i) := by
-      by_contra! hn
-      have hz :=
-        prod_eq_zero (s := univ) (mem_univ i)
-          (f := fun j : Fin I.card ↦
-            (((I.orderEmbOfFin rfl (σ j)).choose (J.orderEmbOfFin hc j)) : ℤ))
-          (by simp [Nat.choose_eq_zero_of_lt hn])
-      exact hσ (by simp [hz])
-    by_cases heq : ∀ i, J.orderEmbOfFin hc i = I.orderEmbOfFin rfl (σ i)
-    · left
-      symm
-      apply eq_of_subset_of_card_le _ hc.ge
-      intro n hn
-      obtain ⟨i, hi⟩ := (J.orderIsoOfFin hc).surjective ⟨n, hn⟩
-      have hi' : J.orderEmbOfFin hc i = n := congrArg Subtype.val hi
-      rw [← hi', heq]
-      exact I.orderEmbOfFin_mem rfl _
-    · right
-      push Not at heq
-      obtain ⟨i, hi⟩ := heq
-      rw [weight_enumeration J hc, weight_enumeration I rfl,
-        ← Equiv.sum_comp σ (fun j ↦ 2 * I.orderEmbOfFin rfl j + 1)]
-      apply sum_lt_sum (fun j _ ↦ by have := hle j; omega)
-      exact ⟨i, mem_univ i, by have := hle i; omega⟩
+    let x (i : Fin I.card) := I.orderEmbOfFin rfl (σ i)
+    let y (i : Fin I.card) := J.orderEmbOfFin hc i
+    have step (i) : x i = y i ∨ 2 * y i + 1 < 2 * x i + 1 := by
+      have ne : ((x i).choose (y i) : ℤ) ≠ 0 :=
+        prod_ne_zero_iff.mp (right_ne_zero_of_mul hσ) i (mem_univ i)
+      have : y i ≤ x i := le_of_not_gt fun hlt ↦ ne (by simp [Nat.choose_eq_zero_of_lt hlt])
+      omega
+    refine or_iff_not_imp_right.mpr fun hn ↦ ?_
+    have le := le_of_not_gt hn
+    rw [weight_enumeration J hc, weight_enumeration I rfl,
+      ← Equiv.sum_comp σ (fun i ↦ 2 * I.orderEmbOfFin rfl i + 1)] at le
+    have eq : x = y := matching_rigid (fun n ↦ 2 * n + 1) step le
+    symm
+    refine eq_of_subset_of_card_le ?_ hc.ge
+    intro n hn
+    obtain ⟨i, hi⟩ := (J.orderIsoOfFin hc).surjective ⟨n, hn⟩
+    have e : x i = n := (congrFun eq i).trans (congrArg Subtype.val hi)
+    exact e ▸ (show x i ∈ I from I.orderEmbOfFin_mem rfl (σ i))
   · simp [pascalMinor, stateMinor, hc] at h
 
 end Fermion
@@ -451,7 +459,8 @@ section -- Fermion/PascalInverse
 
 Vandermonde and Cauchy--Binet identify the unsigned pairing with the Gram
 matrix of Pascal minors. Energy truncation removes only zero columns from
-each row. Equal-energy blocks of the Pascal matrix are identity matrices.
+each row. A permutation preserves total energy, so the only nonzero term
+in the Pascal determinant comes from the identity.
 -/
 
 namespace Fermion
@@ -463,28 +472,15 @@ private noncomputable def pascalMatrix (H : ℕ) : Matrix (Label H) (Label H) �
 
 private theorem det_pascalMatrix (H : ℕ) : (pascalMatrix H).det = 1 := by
   classical
-  let w (i : Label H) := weight i.val
-  have ht : (pascalMatrix H).transpose.BlockTriangular w := by
-    intro i j hj
-    change pascalMinor j.val i.val = 0
-    by_contra hn
-    rcases eq_or_weight_lt_of_pascalMinor_ne_zero hn with he | he
-    · simp only [w, he, lt_self_iff_false] at hj
-    · exact he.not_gt hj
-  have hblock (a : ℕ) : ((pascalMatrix H).transpose.toSquareBlock w a) = 1 := by
-    ext i j
-    by_cases he : i = j
-    · subst j
-      rw [Matrix.one_apply_eq]
-      exact pascalMinor_self i.val.val
-    · rw [Matrix.one_apply_ne he]
-      change pascalMinor j.val.val i.val.val = 0
-      by_contra hn
-      rcases eq_or_weight_lt_of_pascalMinor_ne_zero hn with hval | hlt
-      · exact he (Subtype.ext (Subtype.ext hval.symm))
-      · exact hlt.ne (i.property.trans j.property.symm)
-  rw [← Matrix.det_transpose, ht.det]
-  simp [hblock]
+  rw [Matrix.det_apply', sum_eq_single_of_mem 1 (mem_univ _)]
+  · simp [pascalMatrix]
+  intro σ _ hσ
+  by_contra hn
+  have step (i : Label H) : (σ i).val = i.val ∨ weight i.val < weight (σ i).val :=
+    eq_or_weight_lt_of_pascalMinor_ne_zero
+      (prod_ne_zero_iff.mp (right_ne_zero_of_mul hn) i (mem_univ i))
+  have eq := matching_rigid weight step (Equiv.sum_comp σ (fun i ↦ weight i.val)).le
+  exact hσ (Equiv.ext fun i ↦ Subtype.ext (congrFun eq i))
 
 private theorem gram_pairing (H : ℕ)
     : (Matrix.of (fun i j : Label H ↦ pairing i.val j.val))
