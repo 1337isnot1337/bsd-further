@@ -7,10 +7,16 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Close.Limit
 import OAI.NumberTheory.BSD.RADCOM.C10.Close.Seal
+import OAI.NumberTheory.BSD.RADCOM.C10.Bank.Portfolio
+import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Tower
+import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Harness
+import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Limit
+import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Platen
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Flat
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Joint
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
+import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 
 noncomputable section
 set_option autoImplicit false
@@ -38,7 +44,7 @@ variable
   [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)] [Pack.Theory.{0}]
   [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
 
-variable [s.Law] [Inking] [Φ.Total] [Ψ.Total] {N' : Rig F L' ρ}
+variable [s.Law] {N' : Rig F L' ρ}
 
 theorem exists_cover
     (a : Cursor A) (ht : Wired ext ext' t ν) (hN : Rig.Flat ν (fun _ => N) N') (hp : p.Law)
@@ -58,7 +64,7 @@ theorem exists_cover
         .of_neutral (.of_forall fun q => (law q).neutral _)
           ⟨1, .of_forall fun q => le_of_eq (by rw [Coh.r, ((law q).valid.form _).2, (law q).rk])⟩
   obtain ⟨rec', hco, htr⟩ :=
-    Inking.limit hp t m a.advance (fun q => (B.row q).eval) (fun q => (law q).natural)
+    Portfolio.intoRecord hp t m a.advance (fun q => (B.row q).eval) (fun q => (law q).natural)
   refine ⟨⟨m.tgt, r, rec'⟩, ?_, hr.ready hN hv.blank (.of_forall fun q => (law q).ready)⟩
   refine Cover.good (ν := ν) a hp ht.law _ hco hv hm ?_ ?_ (B := B) ?_
   · -- H zero
@@ -84,10 +90,9 @@ end
 /-- Each finite program has a batch in the same joint system. Pass to a cofinal
 portfolio, take the arithmetic ultralimit and flatten it, then apply recovery
 and the spectator theorem. -/
-public theorem closeBatches [HasPortfolios]
+public theorem closeBatches
     [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
     [Pack.Theory.{0}] [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
-    [Harness.Theory] [Inking] [Platen]
     [UPTheory]
     {W V D : Coh} [W.Here] [V.Here] [D.Here] [V.Linear KB] [D.Linear KB]
     {κ : Type} {U : Ultrafilter κ} [FreeUl U]
@@ -99,13 +104,15 @@ public theorem closeBatches [HasPortfolios]
     (h : ∀ (Ω : Samples) (g : Prog s Ω), Nonempty (Batch ext N g)) :
     s.ProvidesSlots F ρ := by
   -- Common choices
-  obtain ⟨I, _, _, _, hp⟩ := HasPortfolios.exists_portfolios s
+  classical
+  let I := Bank.Idx s
   obtain ⟨A, _, a⟩ := exists_cursor I
   obtain ⟨E, eHere, eLinear, K, ks, kl⟩ := exists_joint_exp A D KB
   obtain ⟨L', ⟨ν⟩⟩ :=
     Coh.Limit.FlattenTheory.exists_flatten fubiniOn.inj_prod (fun _ => V) (fun _ => L) K
   have free : FreeUl (fubiniOn A (fun _ => U) Prod.mk) := fubiniOn.free ν.inj
-  obtain ⟨Ψ, h₁, h₂, h₃, h₄, h₅, ⟨t⟩⟩ := Harness.Theory.compose KB Φ K.g
+  let Ψ := K.g.comp ((UP.diag A D.G).comp Φ)
+  let t := harness Φ K.g
   obtain ⟨ext', ht⟩ := exists_wired t ν he
   refine ⟨
     _,
@@ -119,22 +126,24 @@ public theorem closeBatches [HasPortfolios]
     (ν.linear_iff KB).mpr kl,
     Rig.flatten ν (fun _ => N),
     Ψ,
-    h₁,
-    h₂,
-    h₃,
-    h₄,
-    h₅,
+    inferInstance,
+    inferInstance,
+    inferInstance,
+    inferInstance,
+    inferInstance,
     ext',
     ht.law,
     fun g => ?_
   ⟩
   -- At this root
-  obtain ⟨p, hp', i, hi⟩ := hp g.Ω g.prog
+  obtain ⟨T, hT⟩ := Geo.Seed.towers g.prog.geo
+  obtain ⟨i, hi⟩ := Bank.atRoot g.prog T hT
   obtain ⟨R, hr, hn⟩ :=
-    exists_cover a ht (Rig.flat_flatten ν (fun _ => N)) hp' ⟨fun j => (h g.Ω (p.prog j)).some⟩
-  obtain ⟨hr', hl, hs⟩ := hr.finalize_cover
-  obtain ⟨e, he', he''⟩ := Platen.root g hr' hi
-  exact ⟨_, e, _, hl, he', he'', hs, hn⟩
+    exists_cover a ht (Rig.flat_flatten ν (fun _ => N)) (Bank.law s T)
+      ⟨fun j => (h g.Ω _).some⟩
+  have hr' := hr.presses.stageLaw hr.port
+  obtain ⟨e, he', he''⟩ := hr'.extract_root g hi
+  exact ⟨_, e, _, hr.presses.slotsLaw hr.port, he', he'', hr.seated hr', hn⟩
 
 end Close
 

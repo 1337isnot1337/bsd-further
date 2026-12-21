@@ -1,8 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Theory
-import OAI.NumberTheory.BSD.RADCOM.C10.PP.Covariance
-import OAI.NumberTheory.BSD.RADCOM.C10.PP.Nested
+public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Nested
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Padding
 import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 
@@ -208,7 +207,7 @@ theorem padded (wc : c.Weighs X) (wd : d.Weighs X)
   · exact join d₁ β (fun i => hβ (.inr i)) ht he'.symm hd
 
 /-- Controlled invariant values are unique. -/
-theorem unique {F : Ctx (Pins.empty I) → ℝ} (hi : Invariant F) (hc : Controlled F)
+public theorem unique {F : Ctx (Pins.empty I) → ℝ} (hi : Invariant F) (hc : Controlled F)
     (wc : c.Weighs X) (wd : d.Weighs X) : F c = F d := by
   obtain ⟨L,_,u,v,he,h⟩ := exists_common_anchors c.incl.anc d.incl.anc
   let σ := tintNat L
@@ -217,15 +216,5 @@ theorem unique {F : Ctx (Pins.empty I) → ℝ} (hi : Invariant F) (hc : Control
     (fun _ => padded wc wd σ he h)
 
 end Diamond
-
-theorem geometry : Geometry where
-  nested := nested
-  unique := by
-    intro I _ F hi hc X _ c d w v
-    exact Diamond.unique hi hc w v
-
-/-- PP transport and rank laws. -/
-public theorem theory : PPTheory :=
-  theory_of_geometry geometry
 
 end OAI.NumberTheory.BSD.RADCOM.C10.PP

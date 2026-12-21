@@ -7,7 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Outer
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Flatten
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
-public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Assemble
+public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Recovery
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Unary
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.ShotReading
 import OAI.NumberTheory.BSD.RADCOM.C10.Collage.Table

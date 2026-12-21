@@ -52,12 +52,12 @@ private theorem record
   ⟩
 
 public theorem spine
-    [UPTheory] [PPTheory] [TensorPressureTheory]
+    [UPTheory] [TensorPressureTheory]
     [Coh.Limit.Theory.{0}] [OuterTheorem.{0}]
     [Coh.Limit.FlattenTheory.{0, 0, 0}] [BareTheory.{0}]
-    [Inking] [HasCollages] [Coh.ChartTheory]
-    [HasPortfolios] [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
-    [Pack.Theory.{0}] [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}] [Harness.Theory] [Platen]
+    [Coh.ChartTheory]
+    [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
+    [Pack.Theory.{0}] [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
     [Transfer.IntervalTheorems] [BareTheory.{1}] (matcher : Matcher)
     [StageA.GoodStep] [HasPerm.MapService] [GridRich.Service.{0}]
     : Spine := by

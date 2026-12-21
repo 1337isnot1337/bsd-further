@@ -36,17 +36,6 @@ def Controlled (F : Ctx P → ℝ) : Prop :=
 def Reads (F : Ctx P → ℝ) (f : HMat I → ℝ) : Prop :=
   ∀ ⦃c : Ctx P⦄ ⦃X⦄, c.Weighs X → P.Legal X → F c = f X
 
-/-- Geometry input. -/
-structure Geometry : Prop where
-  nested {I : Type} [Finite I] {P : Pins I} {X Y} (h : P.Legal X) (hle : X ≤ Y)
-    : ∃ c d : Ctx P, c.Weighs X ∧ d.Weighs Y ∧ Edge c d
-  unique
-    {I : Type} [Finite I]
-    {F : Ctx (Pins.empty I) → ℝ} (hi : Invariant F) (hc : Controlled F)
-    {X : HMat I} (h : (Pins.empty I).Legal X)
-    {c d : Ctx (Pins.empty I)} (w : c.Weighs X) (v : d.Weighs X)
-    : F c = F d
-
 theorem Edge.pos_left {c d : Ctx P} (e : Edge c d) : c.P.base.PosDef :=
   let ⟨_, _, _, _, _, k, _⟩ := e.witness
   k.base_pos e.pos
@@ -121,42 +110,6 @@ theorem locallyLipschitz_control
   have hx' : X ≤ M (X, Y) := le_add_of_nonneg_right (smul_nonneg (norm_nonneg _) zero_le_one)
   have hy' : Y ≤ M (X, Y) := sub_le_iff_le_add'.mp (Y - X).le_norm_smul_one
   exact (sub_le_sub_left (ha hy (Pins.Legal.mono hy hy') hy') _).trans (h _ _ hx hx')
-
-/-! ## Descent -/
-
-namespace Geometry
-variable (g : Geometry) {f : HMat I → ℝ}
-include g
-
-theorem exists_ctx {X} (h : P.Legal X) : ∃ c : Ctx P, c.Weighs X :=
-  let ⟨c, _, w, _⟩ := g.nested h le_rfl
-  ⟨c, w⟩
-
-theorem anti (hi : Invariant F) (hr : Reads F f) : AntitoneOn f {X | P.Legal X} := by
-  intro X hx Y hy h
-  obtain ⟨_, _, w, v, e⟩ := g.nested hx h
-  rw [← hr w hx, ← hr v hy]
-  exact hi.anti e
-
-theorem ll (hi : Invariant F) (hc : Controlled F) (hr : Reads F f)
-    : LocallyLipschitzOn {X | P.Legal X} f := by
-  obtain ⟨_, hl, hb⟩ := hc
-  refine locallyLipschitz_control (g.anti hi hr) hl fun X Y hx h => ?_
-  obtain ⟨_, _, w, v, e⟩ := g.nested hx h
-  simpa only [hr w hx, hr v (hx.mono h), w.seen, v.seen] using hb _ _ e
-
-/-- Controlled observables on naked contexts descend. -/
-theorem descent {F : Ctx (Pins.empty I) → ℝ} (hi : Invariant F) (hc : Controlled F)
-    : ∃ f, Reads F f ∧ LocallyLipschitzOn {X | (Pins.empty I).Legal X} f := by
-  classical
-  let f (X : HMat I) := if h : (Pins.empty I).Legal X then F (g.exists_ctx h).choose else 0
-  have hr : Reads F f := by
-    intro c X w h
-    rw [show f X = _ from dite_eq_left h]
-    exact g.unique hi hc h w (g.exists_ctx h).choose_spec
-  exact ⟨f, hr, g.ll hi hc hr⟩
-
-end Geometry
 
 /-! ## Diamond criterion for uniqueness -/
 

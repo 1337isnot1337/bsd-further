@@ -13,7 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 /-!
 # A good cover gives the seated slots
 
-* Apply `Platen` and then recovery.
+* Close the visible cuts under limits, then apply recovery.
 * From the rank-and-degree recovery of OK cuts and our price law,
   get price witnesses.
 * Turn the ticket into a final replay by absorbing its extension.
@@ -141,7 +141,7 @@ variable [FreeUl U] [Pack.Theory.{1}]
 theorem neutral_letter (c : C → Cfg G ι) (y : Φ.Link) : D.Neutral (R.r.letterObj c (ext y)) :=
   (Coh.neutral_ten (fun i _ => hr.neutral (c i))).mul (hr.extLaw.nl y).neutral
 
-theorem presses : R.recd.Presses R.slots where
+public theorem presses : R.recd.Presses R.slots where
   toCoherent := hr.coherent
   vis_eq := rfl
   rk := hr.rk
@@ -259,7 +259,7 @@ theorem wit
     (ht.prodMk_nhds ((HMat.continuous_quad.tendsto _).comp (hq.prodMk_nhds tendsto_const_nhds)))
     (Eventually.of_forall hp)
 
-theorem seated [s.Law] : R.slots.Seated ext R.r where
+public theorem seated [s.Law] : R.slots.Seated ext R.r where
   valid := hr.valid
   H_zero := hr.H_zero
   degree _ _ := rfl
@@ -268,13 +268,6 @@ theorem seated [s.Law] : R.slots.Seated ext R.r where
   replay := hr.replay hs
 
 end
-
-public theorem finalize_cover
-    [FreeUl U] [Pack.Theory.{1}] [s.Law] [s.CostLimit] [s.Recovery] [Nonempty I] [IsDirectedOrder I]
-    [Φ.Total] [Φ.LengthPreserving] [Platen]
-    : R.recd.StageLaw R.slots ∧ R.slots.Law ∧ R.slots.Seated ext R.r := by
-  obtain ⟨hs, h⟩ := Platen.close hr.port hr.presses
-  exact ⟨hs, h, hr.seated hs⟩
 
 end Cover.Good
 end Close

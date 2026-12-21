@@ -1,13 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.AlbumDefs
-public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.CollageTask
+public import OAI.NumberTheory.BSD.RADCOM.C10.Collage.Canvas
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.RankLaw
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Focus
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Geometry
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Padding
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Functor
 import OAI.NumberTheory.BSD.RADCOM.C10.Collage.Table
+import OAI.NumberTheory.BSD.RADCOM.C10.Collage.Total
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.LinkTen
 
 /-!
@@ -18,7 +19,7 @@ realize the index weight exactly (accounting for the program
 coefficient). Fees are uniform over the indices because the V
 spot has fixed variance.
 
-Pick any natural collage on these islands. The resulting pixels
+Use the canonical canvas on these islands. The resulting pixels
 are lit: we get shots for every configuration simultaneously.
 For this we can retag and tensor along the decomposition provided
 by the collage, because the lighting-up is at anchors on display.
@@ -183,14 +184,13 @@ theorem Live.prints (h : Live lens a) {col : Collage a.islands} (hn : col.Natura
 end Album
 
 public theorem Lens.album
-    [HasCollages] [s.RankLaw] [s.AtomLaw] [s.PPLaw] [s.PPRank]
+    [s.RankLaw] [s.AtomLaw] [s.PPLaw] [s.PPRank]
     (lens : Lens ext N)
     (g : Prog s Ω) (t : Telescope g.geo)
     (k : ℕ)
     : ∃ a : Album G F L Φ g t,
-      a.q.Mesh (1 / (k + 1 : ℝ)) ∧ a.Good ext N ∧ ∃ col, a.Prints lens col := by
+      a.q.Mesh (1 / (k + 1 : ℝ)) ∧ a.Good ext N ∧ a.Prints lens a.islands.canvas := by
   obtain ⟨a, h, hm⟩ := Album.live lens g t k
-  obtain ⟨col, hn⟩ := HasCollages.exists_collage h.islands
-  exact ⟨a, hm, h.good, col, h.prints hn⟩
+  exact ⟨a, hm, h.good, h.prints h.islands.canvas_natural⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10

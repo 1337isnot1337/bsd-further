@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Shutter
-public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.CollageTask
+public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.AtomLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Law
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.RankLaw
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Focus
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Album
@@ -237,17 +239,17 @@ end Album
 end
 
 public theorem Lens.camera
-    [BareTheory.{0}] [Inking] [HasCollages]
+    [BareTheory.{0}]
     [s.RankLaw] [s.AtomLaw] [s.PPLaw] [s.PPRank]
     [FreeUl U] [F.Here] [Shifted L] [ρ.Optimal]
     [Φ.Total] [Φ.LengthPreserving]
     (lens : Lens ext N) (g : Prog s Ω) :
     Nonempty (Camera lens g) := by
   obtain ⟨t⟩ := Telescope.nonempty g.geo
-  choose a hm ha col hp using lens.album g t
+  choose a hm ha hp using lens.album g t
   let j := Φ.link g.Cf
   have hj : j.src = g.Cf := Φ.src_link (Φ.dom_all _)
-  refine ⟨⟨fun k => (a k).row ext j (col k), hm,
+  refine ⟨⟨fun k => (a k).row ext j (a k).islands.canvas, hm,
     fun k => (ha k).letter lens.exterior j hj (hp k).nat, t, ?_⟩⟩
   intro C _ _ y
   obtain ⟨z,hz⟩ := magazine g C j y hj

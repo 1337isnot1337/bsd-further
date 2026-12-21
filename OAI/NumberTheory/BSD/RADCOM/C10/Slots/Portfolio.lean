@@ -70,10 +70,4 @@ structure Portfolio.Law {Idx : Type 1} [Preorder Idx] (p : Portfolio s Ω Idx) :
       {R} (e : ((p.prog i).stage a Y).Ext R) :
     ∃ j, ∃ h : i ≤ j, ∃ f, (e.trans f).Sim ((p.step h).ext a Y)
 
-class HasPortfolios : Prop where
-  exists_portfolios (s : Kit) :
-    ∃ (Idx : Type 1) (_ : Preorder Idx), Nonempty Idx ∧ IsDirectedOrder Idx ∧
-      ∀ (Ω : Samples) (g : Prog s Ω),
-        ∃ p : Portfolio s Ω Idx, p.Law ∧ ∃ i, p.prog i = g
-
 end OAI.NumberTheory.BSD.RADCOM.C10

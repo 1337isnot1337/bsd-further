@@ -144,35 +144,32 @@ variable
   [TensorPressureTheory] [D.Strict] [D.Metric] [D.TiltCompat] [Φ.Total] [Φ.LengthPreserving]
   [s.PPRank]
 
-/-- Readings and ticket. -/
-public theorem films
-    (hneut : ∀ l, D.Neutral (ext l).tgt) (t : Telescope g)
-    (C : Type) [Fintype C]
-    (y : Φ.Link)
-    (r : ℝ) (hr : 0 < r)
-    : lens.Films t C y r hr where
-  host _ := Pixel.yield_host _ y
-  len hb := hb.yield_len y hr
-  pressure hb := hb.yield_P y hr
-  price hb := hb.yield_price y hr
-  ticket x _ _ _ _ _ hp hm hmw := by
-    obtain ⟨l, Z, hk, hZ⟩ := lens.checkpoint t y x hp hm hmw
-    have hl : 0 < l.src.rk := hk.symm ▸ mul_pos (by norm_num) hm
-    refine ⟨_, t.advance C y l hr hl, Z, ?_⟩
-    intro b hb q hq
-    have hex (y) : D.Form (ext y).tgt y.tgt := ⟨(ext y).bundle, lens.exterior.base y⟩
-    have hobj (c) := (lens.form (hb.glow c)).mul (hex y)
-    have hz := (b.beam_host t.second.step (y * l) Z)
-    rw [Map.Link.tgt_mul, ← mul_assoc] at hz
-    refine TicketBound.pay (hobj (allH x)) (hobj (allV x)) (hex l) (hneut l) (hp.map (b.yield y))
-      (fun _ => b.yield_host y _)
-      hm (l.rk_tgt.trans hk) hz ((b.e * y).cut_le_full q) ?_ ?_
-    · rintro _ (rfl | rfl)
-      · exact hZ b hb q hq
-      · rw [← Map.Link.tgt_mul, ← (b.e * y).cut_full]
-        exact hZ b hb _ le_rfl
-    · rw [mul_assoc, ← Pack.tgt_mul, ← (lens.exterior.mul y l).eq, ← hk]
-      exact hb.advance_pay y l hr hl hp x _ hm.le Z
-
+/-- One replay ticket for every lit pixel at the same telescope. -/
+public theorem ticket
+    (hneut : ∀ l, D.Neutral (ext l).tgt) (t : Telescope g) (y : Φ.Link)
+    {r : ℝ} (hr : 0 < r) (x : QCol C)
+    {p : Pens ι (Term s (g.P.repeat C) y.src)} {w m : ℝ}
+    (hp : p.Nonneg) (hm : 0 < m) (hmw : m < w) :
+    ∃ R, ∃ e : (siteStage g C y.src r hr).Ext R, ∃ T : R.Tpl, ∀ {b : Pixel G F L Φ t C},
+      b.Lit lens → ∀ q, q ≤ (b.e.src * y.src).full →
+        dueReplay (b.δ ext y (allH x)) (b.δ ext y (allV x)) (p.map (b.yield y)) w m
+            ((b.e * y).cut q) ≤ b.mass r * R.runPay x (p.map e.lift) w m T b.sample := by
+  obtain ⟨l, Z, hk, hZ⟩ := lens.checkpoint t y x hp hm hmw
+  have hl : 0 < l.src.rk := hk.symm ▸ mul_pos (by norm_num) hm
+  refine ⟨_, t.advance C y l hr hl, Z, ?_⟩
+  intro b hb q hq
+  have hex (y) : D.Form (ext y).tgt y.tgt := ⟨(ext y).bundle, lens.exterior.base y⟩
+  have hobj (c) := (lens.form (hb.glow c)).mul (hex y)
+  have hz := (b.beam_host t.second.step (y * l) Z)
+  rw [Map.Link.tgt_mul, ← mul_assoc] at hz
+  refine TicketBound.pay (hobj (allH x)) (hobj (allV x)) (hex l) (hneut l) (hp.map (b.yield y))
+    (fun _ => b.yield_host y _)
+    hm (l.rk_tgt.trans hk) hz ((b.e * y).cut_le_full q) ?_ ?_
+  · rintro _ (rfl | rfl)
+    · exact hZ b hb q hq
+    · rw [← Map.Link.tgt_mul, ← (b.e * y).cut_full]
+      exact hZ b hb _ le_rfl
+  · rw [mul_assoc, ← Pack.tgt_mul, ← (lens.exterior.mul y l).eq, ← hk]
+    exact hb.advance_pay y l hr hl hp x _ hm.le Z
 end Lens
 end OAI.NumberTheory.BSD.RADCOM.C10

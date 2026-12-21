@@ -361,14 +361,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Star.SHService
 import OAI.NumberTheory.BSD.RADCOM.C09.Star.WeaverService
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LawProof
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.MiddleProof
-import OAI.NumberTheory.BSD.RADCOM.C10.Bank.Portfolio
-import OAI.NumberTheory.BSD.RADCOM.C10.Collage.Total
 import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Service
-import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Tower
-import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Harness
-import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Limit
-import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Platen
-import OAI.NumberTheory.BSD.RADCOM.C10.PP.Diamond
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.IntervalTheorems
 import OAI.NumberTheory.BSD.RADCOM.C10.Wiring
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Horizontal
@@ -1011,13 +1004,10 @@ theorem Join.Diag.BareTheory.{u} : Diag.BareTheory.{u} :=
     Diag.provideSlide
 
 theorem Join.C10.Spine : @C10.Spine Sheet.upTheory :=
-  from_providers C10.spine Sheet.upTheory
-    C10.PP.theory tensorPressureTheory
+  from_providers C10.spine Sheet.upTheory tensorPressureTheory
     Join.Coh.Limit.Theory Diag.outerTheorem
     Join.Diag.Pack.Theory Coh.Limit.FlattenProof.flattenTheory Join.Diag.BareTheory
-    C10.inking C10.hasCollages Coh.chartTheory
-    C10.hasPortfolios C10.Geo.Seed.hasTowers Diag.flatTheory C10.harnessTheory C10.platen
-    C10.Transfer.intervalTheorems
+    Coh.chartTheory Diag.flatTheory C10.Transfer.intervalTheorems
     Variation.matcher Variation.auditBound Variation.variational Variation.knotTheorem
     Variation.finiteBalance Energy.advancedEI Variation.calc_service Variation.amplification
     C11.StageA.goodStep C11.Choose.selection MRP.recordLaws

@@ -110,7 +110,7 @@ awk '
   { print }
   END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
 ' "$work/upstream" > "$work/providers"
-echo "Expanding the 22 local C10 providers in the room and spine arguments."
+echo "Expanding the 29 local C10 providers in the room and spine arguments."
 awk '
 # Expand the intermediate C10 providers in their original order. A shared input
 # appears just once, at its first use. Keep distinct universe instantiations.
@@ -120,7 +120,8 @@ BEGIN {
   n=split("Room.LeafService Sweep.Service Calib.Service KernelService Room.SignalStep " \
     "Room.RecoveryStep QueryService RotorService FirstVarService ReturnService " \
     "WingLiftService FreezeService RecoveryService EndpointService VarService SitesService " \
-    "MakeLens MakeBatch CloseBatches SlotTheory GatewayService Assembly", removed, " ")
+    "MakeLens MakeBatch CloseBatches SlotTheory GatewayService Assembly " \
+    "PPTheory Inking HasCollages Geo.HasTowers HasPortfolios Harness.Theory Platen", removed, " ")
   for (i=1; i<=n; i++) internal["      (@_root_." prefix removed[i] ")"]=1
 }
 function expand(arg,    i) {
@@ -155,7 +156,7 @@ index($1, "public theorem " prefix)==1 {
   }
 }
 { print }
-END { if (dropped!=22 || room!=2 || spine!=24) exit 1 }
+END { if (dropped!=29 || room!=2 || spine!=18) exit 1 }
 ' "$work/providers" > "$work/original"
 case "${2:-}" in
   --wiring)

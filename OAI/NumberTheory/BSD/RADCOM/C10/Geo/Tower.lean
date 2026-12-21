@@ -249,7 +249,7 @@ theorem realize (L : Book g) (s : Set Label) (hs : s.Finite) (h : Set.range L.ta
 
 /-! ## Directed towers -/
 
-theorem towers (g : SiteGeo Ω) : ∃ T : Tower Ω, T.site ⊥ = g := by
+public theorem towers (g : SiteGeo Ω) : ∃ T : Tower Ω, T.site ⊥ = g := by
   obtain ⟨L⟩ := book_exists g injective_id
   let sets (i : Tower.Idx) := Set.range L.tag ∪ Label.code ⁻¹' (i : Set ℝ)
   have point (i : Tower.Idx)
@@ -294,7 +294,5 @@ theorem towers (g : SiteGeo Ω) : ∃ T : Tower Ω, T.site ⊥ = g := by
     exact ⟨(G.c x, z), rfl, hz⟩
   obtain ⟨f, pf⟩ := bridge pe pj incl
   exact ⟨j, hij, f, (pe.trans pf).unique pj⟩
-
-public theorem hasTowers : HasTowers := ⟨towers⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Geo.Seed

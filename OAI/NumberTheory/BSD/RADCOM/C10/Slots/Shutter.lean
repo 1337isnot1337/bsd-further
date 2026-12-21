@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.AlbumDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Panel
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Row
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackStack
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
@@ -122,7 +123,7 @@ private theorem rank [Φ.LengthPreserving]
 
 /-- Row letter law. -/
 theorem letter [FreeUl U] [BareTheory.{0}] [F.Here] [Shifted L] [ρ.Optimal]
-    [Inking] [Φ.Total] [Φ.LengthPreserving]
+    [Φ.Total] [Φ.LengthPreserving]
     (he : ExtLaw ext) (j : Φ.Link) (hj : j.src = g.Cf)
     {col : Collage a.islands} (hc : col.Natural) :
     (a.row ext j col).LetterLaw N where
@@ -140,7 +141,7 @@ theorem letter [FreeUl U] [BareTheory.{0}] [F.Here] [Shifted L] [ρ.Optimal]
     change D.Neutral ((a.bulb ext j).obj c)
     rw [bulb_obj]
     exact (ha.neutral_shutter c).mul (he.nl j).neutral
-  natural := Inking.row g t.step.pe hc (a.link*j)
+  natural := Prog.ink_natural t.step.pe hc (a.link * j)
     (by rw [Map.Link.src_mul, hj, link_src]; rfl)
 
 end Good

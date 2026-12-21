@@ -212,9 +212,5 @@ structure Tower (Ω : Samples) where
     {a : D ↪ C} {i : Tower.Idx} {G : Geo (Ω.power C) (a : D → C)} (e : Ext ((site i).word a) G)
     : ∃ (j : Tower.Idx) (h : i ≤ j) (f : Ext G ((site j).word a)), e.trans f = (ext h).word a
 
-/-- Standalone proposition discharged by Geo/Tower. -/
-class HasTowers : Prop where
-  exists_tower {Ω : Samples} (g : SiteGeo Ω) : ∃ T : Tower Ω, T.site ⊥ = g
-
 end Geo
 end OAI.NumberTheory.BSD.RADCOM.C10

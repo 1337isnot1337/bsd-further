@@ -65,12 +65,12 @@ theorem run_law (hp : p.Law) (a : D ↪ C) (y) : (r.run a y).Law (S.read a y) (S
   dense _ hU := h.mem_vis hU
   pressure i x _ hv := h.exact_P a i y x hv
 
-theorem stageLaw (hp : p.Law) : r.StageLaw S where
+public theorem stageLaw (hp : p.Law) : r.StageLaw S where
   toCoherent := h.toCoherent
   law := h.run_law hp
 
 omit [G.Ranked] in
-theorem slotsLaw [s.CostLimit] [s.Recovery] [G.Ab] [G.Biexact] [G.Complete] (hp : p.Law)
+public theorem slotsLaw [s.CostLimit] [s.Recovery] [G.Ab] [G.Biexact] [G.Complete] (hp : p.Law)
     : S.Law where
   rk := h.rk
   read a y := (Kit.Recovery.out (h.run_law hp a y)).toLaw
@@ -110,7 +110,7 @@ theorem extract_prog
   intro C D _ _ a y
   exact ⟨i, .refl _, fun T => congrArg ((r.eval i).atWord C y) (Stage.Ext.refl_lift T)⟩
 
-theorem extract_root
+public theorem extract_root
     (g : Root s)
     {p : Portfolio s g.Ω I} {r : p.Record Φ} (h : r.StageLaw S)
     {i} (hg : p.prog i = g.prog)
@@ -136,11 +136,3 @@ theorem extract_root
     exact ⟨r.run a y, h.law a y, hc a y⟩
 
 end Portfolio.Record.StageLaw
-
-public theorem platen : Platen where
-  close := by
-    intro s _ _ _ Ω I _ _ _ p hp G _ _ _ _ _ _ _ _ Φ _ _ _ _ r S h
-    exact ⟨h.stageLaw hp, h.slotsLaw hp⟩
-  root := by
-    intro s g I _ p G _ _ _ _ _ _ _ Φ _ _ _ _ r S h i hg
-    exact h.extract_root g hg

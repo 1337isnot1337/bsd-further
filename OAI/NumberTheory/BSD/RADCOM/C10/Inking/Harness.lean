@@ -1,11 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Inking
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.LinkComp
-import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
-import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.LinkComp
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Diag
+public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Diag
 
 /-!
 # Harnessing UL coefficients
@@ -51,7 +49,7 @@ theorem prolong_mul (l m : Φ.Link) :
 
 variable {U} (Φ) (F : (UP U (fun _ => G)).Map J) [F.PP] [F.Sym]
 
-def harness : Harness Φ F (F.comp ((Δ).comp Φ)) where
+public def harness : Harness Φ F (F.comp ((Δ).comp Φ)) where
   Good {y} w := (prolong U w.row).Seq w.col.toLink y
   total y := by
     let l := Φ.link y.src
@@ -85,9 +83,3 @@ def harness : Harness Φ F (F.comp ((Δ).comp Φ)) where
     exact hw.mul hv
 
 end
-
-public theorem harnessTheory : Harness.Theory where
-  compose {_ι} _ {U} {_N G _J} _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-      _K _ _ _ _ Φ _ _ _ _ _ F _ _ _ _ _ :=
-    ⟨F.comp ((UP.diag U G).comp Φ), inferInstance, inferInstance, inferInstance, inferInstance,
-      inferInstance, ⟨harness Φ F⟩⟩
