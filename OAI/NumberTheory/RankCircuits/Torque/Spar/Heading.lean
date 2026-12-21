@@ -107,7 +107,6 @@ lemma dodge_step {S : NSA.Obj.{0}} (m) (k : Shift S) (i) :
     |(dodge m k i : ℝˢ) - k i| ≤ m ∧ (m : ℝˢ) ≤ |(dodge m k i : ℝˢ)| := by
   standardize
   dsimp
-  have p : 0 ≤ (m : ℝ) := by positivity
   split
   · next h =>
       have e : (k i : ℝ) < 0 := by exact_mod_cast h

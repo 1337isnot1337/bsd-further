@@ -112,7 +112,6 @@ lemma recover {e : G.R} (he : 0 < e ∧ e ≺ 1 ∧ 1 ≼ₐ[π] e)
     obtain ⟨Z,hZ,c,d⟩ := lane i
     have d' := pow_le_pow_left₀ (Z.nd_nonneg _) d 2
     have t := proxValue_le a q s f.q_ok.1 p (X (iconst S i)) hZ
-    have := hp.1
     linear_combination c + t + p*d'
   rw [eq] at b
   unfold p at b

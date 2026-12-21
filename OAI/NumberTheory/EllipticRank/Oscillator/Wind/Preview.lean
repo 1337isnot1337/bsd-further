@@ -42,7 +42,6 @@ theorem preview_bounds :
     0 ≤ (preview:ℝˢ) ∧ 2 * (preview:ℝˢ) * mesh ≺ cutoff := by
   have e := sched_rounds
   have d : ★[q := schedule](q.targets) = kTop := by unfold schedule; standardize; rfl
-  have a : 0 ≤ (preview:ℝˢ) := by cash
   have b : (preview:ℝˢ) ≤ endTime * ruler kTop := by
     unfold preview ruler pad
     standardize with e d

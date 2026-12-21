@@ -34,7 +34,6 @@ variable [PrismAPI]
 lemma lint_scale (s p) :
     z.lint s p * z.area = ★[A := z.atlas p,L := z.L,m := z.sepBill s p](A.lint L m) := by
   astd
-  have pos : (0:ℝ) < n := by positivity
   rw [Atlas.lint,Atlas.lanesSale,ell]
   push_cast; field_simp
 

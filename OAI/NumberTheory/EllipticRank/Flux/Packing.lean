@@ -80,7 +80,6 @@ theorem Score.pow {v : Form p} (h : Score v) (c : p.Seat)
   rw [HX.Obj.Sub.pow,h.pi c (fun _ => U),Scale.sum_const]
 
 theorem Packing.injective (k : Packing a b f) : f.Injective := by
-  have ha : Legal a := k.legal
   rw [Hom.injective_iff]
   intro x hx
   ext i

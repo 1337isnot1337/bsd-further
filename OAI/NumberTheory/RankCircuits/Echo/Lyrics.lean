@@ -50,7 +50,6 @@ private theorem val_dot {G m : Scale} (h : m ≤ G) {a b c : ℝˢ} {x y : G.R}
     (G.res a * x + G.res b * y).val =ₐ[m.v] a * c + b * y.val := by
   have i : ((G.res a).val - a) * x.val =ₐ[m.v] 0 := by xrtrop
   have j : ((G.res b).val - b) * y.val =ₐ[m.v] 0 := by xrtrop
-  have l : a * (x.val - c) =ₐ[m.v] 0 := by xtrop
   rw [Scale.R.val_add, Scale.R.val_mul,Scale.R.val_mul]
   xtrop
 

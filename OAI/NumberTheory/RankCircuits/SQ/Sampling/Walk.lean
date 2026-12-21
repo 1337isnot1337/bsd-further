@@ -76,7 +76,6 @@ theorem steps_range : G.v^2 ≤ steps G ∧ (steps G : ℝˢ) ≤ G.v^2 + 2 := b
 
 theorem walk_log (kd : G.Mod p.d) :
     G.Mod (hlog (hcard (p.Walk (steps G)))) := by
-  have := G.small_hFin kd
   have : G.Small (HFin (steps G + 2)) := G.small_hFin (by push_cast; trop [steps_range G])
   have l := hlog_card_mod G (HFin (steps G + 2))
   unfold Walk

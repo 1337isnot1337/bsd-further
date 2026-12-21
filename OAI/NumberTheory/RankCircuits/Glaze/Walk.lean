@@ -71,7 +71,6 @@ lemma tender_bottled {A} (a : p.Tender o (z.exposed A)) : p.Tender o (z.bottled 
 
 lemma tender_scalar {b} (t : z.k.home b / z.n ≺ₐ[o.q.v] p.w) :
     p.Tender o (z.bottled (z.scalar b)) := by
-  have n : 0 ≤ z.k.home b := by standardize; exact house_nonneg _
   apply p.tender_bottled
   exact ⟨z.k.home b + hlog z.k.dg, by trop [z.dglog_nn], by trop [z.fits.log_dg],
     by zstd z; exact render_scalar _⟩

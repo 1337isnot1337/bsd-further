@@ -22,7 +22,6 @@ private theorem axis_piece (mild : gS.Mod (z.harp.dense (j z.E r t) X).val) (i :
     Instrument.band_scale,Loss.smul_apply,Loss.add_apply,
     Loss.smul_apply,max_eq_left (by rtrop),max_eq_left (by rtrop)] at mild
   have bank_mod : gS.Mod (z.harp.dense (bank z.E r t) X).val := by rtrop only [mild]
-  clear mild
   rw [Instrument.dense,bank,Instrument.band_sum_apply] at bank_mod
   rtrop only [bank_mod, Scale.single_le_sum (f:=fun i => z.harp.dense
     (stem z.E r t (Stencil.axis i)) X) (by legal) (fun _ => by rtrop) i]

@@ -38,7 +38,6 @@ variable (w : Wick g X Y)
 
 include w in
 theorem small_type : topS.Small I := by
-  have : 0 ≤ (hcard I : ℝˢ) := by standardize; positivity
   constructor <;> first | assumption | trop [w.small]
 
 include w in

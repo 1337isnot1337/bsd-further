@@ -83,7 +83,6 @@ lemma entries_prism (v) :
 
 lemma half_exists (hp : 3 ≤ p.val) : ∃ h : O, 2 * h = 1 := by
   have u : IsUnit (2 : O) := by
-    norm_cast
     simpa using (padic_isUnit_natCast p 2).mpr (Nat.not_dvd_of_pos_of_lt (by decide) hp)
   exact u.exists_right_inv
 

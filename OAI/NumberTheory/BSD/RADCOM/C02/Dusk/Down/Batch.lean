@@ -190,7 +190,6 @@ public lemma batch [ResidueAPI] [BranchAPI] [PayAPI] [Witt.RowAPI] [Witt.JetRowA
   have dd := (gross F p x (agg f N B) k g h).before aggSrc
   refine Deal.cancelDeal hn
     ((((d.repeatDeal N).pair dd).after (decode F x y f sh hb large fit)).more (le_of_eq ?_))
-  have nn : 0 < (N:ℝ) := by exact_mod_cast hn
   dsimp only [h]
   unfold rate rent blend
   field_simp

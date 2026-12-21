@@ -57,7 +57,6 @@ private theorem hb_bounds (I : HB) :
   rw [band_a, band_b] at h
   have hJ : 1 ≤ k.J.v := by trop
   have hR : 0 < k.R.v := by trop
-  have jp : 0 < k.J.v := by trop
   constructor
   · refine le_trans ?_ h.1
     rw [show 1-k.R.v/(k.R.v+k.R.v/k.J.v) = 1/(k.J.v+1) by field_simp; ring]
@@ -145,7 +144,6 @@ theorem remote_card :
   exact prime_count_bound _ (sq_nonneg _) h
 
 instance : k.R.Light k.remote := by
-  have n : 0 ≤ (HFinset.card k.remote : ℝˢ) := by standardize; positivity
   constructor
   rtrop [k.remote_card]
 

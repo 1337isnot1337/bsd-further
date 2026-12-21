@@ -34,7 +34,6 @@ lemma shift_meas : Measurable (S.shift X) := by
 /-- Translation law = tilt by `X`, by MGFs on finite linear forms. -/
 lemma shift_law :
     S.P.map (S.shift X) = S.P.tilted (fun ω => 1 * X ω) := by
-  have := isProbabilityMeasure_tilted ((S.normal X).exp_int 1)
   apply sample_ext_RV
   intro Y
   rw [Measure.map_map Y.measurable (S.shift_meas X),

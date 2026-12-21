@@ -33,7 +33,6 @@ private lemma cost_pos {b n d : K} (hb : 100 ≤ b) (hn : 100 ≤ n) (hd : 0 ≤
   unfold den
   have : 0 < n-2 := by linarith
   have : 0 < n-3 := by linarith
-  have : 0 < b := by linarith
   positivity
 
 private lemma peel_num {b d u v : K} (hb : 100 ≤ b) (hd : 0 ≤ d) (db : 100*d ≤ b)

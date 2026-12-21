@@ -88,7 +88,6 @@ private lemma strand_den {S K : Type} [DecidableEq S] [Field K]
     letI := d
     strand I (icast K (Port.denMatrix S m)) =
       ((denom m).natAbs : K) • 1 := by
-  let := d
   classical
   rw [Port.denMatrix_cast]
   ext ⟨i,a⟩ ⟨j,b⟩

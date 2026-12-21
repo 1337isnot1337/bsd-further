@@ -67,7 +67,6 @@ theorem gather {S : HFinset hPrimes} [z.G.Light S]
     (lg : Legal g := by legal) :
     Scale.sum f = Scale.sumOn S g := by
   have : z.G.Light k.corr.remote := inferInstance
-  have : z.G.Small (ISub (HFinset.pred k.corr.remote)) := inferInstanceAs (z.G.Small k.Rix)
   let q := fun p => if p ∈ S then g p else 0
   have l : Legal q := by unfold q; legal
   calc

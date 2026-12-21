@@ -30,7 +30,6 @@ namespace Course
 
 theorem ferric (r : Course x h) : Ferric (expand x h) where
   count := by
-    have b : 0 ≤ (h : ℝˢ) := by standardize; positivity
     rw [fin_card]; trop [r.count]
   idx := by brief [r.tall]
   alpha := by brief

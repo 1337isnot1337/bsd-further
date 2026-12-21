@@ -54,7 +54,6 @@ private lemma Net.frame_aux [Space X] (h : Net v A) {m l : ℕ}
       D.m = m ∧ D.F = A ∘ far r ∧ Smooth l f D.g := by
   have hn : (0 : ℝ) < N r b := by exact_mod_cast N_pos ..
   let q := (l : ℝ) / N r b
-  have hq : 0 ≤ q := (sq_nonneg _).trans vlo
   have hr := r.hpos
   have hw := extent_nonneg v
   have er (x) (hx : x ∈ box ι (m + l)) :

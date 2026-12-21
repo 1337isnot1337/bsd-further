@@ -150,7 +150,6 @@ private theorem ceil_add_one {x : ℝˢ} (h : 0 ≤ x) : (hnceil x : ℝˢ) ≤ 
 theorem wordLength_bound : (wordLength E : ℝˢ) ≺ Q 1401000 := by
   have p : 0 ≤ (aepBatch : ℝˢ) * (info (Feedstock E) / hlog 2) + hsqrt aepBatch := by
     trop [hlog_two,info_nonneg (Feedstock E)]
-  have n : 0 ≤ (wordLength E : ℝˢ) := by standardize; positivity
   rw [wordLength_eq] at *
   trop [hlog_two,ceil_add_one p,info_stock E]
 

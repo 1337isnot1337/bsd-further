@@ -69,7 +69,6 @@ theorem total_bill : d.N * bill d q m K ≤ factor m K * q.loss d := by
   have := q.δ_pos d
   have : 0 < 1 + q.C + d.N * q.tail := by have := q.tail_pos; positivity
   generalize 1 + q.C + d.N * q.tail = L at *
-  have : 0 < K := by linarith
   apply sub_nonneg.mp
   ring_nf
   positivity

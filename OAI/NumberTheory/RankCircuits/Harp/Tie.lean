@@ -72,7 +72,6 @@ theorem Tied.motion (h : z.Tied r X) (a : Realizes m A) : z.Tied r (z.motion m X
 theorem Tied.pen (h : z.Tied r X) : gS.Tiny (z.penLoss r X).val := by
   rw [penLoss_eq,Loss.smul_apply,Loss.rsum_apply (by legal)]
   suffices Scale.sum (fun i => z.leash (peg z.E r i) X) =ₐ[gS.v] (0 : topS.R) by rtrop
-  have : bass.Small Col := zone_gS.small.mono (by trop)
   vfocus_sum
   intro i
   rw [← axis_rod,Stencil.rod]

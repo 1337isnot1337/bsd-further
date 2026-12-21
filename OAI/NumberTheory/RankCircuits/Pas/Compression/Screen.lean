@@ -128,8 +128,6 @@ lemma flaw_compress (ht : TestPrime z.E p)
   have y := Eq.refl T.y
   have l := Eq.refl T.keys
   standardize with h ht hs f r a c y l
-  let := f
-  let := r
   exact @finite_compress _ _ _ _ _ p ht f r (Fintype.ofFinite _) x t e h
     (recall a) (recall c) (recall y) (recall l) hs
 

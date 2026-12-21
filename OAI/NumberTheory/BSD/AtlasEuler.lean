@@ -57,7 +57,6 @@ private lemma euler_pp (p : Nat.Primes) (k : ℕ) :
   obtain ⟨s, hs, hp⟩ := (H.and (eventually_finset_mem_atTop p)).exists
   refine hs.symm.trans ?_
   change (∏ q ∈ s, f q) _ = _
-  clear hs H
   rw [← Finset.prod_erase_mul _ _ hp]
   suffices ∀ u : Finset Nat.Primes, p ∉ u →
       ((∏ q ∈ u, f q) * f p) (p.val ^ k) = A.pp p k from

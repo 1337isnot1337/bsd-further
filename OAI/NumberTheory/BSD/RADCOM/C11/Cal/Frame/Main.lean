@@ -101,7 +101,6 @@ public theorem supply [Pencil.Selection] [Clearance] [JointEI] : Supply where
     have good (n) : (m n).JointGood β :=
       JointEI.theorem_all (h n).2.raw ((h n).2.integral.select (A n).coords).letter _
     refine ⟨m, hm, good, fun n => valid (h n).2 (hm n) (good n), fun _ _ => rfl, hs.large, ?_⟩
-    have hK'0 : 0 < K' := lt_of_lt_of_le zero_lt_one hK'
     refine ⟨
       100 * K',
       γ / 2,

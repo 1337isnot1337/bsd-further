@@ -96,7 +96,6 @@ include b
 
 private theorem rise {s : ℝˢ} (l : |s-t| ≤ tick) :
     v.a s - v.a t ≤ hR*(1 + v.a t)/uR^1000 := by
-  have u : 0 < 1/uR^30000 := by trop
   have m := Polygon.step (f:=fun i => v.a (t + i*(t-s))) (by legal)
     (n:=powerN 0 22000) (by trop) (v.a t - v.a s + 1/uR^30000)
     (by

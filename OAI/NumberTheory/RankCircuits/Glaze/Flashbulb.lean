@@ -91,7 +91,6 @@ theorem Reads.align (r : p.Reads o)
   have b' : p.Tender o B := ⟨_,un,ut,b⟩
   have u' : p.Tender o U := ⟨_,un,ut,y⟩
   have v' : p.Tender o V := ⟨_,un,ut,v⟩
-  have nn : 0 ≤ (HFinset.card s : ℝˢ) := by standardize; positivity
   have pc : 0 < (hcard z.coords : ℝˢ) := by
     have ne := z.coords_nonempty
     zstd z with ne

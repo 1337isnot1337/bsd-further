@@ -16,7 +16,6 @@ theorem Playhouse.mesh (z : Playhouse) (v : View) : MeshParameters (z.raw v) :=
 theorem Playhouse.rebate (z : Playhouse) (v : View) :
     letI : (z.raw v).G.Light (z.raw v).primes := (z.raw v).g_small
     (z.gauge v).δ.val ≺ₐ[Ej 12] 1 := by
-  have := (z.raw v).g_small
   rw [δ]
   trop [v.range]
 

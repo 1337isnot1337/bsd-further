@@ -65,7 +65,6 @@ theorem at_snoc (h : Hist) (c i) :
 theorem at_pos_prev (h : Hist) (i) :
     h.atPos (h.atPos i).prev.pos = (h.atPos i).prev := by
   standardize
-  have ti := i.isLt
   simp [List.dropLast_eq_take]
   rw [List.take_take]
   congr 1

@@ -59,7 +59,6 @@ def score (U : (z.main.X s).Sub) (P : Band z) :=
 abbrev Paths := HFin (QN 39000000) ⟶ᵢ HFin (rays + 1)
 
 instance : Testable Paths := by
-  have e : (QN 39000000 : ℝˢ) = Q 39000000 := QN_cast _
   have : Camp.main.G.Small (HFin (QN 39000000)) := Scale.small_hFin (by trop)
   apply Scale.pocket_fun Camp.main.G
   have : Camp.main.G.Small (HFin (rays + 1)) := Scale.small_hFin (by unfold rays; xtrop +cash)

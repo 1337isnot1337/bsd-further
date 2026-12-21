@@ -100,7 +100,6 @@ end Wire
   have h : Terse (c s) := by
     apply terse_info (by brief)
     rw [info_array,info_array,info_zmod,master_cast]
-    have : 0 ≤ (hcard Col : ℝˢ) := by standardize; positivity
     trop [col_card_bound]
   obtain ⟨t,tt,e⟩ := Brief.pullback (by brief) (f:=c) (by brief) h ⟨s,rfl⟩
   have p : movePacket E t b = movePacket E s b := by

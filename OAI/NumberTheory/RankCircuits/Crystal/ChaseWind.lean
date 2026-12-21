@@ -44,7 +44,6 @@ lemma conjugate_pm {k : NF} {I : NSA.Obj.{0}} [h : HFinite I]
   rw [← NF.pm_flip]
   standardize with h w
   classical
-  let := Fintype.ofFinite I
   ext x y
   simp [Matrix.mul_apply,w,Equiv.eq_symm_apply]
 

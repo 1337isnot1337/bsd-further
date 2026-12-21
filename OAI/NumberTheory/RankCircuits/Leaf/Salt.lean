@@ -67,9 +67,6 @@ theorem leak_bound : leakage ≤ U := by
 theorem toll_bound {h σ} (c : Regime n h σ) :
     songS.Tiny (toll n) := by
   have p : 0 < (n : ℝˢ) := by trop
-  have : 0 ≤ hlog n := by
-    have a : (1:ℝˢ) ≤ n := by trop
-    standardize with a; exact Real.log_nonneg a
   have k : n * hexp (-(radius^2)) = (hexp (radius^2 - hlog n))⁻¹ := by
     standardize with p
     rw [Real.exp_sub,Real.exp_log p,Real.exp_neg,inv_div,div_eq_mul_inv]

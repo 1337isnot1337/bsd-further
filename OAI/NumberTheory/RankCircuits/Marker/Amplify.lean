@@ -46,7 +46,6 @@ private theorem tree {V : Type} (v : V) (P : V → Prop) (R : V → V → V → 
         ∃ j k, ((j.val : ℝ) ≤ 2*i.val+2 ∧ (k.val : ℝ) ≤ 2*i.val+2) ∧
           R (t i) (t j) (t k) := by
   classical
-  let : Nonempty V := ⟨v⟩
   choose! l r H using h
   refine ⟨fun i => heap v l r i.val, ⟨⟨0,p⟩,by simp,by simp [heap]⟩, ?_⟩
   rintro ⟨i,_⟩ x b

@@ -98,7 +98,6 @@ theorem supp_sum [Testable J] [HFinite J] {μ : J → HMeasure I} (h : Legal μ)
     i ∈ supp (sum μ) ↔ ∃ j, i ∈ supp (μ j) := by
   obtain ⟨u,rfl⟩ := h.internal
   standardize
-  let := Fintype.ofFinite J
   simp [FMeasure.mem_supp_iff, FMeasure.weight_bind, Finset.sum_eq_zero_iff_of_nonneg
     (fun i _ => FMeasure.weight_nonneg _ _)]
 

@@ -46,14 +46,12 @@ theorem Span.add (h : t.Span x y) (k : t.Span x' y') :
     t.Span (x+x') (y+y') := by
   unfold Span at *
   rw [add_div]
-  have : G.Mod L.v := t.le
   rtrop
 
 theorem Span.sub (h : t.Span x y) (k : t.Span x' y') :
     t.Span (x-x') (y-y') := by
   unfold Span at *
   rw [sub_div]
-  have : G.Mod L.v := t.le
   rtrop
 
 end Tune

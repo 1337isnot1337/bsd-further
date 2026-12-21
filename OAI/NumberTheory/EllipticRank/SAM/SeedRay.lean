@@ -58,7 +58,6 @@ theorem bills (hx : fits P x) (l : P ≤ off) (r : off ≤ 2*P) :
   standardize with p a l r
   dsimp only
   push_cast at *
-  have z : 0 ≤ P := by linarith
   have n : 0 ≤ 2*P*capture * (x i + off) :=
     mul_nonneg (by positivity) (by linarith)
   refine ⟨sub_nonneg.mpr (Nat.floor_le n), sub_le_iff_le_add'.mpr (Nat.lt_floor_add_one _).le,

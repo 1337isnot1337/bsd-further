@@ -50,7 +50,6 @@ theorem exactify (goal : I → V.Pt)
   have : Nonempty (I ×ᵢ MeshIndex) :=
     ⟨ipair n.some (Classical.ofNonempty)⟩
   let t := g.probeDial
-  have : Petit t := Scale.legal_probeDial.petit
   let f s (j : I ×ᵢ MeshIndex) :=
     t (isnd j) * ((x (ipair (ifst j) s)).d (x j) ^ 2 - 2*C*t (isnd j))
   obtain ⟨s,e⟩ := select f (by unfold f; rich) (2*C) (by

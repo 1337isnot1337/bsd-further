@@ -31,7 +31,6 @@ lemma U_box {a b : ℕ} (h : P.e j * (m + a) ≤ b) :
 lemma pp_uu {a b : ℤ} (onL : P.On (P.X j ^ m) L)
     (h : (P.e j : ℤ) * m ≤ (P.e j : ℤ) * a + b) :
     (P.pp ^ a * P.uu ^ b) ◉ L ≤ L := by
-  have e : (0:ℤ) ≤ P.e j := by positivity
   rcases a with a | a
   · rcases b with b|b
     · change (P.pp ^ (a:ℤ) * P.uu ^ (b:ℤ)) ◉ L ≤ L

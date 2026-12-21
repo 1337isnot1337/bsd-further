@@ -59,7 +59,6 @@ private theorem aux {n d r : ℝ} (a : 1 ≤ n) (b : 1 ≤ d) (c : 1 ≤ r) :
       n*d*r^5 ≤ 2^k := by
   have hn : 0 < n := by linarith
   have hd : 0 < d := by linarith
-  have hr : 0 < r := by linarith
   have t := Real.log_pos (by norm_num : (1:ℝ)<2)
   refine ⟨_, Nat.cast_nonneg _, (Nat.ceil_lt_add_one ?_).le, ?_⟩
   · have := Real.log_nonneg a

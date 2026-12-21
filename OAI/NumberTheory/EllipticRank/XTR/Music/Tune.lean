@@ -30,13 +30,11 @@ theorem shake_tail {A : Arena G} {U : A.Obj} {S D : G.R}
   · refine (sub_le_sub_left lo _).trans ?_
     flat X Y using bx,by'
     rw [sq_sub_sq]
-    clear lo hi
     rw [show 40*S*D*1 = (10*S)*(4*D) by ring]
     apply mul_le_mul <;> cash
   · refine (sub_le_sub_right hi _).trans ?_
     flat X Y using bx,by'
     rw [sq_sub_sq]
-    clear lo hi
     rw [show 40*S*D*1 = (10*S)*(4*D) by ring]
     apply mul_le_mul <;> cash
 end

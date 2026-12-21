@@ -123,7 +123,6 @@ theorem priceLaw : PriceLaw where
       subst ℓ
       have ht := Finset.mem_singleton_self t
       have hm : 0 < M := lt_of_lt_of_le (by norm_num) hM
-      have n := L.B.nuLo_pos
       have ha := h.plays.each ht
       apply h.price_transfer hw t ht
       intro sized

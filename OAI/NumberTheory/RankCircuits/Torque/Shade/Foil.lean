@@ -47,7 +47,6 @@ lemma kill : h.deck.depth (depth z s p) = 0 := h.land.vl_depth _
 
 lemma ramp {A : z.main.localMat p} (ha : z.main.OkLocal A) :
     (P).Via (h.deck.spin A) P := by
-  have u := h.land.mode.valid
   have l := z.main.rampY_fly h.live h.has (h.land.flies ha)
   intro t
   rw [lens, Station.engrave, Hom.Surjective.cut_push,

@@ -56,7 +56,6 @@ theorem price_of_clear {t : ℝˢ} {a : z.k.K} (n : a ≠ 0) (p : (arch t).Cost 
   have np := z.n_pos
   have c := e (k n)
   standardize with n w ok b f c np
-  let := f
   exact div_le_div_of_nonneg_right
     (Clear.rowPrice_le ⟨n,w,ok,c,(div_le_div_iff_of_pos_right (by positivity)).mp b⟩)
     (by positivity)

@@ -69,7 +69,6 @@ lemma legal_meter_clip (z : Archive) (p : Param) :
 def rentBoot (A : (V).Flag) := -(body).dg A * (ν)⁻¹
 
 @[legal] lemma legal_rentBoot : Legal (@rentBoot _ z) := by
-  have := (body).legal_hot
   unfold rentBoot
   legal
 

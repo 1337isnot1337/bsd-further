@@ -35,7 +35,6 @@ theorem HarborLaw.distance (h : HarborLaw T w Loc) {x X y Y}
   have k := h.row.distance a b
   rw [s.separation t] at k
   have m := (h.near p).ch_c.hdist (h.near q).ch_c
-  have u : 0 ≤ hdist x y := by standardize; exact dist_nonneg
   xrtrop [h.weight,h.compare p s a q t b,dist_split (x:=x) (y:=y)]
 
 private theorem bend (X Y Z : W'.Pt)

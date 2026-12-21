@@ -32,8 +32,6 @@ theorem veil_support {c} {ρ : Registry E} {a b}
 theorem veil_size : (hcard Axis : ℝˢ) ≺ Q 550 := by
   have : (hcard Axis : ℝˢ) = hcard Row * (hcard Col : ℝˢ) := by
     standardize; rw [Nat.card_prod, Nat.cast_mul]
-  have rn : 0 ≤ (hcard Row : ℝˢ) := by standardize; positivity
-  have cn : 0 ≤ (hcard Col : ℝˢ) := by standardize; positivity
   trop [row_card_bound,col_card_bound]
 
 theorem veil_shield (c : ℕˢ) (ρ : Registry E) :

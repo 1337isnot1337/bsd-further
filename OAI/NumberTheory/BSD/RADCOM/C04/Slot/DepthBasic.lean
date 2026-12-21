@@ -128,11 +128,9 @@ theorem Cross.trans (h : Cross p d C B) (g : Cross p d B A) : Cross p d C A := b
         with H | H
       <;> rw [H]
     · refine (hc hm).trans ?_
-      have := sub_nonneg.mpr hab
       gcongr
       exact min_le_left ..
     · refine (hd hn).trans ?_
-      have := sub_nonneg.mpr hbc
       gcongr
       exact min_le_of_right_le (Band.nuLo_le_nuLo hac.1)
 

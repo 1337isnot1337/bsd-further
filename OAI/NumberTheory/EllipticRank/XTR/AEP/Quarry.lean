@@ -19,7 +19,6 @@ private lemma wide_pred (i : Broad I) (n : (hcard I : ℝˢ) ≤ Q 1160000) (s :
   apply broad_info (by brief)
   rw [info_array]
   have : info (fixed Prop) = hlog 2 := by standardize; simp
-  have : 0 ≤ (hcard I : ℝˢ) := by standardize; positivity
   trop [hlog_two]
 
 /-- Temperature sheet in a frame jointly matching X-coordinates and Y. -/

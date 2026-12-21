@@ -63,7 +63,6 @@ theorem tuning_full (h : z.Tuned A) (f : NF.Full A) :
   have n := c.ne
   have i : HFinite (Active z.E) := inferInstance
   standardize with i f n
-  let := @Fintype.ofFinite _ i
   intro x y g
   simp only [Matrix.smul_mulVec] at g
   exact f (smul_right_injective _ n g)

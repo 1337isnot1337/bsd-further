@@ -72,7 +72,6 @@ theorem play_radius (a : Playable k) :
   have r := c.leaf_le (a.ok _ hj)
   change (c.rise k).d c.center ≤ _ at e
   change _ ≤ₐ[sampleS.v] W * rate k j at r
-  have s : songS.Mod (rate k j) := (a.ok j hj).gentle
   exact ⟨j, by rtrop [pow_le_pow_left₀ (d_nonneg _ _) e 2]⟩
 
 theorem Cheap.mod (a : Cheap k) (b : Cheap l) :
