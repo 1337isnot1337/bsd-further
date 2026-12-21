@@ -39,6 +39,28 @@ git grep -F 'import OAI.NumberTheory.BSD.RADCOM.C15.SmallPolynomial' -- OAI
 
 For a larger change, [the verification notes](STATUS.md#reproduction) list focused checks, the full build and the independent comparator. A focused check is enough to open a PR. Say which commands passed, which failed and what you couldn't run. If you found a failure, include your commit, the command and the first error.
 
+### Check what a caller can see
+
+A file can stay reachable while a theorem goes out of scope. For example,
+[PR #335](https://github.com/1337isnot1337/bsd-further/pull/335) restored
+`Energy.gradedEI` by importing its defining module directly in
+[`Join.Part24`](OAI/NumberTheory/BSD/RADCOM/Join/Part24.lean).
+An ordinary import in an intermediate `module` does not re-export the theorem.
+
+If you change a proof supplied to `Join.Part24` or the imports that bring it
+into scope, build the caller. Then check the weak BSD statement and axioms.
+These builds can take time, so say how far you got.
+
+```sh
+lake build OAI.NumberTheory.BSD.RADCOM.Join.Part24
+lake build OAI.NumberTheory.BSD.WeakBSD
+lake env lean checks/Proof.lean
+```
+
+The imports job checks reachability. The `--wiring` mode of
+[`check_join.sh`](tools/check_join.sh) compares how the two proofs use
+abstract inputs. Neither check asks Lean to resolve the actual names in `Join.Part24`.
+
 ## What makes a useful reduction?
 
 Explain the step that became unnecessary. For example, [starting induction on a line](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean) let us remove a separate construction of a plane. A clearer proof can be worthwhile even when no files disappear.
