@@ -35,12 +35,11 @@ end GaugeOp
 
 variable [C.Tensor]
 
+/-- Gauge operators for nonempty words, compatible with splitting the positions
+into two nonempty blocks. The equivalence in `product` chooses the order of the
+positions in both blocks. -/
 structure WordOps (W : C.Ob) where
   point (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] : GaugeOp (W.word I) (I × Fin 2)
-  reindex
-    {I J : Type} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype J] [DecidableEq J] [Nonempty J]
-    (e : I ≃ J)
-    : (point I).Reindex (point J) (Word.renameCoord e _) (W.wordRename e).inv
   product
     {I J K : Type} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype J] [DecidableEq J] [Nonempty J]
     [Fintype K] [DecidableEq K] [Nonempty K]

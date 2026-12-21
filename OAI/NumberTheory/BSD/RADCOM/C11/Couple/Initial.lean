@@ -46,14 +46,7 @@ private def rows (h : P.power.Functorial) (I : Type) [Fintype I] [DecidableEq I]
   row i := pull (fun w => w i)
   single := by
     intro _ i a
-    change (P.power.acts I _).arr = (P.power.act a).arr
-    let e : Unit ≃ I := ⟨fun _ => i, fun _ => (), fun _ => rfl, fun _ => Subsingleton.elim ..⟩
-    have k := h.rename e (fun w => (a : P.Ω → KB) (w ()))
-    rw [W.wordRename_unique e, h.unary] at k
-    rw [Arr.id_comp (P.power.acts I _).on.tgt,
-        Arr.comp_id ((P.power.act a).on.src.trans (W.word_unique I).symm)]
-      at k
-    exact k
+    exact h.unary i a
 
 private def maps
     (h : P.power.Functorial)
@@ -66,7 +59,6 @@ private def maps
 
 private def wordActor [C.Compatible KB] (h : P.power.Functorial) : WordActor P.point where
   rows := rows h
-  rename e := maps h _ _ fun a => (renameAlg_iff KB e).mpr (h.rename e a)
   left e := maps h _ _ fun a => (leftAlg_iff KB e).mpr (h.left e a)
   right e := maps h _ _ fun a => (rightAlg_iff KB e).mpr (h.right e a)
 
