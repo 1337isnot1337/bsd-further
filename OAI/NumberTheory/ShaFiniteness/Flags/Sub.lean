@@ -76,20 +76,6 @@ end CompleteSublattice
 
 namespace OAI.NumberTheory.ShaFiniteness
 
-lemma tendsto_finset_sup {ι L : Type*} [CompleteLattice L] [TopologicalSpace L]
-    [SupConvergenceClass L] (f : ι → L) :
-    Tendsto (fun s : Finset ι => s.sup f) atTop (𝓝 (⨆ i, f i)) := by
-  have : (⨆ s : Finset ι, s.sup f) = ⨆ i, f i :=
-    le_antisymm (iSup_le fun _ => Finset.sup_le fun i _ => le_iSup _ i)
-      (iSup_le fun i => le_iSup_of_le {i} (by simp))
-  rw [← this]
-  exact tendsto_atTop_iSup (fun _ _ h => Finset.sup_mono h)
-
-lemma tendsto_finset_inf {ι L : Type*} [CompleteLattice L] [TopologicalSpace L]
-    [InfConvergenceClass L] (f : ι → L) :
-    Tendsto (fun s : Finset ι => s.inf f) atTop (𝓝 (⨅ i, f i)) :=
-  tendsto_finset_sup (L := Lᵒᵈ) f
-
 variable {L : Type*} [RankLat L]
 
 lemma gap_le_dist (x y : L) : gap x y ≤ dist x y := by
@@ -99,7 +85,7 @@ lemma gap_le_dist (x y : L) : gap x y ≤ dist x y := by
 lemma gap_iSup_le {ι : Type*} (f : ι → L) (x : L) {b : ι → ℝ} {r : ℝ}
     (hb : HasSum b r) (h : ∀ i, gap (f i) x ≤ b i) :
     gap (⨆ i, f i) x ≤ r :=
-  le_of_tendsto_of_tendsto' ((tendsto_finset_sup f).gap tendsto_const_nhds) hb
+  le_of_tendsto_of_tendsto' ((tendsto_finsetSup_iSup f).gap tendsto_const_nhds) hb
     (fun s => (gap_sup_sum s f x).trans (Finset.sum_le_sum fun i _ => h i))
 
 end OAI.NumberTheory.ShaFiniteness
@@ -120,12 +106,12 @@ def ofClosed
   infClosed' _ hx _ hy := inf hx hy
   sSupClosed' t h := by
     rw [sSup_eq_iSup']
-    exact cl.mem_of_tendsto (tendsto_finset_sup _)
+    exact cl.mem_of_tendsto (tendsto_finsetSup_iSup _)
       (.of_forall fun _ =>
         Finset.sup_mem s bot (fun _ hx _ hy => sup hx hy) _ _ fun i _ => h i.property)
   sInfClosed' t h := by
     rw [sInf_eq_iInf']
-    exact cl.mem_of_tendsto (tendsto_finset_inf _)
+    exact cl.mem_of_tendsto (tendsto_finsetInf_iInf _)
       (.of_forall fun _ =>
         Finset.inf_mem s top (fun _ hx _ hy => inf hx hy) _ _ fun i _ => h i.property)
 
