@@ -138,6 +138,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 63bbc8a9 | 13,522 | 1,816,008 | 69,718,500 | 272,960 (13.07%) |
 | Main, d26d5f85 | 13,522 | 1,815,548 | 69,698,968 | 273,420 (13.09%) |
 | Main, 6cc70ba7 | 13,522 | 1,813,554 | 69,618,239 | 275,414 (13.18%) |
+| Main, 77d51c67 | 13,520 | 1,812,461 | 69,578,192 | 276,507 (13.24%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -243,6 +244,22 @@ In [PR #411](https://github.com/1337isnot1337/bsd-further/pull/411), k-irona obs
 
 In [PR #408](https://github.com/1337isnot1337/bsd-further/pull/408), Claude Opus 5.6 and Cinna Davis (1337isnot1337) removed unused fields and their proofs, unused assumptions and forwarding lemmas. The cleanup also retired unused tactic and display options. The build caught two modules that use `atomized%` through syntax, so the final change retains that elaborator.
 
+In [PR #412](https://github.com/1337isnot1337/bsd-further/pull/412), Kyle Reagle (kdreagle) and Claude Opus 5.6 shortened thirteen proofs. For example, the supremum of the sum of two sets follows from the addition rule for suprema, and a countable set generates a countable additive subgroup by the integer span theorem.
+
+Teran Upchurch used Sion’s minimax theorem to obtain separating weights in [PR #413](https://github.com/1337isnot1337/bsd-further/pull/413). In [PR #428](https://github.com/1337isnot1337/bsd-further/pull/428), OpenAI Codex and Cinna Davis used Claude Opus 5.6’s observation that the contest needs only a nonnegative average. Applying the minimax lemma to the image of the feasible set avoids the translation and the proof of a uniform positive margin.
+
+In [PR #418](https://github.com/1337isnot1337/bsd-further/pull/418), Teran Upchurch used the product rule for pushed-forward measures and uniqueness of Haar measure to compute the modulus.
+
+In [PR #419](https://github.com/1337isnot1337/bsd-further/pull/419), OpenAI Codex and Cinna Davis, with Claude Opus 5.6, constructed the score law on a maximal flat. If each cut indicator belongs to the flat, integration gives the pairing identity for the flag. This removes an intermediate closed cone.
+
+In [PR #421](https://github.com/1337isnot1337/bsd-further/pull/421), OpenAI Codex and Cinna Davis finished applying Claude’s audit of unused assumptions. For instance, the column-shift construction no longer needs the separate pole and rationality proofs for the free part.
+
+In [PR #422](https://github.com/1337isnot1337/bsd-further/pull/422), OpenAI Codex and Cinna Davis gave Dusk and Market a common evaluation map. The two applications now supply their own height estimates and use the same proof of the algebra laws and kernel criterion.
+
+In [PR #423](https://github.com/1337isnot1337/bsd-further/pull/423), Teran Upchurch characterized the relaxed degree as the greatest attainable limit. A single argument now applies to real and matrix degrees. The real case keeps its uniform bound. In [PR #427](https://github.com/1337isnot1337/bsd-further/pull/427), OpenAI Codex and Cinna Davis named the three obligations in a proof of iterated relaxation so that it also works with the shared structure.
+
+In [PR #425](https://github.com/1337isnot1337/bsd-further/pull/425), Teran Upchurch extended the absolute value by the localization theorem. In [PR #426](https://github.com/1337isnot1337/bsd-further/pull/426), Teran Upchurch obtained integral residues directly from the minimality of the valuation ring.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -258,6 +275,8 @@ In [PR #408](https://github.com/1337isnot1337/bsd-further/pull/408), Claude Opus
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+The [combined build](https://github.com/1337isnot1337/bsd-further/actions/runs/51031467491) used the same proof sources as 77d51c67 and reused cached dependencies. Local checks matched the source stamps, public signatures, and public and private object hashes for all 13,520 reachable modules. For `weakBSD`, Lean reported only `propext`, `Classical.choice` and `Quot.sound`. Both Join checks matched 75 expanded types and proofs. One used the actual inputs and one used abstract inputs. These checks do not include the independent upstream comparator.
 
 The [build for d26d5f85](https://github.com/1337isnot1337/bsd-further/actions/runs/51003176244) and the [build for 6cc70ba7](https://github.com/1337isnot1337/bsd-further/actions/runs/51006840607) tested the same proof sources as the two merges. Both used cached dependencies. Local checks matched the source stamps and the public and private object hashes for all 13,522 reachable modules at each revision. Lean reported only `propext`, `Classical.choice` and `Quot.sound` for `weakBSD`. The Join check matched 75 expanded types and proofs with the actual inputs and again with abstract inputs. These checks do not include the independent upstream comparator.
 
