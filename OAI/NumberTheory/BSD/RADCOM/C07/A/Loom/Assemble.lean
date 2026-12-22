@@ -71,16 +71,6 @@ variable {W : Coh} [W.Coords] {Ps : GoodSet} (E : Curve) (h : Color) (good : ∀
 
 include good
 
--- As in EC.Coord.FrameProof.good_color.
-lemma curve_good : ∀ p ∈ Ps, (h.curve E).Good p := by
-  intro p hp
-  cases h
-  · exact good p hp
-  · refine ⟨(good p hp).1,?_⟩
-    change ¬ (p.val : ℤ) ∣ -4
-    rw [dvd_neg]
-    exact_mod_cast Nat.not_dvd_of_pos_of_lt (by decide : 0 < 4) (good p hp).1
-
 variable [HorizontalAPI] [HJetAPI] [JetShortenAPI]
 
 lemma jet_shuttle [JetAxesThm] [W.TorComplete] (s : CombStage W Ps) :
@@ -102,7 +92,7 @@ lemma weft (hc : C.DP Z) (s : CombStage W Ps) {j} (hj : j ∈ Z) {tag} (ht : Sig
   rw [decomp]
   congr 1
   funext g x
-  have gg := taggedJet_good (h.curve E) (curve_good E h good)
+  have gg := taggedJet_good (h.curve E) (fun p hp => (good p hp).color h)
     (CombStage.gen (W := W)) (hc.rat j) (hc.pos hj) j ht
   have host : W.Host (W.unary j (C.diagonal j)) (W.jet (h.curve E) j (C.diagonal j) (tag g) x) :=
     ⟨gg.bundle,(gg.fan.mem g x).2⟩
@@ -128,7 +118,7 @@ public theorem loomTheory
   }
   apply st.law vp (fun i hi => (signed i hi).bijective)
   intro s B w i hi
-  have gv := curve_good E h good
+  have gv p hp := (good p hp).color h
   have sh := jet_shuttle (h.curve E) gv s
   have thread := threaded full ha (vp.left hi)
   let v := (q.rf A).warp (q.axes A i) B w

@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.D.RigTasks
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Seed
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Unfreeze
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
-import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Det
 
 /-!
 # Arranging the permanent trial axes
@@ -19,14 +19,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Trials
 open HMat Filter
 
 variable {A : HMat ℕ} {s : Finset ℕ}
-
-public lemma volume_product (ha : A.DP s) :
-    (A.restr s).detP = ∏ i ∈ s, A.diagonal i := by
-  rw [ha.pd.restr.detP_eq, ha.diag.restr_eq, HMat.det_diag]
-  calc
-    _ = ∏ i : s, A.diagonal i :=
-      Finset.prod_congr rfl fun i _ => abs_of_pos (ha.pos i.property)
-    _ = _ := Finset.prod_attach ..
 
 namespace Draw
 
@@ -109,7 +101,7 @@ lemma game (ha : A.DP (r.y j)) (B w) :
 lemma rho (ha : A.DP (r.y j)) :
     ((r.q j).rf A).ρ = ∏ i ∈ r.y j, A.diagonal i := by
   have h : (r.q j).Full (r.y j) 1 r.K := (r.armed j).full
-  rw [PacketRF.rf, W.rho_rf, h.wall.rk ha.wallPD.valid, one_mul, volume_product ha]
+  rw [PacketRF.rf, W.rho_rf, h.wall.rk ha.wallPD.valid, one_mul, ha.detP_restr]
 
 lemma draw_injective : Function.Injective r.draw := by
   intro n m he
@@ -180,7 +172,7 @@ public theorem supplyThm [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkS
       rw [fresh]
       have hp := (d j).dp_vertical
       refine ⟨hp.wallPD.valid, hp.pd, hp.diag, ?_⟩
-      rw [volume_product hp, Finset.prod_singleton, Draw.vertical_y, ← W.r_widen]
+      rw [hp.detP_restr, Finset.prod_singleton, Draw.vertical_y, ← W.r_widen]
       change _ * W.r (o.x (d j)) = _
       rw [ho.rank, one_div, mul_inv_cancel₀ (Rat.cast_pos.mpr (d j).w.a_pos).ne']
     obtain ⟨q, m, wake, tower⟩ :=

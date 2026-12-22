@@ -26,21 +26,13 @@ open CategoryTheory AG AG.Space Filter
 
 variable (E : Curve)
 
-lemma good_color (a : Color) {p} (hp : E.Good p) : (a.curve E).Good p := by
-  cases a
-  · exact hp
-  · refine ⟨hp.1,?_⟩
-    change ¬(p.val : ℤ) ∣ -4
-    rw [dvd_neg]
-    exact_mod_cast Nat.not_dvd_of_pos_of_lt (by decide : 0 < 4) hp.1
-
 lemma color_clip (a : Color) (r : RP) {x} (hx : 1 ≤ x) :
     (a.curve E).clip r x ≤ E.clip r x := by
   cases r with
   | none => exact le_rfl
   | some p =>
     by_cases hp : E.Good p
-    · rw [clip_good _ (good_color E a hp), E.clip_good hp]
+    · rw [clip_good _ (hp.color a), E.clip_good hp]
     · rw [E.clip_bad hp]
       exact clip_le _ _ hx
 

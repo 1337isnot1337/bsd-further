@@ -48,15 +48,6 @@ end
 variable
   {κ : ι → Type*} {Ω : Type*} (u : Ultrafilter ι) (U : ∀ i, Ultrafilter (κ i)) (z : ∀ i, κ i → Ω)
 
--- As in C12.Calibration.Run row_lim.
-theorem ZSeq.tendsto_row_lim (x : ZSeq G Ω)
-    : Tendsto (fun i => (x.comp (z i)).lim (U i)) u (𝓝 (x.lim (fubiniOn u U z))) := by
-  rw [tendsto_iff_forall_eventually_mem]
-  intro s hs
-  obtain ⟨t, ht, hc, h⟩ := exists_mem_nhds_isClosed_subset hs
-  filter_upwards [fubiniOn.eventually.mp ((x.tendsto _).eventually_mem ht)] with i hi
-  exact h (hc.mem_of_tendsto ((x.comp (z i)).tendsto (U i)) hi)
-
 namespace WaveCfg
 
 theorem tendsto_effective_q (m : WaveMode G Ω PProbe)
