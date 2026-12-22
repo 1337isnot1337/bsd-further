@@ -16,13 +16,18 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 namespace Flag.Rect
 
+theorem corner_dim {a b c d : V.Sub} (u : c ≤ a) (v : d ≤ b) :
+    ((a ⊓ b) ⊓ (c ⊔ d)).dim = (c ⊓ b).dim + (a ⊓ d).dim - (c ⊓ d).dim := by
+  rw [Flag.Rect.corner u v]
+  have h := Sub.dim_inf_add_sup (c ⊓ b) (a ⊓ d)
+  rw [inf_inf_inf_comm c b,inf_of_le_left u,inf_of_le_right v] at h
+  linarith only [h]
+
 private theorem corner_leak {a b u v : V.Sub} (l : u ≤ a) (k : v ≤ b) :
     (a ⊓ b).leak (u ⊔ v) = a.leak v + u.leak b - u.leak v - a.leak b := by
   unfold Sub.leak
-  rw [corner l k]
-  have t := Sub.dim_inf_add_sup (u ⊓ b) (a ⊓ v)
-  rw [inf_inf_inf_comm u b a v, inf_eq_left.mpr l, inf_eq_right.mpr k] at t
-  linarith only [t]
+  rw [corner_dim l k]
+  ring
 
 variable {X Y : V.Flag} {s r : Grain G}
 
@@ -37,7 +42,6 @@ theorem cell_mass (hx : X.On s) (hy : Y.On r) (p : grid s r) :
   change _ = (post X Y p).dim - (pre X Y p).dim
   rw [← meet hx hy, ← Sub.leak, cell, Sub.leak_eq, Sub.leak_eq, ← step,
     sup_comm (pre X Y p), sup_assoc, sup_eq_right.mpr pre_le_high]
-
 
 /-- Statistic by two-score cell masses (for flags on the given grains). -/
 def eval (s r : Grain G) (X Y : V.Flag) (f : G.R → G.R → G.R) :=

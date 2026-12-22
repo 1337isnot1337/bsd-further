@@ -3,7 +3,8 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TailDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Moment2
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
+import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
+import OAI.NumberTheory.HeckeWeil.AR.Strike
 
 /-!
 # Energy tails
@@ -257,25 +258,11 @@ lemma Square.strict_fee (hb : b.Square) (f : ℝ → ℝ) (hf : Continuous f)
 
 lemma Square.eq_of_ms (hb : b.Square) (hm : a.mass = b.mass)
     (hc : a.CallLE b) (hp : a.PutLE b) (hs : b.ms ≤ a.ms) : a = b := by
-  have ht : b.tail 0 ≤ a.tail 0 := by
-    rw [tail_zero, tail_zero]
-    exact ENNReal.div_le_div_right (by
-      rw [← ofReal_ms hb, ← ofReal_ms (hb.mono hc hp)]
-      exact ENNReal.ofReal_le_ofReal hs) _
-  have he (t) (h : 0 ≤ t) : a.call t + a.put (-t) = b.call t + b.put (-t) :=
-    hb.strict_fee _ a.fee_continuous a.fee_nonneg (fun _ => add_le_add (hc _) (hp _)) ht h
-  have h0 := he 0 le_rfl
-  rw [neg_zero] at h0
-  have hmom : a.moment = b.moment := by
-    linarith [a.parity 0, b.parity 0, hc 0, hp 0]
-  refine call_ext fun t => le_antisymm (hc t) ?_
-  rcases le_total 0 t with h|h
-  · linarith [he t h, hp (-t)]
-  have hu := he (-t) (neg_nonneg.mpr h)
-  rw [neg_neg] at hu
-  have hv := a.parity t
-  rw [hm, hmom] at hv
-  linarith [hc (-t), b.parity t]
+  have h : a.reflect.CallLE b.reflect := fun t => by simpa only [call_reflect] using hp (-t)
+  have hmom : a.moment = b.moment := (hc.moment hm).antisymm
+    (by simpa using h.moment (by simpa using hm))
+  exact ext ((Strike.dominance (hb.mono hc hp).integrable hb.integrable hm hmom hc).resolve_right
+    (not_lt.mpr hs))
 
 end SLaw
 

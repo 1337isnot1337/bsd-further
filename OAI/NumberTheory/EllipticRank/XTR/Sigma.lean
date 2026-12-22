@@ -16,29 +16,6 @@ theorem nn (v w : Temp I) : 0 ≤ sigma v w := by standardize; positivity
 
 variable [HFinite I]
 
-theorem bound (v w : Temp I) :
-    sigma v w = 0 ∨ ∃ i, (sigma v w)^2 ≤ hlog 2 * (hcard I * (v i - w i)^2) := by
-  have fin : HFinite I := inferInstance
-  standardize with fin
-  let := Fintype.ofFinite I
-  simp only [tsum_fintype,Nat.card_eq_fintype_card]
-  cases isEmpty_or_nonempty I
-  · simp
-  right
-  obtain ⟨i,k⟩ := Finite.exists_max (fun i => (v i - w i)^2)
-  use i
-  rw [Real.sq_sqrt (by positivity)]
-  gcongr
-  · simp
-  simpa using Finset.sum_le_sum (s:=Finset.univ) (fun j _ => k j)
-
-theorem mild {v w : Temp I} {A : Scale} (card : A.Mod (hcard I))
-    (mv : ∀ i, A.Mod (v i)) (mw : ∀ i, A.Mod (w i)) :
-    A.Mod (sigma v w) := by
-  rcases bound v w with h | ⟨i,h⟩
-  · trop
-  · trop [mv i,mw i,hlog_two]
-
 theorem lip_sq (v w v' w' : Temp I) :
     sigma v w = sigma v' w' ∨ ∃ i,
     |sigma v w^2 - sigma v' w'^2| ≤
@@ -58,6 +35,16 @@ theorem lip_sq (v w v' w' : Temp I) :
   · simp
   apply (Finset.abs_sum_le_sum_abs ..).trans
   simpa using Finset.sum_le_sum (s:=Finset.univ) (fun j _ => k j)
+
+theorem mild {v w : Temp I} {A : Scale} (card : A.Mod (hcard I))
+    (mv : ∀ i, A.Mod (v i)) (mw : ∀ i, A.Mod (w i)) :
+    A.Mod (sigma v w) := by
+  have z : sigma v v = 0 := by standardize; simp
+  rcases lip_sq v w v v with h | ⟨i,h⟩
+  · rw [h,z]; trop
+  · simp only [z, sub_self, zero_pow (by decide : 2 ≠ 0), sub_zero,
+      abs_of_nonneg (sq_nonneg (_ : ℝˢ))] at h
+    trop only [h, card, mv i, mw i, hlog_two]
 
 /-- Gaussian SD through scale unchanged by component perturbations. -/
 theorem stable {v w v' w' : Temp I} {A : Scale} (card : A.Mod (hcard I))

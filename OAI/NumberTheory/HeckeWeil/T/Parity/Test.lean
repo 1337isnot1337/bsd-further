@@ -1,11 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Core.Direct
+import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 
 /-!
 # Algebraic slope comparison, parity-check grid, and exact probe lower bound
 
-Decoupled from `T.Exact.Anchor`: works for any exact price satisfying placement subadditivity.
+Joint convexity and homogeneity give placement subadditivity for every exact price.
 -/
 
 @[expose] public noncomputable section
@@ -226,15 +227,21 @@ lemma tags_map [DecidableEq E] (x : I → E) :
   ext
   simp [tags, ghzView]
 
-def PlacementAdd : Prop :=
-  ∀ {I X : Type} [Finite X] (L : Layout I X) (T : X → K) (f g : I → E),
-    H.real (L.map (f + g)) T ≤ H.real (L.map f) T + H.real (L.map g) T
-
-lemma w_sublinear {I X : Type} [Finite X] (ha : PlacementAdd H) (V : View I X) (T : X → K) :
+lemma w_sublinear {I X : Type} [Finite X] (V : View I X) (T : X → K) :
     Sublinear (fun x => H.heightReal (V.map x) T) where
   add x y := by
     simp only [ExactPrice.heightReal, H.rules.vval_map]
-    exact ha _ _ x y
+    by_cases hz : V.expand T = 0
+    · simp only [Book.vval, Book.map, hz, H.rules.val_zero, WithBot.unbotD_bot, zero_add, le_refl]
+    let a : ℝ := 2⁻¹
+    have hp : 0 < a := by norm_num [a]
+    have h := H.toPrice.val_joint (by simp [Tariff.cold]) V.layout x y (V.expand T)
+      hp.le hp.le (by norm_num [a])
+    rw [← smul_add, show a • (x + y) = (a • ·) ∘ (x + y) from rfl, Layout.map_comp,
+      Price.book_val, H.hom _ _ hp, ← Price.book_val] at h
+    simp_rw [← H.rules.coe_real _ hz, Price.mix_pair,
+      OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe, WithBot.coe_le_coe, ← mul_add] at h
+    exact le_of_mul_le_mul_left h hp
   smul n x := by
     rcases n.eq_zero_or_pos with rfl | hn
     · have h := H.hom_height (V.map 0) T (r := 2) (by norm_num)
@@ -283,24 +290,24 @@ lemma wired_sep (x : ∀ i, J i → E) : (wired r x).Separates := by
   intro b c h
   exact (r i).injective (funext fun j => (rel_wired ..).mp (h _) i j rfl)
 
-lemma w_readout (ha : PlacementAdd H) (x : ∀ i, J i → E) :
+lemma w_readout (x : ∀ i, J i → E) :
     H.heightReal ((tags I B).map (fun i => ∑ j, x i j)) 1 ≤
       H.heightReal (wired r x) 1 := by
   refine sublinear_groups (f := fun y => H.heightReal (wired r y) 1) ?_
-    (w_sublinear H ha (tags I B) 1) (rotation H r) x
+    (w_sublinear H (tags I B) 1) (rotation H r) x
   let g (x : ∀ i, J i → E) (a : Sigma J) := x a.1 a.2
-  have k := w_sublinear H ha (wires r) 1
+  have k := w_sublinear H (wires r) 1
   exact ⟨fun x y => k.add (g x) (g y), fun n x => k.smul n (g x)⟩
 
-lemma w_wired_bound (ha : PlacementAdd H) [DecidableEq E] (z : I → E)
+lemma w_wired_bound [DecidableEq E] (z : I → E)
     (x : ∀ i, J i → E) (m : ℕ) (v : E) (hx : ∀ i, ∑ j, x i j = m • z i + v) :
     ↑(m * (width (Finset.univ.image z) * Real.log (Nat.card B))) ≤
       H.book.vval (wired r x) 1 := by
   have : Nonempty Z := (r Classical.ofNonempty).nonempty
   rw [← H.coe_heightReal (wired_sep r x) one_ne_zero, WithBot.coe_le_coe]
-  refine le_trans ?_ (w_readout H r ha x)
+  refine le_trans ?_ (w_readout H r x)
   rw [show (fun i => ∑ j, x i j) = (· + v) ∘ (m • z) by ext; exact hx _,
-    ← View.map_map, H.transl_height, (w_sublinear H ha (tags I B) 1).smul m z,
+    ← View.map_map, H.transl_height, (w_sublinear H (tags I B) 1).smul m z,
     tags_map, H.height_ghz (Finset.univ_nonempty.image _)]
 
 end Sublinear
@@ -522,11 +529,11 @@ end Grid
 
 lemma lowerProbe {E K I : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [Field K] [Fintype I] [Nonempty I] [DecidableEq E]
-    {H : ExactPrice E K} (ha : PlacementAdd H) (x : I → E) (n : ℕ) :
+    (H : ExactPrice E K) (x : I → E) (n : ℕ) :
     Nat.card (Cell I (n + 1)) * (width (Finset.univ.image x) * Real.log 2) ≤
       H.real (test x n) probe := by
   let y (i : I) (o : Free n i) := x i + loc x o.val
-  have h := w_wired_bound H free ha x y _ _ (sum_free x)
+  have h := w_wired_bound H free x y _ _ (sum_free x)
   rw [show (Nat.card Bit : ℝ) = 2 by simp [Bit, Nat.card_eq_fintype_card, ZMod.card]] at h
   rw [← WithBot.coe_le_coe, ← Price.book_real, H.rules.coe_real _ probe_ne]
   rw [← H.rules.vval_view, ← probe_push, ← H.rules.vval_comap]

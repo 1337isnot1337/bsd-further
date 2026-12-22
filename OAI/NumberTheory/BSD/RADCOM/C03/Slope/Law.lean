@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawDefs
 public import Mathlib.Analysis.Convex.Function
 import OAI.NumberTheory.HeckeWeil.AR.StrikeExist
+import Mathlib.Analysis.Convex.Continuous
 
 /-!
 # Slope law basics
@@ -279,14 +280,11 @@ lemma put_lip (s t) : |a.put s - a.put t| ≤ a.mass * |s - t| := by
     using a.reflect.call_lip (-s) (-t)
 
 lemma dev_lip (s t) : |a.dev s - a.dev t| ≤ a.mass * |s - t| := by
-  wlog h : s ≤ t
-  · rw [abs_sub_comm, abs_sub_comm s]; exact this a _ _ (le_of_not_ge h)
-  rw [← a.call_add_put, ← a.call_add_put, abs_le]
-  have := (abs_le.mp (a.call_lip s t)).2
-  have := (abs_le.mp (a.put_lip s t)).1
-  constructor
-  · linarith [a.call_antitone h]
-  · linarith [a.put_monotone h]
+  rw [dev, dev, ← integral_sub (a.dev_int _) (a.dev_int _), ← Real.norm_eq_abs, mass, mul_comm]
+  apply norm_integral_le_of_norm_le_const
+  exact .of_forall fun x ↦ by
+    rw [Real.norm_eq_abs]
+    exact (abs_abs_sub_abs_le_abs_sub ..).trans_eq (by rw [sub_sub_sub_cancel_left, abs_sub_comm])
 
 lemma dev_le (s t) : a.dev s ≤ a.dev t + a.mass * |s - t| :=
   sub_le_iff_le_add'.mp (abs_le.mp (a.dev_lip s t)).2
@@ -341,19 +339,7 @@ lemma exists_law {C P : ℝ → ℝ} {m M : ℝ} (hm : 0 ≤ m)
     anti_call := hc
     anti_put := fun _ _ h ↦ hp (neg_le_neg h)
     parity := by simpa
-    cont := by
-      apply LipschitzWith.continuous (K := ⟨m, hm⟩)
-      refine LipschitzWith.of_dist_le_mul ?_
-      intro s t
-      rw [Real.dist_eq, Real.dist_eq]
-      change |C s - C t| ≤ m * |s - t|
-      rcases le_total s t with h|h
-      · rw [abs_of_nonneg (sub_nonneg.mpr (hc h)),
-          abs_of_nonpos (sub_nonpos.mpr h)]
-        linarith [hp h, hpar s, hpar t]
-      · rw [abs_of_nonpos (sub_nonpos.mpr (hc h)),
-          abs_of_nonneg (sub_nonneg.mpr h)]
-        linarith [hp h, hpar s, hpar t]
+    cont := continuousOn_univ.mp (hconv.continuousOn isOpen_univ)
     convex := hconv
     call_tail := hcp
     put_tail := hpn.comp tendsto_neg_atTop_atBot

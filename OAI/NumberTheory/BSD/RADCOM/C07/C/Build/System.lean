@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Base
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Task
@@ -36,7 +37,7 @@ variable {T : Tower} {W : Coh} [W.Coords] {P : GoodSet}
 namespace Setup
 variable (Γ : Setup T W P)
 
-structure Valid : Prop extends PhaseV.CalibrationInput P Γ.Y Γ.K where
+structure Valid : Prop extends PhaseV.CalibrationInput P Γ.Y where
   mem : Γ.p ∈ P
   pos : 0 < Γ.d
 
@@ -44,7 +45,7 @@ structure Run : Prop extends Γ.Valid where
   motor : Motor Γ.d Γ.ω Γ.Y.c
 
 theorem Valid.good_p {Γ : Setup T W P} (h : Γ.Valid) : T.E.Good Γ.p :=
-  h.primes .E Γ.p h.mem
+  h.primes Γ.p h.mem
 
 abbrev place : W.Place := W.place Γ.p
 

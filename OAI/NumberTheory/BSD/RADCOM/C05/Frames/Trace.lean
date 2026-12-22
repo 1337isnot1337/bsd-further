@@ -121,32 +121,22 @@ theorem b_row (i) :
     gtrop u [fun n => (p n).b_row_le j, fun n => (p n).axisD_le j, h.slope, h.flag j]
   · gtrop u [h.b_K] with [Finset.sum_const_zero, Plan.row_sum]
 
-theorem axisD (i) : u.g (fun n => (p n).axisD i) ≺ 1 := by
-  gtrop u [fun n => (p n).b_row_le i, fun n => (p n).axisD_le i, h.slope, h.flag i, h.b_row i]
-
-theorem diag (i) :
-    u.g (fun n => (A n).b (p n).h ((p n).axis i) ((p n).axis i)) ≈ᵢ
-      u.g (fun n => ‖(p n).flag i‖ ^ 2) := by
-  gtrop u [fun n => (p n).axis_bonus i,
-    fun n => (p n).slack_le i _ (fun _ _ => le_rfl), h.axisD i, h.b_row i]
-
 /-- Stability. -/
 theorem stable {h' : ∀ n, (A n).Grade}
     (t : ∀ n, (A n).Move (p n).h (h' n)) (h2 : Central u (p.grade h'))
     (i : Axis) :
     u.g (fun n => dist ((p.grade h' n).flag i) ((t n).tr ((p n).flag i))) ≺ 1 := by
-  have hb := u.parts
-    (fun n (ij : Axis × Axis) => (A n).b (p n).h ((p n).axis ij.1) ((p n).axis ij.2))
-    (fun n ij => (A n).b (h' n) ((p n).axis ij.1) ((p n).axis ij.2))
-    (fun ij => .of_le (u.le fun n => (p n).b_axis_mono (t n) ..))
-    (by gtrop u [h.b_K, h2.b_K] with [Plan.axis_pair, Plans.grade, Plan.grade]) (i,i)
-  gtrop u [h.diag i, hb, h2.diag i, fun n => (t n).dist_G_sq ((p n).good_axis i)]
-    with [Plans.grade, Plan.grade, Plan.flag, Plan.axis]
+  have slack (n) := (p.grade h' n).slack_le i ((A n).b (p n).h)
+    (fun j k => (p n).b_axis_mono (t n) j k)
+  gtrop u [slack, h.b_row i, h2.slope, h2.flag i, fun n => (p.grade h' n).axisD_le i,
+    fun n => (p n).axis_bonus i, fun n => (t n).dist_G_sq ((p n).good_axis i)]
+    with [Plans.grade, Plan.grade, Plan.flag, Plan.axis, Plan.slope, Shape.K]
 
 theorem ready : ∃ q : Plans A m, Ready u q := by
   obtain ⟨h',t,hs,hc⟩ := simul u (fun n => (p n).h) _ (fun n => (p n).good_K)
     (fun i n => (p n).flag i) h.flag
-    (fun i => show 0 ≤ᵢ u.g (fun n => (p n).axisD i) by gtrop u [h.axisD i]) h.slope
+    (fun i => show 0 ≤ᵢ u.g (fun n => (p n).axisD i) by
+      gtrop u [fun n => (p n).b_row_le i, h.b_row i]) h.slope
   have h2 := h.grade t hs
   refine ⟨_, h2, fun i => u.small (fun _ => off_nn _) ?_⟩
   gtrop u [h.stable t h2 i, hc i,

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.HX.MatrixZ
 public import OAI.NumberTheory.EllipticRank.HX.LittleIndex
@@ -53,10 +54,6 @@ def inr : Arr B (prod A B) := pair 0 (id _)
 
 @[legal] theorem legal_pair : Legal (@pair G) := by unfold pair; legal
 
-@[legal] theorem legal_inl : Legal (@inl G) := by unfold inl; legal
-
-@[legal] theorem legal_inr : Legal (@inr G) := by unfold inr; legal
-
 variable {A B}
 theorem fst_pair (f : Arr D A) (g : Arr D B) : (fst _ _).comp (pair f g) = f := by
   refine MatZ.eq_of_entries fun i j => ?_; simp [fst]
@@ -100,9 +97,6 @@ def tuple {A : Wire G} {W : I → Wire G} (f : ∀ i, Arr A (W i)) : Arr A (pi W
     ⟨fun z => f (splitSlot W h.2.1 z).1 (splitSlot W h.2.1 z).2, by legal⟩
   else 0
 
-def diag (I : NSA.Obj.{0}) (A : Wire G) : Arr A (pi (fun _ : I => A)) :=
-  tuple (fun _ => id A)
-
 /-- Subtotal over an internal set of indices; `subtotal_copy` describes entries
   (small arity). -/
 def subtotal (A : Wire G) (p : IPred I) : Arr (pi (fun _ : I => A)) A :=
@@ -119,8 +113,6 @@ def subtotal (A : Wire G) (p : IPred I) : Arr (pi (fun _ : I => A)) A :=
   legal
 
 @[legal] theorem legal_single : Legal (fun I [G.Small I] => @single G I) := by unfold single; legal
-
-@[legal] theorem legal_diag : Legal (fun I [G.Small I] => @diag G I) := by unfold diag; legal
 
 @[legal] theorem legal_subtotal : Legal (fun I [G.Small I] => @subtotal G I) := by unfold subtotal; legal
 

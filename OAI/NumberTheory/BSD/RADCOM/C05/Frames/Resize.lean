@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Trace
@@ -69,17 +70,6 @@ theorem rem_le (hX : A.good X) (y) :
 theorem rem_G (hX : A.good X) : A.rem h (A.G h X) X = A.core h X ^ 2 := by
   rw [rem_eq, d_G _ _ hX, ← proj_G _ _ hX, real_inner_self_eq_norm_sq, core, off_sq]
 
-theorem core_add (hX : A.good X) (hY : A.good Y) :
-    A.core h (X+Y) ≤ A.core h X + A.core h Y := by
-  apply cancel_sq (add_nonneg (A.core_nn ..) (A.core_nn ..))
-  rw [← rem_G _ _ (good_add hX hY), map_add, add_mul]
-  exact add_le_add (A.rem_le _ hX _) (A.rem_le _ hY _)
-
-theorem core_smul {t : ℝ} (hX : A.good X) (ht : 0 ≤ t) :
-    A.core h (t • X) = t * A.core h X := by
-  unfold core off
-  rw [G_smul _ _ hX ht, proj_scale ht, embed_scale ht, dist_scale ht]
-
 end Arena
 
 namespace Plan
@@ -126,11 +116,13 @@ theorem resize_slope (a b i) :
 theorem resize_core (a b i) :
     A.core p.h ((p.resize a b).T i) ≤
       a^2 * p.R.off (p.flag (i,false)) + b^2 * p.R.off (p.flag (i,true)) := by
-  change _ ≤ a^2 * A.core p.h (p.axis _) + b^2 * A.core p.h (p.axis _)
-  rw [p.resize_T, ← A.core_smul _ (p.good_axis _) (sq_nonneg a),
-    ← A.core_smul _ (p.good_axis _) (sq_nonneg b)]
-  exact A.core_add _ (good_smul (sq_nonneg _) (p.good_axis _))
-    (good_smul (sq_nonneg _) (p.good_axis _))
+  have ha := sq_nonneg a
+  have hb := sq_nonneg b
+  refine cancel_sq (add_nonneg (mul_nonneg ha (off_nn _)) (mul_nonneg hb (off_nn _))) ?_
+  rw [← A.rem_G _ ((p.resize a b).good_T i), add_mul, mul_assoc, mul_assoc]
+  rw [p.resize_T, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+  exact add_le_add (mul_le_mul_of_nonneg_left (A.rem_le _ (p.good_axis _) _) ha)
+    (mul_le_mul_of_nonneg_left (A.rem_le _ (p.good_axis _) _) hb)
 
 def traceGap (i) :=
   ‖A.g p.h (p.T i)‖ ^ 2 - A.b p.h (p.T i) (p.T i)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.FQ.Ops
 
@@ -30,28 +31,6 @@ instance [z.G.Small I] : z.knobs.Ar I := ⟨inferInstance⟩
 
 attribute [local instance] toSmall in
 instance : z.knobs.Coherent where
-  legal_zero := by legal
-  legal_hadd := by legal
-  legal_neg := by legal
-  legal_hsub := by legal
-  legal_prod := by legal
-  legal_id := by legal
-  legal_comp := by legal
-  legal_pair := by legal
-  legal_fst := by legal
-  legal_snd := by legal
-  legal_inl := by legal
-  legal_inr := by legal
-  legal_pi := by legal
-  legal_tuple := by legal
-  legal_eval := by legal
-  legal_diag := by legal
-  legal_single := by legal
-  legal_subtotal := by legal
-  fst_inl := by intros; standardize; rfl
-  fst_inr := by intros; standardize; rfl
-  snd_inl := by intros; standardize; rfl
-  snd_inr := by intros; standardize; rfl
   sum_id := by
     intro a b
     standardize
@@ -60,13 +39,6 @@ instance : z.knobs.Coherent where
     simp
   fst_pair := by intros; standardize; rfl
   snd_pair := by intros; standardize; rfl
-  eval_diag := by
-    intro I ai a i
-    have sm : z.G.Small I := ai.size
-    obtain ⟨a,h⟩ := a
-    std_named [pw := z.packs (fun _ : I => ⟨a,h⟩)]
-    rcases pw with ⟨fin,rfl⟩
-    simp
   subtotal_empty := by
     intro I ai a
     have sm : z.G.Small I := ai.size

@@ -89,11 +89,11 @@ lemma approximation (F : NF) (S : Finset Nat.Primes) :
 
 /-- Approximation with budget scaled by D² plus constant loss at infinity. -/
 lemma approximation_dsq (ha : a.Over F) (hd : 0 ≤ a.deg) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ D f, Target F f →
+    ∃ C : ℝ, ∀ D f, Target F f →
       ∃ x, Solution F (dsq D • a + C • Bill.atRP none) f x := by
   obtain ⟨S,hS⟩ := a.finite_exc
-  obtain ⟨C,hC,h⟩ := approximation F S
-  refine ⟨C,hC,fun D => h _ (ha.smul _) ?_ ?_⟩
+  obtain ⟨C,_,h⟩ := approximation F S
+  refine ⟨C,fun D => h _ (ha.smul _) ?_ ?_⟩
   · simpa using mul_nonneg (dsq_nonneg D) hd
   · exact fun p hp v => ⟨1, one_mem _, by simp [hS p hp]⟩
 
@@ -109,7 +109,7 @@ lemma approximate_mask (ha : a.Over F) (hd : 0 ≤ a.deg)
         Low v (a v) (values (fun D i => x D i - y D i))) ∧
       (∀ ⦃r⦄ (v : Abs r), ¬ P r v → Low v (a v) (values y)) := by
   classical
-  obtain ⟨C,-,h⟩ := approximation_dsq ha hd
+  obtain ⟨C,h⟩ := approximation_dsq ha hd
   let c := C • Bill.atRP none
   let t D i r v := if P r v then x D i else 0
   have tgt {D i} (hm : x D i ∈ F) : Target F (t D i) :=
@@ -186,23 +186,16 @@ lemma Realizes.mul (h : Realizes g a z) (k : Realizes g b w) :
 lemma Realizes.low (h : Realizes g a z) (v : Abs r) :
     Low v (a v) (scalar z) := h.pays.low h.based v
 
-lemma exists_realizes_finite (ha : a.Over g) (hd : a.deg = 0) :
-    ∃ z, Realizes g a z ∧
-      ∀ D p (v : Abs (some p)), v.abs (z D) ≤ exp (dsq D * a v) := by
-  obtain ⟨F,hFg,hF⟩ := (g.viaNF_le.and ha.eventually).exists
-  obtain ⟨C,-,h⟩ := approximation_dsq hF hd.ge
-  choose z hz using fun D => h D _ target_zero
-  refine ⟨z, ⟨ha,hd,⟨F,hFg,Eventually.of_forall fun D => scalar_subset.mpr (hz D).1⟩,
-    fun D => (hz D).2.1, ?_⟩, ?_⟩
-  · apply pays_of_fixed (C • Bill.atRP none)
-    filter_upwards with D
-    simp only [mem_scalar, forall_eq]
-    exact fun _ v => by simpa only [sub_zero] using (hz D).2.2 v
-  · exact fun D p v => by simpa [Bill.atRP_apply] using (hz D).2.2 v
-
 lemma exists_realizes (ha : a.Over g) (hd : a.deg = 0) :
     ∃ z, Realizes g a z := by
-  obtain ⟨z,h,-⟩ := exists_realizes_finite ha hd
-  exact ⟨z,h⟩
+  obtain ⟨F,hFg,hF⟩ := (g.viaNF_le.and ha.eventually).exists
+  obtain ⟨C,h⟩ := approximation_dsq hF hd.ge
+  choose z hz using fun D => h D _ target_zero
+  refine ⟨z, ha, hd, ⟨F,hFg,Eventually.of_forall fun D => scalar_subset.mpr (hz D).1⟩,
+    fun D => (hz D).2.1, ?_⟩
+  apply pays_of_fixed (C • Bill.atRP none)
+  filter_upwards with D
+  simp only [mem_scalar, forall_eq]
+  exact fun _ v => by simpa only [sub_zero] using (hz D).2.2 v
 
 end OAI.NumberTheory.BSD.RADCOM.Budget

@@ -44,18 +44,10 @@ theorem add (hf : Steps b f) (hk : Steps b k) : Steps b (fun i y => f i y + k i 
   apply (simple_seg _ _ _ (by norm_num) (by norm_num)).trans
   linarith [h1 j y b,h2 j y b]
 
-private theorem roof {c : I → g.R} (h : Petit c) : ∃ D, ∀ i, c i ≤ D := by
-  by_cases n : Nonempty I
-  · obtain ⟨P,e,c,l,rfl⟩ := h.factor
-    have : Nonempty P := ⟨e n.some⟩
-    obtain ⟨j,w⟩ := l.exists_max
-    exact ⟨_,fun i => w (e i)⟩
-  exact ⟨0,fun i => (n ⟨i⟩).elim⟩
-
 theorem scale {c : I → g.R} (hf : Steps b f) (s : Petit c) (d : ∀ i, 0 ≤ c i) :
     Steps b (fun i y => c i * f i y) := by
   obtain ⟨C,p,e⟩ := hf
-  obtain ⟨D,hD⟩ := roof s
+  obtain ⟨D,hD⟩ := s.global.reward.bdd_above
   refine ⟨C*D^2,by positivity,?_⟩
   intro J u a t h n x m
   obtain ⟨w,r,l⟩ := e J u a (fun j => c (u j)*t j) (by rich)

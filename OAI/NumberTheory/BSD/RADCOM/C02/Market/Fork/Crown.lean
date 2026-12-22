@@ -49,92 +49,11 @@ lemma Stock.copy_bound (hx : x.Stock) (hT : T.Good)
   rw [trial_q,trial_q, sub_add_eq_add_sub]
   exact sub_le_sub_right (mo.trans cp) _
 
-lemma Iso.ray [Finite Ω'] [Nonempty Ω'] {y : XReel C Ω' β} {e E}
-    (i : x.Iso y e E) (hy : y.Roll) {p} (r : y.ray p) : x.ray p := by
-  have hp : record (K := K) p (@id α) = pull e (record p id) := by
-    rw [pull_record]
-    exact record_congr _ (fun _ _ => e.injective.eq_iff.symm)
-  rw [XReel.ray,hp,i.price hy _ good_record]
-  exact r
-
-lemma Stock.scale_ray (hx : x.Stock) {p} (r : x.ray p) {t : ℝ} (ht : 0 ≤ t) :
-    x.ray (t • p) := by
-  rw [ray, ← scale_record, hx.scale good_record ht]
-  rw [ray] at r
-  rw [r,mul_zero]
-
-lemma Stock.ray_zero (hx : x.Stock) : x.ray 0 := by
-  have eq := hx.send_zero .cold good_zero id
-  rw [add_zero,hx.roll.cold_zero] at eq
-  exact eq
-
-lemma Stock.price_free_sum (hx : x.Stock) {ι : Type} (I : Finset ι)
-    (T : ι → XCfg S K α)
-    (g : ∀ i ∈ I, (T i).Good) (e : ∀ i ∈ I, x.price .cold (T i) = 0) :
-    x.price .cold (∑ i ∈ I, T i) = 0 := by
-  induction I using Finset.induction_on with
-  | empty => rw [Finset.sum_empty,hx.roll.cold_zero]
-  | @insert a I ha ih =>
-    simp only [Finset.forall_mem_insert] at g e
-    have gs := (good_sum ..).mpr g.2
-    have u := hx.inc_na .cold g.1 gs
-    rw [ih g.2 e.2, e.1, zero_add] at u
-    rw [Finset.sum_insert ha]
-    exact le_antisymm u (hx.roll.nonneg (g.1.add gs))
-
-lemma Stock.ray_bound (hx : x.Stock) (F : Frame S) (B : Finset F.M) (ne : B.Nonempty)
-    (free : ∀ q ∈ B, x.ray (F.site q)) (f : α → β) :
-    x.H f ≤ (gwidth (insert F.H B) - gwidth B) * rangeLog f := by
-  let T : XCfg S K α := ∑ q ∈ B, record (F.site q) id
-  have fee : x.price .cold T = 0 := hx.price_free_sum B _ (fun _ _ => good_record) free
-  have gt : T.Good := (good_sum ..).mpr (fun _ _ => good_record)
-  rw [← zero_add ((gwidth _ - _) * _), ← fee]
-  unfold XReel.H sendX
-  rw [← F.site_H]
-  apply hx.copy_bound gt F f B ne _ F.H
-  exact Eventually.of_forall fun _ _ r => Holds.add_left
-    (((holds_sum (w := fun q => record (K := K) (F.site q) (@id α)) r holds_record).comp f).pull _)
-
-lemma Stock.aperture (hx : x.Stock) (F : Frame S) (N : Finset F.M) (n0 : 0 ∉ N)
-    (free : ∀ n ∈ N, x.ray (F.site n)) (f : α → β) :
-    x.H f ≤ chamberWeight F N * rangeLog f := by
-  apply ge_of_tendsto ((Aperture.margin F N n0).mul_const _)
-  filter_upwards [eventually_ge_atTop 0] with t ht
-  refine hx.ray_bound F (Aperture.rays F N t) (Finset.insert_nonempty ..) ?_ f
-  rw [Aperture.rays,Finset.forall_mem_insert, Finset.forall_mem_image]
-  constructor
-  · rw [Frame.site, Scene.Apt.site_zero]
-    exact hx.ray_zero
-  · intro n r
-    rw [Frame.site, Scene.Apt.site_smul _ ht]
-    exact hx.scale_ray (free n r) ht
-
 lemma Stock.promote_ray (hx : x.Stock) {p} (r : x.ray p) : x.promote.ray p :=
   le_antisymm ((hx.promote_price .cold good_record).trans (le_of_eq r))
     (hx.promote.roll.nonneg good_record)
 
 end XReel
-
-namespace XKit
-
-variable {k : XKit C}
-
-lemma scale_ray (d : Desk k.setup α) {p} {t : ℝ} (ht : 0 < t) (r : d.Ray p) :
-    d.Ray (t • p) :=
-  (st d).ready.scale_ray r ht.le
-
-lemma common (c : Flow.Ctx k.setup.flow) (F : Frame S) (N : Finset F.M) (n0 : 0 ∉ N)
-    (h : ∀ i, ∀ n ∈ N, (c.desk i).2.Ray (F.site n)) (f : c.Ω → β) :
-    c.ent f ≤ chamberWeight F N * rangeLog f := by
-  rw [ent_eq c f]
-  apply (rig_ready c).aperture F N n0
-  intro n r
-  have rolls := fun i => (item c i).ready.roll
-  apply (rig_zero_iso c).ray (XReel.Roll.pi rolls)
-  exact (XReel.price_tuple rolls .cold (fun _ => id) (F.site n)).trans
-    (Finset.sum_eq_zero (fun i _ => h i n r))
-
-end XKit
 
 end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
@@ -501,7 +420,6 @@ lemma XEstate.chamberAt [WAPI] {k : XKit C} (E : XEstate k)
   · rw [k.desk_ht,height α F C N n0]
   · rw [k.desk_e,hx.promote_e]
     exact entropy α F C N n0
-  · exact fun _ hn => hx.promote_ray (free α F C N n0 hn)
   · intro n hn v U i pos clip g
     apply (E.promote hx v).zero F U i pos.hBd g
     exact (hx.watches _).proj_zero (f := id) i (wall α F C N v hn pos clip) g
@@ -513,8 +431,6 @@ lemma XEstate.chamber [WAPI] {k : XKit C} (E : XEstate k)
 
 theorem XEstate.angular [WAPI] {k : XKit C} (E : XEstate k) : Angular k.setup where
   flank := E.flank
-  scale_ray := XKit.scale_ray
   chamber := E.chamber
-  common c F N n0 h _ f := XKit.common c F N n0 h f
 
 end OAI.NumberTheory.RankCircuits.DeskTheory.Proof

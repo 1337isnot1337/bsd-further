@@ -102,8 +102,6 @@ lemma pair (hc : Above b c) :
   exact h.paid.trans_le (cap_mono h.wide h.wide (Rat.cast_le.mpr (hc _).le)
     (Rat.cast_le.mpr (hc _).le) ht.1)
 
-lemma primes_E : ∀ p ∈ P, T.E.Good p := h.primes .E
-
 /-- Bundle pen on the calibration tail, and its reduction. -/
 abbrev bundlePen (_ : Good s B z b) := s.v.calSlot B s.w s.y z (price B) B.nuHi
 abbrev amb (h : Good s B z b) := h.bundlePen.red Γ.place Γ.d
@@ -190,7 +188,7 @@ variable [PhaseV.MaskTheory]
 lemma masked (hm : MeasurableSet m) :
     s.v.MaskedCuts s.S {z} 1 (.one s.y z) B (.coneConst {s.y} (price B) B.nuHi) (U m) := by
   obtain ⟨_, c, hc, _⟩ := grid_nonempty Duo b
-  exact (h.pair hc).masked h.prep.toValid h.prep.toMasks h.primes_E
+  exact (h.pair hc).masked h.prep.toValid h.prep.toMasks h.primes
     (hm.preimage Z.continuous_s.measurable)
 
 lemma flat [EvalFlatTheory] (hm : MeasurableSet m) :
@@ -209,7 +207,7 @@ variable [PhaseV.CalibrationTheory]
 lemma calibration (hm : MeasurableSet m) (hc : Above b c) :
     s.v.LocalCalibration Γ.Y s.S 1 B s.w s.y z (price B) B.nuHi (U m)
       (diag Duo c + s.D) Γ.p Γ.d :=
-  PhaseV.CalibrationTheory.loc h.prep.toLocal h.prep.toMasks h.primes_E h.good
+  PhaseV.CalibrationTheory.loc h.prep.toLocal h.prep.toMasks h.primes h.good
     h.prep.toCalibration h.mem h.pos.le (h.pair hc) (hm.preimage Z.continuous_s.measurable) s.w
 
 structure Usable (h : Good s B z b) (m : Mask) : Prop where
@@ -291,7 +289,7 @@ abbrev event (h : Good s B z b) (c : Widths) :=
 lemma rectangle [VMark.PECTheory] (hc : Above b c) (g : T.E.dyadic) :
     h.event c ≤ (h.net c).y s.y g 1 ⊔ (h.net c).z z g 1 := by
   have p := h.pair hc
-  have l := ((h.prep.pec h.primes_E p.room).loom (h.dpY hc) (h.dpZ hc)
+  have l := ((h.prep.pec h.primes p.room).loom (h.dpY hc) (h.dpZ hc)
     p.pairing p.signed).loc B s.w h.mem h.pos.le
   let r : Grant T.E.dyadic := ⟨B, fun _ => g, fun _ => 1, fun _ => 1⟩
   let t := Test.const {s.y} (price B) B.nuHi

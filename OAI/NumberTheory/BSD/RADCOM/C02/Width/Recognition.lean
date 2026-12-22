@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Width.Separation
 public import OAI.NumberTheory.BSD.RADCOM.C02.Width.Realization
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Raw
 public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.BetaLower
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Area
 import OAI.NumberTheory.HeckeWeil.G.Beam
 
 /-!
@@ -34,31 +34,24 @@ private lemma size_path {X : Type*} [BT X] [LawTheory X] (x : ℝ → X) (m : �
   have down (s) (hs : 0 ≤ s) : call (x t) 0 s = 0 :=
     gap_of_le ((low t).trans (le_shift _ hs))
   let cost (s : ℝ) := call (x t) 0 s + call 0 (x t) s
-  have over : (∫ s in Ioi t, cost s) = 0 := by
-    refine (setIntegral_congr_fun (g := fun _ => 0) measurableSet_Ioi ?_).trans (integral_zero ..)
+  have eq : EqOn cost (fun s => (t - s)⁺ * m) (Ioi 0) := by
     intro s hs
-    have e : x t ≤ anchor s := (high t ht).trans (monotone_shift 0 (mem_Ioi.mp hs).le)
-    unfold cost
-    rw [ down s (ht.trans (mem_Ioi.mp hs).le), zero_add]
-    exact gap_of_le e
-  have short : EqOn cost (fun s => (t - s) * m) (uIcc 0 t) := by
-    rw [uIcc_of_le ht]
-    intro s hs
-    have k := sub_nonneg.mpr hs.2
-    have e := tail s hs.1 _ k
+    have hs' := (mem_Ioi.mp hs).le
+    dsimp only [cost]
+    rw [down s hs', zero_add]
+    rcases le_total t s with h|h
+    · rw [posPart_eq_zero.mpr (sub_nonpos.mpr h), zero_mul]
+      exact gap_of_le ((high t ht).trans (monotone_shift 0 h))
+    have k := sub_nonneg.mpr h
+    have e := tail s hs' _ k
     rw [add_sub_cancel] at e
-    unfold cost
-    rw [ down s hs.1, zero_add]
     change gap (x t) (anchor s) = _
-    rw [gap_eq_sup, e, len_shift, length _ k, len_anchor]
+    rw [gap_eq_sup, e, len_shift, length _ k, len_anchor, posPart_eq_self.mpr k]
     ring
-  have int (s) : IntegrableOn cost (Ioi s) := (integrableOn_call ..).add (integrableOn_call ..)
   rw [size, ← area_bt]
   change 2 * (∫ s in Ioi 0, cost s) = _
-  rw [← intervalIntegral.integral_interval_add_Ioi (int 0) (int t), over,
-    intervalIntegral.integral_congr short, intervalIntegral.integral_mul_const,
-    intervalIntegral.integral_sub intervalIntegrable_const (continuous_id'.intervalIntegrable ..),
-    intervalIntegral.integral_const, integral_id, smul_eq_mul]
+  rw [setIntegral_congr_fun measurableSet_Ioi eq, integral_mul_const, Rays.tent_area,
+    posPart_eq_self.mpr ht]
   ring
 
 /-- Bundle of inputs for internal use. -/

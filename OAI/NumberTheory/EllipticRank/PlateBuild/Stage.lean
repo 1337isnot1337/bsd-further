@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.PlateBuild.Line
 
@@ -22,7 +23,7 @@ variable (u : I → (on h X R).Sub)
 
 /-- Meet via product and diagonal pullback (for legal families). -/
 def inter : (on h X R).Sub :=
-  (run h X (diag I R)).preimage
+  (run h X (Little.tuple (W := fun _ : I => R) (fun _ => Little.id R))).preimage
     ((onPi h X (fun _ : I => R) (by legal)).hom.preimage (.pi u))
 
 @[legal] lemma legal_inter : Legal (@inter D G kx C h X) := by unfold inter; legal
@@ -35,7 +36,7 @@ lemma mem_inter (a : (on h X R).El ⊤) (hu : Legal u) :
     a ∈ₕ inter u ↔ ∀ i, a ∈ₕ u i := by
   rw [inter,Hom.mem_preimage,Hom.mem_preimage,Obj.Sub.mem_pi]
   apply forall_congr'; intro i
-  rw [←run_eval, ←Hom.comp_apply,←run_comp,diag,eval_tuple,run_id,Hom.id_apply]
+  rw [← run_eval, ← Hom.comp_apply, ← run_comp, eval_tuple, run_id, Hom.id_apply]
   all_goals legal
 end
 

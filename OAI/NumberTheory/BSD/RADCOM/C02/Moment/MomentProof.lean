@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Match
 public import OAI.NumberTheory.HeckeWeil.AR.ProductDispl
@@ -12,10 +13,8 @@ import OAI.NumberTheory.HeckeWeil.G.Probe
 We have proved that a pair of `Tilt`s must preserve length. Apply this with
 tensor probes to conclude the trivial center property, finishing the proof.
 
-Compare the same probe argument in HW.G.PureLens for spaces revalued by
-extreme nodes. Here we cannot simply change to a single extreme node,
-because we have multiple spaces to construct coherently. We used that result
-indirectly to prove a square-moment growth bound for truncated exponentials.
+The common diagonal test also applies in HW.G.PureLens, where extremality
+gives the probe identity. Here the two probes define paired tilts instead.
 -/
 
 noncomputable section
@@ -109,24 +108,16 @@ private lemma Twin.tilt : ∃ t : Tilt W, ∀ ⦃A⦄ (x : W A), len (t.see x) =
     | ih x =>
       rw [ext, ← seeShift]
       exact ext A (shift x t)
-  · intro A x y
-    induction x using (dense W A).induction_on with
-    | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-    | ih x =>
-      induction y using (dense W A).induction_on with
-      | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-      | ih y =>
-        rw [ext, ext, ← seeInf]
-        exact ext _ (x ⊓ y)
-  · intro A x y
-    induction x using (dense W A).induction_on with
-    | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-    | ih x =>
-      induction y using (dense W A).induction_on with
-      | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-      | ih y =>
-        rw [ext, ext, ← seeSup]
-        exact ext _ (x ⊔ y)
+  · intro A
+    refine isClosed_property2 (dense W A) (isClosed_eq (by fun_prop) (by fun_prop)) ?_
+    intro x y
+    rw [ext, ext, ← seeInf]
+    exact ext _ (x ⊓ y)
+  · intro A
+    refine isClosed_property2 (dense W A) (isClosed_eq (by fun_prop) (by fun_prop)) ?_
+    intro x y
+    rw [ext, ext, ← seeSup]
+    exact ext _ (x ⊔ y)
   · intro A B x y
     induction x using (dense W A).induction_on with
     | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
@@ -183,40 +174,23 @@ private lemma twin {f g : Color W} (k : f.Twin g) (x : W A) : f.val A x = len x 
   have e : r.Pair s := by intro _ y; rw [er, es, k]
   rw [← er, h.tilt_len e]
 
--- Same probe trick as HW.G.PureLens.probe_product.
-private lemma probe_diag {x : W A} (hx : Capped x) :
-    probe 0 x x = len x * len x := by
-  obtain ⟨a,b,lo,hi⟩ := hx
-  obtain ⟨M,hM⟩ := exists_gt (max 0 (max (len x - a) (b - len x)))
-  rw [max_lt_iff, max_lt_iff] at hM
-  have l : 0 ≤ shift x (M - len x) :=
-    le_shift_iff.mpr ((anchor_mono (by linarith : -(M-len x) ≤ a)).trans lo)
-  have r : x ≤ shift 0 (M + len x) := hi.trans (anchor_mono (by linarith))
-  let f := Color.probed l (M := M) (by rw [len_shift, len_zero, Lat.rate_one]; ring) hM.1
-  let g := Color.probed r (M := M) (by rw [len_shift, len_zero, Lat.rate_one]; ring) hM.1
+private lemma center : TrivialCenter W := by
+  refine center_of_probes (fun A (x : Bnd (W A)) => x.val) (Color.dense W)
+    (fun _ x => x.mem) ?_
+  intro A x M
+  dsimp only
+  intro hm l r
+  let f := Color.probed l (M := M) (by rw [len_shift, len_zero, Lat.rate_one]; ring) hm
+  let g := Color.probed r (M := M) (by rw [len_shift, len_zero, Lat.rate_one]; ring) hm
   have k : f.Twin g := by
     intro _ z
     change M⁻¹ * probe _ _ _ + M⁻¹ * probe _ _ _ = _
     rw [probe_end, probe_end, probe_swap 0]
-    have := hM.1
     field_simp
     ring
-  have e := h.twin k x
+  have e := h.twin k x.val
   change M⁻¹ * probe _ _ _ = _ at e
-  rw [probe_end, inv_mul_eq_iff_eq_mul₀ hM.1.ne'] at e
-  linear_combination e
-
-private lemma center : TrivialCenter W where
-  center x hx := by
-    have diag : size (x ⊗ᵍ x) ^ 2 = 2 * size x ^ 2 + 2 * len x ^ 2 := by
-      clear hx
-      induction x using (Color.dense W _).induction_on with
-      | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-      | ih x =>
-        have e := h.probe_diag (x := x.val) x.mem
-        rw [probe, coupling, Web.ten_zero, dist_origin_left, dist_origin_left] at e
-        linear_combination 2 * e
-    rw [Center, diag, hx]; ring
+  exact (inv_mul_eq_iff_eq_mul₀ hm.ne').mp e
 
 end Pairing
 

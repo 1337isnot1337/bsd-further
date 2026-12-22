@@ -35,12 +35,9 @@ structure Knobs where
   pairCore : ∀ {A B D}, Arr D A → Arr D B → Arr D (prodCore A B)
   fstCore : ∀ A B, Arr (prodCore A B) A
   sndCore : ∀ A B, Arr (prodCore A B) B
-  inlCore : ∀ A B, Arr A (prodCore A B)
-  inrCore : ∀ A B, Arr B (prodCore A B)
   piCore : ∀ {I : NSA.Obj.{0}}, (I → Wire) → Wire
   tupleCore : ∀ {A} {I : NSA.Obj.{0}} {W : I → Wire}, (∀ i, Arr A (W i)) → Arr A (piCore W)
   evalCore : ∀ {I : NSA.Obj.{0}} (W : I → Wire) (i : I), Arr (piCore W) (W i)
-  diagCore : ∀ (I : NSA.Obj.{0}) (A : Wire), Arr A (piCore (fun _ : I => A))
   singleCore : ∀ {I : NSA.Obj.{0}} (W : I → Wire) (i : I), Arr (W i) (piCore W)
   subtotalCore : ∀ {I : NSA.Obj.{0}} (A : Wire), IPred I → Arr (piCore (fun _ : I => A)) A
 
@@ -72,10 +69,10 @@ variable {K : Knobs} {A B D E : K.Wire} {I : NSA.Obj.{0}}
   @sndCore K
 
 @[internal] def inl : ∀ A B, K.Arr A (prod A B) :=
-  @inlCore K
+  fun A B => (id A).pair 0
 
 @[internal] def inr : ∀ A B, K.Arr B (prod A B) :=
-  @inrCore K
+  fun A B => Arr.pair 0 (id B)
 
 @[internal] def pi : ∀ {I : NSA.Obj.{0}}, (I → K.Wire) → K.Wire :=
   @piCore K
@@ -87,7 +84,7 @@ variable {K : Knobs} {A B D E : K.Wire} {I : NSA.Obj.{0}}
   @evalCore K
 
 @[internal] def diag : ∀ (I : NSA.Obj.{0}) (A : K.Wire), K.Arr A (pi (fun _ : I => A)) :=
-  @diagCore K
+  fun I A => tuple (fun _ : I => id A)
 
 @[internal] def single : ∀ {I : NSA.Obj.{0}} (W : I → K.Wire) (i : I), K.Arr (W i) (pi W) :=
   @singleCore K
@@ -114,36 +111,27 @@ variable {K : Knobs} {A B D E : K.Wire} {I : NSA.Obj.{0}}
   subtotal A IPred.fullP
 
 class Coherent (K : Knobs) : Prop where
-  legal_zero : Legal (fun A B => (0 : K.Arr A B))
-  legal_hadd : Legal (fun A B (f g : K.Arr A B) => f+g)
-  legal_neg : Legal (fun A B (f : K.Arr A B) => -f)
-  legal_hsub : Legal (fun A B (f g : K.Arr A B) => f-g)
-  legal_prod : Legal (@prod K)
-  legal_id : Legal (@id K)
-  legal_comp : Legal (@Arr.comp K)
-  legal_pair : Legal (@Arr.pair K)
-  legal_fst : Legal (@fst K)
-  legal_snd : Legal (@snd K)
-  legal_inl : Legal (@inl K)
-  legal_inr : Legal (@inr K)
-  legal_pi : Legal (fun I [K.Ar I] => @pi K I)
-  legal_tuple : Legal (fun A I [K.Ar I] => @tuple K A I)
-  legal_eval : Legal (fun I [K.Ar I] => @eval K I)
-  legal_diag : Legal (fun I [K.Ar I] => @diag K I)
-  legal_single : Legal (fun I [K.Ar I] => @single K I)
-  legal_subtotal : Legal (fun I [K.Ar I] => @subtotal K I)
+  legal_zero : Legal (fun A B => (0 : K.Arr A B)) := by legal
+  legal_hadd : Legal (fun A B (f g : K.Arr A B) => f+g) := by legal
+  legal_neg : Legal (fun A B (f : K.Arr A B) => -f) := by legal
+  legal_hsub : Legal (fun A B (f g : K.Arr A B) => f-g) := by legal
+  legal_prod : Legal (@prod K) := by legal
+  legal_id : Legal (@id K) := by legal
+  legal_comp : Legal (@Arr.comp K) := by legal
+  legal_pair : Legal (@Arr.pair K) := by legal
+  legal_fst : Legal (@fst K) := by legal
+  legal_snd : Legal (@snd K) := by legal
+  legal_pi : Legal (fun I [K.Ar I] => @pi K I) := by legal
+  legal_tuple : Legal (fun A I [K.Ar I] => @tuple K A I) := by legal
+  legal_eval : Legal (fun I [K.Ar I] => @eval K I) := by legal
+  legal_single : Legal (fun I [K.Ar I] => @single K I) := by legal
+  legal_subtotal : Legal (fun I [K.Ar I] => @subtotal K I) := by legal
 
-  fst_inl (A B : K.Wire) : (fst A B).comp (inl ..) = id A
-  fst_inr (A B : K.Wire) : (fst A B).comp (inr ..) = 0
-  snd_inl (A B : K.Wire) : (snd A B).comp (inl ..) = 0
-  snd_inr (A B : K.Wire) : (snd A B).comp (inr ..) = id B
   sum_id (A B : K.Wire) :
     (inl A B).comp (fst ..) + (inr A B).comp (snd ..) = id _
   fst_pair {A B D : K.Wire} (f : K.Arr D A) (g : K.Arr D B) : (fst ..).comp (f.pair g) = f
   snd_pair {A B D : K.Wire} (f : K.Arr D A) (g : K.Arr D B) : (snd ..).comp (f.pair g) = g
 
-  eval_diag {I : NSA.Obj.{0}} [K.Ar I] (A : K.Wire) (i : I) :
-    (eval (fun _ => A) i).comp (diag _ _) = id A
   subtotal_empty {I : NSA.Obj.{0}} [K.Ar I] {A : K.Wire} :
     subtotal (I := I) A IPred.emptyP = 0
   subtotal_plus {I : NSA.Obj.{0}} [K.Ar I] (A : K.Wire) {p : IPred I} {i : I} (hi : i ∉ p) :
@@ -170,17 +158,32 @@ attribute [legal] Coherent.legal_zero
   Coherent.legal_pair
   Coherent.legal_fst
   Coherent.legal_snd
-  Coherent.legal_inl
-  Coherent.legal_inr
   Coherent.legal_pi
   Coherent.legal_tuple
   Coherent.legal_eval
-  Coherent.legal_diag
   Coherent.legal_single
   Coherent.legal_subtotal
 attribute [simp] Coherent.subtotal_empty
 
 variable [K.Coherent]
+
+@[legal] theorem legal_inl : Legal (@inl K) := by unfold inl; legal
+@[legal] theorem legal_inr : Legal (@inr K) := by unfold inr; legal
+@[legal] theorem legal_diag : Legal (fun I [K.Ar I] => @diag K I) := by unfold diag; legal
+
+theorem Coherent.fst_inl (A B : K.Wire) : (fst A B).comp (inl ..) = id A :=
+  Coherent.fst_pair (id A) 0
+theorem Coherent.fst_inr (A B : K.Wire) : (fst A B).comp (inr ..) = 0 :=
+  Coherent.fst_pair 0 (id B)
+theorem Coherent.snd_inl (A B : K.Wire) : (snd A B).comp (inl ..) = 0 :=
+  Coherent.snd_pair (id A) 0
+theorem Coherent.snd_inr (A B : K.Wire) : (snd A B).comp (inr ..) = id B :=
+  Coherent.snd_pair 0 (id B)
+
+theorem Coherent.eval_diag {I : NSA.Obj.{0}} [K.Ar I] (A : K.Wire) (i : I) :
+    (eval (fun _ => A) i).comp (diag _ _) = id A := by
+  unfold diag
+  exact Coherent.eval_tuple (i := i) (W := fun _ => A) (f := fun _ => id A) (by legal) (by legal)
 
 @[legal] theorem legal_Arr_prod : Legal (@Arr.prod K) := by legal
 @[legal] theorem legal_add : Legal (@add K) := by legal

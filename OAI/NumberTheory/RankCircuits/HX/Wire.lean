@@ -138,13 +138,10 @@ abbrev ordinary : Knobs where
   idCore A := ★(AddMonoidHom.id A)
   fstCore A B := ★(AddMonoidHom.fst A B)
   sndCore A B := ★(AddMonoidHom.snd A B)
-  inlCore A B := ★(AddMonoidHom.inl A B)
-  inrCore A B := ★(AddMonoidHom.inr A B)
   compCore g f := ★(g.comp f)
   pairCore f g := ★(f.prod g)
   piCore A := ★[P := opack A](StdWire.pi P)
   evalCore A i := ★[P := opack A, T := A i](stdEval P i T)
-  diagCore _ _ := ★({toFun := fun x _ => x, map_zero' := rfl, map_add' := fun _ _ => rfl})
   tupleCore {A _ W} f :=
     ★[w := opack W, F := opack fun i => ibox (f i)](stdTuple A w F)
   singleCore W i := ★[w := opack W, T := W i](stdSingle w i T)
@@ -213,7 +210,6 @@ products in a bounded range of arities. -/
 
 @[legal] theorem legal_pi : Legal (fun (I : NSA.Obj) [Testable I] => @pi I) := by legal
 @[legal] theorem legal_eval : Legal (fun (I : NSA.Obj) [Testable I] => @eval I) := by legal
-@[legal] theorem legal_diag : Legal (@diag) := by legal
 
 @[legal] theorem legal_subtotal : Legal (@subtotal) := by legal
 @[legal] theorem legal_codiag : Legal (@codiag) := by legal
@@ -239,6 +235,9 @@ theorem subtotal_plus [fin : HFinite I] (A : Wire) {p : IPred I} {i : I} (hi : i
 
 
 @[legal] theorem legal_tuple : Legal (fun A (I : NSA.Obj) [Testable I] => @tuple A I) := by legal
+@[legal] theorem legal_diag : Legal (fun (I : NSA.Obj) [Testable I] => @diag I) := by
+  unfold diag Knobs.diag
+  legal
 @[legal] theorem legal_block : Legal (fun (I : NSA.Obj) [Testable I] => @block I) := by legal
 
 theorem eval_tuple [Testable I] {f : ∀ i, A ⇾ₕ W i} {i : I}
@@ -301,18 +300,11 @@ instance : ordinary.Coherent where
   legal_pair := by legal
   legal_fst := by legal
   legal_snd := by legal
-  legal_inl := by legal
-  legal_inr := by legal
   legal_pi := by legal
   legal_tuple := by legal
   legal_eval := by legal
-  legal_diag := by legal
   legal_single := by legal
   legal_subtotal := by legal
-  fst_inl := by intros; standardize; rfl
-  fst_inr := by intros; standardize; rfl
-  snd_inl := by intros; standardize; rfl
-  snd_inr := by intros; standardize; rfl
   sum_id := by
     intros
     standardize
@@ -321,7 +313,6 @@ instance : ordinary.Coherent where
   fst_pair := by intros; standardize; rfl
   snd_pair := by intros; standardize; rfl
 
-  eval_diag A i := Wire.eval_diag A i
   subtotal_empty {_} _ {_} := @Wire.subtotal_empty _ _ (@Testable.finite _ toTest)
   subtotal_plus {_} _ := @Wire.subtotal_plus _ (@Testable.finite _ toTest)
   eval_tuple {_} _ {_ _} := @Wire.eval_tuple _ _ _ toTest

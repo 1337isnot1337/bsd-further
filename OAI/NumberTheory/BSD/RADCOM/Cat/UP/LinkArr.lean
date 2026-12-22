@@ -114,27 +114,19 @@ theorem neg (h : l.Arr m f a) : l.Arr m (fun i => -f i) (-a) := by
 
 theorem fst (l m : F.UPLink) :
     (l.plus m).Arr l (fun i => (l.src i).fst (m.src i)) (l.tgt.fst m.tgt) := by
-  refine arr_of _ _ (.of_forall fun _ => by simp only [src_plus]; wt) ?_
-  rw [UP.arr_fst l.fits m.fits, toLink_plus]
-  exact Link.arr_fst _ _
+  simpa [Sheet.Arr.copair_zero_right] using (id l).copair (zero m l)
 
 theorem snd (l m : F.UPLink) :
     (l.plus m).Arr m (fun i => (l.src i).snd (m.src i)) (l.tgt.snd m.tgt) := by
-  refine arr_of _ _ (.of_forall fun _ => by simp only [src_plus]; wt) ?_
-  rw [UP.arr_snd l.fits m.fits, toLink_plus]
-  exact Link.arr_snd _ _
+  simpa [Sheet.Arr.copair_zero_left] using (zero l m).copair (id m)
 
 theorem inl (l m : F.UPLink) :
     l.Arr (l.plus m) (fun i => (l.src i).inl (m.src i)) (l.tgt.inl m.tgt) := by
-  refine arr_of _ _ (.of_forall fun _ => by simp only [src_plus]; wt) ?_
-  rw [UP.arr_inl l.fits m.fits, toLink_plus]
-  exact Link.arr_inl _ _
+  simpa [Sheet.Arr.pair_zero_right] using (id l).pair (zero l m)
 
 theorem inr (l m : F.UPLink) :
     m.Arr (l.plus m) (fun i => (l.src i).inr (m.src i)) (l.tgt.inr m.tgt) := by
-  refine arr_of _ _ (.of_forall fun _ => by simp only [src_plus]; wt) ?_
-  rw [UP.arr_inr l.fits m.fits, toLink_plus]
-  exact Link.arr_inr _ _
+  simpa [Sheet.Arr.pair_zero_left] using (zero m l).pair (id m)
 
 theorem iso (h : l.Arr m f a) (e : ∀ᶠ i in (U : Filter _), (f i).Iso) :
     a.Iso := h.transport ▸ Link.iso_arr _ _ h.up_on (UP.arr_iso h.fits e)

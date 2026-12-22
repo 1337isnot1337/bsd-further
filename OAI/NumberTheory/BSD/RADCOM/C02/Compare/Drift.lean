@@ -112,44 +112,14 @@ lemma moves_double [Finite ξ] [Nonempty ξ] (o d e : Base) (x : ξ → β) :
   simp only [one_smul]
   exact ((moves_badge ..).add (moves_badge ..)).add (moves_cash (fun _ _ _ => by ring))
 
-section Hit
-open Aero OAI.NumberTheory.Transcendence.Tensor
-
-variable {K S T L : Type} [Field K] [Field L]
-variable {v : AbsoluteValue L ℝ} {W : Finset S → ℝ}
-variable {q : OAI.NumberTheory.ExtendedRiemannHypothesis.Price W v} {w : Window q t T}
-
-/-- Convoy for a hit with moving column. Adapted from Market/Vat/Blend. -/
-lemma hit_convoy (C : Charge.Card K) (σ : K →+* L)
-    (n : ℕ+) (x : ξ → C.X) {l r m} (hp : w.Paths l r m) (s : S)
-    (a b : ℝ) :
-    Convoy w (C.ledger σ _ n x l s a 1)
-      (C.ledger σ _ n x r s b 1) (C.ledger σ _ n x m s ((1-t)*a+t*b) 1) 0 := by
-  refine Convoy.plus ?_ ((convoy_coin ..).weaken (le_of_eq (by ring)))
-  let u (z) := C.dev n x (S:=Lane w) ⟨_,_,_,hp⟩ ⟨_,_,_,w.paths_refl s⟩ z 1
-  let d : Truck w (ξ → L) :=
-    ⟨_, (u a).loc, Layout.finite_supp _, fun i x => σ ((u a).val i x),
-     (u a).w, (u b).w, (u ((1-t)*a+t*b)).w,
-     (u a).isScore, (u b).isScore, (u ((1-t)*a+t*b)).isScore,
-     by intro; dsimp [u, Charge.Card.dev, Charge.Card.render]; apply le_of_eq; ring⟩
-  refine ⟨d, _, ?_, ?_, ?_, rfl, ?_⟩
-  · exact Layout.finite_supp _
-  · exact congrArg _ (dev_congr (by rw [Layout.map_prod, Layout.map_atom, Layout.map_atom]))
-  · exact congrArg _ (dev_congr (by rw [Layout.map_prod, Layout.map_atom, Layout.map_atom]))
-  rw [map_zero, add_zero]
-  exact le_of_eq (congrArg _ (dev_congr (by
-    rw [Layout.map_prod, Layout.map_prod]
-    simp only [Layout.map_atom])))
-
-end Hit
-
 lemma moves_thump (v : FinPlace F) (q : Charge.Card F) (x : ξ → q.X) (o d : Base) :
     Moves (thump D v q x o d 1) := by
   unfold thump
   simp only [one_smul, one_mul]
   refine ⟨fun t i => q.ledger v.2 i.market ⟨i.t,i.pos⟩ x
     (D.a.site (o + t • d)) (D.a.site o) t 1, fun _ => rfl,
-    fun _ _ _ ht _ hi => hit_convoy _ _ _ _ (path ht hi (by module)) _ _ _⟩
+    fun _ _ _ ht i hi => Aero.convoy_ledger _ _ _ _ (path ht hi (by module))
+      ((box ht i).paths_refl _) rfl (by ring)⟩
 
 lemma weather {v : FinPlace F} {g : Day D.S v.1} (h : ∀ᶠ i in g.f, Clear i.pf) :
     Weather v g where

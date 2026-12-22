@@ -175,10 +175,10 @@ lemma packet (B g) : ∃ Q : Cable T W.C,
   let D := VMark.packetTail s.S s.y 1
   let X := s.v.packetKer B s.w s.y g 1
   let G := (F.over D).specQ Γ.place Γ.d X
-  have cuts := h.prep.packetCuts (h.primes .E)
+  have cuts := h.prep.packetCuts h.primes
   have pec : F.PEC D X := cuts.pec h.memY B s.w g 1
   have spec : F.SpecPEC D X Γ.place Γ.d :=
-    h.prep.packet_spec (h.primes .E) h.mem h.pos.le h.memY B s.w g 1
+    h.prep.packet_spec h.primes h.mem h.pos.le h.memY B s.w g 1
   have dp {c} (hc : Above 1 c) := h.dp (hc.mono zero_le_one)
   have m {c} (hc : Above 1 c) : s.width c ∈ D :=
     (dp hc).mem_dpHull (by rw [h.diagonal]; exact_mod_cast hc s.y)

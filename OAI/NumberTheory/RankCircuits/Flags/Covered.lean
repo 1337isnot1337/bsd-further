@@ -3,6 +3,7 @@
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.RTrop
+import OAI.NumberTheory.RankCircuits.NSA.Extrema
 
 @[expose] public section
 noncomputable section
@@ -49,52 +50,19 @@ theorem of_token (D : Obj) [Testable D] (ne : Nonempty D)
 
 /-! ## Optimization -/
 
-open Growth
+variable {G : Scale} [Testable I]
 
-theorem exists_tiny_pos (G : Scale) : ∃ x, G.Tiny x ∧ 0 < x := by
-  have p := G.two_le
-  have hp : 0 < (G.v ^ idx)⁻¹ := by standardize with p; positivity
-  refine ⟨_,Scale.tiny_iff.mpr fun n => ?_,hp⟩
-  rw [abs_of_pos hp]
-  have h := (atIndex_idx (n < ·)).mpr (ShelfModel.idx_ge (fun _ => n+1))
-  standardize with p h
-  exact inv_strictAnti₀ (by positivity)
-    (pow_lt_pow_right₀ (lt_of_lt_of_le (by norm_num) p) h)
-
-variable {G : Scale}
-
-private theorem internal_min {I D : Probe} (ne : Nonempty D)
-    (f : I → D → G.R) (hf : Legal f) :
-    ∃ t : I ⟶ᵢ D, ∀ i d, f i (t i) ≤ f i d := by
-  obtain ⟨x,hx⟩ := (show Legal (fun p : I ×ᵢ D => f (ifst p) (isnd p)) by legal).approxRes
-  have h i d : x (ipair i d) =ₐ[G.v] (f i d).val := by simpa using hx (ipair i d)
-  obtain ⟨ε,e,p⟩ := exists_tiny_pos G
-  have b i d : -ε⁻¹ ≤ x (ipair i d) := by trop [h i d]
-  have sel i : ∃ d, ∀ z, x (ipair i d) ≤ x (ipair i z) + ε := by
-    standardize with ne p b
-    obtain ⟨d,hd⟩ := exists_lt_of_ciInf_lt
-      (show (⨅ d, x (i,d)) < _ from lt_add_of_pos_right _ p)
-    exact ⟨d,fun z => hd.le.trans (by
-      gcongr
-      apply ciInf_le _ z
-      exact ⟨_, by rintro _ ⟨d,rfl⟩; exact b i d⟩)⟩
-  obtain ⟨t,ht⟩ : ∃ t : I ⟶ᵢ D, ∀ i z, x (ipair i (t i)) ≤ x (ipair i z) + ε := by
-    standardize with sel
-    exact Classical.axiomOfChoice sel
-  exact ⟨t,fun i d => Scale.R.le_iff.mpr (by trop [ht i d,h i (t i),h i d])⟩
-
-variable [Testable I]
-
+/-- Minimize on the testable token and map the minimizer through the cover.
+Surjectivity lets us compare with every point of the target. -/
 theorem min (ha : Covered α)
     (f : ∀ i, α i → G.R) (hf : Legal f) :
     ∃ x : ∀ i, α i, Legal x ∧ ∀ i y, f i (x i) ≤ f i y := by
-  obtain ⟨D,ne,e,_,surj⟩ := ha
-  obtain ⟨P,r,s,eq⟩ := Testable.exists_retract (A := I)
-  obtain ⟨t,ht⟩ := internal_min ne (fun i d => f (r i) (e (r i) d)) (by legal)
-  refine ⟨fun i => e i (t (s i)),by legal,fun i y => ?_⟩
+  obtain ⟨D,ne,e,le,surj⟩ := ha
+  obtain ⟨t,lt,ht⟩ := Legal.choose_min (J := fun _ : I => D.obj)
+    (f := fun i d => f i (e i d)) (by legal) (isInternal_const (B := fixed (Type 3)) I D.obj).legal
+  refine ⟨fun i => e i (t i), by legal, fun i y => ?_⟩
   obtain ⟨d,rfl⟩ := surj i y
-  have h : f (r (s i)) (e _ (t (s i))) ≤ f (r (s i)) (e _ d) := ht _ d
-  rwa [eq] at h
+  exact ht i d
 
 theorem max (ha : Covered α)
     (f : ∀ i, α i → G.R) (hf : Legal f) :

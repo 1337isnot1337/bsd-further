@@ -82,9 +82,7 @@ end
 
 theorem bfold_comm {G : Type*} [CommMonoid G] (σ : G → G) (n : ℕ) (x : G)
     : bfold σ n x = ∏ i ∈ Finset.range n, σ^[i] x := by
-  induction n with
-  | zero => simp [bfold_zero]
-  | succ n h => rw [bfold_succ, h, Finset.prod_range_succ]
+  rfl
 
 theorem bfold_action
     {G S : Type*} [Group G] [FunLike S G G] [MonoidHomClass S G G] (σ : S) (n : ℕ) (x g : G)

@@ -122,11 +122,11 @@ public theorem shortRank
   have mem (h : Color) : h.curve T.E ∈ s := by cases h <;> simp [s]
   obtain ⟨P, W, _, _, _, _, _, _, _, book, sep, packet⟩ :=
     C04.Construction.simultaneous s ⟨_, mem .E⟩
-  obtain ⟨⟨Y, hY, tag⟩, K, hK, supply⟩ := C06.Stage.build T W P sep (fun h => packet _ (mem h))
+  obtain ⟨⟨Y, hY, tag⟩, K, supply⟩ := C06.Stage.build T W P sep (fun h => packet _ (mem h))
 
   -- Phases with common rotation.
-  have primes := fun h => (packet _ (mem h)).1
-  have input : C07.Input P Y K := ⟨primes, hY, tag, hK, supply⟩
+  have primes : ∀ p ∈ P, T.E.Good p := (packet _ (mem .E)).1
+  have input : C07.Input P Y K := ⟨primes, hY, tag, supply⟩
   obtain ⟨G, R, _, haar, trc, ready, primed⟩ := C07.Stage.build input
   have hG := ST.shape R _ haar trc hord.rankin
 
@@ -154,7 +154,7 @@ public theorem shortRank
   have hY' : Y'.Good := hY.pushT F.n
   have haar' : R'.Haar := haar.push F
   have trc' := trc.push F
-  have primed' := C07.Stage.push primed (primes .E) F
+  have primed' := C07.Stage.push primed primes F
   have pres := C08.Persistence.preserve F R R' haar haar' (fun _ _ => rfl)
   have law' := Rotation.rotor_law haar'
   have tapes' : R'.rotor.HasTapes := (ready.push F).toPrefull.hasTapes
@@ -172,10 +172,10 @@ public theorem shortRank
     C12.Stage.align T (a := a) hG R' R'.rotor.padSupply pres valid flatten i hY'
 
   -- Translations → points.
-  have setup : C13.Setup T D R' := ⟨primes .E _, primes .M _, hG, haar', trc', sat⟩
+  have setup : C13.Setup T D R' := ⟨primes _, hG, haar', trc', sat⟩
   obtain ⟨mix, _, _, _, _⟩ := C13.Stage.exists_mix i.toStrong Y' R' K A setup primed' aligned
   obtain ⟨pts, hpts⟩ := C15.Stage.points P mix
-    ⟨ha, sat, book'', scalars N good.free, setup.good, setup.aux⟩
+    ⟨ha, sat, book'', scalars N good.free, setup.good⟩
   rw [← (T.E.pointEquiv ℚ).toIntLinearEquiv.rank_eq]
   exact Module.le_rank_iff.mpr
     ⟨pts, Fintype.linearIndependent_iff.mpr fun v hv => congrFun (hpts v hv)⟩

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Truncated
 public import OAI.NumberTheory.HeckeWeil.G.Web
@@ -119,7 +120,7 @@ private lemma eval_square (hJ : 0 < J) (h : a ≤ b) (x y : Bnd (W A))
   intro q he
   refine ⟨he.1, ?_⟩
   let r : prism W := ⟨q,he.1⟩
-  have := (focused_extreme r he).center
+  have := center_extreme r he
   rw [eval_see J h x y r, eval_see J (add_le_add h h) _ _ r, seeTen, seeTen]
   exact pure_square hJ h ..
 

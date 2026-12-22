@@ -24,33 +24,6 @@ def Sends (A : W.C.Ob) (U : W.G.Back.Cut)
   ∀ X ≤ (W.H A).full, X ≠ ⊥ → ∃ f : W.C.Back.Arr, (f :ₒ A.back ⟶ B.back) ∧
     (W.Harr f).map U ≤ V ∧ (W.Harr f).map X ≠ ⊥
 
-/-- Acoustic rules at a normal place and a positive duration h. -/
-structure EchoRules (v : W.Place) (h : ℝ) : Prop where
-  map {A U B V r} (x : W.BHost A U) (y : W.BHost B V) :
-      Sends A U B V → Echo v h A U r → Echo v h B V r
-  adjoin {A U B Y r s} (x : W.BHost A U) (y : W.Regular B Y) :
-      Echo v h A U r → len Y = 1 → W.cost B Y < s → Echo v h (A*B) (U*Y) (r+s)
-  cancel {A B V r} (a : W.Neutral A) (y : W.BHost B V) :
-      Echo v h (A*B) ((W.H A).full*V) r → Echo v h B V r
-
-  /-- Echo by projection. Project off L in the first register. A spec target
-  C on both registers supports the desired target J modulo L; C large enough
-  for reliable signal; L cheap, and C inexpensive to lift. -/
-  project {A B L C J} (a : W.Register A) (b : W.Register B)
-      (x : W.Regular A L) (c : W.BHost (A*B) C) (j : W.BHost B J)
-      (supp : ((W.H A).proj L * (W.H B).id).map C ≤
-        ((W.H A).quot L).full * J)
-      {β δ τ : ℝ} (hb : 0 < β) (hd : 0 < δ) (ht : 0 < τ)
-      (tiny : τ < β/2) (tiny' : τ < δ*β/4)
-      (gain : len L * W.r B + β * W.r (A*B) ≤ len C)
-      (fee : W.fee h A L ≤ τ)
-      (price : v.liftPrice h (A*B) (v.bar h (A*B) C) < τ) :
-      Echo v h B J (δ*h)
-
-class EchoTheory : Prop where
-  rules {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] {v : W.Place} {h : ℝ}
-    (n : v.Normal) (hh : 0 < h) : EchoRules v h
-
 /-! ## Readout -/
 
 structure Lens (W : Coh) (G : Type) where

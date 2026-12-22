@@ -120,113 +120,6 @@ theorem Hom.tripleRight (h : W.Hom s rw p Y Z f) :
 
 end Triple
 
-/-! ### Reflection -/
-
-theorem Ready.on_flip (w : W.Ready s rw p Y) (j : Join s rw p a b F G A B) :
-    W.mul a b F G A B :ₒ (W.grid a).X F A * (Y.grid b).X G B ⟶
-      (W.grid (a ∪ b)).X (G ∪ F) (B+A) := by
-  rw [Finset.union_comm G, add_comm B]
-  exact w.on j
-
-namespace Hom
-
-variable (h : W.Hom s rw p Y Z f)
-include h
-
-theorem comm_flip (j : Join s rw p a b F G A B) :
-    f (a ∪ b) (G ∪ F) (B+A) ⊚ W.mul a b F G A B =
-      Z.mul a b F G A B ⊚ f a F A * ((Y.grid b).X G B).id := by
-  rw [Finset.union_comm G, add_comm B]
-  exact h.comm j
-
-omit h [C.Tensor] in
-private theorem id_on (X : C.Ob) : X.id :ₒ X ⟶ X := by wt
-
-theorem back (w : W.Ready s rw p Y) (z : Z.SoundSplit s rw p Y)
-    (mono : ∀ ⦃a F A⦄, a ⊆ p → (s + k.coord a).Node F → (s + k.coord a).Valid rw A →
-      (f a F A).Mono) :
-    W.SoundSplit s rw p Y where
-  apart := z.apart
-  typed := w.typed
-  tail := z.tail
-  tail_typed := z.tail_typed
-  left {a b F A} ha hb e hf va := by
-    refine ⟨?_, fun hg vb => w.iso (.left ha hb e hf va hg vb)⟩
-    have sub := Finset.union_subset ha hb
-    have d := z.apart.pad_freeze_left ha hb e hf va
-    have cl := (k.coord b).dom_closed rw
-    have y := z.tail_typed hb
-    refine ((h.hom sub).freeze d).cancel_mono cl ((w.typed sub).freeze d)
-      (fun _ _ hg vb => mono sub (d.node hg) (d.valid vb))
-      (fun _ _ hg vb => w.on (.left ha hb e hf va hg vb)) ?_
-    exact ((z.left ha hb e hf va).toHom.comp
-      ((Grid.Hom.id y).tensorLeft cl y y ((h.hom ha).on hf.node va))).congr cl
-        (fun _ _ hg vb => (h.comm (.left ha hb e hf va hg vb)).symm)
-  right {a b G B} ha hb e hg vb := by
-    refine ⟨?_, fun hf va => w.iso (.right ha hb e hg vb hf va)⟩
-    have sub := Finset.union_subset ha hb
-    have d := z.apart.pad_freeze_right ha hb e hg vb
-    have cl := (s + k.coord a).dom_closed rw
-    refine ((h.hom sub).freeze d).cancel_mono cl ((w.typed sub).freeze d)
-      (fun _ _ hf va => mono sub (d.node hf) (d.valid va))
-      (fun _ _ hf va => w.on_flip (.right ha hb e hg vb hf va)) ?_
-    exact ((z.right ha hb e hg vb).toHom.comp
-      ((h.hom ha).tensorRight cl (w.typed ha) (z.typed ha) (id_on _))).congr cl
-        (fun _ _ hf va => (h.comm_flip (.right ha hb e hg vb hf va)).symm)
-  assoc {a b c F G H A B D} ha hb hc ab ac bc hf hg hi va vb vc := by
-    have t : Triple s rw p a b c F G H A B D :=
-      ⟨ha, hb, hc, ab, ac, bc, hf, hg, hi, va, vb, vc⟩
-    have := w.tripleLeft z.apart t
-    have := w.tripleRight z.tail t
-    have j := t.left₂ z.apart
-    have := (h.hom j.sub).on (j.node z.apart) j.valid
-    change W.tripleLeft Y t = W.tripleRight Y t
-    apply (mono j.sub (j.node z.apart) j.valid).cancel (by wt) (by wt)
-    rw [h.tripleLeft z.apart t w z.ready, h.tripleRight z.tail t, z.triple_eq]
-
-theorem forward [C.Biexact] (w : W.SoundSplit s rw p Y) (z : Z.Ready s rw p Y)
-    (epi : ∀ ⦃a F A⦄, a ⊆ p → (s + k.coord a).Node F → (s + k.coord a).Valid rw A →
-      (f a F A).Epi) :
-    Z.SoundSplit s rw p Y where
-  apart := w.apart
-  typed := z.typed
-  tail := w.tail
-  tail_typed := w.tail_typed
-  left {a b F A} ha hb e hf va := by
-    refine ⟨?_, fun hg vb => z.iso (.left ha hb e hf va hg vb)⟩
-    have sub := Finset.union_subset ha hb
-    have d := w.apart.pad_freeze_left ha hb e hf va
-    have cl := (k.coord b).dom_closed rw
-    have y := w.tail_typed hb
-    refine ((Grid.Hom.id y).tensorLeft cl y y ((h.hom ha).on hf.node va)).cancel_epi
-      (y.tensorLeft _) (fun _ _ _ _ => (epi ha hf.node va).mul (Ob.epi_id _))
-      (fun _ _ hg vb => z.on (.left ha hb e hf va hg vb)) ?_
-    exact (((h.hom sub).freeze d).comp (w.left ha hb e hf va).toHom).congr cl
-      (fun _ _ hg vb => h.comm (.left ha hb e hf va hg vb))
-  right {a b G B} ha hb e hg vb := by
-    refine ⟨?_, fun hf va => z.iso (.right ha hb e hg vb hf va)⟩
-    have sub := Finset.union_subset ha hb
-    have d := w.apart.pad_freeze_right ha hb e hg vb
-    have cl := (s + k.coord a).dom_closed rw
-    refine ((h.hom ha).tensorRight cl (w.typed ha) (z.typed ha) (id_on _)).cancel_epi
-      ((z.typed ha).tensorRight _) (fun _ _ hf va => (epi ha hf va).mul (Ob.epi_id _))
-      (fun _ _ hf va => z.on_flip (.right ha hb e hg vb hf va)) ?_
-    exact (((h.hom sub).freeze d).comp (w.right ha hb e hg vb).toHom).congr cl
-      (fun _ _ hf va => h.comm_flip (.right ha hb e hg vb hf va))
-  assoc {a b c F G H A B D} ha hb hc ab ac bc hf hg hi va vb vc := by
-    have t : Triple s rw p a b c F G H A B D :=
-      ⟨ha, hb, hc, ab, ac, bc, hf, hg, hi, va, vb, vc⟩
-    have := z.tripleLeft w.apart t
-    have := z.tripleRight w.tail t
-    have := (h.hom ha).on hf.node va
-    change Z.tripleLeft Y t = Z.tripleRight Y t
-    have e := ((epi ha hf.node va).mul (((Y.grid b).X G B).epi_id)).mul
-      (((Y.grid c).X H D).epi_id)
-    apply e.cancel (by wt) (by wt)
-    rw [← h.tripleLeft w.apart t w.ready z, ← h.tripleRight w.tail t, w.triple_eq]
-
-end Hom
-
 /-! ### Stable cuts -/
 
 variable [C.Rectangle]
@@ -354,11 +247,95 @@ end Stable
 variable [C.Biexact]
 include w u
 
-theorem SoundSplit.sub : (W.sub Y U).SoundSplit s rw p Y :=
-  (u.incl w).back (u.ready_sub w) w (fun _ _ _ _ _ _ => Grid.incl_mono ..)
+omit w u [C.Tensor] [C.Rectangle] [C.Ab] [C.Biexact] in
+private theorem id_on (X : C.Ob) : X.id :ₒ X ⟶ X := by wt
 
-theorem SoundSplit.quot : (W.quot Y U).SoundSplit s rw p Y :=
-  (u.proj w).forward w (u.ready_quot w) (fun _ _ _ _ _ _ => Grid.proj_epi ..)
+theorem SoundSplit.sub : (W.sub Y U).SoundSplit s rw p Y := by
+  have z := u.ready_sub w
+  have h := u.incl w
+  exact {
+    apart := w.apart
+    typed := z.typed
+    tail := w.tail
+    tail_typed := w.tail_typed
+    left {a b F A} ha hb e hf va := by
+      have d := w.apart.pad_freeze_left ha hb e hf va
+      have cl := (k.coord b).dom_closed rw
+      have y := w.tail_typed hb
+      have sub := Finset.union_subset ha hb
+      refine ⟨?_, fun hg vb => z.iso (.left ha hb e hf va hg vb)⟩
+      exact ((w.left ha hb e hf va).toHom.comp
+        ((Grid.Hom.id y).tensorLeft cl y y ((h.hom ha).on hf.node va))).into
+        ((h.hom sub).freeze d) cl ((z.typed sub).freeze d) (fun _ _ _ _ => Grid.incl_mono ..)
+        (fun _ _ hg vb => (u.incl_im w (.left ha hb e hf va hg vb)).le)
+    right {a b G B} ha hb e hg vb := by
+      have d := w.apart.pad_freeze_right ha hb e hg vb
+      have cl := (s + k.coord a).dom_closed rw
+      have sub := Finset.union_subset ha hb
+      refine ⟨?_, fun hf va => z.iso (.right ha hb e hg vb hf va)⟩
+      refine (((w.right ha hb e hg vb).toHom.comp
+        ((h.hom ha).tensorRight cl (z.typed ha) (w.typed ha) (id_on _))).into
+        ((h.hom sub).freeze d) cl ((z.typed sub).freeze d) (fun _ _ _ _ => Grid.incl_mono ..)
+        ?_).congr cl ?_
+      · intro F A hf va
+        simpa only [Finset.union_comm G, add_comm B] using
+          (u.incl_im w (.right ha hb e hg vb hf va)).le
+      · intro F A _ _
+        simp only [PadGrid.sub, Finset.union_comm G, add_comm B]
+    assoc {a b c F G H A B D} ha hb hc ab ac bc hf hg hi va vb vc := by
+      have t : Triple s rw p a b c F G H A B D :=
+        ⟨ha, hb, hc, ab, ac, bc, hf, hg, hi, va, vb, vc⟩
+      have := z.tripleLeft w.apart t
+      have := z.tripleRight w.tail t
+      have j := t.left₂ w.apart
+      have := (h.hom j.sub).on (j.node w.apart) j.valid
+      change (W.sub Y U).tripleLeft Y t = (W.sub Y U).tripleRight Y t
+      apply (Grid.incl_mono (W.grid (a ∪ b ∪ c)) (U (a ∪ b ∪ c)) (F ∪ G ∪ H) (A+B+D)).cancel (by wt) (by wt)
+      rw [h.tripleLeft w.apart t z w.ready, h.tripleRight w.tail t, w.triple_eq] }
+
+theorem SoundSplit.quot : (W.quot Y U).SoundSplit s rw p Y := by
+  have z := u.ready_quot w
+  have h := u.proj w
+  exact {
+    apart := w.apart
+    typed := z.typed
+    tail := w.tail
+    tail_typed := w.tail_typed
+    left {a b F A} ha hb e hf va := by
+      have d := w.apart.pad_freeze_left ha hb e hf va
+      have cl := (k.coord b).dom_closed rw
+      have y := w.tail_typed hb
+      have sub := Finset.union_subset ha hb
+      refine ⟨?_, fun hg vb => z.iso (.left ha hb e hf va hg vb)⟩
+      exact (((h.hom sub).freeze d).comp (w.left ha hb e hf va).toHom).outOf
+        ((Grid.Hom.id y).tensorLeft cl y y ((h.hom ha).on hf.node va)) cl (y.tensorLeft _)
+        (fun _ _ _ _ => (Grid.proj_epi ..).mul (Ob.epi_id _))
+        (fun _ _ hg vb => (u.proj_ker w (.left ha hb e hf va hg vb)).ge)
+    right {a b G B} ha hb e hg vb := by
+      have d := w.apart.pad_freeze_right ha hb e hg vb
+      have cl := (s + k.coord a).dom_closed rw
+      have sub := Finset.union_subset ha hb
+      refine ⟨?_, fun hf va => z.iso (.right ha hb e hg vb hf va)⟩
+      refine ((((h.hom sub).freeze d).comp (w.right ha hb e hg vb).toHom).outOf
+        ((h.hom ha).tensorRight cl (w.typed ha) (z.typed ha) (id_on _)) cl
+        ((z.typed ha).tensorRight _) (fun _ _ _ _ => (Grid.proj_epi ..).mul (Ob.epi_id _))
+        ?_).congr cl ?_
+      · intro F A hf va
+        simpa only [Finset.union_comm G, add_comm B] using
+          (u.proj_ker w (.right ha hb e hg vb hf va)).ge
+      · intro F A _ _
+        simp only [PadGrid.quot, Finset.union_comm G, add_comm B]
+    assoc {a b c F G H A B D} ha hb hc ab ac bc hf hg hi va vb vc := by
+      have t : Triple s rw p a b c F G H A B D :=
+        ⟨ha, hb, hc, ab, ac, bc, hf, hg, hi, va, vb, vc⟩
+      have := z.tripleLeft w.apart t
+      have := z.tripleRight w.tail t
+      have := (h.hom ha).on hf.node va
+      change (W.quot Y U).tripleLeft Y t = (W.quot Y U).tripleRight Y t
+      have e := ((Grid.proj_epi (W.grid a) (U a) F A).mul (((Y.grid b).X G B).epi_id)).mul
+        (((Y.grid c).X H D).epi_id)
+      apply e.cancel (by wt) (by wt)
+      rw [← h.tripleLeft w.apart t w.ready z, ← h.tripleRight w.tail t, w.triple_eq] }
 
 theorem Stable.comap_incl (v : W.Stable s rw p Y V) :
     (W.sub Y U).Stable s rw p Y

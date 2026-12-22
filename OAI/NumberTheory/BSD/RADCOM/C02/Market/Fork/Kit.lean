@@ -513,7 +513,6 @@ def setup (k : XKit C) : Setup K S where
   liquid x t := x.ready.liquid (fun w => manifestX S K (t w))
   cost v _ _ _ x _ e s t := (k.lab v).pay
     ((XReel.pi fun i => (x i).reel.placeAt (s i)).rename e (.refl _)) t
-  ray x := x.reel.ray
   world := k.world
 
 abbrev flow (k : XKit C) := k.setup.flow

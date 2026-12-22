@@ -294,13 +294,8 @@ theorem heval_add (hf : Legal f) (hg : Legal g) :
 
 theorem heval_sub (hf : Legal f) (hg : Legal g) :
     heval μ (fun i => f i - g i) = heval μ f - heval μ g := by
-  obtain ⟨a,ha⟩ := hf.on_supp μ
-  obtain ⟨b,hb⟩ := hg.on_supp μ
-  rw [← heval_congr μ (f := fun i => a i - b i) (g := fun i => f i - g i)
-      (by legal) (by legal) (fun i hi => by rw [ha i hi,hb i hi]),
-    ← heval_congr μ (by legal) (by legal) ha,
-    ← heval_congr μ (by legal) (by legal) hb]
-  standardize; exact μ.eval_sub ..
+  rw [eq_sub_iff_add_eq, ← heval_add μ (by legal) hg]
+  simp
 
 theorem heval_mul (c : ℝˢ) (hf : Legal f) :
     heval μ (fun i => c * f i) = c * heval μ f := by

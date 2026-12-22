@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Music.Audition
 public import OAI.NumberTheory.EllipticRank.XTR.Metric
+import OAI.NumberTheory.EllipticRank.Bisq.Rect
 
 @[expose] public section
 noncomputable section
@@ -16,25 +18,6 @@ variable {p : Concert}
 variable {G : Scale} [Big G] {k : HX.Sig G} {C : HX G k} {V : C.Obj}
 
 open Tally
-
-omit [Big G] in
-theorem frame_mass (F : V.Frame) (i) :
-    F.mass i = (F.low i).dim - (F.low i ⊓ F.high i).dim := by
-  have t := Sub.dim_inf_add_sup (F.low i) (F.pre i)
-  rw [sup_comm,F.join] at t
-  have m : F.low i ⊓ F.pre i = F.low i ⊓ F.high i := by
-    rw [← F.meet,← inf_assoc,inf_of_le_left (F.low_le_post i)]
-  rw [m] at t
-  unfold Frame.mass Frame.step
-  linarith
-
-omit [Big G] in
-theorem corner (a b c d : V.Sub) (u : c ≤ a) (v : d ≤ b) :
-    ((a ⊓ b) ⊓ (c ⊔ d)).dim = (c ⊓ b).dim + (a ⊓ d).dim - (c ⊓ d).dim := by
-  rw [Flag.Rect.corner u v]
-  have h := Sub.dim_inf_add_sup (c ⊓ b) (a ⊓ d)
-  rw [inf_inf_inf_comm c b,inf_of_le_left u,inf_of_le_right v] at h
-  linarith
 
 abbrev Tile := Pitch ×ᵢ Pitch
 abbrev row (i : Tile) := weight (ifst i)
@@ -61,10 +44,10 @@ variable {X Y : V.Flag}
 
 theorem portion_eq (hx : X.On (grid G)) (hy : Y.On (grid G)) (i : Tile) :
     (Flag.Rect.frame hx hy).mass i / V.dim = portion X Y i := by
-  rw [frame_mass]
+  rw [← Flag.Rect.cell_mass, Flag.Rect.cell, Sub.leak]
   change ((_ : V.Sub).dim - ((X.cut (row i) ⊓ Y.cut (col i)) ⊓
     (X.after (row i) ⊔ Y.after (col i))).dim) / _ = _
-  rw [corner _ _ _ _ Flag.after_le_cut Flag.after_le_cut,hx.after,hy.after,
+  rw [Flag.Rect.corner_dim Flag.after_le_cut Flag.after_le_cut,hx.after,hy.after,
     sub_div,sub_div,add_div]
   rfl
 

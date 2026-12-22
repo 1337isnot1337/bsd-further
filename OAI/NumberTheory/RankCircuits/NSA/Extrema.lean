@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Between
@@ -41,28 +42,15 @@ theorem Scale.exists_tiny (G : Scale) : ∃ ε, 0 < ε ∧ G.Tiny ε := by
 
 
 
-/- Near maximizers of bounded above internal functions -/
+variable {I : Obj.{u}} {G : Scale}
 
-variable {I : Obj.{u}}
-
-theorem nearMax_exists [e : Nonempty I] (f : I ⟶ᵢ ℝˢ) {ε : ℝˢ} (p : 0 < ε)
-    (hb : ∃ b, ∀ x, f x ≤ b) :
-    ∃ y, ∀ x, f x ≤ f y + ε := by
-  standardize with e p hb
-  have h : BddAbove (Set.range f) := by
-    obtain ⟨b,h⟩ := hb
-    exact ⟨b,by rintro _ ⟨x,rfl⟩; exact h _⟩
-  obtain ⟨_,⟨y,rfl⟩,hy⟩ := exists_lt_of_lt_csSup (Set.range_nonempty f) (sub_lt_self _ p)
-  exact ⟨y,fun x => (le_csSup h ⟨x,rfl⟩).trans (sub_lt_iff_lt_add.mp hy).le⟩
-
-
-
-variable {G : Scale}
-
-theorem mod_bdd {f : I → ℝˢ} (h : ∀ x, G.Mod (f x)) :
-    ∃ b, ∀ x, f x ≤ b := by
-  obtain ⟨ε,p,t⟩ := G.exists_tiny
-  exact ⟨ε⁻¹,fun x => by trop only [p,t,h x]⟩
+/-- A testable domain is internally finite, so a nonempty one admits an exact
+maximizer before passing from representatives to residues. -/
+private theorem internal_max_exists [Testable I] [e : Nonempty I] (f : I ⟶ᵢ ℝˢ) :
+    ∃ y, ∀ x, f x ≤ f y := by
+  have fin : HFinite I := Testable.finite
+  standardize with fin e
+  exact Finite.exists_max f
 
 theorem Legal.exists_mod_bound {f : I → ℝˢ} (hf : Legal f)
     (h : ∀ x, G.Mod (f x)) :
@@ -85,17 +73,17 @@ theorem Legal.exists_tiny_bound [Testable I] {f : I → ℝˢ} (hf : Legal f)
   · let g := ipack fun x => |f x|
     have eg (x) : g x = |f x| := ipack_apply (by legal) x
     have m x : G.Tiny (g x) := eg x ▸ (h x).abs
-    obtain ⟨y,hy⟩ := nearMax_exists g p (mod_bdd (fun x => (m x).mod))
+    obtain ⟨y,hy⟩ := internal_max_exists g
     refine ⟨g y + ε, (m y).add t, by rw [eg]; positivity, fun x => ?_⟩
-    rw [← eg]; exact hy _
+    rw [← eg]
+    exact (hy x).trans (le_add_of_nonneg_right p.le)
   · exact ⟨ε,t,p,fun x => (e ⟨x⟩).elim⟩
 
 theorem Legal.exists_max [Testable I] [Nonempty I] {f : I → G.R} (hf : Legal f) :
     ∃ y, ∀ x, f x ≤ f y := by
   obtain ⟨f,h,rfl⟩ := hf.liftRes
-  obtain ⟨ε,p,t⟩ := G.exists_tiny
-  obtain ⟨y,hy⟩ := nearMax_exists f p (mod_bdd h)
-  exact ⟨y,fun x => by rtrop only [hy x,t,h x,h y]⟩
+  obtain ⟨y,hy⟩ := internal_max_exists f
+  exact ⟨y,fun x => by rtrop only [hy x,h x,h y]⟩
 
 theorem Legal.exists_min [Testable I] [Nonempty I] {f : I → G.R} (hf : Legal f) :
     ∃ y, ∀ x, f y ≤ f x := by
@@ -129,23 +117,21 @@ theorem Legal.liftRes2 (hf : Legal f) (hJ : Legal J) :
   exact ⟨g,lg,fun i j => by rtrop only [h i j],
     funext fun i => funext fun j => (Scale.res_eq (h i j)).symm⟩
 
-@[internal] def pickNear {K : Obj} (g : K ⟶ᵢ ℝˢ) (ε : ℝˢ)
-    (h : ∃ y, ∀ x, g x ≤ g y + ε) : K := ★(h.choose)
+@[internal] private def pickMax {K : Obj} (g : K ⟶ᵢ ℝˢ)
+    (h : ∃ y, ∀ x, g x ≤ g y) : K := ★(h.choose)
 
-theorem pickNear_spec {K : Obj} (g : K ⟶ᵢ ℝˢ) (ε : ℝˢ)
-    (h : ∃ y, ∀ x, g x ≤ g y + ε) (x : K) :
-    g x ≤ g (pickNear g ε h) + ε := by standardize; exact h.choose_spec x
+private theorem pickMax_spec {K : Obj} (g : K ⟶ᵢ ℝˢ)
+    (h : ∃ y, ∀ x, g x ≤ g y) (x : K) :
+    g x ≤ g (pickMax g h) := by standardize; exact h.choose_spec x
 
 theorem Legal.choose_max [∀ i, Nonempty (J i)] (hf : Legal f) (hJ : Legal J) :
     ∃ y : ∀ i, J i, Legal y ∧ ∀ i x, f i x ≤ f i (y i) := by
   obtain ⟨g,lg,h,rfl⟩ := hf.liftRes2 hJ
-  obtain ⟨ε,p,t⟩ := G.exists_tiny
-  have e i := nearMax_exists (g i) p (mod_bdd (h i))
-  let y i := pickNear (g i) ε (e i)
+  let y i := pickMax (g i) (internal_max_exists (g i))
   refine ⟨y,by legal, fun i x => ?_⟩
 
-  have a : g i x ≤ g i (y i) + ε := pickNear_spec ..
-  rtrop only [a,t,h i x, h i (y i)]
+  have a : g i x ≤ g i (y i) := pickMax_spec ..
+  rtrop only [a,h i x,h i (y i)]
 
 theorem Legal.choose_min [∀ i, Nonempty (J i)] (hf : Legal f) (hJ : Legal J) :
     ∃ y : ∀ i, J i, Legal y ∧ ∀ i x, f i (y i) ≤ f i x := by

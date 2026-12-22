@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Low.SpliceArr
 
@@ -22,12 +23,9 @@ abbrev Reel.knobs (r : Reel) : Knobs where
   pairCore := Cable.pair
   fstCore := Cable.fst
   sndCore := Cable.snd
-  inlCore := Cable.inl
-  inrCore := Cable.inr
   piCore := Cable.pi
   tupleCore := Cable.tuple
   evalCore := Cable.eval
-  diagCore := Cable.diag
   singleCore := Cable.single
   subtotalCore := Cable.subtotal
 
@@ -68,8 +66,6 @@ theorem up_pair (f : r.knobs.Arr c a) (g : r.knobs.Arr c b) :
 
 theorem up_fst : up (Knobs.fst a b) = Knobs.fst (core a) (core b) := rfl
 theorem up_snd : up (Knobs.snd a b) = Knobs.snd (core a) (core b) := rfl
-theorem up_inl : up (Knobs.inl a b) = Knobs.inl (core a) (core b) := rfl
-theorem up_inr : up (Knobs.inr a b) = Knobs.inr (core a) (core b) := rfl
 
 section
 variable [r.L.Small I] {A : I → r.knobs.Wire}
@@ -83,7 +79,6 @@ theorem up_eval (hA : Legal A) (i : I) :
 theorem up_single (hA : Legal A) (i : I) :
     up (Knobs.single A i) = Knobs.single (fun i => core (A i)) i := single_map hA i
 
-theorem up_diag : up (Knobs.diag I a) = Knobs.diag I (core a) := diag_map
 
 theorem up_subtotal (p : IPred I) :
     up (Knobs.subtotal a p) = Knobs.subtotal (core a) p := subtotal_map p
@@ -94,11 +89,16 @@ theorem plotUp {P : Probe} {a b : P → r.knobs.Wire} {f : ∀ p, r.knobs.Arr (a
 
 theorem byUp {f g : r.knobs.Arr a b} (e : up f = up g) : f = g := byBase e
 
+local macro "legalUp " hs:ident+ " using " h:ident : tactic =>
+  `(tactic|
+    (legal_intro $hs*
+     refine plotUp ?_
+     dsimp only [$h:ident]
+     try dsimp only [core_prod]
+     legal))
+
 private theorem legComp : Legal (@Arr.comp r.knobs) := by
-  legal_intro P a ha b hb c hc g hg f hf
-  refine plotUp ?_
-  dsimp only [up_comp]
-  legal
+  legalUp P a ha b hb c hc g hg f hf using up_comp
 
 private theorem smallAr [h : r.knobs.Ar I] : r.L.Small I := h.size
 attribute [local instance] smallAr
@@ -123,56 +123,14 @@ theorem up_block [r.L.Small I] {A B : I → r.knobs.Wire}
   simp only [up_comp, up_eval hA]
 
 instance : r.knobs.Coherent where
-  legal_zero := by
-    legal_intro P a ha b hb
-    refine plotUp ?_
-    dsimp only [up_zero]
-    legal
-  legal_hadd := by
-    legal_intro P a ha b hb f hf g hg
-    refine plotUp ?_
-    dsimp only [up_add]
-    legal
-  legal_neg := by
-    legal_intro P a ha b hb f hf
-    refine plotUp ?_
-    dsimp only [up_neg]
-    legal
-  legal_hsub := by
-    legal_intro P a ha b hb f hf g hg
-    refine plotUp ?_
-    dsimp only [up_sub]
-    legal
-  legal_id := by
-    legal_intro P a ha
-    refine plotUp ?_
-    dsimp only [up_id]
-    legal
-  legal_pair := by
-    legal_intro P a ha b hb c hc f hf g hg
-    refine plotUp ?_
-    dsimp only [up_pair,core_prod]
-    legal
-  legal_fst := by
-    legal_intro P a ha b hb
-    refine plotUp ?_
-    dsimp only [up_fst,core_prod]
-    legal
-  legal_snd := by
-    legal_intro P a ha b hb
-    refine plotUp ?_
-    dsimp only [up_snd,core_prod]
-    legal
-  legal_inl := by
-    legal_intro P a ha b hb
-    refine plotUp ?_
-    dsimp only [up_inl,core_prod]
-    legal
-  legal_inr := by
-    legal_intro P a ha b hb
-    refine plotUp ?_
-    dsimp only [up_inr,core_prod]
-    legal
+  legal_zero := by legalUp P a ha b hb using up_zero
+  legal_hadd := by legalUp P a ha b hb f hf g hg using up_add
+  legal_neg := by legalUp P a ha b hb f hf using up_neg
+  legal_hsub := by legalUp P a ha b hb f hf g hg using up_sub
+  legal_id := by legalUp P a ha using up_id
+  legal_pair := by legalUp P a ha b hb c hc f hf g hg using up_pair
+  legal_fst := by legalUp P a ha b hb using up_fst
+  legal_snd := by legalUp P a ha b hb using up_snd
   legal_comp := legComp
   legal_prod := legal_prod
   legal_eval := legEval
@@ -187,12 +145,6 @@ instance : r.knobs.Coherent where
     dsimp only [core_pi]
     legal
 
-  legal_diag := by
-    legal_intro P I hI h _h a ha
-    refine plotUp ?_
-    simp only [up_diag]
-    dsimp only [core_pi]
-    legal
   legal_single := by
     legal_intro P I hI h _h A hA i hi
     refine plotUp ?_
@@ -206,17 +158,10 @@ instance : r.knobs.Coherent where
     dsimp only [core_pi]
     legal
 
-  fst_inl a b := byUp (Coherent.fst_inl (core a) (core b))
-  fst_inr a b := byUp (Coherent.fst_inr (core a) (core b))
-  snd_inl a b := byUp (Coherent.snd_inl (core a) (core b))
-  snd_inr a b := byUp (Coherent.snd_inr (core a) (core b))
   sum_id a b := byUp (Coherent.sum_id (core a) (core b))
   fst_pair f g := byUp (Coherent.fst_pair (up f) (up g))
   snd_pair f g := byUp (Coherent.snd_pair (up f) (up g))
 
-  eval_diag a i := byUp (by
-    rw [up_comp, up_eval (by legal), up_diag]
-    exact Coherent.eval_diag _ _)
   subtotal_empty := byUp (by rw [up_subtotal]; exact Coherent.subtotal_empty)
   subtotal_plus a _ _ hi := byUp (by
     rw [up_add, up_subtotal, up_subtotal, up_eval (by legal)]

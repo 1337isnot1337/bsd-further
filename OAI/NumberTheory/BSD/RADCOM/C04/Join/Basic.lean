@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.Trial
 public import OAI.NumberTheory.BSD.RADCOM.ALE
-import OAI.NumberTheory.ShaFiniteness.Flags.CutAdd
+import OAI.NumberTheory.ShaFiniteness.Flags.ScoreOrder
 
 public section
 noncomputable section
@@ -36,37 +36,26 @@ lemma clip_gap_self (x : X) (a b : ℝ) :
 end Gaps
 
 section Cuts
-variable {X : Type*} [Flags X] [CutTheory X] [ScoreTheory X]
-
-lemma truncate_left (x : X) {y : X} (hy : 0 ≤ y) (b : ℝ) :
-    cadd x y ⊓ anchor b ≤ cadd (x ⊓ anchor b) y := by
-  rw [le_iff_cut]
-  intro t
-  rw [cut_inf, cut_anchor]
-  split
-  case isFalse => exact inf_le_right.trans bot_le
-  rename_i ht
-  rw [inf_top_eq]
-  refine le_cut_of_forall_lt fun s hs => (cut_cadd_le _ _ hs).trans (iSup_le fun a => ?_)
-  rcases le_total a b with ha|ha
-  · simpa [cut_inf, cut_anchor, ha] using inf_le_cut_cadd (x ⊓ anchor b) y a (s - a)
-  · have h : x ⊓ anchor b ≤ cadd (x ⊓ anchor b) y :=
-      (cadd_zero _).ge.trans (cadd_mono le_rfl hy)
-    refine inf_le_left.trans (le_trans ?_ (cut_mono h s))
-    rw [cut_inf, cut_anchor, ite_eq_left (hs.le.trans ht), inf_top_eq]
-    exact antitone_cut x (hs.le.trans (ht.trans ha))
+variable {X : Type*} [Flags X] [ScoreTheory X]
 
 lemma superadd_gap_anchor {x y : X} (hx : 0 ≤ x) (hy : 0 ≤ y) {t : ℝ} (ht : 0 ≤ t) :
     gap x (anchor t) + gap y (anchor t) ≤ gap (cadd x y) (anchor t) := by
   rw [gap_eq, gap_eq, gap_eq, len_cadd, sub_add_sub_comm]
   apply sub_le_sub le_rfl
   rw [← len_cadd]
+  obtain ⟨S, hs, a, b⟩ := exists_maxFlat_pair x y
+  obtain ⟨μ, m⟩ := hs.scores
+  have u := hs.anchor_mem t
+  have v := hs.flat.cadd_mem a b
+  have p := hs.inf_mem a u
+  have q := hs.inf_mem b u
   apply len_mono
-  rw [cadd_comm (x ⊓ _)]
-  refine le_trans (le_inf ?_ inf_le_right)
-    (truncate_left y (le_inf hx (anchor_nonneg ht)) t)
-  rw [cadd_comm y]
-  exact truncate_left _ hy _
+  apply m.le_of_ae hs (hs.inf_mem v u) (hs.flat.cadd_mem p q)
+  filter_upwards [m.ae_le hs.flat.zero_mem a hx, m.ae_le hs.flat.zero_mem b hy,
+    m.ae_zero, m.ae_anchor t, m.ae_inf v u, m.ae_cadd a b, m.ae_cadd p q,
+    m.ae_inf a u, m.ae_inf b u] with ω hx' hy' h₀ ht' e f g i j
+  rw [e, f, g, i, j]
+  grind
 
 end Cuts
 

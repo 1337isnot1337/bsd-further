@@ -71,11 +71,6 @@ def fst (a b : Cable r) : Link (prod a b) a :=
 def snd (a b : Cable r) : Link (prod a b) b :=
   clasp _ _ (Knobs.snd a.w b.w) (by intro Z h x hx; rw [prod_edge] at hx; exact (Zone.mem_prod.mp hx).2)
 
-def inl (a b : Cable r) : Link a (prod a b) :=
-  clasp _ _ (Knobs.inl a.w b.w) (by intro Z h x hx; rw [prod_edge]; dsimp only [prod_w]; simpa)
-def inr (a b : Cable r) : Link b (prod a b) :=
-  clasp _ _ (Knobs.inr a.w b.w) (by intro Z h x hx; rw [prod_edge]; dsimp only [prod_w]; simpa)
-
 open Classical in
 def touch (a b : Cable r) (f : r.K.Arr a.w b.w) : Link a b :=
   if h : Takes a b f then clasp a b f h else 0
@@ -93,9 +88,6 @@ def eval (A : I → Cable r) (i : I) : Link (pi A) (A i) :=
 
 def single (A : I → Cable r) (i : I) : Link (A i) (pi A) :=
   touch _ _ (Knobs.single (fun i => (A i).w) i)
-
-def diag (I : NSA.Obj.{0}) (a : Cable r) : Link a (pi (fun _ : I => a)) :=
-  touch _ _ (Knobs.diag I _)
 
 def subtotal (a : Cable r) (p : IPred I) : Link (pi (fun _ : I => a)) a :=
   touch _ _ (Knobs.subtotal a.w p)
@@ -134,15 +126,6 @@ theorem single_map (hA : Legal A) (i : I) :
     exact hx
   · rw [Pin.eval_act_single_of_ne e]
     simp
-
-theorem diag_map : baseMap (diag I a) = Knobs.diag I a.w := by
-  refine touch_map ?_
-  intro Z h x hx
-  rw [pi_edge _ (by legal)]
-  dsimp only [pi_w]
-  rw [Zone.mem_pi]
-  intro i
-  rwa [← Pin.act_eval, ← HX.act_comp, Knobs.Coherent.eval_diag, HX.act_id]
 
 theorem subtotal_map (p : IPred I) :
     baseMap (subtotal a p) = Knobs.subtotal a.w p := by

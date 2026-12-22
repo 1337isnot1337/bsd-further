@@ -180,7 +180,7 @@ private lemma fresh {t : Draw} (ht : t.At (r.y j) A) (B w) {e e' l}
     (fun _ h => k.natural_mark ht.dp (r.rise_dp ht) (by simpa using h) B w) i s
   intro z b
   exact BridgeTheory.packet (k.valid ht.dp) k.hp k.hd
-    (show T.E.Good k.p from r.input.primes .E k.p k.hp)
+    (r.input.primes k.p k.hp)
     (r.packet ht.dp ht.y) B w k.hn z b
     (fun C g => (k.reads.masks ..).proj_packet ht.dp C w k.hn ht.y g b)
 

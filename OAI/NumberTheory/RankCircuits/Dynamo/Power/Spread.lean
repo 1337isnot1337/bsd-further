@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.Rich.Hoist
+public import OAI.NumberTheory.RankCircuits.Rich.Petit
 public import OAI.NumberTheory.RankCircuits.NSA.Mix
 
 @[expose] public section
@@ -36,39 +36,27 @@ private theorem expand {X : Type} (x : X) (μ : FMeasure X) (n : ℕ) (h : μ.su
 
 variable {G : Scale} {X : Obj.{0}}
 
-private theorem room {I : Obj} [Testable I] [Nonempty I]
-    {μ : I → Mix G X} (l : Legal μ) :
-    ∃ n : ℕˢ, 0 < n ∧ G.Small (HFin n) ∧ ∀ i, HFinset.card (μ i).supp ≤ n := by
-  let f i := HFinset.card (μ i).supp
-  have : ∃ j, ∀ i, f i ≤ f j := by
-    obtain ⟨F,e⟩ := Legal.internal (f:=f) (by unfold f; legal)
-    rw [e]
-    obtain ⟨i⟩ := (inferInstance : Nonempty I)
-    have u := Testable.finite (A:=I)
-    -- transfer witness
-    suffices ∀ _ : I, ∃ j, ∀ i, F i ≤ F j from this i
-    standardize with u
-    classical
-    let := Fintype.ofFinite I
-    intro x
-    obtain ⟨j,_,h⟩ := Finset.exists_max_image Finset.univ F ⟨x,by simp⟩
-    exact ⟨j,by simpa using h⟩
-  obtain ⟨j,h⟩ := this
-  exact ⟨f j + 1, by positivity, Scale.small_hFin (by
-    have b : G.Mod (f j) := (μ j).short.bound
-    rw [show ((f j+1:ℕˢ):ℝˢ) = f j + 1 by generalize f j = n; standardize; norm_cast]
-    trop),
-    fun i => (h i).trans (by simp)⟩
-
-private theorem expandFam {I : Obj} [Testable I] [Nonempty I] (x : X)
-    {μ : I → Mix G X} (l : Legal μ) :
+/-- Expand a petit family of slim mixtures in a common short list. -/
+theorem Mix.expand {I : Obj} (x : X)
+    {μ : I → Mix G X} (h : Petit μ) :
     ∃ (n : ℕˢ) (_ : 0 < n) (_ : G.Small (HFin n))
       (u : I → HFin n → X) (c : I → HFin n → G.R),
-      Legal u ∧ Legal c ∧ (∀ i j, 0 ≤ c i j) ∧
+      Petit u ∧ Petit c ∧ (∀ i j, 0 ≤ c i j) ∧
       ∀ i (f : X → G.R), Legal f →
         (μ i).eval f = Scale.sum (fun j => c i j * f (u i j)) := by
-  obtain ⟨n,p,s,h⟩ := room l
-  have : ∃ (u : I ⟶ᵢ HFin n ⟶ᵢ X) (c : I ⟶ᵢ HFin n ⟶ᵢ fixed ℝ),
+  obtain ⟨P,φ,μ,l,rfl⟩ := h.factor
+  -- A common bound on the support sizes works even for an empty family.
+  obtain ⟨B,m,q,k⟩ := Legal.exists_mod_bound (G:=G)
+    (f:=fun i => (HFinset.card (μ i).supp : ℝˢ)) (by legal) (fun i => (μ i).short.bound)
+  let n := hnceil (B+1)
+  have z : B+1 ≤ (n:ℝˢ) ∧ (n:ℝˢ) < B+1+1 := by
+    unfold n; standardize with q
+    exact ⟨Nat.le_ceil _,Nat.ceil_lt_add_one (by positivity)⟩
+  have p : 0 < n := by exact_mod_cast (show (0:ℝˢ) < n by trop)
+  have s : G.Small (HFin n) := Scale.small_hFin (by trop)
+  have h i : HFinset.card (μ i).supp ≤ n := by
+    exact_mod_cast (show (HFinset.card (μ i).supp:ℝˢ) ≤ n by trop only [k i,z])
+  have : ∃ (u : P ⟶ᵢ HFin n ⟶ᵢ X) (c : P ⟶ᵢ HFin n ⟶ᵢ fixed ℝ),
       (∀ i j, 0 ≤ c i j ∧ c i j ≤ HMeasure.mass (μ i).raw) ∧
       ∀ i, (μ i).raw = HMeasure.sum (fun j =>
         HMeasure.scale (c i j) (HMeasure.dirac (u i j))) := by
@@ -84,29 +72,18 @@ private theorem expandFam {I : Obj} [Testable I] [Nonempty I] (x : X)
     congr!
   obtain ⟨u,c,b,r⟩ := this
   have m (i j) : G.Mod (c i j) := by trop only [b i j,(μ i).modest]
-  refine ⟨n,p,s,fun i j => u i j,fun i j => G.res' (c i j) (m i j),
-    by legal,by legal,fun i j => ?_,fun i f lf => ?_⟩
+  have lu : Legal (fun i j => u i j) := by legal
+  have lc : Legal (fun i j => G.res' (c i j) (m i j)) := by legal
+  refine ⟨n,p,s,_,_,lu.petit.pull φ,lc.petit.pull φ,fun i j => ?_,fun i f lf => ?_⟩
   · unfold Scale.res'
-    rtrop only [m i j,b i j]
-  · let ν j : Mix G X := (Mix.atom (u i j)).scale (c i j) (m i j)
-    rw [show μ i = Mix.sum ν (by unfold ν; legal) from Mix.ext (r i), Mix.sum_eval _ _ lf]
+    rtrop only [m (φ i) j,b (φ i) j]
+  · let ν j : Mix G X := (Mix.atom (u (φ i) j)).scale (c (φ i) j) (m (φ i) j)
+    dsimp only
+    rw [show μ (φ i) = Mix.sum ν (by unfold ν; legal) from Mix.ext (r (φ i)), Mix.sum_eval _ _ lf]
     congr 1
     funext j
     unfold ν; rw [Mix.scale_eval _ _ _ lf, Mix.atom_eval _ lf,
-      max_eq_left (by rtrop only [b i j,m i j])]
+      max_eq_left (by rtrop only [b (φ i) j,m (φ i) j])]
     rfl
-
-/-- Expand a petit family of slim mixtures in a common short list. -/
-theorem Mix.expand {I : Obj} [Nonempty I] (x : X)
-    {μ : I → Mix G X} (h : Petit μ) :
-    ∃ (n : ℕˢ) (_ : 0 < n) (_ : G.Small (HFin n))
-      (u : I → HFin n → X) (c : I → HFin n → G.R),
-      Petit u ∧ Petit c ∧ (∀ i j, 0 ≤ c i j) ∧
-      ∀ i (f : X → G.R), Legal f →
-        (μ i).eval f = Scale.sum (fun j => c i j * f (u i j)) := by
-  obtain ⟨P,e,ν,l,rfl⟩ := h.factor
-  have : Nonempty P := ⟨e (Classical.ofNonempty)⟩
-  obtain ⟨n,p,s,u,c,l,m,b,k⟩ := expandFam x l
-  exact ⟨n,p,s,_,_,l.petit.pull e,m.petit.pull e,fun _ => b _,fun _ => k _⟩
 
 end OAI.NumberTheory.RankCircuits.NSA

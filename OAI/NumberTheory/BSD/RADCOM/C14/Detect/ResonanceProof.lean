@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Mix.Shear
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Literal
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
+import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Echo
 import OAI.NumberTheory.BSD.RADCOM.Mix.Register
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Landing
@@ -19,7 +20,6 @@ namespace Device
 variable {a : ℕ} (d : Device a)
 variable {T : Tower} {W : Coh} (M : Mix T W a)
 variable {v : W.Place}
-variable (rules : EchoRules v d.p.T)
 
 abbrev loud := returnPrecision * d.p.T
 
@@ -80,13 +80,14 @@ theorem sends_finish [T.Levels] [ShearAPI]
 
 variable [M.Transfer] [PacketAPI]
 
-include rules in
-theorem finish_cancel (e : Echo v d.p.T (M.obj d.hall d.finalQ) (d.finish M) d.loud)
+theorem finish_cancel [Coh.BackLocal] (ext : v.Extended)
+    (e : Echo v d.p.T (M.obj d.hall d.finalQ) (d.finish M) d.loud)
     : Echo v d.p.T (M.host d.c d.last d.o.ω) (d.output M) d.loud := by
   rw [finish, hall, finalQ, M.obj_add d.sep' d.pad_ok d.end_ok.ok,
       M.packets.dualPacket_add_right d.sep' d.pad_ok d.end_ok.ok d.last.row]
     at e
-  exact rules.cancel (d.neutral_pad M) ⟨(d.neutral_last M).bundle, M.dualPacket_le ..⟩ e
+  exact Echo.cancel ext d.p.T_pos.le (d.neutral_pad M)
+    ⟨(d.neutral_last M).bundle, M.dualPacket_le ..⟩ e
 
 omit [BackAPI] in
 theorem reg_extra : W.Regular (M.host 0 d.last d.w) (d.extra M) :=
@@ -99,8 +100,7 @@ theorem host_start : W.BHost (M.obj d.hall d.initial) (d.start M) := by
   rw [d.initial_eq, W.H_mul, Ob.full_mul]
   exact mul_le_mul' (d.target_le M) (d.reg_extra M).le
 
-include rules in
-theorem start_echo
+theorem start_echo [Coh.BackLocal] (ext : v.Extended)
     (dummy : d.o.dummyCost M d.last < δ * d.p.T)
     (e : Echo v d.p.T (d.base M) (d.target M) (δ * d.p.T))
     : Echo v d.p.T (M.obj d.hall d.initial) (d.start M) d.loud := by
@@ -111,7 +111,7 @@ theorem start_echo
   have len : len (d.extra M) = 1 := by
     rw [extra]
     exact M.packets.len_bpacket d.dummy_ok zero_le_one (by exact_mod_cast d.w_gt.le)
-  refine rules.adjoin (d.host_target M) (d.reg_extra M) e len ?_
+  refine Echo.adjoin ext d.p.T_pos.le (d.host_target M) (d.reg_extra M) e len ?_
   rw [extra]
   exact dummy
 
@@ -136,9 +136,7 @@ theorem sends_center
   · rw [Ne, Arr.map_eq_bot_iff (by rw [(reach.typed hf).src]; exact hx)]
     exact hn
 
-include rules in
-theorem returns
-    [T.Levels] [ShearAPI] [Coh.BackLocal]
+theorem returns [T.Levels] [ShearAPI] [Coh.BackLocal] (ext : v.Extended)
     (cheap : d.o.dummyCost M d.last < δ * d.p.T)
     (e : Echo v d.p.T (d.o.Y M * (d.Z M).E) (d.target M) (δ * d.p.T))
     : M.Returns v (d.o.rate d.p) d.c d.last := by
@@ -147,19 +145,19 @@ theorem returns
   have final : W.BHost (M.obj d.hall d.finalQ) (d.finish M) :=
     ⟨M.bundle d.final_fits.ok, M.dualPacket_le ..⟩
   rw [← d.base_eq] at e
-  exact d.read_return M
-    (d.finish_cancel M rules
-      (rules.map pivot final (d.sends_finish M)
-        (rules.map (d.host_start M) pivot (d.sends_center M) (d.start_echo M rules cheap e))))
+  have base := d.start_echo M ext cheap e
+  have centered := Echo.map ext d.p.T_pos.le (d.host_start M) pivot (d.sends_center M) base
+  have last := Echo.map ext d.p.T_pos.le pivot final (d.sends_finish M) centered
+  exact d.read_return M (d.finish_cancel M ext last)
 
 end Device
 
 public theorem resonance
-    [Kernel] [LitMult.Arithmetic] [PacketAPI] [ShearAPI] [BackAPI] [Coh.BackLocal] [EchoTheory]
+    [Kernel] [LitMult.Arithmetic] [PacketAPI] [ShearAPI] [BackAPI] [Coh.BackLocal]
     : Resonance where
   fire M _ _ _ _ _ norm _ ok _ size _ digit last k spread apart dir dummy t := by
     intro Z e
     let d : Device _ := ⟨_, ok, _, size, _, digit, last, k, spread, apart, dir, t⟩
-    exact d.returns M (EchoTheory.rules norm d.p.T_pos) dummy e
+    exact d.returns M norm.toExtended dummy e
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Detect

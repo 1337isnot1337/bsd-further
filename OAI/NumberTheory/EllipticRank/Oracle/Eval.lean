@@ -15,20 +15,25 @@ variable {full : Prop} (ω : Observer full)
 /-! The master oracle evaluates linearly. -/
 
 @[simp] theorem Observer.eval_const (x : ℝˢ) : ω.eval (iconst _ x) = x := by
-  obtain ⟨σ,h,e⟩ := (ω.normal.and (ω.see (iconst _ x))).exists
-  rw [e]
+  obtain ⟨σ,h,_,e⟩ := ω.realize _ _ (fits_singleton (★(fun _ : World => x) : Hy Reader)) fits_empty
+  rw [e _ (by standardize; simp)]
   standardize with h
   exact h.const x
 
 @[simp] theorem Observer.eval_add (f g : Read) : ω.eval (f + g) = ω.eval f + ω.eval g := by
-  obtain ⟨σ,h,a,b⟩ := ((ω.see (f+g)).and ((ω.see f).and (ω.see g))).exists
-  rw [h,a,b]
+  classical
+  obtain ⟨σ,_,_,e⟩ := ω.realize _ _
+    ((fits_singleton (★(f+g) : Hy Reader)).union
+      ((fits_singleton (★(f) : Hy Reader)).union (fits_singleton (★(g) : Hy Reader)))) fits_empty
+  rw [e (f+g) (by standardize; simp),e f (by standardize; simp),e g (by standardize; simp)]
   standardize
   exact σ.map_add _ _
 
 @[simp] theorem Observer.eval_smul (x : ℝˢ) (f : Read) : ω.eval (x • f) = x * ω.eval f := by
-  obtain ⟨σ,h,e⟩ := ((ω.see (x • f)).and (ω.see f)).exists
-  rw [h,e]
+  classical
+  obtain ⟨σ,_,_,e⟩ := ω.realize _ _
+    ((fits_singleton (★(x • f) : Hy Reader)).union (fits_singleton (★(f) : Hy Reader))) fits_empty
+  rw [e (x • f) (by standardize; simp),e f (by standardize; simp)]
   standardize
   exact σ.map_smul _ _
 
@@ -78,9 +83,9 @@ variable {t : Worlds}
 
 theorem Observer.eval_nonneg_on (ready : full) (ht : Fits t) (hf : Bounded f)
     (h : ∀ w, Good t w → 0 ≤ f w) : 0 ≤ ω.eval f := by
-  obtain ⟨σ,n,e⟩ := ((ω.honors ready ht).and (ω.see f)).exists
-  rw [e]
-  unfold Honors at n
+  obtain ⟨σ,_,n,e⟩ := ω.realize _ _ (fits_singleton (★(f) : Hy Reader)) ht
+  specialize n ready
+  rw [e f (by standardize; simp)]
   standardize with n hf h
   obtain ⟨b,hb⟩ := hf
   exact n.positive _ b hb h

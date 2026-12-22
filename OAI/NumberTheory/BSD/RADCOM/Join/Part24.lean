@@ -365,7 +365,6 @@ import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Stabilize
 import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit.Proof
 import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Seeds.Proof
 import OAI.NumberTheory.BSD.RADCOM.C14.Crash.Impact
-import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Echo
 import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Final
 import OAI.NumberTheory.BSD.RADCOM.C14.Detect.InterferenceProof
 import OAI.NumberTheory.BSD.RADCOM.C14.Detect.ReadoutProof
@@ -953,7 +952,7 @@ theorem Join.C15.Stage : C15.Stage :=
     Join.C14.DrumAPI C14.oneTag C14.Ridge.Wind.ridgePack C14.Drum.reception C14.finiteSurvival
     C14.Reel.entropy C14.Drum.tapeComparison C14.Drum.Lifting.liftBound C14.collision
     C14.shelf_collision C14.Crash.Arena.impact ShaFiniteness.Thermal.packing C14.Detect.readout
-    C14.Detect.echoTheory C14.Detect.interference Join.Mix.PacketAPI Join.LitMult.Arithmetic
+    C14.Detect.interference Join.Mix.PacketAPI Join.LitMult.Arithmetic
     LitKernel.Detect.kernel cubeLaw Join.Curve.RR AG.Kernel.divLES Join.Coh.HWallsAPI
     Join.WallDetTheory Join.Mix.MarkerAPI Join.Coh.JetShortenAPI C14.Detect.resonance Mix.shearAPI
     Join.Coh.MarkerAPI Join.Pen.Laws Coh.prove_flagLattice Join.Mix.AlignAPI

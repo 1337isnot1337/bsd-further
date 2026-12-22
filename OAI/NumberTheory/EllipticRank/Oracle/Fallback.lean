@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oracle.Spec
+import OAI.NumberTheory.EllipticRank.Particle.Ready
 
 @[expose] public section
 noncomputable section
@@ -9,12 +11,6 @@ universe u v w
 open Growth
 
 namespace Oracle
-
-/-!
-## Defining a weak oracle before obtaining a full one
-
-See Spec on the fallback. Just evaluate on the empty world when not Ready.
--/
 
 theorem approx_exists {ι : Type u} (p : ι → Prop) (f : ι → ℝ)
     {ε : ℝ} (he : 0 < ε) (h : ∃ x, p x) (b : ∃ y, ∀ x, p x → f x ≤ y) :
@@ -50,34 +46,10 @@ theorem optimizeBlank (ε : ℝˢ) (he : 0 < ε) :
     exact ⟨0,fun h g => (a ⟨h,g⟩).elim⟩
   exact Classical.skolem.mp h
 
-private def fallback (n : ¬Ready) : Observer Ready where
-  eval f := f blank
-  realize s _ _ _ := by
-    obtain ⟨σ,hσ,e⟩ : ∃ σ : Hy Form,
-        ★(Supports σ (fun _ => True)) ∧ ∀ f : Read, f blank = ★(σ f) := by
-      standardize
-      exact ⟨LinearMap.proj _, ⟨fun _ => rfl, fun _ _ _ h => h _ trivial⟩, fun _ => rfl⟩
-    exact ⟨σ,hσ,fun h => (n h).elim,fun f _ => e f⟩
-
-private theorem fallback_spec (n : ¬Ready) : Spec (fallback n) where
-  opt s _ h := by
-    have hp : 0 < precision := by unfold precision; dsimp only; trop
-    have he : 0 < 1/precision^2 := by trop
-    obtain ⟨p,hp⟩ := optimizeBlank _ he
-    refine ⟨p, fun m hm => ?_⟩
-    have hh := Observer.of_around h m hm
-    change (∃ f, f ∈ m) ∧ ∀ f ∈ m, Box (f blank) at hh
-    have u := hp m hh.1 ⟨precision, fun f hf => by linarith [(hh.2 f hf).1]⟩
-
-    refine ⟨u.1, fun f hf => ?_⟩
-    change Wins (p m blank) (f blank)
-    unfold Wins
-    linarith [u.2 f hf, mul_le_mul_of_nonneg_left (hh.2 f hf).1.le he.le]
-
 theorem has : ∃ ω : Observer Ready, Spec ω := by
-  by_cases h : Ready
-  · rw [eq_true h]; exact h
-  · exact ⟨_,fallback_spec h⟩
+  have h := ready
+  rw [eq_true h]
+  exact h
 
 end Oracle
 end OAI.NumberTheory.RankCircuits.NSA

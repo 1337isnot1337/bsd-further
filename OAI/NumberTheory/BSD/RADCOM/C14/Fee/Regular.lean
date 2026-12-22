@@ -39,33 +39,15 @@ variable [BackAPI]
     W.StepF A ((W.H A).anchor t) := by
   refine ⟨⟨rfl, fun u => ?_⟩, NFlag.simple_anchor ..⟩
   rw [cut_anchor]
-  split
-  · exact a.regular_full
-  · exact a.regular_bot
+  split <;> wt
 
 @[wt] theorem Regular.step_indic (h : W.Regular A X) :
     W.StepF A ((W.H A).indic X) := by
   refine ⟨⟨rfl, fun u => ?_⟩, simple_indic ..⟩
   rw [cut_indic h.le]
-  split
-  · exact h.bundle.regular_full
-  split
-  · exact h
-  · exact h.bundle.regular_bot
+  split_ifs <;> wt
 
 namespace StepF
-
-@[wt] theorem inf (hx : W.StepF A x) (hy : W.StepF A y) : W.StepF A (x ⊓ y) := by
-  have e : x.host = y.host := hx.host.trans hy.host.symm
-  refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.inf hy.simple e⟩
-  rw [cut_inf e]
-  exact (hx.regular t).inf (hy.regular t)
-
-@[wt] theorem sup (hx : W.StepF A x) (hy : W.StepF A y) : W.StepF A (x ⊔ y) := by
-  have e : x.host = y.host := hx.host.trans hy.host.symm
-  refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.sup hy.simple e⟩
-  rw [cut_sup e]
-  exact (hx.regular t).sup (hy.regular t)
 
 @[wt] theorem add (hx : W.StepF A x) (hy : W.StepF A y) : W.StepF A (x + y) := by
   have e : x.host = y.host := hx.host.trans hy.host.symm
@@ -111,19 +93,7 @@ end StepF
     W.TestF A ((W.H A).anchor t) := by
   refine ⟨⟨rfl, fun u => ?_⟩, NFlag.simple_anchor ..⟩
   rw [cut_anchor]
-  split
-  · exact a.free_full
-  · exact a.free_bot
-
-@[wt] theorem Free.test_indic (h : W.Free A X) :
-    W.TestF A ((W.H A).indic X) := by
-  refine ⟨⟨rfl, fun u => ?_⟩, simple_indic ..⟩
-  rw [cut_indic h.le]
-  split
-  · exact h.neutral.free_full
-  split
-  · exact h
-  · exact h.neutral.free_bot
+  split <;> wt
 
 namespace TestF
 
