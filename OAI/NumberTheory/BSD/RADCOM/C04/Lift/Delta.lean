@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.SectorData
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Sector
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.RankCone
 public import OAI.NumberTheory.HeckeWeil.AR.Arith
 
