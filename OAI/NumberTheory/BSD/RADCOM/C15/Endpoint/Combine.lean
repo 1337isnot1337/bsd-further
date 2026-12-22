@@ -2,6 +2,9 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Desk
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Pairs
+import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Descent
+import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Splitting
 import OAI.NumberTheory.BSD.RADCOM.Mix.Variation
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
@@ -181,17 +184,20 @@ private lemma enough {R : ℝ} (hR : 0 < R) (ha : 0 < a) (C : ℝ) :
 
 /-- One positive rate suffices. Once a relation has been scaled far enough,
 combine the tickets at that scale and compare the descent and gain bounds. -/
-public theorem independence [BackAPI] [Arithmetic] [Splitting] [Descent] :
-    Mix.Independence := by
-  constructor
-  intro T W a _ _ _ _ M _ _ _ ha h
+public theorem independence
+    [BackAPI] [Arithmetic] [Tower.BaseMultAPI] [Curve.RR] [AG.Kernel.DivLES] [CubeLaw] [Unary]
+    [JetDivision]
+    {T : Tower} {W : Coh} {a : ℕ} [T.Laws] [T.Levels] [T.Bridge] [W.Coords]
+    (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer]
+    (ha : 0 < a) (h : M.Supported) :
+    ∃ P : Fin a → T.E.Point ℚ, ∀ v : Fin a → ℤ, ∑ i, v i • P i = 0 → v = 0 := by
   obtain ⟨R, hR, hc⟩ := h
   choose c big supported using hc
   choose x P site axes using fun i => axis (supported i)
   refine ⟨P, ?_⟩
   intro v hv
   by_contra hn
-  obtain ⟨C, hC⟩ := Splitting.split T ha
+  obtain ⟨C, hC⟩ := splitting T ha
   obtain ⟨w, hw, h10, he, available⟩ := fresh ha hn hv <|
     (eventually_gt_atTop 10).and ((enough hR ha C).and (eventually_all.mpr axes))
   choose m hl hu tickets using available
@@ -209,7 +215,7 @@ public theorem independence [BackAPI] [Arithmetic] [Splitting] [Descent] :
       (S w) (dec z) (sh T.E z x) C) := by
     rw [mark_Q hm0]
     exact hC w m x _ hm site hz
-  have ceiling := Descent.bound t hs.some (step_S w) (width_S w) (fits_four hm0 hl) support
+  have ceiling := descent t hs.some (step_S w) (width_S w) (fits_four hm0 hl) support
   obtain ⟨G,hG,gq,pay⟩ := gain hl R big
   exact (he m hu).not_ge (pay.trans (((ok_gain hm0).le_energy hG gq).trans ceiling))
 
