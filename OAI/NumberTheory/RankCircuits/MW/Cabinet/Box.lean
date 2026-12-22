@@ -72,7 +72,7 @@ variable (C : Cabinet)
 
 abbrev z : Station := C.dock.station
 
-instance : Pages C.z.toPlates := C.z.pages
+instance : TrialPages C.z.toPlates := C.z.pages
 instance : PricePage C.z.toPlates := C.z.price_page
 instance : C.G.Pocket := C.z.pocket
 instance : C.z.C.Compact := C.z.compact
