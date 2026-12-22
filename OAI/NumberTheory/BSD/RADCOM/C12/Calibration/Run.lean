@@ -15,15 +15,6 @@ import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
 namespace OAI.NumberTheory.BSD.RADCOM.C12
 open CalBase Filter Topology Coh Diag
 
-private theorem row_lim
-    {G : QGroup} {ι κ : Type 1} (U : Ultrafilter ι) (H : Ultrafilter κ) (z : ZSeq G (κ × ι))
-    : Tendsto (fun k => (row k z).lim U) H (𝓝 (z.lim (fubiniOn H (fun _ => U) Prod.mk))) := by
-  rw [tendsto_iff_forall_eventually_mem]
-  intro s hs
-  obtain ⟨t, ht, c, h⟩ := exists_mem_nhds_isClosed_subset hs
-  filter_upwards [fubiniOn.eventually.mp ((z.tendsto _).eventually_mem ht)] with k hk
-  exact h (c.mem_of_tendsto ((row k z).tendsto U) hk)
-
 public theorem calibration
     [Pack.Theory.{1}] [TensorPressureTheory] [OuterTheorem.{1}] [CubeLaw] [BareTheory.{1}]
     [ChartTheory] [Pen.Laws] [FlatTheory.{1, 1, 1}]
@@ -41,7 +32,7 @@ public theorem calibration
     specialize_at hd hg pad
       (s' := fun z : ZSeq G (κ × ι) => (z.lim (fubiniOn H (fun _ => U) Prod.mk)).s)
       (r := row (G := G)) (H := H)
-      (fun z => Z.continuous_s.continuousAt.tendsto.comp (row_lim U H z))
+      (fun z => Z.continuous_s.continuousAt.tendsto.comp (z.tendsto_row_lim H (fun _ => U) Prod.mk))
       (fun _ => Z.s_ne_zero _)
   have usable := hp.usable T
   exact ⟨_, _, hp.stage T M, usable.horizontal ν hv, usable.vertical ν hv (Rig.flat_flatten ν _)⟩
