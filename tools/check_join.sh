@@ -326,8 +326,8 @@ END {
   if (definitions != 1 || providers != 1 || proofs != 1 || uses != 11 || casting != 1 || duplicates != 1) exit 1
 }
 ' "$work/packets" > "$work/bank"
-# Expand local C06, C07, C11 and C13 proofs and check the input order against the original dependencies.
-echo "Expanding the C06 optimizer, the C07 trial laws, the C11 moments and the C13 bank, grade and translation."
+# Expand local EC, C06, C07, C11 and C13 proofs and check the input order against the original dependencies.
+echo "Expanding the unary covers, the C06 optimizer, the C07 trial laws, the C11 moments and the C13 bank, grade and translation."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -347,6 +347,13 @@ BEGIN {
   expand["C06.Transfer.Exit"] = 1
   order["C06.Transfer.Service"] = "C06.Transfer.Supplier Sheet.UPTheory C05.Coupling C06.Diagonal.First " \
     "C06.Transfer.MachineTheory JetLaw PacketRF.Pricing C06.Diagonal.Second PacketRF.Shortening"
+  localNames = "UnaryDivide UnaryFactor UnaryStableInput UnaryShifts"
+  n = split(localNames, names, " ")
+  for (i=1; i<=n; i++) expand[names[i]]=1
+  order["UnaryCover"] = "CubeLaw Unary JetDivision"
+  order["UnaryStable"] = "JetDivision CubeLaw Unary UnaryCover"
+  order["UnaryCoh"] = "Curve.ThetaPositive UnaryCover UnaryStable Unary CubeLaw"
+  order["UnaryDeck"] = order["UnaryCoh"]
   localNames = "Kit.MotionLaw Kit.FusionLaw Kit.DisplayLaw Kit.RatesLaw Kit.NaturalLaw " \
     "Kit.PriceLaw Kit.SignalLaw Rig.SupplyThm Rig.BuiltThm Rig.ReadThm Rig.CalibrationThm Rig.LoopThm"
   n = split(localNames, names, " ")
@@ -427,7 +434,7 @@ function collect(name,    i) {
   print body
   changed++
 }
-END { if (removed!=45 || decks!=1 || changed!=8) exit 1 }
+END { if (removed!=49 || decks!=1 || changed!=12) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,
