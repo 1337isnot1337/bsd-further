@@ -10,22 +10,26 @@ namespace OAI.NumberTheory.RankCircuits.XL.Seed
 open scoped Classical
 
 namespace Facet
+open Gal PadicInt
+open scoped Matrix
 
+private lemma exists_word (m : Mat k) : m 0 0 * m 1 1 - m 0 1 * m 1 0 ≠ 0 →
+    ∃ (a : Fin 3) (b : Fin 8) (c : Fin 2),
+      m = (u ^ a.val * t ^ b.val * (u * t * u) ^ c.val).val := by
+  decide +kernel +revert
+
+/-- Induction on words in `u` and `j`. -/
 lemma walk {P : G → Prop} (one : P 1) (mul : ∀ x y, P x → P y → P (x*y))
     (U : P u) (J : P j) (g : G) : P g := by
   let D : Submonoid G := { carrier := {x | P x}, one_mem' := one, mul_mem' := mul _ _ }
-  have inv {x} (h : x ∈ D) : x⁻¹ ∈ D := by
-    have e : x^(orderOf x - 1) = x⁻¹ := by
-      apply mul_right_cancel (b := x)
-      rw [inv_mul_cancel, ← pow_succ,
-        Nat.sub_add_cancel (orderOf_pos x),pow_orderOf_eq_one]
-    rw [← e]
-    exact D.pow_mem h _
-  exact generated { D with inv_mem' := inv } U J g
-
-open Gal
-open scoped Matrix
-open PadicInt
+  obtain ⟨a, b, c, h⟩ := exists_word g.val
+    (by rw [← Matrix.det_fin_two]; exact (Matrix.isUnits_det_units g).ne_zero)
+  have hu : u ∈ D := U
+  have ht : t ∈ D := mul _ _ U J
+  change g ∈ D
+  rw [Units.ext h]
+  exact D.mul_mem (D.mul_mem (D.pow_mem hu _) (D.pow_mem ht _))
+    (D.pow_mem (D.mul_mem (D.mul_mem hu ht) hu) _)
 
 private lemma r_ex : ∃ y : ℤ_[trio], toZMod y = 1 ∧ y^2 = -2 :=
   trio_sqrt (by rw [map_neg,map_ofNat]; decide)
