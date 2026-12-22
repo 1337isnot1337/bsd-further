@@ -88,34 +88,15 @@ private lemma test_pivot {C : HMat K} {b : QCol K} {p : ℝ} (s : Interval)
   have hmc := HMat.mul_correction hC.isUnit b
   have hcz : 1 + (s : ℝ) * (c - 1) ≠ 0 := hz.ne'
   have hpw : 1 + (s : ℝ) * (p - 1) ≠ 0 := hw.ne'
+  generalize rate r s = ρ
   dsimp only [rate, path] at *
   rw [HMat.eq_iff_mat, HMat.schur_eq_of_correction hU.isUnit
     ((1 + s.val * (p-1))⁻¹ • C.correction b)]
   · simp only [qmat_simp, h₀', HMat.scalar_eq_smul]
-    trans (((c - 1) / (1 + (s : ℝ) * (c - 1)) - (r - 1) / (1 + (s : ℝ) * (r - 1)) +
-        (1 + (s : ℝ) * (c - 1))⁻¹ * ((1 + (s : ℝ) * (p - 1))⁻¹ * (p - c))) • (1 : QMat Unit Unit))
-    · module
-    · rw [← sub_smul]
-      congr 1
-      have hcp : (c - 1) / (1 + (s : ℝ) * (c - 1)) +
-          (1 + (s : ℝ) * (c - 1))⁻¹ * ((1 + (s : ℝ) * (p - 1))⁻¹ * (p - c)) =
-          (p - 1) / (1 + (s : ℝ) * (p - 1)) := by
-        apply mul_right_cancel₀ (mul_ne_zero hcz hpw)
-        have h1 : (1 + (s : ℝ) * (c - 1))⁻¹ * (1 + (s : ℝ) * (c - 1)) = 1 := inv_mul_cancel₀ hcz
-        have h2 : (1 + (s : ℝ) * (p - 1))⁻¹ * (1 + (s : ℝ) * (p - 1)) = 1 := inv_mul_cancel₀ hpw
-        rw [div_eq_mul_inv, div_eq_mul_inv]
-        linear_combination (c - 1) * (1 + (s : ℝ) * (p - 1)) * h1 +
-          (p - c) * ((1 + (s : ℝ) * (p - 1))⁻¹ * (1 + (s : ℝ) * (p - 1)) * h1 + h2) -
-          (p - 1) * (1 + (s : ℝ) * (c - 1)) * h2
-      rw [sub_add_eq_add_sub, hcp]
+    have : 1 + (c - 1) * (s : ℝ) ≠ 0 := by rwa [mul_comm]
+    match_scalars; field_simp; ring
   · simp only [qmat_simp, QMat.mul_assoc, hmc, h₀']
-    trans ((-((1 + (s : ℝ) * (p - 1))⁻¹) -
-        (s : ℝ) / (1 + (s : ℝ) * (c - 1)) * ((1 + (s : ℝ) * (p - 1))⁻¹ * (p - c)) +
-        (1 + (s : ℝ) * (c - 1))⁻¹) • b)
-    · module
-    · rw [show -((1 + (s : ℝ) * (p - 1))⁻¹) -
-        (s : ℝ) / (1 + (s : ℝ) * (c - 1)) * ((1 + (s : ℝ) * (p - 1))⁻¹ * (p - c)) +
-        (1 + (s : ℝ) * (c - 1))⁻¹ = 0 by field_simp [hcz, hpw]; ring, zero_smul]
+    match_scalars; field_simp; ring
 
 private lemma spreadVol_test_zero {C : HMat K} {b : QCol K} {p : ℝ} (s : Interval)
     (hc : 0 < c) (hp : 0 < p) (hC : C.PosDef)
