@@ -440,9 +440,10 @@ import OAI.NumberTheory.BSD.RADCOM.EC.RR.Inputs
 import OAI.NumberTheory.BSD.RADCOM.EC.RR.Provider
 import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Provision
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Finish
-import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Bridge
+import OAI.NumberTheory.BSD.RADCOM.EC.Unary.ProofCover
+import OAI.NumberTheory.BSD.RADCOM.EC.Unary.ProofDeck
 import OAI.NumberTheory.BSD.RADCOM.EC.Unary.ProofRR
-import OAI.NumberTheory.BSD.RADCOM.EC.Unary.ProofShifts
+import OAI.NumberTheory.BSD.RADCOM.EC.Unary.ProofStable
 import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.BaseChange
 import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.Conclusion
 import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.Inputs
@@ -541,12 +542,12 @@ private meta def assemble : TermElab := fun stx goal? => do
 theorem Join.Unary : Unary := from_providers unary Curve.thetaPositive cubeLaw unaryRR
 
 theorem Join.UnaryCover : UnaryCover :=
-  from_providers unaryCover unaryDivide jetDivision cubeLaw Join.Unary unaryFactor
+  from_providers unaryCover jetDivision cubeLaw Join.Unary
 
 theorem Join.Curve.RR : Curve.RR :=
   from_providers RRAux.provide RRAux.cohomology RRAux.elliptic Curve.thetaPositive
-    Join.UnaryCover unaryCoh unaryShifts cubeLaw unaryStable unaryStableInput jetDivision
-    Join.Unary RRAux.widths RRAux.diagonalization unaryRR
+    Join.UnaryCover unaryCoh cubeLaw unaryStable jetDivision Join.Unary RRAux.widths
+    RRAux.diagonalization unaryRR
 
 theorem Join.Curve.WidthRank : Curve.WidthRank :=
   from_providers Curve.widthRank cubeLaw Join.Curve.RR
@@ -735,8 +736,8 @@ theorem Join.C06.Transfer.MachineTheory : @C06.Transfer.MachineTheory Sheet.upTh
 theorem Join.Pen.Laws : Pen.Laws := from_providers Pen.laws Pen.steps
 
 theorem Join.UnaryDeck : UnaryDeck :=
-  from_providers unaryDeck unaryShifts Curve.thetaPositive cubeLaw Join.UnaryCover
-    unaryStable unaryStableInput jetDivision Join.Unary
+  from_providers unaryDeck Curve.thetaPositive cubeLaw Join.UnaryCover unaryStable
+    jetDivision Join.Unary
 
 theorem Join.Coh.HorizontalAPI : Coh.HorizontalAPI :=
   from_providers HFrame.horizontalAPI Curve.proveFrameAPI Curve.BandChange.basis
@@ -956,9 +957,9 @@ theorem Join.C14.StageExit : C14.StageExit :=
     C14.Terrain.shale C14.Terrain.climb C14.Stage.Shelf.supply Join.Mix.PacketAPI
     Join.Mix.MarkerAPI Mix.displaceAPI C13.Match.comparison Pen.steps Join.JetLaw
     Coh.Folding.affordableAPI Join.Coh.JetShortenAPI Coh.Book.encAPI HeckeWeil.AR.strikeAPI
-    JetProof.provideBeacon Join.JetRowThm Peak.peaks cubeLaw unaryStable unaryStableInput
-    jetDivision Join.Unary Join.UnaryCover Curve.BandChange.basis Curve.Lattes.api
-    C14.Beacon.lit Coh.Folding.arch C14.Beacon.flame C14.Beacon.seeds C14.stabilize
+    JetProof.provideBeacon Join.JetRowThm Peak.peaks cubeLaw unaryStable jetDivision
+    Join.Unary Join.UnaryCover Curve.BandChange.basis Curve.Lattes.api C14.Beacon.lit
+    Coh.Folding.arch C14.Beacon.flame C14.Beacon.seeds C14.stabilize
 
 theorem Join.Mix.AlignAPI : Mix.AlignAPI :=
   from_providers alignAPI Join.Sheet.BackAPI Join.LitMult.Arithmetic LitKernel.singleWall
