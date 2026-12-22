@@ -333,7 +333,7 @@ END {
 }
 ' "$work/packets" > "$work/bank"
 # Derive each new list of inputs from the old providers. Reject extra or missing inputs.
-echo "Expanding local proofs in C06, the C07 batch, the C11 stage and the C13 bank."
+echo "Expanding local proofs for unary covers, C06, C07 (batch and raw proof), C11 (stage and moments) and C13."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -353,6 +353,13 @@ BEGIN {
   expand["C06.Transfer.Exit"] = 1
   order["C06.Transfer.Service"] = "C06.Transfer.Supplier Sheet.UPTheory C05.Coupling C06.Diagonal.First " \
     "C06.Transfer.MachineTheory JetLaw PacketRF.Pricing C06.Diagonal.Second PacketRF.Shortening"
+  # The cover and deck proofs use division and degree shifting directly.
+  n=split("UnaryDivide UnaryFactor UnaryStableInput UnaryShifts", unary, " ")
+  for (i=1; i<=n; i++) expand[unary[i]]=1
+  order["UnaryCover"] = "CubeLaw Unary JetDivision"
+  order["UnaryStable"] = "JetDivision CubeLaw Unary UnaryCover"
+  order["UnaryCoh"] = "Curve.ThetaPositive UnaryCover UnaryStable Unary CubeLaw"
+  order["UnaryDeck"] = order["UnaryCoh"]
   # A batch now builds its own certificates. Price and shortening have separate users.
   n=split("MotionLaw FusionLaw DisplayLaw RatesLaw NaturalLaw PriceLaw SignalLaw", batch, " ")
   for (i=1; i<=n; i++) expand["Trials.Kit." batch[i]]=1
@@ -362,7 +369,7 @@ BEGIN {
   order["Trials.BatchService"] = "Trials.Kit.FrameLaw Coh.MarkerAPI Pen.Laws VMark.PECTheory " \
     "Coh.HJetAPI Eul.GramTheory VMark.TwoPair Cones.LoomTheory Cones.CostTheory " \
     "PacketRF.Pricing SlotTheory PhaseV.MaskTheory"
-  # Supply, construction, readout, calibration and the loop are used directly by the rig.
+  # Supply, construction, readout, calibration and the loop are used directly by the raw proof.
   n=split("SupplyThm BuiltThm ReadThm CalibrationThm LoopThm", rig, " ")
   for (i=1; i<=n; i++) expand["Trials.Rig." rig[i]]=1
   order["C07.RawThm"] = "Trials.BatchService C06.Transfer.Unfreeze PacketRF.VMarkSeed Trials.Decoder " \
@@ -372,13 +379,15 @@ BEGIN {
   n=split("C11.AssignTheorem C11.GrAssign.UnaryService C11.MomentTheorem C11.DToE " \
     "Deg.CompareSheet Deg.CompareLimit Deg.CompareCalls C11.PowerRealService Realize.SplitService", local11, " ")
   for (i=1; i<=n; i++) expand[local11[i]]=1
+  n=split("ProbeTheorem ChamberTheorem PassageTheorem CorridorTheorem AssayService Evaluator", moment, " ")
+  for (i=1; i<=n; i++) expand["C11.Moment." moment[i]]=1
   order["C11.JointEI"] = "C11.SectionBasic C11.SectionEI C11.SectionEval"
   order["C11.OpStepTheorem"] = "C11.PowerService C11.CoupledPlane.API Label.ColumnShift.API " \
     "C11.GaugeOp.SecService Chart.FreeTheory C11.Op.LiftService C11.XY.ReadingService " \
     "C11EC.CodeFacts C11EC.PathFacts C11EC.AmpleFacts CubeLaw C11.Op.MinimalService"
-  order["C11.CToE"] = "C11.Spectrum.Theorem C11.Moment.ProbeTheorem C11.Moment.ChamberTheorem " \
-    "C11.Moment.PassageTheorem C11.Moment.CorridorTheorem C11.Album.CylinderTheorem " \
-    "C11.Album.ThinTheorem Chart.FreeTheory"
+  order["C11.CToE"] = "C11.Spectrum.Theorem C11.Album.CylinderTheorem C11.Album.ThinTheorem " \
+    "C11.CostBound Chart.FreeTheory Energy.GradedEI Deg.MatrixLimitService Label.ColumnShift.API " \
+    "C11EC.IncidenceFacts C11EC.PathFacts"
   order["C11.Stage"] = "C11.Installer C11.GuardService C11.AtoB C11.PowerService C11.PowerGradeService " \
     "Energy.GradedEI Sheet.UPTheory Diag.PadTheory Deg.CompareGrade Deg.MatrixLimitService Diag.Pack.Theory " \
     "Diag.FlatTheory C11.GradeStepTheorem C11.OpStepTheorem C11.CToE Diag.BareTheory Coh.ChartTheory " \
@@ -444,7 +453,8 @@ function omit(ref,    name) {
   }
   if (key in expand) {
     if (!arity[key] && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress" && key!="Deg.CompareCalls" \
-        && key!="Trials.Rig.BuiltThm") exit 1
+        && key!="Trials.Rig.BuiltThm" && key!="C11.Moment.ProbeTheorem" \
+        && key!="C11.Moment.ChamberTheorem") exit 1
     if (++found[key]!=1) exit 1
     removed++
     next
@@ -473,7 +483,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=48 || decks!=1 || changed!=12) exit 1 }
+END { if (removed!=58 || decks!=1 || changed!=16) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,
@@ -564,7 +574,6 @@ esac
     emit { print }
     END { if (n!=1 || !body) exit 1 }
   ' "$service" "$new"
-  n=$(grep -Ec '^(public )?theorem ' "$new")
-  sed "s/NUMBER_REDUCED/$n/" tools/join_compare.lean.in
+  cat tools/join_compare.lean.in
 } >> "$work/Compare.lean"
 lean "${args[@]}" -R "$work" "$work/Compare.lean"

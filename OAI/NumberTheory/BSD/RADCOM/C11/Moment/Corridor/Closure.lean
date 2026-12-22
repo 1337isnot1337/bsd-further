@@ -2,9 +2,11 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Statement
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimitService
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor.BatchLace
+import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Analysis.Diagonal
 
 /-!
 # Finish the corridor
@@ -114,21 +116,28 @@ theorem assay (A : ∀ i, ℕ → (r.s i).Frame) (ha : ∀ i k, z.Mod i k (A i k
   lifts := z.lifts A ha _ _
 
 include z in
-theorem outcome [C.Ab] [AssayService] : T.Outcome (T.rank • r.e) := by
+theorem outcome [C.Ab] [CostBound] : T.Outcome (T.rank • r.e) := by
   choose A ha using z.mod_exists
-  exact AssayService.prove z.ht (z.assay A ha)
+  exact (z.assay A ha).outcome z.ht
 
 end Run
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
-open Energy
+open Sheet Energy
 
-public theorem corridorProvider
-    [AssayService] [Chart.FreeTheory] [GradedEI.{1}] [Deg.MatrixLimitService.{0}]
-    : CorridorTheorem where
-  outcome ht _ hr _ hp := by
-    obtain ⟨w⟩ := hr.limit
-    exact Corridor.Run.outcome ⟨w, _, ht, hp⟩
+/-- A trial with a valid passage works: its outcome is the scaled limiting Euler form. -/
+public theorem Corridor.Valid.outcome
+    [CostBound] [Chart.FreeTheory] [GradedEI.{1}] [Deg.MatrixLimitService.{0}] [UPTheory]
+    {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ} [FreeUl u]
+    {C D : Sheet} [C.Ab] [C.Length] [C.Complete] [D.Ab] [D.Length] [D.Complete]
+    {F : (UP u (fun _ => C)).Map D} [F.Total] [F.PP] [F.IsEquiv] [F.LengthPreserving]
+    {α : Type} [MeasurableSpace α] [Nonempty α]
+    {r : Corridor F v} (hr : r.Valid)
+    {T : Trial v α} (ht : T.Valid)
+    {p : Passage r} (hp : p.Valid T)
+    : T.Outcome (T.rank • r.e) := by
+  obtain ⟨w⟩ := hr.limit
+  exact Corridor.Run.outcome ⟨w, _, ht, hp⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment

@@ -50,7 +50,7 @@ theorem slopeSoft {p : G.R}
 theorem slopeTame : (slope G a s m n).Tame (peak G) := by
   intro x; dsimp [slope]; intros; rtrop
 
-private theorem cdf_grow (g t : ℝˢ) : cdf s t ≼ₐ[g] 1 := by
+theorem cdf_grow (g t : ℝˢ) : cdf s t ≼ₐ[g] 1 := by
   obtain ⟨h₀,h₁⟩ := cdf_unit s t
   exact Grow.of_abs_le (by rwa [abs_of_nonneg h₀, abs_one])
 

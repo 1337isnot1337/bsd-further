@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.ProofDeck
+public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Positive
+public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Shift
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Higher
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Naturality
@@ -55,18 +56,20 @@ private theorem shifts {u : X ⟶ X} {T : Line X} (h : T.Polar) (hu : (T.pull u)
     }⟩
   ⟩
 
-public theorem unaryShifts [Curve.ThetaPositive] [CubeLaw] : UnaryShifts where
-  pi {_} _ E {F} _ _ _ {n} hn := by
-    have hn' : n ≠ 0 := by rintro rfl; simp at hn
-    apply shifts
-    · exact Line.polar_pi _ (fun i => (E i).theta_polar F)
-    rw [pull_box _ (fun i => n • 𝟙 ((E i).X F)) _ (fun _ => rfl)]
-    apply Line.polar_pi
-    intro i
-    have hn2 := sq_pos_of_ne_zero hn'
-    apply (((E i).theta_polar F).nsmul (show 0 < (n ^ 2).toNat by omega)).of_pic
-    apply (Line.HasDiv.nsmul_theta _).pic_eq
-    rw [Int.toNat_of_nonneg (sq_nonneg _)]
-    simpa using (Line.HasDiv.theta (E := E i) (F := F)).pull_int n
+/-- Cohomological input for multiplication: embedding and degree shifting. -/
+public theorem shifts_pi [Curve.ThetaPositive] [CubeLaw] {ι : Type} [Fintype ι] (E : ι → Curve)
+    [IsAlgClosed F] [∀ i, (E i).Smooth F] {n : ℤ} (hn : (n : F) ≠ 0) :
+    Shifts (n • 𝟙 _) (box (fun i => (E i).theta F)) := by
+  have hn' : n ≠ 0 := by rintro rfl; simp at hn
+  apply shifts
+  · exact Line.polar_pi _ (fun i => (E i).theta_polar F)
+  rw [pull_box _ (fun i => n • 𝟙 ((E i).X F)) _ (fun _ => rfl)]
+  apply Line.polar_pi
+  intro i
+  have hn2 := sq_pos_of_ne_zero hn'
+  apply (((E i).theta_polar F).nsmul (show 0 < (n ^ 2).toNat by omega)).of_pic
+  apply (Line.HasDiv.nsmul_theta _).pic_eq
+  rw [Int.toNat_of_nonneg (sq_nonneg _)]
+  simpa using (Line.HasDiv.theta (E := E i) (F := F)).pull_int n
 
 end OAI.NumberTheory.BSD.RADCOM
