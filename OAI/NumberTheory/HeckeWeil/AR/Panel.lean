@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Scores
@@ -21,26 +22,6 @@ open scoped ENNReal Topology
 /-- Closed distributive patch. -/
 structure Panel {L : Type*} [RankLat L] (D : Set L) : Prop extends Patch D where
   closed : IsClosed D
-
-lemma Patch.panel_closure {L : Type*} [RankLat L] {D : Set L}
-    (h : Patch D) : Panel (closure D) where
-  bot_mem := subset_closure h.bot_mem
-  top_mem := subset_closure h.top_mem
-  inf_mem {x y} hx hy := by
-    have q : (x, y) ∈ closure (D ×ˢ D) := by rw [closure_prod_eq]; exact ⟨hx, hy⟩
-    exact Set.MapsTo.closure (t := D) (fun _ p => h.inf_mem p.1 p.2)
-      (continuous_fst.inf continuous_snd) q
-  sup_mem {x y} hx hy := by
-    have q : (x, y) ∈ closure (D ×ˢ D) := by rw [closure_prod_eq]; exact ⟨hx, hy⟩
-    exact Set.MapsTo.closure (t := D) (fun _ p => h.sup_mem p.1 p.2)
-      (continuous_fst.sup continuous_snd) q
-  distrib {x y z} hx hy hz := by
-    have q : (x, y, z) ∈ closure (D ×ˢ D ×ˢ D) := by
-      rw [closure_prod_eq, closure_prod_eq]; exact ⟨hx, hy, hz⟩
-    have hc : IsClosed {p : L × L × L | p.1 ⊓ (p.2.1 ⊔ p.2.2) =
-        p.1 ⊓ p.2.1 ⊔ p.1 ⊓ p.2.2} := isClosed_eq (by fun_prop) (by fun_prop)
-    exact closure_minimal (fun _ p => h.distrib p.1 p.2.1 p.2.2) hc q
-  closed := isClosed_closure
 
 variable {X : Type*} [Flags X] [CutTheory X]
 

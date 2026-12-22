@@ -219,6 +219,29 @@ lemma ae_cadd (hx : x ∈ supported D) (hy : y ∈ supported D) :
     (.of_forall fun _ => sq_nonneg _) pf.integrable_sq).mp nz] with ω hw
   exact sub_eq_zero.mp (sq_eq_zero_iff.mp hw)
 
+lemma law : ScoreLaw (supported D) μ c where
+  finite := h.finite
+  mass := h.total
+  lp := h.lp
+  integral := h.mean
+  integral_mul := h.integral_mul
+  map_eval := h.map_eval
+  map_diff := h.map_diff
+  ae_zero := h.ae_zero
+  ae_anchor := h.ae_anchor
+  ae_inf := h.ae_inf
+  ae_sup := h.ae_sup
+  ae_shift := h.ae_shift
+  ae_dil := h.ae_dil
+  ae_cadd := h.ae_cadd
+  seen_cut := h.seen_cut
+  seen_bot := h.seen_bot
+  seen_top := h.seen_top
+  ae_ind hu := h.ae_ind (h.ind_mem_iff.mp hu)
+  measure_seen hu := h.mass (h.ind_mem_iff.mp hu)
+  seen_inf hu hv := h.seen_inf (h.ind_mem_iff.mp hu) (h.ind_mem_iff.mp hv)
+  seen_sup hu hv := h.seen_sup (h.ind_mem_iff.mp hu) (h.ind_mem_iff.mp hv)
+
 end Tiles
 
 variable {X : Type*} [Flags X] [CutTheory X] [StrikeAPI] [LawTheory X]
@@ -239,5 +262,10 @@ lemma Panel.flat {D : Set (Obj X)} (d : Panel D) : ConeFlat (supported D) where
 lemma MaxFlat.eq_supported {S : Set X} (h : MaxFlat S) : S = supported {U | ind U ∈ S} :=
   have k : S ⊆ supported {U | ind U ∈ S} := fun _ hx t => h.cut_mem hx t
   k.antisymm (h.2 h.panel.flat k)
+
+lemma MaxFlat.law {S : Set X} (h : MaxFlat S) {c : ℝ} (hc : 0 ≤ c) : ∃ μ, ScoreLaw S μ c := by
+  obtain ⟨μ, k⟩ := h.panel.tiles hc
+  rw [h.eq_supported]
+  exact ⟨μ, k.law⟩
 
 end OAI.NumberTheory.HeckeWeil.AR

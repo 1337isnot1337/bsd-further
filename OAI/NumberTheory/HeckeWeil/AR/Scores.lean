@@ -10,7 +10,7 @@ noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
 open Set MeasureTheory Filter
-open scoped unitInterval ENNReal
+open scoped ENNReal
 
 /-- A distributive sublattice of the rank lattice. -/
 structure Patch {L : Type*} [RankLat L] (D : Set L) : Prop where
@@ -90,8 +90,8 @@ def layer {X : Type*} [Flags X] (g : Obj X → ℝ) (x : X) (t : ℝ) : ℝ :=
 
 /-- Joint score theorem and related compatibilities. -/
 class ScoreTheory (X : Type*) [Flags X] : Prop where
-  /-- Patch implies flat after metric closure. -/
-  patch_flat {D : Set (Obj X)} : Patch D → ConeFlat (supported (closure D))
+  /-- A maximal flat is determined by its cut indicators. -/
+  eq_supported {S : Set X} : MaxFlat S → S = supported {U | ind U ∈ S}
   /-- Maximal flats carry scores. -/
   scores_scale {S : Set X} : MaxFlat S → ∀ {c}, 0 ≤ c → ∃ μ, ScoreLaw S μ c
   /-- Arbitrary two chains fit a maximal flat. -/
@@ -102,7 +102,7 @@ class ScoreTheory (X : Type*) [Flags X] : Prop where
   integrable_layer_pair (x y : X) : Integrable (layer (fun U => pair (ind U) y) x)
   integral_layer_pair (x y : X) : (∫ t, layer (fun U => pair (ind U) y) x t) = pair x y
 
-export ScoreTheory (patch_flat scores_scale chains_flat integrable_layer_pair integral_layer_pair)
+export ScoreTheory (scores_scale chains_flat integrable_layer_pair integral_layer_pair)
 
 universe u
 class ScoreAPI : Prop where
@@ -114,9 +114,9 @@ variable [ScoreTheory X] {S : Set X}
 lemma MaxFlat.scores (h : MaxFlat S) : ∃ μ, ScoreLaw S μ :=
   scores_scale h zero_le_one
 
-lemma MaxFlat.of_cuts [CutTheory X] (h : MaxFlat S) {x : X}
+lemma MaxFlat.of_cuts (h : MaxFlat S) {x : X}
     (hx : ∀ t, ind (cut x t) ∈ S) : x ∈ S := by
-  exact h.2 (patch_flat h.patch) (fun _ hy t => subset_closure (h.cut_mem hy t))
-    (show x ∈ supported _ from fun t => subset_closure (hx t))
+  rw [ScoreTheory.eq_supported h]
+  exact hx
 
 end OAI.NumberTheory.HeckeWeil.AR

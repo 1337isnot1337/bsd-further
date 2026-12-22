@@ -28,7 +28,6 @@ private def prismOfLoom
   p_prime := Surface.p_prime
   u_prime := Surface.u_prime
   p_ndvd := Surface.p_ndvd
-  u_ndvd := Surface.u_ndvd
   maximal := Surface.maximal
   μ_pos := P.μ_pos
   teich := P.teich
@@ -52,7 +51,6 @@ private def prismOfLoom
   c_residue := P.overlap_residue
   c_norm := P.overlap_same_norm
   c_frob := P.overlap_frob
-  ram_lb := P.ram_lb
 
 theorem prismAPI : PrismAPI where
   fine v J ε h := by
