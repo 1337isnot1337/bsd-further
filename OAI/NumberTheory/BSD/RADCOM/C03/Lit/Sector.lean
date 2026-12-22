@@ -41,7 +41,14 @@ structure AV (K : Type*) [Field K] (r : RP) where
 abbrev Abs := AV KB
 abbrev Sector (F : NF) (r : RP) := AV F r
 
-abbrev C04.Lift.SectorData (L : Type*) := (p : Nat.Primes) → (F : NF) → Sector F (some p) → ℝ → L → L → ℝ
+/--
+Reduced pair intersection lengths at sectors over finite primes.
+On inputs `x,y` and duration `t ≥ 0`, returns length of intersection of
+reductions of x and y (not reduction of their intersection).
+Here length is local length, i.e. degree divided by place weight.
+-/
+abbrev C04.Lift.SectorData (L : Type*) :=
+  (p : Nat.Primes) → (F : NF) → Sector F (some p) → ℝ → L → L → ℝ
 
 variable {r : RP} {F G : NF} {K L : Type*} [Field K] [Field L]
 
