@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Core
+public import OAI.NumberTheory.RankCircuits.Interpolation
 
 @[expose] public section
 noncomputable section
@@ -10,42 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open Spectrum Set
 open scoped Pointwise
-
-/-- Finite interpolation in a function algebra. -/
-lemma mem_of_sep {K α : Type*} [Field K] [Finite α] (M : Subalgebra K (α → K))
-    (f : α → K) (sep : ∀ a b, f a ≠ f b → ∃ g ∈ M, g a ≠ g b) :
-    f ∈ M := by
-  classical
-  have build (s : Finset α) : ∃ g ∈ M, ∀ a ∈ s, g a = f a := by
-    induction s using Finset.induction_on with
-    | empty => exact ⟨0, M.zero_mem, by simp⟩
-    | @insert a s _ ih =>
-      obtain ⟨g, hg, hg'⟩ := ih
-      by_cases eq : g a = f a
-      · exact ⟨g, hg, (Finset.forall_mem_insert ..).mpr ⟨eq, hg'⟩⟩
-      have localize (b : s) : ∃ u ∈ M, u a = 1 ∧ u b = 0 := by
-        obtain ⟨t, ht, ne⟩ : ∃ t ∈ M, t a ≠ t b := by
-          by_cases ef : f a = f b
-          · exact ⟨g, hg, by rwa [hg' _ b.property, ← ef]⟩
-          exact sep a b ef
-        refine ⟨(t a - t b)⁻¹ • (t - algebraMap K _ (t b)),
-          M.smul_mem (M.sub_mem ht (M.algebraMap_mem _)) _, ?_, ?_⟩
-        · exact inv_mul_cancel₀ (sub_ne_zero.mpr ne)
-        · change _ * (t b - t b) = 0
-          rw [sub_self, mul_zero]
-      choose u hu ua uz using localize
-      refine ⟨g + (f a - g a) • ∏ b, u b,
-        M.add_mem hg (M.smul_mem (M.prod_mem (fun b _ => hu b)) _),
-        (Finset.forall_mem_insert ..).mpr ⟨?_, ?_⟩⟩
-      · simp [ua]
-      · intro b hb
-        have h : (∏ c, u c) b = 0 := by
-          rw [Finset.prod_apply]
-          exact Finset.prod_eq_zero (Finset.mem_univ (⟨b,hb⟩ : s)) (uz _)
-        rw [Pi.add_apply, Pi.smul_apply, h, smul_zero, add_zero, hg' _ hb]
-  let := Fintype.ofFinite α
-  obtain ⟨g, hg, hg'⟩ := build Finset.univ
-  rwa [← funext (fun a => hg' a (Finset.mem_univ _))]
 
 namespace DC
 

@@ -27,24 +27,13 @@ theorem samples_extending (h : (f '' s).Finite) {p : Set α} (hp : p ⊆ s) (hin
     : ∃ t : Finset α,
       (∀ ⦃a⦄, a ∈ t → a ∈ s) ∧ (∀ ⦃a⦄, a ∈ s → ∃ b ∈ t, f a = f b)
         ∧ (∀ ⦃a⦄, a ∈ t → ∀ ⦃b⦄, b ∈ t → f a = f b → a = b) ∧ (∀ ⦃a⦄, a ∈ p → a ∈ t) := by
-  have (y : β) (hy : y ∈ f '' s) : ∃ a ∈ s, f a = y ∧ (y ∈ f '' p → a ∈ p) := by
-    by_cases hp' : y ∈ f '' p
-    · obtain ⟨a, ha, rfl⟩ := hp'
-      exact ⟨a, hp ha, rfl, fun _ => ha⟩
-    · obtain ⟨a, ha, rfl⟩ := hy
-      exact ⟨a, ha, rfl, fun e => (hp' e).elim⟩
-  choose g hg e hp' using fun y : f '' s => this y y.property
-  have := h.fintype
-  refine ⟨(Set.finite_range g).toFinset, ?_⟩
+  obtain ⟨u, hpu, hus, e, inj⟩ := hinj.exists_subset_injOn_subset_range_eq hp
+  have hu : u.Finite := .of_finite_image (e ▸ h) inj
+  refine ⟨hu.toFinset, ?_⟩
   simp only [Set.Finite.mem_toFinset]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rintro _ ⟨y, rfl⟩
-    exact hg y
-  · exact fun a ha => ⟨g ⟨f a, a, ha, rfl⟩, ⟨_, rfl⟩, (e ⟨f a, a, ha, rfl⟩).symm⟩
-  · rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ he
-    rw [e, e] at he
-    exact congrArg g (Subtype.ext he)
-  · exact fun a ha => ⟨⟨f a, a, hp ha, rfl⟩, hinj (hp' _ ⟨a, ha, rfl⟩) ha (e _)⟩
+  refine ⟨hus, fun a ha => ?_, fun _ ha _ hb => inj ha hb, hpu⟩
+  obtain ⟨b, hb, eq⟩ := e.symm ▸ Set.mem_image_of_mem f ha
+  exact ⟨b, hb, eq.symm⟩
 
 theorem samples (h : (f '' s).Finite)
     : ∃ t : Finset α,
