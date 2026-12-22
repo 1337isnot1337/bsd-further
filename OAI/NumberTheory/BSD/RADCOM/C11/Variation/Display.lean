@@ -48,14 +48,16 @@ def HasCylinder
 
 structure Base [Finite σ] : Prop where
   base {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (A : (W.word I).Col) : (d.cell A).Base
+  /-- A single copy has the same horizontal slope law as the word. -/
+  slope_one {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (A : (W.word I).Col)
+    : Nat.card A.I = 1 → ∀ x, ((d.cell A).h x).slope = ((d.one I).h x).slope
   cylinder
     {I J K : Type} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype J] [DecidableEq J] [Nonempty J]
     [Fintype K] [DecidableEq K] [Nonempty K]
     (e : J ⊕ K ≃ I)
     : total (W.word K).Lat = 1 → (d.one K).d.deg ⊤ = 0
-      → d.HasCylinder e (W.word J).oneCol (W.word I).oneCol
-        ∧ ∀ A : (W.word J).Col, ∃ B : (W.word I).Col,
-          Nat.card B.I = Nat.card A.I ∧ d.HasCylinder e A B
+      → ∀ A : (W.word J).Col, ∃ B : (W.word I).Col,
+        d.HasCylinder e A B ∧ Nat.card B.I = Nat.card A.I
 
 structure Fit (β : Beta) : Prop where
   mass {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (A : (W.word I).Col)

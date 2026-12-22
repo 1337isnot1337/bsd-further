@@ -83,14 +83,6 @@ namespace Contains
 variable (h : r.Contains S f) (hr : r.Law R host)
 include h hr
 
-lemma bot : f ⊥ = ⊥ := by
-  obtain ⟨i, e, he⟩ := h
-  rw [← he, e.lift_bot, hr.bot]
-
-lemma top : f ⊤ = host := by
-  obtain ⟨i, e, he⟩ := h
-  rw [← he, e.lift_top, hr.top]
-
 lemma sup (t u) : f (t ⊔ u) = f t ⊔ f u := by
   obtain ⟨i, e, he⟩ := h
   rw [← he, e.lift_sup, hr.sup, he, he]
