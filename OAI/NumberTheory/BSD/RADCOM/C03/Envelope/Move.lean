@@ -9,7 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.ExtendSym
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Realization
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.RegPP
+import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Exact
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.StrictBuilder
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
 
@@ -201,7 +201,7 @@ local instance : r.F.MidExact where
 local instance : r.F.ClosedSub where
   sub_closed m b := Coh.Bundle.of_mono b (by wt) m
 
-local instance : r.F.PP := r.F.regPP
+local instance : r.F.PP := r.F.canonicalPP
 
 local instance : r.F.FlatImage where
   flat_sub a hi m := ((r.bundle a).of_mono hi m).flat
