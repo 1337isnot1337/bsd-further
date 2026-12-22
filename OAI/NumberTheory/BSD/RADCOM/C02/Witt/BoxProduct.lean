@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxAPI
+public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Box
+public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Maps
+public import OAI.NumberTheory.RankCircuits.Place.Frobenius
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetLength
 
 noncomputable section

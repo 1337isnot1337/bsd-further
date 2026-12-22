@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Approximation
 public import OAI.NumberTheory.BSD.RADCOM.C02.ProductiveService
 public import OAI.NumberTheory.BSD.RADCOM.C02.Festival
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxAPI
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
 public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
 import OAI.NumberTheory.BSD.RADCOM.C02.PadRaw
@@ -138,9 +137,9 @@ end Width
 
 public theorem approximation
     [RecognitionAPI.{1}] [DisplAPI.{1}]
-    [DigitAPI] [BoxAPI] [ProductiveService] [FestivalTheorem] :
+    [DigitAPI] [ProductiveService] [FestivalTheorem] :
     Approximation := by
-  let : Width.Inputs := ⟨inferInstance, inferInstance, inferInstance, inferInstance⟩
+  let : Width.Inputs := ⟨inferInstance, inferInstance, inferInstance⟩
   exact Width.assemble
 
 end OAI.NumberTheory.BSD.RADCOM.Tape

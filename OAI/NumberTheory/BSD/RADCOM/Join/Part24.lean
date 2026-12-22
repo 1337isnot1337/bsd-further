@@ -80,7 +80,7 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Proof
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Service
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact.Representation
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Preserve
-import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxProvider
+import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxLaws
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitProvider
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetProviders
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowProviders
@@ -575,7 +575,7 @@ theorem Join.CT.ArithmeticAPI : CT.ArithmeticAPI :=
 
 theorem Join.Rays.Material : Rays.Material :=
   from_providers Rays.material_service Fan.density_service Dusk.realize_provider
-    Join.Dusk.CellAPI Dusk.digit_api Join.Dusk.BranchAPI Witt.rowAPI Witt.boxAPI Witt.digitAPI
+    Join.Dusk.CellAPI Dusk.digit_api Join.Dusk.BranchAPI Witt.rowAPI Witt.digitAPI
     Rostrum.prism Witt.jetRowAPI Dusk.Down.boxPriceService Dusk.Down.boxCopyService
     Dusk.Inner.residues Dusk.pay_api Dusk.provideAskCopy Dusk.Down.askCostService
 
@@ -599,7 +599,7 @@ theorem Join.C04.PairSupply : @C04.Join.PairSupply Join.HW.AR.RecognitionAPI.{1}
     Curve.rowStack bandStack cubeLaw Join.Unary jetDivision Curve.BandChange.basis
     Curve.Lattes.api Curve.packetFields rowContact C04.Join.company
     HeckeWeil.AR.scoreAPI HeckeWeil.AR.displAPI Tape.approximation
-    Witt.digitAPI Witt.boxAPI Rostrum.prism C02.produce HeckeWeil.AR.rescaleAPI
+    Witt.digitAPI Rostrum.prism C02.produce HeckeWeil.AR.rescaleAPI
     HeckeWeil.G.resetAPI Join.HW.AR.TransverseAPI Graph.service_proof C02.provideWindows
     C02.Gaussian.Focus.api C02.festival Join.C02.Opening C02.Sync.sync C02.Sync.core
     First.Workshop.factory HeckeWeil.Ent.Both.provide First.seed_thm First.slotStage
