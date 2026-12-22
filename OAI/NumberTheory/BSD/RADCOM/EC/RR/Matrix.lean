@@ -30,21 +30,9 @@ open Matrix
 private theorem det_row
     [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℂ) (j : ι) (h : ∀ i, i ≠ j → M j i = 0)
     : M.det = M j j * (M.submatrix (Subtype.val : {i // i ≠ j} → ι) Subtype.val).det := by
-  let l : {i // i = j} → ι := Subtype.val
-  let r : {i // i ≠ j} → ι := Subtype.val
-  let e := Equiv.sumCompl (· = j)
-  have H
-      : M.submatrix e e = fromBlocks (M.submatrix l l) 0 (M.submatrix r l) (M.submatrix r r) := by
-    apply Matrix.ext
-    rintro (i | i) (k | k)
-    · rfl
-    · change M i.val k.val = 0
-      rw [i.prop]
-      exact h _ k.prop
-    · rfl
-    · rfl
-  rw [← det_submatrix_equiv_self e, H, det_fromBlocks_zero₁₂,
-    det_eq_elem_of_subsingleton (M.submatrix l l) ⟨j, rfl⟩]
+  rw [M.twoBlockTriangular_det' (· = j) (by rintro _ rfl; exact h)]
+  congr 1
+  convert Matrix.det_unique (M.toSquareBlockProp (· = j))
   rfl
 
 private theorem det_step
