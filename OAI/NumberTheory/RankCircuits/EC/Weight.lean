@@ -28,7 +28,7 @@ lemma polarN_tors {P} (hp : IsOfFinAddOrder P) (Q) : E.polarN w P Q = 0 := by
 
 def weight (d : ℤ) (z x : Z) := Real.exp (d * E.logN w (pr x) + E.polarN w (pr x) (pr z))
 
-@[mist_rule rhs] lemma weight_pos (d z x) : 0 < E.weight w d z x := Real.exp_pos _
+@[mist_rule rhs, cash_rule rhs] lemma weight_pos (d z x) : 0 < E.weight w d z x := Real.exp_pos _
 
 lemma weight_add (d e z t x) :
     E.weight w (d+e) (z+t) x = E.weight w d z x * E.weight w e t x := by
@@ -36,7 +36,7 @@ lemma weight_add (d e z t x) :
 
 lemma weight_zero (d x) : E.weight w d 0 x = Real.exp (d * E.logN w (pr x)) := by simp [weight]
 
-@[simp, mist_rule] lemma weight_zero_zero (x) : E.weight w 0 0 x = 1 := by simp [weight_zero]
+@[simp, mist_rule, cash_rule] lemma weight_zero_zero (x) : E.weight w 0 0 x = 1 := by simp [weight_zero]
 
 lemma weight_tors (d z) {x} (hx : IsOfFinAddOrder (pr x)) : E.weight w d z x = 1 := by
   simp [weight,E.polarN_tors w hx,E.logN_tors w hx]

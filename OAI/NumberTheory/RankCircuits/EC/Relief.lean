@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.World
 
@@ -25,16 +26,16 @@ structure TwoWay (t : ℝ) (x : ℂ) : Prop where
   clear : E.Clear t x
   inv_clear : E.Clear t x⁻¹
 
-@[simp, mist_rule] lemma relief_inf (g) : E.relief (.inf g) = 1 := rfl
+@[simp, mist_rule, cash_rule] lemma relief_inf (g) : E.relief (.inf g) = 1 := rfl
 
 lemma relief_fin {p : Nat.Primes} (e : ℂ ≃+* Cp p) :
     E.relief (.fin e) = if p ∈ E.bad then 1 else 0 := rfl
 
-@[mist_rule] lemma relief_fin_cases {p : Nat.Primes} (e : ℂ ≃+* Cp p) :
+@[mist_rule, cash_rule lhs] lemma relief_fin_cases {p : Nat.Primes} (e : ℂ ≃+* Cp p) :
     (E.relief (.fin e) = 1 ∧ p ∈ E.bad) ∨
     (E.relief (.fin e) = 0 ∧ p ∉ E.bad) := by rw [relief_fin]; split <;> simp_all
 
-@[mist_rule] lemma relief_cases :
+@[mist_rule, cash_rule lhs] lemma relief_cases :
     E.relief w = 1 ∨ (E.relief w = 0 ∧ Mist.Ultra w.v) := by
   cases w with
   | inf => exact .inl rfl
@@ -43,10 +44,22 @@ lemma relief_fin {p : Nat.Primes} (e : ℂ ≃+* Cp p) :
     · exact .inl rfl
     · exact .inr ⟨rfl,inferInstance⟩
 
-@[mist_rule] lemma allow_cases (t) :
+@[mist_rule, cash_rule lhs] lemma allow_cases (t) :
     (E.allow w t = Real.exp t ∧ E.relief w = 1) ∨
     (E.allow w t = 1 ∧ E.relief w = 0) := by
   rcases E.relief_cases w with h|⟨h,-⟩ <;> simp [allow,h]
+
+@[cash_rule lhs] lemma relief_eq_or : E.relief w = 1 ∨ E.relief w = 0 :=
+  (E.relief_cases w).imp id And.left
+
+/-- The two cases of `allow_cases` as conditions that can be used one at a time. -/
+@[cash_rule lhs] lemma allow_clauses (t) :
+    (E.allow w t = Real.exp t ∨ E.allow w t = 1) ∧
+    (E.allow w t = Real.exp t ∨ E.relief w = 0) ∧
+    (E.allow w t = 1 ∨ E.relief w = 1) := by
+  rcases E.allow_cases w t with ⟨h,k⟩|⟨h,k⟩
+  · exact ⟨.inl h,.inl h,.inr k⟩
+  · exact ⟨.inr h,.inr k,.inl h⟩
 
 @[simp] lemma allow_inf (g) (t) : E.allow (.inf g) t = Real.exp t := by simp [allow]
 

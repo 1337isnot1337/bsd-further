@@ -17,15 +17,15 @@ class Ultra : Prop where
 
 namespace Abs
 
-@[mist_rule rhs] lemma basic : 0 ≤ v x ∧ (v x = 0 ↔ x = 0) :=
+@[mist_rule rhs, cash_rule rhs] lemma basic : 0 ≤ v x ∧ (v x = 0 ↔ x = 0) :=
   ⟨v.nonneg _, v.eq_zero⟩
-@[mist_rule] lemma zero : v 0 = 0 := map_zero _
-@[mist_rule] lemma one : v 1 = 1 := map_one _
-@[mist_rule] lemma neg : v (-x) = v x := v.map_neg _
-@[mist_rule] lemma mul : v (x*y) = v x * v y := map_mul _ _ _
-@[mist_rule] lemma div : v (x/y) = v x / v y := map_div₀ _ _ _
-@[mist_rule] lemma inv : v x⁻¹ = (v x)⁻¹ := map_inv₀ _ _
-@[mist_rule] lemma pow (n : ℕ) : v (x^n) = v x ^ n := map_pow _ _ _
+@[mist_rule, cash_rule] lemma zero : v 0 = 0 := map_zero _
+@[mist_rule, cash_rule] lemma one : v 1 = 1 := map_one _
+@[mist_rule, cash_rule] lemma neg : v (-x) = v x := v.map_neg _
+@[mist_rule, cash_rule] lemma mul : v (x*y) = v x * v y := map_mul _ _ _
+@[mist_rule, cash_rule] lemma div : v (x/y) = v x / v y := map_div₀ _ _ _
+@[mist_rule, cash_rule] lemma inv : v x⁻¹ = (v x)⁻¹ := map_inv₀ _ _
+@[mist_rule, cash_rule] lemma pow (n : ℕ) : v (x^n) = v x ^ n := map_pow _ _ _
 
 end Abs
 
@@ -33,12 +33,12 @@ namespace Ultra
 
 variable [Ultra v]
 
-@[mist_rule] lemma nat (n : ℕ) : v (n:K) ≤ 1 := na.apply_natCast_le_one (by simp) (map_one _)
-@[mist_rule] lemma int (n : ℤ) : v (n:K) ≤ 1 := na.apply_intCast_le_one (by simp) (map_one _) v.map_neg
-@[mist_rule] lemma num (n : ℕ) [Nat.AtLeastTwo n] : v (OfNat.ofNat n) ≤ 1 :=
+@[mist_rule, cash_rule lhs] lemma nat (n : ℕ) : v (n:K) ≤ 1 := na.apply_natCast_le_one (by simp) (map_one _)
+@[mist_rule, cash_rule lhs] lemma int (n : ℤ) : v (n:K) ≤ 1 := na.apply_intCast_le_one (by simp) (map_one _) v.map_neg
+@[mist_rule, cash_rule lhs] lemma num (n : ℕ) [Nat.AtLeastTwo n] : v (OfNat.ofNat n) ≤ 1 :=
   nat v n
 
-@[mist_rule] lemma add :
+@[mist_rule, cash_rule lhs] lemma add :
     (v (x+y) ≤ v x ∨ v y = v (x+y)) ∧
     (v y ≤ v (x+y) ∨ v x = v y) ∧
     (v x ≤ v y ∨ v (x+y) = v x) := by
@@ -51,7 +51,7 @@ variable [Ultra v]
     · rw [max_eq_left e]
       exact ⟨.inl le_rfl,.inl e,.inr rfl⟩
 
-@[mist_rule] lemma sub :
+@[mist_rule, cash_rule lhs] lemma sub :
     (v (x-y) ≤ v x ∨ v y = v (x-y)) ∧
     (v y ≤ v (x-y) ∨ v x = v y) ∧
     (v x ≤ v y ∨ v (x-y) = v x) := by

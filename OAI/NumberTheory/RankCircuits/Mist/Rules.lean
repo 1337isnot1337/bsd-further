@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.Mist.Tactic
+public import OAI.NumberTheory.RankCircuits.Mist.Probe
 
 /-! A few trigger rules (casts, norms, variable powers). -/
 
@@ -18,7 +18,7 @@ lemma powFacts (x : ℝ) (n : ℕ) :
     log (x ^ n) = n * log x :=
   ⟨pow_eq_zero_iff', fun h => pow_nonneg h _, by simp +contextual, Real.log_pow ..⟩
 
-@[mist_rule rhs]
+@[mist_rule rhs, cash_rule rhs]
 lemma normNonneg {E : Type*} [SeminormedAddCommGroup E] (x : E) : 0 ≤ ‖x‖ := norm_nonneg _
 
 section Nat

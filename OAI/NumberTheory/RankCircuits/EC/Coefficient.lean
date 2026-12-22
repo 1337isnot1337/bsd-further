@@ -52,6 +52,7 @@ lemma v_two : 1 ≤ w.v 2 * E.slack w := by
 section
 
 attribute [local mist_rule] World.v_sub
+attribute [local cash_rule lhs] World.v_sub
 
 lemma y_big {P} (h : E.slack w ^ 4 < w.v (E.T.x P)) : 1 ≤ w.v (E.T.y P) := by
   have np : P ≠ 0 := by rintro rfl; rw [Theta.x_zero] at h; mist only [h]

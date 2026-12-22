@@ -30,13 +30,13 @@ def rho : World → Pt → ℝ
 
 lemma rho_inf (g) (P) : E.rho (.inf g) P = ‖E.auto g P‖ := rfl
 
-@[simp, mist_rule] lemma rho_zero : E.rho w 0 = 0 := by cases w <;> simp [rho]
+@[simp, mist_rule, cash_rule] lemma rho_zero : E.rho w 0 = 0 := by cases w <;> simp [rho]
 
-@[simp, mist_rule] lemma rho_neg (P) : E.rho w (-P) = E.rho w P := by
+@[simp, mist_rule, cash_rule] lemma rho_neg (P) : E.rho w (-P) = E.rho w P := by
   cases w <;> simp [rho]
   split <;> rename_i h <;> rw [neg_eq_zero] at h <;> simp [h]
 
-@[mist_rule rhs] lemma rho_basic (P) :
+@[mist_rule rhs, cash_rule rhs] lemma rho_basic (P) :
     0 ≤ E.rho w P ∧ E.rho w P ≤ 1 ∧ (E.rho w P = 0 ↔ P = 0) := by
   cases w with
   | inf g => exact ⟨norm_nonneg _, (Pt.norm_le _).trans (by norm_num), by simp [rho]⟩
@@ -106,19 +106,19 @@ lemma rho_add (P Q) : E.rho w (P+Q) ≤ w.loss 2 * max (E.rho w P) (E.rho w Q) :
   | inf g => rw [World.loss_inf]; mist only [E.rho_triangle (.inf g) P Q]
   | fin => rw [World.loss_fin,one_mul]; exact E.rho_ultra ..
 
-@[mist_rule] lemma rho_nsmul (n : ℕ) (P) :
+@[mist_rule, cash_rule lhs] lemma rho_nsmul (n : ℕ) (P) :
     E.rho w (n • P) ≤ w.loss n * E.rho w P := by
   cases w with
   | inf => simp only [World.loss_inf, rho_inf, map_nsmul]; exact norm_nsmul_le ..
   | fin => rw [World.loss_fin,one_mul]; exact E.rho_nsmul_le ..
 
-@[mist_rule] lemma rho_add_rules (P Q) :
+@[mist_rule, cash_rule lhs] lemma rho_add_rules (P Q) :
     E.rho w (P+Q) ≤ w.loss 2 * max (E.rho w P) (E.rho w Q) ∧
     E.rho w P ≤ w.loss 2 * max (E.rho w (P+Q)) (E.rho w Q) ∧
     E.rho w Q ≤ w.loss 2 * max (E.rho w P) (E.rho w (P+Q)) :=
   ⟨E.rho_add .., by simpa using E.rho_add w (P+Q) (-Q), by simpa using E.rho_add w (-P) (P+Q)⟩
 
-@[mist_rule] lemma rho_sub_rules (P Q) :
+@[mist_rule, cash_rule lhs] lemma rho_sub_rules (P Q) :
     E.rho w (P-Q) ≤ w.loss 2 * max (E.rho w P) (E.rho w Q) ∧
     E.rho w P ≤ w.loss 2 * max (E.rho w (P-Q)) (E.rho w Q) ∧
     E.rho w Q ≤ w.loss 2 * max (E.rho w P) (E.rho w (P-Q)) := by

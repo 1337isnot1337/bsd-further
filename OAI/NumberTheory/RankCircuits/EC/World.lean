@@ -23,12 +23,12 @@ lemma v_fin (x) : (fin e).v x = ‖e x‖ := rfl
 instance : Mist.Ultra (fin e).v :=
   ⟨fun x y ↦ by simp only [v_fin,map_add]; exact PadicComplex.isNonarchimedean ..⟩
 
-@[mist_rule] lemma inf_nat (n : ℕ) : (inf g).v (n:ℂ) = n := by rw [v_inf]; simp
+@[mist_rule, cash_rule] lemma inf_nat (n : ℕ) : (inf g).v (n:ℂ) = n := by rw [v_inf]; simp
 
-@[mist_rule] lemma inf_num (n : ℕ) [n.AtLeastTwo] :
+@[mist_rule, cash_rule] lemma inf_num (n : ℕ) [n.AtLeastTwo] :
     (inf g).v (OfNat.ofNat n) = n := inf_nat g n
 
-@[mist_rule] lemma inf_int (n : ℤ) : (inf g).v (n:ℂ) = |(n:ℝ)| := by rw [v_inf]; simp
+@[mist_rule, cash_rule] lemma inf_int (n : ℤ) : (inf g).v (n:ℂ) = |(n:ℝ)| := by rw [v_inf]; simp
 
 lemma not_ultra : ¬ Mist.Ultra (inf g).v := by
   intro h; mist only [(inf g).v 2]
@@ -49,7 +49,7 @@ lemma v_int_unit (n : ℤ) : (fin e).v (n:ℂ) = 1 ↔ ¬(p.val:ℤ) ∣ n := by
 
 lemma v_nat_unit (n : ℕ) : (fin e).v (n:ℂ) = 1 ↔ ¬p.val ∣ n := by exact_mod_cast v_int_unit e n
 
-@[mist_rule] lemma v_p : (fin e).v (p.val:ℂ) = (p.val:ℝ)⁻¹ := by
+@[mist_rule, cash_rule] lemma v_p : (fin e).v (p.val:ℂ) = (p.val:ℝ)⁻¹ := by
   rw [v_nat_fin,Padic.norm_p]
 
 lemma v_int_both (n : ℤ) (h : n ≠ 0) :
@@ -74,31 +74,34 @@ lemma v_of_pow {z : ℂ} {n : ℕ} (hn : 0 < n) (h : z^n = 1) : w.v z = 1 := by
   apply pow_left_inj₀ (w.v.nonneg z) zero_le_one hn.ne' |>.mp
   rw [← map_pow,h,map_one,one_pow]
 
-@[mist_rule, simp] lemma v_phase (x y) : w.v (phase x y) = 1 := by
+@[mist_rule, simp, cash_rule] lemma v_phase (x y) : w.v (phase x y) = 1 := by
   obtain ⟨_,h,d⟩ := phase_tors x y
   exact w.v_of_pow h d
 
-@[mist_rule, simp] lemma v_chi {n} (x y : Grid n) : w.v (Grid.chi n x y) = 1 := by simp [Grid.chi_def]
+@[mist_rule, simp, cash_rule] lemma v_chi {n} (x y : Grid n) : w.v (Grid.chi n x y) = 1 := by simp [Grid.chi_def]
 
 /-- Archimedean loss. -/
 def loss : World → ℝ → ℝ
   | .inf _, r => r
   | .fin _, _ => 1
 
-@[simp, mist_rule] lemma loss_inf (r) : (inf g).loss r = r := rfl
+@[simp, mist_rule, cash_rule] lemma loss_inf (r) : (inf g).loss r = r := rfl
 
-@[mist_rule] lemma loss_ultra [Mist.Ultra w.v] (r) : w.loss r = 1 := by
+@[mist_rule, cash_rule] lemma loss_ultra [Mist.Ultra w.v] (r) : w.loss r = 1 := by
   cases w with
   | inf g => exact (not_ultra g inferInstance).elim
   | fin => rfl
 
 @[simp] lemma loss_fin (r) : (fin e).loss r = 1 := rfl
 
-@[mist_rule] lemma loss_cases (r) :
+@[mist_rule, cash_rule lhs] lemma loss_cases (r) :
     (w.loss r = r ∧ ¬Mist.Ultra w.v) ∨ (w.loss r = 1 ∧ Mist.Ultra w.v) := by
   cases w with
   | inf => exact .inl ⟨rfl, not_ultra _⟩
   | fin => exact .inr ⟨rfl,inferInstance⟩
+
+@[cash_rule lhs] lemma loss_eq_or (r) : w.loss r = r ∨ w.loss r = 1 :=
+  (w.loss_cases r).imp And.left And.left
 
 lemma v_add (x y) : w.v (x+y) ≤ w.loss 2 * max (w.v x) (w.v y) := by
   cases w with

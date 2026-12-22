@@ -31,7 +31,7 @@ lemma green_of_ne {P} (h : P ≠ 0) : green E w P = E.delta w P := ite_eq_right 
   · rw [neg_zero]
   rw [green_of_ne E w (neg_ne_zero.mpr h), green_of_ne E w h, E.delta_neg]
 
-@[mist_rule rhs] lemma green_pos (P) : 0 < green E w P := by
+@[mist_rule rhs, cash_rule rhs] lemma green_pos (P) : 0 < green E w P := by
   rcases eq_or_ne P 0 with rfl|h
   · simp
   · rw [green_of_ne E w h]; exact E.delta_pos w h

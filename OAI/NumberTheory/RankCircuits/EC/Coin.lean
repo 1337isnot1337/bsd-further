@@ -61,7 +61,7 @@ lemma slack_le : E.slack w ≤ J.coin w := by
 lemma loss_full : w.loss J.fullN ≤ J.coin w :=
   E.loss_le_allow w (by positivity) J.full_exp
 
-@[mist_rule rhs] lemma coin_slack :
+@[mist_rule rhs, cash_rule rhs] lemma coin_slack :
     E.slack w ≤ J.coin w ∧ 1 ≤ J.coin w :=
   ⟨J.slack_le w, J.one_le_coin w⟩
 

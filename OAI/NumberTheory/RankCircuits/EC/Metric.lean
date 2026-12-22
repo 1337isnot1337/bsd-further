@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.MetricAt
 
@@ -37,9 +38,9 @@ lemma delta_nonneg (P) : 0 ≤ E.delta w P := by
 lemma delta_pos {P} (hp : P ≠ 0) : 0 < E.delta w P :=
   lt_of_le_of_ne (E.delta_nonneg ..) (Ne.symm ((E.delta_eq_zero ..).not.mpr hp))
 
-@[simp, mist_rule] lemma delta_zero : E.delta w 0 = 0 := (E.delta_eq_zero ..).mpr rfl
+@[simp, mist_rule, cash_rule] lemma delta_zero : E.delta w 0 = 0 := (E.delta_eq_zero ..).mpr rfl
 
-@[simp, mist_rule] lemma delta_neg (P) : E.delta w (-P) = E.delta w P := by
+@[simp, mist_rule, cash_rule] lemma delta_neg (P) : E.delta w (-P) = E.delta w P := by
   obtain ⟨z,rfl⟩ := pr_surjective P
   have a := E.metric w (-z); rw [map_neg, logN_neg,Theta.sigma_neg] at a
   mist only [a,E.metric w z]
@@ -62,7 +63,7 @@ lemma slack_good {p : Nat.Primes} (e : ℂ ≃+* Cp p) (h : E.Good p) :
 @[simp] lemma slack_inf (g) : E.slack (.inf g) = max 2 (E.Cgeo : ℝ) :=
   ite_eq_right (fun h ↦ h)
 
-@[mist_rule rhs] lemma slack_basic :
+@[mist_rule rhs, cash_rule rhs] lemma slack_basic :
     1 ≤ E.slack w ∧ w.loss 2 ≤ E.slack w := by
   cases w with
   | inf => rw [slack_inf]; mist only
@@ -86,7 +87,7 @@ lemma delta_x {P} (hp : P ≠ 0) :
     rw [slack,ite_eq_right h]
     mist only [l,r,E.Cgeo_ge]
 
-@[mist_rule] lemma delta_compare (P) :
+@[mist_rule, cash_rule lhs] lemma delta_compare (P) :
     E.delta w P ≤ E.slack w * E.rho w P ∧
     E.rho w P ≤ E.slack w * E.delta w P := by
   rcases eq_or_ne P 0 with rfl|hp
@@ -140,6 +141,7 @@ lemma v_coeff :
     mist only [h]
 
 attribute [local mist_rule] World.v_add
+attribute [local cash_rule lhs] World.v_add
 
 lemma delta_xy (P) :
     E.delta w P ^ 2 * w.v (E.T.x P) ≤ E.slack w ∧
