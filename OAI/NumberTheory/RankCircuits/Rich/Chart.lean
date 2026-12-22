@@ -78,9 +78,9 @@ theorem rich_petit (hv : Petit v) (hp : Petit p) : Richly p := by
   by_cases w : C.Wealth
   swap
   · exact ⟨hp.legal,hv,fun h => (w h).elim,fun _ => hp⟩
-  small_hoist v p with P r f
-  have h : Richly (fun j => p (r j)) := by
-    obtain ⟨x,_,m,e⟩ := exists_showFlag (p := fun j => p (r j)) (by rich)
+  obtain ⟨_,f,v,p,_,_,_,rfl,rfl⟩ := hv.factor₂ hp
+  have h : Richly p := by
+    obtain ⟨x,_,m,e⟩ := exists_showFlag (p := p) (by rich)
     rw [e]; exact rich_showFlag (by rich) (by rich)
   exact h.pull f
 

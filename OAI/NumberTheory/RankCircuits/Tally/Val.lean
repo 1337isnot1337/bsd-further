@@ -10,12 +10,6 @@ open Lean Meta Elab Tactic
 open Parser.Tactic (optConfig)
 open NSA Growth Engine
 
-/-- Like `focus_sum`, for asymptotic relations on residue values. -/
-scoped syntax (name := vfocusTac) &"vfocus_sum" optConfig (ppSpace "[" term "]")? : tactic
-
-/-- Like `summed`, for asymptotic relations on residue values. -/
-scoped syntax:max (name := vsummedTerm) "vsummed[" term "] " term:max : term
-
 namespace Val
 
 structure Build where
@@ -96,9 +90,7 @@ def parse (p : Expr) : MetaM Rel := do
 def present (p : Expr) : MetaM Expr :=
   deltaExpand p fun n => [``vale,``vaeq,``vgrow,``vtiny].contains n
 
-@[tactic vfocusTac]
-def evalVFocus : Tactic
-  | `(tactic| vfocus_sum $config:optConfig $[[$op:term]]?) =>
+def runOld (config : TSyntax ``optConfig) (op : Option Term) : TacticM Unit :=
     withMainContext do
       let c ← elabConfig config
       let g ← getMainGoal
@@ -110,36 +102,35 @@ def evalVFocus : Tactic
       g.checkNotAssigned `vfocus_sum
       g.assign (mkApp imp.rule p)
       commitGoals c p.mvarId! sides
-  | _ => throwUnsupportedSyntax
 
-def pointwise (p : Expr) : MetaM (Expr × Rel × Bool) := do
-  let some (i,r,a) ← parsePremise? p
-    | throwError "expected pointwise relation:{indentExpr p}"
-  withLocalDeclD `i i fun index => do
-    let t ← parse ((mkApp2 r.R r.lhs r.rhs).instantiate1 index)
-    let r' := t.R.abstract #[index]
-    if r'.hasLooseBVars then throwError "relation depends on index"
-    return (i, ⟨r', t.lhs.abstract #[index], t.rhs.abstract #[index]⟩, a)
+def goalTypes : TacticM (Array Expr) := do
+  (← getUnsolvedGoals).toArray.mapM fun g => do instantiateMVars (← g.getType)
 
-@[term_elab vsummedTerm]
-def elabVSummed : Term.TermElab
-  | `(vsummed[$op] $p), _ => do
-    let h ← completeTerm p
-    let type ← settled (← inferType h)
-    let (i,r,along) ← pointwise type
-    let s ← r.getScalars
-    let o ← elabOp op s (some i)
-    let full := if (← Engine.head type).isAppOf ``Filter.Eventually then none else some false
-    let (imp,sides) ← Engine.run s {} do
-      let t ← loadOp o
-      unless ← withTransparency .default <| isDefEq i t.i do
-        throwError "vsummed: operator index mismatch"
-      ascend t r.R (← t.selfCert r.lhs) (← t.selfCert r.rhs) along full
-    unless ← withTransparency .default <| isDefEq type imp.premise do
-      throwError "vsummed: expected proof of{indentExpr imp.premise}\ngot{indentExpr type}"
-    solveSides sides
-    return mkExpectedPropHint (mkApp imp.rule h) (← present imp.conclusion)
-  | _, _ => throwUnsupportedSyntax
+/-- PROBE: try the macro, report, and continue with the old tactic. -/
+@[tactic vfocusTac]
+def probe : Tactic := fun stx => do
+  let `(tactic| vfocus_sum $config:optConfig $[[$op:term]]?) := stx | throwUnsupportedSyntax
+  let start ← saveState
+  let goal ← ppGoal (← getMainGoal)
+  let mut found := none
+  let mut msg := ""
+  try
+    let some new ← liftMacroM <| Macro.expandMacro? stx | throwError "no macro"
+    Term.withoutErrToSorry <| withoutRecover <| evalTactic new
+    found := some (← goalTypes)
+  catch e => msg ← e.toMessageData.toString
+  let shown ← match found with
+    | some ts => do pure (toString (← ts.mapM fun t => do return toString (← ppExpr t)))
+    | none => pure ""
+  start.restore
+  runOld config op
+  let old ← goalTypes
+  let shownOld := toString (← old.mapM fun t => do return toString (← ppExpr t))
+  match found with
+  | none => logInfoAt stx m!"VFPROBE fail\n{msg}\nGOAL {goal}\nOLD {shownOld}"
+  | some ts =>
+    if ts == old then logInfoAt stx "VFPROBE same"
+    else logInfoAt stx m!"VFPROBE diff\nNEW {shown}\nOLD {shownOld}"
 
 end Val
 end OAI.NumberTheory.RankCircuits.Tally

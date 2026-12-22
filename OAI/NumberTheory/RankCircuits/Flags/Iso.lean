@@ -185,17 +185,13 @@ variable {I : NSA.Obj.{3}} {v : I → A.Obj} {w : I → B.Obj} {t : ∀ i, (v i)
 
 @[rich] theorem rich_toFun (hv : Petit v) (hw : Petit w) (ht : Petit t)
     {x : ∀ i, (v i).Pt} (hx : Richly x) : Richly (fun i => t i (x i)) := by
-  revert x hx
-  small_hoist v w t with P r u
-  intro x
-  exact (show Plot (fun p => t (r p)) by rich).2.1 I u (by is_internal) x
+  obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ := hv.factor₃ hw ht
+  exact (plot_iff_legal.mpr lt).2.1 I u (by is_internal) x hx
 
 @[rich] theorem rich_invFun (hv : Petit v) (hw : Petit w) (ht : Petit t)
     {y : ∀ i, (w i).Pt} (hy : Richly y) : Richly (fun i => (t i).invFun (y i)) := by
-  revert y hy
-  small_hoist v w t with P r u
-  intro x
-  exact (show Plot (fun p => t (r p)) by rich).2.2 I u (by is_internal) x
+  obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ := hv.factor₃ hw ht
+  exact (plot_iff_legal.mpr lt).2.2 I u (by is_internal) y hy
 
 end
 

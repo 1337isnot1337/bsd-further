@@ -53,10 +53,8 @@ theorem plot {I : Probe} {v : I → A.Obj} {l : ∀ i, Loss (v i)}
 @[rich] theorem penalty_toFun {I : NSA.Obj.{3}} {v : I → A.Obj} {l : ∀ i, Loss (v i)}
     (hv : Petit v) (hl : Petit l)
     {x : ∀ i, (v i).Pt} (hx : Richly x) : Penalty (fun i => l i (x i)) := by
-  revert x hx
-  small_hoist v l with P r u
-  intro x
-  exact (show Plot (fun p => l (r p)) by rich).2 I u (by is_internal) x
+  obtain ⟨_,u,v,l,_,ll,_,rfl,rfl⟩ := hv.factor₂ hl
+  exact (plot_iff_legal.mpr ll).2 I u (by is_internal) x hx
 
 @[legal] theorem legal_toFun : Legal (@toFun _ A) := by
   legal_intro I v _hv f hf

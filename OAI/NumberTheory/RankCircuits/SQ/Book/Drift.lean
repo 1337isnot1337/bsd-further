@@ -124,7 +124,10 @@ theorem Quiet.pay (h : b.Quiet M) (d : k.Drift) (c P) :
     b.pay M c (d.act P) =ₐ[k.J.v] b.pay M c P := by
   unfold Bank.pay
   rw [d.dim_act]
-  xrtrop only [d.sky P,vsummed[Finset.univ.sum] (h.charge d P)]
+  have charges : (∑ i, b.charge M (d.act P) i).val =ₐ[k.J.v] (∑ i, b.charge M P i).val := by
+    vfocus_sum
+    exact h.charge d P
+  xrtrop only [d.sky P,charges]
 
 end Bank
 
