@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 
@@ -16,6 +17,26 @@ variable {G : Scale} {ι : Sort*}
 @[trop_unfold] def vaeq (s : ℝˢ) (x y : G.R) : Prop := x.val =ₐ[s] y.val
 @[trop_unfold] def vgrow (s k : ℝˢ) (x _ : G.R) : Prop := x.val ≼ₐ[s] k
 @[trop_unfold] def vtiny (s : ℝˢ) (x _ : G.R) : Prop := x.val ≺ₐ[s] 1
+
+section
+variable {g : Scale} {s k : ℝˢ} {x y : G.R}
+
+theorem vale.values (h : vale s x y) : x.val ≤ₐ[s] y.val := h
+
+/-- `0` is the value of the residue `0`. -/
+theorem vale.nonneg (h : vale s 0 y) : 0 ≤ₐ[s] y.val := h
+
+theorem vaeq.values (h : vaeq s x y) : x.val =ₐ[s] y.val := h
+
+theorem vgrow.values (h : vgrow s k x 0) : x.val ≼ₐ[s] k := h
+
+theorem vgrow.mod (h : vgrow g.v 1 x 0) : g.Mod x.val := h
+
+theorem vtiny.values (h : vtiny s x 0) : x.val ≺ₐ[s] 1 := h
+
+theorem vtiny.tiny (h : vtiny g.v x 0) : g.Tiny x.val := h
+
+end
 
 variable (S : (ι → G.R) → G.R) [Summator S]
 
@@ -94,3 +115,26 @@ instance (k : ℝˢ) : Ascend S (vgrow s k) full where
     rtrop only [pos,hi,ub,hj,lb,h.elim b d.eq_mass]
 
 end OAI.NumberTheory.RankCircuits.Tally.Val
+
+namespace OAI.NumberTheory.RankCircuits.Tally
+
+open Lean.Parser.Tactic (optConfig)
+
+/-- Like `focus_sum`, for asymptotic relations between values of residues. -/
+scoped syntax &"vfocus_sum" optConfig (ppSpace "[" term "]")? : tactic
+
+macro_rules
+  | `(tactic| vfocus_sum $config:optConfig $[[$op:term]]?) =>
+    `(tactic|
+      (with_reducible first
+         | apply Val.vale.values
+         | apply Val.vale.nonneg
+         | apply Val.vaeq.values
+         | apply Val.vgrow.mod
+         | apply Val.vtiny.tiny
+         | apply Val.vgrow.values
+         | apply Val.vtiny.values
+       focus_sum $config:optConfig $[[$op]]?
+       simp only [Val.vale, Val.vaeq, Val.vgrow, Val.vtiny]))
+
+end OAI.NumberTheory.RankCircuits.Tally

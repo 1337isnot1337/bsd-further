@@ -125,7 +125,8 @@ lemma target_right (x : Family r X) (y : Family r Y) (a) :
       f.joinRight X Y ▷ᵍ (f.target x a ⊗ᵍ y a) := by
   unfold target
   symm
-  simp only [paste_eq]; route
+  simp only [paste_eq]
+  refine Route.start ?_
   refine Route.changeGate ((Mark.frame F τ).assoc ..) (by apply equal; simp [mark_simp, joinRight,wire]) ?_
   exact act_assoc ..
 
@@ -136,7 +137,7 @@ lemma ray_right (Y : Mark.frame F τ) (q : f.Test X) (a s) :
   erw [← pad_act _ (.refl (X.2.append Y.2)), pad_ten, pad_zero]
   simp only [paste_eq]
   symm
-  route
+  refine Route.start ?_
   refine Route.changeGate ((Mark.frame F τ).assoc ..) (by apply equal; simp [mark_simp, joinRight,bendIn,wire,M]) ?_
   exact act_assoc ..
 
