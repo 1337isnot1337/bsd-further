@@ -25,8 +25,6 @@ def z : G := -1
 def t := u * j
 def b := j * t * u * t
 
-lemma u_cube : u ^ 3 = 1 := by decide
-lemma j_sq : j ^ 2 = 1 := by decide
 lemma t_four : t ^ 4 = z := by decide
 
 lemma bu : b * u * b⁻¹ = u ^ 2 := by decide
