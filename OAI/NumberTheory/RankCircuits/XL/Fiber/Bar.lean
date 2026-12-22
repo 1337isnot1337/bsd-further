@@ -37,7 +37,7 @@ variable {x : A.Point} {f t : X} {P Q : Reel q → Prop}
 variable (h : x.Bar f P)
 include h
 
-lemma ne : f ≠ 0 := by mist only [h.seat _ x.lands]
+lemma ne : f ≠ 0 := by xtrop +cash only [h.seat _ x.lands]
 
 lemma small {g} (i : x.On (whirl g)) (p : P g) :
     (whirl g).w f < 1 := by rw [h.wall g i p]; exact (whirl g).small _
@@ -150,7 +150,7 @@ lemma Knot.bar (k : x.Knot) (m : A.Minimal) (g) :
   mem := k.clear.rib g
   seat r e := by
     obtain ⟨s,_,j⟩ := k.seen g
-    have ne : A.rib g ≠ 0 := by mist only [rib_wall m k.pos j,A.nz]
+    have ne : A.rib g ≠ 0 := by xtrop +cash only [rib_wall m k.pos j,A.nz]
     exact A.peg_place ne r (k.clear r e)
   wall _ _ := rib_wall m k.pos
   away _ _ := rib_one

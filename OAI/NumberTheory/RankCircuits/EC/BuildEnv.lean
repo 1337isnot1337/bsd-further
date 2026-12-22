@@ -45,8 +45,8 @@ lemma tors_sep (E : Geo) (p : Nat.Primes) (e : ℂ ≃+* Cp p) (P)
     1 / (C : ℝ) ≤ E.delta (.fin e) P := by
   have large := p.prop.two_le
   rcases (E.rho_le_one (.fin e) P).eq_or_lt with eq|lt
-  · mist only [E.slack_max (.fin e),eq,large,hc,hp]
-  · mist only [E.rho_tors e ne ht,E.delta_small _ lt,large,hp]
+  · cash only [E.slack_max (.fin e),eq,large,hc,hp]
+  · lcash only [E.rho_tors e ne ht,E.delta_small _ lt,large,hp]
 
 lemma build_env (hr : 0 < r)
     (hell : E.cutoff ≤ ell.val)

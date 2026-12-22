@@ -26,16 +26,16 @@ structure TwoWay (t : ℝ) (x : ℂ) : Prop where
   clear : E.Clear t x
   inv_clear : E.Clear t x⁻¹
 
-@[simp, mist_rule, cash_rule] lemma relief_inf (g) : E.relief (.inf g) = 1 := rfl
+@[simp, cash_rule] lemma relief_inf (g) : E.relief (.inf g) = 1 := rfl
 
 lemma relief_fin {p : Nat.Primes} (e : ℂ ≃+* Cp p) :
     E.relief (.fin e) = if p ∈ E.bad then 1 else 0 := rfl
 
-@[mist_rule, cash_rule lhs] lemma relief_fin_cases {p : Nat.Primes} (e : ℂ ≃+* Cp p) :
+@[cash_rule lhs] lemma relief_fin_cases {p : Nat.Primes} (e : ℂ ≃+* Cp p) :
     (E.relief (.fin e) = 1 ∧ p ∈ E.bad) ∨
     (E.relief (.fin e) = 0 ∧ p ∉ E.bad) := by rw [relief_fin]; split <;> simp_all
 
-@[mist_rule, cash_rule lhs] lemma relief_cases :
+@[cash_rule lhs] lemma relief_cases :
     E.relief w = 1 ∨ (E.relief w = 0 ∧ Mist.Ultra w.v) := by
   cases w with
   | inf => exact .inl rfl
@@ -44,7 +44,7 @@ lemma relief_fin {p : Nat.Primes} (e : ℂ ≃+* Cp p) :
     · exact .inl rfl
     · exact .inr ⟨rfl,inferInstance⟩
 
-@[mist_rule, cash_rule lhs] lemma allow_cases (t) :
+@[cash_rule lhs] lemma allow_cases (t) :
     (E.allow w t = Real.exp t ∧ E.relief w = 1) ∨
     (E.allow w t = 1 ∧ E.relief w = 0) := by
   rcases E.relief_cases w with h|⟨h,-⟩ <;> simp [allow,h]
@@ -69,15 +69,17 @@ lemma allow_fin {p : Nat.Primes} (e : ℂ ≃+* Cp p) (t) :
 
 lemma allow_pos (t) : 0 < E.allow w t := Real.exp_pos _
 
-@[simp] lemma allow_zero : E.allow w 0 = 1 := by mist only
+@[simp] lemma allow_zero : E.allow w 0 = 1 := by lcash only
 
-lemma allow_add (s t) : E.allow w (s+t) = E.allow w s * E.allow w t := by mist only
+lemma allow_add (s t) : E.allow w (s+t) = E.allow w s * E.allow w t := by lcash only
 
-lemma allow_mono {s t} (h : s ≤ t) : E.allow w s ≤ E.allow w t := by mist only [h]
+lemma allow_mono {s t} (h : s ≤ t) : E.allow w s ≤ E.allow w t := by lcash only [h]
 
-lemma one_le_allow {t} (h : 0 ≤ t) : 1 ≤ E.allow w t := by mist only [h]
+lemma one_le_allow {t} (h : 0 ≤ t) : 1 ≤ E.allow w t := by lcash only [h]
 
 lemma loss_le_allow {r t} (ht : 0 ≤ t) (h : r ≤ Real.exp t) : w.loss r ≤ E.allow w t := by
-  mist only [ht,h]
+  cases w with
+  | inf => simpa using h
+  | fin => simpa using E.one_le_allow _ ht
 
 end OAI.NumberTheory.RankCircuits.EC.Base

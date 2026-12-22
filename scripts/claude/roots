@@ -14,8 +14,8 @@ OAI.NumberTheory.RankCircuits.Crystal.Rain
 OAI.NumberTheory.RankCircuits.Crystal.Rime
 OAI.NumberTheory.RankCircuits.Crystal.Stars
 OAI.NumberTheory.RankCircuits.Crystal.Stave
-OAI.NumberTheory.RankCircuits.Crystal.SumMist
 OAI.NumberTheory.RankCircuits.Crystal.Vintage
+OAI.NumberTheory.RankCircuits.Crystal.Winter
 OAI.NumberTheory.RankCircuits.EC.ArchMetric
 OAI.NumberTheory.RankCircuits.EC.Budget
 OAI.NumberTheory.RankCircuits.EC.BuildEnv
@@ -53,8 +53,6 @@ OAI.NumberTheory.RankCircuits.EC.Wash
 OAI.NumberTheory.RankCircuits.EC.Weight
 OAI.NumberTheory.RankCircuits.EC.World
 OAI.NumberTheory.RankCircuits.Mist.Absolute
-OAI.NumberTheory.RankCircuits.Mist.Probe
-OAI.NumberTheory.RankCircuits.Mist.Rules
 OAI.NumberTheory.RankCircuits.XL.Fiber.Approx
 OAI.NumberTheory.RankCircuits.XL.Fiber.Bar
 OAI.NumberTheory.RankCircuits.XL.Fiber.Cover

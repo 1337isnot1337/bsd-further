@@ -49,25 +49,25 @@ lemma unity_close (hn : v (n:ℂ) = 1) {z : ℂ} (hz : z ^ n = 1) (hc : v (z-1) 
       rw [geom_sum_succ]
       rw [show ∀ S : ℂ, z * S + 1 - (k.succ:ℂ) = (S-k) * z + k*(z-1) by
         intro S; push_cast; ring]
-      mist only [ih,hc]
+      cash only [ih,hc]
   by_contra he
   simpa [geom_sum_eq he,hz,hn] using h n
 
 lemma Inertia.radical (h : Inertia S e g) (hn : v (n:ℂ) = 1)
     {x : ℂ} (xs : x ∈ S) (unit : v x = 1)
     (hx : (g x / x) ^ n = 1) : g x = x := by
-  have nz : x ≠ 0 := by mist +canonProp only [unit]
+  have nz : x ≠ 0 := by xtrop +cash +canonProp only [unit]
   rw [← div_eq_one_iff_eq nz]
   apply unity_close hn hx
   rw [div_sub_one nz]
-  mist only [unit,h x xs unit.le]
+  cash only [unit,h x xs unit.le]
 
 lemma Inertia.radical_normalize (h : Inertia S e g) (hn : v (n:ℂ) = 1)
     {x : ℂ} (xs : x ∈ S) (hx : (g x / x) ^ n = 1) (nz : x ≠ 0)
     {a : ℂ} (am : a ∈ S) (norm : v a = v x) (fixed : g a = a) :
     g x = x := by
-  have unit : v (x/a) = 1 := by mist +canonProp only [norm,nz]
-  have an : a ≠ 0 := by mist +canonProp only [unit]
+  have unit : v (x/a) = 1 := by xtrop +cash +canonProp only [norm,nz]
+  have an : a ≠ 0 := by xtrop +cash +canonProp only [unit]
   have he : g (x/a) / (x/a) = g x / x := by rw [map_div₀,fixed,div_div_div_cancel_right₀ an]
   rw [← div_eq_one_iff_eq nz, ← he]
   exact (div_eq_one_iff_eq (div_ne_zero nz an)).mpr
@@ -78,14 +78,14 @@ lemma Inertia.integral (h : Inertia S e g) {x : ℂ} (xs : x ∈ S) :
   constructor
   · intro b
     by_contra! hx
-    have c := h _ (S.inv_mem xs) (by mist only [hx])
+    have c := h _ (S.inv_mem xs) (by cash only [hx])
     rw [map_inv₀] at c
     have : g x ≠ 0 := by
       rintro e'
       rw [(map_eq_zero g).mp e'] at hx
-      mist only [hx]
-    mist +canonProp only [hx,b,c,this]
-  · intro b; mist only [b,h _ xs b]
+      cash only [hx]
+    xtrop +cash +canonProp only [hx,b,c,this]
+  · intro b; cash only [b,h _ xs b]
 
 end Aut
 
@@ -103,11 +103,11 @@ lemma inertia_point (h : Inertia (E.field n) e g) (good : E.Good p)
   have eq : E.rho w (E.auto g P) = 1 ↔ E.rho w P = 1 := by
     rw [Model.rho_eq_one,Model.rho_eq_one,E.auto_x,h.integral x]
     simp
-  have r : E.rho w P = 1 := by mist only [u,eq]
+  have r : E.rho w P = 1 := by xtrop +cash only [u,eq]
   have lo := E.xy_lower w (eq.mpr r) r
   rw [good.unit,u,E.auto_x,E.auto_y] at lo
   obtain ⟨bx,by'⟩ := E.xy_int w r
-  mist only [lo,h _ x bx,h _ y by']
+  cash only [lo,h _ x bx,h _ y by']
 
 namespace Tune
 variable {ι : Type} (T : Tune E ι) [NeZero n]
