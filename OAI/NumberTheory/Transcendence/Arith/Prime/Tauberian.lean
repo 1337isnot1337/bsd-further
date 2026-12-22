@@ -4,7 +4,8 @@ module
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.NumberTheory.Chebyshev
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+import Mathlib.Analysis.Calculus.BumpFunction.Normed
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
@@ -40,47 +41,30 @@ structure Pair where
   cpt : HasCompactSupport g
   fourier (t) : 𝓕 g t = K t
 
+/-- The squared Fourier transform of an even bump function. -/
 theorem kernel : Nonempty Pair := by
-  obtain ⟨b, _, bp, bc, br, b0⟩ := exists_contDiff_tsupport_subset (n := ⊤) (x := (0 : ℝ)) univ_mem
-  have cp := bp.comp_left Complex.ofReal_zero
-  let h := cp.toSchwartzMap (Complex.ofRealCLM.contDiff.comp bc)
-  have hp : HasCompactSupport (⇑h) := cp
+  let b : ContDiffBump (0 : ℝ) := default
+  have cp : HasCompactSupport fun x => (b x : ℂ) :=
+    b.hasCompactSupport.comp_left Complex.ofReal_zero
+  let h := cp.toSchwartzMap (Complex.ofRealCLM.contDiff.comp b.contDiff)
   have hh (x) : h x = b x := rfl
-  let j := fun x => h (-x)
-  have jp : HasCompactSupport j := hp.comp_homeomorph (Homeomorph.neg ℝ)
-  have jc : Continuous j := h.continuous.comp continuous_neg
-  have ji : Integrable j := jc.integrable_of_hasCompactSupport jp
-  have fj (t) : 𝓕 j t = conj (𝓕 (⇑h) t) := by
-    rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul,
-      ← integral_neg_eq_self, ← integral_conj]
-    simp [j, hh, smul_eq_mul, ← Complex.exp_conj, map_ofNat]
-  let K (t) := ‖(𝓕 h) t‖ ^ 2
-  have nn t : 0 ≤ K t := sq_nonneg _
-  have hi : Integrable K := ((𝓕 h).memLp _ volume).integrable_norm_pow (by norm_num)
-  refine ⟨
-    K,
-    convolution (⇑h) j (ContinuousLinearMap.mul ℂ ℂ) volume,
-    nn,
-    hi,
-    ?_,
-    jp.continuous_convolution_right _ h.integrable.locallyIntegrable jc,
-    hp.convolution _ jp,
-    ?_
-  ⟩
-  · apply integral_pos_of_integrable_nonneg_nonzero ((𝓕 h).continuous.norm.pow 2) hi nn (x := 0)
-    have hb : 0 < ∫ t, b t :=
-      integral_pos_of_integrable_nonneg_nonzero bc.continuous
-        (bc.continuous.integrable_of_hasCompactSupport bp)
-        (fun t => (br ⟨t, rfl⟩).1)
-        (x := 0) (by rw [b0]; simp)
-    have : (𝓕 h) 0 = ((∫ t, b t : ℝ) : ℂ) := by
+  have real (t) : conj (𝓕 h t) = 𝓕 h t := by
+    rw [SchwartzMap.fourier_coe, Real.fourier_real_eq_integral_exp_smul, ← integral_conj,
+      ← integral_neg_eq_self]
+    simp [hh, b.neg, ← Complex.exp_conj, map_ofNat]
+  have hi : Integrable fun t => ‖𝓕 h t‖ ^ 2 :=
+    ((𝓕 h).memLp _ volume).integrable_norm_pow (by norm_num)
+  refine ⟨_, convolution h h (ContinuousLinearMap.mul ℂ ℂ) volume, fun _ => sq_nonneg _, hi, ?_,
+    cp.continuous_convolution_right _ h.integrable.locallyIntegrable h.continuous,
+    cp.convolution _ cp, fun t => ?_⟩
+  · apply integral_pos_of_integrable_nonneg_nonzero ((𝓕 h).continuous.norm.pow 2) hi
+      (fun _ => sq_nonneg _) (x := 0)
+    have : 𝓕 h 0 = ((∫ t, b t : ℝ) : ℂ) := by
       rw [SchwartzMap.fourier_coe, Real.fourier_real_eq_integral_exp_smul]
       simp [hh, integral_complex_ofReal]
-    simp [K, this, hb.ne']
-  · intro t
-    rw [Real.fourier_mul_convolution_eq h.integrable ji, fj, Complex.mul_conj,
-      Complex.normSq_eq_norm_sq]
-    rfl
+    simp [this, b.integral_pos.ne']
+  · rw [Real.fourier_mul_convolution_eq h.integrable h.integrable, ← SchwartzMap.fourier_coe,
+      ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj, real]
 
 /-! ### Abel limit -/
 
