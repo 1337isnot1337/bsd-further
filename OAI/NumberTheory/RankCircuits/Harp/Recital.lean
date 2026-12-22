@@ -3,7 +3,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Harp.Register
-public import OAI.NumberTheory.RankCircuits.Harp.Fall
+public import OAI.NumberTheory.RankCircuits.Harp.Whistle
 public import OAI.NumberTheory.RankCircuits.Harp.PaysRow
 
 @[expose] public section
@@ -71,13 +71,13 @@ theorem Venue.up (v : z.Venue registerScale Z) (c : Zone g) : z.Venue g Z :=
   let ⟨a,p,_,d⟩ := b
   ⟨⟨by trop,m.mono c.1,⟨a,p,by trop,d⟩,r⟩,v.gentle⟩
 
-theorem Venue.recital [z.PitchEngine] (v : z.Venue g Z) (c : Zone g) (ht : |t| ≤ clockCap)
+theorem Venue.recital (v : z.Venue g Z) (c : Zone g) (ht : |t| ≤ clockCap)
     (e : Loss.Exposed g z.sounds (z.rowBank r t) L) (w) :
     z.Recital g r t (L.prox w Z) := by
   refine ⟨v.resonates (register_ready c ht) ?_ w,c,ht⟩
   rw [z.register_load _ ht]; exact e.scale_left (by rtrop)
 
-theorem PaysRow.stage [z.PitchEngine] (h : z.PaysRow r t L)
+theorem PaysRow.stage (h : z.PaysRow r t L)
     (v : z.Venue registerScale Z) (w) :
     z.StageRow r t (L.prox w Z) := by
   refine ⟨fun c => (v.up c).recital c h.clock (h.exposed.up c.1) w,h.pen w ?_⟩
@@ -104,9 +104,9 @@ theorem bassRow (h : z.StageRow r t X) :
   rw [register_root]
   exact (z.penLoss_zero _ _).mp h.pen i
 
-theorem leash [z.RichHarp] (h : z.StageRow r t X) (b : BassMod v) :
+theorem leash (h : z.StageRow r t X) (b : BassMod v) :
     gS.Tiny (z.leash (oneRow z.E r v) X).val := by
-  simpa only [register_rod] using h.bassRow.leash b
+  simpa only [register_rod] using z.cache_leash h.bassRow b
 
 end StageRow
 

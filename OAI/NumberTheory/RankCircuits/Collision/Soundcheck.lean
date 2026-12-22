@@ -16,7 +16,6 @@ open NSA HX HX.Obj Growth
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 variable {R} {r : Grove} {S : Session R r}
@@ -70,7 +69,7 @@ lemma budget (P : Phrase) :
   rw [← Skylight.spill,fee,g.lag,Stairs.step_of _ (by trop),mul_add]
   rtrop only [Skylight.spill_bound g.fits]
 
-variable [SQ.Passage] {b : Board lane (κ.chamber z.main)} {x y : ℝ} {P Q : Phrase}
+variable {b : Board lane (κ.chamber z.main)} {x y : ℝ} {P Q : Phrase}
 
 lemma test (k : A.Console b)
     (e : s.RadSub (P.q.slot ε)) (p : Pitch s.a x)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -18,7 +19,7 @@ set_option synthInstance.maxSize 4096
 namespace Ink
 
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
   {s : Slot} {F : Cab z} {q : HParam} {k l : Steps z} {x y w : Paint z.Spect}
 
 

@@ -15,8 +15,6 @@ variable (z : Archive)
 
 open Crystal.Deck
 
-variable [PlaceAPI]
-
 variable {s : Slot} (l : Low s)
 
 include l in
@@ -38,7 +36,6 @@ lemma sticker_thrust (a r θ) :
     (u : ℝˢ) (f : Foot) :=
   opack fun i : Iris E => vault h (clutch u f i)
 
-omit [PlaceAPI] in
 @[legal] theorem legal_vaults (E) : Legal (@vaults E) := by
   legal_intro I a ha b hb h _hh u hu f hf
   obtain ⟨a,rfl⟩ := ha.internal
@@ -52,7 +49,7 @@ omit [PlaceAPI] in
 def pulley (s : Slot) {a b : Duet} (h : Adjacent a b) (f : Foot) :=
   z.rally s (vaults h s.a f)
 
-@[legal] theorem legal_pulley : Legal (@pulley z _) := by unfold pulley; legal
+@[legal] theorem legal_pulley : Legal (@pulley z) := by unfold pulley; legal
 
 include l
 variable {a b : Duet} (h : Adjacent a b) (f : Foot)
@@ -117,7 +114,7 @@ private lemma towing (U : CoupleEnd E) (F G : CoupleAut E) (v v' w)
     (spin_hush_disjoint h F v').eq, ← mul_assoc (cellShift (thread a _)),
     ← mul_assoc, vault_send,mul_assoc]
 
-lemma tractor_thread [PlaceAPI] (u f θ θ') (i : Iris E) (hp : TestPrime E i.p) (v) :
+lemma tractor_thread (u f θ θ') (i : Iris E) (hp : TestPrime E i.p) (v) :
     let P := tractor h u f θ θ' i
     let U := motor i (hike E (gust E i.p) u f θ θ')
     P * (cellShift (thread a (onCord U v)) *
@@ -138,7 +135,6 @@ open NSA Growth ScaleSeq Square Igneous HX
 variable (z : Archive) {s : Slot} (l : Low s)
 
 open Crystal.Deck
-variable [PlaceAPI]
 variable {a b : Duet} (h : Adjacent a b)
 include l
 lemma sticker_tractor (f θ θ') :

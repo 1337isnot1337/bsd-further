@@ -16,7 +16,6 @@ open NSA Growth ScaleSeq HX HX.Obj Square Igneous Freeze
 open Cabinet
 open scoped Square.CastFees Stage.Bounds Rotor.Hints
 
-variable [PlaceAPI] [SQ.Passage]
 variable {z : Archive} {T : Torch z} {S : Stage z.main} {R : Rotor (booth T) S}
 
 

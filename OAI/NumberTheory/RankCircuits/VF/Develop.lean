@@ -22,7 +22,7 @@ abbrev Output.photo (o : Output z) (p : HPrime) (s : Slot) (u : ℝˢ) :=
   z.main.paint s p .canon ((o.Y s).cut u)
 
 namespace Dawn
-variable [PlaceAPI] {o : Output z} (d : Dawn o) (i : Inspection z p h)
+variable {o : Output z} (d : Dawn o) (i : Inspection z p h)
 include d i
 
 theorem reel_mass (rx : Regular x) (u) :

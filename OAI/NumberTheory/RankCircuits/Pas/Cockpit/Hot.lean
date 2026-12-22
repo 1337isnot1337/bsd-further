@@ -76,7 +76,7 @@ lemma fueled : K.helm.Fueled :=
   ⟨K.covers.weaken (by intros; trop) (fun _ => trivial)⟩
 
 
-lemma retag_helm [PlaceAPI] (j) : (K.retag j).helm = K.helm := by
+lemma retag_helm (j) : (K.retag j).helm = K.helm := by
   unfold helm; congr 1
   · funext P; exact K.retag_vert ..
   · funext P Q; unfold unit
@@ -173,12 +173,12 @@ lemma mast_hom (k) :
   rw [mast_eq,K.wind_hom T (T.flag_cooled K.test k),T.branch_uniform]
 
 
-lemma retag_mast [PlaceAPI] (j) : (K.retag j).mast T = K.mast T := by
+lemma retag_mast (j) : (K.retag j).mast T = K.mast T := by
   have h (k) : (K.retag j).mast T k = K.mast T k :=
     HX.Obj.Iso.hom_injective (by rw [mast_hom,mast_hom,retag_vert])
   unfold mast; congr 1; exact funext h
 
-lemma retag_tuned [PlaceAPI] (j) : K.helm.Tuned ((K.retag j).gun T) := by
+lemma retag_tuned (j) : K.helm.Tuned ((K.retag j).gun T) := by
   rw [← K.retag_helm j]
   exact ((K.retag j).trio T).gun
 

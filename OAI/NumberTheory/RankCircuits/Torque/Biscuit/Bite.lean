@@ -33,7 +33,7 @@ lemma nd_dilate (X Y : V.Flag) (a ma) :
 
 end
 
-variable [PlaceAPI] {z : Archive} {F : Cab z} {ε : ℝˢ} {s : Slot}
+variable {z : Archive} {F : Cab z} {ε : ℝˢ} {s : Slot}
   {m : ℕˢ} {D : Rotor z.Spect m}
 
 abbrev pinion (F : Cab z) : Bit z.Spect := F.air.probe

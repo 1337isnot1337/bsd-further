@@ -498,7 +498,6 @@ import OAI.NumberTheory.HeckeWeil.AR.Revaluation
 import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 import OAI.NumberTheory.HeckeWeil.AR.Transverse
 import OAI.NumberTheory.HeckeWeil.G.ResetProof
-import OAI.NumberTheory.RankCircuits.Place.Complete
 import OAI.NumberTheory.ShaFiniteness.Thermal.Packing
 
 /-!
@@ -626,7 +625,7 @@ theorem Join.C04.PairSupply : @C04.Join.PairSupply Join.HW.AR.RecognitionAPI.{1}
     Find.Play.orders Find.Search.required Find.generatorCatalog Find.launch
     C04.Lift.provide_transfer Jet.launchAPI Jet.geometryAPI HeckeWeil.AR.cutAPI Join.JetRowThm
     Curve.rowStack bandStack cubeLaw Join.Unary jetDivision Curve.BandChange.basis
-    Curve.Lattes.api Curve.packetFields rowContact RankCircuits.placeAPI C04.Join.company
+    Curve.Lattes.api Curve.packetFields rowContact C04.Join.company
     HeckeWeil.AR.scoreAPI HeckeWeil.AR.displAPI Tape.approximation
     Witt.digitAPI Witt.boxAPI Rostrum.prism C02.produce HeckeWeil.AR.rescaleAPI
     HeckeWeil.G.resetAPI Join.HW.AR.TransverseAPI Graph.service_proof C02.provideWindows

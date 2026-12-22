@@ -20,7 +20,6 @@ set_option synthInstance.maxSize 4096
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (q : Sweep k I)
-variable [Soundness]
 
 def face (i) := q.rail (q.wall_mark i) (q.wall_ok i)
 

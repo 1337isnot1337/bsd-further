@@ -38,8 +38,6 @@ theorem r_le (i) : q.r i ≤ q.A₀ := by
 
 namespace Run
 
-variable [Soundness]
-
 variable {q} (u : q.Run)
 
 theorem answer_inside (i d) : (u.answer i d).box q.A :=
@@ -70,7 +68,7 @@ theorem floor_probe (d h) : S.map (u.floor j) ≤ R.map (u.probe i d h) := by
   · rw [b.low (by cash only [e])]; exact le_top
   · rw [a.high e]; exact bot_le
 
-omit t [Soundness] in
+omit t in
 private theorem now {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X : C.Obj} (F Y : X.Flag) (h : ℝˢ) (m : G.Mod h) :
     F.nowe Y (-G.res h) = F.over (Y.shift h m) / X.volumeUnit := by
   rw [Flag.nowe_eq, ← Flag.owe_zero]

@@ -15,8 +15,6 @@ set_option synthInstance.maxSize 4096
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [SQ.Passage]
-
 /-- Parameters for interpolation at nominal EC leakage price `η`.
 The master grid size should outrun all powers of the working precision.
 The interpolation conclusion is obtained through the coarser scale `b`. -/

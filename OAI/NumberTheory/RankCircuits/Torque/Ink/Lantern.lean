@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -19,8 +20,6 @@ open scoped Square.CastFees
 
 variable {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
-
 
 namespace Ink
 
@@ -28,7 +27,6 @@ variable (F : Cab z) (r : Ready s) {p : HParam} (hp : NS p)
 
 
 include r
-omit [PlaceAPI] in
 lemma Test.rep {b f} (t : Test z s b f) :
     ∃ (p : HPrime) (i : ℕˢ), pin.Mod (z.main.fare p i) ∧
       (b = true → z.main.fare p i ≤ s.mu) ∧
@@ -45,7 +43,6 @@ lemma Ready.vol (z : Archive) : (z.fixture.bank s).vol ≺ flood z s := by
     z.fixture.vol_lower (s := s) (by trop),
     z.fixture.vol_upper (s := s) (by trop)]
 
-omit [PlaceAPI] in
 set_option maxHeartbeats 600000 in
 private lemma dryCanon (z : Archive) :
     (z.main.slot s (2*s.mu) .canon).vol ≺ flood z s := by

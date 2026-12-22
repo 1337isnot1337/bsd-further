@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
+public import OAI.NumberTheory.RankCircuits.Harp.CacheTuned
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Portamento
 
@@ -15,10 +16,9 @@ set_option synthInstance.maxSize 4096
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
 variable [Rails]
 variable [z.Ukulele] [z.Printer] [z.Airtime]
-variable [z.Weld] [z.RichHarp]
+variable [z.Weld]
 
 -- Keeping broad ambient instance hypotheses on theorems; can be superfluous.
 set_option linter.unusedSectionVars false

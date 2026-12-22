@@ -24,7 +24,7 @@ def Output.Poolpt (o : Output z) (s : Slot) : (z.Pool s).Pt :=
   (z.Pool s).project ((z.main.poolLow s hiSlot).map ((o.Y s).clip amplitude))
     ((Flag.fits_clip (by trop) (by trop)).map _)
 
-variable [PlaceAPI] {o : Output z} {s : Slot} {a : Flank}
+variable {o : Output z} {s : Slot} {a : Flank}
 
 theorem Dawn.Poolpt_low (d : Dawn o) (s) :
     (z.Pool s).Projects ((z.main.poolLow s hiSlot).map (o.Y s)) (o.Poolpt s) := by
@@ -45,8 +45,6 @@ variable (r : Region z a)
 theorem Dawn.expense (d : Dawn o) (u) :
     r.expense ((o.Y r.slot).cut u) ≤ z.main.G.res (Q 4300) :=
   (div_le_iff₀ r.base_pos).mpr ((d.budget r.slot_good u).trans r.allowance_le)
-
-variable [SQ.Passage]
 
 theorem Dawn.charge_bound (d : Dawn o) :
     r.charge (o.Y r.slot) ≤ z.main.G.res (Q 4400) := by

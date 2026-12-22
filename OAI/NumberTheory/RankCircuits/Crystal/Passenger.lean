@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Motorway
@@ -34,8 +35,6 @@ lemma stop_fare :
   apply mul_le_mul_of_nonneg_right _ (by trop)
   exact (mul_le_mul_of_nonneg_right e (by trop)).trans (by
     xtrop +cash only [sealDepth_window, show (z.main.n : ℝˢ) ≤ 2 * pencilWidth by trop only])
-
-variable [PlaceAPI]
 
 lemma stop_seal (hu : Poised p u) (h : Seal p u A B) :
     z.main.headCar s hiSlot (Cab.vert (z.mainActor B)) p *

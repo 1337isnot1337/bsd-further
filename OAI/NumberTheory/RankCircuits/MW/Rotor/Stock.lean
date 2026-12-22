@@ -18,7 +18,7 @@ set_option synthInstance.maxSize 4096
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} (R : Rotor C S)
 
 variable {I : Type} [Fintype I]

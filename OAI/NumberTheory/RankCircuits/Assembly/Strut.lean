@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 open ScaleSeq St SQ Collision Prism
 variable {ε : ℝˢ} (d : Recipe) (q : Strip)
@@ -31,8 +31,6 @@ local notation "body" => z.torque.body (q.slot ε) 0
 def Strut (ε) := Pace ε ∧ (QS 1000).Mod ε⁻¹
 
 namespace Strip
-
-omit [PlaceAPI]
 
 lemma strut_slow : ∀ᶠ ε in Slow, Strut ε := by
   filter_upwards [slow_pace,slow_lt (QS 1000) (by trop only)] with ε p h
@@ -89,7 +87,6 @@ lemma brace_freight (r : Strut ε) :
 
 
 section
-omit [PlaceAPI]
 
 lemma normalize_limit {G : Scale} {x : G.R} {a : ℝ} {k b : ℝˢ}
     (hk : k ≼ₐ[G.v] 1) (bp : 0 < b) (m : b ≼ₐ[k] 1) (n : 1 ≼ₐ[k] b)

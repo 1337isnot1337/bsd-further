@@ -16,7 +16,6 @@ set_option linter.unusedSectionVars false
 
 open Assembly VF
 open scoped Square.CastFees
-variable [PlaceAPI] [SQ.Passage]
 variable {z : Archive}
 
 open Param

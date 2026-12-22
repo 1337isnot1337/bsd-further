@@ -15,7 +15,6 @@ open scoped Classical
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (a : Game k I)
-variable [Soundness]
 
 variable (g : a.Profile)
 
@@ -43,7 +42,6 @@ theorem escrow_mono {f g} (h : f ≤ g) (Z) : a.escrow f Z ≤ a.escrow g Z := b
     (Sub.dim_mono (a.b.see_mono (a.state_mono h d) le_rfl i)) (a.price_ok i).1.le
 
 section
-omit [Soundness]
 
 /-- Pass during grade to the sky at a tighter cut. -/
 def exit (Z Y : k.space.Sub) (L : a.b.State) :=
@@ -140,7 +138,6 @@ theorem pot_decrease {e} (h : e ≤ c) (Z) :
 /-! ## Endpoint cost -/
 
 section
-omit [Soundness]
 
 /-- Initial exposure budget. -/
 def budget := ∑ i, a.price i * a.b.μ i

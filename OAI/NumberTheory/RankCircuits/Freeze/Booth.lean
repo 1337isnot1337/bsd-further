@@ -16,7 +16,6 @@ open Arena Square HX Crystal.Deck Tunnel Harp Hearth Dynamo
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
 variable [Rails]
 
 variable (l : Low s)

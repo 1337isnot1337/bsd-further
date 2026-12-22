@@ -72,7 +72,7 @@ theorem hi_mass (U) (h : z.main.Stable H pin U) :
 end Arrival
 
 namespace Dawn
-variable [PlaceAPI] {o : Output z} (d : Dawn o)
+variable {o : Output z} (d : Dawn o)
 include d
 
 lemma length_val (hL : L.Good pin) (hT : T.Good pin) (u) :

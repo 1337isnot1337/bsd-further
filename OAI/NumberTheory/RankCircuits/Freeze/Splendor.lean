@@ -14,12 +14,9 @@ open Arena Square HX Crystal.Deck Tunnel Harp Dynamo Hearth VF St
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
 variable [Rails]
 variable [z.Ukulele] [z.Printer] [z.Airtime]
-variable [z.Weld] [z.RichHarp]
-
-variable [SQ.Passage]
+variable [z.Weld]
 
 namespace Cruise.Arrived
 variable {R : Cruise z} {Y : Family z} (h : R.Arrived Y)

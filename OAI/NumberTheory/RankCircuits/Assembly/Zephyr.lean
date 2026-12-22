@@ -13,13 +13,12 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open Param ScaleSeq
 
 section
-omit [PlaceAPI]
 
 /-- Slim band at macroscopic motion. -/
 @[trop_unfold] def LeanBand (s : Slot) := s.Good gS ∧ s.ell ≺ 1
@@ -99,8 +98,6 @@ structure Lit (F : Cab z) : Prop where
   lease : F.Lease
   gauges : F.Gauges
   coupons : F.Coupons
-
-variable [SQ.Passage] [SQ.PassagePlus]
 
 theorem Lit.rig (r : F.Lit) (h : Needle s) :
     Rig z.rankR (F.halo s) (voucher z s (z.main.X s).volumeUnit testCap) := by

@@ -39,8 +39,6 @@ theorem split {M : Type*} [AddCommMonoid M] (f : I → M) :
   rw [← Equiv.sum_comp r.cover f,Fintype.sum_sum_type]
   rfl
 
-variable [Soundness]
-
 variable (u : q.Run) (d : I → q.game.D) (P : H → L → z.G.R)
 
 /-- trace to pay HH. -/
@@ -105,7 +103,7 @@ private theorem cover_bridge :
 
 /-- Relay-adjusted Euler inequality.
 Use high or low prize and bound losses by high or low gain. -/
-theorem euler [Tight] (pd : u.Paid) (sel : u.Select d) :
+theorem euler (pd : u.Paid) (sel : u.Select d) :
     (q.κ * k.deficit u.Z + (∑ i, q.α i * u.expense i (d i)) +
       r.win P + r.stash u stop).val ≤ₐ[k.g.v]
     (q.slack + r.north u d + r.south u d + r.loss u d P).val := by

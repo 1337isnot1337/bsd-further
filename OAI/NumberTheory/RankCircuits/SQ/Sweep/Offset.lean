@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -128,8 +129,6 @@ theorem covers (w : q.game.Share)
   rw [id]
   apply le_add_of_nonneg_right
   xrtrop only [q.force,mod_finset_sum Finset.univ (fun i _ => sm i)]
-
-variable [Soundness]
 
 theorem forced_top {t} (h : t ≤ -q.stop) (g : q.game.Profile)
     (hi : ∀ i u, t - q.o i u ≤ -q.wall i → g.gate i u = ⊤) :

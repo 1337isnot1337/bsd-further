@@ -74,7 +74,7 @@ theorem of_invariant {P} (h : ∀ d : k.Drift, d.act P ⊆ₐ[k.J] P) : k.Fixed 
 
 end Drift
 
-variable [Soundness] {s : Slot}
+variable {s : Slot}
 
 def cog (h : s.Good k.f) : Correction.Wheel (k.port s) :=
   (k.car h).wheel.choose

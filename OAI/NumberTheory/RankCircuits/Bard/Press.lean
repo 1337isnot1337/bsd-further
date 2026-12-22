@@ -15,7 +15,7 @@ open Square NSA Growth Igneous Tally
 
 namespace MW.Palette
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} {R : Rotor C S}
   {w u : C.Loop} {a b : Cabinet.Ink} {v : C.Line}
   {c : ℝˢ} {X P : S.V.Flag}
@@ -43,7 +43,7 @@ end MW.Palette
 namespace Archive
 
 open MW Arena ScaleSeq
-variable [PlaceAPI] [SQ.Passage] (z : Archive) [z.Ukulele]
+variable (z : Archive) [z.Ukulele]
 
 open scoped Square.CastFees
 local notation "ρ" => topS.res

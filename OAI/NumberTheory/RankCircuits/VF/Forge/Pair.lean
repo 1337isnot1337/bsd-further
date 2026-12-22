@@ -23,8 +23,6 @@ structure Pair where
 
 @[trop_unfold] abbrev lever := tilt / wickRatio
 
-variable [PlaceAPI]
-
 abbrev trio (z : Archive) (p : Pair) : z.vf.Trio where
   H := hiSlot
   L := p.L

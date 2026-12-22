@@ -14,7 +14,6 @@ open NSA HX HX.Obj Growth
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 variable {R} {r : Grove} {S : Session R r}
@@ -36,7 +35,7 @@ def royalty (e : s.RadSub (P.q.slot ε)) (d : t.RadSub (Q.q.slot ε)) : z.main.G
     ((A.broadcast (R.piece e)).map (F.ideal P.d P.q P.j ε)).unitPt
     ((B.broadcast (R.piece d)).map (F.ideal Q.d Q.q Q.j ε)).unitPt / (z.main.G.res ε)^2
 
-variable [SQ.Passage] {P Q}
+variable {P Q}
 variable (e : s.RadSub (P.q.slot ε)) (d : t.RadSub (Q.q.slot ε))
 include e d
 

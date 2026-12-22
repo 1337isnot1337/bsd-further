@@ -45,7 +45,7 @@ lemma Car.Seen.ae {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X : C.Obj} {c : C
 open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
 
-variable [PlaceAPI]
+variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}
 
 namespace Take

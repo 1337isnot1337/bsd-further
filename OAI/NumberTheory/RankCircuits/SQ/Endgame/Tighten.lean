@@ -15,7 +15,6 @@ open Growth NSA Tally HX HX.Obj Square Square.Curve Setup Meter
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
 variable {z : Station} {k : Setup z} {I : Type} [Fintype I]
-variable [Soundness] [Tight]
 variable (t : Tableau k I)
 
 
@@ -23,7 +22,6 @@ variable (t : Tableau k I)
 def release (i) (R : t.Flag i) :=
   t.vw i * (t.b * (R.nd (t.y i)).val ^ 2)
 
-omit [Soundness] [Tight] in
 theorem release_nn (i R) : 0 ≤ t.release i R := by unfold release; xtrop
 
 namespace Study

@@ -69,8 +69,6 @@ theorem rad (hs : z.main.Live s) (t) :
     (z.main.rad s t).comp (a.onSlot s).hom = (a.onSlot s).hom.comp (z.main.rad s t) := by
   rw [a.hom hs]; exact z.main.rad_ver hs a.cheap t
 
-variable [PlaceAPI]
-
 theorem tether (hs : z.main.Live s) (hp : z.main.Has p) (r : ¬ z.k.Ram p) :
     z.main.Tether s p (a.onSlot s) (Cab.vert a.A) :=
   z.main.tether_vert hs hp r a.ready (a.unitAt p)

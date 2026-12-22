@@ -15,10 +15,9 @@ open Growth NSA St MeasureTheory Velo
 open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
 
-variable [PlaceAPI]
+variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}
 
-omit [PlaceAPI] in
 lemma Bridge.speed_push {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X Y : C.Obj} {P : Board G}
     {a : Body P X} {b : Body P Y} {u : X ⟶ₕ Y} (h : Bridge a b u)
     {k} (s : b.Finite k) :

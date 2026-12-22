@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
-public import OAI.NumberTheory.RankCircuits.Harp.Mouthpiece
+public import OAI.NumberTheory.RankCircuits.Harp.CacheTuned
 public import OAI.NumberTheory.RankCircuits.Harp.Register
 
 @[expose] public section
@@ -29,7 +29,7 @@ private theorem axis_piece (mild : gS.Mod (z.harp.dense (j z.E r t) X).val) (i :
 /-- Moderate trace price suffices here; gives moderate basic charges
 and thus payment for a dew-free voucher (`static_erosion`)
 on the axis. -/
-theorem tiny_noise_of_voucher [z.RichHarp] (gentle : z.Gentle X) (fits : X.Fits gS) (clock : |t| ≤ clockCap)
+theorem tiny_noise_of_voucher (gentle : z.Gentle X) (fits : X.Fits gS) (clock : |t| ≤ clockCap)
     (mild : gS.Mod (z.harp.dense (j z.E r t) X).val)
     {i : Col} {u} {k : ℕˢ} (hk : gS.Tiny (k * price z.E r t i))
     (v : Voucher (tileColor z.E) (peg z.E r i) 0 k 0 0 0 u)

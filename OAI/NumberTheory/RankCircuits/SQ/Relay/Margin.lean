@@ -102,7 +102,7 @@ private theorem margin {a : I} (R : CutMap (z.X (q.s a)) (q.pool i j))
 theorem marginal_low : Marginal (q.poolL i j) (q.tolerance i j) :=
   l.margin _ (fun _ => l.cross.low_length_err _)
 
-theorem marginal_high [Soundness] : Marginal (q.poolH i j) (q.tolerance i j) :=
+theorem marginal_high : Marginal (q.poolH i j) (q.tolerance i j) :=
   l.margin _ (fun pd =>
     l.cross.high_length_err (by xtrop only) reads logs (pd.stable (q.good_f i)))
 end Link

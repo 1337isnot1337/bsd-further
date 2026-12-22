@@ -90,7 +90,6 @@ lemma Paged.ne {x : J.K} {N a b} (h : Paged q N a b x) : x ≠ 0 := by
   simpa using h.2.1 (Classical.ofNonempty)
 
 theorem bottle
-    [PlaceAPI]
     (N : ℕ)
     (test : J.Test q)
     (hn : 0 < n) (hd : d + 2 < J.d ^ 2) (he : e + 2 < J.d ^ 2) (hj : j + 16 * n ≤ J.d ^ 2)

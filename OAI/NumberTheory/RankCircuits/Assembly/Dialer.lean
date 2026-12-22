@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open ScaleSeq Param Filter
@@ -27,7 +27,6 @@ def wing : Dial := ⟨QN 60000, by trop only, by rw [testable_iff_card,hcard_hFi
 variable (q : Strip) {ε : ℝˢ}
 
 section
-omit [PlaceAPI]
 
 lemma wing_n : (wing.n : ℝˢ) = Q 60000 := rfl
 
@@ -88,7 +87,7 @@ structure Flight (F : Cab z) (ε : ℝˢ) : Prop where
   pace : Pace ε
   tone : F.Tone feather ε
 
-lemma Lit.flight [SQ.Passage] [SQ.PassagePlus] {F : Cab z} (r : F.Lit) :
+lemma Lit.flight {F : Cab z} (r : F.Lit) :
     ∀ᶠ ε in Slow, F.Flight ε :=
   (slow_pace.and (r.tone (by trop only))).mono (fun _ h => ⟨h.1,h.2⟩)
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -72,8 +73,6 @@ lemma gap_coat (U) :
   unfold a b at l u p
   rtrop only [l,u,p,k.gap_volume_coat hs hx,k.mod_base_vol hs hx]
 
-
-variable [Passage]
 
 lemma gap_degree (U) :
     k.W.Mod ((k.body s x).d U - (z.slot s x k.base).d U : z.G.R) := by

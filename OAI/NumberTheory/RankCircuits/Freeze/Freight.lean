@@ -73,7 +73,7 @@ theorem ver (hs : s.Mod z.u) {A} (ha : z.OK A)
     have a := k.slot_ver hs hx y hm hm ha (by trop) (fun _ _ => ha.flies ..)
     simpa [max_eq_right hr] using (k.slot_price_width hs y hx hm).comp a
 
-theorem br [PlaceAPI] (hs : s.Mod z.u) {A} (ha : z.OkB A)
+theorem br (hs : s.Mod z.u) {A} (ha : z.OkB A)
     (hr : 0 ≤ r) (mr : z.u.Mod r) (h : z.htB A ≤ₐ[z.u.v] r) :
     z.Freight s (z.br s A) (z.frostFee s + r*s.nu) where
   raw {x M} hx hm := by

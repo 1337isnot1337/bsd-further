@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 open ScaleSeq St SQ Collision Prism
 variable {ε : ℝˢ} (d : Recipe) (q : Strip)
@@ -50,10 +50,8 @@ def cushion (G : Gear z.rankR) :=
   max 1 (max (sts (cushionVal z (G.east 0)) + 1) (sts (cushionVal z (Param.y 0)) + 1))
 
 
-omit [PlaceAPI] in
 lemma one_cushion (G : Gear z.rankR) : 1 ≤ cushion G := le_max_left ..
 
-omit [PlaceAPI] in
 lemma cushion_bound (p : Param) (K) (h : sts (cushionVal z p) + 1 ≤ K) :
     cushionVal z p ≼ 1 ∧ cushionVal z p ≤ std K := by
   have i := charge_rate (HParam.ns_dome z.E (ns_std p)).pan_swap
@@ -83,7 +81,7 @@ lemma brace_distance (p : Param) (K) (h : sts (cushionVal z p) + 1 ≤ K) :
     (.of_le (mul_le_mul_of_nonneg_right i.2 (by trop only [j])))
 
 
-omit r [PlaceAPI] in
+omit r in
 private lemma slide_off {H : Scale} {κC : HX.Sig H} {C : HX H κC} {W : C.Obj}
     (u v : W.Aut) (A B : W.Flag) {w : H.R} (p : 0 < w) (n : A.nd B ≺ w) :
     (u.move A).nd₁ (v.move A)/w ≤ₐ[2] (u.move B).nd₁ (v.move B)/w := by

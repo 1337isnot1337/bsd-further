@@ -19,7 +19,6 @@ set_option synthInstance.maxSize 4096
 
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 abbrev Wind (z : Archive) := (z.main.X hiSlot).Flag
 abbrev Snow (z : Archive) (s : Slot) := (z.main.X s).Flag
@@ -62,7 +61,6 @@ theorem proxy_sort (x : X.box amplitude) (y : Y.box amplitude) (h : Z.box amplit
   xtrop -triggers only [ch,fee,congrArg (2 * rc z * ·) tr,
     congrArg (rwk z * ·) (Flag.ntr_sq_sort Y Z e)]
 
-omit [PlaceAPI] in
 theorem rise_ntr (y : Y.Fits gS) :
     ((rise z s).map Y).ntr =ₐ[z.main.G.res gS.v] Y.ntr := by
   rw [Flag.ntr_eq,Flag.ntr_eq,(z.poolCross l).low_unit]

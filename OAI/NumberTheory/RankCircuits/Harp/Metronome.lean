@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -41,7 +42,7 @@ open Tally Arena Harp Harp.Stencil
 
 set_option synthInstance.maxSize 4096
 
-variable {z : Archive} [z.Ukulele] [z.PitchEngine] {r : Row} {t σ : ℝˢ} {Y : z.Z.Pt}
+variable {z : Archive} [z.Ukulele] {r : Row} {t σ : ℝˢ} {Y : z.Z.Pt}
   (h : z.Recital gS r t Y)
 
 include h

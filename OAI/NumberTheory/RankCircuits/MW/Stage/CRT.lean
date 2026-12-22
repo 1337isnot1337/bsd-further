@@ -22,8 +22,6 @@ open Tariff
 open scoped Bounds
 
 variable {z : Station} (S : Stage z)
-variable [PlaceAPI]
-variable [SQ.Passage]
 
 
 abbrev label (D : Tariff z.k) := (S.adel D).tag

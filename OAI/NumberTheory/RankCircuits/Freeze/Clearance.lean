@@ -112,7 +112,6 @@ theorem clearance : Clearance U where
       (pm_integral f) (pm_integral f⁻¹)
 
 open HX
-variable [PlaceAPI]
 
 theorem freight {s : Slot} (hs : s.Mod z.main.u) :
     z.main.Freight s (z.main.pilot s U).hom (z.main.frostFee s) := by

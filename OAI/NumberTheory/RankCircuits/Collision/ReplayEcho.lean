@@ -14,13 +14,10 @@ open NSA HX HX.Obj Growth
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 open Square.Prism
 namespace Compass
-
-variable [SQ.Passage]
 
 lemma demonstrated (u : Por.Span F ξ ε) (P Q : Phrase)
     (e : Assembly.Return) (hp : e.p ∈ airspace z)

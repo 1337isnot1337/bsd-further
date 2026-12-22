@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Congruence
 public import OAI.NumberTheory.RankCircuits.Harp.Shield
@@ -21,7 +22,7 @@ set_option linter.unusedSectionVars false
 namespace Archive
 
 open MW Arena ScaleSeq
-variable [PlaceAPI] [SQ.Passage] (z : Archive) [z.Ukulele]
+variable (z : Archive) [z.Ukulele]
 
 open scoped Square.CastFees
 local notation "ρ" => topS.res

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -16,7 +17,6 @@ set_option synthInstance.maxSize 4096
 namespace Compass
 open Square Igneous Freeze VF ScaleSeq Por Assembly Window SQ Eng
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 lemma dial_small {m : Scale} (hm : QS 10000 ≤ m) : m.Small R.dial.Arc :=

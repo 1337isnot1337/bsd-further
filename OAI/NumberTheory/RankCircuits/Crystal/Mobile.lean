@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Tailgate
@@ -58,8 +59,6 @@ lemma mainActor_sub (A B : ActorMat z.E) :
   standardize with g
   exact (eq_sub_iff_add_eq.mpr <| g.symm.trans <| by rw [sub_add_cancel])
 
-
-variable [PlaceAPI]
 
 lemma lensDrive_seal {s t} (r : z.main.Road s t p) (hp : Harbor z.E p)
     (e : (s.t + t.t / p.num) * p.log ≤ₐ[z.main.sharp.v] z.main.fare p sealDepth)

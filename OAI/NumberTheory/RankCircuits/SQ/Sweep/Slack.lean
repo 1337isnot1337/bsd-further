@@ -15,7 +15,6 @@ open scoped Classical
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck}
-variable [Soundness]
 
 variable {a : Game k I} {f g : a.Profile} {c e : z.G.R} {Z P Q : k.space.Sub}
 

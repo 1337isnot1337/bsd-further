@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -63,7 +64,6 @@ end Ink
 namespace Ink
 open scoped Square.CastFees
 
-variable [PlaceAPI]
 variable {z : Archive} {s : Slot} {m : ℕˢ} {D : Rotor z.Spect m}
   {X Y H : (z.main.X s).Flag}
 
@@ -128,7 +128,6 @@ include r
 
 attribute [local trop_trigger hintCast] hintCast_hnatCast
 
-omit [PlaceAPI] in
 lemma large {p} (h : Shot z s p) :
     p.num * depth z s p ≺ m * D.θ := by
   have a : pencilWidth = (z.main.n : ℝˢ) := by rfl

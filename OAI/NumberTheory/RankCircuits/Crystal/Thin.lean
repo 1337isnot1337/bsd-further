@@ -90,7 +90,7 @@ lemma cross_unit (σ : Equiv.Perm I) : EvenUnit v (cross σ) := by
 
 variable [NumberField K]
 
-lemma pinch [PlaceAPI] (N n : ℕ) (hn : 0 < n) (x : FinEmb K p → K) (z : K)
+lemma pinch (N n : ℕ) (hn : 0 < n) (x : FinEmb K p → K) (z : K)
     (hx : ∀ v w : FinEmb K p, (∀ a, ‖v a‖ = ‖w a‖) → x v = x w)
     (h : ∀ v : FinEmb K p, ‖v (x v)‖ ≤ 1)
     (hz : z = 0 ∨ z = 1) (fuse : (∀ v, x v = 0) → z = 0) :
@@ -111,7 +111,6 @@ lemma pinch [PlaceAPI] (N n : ℕ) (hn : 0 < n) (x : FinEmb K p → K) (z : K)
   exact g.bound hz eq w
 
 theorem stitch
-    [PlaceAPI]
     (N n : ℕ) (hn : 0 < n)
     (x : FinEmb K p → Matrix I I K)
     (hx : ∀ v w : FinEmb K p, (∀ a, ‖v a‖ = ‖w a‖) → x v = x w) (hu : ∀ v, EvenUnit v (x v))

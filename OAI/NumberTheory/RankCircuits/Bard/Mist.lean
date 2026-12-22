@@ -16,7 +16,7 @@ namespace MW.Palette
 open Cabinet
 open scoped Square.CastFees Stage.Bounds Rotor.Hints
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} {R : Rotor C S}
   {z : Ink} {x : C.Loop} {X : S.V.Flag} {n : ℕˢ}
 

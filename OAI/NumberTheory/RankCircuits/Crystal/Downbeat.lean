@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Crystal.Sidelane
@@ -14,7 +15,7 @@ set_option synthInstance.maxSize 4096
 variable (z : Archive) [z.Ukulele]
 
 open Arena Tunnel
-variable [PlaceAPI] [Rails]
+variable [Rails]
 variable {s : Slot} {l : Low s}
 
 open Crystal.Deck Hearth Dynamo Harp

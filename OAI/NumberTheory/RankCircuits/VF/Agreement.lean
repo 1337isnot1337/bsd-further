@@ -54,7 +54,7 @@ end Region
 
 namespace Dawn
 open Tally
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 variable {o : Output z} {s : Slot}
 
 theorem pool_delta (d : Dawn o) (l : Low s) (u) :

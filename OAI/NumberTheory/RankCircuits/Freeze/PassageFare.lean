@@ -82,8 +82,6 @@ theorem returner_clearance (hs : Low s) (hj : SmallStep s j) :
 
 end Torch
 
-variable [PlaceAPI]
-
 
 theorem ash_small (z : Archive) : (QS 200).Mod z.main.ash := by
   let B := 2 * (z.main.k.rd + std (z.E.C : ℝ))

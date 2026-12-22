@@ -17,7 +17,7 @@ variable {z : Archive}
 def Output.Ypt (o : Output z) (s : Slot) : (z.stageView s).Pt :=
   (z.stageView s).project ((o.Y s).clip amplitude) (Flag.fits_clip (by trop) (by trop))
 
-variable [PlaceAPI] {o : Output z} {s : Slot}
+variable {o : Output z} {s : Slot}
 
 namespace Dawn
 

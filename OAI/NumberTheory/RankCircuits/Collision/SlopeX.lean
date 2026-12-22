@@ -28,7 +28,6 @@ lemma tag_thin {r : Grove} {i} (h : r.Tag ε i s) (p : StairFrac x) (e : 1 ≼ x
 
 namespace Compass
 open Igneous Freeze
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} (R : Compass F ξ ε)
 
 def slopeX (h : Sector ξ ε s) : Slope (z.main.X s) where

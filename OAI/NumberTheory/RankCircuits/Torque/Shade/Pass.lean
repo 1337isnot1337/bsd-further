@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -37,19 +38,16 @@ end Pas
 namespace Ink
 open scoped Square.CastFees
 
-variable [PlaceAPI]
 variable {z : Archive} {s : Slot} {m : ℕˢ} {D : Rotor z.Spect m}
   {X Y H : (z.main.X s).Flag}
 
 
 section
-omit [PlaceAPI]
 lemma Ready.mod (a : Ready s) : s.Mod z.main.u := by trop only [a.1]
 lemma Ready.free (_ : Ready s) : 0 ≺ s.a * hsqrt packetLog := by trop only
 lemma Ready.live (a : Ready s) : z.main.Live s := by trop only [a.1]
 end
 
-omit [PlaceAPI] in
 lemma unruffled_test (h : z.main.Unruffled s H) {f} (t : Test z s false f) :
     H.leak f H = 0 := by
   rcases t with rfl|⟨p,i,fee,_,rfl⟩

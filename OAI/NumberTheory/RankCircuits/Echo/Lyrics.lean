@@ -34,8 +34,6 @@ def line (t : f.Play) (l : Side z) (V : (z.X l.s).Flag) (p : ℝˢ) :=
 variable {t : f.Play} {l r : Side z} {V : (z.X l.s).Flag}
 
 
-variable [Soundness]
-
 theorem movement_full (a : f.Face l) (x : t.Presents l V) :
     (t.movement l V l.s).val =ₐ[f.m.v] power l V := by
   have g : l.s.Good k.f := by xtrop only [a.good,f.range]
@@ -44,7 +42,6 @@ theorem movement_full (a : f.Face l) (x : t.Presents l V) :
   xrtrop only [(x.portrait.weave_dist g).ntr,(i.weave_dist g).ntr,f.range,a.radius]
 
 
-omit [Soundness] in
 private theorem val_dot {G m : Scale} (h : m ≤ G) {a b c : ℝˢ} {x y : G.R}
     (ha : m.Mod a) (hb : m.Mod b) (e : x.val =ₐ[m.v] c) :
     (G.res a * x + G.res b * y).val =ₐ[m.v] a * c + b * y.val := by

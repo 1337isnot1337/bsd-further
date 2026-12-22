@@ -68,7 +68,7 @@ structure Signal (o : Output z) (H : Slot) (p : HPrime) : Prop where
     let hi := a.hi ((o.Y H).cut u)
     (lo.leak hi + hi.leak lo) / (z.main.Lens L T p).dim =ₐ[z.main.G.res gS.v] 0
 
-variable [PlaceAPI] {o : Output z}
+variable {o : Output z}
 
 /-- Lens agreement as normalized flag d₁. -/
 theorem Signal.nd₁ (s : Signal o H p) (d : Dawn o) (a : Arrival z L T H p k) :

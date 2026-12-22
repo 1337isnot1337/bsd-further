@@ -67,22 +67,5 @@ def SlantLeash : Prop :=
   ∀ {I : NSA.Obj.{0}} {P : Pool z.E I} {X : z.Z.Pt} {v : Slant I},
     z.Bass P X → BassMod v → gS.Tiny (z.leash (P.rod v) X).val
 
-/-- Interface: sharp voucher leakage, leash
-propagation, and literal resonance (`PitchEngine`, see `Console`). -/
-class RichHarp : Prop extends z.PitchEngine where
-  voucher : z.SharpErosion
-  trace_leash : z.SlantLeash
-
-variable [z.RichHarp]
-
-theorem sharp_erosion : z.SharpErosion := RichHarp.voucher
-
-variable {z}
-
-theorem Bass.leash {I : NSA.Obj.{0}} {P : Pool z.E I} {X : z.Z.Pt} {v : Slant I}
-    (h : z.Bass P X) (s : BassMod v) :
-    gS.Tiny (z.leash (P.rod v) X).val :=
-  RichHarp.trace_leash h s
-
 end Archive
 end OAI.NumberTheory.RankCircuits

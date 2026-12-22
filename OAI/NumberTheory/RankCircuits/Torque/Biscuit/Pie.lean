@@ -16,11 +16,10 @@ namespace Ink
 open Ballet Sticky
 
 
-variable [PlaceAPI] {z : Archive} {F : Cab z} {ε : ℝˢ}
+variable {z : Archive} {F : Cab z} {ε : ℝˢ}
   {d : Recipe} {q : Strip} {j : ℕ} {m : ℕˢ} {D : Rotor z.Spect m}
 
 section
-omit [PlaceAPI]
 
 lemma Oval.oven (e : Oval ε) (q : Strip) : Oven ε (q.slot ε) := by
   xtrop only [e,q.slot_a ε,q.slot_t e.1,q.slot_ell ε,q.s_pos,q.amp_pos,q.pos]

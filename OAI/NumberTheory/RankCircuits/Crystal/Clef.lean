@@ -16,7 +16,7 @@ set_option synthInstance.maxSize 4096
 variable (z : Archive)
 
 open Arena Tunnel
-variable [PlaceAPI] [Rails] [z.Ukulele]
+variable [Rails] [z.Ukulele]
 variable {s : Slot} {l : Low s}
 
 open Crystal Deck Port Hearth Dynamo Harp Stencil
@@ -39,8 +39,6 @@ def Clef (l : Low s) (X : z.Z.Pt) (Y : (z.Pool s).Pt)
     (oneRow z.E b v) (run p o) (walk p o)
 
 variable {z} {X : z.Z.Pt} {Y : (z.Pool s).Pt}
-
-variable [z.RichHarp]
 
 lemma BackBeat.riff {m n y r t} (h : z.BackBeat l X Y m n y r t)
     (hr : Hub r) (ht : Hub t) {q} (neck : Neck z.E q)

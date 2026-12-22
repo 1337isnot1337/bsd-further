@@ -11,7 +11,7 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Pas
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 namespace VF.Dawn
 variable {o : Output z} (h : Dawn o) {s : Slot}
@@ -51,7 +51,6 @@ lemma linenY (hs : s.Good pin) : Linen (z.helm s) (o.Y s) where
 
 end VF.Dawn
 
-omit [PlaceAPI] in
 lemma Square.Station.SheetStable.move {s : Slot} {g : Scale} {Y : (z.main.X s).Flag}
     (h : Station.SheetStable g Y) {f : (z.main.X s).Aut} (hs : z.main.Live s) (le : g ≤ z.main.d)
     (hf : Neat f) :

@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.SQ
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
 
-variable [PlaceAPI] {z : Station} {s : Slot}
+variable {z : Station} {s : Slot}
 
 namespace Fixture
 

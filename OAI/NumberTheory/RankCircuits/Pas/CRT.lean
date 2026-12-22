@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Complete
 public import OAI.NumberTheory.RankCircuits.Place.API
 public import OAI.NumberTheory.RankCircuits.Square.RowHt
 
@@ -21,7 +22,7 @@ lemma fin_same_below {q : Nat.Primes} (v : FinEmb K p) (w : FinEmb K q)
   exact Subtype.ext (((Nat.prime_dvd_prime_iff_eq q.prop p.prop).mp d).symm)
 
 /-- Approximate prescribed targets above a single prime and a common center at the other finite places. -/
-lemma approx_prime [PlaceAPI] (d : ℕ) (hd : d ≠ 0) (x : FinEmb K p → K) (z : K)
+lemma approx_prime (d : ℕ) (hd : d ≠ 0) (x : FinEmb K p → K) (z : K)
     (hx : ∀ v w : FinEmb K p, (∀ a, ‖v a‖ = ‖w a‖) → x v = x w) :
     ∃ y : K, (∀ σ : Arch K, ‖σ y‖ ≤ exp (adelicCost K + log d)) ∧
       (∀ v : FinEmb K p, ‖v (y - x v)‖ ≤ ‖(d : Cp p)‖) ∧
@@ -49,7 +50,7 @@ lemma approx_prime [PlaceAPI] (d : ℕ) (hd : d ≠ 0) (x : FinEmb K p → K) (z
     simp [targets,eq]
   have dne : (d : K) ≠ 0 := Nat.cast_ne_zero.mpr hd
   let a : Divisor K := Divisor.arch (adelicCost K) + Divisor.prin (d : K)
-  obtain ⟨b,_,h⟩ := PlaceAPI.approx a (by simp [a]) targets support good
+  obtain ⟨b, _, h⟩ := AdFrame.approx a (by simp [a]) targets support good
   have fin {p} (v : FinEmb K p) :
       ‖v (b - targets (.fin ⟨p,v⟩))‖ ≤ ‖(d : Cp p)‖ := by
     specialize h (.fin ⟨p,v⟩)
@@ -66,7 +67,7 @@ lemma approx_prime [PlaceAPI] (d : ℕ) (hd : d ≠ 0) (x : FinEmb K p → K) (z
     exact fin v
   · simpa [targets,ne] using fin v
 
-lemma small_lift [PlaceAPI] (d : ℕ) (x : FinEmb K p → K)
+lemma small_lift (d : ℕ) (x : FinEmb K p → K)
     (h : ∀ v : FinEmb K p, ‖v (x v)‖ ≤ 1)
     (hx : ∀ v w : FinEmb K p, (∀ a, ‖v a‖ = ‖w a‖) → x v = x w) :
     ∃ y : K, IsIntegral ℤ y ∧
@@ -86,7 +87,7 @@ lemma small_lift [PlaceAPI] (d : ℕ) (x : FinEmb K p → K)
   · simpa only [Nat.cast_pow,log_pow] using arch
   · simpa only [Nat.cast_pow,norm_pow,cp_norm_p] using aim v
 
-lemma small_lift_matrix [PlaceAPI] {I J : Type*} [Finite I] [Finite J] [Nonempty J]
+lemma small_lift_matrix {I J : Type*} [Finite I] [Finite J] [Nonempty J]
     (d : ℕ) (X : FinEmb K p → Matrix I J K)
     (h : ∀ (v : FinEmb K p) i j, ‖v (X v i j)‖ ≤ 1)
     (hx : ∀ v w : FinEmb K p, (∀ a, ‖v a‖ = ‖w a‖) → X v = X w) :

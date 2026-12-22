@@ -21,7 +21,6 @@ set_option synthInstance.maxSize 4096
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (a : Game k I)
-variable [Soundness]
 
 abbrev Strategy := a.D → k.space.Sub
 
@@ -40,7 +39,6 @@ def hot (P : a.Strategy) :=
   a.avg (fun d => a.b.flash (a.masks g d) c (P d)) - a.penalty P
 
 section
-omit [Soundness]
 
 theorem penalty_nonneg {P} (p : Legal P) : 0 ≤ a.penalty P := by
   apply Finset.sum_nonneg

@@ -53,7 +53,6 @@ lemma echo_near (hq : Near q a) (hr : Near r b)
 
 end Pas
 namespace Assembly.Cab
-variable [PlaceAPI]
 variable {z : Archive}
 variable {F : Cab z} {s : Slot} {p : HPrime} {q r : HParam}
 variable {a b : Param} {x : ℝ} {k : ℤˢ}

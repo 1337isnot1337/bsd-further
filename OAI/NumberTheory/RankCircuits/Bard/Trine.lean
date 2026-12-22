@@ -14,7 +14,7 @@ open Square NSA Growth Igneous Tally
 namespace MW.Rotor
 open HX HX.Obj Cabinet
 open scoped Square.CastFees
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} {R : Rotor C S}
 
 namespace Trine

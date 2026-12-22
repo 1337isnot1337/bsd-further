@@ -85,9 +85,6 @@ theorem _root_.OAI.NumberTheory.RankCircuits.HX.Obj.Flag.On.mod_cut_of_upper
   rw [Grain.mass_eq] at mi
   rtrop only [mi, hw i, mb, lo, hi]
 
-variable [Soundness]
-
-omit [Soundness] in
 theorem mod_tax {s : Slot} {m : Scale} (h : s.Mod m) : m.Mod (k.tax s) := by xtrop only [h]
 
 theorem paidFlag_of_on {s : Slot} (hs : s.Good k.f) {T : Grain z.G}

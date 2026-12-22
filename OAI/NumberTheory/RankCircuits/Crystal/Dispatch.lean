@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Carpool
@@ -48,7 +49,6 @@ private lemma rev {x a} (h : (z.Pool s).Reads x a)
   rw [mul_comm, ← div_le_iff₀ (z.Pool s).pos] at e
   rtrop [h,(z.Pool s).le]
 
-variable [PlaceAPI]
 variable {x y : (z.stageView s).Pt} {x' y' : (z.Pool s).Pt}
 open Tally
 variable {u : Roving z.E} {c : gS.R}

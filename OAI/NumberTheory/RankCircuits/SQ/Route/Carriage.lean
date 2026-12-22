@@ -117,7 +117,7 @@ abbrev see (a) := (c.state a).view
 @[legal] theorem legal_upper : Legal c.upper := c.r_ok
 @[legal] theorem legal_see : Legal c.see := c.view_ok
 
-variable [z.G.Small J] [k.g.Small J] [Soundness]
+variable [z.G.Small J] [k.g.Small J]
 variable (lx : Legal X)
 include lx
 
@@ -157,7 +157,7 @@ theorem cost {U V} (pu : k.PaidFlag (q.s i) U)
 end Carriage
 
 namespace Run
-variable [Soundness] (u : q.Run) (d : I → q.game.D)
+variable (u : q.Run) (d : I → q.game.D)
 variable (A : q.Template i) (B : q.Template j)
 variable (c : q.Carriage i p X) (e : q.Carriage j p X)
 
@@ -173,14 +173,13 @@ def cargo (r) :=
     ((c.see a).map A.base) ((e.see a).map B.base)
     ((c.see a).map A.foot) ((e.see a).map B.foot))
 
-variable [k.g.Small J] [Tight] (lx : Legal X)
+variable [k.g.Small J] (lx : Legal X)
 include lx
 variable (pd : u.Paid) (apart : q.group i ≠ q.group j)
 variable (sync : ∀ a, (c.state a).feed = (e.state a).feed)
 
 include pd
 
-omit [Tight] in
 private theorem error_sum :
     Scale.sum (fun a => u.starError d A (c.see a)) ≤ₐ[k.g.v]
       (c.depth * u.loss d A).val := by

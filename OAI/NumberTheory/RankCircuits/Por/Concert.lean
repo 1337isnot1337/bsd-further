@@ -31,7 +31,7 @@ lemma span_mul {x y ε} (X : Size x ε) {t : ℝ} (z : HasSt y t) :
 open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
 
-variable [PlaceAPI]
+variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}
 
 namespace Stage

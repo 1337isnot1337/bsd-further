@@ -16,7 +16,7 @@ variable (C : Cabinet)
 
 open HX HX.Obj
 
-variable {C} [PlaceAPI] {s : Slot} (l : C.z.Live s)
+variable {C} {s : Slot} (l : C.z.Live s)
   {X : (C.z.X s).Flag} {u v : C.Line}
 
 include l
