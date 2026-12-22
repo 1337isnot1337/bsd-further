@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.AR.Boolean
+public import OAI.NumberTheory.HeckeWeil.AR.TileScore
 public import OAI.NumberTheory.HeckeWeil.AR.Chain
 public import OAI.NumberTheory.HeckeWeil.AR.CutProof
 
