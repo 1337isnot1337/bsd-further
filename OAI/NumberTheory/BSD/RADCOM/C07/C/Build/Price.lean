@@ -352,13 +352,12 @@ lemma kernel (hc : Above b c) (hm : MeasurableSet m) (g : T.E.dyadic) :
 end Good
 end PortBuild
 
-public theorem priceTheory
-    [EvalTheory] [Pen.Laws] [Coh.MarkerAPI] [Coh.HJetAPI]
+public theorem Setup.hasPorts [EvalTheory] {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled] {P : GoodSet} [W.RRegular P]
+    [Pen.Laws] [Coh.MarkerAPI] [Coh.HJetAPI]
     [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
-    [PhaseV.CalibrationTheory] [EvalFlatTheory] : PriceTheory where
-  setup Γ := by
-    constructor
-    intro s hs B z hz
+    [PhaseV.CalibrationTheory] [EvalFlatTheory] (Γ : Setup T W P) : Γ.HasPorts where
+  offer {s} hs B {z} hz := by
     filter_upwards [PortBuild.eventually_price B] with b hb
     have h : PortBuild.Good s B z b := ⟨hs,hz,hb.1,hb.2⟩
     exact ⟨h.port, fun _ => h.port_valid, h.small, fun hc _ => h.kernel hc⟩

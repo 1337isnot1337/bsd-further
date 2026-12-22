@@ -333,7 +333,7 @@ END {
 }
 ' "$work/packets" > "$work/bank"
 # Derive each new list of inputs from the old providers. Reject extra or missing inputs.
-echo "Expanding local proofs for unary covers, C06, the C09 volume laws, C07 (batch and raw proof), C11 (stage and moments), C13 and the C15 stage."
+echo "Expanding local proofs for unary covers, C06, the C09 volume laws, C07 (batch, raw proof and crossing), C11 (stage and moments), C13 and the C15 stage."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -400,6 +400,13 @@ BEGIN {
   order["C07.RawThm"] = "Trials.BatchService C06.Transfer.Unfreeze PacketRF.VMarkSeed Trials.Decoder " \
     "WallDetTheory PhaseV.CalibrationTheory PhaseRF.MoveTheory PhaseRF.LocalTheory " \
     "PhaseRF.BridgeTheory Trials.SeparatorThm"
+  # The crossing rotation uses its horizontal, bench, price, shuttle, motor and support theorems directly.
+  n=split("Braid.HorizontalTheory Braid.BenchTheory Braid.PriceTheory Braid.VerticalTheory " \
+    "Braid.MotorTheory PhaseRF.SupportTheory", crossing, " ")
+  for (i=1; i<=n; i++) expand[crossing[i]]=1
+  order["PhaseV.CrossingTheory"] = "EvalTheory Coh.MarkerAPI Coh.HWallsAPI Coh.HJetAPI Tower.BaseMultAPI " \
+    "LitMult.Arithmetic Pen.Laws EvalFlatTheory VMark.JointTheory VMark.PECTheory PhaseV.MaskTheory " \
+    "PhaseV.CalibrationTheory VMark.VerticalTheory PhaseRF.BridgeTheory PhaseRF.LocalTheory Eul.GramTheory"
   # Expand assignment, comparison, padding and the moment and frame arguments at their callers.
   n=split("C11.AssignTheorem C11.GrAssign.UnaryService C11.MomentTheorem C11.DToE " \
     "Deg.CompareSheet Deg.CompareLimit Deg.CompareCalls C11.PowerRealService Realize.SplitService", local11, " ")
@@ -508,7 +515,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=76 || decks!=1 || changed!=18) exit 1 }
+END { if (removed!=82 || decks!=1 || changed!=19) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,

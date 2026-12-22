@@ -231,15 +231,9 @@ import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.SeedProof
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.FrameProof
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Assembly
-import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Motor
-import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Price
-import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Vertical
-import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Proof
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.BridgeProof
 import OAI.NumberTheory.BSD.RADCOM.C07.C.RF.Build
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Main
-import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Service
-import OAI.NumberTheory.BSD.RADCOM.C07.C.Triple.Wall
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Proof
 import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Move
@@ -813,10 +807,9 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
     PhaseV.provideCalibrationTheory Join.PhaseV.MaskTheory Eul.gramTheory
     PhaseRF.moveTheory PhaseRF.localTheory PhaseRF.bridgeTheory Trials.separation
     Join.PhaseRF.KernelTheory Join.SlotTheory Join.PhaseRF.PrSlotTheory Braid.crossingTheory
-    Braid.HTriple.horizontalTheory Join.Coh.MarkerAPI Join.Coh.HWallsAPI Join.Tower.BaseMultAPI
-    Join.LitMult.Arithmetic Coh.Place.Evaluation.evalFlat Join.Coh.HJetAPI Braid.benchTheory
-    Braid.priceTheory Join.VMark.JointTheory Join.VMark.PECTheory Braid.Setup.Pin.verticalTheory
-    VMark.verticalTheory Pen.steps Braid.motor PhaseRF.support_service PhaseV.RebaseTheory.built
+    Join.Coh.MarkerAPI Join.Coh.HWallsAPI Join.Coh.HJetAPI Join.Tower.BaseMultAPI
+    Join.LitMult.Arithmetic Coh.Place.Evaluation.evalFlat Join.VMark.JointTheory
+    Join.VMark.PECTheory VMark.verticalTheory Pen.steps PhaseV.RebaseTheory.built
     Rot.unaryTheory Coh.nSatTheory Join.Coh.Limit.Theory Join.Coh.Limit.DiagTheory
     Join.Coh.ReturnTheory Rot.rfRotation PhaseV.Move.spectator PhaseV.Move.operation
     ST.Coset.provide ST.cheapProof Join.ST.UpgradeService ST.finish Join.PhaseRF.PushThm

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Task
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Select
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
@@ -171,9 +171,11 @@ end OAI.NumberTheory.BSD.RADCOM.PhaseRF.Support
 
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 
-public theorem support_service [EvalTheory] [LocalTheory] : SupportTheory where
-  rotations t := by
-    obtain ⟨R,h,b⟩ := Support.select t
-    exact ⟨R,h,fun f ↦ Support.transport (t.valid f) (b f)⟩
+/-- One rotation transports every phase in a tested family. -/
+public theorem Tested.exists_rotation [EvalTheory] [LocalTheory] {W : Coh} [W.Here] {P : GoodSet}
+    {tr : Nat.Primes → ℤ} {c : ℕ → PhaseRF W P ⊤ → Prop} (t : Tested tr c)
+    : ∃ R : Rotation (W.evalBase P) ⊤, R.Trace tr ∧ ∀ {i F}, c i F → F.Transport R := by
+  obtain ⟨R, h, b⟩ := Support.select t
+  exact ⟨R, h, fun f ↦ Support.transport (t.valid f) (b f)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

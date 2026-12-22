@@ -207,9 +207,8 @@ lemma strung [PhaseRF.LocalTheory] : s.Strung where
 
 end Valid
 
-public theorem verticalTheory
-    [EvalFlatTheory] [VMark.VerticalTheory] [PhaseRF.BridgeTheory] [PhaseRF.LocalTheory] :
-    VerticalTheory where
-  setup _ := shuttle_of_strung (fun _ h => h.strung)
+public theorem hasShuttle [EvalFlatTheory] [VMark.VerticalTheory] [W.TorComplete]
+    [PhaseRF.BridgeTheory] [PhaseRF.LocalTheory] (ports : Γ.HasPorts) : Γ.HasShuttle :=
+  shuttle_of_strung (fun _ h => h.strung) ports
 
 end OAI.NumberTheory.BSD.RADCOM.Braid.Setup.Pin
