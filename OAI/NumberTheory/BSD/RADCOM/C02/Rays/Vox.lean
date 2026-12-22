@@ -53,8 +53,6 @@ def tensor (x : Line p α) (y : Line p β) : Line p (α × β) := fun t => (x t)
 
 variable {σ : Type} [Fintype σ]
 
-def many (x : σ → Line p α) : Line p α := fun t => Flight.pi (fun i => x i t)
-
 def copies (σ : Type) [Fintype σ] (x : Line p α) : Line p (σ → α) := fun t =>
   Flight.pack (fun _ => x t)
 

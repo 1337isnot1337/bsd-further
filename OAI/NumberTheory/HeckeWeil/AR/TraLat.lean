@@ -116,10 +116,6 @@ lemma proj_mono (D : Tits X) : Monotone (proj D) :=
 lemma slide_mono (s : ℝ) : Monotone (fun a : Tra D => slide a s) :=
   fun a b h => inf_eq_left.mp (by rw [← slide_inf, inf_eq_left.mpr h])
 
-lemma Lim.gap (hp : Lim p a) (hq : Lim q b) :
-    Tendsto (fun t => gap (p t) (q t)) atTop (𝓝 (gap a b)) :=
-  hp.len_diff (hp.inf hq)
-
 end
 
 end Tra

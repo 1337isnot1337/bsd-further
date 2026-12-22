@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -160,11 +161,6 @@ lemma within {l r} (hl : ∀ i, l ≤ f i) (hr : ∀ i, f i ≤ r) : Y.Within l 
 
 lemma box {r} (hr : ∀ i, |f i| ≤ r) : Y.box r :=
   h.within hb (fun i => (abs_le.mp (hr i)).1) (fun i => (abs_le.mp (hr i)).2)
-
-lemma on {s : Grain G} (hs : ∀ i, f i ∈ s) : Y.On s where
-  le k := by rw [h _, h _]; exact hb.patch_le (fun i => k _ (hs i))
-  full k := (h _).trans (hb.patch_top fun i => k _ (hs i))
-  empty k := (h _).trans (hb.patch_bot fun i => k _ (hs i))
 
 lemma image {P} (k : b.Striped g Z) (okP : ok P) (fit : Fits P f g) (t) :
     (b.seat P).image (Y.cut t) ≤ Z.cut t := by

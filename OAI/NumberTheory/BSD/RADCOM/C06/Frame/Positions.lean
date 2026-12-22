@@ -56,7 +56,6 @@ def recopy (f : ℕ → ℕ) (x : Pos) : Pos := ⟨f x.copy, x.src, x.n⟩
 @[simp] lemma src_recopy (f) (x : Pos) : (recopy f x).src = x.src := rfl
 @[simp] lemma n_recopy (f) (x : Pos) : (recopy f x).n = x.n := rfl
 @[simp] lemma recopy_id : recopy id = id := rfl
-lemma recopy_comp (f g) : recopy (g ∘ f) = recopy g ∘ recopy f := rfl
 
 lemma recopy_injective {f : ℕ → ℕ} (h : Injective f) : Injective (recopy f) := by
   intro x y he

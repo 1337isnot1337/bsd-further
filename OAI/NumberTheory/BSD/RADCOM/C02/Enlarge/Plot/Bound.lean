@@ -115,9 +115,6 @@ lemma display_only (I : Slots) (i : I) (x y : p.web X) :
   funext j; unfold Slots.only
   split <;> rfl
 
-lemma display_inf (x y : p.web X) : display (x ⊓ y) = display x ⊓ display y := rfl
-lemma display_sup (x y : p.web X) : display (x ⊔ y) = display x ⊔ display y := rfl
-
 lemma mix_only (I : Slots) (g : I.GLQ) (i j : I) (hg : I.Single g i j)
     (x u : p.web X) (h : u ≤ x) :
     mix I g (stack I (I.only i x u)) = stack I (I.only j x u) := by

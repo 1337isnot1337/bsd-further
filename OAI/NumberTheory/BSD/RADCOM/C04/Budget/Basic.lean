@@ -107,13 +107,6 @@ theorem Law.add (hb : Law b) (hc : Law c) : Law (fun t => b t + c t) where
     exact add_le_add (hb.submod t u) (hc.submod t u)
   cover i t := by rw [hb.cover, hc.cover]
 
-theorem Law.mul (hb : Law b) {r : ℝ} (hr : 0 ≤ r) : Law (fun t => r * b t) where
-  bot := by rw [hb.bot, mul_zero]
-  submod t u := by
-    rw [← mul_add, ← mul_add]
-    exact mul_le_mul_of_nonneg_left (hb.submod t u) hr
-  cover i t := by rw [hb.cover]
-
 theorem Law.sum {K : Type*} (s : Finset K) {d : K → Term I J → ℝ} (hd : ∀ k ∈ s, Law (d k))
     : Law (fun t => ∑ k ∈ s, d k t) where
   bot := Finset.sum_eq_zero (fun k hk => (hd k hk).bot)
@@ -121,10 +114,6 @@ theorem Law.sum {K : Type*} (s : Finset K) {d : K → Term I J → ℝ} (hd : �
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     exact Finset.sum_le_sum fun k hk => (hd k hk).submod t u
   cover i t := Finset.sum_congr rfl (fun k hk => (hd k hk).cover i t)
-
-variable (b c) in
-theorem defect_add (i : I) : defect (fun t => b t + c t) i = defect b i + defect c i := by
-  rw [defect, defect, defect, Finset.sum_add_distrib, add_sub_add_comm]
 
 theorem defect_sum {K : Type*} (s : Finset K) (d : K → Term I J → ℝ) (i : I)
     : defect (fun t => ∑ k ∈ s, d k t) i = ∑ k ∈ s, defect (d k) i := by

@@ -192,13 +192,6 @@ theorem proj_mul_adj_pairing (h : m ≤ n) : p.proj true m * (p.pairing n).adj =
 theorem proj_mul_adj_pairing_eq_zero (m n) : p.proj false m * (p.pairing n).adj = 0 := by
   rw [pairing, QMat.adj_mul, ← QMat.mul_assoc, hp.proj_mul_adj_of_ne (by decide), QMat.zero_mul]
 
-theorem pairing_mul_adj_proj (h : m ≤ n)
-    : p.pairing n * (p.proj true m).adj = (p.proj false m).adj := by
-  rw [← hp.proj_mul_adj_pairing h, QMat.adj_mul, QMat.adj_adj]
-
-theorem pairing_mul_adj_proj_eq_zero (n m) : p.pairing n * (p.proj false m).adj = 0 := by
-  rw [pairing, QMat.mul_assoc, hp.proj_mul_adj_of_ne (by decide), QMat.mul_zero]
-
 theorem proj_mul_form (c) (h : m ≤ n) : p.proj c m * (p.form n).mat = p.proj (!c) m := by
   rw [mat_form, QMat.mul_add]
   cases c
@@ -213,17 +206,6 @@ theorem pairing_mul_adj (n)
 theorem diagId_axes (n)
     : QMat.diagId (p.axes n) = QMat.diagId (p.axisSet false n) + QMat.diagId (p.axisSet true n) :=
   congrArg HMat.mat (HMat.diagId_union (hp.disjoint_axisSet (by decide : false ≠ true) n n))
-
-theorem diagId_mul_pairing (h : m ≤ n) : QMat.diagId (p.axes m) * p.pairing n = p.pairing m := by
-  rw [hp.diagId_axes, ← hp.adj_mul_proj, ← hp.adj_mul_proj, QMat.add_mul, QMat.mul_assoc,
-    QMat.mul_assoc, hp.proj_mul_pairing h, hp.proj_mul_pairing_eq_zero, QMat.mul_zero, add_zero]
-  rfl
-
-theorem pairing_mul_diagId (h : m ≤ n) : p.pairing n * QMat.diagId (p.axes m) = p.pairing m := by
-  rw [hp.diagId_axes, ← hp.adj_mul_proj, ← hp.adj_mul_proj, QMat.mul_add, ← QMat.mul_assoc,
-    ← QMat.mul_assoc (p.pairing n) (p.proj true m).adj, hp.pairing_mul_adj_proj_eq_zero,
-    hp.pairing_mul_adj_proj h, QMat.zero_mul, zero_add]
-  rfl
 
 theorem form_mul_form (h : m ≤ n) : (p.form m).mat * (p.form n).mat = QMat.diagId (p.axes m) := by
   rw [mat_form, pairing, QMat.add_mul, QMat.adj_mul, QMat.adj_adj, QMat.mul_assoc, QMat.mul_assoc,

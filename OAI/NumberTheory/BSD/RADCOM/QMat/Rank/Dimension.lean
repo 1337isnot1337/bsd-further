@@ -211,14 +211,6 @@ theorem RowLE.symm_of_rank_le (h : A.RowLE B) (hle : B.rank ≤ A.rank) : B.RowL
   exact (Submodule.eq_of_le_of_finrank_le h.space_le
     (by rw [finrank_rowSpace, finrank_rowSpace]; omega)).ge
 
-theorem rank_le_card_col [Finite κ] (A : QMat ι κ) : A.rank ≤ Nat.card κ :=
-  (rowLE_one A).rank_le.trans_eq rank_one
-
-theorem rank_eq_card_col_iff [Finite κ] : A.rank = Nat.card κ ↔ A.IsFullCol := ⟨
-  fun h => ((rowLE_one A).symm_of_rank_le (by rw [rank_one, h])).isFullCol isFullCol_one,
-  IsFullCol.rank_eq
-⟩
-
 theorem rank_row {v : QRow κ} (hv : v ≠ 0) : v.rank = 1 := by
   rw [(isFullRow_row.mpr hv).rank_eq]; simp
 

@@ -56,14 +56,5 @@ structure UltraLink (l : F.UPLink) (d : ∀ i, Chart (w i).columnShell V) (c : C
   relax {m} {a : ∀ i, (w i).Col} {A : W.Col} (h : l.Col m a A)
     : Deg.VRelax U m.Cut (fun i => (d i).D (a i)) (c.D A)
 
-variable [Nonempty V]
-
-opaque ultraChoice (l : F.UPLink) (d : ∀ i, Chart (l.src i).columnShell V)
-    : {c : Chart l.tgt.columnShell V
-      // (∃ c : Chart l.tgt.columnShell V, UltraLink l d c) → UltraLink l d c} := by
-  have : Nonempty (Chart l.tgt.columnShell V) :=
-    ⟨⟨fun _ => ⟨fun _ => False, fun _ => Classical.ofNonempty⟩⟩⟩
-  exact ⟨Classical.epsilon (UltraLink l d), fun h => Classical.epsilon_spec h⟩
-
 end Chart
 end OAI.NumberTheory.BSD.RADCOM

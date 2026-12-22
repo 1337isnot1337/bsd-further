@@ -93,15 +93,6 @@ theorem prod
     simp only [Finset.prod_insert hi]
     exact (hg i (by simp)).mul (ih (fun j hj ↦ hg j (Finset.mem_insert_of_mem hj)))
 
-theorem avg_mono_ae {f g : X → ℝ} (hf : HasMom μ f) (hg : HasMom μ g) (h : f ≤ᵐ[μ] g)
-    : avg μ f ≤ avg μ g := by
-  rw [avg_eq hf.integrable, avg_eq hg.integrable]
-  exact integral_mono_ae hf.integrable hg.integrable h
-
-theorem avg_mono {f g : X → ℝ} (hf : HasMom μ f) (hg : HasMom μ g) (h : ∀ x, f x ≤ g x)
-    : avg μ f ≤ avg μ g :=
-  hf.avg_mono_ae hg (Eventually.of_forall h)
-
 @[fun_prop]
 theorem id [PseudoMetricSpace X] [Zero X] [Nice μ] : HasMom μ (fun x ↦ x) where
   stronglyMeasurable := by

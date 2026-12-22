@@ -130,29 +130,4 @@ lemma kernel_eq_sum (f : PPIdx → ℝ) (d : ℝ) (s : Finset PPIdx)
     rw [tent_eq_zero (not_lt.mp (mt (patch_mem_of_small S (hs q hm)) hn))]
     simp
 
-lemma kernel_eq_near (f : PPIdx → ℝ) {d d' : ℝ} (hd : |d - d'| ≤ 1 / 2) :
-    kernel S f d = ∑ q ∈ patch S d', weight q * tent (d - shift q) * f q := by
-  apply kernel_eq_sum _ _ _ _ (fun q h => ((mem_patch S).mp h).1)
-  intro q hp h
-  refine (mem_patch S).mpr ⟨hp, ?_⟩
-  rw [abs_lt] at h
-  rw [abs_le] at hd ⊢
-  constructor <;> linarith [width_lt_half]
-
-lemma continuous_kernel (f : PPIdx → ℝ) : Continuous (kernel S f) := by
-  refine continuous_iff_continuousAt.mpr fun d => ?_
-  refine ContinuousAt.congr (f := fun x =>
-    ∑ q ∈ patch S d, weight q * tent (x - shift q) * f q) ?_ ?_
-  · unfold tent
-    fun_prop
-  · filter_upwards [Metric.ball_mem_nhds d (show (0:ℝ) < 1/2 by norm_num)] with x h
-    rw [Metric.mem_ball, Real.dist_eq] at h
-    exact (kernel_eq_near S f h.le).symm
-
-lemma continuous_Z : Continuous (Z S) :=
-  (continuous_kernel _ _).sub (by fun_prop)
-
-lemma continuous_K (θ : Nat.Primes → ℝ) : Continuous (K S θ) :=
-  continuous_kernel _ _
-
 end OAI.NumberTheory.RankCircuits.Window

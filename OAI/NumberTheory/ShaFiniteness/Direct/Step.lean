@@ -34,9 +34,4 @@ lemma Fits.grF {b : Blocks L ι} {x} (hx : b.Fits x) : b.grF x = x :=
 lemma dist_sq_grF (x y : F L) : dist (b.grF x) (b.grF y) ^ 2 ≤ dist x y ^ 2 :=
   (b.grade_grade.toPush.dist_push_sq_le x y).trans_eq (one_mul _)
 
-variable (s : ι → ℝ) (T : F L → F L)
-
-/-- One descent step with offset `s`. -/
-def step (x : F L) := b.add (b.grF (halfChord (b.add x s) (T (b.add x s)))) (-s)
-
 end OAI.NumberTheory.ShaFiniteness.Blocks
