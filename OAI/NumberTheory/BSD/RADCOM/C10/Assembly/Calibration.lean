@@ -25,7 +25,7 @@ variable {s : Kit} {G : Sheet} {Φ : s.N.Map G} [G.Tensor] [G.Rectangle] [G.Leng
 variable (g : Gallery Φ)
 open C11 Variation Assembly
 
-variable [s.Law] [s.CostLimit] [s.EndpointLaw]
+variable [s.Law]
 variable [G.Complete] [G.PureRects] [G.Linear KB] {gd : Guard G}
 
 namespace Frame
@@ -79,7 +79,7 @@ public theorem oneSide
 end Frame
 
 variable [s.N.FullScale] [G.Ab] [G.ProductLength]
-variable [Φ.Total] [Φ.Rect] [Φ.LengthPreserving] [s.Var]
+variable [Φ.Total] [Φ.Rect] [Φ.LengthPreserving]
 
 public theorem audit (gate : g.S.Gateway s.beta gd) : Audit G s.beta g.d.P := by
   obtain ⟨X, hX⟩ := s.N.exists_rk_eq (inv_pos.mpr g.laws.m_pos).le

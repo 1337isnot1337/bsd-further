@@ -92,7 +92,7 @@ lemma length (h : Ideal L T d) {w} (hw : T.width = max w 0) (l r) :
   rw [inf_eq_right.mpr (h.clear l r).reg.le] at t
   exact t.trans u
 
-variable [L.Ready] [C08.AlgebraTheory]
+variable [L.Ready]
 
 lemma transfer (h : Ideal L T d) {S} (e : TapeIso T S)
     (hT : T.Basic) (hS : S.Basic) (hw : T.width = S.width) :

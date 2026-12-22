@@ -17,7 +17,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Dual
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag C11
 
-variable [Transfer.IntervalTheorems] [BareTheory.{1}] [Coh.ChartTheory]
+variable [BareTheory.{1}] [Coh.ChartTheory]
 
 namespace Engine
 

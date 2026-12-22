@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Site.Budget
 import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Profile
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
 
 /-!
 # Noise score
@@ -126,7 +127,7 @@ theorem score_eq_of_flat
     exact ht.eventually h
   simp [score_eq, hz]
 
-theorem score_le [s.FirstVar] {A} (hA : g.Shows C y A)
+theorem score_le {A} (hA : g.Shows C y A)
     : g.score a y A ≤ ((g.S.read a y).q A).tr - g.center D * len A := by
   obtain ⟨t, rfl⟩ := hA
   rw [score_eq, HMat.tr_fintype]
@@ -136,7 +137,7 @@ theorem score_le [s.FirstVar] {A} (hA : g.Shows C y A)
   refine le_of_forall_gt_imp_ge_of_dense fun r hr =>
     le_of_tendsto (g.deriv a y t i).tendsto_slope_zero_right ?_
   let j : Unit → QCol D := fun _ => QMat.unitCol i
-  filter_upwards [(g.stage a y).slope_upper (g.stage a y).zero_mem_dom t j
+  filter_upwards [(g.stage a y).slope_upper j (g.stage a y).zero_mem_dom t
     (r := r) (by simpa [j] using hr), self_mem_nhdsWithin] with c hc hc0
   rw [smul_eq_mul, inv_mul_le_iff₀ (show 0 < c from hc0)]
   simpa [j] using hc
@@ -147,7 +148,7 @@ variable
 variable (h : g.Paint a y p w e)
 include h
 
-theorem score_hi [s.CostLimit] [s.EndpointLaw] : g.score a y e.hi = -(g.center D * len e.hi) := by
+theorem score_hi : g.score a y e.hi = -(g.center D * len e.hi) := by
   obtain ⟨v, hv, rfl⟩ := h
   exact g.score_eq_of_flat a y _ ((hv.profile g.laws).near.mono fun _ hh => hh.rankT)
 

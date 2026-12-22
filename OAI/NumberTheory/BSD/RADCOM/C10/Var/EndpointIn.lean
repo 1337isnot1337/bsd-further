@@ -39,9 +39,4 @@ structure EndpointOut (S : Stage s Ω a) (K T : S.Tpl) (M : HMat D → HMat D) :
   reg : Hess.Reg (S.mass K T)
   grad : ∀ᶠ Z in 𝓝 0, ∀ Y, fderiv ℝ (S.mass K T) Z Y = ⟪M Z, Y⟫
 
-class Kit.EndpointLaw (s : Kit) : Prop where
-  out
-    {Ω : Samples} {D C : Type} [Finite D] [Finite C] {a : D → C} {S : Stage s Ω a} {K T : S.Tpl} {M}
-    : EndpointIn S K T M → EndpointOut S K T M
-
 end OAI.NumberTheory.BSD.RADCOM.C10

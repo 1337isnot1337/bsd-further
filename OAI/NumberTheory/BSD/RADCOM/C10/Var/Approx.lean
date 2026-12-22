@@ -46,7 +46,7 @@ lemma Approx.lift {X p} (h : w.Approx U i X p)
    h.cut.congr (fun n => (he n _).symm),
    h.degree.congr (fun n => (w.sigma_lift hU (e n) _).symm)⟩
 
-variable [s.FirstVar] [s.PosReturn] [Finite C]
+variable [Finite C]
 
 lemma exists_approx {X} (h : w.v.Reg X) :
     ∃ i p, w.Approx U i X p := by
@@ -126,8 +126,6 @@ lemma nodes_of_approx (F : ∀ n, w.frame (i n)) (hK : w.Approx U i (B ⊥) (fun
   exact ⟨fun n k => (f k n).1,
     fun n => ⟨fun _ _ hxy => mono hxy n, congrArg (fun y : Y => (y n).1) bot,
       congrArg (fun y : Y => (y n).1) top⟩, fun k => ok k (Set.mem_univ _)⟩
-
-variable [s.EndpointLaw]
 
 lemma approx_nodes {ι : Type*} [Finite ι] {x : ι → G.Cut} (hx : ∀ a, w.v.Reg (x a))
     {k : w.r.Idx} (F : w.frame k)

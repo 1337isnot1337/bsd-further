@@ -82,7 +82,7 @@ public theorem hinge_joint (R : Type) [Fintype R] [Nonempty R]
 
 namespace Hinge
 variable {g} {a : D ↪ C} {y : Φ.Link} {e : Ends (g.Tpl C y)} {M}
-variable [Nonempty C] [Nonempty D] [s.Law] [s.CostLimit]
+variable [Nonempty C] [Nonempty D] [s.Law]
 variable (h : g.Hinge a y e M)
 local notation "K" => Ends.lo (g.ends y e)
 local notation "T" => Ends.hi (g.ends y e)
@@ -140,7 +140,7 @@ end
 end Hinge
 
 public section
-variable [s.Law] [s.CostLimit]
+variable [s.Law]
 variable (x : QCol Bool)
 
 theorem pairSlope_mass : (g.pairSlope x).mass = g.d.m :=

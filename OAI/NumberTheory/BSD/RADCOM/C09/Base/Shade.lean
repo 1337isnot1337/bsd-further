@@ -5,9 +5,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Link
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Statement
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Pan
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
 import OAI.NumberTheory.BSD.RADCOM.C09.Base.Basic
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 
@@ -37,7 +37,7 @@ private lemma early [FreeUl U] : Tendsto (shift G) U Z.early :=
   (Z.tendsto_tau_neg_early.comp tendsto_natCast_atTop_atTop).mono_left (FreeUl.le_atTop U)
 
 private lemma obtain_shift [FreeUl U] (p : Pan W U)
-    [C08.CoreTheory] {R : Rotor W G} [R.Law]
+    {R : Rotor W G} [R.Law]
     {T : Kernel W G} (h : T.Normal R) (P : Profile G) :
     ∃ X, p.Rep (W.η.ob T.obj) (fun n => T.ker (P.rt (shift G n))) X ∧
       W.Clear (p.ret.c.ob T.obj) X := by
@@ -45,7 +45,7 @@ private lemma obtain_shift [FreeUl U] (p : Pan W U)
   simp only [← h.toInput.tr_ker]
   exact (h.toInput.core P).cheap.comp early
 
-private lemma obtain_rich [W.Monster] [Pan.Theory] [C08.CoreTheory]
+private lemma obtain_rich [W.Monster] [Pan.Theory]
     (U : Ultrafilter ℕ) [FreeUl U] [L.Ready]
     {R : Rotor W G} [R.Law] (h : L.Normal R) (hb : ∀ w, (L.base w).Normal R) :
     ∃ z, ∃ p : Pan W U, Rich {L with second := z} p := by
@@ -89,7 +89,7 @@ private lemma Rich.full (r : Rich L p) (c w) :
   simpa only [(L.basic c w).ker_zero] using r.kernel c w 0
 
 section Shaded
-variable [C08.CoreTheory] {R : Rotor W G} [R.Law]
+variable {R : Rotor W G} [R.Law]
 
 /-- Transfer arbitrary (nonempty) meets through finite operations. -/
 private lemma meets_through_shift {ι : Type} [Nonempty ι] {f g : ι → W.G.Cut}
@@ -182,7 +182,7 @@ private lemma early_mass (P Q : Profile G) :
   rw [hs, Profile.mass_add, Profile.mass_rt]
 
 private lemma Rich.mixed (r : Rich L p) [FreeUl U]
-    [W.Scaled] [C08.StarTheory.{0}] [C08.PriceTheory]
+    [W.Scaled]
     {R : Rotor W G} [R.Law] [R.HasTapes] (h : L.Normal R) :
     Mixed L := by
   intro ι _ c E hE F H
@@ -205,7 +205,7 @@ end Mixed
 
 /-- Volume and second-generation kernels from fixed tapes. -/
 public theorem exists_sky_link
-    [C08.StarTheory.{0}] [C08.PriceTheory] [C08.CoreTheory] [Pan.Theory]
+    [Pan.Theory]
     {W : Coh} [W.Core] [W.Scaled] [W.Dense] [W.Trimmed] [W.Monster]
     {G : QGroup} (hG : G.Full) (R : Rotor W G) [R.Law] [R.HasTapes]
     {a : ℕ} (ha : 0 < a) (hb : Energy.PacketBound a R.price.cost)

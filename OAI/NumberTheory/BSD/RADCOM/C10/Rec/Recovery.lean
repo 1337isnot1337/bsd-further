@@ -35,7 +35,7 @@ def Limit (r : Run s Ω a G.Cut) (A : G.Cut) (Q : HMat D) : Prop :=
 
 variable {r : Run s Ω a G.Cut} {Q : HMat D} {h : QCol D → Deg G.Cut ℝ}
 
-lemma Model.exists_limit [s.Law] [s.WingLift] [s.Freeze]
+lemma Model.exists_limit [s.Law]
     [Fintype D] [Nonempty D] [Finite C] (hr : r.Model h A)
     (ha : ∀ d, (h (unitCol d)).Reg A) :
     ∃ Q, r.Limit A Q ∧ ∑ d, (h (unitCol d)).deg A ≤ Q.tr := by
@@ -126,8 +126,6 @@ lemma Law.model (hr : r.Law R host) (ha : R.Visible A) : r.Model R.h A where
     obtain ⟨j, hij, e, he⟩ := hr.directed i k
     exact ⟨j, e.lift V, hij, by rw [he, dist_comm]; exact hd⟩
 
-variable [s.CostLimit]
-
 lemma Witness.bound {ε} (hw : r.Witness A Q ε) (hr : r.Model h A)
     (x) {t : ℝ} (ht : 0 ≤ t) :
     (h x).pinCost A t t ≤ -Q.quad x + t * ε := by
@@ -149,7 +147,7 @@ lemma Limit.minor (hl : r.Limit A Q) (hr : r.Model h A)
     (fun n => (hw n).bound hr x ht)
   simpa using hi
 
-variable [s.WingLift] [s.Freeze] [Finite D] [Nonempty D] [Finite C]
+variable [Finite D] [Nonempty D] [Finite C]
 
 lemma Model.exists_contact (hr : r.Model h A) (ha : ∀ d, (h (unitCol d)).Reg A) :
     ∃ Q, r.Limit A Q ∧ Contact (fun x => (h x).deg A) Q := by
@@ -172,7 +170,7 @@ lemma Model.complete (hr : r.Model h A) (ha : ∀ d, (h (unitCol d)).Reg A) :
   obtain ⟨Q', -, hc'⟩ := (hr.reprobe M).exists_contact (fun _ => hreg _)
   exact ⟨Q', hc'⟩
 
-lemma recovery (hr : r.Law R host) : r.Recovery R host := by
+public theorem Law.recovery (hr : r.Law R host) : r.Recovery R host := by
   have hq {A} (ha : R.OK A) :
       r.Limit A (R.q A) ∧ ∀ x, (R.q A).quad x = (R.h x).deg A := by
     obtain ⟨Q, hl, he⟩ := (hr.model ha.visible).complete (fun _ => ha.reg _)
@@ -203,9 +201,5 @@ lemma recovery (hr : r.Law R host) : r.Recovery R host := by
   exact (hs n).le_h (r.stage _).zero_mem_dom x
 
 end Run
-
-public theorem recoveryLaw (s : Kit) [s.Law] [s.FirstVar] [s.WingLift] : s.Recovery := by
-  have := freezeLaw s
-  exact ⟨Run.recovery⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10

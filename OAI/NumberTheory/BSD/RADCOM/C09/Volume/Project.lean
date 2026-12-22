@@ -24,11 +24,9 @@ variable {f : J ↪ ι} {g : K ↪ ι} {E : Edges ι (Profile G)} {q : ι → Pr
 section
 namespace Weaver.Link
 
-variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [C08.StarTheory.{0}] [TensorPressureTheory]
+variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [TensorPressureTheory]
 
 section
-
-variable [C08.RectangleTheory]
 
 lemma project_iris (h : L.Link R S) (hE : E.Lsc) (hq : ∀ i, (q i).Lsc)
     {p F : ι → Profile G} (hp : ∀ i, (p i).Lsc) (hf : ∀ i, ((q + F) i).Lsc)
@@ -141,7 +139,7 @@ lemma field_shades_block_add [L.Shaded] (E : Edges (ι ⊕ J) (Profile G))
 
 end Weaver.Cloth
 
-variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [C08.StarTheory.{0}] [TensorPressureTheory]
+variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [TensorPressureTheory]
 
 lemma Weaver.Link.internalRaw (h : L.Link R S) : S.InternalRaw := by
   have := h.ready

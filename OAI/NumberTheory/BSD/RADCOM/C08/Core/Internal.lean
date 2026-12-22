@@ -1,8 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.OutputDefs
 public import OAI.NumberTheory.BSD.RADCOM.ST.RotationFacts
+public import OAI.NumberTheory.BSD.RADCOM.C03.Core
 
 @[expose] public section
 noncomputable section

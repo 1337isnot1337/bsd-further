@@ -5,8 +5,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Side
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.CapGrid
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.CapTools
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.TensorLoss
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
 
@@ -27,7 +27,7 @@ open scoped Topology
 variable {W : Coh} [W.Core] {G : QGroup}
 variable {R : Rotor W G} {T S : Kernel W G}
 
-variable [R.ActionRules] [R.KernelRules]
+variable [R.Law]
 
 lemma early_gap (hT : T.Input R) {X : W.G.Cut} (hX : W.Visible T.obj X)
     (P : Profile G) :

@@ -1,15 +1,15 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Input
 
 namespace OAI.NumberTheory.BSD.RADCOM.C08
 
 public theorem phasePriceTheory
-    [EvalTheory] [PhaseRF.KernelTheory] [PhaseRF.InputThm] [CoreTheory] [PriceTheory]
+    [EvalTheory] [PhaseRF.KernelTheory] [PhaseRF.InputThm]
     : PhasePriceTheory where
   bridge {W} _ _ _ _ _ {F R} h := by
     have : R.rotor.Law := Rotation.rotor_law h.rotation_haar

@@ -10,6 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Mean
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
+import OAI.NumberTheory.BSD.RADCOM.C10.Var.Proof
 
 /-!
 # Variation on all words and columns
@@ -117,7 +118,6 @@ variable [Nonempty C] [Nonempty R]
 variable [s.Law] [G.Complete] [G.PureRects]
 
 section
-variable [s.CostLimit] [s.EndpointLaw] [s.Var]
 
 private theorem Paint.dual
     {D : Type} [Fintype D] [Nonempty D]
@@ -131,7 +131,7 @@ private theorem Paint.dual
   rw [← hv.hessian g.laws, ← hmass]
   obtain ⟨r, hr, hc⟩ := g.run_eval b y
   intro Y
-  exact Kit.Var.out hr hc (hv.profile g.laws) (by rw [hmass, g.driver_zero, hm]) hl hu
+  exact hr.dualVar hc (hv.profile g.laws) (by rw [hmass, g.driver_zero, hm]) hl hu
 
 end
 
@@ -147,8 +147,6 @@ public theorem sum : ∑ i, M.wt i = 1 := by
   exact h.slice.rk_obj.symm.trans (by rw [h.obj, h.rk])
 
 public theorem valid : M.Valid := ⟨h.paint.nonneg, by rw [finsum_eq_sum_of_fintype, h.sum]⟩
-
-variable [s.CostLimit] [s.EndpointLaw]
 
 private theorem nonneg : 0 ≤ g.d.P.mean M := by
   apply HMat.nonneg_iff.mpr
@@ -173,7 +171,7 @@ private theorem entry : g.S.Entry s.beta W a y t (g.d.P.mean M) where
   lower x := h.paint.lower x
   upper x := by rw [Kit.inv_beta]; exact h.paint.upper x
 
-variable [s.Var] [G.ProductLength] [Φ.Rect]
+variable [G.ProductLength] [Φ.Rect]
 
 open Slots in
 private theorem wordDual

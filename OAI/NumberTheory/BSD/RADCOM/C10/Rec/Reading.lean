@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Sorted
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.Pressure.PinLimit
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
 
 /-!
 # Reading degrees in runs
@@ -23,7 +24,7 @@ variable {s : Kit} [s.Law] {Ω : Samples} {D C : Type} {a : D → C}
 
 namespace Stage
 
-lemma Bare.le_h [s.CostLimit] {S : Stage s Ω a} {Z U x g}
+lemma Bare.le_h {S : Stage s Ω a} {Z U x g}
     (h : S.Bare Z U x g) (hZ : Z ∈ S.dom) : g ≤ S.h Z x U := by
   by_contra! hlt
   obtain ⟨f, hc, hr, ha⟩ := h _ hlt
@@ -32,7 +33,7 @@ lemma Bare.le_h [s.CostLimit] {S : Stage s Ω a} {Z U x g}
   exact MeasureTheory.integral_mono (Samples.integrable hc) (S.integrable_h hZ _ U)
     (fun ω => (hr ω).le_h (S.cov_legal hZ ω))
 
-lemma Strong.le_h [s.CostLimit] {S : Stage s Ω a} {Z U Q}
+lemma Strong.le_h {S : Stage s Ω a} {Z U Q}
     (h : S.Strong Z U Q) (hZ : Z ∈ S.dom) (x) :
     Q.quad x ≤ S.h Z x U :=
   (h.bare x).le_h hZ
@@ -68,7 +69,7 @@ lemma Law.pin (hr : r.Law R host)
   (r.contains_eval i).pin hr U x ht hv
 end
 
-variable [s.CostLimit] [LenZero L] [PseudoMetricSpace L] [DistRank L]
+variable [LenZero L] [PseudoMetricSpace L] [DistRank L]
 
 lemma Contains.reg_deg (h : r.Contains S f) (hr : r.Law R host) (U x) :
     (R.h x).Reg (f U) ∧ (R.h x).deg (f U) = S.h 0 x U := by

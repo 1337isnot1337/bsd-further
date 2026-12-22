@@ -112,7 +112,7 @@ private theorem mass (I : Type) [Fintype I] [Nonempty I]
     : (d.joint I).mass 0 = d.m ^ Fintype.card I :=
   d.p.r.high_mass_zero I _ _
 
-variable [s.FirstVar] [s.OfSky] [s.Calib]
+variable [s.OfSky] [s.Calib]
 
 private theorem first_integral (a)
     : (∫ ω, d.p.r.layer d.T d.η ω * d.p.n.first a ω ∂(d.p.r.Ω.power Bool).μ)
@@ -125,8 +125,6 @@ private theorem first (a) : d.readout (d.p.n.first a) = d.q.diagonal a := by
   rw [readout, d.first_integral, mul_div_cancel_left₀ _ d.m_pos.ne']
 
 section Hessian
-
-variable [s.EndpointLaw]
 
 private theorem reg (I : Type) [Fintype I] : Hess.Reg (d.joint I).mass :=
   d.p.reg (d.steadJoint I) d.pos d.le
@@ -236,7 +234,7 @@ private theorem budget
   · rw [hm, mul_assoc]
     exact (div_le_iff₀ (mul_pos (by positivity) d.m_pos)).mp ((le_max_right ..).trans hb.le)
 
-theorem sites [s.EndpointLaw] : ∃ v : Site s, v.Laws ∧ v.P.err = d.δ := by
+theorem sites : ∃ v : Site s, v.Laws ∧ v.P.err = d.δ := by
   obtain ⟨b, hb, hu⟩ := d.budget
   have hm : MemLp d.centered 2 d.p.r.Ω.μ := d.p.n.square.sub (memLp_const _)
   refine ⟨⟨d.p.r, d.pair, fun I _ _ => d.joint I, d.data, d.p.n.ξ, b⟩, ?_, rfl⟩

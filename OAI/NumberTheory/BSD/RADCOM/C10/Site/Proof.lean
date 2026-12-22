@@ -98,7 +98,7 @@ end Dial
 /-- Find intervals of positive length and extend them to arbitrarily many pairs
 with the same numerical data, to any prescribed precision. -/
 public theorem provideSites (s : Kit) [s.N.FullScale] [s.OfSky] [s.Calib]
-    [s.Law] [s.FirstVar] [s.EndpointLaw] : s.HasSites := by
+    [s.Law] : s.HasSites := by
   intro δ hd
   have ha : (0 : ℝ) < s.a := by exact_mod_cast s.pos
   obtain ⟨n, d, h⟩ := hit_pair s (ε := δ / (4 * s.a)) (by positivity)

@@ -3,10 +3,10 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Link
 public import OAI.NumberTheory.BSD.RADCOM.C03.Core
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Exhaust
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.ProbeCouple
@@ -38,7 +38,7 @@ lemma shrinkLaw (h : L.Link R S) : S.ShrinkLaw where
       (fun i j => (B i j).tendsto_profile_shrink)
       tendsto_const_nhds
 
-lemma focus [C08.CoreTheory] [C08.PriceTheory]
+lemma focus
     [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
     (h : L.Link R S) {w : ℝ} (hw : 0 < w) :
     ∃ F : ℕ → Profile G,
@@ -79,7 +79,6 @@ lemma focus [C08.CoreTheory] [C08.PriceTheory]
 
 /-- From section geometry to all raw numerical inequalities. -/
 public theorem laws
-    [C08.CoreTheory] [C08.PriceTheory] [C08.RectangleTheory] [C08.StarTheory.{0}]
     [TensorPressureTheory] [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
     (h : L.Link R S) : S.Laws := by
   have := h.shrinkLaw

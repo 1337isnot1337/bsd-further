@@ -1,12 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.FreezeLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Law
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Lift
+import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Freeze
 
 /-!
 # Strong witnesses
@@ -26,12 +28,12 @@ open Filter Topology
 
 variable {s : Kit} {Ω : Samples} {D C : Type} {a : D → C}
 section
-variable [s.Law] [s.WingLift] [s.Freeze] [Fintype D] [Nonempty D] [Finite C]
+variable [s.Law] [Fintype D] [Nonempty D] [Finite C]
 
 namespace Stage
 
 lemma exists_strong (S : Stage s Ω a) (U : S.Tpl)
-    {j : ℝ} {k : D → ℝ} (hj : 0 ≤ j) (hk : ∀ i, 0 ≤ k i)
+    {j : ℝ} {k : D → ℝ} (hk : ∀ i, 0 ≤ k i)
     (h : S.Ready U j k) {ε : ℝ} (hε : 0 < ε) :
     ∃ (T : Stage s Ω a) (e : S.Ext T) (V : T.Tpl) (Q : HMat D),
       T.Strong 0 V Q ∧ T.dist 0 V (e.lift U) ≤ j + ε ∧ -(∑ i, k i) - ε ≤ Q.tr := by
@@ -42,9 +44,9 @@ lemma exists_strong (S : Stage s Ω a) (U : S.Tpl)
     refine Eventually.and self_mem_nhdsWithin (nhdsWithin_le_nhds ?_)
     exact Eventually.and (gt_mem_nhds (half_pos hε))
       (hc.eventually (gt_mem_nhds (by simpa using hε)))
-  obtain ⟨T, e, V, hd, t, ht, hl⟩ := S.exists_wing U hj hk h hδ
+  obtain ⟨T, e, V, hd, t, ht, hl⟩ := S.exists_wing U h hδ
   have hL : 0 ≤ (∑ i, k i) + δ := add_nonneg (Finset.sum_nonneg fun i _ => hk i) hδ.le
-  obtain ⟨T', e', V', Q, hQ, htr, hd'⟩ := Kit.Freeze.freeze T V ht.1 hL hl hδ
+  obtain ⟨T', e', V', Q, hQ, htr, hd'⟩ := T.freeze V ht.1 hl hδ
   refine ⟨T', e.trans e', V', Q, hQ, ?_, by linarith only [hδ', htr]⟩
   rw [e.trans_lift]
   apply (T'.dist_triangle T'.zero_mem_dom _ (e'.lift V) _).trans
@@ -146,12 +148,12 @@ lemma Witness.nonpos (h : r.Witness A Q ε) : Q ≤ 0 :=
   h.nonpos
 
 lemma Model.exists_witness
-    [s.Law] [s.WingLift] [s.Freeze] [Fintype D] [Nonempty D] [Finite C]
+    [s.Law] [Fintype D] [Nonempty D] [Finite C]
     (hr : r.Model h A) (ha : ∀ d, (h (QMat.unitCol d)).Reg A) (hε : 0 < ε) :
     ∃ Q, r.Witness A Q ε ∧ (∑ d, (h (QMat.unitCol d)).deg A) - ε ≤ Q.tr := by
   have hε' : 0 < ε / 3 := by positivity
   obtain ⟨i, U, -, hd⟩ := hr.fine hr.nonempty.some hε'
-  obtain ⟨T, e, V, Q, hQ, hd', htr⟩ := (r.stage i).exists_strong U hε'.le
+  obtain ⟨T, e, V, Q, hQ, hd', htr⟩ := (r.stage i).exists_strong U
     (fun d => neg_nonneg.mpr (hr.nonpos (ha d))) (hr.ready ha i U hd) hε'
   rw [Finset.sum_neg_distrib, neg_neg] at htr
   exact ⟨Q, ⟨i, U, T, e, V, hQ, by linarith only [hd, hd']⟩, by linarith only [htr, hε]⟩

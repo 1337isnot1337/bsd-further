@@ -42,7 +42,7 @@ lemma Weaver.Cloth.pair_cross [L.Ready] [L.Shaded] (c : L.Cloth (Unit ⊕ Unit))
 
 section
 
-variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [C08.StarTheory.{0}]
+variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
   [TensorPressureTheory]
 
 lemma Weaver.Link.threeRaw (h : L.Link R S) : S.ThreeRaw := by
@@ -163,7 +163,7 @@ lemma over_grid (a : W.Neutral A) (b : W.Neutral B) (ht : 0 ≤ t)
 
 end TwoSlots
 
-variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic] [C08.StarTheory.{0}]
+variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
   [TensorPressureTheory]
 
 open TwoSlots

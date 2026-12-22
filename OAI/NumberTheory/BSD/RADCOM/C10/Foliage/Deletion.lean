@@ -48,7 +48,7 @@ lemma mask_capacity [L.Ready] (i : ι) (P : Portion)
   rw [c.sec_peel_incident (removesSubtype i)]
   exact k
 
-lemma shortening [S.Basic] [W.Scaled] [R.Law] [R.HasTapes] [C08.StarTheory.{0}]
+lemma shortening [S.Basic] [W.Scaled] [R.Law] [R.HasTapes]
     (h : L.Link R S) : Shortening L S := by
   have := h.ready
   constructor

@@ -61,7 +61,7 @@ def charge
         - w.slopeAt (B m.lo) q.1)
     - w.earnings F m B o q
 
-variable [s.Law] [s.FirstVar]
+variable [s.Law]
 variable {F : w.frame k} {B : N → (w.r.stage k).Tpl}
 
 section
@@ -75,7 +75,7 @@ lemma earnings_zero (p : Pair D) :
   simp only [earnings, w.diff F hm, w.diffAt F hm, Move.clamp, w.law.sup, w.law.inf]
   rfl
 
-variable [Finite C] [Nonempty D] [s.PosReturn]
+variable [Finite C] [Nonempty D]
 
 lemma inequality (hle : B m.lo ≤ B m.hi) (ho : o.pen.Nonneg)
     (q : Space D) (hz : q.1.PosDef) (hr : DifferentiableAt ℝ ((w.r.stage k).ρ · (B m.lo)) q.1)
@@ -106,7 +106,7 @@ lemma inequality (hle : B m.lo ≤ B m.hi) (ho : o.pen.Nonneg)
 end
 
 variable
-  [Finite C] [Nonempty D] [s.EndpointLaw] [LinearOrder N] [OrderBot N] [OrderTop N]
+  [Finite C] [Nonempty D] [LinearOrder N] [OrderBot N] [OrderTop N]
   {m : I → Move N} {t : ℝ} (hm : DualVar.Path m t)
   (hB : Nodes F B)
 include hm hB
@@ -145,7 +145,7 @@ lemma tendsto_charge (i : I) (o : Offer D (w.r.stage k).Tpl J)
     ((w.tendsto_sigma hU _).comp tendsto_fst))).sub (h.tendsto.mono_left hn)
 
 /-- Template-path dual inequality. -/
-lemma template [s.PosReturn] {o : I → Offer D (w.r.stage k).Tpl J}
+lemma template {o : I → Offer D (w.r.stage k).Tpl J}
     (ho : ∀ i, (o i).pen.Nonneg) :
     Bound s.a t w.Y (w.H F) m (w.r.eval k ∘ B) (w.submit ∘ o)
       (fun i => w.fee (m i) (w.r.eval k ∘ B) (w.submit (o i)) (w.sigma U (B (m i).lo)))

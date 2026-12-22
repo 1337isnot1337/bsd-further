@@ -6,10 +6,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Link
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Pan
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NTheory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
 import OAI.NumberTheory.BSD.RADCOM.C09.Masks.Fit
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Cell
@@ -74,7 +74,7 @@ private def auxTape {n} (i : Spot n) : Kernel W G := (R.tape 1).tag (Real.exp i.
 private def product (n : ℕ) : W.C.Ob := Finset.univ.ten fun i : Spot n => (auxTape R i).obj
 
 variable [W.Scaled] [R.Law] [W.Monster]
-variable [UPTheory] [Coh.NSatTheory] [C08.CoreTheory] [C08.SectionTheory]
+variable [UPTheory] [Coh.NSatTheory]
 
 private lemma supply : ∃ L : Weaver W G, (∀ w, (L.base w).Normal R) ∧
     ∀ w n, Nonempty (Reel R (L.base w) n) := by
@@ -107,7 +107,6 @@ private lemma supply : ∃ L : Weaver W G, (∀ w, (L.base w).Normal R) ∧
   rw [base]
   obtain ⟨f, hf⟩ := absorb n
   obtain ⟨iso⟩ := tapeIso hf (s w).toBasic
-  have := C08.SectionTheory.scaling R
   choose prof lsc cell using
     fun i : Spot n => (k i).exists_cell (width i) (step_pos n).le
   refine ⟨{
@@ -135,7 +134,6 @@ end OAI.NumberTheory.BSD.RADCOM.C09.Masks
 namespace OAI.NumberTheory.BSD.RADCOM.C09.Masks
 
 private lemma ready
-    [C08.AlgebraTheory] [C08.RectangleTheory]
     {W : Coh} [W.Core] [W.Scaled] {G : QGroup} {L : Weaver W G}
     {R : Rotor W G} [R.Law] [R.HasTapes] (h : L.Normal R) :
     L.Ready where
@@ -145,8 +143,8 @@ private lemma ready
 
 /-- Tapes and masks, prior to second-generation kernels. -/
 public theorem masks
-    [Sheet.UPTheory] [Coh.Pan.Theory] [Coh.NSatTheory] [C08.CoreTheory] [C08.SectionTheory]
-    [C08.AlgebraTheory] [C08.RectangleTheory] [C08.StarTheory.{0}] [SoftHard.Service.{0}]
+    [Sheet.UPTheory] [Coh.Pan.Theory] [Coh.NSatTheory]
+    [SoftHard.Service.{0}]
     {W : Coh} [W.Core] [W.Scaled] [W.Dense] [W.Trimmed] [W.Monster]
     {G : QGroup} (R : Rotor W G) [R.Law] [R.HasTapes]
     : ∃ (L : Weaver W G), (∀ w, (L.base w).Normal R) ∧ L.Normal R ∧ L.Ready ∧ L.Masked := by

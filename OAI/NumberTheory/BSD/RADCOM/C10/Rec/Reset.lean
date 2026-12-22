@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Dock
-public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.FreezeLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.InstallLink
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
@@ -203,10 +203,15 @@ lemma strong [Finite D] (hZ : Z ∈ d.G.dom) {U : S.Tpl} {Q}
 
 end Dock.Clear
 
-theorem posReturn (s : Kit) [s.Law] : s.PosReturn where
-  reset S _ hZ :=
-    let ⟨d, h⟩ := S.exists_clear S.B_color hZ
-    ⟨d.T, d.extn, d.descend, d.descend_mono, d.descend_le,
-      fun _ hV => h.ρ_pos (d.G.mem_dom hV)⟩
+/--
+Bring templates back from positive offset, preserving rank functions
+and inclusions.
+-/
+theorem exists_reset [s.Law] [Finite D] [Finite C] (S : Stage s Ω a) {Z : HMat D} (hZ : Z.PosDef) :
+    ∃ (T : Stage s Ω a) (e : S.Ext T) (r : S.Tpl → T.Tpl),
+      Monotone r ∧ (∀ U, r U ≤ e.lift U) ∧ ∀ V, 0 ≤ V → ∀ U, T.ρ V (r U) = S.ρ (Z + V) U :=
+  let ⟨d, h⟩ := S.exists_clear S.B_color hZ
+  ⟨d.T, d.extn, d.descend, d.descend_mono, d.descend_le,
+    fun _ hV => h.ρ_pos (d.G.mem_dom hV)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Stage
