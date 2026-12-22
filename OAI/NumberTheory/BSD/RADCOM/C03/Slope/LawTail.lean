@@ -104,9 +104,6 @@ lemma upper_iff_Ioi (t) : a.Upper t ↔ a.μ.real (Ioi t) = 0 := by
 lemma lower_iff_Ici (t) : a.Lower t ↔ a.μ.real (Ici t) = a.mass := by
   rw [eq_comm, ← sub_eq_zero, ← Iio_eq, measureReal_eq_zero_iff, Lower, ae_iff]; simp [Iio]
 
-lemma Ici_shift (s t) : (a.shift s).μ.real (Ici t) = a.μ.real (Ici (t - s)) := by
-  rw [μ_shift, Measure.real, Measure.map_apply (by fun_prop) measurableSet_Ici]
-  simp [Measure.real]
 /-! ### Quantiles -/
 
 variable {r : ℝ}

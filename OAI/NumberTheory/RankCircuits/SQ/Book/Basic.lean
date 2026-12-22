@@ -33,8 +33,6 @@ variable (b : Bank k I)
 /-- The two sorts of slot controls: masks and targets. -/
 abbrev Masks := ∀ i, (k.screen (b.s i)).Sub
 
-abbrev Targets := ∀ i, (z.X (b.s i)).Sub
-
 @[legal] theorem legal_s : Legal b.s := legal_all _
 
 def Apart (S : Finset I) := (S : Set I).Pairwise fun i j => (b.s i).Apart (b.s j)

@@ -86,23 +86,6 @@ end
 
 variable [∀ i, (W i).Strict] [V.Strict]
 
-def plus : L.Cover (fun i => X i ⊞ X' i) (Y ⊞ Y') :=
-  .mk'
-    (fun j => (a.pt j).plus (b.pt j))
-    (fun _ => rfl)
-    (fun _ => rfl)
-    (fun _ => funext fun i => ((W i).η.ob_plusT ..).symm)
-    (fun e => (a.arr e).plus (b.arr e))
-
-omit [V.Strict] in
-def zero (L : Ultra U W V) (N : Net) : L.Cover (N := N) 0 0 :=
-  .mk'
-    (fun _ => 0)
-    (fun _ => rfl)
-    (fun _ => rfl)
-    (fun _ => funext fun i => (W i).η.ob_zero.symm)
-    (fun _ => BLink.Arr.id 0)
-
 variable {A : ∀ i, (W i).C.Ob} {B : V.C.Ob}
 
 def right (u : L.BBind A B) : L.Cover (fun i => (X i).right (A i)) (Y.right B) :=

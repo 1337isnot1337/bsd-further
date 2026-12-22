@@ -105,9 +105,6 @@ lemma marks_eq [Fintype X] (s) (T : X → K) :
   congr 1; ext
   rw [C.charge_mul, charge_exp_div, add_comm]; rfl
 
-lemma uncharge_mass (T : X → K) : C.uncharge (C.mass T) = C.F T :=
-  by rw [mass]; exact C.uncharge_charge (C.F_nonneg _)
-
 lemma uncharge_marks (s) (T : X → K) : C.uncharge (C.marks s T) = C.Fs s T :=
   by rw [marks]; exact C.uncharge_charge (C.Fs_nonneg ..)
 
@@ -130,9 +127,6 @@ variable [Finite X]
 @[simp] lemma marks_eq_bot {s} {T : X → K} : C.marks s T = ⊥ ↔ T = 0 := by
   let := Fintype.ofFinite X
   simp [marks_eq, funext_iff]
-
-lemma le_mass (T : X → K) (x) : C.scalar (T x) ≤ C.mass T :=
-  by rw [mass]; exact C.charge_mono (C.abv.nonneg _) (C.le_F T x)
 
 lemma le_marks (s) (T : X → K) (x) : C.scalar (T x) + ↑(s x : ℝ) ≤ C.marks s T := by
   let := Fintype.ofFinite X

@@ -84,10 +84,6 @@ theorem Cut.ofCuts_atCut (x : U.Flag) : U.ofCuts x.atCut = x := by
 /-- Push by an epimorphism. `f : X → Y` and X.Flag. -/
 def Arr.pushFlag (f : C.Arr) (Y : C.Ob) (x : U.Flag) : Y.Flag := Y.ofCuts fun t => f.map (x.atCut t)
 
-/-- Pull by a monomorphism. `f : X → Y` and Y.Flag. -/
-def Arr.pullFlag (f : C.Arr) (X : C.Ob) (y : V.Flag) : X.Flag :=
-  X.ofCuts fun t => f.comap (y.atCut t)
-
 /-- Direct sum of flags. -/
 def Ob.boxFlag (X Y : C.Ob) (x : X.Flag) (y : Y.Flag) : (X ⊞ Y).Flag :=
   (X ⊞ Y).ofCuts fun t => X.box Y (x.atCut t) (y.atCut t)

@@ -37,9 +37,6 @@ structure Stacked (W : Grid T C) (D : GridDom) (Z : ι → Grid T C)
   block {e : Edge T} : D.Active e →
     (S e.srcF e.srcA).BlockDiag (S e.tgtF e.tgtA) (fun i => (Z i).arrow e) (W.arrow e)
 
-theorem stackAt_part (s : C.StackShape ι) (Z : ι → Grid T C) (F A i) :
-    (stackAt s Z F A).part i = (Z i).X F A := rfl
-
 theorem stack_stacked (s : C.StackShape ι) (h : ∀ i, (Z i).Typed D) :
     (stack s Z).Stacked D Z (stackAt s Z) where
   part _ _ _ := rfl

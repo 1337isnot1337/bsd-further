@@ -196,17 +196,6 @@ lemma lo (hd : D.ClosedLaw) (he : E.ClosedLaw) (le : t ≤ s+b) :
 
 end SortLe
 
-namespace Increment
-
-variable (h : D.Increment E l u)
-include h
-
-omit [OrderBot L] [LenZero L] in
-lemma sortLe (hd : D.Sortable) : D.SortLe E l :=
-  SortLe.of_increment hd h.iff fun _ _ ↦ h.lower
-
-end Increment
-
 variable [MetricSpace L] [DistRank L] [IicComplete L]
 
 lemma Good.H_zero_iff (h : D.Good) : D.H t = 0 ↔ D.lo t = ⊥ := by

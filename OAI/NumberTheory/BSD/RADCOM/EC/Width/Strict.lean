@@ -33,26 +33,11 @@ theorem add (h : E.StrictWidth I c L W) (k : E.StrictWidth I c M V)
     rw [Line.pull_add, map_add, h.double, k.double, smul_add,
       E.width_add I k.integral.doubled_four.standard, map_add]
 
-theorem neg (h : E.StrictWidth I c L W) : E.StrictWidth I c (-L) (-W) where
-  integral := h.integral.neg
-  rigidified := by rw [Line.pull_neg, h.rigidified, neg_zero]
-  double := by
-    rw [Line.pull_neg, map_neg, h.double, smul_neg, E.width_neg I h.integral.doubled_four.standard,
-      map_neg]
-
 theorem ready (h : E.StrictWidth I c L W)
     : (E.width I c ((4 : ℕ) • W) - L.pull (2 • 𝟙 _)).Ready 0 := by
   rw [Line.ready_sub, ← Line.pull_comp, pull_zero_width, Hom.comp_nsmul, Category.comp_id,
     smul_zero]
   exact ⟨h.rigidified, h.double⟩
-
-theorem base (h : E.StrictWidth I c L W) {B : Type} [CommRing B] [E.Smooth B] (φ : A →+* B)
-    : E.StrictWidth (I.map φ) c (L.base φ) W where
-  integral := h.integral
-  rigidified := congrArg (fun v => Line.base v φ) h.rigidified
-  double := by
-    rw [← E.base_width I c _ φ]
-    exact congrArg ((E.powX A c).extendPic φ) h.double
 
 variable [CubeLaw]
 

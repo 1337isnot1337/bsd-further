@@ -193,9 +193,6 @@ namespace IsLeft
 @[simp] theorem zero : (0 : Table P).IsLeft := (left P).range.zero_mem
 @[simp] theorem one : (1 : Table P).IsLeft := (left P).range.one_mem
 
-theorem add (hx : x.IsLeft) (hy : y.IsLeft) : (x+y).IsLeft :=
-  (left P).range.add_mem hx hy
-
 theorem neg (hx : x.IsLeft) : (-x).IsLeft := (left P).range.neg_mem hx
 
 theorem block (ha : a.IsLeft) (hb : b.IsLeft) (hc : c.IsLeft) (hd : d.IsLeft) :

@@ -122,10 +122,6 @@ lemma tight_iff (a : Tits X) : Tight a ↔ Tight (a 1) :=
 
 end Tits
 
-lemma Heads.gap (hx : Heads x a) (hy : Heads y b) :
-    Tendsto (fun t => gap (x t) (y t) / t) atTop (𝓝 (gap a b)) :=
-  (hx.len.sub (hx.inf hy).len).congr' (.of_forall fun _ => by simp only [AR.gap, sub_div])
-
 end
 
 variable {X : Type*} [BT X]

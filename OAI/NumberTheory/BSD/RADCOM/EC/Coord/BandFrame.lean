@@ -253,8 +253,6 @@ namespace FinFrame.Good
 variable {X : Space KB} [X.GalStable] [X.Group]
 variable {f : FinFrame X} {E : Curve} {L : Line X} {g D : ℕ} {C : ℝ}
 
-theorem «for» (h : f.Good E L g C D) : f.frame.For L := h.toFor
-
 theorem loss_good (h : f.Good E L g C D) {p} (hp : E.Good p) (v : Abs (some p))
     : f.frame.Loss v L 1 := by
   simpa only [E.clip_good hp] using h.loss v

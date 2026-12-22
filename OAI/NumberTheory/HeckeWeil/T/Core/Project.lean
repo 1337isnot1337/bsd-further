@@ -5,7 +5,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Core.Times
 /-!
 # Projections and atoms
 
-Boxes give cheap projections; lower bound by charge of any entry.
+Boxes give cheap projections.
 Tensors on one site, in fact all pure tensors, cost at most mass.
 For one site and full tariff derive matching lower bound by norming.
 -/
@@ -111,17 +111,6 @@ lemma vproject {V : View E X} {B : Set X} (hb : Box V B) (T) :
   unfold Book.vval View.expand
   rw [push_indicator]
   exact h.project hd _
-
-lemma ventry {V : View E X} (hv : V.Separates) (T : X → K) (x) :
-    C.scalar (T x) ≤ p.vval V T := by
-  have eq : ({x} : Set X).indicator T = Pi.single x (T x) := by
-    ext y
-    by_cases e : y = x <;> simp [e]
-  simpa only [eq, h.vval_single] using h.vproject (box_singleton hv x) T
-
-lemma entry (L : Layout E X) (T : X → K) (x) : C.scalar (T x) ≤ p.val L T := by
-  rw [← h.vval_view]
-  exact h.ventry L.separates_view ..
 
 lemma pure_upper {L : Layout E X} {T : X → K} (hT : L.Pure T) :
     p.val L T ≤ C.mass T := by

@@ -215,20 +215,6 @@ theorem len {a c : ℝ} (hA : D.Valid A) (prof : W.Profile D ℓ A p.v a c) :
 
 end
 
-variable [WallFreezeTheory] (l : W.Laws D) (l' : W'.Laws D) (l'' : W''.Laws D)
-include l l' l''
-
-omit l'' in
-private theorem left_inv
-    {i j : HMat ℕ → C.Arr}
-    (hi : W'.Hom D W'' i) (hj : W''.Hom D W' j)
-    (e : ∀ ⦃A⦄, D.Valid A → i A ⊚ f A = g A)
-    (e' : ∀ ⦃A⦄, D.Valid A → j A ⊚ g A = f A) :
-    ∀ ⦃A⦄, D.Valid A → j A ⊚ i A = (W'.X A).id := by
-  apply fz.uniq dc hp l l' l' fz.kills (hi.trans hj) (.id l'.typed)
-  intro A hA
-  rw [comp_assoc, e hA, e' hA, id_comp (fz.on hA).tgt]
-
 end Freeze
 end WallRep
 end OAI.NumberTheory.BSD.RADCOM
