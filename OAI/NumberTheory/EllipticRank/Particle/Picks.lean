@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Particle.Round
-public import OAI.NumberTheory.EllipticRank.Particle.Separate
+public import OAI.NumberTheory.EllipticRank.Particle.Ledger
+import OAI.NumberTheory.EllipticRank.Inv.Game.Sep
 
 @[expose] public section
 noncomputable section
@@ -64,15 +65,23 @@ private theorem contest
         ∧ D.Ded L (R ^ 5) (fun x =>
           (1 + e) * (∑ i, (q i).eval (clip key M x i))
             ≤ ∑ i, (q i).mass * clip key M x i (a i)) := by
-  obtain ⟨s, w, fs⟩ := fail fail_a
+  obtain ⟨s, w, t, sub, size, fs⟩ := fail fail_a
   let diff : Point X →ₗ[ℝ] (s → ℝ) :=
     LinearMap.pi (fun k =>
       LinearMap.proj (key k.val.1 (a k.val.1)) - (1 + e) • LinearMap.proj (key k.val.1 k.val.2))
-  obtain ⟨p, h⟩ :=
-    separate diff
-      (continuous_pi (fun _ =>
-        (continuous_apply _).sub (continuous_const.mul (continuous_apply _))))
-      v (fs.implies fun _ hf hi => hf fun k hk => sub_nonpos.mp (hi ⟨k, hk⟩))
+  -- The contest only needs a nonnegative average. Apply minimax to the differences
+  -- on this locus, with no choice of a uniform positive margin.
+  have no (x) (hx : x ∈ D.locus t) : ¬ ∀ k, diff x k < 0 :=
+    fun h => fs x hx fun i hi => sub_nonpos.mp (h ⟨i, hi⟩).le
+  have : Nonempty s :=
+    let ⟨x, hx⟩ := v.here sub size
+    (not_forall.mp (no x hx)).nonempty
+  obtain ⟨u, nonneg, total, avg⟩ :=
+    Inv.Palette.frequencies _ ((D.convex_locus t).linear_image diff)
+      (by rintro _ ⟨x, hx, rfl⟩; exact no x hx)
+  let p : FProb s := ⟨(FMeasure.count univ).density u (fun i _ => nonneg i), by simpa using total⟩
+  have h : D.Ded L R (fun x => 0 ≤ p.eval (diff x)) :=
+    ⟨t, sub, size, fun x hx => by simpa [p] using avg _ ⟨x, hx, rfl⟩⟩
   obtain ⟨q, num, one, ev⟩ := split p
   refine ⟨q, fun i => (num i).trans w, one, ?_⟩
   have eq i c : D.Ded L (2 * R) (fun x => clip key M x i c = x (key i c)) :=
@@ -90,7 +99,7 @@ private theorem contest
   · intro x hx
     simp_rw [← FMeasure.eval_const]
     rw [ev, ev (fun i _ => clip key M x i (a i)), ← p.eval_mul, ← sub_nonneg, ← p.eval_sub]
-    refine hx.1.le.trans_eq (p.congr (fun k _ => ?_))
+    refine hx.1.trans_eq (p.congr (fun k _ => ?_))
     rw [(hx.2 _ k.property).1, (hx.2 _ k.property).2]
     rfl
 
