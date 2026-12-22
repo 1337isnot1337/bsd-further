@@ -81,9 +81,6 @@ def some (i : RootI A) : OptI A := ⟨True, fun _ => i⟩
 instance : Inhabited (OptI A) := ⟨none⟩
 
 @[simp]
-theorem isSome_none : ¬(none : OptI A).isSome := id
-
-@[simp]
 theorem isSome_some (i : RootI A) : (some i).isSome := trivial
 
 @[simp]
@@ -105,13 +102,6 @@ theorem eq_some_get (h : I.isSome) : I = some (I.get h) :=
   ext (iff_of_true h trivial) fun _ _ => rfl
 
 theorem eq_none (h : ¬I.isSome) : I = none := ext (iff_of_false h id) fun _ hj => False.elim hj
-
-@[simp]
-theorem some_inj {i j : RootI A} : some i = some j ↔ i = j := ⟨
-  fun h => by
-    simpa only [some, OptI.mk.injEq, heq_eq_eq, true_and, funext_iff, forall_true_left] using h,
-  congrArg some
-⟩
 
 @[elab_as_elim, cases_eliminator]
 noncomputable def cases
@@ -145,9 +135,6 @@ theorem map_isSome (f : A →+* B) : (I.map f).isSome ↔ I.isSome := Iff.rfl
 
 @[simp]
 theorem map_get (f : A →+* B) (h : I.isSome) : (I.map f).get h = (I.get h).map f := rfl
-
-@[simp]
-theorem none_map (f : A →+* B) : (none : OptI A).map f = none := eq_none (isSome_none (A := A))
 
 @[simp]
 theorem some_map (f : A →+* B) (i : RootI A) : (some i).map f = some (i.map f) := rfl

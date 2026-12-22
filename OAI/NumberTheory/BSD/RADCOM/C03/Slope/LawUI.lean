@@ -222,8 +222,4 @@ lemma UI.of_bounds {g₁ g₂ : ι → SLaw} (h₁ : UI g₁ l) (h₂ : UI g₂ 
     ⟨hi.1.trans (by simp [CallLE, call_nonneg]),
      hi.2.trans (by simp [PutLE, put_nonneg])⟩)
 
-lemma UI.normalize (hf : UI f l) {c : ℝ} (hc : 0 < c)
-    (h : ∀ᶠ i in l, c ≤ (f i).mass) : UI (fun i ↦ (f i).normalize) l :=
-  hf.scale (h.mono (fun _ hi ↦ inv_anti₀ hc hi))
-
 end OAI.NumberTheory.BSD.RADCOM.SLaw

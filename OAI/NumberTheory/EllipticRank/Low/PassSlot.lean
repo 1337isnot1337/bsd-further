@@ -53,16 +53,6 @@ theorem getTrayPage : TrayPage o.out where
     intro s p q h1 h2 h3
     exact ((F.tray s p q _).eq ((F.gentle_Y₂ s p).roll (F.Y₂ s p).top F.fix_B.half))
       (@TrayPage.tray_unwind false z _ s p q h1 h2 h3)
-  tray_dim_mass := by
-    intro s p q m h1 h2 h3 h4
-    classical
-    exact ((F.tray s p q m).dim.eq
-      ((((F.tune.fix3.mul F.fix_B).half.times
-          (F.unit_mul (F.tune.fix_res (by trop [ρ.bigger, z.log_mod _ z.q_mem])))).add
-        (F.cost s p m)).sub
-        (span_cond _ (F.unit_mul (F.tune.fix_res (by trop [ρ.bigger, z.log_mod _ z.q_mem])))
-          F.tune.zero)))
-      (@TrayPage.tray_dim_mass false z _ s p q m h1 h2 h3 h4)
   pour_sub := by
     intro s p q m n h1 h2 h3 h4 h5 h6
     refine Sends.atHigh F.tune (@TrayPage.pour_sub false z _ s p q m n h1 h2 h3 h4 h5 (F.flies.mpr h6)) ?_
@@ -90,12 +80,6 @@ theorem getTrayPage : TrayPage o.out where
   pour_more := by
     intro s p q q' m h1 h2 h3 h4 h5 h6
     refine Sends.atHigh F.tune (@TrayPage.pour_more false z _ s p q q' m h1 h2 h3 h4 h5 h6) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
-
-theorem getEdgePage : EdgePage o.out where
-  fly_edge_cleared := by
-    intro s t p m n A h1 h2 h3 h4 h5 h6 h7
-    refine Sends.atHigh F.tune (@EdgePage.fly_edge_cleared false z _ s t p m n A h1 h2 h3 h4 h5 (F.flies.mpr h6) (F.flies.mpr h7)) ?_
     aesop (rule_sets := [relay]) (config := { enableSimp := false })
 
 theorem getMaskPage : MaskPage o.out where

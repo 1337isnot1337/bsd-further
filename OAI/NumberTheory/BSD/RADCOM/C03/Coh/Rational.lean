@@ -64,12 +64,6 @@ theorem reg_ker : W.Reg A f.ker :=
 
 /-! ## Subquotients -/
 
-section
-variable (x : W.Reg A X) (y : W.Reg B Y) (le : f.map X ≤ Y)
-include x y le
-
-end
-
 /-! ## Cancellation -/
 
 theorem pole_postcomp_le (k : W.Integral B C g) :

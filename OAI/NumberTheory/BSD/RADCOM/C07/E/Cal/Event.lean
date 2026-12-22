@@ -8,6 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.A.FracBasic
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Lattice
 import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
 
 /-!
 # Pencil events with profile prefix
@@ -207,7 +208,7 @@ lemma flat (hf : f ≤ B.profile) : (F).FlatCut (K f) := by
     exact (ih.inf_of_sup jh h.fine.toLex
       (h.fine.toEx.flatCut_full.congr (h.join_span hf hg d).symm).toLexCut).congr
         (h.join_inf hf hg d).symm
-  · exact fun _ hm hg ht ih => flat_limit ih (fun {_} => h.join_lim hf hm hg ht)
+  · exact fun _ hm hg ht ih => Pen.flat_limit ih (fun {_} => h.join_lim hf hm hg ht)
 
 /-- Integral formula, assuming it for masked subboxes of the same band. -/
 lemma formula {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

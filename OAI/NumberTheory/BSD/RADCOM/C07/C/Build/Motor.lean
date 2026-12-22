@@ -50,7 +50,6 @@ private theorem expansion
     exact Fresh.singleton.mpr hd
   refine {
     color := ?_
-    disjoint := by rwa [hs]
     fine := hy.fine (.singleton e)
     flat := hy.flat (.singleton e)
     joint := fun hf => hy.prod_joint hf.fine (fresh hf)

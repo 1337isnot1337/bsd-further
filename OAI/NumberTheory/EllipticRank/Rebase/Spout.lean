@@ -44,7 +44,6 @@ instance spout : TrayPage b.paper where
   pour_surj hs hp _ m := (b.wraps hs hp _ m).onto
   pour_ker hs hp _ m := (b.wraps hs hp _ m).ker
   tray_unwind hs hp hq := b.loose hs hp hq
-  tray_dim_mass hs hp hq hm := b.basin_dim hs hp hq hm
   pour_sub hs hp hq hm hn j := b.spills hs hp hq hm hn j
   ey₂_vy₂ hs hp j := ((b.sends_ey₂ hs hp j.right).comp (b.sends_vy₂ hp j)).eq
     ((b.sends_ver₂ hs hp j.ok).comp (b.sends_ey₂ hs hp j.left)) (z.ey₂_vy₂ hs hp (b.pass j))

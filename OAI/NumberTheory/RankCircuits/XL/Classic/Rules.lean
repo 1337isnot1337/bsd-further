@@ -29,7 +29,6 @@ private theorem clause [Euler] (hf : Lead A N f) (ne : f ≠ 0) (hA : A.Pervasiv
     o,
     irr,
     hf.cusp.live_center (Flagged.center hf.level),
-    ⟨_, Level.good_gamma0 N, hf.cusp.live_fixed hf.level⟩,
     fun h => ne (hf.cusp.live_detect p h),
     ?_
   ⟩

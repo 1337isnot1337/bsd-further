@@ -41,8 +41,6 @@ def roster : E.Roster (E.single d) :=
   change Set.range (fun _ : Unit => x.root) = _
   simp
 
-lemma vec_roster : x.roster.vec = x.sym := rfl
-
 lemma exists_fresh (d : XStation E.C A) (s : Finset E.Root) :
     ∃ x : E.Seat d, x.root ∉ s :=
   ⟨⟨s.sup Root.index + 1⟩, fun h => Nat.not_succ_le_self _ (Finset.le_sup (f := Root.index) h)⟩

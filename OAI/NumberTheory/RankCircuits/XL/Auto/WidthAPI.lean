@@ -36,11 +36,6 @@ lemma SymH.finite [Width] (p : Primes) (t) {L : Level} (h : L.Good) (n : ℕ) :
 
 /-- No localized vectors invariant under the determinant-one group at a place. -/
 class Ihara : Prop where
-  vanish
-    {p : Primes} {t} (d : Diagnostic p t)
-    (q : Primes) (s : Symb (Divs p))
-    (l : Localized p t s) (h : ∀ g : Gq q, g.det = 1 → hereG q g • s = s)
-    : s = 0
   inject
     {p : Primes} {t} (d : Diagnostic p t)
     (q : Primes)

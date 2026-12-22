@@ -14,9 +14,6 @@ variable {F : Flow} {A B : Type}
 namespace Ctx
 
 @[simp]
-theorem height_nil : (Ctx.nil F).height = 0 := by unfold height; exact Finset.sum_of_isEmpty _
-
-@[simp]
 theorem height_prod (c c' : F.Ctx) : (c.prod c').height = c.height + c'.height := by
   rw [height, Fintype.sum_sum_type]; rfl
 

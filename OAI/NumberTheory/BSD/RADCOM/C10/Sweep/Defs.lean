@@ -55,12 +55,6 @@ lemma rate_mono (hr : 0 < r) (h : r ≤ r') (hs : s ∈ Set.Icc (0 : ℝ) 1) :
   unfold path
   linarith
 
-lemma rate_le (hr : 0 < r) (hs : s ∈ Set.Icc (0 : ℝ) 1) :
-    rate r s ≤ r - 1 := by
-  apply (div_le_iff₀ (path_pos hr hs)).mpr
-  unfold path
-  linarith [mul_nonneg hs.1 (sq_nonneg (r - 1))]
-
 lemma frac_mem_nat {i : ℕ} (hn : 0 < n) (hi : i ≤ n) :
     (i / n : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by
   constructor

@@ -67,7 +67,7 @@ def freeShapes [G.Ab] : (S.free reg).Shapes where
   move := Free.move
 
 lemma freeStrict [G.Ab] : (S.freeShapes reg).Strict :=
-  ⟨fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl⟩
+  ⟨fun _ _ => rfl, fun _ _ => rfl⟩
 
 @[simp] lemma free_eta (A : S.Free) : (S.free reg).η A = A.obj := rfl
 

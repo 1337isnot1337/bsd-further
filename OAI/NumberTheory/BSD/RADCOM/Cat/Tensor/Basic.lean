@@ -258,8 +258,6 @@ instance : MonoidWithZero C.Ob where
   subst x
   simp
 
-@[simp] theorem apart_zero (X : C.Ob) : X.Apart 0 := (zero_apart X).symm
-
 @[simp] theorem central_zero : (0 : C.Ob).Central := zero_apart
 
 end
@@ -278,7 +276,6 @@ theorem enter_on (X : C.Ob) (r : ℝ) : X.enter r :ₒ X ⟶ X.tag r :=
 
 @[simp] theorem iso_enter (X : C.Ob) (r : ℝ) : (X.enter r).Iso := Tag.enter_iso ..
 @[simp] theorem epi_enter (X : C.Ob) (r : ℝ) : (X.enter r).Epi := (iso_enter ..).epi
-@[simp] theorem mono_enter (X : C.Ob) (r : ℝ) : (X.enter r).Mono := (iso_enter ..).mono
 
 theorem tag_apart (X Y : C.Ob) {r s : ℝ} (h : r ≠ s) :
     (X.tag r).Apart (Y.tag s) := Tag.apart X Y h

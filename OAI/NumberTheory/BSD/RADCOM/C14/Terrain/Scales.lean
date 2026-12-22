@@ -40,7 +40,6 @@ def bump (w : ℝ) (m : ℕ) : ℝ := p.d * (grain p w / m)
 structure Wide (w c H : ℝ) : Prop where
   pos : 0 < w
   weight : 0 < c
-  budget : 0 < H
   width : 1e8 * (p.d : ℝ)^2 * A p * c ≤ w
   ok : 20 * loss p w c ≤ c / (height p w + H)
 
@@ -192,7 +191,7 @@ lemma wide {c H : ℝ} (hc : 0 < c) (hH : 0 < H) :
   filter_upwards [eventually_gt_atTop 0,
     eventually_ge_atTop (1e8 * (p.d : ℝ)^2 * A p * c),
     eventually_ge_atTop (100 * p.d * A p * H)] with w hw width bound
-  refine ⟨hw, hc, hH, width, ?_⟩
+  refine ⟨hw, hc, width, ?_⟩
   have hd := Nat.cast_pos (α := ℝ) |>.mpr p.d_pos
   have hA := A_pos p
   have hD : 0 < (p.D : ℝ) ^ 2 := pow_pos (D_cast_pos p) 2

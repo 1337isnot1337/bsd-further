@@ -81,7 +81,6 @@ theorem groundFloor : GroundFloor := by
   refine {
     toRoomSpec := room_spec K ?_
     discrete := wall_discrete hs
-    injective := wall_injective K hs
     siegel := tower K hs
     depart := dial_depart hs
   }

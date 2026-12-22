@@ -29,7 +29,6 @@ structure Fixture (z : Station) where
   num₀ : p₀.num ≼ 1
   num₁ : p₁.num ≼ 1
   num₂ : p₂.num ≼ 1
-  small : z.q.num ≼ 1
   ram (p : HPrime) : z.k.Ram p → p.num ≼ 1
   diff (p : HPrime) : p ≠ z.q → z.k.diff p ≼ 1
   effective : PNT.Effective

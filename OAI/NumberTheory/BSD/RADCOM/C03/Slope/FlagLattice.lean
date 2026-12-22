@@ -42,7 +42,6 @@ structure FlagLatticeAPI (W : Coh) [W.Metric] [W.Strict] : Prop where
     (v : W.Place)
     {l u : ℝ} (le : l ≤ u) (lo : anchor l ≤ x) (hi : x ≤ anchor u)
     : v.Bound l u A (v.flagMod A x)
-  lattice {X : W.G.Ob} {A} {x : X.Flag} (h : W.RFlag A x) (v : W.Place) : v.Lat A (v.flagMod A x)
   d {X : W.G.Ob} {A} {x : X.Flag} (h : W.RFlag A x) (v : W.Place)
     : W.d (v.flagMod A x) = W.d A + v.weight * len x
   integral

@@ -36,7 +36,6 @@ def expMap (S : Finset ℕ) (D : Set (HMat ℕ)) (X F G : Pen T C) (a : HMat ℕ
 structure Expansion [C.Linear KB] (ℓ : C.LocLen) (S : Finset ℕ) (D : Set (HMat ℕ)) (X : Pen T C)
     : Prop where
   color {i} : i ∈ X.supp → color i = .E
-  disjoint : Disjoint S X.supp
   fine : X.Fine
   flat : X.All Ob.Flat
   joint {F : Pen T C} : Good ℓ S D F → (F.prod X).Joint F X

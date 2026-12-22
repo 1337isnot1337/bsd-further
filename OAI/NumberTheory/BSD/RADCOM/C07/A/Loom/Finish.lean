@@ -46,10 +46,7 @@ public theorem threadTheory : ThreadTheory where
   law := by
     intro W _ _ Ps s Λ _ v z a c w rc hc
     have steady := w.steady rc hc
-    refine ⟨
-      steady.direct,
-      steady.rank,
-      fun _ hA _ hp _ => steady.generate hA hp,
+    refine ⟨steady.direct,steady.rank,
       fun _ hD _ hp _ g _ => steady.tangent hD hp g,
       ?_
     ⟩

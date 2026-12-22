@@ -163,9 +163,6 @@ variable [W.Strict]
 theorem pre_full (A) : W.pre A (W.η.ob A).full = A := by
   rw [pre, sat_full, Ob.sub_full]
 
-theorem proj_full (A) : W.proj A (W.η.ob A).full = A.zero 0 := by
-  rw [proj, sat_full, Ob.proj_full]
-
 namespace Bundle
 variable {W}
 

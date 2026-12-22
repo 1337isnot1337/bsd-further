@@ -23,12 +23,6 @@ variable {t : Tune G L}
     fun i j => ((h i).comp (h j)).eq (h _) (e.comp i j),
     (h l).eq (a.zero a) e.left, (h r).eq a.id e.right⟩
 
-open Classical in
-@[aesop unsafe 70% apply (rule_sets := [relay])] theorem span_cond (A : Prop) [Decidable A]
-    {u v : G.R} {c d : L.R} (h : t.Span u c) (k : t.Span v d) :
-    t.Span (if A then u else v) (if A then c else d) := by
-  split <;> assumption
-
 end
 
 /-- Clauses to transfer separately, not by portal inference. -/

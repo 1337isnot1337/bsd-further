@@ -37,14 +37,6 @@ theorem le_join [Finite I] (V : I → View S X) (i : I) : V i ≤ join V := fun 
 theorem join_le [Finite I] {V : I → View S X} {W : View S X} (h : ∀ i, V i ≤ W) : join V ≤ W :=
   join_le_iff.mpr h
 
-@[gcongr]
-theorem join_mono [Finite I] {V W : I → View S X} (h : ∀ i, V i ≤ W i) : join V ≤ join W :=
-  join_le fun i => (h i).trans (le_join _ i)
-
-@[simp]
-theorem join_const [Finite I] [Nonempty I] (V : View S X) : join (fun _ : I => V) = V := by
-  ext; simp
-
 /-! ## Signals held -/
 
 variable {V W : View S X} {s : S} {f : X → A} {g : X → B}
@@ -88,23 +80,15 @@ theorem Has.comap (h : V.Has s f) (r : Y → X) : (V.comap r).Has s (fun y => f 
 
 theorem Has.map (h : V.Has s f) (r : S → S') : (V.map r).Has (r s) f := fun _ _ k => h (k s rfl)
 
-@[gcongr]
-theorem copies_mono {t u : Finset S} (htu : t ⊆ u) (f : X → A) : copies t f ≤ copies u f :=
-  fun _ _ _ k hs => k (htu hs)
-
 theorem copies_eq_sup (t : Finset S) (f : X → A) : copies t f = t.sup (copy · f) := by
   ext s
   simp only [rel_copies, rel_finset_sup, rel_copy]
   exact ⟨fun h _ hs e => h (e ▸ hs), fun h hs => h s hs rfl⟩
 
 @[simp]
-theorem copies_empty (f : X → A) : copies (∅ : Finset S) f = ⊥ := by ext; simp
-
-@[simp]
 theorem copies_singleton (s : S) (f : X → A) : copies {s} f = copy s f := by ext; simp
 
-@[simp]
-theorem copy_const (s : S) (a : A) : copy s (fun _ : X => a) = ⊥ := by ext; simp
+
 
 /-! ## Label changes and site changes -/
 
@@ -165,17 +149,10 @@ theorem map_prod (V : View S X) (W : View S Y) (p : S → S')
 section
 variable {J : Type} [Finite J] {D : J → Type}
 
-@[gcongr]
-theorem pi_mono {V W : ∀ j, View S (D j)} (h : ∀ j, V j ≤ W j) : pi V ≤ pi W :=
-  join_mono fun j => comap_mono (h j) _
-
 theorem map_pi (V : ∀ j, View S (D j)) (p : S → S') : (pi V).map p = pi fun j => (V j).map p :=
   map_join _ _
 
 end
-
-@[gcongr]
-theorem pow_mono (h : V ≤ W) (n : ℕ) : V.pow n ≤ W.pow n := pi_mono fun _ => h
 
 theorem map_pow (V : View S X) (n : ℕ) (p : S → S') : (V.pow n).map p = (V.map p).pow n :=
   map_pi _ _
@@ -216,9 +193,6 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.View
 /-! ## Support -/
 
 variable {S S' X Y : Type} {A : Type*}
-
-@[simp]
-theorem supp_bot : (⊥ : View S X).supp = ∅ := by simp [supp]
 
 @[gcongr]
 theorem supp_mono {V W : View S X} (h : V ≤ W) : V.supp ⊆ W.supp := by

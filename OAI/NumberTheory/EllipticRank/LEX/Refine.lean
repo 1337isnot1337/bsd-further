@@ -23,9 +23,6 @@ variable {α β : Type}
 def value (E : Env) (x : XStation E.C α) (g : α → β) :=
   x.reel.H g * (E.D / E.Z)
 
-lemma value_nn (E : Env) (x : XStation E.C α) (g : α → β) : 0 ≤ E.value x g :=
-  mul_nonneg (x.ready.roll.H_nonneg _) (div_nonneg E.D_pos.le E.Z_pos.le)
-
 attribute [local instance] XKit.flow_laws
 
 lemma value_pair (E : Env) (x : XStation E.C α) {γ : Type} (g : α → β) (k : α → γ)

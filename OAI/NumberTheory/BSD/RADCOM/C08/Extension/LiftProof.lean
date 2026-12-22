@@ -46,8 +46,6 @@ theorem cap {A B X} (h : p.Lifts Φ c A B X) : (ℓ).Cap A B X := by
   exact meet.invoice hp pure hg price
 
 public theorem sound : (ℓ).Sound where
-  slot := hp.bundle
-  placed := Spool.Lifts.placed
   bundle := Spool.Lifts.bundle
   eta h := Spool.Lifts.eta h hp
   degree := Spool.Lifts.degree hp

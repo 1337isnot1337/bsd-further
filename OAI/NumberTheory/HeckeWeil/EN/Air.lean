@@ -31,16 +31,6 @@ lemma center (x : G A) : Center (i x) := by
   rw [Center, ← W.size_act (r.zip A A) (_ ⊗ᵍ _), ← i.tensor, size_apply, size_apply, size_sq_tensor]
   ring
 
-/-- Anchors induced by the site embedding. -/
-def anchors : Anchors W r 1 where
-  line _ t := i (anchor t)
-  zero _ := by simp
-  center _ _ := i.center _
-  speed A _ _ := by rw [i.dist, dist_anchor, G.rate_eq, one_mul, mul_comm]
-  act _ _ := by rw [← i.act, Gate.act_anchor]
-  ten _ _ _ := by rw [← i.tensor, tensor_anchor]
-  control f _ _ h := by rw [← i.tensor, ← i.act]; exact congrArg _ (G.control f h)
-
 end Site
 
 end OAI.NumberTheory.HeckeWeil.Ent

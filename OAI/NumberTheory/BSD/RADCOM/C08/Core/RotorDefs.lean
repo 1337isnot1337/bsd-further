@@ -34,8 +34,6 @@ class Law : Prop where
   local_eval (p ω) {A} : (R.v p).Local A → (R.eval p ω).Local A.full
   measurable (p) {A U} : (R.v p).Local A → U ≤ A.full → Measurable (fun ω => R.eval p ω U)
   integral (p) {A U} : (R.v p).Local A → U ≤ A.full → ∫ ω, R.eval p ω U ∂(R.base.μ p) = W.charge U
-  eval_mul (p ω) {A B U}
-    : W.Bundle A → (R.v p).Local B → U ≤ B.full → R.eval p ω (A.full * U) = W.r A * R.eval p ω U
   eval_spec (p ω) {A X h} : W.Visible A X → 0 ≤ h → R.eval p ω ((R.v p).spec h A X) = h * len X
   eval_spec_mul (p ω) {A X h B U}
     : W.Visible A X → 0 ≤ h → W.Bundle B → U ≤ ((R.v p).red h B).full

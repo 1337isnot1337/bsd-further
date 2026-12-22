@@ -51,7 +51,7 @@ theorem list
     (hc : h ≤ z.ceiling)
     : ∃ i : z.Item, f.Print i.sku 0 ∧ i.e = e ∧ i.h = h := by
   obtain ⟨d, t, I, α, m, n, D, x, u, v, inj, fit⟩ := b
-  refine ⟨⟨f.sku d, w, f.sku_band d, h, e, ?_, hc, ec.1, ec.2⟩, f.print_sku t, rfl, rfl⟩
+  refine ⟨⟨f.sku d,w,h,e,?_,hc,ec.1,ec.2⟩,f.print_sku t,rfl,rfl⟩
   have base : 0 < z.par := mul_pos z.rods_pos pn
   rw [z.base_eq]
   refine ⟨I, α, m, n, D, x, ?_, ?_, inj, fit⟩

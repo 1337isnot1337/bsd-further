@@ -52,7 +52,6 @@ private theorem events : v.EventCuts v.y z c m where
     exact (h₀.loom ha hc).spec_event (h₀.bundle_loom ha hc _ w) hp hd he
   box hb hD w := (h₀.plot w).box_eq hD hb
   comap he hb he' hD w := (h₀.plot w).comap hD he hb he'
-  map_dp he hb he' hD w := (h₀.plot w).map hD he hb he'
 
 private theorem rect_dp (hr : r.Valid B (v.y.disjSum z)) (ha : A.DP v.y) (hc : C.DP z) (w)
     : v.rectKer z B w r (A + C) = ((v.loom A C).net B w).anyRect r := by

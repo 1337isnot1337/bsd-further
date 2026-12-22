@@ -36,7 +36,6 @@ lemma wick (n : (hcard I : ℝˢ) ≤ Q 1160000) (i : Broad I)
     key := b
     x := x
     y := y
-    ind := f
     pair := fun u v =>
       (note_pair h g (k.bounded u) (k.bounded v)).trans (k.dot_eq n u v)
     tail := fun u v => note_tail h g (k.bounded u) (k.bounded v)
@@ -67,7 +66,6 @@ theorem Horn.gold {A : Arena topS} {V : A.Obj} {E : EC.Env}
   ⟨fruit h, {
     flash := fun _ => flashed h
     smoke := fun _ => smoked h
-    blank := blanked h
     transport := transported h
     nested := nested h
     indep := fun f x y => (duet h f x y).1

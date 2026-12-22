@@ -137,9 +137,6 @@ theorem zero_push : push (0 : HMat ι) M = 0 := map_zero (pushL M)
 theorem add_push (A B : HMat ι) : push (A + B) M = push A M + push B M := map_add (pushL M) A B
 
 @[simp]
-theorem neg_push (A : HMat ι) : push (-A) M = - push A M := map_neg (pushL M) A
-
-@[simp]
 theorem smul_push (t : ℝ) (A : HMat ι) : push (t • A) M = t • push A M := map_smul (pushL M) t A
 
 theorem sum_push {α : Type*} (s : Finset α) (a : α → HMat ι)

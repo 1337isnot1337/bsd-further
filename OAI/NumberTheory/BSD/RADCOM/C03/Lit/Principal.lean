@@ -133,7 +133,6 @@ lemma over_principal (hx : x ∈ F) : (principal x).Over F :=
   fun _ _ _ h => congrArg log (AV.restr_eq_iff.mp h x hx)
 
 @[simp] lemma principal_zero : principal 0 = 0 := by ext; simp
-@[simp] lemma principal_inv (x : KB) : principal x⁻¹ = -principal x := by ext; simp
 
 @[simp] lemma deg_principal (x : KB) : (principal x).deg = 0 := by
   obtain ⟨F,hx⟩ := NF.exists_mem x
