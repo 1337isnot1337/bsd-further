@@ -50,16 +50,4 @@ def trial (β : Beta) {α : Type} [MeasurableSpace α] (μ : Measure α) (g : α
 
 end Chamber
 
-class ChamberTheorem : Prop where
-  claim
-    {α : Type} [MeasurableSpace α]
-    {μ : Measure α} {g : α → GVal} {v : α → ℝ} {β : Beta} {u : ℝ} {e : β.Euler (Fin 2)}
-    (hg : GradeLaw u μ g) (hv : Integrable v μ) (hnn : ∀ᵐ x ∂μ, 0 ≤ v x) (hs : e.IsSymm)
-    (he : e (β.sq (Pi.single 0 1)) (β.sq (Pi.single 1 1)) = ∫ x, GVal.q β (g x).g ∂μ)
-    (ht : ∀ pos,
-      ∀ᶠ n in atTop,
-        let T := (Chamber.mk pos n).trial β μ g v
-        T.Valid → T.rank = (n : ℝ)^2 → T.Outcome (T.rank • e))
-    : MomentClaim β u μ g v
-
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment
