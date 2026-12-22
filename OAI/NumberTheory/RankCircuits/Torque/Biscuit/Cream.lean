@@ -87,7 +87,7 @@ private lemma schmutz {S T : NSA.Obj.{0}} [HIdx S] [HIdx T] {X : Paint S} {A B :
   · exact .inl ⟨t,a.symm⟩
   · exact .inr ⟨t,a.symm⟩
 
-variable [PlaceAPI] {z : Archive} {F : Cab z}
+variable {z : Archive} {F : Cab z}
 
 variable (F) {A : NSA.Obj.{0}}
 
@@ -127,7 +127,6 @@ lemma icing_strike (R : Card) :
   have e i : band d q (R.b i) (R.m i) = strokeLane d q R i := by standardize; rfl
   simp only [icing, braid, e]; rfl
 
-omit [PlaceAPI] in
 lemma smul_apply {S : NSA.Obj.{0}} (u : ℝˢ) (f : Paint S) (i) :
     (u • f) i = u * f i := by standardize; rfl
 

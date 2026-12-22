@@ -19,8 +19,6 @@ variable {z : Archive} {a : Flank} {I : NSA.Obj.{3}} {r : I → Region z a}
   · exact z.main.rich_poolLow (by rich) (by rich) hu
   · exact z.main.rich_poolHigh (by rich) (by rich) hu
 
-variable [PlaceAPI]
-
 attribute [rich_side] base_pos
 
 @[rich] theorem penalty_expense (hr : Petit r) (hu : Richly U) :

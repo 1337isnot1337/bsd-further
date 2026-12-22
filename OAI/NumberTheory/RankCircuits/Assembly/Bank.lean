@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 namespace Cab
 open ScaleSeq St Filter SQ Eng Collision
@@ -60,7 +60,7 @@ lemma Clutch.bank_of (c : F.Clutch G ε K)
 
 end
 
-theorem Clutch.bank [Soundness] [Engine] [Fintype I]
+theorem Clutch.bank [Engine] [Fintype I]
     (leg : L.Legal (airspace z)) (c : F.Clutch G ε K) (i : I × Bool) :
     ∃ R, Bank (ε:=ε) L.d (L.slot i) F G K R := by
   obtain ⟨_,_,R,a⟩ := (c.prize L (L.slot i) none leg).exists

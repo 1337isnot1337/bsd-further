@@ -42,7 +42,7 @@ theorem ey_arc_mass (i : Inspection z p h) (hs : s.Good gS) :
 end Inspection
 
 namespace Dawn
-variable [PlaceAPI] {o : Output z} (d : Dawn o) (i : Inspection z p h)
+variable {o : Output z} (d : Dawn o) (i : Inspection z p h)
 include d i
 
 theorem ey_at (hs : s.Good gS) (u) :

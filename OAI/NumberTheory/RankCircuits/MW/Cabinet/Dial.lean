@@ -85,8 +85,6 @@ theorem works_probe (x : C.Loop) {t} (b : Blue t) : C.Works (C.probe x t) :=
 theorem quiet_basic (g x b) : C.Quiet g (C.basic x b) := C.quiet_probe g x (standard_blue ..)
 theorem works_basic (x b) : C.Works (C.basic x b) := C.works_probe x (standard_blue ..)
 
-variable [PlaceAPI]
-
 theorem probe_ver {s} (l : C.z.Live s) (x : C.Loop) {t} (b : Blue t) :
     (C.play s (C.probe x t)).hom = C.z.ver s (C.mat (C.probe x t)) := by
   rw [(C.works_probe x b).sound l,listen_ver l (C.works_probe x b).soft (by trop [C.price_probe x b])]

@@ -39,13 +39,12 @@ lemma pull_bound (b : ℝ) (p : Nat.Primes) (x : ℝ) (k : ℤ) :
   ★[b := shearBase](fun i => pull b p (w i) (k i))
 
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
   {s : Slot} {F : Cab z} {q : HParam} {k l : Steps z} {x y w : Paint z.Spect}
 
 
 variable {p : HPrime}
 section
-omit [PlaceAPI]
 
 lemma spool_per {S : NSA.Obj.{0}} {m} {D : Rotor S m} {w : Paint S}
     (f : hpFree D.strip w) (p) : D.Periodic p (spool D.k w p) := by

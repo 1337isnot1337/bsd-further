@@ -14,8 +14,6 @@ open Arena Square HX Crystal.Deck
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
-
 def Bid (a : (z.Pool s).Aut) (f : z.k.Iris → z.k.Gal → ActorMat z.E) :=
   Low s ∧ ∃ w, z.Fueled s w ∧ z.poolDrive s w = a ∧
     ∀ i : z.k.Iris, z.Stop s i.p → ∀ σ, w i σ = sky (f i σ)
@@ -70,7 +68,7 @@ variable (C : Course z)
 theorem bid : Bid (C.insert s) (fun i σ => dock C.duet C.gamma C.base C.y (i.up σ)) :=
   C.clearance.bid_out l (C.board_apply _)
 
-omit l [PlaceAPI] in
+omit l in
 theorem returner_apply (j σ) :
     C.torch.returner j σ = sky ((reel C.duet C.gamma).mat (tilt C.torch.c C.y σ j)) := by
   have e : C.torch.rock (iconst _ j) σ = iconst _ (tilt C.torch.c C.y σ j) := by

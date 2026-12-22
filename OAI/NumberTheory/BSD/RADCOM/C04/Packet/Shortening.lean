@@ -7,10 +7,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.MapDefs
 # Wall shortening and detection through a packet
 
 The wall of label zero in the packet direction has exact preimage of
-the packet. This remains true in reductions. The packets at fixed site
-and depth and varying widths form a sub-system of translated determinant
-type; in the presence of a marker structure, marker pencils jointly detect
-membership in the packet.
+the packet. At fixed site and depth, the packets of varying widths form a
+sub-system of translated determinant type. Marker pencils jointly detect
+membership in the packet, including after reduction.
 -/
 
 public section
@@ -23,15 +22,6 @@ class Shortening : Prop where
       → ∀ B w g b,
         ((W.gv P (.slot B w)).arr (q.d ⟨v, 0, t⟩ A)).comap (q.cut (A + t • v.sq) B w v g b)
           = q.cut A B w v g b
-  shorten_spec
-    {W : Coh} [W.Zonal]
-    {P : GoodSet} [W.RRegular P]
-    {E : Curve} {q : PacketRF W P E} {s c A v t} {p : Nat.Primes} {d : ℝ}
-    : q.Core s c → (WallDom.rat s).Valid A → PacketRow s v → RatReal t → 0 ≤ t → p ∈ P → 0 ≤ d
-      → ∀ B w g b,
-        ((W.place p).redArr d ((W.vertex P (.slot B w)).arr (q.d ⟨v, 0, t⟩ A))).comap
-            (q.spec p d (A + t • v.sq) B w v g b)
-          = q.spec p d A B w v g b
   through
     {W : Coh} [W.Zonal] {P : GoodSet} [W.RRegular P] {E : Curve} {q : PacketRF W P E} {s c v b}
     : q.Core s c → PacketRow s v → 0 ≤ b
@@ -67,7 +57,6 @@ class Shortening : Prop where
           = q.spec p d A B w v g b
 
 alias Core.shorten := Shortening.shorten
-alias Core.shorten_spec := Shortening.shorten_spec
 alias Core.through := Shortening.through
 alias Core.detect := Shortening.detect
 alias Core.detect_spec := Shortening.detect_spec

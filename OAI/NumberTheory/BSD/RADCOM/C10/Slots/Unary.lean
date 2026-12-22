@@ -21,7 +21,7 @@ open Sheet Diag Filter Topology
 
 variable
   [UPTheory]
-  {W V D : Coh} [W.Here] [V.Here] [D.Here]
+  {W V D : Coh} [W.Here] [V.Here]
   {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D} {K : Joint (NW.total U) W D}
   {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K} {δ : J.Const}
   {o : Outer δ.toStrong L}
@@ -159,7 +159,7 @@ private theorem exists_mount (pos : d.P.base.PosDef)
   obtain ⟨P, H, n, literal, -⟩ := o.surj e fx rep
   exact ⟨e, _, x, j, P, ⟨pos, t, ⟨fx, rep⟩, fj.rep⟩, ⟨H, .of_forall (congrFun literal)⟩, n, literal⟩
 
-theorem unary [BareTheory.{0}] [r.Moments] [δ.toStrong.Here] [Shifted L] [FreeUl U]
+theorem unary [BareTheory.{0}] [r.Moments] [δ.toStrong.Here] [D.Here] [Shifted L] [FreeUl U]
     (M : Rig δ.toStrong L r.Φ)
     (d : Desk) (hd : d.P.base.PosDef) (v h : d.I)
     : ∃ (e : o.g.Link) (f : r.limit.N.Arr) (R : Realize G δ.toStrong L ℍ),

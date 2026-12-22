@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 open ScaleSeq St SQ Collision Prism
 variable {ε : ℝˢ} (d : Recipe) (q : Strip)
@@ -69,8 +69,6 @@ lemma brake_near (R : (V).Flag)
   have t := R.nd_triangle ((J).move L) ((J).move (Y))
   rw [Iso.nd_move,L.nd_comm] at t
   rtrop only [n,l,t,r,R.nd_nonneg ((J).move (Y))]
-
-variable [Passage] [PassagePlus]
 
 lemma marked (f : F.Flight ε)
     (h : F.Hoard G G.v ε) (h₀ : F.Hoard G 0 ε)

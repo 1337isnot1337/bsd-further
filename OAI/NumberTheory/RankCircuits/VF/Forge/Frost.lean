@@ -15,7 +15,6 @@ open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 /-- Glaze-proxy minimum on sweep mesh. -/
 structure Frost (s : Slot) (X : Wind z) (Y : Snow z s) : Prop where
@@ -69,8 +68,6 @@ theorem height (x : Sleet X) : lowCost z s Y ≤ z.main.G.res (Q 3000) := by
   xtrop -triggers only [h,b,n]
 
 end Frost
-
-variable [SQ.Soundness]
 
 theorem paid_mesh {a : Flank} (r : Region z a) {T} (t : T.On (wheel z))
     (h : r.charge T ≤ z.main.G.res (Q 3000)) : z.vf.PaidFlag r.slot T := by

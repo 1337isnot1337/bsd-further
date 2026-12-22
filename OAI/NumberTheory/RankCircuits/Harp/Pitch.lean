@@ -109,11 +109,9 @@ theorem concert_disclose
 
 end Venue
 
-variable (z)
-
-/-- The pitch contract is fulfilled. -/
-theorem pitchEngine : z.PitchEngine where
-  compare := Sounding.concert
-  disclose s r e w _ h := s.concert_disclose r e w h
+theorem Venue.sounding [topS.Small I] (s : z.Venue g Z) (r : P.ConcertPitch g)
+    (e : Loss.Exposed g z.sounds (z.poolLoad P) L) (w) :
+    z.Sounding g P (L.prox w Z) :=
+  ⟨r, s.prox e.big w, s.fits _ _, fun c => (s.concert_disclose r e w c).1⟩
 
 end OAI.NumberTheory.RankCircuits.Archive

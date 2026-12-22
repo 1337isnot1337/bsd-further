@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open ScaleSeq Param SQ Filter St
@@ -65,8 +65,6 @@ lemma land_lamp {s} (hs : s.Good gS) (p : Param) :
   rtrop only [k]
 
 end Cab
-
-omit [PlaceAPI]
 
 lemma nd_stable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {X Y X' Y' : V.Flag}
     (h : g ≤ G) (x : X.Fits g) (y : Y.Fits g)

@@ -85,7 +85,7 @@ lemma reedy_add : reedy w i A j =
   rw [reedy_at]
   fin_cases k <;> simp [pinion]
 
-lemma vane_chime [PlaceAPI] (hi : u.Test i.p) :
+lemma vane_chime (hi : u.Test i.p) :
     Chime (vane a w i A j) (reel a (reedy w i A j)) := by
   have leg (k) : Chime (grow u i (star (A k j)) ∘ Rack.oneRow (a.slot k) w)
       (reel a (pinion w k ∘ grow u i (A k j))) :=
@@ -94,7 +94,7 @@ lemma vane_chime [PlaceAPI] (hi : u.Test i.p) :
   rw [reedy_add]
   exact duet_chime a (leg _) (leg _)
 
-variable [PlaceAPI] (hi : u.Test i.p)
+variable (hi : u.Test i.p)
 include hi
 
 lemma vane_pull {b} (h : a.Next b) (B : Square (gust E i.p).Order)

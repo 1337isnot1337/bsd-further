@@ -30,7 +30,5 @@ lemma shift (h : z.Carpool x y) (a) :
   rw [CutMap.map_shift]
   exact t.shift e _
 
-variable [PlaceAPI]
-
 end Carpool
 end OAI.NumberTheory.RankCircuits.Archive

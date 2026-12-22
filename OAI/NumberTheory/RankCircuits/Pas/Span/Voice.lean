@@ -10,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly Pas
 namespace Assembly.Cab
-variable [PlaceAPI]
 variable {z : Archive}
 
 structure Voice (F : Cab z) where
@@ -52,7 +51,6 @@ lemma box_reach : (V.reach h).box amplitude := by
   rw [← V.reach_eq]
   exact (V.box _).map (z.main.vl_surjective s p e).cutMap
 
-omit [PlaceAPI] in
 lemma circle_link (x) : h.deck.Link h.deck (h.vaulted.room.circle x) := by
   have r : h.landing.deck.Link h.deck (z.main.vl s p e) := h.landing.link_vl e
   refine r.cancel (z.main.vl_surjective s p e) ?_

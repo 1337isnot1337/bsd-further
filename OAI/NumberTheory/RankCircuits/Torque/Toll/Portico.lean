@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -48,7 +49,7 @@ lemma under_portico (s : Slot) : z.Under s k.base k.portico := by
   rw [k.portico_else e]
   exact z.sub_refl ..
 
-lemma route_portico [PlaceAPI] {A} (h : z.OkB A) :
+lemma route_portico {A} (h : z.OkB A) :
     z.Route s k.portico k.portico A := by
   intro p _
   by_cases e : p = z.q
@@ -102,7 +103,7 @@ lemma wear_portico (hs : z.Live s)
     rw [show (Hom.id _).range = ⊤ from Iso.image_refl _]
     simp
 
-lemma dg_portico [PlaceAPI] (hs : s.Mod z.u)
+lemma dg_portico (hs : s.Mod z.u)
     {F : (z.X s).Flag} (hf : F.box 2) (cost : z.u.Mod ((k.bank s).dg F))
     {A} (h : z.OkB A) (t : z.htB A = 0)
     (u : (z.X s).Aut) (eu : u.hom = z.br s A)

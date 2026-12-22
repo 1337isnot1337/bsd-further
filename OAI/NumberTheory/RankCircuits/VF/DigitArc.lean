@@ -64,7 +64,7 @@ theorem arc_fit (i : Inspection z p h) (rx : Regular x) (sy : Sized y)
 end Inspection
 
 namespace Dawn
-variable [PlaceAPI] {o : Output z} (d : Dawn o) (i : Inspection z p h)
+variable {o : Output z} (d : Dawn o) (i : Inspection z p h)
 include d i
 
 lemma spot_short (rx : Regular x) (sy : Sized y) (e : x ≤ₐ[z.main.sharp.v] y)

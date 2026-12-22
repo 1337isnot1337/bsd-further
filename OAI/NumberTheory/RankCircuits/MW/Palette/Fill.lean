@@ -12,7 +12,7 @@ open NSA Growth HX HX.Obj Square Cabinet Tango
 open EmbedStd (up)
 open scoped Square.CastFees Stage.Bounds Rotor.Hints
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} {R : Rotor C S} {ι : Type} [Fintype ι] [DecidableEq ι]
   (P : Palette R ι)
 

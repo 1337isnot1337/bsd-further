@@ -4,15 +4,16 @@ import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Mass
-public import OAI.NumberTheory.BSD.RADCOM.C11.DToE
+public import OAI.NumberTheory.BSD.RADCOM.C11.StageE
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.Plane
+public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Correct
 public import OAI.NumberTheory.BSD.RADCOM.C11.Dimension
 public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Algebra
 
 /-!
 # Gram-compatible spectral systems
 
-Given single-word labels, read Gram matrices. Two tasks along
-the way to DToE:
+Given single-word labels, read Gram matrices. Two facts yield frames:
 
 * `Album.CylinderTheorem`: Gram labels are exactly coherent for
   principal blocks.
@@ -24,6 +25,29 @@ to use both for coherence and Stage E.
 
 @[expose] public section
 noncomputable section
+
+namespace OAI.NumberTheory.BSD.RADCOM.C11
+
+section
+
+variable {C : Sheet} [C.Tensor] [C.Length] [C.Ranked]
+
+structure Album (W : C.Ob) where
+  spec (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] : Label (W.word I).End (SVal I)
+
+variable [C.Ab] [C.Linear KB] {W : C.Ob} {β : Beta}
+
+def Album.Correct (j : Album W) (w : Plane β W) (P : WordOps W) : Prop :=
+  ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I], Spectrum.Correct P w (j.spec I)
+
+structure Album.Valid (j : Album W) (w : Plane β W) (P : WordOps W) (L : Label W.End GVal)
+    : Prop where
+  correct : j.Correct w P
+  tagged (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] : Spectrum.Tagged L (j.spec I)
+  stat (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] : Dimension.Law β (j.spec I).law
+
+end
+end OAI.NumberTheory.BSD.RADCOM.C11
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Album
 

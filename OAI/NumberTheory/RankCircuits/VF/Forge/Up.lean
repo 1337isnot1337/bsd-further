@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Extract
@@ -17,13 +18,11 @@ set_option synthInstance.maxSize 4096
 
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
 
 variable {x : ℝˢ}
-variable [SQ.Tight] [SQ.Soundness]
 open scoped Square.CastFees
 
 def globalHeat (U : z.vf.space.Sub) := -(z.vf.globalSec.d U).val / z.vf.len
@@ -33,7 +32,6 @@ variable (h : Kindled X Z)
 include h
 
 open scoped HX.Sizes in
-omit [SQ.Tight] [SQ.Soundness] in
 theorem globalHeat_bound (u) :
     globalHeat (Z.cut u) ≤ Q 4110 := by
   have e := (h.clean.cut u).bound ⊥

@@ -26,7 +26,6 @@ Here we show:
 * When adding pins it is bounded by plate times old cut.
 * It nests under atom embedding, up to tensor with panel remainder.
 
-Also `Term.lift_atom` and `Term.rk_atom` as consequences of PP laws.
 -/
 
 public noncomputable section
@@ -89,11 +88,6 @@ theorem atom_le_panel_left
 end Kit
 
 namespace Desk
-
-/-- Cut of the canonical joint (when tints separate). -/
-@[expose]
-def sectionCut (d : Desk) (s : Kit) {T : Type} [Finite T] (f : T ↪ d.I) (B : Atom T) : s.N.Cut :=
-  s.atom d.shade (d.combine f B)
 
 variable {d d' : Desk} {f : I ↪ d.I} {f' : J ↪ d'.I}
 
@@ -299,12 +293,6 @@ end Desk
 
 omit [Fintype J] in
 theorem Atom.Clean.map (hb : B.Clean) (g : I ↪ J) : (B.map g).Clean := hb
-
-namespace Term
-
-variable [s.PPLaw] {P : Pins I} {Q : Pins J}
-
-end Term
 
 /-! ## Restricting the atom -/
 

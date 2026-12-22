@@ -14,7 +14,6 @@ open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} {q : Sweep k I}
-variable [Soundness]
 
 variable (u : q.Run)
 
@@ -91,7 +90,7 @@ def highPrize (i j) := u.prize d (q.poolH i j) (q.poolL i j)
 /-- Prize at low card with high partner tall. -/
 def lowPrize (i j) := u.prize d (q.poolL i j) (q.poolH i j)
 
-variable [Tight] (pd : u.Paid)
+variable (pd : u.Paid)
 include pd
 
 theorem high_gain (t : q.Tall i j) :

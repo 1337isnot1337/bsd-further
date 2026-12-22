@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.CoarseTrade
 public import OAI.NumberTheory.RankCircuits.Crystal.Ascent
@@ -12,7 +13,7 @@ set_option synthInstance.maxSize 4096
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
 
-variable [PlaceAPI] [Rails]
+variable [Rails]
 variable {z : Archive} [z.Ukulele] [z.Printer] [z.Airtime]
 variable {s : Slot} (l : Low s)
 
@@ -22,7 +23,7 @@ structure Aero (z : Archive) [z.Ukulele] [z.Printer] : Prop where
   ascent : z.Ascent
 
 section Base
-omit [PlaceAPI] [Rails]
+omit [Rails]
 
 theorem rebate_eq (E : EC.Env) {d e : Duet} (k : Adjacent d e) (c b : Clocks) :
     2 * (((both d c).base E).val - ((both e b).base E).val) =ₐ[Q 399] rebate E := by

@@ -36,7 +36,7 @@ theorem bill_cheap (z : Archive) : z.main.Cheap (z.main.scalar (bill z.E)) := by
 
 open Station
 
-theorem Signal.freight [PlaceAPI] (T : Torch z) (hs : s.Mod z.main.u)
+theorem Signal.freight (T : Torch z) (hs : s.Mod z.main.u)
     {u : Swarm z} (h : Signal r u) (hr : r ≤ Q 100000000) :
     z.main.Freight s (T.cold s u).hom (z.main.frostFee s + r*s.nu) := by
   have saf := h.safe hr

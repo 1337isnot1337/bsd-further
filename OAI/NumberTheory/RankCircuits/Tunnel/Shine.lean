@@ -11,7 +11,7 @@ namespace OAI.NumberTheory.RankCircuits
 
 namespace Archive
 open Igneous Square Leaf Tunnel Arena
-variable (z : Archive) [PlaceAPI] [Rails] {s : Slot}
+variable (z : Archive) [Rails] {s : Slot}
 
 theorem visible_kiln (l : Low s) : Kiln (z.Visible l) := by
   have K : Kiln (fun y => ∃ u, (z.localTube l).Link u y) := by

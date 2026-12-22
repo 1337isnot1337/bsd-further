@@ -14,7 +14,6 @@ open NSA HX Growth
 
 open ScaleSeq Square HX.Obj Igneous Aperture
 
-variable [PlaceAPI]
 variable {z : Archive} {o : Output z} (d : Dawn o)
 variable {k : SQ.Setup z.main} {m : Scale} {s : Slot} {r : Aperture}
 include d
@@ -34,7 +33,7 @@ theorem aperture_match (i : Inspection z r.p r.h)
   exact a.symm.trans b
 
 
-theorem backdrop [SQ.Soundness] (post : Post z k)
+theorem backdrop (post : Post z k)
     (cap : amplitude ≤ m.v) (mg : m ≤ gS) :
     k.Backdrop m (o.K k.len) o.Y where
   boxes _ := (d.boxY _).mono cap
@@ -51,7 +50,7 @@ theorem backdrop [SQ.Soundness] (post : Post z k)
       (d.aperture_match i ft (post.good ht) w u).symm).weaken_eye mg
 
 
-theorem pilot [SQ.Tight] (post : Post z k)
+theorem pilot (post : Post z k)
     {w} (hw : Regular w) (le : w ≤ 2*k.W.v) :
     k.Pilot w (o.K k.len) (o.K w) where
   fixed := d.fixedFlag post
@@ -64,8 +63,6 @@ end OAI.NumberTheory.RankCircuits.VF.Dawn
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth HX HX.Obj Square Igneous SQ
-
-variable [PlaceAPI]
 
 def SectionFloor (z : Archive) (m : Scale) (ε lam : ℝˢ)
     (o : Output z) (Y : z.torque.space.Flag) : Prop :=
@@ -80,7 +77,7 @@ theorem SectionFloor.prox (p : SectionFloor z m ε lam o Y) :
     Eng.Prox z.torque m ε lam (o.K z.torque.len) Y :=
   fun Z box _ => p _ (torquePost z).len Z box
 
-theorem SectionFloor.litFrom [SQ.Tight] (p : SectionFloor z m ε lam o Y)
+theorem SectionFloor.litFrom (p : SectionFloor z m ε lam o Y)
     (d : Dawn o) (mg : m ≤ gS) (small : ε ≼ 1)
     (nn : 0 ≤ lam) (lim : lam ≼ 1) :
     z.torque.LitFrom m ε lam (o.K z.torque.len) Y := by

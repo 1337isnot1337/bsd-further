@@ -37,8 +37,6 @@ open scoped Square.CastFees
 
 variable {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
-
 
 namespace Ink
 

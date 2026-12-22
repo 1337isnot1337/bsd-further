@@ -11,7 +11,7 @@ namespace OAI.NumberTheory.RankCircuits.MW.Rotor
 open NSA Growth HX HX.Obj Square Cabinet
 open scoped Square.CastFees Stage.Bounds Rotor.Hints
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {C : Cabinet} {S : Stage C.z} (R : Rotor C S)
 
 variable (x : C.Loop)

@@ -46,8 +46,8 @@ theorem variant (m) : (L.display.cell A).Variant (L.coord m) (L.realize.horizont
     exact h.live.at_P (L.center I) (n.map Subtype.val) v (L.at_configs m) t
 
 theorem compared {e} (h : L.display.Success L.β e)
-    : L.realize.Compared L.quat.words Quat.translate L.β.val e.correction L.vis where
-  cmp A m := (h.cell A).compare (L.coord m) (L.variant A m) (L.dense A)
+    : L.realize.Compared L.quat.words Quat.translate L.β.val e.correction where
+  cmp A m := (h.cell A).compare (L.coord m) (L.variant A m) subset_closure
 
 end Letter
 end OAI.NumberTheory.BSD.RADCOM.C10.Engine

@@ -2,7 +2,7 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
-public import OAI.NumberTheory.RankCircuits.SQ.Tight
+public import OAI.NumberTheory.RankCircuits.SQ.SourceVer
 public import OAI.NumberTheory.RankCircuits.SQ.Deck
 
 @[expose] public section
@@ -115,8 +115,6 @@ theorem charge_nonneg (i) : 0 ≤ b.charge M P i := Sub.leak_nonneg ..
 
 theorem pay_le : b.pay M c P ≤ k.sky.d P + c * P.dim :=
   sub_le_self _ (Finset.sum_nonneg fun _ _ => b.charge_nonneg ..)
-
-variable [Soundness]
 
 theorem mod_charge (i) : k.T.Mod (b.charge M P i) := by
   unfold charge; xrtrop only [k.mod_screen (b.good i)]

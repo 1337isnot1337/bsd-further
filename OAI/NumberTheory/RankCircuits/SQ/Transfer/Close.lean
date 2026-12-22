@@ -53,12 +53,4 @@ theorem carrier : k.Carrier s where
 
 end Setup.Sail
 
-/-- The single-cut transfer seam is closed. -/
-theorem soundness : Soundness where
-  carrier k _ hs := Setup.Sail.carrier (k := k) hs
-  forward k _ hs _ hx _ ha := by
-    have t := Setup.Sail.trim (k := k) hs hx ha
-    exact ⟨t.le,Setup.Sail.stable (k := k) hs hx t⟩
-  strong k _ hs _ _ _ hu ha := Setup.Sail.strong (k := k) hs hu ha
-
 end OAI.NumberTheory.RankCircuits.SQ

@@ -23,7 +23,7 @@ namespace Ink
 open scoped Whisk
 open Filter
 
-variable [PlaceAPI] {z : Archive} {F : Cab z}
+variable {z : Archive} {F : Cab z}
 
 @[trop_unfold] def Batch (u : ℝˢ) (s : Slot) :=
   (s.a ≼ₐ[u] 1) ∧ (1 ≼ₐ[u] s.a) ∧ (s.t ≼ₐ[u] 1) ∧ (1 ≼ₐ[u] s.t) ∧ (1 ≼ₐ[u] s.ell)
@@ -36,13 +36,12 @@ def Butter (F : Cab z) {m : ℕˢ} (s : Slot) (D : Rotor z.Spect m)
   OnTin F w ∧ hpFree D.strip w ∧
   (∀ i, |(D.k i : ℝˢ)/shearBase + x i - w i| ≤ (Q 0)⁻¹)
 
-@[legal] lemma legal_butter (F : Cab z) : Legal (@Butter _ z F) := by
+@[legal] lemma legal_butter (F : Cab z) : Legal (@Butter z F) := by
   unfold Butter; legal
 
 variable {s : Slot}
 
 section
-omit [PlaceAPI]
 
 lemma Batch.good (b : Batch 2 s) : s.Good gS := by xtrop
 

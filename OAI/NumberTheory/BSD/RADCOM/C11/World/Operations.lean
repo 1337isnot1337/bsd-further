@@ -115,17 +115,10 @@ theorem Spectator.pull [Zero U] [Zero V] (h : w.Spectator)
 
 end Words
 
-theorem Vis.Valid.pull {v : Vis W} {w : Words W U}
-    (h : v.Valid w) (f : V → U) : v.Valid (w.pull f) :=
-  ⟨fun {_ _ _ _ p} => h.reg (p := f ∘ p), h.inf, h.sup⟩
-
 variable (J : Type) [Fintype J] [DecidableEq J] [Nonempty J]
 
 def Corr.group (c : Corr U) : Corr (J → U) where
   val p := c.val (Function.uncurry p)
-
-def Vis.group (v : Vis W) : Vis (W.word J) where
-  mem A := v.mem (A.flatten (.refl _))
 
 namespace Words
 
@@ -191,13 +184,6 @@ theorem Law.group_letter (h : w.Law) (p : J → U) :
   exact h.rename ..
 
 end Words
-
-theorem Vis.Valid.group {v : Vis W} {w : Words W U}
-    (h : v.Valid w) : (v.group J).Valid (w.group J) where
-  reg {_} _ _ _ {p A} :=
-    h.reg (p := Function.uncurry p) (A := A.flatten (.refl _))
-  inf {_} _ _ _ {A} := h.inf (A := A.flatten (.refl _))
-  sup {_} _ _ _ {A} := h.sup (A := A.flatten (.refl _))
 
 end C11
 end OAI.NumberTheory.BSD.RADCOM

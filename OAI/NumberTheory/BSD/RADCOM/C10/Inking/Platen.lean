@@ -56,8 +56,6 @@ theorem run_law (hp : p.Law) (a : D ↪ C) (y) : (r.run a y).Law (S.read a y) (S
     obtain ⟨j, hij, f, hf⟩ := hp.absorb (a := a) (Y := y.src) (i := i) e
     refine ⟨j, f, fun T => ?_⟩
     exact (congrArg ((r.eval j).atWord C y) (hf.lift_eq T)).trans (h.lift hij y T)
-  bot i := (h.natural i).bot C y
-  top i := (h.natural i).top C y
   inf i := (h.natural i).inf y
   sup i := (h.natural i).sup y
   rank i := h.len a i y
@@ -97,40 +95,14 @@ variable
   {Φ : s.N.Map G} [Φ.PP] [Φ.Sym]
   {S : Slots Φ}
 
-theorem extract_prog
+public theorem extract
     {Ω : Samples} {p : Portfolio s Ω I} {r : p.Record Φ} (h : r.StageLaw S)
     {g} {i} (hg : p.prog i = g)
-    : ∃ e : g.Eval Φ,
-      e.Natural S.M
-        ∧ ∀ {C D : Type} [Fintype C] [Fintype D] (a : D ↪ C) (y : Φ.Link),
-          (r.run a y).Contains (g.stage a y.src) (e.atWord C y) := by
+    : ∃ e : g.Eval Φ, e.Natural S.M ∧ e.RunOK S := by
   subst g
   refine ⟨r.eval i, h.natural i, ?_⟩
-  intro C D _ _ a y
-  exact ⟨i, .refl _, fun T => congrArg ((r.eval i).atWord C y) (Stage.Ext.refl_lift T)⟩
-
-public theorem extract_root
-    (g : Root s)
-    {p : Portfolio s g.Ω I} {r : p.Record Φ} (h : r.StageLaw S)
-    {i} (hg : p.prog i = g.prog)
-    : ∃ e : SlotEval g Φ, e.Natural S ∧ e.RunOK S := by
-  obtain ⟨e, he, hc⟩ := h.extract_prog hg
-  refine ⟨⟨e.atWord⟩, ?_, ?_⟩
-  · exact {
-      eval_ext := he.exterior
-      eval_cyl := by
-        intro C J _ _ _ _ f y T
-        -- Regard the cylinder as peel with second coefficient 1,
-        -- changing the map codomain along mul_one.
-        exact (congrArg
-          (fun z : Φ.Link =>
-            e.atWord J z
-              (((T.lift (g.geo.P.repeatEmb f)).amp (g.Cf.letter (Rest f) 1)).map _
-                (g.Cf.extract f y.src).inv))
-          (mul_one y).symm).trans (he.peel (Rest.split f) y 1 T)
-      eval_amp := he.amp
-    }
-  · intro C D _ _ _ _ a y
-    exact ⟨r.run a y, h.law a y, hc a y⟩
+  intro C D _ _ _ _ a y
+  exact ⟨r.run a y, h.law a y, i, .refl _, fun T =>
+    congrArg ((r.eval i).atWord C y) (Stage.Ext.refl_lift T)⟩
 
 end Portfolio.Record.StageLaw

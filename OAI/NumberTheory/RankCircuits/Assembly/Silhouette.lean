@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 variable {s l r : Slot} {c : ℝˢ}
@@ -33,8 +33,6 @@ structure Silhouette (z : Archive) (A : ∀ s, (z.main.X s).Flag) : Prop where
     Flag.Twins gS (crack z hs h) (A s) (A l) (A r)
 
 namespace Silhouette
-
-omit [PlaceAPI]
 
 private theorem mulout {x y : Camp.main.G.R} (hs : s.Good gS)
     (e : x = y / (z.main.X s).volumeUnit) :
@@ -89,7 +87,6 @@ end Silhouette
 
 
 section
-omit [PlaceAPI]
 
 theorem mu_halves (h : s.Halves c l r) : l.mu + r.mu = s.mu := by
   have e (a : Slot) : a.mu = a.t * (hlog a.b - hlog a.a) := by

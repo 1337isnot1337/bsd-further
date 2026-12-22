@@ -51,13 +51,11 @@ lemma uncharge_soft [Fintype X] (f : X → WithBot ℝ) :
     C.uncharge (soft C.lam f) = ∑ x, C.uncharge (f x) :=
   OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_soft C.pos.ne' _
 
-lemma charge_prod (s : Finset X) (f : X → ℝ) :
-    C.charge (∏ x ∈ s, f x) = ∑ x ∈ s, C.charge (f x) := by
-  rw [charge, OAI.NumberTheory.ExtendedRiemannHypothesis.logBot_prod, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_sum]; rfl
-
 lemma scalar_prod (s : Finset X) (f : X → K) :
     C.scalar (∏ x ∈ s, f x) = ∑ x ∈ s, C.scalar (f x) := by
-  rw [scalar, map_prod, C.charge_prod]; rfl
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih => rw [Finset.prod_insert ha, C.scalar_mul, ih, Finset.sum_insert ha]
 
 lemma expBot_c (h : C.arch) (x : WithBot ℝ) :
     expBot (scaleBot C.c⁻¹ x) = C.uncharge x ^ 2 := by

@@ -20,8 +20,6 @@ open Tariff
 open scoped Bounds
 
 variable {z : Station} (S : Stage z)
-variable [PlaceAPI]
-variable [SQ.Passage]
 
 
 open Desk

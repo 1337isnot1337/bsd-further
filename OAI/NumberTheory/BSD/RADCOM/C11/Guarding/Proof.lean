@@ -98,9 +98,9 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 section HV
 variable [Deg.CompareGrade.{1}] [D.G.Linear KB]
     {X : D.G.Ob} {σ : Type} [Fintype σ] [DecidableEq σ] {w : Raw X σ}
-    {r : Realize G F L (QCol σ)} {v : Vis X}
+    {r : Realize G F L (QCol σ)}
     (hw : w.Valid β)
-    (h : r.Sim w.words Quat.translate β w.e.correction v)
+    (h : r.Sim w.words Quat.translate β w.e.correction)
 include hw h
 
 lemma cmpWord {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (p : I → QCol σ) :
@@ -145,12 +145,12 @@ lemma valid [Pack.Theory.{u}] [Deg.CompareGrade.{1}] [FreeUl U] [D.G.Linear KB]
     {Φ : CoreAction W G} (M : Rig F L Φ) :
     (M.worldGuard β).Valid β where
   hv := by
-    rintro X σ _ _ w hw ⟨r,v,h,-⟩
+    rintro X σ _ _ w hw ⟨r, h, -⟩
     exact hv hw h
   group := by
-    rintro X σ _ _ w - ⟨r,v,h,hr⟩ J _ _ _
-    refine ⟨(r.group J).pull separate, v.group J, ?_, (hr.group J).pull separate⟩
-    change Realize.Sim _ (w.toQuat.group J).words _ _ (w.e.word J).correction _
+    rintro X σ _ _ w - ⟨r, h, hr⟩ J _ _ _
+    refine ⟨(r.group J).pull separate, ?_, (hr.group J).pull separate⟩
+    change Realize.Sim _ (w.toQuat.group J).words _ _ (w.e.word J).correction
     rw [Quat.group_words, QEuler.correction_group]
     exact (h.group J).pull separate rfl (fun x z => funext (Quat.separate_translate x z))
 

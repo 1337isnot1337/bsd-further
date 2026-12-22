@@ -6,7 +6,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Core.Project
 # Changes of information including movement
 
 Costs robust to arbitrary additional information add when merging
-signals. Apply to movement, erasure and (in nonarch case) monotonicity.
+signals. Apply to movement, erasure and monotonicity.
 -/
 
 @[expose] public noncomputable section
@@ -63,13 +63,6 @@ lemma mv_push [DecidableEq Z] (f : X → Y) (g : X → Z) (A : Matrix Z Y K) (T 
     View.push_apply]
   simp [h]
 
-lemma Tariff.mass_one_bound (C : Tariff K) :
-    C.mass (1 : X → K) ≤ ↑(C.c * Real.log (Nat.card X)) := by
-  let := Fintype.ofFinite X
-  cases isEmpty_or_nonempty X with
-  | inl => simp [mass_eq]
-  | inr => simp [mass_eq, OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const, Nat.card_eq_fintype_card]
-
 namespace Rules
 
 variable (h : Rules C p)
@@ -84,7 +77,7 @@ lemma change_copy (a b : E) (f : X → Y) :
   rw [e, e]; exact h.move ..
 
 lemma drop_copy (a : E) (f : X → Y) :
-    Change p (View.copy a f) ⊥ (C.c * Real.log (Nat.card Y)) := by
+    Change p (View.copy a f) ⊥ 0 := by
   intro B T
   rw [bot_sup_eq]
   let A : Matrix Unit Y K := Matrix.of fun _ _ => 1
@@ -92,20 +85,15 @@ lemma drop_copy (a : E) (f : X → Y) :
   have ha : IsLocal ((Layout.atom a Y).prod B.layout)
       ((Layout.atom a Unit).prod B.layout) A' :=
     (IsLocal.atom a A).kron (.one _)
-  have hc : C.feeOp A' ≤ ↑(C.c * Real.log (Nat.card Y)) :=
-    (C.feeOp_kron_one A).trans (C.feeOp_rows (fun _ _ _ _ _ => rfl) fun _ => C.mass_one_bound)
+  have hc : C.columnFee A' ≤ 0 :=
+    (C.feeOp_kron_one A).trans (C.feeOp_sparse (fun _ _ _ _ _ => rfl) (by simp [A]))
   rw [h.vval_encode (V := B) (M := (Layout.atom a Unit).prod B.layout)
       (fun x => ((), B.encode x)) (by simp),
     h.vval_encode (M := (Layout.atom a Y).prod B.layout) (fun x => (f x, B.encode x))
       (by simp),
     ← mv_push (fun x => (f x, B.encode x)) _ A']
-  · exact (h.val_mv ha _).trans (add_le_add le_rfl hc)
+  · exact (h.val_mv ha _).trans (add_le_add le_rfl (by simpa using hc))
   · rintro x ⟨⟨⟩, z⟩; simp [A', A, Matrix.one_apply, eq_comm]
-
-lemma drop_copies (s : Finset E) (f : X → Y) :
-    Change p (View.copies s f) ⊥ (s.card * C.c * Real.log (Nat.card Y)) := by
-  rw [View.copies_eq_sup, mul_assoc]
-  simpa using Change.finset_sup s _ _ _ (fun a _ => h.drop_copy a f)
 
 end Rules
 
@@ -157,14 +145,14 @@ lemma upper (L : Layout E X) (T) :
   rw [Layout.map_id, e] at hm
   exact hm.trans (add_le_add (h.atom_upper ..) le_rfl)
 
-lemma ultra_drop (hc : ¬ C.arch) (V : View E X) : Change p V ⊥ 0 := by
+lemma drop (V : View E X) : Change p V ⊥ 0 := by
   rw [← V.map_id, map_signals]
   have hd (a : E) := h.drop_copy (id a) (Quotient.mk (V.setoid a))
-  simpa [C.c_nonarch hc] using Change.finset_sup V.finite_supp.toFinset _ _ _ (fun a _ => hd a)
+  simpa using Change.finset_sup V.finite_supp.toFinset _ _ _ (fun a _ => hd a)
 
-lemma vmono (hc : ¬ C.arch) {V W : View E X} (hv : V ≤ W) (T) :
+lemma vmono {V W : View E X} (hv : V ≤ W) (T) :
     p.vval V T ≤ p.vval W T := by
-  simpa [sup_eq_left.mpr hv] using h.ultra_drop hc W V T
+  simpa [sup_eq_left.mpr hv] using h.drop W V T
 
 end Rules
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -21,11 +22,8 @@ set_option synthInstance.maxSize 4096
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (a : Game k I)
-variable [Soundness]
 
 namespace Flip
-
-omit [Soundness]
 
 def add (i : I) (s : I → Prop) (j : I) := j = i ∨ s j
 

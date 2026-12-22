@@ -103,7 +103,7 @@ theorem Admits.belt_freight (h : C.Admits c) (hs : s.Mod z.main.u) :
   rw [belt_branch]
   exact (C.signal h.1).freight_uniform _ hs h.2
 
-theorem Admits.freight [PlaceAPI] (h : C.Admits c) (hs : s.Mod z.main.u) :
+theorem Admits.freight (h : C.Admits c) (hs : s.Mod z.main.u) :
     z.main.Freight s (z.main.pilot s (C.board c)).hom
       (C.cost c * s.nu + z.main.frostFee s) := by
   rw [board,C.landing_pm.clearance.pilot_mul h.belt (by trop)]

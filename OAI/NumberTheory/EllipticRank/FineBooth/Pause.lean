@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.FineBooth.Stake
@@ -11,7 +12,7 @@ namespace Film
 open NSA Growth ScaleSeq Arena Square HX HX.Obj VF
 
 set_option synthInstance.maxSize 4096
-variable {z : Archive} [PlaceAPI]
+variable {z : Archive}
 
 private theorem force_fixed (s : Shift z) {x y : (V z).Pt} {X : Slate z}
     (h : Held x) (b : X.box amplitude)

@@ -84,7 +84,7 @@ theorem read_ver (hs : s.Good k.f) (ha : z.ReadyVer k.f A)
   unfold command
   xrtrop only [hs,ha.bound,c.delta_image b (hv ▸ v.bijective) (by trop only [hs,ha.bound]) U]
 
-variable [Soundness] (hs : s.Good k.f)
+variable (hs : s.Good k.f)
 include hs
 
 theorem dim_command (ha : z.ReadyVer k.J A) (hu : u.hom = z.ver k.B A)
@@ -109,7 +109,7 @@ theorem delta_command (ha : z.ReadyVer k.J A) (hu : u.hom = z.ver k.B A)
   unfold Sub.delta
   rtrop -triggers only [k.leak_command hs ha hu M N,k.leak_command hs ha hu N M]
 
-omit [Soundness] hs in
+omit hs in
 private theorem plugin {a b c d : (k.screen s).Sub}
     (p : k.f.Mod (a.delta b)) (q : k.f.Mod (c.delta d)) :
     k.f.Mod ((a.delta c).val - (b.delta d).val) := by

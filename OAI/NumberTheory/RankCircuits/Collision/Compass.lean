@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -20,7 +21,6 @@ def airspace (z : Archive) := {p : Nat.Primes | p ∉ z.E.bad}
 @[trop_unfold] def Light (x : ℝˢ) :=
   0 < x ∧ x ≺ 1 ∧ (QS 10000).Mod x⁻¹
 
-variable [PlaceAPI]
 variable {z : Archive}
 
 structure Compass (F : Cab z) (ξ ε : ℝˢ) where

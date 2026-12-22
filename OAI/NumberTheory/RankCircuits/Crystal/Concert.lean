@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Ballad
@@ -15,7 +16,7 @@ set_option synthInstance.maxSize 4096
 variable (z : Archive)
 
 open Arena Tunnel
-variable [PlaceAPI] [Rails] [z.Ukulele]
+variable [Rails] [z.Ukulele]
 variable {s : Slot} {l : Low s}
 
 open Crystal.Deck Hearth Dynamo Harp

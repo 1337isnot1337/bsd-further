@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Remote.Echo
@@ -77,7 +78,6 @@ lemma hertz_range (hs : s.Good gS) (hp : InPacket p) (j) :
 
 end Pas
 namespace Assembly.Cab
-variable [PlaceAPI]
 variable {z : Archive}
 open Shore
 variable {F : Cab z} {s : Slot} {p : HPrime} {q r : HParam}

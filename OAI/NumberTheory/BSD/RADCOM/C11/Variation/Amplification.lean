@@ -232,7 +232,7 @@ structure Ready (d : w.Display) (β : Beta) (e : QEuler σ) (r : Residual σ) : 
 
 lemma deck (h : Ready d β e r) (U : (W.word I).Col) :
     ∃ t : Deck (d.cell U) β, t.Fits (env e r β (mult U)) ∧ t.δ = δ n := by
-  obtain ⟨Z, ⟨j, hc⟩, eq⟩ := (h.base.cyl h.fit (Equiv.refl (J I n))).2 U
+  obtain ⟨Z, ⟨j, hc⟩, eq⟩ := h.base.cyl h.fit (Equiv.refl (J I n)) U
   obtain ⟨f, hf, hs, hd⟩ := h.raw Z
   have eqm : mult Z = mult U := congrArg Nat.cast eq
   rw [eqm] at hs hd

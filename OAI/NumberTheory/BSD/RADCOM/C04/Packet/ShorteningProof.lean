@@ -182,8 +182,6 @@ end
 
 public theorem shortening [WallTheory] : Shortening where
   shorten h a hv r ht B w g b := (generic h hv B w).comap a r ht g b
-  shorten_spec h a hv r ht hp hd B w g b := by
-    simpa only [WallRep.map_d, Coh.arr_localV] using (special h hv B w hp hd).comap a r ht g b
   through h hv hb B w g := by
     rename_i b
     have z := generic h hv B w

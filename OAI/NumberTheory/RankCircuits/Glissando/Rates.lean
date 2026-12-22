@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -82,7 +83,7 @@ theorem card_mod (pool : Pool S) :
     SQ.Setup.prime_count_bound _ (by trop) fun _ hp => (pool.inPacket hp).1.2
   rtrop
 
-theorem canon_on [PlaceAPI] (hp : InPacket p) : z.fixture.base p = .canon := by
+theorem canon_on (hp : InPacket p) : z.fixture.base p = .canon := by
   apply z.fixture.off_pool (hp.has z)
   intro bad
   trop only [hp,z.fixture.cap_at bad]

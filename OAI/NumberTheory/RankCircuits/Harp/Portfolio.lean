@@ -35,7 +35,7 @@ namespace Costs
 
 open Classical IPred
 
-variable [z.PitchEngine] [g.Small A] [HFinite A]
+variable [g.Small A] [HFinite A]
 
 /-- Small legal sums of portfolios. -/
 theorem sum [topS.Small A] {u : A → topS.R} {F : A → Tile → I → I → ℝˢ}

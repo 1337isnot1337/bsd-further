@@ -60,15 +60,11 @@ structure PacketLaws : Prop where
   len_dualPacket {b Q v P r}
     : Frame.OK b Q → b.Row v → 0 ≤ r
       → len (M.dualPacket b Q v P r) = (Q.restr b.mark).det - ((Q - r • v.sq).restr b.mark).detP
-  dualPacket_zero {b Q v P} : Frame.OK b Q → b.Row v → M.dualPacket b Q v P 0 = ⊥
   packet_lexCut {b v P r}
     : Frame.Valid b → b.Row v → (M.pen b).gen.LexCut (fun Q => M.packet b Q v P r)
   packet_add_left {b c Q R v P r}
     : Frame.Apart b c → b.OK Q → c.OK R → b.Row v
       → M.packet (b ⊔ c) (Q + R) v P r = M.packet b Q v P r * (W.η.ob (M.obj c R)).full
-  packet_add_right {b c Q R v P r}
-    : Frame.Apart b c → b.OK Q → c.OK R → c.Row v
-      → M.packet (b ⊔ c) (Q + R) v P r = (W.η.ob (M.obj b Q)).full * M.packet c R v P r
   dualPacket_add_left {b c Q R v P r}
     : Frame.Apart b c → b.OK Q → c.OK R → b.Row v
       → M.dualPacket (b ⊔ c) (Q + R) v P r = M.dualPacket b Q v P r * (M.H c R).full
@@ -78,8 +74,6 @@ structure PacketLaws : Prop where
   rank_post {p : Post a} {Q w} : p.OK Q w → W.r (M.obj p.fr Q) = w
   len_bpacket {p : Post a} {Q w P r}
     : p.OK Q w → 0 ≤ r → r ≤ (w : ℝ) → len (M.bpacket p.fr Q p.z P r) = r
-  bpacket_full {p : Post a} {Q w P r}
-    : p.OK Q w → (w : ℝ) ≤ r → M.bpacket p.fr Q p.z P r = (M.H p.fr Q).full
 
 class PacketAPI : Prop where
   packets

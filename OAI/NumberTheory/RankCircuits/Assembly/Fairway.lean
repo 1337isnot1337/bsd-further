@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open ScaleSeq Param SQ Eng Filter St
@@ -21,7 +21,6 @@ open ScaleSeq Param SQ Eng Filter St
 variable {s : Slot}
 
 section
-omit [PlaceAPI]
 
 lemma fair_site {I} {Q : Board z.main I} {ε} (p : Pace ε) (f : Q.Fair ε)
     (i : I) : (Q.s i).Good deskScale := by
@@ -40,7 +39,7 @@ lemma cross_site (h : s.Good deskScale) : z.main.PoolCross boot s :=
 end
 
 
-lemma y_energy [Passage] {o : Output z} (d : Dawn o) (h : s.Good deskScale) :
+lemma y_energy {o : Output z} (d : Dawn o) (h : s.Good deskScale) :
     deskScale.Mod (z.torque.energy s (o.Y s)).val := by
   have cut (t) : deskScale.Mod ((z.torque.body s 0).d ((o.Y s).cut t)).val := by
     have i := d.base_mod (by trop only) (by trop only) h t
@@ -59,7 +58,7 @@ lemma global_cost {o : Output z} (d : Dawn o) :
   rtrop only [l,d.post_height (torquePost z)]
 
 namespace Cab
-variable [Soundness] {I : Type}
+variable {I : Type}
 
 /-- Lamp packet. -/
 abbrev lamps (F : Cab z) (q : Param) (Q : Board z.main I) : Q.Flags :=

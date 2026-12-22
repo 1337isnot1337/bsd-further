@@ -18,7 +18,7 @@ set_option synthInstance.maxSize 4096
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [SQ.Passage]
+variable
   {z : Station} (S : Stage z)
 
 theorem volume : S.V.volumeUnit = S.V.dim :=

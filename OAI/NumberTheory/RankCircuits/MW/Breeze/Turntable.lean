@@ -13,7 +13,6 @@ open NSA Growth ScaleSeq HX HX.Obj Square Igneous Freeze
 
 open Assembly VF
 open scoped Square.CastFees
-variable [PlaceAPI] [SQ.Passage]
 
 namespace Hi
 variable {z : Archive} (C : Course z)

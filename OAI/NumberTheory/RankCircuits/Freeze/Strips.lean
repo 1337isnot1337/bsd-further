@@ -61,7 +61,7 @@ private theorem clasp_eq :
   simp only [one_smul,zero_smul,zero_add,Function.comp_apply,Keys.spliceLow,Keys.slopeRatio,Job.gate_zero,one_mul]
   rfl
 
-variable [PlaceAPI] (hy : Stringed y) (hp : TestPrime E i.p) (σ : (field E).Gal)
+variable (hy : Stringed y) (hp : TestPrime E i.p) (σ : (field E).Gal)
 include hy hp
 
 theorem dock_latch :

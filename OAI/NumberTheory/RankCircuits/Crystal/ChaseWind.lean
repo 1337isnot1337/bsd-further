@@ -72,7 +72,6 @@ lemma stop_wind {p} (hp : z.Stop s p) :
   rw [headwind_sq,div_div_eq_mul_div]
   trop
 
-variable [PlaceAPI]
 include l
 
 lemma chase_breezy (a : Duet) (v : Cols) :

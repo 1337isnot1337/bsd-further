@@ -566,12 +566,12 @@ private lemma ach_atom {B : Atom I} (hb : B.Clean)
 private lemma ach_form {c : Ctx (Pins.empty I)} (hc : c.P.base.PosDef) {x}
     (hx : c.link x = 0) {u} (hu : PP.Form r.limit Y u) :
     r.Ach μ c.toDesk x Y (u c) 0 := by
-  induction hu using PP.Form.induction with
+  induction hu with
   | sectionCut B hb => exact r.ach_atom μ hb hc hx
   | inf _ _ ih ih' => intro _ hy; simpa only [Pi.inf_apply, add_zero] using ih.inf hc ih' hy
   | sup _ _ ih ih' => intro _ hy; simpa only [Pi.sup_apply, add_zero] using ih.sup hc ih' hy
-  | amp Z _ ih => intro _ hy; simpa only [zero_mul] using ih.amp Z hy
-  | map hf _ ih => exact ih.map hc hf
+  | amp _ Z ih => intro _ hy; simpa only [zero_mul] using ih.amp Z hy
+  | map _ hf ih => exact ih.map hc hf
 
 
 variable [r.limit.PPLaw]

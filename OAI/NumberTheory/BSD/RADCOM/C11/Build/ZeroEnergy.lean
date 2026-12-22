@@ -59,7 +59,7 @@ theorem tendsto_s : Tendsto (fun i => (c.d m i).s) u (𝓝 (c.dlim m).s) := by
   rw [← funext (c.matrix_test m)]
   exact (c.tight m).test (c.limit m).toEINet (c.tendsto_test m) (c.test_nonneg m)
 
-theorem neutral [Deg.CompareLimit] [FreeUl u] (hh : (c.dlim m).s = 0) (hc : 0 ≤ c.corrLim m)
+theorem neutral [FreeUl u] (hh : (c.dlim m).s = 0) (hc : 0 ≤ c.corrLim m)
     : D'.Neutral (s.r.ampObj c.A m) := by
   have hd := (c.flow m).fin
   have ha := s.valid.form_amp m c.A
@@ -88,7 +88,7 @@ theorem vanish_s
   exact (EReal.tendsto_toReal (by simp) (by simp)).comp (hv p)
 
 theorem Landing.neutral
-    [Deg.CompareLimit] [FreeUl u]
+    [FreeUl u]
     (s : b.Landing ν) (he : b.E = 0) (hv : Plane.Vanish u b.w) (m : WaveMode G (ℕ × ι) PProbe)
     : D'.Neutral (s.r.obj m) := by
   have eq : s.r.ampObj b.unitPair.A (fun _ => m) = s.r.obj m :=

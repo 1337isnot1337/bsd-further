@@ -36,7 +36,7 @@ theorem restart (i) (h : k.Fixed U) :
 
 
 open Curve.Bundle in
-theorem moderate [Tight] (i) (h : k.Clean C U) :
+theorem moderate (i) (h : k.Clean C U) :
     z.r.Mod ((z.sec (u.v i)).d (u.draw i U)) := by
   let V := k.source (u.v u.n) U
   have arrow : (z.sec (u.v i)).Arrow (z.sec _) (u.embed i) _ := z.sec_arrow (u.pass i)
@@ -71,7 +71,7 @@ variable {p : HPrime} {w : ℝˢ} (u : Scroll k p w)
 include u in
 theorem fwidth : k.Filament w := by trop only [u.pos,u.small]
 
-variable [Tight] {X : k.space.Flag} {A : (z.V w).Flag}
+variable {X : k.space.Flag} {A : (z.V w).Flag}
 
 theorem centerHead (h : k.Pilot w X A) {i} (hi : i < u.n) (t) :
     A.cut t ≡ₐ[k.f] (u.step hi).headGrade (u.draw (i+1) (X.cut t)) := by

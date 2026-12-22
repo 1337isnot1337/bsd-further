@@ -99,11 +99,7 @@ variable {J : Type} [Fintype J]
 
 public theorem eval_ext [Nonempty C] {u} (hu : u ≤ y.src.full)
     : g.eval y (g.d.r.ext C y.src u) = (g.base C).full * y.cut u := by
-  rw [base, letter_def, mul_one]; exact g.natural.eval_ext C y hu
-
-private theorem eval_coeff [Nonempty C] (y : Φ.Link) (t : g.Tpl C 1)
-    : g.eval y (g.d.r.coeff y.src t) = g.eval 1 t * y.tgt.full :=
-  g.natural.eval_coeff y t
+  rw [base, letter_def, mul_one]; exact g.natural.exterior C y hu
 
 /-- Attach a coefficient cut to a template. -/
 private noncomputable def attach (y : Φ.Link) (u : s.N.Cut) (t : g.Tpl J 1) : g.Tpl J y :=

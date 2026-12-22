@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.PORSeam
@@ -12,7 +13,7 @@ set_option synthInstance.maxSize 4096
 
 
 namespace Assembly.Cab
-variable [PlaceAPI] {z : Archive} {p : HPrime}
+variable {z : Archive} {p : HPrime}
 variable {X : z.main.H.Obj} (F : Cab z) (K : Deck z p X)
 
 lemma Rooted.steam {F K} {Y : X.Flag} (h : F.Rooted (p:=p) K Y) :
@@ -43,7 +44,6 @@ private abbrev Both (w : ℤ → ℝˢ) :=
 
 private abbrev beatStep (w : ℤ → ℝˢ) (j) := tick / w (-j)
 
-omit [PlaceAPI] in
 private lemma beatSt (hw : Both w) (n) {x : ℝˢ} {u} (hx : HasSt x u) :
     HasSt (ticks (x*w n) * beatStep w (-n)) u := by
   rw [beatStep,neg_neg,← mul_div_assoc]

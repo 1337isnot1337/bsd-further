@@ -229,7 +229,7 @@ def cap := (2 * q.κ * z.G.res q.A + 3*q.H).val
 theorem cap_ok : 0 ≤ q.cap ∧ k.f.Mod q.cap := by
   unfold cap; xrtrop only [q.span_ok,q.κ_ok,q.H_ok]
 
-theorem regular [Soundness]
+theorem regular
     {g t Z} (w : q.game.Win g (q.tilt t) Z) : k.Regular q.cap Z := by
   refine (w.regular (q.tilt_f t)).mono ?_ q.cap_ok.2
   unfold cap; xrtrop only [q.tilt_width t,q.H_ok,show q.H = q.game.total/2 from rfl]

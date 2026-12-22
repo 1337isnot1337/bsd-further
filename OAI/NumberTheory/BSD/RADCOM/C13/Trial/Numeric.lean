@@ -26,7 +26,6 @@ variable {d n : ℕ} {p : Fin d → Post n} {B : Box} {w A s a c : ℚ} {L r : �
 
 structure Plan (d : ℕ) (B : Box) (w A s a c : ℚ) (L r : ℝ) (N : ℕ) : Prop where
   dp : 0 < d
-  height : 0 < B.h
   Ap : 0 < A
   slack : (B.nuLo * s) ∈ Set.Icc (2 * (A : ℝ)) (3 * (A : ℝ))
   vertical : A ≤ B.nuLo * w
@@ -98,7 +97,6 @@ lemma params (hp : Spread p) :
   nonempty := Y_nonempty h.dp
   bij := mate_bij hp
   axes := (frames_valid p).color_mark
-  height := h.height
   dp := vw_dp h.ap
   enlarged := vw_dp (add_pos h.ap h.sp)
   horiz := hw_dp hp h.cp
@@ -159,10 +157,10 @@ lemma slack (B : Box) (hp : 0 < A) :
     (show 2 * A / B.nuLo < 3 * A / B.nuLo by gcongr; norm_num)
   exact ⟨s, ((div_lt_iff₀' B.nuLo_pos).mp h).le, ((lt_div_iff₀' B.nuLo_pos).mp g).le⟩
 
-lemma unary_plan (hp : 0 < A) (ht : 0 < B.h) (low : B.nuLo = A) :
+lemma unary_plan (hp : 0 < A) (low : B.nuLo = A) :
     ∃ s, Plan 1 B 1 A s 1 A (2 * A) (A/100) 10 := by
   obtain ⟨s,h⟩ := slack B hp
-  refine ⟨s, ?_, ht, hp, h, ?_, ?_, ⟨le_rfl, ?_⟩, ?_, ?_, le_rfl, ?_⟩
+  refine ⟨s, ?_, hp, h, ?_, ?_, ⟨le_rfl, ?_⟩, ?_, ?_, le_rfl, ?_⟩
   · decide
   · simp [low]
   · simp [low]
@@ -173,7 +171,7 @@ lemma unary_plan (hp : 0 < A) (ht : 0 < B.h) (low : B.nuLo = A) :
     push_cast
     linarith only [Rat.cast_pos (K := ℝ) |>.mpr hp]
 
-lemma amplify_plan (dp : 0 < d) (ht : 0 < B.h) (hp : 0 < A)
+lemma amplify_plan (dp : 0 < d) (hp : 0 < A)
     (sl : B.nuHi ≤ L) (hr : 0 < r) (sm : r ≤ (A : ℝ) / 100)
     (depth : 10^10 * (d : ℝ)^3 * A ≤ 2^N * r)
     (large : Amp.threshold d A B.nuLo ≤ w)
@@ -185,7 +183,7 @@ lemma amplify_plan (dp : 0 < d) (ht : 0 < B.h) (hp : 0 < A)
     mul_le_mul_of_nonneg_right ((le_self_pow₀ hd (by decide)).trans
       (le_mul_of_one_le_left (by positivity) (by norm_num))) ha
   obtain ⟨s,h⟩ := slack B hp
-  refine ⟨s, dp, ht, hp, h, ?_, ?_, ⟨ch.h_lo, ?_⟩, sl, hr, sm, ?_⟩
+  refine ⟨s, dp, hp, h, ?_, ?_, ⟨ch.h_lo, ?_⟩, sl, hr, sm, ?_⟩
   · exact (le_mul_of_one_le_left ha hd).trans (big.trans ((div_le_iff₀' B.nuLo_pos).mp large))
   · exact big.trans ((div_le_iff₀' B.nuLo_pos).mp ch.v_lo)
   · apply ch.h_hi.trans (mul_le_mul_of_nonneg_right _ hp.le)
@@ -306,7 +304,7 @@ public theorem Route.joint [EvalTheory] [CostTheory] [Amp.Service] [MarkerAPI]
     have Ap := v.Ap
     obtain ⟨s, h⟩ : ∃ s, Plan v.d B v.w v.A s v.w v.A (2 * v.A) (v.A / 100) 10 := by
       rw [hd, hw]
-      exact unary_plan Ap ht low
+      exact unary_plan Ap low
     have est := CostTheory.cone good v.model.full v.model.retro (h.params v.spread) 0
     obtain ⟨e, he, he₀, her, -, cheap⟩ :=
       pick est (Eventually.of_forall (fun _ => True.intro))
@@ -318,7 +316,7 @@ public theorem Route.joint [EvalTheory] [CostTheory] [Amp.Service] [MarkerAPI]
     exact x.single cheap
   · intro B S ι u τ U r F L N ht slope spectator rank cuts rp small nn bud depth large
     obtain ⟨a, c, ch⟩ := Amp.Service.exists_choice v.stock.pos B.nuLo_pos v.Ap large
-    obtain ⟨s, h⟩ := amplify_plan v.stock.pos ht v.Ap slope rp small depth large ch
+    obtain ⟨s, h⟩ := amplify_plan v.stock.pos v.Ap slope rp small depth large ch
     have prm := h.params v.spread
     have est :=
       CostTheory.paired good v.model.full v.model.retro prm spectator cuts nn (τ := τ)

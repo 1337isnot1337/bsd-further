@@ -106,8 +106,6 @@ lemma play_emit (a) : K.play T (emit p a) = K.wind T (uniform a) := by
   congr 1; standardize; rfl
 
 
-variable [PlaceAPI]
-
 lemma play_broadcast {b} (h : Cooled p b) (j) :
     K.play T (broadcast p j b) = (K.retag j).wind T b := by
   rw [play,wind,K.retag_unit j (h.unitLocal T K.test)]

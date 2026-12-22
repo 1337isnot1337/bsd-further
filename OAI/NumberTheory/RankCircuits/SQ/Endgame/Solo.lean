@@ -62,8 +62,6 @@ theorem Reference.solo (h : t.Reference i R) :
     (t.solo i).References (fun _ => R) :=
   fun _ => ⟨h.grid,h.minimizes⟩
 
-variable [Soundness] [Tight]
-
 theorem Reference.single (h : t.Reference i R) (T) (n : T.Nudged R (t.d i / 3)) :
     t.score k t.ε t.lam i (t.x i) R T ≤ₐ[2] t.τ + 1000 * t.blemish k t.ε i := by
   have test : (t.solo i).Tests (fun _ => T) (fun _ => R) := fun _ => n

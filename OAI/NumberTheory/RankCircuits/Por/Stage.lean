@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -16,7 +17,7 @@ open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
 set_option synthInstance.maxSize 4096
 
-variable [PlaceAPI]
+variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}
 
 /-- θ is nondegenerate at good primes of this Archive. -/
@@ -49,7 +50,6 @@ def cold (a : Slot) := (F.lamp a y₀).scale ε⁻¹ s.mod
 def sectionY (w) := ((F.ret y₀).K w).scale ε⁻¹ s.mod
 
 
-omit [PlaceAPI] in
 lemma base_NS : NS y₀ := ⟨_,near_std _⟩
 
 include s

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oscillator.Avenue
 public import OAI.NumberTheory.RankCircuits.Bard.House
@@ -12,7 +13,7 @@ set_option synthInstance.maxSize 4096
 
 open MW ScaleSeq Arena
 open scoped Square.CastFees
-variable (z : Archive) [z.main.C.FullStock] [PlaceAPI] [SQ.Passage]
+variable (z : Archive) [z.main.C.FullStock]
 
 theorem panel_clearHarp (F : z.craft z.mastHigh) (h : z.Afloat z.mastHigh F) :
     z.ClearHarp (z.Z.flashFlag (z.armada _ F)) := by

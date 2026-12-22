@@ -8,7 +8,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA Growth Igneous Square HX VF Tunnel ScaleSeq
-variable [PlaceAPI] [Rails]
+variable [Rails]
 variable (z : Archive) {s : Slot}
 
 variable (l : Low s)

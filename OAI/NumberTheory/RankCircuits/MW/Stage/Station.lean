@@ -134,8 +134,6 @@ theorem absorb {x : z.G.R} {b : ℝˢ}
     xtrop -triggers only [h,e,S.scales,S.m_info,S.m*(b-x.val)]
   rtrop only [g,S.normalized x,S.r_def,S.scales]
 
-variable [SQ.Passage]
-
 theorem raw_upper (U : S.V.Sub) : S.base.raw U ≤ₐ[S.D.r] 0 := by
   rw [raw]
   refine S.absorb (S.k.body_upper S.good (x:=0) (by trop) U) ?_

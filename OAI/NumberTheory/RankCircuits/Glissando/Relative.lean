@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -84,7 +85,6 @@ private theorem settle
 end
 
 theorem relative
-    [PlaceAPI] [SQ.Passage]
     (z : Archive) : Relative z := by
   intro s hs thin r hr a b S pool
   let := pool.light z

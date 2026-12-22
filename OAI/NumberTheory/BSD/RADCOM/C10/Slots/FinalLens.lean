@@ -25,7 +25,7 @@ and shot readings.
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Exposure
 open Sheet Diag Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
-variable [UPTheory] {W V D : Coh} [W.Here] [V.Here] [D.Here]
+variable [UPTheory] {W V D : Coh} [W.Here] [V.Here]
     {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D}
     {K : Joint (NW.total U) W D}
     {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K}
@@ -99,7 +99,7 @@ private theorem push_limit {q B S} (h : Shot ν o r c.toDesk q e f B S) (hy : UP
 
 variable [FreeUl U] [r.Moments] [r.limit.Law] [r.limit.RawPress]
 
-public theorem lens [BareTheory.{0}] [δ.toStrong.Here] [Shifted L] [r.Φ.Optimal]
+public theorem lens [BareTheory.{0}] [δ.toStrong.Here] [D.Here] [Shifted L] [r.Φ.Optimal]
     (N : Rig δ.toStrong L r.Φ)
     (ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K) :
     Nonempty (Lens (s := r.limit) (Φ := o.g) o.realize N) := by

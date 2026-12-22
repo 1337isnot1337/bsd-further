@@ -21,7 +21,6 @@ set_option synthInstance.maxSize 4096
 open scoped Square.CastFees HX.Sizes
 
 variable {z : Station} {k : Setup z} {s : Slot}
-variable [Soundness]
 
 namespace Portrait
 

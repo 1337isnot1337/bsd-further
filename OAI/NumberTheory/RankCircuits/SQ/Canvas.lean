@@ -117,7 +117,7 @@ theorem height_nonneg (X) : 0 ≤ k.height X := by
 
 variable {k}
 
-theorem FixedFlag.deficit_nonneg [Tight] (h : k.FixedFlag X) :
+theorem FixedFlag.deficit_nonneg (h : k.FixedFlag X) :
     0 ≤ₐ[z.G.res k.W.v] k.deficit X := by
   unfold deficit
   layer t

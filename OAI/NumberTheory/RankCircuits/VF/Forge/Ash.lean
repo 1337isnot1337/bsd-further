@@ -13,7 +13,6 @@ open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 open scoped HX.Sizes
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
@@ -37,8 +36,6 @@ theorem Kindled.height_mod (h : Kindled X Z) : gS.Mod (z.vf.height Z).val := by
 def Ash (s : Slot) (Y : Snow z s) (Z : Core z) :=
   ∃ T, z.vf.Portrait s Z T ∧ T.Hazy mist Y
 
-variable [SQ.Soundness]
-
 theorem Kindled.glue {F Z'} (h : Kindled X Z) (h' : Kindled X Z')
     (l : Low s) (a : Ash s F Z) (a' : Ash s F Z') :
     Z.Hazy mist Z' := by
@@ -58,8 +55,6 @@ theorem ash_forward {F Z' T} (l : Low s) (h : Z.Hazy mist Z')
   refine (Flag.Hazy.trans ?_ m).symm
   rtrop -triggers only [p.nd_le (s:=s) (z.lReg l).slot_f q,h,edge_v (f_G z),
     T.nd_nonneg U,mist_gust,gust_f z]
-
-variable [SQ.Tight]
 
 theorem Run.ash (r : Run p X Y Z R T) (u : dial.Pick) (i) :
     Ash (p.L i) (Y i) (Z.round u) :=

@@ -69,9 +69,22 @@ private theorem ends_stepTpl (k : Fin 3) : g.ends 1 (g.stepTpl k) = g.step k := 
   · rfl
   · exact Ends.ext rfl (g.eval_top _)
 
+private theorem eval_cast {y z : Φ.Link} (h : y = z) (T : g.Tpl C y) :
+    g.eval z (T.cast (congrArg _ (congrArg Map.Link.src h))) = g.eval y T := by
+  subst h; rfl
+
+theorem eval_coeff [Nonempty C] (y : Φ.Link) (t : g.Tpl C 1)
+    : g.eval y (g.d.r.coeff y.src t) = g.eval 1 t * y.tgt.full :=
+  (g.eval_cast (one_mul y) (g.d.r.amp y.src t)).trans (g.natural.amp 1 y t)
+
 theorem eval_cyl [Nonempty C] [Nonempty J] (i : C ↪ J) (y : Φ.Link) (U : g.Tpl C y)
     : g.eval y (g.d.r.cyl i U) = g.S.M.bloat i y.tgt (g.eval y U) :=
-  g.natural.eval_cyl i y U
+  (congrArg
+    (fun z : Φ.Link =>
+      g.E.atWord J z
+        (((U.lift (g.d.r.geo.P.repeatEmb i)).amp (g.d.r.Cf.letter (Rest i) 1)).map _
+          (g.d.r.Cf.extract i y.src).inv))
+    (mul_one y).symm).trans (g.natural.peel (Rest.split i) y 1 U)
 
 theorem ends_cyl [Nonempty C] [Nonempty J] (i : C ↪ J) (y : Φ.Link) (u : Ends (g.Tpl C y))
     : g.ends y (u.map (g.d.r.cyl i)) = (g.ends y u).map (g.S.M.bloat i y.tgt) :=

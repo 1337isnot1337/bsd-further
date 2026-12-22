@@ -24,7 +24,6 @@ lemma Venue.clicks {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 variable {R} {r : Grove} {S : Session R r}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -34,7 +35,6 @@ private theorem aim_add (x y : Vec) (b i) :
 private theorem aim_sub (x y : Vec) (b i) :
     aim (x-y) b i = aim x b i - aim y b i := by standardize; rw [Matrix.mulVec_sub]; rfl
 
-variable [z.PitchEngine]
 include a
 
 theorem ax_scale (hx : g.Mod (hvnorm x)) {c : ℝˢ} (hc : g.Mod c) :

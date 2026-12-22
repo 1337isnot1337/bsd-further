@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Bounce
@@ -41,7 +42,7 @@ structure Spot (r : Aperture) (f : k.Fund m r.p r.w Z) (Y : k.space.Flag)
     A.over (r.φ z s V) ≤ₐ[z.G.res m.v] f.grant r.a r.b * z.G.res r.w
 
 
-variable [Soundness] {Y : k.space.Flag} {y : ∀ s, (z.X s).Flag}
+variable {Y : k.space.Flag} {y : ∀ s, (z.X s).Flag}
 
 theorem spot {r} (f : k.Fund m r.p r.w Z) (d : k.Backdrop m Y y)
     (a : Solid r z m) (n : r.b ≤ 2*r.a) (h : r.h ≤ 1)

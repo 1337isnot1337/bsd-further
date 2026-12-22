@@ -39,20 +39,18 @@ theorem run_eval
 
 theorem read : (g.S.read a y).Law (g.host C y).full := g.slots.read a y
 
-theorem eval_bot : g.eval (C := C) y ⊥ = ⊥ := by
-  obtain ⟨_, r, h⟩ := g.run_eval (.refl C) y; exact h.bot r
+theorem eval_bot : g.eval (C := C) y ⊥ = ⊥ := g.natural.bot C y
 
-theorem eval_top : g.eval (C := C) y ⊤ = (g.host C y).full := by
-  obtain ⟨_, r, h⟩ := g.run_eval (.refl C) y; exact h.top r
+theorem eval_top : g.eval (C := C) y ⊤ = (g.host C y).full := g.natural.top C y
 
-theorem eval_sup (U V : g.Tpl C y) : g.eval y (U ⊔ V) = g.eval y U ⊔ g.eval y V := by
-  obtain ⟨_, r, h⟩ := g.run_eval (.refl C) y; exact h.sup r U V
+theorem eval_sup (U V : g.Tpl C y) : g.eval y (U ⊔ V) = g.eval y U ⊔ g.eval y V :=
+  g.natural.sup y U V
 
-theorem eval_inf (U V : g.Tpl C y) : g.eval y (U ⊓ V) = g.eval y U ⊓ g.eval y V := by
-  obtain ⟨_, r, h⟩ := g.run_eval (.refl C) y; exact h.inf r U V
+theorem eval_inf (U V : g.Tpl C y) : g.eval y (U ⊓ V) = g.eval y U ⊓ g.eval y V :=
+  g.natural.inf y U V
 
-theorem eval_mono : Monotone (g.eval (C := C) y) := by
-  obtain ⟨_, r, h⟩ := g.run_eval (.refl C) y; exact h.mono r
+theorem eval_mono : Monotone (g.eval (C := C) y) :=
+  fun _ _ h => inf_eq_left.mp (by rw [← g.eval_inf, inf_eq_left.mpr h])
 
 theorem eval_le (U : g.Tpl C y) : g.eval y U ≤ (g.host C y).full :=
   (g.eval_mono y le_top).trans_eq (g.eval_top _)

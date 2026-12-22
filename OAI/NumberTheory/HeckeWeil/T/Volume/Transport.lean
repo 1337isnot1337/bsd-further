@@ -73,8 +73,8 @@ lemma net_lim (hg : g.Full) : Tendsto (P.net r g) atTop (𝓝 (P.vol r g)) := by
     change _ = (g.T * B) _ _
     rw [hB]
   let V := g.view.map (cloud r)
-  obtain ⟨m, hm⟩ : ∃ m : ℝ, C.toll g.s 0 B.transpose ≤ ↑m := by
-    cases C.toll g.s 0 B.transpose
+  obtain ⟨m, hm⟩ : ∃ m : ℝ, C.columnToll g.s 0 B.transpose ≤ ↑m := by
+    cases C.columnToll g.s 0 B.transpose
     · exact ⟨0, bot_le⟩
     · exact ⟨_, le_rfl⟩
   have bb : BddBelow (Set.range (P.net r g)) := by

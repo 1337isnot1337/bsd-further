@@ -12,13 +12,12 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open Param
 
 section
-omit [PlaceAPI]
 
 private theorem scale_bounds {r x y ε : ℝˢ} (p : 0 < ε) :
     2*(x-y)^2 - 4*|x-y|^3*ε ≤ turnD r (x*ε) (y*ε)/ε^2 ∧
